@@ -6,13 +6,15 @@ function targetOf(key) {
   if (key && typeof key === 'object') return key;
   if (key === 'bus99' && BUS) return { x: BUS.x, y: BUS.y, label: 'ป้ายรถเมล์หน้าวัด', area: 'town' };
   // Navigation only. Fish spots are excluded from G.stations to keep the water action available.
-  if (key === 'pier_l1') return { x: 21, y: 62.2, label: 'ท่าตกปลา (ทะเลสาบ)', area: 'town' };
+  if (key === 'pier_l1') return { x: 26, y: 67.2, label: 'ท่าตกปลา (ทะเลสาบ)', area: 'town' };
   if (key === 'nbwater') return { x: 72.2, y: 52.6, label: 'ริมทะเลสาบ (ยืนริมน้ำแล้วกดปุ่มใหญ่)', area: 'town' };   // 🌱 where a newcomer fishes: the lake edge they were born at (server D.NB_SPAWN) (the lake's own fishing spot)
   if (key === 'lotto') return { x: LTS.x, y: LTS.y, label: 'คนขายลอตเตอรี่', area: 'town' };   // 🎫 walks round the fountain: aim at where he is now
   if (key && key[0] === 'p' && /^p\d+$/.test(key)) { const p = P.get(+key.slice(1)); return p && { player: p.id, label: p.name }; }
   const s = STN(key); return s && { x: s.x, y: s.y, label: s.label, area: s.area };
 }
 const CAREER_TARGET = { detective: 'staff_detective', bartender: 'bar', monk: 'wat_pray', cashier: 'cstore', police: 'police', beggar: 'square', none: 'staff_fishing', office: 'office', farmer: 'coop', merchant: 'warehouse', doctor: 'hospital', rider: 'rider' };
+// 🐟 the nearer of the two fish shops (the club by the lake, branch 2 by the pond)
+function fishShop() { const m = P.get(myId), L = (G.stations || []).filter(s => s.type === 'fishclub'); if (!m || !L.length) return 'fishclub'; return L.sort((a, b) => Math.hypot(a.x - m.x, a.y - m.y) - Math.hypot(b.x - m.x, b.y - m.y))[0].id; }
 function workTarget(c) {
   const ids = [CAREER_TARGET[c], STAFF.find(x => x.career === c && !x.keeper)?.st, G.careers?.[c]?.where];
   return ids.find(id => id && targetOf(id));

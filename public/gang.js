@@ -856,9 +856,9 @@ function renderPanel(p) {
           <div class="grid2" style="margin-top:6px">${B(lk ? '🔓 ปลดล็อกปลา' : '🔒 ล็อกปลาไว้', { fn: 'lock', item: fSel }, lk ? 'primary' : '')}${B(`💰 ขายชนิดนี้ (~${money(unit * q)})`, { t: 'act', st, a: 'sell', item: fSel, qty: 'all' }, 'good', lk)}</div></div>`;
       }
       const sellAllBar = fish.length ? `<div style="margin:8px 0">${B(`💰 ขายปลาทั้งหมดที่ไม่ได้ล็อก (${unlockCnt.toLocaleString()} ตัว · ~${money(unlockVal)})`, { fn: 'fishSellAll', st, cnt: unlockCnt, val: unlockVal }, 'warn', !unlockCnt)}</div>` : '';
-      return `<h2>🎣 สมาคมประมง · ร้านขายปลา</h2>${receipt}${nbSaleOffer(unlockFish, st, fSel)}<div class="sub">${hoursTxt('fishclub')} · แหล่งตกปลา: 🏞️ ทะเลสาบ (ใต้เมือง) · 🌊 ทะเล (ฝั่งตะวันออก) · 🪷 สระบัววัด</div>
-        <div class="jobbox">💬 ซื้อเบ็ด/อัปเกรดเบ็ด คุยกับ <b>น้าเล็ก</b> ที่ยืนอยู่ข้างๆ</div>${foBox}
-        ${fish.length ? `<div class="secT" style="margin-top:10px">🐟 ปลาในกระเป๋า (แตะช่องเพื่อล็อกหรือขาย)</div><div class="sub">${en ? 'Estimated prices change with the market and quantity sold.' : 'ราคาประเมินเปลี่ยนตามตลาดและจำนวนที่ขาย'}</div>${sellAllBar}<div class="bagSlots">${fSlots}</div>${fDet}` : '<div class="sub" style="margin-top:10px">ยังไม่มีปลาในกระเป๋า ไปตกปลาที่ริมน้ำกันก่อน!</div>'}`;
+      return `<h2>${st === 'fishclub2' ? '🐟 ร้านขายปลา สาขา 2' : '🎣 สมาคมประมง · ร้านขายปลา'}</h2>${receipt}${nbSaleOffer(unlockFish, st, fSel)}<div class="sub">${hoursTxt('fishclub')} · แหล่งตกปลา: 🏞️ ทะเลสาบ (ใต้เมือง) · 🌊 ทะเล (ฝั่งตะวันออก) · 🪷 สระบัววัด</div>
+        ${st === 'fishclub2' ? '' : '<div class="jobbox">💬 ซื้อเบ็ด/อัปเกรดเบ็ด คุยกับ <b>น้าเล็ก</b> ที่ยืนอยู่ข้างๆ</div>'}${foBox}
+        ${fish.length ? `<div class="secT" style="margin-top:10px">🐟 ปลาในกระเป๋า (แตะช่องเพื่อล็อกหรือขาย)</div><div class="sub">${en ? 'Estimated prices change with the market and quantity sold.' : 'ราคาประเมินเปลี่ยนตามตลาดและจำนวนที่ขาย'}</div>${sellAllBar}<div class="bagSlots">${fSlots}</div>${fDet}` : '<div class="sub" style="margin-top:10px">ยังไม่มีปลาในกระเป๋า ไปตกปลาที่ริมน้ำกันก่อน!</div>'}${st === 'fishclub2' ? `<div class="secT" style="margin-top:10px">🎣 เบ็ดตกปลา</div><div class="list">${rodRows(st)}</div>` : ''}`;
     }
     case 'balloon': {
       const own = me.balloons || [], rows = Object.entries(G.balloons || {}).map(([k, b]) => {
@@ -1060,7 +1060,7 @@ function renderPanel(p) {
         <div class="em">🎣</div><div class="nm">${en ? 'Optional · Catch ' + fish.n + ' fish' : 'เควสต์เสริม · ตกปลาให้ได้ ' + fish.n + ' ตัว'}
         <small>${fish.p}/${fish.n} · ${en ? 'Reward' : 'รางวัล'} <b style="color:var(--acc)">${money(fish.reward)}</b></small>
         <div class="qbar"><i style="width:${Math.round(fish.p / fish.n * 100)}%"></i></div></div>
-        ${fish.done ? '<span class="tag">✅ ' + (en ? 'Paid' : 'รับแล้ว') + '</span>' : B(en ? '📍 Go' : '📍 ไป', { fn: 'guidePt', x: 21, y: 63, area: 'town', label: en ? 'Fishing pier' : 'ท่าตกปลา' }, 'good')}</div>` : '';
+        ${fish.done ? '<span class="tag">✅ ' + (en ? 'Paid' : 'รับแล้ว') + '</span>' : B(en ? '📍 Go' : '📍 ไป', { fn: 'guidePt', x: 26, y: 67, area: 'town', label: en ? 'Fishing pier' : 'ท่าตกปลา' }, 'good')}</div>` : '';
       return `<h2>📜 เควสต์ประจำวัน</h2>${qtabs}<div class="sub">เควสต์ใหม่ในอีก <b class="qcd" data-t="${q.resetAt}"></b> (เที่ยงคืนเวลาไทย)${q.streak ? ` · 🔥 ทำครบติดต่อกัน ${q.streak} วัน` : ''}</div>
         <div class="list">${rows}</div>
         <div class="item ${q.bonus ? 'done' : ''}" style="margin-top:10px"><div class="em">🏆</div><div class="nm">ทำครบทั้ง 3 ข้อ<small>โบนัส <b style="color:var(--acc)">${money(q.bonusAmount)}</b> · ทำครบติดต่อกันทุกวัน โบนัส +10%/วัน</small></div>${q.bonus ? '<span class="tag">ได้แล้ว</span>' : ''}</div>${fishingRow}`;

@@ -94,13 +94,13 @@ function crowdMake(A) {
   } else if (A.id === 'town') {
     // pavements run beside every main road: people stroll along them and stop to look around
     const seg = (x0, x1, y) => [[x0, y], [x1, y]], walks = [
-      seg(14, 88, 13.5), seg(14, 88, 16.5), seg(4, 40, 30.5), seg(60, 93, 30.5), seg(3, 94, 33.5), seg(5, 48, 45.5), seg(5, 48, 48.5),
-      [[44, 25.5], [57, 25.5], [57, 37.5], [44, 37.5]], [[46, 27.5], [55, 27.5], [55, 35.5], [46, 35.5]]];
+      seg(14, 88, 13.5), seg(14, 88, 16.5), seg(4, 40, 30.5), seg(60, 93, 30.5), seg(3, 46, 33.5), seg(54, 94, 33.5), seg(5, 47, 47.4), seg(5, 47, 50.5), seg(16, 46, 62.4), seg(16, 46, 77.5), seg(5, 94, 92.5), seg(53, 93, 47.4),
+      [[42.4, 24.6], [57.6, 24.6], [57.6, 37.5], [42.4, 37.5]]];
     for (let i = 0; i < 22; i++) { const w = walks[i % walks.length], rt = w.length === 2 ? [w[0], w[1]] : w; person(i, i % 2 && w.length === 2 ? rt.slice().reverse() : rt, i % 5 === 3 ? { small: .72 } : {}); }
     L.forEach((m, i) => { m.n = i; if (m.path) { m.sp *= 1.15; } });
     TWNB.length = 0; for (let i = 0; i < 8; i++) TWNB.push({ hx: 44 + r() * 13, hy: 33.2 + r() * 3.4, x: 0, y: 0, z: 0, fly: 0, ph: r() * 7 });
     for (const b of TWNB) { b.x = b.hx; b.y = b.hy; }
-    TWNC.length = 0; [['🐈', 20, 33.6], ['🐕', 70, 16.6], ['🐈', 32, 45.6], ['🐩', 80, 30.6], ['🐈', 52, 13.6]].forEach(([e, x, y], i) => TWNC.push({ e, x, y, tx: x, ty: y, wait: r() * 3, dir: 1, ph: r() * 6, home: y }));
+    TWNC.length = 0; [['🐈', 20, 33.6], ['🐕', 70, 16.6], ['🐈', 32, 46.6], ['🐩', 80, 30.6], ['🐈', 52, 13.6]].forEach(([e, x, y], i) => TWNC.push({ e, x, y, tx: x, ty: y, wait: r() * 3, dir: 1, ph: r() * 6, home: y }));
   } else {
     const P0 = (c, rw) => [X + c, Y + rw];
     const R = [[P0(2, 16.9), P0(21.4, 16.9), P0(21.4, 13.8), P0(21.4, 16.9), P0(30.6, 16.9), P0(30.6, 11), P0(30.6, 16.9), P0(2, 16.9)],

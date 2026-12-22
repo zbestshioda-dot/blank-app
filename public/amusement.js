@@ -190,14 +190,18 @@ function drawRideImg(s, X, Y, t, used) {
     ctx.setLineDash([]);
     { const [lx, ly] = P2(x0 + 1.6, y0 + .1); rdraw('pool_ladder', lx, ly, .7, .5, .3); }
     { const [rx, ry] = P2(x0 + s.w - 1.4, y0 + s.h + .95); rdraw('pool_ring', rx, ry, .8, .5, 1); }
-    for (const [ux, uy] of [[x0 - 2.3, y0 + s.h - .6], [x0 + s.w + 2.6, y0 + 2.2]]) { const [px, py] = P2(ux, uy); rdraw('pool_umbrella', px, py, 1.9, .5, 1); }
+    for (const [ux, uy] of [[x0 + s.w + 1.3, y0 + 2.2], [x0 + s.w + 1.3, y0 + s.h - .2]]) { const [px, py] = P2(ux, uy); rdraw('pool_umbrella', px, py, 1.9, .5, 1); }
     return false;   // the water, its lanes and swimmers are drawn as before
   }
   if (s.k === 'bumper') {
     const [x0, y0] = P2(s.cx - s.w / 2, s.cy - s.h / 2), u = TS, W2 = s.w * u, H2 = s.h * u;
-    ctx.fillStyle = '#3b3f52'; ctx.fillRect(x0, y0, W2, H2);
-    ctx.strokeStyle = 'rgba(255,255,255,.07)'; ctx.lineWidth = 1; for (let i = 1; i < s.w; i++) { ctx.beginPath(); ctx.moveTo(x0 + i * u, y0); ctx.lineTo(x0 + i * u, y0 + H2); ctx.stroke(); }
-    ctx.strokeStyle = '#ffd45e'; ctx.lineWidth = Math.max(4, u * .2); ctx.strokeRect(x0 + 2, y0 + 2, W2 - 4, H2 - 4);
+    const k = Math.max(4, Math.round(u * .24)), rail = i => { ctx.fillStyle = i % 2 ? '#e9dcc3' : '#b5533c'; };   // steel plates inside a cream and terracotta rubber rail, dark outline: the town's own colours
+    ctx.fillStyle = '#2a1d14'; ctx.fillRect(x0 - 2, y0 - 2, W2 + 4, H2 + 4);
+    for (let i = 0; i < s.w; i++) { rail(i); ctx.fillRect(x0 + i * u, y0, u + .5, k); ctx.fillRect(x0 + i * u, y0 + H2 - k, u + .5, k); }
+    for (let i = 0; i < s.h; i++) { rail(i); ctx.fillRect(x0, y0 + i * u, k, u + .5); ctx.fillRect(x0 + W2 - k, y0 + i * u, k, u + .5); }
+    ctx.fillStyle = '#2a1d14'; ctx.fillRect(x0 + k, y0 + k, W2 - 2 * k, H2 - 2 * k); ctx.fillStyle = '#6a6d74'; ctx.fillRect(x0 + k + 2, y0 + k + 2, W2 - 2 * k - 4, H2 - 2 * k - 4);
+    ctx.strokeStyle = 'rgba(30,26,24,.3)'; ctx.lineWidth = 1.5; ctx.beginPath();
+    for (let i = 2; i < s.w; i += 2) { ctx.moveTo(x0 + i * u, y0 + k + 2); ctx.lineTo(x0 + i * u, y0 + H2 - k - 2); } for (let i = 2; i < s.h; i += 2) { ctx.moveTo(x0 + k + 2, y0 + i * u); ctx.lineTo(x0 + W2 - k - 2, y0 + i * u); } ctx.stroke();
     for (const [i, q] of seats(4)) { const [cx, cy] = P2(q.x, q.y); drawSeatProp('bumper', cx, cy + TS * .1, q.car, q); drawSeatFront('bumper', cx, cy + TS * .1, q.car, q); }
     return true;
   }

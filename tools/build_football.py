@@ -4,7 +4,7 @@ pitch picture (tools/sheets/football_pitch.jpg) to public/assets/pitch.webp.
 
     python3 tools/build_football.py
 """
-import json, os
+import json, os, sys
 import numpy as np
 from PIL import Image
 from scipy import ndimage
@@ -40,8 +40,14 @@ def main():
     for _, px, im in out: sheet.paste(im, (px, 0))
     sheet.save(os.path.join(A, 'football.webp'), 'WEBP', lossless=True)
     json.dump({'px': PX, 'sprites': meta}, open(os.path.join(A, 'football.json'), 'w'), separators=(',', ':'))
-    p = Image.open(os.path.join(ROOT, 'tools', 'sheets', 'football_pitch.jpg')).convert('RGB')
-    p.resize((1376, 768), Image.NEAREST).save(os.path.join(A, 'pitch.webp'), 'WEBP', quality=90)
     print('football.webp', sheet.size, '·', list(meta))
 
-if __name__ == '__main__': main()
+def pitch():   # python3 tools/build_football.py pitch · the stripes in the town lawn's two greens (the picture's own are a grey sage), its lines kept
+    a = np.asarray(Image.open(os.path.join(ROOT, 'tools', 'sheets', 'football_pitch.jpg')).convert('RGB').resize((1376, 768), Image.NEAREST)).astype(float)
+    m = a.mean(-1); t = np.clip((m - 166) / 23, -.4, 1.3)[..., None]; w = np.clip((m - 200) / 20, 0, 1)[..., None]
+    g = np.array([116, 139, 64]) * (1 - t) + np.array([139, 161, 78]) * t
+    Image.fromarray(np.clip(g * (1 - w) + a * w, 0, 255).astype(np.uint8)).save(os.path.join(A, 'pitch.webp'), 'WEBP', quality=90); print('pitch.webp')
+
+if __name__ == '__main__':
+    pitch()
+    if 'pitch' not in sys.argv: main()

@@ -43,7 +43,7 @@ function lkEnts(A, ents, vis) {
     for (const d of G.lk.deco) if (vis(d[1], d[2], 4)) ents.push([d[2], 17, { k: 'deco', s: d[0], x: d[1], y: d[2], z: d[3] }]);
   }
   {   // krathongs on the water here (the town lake or the temple's lotus pond)
-    const P0 = G.lk.ponds?.[A.id] || [18, 60.4, 35, 61.6], here = LKF.filter(k => k.area === A.id), small = A.id === 'temple';
+    const P0 = G.lk.ponds?.[A.id] || [23, 64.4, 40, 65.6], here = LKF.filter(k => k.area === A.id), small = A.id === 'temple';
     if (tn > (lkEnts['a' + A.id] || 0) && here.filter(k => k.amb).length < (small ? (fest ? 8 : 5) : fest ? 26 : 14)) { lkEnts['a' + A.id] = tn + (fest ? 2500 : 5000) + Math.random() * 3000; const sp = ['kr_leaf', 'kr_leaf', 'kr_bread', 'kr_lotus'][Math.random() * 4 | 0]; lkSpawn({ sp, x: P0[0] + Math.random() * (P0[2] - P0[0]), y: P0[1] + Math.random() * (P0[3] - P0[1]), area: A.id }, 1); if (small) { const q = LKF[LKF.length - 1]; q.vx *= .5; q.vy *= .4; } }
     for (let i = LKF.length - 1; i >= 0; i--) {
       const k = LKF[i], age = tn - k.t0; if (age > k.life) { LKF.splice(i, 1); continue; } if (k.area !== A.id) continue;

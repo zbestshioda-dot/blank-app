@@ -30,4 +30,18 @@ function exitAt(tx, ty, blocked) {
   const f = c.sort((p, q) => p[2] - q[2]).find(([x, y]) => !blocked(x, y));
   return f ? { x: f[0], y: f[1] } : null;
 }
-module.exports = { HQ, rect, why, exitAt };
+// 🗺️ the town map can change under an HQ (server/townplan.js): one that no longer stands on free ground moves to the nearest free
+// lawn of its own district, it is never taken down. tiles = the bare map (no HQ put down yet); others = the other HQs' rects;
+// here(x, y): is this point in its district. Returns the new [tx, ty], or null when it stays where it is.
+function refit(tiles, h, spots, others, here) {
+  const r = rect(h.tx, h.ty); let ok = !others.some(o => near(r, o, 0)) && !spots.some(s => s.x >= r[0] && s.x < r[2] + 1 && s.y >= r[1] && s.y < r[3] + 2);
+  for (let y = r[1]; y <= r[3]; y++) for (let x = r[0]; x <= r[2]; x++) ok = ok && HQ.ok.includes(tiles[y]?.[x] ?? '#');
+  if (ok) return null;
+  const c = [];
+  for (let y = 0; y < tiles.length - HQ.h; y++) for (let x = 0; x <= tiles[y].length - HQ.w; x++) if (here(x + HQ.w / 2, y + HQ.h / 2)) c.push([x, y, Math.hypot(x - h.tx, y - h.ty)]);
+  c.sort((a, b) => a[2] - b[2]);
+  const lawn = ([x, y]) => { for (let j = 0; j <= HQ.h; j++) for (let i = 0; i < HQ.w; i++) if (tiles[y + j]?.[x + i] !== '.') return false; return true; }, free = ([x, y]) => !why(tiles, x, y, spots, others, here);
+  const f = c.find(p => lawn(p) && free(p)) || c.find(free);
+  return f ? [f[0], f[1]] : null;
+}
+module.exports = { HQ, rect, why, exitAt, refit };

@@ -5,8 +5,11 @@ the same 2 px dark-brown line at the game's 48 px a tile, in the atlas slot ('<s
 and the sharp single files (assets/bld/, drawn grown by b.sc from server/data.js).
 Pictures: tools/sheets/bld5_..bld9_<name>.png (already cut out) -> sprite b_<name>.
     python3 tools/bld_edge.py   (then bump AV in public/game.js; touches only these slots, never the ground)
+    python3 tools/bld_edge.py wat   only the temple front: tools/sheets/bld10_wat.png -> assets/watgate.webp, as wide as
+                                    server/townplan.js says (then bump its ?v= in public/watgate.js)
 """
-import json, os, re, subprocess
+import json, os, re, subprocess, sys
+from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 from PIL import Image
 from scipy import ndimage
@@ -26,6 +29,11 @@ def edged(src, w, h):
     out[ring] = (*LINE, 255)
     return Image.fromarray(out)
 
+def wat():
+    w = float(re.search(r'const WAT = \{.*?w: ([\d.]+)', open(os.path.join(ROOT, 'server', 'townplan.js'), encoding='utf8').read()).group(1))
+    src = Image.open(os.path.join(ROOT, 'tools', 'sheets', 'bld10_wat.png')).convert('RGBA'); W = round(w * 48)
+    im = edged(src, W, round(W * src.height / src.width)); im.save(os.path.join(A, 'watgate.webp'), 'WEBP', quality=90, method=6); print('watgate', im.size)
+
 def main():
     data = json.load(open(os.path.join(A, 'atlas.json'))); S = data['sprites']; W, H = data['size']
     sc = json.loads(subprocess.run(['node', '-e', "const D=require('./server/data.js');const o={};for(const b of D.BUILDINGS)if(b.sc)o[b.sprite]=b.sc;console.log(JSON.stringify(o))"], cwd=ROOT, capture_output=True, text=True, check=True).stdout)
@@ -37,6 +45,7 @@ def main():
     half = {n: Image.open(os.path.join(A, n + '.webp')).convert('RGBA') for n in ('atlas_half', 'atlas_snow_half')}
     for n, h2 in list(half.items()):   # the half atlases follow the full one's height
         if h2.size != ((W + 1) // 2, (H + 1) // 2): g = Image.new('RGBA', ((W + 1) // 2, (H + 1) // 2)); g.paste(h2, (0, 0)); half[n] = g
+    jobs = []; pool = ThreadPoolExecutor(4)   # writing the webp files is the slow part
     for n, path in pics.items():
         if n not in S: print('skip', n); continue
         src = Image.open(path).convert('RGBA'); x, y, w, h = S[n]; im = edged(src, w, h)
@@ -45,10 +54,12 @@ def main():
         piece = atl['atlas'].crop((x0 * 2, y0 * 2, x1 * 2, y1 * 2)).resize((x1 - x0, y1 - y0), Image.LANCZOS)
         for a in half.values(): a.paste((0, 0, 0, 0), (x0, y0, x1, y1)); a.paste(piece, (x0, y0))
         k = sc.get(n, 1); big = im if k == 1 else edged(src, round(w * k), round(h * k))
-        for suf in ('', '_s'): big.save(os.path.join(A, 'bld', n + suf + '.webp'), 'WEBP', quality=90, method=6)
-        print(n, round(k, 2), big.size)
-    for n, a in atl.items(): a.save(os.path.join(A, n + '.webp'), 'WEBP', quality=92, method=6)
-    for n, a in half.items(): a.save(os.path.join(A, n + '.webp'), 'WEBP', quality=80, alpha_quality=80, method=6)
+        for suf in ('', '_s'): jobs.append(pool.submit(big.save, os.path.join(A, 'bld', n + suf + '.webp'), 'WEBP', quality=90, method=6))
+        print(n, round(k, 2), big.size, flush=True)
+    for n, a in atl.items(): jobs.append(pool.submit(a.save, os.path.join(A, n + '.webp'), 'WEBP', quality=92, method=6))
+    for n, a in half.items(): jobs.append(pool.submit(a.save, os.path.join(A, n + '.webp'), 'WEBP', quality=80, alpha_quality=80, method=6))
+    for j in jobs: j.result()
 
 if __name__ == '__main__':
-    main()
+    wat()
+    if 'wat' not in sys.argv: main()

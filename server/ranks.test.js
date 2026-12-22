@@ -25,9 +25,9 @@ T('statues freeze public looks and net worth through reload until the Thai day c
   assert.equal(R.statues(saved, '2026-12-21', board).top[0].w, 5001);
   assert.deepEqual(R.statues(null, '2026-12-21', []).top, []);
 });
-T('statue plinths leave the casino approach and both seats accessible', () => {
+T('statue plinths are closed, the walk behind them and both seats stay free', () => {
   const D = require('./data');
-  for (const x of [54.43, 55.5, 56.57]) {
+  for (const x of [54.05, 55.4, 56.75]) {
     assert.ok(D.blocked(x, 27.7));
     assert.ok(!D.blocked(x, 26.45));
   }

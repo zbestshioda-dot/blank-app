@@ -11,7 +11,7 @@ const OB_SPOTS = [
   { id: 'talk', sel: '#actBtn', t: 'กดปุ่มโต้ตอบ คุยกับลุงจุก', when: () => me.ob.s === 0 && near?.id === 'staff_beggar' },
   { id: 'bag', sel: '#bagBtn', t: 'เปิดกระเป๋า แล้วกินขนมปัง', when: () => me.ob.s === 1 },
   { id: 'cast', sel: '#actBtn', t: 'กดปุ่มใหญ่ เหวี่ยงเบ็ด', when: () => me.ob.s === 3 && near?.id === 'water' && !me.cast },
-  { id: 'shop', sel: '#actBtn', t: 'กดปุ่มใหญ่ เข้าร้านขายปลา', when: () => me.ob.s === 4 && near?.id === 'fishclub' },
+  { id: 'shop', sel: '#actBtn', t: 'กดปุ่มใหญ่ เข้าร้านขายปลา', when: () => me.ob.s === 4 && near?.type === 'fishclub' },
   { id: 'sellall', sel: '#panel [data-m*="fishSellAll"]', t: 'กดขายปลา รับเงิน', inP: 1, when: () => me.ob.s === 4 && panel?.kind === 'fishclub' },
 ];
 const OBX = { spot: null, job: false, egg: false, rewardAt: 0, seen: new Set() };
@@ -88,6 +88,7 @@ const OB_LABELS = {
   fish: 'แตะไปริมน้ำ ตกปลา 1 ตัว',
   sell: 'แตะไปขายปลาที่สมาคมประมง',
 };
+const obGo = () => me.ob.go === 'fishclub' ? fishShop() : me.ob.go;   // sell the fish at whichever shop is nearer
 function obWalk(key) {
   setGuide(key, true, true);
   if (guide) guide.onboarding = true;
@@ -96,14 +97,14 @@ function obPoint() {
   if (!obOn() || obBusy()) return;
   FX.play('click');
   if (me.ob.id === 'fish' && near?.id === 'water') { obArrowDraw(); return; }
-  if (me.ob.go) obWalk(me.ob.go);
+  if (me.ob.go) obWalk(obGo());
   if (!me.ob.go) { const b = $('#bagBtn'); b?.classList.add('obBlink'); setTimeout(() => b?.classList.remove('obBlink'), 5000); }
   obArrowDraw();
 }
 function obArrowDraw() {
   const a = $('#obArrow');
-  if (!me?.ob?.go || !obOn() || obBusy() || guide || near?.id === me.ob.go || (me.ob.id === 'fish' && near?.id === 'water')) { a?.remove(); return; }
-  const m = P.get(myId), g = targetOf(me.ob.go); if (!m || !g) return a?.remove();
+  if (!me?.ob?.go || !obOn() || obBusy() || guide || near?.id === obGo() || (me.ob.id === 'fish' && near?.id === 'water')) { a?.remove(); return; }
+  const m = P.get(myId), g = targetOf(obGo()); if (!m || !g) return a?.remove();
   const h = nextHop(m, g) || g, c = camera(), sx = m.rx * TS - c.x, sy = (m.ry - .6) * TS - c.y, ang = Math.atan2(h.y - m.y, h.x - m.x), R = 64;
   const e = obEl('obArrow'); e.textContent = '➤';
   Object.assign(e.style, { left: Math.round(sx + Math.cos(ang) * R) + 'px', top: Math.round(sy + Math.sin(ang) * R) + 'px', transform: `translate(-50%,-50%) rotate(${ang}rad)` });

@@ -31,6 +31,7 @@ function bMask(k) {
   if (bmTS !== TS) { bmTS = TS; for (const x in BMASK) delete BMASK[x]; }
   if (BMASK[k]) return BMASK[k];
   const S = Math.ceil(TS) + 1, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d');
+  if (LAWN_K.includes(k[0])) { g.translate(S / 2, S / 2); g.rotate((k[1] & 3) * Math.PI / 2); if (k[1] > 3) g.scale(-1, 1); g.drawImage(KERB_IMG, (13 + LAWN_K.indexOf(k[0])) * 96, 0, 96, 96, -S / 2, -S / 2, S, S); return BMASK[k] = c; }   // 🌿 the lawn's shape over bare earth / a pond corner (lawnOver)
   const id = g.createImageData(S, S), D = id.data, n = (x, y) => (Math.sin(x * 12.99 + y * 78.23) * 43758.5) % 1;
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
     let a;
@@ -269,7 +270,7 @@ function streetDeco(road, tx, ty, px, py) {
 function groundDeco(tx, ty, px, py) {
   const c0 = tileAt(tx, ty);
   if ((c0 === '=' && !zebraAt(tx, ty) || ',ckp'.includes(c0) && c0) && !inTXA(tx, ty) && !roomGrid[ty * G.map.w + tx]) return streetDeco(c0 === '=', tx, ty, px, py);
-  if (MAT(tileAt(tx, ty)) !== 'grass' || !'.f'.includes(tileAt(tx, ty)) || inTXA(tx, ty) || roomGrid[ty * G.map.w + tx]) return;
+  if (MAT(tileAt(tx, ty)) !== 'grass' || !'.f'.includes(tileAt(tx, ty)) || gAt(tx, ty) !== c0 || inTXA(tx, ty) || roomGrid[ty * G.map.w + tx]) return;
   const hv = hash(tx * 3 + 1, ty * 5 + 2); if (hv > .2) return;
   const q = i => hash(tx * 7 + i, ty * 11 + i * 3), S = TS, kind = Math.floor(q(0) * 3), n = 2 + Math.floor(q(1) * 3);
   for (let i = 0; i < n; i++) {
@@ -298,14 +299,14 @@ function edgeDraw(kind, side, px, py) {
   ctx.save(); ctx.translate(px + S / 2, py + S / 2); ctx.rotate(side * Math.PI / 2); ctx.drawImage(c, -S / 2, -S / 2); ctx.restore();
 }
 // 🌊 pond banks (user 20 Dec): pieces cut from the ground sheet by tools/cut_bank.py, one water tile each:
-// T0 T1 cliff under a lawn · L/R lawn beside · B lawn below · CUL/CUR lawn only on the upper diagonal · KUR/KUL lawn above and beside
+// T0 T1 cliff under a lawn · L/R lawn beside · (B: lawnOver draws the lawn below) · CUL/CUR lawn only on the upper diagonal · KUR/KUL lawn above and beside
 const BANK_IMG = new Image(), BANK_K = ['T0', 'T1', 'T2', 'L', 'R', 'B', 'CUL', 'CUR', 'KUR', 'KUL'];
 BANK_IMG.onload = () => clearGroundCache(); BANK_IMG.src = 'assets/bank.webp?v=1';
 function bankDraw(tx, ty, px, py) {
   if (!BANK_IMG.naturalWidth) return;
   const gr = (a, b) => MAT(gAt(tx + a, ty + b)) === 'grass', u = gr(0, -1), l = gr(-1, 0), r = gr(1, 0), S = Math.ceil(TS) + 1, P = BANK_IMG.naturalHeight;
   const put = k => ctx.drawImage(BANK_IMG, BANK_K.indexOf(k) * P, 0, P, P, px, py, S, S);
-  if (gr(0, 1)) put('B');
+  if (gr(0, 1)) lawnOver('B', 0, tx, ty, px, py);
   if (l && !u) put('L');
   if (r && !u) put('R');
   if (u && l) put('KUL');
@@ -313,6 +314,38 @@ function bankDraw(tx, ty, px, py) {
   if (u && !l && !r) put((tx * 7 + ty * 3) % 2 ? 'T1' : 'T0');
   if (!u && !l && gr(-1, -1)) put('CUL');
   if (!u && !r && gr(1, -1)) put('CUR');
+  if (gr(0, 1) && l) lawnOver('Q', 0, tx, ty, px, py); if (gr(0, 1) && r) lawnOver('Q', 4, tx, ty, px, py);   // the lower corners are round too
+}
+// 🧱 kerb stones from the user's ground sheet, and the wet sand + foam of the beach (22 Dec, tools/cut_kerb.py): one frame a tile, all edges straight
+const KERB_IMG = new Image(), KERB_K = ['S', 'E', 'W', 'N', 'R', 'dSE', 'dSW', 'dNE', 'dNW'];
+KERB_IMG.onload = () => { bmTS = 0; clearGroundCache(); }; KERB_IMG.src = 'assets/kerb.webp?v=1';
+const LAWN_K = 'GCQB';
+function lawnOver(k, d, tx, ty, px, py) {   // k = 'G' 'C' 'Q' 'B', d = quarter turns (+ 4: mirrored first): the lawn's own grass grown over this square, its rim and shade
+  if (!KERB_IMG.naturalWidth) return; const S = Math.ceil(TS) + 1;
+  blendTex('g_grass', k + d, tx, ty, px, py);
+  ctx.save(); ctx.translate(Math.floor(px) + S / 2, Math.floor(py) + S / 2); ctx.rotate((d & 3) * Math.PI / 2); if (d > 3) ctx.scale(-1, 1); ctx.drawImage(KERB_IMG, (13 + LAWN_K.indexOf(k)) * 96, 96, 96, 96, -S / 2, -S / 2, S, S); ctx.restore();
+}
+function kerbPut(c, r, px, py) { if (KERB_IMG.naturalWidth) { const S = Math.ceil(TS) + 1; ctx.drawImage(KERB_IMG, c * 96, r * 96, 96, 96, px, py, S, S); } }
+function kerbTurn(k, d, i, px, py) { ctx.save(); ctx.translate(px + TS / 2, py + TS / 2); ctx.rotate(d * Math.PI / 2); ctx.translate(-TS / 2, -TS / 2); kerbPut(KERB_K.indexOf(k), i, 0, 0); ctx.restore(); }
+function paveEdges(tx, ty, px, py, at) {
+  const N = at(0, -1), E = at(1, 0), S = at(0, 1), W = at(-1, 0), put = (k, i) => kerbPut(KERB_K.indexOf(k), i, px, py), rd = c => c === 'road', soft = c => c === 'grass' || c === 'sand', me = gAt(tx, ty);
+  if (me === 'm') {   // bare earth: the lawn grows over its rim, round at the corners
+    const g = [N, E, S, W].map(c => c === 'grass');
+    for (let d = 0; d < 4; d++) if (g[d] && !g[(d + 3) & 3] && !g[(d + 1) & 3]) lawnOver('G', d, tx, ty, px, py); else if (g[d] && g[(d + 3) & 3]) lawnOver('C', d, tx, ty, px, py);
+    return;
+  }
+  // toward a lawn, the beach or the pool: a plaza has a border stone, the pavement's last joint closes it
+  if (me === 'k') {
+    const b = [N, E, S, W].map(c => soft(c) || c === 'water');
+    for (let d = 0; d < 4; d++) {
+      if (b[d]) kerbTurn('R', d, (d & 1 ? ty : tx) & 1, px, py);
+      else if (!b[(d + 1) & 3] && at(...[[1, -1], [1, 1], [-1, 1], [-1, -1]][d]) === 'water') { const t = Math.round(TS * .19), S = Math.ceil(TS) + 1; ctx.save(); ctx.beginPath(); ctx.rect(d < 2 ? px + S - 1 - t : px, d === 1 || d === 2 ? py + S - 1 - t : py, t + 1, t + 1); ctx.clip(); kerbTurn('R', d, 0, px, py); ctx.restore(); }   // the pool's corner stone
+    }
+  }
+  else if (me === ',') { ctx.fillStyle = '#6a5a4c'; const q = Math.max(1, TS / 24); if (soft(N)) ctx.fillRect(px, py, TS, q); if (soft(W)) ctx.fillRect(px, py, q, TS); }
+  if (rd(E)) put('E', ty & 1); if (rd(W)) put('W', ty & 1); if (rd(N)) put('N', tx & 1); if (rd(S)) put('S', tx & 1);
+  if (rd(at(1, 1)) && !rd(E) && !rd(S)) put('dSE', 0); if (rd(at(-1, 1)) && !rd(W) && !rd(S)) put('dSW', 0);
+  if (rd(at(1, -1)) && !rd(E) && !rd(N)) put('dNE', 0); if (rd(at(-1, -1)) && !rd(W) && !rd(N)) put('dNW', 0);
 }
 // sides: 0 top, 1 right, 2 bottom, 3 left (rotation of the top-edge canvas)
 const SIDES = [[0, -1], [1, 0], [0, 1], [-1, 0]];
@@ -320,10 +353,12 @@ const EDGE_SOFT = false;   // true = the old curved/soft edges back
 function drawEdges(tx, ty, px, py) {
   const me = MAT(gAt(tx, ty)); if (!me) return;
   if (!EDGE_SOFT) {   // 17 Dec (user): hard tile edges, no rounded corners or grass fringes; only the kerb stays
-    if (me === 'water') { if (!SNOW) bankDraw(tx, ty, px, py); pierWater(tx, ty, px, py); return; }   // 🌊 grassy bank round a pond (user 20 Dec)
+    const at = (a, b) => MAT(gAt(tx + a, ty + b));
+    if (me === 'water') { if (!SNOW) { bankDraw(tx, ty, px, py); if (at(-1, 0) === 'sand') kerbPut(9 + (ty & 3), 1, px, py); } pierWater(tx, ty, px, py); return; }   // 🌊 grassy bank round a pond (user 20 Dec) · foam along the beach
+    if (me === 'sand') { if (!SNOW && at(1, 0) === 'water') kerbPut(9 + (ty & 3), 0, px, py); return; }   // the last sand is wet
     if (me !== 'road' && me !== 'pave') return;
-    for (let d = 0; d < 4; d++) { const nb = MAT(gAt(tx + SIDES[d][0], ty + SIDES[d][1])); if (me === 'road' && nb && nb !== 'road') edgeDraw('curbShadow', d, px, py); else if (me === 'pave' && nb === 'road') edgeDraw('curbLip', d, px, py); }
-    return;
+    if (me === 'road') { for (let d = 0; d < 4; d++) { const nb = at(...SIDES[d]); if (nb && nb !== 'road') edgeDraw('curbShadow', d, px, py); } return; }
+    paveEdges(tx, ty, px, py, at); return;
   }
   if (me === 'water') return;   // the shore is drawn as one smooth curve by coastPass
   if (me === 'sand' && !SNOW) return;   // beach beside a lawn: sandPass blends it along a curve
@@ -404,11 +439,12 @@ function bigDeco(tx, ty, px, py) {
     return;
   }
   if (!lawnOpen(tx, ty) || v > (inTown ? .015 : .065)) return;   // ~6.5% of open lawn squares
-  const L = DECO_SET[(gArea(tx, ty)?.id === 'temple') ? 1 : 0], k = L[Math.floor(t * L.length)];
+  const L = DECO_SET[inTown ? 2 : (gArea(tx, ty)?.id === 'temple') ? 1 : 0], k = L[Math.floor(t * L.length)];
   decoSpr(k[0], x, y, k[1] * (.85 + .3 * q(12)));
   if (q(13) < .35) { const k2 = L[Math.floor(q(14) * L.length)]; decoSpr(k2[0], x + S * (q(15) < .5 ? -.45 : .45), y + S * .12, k2[1] * .75); }   // now and then a little pair
 }
-const DECO_SET = [   // [picture, tiles wide] · town + housing lawns / the temple grounds
-  [['bush2', .7], ['o_grass', .9], ['x_fern', .85], ['bush', .8], ['bush2', .85], ['o_grass', 1.1], ['tuft', .7], ['rock', .55], ['o_grass', 1], ['bush2', .75], ['rock', .45], ['x_ferns', .9]],
-  [['bush', .8], ['bush2', .8], ['o_grass', 1], ['rock', .6], ['x_fern', .8], ['tuft', .7], ['o_potflower', .55], ['x_bonsai', .6]]];
+const DECO_SET = [   // [picture, tiles wide] · housing lawns / the temple grounds / the town centre (only pieces that match the new buildings)
+  [['bush2', .7], ['o_grass', .9], ['bush', .8], ['bush2', .85], ['o_grass', 1.1], ['tuft', .7], ['rock', .55], ['o_grass', 1], ['bush2', .75], ['rock', .45]],
+  [['bush', .8], ['bush2', .8], ['o_grass', 1], ['rock', .6], ['x_fern', .8], ['tuft', .7], ['o_potflower', .55], ['x_bonsai', .6]],
+  [['bush', .6], ['tuft', .6], ['tuft', .75], ['rock', .4]]];
 let gAreaC = null; const gArea = (tx, ty) => (gAreaC && tx >= gAreaC.x && ty >= gAreaC.y && tx < gAreaC.x + gAreaC.w && ty < gAreaC.y + gAreaC.h) ? gAreaC : (gAreaC = areaOf(tx + .5, ty + .5));

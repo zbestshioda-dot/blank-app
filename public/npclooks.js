@@ -21,6 +21,7 @@ const NPC_LOOK = {
   'พี่ด่วน': { hs: 'swept', hair: 'black', skin: 'warm', shirt: '#e8742a', pants: '#2b2b2b' },
   'คุณนภา': { hs: 'f_bob', hair: 'black', skin: 'light', shirt: 'white', pants: '#3a3a3a' },
   'น้าเล็ก': { hs: 'm_spiky', hair: 'black', skin: 'brown', shirt: '#5b6b3a', pants: '#3a3a3a' },
+  'น้าน้อย': { hs: 'm_spiky', hair: 'black', skin: 'brown', shirt: '#5b6b3a', pants: '#3a3a3a' },   // น้าเล็ก's twin brother
   'เฮียชัย': { hs: 'swept', hair: 'black', skin: 'light', shirt: '#262626', pants: '#262626' },
   'หมอแพร': { hs: 'f_bob', hair: 'black', skin: 'light' },
   'เชฟหมี': { hs: 'm_spiky', hair: 'black', skin: 'warm' },

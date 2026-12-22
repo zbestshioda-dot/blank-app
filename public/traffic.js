@@ -3,9 +3,9 @@
 // ---- traffic: cars and buses drive on the left (Thai roads) along fixed routes, turn at corners, keep their distance,
 // take turns at crossings and stop for people. Cosmetic only: they never block anyone.
 const ROUTES = [
-  [[2.5, 32.5], [2.5, 14.5], [95.5, 14.5], [95.5, 77.5], [49.5, 77.5], [49.5, 40.6], [50.5, 40.6], [50.5, 76.5], [94.5, 76.5], [94.5, 15.5], [3.5, 15.5], [3.5, 31.5], [41.4, 31.5], [41.4, 32.5]],
-  [[92.5, 32.5], [58.6, 32.5], [58.6, 31.5], [92.5, 31.5]],
-  [[4.6, 46.5], [47.6, 46.5], [47.6, 47.5], [4.6, 47.5]],
+  [[2.5, 32.5], [2.5, 14.5], [95.5, 14.5], [95.5, 77.5], [49.5, 77.5], [49.5, 40.6], [50.5, 40.6], [50.5, 76.5], [94.5, 76.5], [94.5, 15.5], [3.5, 15.5], [3.5, 31.5], [40.6, 31.5], [40.6, 32.5]],
+  [[92.5, 32.5], [59.4, 32.5], [59.4, 31.5], [92.5, 31.5]],
+  [[4.6, 48.5], [47.6, 48.5], [47.6, 49.5], [4.6, 49.5]],
 ];
 // sprites per kind: side view (faces left, mirrored for right), front (coming toward you), back (driving away)
 const VEH = {

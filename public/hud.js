@@ -105,7 +105,7 @@ function nbFirstFish(id) {
     const button = ev.target.closest('button');
     if (!button && ev.target !== d) return;
     d.remove();
-    if (button?.classList.contains('primary')) obWalk('fishclub');
+    if (button?.classList.contains('primary')) obWalk(fishShop());
   };
   document.body.appendChild(d);
   d.querySelector('.nbCatchActions button').focus({ preventScroll: true });

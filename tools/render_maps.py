@@ -16,6 +16,7 @@ T, dirt = d['tiles'], set()
 for i in range(0, len(d['dirt']), 2): dirt.add((d['dirt'][i], d['dirt'][i + 1]))
 def crop(name):
     if name in BJ: x, y, w, h = BJ[name][:4]; return BI.crop((x, y, x + w, y + h))
+    if name[:2] in ('g_', 'tx') and name in TJ['sprites']: x, y, w, h = TJ['sprites'][name][:4]; return TI.crop((x + 1, y + 1, x + w - 1, y + h - 1))   # the ground of every screen (the big atlas still holds the old one)
     if name in SP: x, y, w, h = SP[name][:4]; return AT.crop((x, y, x + w, y + h))
     if name in TJ['sprites']: x, y, w, h = TJ['sprites'][name][:4]; return TI.crop((x, y, x + w, y + h))
     return None
@@ -28,14 +29,35 @@ def tex(name, k):   # one texture, scaled so it spans 2 tiles
 GROUND = {'.': 'g_grass', 'g': 'g_grass', 'o': 'g_grass', 'T': 'g_grass', 'B': 'g_grass', 'f': 'g_grass', ',': 'g_sidewalk', '=': 'g_asphalt', 'k': 'g_terracotta',
           'c': 'g_cobble', 'm': 'g_dirt', 's': 'g_sand', 'w': 'g_water', 'p': 'g_planks'}
 TOX = {'.': 'tx_g1', 'm': 'tx_g2', 'c': 'tx_g3', 'w': 'tx_g3'}
+U = d['und']   # the town's real ground under posts, trees and buildings (server/townplan.js)
+def ground(tx, ty):   # like groundCh in public/maptiles.js
+    ch = T[ty][tx]
+    if ch in 'ogBT.' and ty < len(U) and tx < len(U[ty]) and U[ty][tx] != ' ': return U[ty][tx]
+    if ch not in 'oBT': return ch
+    at = lambda x, y: T[y][x] if 0 <= y < len(T) and 0 <= x < len(T[y]) else '.'
+    n = [at(tx - 1, ty), at(tx + 1, ty), at(tx, ty + 1), at(tx, ty - 1)]
+    for c in ',kcp':
+        if n[0] == c == n[1] or n[2] == c == n[3]: return c
+    if ch == 'o':
+        soft = [c for c in n if c in 'ms.f']
+        if soft: return max(soft, key=soft.count)
+        for c in ',kcp':
+            if c in n: return c
+    return '.'
 for a in d['areas']:
     f = os.path.join(A, 'maps', a['id'] + '.webp'); old = Image.open(f); k = round(old.width / a['w'])
     img = Image.new('RGB', (a['w'] * k, a['h'] * k), (90, 140, 70))
     for ty in range(a['y'], a['y'] + a['h']):
         for tx in range(a['x'], a['x'] + a['w']):
-            ch = T[ty][tx]; name = TOX.get(ch, 'tx_g1') if a['id'] == 'toxic' else ('g_dirt' if (tx, ty) in dirt else GROUND.get(ch, 'g_grass'))
+            ch = ground(tx, ty); name = TOX.get(ch, 'tx_g1') if a['id'] == 'toxic' else ('g_dirt' if (tx, ty) in dirt and ch == 'c' else GROUND.get(ch, 'g_grass'))
             t = tex(name, k) or tex('g_grass', k); ox, oy = (tx % 2) * k, (ty % 2) * k
             img.paste(t.crop((ox, oy, ox + k, oy + k)), ((tx - a['x']) * k, (ty - a['y']) * k))
+    if a['id'] != 'toxic':   # 🌊 water as the game paints it: light by the shore, deep blue in the middle
+        import numpy as np
+        W0 = np.array([[ground(a['x'] + x, a['y'] + y) == 'w' for x in range(a['w'])] for y in range(a['h'])]); m, dep = W0.copy(), np.zeros(W0.shape)
+        for _ in range(4): e = np.pad(m, 1, mode='edge'); m = e[1:-1, 1:-1] & e[2:, 1:-1] & e[:-2, 1:-1] & e[1:-1, 2:] & e[1:-1, :-2]; dep += m
+        c = np.array([104, 186, 226]) + (np.array([58, 122, 184]) - np.array([104, 186, 226])) * (dep / 4)[..., None]
+        sz = (a['w'] * k, a['h'] * k); img.paste(Image.fromarray(c.astype(np.uint8)).resize(sz, Image.BICUBIC), (0, 0), Image.fromarray((W0 * 255).astype(np.uint8)).resize(sz, Image.NEAREST))
     img = img.convert('RGBA'); ents = []
     inside = lambda x, y: a['x'] <= x < a['x'] + a['w'] and a['y'] <= y < a['y'] + a['h']
     for tr in d['trees']:
@@ -43,7 +65,7 @@ for a in d['areas']:
     for p in d['props']:
         if inside(p['x'], p['y'] - .01): ents.append((p['y'] - (100 if p['z'] else 0), p['s'], p['x'], p['y'], p['sc']))
     for b in d['bld']:
-        if inside(b['x'] + b['w'] / 2, b['y'] + b['h'] - .5): ents.append((b['y'] + b['h'], b['s'], b['x'] + b['w'] / 2, b['y'] + b['h'] + .02, 1))
+        if inside(b['x'] + b['w'] / 2, b['y'] + b['h'] - .5): ents.append((b['y'] + b['h'], b['s'], b['x'] + b['w'] / 2, b['y'] + b['h'] + .02, b['sc']))
     # the football pitch + the painted rides (the game draws these in code, not from the tile map)
     P = d['pitch']
     if inside(P['x'], P['y']):

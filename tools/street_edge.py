@@ -3,7 +3,7 @@ peeled off and a 2 px dark-brown line (42,29,20) at 48 px a tile goes round it. 
 (cut by tools/add_props_hud.py S1 S2 with PROP_DUMP). Writes the atlas slots (+ snow, + both half atlases) and benches.webp.
     python3 tools/street_edge.py   (then bump AV in public/game.js and benches.webp ?v= in public/maptiles.js)
 """
-import json, os
+import json, os, subprocess, sys
 import numpy as np
 from PIL import Image
 from scipy import ndimage
@@ -34,6 +34,13 @@ def piece(name, w, h):
     c = Image.new('RGBA', (w, h)); c.paste(q, ((w - q.width) // 2, h - PX - q.height)); return edge(c, False)
 
 J = json.load(open(os.path.join(A, 'atlas.json')))['sprites']; BJ = json.load(open(os.path.join(A, 'benches.json')))['s']
+def big():   # props the town draws larger than their slot (server/townplan.js `sc`): their sharp file is made at that size
+    js = "const D=require('./server/data.js');const o={};for(const p of D.PROPS)if(p.sc>1.2)o[p.s]=Math.max(o[p.s]||1,p.sc);console.log(JSON.stringify(o))"
+    for name, k in json.loads(subprocess.run(['node', '-e', js], cwd=R, capture_output=True, text=True, check=True).stdout).items():
+        if name not in J or not os.path.exists(os.path.join(P, name + '.png')): continue
+        q = piece(name, round(J[name][2] * k), round(J[name][3] * k)); print('big', name, q.size)
+        for suf in ('', '_s'): q.save(os.path.join(A, 'bld', name + suf + '.webp'), 'WEBP', quality=90, method=6)
+if 'big' in sys.argv: big(); sys.exit()   # python3 tools/street_edge.py big
 at = {n: Image.open(os.path.join(A, n + '.webp')).convert('RGBA') for n in ('atlas', 'atlas_snow', 'atlas_half', 'atlas_snow_half')}
 bim = Image.open(os.path.join(A, 'benches.webp')).convert('RGBA')
 for f in sorted(os.listdir(P)):
@@ -54,4 +61,4 @@ for f in sorted(os.listdir(P)):
     if name in BJ or name not in J: continue
     x, y, w, h = J[name][:4]
     for n, suf in (('atlas', ''), ('atlas_snow', '_s')): at[n].crop((x, y, x + w, y + h)).save(os.path.join(A, 'bld', name + suf + '.webp'), 'WEBP', quality=90, method=6)
-print('bld ok')
+big(); print('bld ok')

@@ -4,7 +4,7 @@
 // 🧿 the black-magic shaman: grumbles his way round the town pavements, shoos anyone who comes close, and knows full well he is an NPC
 const SHM_NPC = { id: 'shamanb', of: 'shamanb', g: 'm', lk: { hs: 'm_spiky', hair: '#e8e4de', skin: 'brown' } };
 const SHM = { x: 20, y: 33.5, i: 1, wait: 0, f: 0, walk: 0, say: '', st: 0, next: 4, near: 0,
-  path: [[20, 33.5], [90, 33.5], [90, 30.5], [62, 30.5], [62, 33.5], [40, 33.5], [40, 30.5], [6, 30.5], [6, 33.5]] };
+  path: [[20, 33.5], [46, 33.5], [46.4, 34.8], [53.6, 34.8], [54, 33.5], [90, 33.5], [90, 30.5], [62, 30.5], [62, 33.5], [54, 33.5], [53.6, 34.8], [46.4, 34.8], [46, 33.5], [40, 33.5], [40, 30.5], [6, 30.5], [6, 33.5]] };   // round the fountain, not through it
 const SHM_MUT = ['เดินวนทางเดิมมากี่รอบแล้วเนี่ย…', 'คนเขียนโค้ดให้ข้าเดินแค่ทางนี้', 'ข้าเป็น NPC รู้ตัวดี อย่ามาสงสาร', 'ของดำ ของขลัง… ไม่มีปุ่มซื้อ', 'มีบทพูดแค่นี้ อย่าหวังมาก',
   'เฟรมเดินข้ามีแค่ 3 เฟรม เศร้า', 'เดี๋ยวก็รีเซ็ตตอนเซิร์ฟรีสตาร์ท', 'ศัตรูข้าคือหมอผีสายขาว… ยังไม่ถูกใส่เกม', 'ข้าเห็นพวกเจ้าคลิกรัว ๆ นะ', 'ฮึ… มนุษย์ผู้เล่น'];
 const SHM_SHOO = ['อย่าเข้ามาใกล้! ข้าไม่มีเควสให้', 'ถอยไป… ข้าไม่มีปุ่มคุย', 'เจ้าจะกดข้าทำไม? ข้าไม่มีเมนู', 'ระวัง… ฮิตบ็อกซ์ข้าคำสาปนะ', 'ไปเล่นของเจ้าไป ผู้เล่น'];
@@ -20,8 +20,8 @@ function shamanStep(dt) {
 }
 // 🎫 the lottery seller: walks the cobbles of the square, calls out now and then; stand by her to buy a ticket
 const LTS_NPC = { id: 'lotto', of: 'lotto', g: 'm', lk: { hs: 'f_bun', hair: '#3a2a24', skin: 'light' } };
-const LTS = { x: 47, y: 31, i: 1, wait: 0, f: 0, walk: 0, say: '', st: 0, next: 3, near: 0,
-  path: [[47, 31], [53, 31], [53, 35.6], [47, 35.6]] };   // round the fountain in the town square
+const LTS = { x: 46.4, y: 28.9, i: 1, wait: 0, f: 0, walk: 0, say: '', st: 0, next: 3, near: 0,
+  path: [[46.4, 28.9], [53.6, 28.9], [53.6, 34.8], [46.4, 34.8]] };   // round the fountain in the town square (its jet would hide her closer in)
 const LTS_CALL = ['ลอตเตอรี่จ้า งวดนี้เลขสวย!', 'เลขเด็ดมาแล้วจ้า~', 'ซื้อสักใบไหมจ๊ะ ลุ้นรวยกัน', 'ใบละนิดเดียว ฝันใหญ่ได้เลย', 'หวยเมืองออกเร็ว ๆ นี้นะ!'];
 function lottoStep(dt) {
   const s = LTS, me0 = P.get(myId), near = me0 && Math.hypot(me0.rx - s.x, me0.ry - s.y) < 2.2, now = performance.now() / 1000;

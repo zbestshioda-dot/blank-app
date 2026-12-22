@@ -1,0 +1,192 @@
+'use strict';
+// 🗺️ The town plan (21 Dec, user: "clear things away → find places for the new buildings → make the ground a real place → place them,
+// sized by how tall a person is → dress the whole map, pretty and real"). server/data.js still builds the old town first (the rooms are
+// laid out in that order, so nothing there may go), then apply() has the last word on where everything in town stands:
+//   1 clear the ground  2 roads, water, squares, gardens  3 every building on its lot  4 its door, counter, benches  5 decorations.
+// Size rule: a person is ~1.55 tiles tall, so a shop door is ~1.35 (public places a little taller); the picture's size follows from that.
+// Players' gang HQs (server/ghq.js) stand on free ground: the two known ones have their own lots here (GHQ_LOTS).
+
+// id: [centre x, first walkable row in front of it, scale of the picture]
+const LOTS = {
+  // north: school and the town's offices, one row from the housing gate
+  school: [8.5, 12, 1.45], inn: [19.5, 12, 1.78], police: [30.5, 12, 1.6], fire: [41.5, 12, 1.62],
+  bank: [62.5, 12, 1.68], office: [75.5, 12, 1.8], hospital: [88, 12, 1.38],
+  // main street: fashion side west of the square, food side east of it
+  fashion: [10, 29, 2], barber: [22.5, 29, 1.96], furnshop: [34.5, 29, 1.53],
+  market: [66, 29, 1.6], restaurant: [76.5, 29, 1.79], kitchen: [87, 29, 2],
+  // workshops west; the park front east (these face the pond)
+  warehouse: [10, 46, 1.86], toolshop: [22.5, 46, 1.9], rider: [35, 46, 1.86],
+  pet1: [58.5, 46, 1.62], gym1: [77.5, 46, 1.42], fishstall2: [88.5, 46, 2.1],
+  // the lake front
+  mayorhome: [10, 61, 1.45], bakery: [23.5, 61, 1.82], fishstall: [35.5, 61, 2.1], flower: [9.5, 76, 1.9],
+  fortune: [67, 57, 1.35],
+  // south avenue: night street west, cars and the corner store east
+  casino: [10, 89, 1.35], bar: [21.5, 89, 1.65], cstore3: [32, 89, 1.3], pet2: [42, 89, 1.5],
+  dealer: [57.5, 89, 1.38], garage: [68, 89, 1.62], gas: [78.5, 89, 1.32], cstore: [88.5, 89, 1.48],
+  // by the sea
+  condo: [88.5, 104, 1.85],
+};
+const GHQ_LOTS = [[66, 43], [92, 110]];   // top-left tile of the 6 x 3 base
+const WAT = { cx: 59.7, front: 71, w: 14.8 };   // 🛕 the temple front (public/assets/watgate.webp): centre, first walkable row, width in tiles
+const CARS = { fire: 1, garage: 1, gas: 1, dealer: 1, warehouse: 1 };   // a driveway across the pavement, down to the road
+
+const TW = 110, TH = 125, SOLID_CH = 'ogBT';
+// returns the ground of the whole town, row by row, as it lies under everything that stands on it (posts, trees, buildings, gang HQs).
+// The client draws that under solid squares (groundCh in public/maptiles.js): it used to guess from the neighbours, which bit notches out of every edge.
+function apply({ get, set: put, SPR, BUILDINGS, STATIONS, PROPS, TREES, ROOMS, GATES, RANCH }) {
+  const UND = Array.from({ length: TH }, (_, y) => Array.from({ length: TW }, (_, x) => { const c = get(x, y); return SOLID_CH.includes(c) ? (x > 96 ? 's' : '.') : c; }));
+  const set = (x, y, c) => { if (!SOLID_CH.includes(c) && UND[y]?.[x] !== undefined) UND[y][x] = c; put(x, y, c); };
+  const st = id => STATIONS.find(s => s.id === id), go = (id, x, y, more) => { const s = st(id); if (s) Object.assign(s, { x, y }, more); };
+  const each = (x0, y0, x1, y1, f) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) f(x, y); };
+  const lay = (x0, y0, x1, y1, c) => each(x0, y0, x1, y1, (x, y) => set(x, y, c));
+  const inR = (r, x, y) => x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3];
+  const ZONES = [[1, 1, 96, 92], [83, 92, 96, 123]];   // what is re-laid: the town north of the park, and the strip by the sea
+  const KEEP = [[RANCH.x0, RANCH.y0, RANCH.x1, RANCH.y1 + 1]];
+  each(RANCH.x0, RANCH.y0, RANCH.x1, RANCH.y1, (x, y) => { if (get(x, y) === 'o' && !(y === RANCH.y1 && inR([RANCH.gate[0], y, RANCH.gate[1], y], x, y))) set(x, y, 'g'); });   // solid grass under its fence (the gate stays 'o': index.js opens and shuts it)
+  const ours = (x, y) => ZONES.some(r => inR(r, x, y)) && !KEEP.some(r => inR(r, x, y));
+
+  // ---------------------------------------------------------------- 1 clear
+  const special = p => p.until || p.s === 'tx_gate' || /^bn_/.test(p.s);
+  for (let i = PROPS.length - 1; i >= 0; i--) if (ours(Math.floor(PROPS[i].x), Math.floor(PROPS[i].y - .5)) && !special(PROPS[i])) PROPS.splice(i, 1);
+  for (let i = TREES.length - 1; i >= 0; i--) if (ours(TREES[i][0], TREES[i][1])) TREES.splice(i, 1);
+  for (let i = BUILDINGS.length - 1; i >= 0; i--) if (/^vh\d+$/.test(BUILDINGS[i].id)) BUILDINGS.splice(i, 1);   // the scenery homes nobody lives in
+  for (const r of ZONES) each(...r, (x, y) => { if (ours(x, y)) set(x, y, '.'); });
+  // the belts of trees round the town, the park and the football ground: one kind a belt, every other tile (they stay closed: solid grass)
+  for (let i = TREES.length - 1; i >= 0; i--) {
+    const t = TREES[i], [x, y] = t; if (x >= 110 || y >= 125) continue;
+    if (y === 89 && x > 96) { TREES.splice(i, 1); set(x, y, 's'); continue; }   // the row across the beach
+    set(x, y, 'g'); if ((x + y) % 2) TREES.splice(i, 1); else t[2] = x === 0 || y === 0 ? 'tree' : y > 122 || x >= 44 && y > 90 ? 'pine' : y === 95 ? 'tree_oak' : 'tree_twin';
+  }
+
+  // ---------------------------------------------------------------- 2 roads (2 wide, a pavement each side), water, squares
+  const HR = [[1, 96, 14], [1, 96, 31], [1, 51, 48], [50, 96, 76], [1, 96, 90]], VR = [[13, 92, 2], [38, 92, 49], [13, 92, 94]];   // [from, to, row] · [from, to, column]
+  for (const [a, b, y] of HR) { lay(a, y - 1, b, y - 1, ','); lay(a, y + 2, b, y + 2, ','); }
+  for (const [a, b, x] of VR) { lay(x - 1, a, x - 1, b, ','); lay(x + 2, a, x + 2, b, ','); }
+  // the wide pavement in front of the shops: it starts one row under their fronts and runs straight from corner to corner (the shrubs between them stand behind it)
+  for (const [x0, x1, y0, y1] of [[1, 47, 11, 12], [52, 96, 11, 12], [4, 41, 28, 29], [58, 93, 28, 29], [4, 47, 45, 46], [52, 93, 45, 47], [4, 47, 60, 63], [4, 47, 88, 88], [52, 93, 88, 88]]) lay(x0, y0, x1, y1, ',');
+  for (const [a, b, y] of HR) lay(Math.max(2, a), y, Math.min(95, b === 51 ? 50 : b), y + 1, '=');
+  for (const [a, b, x] of VR) lay(x, a + 1, x + 1, b - 1, '=');
+  lay(48, 38, 51, 38, ',');
+  // the boulevard from the housing gate down to the square; the square: bricks, a pale stone edge, a ring round the fountain
+  lay(48, 1, 51, 23, 'k'); lay(48, 14, 51, 15, '='); lay(42, 24, 57, 37, ','); lay(43, 25, 56, 36, 'k'); lay(48, 24, 51, 24, 'k');
+  lay(53, 27, 56, 27, 'o');   // the statues of the 3 richest stand here, behind the north-east bench (public/statues.js)
+  // a pond: its upper corners stepped back a square (the bank rounds them), the lower ones square (bankDraw in public/ground.js rounds them)
+  const pool = (x0, y0, x1, y1, r) => each(x0, y0, x1, y1, (x, y) => { const dx = Math.max(x0 + r - x - .5, x + .5 - (x1 + 1 - r), 0), dy = Math.max(y0 + r - y - .5, 0); if (dx * dx + dy * dy <= r * r) set(x, y, 'w'); });
+  // the lake: a promenade all round it, a lawn bank down to the water, two fishing piers · the south walk runs on to the flower shop
+  lay(15, 64, 16, 75, ','); lay(46, 64, 46, 75, ','); lay(4, 76, 47, 77, ','); pool(18, 65, 44, 74, 3);
+  lay(25, 64, 26, 67, 'p'); lay(36, 64, 37, 67, 'p');
+  // the park: a fountain court, the fortune teller, the pond with its pier, and a walk from the avenue past them all to the cave
+  lay(54, 50, 61, 56, 'k'); lay(57, 48, 58, 49, ','); lay(52, 57, 92, 58, ','); pool(73, 49, 87, 55, 3); lay(80, 48, 81, 52, 'p');
+  // the temple, its forecourt open to the street · the way up to the ranch gate
+  lay(52, 69, 67, 74, 'k'); lay(57, 60, 62, 62, 'g'); lay(53, 63, 66, 69, 'g'); lay(53, 70, 66, 70, 'o'); set(52, 69, 'o'); set(67, 69, 'o');
+  lay(RANCH.gate[0], 72, RANCH.gate[1], 74, ','); for (let x = RANCH.gate[0]; x <= RANCH.gate[1]; x++) UND[RANCH.y1][x] = ',';
+  go('gate_temple', WAT.cx, WAT.front + .6, { facade: { cx: WAT.cx, x0: WAT.cx - WAT.w / 2, by: WAT.front - .05, w: WAT.w } });
+  Object.assign(GATES.town_from_temple, { x: WAT.cx, y: WAT.front + 1.5 });
+  // by the sea: a path down from the avenue to the condo's forecourt and on to the lots below
+  lay(95, 92, 96, 106, ','); lay(83, 104, 96, 106, 'k'); lay(89, 107, 90, 115, ','); lay(91, 114, 97, 115, ',');
+  // the gang lot beside the pet shop: its front row is pavement to the eye (a base stands in line with the shops), lawn to the rules (a base needs lawn)
+  { const [x, y] = GHQ_LOTS[0]; each(x, y + 2, x + 5, y + 2, (a, b) => { put(a, b, '.'); }); }
+
+  // ---------------------------------------------------------------- 3 buildings
+  { const f = BUILDINGS.find(b => b.id === 'fishstall'); BUILDINGS.push({ ...f, id: 'fishstall2', label: 'ร้านขายปลา สาขา 2' }); }   // 🐟 a second fish shop by the pond (user 21 Dec)
+  STATIONS.push({ id: 'fishclub2', type: 'fishclub', label: 'ร้านขายปลา สาขา 2 (ริมบ่อ)', icon: '🎣', x: 0, y: 0, r: 1.6, area: 'town' });
+  for (const [id, [cx, front, sc]] of Object.entries(LOTS)) {
+    const b = BUILDINGS.find(q => q.id === id), sp = SPR(b.sprite), pw = sp.w * sc;
+    if (b.dx) b.dx = +(b.dx * sc / (b.sc || 1)).toFixed(2);
+    b.sc = sc; b.w = Math.round(cx * 2) % 2 ? 2 * Math.floor((pw - .7) / 2) + 1 : 2 * Math.floor((pw + .3) / 2); b.h = Math.max(4, Math.round(sp.h * sc) - 1);
+    b.x = cx - b.w / 2; b.y = front - b.h;
+    lay(b.x, b.y, b.x + b.w - 1, front - 1, 'B'); if (CARS[id]) for (let y = front; get(Math.floor(cx), y) !== '='; y++) lay(b.x + 1, y, b.x + b.w - 2, y, '=');
+    // 4 its door / counter, the way out of its room
+    const fx = b.x + b.w / 2 + (b.dx || 0), d = st('door_' + id), r = ROOMS.find(q => q.id === 'r_' + id);
+    if (d) { d.x = fx; d.y = front + .6; }
+    if (r) { Object.assign(r.outside, { x: fx, y: front + 1.2 }); if (r.doorPt) Object.assign(r.doorPt, { x: fx, y: front + .32 }); }
+    const counter = { market: 'market', fortune: 'fortune', fishstall: 'fishclub', fishstall2: 'fishclub2' }[id]; if (counter) go(counter, fx, front + .45);
+  }
+  // everything people use that is not a door
+  go('square', 47.4, 26.4); go('bboard', 52.6, 26.4); go('win_square', 44.9, 23.4); go('xmas_show', 55, 24.4);
+  go('proj_box', 45, 39.6); go('workshop', 45, 44.6); go('cave', 90.2, 57.6); go('note_housing', 52.8, 7.55); go('secret0', 71, 22.9);
+  go('bus_housing', 54.3, 12.7); go('bus_market', 60, 29.7); go('bus_temple', 73.2, 74.7); go('win_lake', 44, 60.7);
+  go('pier_l1', 26, 67.2); go('pier_l2', 37, 67.2); go('pier_p', 81, 52.2); go('lk_float', 31.5, 62.6, { fy: 65.4 });
+  // benches keep their seats (the same station objects: sponsors and quests know them), only the place changes
+  const bench = (ox, oy, x, y) => {
+    const p = PROPS.find(q => /^bn_/.test(q.s) && Math.hypot(q.x - ox, q.y - oy) < .3); if (!p) return;
+    for (const s of STATIONS) if (s.type === 'seat' && Math.abs(s.x - ox) < .8 && s.y < oy && s.y > oy - 2.5 && !s.mv) { s.x = +(s.x + x - ox).toFixed(2); s.y = +(s.y + y - oy).toFixed(2); s.mv = 1; }
+    if (p.sy) p.sy += y - oy; p.x = x; p.y = y;
+  };
+  for (const m of [[52.4, 61.9, 54.6, 54.9], [60.8, 61.9, 61.4, 54.9], [62.6, 44.4, 64.7, 46.7], [73.8, 49.5, 76.5, 48.9], [80.5, 41.4, 85, 48.9], [86, 59.6, 77, 56.9],
+    [8.2, 69.2, 15.6, 71.5], [43.8, 69.6, 46.4, 71.5], [21.5, 80.4, 26, 78.8], [30.5, 80.4, 36, 78.8], [84.5, 105.6, 86, 110.2], [84.5, 101.6, 86, 114.4], [88.5, 81.15, 84, 56.9], [16, 104.6, 39.2, 104.7], [90.5, 21.15, 60.3, 21.8], [10, 116.6, 12, 117.7]]) bench(...m);
+  for (const s of STATIONS) delete s.mv;
+
+  // the Christmas corner (until 31 Dec) moves with its show: the lawn right of the boulevard
+  for (const p of PROPS) if (/^(i_gift|w_sleigh)/.test(p.s) && p.until) { p.x = +(p.x - 5.6).toFixed(2); p.y = +(p.y - 12.3).toFixed(2); }
+
+  // ---------------------------------------------------------------- 5 decorations: evenly spaced, one kind of tree a street, nothing in a walkway
+  // w = how many tiles it blocks (0: walk through). Solid grass is 'g', solid paving 'o' (the ground around it is drawn under both).
+  const P = (s, x, y, o = {}) => {
+    const { w = /^(tree|palm|bush|o_lamp|o_lantern|o_bin|trafficlight|o_noticeboard|o_phonebooth|postbox)/.test(s) ? 1 : Math.round(SPR(s).w * (o.sc || 1)), ...m } = o;
+    PROPS.push({ s, x, y, ...m });
+    for (let i = 0, x0 = Math.round(x - w / 2), yy = Math.floor(y - .5); i < w; i++) { const xx = w === 1 ? Math.floor(x) : x0 + i, c = get(xx, yy); if (c === '.') set(xx, yy, 'g'); else if (',kc'.includes(c)) set(xx, yy, 'o'); }
+  };
+  const row = (s, xs, y, sc) => { for (const x of xs) P(s, x, y, sc ? { sc } : {}); }, col = (s, x, ys, sc) => { for (const y of ys) P(s, x, y, sc ? { sc } : {}); };
+  const fence = (s, x0, x1, y) => { const w = SPR(s).w, n = Math.ceil((x1 - x0) / w - .01); for (let i = 0; i < n; i++) P(s, +(x0 + w / 2 + (n > 1 ? i * (x1 - x0 - w) / (n - 1) : 0)).toFixed(2), y); };
+
+  // the wall and the gate to the housing estate
+  fence('wall_stone', 1, 48, 2.95); fence('wall_stone', 52, 93, 2.95); P('gate_wood_l', 48.13, 2.95, { w: 0 }); P('gate_wood_r', 51.87, 2.95, { w: 0 });
+  // north street: blossom trees and iron lamps along the south verge · main street: round shade trees
+  const W6 = [8, 14, 20, 26, 32, 38];
+  row('tree_pink', [...W6, 63, 69, 75, 81, 87], 18.6, 1.1); row('o_lamp', [5.5, 17, 29, 41, 60, 72, 84, 91], 17.8);
+  row('tree_oak', [...W6, 62, 68, 74, 80, 86], 35.6, 1.15); row('o_lamp', [5.5, 17, 29, 40.5, 59, 71, 83], 34.8);
+  // between every two buildings: a tree a little back, a round shrub at the pavement
+  for (const [front, xs, bare = []] of [[12, [13.9, 25.1, 35.8, 68.4, 82.1]], [29, [16.3, 28.6], [71.1]], [46, [16.2, 28.7, 83], [72.4]], [61, [16.6, 29.4, 41.3]], [89, [15.9, 27, 37, 62.7, 73.4, 83.4]]]) {
+    row('tree_twin', [...xs, ...bare], front - 2.2, 1.1); row('bush', xs, front - 1.1);
+  }
+  // the boulevard and the square: flower beds either side of the fountain, a lamp at each corner of its ring
+  col('o_lamp', 47.4, [5.6, 20.6]); col('o_lamp', 52.6, [5.6, 20.6]); row('tree_white', [42.6, 45.4, 54.6, 57.4], 19.8, 1.1);
+  P('o_phonebooth', 41.6, 23.4); P('postbox', 40.2, 23.4); row('o_noticeboard', [47.4, 52.6], 25.6);
+  P('o_fountain', 50, 33.6, { sc: 1.6, w: 4 }); lay(48, 32, 51, 32, 'o'); row('o_flowerbed', [44.8, 55.2], 32.9);
+  for (const y of [29.95, 35.95]) row('o_lamp', [47.3, 52.7], y);
+  // the workshop corner and the town's fund-raising box
+  P('o_noticeboard', 45, 38.8); P('x_workbench', 45.4, 43.8); P('x_toolbox', 43.4, 43.9, { w: 1 }); P('tree_oak', 43.4, 41.8, { sc: 1.15 });
+  // the avenue: trees and lamps in turn on both verges
+  col('tree_twin', 47.5, [55, 66, 76, 83.4], 1.1); col('tree_twin', 52.5, [55.4, 82.5], 1.1); col('o_lamp', 47.5, [59.5, 70, 79.8]); col('o_lamp', 52.5, [50, 61, 86]);
+  // the lake: globe lamps along the promenade, blossom trees on the south bank, lotus in its corners · the flower shop's beds and garden fence
+  row('o_lampball', [20, 31.5, 43], 64.7); row('o_lampball', [20.5, 31, 41.5], 78.6); col('o_lampball', 17.5, [67.6, 73]); row('tree_pink', [18, 22.9, 39.1, 44], 79.4, 1.1); P('tree_oak', 44, 56.6, { sc: 1.15 });
+  for (const [s, x, y] of [['w_lotus', 19.4, 68], ['w_lotus2', 21, 66.4], ['w_lotus', 42, 66.8], ['w_lotus2', 43.6, 69.2], ['w_lotus2', 19.6, 74], ['w_lotus', 42.6, 74.4], ['w_lotus', 75.4, 54.8], ['w_lotus2', 85.4, 53.2]]) P(s, x, y, { w: 0 });
+  row('o_flowerbed', [6.6, 9.6, 12.6], 78.9); row('o_tulips', [5.6, 13.4], 76.8); fence('fence_iron', 4.8, 8.1, 64.95); fence('fence_iron', 10.7, 14.8, 64.95);
+  // the park: fountain court, pond, the cave's rocks · frangipani and lamps before the temple and the ranch
+  P('o_fountain', 58, 54.4, { sc: 1.25 }); row('o_lampball', [54.5, 61.5], 50.9); row('o_lampball', [67, 73.4, 89.6], 48.8); row('o_lampball', [72.4, 80.5, 87.9], 56.9);
+  row('tree_white', [63.4, 70.7], 50.8, 1.1); row('tree_pink', [63.2, 71.7], 54.3, 1.1); P('tree_oak', 91.4, 52, { sc: 1.15 }); lay(89, 55, 91, 55, 'g'); P('o_cave', 90.2, 56.9);
+  row('tree_white', [53.4, 66, 69.7, 87.3, 91], 74.7, 1.1); row('o_lampball', [57.2, 62.2], 74.7);
+  row('o_lamp', [62.7, 73.4, 83.4], 79.9);
+  // by the sea: palms all along the beach, a lamp between every two · the condo's corner
+  for (let i = PROPS.length - 1; i >= 0; i--) { const q = PROPS[i]; if (!/^palm/.test(q.s) || q.x < 96 || q.x > 102) continue; PROPS.splice(i, 1); const x = Math.floor(q.x), y = Math.floor(q.y - .5); if ('og'.includes(get(x, y))) set(x, y, 's'); }
+  for (const y of [10, 19, 28, 37, 46, 55.4, 67, 76, 85, 97, 106, 118]) P('palm', 98.6, y, { sc: 1.3, w: 0 }); for (const y of [14.5, 23.5, 32.5, 41.5, 50.5, 71.5, 80.5]) P('o_lampball', 97.5, y, { w: 0 });
+  row('o_lampball', [83.5, 94.5], 106.9); col('tree_oak', 95, [6, 11], 1.15);
+  // the way round: traffic lights at the crossings, signs, the five little secret signs, bins beside the lamps (the beggars' rounds)
+  for (const [x, y] of [[47.5, 11.9], [52.5, 17.9], [92.5, 28.9], [92.5, 34.9], [47.5, 51.9], [52.5, 45.9], [52.5, 79.9], [47.5, 88.9]]) P('trafficlight', x, y);
+  P('o_signboard', 52.4, 39.4, { sc: .8, w: 1, txt: 'ทะเลสาบ ↙|วัด ↓|สวนสนุก ↓', ty: 1.2 }); P('o_signboard', 52.6, 88.9, { sc: .65, w: 1, txt: 'สวนสนุก|↓', ty: 1.45 });
+  for (const s of STATIONS) if (/^(secret|note_housing)/.test(s.id) && ours(Math.floor(s.x), Math.floor(s.y))) PROPS.push({ s: 'signpost', x: s.x, y: +(s.y - .25).toFixed(2) });
+  for (const [x, y] of [[50, 52], [50, 66], [30, 49.2], [70, 15], [25, 15]]) P('manhole', x, y, { w: 0 });
+  for (const [x, y] of [[18.1, 17.8], [42.1, 17.8], [73.1, 17.8], [18.1, 34.8], [60.1, 34.8], [84.1, 34.8], [41.8, 45.9], [28.9, 60.9], [42.1, 78.7], [64, 74.7], [68.1, 48.8], [48.4, 87.9], [75.7, 74.7], [84.6, 106.8], [43, 35.9], [56.9, 35.9]]) P('o_bin', x, y);
+
+  // ---------------------------------------------------------------- the fun park and the football ground
+  const drop = (re, x0, y0, x1, y1) => { for (let i = PROPS.length - 1; i >= 0; i--) { const q = PROPS[i]; if (re.test(q.s) && inR([x0, y0, x1, y1], q.x, q.y)) PROPS.splice(i, 1); } };
+  drop(/^bush$/, 5, 94, 80, 95); drop(/^(foodtruck|icecream|cartstall|b_cafe2_f|b_cs1_f|kiosk|x_cafeset|o_parasol|o_flowerbed|i_bin_yellow|i_bin_blue)$/, 5, 108, 54, 122); lay(5, 119, 42, 121, '.');   // user 21 Dec: no food trucks, carts or tiny restaurant
+  for (let i = TREES.length - 1; i >= 0; i--) { const [x, y] = TREES[i]; if (x >= 43 && x < 82 && y >= 117 && y < 123 || x === 52 && y > 105 && y < 117) TREES.splice(i, 1); }   // none in front of the arcade, the ball house and the team benches
+  each(43, 117, 81, 122, (x, y) => { if (get(x, y) === 'g') set(x, y, '.'); }); each(52, 106, 52, 116, (x, y) => { if (get(x, y) === 'g') set(x, y, '.'); });
+  // one paved plaza from the rides down to the shops, the walk from the park's gate, straight bands along the pitch for the stands and the team benches
+  for (const r of [[45, 93, 47, 107], [48, 101, 55, 103], [53, 103, 80, 103], [53, 114, 80, 114]]) each(...r, (x, y) => { if ('ck'.includes(UND[y][x])) UND[y][x] = '.'; if ('ck'.includes(get(x, y))) put(x, y, '.'); });
+  each(5, 93, 43, 118, (x, y) => { if ('kc'.includes(UND[y][x])) UND[y][x] = '.'; if ('kc'.includes(get(x, y))) put(x, y, '.'); });
+  { const b = BUILDINGS.find(q => q.id === 'photobooth'); lay(b.x, b.y, b.x + b.w - 1, b.y + b.h - 1, '.'); Object.assign(b, { x: 15, y: 102, w: 3, h: 3, sc: 1.15 }); lay(15, 102, 17, 104, 'B'); }   // the photo booth stood in the gate walk
+  const pave = (x0, y0, x1, y1) => each(x0, y0, x1, y1, (x, y) => { const c = get(x, y); if (UND[y][x] !== 'w') UND[y][x] = 'k'; if (c === 'g') put(x, y, 'o'); else if (!SOLID_CH.includes(c) && c !== 'w') put(x, y, 'k'); });
+  for (let i = TREES.length - 1; i >= 0; i--) { const [x, y] = TREES[i]; if (x === 43 && y > 102 && y < 110 || x === 52 && y === 104) { TREES.splice(i, 1); set(x, y, '.'); } }   // the two trees in the plaza's and the football walk's way
+  pave(26, 93, 29, 102); pave(45, 93, 47, 102); pave(5, 103, 47, 107); pave(5, 108, 38, 108); pave(5, 109, 31, 116); pave(5, 117, 43, 118); pave(38, 108, 42, 116);
+  pave(48, 101, 79, 102); pave(43, 115, 79, 116);
+  for (const q of PROPS) if (/^(o_lampball|o_tulips)$/.test(q.s) && q.y === 104.9 && q.x < 48) { const c = Math.floor(q.x); put(c, 104, 'k'); q.y = 103.9; q.x = { 10: 7.6, 18.5: 18.6, 24.5: 25.4, 42: 43.4 }[q.x] || q.x; put(Math.floor(q.x), 103, 'o'); }   // lamps and tulip pots along the plaza's top edge
+  // shops along the plaza, their fronts to it: snacks under the bumper cars, the minimart by the claw machine
+  P('x_cafeset', 20.9, 116.8); P('o_parasol', 22.7, 116.6, { w: 1 }); P('kiosk', 25, 116.9); P('i_bin_yellow', 27, 116.9, { w: 0 }); P('i_bin_blue', 27.8, 116.9, { w: 0 }); go('pshop', 25, 117.6);
+  P('b_cs1_f', 35.5, 116.95, { sc: 1.2, w: 7 }); each(32, 109, 37, 116, (x, y) => { UND[y][x] = '.'; }); lay(32, 111, 37, 115, 'g'); go('pmart', 35.5, 117.6); go('balloon', 30.9, 117.6); P('i_bin_yellow', 50.5, 115.9, { w: 0 }); P('i_bin_blue', 51.3, 115.9, { w: 0 });
+  return UND.map(r => r.join(''));
+}
+
+module.exports = { apply, LOTS, GHQ_LOTS, WAT };

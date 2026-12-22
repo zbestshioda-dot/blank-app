@@ -15,9 +15,9 @@ const PARK = { id: 'park', kind: 'zone', in: 'town', name: 'สวนสนุ�
 const FIELD = { id: 'field', kind: 'zone', in: 'town', name: 'สนามฟุตบอล', x: 52, y: 96, w: 30, h: 23 };   // ⚽ the public football ground, where the old farm used to be
 // 🐄 the ranch (ฟาร์มปศุสัตว์) on the old temple lawn under the town pond: a white fence all round (x0..x1, y0..y1 are the fence
 // lines), a wooden gate in the south fence anyone can open or close, three barns along the back and the animals' yards in front
-const RANCH = { x0: 63, y0: 59, x1: 88, y1: 71, gate: [73, 75],
-  barns: [{ k: 'chicken', x: 67.5, label: 'เล้าไก่', icon: '🐔' }, { k: 'pig', x: 75.5, label: 'คอกหมู', icon: '🐷' }, { k: 'cow', x: 83.5, label: 'โรงวัว', icon: '🐄' }],
-  pens: [{ k: 'chicken', n: 8, x0: 64.6, y0: 64.9, x1: 71, y1: 70.3 }, { k: 'pig', n: 4, x0: 72.3, y0: 65.3, x1: 78.8, y1: 70.2 }, { k: 'cow', n: 3, x0: 79.8, y0: 65.4, x1: 86.6, y1: 70.2 }],
+const RANCH = { x0: 68, y0: 59, x1: 92, y1: 71, gate: [78, 80],
+  barns: [{ k: 'chicken', x: 72.5, label: 'เล้าไก่', icon: '🐔' }, { k: 'pig', x: 80.5, label: 'คอกหมู', icon: '🐷' }, { k: 'cow', x: 88.3, label: 'โรงวัว', icon: '🐄' }],
+  pens: [{ k: 'chicken', n: 8, x0: 69.6, y0: 64.9, x1: 76, y1: 70.3 }, { k: 'pig', n: 4, x0: 77.3, y0: 65.3, x1: 83.8, y1: 70.2 }, { k: 'cow', n: 3, x0: 84.8, y0: 65.4, x1: 90.6, y1: 70.2 }],
   // rancher work at each barn: feed (energy), wait `sec`, then collect `n` of `item` (+1 every 4 job levels)
   work: { chicken: { item: 'r_egg', n: 4, sec: 60, feed: 'โปรยข้าวโพดให้ไก่', got: 'เก็บไข่' }, pig: { item: 'r_pork', n: 1, sec: 150, feed: 'เทอาหารลงรางให้หมู', got: 'ได้เนื้อหมู' },
     cow: { item: 'r_milk', n: 3, sec: 90, feed: 'ให้หญ้าแห้งวัว', got: 'รีดนมวัว', extra: ['r_beef', 1] } } };   // extra: a second product from the same barn
@@ -1318,10 +1318,10 @@ const PARK_ARCH = { x: 46, y: 94.6 };
       prop('o_lampball', c.x - .4, fy + 1.6); prop('o_lampball', c.x + c.w + .4, fy + 1.6);
       prop('o_planter', c.x + .9, fy + 2.0, false); prop('o_planter', c.x + c.w - .9, fy + 2.0, false); prop('i_bike', c.x + c.w + .2, fy + .9, false); } }
   // 🐄 the ranch: fence, gate (starts closed; index.js opens/closes it), barns, hay, the pigs' muddy yard and its sign by the road
-  { const R = RANCH;
+  { const R = RANCH, rx = x => +(x + R.x0 - 63).toFixed(2);   // rx: the pieces below were measured from a fence at x 63
     for (let y = R.y0; y <= R.y1; y++) for (let x = R.x0; x <= R.x1; x++) { clearTree(x, y); if (!'ws'.includes(get(x, y))) set(x, y, '.'); }
     keep(PROPS, q => !(q.x > R.x0 - .6 && q.x < R.x1 + 1.6 && q.y > R.y0 - .2 && q.y < R.y1 + 1.4));
-    for (let y = 65; y <= 70; y++) for (let x = 72; x <= 78; x++) set(x, y, 'm');
+    for (let y = 65; y <= 70; y++) for (let x = rx(72); x <= rx(78); x++) set(x, y, 'm');
     const art = !!ATLAS.sprites.rf_h, FH = art ? 'rf_h' : 'fence_white', FP = art ? 'rf_post' : 'fence_post';   // tools/add_ranch.py art, else older fences
     const hf = (a, b, y) => { let x = a; for (; x + 3 <= b + 1; x += 3) prop(FH, x + 1.5, y + .95, false); for (; x <= b; x++) prop(FP, x + .5, y + .95, false); };
     hf(R.x0, R.x1, R.y0); hf(R.x0, R.gate[0] - 1, R.y1); hf(R.gate[1] + 1, R.x1, R.y1);
@@ -1334,11 +1334,11 @@ const PARK_ARCH = { x: 46, y: 94.6 };
     const BARN = { chicken: 'rb_coop', pig: 'rb_sty', cow: 'rb_barn' };
     for (const b of R.barns) { prop(ATLAS.sprites[BARN[b.k]] ? BARN[b.k] : 'b_barn', b.x, R.y0 + 4.6, false); rect(Math.floor(b.x - 2), R.y0 + 1, 4, 4, 'o');
       STATIONS.push({ id: 'rbarn_' + b.k, type: 'rbarn', k: b.k, label: b.label, icon: b.icon, x: b.x, y: R.y0 + 5.35, r: 1.4, area: 'town' }); }
-    if (art) { for (const [s, x, y] of [['rp_eggs', 70.6, 64.9], ['rp_trough', 64.9, 67.9], ['rp_bucket', 78.4, 64.9], ['rp_milkcan', 79.9, 64.9], ['rp_hay', 87.0, 65.4], ['rp_water', 86.9, 69.4], ['wheelbarrow', 64.9, 70.4]]) prop(s, x, y);
-      PROPS.push({ s: 'rp_mud', x: 75.4, y: 68.6 }); prop('rp_sign', 79.4, 73.1, false); }
-    else for (const [s, x, y] of [['hay', 64.9, 65.0], ['hay2', 70.4, 64.9], ['barrel', 79.9, 64.9], ['hay', 87.0, 65.0], ['hay2', 87.0, 70.4], ['wheelbarrow', 64.9, 70.4]]) prop(s, x, y);
-    STATIONS.push({ id: 'ranch', type: 'ranch', label: 'สำนักงานฟาร์ม', icon: '🐄', x: 70.6, y: 69.9, r: 1.3, area: 'town' }); prop('signpost', 70.6, 69.4);
-    prop('o_lampball', 71.4, 72.6); prop('o_lampball', 77.6, 72.6); }
+    if (art) { for (const [s, x, y] of [['rp_eggs', rx(70.6), 64.9], ['rp_trough', rx(64.9), 67.9], ['rp_bucket', rx(78.4), 64.9], ['rp_milkcan', rx(79.9), 64.9], ['rp_hay', R.x1 - 1, 65.4], ['rp_water', R.x1 - 1.1, 69.4], ['wheelbarrow', rx(64.9), 70.4]]) prop(s, x, y);
+      PROPS.push({ s: 'rp_mud', x: rx(75.4), y: 68.6 }); prop('rp_sign', rx(79.4), 73.1, false); }
+    else for (const [s, x, y] of [['hay', rx(64.9), 65.0], ['hay2', rx(70.4), 64.9], ['barrel', rx(79.9), 64.9], ['hay', R.x1 - 1, 65.0], ['hay2', R.x1 - 1, 70.4], ['wheelbarrow', rx(64.9), 70.4]]) prop(s, x, y);
+    STATIONS.push({ id: 'ranch', type: 'ranch', label: 'สำนักงานฟาร์ม', icon: '🐄', x: rx(70.6), y: 69.9, r: 1.3, area: 'town' }); prop('signpost', rx(70.6), 69.4);
+    prop('o_lampball', rx(71.4), 72.6); prop('o_lampball', rx(77.6), 72.6); }
   for (let y = 115; y <= 116; y++) for (let x = 41; x <= 49; x++) { clearTree(x, y); set(x, y, 'k'); }
   for (let y = 107; y <= 114; y++) if (get(43, y) === 'T') { clearTree(43, y); set(43, y, '.'); }   // the park's hedge of trees would hide the game centre's sign
   keep(PROPS, q => !(q.x > 40.5 && q.x < 50 && q.y > 114.6 && q.y < 117.2));
@@ -1388,13 +1388,13 @@ const PARK_ARCH = { x: 46, y: 94.6 };
 const LK = { id: 'lk2569', start: Date.parse('2026-11-21T00:00:00+07:00'), end: Date.parse('2026-11-30T00:00:00+07:00'), day: '2026-11-24', need: 3, outfit: 'loykrathong',
   kinds: { leaf: { name: 'กระทงใบตอง', price: 40, sp: 'kr_leaf' }, bread: { name: 'กระทงขนมปัง (ปลากินได้)', price: 40, sp: 'kr_bread' }, lotus: { name: 'กระทงดอกบัว', price: 120, sp: 'kr_lotus' } },
   daily: 3, sky: 30,   // rewarded floats per day; sky lantern price (the first one on the festival day is free)
-  deco: [['lights', 26.5, 57.7, 1.7], ['lanna', 19.5, 57.4, 1.5], ['lanna', 22.5, 57.4, 1.5], ['lanna', 30.5, 57.4, 1.5], ['lanna', 33.5, 57.4, 1.5],
-    ['lanna', 19.5, 61.2, 1.3], ['lanna', 22.5, 61.2, 1.3], ['lanna', 30.5, 61.2, 1.3], ['lanna', 33.5, 61.2, 1.3]] };
+  deco: [['lights', 31.5, 61.9, 1.7], ['lanna', 27.4, 61.5, 1.5], ['lanna', 29, 61.5, 1.5], ['lanna', 39.4, 61.5, 1.5], ['lanna', 41, 61.5, 1.5],
+    ['lanna', 24.5, 65.2, 1.3], ['lanna', 27.5, 65.2, 1.3], ['lanna', 35.5, 65.2, 1.3], ['lanna', 38.5, 65.2, 1.3]] };
 STATIONS.push({ id: 'lk_float', type: 'lk', label: 'ท่าลอยกระทง', icon: '🪷', x: 26.5, y: 58.6, r: 2.2, area: 'town', fy: 60.4, fw: 2.5 });
 STATIONS.push({ id: 'merit_t', type: 'merit', pool: 'temple', label: 'ปล่อยปลาทำบุญ', icon: '🙏', x: TEMPLE.x + 21.5, y: TEMPLE.y + 28.6, r: 2, area: 'temple' });   // south side of the lotus pond: let fish go for merit (no rod needed)
 STATIONS.push({ id: 'lk_float_t', type: 'lk', label: 'ท่าลอยกระทงสระบัววัด', icon: '🪷', x: TEMPLE.x + 21.5, y: TEMPLE.y + 19.6, r: 2, area: 'temple', fy: TEMPLE.y + 20.7, fw: 1.5 });   // the temple's lotus pond
 LK.decoT = [['lanna', TEMPLE.x + 16, TEMPLE.y + 19.4, 1.4], ['lanna', TEMPLE.x + 27, TEMPLE.y + 19.4, 1.4], ['lanna', TEMPLE.x + 16, TEMPLE.y + 27.6, 1.4], ['lanna', TEMPLE.x + 27, TEMPLE.y + 27.6, 1.4], ['lights', TEMPLE.x + 21.5, TEMPLE.y + 18.9, 2]];
-LK.ponds = { town: [18, 60.4, 35, 61.6], temple: [TEMPLE.x + 18, TEMPLE.y + 20.6, TEMPLE.x + 25, TEMPLE.y + 21.4] };
+LK.ponds = { town: [23, 64.4, 40, 65.6], temple: [TEMPLE.x + 18, TEMPLE.y + 20.6, TEMPLE.x + 25, TEMPLE.y + 21.4] };
 STATIONS.push({ id: 'lk_sky', type: 'lksky', label: 'ปล่อยโคมลอย', icon: '🏮', x: TEMPLE.x + 22, y: TEMPLE.y + 15.2, r: 2, area: 'temple' });
 // 🎪 the temple fair (งานวัด) for the Loy Krathong weeks, in the temple grounds in front of the ordination hall: a food court on the
 // west lawn (stalls round a ring of tables, under a red arch), game stalls along the main walk, more snacks east of the courtyard.
@@ -2121,9 +2121,9 @@ PROPS.push({ s: 'o_noticeboard', x: 52.5, y: 38.6 });   // the box stands by a n
 // walk = water that becomes a walkway (the bridge links the two fishing piers)
 const PROJ_PLACE = {
   memorial: { cx: 56, by: 65.3, w: 4.5, solid: [[54, 64, 57, 65]] },
-  bridge13: { cx: 26.19, by: 63.15, w: 10.82, walk: [[22, 61, 30, 62]] },
-  wheel: { cx: 61, by: 53.6, w: 7, solid: [[58, 52, 64, 53]] },
-  clock: { cx: 44.6, by: 30.5, w: 3.6, solid: [[43, 29, 46, 29]], hide: [42.6, 28.5, 46.6, 30.6], fade: 1 },   // replaces the bench at the top of the fountain plaza (hide: props/seats in this box go away)
+  bridge13: { cx: 31.19, by: 68.15, w: 10.82, walk: [[27, 66, 35, 67]] },
+  wheel: { cx: 87.6, by: 122.6, w: 7, solid: [[85, 121, 90, 122]] },   // on the lawn by the sea
+  clock: { cx: 44.6, by: 30.5, w: 3.6, solid: [[43, 29, 45, 29]], hide: [42.6, 28.5, 46.1, 30.6], fade: 1 },   // replaces the bench at the top of the fountain plaza (hide: props/seats in this box go away)
 };
 STATIONS.push({ id: 'proj_box', type: 'proj', label: 'กล่องระดมทุนสร้างเมือง', icon: '🏗️', x: 52.5, y: 38.5, r: 1.6, area: 'town' });
 // ================================================================= real-town look, round 8: the bare lawns get groves of shade trees
@@ -2436,7 +2436,7 @@ const CAREERS = {
   chef:     { name: 'เชฟ', icon: '🍳', where: 'kitchen', need: [], desc: 'ทำอาหารที่ครัวใหญ่: ซื้อวัตถุดิบ หั่น ผัด ต้ม ย่าง แล้วจัดจาน · อาหารที่เชฟทำขายให้ร้านอาหารได้ราคาดีกว่าคนทั่วไป (ยิ่งเลเวลสูงยิ่งได้มาก) · รับภารกิจเชฟที่เชฟหมีในครัว' },
   bartender: { name: 'บาร์เทนเดอร์', icon: '🍸', where: 'bar', need: [], desc: 'ผสมเครื่องดื่มที่บาร์ชิลล์ราตรี (เปิด 18:00–03:00): ดูออเดอร์ หยิบส่วนผสมให้ถูกสูตรตามลำดับ ยิ่งไวยิ่งได้มาก · ลูกค้าในบาร์ให้ทิปได้' },
   teacher:  { name: 'อาจารย์', icon: '👩‍🏫', where: 'school', need: ['degree'], desc: 'สอนที่มหาวิทยาลัย: ยืนข้างโต๊ะนักเรียนที่กำลังนั่งเรียนแล้วกด "สอน" ช่วยให้เรียนจบคาบเร็วขึ้น ได้ค่าสอน · รับภารกิจ ตรวจการบ้าน ทำเอกสาร ตามเด็กโดดเรียน · ใส่ชุดกากี' },
-  rancher:  { name: 'คนเลี้ยงสัตว์', icon: '🐄', where: 'ranch', need: [], desc: 'ทำงานที่ฟาร์มปศุสัตว์ (ใต้ทะเลสาบกลางเมือง): ให้อาหารไก่ หมู วัว ที่โรงเรือน รอสักพักแล้วกลับมาเก็บไข่ นม เนื้อหมู · เอาไปขายที่ตลาดกลาง ให้เชฟซื้อไปทำอาหาร' },
+  rancher:  { name: 'คนเลี้ยงสัตว์', icon: '🐄', where: 'ranch', need: [], desc: 'ทำงานที่ฟาร์มปศุสัตว์ (ข้างวัด ฝั่งขวาของเมือง): ให้อาหารไก่ หมู วัว ที่โรงเรือน รอสักพักแล้วกลับมาเก็บไข่ นม เนื้อหมู · เอาไปขายที่ตลาดกลาง ให้เชฟซื้อไปทำอาหาร' },
   rider:    { name: 'ไรเดอร์ส่งอาหาร', icon: '🛵', where: 'rider', need: ['driving'], desc: 'รับออเดอร์จากแอพ ไปรับอาหารที่ร้านอาหาร แล้วไปส่งให้ลูกค้า ได้ค่าส่ง + ทิป (ใบขับขี่ต้องต่ออายุทุกปี)' },
 };
 for (const c of Object.values(CAREERS)) c.need = [];   // 🛠️ 2 Dec: no career needs school, a licence or an exam any more (a starter tool instead)
@@ -3494,6 +3494,8 @@ const RARITY = [null, { name: 'ธรรมดา', col: '#e8e8e8' }, { name: '�
   bench('wood', 'b', 21.5, 80.4); bench('wood', 'b', 30.5, 80.4);                                             // south shore, looking north over it
   for (const g of gone) if (!used.has(g)) bench(/stone/.test(g.s) ? 'stone' : 'wood', 'f', g.x, +(g.y + .2).toFixed(2), g.ids, g.ar);   // anywhere else: same spot, facing front
 }
+// 🗺️ the town plan (server/townplan.js): everything above builds the town the old way (rooms keep their order), this puts it where it stands now
+const UND = require('./townplan').apply({ get, set, SPR, BUILDINGS, STATIONS, PROPS, TREES, ROOMS, GATES, RANCH });
 // trash bins beggars can dig through (one station in front of each bin in town)
 PROPS.filter(p => /bin/.test(p.s) && areaAt(p.x, p.y)?.id === 'town').forEach((p, i) => STATIONS.push({ id: 'trash' + i, type: 'trash', label: 'ถังขยะ', icon: '🗑️', x: p.x, y: p.y + .7, r: 1.1, area: 'town' }));
 // 📕 the 10 secret tomes (server/tomes.js) wait beside these doors; invisible until you stand on one
@@ -3511,14 +3513,13 @@ require('./tomes').TOMES.forEach((t, n) => { const d = STATIONS.find(s => s.id =
     STATIONS.push({ id: 'staff_' + key, type: 'staff', career: key, at: where, label: 'เจ้าหน้าที่', icon: '💬', x: ok[0], y: ok[1], r: 1.3, area: fixed ? areaAt(ok[0], ok[1]).id : s.area });
   }
   // the private detective's office: in front of the town library (a closed building), so the officer stands outside
-  { const b = BUILDINGS.find(q => q.id === 'inn'); prop('l_sign', b.x + b.w - .3, b.y + b.h + 1.0, false); }   // the detective office's sign by the library door
   { const r = ROOMS.find(q => q.id === 'r_inn');   // in the library, in front of the office desk
     STATIONS.push({ id: 'staff_detective', type: 'staff', career: 'detective', at: 'staff_detective', label: 'สำนักงานนักสืบ (ในหอสมุดเมือง)', icon: '🕵️', x: r.x + 13.0, y: r.y + 6.1, r: 1.3, area: r.id });
     for (const [i, dx, dy] of [[1, 2.6, 11.3], [2, 12.3, 11.4], [3, 13.3, 11.4]]) STATIONS.push({ id: 'seat_lib' + i, type: 'seat', label: 'ที่นั่งอ่านหนังสือ', icon: '📖', room: r.id, area: r.id, x: r.x + dx, y: r.y + dy - .25, r: 1.1 }); }
 }
 
 // easter eggs: the wishing fountain, the disguised mayor, the legendary fish and the secret signs
-const EGG = { wishCost: 10, wishWin: 1000, wishOdds: 50, wishDay: 30, legend: { x: 38.6, y: 62.4, r: 2.8, odds: .25 }, secretGems: 5, secretFrame: 30, mayorGems: 3 };
+const EGG = { wishCost: 10, wishWin: 1000, wishOdds: 50, wishDay: 30, legend: { x: 42.6, y: 63.3, r: 2.8, odds: .25 }, secretGems: 5, secretFrame: 30, mayorGems: 3 };
 const FORTUNES = [
   'วันนี้ปลาหายากจะกินเบ็ดคุณ', 'จะมีคนแปลกหน้าทักคุณก่อน แล้วกลายเป็นเพื่อนสนิท', 'เงินจะไหลมาเทมา... แต่ก็จะไหลออกเหมือนกัน', 'อย่าเพิ่งขายการ์ดบริษัทวันนี้ รออีกนิด',
   'ของที่คุณตามหาอยู่ใกล้กว่าที่คิด', 'วันนี้เหมาะกับการกินของอร่อยๆ สักมื้อ', 'มีคนแอบชื่นชมคุณอยู่นะ', 'ดวงการงานรุ่งเรือง เจ้านายจะยิ้มให้',
@@ -3571,40 +3572,14 @@ const PLANT_INDOOR = ['xfern', 'xbonsai', 'xtree', 'xplantx', 'xvases', 'xflower
     }
   }
 }
-// 🧹 tidy town (21 Dec): the town centre loses its scattered clutter (picket fences, hedges, pots, bushes, odd trees) so it reads clean;
-// tidy street trees and lamps come back from server/decor.js. Ranch, rides, lake pieces and anything special (festival, signs) stay.
-{
-  const CLUTTER = new Set(['fence_white', 'hedge', 'hedge_flower', 'o_hedgecube', 'bush', 'bush2', 'rock', 'tuft', 'flowerbox', 'flowerbed', 'flowerbed2', 'o_flowerbed',
-    'o_topiary', 'o_potpalm', 'o_potflower', 'o_planter', 'o_lplanter', 'tree', 'tree2', 'tree3', 'tree4', 'tree_pink', 'tree_pink2', 'tree_oak', 'palm_small', 'palm',
-    'o_roses', 'o_tulips', 'crate', 'barrel', 'o_woodtable', 'o_parasol', 'o_parasol2', 'x_bonsai']);
-  const tidyIn = (x, y) => x >= 2 && x < 96 && y >= 1 && y < 89 && !(x >= RANCH.x0 - 1 && x <= RANCH.x1 + 1 && y >= RANCH.y0 - 1 && y <= RANCH.y1 + 2);
-  const special = p => p.until || p.open || p.neon || p.rg || p.txt || p.z;
-  const gone = PROPS.filter(p => CLUTTER.has(p.s) && !special(p) && tidyIn(p.x, p.y));
-  const keepT = new Set(PROPS.filter(p => !gone.includes(p)).map(p => Math.floor(p.x) + ',' + Math.floor(p.y - .5)));
-  for (const p of gone) {
-    const w = Math.max(1, Math.round(SPR(p.s).w || 1));
-    for (let i = Math.floor(p.x - w / 2 + .15); i <= Math.floor(p.x + w / 2 - .15); i++) { const j = Math.floor(p.y - .5); if ('og'.includes(get(i, j)) && !keepT.has(i + ',' + j)) set(i, j, '.'); }
-    PROPS.splice(PROPS.indexOf(p), 1);
-  }
-  // 🏡 the villagers' scenery homes (vh*: nobody lives there, no job inside) go too (user 21 Dec), with their door path and mailbox
-  for (let i = BUILDINGS.length - 1; i >= 0; i--) {
-    const b = BUILDINGS[i]; if (!/^vh\d+$/.test(b.id) || !b.deco) continue;
-    for (let y = b.y; y < b.y + b.h; y++) for (let x = b.x; x < b.x + b.w; x++) if (get(x, y) === 'B') set(x, y, '.');
-    const cx = Math.floor(b.x + b.w / 2), fy = b.y + b.h;
-    if (get(cx, fy + 1) !== 'c') for (const x of [cx - 1, cx]) if (get(x, fy) === 'c') set(x, fy, '.');   // a one-step door path that led nowhere else
-    for (let k = PROPS.length - 1; k >= 0; k--) { const q = PROPS[k]; if (q.s === 'o_mailbox' && q.x > b.x - 1 && q.x < b.x + b.w + 1.5 && Math.abs(q.y - fy) < 1.5) { if (get(Math.floor(q.x), Math.floor(q.y - .5)) === 'o') set(Math.floor(q.x), Math.floor(q.y - .5), '.'); PROPS.splice(k, 1); } }
-    BUILDINGS.splice(i, 1);
-  }
-  for (let i = TREES.length - 1; i >= 0; i--) { const [x, y] = TREES[i]; if (tidyIn(x, y) && get(x, y) === 'T') { set(x, y, '.'); TREES.splice(i, 1); } }
-}
 TILES.splice(0, TILES.length, ...grid.map(r => r.join('')));   // tiles changed after the first snapshot (benches, clean-ups) reach the client too
 // 🌷 look-only town dressing (server/decor.js): sent to the client, never used by any rule here
 const DECOR = require('./decor').build({ W, H, TILES, BUILDINGS, STATIONS, PROPS, TREES,
-  areas: AREAS.filter(a => ['town', 'housing', 'temple'].includes(a.id)), avoid: [...ZONES] });
+  areas: AREAS.filter(a => ['housing', 'temple'].includes(a.id)), avoid: [...ZONES] });   // town is dressed by server/townplan.js
 module.exports = { ADMINROOM, DECOR, TOXIC, blocked, HAUNT, PASS, CRIMES, JAIL, GHOST, RANCH, GYM, GYM_PASS, GYM_GRACE, GYM_FADE, PROJECTS, PROJ_PLACE, setTile, FESTS, ANGPAO, DUNGEON, RINGS, AUC_LOTS, FIREWORKS, TREATS, CRAFTS, MAT_DROPS, SHARD_GEMS, FAIR, LK, EV7, FIELD, FOOTBALL, PARK_ARCH, ZONES, zoneAt, TAROT, FORTUNE, BALLOONS, QUIZ, PLANT_INDOOR, POOL, PSHOP, TSHOP, TEMPLEQ, EGG, FORTUNES, RIDES, ENERGY_MUL, JOB_PAY_MUL,
   RUN, CLOCK, gameRate, DOCTOR, ICU, FISHING, OUTFITS, LUX_TITLES, PAY_TITLE,
   LOOKS, SHIRTS, NPC_LINES, FOLK, MONTH_DAYS, MONTHS, monthIdx, dateAt, YEAR0, UTIL, POLICE_TEST, POLICE, HAPPY,
-  W, H, TILES, DIRT, AREAS, ROOMS, BUILDINGS, STATIONS, PROPS, TREES, LOTS, GARDEN, GATES, CSTORE, STOCKS, STOCK, YARD, YARDS, yardZone, GHQ_ROOMS, GHQ_YARDS, GHQ_MAX, SPAWN, NB_SPAWN, RADIUS, SOLID,
+  W, H, TILES, UND, DIRT, AREAS, ROOMS, BUILDINGS, STATIONS, PROPS, TREES, LOTS, GARDEN, GATES, CSTORE, STOCKS, STOCK, YARD, YARDS, yardZone, GHQ_ROOMS, GHQ_YARDS, GHQ_MAX, SPAWN, NB_SPAWN, RADIUS, SOLID,
   areaAt, roomAt, blocked, get DAY_MS() { return clkAt(Date.now())[0].ms; }, get TIME_OFF() { const [, x] = clkAt(Date.now()); return x - Date.now(); }, clockSwitchAt, setClockSwitch, CLK, hourAt, dayAt, HOURS, isOpen, SHIFT,
   RARITY, FISH_RARITY, FOLK_LV, FOLK_LVN, FOLK_REWARD, FISH_COL, CASINO, ARCADE, BAR, XMAS_END, RODS, ROD_ORDER, PETS, DOGQ, JOBGAMES, THIEFQ, COOK, FRAMES, waterPool, ITEMS, CATEGORIES, CROPS, RECIPES, FISH, BIG_FISH, CAREERS, LICENSES, DRIVING_TEST, JOB_COOLDOWN_MIN, OFFICE_TITLES, OFFICE_WAGE, RIDER, EVENTS,
   VEHICLES, TOOLS, TOOL_PRICES, HOUSE_PRICES, HOUSE_RENT, HOME_TIERS, HOME_STYLES, HOME_LV, HOME_FLOORS, HOME_WALLS, FURNITURE, HOUSE_FLOORS, FLOOR_PRICE, HROOM, HOUSE_LV_SIZE, houseRect, floorRoom, BANK, DISEASES, TREATMENTS, NPC_NAMES, ACHIEVEMENTS,

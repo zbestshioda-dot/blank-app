@@ -16,7 +16,7 @@ const ctx = {
   performance: { now: () => now }, addEventListener() {}, setInterval() {},
   FX: { play() {} }, tr: s => s, esc: s => s, G: {}, me: { career: 'none' },
   panel: null, dlgQ: null, msQ: null, near: null, guide: null, waterNear: false,
-  P: new Map(), myId: 1, targetOf: () => null, pendingDaily: {},
+  P: new Map(), myId: 1, targetOf: () => null, fishShop: () => 'fishclub', pendingDaily: {},
   nbEggCard() { eggs++; nodes.set('hatchPop', element()); },
   setGuide: (...args) => paths.push(args), jobPick: () => jobs++, showDaily: () => daily++,
 };

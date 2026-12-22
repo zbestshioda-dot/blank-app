@@ -736,9 +736,9 @@ function czHtml(k, st) {
   return '';
 }
 // 🎄 Christmas limited items: the showcase in the square (a reindeer in front of the sleigh), its panel, and a once-a-day popup
-const XMAS_DEER = { id: 'reindeer', x: 59.0, y: 36.0, hop: -1e9, hopDur: 1, big: 1, moving: false, view: 'side', flip: true, owner: 0 };
+const XMAS_DEER = { id: 'reindeer', x: 53.4, y: 23.7, hop: -1e9, hopDur: 1, big: 1, moving: false, view: 'side', flip: true, owner: 0 };
 function xmasSign(X, Y, t) {   // 🎄 a sign over the showcase: players did not know it is for sale here
-  const cx = 60.2 * TS + X, cy = 34.2 * TS + Y + Math.sin(t / 400) * TS * .06, fs = Math.max(11, Math.round(TS * .3)), tx = '🎄 ขายที่นี่! เดินมาแตะซื้อได้เลย';
+  const cx = (XMAS_DEER.x + 1.4) * TS + X, cy = (XMAS_DEER.y - 2.3) * TS + Y + Math.sin(t / 400) * TS * .06, fs = Math.max(11, Math.round(TS * .3)), tx = '🎄 ขายที่นี่! เดินมาแตะซื้อได้เลย';
   ctx.save(); ctx.font = `600 ${fs}px 'Kodchasan','Noto Sans Thai',sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   const w = ctx.measureText(tx).width + fs * 1.4, h = fs * 1.9;
   ctx.fillStyle = '#c62f2f'; ctx.strokeStyle = '#fff3c4'; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(cx - w / 2, cy - h / 2, w, h, h / 2); ctx.fill(); ctx.stroke();
@@ -1852,7 +1852,7 @@ function fishCompPanel() {
     ${FCS.me ? `<div class="sub" style="font-weight:700">ของคุณ: อันดับ ${FCS.me.rank} · ${G.items[FCS.me.f]?.icon || '🐟'} ${FCS.me.kg.toFixed(2)} กก.</div>` : ''}
     <div class="list">${rows}</div>
     <div class="sub">รางวัล 🥇 ${money(FCS.prizes?.[0] || 5000)} 🥈 ${money(FCS.prizes?.[1] || 3000)} 🥉 ${money(FCS.prizes?.[2] || 1500)} · คนอื่นที่ตกได้ ${money(FCS.join || 200)} · ส่งทางจดหมาย ✉️ หลังจบ</div>
-    <div class="grid2">${B(`🪱 เหยื่อแข่ง x5 ${money(250)}`, { fn: 'fcBait' }, 'good', (me.money || 0) < 250)}${B('📍 ไปท่าตกปลา', { fn: 'guidePt', x: 21, y: 63, area: 'town', label: 'ท่าตกปลา' }, 'primary')}</div>
+    <div class="grid2">${B(`🪱 เหยื่อแข่ง x5 ${money(250)}`, { fn: 'fcBait' }, 'good', (me.money || 0) < 250)}${B('📍 ไปท่าตกปลา', { fn: 'guidePt', x: 26, y: 67, area: 'town', label: 'ท่าตกปลา' }, 'primary')}</div>
     <div class="sub">🪱 มีเหยื่อแข่ง ${me.inv?.fcbait || 0} ชิ้น · ใช้อัตโนมัติตอนแข่ง ปลาที่ตกได้หนักขึ้น 20–50%</div>
     ${B('📜 สถิติปลาของเมือง', { fn: 'fishRecs' })}`;
 }

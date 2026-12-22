@@ -1,9 +1,9 @@
 'use strict';
-// Northeast lawn between the casino ropes and seatbNE. Coordinates are the feet of the plinths.
+// In the square behind the north-east bench (seatbNE). Coordinates are the feet of the plinths; server/townplan.js keeps their tiles closed.
 const PLAZA_BASES = [
-  { rank: 0, x: 55.95, y: 27.94, height: 2.1, stone: .62, metal: ['#57300e','#a96214','#e59c20','#ffd44e','#fff294','#fffada'] },
-  { rank: 1, x: 54.6, y: 28, height: 1.75, stone: .5, metal: ['#283348','#52627a','#8498ad','#bdcfdf','#e1edf7','#ffffff'] },
-  { rank: 2, x: 57.3, y: 28, height: 1.6, stone: .5, metal: ['#3a1a10','#6a2f18','#9a4a24','#c06a32','#e39a5a','#ffd9a8'] }
+  { rank: 0, x: 55.4, y: 27.94, height: 2.1, stone: .62, metal: ['#57300e','#a96214','#e59c20','#ffd44e','#fff294','#fffada'] },
+  { rank: 1, x: 54.05, y: 28, height: 1.75, stone: .5, metal: ['#283348','#52627a','#8498ad','#bdcfdf','#e1edf7','#ffffff'] },
+  { rank: 2, x: 56.75, y: 28, height: 1.6, stone: .5, metal: ['#3a1a10','#6a2f18','#9a4a24','#c06a32','#e39a5a','#ffd9a8'] }
 ];
 const statueArt = new WeakMap();
 // 🏛️ pedestal art (tools/cut_podium.py): marble + gold/silver/bronze trim, crown/wreath, sparkle. Loaded on first sight.

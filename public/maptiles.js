@@ -380,22 +380,24 @@ function bakeShadows(g, W, A, tx0, ty0, h) {
   const inA = (x, y) => x >= A.x && x <= A.x + A.w && y >= A.y && y <= A.y + A.h + .5;
   const near = (x, y) => x > tx0 - 16 && x < tx0 + GCH + 16 && y > ty0 - 12 && y < ty0 + GCH + 1;   // a shadow falls down from its foot (~12 tiles sideways, up to ~10 down): things above this piece reach into it
   let n = 0;
-  const one = (name, cx, by) => {
+  const one = (name, cx, by, sc = 1) => {
     if (!near(cx, by) || !inA(cx, by)) return;
     const s = atlas.sprites[name]; if (!s || FLAT.test(name)) return;
-    const w = s[2] / atlas.tile * TS, hh = s[3] / atlas.tile * TS; if (hh < TS * .7) return;
+    const w = s[2] / atlas.tile * TS * sc, hh = s[3] / atlas.tile * TS * sc; if (hh < TS * .7) return;
     b.setTransform(z, 0, -k * z, -d * z, ((cx - tx0) * TS * DPR + M) / F, ((by - ty0) * TS * DPR + M) / F);
     const sa = silOf(s); if (sa) b.drawImage(sa, -w / 2, -hh, w, hh); n++;
   };
-  for (const e of G.map.buildings) one(e.sprite, e.x + e.w / 2, e.y + e.h + .02);
-  for (const p of G.props) if (!p.z && !p.until && !p.open && !p.rg && !GROUND_PROP.test(p.s)) one(p.s, p.x, p.y);   // props that come and go keep no shadow
+  for (const e of G.map.buildings) one(e.sprite, e.x + e.w / 2, e.y + e.h + .02, e.sc);
+  for (const p of G.props) if (!p.z && !p.until && !p.open && !p.rg && !GROUND_PROP.test(p.s)) one(p.s, p.x, p.y, p.sc);   // props that come and go keep no shadow
   for (const tr of G.trees) one(tr[2], tr[0] + .5, tr[1] + 1.05);
   if (!n) return;
   g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.globalAlpha = 0.3 * day; g.drawImage(bakeBuf, 0, 0, sw, sw, -M, -M, sw * F, sw * F); g.restore();
 }
 let TXA;   // the toxic forest's rect (found once)
 // the ground a tile shows: a post / tree / building square takes the ground around it (drawTile and the edge/curve passes agree on it)
+// (in town the server knows it: G.map.und, the ground of server/townplan.js under everything; elsewhere it is guessed from the neighbours)
 function groundCh(ch, tx, ty) {
+  const u = 'ogBT.'.includes(ch) && G.map.und?.[ty]?.[tx]; if (u && u !== ' ') return u;
   if (ch === 'o' && !roomGrid[ty * G.map.w + tx]) { const n = [tileAt(tx - 1, ty), tileAt(tx + 1, ty), tileAt(tx, ty + 1), tileAt(tx, ty - 1)]; ch = [...',kcp'].find(c => n[0] === c && n[1] === c || n[2] === c && n[3] === c) || (n.some(c => ',kcp'.includes(c)) && (() => { const g = n.filter(c => 'ms.f'.includes(c)), k = c => g.filter(x => x === c).length; return g.sort((x, y) => k(y) - k(x))[0]; })()) || [...',kcp'].find(c => n.includes(c)) || (n.filter(c => c === '.').length >= 2 ? '.' : under(tx, ty)); }   // (a lamp on the grass by a road: grass, not a road square) a post inside a pavement keeps it (not the road beside it); a post at its edge stands on the ground (no stone square under temple lamps)
   if (ch === 'B' || ch === 'T') ch = under(tx, ty);
   if (ch === 'o') ch = 'i';
@@ -467,8 +469,8 @@ function pierTile(tx, ty, px, py, tm) {
   const R = pierRect(tx, ty), c = pierCanvas(R); if (!c) return false;
   const v = R.h >= R.w, land = v && pT(R.x0, R.y0 - 1) !== 'w' ? pT(tx, R.y0 - 1) : v && pT(R.x0, R.y0 + R.h) !== 'w' ? pT(tx, R.y0 + R.h) : '';
   const head = v && land && (ty === R.y0 && pT(R.x0, R.y0 - 1) !== 'w' || ty === R.y0 + R.h - 1 && pT(R.x0, R.y0 + R.h) !== 'w');
-  let un = head ? land : v ? pT(R.x0 - 1, ty) : pT(tx, R.y0 - 1);   // under the pier: the land it starts from at the head, else what lies beside it (water or the shore)
-  drawTile(!un || un === 'p' || groundCh(un, tx, ty) === 'p' ? 'w' : un, tx, ty, px, py, tm);   /* a plaza tile next to planks reads as planks: never loop back here */
+  let un = head ? (pT(R.x0 - 1, ty) === '.' && pT(R.x0 + R.w, ty) === '.' ? '.' : land) : v ? pT(R.x0 - 1, ty) : pT(tx, R.y0 - 1);   // under the pier: the land it starts from at the head, else what lies beside it (water or the shore)
+  if (un === '.') tex('g_grass', tx, ty, px, py); else drawTile(!un || un === 'p' || groundCh(un, tx, ty) === 'p' ? 'w' : un, tx, ty, px, py, tm);   /* a plaza tile next to planks reads as planks: never loop back here */
   const S = Math.ceil(TS) + 1; ctx.drawImage(c, (tx - R.x0 + 1) * PU, (ty - R.y0 + 1) * PU, PU, PU, px, py, S, S); return true;
 }
 function pierWater(tx, ty, px, py) {   // a water tile beside a pier: its shadow and piles

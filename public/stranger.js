@@ -58,7 +58,7 @@ function crowdEnts(A, ents, vis) {
     ents.push([m.ry + .3, 4, m]);
     if (m.balloon || m.seller) ents.push([m.ry + .31, 14, { fx: 'balloon', m }]);
   }
-  if (A.id === 'park') { const Y0 = A.y - 52; ents.push([Y0 + 62.1, 14, { fx: 'bunting', y: Y0 + 62.1 }], [Y0 + 65, 14, { fx: 'bunting', y: Y0 + 65 }], [Y0 + 74.1, 14, { fx: 'bunting', y: Y0 + 74.1 }], [1e5, 14, { fx: 'bubbles', x: A.x + 7, y: Y0 + 60.6 }]); }
+  if (A.id === 'park') { const Y0 = A.y - 52; ents.push([Y0 + 62.1, 14, { fx: 'bunting', y: Y0 + 62.1 }], [Y0 + 65, 14, { fx: 'bunting', y: Y0 + 65 }], [1e5, 14, { fx: 'bubbles', x: A.x + 7, y: Y0 + 60.6 }]); }
   if (A.id === 'temple' && hoodOn() && vis(HOOD.x, HOOD.y, 3)) ents.push([HOOD.y + .3, 14, { fx: 'hood' }]);   // 🕯️
   if (A.id === 'town') {   // town critters: pigeons in the square, cats and dogs on the pavements
     for (const c of TWNC) {
@@ -95,13 +95,13 @@ function drawCrowdFx(e, X, Y, t) {
       ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(bx - u * .04, by + u * .27); ctx.lineTo(bx + u * .04, by + u * .27); ctx.lineTo(bx, by + u * .22); ctx.fill();
     }
   } else if (e.fx === 'bunting') {   // festival flags strung along the main walk, little bulbs glowing at night
-    const A = AREA.park, y = e.y, h0 = 2.3, dark = Math.max(0, Math.min(1, (Math.abs(hourNow() - 12.5) - 5.2) / 1.2));
+    const FLAGS = ['#b5533c', '#f3e6cf', '#8da15a', '#d9a441', '#5c9a9a'], A = AREA.park, y = e.y, h0 = 2.3, dark = Math.max(0, Math.min(1, (Math.abs(hourNow() - 12.5) - 5.2) / 1.2));
     for (let x0 = A.x + 2; x0 < A.x + A.w - 3; x0 += 6) {
       const x1 = x0 + 6, P = k => [(x0 + (x1 - x0) * k) * u + X, (y - h0 + Math.sin(k * Math.PI) * .55) * u + Y];
-      ctx.fillStyle = '#7a5a3a'; ctx.fillRect(x0 * u + X - u * .05, (y - h0) * u + Y, u * .1, h0 * u);
+      ctx.fillStyle = '#2a1d14'; ctx.fillRect(x0 * u + X - u * .07, (y - h0) * u + Y - 1, u * .14, h0 * u + 1); ctx.fillStyle = '#4a4d55'; ctx.fillRect(x0 * u + X - u * .035, (y - h0) * u + Y, u * .07, h0 * u - 1);
       ctx.strokeStyle = 'rgba(60,40,30,.8)'; ctx.lineWidth = 1.2; ctx.beginPath(); for (let k = 0; k <= 1.001; k += .1) { const [px, py] = P(k); k ? ctx.lineTo(px, py) : ctx.moveTo(px, py); } ctx.stroke();
       for (let k = .06, i = 0; k < 1; k += .11, i++) { const [px, py] = P(k), fl = Math.sin(T * 3 + k * 9 + x0) * u * .04;
-        ctx.fillStyle = BALLOON[(i + x0) % BALLOON.length]; ctx.beginPath(); ctx.moveTo(px - u * .13, py); ctx.lineTo(px + u * .13, py); ctx.lineTo(px + fl, py + u * .32); ctx.fill();
+        ctx.fillStyle = FLAGS[(i + x0) % FLAGS.length]; ctx.beginPath(); ctx.moveTo(px - u * .13, py); ctx.lineTo(px + u * .13, py); ctx.lineTo(px + fl, py + u * .32); ctx.fill();
         if (dark > 0) { ctx.fillStyle = `rgba(255,236,150,${.9 * dark})`; ctx.beginPath(); ctx.arc(px + u * .2, py + u * .02, u * .05, 0, 7); ctx.fill(); ctx.fillStyle = `rgba(255,220,120,${.18 * dark})`; ctx.beginPath(); ctx.arc(px + u * .2, py, u * .22, 0, 7); ctx.fill(); } }
     }
   } else if (e.fx === 'bubbles') {   // a bubble machine by the carousel
