@@ -72,7 +72,7 @@ function handle(m) {
       $('#topupBtn').classList.remove('hidden'); $('#topupBtn').onclick = () => { FX.play('click'); openPanel({ kind: 'gems' }); }; $('#passBtn').onclick = () => FN.openPass(); $('#meGems').onclick = e => { e.stopPropagation(); FX.play('click'); openPanel({ kind: 'gems' }); };
       if (tutPending) setTimeout(() => { if (!me) return; if (coachOn()) { tutPending = false; return; } m.isNew ? showStory(0) : endTut(); }, 400);   // 🧭 coach players: the coach (coach.js) replaces the story + tutorial   // 📖 brand-new characters get the opening story first
       else if (!creds?.guest) { setTimeout(() => { if (!me || panel || dlgQ || msQ) return; const prevN = localStorage.getItem('lt_news'); checkNews(); if (prevN === NEWS[0]?.v) { setTimeout(() => { if (!panel && !dlgQ && !msQ) { if (m.pay?.on && !payBackRef) payBanner(); else lkBanner(); } }, 2200); } }, 1100); } setTimeout(() => { send({ t: 'ms', a: 'view' }); send({ t: 'coop' }); send({ t: 'folks' }); send({ t: 'xtra' }); if (nbActive() && G.nbSteps && $('#tut').classList.contains('hidden') && !panel) nbAutoGuide(); }, 1500);   // 📕 know the main-story step so townsfolk can offer it
-      if (payBackRef) { const r = payBackRef; payBackRef = ''; setTimeout(() => { send({ t: 'pay', op: 'check', ref: r }); openPanel({ kind: 'topup' }); }, 1200); }
+      if (payBackRef) { const r = payBackRef; payBackRef = ''; setTimeout(() => { send({ t: 'pay', op: 'check', ref: r }); payOpenRef = r; openPanel({ kind: 'topup' }); }, 1200); }
       break;
     case 'me': {
       const prev = me; me = m.d && prev ? { ...prev, ...m } : m; if ('bbLeft' in m) me._bbAt = Date.now(); if (!prev || prev.frame !== me.frame) setTimeout(paintPortrait, 0); $('#meName').textContent = me.name; $('#meName').dataset.len = String(me.name || '').length > 8 ? 'l' : ''; paintHud(); refreshPanel(); if (prev && prev.pose !== 'bed' && me.pose === 'bed') sleepFade(); if (m.inv && MSV?.step?.k === 'give') { try { msHud(); } catch { } } if (prev && prev.id === me.id) onMeDiff(prev, me); if (!prev || prev.misAt !== me.misAt) misReadyWatch(); break; }   // d: only the fields that changed
@@ -275,11 +275,11 @@ function handle(m) {
       break;
     }
     case 'ledger': ledgerRes = m; if (panel?.kind === 'ledger') refreshPanel(true); break;
-    case 'pay': payRes = m; if (panel?.kind === 'topup') refreshPanel(true); break;
+    case 'pay': payRes = m; if (panel?.kind === 'topup' || panel?.kind === 'gems') refreshPanel(true); break;
     case 'tpass': passRes = m; if (panel?.kind === 'tpass') refreshPanel(true); break;
     case 'offer': offerPop(m); break;
     case 'payadmin': payAdm = m; if (panel?.kind === 'payadmin') refreshPanel(true); break;
-    case 'payqr': payOpenRef = m.ref; if (panel?.kind === 'topup') refreshPanel(true); else openPanel({ kind: 'topup' }); break;
+    case 'payqr': payOpenRef = m.ref; if (panel?.kind === 'topup') { refreshPanel(true); $('#panelBody').parentElement.scrollTop = 0; } else openPanel({ kind: 'topup' }); break;
     case 'payredir': toast('กำลังไปหน้าชำระเงิน…', '💳'); setTimeout(() => { location.href = m.url; }, 300); break;
     case 'godfind': godFindRes = m; if (panel?.kind === 'god') refreshPanel(true); break;
     case 'quiz': {                                  // classroom pop quiz

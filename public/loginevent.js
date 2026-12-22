@@ -336,19 +336,8 @@ const FN = {
   pushOn() { pushOn(true); },
   shareGo() { shareOpen(); },
   godMoney(m, root) { const v = Math.floor(+(root.querySelector('#godMoney')?.value || 0)); if (!(v > 0) && m.op !== 'setmoney') return toast('ใส่จำนวนเงิน', '💰', false); send({ t: 'god', op: m.op || 'addmoney', v }); root.querySelector('#godMoney').value = ''; },
-  openTopup() { payRes = null; send({ t: 'pay', op: 'view' }); openPanel({ kind: 'topup' }); },
   openPass() { passShop = false; send({ t: 'tpass', op: 'view' }); openPanel({ kind: 'tpass' }); },
-  passBuy() { paySel.pack = 'tpass'; paySel.to = ''; FN.openTopup(); },
-  passGift() { paySel.pack = 'tpass'; FN.openTopup(); },
   passTab(m) { passShop = !!m.v; FX.play('click'); refreshPanel(true); },
-  payPack(m) { paySel.pack = m.id; refreshPanel(true); },
-  payMethod(m) { paySel.m = m.id; refreshPanel(true); },
-  payBuy(m, root) {
-    if (!root.querySelector('#payOk')?.checked) return toast('ติ๊กยืนยันก่อนชำระเงิน', '☑️');
-    send({ t: 'pay', op: 'buy', pack: paySel.pack, m: paySel.m, ...(paySel.to ? { to: paySel.to } : {}) });
-  },
-  payShow(m) { payOpenRef = m.ref; refreshPanel(true); },
-  payHide() { payOpenRef = ''; refreshPanel(true); },
   payCheck(m) { send({ t: 'pay', op: 'check', ref: m.ref }); },
   payGo(m) { if (String(m.url || '').startsWith('https:')) location.href = m.url; },
   openPayAdmin() { payAdm = null; send({ t: 'god', op: 'payorders' }); openPanel({ kind: 'payadmin' }); },

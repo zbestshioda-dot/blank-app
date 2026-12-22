@@ -23,6 +23,7 @@ function openPanel(p) {
   if (p.kind === 'chat') p.sig = 'x';
   if (p.kind === 'player') { const o = P.get(p.pid); if (o && !o.npc) send({ t: 'info', id: p.pid }); }
   if (p.kind === 'achv' || p.kind === 'profile') send({ t: 'achsync' });   // unlock goals already reached (the server only checks when a number goes up)
+  if (p.kind === 'gems' || p.kind === 'topup' && !payRes) send({ t: 'pay', op: 'view' });   // 💎 prices + my orders
   if (p.kind === 'phone') phoneOrigin = true;
   $('#panel').classList.toggle('fromPhone', phoneOrigin);
   if (phoneOrigin && !$('#phoneBack')) {
@@ -381,7 +382,7 @@ function bindPanel(root) {
   { const sh = root.closest?.('.sheet'); if (sh && root.id === 'panelBody') {   // the window itself: what kind of content it holds (was .sheet:has(...))
     const q = s => !!root.querySelector(s);
     sh.classList.toggle('shQ', q(':scope > .list > .qitem')); sh.classList.toggle('shBag', q('#bagSrch')); sh.classList.toggle('shPick', q('.list.shop.picker'));
-    sh.classList.toggle('shProf', q(':scope > .prof > .phCol')); sh.classList.toggle('shPf2', q(':scope > .prof.pf2')); sh.classList.toggle('shDream', q('.dreams')); sh.classList.toggle('shWide', q('.fcSell,.obHelpList')); } }
+    sh.classList.toggle('shProf', q(':scope > .prof > .phCol')); sh.classList.toggle('shPf2', q(':scope > .prof.pf2')); sh.classList.toggle('shDream', q('.dreams')); sh.classList.toggle('shWide', q('.fcSell,.obHelpList,.dsShop')); sh.classList.toggle('shShop', q('.dsShop,.gcHead')); } }
   bindStocks(root); bindWall(root); bindPay(root);
   { const vr = root.querySelector('#volRange'); if (vr) vr.oninput = () => { const p = Math.max(0, Math.min(100, +vr.value || 0)); FX.setOpt('vol', p / 100); const l = root.querySelector('#volLbl'); if (l) l.textContent = p + '%'; }; }
   // 📜 a long description under a place's title folds to 2 lines; tap to read it all (stays open while this menu is open)

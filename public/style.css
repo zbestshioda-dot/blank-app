@@ -2828,22 +2828,16 @@ body.tui #actBtn.run::after{top:6px}   /* 🏃 phones: inside the button (above 
 .k-starter,.g-sup{--c1:#fff2f6;--c2:#ffd6e4;--bd:#f08ab0}
 .k-win{--c1:#fff6ec;--c2:#ffdcb8;--bd:#e08a40}
 .k-bus{--c1:#f0fbff;--c2:#c8ecff;--bd:#3f98d0}
-.g-top,.trHome,.shopT.on{--c1:#f2fff0;--c2:#c9f2c4;--bd:#3f9f4a}
-.shopT.on{box-shadow:0 3px 0 var(--bd),0 0 0 2px var(--bd)!important}
+.g-top,.trHome{--c1:#f2fff0;--c2:#c9f2c4;--bd:#3f9f4a}
 .shopT:disabled,.trT:disabled,.trHome:disabled{opacity:.55;filter:grayscale(.5)}
 /* tiles in a grid: icon, name, price pill at the bottom */
 .shopG,.trG{align-items:stretch}
 .shopT,.trT{display:flex!important;flex-direction:column;align-items:center;gap:2px;text-align:center;padding:12px 6px 8px!important;min-height:110px;overflow:hidden}
-.shopT{min-height:126px;outline:0!important}
 .shopT .ic,.trT .ic{font-size:30px;line-height:1.1;width:100%}
 img.cardIc{height:1.5em!important;width:auto!important;max-width:none!important;object-fit:contain;vertical-align:middle}img.cardIc.big{height:44px!important}
-.shopT .ppCv{height:96px}
 .shopT .nm2,.trT b{font-size:14px;line-height:1.25}
-.shopT .mid{font-size:19px;font-weight:900;color:#4a2a9a}
 .shopT small,.trHome small,.gemT small{font-size:11px;opacity:.8;line-height:1.3}
 .shopT .pz,.trT .pz,.trHome .pz{margin-top:auto;background:linear-gradient(180deg,#ffe36b,#f5a800);color:#5a3a00;font-weight:900;font-size:15px;border-radius:999px;padding:3px 16px;box-shadow:0 2px 0 #c98400;white-space:nowrap}
-.shopT .rib{position:absolute;top:8px;left:-24px;transform:rotate(-35deg);background:#ff4d6d;color:#fff;font-style:normal;font-size:10.5px;font-weight:800;padding:1px 26px;box-shadow:0 1px 3px #0004}
-.shopT .ck{position:absolute;top:5px;right:6px;font-style:normal;width:22px;height:22px;line-height:22px;border-radius:50%;background:#2fa34a;color:#fff;font-weight:900;font-size:13px}
 /* full-width rows: icon, name + note, price/arrow on the right */
 .gemT,.trHome{display:flex!important;width:100%;align-items:center;gap:12px;text-align:left;margin:0 0 8px;padding:12px 14px!important}
 .trHome{margin-top:8px;color:#1e4a22}
@@ -2851,9 +2845,6 @@ img.cardIc{height:1.5em!important;width:auto!important;max-width:none!important;
 .gemT .go{font-size:26px;font-weight:900;opacity:.5}
 .gemT .bd{position:absolute;top:-6px;left:40px;font-style:normal;min-width:20px;height:20px;line-height:20px;padding:0 5px;border-radius:10px;background:#ff4d6d;color:#fff;font-size:12px;font-weight:800;text-align:center}
 .gemT.g-top{padding:16px 14px!important}.gemT.g-top .ic{font-size:40px}.gemT.g-top b{font-size:20px}
-.shopBal{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:2px 0 4px}
-.shopBal>span{background:linear-gradient(180deg,#efe6ff,#d9c8ff);border:2px solid #8a5cf0;color:#3a1a6a;border-radius:999px;padding:3px 12px;font-size:13px}
-.shopBal .fb{background:linear-gradient(180deg,#fff3b0,#ffd23f);border-color:#e0a000;color:#5a3a00;font-weight:800;animation:tuGlow 1.6s ease-in-out infinite}
 .swapBox{display:block!important}
 .swapG{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:6px}
 .swapG button{display:flex;flex-direction:column;align-items:center;padding:6px 2px!important;font-size:14px;font-weight:800;line-height:1.2}
@@ -2889,7 +2880,7 @@ img.cardIc{height:1.5em!important;width:auto!important;max-width:none!important;
 .tTile u{position:absolute;right:2px;top:2px;text-decoration:none;font-size:8.5px;font-weight:700;background:#3b2f5c;color:#fff;border-radius:6px;padding:1px 3px}
 .tBtns{margin-top:10px}
 /* phones (iPhone Safari above all): glowing box-shadow / filter loops repaint every frame → keep the glow, stop the loop */
-@media (pointer:coarse){#topupBtn,#passBtn.tpHas,.vpC.ok,#meGems.tpHas,.shopBal .fb,#panel .list.rlist>.item.rr5>.em{animation:none!important}.vipC.vg{animation:none!important;filter:brightness(1.15)}}
+@media (pointer:coarse){#topupBtn,#passBtn.tpHas,.vpC.ok,#meGems.tpHas,#panel .list.rlist>.item.rr5>.em{animation:none!important}.vipC.vg{animation:none!important;filter:brightness(1.15)}}
 /* 🎬 moving story scene: framed like the still picture behind it, under the text box */
 #msCut .msVid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 38%;z-index:-1;pointer-events:none}
 @media (max-width:640px){#msCut .msVid{object-fit:contain;object-position:center 34%}}
@@ -5154,55 +5145,8 @@ html body #hud#hud #card.v2 .pfp #meName#meName{max-width:64px!important;overflo
 html body #hud#hud#hud :is(#qList small,#msLine em,#reqs small){font-size:11px!important}
 @media (orientation:landscape) and (max-height:520px){html body #hud#hud#hud :is(#qBox .qHead span,#qCount,#qList i,#qList span,#msLine b,#msLine em){font-size:11px!important}html body #hud#hud #card.v2 .pfp #meName#meName{max-width:52px!important}}
 html body #panel .srow > span > small{font-size:12px!important;line-height:1.4}
-/* 💎 diamond shop layout (user mock 14 Dec) */
-html body #panel .gsHero{display:flex;align-items:center;gap:14px;margin:4px 0 12px;padding:14px 16px;border-radius:18px;background:#4A2F6B;border:2px solid #C8954A}
-html body #panel .gsHero > span:last-child{display:flex;flex-direction:column}
-html body #panel .gsHero small{color:#E9DFFF;font-size:13px}
-html body #panel .gsHero b{color:#fff;font:400 30px/1.1 var(--f-num);text-shadow:var(--ts-num)}
-html body #panel .gsIc{flex:none;display:grid;place-items:center;width:64px;height:64px;border-radius:16px;background:#fff}
-html body #panel .gsIc img{width:100%;height:100%;object-fit:contain;image-rendering:auto}
-html body #panel .gsIc i{font-style:normal;font-size:38px;line-height:1}
-html body #panel button.gsCard{position:relative;display:flex!important;align-items:center;gap:14px;width:100%;margin:0 0 12px;padding:14px!important;text-align:left;border-radius:18px!important;border:2px solid #C8954A!important;background:#FBE8C4!important;box-shadow:0 3px 0 #C8954A!important;color:var(--c-ink)!important;text-shadow:none!important}
-html body #panel button.gsCard:active{transform:translateY(2px)}
-html body #panel .gsCard .nm{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0}
-html body #panel .gsCard b{font-size:22px;color:var(--c-ink)}
-html body #panel .gsCard small{font-size:12.5px;color:#8A6440;line-height:1.45;white-space:normal}
-html body #panel .gsCard .go{font-size:26px;color:#8A6440}
-html body #panel .gsCard.gs-top .gsIc{width:76px;height:76px}
-html body #panel .gsRow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-html body #panel .gsRow .gsCard{flex-direction:column;text-align:center;margin:0;padding:14px 8px!important}
-html body #panel .gsRow .gsCard .nm{align-items:center}
-html body #panel .gsRow .gsCard b{font-size:20px}
-html body #panel .gsRow .gsCard .gsIc{width:64px;height:64px;background:#1E1410}
-html body #panel .gsCard.gs-sup{background:#F5DCC8!important}
-html body #panel .gsCard.gs-sup .gsIc{background:#fff}
-html body #panel .gsCard .bd{position:absolute;font-style:normal;min-width:20px;height:20px;line-height:20px;padding:0 6px;border-radius:10px;background:#E0403A;color:#fff;font-size:12px;font-weight:600}
-/* 💎 diamond shop: thick rims + shadows, sunburst rays round each icon (user ask 14 Dec) */
-html body #panel :is(.gsHero,button.gsCard){border-width:3px!important;border-color:#7A4A1E!important;box-shadow:0 4px 0 #7A4A1E,0 8px 14px rgba(60,35,15,.28)!important}
-html body #panel .gsHero{border-color:#2E1C45!important;box-shadow:0 4px 0 #2E1C45,0 8px 14px rgba(40,20,60,.35),inset 0 0 0 2px #C8954A!important}
-html body #panel button.gsCard:active{box-shadow:0 1px 0 #7A4A1E,0 3px 6px rgba(60,35,15,.25)!important}
-html body #panel :is(.gsHero,.gsCard){isolation:isolate}
-html body #panel .gsIc{position:relative;overflow:visible;border:3px solid #3A2410;box-shadow:0 3px 0 #3A2410,0 6px 10px rgba(0,0,0,.3)}
-html body #panel .gsIc img{position:relative;z-index:1}
-html body #panel .gsIc::before{content:'';position:absolute;z-index:-1;border-radius:50%;pointer-events:none;
-  background:repeating-conic-gradient(from 0deg,rgba(240,150,20,.85) 0 8deg,rgba(240,150,20,0) 8deg 20deg);
-  -webkit-mask:radial-gradient(circle,#000 34%,transparent 71%);animation:gsRay 14s linear infinite}
-html body #panel .gsHero .gsIc::before{background:repeating-conic-gradient(from 0deg,rgba(150,225,255,.95) 0 8deg,rgba(150,225,255,0) 8deg 20deg)}
-html body #panel .gsCard.gs-sup .gsIc::before{background:repeating-conic-gradient(from 0deg,rgba(235,70,90,.8) 0 8deg,rgba(235,70,90,0) 8deg 20deg)}
-@keyframes gsRay{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){html body #panel .gsIc::before{animation:none}}
 /* 🏷️ every menu title ribbon sits in the middle of its frame (user ask 14 Dec) */
 html body:not(.farm) #panel#panel .sheet.sheet #panelX.x{margin-left:-999px!important}   /* the floating ✕ takes no room, so the ribbon is not pushed left */
-/* 💎 diamond shop icons: no white tile, the picture floats on its rays */
-html body #panel .gsIc,html body #panel .gsRow .gsCard .gsIc,html body #panel .gsCard.gs-sup .gsIc{background:none!important;border:0!important;box-shadow:none!important}
-html body #panel .gsIc img{border-radius:0;filter:drop-shadow(0 3px 0 rgba(58,36,16,.45)) drop-shadow(0 5px 6px rgba(0,0,0,.25))}
-/* 💎 rays fade softly into the card and never leave its frame (user ask 14 Dec) */
-html body #panel :is(.gsHero,button.gsCard){overflow:hidden!important}
-html body #panel .gsCard .bd{top:6px!important;right:8px!important}
-html body #panel .gsIc::before{inset:-38%!important;opacity:.75;
-  -webkit-mask:radial-gradient(circle,rgba(0,0,0,.95) 18%,rgba(0,0,0,.55) 38%,rgba(0,0,0,.18) 54%,transparent 68%)!important;
-          mask:radial-gradient(circle,rgba(0,0,0,.95) 18%,rgba(0,0,0,.55) 38%,rgba(0,0,0,.18) 54%,transparent 68%)!important}
-html body #panel .gsHero .gsIc::before{opacity:.6}
 
 /* 🪪 profile card v2: name + ✏️, career : Lv, title on a ribbon, showcase ranks under the picture */
 html body #panel .prof.pf2{flex-wrap:nowrap!important;align-items:center;gap:8px!important}
@@ -5310,7 +5254,7 @@ html body #panel#panel#panel :is(.bslot,.tTile):is(.r5,.r6,.r7,.r8),html body #p
 html body #panel#panel#panel :is(.bslot,.tTile)[class*=" r"]{border-image:none!important}
 /* 🖋️ every icon: a soft shadow (outline dropped: user, 14 Dec) */
 /* only inside menus: a filter on every chat/HUD emoji made phones lag */
-#panel :is(canvas.fspr,img.rodI,i.ptA,img.emi,.keepEmo,img.cardIc,.gsIc img,.bagCats .bcat span,.mkG .bcat span),.phApp img{filter:drop-shadow(0 2px 2px rgba(20,10,4,.45))!important}
+#panel :is(canvas.fspr,img.rodI,i.ptA,img.emi,.keepEmo,img.cardIc,.bagCats .bcat span,.mkG .bcat span),.phApp img{filter:drop-shadow(0 2px 2px rgba(20,10,4,.45))!important}
 /* 🏅 achievements grouped by rarity */
 #panel .achRar{display:flex;align-items:center;gap:8px;margin:12px 2px 6px}
 #panel .achRar .rtag{font-size:13px;padding:2px 10px}
@@ -5977,7 +5921,6 @@ html body #panel #panelBody .phTools .phSearch{flex:1;width:0;max-width:none;mar
 #panel .sheet #panelX{z-index:8}
 @media(max-height:520px){
   #panelBody .phTools{margin:5px 10px 4px}
-  #panelBody[data-menu=topup] .shopG{grid-template-columns:repeat(4,minmax(0,1fr))}
   #panelBody[data-menu=kitchen] .list.hasItem{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
   #panelBody[data-menu=kitchen] .list.hasItem .item{flex-wrap:wrap}
 }
@@ -6488,3 +6431,63 @@ html body .gcPop .gcBtn button:active{transform:translateY(3px);box-shadow:none}
 .gcSkip{position:absolute;left:0;right:0;bottom:calc(20px + env(safe-area-inset-bottom));text-align:center;color:#CDBBE6;font-size:13px;pointer-events:none}.gcPop.end .gcSkip{display:none}
 @media (orientation:landscape) and (max-height:520px){.gcRow.n10{width:min(94vw,86vh)}.gcRow.n1{grid-template-columns:38vh}.gcEnd{min-height:90px}html body .gcPop>.gcStage{gap:6px;min-height:0;width:min(94vw,620px)}html body #panel .gcHero{grid-template-columns:30% 1fr;gap:8px;padding:8px 10px}.gcWin.jack b{font-size:24px}.gcWins:is(.n3,.n4) .gcWin.big{width:min(21vw,30vh)}.gcWins:is(.n3,.n4) .gcWin.jack canvas{width:min(24vw,46vh)!important}}
 @media (prefers-reduced-motion:reduce){.gcCell,.gcCell *,.gcMach,.gcMach *,.gcTop::before,.gcWin.jack::before,.gcWin.big::before,html body .gcPop.flash .gcStage{animation:none!important}}
+
+/* 💎 diamond shop (public/topup.js; pictures: tools/build_gempacks.py). The goods lie on plum velvet with a gold price tag; everything round them stays plain paper */
+.dsShop{--velvet:radial-gradient(ellipse at 50% 64%,#7C54B4 0,#4A2F6B 58%,#301C4C 100%);--brass:#C8954A;--wood:#7A4A1E;--paper:#FFF8E8;max-width:720px;margin:0 auto;color:#492D18;container-type:inline-size}
+.dsBal{display:flex;align-items:center;gap:6px;margin-left:auto;font-size:14px}.dsH .dsBal b{font:400 20px/1.2 var(--f-num);color:#4A2F6B}
+.dsPic{display:grid;place-items:center;min-width:0}.dsPic :is(img,canvas){display:block;max-width:100%;filter:none!important}
+.dsTx{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;text-align:left}
+.dsPz{flex:none;min-width:76px;box-sizing:border-box;padding:5px 12px;border:2px solid var(--wood);border-radius:12px;background:linear-gradient(#FFD768,#F0A52E);box-shadow:0 2px 0 var(--wood);color:#492D18;font-size:16px;font-weight:700;line-height:1.3;text-align:center;white-space:nowrap}
+html body #panel :is(button,div).dsTop{display:grid;grid-template:auto auto/44% minmax(0,1fr);align-items:center;gap:6px 12px;width:100%;box-sizing:border-box;margin:0 0 14px;padding:12px 14px 12px 8px!important;border:2px solid #E9B949!important;border-radius:18px!important;background:var(--velvet)!important;box-shadow:0 4px 0 #22123A!important;color:#fff!important;text-shadow:none!important;white-space:normal;touch-action:manipulation}
+.dsTop .dsPic :is(img,canvas){width:100%;max-width:190px;height:auto}
+html body #panel .dsTop :is(b,strong,small){color:inherit!important}
+html body #panel .dsTop .dsTx b{font-size:20px;font-weight:700;line-height:1.3}html body #panel .dsTop strong{font-size:15.5px;font-weight:600;line-height:1.4;color:#FFDA75!important}html body #panel .dsTop small{font-size:13px;line-height:1.45;color:#E6D8FA!important}
+.dsTop .dsPic{grid-row:1/3}.dsTop .dsTx{align-self:end}.dsTop .dsPz{align-self:start;justify-self:start;min-width:104px;font-size:18px}
+.dsTtl{display:grid;place-items:center;width:100%;height:100%;box-sizing:border-box;padding:0 2px;background:#1C0F2E;font-size:11px;line-height:1.35;text-align:center}.dsTtl .ttl.rar8{white-space:normal!important;filter:none;text-shadow:none;background-image:linear-gradient(90deg,#FFA6E6,#FFE59A,#A6F0FF,#DDBDFF,#FFA6E6)}
+.dsTop .dsPic canvas.dsMe{height:150px}
+.dsTop{position:relative;overflow:hidden}.dsTop .dsPic{position:relative;isolation:isolate}.dsTop .dsPic::before{content:'';position:absolute;z-index:-1;left:50%;top:50%;width:250px;height:250px;margin:-125px;border-radius:50%;pointer-events:none;background:repeating-conic-gradient(rgba(255,214,120,.6) 0 8deg,rgba(255,214,120,0) 8deg 20deg);-webkit-mask:radial-gradient(circle,#000 8%,rgba(0,0,0,.5) 36%,transparent 68%);mask:radial-gradient(circle,#000 8%,rgba(0,0,0,.5) 36%,transparent 68%);animation:dsRay 30s linear infinite}@keyframes dsRay{to{transform:rotate(360deg)}}   /* the light rays the user asked for on 14 Dec, now behind the one big offer */
+.dsH{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:14px 2px 8px}.dsH b{font-size:17px}.dsH i{padding:2px 12px;border-radius:12px;background:#B3261E;color:#fff;font-size:13px;font-style:normal;font-weight:600}
+.dsPacks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+html body #panel button.dsPack{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:0 0 11px!important;border:2px solid var(--brass)!important;border-radius:16px!important;background:var(--paper)!important;box-shadow:0 3px 0 var(--wood)!important;color:#492D18!important;text-shadow:none!important;overflow:hidden;touch-action:manipulation}
+.dsPack .dsPic{width:100%;height:96px;margin-bottom:5px;background:var(--velvet)}.dsPack .dsPic img{height:88px;width:auto}
+html body #panel .dsPack b{font-size:21px;font-weight:700;line-height:1.25;color:#492D18!important}html body #panel .dsPack small{margin-bottom:4px;font-size:13px;color:#76522F!important}
+.dsPack i{position:absolute;top:7px;right:7px;padding:1px 8px;white-space:nowrap;border-radius:10px;background:#2F7D4F;color:#fff;font-size:12px;font-style:normal;font-weight:700}
+html body #panel button.dsPack.best{border-color:#E9B949!important;box-shadow:0 0 0 2px #E9B949,0 5px 0 var(--wood)!important}.dsPack.best i{background:#B3261E}
+.dsNote{margin:7px 4px 0;font-size:12.5px;line-height:1.5;color:#76522F}.dsNote a{display:inline-block;padding:9px 3px;color:#5B2EA6;font-size:13px}
+.dsList{border:2px solid var(--brass);border-radius:16px;background:var(--paper);overflow:hidden}
+html body #panel button.dsRow{display:grid;grid-template-columns:92px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;min-height:76px;margin:0;padding:8px 12px 8px 8px!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:#492D18!important;text-shadow:none!important;white-space:normal;touch-action:manipulation}
+.dsRow+.dsRow{border-top:1px solid #E3CDA3!important}.dsRow .dsPic{height:68px;border-radius:12px;background:var(--velvet);overflow:hidden}.dsRow .dsPic img{height:46px;width:auto}.dsRow .dsPic canvas{width:auto;height:68px}.dsRow .dsPic canvas[data-pp]{width:92px}
+html body #panel .dsRow .dsTx b{font-size:15.5px;font-weight:700;color:#492D18!important}html body #panel .dsRow small{font-size:13px;line-height:1.4;color:#76522F!important}html body #panel .dsRow small.own{color:#2F6B2F!important;font-weight:600}
+html body #panel button.dsRow:disabled{opacity:1}.dsRow:disabled .dsPz{border-color:#B79B74;background:#EADCBE;box-shadow:none;color:#76522F;font-size:14px}
+html body #panel :is(button.dsTop,button.dsPack,.dsUse button):active{transform:translateY(3px);box-shadow:none!important}html body #panel button.dsRow:active{background:#F6E6C2!important}
+.dsUse{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}.dsUse.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
+html body #panel .dsUse button{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;margin:0;padding:8px 6px 10px!important;border:2px solid var(--brass)!important;border-radius:16px!important;background:var(--paper)!important;box-shadow:0 3px 0 var(--wood)!important;color:#492D18!important;text-shadow:none!important;white-space:normal;touch-action:manipulation}
+.dsUse .dsPic{width:100%;height:84px}.dsUse .dsPic img{height:72px;width:auto}.dsUse .dsPic canvas{height:84px;width:auto}
+html body #panel .dsUse button b{font-size:14.5px;font-weight:700;line-height:1.3;color:inherit!important}html body #panel .dsUse button small{font-size:12.5px;line-height:1.35;color:#76522F!important}
+html body #panel .dsUse button:is(.wear,.gacha){border-color:#E9B949!important;background:var(--velvet)!important;box-shadow:0 3px 0 #22123A!important;color:#fff!important}html body #panel .dsUse button:is(.wear,.gacha) small{color:#E6D8FA!important}
+.dsUse i{position:absolute;top:6px;right:8px;min-width:22px;height:22px;box-sizing:border-box;padding:0 6px;border-radius:11px;background:#B3261E;color:#fff;font-size:13px;font-style:normal;font-weight:700;line-height:22px}
+html body #panel button.dsWait{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:46px;margin:0 0 12px;padding:6px 14px!important;border:2px solid #B3261E!important;border-radius:14px!important;background:#FFF1EC!important;box-shadow:none!important;color:#492D18!important;text-shadow:none!important;font-size:14px;text-align:left;white-space:normal}html body #panel .dsWait b{color:#B3261E!important;white-space:nowrap}
+.dsShop summary small{font-weight:400;font-size:13px}
+html body #panel .dsShop .swapBox{display:block;margin:0 0 10px;padding:12px!important;border:2px solid var(--brass)!important;border-radius:16px!important;background:var(--paper)!important}.dsShop .swapG{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}html body #panel .dsShop .swapG button{display:block!important;width:100%!important;min-height:52px;margin:0;font-size:16px;line-height:1.35}.dsShop .swapG small{display:block;font-size:12.5px;white-space:nowrap}
+/* the paying page */
+.dsShop.pay{max-width:600px}html body #panel button.dsBack,html body #panel button.dsLink{min-height:40px;margin:0 0 6px;padding:4px 10px!important;border:0!important;background:none!important;box-shadow:none!important;color:#5B2EA6!important;text-shadow:none!important;font-size:14px;font-weight:600}
+.dsF{display:grid;grid-template-columns:74px minmax(0,1fr);align-items:center;gap:8px;margin:0 0 10px;font-size:14px}.dsF select{width:100%;margin:0;min-height:44px}.dsF+.dsNote{margin:-4px 0 10px 82px}
+.dsWay{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px}html body #panel .dsWay button{min-height:44px;margin:0;padding:4px 10px!important;border:2px solid var(--brass)!important;border-radius:12px!important;background:var(--paper)!important;box-shadow:none!important;color:#492D18!important;text-shadow:none!important;font-size:13px;line-height:1.3;white-space:normal}html body #panel .dsWay button.on{border-color:#4A2F6B!important;background:#4A2F6B!important;color:#fff!important}
+.dsOk{display:grid;grid-template-columns:30px minmax(0,1fr);align-items:center;gap:10px;margin:4px 0 12px;padding:8px 10px;border:2px solid transparent;border-radius:14px;font-size:13px;line-height:1.5;cursor:pointer}
+html body #panel .dsOk input#payOk{appearance:none;-webkit-appearance:none;display:grid;place-items:center;width:30px!important;height:30px!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;border:2px solid var(--wood);border-radius:9px;background:var(--paper);cursor:pointer}html body #panel .dsOk input#payOk:checked{border-color:#2F6B2F;background:#3E8A45}html body #panel .dsOk input#payOk:checked::after{content:'✓';color:#fff;font-size:20px;font-weight:700;line-height:1}
+.dsOk.miss{border-color:#B3261E;background:#FFF1EC;animation:dsMiss .35s}@keyframes dsMiss{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.dsShop.pay>button.big{width:100%}
+.dsBox{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px;border:2px solid var(--brass);border-radius:16px;background:var(--paper);text-align:center;font-size:14px}.dsBox>.grid2{width:100%}.dsBox>button.big{width:100%}.dsBox b.ok{color:#2F6B2F;font-size:18px}
+.dsBox canvas{width:220px;height:220px;max-width:100%;background:#fff;border-radius:10px}.dsBox ol{align-self:stretch;margin:0;padding-left:24px;text-align:left;line-height:1.65}
+@container (min-width:430px){.dsPacks,.dsUse.n4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@container (min-width:560px){html body #panel :is(button,div).dsTop{grid-template:auto/28% minmax(0,1fr) auto;padding:6px 18px 6px 8px!important}.dsTop .dsPic{grid-row:1}.dsTop .dsPic :is(img,canvas){max-width:134px}.dsTop .dsPic canvas.dsMe{max-width:170px;height:120px}.dsTop :is(.dsTx,.dsPz){align-self:center}
+  .dsShop.pay{position:relative;z-index:3}html body #panel button.dsBack{margin-top:-70px}.dsTop.pay .dsPic :is(img,canvas){max-width:104px}
+  .dsBox.qr{display:grid;grid-template-columns:220px minmax(0,1fr);gap:8px 18px;text-align:left}.dsBox.qr canvas{grid-row:1/6}.dsBox.qr>*{justify-self:stretch}}
+@media (orientation:landscape) and (min-height:521px){html body #panel#panel:not(.phMode):not(.bagMode) .sheet.shShop{width:min(780px,94vw)!important;max-width:none!important;max-height:100dvh}}   /* PC: a big window, all the packs in the first look */
+/* the 💎 button on the HUD: a velvet tile, so it reads as a shop and not as one more tool; data-tag = what is waiting there */
+html body.nlt:not(.farm):not(.x) #hud#hud#hud#hud #topBar #topupBtn{position:relative;overflow:visible!important;background:url(assets/nlt/fr_sq_hole.webp?v=1) center/100% 100% no-repeat,url(assets/gemshop/gem.webp?v=1) center 56%/66% auto no-repeat,radial-gradient(circle at 50% 40%,#9468D0,#3B2158 78%) center 68%/82% 72% no-repeat!important}
+#topupBtn[data-tag]:not([data-tag=''])::after{content:attr(data-tag);position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);padding:0 5px;border:1.5px solid #fff;border-radius:9px;background:#B3261E;color:#fff;font:700 10.5px/14px var(--f-ui);white-space:nowrap;pointer-events:none}
+#topupBtn::before{content:'';position:absolute;inset:12%;border-radius:4px;pointer-events:none;opacity:0;background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.85) 50%,transparent 58%) 130% 0/260% 100% no-repeat}
+#topupBtn.shine::before{animation:dsShine 1.2s ease-in-out}@keyframes dsShine{0%{opacity:1;background-position:130% 0}100%{opacity:1;background-position:-40% 0}}
+#meGems.plus::after{content:'+';display:inline-grid;place-items:center;width:1.15em;height:1.15em;margin-left:3px;border-radius:4px;background:#4B8E3C;color:#fff;font:700 1em/1 var(--f-ui);vertical-align:-.12em;padding-bottom:.14em;box-sizing:border-box}
+@media (prefers-reduced-motion:reduce){#topupBtn.shine::before,.dsOk.miss,.dsTop .dsPic::before{animation:none!important}}
