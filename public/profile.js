@@ -58,7 +58,7 @@ function foxBanner() {   // once a day while the sale runs
   const el = document.createElement('div'); el.id = 'foxPop'; el.innerHTML = html;
   const close = () => el.remove();
   el.querySelector('.pbX').onclick = close; el.onclick = e => { if (e.target === el) close(); };
-  el.querySelector('.foxGo').onclick = () => { close(); const s = STN('fashion'); if (s) { toast('👗 กำลังเดินไปร้านแฟชั่น...', '🦊'); walkTo(s.x, s.y + 1); } };
+  el.querySelector('.foxGo').onclick = () => { close(); setGuide('fashion', false, true); };
   el.querySelectorAll('[data-of]').forEach(drawOfCv);
   document.body.appendChild(el); FX.play('chime');
 }

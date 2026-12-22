@@ -1552,7 +1552,7 @@ img.fbAv{object-fit:cover;background:#ddd}
 .czCard{display:inline-flex;align-items:center;justify-content:center;width:40px;height:56px;background:#fff;border:2px solid #333;border-radius:6px;font:700 15px var(--ui);color:#222}.czCard.r{color:#c0262d}.czCard.back{background:#b33;color:#fff;font-size:30px}
 .cardChip{bottom:calc(env(safe-area-inset-bottom) + 230px);background:linear-gradient(#bfe0ff,#5aa0f0);color:#08284d}
 
-#panelBody [data-m].tap{transform:scale(.95);filter:brightness(.9);transition:transform .05s}
+#panelBody [data-m][data-tap]{transform:scale(.95);filter:brightness(.9);transition:transform .05s}
 /* 🟢 the "N online" count sits on the minimap now (it used to crowd the chat header) */
 #miniWrap{position:relative}
 #miniWrap #cbOn{position:absolute;top:4px;right:5px;left:auto;bottom:auto;transform:none;max-width:none;pointer-events:none;margin:0;padding:1px 6px 1px 5px;border-radius:9px;background:rgba(20,16,12,.62);font-size:10.5px;line-height:1.5;z-index:2}

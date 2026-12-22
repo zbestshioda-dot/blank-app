@@ -138,7 +138,7 @@ function shopHtml() {
         return `<button class="dsRow" ${can || gift ? '' : 'disabled'} data-m="${dsGo(p)}"><span class="dsPic">${dsPic(p)}</span><span class="dsTx"><b>${a}</b><small>${b}</small><small${own ? ' class="own"' : ''}>${own || c}</small></span><span class="dsPz">${can ? '' : gift ? 'ให้เพื่อน ' : ''}${can || gift ? `฿${p.thb}` : 'มีแล้ว'}</span></button>`; }).join('')}</div>`;
   }
   const want = Object.entries(G.outfitDefs || {}).filter(([id, o]) => o.gems && !o.adm && !o.nosale && (!o.g || o.g === me.gender) && !(me.outfits || []).includes(id)).sort((a, b) => ofGems(b[1]) - ofGems(a[1]))[0];   // the finest outfit you don't have yet
-  const use = [want && ['wear', { fn: 'dsFashion' }, `<canvas data-wear="${want[0]}" width="240" height="220"></canvas>`, esc(ofName(want[1])), `💎${dsNum(ofGems(want[1]))} ที่ร้านแฟชั่น`],
+  const use = [want && ['wear', { fn: 'dsFashion', id: want[0] }, `<canvas data-wear="${want[0]}" width="240" height="220"></canvas>`, esc(ofName(want[1])), `💎${dsNum(ofGems(want[1]))} ที่ร้านแฟชั่น`],
     ['pass', { fn: 'openPass' }, '<img src="assets/gemshop/pass.webp?v=1" alt="">', 'พาสเมือง', 'เล่นสะสมแต้ม รับรางวัลฟรี', me.tp > 0 ? me.tp : 0],
     ['sup', { fn: 'open', kind: 'phone', set: { tab: 'support' } }, '<img src="assets/gemshop/support.webp?v=1" alt="">', 'สนับสนุน', 'ช่วยให้เมืองอยู่ต่อ']].filter(Boolean);
   const lv = R?.vip ? R.vip.filter(t => (R.paid || 0) >= t.thb).length : 0, nx = R?.vip?.[lv];
@@ -177,6 +177,7 @@ function topupHtml() {
     ${!can ? `<button class="primary big" disabled>${dsOwn(pk) || 'ซื้อไม่ได้ตอนนี้'}${cs.length && pk.kind !== 'starter' ? ' · เลือกเพื่อนที่จะให้' : ''}</button>` : R.pv ? `<button class="primary big" disabled>⏳ เปิดชำระเร็วๆ นี้ · ฿${pk.thb}</button>` : B(`ชำระ ฿${pk.thb}`, { fn: 'payBuy' }, 'primary big')}
     <div class="dsNote">${card ? 'ไปหน้าชำระเงินของ Paddle รับบัตรเครดิต/เดบิต (รวมบัตรต่างประเทศ) PayPal Apple Pay Google Pay จ่ายเสร็จกลับเข้าเกม ของเข้าเองไม่ต้องส่งสลิป' : 'สแกน QR จากแอปธนาคารไหนก็ได้ แล้วส่งสลิป ระบบตรวจให้ทันที ใช้ได้เฉพาะสลิปที่โอนหลังกดชำระ'}<br>${cs.length || pk.kind === 'starter' ? '' : 'อยากซื้อเป็นของขวัญ เพิ่มเพื่อนในโทรศัพท์ก่อน<br>'}มีปัญหาแจ้งแอดมินพร้อมเลขรายการ · <a href="/terms.html" target="_blank">ข้อตกลง</a> · <a href="/refund.html" target="_blank">การคืนเงิน</a> · <a href="/currency.html" target="_blank">นโยบายเพชร</a> · <a href="/privacy.html" target="_blank">ความเป็นส่วนตัว</a></div></div>`;
 }
+let fsWant = '';   // 👗 the outfit tapped in the diamond shop: the fashion shop opens on its page, with it first
 Object.assign(FN, {
   openTopup() { openPanel({ kind: 'gems' }); },
   payPack(m) { paySel.pack = m.id; paySel.to = ''; paySel.ok = false; payOpenRef = ''; FX.play('click'); openPanel({ kind: 'topup' }); },
@@ -188,7 +189,7 @@ Object.assign(FN, {
   },
   payShow(m) { payOpenRef = m.ref; openPanel({ kind: 'topup' }); },
   payHide() { const o = payRes?.my?.find(x => x.ref === payOpenRef); if (o) { paySel.pack = o.pack; paySel.ok = false; } payOpenRef = ''; refreshPanel(true); },
-  dsFashion() { const s = STN('fashion'); closePanel(); if (s) { toast('👗 กำลังเดินไปร้านแฟชั่น...', '👗'); walkTo(s.x, s.y + 1); } },
+  dsFashion(m) { fsWant = m.id; closePanel(); setGuide('fashion', false, true); },   // (through the shop's door: its counter stands in the room, not on the town's map)
 });
 function offerPop(m) {
   if ($('#payBan') || panel?.kind === 'topup') return;
