@@ -98,8 +98,8 @@ setInterval(() => {
 function cookChip() {
   const c = $('#misChip'); const k = me?.cook; if (!k || me?.mis) return false;
   const left = Math.max(0, Math.ceil((k.until - Date.now() - clockOff) / 1000));
-  const parts = k.comps.map(cp => `${G.items[cp.ing].icon}${cp.at === 'plate' ? '✅' : cp.ops.slice(cp.k).map(o => OPN[o][0]).join('') || '🍽️'}`).join(' ');
-  c.classList.remove('hidden'); c.classList.toggle('late', left < 20); c.classList.add('keepEmo');   // cooking steps are emoji only
-  c.textContent = `${G.items[k.rid].icon} ${G.items[k.rid].name} · ${k.plated ? (k.hand === 'plate' ? 'เสิร์ฟที่เคาน์เตอร์!' : 'ยกจานไปเสิร์ฟ') : parts} · ⏱ ${left}s`;
+  const parts = k.comps.map(cp => `<i>${G.items[cp.ing].icon}${cp.at === 'plate' ? '✅' : cp.ops.slice(cp.k).map(o => OPN[o][0]).join('') || '🍽️'}</i>`).join('');
+  c.classList.remove('hidden'); c.classList.toggle('late', left < 20); c.classList.add('keepEmo', 'ck');   // cooking steps are emoji only
+  const html = `<span class="mcL">${G.items[k.rid].icon} ${esc(G.items[k.rid].name)}</span><b class="mcT">⏱ ${left}s</b><span class="ckS">${k.plated ? (k.hand === 'plate' ? '🛎️ เสิร์ฟที่เคาน์เตอร์!' : '🍽️ ยกจานไปเสิร์ฟ') : parts}</span>`; if (c.innerHTML !== html) c.innerHTML = html;   // two lines: the name + time, then every step
   return true;
 }

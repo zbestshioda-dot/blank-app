@@ -201,10 +201,10 @@ function makeDrag(e, key, free) {   // free: drags even while the HUD lock is on
   const put = (x, y) => { if (e._keepW && !e.style.width && e.offsetWidth) e.style.setProperty('width', e.offsetWidth + 'px', 'important'); x = Math.max(0, Math.min(innerWidth - e.offsetWidth, x)); y = Math.max(0, Math.min(innerHeight - e.offsetHeight, y)); for (const [k, v] of Object.entries({ left: x + 'px', top: y + 'px', right: 'auto', bottom: 'auto', transform: 'none' })) e.style.setProperty(k, v, 'important'); return [x, y]; };   // (important: beats the phone layout's fixed top/right)
   try { const v = JSON.parse(localStorage.getItem(key) || 'null'); if (v) requestAnimationFrame(() => put(v[0], v[1])); } catch { }
   e.style.touchAction = 'none';
-  e._fit = () => { if (e.style.left && e.offsetWidth) put(parseFloat(e.style.left), parseFloat(e.style.top)); };   // pull back on screen (text grew, screen turned, was hidden when loaded)
+  e._fit = () => { if (e.style.left && !e._auto /* chipSync places it by its centre */ && e.offsetWidth) put(parseFloat(e.style.left), parseFloat(e.style.top)); };   // pull back on screen (text grew, screen turned, was hidden when loaded)
   addEventListener('resize', e._fit);
   e.addEventListener('pointerdown', ev => { const r = e.getBoundingClientRect(); drag = [ev.clientX - r.left, ev.clientY - r.top, ev.clientX, ev.clientY]; e._moved = false; try { e.setPointerCapture(ev.pointerId); } catch { } });
-  e.addEventListener('pointermove', ev => { if (!drag || (!free && hudLocked())) return; if (!e._moved && Math.hypot(ev.clientX - drag[2], ev.clientY - drag[3]) < 6) return; e._moved = true; const p = put(ev.clientX - drag[0], ev.clientY - drag[1]); try { localStorage.setItem(key, JSON.stringify(p)); } catch { } });
+  e.addEventListener('pointermove', ev => { if (!drag || (!free && hudLocked())) return; if (!e._moved && Math.hypot(ev.clientX - drag[2], ev.clientY - drag[3]) < 6) return; e._moved = true; e._auto = 0; const p = put(ev.clientX - drag[0], ev.clientY - drag[1]); try { localStorage.setItem(key, JSON.stringify(p)); } catch { } });
   e.addEventListener('pointerup', () => { drag = null; }); e.addEventListener('pointercancel', () => { drag = null; });
   e.addEventListener('click', ev => { if (e._moved) { e._moved = false; ev.stopImmediatePropagation(); ev.preventDefault(); } }, true);
 }

@@ -2,13 +2,13 @@
 // Daily quests: 3 plus optional fishing per real day (reset at midnight Thailand time), tracked on the server.
 const DEFS = {
   // career quests: [min,max] target, reward per unit (kept small: quests should not flood the town with money)
-  work:    { cat: 'career', career: 'office',   text: 'นั่งทำงานที่บริษัท {n} ชั่วโมง', n: [4, 8], per: 30 },
+  work:    { cat: 'career', career: 'office',   text: 'ทำงานที่บริษัท {n} ชั่วโมง (ภารกิจ 1 งาน = 2 ชม.)', n: [4, 8], per: 30 },
   harvest: { cat: 'career', career: 'farmer',   text: 'เก็บเกี่ยวผลผลิต {n} ครั้ง', n: [3, 6], per: 60 },
   fish:    { cat: 'optional', text: 'ตกปลาให้ได้ {n} ตัว', n: [4, 8], per: 25 },
-  buy:     { cat: 'career', career: 'merchant', text: 'ซื้อสินค้าจากคลัง {n} ชิ้น', n: [10, 20], per: 12 },
+  buy:     { cat: 'career', career: 'merchant', text: 'ซื้อสินค้าจากคลัง {n} ชิ้น (ภารกิจ 1 งาน = 5 ชิ้น)', n: [10, 20], per: 12 },
   cook:    { cat: 'social', text: 'ทำอาหารที่ครัวใหญ่ {n} จาน', n: [1, 2], per: 120 },
-  treat:   { cat: 'career', career: 'doctor',   text: 'รักษาคนไข้หาย {n} คน', n: [2, 4], per: 120 },
-  deliver: { cat: 'career', career: 'rider',    text: 'ส่งอาหารสำเร็จ {n} ออเดอร์', n: [3, 6], per: 60 },
+  treat:   { cat: 'career', career: 'doctor',   text: 'รักษาคนไข้หาย {n} คน (ภารกิจหมอก็นับ)', n: [2, 4], per: 120 },
+  deliver: { cat: 'career', career: 'rider',    text: 'ส่งอาหารสำเร็จ {n} ออเดอร์ (ภารกิจไรเดอร์ก็นับ)', n: [3, 6], per: 60 },
   // every other career gets its own money quest too (counted where that job pays: missions, mini-games, alms rounds...)
   job_police: { cat: 'career', career: 'police', text: 'ทำงานตำรวจสำเร็จ (ภารกิจ/ตามหมา/จับโจร/มินิเกม) {n} ครั้ง', n: [3, 5], per: 90 },
   job_beggar: { cat: 'career', career: 'beggar', text: 'ทำงานขอทานสำเร็จ (ภารกิจ/วิ่งเก็บขยะ) {n} ครั้ง', n: [3, 5], per: 60 },
@@ -21,6 +21,9 @@ const DEFS = {
   job_photographer: { cat: 'career', career: 'photographer', text: 'ทำภารกิจช่างภาพสำเร็จ {n} ครั้ง', n: [2, 4], per: 110 },
   job_courier: { cat: 'career', career: 'courier', text: 'ทำภารกิจส่งพัสดุสำเร็จ {n} ครั้ง', n: [2, 4], per: 110 },
   job_teacher: { cat: 'career', career: 'teacher', text: 'ทำภารกิจอาจารย์สำเร็จ {n} ครั้ง', n: [2, 4], per: 110 },
+  job_chef: { cat: 'career', career: 'chef', text: 'ทำภารกิจเชฟสำเร็จ {n} ครั้ง', n: [2, 4], per: 110 },
+  job_bartender: { cat: 'career', career: 'bartender', text: 'ทำภารกิจบาร์เทนเดอร์สำเร็จ {n} ครั้ง', n: [2, 4], per: 110 },
+  job_detective: { cat: 'career', career: 'detective', text: 'ทำภารกิจนักสืบหรือปิดคดีสำเร็จ {n} ครั้ง', n: [2, 4], per: 120 },
   job_rancher: { cat: 'career', career: 'rancher', text: 'เก็บไข่ เนื้อหมู นมและเนื้อวัวที่ฟาร์มปศุสัตว์ {n} ครั้ง', n: [4, 7], per: 70 },
   // social / daily life
   trade:   { cat: 'social', text: 'แลกเปลี่ยนกับผู้เล่นอื่น {n} ครั้ง', n: [1, 2], per: 200 },
@@ -34,6 +37,9 @@ const DEFS = {
   sell:    { cat: 'general', text: 'ขายของ {n} ชิ้น', n: [5, 15], per: 15 },
   earn:    { cat: 'general', text: 'หาเงินให้ได้ {n} LC', n: [800, 2000], step: 100, per: 0.1 },
 };
+// a job mission also counts for the careers whose quest is measured in other units (hours, goods, patients, orders)
+const MISQ = { job_office: ['work', 2], job_merchant: ['buy', 5], job_doctor: ['treat', 1], job_rider: ['deliver', 1] };
+const units = (want, type, n) => want === type ? n : MISQ[type]?.[0] === want ? MISQ[type][1] * n : 0;
 const BONUS = 600;          // all three done; +10% per streak day (max +50%)
 
 const dayKey = (t = Date.now()) => new Date(t + 7 * 3600e3).toISOString().slice(0, 10);
@@ -89,8 +95,8 @@ function progress(a, type, amount = 1) {
   ensure(a);
   const q = a.quests, out = [];
   for (const x of (type === 'fish' && q.fishing ? [q.fishing] : q.list)) {
-    if (x.done || x.type !== type) continue;
-    x.p += amount;
+    const k = units(x.type, type, amount); if (x.done || !k) continue;
+    x.p += k;
     if (x.p >= x.n) {
       x.done = true; x.p = x.n;
       a.money += x.reward; a.earned += x.reward;
@@ -129,12 +135,12 @@ function reroll(a, i) {
 // ---------------- weekly quests: three long goals per week (Monday 00:00 Thai time), built on the same actions as the daily ones
 const WDEFS = {
   dailyall: { cat: 'core', text: 'ทำเควสต์ประจำวันครบทั้ง 3 ข้อ {n} วัน', n: [4, 5], per: 700 },
-  work:    { cat: 'career', career: 'office',   text: 'นั่งทำงานที่บริษัท {n} ชั่วโมง', n: [25, 35], per: 90 },
+  work:    { cat: 'career', career: 'office',   text: 'ทำงานที่บริษัท {n} ชั่วโมง (ภารกิจ 1 งาน = 2 ชม.)', n: [25, 35], per: 90 },
   harvest: { cat: 'career', career: 'farmer',   text: 'เก็บเกี่ยวผลผลิต {n} ครั้ง', n: [20, 30], per: 110 },
-  buy:     { cat: 'career', career: 'merchant', text: 'ซื้อสินค้าจากคลัง {n} ชิ้น', n: [80, 120], per: 25 },
+  buy:     { cat: 'career', career: 'merchant', text: 'ซื้อสินค้าจากคลัง {n} ชิ้น (ภารกิจ 1 งาน = 5 ชิ้น)', n: [80, 120], per: 25 },
   cook:    { cat: 'life', text: 'ทำอาหารที่ครัวใหญ่ {n} จาน', n: [5, 10], per: 120 },
-  treat:   { cat: 'career', career: 'doctor',   text: 'รักษาคนไข้หาย {n} คน', n: [10, 15], per: 220 },
-  deliver: { cat: 'career', career: 'rider',    text: 'ส่งอาหารสำเร็จ {n} ออเดอร์', n: [20, 30], per: 110 },
+  treat:   { cat: 'career', career: 'doctor',   text: 'รักษาคนไข้หาย {n} คน (ภารกิจหมอก็นับ)', n: [10, 15], per: 220 },
+  deliver: { cat: 'career', career: 'rider',    text: 'ส่งอาหารสำเร็จ {n} ออเดอร์ (ภารกิจไรเดอร์ก็นับ)', n: [20, 30], per: 110 },
   job_police: { cat: 'career', career: 'police', text: 'ทำงานตำรวจสำเร็จ (ภารกิจ/ตามหมา/จับโจร/มินิเกม) {n} ครั้ง', n: [20, 30], per: 180 },
   job_beggar: { cat: 'career', career: 'beggar', text: 'ทำงานขอทานสำเร็จ (ภารกิจ/วิ่งเก็บขยะ) {n} ครั้ง', n: [18, 25], per: 120 },
   job_monk: { cat: 'career', career: 'monk', text: 'รับบาตรหรือทำกิจสงฆ์ {n} ครั้ง', n: [20, 30], per: 90 },
@@ -146,6 +152,9 @@ const WDEFS = {
   job_photographer: { cat: 'career', career: 'photographer', text: 'ทำภารกิจช่างภาพสำเร็จ {n} ครั้ง', n: [12, 18], per: 210 },
   job_courier: { cat: 'career', career: 'courier', text: 'ทำภารกิจส่งพัสดุสำเร็จ {n} ครั้ง', n: [12, 18], per: 210 },
   job_teacher: { cat: 'career', career: 'teacher', text: 'ทำภารกิจอาจารย์สำเร็จ {n} ครั้ง', n: [12, 18], per: 210 },
+  job_chef: { cat: 'career', career: 'chef', text: 'ทำภารกิจเชฟสำเร็จ {n} ครั้ง', n: [12, 18], per: 210 },
+  job_bartender: { cat: 'career', career: 'bartender', text: 'ทำภารกิจบาร์เทนเดอร์สำเร็จ {n} ครั้ง', n: [12, 18], per: 210 },
+  job_detective: { cat: 'career', career: 'detective', text: 'ทำภารกิจนักสืบหรือปิดคดีสำเร็จ {n} ครั้ง', n: [12, 18], per: 220 },
   job_rancher: { cat: 'career', career: 'rancher', text: 'เก็บผลผลิตจากฟาร์มปศุสัตว์ {n} ครั้ง', n: [25, 40], per: 120 },
   ranchfood: { cat: 'life', text: 'กินของจากฟาร์ม (นมสด ไข่เจียว กะเพราหมู พุดดิ้งนม สเต็ก น้ำตกเนื้อ ข้าวผัดหมู) {n} ครั้ง', n: [5, 8], per: 90 },
   earn:    { cat: 'money', text: 'หาเงินให้ได้ {n} LC', n: [8000, 15000], step: 500, per: 0.25 },
@@ -193,8 +202,8 @@ function wview(a) {
 function wprogress(a, type, amount) {
   wensure(a); const w = a.wquests, out = [];
   for (const x of w.list) {
-    if (x.done || x.type !== type) continue;
-    x.p += amount;
+    const k = units(x.type, type, amount); if (x.done || !k) continue;
+    x.p += k;
     if (x.p >= x.n) { x.done = true; x.p = x.n; a.money += x.reward; a.earned += x.reward; out.push({ kind: 'wdone', type: x.type, text: wtext(x), reward: x.reward }); }
   }
   if (!w.bonus && w.list.every(x => x.done)) { w.bonus = true; a.money += WBONUS; a.earned += WBONUS; a.gems = (a.gems || 0) + 20; out.push({ kind: 'wall', reward: WBONUS, gems: 20 }); }

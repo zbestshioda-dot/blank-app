@@ -1705,38 +1705,17 @@ function storiesBox() {
   }).join('');
 }
 const heartBar = p => { const h = Math.min(10, Math.floor((p || 0) / 10)); return '💗'.repeat(h) + '🤍'.repeat(10 - h) + (p >= 100 ? ' <small>เต็ม 10 ดวง!</small>' : ` <small>${p || 0}/100</small>`); };   // 10 hearts, 10 points each
-const whereGet = id => { if (id === 'luukchup' || ['popcorn','cottoncandy','soda','hotdog','balloon','parkplush','thaitea','kanomkrok','sausage','meatball','quaileggs','coconutice'].includes(id)) return 'ร้านขายของในสวนสนุก 🎡 (หรือตลาดกลาง)'; const k = G.items[id]?.kind; return k === 'crop' ? 'ปลูกที่ไร่หรือซื้อที่ตลาด' : k === 'fish' ? 'ตกปลา' : k === 'meal' ? (G.items[id]?.bake ? 'ร้านเบเกอรี่หวานใจ' : 'ร้านอาหารหรือครัว') : 'ร้านสะดวกซื้อ / ตลาด'; };
-const reqTxt = r => `${G.items[r.item]?.icon || ''}${esc(G.items[r.item]?.name || r.item)} x${r.n}`;
 const FOLK_LVN = ['คนแปลกหน้า', 'คนรู้จัก', 'เพื่อน', 'เพื่อนสนิท', 'เหมือนครอบครัว', 'คนพิเศษ', 'คนสำคัญที่สุด'];
-// 📜 the journal: today's favours as a list of little stories; tap one to open it (objective, progress, reward, where to find it)
-function journalPanel(p) {
-  if (!FOLKS) return `<h2>📜 บันทึก</h2><div class="sub">กำลังโหลด...</div>`;
-  const list = FOLKS.filter(f => f.req).sort((a, b) => a.req.done - b.req.done);
-  const open = p.open ?? list.find(f => !f.req.done)?.id;
-  const card = f => {
-    const r = f.req, have = Math.min(me.inv?.[r.item] || 0, r.n), on = open === f.id, nm = f.name.replace(/ \(.*\)$/, '');
-    return `<div class="jEntry${r.done ? ' done' : ''}${on ? ' on' : ''}" data-m='${JSON.stringify({ fn: 'jOpen', id: on ? '' : f.id })}'>
-      <div class="jHead"><i>${r.done ? '✅' : '❗'}</i><b>${esc(r.title)}</b></div>
-      ${on ? `<div class="jBody"><div class="jStory">${folkFace(f, innerWidth <= 600 ? 96 : 120) || ''}<p>${esc(r.story)}</p></div>
-        <div class="jGoal">▶ นำ ${reqTxt(r)} ไปให้${esc(nm)} ${r.done ? '' : `<span>(${have}/${r.n})</span>`}</div>
-        <div class="jMeta">${r.done ? '✅ ทำเสร็จแล้ววันนี้' : `📍 ${esc(f.doing || '')} · 🔎 หาได้ที่${whereGet(r.item)}`}</div>
-        <div class="jMeta">🎁 รางวัล ${money(r.pay)} · 💞 ความสนิท +4</div></div>` : ''}
-    </div>`;
-  };
-  const left = list.filter(f => !f.req.done).length;
-  return `<h2>📜 บันทึก</h2><div class="sub">คำขอของชาวเมืองวันนี้ ${left ? `เหลือ ${left} เรื่อง` : 'ครบทุกเรื่องแล้ว 🎉'} · หาของให้ครบ แล้วไปคุยกับเจ้าของคำขอเพื่อส่ง · คำขอใหม่ทุกวัน</div><div class="jList">${list.map(card).join('')}</div>`;
-}
 function folksPanel() {
   if (!FOLKS) return `<h2>💞 ชาวเมือง</h2><div class="sub">กำลังโหลด...</div>`;
-  const row = f => `<div class="item folkRow"><div class="em">${folkFace(f) || '🙂'}</div><div class="nm"><b>${esc(f.name)}</b> ${f.today ? '🎂' : ''}<small>${FOLK_LVN[f.lv]} · ${heartBar(f.p, f.lv)}</small>
+  const row = f => `<div class="item folkRow${f.talked ? '' : ' noTalk'}${f.gave ? '' : ' noGift'}"><div class="em">${folkFace(f) || '🙂'}</div><div class="nm"><b>${esc(f.name)}</b> ${f.today ? '🎂' : ''}<small>${FOLK_LVN[f.lv]} · ${heartBar(f.p, f.lv)}</small>
     <details class="folkInfo"><summary>${window.LT_LANG === 'en' ? 'Daily life' : 'ชีวิตประจำวัน'} · ${esc(f.name)}</summary><small>${esc(tr(f.doing || ''))}${f.bday ? ` · 🎂 ${f.bday[1]} ${G.months?.[f.bday[0] - 1] || ''}` : ''}</small>${f.plan ? `<small>🕒 ${tr('แผนถัดไป')} ${esc(f.plan.time)} · ${esc(tr(f.plan.activity))}</small>` : ''}<small>${f.love ? `💛 ชอบที่สุด: ${G.items[f.love]?.icon || ''}${esc(G.items[f.love]?.name || '')} · ` : ''}${f.likes.length ? `❤️ ชอบ: ${f.likes.map(i => G.items[i]?.icon || '').join(' ')}` : '❔ ลองให้ของดูว่าชอบอะไร'}</small>
     ${f.rel?.length ? `<small>🔗 ${f.rel.filter(r => r.w).map(r => `${r.ic} ${esc(r.n)}: ${esc(r.d)}`).join(' · ')}${f.rel.some(r => !r.w) ? `${f.rel.some(r => r.w) ? ' · ' : ''}🔒 ความลับอีก ${f.rel.filter(r => !r.w).length} เรื่อง (สนิทถึง "เพื่อนสนิท" ถึงจะรู้)` : ''}</small>` : ''}
-    <small>${f.talked ? '✅ คุยแล้ววันนี้' : '💬 ยังไม่ได้คุยวันนี้'} · ${f.gave ? '✅ ให้ของแล้ว' : '🎁 ยังไม่ได้ให้ของ'}</small></details>
-    ${f.req ? `<small class="folkReq${f.req.done ? ' done' : ''}">📋 ${f.req.done ? 'ช่วยแล้ววันนี้ ✅' : `ขอ ${reqTxt(f.req)} (มี ${Math.min(me.inv?.[f.req.item] || 0, f.req.n)}/${f.req.n}) · ได้ ${money(f.req.pay)} · หาได้ที่${whereGet(f.req.item)}`}</small>` : ''}</div></div>`;
+    <small>${f.talked ? '✅ คุยแล้ววันนี้' : '💬 ยังไม่ได้คุยวันนี้'} · ${f.gave ? '✅ ให้ของแล้ว' : '🎁 ยังไม่ได้ให้ของ'}</small>${f.req ? `<small>📋 ${f.req.done ? 'ช่วยแล้ววันนี้ ✅' : `ขอ ${reqTxt(f.req)} · ได้ ${money(f.req.pay)}`}</small>` : ''}</details></div></div>`;
   const open = FOLKS.filter(f => f.req && !f.req.done).length;
   const tabs = storyTabs();
   if (panel?.tab === 'story') return `<h2>📖 เนื้อเรื่อง</h2>${tabs}<div class="sub">เรื่องราวของแต่ละคน ปลดล็อกตามความสนิท วันละบท · คุยกับคนในเรื่องเพื่อเล่นต่อ (มีปุ่ม 📖 ในหน้าคุย)</div>${storiesBox()}`;
-  return `<h2>💞 ชาวเมือง</h2>${tabs}${B('📜 เปิดบันทึกคำขอ', { fn: 'openJournal' }, 'primary')}${open ? `<div class="sub" style="font-weight:700">📋 คำขอวันนี้ ${open} เรื่อง · หาของให้ครบแล้วไปคุยกับเจ้าของคำขอเพื่อส่ง</div>` : '<div class="sub">📋 วันนี้ช่วยทุกคนครบแล้ว เก่งมาก!</div>'}<div class="sub">ชาวเมืองมีตารางชีวิตของตัวเอง (ทำงาน เดินเล่น กลับบ้านตอนกลางคืน) และจำคุณได้ · คุยวันละครั้ง +1 · ให้ของวันละครั้ง (ของที่ชอบ +3 ของโปรด +6 วันเกิด x2) · ความสนิทขึ้นระดับได้เงินรางวัล</div><div class="list">${FOLKS.map(row).join('')}</div>`;
+  return `<h2>💞 ชาวเมือง</h2>${tabs}${B(open ? `📋 คำขอวันนี้ ${open} เรื่อง` : '📋 คำขอวันนี้ ครบแล้ว 🎉', { fn: 'openJournal' }, 'primary')}<div class="sub">คุยวันละครั้ง +1 · ให้ของวันละครั้ง (ของที่ชอบ +3 ของโปรด +6 วันเกิด x2) · สนิทขึ้นได้เงินรางวัล</div><div class="list">${FOLKS.map(row).join('')}</div>`;
 }
 // ⭐ starred bag items (this device): always listed first in the bag and in the gift list, so a gift is found before the NPC walks off
 const STARS = new Set((() => { try { return JSON.parse(localStorage.getItem('lt_star') || '[]'); } catch { return []; } })());

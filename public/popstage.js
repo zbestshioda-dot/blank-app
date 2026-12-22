@@ -3,7 +3,7 @@
 // stage(el, ms)      big "well done" cards: one at a time, never over an open window / map / talk (they wait until it closes)
 // popup() asks       one at a time too: your own question first, then the ones that wait (small "+2" on the card)
 // freeSpot()         where a pop-up of that size fits without touching the HUD, your character or another pop-up
-const POP_HUD = '#card,#topRight,#cbOpen,#chatBox,#mailFab,#fmGem,#phoneBtn,#eyeBtn,#navX,#docBack,#stick,#thumbs button,#rideBtn,#moreBtn,#fmBar,#fmRow,#obTrack,#obSkip,#znBar,#jailBar,#updBar,#fcChip,#townBtn,#godBtn,#flyBtn,#keyHint';
+const POP_HUD = '#card,#topRight,#topupBtn,#passBtn,#cbOpen,#chatBox,#mailFab,#fmGem,#phoneBtn,#eyeBtn,#navX,#docBack,#stick,#thumbs button,#rideBtn,#moreBtn,#fmBar,#fmRow,#obTrack,#obSkip,#znBar,#jailBar,#updBar,#fcChip,#townBtn,#godBtn,#flyBtn,#keyHint';
 const POP_CARDS = '#reqs>.req:first-child,.kBan,.starPop,.questPop,.nbStepCard,.catchPop,.shareChip,.gf,#callChip,#dogChip,#misChip,#fishCue';
 const STG = { q: [], cur: null, until: 0, tick: 0 };
 // centre of the w×h box nearest to (px,py) that touches none of the boxes; sideways costs a bit more than up / down so cards stay centred. null = no room
@@ -75,7 +75,7 @@ function chipSync() {
     try { if (key && localStorage.getItem(key)) continue; } catch { }   // you dragged it there yourself
     const r = popVis(e); if (!r) continue;
     const me1 = sel === '#shareChip' && popSelf(), hit = [...(me1 ? [me1] : []), ...popRects(POP_CARDS + ',' + POP_HUD, e)].some(q => q.left < r.right - 2 && q.right > r.left + 2 && q.top < r.bottom - 2 && q.bottom > r.top + 2);
-    if (hit || !e._put) { e._put = 1; const side = e.classList.contains('shareChip'); popPlace(e, side ? innerWidth - r.width / 2 - 10 : innerWidth / 2, side ? innerHeight * .56 : r.height / 2 + 30, { top: true, left: !side }); }
+    if (hit || !e._put) { e._put = e._auto = 1; const side = e.classList.contains('shareChip'); popPlace(e, side ? innerWidth - r.width / 2 - 10 : innerWidth / 2, side ? innerHeight * .56 : r.height / 2 + 30, { top: true, left: !side }); }
   }
 }
 addEventListener('uifit', () => { for (const e of document.querySelectorAll('#callChip,#dogChip,#misChip,.shareChip')) e._put = 0; if ($('#reqs')?.firstChild) reqSync(); });

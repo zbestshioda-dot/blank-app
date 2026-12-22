@@ -172,9 +172,9 @@ function refreshPanel(force) {
 const PF_SEL = '.bagSlots .bslot:not(.empty), .list > .item, .looks > .look';
 function panelFind(body) {
   if (!panel || panel.kind === 'phone' || panel.kind === 'chat' || body.querySelector('#bagSrch') || body.querySelector('#mSearch')) return;   // the bag has its own search box
-  const pageSizes = { achv: 6, folks: innerHeight < 500 ? 2 : 4, career: me.mis ? 3 : 6, tguide: 4, toolshop_old: 2, petshop: 6, plantshop: 6, toolshop: 8, furnshop: 6, merit: innerHeight < 500 ? 6 : 8, fishclub: innerHeight < 500 ? 18 : 20,
+  const pageSizes = { achv: 6, folks: innerHeight < 500 ? 4 : 6, career: me.mis ? 3 : 6, tguide: 4, toolshop_old: 2, petshop: 6, plantshop: 6, toolshop: 8, furnshop: 6, merit: innerHeight < 500 ? 6 : 8, fishclub: innerHeight < 500 ? 18 : 20,
     arcade: 4, auras: 4, cstore: 6, dealer: 6, eggbook: 10, pshop: 6, spon: 6, kitchen: 4, mail: 2,
-    folkgift: 8, fashion: 12, barber: 12, journal: 6, craft: 4 };
+    folkgift: 8, fashion: 12, barber: 12, journal: innerHeight < 500 ? 10 : 8, craft: 4 };
   const size = pageSizes[panel.kind];
   if (panel.kind === "tguide" && panel._page == null) panel._page = Math.floor((me.tg?.c || 0) / size);
   const selectors = { folks: '.folkRow', journal: '.jEntry', arcade: '.list > .row', mail: '.mailItem', dealer: '.looks > .look' };
@@ -191,8 +191,7 @@ function panelFind(body) {
   const empty = document.createElement('div');
   const filters = {
     achv: ['.done', en ? 'Claimed' : 'รับแล้ว', '.item:not(.done)', en ? 'Remaining' : 'ยังไม่รับ'],
-    folks: [':has(.folkReq:not(.done))', en ? 'Requests' : 'มีคำขอ', ':has(.folkReq.done)', en ? 'Helped' : 'ช่วยแล้ว'],
-    journal: ['.done', en ? 'Done' : 'เสร็จแล้ว', ':not(.done)', en ? 'Remaining' : 'ยังไม่เสร็จ']
+    folks: ['.noTalk', en ? 'Not talked' : 'ยังไม่ได้คุย', '.noGift', en ? 'No gift yet' : 'ยังไม่ให้ของ']
   };
   if (panel.kind === 'folks' && panel.tab === 'story') {
     filters.folks = ['.story-on', en ? 'Active' : 'เล่นต่อ', '.story-locked', en ? 'Locked' : 'ยังล็อก', '.story-wait', en ? 'Tomorrow' : 'พรุ่งนี้', '.story-done', en ? 'Completed' : 'จบแล้ว'];

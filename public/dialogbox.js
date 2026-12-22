@@ -263,15 +263,15 @@ function talkTo(n, st) {
   const misOk = !n.keeper && MIS_CAREERS.includes(n.career) && job(n.career);
   const shd = n.career === 'detective' ? [me.sh ? { label: '🔐 เปิดจดหมายจากเงา', fn: () => { dialogClose(); openPanel({ kind: 'shadow' }); }, cls: 'good' } : { label: `🔐 จดหมายจากเงา (⚡6)${(me.shNext || 0) > Date.now() + clockOff ? ' · ยังไม่มา' : ''}`, fn: () => { dialogClose(); send({ t: 'shadow', op: 'start' }); } }] : [];
   const det = n.career === 'detective' && job('detective') ? [me.case ? { label: '🗂️ กระดานสืบสวน', fn: () => { dialogClose(); openPanel({ kind: 'detcase' }); }, cls: 'good' } : { label: '🕵️ รับคดี "ใครคือคนร้าย?" (⚡8)', fn: () => { dialogClose(); send({ t: 'det', op: 'start' }); }, cls: 'good' }] : [];
-  const take = { label: '📋 รับภารกิจ (⚡5)', fn: () => { dialogClose(); send({ t: 'mission', op: 'start', car: n.career, st }); }, cls: 'good' };
+  const take = { label: '📋 รับภารกิจ (⚡5)', fn: () => { dialogClose(); send({ t: 'mission', op: 'start', car: n.career, st }); }, cls: 'primary' };
   const rk = me.rank, exam = misOk && !me.mis && rk?.exam && rk.next ? [{ label: `🎖️ สอบเลื่อนขั้นเป็น${rk.next.t} (⚡5)`, fn: () => { dialogClose(); send({ t: 'mission', op: 'start', car: n.career, st, mode: 'exam' }); }, cls: 'primary' }] : [];
   const arc = misOk && !me.mis && (me.arcEp || 0) < 3 && misWait() <= 0 ? [{ label: `📖 เนื้อเรื่องอาชีพ ตอนที่ ${(me.arcEp || 0) + 1} (⚡5)`, fn: () => { dialogClose(); send({ t: 'mission', op: 'start', car: n.career, st, mode: 'arc' }); }, cls: 'good' }] : [];
-  const mis = misOk ? [...exam, ...arc, me.mis ? { label: '📋 ภารกิจที่ทำอยู่', fn: () => { dialogClose(); openPanel({ kind: 'career' }); } } : misWait() > 0 ? { label: `⏳ งานใหม่ในอีก ${misWait()} วินาที`, tick: () => misWait() > 0 ? `⏳ งานใหม่ในอีก ${misWait()} วินาที` : null, next: take, fn: () => toast(`ยังไม่มีงานใหม่ รออีก ${misWait()} วินาที (จะแจ้งเตือนเมื่อพร้อม)`, '⏳', false) } : take] : [];
+  const mis = misOk ? [me.mis ? { label: '📋 ภารกิจที่ทำอยู่', fn: () => { dialogClose(); openPanel({ kind: 'career' }); } } : misWait() > 0 ? { label: `⏳ งานใหม่ในอีก ${misWait()} วินาที`, tick: () => misWait() > 0 ? `⏳ งานใหม่ในอีก ${misWait()} วินาที` : null, next: take, fn: () => toast(`ยังไม่มีงานใหม่ รออีก ${misWait()} วินาที (จะแจ้งเตือนเมื่อพร้อม)`, '⏳', false) } : take, ...exam, ...arc] : [];
   const quit = !n.keeper && n.career && me.career === n.career ? [{ label: '📦 ลาออก', fn: () => { dialogClose(); resignAsk(); }, cls: 'warn' }] : [];
-  let choices = [{ label: act, fn: openIt, cls: 'primary' }, ...det, ...shd, ...mis, ...quit, { label: '💬 คุยต่อ', fn: more }, { label: '👋 ลาก่อน', fn: dialogClose }];
+  const sf = fd ? staffFolkChoices(n, fd) : [];
+  let choices = [...mis, ...det, { label: act, fn: openIt, cls: misOk ? '' : 'primary' }, ...shd, ...sf, { label: '💬 คุยต่อ', fn: more }, { label: '👋 ลาก่อน', fn: dialogClose }, ...quit];   // the job first, quitting last (it sat right under "take a job")
   if (n.career === 'fishing' && nbDay1() && !me.rod && !(me.rods || []).length) choices = [{ label: `🎣 ซื้อเบ็ดแรก ${money(G.rods?.bamboo?.price || 150)}`, fn: () => { dialogClose(); send({ t: 'act', st, a: 'rod', rod: 'bamboo' }); }, cls: 'primary' }, { label: '💬 คุยต่อ', fn: more }, { label: '👋 ลาก่อน', fn: dialogClose }];   // 🌱 a newcomer's first rod: one tap
   const hi = String((n.lineRaw ? n.lineRaw(me) : n.line ? n.line(me) : '') || '').trim() || 'สวัสดี';   // never crash on a missing line
-  if (fd) choices = [choices[0], ...staffFolkChoices(n, fd), ...choices.slice(1)];
   dialog({ ...base, lines: [hi], choices, instant: !!fd });
 }
 // 💘 dating a townsperson (server: folkLove): confess at lv 4+, one date a day, break up any time

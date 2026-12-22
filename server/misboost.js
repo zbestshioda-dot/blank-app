@@ -7,4 +7,7 @@ function boost(c, d) {
   if (c?.k !== 'work' || !(d < RANGE)) return null;
   return Math.min(c.sec, (c.prog || 0) + Math.max(.25, c.sec * .04));
 }
-module.exports = { boost, RANGE };
+// 🎮 while the player is in the step's mini-game the job waits (it used to finish by itself first and the stars were lost); at most HOLD ms
+const HOLD = 25000;
+const held = (mini, i, t) => !!mini && mini.i === i && t - mini.t0 < HOLD;
+module.exports = { boost, held, HOLD, RANGE };
