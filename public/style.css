@@ -517,7 +517,7 @@ body.hasEvent #topBar{top:146px!important}
 /* thumb cluster: run above the big button, bag beside it */
 #runBtn{right:19px;bottom:100px;width:50px;height:50px}
 #runBtn.on{background:linear-gradient(#5fc46a,#2f8a3a);box-shadow:0 0 0 3px #7be07b inset,0 4px 0 #3e2414}
-#begBtn{right:40px;bottom:160px;width:48px;height:48px}
+#begBtn{right:40px;bottom:160px;width:50px;height:50px}
 @media (max-height:520px) and (orientation:landscape){#cbMsgs{max-height:64px}#chatBox{padding:3px 5px 4px}}
 /* the chat box stays put; action messages float just under it instead of pushing it around */
 #feed{display:flex;flex-direction:column}
@@ -6155,8 +6155,8 @@ html body #hud .obBlink{animation:obBlink .6s ease-in-out infinite;outline:3px s
 #obHelpTip b{display:block;font-size:14px;color:#ffd76a}
 .obHelpList .row{display:flex;flex-direction:column;gap:2px;padding:8px 4px;border-bottom:1px solid rgba(0,0,0,.08)}
 /* 🏷️ small names under the main buttons (user ask 19 Dec, was off since 13 Dec) */
-html body #hud :is(#bagBtn,#restBtn,#emoBtn,#rideBtn){overflow:visible!important}
-html body #hud :is(#bagBtn,#restBtn,#emoBtn,#rideBtn) small{display:block!important;position:absolute!important;left:50%;top:100%;transform:translateX(-50%);margin-top:1px;font-size:9px!important;line-height:1!important;white-space:nowrap;color:#fff!important;text-shadow:0 1px 2px #000,0 0 2px #000!important;pointer-events:none}
+html body #hud :is(#bagBtn,#restBtn,#emoBtn,#rideBtn,#camBtn,#begBtn,#homeBtn,#shabuBtn){overflow:visible!important}
+html body #hud :is(#bagBtn,#restBtn,#emoBtn,#rideBtn,#camBtn,#begBtn,#homeBtn,#shabuBtn) small{display:block!important;position:absolute!important;left:50%;top:100%;transform:translateX(-50%);margin-top:1px;font-size:9px!important;line-height:1!important;white-space:nowrap;color:#fff!important;text-shadow:0 1px 2px #000,0 0 2px #000!important;pointer-events:none}
 html body #hud #actBtn#actBtn{overflow:visible!important}
 html body #hud #actBtn#actBtn small{display:block!important;position:absolute!important;left:50%;top:100%;transform:translateX(-50%);margin-top:2px;font-size:10px!important;line-height:1!important;white-space:nowrap;color:#fff!important;text-shadow:0 1px 2px #000,0 0 2px #000!important;pointer-events:none}
 /* ❤️ like count on a profile, top right of the job line (tap = send a heart, same as the big button) */
@@ -6393,3 +6393,16 @@ html body .catchPop.catchPop canvas{max-width:100%}
 html body #panel#panel .obHelpList.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr))!important;gap:0 10px}
 .obHelpList .row b{font-size:14px}
 @media (max-width:360px){html body .shareChip small{display:none}}   /* tiny phone: one short line, so it fits beside you */
+/* 📸🥣🛋️🍲 sideways screens (user ask 22 Dec): the buttons that come and go stand beside 😌 / above the 😌😀 row. Their upright column ran over the mini-map and the clock */
+@media (orientation:landscape){
+  html body.warm #hud #thumbs :is(#begBtn,#homeBtn,#camBtn,#shabuBtn){--s:0;right:calc(142px + 58px*var(--s))!important;bottom:88px!important}
+  html body.warm #hud #thumbs:has(:is(#begBtn,#homeBtn):not(.hidden)) :is(#camBtn,#shabuBtn){--s:1}
+  html.lefty body.warm #hud #thumbs :is(#begBtn,#homeBtn,#camBtn,#shabuBtn){right:auto!important;left:calc(219px + 58px*var(--s))!important}
+  html:not([data-ui=desk]) body.warm #godBtn{left:calc(76px*var(--uiz,1) + 12px + env(safe-area-inset-left));top:calc(min(170px*var(--uiz,1),100dvh - 194px) + env(safe-area-inset-top))}   /* 👑 beside the mail, off the walk stick */
+}
+@media (orientation:landscape) and (max-height:620px){   /* (the same height as the row in chatbox.js) */
+  html body.warm #hud #thumbs :is(#begBtn,#homeBtn,#camBtn,#shabuBtn){right:calc(176px + 58px*var(--s) + env(safe-area-inset-right))!important;bottom:calc(88px + env(safe-area-inset-bottom))!important}
+  html.lefty body.warm #hud #thumbs :is(#begBtn,#homeBtn,#camBtn,#shabuBtn){right:auto!important;left:calc(176px + 58px*var(--s))!important}
+  html body.warm #hud#hud#hud #restBtn#restBtn{translate:none}   /* level with 😀 in the row */
+}
+@media (orientation:landscape) and (max-height:800px){html body.warm #flyBtn{right:calc(var(--miniW,150px) + 18px + env(safe-area-inset-right))!important;bottom:auto!important;top:calc(104px + env(safe-area-inset-top))!important}}   /* 🕊️ under the eye, not on the mini-map */

@@ -74,9 +74,11 @@ const BENCH = secs => new Promise(done => {
     if (await p.locator('#otherAcct').isVisible().catch(() => false)) await p.click('#otherAcct');
     await p.fill('#inName', LOGIN); await p.fill('#inPin', PIN); await p.click('#loginGo');
     await p.waitForTimeout(4000);
-    for (let i = 0; i < 6; i++) {   // trusted clicks: the anti-bot button and the tutorial's skip
+    let tut = false;   // the newcomer tutorial hides the whole HUD and can start a few seconds late: skip it before anything is measured
+    for (let i = 0; i < 20; i++) {   // trusted clicks: the anti-bot button and the tutorial's skip
+      const on = await p.evaluate(() => document.body.classList.contains('obOn')).catch(() => false); if (on) tut = true; else if (i > (tut ? 5 : 11)) break;
       const hc = p.locator('#hcBox button'); if (await hc.isVisible().catch(() => false)) await hc.click().catch(() => { });
-      const sk = p.locator('button:text-is("ข้าม")').first(); if (await sk.isVisible().catch(() => false)) await sk.click().catch(() => { });
+      for (const w of ['#reqs .req button:text-is("ข้ามเลย"),#reqs .req button:text-is("Skip")', '#obSkip', 'button:text-is("ข้าม")']) { const sk = p.locator(w).first(); if (await sk.isVisible().catch(() => false)) await sk.click().catch(() => { }); }   // (ข้าม asks once more: ข้ามเลย)
       await p.waitForTimeout(500);
     }
     await p.waitForTimeout(+arg('wait', 1000));
