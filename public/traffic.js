@@ -216,7 +216,7 @@ function drawLights(X, Y, dark, wind = 0) {
         const py = (y0 + (y1 - y0) * t - 2.2 + sag * .9) * TS + Y;
         if (px > -50 && py > -50 && px < VW + 50 && py < VH + 50) { glowAt(bI[i % 4], px, py, dark * (still ? .8 : .65 + Math.sin(tn / 400 + i) * .12)); ctx.fillStyle = `rgba(${cols[i % 4]},${Math.min(1, dark * 1.2)})`; ctx.fillRect(px - 1.5, py - 1.5, 3, 3); } }
     }
-    parkLights(dark, tn, still, X, Y);
+    parkLights(dark, tn, still, X, Y); nyLights(X, Y, dark, tn, still);
     // fireflies drift over the east park and round the lake
     if (!still) { const fI = glowImg('200,255,120', TS * .22);
       for (const [zx, zy, zw, zh, zs] of [[56, 34, 36, 22, 1], [6, 56, 40, 24, 2]]) for (let i = 0; i < 28; i++) {

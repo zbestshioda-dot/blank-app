@@ -17164,4 +17164,7 @@ Object.assign(window.LT_EN, {
   "ตอนบินปีกกระพือให้เอง · เปิดไว้ = มีปีกตอนเดินด้วย · ทุกคนเห็น": "They beat by themselves while you fly · on = wings while walking too · everyone sees them",
   "สวมปีกแล้ว เดินบนพื้นก็มีปีก": "Wings on: you wear them on the ground too",
   "เก็บปีกแล้ว (ตอนบินยังมีปีก)": "Wings put away (still there while flying)",
+  "สวัสดีปีใหม่": "Happy New Year",
+  "นับถอยหลังปีใหม่": "New Year countdown",
+  "🎆 สวัสดีปีใหม่ {}!": "🎆 Happy New Year {0}!",
 });

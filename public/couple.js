@@ -106,27 +106,6 @@ for (const ev of ['click', 'pointerdown', 'pointerup', 'touchstart', 'touchend',
   e.stopImmediatePropagation(); e.preventDefault?.();
   if (Date.now() - untrSent > 60000) { untrSent = Date.now(); send({ t: 'untr' }); }
 }, { capture: true });
-// 🎆 fireworks over the fountain square (bursts scheduled when the message arrives; drawn only while you are in town)
-const FW_AT = { x: 50, y: 33.6 }; let FWB = [];
-function fwShow(m) {
-  const f = G.fireworks?.[m.k]; if (!f) return;
-  toast(`🎆 ${m.n} จุดพลุ${f.name}ที่ลานน้ำพุ!`, '🎆');
-  const t0 = performance.now();
-  for (let i = 0; i < f.n; i++) FWB.push({ t: t0 + Math.random() * f.dur * 1000, x: FW_AT.x + (Math.random() - .5) * 9, y: FW_AT.y - 5 - Math.random() * 4, h: Math.floor(Math.random() * 360), big: m.k === 'l' && Math.random() < .3 });
-}
-function drawFw(X, Y) {
-  if (!FWB.length) return; const now = performance.now(); FWB = FWB.filter(b => now - b.t < 2000);
-  if (areaOf(me.x, me.y)?.id !== 'town') return;
-  ctx.save(); ctx.globalCompositeOperation = 'lighter';
-  for (const b of FWB) {
-    const e = (now - b.t) / 1000; if (e < 0) continue;
-    const bx = b.x * TS + X, by = b.y * TS + Y, up = Math.min(1, e / .6);
-    if (e < .6) { ctx.fillStyle = `hsl(${b.h},100%,75%)`; ctx.fillRect(bx - 2, by + (1 - up) * TS * 5 - 2, 4, 6); continue; }   // the rocket going up
-    const k = (e - .6) / 1.4, r = TS * (b.big ? 3.4 : 2) * Math.sqrt(k), a = 1 - k;
-    for (let i = 0; i < 28; i++) { const ang = i / 28 * Math.PI * 2; ctx.fillStyle = `hsla(${(b.h + i * 4) % 360},100%,65%,${a})`; ctx.beginPath(); ctx.arc(bx + Math.cos(ang) * r, by + Math.sin(ang) * r + k * k * TS, Math.max(1, 3 * a), 0, 7); ctx.fill(); }
-  }
-  ctx.restore();
-}
 // 🏡 house contest: the ❤️ button shows while you stand in someone else's home or yard
 let HOMES = null;
 // World snapshots carry yard crops at index 10 and the owner ID at index 13.

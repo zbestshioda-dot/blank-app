@@ -44,6 +44,7 @@ const BD = require('./bids');   // 📢 buy orders (ประกาศรับ�
 const RF = require('./refund');
 const AVPICK = require('./avpick');   // 🙂 profile character picker (server/avpick.js)
 const VIP = require('./vip');   // 👑 VIP tiers from total paid, renewal reminder + bonus   // ↩️ admin refunds: outfit / pet / vehicle bought by mistake
+const FEST = require('./fest');   // 🎉 festivals: the calendar, New Year's midnight
 const FLY = require('./fly');   // 🔥 admin flying
 const POOL = require('./pool');   // 🏊 the park pool: who may be where
 const FH = require('./freehome');   // 🏠 free homes + one refund for those who paid
@@ -1186,24 +1187,9 @@ function hqOp(a, g, m) {
 
 // ------------------------------------------------------------------ system letters (with gifts you claim in the mailbox)
 // ------------------------------------------------------------------ 🎉 festivals (server/data.js FESTS): which one is on now, its gifts, the New Year fireworks
-const BKK = 7 * 3600e3;
-let festForce = null;   // admin preview: { id, until }
-function festRange(f, year) {
-  const md = f.lunar ? f.lunar[year] : f.from; if (!md) return null;
-  const start = Date.parse(`${year}-${md}T00:00:00+07:00`); return [start, start + f.days * 86400e3];
-}
-function festNow(t = now()) {
-  if (festForce && t < festForce.until) { const f = D.FESTS.find(x => x.id === festForce.id); if (f) return { f, start: t - 1, end: festForce.until, test: 1 }; }
-  const y = new Date(t + BKK).getUTCFullYear();
-  for (const f of D.FESTS) for (const yy of [y, y - 1]) { const r = festRange(f, yy); if (r && t >= r[0] && t < r[1]) return { f, start: r[0], end: r[1] }; }
-  return null;
-}
-function festView() {
-  const F = festNow(); if (!F) return null;
-  const v = { id: F.f.id, icon: F.f.icon, name: F.f.name, text: F.f.text, end: F.end };
-  if (F.f.id === 'newyear') { const y = new Date(now() + BKK).getUTCFullYear(), mid = Date.parse(`${y + 1}-01-01T00:00:00+07:00`); if (now() < mid && mid - now() < 86400e3 * 1.05) v.ny = mid; }
-  return v;
-}
+const BKK = FEST.BKK;
+let festForce = null;   // admin preview: { id, until, ny }
+const festNow = (t = now()) => FEST.current(D.FESTS, t, festForce), festView = () => FEST.view(festNow(), now());
 function festGive(a) {
   const F = festNow(); if (!F || !a.login || F.test && !isAdmin(a)) return;   // a test preview only gives the admin the gifts
   const got = a.festGot || (a.festGot = {}), key = F.f.id + ':' + new Date(F.start + BKK).getUTCFullYear() + (F.test ? 't' : '');
@@ -1218,13 +1204,9 @@ function festGive(a) {
   a.sd = true;
 }
 let nyShown = 0;
+const nyShow = (y, test) => { if (!test) feed(`🎆 สวัสดีปีใหม่ ${y + 543}! พลุทั้งเมืองที่ลานน้ำพุ`); for (const o of online.values()) send(o, { t: 'fw', k: 'ny', y: y + 543 }); };   // 🎆 midnight: public/fireworks.js plays the whole show
 function festTick() {
-  const v = festView(), t = now();
-  if (v?.id === 'newyear') { const y = new Date(t + BKK).getUTCFullYear(), mid = Date.parse(`${y}-01-01T00:00:00+07:00`);
-    if (t >= mid && t - mid < 10 * 60e3 && nyShown !== mid) {   // midnight: the whole town's fireworks, three waves
-      nyShown = mid; feed(`🎆 สวัสดีปีใหม่ ${y + 543}! พลุทั้งเมืองที่ลานน้ำพุ`);
-      [0, 6000, 13000].forEach((d, i) => setTimeout(() => { for (const o of online.values()) send(o, { t: 'fw', k: i === 2 ? 'l' : 'm', n: 'เมือง Lifetown' }); }, d));
-    } }
+  const S = FEST.show(now(), 16e3); if (S && nyShown !== S.mid) { nyShown = S.mid; setTimeout(nyShow, S.wait, S.year); }
   for (const o of online.values()) festGive(o);
 }
 setInterval(() => { try { festTick(); riftTick(); } catch (e) { console.error('festTick', e); } }, 15e3).unref?.();
@@ -9526,7 +9508,7 @@ function godAct(a, m) {
   if (m.op === 'werewolf') { if (ww) { ww.n = 0; wwEnd(); return toast(a, 'หยุดคืนหมาป่าแล้ว', '🐺'); } wwDone = ''; return wwStart(now(), true); }
   if (m.op === 'fest') {                    // 🎉 preview a festival for 10 minutes (everyone sees it; gifts are marked as test gifts)
     const id = String(m.id || ''); if (!id || festForce?.id === id) { festForce = null; toast(a, 'ปิดเทศกาลทดสอบแล้ว', '🎉'); }
-    else if (D.FESTS.some(f => f.id === id)) { festForce = { id, until: now() + 10 * 60e3 }; toast(a, `เปิดเทศกาลทดสอบ 10 นาที`, '🎉'); if (id === 'newyear') { nyShown = 0; for (const o of online.values()) send(o, { t: 'fw', k: 'l', n: 'ทดสอบปีใหม่' }); } }
+    else if (D.FESTS.some(f => f.id === id)) { festForce = { id, until: now() + 10 * 60e3 }; toast(a, `เปิดเทศกาลทดสอบ 10 นาที`, '🎉'); if (id === 'newyear') { festForce.ny = now() + 13e3; setTimeout(nyShow, 13e3, FEST.yearOf(now()) + 1, true); } }   // (a 13 s countdown, then the show)
     return send(a, worldView());
   }
   if (m.op === 'zombie') { if (zn) { for (const z of zombies()) npcs.splice(npcs.indexOf(z), 1); zn = null; npcRosterDirty = true; znSendAll(); return toast(a, 'หยุดคืนปล่อยผีแล้ว', '🧟'); } znDone = ''; return znStart(now(), true); }

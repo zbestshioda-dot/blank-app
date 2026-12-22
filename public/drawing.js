@@ -118,7 +118,7 @@ function draw(t) {
     } }]);
     for (const st of wd?.stalls || []) if (vis(st.x, st.y, 4)) ents.push([st.y + .3, 41, { draw(X, Y) { drawStall(st, X, Y); } }]);
   }
-  if (A?.id === 'town') { xtraEnts(ents, vis); cuEnts(ents, vis); }
+  if (A?.id === 'town') { xtraEnts(ents, vis); cuEnts(ents, vis); nyEnts(ents, vis); }
   if (TOX && A?.id === 'toxic') for (const n of TOX) if ((n.hp > 0 || n.k === 'tree') && vis(n.x, n.y, 3)) ents.push([n.y + .3, 77, n]);
   if (Date.now() + clockOff < (G.xmasEnd || 0) && vis(XMAS_DEER.x, XMAS_DEER.y, 3)) ents.push([XMAS_DEER.y + .3, 6, XMAS_DEER]);   // 🎄 the showcase reindeer pulling the sleigh   // manholes, puddles, grass tufts lie flat
   for (const tr of G.trees) if (vis(tr[0] + .5, tr[1] + 1, 4) && !hqHides(tr[0] + .5, tr[1] + .5)) ents.push([tr[1] + .95, 2, tr]);
@@ -245,7 +245,7 @@ function draw(t) {
   }
   drawOtherCasts(X, Y, t); drawNbFish(X, Y, t); drawBobber(X, Y, t); drawMisGuide(X, Y, t);
   drawSirens(X, Y);
-  FX.draw(ctx, X, Y, TS); drawFw(X, Y); drawFishBar(X, Y);
+  FX.draw(ctx, X, Y, TS); drawFishBar(X, Y);
   drawGuide(X, Y, t); drawSniff(X, Y, t); cropTags();
   if (autoPath) {                          // tap-to-walk route: dotted line and a marker where you tapped
     const m = P.get(myId);
@@ -303,6 +303,7 @@ function draw(t) {
   }
   if (dark > .01) meGlow(X, Y, dark);   // 👤 werewolf.js: your own warm glow in the dark
   if (!myRoom) { const violet = sky317(Date.now() + clockOff); if (violet) tint317(violet); }
+  drawFw(X, Y, dark, myRoom);   // 🎆 fireworks.js
   pfm('lights');
   if (!myRoom) drawZTint(t);
   drawHeads(X, Y);

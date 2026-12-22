@@ -163,6 +163,10 @@ window.FX = (() => {
     close() { if (busy()) return; kal(K(7), 0, .35, .2); kal(K(5), 0.05, .35, .3); },   // 🫧 the same two notes, back down
     page() { noise(0.2, { freq: 1800, sweep: 4200, q: 0.6, vol: 0.06 }); noise(0.07, { filter: 'highpass', freq: 5000, vol: 0.03, at: 0.16 }); },   // 📖 paper page turning
     book() { noise(0.35, { freq: 700, sweep: 2600, q: 0.5, vol: 0.06, at: 0.3 }); tone(95, 0.16, { type: 'triangle', vol: 0.14, at: 0.95 }); noise(0.06, { freq: 300, vol: 0.08, at: 0.95 }); },   // 📖 leather cover swings open and lands
+    // 🎆 fireworks: the whistle going up, the thump with its crackle, the last ten seconds of the year (ranat, one step up each second)
+    fwup() { tone(620, 0.42, { type: 'sine', vol: 0.03, slide: 1650, attack: 0.08 }); noise(0.4, { freq: 2200, sweep: 5200, q: 2.5, vol: 0.03, attack: 0.08 }); },
+    fwboom(big = 1) { noise(0.5, { filter: 'lowpass', freq: 850, sweep: 110, vol: 0.17 * big }); tone(92, 0.36, { type: 'sine', vol: 0.16 * big, slide: 40 }); for (let i = 0; i < 5; i++) noise(0.03, { freq: 4800 + Math.random() * 2600, q: 3, vol: 0.03 * big, at: 0.24 + i * 0.05 + Math.random() * 0.04 }); },
+    fwtick(left = 1) { ranat(T(12 - left), 0, left > 3 ? .7 : 1); },
     whoosh() { noise(0.25, { freq: 400, sweep: 2500, q: 0.7, vol: 0.12 }); },
     moto() { tone(85, 0.16, { type: 'sawtooth', vol: 0.11, slide: 175 }); tone(175, 0.24, { type: 'sawtooth', at: 0.15, vol: 0.09, slide: 110 }); noise(0.22, { freq: 700, sweep: 1400, q: 1.2, vol: 0.06 }); },
     busbell() { tone(1318, 0.26, { type: 'sine', vol: 0.13 }); tone(1976, 0.30, { type: 'triangle', at: 0.04, vol: 0.09 }); },

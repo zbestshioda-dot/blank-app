@@ -34,7 +34,7 @@ const lights = new Function('now', 'ECO', 'FX_LOW', 'reduce', 'X', `
   const ctx = { save(){}, restore(){}, fillRect(x, y) { bulbs.push([x, y]); } };
   const TS = 32, VW = 800, VH = 800, G = { map: { buildings: [] } }, wd = {};
   const drawArea = { id: 'town' }, traffic = [], LP = { lamp: [], flo: [], big: [] };
-  const lightProps = () => {}, glowAt = () => {}, glowImg = () => {}, hourNow = () => 22, parkLights = () => {};   // (parkLights: tested below)
+  const lightProps = () => {}, glowAt = () => {}, glowImg = () => {}, hourNow = () => 22, parkLights = () => {}, nyLights = () => {};   // (parkLights: tested below)
   ${extract('traffic', 'function drawLights(', '\n}\n') + '\n}'}
   drawLights(X, -600, .5, 1);
   return bulbs;
