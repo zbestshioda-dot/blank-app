@@ -41,13 +41,17 @@ function textBox(t, font = ctx.font) {
 }
 const SIGNB = Object.assign(new Image(), { src: 'assets/ui/signboard.webp?v=1' });   // 🪵 building name board (user art 17 Dec): ends kept, middle stretched to the name
 SIGNB.onload = () => signCache.clear();
+// 🖼️ icons on the canvas: the page's own pixel icons (assets/icons.webp, game.js PXI) in place of the phone's emoji, on name boards and place markers
+const PXC = Object.assign(new Image(), { src: 'assets/icons.webp?v=3' });
+const pxAt = ic => PXI.map && PXC.naturalWidth ? PXI.map[ic.replace(/\uFE0F/g, '')] : undefined;
+const pxDraw = (g, i, x, y, s) => g.drawImage(PXC, i % PXI.cols * 64, Math.floor(i / PXI.cols) * 64, 64, 64, x - s / 2, y - s / 2, s, s);
 function sign(text, x, y, o = {}) {
   const fs = Math.max(10, Math.round(o.size || TS * .36)), h = o.h || fs * (o.hang ? 2.25 : 1.55), capW = o.hang ? h * .55 : 0;
-  const key = `${text}|${fs}|${h}|${o.bg || ''}|${o.border || ''}|${o.color || ''}|${o.vl || ''}${o.vg ? '*' : ''}|${o.hang ? 'H' + (SIGNB.naturalWidth ? 'i' : '') : ''}|${DPR}`;
+  const key = `${text}|${fs}|${h}|${o.bg || ''}|${o.border || ''}|${o.color || ''}|${o.vl || ''}${o.vg ? '*' : ''}|${o.hang ? 'H' + (SIGNB.naturalWidth ? 'i' : '') : ''}|${PXI.map && PXC.naturalWidth ? 'p' : ''}|${DPR}`;
   let c = signCache.get(key);
   if (!c) {
-    const font = `700 ${fs}px 'Kodchasan','Noto Sans Thai',sans-serif`, parts = text.split('\u0001'), CW = fs * 1.5, pad = 2;   // \u0001 = 💳 VIP card
-    const bx = parts.map(t => textBox(t, font)), w = bx.reduce((s, b) => s + b.w, 0) + (parts.length - 1) * (CW + 4) + fs * .9 + capW * .9;
+    const font = `700 ${fs}px 'Kodchasan','Noto Sans Thai',sans-serif`, em = /^(\p{Extended_Pictographic}\uFE0F?) (.+)$/su.exec(text), pi = em ? pxAt(em[1]) : undefined, IW = pi === undefined ? 0 : fs * 1.5, parts = (IW ? em[2] : text).split('\u0001'), CW = fs * 1.5, pad = 2;   // \u0001 = 💳 VIP card
+    const bx = parts.map(t => textBox(t, font)), w = bx.reduce((s, b) => s + b.w, 0) + (parts.length - 1) * (CW + 4) + fs * .9 + capW * .9 + IW;
     c = document.createElement('canvas'); c.width = Math.ceil((w + pad * 2) * DPR); c.height = Math.ceil((h + pad * 2) * DPR); c.w = w + pad * 2; c.h = h + pad * 2;
     const g = c.getContext('2d'); g.scale(DPR, DPR); g.translate(pad + w / 2, pad + h / 2);
     g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -73,6 +77,7 @@ function sign(text, x, y, o = {}) {
     g.fillStyle = o.color || '#FAF3E6';
     if (o.hang) { g.shadowColor = 'rgba(30,15,5,.85)'; g.shadowOffsetY = 1.2; g.shadowBlur = 1.5; }
     let x = -w / 2 + fs * .45 + capW * .45;   // each part centred in its own measured slot
+    if (IW) { g.imageSmoothingQuality = 'high'; pxDraw(g, pi, x + fs * .6, 0, fs * 1.25); x += IW; }
     parts.forEach((t, i) => { g.fillStyle = o.color || '#FAF3E6'; g.fillText(t, x + bx[i].w / 2 + bx[i].dx, fs * .04); x += bx[i].w; if (i < parts.length - 1) { vipCard(g, x + 2, 0, CW, fs, o.vl, o.vg); x += CW + 4; } });
     if (signCache.size > 400) signCache.delete(signCache.keys().next().value);
     signCache.set(key, c);

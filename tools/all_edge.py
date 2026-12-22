@@ -7,7 +7,8 @@ ladders, lamps, small plants) that would lose a quarter of their colour get the 
     python3 tools/all_edge.py look DIR   (contact sheets of the result, nothing written)
     python3 tools/all_edge.py            (add 'head' to start from the last commit's pictures; writes the atlas, the half atlas and assets/bld/<name>.webp; then bump AV in public/game.js)
     python3 tools/all_edge.py sheets     (the separate sheets, from the last commit; then bump their ?v=)
-Pieces that already have the line are left alone, so it can be run again after new furniture comes in. The run also puts the right
+Pieces that already have the line are left alone, so it can be run again after new furniture comes in. It also cuts out old background
+left inside a picture (HOLE) and turns the old wine-red shop furniture to warm wood (WARM). The run also puts the right
 picture back into assets/bld/ (phones draw from there): the snow copies had taken the place of the furniture's side views (<name>_s).
 """
 import io, json, os, re, subprocess, sys
@@ -90,10 +91,22 @@ HOLE = {'x_iv': 0, 'x_cart2': .6}   # cream of the old sheet left between the tu
 def holes(n, s):
     if n not in HOLE: return s
     near = (np.abs(s[..., :3].astype(int) - (232, 217, 191)).max(-1) <= 16) & (s[..., 3] > 200); near[:int(len(s) * HOLE[n])] = 0
-    lab, k = ndimage.label(near); size = ndimage.sum(near, lab, range(k + 1)); s = s.copy(); s[near & (size[lab] >= 40)] = 0; return s
+    lab, k = ndimage.label(near); size = ndimage.sum(near, lab, range(k + 1)); hit = near & (size[lab] >= 40)
+    if not hit.any(): return s
+    s = s.copy(); s[hit] = 0; return s
+
+# old wine-red and purple wood in the shops: turned to the warm brown of the newer furniture (shape and shading stay)
+WARM = set('f_bookshelf f_bookshelf_wide f_chair f_table_chairs f_desk f_bench f_bench_back f_bunk2 f_coffee f_shelf_c f_shelf_jars f_shelf_pots f_mirror f_pictures x_aquarium f_aquarium x_sideboard x_drawers f_drawer f_reception x_iron x_cot x_laundry f_floorlamp x_flamp x_pcdesk f_cabinet c_shelfred'.split())
+def warm(n, s):
+    if n not in WARM: return s
+    h = np.asarray(Image.fromarray(s[..., :3]).convert('HSV')).astype(float).copy(); H, Q, V = h[..., 0], h[..., 1], h[..., 2]; lit = (s[..., 3] > 110) & (V > 46) & (Q > 28)
+    if (lit & ((H > 195) | (H < 11))).sum() < .2 * max(1, lit.sum()): return s   # done before (a done piece keeps up to .16 at the rim)
+    m = lit & ((H > 195) | (H < 17)); d = np.where(H > 195, H - 256, H); metal = lit & (H > 160) & (H <= 195) & (n in ('x_iron', 'x_cot', 'x_pcdesk'))
+    h[..., 0] = np.where(m, 17 - 2.5 * np.clip((17 - d) / 46, 0, 1), H); h[..., 1] = np.where(m, np.clip(Q * .82, 0, 150), np.where(metal, Q * .3, Q)); h[..., 2] = np.where(m, np.clip(V * 1.03, 0, 255), V)
+    o = s.copy(); o[..., :3] = np.asarray(Image.fromarray(h.astype(np.uint8), 'HSV').convert('RGB')); return o
 
 def source(n, at):
-    s, ok = sharp(n, at); x, y, w, h = J[n][:4]; return holes(n, s if ok and s is not None else at[y:y + h, x:x + w])
+    s, ok = sharp(n, at); x, y, w, h = J[n][:4]; return warm(n, holes(n, s if ok and s is not None else at[y:y + h, x:x + w]))
 
 # these have the line, but has_edge can't tell (foam or a beam at the rim, very thin): take a name out when its picture is replaced
 SURE = set('bench i_bike x_bell c_giftcards c_tap cz_chandelier br_dart w_ufo_s w_ufo_f w_ufo_b hy_lantern w_bicycle_s w_kei_b xg_scub_s s_island s_raft s_rocks s_buoy'.split())
@@ -117,7 +130,7 @@ def look(out, pat='.', every=0):
 def write():
     im = Image.open(os.path.join(SRC, 'atlas.webp')).convert('RGBA'); at = np.asarray(im).copy(); N = set(names()); new = back = fresh = 0; T = ThreadPoolExecutor(4); jobs = []
     for n in J:
-        x, y, w, h = J[n][:4]; s, ok = sharp(n, at); q = holes(n, s if ok and s is not None else at[y:y + h, x:x + w]); p = lined(n, q) if n in N else q
+        x, y, w, h = J[n][:4]; s, ok = sharp(n, at); q = s if ok and s is not None else at[y:y + h, x:x + w]; r = warm(n, holes(n, q)); p = lined(n, r) if n in N else r
         if p is not q or not ok: jobs.append(T.submit(Image.fromarray(p).save, os.path.join(A, 'bld', n + '.webp'), 'WEBP', quality=90, method=6)); new += p is not q; back += not ok
         if p is not q or s is not None and ok: im.paste(Image.fromarray(p), (x, y)); fresh += p is q   # the others get their sharp picture back too
     jobs += [T.submit(im.save, os.path.join(A, 'atlas.webp'), 'WEBP', quality=90, alpha_quality=90, method=6), T.submit(im.resize((im.width // 2, (im.height + 1) // 2), Image.LANCZOS).save, os.path.join(A, 'atlas_half.webp'), 'WEBP', quality=80, alpha_quality=80, method=6)]
