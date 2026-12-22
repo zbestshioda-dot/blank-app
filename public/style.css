@@ -5578,7 +5578,7 @@ html body.nlt:not(.farm):not(.x) #hud #topRight #mClock#mClock,html body.nlt:not
 html body.nlt:not(.farm):not(.x) #hud#hud#hud :is(#thumbs .round,#eyeBtn),html body.nlt:not(.farm):not(.x) #eyeBtn#eyeBtn#eyeBtn{background:var(--ic,linear-gradient(#0000,#0000)) 50% 50%/56% 56% no-repeat,radial-gradient(circle,#efdcb2 0 50%,#b08850 52% 55%,#5a3f27 57%,#2c1e12 100%)!important}
 html body.nlt:not(.farm):not(.x) #hud#hud#hud :is(#thumbs .round,#eyeBtn,#actBtn) :is(img,.pxi,span){filter:drop-shadow(0 1px 0 rgba(255,240,210,.6)) drop-shadow(0 1px 1px rgba(0,0,0,.35))}
 html body.nlt:not(.farm):not(.x) #hud#hud #restBtn#restBtn{translate:-8px -6px}
-html body.nlt:not(.farm):not(.x) #hud#hud :is(#eyeBtn,#topBar .tile)::before{content:'';position:absolute;inset:-5px;border-radius:inherit}
+html body.nlt:not(.farm):not(.x) :is(#eyeBtn#eyeBtn,#hud#hud #topBar .tile)::before{content:'';position:absolute;inset:-5px;border-radius:inherit}html body #eyeBtn#eyeBtn#eyeBtn::before{inset:-7px}
 /* chips: virtue, card fold, online count, shortcut tag */
 html body.nlt:not(.farm):not(.x) #hud#hud #meVirtue#meVirtue,html body.nlt:not(.farm):not(.x) #topRight#topRight #cbOn#cbOn,html body.nlt:not(.farm):not(.x) #keyHint#keyHint{background:var(--gk-tag)!important;border:2px solid #1b120a!important;border-image:none!important;border-radius:6px!important;box-shadow:inset 0 0 0 1px #9a7440,0 2px 4px rgba(0,0,0,.4)!important;color:var(--gk-ink)!important}
 html body.nlt:not(.farm):not(.x) #keyHint#keyHint *{color:var(--gk-ink)!important}
