@@ -136,7 +136,7 @@ function aDraw(name, s, dx, dy, dw, dh) {
   if (bi) ctx.drawImage(bi, dx, dy, dw, dh); else ctx.drawImage(atlasImg, s[0], s[1], s[2], s[3], dx, dy, dw, dh);
 }
 let TEXA = null;   // the ground/floor textures come from a small full-size sheet (sharp on phones; on every screen since 20 Dec, so new ground art only touches atlas_tex.webp: tools/ground_tex.py)
-fetch(`assets/atlas_tex.json?v=${AV}`).then(r => r.json()).then(j => { const im = new Image(); im.onload = () => { TEXA = { ...j, img: im }; clearGroundCache(); }; im.src = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + '_tex.webp?v=' + AV + 'g2'; /* g1: ground art 20 Dec, bump after tools/ground_tex.py (the big atlas keeps AV) */ }).catch(() => { });   // ❄️ the snowy atlas is baked ahead (tools/build_snow_atlas.js): building it on the phone ran iPhones out of memory
+fetch(`assets/atlas_tex.json?v=${AV}`).then(r => r.json()).then(j => { const im = new Image(); im.onload = () => { TEXA = { ...j, img: im }; clearGroundCache(); }; im.src = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + '_tex.webp?v=' + AV + 'g3'; /* g1: ground art 20 Dec, bump after tools/ground_tex.py (the big atlas keeps AV) */ }).catch(() => { });   // ❄️ the snowy atlas is baked ahead (tools/build_snow_atlas.js): building it on the phone ran iPhones out of memory
 // ❄️ winter: the lawns are snow and trees / bushes carry snow on top. Done once on a copy of the atlas when it loads,
 // so every place that draws grass or a tree (ground chunks, the map edge, shop thumbnails) gets the snowy look for free.
 // Not run in the game any more: tools/build_snow_atlas.js runs it once and saves assets/atlas_snow.webp
@@ -355,7 +355,8 @@ function groundChunk(A, cx, cy) {
     if (A.kind !== 'room' && (tx0 < A.x || ty0 < A.y || tx0 + GCH > A.x + A.w || ty0 + GCH > A.y + A.h))   // past the map's edge: the edge's land carries on (its sea stays live, drawn under the piece)
       for (let ty = ty0; ty < ty0 + GCH; ty++) for (let tx = tx0; tx < tx0 + GCH; tx++) {
         if (tx >= A.x && tx < A.x + A.w && ty >= A.y && ty < A.y + A.h) continue;
-        const ch = G.map.tiles[clamp(ty, A.y, A.y + A.h - 1)][clamp(tx, A.x, A.x + A.w - 1)] === 'w' ? 'w' : G.map.tiles[clamp(ty, A.y + 1, A.y + A.h - 2)][clamp(tx, A.x + 1, A.x + A.w - 2)];
+        let ch = G.map.tiles[clamp(ty, A.y, A.y + A.h - 1)][clamp(tx, A.x, A.x + A.w - 1)] === 'w' ? 'w' : G.map.tiles[clamp(ty, A.y + 1, A.y + A.h - 2)][clamp(tx, A.x + 1, A.x + A.w - 2)];
+        if (ch === 's' && A.id !== 'town') ch = '.';   // (only the town has a beach at its edge)
         if (ch !== 'w' && !(ch !== 's' && A.kind === 'map' && !A.yard && !A.gyard && tex('g_cliff', tx, ty, (tx - tx0) * TS, (ty - ty0) * TS))) drawTile(ch === 's' ? 's' : '.', tx, ty, (tx - tx0) * TS, (ty - ty0) * TS, 0);   // 🪨 past the map's edge: rock cliffs (12 Dec)
       }
     let wet = false; for (let ty = Math.max(ty0, A.y); ty < ty1 && !wet; ty++) for (let tx = Math.max(tx0, A.x); tx < tx1; tx++) if (G.map.tiles[ty][tx] === 'w') { wet = true; break; }
@@ -404,11 +405,13 @@ let TXA;   // the toxic forest's rect (found once)
 // (in town the server knows it: G.map.und, the ground of server/townplan.js under everything; elsewhere it is guessed from the neighbours)
 function groundCh(ch, tx, ty) {
   const u = 'ogBT.'.includes(ch) && G.map.und?.[ty]?.[tx]; if (u && u !== ' ') return u;
+  if (ch === 'o') { const A = gArea(tx, ty); if (A?.id === 'temple' && tx > A.x && ty > A.y) { const l = tileAt(tx - 1, ty); let y = ty; while (y > A.y + 1 && tileAt(tx, y) === 'o') y--; ch = l !== 'o' && l === tileAt(tx + 1, ty) ? l : tileAt(tx, y) === 'o' ? '.' : tileAt(tx, y); } }   // 🛕 under the temple's buildings: the ground behind them (a strip of lawn showed over the hall's roof)
   if (ch === 'o' && !roomGrid[ty * G.map.w + tx]) { const n = [tileAt(tx - 1, ty), tileAt(tx + 1, ty), tileAt(tx, ty + 1), tileAt(tx, ty - 1)]; ch = [...',kcp'].find(c => n[0] === c && n[1] === c || n[2] === c && n[3] === c) || (n.some(c => ',kcp'.includes(c)) && (() => { const g = n.filter(c => 'ms.f'.includes(c)), k = c => g.filter(x => x === c).length; return g.sort((x, y) => k(y) - k(x))[0]; })()) || [...',kcp'].find(c => n.includes(c)) || (n.filter(c => c === '.').length >= 2 ? '.' : under(tx, ty)); }   // (a lamp on the grass by a road: grass, not a road square) a post inside a pavement keeps it (not the road beside it); a post at its edge stands on the ground (no stone square under temple lamps)
   if (ch === 'B' || ch === 'T') ch = under(tx, ty);
   if (ch === 'o') ch = 'i';
   if (ch === 'g') ch = '.';
   if (ch === 'p' && projWalk(tx, ty)) ch = 'w';   // 🌉 under the Soi 13 bridge: water (the bridge art is the deck)
+  if (ch === 's' || ch === 'c') { const A = gArea(tx, ty); if (A?.id === 'housing' && ch === 's') return '.'; if (A?.id === 'temple') return ch === 'c' || wetBy(tx, ty) ? 'k' : tx < A.x + 13 && ty > A.y + 18 ? 'm' : ','; }   // 🛕 the temple: slab courtyard, brick walks, a paved rim round the pond, bare earth by the old wooden house (22 Dec: the new beach sand made it a beach) · 🏘️ the village has no beach either
   if (ch === 's' && pondRim(tx, ty)) ch = '.';
   if (ch === 'c' && lakeWalk(tx, ty)) ch = '.';   // 🌊 the stone walk round the lake / ponds: lawn now (user 20 Dec)   // 🌊 thin sand ring round a pond: lawn, the grassy bank (edges.webp) hangs over the water (user 20 Dec)
   return ch;
@@ -503,7 +506,7 @@ function pondRim(tx, ty) {   // sand one tile wide between a lawn (or the walk b
 function drawTile(ch, tx, ty, px, py, tm) {
   ch = groundCh(ch, tx, ty);
   if (TXA === undefined) TXA = G.areas?.find(a => a.id === 'toxic') || null;
-  if (TXA && tx >= TXA.x && ty >= TXA.y && tx < TXA.x + TXA.w && ty < TXA.y + TXA.h && tex(ch === 'm' ? 'tx_g2' : ch === 'c' || ch === 'w' ? 'tx_g3' : 'tx_g1', tx, ty, px, py)) return;   // ☠️ poisoned ground
+  if (TXA && tx >= TXA.x && ty >= TXA.y && tx < TXA.x + TXA.w && ty < TXA.y + TXA.h && tex(ch === 'm' || ch === 'c' ? 'tx_g2' : 'tx_g1', tx, ty, px, py)) return;   // ☠️ poisoned ground (the slime pools are props with their own rim: tx_puddle)
   const S = Math.ceil(TS) + 1;
   const hk = ch === 'i' || ch === '#' ? hTile(roomGrid[ty * G.map.w + tx], tx, ty) : '';   // 🏡 a home's ground floor not open yet
   if (hk === 'void') { ctx.fillStyle = '#1d1a22'; ctx.fillRect(px, py, S, S); return; }

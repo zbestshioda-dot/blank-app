@@ -322,14 +322,14 @@ KERB_IMG.onload = () => { bmTS = 0; clearGroundCache(); }; KERB_IMG.src = 'asset
 const LAWN_K = 'GCQB';
 function lawnOver(k, d, tx, ty, px, py) {   // k = 'G' 'C' 'Q' 'B', d = quarter turns (+ 4: mirrored first): the lawn's own grass grown over this square, its rim and shade
   if (!KERB_IMG.naturalWidth) return; const S = Math.ceil(TS) + 1;
-  blendTex('g_grass', k + d, tx, ty, px, py);
+  blendTex(inTXA(tx, ty) ? 'tx_g1' : 'g_grass', k + d, tx, ty, px, py);
   ctx.save(); ctx.translate(Math.floor(px) + S / 2, Math.floor(py) + S / 2); ctx.rotate((d & 3) * Math.PI / 2); if (d > 3) ctx.scale(-1, 1); ctx.drawImage(KERB_IMG, (13 + LAWN_K.indexOf(k)) * 96, 96, 96, 96, -S / 2, -S / 2, S, S); ctx.restore();
 }
 function kerbPut(c, r, px, py) { if (KERB_IMG.naturalWidth) { const S = Math.ceil(TS) + 1; ctx.drawImage(KERB_IMG, c * 96, r * 96, 96, 96, px, py, S, S); } }
 function kerbTurn(k, d, i, px, py) { ctx.save(); ctx.translate(px + TS / 2, py + TS / 2); ctx.rotate(d * Math.PI / 2); ctx.translate(-TS / 2, -TS / 2); kerbPut(KERB_K.indexOf(k), i, 0, 0); ctx.restore(); }
 function paveEdges(tx, ty, px, py, at) {
   const N = at(0, -1), E = at(1, 0), S = at(0, 1), W = at(-1, 0), put = (k, i) => kerbPut(KERB_K.indexOf(k), i, px, py), rd = c => c === 'road', soft = c => c === 'grass' || c === 'sand', me = gAt(tx, ty);
-  if (me === 'm') {   // bare earth: the lawn grows over its rim, round at the corners
+  if (me === 'm' || me === 'c' && inTXA(tx, ty)) {   // bare earth: the lawn grows over its rim, round at the corners
     const g = [N, E, S, W].map(c => c === 'grass');
     for (let d = 0; d < 4; d++) if (g[d] && !g[(d + 3) & 3] && !g[(d + 1) & 3]) lawnOver('G', d, tx, ty, px, py); else if (g[d] && g[(d + 3) & 3]) lawnOver('C', d, tx, ty, px, py);
     return;
@@ -354,8 +354,8 @@ function drawEdges(tx, ty, px, py) {
   const me = MAT(gAt(tx, ty)); if (!me) return;
   if (!EDGE_SOFT) {   // 17 Dec (user): hard tile edges, no rounded corners or grass fringes; only the kerb stays
     const at = (a, b) => MAT(gAt(tx + a, ty + b));
-    if (me === 'water') { if (!SNOW) { bankDraw(tx, ty, px, py); if (at(-1, 0) === 'sand') kerbPut(9 + (ty & 3), 1, px, py); } pierWater(tx, ty, px, py); return; }   // 🌊 grassy bank round a pond (user 20 Dec) · foam along the beach
-    if (me === 'sand') { if (!SNOW && at(1, 0) === 'water') kerbPut(9 + (ty & 3), 0, px, py); return; }   // the last sand is wet
+    if (me === 'water') { if (inTXA(tx, ty)) return; if (!SNOW) { bankDraw(tx, ty, px, py); if (at(-1, 0) === 'sand' && gArea(tx, ty)?.id === 'town') kerbPut(9 + (ty & 3), 1, px, py); } pierWater(tx, ty, px, py); return; }   // 🌊 grassy bank round a pond (user 20 Dec) · foam along the beach
+    if (me === 'sand') { if (!SNOW && at(1, 0) === 'water' && gArea(tx, ty)?.id === 'town') kerbPut(9 + (ty & 3), 0, px, py); return; }   // the last sand is wet
     if (me !== 'road' && me !== 'pave') return;
     if (me === 'road') { for (let d = 0; d < 4; d++) { const nb = at(...SIDES[d]); if (nb && nb !== 'road') edgeDraw('curbShadow', d, px, py); } return; }
     paveEdges(tx, ty, px, py, at); return;
@@ -427,6 +427,7 @@ function bigDeco(tx, ty, px, py) {
     const a = SIDES[k], b = SIDES[(k + 3) % 4];
     if (MAT(gAt(tx + a[0] + b[0], ty + a[1] + b[1])) !== 'grass' || MAT(gAt(tx + a[0], ty + a[1])) === 'grass' || MAT(gAt(tx + b[0], ty + b[1])) === 'grass') continue;
     if (sandBy(tx, ty) || tileAt(tx + a[0] + b[0], ty + a[1] + b[1]) !== '.') continue;
+    if (inTXA(tx, ty)) { if (q(k) < .5) decoSpr('tx_bush', px + S * (.5 + (a[0] + b[0]) * .5), py + S * (.5 + (a[1] + b[1]) * .5) + S * .3, .8); continue; }   // (dead bushes in the poisoned forest, not green grass)
     const cx = px + S * (.5 + (a[0] + b[0]) * .5), cy = py + S * (.5 + (a[1] + b[1]) * .5), r = q(k);
     if (r < .35) decoSpr('o_grass', cx, cy + S * .2, 1.4); else decoSpr(r < .75 ? 'bush2' : 'bush', cx, cy + S * .38, .8);
   }

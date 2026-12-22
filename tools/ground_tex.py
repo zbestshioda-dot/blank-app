@@ -21,6 +21,7 @@ CROP = {'g_asphalt': (100, 405, 205, 510), 'g_sidewalk': (3, 700, 103, 800), 'g_
         'g_dirt': (10, 210, 190, 390), 'g_cobble': (1110, 1005, 1200, 1095),
         'g_terracotta': (803, 1002, 902, 1097),   # 🧱 basket-weave pavers (the town square + every 'k' paving)
         'g_grass3': (175, 0, 345, 172), 'g_grass_dots': (520, 0, 610, 172), 'g_grass_flowers': (350, 0, 520, 172)}   # lawn patches (blended over g_grass as soft blobs)
+TOXIC = {'tx_g1': (200, 238, 828, 866), 'tx_g2': (973, 238, 1601, 866)}   # ☠️ poisoned lawn + dry cracked earth: tools/sheets/toxic_ground_rustic.jpg, in its own pixels (22 Dec: the big atlas's copy had the sheet's pink rim, a grid of lines in the forest)
 PLAIN = {'g_asphalt'}                          # smoothed: its few specks came back every second tile (cracks and stains are drawn by streetDeco)
 TONE = {'g_sand': (205, 182, 138)}            # --mend also brings these to this average colour: warm beach sand like the shore pieces of the sheet (it was as grey as the pavement)
 FLAT = {'g_grass', 'g_grass3', 'g_grass_dots', 'g_grass_flowers'}   # lawns: big dark blotches squashed to the sheet's grass tone (they read as spots when repeated)
@@ -71,6 +72,9 @@ def pavers():   # the plaza's basket weave: one block of the sheet without its w
 def texture(n, size=96):
   if n == 'g_sidewalk': return slabs()
   if n == 'g_terracotta': return pavers()
+  if n in TOXIC:
+    a = np.array(Image.open(os.path.join(R, 'tools', 'sheets', 'toxic_ground_rustic.jpg')).convert('RGB').crop(TOXIC[n]).resize((94, 94), Image.LANCZOS)).astype(float)
+    return wrap(heal(heal(a).transpose(1, 0, 2)).transpose(1, 0, 2))
   im = Image.open(SRC).convert('RGB'); k = im.width / 1400
   global LAWN; LAWN = np.array(im.crop(tuple(round(v * k) for v in CROP['g_grass'])), float).reshape(-1, 3).mean(0)
   c = im.crop(tuple(round(v * k) for v in CROP[n])).resize((size, size), Image.LANCZOS)
@@ -84,8 +88,8 @@ def texture(n, size=96):
 def main():
   a = sys.argv[1:]; prev = None; md = '--mend' in a; a = [v for v in a if v != '--mend']
   if a and a[0] == '--preview': prev = a[1]; a = a[2:]
-  names = [n for n in a if n in CROP or md]
-  if not names: raise SystemExit('names: ' + ' '.join(CROP))
+  names = [n for n in a if n in CROP or n in TOXIC or md]
+  if not names: raise SystemExit('names: ' + ' '.join([*CROP, *TOXIC]))
   if prev:
     os.makedirs(prev, exist_ok=True)
     for n in names: texture(n).save(os.path.join(prev, n + '.png'))
@@ -93,6 +97,9 @@ def main():
   for at in ('atlas_tex',):   # (every screen draws the ground from atlas_tex since 20 Dec: the big atlas is left alone)
     j = json.load(open(os.path.join(A, at + '.json'))); f = os.path.join(A, at + '.webp'); im = Image.open(f).convert('RGBA')
     for n in names:
+      if n not in j['sprites']:   # a new one: the next free cell of the last row
+        x, y = max((v[0] for v in j['sprites'].values() if v[1] == 294), default=-98) + 98, 294; assert x + 96 <= im.width, 'no free cell left'
+        j['sprites'][n] = [x, y, 96, 96]; json.dump(j, open(os.path.join(A, at + '.json'), 'w'), separators=(',', ':'))
       x, y, w, h = j['sprites'][n][:4]; im.paste((tone(mend(im.crop((x, y, x + w, y + h))), n) if md else texture(n, w)).convert('RGBA'), (x, y))
     im.save(f, quality=95, method=6)
   print('ground textures ->', ', '.join(names))
