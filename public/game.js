@@ -61,7 +61,7 @@ const dkSway = (p, t) => { const l = dkLv(p); return l ? Math.sin(t / 260 + (Mat
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // ---- pixel icons: emoji anywhere in the page (panels, buttons, toasts, the HUD) are swapped for the game's own pixel-art
 // icons (public/assets/icons.webp). Text drawn on the canvas keeps its emoji.
-const PXI = { map: null, re: null, cols: 16, rows: 12 };
+const PXI = { map: null, re: null, cols: 16, rows: 15 };
 function pxIconize(root) {
   if (!PXI.re || !root) return;
   const doNode = t => {
@@ -85,7 +85,7 @@ function pxIconize(root) {
   for (let n = w.nextNode(); n; n = w.nextNode()) list.push(n);
   list.forEach(doNode);
 }
-fetch('assets/icons.json?v=4').then(r => r.json()).then(j => {
+fetch('assets/icons.json?v=5').then(r => r.json()).then(j => {
   PXI.map = {}; for (const [k, v] of Object.entries(j.map)) PXI.map[k.replace(/️/g, '')] = v;
   PXI.cols = j.cols; PXI.rows = j.rows;
   document.documentElement.style.setProperty('--pxrows', j.rows); document.documentElement.style.setProperty('--pxcols', j.cols);
@@ -274,8 +274,10 @@ const blockedAt = (x, y) => { const r = G.radius; return yardLocked(x, y) || hou
 //#part missions.js
 //#part zombie.js
 //#part werewolf.js
+//#part wings.js
 //#part amusement.js
 //#part temple.js
+//#part waterlife.js
 //#part wanderers.js
 //#part haunted.js
 //#part stranger.js
@@ -297,7 +299,7 @@ const blockedAt = (x, y) => { const r = G.radius; return yardLocked(x, y) || hou
 //#part shadowletters.js
 //#part gang.js
 //#part wallpaper.js
-const AV = 'v130';   // atlas version: bump after any atlas rebuild (the texture atlas below uses it too, so phones never mix an old picture with a new map)
+const AV = 'v131';   // atlas version: bump after any atlas rebuild (the texture atlas below uses it too, so phones never mix an old picture with a new map)
 //#part maptiles.js
 //#part ground.js
 //#part shadows.js

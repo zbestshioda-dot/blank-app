@@ -114,7 +114,7 @@ function apply(ctx) {
   }
   bench(44.6, 36.3, 45.3, 36.5); bench(55.4, 36.3, 54.7, 36.5);   // the lower two on its south edge
   for (const m of [[52.4, 61.9, 54.6, 54.9], [60.8, 61.9, 61.4, 54.9], [62.6, 44.4, 64.2, 46.7], [73.8, 49.5, 76.5, 48.9], [80.5, 41.4, 85, 48.9], [86, 59.6, 77, 56.9],
-    [8.2, 69.2, 15.6, 71.5], [43.8, 69.6, 46.4, 71.5], [21.5, 80.4, 26, 78.8], [30.5, 80.4, 36, 78.8], [84.5, 105.6, 86, 110.2], [84.5, 101.6, 86, 114.4], [88.5, 81.15, 84, 56.9], [16, 104.6, 39.2, 104.7], [90.5, 21.15, 60.3, 21.8], [10, 116.6, 12, 117.7]]) bench(...m);
+    [8.2, 69.2, 15.6, 71.5], [43.8, 69.6, 46.4, 71.5], [21.5, 80.4, 26, 78.8], [30.5, 80.4, 36, 78.8], [84.5, 105.6, 86, 110.2], [84.5, 101.6, 86, 114.4], [88.5, 81.15, 84, 56.9], [16, 104.6, 39.2, 104.7], [90.5, 21.15, 60.3, 21.8], [10, 116.6, 12, 118], [28, 108.6, 28.8, 108.6]]) bench(...m);
   for (const s of STATIONS) delete s.mv;
   for (const p of PROPS) if (/^bn_stone_/.test(p.s) && ours(Math.floor(p.x), Math.floor(p.y))) p.s = p.s.replace('stone', 'wood');   // one kind of bench in town (the stone ones are the temple's)
 
@@ -193,6 +193,10 @@ function apply(ctx) {
   // far out on the sea: an islet, a sailing boat, a squid boat, a raft house, rocks and buoys
   for (const [s, x, y] of [['s_rocks', 105.8, 10.6], ['s_island', 108.6, 28], ['s_buoy', 104.9, 43], ['s_sail', 108.2, 51], ['s_boat', 107.6, 78.4], ['s_rocks', 105.6, 90.4], ['s_raft', 107.8, 102], ['s_buoy', 105, 113]]) P(s, x, y, { w: 0 });
   P('d_lighthouse', 107.6, 61.9, { w: 3 }); lay(106, 60, 108, 60, 'o'); P('d_guard', 99.8, 49.6); P('d_sandcastle', 100, 33.3); P('d_driftwood', 100, 79.7); P('d_driftwood', 100.1, 111.4);
+  // on the sand (22 Dec, tools/cut_town6.py): a net where the ball lies, surfboards by the guard's tower, a boat pulled up beside its fishing nets, grass along the pavement · reeds and a turtle where the ponds are quiet
+  drop(/^rock$/, 100, 40, 102, 42); set(100, 40, 's'); P('d_volley', 99.8, 39.8, { w: 3 }); P('d_surf', 100.7, 52.2, { w: 2 }); P('d_beachboat', 99.9, 90.4, { w: 3 }); P('d_nets', 98.7, 92.1, { w: 1 });
+  for (const [s, x, y] of [['d_coconut', 99.7, 28.5], ['d_coconut', 99.7, 106.5], ['d_dunegrass', 97.8, 12.2], ['d_dunegrass', 97.8, 26], ['d_dunegrass', 97.8, 57.4], ['d_dunegrass', 97.8, 82.9], ['d_dunegrass', 97.8, 101.8], ['d_dunegrass', 97.8, 114.8],
+    ['w_reeds', 24.2, 74.9], ['w_reeds', 25.2, 75], ['w_reeds', 44.3, 72.2], ['w_reeds', 86.9, 55.7], ['w_turtle', 37.2, 73.6]]) P(s, x, y, { w: 0 });
   row('d_planter', [86.2, 92.8], 106.7); col('d_hedge_v', 88.4, [109, 110.95, 112.9, 114.85]); col('d_hedge_v', 91.6, [109, 110.95, 112.9]); row('d_hedge_h', [84.2, 86.4], 115.9);
   // the playground: sand between the ball house and the pitch, a row of pines behind it
   { const b = BUILDINGS.find(q => q.id === 'playland'); lay(44, 117, 50, 121, '.'); lay(45, 118, 49, 121, 'B'); Object.assign(b, { x: 45, y: 118, w: 5, h: 4 }); }   // (its new picture is 5 tiles wide, not 7)

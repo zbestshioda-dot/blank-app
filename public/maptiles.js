@@ -42,8 +42,9 @@ function textBox(t, font = ctx.font) {
 const SIGNB = Object.assign(new Image(), { src: 'assets/ui/signboard.webp?v=1' });   // 🪵 building name board (user art 17 Dec): ends kept, middle stretched to the name
 SIGNB.onload = () => signCache.clear();
 // 🖼️ icons on the canvas: the page's own pixel icons (assets/icons.webp, game.js PXI) in place of the phone's emoji, on name boards and place markers
-const PXC = Object.assign(new Image(), { src: 'assets/icons.webp?v=3' });
-const pxAt = ic => PXI.map && PXC.naturalWidth ? PXI.map[ic.replace(/\uFE0F/g, '')] : undefined;
+const PXC = Object.assign(new Image(), { src: 'assets/icons.webp?v=4' });
+const PXA = { '📖': '📚', '💺': '🪑', '🏟': '🪑', '🏃': '👟', '🚴': '🏋', '🧘': '🙏', '⛲': '🪙', '🕵': '🔍' };   // place markers without a picture of their own: the nearest one
+const pxAt = ic => { if (!PXI.map || !PXC.naturalWidth) return; const e = ic.replace(/\uFE0F/g, ''); return PXI.map[e] ?? PXI.map[PXA[e]]; };
 const pxDraw = (g, i, x, y, s) => g.drawImage(PXC, i % PXI.cols * 64, Math.floor(i / PXI.cols) * 64, 64, 64, x - s / 2, y - s / 2, s, s);
 function sign(text, x, y, o = {}) {
   const fs = Math.max(10, Math.round(o.size || TS * .36)), h = o.h || fs * (o.hang ? 2.25 : 1.55), capW = o.hang ? h * .55 : 0;

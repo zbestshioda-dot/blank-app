@@ -1,6 +1,7 @@
 'use strict';
 // node tools/play.js [--login id] [--set key=val,...] [--phone] [--out shot.png] [--wait ms] [--js "code run in the page"]
 //   [--meta gangs.json] town data ·  [--click "css|css"] trusted taps · [--hold "ArrowRight:1500|ArrowUp:800"] hold keys · [--shots 6] frames while holding · [--drag "css:dx:dy"] press and slide ("~css..." long-press first) · [--steps "c:css|d:a>b|t:x,y|k:Key:ms|w:ms|s:name"] in order · [--after "js"] print a value at the end
+//   an admin: ADMINS=tester1 node tools/play.js --cname Somchai (an admin's login can't be the character's name)
 //   [--phase 0.5] time of day (0.5 = noon, 0.75 = evening, 0.95 = night) · [--eco 0|1] battery saver off/on
 //   [--tour "x,y|x,y"] one screenshot per spot (camera only, OUT_t1..) · [--noui] hide the HUD · [--size 1600x900]
 //   [--hook file.js] run `module.exports = async page => {}` after the taps (e.g. find which CSS rule wins) · [--bench 8] measure the town renderer for N seconds (ms per frame per part, fps) · [--prof 8] CPU profile, top functions · [--cpu 4] slow the CPU down 4x like a phone
@@ -24,7 +25,7 @@ async function boot() {
 async function stop() { if (!srv) return; srv.kill('SIGINT'); await new Promise(r => srv.on('exit', r)); srv = null; }
 function makeAccount() {   // the character creator flow over the socket
   return new Promise((res, rej) => {
-    const w = new WS(`ws://localhost:${PORT}/ws`, { headers: { Origin: `http://localhost:${PORT}` } }), go = c => w.send(JSON.stringify({ t: 'login', name: LOGIN, pin: PIN, create: c, cname: LOGIN, gender: 'm', shirt: 0 }));
+    const w = new WS(`ws://localhost:${PORT}/ws`, { headers: { Origin: `http://localhost:${PORT}` } }), go = c => w.send(JSON.stringify({ t: 'login', name: LOGIN, pin: PIN, create: c, cname: arg('cname', LOGIN), gender: 'm', shirt: 0 }));
     w.on('open', () => go(0)); w.on('error', rej);
     w.on('message', d => { const m = JSON.parse(d); if (m.t === 'newchar') go(1); if (m.t === 'me') { w.close(); res(); } if (m.t === 'fail') { w.close(); rej(new Error(m.msg)); } });
   });

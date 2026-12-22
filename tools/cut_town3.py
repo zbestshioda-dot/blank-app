@@ -78,6 +78,7 @@ def football():
     out = {}; meta = {}
     for (n, tw), b in zip(N, B): out[n] = piece(px, b, tw, thin=n in ('light', 'dugout', 'ball'))
     f = out['flag']; c = Image.new('RGBA', (f.width * 2 - 8, f.height)); c.paste(f, (f.width - 8, 0)); out['flag'] = c   # its pole in the middle: that is the point it stands on
+    from cut_town6 import goal; out['goal'] = goal()
     sh, at = pack(out, 700); sh.save(os.path.join(A, 'football.webp'), 'WEBP', lossless=True, method=6)
     json.dump({'px': T, 'sprites': {n: [*at[n], round(out[n].width / T, 3)] for n in out}}, open(os.path.join(A, 'football.json'), 'w'), separators=(',', ':')); print('football.webp', sh.size, at)
     return out
@@ -127,7 +128,7 @@ def wheel(px):
 def seats():
     """what riders sit in (rides_small.jpg). A coaster car, a cabin and a bumper car also get '<name>_f': the same picture with only what is in front of the rider"""
     px, _ = lift('rides_small.jpg', 'm'); B = cells(px, 4, 2); out = {}; cut = lambda i: px[B[i][1]:B[i][3], B[i][0]:B[i][2]]
-    for i, n, tw in ((0, 'car_horse', 1.62), (4, 'pool_umbrella', 2), (5, 'pool_ladder', .7), (6, 'pool_ring', .8)): out[n] = piece(px, B[i], tw, thin=i == 0)
+    for i, n, tw in ((0, 'car_horse', 1.62), (4, 'pool_umbrella', 2), (6, 'pool_ring', .8)): out[n] = piece(px, B[i], tw, thin=i == 0)
     c = cut(2); one = np.concatenate([c[:, :170], c[:, 342:]], 1); one[213:] = 0; one[213:, 60:120] = c[213:, 52:112]; one[213:, 225:291] = c[213:, 368:434]   # one seat of the two, on one pair of wheels: a rider a car
     front = {'coaster_car': [[(0, 62), (84, 62), (100, 80), (112, 125), (125, 150), (178, 150), (186, 130), (186, 60), (200, 14), (346, 14), (346, 254), (0, 254)]],
              'fer_gondola': [[(0, 0), (396, 0), (396, 168), (0, 168)], [(0, 168), (52, 168), (30, 300), (118, 300), (134, 455), (258, 455), (272, 300), (366, 300), (344, 168), (396, 168), (396, 499), (0, 499)]],
@@ -148,6 +149,7 @@ def rides():
         if n: out[n] = piece(px, b, tw, 1.15 if n == 'fer_stand' else 1, thin=n in ('coaster', 'fer_stand'))
     w = wheel(px); out['fer_wheel'] = edge(shrink(w, 7 * T - 2 * PX, 7 * T - 2 * PX), thin=True)
     out.update(seats())
+    from cut_town6 import park; out.update(park())
     sh, at = pack(out, 1010); sh.save(os.path.join(A, 'rides.webp'), 'WEBP', quality=92, method=6)
     json.dump({'w': sh.width, 'h': sh.height, 's': at}, open(os.path.join(A, 'rides.json'), 'w'), separators=(',', ':')); print('rides.webp', sh.size, at)
 

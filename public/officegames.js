@@ -16,7 +16,7 @@ function mgClose() { mgStop(); $('#mg').classList.add('hidden'); }
 $('#mgX').onclick = () => { FX.play('click'); mgClose(); };
 $('#mgBtn').onclick = () => { FX.play('click'); mgMenu(); };
 { const gb = $('#godBtn'); document.body.appendChild(gb); makeDrag(gb, 'lt_god', 1); }   // 👑 its own floating button under the chat, drag it anywhere
-{ const fb = document.createElement('button'); fb.id = 'flyBtn'; fb.className = 'round sm hidden'; fb.title = 'บิน (แอดมิน)'; fb.innerHTML = '<span>🔥</span><small>บิน</small>';
+{ const fb = document.createElement('button'); fb.id = 'flyBtn'; fb.className = 'round sm hidden'; fb.title = 'บิน (แอดมิน)'; fb.innerHTML = '<span></span><small>บิน</small>';
   fb.style.cssText = 'position:fixed;right:19px;bottom:274px;width:50px;height:50px;z-index:30'; document.body.appendChild(fb); makeDrag(fb, 'lt_fly', 1);
   fb.onclick = () => { FX.play('click'); send({ t: 'god', op: 'fly' }); }; }
 $('#godBtn').onclick = () => { FX.play('click'); panel?.kind === 'god' ? closePanel() : openPanel({ kind: 'god' }); };

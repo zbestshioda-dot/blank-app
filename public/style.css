@@ -978,7 +978,7 @@ body.hasEvent #topBar{top:146px!important}
 
 /* pixel icons that replace emoji in the UI */
 :root{--pxs:1.2em}
-.pxi{display:inline-block;width:var(--pxs);height:var(--pxs);vertical-align:-.22em;background:url(assets/icons.webp?v=3) no-repeat;background-size:calc(var(--pxcols,16) * var(--pxs)) calc(var(--pxrows,12) * var(--pxs));font-style:normal;flex:none}
+.pxi{display:inline-block;width:var(--pxs);height:var(--pxs);vertical-align:-.22em;background:url(assets/icons.webp?v=4) no-repeat;background-size:calc(var(--pxcols,16) * var(--pxs)) calc(var(--pxrows,15) * var(--pxs));font-style:normal;flex:none}
 
 /* profile frames over the profile photo; the special ones glow (each its own colours and motion) */
 .pfx{position:absolute;left:50%;top:50%;width:var(--fs);height:var(--fs);background:url(assets/frames.webp?v=3) no-repeat;background-size:calc(6 * var(--fs)) calc(7 * var(--fs));pointer-events:none;z-index:3}
@@ -2894,7 +2894,7 @@ img.cardIc{height:1.5em!important;width:auto!important;max-width:none!important;
 #msCut .msVid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 38%;z-index:-1;pointer-events:none}
 @media (max-width:640px){#msCut .msVid{object-fit:contain;object-position:center 34%}}
 #dlgScene{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 38%;z-index:54;background:#000;animation:dlgSc .5s ease}#dlgScene.hidden{display:none}@keyframes dlgSc{from{opacity:0}}
-#flyBtn{background:linear-gradient(#ffb36a,#d2521c)!important}#flyBtn.on{box-shadow:0 0 0 3px #ffd770,0 0 14px 4px rgba(255,140,40,.85)!important}
+#flyBtn{background:radial-gradient(circle at 35% 28%,#cfeaf7,#6fb0d8 62%,#3f7fae)!important;border:3px solid var(--k-ink,#3e2414)!important;border-radius:50%!important;padding:0!important}#flyBtn:not(.hidden){display:flex!important;flex-direction:column;align-items:center;justify-content:center}#flyBtn>span{display:block;width:38px;height:21px;flex:none;background:url(assets/wings.webp?v=1) 0 -21.5px/114px 64.5px}#flyBtn.on{box-shadow:0 0 0 3px #ffd770,0 0 14px 4px rgba(255,140,40,.85)!important}
 
 /* 👤 profile: achievements + gear cards (own classes: the generic .tchips span rule hid the pixel icons inside) */
 .pSec{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 2px 7px;font-weight:800;font-size:14.5px}
@@ -6131,7 +6131,7 @@ html body.nlt #hud#hud#hud#hud #cbOpen#cbOpen#cbOpen{background:url(assets/ui/k_
 /* 🪧 the wooden title sign scrolls with the panel (sticky, it floated over the rows beside and under it: God mode, bug list…) */
 html body.nlt #panel#panel .sheet.sheet #panelBody#panelBody > h2{position:relative!important;top:auto!important}
 /* 👑 the round God button hides while a panel is open (it sat on top of the list) */
-html body.pnOn > #godBtn#godBtn{visibility:hidden!important;pointer-events:none!important}
+html body.pnOn > #godBtn#godBtn,html body.pnOn > #flyBtn#flyBtn{visibility:hidden!important;pointer-events:none!important}
 /* 🧭 coach running: one guide at a time (starter list + story line hide) */
 body.coachOn #qBox, body.coachOn #msLine { display: none !important; }
 .czOwn{display:flex;gap:6px;justify-content:center;margin:2px 0 6px}.czOwn input{width:150px;min-height:38px;padding:4px 8px;border-radius:8px;border:2px solid #c9a24a;font-size:15px}

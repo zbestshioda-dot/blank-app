@@ -126,7 +126,8 @@ function draw(t) {
   if (HQP && A?.id) ents.push([-1e9 + 1, 14, { fx: 'hqzone' }]);
   for (const f of roomFurniture) if (vis(f[1], f[2], 4)) ents.push([/rug|carpet|welcome|f_mat|ad_mat|ad_neon|br_stage|^~|^y_soil/.test(f[0]) ? -1e9 : f[2], 3, f]);   // rugs and mats lie on the floor: always under people
   if (A?.id === 'town') for (const s of G.stations) if (s.type === 'ride' && vis(s.cx, rideBottom(s), 10)) ents.push([s.k === 'pool' || s.k === 'bumper' ? -1e8 : rideBottom(s), 8, s]);
-  if (A?.id === 'temple' || A?.id === 'town') crowdEnts(A, ents, vis);
+  { const c = A?.id === 'town' && STN('ride_bumper'); if (c && vis(c.cx, rideBottom(c), 10)) ents.push([rideBottom(c), 41, { draw(X, Y) { arenaFront(c, X, Y); } }]); }   // the arena's near wall, before the cars
+  if (A?.id === 'temple' || A?.id === 'town') { crowdEnts(A, ents, vis); wlEnts(A, ents, vis); }
   if (A?.id === 'town' && vis(AREA.park.x + 20, AREA.park.y + 14, 26)) crowdEnts(AREA.park, ents, vis);   // the park's visitors, only while it is near the view
   if (A?.id === 'town' && vis(G.football.pitch.x + 9, G.football.pitch.y + 5, 22)) fbEnts(ents, vis);
   if ((A?.id === 'town' || A?.id === 'temple') && lkOnC()) lkEnts(A, ents, vis);
@@ -135,7 +136,7 @@ function draw(t) {
   if (A?.id === 'town') { const c = STN('ride_carousel'); if (c && vis(c.cx, rideBottom(c), 12) && RIDE_IMG()) ents.push([rideBottom(c) + .5, 9, c]); }   // the carousel roof goes over its riders
   if (A?.id === 'temple') { for (const st of G.stations) if (st.type === 'wat' && vis(st.cx, st.cy + st.h / 2, 12)) ents.push([st.k === 'sala' ? st.cy - st.h / 2 + .3 : st.cy + st.h / 2, 11, st]);
     { const t0 = performance.now(); watMonks(A, Math.min(.1, (t0 - (window.__watT || t0)) / 1000)); window.__watT = t0; for (const n of WATM) if (vis(n.rx, n.ry, 3)) ents.push([n.ry + .3, 4, n]); }
-    ents.push([-1e8, 14, { fx: 'koi' }], [-1e8, 14, { fx: 'lotus' }], [A.y + 12.85, 14, { fx: 'incense', x: A.x + 22, y: A.y + 12.8 }], [A.y + 14, 14, { fx: 'leaves' }]); }
+    ents.push([-1e8, 14, { fx: 'lotus' }], [A.y + 12.85, 14, { fx: 'incense', x: A.x + 22, y: A.y + 12.8 }], [A.y + 14, 14, { fx: 'leaves' }]); }
   { const F = A?.id === 'town' && STN('gate_temple')?.facade; if (F && vis(F.cx, F.by - 6, 16)) ents.push([F.by, 13, F]); }   // 🛕 the temple front
   { const g = G.parkArch; if (A?.id === 'town' && g && vis(g.x, g.y, 8)) ents.push([g.y + .8, 10, { x: g.x, y: g.y, id: 'gate_park' }]); }
   if (A?.id === 'town' && G.ranch && vis((G.ranch.x0 + G.ranch.x1) / 2, (G.ranch.y0 + G.ranch.y1) / 2, 20)) for (const q of ranchAnimals(Date.now() + clockOff)) ents.push([q.y, 40, q]);   // the amusement park's arch over the walk from the avenue
@@ -143,8 +144,8 @@ function draw(t) {
   for (const p of P.values()) if (vis(p.rx, p.ry, 3) && inMyDim(p)) {
     if (p.ps && P.get(p.ps)?.veh) continue;   // passengers are drawn with the bike / inside the car they ride in
     const rs = p.pose === 'fun' && p.fn ? STN('ride_' + String(p.fn).split(':')[0]) : null;   // riders are drawn with their ride (in front of it; behind the shooting counter)
-    ents.push([rs ? (rs.k === 'shooting' ? rs.cy - rs.h / 2 + .4 : rs.k === 'bumper' || rs.k === 'pool' ? p.ry + .3 : rideBottom(rs) + .2) : p.ry + .3 + (p.veh && G.shop?.vehicles?.[p.veh]?.fly && !roomOf(p.x, p.y) ? 1e5 : 0), 4, (TRYON && p.id === myId) ? { ...p, of: TRYON.of, dye: 0 } : p]);
-  }   // helicopters fly over the roofs
+    ents.push([rs ? (rs.k === 'shooting' ? rs.cy - rs.h / 2 + .4 : rs.k === 'bumper' || rs.k === 'pool' ? p.ry + .3 : rideBottom(rs) + .2) : p.ry + .3 + (p.fl || p.veh && G.shop?.vehicles?.[p.veh]?.fly && !roomOf(p.x, p.y) ? 1e5 : 0), 4, (TRYON && p.id === myId) ? { ...p, of: TRYON.of, dye: 0 } : p]);
+  }   // helicopters and wings go over the roofs
   for (const p of P.values()) { const q = p.pt && PETST.get(p.id); if (q && vis(q.x, q.y, 3) && inMyDim(p) && !roomOf(p.x, p.y) && !petOnBike(p)) ents.push([q.y + .3, 6, q]); }   // pets wait outside: none indoors
   { const q = lostDog(); if (q && vis(q.x, q.y, 3)) ents.push([q.y + .3, 6, q]); }
   { const q = thiefNpc(); if (q && vis(q.rx, q.ry, 3)) ents.push([q.ry + .3, 4, q]); }

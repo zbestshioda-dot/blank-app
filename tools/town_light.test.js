@@ -54,14 +54,16 @@ assert.equal(lights(0, false, false, false, 0).length, 0);
 console.log('ok plaza anchors, wind, ECO, low effects, reduced motion and offscreen culling');
 
 // 🎡 the fun park's bulbs (amusement.js): drawn when the rides are on the screen, nothing when they are far away
-const park = new Function('X', 'Y', `
+const park = new Function('X', 'Y', 'only', `
   const bulbs = [], ctx = { fillRect(x, y) { bulbs.push([x, y]); } }, TS = 32, VW = 1200, VH = 800, clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
   const glowAt = () => {}, glowImg = () => {}, RIDE_IMG = () => true, rideBottom = s => s.cy + s.h / 2, rH = (n, w) => w * .8;
-  const R = { ride_carousel: { cx: 11, cy: 100, h: 6 }, ride_ferris: { cx: 22, cy: 100, h: 8 }, ride_coaster: { cx: 36, cy: 100, h: 6 } }, STN = id => R[id], G = { football: { pitch: { x: 58, y: 104, w: 18, h: 10 }, deco: [['light', 55.6, 103.9]] } };
+  const R = { ride_carousel: { cx: 11, cy: 100, h: 6 }, ride_ferris: { cx: 22, cy: 100, h: 8 }, ride_coaster: { cx: 36, cy: 100, h: 6 }, ride_pool: { cx: 12.5, cy: 113, w: 11, h: 6 }, ride_bumper: { cx: 26, cy: 112, w: 10, h: 6 } }, STN = id => !only || only === id ? R[id] : undefined, G = { football: { pitch: { x: 58, y: 104, w: 18, h: 10 }, deco: [['light', 55.6, 103.9]] } };
   ${extract('amusement', 'const RG = {', 'function coasterImgPt(')}
   ${extract('amusement', 'const PARK_BULB', 'function coasterPt(')}
   parkLights(.5, 0, true, X, Y); return bulbs;
 `);
 assert.ok(park(-10 * 32, -90 * 32).length >= 50);
 assert.equal(park(-10 * 32, 0).length, 0);
+{ const X = -10 * 32, Y = -100 * 32, at = park(X, Y, 'ride_bumper').map(([x, y]) => [(x + 1.5 - X) / 32, (y + 1.5 - Y) / 32]);   // the four lamps on the arena's corners
+  assert.equal(at.length, 4); for (const [x, y] of at) assert.ok(Math.abs(Math.abs(x - 26) - 4.67) < .01 && y > 107 && y < 115); assert.equal(park(X, Y, 'ride_pool').length, 0); }
 console.log('ok fun park bulbs');

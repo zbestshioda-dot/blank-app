@@ -6,7 +6,7 @@
 let FBJ = null, FBIMG = null, PITCHIMG = null, fbAsked = false, FBALL = null, fbAim = null, lastZone = null;
 function fbLoad() {
   if (fbAsked) return; fbAsked = true;
-  fetch('assets/football.json?v=2').then(r => r.json()).then(j => { const im = new Image(); im.onload = () => { FBJ = j; FBIMG = im; }; im.src = 'assets/football.webp?v=2'; }).catch(() => { fbAsked = false; });
+  fetch('assets/football.json?v=3').then(r => r.json()).then(j => { const im = new Image(); im.onload = () => { FBJ = j; FBIMG = im; }; im.src = 'assets/football.webp?v=3'; }).catch(() => { fbAsked = false; });
   const p = new Image(); p.onload = () => { PITCHIMG = p; }; p.src = 'assets/pitch.webp?v=3';
 }
 function fbMsg(m) {
@@ -70,19 +70,10 @@ function drawFb(e, X, Y, t) {
     ctx.font = `bold ${Math.round(TS * .22)}px sans-serif`; ctx.fillStyle = '#cfd8e3'; ctx.fillText('ฟ้า      ชมพู', cx, cy + TS * .46);
     return;
   }
-  if (e.k === 'goal') {   // seen from the side: two posts, a crossbar and a net that slopes back
-    const P0 = G.football.pitch, cy = P0.y + P0.h / 2, gh = G.football.goalH / 2, dir = e.side ? 1 : -1;
-    const gx = (e.side ? P0.x + P0.w : P0.x) * TS + X, bx = gx + dir * 1.3 * TS, y0 = (cy - gh) * TS + Y, y1 = (cy + gh) * TS + Y, z = 1.35 * TS, zb = .7 * TS;
-    ctx.fillStyle = 'rgba(255,255,255,.16)'; ctx.beginPath(); ctx.moveTo(gx, y0 - z); ctx.lineTo(bx, y0 - zb); ctx.lineTo(bx, y1 - zb); ctx.lineTo(gx, y1 - z); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = 'rgba(0,0,0,.13)'; ctx.fillRect(Math.min(gx, bx), y0, Math.abs(bx - gx), y1 - y0);
-    ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 1; ctx.beginPath();
-    for (let i = 1; i < 10; i++) { const yy = y0 + (y1 - y0) * i / 10; ctx.moveTo(gx, yy - z); ctx.lineTo(bx, yy - zb); ctx.lineTo(bx, yy); }
-    for (let i = 1; i < 4; i++) { const xx = gx + (bx - gx) * i / 4, zz = z + (zb - z) * i / 4; ctx.moveTo(xx, y0 - zz); ctx.lineTo(xx, y1 - zz); }
-    ctx.stroke();
-    ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath();
-    ctx.moveTo(gx, y0); ctx.lineTo(gx, y0 - z); ctx.lineTo(gx, y1 - z); ctx.lineTo(gx, y1);
-    ctx.moveTo(gx, y0 - z); ctx.lineTo(bx, y0 - zb); ctx.lineTo(bx, y0); ctx.moveTo(gx, y1 - z); ctx.lineTo(bx, y1 - zb); ctx.lineTo(bx, y1); ctx.moveTo(bx, y0 - zb); ctx.lineTo(bx, y1 - zb);
-    ctx.strokeStyle = '#2a1d14'; ctx.lineWidth = Math.max(2, TS * .11) + Math.max(2, TS / 12); ctx.stroke(); ctx.strokeStyle = '#f4f6fa'; ctx.lineWidth = Math.max(2, TS * .11); ctx.stroke(); ctx.lineCap = 'butt'; ctx.lineJoin = 'miter';   // the town's dark line outside the white posts
+  if (e.k === 'goal') {   // seen from the side: posts on the line, the net sloping back; the picture is the left one (tools/cut_town6.py goal)
+    const P0 = G.football.pitch, s = FBJ?.sprites.goal; if (!s) return; const k = TS / 48, dir = e.side ? 1 : -1, gx = (e.side ? P0.x + P0.w : P0.x) * TS + X, by = (P0.y + P0.h / 2 + G.football.goalH / 2) * TS + Y;
+    ctx.fillStyle = 'rgba(0,0,0,.13)'; ctx.fillRect(dir > 0 ? gx : gx - 1.3 * TS, by - G.football.goalH * TS, 1.3 * TS, G.football.goalH * TS);
+    ctx.save(); ctx.translate(Math.round(gx), Math.round(by + 2.5 * k)); ctx.scale(-dir, 1); ctx.imageSmoothingEnabled = true; ctx.drawImage(FBIMG, s[0], s[1], s[2], s[3], (4.5 - s[2]) * k, -s[3] * k, s[2] * k, s[3] * k); ctx.restore();
     return;
   }
   if (e.k === 'ball') {

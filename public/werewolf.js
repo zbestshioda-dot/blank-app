@@ -601,8 +601,8 @@ function meGlow(X, Y, dark) {   // called after the night darkness: a faint warm
 }
 function drawPlayer(p, X, Y, t) {
   if (WW.ph === 'on' && p.id !== myId && wwHidden(p.id) && !p._disg) {   // 🎭 in disguise: drawn as a plain townsperson, no name, no balloon
-    const keep = { lk: p.lk, of: p.of, bl: p.bl, dye: p.dye, adm: p.adm }, id = Math.abs(+p.id || 0);
-    Object.assign(p, { lk: { hair: DISG_HAIR[id % 5], shirt: DISG_SHIRT[id % 6], pants: 'gray' }, of: '', bl: '', dye: 0, adm: false, _disg: 1 });
+    const keep = { lk: p.lk, of: p.of, bl: p.bl, dye: p.dye, adm: p.adm, wg: p.wg }, id = Math.abs(+p.id || 0);
+    Object.assign(p, { lk: { hair: DISG_HAIR[id % 5], shirt: DISG_SHIRT[id % 6], pants: 'gray' }, of: '', bl: '', dye: 0, adm: false, wg: 0, _disg: 1 });
     try { drawPlayer(p, X, Y, t); } finally { Object.assign(p, keep); p._disg = 0; }
     return;
   }
@@ -613,7 +613,7 @@ function drawPlayer(p, X, Y, t) {
   const snap = v => Math.round(v * DPR) / DPR;
   const fo = p.pose === 'fun' && p.fn ? funPos(p) : null;   // on a park ride: drawn where the ride carries them
   const px0 = snap(fo ? fo.x * TS + X : (p.rx + (p.ox || 0) + dkSway(p, t)) * TS + X), py0 = snap(fo ? (fo.y - fo.lift) * TS + Y : (p.ry + (p.oy || 0)) * TS + Y + TS * .32) - (p.fl && !fo ? TS * (.8 + Math.sin(t / 260) * .08) : 0);
-  if (p.fl && !fo) { ctx.font = `${Math.round(TS * .42)}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.textAlign = 'center'; ctx.fillText('🔥', px0, py0 + TS * .32); }   // 🔥 admin flying
+  if (p.fl && !fo) softShadow(px0, py0 + TS * .84, TS * .36, TS * .13, .4);   // 🕊️ admin flying: the shadow stays on the ground
   if (auOf(p) && !fo) drawWalkAuraBack(p, px0, py0, X, Y, t);
   if (px0 < -80 || py0 < -140 || px0 > VW + 80 || py0 > VH + 140) return;
   const pose = p.pose, lying = pose === 'bed' || pose === 'hosp' || pose === 'veg', sitting = pose === 'seat' || pose === 'chair' || pose === 'rest' || pose === 'beg' || pose === 'jail' || pose === 'study' || !!fo?.sit;
@@ -660,6 +660,7 @@ function drawPlayer(p, X, Y, t) {
   const aura = (p.of === 'admin' || p.of === 'thai' || p.of === 'angel' || p.of === 'kitsune' || p.of === 'dragonemp' || p.of === 'cyber317' || p.of === 'sakurasam' || p.of === 'windgod' || p.of === 'darkknight' || p.of === 'idol' || p.of === 'astronaut' || p.of === 'unihood' || p.of === 'pharaoh' || p.of === 'royalking' || p.of === 'reaper' || p.of === 'alien' || p.of === 'alien2') && !lying && !p.crowd, gold = (p.of === 'angel' || p.of === 'windgod') ? (p.g === 'f' ? 'fairy' : 'angel') : (p.of === 'kitsune' || p.of === 'sakurasam' || p.of === 'idol' || p.of === 'unihood') ? 'fox' : p.of === 'reaper' || p.of === 'alien' || p.of === 'alien2' ? p.of : (p.of === 'thai' || p.of === 'dragonemp' || p.of === 'pharaoh' || p.of === 'royalking'), now0 = performance.now();   // admin cloak: violet · golden Thai outfit: gold · angel / fairy outfit: white-gold / pink
   if (aura) drawAura(px, py, H, now0, false, gold);
   const faR = !lying && !sitting && !fo ? faPre(p, px, py, H) : (p.armsUp = false, p._tip = null); if (!lying && !sitting && !fo) digPre(p, px, py, H, dir);   // ⛏️ dig swing: arms up, hoe behind when facing up   // 🎣 rod behind the body when facing up
+  const wings = p.wg && !lying && !fo && pose !== 'gym'; if (wings && view !== 'back') drawWings(p, px, py, H, view, dir, moving, t);   // behind the body, over it when it faces away
   ctx.save(); rideTilt(fo, px, py);
   if (pose === 'gym' && p.gk) drawGym(p, p.gk, px, py, k, H, now0);
   else if (lying) { ctx.translate(px, py - TS * .25); ctx.rotate(-Math.PI / 2); drawCharTo(ctx, p, H * .45, TS * .25, k, 'front', 0, false, false, true); }
@@ -669,6 +670,7 @@ function drawPlayer(p, X, Y, t) {
     if (p.id === myId && ME_LIFT > 0 && !RV && !ppe) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = ME_LIFT; drawCharTo(ctx, p, px, py - bob, k, view, frame, dir === 'left'); }   // 👤 a little brighter (restored below)
   }   // standing still: a soft breath
   ctx.restore();
+  if (wings && view === 'back') drawWings(p, px, py, H, view, dir, moving, t);
   if (fo?.swim) { ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(px, py - H * .42, TS * .45 + Math.sin(t / 300) * 2, TS * .13, 0, 0, 7); ctx.stroke(); swimFx(p.id, fo.x, fo.y - .42 * H / TS, t); }
   if (fo) drawSeatFront(fk, px, py + (fk === 'carousel' ? 0 : TS * .1), fk === 'coaster' ? '#ffd45e' : fcol, fo);
   if (aura) drawAura(px, py, H, now0, true, gold);

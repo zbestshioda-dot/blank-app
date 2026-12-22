@@ -79,23 +79,21 @@ for a in d['areas']:
         if s0['k'] in WAT_SPR and inside(s0['cx'], s0['cy']):
             wT, dy = WAT_SPR[s0['k']]; n = s0['k'] + '2' if s0['k'] + '2' in WJ else s0['k']; b = s0['cy'] + s0['h'] / 2 + dy
             ents.append((b, ('R', 'W:' + n, wT, .5, 1), s0['cx'], b, 1))
-    RW = {'carousel': ('car_base', 6.6), 'coaster': ('coaster', 11)}
+    RW = {'carousel': ('car_base', 6.6), 'coaster': ('coaster', 11), 'pool': ('pool', 11), 'bumper': ('bumper', 10)}
     for r in d['rides']:
         if not inside(r['cx'], r['cy']): continue
         b = r['cy'] + r['h'] / 2
-        if r['k'] == 'bumper':
-            x0, y0 = round((r['cx'] - r['w'] / 2 - a['x']) * k), round((r['cy'] - r['h'] / 2 - a['y']) * k)
-            from PIL import ImageDraw
-            dr = ImageDraw.Draw(img); e = max(2, k // 4); dr.rectangle((x0, y0, x0 + r['w'] * k - 1, y0 + r['h'] * k - 1), fill=(106, 109, 116, 255), outline=(233, 220, 195, 255), width=e)
-            for i in range(0, r['w'], 2): dr.rectangle((x0 + i * k, y0, x0 + i * k + k - 1, y0 + e - 1), fill=(181, 83, 60, 255)); dr.rectangle((x0 + i * k, y0 + r['h'] * k - e, x0 + i * k + k - 1, y0 + r['h'] * k - 1), fill=(181, 83, 60, 255))
         if r['k'] == 'ferris':
             ents.append((b, ('R', 'fer_stand', 7.7, .5, 1), r['cx'], b, 1))
             ents.append((b + .001, ('R', 'fer_wheel', 7, .5, .5), r['cx'], None, 1))
         elif r['k'] in RW:
-            n, wT = RW[r['k']]; ents.append((b, ('R', n, wT, .5, 1), r['cx'], b, 1))
+            n, wT = RW[r['k']]; ents.append((b - (100 if n in ('pool', 'bumper') else 0), ('R', n, wT, .5, 1), r['cx'], b, 1))   # (the pool and the arena lie flat)
             if r['k'] == 'carousel': ents.append((b + .001, ('R', 'car_roof', 7.2, .5, .93), r['cx'], b - rpiece('car_base', 6.6)[1] + .8, 1))
     for n, x, y in d['fb']:
         if inside(x, y): ents.append((y, ('R', 'F:' + n, FJ[n][4], .5, 1), x, y, 1))
+    if inside(P['x'], P['y']):   # the goals: drawFb in public/football.js
+        g = rpiece('F:goal', 1)[0]; q = k / TILE; g = g.resize((round(g.width * q), round(g.height * q)), Image.LANCZOS); y = P['y'] + P['h'] / 2 + 1.55
+        ents.append((y, ('IMG', g), P['x'] - g.width / k + 4.5 / TILE, y, 1)); ents.append((y, ('IMG', g.transpose(Image.FLIP_LEFT_RIGHT)), P['x'] + P['w'] - 4.5 / TILE, y, 1))
     F = d.get('facade')
     if F and inside(F['x0'] + 1, F['by'] - 1):
         G = Image.open(os.path.join(A, 'watgate.webp')).convert('RGBA'); w = round(F['w'] * k); h = round(w * G.height / G.width)

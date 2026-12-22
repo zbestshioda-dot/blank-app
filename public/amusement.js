@@ -6,7 +6,7 @@
 const bump = { x: 0, y: 0, until: 0 };
 const driving = () => { const m = P.get(myId); return !!m && m.pose === 'fun' && String(m.fn).startsWith('bumper:'); };
 const swimming = () => { const m = P.get(myId); return !!m && m.pose === 'fun' && String(m.fn).startsWith('pool:'); };
-const inPoolW = (x, y) => { const Q = G.pool; return !!Q?.x0 && x > Q.x0 + .4 && x < Q.x1 - .4 && y > Q.y0 + .7 && y < Q.y1 - .1; };
+const inPoolW = (x, y) => { const Q = G.pool; return !!Q?.x0 && x > Q.x0 + 1 && x < Q.x1 - 1 && y > Q.y0 + 1.05 && y < Q.y1 - .4; };   // (as server/pool.js: inside the painted rim)
 const nearPoolW = (x, y) => { const Q = G.pool; return !!Q?.x0 && x > Q.x0 - .35 && x < Q.x1 + .35 && y > Q.y0 - .1 && y < Q.y1 + .45; };
 const poolDeep = (x, y) => { const Q = G.pool; return Math.min(x - Q.x0 + .35, Q.x1 + .35 - x, y - Q.y0 + .1, Q.y1 + .45 - y); };   // how far inside the pool's edge: on the rim you may only step back out
 const RIDE_SEATS = { carousel: 6, ferris: 8, coaster: 6, bumper: 4, pool: 10, shooting: 3 };
@@ -15,7 +15,7 @@ const rideBottom = s => s.cy + s.h / 2;
 // ---- painted ride pieces (public/assets/rides.*): the moving parts are separate images, turned and moved in code
 let RIMG = null, RJ = null;
 let ridesAsked = false;   // the rides picture loads the first time something needs it (the park, or its gate in town), not at start
-function loadRides() { if (ridesAsked) return; ridesAsked = true; fetch('assets/rides.json?v=5').then(r => r.json()).then(j => { const im = new Image(); im.onload = () => { RJ = j; RIMG = im; }; im.src = 'assets/rides.webp?v=5'; }).catch(() => { ridesAsked = false; }); }
+function loadRides() { if (ridesAsked) return; ridesAsked = true; fetch('assets/rides.json?v=6').then(r => r.json()).then(j => { const im = new Image(); im.onload = () => { RJ = j; RIMG = im; }; im.src = 'assets/rides.webp?v=6'; }).catch(() => { ridesAsked = false; }); }
 const RIDE_IMG = () => { if (!RIMG) loadRides(); return !!RIMG; };
 // draw piece n with its anchor (ax, ay: 0..1 of the piece) at screen x, y, wT tiles wide; part: [y0, y1] slice (0..1) of the piece only
 function rdraw(n, x, y, wT, ax = .5, ay = 1, flip = false, rot = 0, part = null, src = null) {
@@ -43,6 +43,7 @@ const RG = {
   fer: { w: 7.7, hubX: 0, hubY: .146, R: 3.5, at: 3.35, gw: 1.45, seat: 1.75 },
   coa: { w: 11, car: 1.3, seat: .36, low: .56, gap: .086 },   // gap: from car to car along the rails (0..1 of them) · seat: the rider's place across the car, low: how far its foot is under theirs
   bump: { w: 1.4, seat: .625, low: .5 },
+  bumper: { w: 10, front: .895 },   // front: the arena's near wall starts at this line of the picture, it stands before the cars
 };
 // the coaster's rails traced over its picture (0..1), evenly along their length: one big hill, the cars shuttle over it and back, nose up and nose down
 const COASTER_PATH = [[.056, .723], [.138, .716], [.216, .672], [.280, .591], [.327, .486], [.365, .371], [.404, .258], [.449, .149], [.510, .065], [.589, .032], [.666, .072], [.719, .169], [.752, .287], [.779, .409], [.814, .525], [.868, .622], [.943, .675]];
@@ -61,7 +62,9 @@ function parkLights(dark, tn, still, X, Y) {
   const bulbs = PARK_BULB.map(c => glowImg(c, TS * .26)), bulb = (x, y, i) => { const px = x * TS + X, py = y * TS + Y; if (px < -20 || py < -20 || px > VW + 20 || py > VH + 20) return;
     glowAt(bulbs[i % 3], px, py, dark * (still ? .85 : .75 + Math.sin(tn / 320 + i * 1.7) * .2)); ctx.fillStyle = `rgba(${PARK_BULB[i % 3]},${Math.min(1, dark * 1.2)})`; ctx.fillRect(px - 1.5, py - 1.5, 3, 3); };
   const wide = (rgb, rx, ry, x, y, a) => glowAt(glowImg(rgb, TS * rx, TS * ry), x * TS + X, y * TS + Y, dark * a);
-  const F = STN('ride_ferris'), C = STN('ride_carousel'), K = STN('ride_coaster'), P0 = G.football?.pitch;
+  const F = STN('ride_ferris'), C = STN('ride_carousel'), K = STN('ride_coaster'), S = STN('ride_pool'), B = STN('ride_bumper'), P0 = G.football?.pitch;
+  if (S && RIDE_IMG() && near(S.cx, S.cy)) for (const u of [-2.6, 2.6]) wide('120,215,235', 4.2, 2.5, S.cx + u, S.cy, .42);   // lamps under the water
+  if (B && RIDE_IMG() && near(B.cx, B.cy)) { wide('255,222,170', 5.6, 3.4, B.cx, B.cy, .3); for (const u of [-1, 1]) for (const [v, i] of [[-6.45, 0], [-1.35, 1]]) { const x = B.cx + u * (B.w / 2 - .33), y = rideBottom(B) + v; wide('255,214,150', 1.3, 1.3, x, y, .7); bulb(x, y, 0); } }
   if (F && RIDE_IMG() && near(F.cx, F.cy)) { const q = RG.fer, hx = F.cx + q.hubX, hy = rideBottom(F) - rH('fer_stand', q.w) * (1 - q.hubY); wide('255,214,150', 3.8, 3.8, hx, hy, .3);
     for (let i = 0; i < 24; i++) { const a = tn / 1000 * .18 + i * Math.PI / 12; bulb(hx + Math.cos(a) * q.at, hy + Math.sin(a) * q.at, i); } }
   if (C && RIDE_IMG() && near(C.cx, C.cy)) { const b = rideBottom(C), y = b - rH('car_base', RG.car.w); wide('255,205,140', 3.4, 2.6, C.cx, b - 1.8, .5);
@@ -167,6 +170,7 @@ function drawSeatFront(k, x, y, col, q) {
   else { ctx.beginPath(); ctx.roundRect(-u * .5, -u * .24, u * 1, u * .3, u * .12); ctx.fill(); ctx.stroke(); }
   ctx.restore();
 }
+function arenaFront(s, X, Y) { if (RIDE_IMG()) rdraw('bumper', s.cx * TS + X, rideBottom(s) * TS + Y, s.w, .5, 1, false, 0, [RG.bumper.front, 1]); }
 // the painted version of a ride (true when drawn); moving seats of empty slots are drawn here, riders' seats with the riders
 function drawRideImg(s, X, Y, t, used, npcs) {
   const T = t / 1000, P2 = (x, y) => [x * TS + X, y * TS + Y], b = rideBottom(s);
@@ -192,25 +196,16 @@ function drawRideImg(s, X, Y, t, used, npcs) {
     for (const [i, q] of seats(6)) { const [cx, cy] = P2(q.x, q.y); drawSeatProp('coaster', cx, cy + TS * .1, '#ffd45e', q); }
     return true;
   }
-  if (s.k === 'pool') {
-    const x0 = s.cx - s.w / 2, y0 = s.cy - s.h / 2;
-    ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 2; ctx.setLineDash([6, 5]);
-    for (let i = 1; i < 4; i++) { const [ax, ay] = P2(x0 + .3, y0 + i * s.h / 4), [bx] = P2(x0 + s.w - .3, 0); ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, ay); ctx.stroke(); }
-    ctx.setLineDash([]);
-    { const [lx, ly] = P2(x0 + 1.6, y0 + .1); rdraw('pool_ladder', lx, ly, .7, .5, .3); }
+  if (s.k === 'pool') {   // the painted pool, light playing on its water; the swimmers are drawn by drawRideThing
+    const x0 = s.cx - s.w / 2, y0 = s.cy - s.h / 2, [px, py] = P2(s.cx, b); rdraw('pool', px, py, s.w);
+    if (!FX_LOW) for (let i = 0; i < 14; i++) { const a = Math.sin(T * .9 + i * 2.4); if (a <= 0) continue;
+      const [gx, gy] = P2(x0 + 1.2 + (i * 3.71 % 8.2) + Math.sin(T * .35 + i) * .25, y0 + 1.5 + (i * 1.93 % 3.6)), w = TS * (.22 + (i % 3) * .1); ctx.fillStyle = `rgba(255,255,255,${(a * .5).toFixed(2)})`; ctx.fillRect(Math.round(gx), Math.round(gy), Math.round(w), Math.max(1, Math.round(TS / 20))); ctx.fillRect(Math.round(gx + w * .35), Math.round(gy + TS / 14), Math.round(w * .45), Math.max(1, Math.round(TS / 24))); }
     { const [rx, ry] = P2(x0 + s.w - 1.4, y0 + s.h + .95); rdraw('pool_ring', rx, ry, .8, .5, 1); }
-    { const [px, py] = P2(x0 + s.w + 1.3, y0 + 2.2); rdraw('pool_umbrella', px, py, 1.9, .5, 1); }   // (one: the café table by the pool has its own)
-    return false;   // the water, its lanes and swimmers are drawn as before
+    { const [ux, uy] = P2(x0 + s.w + 1.3, y0 + 2.2); rdraw('pool_umbrella', ux, uy, 1.9, .5, 1); }   // (one: the café table by the pool has its own)
+    return true;
   }
-  if (s.k === 'bumper') {
-    const [x0, y0] = P2(s.cx - s.w / 2, s.cy - s.h / 2), u = TS, W2 = s.w * u, H2 = s.h * u;
-    const k = Math.max(4, Math.round(u * .24)), rail = i => { ctx.fillStyle = i % 2 ? '#e9dcc3' : '#b5533c'; };   // steel plates inside a cream and terracotta rubber rail, dark outline: the town's own colours
-    ctx.fillStyle = '#2a1d14'; ctx.fillRect(x0 - 2, y0 - 2, W2 + 4, H2 + 4);
-    for (let i = 0; i < s.w; i++) { rail(i); ctx.fillRect(x0 + i * u, y0, u + .5, k); ctx.fillRect(x0 + i * u, y0 + H2 - k, u + .5, k); }
-    for (let i = 0; i < s.h; i++) { rail(i); ctx.fillRect(x0, y0 + i * u, k, u + .5); ctx.fillRect(x0 + W2 - k, y0 + i * u, k, u + .5); }
-    ctx.fillStyle = '#2a1d14'; ctx.fillRect(x0 + k, y0 + k, W2 - 2 * k, H2 - 2 * k); ctx.fillStyle = '#6a6d74'; ctx.fillRect(x0 + k + 2, y0 + k + 2, W2 - 2 * k - 4, H2 - 2 * k - 4);
-    ctx.strokeStyle = 'rgba(30,26,24,.3)'; ctx.lineWidth = 1.5; ctx.beginPath();
-    for (let i = 2; i < s.w; i += 2) { ctx.moveTo(x0 + i * u, y0 + k + 2); ctx.lineTo(x0 + i * u, y0 + H2 - k - 2); } for (let i = 2; i < s.h; i += 2) { ctx.moveTo(x0 + k + 2, y0 + i * u); ctx.lineTo(x0 + W2 - k - 2, y0 + i * u); } ctx.stroke();
+  if (s.k === 'bumper') {   // steel floor inside a padded wall; the wall's near side goes over the cars: arenaFront
+    const [px, py] = P2(s.cx, b); rdraw('bumper', px, py, s.w);
     for (const [i, q] of seats(4)) { const [cx, cy] = P2(q.x, q.y); drawSeatProp('bumper', cx, cy + TS * .1, q.car, q); drawSeatFront('bumper', cx, cy + TS * .1, q.car, q); }
     return true;
   }

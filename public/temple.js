@@ -34,19 +34,11 @@ function watMonks(A, dt) {
     m.rx += (m.x - m.rx) * .3; m.ry += (m.y - m.ry) * .3;
   }
 }
-const LOTUS = [['w_lotus', 18.1, 19.4], ['w_lotus2', 19.5, 19], ['w_lotus', 25.9, 19.5], ['w_lotus2', 24.7, 19], ['w_lotus2', 18, 23.4], ['w_lotus', 19.3, 23.9], ['w_lotus', 25.8, 23.7], ['w_lotus2', 24.4, 23.9], ['w_lotus2', 22.2, 21.6]];   // along the rim, the middle stays open for the koi
+const LOTUS = [['w_lotus', 18.1, 19.4], ['w_lotus2', 19.5, 19], ['w_lotus', 25.9, 19.5], ['w_lotus2', 24.7, 19], ['w_lotus2', 18, 23.4], ['w_lotus', 19.3, 23.9], ['w_lotus', 25.8, 23.7], ['w_lotus2', 24.4, 23.9], ['w_turtle', 20.7, 20.2]];   // along the rim, the middle stays open for the koi (public/waterlife.js)
 function drawWatFx(e, X, Y, t) {
   const u = TS, A = AREA.temple, T = t / 1000;
   // Allow a full tile for rotated sprites and flowers. Smoke rises up to four tiles.
   const outside = (x, y, rise = u) => x < -u || x > VW + u || y < -u || y > VH + rise;
-  if (e.fx === 'koi') {            // koi gliding round under the surface
-    for (let i = 0; i < 5; i++) { const a = T * (.25 + i * .04) + i * 1.3, x = A.x + 22 + Math.cos(a) * (3 + i * .3), y = A.y + 21.6 + Math.sin(a) * (1.8 + (i % 2) * .6), dir = a + Math.PI / 2;
-      if (outside(x * u + X, y * u + Y)) continue;
-      ctx.save(); ctx.translate(x * u + X, y * u + Y); ctx.rotate(dir); ctx.globalAlpha = .75; ctx.fillStyle = i % 2 ? '#ff8a3a' : '#fff4ea';
-      ctx.beginPath(); ctx.ellipse(0, 0, u * .26, u * .09, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.moveTo(-u * .22, 0); ctx.lineTo(-u * .38, -u * .08 * Math.sin(T * 6 + i)); ctx.lineTo(-u * .38, u * .08); ctx.fill();
-      if (i % 2 === 0) { ctx.fillStyle = '#ff6a2a'; ctx.beginPath(); ctx.arc(u * .06, 0, u * .05, 0, 7); ctx.fill(); } ctx.restore(); }
-    ctx.globalAlpha = 1; return;
-  }
   if (e.fx === 'lotus') {          // pads and flowers on the pond, bobbing a little
     for (const [i, [n, dx, dy]] of LOTUS.entries()) { const x = A.x + dx, y = A.y + dy + Math.sin(T * 1.3 + i) * .03; if (!outside(x * u + X, y * u + Y, 2 * u)) spr(n, x, y, X, Y); }
   } else if (e.fx === 'incense') { // a golden urn with incense sticks, smoke curling up

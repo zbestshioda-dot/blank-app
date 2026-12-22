@@ -17160,4 +17160,8 @@ Object.assign(window.LT_EN, {
   "ที่ว่าง": "Vacant",
   "นั่งใต้ต้นโพธิ์": "Sit under the Bodhi tree",
   "สำนักงานขาย": "Sales office",
+  "🕊️ ปีกนางฟ้า": "🕊️ Angel wings",
+  "ตอนบินปีกกระพือให้เอง · เปิดไว้ = มีปีกตอนเดินด้วย · ทุกคนเห็น": "They beat by themselves while you fly · on = wings while walking too · everyone sees them",
+  "สวมปีกแล้ว เดินบนพื้นก็มีปีก": "Wings on: you wear them on the ground too",
+  "เก็บปีกแล้ว (ตอนบินยังมีปีก)": "Wings put away (still there while flying)",
 });
