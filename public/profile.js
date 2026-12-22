@@ -170,7 +170,7 @@ function frameRows() {
   const sec = (t, list) => `<div class="secT">${t}</div><div class="frmGrid">${list.map(card).join('')}</div>`;
   return sec('💍 กรอบโลหะและอัญมณี', G.frameDefs.slice(0, 12)) + sec('🌸 กรอบน่ารัก', G.frameDefs.slice(12, 24)) + sec('✨ กรอบพิเศษ (เรืองแสง · กาแล็กซีได้จากที่ลับครบ 5 จุด)', G.frameDefs.slice(24));
 }
-const RAR = ['', 'ธรรมดา', 'ไม่ธรรมดา', 'หายาก', 'มหากาพย์', 'ตำนาน', 'พิเศษ', 'ในตำนาน', 'ผู้สนับสนุน'];
+const RAR = ['', 'ธรรมดา', 'ไม่ธรรมดา', 'หายาก', 'มหากาพย์', 'ตำนาน', 'พิเศษ', 'ในตำนาน', 'ผู้สนับสนุน', 'เหนือตำนาน'];   // 9: outfits with a rank of their own (OUTFITS.rar)
 const RAR_COL = ['#ffd34d', '#e8e8e8', '#7be07b', '#62b8ff', '#d08cff', '#ffb43c', '#ffd34d', '#ff6bd6', '#ff9be6'];
 const titleHtml = (t, r) => t ? `<span class="ttl rar${r || 1}">«${esc(t)}»</span>` : '';
 // shrink a photo from the album to a small square JPEG before it is sent (kept under ~20 KB)

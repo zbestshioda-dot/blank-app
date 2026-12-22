@@ -83,5 +83,5 @@ function wearShow(c) {
 // 👗 its show window at the top of the fashion shop, until you own it
 function maskBox() {
   const o = G.outfitDefs?.[MASK_OF]; if (!o?.gems || (me.outfits || []).includes(MASK_OF)) return '';
-  return `<div class="foxBan mkBan"><canvas data-wear="${MASK_OF}" width="400" height="360"></canvas><div class="foxTx"><b>🎭 ${esc(ofName(o))}</b><small>${MASK_TX}</small><div class="foxPr"><b>💎${o.gems.toLocaleString()}</b></div></div>${B(`💎${o.gems.toLocaleString()} ซื้อเลย`, { t: 'act', st: 'fashion', a: 'outfit', id: MASK_OF }, 'primary')}</div>`;
+  return `<div class="foxBan mkBan"><canvas data-wear="${MASK_OF}" width="400" height="360"></canvas><div class="foxTx"><b>${esc(ofName(o))}</b><div><span class="rtag r9">${RAR[9]}</span></div><small>${MASK_TX}</small><div class="foxPr"><b>💎${o.gems.toLocaleString()}</b></div></div>${B(`💎${o.gems.toLocaleString()} ซื้อเลย`, { t: 'act', st: 'fashion', a: 'outfit', id: MASK_OF }, 'primary')}</div>`;
 }

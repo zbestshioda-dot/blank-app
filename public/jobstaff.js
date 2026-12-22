@@ -36,7 +36,7 @@ function buildStaff() {
   }
   { const s = G.stations.find(x => x.type === 'guide');   // the town guide by the fountain
     if (s) { const n = { id: 'guide', staff: 1, guide: 1, career: '', c: '', of: '', g: 'f', name: 'พี่ฟ้า (จุดแนะนำเมือง)', short: 'พี่ฟ้า', st: s.id, lk: { hair: 'black', shirt: 'yellow', pants: 'blue' },
-      x: s.x, y: s.y - .35, rx: s.x, ry: s.y - .35, f: 6, dz: [], line: () => ` ${GUIDE_HI[Math.floor(performance.now() / 9000) % GUIDE_HI.length]}`, greetT: 0, icon: '💁' };
+      x: s.x, y: s.y - .35, rx: s.x, ry: s.y - .35, f: 6, dz: [], line: () => ` ${obOn() ? GUIDE_NEW : GUIDE_HI[Math.floor(performance.now() / 9000) % GUIDE_HI.length]}`, greetT: 0, icon: '💁' };
       STAFF.push(n); STAFF_AT[s.id] = n; } }
   { const s = G.stations.find(x => x.id === 'staff_doctor');   // 🧓 ลุงสมชาย recovering in the aisle in front of หมอแพร (not on bed 1: its ring took the button): shown once her story is done (the server lists him in FOLKS then)
     if (s) { const x = s.x + .9, y = s.y + 1.5; STAFF.push({ id: 'somchai', staff: 1, som: 1, career: '', c: '', of: '', g: 'm', name: 'ลุงสมชาย (คนไข้พักฟื้น)', short: 'ลุงสมชาย', st: s.id, lk: { hair: 'silver', shirt: 'white', pants: 'gray' },

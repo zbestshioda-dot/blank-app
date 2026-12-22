@@ -2250,7 +2250,7 @@ function hgPartyOp(a, m) {
 const hgLobby = a => { const _p = hgPartyOf(a.id); return ({ t: 'hglob', q: hgQ.map(id => online.get(id)?.name || '?'), inQ: hgQ.includes(a.id) ? 1 : 0, left: hgQT && hgQ.includes(a.id) ? Math.max(0, hgQT - now()) : 0, party: _p ? { code: _p.code, lead: _p.lead === a.id ? 1 : 0, mem: _p.mem.map(id => online.get(id)?.name || '?') } : null, sl: hgSolo.has(a.id) ? Math.max(0, hgSolo.get(a.id) - now()) : 0, fee: HGC.fee, win: HGC.win, perDay: HGC.perDay, n: hgDayN(a),
   free: hgRuns.filter(r => !r).length, wins: a.hgw || 0, best: a.hgBest || 0, soloWin: HGC.soloWin, mins: HGC.ms / 60e3 }); };
 const hgLobbyAll = () => { for (const id of hgQ) { const o = online.get(id); if (o) send(o, hgLobby(o)); } };
-function hgOut(a, lake) { a.hgI = null; a.hgLast = ''; const o = lake ? D.NB_SPAWN : D.HAUNT.entry; teleport(a, o.x, o.y); send(a, { t: 'hg', on: 0 }); }
+function hgOut(a, lake) { a.hgI = null; a.hgLast = ''; const o = lake ? D.LAKE_EDGE : D.HAUNT.entry; teleport(a, o.x, o.y); send(a, { t: 'hg', on: 0 }); }
 function hgStart(ids, t) {
   const inst = hgRuns.findIndex(r => !r); if (inst < 0) return false;
   const solo = ids.length < 2, go = [], paid = new Set();
@@ -7758,7 +7758,7 @@ function login(ws, m, pre, gNew) {
     accounts.set(lname, a); isNew = true; a.nb = NBM.start(now()); a.nb.trackFish = 2;
     a.nb.source = ACQ.source(m.source);
     a.nb.clip = ACQ.clip(a.nb.source, m.clip);
-    a.rods = ['bamboo']; a.rodEq = 'bamboo'; a.rod = 1; a.nb.p[0] = 1; NBM.mark(a, 's0', now());   // 🎣 rod in hand from the start (spawn: NB_SPAWN below)
+    a.rods = ['bamboo']; a.rodEq = 'bamboo'; a.rod = 1; a.nb.p[0] = 1; NBM.mark(a, 's0', now());   // 🎣 rod in hand from the start (they start at D.NB_SPAWN, below)
   }
   Q.ensure(a); santaGift(a); apologyGift(a); achSweep(a); if (a.career && a.career !== 'none') { nbEv(a, 'tool'); nbEv(a, 'job'); }   // 🌱 already has a job: the 'first job' step counts
   if (a.career && a.career !== 'none' && !D.CAREERS[a.career]) {   // a career that has been closed
@@ -7787,7 +7787,8 @@ function login(ws, m, pre, gNew) {
   if (a.career === 'monk' && !a.monkAt) a.monkAt = now();   // 🙏 monks from before the ทิด update count from today
   if (!a.ftk) a.ftk = 1;   // (the free hoe + can gift ended 20 Dec: the nursery sells them; whoever got them keeps them)
   if (a.hoe === 1) { a.hoe = 0; credit(a, FARM.HOE_PRICE); toast(a, `จอบแจกฟรีแล้ว คืนเงิน ${money(FARM.HOE_PRICE)} ที่จ่ายไป`, '⛏️'); }   // save-ok: paid for the hoe in the 19 Dec build: refund
-  if (isNew) { a.ob = OB.fresh(); addItem(a, OB.START_ITEM, 1); }   // 🎓 onboarding starts with a bread in the bag (goal 2: eat it)   // 🧭 coach removed (19 Dec): anyone mid-way just carries on playing   // 🧭 new players wake up in hospital (falls back to the lake)
+  if (isNew) { a.ob = OB.fresh(); addItem(a, OB.START_ITEM, 1); a.gfree = a.gall = 1; GR.giveAll(a); }   // (+ a starter tool of every career, in the bag from the start: no 23 "you got…" lines in the first minute)
+    // 🎓 onboarding starts with a bread in the bag (goal 2: eat it)   // 🧭 coach removed (19 Dec): anyone mid-way just carries on playing
   { const back = FH.refund(a); if (back) { sysMail(a, `🏠 ตอนนี้บ้านแจกฟรีทุกคนแล้ว! คืนเงินค่าบ้านที่คุณเคยซื้อ ${money(back)} ให้แล้ว · ชั้น สวน และเฟอร์นิเจอร์ที่ต่อเติมไว้ยังอยู่ครบ`); setTimeout(() => a.ws === ws && toast(a, `🏠 คืนเงินค่าบ้าน ${money(back)} แล้ว (บ้านแจกฟรีทุกคน)`, '💰'), 7000); }
     if (FH.give(a, Math.floor(Math.random() * D.HOME_STYLES.length)) && !a.yfreeEver) { a.yfreeEver = 1; starterYard(a); } a.sd = true; }   // no home yet: a free small home (a bed inside, 2 veg plots)
   if (isAdmin(a)) for (const [id, o] of Object.entries(D.OUTFITS)) if (o.adm && !(a.outfits || []).includes(id)) a.outfits = [...(a.outfits || []), id];
@@ -7796,7 +7797,7 @@ function login(ws, m, pre, gNew) {
     for (const [id, p] of Object.entries(D.PETS)) if (p.adm && !(a.pets || []).includes(id)) a.pets = [...(a.pets || []), id];
     for (const [id, v] of Object.entries(D.VEHICLES)) if (v.adm && !(a.vehicles || []).includes(id)) a.vehicles = [...(a.vehicles || []), id];
     if (!a.admEggs) { a.admEggs = 1; for (const id of ['petegg2', 'petegg3', 'petegg4']) addItem(a, id, 1); }
-  }   // 👽 admin-only outfits (try-outs before they go on sale)   // 🎣 newcomers start at the lake's edge, rod in hand (after the intro)
+  }   // 👽 admin-only outfits (try-outs before they go on sale)
   if (a.down && a.down.kind === 'hosp') { a.down = null; a.health = Math.max(a.health, 25); a.x = ROOM.r_hospital.spawn.x; a.y = ROOM.r_hospital.spawn.y; }
   a.afk = false; a.fixId = 0; a.mvb = moveCap(a);
   if (a.freeRn === 1) { a.freeRn = 2; a.sd = true; setTimeout(() => a.ws === ws && send(a, { t: 'nameReset' }), 3000); }   // 🤬 rude name was swapped on load: tell them once, the rename stays free

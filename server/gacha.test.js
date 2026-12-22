@@ -13,7 +13,7 @@ for (const p of GC.PRIZES) {
   else if (def && k !== 'i') { assert.ok(k === 'o' && p.c === 2 && p.n === 1 && !p.st && p.dup === GC.DOUBLE2 && def[id].gems >= 200 && !def[id].adm && !def[id].nosale, p.k + ': the second row = outfits the shop sells for gems'); assert.ok(p.w >= 10, p.k + ' comes far more often than a big one'); }
   else assert.ok(!p.dup, p.k + ' can come again and again');
 }
-{ const O = D.OUTFITS, top = Math.max(...Object.entries(O).filter(([k]) => k !== 'smilemask').map(([, o]) => o.full || o.gems || 0)); assert.ok(O.smilemask.gems > top, 'the smiling mask is the dearest outfit in the shop (user, 22 Dec)'); }
+{ const O = D.OUTFITS, top = Math.max(...Object.entries(O).filter(([k]) => k !== 'smilemask').map(([, o]) => o.full || o.gems || 0)); assert.ok(O.smilemask.gems > top, 'the smiling mask is the dearest outfit in the shop (user, 22 Dec)'); assert.deepStrictEqual(Object.keys(O).filter(k => O[k].rar), ['smilemask'], 'and the only one ranked above ตำนาน'); }
 // the sure prize: 59 greys, then gold; the count starts again after it
 { const g = GC.state(), grey = n => n - 1, r = GC.pull(g, 59, none, grey, 1); assert.ok(r.every(x => x.c === 0)); assert.strictEqual(g.p, 59);
   const s = GC.pull(g, 1, none, () => 0, 2); assert.strictEqual(s[0].c, 3, 'the 60th is gold'); assert.strictEqual(g.p, 0); assert.strictEqual(g.n, 60); assert.strictEqual(g.h.length, 30); assert.deepStrictEqual(g.h[0], [2, GC.GOLD[0].k, 1, 0]); }

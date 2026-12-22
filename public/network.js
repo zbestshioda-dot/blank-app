@@ -70,7 +70,8 @@ function handle(m) {
       chatLog.length = 0; m.chat.forEach(c => chatLog.push(c)); setTimeout(() => paintChatBox(), 0);
       { let tutDone = false; try { tutDone = !!localStorage.getItem('lt_tut2'); } catch { } tutPending = !!(m.isNew || !tutDone); }
       $('#topupBtn').classList.remove('hidden'); $('#topupBtn').onclick = () => { FX.play('click'); openPanel({ kind: 'gems' }); }; $('#passBtn').onclick = () => FN.openPass(); $('#meGems').onclick = e => { e.stopPropagation(); FX.play('click'); openPanel({ kind: 'gems' }); };
-      if (tutPending) setTimeout(() => { if (!me) return; if (coachOn()) { tutPending = false; return; } m.isNew ? showStory(0) : endTut(); }, 400);   // 🧭 coach players: the coach (coach.js) replaces the story + tutorial   // 📖 brand-new characters get the opening story first
+      if (m.isNew) { const go = () => me && !LD.on ? nsLife() : setTimeout(go, 30); go(); }   // 🎬 a brand-new character: the opening goes on under the loading screen (public/newscene.js)
+      else if (tutPending) setTimeout(() => { if (!me) return; if (coachOn()) { tutPending = false; return; } endTut(); }, 400);
       else if (!creds?.guest) { setTimeout(() => { if (!me || panel || dlgQ || msQ) return; const prevN = localStorage.getItem('lt_news'); checkNews(); if (prevN === NEWS[0]?.v) { setTimeout(() => { if (!panel && !dlgQ && !msQ) { if (m.pay?.on && !payBackRef) payBanner(); else lkBanner(); } }, 2200); } }, 1100); } setTimeout(() => { send({ t: 'ms', a: 'view' }); send({ t: 'coop' }); send({ t: 'folks' }); send({ t: 'xtra' }); if (nbActive() && G.nbSteps && $('#tut').classList.contains('hidden') && !panel) nbAutoGuide(); }, 1500);   // 📕 know the main-story step so townsfolk can offer it
       if (payBackRef) { const r = payBackRef; payBackRef = ''; setTimeout(() => { send({ t: 'pay', op: 'check', ref: r }); payOpenRef = r; openPanel({ kind: 'topup' }); }, 1200); }
       break;

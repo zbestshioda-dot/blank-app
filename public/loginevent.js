@@ -259,7 +259,7 @@ const FN = {
   guide(m) { closePanel(); setGuide(m.key, false, true); },
   resignAsk() { resignAsk(); },
   guidePt(m) { closePanel(); guide = { x: m.x, y: m.y, area: m.area, label: m.label }; toast(`นำทางไป ${m.label}`, '📍'); paintNav(); placeLog(); },
-  tut() { closePanel(); showTut(0, true); },
+  tut() { closePanel(); nsHow(true); },
   map() { closePanel(); openMap(); },
   logout() { localStorage.removeItem('lt_creds'); wantLogin = false; location.reload(); },
   fs(m) { closePanel(); screenMode(m.mode); },

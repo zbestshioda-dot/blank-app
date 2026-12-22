@@ -46,7 +46,7 @@ const musicTracks = ['login', 'morning', 'atlas', 'evening', 'piano', 'haunt', '
 function bgmTick() {
   const ac = FX.ctx(); if (!ac || ac.state !== 'running') return;
   const inGame = !!(G && me), m = inGame && P.get(myId), room = m && roomOf(m.x, m.y);
-  const intro = !!$('#introOv video'), haunted = inGame && hgIn();
+  const intro = NS.on && NS.L?.[NS.i].fx === 'wake', haunted = inGame && hgIn();
   const slot = inGame ? townTrack(hourNow()) : 'login';
   const levels = {}; let pending;
   if (!intro && FX.opts.vol > 0 && FX.opts.music) {

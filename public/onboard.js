@@ -53,7 +53,7 @@ function obTick() {
   // the goal line: one line, top centre, below the stats card once that shows
   const label = me.ob.id === 'fish' && near?.id === 'water' ? 'กดปุ่มใหญ่ เหวี่ยงเบ็ด' : OB_LABELS[me.ob.id] || me.ob.text;
   const t = obEl('obTrack', 'button'), txt = `${me.ob.s + 1}/${me.ob.n} ${tr(label || '')}`;
-  if (t.dataset.k !== txt) { t.dataset.k = txt; t.innerHTML = `<i>🎯</i><span>${esc(txt)}</span>`; t.onclick = obPoint; }
+  if (t.dataset.k !== txt) { t.dataset.k = txt; t.innerHTML = `<i>🎯</i><span>${esc(txt).replace(/(\d) (?=LC\b)/g, '$1&nbsp;').split(' ').map(w => `<span>${w}</span>`).join(' ')}</span>`; t.onclick = obPoint; }
   const card = $('#card'), cr = L >= 1 && obVis(card) ? card.getBoundingClientRect() : null;
   let top = cr && cr.right > innerWidth * .3 ? Math.round(cr.bottom + 6) : 8;
   const busy = obBusy();

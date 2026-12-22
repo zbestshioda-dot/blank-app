@@ -30,6 +30,7 @@ function frame(t) {
   mdtS += (dt - mdtS) * .2; const mdt = Math.min(dt, mdtS * 1.35 + .004);
   if (!G || !me) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#14181d'; ctx.fillRect(0, 0, cv.width, cv.height); return; }
   if (RUN && !RUN.over && !document.getElementById('runWin')?.classList.contains('hidden')) return;   // the trash run covers the screen: don't draw the town under it (phones lagged)
+  if (NS.on && NS.L && t - NS.from > 2500) return;   // 🎬 the opening covers it too (2.5 s of drawing first, and again from "how to play" on: the town is ready when it shows)
   const m = P.get(myId);
   if (m) {
     let dx = (keys['d'] || keys['arrowright'] ? 1 : 0) - (keys['a'] || keys['arrowleft'] ? 1 : 0);

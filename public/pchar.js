@@ -164,7 +164,7 @@ const ofName = o => o ? (me?.gender === 'f' && o.nf ? o.nf : o.name) : '';
 // 🎨 furniture grade by comfort ⭐ (same 5 colours as pet/fish rarity)
 const FGRADE = ['', 'ธรรมดา', 'ดี', 'ดีมาก', 'หรู', 'หรูหรา'];
 // 👗 outfit rarity by price (💎 outfits are epic/legendary)
-const ofGrade = o => !o.price && !o.gems ? 3 : o.gems ? (o.gems >= 250 ? 5 : 4) : o.price >= 250000 ? 5 : o.price >= 150000 ? 4 : o.price >= 100000 ? 3 : o.price >= 50000 ? 2 : 1;
+const ofGrade = o => o.rar ? o.rar : !o.price && !o.gems ? 3 : o.gems ? (o.gems >= 250 ? 5 : 4) : o.price >= 250000 ? 5 : o.price >= 150000 ? 4 : o.price >= 100000 ? 3 : o.price >= 50000 ? 2 : 1;
 const furnGrade = f => { const c = f.comfort || 0; return c >= 6 ? 5 : c >= 4 ? 4 : c >= 2 ? 3 : c >= 1 ? 2 : 1; };
 const WALK = { front: ['down0', 'down1', 'down0', 'down2'], back: ['up0', 'up1', 'up0', 'up1'], side: ['left0', 'left1', 'left0', 'left2'] };
 // admin cloak aura: a pulsing dark-violet glow behind the body, sparks orbiting around it (front half drawn over the sprite)

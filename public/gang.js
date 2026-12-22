@@ -1196,7 +1196,7 @@ function renderPanel(p) {
         🍱 <b>ตุนอาหาร</b>: ซื้อใส่กระเป๋าที่ร้านอาหาร แล้วกด "ใช้" ในกระเป๋าตอนหิว<br>
         👥 <b>เพื่อน</b>: คุยกับคนอื่นแล้ว "📱 ขอเบอร์" (ปฏิเสธ 2 ครั้ง ต้องรอ 10 นาที) · ดูเพื่อนที่ออนไลน์ที่เมนู 👥<br>
         💤 ไม่ได้แตะจอ 2 นาที จะขึ้นว่า "ไม่อยู่"</div>
-        <div class="grid2" style="margin-top:8px">${B('📖 ดูบทช่วยสอน', { fn: 'tut' })}${B('🗺️ เปิดแผนที่', { fn: 'map' })}</div>`;
+        <div class="grid2" style="margin-top:8px">${B('🎬 สอนเล่น', { fn: 'tut' })}${B('🗺️ เปิดแผนที่', { fn: 'map' })}</div>`;
     case 'fbprof': {   // 📘 a post writer's profile from the lifebook feed (works when they're offline too)
       const inf = fbInfo.get(p.iid), back = B('← กลับฟีด', { fn: 'social', k: 'ideas' });
       if (!inf) return `${back}<div class="sub">กำลังโหลด...</div>`;
@@ -1400,7 +1400,7 @@ function renderPanel(p) {
     case 'settings': {   // ⚙️ two cards: switches (pill toggles) on the left, account & links on the right
       const fsOn = !!document.fullscreenElement, canFs = !!document.documentElement.requestFullscreen;
       const tg = (label, on, m, sub = '') => `<div class="srow"><span><b>${label}</b>${sub ? `<small>${sub}</small>` : ''}</span>${B(on ? 'เปิด' : 'ปิด', m, 'tgl' + (on ? ' on' : ''))}</div>`;
-      return `<h2>⚙️ ตั้งค่าเกม</h2><div style="text-align:center;margin:-2px 0 8px">${B('❓ ปุ่มต่างๆ ทำอะไร', { fn: 'obHelp' })}</div><div class="sgrid"><div class="scard">
+      return `<h2>⚙️ ตั้งค่าเกม</h2><div style="text-align:center;margin:-2px 0 8px">${B('🎬 สอนเล่น', { fn: 'tut' })} ${B('❓ ปุ่มต่างๆ ทำอะไร', { fn: 'obHelp' })}</div><div class="sgrid"><div class="scard">
         <details class="prefGroup"><summary>${window.LT_LANG === 'en' ? 'Audio & alerts' : 'เสียงและการแจ้งเตือน'}</summary>
         ${tg('🎵 ดนตรีประกอบ', FX.opts.music, { fn: 'toggle', k: 'music' })}${tg('🔋 ประหยัดเสียง', FX.opts.liteAudio, { fn: 'toggle', k: 'liteAudio' }, 'ลดจำนวนเสียงซ้อนและหน่วยความจำที่ใช้')}${tg('🌿 เสียงธรรมชาติ', FX.opts.ambience, { fn: 'toggle', k: 'ambience' })}${tg('🔊 เสียงประกอบ', FX.opts.sfx, { fn: 'toggle', k: 'sfx' })}${TTS_ON ? tg('🗣️ เสียงพูดอัตโนมัติ', FX.opts.voice, { fn: 'toggle', k: 'voice' }, 'คุยกับ NPC แล้วพูดเอง') : ''}
         <div class="srow"><span><b>🎚️ ระดับเสียง</b><small id="volLbl">${Math.round((FX.opts.vol ?? 0.9) * 100)}%</small></span><input id="volRange" type="range" min="0" max="100" value="${Math.round((FX.opts.vol ?? 0.9) * 100)}" style="width:120px;accent-color:#e9a92c"></div>

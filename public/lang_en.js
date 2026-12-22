@@ -2456,18 +2456,18 @@ Object.assign(window.LT_EN, {
 "(บัญชีเก่าที่เป็นภาษาไทยยังเข้าได้)":"(Old Thai-language accounts can still log in)",
 "ตั้งชื่อตัวละครก่อน (2-16 ตัว)":"Name your character first (2-16 characters)",
 "ข้าม ⏭":"Skip ⏭",
-"...ติ๊ด ...ติ๊ด":"...beep ...beep",
-"เสียงเครื่องวัดชีพจรดังแผ่วๆ เพดานสีขาว กลิ่นยาฉุนจมูก":"A heart monitor beeps softly. White ceiling, sharp smell of medicine",
-"ลืมตาขึ้นมา... ที่นี่คือ":"You open your eyes... This is",
+
+
+
 "อ๊ะ! ฟื้นแล้ว! ดีใจจังเลย~":"Oh! You're awake! So glad~",
 "พี่ชื่อ":"I'm",
 "ฟ้า":"Fah",
 "คอยดูแลคนมาใหม่ของเมืองนี้จ้า":"I look after newcomers to this town!",
 "รถเมล์ที่น้องนั่งมาเสียหลักข้างทางหน้าเมือง":"The bus you were on lost control just outside town",
 "โชคดีมากที่ปลอดภัย หมอบอกแค่ฟกช้ำนิดหน่อย":"Lucky you're safe! The doctor says just a few bruises",
-"ว่าแต่...น้องชื่ออะไรเหรอจ๊ะ?":"So... what's your name?",
+
 "ส่องกระจกดูหน้าตาตัวเองหน่อยไหม?":"Want to check yourself out in the mirror?",
-"✏️ บอกชื่อพี่ฟ้า":"✏️ Tell Fah your name",
+
 "💡 มือใหม่ซื้อเบ็ดกับน้าเล็กไปตกปลาขาย หาเงินง่ายที่สุด":"💡 Newbies: buy a rod from Uncle Lek and sell fish, the easiest way to earn",
 "🛕 วัดอยู่บนสนามหญ้าใต้บ่อน้ำกลางเมือง ไหว้พระได้พรรายได้ +5%":"🛕 The temple is on the lawn below the central pond. Pray to get +5% income",
 "🎡 สวนสนุกเล่นเครื่องเล่นแล้วพลังงานกับความสุขเพิ่ม":"🎡 Ride the amusement park rides to boost energy and happiness",
@@ -5994,7 +5994,7 @@ Object.assign(window.LT_EN, {
 "(ปฏิเสธ 2 ครั้ง ต้องรอ 10 นาที) · ดูเพื่อนที่ออนไลน์ที่เมนู 👥":"(declined 2 times = wait 10 minutes) · see online friends in the 👥 menu",
 "💤 ไม่ได้แตะจอ 2 นาที จะขึ้นว่า":"💤 No screen touch for 2 minutes shows",
 "ไม่อยู่":"Away",
-"📖 ดูบทช่วยสอน":"📖 View tutorial",
+
 "🗺️ เปิดแผนที่":"🗺️ Open map",
 "← กลับฟีด":"← Back to feed",
 "⚪ ออฟไลน์":"⚪ Offline",
@@ -6341,30 +6341,30 @@ Object.assign(window.LT_EN, {
 "ที่วงสีส้ม":"At the orange circle",
 "🗺️ สถานที่ & NPC":"🗺️ Places & NPCs",
 "ไม่มีจุดในแผนที่นี้":"No spots on this map",
-"ตัวคุณคือตัวละครที่มีป้ายชื่อ":"You are the character with the name tag",
+
 "สีเหลือง":"Yellow",
-"คนอื่นในเมืองเป็นผู้เล่นจริงทั้งนั้น ทักทายกันได้เลย!":"Everyone else in town is a real player, say hi!",
+
 "มือถือ:":"Mobile:",
-"แตะจอยสติ๊กมุมซ้ายล่างแล้วลากนิ้ว":"touch the joystick at bottom left and drag",
-"(หรือแตะพื้นที่อยากไป)":"(or tap where you want to go)",
+
+
 "คอม: ปุ่ม":"PC: keys",
-"หรือลูกศร · ใช้งาน/เข้าประตู:":"or arrows · interact/enter doors:",
-"ปุ่มกลมสีแดง":"round red button",
+
+
 "(คอม: E)":"(PC: E)",
-"ทำตามรายการ":"Follow the checklist",
-"มุมซ้ายบน: ซื้อเบ็ด → ตกปลา → ขาย =":"top left: buy a rod → fish → sell =",
+
+
 "เงินก้อนแรก":"your first money",
-"→ ซื้อของ → ทักทายเพื่อน":"→ buy things → greet a friend",
-"ทุกข้อได้รางวัลทันที ครบได้ 🥚":"Every step gives an instant reward. Finish all for a 🥚",
-"· แตะแต่ละข้อ ตัวละครจะเดินไปเอง":"· tap any step and your character walks there on its own",
+
+
+
 "แตะ":"Tap the",
 "แผนที่เล็ก":"minimap",
-"มุมขวาบน แล้วแตะสถานที่ จะมี":"at top right, then tap a place to get a",
+
 "ลูกศรสีเหลือง":"yellow arrow",
-"พาไป · หางานทำได้กับ NPC เจ้าหน้าที่ 💬 ตามร้านต่างๆ":"guiding you · find jobs from staff NPCs 💬 at the shops",
+
 "นะ":"okay?",
 "ใครหลงมาที่นี่ได้เริ่มชีวิตใหม่ทุกคน":"Everyone who wanders here gets to start a new life.",
-"หมอบอกว่าน้องกระแทกหัว เลย":"The doctor said you hit your head, so",
+
 "จำอะไรไม่ค่อยได้":"you don't remember much.",
 "ไม่ต้องห่วงนะ":"Don't worry,",
 "ในกระเป๋ามีเงิน":"your bag has money",
@@ -6373,26 +6373,26 @@ Object.assign(window.LT_EN, {
 "ที่ลับ 5 แห่ง":"5 secret places",
 "ในเมือง":"in town",
 "จะรู้ความจริงว่าตัวเองมาที่นี่ได้ยังไง...":"will learn the truth about how they got here...",
-"ก่อนอื่นต้องมีเงินกินข้าว! พี่พามาส่ง":"First, you need money for food! I brought you to the",
+
 "ริมทะเลสาบ":"lakeside",
-"แล้วนะ นี่":". Here's a",
+
 "เบ็ด":"fishing rod",
-"ให้ยืม 🎣":"to borrow 🎣",
+
 "เห็น":"Do you see",
-"เงาปลาเรืองแสง":"a glowing fish shadow",
-"ตรงหน้าไหม? กดปุ่มใหญ่เหวี่ยงเบ็ดเลย!":"in front of you? Tap the big button to cast!",
-"สงสัยอะไร พี่ยืน":"Any questions, I'm standing",
-"ข้างน้ำพุกลางเมือง":"by the town fountain",
-"มาถามได้ตลอดเลย!":", come ask anytime!",
-"ตัวคุณคือคนที่มีป้ายชื่อ":"You're the one with the name tag",
-"เบ็ดในมือ":"Rod in hand",
-"แล้ว! เห็น":"now! See",
-"ในน้ำตรงหน้าไหม?":"in the water ahead?",
+
+
+
+
+
+
+
+
+
 "กดปุ่มใหญ่":"Tap the big button",
 "🎣 เหวี่ยงเบ็ด":"🎣 Cast",
 "ได้เลย":"Sure",
-"🎣 เริ่มตกปลาเลย!":"🎣 Start fishing!",
-"🚀 เริ่มเลย! (พาไปซื้อเบ็ด)":"🚀 Let's go! (take me to buy a rod)",
+
+
 "🗺️ แผนที่":"🗺️ Map",
 "📱 มือถือ":"📱 Phone",
 "⋯ เพิ่มเติม":"⋯ More",
@@ -17342,4 +17342,32 @@ Object.assign(window.LT_EN, {
 "เติมครั้งแรก แถมเพิ่ม {}%":"First top-up: {0}% extra",
 "แค่ ฿{} ดูเลย":"Only ฿{0}, have a look",
 "มีตั๋วฟรี {} ใบ":"Free tickets: {0}",
+"เหนือตำนาน":"Mythic",
+"สงสัยอะไร ถามพี่ได้นะ":"Questions? Just ask me",
+"ติ๊ด... ติ๊ด... กลิ่นยาฉุนจมูก ลืมตาขึ้นมา ที่นี่คือ*โรงพยาบาล*":"Beep... beep... The smell of medicine. You open your eyes. You are in a *hospital*",
+"อ๊ะ! ฟื้นแล้ว! ดีใจจังเลย~ พี่ชื่อ*ฟ้า* คอยดูแลคนมาใหม่ของเมืองนี้จ้า":"Oh! You're awake! I'm so glad~ I'm *Fah*. I look after everyone who is new in town",
+"รถเมล์ที่น้องนั่งมาเสียหลักข้างทางหน้าเมือง โชคดีมากที่ปลอดภัย หมอบอกแค่ฟกช้ำนิดหน่อย":"Your bus ran off the road just outside town. So lucky you're safe! The doctor says it's only a few bruises",
+"ว่าแต่... น้องชื่ออะไรเหรอจ๊ะ? ส่องกระจกดูหน้าตาตัวเองหน่อยไหม?":"By the way... what's your name, dear? Want to take a look in the mirror?",
+"ส่องกระจก ▶":"Look ▶",
+"*{}* ชื่อเพราะจัง! ยินดีต้อนรับสู่ Lifetown ชีวิตนี้เลือกได้ ใครหลงมาที่นี่ได้เริ่มชีวิตใหม่ทุกคน":"*{0}*, what a lovely name! Welcome to Lifetown. Everyone who ends up here gets to start a new life",
+"น้องกระแทกหัว เลยจำอะไรไม่ค่อยได้ ไม่ต้องห่วงนะ ในกระเป๋ามีเงิน *{}* กับขนมปัง พอตั้งตัวได้":"You hit your head, so things are a bit foggy. Don't worry, there's *{0}* and some bread in your bag. Enough to get going",
+"เขาลือกันว่าใครเจอ*ที่ลับ 5 แห่ง*ในเมือง จะรู้ความจริงว่าตัวเองมาที่นี่ได้ยังไง...":"They say whoever finds the *5 secret places* in town learns the truth about how they got here...",
+"ติ๊ด":"beep",
+"ลากจอย หรือแตะพื้นที่อยากไป":"Drag the stick, or tap where you want to go",
+"กด WASD หรือคลิกพื้นที่อยากไป":"Press WASD, or click where you want to go",
+"ปุ่มใหญ่ ทำทุกอย่าง":"One big button",
+"ปุ่ม E ทำทุกอย่าง":"E does everything",
+"เดินเข้าใกล้แล้วกด: คุย เข้าร้าน ตกปลา":"Walk up close, press it: talk, shop, fish",
+"เดินเข้าใกล้แล้วกด E: คุย เข้าร้าน ตกปลา":"Walk up close, press E: talk, shop, fish",
+"หาเงินก้อนแรก":"Your first money",
+"ตกปลา เอาไปขาย แล้วค่อยเลือกอาชีพ":"Catch fish, sell them, then pick a job",
+"แตะแผนที่ เลือกร้าน ลูกศรพาไปเอง":"Tap the map, pick a place, follow the arrow",
+"ไม่รู้จะไปไหน":"Not sure where to go?",
+"แตะป้ายบนจอ เดินไปให้เอง":"Tap the sign on top, you walk there by yourself",
+"จำแค่ 4 อย่าง ก็เล่นได้แล้วจ้า":"Just 4 things and you're ready to play",
+"ดูฉากเปิดเรื่อง":"Watch the opening",
+"ไปจัตุรัสกันเลย!":"Off to the square!",
+"1/5 ไปหาลุงจุก":"1/5 Go see Uncle Juk",
+"🎬 สอนเล่น":"🎬 How to play",
+"🎬 สอนเล่นหน่อย":"🎬 Show me how to play",
 });
