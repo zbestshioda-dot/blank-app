@@ -648,7 +648,7 @@ function drawPlayer(p, X, Y, t) {
     ctx.fill();
     ctx.restore();
   }
-  if (p.mayo && !fo && !lying && !p._disg) drawMayorFx(px, py, H, performance.now(), RV ? (view === 'side' ? 1.25 : .8) : 0);   // 🏛️ the elected mayor: gold ring + gold flames
+  if (p.mayo && !p.fl && !fo && !lying && !p._disg) drawMayorFx(px, py, H, performance.now(), RV ? (view === 'side' ? 1.25 : .8) : 0);   // 🏛️ the elected mayor: gold ring + gold flames
   const fk = fo && fo.s.k, fcol = fo && (fo.car || RIDE_COL[(+String(p.fn).split(':')[1] || 0) % RIDE_COL.length]);
   if (fo && (fk === 'ferris' || fk === 'coaster' || fk === 'bumper' || fk === 'carousel')) drawSeatProp(fk, px, py + (fk === 'carousel' ? 0 : TS * .1), fk === 'coaster' ? '#ffd45e' : fcol, fo);
   if (RV) {
@@ -675,7 +675,7 @@ function drawPlayer(p, X, Y, t) {
   if (fo) drawSeatFront(fk, px, py + (fk === 'carousel' ? 0 : TS * .1), fk === 'coaster' ? '#ffd45e' : fcol, fo);
   if (aura) drawAura(px, py, H, now0, true, gold);
   if (p.of === 'winter' && !lying && !fo) winterSnow(px, py, H, now0, +p.id || 0);   // ❄️ knit winter outfit: snow falls around the wearer
-  if (p.mayo && !fo && !lying && !p._disg) drawMayorFx(px, py, H, now0, 0, true);   // 🏛️ the front flames over the body
+  if (p.mayo && !p.fl && !fo && !lying && !p._disg) drawMayorFx(px, py, H, now0, 0, true);   // 🏛️ the front flames over the body
   if ((p.of === 'alien' || p.of === 'alien2') && !p.crowd && !lying && !sitting && !fo && view !== 'back') eyeBeams(px, py - bob, H, now0 + (+p.id || 0) * 977, view === 'side' ? (dir === 'left' ? -1 : 1) : 0, p.of === 'alien' ? 112 : 282);
   if (!lying && !sitting && !fo) { drawFTool(p, px, py, H, dir); drawHeld(p, px, py, H, dir, view); faPost(p, faR, px, py, H); }
   const umb = !lying && !fo && wd?.ev?.id === 'rain' && (p.id === myId ? (me?.inv?.umbrella || 0) > 0 : p.um) && !roomOf(p.x, p.y);
