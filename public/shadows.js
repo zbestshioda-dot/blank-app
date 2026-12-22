@@ -26,7 +26,7 @@ addEventListener('pagehide', () => { try { ws?.close(); } catch { } });   // tab
 addEventListener('pageshow', e => { if (e.persisted) { gfxRecover(); if (wantLogin && (!ws || ws.readyState > 1)) connect(); } });
 cv.addEventListener('contextrestored', gfxRecover);
 const FLAT = /^(f_rug|flowerbed|fl_|g_|pond|grass_tuft|manhole|puddle|tuft)/;
-const GROUND_PROP = /^(manhole|puddle|tuft|grass_tuft|rp_mud|w_lotus2?|w_krathong|w_lantern)$/;
+const GROUND_PROP = /^(manhole|puddle|tuft|grass_tuft|rp_mud|w_lotus2?|w_krathong|w_lantern|d_(shells|swan|rowboat|longtail))$/;
 function drawCastShadows(ents, X, Y, night) {
   if (!atlasImg) return;
   const day = 1 - night / 0.55; if (day < 0.05) return;

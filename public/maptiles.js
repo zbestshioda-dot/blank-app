@@ -252,20 +252,26 @@ const depthCache = new Map(); let drawArea = null;
 // 🌊 water: one pixel per tile (colour by depth), stretched with smoothing = shallow-to-deep blends smoothly instead of
 // square steps. Built once per area; land pixels hold the shallow colour so the shore side is the lightest.
 const inTXA = (tx, ty) => { if (TXA === undefined) TXA = G.areas?.find(a => a.id === 'toxic') || null; return !!TXA && tx >= TXA.x && ty >= TXA.y && tx < TXA.x + TXA.w && ty < TXA.y + TXA.h; };
-let WCV = null;
+let WCV = null; const WP = 24;   // WP: how many tiles of open sea the picture carries on past every edge of the map, deeper and deeper
 function waterCv(A) {
   if (WCV?.id === A.id) return WCV.c;
-  const c = document.createElement('canvas'); c.width = A.w; c.height = A.h;
-  const g = c.getContext('2d'), d = g.createImageData(A.w, A.h), P = [[96, 190, 232], [74, 166, 222], [60, 146, 212], [50, 128, 198], [42, 112, 184]];
-  for (let y = 0; y < A.h; y++) for (let x = 0; x < A.w; x++) { const tx = x + A.x, ty = y + A.y, col = G.map.tiles[ty]?.[tx] === 'w' || G.map.tiles[ty]?.[tx] === 'p' && projWalk(tx, ty) ? P[waterDepth(tx, ty)] : [128, 208, 238], i = (y * A.w + x) * 4; d.data[i] = col[0]; d.data[i + 1] = col[1]; d.data[i + 2] = col[2]; d.data[i + 3] = 255; }
+  const c = document.createElement('canvas'); const W = c.width = A.w + 2 * WP, H = c.height = A.h + 2 * WP;
+  const g = c.getContext('2d'), d = g.createImageData(W, H), P = [[96, 190, 232], [74, 166, 222], [60, 146, 212], [50, 128, 198], [42, 112, 184]];
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const X = x - WP, Y = y - WP, x1 = clamp(X, 0, A.w - 1), y1 = clamp(Y, 0, A.h - 1), tx = x1 + A.x, ty = y1 + A.y, off = Math.max(Math.abs(X - x1), Math.abs(Y - y1)), col = G.map.tiles[ty]?.[tx] === 'w' || G.map.tiles[ty]?.[tx] === 'p' && projWalk(tx, ty) ? P[Math.min(4, waterDepth(tx, ty) + off)] : [128, 208, 238], i = (y * W + x) * 4; d.data[i] = col[0]; d.data[i + 1] = col[1]; d.data[i + 2] = col[2]; d.data[i + 3] = 255; }
   g.putImageData(d, 0, 0); WCV = { id: A.id, c }; return c;
 }
 // paint the smooth water for tiles [tx0..tx1) x [ty0..ty1) at (px, py) (one tile of margin so the blend has no seams)
 function waterPaint(A, tx0, ty0, tx1, ty1, px, py) {
   const ax = Math.max(A.x, tx0 - 1), ay = Math.max(A.y, ty0 - 1), bx = Math.min(A.x + A.w, tx1 + 1), by = Math.min(A.y + A.h, ty1 + 1); if (bx <= ax || by <= ay) return;
   const sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = true;
-  ctx.drawImage(waterCv(A), ax - A.x, ay - A.y, bx - ax, by - ay, px + (ax - tx0) * TS, py + (ay - ty0) * TS, (bx - ax) * TS, (by - ay) * TS);
+  ctx.drawImage(waterCv(A), ax - A.x + WP, ay - A.y + WP, bx - ax, by - ay, px + (ax - tx0) * TS, py + (ay - ty0) * TS, (bx - ax) * TS, (by - ay) * TS);
   ctx.imageSmoothingEnabled = sm;
+}
+// the open sea past the map's edge (its land comes with the ground pieces, laid over this)
+function waterPast(A, x0, y0, x1, y1, X, Y) {
+  if (x0 >= A.x && y0 >= A.y && x1 <= A.x + A.w && y1 <= A.y + A.h) return;
+  const ax = Math.max(A.x - WP, x0), ay = Math.max(A.y - WP, y0), bx = Math.min(A.x + A.w + WP, x1), by = Math.min(A.y + A.h + WP, y1); ctx.imageSmoothingEnabled = true;
+  if (bx > ax && by > ay) ctx.drawImage(waterCv(A), ax - A.x + WP, ay - A.y + WP, bx - ax, by - ay, ax * TS + X, ay * TS + Y, (bx - ax) * TS, (by - ay) * TS);
 }
 function waterLayer(A, x0, y0, x1, y1, X, Y, tm) {
   let any = false; for (let ty = y0; ty <= y1 && !any; ty++) for (let tx = x0; tx <= x1; tx++) if (G.map.tiles[ty][tx] === 'w') { any = true; break; }
@@ -349,7 +355,7 @@ function groundChunk(A, cx, cy) {
     if (A.kind !== 'room' && (tx0 < A.x || ty0 < A.y || tx0 + GCH > A.x + A.w || ty0 + GCH > A.y + A.h))   // past the map's edge: the edge's land carries on (its sea stays live, drawn under the piece)
       for (let ty = ty0; ty < ty0 + GCH; ty++) for (let tx = tx0; tx < tx0 + GCH; tx++) {
         if (tx >= A.x && tx < A.x + A.w && ty >= A.y && ty < A.y + A.h) continue;
-        const ch = G.map.tiles[clamp(ty, A.y + 1, A.y + A.h - 2)][clamp(tx, A.x + 1, A.x + A.w - 2)];
+        const ch = G.map.tiles[clamp(ty, A.y, A.y + A.h - 1)][clamp(tx, A.x, A.x + A.w - 1)] === 'w' ? 'w' : G.map.tiles[clamp(ty, A.y + 1, A.y + A.h - 2)][clamp(tx, A.x + 1, A.x + A.w - 2)];
         if (ch !== 'w' && !(ch !== 's' && A.kind === 'map' && !A.yard && !A.gyard && tex('g_cliff', tx, ty, (tx - tx0) * TS, (ty - ty0) * TS))) drawTile(ch === 's' ? 's' : '.', tx, ty, (tx - tx0) * TS, (ty - ty0) * TS, 0);   // 🪨 past the map's edge: rock cliffs (12 Dec)
       }
     let wet = false; for (let ty = Math.max(ty0, A.y); ty < ty1 && !wet; ty++) for (let tx = Math.max(tx0, A.x); tx < tx1; tx++) if (G.map.tiles[ty][tx] === 'w') { wet = true; break; }
@@ -413,7 +419,7 @@ const PIER_IMG = new Image(), PIER_C = new Map(); let PIER_M = null;
 fetch('assets/pier.json?v=2').then(r => r.json()).then(m => { PIER_M = m; PIER_IMG.onload = () => { PIER_IMG.ok = 1; PIER_C.clear(); clearGroundCache(); PCACHE.clear(); };   /* phones keep shore tiles in PCACHE too: a pier baked before its art arrived stayed blank (user 21 Dec) */ PIER_IMG.src = 'assets/pier.webp?v=3'; }).catch(() => {});
 // a built town project's walkway (the Soi 13 bridge) is drawn by its own art: piers see water there
 function projWalk(x, y) { for (const d of PROJ?.done || []) for (const r of G.projPlace?.[d.id]?.walk || []) if (x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3]) return true; return false; }
-const pT = (x, y) => { const c = tileAt(x, y); return c === 'p' && projWalk(x, y) ? 'w' : c; };
+const pT = (x, y) => { const c = tileAt(x, y); return c === 'p' && projWalk(x, y) ? 'w' : c === 'o' && G.map.und?.[y]?.[x] === 'p' ? 'p' : c; };   // (planks under something solid, such as the lighthouse, are still the pier)
 function pierRect(tx, ty) {
   let x0 = tx, x1 = tx, y0 = ty, y1 = ty;
   while (pT(x0 - 1, ty) === 'p') x0--; while (pT(x1 + 1, ty) === 'p') x1++;

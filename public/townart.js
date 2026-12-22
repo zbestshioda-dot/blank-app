@@ -1,0 +1,29 @@
+'use strict';
+// 🏘️ small living things of the town (part of game.js, see server/static.js): the market stalls players open, the boats at the piers, the street clock
+const TALL = { d_lighthouse: 7, d_flagpole: 6, d_windpump: 6, d_bamboo: 5 };   // tall things: drawn while their foot is still this many tiles below the screen
+// 🏮 a stall: assets/stalls.webp (tools/cut_town4.py), one frame a theme, 3 tiles wide. The seller stands behind the counter, its name is on the board
+let STALL_IMG = null; const STALL_TH = ['classic', 'gold', 'sakura', 'neon'];
+function drawStall(st, X, Y) {
+  if (!STALL_IMG) { STALL_IMG = new Image(); STALL_IMG.src = 'assets/stalls.webp?v=1'; }
+  const im = STALL_IMG; if (!im.naturalWidth) return;
+  const fw = im.naturalWidth / 4, w = TS * 3, h = w * im.naturalHeight / fw, x = st.x * TS + X, y = (st.y + .5) * TS + Y;
+  ctx.drawImage(im, Math.max(0, STALL_TH.indexOf(st.th)) * fw, 0, fw, im.naturalHeight, Math.round(x - w / 2), Math.round(y - h), Math.round(w), Math.round(h));
+  const t = `${st.sign} (${st.c})`, max = TS * 1.86, f = k => ctx.font = `700 ${Math.round(TS * k)}px Kodchasan,sans-serif`; ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#2f1a0c';
+  f(.27); f(Math.max(.17, Math.min(.27, .27 * max / ctx.measureText(t).width))); ctx.fillText(t, x, y - TS * 2.8, max); ctx.restore();
+}
+// ⛵ a boat tied up at a pier rocks a little, with a ripple round its hull
+const BOATS = { d_swan: 1, d_rowboat: 1, d_longtail: 1 };
+function drawBoat(e, X, Y, t) {
+  const s = atlas?.sprites[e.s]; if (!s) return;
+  const w = s[2] / atlas.tile * TS, b = ECO || FX_LOW || townMotion.matches ? 0 : Math.sin(t / 900 + e.x);
+  ctx.lineWidth = Math.max(1, TS / 28);
+  for (const [k, a] of [[.47, .5], [.56, .22]]) { ctx.strokeStyle = `rgba(255,255,255,${a})`; ctx.beginPath(); ctx.ellipse(e.x * TS + X, (e.y - .22) * TS + Y, w * k + b, TS * (k - .13), 0, .15, Math.PI - .15); ctx.stroke(); }
+  spr(e.s, e.x, e.y + b * .03, X, Y);
+}
+// 🕰️ the street clock on the square shows the town's own time
+function clockHands(e, X, Y) {
+  const x = e.x * TS + X, y = (e.y - 2.34) * TS + Y, r = .34 * TS, h = hourNow();
+  ctx.save(); ctx.strokeStyle = '#2a1d14'; ctx.lineCap = 'round';
+  for (const [a, l, w] of [[h / 12, .5, .06], [h % 1, .78, .04]]) { ctx.lineWidth = Math.max(1.5, w * TS); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.sin(a * Math.PI * 2) * r * l, y - Math.cos(a * Math.PI * 2) * r * l); ctx.stroke(); }
+  ctx.restore();
+}

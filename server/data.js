@@ -16,8 +16,8 @@ const FIELD = { id: 'field', kind: 'zone', in: 'town', name: 'สนามฟุ
 // 🐄 the ranch (ฟาร์มปศุสัตว์) on the old temple lawn under the town pond: a white fence all round (x0..x1, y0..y1 are the fence
 // lines), a wooden gate in the south fence anyone can open or close, three barns along the back and the animals' yards in front
 const RANCH = { x0: 68, y0: 59, x1: 92, y1: 71, gate: [78, 80],
-  barns: [{ k: 'chicken', x: 72.5, label: 'เล้าไก่', icon: '🐔' }, { k: 'pig', x: 80.5, label: 'คอกหมู', icon: '🐷' }, { k: 'cow', x: 88.3, label: 'โรงวัว', icon: '🐄' }],
-  pens: [{ k: 'chicken', n: 8, x0: 69.6, y0: 64.9, x1: 76, y1: 70.3 }, { k: 'pig', n: 4, x0: 77.3, y0: 65.3, x1: 83.8, y1: 70.2 }, { k: 'cow', n: 3, x0: 84.8, y0: 65.4, x1: 90.6, y1: 70.2 }],
+  barns: [{ k: 'chicken', x: 72.5, label: 'เล้าไก่', icon: '🐔' }, { k: 'pig', x: 80, label: 'คอกหมู', icon: '🐷' }, { k: 'cow', x: 88, label: 'โรงวัว', icon: '🐄' }],
+  pens: [{ k: 'chicken', n: 8, x0: 69.6, y0: 64.9, x1: 76, y1: 70.3 }, { k: 'pig', n: 4, x0: 77.3, y0: 65.3, x1: 83.8, y1: 70.2 }, { k: 'cow', n: 3, x0: 84.8, y0: 65.4, x1: 90.6, y1: 69 }],
   // rancher work at each barn: feed (energy), wait `sec`, then collect `n` of `item` (+1 every 4 job levels)
   work: { chicken: { item: 'r_egg', n: 4, sec: 60, feed: 'โปรยข้าวโพดให้ไก่', got: 'เก็บไข่' }, pig: { item: 'r_pork', n: 1, sec: 150, feed: 'เทอาหารลงรางให้หมู', got: 'ได้เนื้อหมู' },
     cow: { item: 'r_milk', n: 3, sec: 90, feed: 'ให้หญ้าแห้งวัว', got: 'รีดนมวัว', extra: ['r_beef', 1] } } };   // extra: a second product from the same barn
@@ -98,7 +98,7 @@ function pathDown(b, toY) { const cx = Math.floor(b.x + b.w / 2); for (let y = b
   wiggle(88, 34, [[0, 1, 6], [-1, 0, 4], [0, 1, 6]]);
   wiggle(51, 16, [[1, 0, 4], [0, 1, 3], [1, 0, 6], [0, 1, 3]]);
   rect(20, 56, 2, 7, 'p'); rect(31, 56, 2, 7, 'p');                 // lake piers
-  rect(96, 60, 10, 2, 'p');                                          // sea pier
+  rect(96, 60, 13, 2, 'p');                                          // sea pier, the lighthouse at its end (server/townplan.js)
   rect(78, 50, 2, 4, 'p');                                           // east park pond pier, off the dirt path's end (user 20 Dec)
   shore(T);
   rect(94, 60, 2, 2, '=');
@@ -1322,21 +1322,21 @@ const PARK_ARCH = { x: 46.5, y: 94.2 };   // over the middle of the walk; its pi
     for (let y = R.y0; y <= R.y1; y++) for (let x = R.x0; x <= R.x1; x++) { clearTree(x, y); if (!'ws'.includes(get(x, y))) set(x, y, '.'); }
     keep(PROPS, q => !(q.x > R.x0 - .6 && q.x < R.x1 + 1.6 && q.y > R.y0 - .2 && q.y < R.y1 + 1.4));
     for (let y = 65; y <= 70; y++) for (let x = rx(72); x <= rx(78); x++) set(x, y, 'm');
-    const art = !!ATLAS.sprites.rf_h, FH = art ? 'rf_h' : 'fence_white', FP = art ? 'rf_post' : 'fence_post';   // tools/add_ranch.py art, else older fences
-    const hf = (a, b, y) => { let x = a; for (; x + 3 <= b + 1; x += 3) prop(FH, x + 1.5, y + .95, false); for (; x <= b; x++) prop(FP, x + .5, y + .95, false); };
-    hf(R.x0, R.x1, R.y0); hf(R.x0, R.gate[0] - 1, R.y1); hf(R.gate[1] + 1, R.x1, R.y1);
-    for (let y = R.y0 + 1; y < R.y1; y++) for (const x of [R.x0, R.x1]) prop(FP, x + .5, y + .95, false);
+    // the fence (tools/cut_town4.py): rf_h = a post and its rails, laid at even steps from post to post; rf_end closes a run; rf_post = the same fence going away
+    const xL = R.x0 + .5, xR = R.x1 + .5, run = (a, b, y) => { const n = Math.ceil((b - a) / 1.47), d = (b - a) / n; for (let i = 0; i < n; i++) prop('rf_h', +(a + .615 + i * d).toFixed(3), y + .95, false); };
+    run(xL, xR, R.y0); run(xL, R.gate[0] + .2, R.y1); run(R.gate[1] + .8, xR, R.y1); for (const y of [R.y0, R.y1]) prop('rf_end', xR, y + .95, false);
+    for (let y = R.y0 + 1; y < R.y1; y++) for (const x of [xL, xR]) prop('rf_post', x, y + .95, false);
     for (let x = R.x0; x <= R.x1; x++) { set(x, R.y0, 'o'); set(x, R.y1, 'o'); }
     for (let y = R.y0; y <= R.y1; y++) { set(R.x0, y, 'o'); set(R.x1, y, 'o'); }
-    if (art) PROPS.push({ s: 'rf_gate', x: R.gate[0] + 1.5, y: R.y1 + .95, rg: 3 }, { s: 'rf_open_l', x: R.gate[0] + .45, y: R.y1 + .95, rg: 4 }, { s: 'rf_open_r', x: R.gate[1] + .55, y: R.y1 + .95, rg: 4 });   // rg 3: shown closed, 4: shown open
-    else PROPS.push({ s: 'gate_wood_l', x: R.gate[0] + .87, y: R.y1 + .95, rg: 1 }, { s: 'gate_wood_r', x: R.gate[1] + .13, y: R.y1 + .95, rg: 2 });
+    PROPS.push({ s: 'rf_gate', x: R.gate[0] + 1.5, y: R.y1 + .95, rg: 3 }, { s: 'rf_open_l', x: R.gate[0] + .45, y: R.y1 + .95, rg: 4 }, { s: 'rf_open_r', x: R.gate[1] + .55, y: R.y1 + .95, rg: 4 });   // rg 3: shown closed, 4: shown open
     STATIONS.push({ id: 'rgate', type: 'rgate', label: 'ประตูฟาร์ม', icon: '🚪', x: R.gate[0] + 1.5, y: R.y1 + .5, r: 1.7, area: 'town' });
-    const BARN = { chicken: 'rb_coop', pig: 'rb_sty', cow: 'rb_barn' };
-    for (const b of R.barns) { prop(ATLAS.sprites[BARN[b.k]] ? BARN[b.k] : 'b_barn', b.x, R.y0 + 4.6, false); rect(Math.floor(b.x - 2), R.y0 + 1, 4, 4, 'o');
+    const BARN = { chicken: ['rb_coop', 3], pig: ['rb_sty', 4], cow: ['rb_barn', 4] };   // picture, tiles across
+    for (const b of R.barns) { const [s1, w] = BARN[b.k]; prop(s1, b.x, R.y0 + 4.6, false); rect(Math.floor(b.x - w / 2), R.y0 + 1, w, 4, 'o');
       STATIONS.push({ id: 'rbarn_' + b.k, type: 'rbarn', k: b.k, label: b.label, icon: b.icon, x: b.x, y: R.y0 + 5.35, r: 1.4, area: 'town' }); }
-    if (art) { for (const [s, x, y] of [['rp_eggs', rx(70.6), 64.9], ['rp_trough', rx(64.9), 67.9], ['rp_bucket', rx(78.4), 64.9], ['rp_milkcan', rx(79.9), 64.9], ['rp_hay', R.x1 - 1, 65.4], ['rp_water', R.x1 - 1.1, 69.4], ['wheelbarrow', rx(64.9), 70.4]]) prop(s, x, y);
-      PROPS.push({ s: 'rp_mud', x: rx(75.4), y: 68.6 }); prop('rp_sign', rx(79.4), 73.1, false); }
-    else for (const [s, x, y] of [['hay', rx(64.9), 65.0], ['hay2', rx(70.4), 64.9], ['barrel', rx(79.9), 64.9], ['hay', R.x1 - 1, 65.0], ['hay2', R.x1 - 1, 70.4], ['wheelbarrow', rx(64.9), 70.4]]) prop(s, x, y);
+    for (const [s1, x, y] of [['rp_eggs', 74.4, 64.2], ['rp_trough', rx(64.9), 67.9], ['rp_bucket', 84.6, 64.8], ['rp_milkcan', 85.4, 64.5], ['rp_hay', R.x1 - 1, 65.4], ['rp_water', R.x1 - 1.1, 68.6], ['wheelbarrow', rx(64.9), 70.4]]) prop(s1, x, y);
+    PROPS.push({ s: 'rp_mud', x: rx(75.4), y: 68.6 }); prop('rp_sign', rx(79.4), 73.1, false); Object.assign(PROPS[PROPS.length - 1], { txt: 'ฟาร์ม|ปศุสัตว์', ty: 1.04 });
+    // between the barns the haystack and the wind pump; a cabbage and a corn bed behind the front fence
+    for (const [s1, x, y, x0, w] of [['d_haystack', 84.3, 63.7, 83, 2], ['d_windpump', 76.3, 64.1, 75, 2], ['d_cabbage', 85.9, 70.85, 85, 2], ['d_corn', 88.8, 70.85, 88, 2]]) { prop(s1, x, y, false); rect(x0, Math.floor(y - .5), w, 1, 'o'); }
     STATIONS.push({ id: 'ranch', type: 'ranch', label: 'สำนักงานฟาร์ม', icon: '🐄', x: rx(70.6), y: 69.9, r: 1.3, area: 'town' }); prop('signpost', rx(70.6), 69.4);
     prop('o_lampball', rx(71.4), 72.6); prop('o_lampball', rx(77.6), 72.6); }
   for (let y = 115; y <= 116; y++) for (let x = 41; x <= 49; x++) { clearTree(x, y); set(x, y, 'k'); }
@@ -1532,7 +1532,6 @@ const NB_SPAWN = { x: 72.2, y: 52.6 };   // 🎣 newcomers start at the lake's e
     put('o_lampball', b.x - .6, y); put('o_lampball', b.x + b.w + .6, y); put('o_flowerbed', b.x + 1, y); put('o_flowerbed', b.x + b.w - 1, y); }
   { const b = BUILDINGS.find(q => q.id === 'bar'); if (b) for (const dx of [-1.6, b.w + 1]) put('o_lantern', b.x + dx, b.y + b.h - .1); }
   // round 7: the whole town dressed up (props only, nothing solid)
-  if (ATLAS.sprites.xb_lighthouse) PROPS.push({ s: 'xb_lighthouse', x: 104.9, y: 61.75, sc: 1.8 });   // the sea pier's end
   const at = id => BUILDINGS.find(q => q.id === id);
   const put2 = (sp, x, y) => '.,'.includes(get(Math.floor(x), Math.floor(y - .5)) || '#') && get(Math.floor(x), Math.floor(y - 1.5)) !== '=' && !PROPS.some(q => Math.hypot(q.x - x, q.y - y) < 1.1) && !STATIONS.some(q => Math.hypot(q.x - x, q.y - y) < 1.5) && PROPS.push({ s: sp, x, y });   // grass or pavement, still never on a path or a station
   for (const id of ['police', 'fire', 'school', 'bank', 'inn']) { const b = at(id); if (b) { put2('o_potpalm', b.x - .8, b.y + b.h + .9); put2('o_potpalm', b.x + b.w + .8, b.y + b.h + .9); } }   // the civic street
@@ -3508,7 +3507,7 @@ require('./tomes').TOMES.forEach((t, n) => { const d = STATIONS.find(s => s.id =
   const want = [...Object.entries(CAREERS).filter(([, c]) => c.where).map(([k, c]) => [k, c.where]), ['fishing', 'fishclub']];
   for (const [key, where] of want) {
     const s = STATIONS.find(x => x.id === where); if (!s) continue;
-    const fixed = { chef: [336.5, 20.4], thug: [s.x + 5.4, s.y + .15], photographer: [46.3, 29.65], beggar: [46.6, 23.4] }[key];   // 📷 Focus: between the square's bench and lamp post · 🥣 Uncle Juk: right of the square's motorbike stand (user-set 17 Dec)   // 😎 Suea: on the pavement, right of Jae Sri (not in the road; the client stacks their name tags)   // Chef Mee: in the middle of the big kitchen's floor (behind the counter the chopping board took the button)
+    const fixed = { chef: [336.5, 20.4], thug: [s.x + 5.4, s.y + .15], photographer: [44.4, 30.5], beggar: [46.6, 23.4] }[key];   // 📷 Focus: on the square's west side, across from the guide · 🥣 Uncle Juk: right of the square's motorbike stand (user-set 17 Dec)   // 😎 Suea: on the pavement, right of Jae Sri (not in the road; the client stacks their name tags)   // Chef Mee: in the middle of the big kitchen's floor (behind the counter the chopping board took the button)
     const ok = fixed || spots.slice(key === 'thug' ? 1 : 0 /* 😎 not on top of Jae Sri */).map(([dx, dy]) => [s.x + dx, s.y + dy]).find(([x, y]) => areaAt(x, y)?.id === s.area && !blocked(x, y, 0.36) && !near(s, x, y)) || [s.x + 1.5, s.y];
     STATIONS.push({ id: 'staff_' + key, type: 'staff', career: key, at: where, label: 'เจ้าหน้าที่', icon: '💬', x: ok[0], y: ok[1], r: 1.3, area: fixed ? areaAt(ok[0], ok[1]).id : s.area });
   }

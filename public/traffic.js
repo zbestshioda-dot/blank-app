@@ -159,7 +159,7 @@ function drawSirens(X, Y) {
 let LP = { src: null, n: -1 };
 function lightProps() {
   const ps = G.props || []; if (LP.src === ps && LP.n === ps.length) return;
-  LP = { src: ps, n: ps.length, lamp: ps.filter(p => /^(lamp|o_lamp|o_lantern)/.test(p.s)), flo: ps.filter(p => p.s === 'w_krathong' || p.s === 'w_lantern'), big: ps.filter(p => p.s === 'xb_lighthouse' || p.neon) };
+  LP = { src: ps, n: ps.length, lamp: ps.filter(p => /^(lamp|o_lamp|o_lantern)/.test(p.s)), flo: ps.filter(p => p.s === 'w_krathong' || p.s === 'w_lantern'), big: ps.filter(p => p.s === 'd_lighthouse' || p.s === 'o_fountain' || p.neon) };
 }
 // Each occupied home dims over 12 game minutes around its own bedtime.
 function windowLight(hour, seed) {
@@ -195,16 +195,17 @@ function drawLights(X, Y, dark, wind = 0) {
     if (fogFx) glowAt(fogI, px, py, dark * fogFx * .55);
   }
   for (const p of LP.flo) if (!(p.until && Date.now() + clockOff >= p.until)) glow(p.x * TS + X, (p.y - .5) * TS + Y, TS * 1.1, '255,190,90', dark * (still ? .9 : .8 + Math.sin(tn / 140 + p.x) * .12));   // candles on the lake
-  for (const p of LP.big) {   // the lighthouse lamp turns slowly, neon signs buzz pink
-    const px = p.x * TS + X, py = (p.y - (p.z || 0) - (p.neon ? .5 : 1.75 * (p.sc || 1))) * TS + Y;
+  for (const p of LP.big) {   // the lighthouse lamp turns slowly, the fountains are lit, neon signs buzz pink
+    const px = p.x * TS + X, py = (p.y - (p.z || 0) - (p.neon ? .5 : 5.2)) * TS + Y;
     if (p.neon) { glow(px, py, TS * 1.6, '255,90,200', dark * (still ? .8 : .7 + Math.sin(tn / 90) * .1)); if (wetFx) wetRefl(px, py + TS * 2.4, '255,90,200', dark * .5); }
+    else if (p.s === 'o_fountain') glow(px, p.y * TS + Y - TS * 1.1 * (p.sc || 1), TS * 2 * (p.sc || 1), '150,205,255', dark * .55);   // lit from in the water
     else glow(px, py, TS * (2.4 + (still ? 0 : Math.sin(tn / 900) * .8)), '255,240,180', dark * 1.1);
   }
   if (drawArea?.id === 'town') {
     // string lights over the town square: bulbs on sagging wires, warm white / pink / blue / green
     const sway = still ? 0 : (.025 + .09 * wind) * Math.sin(tn / 850) - .10 * wind;
     const cols = ['255,236,170', '255,150,200', '150,200,255', '170,255,170'], bI = cols.map(c => glowImg(c, TS * .2));   // small, crisp bulbs (big soft ones read as a blurry haze)
-    for (const [x0, y0, x1, y1] of [[42.5, 24.5, 57.5, 24.5], [42.5, 39.5, 57.5, 39.5]]) {   // (the two crossing strings that made an X over the square: removed, user 18 Dec)
+    for (const [x0, y0, x1, y1] of [[42.5, 24.5, 57.5, 24.5], [42.5, 35.7, 57.5, 35.7]]) {   // (the two crossing strings that made an X over the square: removed, user 18 Dec)
       const margin = 50 + TS * .22;
       if (Math.max(x0, x1) * TS + X < -margin || Math.min(x0, x1) * TS + X > VW + margin ||
           (y1 - 1.3) * TS + Y < -margin || (y0 - 2.2) * TS + Y > VH + margin) continue;

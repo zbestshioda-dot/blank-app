@@ -88,7 +88,7 @@ function openMap(mapId, keepScroll) {
     places.push({ key: s.id, icon: s.icon, label: s.type === 'lot' ? (me.garden?.lot === s.lot ? 'สวนของฉัน' : `สวนว่าง #${s.lot + 1}`) : s.label, sub: s.renov ? '🚧 ปิดปรับปรุงชั่วคราว' : s.type === 'gate' ? 'ทางไปแผนที่อื่น' : s.type === 'pier' ? 'จุดตกปลา' : '', x, y, hl: me.garden?.lot === s.lot, kind: s.type === 'gate' ? 'gate' : 'spot' });
   }
   if (mapId === 'temple') { const s = STN('haunt'); if (s) { const [x, y] = L(s.x, s.y); places.push({ key: 'haunt', icon: '🏚️', label: 'บ้านผีสิง', sub: 'เล่นกับเพื่อน 2–3 คน · หาของทำพิธีแล้วหนีออกมา', x, y, kind: 'spot' }); } }
-  if (mapId === 'town') { const [x, y] = L(50, 32); places.push({ key: 'seatb43.6', icon: '⛲', label: 'จัตุรัสกลางเมือง', sub: 'นั่งเล่น พูดคุย', x, y, kind: 'spot' }); }
+  if (mapId === 'town') { const [x, y] = L(50, 32); places.push({ key: 'seatbSW', icon: '⛲', label: 'จัตุรัสกลางเมือง', sub: 'นั่งเล่น พูดคุย', x, y, kind: 'spot' }); }
   if (mapId === 'town') {   // the south district and the fountain square
     const pin = (key, icon, label, sub, tx, ty, kind = 'spot') => { const [x, y] = L(tx, ty); places.push({ key, icon, label, sub, x, y, kind }); };
     const pa = AREA.park, P0 = G.football?.pitch;

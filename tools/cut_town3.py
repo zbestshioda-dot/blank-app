@@ -2,11 +2,11 @@
 the picture's own outline is peeled off and a 2 px dark-brown line at 48 px a tile goes round it (as in tools/bld_edge.py).
     python3 tools/cut_town3.py football   fb_set.jpg    -> assets/football.webp + .json
     python3 tools/cut_town3.py hq         gang_hq2.jpg  -> assets/gang_hq.webp   (magenta = the gang's colour, its shade kept: hqFrame in public/bigsign.js)
-    python3 tools/cut_town3.py rides      rides_big.jpg -> assets/rides.webp + .json (the pieces it has; the others stay as they are)
+    python3 tools/cut_town3.py rides      rides_big.jpg -> assets/rides.webp + .json (+ rides_small.jpg: horses, cars, cabins, pool things)
 """
 import json, os, sys
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 from scipy import ndimage
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); A = os.path.join(R, 'public', 'assets'); SH = os.path.join(R, 'tools', 'sheets')
 LINE, PX, T = (42, 29, 20), 2, 48   # edge colour, edge width, stored pixels a tile
@@ -124,6 +124,20 @@ def wheel(px):
     m = r < 37; out[m] = px[np.round(cy + y[m]).astype(int), np.round(cx + x[m]).astype(int)]; out[m, 3] = 255
     return out
 
+def seats():
+    """what riders sit in (rides_small.jpg). A coaster car, a cabin and a bumper car also get '<name>_f': the same picture with only what is in front of the rider"""
+    px, _ = lift('rides_small.jpg', 'm'); B = cells(px, 4, 2); out = {}; cut = lambda i: px[B[i][1]:B[i][3], B[i][0]:B[i][2]]
+    for i, n, tw in ((0, 'car_horse', 1.62), (4, 'pool_umbrella', 2), (5, 'pool_ladder', .7), (6, 'pool_ring', .8)): out[n] = piece(px, B[i], tw, thin=i == 0)
+    c = cut(2); one = np.concatenate([c[:, :170], c[:, 342:]], 1); one[213:] = 0; one[213:, 60:120] = c[213:, 52:112]; one[213:, 225:291] = c[213:, 368:434]   # one seat of the two, on one pair of wheels: a rider a car
+    front = {'coaster_car': [[(0, 62), (84, 62), (100, 80), (112, 125), (125, 150), (178, 150), (186, 130), (186, 60), (200, 14), (346, 14), (346, 254), (0, 254)]],
+             'fer_gondola': [[(0, 0), (396, 0), (396, 168), (0, 168)], [(0, 168), (52, 168), (30, 300), (118, 300), (134, 455), (258, 455), (272, 300), (366, 300), (344, 168), (396, 168), (396, 499), (0, 499)]],
+             'bump_car': [[(0, 200), (160, 213), (215, 232), (245, 262), (272, 312), (300, 328), (345, 300), (395, 240), (464, 235), (464, 464), (0, 464)]]}
+    for n, p, tw, sy in (('coaster_car', one, 1.3, 1), ('fer_gondola', cut(1), 1.45, 1.15), ('bump_car', cut(3), 1.4, 1)):
+        h, w, _ = p.shape; q = out[n] = edge(shrink(p, round(tw * T) - 2 * PX, round((tw * T - 2 * PX) * h / w * sy)), thin=n == 'fer_gondola', crop=False)
+        m = Image.new('L', (w * 4, h * 4)); d = ImageDraw.Draw(m); [d.polygon([(x * 4, y * 4) for x, y in f], fill=255) for f in front[n]]; f = np.asarray(q).copy()
+        f[np.asarray(m.resize((q.width - 2 * PX, q.height - 2 * PX), Image.BOX).crop((-PX, -PX, q.width - PX, q.height - PX))) < 128] = 0; out[n + '_f'] = Image.fromarray(f)
+    return out
+
 def rides():
     px, _ = lift('rides_big.jpg', 'm'); B = cells(px, 3, 2); out = {}
     for (n, tw), b in zip([('car_base', 6.6), ('car_roof', 7.2), (None, 0), ('fer_stand', 7.7), ('coaster', 11), ('park_gate', 7.2)], B):
@@ -133,7 +147,7 @@ def rides():
                 q = shrink(p[y0:, x0:x1].copy(), keep, p.shape[0] - y0); p[y0:, x0:x1] = 0; p[y0:, (x0 if x0 < W / 2 else x1 - keep):][:, :keep] = q
         if n: out[n] = piece(px, b, tw, 1.15 if n == 'fer_stand' else 1, thin=n in ('coaster', 'fer_stand'))
     w = wheel(px); out['fer_wheel'] = edge(shrink(w, 7 * T - 2 * PX, 7 * T - 2 * PX), thin=True)
-    for f in os.listdir(os.path.join(SH, 'rides_old')): out[f[:-4]] = Image.open(os.path.join(SH, 'rides_old', f)).convert('RGBA')   # still the older pictures (twice the pixels), until their new sheet comes
+    out.update(seats())
     sh, at = pack(out, 1010); sh.save(os.path.join(A, 'rides.webp'), 'WEBP', quality=92, method=6)
     json.dump({'w': sh.width, 'h': sh.height, 's': at}, open(os.path.join(A, 'rides.json'), 'w'), separators=(',', ':')); print('rides.webp', sh.size, at)
 
