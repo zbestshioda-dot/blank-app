@@ -3,22 +3,25 @@
 const fs = require('fs'), path = require('path');
 const OUT = process.env.UP_OUT, SIZES = process.env.UP_SIZES.split(',');
 const OPEN = {   // where the player is when the notices arrive
-  town: () => { }, window: () => window.__lt.openPanel({ kind: 'quests' }), sheet: () => window.__lt.openPanel({ kind: 'gems' }), map: () => window.__lt.openMap(), talk: () => window.__lt.dialog({ name: 'ลุงจุก', lines: ['สวัสดี วันนี้เป็นยังไงบ้าง'], choices: [{ label: 'สบายดี', fn() { } }, { label: 'ไปก่อนนะ', fn() { } }] }),
+  town: () => { }, closing: () => { window.__lt.openPanel({ kind: 'quests' }); setTimeout(() => window.__lt.closePanel(), 300); },   // they waited behind a window: the view slides back to you as it closes
+  window: () => window.__lt.openPanel({ kind: 'quests' }), sheet: () => window.__lt.openPanel({ kind: 'gems' }), map: () => window.__lt.openMap(), talk: () => window.__lt.dialog({ name: 'ลุงจุก', lines: ['สวัสดี วันนี้เป็นยังไงบ้าง'], choices: [{ label: 'สบายดี', fn() { } }, { label: 'ไปก่อนนะ', fn() { } }] }),
 };
 const FIRE = {   // what arrives together
   notices: () => { const L = window.__lt; L.toast('ได้รับเงินเดือน 1,250 LC จากงานตำรวจวันนี้', '💰'); L.toast('พลังงานไม่พอ พักก่อนนะ', '⚡', false); },
   done: () => { const L = window.__lt; L.kBanner('เลเวลอัป!', 'ตำรวจ Lv.5', 'gold'); L.starPop({ n: 3, pay: 500 }); L.pop.questPop('fish', 'ตกปลา 3 ตัว', 'ขอบใจมากนะลูก ปลาสดน่ากินเลย', 250); L.toast('ได้ EXP อาชีพ +25', '⭐'); L.toast('เควสต์รายวันครบแล้ว', '📜'); },
   fish: () => { const L = window.__lt; L.pop.handle({ t: 'catch', item: 'salmon', first: 1, kg: 4.2, clubPrice: 320, pb: 1, daily: { p: 1, n: 3 } }); L.toast('ได้ปลาแซลมอน 1 ตัว', '🐟'); L.kBanner('ทะเลสาบ', '', 'place'); L.pop.shareOffer({ k: 'fish', item: 'salmon' }); },
   gains: () => { const L = window.__lt; L.gain('xp', '⭐', 'EXP', 350); L.gain('i_pt', '🔩', 'ได้รับ ชิ้นส่วนอุปกรณ์หมอ (เทา)', 1, 'x', 1); L.gain('i_b', '🐟', 'ได้รับ ปลาแซลมอน', 2, 'x', 3); L.toast('ส่งเอกสารที่ โรงพยาบาล เรียบร้อย ได้ 350 LC · กลับไปรับงานต่อที่บริษัท', '📄'); L.toast('พลังงานไม่พอ พักก่อนนะ', '⚡', false); },
-  asks: () => { const L = window.__lt; L.pop.showReq({ id: 1, kind: 'trade', from: { name: 'สมชายใจดี', c: 'police' } }); L.pop.showReq({ id: 2, kind: 'hop', from: { name: 'น้องฟ้า', c: 'doctor' } }); L.pop.showRing({ id: 3, name: 'ป้าสมศรี', phone: '081-234', known: 1 }); L.toast('สมชายใจดี เข้าเมืองแล้ว', '🟢'); L.pop.setCall({ with: 'ป้าสมศรี', unread: 2 }); },
+  news: () => { const L = window.__lt; L.pop.handle({ t: 'gacha', on: 1 }); L.pop.handle({ t: 'gwin', id: 'x1', n: 'น้องสมหญิง', k: 'w:angel' }); L.toast('ของขวัญ: รับอุปกรณ์เริ่มต้น +1 ครบทุกอาชีพ (21 ชิ้น) อยู่ในกระเป๋า เปลี่ยนอาชีพได้ทันที!', '🎁'); },
+  asks: () => { const L = window.__lt; L.pop.handle({ t: 'gacha', on: 1 }); L.pop.handle({ t: 'gwin', id: 'x1', n: 'น้องสมหญิง', k: 'w:angel' });   // (town news waits while somebody asks)
+    L.pop.showReq({ id: 1, kind: 'trade', from: { name: 'สมชายใจดี', c: 'police' } }); L.pop.showReq({ id: 2, kind: 'hop', from: { name: 'น้องฟ้า', c: 'doctor' } }); L.pop.showRing({ id: 3, name: 'ป้าสมศรี', phone: '081-234', known: 1 }); L.toast('สมชายใจดี เข้าเมืองแล้ว', '🟢'); L.pop.setCall({ with: 'ป้าสมศรี', unread: 2 }); },
 };
 const MEASURE = () => {
-  document.getElementById('hcBox')?.remove();
+  document.getElementById('hcBox')?.remove(); for (let i = 0; i < 40; i++) window.__lt.meXY?.();   // (every look moves the view on: let it arrive, frames are slow here)
   const nm = e => e.id ? '#' + e.id : '.' + String(e.className).trim().split(/\s+/)[0], W = innerWidth, H = innerHeight;
   const cover = !document.querySelector('#panel').classList.contains('hidden') || !document.querySelector('#mapView').classList.contains('hidden');   // the HUD (and its chips) lies behind an open window / map
   const vis = e => { if (cover && e.closest('#hud')) return null; const q = e.getBoundingClientRect(), s = getComputedStyle(e); if (q.width < 4 || q.height < 4 || s.visibility === 'hidden' || s.display === 'none') return null; for (let a = e; a && a !== document.body; a = a.parentElement) if (+getComputedStyle(a).opacity < .05) return null; return q; };
   const hit = (a, b, m = 6) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > m && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > m;
-  const pops = [...document.querySelectorAll('#gainFeed>.gf,#notices>.notice,#reqs>.req,#reqTop>.req,.kBan,.starPop,.questPop,.nbStepCard,.catchPop,.gTurf,.shareChip,#callChip,#dogChip,#misChip,#fishCue,#znBar,#jailBar,#updBar,#obTrack,.hatchPop>div')].map(e => [e, vis(e)]).filter(a => a[1]);
+  const pops = [...document.querySelectorAll('#gainFeed>.gf,#notices>.notice,#reqs>.req,#reqTop>.req,.kBan,.starPop,.questPop,.nbStepCard,.catchPop,.gTurf,.gcNews,.shareChip,#callChip,#dogChip,#misChip,#fishCue,#znBar,#jailBar,#updBar,#obTrack,.hatchPop>div')].map(e => [e, vis(e)]).filter(a => a[1]);
   const pn = !document.querySelector('#panel').classList.contains('hidden'), mp = !document.querySelector('#mapView').classList.contains('hidden'), dl = document.querySelector('#dlg:not(.hidden)');
   const ctl = (pn ? ['#panelX'] : mp ? ['#mapX', '#mapQ', '#mapIn'] : dl && vis(dl) ? ['#dlg .dlgX', '#dlg .dlgOpts button', '#dlg button'] : ['#actBtn', '#bagBtn', '#restBtn', '#runBtn', '#stick', '#cbOpen', '#mailFab', '#miniWrap', '#phoneBtn', '#meMoney', '#rideBtn']).flatMap(s => [...document.querySelectorAll(s)]).map(e => [e, vis(e)]).filter(a => a[1]);
   const over = [], block = [], off = [];
@@ -30,13 +33,14 @@ const MEASURE = () => {
   if (me && !pn && !mp && !(dl && vis(dl))) { const f = { left: me[0] - 18, right: me[0] + 18, top: me[1] - 50, bottom: me[1] + 14 }; face = pops.filter(([, r]) => hit(f, r, 4)).map(([e]) => nm(e)); }
   return { n: pops.length, over: [...new Set(over)], block: [...new Set(block)], off, face };
 };
+const PICK = (process.env.UP_ONLY || '').split(',').filter(Boolean), pick = o => { const e = Object.entries(o), k = e.filter(([n]) => PICK.includes(n)); return k.length ? k : e; };   // --only closing,news
 module.exports = async p => {
   await p.evaluate(() => { const f = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = c => setTimeout(() => f(c), 120); });
   const rows = [];
   for (const s of SIZES) {
     const [w, h] = s.split('x').map(Number); await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(700);
-    for (const [st, open] of Object.entries(OPEN)) for (const [ev, fire] of Object.entries(FIRE)) {
-      await p.evaluate(() => { const L = window.__lt; L.closePanel(); document.querySelector('#mapView').classList.add('hidden'); try { L.dialogClose(); } catch { } document.querySelectorAll('.req,.kBan,.starPop,.questPop,.catchPop,.shareChip,.notice').forEach(e => e.remove()); L.pop.setCall(null); L.popReset?.(); });
+    for (const [st, open] of pick(OPEN)) for (const [ev, fire] of pick(FIRE)) {
+      await p.evaluate(() => { const L = window.__lt; L.closePanel(); document.querySelector('#mapView').classList.add('hidden'); try { L.dialogClose(); } catch { } document.querySelectorAll('.req,.kBan,.starPop,.questPop,.catchPop,.shareChip,.notice,.gcNews').forEach(e => e.remove()); L.pop.setCall(null); L.popReset?.(); });
       await p.waitForTimeout(120); await p.evaluate(open).catch(e => rows.push({ s, st, ev, err: e.message.slice(0, 90) })); await p.waitForTimeout(220);
       await p.evaluate(fire).catch(e => rows.push({ s, st, ev, err: e.message.slice(0, 90) }));
       const all = { n: 0, over: new Set(), block: new Set(), off: new Set(), face: new Set() };
