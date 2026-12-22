@@ -127,8 +127,8 @@ $('#misChip').onclick = () => {
     const lst = pk.map((o, k) => `${k + 1}. <b>${esc(o.cust)}</b> · ${esc(o.itemName || o.item || 'อาหาร')}${o.where ? ` · 📍 ${esc(o.where)}` : ''}`).join('<br>');
     popup(`🛵 <b>ออเดอร์ที่ถืออยู่ (${pk.length})</b><br>${lst}`, [
       ['📍 เดินไปส่งคนแรก', 'primary', () => {
-        const tgt = j.npc ? j.dest : P.get(j.custId);
-        if (tgt && tgt.x != null) { autoNav = false; walkTo(tgt.x, tgt.y); toast(`📍 กำลังนำทางไปส่งอาหารให้ ${j.cust}`, '🛵'); }
+        const tgt = j.npc ? { ...j.dest, area: j.area, label: `ส่งให้ ${j.cust}` } : targetOf('p' + j.custId);   // through doors and gates too
+        if (tgt) { guide = tgt; autoNav = true; autoPath = null; paintNav(); placeLog(); toast(`📍 กำลังนำทางไปส่งอาหารให้ ${j.cust}`, '🛵'); }
         else toast(`ลูกค้า ${j.cust} อยู่คนละโซน ลองเปิดแผนที่ดูจุดสีเขียว`, '📍');
       }],
       ['📱 เปิดแอพไรเดอร์', '', () => openPanel({ kind: 'phone', tab: 'rider' })],
@@ -229,7 +229,14 @@ function drawMisThing(e, X, Y, t) {
 }
 // where to go now: escort -> the destination once picked up; find/collect -> the hint ring's centre until you are close
 function misTarget() {
-  if (!me?.mis && me?.rival) return { x: me.rival.x, y: me.rival.y };
+  if (!me?.mis) {   // no job mission: the rival, the police case, or the rider's order in hand
+    if (me?.rival) return { x: me.rival.x, y: me.rival.y };
+    const q = me?.dogq; if (q) return q.hc ? { x: q.hc[0], y: q.hc[1], vague: 1 } : { x: q.x, y: q.y };
+    const mine = me?.career === 'rider' ? (me.jobs || []).filter(j => j.mine) : [], j = mine.find(j => j.state === 'picked') || mine.find(j => j.state === 'taken'); if (!j) return null;
+    if (j.state === 'taken') return STN(j.src === 'market' ? 'market' : 'restaurant');
+    if (j.npc) return { ...j.dest, area: j.area };
+    const p = P.get(j.custId); return p && { x: p.x, y: p.y, area: areaOf(p.x, p.y)?.id, pid: p.id };
+  }
   const c = me?.mis?.cur; if (!c || c.k === 'twist') return null;   // 🔀 no arrow: the choice is made right here
   if (c.k === 'escort') return (misLive?.phase ?? c.phase) === 1 ? c.to : { x: misLive?.fx ?? c.fx, y: misLive?.fy ?? c.fy };
   if (c.k === 'chase') return { x: misLive?.cx ?? c.cx, y: misLive?.cy ?? c.cy };
@@ -238,11 +245,13 @@ function misTarget() {
   return { x: c.x, y: c.y };
 }
 function drawMisGuide(X, Y, t) {
-  const s = P.get(myId), tg = misTarget(); if (!s || !tg || areaOf(s.x, s.y)?.id !== (me.mis?.cur?.area || 'town')) return;
-  const dx = tg.x - s.rx, dy = tg.y - s.ry, d = Math.hypot(dx, dy); if (d < (tg.vague ? 7 : 3)) return;
+  const s = P.get(myId), goal = misTarget(); if (!s || !goal || (guide && (guide.player ? guide.player === goal.pid : Math.hypot(guide.x - goal.x, guide.y - goal.y) < 3))) return;   // the yellow arrow already goes there
+  const tg = nextHop(s, { x: goal.x, y: goal.y, area: goal.area || me.mis?.cur?.area || 'town', label: 'ภารกิจ' }); if (!tg) return;   // in another building or map: the way out / the door first (user 22 Dec: no arrow for a job taken indoors)
+  if (!tg.final) return guide ? undefined : wayArrow(s, tg, X, Y, t);
+  const vague = goal.vague, dx = tg.x - s.rx, dy = tg.y - s.ry, d = Math.hypot(dx, dy); if (d < (vague ? 7 : 3)) return;
   const a = Math.atan2(dy, dx), r = TS * 1.05, cx = s.rx * TS + X + Math.cos(a) * r, cy = s.ry * TS + Y + TS * .2 + Math.sin(a) * r * .6;
   ctx.save(); ctx.translate(cx, cy); ctx.rotate(a);
-  ctx.fillStyle = tg.vague ? 'rgba(255,190,60,.9)' : 'rgba(90,170,255,.95)'; ctx.strokeStyle = 'rgba(0,0,0,.5)'; ctx.lineWidth = 2;
+  ctx.fillStyle = vague ? 'rgba(255,190,60,.9)' : 'rgba(90,170,255,.95)'; ctx.strokeStyle = 'rgba(0,0,0,.5)'; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(TS * .3, 0); ctx.lineTo(-TS * .12, -TS * .18); ctx.lineTo(-TS * .04, 0); ctx.lineTo(-TS * .12, TS * .18); ctx.closePath(); ctx.fill(); ctx.stroke();
   ctx.restore();
   ctx.font = `700 ${Math.round(TS * .24)}px 'Kodchasan',sans-serif`; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.fillStyle = '#fff';

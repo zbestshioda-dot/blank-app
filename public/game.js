@@ -324,7 +324,7 @@ const AV = 'v128';   // atlas version: bump after any atlas rebuild (the texture
 //#part detnote.js
 //#part undertaker.js
 window.__ltCu = { send: o => send(o), ftool: k => FTOOL.set(myId, [k, performance.now()]), fishUp: id => (fishUp = { t0: performance.now(), id }), cast: () => me?.cast?.state || "", cu: () => CU, me: () => me, pl: id => P.get(id), catchPop: (item, first, kg, pb, daily) => catchPop({ item, first, kg, pb, daily }), pos: () => [...P.values()].map(p => [p.id, p.x, p.y, inMyDim(p) ? 1 : 0]) };   // 🧪 tools: culprit playtest
-window.__lt = { bindPanel: r => bindPanel(r), rideGrid(keys, T = 56) {   // 🧪 tools/play.js: every ride × side-left / side-right / front / back on one canvas (to line riders up)
+window.__lt = { bindPanel: r => bindPanel(r), mini: m => miniOpen(m), rideGrid(keys, T = 56) {   // 🧪 tools/play.js: every ride × side-left / side-right / front / back on one canvas (to line riders up)
     const cw = T * 4, ch = T * 3.6, c = document.createElement('canvas'); c.width = cw * 4; c.height = ch * keys.length; const g = c.getContext('2d');
     g.fillStyle = '#cfe3c4'; g.fillRect(0, 0, c.width, c.height);
     const me0 = { ...(P.get(myId) || {}), id: -1, g: me.gender, lk: me.look || {}, ps: 0, pt: 0, whlT: 0, pose: '' }, oc = ctx, ot = TS; ctx = g; TS = T;

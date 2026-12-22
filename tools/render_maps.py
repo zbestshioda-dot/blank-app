@@ -11,7 +11,7 @@ BJ = json.load(open(os.path.join(A, 'benches.json')))['s']; BI = Image.open(os.p
 RJ = json.load(open(os.path.join(A, 'rides.json')))['s']; RI = Image.open(os.path.join(A, 'rides.webp')).convert('RGBA')
 FJ = json.load(open(os.path.join(A, 'football.json')))['sprites']; FI = Image.open(os.path.join(A, 'football.webp')).convert('RGBA')
 WJ = json.load(open(os.path.join(A, 'temple.json')))['s']; WI = Image.open(os.path.join(A, 'temple.webp')).convert('RGBA')
-WAT_SPR = {'bot': (7.6, .15), 'chedi': (5.2, .3), 'sala': (11.6, 1.1), 'shop': (5.6, .3), 'bell': (3.3, .3)}
+WAT_SPR = {'bot': (10.4, .15), 'chedi': (5.6, .3), 'sala': (11.6, 1.1), 'shop': (5.6, .3), 'bell': (3.3, .3)}
 PITCH = Image.open(os.path.join(A, 'pitch.webp')).convert('RGBA')
 T, dirt = d['tiles'], set()
 for i in range(0, len(d['dirt']), 2): dirt.add((d['dirt'][i], d['dirt'][i + 1]))
@@ -30,7 +30,7 @@ def tex(name, k):   # one texture, scaled so it spans 2 tiles
 GROUND = {'.': 'g_grass', 'g': 'g_grass', 'o': 'g_grass', 'T': 'g_grass', 'B': 'g_grass', 'f': 'g_grass', ',': 'g_sidewalk', '=': 'g_asphalt', 'k': 'g_terracotta',
           'c': 'g_cobble', 'm': 'g_dirt', 's': 'g_sand', 'w': 'g_water', 'p': 'g_planks'}
 TOX = {'.': 'tx_g1', 'm': 'tx_g2', 'c': 'tx_g2', 'w': 'tx_g1'}
-U = d['und']   # the town's real ground under posts, trees and buildings (server/townplan.js)
+U = d['und']   # the real ground under posts, trees and buildings (server/townplan.js, villageplan.js, templeplan.js, toxicplan.js)
 def ground(tx, ty):   # like groundCh in public/maptiles.js
     ch = T[ty][tx]
     if ch in 'ogBT.' and ty < len(U) and tx < len(U[ty]) and U[ty][tx] != ' ': return U[ty][tx]
@@ -45,23 +45,12 @@ def ground(tx, ty):   # like groundCh in public/maptiles.js
         for c in ',kcp':
             if c in n: return c
     return '.'
-def ground2(a, tx, ty):   # the temple's courtyard and the village, as groundCh does (22 Dec)
-    if a['id'] == 'temple' and T[ty][tx] == 'o' and tx > a['x'] and ty > a['y']:
-        y = ty
-        while y > a['y'] + 1 and T[y][tx] == 'o': y -= 1
-        l = T[ty][tx - 1]; ch = l if l != 'o' and l == T[ty][tx + 1] else '.' if T[y][tx] == 'o' else T[y][tx]
-    else: ch = ground(tx, ty)
-    if a['id'] == 'housing' and ch == 's': return '.'
-    if a['id'] == 'temple' and ch in 'sc':
-        wet = any(T[ty + q][tx + p] == 'w' for q in (-1, 0, 1) for p in (-1, 0, 1))
-        return 'k' if ch == 'c' or wet else 'm' if tx < a['x'] + 13 and ty > a['y'] + 18 else ','
-    return ch
 for a in d['areas']:
     f = os.path.join(A, 'maps', a['id'] + '.webp'); old = Image.open(f); k = round(old.width / a['w'])
     img = Image.new('RGB', (a['w'] * k, a['h'] * k), (90, 140, 70))
     for ty in range(a['y'], a['y'] + a['h']):
         for tx in range(a['x'], a['x'] + a['w']):
-            ch = ground2(a, tx, ty); name = TOX.get(ch, 'tx_g1') if a['id'] == 'toxic' else ('g_dirt' if (tx, ty) in dirt and ch == 'c' else GROUND.get(ch, 'g_grass'))
+            ch = ground(tx, ty); name = TOX.get(ch, 'tx_g1') if a['id'] == 'toxic' else ('g_dirt' if (tx, ty) in dirt and ch == 'c' else GROUND.get(ch, 'g_grass'))
             t = tex(name, k) or tex('g_grass', k); ox, oy = (tx % 2) * k, (ty % 2) * k
             img.paste(t.crop((ox, oy, ox + k, oy + k)), ((tx - a['x']) * k, (ty - a['y']) * k))
     if a['id'] != 'toxic':   # 🌊 water as the game paints it: light by the shore, deep blue in the middle

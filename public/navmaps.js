@@ -38,7 +38,7 @@ function selfMenu() {
   d.onclick = e => { const b = e.target.closest('button'); if (!b) return; FX.play('click'); if (b.dataset.a === 'w') work(); else if (b.dataset.a === 'h') home(); close(); };
   document.body.append(d); setTimeout(() => addEventListener('pointerdown', out, true), 0); setTimeout(close, 12000);
 }
-const QUEST_TARGET = { work: 'office', harvest: 'door_estate', fish: 'fishclub', buy: 'cstore3', cook: 'kitchen', treat: 'hospital', deliver: 'rider', sell: 'market', eat: 'restaurant', sit: 'seatbSW', study: 'school' };
+const QUEST_TARGET = { work: 'office', harvest: 'estate', fish: 'fishclub', buy: 'cstore3', cook: 'kitchen', treat: 'hospital', deliver: 'rider', sell: 'market', eat: 'restaurant', sit: 'seatbSW', study: 'school', play: 'arcade' };
 const questTgt = t => QUEST_TARGET[t] || (t.startsWith('job_') ? workTarget(t.slice(4)) : null);
 function nbStickHint() { if (nbMoved) return; $('#stick')?.classList.add('nbHint'); setTimeout(() => $('#stick')?.classList.remove('nbHint'), 25000); }
 function setGuide(key, quiet, auto) {
@@ -70,8 +70,13 @@ function drawGuide(X, Y, t) {
   if (!guide) return;
   const m = P.get(myId); if (!m) return;
   const tg = nextHop(m, guide); if (!tg) { guide = null; paintNav(); return; }
-  const dx = tg.x - m.x, dy = tg.y - m.y, d = Math.hypot(dx, dy);
+  const d = Math.hypot(tg.x - m.x, tg.y - m.y);
   if (tg.final && d < 2) { const here = guide.here || guide.onboarding; guide = null; paintNav(); placeLog(); if (!here) { FX.play('ding'); toast('ถึงแล้ว! กดปุ่มใหญ่สีแดงเพื่อใช้งาน', '📍'); } return; }   // already standing there: the glowing button says it, no extra notice
+  wayArrow(m, tg, X, Y, t);
+}
+// the big yellow arrow round the player + a pulsing ring on the spot (also used by drawMisGuide indoors)
+function wayArrow(m, tg, X, Y, t) {
+  const dx = tg.x - m.x, dy = tg.y - m.y, d = Math.hypot(dx, dy);
   const a = Math.atan2(dy, dx), cx = m.rx * TS + X, cy = m.ry * TS + Y, r = TS * 1.15 + Math.sin(t / 180) * 4;
   ctx.save(); ctx.translate(cx + Math.cos(a) * r, cy + Math.sin(a) * r); ctx.rotate(a);
   ctx.fillStyle = '#ffc94d'; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.lineWidth = 2;
@@ -80,6 +85,8 @@ function drawGuide(X, Y, t) {
   const gx = tg.x * TS + X, gy = tg.y * TS + Y;
   ctx.strokeStyle = `rgba(255,201,77,${.55 + .45 * Math.sin(t / 160)})`; ctx.lineWidth = 4;
   ctx.beginPath(); ctx.ellipse(gx, gy + TS * .15, TS * 1.2, TS * .6, 0, 0, 7); ctx.stroke();
+  { const by = gy - TS * .75 - Math.abs(Math.sin(t / 220)) * TS * .3, w = TS * .34;   // a bouncing pointer over the spot: seen even while a notice covers the arrow at your feet
+    ctx.fillStyle = '#ffc94d'; ctx.strokeStyle = 'rgba(0,0,0,.65)'; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(gx, by + w); ctx.lineTo(gx - w, by - w * .5); ctx.lineTo(gx - w * .36, by - w * .5); ctx.lineTo(gx - w * .36, by - w * 1.5); ctx.lineTo(gx + w * .36, by - w * 1.5); ctx.lineTo(gx + w * .36, by - w * .5); ctx.lineTo(gx + w, by - w * .5); ctx.closePath(); ctx.stroke(); ctx.fill(); }
   if (!dlgQ) sign(`📍 ${tg.label} · ${Math.round(d)} ม.`, cx, cy + TS * 1.05, { size: TS * .3, bg: 'rgba(255,201,77,.95)', color: '#222' });
 }
 

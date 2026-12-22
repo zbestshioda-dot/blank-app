@@ -24,3 +24,12 @@ catch { console.log('FAIL mission places out of reach:\n ', far.join('\n  ')); p
   assert.ok(!insideTarget({ k: 'find', x: 8, y: 45.6 }, { x: 8.5, y: 46.4 }), 'only go steps');
   assert.ok(!insideTarget({ k: 'go', x: 8, y: 45.6 }, null), 'outdoors');
   console.log('ok   go step done when already inside the target building'); }
+{ const { M, PLACES } = require('./missions'), bad = [];   // playtest 22 Dec: 6-12 missions repeat within the hour; two answers = a coin flip
+  for (const [c, L] of Object.entries(M)) {
+    if (L.length < 20) bad.push(`${c}: only ${L.length} missions`); if (new Set(L.map(m => m[0])).size < L.length) bad.push(`${c}: same title twice`);
+    for (const m of L) for (const s of m[3]) {
+      if (!['near', 'far', 'here'].includes(s[1]) && !PLACES[s[1]]) bad.push(`${m[0]}: no place ${s[1]}`); if (s[0] === 'escort' && !PLACES[s[2]]) bad.push(`${m[0]}: no place ${s[2]}`);
+      if (s[0] === 'talk' && (s[4].length < 3 || new Set(s[4]).size < s[4].length || !s[4][s[5]])) bad.push(`${m[0]}: answers of "${s[3]}"`);
+    }
+  }
+  assert.deepEqual(bad, []); console.log('ok   20+ missions per career, 3 answers per question, every place known'); }

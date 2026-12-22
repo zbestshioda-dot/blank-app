@@ -1,6 +1,6 @@
 'use strict';
 // node tools/bake_curves.js — 🧊 pre-bake the curved shore / path ground tiles for phones (public/assets/gcurve.json + gcurve/<n>.webp, 64 tiles each).
-// Run again after the town map, its look layer (server/decor.js) or the ground textures change (then bump AV in public/game.js).
+// Run again after the town map, its plans (server/*plan.js) or the ground textures change (then bump AV in public/game.js).
 // A tile whose ground changed since the bake is simply blended live by the phone, so a stale bake is slower, never wrong.
 const fs = require('fs'), path = require('path');
 const OUT = path.join(__dirname, '..', 'public', 'assets');

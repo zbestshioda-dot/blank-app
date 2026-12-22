@@ -3476,7 +3476,7 @@ html body #loadScr::before{content:'';position:fixed;inset:-24px;z-index:-2;back
 @media(max-aspect-ratio:1/1){html body #loadScr::before{background-image:url(assets/login/street_p.webp?v=2)}}
 html body #loadScr::after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 45%,rgba(20,12,4,.45))}
 #ldLeaves{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
-html body #loadScr .ldw{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:18px;width:min(560px,calc(100vw - 32px))}
+html body #loadScr .ldw{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:18px;width:min(640px,calc(100vw - 24px))}
 html body #loadScr .ldwLogo{position:relative;width:min(78vw,400px);filter:drop-shadow(0 4px 3px rgba(22,11,2,.55))}html body #loadScr .ldwLogo img{display:block;width:100%;height:auto}
 html body #loadScr .ldwLogo span{position:absolute;left:24%;right:24%;top:80.5%;bottom:3%;display:flex;align-items:center;justify-content:center;font:700 clamp(14px,3.6vw,24px) Kodchasan,sans-serif;line-height:1;color:rgba(78,46,18,.92);text-shadow:0 1px 0 rgba(255,226,170,.6),0 -1px 0 rgba(40,20,5,.35);white-space:nowrap}
 html body #loadScr .ldwBar{position:relative;display:flex;align-items:center;gap:8px;width:100%;height:46px;margin-top:40px}
@@ -3487,14 +3487,13 @@ html body #loadScr .ldwChan{position:absolute;left:25px;right:13px;top:16px;heig
 html body #loadScr .ldwFill{--p:0;position:relative;height:15px;width:calc(16px + (100% - 16px) * var(--p));opacity:clamp(0,calc(var(--p) * 40),1);transition:width .5s cubic-bezier(.2,.8,.2,1),opacity .3s;
   border-radius:8px;background:url(assets/login/lf_c.webp?v=2) left center/255px 15px repeat-x;box-shadow:inset 0 0 0 1px rgba(110,70,10,.45)}
 html body #loadScr #ldCat{position:absolute;left:-36px;right:30px;bottom:34px;height:72px;width:calc(100% - 30px);pointer-events:none;z-index:3}
-html body #loadScr #ldPct{position:static!important;flex:0 0 62px;height:34px;display:flex;align-items:center;justify-content:center;font-size:15px!important;font-weight:700;
-  background:#f6e6c6;color:rgba(52,30,10,.88)!important;text-shadow:0 1px 0 rgba(255,226,170,.5),0 -1px 0 rgba(20,10,2,.45)!important;filter:drop-shadow(0 3px 2px rgba(22,11,2,.6));font-variant-numeric:tabular-nums}
-html body #loadScr .ldwNote{position:relative;width:min(360px,100%);padding:12px 18px 12px;transform:rotate(-.8deg);border-radius:3px 6px 4px 7px;
-  background:url(assets/login/fk_paper.webp?v=2) center/cover,#f3e3c1;box-shadow:inset 0 0 14px rgba(120,80,30,.25),0 4px 3px rgba(22,11,2,.45),0 1px 0 rgba(22,11,2,.35)}
-html body #loadScr .ldwNote::before{content:'';position:absolute;left:50%;top:-7px;width:54px;height:16px;margin-left:-27px;transform:rotate(2.5deg);background:rgba(236,222,186,.82);box-shadow:0 1px 2px rgba(40,25,8,.25)}
-html body #loadScr #ldMsg,html body #loadScr .ldTip{color:rgba(78,48,20,.92);text-shadow:0 1px 0 rgba(255,250,235,.8),0 -1px 0 rgba(90,55,20,.2);text-align:center;margin:0}
-html body #loadScr #ldMsg{font-size:15px;font-weight:700}
-html body #loadScr .ldTip{font-size:13px;line-height:1.55;margin-top:4px}
+/* 22 Dec (user): no paper. The bar takes the whole width, the % stands on its right end, the tip is plain text; all lettering is live text in the logo's cream + wood outline */
+html body #loadScr{--ldInk:#fff3d6;--ldOut:0 1.5px 0 #4a2a12,0 -1.5px 0 #4a2a12,1.5px 0 0 #4a2a12,-1.5px 0 0 #4a2a12,1px 1px 0 #4a2a12,-1px 1px 0 #4a2a12,1px -1px 0 #4a2a12,-1px -1px 0 #4a2a12,0 3px 6px rgba(20,10,0,.75)}
+html body #loadScr #ldPct{position:absolute!important;left:auto;right:8px;top:auto;bottom:calc(100% - 1px);z-index:4;font-size:26px!important;font-weight:700;line-height:1;color:#ffd978!important;text-shadow:var(--ldOut)!important;font-variant-numeric:tabular-nums}
+html body #loadScr .ldwNote{position:relative;width:min(440px,100%);padding:0 6px}
+html body #loadScr #ldMsg,html body #loadScr .ldTip{color:var(--ldInk);text-shadow:var(--ldOut);text-align:center;margin:0}
+html body #loadScr #ldMsg{font-size:18px;font-weight:700}
+html body #loadScr .ldTip{font-size:15px;font-weight:600;line-height:1.6;margin-top:4px;text-wrap:balance}
 html body #loadScr .ldTip:empty{display:none}
 @media(max-width:860px){html body #loadScr .ldw{gap:14px}html body #loadScr .ldwLogo{width:min(80vw,calc(26vh * 2.1))}}
 /* ✍️ register: the agreement line is ink on the paper with a hand-made tick box, not a web card */
@@ -3654,8 +3653,8 @@ html body #loadScr .ldwLogo{container-type:inline-size}html body #loadScr .ldwLo
   html body #loadScr .ldw{display:grid!important;grid-template-columns:auto minmax(300px,1fr);grid-template-rows:auto auto;align-content:center;align-items:center;column-gap:clamp(16px,4vw,48px);row-gap:clamp(10px,4vh,22px);width:min(920px,calc(100vw - 40px))}
   html body #loadScr .ldwLogo{grid-row:1/3;width:min(40vw,calc(68vh * 1.6),420px)!important}
   html body #loadScr .ldwBar{margin-top:56px;align-self:end}
-  html body #loadScr .ldwNote{align-self:start;justify-self:center;width:min(360px,100%)}
-  html body #loadScr .ldTip{font-size:12.5px;line-height:1.45;text-wrap:balance}
+  html body #loadScr .ldwNote{align-self:start;justify-self:center}
+  html body #loadScr .ldTip{font-size:14px;line-height:1.5}
 }
 /* 🪵 Wood HUD (11 Dec, user sheet in the login's style: honey wood, vines, cream paper; pieces: tools/hud_wood.py → assets/hudw).
    Frames go around what was there; insides keep their own colours. Off = remove body.hw */
@@ -6020,6 +6019,13 @@ img.hudI[src*="hud/chat.webp"]{content:url(assets/nlt/ic_chat_d.webp?v=1)}
 /* Work games share a scaled sheet. Keep targets usable on phones. */
 #miniG{box-sizing:border-box;max-height:calc(100dvh - 16px);overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;overflow-wrap:anywhere}
 #miniG button{min-height:44px;touch-action:manipulation}
+/* job mini-games: the same paper and buttons as the other windows (they were a dark navy box) */
+html body #miniG{padding:16px;color:#3b2410;background:#f3e4c3 url(assets/hudw/paper.webp?v=d1) center/cover;border:4px solid #6b4a2a;box-shadow:inset 0 0 0 2px #c08a50,0 10px 40px rgba(0,0,0,.6)}
+#miniG .mgHint{opacity:1;color:#6b4a2a}#miniG .mgQ{color:#4a2a12}
+html body #miniG button{background:#f1e2bf;border:2px solid #6b4a2a;box-shadow:0 2px 0 #6b4a2a;border-radius:10px;color:#4a2a12}
+html body #miniG button.mgBig{background:#6f8f3a;border-color:#3e5420;box-shadow:0 3px 0 #3e5420;color:#fff;text-shadow:0 1px 0 #1f4a12}
+html body #miniG button:active{box-shadow:none;transform:translateY(2px)}
+#miniG :is(.mgBar,.mgTrack){background:#5c3a1a;box-shadow:inset 0 2px 3px #0006}#miniG .mgTrack b{background:#8fc04a}
 #miniG.mgPh .phVF{height:clamp(96px,30dvh,190px)}
 #mgBody :is(.jgGrid,.jgShelf,.jgVend) button{min-height:54px;min-width:0}
 #mgBody .jgGrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:2px;border-width:1px}

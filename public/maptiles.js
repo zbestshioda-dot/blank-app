@@ -129,7 +129,7 @@ function bldImg(name) {
   return e.img;
 }
 let bldShowT = 0;
-if (HALF_ATLAS) setInterval(() => { for (const [k, e] of BLDI) if (bldT - e.used > 30 && (e.ok || e.bad)) { e.img.src = ''; BLDI.delete(k); } }, 10e3);   // not drawn for 30 s = far away: let it go
+if (HALF_ATLAS) setInterval(() => { for (const [k, e] of BLDI) if (!e.keep && bldT - e.used > 30 && (e.ok || e.bad)) { e.img.src = ''; BLDI.delete(k); } }, 10e3);   // not drawn for 30 s = far away: let it go
 // draw atlas sprite `name` (rect s) at dx,dy,dw,dh: the sharp single file on phones once it is in, else the atlas
 function aDraw(name, s, dx, dy, dw, dh) {
   const bi = HALF_ATLAS && SHARP_OK(name, s) && bldImg(name); ctx.imageSmoothingEnabled = true;   // (some pixel-art drawers leave it off: cars came out blocky)
@@ -327,6 +327,8 @@ const nightAt = h => clamp((0.2 - Math.cos((h / 24 - 0.5) * Math.PI * 2)) / 1.2,
 function sunKey(A) { if (NOFX || HALF_ATLAS) return '';   // 📱 phones (16 Dec): no baked sun shadows either: every game hour each piece on screen was baked again (stutter every minute)
     // 🚫 no baked sun shadows: the ground was redrawn every game hour (lag)
   const h = Math.round(hourNow()); return A.kind === 'room' || 1 - nightAt(h) / 0.55 < 0.05 ? '' : String(h); }
+// 📱 a piece baked before a picture's sharp file was in shows it blurred: it is baked once more when they have all come (groundChunk)
+const SOFTN = new Set(), SOFT = new Map();   // names missing in the piece being baked (decoSpr in ground.js) · piece -> the names it waits for
 const gFree = o => { if (o.close) o.close(); else o.width = o.height = 0; };
 function clearGroundCache() {
   for (const image of gCache.values()) gFree(image);
@@ -337,12 +339,12 @@ function trimGroundCache() {
   if (gCache.size <= Math.max(IOS ? 24 : 28, gNeed)) return;
   const key = gCache.keys().next().value;
   gFree(gCache.get(key));
-  gCache.delete(key);
+  gCache.delete(key); SOFT.delete(key);
   gLast.delete(key.slice(0, key.lastIndexOf('|')));
 }
 function groundChunk(A, cx, cy) {
   const cell = A.id + ':' + cx + ',' + cy, key = cell + '|' + gSun; let c = gCache.get(key);
-  if (c && !(gBuilt < 1 && SOFT.get(key)?.every(n => bldImg(n)))) { gCache.delete(key); gCache.set(key, c); return c; }
+  if (c && !(gBuilt < 1 && SOFT.get(key)?.filter(n => !bldImg(n)).length === 0)) { gCache.delete(key); gCache.set(key, c); return c; }
   const old = gLast.get(cell), oc = old && gCache.get(old);
   if (oc && (gBuilt >= 1 || performance.now() - gRebakeT < 150)) return oc;   // the sun moved: keep the last piece a moment, one is redrawn per frame (phones hitched redrawing two)
   gBuilt++; if (oc) gRebakeT = performance.now();

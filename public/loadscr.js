@@ -2,7 +2,7 @@
 // sits and blinks while it waits, meows at 100%. Leaves drift behind (leafLoop in game.js).
 // Reads LD (game.js) for on/off; the fill width comes from CSS var --p set by loadTick.
 (function () {
-  const scr = document.getElementById('loadScr'), cv = document.getElementById('ldCat'), fill = document.getElementById('ldFill'), leaves = document.getElementById('ldLeaves');
+  const scr = document.getElementById('loadScr'), cv = document.getElementById('ldCat'), fill = document.getElementById('ldFill'), pct = document.getElementById('ldPct'), leaves = document.getElementById('ldLeaves');
   if (!scr || !cv || !fill) return;
   const ctx = cv.getContext('2d'), img = new Image(), V = 3; let meta = null, raf = 0, last = 0, dpr = 1;
   const cat = { x: -40, dir: 1, t: 0, mode: 'walk', mt: 0, done: 0 };
@@ -23,7 +23,7 @@
     if (cv.width !== Math.round(cv.getBoundingClientRect().width * dpr)) fit();
     const cr = cv.getBoundingClientRect(), fr = fill.getBoundingClientRect(), ch = fill.parentElement.getBoundingClientRect();
     const p = +getComputedStyle(fill).getPropertyValue('--p') || 0;
-    const goal = (p > .02 ? fr.right - 8 : ch.left + 6) - cr.left, gap = goal - cat.x;
+    const goal = Math.min(p > .02 ? fr.right - 8 : ch.left + 6, pct.getBoundingClientRect().left - 34) - cr.left,   /* never over the % */ gap = goal - cat.x;
     cat.mt += dt;
     if (p >= 1 && !cat.done && Math.abs(gap) < 6) { cat.done = 1; cat.mode = 'meow'; cat.mt = 0; try { FX.ensure(); FX.play('ding'); } catch (_) { } }
     if (cat.mode !== 'meow' && Math.abs(gap) > (cat.mode === 'walk' ? 2 : 14)) {
