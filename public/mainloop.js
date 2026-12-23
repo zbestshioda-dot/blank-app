@@ -175,7 +175,7 @@ function frame(t) {
   if (phoneNotices.size && !me?.cast) drainPhoneNotices();
   if (panel?.st && !panel.ph && (!near || near.id !== panel.st)) closePanel();
   if (panel?.kind === 'player' && !P.get(panel.pid)) closePanel();
-  draw(t);
+  draw(t); LD.drew++;   // (the loading screen waits for the first ones)
 }
 requestAnimationFrame(frame);
 

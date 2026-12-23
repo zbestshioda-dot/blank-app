@@ -8,5 +8,7 @@ const ent = (file, buf) => new Promise(r => S.entry(file, buf, r));
   await new Promise(r => setTimeout(r, 300)); assert.strictEqual(zlib.brotliDecompressSync(f.br).toString(), 'x'.repeat(5000));
   assert.strictEqual(S.pick(f, 'gzip, deflate, br').enc, 'br'); assert.strictEqual(S.pick(f, 'gzip').enc, 'gzip'); assert.strictEqual(S.pick(f, '').body, f.buf);
   console.log('ok   brotli made in the background, picked by Accept-Encoding');
+  const words = Array.from({ length: 60000 }, (_, i) => 'w' + (i * 7919 % 10007)).join(' '), big = await Promise.all([...'abcdef'].map(n => ent(n + '.js', Buffer.from(n + words))));
+  await new Promise((r, no) => require('fs').readFile(__filename, e => e ? no(e) : r())); assert.strictEqual(big.filter(f => f.br).length, 0); console.log('ok   packing big text files does not hold up reading a picture');
   assert.ok(S.keep(Buffer.alloc(1000), 0) && !S.keep(Buffer.alloc(S.KEEP_MAX + 1), 0) && !S.keep(Buffer.alloc(1000), S.BUDGET)); console.log('ok   RAM kept under the budget');
 })().catch(e => { console.error('not ok', e.message); process.exit(1); });

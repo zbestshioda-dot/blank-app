@@ -2,10 +2,10 @@
 // 🧑‍⚕️ Login page townsfolk: eight people of the town stroll by; the one in the middle stops, turns to you, cheers and says what this life can be
 // ("ชีวิตนี้ เป็นหมอก็ได้" = the game's name, live). While a PIN is typed they all turn their backs (#login.shy, the cat covers its eyes too).
 // Phones: on the wooden rail at the top of the login box (#lgStage). Wide screens, where that stage is hidden: on the street, on the roomier side of the box.
-// Art: assets/login/folk.webp, drawn by the game's own character code (tools/bake_loginfolk.js, same order as FOLK). Draws only while #loginForm shows and somebody moves.
+// Art: assets/login/folk.webp, drawn by the game's own character code (tools/bake_loginfolk.js); who is on it = LTFOLK in loadscr.js (the loading screen shows the same people). Draws only while #loginForm shows and somebody moves.
 (() => {
-  const V = 1, D = document, login = D.getElementById('login'), form = D.getElementById('loginForm'), box = D.getElementById('lgStage'); if (!login || !form || !box) return;
-  const C = { w: 126, h: 122, fx: 63, fy: 118 }, FOLK = ['เป็นหมอ', 'เป็นตำรวจ', 'เป็นเชฟ', 'เลี้ยงวัว', 'เป็นนักสืบ', 'ขายของจนรวย', 'ตกปลาทั้งวัน', 'ซิ่งส่งอาหาร'], N = FOLK.length;
+  const D = document, login = D.getElementById('login'), form = D.getElementById('loginForm'), box = D.getElementById('lgStage'); if (!login || !form || !box) return;
+  const C = window.LTFOLK, FOLK = C.says, N = FOLK.length;
   const STEP = [1, 0, 2, 0], WALK = 950, HOP = 560, STAY = 2400, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const cv = D.createElement('canvas'), g = cv.getContext('2d'), img = new Image(), says = login.querySelectorAll('.lgSay'); cv.id = 'lgFolk';
   let ready = false, mid = Math.random() * N | 0, walk = false, t = 0, last = 0, raf = 0, timer = 0, W = 0, H = 0, size = 0, gap = 0, dpr = 1, inner = 0, shy = false, poke = -1, pokeT = 0;
@@ -52,7 +52,7 @@
   const look = () => { const on = /^inPin2?$/.test(D.activeElement?.id || ''); if (on === shy) return; shy = on; login.classList.toggle('shy', on); if (!on && !walk) t = HOP + 300; say(on ? -1 : mid); wake(); };
   form.addEventListener('focusin', look); form.addEventListener('focusout', () => setTimeout(look, 60));   // (moving from PIN to PIN again keeps them turned)
   say(mid);
-  img.onload = () => { ready = true; wake(); cv.classList.add('in'); }; img.src = 'assets/login/folk.webp?v=' + V;
+  img.onload = () => { ready = true; wake(); cv.classList.add('in'); }; img.src = 'assets/login/folk.webp?v=' + C.V;
   addEventListener('resize', again); const ro = new ResizeObserver(again); [box, form, D.getElementById('loginHero')].forEach(e => e && ro.observe(e));
   const mo = new MutationObserver(wake); [login, form].forEach(e => mo.observe(e, { attributes: true, attributeFilter: ['class'] }));   // after a logout, back from the character maker
 })();

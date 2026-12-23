@@ -2406,7 +2406,7 @@ Object.assign(window.LT_EN, {
 "เกมนี้เล่นได้ที่เว็บทางการเท่านั้น":"This game is only playable on the official website",
 "👦 ชาย":"👦 Boy",
 "👧 หญิง":"👧 Girl",
-"สีเสื้อตัวแรก":"First shirt color",
+"สีเสื้อ":"Shirt",
 "ดี":"Good",
 "ดีมาก":"Great",
 "หรู":"Fancy",
@@ -2436,7 +2436,8 @@ Object.assign(window.LT_EN, {
 "✅ คัดลอกลิงก์แล้ว เอาไปวางใน Safari ได้เลย":"✅ Link copied, paste it in Safari",
 "คัดลอกลิงก์นี้ไปเปิดใน Safari:":"Copy this link to open in Safari:",
 "📋 คัดลอกลิงก์ไปเปิดใน Safari":"📋 Copy link to open in Safari",
-"จะมีไอคอนเกมบนหน้าจอ เปิดแล้วเต็มจอเหมือนแอป":"A game icon will appear on your screen, and it opens full screen like an app",
+"จะมีไอคอนเกมบนหน้าจอ":"You get a game icon on your screen",
+"เปิดแล้วเต็มจอเหมือนแอป":"and it opens full screen like an app",
 "📱 ติดตั้งบนมือถือ Android":"📱 Install on Android",
 "แตะเมนู":"Tap the menu",
 "มุมขวาบน":"top right",
@@ -2469,13 +2470,6 @@ Object.assign(window.LT_EN, {
 
 "ส่องกระจกดูหน้าตาตัวเองหน่อยไหม?":"Want to check yourself out in the mirror?",
 
-"💡 มือใหม่ซื้อเบ็ดกับน้าเล็กไปตกปลาขาย หาเงินง่ายที่สุด":"💡 Newbies: buy a rod from Uncle Lek and sell fish, the easiest way to earn",
-"🛕 วัดอยู่บนสนามหญ้าใต้บ่อน้ำกลางเมือง ไหว้พระได้พรรายได้ +5%":"🛕 The temple is on the lawn below the central pond. Pray to get +5% income",
-"🎡 สวนสนุกเล่นเครื่องเล่นแล้วพลังงานกับความสุขเพิ่ม":"🎡 Ride the amusement park rides to boost energy and happiness",
-"🔪 ที่ครัวใหญ่มีเกมหั่นผักผลไม้ ใครก็เล่นหาเงินได้":"🔪 The big kitchen has a veggie-and-fruit chopping game, anyone can play for money",
-"🏠 ทุกคนได้บ้านฟรี ไปที่หมู่บ้านจัดสรร แล้วชวนเพื่อนมาเที่ยวบ้าน":"🏠 Everyone gets a free house. Head to the housing estate and invite friends over",
-"🔋 เครื่องร้อน? เปิดโหมดประหยัดแบตที่ ⚙️ ตั้งค่า":"🔋 Phone hot? Turn on battery saver in ⚙️ Settings",
-"📱 กดค้างปุ่มใช้งาน = วิ่ง":"📱 Hold the action button = run",
 "เก่งมาก!":"Well done!",
 "เชื่อมต่อเซิร์ฟเวอร์":"Connecting to server",
 "โหลดภาพเมือง":"Loading town art",
@@ -15528,7 +15522,8 @@ Object.assign(window.LT_EN, {
 "🔑 ลืม PIN":"🔑 Forgot PIN",
 "🚪 เข้าเกมไม่ได้":"🚪 Can't get in",
 "ID ของคุณ":"Your ID",
-"ติดต่อกลับทาง LINE / Facebook / อีเมล":"How to reach you: LINE / Facebook / email",
+"LINE / เฟซ / อีเมล":"LINE / Facebook / email",
+"(ไม่ใส่ก็ได้) ชื่อตัวละคร อาชีพ หรือเลเวลที่จำได้":"(optional) character name, job or level you remember",
 "เล่าอาการ เช่น กดเข้าเมืองแล้วค้าง, ขึ้นข้อความอะไร":"What happens? e.g. stuck after tapping Enter, what message shows",
 "📨 ส่งให้ทีมงาน":"📨 Send to the team",
 "ถ้าเคยผูก Google ไว้ กดปุ่ม Google เข้าเกมได้เลย ถ้าไม่ได้ผูก ทีมงานจะตั้ง PIN ใหม่ให้แล้วติดต่อกลับ":"If you linked Google, just use the Google button. If not, the team will set a new PIN and contact you",
@@ -15974,14 +15969,14 @@ window.LT_RESET?.();
 Object.assign(window.LT_EN, {"🪪 ข้อมูล": "🪪 Info", "🛠️ อุปกรณ์": "🛠️ Gear", "ระดับอุปกรณ์ทุกชิ้น (สูงสุด +{}) · สีเทา = ยังอัปไม่ถึง · กด + เพื่อเดินไปอัปที่ร้านช่างเปี๊ยก": "Every tool's level (max +{0}) · grey = not reached yet · tap + to walk to Piak's tool shop"});
 Object.assign(window.LT_EN, {"ถิ่นของแก๊ง {}": "Turf of gang {0}"});
 Object.assign(window.LT_EN, {"งาน": "Jobs"});
-Object.assign(window.LT_EN, {"🎮 เล่นเลย · ผูกบัญชีทีหลังได้ที่ ⚙️ ตั้งค่า": "🎮 Play now · bind your account later in ⚙️ Settings", "⚠️ ยังไม่ได้ผูกบัญชี": "⚠️ Account not bound yet", "ตอนนี้ตัวละครอยู่แค่ในเครื่องนี้ ถ้าล้างข้อมูลเบราว์เซอร์หรือเปลี่ยนเครื่อง จะเข้าไม่ได้ · ตั้ง PIN เพื่อเข้าด้วย ID": "Right now this character lives only on this device. If you clear the browser or switch phones you can't get back in · set a PIN to log in with ID", "หรือผูก Google": "or link Google", "ตั้ง PIN 4-8 หลัก": "Set a 4-8 digit PIN", "🔑 ผูกด้วย PIN": "🔑 Bind with PIN", "PIN ต้องเป็นตัวเลข 4-8 หลัก": "PIN must be 4-8 digits", "⚠️ ยังไม่ได้ผูกบัญชี! ถ้าล้างเบราว์เซอร์หรือเปลี่ยนเครื่อง ตัวละครจะหาย · ไปที่ ⚙️ ตั้งค่า ตั้ง PIN หรือผูก Google": "⚠️ Account not bound! Clear the browser or switch phones and this character is gone · go to ⚙️ Settings to set a PIN or link Google", "จำไว้นะ: ID {} · PIN {}": "Remember: ID {0} · PIN {1}", "ผูกบัญชีแล้ว! เข้าเครื่องอื่นได้ด้วย ID \"{}\" + PIN ที่ตั้งไว้": "Account bound! Log in on any device with ID \"{0}\" + your PIN"});
+Object.assign(window.LT_EN, { "⚠️ ยังไม่ได้ผูกบัญชี": "⚠️ Account not bound yet", "ตอนนี้ตัวละครอยู่แค่ในเครื่องนี้ ถ้าล้างข้อมูลเบราว์เซอร์หรือเปลี่ยนเครื่อง จะเข้าไม่ได้ · ตั้ง PIN เพื่อเข้าด้วย ID": "Right now this character lives only on this device. If you clear the browser or switch phones you can't get back in · set a PIN to log in with ID", "หรือผูก Google": "or link Google", "ตั้ง PIN 4-8 หลัก": "Set a 4-8 digit PIN", "🔑 ผูกด้วย PIN": "🔑 Bind with PIN", "PIN ต้องเป็นตัวเลข 4-8 หลัก": "PIN must be 4-8 digits", "⚠️ ยังไม่ได้ผูกบัญชี! ถ้าล้างเบราว์เซอร์หรือเปลี่ยนเครื่อง ตัวละครจะหาย · ไปที่ ⚙️ ตั้งค่า ตั้ง PIN หรือผูก Google": "⚠️ Account not bound! Clear the browser or switch phones and this character is gone · go to ⚙️ Settings to set a PIN or link Google", "จำไว้นะ: ID {} · PIN {}": "Remember: ID {0} · PIN {1}", "ผูกบัญชีแล้ว! เข้าเครื่องอื่นได้ด้วย ID \"{}\" + PIN ที่ตั้งไว้": "Account bound! Log in on any device with ID \"{0}\" + your PIN"});
 Object.assign(window.LT_EN, {"Lv.{} · ขั้น {}": "Lv.{0} · Rank {1}", "📜 งานที่เคยทำ ({})": "📜 Jobs you have worked ({0})"});
 Object.assign(window.LT_EN, {"นอนพักบน{} (เดินเพื่อลุก) · ทุกเตียงใช้เวลาพักร่วมกัน นอนได้อีกใน {} วินาที": "Resting on {0} (walk to get up) · all beds share one rest timer, you can sleep again in {1} s", "😴 เพิ่งนอนไป ทุกเตียงใช้เวลาพักร่วมกัน · นอนได้อีกใน {} วินาที": "😴 You just slept. All beds share one rest timer · sleep again in {0} s"});
 Object.assign(window.LT_EN, {"เปิดรูปนี้ไม่ได้ (ไฟล์แบบ HEIC/RAW) · ลองแคปหน้าจอรูปนั้นแล้วเลือกรูปแคปแทน": "Can't open this photo (HEIC/RAW file) · take a screenshot of it and pick the screenshot instead", "· เบาะแส {}/{} · {}": " · clues {0}/{1} · {2}"});
 Object.assign(window.LT_EN, {"ยังไม่เคยทำ": "Not worked yet", "เลเวลของทุกอาชีพที่เคยทำ · แตะชื่ออาชีพเพื่อเดินไปสมัคร": "Your level in every job · tap a job name to walk to where you apply"});
 Object.assign(window.LT_EN, {"🛠️ ทำอะไรได้บ้าง": "🛠️ What you do", "📍 สมัครที่ไหน": "📍 Where to apply", "🪪 ต้องมี": "🪪 You need", "ℹ️ ดูข้อมูล": "ℹ️ Info"});
 
-Object.assign(window.LT_EN, {"มือใหม่ซื้อเบ็ดกับน้าเล็กไปตกปลาขาย หาเงินง่ายที่สุด":"Newbies: buy a rod from Uncle Lek and sell fish, the easiest way to earn","วัดอยู่บนสนามหญ้าใต้บ่อน้ำกลางเมือง ไหว้พระได้พรรายได้ +5%":"The temple is on the lawn below the central pond. Pray to get +5% income","สวนสนุกเล่นเครื่องเล่นแล้วพลังงานกับความสุขเพิ่ม":"Ride the amusement park rides to boost energy and happiness","ที่ครัวใหญ่มีเกมหั่นผักผลไม้ ใครก็เล่นหาเงินได้":"The big kitchen has a veggie-and-fruit chopping game, anyone can play for money","ทุกคนได้บ้านฟรี ไปที่หมู่บ้านจัดสรร แล้วชวนเพื่อนมาเที่ยวบ้าน":"Everyone gets a free house. Head to the housing estate and invite friends over","เครื่องร้อน? เปิดโหมดประหยัดแบตที่ ⚙️ ตั้งค่า":"Phone hot? Turn on battery saver in ⚙️ Settings","กดค้างปุ่มใช้งาน = วิ่ง":"Hold the action button = run"});
+Object.assign(window.LT_EN, {"มือใหม่มีเบ็ดในตัวแล้ว ตกปลาไปขายน้าเล็ก หาเงินง่ายที่สุด":"New here? You already have a rod. Sell your fish to Uncle Lek, the easiest money","ไหว้พระที่วัดก่อนทำงาน รายได้ทุกอย่าง +5% นาน 20 นาที":"Pray at the temple before work: +5% on all income for 20 minutes","พลังหมดแวะสวนสนุก เครื่องเล่นฟรี นั่งแล้วพลังงานคืน":"Out of energy? The amusement park rides are free and fill it back up","ระหว่างรอ ลองแตะชาวเมืองดูสิ":"While you wait, try tapping the townsfolk","ฝนตกเมื่อไหร่ พืชโตเร็วขึ้นเท่าตัว":"When it rains, crops grow twice as fast","ไม่ชอบงานที่ทำ เปลี่ยนอาชีพได้ ลองจนเจองานที่ใช่":"Not your kind of job? Switch careers until one fits","เครื่องร้อน? เปิดโหมดประหยัดแบตในหน้าตั้งค่า":"Phone hot? Turn on battery saver in Settings","ปลดล็อกพื้นที่สวน":"Unlocks garden space","ที่ครัวใหญ่มีเกมหั่นผักผลไม้ ใครก็เล่นหาเงินได้":"The big kitchen has a veggie-and-fruit chopping game, anyone can play for money","ทุกคนได้บ้านฟรี ไปที่หมู่บ้านจัดสรร แล้วชวนเพื่อนมาเที่ยวบ้าน":"Everyone gets a free house. Head to the housing estate and invite friends over","กดค้างปุ่มใช้งาน = วิ่ง":"Hold the action button = run"});
 Object.assign(window.LT_EN, {"ติดตั้งบน iPhone / iPad":"Install on iPhone / iPad","แชร์":"Share","คัดลอกลิงก์แล้ว เอาไปวางใน Safari ได้เลย":"Link copied, paste it in Safari","คัดลอกลิงก์ไปเปิดใน Safari":"Copy link to open in Safari","ติดตั้งบนมือถือ Android":"Install on Android","ติดตั้งในคอม":"Install on computer"});
 Object.assign(window.LT_EN, {"ตกปลารวมกันทั้งเมือง":"Town fishing together","ทำงานรวมกันทั้งเมือง":"Town working together","คุยกับชาวเมืองรวมกัน":"Town chatting with townsfolk","เก็บผักรวมกันทั้งเมือง":"Town harvest together","ทำอาหารรวมกันทั้งเมือง":"Town cooking together","จาน":"dishes"});
 Object.assign(window.LT_EN, {"📊 เดินไปมาเร็วๆ 12 วินาที แล้วรอผล":"📊 Walk around fast for 12 seconds, then wait for the result","📊 ผลวัดความลื่น":"📊 Smoothness test","📨 ส่งให้ทีม":"📨 Send to the team","📊 วัดความลื่น\\n":"📊 Smoothness test\\n","📊 วัดความลื่น":"📊 Smoothness test","เกมกระตุก? กดแล้วเดินไปมา 12 วิ ส่งผลให้ทีมได้":"Game stutters? Tap, walk around 12 s, send the result to the team","วัดเลย":"Test now"});
@@ -16704,7 +16699,7 @@ Object.assign(window.LT_EN, {
   "เจ้าส้ม": "Som the cat",
   "นอนตักอุ่นใจ: หิวช้าลง 10%": "Lap warmer: get hungry 10% slower",
   "หน้าตา": "Face",
-  "สีผิว": "Skin tone",
+  "สีผิว": "Skin",
 "ทรงผม":"Hairstyle",
 "💇 ทรงผม (ทรงที่ซื้อแล้วเปลี่ยนกลับได้ฟรี · ใส่หมวก/ฮู้ดแล้วผมซ่อนใต้หมวก)":"💇 Hairstyle (styles you bought switch back free · hair tucks under hats and hoods)",
 "🎨 ย้อมสีผม":"🎨 Hair dye",

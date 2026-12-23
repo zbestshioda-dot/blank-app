@@ -1,10 +1,9 @@
 'use strict';
-// node tools/bake_loginfolk.js — 🧑‍⚕️ the townsfolk of the login page (public/loginfolk.js), drawn by the game's own character code into one small
-// sheet: public/assets/login/folk.webp (one row per person: 3 walking, front, arms up, back). Run again after the character sheets change, then bump V in public/loginfolk.js.
+// node tools/bake_loginfolk.js — 🧑‍⚕️ the townsfolk of the login page (public/loginfolk.js) and the loading screen (public/loadscr.js), drawn by the game's own character code into one small
+// sheet: public/assets/login/folk.webp (one row per person: 3 walking, front, arms up, back). Run again after the character sheets change, then bump LTFOLK.V in public/loadscr.js.
 const fs = require('fs'), path = require('path'), { spawnSync, execFileSync } = require('child_process');
 const OUT = path.join(__dirname, '..', 'public', 'assets', 'login'), CELL = { w: 126, h: 122, fx: 63, fy: 118 };
-// same order as FOLK in public/loginfolk.js
-// (all on the men's sheets: the women's raised arms turn grey with a picked hair style)
+// same order as LTFOLK.says in public/loadscr.js
 const CAST = [
   { of: 'doctor', lk: { hair: '#6b3f26', hs: 'wavy', skin: 'light', face: 'f0' } },
   { of: 'police', lk: { hair: '#2e2622', skin: 'warm', face: 'f0' } },

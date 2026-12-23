@@ -1,48 +1,32 @@
-// 🐈 Loading screen life: the tuxedo cat strolls along the wooden loading bar to where the gold fill ends,
-// sits and blinks while it waits, meows at 100%. Leaves drift behind (leafLoop in game.js).
-// Reads LD (game.js) for on/off; the fill width comes from CSS var --p set by loadTick.
-(function () {
-  const scr = document.getElementById('loadScr'), cv = document.getElementById('ldCat'), fill = document.getElementById('ldFill'), pct = document.getElementById('ldPct'), leaves = document.getElementById('ldLeaves');
-  if (!scr || !cv || !fill) return;
-  const ctx = cv.getContext('2d'), img = new Image(), V = 3; let meta = null, raf = 0, last = 0, dpr = 1;
-  const cat = { x: -40, dir: 1, t: 0, mode: 'walk', mt: 0, done: 0 };
-  const SIZE = 56, open = () => !scr.classList.contains('hidden');
-  fetch('assets/login/cat.json?v=' + V).then(r => r.json()).then(m => { meta = m; img.src = 'assets/login/cat.webp?v=' + V; }).catch(() => { });
-  function fit() { dpr = Math.min(2, devicePixelRatio || 1); const r = cv.getBoundingClientRect(); cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); }
-  function frameIdx() {
-    const A = meta.anims;
-    if (cat.mode === 'walk') return A.walk[(cat.t / 140 | 0) % 4];
-    if (cat.mode === 'meow') return A.meow[Math.min(3, cat.mt / 160 | 0)];
-    const c = cat.mt % 3100; return c < 2800 ? A.blink[0] : c < 2870 ? A.blink[1] : c < 2960 ? A.blink[2] : A.blink[1];
+// 🐈 Loading screen: the town's people walk home behind the tuxedo cat, along the wooden bar (loadwalk.js draws them, in a worker when the browser can).
+// Here: when it opens, sizes, progress (CSS --p on #loadScr, set by loadTick in game.js), taps, sounds and the headline: "ชีวิตนี้ เป็นหมอก็ได้", at 100% "ชีวิตนี้ เลือกได้!" (the game's name).
+// LTFOLK = the people on assets/login/folk.webp (drawn by tools/bake_loginfolk.js, same order); the login page uses it too (loginfolk.js). CAT = version of the cat's sheet.
+window.LTFOLK = { V: 1, CAT: 3, w: 126, h: 122, fx: 63, fy: 118, says: ['เป็นหมอ', 'เป็นตำรวจ', 'เป็นเชฟ', 'เลี้ยงวัว', 'เป็นนักสืบ', 'ขายของจนรวย', 'ตกปลาทั้งวัน', 'ซิ่งส่งอาหาร'] };
+(() => {
+  const $ = id => document.getElementById(id), scr = $('loadScr'), bar = $('ldBar'), say = $('ldSay'), F = window.LTFOLK, still = matchMedia('(prefers-reduced-motion:reduce)').matches; if (!scr || !bar || !say) return;
+  const open = () => !scr.classList.contains('hidden'); let S = null, on = false, p = -1;
+  const out = m => {
+    if (m.snd) try { FX.ensure(); FX.play(...m.snd); } catch { }
+    if (m.say !== undefined && on) say.innerHTML = '<span>ชีวิตนี้ </span>' + (m.say < 0 ? '<b>เลือกได้!</b>' : `<b>${still ? 'เป็นอะไร' : F.says[m.say]}</b><span>ก็ได้</span>`);
+  };
+  function boot() {   // once, when the login page is done loading: the worker and every picture are ready before the screen opens (a hidden screen fetches none of its own)
+    if (S) return; for (const f of ['street_' + (innerWidth > innerHeight ? 'l' : 'p') + '_soft.webp?v=1', 'lb_l.webp?v=2', 'lb_c.webp?v=2', 'lb_r.webp?v=2', 'lf_c.webp?v=2']) new Image().src = 'assets/login/' + f;
+    const cv = $('ldCat'), lv = $('ldLeaves'), here = (a, b) => { S = window.ldStage({ F, still, cv: a, lv: b }, out); };
+    try {
+      const w = new Worker('loadwalk.js'), a = cv.transferControlToOffscreen(), b = lv.transferControlToOffscreen(); w.onmessage = e => out(e.data); w.postMessage({ F, still, cv: a, lv: b }, [a, b]); S = m => w.postMessage(m);
+      w.onerror = () => { w.terminate(); here(...[cv, lv].map(c => { const n = c.cloneNode(); c.replaceWith(n); return n; })); if (on) { size('open'); S({ p }); } };   // a canvas that was handed over can't come back: fresh ones, drawn on the page
+    } catch { here(cv, lv); }
   }
-  function frame(now) {
-    raf = 0; if (!open()) { cv.width = cv.height = 0; return; }
-    raf = requestAnimationFrame(frame);
-    const dt = Math.min(64, last ? now - last : 16); last = now;
-    if (!meta || !img.complete || !img.naturalWidth) return;
-    if (cv.width !== Math.round(cv.getBoundingClientRect().width * dpr)) fit();
-    const cr = cv.getBoundingClientRect(), fr = fill.getBoundingClientRect(), ch = fill.parentElement.getBoundingClientRect();
-    const p = +getComputedStyle(fill).getPropertyValue('--p') || 0;
-    const goal = Math.min(p > .02 ? fr.right - 8 : ch.left + 6, pct.getBoundingClientRect().left - 34) - cr.left,   /* never over the % */ gap = goal - cat.x;
-    cat.mt += dt;
-    if (p >= 1 && !cat.done && Math.abs(gap) < 6) { cat.done = 1; cat.mode = 'meow'; cat.mt = 0; try { FX.ensure(); FX.play('ding'); } catch (_) { } }
-    if (cat.mode !== 'meow' && Math.abs(gap) > (cat.mode === 'walk' ? 2 : 14)) {
-      if (cat.mode !== 'walk') { cat.mode = 'walk'; cat.mt = 0; }
-      const sp = Math.abs(gap) > 80 ? .16 : .07;               // px per ms: hurry when the bar jumps ahead
-      cat.dir = gap > 0 ? 1 : -1; cat.x += Math.sign(gap) * Math.min(Math.abs(gap), sp * dt); cat.t += dt * (sp / .07);
-    } else if (cat.mode === 'walk') { cat.mode = 'sit'; cat.mt = 0; }
-    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
-    const idx = frameIdx(), c = meta.cell, k = SIZE / (c * .9), w = c * k, gy = cr.height, sitting = idx >= meta.anims.blink[0];
-    ctx.save(); ctx.translate(cat.x * dpr, gy * dpr); if (cat.dir < 0 && !sitting) ctx.scale(-1, 1);
-    ctx.save(); ctx.scale(1, .28); ctx.globalAlpha = .25; ctx.fillStyle = '#1c1206'; ctx.beginPath(); ctx.arc(0, 0, w * .28 * dpr, 0, 7); ctx.fill(); ctx.restore();
-    ctx.drawImage(img, (idx % meta.cols) * c, (idx / meta.cols | 0) * c, c, c, -w / 2 * dpr, -(w - 4 * k) * dpr, w * dpr, w * dpr);
-    ctx.restore();
+  function size(how) {   // read once per opening / turn of the phone
+    const c = $('ldCat').getBoundingClientRect(), k = bar.querySelector('.ldwChan').getBoundingClientRect(); if (!c.width) return;
+    S({ [how]: { W: c.width, H: c.height, w: innerWidth, h: innerHeight, dpr: Math.min(2, devicePixelRatio || 1), x0: k.left - c.left, x1: k.right - c.left - parseFloat(getComputedStyle($('ldPct')).fontSize) * 2.6 } });
   }
-  function start() {
-    if (!open() || raf) return;
-    cat.x = -40; cat.mode = 'walk'; cat.done = 0; last = 0; fit(); raf = requestAnimationFrame(frame);
-    if (leaves && typeof leafLoop === 'function' && !matchMedia('(prefers-reduced-motion:reduce)').matches) leafLoop(leaves, open);
+  function look() {   // the screen opened, closed or got further
+    const o = open(); if (o && !on) { on = true; p = -1; boot(); size('open'); } else if (!o && on) { on = false; S({ off: 1 }); }
+    const v = +scr.style.getPropertyValue('--p') || 0; if (on && v !== p) S({ p: p = v });
   }
-  new MutationObserver(start).observe(scr, { attributes: true, attributeFilter: ['class'] });
-  start();
+  bar.addEventListener('pointerdown', e => { if (e.target.id === 'ldCat') S?.({ tap: e.offsetX }); });
+  addEventListener('resize', () => { if (on) size('fit'); });
+  new MutationObserver(look).observe(scr, { attributes: true, attributeFilter: ['class', 'style'] });
+  if (document.readyState === 'complete') boot(); else addEventListener('load', boot); look();
 })();

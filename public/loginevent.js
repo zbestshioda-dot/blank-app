@@ -405,32 +405,3 @@ function faceStyle(f, px) {
   const i = FACES?.faces?.[f]; if (i === undefined) return null; const n = Object.keys(FACES.faces).length;
   return `width:${px}px;height:${px}px;background-size:${n * px}px ${px}px;background-position:-${i * px}px 0`;
 }
-// 🍃 hand-drawn leaves drifting on a soft breeze over a full-screen canvas, until alive() says stop (login + loading screens)
-function leafLoop(cv, alive) {
-  const g = cv.getContext('2d'), lf = leafLoop.img || (leafLoop.img = new Image()); let W = 0, H = 0, dpr = 1, ps = [], wind = 0, windTo = 0, gustT = 0;
-  if (!lf.src) lf.src = 'assets/login/leaves.webp?v=1';
-  const fit = () => { dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; ps = Array.from({ length: Math.max(3, Math.min(8, Math.round(W / 120))) }, () => mk(true)); };
-  const mk = init => { const z = .55 + Math.random() * .45; return { x: init ? Math.random() * W : -30 - Math.random() * W * .3, y: init ? Math.random() * H : -30 - Math.random() * H * .5, z, sz: 28 + z * 22, vy: 10 + z * 18, vx: 8 + Math.random() * 10, ph: Math.random() * 7, row: Math.random() < .55 ? 0 : 1, f: Math.random() * 8, fps: 3 + Math.random() * 2.5, fl: Math.random() < .5 ? -1 : 1 }; };
-  let last = performance.now();
-  function tick(t) {
-    if (!alive()) { removeEventListener('resize', fit); cv.width = cv.height = 0; return; }
-    requestAnimationFrame(tick);
-    const dt = Math.min(.05, (t - last) / 1000); last = t;
-    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
-    if (!lf.complete || !lf.naturalWidth) return;
-    if (t > gustT) { windTo = Math.random() < .35 ? 26 + Math.random() * 22 : Math.random() * 8; gustT = t + 5000 + Math.random() * 6000; }
-    wind += (windTo - wind) * Math.min(1, dt * .8);
-    for (const p of ps) {
-      const sway = Math.sin(t / 1300 + p.ph);
-      p.y += p.vy * dt * (1 - wind / 120); p.x += (p.vx + wind * p.z + sway * 14) * dt; p.f += p.fps * dt * (1 + wind / 40);
-      if (p.y > H + 40 || p.x > W + 40) Object.assign(p, mk(false));
-      const i = Math.floor(p.f) % 8, j = (i + 1) % 8, k = p.f % 1, s = p.sz;
-      g.save(); g.translate(p.x, p.y); g.rotate(sway * .25); g.scale(p.fl, 1); g.globalAlpha = .7 + p.z * .3; g.shadowColor = 'rgba(25,12,0,.4)'; g.shadowBlur = 4; g.shadowOffsetY = 2 + p.z * 4;
-      g.drawImage(lf, i * 64, p.row * 64, 64, 64, -s / 2, -s / 2, s, s);
-      if (k > .5) { g.globalAlpha *= (k - .5) * 2; g.drawImage(lf, j * 64, p.row * 64, 64, 64, -s / 2, -s / 2, s, s); }
-      g.restore();
-    }
-  }
-  fit(); addEventListener('resize', fit); requestAnimationFrame(tick);
-}
-window.leafLoop = leafLoop;   // loadscr.js uses it too

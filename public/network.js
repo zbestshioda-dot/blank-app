@@ -24,7 +24,7 @@ function connect() {
 let restartAt = 0;
 function restartBar(on) {
   let b = $('#rsBar'); if (!on) { b?.remove(); return; }
-  if (!b) { b = document.createElement('div'); b.id = 'rsBar'; b.style.cssText = 'position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 8px);transform:translateX(-50%);z-index:9999;background:#2b1d14e8;color:#ffe7b0;border:2px solid #f0c25a;border-radius:12px;padding:8px 14px;font-size:14px;text-align:center;max-width:calc(100vw - 32px);pointer-events:none'; document.body.appendChild(b); }
+  if (!b) { b = document.createElement('div'); b.id = 'rsBar'; b.style.cssText = 'position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 8px);transform:translateX(-50%);z-index:10020;background:#2b1d14e8;color:#ffe7b0;border:2px solid #f0c25a;border-radius:12px;padding:8px 14px;font-size:14px;text-align:center;max-width:calc(100vw - 32px);pointer-events:none'; document.body.appendChild(b); }
   b.innerHTML = '🔧 <b>กำลังอัปเดตเกม</b> กลับมาใน ~20 วินาที<br><small>ไม่ต้องทำอะไร ข้อมูลไม่หาย เกมจะต่อใหม่เอง</small>';
 }
 setInterval(() => { if (restartAt && Date.now() - restartAt > 120000) { restartAt = 0; restartBar(false); } }, 5000);   // never stuck on screen
@@ -53,7 +53,7 @@ function handle(m) {
       if ((creds?.tok || creds?.google) && !m.create) { try { localStorage.removeItem('lt_creds'); } catch { } creds = null; } loginBusy(false); loginShake(); promo.open(); lgErr(m.msg, m.why); $('#createErr').textContent = m.msg; wantLogin = false; break;
     case 'newchar':     // new ID: pick gender + first shirt once
       loginBusy(false); wantLogin = false; $('#loginForm').classList.add('hidden');
-      $('#createName').textContent = m.quick ? '🎮 เล่นเลย · ผูกบัญชีทีหลังได้ที่ ⚙️ ตั้งค่า' : 'ID: ' + m.name; $('#inCname').value = ''; introPlay(); break;
+      $('#createName').textContent = m.quick ? 'เล่นได้เลย ผูกบัญชีทีหลังในตั้งค่า' : 'ID: ' + m.name; $('#inCname').value = ''; introPlay(); break;
     case 'kicked': wantLogin = false; toast(m.msg, '⚠️', false); if (G) setTimeout(() => location.reload(), 2500); break;
     case 'init':
       try { localStorage.setItem('lt_been', 1); } catch { }   // (played on this device before: the login page shows the ID fields first, index.html)

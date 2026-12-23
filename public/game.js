@@ -126,7 +126,7 @@ function paintSw() {
   const row = document.createElement('div'); row.className = 'genders';
   for (const [g, l] of [['m', 'ชาย'], ['f', 'หญิง']]) { const b = document.createElement('button'); b.type = 'button'; b.textContent = l; b.className = g === gender ? 'on' : ''; b.onclick = () => { if (gender !== g) faceSel = g === 'f' ? 5 : 1; gender = g; paintSw(); }; row.appendChild(b); }
   sw.appendChild(row);
-  const lab = document.createElement('div'); lab.className = 'lbl'; lab.textContent = 'สีเสื้อตัวแรก'; sw.appendChild(lab);
+  const lab = document.createElement('div'); lab.className = 'lbl'; lab.textContent = 'สีเสื้อ'; sw.appendChild(lab);
   const shirts = document.createElement('div'); shirts.className = 'shirts';
   SHIRT_IDS.forEach((id, i) => {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'dot' + (i === avatar ? ' on' : ''); const chip = document.createElement('i'); chip.style.background = STARTER_COLORS.shirt[id]; b.appendChild(chip); b.title = id; b.setAttribute('aria-label', id);
@@ -173,7 +173,7 @@ function paintSw() {
   }
   requestAnimationFrame(draw);
 })();
-const CH_V = 'b46', chSheets = {};
+const CH_V = 'b47', chSheets = {};
 //#part pchar.js
 // ---- glows drawn once into a bitmap and reused: a canvas blur (shadowBlur) every frame is one of the slowest things a phone can do
 const glowCache = new Map();
@@ -191,30 +191,31 @@ function glowGet(key, w, h, pad, paint) {
 //#part vehicles.js
 //#part bigsign.js
 // ---- loading screen: shown from the moment you press "enter the city" until the town and the characters are ready to draw
-const LD = { on: false, t0: 0, shown: 0, tip: 0 };
-const LD_TIPS = ['มือใหม่ซื้อเบ็ดกับน้าเล็กไปตกปลาขาย หาเงินง่ายที่สุด', 'วัดอยู่บนสนามหญ้าใต้บ่อน้ำกลางเมือง ไหว้พระได้พรรายได้ +5%', 'สวนสนุกเล่นเครื่องเล่นแล้วพลังงานกับความสุขเพิ่ม', 'ที่ครัวใหญ่มีเกมหั่นผักผลไม้ ใครก็เล่นหาเงินได้', 'ทุกคนได้บ้านฟรี ไปที่หมู่บ้านจัดสรร แล้วชวนเพื่อนมาเที่ยวบ้าน', 'เครื่องร้อน? เปิดโหมดประหยัดแบตที่ ⚙️ ตั้งค่า', 'กดค้างปุ่มใช้งาน = วิ่ง'];
+const LD = { on: false, t0: 0, shown: 0, tip: 0, msg: '', drew: 0, all: 0, due: 0 };   // drew = frames of the town drawn, all = since when everything has arrived, due = when this tick should have come
+const LD_TIPS = ['มือใหม่มีเบ็ดในตัวแล้ว ตกปลาไปขายน้าเล็ก หาเงินง่ายที่สุด', 'ไหว้พระที่วัดก่อนทำงาน รายได้ทุกอย่าง +5% นาน 20 นาที', 'พลังหมดแวะสวนสนุก เครื่องเล่นฟรี นั่งแล้วพลังงานคืน', 'ระหว่างรอ ลองแตะชาวเมืองดูสิ', 'ที่ครัวใหญ่มีเกมหั่นผักผลไม้ ใครก็เล่นหาเงินได้',
+  'ทุกคนได้บ้านฟรี ไปที่หมู่บ้านจัดสรร แล้วชวนเพื่อนมาเที่ยวบ้าน', 'ฝนตกเมื่อไหร่ พืชโตเร็วขึ้นเท่าตัว', 'ไม่ชอบงานที่ทำ เปลี่ยนอาชีพได้ ลองจนเจองานที่ใช่', 'เครื่องร้อน? เปิดโหมดประหยัดแบตในหน้าตั้งค่า', 'กดค้างปุ่มใช้งาน = วิ่ง'];   // (shown 3 apart: keep the count off multiples of 3)
+function ldTip(t) {   // Thai lines break at the spaces only (each phrase its own span); English goes in whole, that is how lang.js finds it
+  const e = $('#ldTip'); if (window.LT_LANG === 'en') e.textContent = t; else e.innerHTML = t.split(' ').map(x => `<span>${esc(x)}</span>`).join(' ');
+  e.classList.remove('in'); void e.offsetWidth; e.classList.add('in');
+}
 function loadScr(on) {
   const el = $('#loadScr'); if (!el) return;
-  if (on) { if (LD.on) return; LD.on = true; LD.t0 = performance.now(); LD.shown = 0; el.classList.remove('hidden', 'out'); $('#ldTip').textContent = eerTip(LD_TIPS); loadTick(); }
+  if (on) { if (LD.on) return; LD.on = true; LD.t0 = performance.now(); LD.shown = 0; el.classList.remove('hidden', 'out'); ldTip(eerTip(LD_TIPS)); loadTick(); }
   else if (LD.on) { LD.on = false; el.classList.add('out'); setTimeout(() => { if (!LD.on) el.classList.add('hidden'); }, 380); }
 }
-{ let n = 0; const fx = $('.ldFx'), sc = $('#ldScore'), rd = $('#ldRider');   // tap the floating balloons (and honk the rider) while waiting
-  fx && fx.addEventListener('pointerdown', e => { const i = e.target.closest('i'); if (!i || i.classList.contains('pop')) return; i.classList.add('pop'); n++;
-    const b = document.createElement('b'); b.className = 'ldBoom'; b.textContent = n % 10 ? '💥+1' : '🎉+' + n; b.style.left = e.clientX + 'px'; b.style.top = e.clientY + 'px'; $('#loadScr').appendChild(b); setTimeout(() => b.remove(), 650);
-    sc.textContent = `💥 แตกไป ${n} ลูก` + (n >= 20 ? ' เก่งมาก!' : ''); try { FX.ensure(); FX.play(n % 10 ? 'pop' : 'levelup'); } catch (_) {} });
-  fx && fx.addEventListener('animationiteration', e => e.target.classList.remove('pop'));
-  rd && rd.addEventListener('pointerdown', () => { rd.classList.remove('hop'); void rd.getBoundingClientRect(); rd.classList.add('hop'); try { FX.ensure(); FX.play('ding'); } catch (_) {} }); }
-function loadTick() {
+function loadTick() {   // (the people walking along the bar and the headline: loadscr.js)
   if (!LD.on) return;
-  const steps = [['เชื่อมต่อเซิร์ฟเวอร์', ws && ws.readyState === 1, 1], ['เข้าสู่ระบบ', !!G, 1], ['โหลดภาพเมือง', !!atlasImg, 4], ['โหลดตัวละคร', !!chImg, 2], ['โหลดไอคอน', !!PXI.map, 1]];
-  const tot = steps.reduce((a, s) => a + s[2], 0), done = steps.reduce((a, s) => a + (s[1] ? s[2] : 0), 0), cur = steps.find(s => !s[1]);
-  const goal = done / tot, el = (performance.now() - LD.t0) / 1000, creep = cur ? Math.min(.9 * cur[2] / tot, el * .03) : 0;   // creep forward while waiting so it never looks stuck
-  LD.shown = Math.max(LD.shown, Math.min(.99, goal + creep)); if (!cur) LD.shown = 1;
-  $('#ldFill').style.setProperty('--p', LD.shown.toFixed(3)); $('#ldPct').textContent = Math.floor(LD.shown * 100) + '%'; { const r = $('#ldRider'); if (r) r.style.left = (LD.shown * 100).toFixed(1) + '%'; }   // 🛵 rides along the bar to the home
-  $('#ldMsg').textContent = cur ? 'กำลังพากลับบ้าน...' : 'ถึงบ้านแล้ว!';
-  if (el > 4 && Math.floor(el / 4) !== LD.tip) { LD.tip = Math.floor(el / 4); const tp = $('#ldTip'); tp.textContent = LD_TIPS[(LD.tip * 3) % LD_TIPS.length]; tp.classList.remove('in'); void tp.offsetWidth; tp.classList.add('in'); }
-  if (!cur && me) return setTimeout(() => loadScr(false), 250);
-  setTimeout(loadTick, 120);
+  const now = performance.now(), el = (now - LD.t0) / 1000, all = ws && ws.readyState === 1 && G && me && atlasImg && chImg && PXI.map; if (!all) LD.all = 0; else if (!LD.all) { LD.all = now; LD.drew = 0; }
+  // the last step: the first frames of a town are heavy (up to seconds on a phone). 100% = they are drawn and the phone keeps up again, so nothing freezes under a full bar (5 s at most)
+  const ready = LD.all && (LD.drew > 3 || LD.drew > 2 && now - LD.due < 60 || now - LD.all > 5000);
+  const steps = [['กำลังเรียกรถเมล์สาย 99...', ws && ws.readyState === 1, 1], ['น้องแมวกำลังหาทางกลับบ้าน...', !!G, 2], ['กำลังเปิดไฟทั้งเมือง...', !!atlasImg, 4], ['ชาวเมืองกำลังแต่งตัว...', !!chImg, 2], ['กำลังจัดของเข้าร้าน...', !!PXI.map, 1], ['กำลังปูถนนกลับบ้าน...', ready, 3]];
+  const tot = steps.reduce((a, s) => a + s[2], 0), done = steps.reduce((a, s) => a + (s[1] ? s[2] : 0), 0), cur = steps.find(s => !s[1]), creep = cur ? Math.min(.9 * cur[2] / tot, el * .03) : 0;   // creep forward while waiting so it never looks stuck
+  LD.shown = cur ? Math.max(LD.shown, LD.shown + (Math.min(.99, done / tot + creep) - LD.shown) * .45) : 1;   // the number counts up instead of jumping
+  const msg = cur ? cur[0] : 'ถึงบ้านแล้ว!', q = Math.floor(LD.shown * 100); $('#loadScr').style.setProperty('--p', LD.shown.toFixed(3)); $('#ldPct').textContent = q + '%'; $('#ldBar').setAttribute('aria-valuenow', q);
+  if (msg !== LD.msg) $('#ldMsg').textContent = LD.msg = msg;
+  if (el > 4 && Math.floor(el / 4) !== LD.tip) { LD.tip = Math.floor(el / 4); ldTip(LD_TIPS[(LD.tip * 3) % LD_TIPS.length]); }
+  if (!cur) return setTimeout(() => loadScr(false), 450);   // long enough to see everybody cheer
+  const wait = LD.all ? 50 : 120; LD.due = now + wait; setTimeout(loadTick, wait);
 }
 //#part ads.js
 //#part loginform.js
