@@ -5937,11 +5937,10 @@ html body .questPop.questPop small{font-size:14px;line-height:1.35}
 html body .questPop.questPop span{font-size:12.5px;line-height:1.35;margin:2px 0 0}
 html body .catchPop.catchPop{width:max-content;max-width:min(270px,74vw);max-height:60dvh;padding:6px 14px 8px;border-width:4px;pointer-events:none}
 html body .catchPop.catchPop canvas{width:72px;height:48px}
-@media (max-height:600px){   /* low / tiny screens: the fish sits beside its text, so the card stays short */
-  html body .catchPop.catchPop{display:grid;width:min(250px,74vw);grid-template-columns:64px minmax(0,1fr);column-gap:10px;align-items:center;justify-items:start;text-align:left;max-height:none;padding:5px 10px}
-  html body .catchPop.catchPop>:first-child{grid-row:1/span 9}
-  html body .catchPop.catchPop small{line-height:1.3;margin:0;font-size:12.5px}html body .catchPop.catchPop canvas{width:60px;height:40px}html body .catchPop.catchPop small{grid-column:2}
-}
+/* no room for the tall card (popFits): the fish sits beside its text, so the card stays short */
+html body .catchPop.slim{display:grid;width:min(250px,74vw);grid-template-columns:64px minmax(0,1fr);column-gap:10px;align-items:center;justify-items:start;text-align:left;max-height:none;padding:5px 10px}
+html body .catchPop.slim>:first-child{grid-row:1/span 9}
+html body .catchPop.slim small{line-height:1.3;margin:0;font-size:12.5px}html body .catchPop.slim canvas{width:60px;height:40px}html body .catchPop.slim small{grid-column:2}
 html body .shareChip{padding:7px 12px;font-size:14px;max-width:min(190px,46vw);min-height:44px;animation:chipIn .25s ease-out;box-shadow:0 3px 10px rgba(0,0,0,.35)}
 html body .shareChip small{font-size:12px}
 @keyframes chipIn{from{opacity:0;transform:scale(.85)}}
@@ -6036,7 +6035,7 @@ html body.nlt:not(.farm,.hw,.royal) #panel.bagMode .bagBar #bagSort{height:100%;
 }
 @media (orientation:landscape) and (max-height:520px) and (max-width:699px){html body.nlt:not(.farm,.hw,.royal):not(.x) #panel#panel#panel.bagMode > .sheet.sheet.shBag #panelBody#panelBody > h2{margin-left:4px!important;min-width:0!important}}
 html body .catchPop.catchPop canvas{max-width:100%}
-@media (max-height:600px){html body .catchPop.catchPop>canvas:first-child,html body .catchPop.catchPop>img:first-child{width:60px!important;height:40px!important;object-fit:contain}html body .catchPop.catchPop .rtag{vertical-align:middle}html body .catchPop.catchPop small>span{display:inline-block!important;white-space:nowrap;margin:0 6px 0 0;font-size:inherit}}
+html body .catchPop.slim>canvas:first-child,html body .catchPop.slim>img:first-child{width:60px!important;height:40px!important;object-fit:contain}html body .catchPop.slim .rtag{vertical-align:middle}html body .catchPop.slim small>span{display:inline-block!important;white-space:nowrap;margin:0 6px 0 0;font-size:inherit}
 @media (orientation:landscape) and (max-height:520px){   /* someone asks: one low line under your feet, clear of the buttons */
   html body #reqs:has(>.req.ask:first-child){width:min(350px,55vw)!important}
   html body #reqs>.req.ask:first-child{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px 12px}

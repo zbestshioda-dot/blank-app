@@ -27,16 +27,17 @@ function popSelf(way) {   // way: with the yellow arrow round you, while it show
 const popBox = e => e._box && e.isConnected && !e.classList.contains('hidden') ? e._box : popVis(e);   // where it was put (its own size, not the size half-way through a pop-in animation)
 const popVis = e => { const r = e.getBoundingClientRect(); return r.width > 3 && r.height > 3 && getComputedStyle(e).visibility !== 'hidden' ? r : null; };
 const popRects = (sel, skip) => [...document.querySelectorAll(sel)].filter(e => e !== skip && !skip?.contains(e) && !e.contains(skip)).map(popBox).filter(Boolean);
-// put el (fixed) with its centre at the free place nearest to (px,py); top: el's own CSS anchors its top edge, not its centre
+// put el (fixed) with its centre at the free place nearest to (px,py); top: el's own CSS anchors its top edge, not its centre. Says false when no place was really empty
 const POP_CHIPS = ',.shareChip,.gf,#callChip,#dogChip,#misChip';   // small ones: they make way for a question (chipSync moves them)
 function popPlace(el, px, py, { top = false, left = true, over = '', first = false, side, way } = {}) {   // over: an open window: keep off these buttons of it (the HUD is behind)
-  const z = el.currentCSSZoom || 1, w = el.offsetWidth * z, h = el.offsetHeight * z; if (!w) return;
+  const z = el.currentCSSZoom || 1, w = el.offsetWidth * z, h = el.offsetHeight * z; if (!w) return true;
   const self = popSelf(way), me1 = self ? [self] : [], cards = over ? popRects(over + ',#notices>.notice', el) : popRects(first ? POP_CARDS.replace(POP_CHIPS, '') : POP_CARDS, el), W = innerWidth, H = innerHeight;
-  const at = over ? freeSpot(w, h, px, py, cards, W, H, 6, side) || [W / 2, H - h / 2 - 8] : freeSpot(w, h, px, py, [...me1, ...cards, ...popRects(POP_HUD, el)], W, H, 6, side)
+  const free = freeSpot(w, h, px, py, over ? cards : [...me1, ...cards, ...popRects(POP_HUD, el)], W, H, 6, side);
+  const at = free || (over ? [W / 2, H - h / 2 - 8] : null)
     || freeSpot(w, h, px, py, [...me1, ...cards, ...popRects('#actBtn,#stick', el)], W, H, 6, side) || freeSpot(w, h, px, py, cards, W, H, 6, side) || [W / 2, clamp(py, h / 2 + 4, Math.max(h / 2 + 4, H - h / 2 - 4))];
   el._box = { left: at[0] - w / 2, right: at[0] + w / 2, top: at[1] - h / 2, bottom: at[1] + h / 2 };
   const put = (k, v) => el.style.setProperty(k, v, 'important');
-  put('left', Math.round((left ? at[0] : at[0] - w / 2) / z) + 'px'); put('top', Math.round((top ? at[1] - h / 2 : at[1]) / z) + 'px'); put('right', 'auto'); put('bottom', 'auto');
+  put('left', Math.round((left ? at[0] : at[0] - w / 2) / z) + 'px'); put('top', Math.round((top ? at[1] - h / 2 : at[1]) / z) + 'px'); put('right', 'auto'); put('bottom', 'auto'); return !!free;
 }
 const mapOpen = () => !$('#mapView')?.classList.contains('hidden');
 const stgBlocked = () => !!(panel || dlgQ || msQ || mapOpen() || $('.hatchPop') || $('#dailyWrap:not(.hidden),#tut:not(.hidden),#mg:not(.hidden),#tradeWin:not(.hidden)'));
@@ -54,7 +55,11 @@ function stage(el, ms, { now = false, brief = false, top = false, low = false, m
 }
 function stgEnd() { STG.cur?.el.remove(); STG.cur = null; }
 function stgPause() { const c = STG.cur; stgEnd(); if (c && !c.brief && STG.until - performance.now() > c.ms * .4) STG.q.unshift(c); }   // barely seen: show it again later
-function stgPut(c) { const s = popSelf(), h = c.el.offsetHeight * (c.el.currentCSSZoom || 1), W = innerWidth, H = innerHeight; popPlace(c.el, W / 2, c.low ? H - (W > H ? 14 : 210) - h / 2 : s ? Math.max(h / 2 + 30, s.top - h / 2 - 14) : H * .3, { top: c.top, first: c.first, side: c.low ? .4 : undefined }); }
+function stgPut(c) {
+  const s = popSelf(), h = c.el.offsetHeight * (c.el.currentCSSZoom || 1), W = innerWidth, H = innerHeight;
+  const free = popPlace(c.el, W / 2, c.low ? H - (W > H ? 14 : 210) - h / 2 : s ? Math.max(h / 2 + 30, s.top - h / 2 - 14) : H * .3, { top: c.top, first: c.first, side: c.low ? .4 : undefined });
+  if (!free && c.el._slim) { c.el._slim(); c.el._slim = null; bindSpr(c.el); stgPut(c); }   // no empty place on a small phone: the card has a shorter form
+}
 function stgTick() {
   const t = performance.now(), stop = stgBlocked() || STG.bl;   // (bl: a window was open a moment ago: let the buttons come back and the view slide to you first)
   if (STG.cur && (stop || STG.cur.low && lowWait(STG.cur))) stgPause();
@@ -62,7 +67,7 @@ function stgTick() {
   const i = STG.cur || stop ? -1 : STG.q.findIndex(c => !c.low || !lowWait(c));
   if (i >= 0) {
     const c = STG.cur = STG.q.splice(i, 1)[0]; STG.until = t + c.ms; document.body.appendChild(c.el); bindSpr(c.el); stgPut(c);
-    c.show?.(c.el); placeNotices(); setTimeout(stgTick, c.ms + 20);
+    c.show?.(c.el); if (c.first) chipSync(); placeNotices(); setTimeout(stgTick, c.ms + 20);
   } else if (STG.cur) { const s = popSelf(), b = STG.cur.el._box; if (s && b && s.right > b.left && s.left < b.right && s.bottom > b.top && s.top < b.bottom) { stgPut(STG.cur); placeNotices(); } }   // you walked under it (at the edge of a map the view stands still and you move)
 }
 // 🙋 asks: only the first card of the box shows. They follow you onto an open window / map (they were hidden behind it)
@@ -81,7 +86,7 @@ function chipSync() {
     try { if (key && localStorage.getItem(key)) continue; } catch { }   // you dragged it there yourself
     const r = popVis(e); if (!r) continue;
     const me1 = sel === '#shareChip' && popSelf(), hit = [...(me1 ? [me1] : []), ...popRects(POP_CARDS + ',' + POP_HUD, e)].some(q => q.left < r.right - 2 && q.right > r.left + 2 && q.top < r.bottom - 2 && q.bottom > r.top + 2);
-    if (hit || !e._put) { e._put = e._auto = 1; const side = e.classList.contains('shareChip'); popPlace(e, side ? innerWidth - r.width / 2 - 10 : innerWidth / 2, side ? innerHeight * .56 : r.height / 2 + 30, { top: true, left: !side }); }
+    if (hit || !e._put) { e._put = e._auto = 1; const side = e.classList.contains('shareChip'); popPlace(e, side ? innerWidth - r.width / 2 - 10 : innerWidth / 2, side ? innerHeight * .56 : r.height / 2 + 30, { top: true, left: !side }); placeNotices(); }
   }
 }
 addEventListener('uifit', () => { for (const e of document.querySelectorAll('#callChip,#dogChip,#misChip,.shareChip')) e._put = 0; if ($('#reqs')?.firstChild) reqSync(); });

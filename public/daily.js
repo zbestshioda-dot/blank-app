@@ -1727,7 +1727,7 @@ function catchPop({ item: id, first, kg, clubPrice, pb, daily, achievements = []
   const d = document.createElement('div');
   d.className = modal ? 'catchDetails' : `catchPop r${it.rar}`;
   d.setAttribute('role', 'status');
-  const low = !modal && innerHeight <= 600, bits = [];   // low / tiny screens: three short lines, so it finds a place beside the buttons
+  const fill = low => { const bits = []; d.classList.toggle('slim', low);   // no room for the tall card (a small phone): the fish beside three short lines, so it finds a place between the buttons
   if (!modal) d.innerHTML = `${fishBig(id) ? `<img class="cBig" src="${fishBig(id)}" alt="">` : itemIco(id, 96, 64)}<b>${esc(it.name)}${low ? ' ' + rarTag(id) : ''}</b>`;
   const line = text => {
     const el = document.createElement('small'); el.textContent = text; d.appendChild(el);
@@ -1751,10 +1751,11 @@ function catchPop({ item: id, first, kg, clubPrice, pb, daily, achievements = []
     const ac = G.ach?.find(x => x.id === key);
     if (ac) line(`🏅 ${tr(ac.title)} · ${ac.nt ? (en ? 'Claim in Achievements' : 'รับที่หน้าความสำเร็จ') + ' 💎' + ac.g : (en ? 'New title' : 'ฉายาใหม่')}`);
   }
-  for (const b of bonuses) line(b.icon + ' ' + tr(b.msg));
-  if (modal) { modal.before(d); return; }
+  for (const b of bonuses) line(b.icon + ' ' + tr(b.msg)); };
+  fill(false); if (modal) { modal.before(d); return; }
+  d._slim = () => fill(true);
   if (achievements.length) FX.play('medal'); else if (quests.length) FX.play('quest');
-  stage(d, Math.min(6500, Math.max(3000, d.childElementCount * 620)), { now: true });
+  stage(d, Math.min(6500, Math.max(3000, d.childElementCount * 620)), { now: true, first: true });
 }
 // item icon: fish have their own pixel sprite; everything else is an emoji. Fish also carry a rarity tag.
 const buffTxt = id => (G.items[id]?.buff || []).map(k => G.buffs?.[k] ? G.buffs[k].icon + G.buffs[k].name : '').join(' ');   // 🍳 a chef dish's buffs
