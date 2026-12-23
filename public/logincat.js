@@ -6,10 +6,10 @@
 (() => {
   const V = 3, login = document.getElementById('login'); if (!login) return;
   const cv = document.createElement('canvas'); cv.id = 'lgCat'; cv.setAttribute('aria-hidden', 'true');
-  cv.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:3';
+  cv.style.cssText = 'position:fixed;left:0;top:0;pointer-events:none;z-index:3'; cv.width = cv.height = 0;
   login.appendChild(cv);
   const ctx = cv.getContext('2d'), img = new Image();
-  let meta = null, ready = false, raf = 0, last = 0, dpr = 1, W = 0, H = 0;
+  let meta = null, ready = false, raf = 0, last = 0, dpr = 1, W = 0, H = 0, st = null, stT = 0, bx = 0, by = 0, bw = 0, shown = '';
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0];
 
@@ -71,7 +71,7 @@
   function drawFrame(idx, x, lift, dir, size, gy, alpha) {
     const c = meta.cell, sx = (idx % meta.cols) * c, sy = (idx / meta.cols | 0) * c, k = size / (c * .9);
     const w = c * k, sitting = idx >= A('blink')[0];
-    ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x * dpr, (gy - lift) * dpr);
+    ctx.save(); ctx.globalAlpha = alpha; ctx.translate((x - bx) * dpr, (gy - lift - by) * dpr);
     if (dir < 0 && !sitting) ctx.scale(-1, 1);
     // soft contact shadow, shrinks while airborne
     const sh = Math.max(.25, 1 - lift / (size * .9));
@@ -84,26 +84,28 @@
     raf = 0;
     if (login.classList.contains('hidden') || !login.offsetParent && getComputedStyle(login).display === 'none') return sleep();
     const dt = Math.min(64, last ? now - last : 16); last = now;
-    if (cv.width !== Math.round(innerWidth * dpr) || cv.height !== Math.round(innerHeight * dpr)) size();
-    const st = stage();
+    if (now > stT) { stT = now + 250; seat(); }
     if (!still) step(dt, st);
-    ctx.clearRect(0, 0, cv.width, cv.height);
-    if (cat.on || still) {
-      if (still) { if (!cat.on) { cat.on = true; cat.x = st.sitX; } drawFrame(A('blink')[0], st.sitX, 0, -1, st.size, st.y, 1); }
-      else {
-        const idx = frameIdx();
-        if (prev && fade > 0) drawFrame(prev.idx, prev.x, prev.lift, prev.dir, st.size, st.y, fade);
-        drawFrame(idx, cat.x, cat.lift, cat.dir, st.size, st.y, prev && fade > 0 ? 1 - fade * .5 : 1);
-      }
+    const idx = still ? A('blink')[0] : frameIdx(), mix = !still && prev && fade > 0 ? fade : 0, key = still || cat.on ? idx + ' ' + mix.toFixed(2) : '';
+    if (key !== shown) {   // (it sits still most of the time: nothing to repaint)
+      shown = key; ctx.clearRect(0, 0, cv.width, cv.height);
+      if (mix) drawFrame(prev.idx, st.sitX, 0, -1, st.size, st.y, mix);
+      if (key) drawFrame(idx, st.sitX, 0, -1, st.size, st.y, mix ? 1 - mix * .5 : 1);
     }
-    raf = requestAnimationFrame(frame);
+    if (!still) raf = requestAnimationFrame(frame);   // (reduced motion: one picture; wake() looks again every 1.5 s)
   }
-  function size() { dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
-  function sleep() { cv.width = cv.height = 0; last = 0; }   // frees the canvas memory while playing
-  function wake() { if (raf || !ready || login.classList.contains('hidden')) return; size(); raf = requestAnimationFrame(frame); }
+  function seat() {   // the canvas is only as big as the cat (it used to cover the whole screen and was repainted 60 times a second)
+    dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; st = stage();
+    const w = Math.ceil(st.size * 1.4), h = Math.ceil(st.size * 1.4), x = Math.round(st.sitX - w / 2), y = Math.round(st.y - h + st.size * .16), px = Math.round(w * dpr);
+    if (x === bx && y === by && w === bw && cv.width === px) return;
+    bx = x; by = y; bw = w; if (cv.width !== px) cv.width = cv.height = px; cv.style.left = x + 'px'; cv.style.top = y + 'px'; cv.style.width = cv.style.height = w + 'px'; shown = '-';
+  }
+  function sleep() { cv.width = cv.height = 0; last = stT = 0; }   // frees the canvas memory while playing
+  function wake() { if (raf || !ready || login.classList.contains('hidden')) return; seat(); raf = requestAnimationFrame(frame); }
+  for (const ev of ['resize', 'scroll']) (ev === 'scroll' ? login : window).addEventListener(ev, () => { if (raf) seat(); }, { passive: true });   // keeps its seat on the frame
   // tap the cat: it waves or meows (the canvas ignores taps, so listen on the page)
   login.addEventListener('pointerdown', e => {
-    if (!ready || !cat.on || !cur || still) return; const st = stage();
+    if (!ready || !cat.on || !cur || still || !st) return;
     if (Math.abs(e.clientX - cat.x) > st.size * .6 || e.clientY > st.y + 6 || e.clientY < st.y - st.size * 1.1) return;
     if (cur.k === 'sit') { plan.unshift({ k: pick(['wave', 'meow']) }, { k: 'sit', dur: 2200 }); next(st); }
   });
