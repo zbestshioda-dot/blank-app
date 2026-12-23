@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """📰 pictures of the town paper (public/paper.js) -> public/assets/paper/<name>.webp, 720x405
-usage: python3 tools/cut_paper.py <folder with n_<place>.png, 1920x1200 photos of the town without buttons, looking at the spot in AT>
+usage: python3 tools/cut_paper.py <folder with n_<place>.png, 1920x1200 photos of the town without buttons, looking at the spots below>
+Spots: sea 103,61 · lake 31,65 · fair 20,104 · condo 88.5,103 · mark 66,28 · home 10,60 · square 52,34 · bus 60,31 · temple 206,65 · wed 221,68.5 · glawn 91.5,117.5
 Taken with a real browser: window.__camAt = [x, y], name tags, signs and festive things switched off, viewport 960x600 at 2x."""
 import sys, os, colorsys
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageEnhance

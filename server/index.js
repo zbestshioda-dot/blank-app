@@ -9006,10 +9006,10 @@ function onMessage0(ws, raw) {
     }
     case 'paperad': {                        // 📰 Player Headlines & Ads in Morning Paper
       if (a.guest) return toast(a, 'สมัครบัญชีจริงก่อนถึงจะลงข่าวหนังสือพิมพ์ได้', '📰', false);
-      if (!cd(a, 'paperad', 30000)) return;
       const txt = cleanText(m.text, 80).replace(/\s+/g, ' ').trim();
       if (txt.length < 4) return toast(a, 'เขียนข้อความอย่างน้อย 4 ตัวอักษรนะ', '📰', false);
       if (SF.badName(txt)) return toast(a, 'ข้อความมีคำไม่เหมาะสม กรุณาแก้ไขก่อนส่ง', '⚠️', false);
+      if (!cd(a, 'paperad', 30000)) return;   // (after the text checks: a text to fix must not cost the wait)
       const gold = !!m.gold;
       if (gold) {
         if (!godInf(a) && (a.gems || 0) < 20) return toast(a, 'เพชรไม่พอ (พาดหัวกรอบทองใช้ 💎20)', '💎', false);

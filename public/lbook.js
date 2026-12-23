@@ -41,7 +41,9 @@ function lbPaginate(blocks, g) {
   if (cur.length || !pages.length) flush();
   return pages;
 }
-const lbCell = (key, on, r, name, x = '') => `<div class="lbC${on ? ' on' : ''}${r >= 4 ? ' rare' : ''}" role="button" aria-label="${on ? esc(name) : '???'}" data-m="${lbJ({ fn: 'lbSee', k: key })}"><canvas data-lb="${key}:${on ? 1 : 0}:${r}"></canvas><span>${on || x ? window.LT_LANG === 'en' ? esc(name) : esc(name).replace(/^ชุด(?=.{7})/, 'ชุด<wbr>') : '???'}</span></div>`;
+const LB_WB = /^ชุด(?=.{7})/;   // a long outfit name may break after its first word
+const lbBrk = s => window.LT_LANG === 'en' ? s : s.replace(LB_WB, '$&<wbr>');
+const lbCell = (key, on, r, name, x = '') => `<div class="lbC${on ? ' on' : ''}${r >= 4 ? ' rare' : ''}" role="button" aria-label="${on ? esc(name) : '???'}" data-m="${lbJ({ fn: 'lbSee', k: key })}"><canvas data-lb="${key}:${on ? 1 : 0}:${r}"></canvas><span>${on || x ? lbBrk(esc(name)) : '???'}</span></div>`;
 function lbBlocks(t, cats, g) {
   const L = g.low, C = k => cats.find(c => c[0] === k) || [k, '', '', 0, 0], grid = cells => ({ cells, cw: 62, ch: L ? 70 : 90, gap: 4, cls: 'lbGrid' });
   const title = (ic, nm, c) => lbT(`<h3><i>${ic}</i><b>${nm}</b>${c ? `<em>${c[3]}/${c[4]}</em>` : ''}</h3>${c ? lbBar(c[3], c[4]) : ''}`, (c ? 62 : 46) - (L ? 14 : 0), L ? 70 : 100);
