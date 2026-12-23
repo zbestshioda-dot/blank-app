@@ -38,7 +38,7 @@ function drawWolf(p, X, Y, t, sc = 1) {
 function wwCard(html, cls, ms) { if (joy) joyEnd(); keysUp(); znCard(html, cls, ms); }   // a card over the stick must not leave you walking
 let wwSkip = 0, znSkip = 0;
 function wwMsg(m) {
-  if (m.t === 'wwturn') { FX.play('alarm'); if (navigator.vibrate) navigator.vibrate([80, 60, 160]); wwCard('<div style="font-size:64px">🐺</div><b>คุณกลายเป็นหมาป่า (โฮส)!</b><p>วิ่งชนมนุษย์เพื่อกัด คนที่โดนกัดจะกลายเป็นลูกน้องคุณ · ปุ่มเปลี่ยนเป็นสกิล 🩸 ตามทางเลือด ⚡ วิ่งไวมาก 📯 เรียกสมุน · <b>ห้ามยืนนิ่งเกิน 3 วินาที!</b></p>', 'warn', 5000); return; }
+  if (m.t === 'wwturn') { FX.play('eventBell'); if (navigator.vibrate) navigator.vibrate([80, 60, 160]); wwCard('<div style="font-size:64px">🐺</div><b>คุณกลายเป็นหมาป่า (โฮส)!</b><p>วิ่งชนมนุษย์เพื่อกัด คนที่โดนกัดจะกลายเป็นลูกน้องคุณ · ปุ่มเปลี่ยนเป็นสกิล 🩸 ตามทางเลือด ⚡ วิ่งไวมาก 📯 เรียกสมุน · <b>ห้ามยืนนิ่งเกิน 3 วินาที!</b></p>', 'warn', 5000); return; }
   if (m.t === 'wwdie') { FX.play('zbite'); if (navigator.vibrate) navigator.vibrate([60, 40, 120]); wwCard(`<div style="font-size:56px">🐺</div><b>โดนกัด! คุณกลายเป็นหมาป่าลูกน้อง</b><p>${esc(m.by || '')} กัดคุณ · ไล่กัดมนุษย์ที่เหลือต่อ ถ้ากัดหมดเมือง หมาป่าแบ่งเงินรางวัลกัน · ใช้สกิล 🩸 ⚡ 📯 ได้</p>`, 'bite', 4000); return; }
   const was = WW.ph, wasIn = WW.me === 'wolf' || WW.me === 'alive';
   if (m.ph === 'end') {
@@ -51,7 +51,7 @@ function wwMsg(m) {
     document.body.appendChild(d); setTimeout(() => d.remove(), 8200); return;
   }
   WW = { ...m, endT: performance.now() + Math.max(0, (m.end || 0) - (Date.now() + clockOff)) }; wwBtns();
-  if (m.ph === 'warn' && was !== 'warn') { wwSkip = 0; FX.play('alarm'); if (!me?.guest) popup('🌕🐺 <b>คืนหมาป่ากำลังจะเริ่ม!</b><br><small>ต้องการเข้าร่วมล่า/หนีหมาป่ารอบนี้ไหม? (ถ้าเข้าร่วมจะถูกพาออกมาในเมือง)</small>', [['✅ เข้าร่วม', 'primary', () => { wwSkip = 0; send({ t: 'wwjoin', ok: 1 }); }], ['ไม่เข้าร่วม', '', () => { wwSkip = 1; send({ t: 'wwjoin', ok: 0 }); znHud(); }]], 25000, true); }
+  if (m.ph === 'warn' && was !== 'warn') { wwSkip = 0; FX.play('eventBell'); if (!me?.guest) popup('🌕🐺 <b>คืนหมาป่ากำลังจะเริ่ม!</b><br><small>ต้องการเข้าร่วมล่า/หนีหมาป่ารอบนี้ไหม? (ถ้าเข้าร่วมจะถูกพาออกมาในเมือง)</small>', [['✅ เข้าร่วม', 'primary', () => { wwSkip = 0; send({ t: 'wwjoin', ok: 1 }); }], ['ไม่เข้าร่วม', '', () => { wwSkip = 1; send({ t: 'wwjoin', ok: 0 }); znHud(); }]], 25000, true); }
   if (m.ph === 'on' && was === 'warn' && m.me === 'alive') wwCard(`<div style="font-size:56px">🐺</div><b>${esc(m.wname)} คือหมาป่า!</b><p>วิ่งหนีอย่าให้โดนตัว รอดถึงเช้า = ได้รางวัลเต็ม</p>`, 'warn', 3000);
 }
 // 🕵️ ใครคือคนร้าย (server/culprit.js): rules paper, role card, bar, vote list, 💎/🧩 on the map
@@ -85,14 +85,14 @@ function cuVote() {
     b.onclick = () => { FX.play('click'); send({ t: 'cuvote', id }); $('#cuSheet')?.remove(); }; box.appendChild(b); }
 }
 function cuMsg(m) {
-  if (m.t === 'curole') { FX.play('alarm'); if (navigator.vibrate) navigator.vibrate([80, 60, 160]); return wwCard(m.crook ? `<div style="font-size:60px">🤫</div><b>คุณคือคนร้าย!</b><p>ไปยืนนิ่งที่ 💎 3 วินาทีเพื่อขโมย อย่าให้ใครจับได้${m.n > 1 ? ` (มีคนร้าย ${m.n} คน เพื่อนมี 🤫 ในรายชื่อโหวต)` : ''}</p>` : `<div style="font-size:60px">🔍</div><b>คุณคือชาวเมือง</b><p>เก็บเบาะแส 🧩 แล้วโหวตจับคนร้ายให้ได้ (มีคนร้าย ${m.n} คน)</p>`, '', 5000); }
+  if (m.t === 'curole') { FX.play('eventBell'); if (navigator.vibrate) navigator.vibrate([80, 60, 160]); return wwCard(m.crook ? `<div style="font-size:60px">🤫</div><b>คุณคือคนร้าย!</b><p>ไปยืนนิ่งที่ 💎 3 วินาทีเพื่อขโมย อย่าให้ใครจับได้${m.n > 1 ? ` (มีคนร้าย ${m.n} คน เพื่อนมี 🤫 ในรายชื่อโหวต)` : ''}</p>` : `<div style="font-size:60px">🔍</div><b>คุณคือชาวเมือง</b><p>เก็บเบาะแส 🧩 แล้วโหวตจับคนร้ายให้ได้ (มีคนร้าย ${m.n} คน)</p>`, '', 5000); }
   if (m.t === 'cureveal') { FX.play(m.crook ? 'levelup' : 'fail'); return wwCard(`<div style="font-size:52px">${m.crook ? '🚔' : '😱'}</div><b>${esc(m.txt)}</b>`, '', 3500); }
   const was = CU.ph; CU = { ...m, endT: performance.now() + (m.left || 0) };
   if (m.ph === 'warn' && was !== 'warn' && !me?.guest) {   // 🕵️ a small card, like the werewolf night: the rules paper used to cover the whole screen, even mid-job or in a newcomer's first minute
-    cuSkip = 0; FX.play('alarm');
+    cuSkip = 0; FX.play('eventBell');
     if (me?.career !== 'none') popup('🕵️ <b>"ใครคือคนร้าย" กำลังจะเริ่ม!</b><br><small>เกมจับคนร้าย 3 รอบ มีรางวัลเงิน · อยากเล่นรอบนี้ไหม?</small>', [['ดูกติกา · เล่น', 'primary', () => cuRules(1)], ['ไม่เข้าร่วม', '', () => { cuSkip = 1; send({ t: 'cujoin', ok: 0 }); cuHud(); }]], m.left || 60000, true);
   }
-  if (m.ph === 'vote' && was !== 'vote' && m.me && m.me !== 'out') { FX.play('alarm'); cuVote(); }
+  if (m.ph === 'vote' && was !== 'vote' && m.me && m.me !== 'out') { FX.play('eventBell'); cuVote(); }
   if (m.ph === 'off' && was !== 'off') { $('#cuSheet')?.remove(); if (m.fin) { const won = (m.fin.w === 'crook') === (m.fin.mine === 'crook'); FX.play(won ? 'levelup' : 'chime'); cuSheet(`<div class="t">${won ? '🎉 ฝั่งคุณชนะ!' : '😢 ฝั่งคุณแพ้'}</div><p>${esc(m.fin.txt)}</p><p><small>รางวัลส่งไปที่จดหมาย ✉️</small></p>`, [['ปิด', 'primary']]); } }
   cuHud();
 }
@@ -249,7 +249,7 @@ function znMsg(m) {
       return;
     }
     ZN = { ...m, endT: performance.now() + Math.max(0, m.end - (Date.now() + clockOff)) };
-    if (m.ph === 'warn' && was !== 'warn') { znSkip = 0; FX.play('alarm'); if (!me?.guest && !me?.mis && !znNewbie()) popup('🧟 <b>คืนปล่อยผีกำลังจะเริ่ม!</b><br><small>ต้องการเข้าร่วมเอาตัวรอดจากซอมบี้รอบนี้ไหม? (ถ้าเข้าร่วมต้องออกมานอกอาคาร)</small>', [['✅ เข้าร่วม', 'primary', () => { znSkip = 0; send({ t: 'znjoin', ok: 1 }); }], ['ไม่เข้าร่วม', '', () => { znSkip = 1; send({ t: 'znjoin', ok: 0 }); znHud(); }]], 30000, true); }
+    if (m.ph === 'warn' && was !== 'warn') { znSkip = 0; FX.play('eventBell'); if (!me?.guest && !me?.mis && !znNewbie()) popup('🧟 <b>คืนปล่อยผีกำลังจะเริ่ม!</b><br><small>ต้องการเข้าร่วมเอาตัวรอดจากซอมบี้รอบนี้ไหม? (ถ้าเข้าร่วมต้องออกมานอกอาคาร)</small>', [['✅ เข้าร่วม', 'primary', () => { znSkip = 0; send({ t: 'znjoin', ok: 1 }); }], ['ไม่เข้าร่วม', '', () => { znSkip = 1; send({ t: 'znjoin', ok: 0 }); znHud(); }]], 30000, true); }
     if (m.ph === 'on' && was === 'warn' && m.me === 'alive') znCard(`${zIcon(1, 40)}<b>พวกมันมาแล้ว!</b><p>วิ่งหนี อย่าให้ซอมบี้เข้าใกล้ · ห้ามเข้าอาคาร</p>`, '', 2600);
     znHud();
   } else if (m.t === 'zspawn') {

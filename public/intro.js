@@ -25,6 +25,7 @@ function endTut(full) {   // the opening is over (or there was none) · full: "h
 function showDaily(d) {
   if (dailyWait() || obBusy() || (guide && autoNav)) { pendingDaily = d; return; }
   const box = $('#daily');
+  if (d.streak > 1) FX.play('dawn');
   const L = d.login, bigIt = d.big?.item && G.shop.furniture[d.big.item];
   box.innerHTML = `<div class="tutIcon">${d.big ? '🎉' : '🎁'}</div><h2>โบนัสเข้าเกมวันที่ ${d.streak}</h2><p>เข้าเล่นทุกวันติดต่อกัน รางวัลจะเพิ่มขึ้นเรื่อยๆ${d.streak > 7 ? ' (หลังวันที่ 7 เพิ่มวันละ 10 LC สูงสุด 500 LC)' : ''}</p>
     <div class="days">${d.table.map((v, i) => `<div class="${i + 1 < Math.min(d.streak, 7) ? 'got' : i + 1 === Math.min(d.streak, 7) ? 'now' : ''}"><small>วัน ${i + 1}${i === 6 ? '+' : ''}</small><b>${(i === 6 ? Math.max(v, d.reward) : v).toLocaleString()} LC</b></div>`).join('')}</div>

@@ -9,3 +9,6 @@
 ## Onboarding on 0b8949ec9 (release approved)
 - Five goals via pier_l1, fish sale estimates/receipt, queued rewards and first job. See docs/CURRENT_STATUS.md.
 - No economy or save migration. Recheck on physical phones before release.
+
+## Audio on 625d47823 (local only)
+- See docs/CURRENT_STATUS.md. Check device speakers and headphones before release.

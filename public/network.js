@@ -114,11 +114,11 @@ function handle(m) {
         s.x = x; s.y = y; s.f = f;
       }
       break;
-    case 'whl': { const o = P.get(m.id); if (o) { o.whlT = performance.now() + 1400; if (Math.hypot(o.x - (P.get(myId)?.x || 0), o.y - (P.get(myId)?.y || 0)) < 12) FX.play('rev'); } break; }
+    case 'whl': { const o = P.get(m.id); if (o) { o.whlT = performance.now() + 1400; if (Math.hypot(o.x - (P.get(myId)?.x || 0), o.y - (P.get(myId)?.y || 0)) < 12) FX.play('rev', (o.x - (P.get(myId)?.x || 0)) / 12); } break; }
     case 'jg': jgOpen(m.k, m.seed); break;
     case 'jgr': jgPaid(m); break;
     case 'needlic': FX.play('fail'); needLic(m.why); break;
-    case 'caught': FX.play('levelup'); { const s0 = P.get(myId); if (s0) { FX.burst(s0.x, s0.y - .6, '#ff4a4a', 18); FX.float(s0.x, s0.y - 1, '🚓 จับได้!', '#ffe14d', .6); } } break;
+    case 'caught': FX.play('radio'); { const s0 = P.get(myId); if (s0) { FX.burst(s0.x, s0.y - .6, '#ff4a4a', 18); FX.float(s0.x, s0.y - 1, '🚓 จับได้!', '#ffe14d', .6); } } break;
     case 'taxi': {
       const t0 = performance.now();
       if (m.phase === 'come') { taxiFx = { k: 'taxi', dx: 1, dy: 0, x: m.x - 5, y: m.y + .2, fx: m.x - 5, tx: m.x - 1.3, t0, dur: m.wait - 900 }; FX.play('notice'); setTimeout(() => FX.play('pop'), m.wait - 1000); }
@@ -134,7 +134,7 @@ function handle(m) {
         else { s.ox = s.oy = 0; }
         s.x = s.rx = m.x; s.y = s.ry = m.y; lastSent = '';
       }
-      if (m.tp) { setTimeout(() => { const s1 = P.get(myId), id = s1 && areaOf(s1.x, s1.y)?.id; if (id === 'temple' || id === 'park') adFull('enter_' + id); }, 1500); closePanel(); FX.play(areaOf(m.x, m.y)?.kind === 'room' ? 'door' : 'whoosh'); holdAfterTp = true; fadeT = performance.now(); }
+      if (m.tp) { setTimeout(() => { const s1 = P.get(myId), id = s1 && areaOf(s1.x, s1.y)?.id; if (id === 'temple' || id === 'park') adFull('enter_' + id); }, 1500); closePanel(); const dest = areaOf(m.x, m.y); FX.play(dest?.kind === 'room' ? 'door' : 'arrive', dest?.id); holdAfterTp = true; fadeT = performance.now(); }
       break;
     }
     case 'toast': toast(m.msg, m.icon, m.ok); toastSfx(m); if (m.ok !== false && /ตำนาน|สวมออร่าเดิน|ระดับ 5 ดาว|อวกาศ/.test(m.msg || '')) { FX.play('legend'); const p0 = P.get(myId); if (p0) { FX.burst(p0.x, p0.y - .6, '#ffd34d', 22); FX.sparkle(p0.x, p0.y - .8, '#fff3c4', 14); } } break;
@@ -178,7 +178,7 @@ function handle(m) {
     case 'hc': hcShow(m); break;
     case 'dg': {                                  // 🗝️ treasure cave: sounds from what changed, then redraw
       const o = DGV?.g, n = m.g;
-      if (o && n) { if (n.hp < o.hp) { FX.play('chop'); DGHIT = Date.now(); } else if (n.bag.money > o.bag.money) FX.play('coin'); else if (n.f > o.f) FX.play('pop'); if (n.relics.length > o.relics.length) FX.play('levelup'); }
+      if (o && n) { if (n.hp < o.hp) { FX.play('chop'); DGHIT = Date.now(); } else if (n.bag.money > o.bag.money) FX.play('prize', n.bag.shard > o.bag.shard ? 5 : n.bag.crystal > o.bag.crystal ? 3 : 1); else if (n.f > o.f) FX.play('pop'); if (n.relics.length > o.relics.length) FX.play('levelup'); }
       if (o && !n && m.res) FX.play(m.res.over === 'dead' ? 'fail' : 'chime');
       DGV = m; if (panel?.kind === 'dg') refreshPanel(true); break;
     }
@@ -255,7 +255,7 @@ function handle(m) {
     case 'lks': lkSky(m); break;
     case 'ev7': EV7 = m; ev7Ui(); if (panel?.kind === 'ev7') refreshPanel(true); break;
     case 'mail': mailList = m.list || []; if (panel?.kind === 'mail') refreshPanel(true); break;
-    case 'hatch': { if (m.egg && !m.anim && atlas?.sprites?.egg_h1) { eggCrack(m.egg, () => handle({ ...m, anim: 1 })); break; } const pt = G.pets[m.id], q = P.get(myId); FX.play(m.rar >= 5 ? 'legend' : 'pop'); if (q) { FX.burst(q.x, q.y - .6, '#fff3c4', 24); FX.sparkle(q.x, q.y - .8, '#ffe27a', 18); FX.column(q.x, q.y, m.rar >= 4 ? '#ffd34d' : '#bfe8ff'); } flashScreen(m.rar >= 4 ? '255,220,120' : '255,255,255', .3); if (pt) { const d = document.createElement('div'); d.className = 'hatchPop'; d.innerHTML = `<div><small>🐣 ไข่ฟักแล้ว!</small><canvas data-pet="${m.id}" width="120" height="120"></canvas><b>${pt.icon} ${esc(pt.name)}</b><span class="rtag r${pt.rar}">${G.fishRarity[pt.rar]}</span><small>ตั้งชื่อได้ในแอพ 🐾 สัตว์เลี้ยง · แตะเพื่อปิด</small></div>`; d.onclick = () => d.remove(); document.body.appendChild(d); try { drawPetIcon(d.querySelector('canvas'), m.id); } catch { } setTimeout(() => d.remove(), 7000); } break; }
+    case 'hatch': { if (m.egg && !m.anim && atlas?.sprites?.egg_h1) { eggCrack(m.egg, () => handle({ ...m, anim: 1 })); break; } const pt = G.pets[m.id], q = P.get(myId); FX.play(m.rar >= 5 ? 'legend' : 'prize', m.rar); if (q) { FX.burst(q.x, q.y - .6, '#fff3c4', 24); FX.sparkle(q.x, q.y - .8, '#ffe27a', 18); FX.column(q.x, q.y, m.rar >= 4 ? '#ffd34d' : '#bfe8ff'); } flashScreen(m.rar >= 4 ? '255,220,120' : '255,255,255', .3); if (pt) { const d = document.createElement('div'); d.className = 'hatchPop'; d.innerHTML = `<div><small>🐣 ไข่ฟักแล้ว!</small><canvas data-pet="${m.id}" width="120" height="120"></canvas><b>${pt.icon} ${esc(pt.name)}</b><span class="rtag r${pt.rar}">${G.fishRarity[pt.rar]}</span><small>ตั้งชื่อได้ในแอพ 🐾 สัตว์เลี้ยง · แตะเพื่อปิด</small></div>`; d.onclick = () => d.remove(); document.body.appendChild(d); try { drawPetIcon(d.querySelector('canvas'), m.id); } catch { } setTimeout(() => d.remove(), 7000); } break; }
     case 'gacha': gachaMsg(m); break;   // 🎱
     case 'restart': restartAt = Date.now(); restartBar(true); break;
     case 'refcode': window.__ref = m; applyInvite(m); if (panel?.kind === 'invite') refreshPanel(true); break;
@@ -350,7 +350,7 @@ function handle(m) {
     case 'astats': aStats = m.s; if (panel?.kind === 'astats') refreshPanel(true); else openPanel({ kind: 'astats' }); break;
     case 'reset': try { localStorage.removeItem('lt_tut2'); } catch { } guide = null; break;   // (no tutorial cards after a reset: user-set 19 Dec)
     case 'crave': FX.play('ding'); break;
-    case 'ach': FX.play('levelup'); { const a = G.ach?.find(x => x.id === m.id); if (a) kBanner('🏅 ' + a.title, 'ปลดล็อกความสำเร็จ', 'gold'); }
+    case 'ach': FX.play('medal'); { const a = G.ach?.find(x => x.id === m.id); if (a) kBanner('🏅 ' + a.title, 'ปลดล็อกความสำเร็จ', 'gold'); }
     { const s = P.get(myId); if (s) { FX.burst(s.x, s.y, '#ffd34d', 24); FX.ring(s.x, s.y, '#ffd34d', 900, 1.6); } } break;
     case 'daily': if (dailyWait()) pendingDaily = m; else setTimeout(() => showDaily(m), 700); break;
     case 'quest': {
@@ -358,7 +358,7 @@ function handle(m) {
       if ((m.kind === 'done' || m.kind === 'wdone') && !(QUEST_GIVER[m.type] && questPop(m.type, m.text, QUEST_GIVER[m.type].thx, m.reward))) kBanner('เควสต์สำเร็จ!', `${m.text} · +${money(m.reward)}`, 'gold');
       if (m.kind === 'wdone') { FX.play('levelup'); break; }
       if (m.kind === 'wall') { toast(`ทำเควสต์รายสัปดาห์ครบทั้งหมด! โบนัส ${money(m.reward)} 🎉`, '🗓️'); FX.play('chime'); if (s) FX.burst(s.x, s.y, '#7fd3ff', 30); break; }
-      if (m.kind === 'done') { FX.play('levelup'); if (s) { FX.ring(s.x, s.y, '#ffd34d', 900, 1.4); FX.float(s.x, s.y - .7, 'เควสต์สำเร็จ!', '#ffd34d', .5); } }
+      if (m.kind === 'done') { FX.play('quest'); if (s) { FX.ring(s.x, s.y, '#ffd34d', 900, 1.4); FX.float(s.x, s.y - .7, 'เควสต์สำเร็จ!', '#ffd34d', .5); } }
       else { toast(`ทำเควสต์ครบทั้ง 3 ข้อ! โบนัส ${money(m.reward)} · ติดต่อกัน ${m.streak} วัน 🔥`, '🏆'); setTimeout(() => FX.play('chime'), 500); if (s) { FX.burst(s.x, s.y, '#ffd34d', 30); FX.ring(s.x, s.y, '#ffffff', 1100, 2.2); } }
       break;
     }

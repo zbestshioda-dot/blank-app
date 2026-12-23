@@ -32,23 +32,66 @@ function riverGain(m) {
     const moved = Math.hypot(m.x - lastRiver.x, m.y - lastRiver.y);
     if (moved < .2 || (moved < 3 && elapsed < (FX.opts.liteAudio ? 500 : 250))) return lastRiver.gain;
   }
-  let distance = 6;
+  let distance = 6, pan = 0;
   const x = Math.floor(m.x), y = Math.floor(m.y);
   for (let j = y - 6; j <= y + 6; j++) for (let i = x - 6; i <= x + 6; i++) {
-    if (tileAt(i, j) === 'w') distance = Math.min(distance, Math.hypot(m.x - i - .5, m.y - j - .5));
+    if (tileAt(i, j) !== 'w') continue;
+    const d = Math.hypot(m.x - i - .5, m.y - j - .5);
+    if (d < distance) { distance = d; pan = (i + .5 - m.x) / 6; }
   }
   const gain = .32 * (1 - distance / 6);
-  lastRiver = { map: G.map, x: m.x, y: m.y, time: now, gain };
+  lastRiver = { map: G.map, x: m.x, y: m.y, time: now, gain, pan };
   return gain;
 }
 const natureTracks = ['birds', 'wind', 'crickets', 'river'];
 const musicTracks = ['login', 'morning', 'atlas', 'evening', 'piano', 'haunt', 'day', 'night'];
+let lastTownSlot, lastHome, nearbyFriends = new Set(), nextListen = 0;
+function townScene(ac, m, room, slot, talking, levels) {
+  const area = areaOf(m.x, m.y)?.id;
+  const home = room?.rk === 'house' && room.house === me.house;
+  if (home && lastHome === false && me.pet) FX.play('pet', [PET_VOICE[me.pet] || 'squeak', .65]);
+  lastHome = home;
+  if (lastTownSlot && slot !== lastTownSlot && !room && !talking) {
+    if (slot === 'morning') FX.play('dawn');
+    if (slot === 'piano') FX.play('dusk');
+  }
+  lastTownSlot = slot;
+  if (ac.currentTime >= nextListen) {
+    nextListen = ac.currentTime + (FX.opts.liteAudio ? 3 : 1);
+    const seen = new Set(), names = new Set((me.friends || []).filter(f => f.on).map(f => f.n));
+    if (names.size) for (const p of P.values()) {
+      if (p.id === myId || p.npc || !names.has(p.name) || !inMyDim(p) || areaOf(p.x,p.y)?.id !== area) continue;
+      if (Math.hypot(p.x-m.x,p.y-m.y) > (nearbyFriends.has(p.id) ? 7 : 4)) continue;
+      seen.add(p.id);
+      if (!talking && !nearbyFriends.has(p.id)) FX.play('friend');
+    }
+    nearbyFriends = seen;
+  }
+  if (!FX.opts.ambience || !FX.opts.vol) return FX.scene('', false);
+  const wet = wd?.ev?.id === 'rain';
+  let place = room?.rk || area, pan = 0, strength = 1;
+  if (!room && area === 'town') {
+    if (m.x >= 95 && levels.river) place = 'sea';
+    for (const [id,x,y] of [['fountain',50,33.6],['market',63,30.45]]) {
+      const d = Math.hypot(x-m.x,y-m.y);
+      if (d >= 7) continue;
+      place = id; strength = 1 - d/7; pan = (x-m.x)/7;
+      if (id === 'fountain') levels.river = Math.max(levels.river || 0, .13 * strength * (talking ? .55 : 1));
+      break;
+    }
+  }
+  FX.scene(wet && room ? 'roof' : place, wet, !!room, talking, pan, strength);
+  return place === 'fountain' ? pan : lastRiver?.pan || 0;
+}
 function bgmTick() {
   const ac = FX.ctx(); if (!ac || ac.state !== 'running') return;
   const inGame = !!(G && me), m = inGame && P.get(myId), room = m && roomOf(m.x, m.y);
   const intro = NS.on && NS.L?.[NS.i].fx === 'wake', haunted = inGame && hgIn();
   const slot = inGame ? townTrack(hourNow()) : 'login';
   const levels = {}; let pending;
+  const talking = !!dlgQ;
+  const mix = BGM.vol * (talking ? .48 : room ? .74 : 1);
+  const song = k => mix * ({ morning: .82, atlas: .72, evening: .87, piano: .8 }[k] ?? .82);
   if (!intro && FX.opts.vol > 0 && FX.opts.music) {
     let want = haunted ? 'haunt' : room?.rk === 'bar' ? 'login' : slot;
     if (BGM.raw[want] === 0 && inGame && !haunted) {
@@ -59,15 +102,20 @@ function bgmTick() {
     if (!BGM.buf[want]) {
       pending = want; bgmLoad(want, ac);
       const prev = musicTracks.find(k => BGM.src[k] && k !== 'haunt' && k !== 'login');
-      if (prev && inGame && !haunted) levels[prev] = BGM.vol;
-    } else levels[want] = BGM.vol;
+      if (prev && inGame && !haunted) levels[prev] = song(prev);
+    } else levels[want] = song(want);
   }
   if (m && !intro && !haunted && !room && FX.opts.ambience) {
-    if (!FX.opts.liteAudio || slot === 'atlas' || slot === 'evening') levels.wind = .11;
-    if (slot === 'morning') levels.birds = .24;
-    if (slot === 'piano') levels.crickets = .14;
-    levels.river = riverGain(m);
+    if (!FX.opts.liteAudio || slot === 'atlas' || slot === 'evening') levels.wind = .075;
+    if (slot === 'morning') levels.birds = .6;
+    if (slot === 'piano') levels.crickets = .085;
+    levels.river = riverGain(m) * .68;
+    if (levels.river) levels.wind *= .55;
+    if (talking) for (const k of natureTracks) levels[k] = (levels[k] || 0) * .55;
   }
+  let pan = 0;
+  if (m && !intro && !haunted) pan = townScene(ac, m, room, slot, talking, levels) || 0;
+  else { FX.scene('', false); lastHome = lastTownSlot = undefined; }
   for (const k of [...musicTracks, ...natureTracks]) {
     const target = (levels[k] || 0) * Math.max(0, Math.min(1, FX.opts.vol));
     if (target && BGM.src[k] && BGM.buf[k].sampleRate !== (FX.opts.liteAudio ? 16000 : 24000) && audioDecoders.has(BGM.buf[k].sampleRate)) {
@@ -79,11 +127,16 @@ function bgmTick() {
     if (!target && !BGM.src[k] && k !== pending) BGM.buf[k] = null;
     if (target > 0 && !BGM.src[k]) {
       if (!BGM.buf[k]) { bgmLoad(k, ac); continue; }
-      const g = ac.createGain(), s = ac.createBufferSource(); g.gain.value = 0; g.connect(ac.destination); s.buffer = BGM.buf[k]; s.loop = true; s.connect(g); s.start();
+      const g = ac.createGain(), s = ac.createBufferSource(); g.gain.value = 0;
+      if (k === 'river' && ac.createStereoPanner && !FX.opts.liteAudio) {
+        g.spatial = ac.createStereoPanner(); g.connect(g.spatial); g.spatial.connect(ac.destination);
+      } else g.connect(ac.destination);
+      s.buffer = BGM.buf[k]; s.loop = true; s.connect(g); s.start();
       BGM.src[k] = s; BGM.gain[k] = g;
     }
     const g = BGM.gain[k]; if (!g) continue;
-    g.gain.value = Math.max(0, g.gain.value + (target - g.gain.value) * .06);
+    if (g.spatial) g.spatial.pan.setTargetAtTime(pan, ac.currentTime, .16);
+    g.gain.value = Math.max(0, g.gain.value + (target - g.gain.value) * (talking ? .25 : .075));
     if (target === 0 && g.gain.value < .001) { try { BGM.src[k].stop(); } catch { } BGM.src[k].disconnect(); g.disconnect(); BGM.src[k] = BGM.gain[k] = null; BGM.buf[k] = null; }   // faded out: let the buffer go
   }
 }

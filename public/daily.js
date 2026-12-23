@@ -325,10 +325,10 @@ function eggFx(m) {
     if (m.win) { FX.play('coin', true); FX.play('levelup'); for (let i = 0; i < 4; i++) setTimeout(() => { FX.burst(50 + (Math.random() - .5) * 2, 33 + (Math.random() - .5), '#ffd34d', 26); FX.ring(50, 33.6, '#ffe58a', 1000, 2.4); }, i * 220); }
     pop(`⛲ <b>คำทำนายจากน้ำพุ</b><br>"${esc(m.f)}"${m.win ? `<br><br>✨ <b>น้ำพุคืนโชคให้คุณ ${money(m.win)}!</b>` : ''}`, [['🙏 สาธุ', 'good', () => { }]], m.win ? 12000 : 6000);
   } else if (m.k === 'secret') {
-    FX.play('chime'); FX.burst(x, y - .6, '#9be7ff', 22); FX.ring(x, y, '#ffffff', 900, 1.6);
+    FX.play('secret'); FX.burst(x, y - .6, '#9be7ff', 22); FX.ring(x, y, '#ffffff', 900, 1.6);
     pop(`🪧 <b>"คุณเจอที่ลับแล้ว!"</b><br>ได้ 💎${m.gems} · เจอแล้ว ${m.n}/5 จุด${m.frame ? `<br><br>🖼️ <b>เจอครบทุกจุด! ได้กรอบพิเศษ "${esc(m.frame)}"</b> ใส่ได้ที่โปรไฟล์ → กรอบรูป` : ''}`, [['เยี่ยม!', 'good', () => { }]], 10000);
   } else if (m.k === 'tome') {           // 📕 a secret tome: its page + the riddle for the next one + a cheat code
-    FX.play('levelup'); for (let i = 0; i < 4; i++) setTimeout(() => { FX.burst(x, y - .6, ['#ff4d6d', '#5ad1ff', '#7dff8a', '#c08bff'][i], 24); FX.ring(x, y, '#ffe58a', 1000, 2); }, i * 200);
+    FX.play('tome'); for (let i = 0; i < 4; i++) setTimeout(() => { FX.burst(x, y - .6, ['#ff4d6d', '#5ad1ff', '#7dff8a', '#c08bff'][i], 24); FX.ring(x, y, '#ffe58a', 1000, 2); }, i * 200);
     const T = { n: m.n, name: m.name, clue: m.clue, code: m.code };
     pop(`${tomeImg('c', m.n, .45)} <b>ได้ตำราลับ "${esc(T.name)}"</b> (${m.got}/10) · 💎${m.gems}${m.first ? '<br>🥇 <b>คุณคือคนแรกของเมืองที่เจอเล่มนี้!</b>' : ''}<br>${tomePage(T)}${m.done ? '<br>🧠 <b>ไขครบทั้ง 10 เล่มแล้ว!</b><br>🕸️ ได้กรอบ <b>ใยแมงมุม</b> (ใส่ให้แล้ว) + ฉายา <b>«ผู้ไขตำราทั้งสิบ»</b>' : ''}`, [['📖 เก็บไว้', 'good', () => { }]], 30000);
   } else if (m.k === 'cheat') {          // 🎮 a cheat code typed in chat: emoji rain only you see
@@ -1887,7 +1887,7 @@ function catchPop({ item: id, first, kg, clubPrice, pb, daily, achievements = []
   }
   for (const b of bonuses) line(b.icon + ' ' + tr(b.msg));
   if (modal) { modal.before(d); return; }
-  if (achievements.length || quests.length) FX.play('levelup');
+  if (achievements.length) FX.play('medal'); else if (quests.length) FX.play('quest');
   stage(d, Math.min(6500, Math.max(3000, d.childElementCount * 620)), { now: true });
 }
 // item icon: fish have their own pixel sprite; everything else is an emoji. Fish also carry a rarity tag.
