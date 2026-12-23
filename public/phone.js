@@ -240,16 +240,7 @@ const PH_TIPS = [0, 20, 50, 100, 500];
 const phTips = p => `<div class="phTip"><span>ทิป</span><div>${PH_TIPS.map(v => `<button${(p.tip || 0) === v ? ' class="on"' : ''} data-m='{"fn":"phTip","v":${v}}'>${v || 'ไม่ทิป'}</button>`).join('')}</div><input type="hidden" id="tipIn" value="${p.tip || 0}"></div>`;
 const phNote = (ok, title, sub) => `<div class="phNote ${ok ? 'ok' : 'no'}"><b>${title}</b><small>${sub}</small></div>`;
 const phNone = (l, title, sub, btn = '') => `<div class="phEmpty">${phIco(l)}<b>${title}</b>${sub ? `<small>${sub}</small>` : ''}${btn}</div>`;   // an empty page says what to do next
-// 💬 the chat app = an inbox: the town's chat, your gang's, and the story people who wrote to you; a tap opens each one
-function phInbox() {
-  const v = MSV, st = v?.step && !v.end && v.step, f = st?.npc && folkById(st.npc), last = t => [...chatLog].reverse().find(m => !m.sys && !m.call && !blkd(m) && (t === 'gang' ? m.g : m.w));
-  if (st?.npc && !FOLKS && !phInbox.ask) { phInbox.ask = 1; send({ t: 'folks' }); }
-  const row = (pic, name, text, m, small = '') => `<button class="phMsg" data-m="${esc(JSON.stringify(m))}"><span>${pic}</span><span><b>${name}</b>${text}${small ? `<small>${small}</small>` : ''}</span></button>`;
-  const talk = (ct, app, name, none) => { const m = last(ct); return row(phIco(app), name, m ? `<i data-raw>${esc(m.name)}: ${esc(m.text)}</i>` : `<i>${none}</i>`, { fn: 'phTalk', ct }); };
-  const story = !st ? '' : row(f ? folkFace(f, 46) : phIco('เรื่องเล่า'), f ? esc(f.name) : 'เรื่องหลัก', `<i>${esc(msHint(st))}</i>`, { fn: 'openMain' }, `บทที่ ${v.ch + 1}: ${esc(v.chs[v.ch] || '')}`);
-  const cliff = chatCliff() ? `<div class="phMsg"><span>🕯️</span><span><b>ไม่ระบุชื่อ</b><i>${hoodOn() ? 'ฉันรออยู่แล้ว ที่วัด ตรงทางเข้า 🕯️<br>มาคนเดียวนะ' : 'ฉันรู้แล้วว่าใครอยู่เบื้องหลังเรื่องนี้... แต่ตอนนี้คุยไม่ได้<br>พรุ่งนี้มาเจอฉันที่วัด ตรงทางเข้า 🥚 ไข่ก็จะฟักพอดี'}</i></span></div>` : '';
-  return `${story || cliff ? `<h4>ข้อความถึงคุณ</h4>${story}${cliff}` : ''}<h4>ห้องแชท</h4>${talk('world', 'แชท', 'แชทโลก', 'คุยกับทุกคนที่ออนไลน์อยู่')}${me.gang ? talk('gang', 'แก๊ง', 'แชทแก๊ง', 'คุยกันเฉพาะคนในแก๊ง') : ''}`;
-}
+// (💬 function phInbox(): the chat app, chatroom.js)
 function phonePanel(p) {
   const tab = p.tab || (call ? 'call' : 'home');
   const dt = me?.date, clock = hhmm(hourNow()), status = `<div class="phStat"><b>${clock}</b>${PH_SIG}</div>`;

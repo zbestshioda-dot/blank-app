@@ -157,10 +157,7 @@ setInterval(() => {
   { const l = dkLv(P.get(myId)); document.body.classList.toggle('drunk1', l === 1); document.body.classList.toggle('drunk2', l === 2);
     const pn = performance.now(); for (const [id, s] of P) { const dl = dkLv(s); if (dl && !(s.bubble && pn < s.bt) && Math.random() < (dl === 2 ? .12 : .05)) { s.bubble = ['ฮึก!', 'ฮึ๊ก~', 'อึ๊ก!'][Math.random() * 3 | 0]; s.bt = pn + 1400; if (id === myId) FX.play('plop'); } } }   // 🥴 drunk people hiccup now and then (everyone sees it)   // 🥴 the screen sways while drunk
   const dt = me?.date; $('#clock').innerHTML = `${dt ? `<span>📅 ${dtTxt(dt)}</span><i> · </i>` : ''}<span>🕐 ${hhmm(h)} · 👥 ${wd.on}</span>`;
-  document.querySelectorAll('.qcd').forEach(el => {
-    const s = Math.max(0, Math.floor((+el.dataset.t - (Date.now() + clockOff)) / 1000));
-    el.textContent = s >= 86400 ? `${Math.floor(s / 86400)} วัน ${Math.floor(s % 86400 / 3600)} ชม.` : `${Math.floor(s / 3600)} ชม. ${Math.floor(s % 3600 / 60)} นาที`;
-  });
+  document.querySelectorAll('.qcd').forEach(el => { const t = qcdTxt(+el.dataset.t); if (el._q !== t) el.textContent = el._q = t; });
   document.querySelectorAll('.cd').forEach(el => {
     const left = Math.max(0, Math.ceil((+el.dataset.t - (Date.now() + clockOff)) / 1000));
     el.textContent = left > 0 ? `อีก ${left >= 60 ? Math.floor(left / 60) + ' นาที ' : ''}${left % 60} วิ` : 'พร้อมเก็บเกี่ยว!';

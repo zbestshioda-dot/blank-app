@@ -40,7 +40,7 @@ function ctcCall() {
 function ctcAsk(key) { const t = performance.now(); if (key === CTC_KEY && t - CTC_ASK < 60e3) return; CTC_KEY = key; CTC_ASK = t; setTimeout(() => send({ t: 'ctc' }), 0); }
 function ctcFaces(m) { CTC_FACE = new Map(m.v.map(f => [f.p, f])); const b = $('#panelBody'); if (b) ctcBind(b); }
 function ctcPaint(c) {
-  if (!c.isConnected) return; const k = c.dataset.cf, f = k === 'me' ? { g: me.gender, lk: me.look || {}, of: P.get(myId)?.of || '' } : CTC_FACE?.get(k); if (!f) return;
+  if (!c.isConnected) return; const k = c.dataset.cf, f = k === 'me' ? { g: me.gender, lk: me.look || {}, of: P.get(myId)?.of || '' } : k[0] === '{' ? JSON.parse(k) : CTC_FACE?.get(k); if (!f) return;
   const key = JSON.stringify([f.g, f.lk, f.of]), S = c.width; let t = CTC_CV.get(k);
   if (t?.key !== key) {
     const sh = OUTFIT_SHEET[G.outfitDefs?.[f.of]?.base || f.of];

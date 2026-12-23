@@ -122,7 +122,7 @@ function onAction() {
     return send({ t: 'gang', op: 'gduse', k: near.k });
   }
   if (near.type === 'ms_go') { const t0 = performance.now(); if (t0 < actCd) return; actCd = t0 + 700; return FN.msAdv(); }
-  if (near.type === 'stall_spot') return FN.openStalls();
+  if (near.type === 'stall_spot') return FN.openStalls({ at: near.id.slice(6) });
   if (near.type === 'mayordesk') return FN.openMayor();   // 🏛️ the mayor's desk in the residence: the election / mayor app
   if (near.type === 'ball') return fbKick();
   const t = performance.now();

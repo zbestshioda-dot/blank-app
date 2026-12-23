@@ -15,3 +15,6 @@ assert.strictEqual(M.runBlock('x', 9, 1e6, {}, null), '');
 assert(M.runBlock('x', 7, 1e6, {}, null)); assert(M.runBlock('a', 9, 1e6, cands, null));
 assert(M.runBlock('x', 9, 1e6, {}, { l: 'x', terms: 2 })); assert(M.runBlock('x', 9, 10, {}, null));
 console.log('ok mayor');
+const po = M.posters({ a: { n: 'A', rep: 5, t: 1, v: { x: 1 } }, b: { n: 'B', rep: 2, t: 2, v: {} } }, { a: 0, b: 2 }, l => ({ g: l }));
+assert.deepStrictEqual(po.map(p => [p.l, p.no, p.v, p.s, p.f.g]), [['b', 2, 2, 22, 'b'], ['a', 1, 0, 5, 'a']]);   // best first, the number stays with whoever signed up first
+assert(po.every(p => !('t' in p) && typeof p.v === 'number'));   // who voted for whom never leaves the server

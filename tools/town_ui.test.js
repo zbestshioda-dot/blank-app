@@ -54,11 +54,15 @@ function panel(kind, options) {
 assert.match(panel('career', {}), /lockedJob/);
 assert.doesNotMatch(panel('career', { licensedOnly: true }), /lockedJob|secretJob/);
 assert.match(panel('career', { licensedOnly: true }), /openJob/);
-const friends = panel('friends', { availableOnly: true });
+// 👥 the friends window (public/friends.js) with stand-ins for the shared pieces
+const friendsWin = (options, coop) => vm.runInNewContext(part('friends', 'const frBg', 'FKPOP.friend') + 'friendsPanel(p)', { ...state, COOPV: { ...state.COOPV, ...coop }, p: options, hourNow: () => 12, pplIn: () => null, pplMe: () => ({}),
+  pplPic: o => o.L.map(x => x.n).join(' '), pplFace: () => '', CTC_FACE: null, CAREER_ICON: id, svJ: JSON.stringify, ctcAsk() {}, ctcTel: '', fkName: id, fkRow: (i, t) => t, friendSeenTxt: () => 'seen' });
+const friends = friendsWin({ availableOnly: true }, { me: 0 });
 assert.match(friends, /awake/);
 assert.doesNotMatch(friends, /away/);
-assert.match(friends, /0 trees/);
-assert.match(panel('friends', {}), /away/);
+assert.match(friends, / 2 trees /);
+assert.match(friendsWin({}), /away/);
+assert.doesNotMatch(friendsWin({}), /-1 trees/);
 const furniture = { chair: { name: 'chair' }, hedge: { name: 'hedge', cat: 'garden' } };
 for (const yard of [false, true]) {
   const list = vm.runInNewContext(part('homedeco', 'const fits = b =>', '  const html =') + 'list',
@@ -116,8 +120,8 @@ tick();
 assert.equal(bar.hidden, true);
 console.log('ok   guest controls, own and empty homes, meal status and reset');
 
-const book = { tr, B: (label, m) => label + JSON.stringify(m) };
-vm.runInNewContext(part('couple', 'function familyBookHtml', 'function wedHtml'), book);
+const book = { tr, svJ: JSON.stringify };
+vm.runInNewContext(part('coupleview', 'const CP_STORY', 'const cpRing'), book);
 const page = (results, waiting = false) => book.familyBookHtml({ since: 5, book: { chapter: results.length, results, waiting } });
 assert.equal(book.familyBookHtml({}), '');
 for (const n of [0, 1, 2]) {
@@ -125,64 +129,41 @@ for (const n of [0, 1, 2]) {
   assert.doesNotMatch(page(Array(n).fill(1), true), /familyPage/);
   assert.doesNotMatch(page([n, n, n]), /familyPage|[ก-๙]/);
 }
-const fields = { '#stItem': { value: 'a' }, '#stQty': { value: '3' }, '#stPrice': { value: '50' }, '#stNet': {}, '#stSubmit': {} };
-const market = { tr, money: id, me: { inv: { a: 3 } }, G: { items: { a: { base: 10 } } } };
-vm.runInNewContext(part('panels', 'function stallPreview', 'function bindPanel'), market);
-market.stallPreview({ querySelector: key => fields[key] });
-assert.equal(fields['#stSubmit'].disabled, false);
-assert.match(fields['#stNet'].textContent, /48.*144$/);
-for (const value of ['0', '51', '1.5', '']) {
-  fields['#stPrice'].value = value;
-  fields['#stPrice'].oninput();
-  assert.equal(fields['#stSubmit'].disabled, true);
-  assert.match(fields['#stNet'].textContent, /Invalid/);
+const stall = (() => { const src = part('stallview', 'const ST_MAX', 'const stSell'), fn = part('stallview', 'function stTotal', 'FKPOP.stBuy'), net = part('stallview', 'const stNet', 'function stallsNew'), book = part('stallview', 'function stSales', 'const stHot');
+  return ctx => vm.runInNewContext(src + net + fn + book + ';({ stNet, stTotal, stSales })', ctx); })();
+{
+  const { stNet } = stall({ me: {} });   // how many, price each, how many I own, the highest price allowed
+  assert.equal(stNet(3, 50, 3, 50), 144);
+  for (const price of [0, 51, 1.5, NaN]) assert.equal(stNet(3, price, 3, 50), 0);
+  for (const n of [0, 4, 1.5, NaN]) assert.equal(stNet(n, 1, 3, 50), 0);
 }
-fields['#stPrice'].value = '1';
-fields['#stQty'].value = '4';
-fields['#stQty'].oninput();
-assert.match(fields['#stNet'].textContent, /Invalid/);
 console.log('ok   family book choices, English outcomes and stall fee preview');
 
-const dailyMeal = (meals, results) => book.familyBookHtml({ since: 5, book: { chapter: results.length, results, meals } });
+const dailyMeal = (meals, results) => book.familyDayHtml({ since: 5, book: { chapter: results.length, results, meals } });
 assert.match(dailyMeal([true, false], []), /1\/2/);
 assert.match(dailyMeal([true, true], []), /One meal at your place/);
 for (const n of [0, 1, 2]) assert.doesNotMatch(dailyMeal([true, true], [n]), /[ก-๙]|undefined/);
-const sales = { tr, money: id, esc: id, G: { items: { water: { name: 'Water' } } } };
-vm.runInNewContext(part('gang', 'function stallSalesHtml', 'function renderPanel'), sales);
-assert.equal(sales.stallSalesHtml(null), '');
-const totals = sales.stallSalesHtml({ units: 3, gross: 150, net: 145, recent: [{ item: 'water', qty: 2, gross: 100, net: 97 }] });
-assert.match(totals, /150.*5<\/div>/);
-assert.match(totals, /145/);
-assert.match(totals, /Water ×2 · 100 → 97/);
+const sales = { tr, money: id, esc: id, me: { money: 0, bank: 0 }, G: { items: { water: { name: 'Water' } } } }, { stSales, stTotal } = stall(sales);
+assert.equal(stSales(null), '');
+assert.equal(stSales({ units: 0, gross: 0, net: 0, recent: [] }), '');
+const totals = stSales({ units: 3, gross: 150, net: 145, recent: [{ item: 'water', qty: 2, gross: 100, net: 97 }] });
+assert.match(totals, /\+145/);
+assert.match(totals, / 5<\/em>/);
+assert.match(totals, /Water ×2.*\+97/);
 console.log('ok   household meal notes and private sales totals');
 
-let buy;
-const buyer = {
-  me: { money: 0, bank: 0 }, G: sales.G, money: n => n + ' LC', tr, esc: id,
-  B: (label, payload, cls, disabled) => { buy = { label, payload, disabled }; return label; }
-};
-vm.runInNewContext(part('gang', 'function stallBuyHtml', 'function stallSalesHtml'), buyer);
 const listing = { item: 'water', price: 37, id: 7, qty: 75 };
 for (let qty = 1; qty <= 50; qty++) {
   for (const delta of [-1, 0, 1]) {
-    buyer.me.money = 10;
-    buyer.me.bank = qty * 37 - 10 + delta;
-    const html = buyer.stallBuyHtml('vendor', listing, { id: 7, qty });
-    assert.equal(buy.disabled, delta < 0);
-    assert.equal(buy.label, 'Buy ' + qty * 37 + ' LC');
-    assert.equal(buy.payload.qty, qty);
-    assert.equal(buy.payload.price, 37);
-    assert.equal(buy.payload.item, 'water');
-    assert.equal(buy.payload.owner, 'vendor');
-    assert.equal((html.match(/<option /g) || []).length, 50);
-    assert(html.includes('value="' + qty + '" selected'));
+    sales.me.money = 10;
+    sales.me.bank = qty * 37 - 10 + delta;
+    const t = stTotal('41', listing, qty);
+    assert.equal(t.lack, delta < 0 ? 1 : 0);
+    assert.equal(t.sum, qty * 37);
+    assert.equal(t.max, 50);
+    assert.equal(JSON.stringify(t.m), JSON.stringify({ t: 'stall', op: 'buy', owner: '41', id: 7, qty, price: 37, item: 'water' }));
   }
 }
-for (const qty of [0, 51, 1.5, NaN]) {
-  buyer.stallBuyHtml('vendor', listing, { id: 7, qty });
-  assert.equal(buy.payload.qty, 1);
-}
-buyer.stallBuyHtml('vendor', listing, { id: 8, qty: 5 });
-assert.equal(buy.payload.qty, 1);
-assert.doesNotMatch(buyer.stallBuyHtml('vendor', { ...listing, qty: 1 }), /<select/);
-console.log('ok   150 stall purchase totals, mixed funds, stock cap and selection isolation');
+for (const qty of [0, 51, 1.5, NaN, undefined]) assert.equal(stTotal('41', listing, qty).m.qty, 1);
+assert.equal(stTotal('41', { ...listing, qty: 1 }, 5).max, 1);
+console.log('ok   150 stall purchase totals, mixed funds and stock cap');

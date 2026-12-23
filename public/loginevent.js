@@ -108,14 +108,14 @@ const FN = {
     if (k === 'grev') send({ t: 'grev', op: 'list' });
     if (k === 'noti') setTimeout(() => send({ t: 'lbnseen' }), 1500);   // the new ones stay highlighted for a moment
     const next = { kind: k, soc: 1, ...(k === 'ideas' ? { sort: panel?.soc && panel.sort !== 'gidea' ? panel.sort || 'new' : 'new' } : k === 'gidea' ? { sort: 'gidea' } : {}) };
-    if (panel?.soc) { for (const x of Object.keys(panel)) delete panel[x]; Object.assign(panel, next); panelSig = ''; refreshPanel(true); } else openPanel(next);
+    if (panel?.soc) { for (const x of Object.keys(panel)) delete panel[x]; Object.assign(panel, next); panelSig = ''; refreshPanel(true); for (const e of [$('#panelBody'), $('#panelBody')?.parentElement]) if (e) e.scrollTop = 0; } else openPanel(next);
   },
   fcBait() { send({ t: 'fcbait' }); },
   openFolks() { send({ t: 'folks' }); openPanel({ kind: 'folks' }); },
   openCouple() { send({ t: 'wedinfo' }); openPanel({ kind: 'couple' }); },
   wedAns: m => { send({ t: 'wedans', yes: m.yes }); closePanel(); },
   spGo: () => { send({ t: 'spgo' }); closePanel(); }, spHome: () => { send({ t: 'sphome' }); closePanel(); },
-  spDivAsk: () => { WEDDIV = true; refreshPanel(true); }, spDiv: () => { WEDDIV = false; send({ t: 'spdiv' }); },
+  spDiv: () => { send({ t: 'spdiv' }); FN.fkPop({}); },
   openCal() { send({ t: 'cal' }); openPanel({ kind: 'cal' }); },
   tbTile(m) { $('#' + m.id)?.click(); },
   openAuc() { send({ t: 'auc' }); openPanel({ kind: 'auc' }); },
@@ -183,8 +183,8 @@ const FN = {
   petName(m) { const cur = me.pnames?.[m.id] || ''; const n = prompt(`ตั้งชื่อ${G.pets[m.id]?.name || 'สัตว์เลี้ยง'} (ไม่เกิน 12 ตัวอักษร · เว้นว่าง = ลบชื่อ)`, cur); if (n === null) return; send({ t: 'pet.name', id: m.id, name: n.trim() }); },
   openMayor() { send({ t: 'mayor', op: 'view' }); openPanel({ kind: 'mayor' }); },
   mayor(m, root) {
-    if (m.op === 'run' && !confirm('ลงสมัครนายกเมือง ค่าสมัคร ' + (window.__mayor?.K?.fee || 50000).toLocaleString() + ' LC (ไม่คืนเงิน) ยืนยัน?')) return;
-    if (m.op === 'vote' && !confirm('โหวตให้ ' + m.n + '? โหวตได้ครั้งเดียวต่อรอบ เปลี่ยนไม่ได้')) return;
+    if (m.op === 'run' && !m.sure && !confirm('ลงสมัครนายกเมือง ค่าสมัคร ' + (window.__mayor?.K?.fee || 50000).toLocaleString() + ' LC (ไม่คืนเงิน) ยืนยัน?')) return;
+    if (m.op === 'vote' && !m.sure && !confirm('โหวตให้ ' + m.n + '? โหวตได้ครั้งเดียวต่อรอบ เปลี่ยนไม่ได้')) return;
     if (m.op === 'ann') return send({ t: 'mayor', op: 'ann', text: root.querySelector('#mAnn')?.value || '' });
     send({ t: 'mayor', op: m.op, l: m.l, k: m.k });
   },
@@ -218,15 +218,7 @@ const FN = {
   soilStore() { const h = wd?.houses?.[me.house]; if (!h) return; for (const k of me.furniture || []) if (G.shop.furniture[fbase(k)]?.tile && furnPos(h, k)) send({ t: 'hplace', k, store: 1 }); },
   stock(m, root) { const q = m.qty || Math.floor(+root.querySelector('#skQty')?.value || 0); if (!(q > 0)) return toast('ใส่จำนวนการ์ดบริษัท', '📈', false); send(m.st ? { t: 'act', st: m.st, a: 'stock', op: m.op, id: m.id, qty: q } : { t: 'stock', op: m.op, id: m.id, qty: q }); },   // from the phone: no bank needed
   callMin() { closePanel(); toast('ย่อสายไว้แล้ว แตะแถบ 📞 ด้านบนเพื่อเปิด', '📞'); },
-  lpAdj(m, root) { const i = root.querySelector('#lp_' + m.id); if (i) i.value = Math.max(1, Math.round(m.set || (+i.value || 0) * m.k)); },
-  lqAdj(m, root) { const i = root.querySelector('#lq_' + m.id); if (i) i.value = Math.max(1, Math.min(m.max, m.set || (+i.value || 0) + m.d)); },
-  bidGo(m, root) { const v = k => Math.floor(+root.querySelector(`#${k}_${m.item}`)?.value || 0); send({ t: 'act', st: m.st, a: 'bid', item: m.item, qty: v('bq'), price: v('bp') }); },
   npcSell(m, root) { const q = Math.max(1, Math.min(m.max, Math.floor(+root.querySelector('#lq_' + m.item)?.value || 0))); send({ t: 'act', st: m.st, a: 'sell', item: m.item, qty: q }); },
-  list(m, root) {
-    const v = Math.floor(+root.querySelector('#lp_' + m.item).value || 0), qi = root.querySelector('#lq_' + m.item);
-    const qty = m.qty || Math.max(1, Math.min(m.max || 1, Math.floor(+qi?.value || 0)));   // qty 0 = the amount typed in the box
-    send({ t: 'act', st: m.st, a: 'list', item: m.item, qty, price: v });
-  },
   bank(m, root) { const v = m.all ? m.all : +root.querySelector('#bankAmt')?.value || 0; send(m.st ? { t: 'act', st: m.st, a: m.op, amt: v } : { t: 'bankop', op: m.op, amt: v }); },   // from the phone: no bank needed
   price(m, root) { send({ t: 'act', st: m.st, a: m.op, price: m.zero ? 0 : +root.querySelector('#' + m.inp).value || 0 }); },
   guide(m) { closePanel(); setGuide(m.key, false, true); },
@@ -383,6 +375,22 @@ const QUEST_GIVER = {
   sit:      { f: 'teacher_f', name: 'คุณจิ๋ม (นายหน้าอสังหาฯ)', ask: 'ทำงานหนักแล้ว ไปนั่งพักที่จัตุรัสบ้างนะคะ', thx: 'พักผ่อนบ้าง ชีวิตจะได้สมดุลค่ะ' },
   sell:     { f: 'market_f',  name: 'เจ๊ศรี (ตลาดกลาง)', ask: 'ตลาดขาดของ เอาของมาขายหน่อยสิ', thx: 'ของดีขายหมดเกลี้ยง ขอบใจนะ!' },
   earn:     { f: 'banker_f',  name: 'คุณนิด (ธนาคาร)', ask: 'ลองตั้งเป้าเก็บเงินวันนี้ดูไหมคะ', thx: 'ยอดเงินสวยมาก เก็บออมต่อนะคะ' },
+  folk:     { f: 'guide', name: 'พี่ฟ้า (จุดแนะนำเมือง)', ask: 'เมืองเราน่าอยู่เพราะคนนี่แหละ ลองแวะไปทักพวกเขาดูสิ', thx: 'เห็นไหม ทุกคนดีใจที่เธอแวะไปหา' },
+  play:     { f: 'grandpa', name: 'ลุงโป่ง (ร้านลูกโป่ง)', ask: 'หน้าเครียดเชียวหลาน ไปเล่นเกมสักตาสองตาสิ', thx: 'หัวเราะดังลั่นเลย แบบนี้สิลุงชอบ' },
+  job_police:       { f: 'police_m', name: 'ผู้กองเอก (สถานีตำรวจ)', ask: 'วันนี้เมืองวุ่นหน่อย ออกตรวจด้วยกันนะ', thx: 'เยี่ยมมาก เมืองสงบเพราะคุณเลย' },
+  job_beggar:       { f: 'beggar_m', name: 'ลุงจุก (ศาลาประชาคม)', ask: 'ไปเดินเก็บขยะกับลุงไหม ได้ค่าขนมด้วยนะ', thx: 'วันนี้อิ่มแล้ว ขอบใจนะเพื่อน' },
+  job_monk:         { f: 'monk_m', name: 'หลวงพ่อเย็น (เจ้าอาวาส)', ask: 'มาช่วยงานวัดกันสักหน่อย ใจจะได้สงบ', thx: 'อนุโมทนาสาธุ ทำได้ดีแล้ว' },
+  job_cashier:      { f: 'cashier_f', name: 'พี่แนน (ผู้จัดการร้าน)', ask: 'ลูกค้าต่อคิวยาวเลย มาช่วยหน้าร้านหน่อยจ้า', thx: 'คิวหมดเกลี้ยง เก่งมาก!' },
+  job_templeboy:    { f: 'templeboy_m', name: 'พี่ตุ๋ย (เด็กวัดรุ่นพี่)', ask: 'งานวัดเพียบเลย มาช่วยพี่หน่อยนะ', thx: 'ไวกว่าพี่อีก เดี๋ยวเลี้ยงขนม' },
+  job_undertaker:   { f: 'undertaker_m', name: 'ลุงสัป (สัปเหร่อประจำวัด)', ask: 'ไม่ต้องกลัวหรอกหลาน มาช่วยลุงส่งเขาให้ดี', thx: 'เขาไปสบายแล้ว ขอบใจนะหลาน' },
+  job_mechanic:     { f: 'mechanic_m', name: 'ช่างเปี๊ยก (อู่หน้าโชว์รูม)', ask: 'รถจอดรอซ่อมเต็มอู่ มาช่วยขันน็อตหน่อย', thx: 'เครื่องเดินเรียบเลย มือดีจริง' },
+  job_thug:         { f: 'thug_m', name: 'เสี่ยเสือ (ลูกพี่ประจำตลาด)', ask: 'วันนี้ตลาดมีเรื่องนิดหน่อย ไปดูให้เฮียที', thx: 'ใจถึงดี เฮียชอบ' },
+  job_photographer: { f: 'photographer_m', name: 'พี่โฟกัส (สตูดิโอถ่ายภาพ)', ask: 'แสงวันนี้สวยมาก ออกไปเก็บภาพกัน', thx: 'ภาพนี้ขึ้นปกได้เลยนะ' },
+  job_courier:      { f: 'courier_m', name: 'พี่ด่วน (หัวหน้าส่งพัสดุ)', ask: 'กล่องกองเต็มคลังแล้ว ช่วยวิ่งส่งที', thx: 'ถึงมือครบทุกกล่อง เยี่ยม!' },
+  job_teacher:      { f: 'teacher_f', name: 'อาจารย์ใหญ่สมศรี (มหาวิทยาลัย)', ask: 'นักศึกษารออยู่ ช่วยสอนสักคาบได้ไหมคะ', thx: 'นักศึกษาชมกันใหญ่เลยค่ะ' },
+  job_chef:         { f: 'chef_m', name: 'เชฟหมี (ครัวใหญ่)', ask: 'ลูกค้าสั่งไม่หยุด เข้าครัวกับเชฟหน่อย', thx: 'รสชาตินี้ ลูกค้าต้องกลับมาแน่' },
+  job_bartender:    { f: 'bartender_f', name: 'เจ๊แอน (เจ้าของบาร์)', ask: 'คืนนี้คนแน่นแน่ มาช่วยเจ๊หลังเคาน์เตอร์หน่อย', thx: 'ลูกค้ายิ้มกลับบ้านกันทุกคน' },
+  job_detective:    { f: 'detective_m', name: 'ผู้กองเดช (สำนักงานนักสืบ)', ask: 'มีคดีใหม่เข้ามา ผมอยากได้ตาคู่ที่สอง', thx: 'คุณเห็นในสิ่งที่คนอื่นมองข้าม' },
   dailyall: { f: 'elder_m',   name: 'ผอ.ประเสริฐ (ผู้อำนวยการ)', ask: 'ช่วยเหลือชาวเมืองให้ครบทุกวัน เมืองเราจะน่าอยู่ขึ้น', thx: 'เมืองนี้โชคดีที่มีเธอ!' },
 };
 let FACES = null;

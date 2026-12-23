@@ -64,26 +64,6 @@ function drawStockChart(c, hover) {
     g.fillText(`เปิด ${o} สูง ${hh} ต่ำ ${l} ปิด ${cl}`, 10, 15);
   }
 }
-function rewardsPanel() {
-  const L = me.login; if (!L) return '';
-  const it = L.big.item && G.shop.furniture[L.big.item], into = L.every - L.toBig;
-  const gifts = Object.entries(G.shop.furniture).filter(([, f]) => f.gift).map(([k, f]) => `<span class="gift ${(me.keep || []).includes(k) ? 'own' : ''}" title="${esc(f.name)}">${f.icon}<small>${(me.keep || []).includes(k) ? '✓' : ''}</small></span>`).join('');
-  const w = me.wquests, todo = achTodo();
-  return `<h2>🎁 รางวัลและความคืบหน้า</h2>
-    ${passportCard(me.passport)}
-    <div class="secT">📅 โบนัสเข้าเกม</div>
-    <div class="grid2"><div class="item"><div class="nm">🔥 ติดต่อกัน<small>${L.streak} วัน</small></div></div><div class="item"><div class="nm">📆 เข้าเกมรวม<small>${L.days} วัน</small></div></div>
-      <div class="item"><div class="nm">✅ วันนี้ได้แล้ว<small>${money(L.today)}</small></div></div><div class="item"><div class="nm">⏭️ พรุ่งนี้จะได้<small><b style="color:var(--acc)">${money(L.tomorrow)}</b> (ถ้าเข้าต่อเนื่อง)</small></div></div></div>
-    <div class="days">${L.table.map((v, i) => `<div class="${i + 1 < Math.min(L.streak, 7) ? 'got' : i + 1 === Math.min(L.streak, 7) ? 'now' : ''}"><small>วัน ${i + 1}${i === 6 ? '+' : ''}</small><b>${i === 6 ? Math.max(v, L.today) : v} LC</b></div>`).join('')}</div>
-    <div class="sub">หลังวันที่ 7 ได้เพิ่มวันละ 10 LC จนถึง 500 LC/วัน · ขาดหนึ่งวัน โบนัสรายวันเริ่มนับใหม่</div>
-    <div class="jobbox"><b>🎉 รางวัลใหญ่ทุก ${L.every} วันที่เข้าเกม</b> (นับรวม ขาดได้ไม่หาย)
-      <div class="wbar big"><u style="width:${into / L.every * 100}%"></u></div>
-      <div class="sub">${into}/${L.every} วัน · <b>อีก ${L.toBig} วัน</b> ได้ ${money(L.big.cash)}${it ? ` + ${it.icon} <b>${it.name}</b> (เฟอร์นิเจอร์พิเศษ ความสบาย +${it.comfort})` : ''}</div>
-      <div class="gifts">${gifts}</div><div class="sub">ของพิเศษหาซื้อไม่ได้ ได้จากรางวัลใหญ่เท่านั้น เก็บไว้ตลอดแม้ยังไม่มีบ้าน มีบ้านเมื่อไหร่จะตั้งให้อัตโนมัติ</div></div>
-    ${w ? `<div class="secT">🗓️ เควสต์รายสัปดาห์ ${w.list.filter(x => x.done).length}/3</div>${w.list.map(x => `<div class="sub">${x.done ? '✅' : '◻️'} ${esc(x.text)} · ${x.p.toLocaleString()}/${x.n.toLocaleString()}</div>`).join('')}${B('ดูเควสต์รายสัปดาห์', { fn: 'open', kind: 'quests', set: { tab: 'week' } }, 'good')}` : ''}
-    <div class="secT">🏅 ความสำเร็จ ${(me.ach || []).length}/${G.ach.length}</div>
-    ${B(todo.length ? `🎁 รับรางวัลความสำเร็จ (${todo.length})` : 'ดูความสำเร็จทั้งหมด', { fn: 'open', kind: 'achv' }, todo.length ? 'primary' : '')}`;
-}
 // 🏅 titles as a grid of coloured name tags (colour = rarity, 🔒 = not yet), tap one: it shows big on top with how to get it
 function achGrid() {
   const L = G.ach.filter(a => !a.nt), mine = me.ach || [], got = L.filter(a => mine.includes(a.id)).length;

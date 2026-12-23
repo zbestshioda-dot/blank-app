@@ -192,7 +192,7 @@ function handle(m) {
       if (panel?.kind === 'homes') refreshPanel(true);
       break;
     case 'homes': HOMES = m; if (panel?.kind === 'homes') refreshPanel(true); break;
-    case 'folks': FOLKS = m.list || []; LOVEV = { id: m.mylove || '', dated: m.dated || 0 }; if (m.stories) STORIES = m.stories; if (panel?.kind === 'folks' || panel?.kind === 'folkgift' || panel?.kind === 'journal') refreshPanel(true); break;
+    case 'folks': FOLKS = m.list || []; LOVEV = { id: m.mylove || '', dated: m.dated || 0 }; if (m.stories) STORIES = m.stories; if (panel?.kind === 'folks' || ['folkgift', 'journal', 'achv'].includes(panel?.kind)) refreshPanel(true); break;
     case 'storysay': storySay(m); break;
     case 'coop': coopHud(m); break;
     case 'n3': N3V = m; xtraQueue(); if (panel?.kind === 'n3') refreshPanel(true); break;
@@ -229,6 +229,7 @@ function handle(m) {
     case 'hgqc': { FX.play('notice'); toast(`💬 ${m.name} (${m.room}): ${m.text}`, '👻'); const s0 = P.get(m.id); if (s0) { s0.bubble = m.text; s0.bt = performance.now() + 4500; } break; }
     case 'sleepfx': sleepFade(); break;
     case 'ctc': ctcFaces(m); break;
+    case 'mkbook': MKB = { ...m, sig: mkSig(m.id) }; fkPopDraw(); break;   // 🏪 market.js
     case 'eggbook': EGGBOOK = m; if (panel?.kind === 'eggbook' || panel?.kind === 'lbook') refreshPanel(true); break;
     case 'memlock': MEMLOCK = m; if (panel?.kind === 'memlock') refreshPanel(true); break;
     case 'hginv': popup(`👻 <b>${esc(m.from)}</b> ชวนคุณเข้าตี้บ้านผีสิง (ห้อง ${esc(m.code)} · ${m.n}/3)`, [['✅ เข้าตี้เลย', 'primary', () => send({ t: 'haunt', op: 'pjoin', code: m.code })], ['ปฏิเสธ', '', () => {}]], 25000, true); FX.play('giggle'); break;
@@ -246,10 +247,7 @@ function handle(m) {
     case 'lkv': LKV = m; lkUi(); if (panel?.kind === 'lkev' || panel?.kind === 'lk') refreshPanel(true); break;
     case 'lkf': lkSpawn(m, 0); break;
     case 'lkfl': for (const f of m.list || []) if (!LKF.some(k => k.key === f.k)) lkSpawn(f, 0); break;   // floats already on the water when we arrived
-    case 'stalls':
-      window.STALLSV = m;
-      if (panel?.kind === 'stalls') { panel.stallPick = null; refreshPanel(); }
-      break;
+    case 'stalls': stallsNew(m); break;
     case 'grev': window.GREV = m; if (panel?.kind === 'grev') refreshPanel(true); break;
     case 'fairgo': closePanel(); fairPlay(m); break;
     case 'clawgrab': clawHold = m; break;   // 🧸 the server says whether the toy under the claw holds
@@ -279,7 +277,7 @@ function handle(m) {
         if (!only) { s.bubble = m.text; s.bt = performance.now() + 6500; }
       }
       if (m.sys) { if (/🦈|💎|🎊|🏅|🎓/.test(m.text)) FX.play('notice'); } else if (m.g && m.id !== myId) FX.play('notice');   // 🔇 town chat is silent (user-set 10 Dec), gang chat still pops
-      if (panel?.kind === 'chat') refreshPanel(true);
+      crLive();
       break;
     }
     case 'ledger': ledgerRes = m; if (panel?.kind === 'ledger') refreshPanel(true); break;

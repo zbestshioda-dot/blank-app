@@ -54,9 +54,6 @@ function sponPanel() {
 }
 Object.assign(FN, {
   openSpon() { send({ t: 'spon' }); openPanel({ kind: 'spon' }); },
-  openStalls() { send({ t: 'stall', op: 'list' }); openPanel({ kind: 'stalls' }); },
-  stallOpen(m, root) { send({ t: 'stall', op: 'open', sign: root.querySelector('#stSign')?.value || '' }); },
-  stallAdd(m, root) { send({ t: 'stall', op: 'add', item: root.querySelector('#stItem')?.value, qty: +(root.querySelector('#stQty')?.value || 1), price: +(root.querySelector('#stPrice')?.value || 0) }); },
   nbShowAll() { try { localStorage.setItem('lt_allapps', '1'); } catch {} refreshPanel(true); },
   shareProf() { shareCur = { k: 'profile' }; if (!window.__ref) send({ t: 'refcode' }); shareOpen(); }
 });
@@ -1680,7 +1677,7 @@ const rodIco = (k, w = 36) => `<img class="rodI" src="assets/rods/${k}.webp" wid
 function itemRowRaw(icon, name, sub, right) { return `<div class="item"><div class="em">${icon}</div><div class="nm">${name}${sub ? `<small>${sub}</small>` : ''}</div>${right}</div>`; }
 const foodE = e => (e?.energy || 0) + Math.round((e?.hunger || 0) * (G?.foodE || 0));   // 🍗 hunger off: food gives energy (server/vitals.js)
 const eatText = e => [!G?.foodE && e.hunger && `🍗+${e.hunger}`, foodE(e) && `⚡+${foodE(e)}`, e.health && `❤️+${e.health}`].filter(Boolean).join(' ');
-let chatTab = 'all', worldAt = 0, godTab = 'quick';
+let chatTab = 'world', worldAt = 0, godTab = 'quick';
 // world chat: one line every 3 seconds. Too soon -> say so and keep what was typed, so nothing is lost
 function worldOk(ch) {
   if (ch !== 'world') return true;
@@ -1688,4 +1685,3 @@ function worldOk(ch) {
   if (left > 0) { toast(`แชทโลกส่งได้ทุก 3 วินาที · รออีก ${left} วินาที แล้วกดส่งใหม่ได้เลย (ข้อความยังอยู่ในช่องพิมพ์)`, '💬', false); return false; }
   worldAt = Date.now(); return true;
 }
-const chatHtml = () => chatLog.filter(m => !blkd(m)).filter(m => chatTab === 'all' ? true : m.sys || (chatTab === 'world' ? m.w : !m.w)).map(m => m.sys ? `<div class="sys">${esc(m.text)}</div>` : `<div class="${m.w ? 'w' : ''}">${m.vl ? `<span class="vipC v${Math.min(5, m.vl)}${m.vg ? ' vg' : ''}">${m.vl | 0}</span>` : ''}<b${m.adm ? ' class="admN"' : m.vl ? ` class="vipN v${Math.min(5, m.vl)}"` : ''}>${m.adm ? '👑 ' : ''}${esc(m.name)}</b>: ${esc(m.text)}</div>`).join('');

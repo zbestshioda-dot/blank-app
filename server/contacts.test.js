@@ -18,4 +18,5 @@ ton.ban = 1; assert.deepStrictEqual(C.faces(me, R), [{ p: '100002', g: 'f', lk: 
 // a full list says so and stays as it is
 const f = { ...P('1', 'เต็ม'), contacts: Array.from({ length: C.MAX }, (_, i) => ({ p: 'x' + i, n: 'n' })) }; assert(C.add(f, '100002', mali).err && C.full(f, '100002') && !C.full(f, 'x3')); C.put(f, mali); assert.strictEqual(f.contacts.length, C.MAX);
 assert.deepStrictEqual([C.view({}, R), C.faces({}, R), C.del({}, '1')], [[], [], false], 'an account without contacts');
+assert.deepStrictEqual([C.face({ gender: 'f', look: { hs: 'bob' }, login: 'secret', phone: '9' }, () => 'maid'), C.face(null, () => ''), C.face({ ban: 1 }, () => '')], [{ g: 'f', lk: { hs: 'bob' }, of: 'maid' }, null, null], 'a face carries no login and no number');
 console.log('ok contacts');

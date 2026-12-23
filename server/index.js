@@ -43,6 +43,7 @@ const WORTH = require('./worth');   // 💰 what a player owns (only what was pa
 const CR = require('./craft');
 const WA = require('./worthach');   // 💰 wealth titles keep counting
 const BOX = require('./box');
+const MKT = require('./market');   // 🏪 offers between players, price list, the 8% fee
 const BD = require('./bids');   // 📢 buy orders (ประกาศรับซื้อ)
 const RF = require('./refund');
 const AVPICK = require('./avpick');   // 🙂 profile character picker (server/avpick.js)
@@ -206,6 +207,7 @@ function petBuff(a) {
   };
 }
 // 🏮 Player square stalls (live player-to-player stalls at town square, 3% fee; returned safely on disconnect/shutdown)
+const STL = require('./stalls');   // looks, fee, what others see, the check before a sale
 const stalls = new Map();
 // Stall objects also go into public listings. Keep the seller's receipts separate.
 const stallBooks = new WeakMap();
@@ -231,14 +233,9 @@ function stallClose(a, silent) {
 }
 const AURA = require('./aura'), { AURAS, AURA_FX } = AURA;
 const PLIKE = require('./plike');   // ❤️ profile hearts
+const CALN = require('./calendar');   // 📅 festivals ahead, when the election closes
 const SHOW = require('./show');   // 🌅 the show scene on the player page
 const SHABU = require('./shabu'), shabuPots = new Map();   // 🍲 shabu pot at home (house idx -> pot; not saved: 10 minutes)   // ✨ walking auras: list + rules in server/aura.js
-const STALL_THEMES = [
-  { id: 'classic', icon: '🏮', name: 'แผงไม้คลาสสิก', cost: 0, cur: 'lc' },
-  { id: 'gold', icon: '👑', name: 'แผงทองเศรษฐี', cost: 25000, cur: 'lc' },
-  { id: 'sakura', icon: '🌸', name: 'แผงซากุระ', cost: 50, cur: 'gem' },
-  { id: 'neon', icon: '⚡', name: 'แผงนีออนไซเบอร์', cost: 90, cur: 'gem' },
-];
 const daySold = { d: '', m: {} };
 function trackSale(id, q) {
   if (!id || !(q > 0) || !D.ITEMS[id]) return;
@@ -257,16 +254,15 @@ function friendAct(o) {
   return D.areaAt(o.x, o.y)?.name || D.areaAt(o.x, o.y)?.label || '';
 }
 function stallView(a) {
-  const list = [...stalls.values()].filter(s => s.items.length > 0 || s.l === lk(a));
-  const mine = stalls.get(lk(a)) || null;
-  return { t: 'stalls', list, mine, sales: stallBooks.get(mine) || null, atSq: areaId(a) === 'town' && !!ST.square && dist(a, ST.square) <= 12 ? 1 : 0 };
+  const mine = stalls.get(lk(a)) || null, list = [...stalls.values()].filter(s => s.items.length > 0 || s === mine).map(s => { const o = accounts.get(s.l); return STL.pub(s, o && faceOf(o)); });
+  return { t: 'stalls', list, mine: mine && STL.pub(mine), sales: stallBooks.get(mine) || null, atSq: areaId(a) === 'town' && !!ST.square && dist(a, ST.square) <= STL.NEAR ? 1 : 0 };
 }
 function stallOp(a, m) {
   const l = lk(a);
   if (m.op === 'list') return send(a, stallView(a));
   if (a.guest) return toast(a, 'สมัครบัญชีจริงก่อนถึงจะใช้งานแผงลอยได้นะ', '🏮', false);
   if (m.op === 'open') {
-    if (areaId(a) !== 'town' || !ST.square || dist(a, ST.square) > 12) return toast(a, 'ต้องยืนแถวลานน้ำพุ/จัตุรัสกลางเมืองถึงจะตั้งแผงลอยได้', '🏮', false);
+    if (areaId(a) !== 'town' || !ST.square || dist(a, ST.square) > STL.NEAR) return toast(a, 'ต้องยืนแถวลานน้ำพุ/จัตุรัสกลางเมืองถึงจะตั้งแผงลอยได้', '🏮', false);
     const sign = cleanText(m.sign, 24) || `แผงของ ${a.name}`;
     if (SF.badName(sign)) return toast(a, 'ชื่อป้ายแผงมีคำไม่สุภาพ', '🏮', false);
     const cur = stalls.get(l);
@@ -279,7 +275,7 @@ function stallOp(a, m) {
   if (m.op === 'add') {
     if (!cd(a, 'stalla', 400, true)) return;
     const st = stalls.get(l); if (!st) return toast(a, 'กดเปิดแผงลอยก่อนนะ', '🏮', false);
-    if (st.items.length >= 3) return toast(a, 'วางขายบนแผงลอยได้พร้อมกันสูงสุด 3 รายการ', '🏮', false);
+    if (st.items.length >= STL.MAX) return toast(a, 'วางขายบนแผงลอยได้พร้อมกันสูงสุด 3 รายการ', '🏮', false);
     const id = String(m.item || ''), it = D.ITEMS[id];
     const qty = Number.isFinite(+m.qty) ? Math.floor(+m.qty) : 0, price = Number.isFinite(+m.price) ? Math.floor(+m.price) : 0;
     if (!it || it.egg || it.nosell || !(qty > 0) || !(price > 0)) return toast(a, 'เลือกของ ใส่จำนวน และราคาให้ถูกต้อง', '⚠️', false);
@@ -298,12 +294,8 @@ function stallOp(a, m) {
   }
   if (m.op === 'buy') {
     if (!cd(a, 'stallb', 400, true)) return;
-    const st = stalls.get(String(m.owner || '').toLowerCase());
-    const x = st?.items.find(row => row.id === m.id);
-    const q = m.qty;
-    // Legacy buttons send only the listing ID and quantity. Never silently fill a smaller order.
-    if (!x || st.l === l || !Number.isInteger(q) || q < 1 || q > 50 || q > x.qty ||
-        (m.price !== undefined && m.price !== x.price) || (m.item !== undefined && m.item !== x.item)) {
+    const st = STL.find(stalls, m.owner), x = STL.pick(st, l, m), q = m.qty;
+    if (!x) {
       toast(a, 'รายการหรือจำนวนไม่ตรง กรุณาเลือกใหม่', '🏮', false);
       return send(a, stallView(a));
     }
@@ -312,7 +304,7 @@ function stallOp(a, m) {
     addItem(a, x.item, q); trackSale(x.item, q); a.sd = true; markMe(a);
     const o = accounts.get(st.l);
     if (o) {
-      const net = Math.floor(cost * 0.97);
+      const net = STL.net(cost);
       credit(o, net);
       recordStallSale(st, x.item, q, cost, net);
       stat(o, 'psold', q);
@@ -337,11 +329,11 @@ function grevView(a) {
   const l = lk(a), n = gameReviews.length;
   const avg = n ? +(gameReviews.reduce((s, r) => s + (r.stars || 5), 0) / n).toFixed(1) : 0;
   const list = [...gameReviews].sort((x, y) => (y.t || 0) - (x.t || 0)).slice(0, 60).map(r => ({
-    id: r.id, name: r.name, c: r.c || 'none', stars: r.stars, text: r.text, t: r.t,
+    id: r.id, name: r.name, f: faceOf(accounts.get(r.l)), c: r.c || 'none', stars: r.stars, text: r.text, t: r.t,
     likes: (r.likes || []).length, liked: (r.likes || []).includes(l) ? 1 : 0, mine: r.l === l ? 1 : 0
   }));
   const mine = gameReviews.find(r => r.l === l) || null;
-  return { t: 'grev', list, avg, n, mine: mine ? { stars: mine.stars, text: mine.text } : null };
+  return { t: 'grev', list, avg, n, hist: [1, 2, 3, 4, 5].map(k => gameReviews.filter(r => (r.stars || 5) === k).length), mine: mine ? { stars: mine.stars, text: mine.text } : null };
 }
 let clockSw = 0;   // 🌙 when the 42-minute day began (D.setClockSwitch)
 let mods = [];   // 🛡️ helper logins (ผู้ช่วยดูแล), set by the admin in god mode, kept in meta
@@ -1788,10 +1780,10 @@ setInterval(() => { try { wkAucTick(); } catch (e) { console.error('wkAucTick', 
 let wed = null;
 const WED = { come: 15 * 60e3, rite: 60e3, ask: 120e3 };
 const wedView = a => ({ t: 'wedinfo', rings: D.RINGS, ring: a.ring || null, need: MR.BOND_NEED, day: MR.BOND_DAY,
-  spouse: a.spouse ? { ...a.spouse, book: MR.familyBook(a, accounts.get(a.spouse.login), dayKey()), on: !!accounts.get(a.spouse.login)?.ws, tier: MR.tier(a.spouse.lp || 0), wn: a.spouse.wl?.w === weekKey() ? a.spouse.wl.n : 0, today: a.spouse.ld === dayKey() ? a.spouse.ln : 0, near: spouseNear(a) } : null,
-  top: coupleTop(), loveDay: MR.LOVE_DAY,
-  list: (a.contacts || []).map(c => byPhone.get(c.p)).filter(b => b && b !== a).map(b => ({ id: b.ws ? b.id : 0, n: b.name, v: MR.bond(a, b), mut: friendOf(b, a) ? 1 : 0, sp: b.spouse ? 1 : 0 })).sort((x, y) => y.v - x.v),
-  wed: wed ? { an: wed.an, bn: wed.bn, began: wed.began, until: wed.until, me: wed.a === lk(a) || wed.b === lk(a) ? 1 : 0 } : null });
+  spouse: a.spouse ? { name: a.spouse.name, ring: a.spouse.ring, since: a.spouse.since, lp: a.spouse.lp || 0, f: faceOf(accounts.get(a.spouse.login)), id: accounts.get(a.spouse.login)?.ws ? accounts.get(a.spouse.login).id : 0, book: MR.familyBook(a, accounts.get(a.spouse.login), dayKey()), on: !!accounts.get(a.spouse.login)?.ws, tier: MR.tier(a.spouse.lp || 0), wn: a.spouse.wl?.w === weekKey() ? a.spouse.wl.n : 0, today: a.spouse.ld === dayKey() ? a.spouse.ln : 0, near: spouseNear(a) } : null,
+  top: coupleTop(), loveDay: MR.LOVE_DAY, tiers: MR.TIERS, end: aucEnds(),
+  list: (a.contacts || []).map(c => byPhone.get(c.p)).filter(b => b && b !== a && friendOf(b, a)).map(b => [b, MR.bond(a, b)]).sort((x, y) => y[1] - x[1]).slice(0, 20).map(([b, v]) => ({ id: b.ws ? b.id : 0, n: b.name, v, mut: 1, sp: b.spouse ? 1 : 0, f: faceOf(b) })),
+  wed: wed ? { an: wed.an, bn: wed.bn, fa: faceOf(accounts.get(wed.a)), fb: faceOf(accounts.get(wed.b)), began: wed.began, until: wed.until, me: wed.a === lk(a) || wed.b === lk(a) ? 1 : 0 } : null });
 // 🗝️ treasure cave: the run lives on the account (a.dg) so a reconnect picks it up again
 const DGC = D.DUNGEON;
 const dgLeft = a => DGC.perDay - (a.dgd?.d === dayKey() ? a.dgd.n : 0);
@@ -1853,7 +1845,7 @@ let cpTopC = { t: 0, v: [] };
 function coupleTop(wk = weekKey()) { if (now() - cpTopC.t < 30e3) return cpTopC.v; cpTopC = { t: now(), v: coupleTopRaw(wk) }; return cpTopC.v; }
 function coupleTopRaw(wk) {          // this week's couples by love gained, each pair once
   const seen = new Set(), out = [];
-  for (const a of accounts.values()) { const s = a.spouse; if (!s || s.wl?.w !== wk || !s.wl.n) continue; const k = [lk(a), s.login].sort().join('|'); if (seen.has(k)) continue; seen.add(k); out.push({ an: a.name, bn: s.name, n: s.wl.n, ring: s.ring }); }
+  for (const a of accounts.values()) { const s = a.spouse; if (!s || s.wl?.w !== wk || !s.wl.n) continue; const k = [lk(a), s.login].sort().join('|'); if (seen.has(k)) continue; seen.add(k); out.push({ an: a.name, bn: s.name, n: s.wl.n, ring: s.ring, fa: faceOf(a), fb: faceOf(accounts.get(s.login)) }); }
   return out.sort((x, y) => y.n - x.n).slice(0, 5);
 }
 function coupleTick() {                       // 👑 a finished week: the top 3 couples get gems, #1 the title for 7 days
@@ -2738,7 +2730,8 @@ const IDEA_CATS = ['job', 'build', 'event', 'item', 'game', 'other'];
 function ideaView(a, sort) {
   const me = lk(a), gi = sort === 'gidea', vote = x => Object.keys(x.lk).length - Object.keys(x.dl || {}).length;
   const L = ideas.filter(x => !gi || x.k === 'idea').sort(gi ? (x, y) => (x.st === 'done') - (y.st === 'done') || vote(y) - vote(x) || y.t - x.t : sort === 'top' ? (x, y) => Object.keys(y.lk).length - Object.keys(x.lk).length || y.t - x.t : (x, y) => y.t - x.t).slice(0, 60);
-  send(a, { t: 'ideas', sort, list: L.map(i => ({ id: i.id, n: i.n, text: i.text, t: i.t, img: i.img ? 1 : 0, av: (accounts.get(i.l)?.pic || '').length, dislikes: Object.keys(i.dl || {}).length, disliked: i.dl?.[me] ? 1 : 0, likes: Object.keys(i.lk).length, liked: i.lk[me] ? 1 : 0, mine: i.l === me || isAdmin(a) ? 1 : 0, k: i.k || '', st: i.st || '', cat: i.cat || '', cm: i.cm.slice(-30) })), admin: isAdmin(a) ? 1 : 0 });
+  const who = [], ix = new Map(), face = l => { const o = l && accounts.get(l); if (!o) return -1; if (!ix.has(l)) { ix.set(l, who.length); who.push(faceOf(o)); } return ix.get(l); };   // each person's face once: posts and comments point at it (no login leaves the server)
+  send(a, { t: 'ideas', sort, list: L.map(i => ({ id: i.id, n: i.n, f: face(i.l), text: i.text, t: i.t, img: i.img ? 1 : 0, av: (accounts.get(i.l)?.pic || '').length, dislikes: Object.keys(i.dl || {}).length, disliked: i.dl?.[me] ? 1 : 0, likes: Object.keys(i.lk).length, liked: i.lk[me] ? 1 : 0, mine: i.l === me || isAdmin(a) ? 1 : 0, k: i.k || '', st: i.st || '', cat: i.cat || '', cm: i.cm.slice(-30).map(c => ({ n: c.n, text: c.text, t: c.t, a: c.a, f: face(c.l) })) })), who, admin: isAdmin(a) ? 1 : 0 });
 }
 function ideaOp(a, m) {
   const me = lk(a), i = ideas.find(x => x.id === +m.id);
@@ -2762,7 +2755,7 @@ function ideaOp(a, m) {
   else if (m.op === 'cm') {
     const text = cleanText(m.text, 150); if (text.length < 1) return;
     if (!cd(a, 'ideacm', 5000)) return;
-    i.cm.push({ n: a.name, text, t: now(), a: isAdmin(a) ? 1 : 0 }); if (i.cm.length > 60) i.cm.shift();
+    i.cm.push({ n: a.name, l: me, text, t: now(), a: isAdmin(a) ? 1 : 0 }); if (i.cm.length > 60) i.cm.shift();
     const o = accounts.get(i.l); if (o?.ws && o !== a) toast(o, `💬 ${a.name} คอมเมนต์ไอเดียของคุณ`, '💡');
     if (o && o !== a) lbNote(o, '💬', `${a.name} คอมเมนต์โพสต์ของคุณ: ${text}`);
   } else if (m.op === 'st') {          // 👑 the developer marks a game idea: planned / done / back to new
@@ -2820,9 +2813,9 @@ function mayorRoll() {
 setInterval(() => { try { mayorRoll(); } catch (e) { console.error('mayorRoll', e); } }, 60e3).unref?.();
 function mayorView(a) {
   mayorRoll(); const me = lk(a), d = dayKey(), tw = Math.floor(Date.parse(weekKey()) / 604800e3), dow = (new Date(now() + 7 * 3600e3).getUTCDay() + 6) % 7;
-  const vc = voteCount(), cands = Object.entries(elect.c).map(([l, c]) => ({ l, n: c.n, v: vc[l], rep: c.rep, s: vc[l] * 10 + c.rep })).sort((x, y) => y.s - x.s);
+  const vc = voteCount(), cands = MY.posters(elect.c, vc, l => faceOf(accounts.get(l)));
   const mc = elect.c[me];
-  return { t: 'mayor', my: me, cur: mayor ? { l: mayor.l, n: mayor.n, pol: mayor.pol, terms: mayor.terms, ann: mayor.ann } : null, isMe: isMayor(a) ? 1 : 0, left: (MAYOR.weeks - (tw % MAYOR.weeks)) * 7 - dow, cands,
+  return { t: 'mayor', my: me, cur: mayor ? { l: mayor.l, n: mayor.n, pol: mayor.pol, terms: mayor.terms, ann: mayor.ann, f: faceOf(accounts.get(mayor.l)) } : null, isMe: isMayor(a) ? 1 : 0, left: (MAYOR.weeks - (tw % MAYOR.weeks)) * 7 - dow, cands,
     voted: Object.entries(elect.c).find(([, c]) => c.v[me])?.[0] || '', run: mc ? { rep: mc.rep, left: Math.max(0, MAYOR.campDay - (mc.rd?.d === d ? mc.rd.n : 0)), act: mc.ad?.d === d ? mc.ad.n : 0, actMax: REP_DAY } : null,
     claimed: a.mpd === d ? 1 : 0, salDone: mayor?.salD === d ? 1 : 0, annDone: mayor?.annD === d ? 1 : 0, lv: lvl(a), K: { ...MAYOR, pol: undefined }, pol: MAYOR.pol };
 }
@@ -3459,7 +3452,8 @@ const plotByArea = new Map();
 PLOT_AREAS.forEach((areas, i) => { for (const id of areas) plotByArea.set(id, i); });
 const plotBusy = (i, but) => [...online.values()].some(o => o !== but && o.ws && PLOT_AREAS[i].has(areaId(o)));
 const friendOf = (o, a) => !!o && CTC.has(o, a.phone);
-const ctcSee = a => ({ find: p => byPhone.get(p), secret: isAdmin, away: o => hidden(o) || blocks(o, a), blocked: o => blocks(o, a), home: o => o.hown && o.house >= 0 && canVisit(a, o.house), doing: friendAct, wears: o => isAdmin(o) ? o.outfit || '' : outfitOf(o) });   // 📇 what a may see of a friend (server/contacts.js)
+const wears = o => isAdmin(o) ? o.outfit || '' : outfitOf(o), faceOf = o => CTC.face(o, wears);
+const ctcSee = a => ({ find: p => byPhone.get(p), secret: isAdmin, away: o => hidden(o) || blocks(o, a), blocked: o => blocks(o, a), home: o => o.hown && o.house >= 0 && canVisit(a, o.house), doing: friendAct, wears });   // 📇 what a may see of a friend (server/contacts.js)
 const canVisit = (a, i) => !!houses[i] || isAdmin(a) && a.god?.doors;   // 🏡 every home is open to visitors (house contest)
 const inVillage = o => { const id = areaId(o); return id === 'housing' || PLOT_AREAS.some(S => S.has(id)); };
 // force: the player is in the village or going home: when every plot is taken, borrow one from an owner who is offline
@@ -3651,14 +3645,13 @@ function placeMarketOrder(a, m) {
   const id = m.item, it = D.ITEMS[id]; if (!it) return;
   if ([...orders.values()].filter(o => o.cust === a).length >= 2) return toast(a, 'สั่งได้ทีละไม่เกิน 2 ออเดอร์', '🛵', false);
   let want = clamp(Math.floor(+m.qty) || 1, 1, 10);
-  const offers = []; for (const o of accounts.values()) if (o !== a) for (const L of o.listings || []) if (L.item === id) offers.push([L, o]);
-  offers.sort((x, y) => x[0].price - y[0].price);
+  const offers = MKT.offers(accounts.values(), a, id);
   let n = 0, cost = 0; for (const [L] of offers) { const k = Math.min(L.qty, want - n); n += k; cost += k * L.price; if (n >= want) break; }
   if (!n) return toast(a, 'ตอนนี้ไม่มีผู้เล่นวางขายของชิ้นนี้', '🏪', false);
   const fee = Math.round(deliveryFee(a.x, a.y) * DL.MARKET), tip = clamp(Math.floor(+m.tip) || 0, 0, 500);
   if (!pay(a, cost + fee + tip)) return;
   let left = n; const soldBy = new Map();
-  for (const [L, o] of offers) { while (left > 0 && L.qty > 0) { L.qty--; left--; credit(o, Math.floor(L.price * 0.92)); soldBy.set(o, (soldBy.get(o) || 0) + 1); } if (L.qty <= 0) o.listings = o.listings.filter(x => x !== L); if (!left) break; }
+  for (const [L, o] of offers) { while (left > 0 && L.qty > 0) { L.qty--; left--; credit(o, MKT.net(L.price)); soldBy.set(o, (soldBy.get(o) || 0) + 1); } if (L.qty <= 0) o.listings = o.listings.filter(x => x !== L); if (!left) break; }
   for (const [o, k] of soldBy) { trackSale(id, k); lbNote(o, '💰', `${a.name} สั่ง ${it.icon}${it.name} ของคุณ ${k} ชิ้น`); stat(o, 'psold', k); if (o.ws) { quest(o, 'sell', k); toast(o, `${a.name} สั่ง ${it.icon}${it.name} ของคุณ ${k} ชิ้น (ไรเดอร์กำลังมารับ)`, '💰'); } }
   const o = { id: nextOrder++, cust: a, custName: a.name, item: id, qty: n, price: cost, fee, tip, state: 'open', t: now(), rider: null, src: 'market' };
   orders.set(o.id, o); markMe(a); wdAt = 0;
@@ -5084,14 +5077,12 @@ function act(a, m) {
       if (!cd(a, 'mkt', 400, true)) return;
       const id = m.item, it = D.ITEMS[id]; if (!it) return;
       let want = clamp(Math.floor(+m.qty) || 1, 1, 50), bought = 0, spent = 0;
-      const soldBy = new Map(), offers = [];
-      for (const o of accounts.values()) if (o !== a) for (const L of o.listings || []) if (L.item === id) offers.push([L, o]);
-      offers.sort((x, y) => x[0].price - y[0].price);
+      const soldBy = new Map(), offers = MKT.offers(accounts.values(), a, id);
       if (!offers.length) return toast(a, 'ตอนนี้ไม่มีผู้เล่นวางขายของชิ้นนี้', '🏪', false);
       for (const [L, o] of offers) {
         while (want > 0 && L.qty > 0 && a.money >= L.price) {
           a.money -= L.price; L.qty--; want--; bought++; spent += L.price; soldBy.set(o, (soldBy.get(o) || 0) + 1);
-          credit(o, Math.floor(L.price * 0.92));                     // 8% market fee
+          credit(o, MKT.net(L.price));
         }
         if (L.qty <= 0) o.listings = o.listings.filter(x => x !== L);
         if (want <= 0 || a.money < L.price) break;
@@ -7606,7 +7597,7 @@ function meView(a) {
     happy: a.happy, umbc: a.umbc ?? -1, crook: CRIME.crookOf(a) ? 1 : 0, redeem: a.redeem ? 1 : 0, virtue: Math.max(-1000, Math.min(1000, Math.round(a.virtue || 0))), wanted: wantedOf(a), wantedAt: wantedOf(a) ? a.wantedT + ([...online.values()].some(o => o.career === 'police' && !inJail(o)) ? D.JAIL.npcMax : D.JAIL.npcAfter) : 0, wLock: godLock(a) ? 1 : 0, jail: inJail(a) ? { until: a.jail.until, s: a.jail.s, bail: bailCost(a) } : null, craving: a.craving, prayed: a.prayDay === dayKey() ? 1 : 0, bills: a.bills || [], utilOff: !!a.utilOff, home: holdsHome(a), date: D.dateAt(now()), month: D.monthIdx(now()),
     mailN: (a.mail || []).filter(x => !x.read).length, hasPic: a.pic ? 1 : 0, taxT: a.tax?.d === dayKey() ? { e: a.tax.e, paid: a.tax.paid } : null, fuelT: a.fuelDay?.d === dayKey() ? a.fuelDay.c : 0, econ: econView(),
     rank: a.career === 'none' ? null : (L => RANK.view(a.career, L, a.salD, dayKey(), rkOk(a, a.career, L)))(lvXp(a.career, a.xp[a.career] || 0)), arcEp: a.arcEp?.[a.career] || 0, fans: a.misFan?.[a.career] || 0, jobWait: jobCooldown(a), uniX: a.uniX || 0, uniOwed: UNI.owed(a, D.LICENSES), jobTip: a.career !== 'none' && !(a.stats?.jobDone) ? jobTip(a) : '', misAt: a.misNext || 0, cases: a.cases || [], tome: (a.tome || []).map(n => { const T = TM.TOMES[n]; return { n, name: T.name, clue: T.clue, code: T.code }; }), tomeF: tomeFirst, tomeOpen: TM.open(now()), tomeAt: tomeAt(a), case: detView(a), sh: a.sh?.cur ? { ...SHD.view(a.sh.cur, a.sh.until), letter: SHD.letter(a.sh.cur) } : null, shNext: a.sh?.next || 0, shN: a.sh?.n || 0, detAt: a.detNext || 0, stats: a.stats || {}, ach: a.ach || [], luxT: a.luxT || [], title: a.title || '', kings: kingsOf(a), kpick: a.kpick || '', myOrders, jobs,
-    earned: a.earned, worth: Math.round(worth(a)), eggsFound: [...new Set([...Object.keys(a.egg?.x || {}), ...Object.keys(a.eggs || {})])], ep: a.ep || { st: 0 }, quests: Q.view(a), wquests: Q.wview(a), login: loginView(a), passport: Passport.view(a, now()), keep: a.keep || [], box: a.box || {}, hfl: a.hfl || [], hwl: a.hwl || [], lifeGoal: a.lifeGoal || '', achGot: a.achGot || [], achReward: ACH_GEMS, auras: a.auras || [], aura: a.aura || '', auraDefs: AURAS, wgs: a.wgs || [], wgo: a.wgo || '', fxp: FXP.pub(a), ofx: outfitOf(a), gcn: (gachaOn || isAdmin(a)) && !a.guest && !a.gc?.o ? 1 : 0, stallTheme: a.stallTheme || 'classic', stallThemes: a.stallThemes || ['classic'], stallThemeDefs: STALL_THEMES,
+    earned: a.earned, worth: Math.round(worth(a)), eggsFound: [...new Set([...Object.keys(a.egg?.x || {}), ...Object.keys(a.eggs || {})])], ep: a.ep || { st: 0 }, quests: Q.view(a), wquests: Q.wview(a), login: loginView(a), passport: Passport.view(a, now()), keep: a.keep || [], box: a.box || {}, hfl: a.hfl || [], hwl: a.hwl || [], lifeGoal: a.lifeGoal || '', achGot: a.achGot || [], achReward: ACH_GEMS, auras: a.auras || [], aura: a.aura || '', auraDefs: AURAS, wgs: a.wgs || [], wgo: a.wgo || '', fxp: FXP.pub(a), ofx: outfitOf(a), gcn: (gachaOn || isAdmin(a)) && !a.guest && !a.gc?.o ? 1 : 0, stallTheme: a.stallTheme || 'classic', stallThemes: a.stallThemes || ['classic'], stallThemeDefs: STL.THEMES,
   };
 }
 // the world snapshot goes out whole only on login; after that everyone gets just the parts that changed
@@ -7645,7 +7636,7 @@ function worldView() {
     houses: houses.map((h, i) => [h ? h.name : '', h ? comfort(h) : 0, h ? furnOf(h).filter(k => !h.fpos?.[k] || h.fpos[k][0]).slice(0, 600) : [], h ? h.houseSale || 0 : 0, h ? h.houseRent || 0 : 0, tenants[i] ? tenants[i].name : '', tenants[i] ? tenants[i].rent.until : 0, h ? h.fpos || {} : {}, h ? h.hlv || 0 : 0, h ? h.yz || [] : [], h ? h.ycrops || {} : {}, h?.hown ? HU.lvOf(h, D.HOME_LV) : -1, h?.hown ? h.hown.tier : 0, h ? h.id : 0, h ? h.hdeco || {} : {}, h ? aqShown(h) : []]),
     chairs: chairs.map(c => c ? c.name : ''),
     condo: condoUnits.map(o => o ? [o.name, o.condo?.style || 'min', o.condo?.no || ''] : 0),
-    ev: event ? { id: event.id, text: event.text, until: event.until } : null, lb, lbf: lbfCache, lbc: lbcCache, sk: stockView(), fo: fishOrders, hot: hotItems(), stalls: [...stalls.values()].filter(s => s.items.length > 0).map(s => ({ l: s.l, n: s.name, sign: s.sign, th: s.theme || 'classic', x: +s.x.toFixed(1), y: +s.y.toFixed(1), c: s.items.length })),
+    ev: event ? { id: event.id, text: event.text, until: event.until } : null, lb, lbf: lbfCache, lbc: lbcCache, sk: stockView(), fo: fishOrders, hot: hotItems(), stalls: [...stalls.values()].filter(s => s.items.length > 0).map(s => ({ l: String(s.id), n: s.name, sign: s.sign, th: s.theme || 'classic', x: +s.x.toFixed(1), y: +s.y.toFixed(1), c: s.items.length })),
   };
 }
 function marketView() {
@@ -8541,10 +8532,11 @@ function onMessage0(ws, raw) {
       sendRoster(); send(a, wedView(a)); return toast(a, '💔 หย่าแล้ว แต่งงานใหม่ได้หลังครบ 7 วัน', '💔');
     }
     case 'cal': {                            // 📅 phone app: every timed event in one place
-      wkAucTick(); const th = thNow(), wk = weekKey(), today20 = Date.parse(th.day + 'T20:00:00+07:00');
-      const top = HM.board([...accounts.values()], wk, 1)[0];
-      return send(a, { t: 'cal', fc: fc ? { end: fc.end } : { at: now() < today20 ? today20 : today20 + 864e5 }, prize: FC.prizes[0], weekEnd: aucEnds(),
-        auc: auc?.lot ? { name: D.FURNITURE[auc.lot].name, bid: auc.bid, by: auc.name } : null, home: top || null, lotto: lottoNext()[1], xmas: CR.thMonth() === 12 });
+      wkAucTick(); mayorRoll(); const th = thNow(), wk = weekKey(), today20 = Date.parse(th.day + 'T20:00:00+07:00');
+      const top = HM.board([...accounts.values()], wk, 1)[0], run = MY.posters(elect.c, voteCount(), l => faceOf(accounts.get(l)));
+      return send(a, { t: 'cal', fc: fc ? { end: fc.end } : { at: now() < today20 ? today20 : today20 + 864e5 }, prize: FC.prizes[0], join: FC.join, min: FC.min, weekEnd: aucEnds(),
+        auc: auc?.lot ? { name: D.FURNITURE[auc.lot].name, spr: D.FURNITURE[auc.lot].spr, bid: auc.bid, by: auc.name } : null, home: top || null, lotto: lottoNext()[1], lottoP: 15 * D.DAY_MS, xmas: CR.thMonth() === 12,
+        fests: CALN.fests([...D.FESTS, { ...D.LK, icon: '🏮', name: 'ลอยกระทง' }], FEST.range, now()), nm: NM.wins, dist: DSC.hour, elect: { end: CALN.electEnd(wk, MAYOR.weeks), n: run.length, lead: run[0] ? { n: run[0].n, f: run[0].f } : null }, coup: coupleTop()[0] || null });
     }
     case 'aucbid': {                         // 🏆 bid baht on this week's lot: paid now, handed back if someone outbids you
       if (!cd(a, 'aucbid', 1500)) return;
@@ -8594,7 +8586,7 @@ function onMessage0(ws, raw) {
     }
     case 'stalltheme': {
       if (!cd(a, 'stth', 400, true)) return;
-      const id = String(m.id || ''); const def = STALL_THEMES.find(x => x.id === id); if (!def) return;
+      const id = String(m.id || ''); const def = STL.THEMES.find(x => x.id === id); if (!def) return;
       const owned = (a.stallThemes ||= ['classic']); if (!owned.includes('classic')) owned.push('classic');
       if (!owned.includes(id)) {
         if (def.cur === 'gem') { if (!godInf(a)) { if ((a.gems || 0) < def.cost) return toast(a, `เพชรไม่พอ (ต้องใช้ ${def.cost} 💎)`, '💎', false); a.gems -= def.cost; } }
@@ -9213,6 +9205,7 @@ function onMessage0(ws, raw) {
     case 'order': return placeOrder(a, m);
     case 'order_take': case 'order_drop': case 'order_deliver': case 'order_cancel': return riderAct(a, m);
     case 'taxi': return taxiCall(a, m);
+    case 'mkbook': if (D.ITEMS[m.id] && cd(a, 'mkbook', 250, true)) send(a, { t: 'mkbook', id: m.id, ...MKT.book(MKT.offers(accounts.values(), a, m.id), faceOf) }); break;   // 🏪 who sells it, at what price
     case 'ctc': case 'contact_add': case 'contact_del': case 'contact_pin': case 'call': case 'call_msg': case 'call_end': return phoneAct(a, m);
     case 'req': return request(a, m);
     case 'req_ans': return answerReq(a, m);

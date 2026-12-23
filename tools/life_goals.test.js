@@ -12,7 +12,7 @@ function block(src, start, end) {
 }
 const me = { stats: { fish: 12 }, ach: ['s_fish1'], gems: 4 };
 const ctx = { D, me, G: { ach: D.ACHIEVEMENTS }, dirty: false, markMe() { ctx.dirty = true; }, toast() {},
-  window: { LT_LANG: 'th' }, esc: String, B: (text, m) => JSON.stringify(m) + text, pcBk: m => JSON.stringify(m) };
+  window: { LT_LANG: 'th' }, esc: String, B: (text, m) => JSON.stringify(m) + text, fkTop: (b, m) => JSON.stringify(m), mdTabs: k => k, fkGem: n => '💎' + n };
 vm.runInNewContext([
   block(server, 'const SAVE_KEYS =', 'let nextListing'),
   block(server, 'const recOf =', '\n'),
