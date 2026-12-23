@@ -40,11 +40,12 @@ function popPlace(el, px, py, { top = false, left = true, over = '', first = fal
 const mapOpen = () => !$('#mapView')?.classList.contains('hidden');
 const stgBlocked = () => !!(panel || dlgQ || msQ || mapOpen() || $('.hatchPop') || $('#dailyWrap:not(.hidden),#tut:not(.hidden),#mg:not(.hidden),#tradeWin:not(.hidden)'));
 // now: feedback for what you just did (a fish): takes the stage at once. brief: only worth showing right away (a place name), else dropped
+// high: the name of a place: as near the top edge as there is room, away from you
 // low: town news: down where the asks are, well clear of you, instead of above your head. It waits while somebody asks you something or a fish is on, and steps aside when that starts
 // mine: you asked for it yourself (the three signs): only somebody's question goes before it. first: the small chips and money lines make way for it
 const lowWait = c => !!($('#reqs').firstChild || !c.mine && fishingBusy());
-function stage(el, ms, { now = false, brief = false, top = false, low = false, mine = false, first = false, show } = {}) {
-  const it = { el, ms, brief, top, low, mine, first, show, key: el.className + el.textContent };
+function stage(el, ms, { now = false, brief = false, top = false, low = false, high = false, mine = false, first = false, show } = {}) {
+  const it = { el, ms, brief, top, low, high, mine, first, show, key: el.className + el.textContent };
   if (STG.cur?.key === it.key || STG.q.some(q => q.key === it.key)) return;
   gainSay(el.textContent); if (now && STG.cur) stgPause(); else if (STG.cur?.brief) stgEnd();   // a place name gives way to anything
   if (brief && (STG.cur || STG.q.length || stgBlocked())) return;
@@ -53,7 +54,7 @@ function stage(el, ms, { now = false, brief = false, top = false, low = false, m
 }
 function stgEnd() { STG.cur?.el.remove(); STG.cur = null; }
 function stgPause() { const c = STG.cur; stgEnd(); if (c && !c.brief && STG.until - performance.now() > c.ms * .4) STG.q.unshift(c); }   // barely seen: show it again later
-function stgPut(c) { const s = popSelf(), h = c.el.offsetHeight * (c.el.currentCSSZoom || 1), W = innerWidth, H = innerHeight; popPlace(c.el, W / 2, c.low ? H - (W > H ? 14 : 210) - h / 2 : s ? Math.max(h / 2 + 30, s.top - h / 2 - 14) : H * .3, { top: c.top, first: c.first, side: c.low ? .4 : undefined }); }
+function stgPut(c) { const s = popSelf(), h = c.el.offsetHeight * (c.el.currentCSSZoom || 1), W = innerWidth, H = innerHeight; popPlace(c.el, W / 2, c.low ? H - (W > H ? 14 : 210) - h / 2 : c.high ? h / 2 + 8 : s ? Math.max(h / 2 + 30, s.top - h / 2 - 14) : H * .3, { top: c.top, first: c.first, side: c.low ? .4 : c.high ? 3 : undefined }); }
 function stgTick() {
   const t = performance.now(), stop = stgBlocked() || STG.bl;   // (bl: a window was open a moment ago: let the buttons come back and the view slide to you first)
   if (STG.cur && (stop || STG.cur.low && lowWait(STG.cur))) stgPause();

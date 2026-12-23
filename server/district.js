@@ -4,23 +4,26 @@
 // the gang with the most influence (at least DS.min) holds each district, max 2 districts a gang; then influence halves.
 // The holder's members get +5% job pay there, and the place sign says it's their turf.
 const DS = {
+  // at: { map: [[x0, y0, x1, y1], …] or 1 = the whole map }. Borders follow the streets and cut no building (district.test.js).
+  // Drawn again 23 Dec for the town as it was laid out on 21 Dec (townplan.js); the ids stay, so holders and influence do too
   list: [
-    { id: 'bank', n: 'ถนนธนาคาร', area: 'town', r: [0, 0, 110, 20] },
-    { id: 'square', n: 'น้ำพุ', area: 'town', r: [0, 20, 52, 40] },
-    { id: 'market', n: 'ตลาด', area: 'town', r: [52, 20, 110, 40] },
-    { id: 'lake', n: 'ทะเลสาบ', area: 'town', r: [0, 40, 110, 90] },
-    { id: 'fun', n: 'สวนสนุก', area: 'town', r: [0, 90, 110, 125] },
-    { id: 'temple', n: 'วัด', area: 'temple', r: null },
+    { id: 'bank', n: 'ถนนธนาคาร', at: { town: [[0, 0, 97, 20]] } },
+    { id: 'square', n: 'น้ำพุ', at: { town: [[0, 20, 58, 37]] } },
+    { id: 'market', n: 'ตลาด', at: { town: [[58, 20, 97, 37]] } },
+    { id: 'lake', n: 'ริมน้ำ', at: { town: [[0, 37, 52, 80], [52, 37, 97, 59], [97, 0, 110, 125]] } },   // the lake, the pond park and the whole beach
+    { id: 'fun', n: 'สวนสนุก', at: { town: [[0, 80, 97, 125]] } },
+    { id: 'temple', n: 'วัด', at: { town: [[52, 59, 97, 80]], temple: 1 } },   // the temple front + ranch in town, and the temple itself
   ],
   start: Date.parse('2026-12-07T22:00:00+07:00'),   // influence counts from here; the first night is 24 h later
   hour: 22, cap: 200, min: 30, max: 2, perLC: 50, pay: .05,
 };
 const TH = 7 * 3600e3;
+const inR = (r, x, y) => x >= r[0] && x < r[2] && y >= r[1] && y < r[3];
 // district id at (area, x, y), or null
-function at(area, x, y) {
-  const d = DS.list.find(d => d.area === area && (!d.r || x >= d.r[0] && x < d.r[2] && y >= d.r[1] && y < d.r[3]));
-  return d ? d.id : null;
-}
+const at = (area, x, y) => DS.list.find(d => d.at[area] === 1 || d.at[area]?.some(r => inR(r, x, y)))?.id || null;
+// the borders until 23 Dec: a gang HQ put down back then keeps the district it was built in, wherever the new borders run
+const OLD = { bank: [0, 0, 110, 20], square: [0, 20, 52, 40], market: [52, 20, 110, 40], lake: [0, 40, 110, 90], fun: [0, 90, 110, 125] };
+const oldAt = (area, x, y) => area === 'town' ? Object.keys(OLD).find(k => inR(OLD[k], x, y)) || null : at(area, x, y);
 // date key of the last 22:00 (Thai) at or before t
 const nightKey = t => new Date(t + TH - DS.hour * 3600e3).toISOString().slice(0, 10);
 const fresh = () => ({ pts: {}, hold: {}, last: '' });
@@ -43,4 +46,4 @@ function judge(st, alive) {
   for (const p of Object.values(st.pts)) for (const g of Object.keys(p)) { p[g] = Math.floor(p[g] / 2); if (!p[g]) delete p[g]; }
   return ch;
 }
-module.exports = { DS, at, nightKey, fresh, take, add, judge };
+module.exports = { DS, at, oldAt, nightKey, fresh, take, add, judge };

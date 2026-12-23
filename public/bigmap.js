@@ -76,12 +76,13 @@ function openMap(mapId, keepScroll) {
     paintAtlasMap(g, A, k);
   }
   const L = (x, y) => [(x - A.x) * k, (y - A.y) * k];
-  for (const d of DIST) if (d.area === A.id) {   // 🗺️ gang districts: tinted in the holder's colour, name in the corner
-    const [x0, y0, x1, y1] = d.r || [A.x, A.y, A.x + A.w, A.y + A.h], [px, py] = L(x0, y0), w = (x1 - x0) * k, h = (y1 - y0) * k;
-    g.save(); if (d.g) { g.globalAlpha = .16; g.fillStyle = d.g.color; g.fillRect(px, py, w, h); }
-    g.globalAlpha = .7; g.setLineDash([k * 1.2, k * .8]); g.lineWidth = 2; g.strokeStyle = d.g?.color || '#fff'; g.strokeRect(px + 1, py + 1, w - 2, h - 2);
-    g.globalAlpha = 1; g.setLineDash([]); g.font = `bold ${Math.max(10, k * 1.3)}px sans-serif`; g.textAlign = 'left'; g.textBaseline = 'top'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.7)';
-    const t = `${d.g ? d.g.icon + ' ' : ''}ย่าน${d.n}${d.g ? ' · ' + d.g.name : ''}`; g.strokeText(t, px + 4, py + 4); g.fillStyle = '#fff'; g.fillText(t, px + 4, py + 4); g.restore();
+  for (const d of DIST) if (d.at?.[A.id]) {   // 🗺️ gang districts: tinted in the holder's colour, the name where nothing else is
+    const R = d.at[A.id] === 1 ? [[A.x, A.y, A.x + A.w, A.y + A.h]] : d.at[A.id], c = A.id === 'town' && DIST_AT[d.id], fs = Math.max(11, k * 1.45), F = '600 ' + fs + 'px Kodchasan,"Noto Sans Thai",sans-serif';
+    g.save(); if (d.g) { g.globalAlpha = .16; g.fillStyle = d.g.color; for (const r of R) g.fillRect(...L(r[0], r[1]), (r[2] - r[0]) * k, (r[3] - r[1]) * k); }
+    g.globalAlpha = .75; g.setLineDash([k * 1.2, k * .8]); g.lineWidth = 2; g.strokeStyle = d.g?.color || '#fff'; g.beginPath(); for (const e of distEdges(R)) { g.moveTo(...L(e[0], e[1])); g.lineTo(...L(e[2], e[3])); } g.stroke();
+    g.globalAlpha = 1; g.setLineDash([]); g.font = F; g.textAlign = c ? 'center' : 'left'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+    const [x, y] = c ? L(...c) : L(R[0][0], R[0][1]).map((v, i) => v + (i ? fs : 6)), row = (t, dy, col) => { g.lineWidth = fs * .36; g.strokeStyle = '#3a2016'; g.strokeText(t, x, y + dy); g.fillStyle = col; g.fillText(t, x, y + dy); };
+    row('ย่าน' + d.n, d.g ? -fs * .1 : 0, '#ffe9a8'); if (d.g) { g.font = F.replace(fs, fs * .86); row(`${d.g.icon} ${d.g.name}`, fs * 1.1, '#fff'); } g.restore();
   }
   const places = [], dot = (x, y, r, col) => { g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
   // buildings as clean blocks (or subtle highlight rings when illustrated map art is active)

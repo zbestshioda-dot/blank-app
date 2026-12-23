@@ -995,7 +995,7 @@ const DSR = require('./district'), DSC = DSR.DS;
 let dst = DSR.fresh();   // saved in __meta
 function distOf(a) {
   const r = D.roomAt(a.x, a.y), gs = r ? (r.rk === 'ghq' ? r.gs : null) : D.GHQ_YARDS.find(y => y.id === areaId(a))?.gs;
-  if (gs != null) { const h = [...gangs.values()].find(g => g.hq?.sl === gs)?.hq; return h ? DSR.at(hqArea(h), h.tx + HQC.w / 2, h.ty + HQC.h / 2) : null; }   // 🏴 inside the HQ / its garden: the district the HQ stands in
+  if (gs != null) { const h = [...gangs.values()].find(g => g.hq?.sl === gs)?.hq; return h ? h.did : null; }   // 🏴 inside the HQ / its garden: the district the HQ belongs to
   return r ? (r.outside ? DSR.at(r.area, r.outside.x, r.outside.y) : null) : DSR.at(areaId(a), a.x, a.y); }
 const gInfo = id => { const g = gangs.get(id); return g ? { icon: g.icon, name: g.name, color: g.color } : null; };
 const distName = id => 'ย่าน' + (DSC.list.find(d => d.id === id)?.n || '');
@@ -1007,7 +1007,7 @@ function distPts(a, n) {
   DSR.add(dst, did, g.id, k); a.sd = true; gdirty();
   if (!a.dpp.s.includes(did)) { a.dpp.s.push(did); if (a.ws) toast(a, `🗺️ ได้แต้มอิทธิพล${distName(did)}ให้แก๊ง`, '🗺️'); }
 }
-const distView = () => ({ t: 'dist', list: DSC.list.map(d => ({ id: d.id, n: d.n, area: d.area, r: d.r, g: gInfo(dst.hold[d.id]) })) });
+const distView = () => ({ t: 'dist', list: DSC.list.map(d => ({ id: d.id, n: d.n, at: d.at, g: gInfo(dst.hold[d.id]) })) });
 function distGang(a, g) {   // the 🗺️ tab in the gang panel: each district's holder, top 3, my gang's influence
   return { start: DSC.start, min: DSC.min, cap: DSC.cap, left: Math.max(0, DSC.cap - (a.dpp?.d === dayKey() ? a.dpp.n : 0)), list: DSC.list.map(d => { const p = dst.pts[d.id] || {};
     return { n: d.n, g: gInfo(dst.hold[d.id]), mine: p[g.id] || 0, top: Object.entries(p).sort((x, y) => y[1] - x[1]).slice(0, 3).map(([id, n]) => ({ ...gInfo(id), p: n })).filter(x => x.name) }; }) };
@@ -1148,8 +1148,8 @@ let hqMoved = [];   // gangs whose HQ had to step aside at this boot: their memb
 function hqRefit() {   // 🗺️ at boot, before any base is put down (rules in ghq.js)
   const L = [...gangs.values()].filter(g => g.hq);
   for (const g of L) {
-    const h = g.hq, did = p => DSR.at(D.areaAt(p[0], p[1])?.id, p[0], p[1]), ar = hqArea(h), my = did([h.tx + HQC.w / 2, h.ty + HQC.h / 2]);
-    const to = GHQ.refit(D.TILES, h, D.STATIONS.filter(t => t.area === ar), L.filter(o => o !== g).map(o => GHQ.rect(o.hq.tx, o.hq.ty)), (x, y) => D.areaAt(x, y)?.id === ar && did([x, y]) === my);
+    const h = g.hq, ar = hqArea(h); h.did ??= DSR.oldAt(ar, h.tx + HQC.w / 2, h.ty + HQC.h / 2);   // (its district is written on it since 23 Dec)
+    const to = GHQ.refit(D.TILES, h, D.STATIONS.filter(t => t.area === ar), L.filter(o => o !== g).map(o => GHQ.rect(o.hq.tx, o.hq.ty)), (x, y) => D.areaAt(x, y)?.id === ar && DSR.at(ar, x, y) === h.did);
     if (to) { [h.tx, h.ty] = to; hqMoved.push(g); }
     const [x0, y0, x1, y1] = GHQ.rect(h.tx, h.ty); h.orig = ''; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) h.orig += D.TILES[y][x];
   }
@@ -1163,7 +1163,7 @@ function hqDrop(g, why) {
 function hqNight() {   // after the nightly judging: lost district or no upkeep = taken down
   for (const g of gangs.values()) {
     if (!g.hq) continue;
-    if (!hqMine(g)(g.hq.tx + HQC.w / 2, g.hq.ty + HQC.h / 2)) { hqDrop(g, 'แก๊งเสียย่านนี้ไปแล้ว'); continue; }
+    if (dst.hold[g.hq.did] !== g.id) { hqDrop(g, 'แก๊งเสียย่านนี้ไปแล้ว'); continue; }
     if (g.bank < HQC.upkeep) { hqDrop(g, `เงินคลังไม่พอจ่ายค่าส่วนกลาง ${money(HQC.upkeep)}`); continue; }
     g.bank -= HQC.upkeep; gdirty();
   }
@@ -1181,9 +1181,9 @@ function hqOp(a, g, m) {
   if (g.bank < HQC.cost) return toast(a, `เงินคลังไม่พอ ตั้งฐานใช้ ${money(HQC.cost)}`, '💸', false);
   const [x0, y0, x1, y1] = GHQ.rect(tx, ty); let orig = ''; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) orig += D.TILES[y][x];
   const sl = hqSlot(); if (sl < 0) return toast(a, 'ฐานแก๊งในเมืองเต็มแล้ว', '🏠', false);
-  g.bank -= HQC.cost; g.hq = { s, tx, ty, orig, t: now(), sl }; gdirty();
+  g.bank -= HQC.cost; g.hq = { s, tx, ty, orig, t: now(), sl, did: DSR.at(ar, tx + HQC.w / 2, ty + HQC.h / 2) }; gdirty();
   GDC.ensureWh(g); const set = [...hqTiles(g.hq, true), ...ghqFit(g)]; if (set.length) broadcast({ t: 'tiles', set }); hqSend();
-  feed(`🏠 แก๊ง ${g.icon} ${g.name} ตั้งฐาน ${HQC.styles[s]} ที่${distName(DSR.at(ar, tx + HQC.w / 2, ty + HQC.h / 2))}!`);
+  feed(`🏠 แก๊ง ${g.icon} ${g.name} ตั้งฐาน ${HQC.styles[s]} ที่${distName(g.hq.did)}!`);
   for (const l of Object.keys(g.mem)) { const o = accounts.get(l); if (o?.ws) { toast(o, `🏠 แก๊งตั้งฐาน ${HQC.styles[s]} แล้ว!`, '🎉', true); markMe(o); } }
 }
 
@@ -3288,7 +3288,7 @@ async function load() {
   }
   for (const it of ideas) if (it.img && it.img.startsWith('data:image/')) { it.img = saveUpload('fb', it.img); bugsDirty = true; _mig++; }
   if (_mig) { dirty = true; console.log(`[uploads] migrated ${_mig} base64 images to disk`); }
-  for (const g of hqMoved) for (const l of Object.keys(g.mem)) { const o = accounts.get(l); if (o) sysMail(o, `🏠 เมืองจัดผังใหม่ ฐานแก๊ง ${g.name} ขยับไปตั้งบนสนามหญ้าใกล้ที่เดิม (${distName(DSR.at(hqArea(g.hq), g.hq.tx + HQC.w / 2, g.hq.ty + HQC.h / 2))}) ของในฐานอยู่ครบทุกชิ้น`); }
+  for (const g of hqMoved) for (const l of Object.keys(g.mem)) { const o = accounts.get(l); if (o) sysMail(o, `🏠 เมืองจัดผังใหม่ ฐานแก๊ง ${g.name} ขยับไปตั้งบนสนามหญ้าใกล้ที่เดิม (${distName(g.hq.did)}) ของในฐานอยู่ครบทุกชิ้น`); }
   if (hqMoved.length) { gdirty(); hqMoved = []; }
   loaded = true; console.log(`loaded ${accounts.size} players`);
   for (const a of accounts.values()) santaGift(a);
@@ -9586,7 +9586,7 @@ function godAct(a, m) {
     const did = distOf(a); if (!did) return toast(a, 'ยืนในย่านก่อน (ในเมืองหรือวัด)', '🗺️', false);
     const h = dst.hold[did];
     if (h && h !== g.id && gangs.has(h)) return toast(a, 'ย่านนี้มีแก๊งผู้เล่นยึดอยู่ ไปทดสอบย่านที่ว่าง', '🗺️', false);
-    if (h === g.id) { delete dst.hold[did]; if (dst.pts[did]) delete dst.pts[did][g.id]; if (g.hq && hqArea(g.hq) && DSR.at(hqArea(g.hq), g.hq.tx + HQC.w / 2, g.hq.ty + HQC.h / 2) === did) hqDrop(g, 'แอดมินปล่อยย่าน'); }
+    if (h === g.id) { delete dst.hold[did]; if (dst.pts[did]) delete dst.pts[did][g.id]; if (g.hq?.did === did) hqDrop(g, 'แอดมินปล่อยย่าน'); }
     else { dst.hold[did] = g.id; (dst.pts[did] = dst.pts[did] || {})[g.id] = Math.max(dst.pts[did][g.id] || 0, DSC.min); g.bank += 200000; delete g.party; }
     gdirty(); broadcast(distView()); for (const l of Object.keys(g.mem)) { const o = accounts.get(l); if (o?.ws) markMe(o); }
     return toast(a, h === g.id ? `ปล่อย${distName(did)}แล้ว` : `🏴 ทดสอบ: แก๊งยึด${distName(did)} · คลัง +200,000 · จัดปาร์ตี้ได้อีก`, '🏴');

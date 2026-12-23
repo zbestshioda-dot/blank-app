@@ -1,14 +1,9 @@
 'use strict';
 // 🪧 big game-sign text (part of game.js, split out 12 Dec: the server puts it back in place, see server/static.js)
-// ---- big game-sign text (Kodchasan, white, thick navy rim): place names when you arrive, level up, quest done, achievements
+// ---- big game-sign text (Kodchasan, white, thick navy rim): level up, quest done, achievements (the names of places: placesign.js)
 function kBanner(text, sub, cls = '') {
   const d = document.createElement('div'); d.className = 'kBan ' + cls; d.innerHTML = `<b>${esc(text)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}`;
-  stage(d, 2300, { top: true, brief: cls === 'place' });
-}
-function turfText(t) {   // 🏴 red words painted on the ground, slowly fading
-  document.querySelector('.gTurf')?.remove(); if (stgBlocked()) return;
-  const d = document.createElement('div'); d.className = 'gTurf'; d.innerHTML = `<b>${esc(t)}</b>`;
-  document.body.appendChild(d); setTimeout(() => d.remove(), 4000);
+  stage(d, 2300, { top: true });
 }
 // 🏠 gang HQs on the map (server/ghq.js): 6 buildings in one sheet (tools/cut_town3.py hq), flags and awning painted in the gang's colour
 let HQS = [], HQP = null;   // HQP: placing mode { s: style }
@@ -69,17 +64,4 @@ function hqHud(ok) {
     el.querySelector('[data-hq="go"]').onclick = () => { const sp = hqSpot(); if (!sp || !hqSpotOk(sp)) return toast('ตรงนี้ตั้งฐานไม่ได้ ลองขยับไปที่พื้นสีเขียว', '🚫', false); send({ t: 'gang', op: 'hq', s: HQP.s, tx: sp.tx, ty: sp.ty }); HQP = null; el.remove(); };
   }
   el.querySelector('[data-hq="go"]').disabled = !ok;
-}
-const PB = { id: null, t: 0 };
-let DIST = [];   // 🗺️ gang districts (server/district.js): { id, n, area, r: [x0, y0, x1, y1] | null, g: holder gang | null }
-const distAt = (area, x, y) => DIST.find(d => d.area === area && (!d.r || x >= d.r[0] && x < d.r[2] && y >= d.r[1] && y < d.r[3]));
-function placeBan(now) {   // walked or warped into another place -> its name, big, for a moment (silent the first time after login)
-  if (now - PB.t < 300 || !G || !me) return; PB.t = now;
-  const s = P.get(myId); if (!s) return;
-  const A = G.areas.find(r => r.in && s.x >= r.x && s.x < r.x + r.w && s.y >= r.y && s.y < r.y + r.h) || areaOf(s.x, s.y);
-  const ds = A && distAt(A.id, s.x, s.y), key = A && A.id + (ds ? '|' + ds.id : '');
-  if (!A || key === PB.id) return; const first = !PB.id, same = PB.id?.split('|')[0] === A.id; PB.id = key; if (first || !A.name) return;
-  if (ds && same && PB.ds === ds.id && now - PB.dt < 20000) return;   // walking back and forth over a district edge: no banner spam
-  if (ds) { PB.ds = ds.id; PB.dt = now; kBanner(`ย่าน${ds.n}`, '', 'place'); if (ds.g) turfText(`ถิ่นของแก๊ง ${ds.g.name}`); return; }
-  kBanner(A.yard && wd?.houses?.[A.house]?.[0] ? 'บ้าน' + wd.houses[A.house][0] : A.name, '', 'place');
 }

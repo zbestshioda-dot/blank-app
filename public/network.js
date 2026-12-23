@@ -200,7 +200,7 @@ function handle(m) {
     case 'rift': RIFT = m; riftHud(); break;
     case 'hqs': HQS = m.list || []; if (G) layoutFurniture(); break;
     case 'gdcat': window.__gdc = m; if (panel?.kind === 'gang') refreshPanel(true); break;
-    case 'dist': DIST = m.list || []; PB.id = null; break;   // the next place check is silent
+    case 'dist': DIST = m.list || []; PB.id = null; turfReady(); break;   // the next place check is silent
     case 'nm': NMV = m; $('#nmBtn')?.classList.toggle('hidden', !m.open); if (panel?.kind === 'nightmkt') refreshPanel(true); break;
     case 'spon': SPONV = m; if (panel?.kind === 'spon') refreshPanel(true); break;
     case 'ghosts': GHOSTS = m.list || []; if (panel?.kind === 'ghostw' && !GHOSTS.some(g => g.id === panel.gid)) closePanel(); break;   // 👻 it has gone to rest: no empty window left behind
