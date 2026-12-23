@@ -19,7 +19,7 @@ try { JSON.parse(localStorage.getItem('lt_obspot') || '[]').forEach(k => OBX.see
 const obSeen = id => { OBX.seen.add(id); try { localStorage.setItem('lt_obspot', JSON.stringify([...OBX.seen])); } catch { } };
 function obNear(st, r) { const s = STN(st), m = P.get(myId); return !!s && !!m && Math.hypot(m.x - s.x, m.y - s.y) <= (s.r || 1.3) + r; }
 const obVis = el => { if (!el) return false; const r = el.getBoundingClientRect(); return r.width > 4 && r.height > 4 && r.bottom > 0 && r.top < innerHeight && getComputedStyle(el).visibility !== 'hidden'; };
-const obBusy = () => !!(me?.cast || msQ || $('.nbFishPop, .catchPop, #dailyWrap:not(.hidden)') || panel || dlgQ || $('#reqs .req, #reqTop .req') || $('.hatchPop') || !$('#mapView')?.classList.contains('hidden') || !$('#tut')?.classList.contains('hidden'));
+const obBusy = cards => !!(me?.cast || msQ || $('.nbFishPop, .catchPop, #dailyWrap:not(.hidden)') || panel || dlgQ || (!cards && $('#reqs .req, #reqTop .req')) || $('.hatchPop') || !$('#mapView')?.classList.contains('hidden') || !$('#tut')?.classList.contains('hidden'));
 const obWalking = () => !!(guide && autoNav);
 const obPopupBlocked = () => obOn() || OBX.egg || OBX.rewardAt || pendingDaily || obBusy() || obWalking();
 function obEl(id, tag = 'div') { let e = document.getElementById(id); if (!e) { e = document.createElement(tag); e.id = id; document.body.appendChild(e); } return e; }

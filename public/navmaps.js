@@ -76,8 +76,9 @@ function drawGuide(X, Y, t) {
 }
 // the big yellow arrow round the player + a pulsing ring on the spot (also used by drawMisGuide indoors)
 let wayT = -1e9; const wayOn = () => performance.now() - wayT < 400;   // while it shows, notices keep off the arrow and the distance under your feet (placeNotices, popSelf)
+const wayMark = () => { const on = wayOn(); wayT = performance.now(); if (!on && $('#notices').firstChild) placeLogSoon(); };   // (called by every arrow round the player: this one and the small blue one of a job, drawMisGuide)
 function wayArrow(m, tg, X, Y, t) {
-  { const on = wayOn(); wayT = performance.now(); if (!on && $('#notices').firstChild) placeLogSoon(); }
+  wayMark();
   const dx = tg.x - m.x, dy = tg.y - m.y, d = Math.hypot(dx, dy);
   const a = Math.atan2(dy, dx), cx = m.rx * TS + X, cy = m.ry * TS + Y, r = TS * 1.15 + Math.sin(t / 180) * 4;
   ctx.save(); ctx.translate(cx + Math.cos(a) * r, cy + Math.sin(a) * r); ctx.rotate(a);
@@ -89,6 +90,6 @@ function wayArrow(m, tg, X, Y, t) {
   ctx.beginPath(); ctx.ellipse(gx, gy + TS * .15, TS * 1.2, TS * .6, 0, 0, 7); ctx.stroke();
   { const by = gy - TS * .75 - Math.abs(Math.sin(t / 220)) * TS * .3, w = TS * .34;   // a bouncing pointer over the spot: seen even while a notice covers the arrow at your feet
     ctx.fillStyle = '#ffc94d'; ctx.strokeStyle = 'rgba(0,0,0,.65)'; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(gx, by + w); ctx.lineTo(gx - w, by - w * .5); ctx.lineTo(gx - w * .36, by - w * .5); ctx.lineTo(gx - w * .36, by - w * 1.5); ctx.lineTo(gx + w * .36, by - w * 1.5); ctx.lineTo(gx + w * .36, by - w * .5); ctx.lineTo(gx + w, by - w * .5); ctx.closePath(); ctx.stroke(); ctx.fill(); }
-  if (!dlgQ) sign(`📍 ${tg.label} · ${Math.round(d)} ม.`, cx, cy + TS * 1.05, { size: TS * .3, bg: 'rgba(255,201,77,.95)', color: '#222' });
+  if (!dlgQ) sign(`📍 ${tg.label} · ${Math.round(d)} ม.`, cx, cy + TS * (1.05 + .8 * Math.max(0, Math.sin(a))), { size: TS * .3, bg: 'rgba(255,201,77,.95)', color: '#222' });   // (lower while the arrow points down: it used to lie on the arrow)
 }
 

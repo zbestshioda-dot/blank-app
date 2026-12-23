@@ -23,7 +23,7 @@ function freeSpot(w, h, px, py, obs, W, H, m = 6, side = 1.5) {
 }
 // where you stand on the screen (once the view has slid back after a window closed)
 function popSelf(way) {   // way: with the yellow arrow round you, while it shows
-  const c = camera(), m = P.get(myId); if (!m) return null; const x = (m.rx + (m.ox || 0)) * TS - c.x, y = (m.ry + (m.oy || 0) - .35) * TS - c.y + (panel ? 0 : camLift); return { left: x - TS * .5, right: x + TS * .5, top: y - TS * 1.25, bottom: y + TS * (way && wayOn() ? 1.95 : .4) }; }   // (y = your middle, .35 above the feet: the arrow turns up to 1.57 below them)
+  const c = camera(), m = P.get(myId); if (!m) return null; const x = (m.rx + (m.ox || 0)) * TS - c.x, y = (m.ry + (m.oy || 0) - .35) * TS - c.y + (panel ? 0 : camLift); return { left: x - TS * .5, right: x + TS * .5, top: y - TS * 1.25, bottom: y + TS * (way && wayOn() ? 2.45 : .4) }; }   // (y = your middle, .35 above the feet: the arrow turns up to 1.57 below them, its sign ends at 2.05)
 const popBox = e => e._box && e.isConnected && !e.classList.contains('hidden') ? e._box : popVis(e);   // where it was put (its own size, not the size half-way through a pop-in animation)
 const popVis = e => { const r = e.getBoundingClientRect(); return r.width > 3 && r.height > 3 && getComputedStyle(e).visibility !== 'hidden' ? r : null; };
 const popRects = (sel, skip) => [...document.querySelectorAll(sel)].filter(e => e !== skip && !skip?.contains(e) && !e.contains(skip)).map(popBox).filter(Boolean);

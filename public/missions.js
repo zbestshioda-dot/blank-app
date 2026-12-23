@@ -66,12 +66,13 @@ function miniOpen(g) {
   });
   const tick = () => { if (!el.isConnected) return; const ph = (performance.now() - t0) / 1000 * .9 * sp; pos = 1 - Math.abs(ph % 2 - 1); nd.style.left = pos * 100 + '%'; requestAnimationFrame(tick); }; tick();
 }
+// (a question card waiting in the corner doesn't hold it back: people leave those for minutes)
 // ⚡ standing still at the work spot brings the step's mini-game up by itself, once (it used to wait for the action button: whoever just stood there lost a star for a game they never saw)
 const MGA = { key: '', xy: '', t: 0 };
 function miniAuto() {
   const m = P.get(myId), t = performance.now(); if (me?.mis?.cur?.k !== 'work' || me.mis.kind || !m) return;   // (ICU cases have their own games)
   const key = me.mis.t0 + ':' + me.mis.i, xy = m.x.toFixed(1) + ',' + m.y.toFixed(1);
-  if (xy !== MGA.xy || document.hidden || me.down || FG || placing || picking || obBusy() || obWalking() || /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName || '')) { MGA.xy = xy; MGA.t = Math.max(MGA.t, t); return; }
+  if (xy !== MGA.xy || document.hidden || me.down || FG || placing || picking || obBusy(1) || obWalking() || /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName || '')) { MGA.xy = xy; MGA.t = Math.max(MGA.t, t); return; }
   if (key === MGA.key || t - MGA.t < 500 || near?.type !== 'misboost' || $('#miniG')) return;
   MGA.key = key; send({ t: 'mission', op: 'mini0' });
 }
@@ -273,7 +274,7 @@ function drawMisGuide(X, Y, t) {
   const s = P.get(myId), goal = misTarget(); if (!s || !goal || (guide && (guide.player ? guide.player === goal.pid : Math.hypot(guide.x - goal.x, guide.y - goal.y) < 3))) return;   // the yellow arrow already goes there
   const tg = nextHop(s, { x: goal.x, y: goal.y, area: goal.area || me.mis?.cur?.area || 'town', label: 'ภารกิจ' }); if (!tg) return;   // in another building or map: the way out / the door first (user 22 Dec: no arrow for a job taken indoors)
   if (!tg.final) return guide ? undefined : wayArrow(s, tg, X, Y, t);
-  const vague = goal.vague, dx = tg.x - s.rx, dy = tg.y - s.ry, d = Math.hypot(dx, dy); if (d < (vague ? 7 : 3)) return;
+  const vague = goal.vague, dx = tg.x - s.rx, dy = tg.y - s.ry, d = Math.hypot(dx, dy); if (d < (vague ? 7 : 3)) return; wayMark();
   const a = Math.atan2(dy, dx), r = TS * 1.05, cx = s.rx * TS + X + Math.cos(a) * r, cy = s.ry * TS + Y + TS * .2 + Math.sin(a) * r * .6;
   ctx.save(); ctx.translate(cx, cy); ctx.rotate(a);
   ctx.fillStyle = vague ? 'rgba(255,190,60,.9)' : 'rgba(90,170,255,.95)'; ctx.strokeStyle = 'rgba(0,0,0,.5)'; ctx.lineWidth = 2;
