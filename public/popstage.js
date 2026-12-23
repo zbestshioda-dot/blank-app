@@ -22,10 +22,11 @@ function freeSpot(w, h, px, py, obs, W, H, m = 6, side = 1.5) {
   return best;
 }
 // where you stand on the screen (once the view has slid back after a window closed)
-function popSelf(way) {   // way: with the yellow arrow round you, while it shows
-  const c = camera(), m = P.get(myId); if (!m) return null; const x = (m.rx + (m.ox || 0)) * TS - c.x, y = (m.ry + (m.oy || 0) - .35) * TS - c.y + (panel ? 0 : camLift); return { left: x - TS * .5, right: x + TS * .5, top: y - TS * 1.25, bottom: y + TS * (way && wayOn() ? 2.45 : .4) }; }   // (y = your middle, .35 above the feet: the arrow turns up to 1.57 below them, its sign ends at 2.05)
+function popSelf(way) {   // way: with the arrow round you (yellow, or the small blue one of a job) and its distance, while it shows
+  const c = camera(), m = P.get(myId); if (!m) return null; const on = way && wayOn(), w = TS * (on ? 2 : .5), x = (m.rx + (m.ox || 0)) * TS - c.x, y = (m.ry + (m.oy || 0) - .35) * TS - c.y + (panel ? 0 : camLift); return { left: x - w, right: x + w, top: y - TS * 1.25, bottom: y + TS * (on ? 2.45 : .4) }; }   // (y = your middle, .35 above the feet: the arrow turns up to 1.57 round them, its sign ends at 2.05, the distance beside the blue one at 1.98)
 const popBox = e => e._box && e.isConnected && !e.classList.contains('hidden') ? e._box : popVis(e);   // where it was put (its own size, not the size half-way through a pop-in animation)
 const popVis = e => { const r = e.getBoundingClientRect(); return r.width > 3 && r.height > 3 && getComputedStyle(e).visibility !== 'hidden' ? r : null; };
+const popHit = (a, b) => !!(a && b && a.right > b.left && a.left < b.right && a.bottom > b.top && a.top < b.bottom);
 const popRects = (sel, skip) => [...document.querySelectorAll(sel)].filter(e => e !== skip && !skip?.contains(e) && !e.contains(skip)).map(popBox).filter(Boolean);
 // put el (fixed) with its centre at the free place nearest to (px,py); top: el's own CSS anchors its top edge, not its centre. Says false when no place was really empty
 const POP_CHIPS = ',.shareChip,.gf,#callChip,#dogChip,#misChip';   // small ones: they make way for a question (chipSync moves them)
@@ -57,7 +58,7 @@ function stgEnd() { STG.cur?.el.remove(); STG.cur = null; }
 function stgPause() { const c = STG.cur; stgEnd(); if (c && !c.brief && STG.until - performance.now() > c.ms * .4) STG.q.unshift(c); }   // barely seen: show it again later
 function stgPut(c) {
   const s = popSelf(), h = c.el.offsetHeight * (c.el.currentCSSZoom || 1), W = innerWidth, H = innerHeight;
-  const free = popPlace(c.el, W / 2, c.low ? H - (W > H ? 14 : 210) - h / 2 : s ? Math.max(h / 2 + 30, s.top - h / 2 - 14) : H * .3, { top: c.top, first: c.first, side: c.low ? .4 : undefined });
+  const at = way => popPlace(c.el, W / 2, c.low ? H - (W > H ? 14 : 210) - h / 2 : s ? Math.max(h / 2 + 30, s.top - h / 2 - 14) : H * .3, { top: c.top, first: c.first, side: c.low ? .4 : undefined, way }), free = at(true) || at();   // clear of the arrow round you, where there is room for that
   if (!free && c.el._slim) { c.el._slim(); c.el._slim = null; bindSpr(c.el); stgPut(c); }   // no empty place on a small phone: the card has a shorter form
 }
 function stgTick() {
@@ -68,14 +69,17 @@ function stgTick() {
   if (i >= 0) {
     const c = STG.cur = STG.q.splice(i, 1)[0]; STG.until = t + c.ms; document.body.appendChild(c.el); bindSpr(c.el); stgPut(c);
     c.show?.(c.el); if (c.first) chipSync(); placeNotices(); setTimeout(stgTick, c.ms + 20);
-  } else if (STG.cur) { const s = popSelf(), b = STG.cur.el._box; if (s && b && s.right > b.left && s.left < b.right && s.bottom > b.top && s.top < b.bottom) { stgPut(STG.cur); placeNotices(); } }   // you walked under it (at the edge of a map the view stands still and you move)
+  } else if (STG.cur) { if (popHit(popSelf(), STG.cur.el._box)) { stgPut(STG.cur); placeNotices(); } }   // you walked under it (at the edge of a map the view stands still and you move)
 }
+const reqWay = () => (wayOn() ? 1 : 0) + (me?.mis ? 2 : 0);   // you are being shown the way · a job is on
 // 🙋 asks: only the first card of the box shows. They follow you onto an open window / map (they were hidden behind it)
 function reqSync() {
   const a = $('#reqs'), b = $('#reqTop'), over = !!panel || mapOpen(), to = over ? b : a, from = over ? a : b;
   const mv = [...from.children].filter(e => !e.classList.contains('soft')); if (mv.length) { to.append(...mv); return; }   // (the observer calls again)
   const n = to.children.length; for (const e of to.children) { if (e === to.firstChild && n > 1) e.dataset.more = n - 1; else delete e.dataset.more; }
-  if (n && !over) { if (STG.cur?.low) stgPause(); const W = innerWidth, H = innerHeight, h = a.offsetHeight; popPlace(a, W / 2, W > H ? H - 14 - h / 2 : H - 210 - h / 2, { top: true, first: true }); chipSync(); }
+  if (n && !over) { if (STG.cur?.low) stgPause(); const W = innerWidth, H = innerHeight, h = a.offsetHeight, at = way => popPlace(a, W / 2, W > H ? H - 14 - h / 2 : H - 210 - h / 2, { top: true, first: true, way }), q = a.firstChild, clear = at(true); if (!clear) at();
+    a._way = reqWay(); const wait = !clear && !!me?.mis && q.classList.contains('soft'); q.style.visibility = wait ? 'hidden' : ''; if (wait && a.querySelector('.req:not(.soft)')) { a.append(q); return; }   // news from the game waits until the job is done when there is only room on its arrow; people who ask go first
+    chipSync(); }
   placeNotices(); if (n && over) popPlace(b, innerWidth / 2, innerHeight * (mapOpen() ? .95 : .56), { over: '#panelX,#mapX,.mapQ,#mapIn,#mapOut,#mapCats' });
 }
 for (const id of ['reqs', 'reqTop']) new MutationObserver(reqSync).observe(document.getElementById(id), { childList: true });
@@ -85,12 +89,17 @@ function chipSync() {
     const e = $(sel); if (!e || e.classList.contains('hidden')) continue;
     try { if (key && localStorage.getItem(key)) continue; } catch { }   // you dragged it there yourself
     const r = popVis(e); if (!r) continue;
-    const me1 = sel === '#shareChip' && popSelf(), hit = [...(me1 ? [me1] : []), ...popRects(POP_CARDS + ',' + POP_HUD, e)].some(q => q.left < r.right - 2 && q.right > r.left + 2 && q.top < r.bottom - 2 && q.bottom > r.top + 2);
-    if (hit || !e._put) { e._put = e._auto = 1; const side = e.classList.contains('shareChip'); popPlace(e, side ? innerWidth - r.width / 2 - 10 : innerWidth / 2, side ? innerHeight * .56 : r.height / 2 + 30, { top: true, left: !side }); placeNotices(); }
+    const me1 = popSelf(true), hit = [...(me1 ? [me1] : []), ...popRects(POP_CARDS + ',' + POP_HUD, e)].some(q => q.left < r.right - 2 && q.right > r.left + 2 && q.top < r.bottom - 2 && q.bottom > r.top + 2);   // (you too: put while you stood in a room, it lay on your arrow once you walked out: bug 23 Dec)
+    if (hit || !e._put) {
+      e._put = e._auto = 1; const side = e.classList.contains('shareChip'), at = (way, w = '') => { if (sel === '#misChip') e.style.setProperty('max-width', w, 'important'); return popPlace(e, side ? innerWidth - r.width / 2 - 10 : innerWidth / 2, side ? innerHeight * .56 : r.height / 2 + 30, { top: true, left: !side, way }); };
+      at(true) || sel === '#misChip' && !e.classList.contains('ck') && at(true, '150px') || at(); placeNotices();   // no empty place clear of the arrow on a small phone: a narrower chip, else at least clear of you
+    }
   }
 }
 addEventListener('uifit', () => { for (const e of document.querySelectorAll('#callChip,#dogChip,#misChip,.shareChip')) e._put = 0; if ($('#reqs')?.firstChild) reqSync(); });
 setInterval(() => {
   if (!me) return; stgTick(); const st = document.body.className.replace(/[^ ]*tk[^ ]*/g, ''); if (STG.st !== st) { STG.st = st; if ($('#notices').firstChild) placeNotices(); } if (($('#reqs>.req:not(.soft)') && (panel || mapOpen())) || ($('#reqTop').firstChild && !panel && !mapOpen())) reqSync();
-  const bl = stgBlocked(); if (!bl && (STG.bl || ++STG.tick % 4 === 0)) chipSync(); STG.bl = bl;   // at once when a window closes
+  const bl = stgBlocked(), a = $('#reqs'); if (!bl && a.firstChild && (STG.bl || a._way !== reqWay())) reqSync();   // a window closed, the arrow came or went: the card finds its place again
+  if (!bl && (STG.bl || ++STG.tick % 4 === 0)) chipSync(); STG.bl = bl;   // at once when a window closes
+  if (!bl && $('#notices').firstChild && popHit(popSelf(true), $('#notices')._box)) placeNotices();   // you walked under a notice (in a room the view stands still and you move): it steps aside too (bug 23 Dec: "a new job…" lay on the arrow all the way to the door)
 }, 300);

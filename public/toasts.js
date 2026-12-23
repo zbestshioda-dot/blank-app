@@ -97,7 +97,7 @@ function popup(html, buttons, ms = 20000, wait = false) {   // wait: someone els
   for (const [label, cls, fn] of buttons) { const b = document.createElement('button'); b.className = cls; b.textContent = label; b.onclick = () => { fn(); d.remove(); }; d.querySelector('.btns').appendChild(b); }
   const x = document.createElement('button'); x.className = 'reqX'; x.textContent = '✕'; x.onclick = () => d.remove(); d.appendChild(x);   // ✕ close without answering
   const box = wait !== 'soft' && (panel || mapOpen()) ? $('#reqTop') : $('#reqs'); if (wait) box.appendChild(d); else box.prepend(d);
-  if (wait === 'soft') { d.classList.add('soft'); const t = setInterval(() => { if (!stgBlocked()) ms -= 500; if (ms <= 0 || !d.isConnected) { clearInterval(t); d.remove(); } }, 500); } else setTimeout(() => d.remove(), ms);   // over an open panel / map it goes on top (it was hidden behind it); one card shows at a time (popstage.js)
+  if (wait === 'soft') { d.classList.add('soft'); const t = setInterval(() => { if (!stgBlocked() && d.style.visibility !== 'hidden') ms -= 500; if (ms <= 0 || !d.isConnected) { clearInterval(t); d.remove(); } }, 500); } else setTimeout(() => d.remove(), ms);   // over an open panel / map it goes on top (it was hidden behind it); one card shows at a time (popstage.js)
   return d;
 }
 function showReq(r) {

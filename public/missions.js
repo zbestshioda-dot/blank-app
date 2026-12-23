@@ -102,7 +102,8 @@ function misBox0(m, cd) {
   const steps = m.steps.map((s, j) => `<li class="${s.done ? 'done' : j === m.i ? 'cur' : ''}">${s.done ? '✅' : j === m.i ? '👉' : '▫️'} ${MIS_K[s.k] || ''} ${esc(s.label)}</li>`).join('');
   return `<div class="jobbox">${m.exam ? '<b class="tag">🎖️ สอบ: ต้องได้ 2 ดาว</b> ' : ''}${m.icon} <b>${esc(m.title)}</b> · เหลือเวลา <b class="miscd"></b><br><small>${esc(m.story)}</small><ul class="misSteps">${steps}</ul>${B('ยกเลิกภารกิจ', { t: 'mission', op: 'quit' })}</div>`;
 }
-function paintMisChip() {
+function paintMisChip() { const c = $('#misChip'), was = c.classList.contains('hidden'); misChipTxt(); if (was && !c.classList.contains('hidden')) { c._put = 0; chipSync(); } }   // a job just came: its chip takes its place at once (it lay on the map for a second)
+function misChipTxt() {
   { const g = $('#miniG'); if (g?._mi && g._mi !== (me?.mis ? me.mis.t0 + ':' + me.mis.i : '')) g.remove(); }   // that work step is over: its mini-game goes too
   document.querySelectorAll('.auccd').forEach(el => { const l = Math.max(0, Math.ceil((+el.dataset.t - Date.now() - clockOff) / 1000)); el.textContent = l ? `${l} วินาที` : 'ปิดรับซอง!'; });
   const c = $('#misChip'), m = me?.mis; c.classList.remove('keepEmo', 'ck');   // only the cooking chip keeps its emoji (cookChip adds it back)
