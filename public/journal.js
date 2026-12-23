@@ -23,7 +23,7 @@ function journalPanel(p) {
   const row = f => {
     const r = f.req, have = reqHave(r), full = have >= r.n, on = p.open === f.id, nm = esc(fkNm(f)), go = { fn: 'folkGo', id: f.npc, fid: f.id, name: f.name };
     return `<div class="jEntry${r.done ? ' done' : full ? ' full' : ''}${on ? ' on' : ''}"><div class="jHead"><div class="jTap" data-m="${svJ({ fn: 'jOpen', id: on ? '' : f.id })}"><span class="fkF">${fkPic(f, true)}</span><div><b>${nm}</b><span>${reqTxt(r)}</span><small>${r.done ? 'ช่วยแล้ววันนี้' : `มี ${have}/${r.n} · ได้ ${money(r.pay)}`}</small></div></div>${r.done ? '<i class="fkOk"></i>' : full ? B('ไปส่ง', go, 'primary') : B('หาของ', { fn: 'guide', key: reqGo(r.item) })}</div>
-      ${on ? `<div class="jBody"><b>${esc(r.title)}</b><p>${esc(r.story)}</p><small>🔍 หาได้ที่${whereGet(r.item)}</small><small>📍 ${esc(f.doing || 'อยู่ในเมือง')} · ความสนิท +4 ❤️</small>${r.done || full ? '' : `<div class="fkBt">${B(`ไปหา${nm}`, go)}</div>`}</div>` : ''}</div>`;
+      ${on ? `<div class="jBody"><b>${esc(r.title)}</b><p>${esc(r.story)}</p><small>🔍 หาได้ที่${whereGet(r.item)}</small><small>📍 ${esc(f.doing || 'อยู่ในเมือง')} · ความสนิท +4</small>${r.done || full ? '' : `<div class="fkBt">${B(`ไปหา${nm}`, go)}</div>`}</div>` : ''}</div>`;
   };
   return `<h2>คำขอวันนี้</h2><div class="fk">${fkTop('ชาวเมือง', { fn: 'openFolks' }, 'คำขอวันนี้')}
     <div class="fkHd"><span><b>${todo.length ? 'วันนี้ช่วยใครดี' : 'ช่วยครบทุกคนแล้ววันนี้'}</b><small>${todo.length ? `ยังช่วยได้อีก ${todo.length} คน${ready ? ` · ของครบแล้ว ${ready} คน` : ''} · เลือกทำได้ตามใจ` : 'พรุ่งนี้มีเรื่องใหม่'}</small></span></div>

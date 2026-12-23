@@ -22,7 +22,8 @@ function autoGuide(m) {
 }
 // 🐄 the closed ranch gate: the way is planned through it, and it is opened when you get there
 const gateShut = (x, y) => { const R = G.ranch; return !!R && y === R.y1 && x >= R.gate[0] && x <= R.gate[1] && !ranchOpen(); };
-function walkTo(wx, wy) {
+// who = the townsperson you are walking up to (walkToTalk)
+function walkTo(wx, wy, who) {
   const m = P.get(myId), A = areaOf(m.x, m.y); if (!A || me.down) return;
   const W = G.map.w, free = (x, y) => x >= A.x && y >= A.y && x < A.x + A.w && y < A.y + A.h && (!blockedAt(x + .5, y + .5) || A.id === 'town' && gateShut(x, y));
   const sx = Math.floor(m.x), sy = Math.floor(m.y), gx = Math.floor(wx), gy = Math.floor(wy);
@@ -37,8 +38,23 @@ function walkTo(wx, wy) {
   // the last step goes to the exact spot you tapped when it is walkable
   if (bd === 0 && !blockedAt(wx, wy)) path.push([wx, wy]);
   if (!path.length) return;
-  autoPath = { pts: path, goal: path[path.length - 1], stuck: 0, tries: 0, tx: wx, ty: wy };
-  FX.ring(wx, wy, '#ffc94d', 450, .5);
+  if (who == null || autoPath?.who !== who) FX.ring(wx, wy, '#ffc94d', 450, .5);
+  autoPath = { pts: path, goal: path[path.length - 1], stuck: 0, tries: 0, tx: wx, ty: wy, who, reT: performance.now() + 600 };
+}
+// 👣 a townsperson tapped from afar: walk up to them, then talk. (The window used to open from across the street, where a talk brings no friendship and a present is refused · bug 23 Dec)
+function walkToTalk(o) {
+  const m = P.get(myId); if (!m) return;
+  if (Math.hypot(o.x - m.x, o.y - m.y) <= 3.2 || me.cast || me.pass || me.pose) return talkToTown(o);
+  autoNav = false; autoPath = null; walkTo(o.x, o.y + .9, o.id); send({ t: 'npchold', id: o.id });   // (they wait when you are near enough to call them)
+  if (!autoPath) toast(`เดินเข้าไปใกล้ ${o.name} ก่อน`, '💬', false);
+}
+// on the way to someone: true = there (or they are gone), stop walking. They move too: the way is planned again when they have gone on
+function whoStep(ap, m) {
+  const o = P.get(ap.who), d = o ? Math.hypot(o.x - m.x, o.y - m.y) : 99, end = !ap.pts.length;
+  if (!o || areaOf(o.x, o.y)?.id !== areaOf(m.x, m.y)?.id) { autoPath = null; return true; }
+  if (d < 1.9 || end && d <= 3.2) { autoPath = null; talkToTown(o); return true; }
+  if (performance.now() > ap.reT && (end || Math.hypot(o.x - ap.tx, o.y + .9 - ap.ty) > 1)) { const n = (ap.far || 0) + end; autoPath = null; if (n < 4) { walkTo(o.x, o.y + .9, ap.who); if (autoPath) autoPath.far = n; } if (!autoPath) toast(`เดินเข้าไปใกล้ ${o.name} ก่อน`, '💬', false); if (d < 6) send({ t: 'npchold', id: o.id }); return true; }
+  return false;
 }
 // returns the direction to walk this frame (or null), and steers around anything that blocks the way
 function autoStep(m, dt) {
@@ -50,14 +66,15 @@ function autoStep(m, dt) {
   // cut corners: head straight for a later waypoint when the way there is clear (smooth lines instead of tile zig-zags)
   const clear = (x1, y1) => { const L = Math.hypot(x1 - m.x, y1 - m.y), n = Math.ceil(L / .2); for (let i = 1; i <= n; i++) { const x = m.x + (x1 - m.x) * i / n, y = m.y + (y1 - m.y) * i / n; if (blockedAt(x, y) || blockedAt(x + .3, y) || blockedAt(x - .3, y) || blockedAt(x, y + .3) || blockedAt(x, y - .3)) return false; } return true; };
   for (let k = 0; k < 3 && ap.pts.length > 1 && clear(ap.pts[1][0], ap.pts[1][1]); k++) ap.pts.shift();
-  if (!ap.pts.length) { autoPath = null; return null; }
+  if (ap.who != null && whoStep(ap, m)) return null;
+  if (!ap.pts.length) { if (ap.who == null) autoPath = null; return null; }
   if (ap.pts.slice(0, 2).some(p => gateShut(Math.floor(p[0]), Math.floor(p[1])))) { const s = STN('rgate'); if (s && Math.hypot(s.x - m.x, s.y - m.y) < s.r) { if (performance.now() > (ap.gateT || 0)) { ap.gateT = performance.now() + 1000; send({ t: 'act', st: s.id, a: 'use', open: 1 }); } ap.stuck = 0; return [0, 0]; } }
   const [tx, ty] = ap.pts[0]; let dx = tx - m.x, dy = ty - m.y; const l = Math.hypot(dx, dy);
   dx /= l; dy /= l;
   if (ap.stuck > .35) {                 // not getting anywhere: turn aside, then plan the route again
     if (++ap.tries > 4) { autoPath = null; toast('ไปต่อไม่ได้ มีอะไรขวางทางอยู่', '🚧', false); return null; }
     ap.stuck = 0; const side = ap.tries % 2 ? 1 : -1; [dx, dy] = [-dy * side, dx * side]; ap.sideT = .25; ap.side = [dx, dy];
-    const g = [ap.tx, ap.ty]; setTimeout(() => { if (autoPath === ap) { walkTo(g[0], g[1]); if (autoPath) autoPath.tries = ap.tries; } }, 260);
+    const g = [ap.tx, ap.ty]; setTimeout(() => { if (autoPath === ap) { walkTo(g[0], g[1], ap.who); if (autoPath) autoPath.tries = ap.tries; } }, 260);
   }
   if (ap.sideT > 0) { ap.sideT -= dt; [dx, dy] = ap.side; }
   return [dx, dy];

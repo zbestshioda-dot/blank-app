@@ -4243,9 +4243,10 @@ function legendRoll(a, c) {
 }
 // 💞 friendship with the townsfolk: talk once a day (+1), a gift once a day (liked +3, loved +6, anything else +1, x2 on
 // their birthday). Each new level pays a reward once; at higher levels they greet you by name and say more.
+const BEF = require('./befriend');   // the rules: what a present is worth, how near, how long they wait (server/befriend.js)
 const folkOf = (a, id) => (a.folk || (a.folk = {}))[id] || (a.folk[id] = { p: 0, lv: 0 });
-const folkLv = p => { let l = 0; D.FOLK_LV.forEach((v, i) => { if (p >= v) l = i; }); return l; };
-const folkBday = def => { const g = D.dateAt(now()); return def.bday && g.month + 1 === def.bday[0] && g.day === def.bday[1]; };
+const folkLv = p => BEF.level(D.FOLK_LV, p);
+const folkBday = def => BEF.birthday(def, D.dateAt(now()));
 function folkAdd(a, def, n, why) {
   const f = folkOf(a, def.id), before = folkLv(f.p); f.p += n; const lv = folkLv(f.p); a.sd = true; dirty = true;
   if (lv > (f.lv || 0)) {
@@ -4265,7 +4266,7 @@ function folkNear(a, def, npcId) {
   if (folkHidden(a, def)) return null;
   if (def.desk) return def.sts.map(id => ST[id]).find(p => p && areaId(a) === p.area && dist(a, p) <= 5) ? { id: null } : null;
   const n = npcs.find(x => (npcId != null ? x.id === npcId : true) && x.fid === def.id);
-  return n && areaId(a) === n.area && dist(a, n) <= 3.5 ? n : null;
+  return n && areaId(a) === n.area && dist(a, n) <= BEF.REACH ? n : null;
 }
 function folkTalkDesk(a, m) {
   const def = FOLK_DEF[String(m.fid || '')]; if (!def?.desk || !folkNear(a, def)) return;
@@ -4309,14 +4310,14 @@ function folkLove(a, m) {
 }
 function folkGift(a, m) {
   const n0 = m.fid ? null : npcs.find(x => x.id === m.id), def = FOLK_DEF[m.fid || n0?.fid], id = String(m.item || ''), n = def && folkNear(a, def, n0?.id);
-  if (!def || !n) return toast(a, 'ต้องยืนใกล้ๆ ถึงจะให้ของได้', '🎁', false);
+  if (!def) return;
+  if (!n) return toast(a, `ยังไม่ได้ให้นะ ต้องยืนใกล้${def.name.replace(/\s*\(.*$/, '')}ก่อน · ของยังอยู่ในกระเป๋า`, '🎁', false);
   if (!(a.inv[id] > 0) || !D.ITEMS[id]) return toast(a, 'ไม่มีของชิ้นนี้ในกระเป๋า', '🎁', false);
   if (D.ITEMS[id].kind === 'gear') return toast(a, 'อุปกรณ์ให้เป็นของขวัญไม่ได้', '🎁', false);   // 🛠️ tools/rods stay yours (user ask 18 Dec)
   const f = folkOf(a, def.id), d = dayKey(); if (f.gift === d) return toast(a, `วันนี้ให้ของ${def.name}ไปแล้ว พรุ่งนี้ค่อยมาใหม่นะ`, '🎁', false);
   addItem(a, id, -1); f.gift = d; f.mg = [id, now()];   // 💭 the townsperson remembers your last gift
-  const love = def.love === id, like = def.likes.includes(id), bd = folkBday(def);
+  const bd = folkBday(def), { love, like, pts } = BEF.gift(def, id, bd), it = D.ITEMS[id];
   if (love || like) f.known = [...new Set([...(f.known || []), id])];
-  const pts = (love ? 6 : like ? 3 : 1) * (bd ? 2 : 1), it = D.ITEMS[id];
   const say = love ? `ว้าว! ${it.name} ของโปรดเลย ขอบคุณมากๆ` : like ? `${it.name}! ชอบมากเลย ขอบคุณนะ` : `ขอบคุณนะ (${it.name})`;
   send(a, { t: 'folksay', id: n.id, text: (bd ? '🎂 จำวันเกิดได้ด้วย! ' : '') + say, mood: love ? 'love' : like ? 'like' : 'ok' });
   folkAdd(a, def, pts, `ให้${it.icon}${it.name}กับ${def.name}${bd ? ' (วันเกิด x2)' : ''}`);
@@ -8337,7 +8338,8 @@ function onMessage0(ws, raw) {
         if (g.length) toast(a, 'ได้ ' + g.map(([k, q]) => `${D.ITEMS[k].icon}${D.ITEMS[k].name} x${q}`).join(' ') + (g.some(([k]) => k.startsWith('or_')) ? ' · ถลุงที่ 🔨 โรงช่าง' : ''), '⛏️'); }
       markMe(a); return;
     }
-    case 'npctalk': { const n = npcs.find(x => x.id === m.id); if (n) { if (!n.zb && dist(a, n) < 6) { n.hold = now() + 20000; n.f = Math.round(((Math.atan2(a.y - n.y, a.x - n.x) + Math.PI) / (Math.PI / 4))) % 8; n.hf = 1; } eggMayor(a, n); if (n.fid) folkTalk(a, n); } return; }
+    case 'npctalk': { const n = npcs.find(x => x.id === m.id); if (n) { BEF.wait(n, a, now()); eggMayor(a, n); if (n.fid) folkTalk(a, n); } return; }
+    case 'npchold': { const n = npcs.find(x => x.id === m.id); if (n) BEF.wait(n, a, now(), true); return; }   // 💬 your window with them is still open: they wait
     case 'folkgift': return folkGift(a, m);
     case 'folklove': return folkLove(a, m);
     case 'folkdo': return folkDo(a, m);

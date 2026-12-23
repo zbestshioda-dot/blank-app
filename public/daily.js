@@ -1016,7 +1016,7 @@ function storySay(m) {
   if (m.end) lines.push(`📖 จบบท "${m.end.t}" · ได้ ${money(m.end.pay)}${m.end.last ? ' · 🏅 จบเรื่องนี้แล้ว!' : ' · บทต่อไปเปิดพรุ่งนี้'}`);
   if (!lines.length) return;
   FX.play(m.end ? 'chime' : 'click');
-  dialog({ name: f?.name || m.label || '📖 เรื่องราว', face: f?.face || null, bg: m.bg, lines, choices: [{ label: '👌 ต่อ', fn: dialogClose }, { label: '📖 ดูเนื้อเรื่อง', fn: () => { dialogClose(); FN.openStories(); } }] });
+  dialog({ name: f?.name || m.label || '📖 เรื่องราว', face: f?.face || null, npc: f?.npc, bg: m.bg, lines, choices: [{ label: '👌 ต่อ', fn: dialogClose }, { label: '📖 ดูเนื้อเรื่อง', fn: () => { dialogClose(); FN.openStories(); } }] });
 }
 // 📕 main story "สาย 99 ไม่เคยถึงปลายทาง" (server/mainstory.js): panel, full-screen cutscenes, ending collection
 let MSV = null;

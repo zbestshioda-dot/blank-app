@@ -77,7 +77,7 @@ console.log('ok   private memories, valid visits, daily heart limit, presets, sa
 
 // Exercise actual level transitions, including a repeat visit with no new level.
 Object.assign(ctx, { D: require('../server/data'), REL: {}, markMe() {}, feed() {}, joy() {},
-  isAdmin: () => false, money: String, credit() {}, folksView: () => ({}), send() {} });
+  isAdmin: () => false, money: String, credit() {}, folksView: () => ({}), send() {}, BEF: require('../server/befriend') });
 vm.runInNewContext([
   block(src, 'const folkOf =', 'const folkBday ='),
   block(src, 'function folkAdd(', 'function folkNear('),
