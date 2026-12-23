@@ -19610,3 +19610,10 @@ Object.assign(window.LT_EN, {
 "(มี {} ชิ้น)":"(you have {0})",
 "คำถามที่ {} จาก {}":"Question {0} of {1}",
 });
+// 🌾 the farm map is gone (23 Dec)
+Object.assign(window.LT_EN, {
+"🌾 ผัก/ตลาด":"🌾 Veg/market",
+"ปลูกในสวนที่บ้านหรือซื้อที่ตลาด":"grow it in your home garden or buy it at the market",
+"ลองเป็นคนเลี้ยงสัตว์ดู ไม่ต้องมีวุฒิ":"try being a rancher, no degree needed",
+"ขุดแปลงดินในสวนที่บ้านครบ 30 ช่อง":"Dig 30 soil cells in your home garden",
+});

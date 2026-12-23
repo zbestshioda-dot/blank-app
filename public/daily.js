@@ -728,10 +728,10 @@ function waterPoolAt(x, y) {
   }
   if (!best) return null;
   const a = areaOf(best[0] + .5, best[1] + .5); if (!a || a.kind !== 'map') return null;
-  return a.id === 'farm' ? 'river' : a.id === 'temple' ? 'temple' : a.id === 'town' && best[0] >= 100 ? 'sea' : 'lake';
+  return a.id === 'temple' ? 'temple' : a.id === 'town' && best[0] >= 100 ? 'sea' : 'lake';
 }
 let waterNear = null;
-const POOL_NAME = { sea: '🌊 ทะเล', lake: '🏞️ น้ำจืด (ทะเลสาบ/บ่อ)', river: '🐟 แม่น้ำ', temple: '🪷 สระบัววัด' };
+const POOL_NAME = { sea: '🌊 ทะเล', lake: '🏞️ น้ำจืด (ทะเลสาบ/บ่อ)', temple: '🪷 สระบัววัด' };
 // draws atlas sprites into <canvas data-spr> (furniture/vehicles stand on the bottom edge, fish (.fspr) are centred and can scale up)
 // 🪪 profile showcase: the car at the back, the character always in front of it, the pet beside
 function drawShow(c) {

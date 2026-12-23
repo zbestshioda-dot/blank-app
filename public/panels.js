@@ -127,7 +127,7 @@ addEventListener('click', e => { if (panelTouchT !== Infinity && e.target.closes
 for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, () => { if (panelTouchT === Infinity) { panelTouchT = performance.now() + 450; setTimeout(() => { if (panelLate && performance.now() >= panelTouchT) { panelLate = false; refreshPanel(); } }, 470); } }, true);
 const scKey = e => e.id ? '#' + e.id : e.tagName + [...e.classList].map(c => '.' + CSS.escape(c)).join('');
 // 🧭 menus tied to a spot in town (a bed, a door, a plot…): if that spot is gone, close quietly instead of showing an error (UI audit M4)
-const PANEL_CTX = new Set(['bed', 'cbed', 'hbed', 'hstair', 'coop', 'door', 'fairgame', 'gate', 'gplot', 'lot', 'merit', 'staff', 'yzone', 'player', 'ride', 'mod']);
+const PANEL_CTX = new Set(['bed', 'cbed', 'hbed', 'hstair', 'door', 'fairgame', 'gate', 'merit', 'staff', 'yzone', 'player', 'ride', 'mod']);
 // boxes inside the panel the player scrolled (only these keep their place on a refresh; reading scrollTop on every element was slow)
 // body.pnOn / dlgOn2 / mgOn mirror '#panel / #dlg / #mg is open' for CSS (was body:has(#panel:not(.hidden)) …: :has on <body> re-checked on every change)
 for (const [id, cl] of [['panel', 'pnOn'], ['dlg', 'dlgOn2'], ['mg', 'mgOn'], ['fishCue', 'fcOn'], ['hamMenu', 'hamOn'], ['login', 'loginOn'], ['ticker', 'tkOn'], ['runWin', 'runOn'], ['mapView', 'mapOn']]) { const watch = () => { const e = document.getElementById(id); if (!e) return setTimeout(watch, 400); const f = () => document.body.classList.toggle(cl, !e.classList.contains('hidden')); new MutationObserver(f).observe(e, { attributes: true, attributeFilter: ['class'] }); f(); }; watch(); }

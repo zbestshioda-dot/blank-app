@@ -8,7 +8,7 @@ vm.runInContext(fs.readFileSync(path.join(__dirname, '../public/journal.js'), 'u
 const { reqShop, reqGo, whereGet, reqSort, reqBuy, journalPanel, RQ_TABS } = ctx.X, st = new Set(D.STATIONS.map(s => s.id)); st.add('pier_l1');
 assert(journalPanel({}).includes('กำลังโหลด'), 'waits for the list');
 for (const f of folk) for (const id of [...(f.asks || f.likes), f.love]) if (D.ITEMS[id]) { assert(st.has(reqGo(id)), `${id}: no such place ${reqGo(id)}`); assert(RQ_TABS.some(t => t[0] === reqShop(id)), id); }
-for (const [id, k, w] of [['water', 'cs', 'สะดวกซื้อ'], ['malai', 'wat', 'วัด'], ['khaotom', 'wat', 'วัด'], ['popcorn', 'park', 'สวนสนุก'], ['corn', 'farm', 'ไร่'], ['kaprao', 'food', 'ร้านอาหาร'], ['py_duck', 'food', 'ตู้คีบ']]) { assert.strictEqual(reqShop(id), k, id); assert(whereGet(id).includes(w), id + ': ' + whereGet(id)); }
+for (const [id, k, w] of [['water', 'cs', 'สะดวกซื้อ'], ['malai', 'wat', 'วัด'], ['khaotom', 'wat', 'วัด'], ['popcorn', 'park', 'สวนสนุก'], ['corn', 'farm', 'สวน'], ['kaprao', 'food', 'ร้านอาหาร'], ['py_duck', 'food', 'ตู้คีบ']]) { assert.strictEqual(reqShop(id), k, id); assert(whereGet(id).includes(w), id + ': ' + whereGet(id)); }
 const R = (id, item, n, x, done = 0, area = 'town') => ({ id, name: id, x, y: 10, area, req: { item, n, done, pay: 100, title: 't', story: 's' } });
 me.inv = { bread: 2, water: 1 };
 const L = [R('done', 'bread', 1, 10, 1), R('far', 'corn', 1, 90), R('home', 'corn', 1, 11, 0, 'r_x'), R('near', 'corn', 1, 12), R('some', 'water', 3, 80), R('ready', 'bread', 2, 70)];

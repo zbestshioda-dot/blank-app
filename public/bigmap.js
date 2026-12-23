@@ -104,10 +104,9 @@ function openMap(mapId, keepScroll) {
       x: bx + b.w * k / 2, y: by + b.h * k / 2, hl: mineHouse, cat: b.house !== undefined || MAP_SVC.test(b.id) ? 'svc' : MAP_JOB.test(b.id) ? 'job' : 'shop', kind: b.house !== undefined ? 'home' : 'bld', box: [bx, by, b.w * k, b.h * k] });
   }
   for (const s of G.stations) {
-    if (s.area !== A.id || !/^(pier|gate|coop|farmbuy|estate|fishclub|lot|square|craft|transit)$/.test(s.type)) continue;
-    if (s.type === 'lot' && !(me.garden?.lot === s.lot) && !(!wd?.lots?.[s.lot] && job('farmer'))) continue;
+    if (s.area !== A.id || !/^(pier|gate|estate|fishclub|square|craft|transit)$/.test(s.type)) continue;
     const [x, y] = L(s.x, s.y);
-    places.push({ key: s.id, icon: s.icon, label: s.type === 'lot' ? (me.garden?.lot === s.lot ? 'สวนของฉัน' : `สวนว่าง #${s.lot + 1}`) : s.label, sub: s.renov ? '🚧 ปิดปรับปรุงชั่วคราว' : s.type === 'gate' ? 'ทางไปแผนที่อื่น' : s.type === 'pier' ? 'จุดตกปลา' : '', x, y, hl: s.type === 'lot' && me.garden?.lot === s.lot, kind: s.type === 'gate' ? 'gate' : 'spot' });
+    places.push({ key: s.id, icon: s.icon, label: s.label, sub: s.type === 'gate' ? 'ทางไปแผนที่อื่น' : s.type === 'pier' ? 'จุดตกปลา' : '', x, y, kind: s.type === 'gate' ? 'gate' : 'spot' });
   }
   if (mapId === 'temple') { const s = STN('haunt'); if (s) { const [x, y] = L(s.x, s.y); places.push({ key: 'haunt', icon: '🏚️', label: 'บ้านผีสิง', sub: 'เล่นกับเพื่อน 2–3 คน · หาของทำพิธีแล้วหนีออกมา', x, y, kind: 'spot' }); } }
   if (mapId === 'town') { const [x, y] = L(50, 32); places.push({ key: 'seatbSW', icon: '⛲', label: 'จัตุรัสกลางเมือง', sub: 'นั่งเล่น พูดคุย', x, y, kind: 'spot' }); }

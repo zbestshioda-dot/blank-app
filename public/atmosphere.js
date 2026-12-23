@@ -46,7 +46,7 @@ function drawAtmos(t, night, A) {
     ctx.restore();
   }
   // fireflies: off (user ask 12 Dec)
-  if (false && night > .3 && !rain && !FX_LOW && (A.id === 'park' || A.id === 'temple' || A.id === 'farm' || A.id === 'housing' || A.id === 'town')) {
+  if (false && night > .3 && !rain && !FX_LOW && (A.id === 'park' || A.id === 'temple' || A.id === 'housing' || A.id === 'town')) {
     if (!ATM.fly) ATM.fly = Array.from({ length: ECO ? 14 : 24 }, () => [Math.random(), Math.random(), Math.random() * 6.28, .4 + Math.random() * .8]);
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; const im = glowImg('210,255,140', 9);
     for (const f of ATM.fly) {
@@ -56,7 +56,7 @@ function drawAtmos(t, night, A) {
     ctx.restore();
   }
   // a small flock crosses the sky now and then (daytime, open maps)
-  if (night < .3 && !rain && !FX_LOW && (A.id === 'town' || A.id === 'park' || A.id === 'farm' || A.id === 'housing')) {
+  if (night < .3 && !rain && !FX_LOW && (A.id === 'town' || A.id === 'park' || A.id === 'housing')) {
     const per = 38000, ph = (t % per) / per;
     if (ph < .32) {
       const q = ph / .32, fx = -60 + q * (VW + 120), fy = VH * (.12 + .06 * Math.sin(q * 3)), flap = t / 110;

@@ -398,7 +398,7 @@ let FACES = null;
 // 🎎 anime dialogue portraits (tools/build_anime.py): 4 moods each — n normal, h happy, s surprised, a angry/pouting
 let ANI = null;
 const ANI_OF = { staff_office: 'office', staff_merchant: 'merchant', staff_doctor: 'doctor', staff_police: 'police', staff_undertaker: 'undertaker', staff_mechanic: 'mechanic',
-  staff_thug: 'thug', staff_photographer: 'photographer', staff_courier: 'courier', staff_rider: 'rider', staff_farmer: 'farmer', staff_fishing: 'fishing',
+  staff_thug: 'thug', staff_photographer: 'photographer', staff_courier: 'courier', staff_rider: 'rider', staff_fishing: 'fishing',
   staff_beggar: 'beggar', staff_monk: 'monk', staff_cashier: 'cashier', staff_templeboy: 'templeboy' };
 const ANI_FACE = { monk_m: 'monk', beggar_m: 'beggar', office_f: 'office', farmer_f: 'farmer', fisher_m: 'fishing', doctor_f: 'doctor', rider_m: 'rider', police_m: 'police' };   // painted face id -> anime head
 const aniCell = (k, m) => { const w = ANI?.who?.[k]; return w ? w[m] ?? w.n : undefined; };
