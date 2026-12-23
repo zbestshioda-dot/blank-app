@@ -57,7 +57,7 @@ function handle(m) {
     case 'kicked': wantLogin = false; toast(m.msg, '⚠️', false); if (G) setTimeout(() => location.reload(), 2500); break;
     case 'init':
       try { localStorage.setItem('lt_been', 1); } catch { }   // (played on this device before: the login page shows the ID fields first, index.html)
-      if (!G) { OBX.job = OBX.egg = false; OBX.rewardAt = 0; }
+      if (!G) { OBX.egg = false; OBX.rewardAt = 0; }
       if (m.relog) {
         try { sessionStorage.removeItem('ltSignupTag'); } catch {}
         if (pendingInvite) send({ t: 'refcode' });
@@ -158,10 +158,11 @@ function handle(m) {
       if (panel?.kind === 'wpray') refreshPanel(true);
       break;
     case 'siamsi': FX.play('chime'); siamsiPop(m); break;
-    case 'nbegg': if (me.nb) me.nb.egg = { at: m.at }; setTimeout(() => { try { msHud(); } catch { } }, 2500); OBX.egg = true; break;
+    case 'nbegg': if (me.nb) me.nb.egg = { at: m.at }; setTimeout(() => { try { msHud(); } catch { } }, 2500); OBX.egg = !me.ob || !!me.nx?.q || !!me.nx?.off; break;   // 🪧 newcomers: the egg is one of the signs
     case 'nbdone': setTimeout(function pw() { if (coachOn() || panel) return setTimeout(pw, 4000); nbPwaCard(); }, 2600); break;   // 🧭 waits until the coach is over (the card covered its last step)
     case 'tgfin': FX.play('levelup'); setTimeout(() => { const T = me?.tg, ch = T && !T.done && G.tguide?.ch[T.c], k = ch && !(ch.lv && (me.lv || 1) < ch.lv) && tgGo(ch.steps.find(st => !T.s?.[st.id])); if (k && targetOf(k) && !panel) setGuide(k, true); }, 2500); break;   // 📘 next chapter: arrow to its first step
     case 'ob': obMsg(m); break;   // 🎓 onboarding goal done (public/onboard.js)
+    case 'next': ngMsg(m); break;   // 🪧 the three signs (public/nextgoal.js)
     case 'fishReceipt':
       if (panel?.kind === 'fishclub') { panel.receipt = m; refreshPanel(true); }
       break;

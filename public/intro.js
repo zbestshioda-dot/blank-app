@@ -3,7 +3,7 @@
 // (part of game.js, split out 12 Dec: the server puts this file back at its `//#part intro.js` line, inside game.js's wrapper)
 let tutPending = false, pendingDaily = null;
 // the login bonus waits through the tutorial, and for newcomers until their first starter step is done (one thing at a time)
-const dailyWait = () => OBX.egg || !!OBX.rewardAt || tutPending || obOn() || nbQuiet() || !!(nbActive() && !(me.nb.p || []).some(Boolean));   // v2 newcomers: after the starter path (or tomorrow)
+const dailyWait = () => OBX.egg || !!OBX.rewardAt || !!NXT.el || tutPending || obOn() || nbQuiet() || !!(nbActive() && !(me.nb.p || []).some(Boolean));   // v2 newcomers: after the starter path (or tomorrow)
 // 👆 button tour: a spotlight on each main button, once for newcomers (after the first fish is sold) and from the help again
 function btnTour(i = 0) {
   const S = [[document.body.classList.contains('farm') ? '#fmMap' : '#miniWrap', '🗺️ แผนที่', 'แตะดูทั้งเมือง แตะสถานที่ = มีลูกศรพาไป'], ['#bagBtn', '🎒 กระเป๋า', 'ของที่มี · กินอาหาร · ใช้ยา'], ['#phoneBtn', '📱 มือถือ', 'หางาน · เพื่อน · ร้านค้า · แอปต่างๆ'], ['#moreBtn', '⋯ เพิ่มเติม', 'วิ่ง · พัก · อิโมจิ'], ['#hamBtn', '☰ เมนู', 'ตั้งค่า · ข่าวอัปเดต · ดูวิธีเล่นซ้ำ']].filter(([q]) => $(q)?.offsetParent);

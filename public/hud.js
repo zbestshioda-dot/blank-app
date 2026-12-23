@@ -322,7 +322,7 @@ function paintHud() {
     if ((me.bless || 0) > tn) chips.push(`<span class="chip buff" data-dz="_bless">✨ พร ${mn(me.bless)}น.</span>`);
     if ((me.merit || 0) > tn) chips.push(`<span class="chip buff" data-dz="_merit">🙏 บุญ ${mn(me.merit)}น.</span>`); }
   if (me.prayed === 0 && (me.lv || 0) >= 2) chips.push('<span class="chip study" data-dz="_pray">🪷 ยังไม่ได้ทำบุญวันนี้</span>');
-  const jobC = me.career === 'none' && !nbActive() ? '<span class="chip jobC" data-dz="_job">💼 ยังว่างงาน · แตะหางาน</span>' : '';
+  const jobC = me.career === 'none' && !nbActive() && !ngOn() ? '<span class="chip jobC" data-dz="_job">💼 ยังว่างงาน · แตะหางาน</span>' : '';
   $('#statusBox').classList.toggle('hidden', !chips.length && !jobC); guestBar(!!me?.guest);
   { const n = me.mailN || 0, f = $('#mailFab'); if (f) { f.classList.toggle('hidden', !n); $('#mailFabN').textContent = n > 9 ? '9+' : n; if (!f.onclick) f.onclick = () => openPanel({ kind: 'mail' }); } }
   { const lv = 'Lv.' + (me.lv || 1), e = $('#meLv'); if (e && e.textContent !== lv) e.textContent = lv; }   // 🎀 Career Level ribbon: me.lv = the current career's level (same number as the job label), not an account level (body.nlt shows it; #lvRing stays the job EXP ring)

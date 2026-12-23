@@ -30,34 +30,44 @@ for (const ev of ['talk:staff_beggar','eat','at:pier_l1','fish','sell']) {
   ctx.obMsg({ s: a.ob.s, fin: r.fin });
 }
 assert.deepEqual(paths, ['staff_beggar','pier_l1','pier_l1','fishclub'].map(k => [k,true,true]));
-vm.runInContext('OBX.egg = true', ctx);
+// the goals are over: the goal line leaves (the signs' bar takes over, public/nextgoal.js) and nothing opens over the shop, however long it stays open
+const fin = egg => { ctx.obMsg({ s: a.ob.s, fin: true }); vm.runInContext(`OBX.egg = ${!!egg}`, ctx); };
+fin(1);
 ctx.panel = { kind: 'fishclub' };
 now += 45000;
 ctx.obTick();
-assert.equal(nodes.get('obTrack').style.visibility, 'hidden');
-assert.equal(daily, 0);
-assert.equal(eggs, 0);
+assert.equal(nodes.has('obTrack'), false);
+assert.deepEqual([eggs, daily, jobs], [0, 0, 0]);
 ctx.panel = null;
 ctx.dlgQ = true;
 ctx.obTick();
-assert.equal(daily, 0);
 ctx.dlgQ = false;
 ctx.obTick();
-assert.equal(nodes.get('obTrack').style.visibility, '');
-assert.equal(daily, 0);
-now += 13000;
+now += 3400;
 ctx.obTick();
-assert.equal(eggs, 1);
+assert.deepEqual([eggs, daily], [0, 0]);   // 3.5 s after the town is back
+now += 200;
+ctx.obTick();
+assert.deepEqual([eggs, daily], [1, 0]);   // the egg first; the login gift after it is the HUD's (hud.js)
 now += 35000;
 ctx.obTick();
-assert.equal(daily, 0);
-assert.equal(nodes.get('obTrack').style.visibility, 'hidden');
+assert.deepEqual([eggs, daily], [1, 0]);
 nodes.delete('hatchPop');
+// no egg yet: the login gift alone, also only after the shop
+fin(0);
+ctx.panel = { kind: 'fishclub' };
+now += 45000;
 ctx.obTick();
+assert.equal(daily, 0);
+ctx.panel = null;
 ctx.obTick();
-assert.equal(daily, 1);
-nodes.get('obTrack').onclick();
-assert.equal(jobs, 1);
+now += 3600;
 ctx.obTick();
-assert.equal(nodes.has('obTrack'), false);
-console.log('ok   onboarding destinations, deferred daily and first job shortcut');
+assert.deepEqual([eggs, daily], [1, 1]);
+// nothing to give: no waiting, the signs may come at once
+fin(0);
+ctx.pendingDaily = null;
+ctx.obTick();
+assert.equal(vm.runInContext('OBX.rewardAt', ctx), 0);
+assert.equal(jobs, 0);   // the first job is one of the signs now, not a button of its own
+console.log('ok   onboarding destinations, gifts after the shop, then the way is free for the signs');

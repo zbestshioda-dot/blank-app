@@ -151,16 +151,21 @@ function nameAndBubble0(p, px, top, mine, t = performance.now()) {
   if (npcTag) yTop = nY + nFs * .775 - npcPlate(label).h + 2;
   const GT = p.gg && !p.npc;
   if (GT) { const gFs = Math.max(10, Math.round(TS * .22)), gh = gFs * 1.3, gy = yTop - GAP - gh / 2, lt = /e8c83a|e8913a/.test(p.gg[2]); sign(`${p.gg[0]} ${p.gg[1]}`, px, gy, { size: gFs, h: gh, bg: p.gg[2], color: lt ? '#2a1a05' : '#fff' }); yTop = gy - gh / 2; }
-  const tFs = Math.max(10, Math.round(TS * .22)), ty = yTop - GAP - tFs * .6;
-  if (p.title) yTop = ty - tFs * .6;
+  const tFs = Math.max(10, Math.round(TS * .22)), [T1, T2] = (p.title || '').split('\n');   // T2 = 💞 the couple's line, under the title (one line of both was two thirds of a phone wide)
+  if (T2) {
+    const cy = yTop - GAP - tFs * .55; yTop = cy - tFs * .55;
+    ctx.font = `700 ${Math.max(9, Math.round(TS * .2))}px 'Kodchasan','Noto Sans Thai',sans-serif`; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.75)'; const cb = px + textBox(T2).dx; ctx.strokeText(T2, cb, cy); ctx.fillStyle = '#ffc4de'; ctx.fillText(T2, cb, cy);
+  }
+  const ty = yTop - GAP - tFs * .6;
+  if (T1) yTop = ty - tFs * .6;
   if (mine) MYTAG = yTop;
-  if (p.title) {
-    ctx.font = `800 ${tFs}px 'Kodchasan','Noto Sans Thai',sans-serif`; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.75)'; const tb = textBox(`«${p.title}»`), tx = px + tb.dx; ctx.strokeText(`«${p.title}»`, tx, ty);   // tx: centred by the real pixels (iPad Safari)
+  if (T1) {
+    ctx.font = `800 ${tFs}px 'Kodchasan','Noto Sans Thai',sans-serif`; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.75)'; const tb = textBox(`«${T1}»`), tx = px + tb.dx; ctx.strokeText(`«${T1}»`, tx, ty);   // tx: centred by the real pixels (iPad Safari)
     // title colour = rarity; legendary titles (and the mayor's) shimmer
     if (p.tr === 8 && !p.adm) {   // 💖 supporter title: pink-gold-cyan shimmer that sweeps across, with twinkling stars around it
       const w = tb.w, g = ctx.createLinearGradient(tx - w / 2, 0, tx + w / 2, 0), sh = (t / 900) % 1.4 - .2;
       g.addColorStop(0, '#ff7ad9'); g.addColorStop(.35, '#ffd86b'); g.addColorStop(.7, '#7fe8ff'); g.addColorStop(1, '#c58bff');
-      ctx.fillStyle = g; ctx.fillText(`«${p.title}»`, tx, ty);
+      ctx.fillStyle = g; ctx.fillText(`«${T1}»`, tx, ty);
       const g2 = ctx.createLinearGradient(tx - w / 2, 0, tx + w / 2, 0), c = 'rgba(255,255,255,0)';
       g2.addColorStop(0, c); g2.addColorStop(Math.max(0, Math.min(1, sh - .08)), c); g2.addColorStop(Math.max(0, Math.min(1, sh)), 'rgba(255,255,255,.95)'); g2.addColorStop(Math.max(0, Math.min(1, sh + .08)), c); g2.addColorStop(1, c);
       ctx.fillStyle = g2;
@@ -179,7 +184,7 @@ function nameAndBubble0(p, px, top, mine, t = performance.now()) {
     }
     else if (p.adm || p.tr >= 5) { const c0 = p.adm ? '#ffd34d' : RAR_COL[5], w = tb.w, g = ctx.createLinearGradient(tx - w / 2, 0, tx + w / 2, 0), sh = (t / 1400) % 1; g.addColorStop(0, c0); g.addColorStop(Math.max(0, sh - .15), c0); g.addColorStop(sh, '#fffbe6'); g.addColorStop(Math.min(1, sh + .15), c0); g.addColorStop(1, p.adm ? '#ffb52e' : '#ff8a1e'); ctx.fillStyle = g; }
     else ctx.fillStyle = RAR_COL[p.tr] || '#ffd34d';
-    ctx.fillText(`«${p.title}»`, tx, ty); ctx.shadowBlur = 0;
+    ctx.fillText(`«${T1}»`, tx, ty); ctx.shadowBlur = 0;
   }
   if (!p.npc) {
     let evTag = null;
