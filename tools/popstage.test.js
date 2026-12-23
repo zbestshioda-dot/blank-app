@@ -42,6 +42,15 @@ way = true; for (const [W, H, ts] of [[384, 656, 40], [360, 740, 38], [390, 844,
   }
 }
 chip = null;
+// 🗺️ the name of a place while you are shown the way: above you where there is room, clear of the arrow, the chip and the buttons; no room = not shown (at 384x656 it stood at your feet, on the spot the arrow led to)
+{ let shown = 0; const shot = {};
+  for (const [W, H, ts] of [[384, 656, 40], [320, 568, 34], [390, 844, 41], [844, 390, 41], [1280, 720, 48]]) for (const py of [.27, .4, .5, .7]) for (const on of [true, false]) {
+    Object.assign(c, { innerWidth: W, innerHeight: H, TS: ts }); way = on; c.camera = () => ({ x: at.x * ts - W * .5, y: at.y * ts - H * py });
+    hud = hudAt(W, H); hud.push({ _box: { left: W * .25, right: W * .75, top: 198, bottom: 224 }, isConnected: true, classList: { contains: () => false }, contains: () => false });
+    const sign = card('kBan place', 124, 52), x = W / 2, fy = H * py, who = `${W}x${H} you at ${py}, arrow ${on}: the place name`; stage(sign, 2200, { top: true, brief: true, high: true }); if (!sign.isConnected) { assert(!STG.cur && !STG.q.length, who); continue; }
+    shown++; shot[W] = 1; const b = sign._box, r = on ? { left: x - ts * 1.98, right: x + ts * 1.98, top: fy - ts * 1.57, bottom: fy + ts * 2.05 } : popSelf(); assert(!hits(b, r), who + ' lies on you or your arrow'); assert(b.bottom <= popSelf().top, who + ' stands at your feet'); assert(!hud.some(h => hits(h._box, b)), who + ' lies on a button'); assert(b.left >= 0 && b.right <= W && b.top >= 0 && b.bottom <= H, who + ' is off the screen'); stgEnd();
+  }
+  assert(shown > 15 && Object.keys(shot).length === 5, 'place names still show on every screen: ' + shown + ' ' + Object.keys(shot)); way = true; }
 // 📝 news from the game while a job is on, no room beside the arrow (384x656): it waits and lets a friend's question go first; it shows when the job is over
 { const box = (n, soft) => ({ n, dataset: {}, style: { visibility: '' }, classList: { contains: k => k === 'soft' && !!soft } }), news = box('news', 1), ask = box('ask');
   asks = Object.assign(card('reqs', 292, 133), { children: [], append(...l) { for (const e of l) { this.children = this.children.filter(k => k !== e); this.children.push(e); } }, querySelector() { return this.children.find(k => !k.classList.contains('soft')); } }); Object.defineProperty(asks, 'firstChild', { get() { return this.children[0] || null; } });

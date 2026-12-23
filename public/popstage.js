@@ -59,7 +59,8 @@ function stgEnd() { STG.cur?.el.remove(); STG.cur = null; }
 function stgPause() { const c = STG.cur; stgEnd(); if (c && !c.brief && STG.until - performance.now() > c.ms * .4) STG.q.unshift(c); }   // barely seen: show it again later
 function stgPut(c) {
   const s = popSelf(), h = c.el.offsetHeight * (c.el.currentCSSZoom || 1), W = innerWidth, H = innerHeight;
-  const at = way => popPlace(c.el, W / 2, c.low ? H - (W > H ? 14 : 210) - h / 2 : c.high ? h / 2 + 8 : s ? Math.max(h / 2 + 30, s.top - h / 2 - 14) : H * .3, { top: c.top, first: c.first, side: c.low ? .4 : c.high ? 3 : undefined, way }), free = at(true) || at();   // clear of the arrow round you, where there is room for that
+  const at = way => popPlace(c.el, W / 2, c.low ? H - (W > H ? 14 : 210) - h / 2 : c.high ? h / 2 + 8 : s ? Math.max(h / 2 + 30, s.top - h / 2 - 14) : H * .3, { top: c.top, first: c.first, side: c.low ? .4 : c.high ? 3 : undefined, way }), free = at(true) || !c.high && at();   // clear of the arrow round you, where there is room for that
+  if (c.high && !(free && c.el._box.bottom <= (s ? s.top : H * .45))) return stgEnd();   // the name of a place: only above you and where nothing is, else not at all (user-set 23 Dec: never in the way; at 384x656 it stood at your feet, on the spot the arrow led to)
   if (!free && c.el._slim) { c.el._slim(); c.el._slim = null; bindSpr(c.el); stgPut(c); }   // no empty place on a small phone: the card has a shorter form
 }
 function stgTick() {
@@ -70,7 +71,7 @@ function stgTick() {
   if (i >= 0) {
     const c = STG.cur = STG.q.splice(i, 1)[0]; STG.until = t + c.ms; document.body.appendChild(c.el); bindSpr(c.el); stgPut(c);
     c.show?.(c.el); if (c.first) chipSync(); placeNotices(); setTimeout(stgTick, c.ms + 20);
-  } else if (STG.cur) { if (popHit(popSelf(), STG.cur.el._box)) { stgPut(STG.cur); placeNotices(); } }   // you walked under it (at the edge of a map the view stands still and you move)
+  } else if (STG.cur) { if (popHit(popSelf(STG.cur.high), STG.cur.el._box)) { stgPut(STG.cur); placeNotices(); } }   // you walked under it (at the edge of a map the view stands still and you move)
 }
 const reqWay = () => (wayOn() ? 1 : 0) + (me?.mis ? 2 : 0);   // you are being shown the way · a job is on
 // 🙋 asks: only the first card of the box shows. They follow you onto an open window / map (they were hidden behind it)

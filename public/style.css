@@ -5200,6 +5200,7 @@ html body #lgTop #lhBtn,html body #lgTop #langBtn{color:#5a3620!important;text-s
 body:has(#panel.fromPhone) :is(#notices .routine,.kBan.gold){visibility:hidden}
 #phoneBack{display:none}
 #panel.fromPhone:not(.phMode) #phoneBack{display:block;min-height:44px;margin:0 0 4px;position:relative;z-index:1}
+#panel.fromPhone .sheet.shProf #phoneBack{z-index:8}   /* the player page's sticky title has paper behind it that reached over this button */
 /* Phone apps: touch targets and panel edges. Keep the inner strips scrollable. */
 @media (pointer:coarse), (max-width: 900px) {
   html body #panel#panel .mkBuffs button.mkChip {
