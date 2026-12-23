@@ -165,7 +165,7 @@ function apply(ctx) {
   const drop = (re, x0, y0, x1, y1) => { for (let i = PROPS.length - 1; i >= 0; i--) { const q = PROPS[i]; if (re.test(q.s) && inR([x0, y0, x1, y1], q.x, q.y)) PROPS.splice(i, 1); } };
   drop(/^bush$/, 5, 94, 80, 95); drop(/^(foodtruck|icecream|cartstall|b_cafe2_f|b_cs1_f|kiosk|x_cafeset|o_parasol|o_flowerbed|i_bin_yellow|i_bin_blue)$/, 5, 108, 54, 122); lay(5, 119, 42, 121, '.');   // user 21 Dec: no food trucks, carts or tiny restaurant
   for (let i = TREES.length - 1; i >= 0; i--) { const [x, y] = TREES[i]; if (x >= 43 && x < 82 && y >= 117 && y < 123 || x === 52 && y > 105 && y < 117) TREES.splice(i, 1); }   // none in front of the arcade, the ball house and the team benches
-  each(43, 117, 81, 122, (x, y) => { if (get(x, y) === 'g') set(x, y, '.'); }); each(52, 106, 52, 116, (x, y) => { if (get(x, y) === 'g') set(x, y, '.'); });
+  each(43, 117, 81, 122, (x, y) => { if (get(x, y) === 'g') set(x, y, '.'); }); each(52, 103, 52, 116, (x, y) => { if (get(x, y) === 'g') set(x, y, '.'); });
   // one paved plaza from the rides down to the shops, the walk from the park's gate, straight bands along the pitch for the stands and the team benches
   for (const r of [[45, 93, 47, 107], [48, 101, 55, 103], [53, 103, 80, 103], [53, 114, 80, 114]]) each(...r, (x, y) => { if ('ck'.includes(UND[y][x])) UND[y][x] = '.'; if ('ck'.includes(get(x, y))) put(x, y, '.'); });
   each(5, 93, 43, 118, (x, y) => { if ('kc'.includes(UND[y][x])) UND[y][x] = '.'; if ('kc'.includes(get(x, y))) put(x, y, '.'); });
