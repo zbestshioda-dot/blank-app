@@ -5,7 +5,7 @@ const src = require('node:fs').readFileSync(__dirname + '/../public/music.js', '
 const node = () => ({gain:{value:0}, connect(){}, disconnect(){}, start(){}, stop(){}});
 const ac = {state:'running',currentTime:1, createGain:node, createBufferSource:node};
 const opts = {vol:1, music:true, ambience:true};
-const ctx = {window:{}, FX:{ctx:()=>ac,opts,scene:(...a)=>ctx.scene=a,play:k=>ctx.cue=k},wd:{},areaOf:()=>({id:'town'}), G:{}, me:{}, myId:1, P:new Map([[1,{x:48,y:33}]]),
+const ctx = {NS:{on:false},window:{}, FX:{ctx:()=>ac,opts,scene:(...a)=>ctx.scene=a,play:k=>ctx.cue=k},wd:{},areaOf:()=>({id:'town'}), G:{}, me:{}, myId:1, P:new Map([[1,{x:48,y:33}]]),
   roomOf:()=>null, hgIn:()=>false, $:()=>null, hourNow:()=>8, dlgQ:null};
 vm.runInNewContext(src.slice(0,src.indexOf('setInterval(bgmTick')) + '\nthis.mix=BGM;',ctx);
 ctx.riverGain = () => .2;

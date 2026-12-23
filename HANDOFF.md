@@ -10,5 +10,5 @@
 - Five goals via pier_l1, fish sale estimates/receipt, queued rewards and first job. See docs/CURRENT_STATUS.md.
 - No economy or save migration. Recheck on physical phones before release.
 
-## Audio on 625d47823 (local only)
+## Audio on dd6d8281f (release approved)
 - See docs/CURRENT_STATUS.md. Check device speakers and headphones before release.
