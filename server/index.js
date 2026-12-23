@@ -4401,7 +4401,7 @@ function storyAdv(a, m) {
   send(a, folksView(a));
 }
 // 📕 main story (server/mainstory.js): a.ms = this run's progress (the only thing a new run resets) · a.endings = collected endings (kept forever)
-const MS = require('./mainstory');
+const MS = require('./mainstory'), SC = require('./storyscene');   // SC = scenes: pictures + lines for the page
 const S3 = require('./season3');   // 🎫 season 3 story rules
 const S3_OPEN = false;   // false = only admins see season 3 (play-test); true = everyone who finished season 2
 const TM = require('./tomes');
@@ -4462,7 +4462,6 @@ setInterval(() => { try { const o = TM.open(now()); if (tomeAnn == null) { tomeA
 const msOf = a => a.ms || (a.ms = MS.fresh(1));
 const msSeen = a => Object.keys(a.endings || {}).length;
 const msName = id => (FOLK_DEF[id]?.name || '').replace(/\s*\(.*$/, '');
-const msLine = l => { const m = l.match(/^@(\w*):([\s\S]*)$/); return m ? { s: m[1] || null, nm: msName(m[1]), x: m[2] } : { x: l }; };   // '@npc:text' → speaker + text ({n} is filled in on the client)
 function msProg(a, ms, st) {   // 'do' steps count from when the step became current
   const k = ms.ch + ':' + ms.st + ':' + st.stat, v = a.stats?.[st.stat] || 0;
   if (ms.bk !== k) { ms.bk = k; ms.bv = v; a.sd = true; }
@@ -4470,40 +4469,27 @@ function msProg(a, ms, st) {   // 'do' steps count from when the step became cur
 }
 function msView(a) {
   const ms = msOf(a), ch = MS.CH[ms.ch], st = !ms.end && ch ? ch.steps[ms.st] : null, seen = msSeen(a);
-  return { t: 'ms', run: ms.run, ch: ms.ch, total: MS.CH.length, chs: MS.CH.map(c => c.t), si: ms.st, sn: ch?.steps.length || 0, end: ms.end || null,
-    step: st ? { k: st.k, npc: st.npc || null, at: st.at, label: st.label, h: st.h, item: st.item, n: st.n, q: st.q,
+  return { t: 'ms', run: ms.run, ch: ms.ch, total: MS.CH.length, chs: MS.CH.map(c => c.t), si: ms.st, sn: ch?.steps.length || 0, end: ms.end || null, bg: MS.bgOf(ms.ch, Math.max(0, ms.st - 1)),
+    step: st ? { k: st.k, bg: st.bg, npc: st.npc || null, at: st.at, label: st.label, h: st.h, item: st.item, n: st.n, q: st.q,
       prog: st.k === 'do' ? msProg(a, ms, st) : undefined, nav: st.at || (FOLK_DEF[st.npc]?.desk ? FOLK_DEF[st.npc].sts?.[0] : undefined), have: st.item ? a.inv[st.item] || 0 : undefined,
       opts: st.k === 'choice' ? MS.optsOf(st, ms, seen).map(({ i, o }) => ({ i, t: o.t.replace(/\{love\}/g, msName(ms.f.love)) })) : undefined } : null,
     pay: st ? Math.round(MS.PAY[ms.ch] * (ms.run === 1 ? 1 : MS.REPLAY_PAY)) : 0, clues: MS.clues(ms), love: ms.f.love || null, b: MS.CAST.map(id => [id, ms.b[id] || 0]),
     log: ms.log, endings: MS.END_ORDER.map(k => { const e = MS.ENDS[k], got = a.endings?.[k]; return { k, icon: e.icon, tag: e.tag, name: got ? e.name : null, hint: e.hint, run: got?.run || 0 }; }) };
 }
-function msBgOf(ch, st) {   // season 1 pictures per chapter/step (n_* = the drawn scenes made per story line)
-  if (ch === 0) return (st === 0 || st === 6) ? 'n_ticket_wake' : st <= 2 ? 'ch1_hosp' : st === 3 ? 'n_ticket_somjai' : st === 4 ? 'ch1' : 'n_sign';   // 5: พี่ดำ hooks the 99 sign
-  if (ch === 1) return st === 1 ? 'n_joe_cafe' : (st === 3 || st === 4) ? 'ch2_pier' : st === 5 ? 'n_bbq' : 'ch2';
-  if (ch === 2) return (st === 0 || st === 5) ? 'ch3_choei' : (st === 3 || st === 4) ? 'n_flashlight' : 'ch3';
-  if (ch === 3) return st <= 2 ? 'n_detective' : 'ch4';
-  if (ch === 4) return st === 0 ? 'n_fortune' : (st === 1 || st === 2) ? 'ch5_temple' : 'ch5';
-  if (ch === 5) return st >= 4 ? 'ch6_merit' : st >= 1 ? 'n_porch_cry' : 'ch6';
-  if (ch === 6) return st <= 1 ? 'n_sign' : st === 3 ? 'n_underwater' : (st === 2 || st === 5) ? 'ch7_pier' : 'ch7';
-  if (ch === 7) return st <= 1 ? 'n_choei_bus' : st === 2 ? 'ch8_talk' : st === 3 ? 'n_bus_night' : 'n_drive_bus';
-  return 'n_welcome';
-}
 function msAct(a, m) {
   a.endings = a.endings || {};
-  const ms = msOf(a), seen = msSeen(a), L = arr => MS.lines(arr, ms, seen, msName).map(msLine);
+  const ms = msOf(a), seen = msSeen(a), L = (arr, bg) => SC.say(MS.lines(arr, ms, seen, msName), bg, msName), optT = o => o.t.replace(/\{love\}/g, msName(ms.f.love));
   if (m.a === 'view') return send(a, msView(a));
   if (m.a === 'replay') {
     if (!cd(a, 'msrep', 800, true)) return;
     const ci = Math.floor(+m.ch); const c0 = MS.CH[ci];
     if (!c0 || (!ms.end && ci >= ms.ch && !isAdmin(a))) return toast(a, 'ต้องผ่านบทนี้ก่อนถึงจะดูย้อนหลังได้นะ', '🔒', false);
     const all = [];
-    (c0.steps || []).forEach((st0, si0) => {
-      const bg = msBgOf(ci, si0);
-      const raw = (Array.isArray(st0.lines) && st0.lines.length) ? st0.lines : (st0.k === 'choice' && st0.opts?.[0]?.lines ? st0.opts[0].lines : null);
-      if (raw) for (const ln of L(raw)) all.push({ ...ln, bg });
+    c0.steps.forEach((st0, k) => {   // at a choice: the question, what you answered in this run (else the first way), what came of it
+      const bg = MS.bgOf(ci, k), o = st0.k === 'choice' && (st0.opts.find(x => ms.log.some(([c, t]) => c === ci && t === optT(x))) || st0.opts[0]);
+      all.push(...L(st0.lines, bg)); if (o) all.push({ s: st0.npc, nm: msName(st0.npc), x: st0.q, bg }, ...L(['>' + o.t, ...o.lines], o.bg || bg));
     });
-    if (!all.length) return toast(a, 'ไม่มีบทสนทนาในบทนี้', '📕', false);
-    return send(a, { t: 'mscut', title: `ย้อนหลัง · บทที่ ${ci + 1}: ${c0.t}`, lines: all.slice(0, 45), ch: ci, bg: all[0].bg, replay: 1 });
+    return send(a, { t: 'mscut', ss: 1, no: ci + 1, ti: c0.t, lines: all, bg: all[0].bg, replay: 1 });
   }
   if (m.a === 'new') {   // start over: only the story resets (money, home, job, items, friendships stay)
     if (!ms.end) return toast(a, 'ต้องจบเรื่องรอบนี้ก่อน ถึงจะเริ่มรอบใหม่ได้', '📕', false);
@@ -4524,18 +4510,18 @@ function msAct(a, m) {
     addItem(a, st.item, -st.n);
   }
   if (st.k === 'do') { const got = msProg(a, ms, st); if (got < st.n) return toast(a, `${st.label} · ยังไม่ครบ (${got}/${st.n})`, '📕', false); }
-  let out = st.lines, endK = null;
+  let out = st.lines, endK = null, bg = MS.bgOf(_curCh, _curSt);
   if (st.k === 'choice') {
     const pick = MS.optsOf(st, ms, seen).find(x => x.i === Math.floor(+m.c)); if (!pick) return;
-    const o = pick.o, got = MS.apply(ms, o); out = o.lines; ms.log.push([ms.ch, o.t.replace(/\{love\}/g, msName(ms.f.love))]);
+    const o = pick.o, got = MS.apply(ms, o); out = o.lines; bg = o.bg || bg; ms.log.push([ms.ch, optT(o)]);
     if (ms.run === 1) for (const [id, n] of Object.entries(got)) if (n > 0 && FOLK_DEF[id]) folkAdd(a, FOLK_DEF[id], 1, `📕 เรื่องหลัก: ${msName(id)} ประทับใจในตัวคุณ`);
     if (o.end) endK = MS.endingOf(ms, o.end);
   }
-  const lines = L(out); let fin = null, end = null;
+  const lines = L(out, bg); let fin = null, end = null;
   ms.st++; nxEv(a, 'story');
   if (endK || ms.st >= ch.steps.length) {
     const pay = Math.round(MS.PAY[ms.ch] * (ms.run === 1 ? 1 : MS.REPLAY_PAY)); credit(a, pay); joy(a, 8);
-    fin = { t: ch.t, n: ms.ch + 1, pay }; ms.ch++; ms.st = 0;
+    fin = SC.fin(ms.ch + 1, ch.t, { money: pay }, MS.CH[ms.ch + 1]?.t); ms.ch++; ms.st = 0;
   }
   if (endK) {
     const E = MS.ENDS[endK], isNew = !a.endings[endK]; ms.end = endK;
@@ -4544,11 +4530,15 @@ function msAct(a, m) {
       stat(a, 'end_' + endK); stat(a, 'msEnds', Object.keys(a.endings).length, true);
       feed(`📕 ${a.name} ได้ฉากจบ "${E.icon} ${E.name}" ของเรื่องหลัก`);
     }
-    end = { k: endK, icon: E.icon, tag: E.tag, name: E.name, isNew, n: Object.keys(a.endings).length, total: MS.END_ORDER.length, lines: L(E.lines) };
+    end = { k: endK, icon: E.icon, tag: E.tag, name: E.name, isNew, n: Object.keys(a.endings).length, total: MS.END_ORDER.length, lines: L(E.lines, 'end/' + endK), pay: fin.pay, gems: isNew ? endK === 'secret' ? 100 : 30 : 0 };
   }
   a.sd = true; dirty = true; markMe(a);
-  send(a, { t: 'mscut', ch: _curCh, st: _curSt, bg: msBgOf(_curCh, _curSt), title: ch.t, lines, fin, end });
+  send(a, { t: 'mscut', ss: 1, no: _curCh + 1, ti: ch.t, si: _curSt, sn: ch.steps.length, bg, lines, fin, end });
   send(a, msView(a));
+}
+function epScene(a) {   // 🌟 after the last bus, chapters 9 + 10: the stop at the sea → the code box → who looks after the town. Finished = watch both again
+  const [c, d] = MS.EPILOGUE, st = a.ep?.st || 0, o = d.choices.find(x => x.id === a.ep?.done), S = x => SC.say(x, 'epilogue', msName), out = (e, lines, x) => send(a, { t: 'msplay', ss: 1, ep: 1, no: e.ch, ti: e.t, si: 0, sn: 1, bg: 'epilogue', lines, ...x });
+  return o ? out(d, S([...c.lines, ...d.lines, '>' + o.t, o.endLine]), { replay: 1 }) : st ? out(d, S(d.lines), { epopts: d.choices.map(({ id, t }) => ({ id, t })) }) : out(c, S(c.lines), { lock: 1 });   // lock: the page opens the code box after it
 }
 function folksView(a) {
   return { t: 'folks', mylove: a.npcLove?.id || '', dated: a.npcLove?.d === dayKey() ? 1 : 0, stories: storiesView(a), list: Object.values(FOLK_DEF).filter(def => !folkHidden(a, def)).map(def => {
@@ -8712,6 +8702,7 @@ function onMessage0(ws, raw) {
           if (Object.keys(a.endings || {}).length >= 1 && !(a.ep?.st >= 1)) {
             a.ep = { ...(a.ep || {}), st: 1 }; earn(a, 6000); a.gems = (a.gems || 0) + 20; a.sd = true; markMe(a);
             toast(a, '🌟 ผ่านบทที่ 9 «สถานีที่หายไป»! รับ 6,000 LC + 💎20 · ปลดล็อกบทที่ 10 แล้ว!', '📕');
+            setTimeout(() => { if (a.ws) epScene(a); }, 1600);   // the box is open: chapter 10 begins
           }
         }
         return send(a, { t: 'memlock', syms: ['🌊', '🚌', '🕯️', '🔑', '🐟', '🌸'], tries: a._ml.tries, left: a._ml.left, won: a._ml.won, ans: !a._ml.left && !a._ml.won ? a._ml.code : null });
@@ -8720,12 +8711,13 @@ function onMessage0(ws, raw) {
     }
     case 'epilogue': {
       if (!(Object.keys(a.endings || {}).length >= 1)) return toast(a, 'ต้องจบเนื้อเรื่องหลักบทที่ 1–8 อย่างน้อย 1 ฉากจบก่อน', '📕', false);
+      if (m.op === 'read') return epScene(a);
       if (m.op === 'choose' && (a.ep?.st || 0) >= 1 && !(a.ep?.done)) {
-        const ch = MS.EPILOGUE[1].choices.find(x => x.id === m.id); if (!ch) return;
+        const c = MS.EPILOGUE[1], ch = c.choices.find(x => x.id === m.id); if (!ch) return;
         a.ep = { st: 2, done: ch.id }; earn(a, ch.reward.money); a.gems = (a.gems || 0) + ch.reward.gems;
         a.sd = true; dirty = true; markMe(a);
         feed(`🌟 ${a.name} จบเนื้อเรื่องภาคต่อ บทที่ 10 «ผู้พิทักษ์เมือง» แล้ว!`);
-        return toast(a, `🌟 จบบทที่ 10 สำเร็จ! รับ ${money(ch.reward.money)} + 💎${ch.reward.gems}`, '🏆');
+        return send(a, { t: 'msplay', ss: 1, ep: 1, no: c.ch, ti: c.t, bg: 'epilogue', lines: SC.say([ch.endLine], 'epilogue', msName), fin: SC.fin(c.ch, c.t, ch.reward) });
       }
       return;
     }
@@ -8749,10 +8741,9 @@ function onMessage0(ws, raw) {
         }
         return miss;
       };
-      const fmtLines = (arr, bg) => (arr || []).map(x => {
-        const mm = String(x).match(/^@([a-z0-9_]+):(.*)$/i);
-        return mm ? { s: mm[1], nm: msName(mm[1]), x: mm[2].replace(/\{n\}/g, a.name), bg } : { x: String(x).replace(/\{n\}/g, a.name), bg };
-      });
+      const fmtLines = (arr, bg) => SC.say(arr, bg, msName);
+      const out = (c, i, bg, lines, x) => send(a, { t: 'msplay', ss: 2, no: c.ch, ti: c.t, si: i, sn: c.steps.length, bg, lines, ...x });
+      const finOf = c => c?.reward ? { fin: SC.fin(c.ch, c.t, c.reward, MS.S2[s2.ch]?.t) } : null;
       const advanceStep = () => {
         const c = MS.S2[s2.ch]; if (!c) return null;
         s2.st++;
@@ -8775,19 +8766,18 @@ function onMessage0(ws, raw) {
         s2.dDay = dk; s2.dCnt = (s2.dCnt || 0) + 1; s2.shards = (s2.shards || 0) + 1;
         earn(a, 250); joy(a, 5); a.sd = true; dirty = true; markMe(a);
         const lines = a.s3?.dead?.[L0.who] != null ? [{ x: `📭 วันนี้ไม่มีจดหมายจาก${msName(L0.who)}`, bg: L0.bg }] : fmtLines(L0.lines, L0.bg);
-        lines.push({ x: `🧩 ได้รับ +1 เศษความทรงจำ (รวม ${s2.shards}) · +250 LC · ความสุข +5`, sys: 1, bg: L0.bg });
-        return send(a, { t: 'msplay', title: `💌 ${L0.t}`, bg: L0.bg, lines });
+        return send(a, { t: 'msplay', ss: 2, letter: L0.who, nm: msName(L0.who), ti: L0.t, bg: L0.bg, lines, got: { shards: s2.shards, pay: 250 } });
       }
       if (m.op === 'replay') {
         const ci = Math.floor(+m.i), c = MS.S2[ci];
         if (!c || (ci >= s2.ch && !s2.done && !isAdmin(a))) return toast(a, 'ต้องผ่านบทนี้ก่อนถึงจะดูย้อนหลังได้นะ', '🔒', false);
-        const all = [];
+        const all = [];   // like season 1: what you answered then, else the first way
         for (const st0 of c.steps) {
-          const bg = st0.bg || c.bg;
-          if (st0.lines) all.push(...fmtLines(st0.lines, bg));
-          else if (st0.k === 'choice' && st0.opts?.[0]?.lines) all.push(...fmtLines(st0.opts[0].lines, bg));
+          const bg = st0.bg || c.bg, o = st0.k === 'choice' && (st0.opts.find(x => s2.log.some(([n, t]) => n === c.ch && t === x.t)) || st0.opts[0]);
+          all.push(...fmtLines(st0.lines, bg)); if (o) all.push(...fmtLines([st0.q || '', '>' + o.t], bg), ...fmtLines(o.lines, o.bg || bg));
         }
-        return send(a, { t: 'msplay', title: `ดูย้อนหลัง ซีซัน 2 · บทที่ ${c.ch}: ${c.t}`, bg: c.bg, lines: all, replay: 1 });
+        const E = c.choices?.find(x => x.id === s2.done); if (E) all.push(...fmtLines(['>' + E.t, ...E.endLines], E.bg || c.bg));
+        return send(a, { t: 'msplay', ss: 2, no: c.ch, ti: c.t, bg: all[0]?.bg || c.bg, lines: all, replay: 1 });
       }
       if (m.op === 'adv') {
         if (s2.done) return toast(a, 'คุณจบซีซัน 2 แล้ว สามารถดูย้อนหลังได้ทุกบทครับ', '🌌');
@@ -8799,9 +8789,7 @@ function onMessage0(ws, raw) {
         const st = c.steps[s2.st];
         if (!st) return toast(a, 'เลือกฉากจบซีซัน 2 ด้านล่างได้เลย!', '🌅');
         if (st.k === 'choice') {
-          return send(a, { t: 'msplay', title: `ซีซัน 2 · บทที่ ${c.ch}: ${c.t}`, bg: st.bg || c.bg,
-            lines: [{ x: String(st.q || '').replace(/\{n\}/g, a.name), bg: st.bg || c.bg }],
-            s2opts: st.opts.map(o => ({ id: o.id, t: o.t })) });
+          return out(c, s2.st, st.bg || c.bg, fmtLines([st.q || ''], st.bg || c.bg), { s2opts: st.opts.map(o => ({ id: o.id, t: o.t })) });
         }
         if (st.k === 'go' && !isAdmin(a)) {
           const stObj = st.at && ST[st.at];
@@ -8817,11 +8805,9 @@ function onMessage0(ws, raw) {
           }
           if (!isAdmin(a)) addItem(a, st.item, -need);
         }
-        const L = fmtLines(st.lines, st.bg || c.bg);
-        const fin = advanceStep();
-        if (fin && fin.reward) L.push({ x: `🎁 จบบทที่ ${fin.ch} «${fin.t}»! รับ ${money(fin.reward.money)} + 💎${fin.reward.gems}`, sys: 1, bg: fin.bg });
+        const i = s2.st, F = finOf(advanceStep());
         a.sd = true; dirty = true; markMe(a);
-        return send(a, { t: 'msplay', title: `ซีซัน 2 · บทที่ ${c.ch}: ${c.t}`, bg: st.bg || c.bg, lines: L });
+        return out(c, i, st.bg || c.bg, fmtLines(st.lines, st.bg || c.bg), F);
       }
       if (m.op === 'pick') {
         if (s2.done) return;
@@ -8831,11 +8817,9 @@ function onMessage0(ws, raw) {
         s2.mem = (s2.mem || 0) + (o.mem || 0);
         s2.sac = (s2.sac || 0) + (o.sac || 0);
         s2.log.push([c.ch, o.t]);
-        const L = fmtLines(o.lines, o.bg || st.bg || c.bg);
-        const fin = advanceStep();
-        if (fin && fin.reward) L.push({ x: `🎁 จบบทที่ ${fin.ch} «${fin.t}»! รับ ${money(fin.reward.money)} + 💎${fin.reward.gems}`, sys: 1, bg: fin.bg });
+        const bg = o.bg || st.bg || c.bg, i = s2.st, F = finOf(advanceStep());
         a.sd = true; dirty = true; markMe(a);
-        return send(a, { t: 'msplay', title: `ซีซัน 2 · บทที่ ${c.ch}: ${c.t}`, bg: st.bg || c.bg, lines: L });
+        return out(c, i, bg, fmtLines(o.lines, bg), F);
       }
       if (m.op === 'choose' && !s2.done) {
         const lastIdx = MS.S2.length - 1, c = MS.S2[lastIdx];
@@ -8845,9 +8829,8 @@ function onMessage0(ws, raw) {
         earn(a, ch.reward.money); a.gems = (a.gems || 0) + ch.reward.gems; joy(a, 20);
         a.sd = true; dirty = true; markMe(a);
         feed(`🌌✨ ${a.name} จบเนื้อเรื่องหลักซีซัน 2 «เงาใต้เมือง · เสียงเรียกตอน 03:17» แล้ว!`);
-        const ebg = ch.bg || c.bg, L = fmtLines(ch.endLines, ebg);
-        L.push({ x: `🏆 รางวัลจบซีซัน 2: ${money(ch.reward.money)} + 💎${ch.reward.gems}`, sys: 1, bg: ebg });
-        send(a, { t: 'msplay', title: `ซีซัน 2 · บทสรุป: ${c.t}`, bg: ebg, lines: L });
+        const ebg = ch.bg || c.bg;
+        send(a, { t: 'msplay', ss: 2, no: c.ch, ti: c.t, bg: ebg, lines: [], end: { name: ch.t, tag: '', bg: ebg, lines: fmtLines(ch.endLines, ebg), pay: ch.reward.money, gems: ch.reward.gems, isNew: 1 } });
         return toast(a, `🌌 จบซีซัน 2 สำเร็จ! รับ ${money(ch.reward.money)} + 💎${ch.reward.gems}`, '🏆');
       }
       return;
@@ -8858,22 +8841,20 @@ function onMessage0(ws, raw) {
       if (!a.s2?.done && !isAdmin(a)) return toast(a, 'ต้องจบซีซัน 2 ก่อนถึงจะเริ่มซีซัน 3 ได้', '🌌', false);
       if (!cd(a, 's3', 600, true)) return;
       const s = a.s3 = S3.norm(a.s3), today = S3.dayNum(now());
-      const fmt = (arr, bg) => (arr || []).map(x => { const mm = String(x).match(/^@([a-z0-9_]+):(.*)$/i); return mm ? { s: mm[1], nm: msName(mm[1]), x: mm[2], bg } : { x: String(x), bg }; });
-      const title = c => `ซีซัน 3 · ${Number.isInteger(c.ch) ? `บทที่ ${c.ch}: ` : ''}${c.t}`;
+      const fmt = (arr, bg) => SC.say(arr, bg, msName), no = c => Number.isInteger(c.ch) ? c.ch : 0;   // 0 = an ordinary day between the chapters
       const save = () => { a.sd = true; dirty = true; markMe(a); };
-      const out = (c, st, L, x) => send(a, { t: 'msplay', s3: 1, title: title(c), bg: st?.bg || c.bg, lines: L, ...x });
-      const finish = (c, L) => {   // after a step: pay a finished chapter, say if the next step plays straight on
+      const at = s.st, out = (c, st, L, x) => send(a, { t: 'msplay', ss: 3, s3: 1, no: no(c), ti: c.t, si: at, sn: c.steps.length, bg: L[0]?.bg || st?.bg || c.bg, lines: L, ...x });
+      const finish = c => {   // after a step: pay a finished chapter (a silent one says nothing), say if the next step plays straight on
         const fin = S3.advance(s, today);
-        if (fin) { earn(a, fin.reward.money); a.gems = (a.gems || 0) + fin.reward.gems; joy(a, 10); if (!fin.silent) L.push({ x: `🎁 จบ «${fin.t}» · รับ ${money(fin.reward.money)} + 💎${fin.reward.gems}`, sys: 1, bg: c.bg }); }
-        if (fin && S3.CH[s.ch]) L.push({ x: '🌙 บทต่อไปเปิดพรุ่งนี้', sys: 1, bg: c.bg });
+        if (fin) { earn(a, fin.reward.money); a.gems = (a.gems || 0) + fin.reward.gems; joy(a, 10); }
         save(); const nx = !fin && S3.step(s);
-        return { more: nx && ['scene', 'choice', 'mg', 'quiz'].includes(nx.k) ? 1 : 0 };
+        return { more: nx && ['scene', 'choice', 'mg', 'quiz'].includes(nx.k) ? 1 : 0, ...(fin && !fin.silent ? { fin: { ...SC.fin(no(fin), fin.t, fin.reward, S3.CH[s.ch]?.t), tmr: 1 } } : null) };
       };
       if (m.op === 'letter') {
         const who = String(m.who || ''), Lt = Object.prototype.hasOwnProperty.call(S3.LETTER, who) ? S3.LETTER[who] : null;
         if (!Lt || (!S3.letterReady(s, who, today) && !(isAdmin(a) && s.dead[who] != null))) return;
         s.lt[who] = 1; save();
-        return send(a, { t: 'msplay', s3: 1, title: `💌 ${Lt.t}`, bg: Lt.bg, lines: fmt(Lt.lines, Lt.bg) });
+        return send(a, { t: 'msplay', ss: 3, s3: 1, letter: who, nm: msName(who), ti: Lt.t, bg: Lt.bg, lines: fmt(Lt.lines, Lt.bg) });
       }
       if (m.op === 'replay') {   // replay a finished chapter: the choices you picked (by flag) or the first one
         const ci = Math.floor(+m.i), rc = S3.CH[ci];
@@ -8882,10 +8863,10 @@ function onMessage0(ws, raw) {
         for (const st0 of rc.steps) {
           if (st0.if && !S3.ok(st0.if, s.f) && ci < s.ch) continue;
           const bg = st0.bg || rc.bg; L.push(...fmt(st0.lines, bg));
-          if (st0.k === 'choice') { const o = st0.opts.find(x => x.f && s.f[x.f]) || st0.opts[0]; L.push(...fmt(o.lines, bg)); }
+          if (st0.k === 'choice') { const o = st0.opts.find(x => x.f && s.f[x.f]) || st0.opts[0]; L.push(...fmt([st0.q || '', '>' + o.t, ...o.lines], bg)); }
           if (st0.k === 'mg' && st0.mg !== 'breath') L.push(...fmt((s.mg[ci] || 0) >= 3 ? st0.win : st0.lose, bg));
         }
-        return send(a, { t: 'msplay', s3: 1, title: `ดูย้อนหลัง · ${title(rc)}`, bg: rc.bg, lines: L, replay: 1 });
+        return send(a, { t: 'msplay', ss: 3, s3: 1, no: no(rc), ti: rc.t, bg: L[0]?.bg || rc.bg, lines: L, replay: 1 });
       }
       const c = S3.CH[s.ch];
       if (!c) return toast(a, 'จบซีซัน 3 ภาคแรกแล้ว บทต่อไปกำลังมา 🎫', '🎫');
@@ -8893,20 +8874,16 @@ function onMessage0(ws, raw) {
       const st = S3.step(s); if (!st) return;
       if (m.op === 'pick') {
         const o = S3.pick(s, String(m.id || '')); if (!o) return;
-        const L = fmt(o.lines, st.bg || c.bg);
-        return out(c, st, L, finish(c, L));
+        return out(c, st, fmt(o.lines, o.bg || st.bg || c.bg), finish(c));
       }
       if (m.op === 'mg') {
         if (st.k !== 'mg') return;
         const n = S3.stars(m.n); s.mg[s.ch] = Math.max(s.mg[s.ch] || 0, n);
-        const L = fmt(n >= 3 ? st.win : st.lose, st.bg || c.bg);
-        if (st.mg !== 'breath') L.push({ x: n >= 3 ? '⭐⭐⭐ ปลดบทพูดลับ' : `${'⭐'.repeat(n) || '☆'} (ได้ 3 ดาวจะเห็นมากกว่านี้)`, sys: 1, bg: st.bg || c.bg });
-        return out(c, st, L, finish(c, L));
+        return out(c, st, fmt(n >= 3 ? st.win : st.lose, st.bg || c.bg), finish(c));   // (the page shows the stars at the end of its game)
       }
       if (m.op === 'quiz') {   // the answers stay in the player's browser: the server only hears "done"
         if (st.k !== 'quiz') return;
-        const L = [{ x: 'ตาเฉยพับกระดาษแผ่นเล็กใส่กระเป๋าเสื้อ โดยไม่อ่าน', bg: c.bg }];
-        return out(c, st, L, finish(c, L));
+        return out(c, st, fmt(['ตาเฉยพับกระดาษแผ่นเล็กใส่กระเป๋าเสื้อ โดยไม่อ่าน'], st.bg || c.bg), finish(c));
       }
       if (m.op !== 'adv') return;
       if (st.k === 'go' && !isAdmin(a)) {
@@ -8918,14 +8895,13 @@ function onMessage0(ws, raw) {
         if (s.sb == null) { s.sb = cur; save(); return out(c, st, fmt(st.lines, st.bg || c.bg)); }
         if (cur - s.sb < st.n && !isAdmin(a)) return toast(a, `${st.label} (${cur - s.sb}/${st.n})`, '📋', false);
         toast(a, `✅ ${st.label}`, '📋');
-        const L = []; const x = finish(c, L);
-        return L.length ? out(c, st, L, x) : x.more ? out(c, st, [{ x: '...', bg: c.bg }], x) : null;
+        const x = finish(c); return x.fin || x.more ? out(c, st, [], x) : null;   // nothing to say: straight on to what comes next
       }
       const L = fmt(st.lines, st.bg || c.bg);
-      if (st.k === 'choice') return out(c, st, [...L, { x: String(st.q || ''), bg: st.bg || c.bg }], { s3opts: st.opts.map(o => ({ id: o.id, t: o.t.replace(/\{n\}/g, a.name) })) });
+      if (st.k === 'choice') return out(c, st, [...L, ...fmt([st.q || ''], st.bg || c.bg)], { s3opts: st.opts.map(o => ({ id: o.id, t: o.t })) });
       if (st.k === 'quiz') return out(c, st, L, { s3quiz: 1 });
       if (st.k === 'mg') return out(c, st, L, { s3mg: st.mg });
-      return out(c, st, L, finish(c, L));
+      return out(c, st, L, finish(c));
     }
     case 'treat': {                          // 👑 High-priced Town-Wide Treat (Gems 💎)
       if (a.guest) return toast(a, 'สมัครบัญชีจริงก่อนถึงจะเลี้ยงคนทั้งเมืองได้', '👑', false);
@@ -9006,7 +8982,7 @@ function onMessage0(ws, raw) {
         if (rift && rift.on) return toast(a, 'อีเวนต์รอยแยก 03:17 กำลังทำงานอยู่แล้ว!', '🌑', false);
         riftStart(a.name);
         for (const o of online.values()) {
-          send(o, { t: 'msplay', title: '🌑 อีเวนต์ร่วมมือทั้งเมือง · เงา 03:17 บุกน้ำพุ!', bg: 's2_rift_boss',
+          send(o, { t: 'msplay', ev: 1, ti: 'เงา 03:17 บุกน้ำพุ!', bg: 's2_rift_boss',
             lines: [
               { x: 'ท้องฟ้าเหนือเมือง Lifetown มืดลงฉับพลัน! นาฬิกาเหนือลานน้ำพุกลางเมืองหยุดนิ่งที่ <b>03:17</b>...', bg: 's2_rift_boss' },
               { x: 'รอยแยกมิติสีม่วงทองเปิดออกกลางน้ำพุ! ชาวเมืองทุกคนรีบเดินไปที่ <b>ลานน้ำพุกลางเมือง</b> แล้วกด <b>✨ ส่งแสงปิดรอยแยก</b> ร่วมแรงกันภายใน 10 นาที!', bg: 's2_rift_boss' }

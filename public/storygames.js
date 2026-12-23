@@ -1,0 +1,139 @@
+'use strict';
+/* 🎫 season 3's seven questions and six small games, played on the stage of storyscene.js: the last picture stays behind them, darker (23 Dec; before: a flat dark box).
+   (part of game.js: the server puts this file back at its `//#part storygames.js` line, inside game.js's wrapper)
+   The rules did not change: 0–3 stars only open extra lines and never stop the story; the answers stay in this browser (localStorage lt_s3q), the server only hears "done".
+   Pictures are drawn here as SVG. Look = the "🎬 Story scenes" block at the end of style.css. Try one: __lt.s3Mg('heart' | 'dough' | 'star' | 'match' | 'pull' | 'breath') */
+const S3Q_FB = { 1: 'ใครสักคน', 2: 'ใครสักคน', 3: '(ซองเปล่า... ไม่มีคำไหนเขียนไว้)', 5: 'ใครสักคน', 7: 'พรุ่งนี้' };
+function s3ans() { try { return JSON.parse(localStorage.getItem('lt_s3q') || '{}') || {}; } catch { return {}; } }
+function s3q(i) { return String(s3ans()[i] || '').trim() || S3Q_FB[i] || ''; }
+// 🚌 ตาเฉย asks, on the bus: his ticket, your answer under it
+function s3Quiz() {
+  const Q = G.s3.q, ans = s3ans(), sc = msQ, ln = ssE('.ssLn'), op = ssE('.ssOp'), g = sc.game = { skip() { }, tap: null, key: null }; let i = 0;
+  $('#msCut').classList.add('quiz');
+  const keep = () => { try { localStorage.setItem('lt_s3q', JSON.stringify(ans)); } catch { } };
+  const none = v => /^(ไม่มี|ไม่มีใคร|ไม่มีเลย|ไม่มีสักคน|ไม่มีอะไร|nobody|noone|none|no)$/i.test(v.replace(/\s|\.|!/g, ''));
+  const done = () => { $('#msCut').classList.remove('quiz'); sc.game = null; ssGo({ t: 's3', op: 'quiz' }); };
+  const say = (l, then) => { ln.innerHTML = ssCard(l); op.innerHTML = ''; g.key = null; $('#msCut').classList.remove('ask'); ssView(l); g.tap = () => sc.typed ? !then && next() : sc.done(); ssType(ln.querySelector('p'), ssWord(l), then); };
+  let next = () => ask();
+  // answered "nobody": ป้าสมใจ knocks on the window, and the helpline stands there until you go on
+  const care = () => {
+    const c = G.s3.care; next = () => { }; say({ s: 'somjai', x: c.slice(1, 3).map(l => tr(l)).join(' ') }, () => {
+      $('#msCut').classList.add('ask'); op.innerHTML = `<p class="sgNote">${esc(tr(c[0]))}</p><a class="sgTel" href="tel:1323">${esc(tr(c[3]))}</a><button type="button" class="ssO" data-n>ขอบคุณนะ</button>`; op.querySelector('[data-n]').onclick = () => { FX.play('click'); next = ask; ask(); };
+    });
+  };
+  function ask() {
+    if (i >= Q.length) return done();
+    const q = Q[i]; next = ask; ssWay(Q.length, i / Q.length); ssE('.ssHd b').textContent = `คำถามที่ ${i + 1} จาก ${Q.length}`;
+    const go = (v, reply, after) => { ans[i + 1] = v; keep(); i++; document.activeElement?.blur?.(); next = after ? care : ask; FX.play('page'); say({ s: 'choei', x: reply }); };
+    say({ s: 'choei', x: q.q }, () => {
+      $('#msCut').classList.add('ask');
+      op.innerHTML = (q.opts ? q.opts.map((o, k) => `<button type="button" class="ssO" style="--d:${k}" data-o="${k}">${esc(tr(o))}</button>`).join('')
+        : `<div class="sgIn">${q.long ? `<textarea maxlength="300" rows="3" placeholder="${esc(tr(q.ph || ''))}">${esc(ans[i + 1] || '')}</textarea>` : `<input type="text" maxlength="300" enterkeyhint="done" placeholder="${esc(tr(q.ph || ''))}" value="${esc(ans[i + 1] || '')}">`}<button type="button" class="ssO" data-ok>ตอบ</button></div><p class="sgNote">คำตอบอยู่ในเครื่องของคุณเท่านั้น ไม่มีใครเห็น</p>`)
+        + `<div class="sgSk"><button type="button" class="ssNo" data-sk>ข้ามข้อนี้</button>${i ? '' : '<button type="button" class="ssNo" data-sm>ใช้คำตอบตัวอย่างทั้งหมด</button>'}</div>`;
+      const f = op.querySelector('input,textarea'), ok = () => { const v = f.value.trim(); if (!v) return f.focus(); if (none(v)) go('', q.none || '(ตาเฉยเงียบไป แล้วหันมามองคุณนานกว่าทุกครั้ง)', q.care); else go(v, q.r); };
+      op.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { FX.play('snap'); go(q.opts[+b.dataset.o], q.rs[+b.dataset.o]); });
+      if (f) { op.querySelector('[data-ok]').onclick = ok; f.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter' && !q.long && !e.isComposing) { e.preventDefault(); ok(); } }; }
+      op.querySelector('[data-sk]').onclick = g.skip = () => go('', q.none || (q.opts ? '...' : q.r));
+      op.querySelector('[data-sm]')?.addEventListener('click', () => { G.s3.sample.forEach((v, k) => ans[k + 1] = v); keep(); done(); });
+    });
+    g.skip = () => sc.done();
+  }
+  ask();
+}
+// ---- the small games
+const sgSvg = (b, v = '0 0 100 100') => `<svg viewBox="${v}" aria-hidden="true">${b}</svg>`;
+const SG_STAR = 'M50 6 62.6 35.4 94.5 38.3 70.4 59.4 77.5 90.6 50 74.2 22.5 90.6 29.6 59.4 5.5 38.3 37.4 35.4Z';
+const SG_ART = {
+  heart: sgSvg('<path d="M50 90C22 68 7 52 7 33 7 18 18 8 31 8c8 0 15 4 19 11 4-7 11-11 19-11 13 0 24 10 24 25 0 19-15 35-43 57Z" fill="#e0476b" stroke="#7d1734" stroke-width="4"/><path d="M20 33c0-8 5-13 12-13" fill="none" stroke="#ffd3dc" stroke-width="6" stroke-linecap="round"/>'),
+  dough: sgSvg('<path d="M12 56c0-22 17-36 39-36 21 0 37 14 37 34 0 18-16 28-38 28S12 74 12 56Z" fill="#f7e6c4" stroke="#9b7440" stroke-width="4"/><path d="M27 46c5-9 14-13 23-13" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M38 62c7 6 19 6 27 0" fill="none" stroke="#d9bd8a" stroke-width="4" stroke-linecap="round"/><g fill="#d9bd8a"><circle cx="66" cy="42" r="2.4"/><circle cx="73" cy="52" r="1.8"/><circle cx="32" cy="58" r="2"/></g>'),
+  star: sgSvg(`<path d="${SG_STAR}" fill="#ffd45e" stroke="#a86a12" stroke-width="4" stroke-linejoin="round"/><path d="M50 6V52M50 52 94.5 38.3M50 52 77.5 90.6M50 52 22.5 90.6M50 52 5.5 38.3" stroke="#e0a52e" stroke-width="2.5"/>`),
+  // the keepsakes to pair up: ลูกชุบ, a fishing rod, a paper star, ticket 99
+  sweet: sgSvg('<path d="M50 22c3-9 10-13 18-13-2 8-8 13-18 13Z" fill="#4f9a45" stroke="#27642b" stroke-width="3"/><path d="M50 22c22-4 34 10 34 28 0 22-16 40-34 40S16 72 16 50c0-18 12-32 34-28Z" fill="#ef7d4d" stroke="#8c3416" stroke-width="4"/><path d="M28 46c1-9 6-14 13-15" fill="none" stroke="#ffd9bf" stroke-width="6" stroke-linecap="round"/>'),
+  rod: sgSvg('<path d="M16 90 72 14" stroke="#8a5a2c" stroke-width="7" stroke-linecap="round"/><path d="M72 14c10 10 13 30 10 50" fill="none" stroke="#5b6f86" stroke-width="3"/><circle cx="82" cy="70" r="9" fill="#e2483d" stroke="#7c1c16" stroke-width="3"/><path d="M73.500 69.500h17a8.600 8.600 0 0 1-17 0Z" fill="#fff"/><circle cx="33" cy="74" r="8" fill="#d8b04a" stroke="#6e4a12" stroke-width="3"/>'),
+  ticket: sgSvg('<path d="M8 28h84v14a8 8 0 0 0 0 16v14H8V58a8 8 0 0 0 0-16Z" fill="#f3dfae" stroke="#7a5a2a" stroke-width="4"/><path d="M66 30v42" stroke="#a37d42" stroke-width="3" stroke-dasharray="5 5"/><text x="36" y="60" font-size="27" font-weight="800" text-anchor="middle" fill="#8a2f3e" font-family="inherit">99</text>'),
+  back: sgSvg('<path d="M50 24 75 50 50 76 25 50Z" fill="none" stroke="#e8c987" stroke-width="3"/><circle cx="50" cy="50" r="8" fill="#e8c987"/>'),
+  arrow: sgSvg('<path d="M58 16 24 50l34 34V64h22V36H58Z" fill="currentColor" stroke-linejoin="round"/>'),
+};
+const SG = {
+  heart: { t: 'แตะตอนวงแสงทับหัวใจพอดี', f: g => sgBeat(g, 1100, () => 'ตึก') },
+  dough: { t: 'แตะตอนวงแสงทับแป้งพอดี ตามที่ป้านับ', f: g => sgBeat(g, 1300, i => ['หนึ่ง', 'สอง', 'สาม'][i % 3]) },
+  star: { t: 'แตะจุดตามเลข พับดาวให้ทัน 12 วินาที', f: sgStar },
+  match: { t: 'จับคู่ของที่ระลึกให้ครบใน 40 วินาที', f: sgMatch },
+  pull: { t: 'กดลูกศรตามที่ขึ้นให้ทัน', f: sgPull, quick: 1 },          // in the middle of the storm: no card with stars afterwards, the scene runs on
+  breath: { t: 'กดค้างไว้ = หายใจเข้า ปล่อย = หายใจออก', f: sgBreath, quick: 1 },
+};
+const sgStars = n => `<div class="sgStars">${[1, 2, 3].map(i => `<i class="${i <= n ? 'on' : ''}" style="--d:${i}">${SG_ART.star}</i>`).join('')}</div>`;
+// each ends with 0–3 stars sent to the server
+function s3Mg(id) {
+  const M = SG[id]; if (!M) return; if (!msQ) return msShow({ ss: 3, bg: 's3_dough', lines: [], s3mg: id });
+  const sc = msQ, ov = $('#msCut'); let raf = 0, tm = 0, over = 0; const off = () => over || msQ !== sc || sc.game !== g;   // the scene moved on: a game never outlives it
+  ssE('.ssLn').innerHTML = ssE('.ssOp').innerHTML = ''; ov.classList.remove('ask'); ov.classList.add('tick', 'play');
+  const T = ssE('.ssTk'); T.className = 'ssTk play g-' + id; T.innerHTML = `<b class="sgT">${M.t}</b><div class="sgB"></div><div class="sgF"><div class="sgDots"></div><p></p></div>`;
+  const send3 = n => { ov.classList.remove('play'); sc.game = null; ssGo({ t: 's3', op: 'mg', n }); };
+  const stop = () => { over = 1; cancelAnimationFrame(raf); clearInterval(tm); g.key = g.tap = null; T.onpointerdown = T.onpointerup = T.onpointerleave = null; };
+  const g = sc.game = {
+    el: T.querySelector('.sgB'), pad: T, tap: null, key: null, get over() { return off(); }, quit: () => stop(), skip() { if (!over) { stop(); send3(0); } },
+    dots(n) { T.querySelector('.sgDots').innerHTML = '<i></i>'.repeat(n); }, dot(i, ok) { T.querySelectorAll('.sgDots i')[i]?.classList.add(ok ? 'on' : 'no'); }, say(x) { const p = T.querySelector('.sgF p'); if (p) p.textContent = x; },
+    loop(f) { const go = t => { if (off()) return; f(t); if (!off()) raf = requestAnimationFrame(go); }; raf = requestAnimationFrame(go); },
+    clock(sec, out) { const D = T.querySelector('.sgDots'), t0 = performance.now(); D.innerHTML = '<s><u></u></s>'; D.querySelector('u').style.animation = `sgRun ${sec}s linear forwards`; tm = setInterval(() => { if (off()) clearInterval(tm); else if (performance.now() - t0 >= sec * 1000) out(); }, 200); },
+    end(n) {
+      if (off()) return; stop(); FX.play(id === 'breath' ? 'sleep' : n >= 3 ? 'levelup' : n ? 'chime' : 'click');
+      if (id === 'breath') return send3(n);
+      if (M.quick) { g.say(''); T.querySelector('.sgB').innerHTML = sgStars(n); g.skip = () => send3(n); return setTimeout(() => { if (msQ === sc && sc.game === g) send3(n); }, 1100); }
+      T.innerHTML = `${sgStars(n)}<p class="ssNe">${n >= 3 ? 'ปลดบทพูดลับแล้ว' : 'ได้ 3 ดาว จะได้ฟังบทพูดลับ'}</p>`; g.skip = () => send3(n);
+      ssBtn(n >= 3 ? [['ไปต่อ', 'pri']] : [['ไปต่อ', 'pri'], ['ลองอีกครั้ง']], [() => send3(n), () => s3Mg(id)]);
+    },
+  };
+  g.say(''); M.f(g);
+}
+// a ring closes on the heart (the dough): tap when it lands (±220 ms). 8 beats; 7 / 5 / 3 hits = 3 / 2 / 1 stars
+function sgBeat(g, P, word) {
+  const N = 8; g.el.innerHTML = `<i class="sgRing to"></i><i class="sgRing"></i><b class="sgHit">${SG_ART[P > 1200 ? 'dough' : 'heart']}</b>`; g.dots(N);
+  const R = g.el.children[1], H = g.el.lastElementChild; let beat = 0, hits = 0, hit = 0, t0 = performance.now() + 600;
+  const next = () => { g.dot(beat, hit); beat++; if (beat >= N) return g.end(hits >= 7 ? 3 : hits >= 5 ? 2 : hits >= 3 ? 1 : 0); t0 = performance.now() + 250; hit = 0; };
+  const tap = () => { const d = performance.now() - (t0 + P); if (hit || d < -220 || d > 220) return; hit = 1; hits++; FX.play('ding'); navigator.vibrate?.(14); H.classList.remove('hit'); void H.offsetWidth; H.classList.add('hit'); g.say(tr(word(beat))); };
+  g.pad.onpointerdown = tap; g.key = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!e.repeat) tap(); } };
+  g.loop(() => { const k = (performance.now() - t0) / P; R.style.transform = `scale(${Math.max(1, 3 - 2 * Math.max(0, k)).toFixed(3)})`; R.style.opacity = k < 0 || hit ? 0 : 1; if (k > 1.25) { if (!hit) g.say('...'); next(); } });
+}
+// fold the paper star: tap the six dots in order, a crease follows your finger. No miss / up to 2 / more = 3 / 2 / 1 stars
+function sgStar(g) {
+  const N = 6, cell = [0, 1, 2, 3, 4, 5].sort(() => Math.random() - .5), at = cell.map(c => [11 + (c % 3) * 32 + Math.random() * 12, 14 + Math.floor(c / 3) * 48 + Math.random() * 20]); let n = 1, miss = 0;   // 3 × 2 cells, a little jitter, never overlapping
+  g.el.innerHTML = `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="" vector-effect="non-scaling-stroke"/></svg>` + at.map(([x, y], k) => `<button type="button" class="sgDot" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%">${k + 1}</button>`).join('');
+  const L = g.el.querySelector('polyline'), D = [...g.el.querySelectorAll('.sgDot')]; D[0].classList.add('nx');
+  const tap = k => { if (g.over || k < n - 1) return; if (k !== n - 1) { miss++; FX.play('click'); D[k].classList.remove('no'); void D[k].offsetWidth; D[k].classList.add('no'); return; } FX.play('ding'); D[k].classList.remove('nx'); D[k].classList.add('on'); L.setAttribute('points', at.slice(0, n).map(p => p.join()).join(' ')); D[n]?.classList.add('nx'); if (++n > N) g.end(!miss ? 3 : miss <= 2 ? 2 : 1); };
+  D.forEach((b, k) => b.onpointerdown = () => tap(k)); g.key = e => { if (/^[1-6]$/.test(e.key)) tap(e.key - 1); }; g.clock(12, () => g.end(0));
+}
+// pair up the keepsakes before the town forgets them. 4 / 8 / more misses = 3 / 2 / 1 stars; out of time with 2 pairs = 1
+function sgMatch(g) {
+  const K = ['sweet', 'rod', 'star', 'ticket'], deck = [...K, ...K].sort(() => Math.random() - .5); let open = [], got = 0, miss = 0, busy = 0;
+  g.el.innerHTML = deck.map((k, i) => `<button type="button" class="sgCard" style="--d:${i}" aria-label="การ์ดใบที่ ${i + 1}"><i>${SG_ART.back}</i><i>${SG_ART[k]}</i></button>`).join('');
+  g.el.querySelectorAll('.sgCard').forEach((b, i) => b.onclick = () => {
+    if (busy || g.over || b.classList.contains('up')) return; b.classList.add('up'); open.push([b, deck[i]]); FX.play('page'); if (open.length < 2) return;
+    const [[x, a], [y, c]] = open; open = [];
+    if (a === c) { got++; setTimeout(() => { FX.play('ding'); x.classList.add('ok'); y.classList.add('ok'); if (got === K.length) setTimeout(() => g.end(miss <= 4 ? 3 : miss <= 8 ? 2 : 1), 420); }, 240); }
+    else { miss++; busy = 1; setTimeout(() => { x.classList.remove('up'); y.classList.remove('up'); busy = 0; }, 720); }
+  });
+  g.clock(40, () => g.end(got >= 2 ? 1 : 0));
+}
+// hold on to the bridge: the arrow shown, faster and faster (12 times). 11 / 8 / 5 right = 3 / 2 / 1 stars
+function sgPull(g) {
+  const N = 12; g.el.innerHTML = `<b class="sgArr">${SG_ART.arrow}<u></u></b><div class="sgLR"><button type="button" aria-label="ซ้าย">${SG_ART.arrow}</button><button type="button" class="r" aria-label="ขวา">${SG_ART.arrow}</button></div>`; g.dots(N);
+  const A = g.el.firstElementChild, U = A.querySelector('u'), B = [...g.el.querySelectorAll('.sgLR button')]; let k = 0, hits = 0, want = 0, t0 = 0, shut = 1;
+  const show = () => { if (g.over) return; if (k >= N) return g.end(hits >= 11 ? 3 : hits >= 8 ? 2 : hits >= 5 ? 1 : 0); want = Math.random() < .5 ? 0 : 1; A.className = 'sgArr' + (want ? ' r' : ''); U.style.animation = 'none'; void U.offsetWidth; U.style.animation = `sgRun ${1100 - k * 40}ms linear forwards`; t0 = performance.now(); shut = 0; };
+  const res = ok => { shut = 1; g.dot(k, ok); k++; if (ok) { hits++; FX.play('ding'); } else { FX.play('click'); navigator.vibrate?.(30); } A.classList.add(ok ? 'ok' : 'no'); setTimeout(show, 140); };
+  const press = d => { if (!shut && !g.over) res(d === want); };
+  B.forEach((b, d) => b.onpointerdown = () => press(d)); g.key = e => { if (e.key === 'ArrowLeft') press(0); if (e.key === 'ArrowRight') press(1); };
+  setTimeout(show, 500); g.loop(() => { if (!shut && performance.now() - t0 > 1100 - k * 40) res(false); });
+}
+// after the storm: breathe. In while you hold (4 s), out when you let go (6 s), three times; nothing to win
+function sgBreath(g) {
+  const IN = 'กดค้างไว้ แล้วหายใจเข้า', OUT = 'ปล่อย แล้วหายใจออกช้า ๆ'; g.el.innerHTML = '<i class="sgAir"></i><i class="sgAir b"></i>'; g.dots(3); g.say(IN);
+  const [C, D] = g.el.children; let hold = 0, ph = 0, p = 0, round = 0, last = performance.now();
+  const up = () => { hold = 0; }; g.pad.onpointerdown = () => { hold = 1; }; g.pad.onpointerup = g.pad.onpointerleave = up; g.key = e => { if (e.key === ' ') { e.preventDefault(); hold = 1; addEventListener('keyup', up, { once: true }); } };
+  g.loop(t => {
+    const dt = Math.min(.1, Math.max(0, (t - last) / 1000)); last = t;
+    if (!ph && hold) { p += dt / 4; if (p >= 1) { ph = 1; p = 1; g.say(OUT); } }
+    if (ph && !hold) { p -= dt / 6; if (p <= 0) { p = 0; ph = 0; g.dot(round, 1); round++; if (round >= 3) return g.end(3); g.say(IN); } }
+    const s = .5 - Math.cos(p * Math.PI) / 2; C.style.transform = `scale(${(1 + s * 1.7).toFixed(3)})`; D.style.transform = `scale(${(1 + s * 2.3).toFixed(3)})`;
+  });
+}

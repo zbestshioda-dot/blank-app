@@ -209,8 +209,7 @@ function handle(m) {
     case 'moment': msShow({ title: m.title, side: 1, lines: m.lines }); FX.play('chime'); break;   // ☔🌌 server/moments.js
     case 'folklove': loveScene(m); break;
     case 'ms': MSV = m; msHud(); if (panel?.kind === 'ms' || panel?.kind === 'lbook') refreshPanel(true); break;
-    case 'mscut': msCut(m); break;
-    case 'msplay': FX.play('chime'); msShow({ title: m.title, bg: m.bg, lines: m.lines || [], s2opts: m.s2opts, s2: !m.s3, s3: m.s3, s3opts: m.s3opts, s3quiz: m.s3quiz, s3mg: m.s3mg, more: m.more, replay: m.replay }); break;
+    case 'mscut': case 'msplay': msShow(m); break;   // 🎬 a story scene (public/storyscene.js, shapes: server/storyscene.js)
     case 'proj': PROJ = m; if (panel?.kind === 'proj') refreshPanel(true); break;
     case 'tiles': for (const [x, y, c] of m.set || []) { const r = G.map.tiles[y]; if (r) G.map.tiles[y] = r.slice(0, x) + c + r.slice(x + 1); } clearGroundCache(); GAT.clear(); PCACHE.clear(); buildMini(); break;   // 🏗️ the map changed (a town project was built)
     case 'storylog': STORYLOG = m; if (panel?.kind === 'storylog') refreshPanel(true); break;

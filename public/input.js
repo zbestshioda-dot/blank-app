@@ -32,6 +32,7 @@ addEventListener('keydown', e => {
     if (K(e) !== 'Enter' || !catchDialog.contains(e.target)) e.preventDefault();
     return;
   }
+  if (msQ) return ssKey(e);   // 🎬 a story scene is open: keys go on / choose / skip, nothing walks or opens behind it
   { const g = $('#miniG'), k = /^(?:Digit|Numpad)([123])$/.exec(e.code || '')?.[1] || K(e); if (g?._key && (e.repeat && /^(e| |Enter|[123]|Escape)$/.test(k) || g._key(k))) return e.preventDefault(); }   // ⚡ a job's mini-game is open: its keys go there, the walking keys still walk
   keys[K(e).toLowerCase()] = true;
   if (!G) return;
