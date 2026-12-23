@@ -63,6 +63,7 @@ const EER = require('./eerie');
 const NX = require('./nextgoal');   // 🪧 three signs: a newcomer picks the next goal (client: public/nextgoal.js)
 const OB = require('./onboard');   // 🎓 new-player onboarding: 5 goals, HUD opens step by step (client: public/onboard.js)
 const COACH = require('./coach');   // 🧭 new starter coach: hospital wake-up, saved step (steps on the phone: public/coach.js)   // 🌙 eerie easter eggs (rules + texts)
+const CTC = require('./contacts');   // 📇 phone contacts
 const LB = require('./lbook'), SHL = require('./sherlock'), SHD = require('./shadow');   // 📖 Life Book: collection counts + 💎 for completing one   // 🥚 13 hidden Easter eggs
 const HM = require('./homes');
 const NBM = require('./newbie');
@@ -3455,7 +3456,8 @@ const PLOT_AREAS = D.HOUSE_PRICES.map((_, i) => new Set([...D.ROOMS.filter(r => 
 const plotByArea = new Map();
 PLOT_AREAS.forEach((areas, i) => { for (const id of areas) plotByArea.set(id, i); });
 const plotBusy = (i, but) => [...online.values()].some(o => o !== but && o.ws && PLOT_AREAS[i].has(areaId(o)));
-const friendOf = (o, a) => !!o && (o.contacts || []).some(c => c.p === a.phone);
+const friendOf = (o, a) => !!o && CTC.has(o, a.phone);
+const ctcSee = a => ({ find: p => byPhone.get(p), secret: isAdmin, away: o => hidden(o) || blocks(o, a), blocked: o => blocks(o, a), home: o => o.hown && o.house >= 0 && canVisit(a, o.house), doing: friendAct, wears: o => isAdmin(o) ? o.outfit || '' : outfitOf(o) });   // 📇 what a may see of a friend (server/contacts.js)
 const canVisit = (a, i) => !!houses[i] || isAdmin(a) && a.god?.doors;   // 🏡 every home is open to visitors (house contest)
 const inVillage = o => { const id = areaId(o); return id === 'housing' || PLOT_AREAS.some(S => S.has(id)); };
 // force: the player is in the village or going home: when every plot is taken, borrow one from an owner who is offline
@@ -6069,7 +6071,6 @@ function answerReq(a, m) {
 }
 
 // asking someone for their number: yes saves both numbers; two no's in a row = 10 minutes before you can ask them again
-const CONTACT_MAX = 100;   // phone contacts per player (was 30: full lists silently dropped exchanged numbers)
 function answerPhone(a, f, ok) {
   f.phoneAsk = f.phoneAsk || {};
   if (!ok) {
@@ -6078,9 +6079,9 @@ function answerPhone(a, f, ok) {
     return toast(f, n >= 2 ? `${a.name} ไม่ให้เบอร์อีกแล้ว — ขอคนนี้ได้อีกใน 10 นาที` : `${a.name} ไม่ให้เบอร์`, '🙅', false);
   }
   delete f.phoneAsk[a.login];
-  const add = (x, y) => { if (!(x.contacts || []).some(c => c.p === y.phone) && (x.contacts || []).length < CONTACT_MAX) x.contacts = [...(x.contacts || []), { p: y.phone, n: y.name }]; markMe(x); };
-  const full = [f, a].filter(x => (x.contacts || []).length >= CONTACT_MAX && !(x.contacts || []).some(c => c.p === (x === f ? a : f).phone));
-  if (full.length) { for (const x of [f, a]) toast(x, full.includes(x) ? `รายชื่อในมือถือคุณเต็มแล้ว (${CONTACT_MAX}) — ลบบางคนก่อนนะ` : `รายชื่อของอีกฝ่ายเต็มแล้ว แลกเบอร์ไม่สำเร็จ`, '📇', false); return; }
+  const add = (x, y) => { CTC.put(x, y); markMe(x); };
+  const full = [f, a].filter(x => CTC.full(x, (x === f ? a : f).phone));
+  if (full.length) { for (const x of [f, a]) toast(x, full.includes(x) ? `รายชื่อในมือถือคุณเต็มแล้ว (${CTC.MAX}) — ลบบางคนก่อนนะ` : `รายชื่อของอีกฝ่ายเต็มแล้ว แลกเบอร์ไม่สำเร็จ`, '📇', false); return; }
   add(f, a); add(a, f); nbEv(f, 'social'); nbEv(a, 'social'); lbNote(f, '📇', `แลกเบอร์กับ ${a.name} แล้ว · เป็นเพื่อนกันบน lifebook`); lbNote(a, '📇', `แลกเบอร์กับ ${f.name} แล้ว · เป็นเพื่อนกันบน lifebook`);
   toast(f, `${a.name} ให้เบอร์แล้ว 📇 ${a.phone} (บันทึกในรายชื่อให้แล้ว)`, '📱'); toast(a, `แลกเบอร์กับ ${f.name} แล้ว (บันทึกในรายชื่อให้แล้ว)`, '📱');
 }
@@ -6091,16 +6092,13 @@ function phoneAct(a, m) {
     if (!cd(a, 'cadd', 2000, true)) return;
     { const eg = EG.checkPhone(m.phone, a.phone, hourNow()); if (eg) { if (eg.hint) return toast(a, eg.hint, '📞', false); funEgg(a, eg.id, { name: a.name, job: D.CAREERS[a.career]?.name || 'ว่างงาน', money: money(a.money) }, true); return; } }
     const num = String(m.phone || '').replace(/\D/g, '');
-    const o = byPhone.get(num);
-    if (!o) return toast(a, 'ไม่พบเบอร์นี้', '📵', false);
-    if (o === a) return toast(a, 'นี่เบอร์ของคุณเอง', '📱', false);
-    if ((a.contacts || []).some(c => c.p === num)) return toast(a, `มี ${o.name} ในรายชื่อแล้ว`, '📇', false);
-    if ((a.contacts || []).length >= CONTACT_MAX) return toast(a, `รายชื่อเต็มแล้ว (${CONTACT_MAX})`, '📇', false);
-    a.contacts = [...(a.contacts || []), { p: num, n: o.name }]; markMe(a); lbNote(o, '📇', `${a.name} บันทึกเบอร์ของคุณแล้ว`);
-    return toast(a, `บันทึกเบอร์ ${o.name} แล้ว`, '📇');
+    const o = byPhone.get(num), r = CTC.add(a, num, o); if (r.err) return toast(a, ...r.err, false);
+    markMe(a); lbNote(o, '📇', `${a.name} บันทึกเบอร์ของคุณแล้ว`);
+    return toast(a, ...r.ok);
   }
-  if (m.t === 'contact_pin') { const c = (a.contacts || []).find(c => c.p === String(m.phone)); if (c) { c.fav = !c.fav; markMe(a); } return; }
-  if (m.t === 'contact_del') { a.contacts = (a.contacts || []).filter(c => c.p !== String(m.phone)); return markMe(a); }
+  if (m.t === 'contact_pin') return CTC.pin(a, String(m.phone)) ? markMe(a) : undefined;
+  if (m.t === 'contact_del') { CTC.del(a, String(m.phone)); return markMe(a); }
+  if (m.t === 'ctc') { if (cd(a, 'ctc', 1500, true)) send(a, { t: 'ctc', v: CTC.faces(a, ctcSee(a)) }); return; }
   if (m.t === 'call') {
     if (!cd(a, 'call', 10000)) return;
     if (a.down) return toast(a, 'คุณหมดสติอยู่ โทรไม่ได้', '📵', false);
@@ -7621,7 +7619,7 @@ function meView(a) {
     cook: a.cook ? { rid: a.cook.rid, hand: a.cook.hand, plated: a.cook.plated, until: a.cook.until, limit: a.cook.limit, comps: a.cook.comps.map(c => ({ ing: c.ing, ops: c.ops, k: c.k, at: c.at, t: c.t, prog: c.prog, ready: c.ready, burnt: c.burnt })) } : null,
     dogq: a.dogq ? { kind: a.dogq.kind || 'dog', stole: a.dogq.stole, dog: a.dogq.dog, name: a.dogq.name, owner: a.dogq.owner, x: a.dogq.x, y: a.dogq.y, t0: a.dogq.t0, until: a.dogq.until, hint: a.dogq.hint, hc: a.dogq.hc } : null, dogNext: a.dogNext || 0, thiefNext: a.thiefNext || 0, jgNext: a.jgNext || {},
     icu: a.mis?.kind === 'icu' && a.mis.game || null, icuNext: a.icuNext || 0,
-    friends: (a.contacts || []).map(c => { const o = byPhone.get(c.p); const on = !!(o && o.ws && !hidden(o) && !isAdmin(o) && !blocks(o, a)); return { p: c.p, fav: c.fav ? 1 : 0, n: o ? o.name : c.n, home: on && o.hown && o.house >= 0 && canVisit(a, o.house) ? 1 : 0, on, afk: on && !!o.afk, where: on ? friendAct(o) : '', lastOff: on ? 0 : (o && !isAdmin(o) ? (o.lastOff || 0) : 0) }; }),
+    friends: CTC.view(a, ctcSee(a)),
     happy: a.happy, umbc: a.umbc ?? -1, crook: CRIME.crookOf(a) ? 1 : 0, redeem: a.redeem ? 1 : 0, virtue: Math.max(-1000, Math.min(1000, Math.round(a.virtue || 0))), wanted: wantedOf(a), wantedAt: wantedOf(a) ? a.wantedT + ([...online.values()].some(o => o.career === 'police' && !inJail(o)) ? D.JAIL.npcMax : D.JAIL.npcAfter) : 0, wLock: godLock(a) ? 1 : 0, jail: inJail(a) ? { until: a.jail.until, s: a.jail.s, bail: bailCost(a) } : null, craving: a.craving, prayed: a.prayDay === dayKey() ? 1 : 0, bills: a.bills || [], utilOff: !!a.utilOff, home: holdsHome(a), date: D.dateAt(now()), month: D.monthIdx(now()),
     mailN: (a.mail || []).filter(x => !x.read).length, hasPic: a.pic ? 1 : 0, taxT: a.tax?.d === dayKey() ? { e: a.tax.e, paid: a.tax.paid } : null, fuelT: a.fuelDay?.d === dayKey() ? a.fuelDay.c : 0, econ: econView(),
     rank: a.career === 'none' ? null : (L => RANK.view(a.career, L, a.salD, dayKey(), rkOk(a, a.career, L)))(lvXp(a.career, a.xp[a.career] || 0)), arcEp: a.arcEp?.[a.career] || 0, fans: a.misFan?.[a.career] || 0, jobWait: jobCooldown(a), uniX: a.uniX || 0, uniOwed: UNI.owed(a, D.LICENSES), jobTip: a.career !== 'none' && !(a.stats?.jobDone) ? jobTip(a) : '', misAt: a.misNext || 0, cases: a.cases || [], tome: (a.tome || []).map(n => { const T = TM.TOMES[n]; return { n, name: T.name, clue: T.clue, code: T.code }; }), tomeF: tomeFirst, tomeOpen: TM.open(now()), tomeAt: tomeAt(a), case: detView(a), sh: a.sh?.cur ? { ...SHD.view(a.sh.cur, a.sh.until), letter: SHD.letter(a.sh.cur) } : null, shNext: a.sh?.next || 0, shN: a.sh?.n || 0, detAt: a.detNext || 0, stats: a.stats || {}, ach: a.ach || [], luxT: a.luxT || [], title: a.title || '', kings: kingsOf(a), kpick: a.kpick || '', myOrders, jobs,
@@ -9237,7 +9235,7 @@ function onMessage0(ws, raw) {
     case 'order': return placeOrder(a, m);
     case 'order_take': case 'order_drop': case 'order_deliver': case 'order_cancel': return riderAct(a, m);
     case 'taxi': return taxiCall(a, m);
-    case 'contact_add': case 'contact_del': case 'contact_pin': case 'call': case 'call_msg': case 'call_end': return phoneAct(a, m);
+    case 'ctc': case 'contact_add': case 'contact_del': case 'contact_pin': case 'call': case 'call_msg': case 'call_end': return phoneAct(a, m);
     case 'req': return request(a, m);
     case 'req_ans': return answerReq(a, m);
     case 'trade_offer': return tradeOffer(a, m);

@@ -202,6 +202,8 @@ const FN = {
     send({ t: 'gang', op: m.op, l: m.l, id: m.id, k: m.k, w: m.w });   // w: floor / wallpaper (gdstyle)
     if (m.op === 'req' || m.op === 'create') setTimeout(() => send({ t: 'gang', op: 'list' }), 400);
   },
+  ctcOpen(m) { panel.cx = panel.cx === m.p ? 0 : m.p; refreshPanel(true); },
+  ctcCopy(m) { const t = String(m.v), done = () => toast(`คัดลอกเบอร์ ${ctcNo(t)} แล้ว`, '📋'); if (navigator.clipboard?.writeText) navigator.clipboard.writeText(t).then(done, () => prompt('เบอร์', t)); else prompt('เบอร์', t); },
   delContact(m) { popup(`ลบ <b>${esc(m.n)}</b> ออกจากรายชื่อ?`, [['🗑️ ลบ', 'warn', () => send({ t: 'contact_del', phone: m.phone })], ['ยกเลิก', '', () => { }]], 10000); },
   eerOrder() { eerLakeOrder(); }, eerGhost() { FX.play('click'); closePanel(); },   // 🌙 eerie.js
   transitGo(m) { if (m.kind === 'bus' && eer317()) return toast('ที่นั่งเต็มแล้ว', '🪑', false); FX.play(m.kind === 'win' ? 'moto' : 'busbell'); send({ t: 'transit', from: m.from, to: m.to }); closePanel(); },

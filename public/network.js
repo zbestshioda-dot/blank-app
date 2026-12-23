@@ -228,6 +228,7 @@ function handle(m) {
     case 'adminroom': adminScene(m.desk); break;
     case 'hgqc': { FX.play('notice'); toast(`💬 ${m.name} (${m.room}): ${m.text}`, '👻'); const s0 = P.get(m.id); if (s0) { s0.bubble = m.text; s0.bt = performance.now() + 4500; } break; }
     case 'sleepfx': sleepFade(); break;
+    case 'ctc': ctcFaces(m); break;
     case 'eggbook': EGGBOOK = m; if (panel?.kind === 'eggbook' || panel?.kind === 'lbook') refreshPanel(true); break;
     case 'memlock': MEMLOCK = m; if (panel?.kind === 'memlock') refreshPanel(true); break;
     case 'hginv': popup(`👻 <b>${esc(m.from)}</b> ชวนคุณเข้าตี้บ้านผีสิง (ห้อง ${esc(m.code)} · ${m.n}/3)`, [['✅ เข้าตี้เลย', 'primary', () => send({ t: 'haunt', op: 'pjoin', code: m.code })], ['ปฏิเสธ', '', () => {}]], 25000, true); FX.play('giggle'); break;

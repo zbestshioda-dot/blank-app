@@ -303,6 +303,7 @@ const blockedAt = (x, y) => { const r = G.radius; return yardLocked(x, y) || hou
 //#part stockpanel.js
 //#part shadowletters.js
 //#part gang.js
+//#part contacts.js
 //#part wallpaper.js
 const AV = 'v131';   // atlas version: bump after any atlas rebuild (the texture atlas below uses it too, so phones never mix an old picture with a new map)
 //#part maptiles.js

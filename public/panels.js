@@ -462,7 +462,7 @@ function bindPanel(root) {
     if (cat === 'face') { g.clearRect(0, 0, c.width, c.height); drawCharTo(g, { g: me.gender, lk }, 36, 128, 118 / CH_REF, 'front', 0); }   // 😊 faces: the whole head, up close (sized for the new big-head body)
     else drawCharTo(g, { g: me.gender, lk }, 36, 92, 86 / CH_REF, 'front', 0);
   });
-  bindSpr(root); lbBind(root);
+  bindSpr(root); lbBind(root); ctcBind(root);
   root.querySelectorAll('[data-pet]').forEach(c => { const draw = () => { if (!PET_AT || !petGet()) return setTimeout(draw, 300); drawPetIcon(c, c.dataset.pet); }; draw(); });
   if (root.querySelector('canvas[data-pp]')) ppStart();
   root.querySelectorAll('[data-wing]').forEach(wingShow);
