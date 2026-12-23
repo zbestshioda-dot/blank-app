@@ -55,17 +55,18 @@ if ($('#lhBtn')) $('#lhBtn').onclick = () => {
   if ($('#lhBox')) return;
   const w = document.createElement('div'); w.id = 'lhBox';
   w.innerHTML = `<div class="lhCard box"><h3>ขอความช่วยเหลือ</h3>
-    <div class="lhKinds"><button type="button" data-k="pin" class="on">ลืม PIN</button><button type="button" data-k="login">เข้าเกมไม่ได้</button></div>
+    <div class="lhKinds authTabs"><button type="button" data-k="pin" class="on">ลืม PIN</button><button type="button" data-k="login">เข้าเกมไม่ได้</button></div>
     <small class="lhTip" id="lhTip"></small>
     <label class="fld"><i></i><input id="lhId" maxlength="16" placeholder="ID ของคุณ" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
-    <label class="fld lhC"><i></i><input id="lhContact" maxlength="80" placeholder="ติดต่อกลับทาง LINE / Facebook / อีเมล"></label>
-    <textarea id="lhText" maxlength="500" rows="3" placeholder="เล่าอาการ เช่น กดเข้าเมืองแล้วค้าง, ขึ้นข้อความอะไร"></textarea>
+    <label class="fld lhC"><i></i><input id="lhContact" maxlength="80" placeholder="LINE / เฟซ / อีเมล"></label>
+    <textarea id="lhText" maxlength="500" rows="3"></textarea>
     <div id="lhErr"></div>
     <a class="lhFb" href="https://www.facebook.com/share/g/197qjw65nT/" target="_blank" rel="noopener">หรือทักทีมงานในกลุ่ม Facebook</a>
     <div class="rowf"><button type="button" id="lhX" style="flex:1">ปิด</button><button type="button" class="primary" id="lhGo" style="flex:2">ส่งให้ทีมงาน</button></div></div>`;
   $('#login').appendChild(w);
   const tips = { pin: 'ถ้าเคยผูก Google ไว้ กดปุ่ม Google เข้าเกมได้เลย ถ้าไม่ได้ผูก ทีมงานจะตั้ง PIN ใหม่ให้แล้วติดต่อกลับ', login: 'ลองรีเฟรชหน้าเว็บหรือเปลี่ยนเน็ตก่อน ถ้ายังเข้าไม่ได้ เล่าอาการให้ทีมงานฟัง' };
-  let kind = 'pin'; const setK = k => { kind = k; w.querySelectorAll('.lhKinds button').forEach(b => b.classList.toggle('on', b.dataset.k === k)); $('#lhTip').textContent = tips[k]; };
+  const say = { pin: '(ไม่ใส่ก็ได้) ชื่อตัวละคร อาชีพ หรือเลเวลที่จำได้', login: 'เล่าอาการ เช่น กดเข้าเมืองแล้วค้าง, ขึ้นข้อความอะไร' };
+  let kind = 'pin'; const setK = k => { kind = k; $('#lhText').placeholder = say[k]; w.querySelectorAll('.lhKinds button').forEach(b => b.classList.toggle('on', b.dataset.k === k)); $('#lhTip').textContent = tips[k]; };
   w.querySelectorAll('.lhKinds button').forEach(b => b.onclick = () => setK(b.dataset.k)); setK('pin');
   $('#lhId').value = ($('#inName')?.value || '').trim();
   $('#lhX').onclick = () => w.remove(); w.onclick = e => { if (e.target === w) w.remove(); };
@@ -76,7 +77,7 @@ if ($('#lhBtn')) $('#lhBtn').onclick = () => {
       const j = await r.json().catch(() => ({}));
       if (!w.isConnected) return;
       if (!r.ok) { $('#lhErr').textContent = j.err || 'ส่งไม่สำเร็จ ลองใหม่อีกครั้ง'; go.disabled = false; return; }
-      w.querySelector('.lhCard').innerHTML = '<h3>ส่งแล้ว</h3><p>ทีมงานจะติดต่อกลับทางช่องทางที่ให้ไว้ เร็วๆ นี้</p><button type="button" class="primary" id="lhX2">ตกลง</button>';
+      w.querySelector('.lhCard').innerHTML = '<i class="lhOk"></i><h3>ส่งแล้ว</h3><p>ทีมงานจะติดต่อกลับทางช่องทางที่ให้ไว้ เร็วๆ นี้</p><button type="button" class="primary" id="lhX2">ตกลง</button>';
       $('#lhX2').onclick = () => w.remove();
     } catch { if (!w.isConnected) return; $('#lhErr').textContent = 'ส่งไม่สำเร็จ เช็กอินเทอร์เน็ตแล้วลองใหม่'; go.disabled = false; }
   };

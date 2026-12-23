@@ -1,18 +1,19 @@
 #!/usr/bin/env python3
 """🏡 login page pieces made from the art already in public/assets/login (22 Dec):
-  frame3.webp  frame2 (wood + bougainvillea) with cream paper instead of the salmon one, like every other window of the game
+  frame3.webp  tools/sheets/login_frame2.webp (wood + bougainvillea) with cream paper instead of the salmon one, like every other window of the game
   field2.webp  the wooden text field without its icon slot (PIN + PIN again share one row on the sign-up tab)
   gifts.webp   what a new player really gets, 3 icons in a row: log cabin, coin, tools (56 px each, shown at 24-28)
+  street_l_soft.webp, street_p_soft.webp   the dusk street out of focus and a bit darker, small: the loading screen's background (no blur filter while the phone is busy loading)
 Run: python3 tools/login_art.py"""
 import os
 from collections import deque
-from PIL import Image, ImageOps
+from PIL import Image, ImageEnhance, ImageFilter, ImageOps
 A = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public', 'assets')
 L = os.path.join(A, 'login')
 near = lambda p, q, t: all(abs(p[i] - q[i]) <= t for i in range(3))
 
 def frame():
-    im = Image.open(f'{L}/frame2.webp').convert('RGBA'); px = im.load(); W, H = im.size
+    im = Image.open(os.path.join(A, '..', '..', 'tools', 'sheets', 'login_frame2.webp')).convert('RGBA'); px = im.load(); W, H = im.size
     PAPER, RIM, CREAM, EDGE = (229, 181, 152), (207, 148, 115), (251, 240, 215), (231, 207, 166)
     def flood(start, tp, tr, box=(0, 0, W, H)):   # the sheet itself, then its darker rim (the wood has a dark outline, so it stops there)
         got = set(start); q = deque(got)
@@ -40,4 +41,9 @@ def gifts():
         im = Image.open(f'{A}/{p}').convert('RGBA'); im = im.crop(im.getbbox()); k = 52 / max(im.size); im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
         o.alpha_composite(im, (i * 56 + (56 - im.width) // 2, 54 - im.height))
     o.save(f'{L}/gifts.webp', quality=90, method=6); print('gifts', os.path.getsize(f'{L}/gifts.webp'), 'B')
-frame(); field(); gifts()
+
+def soft():
+    for n, blur, w in (('street_l', 4.5, 640), ('street_p', 6.5, 400)):
+        im = Image.open(f'{L}/{n}.webp').convert('RGB').filter(ImageFilter.GaussianBlur(blur))
+        ImageEnhance.Brightness(im).enhance(.85).resize((w, round(im.height * w / im.width)), Image.LANCZOS).save(f'{L}/{n}_soft.webp', quality=94, method=6); print(n + '_soft', os.path.getsize(f'{L}/{n}_soft.webp') // 1024, 'KB')
+frame(); field(); gifts(); soft()

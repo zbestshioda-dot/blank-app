@@ -1138,7 +1138,7 @@ kbd{display:inline-block;min-width:22px;padding:2px 6px;border-radius:6px;border
 .lfFoot .by{font-size:10.5px;opacity:.8}
 .howTo{position:fixed;inset:0;z-index:200;background:rgba(20,12,6,.6);display:flex;align-items:center;justify-content:center;padding:16px}
 .howCard{background:var(--paper3,#fbf1de);border:4px solid var(--wood,#8a5a2b);border-radius:16px;padding:14px 16px;max-width:340px;color:#3a2410;box-shadow:0 10px 30px rgba(0,0,0,.5)}
-.howCard h3{margin:0 0 6px}.howCard ol{margin:0 0 6px;padding-left:20px;line-height:1.5}.howCard small{display:block;color:#7a5a3a;margin-bottom:8px}.howCard button{width:100%}
+.howCard h3{margin:0 0 6px}.howCard ol{margin:0 0 6px;padding-left:20px;line-height:1.5}.howCard small{display:block;color:#7a5a3a;margin-bottom:8px}.howCard button{width:100%}.howCard .cpyLnk{margin:6px 0 8px}
 /* phone: support app */
 .phSup{text-align:center;padding:4px 2px}.phSup .big{font-size:40px;line-height:1.1}.phSup b{display:block;font-size:13px}.phSup>small{display:block;color:#7a5a3a;margin:4px 0 8px;font-size:10.5px;line-height:1.4}
 .qrBox{background:#fff;border:3px solid #c9a45a;border-radius:12px;padding:6px;margin:0 auto 8px;width:78%}
@@ -1178,44 +1178,15 @@ kbd{display:inline-block;min-width:22px;padding:2px 6px;border-radius:6px;border
 .siamsi .ssLuck { display: inline-block; color: #fff; border-radius: 99px; padding: 1px 12px; font-weight: 700; font-size: 13px; }
 .siamsi .ssText { margin-top: 6px; font-size: 13.5px; line-height: 1.45; background: #fff6dc; color: #5a3d10; border: 1px dashed #d4a93c; border-radius: 8px; padding: 6px 8px; }
 
-/* loading screen: from pressing "enter the city" until the town is drawn - the town picture, the badge with the game's name, a progress bar */
-#loadScr{position:fixed;inset:0;container-type:size;z-index:9000;overflow:hidden;background:#8fd0ff;font-family:'Kodchasan','Noto Sans Thai',sans-serif;transition:opacity .4s}
-#loadScr.hidden{display:none}#loadScr.out{opacity:0;pointer-events:none}
-.ldBg{position:absolute;left:50%;width:max(100cqw,66.4cqh);height:max(118cqh,177.7cqw);background:url(assets/ui/load_v.webp?v=2) 0 0/100% 100% no-repeat;transform:translateX(-50%);top:-18cqh;transform-origin:50% 0;animation:ldPan 18s ease-in-out infinite alternate}
-@keyframes ldPan{from{transform:translateX(-50%) scale(1.02)}to{transform:translateX(-50%) scale(1.07) translateY(-1.5%)}}
-.ldAni{position:absolute;inset:0;overflow:hidden}.ldAni>*{position:absolute;pointer-events:none}.ldH{display:none}
+/* the login poster of promovideo.js: clouds, logo, name */
 .ldCloud{left:0;width:27%;aspect-ratio:255/77;background:url(assets/ui/load_cloud.webp?v=1) 0 0/100% 100%;image-rendering:pixelated;opacity:.95;transform:scale(var(--s));animation:ldDrift 40s linear infinite}
 @keyframes ldDrift{from{left:-25%}to{left:105%}}
-.ldBal{height:auto;image-rendering:pixelated;transform-origin:50% 100%;animation:ldSway 3.2s ease-in-out infinite alternate}
-@keyframes ldSway{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-14%) rotate(4deg)}}
-.ldRip{width:5%;aspect-ratio:2.4/1;border:2px solid rgba(255,255,255,.75);border-radius:50%;transform:translate(-50%,-50%) scale(.2);opacity:0;animation:ldRip 2.4s ease-out infinite}
-@keyframes ldRip{20%{opacity:1}to{transform:translate(-50%,-50%) scale(1.6);opacity:0}}
-.ldGlow{width:4.5%;aspect-ratio:1;border-radius:50%;background:radial-gradient(rgba(255,230,140,.9),rgba(255,180,60,.35) 45%,transparent 70%);mix-blend-mode:screen;transform:translate(-50%,-50%);animation:ldGlow 2s ease-in-out infinite alternate}
-@keyframes ldGlow{from{opacity:.25;transform:translate(-50%,-50%) scale(.8)}to{opacity:1;transform:translate(-50%,-50%) scale(1.25)}}
-.ldPuff{width:3%;aspect-ratio:1;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #e4ddd2 inset;transform:translate(-50%,-50%);opacity:0;animation:ldPuff 1.5s ease-out infinite}
-@keyframes ldPuff{15%{opacity:.95}to{transform:translate(-170%,-30%) scale(2.4);opacity:0}}
 .ldLogo{--w:min(64vw,320px);position:absolute;left:50%;top:5vh;width:var(--w);transform:translateX(-50%);animation:ldPop .6s cubic-bezier(.2,1.6,.4,1) both;filter:drop-shadow(0 8px 14px rgba(60,30,0,.35))}
 .ldLogo img{display:block;width:100%;image-rendering:pixelated}
 @keyframes ldPop{from{transform:translateX(-50%) scale(.4);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
 .ldName{position:absolute;left:12%;right:12%;top:55%;height:15%;display:flex;align-items:center;justify-content:center;font-size:calc(var(--w) * .074);color:#fff;white-space:nowrap}
-#ldPct{position:absolute;left:30%;right:30%;top:33%;text-align:center;font-size:calc(var(--w) * .12);font-weight:800;color:#c0561c;text-shadow:0 2px 0 #fff3c4}
-.ldWalker{position:absolute;top:76%;font-size:calc(var(--w) * .07);animation:ldStroll 2.6s ease-in-out infinite alternate}
-@keyframes ldStroll{from{left:34%;transform:scaleX(-1)}49%{transform:scaleX(-1)}50%{transform:scaleX(1)}to{left:58%;transform:scaleX(1)}}
-.ldCard{position:absolute;left:50%;bottom:2.5vh;transform:translateX(-50%);width:min(88vw,460px);padding:10px 14px 8px;border-radius:18px;background:rgba(255,248,230,.92);border:3px solid #b8742a;box-shadow:0 6px 0 #7a4a1c,0 10px 24px rgba(0,0,0,.25);animation:ldUp .5s .15s ease-out both}
-@keyframes ldUp{from{transform:translate(-50%,30px);opacity:0}}
-.ldBar{height:20px;border-radius:12px;background:#e9d3a8;box-shadow:inset 0 2px 4px rgba(0,0,0,.2);overflow:hidden;border:2px solid #fff}
-.ldBar i{display:block;height:100%;width:0;border-radius:10px;background:linear-gradient(90deg,#ff8a3c,#ffd23a);transition:width .3s;position:relative;box-shadow:0 0 10px rgba(255,190,60,.8)}
-.ldBar i::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.4) 0 8px,transparent 8px 16px);background-size:23px 23px;animation:ldStripe .7s linear infinite}
-@keyframes ldStripe{to{background-position:23px 0}}
-.ldRow{margin-top:8px;font-size:15px;color:#5a3412;font-weight:700;text-align:center}
-.ldTip{margin-top:4px;font-size:12.5px;line-height:1.5;color:#6b4a2a;text-align:center;min-height:20px}
-@container (min-aspect-ratio:1/1){   /* the town scene sizes to its box: the loading screen or the login poster */
-  .ldBg{top:50%;width:max(100cqw,177.7cqh);height:max(100cqh,56.28cqw);background-image:url(assets/ui/load_h.webp?v=2);transform:translate(-50%,-50%);transform-origin:50% 50%;animation-name:ldPanH}.ldV{display:none}.ldH{display:block}
-}
-@keyframes ldPanH{from{transform:translate(-50%,-50%) scale(1.02)}to{transform:translate(-50%,-50%) scale(1.06)}}
 @media (min-aspect-ratio:1/1){
   .ldLogo{--w:min(36vw,330px,52vh);top:3vh}
-  .ldCard{bottom:7vh;width:min(56vw,520px)}
 }
 
 /* tactile buttons: a quick squish on press, springy release */
@@ -2380,23 +2351,6 @@ body.tui #card.v2 .bar label{width:auto!important;min-width:44px;gap:2px}
 #godBtn:not(.hidden){display:flex!important}
 #godBtn.hidden,body.noHud #godBtn,body.loginOn #godBtn{display:none!important}
 #actBtn.beatOn{transform:scale(1.12);box-shadow:0 0 0 6px rgba(255,214,90,.75),0 0 22px rgba(255,200,60,.9)!important;transition:transform .06s}
-/* 🛵 loading screen: a scooter rides the bar home, balloons and lanterns float up, tips fade in */
-.ldTrack{position:relative;padding:20px 30px 0 0}
-.ldRider{position:absolute;top:-14px;left:0;width:40px;height:34px;transform:translateX(-55%);cursor:pointer;transition:left .3s;animation:ldBob .35s ease-in-out infinite alternate;filter:drop-shadow(0 2px 1px rgba(0,0,0,.3))}
-.ldHome{position:absolute;right:0;bottom:-4px;font-size:24px;line-height:1}
-@keyframes ldBob{to{margin-top:-3px}}
-.ldTip.in{animation:ldTipIn .5s ease-out}
-@keyframes ldTipIn{from{opacity:0;transform:translateY(6px)}}
-.ldFx{position:absolute;inset:0;overflow:hidden;pointer-events:none}.ldFx i{pointer-events:auto;cursor:pointer}.ldFx i.pop{visibility:hidden}.ldBoom{position:absolute;z-index:2;pointer-events:none;font-weight:800;color:#fff;text-shadow:0 2px 0 #c0561c;font-size:22px;transform:translate(-50%,-50%);animation:ldBoom .6s ease-out forwards}
-@keyframes ldBoom{to{transform:translate(-50%,-150%) scale(1.4);opacity:0}}.ldRider.hop{animation:ldHop .45s ease-out}@keyframes ldHop{40%{margin-top:-16px}}
-#ldScore{display:block;text-align:center;margin-top:4px;font-size:12px;color:#c0561c;min-height:16px}
-.ldFx i{position:absolute;bottom:-40px;font-style:normal;font-size:32px;animation:ldFloat 9s linear infinite;filter:drop-shadow(0 3px 2px rgba(0,0,0,.35))}
-.ldFx i:nth-child(1){left:6%;animation-delay:0s}.ldFx i:nth-child(2){left:20%;animation-delay:2.2s;font-size:18px}.ldFx i:nth-child(3){left:34%;animation-delay:4.5s}
-.ldFx i:nth-child(4){left:50%;animation-delay:1.1s;font-size:30px}.ldFx i:nth-child(5){left:63%;animation-delay:6s}.ldFx i:nth-child(6){left:75%;animation-delay:3.3s;font-size:18px}
-.ldFx i:nth-child(7){left:86%;animation-delay:5.2s}.ldFx i:nth-child(8){left:94%;animation-delay:7.4s;font-size:20px}
-@keyframes ldFloat{0%{transform:translateY(0) rotate(-6deg)}85%{opacity:1}50%{transform:translateY(-55vh) translateX(14px) rotate(6deg)}100%{transform:translateY(-115vh) rotate(-6deg);opacity:0}}
-@media (prefers-reduced-motion:reduce){.ldFx,.ldRider,.ldBg,.ldAni>*{animation:none!important}}
-
 /* big game-sign text (same look as the login poster title): white Kodchasan, thick navy rim, a 3D drop */
 :root{--kTs:3.0px 0px 0 var(--k-ink),2.8px 1.1px 0 var(--k-ink),2.1px 2.1px 0 var(--k-ink),1.1px 2.8px 0 var(--k-ink),0px 3.0px 0 var(--k-ink),-1.1px 2.8px 0 var(--k-ink),-2.1px 2.1px 0 var(--k-ink),-2.8px 1.1px 0 var(--k-ink),-3.0px 0px 0 var(--k-ink),-2.8px -1.1px 0 var(--k-ink),-2.1px -2.1px 0 var(--k-ink),-1.1px -2.8px 0 var(--k-ink),0px -3.0px 0 var(--k-ink),1.1px -2.8px 0 var(--k-ink),2.1px -2.1px 0 var(--k-ink),2.8px -1.1px 0 var(--k-ink),3.0px 3.0px 0 var(--k-ink),2.8px 4.1px 0 var(--k-ink),2.1px 5.1px 0 var(--k-ink),1.1px 5.8px 0 var(--k-ink),0px 6.0px 0 var(--k-ink),-1.1px 5.8px 0 var(--k-ink),-2.1px 5.1px 0 var(--k-ink),-2.8px 4.1px 0 var(--k-ink),-3.0px 3.0px 0 var(--k-ink),-2.8px 1.9px 0 var(--k-ink),-2.1px 0.9px 0 var(--k-ink),-1.1px 0.2px 0 var(--k-ink),0px 0px 0 var(--k-ink),1.1px 0.2px 0 var(--k-ink),2.1px 0.9px 0 var(--k-ink),2.8px 1.9px 0 var(--k-ink);--kTs2:1.5px 0px 0 var(--k-ink),1.3px 0.7px 0 var(--k-ink),0.8px 1.3px 0 var(--k-ink),0px 1.5px 0 var(--k-ink),-0.7px 1.3px 0 var(--k-ink),-1.3px 0.7px 0 var(--k-ink),-1.5px 0px 0 var(--k-ink),-1.3px -0.7px 0 var(--k-ink),-0.8px -1.3px 0 var(--k-ink),0px -1.5px 0 var(--k-ink),0.8px -1.3px 0 var(--k-ink),1.3px -0.8px 0 var(--k-ink),0px 2.5px 0 var(--k-ink)}
 .kBan{position:fixed;left:50%;top:24%;z-index:60;transform:translateX(-50%);pointer-events:none;text-align:center;width:max-content;max-width:92vw;animation:kBan 2.3s ease-out forwards}
@@ -2444,10 +2398,9 @@ body.placing #placeBar,body.placing #placeBar.pick{top:auto;bottom:calc(98px + e
 #msCut.endBg{background-color:#0a0c14;background-size:100% auto;background-position:center 22%;background-repeat:no-repeat}@media (min-aspect-ratio:4/3){#msCut.endBg{background-size:cover;background-position:center}}#msCut.endBg .msBox{background:rgba(10,12,20,.8)}
 .msEnd img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;margin-bottom:4px}
 
-/* 🏙️ new logo on the loading screen: the picture, the Thai name under it, then the % */
+/* 🏙️ the logo picture with the Thai name under it (login poster) */
 .ldLogo.nl{--w:min(86vw,440px,58vh)}.ldLogo.nl img{image-rendering:auto}
 .ldLogo.nl .ldName{position:static;height:auto;margin-top:-.45em;font:400 calc(var(--w) * .09)/1.2 var(--k-head);color:#ffd54a;text-shadow:0 3px 0 #1d2340,3px 0 0 #1d2340,-3px 0 0 #1d2340,0 -3px 0 #1d2340,2px 2px 0 #1d2340,-2px 2px 0 #1d2340,0 6px 0 #1d2340}
-.ldLogo.nl #ldPct{position:static;display:block;margin-top:6px;font-size:calc(var(--w) * .06);color:#fff;text-shadow:0 2px 0 #1d2340,2px 0 0 #1d2340,-2px 0 0 #1d2340,0 -2px 0 #1d2340}.ldLogo.nl .ldWalker{display:none}
 .lfHead img.lfLogo,#loginForm .lfHead img.lfLogo{width:96px;flex:none}
 /* 👋 a returning player on the town picture: the same solid cream card + yellow button as a new player (white text on the picture was hard to read) */
 #login.townPic.saved #loginForm:not(.open){background:#fff8ec!important;border:2px solid var(--k-ink)!important;box-shadow:0 -4px 14px rgba(0,0,0,.25)!important;backdrop-filter:none!important}
@@ -3426,33 +3379,42 @@ html body #login .fld input::placeholder{color:rgba(96,64,32,.82)!important}
   html body #login .box{zoom:1.12}
 }
 @media(max-width:860px){html body #loginHero .lgLogo img{width:min(84vw,calc(24vh * 2.1))}}
-/* 🐈 Loading screen: garden, logo, wooden bar built from kit pieces (never stretched), cat walks on it, leaves drift */
-html body #loadScr{background:#3b5f39!important;isolation:isolate;display:flex;align-items:center;justify-content:center;font-family:Kodchasan,'Noto Sans Thai',sans-serif}
-html body #loadScr.hidden{display:none!important}
-html body #loadScr::before{content:'';position:fixed;inset:-24px;z-index:-2;background:url(assets/login/street_l.webp?v=2) center/cover no-repeat;filter:blur(3px) brightness(.85)}
-@media(max-aspect-ratio:1/1){html body #loadScr::before{background-image:url(assets/login/street_p.webp?v=2)}}
-html body #loadScr::after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 45%,rgba(20,12,4,.45))}
-#ldLeaves{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
-html body #loadScr .ldw{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:18px;width:min(640px,calc(100vw - 24px))}
-html body #loadScr .ldwLogo{position:relative;width:min(78vw,400px);filter:drop-shadow(0 4px 3px rgba(22,11,2,.55))}html body #loadScr .ldwLogo img{display:block;width:100%;height:auto}
-html body #loadScr .ldwLogo span{position:absolute;left:24%;right:24%;top:80.5%;bottom:3%;display:flex;align-items:center;justify-content:center;font:700 clamp(14px,3.6vw,24px) Kodchasan,sans-serif;line-height:1;color:rgba(78,46,18,.92);text-shadow:0 1px 0 rgba(255,226,170,.6),0 -1px 0 rgba(40,20,5,.35);white-space:nowrap}
-html body #loadScr .ldwBar{position:relative;display:flex;align-items:center;gap:8px;width:100%;height:46px;margin-top:40px}
-html body #loadScr .ldwTrack{position:relative;flex:1;height:46px;min-width:200px;filter:drop-shadow(0 3px 2px rgba(22,11,2,.6))}
-html body #loadScr .ldwTrack::before{content:'';position:absolute;inset:0 95px 0 88px;background:url(assets/login/lb_c.webp?v=2) left center/329.5px 46px repeat-x}
-html body #loadScr .ldwTrack::after{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:url(assets/login/lb_l.webp?v=2) left center/90px 46px no-repeat,url(assets/login/lb_r.webp?v=2) right center/97.5px 46px no-repeat}
-html body #loadScr .ldwChan{position:absolute;left:25px;right:13px;top:16px;height:15px;z-index:2}
-html body #loadScr .ldwFill{--p:0;position:relative;height:15px;width:calc(16px + (100% - 16px) * var(--p));opacity:clamp(0,calc(var(--p) * 40),1);transition:width .5s cubic-bezier(.2,.8,.2,1),opacity .3s;
-  border-radius:8px;background:url(assets/login/lf_c.webp?v=2) left center/255px 15px repeat-x;box-shadow:inset 0 0 0 1px rgba(110,70,10,.45)}
-html body #loadScr #ldCat{position:absolute;left:-36px;right:30px;bottom:34px;height:72px;width:calc(100% - 30px);pointer-events:none;z-index:3}
-/* 22 Dec (user): no paper. The bar takes the whole width, the % stands on its right end, the tip is plain text; all lettering is live text in the logo's cream + wood outline */
-html body #loadScr{--ldInk:#fff3d6;--ldOut:0 1.5px 0 #4a2a12,0 -1.5px 0 #4a2a12,1.5px 0 0 #4a2a12,-1.5px 0 0 #4a2a12,1px 1px 0 #4a2a12,-1px 1px 0 #4a2a12,1px -1px 0 #4a2a12,-1px -1px 0 #4a2a12,0 3px 6px rgba(20,10,0,.75)}
-html body #loadScr #ldPct{position:absolute!important;left:auto;right:8px;top:auto;bottom:calc(100% - 1px);z-index:4;font-size:26px!important;font-weight:700;line-height:1;color:#ffd978!important;text-shadow:var(--ldOut)!important;font-variant-numeric:tabular-nums}
-html body #loadScr .ldwNote{position:relative;width:min(440px,100%);padding:0 6px}
-html body #loadScr #ldMsg,html body #loadScr .ldTip{color:var(--ldInk);text-shadow:var(--ldOut);text-align:center;margin:0}
-html body #loadScr #ldMsg{font-size:18px;font-weight:700}
-html body #loadScr .ldTip{font-size:15px;font-weight:600;line-height:1.6;margin-top:4px;text-wrap:balance}
-html body #loadScr .ldTip:empty{display:none}
-@media(max-width:860px){html body #loadScr .ldw{gap:14px}html body #loadScr .ldwLogo{width:min(80vw,calc(26vh * 2.1))}}
+/* 🐈 Loading screen (23 Dec): the town's people walk home behind the cat along a wooden bar as wide as the screen (loadscr.js); the street slides by as it fills.
+   User rules: no paper anywhere, % on the bar's right end, all lettering is live text in the logo's cream + wood outline.
+   --p = progress 0..1 (loadTick), --b = one pixel of the bar's art, --pp = how tall a person is, --m = space left and right of the bar */
+html body #loadScr{--p:0;--m:clamp(10px,2vw,40px);--b:clamp(.8px,min(.14vh,.25vw),2.2px);--pp:clamp(66px,min(25vw,17vh),230px);--lg-dark:#4a2a12;--ldInk:#fff3d6;
+  --ldOut:0 1.5px 0 #4a2a12,0 -1.5px 0 #4a2a12,1.5px 0 0 #4a2a12,-1.5px 0 0 #4a2a12,1px 1px 0 #4a2a12,-1px 1px 0 #4a2a12,1px -1px 0 #4a2a12,-1px -1px 0 #4a2a12,0 3px 6px rgba(20,10,0,.75);
+  position:fixed;inset:0;z-index:10010;overflow:hidden;isolation:isolate;background:#5b4152;transition:opacity .38s}
+html body #loadScr.hidden{display:none!important}html body #loadScr.out{opacity:0;pointer-events:none}
+html body #loadScr::before{content:'';position:absolute;inset:0 -10%;z-index:-2;background:url(assets/login/street_l_soft.webp?v=1) center/cover no-repeat;transform:translateX(calc((.5 - var(--p))*12%));transition:transform 1.4s cubic-bezier(.2,.7,.3,1)}
+@media(max-aspect-ratio:1/1){html body #loadScr::before{background-image:url(assets/login/street_p_soft.webp?v=1)}}
+html body #loadScr::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 45%,rgba(20,12,4,.45))}
+#ldLeaves{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+html body #loadScr .ldw{position:absolute;inset:0;display:grid;justify-items:center;grid-template-rows:minmax(6px,.8fr) auto auto minmax(calc(var(--pp)*1.12),1.25fr) auto auto minmax(6px,.85fr);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+html body #loadScr .ldwLogo{grid-row:2;width:min(84vw,calc(26vh*2.1));filter:drop-shadow(0 4px 3px rgba(22,11,2,.55));animation:ldIn .5s cubic-bezier(.2,1.5,.4,1) both}
+html body #loadScr .ldwLogo img{display:block;width:100%;height:auto}
+html body #loadScr#loadScr #ldSay{grid-row:3;margin-top:.25em;font-size:clamp(20px,min(6.4vw,4.4vh),64px)}
+html body #loadScr .ldwBar{grid-row:5;position:relative;width:calc(100vw - 2*var(--m));height:calc(46*var(--b));animation:ldRise .45s ease-out both}
+html body #loadScr .ldwTrack{position:absolute;inset:0;background:linear-gradient(#4a3420,#4a3420) calc(25*var(--b)) calc(16*var(--b))/calc(100% - 38*var(--b)) calc(15*var(--b)) no-repeat,linear-gradient(#8a6440,#8a6440) center 53%/calc(100% - 60*var(--b)) 56% no-repeat}   /* plain colours until its pictures have arrived */
+html body #loadScr .ldwTrack::before,html body #loadScr .ldwTrack::after{content:'';position:absolute;inset:0;filter:drop-shadow(0 3px 2px rgba(22,11,2,.6))}
+html body #loadScr .ldwTrack::before{inset:0 calc(95*var(--b)) 0 calc(88*var(--b));background:url(assets/login/lb_c.webp?v=2) left center/calc(329.5*var(--b)) calc(46*var(--b)) repeat-x}
+html body #loadScr .ldwTrack::after{background:url(assets/login/lb_l.webp?v=2) left center/calc(90*var(--b)) calc(46*var(--b)) no-repeat,url(assets/login/lb_r.webp?v=2) right center/calc(97.5*var(--b)) calc(46*var(--b)) no-repeat}
+html body #loadScr .ldwChan{position:absolute;left:calc(25*var(--b));right:calc(13*var(--b));top:calc(16*var(--b));height:calc(15*var(--b))}
+html body #loadScr .ldwFill{position:relative;height:100%;width:calc(16*var(--b) + (100% - 16*var(--b))*var(--p));opacity:clamp(0,calc(var(--p)*40),1);transition:width .5s cubic-bezier(.2,.8,.2,1),opacity .3s;overflow:hidden;
+  border-radius:calc(8*var(--b));background:url(assets/login/lf_c.webp?v=2) left center/calc(255*var(--b)) calc(15*var(--b)) repeat-x,linear-gradient(#dca749,#dca749) center/100% 80% no-repeat;box-shadow:inset 0 0 0 1px rgba(110,70,10,.45)}
+html body #loadScr .ldwFill::after{content:'';position:absolute;inset:0 auto 0 0;width:min(30%,180px);background:linear-gradient(100deg,transparent,rgba(255,255,255,.5) 50%,transparent);transform:translateX(-110%);animation:ldShine 2.6s ease-in infinite}
+html body #loadScr #ldCat{position:absolute;left:calc(-1*var(--m));bottom:calc(34*var(--b));width:100vw;height:calc(var(--pp)*1.6);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+html body #loadScr #ldPct{position:absolute;right:calc(9*var(--b));bottom:calc(100% + 1px);font-size:clamp(24px,min(7vw,3.8vh),56px);font-weight:700;line-height:1;color:#ffd978;text-shadow:var(--ldOut);font-variant-numeric:tabular-nums;pointer-events:none}
+html body #loadScr .ldwNote{grid-row:6;width:min(92vw,40em);margin-top:clamp(4px,1.4vh,18px);color:var(--ldInk);text-align:center;text-shadow:var(--ldOut);animation:ldRise .45s .06s ease-out both}
+html body #loadScr #ldMsg{min-height:1.4em;font-size:clamp(16px,min(4.8vw,2.9vh),40px);font-weight:700;line-height:1.4}
+html body #loadScr .ldTip{min-height:1.5em;font-size:clamp(14px,min(3.9vw,2.4vh),32px);font-weight:600;line-height:1.5;text-wrap:balance}
+@media(max-width:560px){html body #loadScr .ldTip{min-height:3em}}   /* two lines there: always, so nothing moves when the tip changes */
+.ldTip span{display:inline-block}.ldTip.in{animation:ldTipIn .5s ease-out}
+@keyframes ldTipIn{from{opacity:0;transform:translateY(6px)}}
+@keyframes ldIn{from{transform:scale(.86);opacity:0}}
+@keyframes ldRise{from{transform:translateY(22px);opacity:0}}
+@keyframes ldShine{55%,100%{transform:translateX(360%)}}
+@media(prefers-reduced-motion:reduce){html body #loadScr *,html body #loadScr::before,html body #loadScr .ldwFill::after{animation:none!important;transition:none!important}}
 /* ✍️ register: the agreement line is ink on the paper with a hand-made tick box, not a web card */
 html body #login .regAgree{background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0 2px!important;margin:0!important;align-items:center!important;gap:8px!important;
   font-size:12px!important;line-height:1.45!important;color:rgba(78,48,20,.92)!important;text-shadow:0 1px 0 rgba(255,250,235,.8)!important}
@@ -3461,26 +3423,23 @@ html body #login .regAgree input{-webkit-appearance:none;appearance:none;flex:0 
   border:2px solid #6e4220;border-radius:3px 4px 3px 5px;background:#f1dfb8;box-shadow:inset 0 2px 3px rgba(90,55,20,.3),0 1px 0 rgba(255,250,235,.7)}
 html body #login .regAgree input:checked{background:#f1dfb8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4 10.5l4 4.2L16.5 4.8' fill='none' stroke='%235a2c0c' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/86% no-repeat}
 html body #login .regAgree input:focus-visible{outline:2px solid #b8742a;outline-offset:2px}
-html body #loadScr .ldTip{min-height:0!important}
 html body #login .regAgree{flex-wrap:nowrap!important;flex-direction:row!important}html body #login .regAgree>span{flex:1 1 auto;min-width:0}
 /* 🧵 character maker: wooden gender tabs, shirt colours as painted wooden buttons, even spacing */
-html body #createBox{padding-bottom:30px!important}
-html body #createBox #swatches{display:flex;flex-direction:column;gap:10px}
+html body #login #createBox.box{width:min(332px,calc(100vw - 86px*var(--fr)))!important;padding:6px 10px 8px!important;gap:clamp(4px,calc(var(--vh)*.95),10px)!important;box-sizing:border-box}
+html body #createBox #swatches{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(3px,calc(var(--vh)*.7),8px) 8px;align-items:center}   /* the label stands beside its choices */
+html body #createBox #swatches .genders{grid-column:1/-1}
 html body #createBox #swatches .genders{display:flex;gap:5px!important;padding:5px!important;background:linear-gradient(#6e4523,#80522b)!important;border:2px solid #4a2c10!important;border-radius:12px!important;box-shadow:inset 0 2px 4px rgba(30,15,4,.55),0 3px 2px rgba(22,11,2,.55)!important}
 html body #createBox #swatches .genders button{flex:1;min-height:40px!important;border:0!important;border-radius:0!important;box-shadow:none!important;font-size:15px!important;font-weight:700;
   background:url(assets/login/tab_off.webp?v=2) center/100% 100% no-repeat!important;filter:brightness(.92) saturate(.85)}
 html body #createBox #swatches .genders button.on{background-image:url(assets/login/tab_on.webp?v=2)!important;filter:none}
-html body #createBox #swatches .lbl{padding:0 4px;font-size:13px;font-weight:700;color:rgba(78,48,20,.92);text-shadow:0 1px 0 rgba(255,250,235,.8)}
-html body #createBox #swatches .shirts{display:flex;gap:14px;justify-content:center}
-html body #createBox #swatches .dot{position:relative;flex:0 0 52px;width:52px!important;height:52px!important;min-height:0!important;padding:0!important;border:0!important;border-radius:0!important;
+html body #createBox #swatches .lbl{max-width:58px;padding:0 0 0 2px;font-size:13px;line-height:1.25;font-weight:700;color:rgba(78,48,20,.92);text-shadow:0 1px 0 rgba(255,250,235,.8)}
+html body #createBox #swatches .shirts{display:flex;gap:4px;justify-content:space-evenly}
+html body #createBox #swatches .dot{position:relative;flex:0 1 46px;min-width:0;height:auto!important;aspect-ratio:1;min-height:0!important;padding:0!important;border:0!important;border-radius:0!important;
   background:url(assets/login/i_plain.webp?v=2) center/100% 100% no-repeat!important;box-shadow:none!important;filter:drop-shadow(0 3px 2px rgba(22,11,2,.55));transform:none;transition:transform .15s}
-html body #createBox #swatches .dot>i{position:absolute;inset:13px;border-radius:50%;border:2px solid rgba(60,34,12,.75);box-shadow:inset 0 -4px 0 rgba(0,0,0,.18),inset 0 3px 2px rgba(255,255,255,.35)}
-html body #createBox #swatches .dot.on{transform:translateY(-4px)}
-html body #createBox #swatches .dot.on::after{content:'';position:absolute;right:-8px;top:-8px;width:24px;height:24px;background:url(assets/login/i_ok.webp?v=2) center/100% no-repeat}
-html body #createBox #swatches .shirts.faces{flex-wrap:wrap;gap:6px 8px;max-width:300px;margin-left:auto;margin-right:auto}
-html body #createBox #swatches .shirts.skins{gap:6px}
-html body #createBox #swatches .faces .dot{flex:0 0 44px;width:44px!important;height:44px!important}
-html body #createBox #swatches .faces .dot>canvas{position:absolute;inset:4px;width:36px;height:36px;border-radius:50%;border:2px solid rgba(60,34,12,.75)}
+html body #createBox #swatches .dot>i{position:absolute;inset:24%;border-radius:50%;border:2px solid rgba(60,34,12,.75);box-shadow:inset 0 -4px 0 rgba(0,0,0,.18),inset 0 3px 2px rgba(255,255,255,.35)}
+html body #createBox #swatches .dot.on{transform:translateY(-2px)}
+html body #createBox #swatches .dot.on::after{content:'';position:absolute;right:-6px;top:-6px;width:22px;height:22px;background:url(assets/login/i_ok.webp?v=2) center/100% no-repeat}
+html body #createBox #swatches .faces .dot>canvas{position:absolute;inset:8%;width:84%;height:84%;border-radius:50%;border:2px solid rgba(60,34,12,.75)}
 html body #createBox .lfHead .lfLogo,html body #createBox .lfHead img{display:none!important}
 html body #createBox .lfHead{justify-content:center!important;text-align:center}
 html body #createBox .hint{padding:0 4px;text-align:center}
@@ -3489,7 +3448,7 @@ html body #createBox .fld input::placeholder{font-size:14px}
    Mali = typing and small print (school-notebook hand). */
 html body #login,html body #loadScr{--f-head:'Kodchasan',sans-serif;--f-body:'Kodchasan',sans-serif;font-family:var(--f-body)!important}
 html body #login button,html body #login button span,html body #login h1,html body #login h2,html body #login .lgLogo span,html body #lgTop button,
-html body #loadScr #ldMsg,html body #loadScr #ldPct,html body #loadScr .ldwLogo span{font-family:var(--f-head)!important;letter-spacing:0!important}
+html body #loadScr #ldMsg,html body #loadScr #ldPct{font-family:var(--f-head)!important;letter-spacing:0!important}
 html body #login button,html body #lgTop button{font-weight:600!important}
 html body #login #loginGo,html body #login #startBtn,html body #login #createOk{font-weight:700!important}
 html body #login input,html body #login input::placeholder,html body #login .hint,html body #login small,html body #login .lfCopy,html body #login .lfCopy a,html body #login .lfFoot,
@@ -3499,48 +3458,36 @@ html body #login .lfApps button{font-weight:600!important}
 html body #login input{font-weight:500!important}
 html body #createBox h2{font-weight:700!important;font-size:clamp(19px,5vw,24px)!important;line-height:1.25!important;text-shadow:0 1px 0 rgba(255,250,235,.8),0 -1px 0 rgba(90,55,20,.25)!important;color:rgba(78,46,18,.95)!important}
 html body #login .lfCopy{text-wrap:balance}
-html body #createBox #swatches .shirts{margin-top:8px}
 html body #login .authTabs button{font-size:min(14px,3.8vw)!important;padding-inline:4px!important}
-/* 🪵 help form (can't get in / forgot PIN): same wooden frame + paper as the login, no emoji, wood tabs and plank buttons */
-html body #lhBox{background:rgba(24,14,4,.55)!important;backdrop-filter:blur(2px);overflow:auto}
-html body #lhBox .lhCard.box{margin:34px 37px 30px!important;width:min(340px,calc(100vw - 86px))!important;border-radius:2px!important;padding:12px 14px 22px!important;gap:10px!important;
-  display:flex!important;flex-direction:column;color:rgba(78,48,20,.95)!important;font-family:var(--f-body)!important;animation:none!important;box-shadow:inset 0 0 18px rgba(120,80,30,.22)!important}
-html body #lhBox h3{font-family:var(--f-head)!important;font-weight:700;font-size:20px;color:rgba(78,46,18,.95);text-shadow:0 1px 0 rgba(255,250,235,.8),0 -1px 0 rgba(90,55,20,.25)}
-html body #lhBox .lhKinds{display:flex;gap:5px;padding:5px;background:linear-gradient(#6e4523,#80522b);border:2px solid #4a2c10;border-radius:12px;box-shadow:inset 0 2px 4px rgba(30,15,4,.55),0 3px 2px rgba(22,11,2,.55)}
-html body #lhBox .lhKinds button{flex:1;min-height:38px!important;border:0!important;border-radius:0!important;box-shadow:none!important;font-size:min(14px,3.8vw)!important;padding:0 4px!important;
-  background:url(assets/login/tab_off.webp?v=2) center/100% 100% no-repeat!important;filter:brightness(.92) saturate(.85)}
-html body #lhBox .lhKinds button.on{background-image:url(assets/login/tab_on.webp?v=2)!important;filter:none}
-html body #lhBox .lhTip{font-size:12.5px;line-height:1.5;color:rgba(78,48,20,.9);text-shadow:0 1px 0 rgba(255,250,235,.8);padding:0 2px}
-html body #lhBox .fld.lhC>i{background-image:url(assets/login/i_help.webp?v=2)!important}
-html body #lhBox textarea{font-family:var(--f-body)!important;font-size:14px;color:rgba(70,42,16,.95);resize:none;min-height:84px;padding:10px 12px;border-radius:4px 6px 5px 7px;
-  background:#f6ead0;border:2px solid #8a5a2e;box-shadow:inset 0 2px 5px rgba(90,55,20,.28),0 2px 1px rgba(22,11,2,.35);outline:0}
-html body #lhBox textarea::placeholder{color:rgba(110,78,45,.75)}
-html body #lhBox textarea:focus{border-color:#6e4220;box-shadow:inset 0 2px 5px rgba(90,55,20,.28),0 0 0 2px rgba(184,116,42,.35)}
-html body #lhBox .lhFb{align-self:center;font-family:var(--f-body)!important;font-weight:600;font-size:13px;color:#8a3410!important;text-decoration:underline;text-underline-offset:3px;text-shadow:0 1px 0 rgba(255,250,235,.8)}
-html body #lhBox #lhErr:empty{display:none}html body #lhBox #lhErr{color:#9a2a14;font-size:13px;text-align:center}
-html body #lhBox .rowf{display:flex;gap:8px}
-html body #lhBox #lhX,html body #lhBox #lhGo,html body #lhBox #lhX2{min-height:46px!important;border:0!important;border-image:none!important;border-radius:0!important;box-shadow:none!important;font-family:var(--f-head)!important;font-weight:700!important;
-  filter:drop-shadow(0 3px 2px rgba(22,11,2,.6))}
-html body #lhBox #lhX{background:#f6e6c6!important;color:rgba(52,30,10,.88)!important;text-shadow:0 1px 0 rgba(255,226,170,.5),0 -1px 0 rgba(20,10,2,.45)!important}
-html body #lhBox #lhGo,html body #lhBox #lhX2{background:#e8835a!important;color:rgba(80,18,6,.9)!important;text-shadow:0 1px 0 rgba(255,190,150,.55),0 -1px 0 rgba(40,6,0,.5)!important;font-size:17px!important}
-html body #lhBox p{font-family:var(--f-body);color:rgba(78,48,20,.92)}
-html body #lhBox{align-items:safe center!important}
-html body #lhBox #lhX,html body #lhBox #lhGo{white-space:nowrap;padding-inline:6px!important}
-@media(max-height:700px){html body #lhBox .lhCard.box{zoom:.86}html body #lhBox textarea{min-height:64px}}
-@media(max-height:600px){html body #lhBox .lhCard.box{zoom:.76}}
-/* 🪵 Login: install how-to card framed, Google button in a wooden plank, PIN eye slashed when hidden */
-html body #login .howTo.lgHow{background:rgba(24,14,4,.55)!important;backdrop-filter:blur(2px);overflow:auto;align-items:safe center!important;z-index:60}
-html body #login .howTo .howCard.box{margin:34px 37px 30px!important;width:min(340px,calc(100vw - 86px))!important;max-width:none!important;border:0!important;border-radius:2px!important;padding:12px 16px 20px!important;
-  color:rgba(78,48,20,.95)!important;font-family:var(--f-body)!important;box-shadow:inset 0 0 18px rgba(120,80,30,.22)!important;display:flex!important;flex-direction:column;gap:8px}
-html body #login .howTo h3{margin:0 0 2px;text-align:center;font-family:var(--f-head)!important;font-weight:700;font-size:19px;color:rgba(78,46,18,.95);text-shadow:0 1px 0 rgba(255,250,235,.8),0 -1px 0 rgba(90,55,20,.25)}
-html body #login .howTo ol{margin:0;padding-left:22px;line-height:1.6;font-size:14px}
-html body #login .howTo ol li::marker{font-family:var(--f-head);font-weight:700;color:#8a5a2e}
-html body #login .howTo b{color:rgba(70,36,10,.98)}
-html body #login .howTo small{display:block;color:rgba(110,78,45,.9);font-size:12.5px;line-height:1.5;margin:0}
-html body #login .howTo .howCard>button,html body #login .howTo .cpyLnk{min-height:46px!important;border:0!important;border-image:none!important;border-radius:0!important;box-shadow:none!important;width:100%;
-  font-family:var(--f-head)!important;font-weight:700!important;font-size:17px!important;background:#e8835a!important;color:rgba(80,18,6,.9)!important;
-  text-shadow:0 1px 0 rgba(255,190,150,.55),0 -1px 0 rgba(40,6,0,.5)!important;filter:drop-shadow(0 3px 2px rgba(22,11,2,.6))}
-html body #login .howTo .cpyLnk{background-image:none!important;background-color:#f6e6c6!important;color:rgba(52,30,10,.88)!important;text-shadow:0 1px 0 rgba(255,226,170,.5),0 -1px 0 rgba(20,10,2,.45)!important;font-size:15px!important}
+/* 🆘 help card (can't get in / forgot PIN) + 📲 install card: the login box's frame, paper, fields and buttons */
+html body #login :is(#lhBox,.howTo){z-index:61;padding:0!important;background:rgba(24,14,4,.68)!important;overflow:auto;align-items:safe center!important}
+html body #login :is(.lhCard,.howCard).box{width:min(332px,calc(100vw - 92px*var(--fr)))!important;max-width:none!important;padding:8px 14px 12px!important;border:0!important;display:flex!important;flex-direction:column;gap:9px!important;color:#5a3a1a!important;font:500 14px/1.55 Kodchasan,sans-serif!important}
+html body #login :is(.lhCard,.howCard).box h3{margin:0!important;text-align:center;font:700 20px/1.3 Kodchasan,sans-serif!important;color:var(--lg-dark)!important}
+html body #login .lhKinds.lhKinds button{min-height:42px!important}
+html body #login .lhTip.lhTip{font-size:13px;line-height:1.5;color:inherit!important}
+html body #login #lhBox .fld.lhC>i{background-image:url(assets/login/i_help.webp?v=2)}
+html body #login #lhBox .fld input{font-size:16px!important}html body #login #lhBox .fld input::placeholder{font-size:14px}   /* (16 px: an iPhone zooms the page in on anything smaller) */
+html body #login #lhText{box-sizing:border-box;width:100%;min-height:78px;padding:9px 12px;border:2px solid var(--lg-line);border-radius:10px;background:#fffaf0;box-shadow:inset 0 2px 4px rgba(90,55,20,.18);color:var(--lg-dark);font:500 16px/1.45 Kodchasan,sans-serif;resize:none;outline:0}
+html body #login #lhText::placeholder{font-size:14px;color:rgba(96,64,32,.82)}html body #login #lhText:focus{box-shadow:inset 0 2px 4px rgba(90,55,20,.18),0 0 0 2px #f7a13d}
+html body #login #lhErr{text-align:center;font:600 13px/1.4 Kodchasan,sans-serif;color:#a8231a}html body #login #lhErr:empty{display:none!important}
+html body #login .lhFb{align-self:center;display:inline-flex;align-items:center;min-height:40px;margin-block:-5px!important;padding:0 14px;font:600 13.5px/1.3 Kodchasan,sans-serif;color:#a03c08!important;text-decoration:underline;text-underline-offset:3px}
+html body #login #lhBox .rowf{display:flex;gap:8px}html body #login #lhBox p{margin:0;text-align:center;text-wrap:balance}
+html body #login .lhOk{width:46px;height:46px;margin:6px auto -4px!important;background:url(assets/login/i_ok.webp?v=2) center/contain no-repeat}
+.howNote{margin-bottom:8px;padding:8px 11px;border:2px solid #c98a1e;border-radius:10px;background:#ffe9b3;color:#5a3412;font-size:13px;line-height:1.45}
+html body #login .howNote{margin:0}
+html body #login .howCard ol{list-style:none;counter-reset:n;margin:0;padding:0;display:grid;gap:9px;line-height:1.5}
+html body #login .howCard li{counter-increment:n;position:relative;padding-left:34px;min-height:24px}
+html body #login .howCard li::before{content:counter(n);position:absolute;left:0;top:-1px;width:24px;height:24px;border-radius:50%;background:#f7a13d;box-shadow:inset 0 0 0 2px #8a4312;color:#4a1c04;font:700 14px/24px Kodchasan,sans-serif;text-align:center}
+html body #login .howCard b{color:var(--lg-dark)}html body #login .howCard small{margin:0;font-size:12.5px;line-height:1.5;color:#7a5630!important;text-align:center;text-shadow:none!important}html body #login .howCard small span{display:inline-block}html body #login .howCard li small{text-align:left}
+@media(max-height:520px) and (min-width:540px) and (orientation:landscape){   /* a phone on its side: two columns, no scrolling */
+  html body #login :is(.lhCard,.howCard).box{width:min(650px,calc(100vw - 92px*var(--fr)))!important;display:grid!important;grid-template-columns:1fr 1fr;gap:7px 14px!important;padding:4px 16px 8px!important}
+  html body #login :is(.lhCard,.howCard).box>*{grid-column:1/-1}
+  html body #login #lhBox :is(.lhKinds,.lhTip,.fld){grid-column:1!important}html body #login #lhBox :is(#lhText,.lhFb,.rowf){grid-column:2!important}
+  html body #login #lhText{grid-row:2/4;min-height:0}html body #login .lhFb{grid-row:4;justify-self:center}html body #login #lhBox .rowf{grid-row:5;align-items:center}
+  html body #login .howCard :is(.cpyLnk,.primary:last-child){order:1}html body #login .howCard .cpyLnk{grid-column:1!important}html body #login .howCard .cpyLnk~.primary:last-child{grid-column:2!important}
+  html body #login .howCard ol{gap:6px}
+  html body #login :is(.lhCard:has(#lhX2),.howCard:not(:has(.cpyLnk))).box{width:min(400px,calc(100vw - 92px*var(--fr)))!important}
+}
 html body #login :is(#pinEye,#pin2Eye){position:relative}
 html body #login :is(#pinEye,#pin2Eye).off::after{content:'';position:absolute;left:50%;top:50%;width:26px;height:3px;border-radius:2px;background:#5a3412;box-shadow:0 1px 0 rgba(255,240,210,.85);transform:translate(-50%,-50%) rotate(-40deg)}
 html body #login #petals{z-index:40!important;pointer-events:none!important}   /* leaves drift over the login box */
@@ -3575,16 +3522,6 @@ html body #login #loginForm .authTabs button{min-height:34px!important;height:34
   html body #login #loginHero{display:flex!important;order:2;flex:0 1 auto;width:auto;margin:0 0 12vh!important;padding:0!important;align-items:center}
   html body #login #loginHero .heroKicker,html body #login #loginHero .heroCast{display:none!important}
   html body #login #loginHero .lgLogo img{width:min(calc(100vw - 460px),62vh * 2.1,380px)!important}
-}
-/* 📐 loading screen: the plank text under the logo grows with the logo, so it never spills off the plank */
-html body #loadScr .ldwLogo{container-type:inline-size}html body #loadScr .ldwLogo span{font-size:6cqw!important}
-/* landscape phones: logo on the left, bar + note on the right, all inside one screen height (11 Dec) */
-@media(max-height:520px) and (orientation:landscape){
-  html body #loadScr .ldw{display:grid!important;grid-template-columns:auto minmax(300px,1fr);grid-template-rows:auto auto;align-content:center;align-items:center;column-gap:clamp(16px,4vw,48px);row-gap:clamp(10px,4vh,22px);width:min(920px,calc(100vw - 40px))}
-  html body #loadScr .ldwLogo{grid-row:1/3;width:min(40vw,calc(68vh * 1.6),420px)!important}
-  html body #loadScr .ldwBar{margin-top:56px;align-self:end}
-  html body #loadScr .ldwNote{align-self:start;justify-self:center}
-  html body #loadScr .ldTip{font-size:14px;line-height:1.5}
 }
 /* 🪵 Wood HUD (11 Dec, user sheet in the login's style: honey wood, vines, cream paper; pieces: tools/hud_wood.py → assets/hudw).
    Frames go around what was there; insides keep their own colours. Off = remove body.hw */
@@ -5492,7 +5429,7 @@ html body.nlt:not(.x) #panel#panel.soc .sheet button.x.x{width:30px;height:30px;
 html body #panel#panel#panel#panel :is(.phBody .tabs.ctcSeg,.ctc) button:not(:focus-visible),html body #panel#panel#panel#panel.soc .sheet button:not(.x):not(:focus-visible){outline:0!important}
 
 /* 17 Dec (user): plain login buttons too: rounded, thin outline instead of the wood picture */
-html body #login :is(#loginGo,#startBtn,#createOk,#guestBtn,#createBack,#gFace,.cpyLnk),html body #lgTop #lhBtn,html body #langBtn,html body #lhBox :is(#lhX,#lhGo,#lhX2){border-radius:10px!important;box-shadow:0 2px 0 #9a6a3a!important;outline:2px solid #9a6a3a;outline-offset:-2px}
+html body #login :is(#loginGo,#startBtn,#guestBtn,#gFace),html body #lgTop #lhBtn,html body #langBtn{border-radius:10px!important;box-shadow:0 2px 0 #9a6a3a!important;outline:2px solid #9a6a3a;outline-offset:-2px}
 /* 17 Dec (user): no picture frames on the HUD (stats, quests, story, minimap, clock, ticker, square buttons): a plain dark glass box instead.
    The profile ring and the panel title signs keep their art. */
 html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 .sInfo.sInfo,html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 :is(#qBox,#msLine),html body.nlt:not(.x) #hud #miniWrap#miniWrap,html body.nlt:not(.farm):not(.x) #hud #topRight #mClock#mClock,html body.nlt:not(.x) #hud #ticker#ticker > span{border:2px solid rgba(255,240,210,.18)!important;border-image:none!important;background:rgba(30,20,10,.62)!important;border-radius:12px!important;box-shadow:0 2px 8px rgba(0,0,0,.25)!important;filter:none!important}
@@ -6135,11 +6072,12 @@ html body .catchPop.catchPop {width:min(270px,88vw);box-sizing:border-box;max-he
 }
 body:has(.statueInfo) #notices .routine {visibility:hidden}
 /* new logo (21 Dec) has no wood sign: Thai name sits under it */
-html body #loginHero .lgLogo span,html body #loadScr .ldwLogo span{position:static!important;display:none!important;margin-top:2px;text-align:center;color:#fff3d6!important;text-shadow:0 2px 0 #5b3a1f,2px 0 0 #5b3a1f,-2px 0 0 #5b3a1f,0 -2px 0 #5b3a1f,0 4px 8px rgba(20,10,0,.5)!important}
-/* 🌸 login frame (21 Dec): one wood + bougainvillea frame, 9-slice (slices from frame2.webp 799x1065: inner paper 123..678 x 140..997) */
-html body #login .box{background:none!important;box-shadow:none!important;margin:52px 46px 30px!important;width:min(330px,calc(100vw - 96px))!important}
-html body #login .box::before{inset:-50px -44px -26px -45px!important;filter:var(--ui-sh);background:none!important;
-  border-style:solid;border-width:50px 44px 26px 45px;border-image:url(assets/login/frame2.webp?v=1) 140 121 68 123 fill / 50px 44px 26px 45px stretch}
+html body #loginHero .lgLogo span{position:static!important;display:none!important;margin-top:2px;text-align:center;color:#fff3d6!important;text-shadow:0 2px 0 #5b3a1f,2px 0 0 #5b3a1f,-2px 0 0 #5b3a1f,0 -2px 0 #5b3a1f,0 4px 8px rgba(20,10,0,.5)!important}
+/* 🌸 login frame (21 Dec): one wood + bougainvillea frame with cream paper for every window of this page, 9-slice (799x1065: inner paper 123..678 x 140..997); --fr = how thick (thinner on small screens) */
+html body #login .box{background:none!important;box-shadow:none!important;margin:calc(52px*var(--fr)) calc(46px*var(--fr)) calc(30px*var(--fr))!important;width:min(330px,calc(100vw - 96px*var(--fr)))!important}
+html body #login .box::before{inset:calc(-50px*var(--fr)) calc(-44px*var(--fr)) calc(-26px*var(--fr)) calc(-45px*var(--fr))!important;filter:var(--ui-sh);background:none!important;
+  border-style:solid;border-width:calc(50px*var(--fr)) calc(44px*var(--fr)) calc(26px*var(--fr)) calc(45px*var(--fr));border-image:url(assets/login/frame3.webp?v=1) 140 121 68 123 fill/calc(50px*var(--fr)) calc(44px*var(--fr)) calc(26px*var(--fr)) calc(45px*var(--fr)) stretch}
+@media(max-height:520px) and (min-width:540px) and (orientation:landscape){html body #login .box::before{border-image:url(assets/login/frame3.webp?v=1) 140 304 68 390 fill/calc(50px*var(--fr)) calc(108.6px*var(--fr)) calc(26px*var(--fr)) calc(139.3px*var(--fr)) stretch}}   /* wide windows: cut further in, so only plain wood stretches and the flowers keep their shape */
 /* 🎬 pop-ups (22 Dec, public/popstage.js): one at a time, placed by script where nothing is touched. left/top come from the script */
 .kBan{max-width:min(440px,72vw)}
 .kBan b{font-size:clamp(24px,7vw,42px);text-wrap:balance}.kBan small{margin-top:4px;text-wrap:balance}
@@ -6599,11 +6537,10 @@ html body #panel .fxRow button.on{border-color:#301C4C!important;background:#4A2
 @media(prefers-reduced-motion:reduce){.nsPic,.nsMv,.nsWho,.lid,.nsTiny,.puf,.pet,.fly,.lg,.pl,.flash,.nsGo{animation-duration:1ms!important;animation-iteration-count:1!important;animation-delay:0s!important}.nsText i{visibility:visible;animation:none}}
 /* 🪞 the character maker: you, in the opening's own mirror (assets/intro/mirror.webp), in the same washroom */
 html body #login:has(#createBox:not(.hidden))::before{background-image:url(assets/intro/s4.webp?v=1)!important}
-html body #createBox .cbStage{--mw:190px;position:relative;width:var(--mw);aspect-ratio:564/783;margin:2px auto 0;background:url(assets/intro/mirror.webp?v=1) center/100% 100% no-repeat;filter:drop-shadow(0 4px 5px rgba(60,35,15,.4))}
+html body #createBox .cbStage{--mw:clamp(104px,calc(var(--vh)*72 - 448px),190px);position:relative;width:var(--mw);aspect-ratio:564/783;margin:2px auto 0;background:url(assets/intro/mirror.webp?v=1) center/100% 100% no-repeat;filter:drop-shadow(0 4px 5px rgba(60,35,15,.4))}
 html body #createBox #cbPrev{position:absolute;left:8.7%;top:5.9%;width:82.6%;height:88.1%;max-width:none;border-radius:50% 50% 0 0/33.8% 33.8% 0 0;filter:none}
 html body #createBox .cbStage::after{content:'';position:absolute;left:8.7%;top:5.9%;width:82.6%;height:88.1%;border-radius:50% 50% 0 0/33.8% 33.8% 0 0;pointer-events:none;background:linear-gradient(127deg,transparent 30%,rgba(255,255,255,.2) 30.5% 39%,transparent 39.5% 43%,rgba(255,255,255,.16) 43.5% 46%,transparent 46.5%)}
 html body #createBox .cbStage .rot{position:absolute;top:62%;z-index:1}html body #createBox #rotL{left:-16px}html body #createBox #rotR{right:-16px}
-@media(max-width:860px) and (max-height:780px){html body #createBox .cbStage{--mw:150px}}
 #login:has(#createBox:not(.hidden)) #petals{display:none}   /* (indoors: no leaves) */
 @media(min-aspect-ratio:6/5){   /* wide screens: the mirror hangs beside the card and stays in sight while the options scroll */
   html body #login#login:has(#createBox:not(.hidden)){align-items:safe center!important}
@@ -6613,8 +6550,14 @@ html body #createBox .cbStage .rot{position:absolute;top:62%;z-index:1}html body
   html body #createBox#createBox .cbStage{--mw:min(50vh,26vw);position:fixed;top:50%;left:auto;margin:0;transform:translate(calc(-100% - 58px),-50%)}
   html body #createBox.shake{animation-name:cbShake}   /* (not `transform`: it would carry the fixed mirror along) */
 }
+body:has(#createBox:not(.hidden)) #lgTop #lhBtn{display:none}   /* (already in: "can't get in" would only cover the card) */
+@media(max-height:700px) and (max-width:860px){html body #createBox :is(.hint,#createName){display:none}html body #createBox .cbStage{--mw:92px}}   /* low phones: room for the choices */
+@media(max-height:520px) and (min-width:780px) and (orientation:landscape){   /* a phone on its side: the choices two by two */
+  html body #login #createBox#createBox.box{width:min(560px,calc(100vw - var(--mw) - 124px))!important}
+  html body #createBox #swatches{grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr)}
+}
 @keyframes cbShake{20%,60%{left:-6px}40%,80%{left:6px}}
-.cbEnd{position:sticky;bottom:0;z-index:2;padding:12px 0 6px;background:linear-gradient(rgba(229,182,152,0),#e5b698 14px)}   /* a low screen: the options scroll, "start" stays in reach (and why a name was refused stays in sight) */
+.cbEnd{position:sticky;bottom:0;z-index:2;padding:8px 0 5px;background:linear-gradient(rgba(252,240,217,0),#fcf0d9 10px calc(100% - 14px),rgba(252,240,217,0))}   /* a low screen: the options scroll, "start" stays in reach (and why a name was refused stays in sight) */
 /* 🔑 Login + sign-up (23 Dec): the town's people on the rail, "play now" first for a newcomer, one helper line, links under the frame.
    What belongs to #loginForm only lives here; .box / .fld / .authTabs further up are shared with the character maker, the help card and the install card.
    Heights follow the screen (--vh), so the page fits one screen; logincat.js zooms it down only as a last resort. form[data-mode] = which tab, #login.fresh = never played on this device. */
@@ -6625,8 +6568,6 @@ html body #login #lgCol{display:flex;flex-direction:column;align-items:center;fl
 html body #login #lgCol:has(>#loginForm.hidden){display:none}
 html body #login #loginForm.box{width:min(332px,calc(100vw - 92px*var(--fr)))!important;margin:calc(50px*var(--fr)) calc(46px*var(--fr)) calc(27px*var(--fr))!important;padding:4px 14px 8px!important;gap:var(--gp) 8px!important;box-sizing:border-box;flex:none}
 html body #login #loginForm.box:not(.hidden){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:stretch}   /* (the shorter tab gives its spare height to its fields and buttons: bigger to tap) */
-html body #login #loginForm.box::before{inset:calc(-50px*var(--fr)) calc(-44px*var(--fr)) calc(-26px*var(--fr)) calc(-45px*var(--fr))!important;border-width:calc(50px*var(--fr)) calc(44px*var(--fr)) calc(26px*var(--fr)) calc(45px*var(--fr))!important;
-  border-image:url(assets/login/frame3.webp?v=1) 140 121 68 123 fill/calc(50px*var(--fr)) calc(44px*var(--fr)) calc(26px*var(--fr)) calc(45px*var(--fr)) stretch!important}   /* the same wood and flowers as .box, cream paper */
 html body #login #loginForm>*{grid-column:1/-1;margin:0;min-width:0}
 html body #login #lgHead{align-self:start;margin-inline:-8px!important;max-width:none!important;width:auto}
 html body #login #loginForm[data-mode=login] .regOnly,html body #login #loginForm[data-mode=register] .logOnly,html body #login:not(.fresh) #lgOr,html body #login:not(.fresh) #loginForm[data-mode=login] #lgGift,html body #login.fresh #loginForm[data-mode=login] #gWrap .gOr{display:none!important}
@@ -6636,9 +6577,9 @@ html body #login #lgStage{position:relative;height:var(--stage);box-sizing:borde
 html body #login #lgFolk{position:absolute;left:0;top:0;opacity:0;transition:opacity .5s;touch-action:manipulation;cursor:pointer}
 html body #login #lgFolk.in{opacity:1}
 html body #login #lgFolk.wide{position:fixed;top:auto;bottom:0;z-index:1}
-html body #login#login .lgSay{margin:0;font:700 19px/1.3 Kodchasan,sans-serif;color:#fff3d6!important;text-align:center;white-space:nowrap;pointer-events:none;
+html body :is(#login#login,#loadScr) .lgSay{margin:0;font:700 19px/1.3 Kodchasan,sans-serif;color:#fff3d6!important;text-align:center;white-space:nowrap;pointer-events:none;
   text-shadow:0 2px 0 var(--lg-dark),2px 0 0 var(--lg-dark),-2px 0 0 var(--lg-dark),0 -2px 0 var(--lg-dark),1.5px 1.5px 0 var(--lg-dark),-1.5px 1.5px 0 var(--lg-dark),1.5px -1.5px 0 var(--lg-dark),-1.5px -1.5px 0 var(--lg-dark)!important}
-html body #login#login .lgSay b{display:inline-block;color:#ffd24a;animation:lgPop .4s cubic-bezier(.2,1.7,.45,1)}
+html body :is(#login#login,#loadScr) .lgSay b{display:inline-block;color:#ffd24a;animation:lgPop .4s cubic-bezier(.2,1.7,.45,1)}
 @keyframes lgPop{0%{transform:translateY(5px) scale(.7)}}
 html body #login#login #lgStage .lgSay{position:absolute;left:0;right:0;top:2px;z-index:2}
 html body #login#login.shy #lgStage .lgSay{font-size:16px;top:4px}
@@ -6676,6 +6617,10 @@ html body #login #loginForm :is(#loginGo,#guestBtn,#gFace){align-self:stretch;wi
 html body #login #loginForm :is(#loginGo,#guestBtn) span{color:inherit!important;text-shadow:none!important}
 html body #login #loginForm #loginGo,html body #login.fresh #loginForm[data-mode=login] #guestBtn{min-height:var(--main)!important;font-size:19px!important;font-weight:700!important;color:#4a1c04!important;background:#f7a13d!important;box-shadow:inset 0 3px 0 #ffc372,0 3px 0 #8a4312!important;outline-color:#8a4312}
 html body #login.fresh #loginForm[data-mode=login] #loginGo{min-height:var(--sub)!important;font-size:16px!important;color:#4a2c10!important;background:#fff4d8!important;box-shadow:0 3px 0 var(--lg-line)!important;outline-color:var(--lg-line)}
+/* (help, install and the character maker: the same two buttons) */
+html body #login#login :is(#createOk,#createBack,#lhX,#lhGo,#lhX2,.howCard button){min-height:46px!important;margin:0!important;padding:0 10px!important;border:0!important;border-radius:12px!important;outline:2px solid var(--lg-line);outline-offset:-2px;font:700 15px/1.2 Kodchasan,sans-serif!important;color:#4a2c10!important;background:#fff4d8!important;box-shadow:0 3px 0 var(--lg-line)!important;text-shadow:none!important;filter:none!important;transition:transform .08s,box-shadow .08s}
+html body #login#login :is(#createOk,#lhGo,#lhX2,.howCard>.primary:last-child){font-size:18px!important;color:#4a1c04!important;background:#f7a13d!important;box-shadow:inset 0 3px 0 #ffc372,0 3px 0 #8a4312!important;outline-color:#8a4312}
+html body #login#login :is(#createOk,#createBack,#lhX,#lhGo,#lhX2,.howCard button):active{transform:translateY(3px);box-shadow:0 0 0 var(--lg-line)!important}
 html body #login #loginForm :is(#loginGo,#guestBtn,#loginErr button):active,html body #login #loginForm .gHold:active #gFace{transform:translateY(3px);box-shadow:0 0 0 var(--lg-line)!important}
 html body #login #loginForm .gOr{display:flex;align-items:center;gap:10px;width:100%;font:500 12.5px/1 Kodchasan,sans-serif;color:#7a5630}
 html body #login #loginForm .gOr::before,html body #login #loginForm .gOr::after{content:'';flex:1;height:1px;background:rgba(110,78,45,.4)}

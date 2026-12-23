@@ -6,11 +6,13 @@ const KEEP_MAX = 8 * 1024 * 1024, BUDGET = 64 * 1024 * 1024;   // bytes: one fil
 const isText = file => /\.(html|js|css|json|svg|webmanifest)$/.test(file);
 const keep = (buf, used) => buf.length <= KEEP_MAX && used + buf.length <= BUDGET;
 // Brotli (q11, ~25% smaller than gzip: game.js 540 → 404 KB) takes ~2 s, so it is made in the background after gzip and used once ready.
+// One file at a time: four at once took every thread, and for the first visitors after a deploy each picture waited seconds behind them.
 const BR = { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 11 } };
+let brLast = Promise.resolve();
 function entry(file, buf, cb) {   // cb({ buf, etag, gz, br })
   const f = { buf, etag: '"' + crypto.createHash('sha1').update(buf).digest('base64').slice(0, 16) + '"', gz: null, br: null };
   if (!isText(file)) return cb(f);
-  zlib.gzip(buf, { level: 6 }, (e, gz) => { if (!e) f.gz = gz; cb(f); if (buf.length > 1024) zlib.brotliCompress(buf, BR, (e2, br) => { if (!e2) f.br = br; }); });
+  zlib.gzip(buf, { level: 6 }, (e, gz) => { if (!e) f.gz = gz; cb(f); if (buf.length > 1024) brLast = brLast.then(() => new Promise(done => zlib.brotliCompress(buf, BR, (e2, br) => { if (!e2) f.br = br; done(); }))); });
 }
 // which bytes to send for this Accept-Encoding: { body, enc } (enc null = plain)
 function pick(f, ae = '') {
