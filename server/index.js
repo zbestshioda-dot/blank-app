@@ -850,7 +850,7 @@ function gangView(a) {
   const rk = { boss: 0, vice: 1, mem: 2 };
   const mem = Object.entries(g.mem).map(([l, v]) => { const o = accounts.get(l); const on = o?.ws && !isAdmin(o) ? 1 : 0, sd = Math.max(0, ...(o?.seen || [])); return { l, n: o?.name || l, r: v.r, p: v.p || 0, dn: v.dn || 0, on, ago: on ? 0 : o?.lastOn ? now() - o.lastOn : null, agd: !on && !o?.lastOn && sd ? Math.max(0, dayNum() - sd) : null /* old saves only know the day */ }; }).sort((x, y) => rk[x.r] - rk[y.r] || y.p - x.p);
   const rank = 1 + [...gangs.values()].filter(o => o.wpts > g.wpts).length;
-  return { dis: g.dis || 0, note: g.note || '', party: { why: GDC.partyWhy(g, role, dayKey()), cost: GDC.PARTY.cost, until: g.party?.day === dayKey() ? g.party.until : 0, n: g.party?.who?.length || 0, pay: GDC.partyPay(g, lk(a), now()) }, gd: g.gd || [], gp: g.gp || {}, gst: g.gst || [], gfl: g.gfl || [], gwl: g.gwl || [], stMul: GST.MUL, lux: GDC.lux(g), luxMax: GDC.LUX_MAX, hq: g.hq ? { s: g.hq.s, tx: g.hq.tx, ty: g.hq.ty, sl: g.hq.sl } : null, fit: [GDC.fit(g.lvl, false), GDC.fit(g.lvl, true)], hqc: { cost: HQC.cost, upkeep: HQC.upkeep, styles: HQC.styles, w: HQC.w, h: HQC.h, ok: HQC.ok }, dist: distGang(a, g), my: lk(a), id: g.id, name: g.name, icon: g.icon, color: g.color, role, lvl: g.lvl, ln: L.n, cap: L.cap, pts: g.pts, wpts: g.wpts, bank: g.bank, inc: L.inc, rest: L.rest, restLeft: Math.max(0, Math.ceil(((a.cd?.gangrest || 0) - now()) / 1000)),
+  return { dis: g.dis || 0, note: g.note || '', party: { why: GDC.partyWhy(g, role, dayKey()), cost: GDC.PARTY.cost, until: g.party?.day === dayKey() ? g.party.until : 0, n: g.party?.who?.length || 0, pay: GDC.partyPay(g, lk(a), now()) }, gd: g.gd || [], gp: g.gp || {}, gst: g.gst || [], gfl: g.gfl || [], gwl: g.gwl || [], stMul: GST.MUL, lux: GDC.lux(g), luxMax: GDC.LUX_MAX, hq: g.hq ? { s: g.hq.s, tx: g.hq.tx, ty: g.hq.ty, sl: g.hq.sl } : null, fit: [GDC.fit(g.lvl, false), GDC.fit(g.lvl, true)], hqc: { cost: g.hqf ? 0 : HQC.cost, upkeep: HQC.upkeep, styles: HQC.styles, w: HQC.w, h: HQC.h, ok: HQC.ok, ...(g.hq ? {} : { lots: HQLOTS }) }, dist: distGang(a, g), my: lk(a), id: g.id, name: g.name, icon: g.icon, color: g.color, role, lvl: g.lvl, ln: L.n, cap: L.cap, pts: g.pts, wpts: g.wpts, bank: g.bank, inc: L.inc, rest: L.rest, restLeft: Math.max(0, Math.ceil(((a.cd?.gangrest || 0) - now()) / 1000)),
     next: N ? { n: N.n, cost: N.cost, pts: N.pts, cap: N.cap, inc: N.inc, rest: N.rest } : null, mem, req: role === 'mem' ? [] : g.req, rank, msn: { goal: gangGoal(g), prog: g.msn.prog, done: g.msn.done, pay: GANG.msnPay }, wmsn: { min: GANG_W_MIN, tiers: GANG_W_TIERS.map((tr, i) => ({ i, ...tr, done: g.wpts >= tr.goal ? 1 : 0, claimed: (g.wmsn?.claimed?.[i] || []).includes(lk(a)) ? 1 : 0 })) }, mine: my.p || 0 };
 }
 function gangList(a) {
@@ -1034,6 +1034,7 @@ function distTick() {
 setInterval(() => { try { distTick(); } catch (e) { console.error('distTick', e); } }, 60e3).unref?.();
 // 🏠 gang HQs on the map (rules in server/ghq.js): placed in a held district, solid 6x3 base, upkeep each night
 const GHQ = require('./ghq'), HQC = GHQ.HQ, GDC = require('./gdecor'), GST = require('./gstyle');
+const HQLOTS = require('./townplan').GHQ_LOTS;
 const hqArea = h => D.areaAt(h.tx + HQC.w / 2, h.ty + HQC.h / 2)?.id;
 const hqMine = g => (x, y) => { const did = DSR.at(D.areaAt(x, y)?.id, x, y); return !!did && dst.hold[did] === g.id; };
 const hqView = () => ({ t: 'hqs', list: [...gangs.values()].filter(g => g.hq).map(g => ({ id: g.id, s: g.hq.s, tx: g.hq.tx, ty: g.hq.ty, area: hqArea(g.hq), name: g.name, icon: g.icon, color: g.color, lv: g.lvl, ln: GANG.lv[g.lvl - 1]?.n, sl: g.hq.sl, st: g.gst || null, gd: Object.entries(g.gp || {}).map(([k, p]) => [k, ...p, GDC.DEC[GDC.base(k)]?.kind || '', GDC.USE[GDC.base(k)] || '']) })) });
@@ -1140,6 +1141,7 @@ function hqTiles(h, put) {   // turn the base solid (put) or give back what was 
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++, i++) { const c = put ? 'o' : h.orig[i]; if (D.setTile(x, y, c)) ch.push([x, y, c]); }
   return ch;
 }
+let hqBack = [];    // ↩️ gangs whose house went when the districts were drawn anew on 23 Dec: they build again free of charge (once per town: dst.back)
 let hqMoved = [];   // gangs whose HQ had to step aside at this boot: their members get a letter once the accounts are in
 function hqRefit() {   // 🗺️ at boot, before any base is put down (rules in ghq.js)
   const L = [...gangs.values()].filter(g => g.hq);
@@ -1154,12 +1156,12 @@ function hqDrop(g, why) {
   if (!g?.hq) return; const set = hqTiles(g.hq, false), sl = g.hq.sl, fx = g.hq.tx + HQC.w / 2, fy = g.hq.ty + HQC.h + 1; g.hq = null; gdirty();
   for (const o of online.values()) if (D.areaAt(o.x, o.y)?.gs === sl) teleport(o, fx, fy);   // nobody stays inside: the slot goes to the next gang
   if (set.length) broadcast({ t: 'tiles', set }); hqSend();
-  if (why) for (const l of Object.keys(g.mem)) { const o = accounts.get(l); if (o?.ws) { toast(o, `🏚️ ฐานแก๊งถูกรื้อ: ${why}`, '🏠', true); markMe(o); } }
+  if (why) for (const l of Object.keys(g.mem)) { const o = accounts.get(l); if (o?.ws) { toast(o, `🏚️ ฐานแก๊งถูกรื้อ: ${why}`, '🏠', true); markMe(o); } else if (o && g.mem[l].r !== 'mem') sysMail(o, `🏚️ ฐานแก๊ง ${g.name} ถูกรื้อ: ${why} · ของแต่งในฐานยังอยู่ครบในคลังแก๊ง ยึดย่านได้เมื่อไหร่ตั้งฐานใหม่ได้`); }
 }
 function hqNight() {   // after the nightly judging: lost district or no upkeep = taken down
   for (const g of gangs.values()) {
     if (!g.hq) continue;
-    if (dst.hold[g.hq.did] !== g.id) { hqDrop(g, 'แก๊งเสียย่านนี้ไปแล้ว'); continue; }
+    const did = GHQ.home(dst.hold, g.id, g.hq.did); if (!did) { hqDrop(g, 'แก๊งไม่มีย่านเหลือแล้ว'); continue; } g.hq.did = did;
     if (g.bank < HQC.upkeep) { hqDrop(g, `เงินคลังไม่พอจ่ายค่าส่วนกลาง ${money(HQC.upkeep)}`); continue; }
     g.bank -= HQC.upkeep; gdirty();
   }
@@ -1168,18 +1170,20 @@ function hqOp(a, g, m) {
   if (m.op === 'hqdrop') { if (g.mem[lk(a)].r !== 'boss') return toast(a, 'เฉพาะหัวหน้าแก๊ง', '🏠', false); hqDrop(g, `${a.name} รื้อฐานเอง`); return; }
   if (g.mem[lk(a)].r !== 'boss') return toast(a, 'เฉพาะหัวหน้าแก๊งตั้งฐานได้', '🏠', false);
   if (g.hq) return toast(a, 'แก๊งมีฐานแล้ว รื้อฐานเดิมก่อนถึงจะย้ายได้', '🏠', false);
-  const s = Math.floor(+m.s), tx = Math.floor(+m.tx), ty = Math.floor(+m.ty);
+  const L = HQLOTS[m.lot], s = Math.floor(+m.s), tx = L ? L[0] : Math.floor(+m.tx), ty = L ? L[1] : Math.floor(+m.ty);   // m.lot = one of the town's lots, picked from the gang window; else the ground the boss stands on
   if (!HQC.styles[s] || !Number.isFinite(tx) || !Number.isFinite(ty)) return;
-  if (Math.hypot(a.x - (tx + HQC.w / 2), a.y - (ty + HQC.h)) > 6) return toast(a, 'ต้องยืนอยู่ตรงจุดที่จะตั้งฐาน', '🏠', false);
+  if (!L && Math.hypot(a.x - (tx + HQC.w / 2), a.y - (ty + HQC.h)) > 6) return toast(a, 'ต้องยืนอยู่ตรงจุดที่จะตั้งฐาน', '🏠', false);
   const ar = D.areaAt(tx + HQC.w / 2, ty + HQC.h / 2)?.id;
   const others = [...gangs.values()].filter(o => o.hq).map(o => GHQ.rect(o.hq.tx, o.hq.ty));
-  const err = GHQ.why(D.TILES, tx, ty, D.STATIONS.filter(t => t.area === ar), others, hqMine(g)); if (err) return toast(a, `ตั้งฐานตรงนี้ไม่ได้: ${err}`, '🚫', false);
-  if (g.bank < HQC.cost) return toast(a, `เงินคลังไม่พอ ตั้งฐานใช้ ${money(HQC.cost)}`, '💸', false);
+  const did = GHQ.home(dst.hold, g.id, DSR.at(ar, tx + HQC.w / 2, ty + HQC.h / 2)); if (!did) return toast(a, 'แก๊งต้องยึดย่านได้ก่อน ถึงจะตั้งฐานได้', '🗺️', false);
+  const err = GHQ.why(D.TILES, tx, ty, D.STATIONS.filter(t => t.area === ar), others, L ? () => true : hqMine(g)); if (err) return toast(a, `ตั้งฐานตรงนี้ไม่ได้: ${err}`, '🚫', false);
+  const cost = g.hqf ? 0 : HQC.cost; if (g.bank < cost) return toast(a, `เงินคลังไม่พอ ตั้งฐานใช้ ${money(cost)}`, '💸', false);
   const [x0, y0, x1, y1] = GHQ.rect(tx, ty); let orig = ''; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) orig += D.TILES[y][x];
   const sl = hqSlot(); if (sl < 0) return toast(a, 'ฐานแก๊งในเมืองเต็มแล้ว', '🏠', false);
-  g.bank -= HQC.cost; g.hq = { s, tx, ty, orig, t: now(), sl, did: DSR.at(ar, tx + HQC.w / 2, ty + HQC.h / 2) }; gdirty();
+  g.bank -= cost; delete g.hqf; g.hq = { s, tx, ty, orig, t: now(), sl, did }; gdirty();
   GDC.ensureWh(g); const set = [...hqTiles(g.hq, true), ...ghqFit(g)]; if (set.length) broadcast({ t: 'tiles', set }); hqSend();
-  feed(`🏠 แก๊ง ${g.icon} ${g.name} ตั้งฐาน ${HQC.styles[s]} ที่${distName(g.hq.did)}!`);
+  { const e = GHQ.exitAt(tx, ty, D.blocked); if (e) for (const o of online.values()) if (o.x >= x0 - .3 && o.x < x1 + 1.3 && o.y >= y0 - .3 && o.y < y1 + 1.3) teleport(o, e.x, e.y); }   // whoever stood on that lawn steps out in front of the new house
+  feed(L ? `🏠 แก๊ง ${g.icon} ${g.name} ตั้งฐาน ${HQC.styles[s]} แล้ว! อยู่${L[2]}` : `🏠 แก๊ง ${g.icon} ${g.name} ตั้งฐาน ${HQC.styles[s]} ที่${distName(did)}!`);
   for (const l of Object.keys(g.mem)) { const o = accounts.get(l); if (o?.ws) { toast(o, `🏠 แก๊งตั้งฐาน ${HQC.styles[s]} แล้ว!`, '🎉', true); markMe(o); } }
 }
 
@@ -3258,7 +3262,7 @@ const SAVE_KEYS = ['nx', 'fxp', 'gc', 'wgs', 'wgo', 'ut', 'freeD', 'monkAt', 'mo
 let nextListing = 1, botCap = 6;   // AI townsfolk still in town (counts down to 0, saved)
 async function load() {
   const rows = await store.loadAll();
-  const meta = rows.find(r => r && r.login === '__meta'); if (meta) { if (meta.mayor !== undefined) mayor = meta.mayor; if (meta.reviews) reviews = meta.reviews; if (Array.isArray(meta.gameReviews)) gameReviews = meta.gameReviews; loadGrevDisk(); if (meta.mods) mods = meta.mods; if (meta.ghosts) ghosts = meta.ghosts; if (meta.richWk) richWk = meta.richWk; if (meta.lotto) lotto = meta.lotto; if (meta.econLog) econLog = meta.econLog; if (meta.auc) auc = meta.auc; if (meta.coop) coop = meta.coop; if (meta.paperLogs) paperLogs = meta.paperLogs; if (meta.paperWho) paperWho = meta.paperWho; if (Array.isArray(meta.paperAds)) paperAds = meta.paperAds; if (meta.spon) spon = meta.spon; if (meta.nm) nm = meta.nm; if (meta.proj) { proj = meta.proj; for (const d of proj.done) projPlace(d.id); } if (meta.znDone) znDone = meta.znDone; if (meta.riftLastKey) riftLastKey = meta.riftLastKey; if (meta.wwDone) wwDone = meta.wwDone; /* a restart must not re-open today's rift / werewolf night */ if (meta.payOrders) payOrders = meta.payOrders; if (Array.isArray(meta.paidSlips)) paidSlips = meta.paidSlips; if (meta.ideas) { ideas = meta.ideas; ideaSeq = Math.max(+meta.ideaSeq || 0, 1 + Math.max(0, ...ideas.map(x => x.id))); } if (meta.elect) elect = meta.elect; if (Array.isArray(meta.gangsGone)) gangsGone = meta.gangsGone; for (const g of meta.gangs || []) { gangs.set(g.id, g); gangSeq = Math.max(gangSeq, (+String(g.id).slice(1) || 0) + 1); } if (meta.dst?.pts) dst = meta.dst; hqRefit(); for (const g of gangs.values()) if (g.hq) { hqTiles(g.hq, true); if (g.hq.sl == null) g.hq.sl = hqSlot(); GDC.migrate(g); GDC.ensureWh(g); ghqFit(g); } bugs = meta.bugs || []; if (meta.botCap != null) botCap = meta.botCap; if (meta.ann != null) announceText = meta.ann; if (meta.fishRecs) fishRecs = meta.fishRecs; if (meta.fc && meta.fc.end > now()) fc = meta.fc; if (meta.fcDay) fcDay = meta.fcDay; if (meta.tomeFirst) tomeFirst = meta.tomeFirst; if (meta.eggCounts) eggCounts = meta.eggCounts; if (meta.tomeAnn != null) tomeAnn = meta.tomeAnn; }
+  const meta = rows.find(r => r && r.login === '__meta'); if (meta) { if (meta.mayor !== undefined) mayor = meta.mayor; if (meta.reviews) reviews = meta.reviews; if (Array.isArray(meta.gameReviews)) gameReviews = meta.gameReviews; loadGrevDisk(); if (meta.mods) mods = meta.mods; if (meta.ghosts) ghosts = meta.ghosts; if (meta.richWk) richWk = meta.richWk; if (meta.lotto) lotto = meta.lotto; if (meta.econLog) econLog = meta.econLog; if (meta.auc) auc = meta.auc; if (meta.coop) coop = meta.coop; if (meta.paperLogs) paperLogs = meta.paperLogs; if (meta.paperWho) paperWho = meta.paperWho; if (Array.isArray(meta.paperAds)) paperAds = meta.paperAds; if (meta.spon) spon = meta.spon; if (meta.nm) nm = meta.nm; if (meta.proj) { proj = meta.proj; for (const d of proj.done) projPlace(d.id); } if (meta.znDone) znDone = meta.znDone; if (meta.riftLastKey) riftLastKey = meta.riftLastKey; if (meta.wwDone) wwDone = meta.wwDone; /* a restart must not re-open today's rift / werewolf night */ if (meta.payOrders) payOrders = meta.payOrders; if (Array.isArray(meta.paidSlips)) paidSlips = meta.paidSlips; if (meta.ideas) { ideas = meta.ideas; ideaSeq = Math.max(+meta.ideaSeq || 0, 1 + Math.max(0, ...ideas.map(x => x.id))); } if (meta.elect) elect = meta.elect; if (Array.isArray(meta.gangsGone)) gangsGone = meta.gangsGone; for (const g of meta.gangs || []) { gangs.set(g.id, g); gangSeq = Math.max(gangSeq, (+String(g.id).slice(1) || 0) + 1); } if (meta.dst?.pts) dst = meta.dst; hqRefit(); if (!dst.back) { dst.back = 1; for (const g of gangs.values()) if (GHQ.lost(g, GDC.WH)) { g.hqf = 1; hqBack.push(g); } } for (const g of gangs.values()) if (g.hq) { hqTiles(g.hq, true); if (g.hq.sl == null) g.hq.sl = hqSlot(); GDC.migrate(g); GDC.ensureWh(g); ghqFit(g); } bugs = meta.bugs || []; if (meta.botCap != null) botCap = meta.botCap; if (meta.ann != null) announceText = meta.ann; if (meta.fishRecs) fishRecs = meta.fishRecs; if (meta.fc && meta.fc.end > now()) fc = meta.fc; if (meta.fcDay) fcDay = meta.fcDay; if (meta.tomeFirst) tomeFirst = meta.tomeFirst; if (meta.eggCounts) eggCounts = meta.eggCounts; if (meta.tomeAnn != null) tomeAnn = meta.tomeAnn; }
   vapidKeys = PUSH.init(meta?.vapid); if (!meta?.vapid && vapidKeys) gdirty();   // 🔔 push keys live with the town data (they must survive deploys)
   if (Array.isArray(meta?.onLog)) onLog = meta.onLog; if (meta?.useLog) useLog = meta.useLog; if (meta?.rsUndo) rsUndo = meta.rsUndo;
   if (Array.isArray(meta?.plazaStatues?.top)) plazaStatues = meta.plazaStatues;
@@ -3293,7 +3297,8 @@ async function load() {
   for (const it of ideas) if (it.img && it.img.startsWith('data:image/')) { it.img = saveUpload('fb', it.img); bugsDirty = true; _mig++; }
   if (_mig) { dirty = true; console.log(`[uploads] migrated ${_mig} base64 images to disk`); }
   for (const g of hqMoved) for (const l of Object.keys(g.mem)) { const o = accounts.get(l); if (o) sysMail(o, `🏠 เมืองจัดผังใหม่ ฐานแก๊ง ${g.name} ขยับไปตั้งบนสนามหญ้าใกล้ที่เดิม (${distName(g.hq.did)}) ของในฐานอยู่ครบทุกชิ้น`); }
-  if (hqMoved.length) { gdirty(); hqMoved = []; }
+  for (const g of hqBack) for (const l of Object.keys(g.mem)) { const o = accounts.get(l); if (o) sysMail(o, `🏠 เมืองเพิ่งจัดเขตย่านใหม่ แก๊ง ${g.name} ที่ฐานหายไป ตั้งฐานใหม่ได้ฟรี 1 ครั้ง · หัวหน้าแก๊งเปิดหน้าแก๊ง → 🗺️ ย่าน แล้วเลือกแปลงที่ว่างได้เลย (แก๊งต้องถืออย่างน้อย 1 ย่าน) · ของแต่งในฐานยังอยู่ครบทุกชิ้น`); }
+  if (hqMoved.length || hqBack.length) { gdirty(); hqMoved = []; hqBack = []; }
   loaded = true; console.log(`loaded ${accounts.size} players`);
   for (const a of accounts.values()) santaGift(a);
 }
@@ -9552,7 +9557,7 @@ function godAct(a, m) {
     const did = distOf(a); if (!did) return toast(a, 'ยืนในย่านก่อน (ในเมืองหรือวัด)', '🗺️', false);
     const h = dst.hold[did];
     if (h && h !== g.id && gangs.has(h)) return toast(a, 'ย่านนี้มีแก๊งผู้เล่นยึดอยู่ ไปทดสอบย่านที่ว่าง', '🗺️', false);
-    if (h === g.id) { delete dst.hold[did]; if (dst.pts[did]) delete dst.pts[did][g.id]; if (g.hq?.did === did) hqDrop(g, 'แอดมินปล่อยย่าน'); }
+    if (h === g.id) { delete dst.hold[did]; if (dst.pts[did]) delete dst.pts[did][g.id]; if (g.hq) { const h2 = GHQ.home(dst.hold, g.id, g.hq.did); if (h2) g.hq.did = h2; else hqDrop(g, 'แอดมินปล่อยย่าน'); } }
     else { dst.hold[did] = g.id; (dst.pts[did] = dst.pts[did] || {})[g.id] = Math.max(dst.pts[did][g.id] || 0, DSC.min); g.bank += 200000; delete g.party; }
     gdirty(); broadcast(distView()); for (const l of Object.keys(g.mem)) { const o = accounts.get(l); if (o?.ws) markMe(o); }
     return toast(a, h === g.id ? `ปล่อย${distName(did)}แล้ว` : `🏴 ทดสอบ: แก๊งยึด${distName(did)} · คลัง +200,000 · จัดปาร์ตี้ได้อีก`, '🏴');

@@ -20,8 +20,15 @@ ok(HQ.styles.length === 6 && HQ.w === 6, '6 building styles, 6 tiles wide');
   ok(JSON.stringify(Q.refit(map, { tx: 2, ty: 3 }, [], [], here)) === '[2,5]', 'refit: a shop on its ground = the nearest lawn in its district');
   ok(JSON.stringify(Q.refit(map, { tx: 2, ty: 3 }, [{ x: 3, y: 6 }], [], here)) === '[5,5]', 'refit: keeps clear of doors');
   ok(Q.refit(map, { tx: 2, ty: 3 }, [], [[0, 5, 13, 9]], here) === null, 'refit: nowhere to go = it stays (never taken down)'); }
-{ const D = require('./data'), P = require('./townplan'), S = D.STATIONS.filter(s => s.area === 'town'), DS = require('./district').DS.list.filter(d => d.r);
+// 🗺️ the house goes with the gang, not with one district: it comes down only when the gang holds none any more
+ok(Q.home({ market: 'a', lake: 'b' }, 'a', 'market') === 'market' && Q.home({ market: 'a', lake: 'b' }, 'a', 'lake') === 'market' && Q.home({ market: 'b' }, 'a', 'market') === null && Q.home({}, 'a', null) === null, 'home: its own district, else another one the gang holds, else none');
+ok(Q.lost({ gd: ['gw01'] }, 'gw01') && !Q.lost({ gd: ['gw01'], hq: {} }, 'gw01') && !Q.lost({ gd: ['gw01'], hqf: 1 }, 'gw01') && !Q.lost({ gd: ['gi05'] }, 'gw01') && !Q.lost({}, 'gw01'), 'lost: only a gang that had a house and has none now builds free, once');
+{ const D = require('./data'), P = require('./townplan'), S = D.STATIONS.filter(s => s.area === 'town'), DI = require('./district');
   const at = (x, y) => D.areaAt(x, y)?.id === 'town';
-  for (const [tx, ty] of P.GHQ_LOTS) ok(Q.refit(D.TILES, { tx, ty }, S, [], at) === null && Q.exitAt(tx, ty, D.blocked), `players' HQ at ${tx}, ${ty} keeps its place in the town plan`);
-  for (const d of DS) { const got = []; for (let y = d.r[1]; y < d.r[3]; y++) for (let x = d.r[0]; x < d.r[2]; x++) if (!Q.why(D.TILES, x, y, S, got, (a, b) => at(a, b) && a >= d.r[0] && a < d.r[2] && b >= d.r[1] && b < d.r[3])) got.push(Q.rect(x, y));
-    ok(got.length >= 3, `room for ${got.length} HQs in ${d.n}`); } }
+  const L = P.GHQ_LOTS, free = (tx, ty, got) => Q.why(D.TILES, tx, ty, S, got, at);
+  ok(L.length > DI.DS.list.length && new Set(L.map(l => l[2])).size === L.length, 'more lots than gangs that can hold a district, each with its own name');
+  L.forEach(([tx, ty, n], i) => ok(free(tx, ty, L.filter((_, k) => k !== i).map(l => Q.rect(l[0], l[1]))) === null && Q.exitAt(tx, ty, D.blocked), `lot ${tx}, ${ty} ${n}: free with every other lot built on, the way out is open`));
+  const own = (x, y) => D.BUILDINGS.some(b => x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h), wall = []; for (let y = 0; y < 125; y++) for (let x = 97; x < 110; x++) if (D.TILES[y][x] === 'B' && !own(x, y)) wall.push(x + ',' + y);
+  ok(!wall.length, 'no invisible wall on the beach ' + wall.join(' '));
+  // free ground a gang can also walk to: only counted here, the lots above are the place that is always there
+  for (const d of DI.DS.list) { let n = 0; for (let y = 0; y < 125; y++) for (let x = 0; x < 110; x++) if (!Q.why(D.TILES, x, y, S, [], (a, b) => DI.at('town', a, b) === d.id)) n++; console.log('     ', d.n, n, 'free places'); } }

@@ -191,6 +191,7 @@ const FN = {
   openGang() { send({ t: 'gang', op: 'list' }); openPanel({ kind: 'gang' }); },
   openDist() { send({ t: 'gang', op: 'list' }); openPanel({ kind: 'gang', gtab: me.gang ? 'dist' : 'list' }); },
   gangTab(m) { panel.gtab = m.tab; if (m.tab === 'rank' || m.tab === 'list') send({ t: 'gang', op: 'list' }); refreshPanel(true); },
+  hqWalk() { const h = me.gang?.hq; if (!h) return; closePanel(); setGuide({ x: h.tx + 3, y: h.ty + 4, label: 'ฐานแก๊ง', area: 'town' }, false, true); },
   gset(m, root) { panel.gnm = root.querySelector('#gName')?.value ?? panel.gnm; Object.assign(panel, m.set); refreshPanel(true); },
   gang(m, root) {
     const SURE = { gdparty: 'จัดปาร์ตี้หมูกระทะ ใช้เงินคลัง 5,000 LC? (วันละครั้ง)', gdsell: 'ขายของชิ้นนี้คืน? ได้เงินเข้าคลังครึ่งราคา', hqdrop: 'รื้อฐานแก๊ง? ไม่คืนเงิน', leave: 'ออกจากแก๊งนี้?', disband: 'ยุบแก๊ง? จะยุบจริงใน 24 ชม. (ยกเลิกได้ระหว่างนั้น) · สมาชิกทุกคนจะออก เงินคลังครึ่งหนึ่งคืนให้สมาชิกตามที่แต่ละคนลงไว้', kick: 'ไล่คนนี้ออกจากแก๊ง?', boss: 'ส่งต่อตำแหน่งหัวหน้าให้คนนี้? คุณจะเป็นรองหัวหน้า' };
