@@ -22,15 +22,16 @@ function freeSpot(w, h, px, py, obs, W, H, m = 6, side = 1.5) {
   return best;
 }
 // where you stand on the screen (once the view has slid back after a window closed)
-function popSelf() { const c = camera(), m = P.get(myId); if (!m) return null; const x = (m.rx + (m.ox || 0)) * TS - c.x, y = (m.ry + (m.oy || 0) - .35) * TS - c.y + (panel ? 0 : camLift); return { left: x - TS * .5, right: x + TS * .5, top: y - TS * 1.25, bottom: y + TS * .4 }; }
+function popSelf(way) {   // way: with the yellow arrow round you, while it shows
+  const c = camera(), m = P.get(myId); if (!m) return null; const x = (m.rx + (m.ox || 0)) * TS - c.x, y = (m.ry + (m.oy || 0) - .35) * TS - c.y + (panel ? 0 : camLift); return { left: x - TS * .5, right: x + TS * .5, top: y - TS * 1.25, bottom: y + TS * (way && wayOn() ? 2.45 : .4) }; }   // (y = your middle, .35 above the feet: the arrow turns up to 1.57 below them, its sign ends at 2.05)
 const popBox = e => e._box && e.isConnected && !e.classList.contains('hidden') ? e._box : popVis(e);   // where it was put (its own size, not the size half-way through a pop-in animation)
 const popVis = e => { const r = e.getBoundingClientRect(); return r.width > 3 && r.height > 3 && getComputedStyle(e).visibility !== 'hidden' ? r : null; };
 const popRects = (sel, skip) => [...document.querySelectorAll(sel)].filter(e => e !== skip && !skip?.contains(e) && !e.contains(skip)).map(popBox).filter(Boolean);
 // put el (fixed) with its centre at the free place nearest to (px,py); top: el's own CSS anchors its top edge, not its centre
 const POP_CHIPS = ',.shareChip,.gf,#callChip,#dogChip,#misChip';   // small ones: they make way for a question (chipSync moves them)
-function popPlace(el, px, py, { top = false, left = true, over = '', first = false, side } = {}) {   // over: an open window: keep off these buttons of it (the HUD is behind)
+function popPlace(el, px, py, { top = false, left = true, over = '', first = false, side, way } = {}) {   // over: an open window: keep off these buttons of it (the HUD is behind)
   const z = el.currentCSSZoom || 1, w = el.offsetWidth * z, h = el.offsetHeight * z; if (!w) return;
-  const self = popSelf(), me1 = self ? [self] : [], cards = over ? popRects(over + ',#notices>.notice', el) : popRects(first ? POP_CARDS.replace(POP_CHIPS, '') : POP_CARDS, el), W = innerWidth, H = innerHeight;
+  const self = popSelf(way), me1 = self ? [self] : [], cards = over ? popRects(over + ',#notices>.notice', el) : popRects(first ? POP_CARDS.replace(POP_CHIPS, '') : POP_CARDS, el), W = innerWidth, H = innerHeight;
   const at = over ? freeSpot(w, h, px, py, cards, W, H, 6, side) || [W / 2, H - h / 2 - 8] : freeSpot(w, h, px, py, [...me1, ...cards, ...popRects(POP_HUD, el)], W, H, 6, side)
     || freeSpot(w, h, px, py, [...me1, ...cards, ...popRects('#actBtn,#stick', el)], W, H, 6, side) || freeSpot(w, h, px, py, cards, W, H, 6, side) || [W / 2, clamp(py, h / 2 + 4, Math.max(h / 2 + 4, H - h / 2 - 4))];
   el._box = { left: at[0] - w / 2, right: at[0] + w / 2, top: at[1] - h / 2, bottom: at[1] + h / 2 };

@@ -148,7 +148,7 @@
     // gear bonuses ("ค่าแรง +10%"), gear parts, office ladder pay
     [/^ผลผลิต \+(\d+), โตเร็วขึ้น (\d+)%$/, 'Yield +$1, grows $2% faster'], [/^ผู้ประเมินแม่นขึ้น \(±(\d+)%\)$/, 'Appraiser closer to the real price (±$1%)'], [/^([^\d+]+?) \+?(\d+)%$/, (_, a, n) => { const t = tr(a); return t === a ? _ : t + ' +' + n + '%'; }],
     [/^ใช้อัปเกรด (\S*?)([฀-๿].*?) ของอาชีพ(.+?) \(ที่ 🛠️ ร้านอุปกรณ์\)$/, (_, i, n, c) => 'Used to upgrade ' + i + tr(n) + ' for ' + tr(c) + ' (at the 🛠️ Equipment Shop)'], [/^(\d+) \((.+)\/วัน\)$/, '$1 ($2/day)'], [/^เข้า ?([A-Z][\x20-\x7e]+)$/, 'Enter $1'],
-    [/^คำใบ้: (.+)$/s, (_, n) => 'Hint: ' + tr(n)], [/^บท (\d+): (.+)$/s, (_, c, n) => 'Ch ' + c + ': ' + tr(n)], [/^(.+) · รอบ (\d+)$/, (_, n, r) => tr(n) + ' · run ' + r],
+    [/^คำใบ้: (.+)$/s, (_, n) => 'Hint: ' + tr(n)], [/^บท (\d+): (.+)$/s, (_, c, n) => 'Ch ' + c + ': ' + tr(n)], [/^(.+) · รอบ (\d+)$/, (_, n, r) => tr(n) + ' · run ' + r], [/^เข้า (.+)$/s, (_, n) => { const t = tr(n); return t === n ? _ : 'Enter ' + t; }],
     [/^🔥 คอมโบ (\d+) · เร็ว x2$/, '🔥 Combo $1 · speed x2'], [/^⚡ (\d+) · เร็ว x1\.5$/, '⚡ $1 · speed x1.5'], [/^💪 ตรงจังหวะ (\d+) ครั้งติด! เยี่ยมมาก$/, '💪 $1 on the beat in a row! Great'],
     [/^ซื้อ ?(\S*?)([฀-๿].*?) ?แล้ว(.*)$/, (_, i, n, r) => { const t = tr(n); return t === n ? _ : 'Bought ' + i + t + tr(r); }],
     [/^"([^"]+)"$/, (_, a) => '"' + tr(a) + '"'],   // a name in quotes: "เพิ่มไปยังหน้าจอโฮม"
@@ -194,7 +194,7 @@
   const ATTR = ['placeholder', 'title', 'aria-label'];
   const doAttr = e => { for (const a of ATTR) { const v = e.getAttribute(a); if (v) { const t = a === 'title' && v === 'ปิด' ? 'Close' : tr(v); if (t !== v) e.setAttribute(a, t); } } };
   const doText = n => { const v = n.nodeValue, t = v === 'ปิด' && n.parentElement?.closest('.howTo,.ppv,#lhBox') ? 'Close' : tr(v); if (t !== v) n.nodeValue = t; };
-  const skip = e => e.closest('script,style,textarea,.nsText,[contenteditable="true"]');
+  const skip = e => e.closest('script,style,textarea,.nsText,[data-raw],[contenteditable="true"]');
   const doNode = n => {
     if (n.nodeType === 3) { if (!n.parentElement || !skip(n.parentElement)) doText(n); return; }
     if (n.nodeType !== 1 || skip(n)) return;

@@ -84,7 +84,7 @@ def sharp(n, at):
     x, y, w, h = J[n][:4]; q = at[y:y + h, x:x + w]; f = os.path.join(SRC, 'bld', n + '.webp')
     if not os.path.exists(f): return None, True
     im = Image.open(f).convert('RGBA'); s = np.asarray(im if im.size == (w, h) else im.resize((w, h), Image.LANCZOS)); m = q[..., 3] > 200
-    ok = n.startswith('b_') or n == 'o_fountain' or not m.any() or np.abs(s[..., :3].astype(int) - q[..., :3])[m].mean() < 18 and ((s[..., 3] > 110) != (q[..., 3] > 110)).mean() < .12   # (buildings: bigger than their atlas slot, always right)
+    ok = n.startswith('b_') or n == 'o_fountain' or im.width > w * 1.5 or not m.any() or np.abs(s[..., :3].astype(int) - q[..., :3])[m].mean() < 18 and ((s[..., 3] > 110) != (q[..., 3] > 110)).mean() < .12   # (buildings, ridden vehicles: bigger than their atlas slot, always right)
     return (np.asarray(im) if im.size == (w, h) else None), ok
 
 HOLE = {'x_iv': 0, 'x_cart2': .6}   # cream of the old sheet left between the tubes / under the basket (from this height down): cut out

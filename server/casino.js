@@ -32,4 +32,6 @@ function bjSettle(b, card = bjCard) {   // finishes the hand in place: dealer dr
   b.win = b.res === 'bj' ? b.bet * 2.5 : b.res === 'win' ? b.bet * 2 : b.res === 'push' ? b.bet : 0;
   return b;
 }
-module.exports = { roll, slotMul, HILO, hiloWin, roulOk, roulWin, bjCard, bjVal, bjSettle };
+// 📣 worth telling the town: big money and really rare (hi-lo's exact 11 comes 1 roll in 8, three cherries 1 spin in 46: no jackpots)
+const jackpot = (cz, bet, win) => win >= cz.announce && win >= bet * cz.jack;
+module.exports = { jackpot, roll, slotMul, HILO, hiloWin, roulOk, roulWin, bjCard, bjVal, bjSettle };

@@ -179,7 +179,7 @@ function placeNotices() {
   const box = $('#notices'); if (!box) return;
   if (!box.children.length || !P.get(myId)) return;
   if (['pnOn', 'mapOn', 'dlgOn2', 'mgOn', 'fcOn'].some(c => document.body.classList.contains(c))) { for (const k of ['left', 'top', 'right', 'bottom']) box.style.removeProperty(k); const q = mapOpen() && $('#mapQ')?.getBoundingClientRect(); if (q?.height) box.style.setProperty('top', Math.round(q.bottom + 10) + 'px', 'important'); return; }
-  const s = popSelf(), h = box.offsetHeight; box.style.maxWidth = ''; popPlace(box, innerWidth / 2, (s ? s.bottom : innerHeight / 2 + 60) + 12 + h / 2, { top: true });   // just under your feet, or the nearest empty place (windows / talks / mini-games: CSS puts it on their edge)
+  const s = popSelf(true), h = box.offsetHeight; box.style.maxWidth = ''; popPlace(box, innerWidth / 2, (s ? s.bottom : innerHeight / 2 + 60) + 12 + h / 2, { top: true, way: true });   // just under your feet, or the nearest empty place (windows / talks / mini-games: CSS puts it on their edge)
 }
 addEventListener('resize', () => { try { placeNotices(); } catch { } });
 // 📐 left column (status card + quest + story, then ✉️ / chat under it): measured on screen (works with the --uiz zoom), and kept

@@ -169,7 +169,7 @@ function fishAt() {
 // the big button's icon: set only when it changes (an emoji, or the drawn fishing rod)
 let actIconKey = '';
 // the big button's label: written only when it changes (rewriting the same text every frame made the phone redo the layout each frame)
-const ACT_LBL = { last: null, set v(x) { if (x === this.last) return; this.last = x; $('#actLabel').textContent = x; } };
+const ACT_LBL = { last: null, set v(x) { if (x === this.last) return; this.last = x; const e = $('#actLabel'); e.textContent = x; e.classList.toggle('lg', tr(x).replace(/[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/g, '').length > 13); } };
 // 🎨 big-button pictures (tools/sheets/nlt_act_icons.png): emoji → drawn icon
 const ACT_PIC = {}; for (const [e, n] of Object.entries({ '🪜': 'stair', '🚶': 'walk', '🚪': 'door', '🚌': 'bus', '🔥': 'fire', '🔄': 'rot', '📯': 'horn', '📜': 'scroll', '💬': 'talk', '🏮': 'lantern', '🎫': 'ticket', '✋': 'grab', '🛵': 'moto', '🚗': 'car', '🔑': 'key', '🗝️': 'key', tap: 'tap',
   '🔓': 'unlock', '🏠': 'house', '🪑': 'bench', '🛏️': 'bed', '🏘️': 'village', '🗑️': 'trash', '🛗': 'lift', '📖': 'book', '🏟️': 'stadium', '✨': 'sparkle', '🏪': 'shop', '💺': 'chair', '🌳': 'tree', '🪧': 'sign', '🏴': 'gang', '🪷': 'lotus',

@@ -1,15 +1,17 @@
 'use strict';
 // 🪧 ป้าย 3 ทาง (22 Dec) (part of game.js: the server puts it back in place, see server/static.js)
 // Rules, texts and money are the server's (server/nextgoal.js). me.nx = null: not a newcomer, nothing here shows. Otherwise
-// { g goal picked, p its progress, k goals done, off, q quiet, o: [{ id, i lane, t title, h hint, ic, n how many, m minutes, r LC, at places, old }] }
+// { g goal picked, p its progress, k goals done, off, q quiet, o: [{ id, i lane, t title, h hint, ic, n how many, m minutes, r LC, at places, old }],
+//   b lamps lit (-1: today's gift box is out), bn how many make a box, bx 0 or the box waiting for you: [LC, home piece, gems] }
 // Here: the goal bar in the place of the story line (tap = you walk there) and the signpost with three ways.
 // The signs come up by themselves only when the server says so, at a calm moment. ✕ or 10 s: they fold into the bar, a tap on the bar brings them back
-const NXT = { want: 0, el: null, auto: 0, did: 0, sent: 0, g0: '', ft: 0, xy: '', still: 0, dly: 0, won: null, go: '', ar: '', walk: 0, sig: '' };
+// 🎁 Every goal lights a lamp in the bar, five = a gift box: the bar turns red, a tap opens it, pick 1 of 3 (the very first box opens by itself)
+const NXT = { want: 0, box: 0, at: 0, el: null, auto: 0, did: 0, sent: 0, g0: '', ft: 0, xy: '', still: 0, dly: 0, won: null, go: '', ar: '', walk: 0, sig: '' };
 const NG_MS = 10000, NG_MS_ASKED = 20000;      // came up by itself / you opened it
 const NG_TAG = [['ใกล้สุด', ''], ['เงินเยอะสุด', 'm'], ['ของใหม่', 'n']];
 const NG_ICON = '<svg class="ngIc" viewBox="0 0 28 28" aria-hidden="true"><g stroke="#2a1608" stroke-width="1.6" stroke-linejoin="round"><path d="M12.4 2h3.2v24h-3.2z" fill="#8a5a30"/><path d="M4 5h15l5 4-5 4H4z" fill="#F0B53A"/><path d="M24 14.5H10l-5 3.8 5 3.8h14z" fill="#D9A85B"/></g></svg>';
 const NG_WOOD = '<svg viewBox="0 0 326 60" width="100%" height="100%" preserveAspectRatio="none" aria-hidden="true"><defs><pattern id="ngWood" patternUnits="userSpaceOnUse" x="-44" y="-28" width="414" height="123"><image href="assets/ui/k_nameplate.webp?v=1" width="414" height="123" preserveAspectRatio="none"/></pattern></defs><path d="M6,2H296L324,30L296,58H6Q2,58 2,54V6Q2,2 6,2Z" fill="url(#ngWood)" stroke="#2a1608" stroke-width="3" stroke-linejoin="round"/><path d="M8,6H294L318,30L294,54H8Q6,54 6,52V8Q6,6 8,6Z" fill="none" stroke="#D9A85B" stroke-width="1.7" stroke-linejoin="round"/></svg>';
-const ngOn = () => !!me?.nx && !me.nx.off && !obOn() && me.nx.o.length > 0;
+const ngOn = () => !!me?.nx && !me.nx.off && !obOn() && (me.nx.o.length > 0 || !!me.nx.bx);
 const ngCur = () => me.nx.o.find(c => c.id === me.nx.g);
 const ngPic = ic => /\//.test(ic) ? `<img src="assets/${ic}.webp?v=d1" alt="">` : ic;   // an emoji turns into the game's own pixel icon by itself (pxIconize)
 const ngCoin = n => n ? ` +${n}<img src="assets/hud/coin.webp?v=d1" alt="LC">` : '';
@@ -74,22 +76,25 @@ function ngHint(c) {
   if (c.id === 'story' && MSV?.step && !MSV.end) return msHint(MSV.step);
   if (/^fish/.test(c.id) && near?.id === 'water') return 'กดปุ่มใหญ่ เหวี่ยงเบ็ด';
   if (c.id === 'job' && ngHire()) return 'กดปุ่มใหญ่ คุยเพื่อสมัคร';
-  if (/^work/.test(c.id)) return me.mis ? 'ทำภารกิจให้จบ แล้วรับค่าจ้าง' : near && near.id === ngBoss() ? 'กดปุ่มใหญ่ คุยรับภารกิจ' : c.h;
+  if (/^work/.test(c.id) && me.mis) return 'ทำภารกิจให้จบ แล้วรับค่าจ้าง';
+  if (/^work/.test(c.id) && near && near.id === ngBoss()) return 'กดปุ่มใหญ่ คุยรับภารกิจ';
   if (c.id === 'veg' && inMyHome()) return 'ยืนข้างแปลงผัก แล้วกดปุ่มใหญ่';
-  return c.h;
+  return me.nx.b === me.nx.bn - 1 ? 'เสร็จอันนี้ ได้กล่องของขวัญ!' : c.h;
 }
+const ngLamps = (b, lit) => `<em class="lm"><i class="ngL">${Array.from({ length: me.nx.bn }, (_, i) => `<u class="${i >= b ? '' : lit && i === b - 1 ? 'on new' : 'on'}"></u>`).join('')}</i><img src="assets/hud/gift.webp?v=d1" alt="">${b < me.nx.bn ? `อีก ${me.nx.bn - b} ทาง` : 'ครบแล้ว!'}</em>`;
 function ngPaint() {
-  const el = $('#ngLine'), w = NXT.won && performance.now() < NXT.won.until ? NXT.won : null, c = !w && ngCur(), n = c && c.n > 1 ? `${me.nx.p}/${c.n}` : '';
-  const ti = w ? 'เสร็จแล้ว!' : c ? c.t : 'เลือกทางต่อไป', em = w ? w.t : c ? ngHint(c) : 'แตะดู 3 ทาง', sig = [ti, em, n, w?.pay, !!c].join('|');
+  const el = $('#ngLine'), X = me.nx, w = NXT.won && performance.now() < NXT.won.until ? NXT.won : null, box = !w && !!X.bx, c = !w && !box && ngCur(), n = c && c.n > 1 ? `${X.p}/${c.n}` : '';
+  const ti = w ? w.ti || 'เสร็จแล้ว!' : box ? 'เปิดกล่องของขวัญ' : c ? c.t : 'เลือกทางต่อไป', say = t => `<em>${esc(t)}</em>`;
+  const em = w ? w.b > 0 ? ngLamps(w.b, 1) : say(w.t) : box ? say(`ทำครบ ${X.bn} ทาง เลือกได้ 1 ชิ้น`) : c ? say(ngHint(c)) : X.b >= 0 ? ngLamps(X.b) : say('แตะดู 3 ทาง'), sig = [ti, em, n, w?.pay, !!c].join('|');
   if (sig === NXT.sig) return; NXT.sig = sig;
-  el.classList.toggle('win', !!w); el.classList.toggle('ask', !w && !c);
-  el.innerHTML = `<button type="button" class="ngGo">${c ? '<img src="assets/hud/where.webp?v=d1" alt="">' : NG_ICON}<span><b><span>${esc(ti)}</span>${w ? ngCoin(w.pay) : ''}${n ? `<u>${n}</u>` : ''}</b><em>${esc(em)}</em></span></button>${c ? `<button type="button" class="ngAsk" aria-label="เปลี่ยนเป้าหมาย">${NG_ICON}</button>` : ''}`;
+  el.classList.toggle('win', !!w); el.classList.toggle('ask', !w && !c && !box); el.classList.toggle('ngGift', box);
+  el.innerHTML = `<button type="button" class="ngGo">${box ? '<img src="assets/hud/gift.webp?v=d1" alt="">' : c ? '<img src="assets/hud/where.webp?v=d1" alt="">' : NG_ICON}<span><b><span>${esc(ti)}</span>${w ? ngCoin(w.pay) : ''}${n ? `<i>${n}</i>` : ''}</b>${em}</span></button>${c ? `<button type="button" class="ngAsk" aria-label="เปลี่ยนเป้าหมาย">${NG_ICON}</button>` : ''}`;
 }
 $('#ngLine').onclick = e => {
-  e.stopPropagation(); if (!ngOn() || dlgQ || msQ) return; FX.play('click'); const c = ngCur();
-  if (c && !e.target.closest('.ngAsk')) return ngDo(c);
+  e.stopPropagation(); if (!ngOn() || dlgQ || msQ) return; FX.play('click'); const c = ngCur(), box = !!me.nx.bx;
+  if (!box && c && !e.target.closest('.ngAsk')) return ngDo(c);
   if (NXT.el?.isConnected) return ngFold('x');
-  if (NXT.el) ngDrop(NXT.el); if (panel) closePanel(); ngShow(0);
+  if (NXT.el) ngDrop(NXT.el); if (panel) closePanel(); box ? ngBox(0) : ngShow(0);
 };
 
 // ---------------------------------------------------------------- the signpost
@@ -98,7 +103,7 @@ function ngFit(d) {
   const W = innerWidth, H = innerHeight, s = popSelf(), w = clamp(W - 12, 340, 362), z0 = Math.min(clamp(window.UIZ || 1, 1, 1.25), (W - 12) / w), hud = popRects(POP_HUD, d), L = [];
   for (let z = z0; z > .94 || z === z0; z -= .05) L.push([0, z, 60]);
   for (const min of [41, 0]) for (let z = z0; z > .79; z -= .05) L.push([1, z, Math.max(44, min / z)]);   // (planks stay 41 px high for a finger, if that fits)
-  const at = obs => L.find(([slim, z, h]) => freeSpot((slim ? 344 : w) * z, ((slim ? 36 : 54) + h * 3) * z, W / 2, H * .8, [...obs, ...hud], W, H, 6, .4));
+  const gift = d.classList.contains('ngGift'), at = obs => L.find(([slim, z, h]) => freeSpot((slim || gift ? 344 : w) * z, (gift ? slim ? 140 : 230 : (slim ? 36 : 54) + h * 3) * z, W / 2, H * .8, [...obs, ...hud], W, H, 6, .4));
   const [slim, z, h] = s && at([{ left: 0, right: W, top: 0, bottom: s.bottom }]) || at(s ? [s] : []) || [1, .8, 44], k = [slim, z.toFixed(3), w, h].join();
   if (d.dataset.k === k) return false;
   d.dataset.k = k; d.classList.toggle('slim', !!slim); d.style.setProperty('--ngw', w + 'px'); d.style.setProperty('--ngz', z.toFixed(3)); d.style.setProperty('--ngh', h.toFixed(1) + 'px'); return true;
@@ -111,19 +116,35 @@ function ngShow(auto) {
     return `<button type="button" class="ngW ${left ? 'l' : 'r'}" data-i="${c.i}" style="--d:${120 + j * 90}ms">${NG_WOOD}<i>${ngPic(c.ic)}${TOUCH_UI ? '' : `<kbd>${j + 1}</kbd>`}</i><span><b>${esc(c.t)}</b><small><em class="${k}">${tag}</em><span>${c.m} นาที</span></small></span>${c.r ? `<strong>${ngCoin(c.r)}</strong>` : ''}</button>`;
   }).join('') + '</div>';
   d.onclick = e => { const b = e.target.closest('.ngX,.ngW'); if (!b) return; e.stopPropagation(); FX.play('click'); if (b.dataset.i) ngPick(+b.dataset.i); else ngFold('x'); };
-  Object.assign(NXT, { want: 0, el: d, auto, did: 0, sent: 0, g0: me.nx.g, won: null }); ngFit(d);
-  const ms = auto ? NG_MS : NG_MS_ASKED;
+  ngUp(d, auto, auto ? NG_MS : NG_MS_ASKED, () => { if (auto && !NXT.sent) { NXT.sent = 1; send({ t: 'next', op: 'shown' }); } });
+}
+function ngUp(d, auto, ms, show) {
+  Object.assign(NXT, { want: 0, box: 0, el: d, auto, did: 0, sent: 0, g0: me.nx.g, won: null }); ngFit(d);
   stage(d, ms, { low: true, first: true, now: !auto, mine: !auto, show: () => {
-    if (ngFit(d)) stgPut(STG.cur); FX.play('pop'); chipSync(); if (GF.on.length) gainPlace();   // small lines and chips make way
-    if (auto && !NXT.sent) { NXT.sent = 1; send({ t: 'next', op: 'shown' }); }
+    if (ngFit(d)) stgPut(STG.cur); FX.play('pop'); chipSync(); if (GF.on.length) gainPlace(); show();   // small lines and chips make way
     clearTimeout(NXT.ft); NXT.ft = setTimeout(() => ngFold('idle'), ms - 350);
   } });
+}
+// 🎁 the box of five goals: it lands, the lid flies off, three gifts come out. Pick one
+function ngBox(auto) {
+  const [lc, k, gem] = me.nx.bx, f = G.shop.furniture[fbase(k)], d = document.createElement('div'); d.id = 'ngPost'; d.className = 'ngGift'; d.setAttribute('role', 'group'); d.setAttribute('aria-label', 'เลือกของขวัญ 1 ชิ้น');
+  const gifts = [['<img src="assets/hud/money.webp?v=d1" alt="">', money(lc), 'ใช้ได้เลย'], [`<canvas data-spr="${furnSpr(k)}" width="76" height="57"></canvas>`, f?.name || '', f?.cat === 'garden' ? 'วางในสวน' : 'วางในบ้าน'], ['<img src="assets/hud/gem.webp?v=d1" alt="">', `เพชร ${gem} เม็ด`, 'ซื้อของพิเศษ']];
+  d.innerHTML = `<div class="ngIn"><div class="ngHd"><b class="q">เลือกของขวัญ 1 ชิ้น</b><button type="button" class="ngX" aria-label="ปิดกล่อง"><img src="assets/hud/x.webp?v=d1" alt=""></button></div><div class="ngGs">` + gifts.map(([pic, t, s], i) =>
+    `<button type="button" class="ngT" data-i="${i}"><i>${pic}</i>${TOUCH_UI ? '' : `<kbd>${i + 1}</kbd>`}<b${t.length > 22 ? ' class="s"' : ''}>${esc(t)}</b><small>${s}</small></button>`).join('') + '</div><div class="ngBx"><i></i><img class="bd" src="assets/hud/gift.webp?v=d1" alt=""><img class="ld" src="assets/hud/gift.webp?v=d1" alt=""></div></div>';
+  d.onclick = e => { const b = e.target.closest('.ngX,.ngT'); if (!b) return; e.stopPropagation(); if (b.dataset.i) ngTake(+b.dataset.i); else { FX.play('click'); ngFold('x'); } };
+  ngUp(d, auto, (auto ? NG_MS : NG_MS_ASKED) + 1200, () => { NXT.at = performance.now() + 1100; setTimeout(() => { if (d.isConnected) FX.play('legend'); }, 620); });
+}
+function ngTake(i) {
+  const d = NXT.el; if (!d || NXT.did || !me.nx?.bx || performance.now() < NXT.at) return; NXT.did = 1;   // (still flying out: a finger that was already on its way takes nothing)
+  d.querySelector(`[data-i="${i}"]`)?.classList.add('on'); d.classList.add('picked'); setTimeout(() => ngDrop(d), 420);
+  send({ t: 'next', op: 'box', i }); me.nx.bx = 0; NXT.won = { ti: 'ได้ของขวัญแล้ว!', t: me.nx.b < 0 ? `พรุ่งนี้ครบ ${me.nx.bn} ทาง ได้อีกกล่อง` : `ครบ ${me.nx.bn} ทาง ได้อีกกล่อง`, until: performance.now() + 4500 }; ngPaint();
+  FX.play('chime'); const s = P.get(myId); if (s) { FX.burst(s.x, s.y - .8, '#ffd34d', 18); FX.ring(s.x, s.y, '#ffd34d', 700, 1.2); }
 }
 function ngDrop(d) { STG.q = STG.q.filter(q => q.el !== d); if (STG.cur?.el === d) stgEnd(); else d.remove(); if (NXT.el === d) NXT.el = null; }
 // ✕ or nobody picked: they slide into the bar, so you see where they come back from
 function ngFold(how) {
   const d = NXT.el, b = $('#ngLine'); if (!d?.isConnected || NXT.did) return; NXT.did = 1;
-  if (NXT.auto) send({ t: 'next', op: how });
+  if (NXT.auto && NXT.sent) send({ t: 'next', op: how });   // (the box is not counted)
   const p = d.getBoundingClientRect(), q = b.getBoundingClientRect();
   if (q.width) { d.style.setProperty('--fx', Math.round(q.left + q.width / 2 - p.left - p.width / 2) + 'px'); d.style.setProperty('--fy', Math.round(q.top + q.height / 2 - p.top - p.height / 2) + 'px'); }
   d.classList.add('away'); setTimeout(() => ngDrop(d), 300);
@@ -139,10 +160,10 @@ function ngMsg(m) {
   const t = performance.now(); if (!me) return;
   if (m.done) {
     if (me.nx) { me.nx.g = ''; me.nx.p = 0; }   // (the new signs come with the next state, a moment later)
-    NXT.won = { t: m.done, pay: m.pay, until: t + 3500 }; FX.play('chime'); const s = P.get(myId); if (s) { FX.burst(s.x, s.y - .8, '#ffd34d', 16); FX.ring(s.x, s.y, '#ffd34d', 700, 1.2); }
-    ngPaint(); if (m.pop) NXT.want = t + 600; return;
+    NXT.won = { t: m.done, pay: m.pay, b: m.b, until: t + 3500 }; FX.play('chime'); const s = P.get(myId); if (s) { FX.burst(s.x, s.y - .8, '#ffd34d', 16); FX.ring(s.x, s.y, '#ffd34d', 700, 1.2); }
+    ngPaint(); if (m.pop || m.box > 1) { NXT.want = t + (m.pop ? 600 : 1600); NXT.box = m.pop ? 0 : 1; } return;   // (the fifth lamp lights first)
   }
-  if (m.pop) { NXT.won = null; NXT.want = t + 600; return; }
+  if (m.pop) { NXT.won = null; NXT.want = t + 600; NXT.box = 0; return; }
   if (m.go) { if (!me.nx) return; me.nx.g = m.go; me.nx.p = 0; ngPaint(); const c = ngCur(); if (c) ngDo(c); return; }
   toast('ทางนั้นทำไปแล้ว ลองเลือกใหม่อีกที', '🪧'); setTimeout(() => { if (ngOn() && !NXT.el) ngShow(0); }, 600);
 }
@@ -166,17 +187,17 @@ function ngTick() {
   }
   const d = NXT.el;
   if (d) {
-    if (!NXT.did && me.nx.g !== NXT.g0) { NXT.did = 1; ngDrop(d); }   // started on one of them without the sign
+    if (!NXT.did && (d.className.includes('ngGift') ? !me.nx.bx : me.nx.g !== NXT.g0)) { NXT.did = 1; ngDrop(d); }   // started on one of them without the sign (the box: opened on another phone)
     else if (!d.isConnected && !STG.q.some(q => q.el === d)) { if (NXT.auto && NXT.sent && !NXT.did) send({ t: 'next', op: 'idle' }); NXT.el = null; }   // a window opened over them near the end
-  } else if (NXT.want && t > NXT.want) { if (me.nx.g) NXT.want = 0; else if (ngBusy()) NXT.still = t; else if (t - NXT.still > 900 && t > NXT.dly && !(t < NXT.want + 4000 && $('#notices').firstChild)) ngShow(1); }   // (short notices first)
+  } else if (NXT.want && t > NXT.want) { if (NXT.box ? !me.nx.bx && t > NXT.want + 4000 : me.nx.g) NXT.want = 0; else if (ngBusy()) NXT.still = t; else if (t - NXT.still > 900 && t > NXT.dly && !(t < NXT.want + 4000 && $('#notices').firstChild)) { if (!NXT.box) ngShow(1); else if (me.nx.bx) ngBox(1); } }   // (short notices first)
 }
 setInterval(ngTick, 250);
 addEventListener('uifit', () => { const d = NXT.el; if (d?.isConnected && STG.cur?.el === d) { ngFit(d); stgPut(STG.cur); } });
-// computers: 1 2 3 pick a sign, Esc folds them (Enter / space on the one in focus)
+// computers: 1 2 3 pick a sign (or a gift), Esc folds them (Enter / space on the one in focus)
 addEventListener('keydown', e => {
   const d = NXT.el; if (!d?.isConnected || e.repeat || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable) return;
-  const n = /^(?:Digit|Numpad)?([123])$/.exec(e.code || e.key)?.[1], f = document.activeElement, b = n ? d.querySelectorAll('.ngW')[n - 1] : /^(Enter| )$/.test(e.key) && d.contains(f) ? f : null;
+  const n = /^(?:Digit|Numpad)?([123])$/.exec(e.code || e.key)?.[1], f = document.activeElement, b = n ? d.querySelectorAll('.ngW,.ngT')[n - 1] : /^(Enter| )$/.test(e.key) && d.contains(f) ? f : null;
   if (!b && e.key !== 'Escape') return;
-  e.preventDefault(); e.stopImmediatePropagation(); FX.play('click'); if (b?.dataset.i) ngPick(+b.dataset.i); else ngFold('x');
+  e.preventDefault(); e.stopImmediatePropagation(); FX.play('click'); if (b?.dataset.i) (d.className.includes('ngGift') ? ngTake : ngPick)(+b.dataset.i); else ngFold('x');
 }, true);
 FN.ngOff = () => { if (!me.nx) return; me.nx.off = me.nx.off ? 0 : 1; send({ t: 'next', op: 'off', on: me.nx.off ? 0 : 1 }); refreshPanel(true); ngTick(); };

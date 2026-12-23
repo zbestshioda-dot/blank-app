@@ -99,7 +99,6 @@ const FN = {
       $('#panelBody').parentElement.scrollTop = 0;
     }
     Object.assign(panel, m.set); $('#panel').classList.toggle('bagMode', panel.kind === 'bag' && panel.gtab !== 'wear'); refreshPanel(true);
-    if (m.set.fpick) $("#panelBody .finfo-box")?.scrollIntoView({block:"center"});
   },
   fbWho(m) { if (me?.name && (window.__ideas?.list || []).find(x => x.id === m.id)?.n === me.name) return openPanel({ kind: 'profile' }); send({ t: 'fbinfo', id: m.id }); openPanel({ kind: 'fbprof', iid: m.id, soc: 1 }); },
   social(m) {
@@ -133,6 +132,8 @@ const FN = {
   openEggBook() { send({ t: 'eggbook' }); openPanel({ kind: 'eggbook' }); },
   openLBook() { send({ t: 'eggbook' }); send({ t: 'ms', a: 'view' }); lbHoldT = 0; openPanel({ kind: 'lbook', pg: 0, cov: 1 }); lbHoldT = performance.now() + 1600; FX.play('book'); },
   lbTurn(m) { lbTurn(+m.pg || 0); },
+  lbGo(m) { lbGo(m.k); },
+  lbSee(m) { lbSee(m.k); },
   lbClose() { closePanel(); },
   openMemLock() { mlPick = []; MEMLOCK = null; openPanel({ kind: 'memlock' }); send({ t: 'memlock', op: 'start' }); },
   mlTap(m) { if (mlPick.length < 4) { mlPick.push(+m.i); refreshPanel(true); } },
@@ -179,36 +180,6 @@ const FN = {
     if (m.op === 'post') { const e = root.querySelector('#ideaIn'); if (e) e.value = ''; fbImg = ''; refreshPanel(true); }
   },
   fbSnap: () => fbSnap(), fbAlbum: () => fbAlbum(), fbClr() { fbImg = ''; refreshPanel(true); },
-  petPreview(m) {   // 👁️ try a pet before buying: it walks back and forth with its aura and effects
-    const id = m.id, pt = G.pets[id], meta = PET_AT?.pets[id]; if (!pt || !meta || !petGet()) return;
-    const W = 360, H = 220, C = PET_AT.cell, size = 110 * meta.sz;
-    const box = document.createElement('div'); box.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.75);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px';
-    const gem = pt.gem || pt.adm, col = ['#bdb5a4', '#bdb5a4', '#6cc35a', '#4ea2ee', '#a56ee8', '#f5b82e'][pt.rar] || '#bdb5a4';
-    box.innerHTML = `<div class="ppv ${gem ? 'gem' : ''}" style="--pc:${col}"><div class="ppvT"><span>${pt.icon} ${esc(pt.name)}</span><i class="rtag r${pt.rar}">${gem ? '💎 ' : ''}${G.fishRarity[pt.rar]}</i></div>
-      <canvas width="${W}" height="${H}" style="aspect-ratio:${W}/${H}"></canvas><p>${esc(pt.desc)}</p><b class="ppvP">${pt.gem ? '💎 ' + pt.gem : pt.price ? money(pt.price) : ''}</b><button type="button">ปิด</button></div>`;
-    document.body.appendChild(box); box.querySelector('button').onclick = () => box.remove(); box.onclick = e => { if (e.target === box) box.remove(); };
-    const g = box.querySelector('canvas').getContext('2d'), parts = []; let fxAt = 0;
-    const loop = t => {
-      if (!box.isConnected) return;
-      const cyc = (t / 4500) % 1, walk = cyc < .8, u = walk ? cyc / .8 : 0, back = u > .5, x = walk ? (back ? 1 - (u - .5) * 2 : u * 2) * (W - 160) + 80 : 80;
-      const fl = PET_FLOAT.has(id), h = fl ? 18 + Math.sin(t / 380) * 5 : PET_HOP.has(id) && walk ? Math.abs(Math.sin(t / 160)) * 16 : walk ? Math.abs(Math.sin(t / 160)) * 3 : 0;
-      const py = H - 40, grp = walk ? 2 : 0, nf = meta.n[grp], fr = walk ? Math.floor(t / 140) % Math.max(1, nf) : 0;
-      const sky = g.createLinearGradient(0, 0, 0, H); if (gem) { sky.addColorStop(0, '#2a1d5c'); sky.addColorStop(.7, '#5b3d9e'); } else { sky.addColorStop(0, '#bfe6ff'); sky.addColorStop(.7, '#eaf7ff'); }
-      g.fillStyle = sky; g.fillRect(0, 0, W, H);
-      if (gem) for (let i = 0; i < 26; i++) { const sx = (i * 137) % W, sy = (i * 61) % (H - 70), a = .4 + .6 * Math.abs(Math.sin(t / 600 + i)); g.fillStyle = `rgba(255,255,255,${a})`; g.fillRect(sx, sy, 2, 2); }
-      else { g.fillStyle = '#fff'; for (const [cx, cy] of [[60, 40], [250, 28]]) { const ox = ((cx + t / 60) % (W + 80)) - 40; g.beginPath(); g.arc(ox, cy, 14, 0, 7); g.arc(ox + 16, cy - 6, 16, 0, 7); g.arc(ox + 34, cy, 13, 0, 7); g.fill(); } }
-      g.fillStyle = gem ? '#3e2a78' : '#7cc45e'; g.fillRect(0, H - 58, W, 58); g.fillStyle = gem ? '#4d3590' : '#8fd36d'; for (let i = 0; i < W; i += 24) g.fillRect(i, H - 58, 12, 4);
-      g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(x, py, size * .32, size * .1, 0, 0, 7); g.fill();
-      const old = ctx; ctx = g; try { if (pt.aura) petAura(x, py, h, size, size, t, pt.aura); else if (pt.rar >= 5) petGlow(x, py - h - size * .45, size, t); } finally { ctx = old; }
-      g.save(); g.imageSmoothingEnabled = false; g.translate(x, py - h); if (walk && back) g.scale(-1, 1);
-      petDraw(g, (grp * 4 + fr) * C, meta.row * C, C, C, -size / 2, -size + size * .03, size, size); g.restore();
-      if (pt.fx && t > fxAt) { fxAt = t + (walk ? 420 : 1300); parts.push({ x: x + (Math.random() - .5) * 60, y: py - h - size * .4, t0: t }); }
-      g.textAlign = 'center';
-      for (let i = parts.length - 1; i >= 0; i--) { const q = parts[i], k = (t - q.t0) / 1400; if (k >= 1) { parts.splice(i, 1); continue; } g.globalAlpha = 1 - k; g.font = `${Math.round(22 + 6 * k)}px sans-serif`; g.fillText(pt.fx, q.x, q.y - k * 70); }
-      g.globalAlpha = 1; requestAnimationFrame(loop);
-    };
-    requestAnimationFrame(loop);
-  },
   petName(m) { const cur = me.pnames?.[m.id] || ''; const n = prompt(`ตั้งชื่อ${G.pets[m.id]?.name || 'สัตว์เลี้ยง'} (ไม่เกิน 12 ตัวอักษร · เว้นว่าง = ลบชื่อ)`, cur); if (n === null) return; send({ t: 'pet.name', id: m.id, name: n.trim() }); },
   openMayor() { send({ t: 'mayor', op: 'view' }); openPanel({ kind: 'mayor' }); },
   mayor(m, root) {
@@ -231,6 +202,8 @@ const FN = {
     send({ t: 'gang', op: m.op, l: m.l, id: m.id, k: m.k, w: m.w });   // w: floor / wallpaper (gdstyle)
     if (m.op === 'req' || m.op === 'create') setTimeout(() => send({ t: 'gang', op: 'list' }), 400);
   },
+  ctcOpen(m) { panel.cx = panel.cx === m.p ? 0 : m.p; refreshPanel(true); },
+  ctcCopy(m) { const t = String(m.v), done = () => toast(`คัดลอกเบอร์ ${ctcNo(t)} แล้ว`, '📋'); if (navigator.clipboard?.writeText) navigator.clipboard.writeText(t).then(done, () => prompt('เบอร์', t)); else prompt('เบอร์', t); },
   delContact(m) { popup(`ลบ <b>${esc(m.n)}</b> ออกจากรายชื่อ?`, [['🗑️ ลบ', 'warn', () => send({ t: 'contact_del', phone: m.phone })], ['ยกเลิก', '', () => { }]], 10000); },
   eerOrder() { eerLakeOrder(); }, eerGhost() { FX.play('click'); closePanel(); },   // 🌙 eerie.js
   transitGo(m) { if (m.kind === 'bus' && eer317()) return toast('ที่นั่งเต็มแล้ว', '🪑', false); FX.play(m.kind === 'win' ? 'moto' : 'busbell'); send({ t: 'transit', from: m.from, to: m.to }); closePanel(); },

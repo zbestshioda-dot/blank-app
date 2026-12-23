@@ -59,7 +59,7 @@ function foxBox(pop) {
   const d = Math.max(1, Math.ceil((o.sale - Date.now() - clockOff) / 864e5));
   return `<div class="foxBan">${pop ? '<button class="pbX" title="ปิด">✕</button>' : ''}<div class="foxSmoke"></div><canvas data-of="kitsune" width="72" height="96"></canvas><canvas data-of="kitsune" data-og="${me.gender === 'f' ? 'm' : 'f'}" width="72" height="96"></canvas>
     <div class="foxTx"><b>🦊 ชุดจิ้งจอกเก้าหาง</b><small>ออร่าควันชมพูลอยรอบตัว · มีทั้งชายและหญิง</small><div class="foxPr">ราคาเปิดตัว <b>💎${o.gems}</b> <s>💎${o.full.toLocaleString()}</s></div><small>เหลืออีก ${d} วัน · ซื้อที่ร้านแฟชั่น 👗</small></div>
-    ${pop ? '<button class="primary big foxGo">👗 ไปร้านแฟชั่น</button>' : B(`💎${o.gems} ซื้อเลย`, { t: 'act', st: 'fashion', a: 'outfit', id: 'kitsune' }, 'primary', (me.gems || 0) < o.gems)}</div>`;
+    ${pop ? '<button class="primary big foxGo">👗 ไปร้านแฟชั่น</button>' : `<button class="svB do" data-m="${svJ({ fn: 'sv', k: 'o:kitsune' })}">ลองใส่ดู</button>`}</div>`;
 }
 function foxBanner() {   // once a day while the sale runs
   if (nbQuiet() || !me || $('#foxPop')) return;

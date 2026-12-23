@@ -13,4 +13,6 @@ let diff = ''; try { diff = execSync('git diff -U0 origin/main -- server', { cwd
 const bad = diff.split('\n').filter(l => l[0] === '+' && !l.startsWith('+++') && !/save-ok/.test(l) && !/test\.js/.test(l)).filter(l =>
   keys.some(k => new RegExp(`\\b(a|p|x|acc|pl)\\.${k}\\s*=\\s*(\\{\\}|\\[\\]|0|null|undefined|'')\\s*[;,)]|delete (a|p|x|acc|pl)\\.${k}\\b`).test(l)));
 if (bad.length) { console.error('FAIL new code blanks a saved field (add `// save-ok` if it is meant):\n' + bad.join('\n')); process.exit(1); }
+// 🗄️ the copy of the town every 15 minutes' check must really run (it stood behind a // from 13 to 23 Dec, unseen)
+if (!src.split('\n').some(l => /setInterval\(\(\) => dailyBackup\(false\)/.test(l.split('//')[0]))) { console.error('FAIL the daily copy of the players is switched off: setInterval(() => dailyBackup(false), …) is missing or commented out in server/index.js'); process.exit(1); }
 console.log(`ok   ${keys.length} saved fields kept`);

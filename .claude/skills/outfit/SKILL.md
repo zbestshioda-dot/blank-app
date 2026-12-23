@@ -26,5 +26,5 @@ A raw AI sheet on magenta: clean it first, into a NEW folder: `python3 tools/cle
    Hair styles players pick: `tools/build_newchar_hair.py` / `build_newchar_hair2.py` (art → hair_<id>.webp), then `python3 tools/build_hairs.py` (→ assets/pchar/hairs.webp); new style = add to `LOOKS.hs` in server/data.js.
    It removes the magenta spill (pink outlines) by itself.
 3. Faces are not in the sheets (players pick them): only rebuild `python3 tools/build_faces.py` when face art changes (row 1 = eyes/brows/mouth, row 2 = blush).
-4. Bump `CH_V` in `public/game.js`. Check a grid in the browser: 5 skin tones (warm fair light brown dark) × front/side, look for pink edges, skin on clothes, skin strip under hats, hair through the face.
+4. `python3 tools/cut_book.py` (28 s: the light picture for the Life Book, shops and contacts; the test fails without it). Bump `CH_V` in `public/game.js`. Check a grid in the browser: 5 skin tones (warm fair light brown dark) × front/side, look for pink edges, skin on clothes, skin strip under hats, hair through the face.
 5. Register the item + NEWS + tests as above (steps 5–7).

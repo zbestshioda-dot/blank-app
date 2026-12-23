@@ -32,10 +32,12 @@ addEventListener('keydown', e => {
     if (K(e) !== 'Enter' || !catchDialog.contains(e.target)) e.preventDefault();
     return;
   }
+  { const g = $('#miniG'), k = /^(?:Digit|Numpad)([123])$/.exec(e.code || '')?.[1] || K(e); if (g?._key && (e.repeat && /^(e| |Enter|[123]|Escape)$/.test(k) || g._key(k))) return e.preventDefault(); }   // ⚡ a job's mini-game is open: its keys go there, the walking keys still walk
   keys[K(e).toLowerCase()] = true;
   if (!G) return;
   if (K(e) === 'e' || K(e) === ' ') { e.preventDefault(); if (FG) { if (!e.repeat) fightPress(); reelHold = true; return; } if (!e.repeat) onAction(); }
   if (K(e) === 'Enter' && !panel) { e.preventDefault(); openChatBox(); }
+  if (K(e) === 'Escape' && panel?.sv) return FN.sv({});   // 🛍️ the closer look first, then the shop
   if (K(e) === 'Escape') { if (me?.cast && !panel) { FG = null; reelHold = false; doAct('water', 'lose', { why: 'cancel' }); } closePanel(); }   // 🎣 Esc: reel in and stop fishing
   if (K(e) === 'b' || K(e) === 'i') openPanel({ kind: 'bag' });
   if (K(e) === 'm') { if ($('#mapView').classList.contains('hidden')) { mapZoom = 1; openMap(); } else $('#mapX').click(); }
@@ -48,7 +50,7 @@ addEventListener('keydown', e => {
   if (K(e) === 'Shift' && !running) { shiftRun = true; setRun(true); }
   if (K(e) === 'c' || K(e) === 't' || K(e) === 'Enter' && panel) { e.preventDefault(); openChatBox(); }
 });
-addEventListener('keyup', e => { keys[K(e).toLowerCase()] = false; if (K(e) === 'e' || K(e) === ' ') reelHold = false; if (K(e) === 'Shift' && shiftRun) { shiftRun = false; setRun(false); } });
+addEventListener('keyup', e => { keys[K(e).toLowerCase()] = false; if (/^(e| |Enter)$/.test(K(e))) $('#miniG')?._key?.(K(e), 1); if (K(e) === 'e' || K(e) === ' ') reelHold = false; if (K(e) === 'Shift' && shiftRun) { shiftRun = false; setRun(false); } });
 const keysUp = () => { for (const k in keys) keys[k] = false; };
 addEventListener('blur', keysUp);
 document.addEventListener('visibilitychange', keysUp);

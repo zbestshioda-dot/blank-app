@@ -25,7 +25,6 @@ function lottoPanel() {
     <div class="secT">ลอตเตอรี่ของฉันงวดนี้ (${L.my.length} ใบ)</div><div>${L.my.map(tk).join('') || '<small>ยังไม่ได้ซื้อ</small>'}</div>
     ${last}<small style="opacity:.7">เล่นแต่พอดี เงินในเกมเท่านั้น</small>`;
 }
-const VSHOP_F = new Set(['sports', 'sedan', 'cafe', 'sport', 'vespa', 'bicycle', 'jag', 'pickup']);   // 🚗 dealer cards with a warm front picture (assets/vshop, tools/vshop_front.py)
 let fbImg = '', bugImg = '';   // 📸 the photo waiting in the LifeBook composer / the bug report
 // 🔍 tap a bug-report picture: it opens big over the game (it used to open a new tab, which threw phones out of the game)
 function ttsSay(t, v, quiet) { ttsAu?.pause(); if (!FX.opts.voice || !FX.opts.sfx) return;   // 🔇 voice off in ⚙️ = NPCs never speak, not even from a stray tap on 🔊 (bug 10 Dec)
@@ -200,7 +199,7 @@ function gangPanel(p) {
 // 🔨 the crafting workshop: craft-only furniture from materials (dropped while fishing, harvesting, working)
 // 🛠️ equipment at the workshop: buy a starter piece, send pieces to be upgraded (1/3/5/7 days), smelt ore chips
 const GSTAR = lv => lv >= 10 ? '#ff4a3a' : lv >= 7 ? '#a46bff' : lv >= 4 ? '#ffc83a' : '';
-function gearHtml(st, scope) {   // scope 'mine' (workshop: pickaxe, PPE, smelting) / 'tool' (tool shop: career tools, reel)
+function gearHtml(st, scope) {   // scope 'mine' (workshop: pickaxe, PPE, smelting) / 'tool' (tool shop: career tools, reel; its other careers' tools stand on the shelves, shopview.js)
   const g = G.gear; if (!g) return '';
   const inv = me.inv || {}, T = g.types, nm = k => `${G.items[k]?.icon || ''}${esc(G.items[k]?.name || k)}`, my = scope === 'mine' ? ['pick', 'ppe'] : [T[me.career] ? me.career : '', 'reel'].filter(Boolean);
   const bon = (t, lv) => Math.round(100 * (T[t]?.career ? ((G.shop?.tools?.[t]?.up || [0, .15, .3, .5])[Math.min(3, lv)] || 0) + (g.extra?.[lv] || 0) : (g.bonus?.[lv] || 0)));   // same as the server's boost()
@@ -221,16 +220,12 @@ function gearHtml(st, scope) {   // scope 'mine' (workshop: pickaxe, PPE, smelti
   };
   const wait = (me.gup || []).map((u, i) => u && T[u.t] && inScope(u.t) ? `<div class="item"><div class="em">⏳</div><div class="nm"><b>${T[u.t].icon}${esc(T[u.t].name)} → +${u.to}</b><small>เสร็จใน ${Math.max(0, Math.ceil((u.done - Date.now()) / 3600e3))} ชม. · ระหว่างนี้ร้านให้ยืมขั้น +${u.to - 1} ใช้ โบนัสไม่หาย</small></div>${B('↩️ ยกเลิก', { t: 'act', st, a: 'gcancel', i }, 'warn')}</div>` : '').join('');   // ↩️ wrong tap: get everything back
   const hasGear = k => mine.some(ik => G.items[ik].gt === k) || (me.gup || []).some(u => u && u.t === k);
-  const shop = k => `<div class="look fcard petcard ${k === me.career ? 'on' : ''}">${toolIco(k, 1, 72)}<small>${esc(T[k].name)}</small>${G.careers[k] ? `<span class="tag">${G.careers[k].icon} ${esc(G.careers[k].name)}</span>` : ''}${B(money(T[k].price), { t: 'act', st, a: 'gbuy', g: k }, k === me.career ? 'primary' : 'good', me.money < T[k].price)}</div>`;   // 🐾 same round cards as the pet shop
   const buy = my.filter(k => !hasGear(k)).map(k => `<div class="item gearRow"><div class="em">${toolIco(k, 1, 32)}</div><div class="nm"><b>${esc(T[k].name)}</b><span class="gBon">${T[k].career ? 'ต้องมีก่อนทำงานอาชีพนี้' : what(k)}</span></div>${B(money(T[k].price), { t: 'act', st, a: 'gbuy', g: k }, k === me.career ? 'primary' : 'good', me.money < T[k].price)}</div>`).join(''), rest = mine.filter(k => !top.includes(k));
-  const more = scope === 'mine' ? '' : Object.keys(T).filter(k => T[k].career && !my.includes(k) && !G.careers[k]?.secret && !hasGear(k)).map(shop).join('');
   const ores = Object.entries(g.ores || {}).map(([o, [n, ic, cost, fail]]) => `<div class="item"><div class="em">${itemIco('or_' + o)}</div><div class="nm"><b>ถลุงแร่${n}</b><small>เศษแร่ ${inv['or_' + o] || 0}/${g.smeltN} · ค่าถลุง ${cost} LC · ล้มเหลว ${Math.round(fail * 100)}% · มีแร่ถลุงแล้ว ${inv['in_' + o] || 0}</small></div>${B('ถลุง', { t: 'act', st, a: 'smelt', o }, '', (inv['or_' + o] || 0) < g.smeltN || me.money < cost)}</div>`).join('');
-  const free = !T[me.career] && scope !== 'mine';   // no job yet: every career's tool is what they came for
-  return `<div class="noFind">${scope === 'mine' ? `<h2>⛏️ อุปกรณ์เหมือง</h2><div class="sub">อีเต้อไว้ตีหิน/แร่ ชุด PPE กันอากาศพิษ ใช้ที่ ☠️ ป่าพิษ (สุดถนนฝั่งตะวันตก)</div>`
-    : `<h2>🛠️ ร้านอุปกรณ์</h2><div class="sub">${hoursTxt('toolshop')} · อุปกรณ์ขั้นสูงขึ้น = ค่าจ้างต่องานมากขึ้น</div>`}
+  return `<div class="noFind">${scope === 'mine' ? `<h2>⛏️ อุปกรณ์เหมือง</h2><div class="sub">อีเต้อไว้ตีหิน/แร่ ชุด PPE กันอากาศพิษ ใช้ที่ ☠️ ป่าพิษ (สุดถนนฝั่งตะวันตก)</div>` : ''}
     <div class="list" style="margin-top:8px">${top.map(up).join('')}${wait}${buy}</div>
     ${scope === 'mine' ? `<h3>🔥 เตาถลุงแร่</h3><canvas class="fspr" data-spr="x_smelter" width="110" height="90" style="display:block;margin:0 auto"></canvas><div class="list">${ores}</div>` : ''}
-    ${rest.length || more ? `<details style="margin-top:8px"${free ? ' open' : ''}><summary>${free ? '👇 มีอุปกรณ์ของอาชีพไหน ไปสมัครอาชีพนั้นได้เลย' : `🎒 อุปกรณ์ชิ้นอื่น (${rest.length})`}</summary><div class="list">${rest.map(up).join('')}</div>${more ? `<div class="looks rshop cmp" style="margin-top:8px">${more}</div>` : ''}</details>` : ''}
+    ${rest.length ? `<details style="margin-top:8px"><summary>🎒 อุปกรณ์ชิ้นอื่น (${rest.length})</summary><div class="list">${rest.map(up).join('')}</div></details>` : ''}
     <details style="margin-top:8px"><summary>❔ อัปเกรดยังไง</summary><div class="sub">+2 กับ +3 ใช้แค่เงิน · ⭐ +4–6, 🌟 +7–9 และ 🔥 +10–12 ใช้แร่ถลุงแล้วกับชิ้นส่วนด้วย · ${scope === 'mine' ? 'ชิ้นส่วนอุปกรณ์เหมืองได้จากการตีแร่' : 'ชิ้นส่วนได้จากการทำงาน ว่างงานได้จากการตกปลา'} · แร่ตีได้ที่ป่าพิษแล้วถลุงที่โรงช่างคราฟ · ขาดชิ้นไหนซื้อจากผู้เล่นอื่นได้ที่ตลาดกลาง</div></details></div>`;
 }
 function craftHtml(st) {
@@ -278,7 +273,8 @@ function renderPanel(p) {
     case 'news': return newsHtml(p);
     case 'xmasshow': return xmasHtml();
     case 'casino': case 'slot': case 'hilo': case 'roul': case 'bj': return czHtml(k, st);
-    case 'arcade': case 'arcm': case 'claw': return arcHtml(k, st);
+    case 'arcade': return svPanel(p);
+    case 'arcm': case 'claw': return arcHtml(k, st);
     case 'bar': case 'bstage': return barHtml(k, st);
     case 'craft': return craftHtml(st);
     case 'astats': return me.admin ? aStatsHtml() : '';
@@ -436,18 +432,6 @@ function renderPanel(p) {
         ${f.luck ? `<div class="sub">🍀 เลขนำโชควันนี้ <b>${f.luck.num}</b> · สีมงคล <b>${esc(f.luck.col)}</b>${f.luck.avoid ? ` · เลี่ยงสี <b>${esc(f.luck.avoid)}</b>` : ''}</div>` : ''}</div>
         ${f.paid ? `<div class="jobbox ok">🍀 ไพ่ดี! แม่หมอแถมโชคให้ ${money(f.paid)}</div>` : ''}<div class="sub" style="text-align:center">พรุ่งนี้มาเปิดไพ่ใหม่ได้อีกนะ</div>`;
     }
-    case 'pshop': {
-      const rows = (STN(st)?.items || G.pshop?.items || []).map(id => { const it = G.items[id], u = Math.ceil(it.base * G.pshop.markup), e = it.eat || {};
-        return itemRow(id, `<div>${B(money(u), { t: 'act', st, a: 'buy', item: id, qty: 1 }, 'good', me.money + Math.max(0, me.bank || 0) < u)}${B('x5', { t: 'act', st, a: 'buy', item: id, qty: 5 }, '', me.money < u * 5)}</div>`,
-          [!G.foodE && e.hunger && `อิ่ม +${e.hunger}`, foodE(e) && `พลัง +${foodE(e)}`, !it.eat && 'ของฝาก ขายต่อได้', `มีอยู่ ${me.inv[id] || 0}`].filter(Boolean).join(' · ') + (MSV?.step && !MSV.end && (MSV.step.item === id || (MSV.step.items || []).some(x => x[0] === id)) ? ' <span class="needTag ms">📕 เนื้อเรื่อง</span>' : [...(Array.isArray(me?.quests) ? me.quests : me?.quests?.list || []), ...(Array.isArray(me?.wquests) ? me.wquests : me?.wquests?.list || [])].some(q => !q.done && q.item === id) ? ' <span class="needTag">📌 เควส</span>' : '')); }).join('');
-      return `<h2>${STN(st).icon} ${STN(st).label}</h2><div class="sub">ป๊อปคอร์น สายไหม ฮอตดอก น้ำเย็นๆ ลูกโป่ง และตุ๊กตาของฝาก · ซื้อแล้วเก็บในกระเป๋า กดใช้ได้ทุกเมื่อ</div><div class="list rlist shopg">${rows}</div>`;
-    }
-    case 'tshop': {
-      const rows = (G.tshop?.items || []).map(id => { const it = G.items[id], u = Math.ceil(it.base * G.tshop.markup), e = it.eat || {};
-        return itemRow(id, `<div>${B(money(u), { t: 'act', st, a: 'buy', item: id, qty: 1 }, 'good', me.money + Math.max(0, me.bank || 0) < u)}${B('x5', { t: 'act', st, a: 'buy', item: id, qty: 5 }, '', me.money < u * 5)}</div>`,
-          [id === 'offering' && 'ใช้ไหว้พระในโบสถ์', id === 'malai' && 'ของฝาก ขายต่อได้', id === 'amulet' && 'พกไว้ ไหว้พระแล้วได้พรนาน 2 เท่า', foodE(e) && `พลัง +${foodE(e)}`, `มีอยู่ ${me.inv[id] || 0}`].filter(Boolean).join(' · ')); }).join('');
-      return `<h2>🪔 ร้านค้าวัด</h2><div class="sub">เปิดทุกวัน · ชุดไหว้พระ พวงมาลัย ขนมไทย ของใส่บาตร · ชุดธูปเทียนใช้ไหว้พระในโบสถ์แทนการจ่ายเงิน</div><div class="list rlist shopg">${rows}</div>`;
-    }
     case 'ghostw': {
       const g = GHOSTS.find(x => x.id === p.gid); if (!g) return '<h2>👻</h2><div class="sub">ผีตนนี้ไปสู่สุคติแล้ว</div>';
       const it = G.items[g.item] || {}, has = (me.inv[g.item] || 0) > 0, pay = Math.round(G.ghost.pay * (me.career === 'shaman' ? G.ghost.shamanMul : 1));
@@ -470,13 +454,6 @@ function renderPanel(p) {
       return `<h2>🛕 พระอุโบสถ</h2><div class="sub">กราบพระประธาน ขอพรให้ทำงานรุ่ง · ใช้ชุดธูปเทียนดอกไม้จากร้านค้าวัด หรือจ่ายค่าธูปเทียนหน้าโบสถ์</div>${bl}${monk}
         ${B(`🙏 ไหว้พระขอพร ${(me.inv.offering || 0) > 0 ? '(ใช้ชุดธูปเทียน 1 ชุด)' : money(G.templeq?.pray || 20)}`, { t: 'act', st, a: 'pray' }, 'good big')}${job('monk') ? '' : staffHint('monk')}`;
     }
-    case 'cstore': {
-      const rows = (G.cstore?.items || []).map(id => { const it = G.items[id], u = Math.ceil(it.base * G.cstore.markup), e = it.eat || {};
-        return itemRow(id, `<div>${B(money(u), { t: 'act', st, a: 'buy', item: id, qty: 1 }, 'good', me.money + Math.max(0, me.bank || 0) < u)}${B('x5', { t: 'act', st, a: 'buy', item: id, qty: 5 }, '', me.money < u * 5)}</div>`,
-          [!G.foodE && e.hunger && `อิ่ม +${e.hunger}`, foodE(e) && `พลัง +${foodE(e)}`, e.health && `เลือด +${e.health}`].filter(Boolean).join(' · ') + ` · มีอยู่ ${me.inv[id] || 0}`, 1); }).join('');
-      const cashier = job('cashier') ? jgBox('cash', 'เข้ากะแคชเชียร์ คิดเงินทอนลูกค้า 10 คน') + jgBox('stock', 'ของหมดชั้น! หยิบของจากลังไปเติมและจัดเรียงให้ตรงช่อง') : '';
-      return cashier + `<h2>🏪 ร้านสะดวกซื้อ 24 ชม.</h2><div class="sub">เปิดตลอด 24 ชั่วโมง ของมีเสมอ ไม่ต้องรอใครวางขาย · ราคาสูงกว่าตลาดนิดหน่อย</div><div class="list rlist shopg">${rows}</div>`;
-    }
     case 'warehouse': {
       const c = me.auc, head = `<h2>🔨 โรงประมูล</h2><div class="sub">${hoursTxt('warehouse')} · ล็อตละ 20 วินาที ยื่นซองประมูลได้ครั้งเดียว (แก้ราคาได้ก่อนหมดเวลา) แข่งกับคู่แข่ง 3 คน · ใครเสนอสูงสุดชนะและจ่ายตามที่เสนอ · ได้ของมาแล้วโรงประมูลรับซื้อคืนในราคาจริงทันที: <b>ต่ำกว่าราคาจริง = กำไร</b> สูงกว่า = ขาดทุน</div>`;
       if (!job('merchant')) return `${head}<div class="jobbox">เฉพาะ<b>พ่อค้า</b> · สมัครได้ที่นี่</div>`;
@@ -498,15 +475,6 @@ function renderPanel(p) {
       return `${head}${lot}<div class="aucReal">💎 มูลค่าจริง <b>${money(c.real)}</b></div><div class="aucResList">${rows}</div>${verdict}${B(c.pend ? '🔨 ล็อตถัดไป (ขายคืนให้อัตโนมัติ · ⚡4)' : '🔨 ล็อตถัดไป (⚡4)', { t: 'act', st, a: 'auction' }, 'primary big')}${secretB}<div class="sub">💰 กำไรวันนี้ ${money(me.aucP || 0)} / ${money(me.aucCap || 30000)}</div>${vend}`;
     }
     case 'rider': return `<h2>🛵 ศูนย์ไรเดอร์ส่งอาหาร</h2><div class="sub">${hoursTxt('rider')} · เข้าทำงานแล้วได้มอเตอร์ไซค์ขับฟรี · รับออเดอร์ผ่านแอพในมือถือ 📱</div>${staffHint('rider')}${job('rider') ? `<div class="jobbox">🧡 <b>แย่งลูกค้า!</b> ไรเดอร์ส้มคู่แข่งจะโผล่มาแย่งลูกค้าเป็นพักๆ (จุดสีส้มบนมินิแมพ) วิ่งไปชนแล้วสู้กันแบบผลัดกันเลือกท่า ชนะได้ค่าส่ง+ทิป · ${me.rival ? `ตอนนี้ ${esc(me.rival.name)} อยู่ในเมือง!` : B('🔎 ออกตามหาไรเดอร์ส้ม', { t: 'rbseek' }, 'primary')}</div>` + riderJobs() : ''}`;
-    case 'bakery': {   // 🧁 ร้านเบเกอรี่หวานใจ: bread and cakes, eat here or take away (can't be resold)
-      const rows = Object.entries(G.items).filter(([, it]) => it.bake).map(([id, it]) => itemRow(id, `<div class="col2">${B(`กินเลย ${money(it.base)}`, { t: 'act', st, a: 'eat', item: id }, 'good', me.money < it.base)}${B('🥡 ใส่กล่อง', { t: 'act', st, a: 'buy', item: id, qty: 1 }, '', me.money < it.base)}</div>`, `${eatText(it.eat)} · มีในกระเป๋า ${me.inv[id] || 0}`)).join('');
-      return `<h2>🧁 ร้านเบเกอรี่หวานใจ</h2><div class="sub">${hoursTxt('bakery')} · ขนมอบใหม่ทุกเช้า กินแล้ว<b>ความสุขเพิ่ม</b> · ใส่กล่องไว้กินทีหลังหรือฝากให้เพื่อนได้ (ขายคืนร้านไม่ได้)</div><div class="list rlist shopg">${rows}</div>`;
-    }
-    case 'restaurant': {
-      const rows = Object.entries(G.items).filter(([, it]) => it.menu).map(([id, it]) => itemRow(id, `<div class="col2">${B(`กินเลย ${money(it.base)}`, { t: 'act', st, a: 'eat', item: id }, 'good')}${B('🥡 ใส่กระเป๋า', { t: 'act', st, a: 'buy', item: id, qty: 1 })}</div>`, `${eatText(it.eat)} · มีในกระเป๋า ${me.inv[id] || 0}`)).join('');
-      const pick = job('rider') ? (() => { const n = (me.jobs || []).filter(j => j.mine && j.state === 'taken').length; return `<div class="jobbox">${B(n ? `🥡 รับอาหาร ${n} ออเดอร์` : 'ยังไม่มีออเดอร์ให้รับ', { t: 'act', st, a: 'pickup' }, 'primary big', !n)}</div>`; })() : '';
-      return `<h2>🍜 ร้านอาหาร</h2><div class="sub">${hoursTxt('restaurant')} · <b>ซื้อตุนใส่กระเป๋า</b>ไว้กินทีหลังได้ (กดใช้ในกระเป๋า 🎒) · สั่งให้มาส่งได้ผ่านแอพในมือถือ 📱 · ของราคาถูกอาจทำให้🤢อาหารเป็นพิษ</div>${pick}<div class="list rlist shopg">${rows}</div>`;
-    }
     case 'kitchen': {
       const cq = [1, 2, 3, 5].includes(p.cq) ? p.cq : 1;   // 🍳 how many plates to cook in one go
       if (!window.KB || performance.now() - (KB.at || 0) > 15000) { window.KB = { ...(window.KB || {}), at: performance.now() }; send({ t: 'act', st, a: 'board' }); }   // 📋 orders + ⭐ weekly board
@@ -529,20 +497,6 @@ function renderPanel(p) {
           <div class="sub">ของไม่ครบ กด 🛒 ซื้อที่ขาด · ⚠️ ไหม้แล้วไม่มีสำรอง = ออเดอร์ล้ม · ยิ่งเมนูยาก ค่าฝีมือยิ่งสูง</div>${cqTabs}<div class="list">${rows}</div>
           <details class="prefGroup"><summary>⭐ เชฟประจำสัปดาห์</summary> · เสิร์ฟไว ไม่ไหม้ = 3 ดาว · อันดับ 1 ได้ฉายา + 💎60 (2: 💎30 · 3: 💎15)<br>${(KB.top || []).map(([n, v], i) => `${i + 1}. ${esc(n)} ${v}⭐`).join(' · ') || '<small>ยังไม่มีใครได้ดาวสัปดาห์นี้</small>'}${job('chef') ? `<br><small>ของคุณ: ${KB.me || 0} ⭐</small>` : ''}</details>`;
       return `<h2>🍲 ครัวใหญ่</h2><div class="sub">${hoursTxt('kitchen')} · ใครก็มาทำได้ ${B('❓ วิธีเล่น', { fn: 'kHelp' }, 'spill')}</div>${kTabs}${body}`;
-    }
-    case 'hospital': {
-      const dz = me.dz || [], price = dz.length ? 1500 + 500 * (dz.length - 1) : 800, waiting = (wd?.beds || []).filter(Boolean).length;
-      const mine = dz.map(d => itemRowRaw(G.diseases[d].icon, G.diseases[d].name, `${G.diseases[d].sym.join(' · ')}<br>${G.diseases[d].self}`, '')).join('');
-      const shift = job('doctor') ? `<div class="jobbox ok">🚨 หมอไม่ต้องเข้าเวรแล้ว · ไปที่ <b>ICU</b> (มุมขวาล่างของโรงพยาบาล) รับเคสฉุกเฉิน แล้วลงมือรักษาในห้องจริง ได้ค่ารักษาทุกเคส</div>${B('📍 ไป ICU', { fn: 'guide', key: 'icu' }, 'good')}` : '';
-      const section = p.care || 'care';
-      const labels = window.LT_LANG === 'en' ? ['Treatment','Pharmacy','Medical jobs'] : ['รักษา','ซื้อยา','งานแพทย์'];
-      const nav = ['care','meds','jobs'].map((care, i) => B(labels[i], { fn:'qtab', set:{ care } }, section === care ? 'primary' : '')).join('');
-      const header = `<h2>🏥 โรงพยาบาล</h2><div class="tabs">${nav}</div>`;
-      if (section === 'jobs') return header + shift + (job('doctor') ? '<div class="sub">🩺 เดินไปที่เตียงที่มีคนไข้ (ทั้งผู้เล่นและชาวเมือง) แล้ววินิจฉัยจากอาการ</div>' : staffHint('doctor'));
-      if (section === 'meds') return header + `<h3>💊 ร้านขายยา</h3><div class="sub">ซื้อยาให้ตรงกับอาการ แล้วกดใช้ในกระเป๋า 🎒 (ถูกกว่าให้พยาบาลรักษา)</div><div class="list rlist">${Object.entries(G.items).filter(([, it]) => it.pharmacy).map(([id, it]) => itemRow(id, B(`ซื้อ ${money(it.base)}`, { t: 'act', st, a: 'medbuy', item: id }, it.cures?.some(d => dz.includes(d)) ? 'good pulse' : '', me.money < it.base), `${it.cures ? `รักษา <b>${it.cures.map(d => G.diseases[d].icon + G.diseases[d].name).join(', ')}</b>${it.cures.some(d => dz.includes(d)) ? ' ✅ ตรงอาการคุณ' : ''} · ` : ''}${eatText(it.eat)} · มีในกระเป๋า ${me.inv[id] || 0}`)).join('')}</div>`;
-      return header + `<div class="sub">เปิด 24 ชม. · สุขภาพ ${Math.floor(me.health)}/${me.hCap || 100} · <b>ถูกกว่า:</b> นอนที่ <b>เตียงคนไข้</b> รอหมอรักษา (~300 LC) · ตอนนี้มีคนไข้ ${waiting} เตียง</div>
-        ${mine ? `<div class="list">${mine}</div>` : '<div class="sub">✅ ตอนนี้คุณไม่ได้ป่วย</div>'}
-        ${B(`💉 ให้พยาบาล NPC รักษาทันที ${money(price)}${dz.length ? ' (หายทุกโรค)' : ' (❤️ +40)'}`, { t: 'act', st, a: 'heal' }, 'big')}`;
     }
     case 'bed': {
       const s = STN(st), b = wd?.beds?.[s.idx];
@@ -694,25 +648,13 @@ function renderPanel(p) {
         ${me.career === 'teacher' ? teachBox(st) : ''}
         <div class="list">${course('hs')}${course('degree')}${course('polAcad')}${once('policeExam', 'ตอบ 3 ข้อ ต้องถูกทุกข้อ', l => B(`📝 สอบ ${money(l.price)}`, { t: 'act', st, a: 'ptest' }, 'good', !!lock(l)))}${once('medicine', 'ได้ทันที ไม่ต้องนั่งเรียน', l => B(money(l.price), { t: 'act', st, a: 'learn', lic: 'medicine' }, 'good', !!lock(l) || me.money < l.price))}</div>`;
     }
-    case 'pets': case 'petshop': {
-      const shopMode = p.kind === 'petshop', have = me.pets || [], ids = Object.keys(G.pets).filter(id => (!G.pets[id].until || !shopMode && (me.pets || []).includes(id)) && (!G.pets[id].adm || (me.pets || []).includes(id))).sort((a, b) => shopMode * (have.includes(a) - have.includes(b)) || !!G.pets[a].gem - !!G.pets[b].gem || (G.pets[a].gem || G.pets[a].price) - (G.pets[b].gem || G.pets[b].price));   // 💎 aura pets last
-      const card = id => { const pt = G.pets[id], own = have.includes(id), on = me.pet === id;
-        const btn = own ? (!shopMode || on) ? B(on ? '📦 เก็บเข้า' : '🐾 เรียกออกมา', { t: 'pet.call', id: on ? '' : id }, on ? '' : 'good') : '<small>มีแล้ว ✓</small>' : pt.gem ? B(`💎${pt.gem}`, { t: 'act', st: p.st, a: 'buy', pet: id }, 'primary', !me.gemInf && (me.gems || 0) < pt.gem) : B(money(pt.price), { t: 'act', st: p.st, a: 'buy', pet: id }, 'good', me.money < pt.price);
-        const nm = me.pnames?.[id], nameBtn = own && !shopMode ? favBtn('pet', id) + B(nm ? '✏️ เปลี่ยนชื่อ' : '✏️ ตั้งชื่อ', { fn: 'petName', id }) : B('👁️ ดูตัว', { fn: 'petPreview', id });
-        const skR = pt.gem || pt.space ? 5 : (pt.rar || 1);
-        const cLv = own ? Math.min(10, Math.floor((me.petBond?.[id]?.xp || 0) / 100) + 1) : 1;
-        const cMul = 1 + (cLv - 1) * 0.055;
-        const bPay = skR >= 5 ? 10 : skR === 4 ? 8 : skR === 3 ? 6 : skR === 2 ? 4 : 2;
-        const bFish = skR >= 5 ? 15 : skR === 4 ? 10 : skR === 3 ? 8 : skR === 2 ? 6 : 3;
-        const bDrop = skR >= 5 ? 20 : skR === 4 ? 15 : skR === 3 ? 12 : skR === 2 ? 6 : 2;
-        const pPay = Math.min(20, Math.round(bPay * cMul)), pFish = Math.round(bFish * cMul), pDrop = Math.min(40, Math.round(bDrop * cMul));
-        const skTxt = `${cLv >= 2 ? `${cLv >= 10 ? '👑 ' : '⭐ '}Lv.${cLv} · ` : ''}💰รายได้+${pPay}% · 🎣โชคปลา+${pFish}% · 🔨คราฟต์+${pDrop}%`;
-        return `<div class="look fcard petcard graded gr${skR} ${on ? 'on' : ''}"><canvas class="pr${pt.rar}${pt.gem || pt.adm ? ' pgem' : ''}" data-pet="${id}" width="84" height="84"></canvas><small>${nm ? `<b>"${esc(nm)}"</b><br>` : ''}<i class="ci">${pt.icon} </i>${esc(pt.name)}</small>${nameBtn}<span class="rtag r${skR}">${G.fishRarity[skR]}</span><span class="tag" style="font-size:10px">${skTxt}</span><em>${esc(pt.desc)}</em>${pt.until && !own ? '<span class="tag">🎄 รุ่นจำกัด ถึง 31 ธ.ค.</span>' : ''}${btn}</div>`; };
-      const pR = id => G.pets[id].gem || G.pets[id].space ? 5 : (G.pets[id].rar || 1), mine = favSort('pet', ids.filter(id => have.includes(id)).sort((a, b) => pR(b) - pR(a))), shop = ids.filter(id => !have.includes(id));
-      const leashRow = shopMode ? itemRowRaw('🦮', 'สายจูงสัตว์เลี้ยง', 'ใส่ให้สัตว์เลี้ยงตัวไหนก็ได้ · ใส่/ถอดได้ในแอพ 🐾 สัตว์เลี้ยง', me.leash ? '<small>มีแล้ว ✓</small>' : B(money(me.leashPrice || 800), { t: 'act', st: p.st, a: 'leash' }, 'good', me.money < (me.leashPrice || 800)))
-        : me.leash ? `<div class="setRow"><span><b>🦮 สายจูง</b><small>ใส่แล้วจะเห็นสายจูงจากมือคุณถึงสัตว์เลี้ยง</small></span>${B(me.leashOn ? 'ใส่อยู่ · ถอด' : 'ถอดอยู่ · ใส่', { t: 'pet.leash' }, me.leashOn ? 'good' : '')}</div>` : '<div class="sub">🦮 ซื้อสายจูงได้ที่ร้านสัตว์เลี้ยง</div>';
-      if (shopMode) return `<h2>🐾 ${esc(STN(p.st)?.label || 'ร้านสัตว์เลี้ยง')}</h2>${leashRow}<div class="sub">${hoursTxt('petshop')} · รับเลี้ยงแล้วเรียกออกมาเดินตามได้ที่เมนู 🐾 สัตว์เลี้ยง · เลี้ยงได้ทีละ 1 ตัว · มี ${have.length}/${ids.length} ตัว</div>
-        <div class="looks rshop cmp">${ids.filter(id => !have.includes(id)).map(card).join('') || '<div class="sub">มีครบทุกตัวแล้ว 🎉</div>'}</div>`;
+    case 'furnshop': case 'plantshop': case 'petshop': case 'fashion': case 'barber': case 'dealer': case 'cstore': case 'pshop': case 'tshop': case 'bakery': case 'restaurant': case 'toolshop': case 'balloon': case 'hospital': return svPanel(p);   // 🛍️ shopview.js
+    case 'pets': {
+      const have = me.pets || [], ids = Object.keys(G.pets).filter(id => have.includes(id) || !G.pets[id].until && !G.pets[id].adm).sort((a, b) => !!G.pets[a].gem - !!G.pets[b].gem || (G.pets[a].gem || G.pets[a].price) - (G.pets[b].gem || G.pets[b].price));   // 💎 aura pets last
+      const card = id => { const pt = G.pets[id], on = me.pet === id, nm = me.pnames?.[id], skR = svPetR(id);
+        return `<div class="look fcard petcard graded gr${skR} ${on ? 'on' : ''}"><canvas class="pr${pt.rar}${pt.gem || pt.adm ? ' pgem' : ''}" data-pet="${id}" width="84" height="84"></canvas><small>${nm ? `<b>"${esc(nm)}"</b><br>` : ''}<i class="ci">${pt.icon} </i>${esc(pt.name)}</small>${favBtn('pet', id)}${B(nm ? '✏️ เปลี่ยนชื่อ' : '✏️ ตั้งชื่อ', { fn: 'petName', id })}<span class="rtag r${skR}">${G.fishRarity[skR]}</span><span class="tag" style="font-size:10px">${petSkillTxt(id)}</span><em>${esc(pt.desc)}</em>${B(on ? '📦 เก็บเข้า' : '🐾 เรียกออกมา', { t: 'pet.call', id: on ? '' : id }, on ? '' : 'good')}</div>`; };
+      const pR = id => G.pets[id].gem || G.pets[id].space ? 5 : (G.pets[id].rar || 1), mine = favSort('pet', ids.filter(id => have.includes(id)).sort((a, b) => pR(b) - pR(a)));
+      const leashRow = me.leash ? `<div class="setRow"><span><b>🦮 สายจูง</b><small>ใส่แล้วจะเห็นสายจูงจากมือคุณถึงสัตว์เลี้ยง</small></span>${B(me.leashOn ? 'ใส่อยู่ · ถอด' : 'ถอดอยู่ · ใส่', { t: 'pet.leash' }, me.leashOn ? 'good' : '')}</div>` : '<div class="sub">🦮 ซื้อสายจูงได้ที่ร้านสัตว์เลี้ยง</div>';
       const pb = me.pet ? (me.petBond?.[me.pet] || { xp: 0, d: {} }) : null;
       const pLv = pb ? Math.min(10, Math.floor((pb.xp || 0) / 100) + 1) : 0;
       const pPct = pb ? (pLv >= 10 ? 100 : (pb.xp || 0) % 100) : 0;
@@ -789,19 +731,6 @@ function renderPanel(p) {
         ${me.career !== 'none' ? B('📦 ลาออก', { fn: 'resignAsk' }, 'warn') : ''}</div>
         ${me.mis ? misBox() : ''}${ownRow()}${caseBook()}${starter}<div class="sub" style="margin-top:8px">⏳ เปลี่ยนงานแล้วต้องรอ 5 นาทีถึงจะสมัครงานใหม่ได้ · 🎣 ตกปลา ทำได้ทุกคน ไม่ต้องสมัคร</div><div class="secT">👤 สมัครงาน / เปลี่ยนอาชีพ</div><div class="sub">กด 🚶 แล้วตัวละครจะเดินไปหาเจ้าหน้าที่ให้เอง</div>${B(tr(p.licensedOnly ? 'ดูทุกอาชีพ' : 'เฉพาะงานที่มีใบอนุญาตครบ'), { fn: 'open', kind: 'career', set: { soc: p.soc, licensedOnly: !p.licensedOnly } })}<div class="list">${rows}</div>`;
     }
-    case 'toolshop': return gearHtml(st, 'tool');
-    case 'dealer': {
-      const dl = G.licenses.driving, hasDL = (me.licenses || []).includes('driving');
-      const drive = !hasDL ? itemRowRaw('🪪', 'สอบใบขับขี่', `ค่าสอบ ${money(dl.price)} · ตอบคำถามจราจร 3 ข้อ ต้องถูกทุกข้อ · ใช้ได้ตลอดชีพ`, B('📝 สอบ', { t: 'act', st, a: 'dtest' }, 'good'))
-        : itemRowRaw('🪪', 'ใบขับขี่', 'ใช้ได้ตลอดชีพ ✓', '');
-      const tab = ['car', 'gem', 'mount'].includes(p.vtab) ? p.vtab : 'moto', lic = (me.licenses || []).includes('driving'), mine = me.vehicles || [];
-      const cards = Object.entries(G.shop.vehicles).filter(([k, v]) => (!v.hidden && (!v.admin || me.admin) && !v.until || (me.vehicles || []).includes(k)) && (tab === 'mount' ? !!v.mount : tab === 'gem' ? !!v.gem && !v.mount : v.kind === tab && !v.gem) && (!v.job || v.job === me.career)).sort((a, b) => (a[1].gem || a[1].price) - (b[1].gem || b[1].price)).map(([key, v]) => {
-        const has = mine.includes(key), on = me.ride === key, need = v.license && !lic, cost = v.gem ? `💎${v.gem.toLocaleString()}` : money(v.price), afford = v.gem ? me.gemInf || (me.gems || 0) >= v.gem : me.money >= v.price;
-        const btn = has ? `<div class="col2">${B(on ? '✓ ใช้อยู่' : `${v.icon} ขี่`, { t: 'ride', v: key, on: 1 }, on ? 'primary' : 'good', on)}${v.gem ? '' : B(`ขาย ${money(Math.round(v.price * .6))}`, { t: 'act', st, a: 'sell', v: key }, 'warn')}</div>` : v.locked ? B('🔒 เร็วๆ นี้', { t: 'act', st, a: 'buy', v: key }, '', true) : B(need ? '🪪 ต้องมีใบขับขี่' : cost, { t: 'act', st, a: 'buy', v: key }, need ? '' : v.gem ? 'primary' : 'good', need || !afford);
-        return `<div class="look fcard vcard ${has ? 'on' : ''}">${VSHOP_F.has(key) ? `<img class="vfit vfront" src="assets/vshop/${key}.webp?v=1" data-trycar="${key}" alt="">` : `<canvas class="vfit" data-spr="w_${key}_s" data-trycar="${key}" width="150" height="80"></canvas>`}<small>${v.icon} ${esc(v.name)}</small><em>ความเร็ว ×${v.speed}${v.license ? '' : ' · ไม่ต้องมีใบขับขี่'}${v.job ? ' · เฉพาะตำรวจ' : ''}${v.aura ? ' · ✨ออร่า' : ''}${v.fly ? ' · บินข้ามทุกอย่าง' : ''}</em>${v.until && !has ? '<span class="tag">🎄 รุ่นจำกัด ถึง 31 ธ.ค.</span>' : ''}${btn}</div>`; }).join('');
-      return `<h2>🚗 โชว์รูมรถ</h2><div class="sub">${hoursTxt('dealer')} · ขี่/ขับได้ทุกที่นอกอาคาร (เร็วกว่าวิ่ง ไม่เปลืองพลังงาน) · กดปุ่ม 🛵 มุมขวาล่างเพื่อขึ้น/ลงรถ · ขายคืนได้ 60%${lic ? '' : ' · <b>รถส่วนใหญ่ต้องมีใบขับขี่</b> สอบได้ที่นี่เลย'}</div>
-        <div class="list" style="margin-bottom:8px">${drive}</div><div class="tabs">${B('🏍️ มอเตอร์ไซค์', { fn: 'qtab', set: { vtab: 'moto' } }, tab === 'moto' ? 'primary' : '')}${B('🚗 รถยนต์', { fn: 'qtab', set: { vtab: 'car' } }, tab === 'car' ? 'primary' : '')}${B('💎 รุ่นพิเศษ', { fn: 'qtab', set: { vtab: 'gem' } }, tab === 'gem' ? 'primary' : '')}${me.admin || Object.values(G.shop.vehicles).some(v => v.mount && !v.hidden) ? B('🪄 แฟชั่น', { fn: 'qtab', set: { vtab: 'mount' } }, tab === 'mount' ? 'primary' : '') : ''}</div>${tab === 'gem' ? `<div class="jobbox">💎 คุณมีเพชร <b>${me.gemInf ? '∞ (แอดมิน)' : (me.gems || 0).toLocaleString()}</b> · ได้เพชรจากเข้าเกมทุกวัน (+2, ครบสัปดาห์ +10, ครบ 30 วัน +50) ความสำเร็จ (+5–15 ตามความยาก) และทำเควสต์รายสัปดาห์ครบ (+20) · รุ่นพิเศษมีออร่าเรืองแสงตอนขับ ขายคืนไม่ได้</div>` : ''}<div class="looks rshop">${cards}</div>`;
-    }
     case 'garage': {
       const pk0 = p.paint || (p.st === 'paintshop' && (me.ride || (me.vehicles || []).find(k => G.shop.vehicles[k])));   // 🎨 at the garage: paint opens for the car you came in
       const pk = (me.vehicles || []).includes(pk0) && G.shop.vehicles[pk0] && G.vpaint ? pk0 : '';
@@ -867,23 +796,10 @@ function renderPanel(p) {
       return `<h2>${st === 'fishclub2' ? '🐟 ร้านขายปลา สาขา 2' : '🎣 สมาคมประมง'}</h2>${receipt}${nbSaleOffer(unlockFish, st, fSel)}${tabs}${tab === 'order' ? foBox : sell}
         <div class="sub">${hoursTxt('fishclub')} · แหล่งตกปลา: 🏞️ ทะเลสาบ (ใต้เมือง) · 🌊 ทะเล (ฝั่งตะวันออก) · 🪷 สระบัววัด</div>${st === 'fishclub2' ? `<div class="secT" style="margin-top:10px">🎣 เบ็ดตกปลา</div><div class="list">${rodRows(st)}</div>` : '<div class="jobbox">💬 ซื้อเบ็ด/อัปเกรดเบ็ด คุยกับ <b>น้าเล็ก</b> ที่ยืนอยู่ข้างๆ</div>'}`;
     }
-    case 'balloon': {
-      const own = me.balloons || [], rows = Object.entries(G.balloons || {}).map(([k, b]) => {
-        const has = own.includes(k), on = me.balloon === k;
-        const btn = has ? B(on ? '✋ เก็บ' : '🎈 ถือ', { t: 'act', st, a: 'hold', id: on ? '' : k }, on ? '' : 'good') : B(b.gems ? `💎${b.gems}` : money(b.price), { t: 'act', st, a: 'buy', id: k }, 'primary', b.gems ? (me.gems || 0) < b.gems : me.money < b.price);
-        return itemRowRaw(`<span style="color:${b.c};font-size:26px">${b.sh === 'h' ? '❤' : b.sh === 's' ? '★' : '●'}</span>`, `${esc(b.name)}${on ? ' <span class="tag">ถืออยู่</span>' : has ? ' <span class="tag">มีแล้ว</span>' : ''}`, b.sh ? 'รูปทรงพิเศษ' : 'ลูกโป่งกลม', btn);
-      }).join('');
-      return `<h2>🎈 ร้านลูกโป่งลุงโป่ง</h2><div class="sub">ซื้อครั้งเดียวได้ตลอด ถือเดินเล่นให้ทุกคนเห็น · ถือได้ทีละลูก กดเปลี่ยนสีได้ตลอด</div><div class="list rlist">${rows}</div>`;
-    }
     case 'staff': {
       const S = STN(st), key = S.career;
-      if (key === 'fishing') {
-        const outfit = (me.outfits || []).includes('fisher') ? `<div class="jobbox ok">🎽 คุณได้ชุดนักตกปลาแล้ว! ใส่ได้ที่ ⚙️ ตั้งค่า</div>` : `<div class="sub">🏆 ตกปลาจนถึง Lv.${G.fishing.maxLv} ได้รางวัล <b>ชุดนักตกปลา</b></div>`;
-        return `<h2>🎣 น้าเล็ก · ร้านเบ็ดสมาคมประมง</h2><div class="sub">ตกปลา Lv.${me.fishLv}/${G.fishing.maxLv} · เบ็ดที่ดีขึ้น = แถบเขียวกว้างขึ้น ขยะน้อยลง ปลาหายากกินเบ็ดบ่อยขึ้น · ซื้อแล้วเก็บในกระเป๋า เปลี่ยนเบ็ดได้ตลอด</div>
-          <div class="list">${rodRows(st)}</div>${outfit}
-          <div class="sub" style="margin-top:8px">วิธีตก: เดินไปยืน<b>ริมน้ำที่ไหนก็ได้</b> (ทะเลสาบ บ่อน้ำ ชายหาด สะพาน) → กด<b>ปุ่มใหญ่</b>เหวี่ยงเบ็ด → ทุ่นไหวเบาๆ คือปลาแตะเหยื่อ (อย่าเพิ่ง!) <b>ทุ่นจมเมื่อไหร่ กดตวัด</b> → <b>กดค้าง = กรอบเขียวไปขวา · ปล่อย = ไปซ้าย</b> <b>ให้ปลาอยู่ในกรอบเขียว หลอดด้านล่างจะเต็ม</b> · ทะเลกับน้ำจืดมีปลาคนละชนิด</div>`;
-      }
-      return `<h2>💬 ${esc(STAFF_AT[st]?.name || 'เจ้าหน้าที่')}</h2>${applyBox(key, st)}`;
+      if (key === 'fishing') return svPanel(p);   // 🎣 น้าเล็ก's rods
+      return `<h2>${G.careers[key]?.icon || '💬'} ${G.careers[key]?.name || 'เจ้าหน้าที่'}</h2>${applyBox(key, st)}`;   // (the person's own name is on the greeting below)
     }
     case 'coop':
       return `<h2>🧑‍🌾 สหกรณ์การเกษตร</h2><div class="sub">${hoursTxt('coop')} · เกษตรกรต้องมี<b>สวนของตัวเอง</b> ซื้อได้ที่ป้ายหน้าสวนแต่ละแปลง (${money(G.garden.lotPrice)} ได้ ${G.garden.startPlots} แปลงปลูก ขยายได้ถึง ${G.garden.maxPlots})</div>${staffHint('farmer')}
@@ -935,42 +851,6 @@ function renderPanel(p) {
         ${LV[0] ? card(LV[0], 0, 'on') : ''}${B('🏠 รับบ้านกระท่อมฟรี', { t: 'act', st, a: 'buy', tier: 0, style: 0 }, 'good big')}<details class="prefGroup"><summary>🏗️ ขั้นบ้านทั้งหมด</summary>${ladder}</details>${visit}`;
     }
     case 'door': return houseDoor(STN(st), st);
-    case 'furnshop': {
-      const own = !!me.hown, cats = [['basic', '⭐ พื้นฐาน'], ['live', '🛋️ นั่งเล่น'], ['bed', '🛏️ ห้องนอน'], ['kitchen', '🍳 ครัว'], ['bath', '🛁 ห้องน้ำ'], ['deco', '🌿 ของแต่ง'], ['fun', '🎮 บันเทิง'], ['wall', '🧱 กั้นห้อง'], ['garden', '🌳 สวน'], ['hfloor', '🟫 พื้น'], ['hwall', '🎨 ผนัง']];
-      const tab = cats.some(c => c[0] === p.ftab) ? p.ftab : 'basic';
-      if (tab === 'hfloor' || tab === 'hwall') {
-        const fl = tab === 'hfloor', defs = fl ? G.shop.hfloors : G.shop.hwalls, mine = fl ? me.hfl || [] : me.hwl || [];
-        const cards = Object.entries(defs).sort((a, b) => a[1].price - b[1].price).map(([id, d]) => { const has = !d.price || mine.includes(id);
-          return `<div class="look fcard ${has ? 'on' : ''}">${styleThumb(fl, id)}<small>${esc(d.name)}</small><em>${fl ? '🟫 ปูพื้นได้ทุกชั้น' : '🎨 วอลเปเปอร์ผนังหลัง'}</em>${has ? `<span class="tag">${d.price ? 'มีแล้ว ✓' : 'ฟรี ✓'}</span>` : B(money(d.price), { t: 'act', st, a: 'buy', [fl ? 'hfloor' : 'hwall']: id }, own ? 'good' : '', !own || me.money < d.price)}</div>`; }).join('');
-        return `<h2>🛋️ ร้านเฟอร์นิเจอร์</h2><div class="sub">${hoursTxt('furnshop')} · ${fl ? 'พื้นบ้าน' : 'วอลเปเปอร์'}ซื้อครั้งเดียว ใช้ได้ทุกชั้น · เปลี่ยนได้ที่ 🛋️ จัดบ้าน › แท็บ 🟫 พื้น/ผนัง</div>${own ? '' : '<div class="jobbox">🏡 ต้องมีบ้านของตัวเองก่อน</div>'}
-          <div class="looks rshop cmp">${cards}</div><div class="tabs ftabs rtabs">${cats.map(([k, l]) => B(l, { fn: 'qtab', set: { ftab: k, fpick: '' } }, tab === k ? 'primary' : '')).join('')}</div>`;
-      }
-      const fown = ([k, f]) => !f.multi && me.furniture.some(x => fbase(x) === k);   // owned pieces sink to the end
-      const list = Object.entries(G.shop.furniture).filter(([, f]) => !f.gift && !f.craft && (f.cat || 'basic') === tab).sort((a, b) => fown(a) - fown(b) || !!a[1].gem - !!b[1].gem || a[1].price - b[1].price);   // 💎 pieces last
-      const cards = list.map(([k, f]) => { const cnt = me.furniture.filter(x => fbase(x) === k).length, has = !f.multi && cnt > 0, g = furnGrade(f);
-        return `<div class="look fcard graded gr${g} ${has ? 'on' : ''}${p.fpick === k ? ' picked' : ''}"><canvas data-spr="${furnSpr(k)}" data-tryfurn="${k}" width="96" height="80"></canvas><small><i class="ci">${f.icon} </i>${esc(f.name)}</small><span class="rtag r${g}">${FGRADE[g]}</span><em>${furnShort(k, cnt)}</em>${B('ℹ️ รายละเอียด', { fn: 'qtab', set: { fpick: p.fpick === k ? '' : k } }, 'finfo-btn')}${has ? '<span class="tag">มีแล้ว ✓</span>' : f.gem ? B(`💎${f.gem}`, { t: 'act', st, a: 'buy', item: k }, own ? 'primary' : '', !own || (me.gems || 0) < f.gem && !me.gemInf) : B(money(f.price), { t: 'act', st, a: 'buy', item: k }, own ? 'good' : '', !own || me.money < f.price) + (f.multi && f.price * 10 <= 20000 ? B(`x10 ${money(f.price * 10)}`, { t: 'act', st, a: 'buy', item: k, qty: 10 }, '', !own || me.money < f.price * 10) : '')}</div>`; }).join('');
-      return `<h2>🛋️ ร้านเฟอร์นิเจอร์</h2><div class="sub">${hoursTxt('furnshop')} · ซื้อแล้วส่งเข้าคลังที่บ้าน จัดวางเองด้วยปุ่ม 🛋️ จัดบ้าน · ความสบายรวมสูงสุด ⭐30${own ? ` · บ้านเลขที่ ${me.house + 1} ความสบาย ⭐ <b>${me.comfort}</b>` : ''} · กด ℹ️ เพื่อดูคุณสมบัติเต็ม</div>${own ? '' : '<div class="jobbox">🏡 ต้องมีบ้านของตัวเองก่อนถึงจะซื้อเฟอร์นิเจอร์ได้</div>'}${furnDetailBox(p.fpick, st, own)}
-        <div class="looks rshop cmp">${cards}</div><div class="tabs ftabs rtabs">${cats.map(([k, l]) => B(l, { fn: 'qtab', set: { ftab: k, fpick: '' } }, tab === k ? 'primary' : '')).join('')}</div>`;
-    }
-    case 'plantshop': {
-      const own = !!me.hown, cats = [['garden', '🌳 ต้นไม้ & สวน'], ['indoor', '🪴 ต้นไม้ในบ้าน'], ['seed', '🌱 เมล็ด & เครื่องมือ']];
-      const tab = cats.some(c => c[0] === p.ptab) ? p.ptab : 'garden', tabs = `<div class="tabs ftabs rtabs">${cats.map(([k, l]) => B(l, { fn: 'qtab', set: { ptab: k, fpick: '' } }, tab === k ? 'primary' : '')).join('')}</div>`;
-      if (tab === 'seed') {   // 🌱 seed packets + 🪓🚿 the tools, into the bag
-        const ids = Object.keys(G.items).filter(id => G.items[id].shop).sort((a, b) => (G.items[a].seed ? 1 : 0) - (G.items[b].seed ? 1 : 0) || G.items[a].shop - G.items[b].shop);
-        const rows = ids.map(id => { const it = G.items[id], u = it.shop, have = me.inv?.[id] || 0, c = it.seed && G.crops[it.seed];
-          const btn = c ? `<div>${B(money(u), { t: 'act', st, a: 'seed', item: id, qty: 1 }, 'good', me.money < u)}${B('x10', { t: 'act', st, a: 'seed', item: id, qty: 10 }, '', me.money < u * 10)}</div>`
-            : B(have ? 'มีแล้ว' : money(u), { t: 'act', st, a: 'seed', item: id }, 'good', !!have || me.money < u);
-          return itemRow(id, btn, c ? `โต ~${Math.round(c.grow / 6) / 10} นาที · มี ${have}${me.fseed?.[it.seed] ? ` · 🎁ฟรี ${me.fseed[it.seed]}` : ''}` : esc(it.desc || '')); }).join('');
-        return `<h2>🌳 ร้านต้นไม้</h2><div class="sub">${hoursTxt('flower')} · ซื้อแล้วเข้ากระเป๋า · 1 เมล็ด ปลูกได้ 1 ช่อง · ขุดดินต้องมี ⛏️ จอบ รดน้ำต้องมี 🚿 บัวรดน้ำ</div><div class="list">${rows}</div>${tabs}`;
-      }
-      const list = Object.entries(G.shop.furniture).filter(([k, f]) => !f.gift && !f.craft && (tab === 'garden' ? f.cat === 'garden' : G.shop.plantIndoor.includes(k))).sort((a, b) => a[1].price - b[1].price);
-      const cards = list.map(([k, f]) => { const cnt = me.furniture.filter(x => fbase(x) === k).length, has = !f.multi && cnt > 0;
-        const group = /^(gtree|gsakura|gpine|gpalm|gbush|ghedge|gtopiary|ghring|ghcube)/.test(k) ? 'tree'
-          : /^(gfbed|gplanter|glplanter|groses|gtulips|gfbox|gpot|gfcart)/.test(k) ? 'flower' : 'decor';
-        return `<div class="look fcard ${group} ${has ? 'on' : ''}${p.fpick === k ? ' picked' : ''}"><canvas data-spr="${furnSpr(k)}" data-tryfurn="${k}" width="96" height="80"></canvas><small><i class="ci">${f.icon} </i>${esc(f.name)}</small><em>${furnShort(k, cnt)}</em>${B('ℹ️ รายละเอียด', { fn: 'qtab', set: { fpick: p.fpick === k ? '' : k } }, 'finfo-btn')}${has ? '<span class="tag">มีแล้ว ✓</span>' : f.gem ? B(`💎${f.gem}`, { t: 'act', st, a: 'buy', item: k }, own ? 'primary' : '', !own || (me.gems || 0) < f.gem && !me.gemInf) : B(money(f.price), { t: 'act', st, a: 'buy', item: k }, own ? 'good' : '', !own || me.money < f.price) + (f.multi && f.price * 10 <= 20000 ? B(`x10 ${money(f.price * 10)}`, { t: 'act', st, a: 'buy', item: k, qty: 10 }, '', !own || me.money < f.price * 10) : '')}</div>`; }).join('');
-      return `<h2>🌳 ร้านต้นไม้</h2><div class="sub">${hoursTxt('flower')} · ต้นไม้ใหญ่ พุ่มไม้ ดอกไม้ และไม้ประดับ ซื้อแล้วส่งเข้าคลังที่บ้าน วางเองด้วยปุ่ม 🛋️ จัดบ้าน · กด ℹ️ เพื่อดูคุณสมบัติเต็ม</div>${own ? '' : '<div class="jobbox">🏡 ต้องมีบ้านของตัวเองก่อนถึงจะซื้อต้นไม้ได้</div>'}${furnDetailBox(p.fpick, st, own)}
-        <div class="looks rshop cmp">${cards}</div>${tabs}`;
-    }
     case 'fishcomp': return fishCompPanel();
     case 'cal': return calHtml();
     case 'dg': return dgHtml(st);
@@ -1002,32 +882,6 @@ function renderPanel(p) {
     case 'eggbook': return eggBookPanel();
     case 'lbook': return lbookPanel(p);
     case 'memlock': return memLockPanel();
-    case 'barber':
-    case 'fashion': {
-      const W = { hair: [], shirt: [], pants: [], face: [], hs: [], ...(me.wardrobe || {}), skin: Object.keys(G.looks.skin || {}) }, lk = { skin: 'warm', face: 'f0', hs: me.gender === 'f' ? 'f_bob' : 'm_spiky', ...(me.look || {}) };
-      W.face = [...W.face, ...Object.keys(G.looks.face || {}).filter(k => !G.looks.face[k].price)]; W.hs = [...(W.hs || []), ...Object.keys(G.looks.hs || {}).filter(k => !G.looks.hs[k].price)];   // free faces (f0-f8)
-      const sec = (cat, title) => `<div class="sub" style="margin-top:10px"><b>${title}</b></div><div class="looks rshop cmp">${Object.entries(G.looks[cat]).map(([id, it]) => {
-        const has = W[cat].includes(id), on = lk[cat] === id;
-        return `<div class="look ${on ? 'on' : ''}"><canvas data-look="${cat}:${id}" width="72" height="96"></canvas><small>${esc(it.name)}</small>${on ? `<span class="tag">${cat === 'skin' ? 'ใช้อยู่' : 'ใส่อยู่'}</span>` : has ? B(cat === 'skin' ? 'เลือก' : 'ใส่', { t: 'wear', cat, id }, 'good') : B(money(it.price), { t: 'act', st, a: 'buy', cat, id }, '')}</div>`;
-      }).join('')}</div>`;
-      if (p.kind === 'barber') return `<h2>💈 ร้านทำผม</h2><div class="sub">${hoursTxt('barber')} · ทุกคนเริ่มด้วยผมสีน้ำตาลเหมือนกัน มาย้อมสีผมได้ที่นี่ (ทำผมใหม่แล้วมีความสุขเพิ่ม) · สีที่เคยทำแล้วเปลี่ยนกลับได้ฟรี</div>${(() => { const BT = [G.looks.hs && ['hs', '💇 ทรงผม'], G.looks.face && ['face', '😊 หน้าตา'], ['hair', '🎨 สีผม']].filter(Boolean), bt = BT.some(c => c[0] === p.bt) ? p.bt : BT[0][0];   // 💈 one tab at a time: style / face (+ skin) / colour
-        return `<div class="tabs ftabs">${BT.map(([k, l]) => B(l, { fn: 'qtab', set: { bt: k } }, bt === k ? 'primary' : '')).join('')}</div>` + (bt === 'hs' ? sec('hs', '💇 ทรงผม (ทรงที่ซื้อแล้วเปลี่ยนกลับได้ฟรี · ใส่หมวก/ฮู้ดแล้วผมซ่อนใต้หมวก)') : bt === 'face' ? sec('face', '😊 หน้าตา (หน้าที่ซื้อแล้วเปลี่ยนกลับได้ฟรี)') + (G.looks.skin ? sec('skin', '🎨 สีผิว (เปลี่ยนได้ฟรีตลอด)') : '') : sec('hair', '🎨 ย้อมสีผม')); })()}`;
-      const ft = 'outfit';   // the shop sells whole outfits only (shirts and trousers are gone)
-      return `<h2>👗 ร้านแฟชั่น</h2><div class="sub">${hoursTxt('fashion')} · ขายชุดพิเศษใส่ทั้งตัว แต่งตัวใหม่แล้วมีความสุขเพิ่ม · ชุดที่ซื้อแล้วถอด/ใส่ได้ฟรีตลอด · ย้อมผมที่ร้านทำผม 💈</div>
-        ${ft !== 'outfit' ? sec(ft, ft === 'shirt' ? '👕 เสื้อ' : '👖 กางเกง') : `
-        ${foxBox()}${maskBox()}<div class="sub" style="margin-top:10px"><b>👗 ชุดพิเศษ</b> · ใส่ทับทั้งตัว (แทนชุดอาชีพด้วย) · ซื้อครั้งเดียว ถอด/ใส่ได้ตลอด</div>${(() => { const CT = [['casual', '👕 ลำลอง'], ['thai', '🇹🇭 ไทย & เทศกาล'], ['costume', '🎭 คอสตูม']], oc = CT.some(c => c[0] === p.oc) ? p.oc : G.outfitDefs[fsWant]?.cat || 'casual';
-          const ok = ([id, o]) => (o.price || o.gems) && !o.nosale && (!o.adm || me.admin);   // ♂ and ♀ both on sale (user 20 Dec): anyone wears either
-          const tabs = `<div class="tabs ftabs">${CT.map(([k, l]) => { const n = Object.entries(G.outfitDefs).filter(e => ok(e) && e[1].cat === k && !(me.outfits || []).includes(e[0])).length; return B(`${l} <i class="tcnt">${n}</i>`, { fn: 'qtab', set: { oc: k } }, oc === k ? 'primary' : ''); }).join('')}</div>`;
-          const cost = o => o.gems ? 1e12 + ofGems(o) : o.price, isNw = o => o.nw > Date.now() + clockOff ? 1 : 0;   // new ones first
-          return `<div class="looks rshop cmp">${Object.entries(G.outfitDefs).filter(e => ok(e) && e[1].cat === oc).sort(([i, x], [j, y]) => (me.outfits || []).includes(i) - (me.outfits || []).includes(j) || (j === fsWant) - (i === fsWant) || isNw(y) - isNw(x) || (oc === 'dye' ? (x.base > y.base ? 1 : x.base < y.base ? -1 : x.hue - y.hue) : cost(x) - cost(y))).map(([id, o]) => {
-          const has = (me.outfits || []).includes(id), g = ofGrade(o), sh = OUTFIT_SHEET[o.base || id];
-          const vs = o.g ? [o.g] : ['m', 'f'].filter(v => CH_ATLAS.rows[`${v === 'f' ? 'f' : ''}${sh}:down0`] !== undefined);   // ♂/♀ versions that have a sheet
-          const vv = vs.length ? vs : [me.gender], v = vv.includes(me.ofg || me.gender) ? (me.ofg || me.gender) : vv.includes(me.gender) ? me.gender : vv[0];   // one card per outfit (user 21 Dec): ♂♀ marks when both fit
-          const on = me.outfit === id, nm = v === 'f' && o.nf ? o.nf : ofName(o), mk = vv.map(x => `<b style="font-size:1.25em;color:${x === 'f' ? '#e0559a' : '#3d7fd6'}">${x === 'f' ? '♀' : '♂'}</b>`).join('');
-          return [0].map(() => {
-            return `<div class="look graded gr${g} ${on ? 'on' : ''}${!has && o.gems && ofSale(o) ? ' sale' : ''}${TRYON && TRYON.of === id ? ' trying' : ''}"><canvas data-of="${id}" data-og="${v}" data-bald="1" data-try="${id}" width="72" height="96"></canvas>${!has && isNw(o) ? '<i class="nwTag">ใหม่</i>' : ''}<small>${mk} ${esc(nm)}</small><span class="rtag r${g}">${RAR[g]}</span>${has ? B(on ? 'ถอด' : 'ใส่', { t: 'act', st, a: 'outfit', id, v }, on ? '' : 'good') : B(o.gems ? (ofSale(o) ? `💎${o.gems} <s>${o.full}</s>` : `💎${ofGems(o)}`) : money(o.price), { t: 'act', st, a: 'outfit', id, v }, ofSale(o) ? 'primary' : '')}</div>`; }).join('');
-        }).join('') || '<div class="sub">มีครบทุกชุดในหมวดนี้แล้ว 🎉</div>'}</div>` + tabs.replace('tabs ftabs', 'tabs ftabs rtabs'); })()}`}`;
-    }
     case 'jailwork': return me.jail ? `<h2>👕 งานในคุก</h2><div class="sub">พับผ้าครั้งละ 20 วิ ลดโทษ · ความดี +5 · พ้นโทษใน ${jailLeft()}</div><div class="grid2">${B('👕 พับผ้า', { t: 'act', st, a: 'fold' }, 'primary')}${B(`💸 ประกันตัว ${money(me.jail.bail)}`, { t: 'bail' }, 'good')}</div>` : '<h2>👕 งานในคุก</h2><div class="sub">ไม่ได้ติดคุก</div>';
     case 'police': return `<h2>👮 สถานีตำรวจ</h2>${me.crook ? `<div class="jobbox" style="border-color:#e0332a">🦹 <b>เควสพิเศษ: ทำความดีชดเชย</b><br>ความดีของคุณ <b style="color:#e0332a">${me.virtue}</b> · เก็บขยะที่ถังขยะทั่วเมือง ถังละ +20 ความดี (ไม่ได้เงิน) จนกลับมาเป็น 0 แล้วชุดโจรกับชื่อแดงจะหายไป${me.redeem ? '<br>✅ รับเควสแล้ว · เดินไปที่ถังขยะแล้วกด 🧹 เก็บขยะ' : B('👮 รับเควส', { t: 'act', st, a: 'redeem' }, 'primary big')}</div>` : ''}<div class="sub">เปิด 24 ชม. · ตำรวจรับเคสตามจับโจร 🚨 เคสหมาหาย 🐕 เล่นจับผิดภาพหาโจร 🔍 และซ้อมยิงเป้า 🎯 · ได้รถสายตรวจขับฟรี</div>${staffHint('police')}${job('police') ? dogBox(st) : ''}${jailList()}`;
     case 'square': return `<h2>📋 ศาลาประชาคม</h2><div class="secT">📌 บอร์ดประกาศ</div><div class="grid2">${B('📰 หนังสือพิมพ์เมือง', { fn: 'paper' }, 'primary big')}${B('🏆 อันดับ', { fn: 'open', kind: 'rank' }, 'big')}${B('📜 สถิติปลาของเมือง', { fn: 'fishRecs' })}${B('🎣 แข่งตกปลา', { fn: 'open', kind: 'fishcomp' })}</div><div class="sub">${hoursTxt('square')} · สมัครเป็นขอทานได้ที่นี่ (ใครก็ได้ ไม่จำกัดเงิน) · หาเงินโดย<b>วิ่งเก็บขยะ</b>ที่ถังขยะ หรือนั่งขอทาน (ปุ่ม 🥣) · มีเงินเกิน 2,000 LC พ้นจากขอทานอัตโนมัติ</div>${staffHint('beggar')}`;

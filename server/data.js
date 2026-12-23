@@ -2369,7 +2369,7 @@ const FISH_COL = [
 // 🎰 casino: played with in-game baht only (never gems, never cashed out). Every game keeps a small edge for the house, so it
 // drains money from the economy. Bets 10-5,000; a player can lose at most `dayLoss` a day; big wins are announced in the feed.
 const CASINO = {
-  min: 10, max: 5000, dayLoss: 30000, announce: 20000,
+  min: 10, max: 5000, dayLoss: 30000, announce: 20000, jack: 30,   // town news says jackpot only from 20,000 LC AND 30x the bet (an ordinary 7x at the top bet used to be called one, bug 22 Dec)
   // slots: three reels, weighted symbols; 3 alike pays P3x the bet, the first two alike P2x  (return ~94%, a win 1 spin in 5)
   sym: [['cherry', 28], ['lemon', 24], ['bell', 18], ['bar', 13], ['seven', 8], ['diamond', 5], ['star', 4]],
   P3: { cherry: 9, lemon: 11, bell: 19, bar: 30, seven: 60, diamond: 120, star: 250 },
@@ -2615,7 +2615,7 @@ const FURNITURE = {
   sbed:   { name: 'เตียงประจำบ้าน', icon: '🛏️', price: 0, comfort: 0, cat: 'starter', spr: 'f_bed_blue', solid: 1 },   // every home has one; it can be moved, never sold or stored
   aqua:   { name: 'ตู้ปลา', icon: '🐠', price: 12000, comfort: 3 },
   art:    { name: 'ภาพวาด', icon: '🖼️', price: 18000, comfort: 3 },
-  piano:  { name: 'เปียโน', icon: '🎹', price: 25000, comfort: 4 },
+  piano:  { name: 'กีตาร์โปร่ง', icon: '🎸', price: 25000, comfort: 4 },   // (its picture has always been a guitar)
   jacuzzi:{ name: 'อ่างจากุซซี่', icon: '🛁', price: 40000, comfort: 5 },
   // decor: cheap pieces to arrange your own way (bought at the furniture shop or from your house)
   rugr:   { name: 'พรมกลม', icon: '🟠', price: 800, comfort: 0 },
