@@ -27,6 +27,13 @@ T('stars', () => {
   assert.equal(F.stars({ frac: .3, acc: [1], wrong: 0, pen: 1 }), 2);
   assert.equal(F.starWhy({ frac: .3, acc: [1] }), ''); assert.match(F.starWhy({ frac: .3, acc: [1], wrong: 1 }), /ตอบ/); assert.match(F.starWhy({ frac: .6, acc: [1] }), /เวลา/); assert.match(F.starWhy({ frac: .3, acc: [.4] }), /มินิเกม/); assert.match(F.starWhy({ frac: .3, acc: [1], pen: 1 }), /ไม่คาดคิด/);
 });
+T('a mini-game nobody saw never costs a star; one that was left does, and the card says so', () => {
+  const m = { acc: [] }, unseen = {}, left = { mg: 1 };
+  F.stood(m, unseen); assert.deepEqual(m.acc, []); assert.equal(F.stars({ frac: .3, acc: m.acc }), 3);
+  F.stood(m, left); assert.deepEqual(m.acc, [.5]); assert.equal(F.stars({ frac: .3, acc: m.acc }), 2);
+  assert.equal(F.starWhy({ frac: .3, acc: m.acc, skip: m.skip }), 'ข้ามมินิเกม');
+  F.stood({ kind: 'icu' }, left);   // ICU cases keep no marks: nothing to break
+});
 T('tips grow with regulars', () => { assert.equal(F.tip(100, 1), 0); assert.equal(F.tip(100, 2), 8); assert.equal(F.tip(100, 3), 25); assert.equal(F.tip(100, 3, 50), 45); });
 T('twists: one in six, all well formed', () => {
   assert.equal(F.twistRoll(() => .5), null); assert.ok(F.twistRoll(() => .1));

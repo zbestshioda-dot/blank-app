@@ -58,11 +58,13 @@ function stars({ frac = 1, acc = [], wrong = 0, pen = 0 }) {
   return pts >= 4 ? 3 : pts >= 2 ? 2 : 1;
 }
 // what cost a star, the biggest one first (shown on the card at the end); '' = all three stars
-function starWhy({ frac = 1, acc = [], wrong = 0, pen = 0 }) {
+function starWhy({ frac = 1, acc = [], wrong = 0, pen = 0, skip = 0 }) {
   if (stars({ frac, acc, wrong, pen }) === 3) return '';
   const avg = acc.length ? acc.reduce((s, x) => s + x, 0) / acc.length : 1;
-  return wrong ? 'ตอบคำถามพลาด' : avg < .8 ? 'มินิเกมยังไม่แม่น' : frac >= .5 ? 'ใช้เวลาเกินครึ่งของที่ให้' : 'พลาดตอนเหตุการณ์ไม่คาดคิด';
+  return wrong ? 'ตอบคำถามพลาด' : avg < .8 ? skip ? 'ข้ามมินิเกม' : 'มินิเกมยังไม่แม่น' : frac >= .5 ? 'ใช้เวลาเกินครึ่งของที่ให้' : 'พลาดตอนเหตุการณ์ไม่คาดคิด';
 }
+// a work step that finished by just standing there: half marks only when its mini-game came up (c.mg) and was left. A game nobody saw never costs a star
+function stood(m, c) { if (m.acc && c.mg) { m.acc.push(.5); m.skip = (m.skip || 0) + 1; } }
 // tip on top of the pay: 3 stars = 25% (+1% per regular, up to +20%), 2 stars = 8%
 const tip = (pay, st, fans = 0) => Math.round(pay * (st === 3 ? .25 + Math.min(fans, 20) * .01 : st === 2 ? .08 : 0));
 const fanTitle = n => n >= 20 ? 'ขวัญใจชาวเมือง' : n >= 10 ? 'ลูกค้าประจำเพียบ' : n >= 3 ? 'เริ่มมีลูกค้าประจำ' : '';
@@ -107,4 +109,4 @@ const bjPay = (pts, nHelp) => pts < BJ_SHARE ? 0 : Math.round(Math.min(900, 250 
 
 // 🚫 the big co-op jobs (market fire, flooded warehouse…: the red rings in town) are switched off (user 17 Dec). Back on = false.
 const BJ_OFF = true;
-module.exports = { BJ_OFF, miniSpec, miniScore, stars, starWhy, tip, fanTitle, TWISTS, twistRoll, BIG, bjNew, bjTap, bjDone, bjPay, BJ_GAP, BJ_R, BJ_SHARE };
+module.exports = { BJ_OFF, miniSpec, miniScore, stars, starWhy, stood, tip, fanTitle, TWISTS, twistRoll, BIG, bjNew, bjTap, bjDone, bjPay, BJ_GAP, BJ_R, BJ_SHARE };

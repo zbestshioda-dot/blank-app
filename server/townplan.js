@@ -72,7 +72,7 @@ function apply(ctx) {
   // the park: a fountain court, the fortune teller, the pond with its pier, and a walk from the avenue past them all to the cave
   lay(54, 50, 61, 56, 'k'); lay(57, 48, 58, 49, ','); lay(52, 57, 92, 58, ','); pool(73, 49, 87, 55, 3); lay(80, 48, 81, 52, 'p');
   // the temple, its forecourt open to the street · the way up to the ranch gate
-  lay(52, 69, 67, 74, 'k'); lay(57, 60, 62, 62, 'g'); lay(53, 63, 66, 69, 'g'); lay(53, 70, 66, 70, 'o'); set(52, 69, 'o'); set(67, 69, 'o');
+  lay(52, 69, 67, 74, 'k'); lay(57, 60, 62, 62, 'g'); lay(53, 63, 66, 69, 'g'); lay(53, 70, 66, 70, 'o'); set(52, 69, 'o');   // (the picture's left pot; the right one ends at x 67, so the lane beside the ranch fence stays open)
   lay(RANCH.gate[0], 72, RANCH.gate[1], 74, ','); for (let x = RANCH.gate[0]; x <= RANCH.gate[1]; x++) UND[RANCH.y1][x] = ',';
   go('gate_temple', WAT.cx, WAT.front + .6, { facade: { cx: WAT.cx, x0: WAT.cx - WAT.w / 2, by: WAT.front - .05, w: WAT.w } });
   Object.assign(GATES.town_from_temple, { x: WAT.cx, y: WAT.front + 1.5 });

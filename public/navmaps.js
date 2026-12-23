@@ -75,7 +75,9 @@ function drawGuide(X, Y, t) {
   wayArrow(m, tg, X, Y, t);
 }
 // the big yellow arrow round the player + a pulsing ring on the spot (also used by drawMisGuide indoors)
+let wayT = -1e9; const wayOn = () => performance.now() - wayT < 400;   // while it shows, notices keep off the arrow and the distance under your feet (placeNotices, popSelf)
 function wayArrow(m, tg, X, Y, t) {
+  { const on = wayOn(); wayT = performance.now(); if (!on && $('#notices').firstChild) placeLogSoon(); }
   const dx = tg.x - m.x, dy = tg.y - m.y, d = Math.hypot(dx, dy);
   const a = Math.atan2(dy, dx), cx = m.rx * TS + X, cy = m.ry * TS + Y, r = TS * 1.15 + Math.sin(t / 180) * 4;
   ctx.save(); ctx.translate(cx + Math.cos(a) * r, cy + Math.sin(a) * r); ctx.rotate(a);

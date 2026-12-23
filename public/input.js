@@ -32,6 +32,7 @@ addEventListener('keydown', e => {
     if (K(e) !== 'Enter' || !catchDialog.contains(e.target)) e.preventDefault();
     return;
   }
+  { const g = $('#miniG'), k = /^(?:Digit|Numpad)([123])$/.exec(e.code || '')?.[1] || K(e); if (g?._key && (e.repeat && /^(e| |Enter|[123]|Escape)$/.test(k) || g._key(k))) return e.preventDefault(); }   // ⚡ a job's mini-game is open: its keys go there, the walking keys still walk
   keys[K(e).toLowerCase()] = true;
   if (!G) return;
   if (K(e) === 'e' || K(e) === ' ') { e.preventDefault(); if (FG) { if (!e.repeat) fightPress(); reelHold = true; return; } if (!e.repeat) onAction(); }
@@ -48,7 +49,7 @@ addEventListener('keydown', e => {
   if (K(e) === 'Shift' && !running) { shiftRun = true; setRun(true); }
   if (K(e) === 'c' || K(e) === 't' || K(e) === 'Enter' && panel) { e.preventDefault(); openChatBox(); }
 });
-addEventListener('keyup', e => { keys[K(e).toLowerCase()] = false; if (K(e) === 'e' || K(e) === ' ') reelHold = false; if (K(e) === 'Shift' && shiftRun) { shiftRun = false; setRun(false); } });
+addEventListener('keyup', e => { keys[K(e).toLowerCase()] = false; if (/^(e| |Enter)$/.test(K(e))) $('#miniG')?._key?.(K(e), 1); if (K(e) === 'e' || K(e) === ' ') reelHold = false; if (K(e) === 'Shift' && shiftRun) { shiftRun = false; setRun(false); } });
 const keysUp = () => { for (const k in keys) keys[k] = false; };
 addEventListener('blur', keysUp);
 document.addEventListener('visibilitychange', keysUp);

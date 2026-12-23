@@ -15,8 +15,16 @@ function miniOpen(g) {
   $('#miniG')?.remove();
   const el = document.createElement('div'); el.id = 'miniG'; el.className = 'miniG'; if (!g.own && me?.mis) el._mi = me.mis.t0 + ':' + me.mis.i; document.body.appendChild(el);
   const stop = e => e.stopPropagation(); for (const k of ['pointerdown', 'pointerup', 'click', 'touchstart']) el.addEventListener(k, stop);
-  const done = res => { el.remove(); send({ t: 'mission', op: 'mini', ...res }); };
-  const head = `<div class="mgH">${g.icon} ${esc(g.label || '')}</div><div class="mgHint">${esc(g.hint)}</div>`;
+  const done = res => { el.remove(); if (!res.skip) { MGA.key = ''; MGA.t = performance.now() + 1200; } send({ t: 'mission', op: 'mini', ...res }); };   // (missed: the step is still there, so it comes up again)
+  const head = `${g.own ? '' : '<button class="mgX" aria-label="ข้าม">✕</button>'}<div class="mgH">${g.icon} ${esc(g.label || '')}</div><div class="mgHint">${esc(g.hint)}${TOUCH_UI ? '' : g.g === 'pick' ? ' · กด 1 2 3 ได้' : ' · กด Space ได้'}</div>`;
+  const skip = () => { done({ skip: 1 }); toast('ยืนทำต่อได้ แต่ช้ากว่าและดาวลด · กด ⚡ เพื่อเล่นใหม่', '⚡'); };
+  el.addEventListener('click', e => { if (e.target.closest('.mgX')) skip(); });
+  el.classList.add('mgNew'); setTimeout(() => el.classList.remove('mgNew'), 450);   // it can come up under a thumb that is still tapping: the first moment counts for nothing
+  el._key = (k, up) => {   // ⌨️ Space / E / Enter = the big button (held = keeps tapping), 1 2 3 = an answer, Esc = leave it
+    if (el.classList.contains('mgNew')) return 1; if (k === 'Escape') { if (!up && !g.own) skip(); return 1; }
+    const b = /^[123]$/.test(k) ? el.querySelectorAll('.mgOpts button')[k - 1] : /^(e| |Enter)$/.test(k) ? el.querySelector('.mgBig') : null; if (!b) return 0;
+    b.dispatchEvent(new PointerEvent(up ? 'pointerup' : 'pointerdown', { cancelable: true })); return 1;
+  };
   if (g.g === 'photo') {   // 📸 viewfinder: the subject sways across the frame, shoot when it is in the middle (server/photo.js keeps the same path)
     const taps = [], t0 = performance.now();
     el.classList.add('mgPh');
@@ -27,7 +35,7 @@ function miniOpen(g) {
       e.preventDefault(); if (taps.length >= g.n) return; const ms = performance.now() - t0, acc = 1 - Math.abs(xAt(ms) - .5) / .25;
       roll[taps.length].textContent = acc >= .85 ? '🎯' : acc >= .5 ? '👍' : acc > 0 ? '😅' : '💨'; taps.push(Math.round(ms));
       fl.classList.remove('on'); void fl.offsetWidth; fl.classList.add('on'); FX.play(acc >= .85 ? 'ding' : 'click'); if (navigator.vibrate) navigator.vibrate(15);
-      if (taps.length >= g.n) { btn.disabled = true; setTimeout(() => { el.remove(); send(g.own ? { t: 'photo', op: 'snap', taps } : { t: 'mission', op: 'mini', taps }); }, 500); }
+      if (taps.length >= g.n) { btn.disabled = true; setTimeout(() => { if (!g.own) return done({ taps }); el.remove(); send({ t: 'photo', op: 'snap', taps }); }, 500); }
     });
     const tick = () => { if (!el.isConnected) return; const ms = performance.now() - t0; s.style.left = xAt(ms) * 100 + '%'; s.style.transform = `translate(-50%,${Math.abs(Math.sin(ms / 160)) * -8}px)`; requestAnimationFrame(tick); }; return tick();
   }
@@ -35,7 +43,7 @@ function miniOpen(g) {
     const ans = []; const show = k => {
       if (k >= g.rounds.length) return done({ ans });
       const r = g.rounds[k]; el.innerHTML = `${head}<div class="mgQ">${k + 1}/${g.rounds.length} · ${esc(r.q)}</div><div class="mgOpts">${r.opts.map((o, i) => `<button data-i="${i}">${esc(o)}</button>`).join('')}</div>`;
-      el.querySelectorAll('button').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); ans.push(+b.dataset.i); FX.play('pop'); show(k + 1); }));
+      el.querySelectorAll('.mgOpts button').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); ans.push(+b.dataset.i); FX.play('pop'); show(k + 1); }));
     }; return show(0);
   }
   if (g.g === 'mash') {
@@ -44,7 +52,7 @@ function miniOpen(g) {
     let hold = 0, over = 0; const end = () => { if (over++) return; clearInterval(hold); done({ taps: n }); };
     const hit = () => { if (over || !el.isConnected) return clearInterval(hold); if (!t0) { t0 = performance.now(); setTimeout(end, g.ms); } n++; bar.style.width = Math.min(100, n / g.need * 100) + '%'; FX.play('chop'); if (navigator.vibrate) navigator.vibrate(8); if (n >= g.need && performance.now() - t0 > g.need / 14 * 1000) setTimeout(end, 150); };
     const big = el.querySelector('.mgBig'), up = () => clearInterval(hold);   // 👇 holding the button taps for you (7 a second): fast fingers are quicker, sore ones still finish
-    big.addEventListener('pointerdown', e => { e.preventDefault(); big.setPointerCapture?.(e.pointerId); hit(); clearInterval(hold); hold = setInterval(hit, 140); });
+    big.addEventListener('pointerdown', e => { e.preventDefault(); if (e.isTrusted) big.setPointerCapture?.(e.pointerId); hit(); clearInterval(hold); hold = setInterval(hit, 140); });
     for (const k of ['pointerup', 'pointercancel', 'lostpointercapture']) big.addEventListener(k, up);
     const tick = () => { if (!el.isConnected) return; tl.textContent = t0 ? `⏱️ ${Math.max(0, (g.ms - (performance.now() - t0)) / 1000).toFixed(1)} วิ` : 'กดเพื่อเริ่ม'; requestAnimationFrame(tick); }; return tick();
   }
@@ -57,6 +65,15 @@ function miniOpen(g) {
     if (navigator.vibrate) navigator.vibrate(hit ? 20 : 8); k++; sp += .35; if (k >= g.n) return setTimeout(() => done({ hits }), 150); zone(); lay();
   });
   const tick = () => { if (!el.isConnected) return; const ph = (performance.now() - t0) / 1000 * .9 * sp; pos = 1 - Math.abs(ph % 2 - 1); nd.style.left = pos * 100 + '%'; requestAnimationFrame(tick); }; tick();
+}
+// ⚡ standing still at the work spot brings the step's mini-game up by itself, once (it used to wait for the action button: whoever just stood there lost a star for a game they never saw)
+const MGA = { key: '', xy: '', t: 0 };
+function miniAuto() {
+  const m = P.get(myId), t = performance.now(); if (me?.mis?.cur?.k !== 'work' || me.mis.kind || !m) return;   // (ICU cases have their own games)
+  const key = me.mis.t0 + ':' + me.mis.i, xy = m.x.toFixed(1) + ',' + m.y.toFixed(1);
+  if (xy !== MGA.xy || document.hidden || me.down || FG || placing || picking || obBusy() || obWalking() || /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName || '')) { MGA.xy = xy; MGA.t = Math.max(MGA.t, t); return; }
+  if (key === MGA.key || t - MGA.t < 500 || near?.type !== 'misboost' || $('#miniG')) return;
+  MGA.key = key; send({ t: 'mission', op: 'mini0' });
 }
 // ⭐ the stars at the end of a job
 const ICU_PT_DY = -.6;   // the ICU bed's pillow end, from the ICU station
@@ -122,7 +139,7 @@ function paintMisChip() {
   const html = `<span class="mcL">${esc(`${m.icon} ${cur ? (MIS_K[cur.k] || '') + ' ' + cur.label : m.title}`)}</span><b class="mcT">${esc(`${extra} · ${tm}`)}</b><span class="chipX">✕</span>`; if (c.innerHTML !== html) c.innerHTML = html;   // the label shrinks first: % / time / ✕ always stay visible
   document.querySelectorAll('.miscd').forEach(el => { el.textContent = tm; });
 }
-setInterval(paintMisChip, 250);
+setInterval(() => { paintMisChip(); miniAuto(); }, 250);
 $('#misChip').onclick = () => {
   if (me?.case && !me.mis) return openPanel({ kind: 'detcase' });
   if (me?.sh && !me.mis) return openPanel({ kind: 'shadow' });

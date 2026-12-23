@@ -23,14 +23,14 @@ function drawVeh(key, view, faceLeft, px, py, glow) {
   if (flipY) { ctx.translate(0, -h); ctx.scale(1, -1); }
   if (VEH_HUE) {   // 🎨 painted: recoloured once, cached (glow drawn after so it keeps its own colour)
     const vk = `w_${key}_${s === vehSpr(key, 'side') ? 's' : s === vehSpr(key, 'front') ? 'f' : 'b'}`, pad = glow ? Math.ceil(TS * .6) : 0;
-    const bi = HALF_ATLAS && SHARP_OK(vk, s) && bldImg(vk), c = glowGet(`vpaint|${vk}|${VEH_HUE}|${glow || ''}|${bi ? 1 : 0}`, w, h, pad, g => {
+    const bi = sharpImg(vk, s), c = glowGet(`vpaint|${vk}|${VEH_HUE}|${glow || ''}|${bi ? 1 : 0}`, w, h, pad, g => {
       const t = document.createElement('canvas'); t.width = Math.ceil(w * DPR); t.height = Math.ceil(h * DPR); const tg = t.getContext('2d'); tg.imageSmoothingQuality = 'high';
       bi ? tg.drawImage(bi, 0, 0, t.width, t.height) : tg.drawImage(atlasImg, s[0], s[1], s[2], s[3], 0, 0, t.width, t.height); hueRot(tg, VEH_HUE);   // the sharp picture when it is in
       if (glow) { g.shadowColor = glow; g.shadowBlur = TS * .4; g.drawImage(t, 0, 0, w, h); } g.drawImage(t, 0, 0, w, h);
     });
     ctx.drawImage(c, -w / 2 - pad, -h - pad, w + pad * 2, h + pad * 2);
   } else if (glow) {   // the sprite with its coloured glow, painted once (two blurred passes, like before) and reused
-    const vk = `w_${key}_${s === vehSpr(key, 'side') ? 's' : s === vehSpr(key, 'front') ? 'f' : 'b'}`, bi = HALF_ATLAS && SHARP_OK(vk, s) && bldImg(vk);
+    const vk = `w_${key}_${s === vehSpr(key, 'side') ? 's' : s === vehSpr(key, 'front') ? 'f' : 'b'}`, bi = sharpImg(vk, s);
     const pad = Math.ceil(TS * .6), c = glowGet(`veh|${key}|${s[0]},${s[1]}|${glow}|${bi ? 1 : 0}`, w, h, pad, g => {   // redrawn once the sharp picture is in
       g.shadowColor = glow; g.shadowBlur = TS * .4; for (let i = 0; i < 2; i++) bi ? g.drawImage(bi, 0, 0, w, h) : g.drawImage(atlasImg, s[0], s[1], s[2], s[3], 0, 0, w, h);
     });

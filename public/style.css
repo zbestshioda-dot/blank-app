@@ -5889,6 +5889,9 @@ img.hudI[src*="hud/chat.webp"]{content:url(assets/nlt/ic_chat_d.webp?v=1)}
 /* Work games share a scaled sheet. Keep targets usable on phones. */
 #miniG{box-sizing:border-box;max-height:calc(100dvh - 16px);overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;overflow-wrap:anywhere}
 #miniG button{min-height:44px;touch-action:manipulation}
+#miniG.mgNew button{pointer-events:none}
+html body #miniG button.mgX{position:absolute;right:4px;top:4px;width:44px;min-height:44px;padding:0;background:none;border:0;box-shadow:none;color:#8a5a34;font-size:18px}
+#miniG .mgH{padding:0 34px}
 /* job mini-games: the same paper and buttons as the other windows (they were a dark navy box) */
 html body #miniG{padding:16px;color:#3b2410;background:#f3e4c3 url(assets/hudw/paper.webp?v=d1) center/cover;border:4px solid #6b4a2a;box-shadow:inset 0 0 0 2px #c08a50,0 10px 40px rgba(0,0,0,.6)}
 #miniG .mgHint{opacity:1;color:#6b4a2a}#miniG .mgQ{color:#4a2a12}

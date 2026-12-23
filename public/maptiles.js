@@ -111,6 +111,9 @@ fetch(`assets/atlas.json?v=${AV}`).then(r => r.json()).then(j => {
 // so they stay sharp (the half atlas made shops blurry) without the memory of the full atlas; until one arrives the half atlas stands in
 const SHARP_OK = (name, s) => s[2] * s[3] >= 250 && !name.startsWith('g_') && !name.startsWith('fl_');   // half-atlas size; tools/build_half_atlas.py exports the same set (1000+ px full size)
 const BLDI = new Map(), BLDQ = []; let bldBusy = 0, bldT = 0;   // name -> { img, ok, used } · waiting names · loads in flight · seconds tick
+// 🚗 what players ride has 3x pictures of its own (tools/sharp_vehicles.py): used on every screen, computers too. Bump VEH_V after a new cut
+const VEH_V = 's1', RIDEN = /^w_[a-z0-9]+_[sfb]$/;
+const sharpImg = (name, s) => (HALF_ATLAS || RIDEN.test(name)) && SHARP_OK(name, s) ? bldImg(name) : null;
 setInterval(() => bldT++, 1000);
 function bldPump() {
   while (bldBusy < 4 && BLDQ.length) {
@@ -125,7 +128,7 @@ function bldPump() {
       bldPump();
     };
     e.img.onload = () => (e.img.decode ? e.img.decode() : Promise.resolve()).then(() => done(1), () => done(1));   // decode before the first draw: no hitch mid-frame
-    e.img.onerror = () => done(0); e.img.src = `assets/bld/${e.n}${SNOW ? '_s' : ''}.webp?v=${AV}`;
+    e.img.onerror = () => done(0); const veh = RIDEN.test(e.n); e.img.src = `assets/bld/${e.n}${SNOW && !veh ? '_s' : ''}.webp?v=${veh ? VEH_V : AV}`;
   }
 }
 function bldImg(name) {
@@ -136,10 +139,10 @@ function bldImg(name) {
   return e.img;
 }
 let bldShowT = 0;
-if (HALF_ATLAS) setInterval(() => { for (const [k, e] of BLDI) if (!e.keep && bldT - e.used > 30 && (e.ok || e.bad)) { e.img.src = ''; BLDI.delete(k); } }, 10e3);   // not drawn for 30 s = far away: let it go
+setInterval(() => { for (const [k, e] of BLDI) if (!e.keep && bldT - e.used > 30 && (e.ok || e.bad)) { e.img.src = ''; BLDI.delete(k); } }, 10e3);   // not drawn for 30 s = far away: let it go
 // draw atlas sprite `name` (rect s) at dx,dy,dw,dh: the sharp single file on phones once it is in, else the atlas
 function aDraw(name, s, dx, dy, dw, dh) {
-  const bi = HALF_ATLAS && SHARP_OK(name, s) && bldImg(name); ctx.imageSmoothingEnabled = true;   // (some pixel-art drawers leave it off: cars came out blocky)
+  const bi = sharpImg(name, s); ctx.imageSmoothingEnabled = true;   // (some pixel-art drawers leave it off: cars came out blocky)
   if (bi) ctx.drawImage(bi, dx, dy, dw, dh); else ctx.drawImage(atlasImg, s[0], s[1], s[2], s[3], dx, dy, dw, dh);
 }
 let TEXA = null;   // the ground/floor textures come from a small full-size sheet (sharp on phones; on every screen since 20 Dec, so new ground art only touches atlas_tex.webp: tools/ground_tex.py)

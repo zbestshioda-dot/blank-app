@@ -11,6 +11,7 @@ const { turnOf } = require('./furnrot');
 const store = require('./store');
 const Q = require('./quests');
 const MISBOOST = require('./misboost');
+const STEPS = require('./steps');   // 👣 may this step be taken?
 const HOLD = require('./hold');   // ✋ hand / 🙌 head
 const FISHF = require('./fishfight');
 const DIG = require('./dig');   // ⛏️ which yard cell the hoe hits   // 🎣 bite window + fight numbers
@@ -4076,22 +4077,22 @@ function czBet(a, v) {
   a.money -= bet; c.net -= bet; ledAdd(a, -bet, '🎰 คาสิโน (แทง)'); stat(a, 'casino'); a.sd = true;
   return bet;
 }
-function czPay(a, win, game) {
+function czPay(a, win, game, bet) {
   if (win <= 0) return; win = Math.round(win);
   a.money += win; czDay(a).net += win; ledAdd(a, win, '🎰 คาสิโน (ได้)'); a.sd = true;
-  if (win >= CZ.announce) feed(`🎰 ${a.name} ได้แจ็คพอต${game} ${money(win)}!!`);
+  if (CZR.jackpot(CZ, bet, win)) feed(`🎰 ${a.name} ได้แจ็คพอต${game} ${money(win)}!!`);
 }
 const CZR = require('./casino');   // 🎰 rules: server/casino.js
 const czRoll = () => CZR.roll(CZ), bjCard = () => CZR.bjCard(), bjVal = CZR.bjVal;
 function bjView(a) { const b = a.bj; return b ? { bet: b.bet, p: b.p, d: b.done ? b.d : [b.d[0], 0], pv: bjVal(b.p), dv: b.done ? bjVal(b.d) : null, done: b.done || 0, res: b.res || '', win: b.win || 0 } : null; }
-function bjEnd(a) { const b = CZR.bjSettle(a.bj, bjCard); czPay(a, b.win, 'แบล็กแจ็ก'); }
+function bjEnd(a) { const b = CZR.bjSettle(a.bj, bjCard); czPay(a, b.win, 'แบล็กแจ็ก', b.bet); }
 function czAct(a, s, m) {
   const k = s.type + '.' + m.a;
   if (!cd(a, 'casino', 400, true)) return;
   if (k === 'slot.spin') {
     const bet = czBet(a, m.bet); if (!bet) return markMe(a);
     const r = [czRoll(), czRoll(), czRoll()], m3 = CZR.slotMul(CZ, r), win = bet * m3;
-    czPay(a, win, 'สล็อต'); markMe(a);
+    czPay(a, win, 'สล็อต', bet); markMe(a);
     return send(a, { t: 'cz', g: 'slot', r, bet, win, mul: m3 });
   }
   if (k === 'hilo.roll') {
@@ -4099,14 +4100,14 @@ function czAct(a, s, m) {
     const bet = czBet(a, m.bet); if (!bet) return markMe(a);
     const d = [1, 2, 3].map(() => 1 + Math.floor(Math.random() * 6)), sum = d[0] + d[1] + d[2];
     const win = CZR.hiloWin(CZ, pick, d, bet);
-    czPay(a, win, 'ไฮโล'); markMe(a);
+    czPay(a, win, 'ไฮโล', bet); markMe(a);
     return send(a, { t: 'cz', g: 'hilo', d, sum, pick, bet, win });
   }
   if (k === 'roul.spin') {
     const pick = String(m.pick ?? ''); if (!CZR.roulOk(pick)) return;
     const bet = czBet(a, m.bet); if (!bet) return markMe(a);
     const n = Math.floor(Math.random() * 37), red = CZ.red.includes(n), win = CZR.roulWin(CZ, pick, n, bet);
-    czPay(a, win, 'รูเล็ต'); markMe(a);
+    czPay(a, win, 'รูเล็ต', bet); markMe(a);
     return send(a, { t: 'cz', g: 'roul', n, red, pick, bet, win });
   }
   if (k === 'bj.deal') {
@@ -6425,7 +6426,7 @@ function misNext(a) {
   a.mis = null; if (m.kind === 'icu') { a.icuNext = t + D.ICU.next; a.misNext = Math.max(a.misNext || 0, t + 18000); quest(a, 'treat'); stat(a, 'treated'); feed(`🚑 หมอ${a.name} ช่วยชีวิตคนไข้ในเคส "${m.title}" สำเร็จ`); } else { a.misNext = t + 18000; if (m.car === 'doctor') a.icuNext = Math.max(a.icuNext || 0, t + 18000); quest(a, 'job_' + m.car); stat(a, 'jobmis'); if (m.car === 'detective') a.cases = [...(a.cases || []), { t: m.title, i: m.icon, d: t, c: m.steps.filter(s => s.k === 'talk' || s.k === 'find').map(s => s.label).slice(0, 4) }].slice(-40); }   /* 🕵️ the case notebook */ earn(a, pay); addXp(a, JX.misXp(m.car), m.car); stat(a, 'missions'); joy(a, 6); markMe(a);   // save-ok: the finished mission clears itself
   const dd = a.lastDed || { tax: 0, loan: 0, net: pay }, ded = [dd.tax ? `ภาษี ${money(dd.tax)}` : '', dd.loan ? `ผ่อนกู้ ${money(dd.loan)}` : ''].filter(Boolean).join(' · ');
   send(a, { t: 'mstar', icu: m.kind === 'icu' ? m.who || 1 : 0, title: m.title, icon: m.icon, pay: dd.gross ?? pay, net: ded ? dd.net : 0, ded, cap: dd.cap < 1 ? [dd.cap < .5 ? 5 : 3, Math.round(dd.cap * 100)] : 0, early, n: sn, tip: tipv, fans: sn === 3 && !m.kind ? fans + 1 : 0,
-    why: MISFUN.starWhy({ frac: (t - m.t0) / m.limit, acc: m.acc, wrong: m.wrong, pen: m.pen }) });   // 💰 everything about the pay is on this one card (it was a long notice beside a card with only stars)
+    why: MISFUN.starWhy({ frac: (t - m.t0) / m.limit, acc: m.acc, wrong: m.wrong, pen: m.pen, skip: m.skip }) });   // 💰 everything about the pay is on this one card (it was a long notice beside a card with only stars)
   if (m.exam) {   // 🎖️ promotion exam: 2+ stars to pass
     if (sn >= 2) { a.rkOk = { ...a.rkOk, [m.car]: m.exam }; const nt = RANK.titleOf(m.car, m.exam); feed(`🎖️ ${a.name} สอบผ่าน เลื่อนขั้นเป็น${nt}!`); toast(a, `🎖️ สอบผ่าน! เลื่อนขั้นเป็น${nt}${RANK.NO_SALARY.has(m.car) ? '' : ` เงินเดือนฐานเป็น ${RANK.RANKS[m.exam][2].toLocaleString()} LC/วัน`}`, '🎖️'); send(a, { t: 'mfx', kind: 'promo' }); }
     else toast(a, '😢 สอบเลื่อนขั้นไม่ผ่าน (ต้องได้ 2 ดาวขึ้นไป) ลองสอบใหม่ได้ที่ NPC อาชีพ', '🎖️', false);
@@ -6459,7 +6460,7 @@ function misTick(a, t, dt) {
     }
     case 'work':
       if (m.kind === 'icu' && !c.gdone && d < 1.9 && ICUG.kindFor(c) && Math.hypot(a.x - ST.icu.x, a.y - ST.icu.y) < 2.1) { if (!m.game) { m.game = ICUG.make(ICUG.kindFor(c), lvl(a, 'doctor'), m.who || 'คนไข้'); markMe(a); } break; }   // 🏥 hands-on: the clock runs, the bar waits for the game
-      if (d < 1.9 && !a.down && !MISBOOST.held(m.mini, m.i, t)) { c.prog = Math.min(c.sec, c.prog + dt * GR.speed(GR.level(a, m.car))); live = true; if (c.prog >= c.sec) { m.acc?.push(.5); return misNext(a); } }
+      if (d < 1.9 && !a.down && !MISBOOST.held(m.mini, m.i, t)) { c.prog = Math.min(c.sec, c.prog + dt * GR.speed(GR.level(a, m.car))); live = true; if (c.prog >= c.sec) { MISFUN.stood(m, c); return misNext(a); } }
       break;
     case 'chase': {
       const pd = Math.hypot(a.x - c.cx, a.y - c.cy);
@@ -6765,11 +6766,12 @@ function misAct(a, m) {
   if (m.op === 'mini0') {   // ⚡ start the action mini-game of a work step (rules: server/misfun.js)
     const c = a.mis?.steps[a.mis.i]; if (c?.k !== 'work' || a.down || areaId(a) !== (c.area || 'town') || Math.hypot(a.x - c.x, a.y - c.y) > 2.2) return;
     const sp0 = a.mis.car === 'photographer' ? PHOTO.nearestPlace({ x: c.x, y: c.y }, phAt) : null;   // 📸 the viewfinder shows the spot (and its album photo if it is one)
-    const spec = MISFUN.miniSpec(a.mis.car, Math.random, sp0 ? { bg: sp0.id, subj: sp0.subj } : {}); a.mis.mini = { spec, t0: now(), i: a.mis.i, ph: sp0?.id };
+    const spec = MISFUN.miniSpec(a.mis.car, Math.random, sp0 ? { bg: sp0.id, subj: sp0.subj } : {}); a.mis.mini = { spec, t0: now(), i: a.mis.i, ph: sp0?.id }; c.mg = 1;
     return send(a, { t: 'mini', ...spec.pub, label: c.label });
   }
   if (m.op === 'mini') {
     const mm = a.mis?.mini; if (!mm || mm.i !== a.mis.i) return;
+    if (m.skip) { a.mis.mini = null; return; }   // ✕: the bar goes on by itself
     const sc = MISFUN.miniScore(mm.spec, m, now() - mm.t0); a.mis.mini = null; if (sc == null) return;
     if (sc <= 0) return toast(a, '😅 พลาด! ลองใหม่อีกที (หรือยืนทำไปเรื่อยๆ ก็ได้)', '⚡', false);
     (a.mis.acc ||= []).push(sc); if (mm.spec.pub.g === 'photo') phGot(a, mm.ph, PHOTO.stars(sc)); toast(a, sc >= 1 ? '⚡ เป๊ะมาก! งานเสร็จ' : `⚡ งานเสร็จ (แม่น ${Math.round(sc * 100)}%)`, '⚡'); return misNext(a);
@@ -7512,7 +7514,7 @@ function npcTick(dt, ps) {
     }
     if (n.zb && n.path.length > 1 && n.smooth !== n.path.length) {   // 🧟 cut the tile-by-tile zigzag into straight runs: a fast runner kept flipping left/right (looked like spinning)
       n.smooth = n.path.length; let k = 0;
-      for (let j = Math.min(n.path.length - 1, 6); j > 0; j--) if (pathClear(n.x, n.y, n.path[j][0], n.path[j][1])) { k = j; break; }
+      for (let j = Math.min(n.path.length - 1, 6); j > 0; j--) if (STEPS.pathClear(D, n.x, n.y, n.path[j][0], n.path[j][1])) { k = j; break; }
       if (k) { n.path.splice(0, k); n.smooth = n.path.length; }
     }
     const [tx, ty] = n.path[0], dx = tx - n.x, dy = ty - n.y, d = Math.hypot(dx, dy), st = n.speed * dt;
@@ -8097,9 +8099,10 @@ function move(a, m) {
   a.mvb = Math.min(moveCap(a), (a.mvb ?? moveCap(a)) + SPEED * speedOf(a) * Math.max(runMul(a), a.runT > t - 1500 ? D.RUN.mul : 1) * 1.35 * dt);
   const d = Math.hypot(x - a.x, y - a.y);
   const swim = a.pose === 'fun' && a.fun?.k === 'pool';
-  const trapped = d > 0.01 && D.blocked(a.x, a.y, D.RADIUS - 0.04) && !D.blocked(x, y, D.RADIUS - 0.04) && D.areaAt(x, y)?.id === D.areaAt(a.x, a.y)?.id && !swim;   // standing inside a wall margin (a bad seat spot): any step out to open ground is allowed
+  const air = !!(riding(a)?.fly || FLY.flying(a, isAdmin)), off = swim || air ? '' : STEPS.offSeat(D, a.x, a.y, x, y);   // 🪑 getting up from a seat on closed ground
   if (d > a.mvb + 0.05) { if (d > a.mvb + 1.5) sus(a, 'speed'); return place(a, a.x, a.y); }   // (small overshoots are phone lag: only clear jumps are counted)
-  if ((swim ? !inPoolWater(x, y) : !trapped && !(riding(a)?.fly || FLY.flying(a, isAdmin) ? flyClear(a.x, a.y, x, y) : pathClear(a.x, a.y, x, y)) || !(FLY.flying(a, isAdmin)) && D.POOL.x0 && nearPool(x, y) && (!nearPool(a.x, a.y) || poolDeep(x, y) > poolDeep(a.x, a.y) + .05))) { if (!swim && d > (riding(a) ? 2.8 : 1.5)) sus(a, 'wall'); return place(a, a.x, a.y); }
+  if (off === 'beside') { const n = standNear(areaId(a), a.x, a.y); if (n) { standUp(a); return place(a, n[0], n[1]); } }
+  if ((swim ? !inPoolWater(x, y) : off !== 'out' && !(air ? STEPS.flyClear : STEPS.pathClear)(D, a.x, a.y, x, y) || !(FLY.flying(a, isAdmin)) && D.POOL.x0 && nearPool(x, y) && (!nearPool(a.x, a.y) || poolDeep(x, y) > poolDeep(a.x, a.y) + .05))) { if (!swim && d > (riding(a) ? 2.8 : 1.5)) sus(a, 'wall'); return place(a, a.x, a.y); }
   a.mvb -= d;
   if (d > 0.04 && (a.pose || a.chair >= 0 || a.bed >= 0 || a.desk >= 0) && a.fun?.k !== 'bumper' && !swim) standUp(a);   // (bumper cars are driven, swimmers swim: moving keeps you on)
   if (d > 0.04 && a.afk) { a.afk = false; presenceChanged(a); }
@@ -8111,19 +8114,6 @@ function move(a, m) {
   a.f = clamp(Math.floor(+m.f) || 0, 0, 7);
   if (a.cast && Math.hypot(a.x - a.cast.x, a.y - a.cast.y) > 1.2) { a.cast = null; markMe(a); toast(a, 'เดินออกมา เก็บเบ็ดแล้ว', '🎣', false); }
 }
-// helicopters fly over buildings and walls, but stay inside the map they are on (same margins as the client)
-function flyClear(x0, y0, x1, y1) {
-  const A = D.areaAt(x0, y0);
-  return !!A && D.areaAt(x1, y1)?.id === A.id && x1 > A.x + .55 && y1 > A.y + .75 && x1 < A.x + A.w - .55 && y1 < A.y + A.h - .35;
-}
-// the step must not cross a wall (sampled); a tiny radius slack absorbs the client's rounding to 2 decimals
-function pathClear(x0, y0, x1, y1) {
-  const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 0.2));
-  // the client slides along walls one axis at a time; checking with a smaller radius keeps corner cuts legal
-  for (let i = 1; i <= n; i++) if (D.blocked(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, i === n ? D.RADIUS - 0.04 : D.RADIUS - 0.12)) return false;
-  return D.areaAt(x1, y1)?.id === D.areaAt(x0, y0)?.id;
-}
-
 // 🛟 one bad message must never take the whole town down (a throw here used to crash the process: everyone disconnected and lost what wasn't saved yet)
 let errLog = 0;
 function logErr(where, e, extra) { alertNote([`[${where}]`, e]); if (Date.now() - errLog < 2000) return; errLog = Date.now(); console.error(`[${where}] ${extra || ''}`, e?.stack || e); }
@@ -10414,7 +10404,8 @@ async function main() {
     setInterval(() => Atomics.store(hb, 0, Math.floor(Date.now() / 1000) % 2e9), 1000).unref?.();
     Atomics.store(hb, 0, Math.floor(Date.now() / 1000) % 2e9);
     new Worker(`const { workerData: hb } = require('worker_threads'); setInterval(() => { if (Math.floor(Date.now() / 1000) % 2e9 - Atomics.load(hb, 0) > 30) { require('fs').writeSync(2, '[watchdog] game loop frozen 30s, restarting\\n'); process.kill(process.pid, 'SIGKILL'); } }, 5000);`, { eval: true, workerData: hb }).unref(); }
-  setTimeout(() => dailyBackup(true), 30e3); setTimeout(() => pinUpgradeAll(), +process.env.PIN_UPGRADE_MS || 90e3);   // 🔒 after the first backup setInterval(() => dailyBackup(false), 15 * 60e3).unref?.();   // 🗄️
+  setTimeout(() => dailyBackup(true), 30e3); setTimeout(() => pinUpgradeAll(), +process.env.PIN_UPGRADE_MS || 90e3);   // 🔒 after the first backup
+  setInterval(() => dailyBackup(false), 15 * 60e3).unref?.();   // 🗄️ (stood behind the // above since 13 Dec: no copy on days without a restart)
   try { const h = require('perf_hooks').monitorEventLoopDelay({ resolution: 20 }); h.enable();
     setInterval(() => { const p = h.percentile(99) / 1e6, mx = h.max / 1e6; if (mx > 250) console.warn(`event loop stall: p99 ${p.toFixed(0)}ms max ${mx.toFixed(0)}ms · online ${online.size}`); h.reset(); }, 60e3).unref?.(); } catch { }
   let slowLog = 0;   // ⏱️ lag hunting: say in the Fly logs when one tick takes too long (at most once a minute)
