@@ -19013,4 +19013,9 @@ Object.assign(window.LT_EN, {
 "นักเรียน ชอบขนมกับน้ำอัดลม":"A student who loves snacks and soda",
 "เปิด 07:00–23:00 · ค่าส่งถึงตรงนี้ {}":"Open 07:00–23:00 · delivery here {0}",
 "ค่าส่งถึงตรงนี้ {} · ไม่มีไรเดอร์รับใน 10 นาที ของเข้ากระเป๋าให้เอง":"Delivery here {0} · if no rider takes it in 10 min, it goes straight to your bag",
+"แข่งตกปลา":"Fishing contest",
+"บันทึกปลาชนิดใหม่แล้ว":"New fish logged",
+"ชนิดใหม่":"New species",
+"สถิติใหม่!":"New record!",
+"เบาะแส {}/{} · {}":"Clues {0}/{1} · {2}"
 });

@@ -74,7 +74,7 @@ function nbStepCard(i) {
   if (!st) return;
   const d = document.createElement('div'); d.className = 'nbStepCard';
   d.innerHTML = `<b>✅ ${esc(st.text.split(' (')[0])}</b><small>${st.money ? '+' + money(st.money) : st.gems ? '+💎' + st.gems : ''}</small><i><u style="width:${Math.round(done / S.length * 100)}%"></u></i><em>${done}/${S.length}</em>`;
-  stage(d, 1700, { show: nbCoins });
+  stage(d, 1700, { shapes: ['', 'low'], show: nbCoins });
 }
 function nbCoins() {
   let r = $('#meMoney').getBoundingClientRect(); if (!r.width) r = ($('#bagBtn') || $('#meMoney')).getBoundingClientRect();   // money sign sits in the bag on the farm HUD: coins fly to the bag

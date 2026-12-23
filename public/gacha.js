@@ -48,7 +48,7 @@ function gcNews(m) {
   const d = document.createElement('div'), t = Date.now(), top = m.k === 'w:angel'; d.className = 'gcNews' + (top ? ' top' : '');
   d.innerHTML = `<span class="gcPic">${gcPic(m.k, 160)}</span><span class="tx"><b>${esc(m.n)}</b><small>${top ? `ได้${esc(gcName(m.k))} รางวัลใหญ่สุดของตู้กาชา!` : `ได้${esc(gcName(m.k))}จากตู้กาชา!`}</small>${gcRar(m.k) ? `<span class="rtag r9">${RAR[9]}</span>` : ''}</span><button type="button">ไปที่ตู้</button>`;
   d.querySelector('button').onclick = () => { stgEnd(); FX.play('click'); FN.gacha(); };
-  stage(d, 7000, { low: true, show: el => { if (Date.now() - t > 6e4) return stgEnd(); bindPanel(el); FX.play('chime'); } });
+  stage(d, 7000, { low: true, shapes: ['', 'slim', 'thin'], show: el => { if (Date.now() - t > 6e4) return stgEnd(); bindPanel(el); FX.play('chime'); } });
 }
 // 🕊️ the wings, once they are yours: on / off, and their row in the wardrobe and the aura window (there also before: where to win them)
 const wingBtn = () => B(me.wgo ? 'เก็บปีก' : '🕊️ กางปีก', { t: 'wings', id: 'angel' }, me.wgo ? '' : 'primary');

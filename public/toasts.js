@@ -3,6 +3,20 @@
 // ------------------------------------------------------------------ toasts and popups
 const recentToasts = new Map();
 function toastNow(msg, icon) { toast.busyUntil = 0; recentToasts.delete(icon + msg); toast(msg, icon, true, true); }   // keeps what is queued; it shows after this one   // time-critical (fishing cues): skip the newcomer queue
+// a small phone has room for one thing at a time (user-set 23 Dec): a notice without an empty place waits for one instead of lying on the buttons. Town news makes way for it at once.
+// The older of two goes first, and comes back if you had no time to read it. Warnings never wait, the others 12 s at most: then they stand over your own bars
+function noticeRoom() {
+  const box = $('#notices'), t = performance.now(), back = [];
+  for (;;) {
+    const L = [...box.children].reverse(), many = L.length > 2, r = many ? null : placeNotices(), c = STG.cur; if (!many && !(r?.q < 3)) break;   // (two at most)
+    if (r?.wait && c?.low && !c.first) { stgPause(); continue; }
+    if (L.length > 1 && L.at(-1)._n[4]) L.unshift(L.pop());   // (one that comes back from waiting does not push out the one you are reading)
+    const d = L.find(e => e.classList.contains('routine') && (L.length > 1 || r.wait && t - (e._n[4] || t) < 12e3)) || many && L[0];
+    if (!d) { if (r.wait && c?.shapes?.length > 1) { c.shapes = c.shapes.slice(-1); stgPut(c); continue; } break; }   // a warning: the card gets smaller to let it in
+    d.remove(); if (t - d._at < d._ms * .4) { d._n[4] ||= t; recentToasts.delete(d._key); back.push(d._n); }
+  }
+  if (back.length) { toast.q = [...back, ...toast.q || []].slice(0, 6); if (!toast.drainT) toast.drainT = setTimeout(toastDrain, 400); }
+}
 function toastDrain() { toast.drainT = 0; const n = toast.q.shift(); if (n) toast(...n); if (toast.q.length && !toast.drainT) toast.drainT = setTimeout(toastDrain, Math.max(50, toast.busyUntil - performance.now() + 50)); }
 // Queue background rewards while browsing. Keep immediate feedback for actions and warnings.
 const browsingPanel = () => phoneOrigin || (typeof panel !== 'undefined' && !!panel);
@@ -20,19 +34,19 @@ function deferPhoneNotice(key, show) {
   if (phoneNotices.size >= 8 && !phoneNotices.has(key)) phoneNotices.delete(phoneNotices.keys().next().value);
   phoneNotices.set(key, show);
 }
-function toast(msg, icon = '✅', ok = true, urgent = false) {
-  const raw = String(msg); if (ok && icon === '🔩' && /^ได้/.test(raw)) return;   // a tool part dropped: its line on the left says it (gainfeed.js)
+function toast(msg, icon = '✅', ok = true, urgent = false, since = 0) {   // since: when it began to wait for an empty place
+  const raw = String(msg), icon0 = icon; if (ok && icon === '🔩' && /^ได้/.test(raw)) return;   // a tool part dropped: its line on the left says it (gainfeed.js)
   msg = String(tr(msg)).replace(/\s*[·,]?\s*(?:มี)?(?:ความสุข|สุข|Joy|Happiness)\s*\+\s*\d+/g, '').replace(/\s*[·,]?\s*ความสุขเพิ่ม(?:ขึ้น)?/g, '');   // 😊 happiness is off: drop their bits from older messages
   toast.q = toast.q || []; toast.busyUntil = toast.busyUntil || 0;
   // never stack the same message: identical text within 8 s is dropped
   const key = icon + msg, t0 = performance.now();
-  if (recentToasts.get(key) > t0 - 8000) return;
+  if (recentToasts.get(key) > t0 - 8000 || toast.q.some(x => x[0] === raw && x[1] === icon0)) return;
   recentToasts.set(key, t0); if (recentToasts.size > 50) recentToasts.delete(recentToasts.keys().next().value);
   { const e = /^\s*(\p{RI}\p{RI}|\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}|[\u{1F3FB}-\u{1F3FF}])*)\s*/u.exec(msg); if (e && msg.length > e[0].length) { icon = e[1]; msg = msg.slice(e[0].length); } }   // one icon per notice: the message's own (they stood side by side: 💬 💬)
   // notices float above your own character's head (the CBT ticker stays at the top of the screen)
   // notices pop up in the middle of the screen, as the same card as the fishing cue
   if (nbQuiet() && ok && toast.busyUntil > performance.now()) {   // newcomer: one notice at a time, the rest wait their turn (warnings never wait)
-    if (toast.q.length < 4 && !toast.q.some(x => x[0] === msg)) { recentToasts.delete(key); toast.q.push([msg, icon, ok]); }
+    recentToasts.delete(key); if (toast.q.length < 4) toast.q.push([raw, icon0, ok, urgent, since]);
     if (!toast.drainT) toast.drainT = setTimeout(toastDrain, toast.busyUntil - performance.now() + 50);
     return;
   }
@@ -45,13 +59,13 @@ function toast(msg, icon = '✅', ok = true, urgent = false) {
     return deferPhoneNotice(key, () => toast(msg, icon));
   }
   const box = $('#notices'), d = document.createElement('div'), life = Math.min(7000, 3200 + msg.length * 45);
-  toast.busyUntil = performance.now() + Math.min(life, 2400);
+  Object.assign(d, { _n: [raw, icon0, ok, urgent, since], _key: key, _at: t0, _ms: life });
   d.className = 'notice' + (ok ? (DANGER.test(msg) ? ' warn' : '') : ' bad'); d.innerHTML = `<b>${esc(icon)}</b><small>${esc(msg)}</small>`;
   d.style.animationDuration = `.25s, ${life}ms`;
   if (routine) d.classList.add('routine');
   if (routine && reward) d.classList.add('queuedReward');
-  box.prepend(d); while (box.children.length > 2) box.lastChild.remove(); placeNotices();
-  setTimeout(() => d.remove(), life);
+  box.prepend(d); popMoved(); if (!d.isConnected) return;   // (it waits)
+  toast.busyUntil = performance.now() + Math.min(life, 2400); setTimeout(() => d.remove(), life);
 }
 const heads = [];
 const wrapCache = new Map();
@@ -109,13 +123,13 @@ function showRing(r) {
   popup(`📞 สายเรียกเข้าจาก <b>${esc(r.name)}</b> <small>(${r.phone}${r.known ? '' : ' · ไม่อยู่ในรายชื่อ'})</small>`, [['📞 รับสาย', 'good', () => send({ t: 'req_ans', id: r.id, ok: true })], ['ไม่รับ', 'warn', () => send({ t: 'req_ans', id: r.id, ok: false })]], 25000, true);
   FX.play('ding'); setTimeout(() => FX.play('ding'), 600); if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
 }
-function paintCallChip() { const c = $('#callChip'); if (call) { if (c.classList.contains('hidden')) c._put = 0; c.classList.remove('hidden'); c.classList.toggle('unread', !!call.unread); c.textContent = call.unread ? `📞 ${call.with} · 💬 ${call.unread} ใหม่` : `📞 คุยกับ ${call.with}`; } else c.classList.add('hidden');  if (call && !c._put) chipSync(); }
+function paintCallChip() { const c = $('#callChip'); if (call) { if (c.classList.contains('hidden')) c._put = 0; c.classList.remove('hidden'); c.classList.toggle('unread', !!call.unread); c.textContent = call.unread ? `📞 ${call.with} · 💬 ${call.unread} ใหม่` : `📞 คุยกับ ${call.with}`; } else c.classList.add('hidden'); if (call && !c._put) popMoved(); }
 function paintDogChip() {
   const c = $('#dogChip'), q = me?.dogq;
   if (!q) return c.classList.add('hidden');
   const left = Math.max(0, Math.ceil((q.until - Date.now() - clockOff) / 1000));
   const tm = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
-  if (c.classList.contains('hidden')) c._put = 0; c.classList.remove('hidden'); c.classList.toggle('late', left < 30); c.innerHTML = `${esc(q.kind === 'thief' ? `🚨 จับโจร ${q.name} · ${tm}` : `🐕 ตามหา น้อง${q.name} · ${tm}`)}<span class="chipX" data-x="dog">✕</span>`;
+  if (c.classList.contains('hidden')) c._put = 0; c.classList.remove('hidden'); c.classList.toggle('late', left < 30); c.innerHTML = `${esc(q.kind === 'thief' ? `🚨 จับโจร ${q.name} · ${tm}` : `🐕 ตามหา น้อง${q.name} · ${tm}`)}<span class="chipX" data-x="dog">✕</span>`; if (!c._put) popMoved();
   document.querySelectorAll('.dogcd').forEach(el => { el.textContent = tm; });
 }
 setInterval(paintDogChip, 500);

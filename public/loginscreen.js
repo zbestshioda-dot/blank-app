@@ -12,6 +12,6 @@ const faceHtml = (type, px = 46, alt) => { const g = QUEST_GIVER[type], pk = pic
 function questPop(type, title, line, reward) {
   const g = QUEST_GIVER[type]; if (!g || !FACES) return false;
   const d = document.createElement('div'); d.className = 'questPop';
-  d.innerHTML = `${faceHtml(type, 52, g.thxF)}<div><b>✅ ${esc(title)}</b><small>รางวัล <b>+${money(reward)}</b></small><span>${esc(g.name)}: “${esc(line)}”</span></div>`;
-  stage(d, 3600); return true;   // one card says it all (was: this card + a big sign + a notice for the same quest)
+  d.innerHTML = `${faceHtml(type, 52, g.thxF)}<div><b>✅ ${esc(title)}</b><small>รางวัล <b>+${money(reward)}</b></small><p>${esc(g.name)}: “${esc(line)}”</p></div>`;
+  stage(d, 3600, { shapes: ['', 'low'] }); return true;   // one card says it all (was: this card + a big sign + a notice for the same quest)
 }

@@ -84,7 +84,7 @@ function starPop(m) {
   el.innerHTML = `<b class="spT">${m.icu ? '✅ ช่วยชีวิตสำเร็จ!' : `${m.icon || '✅'} ${esc(m.title || 'งานเสร็จแล้ว')}`}</b>${typeof m.icu === 'string' ? `<small>${esc(m.icu)} ปลอดภัยแล้ว</small>` : ''}
     <div class="spS">${[1, 2, 3].map(i => `<span class="${i <= m.n ? 'on' : ''}" style="animation-delay:${i * .18}s">⭐</span>`).join('')}</div>${m.pay ? `<b class="spLC">+${n(m.pay)} LC</b>` : ''}
     ${extra.map(x => `<small>${x}</small>`).join('')}${m.ded ? `<small>หัก${esc(m.ded)} · เข้ากระเป๋า ${n(m.net)} LC</small>` : ''}${m.cap ? `<small>วันนี้ทำงานเกิน ${m.cap[0]} ชม. ได้ค่าจ้าง ${m.cap[1]}%</small>` : ''}${m.why ? `<small class="spW">เสียดาวเพราะ${esc(m.why)}</small>` : ''}`;
-  stage(el, 3400, { show: () => FX.play(m.n === 3 ? 'levelup' : 'ding') });
+  stage(el, 3400, { shapes: ['', 'low', 'flat'], show: () => FX.play(m.n === 3 ? 'levelup' : 'ding') });
 }
 const MIS_K = { twist: '🔀', go: '🚶', find: '🔍', collect: '🧺', deliver: '🤝', work: '🛠️', chase: '🏃', escort: '👫', talk: '💬' };
 function misBox() {
@@ -102,7 +102,7 @@ function misBox0(m, cd) {
   const steps = m.steps.map((s, j) => `<li class="${s.done ? 'done' : j === m.i ? 'cur' : ''}">${s.done ? '✅' : j === m.i ? '👉' : '▫️'} ${MIS_K[s.k] || ''} ${esc(s.label)}</li>`).join('');
   return `<div class="jobbox">${m.exam ? '<b class="tag">🎖️ สอบ: ต้องได้ 2 ดาว</b> ' : ''}${m.icon} <b>${esc(m.title)}</b> · เหลือเวลา <b class="miscd"></b><br><small>${esc(m.story)}</small><ul class="misSteps">${steps}</ul>${B('ยกเลิกภารกิจ', { t: 'mission', op: 'quit' })}</div>`;
 }
-function paintMisChip() { const c = $('#misChip'), was = c.classList.contains('hidden'); misChipTxt(); if (was && !c.classList.contains('hidden')) { c._put = 0; chipSync(); } }   // a job just came: its chip takes its place at once (it lay on the map for a second)
+function paintMisChip() { const c = $('#misChip'), was = c.classList.contains('hidden'); misChipTxt(); if (was && !c.classList.contains('hidden')) { c._put = 0; popMoved(); } }   // a job just came: its chip takes its place at once (it lay on the map for a second)
 function misChipTxt() {
   { const g = $('#miniG'); if (g?._mi && g._mi !== (me?.mis ? me.mis.t0 + ':' + me.mis.i : '')) g.remove(); }   // that work step is over: its mini-game goes too
   document.querySelectorAll('.auccd').forEach(el => { const l = Math.max(0, Math.ceil((+el.dataset.t - Date.now() - clockOff) / 1000)); el.textContent = l ? `${l} วินาที` : 'ปิดรับซอง!'; });
@@ -116,7 +116,7 @@ function misChipTxt() {
   if (!m && me?.case) {   // 🕵️ a detective case: title, clues found and the clock; tapping opens the case board
     const k = me.case, l = Math.max(0, Math.ceil((k.until - Date.now() - clockOff) / 1000)), tm = `${Math.floor(l / 60)}:${String(l % 60).padStart(2, '0')}`;
     c.classList.remove('hidden'); c.classList.toggle('late', l < 45);
-    const html = `<span class="mcL">${esc(`🗂️ ${k.title}`)}</span><b class="mcT">${esc(` · เบาะแส ${k.clues.filter(q => q.found).length}/${k.clues.length} · ${tm}`)}</b><span class="chipX">✕</span>`; if (c.innerHTML !== html) c.innerHTML = html;
+    const html = `<span class="mcL">${esc(`🗂️ ${k.title}`)}</span><b class="mcT"><i> · </i>${esc(`เบาะแส ${k.clues.filter(q => q.found).length}/${k.clues.length} · ${tm}`)}</b><span class="chipX">✕</span>`; if (c.innerHTML !== html) c.innerHTML = html;
     document.querySelectorAll('.miscd').forEach(el => { el.textContent = tm; });
     return;
   }
@@ -138,7 +138,7 @@ function misChipTxt() {
   if (cur?.k === 'work') extra = ` ${Math.floor(((misLive?.k === 'work' ? misLive.prog : cur.prog) || 0) / cur.sec * 100)}%`;
   if (cur?.k === 'escort' && misLive?.wait) extra = ' · รอด้วย!';
   c.classList.remove('hidden'); c.classList.toggle('late', left < 30);
-  const html = `<span class="mcL">${esc(`${m.icon} ${cur ? (MIS_K[cur.k] || '') + ' ' + cur.label : m.title}`)}</span><b class="mcT">${esc(`${extra} · ${tm}`)}</b><span class="chipX">✕</span>`; if (c.innerHTML !== html) c.innerHTML = html;   // the label shrinks first: % / time / ✕ always stay visible
+  const html = `<span class="mcL">${esc(`${m.icon} ${cur ? (MIS_K[cur.k] || '') + ' ' + cur.label : m.title}`)}</span><b class="mcT">${esc(extra)}<i> · </i>${esc(tm)}</b><span class="chipX">✕</span>`; if (c.innerHTML !== html) c.innerHTML = html;   // the label shrinks first: % / time / ✕ always stay visible
   document.querySelectorAll('.miscd').forEach(el => { el.textContent = tm; });
 }
 setInterval(() => { paintMisChip(); miniAuto(); }, 250);

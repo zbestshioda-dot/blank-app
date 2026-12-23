@@ -843,7 +843,7 @@ setInterval(() => {
   if (el) return;
   const d = document.createElement('button'); d.id = 'cardChip'; d.className = 'shareChip cardChip'; d.innerHTML = '💳 รับ 💎20 วันนี้<small>บัตรรายเดือน</small>';
   d.onclick = () => { FX.play('coin'); send({ t: 'cardclaim' }); d.remove(); };
-  document.body.appendChild(d); chipSync();
+  document.body.appendChild(d); popMoved();
 }, 1500);
 // 📤 share card: after a big moment a chip floats for 30 s; tapping it draws a square picture with your invite link to post anywhere
 let shareCur = null, shareChipEl = null;
@@ -851,7 +851,7 @@ function shareOffer(o) {
   shareCur = o; if (!window.__ref) send({ t: 'refcode' });
   shareChipEl?.remove(); const d = shareChipEl = document.createElement('button'); d.id = 'shareChip'; d.className = 'shareChip';
   d.innerHTML = `📤 แชร์ความเท่!<small>${esc(shareText(o).title)}</small>`; d.onclick = () => { FX.play('click'); d.remove(); shareOpen(); };
-  document.body.appendChild(d); chipSync(); setTimeout(() => { if (shareChipEl === d) d.remove(); }, 30000);
+  document.body.appendChild(d); popMoved(); setTimeout(() => { if (shareChipEl === d) d.remove(); }, 30000);
 }
 function shareText(o) {
   const it = o.item && G.items[o.item];
@@ -1606,8 +1606,8 @@ function fcChip() {
   if (!c) { c = document.createElement('button'); c.id = 'fcChip'; c.onclick = () => openPanel({ kind: 'fishcomp' }); document.body.appendChild(c); makeDrag(c, 'lt_fcchip'); }
   if (!FCS.on) { c.classList.add('hidden'); return; }
   const left = Math.max(0, FCS.end - (Date.now() + clockOff) - (G?.toff || 0)), mm = Math.floor(left / 60000), ss = Math.floor(left / 1000) % 60;
-  const t = `🏆🎣 แข่งตกปลา ${mm}:${String(ss).padStart(2, '0')}${FCS.me ? ` · อันดับ ${FCS.me.rank} (${FCS.me.kg.toFixed(2)} กก.)` : ' · ไปตกปลาเลย!'}`;
-  if (c.textContent !== t) c.textContent = t; c.classList.remove('hidden'); c._fit?.();
+  const t = FCS.me ? `· อันดับ ${FCS.me.rank} (${FCS.me.kg.toFixed(2)} กก.)` : '· ไปตกปลาเลย!', off = c.classList.contains('hidden') || !c.firstChild;
+  if (c._t !== t) { c._t = t; c.innerHTML = `🏆🎣 <span>แข่งตกปลา</span> <b></b> <i>${t}</i>`; } c.querySelector('b').textContent = `${mm}:${String(ss).padStart(2, '0')}`; c.classList.remove('hidden'); c._fit?.(); if (off) popMoved();
 }
 setInterval(() => { if (FCS.on) fcChip(); }, 1000);
 function fishCompPanel() {
@@ -1629,21 +1629,20 @@ function catchPop({ item: id, first, kg, clubPrice, pb, daily, achievements = []
   const d = document.createElement('div');
   d.className = modal ? 'catchDetails' : `catchPop r${it.rar}`;
   d.setAttribute('role', 'status');
-  const fill = low => { const bits = []; d.classList.toggle('slim', low);   // no room for the tall card (a small phone): the fish beside three short lines, so it finds a place between the buttons
-  if (!modal) d.innerHTML = `${fishBig(id) ? `<img class="cBig" src="${fishBig(id)}" alt="">` : itemIco(id, 96, 64)}<b>${esc(it.name)}${low ? ' ' + rarTag(id) : ''}</b>`;
+  const bits = [], two = (long, short) => `<i>${long}</i><s>${short}</s>`;   // a small phone: a lower card with the short words (shapes 'low' and 'flat', style.css), so it finds a place beside the buttons
+  if (!modal) d.innerHTML = `${fishBig(id) ? `<img class="cBig" src="${fishBig(id)}" alt="">` : itemIco(id, 96, 64)}<b>${esc(it.name)} ${rarTag(id)}</b>`;
   const line = text => {
     const el = document.createElement('small'); el.textContent = text; d.appendChild(el);
   };
-  if (!low) d.insertAdjacentHTML('beforeend', rarTag(id));
-  const badge = (text, short = text) => low ? bits.push(short) : line(text);
-  const weight = kg ? kg.toFixed(2) + (en ? ' kg' : ' กก.') : '';
-  const price = Number.isFinite(clubPrice) ? (en ? 'Club ~' : 'สมาคมรับซื้อ ~') + money(clubPrice) : '';
-  if (weight || price) line([weight, low && price ? '~' + money(clubPrice) : price].filter(Boolean).join(' · '));
-  if (first) badge(en ? '📖 Added to fish collection' : '📖 บันทึกปลาชนิดใหม่แล้ว', en ? '📖 New!' : '📖 ชนิดใหม่');
-  if (pb) badge(en ? '🏅 Personal best!' : '🏅 สถิติใหม่!');
+  if (modal) d.insertAdjacentHTML('beforeend', rarTag(id));
+  const badge = (ico, long, short = long) => modal ? line(ico + ' ' + long) : bits.push(`<span>${ico} ${long === short ? long : two(long, short)}</span>`);
+  const weight = kg ? kg.toFixed(2) + (en ? ' kg' : ' กก.') : '', price = Number.isFinite(clubPrice) ? money(clubPrice) : '', club = en ? 'Club ~' : 'สมาคมรับซื้อ ~';
+  if (weight || price) { line([weight, price && club + price].filter(Boolean).join(' · ')); if (!modal && price) d.lastChild.innerHTML = [weight, two(club, '~') + price].filter(Boolean).join(' · '); }
+  if (first) badge('📖', en ? 'Added to fish collection' : 'บันทึกปลาชนิดใหม่แล้ว', en ? 'New!' : 'ชนิดใหม่');
+  if (pb) badge('🏅', en ? 'Personal best!' : 'สถิติใหม่!');
+  if (daily) { const n = `${daily.p}/${daily.n}${daily.done ? ' ✅ +' + daily.reward + ' LC' : ''}`; badge('🎣', `${en ? 'Daily' : 'รายวัน'} ${n}`, n); }
+  if (bits.length) d.insertAdjacentHTML('beforeend', `<small class="cBits">${bits.join(' ')}</small>`);
   if (note) line(tr(note.replace(/^ · /, '')));
-  if (daily) badge(`🎣 ${en ? 'Daily' : 'รายวัน'} ${daily.p}/${daily.n}${daily.done ? ' ✅ +' + daily.reward + ' LC' : ''}`);
-  if (bits.length) { line(''); for (const b of bits) { const s = document.createElement('span'); s.textContent = b; d.lastChild.append(s, ' '); } }
   for (const q of quests) {
     if (daily?.done && q.kind === 'done' && q.type === 'fish') continue;
     const label = q.text || (q.kind === 'wall' ? (en ? 'Weekly bonus' : 'โบนัสรายสัปดาห์') : (en ? 'Daily bonus' : 'โบนัสรายวัน'));
@@ -1653,11 +1652,10 @@ function catchPop({ item: id, first, kg, clubPrice, pb, daily, achievements = []
     const ac = G.ach?.find(x => x.id === key);
     if (ac) line(`🏅 ${tr(ac.title)} · ${ac.nt ? (en ? 'Claim in Achievements' : 'รับที่หน้าความสำเร็จ') + ' 💎' + ac.g : (en ? 'New title' : 'ฉายาใหม่')}`);
   }
-  for (const b of bonuses) line(b.icon + ' ' + tr(b.msg)); };
-  fill(false); if (modal) { modal.before(d); return; }
-  d._slim = () => fill(true);
+  for (const b of bonuses) line(b.icon + ' ' + tr(b.msg));
+  if (modal) { modal.before(d); return; }
   if (achievements.length) FX.play('medal'); else if (quests.length) FX.play('quest');
-  stage(d, Math.min(6500, Math.max(3000, d.childElementCount * 620)), { now: true, first: true });
+  stage(d, Math.min(6500, Math.max(3000, (d.childElementCount + bits.length) * 620)), { now: true, shapes: innerHeight > 600 ? ['', 'low', 'flat'] : ['low', 'flat'] });
 }
 // item icon: fish have their own pixel sprite; everything else is an emoji. Fish also carry a rarity tag.
 const buffTxt = id => (G.items[id]?.buff || []).map(k => G.buffs?.[k] ? G.buffs[k].icon + G.buffs[k].name : '').join(' ');   // 🍳 a chef dish's buffs

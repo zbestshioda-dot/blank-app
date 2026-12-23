@@ -1,10 +1,10 @@
 'use strict';
 // 🎁 node tools/gainfeed.test.js: which notices move to the "what you got" lines on the left, and the lines' own rules (public/gainfeed.js)
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
-let now = 1000; const timers = [];
-const el = () => ({ children: [], style: {}, classList: { toggle() { }, add(c) { this.o = c; } }, set innerHTML(v) { this.h = v; }, get innerHTML() { return this.h; }, appendChild(c) { this.children.push(c); c.p = this; }, remove() { this.p.children = this.p.children.filter(x => x !== this); }, replaceChildren() { this.children = []; }, animate() { }, offsetTop: 0, get offsetHeight() { return this.children.length * 32 - 2; } });
+let now = 1000, held = false; const timers = [];
+const el = () => ({ children: [], style: {}, classList: { toggle(k, on) { if (k === 'hold') held = on; }, add(c) { this.o = c; } }, set innerHTML(v) { this.h = v; }, get innerHTML() { return this.h; }, appendChild(c) { this.children.push(c); c.p = this; }, remove() { this.p.children = this.p.children.filter(x => x !== this); }, replaceChildren() { this.children = []; }, animate() { }, offsetTop: 0, get offsetHeight() { return this.children.length * 32 - 2; } });
 const box = el(), S = { blocked: false };
-const ctx = vm.createContext({ performance: { now: () => now }, setTimeout: (f, ms) => { timers.push([now + ms, f]); return timers.length; }, clearTimeout: i => { if (i) timers[i - 1] = null; }, $: () => box, document: { createElement: el }, esc: s => String(s), bindSpr() { }, stgBlocked: () => S.blocked, popRects: () => [], popSelf: () => null, freeSpot: (w, h, x, y) => [x, y], POP_HUD: '', POP_CARDS: '', FX_LOW: true, innerWidth: 390, innerHeight: 844, Math, String });
+const ctx = vm.createContext({ performance: { now: () => now }, setTimeout: (f, ms) => { timers.push([now + ms, f]); return timers.length; }, clearTimeout: i => { if (i) timers[i - 1] = null; }, $: () => box, document: { createElement: el }, esc: s => String(s), bindSpr() { }, stgBlocked: () => S.blocked, popRects: () => S.full ? [S.full] : [], chipSync() { S.chips = (S.chips || 0) + 1; }, popSelf: () => null, freeSpot: (w, h, x, y, obs) => obs.length ? null : [x, y], POP_HUD: '', POP_CARDS: '', FX_LOW: true, innerWidth: 390, innerHeight: 844, Math, String });
 vm.runInContext(fs.readFileSync(path.join(__dirname, '../public/gainfeed.js'), 'utf8') + ';this.X={isGain,gain,gainText,gainSay,GF}', ctx);
 const { isGain, gain, gainText, gainSay, GF } = ctx.X;
 const run = ms => { const end = now + ms; while (now < end) { now += 20; for (let i = 0; i < timers.length; i++) if (timers[i] && timers[i][0] <= now) { const f = timers[i][1]; timers[i] = null; f(); } } };
@@ -17,4 +17,8 @@ for (const k of 'bcd') gain('i_' + k, '🔩', k, 2, 'x'); run(900); assert.stric
 run(1700); assert(!lines()[0].includes('EXP'), 'the oldest goes first: ' + lines()); run(12000); assert.strictEqual(box.children.length + GF.q.length, 0, 'all gone');
 gainSay('เควสต์สำเร็จ! +250 LC'); gain('lc', '🪙', 'ได้เงิน', 250, ' LC'); run(600); assert.strictEqual(box.children.length, 0, 'a card told it already');
 S.blocked = true; gainText('ได้ 90 LC', '💰'); run(3000); assert.strictEqual(box.children.length, 0, 'waits under an open window'); S.blocked = false; run(600); assert.strictEqual(box.children.length, 1);
+// 📱 a small phone, a card has the only empty place: the lines wait unseen (time stands still) and come after it; 12 s at most
+run(12000); assert.strictEqual(box.children.length + GF.q.length, 0); S.full = { left: 0, right: 390, top: 0, bottom: 844 }; gain('i_z', '🐟', 'ได้รับ ปลาทู', 1, 'x'); run(5000); assert.strictEqual(box.children.length, 0, 'waits'); assert(held, 'hidden while it waits'); S.full = null; run(700); assert.strictEqual(box.children.length, 1, 'comes after the card'); assert(!held);
+S.full = { left: 0, right: 390, top: 0, bottom: 844 }; run(6000); assert.strictEqual(box.children.length, 1, 'time stood still for a line that was covered'); S.full = null; run(6000); assert.strictEqual(box.children.length, 0);
+S.full = { left: 0, right: 390, top: 0, bottom: 844 }; gain('i_y', '🐟', 'ได้รับ ปลาเก๋า', 1, 'x'); run(11000); assert(held || !box.children.length, 'still waiting'); run(2500); assert(box.children.length === 1 && !held, 'never lost: shown after 12 s'); S.full = null;
 console.log('ok   gain lines on the left');

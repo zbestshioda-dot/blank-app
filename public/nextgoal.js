@@ -98,20 +98,22 @@ $('#ngLine').onclick = e => {
 };
 
 // ---------------------------------------------------------------- the signpost
-// as big as the free room under your feet allows: full planks, else low ones, else a little smaller (no room there at all: anywhere but on you)
+// as big as the free room under your feet allows: full planks, else low ones (no room there at all: anywhere but on you).
+// A small phone: the small round buttons step aside while you choose, then the question above goes too (the bar says it), so a plank is never too thin for a finger
+const NG_SIDE = '#emoBtn,#restBtn,#rideBtn,#moreBtn,#eyeBtn';
 function ngFit(d) {
-  const W = innerWidth, H = innerHeight, s = popSelf(), w = clamp(W - 12, 340, 362), z0 = Math.min(clamp(window.UIZ || 1, 1, 1.25), (W - 12) / w), hud = popRects(POP_HUD, d), L = [];
-  for (let z = z0; z > .94 || z === z0; z -= .05) L.push([0, z, 60]);
-  for (const min of [41, 0]) for (let z = z0; z > .79; z -= .05) L.push([1, z, Math.max(44, min / z)]);   // (planks stay 41 px high for a finger, if that fits)
-  const gift = d.classList.contains('ngGift'), at = obs => L.find(([slim, z, h]) => freeSpot((slim || gift ? 344 : w) * z, (gift ? slim ? 140 : 230 : (slim ? 36 : 54) + h * 3) * z, W / 2, H * .8, [...obs, ...hud], W, H, 6, .4));
-  const [slim, z, h] = s && at([{ left: 0, right: W, top: 0, bottom: s.bottom }]) || at(s ? [s] : []) || [1, .8, 44], k = [slim, z.toFixed(3), w, h].join();
-  if (d.dataset.k === k) return false;
-  d.dataset.k = k; d.classList.toggle('slim', !!slim); d.style.setProperty('--ngw', w + 'px'); d.style.setProperty('--ngz', z.toFixed(3)); d.style.setProperty('--ngh', h.toFixed(1) + 'px'); return true;
+  const B = document.body.classList; B.remove('ngTight'); const W = innerWidth, H = innerHeight, s = popSelf(), w = clamp(W - 12, 340, 362), z0 = Math.min(clamp(window.UIZ || 1, 1, 1.25), (W - 12) / w), gift = d.classList.contains('ngGift');
+  const hud = popRects(POP_HUD, d), few = popRects(POP_HUD, d, NG_SIDE), L = [];   // [0 full · 1 low · 2 low without the question, small buttons aside, zoom, plank height]
+  for (let z = z0; z > .94 || z === z0; z -= .05) L.push([0, 0, z, 60]);
+  for (const [k, side, min] of [[1, 0, 41], [1, 1, 41], [2, 0, 41], [2, 1, 41], [2, 1, 36], [2, 1, 32]]) for (let z = z0; z > .79; z -= .05) L.push([k, side, z, Math.max(k > 1 ? 32 : 44, min / z)]);
+  const tall = (k, h) => gift ? [230, 140, 110][k] : [54, 36, 6][k] + h * 3, at = obs => L.find(([k, side, z, h]) => freeSpot((k || gift ? 344 : w) * z, tall(k, h) * z, W / 2, H * .8, [...obs, ...(side ? few : hud)], W, H, 6, .4));
+  const [k, side, z, h] = s && at([{ left: 0, right: W, top: 0, bottom: s.bottom }]) || at(s ? [s] : []) || [1, 1, .8, 44];
+  d.classList.toggle('slim', !!k); d.classList.toggle('bare', k > 1); B.toggle('ngTight', !!side); for (const [n, v] of [['--ngw', w + 'px'], ['--ngz', z.toFixed(3)], ['--ngh', h.toFixed(1) + 'px']]) d.style.setProperty(n, v);
 }
 function ngShow(auto) {
   const m = P.get(myId), w = auto && NXT.won, d = document.createElement('div'); d.id = 'ngPost'; d.setAttribute('role', 'group'); d.setAttribute('aria-label', 'ไปทางไหนต่อดี?');
   const side = me.nx.o.map(c => { const g = ngTgt(c), h = g && m && nextHop(m, g); return h ? Math.sign(h.x - m.x) || 1 : 0; }), other = side.reduce((a, b) => a + b, 0) > 0 ? -1 : 1;   // they point to where it really is; one without a place takes the emptier side
-  d.innerHTML = `<div class="ngIn"><div class="ngHd${w ? ' won' : ''}">${w ? `<b class="w"><span>เสร็จแล้ว!</span>${ngCoin(w.pay)}</b>` : ''}<b class="q">ไปทางไหนต่อดี?</b><button type="button" class="ngX" aria-label="ปิดป้าย"><img src="assets/hud/x.webp?v=d1" alt=""></button></div>` + me.nx.o.map((c, j) => {
+  d.innerHTML = `<div class="ngIn"><div class="ngHd${w ? ' won' : ''}${(side[0] || other) < 0 ? '' : ' xl'}">${w ? `<b class="w"><span>เสร็จแล้ว!</span>${ngCoin(w.pay)}</b>` : ''}<b class="q">ไปทางไหนต่อดี?</b><button type="button" class="ngX" aria-label="ปิดป้าย"><img src="assets/hud/x.webp?v=d1" alt=""></button></div>` + me.nx.o.map((c, j) => {
     const left = (side[j] || other) < 0, cur = c.id === me.nx.g, [tag, k] = cur ? ['กำลังทำ', 'c'] : c.old ? ['เปลี่ยนบรรยากาศ', 'n'] : NG_TAG[c.i];
     return `<button type="button" class="ngW ${left ? 'l' : 'r'}" data-i="${c.i}" style="--d:${120 + j * 90}ms">${NG_WOOD}<i>${ngPic(c.ic)}${TOUCH_UI ? '' : `<kbd>${j + 1}</kbd>`}</i><span><b>${esc(c.t)}</b><small><em class="${k}">${tag}</em><span>${c.m} นาที</span></small></span>${c.r ? `<strong>${ngCoin(c.r)}</strong>` : ''}</button>`;
   }).join('') + '</div>';
@@ -119,9 +121,9 @@ function ngShow(auto) {
   ngUp(d, auto, auto ? NG_MS : NG_MS_ASKED, () => { if (auto && !NXT.sent) { NXT.sent = 1; send({ t: 'next', op: 'shown' }); } });
 }
 function ngUp(d, auto, ms, show) {
-  Object.assign(NXT, { want: 0, box: 0, el: d, auto, did: 0, sent: 0, g0: me.nx.g, won: null }); ngFit(d);
-  stage(d, ms, { low: true, first: true, now: !auto, mine: !auto, show: () => {
-    if (ngFit(d)) stgPut(STG.cur); FX.play('pop'); chipSync(); if (GF.on.length) gainPlace(); show();   // small lines and chips make way
+  Object.assign(NXT, { want: 0, box: 0, el: d, auto, did: 0, sent: 0, g0: me.nx.g, won: null });
+  stage(d, ms, { low: true, first: true, now: !auto, mine: !auto, fit: ngFit, show: () => {   // (small lines and chips make way)
+    FX.play('pop'); show();
     clearTimeout(NXT.ft); NXT.ft = setTimeout(() => ngFold('idle'), ms - 350);
   } });
 }
@@ -192,7 +194,7 @@ function ngTick() {
   } else if (NXT.want && t > NXT.want) { if (NXT.box ? !me.nx.bx && t > NXT.want + 4000 : me.nx.g) NXT.want = 0; else if (ngBusy()) NXT.still = t; else if (t - NXT.still > 900 && t > NXT.dly && !(t < NXT.want + 4000 && $('#notices').firstChild)) { if (!NXT.box) ngShow(1); else if (me.nx.bx) ngBox(1); } }   // (short notices first)
 }
 setInterval(ngTick, 250);
-addEventListener('uifit', () => { const d = NXT.el; if (d?.isConnected && STG.cur?.el === d) { ngFit(d); stgPut(STG.cur); } });
+addEventListener('uifit', () => { const d = NXT.el; if (d?.isConnected && STG.cur?.el === d) stgPut(STG.cur); });
 // computers: 1 2 3 pick a sign (or a gift), Esc folds them (Enter / space on the one in focus)
 addEventListener('keydown', e => {
   const d = NXT.el; if (!d?.isConnected || e.repeat || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable) return;
