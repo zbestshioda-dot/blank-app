@@ -1,5 +1,5 @@
 'use strict';
-/* 💞 the couple window, in the phone and at the wedding arch (23 Dec, user ask "ให้สวยน่าเล่น"): a photo of the two of you in the frame of your ring, days together, the road of hearts to the next rank,
+/* 💞 the couple window, in the phone and at the wedding arch (23 Dec, user-set: pretty and fun to use): a photo of the two of you in the frame of your ring, days together, the road of hearts to the next rank,
    what to do together today, your story of the old cart, the week's race of couples. Not married yet = three steps to the wedding, with the friend you are closest to.
    (part of game.js: the server puts this file back at its `//#part coupleview.js` line, inside game.js's wrapper) Look = the "👥 Phone windows" block at the end of style.css · rules = server/marry.js */
 let WEDI = null;
@@ -36,7 +36,7 @@ function cpTop(W, mine) {   // this week's race
 }
 const cpFriends = (W, st) => { const free = !W.spouse, L = W.list.slice(0, free ? 20 : 5); return `<div class="fkHd"><span><b>ความสนิทกับเพื่อน</b><small>อยู่ใกล้กันทุก 2 นาที ได้ 1 ❤️ วันละไม่เกิน ${W.day}</small></span></div>${L.length ? `<div class="cpL">${L.map(x => `<div>${pplFace(x.f, x.n, x.id ? 'on' : 'off')}<span><b data-raw>${esc(x.n)}</b>${x.sp ? '<small>แต่งงานแล้ว</small>' : ''}${cpBar(x.v, W.need)}</span>${free && !x.sp && x.v >= W.need ? st && W.ring ? `<button data-m="${svJ({ t: 'act', st, a: 'propose', id: x.id })}" ${x.id ? '' : 'disabled'}>${x.id ? 'ขอแต่งงาน' : 'ออฟไลน์'}</button>` : '<em>สนิทกันแล้ว</em>' : ''}</div>`).join('')}</div>` : `<div class="stGo"><p>ยังไม่มีเพื่อนที่บันทึกเบอร์กันทั้งสองฝ่าย</p><div class="fkBt"><button class="primary" data-m="${svJ({ fn: 'open', kind: 'friends' })}">หาเพื่อน</button></div></div>`}`; };
 function wedHtml(st, phone) {
-  const W = WEDI, name = phone ? 'คู่รัก' : 'ซุ้มแต่งงาน'; if (!W || Date.now() - W._t > 3000) send({ t: 'wedinfo' }); if (!W) return `<h2>${name}</h2><div class="fk">${fkName(name)}<p class="fkNo">กำลังเปิดอัลบั้ม…</p></div>`;
+  const W = WEDI, name = phone ? 'คู่รัก' : 'ซุ้มแต่งงาน'; if (!W || Date.now() - W._t > 3000) send({ t: 'wedinfo' }); if (!W) return `<h2>${name}</h2><div class="fk n5">${fkName(name)}<p class="fkNo">กำลังเปิดอัลบั้ม…</p></div>`;
   G.rings = W.rings; const S = W.spouse, q = W.wed; let h = '';
   if (q) h += `<div class="cpInv">${pplPic({ bg: 10, L: [{ f: q.fa || {}, x: 36 }, { f: q.fb || {}, x: 64 }], h: .84, d: .05 })}<div><small>การ์ดเชิญงานแต่ง</small><b><span data-raw>${esc(q.an)}</span> กับ <span data-raw>${esc(q.bn)}</span></b><p>${q.began ? 'กำลังทำพิธีอยู่ที่ซุ้มในวัด' : 'กำลังจะแต่งงาน รอทั้งคู่มาที่ซุ้ม'}</p>${q.began ? '' : `<p>เหลือเวลา <span class="qcd" data-t="${q.until}"></span></p>`}${!q.began || q.me ? '' : phone ? `<div class="fkBt"><button class="primary" data-m="${svJ({ fn: 'guide', key: 'wedding' })}">ไปร่วมงาน</button></div>` : `<div class="fkBt"><button class="primary" data-m="${svJ({ t: 'act', st, a: 'bless' })}">อวยพร รับขนมแต่งงาน</button></div>`}</div></div>`;
   if (S) {
@@ -60,6 +60,6 @@ function wedHtml(st, phone) {
   if (!S && !q?.me) h += cpFriends(W, phone ? '' : st);
   if (phone) h += cpTop(W, S);
   if (S) h += cpFriends(W, '') + `<button class="cpDv" data-m="${svJ({ fn: 'fkPop', k: 'cpDiv' })}">หย่า</button>`;
-  return `<h2>${name}</h2><div class="fk">${fkName(name)}${h}</div>`;
+  return `<h2>${name}</h2><div class="fk n5">${fkName(name)}${h}</div>`;
 }
 FKPOP.cpDiv = () => WEDI?.spouse ? `<div class="mdX"><b>จะหย่าจริงไหม</b><p>แหวนไม่คืน ความรักที่สะสมไว้หายหมด และต้องรอ 7 วันถึงแต่งใหม่ได้</p></div><div class="mkBox"><div class="fkBt"><button data-m="${svJ({ fn: 'fkPop' })}">ไม่หย่าแล้ว</button><button class="warn" data-m="${svJ({ fn: 'spDiv' })}">ยืนยันหย่า</button></div></div>` : '';

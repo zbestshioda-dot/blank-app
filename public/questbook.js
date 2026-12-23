@@ -1,5 +1,5 @@
 'use strict';
-/* 📜 the quest window (23 Dec, user ask "ให้สวยน่าเล่น"; was case 'quests' in gang.js): the town's notice board.
+/* 📜 the quest window (23 Dec, user-set: pretty and fun to use; was case 'quests' in gang.js): the town's notice board.
    On top the way to the chest: a round stamp per favour, filled with the smiling face of the one you helped, the chest at its end. Under it the notes people pinned up: who asks, what, how far you are, what it pays, one button.
    Third tab = what coming back pays (login days, the town passport). Rules: server/quests.js; look = the "👥 Phone windows" block at the end of style.css
    (part of game.js: the server puts this file back at its `//#part questbook.js` line, inside game.js's wrapper) */

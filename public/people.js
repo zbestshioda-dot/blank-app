@@ -1,5 +1,5 @@
 'use strict';
-/* 👥 what the phone's windows share (23 Dec, user ask "ให้สวยน่าเล่น"): faces of other players, a picture of several characters standing together, and the closer look that slides up over a window.
+/* 👥 what the phone's windows share (23 Dec, user-set: pretty and fun to use): faces of other players, a picture of several characters standing together, and the closer look that slides up over a window.
    (part of game.js: the server puts this file back at its `//#part people.js` line, inside game.js's wrapper) Look = the "👥 Phone windows" block at the end of style.css */
 // somebody's face: f = { g, lk, of } as the server sends it (CTC.face in server/contacts.js) · 'me' · a friend's phone number
 const pplFace = (f, n, dot = '') => ctcFace(f && typeof f === 'object' ? JSON.stringify(f) : f || '', n, dot);

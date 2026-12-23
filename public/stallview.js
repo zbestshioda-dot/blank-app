@@ -1,5 +1,5 @@
 'use strict';
-/* 🏮 the market street in the phone (23 Dec, user ask "ให้สวยน่าเล่น"): every stall is drawn as the stall it is in town, its owner behind the counter and the goods on it with their price tags.
+/* 🏮 the market street in the phone (23 Dec, user-set: pretty and fun to use): every stall is drawn as the stall it is in town, its owner behind the counter and the goods on it with their price tags.
    Two tabs: walk the street (buy) and my own stall (goods, sign, awning, what it earned). Tap a thing = the closer look (FKPOP, people.js).
    (part of game.js: the server puts this file back at its `//#part stallview.js` line, inside game.js's wrapper) Look = the "👥 Phone windows" block at the end of style.css · rules = server/stalls.js */
 const ST_MAX = 3, ST_FEE = .97, stTh = id => (me.stallThemeDefs || []).find(t => t.id === id);
@@ -18,7 +18,7 @@ const stHot = mine => { const L = (wd?.hot || []).filter(h => G.items[h.id]).sli
 const stIdea = open => { const L = stSell().slice(0, 4); return L.length ? `<div class="fkHd"><span><b>ในกระเป๋าคุณมีของน่าขาย</b><small>ราคาตลาดตอนนี้ หักค่าแผงแล้ว</small></span></div><div class="stHot">${L.map(([id, n]) => `<button data-m="${svJ(open ? { fn: 'fkPop', k: 'stAdd', id } : { fn: 'svTab', k: 'tab', v: 'mine' })}"><span class="svPic">${mkPic(id)}</span><b>${esc(G.items[id].name)}</b><small>×${n}</small><em>${money(Math.floor(mkRef(id) * ST_FEE) * n)}</em></button>`).join('')}</div>` : ''; };
 function stallsPanel(p) {
   const V = window.STALLSV, bar = on => fkTabBar([['walk', '🏮', 'เดินตลาด', { fn: 'svTab', k: 'tab', v: 'walk' }], ['mine', '🧺', 'แผงของฉัน', { fn: 'svTab', k: 'tab', v: 'mine' }, V?.sales?.units && on !== 'mine']], on);
-  if (!V) return `<h2>แผงลอย</h2><div class="fk">${bar('walk')}<p class="fkNo">กำลังเดินไปที่ตลาด…</p></div>`;
+  if (!V) return `<h2>แผงลอย</h2><div class="fk n5">${bar('walk')}<p class="fkNo">กำลังเดินไปที่ตลาด…</p></div>`;
   const mine = V.mine, tab = p.tab || 'walk', L = V.list.filter(s => s.l !== mine?.l).sort((a, b) => (b.l === p.at) - (a.l === p.at)), need = mkNeeds();
   let body;
   if (tab === 'mine') {
@@ -35,7 +35,7 @@ function stallsPanel(p) {
       : `<div class="stSt">${stMeBox(tr('แผงแรกของวัน'), Array(ST_MAX).fill('<span class="stlI fr"><span class="svPic"></span></span>'), { c: 'dim' })}</div><div class="stGo"><b>ตอนนี้ยังไม่มีใครตั้งแผง</b><p>เปิดเป็นคนแรก ของคุณจะได้อยู่แผงเดียวทั้งตลาด</p><div class="fkBt"><button class="primary" data-m="${svJ({ fn: 'svTab', k: 'tab', v: 'mine' })}">${mine ? 'ไปดูแผงของฉัน' : 'ตั้งแผงของฉัน'}</button></div></div>${mine ? '' : stIdea()}`;
     body += stHot();
   }
-  return `<h2>แผงลอย</h2><div class="fk">${bar(tab)}${body}</div>`;
+  return `<h2>แผงลอย</h2><div class="fk n5">${bar(tab)}${body}</div>`;
 }
 // ------------------------------------------------------------------ the closer looks
 const stLine = (s, sub) => `<div class="mkWho"><div>${pplFace(s.f, s.name)}<span><b data-raw>${esc(s.name)}</b><small data-raw>${esc(s.sign)}</small></span>${sub}</div></div>`;

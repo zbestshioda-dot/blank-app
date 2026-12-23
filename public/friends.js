@@ -1,5 +1,5 @@
 'use strict';
-/* 👥 the friends window (23 Dec, user ask "ให้สวยน่าเล่น"; was a case in gang.js): who is around right now. The friends who are on stand together in one picture, with you among them; each has a card with where they are and one tap to be there.
+/* 👥 the friends window (23 Dec, user-set: pretty and fun to use; was a case in gang.js): who is around right now. The friends who are on stand together in one picture, with you among them; each has a card with where they are and one tap to be there.
    Then the friends who are away, then everybody else who is in town (tap = their page). Numbers, stars and deleting stay in the phone's contact list (contacts.js). Look = the "👥 Phone windows" block at the end of style.css
    (part of game.js: the server puts this file back at its `//#part friends.js` line, inside game.js's wrapper) */
 const frBg = () => { const h = hourNow(); return h < 5 || h >= 19 ? 5 : h >= 17 ? 4 : 0; };   // the picture is taken at this hour

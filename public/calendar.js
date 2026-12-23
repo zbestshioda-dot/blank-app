@@ -1,5 +1,5 @@
 'use strict';
-/* 📅 the calendar of the town (23 Dec, user ask "ให้สวยน่าเล่น"): a wall calendar with the month's picture (you stand in it), festivals in colour, Sundays with a cup because the week closes that night.
+/* 📅 the calendar of the town (23 Dec, user-set: pretty and fun to use): a wall calendar with the month's picture (you stand in it), festivals in colour, Sundays with a cup because the week closes that night.
    Tap a day = what happens on it, hour by hour; today also says what is on now and how long until the next. Below: what the town is racing for this week and who leads.
    (part of game.js: the server puts this file back at its `//#part calendar.js` line, inside game.js's wrapper) Look = the "👥 Phone windows" block at the end of style.css · festivals = server/calendar.js */
 let CAL = null;
@@ -20,12 +20,12 @@ function calDay(d) {   // everything with an hour on day d, in order: { at, end,
 }
 const calHm = t => { const d = new Date(t + 252e5); return `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`; };
 function calHtml(p) {
-  const C = CAL; if (!C) return `<h2>ปฏิทิน</h2><div class="fk">${fkName('ปฏิทิน')}<p class="fkNo">กำลังเปิดปฏิทิน…</p></div>`;
+  const C = CAL; if (!C) return `<h2>ปฏิทิน</h2><div class="fk n5">${fkName('ปฏิทิน')}<p class="fkNo">กำลังเปิดปฏิทิน…</p></div>`;
   const t = calNow(), today = calDn(t), d0 = calDt(today), mo = clamp(p.mo || 0, 0, 3), first = new Date(Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth() + mo, 1)), M = first.getUTCMonth(), f0 = first / 864e5, days = new Date(Date.UTC(first.getUTCFullYear(), M + 1, 0)).getUTCDate(), sel = p.d >= today ? p.d : today;
   const fNext = C.fests[0], fd = fNext && calDn(fNext.from) - today, note = fNext ? `<button class="calNote f-${esc(fNext.id)}" data-m="${svJ({ fn: 'calDay', d: Math.max(today, calDn(fNext.from)) })}"><small>${fd > 0 ? fd === 1 ? 'พรุ่งนี้' : `อีก ${fd} วัน` : 'ตอนนี้'}</small><i>${fNext.icon}</i><b>${esc(fNext.name)}</b></button>` : '';
   const cell = d => { const F = calF(d)[0], w = calDt(d).getUTCDay(), old = d < today; return `<button class="${d === today ? 'td ' : ''}${d === sel ? 'on ' : ''}${old ? 'old ' : ''}${F ? `f-${esc(F.id)}` : ''}" data-m="${svJ({ fn: 'calDay', d })}" ${old ? 'disabled' : ''}><b>${calDt(d).getUTCDate()}</b><u>${F ? F.icon : w === 0 ? '🏆' : ''}</u></button>`; };
   const nav = (n, ok, l) => `<button data-m="${svJ({ fn: 'fkSet', set: { mo: mo + n, d: 0 } })}" aria-label="${l}" ${ok ? '' : 'disabled'} class="${n < 0 ? 'l' : 'r'}"></button>`;
-  const page = `<div class="calTop">${pplPic({ bg: CAL_BG[M], L: [{ f: pplMe(), x: 27 }], h: .78, d: .03, c: 'calPic' })}${note}</div><div class="calPg"><s></s><div class="calMo">${nav(-1, mo > 0, 'เดือนก่อน')}<b>${CAL_M[M]} <small>${first.getUTCFullYear() + 543}</small></b>${nav(1, mo < 3, 'เดือนถัดไป')}</div>
+  const page = `<div class="calTop">${pplPic({ bg: CAL_BG[M], L: [{ f: pplMe(), x: 27 }], h: .78, d: .03, c: 'calPic' })}${note}</div><div class="calPg"><s></s><div class="calMo">${nav(-1, mo > 0, 'เดือนก่อน')}<b>${CAL_M[M]} <small>${first.getUTCFullYear() + (window.LT_LANG === 'en' ? 0 : 543)}</small></b>${nav(1, mo < 3, 'เดือนถัดไป')}</div>
     <div class="calG">${CAL_D.map(x => `<i>${x}</i>`).join('')}${'<span></span>'.repeat(first.getUTCDay())}${Array.from({ length: days }, (_, i) => cell(f0 + i)).join('')}</div></div>`;
   const isT = sel === today, L = calDay(sel).sort((x, y) => isT ? ((x.end || x.at) <= t) - ((y.end || y.at) <= t) : 0), dt = calDt(sel), next = isT ? L.find(e => (e.end || e.at) > t) : null, F = calF(sel);
   const row = e => { const end = e.end || e.at, on = isT && e.at <= t && end > t, done = isT && end <= t, nx = e === next && !on, bt = e.b && !done ? `<button data-m="${svJ(e.m)}">${e.b}</button>` : '';
@@ -39,7 +39,7 @@ function calHtml(p) {
     ${card(pplPic({ bg: 10, L: cp ? [{ f: cp.fa || {}, x: 34 }, { f: cp.fb || {}, x: 66 }] : [], h: .92, d: .12 }), 'คู่รักประจำสัปดาห์', cp ? `<span data-raw>${esc(cp.an)} กับ ${esc(cp.bn)}</span>` : 'ยังไม่มีคู่ไหนนำ', cp ? `💗 ${cp.n}` : '', { fn: 'openCouple' })}
     ${card(pplPic({ bg: 11, L: el.lead ? [{ f: el.lead.f || {}, x: 50 }] : [], h: .92, d: .12 }), 'เลือกตั้งนายก', el.lead ? `นำอยู่ <span data-raw>${esc(el.lead.n)}</span>` : 'ยังไม่มีผู้สมัคร', el.end > C.weekEnd ? `ปิดหีบ ${calDt(calDn(el.end - 1)).getUTCDate()} ${calMs(calDt(calDn(el.end - 1)).getUTCMonth())}` : `ผู้สมัคร ${el.n} คน`, { fn: 'openMayor' })}</div>`;
   const xmas = C.xmas && M === 11 ? `<button class="calX" data-m="${svJ({ fn: 'guide', key: 'workshop' })}">${evp('xmas')}<span><b>คราฟคริสต์มาส</b><small>เก็บเกล็ดหิมะไปคราฟที่โรงช่าง หมดเดือนนี้</small></span></button>` : '';
-  return `<h2>ปฏิทิน</h2><div class="fk">${fkName('ปฏิทิน')}${page}${day}${week}${xmas}</div>`;
+  return `<h2>ปฏิทิน</h2><div class="fk n5">${fkName('ปฏิทิน')}${page}${day}${week}${xmas}</div>`;
 }
 Object.assign(FN, {
   calDay(m) { if (!panel) return; const a = calDt(calDn(calNow())), b = calDt(m.d); panel.d = m.d; panel.mo = (b.getUTCFullYear() - a.getUTCFullYear()) * 12 + b.getUTCMonth() - a.getUTCMonth(); refreshPanel(true); $('.calPg + .fkHd')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); },

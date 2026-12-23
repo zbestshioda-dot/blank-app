@@ -1,11 +1,11 @@
 'use strict';
-/* 🏅 the medal cabinet (23 Dec, user ask "ให้สวยน่าเล่น"; was achvPanel in profile.js): every achievement is a medal in a velvet tray, one tray per kind of life. An empty place shows how far you are.
+/* 🏅 the medal cabinet (23 Dec, user-set: pretty and fun to use; was achvPanel in profile.js): every achievement is a medal in a velvet tray, one tray per kind of life. An empty place shows how far you are.
    On top what waits to be claimed, then the three you nearly have. Tap a medal = the closer look: what for, what it pays, wear its title, or the way to go for it.
    Second tab = life goals (dreamsPanel in profile.js). Rules: achClaim in server/index.js; look = the "👥 Phone windows" block at the end of style.css
    (part of game.js: the server puts this file back at its `//#part medals.js` line, inside game.js's wrapper) */
 const MD_OF = { fish: 'fish legendfish shark chest fishdex epicfish goldenfish rods', farm: 'harvest plots durian cooked cravings', main: 'msEnds bus99', rich: 'worth garage toolup tooltop built', days: 'loginDays weekAll', egg: 'tomes secrets zsurvive wishwin mayorfound' };
 const MD_IN = Object.fromEntries(Object.entries(MD_OF).flatMap(([g, l]) => l.split(' ').map(s => [s, g])));
-const MD_GRP = [['fish', '🎣', 'สายน้ำ'], ['farm', '🌾', 'ไร่และครัว'], ['life', '🏙️', 'ชีวิตในเมือง'], ['rich', '💰', 'ฐานะและของสะสม'], ['folk', '💞', 'เรื่องของชาวเมือง'], ['main', '🚌', 'เรื่องหลัก'], ['days', '📅', 'ขาประจำ'], ['job', '💼', 'งานอาชีพ'], ['egg', '❔', 'ความลับของเมือง']];
+const MD_GRP = [['fish', '🎣', 'ตกปลา'], ['farm', '🌾', 'ไร่และครัว'], ['life', '🏙️', 'ชีวิตในเมือง'], ['rich', '💰', 'ฐานะและของสะสม'], ['folk', '💞', 'เรื่องของชาวเมือง'], ['main', '🚌', 'เรื่องหลัก'], ['days', '📅', 'ขาประจำ'], ['job', '💼', 'งานอาชีพ'], ['egg', '❔', 'ความลับของเมือง']];
 const mdGrp = a => a.secret ? 'egg' : a.c ? 'job' : /^story/.test(a.stat) ? 'folk' : /^end_/.test(a.stat) ? 'main' : MD_IN[a.stat] || 'life';
 const MD_IC = { fish: '🎣', shark: '🦈', chest: '💰', fishdex: '📘', epicfish: '🐠', goldenfish: '🐟', legendfish: '🐉', rods: '🎣', harvest: '🌾', plots: '🏡', durian: '🍈', cooked: '🍳', cravings: '🍛', donated: '🙏', trades: '🤝', worth: '💰', calls: '📱', degree: '🎓', mails: '✉️', loginDays: '📅', weekAll: '📜', rides: '🎡', pray: '🪷', quizOk: '💡', missions: '💼', dogs: '🐶', built: '🏛️', storyDone: '📖', msEnds: '🚌', bus99: '🎫', toolup: '🔧', tooltop: '⚙️', garage: '🚗', secrets: '🪧', tomes: '📜', zsurvive: '🧟', wishwin: '⛲', mayorfound: '🔎', end_happy: '🌅', end_true: '🚌', end_love: '💕', end_friendship: '🏡', end_tragic: '✉️', end_secret: '🔑' };
 // where to go for the ones you don't have yet
@@ -37,7 +37,7 @@ function achvPanel() {
     return `<section class="mdT"><h3><i>${g.ic}</i><span>${g.t}</span><em>${n(g.L)}/${g.L.length}</em></h3>${body}</section>`; };
   return `<h2>ความสำเร็จ</h2><div class="fk mdW">${mdTabs('achv')}
     <div class="mdH"><span class="mdR" style="--p:${Math.round(got / A.length * 100)}%"><img src="assets/kit/i_trophy.webp" alt=""></span><div><b>${got}<small>/${A.length} เหรียญ</small></b><p>${on ? `ใช้ฉายา ${titleHtml(on.title, on.r)}` : 'แตะเหรียญที่ได้แล้ว เลือกเป็นฉายาบนหัวได้'}</p></div></div>
-    ${todo.length ? `<div class="mdC"><span><b>มีรางวัลรอรับ ${todo.length} อย่าง</b>รวม ${fkGem(sum)}</span>${B('รับทั้งหมด', { t: 'achclaim', id: 'all' }, 'primary')}</div>` : ''}
+    ${todo.length ? `<div class="mdC"><span><b>มีรางวัลรอรับ ${todo.length} อย่าง</b>รวมเป็น ${fkGem(sum)}</span>${B('รับทั้งหมด', { t: 'achclaim', id: 'all' }, 'primary')}</div>` : ''}
     ${near.length ? `<div class="fkHd"><b>อีกนิดเดียว</b></div><div class="mdN">${near.map(a => `<button data-m="${svJ({ fn: 'fkPop', k: 'medal', id: a.id })}">${mdDisc(a)}<span><b>${esc(mdName(a))}</b><small>${esc(a.desc)}</small><span class="fkBar"><s style="width:${mdPct(a)}%"></s><b>${mdVal(a).toLocaleString()}/${a.n.toLocaleString()}</b></span></span>${fkGem(achRew(a))}</button>`).join('')}</div>` : ''}
     <div class="fkHd"><b>ตู้เหรียญ</b></div>${chips}${T.filter(g => !g0 || g.k === g0).map(tray).join('')}</div>`;
 }

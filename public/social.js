@@ -1,5 +1,5 @@
 'use strict';
-/* 📘 lifebook, the town's own social feed (23 Dec, user ask "ให้สวยน่าเล่น"; was in gang.js and panels.js). A post with no picture is a little stage: its writer stands there and says it.
+/* 📘 lifebook, the town's own social feed (23 Dec, user-set: pretty and fun to use; was in gang.js and panels.js). A post with no picture is a little stage: its writer stands there and says it.
    Blue and white like the real thing (user-set 12 + 15 Dec), without the wooden frame.
    Tabs: feed (+ ideas for the game, reviews, the Facebook group) · friends (friends.js) · jobs · notices. Rules = ideaOp / ideaView / grevView in server/index.js
    (part of game.js: the server puts this file back at its `//#part social.js` line, inside game.js's wrapper) Look = the "👥 Phone windows" block at the end of style.css */
