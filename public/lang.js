@@ -21,7 +21,7 @@
     'เข้าสู่ระบบ': 'Log in', 'สมัครสมาชิก': 'Sign up', 'เข้าเมือง': 'Enter town', 'เข้าเมือง!': 'Enter town!', 'เข้าเมืองเลย!': 'Enter town now!',
     'เล่นเลย ไม่ต้องสมัคร (ผูกบัญชีทีหลังได้)': 'Play now, no sign-up (bind later)', 'ใช้บัญชีอื่น': 'Use another account', '(จำกัด 2 บัญชี/เครื่อง)': '(max 2 accounts per device)',
     'ID 2–16 ตัว ใช้ A–Z, a–z, 0–9 และ _ - .': 'ID: 2–16 characters (A–Z, a–z, 0–9, _ - .)',
-    'ID ของคุณ เช่น somchai99': 'Your ID, e.g. somchai99', 'PIN 4-8 หลัก': 'PIN, 4-8 digits', 'ยืนยัน PIN อีกครั้ง': 'Type PIN again',
+    'ID ของคุณ เช่น somchai99': 'Your ID, e.g. somchai99', 'PIN 4-8 หลัก': '4-8 digit PIN', 'ยืนยัน PIN อีกครั้ง': 'Type PIN again',
     'ตั้งชื่อตัวละคร (ไทย/อังกฤษ 2-16 ตัว)': 'Character name (2-16 letters)', 'แสดง/ซ่อน PIN': 'Show/hide PIN',
     'พี่ฟ้า: น้องชื่ออะไรจ๊ะ?': 'Fah: What\'s your name, dear?', 'ย้อมผมที่ร้านทำผม เปลี่ยนชุดที่ร้านแฟชั่นได้ทีหลัง': 'You can dye your hair at the salon and change clothes at the fashion shop later',
     'แตะเลือกงานแรก พี่ฟ้าพาไปสมัคร': 'Tap your first job, Fah will take you to apply', 'ยังว่างงาน': 'No job yet',
