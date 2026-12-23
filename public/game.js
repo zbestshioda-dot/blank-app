@@ -326,6 +326,7 @@ const AV = 'v131';   // atlas version: bump after any atlas rebuild (the texture
 //#part jobgames.js
 //#part workgames.js
 //#part rounds.js
+//#part hudpins.js
 //#part officegames.js
 //#part farmhud.js
 //#part eerie.js

@@ -145,7 +145,7 @@
     // gear bonuses ("ค่าแรง +10%"), gear parts, office ladder pay
     [/^ผลผลิต \+(\d+), โตเร็วขึ้น (\d+)%$/, 'Yield +$1, grows $2% faster'], [/^ผู้ประเมินแม่นขึ้น \(±(\d+)%\)$/, 'Appraiser closer to the real price (±$1%)'], [/^([^\d+]+?) \+?(\d+)%$/, (_, a, n) => { const t = tr(a); return t === a ? _ : t + ' +' + n + '%'; }],
     [/^ใช้อัปเกรด (\S*?)([฀-๿].*?) ของอาชีพ(.+?) \(ที่ 🛠️ ร้านอุปกรณ์\)$/, (_, i, n, c) => 'Used to upgrade ' + i + tr(n) + ' for ' + tr(c) + ' (at the 🛠️ Equipment Shop)'], [/^(\d+) \((.+)\/วัน\)$/, '$1 ($2/day)'], [/^เข้า ?([A-Z][\x20-\x7e]+)$/, 'Enter $1'],
-    [/^คำใบ้: (.+)$/s, (_, n) => 'Hint: ' + tr(n)], [/^บท (\d+): (.+)$/s, (_, c, n) => 'Ch ' + c + ': ' + tr(n)], [/^(.+) · รอบ (\d+)$/, (_, n, r) => tr(n) + ' · run ' + r],
+    [/^คำใบ้: (.+)$/s, (_, n) => 'Hint: ' + tr(n)], [/^บท (\d+): (.+)$/s, (_, c, n) => 'Ch ' + c + ': ' + tr(n)], [/^(.+) · รอบ (\d+)$/, (_, n, r) => tr(n) + ' · run ' + r], [/^เข้า (.+)$/s, (_, n) => { const t = tr(n); return t === n ? _ : 'Enter ' + t; }],
     [/^🔥 คอมโบ (\d+) · เร็ว x2$/, '🔥 Combo $1 · speed x2'], [/^⚡ (\d+) · เร็ว x1\.5$/, '⚡ $1 · speed x1.5'], [/^💪 ตรงจังหวะ (\d+) ครั้งติด! เยี่ยมมาก$/, '💪 $1 on the beat in a row! Great'],
     [/^ซื้อ ?(\S*?)([฀-๿].*?) ?แล้ว(.*)$/, (_, i, n, r) => { const t = tr(n); return t === n ? _ : 'Bought ' + i + t + tr(r); }],
     // last: a text with a trailing ·, a quest name + its count (only when the name has English)
