@@ -29,5 +29,5 @@ for (const [id, gate] of [['housing', 'housing_in'], ['temple', 'temple_in'], ['
 { // 🌾 the farm map is gone (23 Dec, user-set): nothing points at it any more
   assert.ok(!area('farm') && !G.farm_in && !G.town_from_farm && !D.STATIONS.some(s => s.area === 'farm' || /^(coop|farmbuy|lot|gplot)$/.test(s.type)) && !D.FISH.river, 'farm');
   assert.ok(D.STATIONS.filter(s => s.type === 'gate').every(s => G[s.to]), 'every gate leads somewhere');
-  const bites = new Set(Object.values(D.FISH).flat().map(r => r[0])); const lost = Object.keys(D.ITEMS).filter(id => D.ITEMS[id].kind === 'fish' && !bites.has(id)); assert.deepStrictEqual(lost, []); ok(true, 'no farm left, every gate leads somewhere, every fish bites somewhere');
+  const bites = new Set(Object.values(D.FISH).flat().map(r => r[0])); const lost = Object.keys(D.ITEMS).filter(id => D.ITEMS[id].kind === 'fish' && !D.ITEMS[id].set && !bites.has(id)); assert.deepStrictEqual(lost, []); ok(true, 'no farm left, every gate leads somewhere, every fish bites somewhere');
 }

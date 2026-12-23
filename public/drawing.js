@@ -380,11 +380,11 @@ function drawAqFish(e, X, Y, t) {
   const s = atlas?.sprites[e[0]]; if (!s || !atlasImg) return;
   const w = s[2] / atlas.tile * TS, h = s[3] / atlas.tile * TS, cx = e[1] * TS + X, top = e[2] * TS + Y - h, y0 = top + h * .25, y1 = top + h * .5, hw = w * .36;
   e[4].aq.forEach((id, i) => {
-    const f = atlas.sprites[G.items[id]?.spr]; if (!f) return;
-    const fw = w * (G.items[id].rar >= 4 ? .26 : .2), fh = fw * f[3] / f[2], sp = .00045 * (.7 + (i % 3) * .15), ph = i * 1.9 + e[1];
+    const q = fishPic(id); if (!q) return; const [im, ...f] = q;
+    const fw = w * (G.items[id].rar >= 4 ? .26 : .2), fh = Math.min(fw * f[3] / f[2], fw * 1.05), sp = .00045 * (.7 + (i % 3) * .15), ph = i * 1.9 + e[1];
     const x = cx + Math.sin(t * sp + ph) * (hw - fw / 2), right = Math.cos(t * sp + ph) > 0, y = y0 + (y1 - y0) * ((i * .37 + .15) % 1) + Math.sin(t / 650 + i) * h * .015;
     ctx.save(); ctx.translate(Math.round(x), Math.round(y)); if (!right) ctx.scale(-1, 1);
-    ctx.drawImage(atlasImg, f[0], f[1], f[2], f[3], -fw / 2, -fh / 2, fw, fh); ctx.restore();
+    ctx.drawImage(im, f[0], f[1], f[2], f[3], -fw / 2, -fh / 2, fw, fh); ctx.restore();
   });
 }
 // a vegetable field in a home yard: seedlings that grow, then the ripe crop bobbing on top

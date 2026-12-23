@@ -2311,6 +2311,7 @@ const FISH_COL = [
   { id: 'c60', n: 60, gems: 25, name: 'ครบ 60 ชนิด' }, { id: 'c80', n: 80, gems: 40, name: 'ครบ 80 ชนิด' }, { id: 'c100', n: 100, gems: 60, name: 'ครบ 100 ชนิด' },
   { id: 'r1', rar: 1, gems: 10, name: 'ปลาทั่วไปครบชุด' }, { id: 'r2', rar: 2, gems: 20, name: 'ปลาไม่ธรรมดาครบชุด' }, { id: 'r3', rar: 3, gems: 40, name: 'ปลาหายากครบชุด' },
   { id: 'r4', rar: 4, gems: 80, name: 'ปลามหากาพย์ครบชุด' }, { id: 'tp', temple: 1, gems: 30, name: 'ปลาวัดครบ 6 ชนิด' },
+  ...Object.entries(require('./rarefish').SETS).map(([set, S]) => ({ id: set, set, gems: S.gems, name: `${S.name}ครบชุด` })),   // (r1–r4 count the everyday fish only)
 ];
 // 🎰 casino: played with in-game baht only (never gems, never cashed out). Every game keeps a small edge for the house, so it
 // drains money from the economy. Bets 10-5,000; a player can lose at most `dayLoss` a day; big wins are announced in the feed.
@@ -2363,7 +2364,9 @@ const ARCADE = {
   setGems: 20,   // a full set of all nine toys, once
 };
 const BIG_FISH = Object.keys(ITEMS).filter(k => ITEMS[k].kind === 'fish' && ITEMS[k].rar >= 3);   // better rods and fish blooms make these bite more
-const FISH_RARITY = ['', 'ทั่วไป', 'ไม่ธรรมดา', 'หายาก', 'มหากาพย์', 'ตำนาน'];
+const FISH_RARITY = ['', 'ทั่วไป', 'ไม่ธรรมดา', 'หายาก', 'มหากาพย์', 'ตำนาน', 'หิมพานต์'];
+const RAREFISH = require('./rarefish');   // 🎣 fish of a season, of one place, of one hour (23 Dec): not in the FISH tables, see there
+Object.assign(ITEMS, RAREFISH.ITEMS);
 for (const k in ITEMS) if (ITEMS[k].kind === 'fish') ITEMS[k].spr = 'fish_' + (ITEMS[k].spr0 || k);
 for (const k of ['rice', 'corn', 'chili', 'durian']) ITEMS[k].spr = 'ic_' + k;   // real pictures for the first four crops (the rest use their emoji)
 ITEMS.chest.spr = null;
@@ -2781,6 +2784,13 @@ const FURNITURE = {
   dg_sword:   { name: 'ดาบในศิลา', icon: '🗡️', price: 0, comfort: 6, cat: 'garden', spr: 'xd_sword', craft: 1, dgc: 10 },
   dg_map:     { name: 'แผนที่สมบัติใส่กรอบ', icon: '🗺️', price: 0, comfort: 4, cat: 'basic', spr: 'xd_map', craft: 1, dgc: 5 },
   dg_lantern: { name: 'ตะเกียงเหล็กในถ้ำ', icon: '🏮', price: 0, comfort: 4, cat: 'basic', spr: 'xd_lantern', craft: 1, dgc: 5, glow: '#ffb347' },
+  // 🔱 with the first catch of each หิมพานต์ fish (server/rarefish.js): the fish itself on a pedestal. Art: tools/cut_fish_statues.py
+  st_elephant: { name: 'รูปปั้นกุญชรวารี', icon: '🐘', price: 0, comfort: 7, cat: 'basic', spr: 'st_elephant', craft: 1, him: 1, glow: '#8fd0ff' },
+  st_horse:    { name: 'รูปปั้นสินธพนที', icon: '🐴', price: 0, comfort: 7, cat: 'basic', spr: 'st_horse', craft: 1, him: 1, glow: '#8ff0ff' },
+  st_lion:     { name: 'รูปปั้นราชสีห์วารี', icon: '🦁', price: 0, comfort: 7, cat: 'basic', spr: 'st_lion', craft: 1, him: 1, glow: '#ffd23f' },
+  st_machanu:  { name: 'รูปปั้นมัจฉานุ', icon: '🐒', price: 0, comfort: 7, cat: 'basic', spr: 'st_machanu', craft: 1, him: 1, glow: '#9dff9a' },
+  st_swan:     { name: 'รูปปั้นเหมวาริน', icon: '🦢', price: 0, comfort: 7, cat: 'basic', spr: 'st_swan', craft: 1, him: 1, glow: '#ffe08a' },
+  st_anon:     { name: 'รูปปั้นปลาอานนท์', icon: '🐋', price: 0, comfort: 7, cat: 'basic', spr: 'st_anon', craft: 1, him: 1, glow: '#b9a2ff' },
   auc_arch:   { name: 'ซุ้มประตูทองคำราชันย์ 👑', icon: '👑', price: 0, comfort: 8, cat: 'garden', spr: 'xa_arch', craft: 1, auc: 1, glow: '#ffd23f' },
   auc_bonsai: { name: 'บอนไซคริสตัลซากุระ 👑', icon: '👑', price: 0, comfort: 7, cat: 'garden', spr: 'xa_bonsai', craft: 1, auc: 1, glow: '#ff8ad8' },
   auc_tank:   { name: 'ตู้ปลาทองคำแท้ 👑', icon: '👑', price: 0, comfort: 8, cat: 'fun', spr: 'xa_tank', craft: 1, auc: 1, glow: '#ffd23f' },
@@ -3336,6 +3346,8 @@ const ACHIEVEMENTS = [
   { id: 'gen4', r: 3, c: null, stat: 'degree', n: 1, title: 'บัณฑิต', desc: 'เรียนจบปริญญาตรี' },
   { id: 'fis4', r: 4, c: null, stat: 'fish', n: 300, title: 'เจ้าแห่งท้องน้ำ', desc: 'ตกปลาได้ 300 ตัว' },
   { id: 'fis6', r: 5, c: null, stat: 'shark', n: 10, title: 'ราชาฉลาม', desc: 'ตกฉลามได้ 10 ตัว' },
+  { id: 'him1', r: 5, c: null, stat: 'himma', n: 1, title: 'ผู้พบหิมพานต์', desc: 'ตกปลาหิมพานต์ได้ 1 ชนิด' },
+  { id: 'him6', r: 7, c: null, stat: 'himma', n: 6, title: 'ผู้พิชิตหิมพานต์', desc: 'ตกปลาหิมพานต์ได้ครบ 6 ชนิด' },
   { id: 'fis7', r: 3, c: null, stat: 'fishdex', n: 15, title: 'นักสะสมปลา', desc: 'ตกปลาได้ครบ 15 ชนิด' },
   { id: 'fis8', r: 4, c: null, stat: 'epicfish', n: 5, title: 'ตำนานริมน้ำ', desc: 'ตกปลาระดับมหากาพย์ขึ้นไปได้ 5 ตัว' },
   { id: 'fis9', r: 5, c: null, stat: 'goldenfish', n: 1, title: 'ผู้ครอบครองปลาทองคำ', desc: 'ตกปลาทองคำได้' },
@@ -3541,6 +3553,6 @@ module.exports = { ADMINROOM, TOXIC, blocked, HAUNT, PASS, CRIMES, JAIL, GHOST, 
   LOOKS, SHIRTS, NPC_LINES, FOLK, MONTH_DAYS, MONTHS, monthIdx, dateAt, YEAR0, UTIL, POLICE_TEST, POLICE, HAPPY,
   W, H, TILES, UND, DIRT, AREAS, ROOMS, BUILDINGS, STATIONS, PROPS, TREES, GATES, CSTORE, STOCKS, STOCK, YARD, YARDS, yardZone, GHQ_ROOMS, GHQ_YARDS, GHQ_MAX, SPAWN, NB_SPAWN, LAKE_EDGE, RADIUS, SOLID,
   areaAt, roomAt, blocked, get DAY_MS() { return clkAt(Date.now())[0].ms; }, get TIME_OFF() { const [, x] = clkAt(Date.now()); return x - Date.now(); }, clockSwitchAt, setClockSwitch, CLK, hourAt, minsTo, dayAt, HOURS, isOpen, SHIFT,
-  RARITY, FISH_RARITY, FOLK_LV, FOLK_LVN, FOLK_REWARD, FISH_COL, CASINO, ARCADE, BAR, XMAS_END, RODS, ROD_ORDER, PETS, DOGQ, JOBGAMES, THIEFQ, COOK, FRAMES, waterPool, ITEMS, CATEGORIES, CROPS, RECIPES, FISH, BIG_FISH, CAREERS, LICENSES, DRIVING_TEST, JOB_COOLDOWN_MIN, OFFICE_TITLES, OFFICE_WAGE, RIDER, EVENTS,
+  RARITY, FISH_RARITY, RAREFISH, FOLK_LV, FOLK_LVN, FOLK_REWARD, FISH_COL, CASINO, ARCADE, BAR, XMAS_END, RODS, ROD_ORDER, PETS, DOGQ, JOBGAMES, THIEFQ, COOK, FRAMES, waterPool, ITEMS, CATEGORIES, CROPS, RECIPES, FISH, BIG_FISH, CAREERS, LICENSES, DRIVING_TEST, JOB_COOLDOWN_MIN, OFFICE_TITLES, OFFICE_WAGE, RIDER, EVENTS,
   VEHICLES, TOOLS, TOOL_PRICES, HOUSE_PRICES, HOUSE_RENT, HOME_TIERS, HOME_STYLES, HOME_LV, HOME_FLOORS, HOME_WALLS, FURNITURE, HOUSE_FLOORS, FLOOR_PRICE, HROOM, HOUSE_LV_SIZE, houseRect, floorRoom, BANK, DISEASES, TREATMENTS, NPC_NAMES, ACHIEVEMENTS,
 };
