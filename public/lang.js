@@ -23,10 +23,10 @@
     'ID 2–16 ตัว ใช้ A–Z, a–z, 0–9 และ _ - .': 'ID: 2–16 characters (A–Z, a–z, 0–9, _ - .)',
     'ID ของคุณ เช่น somchai99': 'Your ID, e.g. somchai99', 'PIN 4-8 หลัก': '4-8 digit PIN', 'ยืนยัน PIN อีกครั้ง': 'Type PIN again',
     'ตั้งชื่อตัวละคร (ไทย/อังกฤษ 2-16 ตัว)': 'Character name (2-16 letters)', 'แสดง/ซ่อน PIN': 'Show/hide PIN',
-    'พี่ฟ้า: น้องชื่ออะไรจ๊ะ?': 'Fah: What\'s your name, dear?', 'ย้อมผมที่ร้านทำผม เปลี่ยนชุดที่ร้านแฟชั่นได้ทีหลัง': 'You can dye your hair at the salon and change clothes at the fashion shop later',
+    'พี่ฟ้า: น้องชื่ออะไรจ๊ะ?': 'Fah: What\'s your name?', 'เล่นได้เลย ผูกบัญชีทีหลังในตั้งค่า': 'Play now, link an account later', 'ย้อมผมที่ร้านทำผม เปลี่ยนชุดที่ร้านแฟชั่นได้ทีหลัง': 'You can dye your hair at the salon and change clothes at the fashion shop later',
     'แตะเลือกงานแรก พี่ฟ้าพาไปสมัคร': 'Tap your first job, Fah will take you to apply', 'ยังว่างงาน': 'No job yet',
     'ยอมรับ': 'I accept', 'ข้อตกลง': 'Terms', 'นโยบายความเป็นส่วนตัว': 'Privacy policy', 'นโยบายเพชร': 'Gem policy', '📖 คู่มือ': '📖 Guide', 'คืนเงิน': 'Refunds', 'และ': 'and', 'หรือ': 'or',
-    'ผู้จัดทำ นาย วราวุฒิ สีเสือ': 'Made by Warawut Seesuea', 'ทะเบียนพาณิชย์เลขที่': 'Commercial registration no.', 'ติดตั้งมือถือ': 'Install on phone', 'ความเป็นส่วนตัว': 'Privacy', 'ขอความช่วยเหลือ': 'Get help', 'ลืม PIN': 'Forgot PIN', 'เข้าเกมไม่ได้': "Can't get in", 'หรือทักทีมงานในกลุ่ม Facebook': 'Or message the team in our Facebook group', 'ส่งให้ทีมงาน': 'Send to the team', 'ส่งแล้ว': 'Sent', 'ชาย': 'Boy', 'หญิง': 'Girl', 'ชื่อตัวละคร 2-16 ตัว': 'Character name, 2-16 letters', 'กำลังกลับบ้าน...': 'Going home...', 'กำลังพากลับบ้าน...': 'Taking you home...', 'ถึงบ้านแล้ว!': 'Home at last!', 'กำลังโหลด': 'Loading', 'ติดตั้งคอม': 'Install on PC', 'แชร์ลิงก์': 'Share link',
+    'ผู้จัดทำ นาย วราวุฒิ สีเสือ': 'Made by Warawut Seesuea', 'ทะเบียนพาณิชย์เลขที่': 'Commercial registration no.', 'ติดตั้งมือถือ': 'Install on phone', 'ความเป็นส่วนตัว': 'Privacy', 'ขอความช่วยเหลือ': 'Get help', 'ลืม PIN': 'Forgot PIN', 'เข้าเกมไม่ได้': "Can't get in", 'หรือทักทีมงานในกลุ่ม Facebook': 'Or ask in our Facebook group', 'ส่งให้ทีมงาน': 'Send to us', 'ส่งแล้ว': 'Sent', 'ชาย': 'Boy', 'หญิง': 'Girl', 'ชื่อตัวละคร 2-16 ตัว': 'Name, 2-16 letters', 'กำลังกลับบ้าน...': 'Going home...', 'กำลังพากลับบ้าน...': 'Taking you home...', 'ถึงบ้านแล้ว!': 'Home at last!', 'กำลังโหลด': 'Loading', 'ติดตั้งคอม': 'Install on PC', 'แชร์ลิงก์': 'Share link',
     'ใช้รูปนี้': 'Use this picture', 'ปรับรูปโปรไฟล์': 'Adjust profile picture', 'มีอัปเดตเกมใหม่': 'New game update', 'รีเฟรช': 'Refresh',
     // loading screen (23 Dec, game.js + loadscr.js)
     'กำลังเรียกรถเมล์สาย 99...': 'Calling bus line 99...', 'น้องแมวกำลังหาทางกลับบ้าน...': 'The cat is finding the way home...', 'กำลังเปิดไฟทั้งเมือง...': 'Turning on the town lights...', 'ชาวเมืองกำลังแต่งตัว...': 'The townsfolk are getting dressed...',
@@ -151,6 +151,7 @@
     [/^คำใบ้: (.+)$/s, (_, n) => 'Hint: ' + tr(n)], [/^บท (\d+): (.+)$/s, (_, c, n) => 'Ch ' + c + ': ' + tr(n)], [/^(.+) · รอบ (\d+)$/, (_, n, r) => tr(n) + ' · run ' + r],
     [/^🔥 คอมโบ (\d+) · เร็ว x2$/, '🔥 Combo $1 · speed x2'], [/^⚡ (\d+) · เร็ว x1\.5$/, '⚡ $1 · speed x1.5'], [/^💪 ตรงจังหวะ (\d+) ครั้งติด! เยี่ยมมาก$/, '💪 $1 on the beat in a row! Great'],
     [/^ซื้อ ?(\S*?)([฀-๿].*?) ?แล้ว(.*)$/, (_, i, n, r) => { const t = tr(n); return t === n ? _ : 'Bought ' + i + t + tr(r); }],
+    [/^"([^"]+)"$/, (_, a) => '"' + tr(a) + '"'],   // a name in quotes: "เพิ่มไปยังหน้าจอโฮม"
     // last: a text with a trailing ·, a quest name + its count (only when the name has English)
     [/^(.+?) ·$/, (_, a) => tr(a) + ' ·'], [/^(\D+?) (\d[\d,]*)( .*)?$/, (_, a, n, r) => { const t = tr(a); return t === a ? _ : t + ' ' + n + (r ? ' ' + tr(r.trim()) : ''); }],
   ];
@@ -192,7 +193,7 @@
   // page text: translate text and tips whenever the game changes the page
   const ATTR = ['placeholder', 'title', 'aria-label'];
   const doAttr = e => { for (const a of ATTR) { const v = e.getAttribute(a); if (v) { const t = a === 'title' && v === 'ปิด' ? 'Close' : tr(v); if (t !== v) e.setAttribute(a, t); } } };
-  const doText = n => { const v = n.nodeValue, t = tr(v); if (t !== v) n.nodeValue = t; };
+  const doText = n => { const v = n.nodeValue, t = v === 'ปิด' && n.parentElement?.closest('.howTo,.ppv,#lhBox') ? 'Close' : tr(v); if (t !== v) n.nodeValue = t; };
   const skip = e => e.closest('script,style,textarea,.nsText,[contenteditable="true"]');
   const doNode = n => {
     if (n.nodeType === 3) { if (!n.parentElement || !skip(n.parentElement)) doText(n); return; }

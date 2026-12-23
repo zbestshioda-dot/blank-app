@@ -53,7 +53,7 @@ function handle(m) {
       if ((creds?.tok || creds?.google) && !m.create) { try { localStorage.removeItem('lt_creds'); } catch { } creds = null; } loginBusy(false); loginShake(); promo.open(); lgErr(m.msg, m.why); $('#createErr').textContent = m.msg; wantLogin = false; break;
     case 'newchar':     // new ID: pick gender + first shirt once
       loginBusy(false); wantLogin = false; $('#loginForm').classList.add('hidden');
-      $('#createName').textContent = m.quick ? '🎮 เล่นเลย · ผูกบัญชีทีหลังได้ที่ ⚙️ ตั้งค่า' : 'ID: ' + m.name; $('#inCname').value = ''; introPlay(); break;
+      $('#createName').textContent = m.quick ? 'เล่นได้เลย ผูกบัญชีทีหลังในตั้งค่า' : 'ID: ' + m.name; $('#inCname').value = ''; introPlay(); break;
     case 'kicked': wantLogin = false; toast(m.msg, '⚠️', false); if (G) setTimeout(() => location.reload(), 2500); break;
     case 'init':
       try { localStorage.setItem('lt_been', 1); } catch { }   // (played on this device before: the login page shows the ID fields first, index.html)

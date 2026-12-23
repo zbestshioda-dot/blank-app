@@ -2405,7 +2405,7 @@ Object.assign(window.LT_EN, {
 "เกมนี้เล่นได้ที่เว็บทางการเท่านั้น":"This game is only playable on the official website",
 "👦 ชาย":"👦 Boy",
 "👧 หญิง":"👧 Girl",
-"สีเสื้อ":"Shirt color",
+"สีเสื้อ":"Shirt",
 "ดี":"Good",
 "ดีมาก":"Great",
 "หรู":"Fancy",
@@ -15965,7 +15965,7 @@ window.LT_RESET?.();
 Object.assign(window.LT_EN, {"🪪 ข้อมูล": "🪪 Info", "🛠️ อุปกรณ์": "🛠️ Gear", "ระดับอุปกรณ์ทุกชิ้น (สูงสุด +{}) · สีเทา = ยังอัปไม่ถึง · กด + เพื่อเดินไปอัปที่ร้านช่างเปี๊ยก": "Every tool's level (max +{0}) · grey = not reached yet · tap + to walk to Piak's tool shop"});
 Object.assign(window.LT_EN, {"ถิ่นของแก๊ง {}": "Turf of gang {0}"});
 Object.assign(window.LT_EN, {"งาน": "Jobs"});
-Object.assign(window.LT_EN, {"🎮 เล่นเลย · ผูกบัญชีทีหลังได้ที่ ⚙️ ตั้งค่า": "🎮 Play now · bind your account later in ⚙️ Settings", "⚠️ ยังไม่ได้ผูกบัญชี": "⚠️ Account not bound yet", "ตอนนี้ตัวละครอยู่แค่ในเครื่องนี้ ถ้าล้างข้อมูลเบราว์เซอร์หรือเปลี่ยนเครื่อง จะเข้าไม่ได้ · ตั้ง PIN เพื่อเข้าด้วย ID": "Right now this character lives only on this device. If you clear the browser or switch phones you can't get back in · set a PIN to log in with ID", "หรือผูก Google": "or link Google", "ตั้ง PIN 4-8 หลัก": "Set a 4-8 digit PIN", "🔑 ผูกด้วย PIN": "🔑 Bind with PIN", "PIN ต้องเป็นตัวเลข 4-8 หลัก": "PIN must be 4-8 digits", "⚠️ ยังไม่ได้ผูกบัญชี! ถ้าล้างเบราว์เซอร์หรือเปลี่ยนเครื่อง ตัวละครจะหาย · ไปที่ ⚙️ ตั้งค่า ตั้ง PIN หรือผูก Google": "⚠️ Account not bound! Clear the browser or switch phones and this character is gone · go to ⚙️ Settings to set a PIN or link Google", "จำไว้นะ: ID {} · PIN {}": "Remember: ID {0} · PIN {1}", "ผูกบัญชีแล้ว! เข้าเครื่องอื่นได้ด้วย ID \"{}\" + PIN ที่ตั้งไว้": "Account bound! Log in on any device with ID \"{0}\" + your PIN"});
+Object.assign(window.LT_EN, { "⚠️ ยังไม่ได้ผูกบัญชี": "⚠️ Account not bound yet", "ตอนนี้ตัวละครอยู่แค่ในเครื่องนี้ ถ้าล้างข้อมูลเบราว์เซอร์หรือเปลี่ยนเครื่อง จะเข้าไม่ได้ · ตั้ง PIN เพื่อเข้าด้วย ID": "Right now this character lives only on this device. If you clear the browser or switch phones you can't get back in · set a PIN to log in with ID", "หรือผูก Google": "or link Google", "ตั้ง PIN 4-8 หลัก": "Set a 4-8 digit PIN", "🔑 ผูกด้วย PIN": "🔑 Bind with PIN", "PIN ต้องเป็นตัวเลข 4-8 หลัก": "PIN must be 4-8 digits", "⚠️ ยังไม่ได้ผูกบัญชี! ถ้าล้างเบราว์เซอร์หรือเปลี่ยนเครื่อง ตัวละครจะหาย · ไปที่ ⚙️ ตั้งค่า ตั้ง PIN หรือผูก Google": "⚠️ Account not bound! Clear the browser or switch phones and this character is gone · go to ⚙️ Settings to set a PIN or link Google", "จำไว้นะ: ID {} · PIN {}": "Remember: ID {0} · PIN {1}", "ผูกบัญชีแล้ว! เข้าเครื่องอื่นได้ด้วย ID \"{}\" + PIN ที่ตั้งไว้": "Account bound! Log in on any device with ID \"{0}\" + your PIN"});
 Object.assign(window.LT_EN, {"Lv.{} · ขั้น {}": "Lv.{0} · Rank {1}", "📜 งานที่เคยทำ ({})": "📜 Jobs you have worked ({0})"});
 Object.assign(window.LT_EN, {"นอนพักบน{} (เดินเพื่อลุก) · ทุกเตียงใช้เวลาพักร่วมกัน นอนได้อีกใน {} วินาที": "Resting on {0} (walk to get up) · all beds share one rest timer, you can sleep again in {1} s", "😴 เพิ่งนอนไป ทุกเตียงใช้เวลาพักร่วมกัน · นอนได้อีกใน {} วินาที": "😴 You just slept. All beds share one rest timer · sleep again in {0} s"});
 Object.assign(window.LT_EN, {"เปิดรูปนี้ไม่ได้ (ไฟล์แบบ HEIC/RAW) · ลองแคปหน้าจอรูปนั้นแล้วเลือกรูปแคปแทน": "Can't open this photo (HEIC/RAW file) · take a screenshot of it and pick the screenshot instead", "· เบาะแส {}/{} · {}": " · clues {0}/{1} · {2}"});
@@ -16695,7 +16695,7 @@ Object.assign(window.LT_EN, {
   "เจ้าส้ม": "Som the cat",
   "นอนตักอุ่นใจ: หิวช้าลง 10%": "Lap warmer: get hungry 10% slower",
   "หน้าตา": "Face",
-  "สีผิว": "Skin tone",
+  "สีผิว": "Skin",
 "ทรงผม":"Hairstyle",
 "💇 ทรงผม (ทรงที่ซื้อแล้วเปลี่ยนกลับได้ฟรี · ใส่หมวก/ฮู้ดแล้วผมซ่อนใต้หมวก)":"💇 Hairstyle (styles you bought switch back free · hair tucks under hats and hoods)",
 "🎨 ย้อมสีผม":"🎨 Hair dye",

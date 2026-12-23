@@ -207,7 +207,7 @@ function loadTick() {   // (the people walking along the bar and the headline: l
   if (!LD.on) return;
   const now = performance.now(), el = (now - LD.t0) / 1000, all = ws && ws.readyState === 1 && G && me && atlasImg && chImg && PXI.map; if (!all) LD.all = 0; else if (!LD.all) { LD.all = now; LD.drew = 0; }
   // the last step: the first frames of a town are heavy (up to seconds on a phone). 100% = they are drawn and the phone keeps up again, so nothing freezes under a full bar (5 s at most)
-  const ready = LD.all && (LD.drew > 2 && now - LD.due < 60 || now - LD.all > 5000);
+  const ready = LD.all && (LD.drew > 3 || LD.drew > 2 && now - LD.due < 60 || now - LD.all > 5000);
   const steps = [['กำลังเรียกรถเมล์สาย 99...', ws && ws.readyState === 1, 1], ['น้องแมวกำลังหาทางกลับบ้าน...', !!G, 2], ['กำลังเปิดไฟทั้งเมือง...', !!atlasImg, 4], ['ชาวเมืองกำลังแต่งตัว...', !!chImg, 2], ['กำลังจัดของเข้าร้าน...', !!PXI.map, 1], ['กำลังปูถนนกลับบ้าน...', ready, 3]];
   const tot = steps.reduce((a, s) => a + s[2], 0), done = steps.reduce((a, s) => a + (s[1] ? s[2] : 0), 0), cur = steps.find(s => !s[1]), creep = cur ? Math.min(.9 * cur[2] / tot, el * .03) : 0;   // creep forward while waiting so it never looks stuck
   LD.shown = cur ? Math.max(LD.shown, LD.shown + (Math.min(.99, done / tot + creep) - LD.shown) * .45) : 1;   // the number counts up instead of jumping

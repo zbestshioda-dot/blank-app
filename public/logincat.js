@@ -22,8 +22,8 @@
       return { y, size: size * .92, sitX: right ? W - size * .62 : size * .62, min: 0, max: W, spots: [[0, W]], speed: 40 };
     }
     if (r) return { y: r.top - 6, size, sitX: r.right + size * .2, min: 0, max: W, spots: [[0, W]], speed: 40 };
-    const c = document.getElementById('createBox'), k = c?.offsetParent && H > W ? c.getBoundingClientRect() : null;   // the character maker on an upright phone: on its frame's left corner (the floor is behind "start")
-    return k ? { y: k.top - 6, size: 52, sitX: k.left + 8, min: 0, max: W, spots: [[0, W]], speed: 40 } : { y: H - 6, size, sitX: W - 60, min: 0, max: W, spots: [[0, W]], speed: 40 };
+    const c = document.getElementById('createBox'), k = c?.offsetParent && H > W ? c.getBoundingClientRect() : null;   // the character maker on an upright phone: on its frame's left corner (the floor is behind "start"); a phone on its side: close to the screen's edge, clear of that button
+    return k ? { y: k.top - 6, size: 52, sitX: k.left + 8, min: 0, max: W, spots: [[0, W]], speed: 40 } : { y: H - 6, size, sitX: W - (H > 520 ? 60 : size * .4), min: 0, max: W, spots: [[0, W]], speed: 40 };
   }
 
   // --- tiny state machine ----------------------------------------------------------------------------

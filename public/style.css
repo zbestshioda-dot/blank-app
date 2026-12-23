@@ -6550,6 +6550,7 @@ html body #createBox .cbStage .rot{position:absolute;top:62%;z-index:1}html body
   html body #createBox#createBox .cbStage{--mw:min(50vh,26vw);position:fixed;top:50%;left:auto;margin:0;transform:translate(calc(-100% - 58px),-50%)}
   html body #createBox.shake{animation-name:cbShake}   /* (not `transform`: it would carry the fixed mirror along) */
 }
+@media(min-aspect-ratio:6/5) and (max-width:1000px){html body #createBox #rotL{left:-4px}}   /* a phone on its side: the mirror stands at the edge, its arrow must not be cut off */
 body:has(#createBox:not(.hidden)) #lgTop #lhBtn{display:none}   /* (already in: "can't get in" would only cover the card) */
 @media(max-height:700px) and (max-width:860px){html body #createBox :is(.hint,#createName){display:none}html body #createBox .cbStage{--mw:92px}}   /* low phones: room for the choices */
 @media(max-height:520px) and (min-width:780px) and (orientation:landscape){   /* a phone on its side: the choices two by two */
