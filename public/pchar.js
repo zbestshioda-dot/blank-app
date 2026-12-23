@@ -18,7 +18,12 @@ function chSheet(g) {
   e.im.src = `assets/pchar/${g}.webp?v=${CH_V}`; return null;
 }
 // where a frame lives: { img, y } once its sheet is loaded, else null (and the sheet starts loading)
-function chSrc(frame) { const a = CH_ATLAS?.at[frame]; if (!a) return null; const im = chSheet(a[0]); return im ? { img: im, y: a[1] * CH_ATLAS.h } : null; }
+// 🖼️ people in windows (shop, wardrobe, Life Book, contacts) only stand and look at you: while chStill(…) paints, an outfit nobody near you wears comes from its
+// one-picture sheet pchar/s/ (11 KB, 1/16 of the memory; tools/cut_book.py) instead of the whole walking sheet
+let CH_STILL = 0; const chStill = fn => { CH_STILL++; try { return fn(); } finally { CH_STILL--; } };
+function chSrc(frame) { const a = CH_ATLAS?.at[frame]; if (!a) return null;
+  if (CH_STILL && frame.endsWith(':down0') && a[0] !== 'f' && !chSheets[a[0]]?.ok && CH_ATLAS.nwS.has(a[0])) { const im = chSheet('s/' + a[0]); return im ? { img: im, y: 0 } : null; }
+  const im = chSheet(a[0]); return im ? { img: im, y: a[1] * CH_ATLAS.h } : null; }
 function chBoot() { if (chImg || !chSheets._base?.ok || !chSheets.f?.ok) return; chImg = chSheets._base.im; chWait.splice(0).forEach(f => f()); }
 const CH_FR = ['down0','down1','down2','up0','up1','left0','left1','left2']; CH_FR.push(...CH_FR.map(f => 'r' + f));   // 🙌 r… = arms raised (carrying on the head)
 fetch(`assets/pchar/index.json?v=${CH_V}`).then(r => r.json()).then(j => { ['barista','sharkhood','cyber317','vampire','sakurasam','dragonemp','skater','denim','bball','kstreet','rockstar','harajuku','elf','viking','witch','starmage','windgod','darkknight','mchef','fireman','flightatt','captain','idol','astronaut','duckhood','froghood','capyhood','penghood','foxhood','unihood','hanbok','autumnkim','pirate','pharaoh','gala','royalking'].forEach(id => ['', 'f'].forEach(pf => CH_FR.forEach((fn, ri) => { j.at[`${pf}${id}:${fn}`] = [pf + id, ri]; }))); CH_ATLAS = { ...j, rows: j.at, canvas: [j.w, j.h], nwS: new Set(j.nw || []) }; chSheet('_base'); chSheet('f'); });

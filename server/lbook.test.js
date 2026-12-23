@@ -21,4 +21,9 @@ assert.deepStrictEqual(L.claim(b, 'fish', d, 80), { gems: Math.ceil(L.REWARD.fis
 const e = { egg: { x: { e1: 1 } }, eggs: { e2: 1 }, endings: { a: {}, b: {} }, tome: new Array(12).fill({}) };
 assert.deepStrictEqual([C(e).egg, C(e).end, C(e).tome], [[2, 2], [2, 2], [10, 10]]);
 assert.strictEqual(L.claim(e, 'end', d, 1).gems, L.REWARD.end);
+// the book on screen (public/lbook.js): it writes the same gem prizes, and has a light picture of every fish and outfit
+{ const fs = require('fs'), D = require('./data'), dir = __dirname + '/../public/', src = fs.readFileSync(dir + 'lbook.js', 'utf8'), has = f => fs.existsSync(dir + f + '.webp');
+  assert.deepStrictEqual(eval(`(${/LB_GEMS = (\{[^}]*\})/.exec(src)[1]})`), L.REWARD, 'LB_GEMS in public/lbook.js = REWARD');
+  const no = [...new Set(Object.values(D.ITEMS).filter(it => it.kind === 'fish' && it.spr?.startsWith('fish_')).map(it => 'assets/fish/s/' + it.spr.slice(5))), ...fs.readdirSync(dir + 'assets/pchar').filter(f => f.endsWith('.webp') && !/^(hair|face|rider)/.test(f)).map(f => 'assets/pchar/s/' + f.slice(0, -5))].filter(f => !has(f));
+  assert.deepStrictEqual(no, [], 'no small picture: run python3 tools/cut_book.py'); }
 console.log('ok lbook');

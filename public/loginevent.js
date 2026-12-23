@@ -132,6 +132,8 @@ const FN = {
   openEggBook() { send({ t: 'eggbook' }); openPanel({ kind: 'eggbook' }); },
   openLBook() { send({ t: 'eggbook' }); send({ t: 'ms', a: 'view' }); lbHoldT = 0; openPanel({ kind: 'lbook', pg: 0, cov: 1 }); lbHoldT = performance.now() + 1600; FX.play('book'); },
   lbTurn(m) { lbTurn(+m.pg || 0); },
+  lbGo(m) { lbGo(m.k); },
+  lbSee(m) { lbSee(m.k); },
   lbClose() { closePanel(); },
   openMemLock() { mlPick = []; MEMLOCK = null; openPanel({ kind: 'memlock' }); send({ t: 'memlock', op: 'start' }); },
   mlTap(m) { if (mlPick.length < 4) { mlPick.push(+m.i); refreshPanel(true); } },

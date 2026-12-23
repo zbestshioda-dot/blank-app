@@ -1,7 +1,7 @@
 """Big pictures of every fish (public/assets/fish/<sprite>.webp) for the places that show ONE fish large: the share card and the catch pop-up.
 The atlas only holds them 64 px wide (32 on phones): blown up they fell apart (user 22 Dec). Cut from the same drawings the atlas ones came from;
 which drawing is which fish is found by comparing each one with its atlas sprite, so names can't be mixed up.
-    python3 tools/cut_fishbig.py      (new fish: add its sheet to HAS; then bump the ?v= in fishBig, public/fishart.js)
+    python3 tools/cut_fishbig.py      (new fish: add its sheet to HAS; then bump the ?v= in fishBig, public/fishart.js, and run tools/cut_book.py)
 """
 import json, os
 from multiprocessing import Pool

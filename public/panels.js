@@ -309,8 +309,8 @@ const fbInfo = new Map();   // 📘 lifebook profile cards by post id
 const DETX = new Set();   // 🕵️ suspects crossed out on the case board (this device only)
 const drawOfCv = c => whenChars(function draw() {   // an outfit preview canvas (data-of = outfit id, data-og = gender)
     const sh = OUTFIT_SHEET[c.dataset.of], fs = sh && (c.dataset.og || me.gender) === 'f' && CH_ATLAS.rows[`f${sh}:down0`] !== undefined ? 'f' + sh : sh;
-    if (fs && !chSrc(fs + ':down0')) { if (c.isConnected) setTimeout(draw, 300); return; }   // its outfit sheet is still loading: draw it once it is there
-    const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); drawCharTo(g, { g: c.dataset.og || me.gender, lk: c.dataset.bald ? { hs: 'bald' } : c.dataset.og ? {} : me.look || {}, of: c.dataset.of }, 36, 92, 86 / CH_REF, 'front', 0);
+    if (fs && !chStill(() => chSrc(fs + ':down0'))) { if (c.isConnected) setTimeout(draw, 200); return; }   // its outfit picture is still loading: draw it once it is there
+    const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); chStill(() => drawCharTo(g, { g: c.dataset.og || me.gender, lk: c.dataset.bald ? { hs: 'bald' } : c.dataset.og ? {} : me.look || {}, of: c.dataset.of }, 36, 92, 86 / CH_REF, 'front', 0));
   });
 function stallPreview(root) {
   const item = root.querySelector('#stItem'), qty = root.querySelector('#stQty');
@@ -373,7 +373,6 @@ function bindPanel(root) {
   // 🏷️ classes instead of CSS :has() inside menus (each :has rule made every menu redraw re-check the whole list: ~25% of the layout time)
   root.querySelectorAll('.item').forEach(it => { if (it.querySelector(':scope>button:disabled')) it.classList.add('itDis'); });
   root.querySelectorAll('.em .fspr').forEach(c => c.closest('.em').classList.add('emSpr'));
-  root.querySelectorAll('.lbRow .lbBar').forEach(b => b.closest('.lbRow').classList.add('hasBar'));
   root.querySelectorAll('.list').forEach(l => { if (l.querySelector(':scope>.item')) l.classList.add('hasItem'); });
   root.querySelectorAll('.bagSlots').forEach(b => { if (b.querySelector(':scope>.bagEmpty')) b.classList.add('bsEmpty'); });
   root.querySelectorAll('.bagG').forEach(b => { if (b.querySelector('.bagEmpty')) b.classList.add('bgEmpty'); });
@@ -404,9 +403,9 @@ function bindPanel(root) {
     c.style.cursor = 'pointer'; c.onclick = e => { if (!e.target.closest('[data-m],canvas[data-try],[data-trycar],canvas[data-tryfurn]')) bs[0].click(); };   // (not the picture: that one only tries it on. It used to ask to buy as well, and a second tap to stop trying bought it)
   });
   // 💸 pricey buttons (10,000 LC+ or 💎50+; 💎 is a pixel-icon span, read its aria-label) need a second tap: a tap at the end of a scroll bought a 250,000 LC outfit by mistake
-  const bigCost = b => { if (b.dataset.sure || /"fn":"sv/.test(b.dataset.m || '')) return 0;   /* 🛍️ shop view: the shelf opens the closer look, the closer look is the second tap */ if (/"t":"vpaint"/.test(b.dataset.m || '')) return 1;   /* 🎨 car paint: 1,500 LC a tap, players tapped through colours and lost all their cash (bug report 14 Dec) → tap twice */ const t = [...b.childNodes].map(n => n.nodeType === 3 ? n.nodeValue : n.getAttribute?.('aria-label') || n.textContent).join(''); if (/ขาย|ถอน|รับ|ฝาก/.test(t)) return 0; const mm = /([\d,]+)\s?LC/.exec(t), mg = /💎\s?([\d,]+)/.exec(t); return mm && +mm[1].replace(/,/g, '') >= 10000 || mg && +mg[1].replace(/,/g, '') >= 50; };
+  const bigCost = b => { if (b.dataset.sure || /"fn":"(sv|lb)/.test(b.dataset.m || '')) return 0;   /* 🛍️ shop view: the shelf opens the closer look, the closer look is the second tap */ if (/"t":"vpaint"/.test(b.dataset.m || '')) return 1;   /* 🎨 car paint: 1,500 LC a tap, players tapped through colours and lost all their cash (bug report 14 Dec) → tap twice */ const t = [...b.childNodes].map(n => n.nodeType === 3 ? n.nodeValue : n.getAttribute?.('aria-label') || n.textContent).join(''); if (/ขาย|ถอน|รับ|ฝาก/.test(t)) return 0; const mm = /([\d,]+)\s?LC/.exec(t), mg = /💎\s?([\d,]+)/.exec(t); return mm && +mm[1].replace(/,/g, '') >= 10000 || mg && +mg[1].replace(/,/g, '') >= 50; };
   // 💎 any buy paid with gems asks first (user-set 12 Dec): popup with the price + item name, then sends
-  const gemCost = b => { if (/"fn":"sv/.test(b.dataset.m || '')) return 0; const t = [...b.childNodes].map(n => n.nodeType === 3 ? n.nodeValue : /\/gem\.webp/.test(n.src || '') ? '💎' : n.getAttribute?.('aria-label') || n.alt || n.textContent).join(''); if (/ขาย|ถอน|รับ|ฝาก|เติม|\+\s?💎/.test(t)) return 0; const mg = /💎\s?([\d,]+)|([\d,]+)\s?💎/.exec(t); return mg ? +(mg[1] || mg[2]).replace(/,/g, '') : 0; };
+  const gemCost = b => { if (/"fn":"(sv|lb)/.test(b.dataset.m || '')) return 0; const t = [...b.childNodes].map(n => n.nodeType === 3 ? n.nodeValue : /\/gem\.webp/.test(n.src || '') ? '💎' : n.getAttribute?.('aria-label') || n.alt || n.textContent).join(''); if (/ขาย|ถอน|รับ|ฝาก|เติม|\+\s?💎/.test(t)) return 0; const mg = /💎\s?([\d,]+)|([\d,]+)\s?💎/.exec(t); return mg ? +(mg[1] || mg[2]).replace(/,/g, '') : 0; };
   const gemName = b => { const c = b.closest('.item, .look, .fcard, .row, .itemRow, .svCard, .svK, li'); const n = c?.querySelector('b, small, .nm'); return n && !n.contains(b) ? n.textContent.trim().slice(0, 40) : ''; };
   root.querySelectorAll('[data-m]').forEach(b => { if (armed && armed.m === b.dataset.m && Date.now() < armed.until) { b.dataset.lbl = b.innerHTML; b.innerHTML = '✅ แตะอีกครั้งเพื่อซื้อ'; } });
   root.querySelectorAll('[data-m]').forEach(b => b.onclick = () => {
@@ -463,7 +462,7 @@ function bindPanel(root) {
     if (cat === 'face') { g.clearRect(0, 0, c.width, c.height); drawCharTo(g, { g: me.gender, lk }, 36, 128, 118 / CH_REF, 'front', 0); }   // 😊 faces: the whole head, up close (sized for the new big-head body)
     else drawCharTo(g, { g: me.gender, lk }, 36, 92, 86 / CH_REF, 'front', 0);
   });
-  bindSpr(root);
+  bindSpr(root); lbBind(root);
   root.querySelectorAll('[data-pet]').forEach(c => { const draw = () => { if (!PET_AT || !petGet()) return setTimeout(draw, 300); drawPetIcon(c, c.dataset.pet); }; draw(); });
   if (root.querySelector('canvas[data-pp]')) ppStart();
   root.querySelectorAll('[data-wing]').forEach(wingShow);
@@ -475,8 +474,8 @@ function bindPanel(root) {
   root.querySelectorAll('[data-rkch]').forEach(c => whenChars(function draw() {   // 🏆 podium: a top player's own look
     let p; try { p = JSON.parse(c.dataset.rkch); } catch { return; }
     const sh = OUTFIT_SHEET[p.of], fs = sh && p.g === 'f' && CH_ATLAS.rows[`f${sh}:down0`] !== undefined ? 'f' + sh : sh;
-    if (fs && !chSrc(fs + ':down0')) { if (c.isConnected) setTimeout(draw, 300); return; }
-    const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); drawCharTo(g, { g: p.g, lk: p.lk || {}, of: p.of }, 36, 92, 86 / CH_REF, 'front', 0);
+    if (fs && !chStill(() => chSrc(fs + ':down0'))) { if (c.isConnected) setTimeout(draw, 200); return; }
+    const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); chStill(() => drawCharTo(g, { g: p.g, lk: p.lk || {}, of: p.of }, 36, 92, 86 / CH_REF, 'front', 0));
   }));
   root.querySelectorAll('[data-trycar],canvas[data-tryfurn]').forEach(c => { c.style.cursor = 'pointer'; c.onclick = () => tryXToggle(c.dataset.trycar ? { car: c.dataset.trycar, hue: +c.dataset.hue || 0 } : { furn: c.dataset.tryfurn }, c, root); });   // 🚗🛋️ tap to preview
   root.querySelectorAll('canvas[data-try]').forEach(c => { c.style.cursor = 'pointer'; c.onclick = () => tryOnToggle(c.dataset.try, root); });   // 👗 tap an outfit to try it on your own character
