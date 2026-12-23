@@ -92,6 +92,37 @@ T('every place, picture and free gift is real; every goal is on some sign', () =
   for (const k of NX.GIFTS) assert.ok(D.FURNITURE[k] && D.FURNITURE[k].price <= 1000 && !D.FURNITURE[k].gem, k);
   const a = P({ furniture: ['xocactus'] }); assert.equal(NX.gift(a), ''); NX.start(a, C(a)); assert.equal(NX.gift(a), 'cactus'); assert.equal(NX.gift(a), '', 'one free piece only');
 });
+// does the first sign there is, on the given day; returns what the server is told
+const one = (a, day) => { const i = a.nx.o.findIndex(Boolean), id = a.nx.o[i]; NX.pick(a, i, C(a)); const r = NX.ev(a, NX.GOALS[id].ev, 9, () => C(a), day); if (id === 'job') a.career = 'chef'; if (id === 'egg') a.nb.egg.n = 'x'; return r; };
+T('🎁 five goals light five lamps = one gift box a day; the lamps stay lit overnight', () => {
+  const a = P(); NX.start(a, C(a)); const lit = () => NX.view(a, 'd1').b; assert.equal(lit(), 0); assert.equal(NX.view(a, 'd1').bx, 0);
+  for (let i = 1; i <= 4; i++) { assert.equal(one(a, 'd1').box, 0); assert.equal(lit(), i); }
+  assert.equal(one(a, 'd1').box, 1); assert.equal(lit(), -1, 'no lamps on the day of a box'); assert.equal(NX.view(a, 'd1').bx.length, 3);
+  for (let i = 0; i < 7; i++) assert.equal(one(a, 'd1').box, 0, 'one box a day'); assert.equal(a.nx.bx, 1); assert.equal(NX.view(a, 'd2').b, 0, 'tomorrow: five new lamps');
+  for (let i = 0; i < 3; i++) one(a, 'd2'); assert.equal(NX.view(a, 'd3').b, 3, 'three from yesterday still burn'); assert.equal(one(a, 'd3').box, 0); assert.equal(one(a, 'd3').box, 1); assert.equal(a.nx.bx, 2, 'a box not opened is never lost');
+});
+T('🎁 the box: one of three gifts, once; anything else gives nothing', () => {
+  for (const [i, want] of [[0, { lc: NX.BOX.lc }], [2, { gem: NX.BOX.gem }]]) { const a = P(); NX.start(a, C(a)); assert.equal(NX.open(a, i), null, 'no box yet'); for (let k = 0; k < 5; k++) one(a, 'd1'); assert.deepEqual(NX.open(a, i), want); assert.equal(NX.open(a, i), null, 'only once'); assert.equal(NX.view(a, 'd1').bx, 0); }
+  const a = P(); NX.start(a, C(a)); for (let k = 0; k < 5; k++) one(a, 'd1'); const f = NX.view(a, 'd1').bx[1];
+  for (const i of [-1, 3, 1.5, NaN, '1', null, undefined, '__proto__']) assert.equal(NX.open(a, i), null, 'bad gift: ' + i);
+  const b = P({ nx: JSON.parse(JSON.stringify(a.nx)) }); assert.equal(NX.view(b, 'd9').bx[1], f, 'the same piece after coming back');
+  assert.deepEqual(NX.open(b, 1), { furn: f }); assert.deepEqual(b.nx.bp, [0, 1, 0]); assert.ok(!('bx' in b.nx) && !('bk' in b.nx));
+  assert.equal(NX.open(P(), 0), null, 'older players');
+  for (let r = 0; r < 40; r++) { const c = P(); NX.start(c, C(c)); for (let k = 0; k < 10; k++) one(c, k < 5 ? 'd1' : 'd2'); assert.equal(c.nx.bx, 2); const p = c.nx.bk; NX.open(c, r % 3); assert.equal(c.nx.bx, 1); assert.ok(NX.DECO.includes(c.nx.bk) && c.nx.bk !== p, 'the second box shows another piece'); }
+});
+T('🎁 the home piece: real, 1,500 LC or less, not owned yet, the best five first', () => {
+  for (const k of [...NX.DECO, ...NX.AGAIN]) { const f = D.FURNITURE[k]; assert.ok(f && f.price > 0 && f.price <= 1500 && !f.gem && !f.gift && !f.craft && !f.dgc && !D.AUC_LOTS.includes(k), k); assert.ok(!/\p{Extended_Pictographic}/u.test(f.name), 'a clean name: ' + f.name); }
+  for (const k of NX.AGAIN) assert.ok(D.FURNITURE[k].multi, k); assert.equal(new Set(NX.DECO).size, NX.DECO.length);
+  const a = P({ furniture: ['xgnome', 'xfan#2'], keep: ['xblanket'] }); NX.start(a, C(a)); for (let r = 0; r < 1; r += .05) assert.ok(['xcoatrack', 'xmagrack', 'xbarstool', 'gtulips', 'xdlamp'].includes(NX.piece(a, () => r)));
+  a.nx.bp = [1, 0, 0]; assert.equal(NX.piece(a, () => .999), NX.DECO.at(-1)); a.furniture = [...NX.DECO]; for (let r = 0; r < 1; r += .1) assert.ok(NX.AGAIN.includes(NX.piece(a, () => r)), 'owns them all');
+});
+T('🎁 only the first box opens by itself; never for ข้าม, when switched off or when the town is tired of it', () => {
+  const mk = (q, day = 'd1') => { const a = P(); NX.start(a, C(a), q); for (let k = 0; k < 5; k++) one(a, day); return a; };
+  const a = mk(); assert.equal(NX.boxAuto(a), true); assert.equal(NX.boxAuto(a, true), false); NX.setOff(a, 1); assert.equal(NX.boxAuto(a), false); assert.equal(a.nx.bx, 1, 'it waits'); NX.setOff(a, 0);
+  a.nx.x = NX.MAX_X; assert.equal(NX.boxAuto(a), false, 'closed two pop-ups: no more of them'); a.nx.x = 0;
+  NX.open(a, 0); assert.equal(NX.boxAuto(a), false); for (let k = 0; k < 5; k++) one(a, 'd2'); assert.equal(a.nx.bx, 1); assert.equal(NX.boxAuto(a), false, 'the second one waits in the bar'); assert.equal(NX.boxAuto(mk(true)), false); assert.equal(NX.boxAuto(P()), false);
+  const s = NX.stats([a, mk(), P()]); assert.deepEqual([s.box, s.wait], [[1, 0, 0], 2]);
+});
 T('saved and loaded again: same signs, same progress', () => {
   const a = P(); NX.start(a, C(a)); NX.pick(a, 0, C(a)); go(a, 'q.fish'); const b = P({ nx: JSON.parse(JSON.stringify(a.nx)) });
   assert.deepEqual(NX.view(b, 'd1'), NX.view(a, 'd1')); assert.equal(go(b, 'q.fish').done, 1);

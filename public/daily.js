@@ -684,6 +684,7 @@ function asExtra(S) {
 const asNext = (N, bar) => `<div class="secT">🪧 ป้าย 3 ทางของผู้เล่นใหม่: ${N.n} คน</div>${bar('เลือกป้ายเองอย่างน้อย 1 ครั้ง', N.pick, N.n, '#8fb3ff')}${bar('ทำเสร็จอย่างน้อย 1 อย่าง', N.one, N.n, '#7fd38a')}${bar('ทำเสร็จครบ 4 อย่าง', N.four, N.n, '#ffd34d')}${bar('ปิดป้ายในตั้งค่า', N.off, N.n, '#e58f8f')}
     <div class="sub">ป้ายขึ้นเอง <b>${N.pop}</b> ครั้ง · กด ✕ <b>${N.x}</b> · ปล่อยให้พับเอง <b>${N.idle}</b> (กด ✕ เกินครึ่ง = เลิกขึ้นเองทั้งเมือง)</div>
     <div class="sub">เลือกทาง: ใกล้สุด <b>${N.lanes[0]}</b> · เงินเยอะสุด <b>${N.lanes[1]}</b> · ของใหม่ <b>${N.lanes[2]}</b></div>
+    ${N.box[0] + N.box[1] + N.box[2] + N.wait ? `<div class="sub">🎁 กล่องของขวัญที่เปิดแล้ว: เงิน <b>${N.box[0]}</b> · ของแต่งบ้าน <b>${N.box[1]}</b> · เพชร <b>${N.box[2]}</b> · ยังไม่เปิด <b>${N.wait}</b></div>` : ''}
     ${N.top.length ? `<div class="sub">ทำเสร็จบ่อยสุด: ${N.top.map(([t, n]) => `${esc(t)} <b>${n}</b>`).join(' · ')}</div>` : ''}`;
 // 🎰 casino panels: the cashier (rules + today's tally) and four games. Results come from the server; the client only animates.
 let czBetV = 100, czLast = {}, czAnim = 0;

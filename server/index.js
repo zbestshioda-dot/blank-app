@@ -3031,7 +3031,14 @@ function nxEv(a, key, n = 1) {
   const r = NX.ev(a, key, n, () => nxCtx(a), dayKey()); if (!r) return;
   markMe(a); if (!r.done) return;
   if (r.pay) { ledSweep(a); credit(a, r.pay); ledSweep(a, '🪧 ป้าย 3 ทาง'); }
-  send(a, { t: 'next', done: NX.GOALS[r.id].t, pay: r.pay, pop: NX.auto(a, nxStop()) ? 1 : 0 });
+  const quiet = nxStop(); send(a, { t: 'next', done: NX.GOALS[r.id].t, pay: r.pay, pop: !r.box && NX.auto(a, quiet) ? 1 : 0, b: r.b, box: !r.box ? 0 : NX.boxAuto(a, quiet) ? 2 : 1 });   // box 2: opens by itself
+}
+function nxOpen(a, i) {   // 🎁 the box of five goals: one of the three gifts
+  const r = NX.open(a, i); if (!r) return; const f = D.FURNITURE[r.furn], home = a.hown ? 'furniture' : 'keep';
+  if (r.lc) { ledSweep(a); credit(a, r.lc); ledSweep(a, '🎁 กล่องครบ 5 ทาง'); }
+  if (r.gem) a.gems = (a.gems || 0) + r.gem;
+  if (f) { let k = r.furn; for (let n = 2; furnOf(a).includes(k); n++) k = r.furn + '#' + n; a[home] = [...(a[home] || []), k]; wdAt = 0; toast(a, `ได้ ${f.icon}${f.name} ฟรี 1 ชิ้น อยู่ในคลังบ้านแล้ว`, '🎁'); }
+  markMe(a);
 }
 function nxMsg(a, m) {
   if (!a.nx || !cd(a, 'nx' + String(m.op).slice(0, 5), 120, true)) return;
@@ -3041,6 +3048,7 @@ function nxMsg(a, m) {
     if (f) { a.furniture = [...(a.furniture || []), k]; wdAt = 0; toast(a, `ได้ ${f.icon}${f.name} ฟรี 1 ชิ้น อยู่ในคลังบ้านแล้ว`, '🎁'); }
     return send(a, { t: 'next', go: id });
   }
+  if (m.op === 'box') return nxOpen(a, Math.trunc(+m.i));
   if (m.op === 'shown') NX.shown(a, nxStop()); else if (m.op === 'x' || m.op === 'idle') NX.closed(a, m.op); else if (m.op === 'off') NX.setOff(a, m.on ? 0 : 1); else return;
   markMe(a);
 }

@@ -4,13 +4,18 @@
 // a.nx = { g goal picked ('' = none yet), p its progress, o [near, cash, new] ids on the signs, l goal done last, k goals done,
 //   sh / dn times each goal was offered / done, d + n today's paid goals, ln picks per lane,
 //   pop / x / idle = signs that came up by themselves / closed with ✕ / left to fold, up = up right now,
-//   q came in through ข้าม or was here before the update (signs never pop), off switched off in ⚙️, gf free piece given }
+//   q came in through ข้าม or was here before the update (signs never pop), off switched off in ⚙️, gf free piece given,
+//   b lamps lit (0-4, they stay lit overnight), bd day of the last gift box, bx boxes not opened yet, bk the home piece in it, bp opened: [LC, piece, gems] }
 const LANES = ['near', 'cash', 'new'];
 const PAY = [50, 100, 75];                     // LC per lane: about 25 a minute (2, 4, 3 minutes), on top of what the thing itself pays
 const PAID_A_DAY = 10;                         // later goals of the day still count, without the bonus
 const POPS = 4, MAX_X = 2;                     // signs come up by themselves for the first 4 goals only; two ✕ = never again for this player
 const TOWN = { pops: 50, share: .5 };          // closed with ✕ more than half the time, town-wide: they stop popping for everyone
 const GIFTS = ['xocactus', 'cactus', 'xopot', 'rugr'];   // "decorate your home" comes with a free piece: the first one not owned yet
+// 🎁 five goals light five lamps = a gift box, one a day at most. Pick 1 of 3: LC, the home piece shown (up to 1,500 LC in the shop), gems
+const BOX = { need: 5, lc: 500, gem: 2 };
+const DECO = ['xgnome', 'xcoatrack', 'xmagrack', 'xfan', 'xblanket', 'xbarstool', 'gtulips', 'xdlamp', 'xwclock', 'lplant', 'groses', 'xobowl', 'rugb', 'gmailbox', 'lfern', 'rmat', 'kshelf', 'gfbox', 'wmirror', 'xyoga', 'gplanter', 'xdishrack'];
+const AGAIN = ['gtulips', 'groses', 'gfbox', 'gplanter'];   // owned them all: garden pieces you can have many of
 const PIERS = ['pier_l1', 'pier_l2', 'pier_p', 'pier_s1', 'pier_s2'];
 
 // ic: one of the game's pixel icons (assets/icons.json) or a picture · ev: what counts · m: minutes, about · n: how many · at: places (station ids, the nearest one is used) · can(a, c): doable right now
@@ -80,9 +85,28 @@ function ev(a, key, n, c, day) {
   if (x.d !== day) { x.d = day; x.n = 0; }
   const pay = x.n < PAID_A_DAY ? PAY[lane] : 0; x.n++;
   x.dn[id] = (x.dn[id] || 0) + 1; x.k++; x.l = id;
-  offer(a, c());
-  return { id, done: 1, pay, k: x.k };
+  const box = lamp(a, day); offer(a, c());
+  return { id, done: 1, pay, k: x.k, box, b: box ? BOX.need : x.bd === day ? -1 : x.b };
 }
+// one more lamp. The fifth = a box (1); no lamps on the day of a box: the next one is for tomorrow
+function lamp(a, day) {
+  const x = a.nx; if (x.bd === day) return 0;
+  x.b = (x.b || 0) + 1; if (x.b < BOX.need) return 0;
+  x.b = 0; x.bd = day; x.bx = (x.bx || 0) + 1; if (!x.bk) x.bk = piece(a); return 1;
+}
+const base = k => String(k).split('#')[0];
+// a piece not owned yet; the very first box shows one of the best five
+function piece(a, rnd = Math.random) {
+  const own = new Set([...(a.furniture || []), ...(a.keep || [])].map(base)), L = DECO.filter(k => !own.has(k)), from = !L.length ? AGAIN : a.nx.bp ? L : L.slice(0, 5);
+  return from[Math.floor(rnd() * from.length)];
+}
+// the player took gift i (0 LC, 1 the piece, 2 gems). null = no box, or no such gift
+function open(a, i) {
+  const x = a.nx; if (!x?.bx || ![0, 1, 2].includes(i)) return null;
+  const f = x.bk; x.bx--; x.bp = x.bp || [0, 0, 0]; x.bp[i]++; delete x.bk; if (x.bx) x.bk = piece({ ...a, keep: [...(a.keep || []), f] }); else delete x.bx;   // (two waiting: the next one shows another piece)
+  return i === 0 ? { lc: BOX.lc } : i === 1 ? { furn: f } : { gem: BOX.gem };
+}
+const boxAuto = (a, townQuiet) => { const x = a.nx; return !!x?.bx && !x.bp && !x.off && !x.q && !townQuiet && x.x < MAX_X; };   // only the first one ever opens by itself, later ones wait in the bar
 // may the signs come up by themselves now?
 const auto = (a, townQuiet) => { const x = a.nx; return !!x && !x.off && !x.q && !townQuiet && x.pop < POPS && x.x < MAX_X; };
 const shown = (a, townQuiet) => { if (!auto(a, townQuiet) || a.nx.up) return false; a.nx.pop++; a.nx.up = 1; return true; };
@@ -95,15 +119,15 @@ function view(a, day, place = k => k) {
   const x = a.nx; if (!x) return null;
   const paid = x.d === day ? x.n : 0;
   const card = (id, i) => { const g = GOALS[id]; return g ? { id, i, t: g.t, h: g.h, ic: g.ic, n: need(id), m: g.m, r: paid < PAID_A_DAY ? PAY[i] : 0, at: (g.at || []).map(place), old: i === 2 && x.dn[id] ? 1 : 0 } : null; };
-  return { g: x.g, p: x.p, k: x.k, off: x.off ? 1 : 0, q: x.q ? 1 : 0, o: x.o.map(card).filter(Boolean) };
+  return { g: x.g, p: x.p, k: x.k, off: x.off ? 1 : 0, q: x.q ? 1 : 0, o: x.o.map(card).filter(Boolean), b: x.bd === day ? -1 : x.b || 0, bn: BOX.need, bx: x.bx ? [BOX.lc, x.bk, BOX.gem] : 0 };   // b: -1 = today's box is out
 }
 // 📊 God page + the town-wide stop
 function stats(list) {
   const L = list.filter(a => a.nx), sum = f => L.reduce((s, a) => s + (f(a.nx) || 0), 0), has = f => L.filter(a => f(a.nx)).length;
   const done = {}; for (const a of L) for (const [k, v] of Object.entries(a.nx.dn || {})) done[k] = (done[k] || 0) + v;
   return { n: L.length, pick: has(x => x.ln[0] + x.ln[1] + x.ln[2] > 0), one: has(x => x.k >= 1), four: has(x => x.k >= 4), off: has(x => x.off),
-    pop: sum(x => x.pop), x: sum(x => x.x), idle: sum(x => x.idle), lanes: [0, 1, 2].map(i => sum(x => x.ln[i])),
+    pop: sum(x => x.pop), x: sum(x => x.x), idle: sum(x => x.idle), lanes: [0, 1, 2].map(i => sum(x => x.ln[i])), box: [0, 1, 2].map(i => sum(x => x.bp?.[i])), wait: sum(x => x.bx),
     top: Object.entries(done).filter(([k]) => GOALS[k]).sort((p, q) => q[1] - p[1]).slice(0, 6).map(([k, v]) => [GOALS[k].t, v]) };
 }
 const tooMany = s => s.pop >= TOWN.pops && s.x / s.pop > TOWN.share;
-module.exports = { LANES, PAY, PAID_A_DAY, POPS, MAX_X, TOWN, GIFTS, GOALS, CASH, NEW, NEAR, need, start, offer, pick, ev, auto, shown, closed, gift, setOff, view, stats, tooMany };
+module.exports = { LANES, PAY, PAID_A_DAY, POPS, MAX_X, TOWN, GIFTS, BOX, DECO, AGAIN, GOALS, CASH, NEW, NEAR, need, start, offer, pick, ev, piece, open, boxAuto, auto, shown, closed, gift, setOff, view, stats, tooMany };

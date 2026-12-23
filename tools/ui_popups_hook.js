@@ -16,6 +16,10 @@ const FIRE = {   // what arrives together
     const L = window.__lt, nx = { g: '', p: 0, k: 3, o: [['eat', 'หาอะไรอร่อยๆ กิน', '🍜'], ['job', 'สมัครงานแรก', 'hud/work'], ['story', 'เรื่องลับของรถสาย 99', 'hud/story']].map(([id, t, ic], i) => ({ id, i, t, ic, h: t, n: 1, m: 2, r: 50, at: [] })) };
     const T = setInterval(() => { L.me.nx = nx; }, 30); setTimeout(() => { clearInterval(T); L.me.nx = null; }, 1150);
     L.me.nx = nx; L.pop.ngShow(0); L.gain('lc', '💰', 'ได้เงิน', 200, ' LC'); L.toast('ไหว้พระขอพร ได้รับพร 20 นาที: รายได้ทุกอย่าง +5%', '🙏'); },
+  box: () => {   // 🎁 a newcomer's gift box
+    const L = window.__lt, nx = { g: '', p: 0, k: 5, b: -1, bn: 5, bx: [500, 'xblanket', 2], o: [{ id: 'eat', i: 0, t: 'หาอะไรอร่อยๆ กิน', ic: '🍜', h: '', n: 1, m: 2, r: 50, at: [] }] };
+    const T = setInterval(() => { L.me.nx = nx; }, 30); setTimeout(() => { clearInterval(T); L.me.nx = null; }, 1150);
+    L.me.nx = nx; L.pop.ngBox(0); L.gain('lc', '💰', 'ได้เงิน', 200, ' LC'); L.toast('ไหว้พระขอพร ได้รับพร 20 นาที: รายได้ทุกอย่าง +5%', '🙏'); },
   asks: () => { const L = window.__lt; L.pop.handle({ t: 'gacha', on: 1 }); L.pop.handle({ t: 'gwin', id: 'x1', n: 'น้องสมหญิง', k: 'w:angel' });   // (town news waits while somebody asks)
     L.pop.showReq({ id: 1, kind: 'trade', from: { name: 'สมชายใจดี', c: 'police' } }); L.pop.showReq({ id: 2, kind: 'hop', from: { name: 'น้องฟ้า', c: 'doctor' } }); L.pop.showRing({ id: 3, name: 'ป้าสมศรี', phone: '081-234', known: 1 }); L.toast('สมชายใจดี เข้าเมืองแล้ว', '🟢'); L.pop.setCall({ with: 'ป้าสมศรี', unread: 2 }); },
 };
