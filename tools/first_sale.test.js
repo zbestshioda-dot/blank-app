@@ -32,12 +32,13 @@ assert.doesNotMatch(ctx.shop(), /nbSaleOffer/);
 const first = server.indexOf("case 'fishclub.sellall':");
 const end = server.indexOf('\n    }',server.indexOf("case 'fishclub.sell':",first));
 const receipts = [];
-const sale = { send: (a, m) => receipts.push(m), NBM, D:{ITEMS:items}, now:()=>3000, cd:()=>true, FISH_RATE:.45,
+const sale = { send: (a, m) => receipts.push(m), NBM, D:{ITEMS:items}, now:()=>3000, cd:()=>true, FISH_RATE:.45, NPC_BUY:.5, FARM:{npcRate:()=>.5}, bidBest:()=>0,
   npcBuyPrice:()=>20, quest(){}, stat(){}, toast(){}, money:String, earn:(a,n)=>n,
   market:{bass:{mult:1},crop:{mult:1}}, wdAt:0, markMe(){}, addItem:(a,id,n)=>a.inv[id]+=n };
 vm.runInNewContext("function sell(a,m,k){const s={type:k.split('.')[0]};switch(k){"+server.slice(first,end+6)+'}}',sale);
 const a={nb:NBM.start(1000),inv:{bass:2,crop:1}};
-sale.sell(a,{item:'crop',qty:1},'farmbuy.sell');
+sale.sell(a,{item:'crop',qty:1},'market.sell');
+assert.equal(a.inv.crop,0);
 assert.equal(a.nb.ev.fishSale,undefined);
 sale.sell(a,{item:'bass',qty:1},'fishclub.sell');
 assert.equal(a.inv.bass,1);

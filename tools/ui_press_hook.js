@@ -22,13 +22,13 @@ module.exports = async p => {
     let btn = await p.evaluate(BTN, isMap).catch(() => []); const n = btn.length; btn = btn.filter(b => !SKIP.test(b.t)).slice(0, MAX);
     const row = { k: key, n, tapped: 0, dead: [], err: [], bad: [], stack: [] };
     for (const b of btn) {
-      await reset(p); await open(p, o).catch(() => { }); await p.waitForTimeout(70); await settle(p).catch(() => { }); errs.length = 0;
+      await reset(p); await open(p, o).catch(() => { }); await p.waitForTimeout(b.again ? 420 : 70); await settle(p).catch(() => { }); errs.length = 0;
       const at = await p.evaluate(([b, isMap]) => { const root = document.querySelector(isMap ? '.mapBox' : '#panel .sheet'), L = root ? [...root.querySelectorAll('button,summary,select,[data-m]')] : [], e = (L[b.i] && (L[b.i].textContent || '').trim().slice(0, 40) === b.t ? L[b.i] : L.find(x => (x.textContent || '').trim().slice(0, 40) === b.t && x.className === b.c)); if (!e) return null; e.scrollIntoView({ block: 'center', inline: 'center' }); const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, t = document.elementFromPoint(x, y); window.__tg = e; return { x, y, ok: !!t && (e.contains(t) || t.contains(e)), by: t ? t.id || t.className : 'off' }; }, [b, isMap]).catch(() => null);
       if (!at) continue; row.tapped++;
       if (!at.ok) { row.dead.push(`${b.t || b.c} ← covered by ${String(at.by).slice(0, 30)}`); continue; }
       const a = await p.evaluate(STATE); await p.mouse.click(at.x, at.y); await p.waitForTimeout(130); const z = await p.evaluate(STATE).catch(() => null); if (!z) { row.err.push(b.t + ': page gone'); break; }
       const ch = ['pn', 'kind', 'html', 'req', 'note', 'oth', 'sent', 'act'].some(k => a[k] !== z[k]);
-      if (!ch && !/primary|\bon\b|\bsel\b/.test(b.c)) { const cls = await p.evaluate(() => window.__tg?.className); if (cls === b.c) row.dead.push((b.t || b.c) + ' ' + b.m); }   // the tab that is already open does nothing: fine
+      if (!ch && !/primary|\bon\b|\bsel\b/.test(b.c)) { const cls = await p.evaluate(() => window.__tg?.className); if (cls === b.c) { if (b.again) row.dead.push((b.t || b.c) + ' ' + b.m); else btn.push({ ...b, again: 1 }); } }   // the tab that is already open does nothing: fine. A silent button gets a second, slower tap: windows ignore taps for their first 300 ms
       if (errs.length) row.err.push(`${b.t || b.c}: ${errs[0]}`); if (z.bad && z.bad !== a.bad) row.bad.push(`${b.t}: "${z.bad}"`); if (z.req > 1 || z.oth > 2) row.stack.push(`${b.t}: ${z.req} asks, ${z.oth} layers`);
     }
     rows.push(row); fs.writeFileSync(path.join(OUT, `press_${N}.json`), JSON.stringify(rows));
