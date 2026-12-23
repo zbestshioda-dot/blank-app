@@ -49,7 +49,7 @@ FN.confirmSell = m => popup('💰 ขายบ้านคืนโครงก�
 FN.jgGo = m => send({ t: 'jg', op: 'start', k: m.k });
 FN.jgClose = () => { jgStop(true); mgClose(); };
 function jgOpen(k, seed) {
-  mgStop(); jgStop(false); $('#mg').classList.remove('hidden'); FX.play('notice');
+  mgStop(); jgStop(false); $('#mg').classList.remove('hidden'); FX.play('work', k);
   $('#mgBody').scrollTop = 0;
   const g = JG.cur = { k, score: 0, r: jgRng(seed), t0: performance.now() };
   ({ spot: jgSpot, shoot: jgShoot, cash: jgCash, slice: jgSlice, type: jgType, stock: jgStock, vend: jgVend, mix: jgMix, ...WG })[k]?.(g);   // WG: workgames.js
@@ -61,7 +61,7 @@ function jgPaid(m) {   // the server worked out the pay: the real number on the 
 const jgPick = (g, a) => a[Math.floor(g.r() * a.length)];
 function jgCombo(g) {   // quick hands chain: each hit within 1.6 s of the last adds to the combo; every 5 in a row = +1 point and +2 s
   const t = performance.now(); g.cb = t - (g.cbT || 0) < 1600 ? (g.cb || 0) + 1 : 1; g.cbT = t;
-  if (g.cb % 5 === 0) { g.score++; g.end += 2000; FX.play('levelup'); if (g.cb <= 10 || g.cb % 25 === 0) toast(`⚡ คอมโบ x${g.cb}! +1 คะแนน +2 วิ`, '⚡'); }
+  if (g.cb % 5 === 0) { g.score++; g.end += 2000; FX.play('chime'); if (g.cb <= 10 || g.cb % 25 === 0) toast(`⚡ คอมโบ x${g.cb}! +1 คะแนน +2 วิ`, '⚡'); }
 }
 
 // 🔍 spot the difference: the same crowd twice; in the right picture one person is someone else - that's the thief
@@ -137,7 +137,7 @@ function jgMix(g) {
         <div class="jgGrid">${shelf.map(e => `<button data-e="${e}">${e}</button>`).join('')}</div>`;
       $('#mgBody').querySelectorAll('[data-e]').forEach(b => b.onclick = () => {
         if (JG.cur !== g) return;
-        if (b.dataset.e === need[got]) { got++; FX.play('ding'); if (got >= need.length) { g.score++; const tip = performance.now() - t0 < 5000; if (tip) { g.end += 3000; toast('💰 เสิร์ฟไว ลูกค้าให้ทิป! +3 วิ', '🍸'); } jgScore(g); FX.play('levelup'); return setTimeout(next, 300); } paint(); }
+        if (b.dataset.e === need[got]) { got++; FX.play('ding'); if (got >= need.length) { g.score++; const tip = performance.now() - t0 < 5000; if (tip) { g.end += 3000; toast('💰 เสิร์ฟไว ลูกค้าให้ทิป! +3 วิ', '🍸'); } jgScore(g); FX.play('chime'); return setTimeout(next, 300); } paint(); }
         else { got = 0; g.end -= 3000; FX.play('fail'); if (navigator.vibrate) navigator.vibrate(40); paint(); }
       });
     };
@@ -320,7 +320,7 @@ function jgVend(g) {
   const fresh = () => { n++; busy = false; const k = [...DR].sort(() => g.r() - .5).slice(0, 4), d = [...k, ...k].sort(() => g.r() - .5); cols = d.map(x => ({ d: x, c: Math.floor(g.r() * 4) })); pick(); };
   const draw = () => {
     const done = cols.every(c => c.c >= 5);
-    if (done && !busy) { busy = true; g.score += 3; jgScore(g); FX.play('levelup'); setTimeout(() => { if (JG.cur === g && g.end > performance.now()) { fresh(); draw(); } }, 800); }
+    if (done && !busy) { busy = true; g.score += 3; jgScore(g); FX.play('chime'); setTimeout(() => { if (JG.cur === g && g.end > performance.now()) { fresh(); draw(); } }, 800); }
     const kinds = [...new Set(cols.map(c => c.d))], sp = (n - 1) % SPOTS.length;
     $('#mgBody').innerHTML = jgHead(g, ` · ตู้ที่ ${n}`) + `<div class="sub">🚚 ตู้${SPOTS[sp]} · หยิบจากลัง แล้วแตะช่องที่ขายเครื่องดื่มนั้น (ผิด -2 วิ) · เติมตู้เต็ม +3 · ทำตามที่ลูกค้าอยากได้ +1</div>
       <div class="vdStage" style="background-image:url(${V}spot${sp}.webp${Q})">
@@ -334,7 +334,7 @@ function jgVend(g) {
       const c = cols[+b.dataset.c]; if (!hold || busy) return;
       if (c.d === hold && c.c < 5) {
         c.c++; g.score++; jgCombo(g); FX.play('coin');
-        if (want === c.d && !cols.some(x => x.d === want && x.c < 5)) { g.score++; FX.play('levelup'); pick(); }
+        if (want === c.d && !cols.some(x => x.d === want && x.c < 5)) { g.score++; FX.play('chime'); pick(); }
         jgScore(g); if (c.c >= 5 || !cols.some(x => x.d === hold && x.c < 5)) hold = null; draw();
       } else { b.classList.add('bad'); g.cb = 0; g.end -= 2000; FX.play('fail'); if (navigator.vibrate) navigator.vibrate(40); setTimeout(() => b.classList.remove('bad'), 300); }
     });

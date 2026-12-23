@@ -1,8 +1,8 @@
 'use strict';
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
-const src = require('node:fs').readFileSync(require.resolve('../public/ads.js'), 'utf8');
-const handler = src.slice(src.indexOf("if ($('#lhBtn'))"), src.indexOf("if ($('#guestBtn')) $('#guestBtn').onclick"));
+const src = require('node:fs').readFileSync(require.resolve('../public/loginform.js'), 'utf8');
+const handler = src.slice(src.indexOf("if ($('#lhBtn'))"), src.indexOf("$('#guestBtn').onclick"));
 
 async function checkClose(status) {
   let dialog;

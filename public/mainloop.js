@@ -89,7 +89,13 @@ function frame(t) {
       }
       m.f = Math.round(((Math.atan2(dy, dx) + Math.PI) / (Math.PI / 4))) % 8; meMoving = Math.hypot(m.x - m.rx, m.y - m.ry) > 0.001;
       stepAcc += Math.hypot(m.x - m.rx, m.y - m.ry);
-      if (stepAcc > 0.62) { stepAcc = 0; FX.play('step', tileAt(Math.floor(m.x), Math.floor(m.y))); if (Math.random() < .5) FX.dust(m.x, m.y); }
+      if (stepAcc > .62) {
+        stepAcc = 0;
+        if (swim) FX.play('plop');
+        else if (rv && !rv.fly && (rv.kind === 'moto' || rv.kind === 'car')) FX.play('rollBy', rv.kind);
+        else if (!rv && !ar0) FX.play('step', tileAt(Math.floor(m.x), Math.floor(m.y)));
+        if (!swim && !ar0 && Math.random() < .5) FX.dust(m.x, m.y);
+      }
     }
     if (autoPath) autoPath.stuck = Math.hypot(m.x - ox0, m.y - oy0) < .004 ? autoPath.stuck + dt : 0;
     if (dx || dy) { fbAim = [dx, dy, performance.now()]; const z = zoneOf(m.x, m.y); if (z !== lastZone) { if (z === 'park' && lastZone) adFull('enter_park'); lastZone = z; } }   // walking into the amusement park counts as entering it (ads are rate-limited inside adFull)

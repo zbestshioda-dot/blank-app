@@ -35,7 +35,7 @@ function loginBusy(on) {
   if (on) loadScr(true); else if (!G) loadScr(false);
   const b = $('#loginGo'), c = $('#createOk'); clearTimeout(busyT);
   b.disabled = c.disabled = !!on; b.classList.toggle('busy', !!on);
-  b.firstElementChild.textContent = on ? 'กำลังกลับบ้าน...' : (typeof authMode !== 'undefined' && authMode === 'register' ? 'สมัครสมาชิก' : 'กลับบ้าน');
+  b.firstElementChild.textContent = on ? 'กำลังกลับบ้าน...' : lgGo();
   if (on) busyT = setTimeout(() => loginBusy(false), 9000);
 }
 function loginShake() { const f = $('#createBox').classList.contains('hidden') ? $('#loginForm') : $('#createBox'); f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake'); }
@@ -50,7 +50,7 @@ function gLoad(gid) {
 function gGot(cred) {
   if (!cred) return;
   if (gMode === 'link') { send({ t: 'glink', google: cred }); mgClose(); return; }
-  creds = { google: cred }; $('#loginErr').textContent = ''; loginBusy(true); wantLogin = true; connect();
+  creds = { google: cred }; lgErr(''); loginBusy(true); wantLogin = true; connect();
 }
 function gButton(el, w) { try { google.accounts.id.renderButton(el, { theme: 'outline', size: 'large', shape: 'pill', text: 'signin_with', locale: 'th', width: Math.min(300, w || 280) }); } catch { } }
 let TTS_ON = 0, ttsAu = null; const TTS_AGE = { rancher: 'o', undertaker: 'o', monk: 'o', beggar: 'o', teacher: 'o', templeboy: 'y' };   // voice age: o = old, y = young
@@ -75,7 +75,10 @@ function ttsVoice(who, name) {   // → { g, c, n, r }
   let h = 0; for (const ch of nm) h = (h * 31 + ch.charCodeAt(0)) % 997;
   return { g: ttsGrp(g, age), c: '', n: h % 100, r: ttsRate(g, age, 0) };
 }
-fetch('api/gcfg').then(r => r.json()).then(j => { TTS_ON = j.tts; if (!j.gid) return; gLoad(j.gid).then(ok => { if (!ok) return; $('#gWrap').classList.remove('hidden'); gMode = 'login'; try { sessionStorage.removeItem('lt_glink'); } catch { } gButton($('#gBtn'), $('#gFace').clientWidth || $('#loginForm').clientWidth - 40); }); }).catch(() => { });
+fetch('api/gcfg').then(r => r.json()).then(j => { TTS_ON = j.tts; return j.gid && gLoad(j.gid); }).catch(() => 0).then(ok => {
+  const w = $('#gWrap'); w.classList.remove('wait'); if (!ok) return w.classList.add('hidden');   // (its place is kept from the start, dimmed: nothing jumps when Google arrives)
+  gMode = 'login'; try { sessionStorage.removeItem('lt_glink'); } catch { } gButton($('#gBtn'), $('#gFace').clientWidth || $('#loginForm').clientWidth - 40);
+});
 function gLinkOpen() {
   if (!G.gid) return toast('ยังไม่เปิดใช้การผูกบัญชี Google', '🔑', false);
   gLoad(G.gid).then(ok => {
@@ -85,79 +88,3 @@ function gLinkOpen() {
     gButton($('#gLinkBtn'), 300);
   });
 }
-let authMode = 'login';
-function setAuthMode(m) {
-  authMode = m === 'register' ? 'register' : 'login';
-  document.querySelectorAll('#authTabs button').forEach(b => b.classList.toggle('on', b.dataset.auth === authMode));
-  $('#pin2Wrap')?.classList.toggle('hidden', authMode !== 'register');
-  $('#regAgreeWrap')?.classList.toggle('hidden', authMode !== 'register');
-  $('#guestBtn')?.classList.toggle('hidden', authMode === 'register');   // play-now belongs to the login tab only
-  const go = $('#loginGo'); if (go?.firstElementChild) go.firstElementChild.textContent = authMode === 'register' ? 'สมัครสมาชิก' : 'กลับบ้าน';
-  $('#loginErr').textContent = '';
-}
-document.querySelectorAll('#authTabs button').forEach(b => b.onclick = () => setAuthMode(b.dataset.auth));
-$('#loginForm').onsubmit = e => {
-  e.preventDefault();
-  const nm = $('#inName').value.trim(), pn = $('#inPin').value.trim();
-  if (nm.length < 2) { $('#loginErr').textContent = 'กรอก ID อย่างน้อย 2 ตัวก่อนครับ'; $('#inName').focus(); return; }
-  if (!/^\d{4,8}$/.test(pn)) { $('#loginErr').textContent = 'PIN ต้องเป็นตัวเลข 4–8 หลัก (0-9)'; $('#inPin').focus(); return; }
-  if (authMode === 'register') {
-    if ($('#inPin2') && $('#inPin2').value.trim() !== pn) { $('#loginErr').textContent = 'PIN ยืนยันไม่ตรงกัน กรุณากรอกให้เหมือนกัน'; $('#inPin2').focus(); return; }
-    if ($('#regAgree') && !$('#regAgree').checked) { $('#loginErr').textContent = 'กรุณาติ๊กยอมรับข้อตกลงและนโยบายความเป็นส่วนตัวก่อนสมัคร'; return; }
-  }
-  creds = { name: nm, pin: pn, mode: authMode };
-  $('#loginErr').textContent = '';
-  loginBusy(true); wantLogin = true; connect();
-};
-// 🆘 can't get in / forgot PIN: a small form on the login page that reaches the admins' bug list (server/loginhelp.js)
-if ($('#lhBtn')) $('#lhBtn').onclick = () => {
-  if ($('#lhBox')) return;
-  const w = document.createElement('div'); w.id = 'lhBox';
-  w.innerHTML = `<div class="lhCard box"><h3>ขอความช่วยเหลือ</h3>
-    <div class="lhKinds"><button type="button" data-k="pin" class="on">ลืม PIN</button><button type="button" data-k="login">เข้าเกมไม่ได้</button></div>
-    <small class="lhTip" id="lhTip"></small>
-    <label class="fld"><i></i><input id="lhId" maxlength="16" placeholder="ID ของคุณ" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
-    <label class="fld lhC"><i></i><input id="lhContact" maxlength="80" placeholder="ติดต่อกลับทาง LINE / Facebook / อีเมล"></label>
-    <textarea id="lhText" maxlength="500" rows="3" placeholder="เล่าอาการ เช่น กดเข้าเมืองแล้วค้าง, ขึ้นข้อความอะไร"></textarea>
-    <div id="lhErr"></div>
-    <a class="lhFb" href="https://www.facebook.com/share/g/197qjw65nT/" target="_blank" rel="noopener">หรือทักทีมงานในกลุ่ม Facebook</a>
-    <div class="rowf"><button type="button" id="lhX" style="flex:1">ปิด</button><button type="button" class="primary" id="lhGo" style="flex:2">ส่งให้ทีมงาน</button></div></div>`;
-  $('#login').appendChild(w);
-  const tips = { pin: 'ถ้าเคยผูก Google ไว้ กดปุ่ม Google เข้าเกมได้เลย ถ้าไม่ได้ผูก ทีมงานจะตั้ง PIN ใหม่ให้แล้วติดต่อกลับ', login: 'ลองรีเฟรชหน้าเว็บหรือเปลี่ยนเน็ตก่อน ถ้ายังเข้าไม่ได้ เล่าอาการให้ทีมงานฟัง' };
-  let kind = 'pin'; const setK = k => { kind = k; w.querySelectorAll('.lhKinds button').forEach(b => b.classList.toggle('on', b.dataset.k === k)); $('#lhTip').textContent = tips[k]; };
-  w.querySelectorAll('.lhKinds button').forEach(b => b.onclick = () => setK(b.dataset.k)); setK('pin');
-  $('#lhId').value = ($('#inName')?.value || '').trim();
-  $('#lhX').onclick = () => w.remove(); w.onclick = e => { if (e.target === w) w.remove(); };
-  $('#lhGo').onclick = async () => {
-    const go = $('#lhGo'); if (go.disabled) return; go.disabled = true; $('#lhErr').textContent = '';
-    try {
-      const r = await fetch('api/loginhelp', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind, dev: DEVID, id: $('#lhId').value, contact: $('#lhContact').value, text: $('#lhText').value }) });
-      const j = await r.json().catch(() => ({}));
-      if (!w.isConnected) return;
-      if (!r.ok) { $('#lhErr').textContent = j.err || 'ส่งไม่สำเร็จ ลองใหม่อีกครั้ง'; go.disabled = false; return; }
-      w.querySelector('.lhCard').innerHTML = '<h3>ส่งแล้ว</h3><p>ทีมงานจะติดต่อกลับทางช่องทางที่ให้ไว้ เร็วๆ นี้</p><button type="button" class="primary" id="lhX2">ตกลง</button>';
-      $('#lhX2').onclick = () => w.remove();
-    } catch { if (!w.isConnected) return; $('#lhErr').textContent = 'ส่งไม่สำเร็จ เช็กอินเทอร์เน็ตแล้วลองใหม่'; go.disabled = false; }
-  };
-};
-if ($('#guestBtn')) $('#guestBtn').onclick = () => { creds = { quick: 1 };   // 🎮 play now: a real character, bound to an ID + PIN / Google later in ⚙️
-  $('#loginErr').textContent = ''; loginBusy(true); wantLogin = true; connect(); };
-function guestBar(on) {
-  let b = $('#guestBar'); if (!on) { b?.remove(); return; }
-  if (!b) {
-    b = document.createElement('div'); b.id = 'guestBar';
-    b.style.cssText = 'position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 14px);transform:translateX(-50%);z-index:55;display:flex;align-items:center;gap:8px;background:rgba(42,26,14,.92);color:#fff3d6;border:2px solid #ffc94d;border-radius:999px;padding:6px 8px 6px 14px;font:700 13px Kodchasan,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.45);white-space:nowrap';
-    b.innerHTML = '<span>👀 โหมดชมเมือง</span><button type="button" style="background:#ffc94d;color:#3a2410;border:0;border-radius:999px;padding:4px 12px;font:700 13px Kodchasan,sans-serif;cursor:pointer">🚪 สมัคร / เข้าเล่นจริง</button>';
-    b.querySelector('button').onclick = () => { wantLogin = false; creds = null; try { ws?.close(); } catch { } G = null; me = null; guestBar(false); $('#login').classList.remove('hidden'); loginBusy(false); };
-    document.body.appendChild(b);
-  }
-}
-[['#pinEye', '#inPin'], ['#pin2Eye', '#inPin2']].forEach(([b, f]) => { const e = $(b); if (e) e.onclick = () => { const i = $(f), show = i.type === 'password'; i.type = show ? 'text' : 'password'; e.classList.toggle('off', !show); }; });
-{ // one tip at a time under the button
-  const tips = ['🎣 ตกปลาได้ทุกที่ที่มีน้ำ ปลาทองคำราคา 5,000 LC', '🩺 หมอรับเคส ICU: ปั๊มหัวใจ ผ่าตัด ให้ตรงจังหวะ', '🏠 บ้านฟรีในหมู่บ้านจัดสรร ปลูกผักในลานบ้านของตัวเองได้', '🛵 เป็นไรเดอร์ ส่งอาหารให้ผู้เล่นตัวจริง', '📈 เล่นการ์ดบริษัทที่ธนาคาร ซื้อถูก ขายแพง', '🤝 แลกของ คุยโทรศัพท์ กับเพื่อนในเมืองได้'];
-  let k = Math.floor(Math.random() * tips.length); const el = $('#loginTip');
-  const show = () => { el.classList.remove('in'); setTimeout(() => { el.textContent = '💡 ' + tips[k++ % tips.length]; el.classList.add('in'); }, 250); };
-  show(); setInterval(() => { if (!$('#login').classList.contains('hidden')) show(); }, 5000);
-}
-if (!$('#inName').value) setTimeout(() => $('#inName').focus(), 300);
-

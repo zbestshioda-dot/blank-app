@@ -98,6 +98,10 @@ function dialog(opts) {
   if (me?.crook && opts.lines?.length && !opts.hg) opts = { ...opts, lines: [SARC_OPEN[Math.random() * SARC_OPEN.length | 0], ...opts.lines.map(l => `${l} ${SARC_TAIL[Math.random() * SARC_TAIL.length | 0]}`)] };
   if (hgIn() && !opts.hg) return void setTimeout(() => dialog(opts), 4000);   // 🏚️ nothing pops up in the haunted house: it waits until you are out
   closePanel();
+  if (!dlgQ && opts.name && !opts.hg) {
+    const line = String(opts.lines?.[0] || '');
+    FX.play('greet', /😢|เศร้า|เสียใจ/.test(line) ? 'sad' : /[?？]/.test(line) ? 'ask' : /[!😊🎉]/.test(line) ? 'happy' : '');
+  }
   const pk = picOf(opts.name);
   if (pk && TACHIE.has(pk)) { const fs = (opts.lines || ['']).map(l => 'tc:' + pk + ':' + tcMood(l)); opts = { ...opts, face: fs[0], faces: fs, ani: null, lines: opts.lines && opts.lines.map(unmood) }; new Set(fs).forEach(f => { new Image().src = tcSrc(pk, f.slice(-1)); }); }   // half-body picture, mood per line (preloaded)
   else if (pk) opts = { ...opts, face: 'pic:' + pk, faces: null, ani: null, lines: opts.lines && opts.lines.map(unmood) };   // a painted picture replaces the anime / pixel face
@@ -295,6 +299,6 @@ function loveChoices(o, fd) {
 const LOVE_DATES = [['☕ คาเฟ่ริมทะเลสาบ', 'นั่งจิบกาแฟดูพระอาทิตย์ตก ลมเย็นสบาย'], ['🎡 สวนสนุก', 'ขึ้นชิงช้าสวรรค์ด้วยกัน มองเห็นทั้งเมืองจากข้างบน'], ['🍜 ร้านอาหาร', 'แบ่งกันกินคนละคำ ป้าแดงแอบยิ้มให้'], ['🌙 ริมน้ำตอนกลางคืน', 'นอนดูดาวด้วยกัน ไม่ต้องพูดอะไรก็สบายใจ'], ['🎤 คาราโอเกะ', 'ร้องเพลงคู่กันเสียงเพี้ยนทั้งคู่ แต่หัวเราะไม่หยุด']];
 function loveScene(m) {
   const id = m.fid, nm = msNm(id);
-  if (m.op === 'ask') { FX.play('levelup'); msShow({ title: `💘 สารภาพรักกับ${nm}`, side: 1, lines: [{ x: 'หัวใจเต้นแรง... มือเย็นเฉียบ' }, { x: 'สิ่งที่อยากพูดมานาน... ในที่สุดก็พูดออกไป' }, { s: id, x: '...' }, { s: id, x: 'จริงเหรอ... ฉันก็แอบคิดแบบเดียวกันมานานแล้ว' }, { s: id, x: 'งั้น... เราลองคบกันดูนะ {n} 💕' }, { x: `💘 คุณกับ${nm}เป็นแฟนกันแล้ว! คุยกันทุกวันแล้วชวนไปเดทได้วันละครั้ง` }] }); }
+  if (m.op === 'ask') { FX.play('affection'); msShow({ title: `💘 สารภาพรักกับ${nm}`, side: 1, lines: [{ x: 'หัวใจเต้นแรง... มือเย็นเฉียบ' }, { x: 'สิ่งที่อยากพูดมานาน... ในที่สุดก็พูดออกไป' }, { s: id, x: '...' }, { s: id, x: 'จริงเหรอ... ฉันก็แอบคิดแบบเดียวกันมานานแล้ว' }, { s: id, x: 'งั้น... เราลองคบกันดูนะ {n} 💕' }, { x: `💘 คุณกับ${nm}เป็นแฟนกันแล้ว! คุยกันทุกวันแล้วชวนไปเดทได้วันละครั้ง` }] }); }
   else if (m.op === 'date') { const [where, what] = LOVE_DATES[Math.floor(Math.random() * LOVE_DATES.length)]; FX.play('chime'); msShow({ title: `💕 เดทกับ${nm} · ${where}`, side: 1, lines: [{ x: what }, { s: id, x: 'วันนี้มีความสุขจัง ขอบคุณที่ชวนออกมานะ' }, { x: '😊 ความสุข +12 · 💞 สนิทกันมากขึ้น' }] }); }
 }

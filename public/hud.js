@@ -166,7 +166,7 @@ function nbPwaCard() {
     <button type="button" class="primary nbPwaGo">📲 เพิ่มลงหน้าจอโฮม</button><small style="display:block;margin-top:10px">🛴 พรุ่งนี้กลับมา รับ<b>สกู๊ตเตอร์ไฟฟ้าฟรี!</b></small><small>แตะพื้นหลังเพื่อปิด</small></div>`;
   d.onclick = ev => { if (ev.target === d) d.remove(); };
   d.querySelector('.nbPwaGo').onclick = () => { d.remove(); document.querySelector('.instBtn[data-inst="m"]')?.click(); };
-  document.body.appendChild(d); FX.play('levelup');
+  document.body.appendChild(d); FX.play('invite');
 }
 // ✨ a glowing fish shadow in the lake right in front of a newcomer's spawn, until the first fish is caught
 function drawNbFish(X, Y, t) {

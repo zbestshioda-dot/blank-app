@@ -27,7 +27,7 @@
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/kodchasan-thai-500.woff2" crossorigin>
 <link rel="stylesheet" href="assets/fonts.css?v=2">
 <link rel="stylesheet" href="style.css">
-<link rel="preload" as="image" href="assets/ui/load_v.webp?v=2" media="(max-aspect-ratio: 1/1)"><link rel="preload" as="image" href="assets/ui/load_h.webp?v=2" media="(min-aspect-ratio: 1/1)"><link rel="preload" as="image" href="assets/ui/load_logo.webp?v=1">
+<link rel="preload" as="image" href="assets/login/logo.webp?v=6"><link rel="preload" as="image" href="assets/login/street_p.webp?v=2" media="(max-aspect-ratio: 1/1)"><link rel="preload" as="image" href="assets/login/street_l.webp?v=2" media="(min-aspect-ratio: 1001/1000)">
 </head>
 <body class="warm nlt">
 <script src="noemoji.js?v=10"></script>
@@ -133,66 +133,37 @@
 <div id="tradeWin" class="hidden"><div class="sheet"><div id="tradeBody"></div><div class="tchat"><b>💬 คุยต่อรอง</b><div class="log" id="tchatLog"></div><form id="tchatForm" class="rowf"><input id="tchatIn" maxlength="120" placeholder="พิมพ์คุยกับอีกฝ่าย..." autocomplete="off"><button class="primary" type="submit">ส่ง</button></form></div></div></div>
 
 <div id="login">
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-<linearGradient id="lgSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2063"/><stop offset=".42" stop-color="#9a4f8a"/><stop offset=".7" stop-color="#f08a6a"/><stop offset="1" stop-color="#ffd59a"/></linearGradient>
-<radialGradient id="lgSun"><stop offset="0" stop-color="#fff3c4" stop-opacity=".95"/><stop offset=".35" stop-color="#ffd25a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd25a" stop-opacity="0"/></radialGradient>
-<linearGradient id="lgPond" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd3ee"/><stop offset="1" stop-color="#3f8fc4"/></linearGradient>
-<g id="lgHouse"><rect x="-60" y="-70" width="120" height="70" rx="4" fill="#f6e2b8" stroke="#5b3a1f" stroke-width="4"/><path d="M-76 -68 L0 -128 L76 -68Z" fill="#d6563f" stroke="#5b3a1f" stroke-width="4" stroke-linejoin="round"/><path d="M-60 -68 L0 -118 L60 -68" fill="none" stroke="#ef8a6a" stroke-width="5" opacity=".6"/><rect x="-14" y="-40" width="28" height="40" rx="12" ry="12" fill="#9a6a3a" stroke="#5b3a1f" stroke-width="3"/><rect x="26" y="-56" width="22" height="22" rx="3" fill="#ffe9a8" stroke="#5b3a1f" stroke-width="3"/><rect x="-48" y="-56" width="22" height="22" rx="3" fill="#ffe9a8" stroke="#5b3a1f" stroke-width="3"/><rect x="38" y="-124" width="16" height="30" fill="#b9553f" stroke="#5b3a1f" stroke-width="3"/></g>
-<g id="lgTree"><rect x="-7" y="-50" width="14" height="50" fill="#8a5a33" stroke="#4d2f18" stroke-width="3"/><circle cx="0" cy="-78" r="42" fill="#4f9a56" stroke="#2a5f30" stroke-width="4"/><circle cx="-16" cy="-92" r="12" fill="#86cc7c" opacity=".6"/></g>
-<g id="lgBlossom"><rect x="-8" y="-56" width="16" height="56" fill="#7a4f2e" stroke="#4d2f18" stroke-width="3"/><circle cx="0" cy="-88" r="50" fill="#ffb7cf" stroke="#c9608c" stroke-width="4"/><circle cx="-22" cy="-100" r="14" fill="#ffd6e4" opacity=".8"/></g>
-<g id="lgLamp"><rect x="-3" y="-70" width="6" height="70" fill="#4d2f18"/><circle cx="0" cy="-76" r="11" fill="#ffe08a" stroke="#4d2f18" stroke-width="3"/><circle cx="0" cy="-76" r="30" fill="url(#lgSun)"/></g>
-<g id="lgCloud"><path d="M0 40 a30 30 0 0 1 30 -30 a40 40 0 0 1 76 -6 a30 30 0 0 1 44 36Z" fill="#ffd9e0" opacity=".8"/></g>
-<g id="lgStars" fill="#fff6d8"><circle cx="60" cy="50" r="2.4"/><circle cx="210" cy="110" r="1.8"/><circle cx="330" cy="40" r="2.6"/><circle cx="470" cy="90" r="1.8"/><circle cx="590" cy="30" r="2.2"/><circle cx="720" cy="120" r="2"/><circle cx="880" cy="50" r="2.6"/><circle cx="1010" cy="100" r="1.8"/><circle cx="1150" cy="36" r="2.2"/><circle cx="1290" cy="96" r="2"/><circle cx="1430" cy="48" r="2.6"/><circle cx="1540" cy="120" r="1.8"/></g>
-</defs></svg>
-<svg id="loginArt" class="lgL" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-<rect width="1600" height="900" fill="url(#lgSky)"/><use href="#lgStars" class="lgFl"/>
-<circle cx="520" cy="560" r="330" fill="url(#lgSun)"/><circle cx="520" cy="580" r="78" fill="#fff0b0"/>
-<g class="lgC1"><use href="#lgCloud" x="120" y="170"/><use href="#lgCloud" x="860" y="120"/></g><g class="lgC2"><use href="#lgCloud" x="420" y="300"/><use href="#lgCloud" x="1260" y="250"/></g>
-<path d="M0 590 Q240 470 470 560 T900 540 T1300 560 T1600 500 V900 H0Z" fill="#6b4f9a" opacity=".85"/>
-<path d="M0 650 Q300 570 580 640 T1100 625 T1600 610 V900 H0Z" fill="#5f9e62"/>
-<use href="#lgHouse" transform="translate(190 700) scale(.82)"/><use href="#lgHouse" transform="translate(395 716) scale(.64)"/><use href="#lgHouse" transform="translate(1090 704) scale(.86)"/><use href="#lgHouse" transform="translate(1390 700)"/>
-<use href="#lgBlossom" x="60" y="740"/><use href="#lgTree" x="290" y="742"/><use href="#lgTree" x="970" y="736"/><use href="#lgBlossom" x="1250" y="748"/><use href="#lgTree" x="1540" y="742"/>
-<path d="M0 760 Q420 720 820 760 T1600 745 V900 H0Z" fill="#8cc56a"/>
-<use href="#lgLamp" x="700" y="790"/><use href="#lgLamp" x="1010" y="798"/>
-<ellipse cx="540" cy="835" rx="240" ry="38" fill="url(#lgPond)" stroke="#2a6a96" stroke-width="5"/><path d="M430 830 q28 -9 56 0 M570 842 q28 -9 56 0" stroke="#fff" stroke-width="4" fill="none" opacity=".7" stroke-linecap="round"/>
-<path d="M0 870 Q500 845 1000 870 T1600 860 V900 H0Z" fill="#74b05a"/></svg>
-<svg id="loginArtP" class="lgP" viewBox="0 0 600 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-<rect width="600" height="1000" fill="url(#lgSky)"/><g class="lgFl"><use href="#lgStars" transform="scale(.4 1)"/></g>
-<circle cx="300" cy="330" r="260" fill="url(#lgSun)"/><circle cx="300" cy="340" r="62" fill="#fff0b0"/>
-<g class="lgC1"><use href="#lgCloud" x="40" y="140" transform="scale(.9)"/><use href="#lgCloud" x="330" y="220"/></g>
-<path d="M0 760 Q150 690 300 750 T600 720 V1000 H0Z" fill="#6b4f9a" opacity=".85"/>
-<path d="M0 800 Q200 740 400 790 T600 780 V1000 H0Z" fill="#5f9e62"/>
-<use href="#lgHouse" transform="translate(120 880) scale(.7)"/><use href="#lgHouse" transform="translate(490 888) scale(.76)"/>
-<use href="#lgBlossom" x="285" y="880" transform="translate(0 0)"/><use href="#lgTree" x="30" y="900" transform="scale(.8)"/>
-<path d="M0 890 Q300 860 600 890 V1000 H0Z" fill="#8cc56a"/>
-<ellipse cx="300" cy="960" rx="190" ry="30" fill="url(#lgPond)" stroke="#2a6a96" stroke-width="5"/>
-</svg>
   <div id="lgTop"><button type="button" id="langBtn">English</button><button type="button" id="lhBtn">เข้าไม่ได้ / ลืม PIN</button></div>
   <canvas id="petals"></canvas>
   <div id="loginHero">
-    <span class="heroKicker">LIFE TOWN</span>
-    <h1 class="lgLogo"><img src="assets/login/logo.webp?v=6" alt="Lifetown"><span>ชีวิตนี้เลือกได้</span></h1>
-        <div class="heroCast" id="heroCast"></div>
-    <div class="heroOnline" id="heroOnline"></div>
+    <h1 class="lgLogo"><img src="assets/login/logo.webp?v=6" width="1000" height="476" alt="Lifetown"><span>ชีวิตนี้เลือกได้</span></h1>
+    <p class="lgSay" aria-hidden="true"></p>
   </div>
-  <form id="loginForm" class="box" autocomplete="off" novalidate>
-    <button type="button" class="primary" id="startBtn">กลับบ้านเลย!</button><button type="button" id="otherAcct" class="linkBtn">ใช้บัญชีอื่น</button>
-    
-    <div class="authTabs" id="authTabs"><button type="button" class="on" data-auth="login">เข้าสู่ระบบ</button><button type="button" data-auth="register">สมัครสมาชิก</button></div>
-    <label class="fld"><i></i><input id="inName" maxlength="16" placeholder="ID ของคุณ เช่น somchai99" autocapitalize="off" autocorrect="off" spellcheck="false" required></label>
-    <small class="hint">ID 2–16 ตัว ใช้ A–Z, a–z, 0–9 และ _ - .</small>
-    <label class="fld"><i></i><input id="inPin" inputmode="numeric" pattern="\d{4,8}" maxlength="8" placeholder="PIN 4-8 หลัก" type="password" required><button type="button" id="pinEye" class="off" title="แสดง/ซ่อน PIN" aria-label="แสดง/ซ่อน PIN"></button></label>
-    <label class="fld hidden" id="pin2Wrap"><i></i><input id="inPin2" inputmode="numeric" pattern="\d{4,8}" maxlength="8" placeholder="ยืนยัน PIN อีกครั้ง" type="password"><button type="button" id="pin2Eye" class="off" title="แสดง/ซ่อน PIN" aria-label="แสดง/ซ่อน PIN"></button></label>
-    <label class="regAgree hidden" id="regAgreeWrap"><input type="checkbox" id="regAgree"><span>ยอมรับ <a href="/terms.html" target="_blank">ข้อตกลง</a> และ <a href="/privacy.html" target="_blank">นโยบายความเป็นส่วนตัว</a> (จำกัด 2 บัญชี/เครื่อง)</span></label>
-    <div id="loginErr"></div>
+  <div id="lgCol">
+  <form id="loginForm" class="box" data-mode="login" autocomplete="off" novalidate>
+    <div id="lgHead"><div id="lgStage" aria-hidden="true"><p class="lgSay"></p></div>
+    <div class="authTabs" id="authTabs"><button type="button" class="on" data-auth="login">เข้าสู่ระบบ</button><button type="button" data-auth="register">สมัครสมาชิก</button></div></div>
+    <div id="lgGift"><span><i></i><b>บ้านฟรี</b></span><span><i></i><b>1,000 LC</b></span><span><i></i><b>เครื่องมือครบ</b></span></div>
+    <label class="fld"><i></i><input id="inName" maxlength="16" placeholder="ID ของคุณ" aria-label="ID" autocapitalize="off" autocorrect="off" spellcheck="false" required></label>
+    <div class="pinRow">
+      <label class="fld"><i></i><input id="inPin" inputmode="numeric" pattern="\d{4,8}" maxlength="8" placeholder="PIN 4-8 หลัก" aria-label="PIN" type="password" required><button type="button" id="pinEye" class="off" title="แสดง/ซ่อน PIN" aria-label="แสดง/ซ่อน PIN"></button></label>
+      <label class="fld regOnly" id="pin2Wrap"><i></i><input id="inPin2" inputmode="numeric" pattern="\d{4,8}" maxlength="8" placeholder="PIN อีกครั้ง" aria-label="ยืนยัน PIN อีกครั้ง" type="password"><button type="button" id="pin2Eye" class="off" title="แสดง/ซ่อน PIN" aria-label="แสดง/ซ่อน PIN"></button></label>
+    </div>
+    <div id="loginErr" role="alert"></div>
+    <label class="regAgree regOnly" id="regAgreeWrap"><input type="checkbox" id="regAgree"><span>ยอมรับ <a href="/terms.html" target="_blank">ข้อตกลง</a> และ <a href="/privacy.html" target="_blank">นโยบายความเป็นส่วนตัว</a> (จำกัด 2 บัญชี/เครื่อง)</span></label>
     <button class="primary" type="submit" id="loginGo"><span>กลับบ้าน</span></button>
-    <button type="button" id="guestBtn" style="margin-top:6px;width:100%;background:#fff3d6;color:#5a3620;border:2px solid #c9a45a;border-radius:12px;padding:8px 10px;font-weight:700;cursor:pointer">เล่นเลย ไม่ต้องสมัคร</button>
-    <div id="gWrap" class="hidden"><div class="gOr">หรือ</div><div class="gHold"><button type="button" id="gFace" tabindex="-1"><i><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.2C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.6 28.5c-.5-1.4-.8-2.9-.8-4.5s.3-3.1.8-4.5l-7.9-6.2C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.1-13.4-9.8l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg></i><span>เข้าสู่ระบบด้วย Google</span></button><div id="gBtn"></div></div></div>
-    <div class="lfTip" id="loginTip"></div>
-    <div class="lfApps"><button type="button" class="instBtn" data-inst="m"><span>ติดตั้งมือถือ</span></button><button type="button" class="shareBtn"><span>แชร์ลิงก์</span></button><button type="button" class="instBtn" data-inst="pc"><span>ติดตั้งคอม</span></button></div>
-    <div class="lfCopy"><a href="/guide.html" target="_blank" class="lfGuide">คู่มือ</a> · <a href="/terms.html" target="_blank">ข้อตกลง</a> · <a href="/privacy.html" target="_blank">ความเป็นส่วนตัว</a> · <a href="/pricing" target="_blank">ราคา</a> · <a href="/refund.html" target="_blank">คืนเงิน</a> · <a href="/currency.html" target="_blank">เพชร</a></div>
-    <div class="lfFoot"><span class="by">© Lifetown · <span>ผู้จัดทำ นาย วราวุฒิ สีเสือ</span></span><br><span class="by"><span>ทะเบียนพาณิชย์เลขที่</span> 1102001804951</span></div>
+    <button type="button" id="guestBtn" class="logOnly"><span>เล่นเลย</span> <span>ไม่ต้องสมัคร</span></button>
+    <div class="gOr logOnly" id="lgOr">หรือ มี ID อยู่แล้ว</div>
+    <div id="gWrap" class="wait"><div class="gOr">หรือ</div><div class="gHold"><button type="button" id="gFace" tabindex="-1"><i><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.2C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.6 28.5c-.5-1.4-.8-2.9-.8-4.5s.3-3.1.8-4.5l-7.9-6.2C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.1-13.4-9.8l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg></i><span>เข้าสู่ระบบด้วย Google</span></button><div id="gBtn"></div></div></div>
   </form>
+  <script>/* 🌱 never played on this device: "play now" comes first (before the first paint, so nothing jumps) */
+  try { if (!['lt_been', 'lt_news', 'lt_tut2', 'lt_creds'].some(k => localStorage.getItem(k))) { const e = i => document.getElementById(i), f = e('loginForm'); e('login').classList.add('fresh'); ['guestBtn', 'lgOr'].forEach(i => f.insertBefore(e(i), f.querySelector('.fld'))); } } catch { }</script>
+  <div id="lgFoot">
+    <div class="lfApps"><button type="button" class="instBtn" data-inst="m"><span>ติดตั้งเกม</span></button><button type="button" class="shareBtn"><span>แชร์ลิงก์</span></button><button type="button" class="instBtn" data-inst="pc"><span>ติดตั้งเกม</span></button></div>
+    <div class="lfCopy"><a href="/guide.html" target="_blank" class="lfGuide">คู่มือ</a><a href="/terms.html" target="_blank">ข้อตกลง</a><a href="/privacy.html" target="_blank">ความเป็นส่วนตัว</a><a href="/pricing" target="_blank">ราคา</a><a href="/refund.html" target="_blank">คืนเงิน</a><a href="/currency.html" target="_blank">เพชร</a></div>
+    <div class="lfFoot"><span class="by">© Lifetown · <span>ผู้จัดทำ นาย วราวุฒิ สีเสือ</span></span><span class="by"><span>ทะเบียนพาณิชย์เลขที่</span> 1102001804951</span></div>
+  </div>
+  </div>
   <div id="createBox" class="box hidden">
     <div class="lfHead"><svg class="lfLogo" viewBox="0 0 48 48" role="img" aria-label="Lifetown"><circle cx="24" cy="24" r="22" fill="#b07a48" stroke="#5b3a1f" stroke-width="3"/><path d="M10 25 L24 12 L38 25Z" fill="#6b4226" stroke="#6b4a2a" stroke-width="2.5" stroke-linejoin="round"/><rect x="14" y="25" width="20" height="12" fill="#fff3d6" stroke="#6b4a2a" stroke-width="2.5"/><rect x="21" y="29" width="6" height="8" fill="#9a6a3a"/></svg><div><h2>พี่ฟ้า: น้องชื่ออะไรจ๊ะ?</h2><small id="createName"></small></div></div>
     <div class="cbStage"><button type="button" class="rot" id="rotL" title="หมุน" aria-label="หมุน"></button><canvas id="cbPrev" width="170" height="252"></canvas><button type="button" class="rot" id="rotR" title="หมุน" aria-label="หมุน"></button></div>
@@ -219,5 +190,6 @@
 <script src="game.js"></script>
 <script src="loadscr.js"></script>
 <script src="logincat.js" defer></script>
+<script src="loginfolk.js" defer></script>
 </body>
 </html>

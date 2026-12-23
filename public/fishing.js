@@ -44,7 +44,7 @@ function stepFight(dt) {
   const was = FG.inBox; FG.inBox = FG.fy >= FG.by - .02 && FG.fy <= FG.by + FG.bar + .02;
   FG.prog += (FG.inBox ? FG.fill : -FG.drain) * dt;
   if (was !== FG.inBox && navigator.vibrate) navigator.vibrate(FG.inBox ? 15 : 40);
-  if (FG.inBox && now0 - FG.lastTick > 110) { FG.lastTick = now0; FX.play('reel', .4); }
+  if (FG.inBox && now0 - FG.lastTick > 135) { FG.lastTick = now0; FX.play('reel', .4); }
   FG.ten = FG.inBox ? .45 : .7 + (FG.prog < .2 ? .15 : 0); FG.dist = 1 - FG.prog; FG.run = FG.fs > .6; FG.str0 = FG.pow;   // (the line + fish drawing read these)
   if (FG.prog >= 1) { if (el < (FG.min || 0) + 300) FG.prog = .99; else return fightEnd(true); }   // (the server wants a little fight first)
   if (FG.prog <= 0) return fightEnd(false, 'run');

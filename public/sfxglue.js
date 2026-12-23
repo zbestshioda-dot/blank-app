@@ -14,6 +14,7 @@ function onMeDiff(a, b) {
   if (dm < 0) { const sp = document.createElement('span'); sp.className = 'mfloat'; sp.style.color = '#ff8a7a'; sp.textContent = '−' + money(-dm); $('#card').appendChild(sp); setTimeout(() => sp.remove(), 1600); }
   if (dm > 0) { FX.play('coin', dm >= 1000); gain('lc', '🪙', tr('ได้เงิน'), dm, ' LC'); if (dm >= 300) FX.burst(x, y, '#ffd34d', Math.min(24, 6 + Math.floor(dm / 200))); FX.sparkle(x, y - .5, '#fff1a8', dm >= 1000 ? 14 : dm >= 200 ? 8 : 4); if (dm >= 3000) flashScreen('255,226,140', .22); }
   else if (dm < 0) { FX.play('spend'); FX.float(x + .4, y, '−' + money(-dm), '#ff8a7a', .34); }
+  if (a.career === b.career && b.lv === a.lv && (b.xp?.[b.career] || 0) > (a.xp?.[a.career] || 0)) FX.play('progress');
   const dg = b.gemInf ? 0 : (b.gems || 0) - (a.gems || 0), buy = dm < 0 || dg < 0; if (dg > 0) gain('gem', '💎', tr('ได้เพชร'), dg);   // 🎁 what you got goes to the lines on the left (gainfeed.js)
   let got = 0;
   if (a.inv !== b.inv) {
@@ -31,8 +32,8 @@ function onMeDiff(a, b) {
   if (!a.down && b.down) { FX.play('fail'); closePanel(); }
   if (a.down && !b.down) FX.play('heal');
 }
-const ICON_SFX = { '🍳': 'sizzle', '🍛': 'munch', '🍜': 'munch', '🍲': 'munch', '🥗': 'munch', '😴': 'sleep', '😌': 'sleep', '🏥': 'heal', '💉': 'heal', '💓': 'heal', '🎓': 'levelup', '🌱': 'pop', '📦': 'pop', '🔔': 'ding', '🛵': 'notice', '🎁': 'chime', '🎉': 'chime', '🏡': 'chime', '💍': 'chime', '💞': 'chime', '🙏': 'pray', '🔑': 'ding', '📖': 'ding', '🪪': 'ding', '🔎': 'notice', '🩺': 'heal' };
-function toastSfx(m) { if (!m.ok) return FX.play('fail'); if (m.sfx === 'drink' || m.sfx === 'munch') return FX.play(m.sfx); if (ICON_SFX[m.icon]) FX.play(ICON_SFX[m.icon]); }
+const ICON_SFX = { '🍳': 'sizzle', '🍛': 'munch', '🍜': 'munch', '🍲': 'munch', '🥗': 'munch', '😴': 'sleep', '😌': 'sleep', '🏥': 'heal', '💉': 'heal', '💓': 'heal', '🎓': 'levelup', '🌱': 'pop', '📦': 'pop', '🔔': 'ding', '🛵': 'notice', '🎁': 'chime', '🎉': 'chime', '🏡': 'chime', '💍': 'chime', '💞': 'bond', '🙏': 'pray', '🔑': 'ding', '📖': 'ding', '🪪': 'ding', '🔎': 'notice', '🩺': 'heal' };
+function toastSfx(m) { if (!m.ok) return FX.play(m.icon === '⏳' || /^รออีก/.test(m.msg) ? 'cooldown' : 'fail'); if (m.sfx === 'drink' || m.sfx === 'munch') return FX.play(m.sfx); if (m.icon === '🌳' && m.msg?.startsWith('ปลดล็อกพื้นที่สวน')) return FX.play('secret'); if (ICON_SFX[m.icon]) FX.play(ICON_SFX[m.icon]); }
 // the float lands 2-3 tiles out, in the direction with the most open water
 let castT = 0;
 function findWater(x, y, dirs) {   // dirs: only these ways (the way I face), else all 8

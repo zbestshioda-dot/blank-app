@@ -217,6 +217,7 @@ function loadTick() {
   setTimeout(loadTick, 120);
 }
 //#part ads.js
+//#part loginform.js
 //#part promovideo.js
 //#part network.js
 //#part chatbox.js

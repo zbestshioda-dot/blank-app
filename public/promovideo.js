@@ -33,8 +33,8 @@ let gPendLink = null;
   const mm = location.hash.match(/gcred=([\w.-]+)/), ge = location.hash.match(/gerr=(\w+)/);
   if (mm || ge) history.replaceState(null, '', location.pathname + location.search);
   let link = false; try { link = sessionStorage.getItem('lt_glink') === '1'; sessionStorage.removeItem('lt_glink'); } catch { }
-  if (ge) setTimeout(() => { $('#loginErr').textContent = 'เข้าสู่ระบบด้วย Google ไม่สำเร็จ ลองใหม่อีกครั้ง'; promo.open(); }, 0);
+  if (ge) setTimeout(() => { lgErr('เข้าสู่ระบบด้วย Google ไม่สำเร็จ ลองใหม่อีกครั้ง'); promo.open(); }, 0);
   else if (mm && link) { gPendLink = mm[1]; if (creds && creds.name && (creds.pin || creds.tok)) setTimeout(() => { loginBusy(true); wantLogin = true; connect(); }, 0); }   // linking: log back in, then link
-  else if (mm) setTimeout(() => { creds = { google: mm[1] }; $('#loginErr').textContent = ''; loginBusy(true); wantLogin = true; connect(); }, 0);
+  else if (mm) setTimeout(() => { creds = { google: mm[1] }; loginBusy(true); wantLogin = true; connect(); }, 0);
   else if (creds && creds.name && (creds.tok || creds.pin)) setTimeout(() => { loginBusy(true); wantLogin = true; connect(); }, 120);
 }

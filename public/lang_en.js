@@ -13646,7 +13646,7 @@ Object.assign(window.LT_EN, {
 "⚠️ มีคนพยายามเข้าบัญชีคุณด้วย PIN ผิด{}":"⚠️ Someone tried to enter your account with a wrong PIN{0}",
 "ใส่ PIN ผิด {} ครั้ง · ถ้าไม่ใช่คุณ เข้าเกมแล้วผูกบัญชี Google":"Wrong PIN entered {0} times · If it wasn't you, log in and link your Google account",
 "· ลองใหม่ได้ในอีก {}{}":"· Try again in {0}{1}",
-"ID นี้มีคนใช้แล้ว หรือ PIN ไม่ถูกต้อง{}":"This ID is taken or the PIN is wrong{0}",
+"PIN ไม่ถูกต้อง{}":"Wrong PIN{0}",
 "💎100 (มี{}อยู่แล้ว)":"💎100 (already have {0})",
 "🎽 {} (ใส่ให้แล้ว)":"🎽 {0} (equipped)",
 "🎁 {} ล็อกอินครบ 7 วัน ได้{}!":"🎁 {0} logged in 7 days in a row, got {1}!",
