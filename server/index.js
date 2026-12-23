@@ -7715,14 +7715,14 @@ function login(ws, m, pre, gNew) {
   if (!pre && ipLock && ipLock.until > t) return fail(ws, `ลองเข้าสู่ระบบผิดบ่อยเกินไป ลองใหม่ในอีก ${Math.ceil((ipLock.until - t) / 60000)} นาที`);
   let a = pre || accounts.get(lname), isNew = false;
   if (a) {
-    if (!pre && m.mode === 'register') return fail(ws, 'ID นี้มีคนใช้แล้ว กรุณาเปลี่ยน ID หรือกดแท็บ "🔑 เข้าสู่ระบบ"');
+    if (!pre && m.mode === 'register') return fail(ws, 'ID นี้มีคนใช้แล้ว', 'taken');
     if (!pre) return pinLogin(ws, m, a, pin);   // checked off the main thread (scrypt), then back here with pre = a
     if (a.kickTo > now()) return fail(ws, `ถูกเตะออกจากเกมโดยทีมงาน เข้าใหม่ได้ใน ${Math.ceil((a.kickTo - now()) / 60000)} นาที`);
     if (a.ban && (!a.ban.until || a.ban.until > now())) return fail(ws, `บัญชีนี้ถูกระงับ${a.ban.until ? ' ถึง ' + new Date(a.ban.until).toLocaleString('th-TH', { timeZone: 'Asia/Bangkok', dateStyle: 'medium', timeStyle: 'short' }) : 'ถาวร'}${a.ban.why ? ' · เหตุผล: ' + a.ban.why : ''} · ติดต่อแอดมินหากคิดว่าผิดพลาด`);
     if (a.pinLock) { a.pinLock = null; a.sd = true; }   // the owner got in (PIN or Google): the lock-out starts over
     if (a.ws) { send(a, { t: 'kicked', msg: 'มีการเข้าสู่ระบบจากที่อื่น' }); a.ws.close(); detach(a); }
   } else {
-    if (m.mode === 'login' && !m.create) return fail(ws, 'ไม่พบ ID นี้ในระบบ (ถ้ายังไม่มีบัญชี กดแท็บ "✨ สมัครสมาชิก")');
+    if (m.mode === 'login' && !m.create) return fail(ws, 'ไม่พบ ID นี้', 'noid');
     // a brand-new ID: the client first shows the one-time character creator, then logs in again with create:1
     if (devBanned(ws.dev)) return fail(ws, 'เครื่องนี้มีบัญชีที่ถูกระงับอยู่ สมัครบัญชีใหม่ไม่ได้ · ติดต่อแอดมินหากคิดว่าผิดพลาด');
     const _localIp = /^(::ffff:)?(127\.0\.0\.1|::1)$/.test(ws.ip || '');
@@ -7836,7 +7836,7 @@ function guestLogin(ws) {
 // 🔒 a PIN login: refused while locked; wrong PIN = a longer lock each time + the owner is told; right PIN = log in
 function pinLogin(ws, m, a, pin) {
   const left = PIN.lockLeft(a.pinLock, now()), g = a.gsub ? ' · หรือกด "เข้าสู่ระบบด้วย Google"' : '';
-  if (left) return fail(ws, `ใส่ PIN ผิดหลายครั้ง บัญชีนี้ล็อกไว้ ลองใหม่ในอีก ${PIN.waitText(left)}${g}`);
+  if (left) return fail(ws, `ใส่ PIN ผิดหลายครั้ง บัญชีนี้ล็อกไว้ ลองใหม่ในอีก ${PIN.waitText(left)}${g}`, 'pin');
   if (a._pinBusy) return fail(ws, 'กำลังตรวจสอบ PIN อยู่ ลองใหม่อีกครั้ง');
   a._pinBusy = true;
   PIN.checkPin(pin, a).then(ok => {
@@ -7850,7 +7850,7 @@ function pinLogin(ws, m, a, pin) {
         if (a.pinBad.n === 1 || a.pinBad.n % 10 === 0) PUSH.send(a, '🛡️ มีคนพยายามเข้าบัญชีคุณ', `ใส่ PIN ผิด ${a.pinBad.n} ครั้ง · ถ้าไม่ใช่คุณ เข้าเกมแล้วผูกบัญชี Google`, { tag: 'pinbad' });
       }
       const wait = PIN.lockLeft(a.pinLock, t);
-      return fail(ws, `ID นี้มีคนใช้แล้ว หรือ PIN ไม่ถูกต้อง${wait ? ` · ลองใหม่ได้ในอีก ${PIN.waitText(wait)}${g}` : ''}`);
+      return fail(ws, `PIN ไม่ถูกต้อง${wait ? ` · ลองใหม่ได้ในอีก ${PIN.waitText(wait)}${g}` : ''}`, 'pin');
     }
     if (PIN.needsUpgrade(a.hash)) { const h0 = a.hash; PIN.hashPin(pin, a.salt).then(h => { if (a.hash === h0) { a.hash = h; a.sd = true; dirty = true; } }).catch(() => { }); }
     if (ws.readyState === 1) login(ws, m, a);
@@ -7877,7 +7877,7 @@ async function pinUpgradeAll() {
   }
   if (n) console.log(`[pin] upgraded ${n} old PIN hashes to scrypt`);
 }
-function fail(ws, msg) { try { if (ws.readyState === 1) ws.send(JSON.stringify({ t: 'loginfail', msg })); } catch { } }
+function fail(ws, msg, why) { try { if (ws.readyState === 1) ws.send(JSON.stringify({ t: 'loginfail', msg, why })); } catch { } }   // why: noid / taken / pin = the login page adds one button that puts it right (public/loginform.js)
 
 const loginFails = new Map(), regPerIp = new Map();
 function loginFail(key, max, ms) {

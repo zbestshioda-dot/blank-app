@@ -869,23 +869,6 @@ body.hasEvent #topBar{top:146px!important}
   #login.hasVid:has(#createBox:not(.hidden)) .promoPhone::after{height:100%;background:rgba(12,7,3,.7)}
 }
 
-/* ---- login box, compact ---- */
-#loginForm{padding:0 2px!important}
-#loginForm.box{width:min(330px,100%)!important}
-#login.hasVid #loginForm{width:min(330px,100%)!important}#loginForm .lfHead h2{font-size:20px}#loginForm .lfHead small{font-size:11px}
-#loginForm .lfSteps,#loginForm .lfTip,#loginForm .hint{display:none}
-#loginForm .fld>i{font-size:17px;padding:0 2px 0 10px}
-#loginForm .fld input{font-size:15px;padding:9px 8px!important}
-#loginForm .fld button{font-size:16px;padding:4px 10px}
-#loginGo{font-size:17px!important;padding:10px!important}
-#loginErr{min-height:0!important}#loginErr:empty{display:none}
-#loginForm .lfFoot{gap:6px}#loginForm .lfFoot .cbt{font-size:10px!important;padding:4px 6px!important}#loginForm .lfFoot .shareBtn{font-size:12px;padding:5px 8px}
-@media(max-width:860px){
-  #login.hasVid #loginForm{padding:10px 14px calc(10px + env(safe-area-inset-bottom))!important;width:100%!important;border-radius:20px 20px 0 0}
-  #login.hasVid #loginForm:not(.open){padding:8px 14px calc(8px + env(safe-area-inset-bottom))!important}
-  #login.hasVid #loginForm.open .lfHead{display:none}
-}
-
 /* ---- captions on the promo video (the clip itself carries no text) ---- */
 .promoPhone{container-type:inline-size}
 .pcap{position:absolute;left:0;right:0;text-align:center;color:#fff;opacity:0;transform:translateY(10px) scale(.96);transition:opacity .35s,transform .35s;pointer-events:none;padding:0 6%}
@@ -900,8 +883,6 @@ body.hasEvent #topBar{top:146px!important}
 .pcta.on{opacity:1}
 #login.posterOnly .pcap.brand{opacity:1;transform:none}
 #login.posterOnly .pcap:not(.brand),#login.posterOnly .pcta{display:none}
-@media(min-width:861px){#loginForm .lfHead h2{font-size:25px;line-height:1.05;background:linear-gradient(180deg,#ffd25a,#e8921f);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:1px rgba(70,38,8,.85);paint-order:stroke fill}
-  #loginForm .lfHead small{font-size:11.5px;letter-spacing:.04em}#loginForm .lfHead img{width:36px}}
 .pitems{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:10px}
 .pitems i{font-style:normal;font-size:3.9cqw;font-weight:600;background:rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.35);border-radius:999px;padding:3px 11px;transition:all .25s;opacity:.7}
 .pitems i.on{background:linear-gradient(#ffe08a,#f2b636);color:#4a2605;border-color:#fff;opacity:1;transform:scale(1.12);text-shadow:none}
@@ -3519,9 +3500,6 @@ html body #login input{font-weight:500!important}
 html body #createBox h2{font-weight:700!important;font-size:clamp(19px,5vw,24px)!important;line-height:1.25!important;text-shadow:0 1px 0 rgba(255,250,235,.8),0 -1px 0 rgba(90,55,20,.25)!important;color:rgba(78,46,18,.95)!important}
 html body #login .lfCopy{text-wrap:balance}
 html body #createBox #swatches .shirts{margin-top:8px}
-html body #login #loginForm{box-sizing:border-box}html body #login #loginForm .lfApps{margin-top:auto!important}
-/* locked box height: the spare room of the shorter login tab is shared above the fields and above the footer, not left as one hole */
-html body #login #loginForm .authTabs+.fld{margin-top:auto!important}
 html body #login .authTabs button{font-size:min(14px,3.8vw)!important;padding-inline:4px!important}
 /* 🪵 help form (can't get in / forgot PIN): same wooden frame + paper as the login, no emoji, wood tabs and plank buttons */
 html body #lhBox{background:rgba(24,14,4,.55)!important;backdrop-filter:blur(2px);overflow:auto}
@@ -3577,26 +3555,13 @@ html body #login #gBtn{position:absolute;inset:0;opacity:.01;overflow:hidden;dis
 html body #login #gBtn>div,html body #login #gBtn iframe{transform:scale(1.1,1.15)}
 html body #login .gHold:hover #gFace{filter:var(--ui-sh) brightness(1.07)!important}
 html body #login .gHold:active #gFace{transform:translateY(2px)}
-@media(max-width:860px){html body #login{padding-inline:4px!important}html body #login #loginForm.box{width:calc(100vw - 100px)!important;max-width:350px!important}}   /* wider login box on phones */
-html body #login #loginForm.box{padding-inline:32px!important}@media(max-width:860px){html body #login #loginForm.box{padding-inline:26px!important}}   /* buttons breathe away from the posts */
-html body #login #loginForm{flex-shrink:0!important}   /* never squash the box below its content (zoom fits it instead) */html body #login #loginForm .lfApps,html body #login #loginForm .authTabs+.fld{margin-top:0!important}   /* login tab: spare height spread evenly, no big hole */
-html body #login #loginForm{justify-content:flex-start!important}html body #login #loginForm #gWrap{margin-top:auto!important}html body #login #loginForm:has(#gWrap.hidden) .lfApps{margin-top:auto!important}   /* Google button and everything below stay put when tabs switch */
-html body #login #loginForm>.fld,html body #login #loginForm>#loginGo,html body #login #loginForm>#guestBtn{margin-top:auto!important}   /* login tab: spare height shared out above Google (register has none), so Google and below never move */
-html body #login #loginForm .authTabs{width:auto!important;max-width:none!important;align-self:stretch!important;margin-inline:-24px!important;padding:3px!important;gap:3px!important}@media(max-width:860px){html body #login #loginForm .authTabs{margin-inline:-20px!important}}
+@media(max-width:860px){html body #login{padding-inline:4px!important}}
 html body #login #loginForm .authTabs button{min-height:34px!important;height:34px;padding-block:0!important;line-height:1.1!important;flex:1 1 0!important;margin:0!important}   /* tabs: post to post, low */
 /* 📐 Login layout pass (phones): logo sits on the frame's top plank, one spacing rhythm, footer compact — so the box keeps its full width instead of being zoomed down */
 @media(max-width:860px){
   html body #login{padding-top:46px!important}
   html body #login #loginHero{margin-bottom:-40px!important;position:relative;z-index:3;pointer-events:none}
-  html body #login #loginForm.box{gap:7px!important;padding-top:12px!important;padding-bottom:30px!important}
-  html body #login #loginForm .fld{min-height:44px!important}
-  html body #login #loginForm #loginGo{min-height:46px!important}
-  html body #login #loginForm #gWrap{gap:4px!important}
-  html body #login #loginForm .lfApps{margin-block:4px 0!important}
-  html body #login #loginForm .lfCopy{font-size:11.5px!important;line-height:1.35!important;margin:0!important}
 }
-html body #login #loginForm .gOr{display:flex;align-items:center;gap:10px;width:100%;font-family:var(--f-body);font-size:12px;line-height:1;color:rgba(110,78,45,.8)}
-html body #login #loginForm .gOr::before,html body #login #loginForm .gOr::after{content:'';flex:1;height:1px;background:rgba(110,78,45,.35);box-shadow:0 1px 0 rgba(255,250,235,.7)}
 /* 📐 landscape phones: the whole login fits one screen height, no scrolling (11 Dec) */
 @media(max-height:520px) and (orientation:landscape){
   /* Keep the language and help controls clear of the registration tab on narrow screens. */
@@ -3605,18 +3570,7 @@ html body #login #loginForm .gOr::before,html body #login #loginForm .gOr::after
     html body #lgTop #lhBtn{max-width:27vw;white-space:normal;line-height:1.25}
   }
   html body #login{padding:0 8px!important;align-items:center!important;overflow:hidden auto}
-  html body #login #loginForm.box{margin:30px 37px 26px!important;padding:6px 14px 24px!important;gap:4px!important;width:min(400px,calc(100vw - 280px))!important;min-width:300px}
-  html body #login #loginForm .authTabs button{min-height:30px!important;height:30px}
-  html body #login #loginForm .fld{min-height:34px!important}
-  html body #login #loginForm .fld input{padding-block:5px!important}
-  html body #login #loginForm #loginGo{min-height:36px!important}
-  html body #login #loginForm #guestBtn{min-height:30px!important}
-  html body #login #loginForm .lfApps{margin-block:2px 0!important}
-  html body #login #loginForm .lfApps button{min-height:26px!important}
-  html body #login #loginForm .lfCopy{font-size:10.5px!important;line-height:1.3!important}
-  html body #login #loginForm .lfFoot{font-size:9.5px!important}
   /* composition: frame left, the town's logo on the right (balances the empty half), spare height shared evenly between the rows */
-  html body #login #loginForm .authTabs{margin-bottom:auto!important}
   html body #login{justify-content:center!important;gap:clamp(8px,4vw,48px)!important}
   html body #login #loginHero{display:flex!important;order:2;flex:0 1 auto;width:auto;margin:0 0 12vh!important;padding:0!important;align-items:center}
   html body #login #loginHero .heroKicker,html body #login #loginHero .heroCast{display:none!important}
@@ -6661,3 +6615,152 @@ html body #createBox .cbStage .rot{position:absolute;top:62%;z-index:1}html body
 }
 @keyframes cbShake{20%,60%{left:-6px}40%,80%{left:6px}}
 .cbEnd{position:sticky;bottom:0;z-index:2;padding:12px 0 6px;background:linear-gradient(rgba(229,182,152,0),#e5b698 14px)}   /* a low screen: the options scroll, "start" stays in reach (and why a name was refused stays in sight) */
+/* 🔑 Login + sign-up (23 Dec): the town's people on the rail, "play now" first for a newcomer, one helper line, links under the frame.
+   What belongs to #loginForm only lives here; .box / .fld / .authTabs further up are shared with the character maker, the help card and the install card.
+   Heights follow the screen (--vh), so the page fits one screen; logincat.js zooms it down only as a last resort. form[data-mode] = which tab, #login.fresh = never played on this device. */
+html body #login{--vh:1vh;--fr:1;--lg-dark:#4a2a12;--lg-line:#8a5a2e;
+  --stage:clamp(60px,calc(var(--vh)*17 - 56px),98px);--row:clamp(42px,calc(var(--vh)*5.7),48px);--main:clamp(46px,calc(var(--vh)*6.2),54px);--sub:clamp(40px,calc(var(--vh)*5),44px);--gp:clamp(5px,calc(var(--vh)*.95),9px)}
+@supports(height:1dvh){html body #login{--vh:1dvh}}
+html body #login #lgCol{display:flex;flex-direction:column;align-items:center;flex:none}
+html body #login #lgCol:has(>#loginForm.hidden){display:none}
+html body #login #loginForm.box{width:min(332px,calc(100vw - 92px*var(--fr)))!important;margin:calc(50px*var(--fr)) calc(46px*var(--fr)) calc(27px*var(--fr))!important;padding:4px 14px 8px!important;gap:var(--gp) 8px!important;box-sizing:border-box;flex:none}
+html body #login #loginForm.box:not(.hidden){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:stretch}   /* (the shorter tab gives its spare height to its fields and buttons: bigger to tap) */
+html body #login #loginForm.box::before{inset:calc(-50px*var(--fr)) calc(-44px*var(--fr)) calc(-26px*var(--fr)) calc(-45px*var(--fr))!important;border-width:calc(50px*var(--fr)) calc(44px*var(--fr)) calc(26px*var(--fr)) calc(45px*var(--fr))!important;
+  border-image:url(assets/login/frame3.webp?v=1) 140 121 68 123 fill/calc(50px*var(--fr)) calc(44px*var(--fr)) calc(26px*var(--fr)) calc(45px*var(--fr)) stretch!important}   /* the same wood and flowers as .box, cream paper */
+html body #login #loginForm>*{grid-column:1/-1;margin:0;min-width:0}
+html body #login #lgHead{align-self:start;margin-inline:-8px!important;max-width:none!important;width:auto}
+html body #login #loginForm[data-mode=login] .regOnly,html body #login #loginForm[data-mode=register] .logOnly,html body #login:not(.fresh) #lgOr,html body #login:not(.fresh) #loginForm[data-mode=login] #lgGift,html body #login.fresh #loginForm[data-mode=login] #gWrap .gOr{display:none!important}
+/* 🧑‍⚕️ the stage: a window on the street, its people stand on the tab rail */
+html body #login #lgStage{position:relative;height:var(--stage);box-sizing:border-box;overflow:hidden;border:2px solid var(--lg-dark);border-bottom:0;border-radius:12px 12px 0 0;
+  background:linear-gradient(rgba(46,24,52,.5),rgba(46,24,52,0) 46%),url(assets/login/street_p.webp?v=2) 50% 77%/100% auto #6b4a5a}
+html body #login #lgFolk{position:absolute;left:0;top:0;opacity:0;transition:opacity .5s;touch-action:manipulation;cursor:pointer}
+html body #login #lgFolk.in{opacity:1}
+html body #login #lgFolk.wide{position:fixed;top:auto;bottom:0;z-index:1}
+html body #login#login .lgSay{margin:0;font:700 19px/1.3 Kodchasan,sans-serif;color:#fff3d6!important;text-align:center;white-space:nowrap;pointer-events:none;
+  text-shadow:0 2px 0 var(--lg-dark),2px 0 0 var(--lg-dark),-2px 0 0 var(--lg-dark),0 -2px 0 var(--lg-dark),1.5px 1.5px 0 var(--lg-dark),-1.5px 1.5px 0 var(--lg-dark),1.5px -1.5px 0 var(--lg-dark),-1.5px -1.5px 0 var(--lg-dark)!important}
+html body #login#login .lgSay b{display:inline-block;color:#ffd24a;animation:lgPop .4s cubic-bezier(.2,1.7,.45,1)}
+@keyframes lgPop{0%{transform:translateY(5px) scale(.7);opacity:0}}
+html body #login#login #lgStage .lgSay{position:absolute;left:0;right:0;top:2px;z-index:2}
+html body #login#login.shy #lgStage .lgSay{font-size:16px;top:4px}
+html body #login#login #loginHero .lgSay{display:none}
+/* tabs */
+html body #login #loginForm .authTabs{margin:0!important;padding:3px!important;gap:3px!important;border-radius:0 0 12px 12px!important}
+html body #login #loginForm .authTabs button{height:clamp(39px,calc(var(--vh)*5),42px);min-height:0!important;padding-block:0!important;line-height:1.1!important;font-size:min(15px,4vw)!important;transition:filter .12s}
+/* 🎁 what a new player really gets (server: newborn account) */
+html body #login #lgGift{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+html body #login #lgGift span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:700 12px/1.25 Kodchasan,sans-serif;color:#5a3412;white-space:nowrap;text-align:center}
+html body #login #lgGift i{flex:none;width:clamp(26px,calc(var(--vh)*3.7),32px);aspect-ratio:1;background:url(assets/login/gifts.webp?v=1) 0 0/300% 100% no-repeat;filter:drop-shadow(0 1px 0 rgba(90,55,20,.35))}
+html body #login #lgGift span:nth-child(2) i{background-position:50% 0}html body #login #lgGift span:nth-child(3) i{background-position:100% 0}
+/* fields */
+html body #login #loginForm .fld{min-height:var(--row)!important;width:100%;flex:none}
+html body #login #loginForm .fld input{align-self:stretch;height:auto;padding:0 6px!important;font-size:16px!important}   /* (16 px: an iPhone zooms the page in on anything smaller) */
+html body #login #loginForm .fld input::placeholder{font-size:15px}
+html body #login #loginForm input{scroll-margin-block:64px}   /* (the keyboard is up: the browser scrolls to the field and leaves room for the line of help under it) */
+html body #login #loginForm .pinRow{display:flex;align-items:stretch;gap:8px;width:100%}
+html body #login #loginForm #pinEye{position:relative;box-shadow:none!important}html body #login #loginForm #pinEye::before{content:'';position:absolute;left:-4px;right:-8px;top:-8px;bottom:-8px}   /* (a finger's worth of room round the eye) */
+html body #login #loginForm .pinRow .fld{flex:1 1 0;min-width:0;width:auto!important}html body #login #loginForm[data-mode=register] .pinRow .fld:first-child{flex-grow:1.1}
+html body #login #loginForm[data-mode=register] .pinRow .fld{border-width:7px 8px!important;border-image:url(assets/login/field2.webp?v=1) 14 14 14 14 fill/7px 8px/0 stretch!important}
+html body #login #loginForm[data-mode=register] .pinRow .fld>i,html body #login #loginForm #pin2Eye{display:none!important}
+html body #login #loginForm[data-mode=register] .pinRow .fld input::placeholder{font-size:14px}
+html body #login #loginForm[data-mode=register] .fld.ok::after{content:'';position:absolute;right:-13px;top:-13px;width:24px;height:24px;background:url(assets/login/i_ok.webp?v=2) center/contain no-repeat;pointer-events:none;animation:lgPop .3s ease-out}
+/* one line of help or trouble: it uses the gap between two rows, so nothing moves when it speaks */
+html body #login #loginForm #loginErr{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:18px!important;margin-block:-2px!important;font:600 13px/1.35 Kodchasan,sans-serif!important;text-align:center;color:#a8231a!important;text-wrap:balance}
+html body #login #loginForm #loginErr.tip{color:#6b4a26!important;font-weight:500!important}
+html body #login #loginForm #loginErr button{flex:none;min-height:36px!important;margin-block:-9px;padding:0 12px!important;font:700 13px/1 Kodchasan,sans-serif!important;color:#4a2008!important;background:#ffe3a0!important;border:0!important;border-radius:9px!important;box-shadow:0 2px 0 var(--lg-line)!important;outline:2px solid var(--lg-line);outline-offset:-2px;text-shadow:none!important}
+/* terms */
+html body #login #loginForm .regAgree{display:flex;flex-direction:row;align-items:center;gap:8px;width:100%;padding:0!important;border:0;background:none;font:500 12.5px/1.4 Kodchasan,sans-serif!important;color:#5a3a1a!important;text-shadow:none!important;cursor:pointer}
+html body #login #loginForm .regAgree a{color:#a03c08!important;text-shadow:none!important;text-underline-offset:2px}
+html body #login #loginForm .regAgree input{flex:none;width:24px!important;height:24px!important;min-height:0!important;margin:0!important;border:2px solid var(--lg-line)!important;border-radius:6px!important;background-color:#fffaf0!important;box-shadow:none!important}
+/* buttons: plain, rounded, a thin outline (user, 17 Dec); one warm main button per tab */
+html body #login #loginForm :is(#loginGo,#guestBtn,#gFace){align-self:stretch;width:100%!important;margin:0!important;border-radius:12px!important;font-size:15px!important;color:#4a2c10!important;background:#fff4d8!important;box-shadow:0 3px 0 var(--lg-line)!important;outline:2px solid var(--lg-line);outline-offset:-2px;text-shadow:none!important;padding:0 10px!important;min-height:var(--sub)!important;filter:none!important;transition:transform .08s,box-shadow .08s}
+html body #login #loginForm :is(#loginGo,#guestBtn) span{color:inherit!important;text-shadow:none!important}
+html body #login #loginForm #loginGo,html body #login.fresh #loginForm[data-mode=login] #guestBtn{min-height:var(--main)!important;font-size:19px!important;font-weight:700!important;color:#4a1c04!important;background:#f7a13d!important;box-shadow:inset 0 3px 0 #ffc372,0 3px 0 #8a4312!important;outline-color:#8a4312}
+html body #login.fresh #loginForm[data-mode=login] #loginGo{min-height:var(--sub)!important;font-size:16px!important;color:#4a2c10!important;background:#fff4d8!important;box-shadow:0 3px 0 var(--lg-line)!important;outline-color:var(--lg-line)}
+html body #login #loginForm :is(#loginGo,#guestBtn,#loginErr button):active,html body #login #loginForm .gHold:active #gFace{transform:translateY(3px);box-shadow:0 0 0 var(--lg-line)!important}
+html body #login #loginForm .gOr{display:flex;align-items:center;gap:10px;width:100%;font:500 12.5px/1 Kodchasan,sans-serif;color:#7a5630}
+html body #login #loginForm .gOr::before,html body #login #loginForm .gOr::after{content:'';flex:1;height:1px;background:rgba(110,78,45,.4)}
+html body #login #loginForm #gWrap{gap:var(--gp)!important;width:100%;transition:opacity .2s}
+html body #login #loginForm #gWrap.wait{opacity:.5;pointer-events:none}
+html body #login #loginForm .gHold{width:84%;flex:1 0 auto;display:flex}   /* (clear of the frame's lower braces) */
+html body #login #loginForm :is(#guestBtn,#gFace){line-height:1.2!important}html body #login #loginForm #guestBtn span{display:inline-block}
+/* under the frame: install, share · the legal links · who runs the game */
+html body #login #lgFoot{display:flex;flex-direction:column;align-items:center;width:min(430px,97vw);text-align:center}
+html body #login #lgFoot,html body #login #lgFoot :is(a,button,span){font-family:Kodchasan,sans-serif!important;color:#fff3d6!important;text-shadow:0 1px 0 #2a1608,1px 0 0 #2a1608,-1px 0 0 #2a1608,0 -1px 0 #2a1608,0 2px 5px rgba(20,8,0,.7)!important}
+html body #login #lgFoot .lfApps{display:flex!important;justify-content:center;gap:4px!important;margin:0!important;width:auto!important}
+html body #login #lgFoot .lfApps button{min-height:38px!important;margin-top:-5px!important;padding:0 12px!important;border:0!important;font-size:13.5px!important;font-weight:700!important}
+@media(pointer:coarse){html body #login #lgFoot .instBtn[data-inst=pc]{display:none!important}}@media(pointer:fine){html body #login #lgFoot .instBtn[data-inst=m]{display:none!important}}
+html body #login #lgFoot .lfCopy{margin:0!important;font-size:12.5px!important;line-height:1!important;text-wrap:balance}
+html body #login #lgFoot .lfCopy a{display:inline-block;padding:7px 3px;font-weight:600}html body #login #lgFoot .lfCopy a:not(:last-child)::after{content:'·';display:inline-block;width:12px;margin-right:-6px;text-align:center}   /* (a line never starts with a dot) */
+html body #login #lgFoot .lfFoot{display:block;font-size:10.5px!important;line-height:1.4!important;opacity:1!important;padding-top:1px}
+html body #login #lgFoot .by{display:inline-block;font-size:inherit;opacity:1;white-space:nowrap}html body #login #lgFoot .by+.by{margin-left:6px}@media(max-width:600px),(max-height:520px){html body #login #lgFoot .by{display:block;margin:0!important}}
+/* phones held upright: the logo sits on the frame's top plank */
+@media(max-width:860px){
+  html body #login #loginHero .lgLogo img{width:min(84vw,calc(var(--vh)*32))!important}
+  html body #login #loginHero{margin-bottom:calc(-38px*var(--fr))!important}
+}
+@media(max-width:860px) and (min-height:521px) and (max-height:740px){   /* short: a slimmer frame, the gifts on one line */
+  html body #login{--fr:.84;--stage:clamp(62px,calc(var(--vh)*10.2),78px);--row:clamp(41px,calc(var(--vh)*5.7),48px);--main:clamp(44px,calc(var(--vh)*6.2),54px);--gp:clamp(4.5px,calc(var(--vh)*.82),9px);padding-top:calc(42px + env(safe-area-inset-top))!important}
+  html body #lgTop{top:calc(6px + env(safe-area-inset-top))}
+  html body #login#login #lgStage .lgSay{font-size:17px}
+  html body #login #lgFoot .lfApps button{min-height:36px!important;margin-top:-8px!important}html body #login #lgFoot .lfCopy a{padding-block:5px}
+  html body #login #lgGift span{flex-direction:row;gap:3px;font-size:11.5px}html body #login #lgGift i{width:22px}html body #login #lgGift{grid-template-columns:auto auto auto;justify-content:space-between}
+}
+@media(max-width:345px){   /* very narrow (a folded phone, the oldest iPhones): smaller words before cut words */
+  html body #login#login :is(#lgStage,#loginHero) .lgSay{font-size:14px!important}
+  html body #login #lgGift{grid-template-columns:auto auto auto;gap:3px}html body #login #lgGift span{font-size:10.5px;gap:2px}html body #login #lgGift i{width:18px}
+  html body #login #loginForm .pinRow .fld input{padding:0 3px!important}html body #login #loginForm .pinRow .fld input::placeholder{font-size:12px!important}
+}
+@media(max-width:300px){
+  html body #login #lgGift span{flex-direction:column;gap:0}html body #login #lgGift i{width:22px}
+  html body #login #loginForm[data-mode=register] .pinRow{flex-direction:column;gap:var(--gp)}
+  html body #login #loginForm #guestBtn{font-size:16px!important}
+}
+/* low screens: the two quiet buttons share the last row */
+@media(max-height:740px) and (max-width:860px),(max-height:520px) and (min-width:540px) and (orientation:landscape){
+  html body #login #loginForm #gWrap .gOr{display:none!important}
+  html body #login.fresh #loginForm[data-mode=login] #loginGo,html body #login:not(.fresh) #loginForm[data-mode=login] #guestBtn{grid-column:1;padding:0 6px!important;font-size:14px!important}
+  html body #login #loginForm[data-mode=login] #gWrap{grid-column:2}html body #login #loginForm[data-mode=login] .gHold{width:100%}
+  html body #login #loginForm[data-mode=login] #gFace{padding:0 6px!important;gap:6px!important;font-size:13px!important}
+  html body #login #loginForm:has(#gWrap.hidden) :is(#loginGo,#guestBtn){grid-column:1/-1!important}
+}
+/* wide screens (desktop, a phone on its side): the stage is the street itself, the line stands under the logo */
+@media(min-width:861px),(max-height:520px) and (min-width:540px) and (orientation:landscape){
+  html body #login #lgStage{display:none}
+  html body #login#login #loginHero .lgSay{display:block;margin-top:clamp(4px,calc(var(--vh)*2),18px);font-size:clamp(19px,2.5vw,36px)}
+  html body #login #loginForm .authTabs{border-radius:12px!important}
+}
+@media(min-width:1500px) and (min-height:900px){html body #login #loginForm.box{zoom:1.32}html body #login #loginHero .lgLogo img{width:clamp(460px,29vw,560px)!important}}
+@media(min-width:2200px) and (min-height:1200px){html body #login #loginForm.box{zoom:1.7}html body #login #lgFoot{zoom:1.3}}
+/* a phone on its side: the box on the left, everything else in the column beside it */
+@media(max-height:520px) and (min-width:540px) and (orientation:landscape){
+  html body #login{--fr:.68;--bw:min(400px,calc(100vw - 318px));--row:40px;--main:44px;--sub:40px;--gp:6px;justify-content:flex-start!important;gap:0!important;padding:0!important;--x0:calc(max(6px,env(safe-area-inset-left)) + var(--bw) + 62px)}
+  html body #login #lgCol{margin-left:max(6px,env(safe-area-inset-left))}
+  html body #login #loginForm.box{width:var(--bw)!important;min-width:0}html body #login #loginForm.box:not(.hidden){grid-template-columns:minmax(0,1fr) minmax(0,1.16fr)}
+  html body #login #loginForm .fld input::placeholder{font-size:12.5px}
+  html body #login #loginForm .authTabs button{height:38px}
+  html body #lgTop{flex-direction:row!important}html body #lgTop #lhBtn{max-width:none!important;white-space:nowrap!important}
+  html body #login #lgGift{grid-template-columns:auto auto auto;justify-content:space-around}html body #login #lgGift span{flex-direction:row;gap:4px;font-size:12px}html body #login #lgGift i{width:22px}
+  html body #login #loginForm[data-mode=login]>.fld{grid-column:1}html body #login #loginForm[data-mode=login]>.pinRow{grid-column:2}
+  html body #login #loginForm[data-mode=register] #loginGo{grid-column:1}html body #login #loginForm[data-mode=register] #gWrap{grid-column:2;align-self:center}html body #login #loginForm .gHold{width:100%}
+  html body #login #loginHero{order:2;flex:1 1 0;min-width:0;align-self:flex-start;flex-direction:column;align-items:center;gap:0;margin:calc(44px + env(safe-area-inset-top)) 0 0!important}
+  html body #login #loginHero .lgLogo img{width:min(calc(100vw - var(--x0) - 16px),calc(var(--vh)*76),330px)!important}
+  html body #login #lgFoot{position:fixed;left:var(--x0);right:0;bottom:calc(2px + env(safe-area-inset-bottom));width:auto;z-index:2}
+  html body #login #lgFoot .lfApps{display:none!important}   /* (also in the game: ⚙️) */
+  html body #login #lgFolk.wide{bottom:var(--floor,54px)}
+  html body #login#login.shy #loginHero .lgSay{font-size:min(17px,calc((100vw - var(--x0))*.062))}
+}
+@media(max-height:520px) and (min-width:540px) and (orientation:landscape) and (max-width:760px){   /* small phone on its side: no icon slots, the words need the room */
+  html body #login #loginForm[data-mode=login] .fld{border-width:7px 8px!important;border-image:url(assets/login/field2.webp?v=1) 14 14 14 14 fill/7px 8px/0 stretch!important}
+  html body #login #loginForm[data-mode=login] .fld>i{display:none!important}
+  html body #login #loginForm[data-mode=register] #loginGo{font-size:16px!important}
+}
+@media(max-height:520px) and (min-width:540px) and (orientation:landscape) and (max-width:620px){
+  html body #login{--bw:calc(100vw - 292px)}html body #login #loginForm.box:not(.hidden){grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}html body #login #loginForm.box{padding-inline:8px!important}html body #login #lgHead{margin-inline:-4px!important}
+  html body #login #lgGift{justify-content:space-between;gap:2px}html body #login #lgGift span{font-size:11px;gap:2px}html body #login #lgGift i{width:18px}
+  html body #login #loginForm :is(#gFace,#guestBtn){font-size:12px!important}html body #login #loginForm .fld input::placeholder{font-size:12px}
+}
+html body #lgTop :is(#langBtn,#lhBtn){min-height:40px!important}
+/* the page behind: still soft, a little clearer; leaves step aside while somebody types */
+html body #login::before{filter:blur(3px)!important}
+html body #login #petals{transition:opacity .3s}html body #login:has(#loginForm input:focus) #petals{opacity:.12}
+body:not(.inGame) #eyeBtn{display:none!important}   /* (it flashed over the login page while loading) */
