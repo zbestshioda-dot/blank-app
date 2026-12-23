@@ -7,7 +7,7 @@ let panelOpenT = 0;
 const menuPositions = new Map();
 const rememberMenus = new Set('achv folks journal career plantshop toolshop furnshop fashion barber arcade auras cstore dealer petshop tshop bakery restaurant balloon eggbook pshop spon news kitchen hospital craft'.split(' '));
 const menuKeys = ['_page', '_filter', '_q', 'ptab', 'ftab', 'vtab', 'petab', 'oc', 'bt', 'gt', 'kt', 'care', 'workshop', 'n'];
-const menuPositionKey = p => p.kind === 'folks' && p.tab === 'story' ? 'folkStories' : p.kind;
+const menuPositionKey = p => p.kind !== 'folks' ? p.kind : p.fo ? 'folk_' + p.fo : p.tab === 'story' ? 'folkStories' : p.kind;
 function rememberPosition() {
   if (!panel || !rememberMenus.has(panel.kind)) return;
   const body = $('#panelBody');
@@ -38,7 +38,7 @@ function openPanel(p) {
   const diffP = !panel || panel.kind !== p.kind || panel.st !== p.st || menuPositionKey(panel) !== menuPositionKey(p);
   if (diffP) rememberPosition();
   const saved = diffP && menuPositions.get(menuPositionKey(p));
-  const restore = saved && saved.owner === myId && (!p.tab || p.kind === 'folks') && !p.brief && !menuKeys.some(key => p[key] != null);
+  const restore = saved && saved.owner === myId && (!p.tab || p.kind === 'folks') && !p.fo && !p.brief && !menuKeys.some(key => p[key] != null);
   if (restore) {
     for (const key of menuKeys) if (saved[key] != null && p[key] == null) p[key] = saved[key];
   }
@@ -175,13 +175,13 @@ function refreshPanel(force) {
 // 🔍 long lists (bag, shops, ranks…): a search box on top that hides what does not match (display only, nothing sent)
 const PF_SEL = '.bagSlots .bslot:not(.empty), .list > .item, .looks > .look';
 function panelFind(body) {
-  if (!panel || panel.kind === 'phone' || panel.kind === 'chat' || body.querySelector('#bagSrch,#mSearch,.noFind')) return;   // the bag has its own search box
-  const pageSizes = { achv: 6, folks: innerHeight < 500 ? 4 : 6, career: me.mis ? 3 : 6, tguide: 4, merit: innerHeight < 500 ? 6 : 8, fishclub: innerHeight < 500 ? 18 : 20,
+  if (!panel || panel.kind === 'phone' || panel.kind === 'chat' || body.querySelector('#bagSrch,#mSearch,.noFind,.fk')) return;   // the bag has its own search box
+  const pageSizes = { achv: 6, career: me.mis ? 3 : 6, tguide: 4, merit: innerHeight < 500 ? 6 : 8, fishclub: innerHeight < 500 ? 18 : 20,
     auras: 4, eggbook: 10, spon: 6, kitchen: 4, mail: 2,
-    folkgift: 8, journal: innerHeight < 500 ? 10 : 8, craft: 4 };
+    craft: 4 };
   const size = pageSizes[panel.kind];
   if (panel.kind === "tguide" && panel._page == null) panel._page = Math.floor((me.tg?.c || 0) / size);
-  const selectors = { folks: '.folkRow', journal: '.jEntry', mail: '.mailItem' };
+  const selectors = { mail: '.mailItem' };
   const all = [...body.querySelectorAll(selectors[panel.kind] || PF_SEL)];
   if (all.length < 12 && (!size || all.length <= size)) return;
   const top = [...body.children].find(c => c.contains(all[0])); if (!top) return;
@@ -194,12 +194,8 @@ function panelFind(body) {
   const pageText = document.createElement('span');
   const empty = document.createElement('div');
   const filters = {
-    achv: ['.done', en ? 'Claimed' : 'รับแล้ว', '.item:not(.done)', en ? 'Remaining' : 'ยังไม่รับ'],
-    folks: ['.noTalk', en ? 'Not talked' : 'ยังไม่ได้คุย', '.noGift', en ? 'No gift yet' : 'ยังไม่ให้ของ']
+    achv: ['.done', en ? 'Claimed' : 'รับแล้ว', '.item:not(.done)', en ? 'Remaining' : 'ยังไม่รับ']
   };
-  if (panel.kind === 'folks' && panel.tab === 'story') {
-    filters.folks = ['.story-on', en ? 'Active' : 'เล่นต่อ', '.story-locked', en ? 'Locked' : 'ยังล็อก', '.story-wait', en ? 'Tomorrow' : 'พรุ่งนี้', '.story-done', en ? 'Completed' : 'จบแล้ว'];
-  }
   if (panel.kind === 'kitchen' && !['buy','slice'].includes(panel.kt)) {
     filters.kitchen = ['.readyDish', en ? 'Ingredients ready' : 'วัตถุดิบครบ', '.seaDish', en ? 'Seafood' : 'อาหารทะเล', '.sweetDish', en ? 'Desserts' : 'ของหวาน', '.mainDish', en ? 'Mains' : 'อาหารหลัก'];
   }
@@ -380,7 +376,7 @@ function bindPanel(root) {
   { const sh = root.closest?.('.sheet'); if (sh && root.id === 'panelBody') {   // the window itself: what kind of content it holds (was .sheet:has(...))
     const q = s => !!root.querySelector(s);
     sh.classList.toggle('shQ', q(':scope > .list > .qitem')); sh.classList.toggle('shBag', q('#bagSrch')); sh.classList.toggle('shPick', q('.list.shop.picker'));
-    sh.classList.toggle('shProf', q(':scope > .prof > .phCol')); sh.classList.toggle('shPf2', q(':scope > .prof.pf2')); sh.classList.toggle('shDream', q('.dreams')); sh.classList.toggle('shWide', q('.fcSell,.obHelpList,.dsShop')); sh.classList.toggle('shShop', q('.dsShop,.gcHead')); sh.classList.toggle('shSv', q('.svShop')); sh.classList.toggle('shNp', q('.npPage')); } }
+    sh.classList.toggle('shProf', q(':scope > .prof > .phCol')); sh.classList.toggle('shPf2', q(':scope > .prof.pf2')); sh.classList.toggle('shDream', q('.dreams')); sh.classList.toggle('shWide', q('.fcSell,.obHelpList,.dsShop')); sh.classList.toggle('shShop', q('.dsShop,.gcHead')); sh.classList.toggle('shSv', q('.svShop')); sh.classList.toggle('shNp', q('.npPage')); sh.classList.toggle('shFk', q('.fk')); sh.classList.toggle('shFkA', q('.fk.auto')); } }
   bindStocks(root); bindWall(root); bindPay(root); svBind(root); npBind(root);
   { const vr = root.querySelector('#volRange'); if (vr) vr.oninput = () => { const p = Math.max(0, Math.min(100, +vr.value || 0)); FX.setOpt('vol', p / 100); const l = root.querySelector('#volLbl'); if (l) l.textContent = p + '%'; }; }
   // 📜 a long description under a place's title folds to 2 lines; tap to read it all (stays open while this menu is open)

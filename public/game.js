@@ -294,6 +294,8 @@ const blockedAt = (x, y) => { const r = G.radius; return yardLocked(x, y) || hou
 //#part icu.js
 //#part dialogbox.js
 //#part daily.js
+//#part folks.js
+//#part route99.js
 //#part lbook.js
 //#part paper.js
 //#part journal.js

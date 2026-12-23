@@ -969,13 +969,6 @@ function projPanel(p) {   // 🏗️ the town's donation box
   const done = P.done.length ? `<h3 style="margin:10px 0 4px">✅ สร้างเสร็จแล้ว</h3>${P.done.map(d => `<div class="sub" style="margin:2px 0">${d.icon} <b>${esc(d.name)}</b> · ผู้สร้างหลัก: ${d.top.map(esc).join(', ')}</div>`).join('')}` : '';
   return `<h2>🏗️ สร้างเมืองด้วยกัน${c ? ` · ${P.n + 1}/${P.total}` : ''}</h2>${c ? `<div class="item"><div class="em" style="font-size:34px">${c.icon}</div><div class="nm"><b>${esc(c.name)}</b><small>${esc(c.desc)}</small><small>🎁 สร้างเสร็จแล้ว: ${esc(PROJ_DOES[c.id] || '')}</small></div></div>${bar}${give}` : '<div class="sub">🎉 เมืองสร้างครบทุกโปรเจกต์แล้ว ขอบคุณทุกคน!</div>'}${use}${top}${done}`;
 }
-function storyLogPanel(p) {   // 📜 read a story back from the start
-  const L = STORYLOG && STORYLOG.o === p.o ? STORYLOG : null;
-  const back = B('← กลับแท็บเนื้อเรื่อง', { fn: 'openStories' });
-  if (!L) return `<h2>📜 อ่านย้อนหลัง</h2>${back}<div class="sub">กำลังโหลด...</div>`;
-  if (!L.chs.length) return `<h2>📜 ${esc(L.name)}</h2>${back}<div class="sub">ยังไม่ได้เล่นเรื่องนี้เลย</div>`;
-  return `<h2>📜 ${esc(L.name)}</h2>${back}` + L.chs.map((c, i) => `<details class="sub" style="margin:6px 0" ${i === L.chs.length - 1 ? 'open' : ''}><summary><b>บท ${i + 1} "${esc(c.t)}"</b>${c.done ? ' ✅' : ' · กำลังเล่น'}</summary>${c.lines.map(l => `<div style="margin:3px 0">${esc(stTxt(l))}</div>`).join('')}</details>`).join('');
-}
 const stTxt = l => String(l).replace(/<\/?b>/g, '').replace(/\{n\}/g, me?.name || '');
 const folkById = id => FOLKS?.find(f => f.id === id);
 const folkFace = (f, px = 66) => dlgFace((picOf(f.name) ? 'pic:' + picOf(f.name) : f.face) || (NPC_FACE[STAFF.find(n => n.name.replace(/\s*\(.*$/, '') === f.name.replace(/\s*\(.*$/, ''))?.id]), null, px);   // a whole face in a list cell
@@ -1201,49 +1194,6 @@ function personaPanel() {
     <div style="display:flex;justify-content:center;margin:8px 0"><canvas id="personaCv" width="540" height="960" style="width:270px;height:480px;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.35)"></canvas></div>
     <div class="grid2" style="margin-top:8px">${B('📸 เซฟรูปการ์ด (9:16)', { fn: 'savePersona' }, 'primary')}${B('📋 คัดลอกข้อความแชร์', { fn: 'copyPersona' }, 'good')}</div>`;
 }
-function storyTabs() {
-  return `<div class="storyTabs">${B('💞 ชาวเมือง', { fn: 'openFolks' }, panel.kind === 'folks' && panel.tab !== 'story' ? 'primary' : '')}${B(`📖 เนื้อเรื่อง${STORIES.some(x => x.state === 'on') ? ' •' : ''}`, { fn: 'openStories' }, panel?.tab === 'story' ? 'primary' : '')}${B('📕 เรื่องหลัก', { fn: 'openMain' }, panel.kind === 'ms' ? 'primary' : '')}</div>`;
-}
-function msPanel() {
-  const v = MSV; if (!v) return `<h2>📕 เรื่องหลัก</h2><div class="sub">กำลังโหลด...</div>`;
-  const st = v.step, f = st?.npc && folkById(st.npc);
-  const chs = v.chs.map((t, i) => { const done = i < v.ch || v.end; return `<div class="msCh ${done ? 'done' : i === v.ch ? 'on' : ''}" style="display:flex;justify-content:space-between;align-items:center;gap:6px"><span>${done ? '✅' : i === v.ch ? '▶' : '🔒'} บทที่ ${i + 1} · ${esc(t)}</span>${(done || me.admin) ? B('🎬 ดูย้อนหลัง', { t: 'ms', a: 'replay', ch: i }) : ''}</div>`; }).join('');
-  const npcCard = f ? `<div style="display:flex;align-items:center;gap:8px;margin:6px 0;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.55)">${folkFace(f, 44)}<div><b>${esc(f.name)}</b>${f.about ? `<small style="display:block">${esc(f.about)}</small>` : ''}${f.doing ? `<small style="display:block">📌 ตอนนี้อยู่ที่: ${esc(f.doing)}</small>` : ''}</div></div>` : '';
-  const act = !st ? '' : st.k === 'choice' ? B('💬 ตัดสินใจ', { fn: 'msAsk' }, 'primary') : st.k === 'scene' ? B('🎬 ดูฉากต่อ', { fn: 'msAdv' }, 'primary')
-    : `${st.nav ? B('📍 นำทาง', { fn: 'storyGuide', at: st.nav }) : (f && f.npc != null ? B('📍 หาตัว', { fn: 'folkGo', id: f.npc, fid: f.id, x: f.x, y: f.y, area: f.area, name: f.name }) : '')}${B({ talk: '💬 คุยตอนนี้', go: '🔍 สำรวจตรงนี้', give: '🎁 ให้ตอนนี้', do: '✅ รายงานผล' }[st.k] || '▶ ต่อ', { fn: 'msAdv' }, 'primary')}`;
-  const cur = v.end ? `<div class="msNow"><b>🏁 จบรอบที่ ${v.run} แล้ว</b><small>อยากรู้ว่าถ้าเลือกต่างไปจะเป็นยังไง? เริ่มรอบใหม่ได้เลย เงิน บ้าน อาชีพ ไอเทม และความสนิทยังอยู่ครบ</small>${B(`🔁 เริ่มเนื้อเรื่องรอบที่ ${v.run + 1}`, { fn: 'msNew' }, 'primary')}</div>`
-    : `<div class="msNow"><b>บทที่ ${v.ch + 1} "${esc(v.chs[v.ch])}" · ขั้น ${v.si + 1}/${v.sn}</b><small>${esc(msHint(st))}</small>${npcCard}<div class="rowf" style="margin-top:6px">${act}</div></div>`;
-  const ends = v.endings.map(e => `<div class="msEnd ${e.name ? 'got' : ''}">${e.name ? `<img src="/assets/end/${e.k}.webp" alt="" loading="lazy">` : '<i>❔</i>'}<b>${e.tag}</b><small>${e.name ? esc(e.name) + ` · รอบ ${e.run}` : esc('คำใบ้: ' + e.hint)}</small></div>`).join('');
-  const bonds = v.b.filter(([, n]) => n).sort((a, b) => b[1] - a[1]).map(([id, n]) => `<span class="msBond">${esc(msNm(id) || id)} ${n > 0 ? '❤️'.repeat(Math.min(5, Math.ceil(n / 2))) : '💔'}${v.love === id ? ' 💘' : ''}</span>`).join('');
-  const mem = v.log.length ? v.log.map(([c, t]) => `<div class="msMem">บท ${c + 1}: ${esc(t)}</div>`).join('') : '<small>ยังไม่ได้ตัดสินใจอะไร</small>';
-  return `<h2>📕 สาย 99 ไม่เคยถึงปลายทาง</h2>${storyTabs()}<div class="sub">เรื่องหลักของคุณเอง · รอบที่ ${v.run} · 🧩 ความจริง ${v.clues}/5 · ทุกการเลือกมีผลกับคนในเมืองและฉากจบ</div>
-    ${cur}<details class="storyGroup"><summary>📖 ${window.LT_LANG === 'en' ? 'Chapters' : 'รายชื่อบท'} · ${v.chs.length}</summary><div class="msChs">${chs}</div></details>
-    <div class="grid2" style="margin:8px 0">${B(`🕵️ ความลับเมือง (${(me.eggsFound || []).length}/18)`, { fn: 'openEggBook' }, 'primary')}${B('🔍 ถอดรหัสความทรงจำ', { fn: 'openMemLock' }, 'good')}</div>
-    ${(v.endings.some(e => e.name) || me.admin) ? `<div class="jobbox ok" style="margin:8px 0"><b>🌟 ภาคต่อ: หลังเที่ยวสุดท้าย (บทที่ 9–10)</b><br><small>${me.ep?.done ? '🏆 จบบทที่ 10 «ผู้พิทักษ์เมือง» แล้ว!' : (me.ep?.st || 0) >= 1 ? '✅ ผ่านบทที่ 9 แล้ว! เลือกชะตาของเมืองในบทที่ 10 ด้านล่าง' : 'บทที่ 9 «สถานีที่หายไป»: ไขมินิเกม 🔍 ถอดรหัสความทรงจำ เพื่อเปิดบันทึกผู้สร้างเมือง (รับ 6,000 LC + 💎20)'}</small>${(me.ep?.st || 0) >= 1 && !me.ep?.done ? `<div class="grid2" style="margin-top:6px">${B('🌟 เป็นผู้พิทักษ์เมือง', { t: 'epilogue', op: 'choose', id: 'guardian' }, 'primary')}${B('🏗️ เปิดประตูเมือง', { t: 'epilogue', op: 'choose', id: 'architect' }, 'good')}</div>` : ''}</div>
-    ${G.s2 ? (() => {
-      const s2 = me.s2 || { ch: 0, st: 0, mem: 0, sac: 0, done: '', shards: 0, dDay: '' };
-      const ci = Math.min(s2.ch || 0, G.s2.length - 1), curC = G.s2[ci], st0 = !s2.done && curC ? curC.steps?.[s2.st || 0] : null;
-      const atFinale = !s2.done && curC?.choices && (s2.st || 0) >= (curC.steps?.length || 0);
-      const GL = { shards: '🧩 เศษความทรงจำ', fish: '🐟 ตกปลา', harvest: '🌾 เก็บเกี่ยวผัก', dungeon: '⛏️ ลงถ้ำสมบัติ', jobDone: '💼 ทำงานสำเร็จ', cooked: '🍳 ทำอาหาร', merit: '🙏 ทำบุญ/ใส่บาตร', missions: '📋 ภารกิจรายวัน' };
-      const gRows = (!s2.done && (s2.st || 0) === 0 && curC?.gate) ? Object.entries(curC.gate).map(([k, need]) => { const cur = k === 'shards' ? (s2.shards || 0) : (me.stats?.[k] || 0); return { k, need, cur, ok: cur >= need }; }) : [];
-      const gated = !me.admin && gRows.some(r => !r.ok);
-      const dToday = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10);
-      const dRead = s2.dDay === dToday;
-      const dailyBox = `<div class="msNow" style="background:#fff7e6;border-color:#f59e0b;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><div><b>💌 จดหมายประจำวันจากชาวเมือง</b><small style="display:block">สะสม 🧩 เศษความทรงจำแล้ว <b>${s2.shards || 0}</b> ชิ้น · อ่านได้วันละ 1 ฉบับ (+1 🧩 +250 LC)</small></div>${(!dRead || me.admin) ? B('💌 อ่านจดหมายวันนี้', { t: 's2', op: 'daily' }, 'good') : '<span class="tag">อ่านของวันนี้แล้ว ✓</span>'}</div>`;
-      const nowBox = s2.done
-        ? `<div class="msNow" style="background:#efe8ff;border-color:#7c4dff"><b>🏆 จบเนื้อเรื่องหลัก ซีซัน 2 «เงาใต้เมือง» แล้ว!</b><small>คุณปลดล็อกฉากจบแล้ว · แตะ 🎬 ดูย้อนหลัง ได้ทุกบท</small></div>`
-        : atFinale
-          ? `<div class="msNow" style="background:#efe8ff;border-color:#7c4dff"><b>🌅 บทที่ 18 · เลือกบทสรุปซีซัน 2</b><small>ทุกการตัดสินใจพาคุณมาถึงตรงนี้แล้ว เลือกตอนจบด้วยหัวใจของคุณเอง</small><div style="display:flex;flex-direction:column;gap:6px;margin-top:8px">${curC.choices.map(ch => B(ch.t, { t: 's2', op: 'choose', id: ch.id }, 'primary')).join('')}</div></div>`
-          : gated
-            ? `<div class="msNow" style="background:#f3efff;border-color:#a78bfa"><b>🔒 ปลดล็อกบทที่ ${curC.ch} "${esc(curC.t)}"</b><small>ทำกิจกรรมในเมืองและอ่านจดหมายรายวันเพื่อปลดล็อกบทถัดไป:</small><div style="margin-top:6px;display:flex;flex-direction:column;gap:4px">${gRows.map(r => `<div style="font-size:12px">${r.ok ? '✅' : '⏳'} ${GL[r.k] || r.k}: <b>${Math.min(r.cur, r.need)}/${r.need}</b></div>`).join('')}</div></div>`
-            : st0 ? `<div class="msNow" style="background:#efe8ff;border-color:#7c4dff"><b>${curC.icon} บทที่ ${curC.ch} "${esc(curC.t)}" · ขั้น ${(s2.st || 0) + 1}/${curC.steps.length}</b><small>${esc(st0.label || '')}${st0.k === 'give' ? ` (มี ${(me.inv?.[st0.item] || 0)}/${st0.n || 1})` : ''}</small><div class="rowf" style="margin-top:6px">${st0.at ? B('📍 นำทาง', { fn: 'storyGuide', at: st0.at }) : ''}${B(st0.k === 'choice' ? '💬 ตัดสินใจ' : st0.k === 'give' ? '🎁 มอบของ' : st0.k === 'go' ? '🔍 สำรวจตรงนี้' : '🎬 เล่นฉากนี้', { t: 's2', op: 'adv' }, 'primary')}</div></div>` : '';
-      return `<div class="jobbox" style="margin:8px 0;border-color:#7c4dff;background:linear-gradient(180deg,#f5f0ff,#fff)"><b>🌌 เนื้อเรื่องหลัก ซีซัน 2 «เงาใต้เมือง · เสียงเรียกตอน 03:17» (บทที่ 11–18)</b>${me.admin ? `<div style="margin:6px 0">${B('🌑 เปิดอีเวนต์ทั้งเมือง: เงา 03:17 บุกน้ำพุ (Admin)', { t: 'rift', op: 'start' }, 'primary')}</div>` : ''}<div class="sub" style="margin:2px 0 6px">8 บทเต็ม · ผูกพันชาวเมืองระยะยาว · 3 ฉากจบระดับตำนาน · รางวัลรวม 114,000 LC + 💎290</div>${dailyBox}${nowBox}${G.s2.map((c, i) => { const dn = i < (s2.ch || 0) || !!s2.done, on = !s2.done && i === (s2.ch || 0); return `<div class="msCh ${dn ? 'done' : on ? 'on' : ''}" style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:4px"><span>${dn ? '✅' : on ? c.icon : '🔒'} บทที่ ${c.ch} · ${esc(c.t)}</span>${(dn || me.admin) ? B('🎬 ดูย้อนหลัง', { t: 's2', op: 'replay', i }) : ''}</div>`; }).join('')}</div>`;
-    })() : ''}` : ''}
-    ${G.s3 && (me.admin || G.s3.open && me.s2?.done) ? s3Box() : ''}
-    <div style="margin:8px 0">${B('🔮 ดูการ์ดตัวตนของฉัน (14 แบบ · แชร์ลง Story/TikTok)', { fn: 'openPersona' }, 'good')}</div>
-    <details class="storyGroup"><summary>🏆 สมุดฉากจบ ${v.endings.filter(e => e.name).length}/${v.endings.length}</summary><div class="msEnds">${ends}</div></details>
-    ${bonds ? `<h3>💞 ความผูกพันในรอบนี้</h3><div class="msBonds">${bonds}</div>` : ''}<h3>📝 ความทรงจำรอบนี้</h3>${mem}`;
-}
 Object.assign(FN, {
   openPersona() { openPanel({ kind: 'persona' }); },
   savePersona() {
@@ -1266,7 +1216,7 @@ Object.assign(FN, {
     if (navigator.clipboard?.writeText) navigator.clipboard.writeText(txt).then(() => toast('📋 คัดลอกข้อความแชร์เรียบร้อย!', '🔮')).catch(() => prompt('คัดลอกข้อความนี้ได้เลย:', txt));
     else prompt('คัดลอกข้อความนี้ได้เลย:', txt);
   },
-  openMain() { send({ t: 'folks' }); send({ t: 'ms', a: 'view' }); openPanel({ kind: 'ms' }); },
+  openMain(m) { send({ t: 'folks' }); send({ t: 'ms', a: 'view' }); openPanel({ kind: 'ms', ss: m?.ss }); },   // ss = which season; none = the one with something to do
   msAdv() { send({ t: 'ms', a: 'adv' }); },
   msAsk() { const st = MSV?.step; if (st?.k === 'choice') msShow({ title: MSV.chs[MSV.ch], lines: [{ s: st.npc, nm: msNm(st.npc), x: st.q }], opts: st.opts }); },
   msNew() { if (confirm('เริ่มเนื้อเรื่องรอบใหม่?\nรีเซ็ตแค่ความคืบหน้าเรื่องหลัก · เงิน บ้าน อาชีพ ไอเทม ความสนิท และสมุดฉากจบยังอยู่ครบ')) send({ t: 'ms', a: 'new' }); },
@@ -1309,7 +1259,7 @@ function msGo() {
     if (guide && guide !== g0 && !guide.here) return;
   }
   if (st && !MSV.end && st.k === 'choice') return FN.msAsk();   // ❓ a decision: straight to the choice screen
-  FN.openMain();
+  FN.openMain(MSV?.end || !st ? { ss: 1 } : null);   // the run is over: the line promises the endings and a new run
 }
 try { if (localStorage.getItem('lt_ms_fold')) $('#msLine')?.classList.add('fold'); } catch { }
 // 📜 today's quests box: as wide as the chat box
@@ -1368,7 +1318,7 @@ function msShow(q) {
     ov = document.createElement('div'); ov.id = 'msCut';
     ov.innerHTML = '<i class="msBar"></i><div class="msTitle"></div><div class="msBox"><div class="msFace"></div><div class="msTxt"><b class="msName"></b><p></p><div class="msOpts"></div></div></div><button type="button" class="msSkip">ข้าม ⏭</button><i class="msBar b"></i>';
     document.body.appendChild(ov);
-    ov.onclick = e => { if (e.target.closest('.msOpts button')) return; if (e.target.closest('.msSkip')) { msQ.i = msQ.lines.length - 1; msQ.typed = 1; return msLine(); } msTap(); };
+    ov.onclick = e => { if (e.target.closest('.msOpts button')) return; if (e.target.closest('.msSkip') && (msQ.i < msQ.lines.length - 1 || msQ.replay)) { msQ.i = msQ.lines.length - 1; msQ.fast = 1; if (msQ.replay) { msQ.typed = 1; return msTap(); } return msLine(); } msTap(); };   // ข้าม = the whole last line at once (then it goes on like any tap); watching again = the end
   }
   ov.classList.remove('hidden'); ov.dataset.ch = q.bus99 ? '99' : q.side ? 'ev' : MSV?.ch ?? 0; if (q.bus99) bus99Bg(ov);
   const msBg = !q.end && !q.bus99 && !q.side ? (q.bg ? `/assets/ms/${q.bg}.webp` : (q.ch == null && (MSV?.end || String(q.title || '').includes('บทส่งท้าย'))) ? '/assets/ms/epilogue.webp' : `/assets/ms/${msBgOf(q.ch ?? MSV?.ch ?? 0, q.st ?? MSV?.si ?? 0)}.webp`) : '';
@@ -1406,15 +1356,16 @@ function msTail() {   // what comes after the last line: choices, the ending car
   if (msQ.opts) box.innerHTML = msQ.opts.map(o => `<button type="button" data-i="${o.i}">${esc(o.t)}</button>`).join('');
   else if (msQ.end) { const e = msQ.end; box.innerHTML = `<div class="msCard"><i>${e.icon}</i><b>${e.tag} Ending</b><span>"${esc(e.name)}"</span><small>${e.isNew ? '✨ ปลดล็อกฉากจบใหม่! ' : ''}สะสมแล้ว ${e.n}/${e.total}</small></div><button type="button" data-go="1">📕 ดูสมุดฉากจบ</button>`; }
   box.querySelectorAll('button[data-i]').forEach(b => b.onclick = () => { msClose(); send({ t: 'ms', a: 'adv', c: +b.dataset.i }); });   // too far from the npc: a toast says so, and the panel button asks again
-  box.querySelector('[data-go]')?.addEventListener('click', () => { msClose(); FN.openMain(); });
+  box.querySelector('[data-go]')?.addEventListener('click', () => { msClose(); FN.openMain({ ss: 1 }); });
 }
 function msTap() {
   if (!msQ) return;
   if (!msQ.typed) return msQ.done();
   if (msQ.i < msQ.lines.length - 1) { msQ.i++; return msLine(); }
   if (msQ.opts || msQ.s2opts || msQ.s3opts || msQ.end) return;   // wait for a button
-  if (msQ.s3) { const q = msQ; msClose(); return q.s3quiz ? s3Quiz() : q.s3mg ? s3Mg(q.s3mg) : q.more ? send({ t: 's3', op: 'adv' }) : FN.openMain(); }
-  const side = msQ.side, s2 = msQ.s2; msClose(); if (s2) return FN.openMain(); if (side) return;   // s2 / townsfolk scene: do not advance S1
+  if (msQ.replay) { const ss = msQ.s3 ? 3 : msQ.s2 ? 2 : 1; msClose(); FN.openMain({ ss }); return $('#panel .r9')?.scrollIntoView({ block: 'center' }); }   // watched again = back to the bus, to pick the next one
+  if (msQ.s3) { const q = msQ; msClose(); return q.s3quiz ? s3Quiz() : q.s3mg ? s3Mg(q.s3mg) : q.more ? send({ t: 's3', op: 'adv' }) : FN.openMain({ ss: 3 }); }
+  const side = msQ.side, s2 = msQ.s2; msClose(); if (s2) return FN.openMain({ ss: 2 }); if (side) return;   // s2 / townsfolk scene: do not advance S1
   const st = MSV?.step; if (st?.k === 'scene') FN.msAdv(); else if (st) toast(msHint(st), '📕');   // scenes play on by themselves; otherwise a toast says what's next (no panel to close)
 }
 // 🎭 townsfolk scenes: walk into a place and sometimes catch the locals living their lives (once per scene per game day)
@@ -1463,21 +1414,6 @@ function nevTick() {
 const S3Q_FB = { 1: 'ใครสักคน', 2: 'ใครสักคน', 3: '(ซองเปล่า... ไม่มีคำไหนเขียนไว้)', 5: 'ใครสักคน', 7: 'พรุ่งนี้' };
 function s3ans() { try { return JSON.parse(localStorage.getItem('lt_s3q') || '{}') || {}; } catch { return {}; } }
 function s3q(i) { return String(s3ans()[i] || '').trim() || S3Q_FB[i] || ''; }
-function s3Box() {
-  const s = me.s3 || { ch: 0, st: 0, f: {}, cday: -1, dead: {}, lt: {} }, CH = G.s3.ch, c = CH[s.ch], f = s.f || {};
-  const today = Math.floor((Date.now() + 7 * 3600e3) / 864e5), ok = x => !x || (x[0] === '!' ? !f[x.slice(1)] : !!f[x]);
-  let i = s.st || 0; while (c && c.steps[i] && !ok(c.steps[i].if)) i++;
-  const st = c?.steps[i], locked = c && !me.admin && (s.st || 0) === 0 && s.ch > 0 && today <= s.cday;
-  const nm = x => `${Number.isInteger(x.ch) ? `บทที่ ${x.ch} · ` : ''}${esc(x.t)}`;
-  const letters = Object.entries(G.s3.letter).filter(([w]) => s.dead?.[w] != null && !s.lt?.[w]).map(([w, t]) => { const left = G.s3.ld - (today - s.dead[w]); return left <= 0 || me.admin ? B(`💌 ${esc(t)}`, { t: 's3', op: 'letter', who: w }, 'good') : `<small>💌 มีจดหมายบางฉบับกำลังเดินทางมา... (อีก ${left} วัน)</small>`; }).join('');
-  const prog = st?.k === 'stat' && s.sb != null ? ` (${Math.max(0, (me.stats?.[st.stat] || 0) - s.sb)}/${st.n})` : '';
-  const btn = st?.k === 'go' ? '🔍 สำรวจตรงนี้' : st?.k === 'stat' && s.sb != null ? '✅ รายงานผล' : '🎬 เล่นฉากนี้';
-  const now = !c ? '<div class="msNow"><b>🎫 จบภาคแรกของซีซัน 3 แล้ว</b><small>บทต่อไปกำลังมา</small></div>'
-    : locked ? `<div class="msNow"><b>🌙 ${nm(c)}</b><small>เปิดพรุ่งนี้ · วันละ 1 บท</small></div>`
-    : `<div class="msNow" style="background:#fff1f2;border-color:#9f1239"><b>${c.icon} ${nm(c)}</b><small>${esc(st?.label || '')}${prog}</small><div class="rowf" style="margin-top:6px">${st?.at ? B('📍 นำทาง', { fn: 'storyGuide', at: st.at }) : ''}${B(btn, { t: 's3', op: 'adv' }, 'primary')}</div></div>`;
-  const list = CH.map((x, k) => `<div class="msCh ${k < s.ch ? 'done' : k === s.ch ? 'on' : ''}" style="margin-top:4px;display:flex;justify-content:space-between;align-items:center;gap:6px"><span>${k < s.ch ? '✅' : k === s.ch ? x.icon : '🔒'} ${nm(x)}</span>${k < s.ch || me.admin ? B('🎬 ดูย้อนหลัง', { t: 's3', op: 'replay', i: k }) : ''}</div>`).join('');
-  return `<div class="jobbox" style="margin:8px 0;border-color:#9f1239;background:linear-gradient(180deg,#fff1f2,#fff)"><b>🎫 ซีซัน 3 «คนที่คุณยังไม่ได้บอก»</b><div class="sub" style="margin:2px 0 6px">วันละ 1 บท · มีมินิเกม · คำตอบส่วนตัวเก็บไว้ในเครื่องคุณเท่านั้น</div>${letters ? `<div style="margin:4px 0">${letters}</div>` : ''}${now}${list}</div>`;
-}
 function s3Ov(h) {
   let ov = $('#s3ov');
   if (!ov) {
@@ -1572,30 +1508,6 @@ function s3Mg(id) {
   raf = requestAnimationFrame(loop);
 }
 function msClose() { msVid(null); clearInterval(msQ?.tm); msQ = null; msCam = null; document.body.classList.remove('msw'); $('#msCut')?.classList.add('hidden'); }
-function storiesBox() {
-  if (!STORIES.length) return '';
-  return STORIES.map(s => {
-    const f = folkById(s.o), st = s.step, go = s.state === 'on' && st?.k === 'go', rep = s.state === 'on' && st && !st.npc && st.k !== 'go';   // a step with nobody to talk to: report from here
-    const target = s.state === 'on' && st?.npc && folkById(st.npc);
-    const find = target && (target.npc != null || target.x != null) ? B('📍 หาตัว', { fn: 'folkGo', id: target.npc, fid: target.id, name: target.name }) : '';
-    return `<div class="item folkRow story-${esc(s.state)}"><div class="em">${(f && folkFace(f)) || '📖'}</div><div class="nm"><b>${esc(s.name)}</b> <small style="display:inline">· ${esc(f?.name || '')} · ${esc(s.tone)}</small>
-      <small>บท ${Math.min(s.n + 1, s.total)}/${s.total}${s.t ? ` "${esc(s.t)}"` : ''}${s.state === 'on' && s.sn ? ` · ขั้น ${s.si + 1}/${s.sn}` : ''}</small><small><b>${esc(storyHint(s))}</b></small>${find}
-      ${go ? `<div class="rowf" style="margin-top:4px">${B('📍 นำทาง', { fn: 'storyGuide', at: st.at })}${B('🔍 สำรวจตรงนี้', { fn: 'storyGo', o: s.o }, 'primary')}</div>` : ''}${s.n > 0 || s.si > 0 ? `<div class="rowf" style="margin-top:4px">${B('📜 อ่านย้อนหลัง', { fn: 'storyRead', o: s.o })}</div>` : ''}${rep ? `<div class="rowf" style="margin-top:4px">${B(st.k === 'pay' ? `💰 จ่าย ${money(st.cost)}` : '✅ ส่งรายงาน', { fn: 'storyGo', o: s.o }, 'primary')}</div>` : ''}</div></div>`;
-  }).join('');
-}
-const heartBar = p => { const h = Math.min(10, Math.floor((p || 0) / 10)); return '💗'.repeat(h) + '🤍'.repeat(10 - h) + (p >= 100 ? ' <small>เต็ม 10 ดวง!</small>' : ` <small>${p || 0}/100</small>`); };   // 10 hearts, 10 points each
-const FOLK_LVN = ['คนแปลกหน้า', 'คนรู้จัก', 'เพื่อน', 'เพื่อนสนิท', 'เหมือนครอบครัว', 'คนพิเศษ', 'คนสำคัญที่สุด'];
-function folksPanel() {
-  if (!FOLKS) return `<h2>💞 ชาวเมือง</h2><div class="sub">กำลังโหลด...</div>`;
-  const row = f => `<div class="item folkRow${f.talked ? '' : ' noTalk'}${f.gave ? '' : ' noGift'}"><div class="em">${folkFace(f) || '🙂'}</div><div class="nm"><b>${esc(f.name)}</b> ${f.today ? '🎂' : ''}<small>${FOLK_LVN[f.lv]} · ${heartBar(f.p, f.lv)}</small>
-    <details class="folkInfo"><summary>${window.LT_LANG === 'en' ? 'Daily life' : 'ชีวิตประจำวัน'} · ${esc(f.name)}</summary><small>${esc(tr(f.doing || ''))}${f.bday ? ` · 🎂 ${f.bday[1]} ${G.months?.[f.bday[0] - 1] || ''}` : ''}</small>${f.plan ? `<small>🕒 ${tr('แผนถัดไป')} ${esc(f.plan.time)} · ${esc(tr(f.plan.activity))}</small>` : ''}<small>${f.love ? `💛 ชอบที่สุด: ${G.items[f.love]?.icon || ''}${esc(G.items[f.love]?.name || '')} · ` : ''}${f.likes.length ? `❤️ ชอบ: ${f.likes.map(i => G.items[i]?.icon || '').join(' ')}` : '❔ ลองให้ของดูว่าชอบอะไร'}</small>
-    ${f.rel?.length ? `<small>🔗 ${f.rel.filter(r => r.w).map(r => `${r.ic} ${esc(r.n)}: ${esc(r.d)}`).join(' · ')}${f.rel.some(r => !r.w) ? `${f.rel.some(r => r.w) ? ' · ' : ''}🔒 ความลับอีก ${f.rel.filter(r => !r.w).length} เรื่อง (สนิทถึง "เพื่อนสนิท" ถึงจะรู้)` : ''}</small>` : ''}
-    <small>${f.talked ? '✅ คุยแล้ววันนี้' : '💬 ยังไม่ได้คุยวันนี้'} · ${f.gave ? '✅ ให้ของแล้ว' : '🎁 ยังไม่ได้ให้ของ'}</small>${f.req ? `<small>📋 ${f.req.done ? 'ช่วยแล้ววันนี้ ✅' : `ขอ ${reqTxt(f.req)} · ได้ ${money(f.req.pay)}`}</small>` : ''}</details></div></div>`;
-  const open = FOLKS.filter(f => f.req && !f.req.done).length;
-  const tabs = storyTabs();
-  if (panel?.tab === 'story') return `<h2>📖 เนื้อเรื่อง</h2>${tabs}<div class="sub">เรื่องราวของแต่ละคน ปลดล็อกตามความสนิท วันละบท · คุยกับคนในเรื่องเพื่อเล่นต่อ (มีปุ่ม 📖 ในหน้าคุย)</div>${storiesBox()}`;
-  return `<h2>💞 ชาวเมือง</h2>${tabs}${B(open ? `📋 คำขอวันนี้ ${open} เรื่อง` : '📋 คำขอวันนี้ ครบแล้ว 🎉', { fn: 'openJournal' }, 'primary')}<div class="sub">คุยวันละครั้ง +1 · ให้ของวันละครั้ง (ของที่ชอบ +3 ของโปรด +6 วันเกิด x2) · สนิทขึ้นได้เงินรางวัล</div><div class="list">${FOLKS.map(row).join('')}</div>`;
-}
 // ⭐ starred bag items (this device): always listed first in the bag and in the gift list, so a gift is found before the NPC walks off
 const STARS = new Set((() => { try { return JSON.parse(localStorage.getItem('lt_star') || '[]'); } catch { return []; } })());
 // 🎒 bag slots: hold = info card · drag onto 📦 กล่อง (at home) = put into the box
@@ -1652,12 +1564,6 @@ function cardHold(root) {
 }
 const LOCKS = new Set((() => { try { return JSON.parse(localStorage.getItem('lt_lock') || '[]'); } catch { return []; } })());
 const starFirst = (a, b) => (STARS.has(b[0]) ? 1 : 0) - (STARS.has(a[0]) ? 1 : 0);
-function folkGiftPanel(p) {
-  const f = FOLKS?.find(x => x.id === p.fid), skip = new Set(['petegg', 'fcbait']);
-  const inv = Object.entries(me.inv || {}).filter(([id, n]) => n > 0 && G.items[id] && G.items[id].kind !== 'gear' && !skip.has(id)).sort((a, b) => starFirst(a, b) || (G.items[b[0]].base || 0) - (G.items[a[0]].base || 0));
-  const rows = inv.map(([id, n]) => { const tag = (STARS.has(id) ? ' ⭐' : '') + (f?.love === id ? ' 💛+6' : f?.likes?.includes(id) ? ' ❤️+3' : ''); return `<div class="item"><div class="em">${itemIco(id)}</div><div class="nm">${esc(G.items[id].name)}${tag}<small>มี ${n}</small></div>${B('ให้', { fn: 'folkGive', npc: p.npc, item: id }, 'good')}</div>`; }).join('') || '<div class="sub">กระเป๋าว่าง ลองซื้อขนมหรือของฝากมาให้ดูนะ</div>';
-  return `<h2>🎁 ให้ของขวัญ${f ? ' · ' + esc(f.name) : ''}</h2><div class="sub">ให้ได้วันละ 1 ชิ้น · ❤️ ของที่ชอบ +3 · 💛 ของโปรด +6 · อย่างอื่น +1${f?.today ? ' · 🎂 วันนี้วันเกิด แต้ม x2!' : ''}</div><div class="list">${rows}</div>`;
-}
 const openRecs = () => { send({ t: 'frecs' }); openPanel({ kind: 'fishrecs' }); };
 let EGGBOOK = null, MEMLOCK = null, mlPick = [];
 function eggBookPanel() {

@@ -859,7 +859,7 @@ function renderPanel(p) {
     case 'wedask': return `<h2>💍 ขอแต่งงาน</h2><div class="sub" style="font-size:16px"><b>${esc(p.name)}</b> ขอคุณแต่งงานด้วย${G.rings?.[p.ring] ? ' ' + G.rings[p.ring].icon : ''} 💞<br>ถ้าตกลง ทั้งคู่ต้องไปที่ซุ้มแต่งงานในวัดภายใน 15 นาที</div><div class="grid2">${B('💞 ตกลง', { fn: 'wedAns', yes: 1 }, 'primary')}${B('ยังก่อน', { fn: 'wedAns', yes: 0 })}</div>`;
     case 'auc': return aucWHtml();
     case 'homes': return homesPanel();
-    case 'folks': return folksPanel();
+    case 'folks': return folksPanel(p);
     case 'proj': return projPanel(p);
     case 'projsign': {   // 📜 the plaque on a finished building
       const d = PROJ?.done?.find(x => x.id === p.id); if (!d) return '<h2>📜 ป้าย</h2>';
@@ -869,7 +869,7 @@ function renderPanel(p) {
         <div class="rowf" style="margin-top:12px;gap:6px;flex-wrap:wrap">${u ? B(u.used ? `${u.label} ✅` : u.label, { t: 'proj', op: 'use', id: u.id }, u.used ? '' : 'good', !!u.used) : ''}${B('🏗️ ดูโปรเจกต์ทั้งหมด', { fn: 'open', kind: 'proj' })}</div>`;
     }
     case 'storylog': return storyLogPanel(p);
-    case 'ms': return msPanel();
+    case 'ms': return msPanel(p);
     case 'persona': return personaPanel();
     case 'n3': return n3Panel();
     case 'paper': return paperPanel();
@@ -1345,5 +1345,3 @@ function riderJobs() {
     return itemRowRaw(it.icon, `${j.src === 'market' ? '🏪 ' : ''}${esc(it.name)}${j.qty > 1 ? ' x' + j.qty : ''} → ${esc(j.cust)}`, `<b style="color:var(--acc)">ได้ ~${money(j.pay || j.fee)}</b>${j.tip ? ' (รวมทิป)' : ''}<br>${state}<br>📍 ${where}`, btn);
   }).join('')}</div>`;
 }
-// 📱 the phone: a pixel handset with a home screen of apps; each app opens on the screen, or the matching menu
-// [label, action, picture in the 4x4 app sheet, badge key]

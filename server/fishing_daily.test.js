@@ -51,11 +51,11 @@ const ctx = {
   G: { items: { bass: { name: 'Bass', base: 50, rar: 2 } }, ach: [{ id: 'fish', title: 'Angler', nt: true, g: 2 }] },
   window: { LT_LANG: 'en' }, $: sel => sel === '.nbFishPop .nbCatchNotes' && first ? actions : null,
   document: {
-    createElement: () => ({ lines: [], setAttribute() {}, insertAdjacentHTML() {}, appendChild(el) { this.lines.push(el.textContent); this.lastChild = el; }, append(el) { chips.push(el.textContent); } }),
+    createElement: () => ({ lines: [], classList: { toggle() {} }, set innerHTML(_) { this.lines.length = 0; }, setAttribute() {}, insertAdjacentHTML() {}, appendChild(el) { this.lines.push(el.textContent); this.lastChild = el; }, append(el) { chips.push(el.textContent); } }),
     body: { appendChild(card) { cards.push(card); } }
   },
   tr: String, esc: String, money: n => n + ' LC', itemIco: () => '', fishBig: () => '', rarTag: () => '',
-  bindSpr() {}, setTimeout() {}, FX: { play() {} }, stage: card => cards.push(card), innerHeight: 800
+  bindSpr() {}, setTimeout() {}, FX: { play() {} }, stage: card => cards.push(card)
 };
 vm.runInNewContext(card, ctx);
 function render(lang, daily) {
@@ -85,8 +85,8 @@ assert.equal(cards.length, 2);
 assert.match(cards[1].className, /catchPop/);
 assert.match(cards[1].lines.join(' '), /Personal best.*Town record/);
 assert.doesNotMatch(cards[1].lines.join(' '), /Angler|250 LC/);
-ctx.innerHeight = 360;   // low screen: record / new kind / daily become short chips on one line, nothing is lost
 ctx.catchPop({ item: 'bass', kg: 1.5, clubPrice: 23, first: true, pb: true, daily: { p: 1, n: 4 }, note: ' · Town record' });
+cards[2]._slim();   // no empty place for the tall card (popstage.js asks for the short one): record / new kind / daily become short chips on one line, nothing is lost
 assert.match(cards[2].lines.join(' '), /1.50 kg · ~23 LC.*Town record/);
 assert.deepEqual(chips, ['📖 New!', '🏅 Personal best!', '🎣 Daily 1/4']);
 console.log('ok   first catch shares one card, no duplicate daily payout, later records stay separate');

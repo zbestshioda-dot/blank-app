@@ -3,7 +3,7 @@
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
 const D = require('../server/data'), folk = [...D.FOLK.town, ...D.FOLK.housing, ...require('../server/deskfolk')];
 const me = { inv: {} }, G = { items: D.ITEMS, cstore: D.CSTORE, pshop: D.PSHOP, tshop: D.TSHOP };
-const ctx = vm.createContext({ G, me, myId: 1, P: new Map([[1, { x: 10, y: 10 }]]), areaOf: () => ({ id: 'town' }), esc: String, money: n => n + ' LC', folkFace: () => '', B: (l, m, c) => `<button class="${c || ''}" data-m='${JSON.stringify(m)}'>${l}</button>`, FOLKS: null });
+const ctx = vm.createContext({ G, me, myId: 1, P: new Map([[1, { x: 10, y: 10 }]]), areaOf: () => ({ id: 'town' }), esc: String, money: n => n + ' LC', folkFace: () => "", fkNm: f => f.name, fkPic: () => "", fkTop: () => "", svJ: o => JSON.stringify(o), B: (l, m, c) => `<button class="${c || ''}" data-m='${JSON.stringify(m)}'>${l}</button>`, FOLKS: null });
 vm.runInContext(fs.readFileSync(path.join(__dirname, '../public/journal.js'), 'utf8') + ';this.X={reqShop,reqGo,whereGet,reqSort,reqBuy,journalPanel,RQ_TABS}', ctx);
 const { reqShop, reqGo, whereGet, reqSort, reqBuy, journalPanel, RQ_TABS } = ctx.X, st = new Set(D.STATIONS.map(s => s.id)); st.add('pier_l1');
 assert(journalPanel({}).includes('กำลังโหลด'), 'waits for the list');
