@@ -199,7 +199,7 @@ const FN = {
     if (m.op === 'create') return send({ t: 'gang', op: 'create', name: root.querySelector('#gName')?.value ?? panel.gnm ?? '', icon: panel.gic, color: panel.gco });
     if (m.op === 'donate') return send({ t: 'gang', op: 'donate', amt: +root.querySelector('#gAmt')?.value || 0 });
     if (m.op === 'rename') { const nm = (root.querySelector('#gRename')?.value || '').trim(); if (nm.length < 2) return toast('พิมพ์ชื่อแก๊งใหม่อย่างน้อย 2 ตัวอักษร', '🏴', false); if (!confirm(`เปลี่ยนชื่อแก๊งเป็น "${nm}" ใช้ 💎300?`)) return; return send({ t: 'gang', op: 'rename', name: nm }); }
-    if (m.op === 'hqpick') { HQP = { s: m.s }; closePanel(); return toast('เดินไปยืนหน้าพื้นสีเขียว แล้วกด ✅ ตั้งฐานตรงนี้', '🏠'); }
+    if (m.op === 'hqpick') { HQP = { s: m.s }; return closePanel(); }
     send({ t: 'gang', op: m.op, l: m.l, id: m.id, k: m.k, w: m.w });   // w: floor / wallpaper (gdstyle)
     if (m.op === 'req' || m.op === 'create') setTimeout(() => send({ t: 'gang', op: 'list' }), 400);
   },

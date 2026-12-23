@@ -19789,3 +19789,5 @@ Object.assign(window.LT_EN, {
 "ตกปลาหิมพานต์ได้ครบ 6 ชนิด":"Catch all 6 Himmapan fish",
 "ฤดูละ 4 ชนิด เปลี่ยนทุก 2 วันจริง":"4 a season, new every 2 days",
 });
+// 🏠 placing a gang base by hand (23 Dec)
+Object.assign(window.LT_EN, { "ตั้งฐานตรงนี้": "Build here", "ตรงนี้ตั้งฐานได้": "You can build here", "เดินไปหาพื้นสีเขียว": "Walk to green ground" });

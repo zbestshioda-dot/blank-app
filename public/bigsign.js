@@ -67,12 +67,12 @@ function hqHud(ok) {
   let el = $('#hqHud');
   if (!HQP) { el?.remove(); return; }
   if (!el) {
-    el = document.createElement('div'); el.id = 'hqHud';
-    el.style.cssText = 'position:fixed;bottom:max(110px,18vh);left:50%;transform:translateX(-50%);z-index:46;background:rgba(20,16,40,.92);color:#fff;border:2px solid #f59e0b;border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:6px;align-items:center;font-size:12px;max-width:92vw';
-    el.innerHTML = `<b>🏠 เดินไปยืนหน้าจุดที่จะตั้งฐาน</b><small>🟩 วางได้ · 🟥 วางไม่ได้ (ถนน น้ำ อาคาร ประตู นอกย่านแก๊ง)</small><div style="display:flex;gap:6px"><button type="button" class="primary" data-hq="go">✅ ตั้งฐานตรงนี้</button><button type="button" data-hq="x">❌ ยกเลิก</button></div>`;
+    el = document.createElement('div'); el.id = 'hqHud'; el.className = 'noicon';   // look: the gang base block at the end of style.css
+    el.innerHTML = `<b></b><div><button type="button" class="hqN" data-hq="x">ยกเลิก</button><button type="button" class="hqY" data-hq="go">ตั้งฐานตรงนี้</button></div>`;
     document.body.appendChild(el);
     el.querySelector('[data-hq="x"]').onclick = () => { HQP = null; el.remove(); };
     el.querySelector('[data-hq="go"]').onclick = () => { const sp = hqSpot(); if (!sp || !hqSpotOk(sp)) return toast('ตรงนี้ตั้งฐานไม่ได้ ลองขยับไปที่พื้นสีเขียว', '🚫', false); send({ t: 'gang', op: 'hq', s: HQP.s, tx: sp.tx, ty: sp.ty }); HQP = null; el.remove(); };
   }
-  el.querySelector('[data-hq="go"]').disabled = !ok;
+  if (el.ok === ok) return; el.ok = ok;   // (called every frame)
+  el.querySelector('b').textContent = ok ? 'ตรงนี้ตั้งฐานได้' : 'เดินไปหาพื้นสีเขียว'; el.querySelector('[data-hq="go"]').disabled = !ok;
 }

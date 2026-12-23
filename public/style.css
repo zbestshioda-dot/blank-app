@@ -7322,6 +7322,17 @@ html body #panel#panel#panel#panel .hqB .hqGo{display:block;width:100%;min-heigh
 html body #panel#panel#panel#panel .hqB .hqAlt{display:block;width:100%;min-height:44px;margin-top:6px;background:none!important;color:#7a5836!important;font-size:13.5px!important;font-weight:600!important;text-decoration:underline;text-underline-offset:3px}
 html body #panel#panel#panel#panel .hqB .hqBk{flex:none;width:42px;min-height:42px;padding:0!important;border-radius:12px!important;background:#f6e7c8!important;color:#47290f!important;font-size:22px!important;line-height:1!important}
 @media(min-width:700px){html body #panel#panel#panel#panel .hqB{max-width:600px;margin-inline:auto}}
+html body #hqHud#hqHud#hqHud#hqHud{position:fixed;bottom:156px;left:50%;transform:translateX(-50%);z-index:46;width:max-content;max-width:92vw;box-sizing:border-box;padding:10px 10px 11px;border-radius:16px;background:rgba(58,36,21,.95);box-shadow:0 0 0 1.5px #d9a441,0 6px 16px rgba(0,0,0,.35);color:#fff4dc;text-align:center}
+html body #hqHud#hqHud#hqHud#hqHud b{display:block;margin:0 4px 9px;font:600 15px/1.35 var(--ui)}
+html body #hqHud#hqHud#hqHud#hqHud>div{display:flex;gap:8px}
+html body #hqHud#hqHud#hqHud#hqHud button{flex:1 1 auto;min-height:46px;margin:0;padding:0 14px!important;border:0!important;border-image:none!important;border-radius:13px!important;font:700 15px/1.2 var(--ui)!important;text-shadow:none!important;white-space:nowrap;touch-action:manipulation}
+html body #hqHud#hqHud#hqHud#hqHud .hqN{background:#f6e7c8!important;box-shadow:inset 0 -3px 0 #d8bd8a!important;color:#47290f!important}
+html body #hqHud#hqHud#hqHud#hqHud .hqY{background:linear-gradient(#55ab4b,#3d8c3b)!important;box-shadow:inset 0 -3px 0 #27642b!important;color:#fff!important}
+html body #hqHud#hqHud#hqHud#hqHud .hqY:disabled{background:#6b5644!important;box-shadow:none!important;color:#d9c6a5!important;opacity:1!important;filter:none!important}
+html body #hqHud#hqHud#hqHud#hqHud button:not(:disabled):active{transform:translateY(2px) scale(.98)}
+html:is([data-ui=lc],[data-ui=ln]) body #hqHud#hqHud#hqHud#hqHud{bottom:12px;left:calc(50vw - 74px)}
+html.lefty:is([data-ui=lc],[data-ui=ln]) body #hqHud#hqHud#hqHud#hqHud{left:calc(50vw + 95px)}
+html.lefty:not([data-ui=lc],[data-ui=ln],[data-ui=desk]) body #hqHud#hqHud#hqHud#hqHud{bottom:216px}
 /* end of the gang base block */
 /* 🎬 Story scenes (public/storyscene.js + storygames.js, 23 Dec): the picture is a stage (the view glides to whoever speaks), words come on a bus ticket, a chapter opens and ends with its ticket.
    --h --s = colour of the picture's own lower edge (the dark part under it) · --n = colour of who speaks · --p1 --p2 = paper and stub of the season's ticket */

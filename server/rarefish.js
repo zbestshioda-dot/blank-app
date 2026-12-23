@@ -84,7 +84,7 @@ function sense(c, { mine = {}, key = '' } = {}) {
   return best;
 }
 // a.rf = { s: [secret fish whose spot was found: the book then writes place + hour], m: { hm_…: season it was last caught in } }
-const mem = a => { const r = a.rf || (a.rf = {}); r.s = r.s || []; r.m = r.m || {}; return r; };
+const mem = a => { const r = a.rf = a.rf || {}; r.s = r.s || []; r.m = r.m || {}; return r; };
 const found = (a, id) => { const r = mem(a); if (!ITEMS[id]?.tip || r.s.includes(id)) return false; r.s.push(id); return true; };
 const STATUE = id => id.replace('hm_', 'st_');   // the piece of furniture that comes with the first of each หิมพานต์
 // the everyday table of a pool (D.FISH[pool]): rod = { luck, junk }, h = hour, day = is it day, bloom = the fish bloom event
