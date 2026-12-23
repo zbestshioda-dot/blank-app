@@ -6967,6 +6967,7 @@ html body #panel#panel#panel#panel .wBox{grid-template-columns:122px minmax(0,1f
 /* 💞 Townsfolk + stories (public/folks.js, public/route99.js; user ask 23 Dec): an album with index tabs. People = portraits (the frame's colour = how close you are), their stories = books on a shelf, the main story = the windows of bus 99 */
 html body #panel#panel#panel .sheet.sheet.shFk{zoom:1!important;width:min(calc(100vw - 20px),540px)!important;max-width:none!important;height:94vh;height:94dvh;max-height:94vh!important;max-height:94dvh!important;padding:0!important;border-width:3px!important;background:#FBF1DC!important;overflow-x:hidden!important;margin:auto!important;scrollbar-width:none;scroll-padding-top:62px}
 #panel .sheet.shFk::-webkit-scrollbar{display:none}
+html body #panel#panel#panel#panel .sheet.shFk #panelX.x{margin:5px 5px 0 -999px!important;top:5px!important}   /* the whole brass ring, in the middle of the bar */
 html body #panel#panel#panel#panel .sheet.shFk h2{display:none!important}   /* the tab (or the bar of a page) already says where you are */
 .fk{--ink:#47290f;--ink2:#7a5836;--line:#e6d0a6;--paper:#fffaf0;position:relative;display:block;padding-bottom:26px;color:var(--ink);font-family:var(--ui);font-size:14px;line-height:1.45;text-align:left}
 .fk :is(i,u,s,em){font-style:normal;text-decoration:none}.fk .pxi{margin:0;vertical-align:-.18em}
