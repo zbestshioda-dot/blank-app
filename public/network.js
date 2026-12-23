@@ -24,7 +24,7 @@ function connect() {
 let restartAt = 0;
 function restartBar(on) {
   let b = $('#rsBar'); if (!on) { b?.remove(); return; }
-  if (!b) { b = document.createElement('div'); b.id = 'rsBar'; b.style.cssText = 'position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 8px);transform:translateX(-50%);z-index:9999;background:#2b1d14e8;color:#ffe7b0;border:2px solid #f0c25a;border-radius:12px;padding:8px 14px;font-size:14px;text-align:center;max-width:calc(100vw - 32px);pointer-events:none'; document.body.appendChild(b); }
+  if (!b) { b = document.createElement('div'); b.id = 'rsBar'; b.style.cssText = 'position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 8px);transform:translateX(-50%);z-index:10020;background:#2b1d14e8;color:#ffe7b0;border:2px solid #f0c25a;border-radius:12px;padding:8px 14px;font-size:14px;text-align:center;max-width:calc(100vw - 32px);pointer-events:none'; document.body.appendChild(b); }
   b.innerHTML = '🔧 <b>กำลังอัปเดตเกม</b> กลับมาใน ~20 วินาที<br><small>ไม่ต้องทำอะไร ข้อมูลไม่หาย เกมจะต่อใหม่เอง</small>';
 }
 setInterval(() => { if (restartAt && Date.now() - restartAt > 120000) { restartAt = 0; restartBar(false); } }, 5000);   // never stuck on screen
