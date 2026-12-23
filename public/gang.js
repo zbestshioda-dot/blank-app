@@ -799,7 +799,7 @@ function renderPanel(p) {
     case 'staff': {
       const S = STN(st), key = S.career;
       if (key === 'fishing') return svPanel(p);   // 🎣 น้าเล็ก's rods
-      return `<h2>💬 ${esc(STAFF_AT[st]?.name || 'เจ้าหน้าที่')}</h2>${applyBox(key, st)}`;
+      return `<h2>${G.careers[key]?.icon || '💬'} ${G.careers[key]?.name || 'เจ้าหน้าที่'}</h2>${applyBox(key, st)}`;   // (the person's own name is on the greeting below)
     }
     case 'coop':
       return `<h2>🧑‍🌾 สหกรณ์การเกษตร</h2><div class="sub">${hoursTxt('coop')} · เกษตรกรต้องมี<b>สวนของตัวเอง</b> ซื้อได้ที่ป้ายหน้าสวนแต่ละแปลง (${money(G.garden.lotPrice)} ได้ ${G.garden.startPlots} แปลงปลูก ขยายได้ถึง ${G.garden.maxPlots})</div>${staffHint('farmer')}
