@@ -190,7 +190,7 @@
   const ATTR = ['placeholder', 'title', 'aria-label'];
   const doAttr = e => { for (const a of ATTR) { const v = e.getAttribute(a); if (v) { const t = a === 'title' && v === 'ปิด' ? 'Close' : tr(v); if (t !== v) e.setAttribute(a, t); } } };
   const doText = n => { const v = n.nodeValue, t = tr(v); if (t !== v) n.nodeValue = t; };
-  const skip = e => e.closest('script,style,textarea,.nsText,[contenteditable="true"]');
+  const skip = e => e.closest('script,style,textarea,.nsText,[data-raw],[contenteditable="true"]');
   const doNode = n => {
     if (n.nodeType === 3) { if (!n.parentElement || !skip(n.parentElement)) doText(n); return; }
     if (n.nodeType !== 1 || skip(n)) return;

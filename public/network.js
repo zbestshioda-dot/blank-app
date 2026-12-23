@@ -196,7 +196,7 @@ function handle(m) {
     case 'storysay': storySay(m); break;
     case 'coop': coopHud(m); break;
     case 'n3': N3V = m; xtraQueue(); if (panel?.kind === 'n3') refreshPanel(true); break;
-    case 'paper': PAPER = m; xtraQueue(); if (panel?.kind === 'paper') refreshPanel(true); break;
+    case 'paper': PAPER = m; npPrinted(); xtraQueue(); if (panel?.kind === 'paper') refreshPanel(true); break;
     case 'rift': RIFT = m; riftHud(); break;
     case 'hqs': HQS = m.list || []; if (G) layoutFurniture(); break;
     case 'gdcat': window.__gdc = m; if (panel?.kind === 'gang') refreshPanel(true); break;
