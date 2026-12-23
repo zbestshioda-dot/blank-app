@@ -15,7 +15,6 @@ function buildAreas() {
 // where a piece stands: [floor, x, y] in room tiles; [0] = put away; unplaced old pieces keep their default spot on floor 1
 const fbase = k => String(k).split('#')[0];   // partition pieces are owned many times over: wdoor, wdoor#2 ...
 const furnSpr = k => FURN_SPRITE[k] || G?.shop?.furniture?.[fbase(k)]?.spr;
-const FURN_CAT_TH = { basic: 'พื้นฐาน', live: 'ห้องนั่งเล่น', bed: 'ห้องนอน', kitchen: 'ห้องครัว', bath: 'ห้องน้ำ', deco: 'ของตกแต่ง', fun: 'บันเทิง', wall: 'ผนังกั้นห้อง', garden: 'สวนหน้าบ้าน', starter: 'ประจำบ้าน' };
 function furnShort(k, cnt) {
   const f = G?.shop?.furniture?.[fbase(k)]; if (!f) return '';
   if (k === 'aqua') return '🐠 ใส่ปลา 4 ตัว · ⭐+3';
@@ -32,30 +31,6 @@ function furnShort(k, cnt) {
   else if (f.glow) parts.push('✨ เรืองแสงกลางคืน');
   if (f.multi && cnt) parts.push(`มี ${cnt} ชิ้น`);
   return parts.length ? parts.join(' · ') : '🎀 ของแต่งบ้าน';
-}
-function furnDetailBox(k, st, own) {
-  const f = k && G?.shop?.furniture?.[fbase(k)]; if (!f) return '';
-  const cnt = (me.furniture || []).filter(x => fbase(x) === k).length, has = !f.multi && cnt > 0;
-  const cat = FURN_CAT_TH[f.cat || 'basic'] || 'ของตกแต่ง';
-  const where = f.cat === 'garden' ? '🌳 วางได้ในสวนหน้าบ้าน' : '🏠 วางได้ในห้องภายในบ้าน';
-  const traits = [];
-  if (k === 'aqua') traits.push('🐠 ใส่ปลาที่ตกได้สูงสุด 4 ตัว ว่ายโชว์ในบ้านและเพิ่มความสบายทะลุเพดานได้อีกสูงสุด +10');
-  else if (k === 'xaquarium') traits.push('🐠 ใส่ปลาที่ตกได้สูงสุด 6 ตัว ว่ายโชว์ในบ้านและเพิ่มความสบายทะลุเพดานได้อีกสูงสุด +10');
-  if (f.sprk === 1) traits.push('💦 รดน้ำแปลงผักรอบตัวอัตโนมัติ 3×3 ช่องทุกเช้า');
-  if (f.sprk === 2) traits.push('💦 รดน้ำแปลงผักรอบตัวอัตโนมัติ 5×5 ช่องทุกเช้า');
-  if (f.field && f.tile) traits.push('🌱 แปลงดิน 1 ช่อง วางต่อกันเป็นแปลงใหญ่ได้ (สูงสุด 200 ช่อง)');
-  else if (f.field) traits.push('🌱 วางในสวนเพื่อปลูกผักและเก็บเกี่ยวผลผลิตได้');
-  if (f.rot) traits.push('🔄 หมุนหันทิศทางได้ 4 ทิศตอนจัดบ้าน');
-  if (f.glow) traits.push('✨ มีแสงเรืองรองสวยงามในตอนกลางคืน');
-  if (f.vwall) traits.push('🧱 ผนังแนวตั้งยาว 3 ช่อง สำหรับแบ่งห้องซ้าย–ขวา (เดินชนได้)');
-  else if (f.cat === 'wall') traits.push(f.solid ? '🧱 กั้นทางเดินได้ เหมาะสำหรับแบ่งห้อง' : '🚪 เดินทะลุผ่านได้ ไม่ขวางทางเดิน');
-  else if (f.cat === 'garden' && !f.field && !f.sprk) traits.push(f.solid ? '🚧 กั้นทางเดิน (เดินชนได้)' : '🚶 เดินผ่านได้ ไม่ขวางทาง');
-  traits.push(f.multi ? `📦 ซื้อซ้ำได้หลายชิ้น${cnt ? ` (มีแล้ว ${cnt} ชิ้น)` : ''}` : has ? '✅ คุณมีชิ้นนี้แล้ว (จัดวางได้ในโหมด 🛋️ จัดบ้าน)' : '📦 ซื้อครั้งเดียว เก็บไว้จัดวางในบ้านได้ตลอด');
-  const comfTxt = f.comfort ? `⭐ ความสบาย <b>+${f.comfort}</b> (นอนที่บ้านฟื้นแรงเพิ่ม +${f.comfort * 2}, ความสุข +${f.comfort})` : '🎀 ของตกแต่ง (ไม่เพิ่มค่าความสบาย)';
-  const buyBtn = has ? '<span class="tag">มีแล้ว ✓</span>' : f.gem
-    ? B(`ซื้อ 💎${f.gem}`, { t: 'act', st, a: 'buy', item: k }, own ? 'primary' : '', !own || (me.gems || 0) < f.gem && !me.gemInf)
-    : B(`ซื้อ ${money(f.price)}`, { t: 'act', st, a: 'buy', item: k }, own ? 'good' : '', !own || me.money < f.price);
-  return `<div class="finfo-box"><div class="finfo-top"><canvas data-spr="${furnSpr(k)}" data-tryfurn="${k}" width="96" height="80"></canvas><div class="finfo-meta"><b>${f.icon} ${esc(f.name)}</b><span class="finfo-cat">${cat} · ${where}</span><div class="finfo-comf">${comfTxt}</div></div>${B('✕', { fn: 'qtab', set: { fpick: '' } }, 'finfo-x')}</div><ul class="finfo-list">${traits.map(t => `<li>${t}</li>`).join('')}</ul><div class="finfo-act">${buyBtn}</div></div>`;
 }
 
 // 🔄 turned furniture: [sprite, mirror]. Pieces with views (FURNITURE.rot = [front, side, back?]) turn 4 ways: front, side, back, other side

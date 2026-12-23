@@ -15,7 +15,7 @@ vm.runInNewContext([
   hud.slice(hud.indexOf('function nbActive'), hud.indexOf('function nextThaiMidnight')),
   hud.slice(hud.indexOf('function nbSalePending'), hud.indexOf('// 🥚 the newcomer')),
   "function shop(p={}) {const st='club'; switch('fishclub'){",
-  gang.slice(gang.indexOf("case 'fishclub':"), gang.indexOf("case 'balloon':", gang.indexOf("case 'fishclub':"))),
+  gang.slice(gang.indexOf("case 'fishclub':"), gang.indexOf("case 'staff':", gang.indexOf("case 'fishclub':"))),
   '}}'
 ].join('\n'),ctx);
 // 🙈 starter path taken off (19 Dec, nbDay1() is false): the first-sale offer no longer shows

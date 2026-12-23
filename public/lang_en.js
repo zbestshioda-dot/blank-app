@@ -853,6 +853,7 @@ Object.assign(window.LT_EN, {
 "ตู้ปลา":"Aquarium",
 "ภาพวาด":"Painting",
 "เปียโน":"Piano",
+"กีตาร์โปร่ง":"Acoustic Guitar",
 "อ่างจากุซซี่":"Jacuzzi",
 "พรมกลม":"Round Rug",
 "พรมสีฟ้า":"Blue Rug",

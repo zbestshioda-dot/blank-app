@@ -37,6 +37,7 @@ addEventListener('keydown', e => {
   if (!G) return;
   if (K(e) === 'e' || K(e) === ' ') { e.preventDefault(); if (FG) { if (!e.repeat) fightPress(); reelHold = true; return; } if (!e.repeat) onAction(); }
   if (K(e) === 'Enter' && !panel) { e.preventDefault(); openChatBox(); }
+  if (K(e) === 'Escape' && panel?.sv) return FN.sv({});   // 🛍️ the closer look first, then the shop
   if (K(e) === 'Escape') { if (me?.cast && !panel) { FG = null; reelHold = false; doAct('water', 'lose', { why: 'cancel' }); } closePanel(); }   // 🎣 Esc: reel in and stop fishing
   if (K(e) === 'b' || K(e) === 'i') openPanel({ kind: 'bag' });
   if (K(e) === 'm') { if ($('#mapView').classList.contains('hidden')) { mapZoom = 1; openMap(); } else $('#mapX').click(); }

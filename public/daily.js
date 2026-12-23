@@ -771,14 +771,10 @@ setTimeout(function xmasDaily() {
   autoPop = 1;
   FX.play('chime'); openPanel({ kind: 'xmasshow' });
 }, 12000);
-// 🕹️ game centre panels: the prize counter (tickets -> plush toys, the toy collection), the arcade machines and the claw machine
+// 🕹️ game centre panels: the arcade machines and the claw machine (the prize counter = shopview.js)
 function arcHtml(k, st) {
   mgLoad();
   const A = G.arcade, tix = me.tix || 0, got = me.pyd || [];
-  if (k === 'arcade') {
-    const rows = Object.entries(A.prizes).map(([id, c]) => `<div class="row"><div class="ic">${itemIco(id, 44, 38)}</div><div class="grow"><b>${esc(G.items[id].name)}</b>${got.includes(id) ? ' <small>✔ เคยได้</small>' : ''}<br><small>🎟️ ${c} ตั๋ว</small></div>${B('แลก', { t: 'act', st, a: 'buy', id }, 'good', tix < c)}</div>`).join('');
-    return `<h2>🎟️ เคาน์เตอร์แลกรางวัล</h2><div class="sub">ตั๋วของคุณ <b>🎟️ ${tix}</b> · เล่นตู้เกม (ครั้งละ ${money(20)}) ได้ตั๋วตามคะแนน แล้วเอามาแลกตุ๊กตา<br>🧸 สะสมตุ๊กตาครบ 9 ตัว (${got.length}/9) รับ 💎${A.setGems}${me.pydSet ? '' : ''}</div><div class="list">${rows}</div>`;
-  }
   if (k === 'claw') {
     const C = A.claw;
     return `<h2>🧸 ตู้คีบตุ๊กตา</h2><div class="sub">ก้ามคีบจะเลื่อนไปมา กดปล่อยตอนอยู่เหนือตุ๊กตา · ถ้าก้ามจับแน่นก็ได้ตุ๊กตาไปเลย!<br>มีลุ้น 🏅 ตุ๊กตาหมีทองคำ (หายากมาก) · สะสมแล้ว ${got.length}/9</div>
@@ -1896,7 +1892,7 @@ const buffTxt = id => (G.items[id]?.buff || []).map(k => G.buffs?.[k] ? G.buffs[
 // 🖼️ items that have no drawing of their own yet borrow one from the town art (no emoji on screen); meals show their fish
 const ITEM_ART = { carrot: 'bld/cr_carrot_4', strawberry: 'bld/cr_strawberry_4', tomato: 'bld/cr_tomato_4', sunflower: 'bld/cr_sunflower_4', pumpkin: 'bld/cr_pumpkin_4', watermelon: 'bld/cr_watermelon_4', r_egg: 'kit/i_egg', r_milk: 'bld/i_milk',
   n_jasmine: 'cem/n_jasmine', n_moonshroom: 'cem/n_moonshroom', n_firefly: 'cem/n_firefly', n_moonstone: 'cem/n_moonstone', n_spiritpearl: 'cem/n_spiritpearl', c_saisin: 'cem/c_saisin', c_lamp: 'cem/c_lamp',
-  chest: 'phapp/rewards', kaengsom: 'bld/i_pot', wood: 'bld/firewood', crystal: 'kit/i_gem', gshard: 'kit/i_gem' };
+  chest: 'phapp/rewards', kaengsom: 'bld/i_pot', wood: 'bld/firewood', crystal: 'kit/i_gem', gshard: 'kit/i_gem', hoe: 'bld/ic_hoe', wcan: 'bld/ic_wcan' };
 const ITEM_FISH = { mackerel_fry: 'mackerel', goong_tomyum: 'shrimp', squid_grill: 'squid', crab_rice: 'crab', eel_grill: 'eel', salmon_steak: 'salmon', tuna_yum: 'tuna' };
 const itemIco = (id, w = 40, h = 30) => { if (ITEM_ART[id] && !G.items[id]?.img) return `<img class="rodI" src="assets/${ITEM_ART[id]}.webp" width="${h}" height="${h}" alt="" style="object-fit:contain">`;
   if (ITEM_FISH[id] && G.items[ITEM_FISH[id]]?.spr && !G.items[id]?.spr) return `<canvas class="fspr" data-spr="${G.items[ITEM_FISH[id]].spr}" width="${w}" height="${h}"></canvas>`;

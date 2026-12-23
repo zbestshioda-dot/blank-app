@@ -5,8 +5,8 @@ let phoneOrigin = false;
 let panelOpenT = 0;
 // Restore only browsing state. Never restore a transaction or a selection to purchase.
 const menuPositions = new Map();
-const rememberMenus = new Set('achv folks journal career plantshop toolshop furnshop fashion barber arcade auras cstore dealer eggbook pshop spon news kitchen hospital craft'.split(' '));
-const menuKeys = ['_page', '_filter', '_q', 'ptab', 'ftab', 'vtab', 'kt', 'care', 'workshop', 'n'];
+const rememberMenus = new Set('achv folks journal career plantshop toolshop furnshop fashion barber arcade auras cstore dealer petshop tshop bakery restaurant balloon eggbook pshop spon news kitchen hospital craft'.split(' '));
+const menuKeys = ['_page', '_filter', '_q', 'ptab', 'ftab', 'vtab', 'petab', 'oc', 'bt', 'gt', 'kt', 'care', 'workshop', 'n'];
 const menuPositionKey = p => p.kind === 'folks' && p.tab === 'story' ? 'folkStories' : p.kind;
 function rememberPosition() {
   if (!panel || !rememberMenus.has(panel.kind)) return;
@@ -58,6 +58,7 @@ function closePanel() {
   TRYON = TRYX = null;
   tryPrev();
   $('#panel').classList.add('hidden');
+  svClose();
   drainPhoneNotices();
 }
 // 👗 fashion shop: try an outfit on your own in-world character (client-only, no server state). Tap again / buy / close to revert.
@@ -141,9 +142,9 @@ function refreshPanel(force) {
   if (panel.st && me && panel.kind !== 'bag') html = html.replace('</h2>', `<small class="wal">🪙 ${money(me.money)}</small></h2>`);   // the HUD is covered on phones: show the wallet on the title
   const stf = panel.st && STAFF_AT[panel.st];
   if (stf) html = html.replace('</h2>', `</h2><div class="npcSay"><canvas class="npcFace" data-staff="${stf.id}" width="48" height="56"></canvas><div><b>${esc(stf.name)}</b>${esc(stf.line(me))}</div>${TTS_ON && FX.opts.voice ? `<button class="ttsBtn" data-tts="${esc(stf.line(me))}" data-who="${stf.id}" aria-label="ฟังเสียง">🔊</button>` : ''}</div>`);
-  if (!force && html === panelSig) return;
+  if (!force && html === panelSig) return svPopDraw();
   const ae = document.activeElement;
-  if (!force && ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.id === 'bagSort') && $('#panelBody').contains(ae)) { if (panel.kind === 'chat') { const box = $('#chatMsgs'); if (box) box.innerHTML = chatHtml(); } return; }
+  if (!force && ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.id === 'bagSort') && $('#panelBody').contains(ae)) { if (panel.kind === 'chat') { const box = $('#chatMsgs'); if (box) box.innerHTML = chatHtml(); } if (ae.id === 'svQ') { svFound($('#panelBody')); svPopDraw(); } return; }
   panelSig = html;
   const body = $('#panelBody'); const keep = ae && body.contains(ae) && ae.id ? { id: ae.id, v: ae.value, s: ae.selectionStart } : null;
   const scroll = body.parentElement.scrollTop;
@@ -169,17 +170,18 @@ function refreshPanel(force) {
   }
   if (panel.kind === 'tpass' && !keepSc.length) { const sc = body.querySelector('.vpScroll'), c = sc?.querySelector('.vpCol:not(.on)') || sc?.lastElementChild; if (c) sc.scrollLeft = c.offsetLeft - sc.offsetLeft - 60; }
   for (const id of ['chatMsgs', 'callMsgs']) { const cm = document.getElementById(id); if (cm) cm.scrollTop = cm.scrollHeight; }
+  svPopDraw();
 }
 // 🔍 long lists (bag, shops, ranks…): a search box on top that hides what does not match (display only, nothing sent)
 const PF_SEL = '.bagSlots .bslot:not(.empty), .list > .item, .looks > .look';
 function panelFind(body) {
   if (!panel || panel.kind === 'phone' || panel.kind === 'chat' || body.querySelector('#bagSrch,#mSearch,.noFind')) return;   // the bag has its own search box
-  const pageSizes = { achv: 6, folks: innerHeight < 500 ? 4 : 6, career: me.mis ? 3 : 6, tguide: 4, petshop: 6, plantshop: 6, furnshop: 6, merit: innerHeight < 500 ? 6 : 8, fishclub: innerHeight < 500 ? 18 : 20,
-    arcade: 4, auras: 4, cstore: 6, dealer: 6, eggbook: 10, pshop: 6, spon: 6, kitchen: 4, mail: 2,
-    folkgift: 8, fashion: 12, barber: 12, journal: innerHeight < 500 ? 10 : 8, craft: 4 };
+  const pageSizes = { achv: 6, folks: innerHeight < 500 ? 4 : 6, career: me.mis ? 3 : 6, tguide: 4, merit: innerHeight < 500 ? 6 : 8, fishclub: innerHeight < 500 ? 18 : 20,
+    auras: 4, eggbook: 10, spon: 6, kitchen: 4, mail: 2,
+    folkgift: 8, journal: innerHeight < 500 ? 10 : 8, craft: 4 };
   const size = pageSizes[panel.kind];
   if (panel.kind === "tguide" && panel._page == null) panel._page = Math.floor((me.tg?.c || 0) / size);
-  const selectors = { folks: '.folkRow', journal: '.jEntry', arcade: '.list > .row', mail: '.mailItem', dealer: '.looks > .look' };
+  const selectors = { folks: '.folkRow', journal: '.jEntry', mail: '.mailItem' };
   const all = [...body.querySelectorAll(selectors[panel.kind] || PF_SEL)];
   if (all.length < 12 && (!size || all.length <= size)) return;
   const top = [...body.children].find(c => c.contains(all[0])); if (!top) return;
@@ -197,9 +199,6 @@ function panelFind(body) {
   };
   if (panel.kind === 'folks' && panel.tab === 'story') {
     filters.folks = ['.story-on', en ? 'Active' : 'เล่นต่อ', '.story-locked', en ? 'Locked' : 'ยังล็อก', '.story-wait', en ? 'Tomorrow' : 'พรุ่งนี้', '.story-done', en ? 'Completed' : 'จบแล้ว'];
-  }
-  if (panel.kind === 'plantshop' && !['indoor', 'seed'].includes(panel.ptab)) {
-    filters.plantshop = ['.tree', en ? 'Trees' : 'ต้นไม้', '.flower', en ? 'Flowers' : 'ดอกไม้', '.decor', en ? 'Décor' : 'ของตกแต่ง'];
   }
   if (panel.kind === 'kitchen' && !['buy','slice'].includes(panel.kt)) {
     filters.kitchen = ['.readyDish', en ? 'Ingredients ready' : 'วัตถุดิบครบ', '.seaDish', en ? 'Seafood' : 'อาหารทะเล', '.sweetDish', en ? 'Desserts' : 'ของหวาน', '.mainDish', en ? 'Mains' : 'อาหารหลัก'];
@@ -382,8 +381,8 @@ function bindPanel(root) {
   { const sh = root.closest?.('.sheet'); if (sh && root.id === 'panelBody') {   // the window itself: what kind of content it holds (was .sheet:has(...))
     const q = s => !!root.querySelector(s);
     sh.classList.toggle('shQ', q(':scope > .list > .qitem')); sh.classList.toggle('shBag', q('#bagSrch')); sh.classList.toggle('shPick', q('.list.shop.picker'));
-    sh.classList.toggle('shProf', q(':scope > .prof > .phCol')); sh.classList.toggle('shPf2', q(':scope > .prof.pf2')); sh.classList.toggle('shDream', q('.dreams')); sh.classList.toggle('shWide', q('.fcSell,.obHelpList,.dsShop')); sh.classList.toggle('shShop', q('.dsShop,.gcHead')); } }
-  bindStocks(root); bindWall(root); bindPay(root);
+    sh.classList.toggle('shProf', q(':scope > .prof > .phCol')); sh.classList.toggle('shPf2', q(':scope > .prof.pf2')); sh.classList.toggle('shDream', q('.dreams')); sh.classList.toggle('shWide', q('.fcSell,.obHelpList,.dsShop')); sh.classList.toggle('shShop', q('.dsShop,.gcHead')); sh.classList.toggle('shSv', q('.svShop')); } }
+  bindStocks(root); bindWall(root); bindPay(root); svBind(root);
   { const vr = root.querySelector('#volRange'); if (vr) vr.oninput = () => { const p = Math.max(0, Math.min(100, +vr.value || 0)); FX.setOpt('vol', p / 100); const l = root.querySelector('#volLbl'); if (l) l.textContent = p + '%'; }; }
   // 📜 a long description under a place's title folds to 2 lines; tap to read it all (stays open while this menu is open)
   if (panel?.st) { const d = root.querySelector('h2 ~ .sub'); if (d && d.scrollHeight > parseFloat(getComputedStyle(d).lineHeight) * (innerWidth > innerHeight && innerHeight <= 520 ? 1.6 : 2.6)) {
@@ -405,10 +404,10 @@ function bindPanel(root) {
     c.style.cursor = 'pointer'; c.onclick = e => { if (!e.target.closest('[data-m],canvas[data-try],[data-trycar],canvas[data-tryfurn]')) bs[0].click(); };   // (not the picture: that one only tries it on. It used to ask to buy as well, and a second tap to stop trying bought it)
   });
   // 💸 pricey buttons (10,000 LC+ or 💎50+; 💎 is a pixel-icon span, read its aria-label) need a second tap: a tap at the end of a scroll bought a 250,000 LC outfit by mistake
-  const bigCost = b => { if (/"t":"vpaint"/.test(b.dataset.m || '')) return 1;   /* 🎨 car paint: 1,500 LC a tap, players tapped through colours and lost all their cash (bug report 14 Dec) → tap twice */ const t = [...b.childNodes].map(n => n.nodeType === 3 ? n.nodeValue : n.getAttribute?.('aria-label') || n.textContent).join(''); if (/ขาย|ถอน|รับ|ฝาก/.test(t)) return 0; const mm = /([\d,]+)\s?LC/.exec(t), mg = /💎\s?([\d,]+)/.exec(t); return mm && +mm[1].replace(/,/g, '') >= 10000 || mg && +mg[1].replace(/,/g, '') >= 50; };
+  const bigCost = b => { if (b.dataset.sure || /"fn":"sv/.test(b.dataset.m || '')) return 0;   /* 🛍️ shop view: the shelf opens the closer look, the closer look is the second tap */ if (/"t":"vpaint"/.test(b.dataset.m || '')) return 1;   /* 🎨 car paint: 1,500 LC a tap, players tapped through colours and lost all their cash (bug report 14 Dec) → tap twice */ const t = [...b.childNodes].map(n => n.nodeType === 3 ? n.nodeValue : n.getAttribute?.('aria-label') || n.textContent).join(''); if (/ขาย|ถอน|รับ|ฝาก/.test(t)) return 0; const mm = /([\d,]+)\s?LC/.exec(t), mg = /💎\s?([\d,]+)/.exec(t); return mm && +mm[1].replace(/,/g, '') >= 10000 || mg && +mg[1].replace(/,/g, '') >= 50; };
   // 💎 any buy paid with gems asks first (user-set 12 Dec): popup with the price + item name, then sends
-  const gemCost = b => { const t = [...b.childNodes].map(n => n.nodeType === 3 ? n.nodeValue : /\/gem\.webp/.test(n.src || '') ? '💎' : n.getAttribute?.('aria-label') || n.alt || n.textContent).join(''); if (/ขาย|ถอน|รับ|ฝาก|เติม|\+\s?💎/.test(t)) return 0; const mg = /💎\s?([\d,]+)|([\d,]+)\s?💎/.exec(t); return mg ? +(mg[1] || mg[2]).replace(/,/g, '') : 0; };
-  const gemName = b => { const c = b.closest('.item, .look, .fcard, .row, .itemRow, li'); const n = c?.querySelector('b, small, .nm'); return n && !n.contains(b) ? n.textContent.trim().slice(0, 40) : ''; };
+  const gemCost = b => { if (/"fn":"sv/.test(b.dataset.m || '')) return 0; const t = [...b.childNodes].map(n => n.nodeType === 3 ? n.nodeValue : /\/gem\.webp/.test(n.src || '') ? '💎' : n.getAttribute?.('aria-label') || n.alt || n.textContent).join(''); if (/ขาย|ถอน|รับ|ฝาก|เติม|\+\s?💎/.test(t)) return 0; const mg = /💎\s?([\d,]+)|([\d,]+)\s?💎/.exec(t); return mg ? +(mg[1] || mg[2]).replace(/,/g, '') : 0; };
+  const gemName = b => { const c = b.closest('.item, .look, .fcard, .row, .itemRow, .svCard, .svK, li'); const n = c?.querySelector('b, small, .nm'); return n && !n.contains(b) ? n.textContent.trim().slice(0, 40) : ''; };
   root.querySelectorAll('[data-m]').forEach(b => { if (armed && armed.m === b.dataset.m && Date.now() < armed.until) { b.dataset.lbl = b.innerHTML; b.innerHTML = '✅ แตะอีกครั้งเพื่อซื้อ'; } });
   root.querySelectorAll('[data-m]').forEach(b => b.onclick = () => {
     if (performance.now() - panelOpenT < 300 || Date.now() - hamDragged < 400) return;   // (or the tap that ended an icon drag)      // the tap that opened this panel must not also press a button in it
@@ -435,7 +434,7 @@ function bindPanel(root) {
   });
   if (root.querySelector('.bagSlots')) bagDrag(root);
   if (root.querySelector('.looks.cmp,.list.shopg')) cardHold(root);
-  requestAnimationFrame(() => root.querySelectorAll('.tabs,.bagCats,.mkBuffs').forEach(e => { if (e.scrollWidth > e.clientWidth + 4 && /auto|scroll/.test(getComputedStyle(e).overflowX)) { const end = () => { e.classList.toggle('hsL', e.scrollLeft > 4); e.classList.toggle('hsR', e.scrollLeft + e.clientWidth < e.scrollWidth - 4); }; end(); e.addEventListener('scroll', end, { passive: true }); } }));   // ↔️ a tab row that scrolls sideways fades at the edge that has more (UI audit L1)
+  requestAnimationFrame(() => root.querySelectorAll('.tabs,.bagCats,.mkBuffs,.svCs').forEach(e => { if (e.scrollWidth > e.clientWidth + 4 && /auto|scroll/.test(getComputedStyle(e).overflowX)) { const end = () => { e.classList.toggle('hsL', e.scrollLeft > 4); e.classList.toggle('hsR', e.scrollLeft + e.clientWidth < e.scrollWidth - 4); }; end(); e.addEventListener('scroll', end, { passive: true }); } }));   // ↔️ a tab row that scrolls sideways fades at the edge that has more (UI audit L1)
   // Phone, book, bag and regular sheets can use different zoom on the same viewport.
   const sheet = root.parentElement;
   const zoomKey = [innerWidth, innerHeight, document.documentElement.dataset.ui, panel?.kind, sheet.className].join('/');
