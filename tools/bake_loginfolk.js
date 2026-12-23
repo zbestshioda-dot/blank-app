@@ -4,7 +4,6 @@
 const fs = require('fs'), path = require('path'), { spawnSync, execFileSync } = require('child_process');
 const OUT = path.join(__dirname, '..', 'public', 'assets', 'login'), CELL = { w: 126, h: 122, fx: 63, fy: 118 };
 // same order as FOLK in public/loginfolk.js
-// (all on the men's sheets: the women's raised arms turn grey with a picked hair style)
 const CAST = [
   { of: 'doctor', lk: { hair: '#6b3f26', hs: 'wavy', skin: 'light', face: 'f0' } },
   { of: 'police', lk: { hair: '#2e2622', skin: 'warm', face: 'f0' } },
