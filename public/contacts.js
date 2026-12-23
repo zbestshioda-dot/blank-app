@@ -32,7 +32,7 @@ function ctcBody(p) {
 }
 const ctcSeg = tab => `<div class="ctcSeg">${[['contacts', 'รายชื่อ'], ['call', call ? 'กำลังคุย' : 'สาย']].map(([k, n]) => `<button class="${tab === k ? 'on' : ''}" data-m="${lbJ({ fn: 'qtab', set: { tab: k } })}">${k === 'call' ? ctcTel : ''}${n}${k === 'call' && call ? '<i></i>' : ''}</button>`).join('')}</div>`;
 function ctcCall() {
-  if (!call) return `<div class="ctc"><div class="ctcNone"><b>ยังไม่มีสาย</b><p>โทรหาเพื่อนได้จากหน้ารายชื่อ เพื่อนต้องออนไลน์อยู่</p></div></div>`;
+  if (!call) return `<div class="ctc"><div class="ctcNone"><b>ยังไม่มีสาย</b><p>เลือกเพื่อนที่ออนไลน์จากหน้ารายชื่อ แล้วกดโทร</p></div></div>`;
   call.unread = 0; setTimeout(paintCallChip, 0); if (me.contacts?.length) ctcAsk(me.contacts.map(c => c.p).join());
   return `<div class="ctc"><div class="ctcMe talk">${ctcFace(call.phone, call.with, 'on')}<div class="ctcT"><small>กำลังคุยกับ</small><strong data-raw>${esc(call.with)}</strong><small>${call.payer ? `คุณเป็นคนโทร · ค่าโทร ${money(call.fee)}/นาที · จ่ายแล้ว ${money(call.paid)} (${call.mins} นาที)` : 'อีกฝ่ายเป็นคนจ่ายค่าโทร'}</small></div></div><div id="callMsgs">${callLog.map(m => `<div class="${m.me ? 'me' : ''}"><b>${m.me ? 'คุณ' : esc(m.name)}</b>: ${esc(m.text)}</div>`).join('')}</div>
     <form id="callForm" class="rowf"><input id="callIn" maxlength="120" placeholder="พิมพ์คุยในสาย..." autocomplete="off"><button class="primary" type="submit">ส่ง</button></form><div class="grid2">${B('ย่อหน้าต่าง (คุยต่อได้)', { fn: 'callMin' })}${B('วางสาย', { t: 'call_end' }, 'warn big')}</div></div>`;

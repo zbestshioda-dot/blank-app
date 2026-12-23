@@ -1301,9 +1301,8 @@ function billsBox() {
   const bills = me.bills || [], due = bills.reduce((s, b) => s + b.water + b.elec, 0);
   const rows = bills.map(b => itemRowRaw(b.late ? '⚠️' : '🧾', `ค่าน้ำค่าไฟเดือน${G.months[b.m % 12]} · บ้าน #${b.home + 1}`, `💧 ค่าน้ำ ${money(b.water)} · ⚡ ค่าไฟ ${money(b.elec)}${b.late ? ' · <b style="color:var(--bad)">เกินกำหนด (รวมค่าปรับ)</b>' : ' · จ่ายภายในสิ้นเดือนหน้า'}`, '')).join('');
   const next = me.date ? `${G.monthDays - me.date.day + 1} วันในเกม (${G.months[(me.date.month + 1) % 12]})` : '';
-  return `<div class="jobbox ${me.utilOff ? '' : due ? '' : 'ok'}"><b>🧾 ค่าน้ำค่าไฟ</b>${me.home >= 0 ? ` · บิลรอบถัดไปในอีก ${next}` : ' · ยังไม่มีบ้าน/บ้านเช่า ไม่ต้องจ่าย'}
-    ${me.utilOff ? '<div class="sub" style="color:var(--bad)">🔌 ถูกตัดน้ำตัดไฟ — นอนที่บ้านไม่ได้จนกว่าจะจ่าย</div>' : ''}
-    ${rows ? `<div class="list">${rows}</div>${B(`💳 จ่ายทั้งหมด ${money(due)}`, { t: 'paybills' }, 'primary big')}` : '<div class="sub">ไม่มีบิลค้างจ่าย ✅</div>'}</div>`;
+  if (!rows && !me.utilOff) return phNone('การเงิน', 'ไม่มีบิลค้างจ่าย', me.home >= 0 ? `ค่าน้ำค่าไฟรอบถัดไปในอีก ${next}` : 'ยังไม่มีบ้าน/บ้านเช่า ไม่ต้องจ่ายค่าน้ำค่าไฟ');
+  return `${me.utilOff ? phNote(0, 'ถูกตัดน้ำตัดไฟ', 'นอนที่บ้านไม่ได้จนกว่าจะจ่าย') : ''}<h4>ค่าน้ำค่าไฟ</h4><div class="list">${rows}</div>${rows ? B(`💳 จ่ายทั้งหมด ${money(due)}`, { t: 'paybills' }, 'primary big') : ''}${me.home >= 0 ? `<div class="sub">บิลรอบถัดไปในอีก ${next}</div>` : ''}`;
 }
 function houseDoor(s, st) {
   const i = s.house, h = wd?.houses?.[i]; if (!h) return '';
@@ -1334,7 +1333,7 @@ function dogBox0(st) {
 function riderJobs() {
   const jobs = me.jobs || [];
   const eo = driveBox('ต้องมีใบขับขี่ก่อนรับออเดอร์') + eerRiderCard();   // 🌙 a late-night order out on the lake
-  if (!jobs.length) return eo + '<div class="sub" style="margin-top:10px">ยังไม่มีออเดอร์ รอสักครู่... (ออเดอร์ใหม่จะแจ้งเตือน 🔔)</div>';
+  if (!jobs.length) return eo + phNone('โทรศัพท์', 'ยังไม่มีออเดอร์', 'รอสักครู่ มีออเดอร์ใหม่เมื่อไหร่จะแจ้งเตือนทันที');
   return eo + `<div class="list rjL">${jobs.map(j => {
     const it = G.items[j.item], st = j.state;
     const where = j.npc ? `${AREA[j.area]?.name || ''}` : 'ลูกค้าผู้เล่น (ตำแหน่งสด)';

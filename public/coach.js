@@ -108,8 +108,8 @@ const COACH = () => [
   ...[
     { t: 'แตะ <b>📱 มือถือ</b> ทุกแอปของเมืองอยู่ในนี้', enter: () => closePanel?.(), el: coPhone, done: () => coPanel('phone') },
     { t: '<b>ปัดจอซ้าย-ขวา</b> เพื่อเลื่อนดูแอปหน้าอื่น (แอปแบ่งเป็นหมวด)', pk: 'phone', el: () => coQ('#panelBody .phPages') || coQ('#panelBody .phApps'), soft: 1, manual: 1 },
-    { t: '<b>กดค้างที่แอป แล้วลาก</b> ไปวางที่ใหม่ เพื่อจัดเรียงแอปตามใจ', pk: 'phone', el: () => coQ('#panelBody .phApp'), soft: 1, manual: 1 },
-    { t: 'หาแอป <b>📘 lifebook</b> (ปัดไปหน้า สังคม) แล้วแตะ', pk: 'phone', el: () => coApp('lifebook'), done: () => coPanel('ideas') },
+    { t: 'แตะ <b>จัดแอป</b> หรือกดค้างที่แอปแล้วลาก เพื่อจัดเรียงแอปตามใจ', pk: 'phone', el: () => coQ('#panelBody .phApp'), soft: 1, manual: 1 },
+    { t: 'หาแอป <b>📘 lifebook</b> (กล่อง ผู้คน) แล้วแตะ', pk: 'phone', el: () => coApp('lifebook'), done: () => coPanel('ideas') },
     { t: 'เขียนอะไรสักอย่าง (หรือ 📸 ถ่ายรูป) แล้วกด <b>โพสต์</b> ให้ทั้งเมืองเห็น!', pk: 'ideas', el: () => coBtn('"op":"post"'), done: () => coSent(o => o.t === 'idea' && /post|add/.test(o.op || '')) },
   ].map(s => ({ ch: '📱 ภารกิจ 7: มือถือ & LifeBook', ...s })),
   // 📜 mission 8: quests
@@ -119,7 +119,7 @@ const COACH = () => [
   ].map(s => ({ ch: '📜 ภารกิจ 8: เควสต์', ...s })),
   // 🛒 mission 9: the market
   ...[
-    { t: 'เปิด 📱 มือถือ แล้วแตะแอป <b>ตลาดกลาง</b> (หน้า งานและเงิน)', enter: () => closePanel?.(), el: () => coPanel('phone') ? coApp('ตลาดกลาง') : coQ('#fmPhone') || coQ('#phoneBtn'), done: () => coPanel('market') },
+    { t: 'เปิด 📱 มือถือ แล้วแตะแอป <b>ตลาดกลาง</b> (กล่อง เงินและร้าน)', enter: () => closePanel?.(), el: () => coPanel('phone') ? coApp('ตลาดกลาง') : coQ('#fmPhone') || coQ('#phoneBtn'), done: () => coPanel('market') },
     { t: '<b>ตลาดกลาง</b>: ซื้อของที่ผู้เล่นวางขาย หรือ<b>ลงขาย</b>ของของคุณเอง (ปลา ผัก ของคราฟ) ราคาขึ้นลงตามตลาด', pk: 'market', el: () => coQ('#panelBody'), soft: 1, manual: 1 },
   ].map(s => ({ ch: '🛒 ภารกิจ 9: ตลาด', ...s })),
   // 💬 mission 10: chat

@@ -416,7 +416,7 @@ function fishBook() {
   const cells = [...new Set(all.map(([, it]) => it.rar))].map(r => { const g = all.filter(([, it]) => it.rar === r); return `<div class="fbookH"><span class="rtag r${r}">${G.fishRarity[r] || RAR[r]}</span> <small>${g.filter(([id]) => dex[id]).length}/${g.length}</small></div><div class="fbookGrid">${g.map(cell).join('')}</div>`; }).join('');
   return `<div class="secT" style="margin-top:14px">📖 สมุดภาพปลา ${got}/${all.length}</div>
     <div class="sub">${[1, 2, 3, 4, 5].map(r => `<span class="rtag r${r}">${G.fishRarity[r]}</span>`).join('')} · ยิ่งหายากยิ่งราคาดี · เบ็ดที่ดีขึ้นทำให้ปลาหายากกินเบ็ดบ่อยขึ้น</div>
-    ${aqBox()}<div class="grid2" style="margin-top:8px">${B('📜 สถิติปลาของเมือง', { fn: 'fishRecs' })}${B('🏆 แข่งตกปลา', { fn: 'open', kind: 'fishcomp' })}</div><div class="secT" style="margin-top:10px">🏆 เป้าสะสมปลา (ได้เพชร)</div><div class="list">${fishGoals(all, dex)}</div>${cells}`;
+    ${me.aqSlots ? aqBox() : ''}<div class="grid2" style="margin-top:8px">${B('📜 สถิติปลาของเมือง', { fn: 'fishRecs' })}${B('🏆 แข่งตกปลา', { fn: 'open', kind: 'fishcomp' })}</div><div class="secT" style="margin-top:10px">🏆 เป้าสะสมปลา (ได้เพชร)</div><div class="list">${fishGoals(all, dex)}</div>${cells}`;
 }
 // 📊 admin stats: the last 30 days of new players, players in town, who came back (D1 / D7) and top-up income
 let aStats = null;
@@ -687,7 +687,7 @@ function storyOpen() {
 // 🐠 the home tank: put fish from the bag in (they swim there for visitors and add comfort), take them back out
 function aqBox() {
   const n = me.aqSlots || 0, aq = me.aq || [], cf = [0, 0, 1, 2, 3, 5];
-  if (!n) return `<div class="secT" style="margin-top:10px">🐠 ตู้ปลาที่บ้าน</div><div class="sub">ซื้อ 🐠 ตู้ปลา (4 ช่อง) หรือตู้ปลาพร้อมฐาน (6 ช่อง) ที่ร้านเฟอร์นิเจอร์ แล้วเอาปลามาเลี้ยงโชว์เพื่อนได้ · ปลาหายากเพิ่มความสบายบ้าน</div>`;
+  if (!n) return phNone('ตู้ปลา', 'ที่บ้านยังไม่มีตู้ปลา', 'ซื้อตู้ปลาที่ร้านเฟอร์นิเจอร์ (4 หรือ 6 ช่อง) แล้วเอาปลาที่ตกได้มาเลี้ยงโชว์เพื่อน ปลาหายากทำให้บ้านสบายขึ้น', B('ไปร้านเฟอร์นิเจอร์', { fn: 'guide', key: 'furnshop' }, 'good'));
   const inTank = aq.map((id, i) => itemRow(id, B('เอาออก', { t: 'aq', op: 'take', i }), i >= n ? 'ตู้ไม่พอ (ไม่โชว์)' : cf[G.items[id]?.rar || 1] ? `ความสบาย +${cf[G.items[id].rar]}` : '')).join('');
   const bag = Object.entries(me.inv).filter(([id, q]) => q > 0 && G.items[id]?.kind === 'fish').sort((a, b) => G.items[b[0]].base - G.items[a[0]].base)
     .map(([id, q]) => itemRow(id, B('ใส่ตู้', { t: 'aq', op: 'put', item: id }, 'good', aq.length >= n), `มี ${q}${cf[G.items[id].rar || 1] ? ` · ความสบาย +${cf[G.items[id].rar]}` : ''}`)).join('');
@@ -1278,12 +1278,6 @@ const chatCliff = () => !lsGet('lt_hoodMet') && (!!me?.nb?.egg && !me.nb.egg.h |
 const chatKey = () => (MSV?.step && !MSV.end ? `${MSV.run}.${MSV.ch}.${MSV.si}` : '') + (chatCliff() ? hoodOn() ? 'h' : 'c' : '');
 const chatNew = () => { const k = chatKey(); try { return !!k && localStorage.getItem('lt_chatSeen') !== k; } catch { return false; } };
 function chatSeen() { if (chatCliff() && !lsGet('lt_hoodDue')) lsSet('lt_hoodDue', hoodDay()); try { localStorage.setItem('lt_chatSeen', chatKey()); } catch { } $('#phoneBtn')?.classList.toggle('has', false); }
-function chatBody() {
-  const v = MSV, cl = chatCliff() ? `<div class="chRow"><small>🔒 ไม่ระบุชื่อ</small><div class="chBub"><b>ไม่ระบุชื่อ</b>${hoodOn() ? 'ฉันรออยู่แล้ว ที่วัด ตรงทางเข้า 🕯️<br>มาคนเดียวนะ' : 'ฉันรู้แล้วว่าใครอยู่เบื้องหลังเรื่องนี้... แต่ตอนนี้คุยไม่ได้<br>พรุ่งนี้มาเจอฉันที่วัด ตรงทางเข้า 🥚 ไข่ก็จะฟักพอดี'}</div></div>` : '';
-  if (!v?.step || v.end) return cl || '<div class="sub">ยังไม่มีข้อความใหม่</div>';
-  const st = v.step, who = st.npc ? msNm(st.npc) || 'ไม่ระบุชื่อ' : 'ไม่ระบุชื่อ';
-  return `<div class="chRow"><small>📖 บทที่ ${v.ch + 1}: ${esc(v.chs[v.ch] || '')}</small><div class="chBub"><b>${esc(who)}</b>${esc(msHint(st))}</div></div>${cl}`;
-}
 // 📕 one line under today's quests: where the main story is at; tap opens it
 function msHud() {
   const el = $('#msLine'), v = MSV; if (!el) return;
