@@ -360,9 +360,6 @@ textarea{font:inherit;color:var(--ink);background:var(--paper3);border:2px solid
 
 /* profile / mail / world chat / trade chat */
 #mePortrait{cursor:pointer;object-fit:cover}
-.prof{display:flex;gap:12px;align-items:center;margin:4px 0 8px}
-.prof .ph{width:76px;height:76px;object-fit:cover;flex:none}
-.prof .pi{flex:1;min-width:0}.prof .pi b{font-size:18px}
 .ttl{font-weight:800;text-shadow:0 1px 0 #0006}.ttlCp{display:block;color:#B4376F;font-weight:700}
 .rar1{color:#8a8a8a}.rar2{color:#2e9e3a}.rar3{color:#1d7fd6}.rar4{color:#9a45d6}.rar5{color:#e07b00}
 .rar6{background:linear-gradient(90deg,#ffb52e,#ffe08a,#ffb52e);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -394,7 +391,6 @@ textarea{font:inherit;color:var(--ink);background:var(--paper3);border:2px solid
   #panel .sheet,#tradeWin .sheet{width:min(560px,72vw);max-height:84vh;max-height:84dvh;font-size:13px}
   .sheet h2{font-size:16px;margin-bottom:4px}
   .sheet button.big{padding:8px 12px;font-size:14px}
-  .prof .ph{width:56px;height:56px}
   #chatMsgs,#callMsgs{max-height:30vh}
   .tutCard{width:min(480px,70vw)}
 }
@@ -581,8 +577,6 @@ body.hasEvent #topBar{top:146px!important}
   #qBox.nb:not(.all) #qCount::after{content:' ▾ ดูทั้งหมด';font-size:11px;opacity:.8}
   #qBox.nb.all #qCount::after{content:' ▴ ย่อ';font-size:11px;opacity:.8}
 
-.prof .phCol{display:flex;flex-direction:column;align-items:center;gap:6px;flex:none}
-.prof .phCol button{padding:4px 8px;font-size:12px;white-space:nowrap}
 
 #feed #toasts{display:none!important}
 
@@ -965,6 +959,7 @@ body.hasEvent #topBar{top:146px!important}
 .pfx.sp::before,.pfx.sp::after{content:'';position:absolute;inset:0;border-radius:50%;pointer-events:none}
 .pfx.sp::before{z-index:-1;background:conic-gradient(from 0deg,transparent 0 10%,var(--c1) 18%,transparent 30% 55%,var(--c2) 65%,transparent 78%);-webkit-mask:radial-gradient(circle,transparent 30%,#000 34% 46%,transparent 52%);mask:radial-gradient(circle,transparent 30%,#000 34% 46%,transparent 52%);filter:blur(3px);opacity:.9;animation:gSpin var(--sp,3s) linear infinite}
 .pfx.sp{animation:var(--an) var(--du,2s) ease-in-out infinite}
+.pfx.ho{-webkit-mask:radial-gradient(circle at var(--hx) var(--hy),#0000 var(--hr),#000 calc(var(--hr) + 1px));mask:radial-gradient(circle at var(--hx) var(--hy),#0000 var(--hr),#000 calc(var(--hr) + 1px))}
 @keyframes gSpin{to{transform:rotate(360deg)}}
 @keyframes gPulse{0%,100%{filter:drop-shadow(0 0 2px var(--c1)) drop-shadow(0 0 3px var(--c2))}50%{filter:drop-shadow(0 0 7px var(--c1)) drop-shadow(0 0 14px var(--c2))}}
 @keyframes gFlick{0%,100%{filter:drop-shadow(0 0 4px var(--c1)) drop-shadow(0 0 9px var(--c2))}20%{filter:drop-shadow(0 0 8px var(--c1)) drop-shadow(0 0 16px var(--c2))}35%{filter:drop-shadow(0 0 3px var(--c1))}60%{filter:drop-shadow(0 0 10px var(--c1)) drop-shadow(0 0 4px var(--c2))}80%{filter:drop-shadow(0 0 5px var(--c2))}}
@@ -1001,8 +996,6 @@ body.hasEvent #topBar{top:146px!important}
 .pfp.hasFrame #meName,.pfp.hasFrame #lvPct{z-index:4}
 
 /* profile photo: round, like the status card */
-.prof .ph{border-radius:50%!important;border:3px solid #6b4a1e!important;background:#e9d4ad;box-shadow:0 0 0 2px #c9a45a,0 3px 6px rgba(0,0,0,.3)}
-.prof .phWrap .ph{display:block}
 
 /* fishing: the cue in the middle of the screen, and the rod drawn on the big button */
 #fishCue{position:fixed;left:50%;transform:translateX(-50%);z-index:6;pointer-events:none;text-align:center;font-family:var(--ui);background:rgba(20,14,8,.78);color:#fff;border:3px solid #c9a45a;box-shadow:0 6px 16px rgba(0,0,0,.4)}
@@ -1203,7 +1196,6 @@ img:has(+ .pfx[data-ps="74"]){transform:scale(0.74)}
 img:has(+ .pfx[data-ps="76"]){transform:scale(0.76)}
 img:has(+ .pfx[data-ps="78"]){transform:scale(0.78)}
 /* room around a framed photo so the (slightly bigger) frame never covers text or buttons */
-.prof .phWrap:has(> .pfx){margin:22px 14px 14px 12px}
 #card.v2 .pfp.hasFrame{margin:2px 10px 0 8px}
 
 /* ✕ on the quest / mission chip: cancel it from anywhere */
@@ -1365,7 +1357,7 @@ body.pnOn:has(#notices>.notice) #ticker{opacity:0;transition:opacity .2s}   /* t
   #card.v2 .money{font-size:14px}
 }
 /* profile showcase: outfit + pet + car, centred with breathing room */
-.showBox{display:flex;justify-content:center;margin:10px auto 4px;padding:12px 16px;max-width:300px;border-radius:14px;background:linear-gradient(#cfe8f7,#eaf5dc 70%,#c9b48a 70%);border:2px solid #c9a45a}
+.showBox{display:flex;justify-content:center;margin:10px auto 4px;max-width:300px;overflow:hidden;border-radius:14px;background:linear-gradient(#cfe8f7,#eaf5dc 70%,#c9b48a 70%);border:2px solid #c9a45a}
 .showBox canvas{display:block;max-width:100%;height:auto;image-rendering:pixelated}
 .showEdBtn{display:flex;justify-content:center;margin:4px 0 10px}
 .shNone{width:72px;height:64px;display:flex;align-items:center;justify-content:center;font-size:28px;opacity:.5}
@@ -2279,7 +2271,7 @@ body.tui #card.v2 .bar label{width:auto!important;min-width:44px;gap:2px}
 .kBan{position:fixed;left:50%;top:24%;z-index:60;transform:translateX(-50%);pointer-events:none;text-align:center;width:max-content;max-width:92vw;animation:kBan 2.3s ease-out forwards}
 .kBan b{display:block;font:400 clamp(28px,8vw,48px)/1.2 var(--k-head);color:#fff;text-shadow:var(--kTs)}
 .kBan small{display:block;margin-top:8px;font:700 clamp(14px,3.8vw,18px)/1.3 var(--ui);color:#fff;text-shadow:var(--kTs2)}
-.kBan.gold b{color:#ffd93a}.kBan.place{top:18%}.kBan.place b{font-size:clamp(24px,6.5vw,38px)}
+.kBan.gold b{color:#ffd93a}
 @keyframes kBan{0%{opacity:0;transform:translateX(-50%) scale(.5)}12%{opacity:1;transform:translateX(-50%) scale(1.08)}20%{transform:translateX(-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(-12px)}}
 .ldName{font-family:var(--k-head)!important;font-weight:400!important;text-shadow:var(--kTs)!important;-webkit-text-stroke:0!important}
 .sheet h2{-webkit-text-stroke:0!important;text-shadow:0 1.5px 0 var(--k-ink),1.5px 0 0 var(--k-ink),-1.5px 0 0 var(--k-ink),0 -1.5px 0 var(--k-ink),1px 1px 0 var(--k-ink),-1px 1px 0 var(--k-ink),1px -1px 0 var(--k-ink),-1px -1px 0 var(--k-ink),0 3px 0 var(--k-ink)}
@@ -2927,20 +2919,6 @@ html body.royal #hud #card.v2 #qBox .qHead,html body.royal #hud #card.v2 #qBox .
 #qBox.nb.all #qList{max-height:min(34vh,300px);overflow-y:auto;overscroll-behavior:contain}
 @media (orientation:landscape) and (max-height:560px){#qBox.nb.all #qList{max-height:max(90px,calc(100dvh - 200px))}}
 /* 🛠️ profile gear tab: level bars */
-.gLvList{display:flex;flex-direction:column;gap:6px}
-.gLv{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:12px;background:#fff;border:1px solid #0000001a}
-.gLv.off{opacity:.55;filter:grayscale(1)}
-.gLv .gi{flex:none;width:30px;height:30px;display:grid;place-items:center;border-radius:8px;background:#f3ecdf;font-style:normal;font-size:19px}
-.gLv .gn{flex:0 1 110px;min-width:0;font-size:12.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.gPips{flex:1;display:flex;gap:3px;min-width:0}
-.gPips i{flex:1;max-width:18px;height:16px;border-radius:4px;background:#d6d0c6;box-shadow:inset 0 -2px 0 #0000001f}
-.gPips i.big{flex:1.6;max-width:28px}
-.gPips i.t1{background:#c8553d}.gPips i.t2{background:#f2b632}.gPips i.t3{background:#9a5cf0}.gPips i.t4{background:#e8321f}
-.gLv .gNum{flex:none;width:20px;text-align:center;font-weight:800}
-.gLv .gPlus{flex:none;min-width:30px;padding:2px 8px;font-weight:900}
-/* 🪪 profile tabs: small pills, not full-width bars */
-#panel .tabs.pTabs{justify-content:flex-start;gap:5px;margin:2px 0 6px}
-#panel .tabs.pTabs button{flex:none!important;min-height:0!important;font-size:12px!important;padding:3px 12px!important;border-radius:999px!important}
 /* 📱 phone sideways: windows were nearly full screen — smaller sheet, smaller bag slots (10 Dec) */
 @media (orientation:landscape) and (max-height:520px){
   #panel .sheet,#tradeWin .sheet,#mg .sheet{zoom:.78;max-width:min(640px,80vw)}
@@ -2998,9 +2976,6 @@ html body #hud #topRight #mClock #cDate{font-size:7.5px!important;line-height:1.
   #panel .showBox canvas{max-height:100px;width:auto!important;max-width:100%}
 }
 
-.gTurf{position:fixed;left:50%;top:62%;z-index:59;pointer-events:none;perspective:300px;transform:translateX(-50%);width:max-content;max-width:92vw;animation:gTurf 4s ease-out forwards}
-.gTurf b{display:block;font:400 clamp(22px,6vw,34px)/1.2 var(--k-head);color:#e8262b;text-shadow:0 2px 0 rgba(60,0,0,.55);transform:rotateX(52deg) scaleY(1.7);letter-spacing:.04em}
-@keyframes gTurf{0%{opacity:0}12%{opacity:.92}55%{opacity:.85;margin-top:0}100%{opacity:0;margin-top:-14px}}
 
 #navX,#docBack{transform:translate(-50%,-100%);z-index:5}
 #docBack{transform:none;white-space:nowrap}
@@ -3028,8 +3003,6 @@ html body #hud #thumbs #rideBtn{right:158px!important;bottom:10px!important;top:
 /* 🔵 quest chip: a long step name shrinks with "…", the % / time left / ✕ always stay visible (bug 10 Dec) */
 #misChip:not(.hidden){display:flex;align-items:center;gap:2px}#misChip.ck:not(.hidden){flex-wrap:wrap;justify-content:center;gap:1px 8px;max-width:min(270px,72vw)!important;border-radius:14px}#misChip .ckS{flex:1 0 100%;display:flex;flex-wrap:wrap;justify-content:center;gap:0 9px;font-size:14px;line-height:1.4}#misChip .ckS i{font-style:normal;white-space:nowrap}@media(orientation:landscape){#misChip.ck:not(.hidden){max-width:min(270px,27vw)!important}}#misChip .mcL{min-width:0;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;text-align:left}#misChip .mcT{flex:none;font-weight:700;white-space:nowrap}#misChip .chipX{flex:none;margin-left:4px}
 /* 💼 profile → อาชีพ tab: the job name is a button that walks you to where you apply */
-.jobGo{background:none;border:0;padding:0;margin:0;font:inherit;font-weight:700;color:var(--acc,#2a6fb0);text-decoration:underline dotted;cursor:pointer;box-shadow:none;min-height:0}.list .item.off{opacity:.6}
-.jobAct{display:flex;gap:4px;flex:none;align-items:center}.jobAct button{padding:4px 8px;font-size:12px;min-height:0}
 
 /* 🎨 login page = pure CSS + inline SVG (user ask 10 Dec): no photo, no video, no logo image */
 #login::before,#login.hasVid::before{content:none!important;background:none!important}
@@ -4571,34 +4544,6 @@ html body.nlt:not(.farm,.hw,.royal) #panel > .sheet.shPick{
   }
 }
 
-/* 3A.5 Own profile only. Keep portrait layers and button state colors intact. */
-html body.nlt:not(.farm,.hw,.royal) #panel:not(.phMode) > .sheet.shProf{
-  zoom:1!important;
-  box-sizing:border-box;
-  width:min(600px,100%)!important;
-  max-height:calc(100dvh - 12px - env(safe-area-inset-top))!important;
-  overflow-y:auto;
-  padding:8px 8px calc(12px + env(safe-area-inset-bottom))!important;
-  & #panelBody > .prof{
-    flex-wrap:wrap;justify-content:center;gap:10px;
-    padding:8px;background:var(--nl-cream);
-    border:2px solid var(--nl-wood);border-radius:12px;
-    & > .pi{flex:1 1 190px;overflow-wrap:anywhere;line-height:1.5}
-    & > .pi > .grid2{grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr))}
-  }
-  & #panelBody > .item{background:var(--nl-cream)!important;border:2px solid var(--nl-wood)!important;border-radius:12px!important;color:var(--c-ink)}
-  & #panelBody > .pTabs{flex-wrap:wrap}
-  & #panelBody > .pTabs > button{flex:1 1 84px!important}
-  & #panelBody > .showEdBtn > button{flex:1 1 150px}
-  & :is(.phCol,.pi,.showEdBtn,.pTabs) button,& #panelX{
-    box-sizing:border-box;min-width:44px!important;min-height:44px!important;
-  }
-  & :is(.phCol,.pi,.showEdBtn,.pTabs) button{
-    height:auto!important;max-width:100%;white-space:normal!important;
-    overflow-wrap:anywhere;font-size:14px!important;line-height:1.4;
-  }
-  & button:focus-visible{outline:3px solid var(--nl-woodDk);outline-offset:2px}
-}
 
 /* 3B - Phone home and search share the same app grid. */
 
@@ -4793,32 +4738,7 @@ html body #panel .srow > span > small{font-size:12px!important;line-height:1.4}
 html body:not(.farm) #panel#panel .sheet.sheet #panelX.x{margin-left:-999px!important}   /* the floating ✕ takes no room, so the ribbon is not pushed left */
 
 /* 🪪 profile card v2: name + ✏️, career : Lv, title on a ribbon, showcase ranks under the picture */
-html body #panel .prof.pf2{flex-wrap:nowrap!important;align-items:center;gap:8px!important}
-html body #panel .prof.pf2 > .pi{flex:1 1 auto!important;min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center}
-.pf2 .pfNm{display:flex;align-items:center;justify-content:center;gap:6px;font-family:var(--f-ui);font-size:19px;color:var(--c-ink,#492D18);max-width:100%}
-.pf2 .pfNm b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:19px}
-html body #panel .pf2 .pfNm button.pfPen{flex:none;width:34px;height:34px;min-width:34px!important;min-height:34px!important;padding:0!important;border-radius:9px;font-size:16px!important;line-height:1}
-.pf2 .pfJob{font-weight:600;font-size:15px;color:#5a3a1c}
-.pf2 .pfRib{position:relative;margin:2px 14px;padding:4px 16px;min-width:60%;box-sizing:border-box;background:linear-gradient(#d8443a,#a82a22);border:2px solid #6e1a14;border-radius:4px;box-shadow:0 2px 0 #4a120c66;color:#fff6df;font-weight:600;font-size:14px;text-shadow:0 1px 1px #4a120c}
-.pf2 .pfRib::before,.pf2 .pfRib::after{content:'';position:absolute;top:5px;width:14px;height:100%;background:#8d231c;z-index:-1;border:2px solid #6e1a14}
-.pf2 .pfRib::before{left:-12px;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,40% 50%)}
-.pf2 .pfRib::after{right:-12px;clip-path:polygon(0 0,100% 0,60% 50%,100% 100%,0 100%)}
-.pf2 .pfRib{isolation:isolate}
-.pf2 .pfRib :is(span,b,small){color:inherit!important;-webkit-text-fill-color:currentColor;background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
-.pf2 .pfBtns{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}
-html body #panel .pf2 .pfBtns button{flex:1 1 auto!important;min-height:36px!important;font-size:12px!important;padding:3px 8px!important}
-.pfRank{justify-content:center;margin:6px 0 8px}
 /* ✏️ small pencils: no button box, the portrait one sits on the picture's corner */
-html body #panel .pf2 .phCol{position:relative}
-html body #panel .pf2 button.pfPen{all:unset;cursor:pointer;line-height:1;width:26px;height:26px;display:inline-grid;place-items:center;border-radius:50%;background:#fff6df;border:2px solid #7a4a1e;box-shadow:0 2px 3px #30160655;min-width:0!important;min-height:0!important;padding:0!important;flex:none}
-html body #panel .pf2 button.pfPen{font-size:14px!important}
-html body #panel .pf2 .phCol > button.pfPen{position:absolute;right:2px;bottom:2px;z-index:3}
-html body #panel .pf2 .pfNm{font-weight:600}
-html body.nlt #panel .sheet.shPf2 #panelBody > h2{font-weight:600!important}
-html body #panel .pf2 .pi{font-weight:600}
-html body #panel#panel#panel .pf2 button.pfPen.pfPen{width:26px!important;height:26px!important;min-width:0!important;min-height:0!important;max-width:26px!important;padding:0!important;margin:0!important;font-size:13px!important;border-radius:50%!important;background:#fff6df!important;border:2px solid #7a4a1e!important;border-image:none!important;box-shadow:0 2px 3px #30160655!important;filter:none!important}
-html body #panel#panel#panel .pf2 button.pfPen.pfPen::before,html body #panel#panel#panel .pf2 button.pfPen.pfPen::after{display:none!important}
-html body #panel#panel#panel .pf2 .phCol > button.pfPen.pfPen{position:absolute!important;right:4px!important;bottom:4px!important}
 
 /* 🗺️ map v3 (22 Dec): one header line (name · search · ✕), the map fills its box, places are small tiles that fit without a long scroll.
    Wide screen = map left, list right; portrait phone = map on top, list under it. Only the list scrolls. */
@@ -4956,7 +4876,6 @@ html body #panel#panel .list.shopg > .item button{width:100%;min-width:0!importa
 }
 #panel .dreamLink { display:block; width:100%; margin:8px 0 }
 .dreams { text-align:left; overflow-wrap:anywhere }
-.dreams h2 { display:flex; align-items:center; gap:8px; flex-wrap:wrap }
 .dreams p { margin:6px 0 10px; font-size:14px; line-height:1.5 }
 .dreamNow {
   padding:clamp(8px,2vmin,14px); margin-bottom:12px; border:2px solid #ad783f;
@@ -5133,7 +5052,7 @@ html body #hud #card #cardToggle{position:relative!important}   /* was static (#
 html body #feed #mailFab::before,html body #hud #card #msLine.fold::before{content:'';position:absolute;left:50%;top:50%;width:max(100%,calc(var(--ui-tap) / var(--uiz,1)));height:max(100%,calc(var(--ui-tap) / var(--uiz,1)));transform:translate(-50%,-50%);border-radius:50%}
 html body #hud #card #msLine.fold{position:relative}
 /* windows drawn at zoom 1 (shop picker cards, profile): the old 112dvh landscape cap assumed zoom .78, so they ran off the top and bottom and hid ✕ */
-html body.nlt:not(.farm,.hw,.royal) #panel > .sheet:is(.shPick,.shProf){max-height:calc(var(--vvh,100dvh) - 12px - var(--safe-top) - var(--safe-bottom))!important}
+html body.nlt:not(.farm,.hw,.royal) #panel > .sheet.shPick{max-height:calc(var(--vvh,100dvh) - 12px - var(--safe-top) - var(--safe-bottom))!important}
 /* login: when the form is taller than the screen it scrolls; 'safe' keeps its top reachable (plain center cut it off) */
 #login{align-items:safe center;justify-content:safe center}
 /* login link row: long English names ("Install on phone") stuck out past the frame (nowrap + flex:none) — let each shrink and wrap between words */
@@ -5444,9 +5363,6 @@ html body #panel #panelBody :is(input[type=radio],input[type=checkbox],.lbNav,.l
 html body #panel #panelBody[data-menu]:is([data-menu=cal],[data-menu=chat],[data-menu=mail],[data-menu=settings],[data-menu=fortune],[data-menu=bar],[data-menu=folkgift],[data-menu=grev]) button{
   min-width:var(--tapX)!important
 }
-html body #panel#panel#panel #panelBody .pf2 button.pfPen.pfPen{
-  min-width:var(--tapX)!important;min-height:var(--tapX)!important;max-width:none!important;max-height:none!important
-}
 #panelBody .pFind.paged{position:sticky;top:0;z-index:4;background:#f7e7c9;padding:4px;border-radius:10px;gap:4px}
 #panelBody .pFind.paged button{min-width:var(--tapX);padding:0;font-size:22px}
 #panelBody .pFind.paged span:not(.pfN){white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:bold}
@@ -5663,11 +5579,6 @@ html body #hud :is(#bagBtn,#restBtn,#emoBtn,#rideBtn,#camBtn,#begBtn,#homeBtn,#s
 html body #hud :is(#bagBtn,#restBtn,#emoBtn,#rideBtn,#camBtn,#begBtn,#homeBtn,#shabuBtn) small{display:block!important;position:absolute!important;left:50%;top:100%;transform:translateX(-50%);margin-top:1px;font-size:9px!important;line-height:1!important;white-space:nowrap;color:#fff!important;text-shadow:0 1px 2px #000,0 0 2px #000!important;pointer-events:none}
 html body #hud #actBtn#actBtn{overflow:visible!important}
 html body #hud #actBtn#actBtn small{display:block!important;position:absolute!important;left:50%;top:100%;transform:translateX(-50%);margin-top:2px;font-size:10px!important;line-height:1!important;white-space:nowrap;color:#fff!important;text-shadow:0 1px 2px #000,0 0 2px #000!important;pointer-events:none}
-/* ❤️ like count on a profile, top right of the job line (tap = send a heart, same as the big button) */
-.pfJob { display: flex; align-items: center; gap: 6px; }
-.pfJob .plkBadge { margin-left: auto; min-height: 0; padding: 3px 10px; border-radius: 999px; font-size: 15px; font-weight: 800; line-height: 1.2;
-  background: #fff0f3; color: #c0304a; border: 2px solid #f2a3b3; box-shadow: 0 2px 0 rgba(120,30,50,.25); width: auto; }
-.pfJob .plkBadge.on { background: #ffd9e1; }
 /* 📋 daily request board */
 .bbProg { display: flex; align-items: center; gap: 8px; margin: 6px 0 10px; flex-wrap: wrap; }
 .bbBar { flex: 1; min-width: 90px; height: 12px; border-radius: 99px; background: #e8d9bd; border: 2px solid #8a6034; overflow: hidden; }
@@ -5765,7 +5676,7 @@ html body #login .box::before{inset:calc(-50px*var(--fr)) calc(-44px*var(--fr)) 
 /* 🎬 pop-ups (22 Dec, public/popstage.js): one at a time, placed by script where nothing is touched. left/top come from the script */
 .kBan{max-width:min(440px,72vw)}
 .kBan b{font-size:clamp(24px,7vw,42px);text-wrap:balance}.kBan small{margin-top:4px;text-wrap:balance}
-body.pnOn .kBan,body.mapOn .kBan,body:is(.pnOn,.mapOn,.dlgOn2,.mgOn) :is(.starPop,.questPop,.nbStepCard,.catchPop,.gTurf,.shareChip,#fcChip){display:none!important}
+body.pnOn .kBan,body.mapOn .kBan,body:is(.pnOn,.mapOn,.dlgOn2,.mgOn) :is(.starPop,.questPop,.nbStepCard,.catchPop,.shareChip,#fcChip){display:none!important}
 html body .questPop.questPop{width:max-content;max-width:min(330px,76vw);box-sizing:border-box;gap:10px;padding:8px 12px;border-width:3px;border-radius:12px;text-align:left}
 .questPop>:first-child{flex:none}.questPop>div:last-child{min-width:0}
 html body .questPop.questPop>div>b{font-size:15px;line-height:1.3}
@@ -7100,3 +7011,149 @@ html body #panel#panel#panel#panel .fk .r9W.on{box-shadow:0 0 0 3px #ffd25e,0 0 
 @media(min-width:900px){.r9G{grid-template-columns:repeat(9,minmax(0,1fr));gap:7px}.r9W>b{font-size:11px;padding:14px 5px 5px}.r9.red .r9G{grid-template-columns:repeat(6,minmax(0,1fr))}.r9T{grid-template-columns:repeat(6,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.fk *{transition:none!important;animation:none!important}}
 /* end of the townsfolk + stories block */
+
+/* 🗺️ the name of the place you walk into (public/placesign.js): small, at the top edge, 2 s, no box behind it (user-set 23 Dec: it must never get in the way) */
+.kBan.place{display:flex;align-items:center;gap:6px;top:9%;width:max-content;max-width:min(360px,80vw);text-align:left;animation:plIn 2.2s ease-out forwards;filter:drop-shadow(0 2px 3px rgba(30,14,8,.35))}
+.plE{flex:none;width:42px;height:42px;background:0 0/800% 100% no-repeat;transform-origin:50% 100%;animation:plPop .42s cubic-bezier(.2,1.5,.4,1) both}
+.plE.ic{width:32px;height:32px;background-image:url(assets/icons.webp?v=5);background-size:calc(var(--pxcols,16)*100%) calc(var(--pxrows,15)*100%)}
+.kBan.place>span{display:block;min-width:0}
+.kBan.place small{display:flex;align-items:center;gap:5px;margin:0 0 -5px 2px;font:600 12px/1.3 var(--k-head);color:#fff4dc;text-shadow:none;-webkit-text-stroke:3px #3a2016;paint-order:stroke fill}
+.kBan.place small::after{content:"";flex:1;min-width:26px;height:7px;background:linear-gradient(90deg,#f3c75a,#ffe9a8);clip-path:polygon(0 50%,5px 0,10px 32%,100% 50%,10px 68%,5px 100%);transform-origin:0 50%;animation:plLine .5s .12s ease-out both}
+.kBan.place b{--fs:clamp(20px,5.9vw,26px);--fw:min(230px,40vw);display:grid;font:600 min(var(--fs),max(14px,calc(var(--fw)/(var(--n,8)*.6))))/1.42 var(--k-head);text-shadow:none;letter-spacing:.01em;white-space:nowrap}
+.kBan.place b>*{grid-area:1/1;font-style:normal;text-decoration:none;padding:0 .12em}
+.kBan.place b>u{color:#3a2016;-webkit-text-stroke:6px #3a2016;text-shadow:0 3px 0 #3a2016;paint-order:stroke fill}
+.kBan.place b>em{color:transparent;background:linear-gradient(100deg,transparent 42%,rgba(255,255,255,.95) 50%,transparent 58%) 130% 0/260% 100% no-repeat,linear-gradient(#fffdf0 24%,#ffe08a 58%,#f2ac45 84%);-webkit-background-clip:text;background-clip:text;animation:plShine .8s .3s ease-out both}
+@keyframes plIn{0%{opacity:0;transform:translate(-50%,-8px)}9%{opacity:1;transform:translate(-50%,0)}82%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-6px)}}
+@keyframes plPop{0%{transform:scale(.4)}100%{transform:none}}
+@keyframes plLine{0%{transform:scaleX(0)}100%{transform:none}}
+@keyframes plShine{0%{background-position:130% 0,0 0}100%{background-position:-40% 0,0 0}}
+@media(min-width:900px) and (min-height:560px){.kBan.place b{--fs:32px;--fw:330px}.plE{width:58px;height:58px}.plE.ic{width:42px;height:42px}.kBan.place small{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.plE,.kBan.place small::after,.kBan.place b>em{animation:none}.kBan.place{animation-name:plCalm}@keyframes plCalm{0%,100%{opacity:0}9%,82%{opacity:1}}}
+
+/* ================= 🪪 Player page (profcard.js): the scene is the cover, the picture sits on its edge, everything you can change is a picture button ================= */
+html body #panel#panel:not(.phMode) > .sheet.shProf.shProf{zoom:1!important;box-sizing:border-box;width:min(560px,100%)!important;max-height:calc(var(--vvh,100dvh) - 12px - var(--safe-top,0px) - var(--safe-bottom,0px))!important;overflow-y:auto;padding:8px 8px calc(12px + var(--safe-bottom,0px))!important}
+html body #panel#panel:not(.phMode) > .sheet.shProf.pcMine{height:min(calc(var(--vvh,100dvh) - 12px - var(--safe-top,0px) - var(--safe-bottom,0px)),716px)}   /* the three tabs share one size: the window never jumps under the finger */
+html body #panel#panel .sheet.shProf #panelX.x{width:44px!important;height:44px!important}
+/* the title and the tabs stay on top while the page scrolls, so ✕ never lies on a row */
+html body #panel#panel#panel .sheet.pcMine #panelBody > h2{position:sticky!important;top:0;z-index:7}
+html body #panel#panel#panel .sheet.pcMine .pTabs{position:sticky;top:46px;z-index:6;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 10px}
+html body #panel#panel#panel .sheet.pcMine .pTabs{overflow:visible!important;-webkit-mask:none!important;mask:none!important}
+.pcMine .pTabs::before,.pcTop::before{content:'';position:absolute;inset:-60px -8px -5px -10px;z-index:-1;background:repeating-linear-gradient(0deg,rgba(112,80,59,.05) 0 2px,#0000 2px 6px),#F0E5D0}
+html body #panel#panel#panel .pcMine .pTabs button{min-width:0!important;min-height:44px!important;padding:4px 2px!important;font-size:14px!important;white-space:nowrap}
+.pcG{display:grid;gap:9px;align-items:start}
+.pcSide{display:grid;gap:6px;min-width:0}
+.pcC{min-width:0;overflow:hidden;background:#fffaf0;border:2px solid #70503b;border-radius:14px;box-shadow:0 3px 0 #4e362938;color:#2f2119}
+.pcCov{position:relative;border-bottom:2px solid #70503b;background:#cfe8f7}
+.pcCov[data-m]{cursor:pointer}
+html body #panel#panel#panel .pcCov .showBox{width:100%;max-width:none;margin:0;padding:0;border:0!important;border-image:none!important;border-radius:0!important;box-shadow:none!important;overflow:hidden}
+html body #panel#panel#panel .pcCov canvas{display:block;width:100%!important;height:auto!important;max-width:none;max-height:none}
+.pcId{display:flex;align-items:flex-start;gap:14px;padding:0 10px 0 18px}
+.pcAv{z-index:2;margin-top:-42px}.pcAv.fr{margin-right:13px}
+html body #panel#panel#panel .pcAv .ph{display:block;box-sizing:border-box;width:80px;height:80px;object-fit:cover;padding:0!important;border:3px solid #6b4a1e!important;border-radius:50%!important;background:#e9d4ad;box-shadow:0 0 0 3px #fffaf0,0 3px 6px #0005!important}
+.pcWho{flex:1;min-width:0;padding-top:5px}
+.pcNm{display:flex;align-items:center;gap:4px;min-height:32px}
+.pcNm>b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 20px/1.5 var(--f-ui,Kodchasan,sans-serif)}
+.pcTi{margin-top:-3px;font-size:14px;line-height:1.4}.pcTi .ttl{text-shadow:none}
+.pcLv{display:grid;gap:4px;padding:8px 12px 0}
+.pcLv>div{display:flex;align-items:baseline;gap:7px;font-size:14.5px}
+.pcLv>div>.tag{margin-left:auto}.pcLv>div>small{margin-left:auto;color:#6b5040;font-variant-numeric:tabular-nums}
+.pcLv strong{padding:0 8px;border-radius:99px;background:#6f8f3a;color:#fff;font-size:12.5px;line-height:1.65}
+.pcBar{display:block;height:12px;box-sizing:border-box;padding:2px;border-radius:99px;background:#4e3629;overflow:hidden}
+.pcBar u{display:block;height:100%;border-radius:99px;background:linear-gradient(#ffe27a 0 45%,#f0b429 46%)}
+.pcNs{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;padding:8px 12px 0}
+.pcMore{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;padding:8px 10px 0}
+.pcMore>span{padding:2px 9px;border-radius:99px;background:#f2e6cd;font-size:12px;line-height:1.6}
+/* picture buttons: out of the wood-button look (ten frames side by side were too heavy) */
+html body #panel#panel#panel #panelBody :is(.pcT,.pcN,.pcMed,.pcRen,.pcJ,.pcBk){all:unset;box-sizing:border-box;min-width:0!important;margin:0!important;padding:0!important;border:0!important;border-image:none!important;border-radius:12px!important;background:none!important;box-shadow:none!important;filter:none!important;text-shadow:none!important;text-align:center;color:#3a2413!important;font-family:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+html body #panel#panel#panel #panelBody :is(.pcT,.pcN,.pcMed,.pcRen,.pcJ,.pcBk):is(button){cursor:pointer}
+html body #panel#panel#panel #panelBody :is(.pcT,.pcN,.pcMed,.pcRen,.pcJ,.pcBk):is(::before,::after){display:none!important}
+html body #panel#panel#panel #panelBody :is(.pcT,.pcN,.pcMed,.pcRen,.pcJ,.pcBk):focus-visible{outline:3px solid #4e3629;outline-offset:1px}
+html body #panel#panel#panel #panelBody .pcN{display:flex;flex-direction:column;justify-content:center;min-height:52px!important;padding:5px 3px!important;border-radius:10px!important;background:#f5ead3!important}
+html body #panel#panel#panel #panelBody button.pcN{box-shadow:inset 0 -3px 0 #d9c08f!important}
+.pcN>b{display:flex;align-items:center;justify-content:center;gap:4px;--pxs:17px;font-size:clamp(12.5px,3.85vw,15px);line-height:1.35;white-space:nowrap}
+.pcN>b>span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis}.pcN .s{font-size:clamp(11.5px,3.3vw,13px);white-space:normal;line-height:1.2}
+.pcN q{quotes:none;flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:6px;font-size:13px;line-height:1}
+html body #panel#panel#panel #panelBody .pcN small{color:#6b5040;font-size:11.5px!important;line-height:1.35}
+html body #panel#panel#panel #panelBody .pcMed{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;width:100%;min-height:44px!important;padding:7px 10px 8px!important}
+html body #panel#panel#panel #panelBody .pcMed .achC{max-width:100%;box-sizing:border-box;padding:3px 11px 3px 7px;font-size:12.5px}
+.pcMed .achC b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body #panel#panel#panel #panelBody .pcMed.no{color:#6b5040;font-size:12.5px;align-items:center}
+html body #panel#panel#panel #panelBody .pcRen{display:grid;place-items:center;flex:none;width:40px;height:40px;margin:-4px 0!important;--pxs:21px}
+.pcH{display:flex;align-items:center;gap:8px;margin-top:3px;font-size:13.5px;font-weight:700;color:#4e3629}
+.pcH::after{content:'';flex:1;height:2px;border-radius:2px;background:#70503b33}
+.pcH em{font-style:normal;font-weight:600;color:#6b5040}
+.pcTs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.pcTs.n4{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+html body #panel#panel#panel #panelBody .pcT{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:68px!important;padding:5px 1px 4px!important;border:2px solid #b98f52!important;background:linear-gradient(#fffaf0,#f6e9cc)!important;box-shadow:0 3px 0 #b98f52!important}
+html body #panel#panel#panel #panelBody :is(button.pcT,button.pcJ):active:not(:disabled){transform:translateY(3px);box-shadow:none!important}
+html body #panel#panel#panel #panelBody button.pcN:active{transform:translateY(2px);box-shadow:none!important}
+html body #panel#panel#panel #panelBody .pcT:disabled{opacity:.5;cursor:default}
+.pcT>i{display:grid;place-items:center;height:31px;--pxs:30px;font-size:27px;font-style:normal;line-height:1}
+.pcT>i img{display:block;width:32px;height:32px;object-fit:contain}
+.pcT>i .pcMini{box-sizing:border-box;border:2px solid #6b4a1e;border-radius:50%;object-fit:cover}
+.pcT>b{font-size:12px;font-weight:600;line-height:1.3}
+html body #panel#panel#panel #panelBody .pcT>em{position:absolute;top:-9px;right:-4px;min-width:18px;box-sizing:border-box;padding:0 5px;border-radius:99px;background:#4e3629;color:#fff6df;font-size:11px!important;font-style:normal;font-weight:700;line-height:18px}
+.pcFar{padding:8px 11px;border-radius:10px;background:#f5ead3;color:#4e3629;font-size:13px;line-height:1.45}
+.pcEnd{margin-top:8px}
+/* a page of its own (title, picture, frame, scene): back on the left, ✕ on the right, the name between them; the three stay while the page scrolls */
+html body #panel#panel#panel .sheet.shProf:has(.pcBk) #panelBody > h2{position:sticky!important;top:0;z-index:7}
+.pcTop{position:sticky;top:0;z-index:6;display:block;height:0}.pcTop::before{inset:-14px -8px auto -10px;height:58px}
+html body #panel#panel#panel #panelBody .pcBk{position:sticky;top:0;z-index:8;float:left;width:max(44px,var(--tapX));height:max(44px,var(--tapX));margin:-2px calc(0px - max(44px,var(--tapX))) 0 -2px!important;background:url(assets/ui/k_back.webp?v=1) center/contain no-repeat!important}
+html body #panel#panel#panel #panelBody .pcBk:active{transform:translateY(2px)}
+.pcEd{display:grid;gap:8px;align-items:start}.pcEd>*{min-width:0}
+html body #panel#panel#panel .pcEd .shTop{position:sticky;top:43px;z-index:5;margin:0 -8px;padding:0 8px 8px;background:repeating-linear-gradient(0deg,rgba(112,80,59,.05) 0 2px,#0000 2px 6px),#F0E5D0;box-shadow:none}
+html body #panel#panel#panel .pcEd .showBox{width:100%;max-width:440px;margin:0 auto 8px;padding:0;overflow:hidden}
+html body #panel#panel#panel .pcEd .showBox canvas{display:block;width:100%!important;height:auto!important;max-width:none;max-height:none}
+html body #panel#panel#panel .pcEd .shTabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:0}
+html body #panel#panel#panel .pcEd .shTabs button{min-width:0!important;padding:5px 1px!important;font-size:12.5px!important;line-height:1.25;white-space:normal}
+.pcEd .shTabs button>:first-child{display:block;margin:0 auto 2px;--pxs:20px}
+html body #panel#panel#panel .shTile canvas[data-show]{width:100%;height:auto;aspect-ratio:8/5;border-radius:7px}
+/* 🛠️ tools + 💼 jobs: yours on top, the rest as small cards */
+.pcGm{display:flex;align-items:center;gap:11px;padding:10px 12px;margin-bottom:9px;background:#fffaf0;border:2px solid #70503b;border-radius:14px;box-shadow:0 3px 0 #4e362938}
+.pcGm>i{flex:none;display:grid;place-items:center;width:50px;height:50px;border-radius:12px;background:#f2e2bf;--pxs:36px;font-size:32px;font-style:normal}
+.pcGm>div{flex:1;min-width:0;display:grid;gap:3px}
+.pcGm>div>b{font-size:16px;line-height:1.4}
+html body #panel#panel#panel #panelBody .pcGm small{color:#6b5040;font-size:12px!important}
+html body #panel#panel#panel #panelBody .pcGm>button{flex:none;max-width:112px;padding:6px 8px!important}
+.pcGs,.pcJs{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(134px,23%),1fr));gap:7px;margin:7px 0 10px}
+.pcGr{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:3px 8px;padding:7px 9px;border:2px solid #d3b988;border-radius:12px;background:#fffaf0}
+.pcGr>i{grid-row:1/3;display:grid;place-items:center;--pxs:26px;font-size:23px;font-style:normal}
+.pcGr>b{grid-column:2/4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:600}
+.pcGr>small{grid-column:1/-1}.pcGr.off>i{opacity:.45}
+:is(.pcGr,.pcGm) strong{padding:0 7px;border-radius:99px;background:#e6dac2;color:#4e3629;font-size:12.5px;font-weight:700;line-height:1.6;white-space:nowrap}
+.pcB.p{height:9px;border-radius:99px;background:#dccfb6;overflow:hidden}.pcB.p i{flex:none!important;height:100%!important;border-radius:99px!important}
+.pcB{display:flex;gap:2px}.pcB i{flex:1;height:8px;border-radius:2px;background:#dccfb6}.pcB i:nth-child(3n):not(:last-child){margin-right:3px}
+.pcB i.t1,:is(.pcGr,.pcGm) strong.t1{background:#a5673a;color:#fff}.pcB i.t2,:is(.pcGr,.pcGm) strong.t2,.pcMore .t2{background:#f2b632;color:#3a2413}.pcB i.t3,:is(.pcGr,.pcGm) strong.t3,.pcMore .t3{background:#8646d8;color:#fff}.pcB i.t4,:is(.pcGr,.pcGm) strong.t4,.pcMore .t4{background:#d02a1c;color:#fff}
+html body #panel#panel#panel #panelBody .pcJ{display:grid;grid-template-columns:36px minmax(0,1fr);align-content:center;gap:0 9px;min-height:56px!important;padding:5px 9px!important;border:2px solid #c9a86c!important;background:#fffaf0!important;box-shadow:0 2px 0 #c9a86c!important;text-align:left}
+.pcJ>i{grid-row:1/3;display:grid;place-items:center;--pxs:30px;font-size:27px;font-style:normal}
+.pcJ>b{align-self:end;overflow:hidden;font-size:13.5px;font-weight:700;line-height:1.35}
+html body #panel#panel#panel #panelBody .pcJ>small{align-self:start;color:#6b5040;font-size:11.5px!important;line-height:1.4}
+html body #panel#panel#panel #panelBody .pcJ>b:last-child{grid-row:1/3;align-self:center}
+.pcJi{display:grid;gap:8px;justify-items:start}.pcJi>.pcH{width:100%}.pcJi>p{margin:0;font-size:14px;line-height:1.6}
+.pcJh{display:flex;align-items:center;gap:12px}html body #panel#panel#panel #panelBody .pcJh .pcBk{position:static;float:none;margin:0!important}.pcJh>i{--pxs:44px;font-size:40px;font-style:normal;line-height:1}.pcJh b{display:block;font-size:20px;line-height:1.4}
+.pcNeed{display:flex;flex-wrap:wrap;gap:6px}.pcNeed span{padding:3px 10px;border-radius:99px;background:#f2e6cd}
+@media (max-width:379px){   /* narrow phones: the way there goes under the text */
+  .pcGm{flex-wrap:wrap;gap:8px 11px}
+  html body #panel#panel#panel #panelBody .pcGm>button{flex:1 1 100%;max-width:none}
+  html body #panel#panel#panel .sheet.shProf #panelBody > h2{white-space:nowrap}
+  html body #panel#panel#panel .pcEd .shTabs button{font-size:11px!important}
+}
+@media (max-width:340px){html body #panel#panel#panel .sheet.shProf #panelBody > h2{font-size:15px!important}}
+@media (min-width:700px){   /* sideways phones + PC: the card on the left, the buttons on the right */
+  html body #panel#panel:not(.phMode) > .sheet.shProf.shProf{width:min(780px,100%)!important;max-width:min(780px,calc(100vw - 24px))!important}
+  html body #panel#panel:not(.phMode) > .sheet.shProf.pcMine{height:min(calc(var(--vvh,100dvh) - 12px - var(--safe-top,0px) - var(--safe-bottom,0px)),520px)}
+  .pcG,.pcEd{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:16px}
+  html body #panel#panel#panel .pcEd .shTop{top:52px}
+  html body #panel#panel#panel .shProf .avGrid{grid-template-columns:repeat(8,1fr)}
+  .shProf .avBgs{max-width:420px}
+  html body #panel#panel#panel .shProf .frmGrid{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+@media (orientation:landscape) and (max-height:520px){   /* low screens: the tabs already say what this window is, so they share one line with ✕ */
+  html body #panel#panel#panel .sheet.pcMine #panelBody > h2{display:none!important}
+  html body #panel#panel#panel .sheet.pcMine .pTabs{top:0;margin:0 54px 8px 0}
+  html body #panel#panel#panel .pcMine .pTabs button{min-height:40px!important}
+  .pcMine .pTabs::before{inset:-12px -62px -4px -10px}
+  .pcAv{zoom:.8}
+  .pcLv{padding-top:4px}.pcNs{padding-top:6px}
+  html body #panel#panel#panel #panelBody .pcN{min-height:44px!important;padding:2px 3px!important}
+  html body #panel#panel#panel #panelBody .pcMed{flex-wrap:nowrap;min-height:40px!important;padding:5px 8px 6px!important}.pcMed .achC{min-width:0}
+}

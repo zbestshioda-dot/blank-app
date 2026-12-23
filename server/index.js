@@ -231,6 +231,7 @@ function stallClose(a, silent) {
 }
 const AURA = require('./aura'), { AURAS, AURA_FX } = AURA;
 const PLIKE = require('./plike');   // ❤️ profile hearts
+const SHOW = require('./show');   // 🌅 the show scene on the player page
 const SHABU = require('./shabu'), shabuPots = new Map();   // 🍲 shabu pot at home (house idx -> pot; not saved: 10 minutes)   // ✨ walking auras: list + rules in server/aura.js
 const STALL_THEMES = [
   { id: 'classic', icon: '🏮', name: 'แผงไม้คลาสสิก', cost: 0, cur: 'lc' },
@@ -998,7 +999,7 @@ const DSR = require('./district'), DSC = DSR.DS;
 let dst = DSR.fresh();   // saved in __meta
 function distOf(a) {
   const r = D.roomAt(a.x, a.y), gs = r ? (r.rk === 'ghq' ? r.gs : null) : D.GHQ_YARDS.find(y => y.id === areaId(a))?.gs;
-  if (gs != null) { const h = [...gangs.values()].find(g => g.hq?.sl === gs)?.hq; return h ? DSR.at(hqArea(h), h.tx + HQC.w / 2, h.ty + HQC.h / 2) : null; }   // 🏴 inside the HQ / its garden: the district the HQ stands in
+  if (gs != null) { const h = [...gangs.values()].find(g => g.hq?.sl === gs)?.hq; return h ? h.did : null; }   // 🏴 inside the HQ / its garden: the district the HQ belongs to
   return r ? (r.outside ? DSR.at(r.area, r.outside.x, r.outside.y) : null) : DSR.at(areaId(a), a.x, a.y); }
 const gInfo = id => { const g = gangs.get(id); return g ? { icon: g.icon, name: g.name, color: g.color } : null; };
 const distName = id => 'ย่าน' + (DSC.list.find(d => d.id === id)?.n || '');
@@ -1010,7 +1011,7 @@ function distPts(a, n) {
   DSR.add(dst, did, g.id, k); a.sd = true; gdirty();
   if (!a.dpp.s.includes(did)) { a.dpp.s.push(did); if (a.ws) toast(a, `🗺️ ได้แต้มอิทธิพล${distName(did)}ให้แก๊ง`, '🗺️'); }
 }
-const distView = () => ({ t: 'dist', list: DSC.list.map(d => ({ id: d.id, n: d.n, area: d.area, r: d.r, g: gInfo(dst.hold[d.id]) })) });
+const distView = () => ({ t: 'dist', list: DSC.list.map(d => ({ id: d.id, n: d.n, at: d.at, g: gInfo(dst.hold[d.id]) })) });
 function distGang(a, g) {   // the 🗺️ tab in the gang panel: each district's holder, top 3, my gang's influence
   return { start: DSC.start, min: DSC.min, cap: DSC.cap, left: Math.max(0, DSC.cap - (a.dpp?.d === dayKey() ? a.dpp.n : 0)), list: DSC.list.map(d => { const p = dst.pts[d.id] || {};
     return { n: d.n, g: gInfo(dst.hold[d.id]), mine: p[g.id] || 0, top: Object.entries(p).sort((x, y) => y[1] - x[1]).slice(0, 3).map(([id, n]) => ({ ...gInfo(id), p: n })).filter(x => x.name) }; }) };
@@ -1151,8 +1152,8 @@ let hqMoved = [];   // gangs whose HQ had to step aside at this boot: their memb
 function hqRefit() {   // 🗺️ at boot, before any base is put down (rules in ghq.js)
   const L = [...gangs.values()].filter(g => g.hq);
   for (const g of L) {
-    const h = g.hq, did = p => DSR.at(D.areaAt(p[0], p[1])?.id, p[0], p[1]), ar = hqArea(h), my = did([h.tx + HQC.w / 2, h.ty + HQC.h / 2]);
-    const to = GHQ.refit(D.TILES, h, D.STATIONS.filter(t => t.area === ar), L.filter(o => o !== g).map(o => GHQ.rect(o.hq.tx, o.hq.ty)), (x, y) => D.areaAt(x, y)?.id === ar && did([x, y]) === my);
+    const h = g.hq, ar = hqArea(h); h.did ??= DSR.oldAt(ar, h.tx + HQC.w / 2, h.ty + HQC.h / 2);   // (its district is written on it since 23 Dec)
+    const to = GHQ.refit(D.TILES, h, D.STATIONS.filter(t => t.area === ar), L.filter(o => o !== g).map(o => GHQ.rect(o.hq.tx, o.hq.ty)), (x, y) => D.areaAt(x, y)?.id === ar && DSR.at(ar, x, y) === h.did);
     if (to) { [h.tx, h.ty] = to; hqMoved.push(g); }
     const [x0, y0, x1, y1] = GHQ.rect(h.tx, h.ty); h.orig = ''; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) h.orig += D.TILES[y][x];
   }
@@ -1166,7 +1167,7 @@ function hqDrop(g, why) {
 function hqNight() {   // after the nightly judging: lost district or no upkeep = taken down
   for (const g of gangs.values()) {
     if (!g.hq) continue;
-    if (!hqMine(g)(g.hq.tx + HQC.w / 2, g.hq.ty + HQC.h / 2)) { hqDrop(g, 'แก๊งเสียย่านนี้ไปแล้ว'); continue; }
+    if (dst.hold[g.hq.did] !== g.id) { hqDrop(g, 'แก๊งเสียย่านนี้ไปแล้ว'); continue; }
     if (g.bank < HQC.upkeep) { hqDrop(g, `เงินคลังไม่พอจ่ายค่าส่วนกลาง ${money(HQC.upkeep)}`); continue; }
     g.bank -= HQC.upkeep; gdirty();
   }
@@ -1184,9 +1185,9 @@ function hqOp(a, g, m) {
   if (g.bank < HQC.cost) return toast(a, `เงินคลังไม่พอ ตั้งฐานใช้ ${money(HQC.cost)}`, '💸', false);
   const [x0, y0, x1, y1] = GHQ.rect(tx, ty); let orig = ''; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) orig += D.TILES[y][x];
   const sl = hqSlot(); if (sl < 0) return toast(a, 'ฐานแก๊งในเมืองเต็มแล้ว', '🏠', false);
-  g.bank -= HQC.cost; g.hq = { s, tx, ty, orig, t: now(), sl }; gdirty();
+  g.bank -= HQC.cost; g.hq = { s, tx, ty, orig, t: now(), sl, did: DSR.at(ar, tx + HQC.w / 2, ty + HQC.h / 2) }; gdirty();
   GDC.ensureWh(g); const set = [...hqTiles(g.hq, true), ...ghqFit(g)]; if (set.length) broadcast({ t: 'tiles', set }); hqSend();
-  feed(`🏠 แก๊ง ${g.icon} ${g.name} ตั้งฐาน ${HQC.styles[s]} ที่${distName(DSR.at(ar, tx + HQC.w / 2, ty + HQC.h / 2))}!`);
+  feed(`🏠 แก๊ง ${g.icon} ${g.name} ตั้งฐาน ${HQC.styles[s]} ที่${distName(g.hq.did)}!`);
   for (const l of Object.keys(g.mem)) { const o = accounts.get(l); if (o?.ws) { toast(o, `🏠 แก๊งตั้งฐาน ${HQC.styles[s]} แล้ว!`, '🎉', true); markMe(o); } }
 }
 
@@ -3298,7 +3299,7 @@ async function load() {
   }
   for (const it of ideas) if (it.img && it.img.startsWith('data:image/')) { it.img = saveUpload('fb', it.img); bugsDirty = true; _mig++; }
   if (_mig) { dirty = true; console.log(`[uploads] migrated ${_mig} base64 images to disk`); }
-  for (const g of hqMoved) for (const l of Object.keys(g.mem)) { const o = accounts.get(l); if (o) sysMail(o, `🏠 เมืองจัดผังใหม่ ฐานแก๊ง ${g.name} ขยับไปตั้งบนสนามหญ้าใกล้ที่เดิม (${distName(DSR.at(hqArea(g.hq), g.hq.tx + HQC.w / 2, g.hq.ty + HQC.h / 2))}) ของในฐานอยู่ครบทุกชิ้น`); }
+  for (const g of hqMoved) for (const l of Object.keys(g.mem)) { const o = accounts.get(l); if (o) sysMail(o, `🏠 เมืองจัดผังใหม่ ฐานแก๊ง ${g.name} ขยับไปตั้งบนสนามหญ้าใกล้ที่เดิม (${distName(g.hq.did)}) ของในฐานอยู่ครบทุกชิ้น`); }
   if (hqMoved.length) { gdirty(); hqMoved = []; }
   loaded = true; console.log(`loaded ${accounts.size} players`);
   for (const a of accounts.values()) santaGift(a);
@@ -7520,11 +7521,7 @@ const npcInfo = n => (n.look && !n.zb && !n.hg && !n.wwm && NLOOK.vary(n.look, n
 const npcInfo0 = n => n.bot ? botPub(n) : n.wwm ? ({ id: n.id, npc: 1, wwm: 1, name: n.name, c: 'none', lv: 1, dz: [], pose: null, x: n.x, y: n.y, f: n.f, title: '' }) : n.hg ? ({ id: n.id, npc: 1, hg: n.hg, name: n.name, c: 'none', lv: 1, dz: [], pose: null, x: n.x, y: n.y, f: n.f, title: '' }) : n.zb ? ({ id: n.id, npc: 1, zb: n.zb, name: n.name, c: 'none', lv: 1, dz: [], pose: null, x: n.x, y: n.y, f: n.f, title: '' }) : ({ id: n.id, npc: 1, ...(n.umb ? { um: 1, umb: UMB.price } : {}), name: n.name, c: n.c || 'none', lv: 1, dz: [], pose: n.pose || null, g: n.g, lk: n.look, face: n.face, x: n.x, y: n.y, f: n.f, title: '',
   of: n.c && D.CAREERS[n.c] ? n.c : '', wk: n.worker ? 1 : 0, desc: n.worker?.desc || '', ...(n.fid ? { fid: n.fid } : {}) });
 // what you are wearing: a reward outfit you picked, else your job's clothes (unless hidden)
-function showOf(a) {                       // what the profile shows off (defaults: the outfit, pet and car in use)
-  const s = a.show || {}, has = (l, k) => k && (l || []).includes(k);
-  return { of: s.of !== undefined ? (s.of === '' || has(a.outfits, s.of) ? s.of : '') : a.outfit || '', pet: s.pet !== undefined ? (has(a.pets, s.pet) ? s.pet : '') : a.pet || '',
-    car: s.car !== undefined ? (has(a.vehicles, s.car) ? s.car : '') : (a.vehicles || [])[0] || '', ach: (s.ach || []).filter(id => (a.ach || []).includes(id)), bg: s.bg || 0, wg: a.wgo ? 1 : 0 };
-}
+function showOf(a) { return SHOW.view(a, outfitOf(a)); }   // what the profile shows off (nothing picked: what is in use now)
 function outfitOf(a) {
   if (a.god?.cloak && isAdmin(a)) return 'admin';           // admin-only cloak + aura (god mode)
   if (CRIME.crookOf(a) && a.crook !== 2) return 'thief';   // 🦹 a crook wears the thief outfit until virtue is back to 0 (off once jail is served: crook = 2)
@@ -8465,13 +8462,7 @@ function onMessage0(ws, raw) {
       markMe(a); return sendRoster();
     }
     case 'show': {                          // profile showcase: outfit + pet + car to show off, and 3 pinned achievements
-      const sh = { ...(a.show || {}) };
-      if ('of' in m) sh.of = m.of === '' || (a.outfits || []).includes(m.of) ? m.of : sh.of;
-      if ('pet' in m) sh.pet = !m.pet || (a.pets || []).includes(m.pet) ? m.pet || '' : sh.pet;
-      if ('car' in m) sh.car = !m.car || (a.vehicles || []).includes(m.car) ? m.car || '' : sh.car;
-      if ('bg' in m) sh.bg = Math.max(0, Math.min(11, m.bg | 0));   // 🖼️ the showcase backdrop (a free preset)
-      if (Array.isArray(m.ach)) sh.ach = [...new Set(m.ach)].filter(id => (a.ach || []).includes(id) && !titleDef(id)?.nt).slice(0, 3);
-      a.show = sh; markMe(a); return;
+      a.show = SHOW.pick(a, m, id => !titleDef(id)?.nt); markMe(a); return;
     }
     case 'bug': return bugReport(a, m);
     case 'block': return blockOp(a, m);
@@ -9566,7 +9557,7 @@ function godAct(a, m) {
     const did = distOf(a); if (!did) return toast(a, 'ยืนในย่านก่อน (ในเมืองหรือวัด)', '🗺️', false);
     const h = dst.hold[did];
     if (h && h !== g.id && gangs.has(h)) return toast(a, 'ย่านนี้มีแก๊งผู้เล่นยึดอยู่ ไปทดสอบย่านที่ว่าง', '🗺️', false);
-    if (h === g.id) { delete dst.hold[did]; if (dst.pts[did]) delete dst.pts[did][g.id]; if (g.hq && hqArea(g.hq) && DSR.at(hqArea(g.hq), g.hq.tx + HQC.w / 2, g.hq.ty + HQC.h / 2) === did) hqDrop(g, 'แอดมินปล่อยย่าน'); }
+    if (h === g.id) { delete dst.hold[did]; if (dst.pts[did]) delete dst.pts[did][g.id]; if (g.hq?.did === did) hqDrop(g, 'แอดมินปล่อยย่าน'); }
     else { dst.hold[did] = g.id; (dst.pts[did] = dst.pts[did] || {})[g.id] = Math.max(dst.pts[did][g.id] || 0, DSC.min); g.bank += 200000; delete g.party; }
     gdirty(); broadcast(distView()); for (const l of Object.keys(g.mem)) { const o = accounts.get(l); if (o?.ws) markMe(o); }
     return toast(a, h === g.id ? `ปล่อย${distName(did)}แล้ว` : `🏴 ทดสอบ: แก๊งยึด${distName(did)} · คลัง +200,000 · จัดปาร์ตี้ได้อีก`, '🏴');

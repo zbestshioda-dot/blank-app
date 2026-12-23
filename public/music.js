@@ -178,9 +178,12 @@ const PORTRAIT_MQ = matchMedia('(max-width:600px) and (orientation:portrait)');
 function placeNotices() {
   const box = $('#notices'); if (!box) return;
   if (!box.children.length || !P.get(myId)) return;
-  if (['pnOn', 'mapOn', 'dlgOn2', 'mgOn', 'fcOn'].some(c => document.body.classList.contains(c))) { for (const k of ['left', 'top', 'right', 'bottom']) box.style.removeProperty(k); const q = mapOpen() && $('#mapQ')?.getBoundingClientRect(); if (q?.height) { box.style.setProperty('top', Math.round(q.bottom + 10) + 'px', 'important'); return; }
-    const x = $('#panelX')?.getBoundingClientRect(), r = box.getBoundingClientRect(); if (x?.height && r.right > x.left && r.left < x.right && r.bottom > x.top && r.top < x.bottom) box.style.setProperty('top', Math.round(x.top > r.height + 10 ? x.top - r.height - 6 : x.bottom + 6) + 'px', 'important');   // a low window on a small phone: never on its ✕
-    return; }
+  if (['pnOn', 'mapOn', 'dlgOn2', 'mgOn', 'fcOn'].some(c => document.body.classList.contains(c))) { for (const k of ['left', 'top', 'right', 'bottom']) box.style.removeProperty(k); const q = mapOpen() && $('#mapQ')?.getBoundingClientRect(); if (q?.height) box.style.setProperty('top', Math.round(q.bottom + 10) + 'px', 'important');
+    else if (document.body.classList.contains('pnOn')) {   // a window is open: just above it when there is room, else at least off its ✕ (user-set 23 Dec: never in the way)
+      const w = $('#panel .sheet')?.getBoundingClientRect(), x = $('#panelX')?.getBoundingClientRect(), b = box.getBoundingClientRect(), y = w ? w.top - b.height - 8 : 0;
+      if (y >= 6) box.style.setProperty('top', Math.round(y) + 'px', 'important');
+      else if (x?.height && b.top < x.bottom + 4 && b.bottom > x.top - 4 && b.right > x.left - 6) box.style.setProperty('top', Math.round(x.bottom + 8) + 'px', 'important');
+    } return; }
   const s = popSelf(true), fit = w => { box.style.maxWidth = w; return popPlace(box, innerWidth / 2, (s ? s.bottom : innerHeight / 2 + 60) + 12 + box.offsetHeight / 2, { top: true, way: true }); };
   fit('') || fit('240px') || fit('196px') || fit('');   // just under your feet, or the nearest empty place (windows / talks / mini-games: CSS puts it on their edge)
 }

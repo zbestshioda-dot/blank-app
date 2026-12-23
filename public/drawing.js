@@ -75,6 +75,7 @@ function draw(t) {
   }
   if (myRoom) for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) if ('io'.includes(G.map.tiles[ty][tx])) for (let d = 0; d < 4; d++) if (tileAt(tx + SIDES[d][0], ty + SIDES[d][1]) === '#') edgeDraw('curbShadow', d, tx * TS + X, ty * TS + Y);
   if (A?.id === 'town' && pitchOnScreen(G.football.pitch, X, Y)) drawPitch(X, Y);
+  if (TURF.c && !myRoom) drawTurf(X, Y);   // 🎨 the gang's tag on the road (placesign.js)
   pfm('ground');
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   const night = nightLevel(), doorCols = [];

@@ -164,7 +164,7 @@ function drawRoomLabels(r, X, Y, t) {
   if (r.rk === 'haunt') return;   // in the dark house the status pill says it all
   if (r.fx && hLv(r.house) < HLV_SIZE.length) { const R = hRect(hLv(r.house)); if (R.y0 + r.fy >= 2) sign(r.house === me?.house ? '🔒 อัปเกรดบ้าน ห้องจะกว้างขึ้น · กด 🛋️ จัดบ้าน › ขยายบ้าน' : '🔒 ส่วนที่ยังไม่ได้ขยาย', (r.x + r.fx + 7) * TS + X, (r.y + r.fy + R.y0 - 1.6) * TS + Y, { size: TS * .26, bg: 'rgba(0,0,0,.55)' }); }
   if (RT.id !== r.id || t - RT.last > 1500) { RT.id = r.id; RT.t0 = t; } RT.last = t;
-  if (RT.t0 === t && r.rk !== 'house') kBanner(shortLbl(r.label), '', 'place');   // same big title as walking into a town area
+  if (RT.t0 === t && r.rk !== 'house') placeSign(shortLbl(r.label), { ic: r.icon });   // same sign as walking into a town area
   const px = r.x * TS + X, py = r.y * TS + Y;
   const h = r.rk === 'house' ? wd?.houses?.[r.house] : null;
   const exit = r.floor || r.rk === 'jail' ? '' : ' · ⬇ ออก';   // the room's name sits at the bottom with the way out (on the top wall it covered the desk staff's name tags)

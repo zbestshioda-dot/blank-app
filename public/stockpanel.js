@@ -91,8 +91,9 @@ function achGrid() {
   const has = mine.includes(sel.id), on = me.title === sel.id, c = sel.c ? G.careers[sel.c] : null, prog = Math.min(sel.n, me.stats?.[sel.stat] || 0);
   const chip = a => `<button class="tchip q${a.r || 1}${mine.includes(a.id) ? '' : ' lock'}${a === sel ? ' sel' : ''}${me.title === a.id ? ' on' : ''}" data-m="${esc(JSON.stringify({ fn: 'tsel', id: a.id }))}">${esc(a.title)}</button>`;
   // 🏅 one section per rarity (user, 14 Dec): rarest first, unlocked ones first inside each
-  const chips = [...new Set(L.map(a => a.r || 1))].sort((x, y) => y - x).map(r => { const R = L.filter(a => (a.r || 1) === r).sort((x, y) => !mine.includes(x.id) - !mine.includes(y.id));
-    return `<div class="achRar"><span class="rtag r${r}">${RAR[r] || ''}</span><small>${R.filter(a => mine.includes(a.id)).length}/${R.length}</small></div><div class="tgrid">${R.map(chip).join('')}</div>`; }).join('');
+  // the ones you own come first in a group of their own: nobody has to look for 4 among 159
+  const own = L.filter(a => mine.includes(a.id)).sort((x, y) => (y.r || 1) - (x.r || 1)), chips = (own.length ? `<div class="achRar"><b>✅ ฉายาที่มีแล้ว</b><small>แตะเพื่อเลือกใช้</small></div><div class="tgrid">${own.map(chip).join('')}</div>` : '') + [...new Set(L.map(a => a.r || 1))].sort((x, y) => y - x).map(r => { const R = L.filter(a => (a.r || 1) === r), no = R.filter(a => !mine.includes(a.id));
+    return no.length ? `<div class="achRar"><span class="rtag r${r}">${RAR[r] || ''}</span><small>มีแล้ว ${R.length - no.length}/${R.length}</small></div><div class="tgrid">${no.map(chip).join('')}</div>` : ''; }).join('');
   return `<div class="secT">🏅 ฉายาจากความสำเร็จ <span class="tcount">${got}/${L.length}</span></div><div class="tprevBox"><div class="tprev q${sel.r || 1}${has ? '' : ' lock'}"><i class="tpin"></i>${esc(sel.title)}</div>
     <div class="sub" style="text-align:center"><span class="rtag r${sel.r || 1}">${RAR[sel.r || 1]}</span>${c ? ` <span class="tag">${c.icon} ${c.name}</span>` : ''}<br>${sel.desc}<br><b>${prog.toLocaleString()}/${sel.n.toLocaleString()}</b></div>
     ${has ? B(on ? 'ใช้อยู่ ✓ (แตะเพื่อถอด)' : 'ใช้ฉายานี้', { t: 'title', id: on ? '' : sel.id }, on ? 'primary big' : 'good big') : B('ยังไม่ได้รับ', { fn: 'tsel', id: sel.id }, 'big', true)}</div>${chips}`;
@@ -120,25 +121,6 @@ function staffHint(career) {
   return `<div class="jobbox">💬 อยากเป็น ${c.icon} <b>${c.name}</b>? คุยกับ <b>${esc(n?.name || 'เจ้าหน้าที่')}</b> ที่ยืนอยู่ข้างๆ เพื่อสมัครงาน</div>`;
 }
 // 🕵️ the detective's case notebook: every closed case with its clues (newest first)
-// 💼 every job's level + rank (worked ones first, from me.jh); tap a name to walk to where you apply · ℹ️ = what the job does · own job: 📦 resign
-function jobLvHtml(p) {
-  const h = new Map((me.jh || []).map(j => [j.c, j])), stOf = id => STAFF.find(x => x.career === id && !x.keeper)?.st || G.stations.find(x => x.type === 'staff' && x.career === id)?.id || CAREER_TARGET[id] || G.careers[id]?.where;
-  const goBtn = (id, c) => `<button class="jobGo" data-m='${JSON.stringify({ fn: 'guide', key: stOf(id) })}'>${c.icon} ${esc(c.name)} 📍</button>`;
-  if (p.jinfo && G.careers[p.jinfo]) {   // ℹ️ one job: what you do, where to apply, what you need
-    const id = p.jinfo, c = G.careers[id], j = h.get(id), stf = STAFF.find(x => x.career === id && !x.keeper), where = STN(c.where);
-    const need = (c.need || []).map(l => `${lic(l) ? '✅' : '❌'} ${esc(G.licenses[l]?.name || l)}`).join(' · ');
-    return `${B('‹ กลับ', { fn: 'mtab', set: { jinfo: '' } })}<div class="jobbox ok" style="margin-top:6px"><b style="font-size:16px">${goBtn(id, c)}</b>${me.career === id ? ' <span class="tag">ปัจจุบัน</span>' : ''}<br><small>${j ? `Lv.${j.L} · ขั้น ${esc(j.t)}` : 'ยังไม่เคยทำ'}</small></div>
-      <div class="secT">🛠️ ทำอะไรได้บ้าง</div><div class="sub" style="font-size:13px;line-height:1.55">${c.desc || '-'}</div>
-      <div class="secT">📍 สมัครที่ไหน</div><div class="sub">คุยกับ <b>${esc(stf?.short || 'เจ้าหน้าที่')}</b> ที่${esc(where?.label || '-')}</div>
-      ${need ? `<div class="secT">🪪 ต้องมี</div><div class="sub">${need}</div>` : ''}
-      <div class="grid2" style="margin-top:8px">${me.career === id ? B('📦 ลาออก', { fn: 'resignAsk' }, 'warn') : B('🚶 เดินไปสมัคร', { fn: 'guide', key: stOf(id) }, 'good')}</div>`;
-  }
-  const all = Object.entries(G.careers).filter(([id, c]) => id !== 'none' && (!c.secret || h.has(id)));
-  all.sort((x, y) => (y[0] === me.career) - (x[0] === me.career) || (h.get(y[0])?.L || 0) - (h.get(x[0])?.L || 0));
-  const rows = all.map(([id, c]) => { const j = h.get(id), mine = me.career === id;
-    return `<div class="item${j ? '' : ' off'}"><div class="nm">${goBtn(id, c)}${mine ? ' <span class="tag">ปัจจุบัน</span>' : ''}<small>${j ? `Lv.${j.L} · ขั้น ${esc(j.t)}` : 'ยังไม่เคยทำ'}</small></div><div class="jobAct">${mine ? B('📦 ลาออก', { fn: 'resignAsk' }, 'warn') : ''}${B('ℹ️ ดูข้อมูล', { fn: 'mtab', set: { jinfo: id } })}</div></div>`; }).join('');
-  return `<div class="sub">เลเวลของทุกอาชีพที่เคยทำ · แตะชื่ออาชีพเพื่อเดินไปสมัคร</div><div class="list">${rows}</div>`;
-}
 function caseBook() {
   const cs = me.cases || []; if (me.career !== 'detective' && !cs.length) return '';
   const rows = cs.slice().reverse().map(c => `<div class="item" style="display:block"><b>${c.i || '🔎'} ${esc(c.t)}</b> <span class="tag">ปิดคดีแล้ว</span>

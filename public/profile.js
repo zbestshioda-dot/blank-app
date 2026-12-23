@@ -44,7 +44,8 @@ function frameHtml(id, sz, fit = true) {
   // fit: the frame grows a little (the layout makes room for it) and the photo shrinks a little so the photo fills the frame's hole without the ring covering it
   let ps = 100;
   if (fit && FRAMES_AT.hr?.[id]) { sz = Math.round(sz * 1.18); ps = Math.max(80, Math.min(100, Math.round(2 * FRAMES_AT.hr[id] * sz / (sz0 / 1.62) * 1.06 * 50) * 2)); }
-  return `<span class="pfx ${sp ? 'sp g' + id : ''}" data-k="${id}:${sz0}" data-ps="${ps}" style="--fs:${sz}px;background-position:${-(id % c) * sz}px ${-Math.floor(id / c) * sz}px;transform:translate(${Math.round(-hx * sz)}px,${Math.round(-hy * sz)}px)"></span>`;
+  const hole = sp && id !== 36 && FRAMES_AT.hr?.[id] ? `--hx:${Math.round(hx * sz)}px;--hy:${Math.round(hy * sz)}px;--hr:${(FRAMES_AT.hr[id] * sz - .5).toFixed(1)}px;` : '';   // the glow stays round the ring, never over the face (36 = the web with its spider in the middle)
+  return `<span class="pfx ${sp ? 'sp g' + id : ''}${hole ? ' ho' : ''}" data-k="${id}:${sz0}" data-ps="${ps}" style="${hole}--fs:${sz}px;background-position:${-(id % c) * sz}px ${-Math.floor(id / c) * sz}px;transform:translate(${Math.round(-hx * sz)}px,${Math.round(-hy * sz)}px)"></span>`;
 }
 let godFindRes = null, ledgerRes = null, payRes = null, payAdm = null, payBackRef = '';
 const paySel = { pack: 'p100', m: 'slip', to: '' };
@@ -180,7 +181,8 @@ function frameRows() {
       : has ? B(on ? 'ถอด' : 'ใส่', { t: 'frame', op: 'wear', id: on ? -1 : f.id }, on ? '' : 'good') : f.gem ? B(`💎${f.gem}`, { t: 'frame', op: 'buy', id: f.id }, 'primary', (me.gems || 0) < f.gem && !me.gemInf) : B(money(f.price), { t: 'frame', op: 'buy', id: f.id }, 'good', me.money < f.price);
     return `<div class="frmCard ${on ? 'on' : ''} ${f.locked && !has ? 'lock' : ''}"><div class="fprev"><img src="${pic}"${avSt(myPic, me.name, myAvp)} alt="">${frameHtml(f.id, 64, false)}</div><b>${esc(f.name)}</b>${btn}</div>`; };
   const sec = (t, list) => `<div class="secT">${t}</div><div class="frmGrid">${list.map(card).join('')}</div>`;
-  return sec('💍 กรอบโลหะและอัญมณี', G.frameDefs.slice(0, 12)) + sec('🌸 กรอบน่ารัก', G.frameDefs.slice(12, 24)) + sec('✨ กรอบพิเศษ (เรืองแสง · กาแล็กซีได้จากที่ลับครบ 5 จุด)', G.frameDefs.slice(24));
+  const mineF = G.frameDefs.filter(f => own.includes(f.id)); const rest = (x, y) => G.frameDefs.slice(x, y).filter(f => !own.includes(f.id));   // yours first, to put one on or take it off without looking for it
+  return (mineF.length ? sec('✅ กรอบที่มีแล้ว', mineF) : '') + sec('💍 กรอบโลหะและอัญมณี', rest(0, 12)) + sec('🌸 กรอบน่ารัก', rest(12, 24)) + sec('✨ กรอบพิเศษ (เรืองแสง · กาแล็กซีได้จากที่ลับครบ 5 จุด)', rest(24));
 }
 const RAR = ['', 'ธรรมดา', 'ไม่ธรรมดา', 'หายาก', 'มหากาพย์', 'ตำนาน', 'พิเศษ', 'ในตำนาน', 'ผู้สนับสนุน', 'เหนือตำนาน'];   // 9: outfits with a rank of their own (OUTFITS.rar)
 const RAR_COL = ['#ffd34d', '#e8e8e8', '#7be07b', '#62b8ff', '#d08cff', '#ffb43c', '#ffd34d', '#ff6bd6', '#ff9be6'];
@@ -299,7 +301,6 @@ function passportCard(p) {
 }
 function dreamsPanel(from) {
   const en = window.LT_LANG === 'en', path = dreamPath(me.lifeGoal);
-  const back = B(en ? '‹ Back' : '‹ กลับ', { fn: 'open', kind: from === 'profile' ? 'profile' : 'achv' });
   let current = '';
   if (path) {
     const { name, unit, value, steps, next, got, unlocked } = path;
@@ -323,7 +324,7 @@ function dreamsPanel(from) {
     return B((active ? '✓ ' : '') + d.name + ' · ' + d.steps.filter(d.unlocked).length + '/' + d.steps.length,
       { t: 'lifeGoal', id: key }, active ? 'primary' : '', active);
   }).join('');
-  return `<div class="dreams"><h2>${back} 🌟 ${en ? 'Life goals' : 'ความฝันของฉัน'}</h2>
+  return `${pcBk({ fn: 'open', kind: from === 'profile' ? 'profile' : 'achv' })}<h2>🌟 ${en ? 'Life goals' : 'ความฝันของฉัน'}</h2><div class="dreams">
     <p>${en ? 'Pick a goal. Switch anytime and keep your progress. Rewards are shared with Achievements.' : 'เลือกความฝันได้ทีละข้อ เปลี่ยนได้เสมอ สถิติเดิมยังอยู่ รางวัลชุดเดียวกับหน้าความสำเร็จ'}</p>
     ${current}${passportCard(me.passport)}<b>${en ? 'Choose a goal · milestones reached' : 'เลือกความฝัน · จำนวนขั้นที่สำเร็จ'}</b><div class="dreamChoices">${choices}</div></div>`;
 }

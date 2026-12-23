@@ -739,8 +739,10 @@ const POOL_NAME = { sea: '🌊 ทะเล', lake: '🏞️ น้ำจืด 
 // 🪪 profile showcase: the car at the back, the character always in front of it, the pet beside
 function drawShow(c) {
   const d = JSON.parse(c.dataset.show || '{}'), cs = d.car && `w_${d.car}_s`;
-  if (!chImg || (cs && (!atlas || !atlasImg)) || (d.pet && (!PET_AT || !petGet()))) return setTimeout(() => drawShow(c), 300);
   const g = c.getContext('2d'), W = c.width, H = c.height; g.clearRect(0, 0, W, H);
+  if (!d.spic) { const w = Math.min(SC_W, SC_H * W / H), h = w * H / W; g.imageSmoothingEnabled = false; g.drawImage(sceneArt(d.bg), (SC_W - w) / 2, SC_H - h, w, h, 0, 0, W, H); }   // the scene (scenes.js); your own picture is the box's background
+  if (d.no) return;   // only the scene (its button in ✏️ แก้ไขหน้าโชว์)
+  if (!chImg || (cs && (!atlas || !atlasImg)) || (d.pet && (!PET_AT || !petGet()))) return setTimeout(() => drawShow(c), 300);
   const sp = cs && atlas.sprites[cs];
   if (sp) { const k = Math.min(W * .78 / sp[2], H * .62 / sp[3]); g.imageSmoothingEnabled = k < 1; g.drawImage(atlasImg, sp[0], sp[1], sp[2], sp[3], (W - sp[2] * k) / 2 - (d.pet ? 10 : 0), H - 8 - sp[3] * k, sp[2] * k, sp[3] * k); }
   const meta = d.pet && PET_AT.pets[d.pet];
