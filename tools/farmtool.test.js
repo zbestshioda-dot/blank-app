@@ -16,4 +16,12 @@ assert(X.digSoon(103, 56) && !X.digSoon(104, 56)); T += X.DIG_CFG.wind + 40; ass
 T += X.DIG_MS; assert(!X.digBusy()); assert(X.DIG_MS <= 650, 'a swing never holds you long');
 X.toolGo(1, X.waterCell()); assert(X.digBusy()); T += X.DIG_CFG.can.busy + 1; assert(!X.digBusy()); assert(X.DIG_CFG.can.hit * 1100 < X.DIG_CFG.can.busy, 'you see the water land');
 c.FTOOL.set(1, [1, T]); assert(!X.digBusy(), 'watering a whole bed from its card does not hold you');
+// ✊ toolgrip.js: arms never pull out of the shoulder, both fists lie on the hoe's handle, the hit cell is reached, poses are few (each one is a stored picture)
+c.CH_REF = 96; c.heldTool = 'hoe'; vm.runInContext(src('toolgrip.js') + ';this.G2 = { TG, TG_SH, tgMix, tgPose };', c); const G2 = c.G2;
+for (const [t, V] of Object.entries(G2.TG)) for (const v of ['side', 'front', 'back']) for (const k of ['rest', 'act', 'hit']) { const q = V[v][k]; if (!q) continue;
+  for (const [h, s] of [['a', 0], ['b', 1]]) { const d = Math.hypot(q[h][0] - G2.TG_SH[v][s][0], q[h][1] - G2.TG_SH[v][s][1]); assert(d < 26, `${t} ${v} ${k}: arm ${h} is ${d.toFixed(0)} px long`); }
+  if (t === 'hoe' && k !== 'rest') { const w = V[v].im === 'hoe_left' ? [-Math.cos(q.r), -Math.sin(q.r)] : [-Math.sin(q.r), Math.cos(q.r)], dx = q.b[0] - q.a[0], dy = q.b[1] - q.a[1]; assert(Math.abs(dx * w[1] - dy * w[0]) < 5, `${v} ${k}: the second fist is off the handle`); } }
+const hs = G2.TG.hoe.side.hit, tip = 63 - (hs.a[0] - hs.g[0] * G2.TG.hoe.k); assert(tip > 40 && tip < 75, 'the blade reaches the cell in front');
+for (const [k, tool] of [[0, 'hoe'], [1, 'can']]) for (const dir of ['left', 'up', 'down']) { const ids = new Set(); c.FTOOL.set(1, [k, T, {}]); const t0 = T; for (; T < t0 + 1000; T += 4) { const p = G2.tgPose({ ...me, id: 1 }, dir); assert(p, 'held all the time'); ids.add(p.id); } assert(ids.size <= 8, `${tool} ${dir}: ${ids.size} pictures`); }
+c.FTOOL.clear(); c.heldTool = null; assert.strictEqual(G2.tgPose({ ...me, id: 1 }, 'left'), null); c.heldTool = 'hoe'; assert.strictEqual(G2.tgPose({ ...me, id: 2 }, 'left'), null, 'nobody else holds my hoe');
 console.log('ok farm tools');

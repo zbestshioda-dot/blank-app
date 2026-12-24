@@ -643,7 +643,7 @@ function drawPlayer(p, X, Y, t) {
   const glide = winged && !p.fl && !p.veh && !pose; p._wl = glide ? (p._wl || 0) + ((moving ? 1 : 0) - (p._wl || 0)) * Math.min(1, FDT * 7) : 0;   // 🕊️ wings: the walk turns into a glide just over the ground (public/wings.js)
   if (p._w0 === 0 && winged) wingOpen(p, t); p._w0 = winged ? 1 : 0;
   const frame = moving && p._wl < .5 ? Math.floor(p.walk / 1.4) % 4 : digStep(p), bob = 0;   // the step frames already move; an extra bounce made the sprite shake
-  const view = dir === 'down' ? 'front' : dir === 'up' ? 'back' : 'side';
+  const view = dir === 'down' ? 'front' : dir === 'up' ? 'back' : 'side'; p._tp = null;
   const k = TS * 1.55 / CH_REF * (p.small || 1), H = CH_REF * k;
   let px = px0, py = py0;
   if (pose === 'seat' && !fo) py -= TS * .28;   // on a bench: sit up on the seat, not on the ground in front of it
@@ -681,7 +681,7 @@ function drawPlayer(p, X, Y, t) {
   else if (lying) { ctx.translate(px, py - TS * .25); ctx.rotate(-Math.PI / 2); drawCharTo(ctx, p, H * .45, TS * .25, k, 'front', 0, false, false, true); }
   else if (fo?.swim) { ctx.beginPath(); ctx.rect(px - TS, py - H * 1.2, TS * 2, H * .78); ctx.clip(); drawCharTo(ctx, p, px, py + Math.sin(t / 380 + p.id) * TS * .05, k, 'front', 0); }   // swimming: only head and shoulders above the water
   else if (sitting) drawCharTo(ctx, p, px, py, k, view, 0, dir === 'left', true);   // seated: whole body, legs folded (facing the way the bench does)
-  else { const dg = !RV && digPose(p);   /* ⛏️ squash/stretch from the feet */ if (dg) { ctx.translate(px, py + dg[2]); ctx.scale(dg[0], dg[1]); ctx.translate(-px, -py); } else if (!moving) { const br = 1 + Math.sin(now0 / 650 + ((+p.id || 0) % 97)) * .012; ctx.translate(px, py); ctx.scale(2 - br, br); ctx.translate(-px, -py); } const ppe = drawPPE(p, px, py, H, view, frame, dir === 'left', t) || drawCharTo(ctx, p, px, py - bob, k, view, frame, dir === 'left') && 0;
+  else { if (!RV && tgXf(p, px, py)); /* ⛏️ lean + squash from the feet, tool and body alike */ else if (!moving) { const br = 1 + Math.sin(now0 / 650 + ((+p.id || 0) % 97)) * .012; ctx.translate(px, py); ctx.scale(2 - br, br); ctx.translate(-px, -py); } const ppe = drawPPE(p, px, py, H, view, frame, dir === 'left', t) || drawCharTo(ctx, p, px, py - bob, k, view, frame, dir === 'left') && 0;
     if (p.id === myId && ME_LIFT > 0 && !RV && !ppe) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = ME_LIFT; drawCharTo(ctx, p, px, py - bob, k, view, frame, dir === 'left'); }   // 👤 a little brighter (restored below)
   }   // standing still: a soft breath
   ctx.restore();
