@@ -21552,5 +21552,7 @@ Object.assign(window.LT_EN, { "ตั้งฐานตรงนี้": "Build 
 "อ่านคู่มือฉบับเต็ม": "Read the full guide",
 "กลับขึ้นไปเข้าเมือง": "Back up to the town gate",
 "{} ถึง":"{0} to",
-"แตะอีกครั้งเพื่อซื้อ": "Tap again to buy"
+"แตะอีกครั้งเพื่อซื้อ": "Tap again to buy",
+"🙏 ขอโทษนะ ตอนซื้อของช่วยงานในกะ หน้าต่างยืนยันไปโผล่ข้างหลัง เลยโดนหักเงินเกิน\n\nเมืองคืนเงินให้ {} แล้ว ส่วนของที่ได้ไปใช้ต่อได้เลย": "🙏 Sorry! When you bought a helper for your work shift, the confirm window opened behind the screen and you were charged too much.\n\nThe town has paid back {0}. The helpers you got are yours to keep.",
+"↩️ คืนค่าของช่วยงานกะ": "↩️ Work shift helpers refund"
 });
