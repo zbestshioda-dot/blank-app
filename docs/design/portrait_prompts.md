@@ -173,7 +173,7 @@ Fully dressed, mysterious but gentle, not scary. The only light on him from the 
 ```
 
 ## 12. 🌊 ตัวละครใหม่: หนุ่มไลฟ์การ์ด (บทในอนาคต)
-ชื่อชั่วคราว "พี่คลื่น" · ไฟล์ `portrait_newman` · แนบ `tools/sheets/portraits/ref_newman.png`
+ชื่อชั่วคราว "พี่คลื่น" · ไฟล์ `portrait_newman` · แนบ `tools/sheets/portraits/ref_newman.png` · **ได้รูปและใส่ในเกมแล้ว 24 ธ.ค.** (`server/klun.js`)
 ```
 Use the attached picture as the exact style reference: draw the new person as if the same artist drew them on the same day. Copy its style only, not its people or their clothes: clean confident dark line art, thicker on the outside and thin inside; glossy hair in big locks with soft highlights; large expressive eyes with fine lashes; a soft blush on the cheeks; smooth skin with gentle two-step shading; crisp cloth folds; warm natural colours.
 A character sheet for a cozy life-sim game set in a small Thai town: ONE person, shown four times in a 2 x 2 grid, square picture. Modern Korean webtoon style, attractive and full of charm at any age, half body from the top of the hair to just below the waist. Lively acting: every cell has its own pose, with a clear tilt of the head, moving shoulders and well-drawn hands, like the woman with the map in the reference.

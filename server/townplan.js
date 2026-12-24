@@ -101,7 +101,7 @@ function apply(ctx) {
   // everything people use that is not a door
   go('square', 47.4, 26.4); go('bboard', 52.6, 26.4); go('win_square', 44.9, 23.4); go('guide', 55.6, 30.5); go('xmas_show', 55, 24.4);
   go('proj_box', 46.4, 41); go('workshop', 45, 44.6); go('cave', 90.2, 57.6); go('note_housing', 52.8, 7.55); go('secret0', 71, 22.9);
-  go('bus_housing', 54.3, 12.7); go('bus_market', 60, 29.7); go('bus_temple', 74.3, 74.7); go('win_lake', 44, 60.7);
+  go('bus_housing', 54.3, 12.7); go('bus_market', 60, 29.7); go('bus_temple', 73.2, 74.7); go('win_lake', 44, 60.7);
   go('pier_l1', 26, 67.2); go('pier_l2', 37, 67.2); go('pier_p', 81, 52.2); go('lk_float', 31.5, 62.6, { fy: 65.4 });
   // benches keep their seats (the same station objects: sponsors and quests know them), only the place changes
   const bench = (ox, oy, x, y) => {
@@ -144,13 +144,13 @@ function apply(ctx) {
   // the avenue: trees and lamps in turn on both verges
   col('tree_twin', 47.5, [55, 66, 76, 83.4], 1.1); col('tree_twin', 52.5, [55.4, 82.5], 1.1); col('o_lamp', 47.5, [59.5, 70, 79.8]); col('o_lamp', 52.5, [50, 61, 86]);
   // the lake: globe lamps along the promenade, blossom trees on the south bank, lotus in its corners · the flower shop's beds and garden fence
-  row('o_lampball', [20, 31.5, 43], 64.7); row('o_lampball', [20.5, 31, 41.5], 78.6); col('o_lampball', 17.5, [67.6, 73]); row('tree_pink', [18, 22.9, 39.1, 44], 79.4, 1.1); P('tree_oak', 44, 56.6, { sc: 1.15 });
+  row('o_lampball', [20, 31.5, 43], 64.7); row('o_lampball', [20.5, 31, 41.5], 78.6); col('o_lampball', 17.5, [67.6, 73]); row('tree_pink', [18, 22.9, 39.1, 44], 79.4, 1.1);   // (44, 56.4 = the memorial's lawn, PROJ_PLACE in data.js: keep it free)
   for (const [s, x, y] of [['w_lotus', 19.4, 68], ['w_lotus2', 21, 66.4], ['w_lotus', 42, 66.8], ['w_lotus2', 43.6, 69.2], ['w_lotus2', 19.6, 74], ['w_lotus', 42.6, 74.4], ['w_lotus', 75.4, 54.8], ['w_lotus2', 85.4, 53.2]]) P(s, x, y, { w: 0 });
   row('o_flowerbed', [6.6, 9.6, 12.6], 78.9); row('o_tulips', [5.6, 13.4], 76.8);
   // the park: fountain court, pond, the cave's rocks · frangipani and lamps before the temple and the ranch
   P('o_fountain', 58, 54.4, { sc: 1.25 }); row('o_lampball', [54.5, 61.5], 50.9); row('o_lampball', [67, 73.4, 89.6], 48.8); row('o_lampball', [72.4, 80.5, 87.9], 56.9);
   row('tree_white', [63.4, 70.7], 50.8, 1.1); row('tree_pink', [63.2, 71.7], 54.3, 1.1); lay(89, 55, 91, 55, 'g'); P('o_cave', 90.2, 56.9);
-  row('tree_white', [52.9, 66.6, 87.3, 91], 74.7, 1.1); row('o_lampball', [54.9, 64.5], 74.7);
+  row('tree_white', [52.9, 66.6, 69.9, 87.3, 91], 74.7, 1.1); row('o_lampball', [54.9, 64.5], 74.7);
   row('o_lamp', [62.7, 73.4, 83.4], 79.9);
   // by the sea: palms all along the beach, a lamp between every two · the condo's corner
   for (let i = PROPS.length - 1; i >= 0; i--) { const q = PROPS[i]; if (!/^palm/.test(q.s) || q.x < 96 || q.x > 102) continue; PROPS.splice(i, 1); const x = Math.floor(q.x), y = Math.floor(q.y - .5); if ('og'.includes(get(x, y))) set(x, y, 's'); }
@@ -161,7 +161,7 @@ function apply(ctx) {
   P('o_signboard', 52.6, 40.3, { w: 1, txt: 'ทะเลสาบ ↙|วัด ↓|สวนสนุก ↓', ty: 1.18 }); P('o_signboard', 52.7, 88.9, { sc: .8, w: 1, txt: 'สวนสนุก|↓', ty: .95 });
   for (const s of STATIONS) if (/^(secret|note_housing)/.test(s.id) && ours(Math.floor(s.x), Math.floor(s.y))) PROPS.push({ s: 'signpost', x: s.x, y: +(s.y - .25).toFixed(2) });
   for (const [x, y] of [[50, 52], [50, 66], [30, 49.2], [70, 15], [25, 15]]) P('manhole', x, y, { w: 0 });
-  for (const [x, y] of [[18.1, 17.8], [42.1, 17.8], [73.1, 17.8], [18.1, 34.8], [60.1, 34.8], [84.1, 34.8], [41.8, 45.9], [28.9, 60.9], [42.1, 78.7], [65.3, 74.7], [68.1, 48.8], [48.4, 87.9], [77.3, 74.7], [84.6, 106.8], [43.4, 36.6], [56.6, 36.6]]) P('o_bin', x, y);
+  for (const [x, y] of [[18.1, 17.8], [42.1, 17.8], [73.1, 17.8], [18.1, 34.8], [60.1, 34.8], [84.1, 34.8], [41.8, 45.9], [28.9, 60.9], [42.1, 78.7], [65.3, 74.7], [68.1, 48.8], [48.4, 87.9], [75.7, 74.7], [84.6, 106.8], [43.4, 36.6], [56.6, 36.6]]) P('o_bin', x, y);
 
   // ---------------------------------------------------------------- the fun park and the football ground
   const drop = (re, x0, y0, x1, y1) => { for (let i = PROPS.length - 1; i >= 0; i--) { const q = PROPS[i]; if (re.test(q.s) && inR([x0, y0, x1, y1], q.x, q.y)) PROPS.splice(i, 1); } };

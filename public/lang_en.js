@@ -22396,5 +22396,16 @@ Object.assign(window.LT_EN, { "ตั้งฐานตรงนี้": "Build 
 "ดาบชัย": "Sgt. Chai",
 "จ่าแดง": "Sgt. Daeng",
 "น้องฝน (เด็กเสิร์ฟ)": "Fon (waitress)",
-"จ่าต้น": "Sgt. Ton"
+"จ่าต้น": "Sgt. Ton",
+"คนนั้นน่ะเหรอ... เขามาจากเมืองอื่น": "Him? ... He's from another town.",
+"เอ่อ... ขอโทษที ผมรีบ!": "Uh... sorry, I'm in a hurry!",
+"หา? คุณจำคนผิดแล้วละ!": "Huh? You've got the wrong person!",
+"ไว้วันหลังนะครับ ไปก่อน!": "Another day, okay? Gotta go!",
+"อย่าเพิ่งถามอะไรผมเลย!": "Please don't ask me anything yet!",
+"ผมแค่ผ่านมา... ไปละ!": "I'm just passing through... bye!",
+"👀 วิ่งหนีไปแล้ว!": "👀 He ran away!",
+"พี่คลื่น": "Khluen",
+"[s]เอ่อ... ขอโทษที ผมรีบ!": "[s]Uh... sorry, I'm in a hurry!",
+"[s]หา? คุณจำคนผิดแล้วละ!": "[s]Huh? You've got the wrong person!",
+"[n]ไว้วันหลังนะครับ ไปก่อน!": "[n]Another day, okay? Gotta go!"
 });

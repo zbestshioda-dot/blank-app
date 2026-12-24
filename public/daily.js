@@ -368,6 +368,10 @@ function talkToTown(o, resume = false) {
     return dialog({ name: o.name, face: null, npc: o.id, lines: has ? ['ฝนตกหนักเลยนะ', 'อ้าว มีร่มแล้วนี่! ร่มลุงใช่ไหม สีสวยใช่ไหมล่ะ', 'ไม่เปียกไม่เป็นหวัด ลุงชัยดีใจ ☂️'] : ['ร่มจ้า ร่ม! ฝนมาแล้ว ลุงชัยก็มา! ☂️', 'ลุงขายร่มมาสามสิบปี ไม่เคยเปียกสักวัน... เพราะลุงมีร่มไง ฮ่าๆ', `คันละ ${money(o.umb)} ซื้อครั้งเดียวใช้ได้ตลอด`, 'เก็บไว้ในกระเป๋า ฝนตกตอนอยู่ข้างนอกจะกางให้เอง'],
       choices: [...['🔴 แดง', '🔵 น้ำเงิน', '🟡 เหลือง', '🟢 เขียว', '🟣 ม่วง', '🟠 ส้ม'].map((l, c) => has ? { label: `🎨 เปลี่ยนเป็น${l.slice(2)}${me.umbc === c ? ' ✓' : ''}`, cls: me.umbc === c ? 'primary' : '', fn: () => { send({ t: 'umbcol', c }); dialogClose(); } } : { label: `☂️ ร่ม${l} ${money(o.umb)}`, cls: 'primary', fn: () => { send({ t: 'umbbuy', c }); dialogClose(); } }), { label: '👋 ลาก่อน', fn: dialogClose }] });   // 🎨 pick the umbrella's colour (change it free later)
   }
+  if (o.kl) {   // 🌊 the stranger from another town: one word and he is off (server/klun.js)
+    send({ t: 'npctalk', id: o.id }); const say = ['[s]เอ่อ... ขอโทษที ผมรีบ!', '[s]หา? คุณจำคนผิดแล้วละ!', '[n]ไว้วันหลังนะครับ ไปก่อน!'];
+    return dialog({ name: o.name, npc: o.id, instant: true, lines: [say[Math.floor(Math.random() * say.length)]], choices: [{ label: '👀 วิ่งหนีไปแล้ว!', cls: 'primary', fn: dialogClose }] });
+  }
   if (!resume) send({ t: 'npctalk', id: o.id });
   const info = { label: '👤 ดูข้อมูล', fn: () => { dialogClose(); openPanel({ kind: 'player', pid: o.id }); } }, bye = { label: '👋 ลาก่อน', fn: dialogClose };
   const fd = o.fid && FOLKS?.find(f => f.id === o.fid);

@@ -1677,7 +1677,7 @@ function sponOp(a, m) {
   for (const o of online.values()) send(o, sponView(o));
 }
 // 🚌 bus 99 comes back: every evening at a random time (20:00–22:55 Thai time), but each player may ride once a week (key = the week) it waits at the memorial for 10 minutes; the town hears about it 10 minutes before
-const BUS99 = { x: 73.5, y: 76.9, mins: 10, warn: 10, gems: 10, seats: 12, fullGems: 100 };   // each ride: talk to one passenger you haven't met → their ticket (a.bus99 = seat numbers)
+const BUS99 = { x: 73, y: 76.9, mins: 10, warn: 10, gems: 10, seats: 12, fullGems: 100 };   // each ride: talk to one passenger you haven't met → their ticket (a.bus99 = seat numbers)
 function ghostWin(t = now()) {
   const bk = t + 7 * 3600e3, day = Math.floor(bk / 864e5), mon = day - ((day + 3) % 7);   // Monday (Thai) of this week
   let h = day * 2654435761 >>> 0; h = (h ^ (h >>> 13)) >>> 0; const mm = 20 * 60 + (h >>> 3) % 175;
@@ -4327,6 +4327,7 @@ function legendRoll(a, c) {
 // their birthday). Each new level pays a reward once; at higher levels they greet you by name and say more.
 const FAM = require('./family');   // 💍 marriage with a townsperson + children (server/family.js)
 const BEF = require('./befriend');   // the rules: what a present is worth, how near, how long they wait (server/befriend.js)
+const KLUN = require('./klun.js');   // 🌊 the stranger from another town
 const folkOf = (a, id) => (a.folk || (a.folk = {}))[id] || (a.folk[id] = { p: 0, lv: 0 });
 const folkLv = p => BEF.level(D.FOLK_LV, p);
 const folkBday = def => BEF.birthday(def, D.dateAt(now()));
@@ -7623,6 +7624,29 @@ function umbTick() {
     feed('☂️ ลุงชัยถือร่มเดินมาขายที่จัตุรัสแล้ว! ฝนตกแบบนี้ซื้อร่มไว้สักคันไหม');
   } else if (n && !ev('rain') && !n.path.length && Math.hypot(n.x - UMB.from[0], n.y - UMB.from[1]) < .4) { npcs.splice(npcs.indexOf(n), 1); npcRosterDirty = true; }
 }
+// 🌊 พี่คลื่น from another town (rules: server/klun.js): strolls about, drops in at the bar, runs off when spoken to
+{
+  const spots = D.STATIONS.filter(s => s.area === 'town' && /^(door|seat|pier|square)$/.test(s.type) && s.house === undefined).map(s => [Math.floor(s.x) + .5, Math.floor(s.y + (s.type === 'door' ? .6 : 0)) + .5]).filter(([x, y]) => !D.blocked(x, y));
+  const [x, y] = pick(spots), bar = ST.door_bar;
+  npcs.push({ id: -960, kl: 1, name: 'พี่คลื่น', of: 'klun', area: 'town', x, y, f: 6, path: [], wait: 1, g: 'm', look: { hair: 'black', shirt: 'white', pants: 'gray' }, speed: KLUN.WALK, stay: () => rnd(3, 9), spots,
+    next() {
+      if (this.runOut) { const o = this.runOut; this.runOut = null; return KLUN.flee(spots, [this.x, this.y], o); }   // out of the bar: runs on, away from its door
+      this.speed = KLUN.WALK; const k = KLUN.next(this.inside, this.inside?.left);
+      if (k === 'stay') { this.inside.left--; const w = walkableIn(this.area); return w.length ? pick(w).map(v => v + .5) : null; }
+      if (k === 'out') { this.leaving = true; const e = this.inside.room.exit; return [e.x, e.y]; }
+      if (k === 'bar' && bar) { this.goingIn = bar; return [bar.x, bar.y]; }
+      return pick(spots);
+    } });
+}
+function klunRun(n, a) {   // someone spoke to him: a word, and he is gone (out of the bar first)
+  if (n.runT > now() || areaId(a) !== n.area || dist(a, n) > 5) return;
+  n.runT = now() + 2500; n.hold = 0; n.wait = 0; n.speed = KLUN.RUN; n.goingIn = null; n.leaving = false;
+  const goal = n.inside ? [n.inside.room.exit.x, n.inside.room.exit.y] : KLUN.flee(n.spots, [n.x, n.y], [a.x, a.y]);
+  if (n.inside) n.leaving = true;
+  n.path = goal && routeTo(n, goal, n.area) || []; if (!n.path.length) n.leaving = false;
+  const msg = { t: 'chat', id: n.id, name: n.name, text: pick(KLUN.SAY), ts: now(), npc: 1 };
+  for (const o of online.values()) if (o !== a && areaId(o) === n.area && dist(o, n) <= 14) send(o, msg);   // (whoever spoke to him sees his face and his word in a window)
+}
 function npcTick(dt, ps) {
   umbTick();
   for (const n of npcs) {
@@ -7637,7 +7661,7 @@ function npcTick(dt, ps) {
     if (!n.path.length) {
       if (n.pose) { n.pose = null; npcRosterDirty = true; }
       const goal = n.next(); n.path = goal ? routeTo(n, goal, n.area) || [] : [];
-      if (!n.path.length && (n.folk || n.bot)) { n.goingIn = null; if (n.leaving) folkArrive(n); else if (n.bot && goal) n.bot.plan.shift(); }   // could not reach the door: give up (or just step outside)
+      if (!n.path.length && (n.folk || n.bot || n.kl)) { n.goingIn = null; if (n.leaving) folkArrive(n); else if (n.bot && goal) n.bot.plan.shift(); }   // could not reach the door: give up (or just step outside)
       n.wait = n.path.length ? 0 : 2; if (!n.path.length) continue;
     }
     if (n.zb && n.path.length > 1 && n.smooth !== n.path.length) {   // 🧟 cut the tile-by-tile zigzag into straight runs: a fast runner kept flipping left/right (looked like spinning)
@@ -7648,7 +7672,7 @@ function npcTick(dt, ps) {
     const [tx, ty] = n.path[0], dx = tx - n.x, dy = ty - n.y, d = Math.hypot(dx, dy), st = n.speed * dt;
     if (d <= st) {
       n.x = tx; n.y = ty; n.path.shift();
-      if (!n.path.length && (n.folk || n.bot) && folkArrive(n)) { ps.push([n.id, +n.x.toFixed(2), +n.y.toFixed(2), n.f]); continue; }
+      if (!n.path.length && (n.folk || n.bot || n.kl) && folkArrive(n)) { if (n.kl) { if (n.inside) n.inside.left = Math.floor(rnd(5, 11)); else if (n.speed === KLUN.RUN) { n.runOut = [n.x, n.y - 1]; n.wait = 0; } } ps.push([n.id, +n.x.toFixed(2), +n.y.toFixed(2), n.f]); continue; }
       if (!n.path.length && !n.chase) { n.wait = n.stay(); const pose = n.worker?.pose?.(); if (pose) { n.pose = pose; n.f = 6; npcRosterDirty = true; } }
     } else { n.x += dx / d * st; n.y += dy / d * st; }
     if (d > 0.01) n.f = Math.round(((Math.atan2(dy, dx) + Math.PI) / (Math.PI / 4))) % 8;
@@ -7663,8 +7687,8 @@ function npcTick(dt, ps) {
 }
 const npcVisible = n => (!n.worker || n.on) && !n.away;
 const npcInfo = n => (n.look && !n.zb && !n.hg && !n.wwm && NLOOK.vary(n.look, n.id + (n.name || ''), n.g, n.name), npcInfo0(n));   // 🧑 every NPC its own hair / face / skin (server/npclook.js)
-const npcInfo0 = n => n.bot ? botPub(n) : n.wwm ? ({ id: n.id, npc: 1, wwm: 1, name: n.name, c: 'none', lv: 1, dz: [], pose: null, x: n.x, y: n.y, f: n.f, title: '' }) : n.hg ? ({ id: n.id, npc: 1, hg: n.hg, name: n.name, c: 'none', lv: 1, dz: [], pose: null, x: n.x, y: n.y, f: n.f, title: '' }) : n.zb ? ({ id: n.id, npc: 1, zb: n.zb, name: n.name, c: 'none', lv: 1, dz: [], pose: null, x: n.x, y: n.y, f: n.f, title: '' }) : ({ id: n.id, npc: 1, ...(n.umb ? { um: 1, umb: UMB.price } : {}), name: n.name, c: n.c || 'none', lv: 1, dz: [], pose: n.pose || null, g: n.g, lk: n.look, face: n.face, x: n.x, y: n.y, f: n.f, title: '',
-  of: n.c && D.CAREERS[n.c] ? n.c : '', wk: n.worker ? 1 : 0, desc: n.worker?.desc || '', ...(n.fid ? { fid: n.fid } : {}) });
+const npcInfo0 = n => n.bot ? botPub(n) : n.wwm ? ({ id: n.id, npc: 1, wwm: 1, name: n.name, c: 'none', lv: 1, dz: [], pose: null, x: n.x, y: n.y, f: n.f, title: '' }) : n.hg ? ({ id: n.id, npc: 1, hg: n.hg, name: n.name, c: 'none', lv: 1, dz: [], pose: null, x: n.x, y: n.y, f: n.f, title: '' }) : n.zb ? ({ id: n.id, npc: 1, zb: n.zb, name: n.name, c: 'none', lv: 1, dz: [], pose: null, x: n.x, y: n.y, f: n.f, title: '' }) : ({ id: n.id, npc: 1, ...(n.umb ? { um: 1, umb: UMB.price } : {}), ...(n.kl ? { kl: 1 } : {}), name: n.name, c: n.c || 'none', lv: 1, dz: [], pose: n.pose || null, g: n.g, lk: n.look, face: n.face, x: n.x, y: n.y, f: n.f, title: '',
+  of: n.of || (n.c && D.CAREERS[n.c] ? n.c : ''), wk: n.worker ? 1 : 0, desc: n.worker?.desc || '', ...(n.fid ? { fid: n.fid } : {}) });
 // what you are wearing: a reward outfit you picked, else your job's clothes (unless hidden)
 function showOf(a) { return SHOW.view(a, outfitOf(a)); }   // what the profile shows off (nothing picked: what is in use now)
 function outfitOf(a) {
@@ -8480,7 +8504,7 @@ function onMessage0(ws, raw) {
         if (g.length) toast(a, 'ได้ ' + g.map(([k, q]) => `${D.ITEMS[k].icon}${D.ITEMS[k].name} x${q}`).join(' ') + (g.some(([k]) => k.startsWith('or_')) ? ' · ถลุงที่ 🔨 โรงช่าง' : ''), '⛏️'); }
       markMe(a); return;
     }
-    case 'npctalk': { const n = npcs.find(x => x.id === m.id); if (n) { BEF.wait(n, a, now()); eggMayor(a, n); if (n.fid) folkTalk(a, n); } return; }
+    case 'npctalk': { const n = npcs.find(x => x.id === m.id); if (n?.kl) return klunRun(n, a); if (n) { BEF.wait(n, a, now()); eggMayor(a, n); if (n.fid) folkTalk(a, n); } return; }
     case 'npchold': { const n = npcs.find(x => x.id === m.id); if (n) BEF.wait(n, a, now(), true); return; }   // 💬 your window with them is still open: they wait
     case 'folkgift': return folkGift(a, m);
     case 'folklove': return folkLove(a, m);

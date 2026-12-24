@@ -1,6 +1,10 @@
 'use strict';
 // 👔 job staff NPCs (part of game.js, split out 12 Dec: the server puts it back in place, see server/static.js)
 // ---- job staff: an NPC at every place that hires (plus the rod seller), each with its own talk spot next to the counter
+// 🌊 พี่คลื่น in the bar with you, or gone from it less than a minute ago: all its owner says is this (same words in server/klun.js)
+const KLUN_OWNER = 'คนนั้นน่ะเหรอ... เขามาจากเมืองอื่น'; let KLUN_T = -1e9;
+function klunHere() { const m = P.get(myId), bar = m && areaOf(m.x, m.y)?.id === 'r_bar'; if (!bar) return false; for (const p of P.values()) if (p.kl && areaOf(p.x, p.y)?.id === 'r_bar') KLUN_T = performance.now(); return performance.now() - KLUN_T < 60e3; }
+setInterval(() => { if (G && me) klunHere(); }, 3000);
 const STAFF_DEF = {   // every officer looks like their painted portrait (NPC_FACE): gender, hair, clothes
   rancher:  { name: 'ลุงทุ่ง (เจ้าของฟาร์มปศุสัตว์)', short: 'ลุงทุ่ง', of: 'farmer', lk: { hair: 'silver' }, hi: 'มาช่วยลุงเลี้ยงไก่ หมู วัว ไหมหลาน! ให้อาหารแล้วรอเก็บไข่ รีดนม เอาไปขายตลาดได้เงินดีเลย', yes: 'ขยันดีหลาน! ไก่หิวแล้วนะ ไปให้อาหารที่เล้าเลย แล้วอย่าลืมปิดประตูฟาร์มด้วย สัตว์จะหนี' },
   templeboy: { name: 'พี่ตุ๋ย (เด็กวัดรุ่นพี่)', short: 'พี่ตุ๋ย', of: '-', lk: { hair: 'black', shirt: 'white', pants: '#3a3a3a' }, hi: 'เฮ้ย! มาช่วยงานวัดกับพี่ตุ๋ยไหม ได้บุญ ได้เงิน แถมได้กินขนมวัด... ครบสามเด้ง!', yes: 'หลวงพ่อฝากงานไว้แล้ว รับเลย! เดี๋ยวพี่กวาดลานรอ ฟึ่บ ฟึ่บ 🧹' },
