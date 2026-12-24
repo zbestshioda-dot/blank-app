@@ -1,0 +1,24 @@
+'use strict';
+// 🕒 the page side of a work shift: node tools/shift_ui.test.js
+const assert = require('assert'), fs = require('fs'), path = require('path'), R = f => path.join(__dirname, '..', f), read = f => fs.readFileSync(R(f), 'utf8');
+const S = require('../server/shift'), D = require('../server/data'), all = require('./client_src.js').src(), at = JSON.parse(read('public/assets/shift/shift.json')), srv = read('server/index.js');
+const file = { police: 'shiftpolice', chef: 'shiftchef', mech: 'shiftmech', doctor: 'shiftdoctor' }, src = Object.fromEntries(Object.entries(file).map(([k, f]) => [k, read(`public/${f}.js`)])), frame = read('public/shift.js');
+// every picture that is asked for is there, and no sheet is too heavy for a phone
+for (const f of ['ui', ...Object.keys(S.CAR), ...Object.keys(S.CAR).map(k => k + '_bg')]) { const p = R(`public/assets/shift/${f}.webp`); assert(fs.existsSync(p), f + ': python3 tools/cut_shift.py'); assert(fs.statSync(p).size < 160e3, f + ' is too heavy'); }
+const used = [...(frame + Object.values(src).join('')).matchAll(/(?:sftPic|sftDraw)\((?:x, )?'(\w+)'/g)].map(m => m[1]); assert(used.length > 9); for (const n of [...used, ...Object.values(src).flatMap(t => [...t.matchAll(/^ {2}(?:how|up): \[(.*)\],$/gm)].flatMap(m => [...m[1].matchAll(/\['(\w+)', '/g)].map(q => q[1])))]) assert(at[n], n + ' is not on a sheet');
+// the page knows every answer the server may ask for
+const ev = (t, n) => new Function(t.match(new RegExp(`const ${n} = [\\s\\S]*?\\n?[\\]}];`))[0].replace(/, sp\w+ = .*$/m, ';') + `return ${n};`)();
+const P = ev(src.mech, 'SM_P'), M = ev(src.doctor, 'SD_M'), X = ev(src.doctor, 'SD_X'), W = new Function(src.doctor.match(/const SD_W = \{[\s\S]*?\};/)[0] + 'return SD_W;')();
+for (let i = 0; i < 25; i++) {
+  for (const c of Object.values(S.plan('mech', 1, 0, D.RECIPES).L)) { for (const p of c.a.split('+')) assert(P[p]?.[2][c.y] && at[p], p); assert(fs.existsSync(R(`public/assets/bld/w_${c.car}_s.webp`)), c.car); }
+  for (const c of Object.values(S.plan('doctor', 1, 0, D.RECIPES).L)) assert(M[c.a] && X[c.a]?.length === 2 && W[c.w], c.a + ' ' + c.w);
+  const { X: Q } = S.plan('chef', 1, 0, D.RECIPES); for (const d of Q.menu) assert(at[d.by] && d.in.every(x => D.ITEMS[x]), d.id);
+  for (const [id, c] of Object.entries(S.plan('mech', 1, 0, D.RECIPES).L)) if (id < 100) assert(['tyre', 'batt', 'oil', 'bulb'].includes(c.a), 'the first step only breaks what is on the bench');
+}
+for (const i of S.ILLEGAL) assert(at[i] && src.police.includes(`'${i}'`), i);
+for (const k of Object.keys(S.CAR)) { const n = src[k].match(/^ {2}up: \[(.*)\],$/m)[1].match(/\['/g).length; assert.strictEqual(n, S.UP.length, k + ' needs a name for every helper'); }
+// wired: message both ways, the three ways in, a save field of its own, closed windows stop the shift, the work is still paid when the page goes away
+for (const q of ["case 'sh': sftMsg(m)", 'sftGo(n.career)', '${sftBox(c)}', "return sftBox(car)", 'if (SFT.cur) sftStop()', "!$('#mg.sftW')"]) assert(all.includes(q), q);
+for (const q of ["case 'sh': return shiftAct(a, m)", 'stallClose(a, true); shiftEnd(a); }', "LED_T = { sh: '", "SAVE_KEYS = ['shift'", 'wsh: {']) assert(srv.includes(q), q);
+assert(!/#mgBody/.test(frame), 'the shift has its own box');
+console.log('ok shift ui');

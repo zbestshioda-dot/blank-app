@@ -11,7 +11,7 @@ const MG_GAMES = {
 };
 const mgBest = k => { try { return +localStorage.getItem('lt_mg_' + k) || 0; } catch { return 0; } };
 const mgSetBest = (k, v) => { try { if (v > mgBest(k)) localStorage.setItem('lt_mg_' + k, v); } catch { } };
-function mgStop() { clearInterval(MG.timer); MG.timer = 0; MG.cur = null; if (JG.cur) jgStop(true); }
+function mgStop() { clearInterval(MG.timer); MG.timer = 0; MG.cur = null; if (JG.cur) jgStop(true); SFT.lob = null; if (SFT.cur) sftStop(); $('#mg').classList.remove('sftW'); }
 function mgClose() { mgStop(); $('#mg').classList.add('hidden'); }
 $('#mgX').onclick = () => { FX.play('click'); mgClose(); };
 $('#mgBtn').onclick = () => { FX.play('click'); mgMenu(); };

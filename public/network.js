@@ -117,6 +117,7 @@ function handle(m) {
     case 'whl': { const o = P.get(m.id); if (o) { o.whlT = performance.now() + 1400; if (Math.hypot(o.x - (P.get(myId)?.x || 0), o.y - (P.get(myId)?.y || 0)) < 12) FX.play('rev', (o.x - (P.get(myId)?.x || 0)) / 12); } break; }
     case 'jg': jgOpen(m.k, m.seed); break;
     case 'jgr': jgPaid(m); break;
+    case 'sh': sftMsg(m); break;
     case 'needlic': FX.play('fail'); needLic(m.why); break;
     case 'caught': FX.play('radio'); { const s0 = P.get(myId); if (s0) { FX.burst(s0.x, s0.y - .6, '#ff4a4a', 18); FX.float(s0.x, s0.y - 1, '🚓 จับได้!', '#ffe14d', .6); } } break;
     case 'taxi': {

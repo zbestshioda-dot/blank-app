@@ -14,7 +14,7 @@ function jbMine() {
   return `<div class="jbC">${pplPic({ bg: JB_BG[c] ?? 0, L: [{ f: { ...pplMe() }, x: 50 }], h: .82, d: .02 })}<div><small>บัตรพนักงาน</small><b>${esc(C.name)}</b><u>เลเวล ${me.lv}</u>${xp ? '<small>EXP ของงาน</small>' : ''}${xp ? jbBar(x.cur, x.need) : ''}<i data-raw>${esc(me.name)}</i></div></div>
     ${fact.length ? `<dl class="jbF">${fact.map(([t, v]) => `<div><dt>${t}</dt><dd>${v}</dd></div>`).join('')}</dl>` : ''}
     ${r?.exam ? `<div class="mdC"><b>พร้อมสอบเลื่อนขั้นแล้ว</b><small>รับงานจาก${esc(jbWho(c)?.short || 'เจ้าหน้าที่')} ทำให้ได้ 2 ดาวขึ้นไป</small></div>` : r?.next ? `<p class="fkTip">ขั้นต่อไป <b>${esc(r.next.t)}</b> ที่เลเวล ${r.next.L} เงินเดือน ${money(r.next.sal)}</p>` : ''}
-    ${jbMis(c)}
+    ${sftBox(c)}${jbMis(c)}
     ${ks.map(k => `<button class="jbG" data-m="${svJ({ fn: 'guide', key: OWN_AT[c] || jbAt(c) })}"><i>${G.jobGames[k].icon}</i><span><b>${esc(G.jobGames[k].name)}</b><small>เล่นต่อเนื่อง ค่าแรงเพิ่มรอบละ 5% สูงสุด 25%</small></span><u>ไปทำงาน</u></button>`).join('')}
     ${c === 'doctor' && AREA[areaOf(P.get(myId)?.x, P.get(myId)?.y)?.id]?.kind === 'map' ? fkRow('🚑', 'เรียกรถโรงพยาบาลมารับ', 'ฟรี', { t: 'docamb' }) : ''}
     ${jbBook()}${me.admin ? `<div class="fkHd"><b>แอดมิน: เริ่มภารกิจของอาชีพไหนก็ได้</b></div><div class="fkChips">${['office', 'merchant', 'chef', 'doctor', 'police', 'beggar', 'rider'].map(k => `<button data-m="${svJ({ t: 'mission', op: 'start', car: k })}">${esc(G.careers[k].name)}</button>`).join('')}</div>` : ''}

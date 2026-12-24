@@ -204,7 +204,7 @@ const WG = { teach: wgTeach, sweep: wgSweep, fix: wgFix, arm: wgArm, stack: wgSt
 // where each of these is played and what it is, for the job's own page and its person (dialogbox.js, stockpanel.js, gang.js)
 const WG_NOTE = { teach: 'นักเรียนส่งการบ้านมาทีละบรรทัด กดว่าถูกหรือผิด 45 วินาที', sweep: 'ลากนิ้วกวาดใบไม้ลงตะกร้า 35 วินาที', fix: 'รถเสียเข้ามาทีละคัน เลือกอะไหล่ให้ตรงอาการแล้วขันน็อต', arm: 'กดค้างเพื่อดัน ปล่อยเมื่อคู่แข่งเบ่งสวน', stack: 'แตะปล่อยกล่องให้ตรงกอง ครบ 6 กล่องเข็นออกไปเลย' };
 const ownGame = car => Object.keys(WG).find(k => G.jobGames?.[k]?.career === car) || '';
-const ownBox = car => { const k = ownGame(car); return k ? jgBox(k, WG_NOTE[k]) : ''; };
+const ownBox = car => { const k = ownGame(car); return sftBox(car) + (k ? jgBox(k, WG_NOTE[k]) : ''); };
 const ownGo = car => { const k = ownGame(car), J = G.jobGames?.[k]; return k && job(car) ? [{ label: `${J.icon} ${J.name} (⚡${Math.ceil(J.energy * (G.energyMul || 1))})`, fn: () => { dialogClose(); FN.jgGo({ k }); }, cls: 'good' }] : []; };
 // 💼 the job page: what the job's own games are and the way there
 const OWN_AT = { police: 'police', cashier: 'cstore', office: 'office', bartender: 'bar', merchant: 'warehouse', teacher: 'school' };

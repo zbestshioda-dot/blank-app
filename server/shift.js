@@ -1,0 +1,89 @@
+'use strict';
+// 🕒 a work shift (24 Dec): three minutes at your own workplace, the customers come to you. Design: docs/design/shift.md
+// Rules only (plain functions): who comes and what is right, points, grade, pay, helpers bought once, records. server/index.js does the sending, toasts and saving.
+const CAR = { police: 'police', chef: 'chef', mech: 'mechanic', doctor: 'doctor' }, KIND = Object.fromEntries(Object.entries(CAR).map(([k, c]) => [c, k]));
+const MS = 180e3, RUSH = 30e3, RUSH_X = 1.5, CD = 15, ENERGY = 10;          // the last 30 seconds count one and a half
+const PAY = { S: 1200, A: 1000, B: 850, C: 700 }, MUL = { doctor: 1.2 };    // a full shift at Lv.1: never less a minute than the walking missions (shift.test.js tells)
+const CUT = { S: 1.3, A: 1, B: .65, C: .3 }, PAR = { police: 640, chef: 640, mech: 430, doctor: 820 };   // points for an A: between a first try and a usual player (tools/shift_bot.js, 24 Dec: slow 434 556 332 563, ok 850 723 521 1081)
+const PACE = { police: 1700, chef: 2600, mech: 2600, doctor: 2200 };        // nobody finishes customers faster than this, on average
+const PH = [[0, 36, 80, 130], [0, 28, 66, 110], [0, 20, 48, 85]];           // when each of the four steps begins (s): sooner with a higher job level
+const tier = lv => lv >= 25 ? 2 : lv >= 10 ? 1 : 0;
+// helpers: bought in order, once, for good. 1 = patient customers, 2 = a better tool, 3 = a hint
+const UP = [5000, 20000, 60000];
+
+const pick = (r, a) => a[Math.floor(r() * a.length)], rint = (r, a, b) => a + Math.floor(r() * (b - a + 1));
+const shuffle = (r, xs) => { const a = xs.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+// 👮 the checkpoint: what can be wrong grows with every step
+const BAD = ['photo', 'date', 'bag', 'want'], ILLEGAL = ['crowbar', 'mask', 'picks', 'loot'], LEGAL = ['bread', 'coffee', 'water', 'tomato', 'carrot', 'corn', 'umbrella', 'strawberry'];
+const NAMES = { m: ['สมชาย', 'วิทยา', 'ธนา', 'ก้อง', 'ประเสริฐ', 'อาทิตย์', 'ชัยวัฒน์', 'นที', 'ภูมิ', 'สุรชัย', 'เอกชัย', 'ปกรณ์'], f: ['สมหญิง', 'มาลี', 'กานดา', 'พิมพ์', 'วารี', 'อรทัย', 'ดวงใจ', 'รัตนา', 'ชมพู่', 'นภา', 'สุดา', 'จันทร์'] };
+function police(r, ph, q, X) {
+  const g = r() < .5 ? 'm' : 'f', bad = r() < .52 ? (ph && r() < .4 ? BAD[ph] : pick(r, BAD.slice(0, ph + 1))) : '', day = X.today[0] + X.today[1] * 30;
+  const d = bad === 'date' ? day - rint(r, 1, ph > 1 ? 12 : X.today[0] - 1) : day + rint(r, ph > 1 ? 0 : 3, 60), o = { s: 'v' + q, g, n: pick(r, NAMES[g]), d: [(d - 1) % 30 + 1, Math.floor((d - 1) / 30)], a: bad || 'ok' };
+  if (bad === 'want') { o.s = X.want.s; o.g = X.want.g; o.n = pick(r, NAMES[o.g]); }
+  if (bad === 'photo') o.v = ph > 1 && r() < .6 ? 1 : 2;   // how different the face on the card is: 2 = hair and colour, 1 = only one of them
+  if (ph > 1 || bad === 'bag') { o.b = shuffle(r, LEGAL).slice(0, 3); if (bad === 'bag') o.b[rint(r, 0, 2)] = pick(r, ILLEGAL); }
+  return o;
+}
+// 👨‍🍳 the kitchen: four dishes tonight, each made in its own way; none is the beginning of another
+const DISH = { pan: ['omelet', 'pork_rice', 'kaprao_moo'], pot: ['pumpkin_soup', 'tomyum', 'corn_soup', 'durian_sweet'], grill: ['grilled_fish', 'steak', 'beef_salad'], mortar: ['carrot_salad', 'melon_smoothie', 'berry_pudding'] };   // (only dishes with a picture of their own)
+const HEAT = { pan: 4, pot: 6, grill: 5, mortar: 3 };
+function menu(r, R) {   // [{ id, in: [...], by, sec }], the two easiest first
+  const need = id => Object.keys(R.find(x => x.id === id).in), clash = (a, b) => a.every(i => b.includes(i)) || b.every(i => a.includes(i));
+  for (let n = 0; ; n++) {
+    const L = Object.keys(DISH).map(by => { const id = pick(r, DISH[by]); return { id, in: need(id), by, sec: HEAT[by] }; });
+    if (n > 200 || new Set(L.flatMap(d => d.in)).size <= 8 && !L.some((a, i) => L.some((b, j) => i < j && clash(a.in, b.in)))) return L.sort((a, b) => a.in.length - b.in.length);
+  }
+}
+const chef = (r, ph, q, X) => { const L = X.menu.slice(0, Math.min(4, ph + 2)).map(d => d.id).filter((d, i, a) => a.length < 3 || d !== X.last); return { s: 'g' + q, g: r() < .5 ? 'm' : 'f', a: X.last = pick(r, L) }; };   // (never the same order twice running)
+// 🔧 the garage: what the driver says is a clue, not the answer
+const PARTS = ['tyre', 'batt', 'oil', 'bulb', 'cool', 'brake', 'plug', 'belt', 'wiper'], CARS = ['sedan', 'pickup', 'mini', 'van', 'suv', 'taxi', 'kei', 'jag'];
+function mech(r, ph, q) { const pool = PARTS.slice(0, [4, 6, 9, 9][ph]), L = shuffle(r, pool).slice(0, ph > 1 && r() < .35 ? 2 : 1); return { s: 'd' + q, g: r() < .5 ? 'm' : 'f', car: pick(r, CARS), y: rint(r, 0, 1), a: L.join('+') }; }
+// 🩺 the clinic: the cure → what the patient says: clear words first, then vague ones (another illness starts the same way: examine first)
+const ILL = { fever: ['cold', 'hot'], antiviral: ['flu', 'hot'], iv: ['dry', 'dizzy', 'belly'], sleep: ['tired', 'dizzy'], salt: ['tummy', 'belly'], bandage: ['cut'] };
+function doctor(r, ph, q) { const a = pick(r, Object.keys(ILL)), sev = r() < [.12, .25, .35, .4][ph] ? 3 : r() < .45 ? 2 : 1; return { s: 'p' + q, g: r() < .5 ? 'm' : 'f', a, sev, w: ILL[a][1] && r() < [0, .45, .65, .75][ph] ? pick(r, ILL[a].slice(1)) : ILL[a][0] }; }
+
+// everyone who may come: 26 for each of the four steps; id = step * 100 + place
+function plan(k, lv, up, RECIPES, r = Math.random) {
+  const T = tier(lv), X = { at: PH[T], up };
+  if (k === 'police') { X.today = [rint(r, 13, 24), rint(r, 2, 8)]; X.want = { s: 'wanted' + rint(r, 1, 999), g: r() < .5 ? 'm' : 'f' }; }
+  if (k === 'chef') X.menu = menu(r, RECIPES);
+  const make = { police, chef, mech, doctor }[k], L = {};
+  for (let ph = 0; ph < 4; ph++) for (let i = 0; i < 26; i++) L[ph * 100 + i] = make(r, ph, ph * 100 + i, X);
+  L[rint(r, 1, 2) * 100 + rint(r, 1, 3)].vip = 1;   // ⭐ somebody the town knows: counts double
+  X.pat = { police: [18, 16, 14, 12], chef: [34, 32, 29, 26], mech: [32, 30, 28, 25], doctor: [27, 23, 20, 17] }[k].map(s => Math.round(s * (1 - T * .08) * (up > 0 ? 1.25 : 1) * 10) / 10);   // seconds until someone walks off
+  X.n = { police: [1, 1, 1, 1], chef: [2, 3, 3, 3], mech: [1, 2, 2, 2], doctor: [2, 3, 3, 3] }[k];   // how many at a time
+  return { X, L };
+}
+const open = (k, lv, up, R, t, r) => ({ k, t0: t, ...plan(k, lv, up, R, r), score: 0, combo: 0, best: 0, n: 0, miss: 0, used: {}, dirty: {} });
+
+const mult = (s, t) => (1 + .1 * Math.min(3, Math.floor(s.combo / 5))) * (t - s.t0 >= MS - RUSH ? RUSH_X : 1);
+// one customer is done: a = the answer, p = how much patience was left (0–1). → points for the page, or null when it cannot be
+function done(s, i, a, p, t) {
+  const c = s.L[i], el = t - s.t0; if (!c || s.used[i] || el > MS + 2500 || el < s.X.at[Math.floor(i / 100)] * 1000 - 1500 || s.n + 1 > 2 + el / PACE[s.k]) return null;
+  const right = a === c.a, half = s.k === 'police' && a === 'no' && c.a !== 'ok';   // sent back without saying why: half
+  s.used[i] = 1; if (!right && !half) { s.combo = 0; s.miss++; return { i, pts: 0, score: s.score, combo: 0, a: c.a }; }
+  if (right && !s.dirty[i]) s.combo++;
+  const base = (c.vip ? 2 : 1) * (10 + (c.sev ? (c.sev - 1) * 2 : 0) + (String(c.a).includes('+') ? 7 : 0) + 5 * Math.max(0, Math.min(1, +p || 0))), pts = Math.round(base * (half || s.dirty[i] ? .5 : 1) * mult(s, t));
+  s.n++; s.best = Math.max(s.best, s.combo); s.score += pts; return { i, pts, score: s.score, combo: s.combo, half: half ? 1 : 0 };
+}
+const slip = (s, i) => { if (!s.L[i] || s.used[i]) return; s.dirty[i] = 1; s.combo = 0; };                     // a wrong part, a wrong medicine: the row is gone, this one counts half
+const lost = (s, i) => { if (!s.L[i] || s.used[i]) return; s.used[i] = 1; s.combo = 0; s.miss++; };             // walked off
+
+const grade = (k, score) => ['S', 'A', 'B', 'C'].find(g => score >= PAR[k] * CUT[g]) || '';
+function result(s, t) {   // the end: grade, pay before the job level, how much of a shift it was (EXP, daily jobs)
+  const g = grade(s.k, s.score), part = Math.min(1, Math.max(0, t - s.t0) / MS), k = g ? 1 : Math.min(1, s.score / (PAR[s.k] * CUT.C));
+  return { g, pay: Math.round((PAY[g] || PAY.C * k) * (MUL[s.k] || 1) * part), part: k * part };
+}
+// 🏆 the player's own records: { n, best, g, up, wk: { w, <kind>: points } }
+function record(rec, s, g, wk) {
+  const a = { n: {}, best: {}, g: {}, up: {}, wk: { w: wk }, ...(rec || {}) }, k = s.k, was = a.best[k] || 0, order = ['', 'C', 'B', 'A', 'S'];
+  if (a.wk.w !== wk) a.wk = { w: wk };
+  a.n = { ...a.n, [k]: (a.n[k] || 0) + 1 }; a.best = { ...a.best, [k]: Math.max(was, s.score) }; if (order.indexOf(g) > order.indexOf(a.g[k] || '')) a.g = { ...a.g, [k]: g };
+  a.wk = { ...a.wk, [k]: Math.max(a.wk[k] || 0, s.score) }; return { rec: a, best: s.score > was, was };
+}
+const top = (L, k, wk, n = 5) => L.filter(a => a.shift?.wk?.w === wk && a.shift.wk[k] > 0).sort((x, y) => y.shift.wk[k] - x.shift.wk[k]).slice(0, n).map(a => [a.name, a.shift.wk[k], grade(k, a.shift.wk[k])]);
+const upPrice = (rec, k) => UP[rec?.up?.[k] || 0] || 0;
+const rules = () => ({ car: CAR, ms: MS, rush: RUSH, rx: RUSH_X, cd: CD, energy: ENERGY, pay: PAY, mul: MUL, cut: CUT, par: PAR, up: UP });   // what the page needs to know
+
+module.exports = { CAR, KIND, MS, CD, ENERGY, PAY, MUL, PAR, CUT, UP, PACE, tier, menu, plan, open, done, slip, lost, grade, result, record, top, upPrice, rules, ILLEGAL, LEGAL };
