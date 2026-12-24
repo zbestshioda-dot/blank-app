@@ -88,9 +88,9 @@ function drawTryX(g, W, H, step) {
     const oc = ctx, ot = TS; ctx = g; TS = T; VEH_HUE = TRYX.hue || 0;
     try { drawRide({ ...me0, veh: TRYX.car }, v, W / 2, H - 22 + (v.kind === 'heli' ? T * 1.2 : 0), T * 1.55 / CH_REF, 'side', 'left'); } finally { ctx = oc; TS = ot; VEH_HUE = 0; }
   } else if (TRYX.furn) {
-    const sp = atlas?.sprites?.[furnSpr(TRYX.furn)]; if (!sp) return;
+    const sp = atlas?.sprites?.[furnSpr(TRYX.furn)], pic = sp && svSpr(furnSpr(TRYX.furn)); if (!pic) return;
     const wT = sp[2] / atlas.tile, hT = sp[3] / atlas.tile, T = Math.min(48, (W - 80) / wT, (H - 30) / Math.max(hT, 1.7)), fw = wT * T, fh = hT * T, fx = W - 14 - fw;
-    g.imageSmoothingEnabled = false; g.drawImage(atlasImg, sp[0], sp[1], sp[2], sp[3], fx, H - 20 - fh, fw, fh);
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(...pic.slice(0, 5), fx, H - 20 - fh, fw, fh);
     drawCharTo(g, me0, Math.min(fx - 22, W * .3), H - 20, T * 1.55 / CH_REF, 'front', 0);
   }
 }
