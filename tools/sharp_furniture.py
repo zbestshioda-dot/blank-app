@@ -2,6 +2,7 @@
 (the atlas has 48 px a square, screens draw up to 120: everything was blown up and looked broken, 24 Dec). Same idea as tools/sharp_vehicles.py.
 
     python3 tools/sharp_furniture.py [--look folder]      (then bump AV in public/game.js)
+    python3 tools/sharp_furniture.py --garden      (the same for what stands outdoors: trees, fences, garden and park pieces)
 
 Each atlas sprite is compared with every piece of every sheet and takes the one that is the same picture; its colours are then fitted to the atlas
 picture (warmer wood etc. stays) and it lands on the same spot of the same rectangle, so nothing in a room moves. A sprite without an original
@@ -17,6 +18,15 @@ import all_edge as E
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); SH = os.path.join(ROOT, 'tools', 'sheets'); A = os.path.join(ROOT, 'public', 'assets')
 SCALE, N = 2.5, 32
 SKIP = re.compile(r'^(g_|fl_|b_|y_|o_|w_|st_|tree|pine|palm|bush|hedge|fence|flower|pond$|well$|hay|stump|rock$|gnome)')   # ground, town and garden things
+GARDEN = re.compile(r'^(tree|pine|palm|bush|hedge|fence|flower|gate_|pond$|well$|hay|stump|rock$|gnome|fountain|parasol|deckchair|campfire|wheelbarrow|lamp|bench|barrel2|cart|wall_stone|o_|d_|r[fp]_|h[by]_|wt_|tx_(rock|tree|bush|mush|thorn|log|shroom|sign|barrel|cart)$)')
+JOINED = {'d_hedge_h': 'x', 'd_hedge_v': 'y'}
+G_SHEETS = ['trees_*.jpg', 'trees_cozy.png', '../art_src/trees2_sheet.png', '../art_src/plants2_sheet.png', 'street_bld/*.png', 'props5_*.jpg', 'props6_*.jpg', 'props7_*.jpg', 'props_hud_*.jpg', 'deco_*.jpg', 'outdoor_props.jpg',
+            'pixel_outdoor.jpg', 'town_small.jpg', 'temple_new.jpg', 'toxic_*.jpg', 'ranch2.jpg', 'ranch_*.jpg', 'sport_beach.jpg', 'haunt_yard.jpg', 'haunt_funeral.jpg', 'signs.jpg', 'murals.jpg', 'street_rustic.jpg', 'lawn_flat.jpg']
+def load(path):   # cut-out pictures stand on magenta, like the sheets
+    im = Image.open(path)
+    if im.mode != 'RGBA': return im.convert('RGB')
+    if im.getchannel('A').getextrema()[0] > 200: return im.convert('RGB')
+    b = Image.new('RGBA', (im.width + 40, im.height + 40), (255, 0, 255, 255)); b.alpha_composite(im, (20, 20)); return b.convert('RGB')
 SHEETS = ['f4/*.jpg', 'furn_warm*.jpg', 'pixel_furn_*.jpg', 'pixel_office.jpg', 'pixel_walls.jpg', 'pixel_cstore_i.jpg', 'living_furn.jpg', '*_props.jpg', 'props5_*.jpg', 'props6_*.jpg', 'props7_*.jpg',
           'props_hud_*.jpg', 'furniture.jpg', 'items_decor.jpg', 'condo_*.jpg', 'deco_*.jpg', 'house_up*.jpg']
 
@@ -29,12 +39,12 @@ def thumb(rgb, al):   # colour x cover, cover
     im = Image.fromarray(np.dstack([rgb, al]).astype(np.uint8), 'RGBA').convert('RGBa').resize((N, N), Image.BOX); return np.asarray(im).astype(np.float32)
 
 def pieces(path):
-    a = np.asarray(Image.open(path).convert('RGB')).astype(np.int16); H, W = a.shape[:2]; bg = bg_of(a); void = clear(a, bg); fg = nd.binary_opening(~void, iterations=1); seen = set(); out = []
+    a = np.asarray(load(path)).astype(np.int16); H, W = a.shape[:2]; bg = bg_of(a); void = clear(a, bg); fg = nd.binary_opening(~void, iterations=1); seen = set(); out = []
     def add(x0, y0, x1, y1, m):
         ys, xs = np.nonzero(m)
         if not len(ys): return
         b = (x0 + xs.min(), y0 + ys.min(), x0 + xs.max() + 1, y0 + ys.max() + 1); key = tuple(v // 6 for v in b)
-        if key in seen or (b[2] - b[0]) * (b[3] - b[1]) < 1600 or b[2] - b[0] > W * .7: return
+        if key in seen or (b[2] - b[0]) * (b[3] - b[1]) < 1600 or b[2] - b[0] > W * .7 and 'street_bld' not in path: return
         seen.add(key); mm = m[b[1] - y0:b[3] - y0, b[0] - x0:b[2] - x0]; out.append((path, b, np.packbits(mm), mm.shape, thumb(a[b[1]:b[3], b[0]:b[2]], mm * 255), bg))
     for r in (0, 5, 14):   # touching parts, then parts further and further away from each other
         lab, n = nd.label(nd.binary_dilation(fg, iterations=r) if r else fg, np.ones((3, 3)))
@@ -76,7 +86,7 @@ def pick(t, T, ar, r):
             best.append((float(e), int(ok[j]), fl))
     return sorted(best)[:6]
 
-NO = set('pw_pillar cz_palm mh_podium hf_candle xd_crystal xl_plant cu_fridge f_fridge xk_fridge f_water xp_rug x_bell x_fan pv_cream pv_pink pv_grey pv_blue'.split())   # their nearest pieces are other pictures
+NO = set('pw_pillar cz_palm mh_podium hf_candle xd_crystal xl_plant cu_fridge f_fridge xk_fridge f_water xp_rug x_bell x_fan wt_ash rf_end o_hangbasket o_bench o_woodtable hb_young gnome d_seesaw o_potflower d_hedge_v d_hedge_h pv_cream pv_pink pv_grey pv_blue'.split())   # their nearest pieces are other pictures
 def choose(q): return pick(q[0], T, ar, q[1])
 def make(q):   # the best few guesses, cut and looked at closely; none is the same picture → the atlas picture itself, enlarged with crisp edges
     n, wh, small, got = q; tried = []
@@ -87,15 +97,19 @@ def make(q):   # the best few guesses, cut and looked at closely; none is the sa
         if r[2] > .9: break
     r = max(tried, key=lambda r: r[2], default=None)
     if r and (r[2] > (.72 if r[3] < 21 or n[:2] in ('xf', 'xg', 'xh') else .86) or r[3] < 7 or r[4] < 5 and r[3] < 14): return n, r[1], r[2], r[3], os.path.basename(r[5])[:-4]
-    return n, blow_up(small), 0, 0, 'enlarged'
-def blow_up(a):
+    return n, blow_up(small, n), 0, 0, 'enlarged'
+def blow_up(a, n=''):
     H, W = a.shape[:2]; wh = (round(W * SCALE), round(H * SCALE)); v = np.asarray(Image.fromarray(a).convert('RGBa').resize(wh, Image.LANCZOS).convert('RGBA')).astype(float)
     c = v[..., :3]; c += (c - np.dstack([nd.gaussian_filter(c[..., i], 2) for i in range(3)])) * .9; v[..., 3] = np.where((v[..., 3] < 235) & (nd.maximum_filter(np.asarray(Image.fromarray(a[..., 3]).resize(wh)), 9) > 235), np.clip((v[..., 3] - 95) / 65, 0, 1) * 255, v[..., 3]); out = v.clip(0, 255).astype(np.uint8)
-    if not E.has_edge(a): return Image.fromarray(out)
-    e = E.edge(out, round(E.PX * SCALE)); return Image.fromarray(out if E.loss(out, e) > .12 else e)
+    if not E.has_edge(a) and n not in JOINED: return Image.fromarray(out)
+    e, lost, _ = line(n, a, out, round(E.PX * SCALE)); return Image.fromarray(out if lost > .12 else e)
+def line(n, small, out, px):   # the town's edge; pieces laid end to end (fences, hedges) have none on the joints
+    side = lambda q: (q[:, 3] > 200).sum() > 5 and (np.abs(q[q[:, 3] > 200][:, :3].astype(int) - E.LINE).sum(-1) < 70).mean() < .6
+    wx = n in E.WRAPX or JOINED.get(n) == 'x' or n[:5] in ('fence', 'wall_', 'hedge', 'rf_h') and side(small[:, 0]) and side(small[:, -1]); wy = JOINED.get(n) == 'y' and side(small[0]) and side(small[-1])
+    e = E.edge(out, px, wrapx=wx, wrapy=wy); return e, E.loss(out, e), wx or wy
 def cut_out(n, wh, small, piece, fl):
     (w, h), (path, b, bits, shp, _, bg), k = wh, piece, SCALE
-    m = np.unpackbits(bits)[:shp[0] * shp[1]].reshape(shp).astype(bool); a = np.asarray(Image.open(path).convert('RGB').crop(b)).astype(float); near = nd.binary_dilation(m, iterations=2)
+    m = np.unpackbits(bits)[:shp[0] * shp[1]].reshape(shp).astype(bool); a = np.asarray(load(path).crop(b)).astype(float); near = nd.binary_dilation(m, iterations=2)
     al = small[..., 3]; ys, xs = np.nonzero(al > 110); x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1; bw, bh = round((x1 - x0) * k), round((y1 - y0) * k)
     dist = np.abs(a - bg).max(-1); cov = np.clip((dist - 12) / 24 if bg.min() > 170 else (dist - 30) / 60, 0, 1) * near * ~clear(a, bg)   # how much of each pixel is the thing itself
     inside = ~clear(a, bg) & ~nd.binary_dilation(~m, iterations=3); cov[inside & m] = 1
@@ -116,9 +130,9 @@ def cut_out(n, wh, small, piece, fl):
     for dy, dx in np.ndindex(3, 3): q = np.roll(h1, (dy - 1, dx - 1), (0, 1))[cc]; q = q - q.mean(); same = max(same, (q @ h2) / np.sqrt((q @ q) * (h2 @ h2) + 1e-6))   # (a pixel to the side is fine)
     off = np.abs(lo[..., :3] - ref[..., :3])[cc].mean()
     out = np.zeros((round(h * k), round(w * k), 4), np.uint8); X, Y = min(round(x0 * k), out.shape[1] - bw), min(round(y0 * k), out.shape[0] - bh); out[Y:Y + bh, X:X + bw] = v.astype(np.uint8)
-    if E.has_edge(small):
-        px = round(E.PX * k); e = E.edge(out, px)
-        if E.loss(out, e) > .24: e = E.wire(out, px)
+    if E.has_edge(small) or n in JOINED or n.startswith('fence'):
+        px = round(E.PX * k); e, lost, joined = line(n, small, out, px)
+        if lost > .24 and not joined: e = E.wire(out, px)
         out = e
     return n, Image.fromarray(out), float(same), float(off), float(h2.std()), path
 
@@ -127,7 +141,9 @@ def main():
     names = json.loads(subprocess.check_output(['node', '-e', '''const d=require('./server/data.js'),s=new Set();for(const f of Object.values(d.FURNITURE))for(const n of [f.spr,...(f.rot||[])])s.add(n);
 const go=v=>{if(typeof v==='string')s.add(v);else if(v&&typeof v==='object')Object.values(v).forEach(go)};go(d.ROOMS);for(const m of require('fs').readFileSync('public/interiors.js','utf8').match(/FURN_SPRITE = \\{[^}]*/)[0].matchAll(/'([a-z]\\w+)'/g))s.add(m[1]);console.log(JSON.stringify([...s].filter(Boolean)))'''], cwd=ROOT))
     names = sorted(n for n in names if n in S and not SKIP.match(n) and S[n][2] * S[n][3] >= 300)
-    files = sorted({f for g in SHEETS for f in glob.glob(os.path.join(SH, g))})
+    garden = '--garden' in sys.argv
+    if garden: names = [n for n in S if GARDEN.match(n) and n not in J.get('hd', []) and S[n][2] * S[n][3] >= 300]
+    files = sorted({f for g in (G_SHEETS if garden else SHEETS) for f in glob.glob(os.path.join(SH, g))})
     if '--only' in sys.argv: only = sys.argv[sys.argv.index('--only') + 1].split(','); names = [n for n in names if n in only]
     with Pool(4) as P: pool = sum(P.map(pieces, files, chunksize=1), [])
     global T, ar, POOL, LIVING; POOL, LIVING = pool, living()
