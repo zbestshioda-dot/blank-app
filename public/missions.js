@@ -25,20 +25,7 @@ function miniOpen(g) {
     const b = /^[123]$/.test(k) ? el.querySelectorAll('.mgOpts button')[k - 1] : /^(e| |Enter)$/.test(k) ? el.querySelector('.mgBig') : null; if (!b) return 0;
     b.dispatchEvent(new PointerEvent(up ? 'pointerup' : 'pointerdown', { cancelable: true })); return 1;
   };
-  if (g.g === 'photo') {   // 📸 viewfinder: the subject sways across the frame, shoot when it is in the middle (server/photo.js keeps the same path)
-    const taps = [], t0 = performance.now();
-    el.classList.add('mgPh');
-    el.innerHTML = `${head}<div class="phVF"><span class="phBgI" style="${phBgSt(g.bg)}"></span><i class="phS" style="${phSjSt(g.subj)}"></i><b class="phC"></b><u class="phFl"></u></div><div class="phRoll">${Array.from({ length: g.n }, () => '<span>▫️</span>').join('')}</div><button class="mgBig">📸 ชัตเตอร์</button>`;
-    const s = el.querySelector('.phS'), fl = el.querySelector('.phFl'), roll = el.querySelectorAll('.phRoll span'), btn = el.querySelector('.mgBig');
-    const xAt = ms => .5 + g.amp * Math.sin(2 * Math.PI * (ms / g.P + g.ph));
-    btn.addEventListener('pointerdown', e => {
-      e.preventDefault(); if (taps.length >= g.n) return; const ms = performance.now() - t0, acc = 1 - Math.abs(xAt(ms) - .5) / .25;
-      roll[taps.length].textContent = acc >= .85 ? '🎯' : acc >= .5 ? '👍' : acc > 0 ? '😅' : '💨'; taps.push(Math.round(ms));
-      fl.classList.remove('on'); void fl.offsetWidth; fl.classList.add('on'); FX.play(acc >= .85 ? 'ding' : 'click'); if (navigator.vibrate) navigator.vibrate(15);
-      if (taps.length >= g.n) { btn.disabled = true; setTimeout(() => { if (!g.own) return done({ taps }); el.remove(); send({ t: 'photo', op: 'snap', taps }); }, 500); }
-    });
-    const tick = () => { if (!el.isConnected) return; const ms = performance.now() - t0; s.style.left = xAt(ms) * 100 + '%'; s.style.transform = `translate(-50%,${Math.abs(Math.sin(ms / 160)) * -8}px)`; requestAnimationFrame(tick); }; return tick();
-  }
+  if (g.g === 'photo') return phGame(el, g, head, r => { if (!g.own) return done(r); el.remove(); send({ t: 'photo', op: 'snap', ...r }); });   // 📸 photogame.js
   if (g.g === 'pick') {
     const ans = []; const show = k => {
       if (k >= g.rounds.length) return done({ ans });

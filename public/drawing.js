@@ -85,7 +85,7 @@ function draw(t) {
     const px = s.x * TS + X, py = s.y * TS + Y;
     if (px < -80 || py < -80 || px > VW + 80 || py > VH + 80) continue;
     const isNear = near && near.id === s.id;
-    if (s.type === 'door' || s.type === 'exit' || s.type === 'staff' || STAFF_AT[s.id] || s.type === 'square' || s.type === 'pshop' || s.type === 'gate' && !/^ygate/.test(s.id)) {   // 🚪 (and 🗣️ spots to talk to a townsperson, map gates, the town hall) a way in: a soft red glow, always on (brighter when you stand in it) so you can see where to go in
+    if (s.type === 'door' || s.type === 'exit' || s.type === 'staff' || STAFF_AT[s.id] || s.type === 'square' || s.type === 'bboard' || s.type === 'pshop' || s.type === 'gate' && !/^ygate/.test(s.id)) {   // 🚪 (and 🗣️ spots to talk to a townsperson, map gates, the town hall) a way in: a soft red glow, always on (brighter when you stand in it) so you can see where to go in
       if (s.renov) continue;
       if (s.type === 'door' && s.house === undefined && !isOpen(s.bld)) { ctx.strokeStyle = 'rgba(150,150,160,.75)'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.ellipse(px, py, TS * .62, TS * .3, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]); continue; }   // closed for the night: a grey ring, so the door can still be found
       if (!ECO && !FX_LOW && A?.id === 'town' && s.type === 'door' && s.house === undefined) townStep(px, py, night, wd?.ev?.id === 'rain');
@@ -93,6 +93,7 @@ function draw(t) {
       doorCols.push([s.y + 2, 7, { k: 'dcol', x: s.x, y: s.y, a, hh }]);   // the column is sorted with buildings/people so a wall can't hide it
       doorRing(px, py, rx, ry, a, t); continue;
     }
+    spotRing(s, px, py, isNear, t);
     if (isNear) { ctx.fillStyle = 'rgba(255,201,77,.35)'; ctx.strokeStyle = '#ffc94d'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(px, py, TS * .85, TS * .4, 0, 0, 7); ctx.fill(); ctx.stroke(); }
   }
   if (near?.type === 'umb' || near?.type === 'som') { const u = near.npc, px = (u.rx ?? u.x) * TS + X, py = (u.ry ?? u.y) * TS + Y, pr = 1 + Math.sin(t / 220) * .06; ctx.strokeStyle = '#ffc94d'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(px, py + TS * .05, TS * .75 * pr, TS * .38 * pr, 0, 0, 7); ctx.stroke(); }
@@ -224,7 +225,7 @@ function draw(t) {
   pfm('sprites');
   if (A?.id === 'town') townXtraDraw(X, Y, t);
   if (A?.yard) { drawYardLocks(A, X, Y, t); drawDigCell(X, Y, t); digFxDraw(X, Y); }
-  drawBoardMark(X, Y, t); drawHarvestFx(X, Y); drawDetSniff(X, Y); drawAlmsGlow(X, Y); drawUtFx(X, Y);
+  drawHarvestFx(X, Y); drawDetSniff(X, Y); drawAlmsGlow(X, Y); drawUtFx(X, Y);
   if (!dlgQ) for (const b of G.map.buildings) if (vis(b.x + b.w / 2, b.y + b.h)) drawBuildingSign(b, X, Y);   // 💬 talking: place signs step aside
   if (A?.id === 'town' && G.ranch && vis(G.ranch.gate[0] + 1.5, G.ranch.y1, 6)) { const R = G.ranch; sign(`🐄 ฟาร์มปศุสัตว์ · ${ranchOpen() ? 'ประตูเปิด' : 'ประตูปิด'}`, (R.gate[0] + 1.5) * TS + X, (R.y1 - .9) * TS + Y, { size: TS * .3, bg: 'rgba(110,70,35,.92)', border: '#e8c58a88' }); for (const b of R.barns) sign(`${b.icon} ${b.label}`, b.x * TS + X, (R.y0 + .2) * TS + Y, { size: TS * .26, bg: 'rgba(150,50,40,.9)', border: '#ffd9a088' }); }
   for (const s of G.stations) {
@@ -241,7 +242,7 @@ function draw(t) {
     const under = (s.type === 'proj' || s.type === 'craft') && (() => { const o = P.get(myId); return o && Math.abs(o.rx - s.x) < 2.6 && o.ry < s.y - .4 && o.ry > s.y - 3.6; })();   // you stand behind it: the sign steps aside
     if (s.type === 'proj' && !under) { const pc = PROJ?.cur ? Math.floor(PROJ.cur.got / PROJ.cur.goal * 100) : 0; sign(`🏗️ สร้างเมืองด้วยกัน${pc ? ` · ${pc}%` : ''}`, px, py - TS * 2.3, { size: TS * .3, bg: 'rgba(200,110,30,.95)', border: '#ffd77a' }); }   // the donation box's name
     if (s.type === 'craft' && !under) sign('🔨 โรงช่างคราฟ', px + TS * .5, py - TS * 2.7, { size: TS * .34, bg: 'rgba(170,95,25,.95)', border: '#ffd77a' });   // floating sign over the workshop
-    if (s.type === 'square') { sign('📋 ประกาศเมือง', px, py - TS * 2.55 + Math.sin(t / 380 + s.x) * 3, { size: TS * .34, bg: 'rgba(120,75,35,.95)', border: '#ffd77a' }); continue; }   // the town notice board: a named sign, not a bare emoji
+    if (s.type === 'square' || s.type === 'bboard') { drawBoardSign(s, px, py, t); continue; }   // the two boards: a wooden name (bboard.js)
     if (STAFF_AT[s.id]) continue;   // a shopkeeper / guide stands here: no floating sticker over their head
     const ic = s.type === 'door' ? '🚪' : s.type === 'hdoor' ? (hgDoor(s)?.[2] >= 0 && !hgDoor(s)[3] ? '🔒' : '🚪') : s.icon || '', iy = py - TS * (s.type === 'gate' ? 1.1 : 1.7) + Math.sin(t / 380 + s.x) * 3, pi = pxAt(ic);
     if (pi !== undefined) pxDraw(ctx, pi, px, iy, TS * (isNear ? .82 : .66));
@@ -424,6 +425,18 @@ function drawYardCrop(e, X, Y, t) {
 // 🚦 a crisp pixel traffic light drawn in code (the old sprite was a blurry 15 px stick); red → green → yellow, the lights at one crossing in step
 // 🚦 traffic light: the rustic iron post picture (assets/props/traffic_light.webp) with the lamps switching in code
 // 🏮 a way in: warm lantern-gold glow + a cream-gold dashed ring that breathes (was a pink-red GTA marker · user-set 17 Dec)
+// ⭕ every other thing you can use has the same ring at its foot, thinner and without the light column (user 24 Dec: "จุดที่กดได้ไม่มีวงบอก").
+// Things there are many of (seats, beds, bins, desks) only show it when you are close; what is meant to be found by yourself never does.
+const RING_NO = /^(tome|secret|apin|yzone|cemst|hstair|exit|door|staff)$/, RING_CLOSE = /^(seat|bed|hbed|cbed|chair|sdesk|trash|gym|note|hdoor|hexit|gate|ranch|rgate)$/;
+function spotRing(s, px, py, isNear, t) {
+  if (isNear || RING_NO.test(s.type) || (s.type === 'lk' || s.type === 'lksky') && !lkOnC() || s.until && Date.now() + clockOff >= s.until || s.area === 'town' && projHides(s) || s.type === 'hdoor' && !hgDoor(s)) return;
+  let a = .75 + Math.sin(t / 420 + s.x) * .15; const small = RING_CLOSE.test(s.type), o = small && P.get(myId);
+  if (small) { const d = o ? Math.hypot(o.rx - s.x, o.ry - s.y) : 9; if (d > 3.5) return; a *= Math.min(1, 3.5 - d); }
+  const rx = TS * (small ? .42 : .6), ry = rx * .48; ctx.save(); ctx.globalAlpha *= a;
+  if (!small) { ctx.fillStyle = 'rgba(255,214,140,.3)'; ctx.beginPath(); ctx.ellipse(px, py, rx, ry, 0, 0, 7); ctx.fill(); }
+  ctx.strokeStyle = 'rgba(94,58,20,.55)'; ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse(px, py, rx, ry, 0, 0, 7); ctx.stroke();
+  ctx.strokeStyle = '#ffe2a0'; ctx.lineWidth = 2.5; ctx.stroke(); ctx.restore();
+}
 function doorRing(px, py, rx, ry, a, t) {
   const g = ctx.createRadialGradient(px, py, 0, px, py, rx); g.addColorStop(0, `rgba(255,214,140,${a * .5})`); g.addColorStop(.7, `rgba(230,170,80,${a * .28})`); g.addColorStop(1, 'rgba(200,136,54,0)');
   ctx.save(); ctx.translate(px, py); ctx.scale(1, ry / rx); ctx.fillStyle = g; ctx.translate(-px, -py); ctx.beginPath(); ctx.arc(px, py, rx * 1.15, 0, 7); ctx.fill(); ctx.restore();

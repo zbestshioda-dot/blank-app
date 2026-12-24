@@ -1,6 +1,6 @@
 ---
 name: color
-description: Pick or fix colours for Lifetown ชีวิตนี้เลือกได้ (a page, panel, button, theme, HUD) with one fixed brief — role, users, mood, 60-30-10 split, brand reference, contrast ≥ 4.5:1 — and give 3 palettes with HEX, the reason, and CSS variables. Use when the user says "จัดสี", "เลือกสี", "โทนสี", "สีไม่สวย", "สีอ่านยาก", "ธีมสี", "palette", "เปลี่ยนสี".
+description: Pick or fix colours for Lifetown ชีวิตนี้ปั้นได้ (a page, panel, button, theme, HUD) with one fixed brief — role, users, mood, 60-30-10 split, brand reference, contrast ≥ 4.5:1 — and give 3 palettes with HEX, the reason, and CSS variables. Use when the user says "จัดสี", "เลือกสี", "โทนสี", "สีไม่สวย", "สีอ่านยาก", "ธีมสี", "palette", "เปลี่ยนสี".
 ---
 
 # Colour brief → 3 palettes (60-30-10, checked contrast)

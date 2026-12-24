@@ -72,6 +72,17 @@ function gleam(art, x, y, w, h, t, phase) {   // a bright band sweeping over the
   g.fillStyle = gr; g.fillRect(0, 0, art.width, art.height);
   ctx.drawImage(gleamC, x, y, w, h);
 }
+// the sign over the head: the rank and the whole name on a dark board with a gold / silver / bronze frame; bottom = its lower edge
+function statueSign(name, rank, metal, bottom) {
+  const f = Math.max(10, TS * .23), f2 = f * .82, max = TS * (rank ? 1.75 : 2.6), h = f + f2 + f * .85, top = bottom - h, F = 'Kodchasan,sans-serif';
+  ctx.font = `800 ${f}px ${F}`; const nw = Math.min(max, ctx.measureText(name).width), w = Math.max(f2 * 7.4, nw + f * 1.1), x = -w / 2, r = f * .42;
+  ctx.fillStyle = metal[0]; ctx.beginPath(); ctx.moveTo(-f * .4, bottom - 1); ctx.lineTo(f * .4, bottom - 1); ctx.lineTo(0, bottom + f * .42); ctx.fill(); if (!rank) { ctx.fillRect(-1.5, bottom, 3, TS * .46); }
+  ctx.fillStyle = metal[0]; ctx.beginPath(); ctx.roundRect(x - 2.5, top - 2.5, w + 5, h + 5, r + 2.5); ctx.fill();
+  ctx.fillStyle = metal[3]; ctx.beginPath(); ctx.roundRect(x - 1, top - 1, w + 2, h + 2, r + 1); ctx.fill();
+  ctx.fillStyle = '#2b1a10'; ctx.beginPath(); ctx.roundRect(x + 1, top + 1, w - 2, h - 2, r); ctx.fill();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = metal[4]; ctx.font = `700 ${f2}px ${F}`; ctx.fillText(`${window.LT_LANG === 'en' ? 'Richest no.' : 'เศรษฐีอันดับ'} ${rank + 1}`, 0, top + f2 * .5 + f * .32);
+  ctx.fillStyle = '#fff6e0'; ctx.font = `800 ${f}px ${F}`; ctx.fillText(name, 0, bottom - f * .78, max);
+}
 function drawPlazaStatue(base, X, Y, t) {
   const { x,y,height,stone,rank,metal } = base, person = wd.statues.top[rank];
   if (!podAsk) { podAsk = true; fetch('assets/podium.json?v=1').then(r => r.json()).then(m => { PODM = m; PODI.src = 'assets/podium.webp?v=2'; }).catch(() => {}); }
@@ -109,11 +120,12 @@ function drawPlazaStatue(base, X, Y, t) {
         ctx.globalAlpha = a; ctx.drawImage(PODI, sp[0], sp[1], sp[2], sp[3], w * .3, foot - h * .75 - ss/2, ss, ss); ctx.globalAlpha = 1;
       }
     }
+    statueSign(person.name, rank, metal, foot - h - TS * ((fancy ? .42 : .08) + (rank ? 0 : .5)));   // no. 1 hangs higher: long names pass over the two beside it
   }
   ctx.restore();
 }
 function tapPlazaStatue(x, y) {
-  const b = PLAZA_BASES.find(s => Math.abs(x-s.x) <= POD[s.rank].w/2 && y <= s.y && y >= s.y-POD[s.rank].w-s.height-.4);
+  const b = PLAZA_BASES.find(s => Math.abs(x-s.x) <= POD[s.rank].w/2 && y <= s.y && y >= s.y-POD[s.rank].w-s.height-1.4);
   const person = b && wd?.statues?.top[b.rank];
   if (!person) return false;
   const en = window.LT_LANG === 'en';

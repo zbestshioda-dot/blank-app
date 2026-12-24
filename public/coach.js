@@ -141,7 +141,7 @@ function coachEnd(win) {
   if (me?.nb) me.nb.cs = -1; send({ t: 'nb.cs', s: -1 }); CO.root?.remove(); CO.root = null; CO.d = {}; coSave();
   try { localStorage.setItem('lt_tut2', '1'); } catch { }
   document.body.classList.remove('coachOn'); guide = null; try { paintNav(); } catch { } coEndAt = Date.now();   // 🧭 no auto-walk to the next starter step right after the end
-  if (win) { closePanel?.(); FX.play('levelup'); try { kBanner('🎉 จบบทสอนแล้ว!', 'ยินดีต้อนรับสู่ Lifetown ชีวิตนี้เลือกได้'); } catch { toast('🎉 จบบทสอนแล้ว! ยินดีต้อนรับสู่เมือง', '🎉'); } }
+  if (win) { closePanel?.(); FX.play('levelup'); try { kBanner('🎉 จบบทสอนแล้ว!', 'ยินดีต้อนรับสู่ Lifetown ชีวิตนี้ปั้นได้'); } catch { toast('🎉 จบบทสอนแล้ว! ยินดีต้อนรับสู่เมือง', '🎉'); } }
 }
 function coGo(s) { const k = typeof s.go === 'function' ? s.go() : s.go; CO.gk = k; if (k && targetOf(k)) setGuide(k, true, true); }
 function coachTick() {

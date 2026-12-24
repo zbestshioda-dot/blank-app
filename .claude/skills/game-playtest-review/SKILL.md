@@ -1,6 +1,6 @@
 ---
 name: game-playtest-review
-description: Play the game like a real player in a browser and report what feels bad (confusing, boring, too slow, broken on phone, ugly) for เมืองชีวิตนี้เลือกได้. Use when the user says "เพลย์เทส", "ลองเล่นดู", "เล่นแล้วรู้สึกยังไง", "playtest", or after a big feature to judge fun, not just bugs. (Code diff safety → skill `review`; does it run → skill `check`.)
+description: Play the game like a real player in a browser and report what feels bad (confusing, boring, too slow, broken on phone, ugly) for เมืองชีวิตนี้ปั้นได้. Use when the user says "เพลย์เทส", "ลองเล่นดู", "เล่นแล้วรู้สึกยังไง", "playtest", or after a big feature to judge fun, not just bugs. (Code diff safety → skill `review`; does it run → skill `check`.)
 ---
 
 # Playtest review

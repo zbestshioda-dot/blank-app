@@ -29,8 +29,8 @@ const STAR = { y: '⭐', p: '🌟', r: '🔥' };
 const id = (t, lv) => `gr_${t}_${lv}`;
 const parse = k => { const m = /^gr_([a-z]+)_(\d+)$/.exec(k || ''); return m && TYPES[m[1]] ? { t: m[1], lv: +m[2] } : null; };
 const hours = to => to <= 3 ? 2 : to <= 6 ? 6 : to <= 9 ? 12 : 24;
-const COST = [0, 0, 15000, 50000, 45000, 60000, 80000, 130000, 190000, 280000, 450000, 750000, 1500000];   // +2/+3 = the old tool shop prices · +4 and up cheaper since 22 Dec (80,000 for +6% pay was a wall: 4,444 missions to earn back)
-const WORTH = [0, 0, 15000, 50000, 80000, 120000, 170000, 250000, 350000, 500000, 700000, 1000000, 1500000];   // what a piece counts for in the market / your wealth: the old prices, so nobody's gear lost value
+const WORTH = [0, 0, 15000, 50000, 80000, 120000, 170000, 250000, 350000, 500000, 700000, 1000000, 1500000];   // what a level costs = what a piece counts for in the market / your wealth
+const COST = WORTH;   // (+4 to +11 were cheaper 22–24 Dec; the old prices are back, user-set 24 Dec. A cancelled upgrade gives back what was really paid: gup.paid)
 const money = to => COST[to] || 0;
 // what going up to level `to` costs on top of the money (the family's parts + smelted ore)
 function mats(t, to) {

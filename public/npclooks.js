@@ -60,6 +60,14 @@ const NPC_LOOK = {
   'ลุงทุ่ง': { hs: 'swept', hair: 'black', skin: 'brown' },
   'อาจารย์ใหญ่สมศรี': { hs: 'f_bun', hair: 'brown', skin: 'light', shirt: '#8a1f2e', pants: '#2b2b2b' },
   'โค้ชบิ๊ก': { hs: 'm_spiky', hair: 'black', skin: 'brown', shirt: '#2b2b2b', pants: '#2b2b2b' },
+  'คุณเก่ง': { hs: 'swept', hair: 'black', skin: 'light', shirt: 'white', pants: '#3a3a3a' },
+  'พี่บอย': { hs: 'm_wild', hair: 'brown', skin: 'warm', shirt: '#3f5a45', pants: '#2b2b2b' },
+  'ตาผล': { hs: 'm_wild', hair: '#d6cdb8', skin: 'brown', shirt: '#7a6350', pants: '#5a4a3a' },
+  'ดาบชัย': { hs: 'swept', hair: 'black', skin: 'warm' },
+  'จ่าแดง': { hs: 'm_spiky', hair: 'black', skin: 'warm' },
+  'พี่คลื่น': { hs: 'm_wild', hair: 'black', skin: 'warm' },
+  'จ่าต้น': { hs: 'm_spiky', hair: 'black', skin: 'light' },
+  'น้องฝน (เด็กเสิร์ฟ)': { hs: 'pony', hair: 'black', skin: 'light', shirt: 'white', pants: '#2b2b2b' },
 };
 // the look for an NPC named "<short> (<role>)": the full name first, then the short one
 const npcLookOf = name => NPC_LOOK[String(name || '').trim()] || NPC_LOOK[String(name || '').replace(/\s*\(.*$/, '').trim()] || null;

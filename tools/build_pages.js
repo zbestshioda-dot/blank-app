@@ -22,7 +22,7 @@ const page = (key, { title, desc, h1, lead, pic, body }) => `<!doctype html>
 <meta property="og:title" content="${title}">
 <meta property="og:description" content="${desc}">
 <meta property="og:url" content="${SITE}${key}.html">
-<meta property="og:image" content="${SITE}og.jpg?v=2">
+<meta property="og:image" content="${SITE}og.jpg?v=3">
 <link rel="canonical" href="${SITE}${key}.html">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/ui/icon192.png?v=6">
 <link rel="stylesheet" href="assets/fonts.css?v=4">
@@ -41,7 +41,7 @@ ${body.trim()}
 </section>
 </main>
 <footer>
-  © Lifetown ชีวิตนี้เลือกได้ · สงวนลิขสิทธิ์<br>
+  © Lifetown ชีวิตนี้ปั้นได้ · สงวนลิขสิทธิ์<br>
   <a href="https://www.facebook.com/share/g/197qjw65nT/" target="_blank" rel="noopener">ติดต่อทีมงาน (กลุ่ม Facebook)</a>·<a href="/story.html">เรื่องเล่าคนทำเกม</a>·<a href="/terms.html">ข้อตกลง</a>·<a href="/privacy.html">ความเป็นส่วนตัว</a>
 </footer>
 </body>
@@ -82,7 +82,7 @@ function jobs() {
   const listed = JOBS.flatMap(g => g[2]), open = Object.entries(D.CAREERS).filter(([k, c]) => k !== 'none' && !c.secret), secret = Object.values(D.CAREERS).filter(c => c.secret).length;
   const miss = open.filter(([k]) => !listed.some(j => j[0] === k)); if (miss.length) throw new Error('jobs page: write about ' + miss.map(m => m[0]).join(', '));
   const need = open.filter(([, c]) => c.need.length); if (need.length) throw new Error('jobs page says no diploma is needed, but: ' + need.map(m => m[0]).join(', '));
-  return page('jobs', { pic: 'market_r', title: `อาชีพทั้งหมดในเกม Lifetown ชีวิตนี้เลือกได้ · ${open.length} อาชีพ`, desc: `รวม ${open.length} อาชีพในเกมจำลองชีวิต Lifetown แต่ละงานทำอะไร สมัครที่ไหน เหมาะกับใคร พร้อมวิธีเลือกงานแรกและเพิ่มรายได้`,
+  return page('jobs', { pic: 'market_r', title: `อาชีพทั้งหมดในเกม Lifetown ชีวิตนี้ปั้นได้ · ${open.length} อาชีพ`, desc: `รวม ${open.length} อาชีพในเกมจำลองชีวิต Lifetown แต่ละงานทำอะไร สมัครที่ไหน เหมาะกับใคร พร้อมวิธีเลือกงานแรกและเพิ่มรายได้`,
     h1: 'อาชีพในเมือง', lead: `มี ${open.length} อาชีพให้สมัครได้ตั้งแต่วันแรก ไม่ต้องมีวุฒิ เปลี่ยนใจย้ายงานเมื่อไรก็ได้`, body: `
 <section>
   <h2>เลือกงานแรกยังไงดี</h2>
@@ -92,7 +92,7 @@ function jobs() {
     <li><b>ไม่ต้องสอบก่อนสมัคร</b> เดินไปคุยกับคนประจำที่ทำงานแล้วเริ่มได้เลย มีแค่ไรเดอร์ที่ต้องมีใบขับขี่</li>
     <li><b>ยิ่งทำยิ่งเก่ง</b> แต่ละอาชีพมีเลเวลของตัวเอง เลเวลสูงขึ้นได้เงินต่อครั้งมากขึ้น</li>
     <li><b>ไปเรียนเพิ่มได้</b> คาบเรียนที่มหาวิทยาลัยให้ประสบการณ์กับอาชีพที่ทำอยู่ ถ้ายังว่างงาน เมืองจะเก็บไว้ให้จนกว่าจะได้งานแรก</li>
-    <li><b>เข้ากะได้</b> ตำรวจ เชฟ ช่างซ่อมรถ และแพทย์ คุยกับหัวหน้างานแล้วกดเข้ากะ 3 นาที ลูกค้าจะเดินมาหาเอง ทำแต้มดีได้ถึงเกรด S</li>
+    <li><b>เข้ากะได้</b> ตำรวจ เชฟ ช่างซ่อมรถ และแพทย์ คุยกับหัวหน้างานแล้วกดเข้ากะ 90 วินาที ลูกค้าจะเดินมาหาเอง ทำแต้มดีได้ถึงเกรด S</li>
     <li><b>ทำต่อเนื่องได้โบนัส</b> ทำงานติดกันโดยไม่ทิ้งช่วงจะได้ค่าจ้างเพิ่ม</li>
   </ul>
 </section>

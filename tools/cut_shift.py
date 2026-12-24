@@ -1,4 +1,4 @@
-"""🕒 Work shifts: the scenes and things of public/shift*.js, cut from tools/sheets/shift/ (prompts: docs/design/shift_prompts.md).
+"""🕒 Work shifts: the scenes and things of public/shift*.js, cut from tools/sheets/shift/ (prompts: docs/design/shift_prompts*.md).
     python3 tools/cut_shift.py      -> public/assets/shift/<k>_bg.webp (1200x900), <k>.webp (a sheet of its things) + shift.json {name: [sheet, x, y, w, h]}   (then bump SFT_V in public/shift.js)
 Things stand on flat magenta, 4 columns x 3 rows, in the order of NAMES. Magenta mixed into an edge or into smoke is taken out again (what is left = the colour, how much = the see-through part).
 """
@@ -13,16 +13,35 @@ NAMES = {
     'chef': 'pan pot grill mortar chop plate bowl glass burner knife burnt salver',
     'mech': 'tyre batt oil bulb cool brake plug belt spanner jack wiper toolbox',
     'doctor': 'red yellow green clip steth thermo syrup pills drip bandage salt sleep',
+    'cashier': 'note20 note100 note500 coin10 coin5 scanner scale receipt pbag cbag coupon drawer',
+    'bartender': 'shaker tall stem mug ice lemon soda syrup mint milk fruit cocoa',
+    'teacher': 'desk note book books paper stampok stampno star comic plane game hbell',
+    'detective': 'ebus eshoe eumb erec ekey ewatch eglove ephone ecup ephoto epill emovie',
+    'rider': 'hole puddle crate barrier fbag fbox fcup fparc gate pole banana bush',
+    'rancher': 'dog0 dog1 dog2 dog3 sheep0 sheep1 sheep2 sheep3 wolf0 wolf1 wolf2 wolf3',
+    'photographer': 'pcat pup pdown pball bouquet gradcap cake phat duck pbell instant album',
+    'merchant': 'mwatch mvase mbowl mring mradio mlamp meleph mcam crack rust peel tape',
+    'undertaker': 'candle1 candle0 incense garland gshy ghungry gchild ggrump reddrink rice coffin bcat',
+    'courier': 'pbox pwide ptall pcrate proll price pvase pbowl pell pcool pgift pfrag',
+    'office': 'mug mugx tel telx doc folder pile chart cat chips mirror zmask',
+    'beggar': 'gtr khaen drums flute hat0 hat1 hat2 hat3 pup0 pup1 brolly gcoin',
+    'thug': 'arm0 arm1 fist palm puff sweat turnb dizzy chili balm champ thbell',
+    'templeboy': 'broom leaf0 leaf1 bodhi pile0 pile1 pile2 tbasket doga dogb hen tbell',
+    'monk': 'mcand0 mcand1 mcand2 mcand3 bowl mallet hbell2 ching lotus0 lotus1 lotus2 censer',
 }
+RUN = {'rancher'}   # rows of running frames: one frame for the whole row, so that nothing jumps
 os.makedirs(O, exist_ok=True)
 
-def cut(a):   # one cell -> its picture, magenta gone
+def cut(a, box=None):   # one cell -> its picture, magenta gone
     a = a.astype(float); r, g, b = a[..., 0], a[..., 1], a[..., 2]
     bg = np.median(np.concatenate([a[:6].reshape(-1, 3), a[-6:].reshape(-1, 3)]), axis=0); full = min(bg[0], bg[2]) - bg[1]
     al = 1 - np.clip((np.minimum(r, b) - g - 22) / (full - 60), 0, 1); al[al < .06] = 0; al[al > .97] = 1
     rgb = np.clip((a - (1 - al[..., None]) * bg) / np.maximum(al, .08)[..., None], 0, 255)
     p = np.dstack([rgb * al[..., None], al * 255]); solid = al > .3
-    ys, xs = np.where(solid.any(1))[0], np.where(solid.any(0))[0]; p = p[max(0, ys[0] - 2):ys[-1] + 3, max(0, xs[0] - 2):xs[-1] + 3]
+    ys, xs = np.where(solid.any(1))[0], np.where(solid.any(0))[0]
+    if box == 'ask': return ys[0], ys[-1], xs[0], xs[-1]
+    if box: ys, xs = box[:2], box[2:]
+    p = p[max(0, ys[0] - 2):ys[-1] + 3, max(0, xs[0] - 2):xs[-1] + 3]
     k = C / max(p.shape[:2]); w, h = round(p.shape[1] * k), round(p.shape[0] * k)
     q = np.dstack([np.asarray(Image.fromarray(p[..., i].astype(np.float32), 'F').resize((w, h), Image.BOX if k < .5 else Image.LANCZOS)) for i in range(4)])
     al = np.clip(q[..., 3], 0, 255); rgb = np.clip(q[..., :3] / np.maximum(al, 1)[..., None] * 255, 0, 255); al[al < 10] = 0
@@ -31,9 +50,13 @@ def cut(a):   # one cell -> its picture, magenta gone
 at = {}
 for k, names in NAMES.items():
     im = np.asarray(Image.open(f'{S}/shift_{k}{"" if k == "ui" else "_things"}.jpg').convert('RGB')); H, W = im.shape[0] // 3, im.shape[1] // 4
-    pics = [cut(im[i // 4 * H:i // 4 * H + H, i % 4 * W:i % 4 * W + W]) for i in range(12)]; sh = Image.new('RGBA', (4 * (C + 4), sum(max(p.height for p in pics[r * 4:r * 4 + 4]) + 4 for r in range(3)))); y = 0
+    cell = [im[i // 4 * H:i // 4 * H + H, i % 4 * W:i % 4 * W + W] for i in range(12)]; box = [None] * 12
+    if k in RUN: B = np.array([cut(c, 'ask') for c in cell]).reshape(3, 4, 4); box = [(int(b[:, 0].min()), int(b[:, 1].max()), int(b[:, 2].min()), int(b[:, 3].max())) for b in B for _ in range(4)]
+    pics = [cut(c, b) for c, b in zip(cell, box)]; sh = Image.new('RGBA', (4 * (C + 4), sum(max(p.height for p in pics[r * 4:r * 4 + 4]) + 4 for r in range(3)))); y = 0
     for r in range(3):
         row = pics[r * 4:r * 4 + 4]
+        if k == 'office' and r == 0:   # the steam over the coffee came out pink
+            q = np.asarray(row[0]).astype(float).copy(); m = (q[..., 2] > q[..., 1] + 12); q[m, :3] = q[m, :3].max(-1, keepdims=True); row[0] = Image.fromarray(q.astype(np.uint8), 'RGBA')
         for c, p in enumerate(row): sh.paste(p, (c * (C + 4), y)); at[names.split()[r * 4 + c]] = [k, c * (C + 4), y, p.width, p.height]
         y += max(p.height for p in row) + 4
     sh.save(f'{O}/{k}.webp', quality=86, alpha_quality=92, method=6); print(k, sh.size, os.path.getsize(f'{O}/{k}.webp') // 1024, 'KB')

@@ -1,6 +1,6 @@
 ---
 name: update
-description: Ship one game update for เมืองชีวิตนี้เลือกได้ cheaply — pull, find the exact spot with grep, edit, add a NEWS line, syntax-check, commit, push, reply in a few Thai lines. Use for every "แก้/เพิ่ม/ปรับ ..." request on this game.
+description: Ship one game update for เมืองชีวิตนี้ปั้นได้ cheaply — pull, find the exact spot with grep, edit, add a NEWS line, syntax-check, commit, push, reply in a few Thai lines. Use for every "แก้/เพิ่ม/ปรับ ..." request on this game.
 ---
 
 # Ship an update (token-saving routine)

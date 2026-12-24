@@ -29,6 +29,7 @@ function frame(t) {
   // the player (a fast car most of all) forward in one go; a phone that is slow all the time still moves at full speed
   mdtS += (dt - mdtS) * .2; const mdt = Math.min(dt, mdtS * 1.35 + .004);
   if (!G || !me) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#14181d'; ctx.fillRect(0, 0, cv.width, cv.height); return; }
+  if (RB || UTR) return;   // the race for the customer / the lantern cover the screen too
   if (RUN && !RUN.over && !document.getElementById('runWin')?.classList.contains('hidden')) return;   // the trash run covers the screen: don't draw the town under it (phones lagged)
   if (NS.on && NS.L && t - NS.from > 2500) return;   // 🎬 the opening covers it too (2.5 s of drawing first, and again from "how to play" on: the town is ready when it shows)
   if (msQ && ssFrame(t)) return;   // 🎬 so does a story scene with a picture (storyscene.js draws its own rain, fog, dust)

@@ -1,10 +1,10 @@
-// © Lifetown ชีวิตนี้เลือกได้ — lifetown.asia · สงวนลิขสิทธิ์ ห้ามคัดลอก ดัดแปลง หรือนำไปเผยแพร่ซ้ำโดยไม่ได้รับอนุญาต
+// © Lifetown ชีวิตนี้ปั้นได้ — lifetown.asia · สงวนลิขสิทธิ์ ห้ามคัดลอก ดัดแปลง หรือนำไปเผยแพร่ซ้ำโดยไม่ได้รับอนุญาต
 'use strict';
 const TOUCH_UI = matchMedia('(pointer: coarse)').matches;
 (() => {
 // 🔒 runs only on our own site: a copy on another domain shows where the real game is instead
 if (!/^(newlifetownth\.fly\.dev|(www\.)?lifetown\.asia|localhost|127\.0\.0\.1)$/.test(location.hostname)) {
-  document.body.innerHTML = '<div style="font:16px sans-serif;text-align:center;padding:40px 16px;color:#333;background:#fff8ec;min-height:100vh">เกมนี้เล่นได้ที่เว็บทางการเท่านั้น<br><br><a href="https://lifetown.asia" style="font-size:20px">lifetown.asia</a><br><br><small>© Lifetown ชีวิตนี้เลือกได้ · สงวนลิขสิทธิ์</small></div>';
+  document.body.innerHTML = '<div style="font:16px sans-serif;text-align:center;padding:40px 16px;color:#333;background:#fff8ec;min-height:100vh">เกมนี้เล่นได้ที่เว็บทางการเท่านั้น<br><br><a href="https://lifetown.asia" style="font-size:20px">lifetown.asia</a><br><br><small>© Lifetown ชีวิตนี้ปั้นได้ · สงวนลิขสิทธิ์</small></div>';
   return;
 }
 const $ = s => document.querySelector(s);
@@ -173,7 +173,7 @@ function paintSw() {
   }
   requestAnimationFrame(draw);
 })();
-const CH_V = 'b49', chSheets = {};
+const CH_V = 'b50', chSheets = {};
 //#part pchar.js
 // ---- glows drawn once into a bitmap and reused: a canvas blur (shadowBlur) every frame is one of the slowest things a phone can do
 const glowCache = new Map();
@@ -270,6 +270,7 @@ const blockedAt = (x, y) => { const r = G.radius; return yardLocked(x, y) || hou
 //#part petscook.js
 //#part trashrun.js
 //#part riders.js
+//#part photogame.js
 //#part missions.js
 //#part zombie.js
 //#part werewolf.js
@@ -366,6 +367,21 @@ const AV = 'v135';   // atlas version: bump after any atlas rebuild (the texture
 //#part shiftchef.js
 //#part shiftmech.js
 //#part shiftdoctor.js
+//#part shiftcashier.js
+//#part shiftbartender.js
+//#part shiftteacher.js
+//#part shiftdetective.js
+//#part shiftrider.js
+//#part shiftrancher.js
+//#part shiftphotographer.js
+//#part shiftmerchant.js
+//#part shiftundertaker.js
+//#part shiftcourier.js
+//#part shiftoffice.js
+//#part shiftbeggar.js
+//#part shiftthug.js
+//#part shifttempleboy.js
+//#part shiftmonk.js
 //#part rounds.js
 //#part hudpins.js
 //#part officegames.js
@@ -379,7 +395,7 @@ const AV = 'v135';   // atlas version: bump after any atlas rebuild (the texture
 //#part detnote.js
 //#part undertaker.js
 window.__ltCu = { send: o => send(o), ftool: k => FTOOL.set(myId, [k, performance.now()]), fishUp: id => (fishUp = { t0: performance.now(), id }), cast: () => me?.cast?.state || "", cu: () => CU, me: () => me, pl: id => P.get(id), catchPop: (item, first, kg, pb, daily) => catchPop({ item, first, kg, pb, daily }), pos: () => [...P.values()].map(p => [p.id, p.x, p.y, inMyDim(p) ? 1 : 0]) };   // 🧪 tools: culprit playtest
-window.__lt = { get sea() { return SEA; }, openMap: id => openMap(id), bindPanel: r => bindPanel(r), mini: m => miniOpen(m), rideGrid(keys, T = 56) {   // 🧪 tools/play.js: every ride × side-left / side-right / front / back on one canvas (to line riders up)
+window.__lt = { get sea() { return SEA; }, openMap: id => openMap(id), bindPanel: r => bindPanel(r), mini: m => miniOpen(m), get run() { return RUN; }, runGo: (s, k) => k ? { l: () => runMove(-1), r: () => runMove(1), u: runJump, d: runSlide }[k]() : runStart(s), rb: m => rbResult(m), rite: m => utRite(m), get riteNow() { return UTR; }, rideGrid(keys, T = 56) {   // 🧪 tools/play.js: every ride × side-left / side-right / front / back on one canvas (to line riders up)
     const cw = T * 4, ch = T * 3.6, c = document.createElement('canvas'); c.width = cw * 4; c.height = ch * keys.length; const g = c.getContext('2d');
     g.fillStyle = '#cfe3c4'; g.fillRect(0, 0, c.width, c.height);
     const me0 = { ...(P.get(myId) || {}), id: -1, g: me.gender, lk: me.look || {}, ps: 0, pt: 0, whlT: 0, pose: '' }, oc = ctx, ot = TS; ctx = g; TS = T;

@@ -1,6 +1,6 @@
 ---
 name: game-code-conventions
-description: House coding + rendering rules for เมืองชีวิตนี้เลือกได้ (canvas 2D drawing, tiles/camera, sprites/atlas, effects, client-server split, save fields, perf on phones). Read before writing new draw code, a new entity, an effect, or any client+server feature.
+description: House coding + rendering rules for เมืองชีวิตนี้ปั้นได้ (canvas 2D drawing, tiles/camera, sprites/atlas, effects, client-server split, save fields, perf on phones). Read before writing new draw code, a new entity, an effect, or any client+server feature.
 ---
 
 # Code + rendering conventions

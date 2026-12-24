@@ -1,6 +1,6 @@
 ---
 name: sprite
-description: Put a new sprite sheet (NPC, monster, pet, effect, animated prop) into เมืองชีวิตนี้เลือกได้ without making phones lag — small webp, right frame size, loaded only when needed, drawn straight from the sheet. Use when the user says "sprite", "สไปรท์", "sheet ใหม่", "ตัวละครเดินได้", "ใส่ภาพเคลื่อนไหว", "หนักเครื่อง", "รูปกินแรม". Outfits use skill `outfit` instead.
+description: Put a new sprite sheet (NPC, monster, pet, effect, animated prop) into เมืองชีวิตนี้ปั้นได้ without making phones lag — small webp, right frame size, loaded only when needed, drawn straight from the sheet. Use when the user says "sprite", "สไปรท์", "sheet ใหม่", "ตัวละครเดินได้", "ใส่ภาพเคลื่อนไหว", "หนักเครื่อง", "รูปกินแรม". Outfits use skill `outfit` instead.
 ---
 
 # Light sprite sheet

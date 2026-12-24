@@ -24,7 +24,7 @@ const NS_A = () => [
   { p: 3, x: .43, y: .55, m: 's', fx: 'bus', t: 'รถเมล์ที่น้องนั่งมาเสียหลักข้างทางหน้าเมือง โชคดีมากที่ปลอดภัย หมอบอกแค่ฟกช้ำนิดหน่อย' },
   { p: 4, x: .5, y: .42, m: 'h', fx: 'fog', t: 'ว่าแต่... น้องชื่ออะไรเหรอจ๊ะ? ส่องกระจกดูหน้าตาตัวเองหน่อยไหม?', go: 'ส่องกระจก ▶' }];
 const NS_B = () => [
-  { p: 5, x: .5, y: .45, m: 'n', big: 1, fx: 'town', t: `*${me?.name || ''}* ชื่อเพราะจัง! ยินดีต้อนรับสู่ Lifetown ชีวิตนี้เลือกได้ ใครหลงมาที่นี่ได้เริ่มชีวิตใหม่ทุกคน` },
+  { p: 5, x: .5, y: .45, m: 'n', big: 1, fx: 'town', t: `*${me?.name || ''}* ชื่อเพราะจัง! ยินดีต้อนรับสู่ Lifetown ชีวิตนี้ปั้นได้ ใครหลงมาที่นี่ได้เริ่มชีวิตใหม่ทุกคน` },
   { p: 6, x: .47, y: .6, z: 1.18, m: 'n', fx: 'bag', t: `น้องกระแทกหัว เลยจำอะไรไม่ค่อยได้ ไม่ต้องห่วงนะ ในกระเป๋ามีเงิน *${money(me?.money || 0)}* กับขนมปัง พอตั้งตัวได้` },
   { p: 7, x: .5, y: .52, m: 'a', fx: 'gate', t: 'เขาลือกันว่าใครเจอ*ที่ลับ 5 แห่ง*ในเมือง จะรู้ความจริงว่าตัวเองมาที่นี่ได้ยังไง...' }];
 const NS = { on: false, L: null, i: 0, typed: true, end: null, skip: null, tm: [], t0: 0, from: 0 };
@@ -96,7 +96,7 @@ function nsStart(s, st) {   // the picture is there: things that belong to the s
   const add = html => st.insertAdjacentHTML('beforeend', html);
   if (s.fx === 'wake') { add('<i class="lid t"></i><i class="lid d"></i>'); [350, 1550, 2750, 3950].forEach(ms => nsLater(() => FX.play('beep'), ms)); }
   if (s.fx === 'bus') { add('<i class="flash"></i>'); FX.play('bang'); }
-  if (s.fx === 'town') { add(`<img class="lg" src="assets/login/logo.webp" alt="Lifetown">` + nsN(12, i => `<i class="pet" style="left:${(i * 41) % 100}%;--i:${i}"></i>`)); if (G) nsLater(() => FX.play('chime'), 900); }
+  if (s.fx === 'town') { add(`<img class="lg" src="assets/login/logo.webp?v=7" alt="Lifetown">` + nsN(12, i => `<i class="pet" style="left:${(i * 41) % 100}%;--i:${i}"></i>`)); if (G) nsLater(() => FX.play('chime'), 900); }
   if (s.fx === 'bag') nsLater(() => FX.play('coin', true), 500);
   if (s.fx === 'fog') [0, 200, 600, 1500].forEach(ms => nsLater(() => { const g = st.querySelector('.fogMe')?.getContext('2d'); if (g && chImg) { g.clearRect(0, 0, 170, 252); drawCharTo(g, nsMe(), 85, 264, 2.5, 'front', 0); } }, ms));   // you, behind the steam: the maker's mirror shows the same, sharp
   if (s.fx === 'gate') nsLater(() => FX.play('pray'), 400);

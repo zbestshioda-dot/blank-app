@@ -324,7 +324,7 @@ function eggFx(m) {
     FX.burst(x, y - .6, m.scary ? '#c08bff' : m.isNew ? '#ffd34d' : '#9be7ff', m.isNew ? 30 : 16);
     FX.ring(x, y, m.scary ? '#ff4d6d' : '#ffe58a', 1000, 2.0);
     const rw = [m.gems ? `+💎${m.gems}` : '', m.cash ? `+${money(m.cash)}` : '', m.joy ? `😊+${m.joy}` : '', m.virtue ? `😇+${m.virtue}` : ''].filter(Boolean).join(' · ');
-    const hood = m.hood ? '<span class="hoodFace" style="margin:0 auto 6px"></span>' : '';
+    const hood = m.hood ? `<span class="hoodDark" style="display:block;margin:0 auto 6px;width:84px"><img src="${tcSrc('hooded', 'n')}" alt="" draggable="false" style="width:84px"></span>` : '';
     const rk = m.rank ? `<div style="margin:6px 0;padding:4px 8px;border-radius:8px;background:${m.rank <= 10 ? '#3a2208' : '#2a2238'};color:#ffd86b;font-weight:700;font-size:13px">${m.rank === 1 ? '🥇' : m.rank <= 10 ? '🌟' : '🥚'} คุณคือคนที่ #${m.rank} ของทั้งเมืองที่เจอความลับนี้!</div>` : '';
     pop(`${hood}${esc(m.ic || '🥚')} <b>${esc(m.title || 'อีสเตอร์เอ้ก!')}</b><br>${esc(m.text || '')}${rk}${rw ? `<div style="margin-top:6px"><b>${rw}</b></div>` : ''}<small>🥚 ค้นพบอีสเตอร์เอ้กแล้ว ${m.got || 0}/${m.total || 18}</small>`, [['✨ เยี่ยม!', 'good', () => { }]], 14000);
   } else if (m.k === 'legend') {
@@ -367,6 +367,10 @@ function talkToTown(o, resume = false) {
     const has = (me?.inv?.umbrella || 0) > 0;
     return dialog({ name: o.name, face: null, npc: o.id, lines: has ? ['ฝนตกหนักเลยนะ', 'อ้าว มีร่มแล้วนี่! ร่มลุงใช่ไหม สีสวยใช่ไหมล่ะ', 'ไม่เปียกไม่เป็นหวัด ลุงชัยดีใจ ☂️'] : ['ร่มจ้า ร่ม! ฝนมาแล้ว ลุงชัยก็มา! ☂️', 'ลุงขายร่มมาสามสิบปี ไม่เคยเปียกสักวัน... เพราะลุงมีร่มไง ฮ่าๆ', `คันละ ${money(o.umb)} ซื้อครั้งเดียวใช้ได้ตลอด`, 'เก็บไว้ในกระเป๋า ฝนตกตอนอยู่ข้างนอกจะกางให้เอง'],
       choices: [...['🔴 แดง', '🔵 น้ำเงิน', '🟡 เหลือง', '🟢 เขียว', '🟣 ม่วง', '🟠 ส้ม'].map((l, c) => has ? { label: `🎨 เปลี่ยนเป็น${l.slice(2)}${me.umbc === c ? ' ✓' : ''}`, cls: me.umbc === c ? 'primary' : '', fn: () => { send({ t: 'umbcol', c }); dialogClose(); } } : { label: `☂️ ร่ม${l} ${money(o.umb)}`, cls: 'primary', fn: () => { send({ t: 'umbbuy', c }); dialogClose(); } }), { label: '👋 ลาก่อน', fn: dialogClose }] });   // 🎨 pick the umbrella's colour (change it free later)
+  }
+  if (o.kl) {   // 🌊 the stranger from another town: one word and he is off (server/klun.js)
+    send({ t: 'npctalk', id: o.id }); const say = ['[s]เอ่อ... ขอโทษที ผมรีบ!', '[s]หา? คุณจำคนผิดแล้วละ!', '[n]ไว้วันหลังนะครับ ไปก่อน!'];
+    return dialog({ name: o.name, npc: o.id, instant: true, lines: [say[Math.floor(Math.random() * say.length)]], choices: [{ label: '👀 วิ่งหนีไปแล้ว!', cls: 'primary', fn: dialogClose }] });
   }
   if (!resume) send({ t: 'npctalk', id: o.id });
   const info = { label: '👤 ดูข้อมูล', fn: () => { dialogClose(); openPanel({ kind: 'player', pid: o.id }); } }, bye = { label: '👋 ลาก่อน', fn: dialogClose };
@@ -872,7 +876,7 @@ async function shareCard(o) {
     g.fillStyle = 'rgba(255,255,255,.07)'; for (const [x, w] of [[150, 130], [430, 70], [640, 190], [940, 90]]) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x + w, 0); g.lineTo(x + w * 1.5 - 260, 920); g.lineTo(x - 260, 920); g.fill(); }
     [[118, 420, 5], [170, 330, 3], [140, 760, 4], [905, 360, 4], [960, 450, 6], [930, 740, 5], [860, 820, 3], [240, 830, 3], [980, 610, 3]].forEach(([x, y, r]) => { const q = 6; g.fillStyle = 'rgba(214,244,255,.5)'; for (const [a, b, w, h] of [[-r + 1, -r, 2 * r - 2, 1], [-r + 1, r - 1, 2 * r - 2, 1], [-r, -r + 1, 1, 2 * r - 2], [r - 1, -r + 1, 1, 2 * r - 2]]) g.fillRect(x + a * q, y + b * q, w * q, h * q); g.fillStyle = 'rgba(255,255,255,.85)'; g.fillRect(x - (r - 2) * q, y - (r - 2) * q, q, q); });
   }
-  g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = "600 40px Kodchasan, 'Noto Sans Thai', sans-serif"; g.globalAlpha = .85; g.fillText('Lifetown ชีวิตนี้เลือกได้', 540, 106); g.globalAlpha = 1;
+  g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = "600 40px Kodchasan, 'Noto Sans Thai', sans-serif"; g.globalAlpha = .85; g.fillText('Lifetown ชีวิตนี้ปั้นได้', 540, 106); g.globalAlpha = 1;
   g.font = "700 78px Kodchasan, 'Noto Sans Thai', sans-serif"; g.lineWidth = 10; g.strokeStyle = 'rgba(0,0,0,.35)'; g.strokeText(T.title, 540, 210, 920); g.fillText(T.title, 540, 210, 920);
   g.font = "400 38px Kodchasan, 'Noto Sans Thai', sans-serif"; const sw = g.measureText(T.sub).width, sf = Math.min(1, 860 / sw); g.font = g.font.replace('38px', Math.floor(38 * sf) + 'px');   // a long line gets smaller letters, it stays inside the frame
   if (T.pill) { const w = sw * sf + 56; g.fillStyle = T.pill; g.beginPath(); g.roundRect(540 - w / 2, 236, w, 58, 29); g.fill(); } g.fillStyle = T.pill ? '#fff' : '#ffeec2'; g.fillText(T.sub, 540, 276 - (1 - sf) * 12, 900);
@@ -901,7 +905,7 @@ async function shareCard(o) {
 async function shareOpen() {
   const o = shareCur; if (!o) return;
   const c = await shareCard(o), url = c.toDataURL('image/png'), blob = await new Promise(r => c.toBlob(r, 'image/png')), T = shareText(o), link = shareLink();
-  const file = blob && new File([blob], 'lifetown.png', { type: 'image/png' }), text = `${T.title} ${T.sub} · มาเล่น Lifetown ชีวิตนี้เลือกได้ด้วยกัน`;
+  const file = blob && new File([blob], 'lifetown.png', { type: 'image/png' }), text = `${T.title} ${T.sub} · มาเล่น Lifetown ชีวิตนี้ปั้นได้ด้วยกัน`;
   const canFile = !!(file && navigator.canShare?.({ files: [file] }));
   document.querySelector('.shareBox')?.remove();
   const d = document.createElement('div'); d.className = 'shareBox';
@@ -1037,7 +1041,7 @@ function msHint(st) {
 // 🔮 14-Type Viral Personality Wrapped Card (9:16 PNG for IG Story / TikTok)
 const PERSONA_TYPES = {
   legend:   { icon: '🏆', title: 'ตำนานผู้พิทักษ์ Lifetown', tag: 'SECRET RARE · 1%', bg1: '#1e1b4b', bg2: '#78350f', acc: '#fbbf24', q1: 'คุณไม่ได้แค่ผ่านมาเล่น แต่กลายเป็นส่วนหนึ่งของหัวใจเมืองนี้ไปแล้ว', q2: 'ทุกความทรงจำและคู่หูข้างกายคือหลักฐานว่าคุณไม่เคยยอมแพ้', traits: ['#ตำนานเมือง', '#ใจแกร่ง', '#ผู้นำแสง'] },
-  newbie:   { icon: '🌱', title: 'นักเดินทางหน้าใหม่', tag: 'DAY 1 · ยินดีต้อนรับ', bg1: '#064e3b', bg2: '#0f766e', acc: '#34d399', q1: 'ก้าวแรกในเมืองที่ชีวิตเลือกได้ อาจยังงงๆ แต่เต็มไปด้วยความหวัง', q2: 'เรื่องราวดีๆ และมิตรภาพใหม่กำลังรอคุณอยู่ข้างหน้า', traits: ['#มือใหม่ไฟแรง', '#พร้อมเริ่มต้น', '#ชีวิตนี้เลือกได้'] },
+  newbie:   { icon: '🌱', title: 'นักเดินทางหน้าใหม่', tag: 'DAY 1 · ยินดีต้อนรับ', bg1: '#064e3b', bg2: '#0f766e', acc: '#34d399', q1: 'ก้าวแรกในเมืองที่ชีวิตเลือกได้ อาจยังงงๆ แต่เต็มไปด้วยความหวัง', q2: 'เรื่องราวดีๆ และมิตรภาพใหม่กำลังรอคุณอยู่ข้างหน้า', traits: ['#มือใหม่ไฟแรง', '#พร้อมเริ่มต้น', '#ชีวิตนี้ปั้นได้'] },
   dawn:     { icon: '🌅', title: 'ผู้โอบกอดรุ่งอรุณ', tag: 'สายจิตใจ · 8%', bg1: '#4c1d95', bg2: '#9a3412', acc: '#fb923c', q1: 'คุณรู้ดีว่าความเศร้าไม่ได้น่ากลัวเท่าการลืมคนที่เรารัก', q2: 'ต่อให้ร้องไห้เมื่อคืน เช้านี้คุณก็ยังลุกมายิ้มได้เสมอ', traits: ['#เติบโตจากน้ำตา', '#ใจอ่อนโยน', '#รุ่งอรุณ03:18'] },
   shadow:   { icon: '🕊️', title: 'ผู้แบกรับเงาเงียบๆ', tag: 'สายเสียสละ · 7%', bg1: '#0f172a', bg2: '#312e81', acc: '#a78bfa', q1: 'คุณคือคนที่ใจดีกับทุกคนบนโลก... ยกเว้นตัวเองเสมอ', q2: 'ชอบเก็บความเหนื่อยไว้คนเดียว ขอแค่เห็นคนรอบข้างยิ้มได้ก็พอ', traits: ['#ฮีโร่เงียบ', '#ใจดีเกินไป', '#กอดตัวเองบ้างนะ'] },
   clock317: { icon: '🌌', title: 'คนตื่นตีสามสิบเจ็ด', tag: 'สายลึก · 6%', bg1: '#09090b', bg2: '#3b0764', acc: '#c084fc', q1: 'ยิ่งดึกความคิดยิ่งดัง ชอบเดินคนเดียวเงียบๆ เพื่อฟังเสียงหัวใจตัวเอง', q2: 'เมืองนี้คือพื้นที่ปลอดภัยในคืนที่โลกข้างนอกใจร้ายเกินไป', traits: ['#นกฮูกตีสาม', '#คิดลึก', '#ความลับ03:17'] },
@@ -1113,7 +1117,7 @@ function drawPersonaCard(cv, m, pr, bgImg) {
   // 3. Top Brand + Rarity Pill + Clean Title (NO giant emoji!)
   c.textAlign = 'center';
   c.fillStyle = 'rgba(255,255,255,.85)'; c.font = '600 15px "Kodchasan","Noto Sans Thai",sans-serif';
-  c.fillText('✦  LIFETOWN · ชีวิตนี้เลือกได้  ✦', W / 2, 64);
+  c.fillText('✦  LIFETOWN · ชีวิตนี้ปั้นได้  ✦', W / 2, 64);
   c.fillStyle = 'rgba(0,0,0,.52)'; c.beginPath(); c.roundRect(W / 2 - 120, 82, 240, 32, 16); c.fill();
   c.strokeStyle = pr.acc; c.lineWidth = 1.4; c.stroke();
   c.fillStyle = pr.acc; c.font = '600 13px "Kodchasan","Noto Sans Thai",sans-serif';

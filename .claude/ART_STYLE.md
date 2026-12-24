@@ -1,4 +1,4 @@
-# Art style guide (เมืองชีวิตนี้เลือกได้)
+# Art style guide (เมืองชีวิตนี้ปั้นได้)
 
 Look: cozy top-down pixel art, warm and soft, chibi people (big head ≈ 40% of height), 1-px dark outline
 (dark brown for people/props, navy for ghosts/spirits), flat shading with 1 highlight + 1 shadow tone, no anti-aliasing,

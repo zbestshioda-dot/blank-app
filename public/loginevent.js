@@ -157,8 +157,8 @@ const FN = {
     } catch { window.prompt(window.LT_LANG === 'en' ? 'Copy link' : 'คัดลอกลิงก์', url); }
   },
   openInvite() { send({ t: 'refcode' }); openPanel({ kind: 'invite' }); },
-  refShare() { const R = window.__ref; if (!R) return; const url = inviteLink(R.code), text = `มาเล่น Lifetown ชีวิตนี้เลือกได้ด้วยกัน! ใช้โค้ด ${R.code} รับไข่สัตว์เลี้ยงฟรี 🥚`;
-    if (navigator.share) navigator.share({ title: 'Lifetown ชีวิตนี้เลือกได้', text, url }).catch(() => { }); else { try { navigator.clipboard.writeText(text + ' ' + url); toast('คัดลอกลิงก์แล้ว ส่งให้เพื่อนได้เลย', '📋'); } catch { prompt('คัดลอกลิงก์นี้', url); } } },
+  refShare() { const R = window.__ref; if (!R) return; const url = inviteLink(R.code), text = `มาเล่น Lifetown ชีวิตนี้ปั้นได้ด้วยกัน! ใช้โค้ด ${R.code} รับไข่สัตว์เลี้ยงฟรี 🥚`;
+    if (navigator.share) navigator.share({ title: 'Lifetown ชีวิตนี้ปั้นได้', text, url }).catch(() => { }); else { try { navigator.clipboard.writeText(text + ' ' + url); toast('คัดลอกลิงก์แล้ว ส่งให้เพื่อนได้เลย', '📋'); } catch { prompt('คัดลอกลิงก์นี้', url); } } },
   fbCopy(m) {
     const t = fbText(m.n), done = () => { try { localStorage.setItem('lt_fbpost', NEWS[0].v); } catch { } toast('คัดลอกแล้ว ไปวางในกลุ่มเฟสได้เลย', '📣'); };
     navigator.clipboard?.writeText(t).then(done, () => { const a = $('#fbTxt'); if (a) { a.select(); document.execCommand('copy'); } done(); }) || (() => { const a = $('#fbTxt'); a?.select(); document.execCommand('copy'); done(); })();

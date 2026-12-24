@@ -23,4 +23,13 @@ const buys = (x, OUTFITS, PETS, VEH = {}) => [
 ].filter(b => !won(x, b[0]));
 // 🌾 the farm map is gone: whoever still has a lot there in the save gets all of it back (the lot + every bed added, n = beds)
 const gardenBack = g => 2500 + [0, 0, 900, 1600, 2600, 4000].slice(0, g.n).reduce((x, y) => x + y, 0);
-module.exports = { refund, buys, gardenBack };
+// 🕒 24 Dec, the first hour of the work shifts: "buy a helper?" opened behind the window, so tapping again bought the next, dearer ones too.
+// Back = every 2nd / 3rd helper, except one the money log shows was bought on its own (first of a run: more than 90 s after the last one) or after the fix.
+// Helpers stay with the player. What was paid from the bank card is not in the log, so it counts as not wanted (in the player's favour).
+function shiftBack(a, UP, label, fix) {
+  const runs = [], ok = new Set(), sum = L => L.reduce((x, y) => x + y, 0);
+  for (const [t, d, what, , n = 1] of a.ledger || []) if (what === label && d < 0) { const r = runs[runs.length - 1]; if (r && t - r.t < 90e3 && t < fix) { r.t = t; r.d -= d; r.n += n; } else runs.push({ t, d: -d, n }); }
+  for (const r of runs) { const i = UP.findIndex((_, i) => i + r.n <= UP.length && sum(UP.slice(i, i + r.n)) === r.d); if (i >= 0) for (let j = 0; j < (r.t >= fix ? r.n : 1); j++) ok.add(i + j); }
+  return sum(Object.values(a.shift?.up || {}).flatMap(l => UP.slice(1, l).filter((_, i) => !ok.has(i + 1))));
+}
+module.exports = { refund, buys, gardenBack, shiftBack };

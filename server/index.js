@@ -1248,7 +1248,7 @@ const SANTA_END = Date.parse('2027-01-01T00:00:00+07:00');
 function santaGift(a) {
   if (a.santa || (a.created || 0) >= SANTA_END || !a.login || a.login === '__meta') return;
   a.santa = 1;
-  sysMail(a, `🎄 ถึง ${a.name} ชาวเมืองที่รัก\n\nขอบคุณจากใจที่เลือกมาใช้ชีวิตอยู่ในเมืองเล็กๆ แห่งนี้ ทุกก้าวที่คุณเดิน ทุกงานที่คุณทำ ทุกคำทักทายที่คุณมอบให้เพื่อนบ้าน คือสิ่งที่ทำให้เมืองนี้มีชีวิต\n\nปีนี้เมืองของเราเติบโตขึ้นได้ก็เพราะมีคุณอยู่ด้วย เราจึงขอมอบ ชุดซานต้า ชุดพิเศษที่มีเฉพาะชาวเมืองรุ่นแรกเท่านั้น เป็นของขวัญแทนคำขอบคุณ\n\nขอให้ปีใหม่นี้ของคุณเต็มไปด้วยรอยยิ้ม ความสุข และเรื่องดีๆ ทั้งในเมืองนี้และในชีวิตจริง แล้วมาสร้างความทรงจำด้วยกันต่อนะ ❤️\n\nสวัสดีปีใหม่ 2570 🎁\nด้วยรัก จากทีมงาน Lifetown ชีวิตนี้เลือกได้`, { outfit: 'santa' });
+  sysMail(a, `🎄 ถึง ${a.name} ชาวเมืองที่รัก\n\nขอบคุณจากใจที่เลือกมาใช้ชีวิตอยู่ในเมืองเล็กๆ แห่งนี้ ทุกก้าวที่คุณเดิน ทุกงานที่คุณทำ ทุกคำทักทายที่คุณมอบให้เพื่อนบ้าน คือสิ่งที่ทำให้เมืองนี้มีชีวิต\n\nปีนี้เมืองของเราเติบโตขึ้นได้ก็เพราะมีคุณอยู่ด้วย เราจึงขอมอบ ชุดซานต้า ชุดพิเศษที่มีเฉพาะชาวเมืองรุ่นแรกเท่านั้น เป็นของขวัญแทนคำขอบคุณ\n\nขอให้ปีใหม่นี้ของคุณเต็มไปด้วยรอยยิ้ม ความสุข และเรื่องดีๆ ทั้งในเมืองนี้และในชีวิตจริง แล้วมาสร้างความทรงจำด้วยกันต่อนะ ❤️\n\nสวัสดีปีใหม่ 2570 🎁\nด้วยรัก จากทีมงาน Lifetown ชีวิตนี้ปั้นได้`, { outfit: 'santa' });
 }
 function apologyGift(a) {
   if (a.apology1204 || a.guest || !a.login || a.login === '__meta') return;
@@ -1256,7 +1256,7 @@ function apologyGift(a) {
   a.apology1204 = 1;
   a.gems = (a.gems || 0) + 50;
   a.sd = true; dirty = true;
-  sysMail(a, `🙏 ขออภัยชาวเมือง ${a.name} จากใจจริง\n\nจากการอัพเดทระบบล่าสุดที่เกิดความผิดพลาด ทำให้ข้อมูลบางส่วนและร้านค้ามีปัญหาชั่วคราว ตอนนี้ทีมงานได้ตรวจสอบและแก้ไขระบบบันทึกข้อมูลทั้งหมดให้เสถียรเรียบร้อยแล้วครับ\n\nทางเมืองขอมอบ 💎 50 เพชร (เข้าบัญชีให้เรียบร้อยแล้ว · รับได้ครั้งเดียวต่อบัญชี) เพื่อเป็นการขอโทษและขอบคุณทุกคนที่อดทนรอและอยู่กับ Lifetown เสมอมานะครับ ❤️\n\n— ทีมงาน Lifetown ชีวิตนี้เลือกได้`);
+  sysMail(a, `🙏 ขออภัยชาวเมือง ${a.name} จากใจจริง\n\nจากการอัพเดทระบบล่าสุดที่เกิดความผิดพลาด ทำให้ข้อมูลบางส่วนและร้านค้ามีปัญหาชั่วคราว ตอนนี้ทีมงานได้ตรวจสอบและแก้ไขระบบบันทึกข้อมูลทั้งหมดให้เสถียรเรียบร้อยแล้วครับ\n\nทางเมืองขอมอบ 💎 50 เพชร (เข้าบัญชีให้เรียบร้อยแล้ว · รับได้ครั้งเดียวต่อบัญชี) เพื่อเป็นการขอโทษและขอบคุณทุกคนที่อดทนรอและอยู่กับ Lifetown เสมอมานะครับ ❤️\n\n— ทีมงาน Lifetown ชีวิตนี้ปั้นได้`);
   setTimeout(() => { if (a.ws) { markMe(a); toast(a, '💎 ขออภัยในความไม่สะดวกจากการอัพเดท! มอบชดเชย 💎50 เพชรเข้าบัญชีให้แล้วครับ', '🙏'); } }, 1800);
 }
 // a mystery egg: hatches into a pet you do not have yet (rarer ones less often)
@@ -1677,7 +1677,7 @@ function sponOp(a, m) {
   for (const o of online.values()) send(o, sponView(o));
 }
 // 🚌 bus 99 comes back: every evening at a random time (20:00–22:55 Thai time), but each player may ride once a week (key = the week) it waits at the memorial for 10 minutes; the town hears about it 10 minutes before
-const BUS99 = { x: 50, y: 63.5, mins: 10, warn: 10, gems: 10, seats: 12, fullGems: 100 };   // each ride: talk to one passenger you haven't met → their ticket (a.bus99 = seat numbers)
+const BUS99 = { x: 73, y: 76.9, mins: 10, warn: 10, gems: 10, seats: 12, fullGems: 100 };   // each ride: talk to one passenger you haven't met → their ticket (a.bus99 = seat numbers)
 function ghostWin(t = now()) {
   const bk = t + 7 * 3600e3, day = Math.floor(bk / 864e5), mon = day - ((day + 3) % 7);   // Monday (Thai) of this week
   let h = day * 2654435761 >>> 0; h = (h ^ (h >>> 13)) >>> 0; const mm = 20 * 60 + (h >>> 3) % 175;
@@ -3159,7 +3159,7 @@ function msat(a, id) {
 // what the market's buyers pay this player per unit for their own trade's goods (merchant goods, chef dishes): shown in the sell tab
 function tradePrices(a) {
   const kind = { merchant: 'goods', chef: 'meal' }[a.career]; if (!kind) return null;
-  const out = {}; for (const id in a.inv) if (a.inv[id] > 0 && D.ITEMS[id]?.kind === kind) out[id] = Math.round(npcBuyPrice(a, id, NPC_BUY) * msat(a, id)[0] * jobPay(a));
+  const out = {}; for (const id in a.inv) if (a.inv[id] > 0 && D.ITEMS[id]?.kind === kind) { const p = npcBuyPrice(a, id, NPC_BUY) * msat(a, id)[0]; out[id] = Math.round(kind === 'meal' ? p + CHEF.lvBonus(chefM(id), p, 1, jobPay(a)) : p * jobPay(a)); }   // (the same sum as a real sale)
   return out;
 }
 // ⚡ energy history for the admins (last hour, in memory): what used it and where it came back from
@@ -3318,7 +3318,7 @@ function npcBuyPrice(a, id, rate = FARM.npcRate(D.ITEMS[id], NPC_BUY)) {
   let b = 1;
   if (a.career === 'merchant' && it.kind === 'goods') rate = 0.74 + Math.min(0.08, 0.01 * (lvl(a, 'merchant') - 1));   // shops restock from merchants
   else if (a.career === 'merchant') b += 0.05;
-  if (a.career === 'chef' && it.kind === 'meal' && CHEF_COST[id]) return (CHEF_COST[id] + chefM(id)) * marketPrice(id) / it.base;   // restaurants pay chefs the ingredients (kitchen price) plus a fixed cook's fee, so every recipe pays about the same
+  if (a.career === 'chef' && it.kind === 'meal' && CHEF_COST[id]) return CHEF.worth(R_BY[id], CHEF_COST[id], it.base) * marketPrice(id) / it.base;   // restaurants pay chefs the ingredients (kitchen price) plus a fixed cook's fee, so every recipe pays about the same
   if (a.career === 'farmer' && it.kind === 'crop' && !it.ranch) b += 0.08;
   if (a.career === 'rancher' && it.ranch) b += 0.08;
   if (it.kind === 'fish') b += 0.01 * Math.min(8, fishLv(a) - 1);
@@ -3337,6 +3337,7 @@ const SAVE_KEYS = ['shift', 'fam', 'rf', 'brd', 'tour', 'nx', 'fxp', 'gc', 'wgs'
   // 💞 marriage, 🗝️ the treasure cave, 🏡 home likes, 🎣 fish records, weekly titles, work caps, 🍸 how drunk (these were never saved: lost on every restart)
   'hfree', 'bf', 'bids', 'vpaint', 'lbc',   // 📢 buy orders hold real money · 🏠 free-home refund done (must survive restarts or the refund repeats) · 🍳 food buffs
   'cook', 'ep', 's2', 's3', 'gwc', 'petBond', 'mlDay', 'hgd', 'hgw', 'hgBest', 'spouse', 'bond', 'divAt', 'ring', 'dg', 'dgc', 'dgBest', 'dgw', 'dgd', 'dgTorch', 'dgPot', 'dgCharm', 'dgKing', 'cpKing', 'homeKing', 'fcKing', 'richKing', 'hl', 'hlp', 'fishRec', 'wk', 'mgDay', 'mgPaid', 'jgNext', 'dk', 'virtue', 'jail', 'wantedT', 'arrPaid', 'vRel'];
+let shiftPaid = 0; const SHIFT_FIX = Date.parse('2026-12-24T09:59:00Z');   // ↩️ shift helpers bought twice: paid back once, saved in __meta
 let nextListing = 1, botCap = 6;   // AI townsfolk still in town (counts down to 0, saved)
 async function load() {
   const rows = await store.loadAll();
@@ -3344,7 +3345,7 @@ async function load() {
   vapidKeys = PUSH.init(meta?.vapid); if (!meta?.vapid && vapidKeys) gdirty();   // 🔔 push keys live with the town data (they must survive deploys)
   if (Array.isArray(meta?.onLog)) onLog = meta.onLog; if (meta?.useLog) useLog = meta.useLog; if (meta?.rsUndo) rsUndo = meta.rsUndo;
   if (Array.isArray(meta?.plazaStatues?.top)) plazaStatues = meta.plazaStatues;
-  if (meta?.xmasPush) xmasPush = meta.xmasPush; if (meta?.gachaOn) gachaOn = 1; if (meta?.brdFirst) brdFirst = meta.brdFirst; sealN = +meta?.sealN || 0;
+  if (meta?.xmasPush) xmasPush = meta.xmasPush; if (meta?.gachaOn) gachaOn = 1; if (meta?.shiftPaid) shiftPaid = 1; if (meta?.brdFirst) brdFirst = meta.brdFirst; sealN = +meta?.sealN || 0;
   clockSw = meta?.clockSw || D.clockSwitchAt(now()); D.setClockSwitch(clockSw); if (!meta?.clockSw) gdirty();   // 🌙 the 42-minute day starts at this dawn (kept forever)
   const gap = meta?.savedAt ? Math.max(0, now() - meta.savedAt) : 0;   // how long the server was down (deploy): police cases get that time back
   for (const r of rows) if (r && r.name) { const a = hydrate(r); if (a.dogq?.until) a.dogq.until += gap;
@@ -3366,8 +3367,15 @@ async function load() {
     a.houseSale = 0; a.houseRent = 0;
     byPhone.set(a.phone, a);
   }
+  if (!shiftPaid) {   // ↩️ once for the whole town (rule: refund.js shiftBack)
+    shiftPaid = 1; gdirty(); let n = 0, sum = 0;
+    for (const a of accounts.values()) { if (!a.shift?.up || a.shift.bk || !a.login || isAdmin(a)) continue; const back = RF.shiftBack(a, SHIFT.UP, LED_T.sh, SHIFT_FIX); a.shift = { ...a.shift, bk: 1 }; a.sd = true; if (!back) continue;
+      a.money += back; ledAdd(a, back, '↩️ คืนค่าของช่วยงานกะ'); n++; sum += back; sysMail(a, `🙏 ขอโทษนะ ตอนซื้อของช่วยงานในกะ หน้าต่างยืนยันไปโผล่ข้างหลัง เลยโดนหักเงินเกิน\n\nเมืองคืนเงินให้ ${money(back)} แล้ว ส่วนของที่ได้ไปใช้ต่อได้เลย`); }
+    console.log(`[shift refund] ${n} players, ${sum} LC`);
+  }
   let _mig = 0;
   for (const a of accounts.values()) {
+    if (a.shift && !a.shift.hf) { a.shift = SHIFT.half(a.shift); a.sd = true; }   // ⏱️ shifts are half as long now
     if (a.pic && a.pic.startsWith('data:image/')) { a.pic = saveUpload('av', a.pic); a.sd = true; _mig++; }
     if (a.spic && a.spic.startsWith('data:image/')) { a.spic = saveUpload('sp', a.spic); a.sd = true; _mig++; }
   }
@@ -3457,7 +3465,7 @@ function hydrate(r) {
 let saving = false;
 const recOf = a => Object.fromEntries(SAVE_KEYS.map(k => [k, a[k]]));
 function metaRec() {
-  return { login: '__meta', savedAt: now(), clockSw, gachaOn, brdFirst, sealN, rsUndo, vapid: vapidKeys, onLog, useLog, xmasPush, bugs, mods, botCap, ann: announceText, gangs: [...gangs.values()], gangsGone, dst, mayor, elect, ghosts, richWk, plazaStatues, ideas, ideaSeq, reviews, gameReviews, lotto, znDone, riftLastKey, wwDone, payOrders, paidSlips, fishRecs, fc, fcDay, tomeFirst, tomeAnn, eggCounts, auc, proj, coop, paperLogs, paperWho, paperAds, spon, nm, econLog };
+  return { login: '__meta', savedAt: now(), clockSw, gachaOn, shiftPaid, brdFirst, sealN, rsUndo, vapid: vapidKeys, onLog, useLog, xmasPush, bugs, mods, botCap, ann: announceText, gangs: [...gangs.values()], gangsGone, dst, mayor, elect, ghosts, richWk, plazaStatues, ideas, ideaSeq, reviews, gameReviews, lotto, znDone, riftLastKey, wwDone, payOrders, paidSlips, fishRecs, fc, fcDay, tomeFirst, tomeAnn, eggCounts, auc, proj, coop, paperLogs, paperWho, paperAds, spon, nm, econLog };
 }
 let loaded = false;   // nothing is ever saved until the players were read in (a failed boot must never write an empty town)
 async function save(force) {
@@ -4023,14 +4031,14 @@ function policeCarTake(a) {
 const JOB_TIPS = {
     office: 'เข้างาน 08:00 (สายได้ไม่เกิน 08:15) นั่งที่โต๊ะทำงานว่างตัวไหนก็ได้ ได้ค่าแรงตามชั่วโมงที่นั่ง เลิก 17:00',
     merchant: 'ประมูลสินค้าที่โรงประมูล เดาราคาแข่งกับคู่แข่ง ซื้อได้ต่ำกว่ามูลค่าจริง = กำไร',
-    doctor: 'คุยกับหมอแพรที่โรงพยาบาล กด เข้ากะ ตรวจคนไข้ 3 นาที · หรือไปที่ ICU ในโรงพยาบาล รับเคสฉุกเฉิน (กู้ชีพ ผ่าตัด ห้ามเลือด ฯลฯ ลงมือทำในห้องจริง) ได้ค่ารักษาทุกเคส + เดินไปที่เตียงคนไข้ วินิจฉัยจากอาการแล้วรักษา',
+    doctor: 'คุยกับหมอแพรที่โรงพยาบาล กด เข้ากะ ตรวจคนไข้ 90 วินาที · หรือไปที่ ICU ในโรงพยาบาล รับเคสฉุกเฉิน (กู้ชีพ ผ่าตัด ห้ามเลือด ฯลฯ ลงมือทำในห้องจริง) ได้ค่ารักษาทุกเคส + เดินไปที่เตียงคนไข้ วินิจฉัยจากอาการแล้วรักษา',
     monk: 'ตื่นเช้ามาออกบิณฑบาต (กดที่หน้าโบสถ์ช่วง 05:00–10:00) แล้วฉันเช้าก่อนเที่ยงนะ',
     bartender: 'ไปที่บาร์ชิลล์ราตรี (เปิดตลอดวัน) กดที่เคาน์เตอร์บาร์ แล้วเล่น "ผสมเครื่องดื่มตามออเดอร์" · ลูกค้าที่สั่งเครื่องดื่มตอนคุณอยู่ในบาร์จะทิปให้',
     cashier: 'ไปที่ร้านสะดวกซื้อสาขาไหนก็ได้ เปิดหน้าร้านแล้วกด "เข้ากะแคชเชียร์" คิดเงินทอนให้ลูกค้าให้ถูก · รับภารกิจกับพี่แนนในร้านสาขาถนนเหนือ',
-    chef: 'คุยกับเชฟหมีที่ครัวใหญ่ กด เข้ากะ ทำอาหารให้ลูกค้า 3 นาที · หรือซื้อวัตถุดิบที่ตู้กับข้าว แล้วทำอาหารตามสูตร ขายจานที่ทำได้ที่ตลาด (เชฟได้ราคาดีกว่า) · คุยกับเชฟหมีเพื่อรับภารกิจเชฟ',
+    chef: 'คุยกับเชฟหมีที่ครัวใหญ่ กด เข้ากะ ทำอาหารให้ลูกค้า 90 วินาที · หรือซื้อวัตถุดิบที่ตู้กับข้าว แล้วทำอาหารตามสูตร ขายจานที่ทำได้ที่ตลาด (เชฟได้ราคาดีกว่า) · คุยกับเชฟหมีเพื่อรับภารกิจเชฟ',
     rider: 'เปิดแอพไรเดอร์ในมือถือ 📱 รับออเดอร์ ไปรับอาหารที่ร้านอาหาร แล้วไปส่งลูกค้า',
-    police: 'คุยกับผู้กองเอกที่สถานีตำรวจ กด เข้ากะ เฝ้าด่านตรวจ 3 นาที · หรือรับเคสหมาหาย เคสตามจับโจร เล่นจับผิดภาพหาโจร และซ้อมยิงเป้า · ได้รถสายตรวจขับฟรี',
-    templeboy: 'คุยกับพี่ตุ๋ยหน้าประตูวัด รับภารกิจช่วยงานวัด หรือเล่นเกม 🧹 กวาดลานวัด ได้เงินทันที', undertaker: 'คุยกับลุงสัปหน้าประตูวัดเพื่อรับงานพิธี', mechanic: 'คุยกับช่างเปี๊ยกหน้าโชว์รูมรถ กด เข้ากะ ซ่อมรถให้ลูกค้า 3 นาที · หรือรับงานซ่อมรถทั่วเมือง หรือเล่นเกม 🛠️ ซ่อมรถด่วน ได้เงินทันที',
+    police: 'คุยกับผู้กองเอกที่สถานีตำรวจ กด เข้ากะ เฝ้าด่านตรวจ 90 วินาที · หรือรับเคสหมาหาย เคสตามจับโจร เล่นจับผิดภาพหาโจร และซ้อมยิงเป้า · ได้รถสายตรวจขับฟรี',
+    templeboy: 'คุยกับพี่ตุ๋ยหน้าประตูวัด รับภารกิจช่วยงานวัด หรือเล่นเกม 🧹 กวาดลานวัด ได้เงินทันที', undertaker: 'คุยกับลุงสัปหน้าประตูวัดเพื่อรับงานพิธี', mechanic: 'คุยกับช่างเปี๊ยกหน้าโชว์รูมรถ กด เข้ากะ ซ่อมรถให้ลูกค้า 90 วินาที · หรือรับงานซ่อมรถทั่วเมือง หรือเล่นเกม 🛠️ ซ่อมรถด่วน ได้เงินทันที',
     teacher: 'ไปที่มหาวิทยาลัย ยืนข้างโต๊ะคนที่กำลังนั่งเรียนแล้วกด "สอน" ได้ค่าสอนทันที · ไม่มีใครเรียนอยู่ก็เล่นเกม 📝 ตรวจการบ้าน ได้เงินทันที · รับภารกิจได้จากแอพงานในมือถือ',
     detective: 'คุยกับผู้กองเดชในหอสมุดเมือง รับคดีค้นหาของหายและไขปริศนา', thug: 'คุยกับเสี่ยเสือในตลาด รับงานนักเลง (ใจดีๆ นะ) หรือเล่นเกม 💪 งัดข้อ ได้เงินทันที', photographer: 'คุยกับพี่โฟกัสที่จัตุรัส รับงานถ่ายภาพ', courier: 'คุยกับพี่ด่วนหน้าคลังสินค้า รับพัสดุไปส่ง หรือเล่นเกม 📦 เรียงกล่อง ได้เงินทันที',
     beggar: 'กดปุ่ม 🥣 เพื่อนั่งขอทานตรงไหนก็ได้ ที่คนพลุกพล่านได้เงินบ่อยกว่า',
@@ -4320,6 +4328,7 @@ function legendRoll(a, c) {
 // their birthday). Each new level pays a reward once; at higher levels they greet you by name and say more.
 const FAM = require('./family');   // 💍 marriage with a townsperson + children (server/family.js)
 const BEF = require('./befriend');   // the rules: what a present is worth, how near, how long they wait (server/befriend.js)
+const KLUN = require('./klun.js');   // 🌊 the stranger from another town
 const folkOf = (a, id) => (a.folk || (a.folk = {}))[id] || (a.folk[id] = { p: 0, lv: 0 });
 const folkLv = p => BEF.level(D.FOLK_LV, p);
 const folkBday = def => BEF.birthday(def, D.dateAt(now()));
@@ -5277,7 +5286,7 @@ function act(a, m) {
       const own = a.career === 'merchant' && it.kind === 'goods' || a.career === 'chef' && it.kind === 'meal' ? msat(a, id) : null;   // a merchant's restock sales only press their own price, not everyone's
       for (let i = 0; i < q; i++) { if (own) { total += npcBuyPrice(a, id, rate) * own[0]; own[0] = Math.max(0.55, own[0] * 0.985); } else { total += npcBuyPrice(a, id, rate); market[id].mult = Math.max(0.4, market[id].mult * 0.985); } }
       addItem(a, id, -q);
-      if (a.career === 'chef' && it.kind === 'meal') total += (jobPay(a) - 1) * Math.min(total, chefM(id) * q);   // 5 ธ.ค.: the level bonus counts the cook's fee only, not the ingredients
+      if (a.career === 'chef' && it.kind === 'meal') total += CHEF.lvBonus(chefM(id), total, q, jobPay(a));   // 5 ธ.ค.: the level bonus counts the cook's fee only, not the ingredients
       else if ({ merchant: 'goods', farmer: 'crop' }[a.career] === it.kind && !it.ranch || a.career === 'rancher' && it.ranch) total *= jobPay(a) * (a.career === 'rancher' ? 1 + boost(a, 'rancher') : 1);   // your own trade's goods sell better the higher your job level
       const got = earn(a, total); quest(a, 'sell', q);
       if (it.kind === 'fish') NBM.mark(a, 'fishSale', now());
@@ -5393,7 +5402,7 @@ function act(a, m) {
     case 'library.read': {                 // 📚 the town library: read a book for a little happiness (once per 10 minutes)
       if (!cd(a, 'libread', 10 * 60e3, true)) return toast(a, 'เพิ่งอ่านจบไปเล่มหนึ่ง พักสายตาก่อน แล้วค่อยมายืมเล่มใหม่นะ', '📚', false);
       joy(a, 6); markMe(a);
-      return toast(a, `📖 อ่าน "${pick(['เชอร์ล็อก โฮมส์ ฉบับภาษาไทย', 'ตำนาน Lifetown ชีวิตนี้เลือกได้', 'คู่มือตกปลาฉบับน้าเล็ก', 'สูตรอาหารของเชฟหมี', 'นิทานก่อนนอน 100 เรื่อง', 'ปริศนาฆาตกรรมในหมู่บ้าน', 'ประวัติศาสตร์วัดประจำเมือง', 'บันทึกคดีผู้กองเดช'])}" จบแล้ว ใจฟูขึ้น สุข +6`, '📚');
+      return toast(a, `📖 อ่าน "${pick(['เชอร์ล็อก โฮมส์ ฉบับภาษาไทย', 'ตำนาน Lifetown ชีวิตนี้ปั้นได้', 'คู่มือตกปลาฉบับน้าเล็ก', 'สูตรอาหารของเชฟหมี', 'นิทานก่อนนอน 100 เรื่อง', 'ปริศนาฆาตกรรมในหมู่บ้าน', 'ประวัติศาสตร์วัดประจำเมือง', 'บันทึกคดีผู้กองเดช'])}" จบแล้ว ใจฟูขึ้น สุข +6`, '📚');
     }
     case 'school.ptest': return startTest(a, 'policeExam', s);
     case 'school.answer': case 'dealer.answer': {
@@ -6101,13 +6110,13 @@ function shiftEnd(a) {
   const t = now(), r = SHIFT.result(s, t), k = s.k, car = s.car;
   a.jgNext = { ...(a.jgNext || {}), ['sh_' + k]: t + SHIFT.CD * 1000 };
   const { rec, best, was } = SHIFT.record(a.shift, s, r.g, weekKey()), firstS = r.g === 'S' && a.shift?.g?.[k] !== 'S'; if (s.score > 0) a.shift = rec; a.sd = true;
-  let net = 0;
+  let net = 0; const xp0 = a.xp?.[car] || 0;
   if (r.pay > 0) {
-    net = earn(a, Math.round(r.pay * jobPay(a) / D.JOB_PAY_MUL * (1 + boost(a, car) || 1))); addXp(a, JX.misXp(car) * 2 * r.part, car); joy(a, r.g ? 6 : 1); quest(a, 'play');
-    if (r.g && r.part > .6) { quest(a, 'work'); quest(a, 'job_' + car, 2); stat(a, 'jobmis', 2); stat(a, 'missions', 2); }   // a shift takes as long as two missions
+    net = earn(a, Math.round(r.pay * jobPay(a) / D.JOB_PAY_MUL * (1 + boost(a, car) || 1))); addXp(a, JX.misXp(car) * r.part, car); joy(a, r.g ? 6 : 1); quest(a, 'play');
+    if (r.g && r.part > .6) { quest(a, 'work'); quest(a, 'job_' + car); stat(a, 'jobmis'); stat(a, 'missions'); }   // a shift takes as long as one mission
   }
   if (firstS && !isAdmin(a)) feed(`🏅 ${a.name} เข้ากะ${D.CAREERS[car].name}ได้เกรด S ครั้งแรก!`);
-  markMe(a); send(a, { t: 'sh', op: 'end', k, g: r.g, score: s.score, best: best ? 1 : 0, was, n: s.n, miss: s.miss, row: s.best, pay: net, next: a.jgNext['sh_' + k] });
+  markMe(a); send(a, { t: 'sh', op: 'end', k, g: r.g, score: s.score, best: best ? 1 : 0, was, n: s.n, miss: s.miss, row: s.best, pay: net, xp: Math.round(((a.xp?.[car] || 0) - xp0) * 10) / 10, next: a.jgNext['sh_' + k] });
 }
 function infoOf(a, o) {   // someone's public profile card, as seen by a
   const sh = showOf(o), ach = (sh.ach.length ? sh.ach : o.ach || []).map(id => D.ACHIEVEMENTS.find(x => x.id === id)).filter(x => x && !x.nt).sort((x, y) => y.r - x.r).slice(0, 3);
@@ -6309,16 +6318,16 @@ function rivalTick(a, t) {
     if (a.energy < 4 * D.ENERGY_MUL) { a.rival = null; markMe(a); return toast(a, `ทันตัว${r.name}แล้ว แต่หมดแรงจะแข่ง (ต้องมีพลังงาน ⚡) — มันแย่งลูกค้าไปแล้ว`, '😵', false); }
     spend(a, 4);
     const bike = a.ride && D.VEHICLES[a.ride] ? 3 : 0;
-    a.rb = { foe: { ...rbStats(r.lv), name: r.name }, me: { ...rbStats(lvl(a), bike), name: a.name, drinks: 2 }, cust: r.cust, turn: 0 };
+    a.rb = { foe: { ...RB.foe(r.lv), name: r.name }, me: { ...rbStats(lvl(a), bike), name: a.name, drinks: 2 }, cust: r.cust, turn: 0 }; a.rb.tell = RB.tell(a.rb);
     a.rival = null; markMe(a); send(a, { t: 'rb', start: 1, st: rbView(a) });
   }
 }
-const rbView = a => a.rb && { foe: a.rb.foe, me: a.rb.me, cust: a.rb.cust };
+const rbView = a => a.rb && { foe: a.rb.foe, me: a.rb.me, cust: a.rb.cust, tell: a.rb.tell };
 function rbAct(a, m) {
   const b = a.rb; if (!b) return;
   const me = b.me, foe = b.foe;
   if (m.mv === 'run') { a.rb = null; joy(a, -2); markMe(a); return send(a, { t: 'rb', end: 'run', ev: [{ who: 'me', text: `${me.name} ยอมถอย... ${foe.name} แย่งลูกค้าไปได้` }] }); }
-  const { ev, end } = RB.round(b, m.mv);
+  const { ev, end } = RB.round(b, m.mv, Math.random, m.q);
   if (end) {
     const won = end === 'win'; a.rb = null;
     if (won) {
@@ -6671,7 +6680,7 @@ function utView(a) {
     ch: !night && u.day ? u.day.ch.map(h => ({ k: h.k, x: h.x, y: h.y, done: h.done })) : [],
     f: night && u.lamp && u.night ? u.night.f.map(q => ({ id: q.id, x: q.x, y: q.y, got: q.got })) : [],
     s: night && u.lamp && u.night ? u.night.s.map(q => ({ x: q.x, y: q.y, name: q.name, rare: q.rare, gone: q.gone })) : [],
-    q: q ? { k: q.k, item: q.item || '', st: q.st || '', ask: q.ask, stage: q.stage, si: q.si, name: q.name, monk: q.monkN || '' } : null };
+    q: q ? { k: q.k, item: q.item || '', st: q.st || '', ask: q.ask, stage: q.stage, si: q.si, name: q.name, monk: q.monkN || '', ...(q.k === 'find' ? { x: q.x, y: q.y, thing: q.thing, icon: q.icon } : {}) } : null };
 }
 const utNear = (a, x, y, r) => { const c = utC(); return areaId(a) === 'temple' && Math.hypot(a.x - (c.x + x), a.y - (c.y + y)) <= r; };
 function utAct(a, m) {
@@ -6704,29 +6713,33 @@ function utAct(a, m) {
   if (m.op === 'talk') {
     const i = +m.i, sp = u.night.s[i]; if (!sp || sp.gone || !utNear(a, sp.x, sp.y, 2.4)) return;
     if (q && q.si !== i) return send(a, { t: 'utsay', name: sp.name, say: 'ดูเหมือนคุณกำลังช่วยดวงวิญญาณดวงอื่นอยู่นะ... ไว้ค่อยมาคุยกันใหม่' });
-    if (!q) { u.q = { ...UT.request(), si: i, name: sp.name }; markMe(a); return send(a, { t: 'utsay', name: sp.name, say: u.q.ask }); }
+    if (!q) { u.q = { ...UT.request(sp, [...u.night.f.filter(f => !f.got), ...u.night.s]), si: i, name: sp.name }; markMe(a); return send(a, { t: 'utsay', name: sp.name, say: u.q.ask }); }
     if (q.stage === 'go' && q.k === 'bring') {
       if (!(a.inv[q.item] > 0)) return send(a, { t: 'utsay', name: sp.name, say: `${q.ask} (ยังไม่มี${D.ITEMS[q.item].name}ในกระเป๋า)` });
       addItem(a, q.item, -1); q.stage = 'ready'; markMe(a); sendRoster();
     }
-    if (q.stage === 'ready') return send(a, { t: 'utrite', name: sp.name, rare: sp.rare });
+    if (q.stage === 'ready') { a.utRise = t; return send(a, { t: 'utrite', name: sp.name, rare: sp.rare, mem: UT.memOf(q), bye: q.bye, ms: UT.RISE_MS, n: UT.STARS, gs: i }); }
     return send(a, { t: 'utsay', name: sp.name, say: q.ask });
   }
   if (m.op === 'tell') {
     const st = q && q.k === 'tell' && q.stage === 'go' && ST[q.st]; if (!st || areaId(a) !== st.area || dist(a, st) > 4) return;
     q.stage = 'ready'; markMe(a); sendRoster(); return toast(a, `${q.say} · กลับไปบอก${q.name}ที่ลานสุสาน`, '💌');
   }
-  if (m.op === 'release') {
+  if (m.op === 'find') {   // the lost thing: close enough with the lantern on
+    if (!q || q.k !== 'find' || q.stage !== 'go' || !utNear(a, q.x, q.y, UT.FIND_R + .7)) return;
+    q.stage = 'ready'; FX0(a, 'pick'); markMe(a); sendRoster(); return toast(a, `${q.icon} เจอ${q.thing}แล้ว · เอากลับไปให้${q.name}`, q.icon);
+  }
+  if (m.op === 'rise') {
     const sp = q && q.stage === 'ready' && u.night.s[q.si]; if (!sp || !utNear(a, sp.x, sp.y, 3)) return;
-    if (!UT.released(+m.p)) return toast(a, (+m.p) > UT.GOLD[1] ? '🔥 ร้อนไปนิด โคมยังไม่ลอย ลองใหม่อีกที' : '🕯️ โคมยังอุ่นไม่พอ ลองค้างนานอีกหน่อย', '🏮', false);
+    if (!a.utRise || t - a.utRise < UT.RISE_MS * .9) return; a.utRise = 0; const light = UT.rise(m.stars, m.mem);
     const mk = q.monk && [...online.values()].find(x => x.id === q.monk), coop = !!(mk && mk.career === 'monk' && utNear(mk, sp.x, sp.y, UT.COOP_R));
-    const R = UT.reward(lvl(a), sp.rare, coop), pay = Math.round(R.money * jobPay(a));
+    const R = UT.reward(lvl(a), sp.rare, coop, light), pay = Math.round(R.money * jobPay(a));
     sp.gone = 1; u.q = null; u.n++; UT.addPeace(u, R.peace); earn(a, pay); addXp(a, R.xp); if (R.drop) addItem(a, R.drop, 1);
     stat(a, 'missions'); joy(a, 6); markMe(a); sendRoster();
     if (coop) { const M = UT.monkReward(UT.COOP); earn(mk, M.money); addVirtue(mk, M.virtue); markMe(mk); toast(mk, `🙏 ร่วมส่งวิญญาณ${sp.name}สำเร็จ · ปัจจัยบำรุงวัด ${money(M.money)} · ความดี +${M.virtue}`, '🙏'); }
     send(a, { t: 'utbye', name: sp.name, x: utC().x + sp.x, y: utC().y + sp.y, say: q.bye, rare: sp.rare });
     if (sp.rare) feed(`🏮 ${a.name} ส่งดวงวิญญาณหายาก${sp.name}ขึ้นฟ้าได้สำเร็จ`);
-    return toast(a, `🏮 ส่ง${sp.name}ขึ้นฟ้าแล้ว · ${money(pay)} · EXP +${R.xp}${coop ? ' (พระร่วมพิธี ×1.5)' : ''}${R.drop ? ` · ได้${D.ITEMS[R.drop].name}!` : ''}`, '🏮');
+    return toast(a, `🏮 ส่ง${sp.name}ขึ้นฟ้าแล้ว · ${money(pay)} · EXP +${R.xp}${light >= .1 ? ` · แสงนำทาง +${Math.round(light * 30)}%` : ''}${coop ? ' (พระร่วมพิธี ×1.5)' : ''}${R.drop ? ` · ได้${D.ITEMS[R.drop].name}!` : ''}`, '🏮');
   }
 }
 function utCraft(a, id) {   // 🧿 night charms (any time, from the notebook)
@@ -6824,11 +6837,11 @@ function photoAct(a, m) {
     if (a.phShot?.hire) return toast(a, 'ถ่ายรูปให้ผู้จ้างให้เสร็จก่อน', '📸', false);
     if (!cd(a, 'phshot', 1500) || !spend(a, PHOTO.SHOT_E)) return;
     const sp = PHOTO.spec(x.subj, x.id); a.phShot = { id: x.id, sp, t0: t };
-    return send(a, { t: 'mini', ...sp, icon: '📸', hint: 'กดชัตเตอร์ตอนตัวแบบอยู่กลางกรอบ 3 ครั้ง', label: x.name, own: 1 });
+    return send(a, { t: 'mini', ...sp, icon: '📸', hint: PHOTO.HINT, label: x.name, own: 1 });
   }
   if (m.op === 'snap') {
     const g = a.phShot; if (!g) return; a.phShot = null;
-    const st = PHOTO.stars(PHOTO.judge(g.sp, m.taps, t - g.t0));
+    const st = PHOTO.stars(PHOTO.judge(g.sp, m.taps, t - g.t0, m.call));
     if (g.hire) {   // 🤝 a hired portrait: the fee (held since accept) goes to the photographer, or back on a miss
       const c = [...accounts.values()].find(o => o.id === g.hire.from);
       if (!st) { if (c) { credit(c, g.hire.fee); toast(c, `📷 ${a.name} ถ่ายเบลอ คืนเงิน ${money(g.hire.fee)} แล้ว`, '📸', false); } return toast(a, '📷 ภาพเบลอ! คืนเงินให้ผู้จ้างแล้ว', '📸', false); }
@@ -6860,7 +6873,7 @@ function photoAct(a, m) {
     const sp = PHOTO.spec('couple', null); a.phShot = { hire: { from: c.id, fee: q.fee, name: c.name }, sp, t0: t };
     const job = a.phShot; setTimeout(() => { if (a.phShot !== job) return; a.phShot = null; credit(c, q.fee); toast(c, `📷 ${a.name} ไม่ได้ถ่าย คืนเงิน ${money(q.fee)} แล้ว`, '📸', false); }, PHOTO.HIRE_MS).unref?.();   // never shot: the fee goes back
     toast(c, `📸 ${a.name} รับงานแล้ว กำลังถ่ายรูปให้คุณ... ยิ้ม!`, '📸');
-    return send(a, { t: 'mini', ...sp, icon: '📸', hint: 'กดชัตเตอร์ตอนผู้จ้างอยู่กลางกรอบ 3 ครั้ง', label: `ถ่ายรูป ${c.name}`, own: 1 });
+    return send(a, { t: 'mini', ...sp, icon: '📸', hint: PHOTO.HINT, label: `ถ่ายรูป ${c.name}`, own: 1 });
   }
 }
 function misAct(a, m) {
@@ -7574,14 +7587,14 @@ const WORKERS = [
 // the restaurant waiter (always there), and police patrols for the farm and the housing estate too
 const areaPts = id => walkableIn(id).map(p => [p[0] + .5, p[1] + .5]);
 WORKERS.push(
-  { career: 'waiter', name: 'น้องฝน (เด็กเสิร์ฟ)', area: 'r_restaurant', always: true, desc: 'เด็กเสิร์ฟร้านอาหาร เดินเสิร์ฟอาหารและเก็บโต๊ะทั้งวัน', look: { hair: 'black', shirt: 'white', pants: 'black' }, pts: () => areaPts('r_restaurant'), stay: () => rnd(1.5, 4), speed: 1.7 },
+  { career: 'waiter', g: 'f', name: 'น้องฝน (เด็กเสิร์ฟ)', area: 'r_restaurant', always: true, desc: 'เด็กเสิร์ฟร้านอาหาร เดินเสิร์ฟอาหารและเก็บโต๊ะทั้งวัน', look: { hair: 'black', shirt: 'white', pants: 'black' }, pts: () => areaPts('r_restaurant'), stay: () => rnd(1.5, 4), speed: 1.7 },
   { career: 'police', name: 'จ่าแดง (สายตรวจ)', area: 'town', always: true, cop: true, pts: () => areaPts('town').filter(() => Math.random() < .05), stay: () => rnd(4, 10), speed: 1.6 },
   { career: 'police', name: 'จ่าต้น (สายตรวจหมู่บ้าน)', area: 'housing', always: true, cop: true, pts: () => areaPts('housing').filter(() => Math.random() < .08), stay: () => rnd(5, 12), speed: 1.6 },
 );
 WORKERS.forEach((w, i) => {
   const [x, y] = pick(w.pts().length ? w.pts() : walkableIn(w.area).map(p => [p[0] + .5, p[1] + .5]));
   npcs.push({ id: -(100 + i), worker: w, name: w.name, c: w.career, area: w.area, x, y, f: 6, path: [], wait: rnd(0, 3), on: false,
-    g: i % 3 ? 'm' : 'f', look: { ...randLook(), ...(w.look || {}) }, speed: w.speed || 1.3, pose: null,
+    g: w.g || 'm', look: { ...randLook(), ...(w.look || {}) }, speed: w.speed || 1.3, pose: null,
     next: () => { const p = w.pts(); return p.length ? pick(p) : null; }, stay: w.stay });
 });
 const workerOn = n => !!n.worker && (n.worker.always || ![...online.values()].some(a => a.career === n.worker.career && !a.down));
@@ -7612,6 +7625,29 @@ function umbTick() {
     feed('☂️ ลุงชัยถือร่มเดินมาขายที่จัตุรัสแล้ว! ฝนตกแบบนี้ซื้อร่มไว้สักคันไหม');
   } else if (n && !ev('rain') && !n.path.length && Math.hypot(n.x - UMB.from[0], n.y - UMB.from[1]) < .4) { npcs.splice(npcs.indexOf(n), 1); npcRosterDirty = true; }
 }
+// 🌊 พี่คลื่น from another town (rules: server/klun.js): strolls about, drops in at the bar, runs off when spoken to
+{
+  const spots = D.STATIONS.filter(s => s.area === 'town' && /^(door|seat|pier|square)$/.test(s.type) && s.house === undefined).map(s => [Math.floor(s.x) + .5, Math.floor(s.y + (s.type === 'door' ? .6 : 0)) + .5]).filter(([x, y]) => !D.blocked(x, y));
+  const [x, y] = pick(spots), bar = ST.door_bar;
+  npcs.push({ id: -960, kl: 1, name: 'พี่คลื่น', of: 'klun', area: 'town', x, y, f: 6, path: [], wait: 1, g: 'm', look: { hair: 'black', shirt: 'white', pants: 'gray' }, speed: KLUN.WALK, stay: () => rnd(3, 9), spots,
+    next() {
+      if (this.runOut) { const o = this.runOut; this.runOut = null; return KLUN.flee(spots, [this.x, this.y], o); }   // out of the bar: runs on, away from its door
+      this.speed = KLUN.WALK; const k = KLUN.next(this.inside, this.inside?.left);
+      if (k === 'stay') { this.inside.left--; const w = walkableIn(this.area); return w.length ? pick(w).map(v => v + .5) : null; }
+      if (k === 'out') { this.leaving = true; const e = this.inside.room.exit; return [e.x, e.y]; }
+      if (k === 'bar' && bar) { this.goingIn = bar; return [bar.x, bar.y]; }
+      return pick(spots);
+    } });
+}
+function klunRun(n, a) {   // someone spoke to him: a word, and he is gone (out of the bar first)
+  if (n.runT > now() || areaId(a) !== n.area || dist(a, n) > 5) return;
+  n.runT = now() + 2500; n.hold = 0; n.wait = 0; n.speed = KLUN.RUN; n.goingIn = null; n.leaving = false;
+  const goal = n.inside ? [n.inside.room.exit.x, n.inside.room.exit.y] : KLUN.flee(n.spots, [n.x, n.y], [a.x, a.y]);
+  if (n.inside) n.leaving = true;
+  n.path = goal && routeTo(n, goal, n.area) || []; if (!n.path.length) n.leaving = false;
+  const msg = { t: 'chat', id: n.id, name: n.name, text: pick(KLUN.SAY), ts: now(), npc: 1 };
+  for (const o of online.values()) if (o !== a && areaId(o) === n.area && dist(o, n) <= 14) send(o, msg);   // (whoever spoke to him sees his face and his word in a window)
+}
 function npcTick(dt, ps) {
   umbTick();
   for (const n of npcs) {
@@ -7626,7 +7662,7 @@ function npcTick(dt, ps) {
     if (!n.path.length) {
       if (n.pose) { n.pose = null; npcRosterDirty = true; }
       const goal = n.next(); n.path = goal ? routeTo(n, goal, n.area) || [] : [];
-      if (!n.path.length && (n.folk || n.bot)) { n.goingIn = null; if (n.leaving) folkArrive(n); else if (n.bot && goal) n.bot.plan.shift(); }   // could not reach the door: give up (or just step outside)
+      if (!n.path.length && (n.folk || n.bot || n.kl)) { n.goingIn = null; if (n.leaving) folkArrive(n); else if (n.bot && goal) n.bot.plan.shift(); }   // could not reach the door: give up (or just step outside)
       n.wait = n.path.length ? 0 : 2; if (!n.path.length) continue;
     }
     if (n.zb && n.path.length > 1 && n.smooth !== n.path.length) {   // 🧟 cut the tile-by-tile zigzag into straight runs: a fast runner kept flipping left/right (looked like spinning)
@@ -7637,7 +7673,7 @@ function npcTick(dt, ps) {
     const [tx, ty] = n.path[0], dx = tx - n.x, dy = ty - n.y, d = Math.hypot(dx, dy), st = n.speed * dt;
     if (d <= st) {
       n.x = tx; n.y = ty; n.path.shift();
-      if (!n.path.length && (n.folk || n.bot) && folkArrive(n)) { ps.push([n.id, +n.x.toFixed(2), +n.y.toFixed(2), n.f]); continue; }
+      if (!n.path.length && (n.folk || n.bot || n.kl) && folkArrive(n)) { if (n.kl) { if (n.inside) n.inside.left = Math.floor(rnd(5, 11)); else if (n.speed === KLUN.RUN) { n.runOut = [n.x, n.y - 1]; n.wait = 0; } } ps.push([n.id, +n.x.toFixed(2), +n.y.toFixed(2), n.f]); continue; }
       if (!n.path.length && !n.chase) { n.wait = n.stay(); const pose = n.worker?.pose?.(); if (pose) { n.pose = pose; n.f = 6; npcRosterDirty = true; } }
     } else { n.x += dx / d * st; n.y += dy / d * st; }
     if (d > 0.01) n.f = Math.round(((Math.atan2(dy, dx) + Math.PI) / (Math.PI / 4))) % 8;
@@ -7652,8 +7688,8 @@ function npcTick(dt, ps) {
 }
 const npcVisible = n => (!n.worker || n.on) && !n.away;
 const npcInfo = n => (n.look && !n.zb && !n.hg && !n.wwm && NLOOK.vary(n.look, n.id + (n.name || ''), n.g, n.name), npcInfo0(n));   // 🧑 every NPC its own hair / face / skin (server/npclook.js)
-const npcInfo0 = n => n.bot ? botPub(n) : n.wwm ? ({ id: n.id, npc: 1, wwm: 1, name: n.name, c: 'none', lv: 1, dz: [], pose: null, x: n.x, y: n.y, f: n.f, title: '' }) : n.hg ? ({ id: n.id, npc: 1, hg: n.hg, name: n.name, c: 'none', lv: 1, dz: [], pose: null, x: n.x, y: n.y, f: n.f, title: '' }) : n.zb ? ({ id: n.id, npc: 1, zb: n.zb, name: n.name, c: 'none', lv: 1, dz: [], pose: null, x: n.x, y: n.y, f: n.f, title: '' }) : ({ id: n.id, npc: 1, ...(n.umb ? { um: 1, umb: UMB.price } : {}), name: n.name, c: n.c || 'none', lv: 1, dz: [], pose: n.pose || null, g: n.g, lk: n.look, face: n.face, x: n.x, y: n.y, f: n.f, title: '',
-  of: n.c && D.CAREERS[n.c] ? n.c : '', wk: n.worker ? 1 : 0, desc: n.worker?.desc || '', ...(n.fid ? { fid: n.fid } : {}) });
+const npcInfo0 = n => n.bot ? botPub(n) : n.wwm ? ({ id: n.id, npc: 1, wwm: 1, name: n.name, c: 'none', lv: 1, dz: [], pose: null, x: n.x, y: n.y, f: n.f, title: '' }) : n.hg ? ({ id: n.id, npc: 1, hg: n.hg, name: n.name, c: 'none', lv: 1, dz: [], pose: null, x: n.x, y: n.y, f: n.f, title: '' }) : n.zb ? ({ id: n.id, npc: 1, zb: n.zb, name: n.name, c: 'none', lv: 1, dz: [], pose: null, x: n.x, y: n.y, f: n.f, title: '' }) : ({ id: n.id, npc: 1, ...(n.umb ? { um: 1, umb: UMB.price } : {}), ...(n.kl ? { kl: 1 } : {}), name: n.name, c: n.c || 'none', lv: 1, dz: [], pose: n.pose || null, g: n.g, lk: n.look, face: n.face, x: n.x, y: n.y, f: n.f, title: '',
+  of: n.of || (n.c && D.CAREERS[n.c] ? n.c : ''), wk: n.worker ? 1 : 0, desc: n.worker?.desc || '', ...(n.fid ? { fid: n.fid } : {}) });
 // what you are wearing: a reward outfit you picked, else your job's clothes (unless hidden)
 function showOf(a) { return SHOW.view(a, outfitOf(a)); }   // what the profile shows off (nothing picked: what is in use now)
 function outfitOf(a) {
@@ -8469,7 +8505,7 @@ function onMessage0(ws, raw) {
         if (g.length) toast(a, 'ได้ ' + g.map(([k, q]) => `${D.ITEMS[k].icon}${D.ITEMS[k].name} x${q}`).join(' ') + (g.some(([k]) => k.startsWith('or_')) ? ' · ถลุงที่ 🔨 โรงช่าง' : ''), '⛏️'); }
       markMe(a); return;
     }
-    case 'npctalk': { const n = npcs.find(x => x.id === m.id); if (n) { BEF.wait(n, a, now()); eggMayor(a, n); if (n.fid) folkTalk(a, n); } return; }
+    case 'npctalk': { const n = npcs.find(x => x.id === m.id); if (n?.kl) return klunRun(n, a); if (n) { BEF.wait(n, a, now()); eggMayor(a, n); if (n.fid) folkTalk(a, n); } return; }
     case 'npchold': { const n = npcs.find(x => x.id === m.id); if (n) BEF.wait(n, a, now(), true); return; }   // 💬 your window with them is still open: they wait
     case 'folkgift': return folkGift(a, m);
     case 'folklove': return folkLove(a, m);
@@ -10512,7 +10548,7 @@ async function main() {
 // loaded or saved, and retry with a clean restart every 3 minutes (a crash loop made fly give up on the machine)
 function maintenance(e, until = 0) {
   const msg = until ? `<h2>ปิดปรับปรุงถึง ${new Date(until + 7 * 3600e3).toISOString().slice(11, 16)} น.</h2><p>กำลังย้ายบ้านให้ข้อมูลผู้เล่น ข้อมูลทุกคนยังอยู่ครบ<br>เปิดแล้วเข้าเล่นต่อได้เลย 🙏</p>` : '<h2>ปิดปรับปรุงชั่วคราว</h2><p>ฐานข้อมูลผู้เล่นมีปัญหา ข้อมูลทุกคนยังอยู่ครบ<br>กำลังแก้ไข ลองเข้าใหม่อีกสักครู่นะ 🙏</p>';
-  const html = '<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width"><title>Lifetown ชีวิตนี้เลือกได้</title><body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#1d2a5e;color:#fff;font:18px sans-serif;text-align:center;padding:20px"><div><div style="font-size:64px">🚧</div>' + msg + '</div><script>setTimeout(()=>location.reload(),60000)</script>';
+  const html = '<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width"><title>Lifetown ชีวิตนี้ปั้นได้</title><body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#1d2a5e;color:#fff;font:18px sans-serif;text-align:center;padding:20px"><div><div style="font-size:64px">🚧</div>' + msg + '</div><script>setTimeout(()=>location.reload(),60000)</script>';
   require('http').createServer((q, r) => { r.writeHead(q.url === '/healthz' ? 200 : 503, { 'Content-Type': 'text/html; charset=utf-8', 'Retry-After': '60' }); r.end(q.url === '/healthz' ? 'maintenance' : html); })
     .listen(PORT, () => console.error(`[maintenance] database unavailable (${e.code || ''} ${e.message}); maintenance page on :${PORT}, retrying in 3 min`));
   setTimeout(() => process.exit(1), until ? Math.max(1e3, until - Date.now()) : 180e3);   // exit = fly starts it again, this time for real

@@ -46,7 +46,7 @@ for (const [id, arc] of Object.entries(ST)) if (arc && typeof arc === 'object') 
 for (const f of ['misstory', 'moments']) { try { files.push([`20_${f}`, require(R('server/' + f))]); } catch { } }
 let total = 0; const idx = [];
 for (const [name, src] of files) { const n = dump(name, src); if (n) { total += n; idx.push(`${name}.txt — ${n} บรรทัด`); } }
-fs.writeFileSync(path.join(OUT, '00_README.txt'), `เนื้อเรื่องทั้งหมดของ Lifetown (ชีวิตนี้เลือกได้)
+fs.writeFileSync(path.join(OUT, '00_README.txt'), `เนื้อเรื่องทั้งหมดของ Lifetown (ชีวิตนี้ปั้นได้)
 ทุกไฟล์: เลขบรรทัด | ผู้พูด | ข้อความ  · "บรรยาย" = ฉากเล่าเรื่อง ไม่มีคนพูด · (ภารกิจ)/(คำถาม)/(คำใบ้) = ข้อความหน้าภารกิจ ไม่ต้องทำรูป
 ตั้งชื่อรูปตามไฟล์ + เลขบรรทัด เช่น 05_season3_0012.png แล้วส่งกลับมา จะได้ใส่ตรงบรรทัดได้
 

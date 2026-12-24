@@ -1,6 +1,6 @@
 ---
 name: story-writer
-description: Write story, NPC dialogue, character arcs, quests and event text in Thai for เมืองชีวิตนี้เลือกได้, consistent with the main mystery (bus accident, 5 secret places) and existing townsfolk. Use when the user says "เนื้อเรื่อง", "บทพูด", "ตัวละครใหม่", "เควสใหม่", "อีเวนต์", "สตอรี่".
+description: Write story, NPC dialogue, character arcs, quests and event text in Thai for เมืองชีวิตนี้ปั้นได้, consistent with the main mystery (bus accident, 5 secret places) and existing townsfolk. Use when the user says "เนื้อเรื่อง", "บทพูด", "ตัวละครใหม่", "เควสใหม่", "อีเวนต์", "สตอรี่".
 ---
 
 # Story / character writing

@@ -37,9 +37,10 @@ function fkPopDraw() {
   if (!h) { if (panel) panel.pop = null; FKP_SIG = ''; return void el?.remove(); }
   if (el && h === FKP_SIG) return; const y = el?.querySelector('.fkPc')?.scrollTop || 0, ae = document.activeElement, typed = el ? [...el.querySelectorAll('input[id],textarea[id]')].map(e => [e.id, e.value, e.defaultValue, e === ae, e === ae ? e.selectionStart : null]) : [];
   if (!el) { el = document.createElement('div'); el.id = 'fkPop'; $('#panel').append(el); el.addEventListener('click', e => { if (e.target === el && performance.now() - panelOpenT > 300) FN.fkPop({}); }); }
-  FKP_SIG = h; el.innerHTML = `<div class="fkPc fk ${q.c || ''}" role="dialog"><button class="fkPx" data-m="${svJ({ fn: 'fkPop' })}" aria-label="ปิด"></button>${h}</div>`; bindPanel(el); el.firstChild.scrollTop = y;
+  const same = el._k === q.k; el._k = q.k;   // the same window with new numbers in it does not slide in again (it shook with every digit typed)
+  FKP_SIG = h; el.innerHTML = `<div class="fkPc fk ${q.c || ''}"${same ? ' style="animation:none"' : ''} role="dialog"><button class="fkPx" data-m="${svJ({ fn: 'fkPop' })}" aria-label="ปิด"></button>${h}</div>`; bindPanel(el); el.firstChild.scrollTop = y;
   for (const [id, v, d, f, at] of typed) { const n = el.querySelector('#' + id); if (!n) continue; if (n.defaultValue === d) n.value = v;
-    if (f) { const x = n.value; n.focus(); n.value = ''; n.value = x; if (at != null) n.setSelectionRange(at, at); } }   // still typing: the box may never lose the cursor (a number box can't tell where it was: the end)
+    if (f) { const x = n.value; n.focus({ preventScroll: true }); n.value = ''; n.value = x; if (at != null) n.setSelectionRange(at, at); } }   // still typing: the box may never lose the cursor (a number box can't tell where it was: the end)
 }
 Object.assign(FN, {
   fkPop(m) { if (!panel) return; panel.pop = m.k ? { ...m } : null; panelOpenT = performance.now(); FX.play('click'); fkPopDraw(); },

@@ -14,7 +14,7 @@ function lgErr(text, why) {   // why comes from the server: no such ID / someone
 const lgTip = t => { const e = $('#loginErr'); if (!e.classList.contains('tip') && e.textContent) return; e.textContent = t; e.classList.toggle('tip', !!t); };   // (never over an error)
 const lgOk = { inName: v => /^[A-Za-z0-9_.-]{2,16}$/.test(v), inPin: v => /^\d{4,8}$/.test(v), inPin2: v => /^\d{4,8}$/.test(v) && v === $('#inPin').value.trim() };
 const lgMarks = () => ['inName', 'inPin2'].forEach(id => $('#' + id).closest('.fld').classList.toggle('ok', lgOk[id]($('#' + id).value.trim())));   // ticks on the sign-up tab: a good ID, both PINs the same
-const lgGo = () => authMode === 'register' ? 'สมัครสมาชิก' : LT_LANG === 'en' ? 'Log in' : 'กลับบ้าน';   // ("Go home" would puzzle an English reader)
+const lgGo = () => authMode === 'register' ? 'สมัครสมาชิก' : LT_LANG === 'en' ? 'Log in' : 'เข้าเมือง';
 function setAuthMode(m) {
   authMode = m === 'register' ? 'register' : 'login'; const reg = authMode === 'register';
   lgForm.dataset.mode = authMode;

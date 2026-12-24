@@ -46,7 +46,7 @@ const fbClean = h => h.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&
 function fbNewCount() { let v = ''; try { v = localStorage.getItem('lt_fbpost') || ''; } catch { } const i = NEWS.findIndex(n => n.v === v); return i < 0 ? 1 : Math.max(1, i); }
 function fbText(n) {
   const L = NEWS.slice(0, n);
-  return [`🆕 อัปเดตเกม Lifetown ชีวิตนี้เลือกได้! (${L[0].d.replace(/\s*\(.*\)/, '')})`, '',
+  return [`🆕 อัปเดตเกม Lifetown ชีวิตนี้ปั้นได้! (${L[0].d.replace(/\s*\(.*\)/, '')})`, '',
     ...L.flatMap(x => x.items.map(t => '• ' + fbClean(t))), '', `🎮 เล่นฟรีบนมือถือ/คอม ไม่ต้องโหลด: ${location.origin}`, '#Lifetown #เกมมือถือ #เกมออนไลน์'].join('\n');
 }
 // the news pops up only while the player is idle: it used to open the moment a farm/shop panel closed and swallow the next tap

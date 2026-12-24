@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>เรื่องเล่าคนทำเกม · เมืองชีวิตนี้เลือกได้</title>
+<title>เรื่องเล่าคนทำเกม · เมืองชีวิตนี้ปั้นได้</title>
 <link rel="canonical" href="https://lifetown.asia/story.html">
-<meta name="description" content="จากคนที่แค่อยากเล่นเกม สู่เมืองออนไลน์ที่ล้มมาแล้ว 6 ครั้ง — เรื่องเล่าจากผู้พัฒนา Life Town เมืองชีวิตนี้เลือกได้">
-<meta property="og:title" content="เรื่องเล่าคนทำเกม · เมืองชีวิตนี้เลือกได้">
+<meta name="description" content="จากคนที่แค่อยากเล่นเกม สู่เมืองออนไลน์ที่ล้มมาแล้ว 6 ครั้ง — เรื่องเล่าจากผู้พัฒนา Life Town เมืองชีวิตนี้ปั้นได้">
+<meta property="og:title" content="เรื่องเล่าคนทำเกม · เมืองชีวิตนี้ปั้นได้">
 <meta property="og:description" content="ล้มมาแล้ว 6 ครั้ง แต่ยังไม่เลิก ❤️ เปิดอ่านทีละหน้า">
 <meta property="og:image" content="assets/story/arcadeout.webp">
 <link rel="stylesheet" href="assets/fonts.css?v=2">
@@ -86,7 +86,7 @@ p b{color:var(--red);font-weight:800}
 <section class="page cover">
   <div class="art">🏘️</div>
   <h1>จากวันนั้น<br>สู่วันนี้</h1>
-  <div class="sub">เรื่องเล่าจากคนทำเกม<br>“เมืองชีวิตนี้เลือกได้”</div>
+  <div class="sub">เรื่องเล่าจากคนทำเกม<br>“เมืองชีวิตนี้ปั้นได้”</div>
   <div class="tally" aria-label="ล้มมาแล้ว 6 ครั้ง"><span>💔</span><span>💔</span><span>💔</span><span>💔</span><span>💔</span><span>💔</span></div>
   <div class="hint">แตะขวาเพื่อเปิดหน้าถัดไป 👉</div>
 </section>
@@ -200,7 +200,7 @@ p b{color:var(--red);font-weight:800}
   <p style="text-align:center">ไม่ว่าอะไรจะเกิดขึ้น ผมแค่อยากให้คนที่ผ่านมา ได้สัมผัสเกมนี้สักครั้ง<br>เพราะผมตั้งใจกับมันมากจริงๆ</p>
   <p style="text-align:center;color:var(--soft)">มาเติบโตไปพร้อมกับอัปเดตของเรา<br>เห็นการพัฒนาไปด้วยกัน ✅</p>
   <div style="flex:1"></div>
-  <a class="btn" id="playEnd" href="/">🎮 เข้าเมืองชีวิตนี้เลือกได้</a>
+  <a class="btn" id="playEnd" href="/">🎮 เข้าเมืองชีวิตนี้ปั้นได้</a>
   <div class="link">is.gd/newlifetown</div>
   <button class="btn alt" id="again" type="button">↺ อ่านอีกรอบ</button>
 </section>
@@ -230,7 +230,7 @@ p b{color:var(--red);font-weight:800}
   book.addEventListener('touchend', e => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 40) { go(at + (dx < 0 ? 1 : -1)); e.preventDefault(); } });
   addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === ' ') go(at + 1); if (e.key === 'ArrowLeft') go(at - 1); });
   document.getElementById('share').onclick = async () => {
-    const url = location.origin + location.pathname, text = 'เรื่องเล่าคนทำเกม "เมืองชีวิตนี้เลือกได้" ล้มมาแล้ว 6 ครั้ง แต่ยังไม่เลิก ❤️';
+    const url = location.origin + location.pathname, text = 'เรื่องเล่าคนทำเกม "เมืองชีวิตนี้ปั้นได้" ล้มมาแล้ว 6 ครั้ง แต่ยังไม่เลิก ❤️';
     try { if (navigator.share) return await navigator.share({ title: document.title, text, url }); } catch (e) { if (e && e.name === 'AbortError') return; }
     try { await navigator.clipboard.writeText(text + '\n' + url); document.getElementById('share').textContent = '✔ คัดลอกแล้ว'; } catch { prompt('คัดลอกลิงก์นี้:', url); }
   };
