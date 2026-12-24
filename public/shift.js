@@ -1,8 +1,8 @@
 'use strict';
 /* 🕒 a work shift (24 Dec, user pick): three minutes at your own workplace, the customers come to you. This file = the window before it, the clock, the stage and the end card;
-   what each job does is its own file: shiftpolice.js, shiftchef.js, shiftmech.js, shiftdoctor.js, shiftcashier.js, shiftbartender.js, shiftteacher.js, and eight that are games of their own (`own`: no queue, they bring in who comes themselves): shiftdetective.js, shiftrider.js, shiftrancher.js, shiftphotographer.js, shiftundertaker.js, shiftcourier.js, shiftoffice.js, shiftbeggar.js (SFTK; shiftmerchant.js has a queue). Who comes, points and pay: server/shift.js. Design: docs/design/shift.md
+   what each job does is its own file: shiftpolice.js, shiftchef.js, shiftmech.js, shiftdoctor.js, shiftcashier.js, shiftbartender.js, shiftteacher.js, and eleven that are games of their own (`own`: no queue, they bring in who comes themselves): shiftdetective.js, shiftrider.js, shiftrancher.js, shiftphotographer.js, shiftundertaker.js, shiftcourier.js, shiftoffice.js, shiftbeggar.js, shiftthug.js, shifttempleboy.js, shiftmonk.js (SFTK; shiftmerchant.js has a queue). Who comes, points and pay: server/shift.js. Design: docs/design/shift.md
    (part of game.js: the server puts this file back at its `//#part shift.js` line, inside game.js's wrapper) Pictures: tools/cut_shift.py → SFT_V. Look = the "🕒 Work shift" block at the end of style.css */
-const SFT_V = 5, SFTK = {}, SFT = { cur: null, lob: null, at: null, im: {}, top: {} };
+const SFT_V = 6, SFTK = {}, SFT = { cur: null, lob: null, at: null, im: {}, top: {} };
 const sftKind = car => Object.keys(G.wsh?.car || {}).find(k => G.wsh.car[k] === car && SFTK[k]) || '', sftUrl = f => `assets/shift/${f}.webp?v=${SFT_V}`, sftNow = () => performance.now();
 const sftImg = f => SFT.im[f] || (SFT.im[f] = Object.assign(new Image(), { src: sftUrl(f) }));
 const sftLoad = k => Promise.all([SFT.at || fetch(`assets/shift/shift.json?v=${SFT_V}`).then(r => r.json()).then(j => { SFT.at = j; }), ...['ui', k, k + '_bg'].map(f => sftImg(f).decode().catch(() => { }))]);

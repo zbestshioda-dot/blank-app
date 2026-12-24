@@ -38,6 +38,9 @@ for (let i = 0; i < 40; i++) {   // 📦💼🎸 the fifth set
   for (const [id, c] of P('courier')) { assert.strictEqual(c.k, c.a); assert(id % 100 >= S.VAN ? c.k === 'van' : S.PARCEL.includes(c.k)); assert(!c.vip || c.k !== 'van'); assert(id > 99 || !['pbowl', 'pvase'].includes(c.k)); }
   for (const [id, c] of P('office')) { assert.strictEqual(c.k === 'slack', id % 100 % 3 === 2, 'the page counts on every third one'); assert(c.k === 'slack' ? c.a === 'slack' && !c.vip : /^[0-3]{3,6}$/.test(c.a)); }
   for (const [id, c] of P('beggar')) assert(S.TUNE.includes(c.a) && (id > 199 || !c.w));
+  for (const [id, c] of P('thug')) { assert(id % 100 >= S.WIN ? c.a === 'win' && !c.vip : S.TELL.includes(c.a)); assert(!c.f || id > 199 && c.f !== c.a); }
+  for (const [id, c] of P('templeboy')) assert.strictEqual(c.a, id % 100 >= 85 ? 'bell' : id % 100 >= 70 ? 'shoo' : 'leaf');
+  { const L = P('monk'); for (const [id, c] of L) assert(S.BELL.includes(c.a) && c.d >= 1 && (id > 99 || !c.h && c.a === 'bowl')); for (let ph = 0; ph < 4; ph++) { const M = L.filter(([id]) => Math.floor(id / 100) === ph), ms = M.reduce((t, [, c]) => t + (c.d + c.h) * 620, 0) / M.length; assert(ms > S.PACE.monk, 'the notes come no faster than the server believes: ' + ms); } }
 }
 { const q = S.open('teacher', 1, 0, D.RECIPES, 0, rng(1)); q.combo = 4; S.slip(q, -1); assert(q.combo === 0 && !Object.keys(q.dirty).length, 'disturbing a pupil only ends the row'); }
 // points: a right answer, a row of five, a slip, an impossible one

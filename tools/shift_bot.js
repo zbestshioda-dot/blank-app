@@ -84,6 +84,18 @@ module.exports = async page => {
         if (!g.ws.some(c => c.st === 'hear')) { const n = {}; for (const c of g.ws) if (c.st === 'wait' && (200 - c.x) * c.d > -110) n[c.a] = (n[c.a] || 0) + 1; const k = Object.keys(n).sort((a, b) => n[b] - n[a])[0]; if (k && k !== g.cur) { await wait(bot.think * .6); return tap(q(`[data-n="${k}"]`)); } }
         const B = 820, at = B - (T - g.t0) % B; await new Promise(r => setTimeout(r, Math.max(0, at + (Math.random() - .5) * bot.tap * 1.3))); await tap(q('[data-b]')); 
       },
+      async thug() {   // reads the tell, answers; a fake catches the hasty
+        const c = g.tl; if (!c) return wait(40); await wait(bot.think * .42); if (g.tl !== c) return; const f = c.sw && performance.now() < c.sw, a = oops() ? 'fist' : f ? c.f : c.a; if (a !== 'push') return tap(q(`[data-a="${a}"]`)); while (g.tl === c && __lt.sft === g) { q('[data-a=push]').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true })); await wait(bot.tap * .45); }
+      },
+      async templeboy() {   // gets behind a leaf and pushes it to the basket, taking others along
+        const T = performance.now(); if (g.bl && g.bl.at - T < 700) { await new Promise(r => setTimeout(r, Math.max(0, g.bl.at - performance.now() + (Math.random() - .3) * bot.tap * .9))); await tap(q('[data-b]')); return; }
+        const a = g.an; if (a && a.st !== 'off' && Math.abs(a.x - 200) < 175) { await wait(bot.think * .3); g.to = [a.x, a.y - 8]; return wait(260); }
+        const X = 330, Y = 234, L = g.lf.filter(l => l.z <= 0); if (!L.length) return wait(100); const l = L.sort((a, b) => Math.hypot(b.x - X, b.y - Y) - Math.hypot(a.x - X, a.y - Y))[Math.random() * Math.min(4, L.length) | 0], d = Math.hypot(l.x - X, l.y - Y) || 1; const bx = l.x + (l.x - X) / d * 24, by = l.y + (l.y - Y) / d * 24;
+        g.to = [bx, by]; await wait(Math.hypot(bx - g.b.x, by - g.b.y) / 430 * 1000 + 120 + bot.think * .15); if (oops()) return; g.to = [X, Y]; await wait(d / 430 * 1000 + 100); g.to = [X - 30, Y - 10]; return wait(60 + bot.think * .05);
+      },
+      async monk() {
+        const t = performance.now() - g.t0, c = g.ns.find(c => c.st === 'wait' && !c.bt && c.at > t - 60); if (!c || c.at - t > 200) return new Promise(r => setTimeout(r, 15)); c.bt = 1; const off = (Math.random() + Math.random() - 1) * bot.tap * .75; if (oops()) return; await new Promise(r => setTimeout(r, Math.max(0, c.at - t + off))); g.K.press(g, c.a); if (c.h) { await new Promise(r => setTimeout(r, c.h * 620 - (oops() ? 700 : 40))); } g.K.free(g, c.a);
+      },
     }[k];
     (async () => { while (__lt.sft === g && !g.over) { if (!g.on) { await wait(100); continue; } await play(); } })();
   }, { k, bot });

@@ -289,6 +289,15 @@ window.FX = (() => {
       else if (k === 'drums') { tone(n % 2 ? 190 : 120, .2, { vol: .3, slide: n % 2 ? 120 : 62, attack: .002 }); noise(.05, { freq: n % 2 ? 1500 : 700, vol: .12 }); }
       else tone(f * 2, .55, { vol: .1, attack: .06, slide: f * 2.02 });
     },
+    // 🙏 the evening chanting: arg = [bowl or ching, which note, how loud]; hum = a long note held (seconds)
+    toll([k, n, v] = ['bowl', 0, 1]) {
+      const f = [196, 220, 262, 294, 262, 220, 247, 196][n % 8];
+      if (k === 'ching') [2637, 3951, 5400].forEach((q, i) => tone(q, [.9, .6, .3][i], { type: 'sine', vol: [.06, .03, .014][i] * v, attack: .002 }));
+      else [1, 2.01, 2.98].forEach((m, i) => tone(f * m, [1.7, 1.1, .6][i], { type: 'sine', vol: [.2, .07, .03][i] * v, attack: .004 }));
+    },
+    hum([n, d] = [0, 1.2]) { const f = [196, 220, 262, 294, 262, 220, 247, 196][n % 8] / 2; [1, 1.5, 2].forEach((m, i) => tone(f * m, d + .3, { type: 'triangle', vol: [.09, .04, .035][i], attack: .12 })); },
+    puff() { noise(.18, { filter: 'lowpass', freq: 900, sweep: 300, vol: .05 }); },
+    sweep() { noise(.2, { freq: 2600, sweep: 1500, q: .7, vol: .045, attack: .05 }); },   // 🧹
     fwup() { tone(620, 0.42, { type: 'sine', vol: 0.03, slide: 1650, attack: 0.08 }); noise(0.4, { freq: 2200, sweep: 5200, q: 2.5, vol: 0.03, attack: 0.08 }); },
     fwboom(big = 1) { noise(0.5, { filter: 'lowpass', freq: 850, sweep: 110, vol: 0.17 * big }); tone(92, 0.36, { type: 'sine', vol: 0.16 * big, slide: 40 }); for (let i = 0; i < 5; i++) noise(0.03, { freq: 4800 + Math.random() * 2600, q: 3, vol: 0.03 * big, at: 0.24 + i * 0.05 + Math.random() * 0.04 }); },
     fwtick(left = 1) { ranat(T(12 - left), 0, left > 3 ? .7 : 1); },
