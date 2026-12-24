@@ -346,7 +346,7 @@ function paintHud() {
   // (card size changes are caught by the ResizeObserver in music.js: reading offsetHeight here forced a layout on every 'me' message)
   $('#restBtn').classList.toggle('on', me.pose === 'rest');
   { const fl = me.pose !== 'rest' && me.ride && [...P.values()].some(p => p.ps === myId) ? 'fling' : '', rb = $('#restBtn'); if ((rb.dataset.s || '') !== fl) rb.dataset.s = fl; }
-  const atDesk = me.career === 'office' && me.chair != null && me.chair >= 0 || me.desk != null && me.desk >= 0; $('#mgBtn').classList.add('hidden'); if (!$('#mg').classList.contains('hidden') && !JG.cur && !$('#mgBody .mgEnd') && !$('#gLinkBtn')) mgClose();   // (mini-games were removed)
+  const atDesk = me.career === 'office' && me.chair != null && me.chair >= 0 || me.desk != null && me.desk >= 0; $('#mgBtn').classList.add('hidden'); if (!$('#mg').classList.contains('hidden') && !JG.cur && !$('#mgBody .mgEnd') && !$('#mg.sftW') && !$('#gLinkBtn')) mgClose();   // (mini-games were removed)
   if (!placing && !picking) $('#restBtn').innerHTML = me.pose === 'rest' ? '<span>🧍</span><small>ลุก</small>' : me.ride && [...P.values()].some(p => p.ps === myId) ? '<span>🤸</span><small>เหวี่ยงลง</small>' : '<span>😌</span><small>พัก</small>';   // 🤸 riding with passengers: rest = fling them off
   $('#begBtn').classList.toggle('hidden', !job('beggar'));
   $('#begBtn').classList.toggle('on', me.pose === 'beg');

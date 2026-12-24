@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path'), src = fs.readFileSync(path.joi
 const from = src.indexOf('const goalsOf ='), to = src.indexOf('// 💘 dating a townsperson', from); if (from < 0 || to < 0) throw new Error('talkTo has moved');
 let bad = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) bad++; };
 function town({ career = 'doctor', story = [], n }) {
-  const out = [], env = { me: { career, name: 'A', money: 5 }, G: { rods: {} }, FX: { play() { } }, TALK: { town: [['hi']] }, NPC_FACE: {}, MIS_CAREERS: ['thug', 'doctor'], coachOn: () => 0, obOn: () => 0, send() { }, dialogClose() { }, resignAsk() { }, ownGo: () => [], nbDay1: () => 0, misWait: () => 0, clockOff: 0, talkedAt: {},
+  const out = [], env = { me: { career, name: 'A', money: 5 }, G: { rods: {} }, FX: { play() { } }, TALK: { town: [['hi']] }, NPC_FACE: {}, MIS_CAREERS: ['thug', 'doctor'], coachOn: () => 0, obOn: () => 0, send() { }, dialogClose() { }, resignAsk() { }, ownGo: () => [], sftGo: () => null, nbDay1: () => 0, misWait: () => 0, clockOff: 0, talkedAt: {},
     job: c => env.me.career === c, STN: id => ({ type: id === 'furnshop' ? 'furnshop' : 'staff' }), openPanel: p => out.push('panel ' + p.kind), dialog: d => out.push('talk: ' + d.choices.map(c => c.label + (/\bbig\b/.test(c.cls || '') ? '*' : '')).join(' | ')), staffFolk: () => ({ id: 'd_x' }), staffFolkChoices: () => story.map(s => ({ ...s })), performance: { now: () => 1e6 } };
   const f = new Function('E', `with (E) { ${src.slice(from, to)}; return talkTo; }`)(env); f(n, n.st); f(n, n.st); return out;
 }

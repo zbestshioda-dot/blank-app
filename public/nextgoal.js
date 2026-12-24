@@ -77,7 +77,7 @@ function ngHint(c) {
   if (/^fish/.test(c.id) && near?.id === 'water') return 'กดปุ่มใหญ่ เหวี่ยงเบ็ด';
   if (c.id === 'job' && ngHire()) return 'กดปุ่มใหญ่ คุยเพื่อสมัคร';
   if (/^work/.test(c.id) && me.mis) return 'ทำภารกิจให้จบ แล้วรับค่าจ้าง';
-  if (/^work/.test(c.id) && near && near.id === ngBoss()) return 'กดปุ่มใหญ่ คุยรับภารกิจ';
+  if (/^work/.test(c.id) && near && near.id === ngBoss()) return sftKind(me.career) ? 'กดปุ่มใหญ่ คุยแล้วเลือก เข้ากะ' : 'กดปุ่มใหญ่ คุยรับภารกิจ';
   if (c.id === 'veg' && inMyHome()) return 'ยืนข้างแปลงผัก แล้วกดปุ่มใหญ่';
   return me.nx.b === me.nx.bn - 1 ? 'เสร็จอันนี้ ได้กล่องของขวัญ!' : c.h;
 }
