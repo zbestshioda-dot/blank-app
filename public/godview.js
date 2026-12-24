@@ -19,6 +19,7 @@ const gvCmds = () => {
     wings: sw('🕊️', 'ปีกนางฟ้าตอนเดิน', 'ตอนบินมีปีกให้เองอยู่แล้ว', 'wings', g.wings, 'บิน'),
     mayor: sw('🏛️', 'ลองชุดนายกเมือง', 'วงทอง เปลวไฟทอง และลิมูซีน', 'mayortry', g.mayorTry, 'รถ'),
     title: sw('🏅', `ฉายา «${esc(G.adminTitle || 'นายกเทศมนตรี')}»`, 'ปิดแล้วขึ้นฉายาที่เลือกไว้แทน', 'notitle', !g.notitle, 'ฉายา'),
+    noname: sw('🙈', 'ซ่อนชื่อและฉายาบนหัว', 'ผู้เล่นไม่เห็นชื่อคุณ ของคนอื่นยังอยู่ครบ', 'noname', g.noname, 'ฉายา ไม่มีชื่อ'),
     plain: sw('🏷️', 'ชื่อบนหัวแบบธรรมดา', 'ไม่มีสีรุ้งกับมงกุฎ', 'plain', g.plain, 'ป้ายชื่อ สี'),
     gender: ['🚻', me.gender === 'f' ? 'เปลี่ยนเป็นผู้ชาย' : 'เปลี่ยนเป็นผู้หญิง', 'ชุดที่เพศใหม่ใส่ไม่ได้จะถูกถอด', G1('gender'), 0, { w: 'เพศ' }],
     fish: ev('🏆', 'แข่งตกปลา', 'รอบละ 15 นาที จบแล้วส่งรางวัล', 'fishcomp', FCS.on, 'ปลา'),
@@ -73,7 +74,7 @@ const GV_TAB = {
     const C = gvCmds(), g = me.god || {}, R = L => L.map(k => gvRow(C, k)).join('');
     return `<div class="gvC"><b>เงินของฉัน</b><span>${me.monInf ? 'ไม่จำกัด' : money(me.money)}</span><input id="godMoney" type="text" inputmode="numeric" maxlength="15" placeholder="จำนวนเงิน" aria-label="จำนวนเงิน"><div class="fkBt">${B('เพิ่ม', { fn: 'godMoney' }, 'primary')}${B('ลด', { fn: 'godMoney', op: 'submoney' }, '', !!me.monInf)}${B('ตั้งเป็นเท่านี้', { fn: 'godMoney', op: 'setmoney' }, '', !!me.monInf)}</div>${me.monInf ? '<small>ปิดเงินไม่จำกัดก่อน จึงลดหรือตั้งยอดได้</small>' : ''}</div>
       ${R(['inf', 'fill'])}${gvHd('พลังพิเศษ')}<div class="stV"><span><b>ความเร็ว</b><em id="godSpdV">x${(g.speed || 1).toFixed(1)}</em></span><input id="godSpd" type="range" min="1" max="5" step="0.5" value="${g.speed || 1}" style="--v:${((g.speed || 1) - 1) * 25}%" aria-label="ความเร็ว"></div>${R(['warp', 'invis', 'lock', 'nocd', 'doors', 'alljobs'])}
-      ${gvHd('หน้าตา')}<div class="gvC"><b>ชื่อของฉัน</b><input id="godName" maxlength="16" placeholder="ชื่อใหม่ 2–16 ตัว" aria-label="ชื่อใหม่" value="${esc(me.name || '')}"><div class="fkBt">${B('บันทึกชื่อ', { fn: 'godName' }, 'primary')}</div></div>${R(['cloak', 'wings', 'mayor', 'title', 'plain', 'gender'])}`;
+      ${gvHd('หน้าตา')}<div class="gvC"><b>ชื่อของฉัน</b><input id="godName" maxlength="16" placeholder="ชื่อใหม่ 2–16 ตัว" aria-label="ชื่อใหม่" value="${esc(me.name || '')}"><div class="fkBt">${B('บันทึกชื่อ', { fn: 'godName' }, 'primary')}</div></div>${R(['cloak', 'wings', 'mayor', 'title', 'noname', 'plain', 'gender'])}<div class="gvC"><b>สีชื่อในแชทโลก</b><div class="gvK">${[['rain', 'รุ้ง'], ['gold', 'ทอง'], ['fire', 'ไฟ'], ['ice', 'ฟ้า'], ['pink', 'ชมพู'], ['jade', 'หยก']].map(([k, n]) => `<button class="${(g.cc || 'rain') === k ? 'on' : ''}" data-m="${svJ({ t: 'god', op: 'chatcol', id: k })}">${admChat({ ac: k, name: n })}</button>`).join('')}</div></div>`;
   },
   event() {
     const C = gvCmds(), R = L => L.map(k => gvRow(C, k)).join('');

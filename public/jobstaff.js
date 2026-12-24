@@ -138,6 +138,7 @@ function nameAndBubble0(p, px, top, mine, t = performance.now()) {
   if (p._disg || p._pv) return;   // 🎭 a disguised human shows no name and no chat (_pv: the small picture of your own effects, fxplace.js)
   if (dlgQ) return;   // 💬 talk box open: name tags step aside so the portrait stands clear
   if (p.crowd) return;   // passers-by in the park and the temple: no name tags
+  if (p.nn) return chatOnly(p, px, top - TS * .22, t);   // an admin who hid their own name and title (God panel)
   if (NAME_MODE === 'none' && !p.red) return chatOnly(p, px, top - TS * .22, t);   // player setting: characters only (chat still shows)
   if (NAME_MODE === 'name' && (p.gg || p.title)) p = { ...p, gg: null, title: '' };
   // (no emoji before the name any more: user, 14 Dec)
@@ -452,7 +453,7 @@ function drawMini() {
     if (Math.hypot(q.x - (p._mmx ?? q.x), q.y - (p._mmy ?? q.y)) > .004) p._mmt = tNow; p._mmx = q.x; p._mmy = q.y;
     if (tNow - (p._mmt || 0) < 600) { const k = ((tNow + Math.abs(p.id) * 137) % 900) / 900; g.strokeStyle = `rgba(255,255,255,${.85 * (1 - k)})`; g.lineWidth = 1.5; g.beginPath(); g.arc(mx, my, 3 + k * 7, 0, 7); g.stroke(); }   // walking right now: a ripple
     g.fillStyle = '#fff'; g.fillRect(mx - s / 2 - 1, my - s / 2 - 1, s + 2, s + 2);
-    g.fillStyle = p.adm ? `hsl(${(performance.now() / 8) % 360},90%,55%)` : COLORS[Math.abs(p.id * 7 + (p.av || 0)) % COLORS.length]; g.fillRect(mx - s / 2, my - s / 2, s, s);
+    g.fillStyle = p.adm && !p.nn ? `hsl(${(performance.now() / 8) % 360},90%,55%)` : COLORS[Math.abs(p.id * 7 + (p.av || 0)) % COLORS.length]; g.fillRect(mx - s / 2, my - s / 2, s, s);
   }
   misMini(g, A, mapId);
   eerMini(g, A, mapId);   // 🌙 eerie.js

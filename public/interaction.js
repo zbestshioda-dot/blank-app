@@ -132,7 +132,6 @@ function onAction() {
   if (near.type === 'door' && near.house !== undefined && wd?.houses?.[near.house]?.[0]) { if (t < actCd) return; actCd = t + 1300; return send({ t: 'enter', st: near.id }); }   // 🏠 a house with an owner: walk straight in like any building (the server checks who may enter)
   if (near.type === 'door' && near.house === undefined) {
     if (t < actCd) return; actCd = t + 1300;
-    if (!isOpen(near.bld) && !master) { const o = G.hours[near.bld]; return toast(`${near.label} ปิดอยู่ (เปิด ${hhmm(o[0])}–${hhmm(o[1])})`, '🔒', false); }
     return send({ t: 'enter', st: near.id });
   }
   if (near.type === 'exit') { if (t < actCd) return; actCd = t + 1300; return send({ t: 'exit' }); }

@@ -108,7 +108,7 @@ function frame(t) {
       stuckT = tryMove && !moved && !wall ? stuckT + dt : 0;
       if (stuckT > 1.2 && performance.now() > unstickAt) { unstickAt = performance.now() + 4000; stuckT = 0; holdAfterTp = false; reelHold = false; if (!me.cast) FG = null; send({ t: 'unstick', x: m.x, y: m.y, why: JSON.stringify({ cast: me.cast?.state || 0, FG: !!FG, joy: !!joy, pose: me.pose || 0, down: me.down?.kind || 0 }) }); } }
     // walking into a gate's yellow circle takes you through it, no button needed
-    if ((dx || dy) && near?.type === 'gate' && near.id.startsWith('ygate') && Math.hypot(near.x - m.x, near.y - m.y) < near.r * .75 && performance.now() > actCd) { actCd = performance.now() + 2000; autoPath = null; doAct(near.id, 'go'); }
+    if ((dx || dy) && near?.type === 'gate' && /^(ygate|gate_housing$|gate_town_h$)/.test(near.id) && Math.hypot(near.x - m.x, near.y - m.y) < near.r * .75 && performance.now() > actCd) { actCd = performance.now() + 2000; autoPath = null; doAct(near.id, 'go'); }
     // walking down onto the door mat takes you outside, no button needed
     if (dy > .3 && near?.type === 'exit' && Math.hypot(near.x - m.x, near.y - m.y) < Math.max(.7, near.r * .6) && performance.now() > actCd) { actCd = performance.now() + 1500; autoPath = null; send({ t: 'exit' }); }
     m.rx = m.x; m.ry = m.y;

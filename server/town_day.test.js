@@ -10,20 +10,22 @@ function section(start, end) {
 }
 const ST = Object.fromEntries(D.STATIONS.map(s => [s.id, s]));
 const FOLK_DEF = Object.fromEntries([...D.FOLK.town, ...D.FOLK.housing].map(f => [f.id, f]));
-const clock = { D, ST, FOLK_DEF, hourNow: () => hour };
-let hour = 0;
-vm.runInNewContext(section('const hhmm =', '\n') + '\n' + section('function folkSlot(', 'function folkGoAway('), clock);
+const FLIFE = require('./folklife');
+let hour = 0, day = 0;
+const clock = { D: { ...D, dayAt: () => day }, ST, FOLK_DEF, FLIFE, now: () => 0, folkNm: d => d.name.replace(/\s*\(.*$/, ''), hourNow: () => hour };
+for (const x of require('./deskfolk')) FOLK_DEF[x.id] ||= x;
+vm.runInNewContext(section('const hhmm =', '\n') + '\n' + section('const folkSched =', 'function folkGoAway('), clock);
 const en = { window: { LT_EN: {} } };
 vm.runInNewContext(require('node:fs').readFileSync(require.resolve('../public/lang_en'), 'utf8'), en);
 const missing = new Set();
-for (const def of Object.values(FOLK_DEF)) {
+for (day = 0; day < 2; day++) for (const def of [...D.FOLK.town, ...D.FOLK.housing]) {
   const n = { fid: def.id, sched: def.sched, home0: D.FOLK.town.includes(def) || def.id === 'choei' ? 'town' : 'housing' };
   for (hour = 0; hour < 24; hour++) {
     const plan = clock.folkPlan(n);
     assert.match(plan.time, /^([01]\d|2[0-3]):00$/);
     assert.notEqual(plan.activity, clock.folkDoing(n), def.id + ' at ' + hour);
     for (const label of [plan.activity, clock.folkDoing(n)]) if (!en.window.LT_EN[label]) missing.add(label);
-    if (hour === 23) assert.equal(parseInt(plan.time, 10), def.sched[1][0]);
+    if (hour === 23) assert.equal(parseInt(plan.time, 10), (FLIFE.plan(def.id, day) || def.sched)[1][0]);
   }
 }
 assert.deepEqual([...missing], []);
@@ -34,7 +36,7 @@ let got = 0;
 const ctx = { D, ST, areaId: a => D.areaAt(a.x, a.y)?.id, markMe: noop, toast: noop, quest: noop,
   WPAY: require('./workpay'), workRow: () => null, stat: noop, joy: noop, workPart: noop, money: String, earn: (a, n) => { got += n; return n; }, tier: () => 0, wellbeing: () => 1 };
 vm.runInNewContext(section('function deliveryReached(', 'function doctorTick(') + '\nthis.destinations = DOC_DESTS;', ctx);
-const t = Date.now(), day = D.dayAt(t);
+const t = Date.now(); day = D.dayAt(t);
 const courier = { ...D.SPAWN, docjob: { day, dest: 'market', pay: 100 } };
 ctx.officeTick(courier, t, 10);
 assert.equal(got, 0);

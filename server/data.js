@@ -252,7 +252,7 @@ function pathDown(b, toY) { const cx = Math.floor(b.x + b.w / 2); for (let y = b
   STATIONS.push({ id: 'pier_s2', type: 'fishspot', pool: 'sea', label: 'ริมหาด (ทะเล)', icon: '🎣', x: 101.2, y: 38, r: 1.6, area: 'town' });
   STATIONS.push({ id: 'pier_p', type: 'fishspot', pool: 'lake', label: 'บ่อตกปลา', icon: '🎣', x: 80, y: 49.2, r: 1.6, area: 'town' });
   STATIONS.push({ id: 'guide', type: 'guide', label: 'จุดแนะนำเมือง', icon: '💁', x: 53.4, y: 30.95, r: 1.4, area: 'town' });   // the town guide by the fountain (talking is all on the client)
-  STATIONS.push({ id: 'gate_housing', type: 'gate', to: 'housing_in', label: 'ไปหมู่บ้านจัดสรร', icon: '🏘️', x: 50, y: 5, r: 1.6, area: 'town' });
+  STATIONS.push({ id: 'gate_housing', type: 'gate', to: 'housing_in', label: 'ไปหมู่บ้านจัดสรร', icon: '🏘️', x: 50, y: 2.6, r: 1.6, area: 'town' });
   prop('signpost', 52.8, 7.4);
   STATIONS.push({ id: 'note_housing', type: 'note', label: 'ป้ายบอกทาง', icon: '🪧', x: 52.8, y: 7.55, r: .9, area: 'town', text: '⬆️ ทางนี้ไปหมู่บ้านจัดสรร 🏘️ ยินดีต้อนรับจ้า' });   // looks like the secret signs, so it reads too
   // the town wall along the north edge, with the wooden town gate standing open over the road to the housing estate
@@ -317,7 +317,7 @@ const HOME_STYLES = [['h_cottage1', 'กระท่อมไม้'], ['h_gable
 
 // where gates drop you
 const GATES = {
-  housing_in: { x: HOUSING.x + 5, y: 22 }, town_from_housing: { x: 50, y: 7 },
+  housing_in: { x: HOUSING.x + 5, y: 22 }, town_from_housing: { x: 50, y: 6 },
 };
 
 // ================================================================= trees (scatter on free grass)
@@ -1540,8 +1540,10 @@ const PSHOP = { items: ['popcorn', 'cottoncandy', 'icecream', 'soda', 'hotdog', 
 const TSHOP = { items: ['offering', 'malai', 'amulet', 'khaotom', 'kanomthai', 'namlamyai', 'water'], markup: 1 };
 const TEMPLEQ = { pray: 20, blessMin: 20, blessMul: 1.05, almsStops: 5, almsFrom: 5, almsTo: 10, almsPay: 340, almsTip: [20, 50], almsFood: ['khaotom', 'kanomthai', 'bread', 'water', 'namlamyai'] };
 const CSTORE = { items: ['water', 'bread', 'coffee', 'bento', 'icecream', 'snack', 'drink', 'noodle', 'choco', 'painkiller', 'medkit', 'umbrella'], markup: 1.35 };
-const HOURS = { bakery: [0, 24], fashion: [0, 24], furnshop: [0, 24], barber: [0, 24], police: [0, 24], square: [0, 24], office: [0, 24], market: [0, 24], warehouse: [0, 24], restaurant: [0, 24], kitchen: [0, 24], hospital: [0, 24], school: [0, 24],
-  bank: [0, 24], dealer: [0, 24], toolshop: [0, 24], rider: [0, 24], estate: [0, 24], flower: [0, 24], plantshop: [0, 24], tshop: [0, 24], fishclub: [0, 24], petshop: [0, 24], pet1: [0, 24], pet2: [0, 24], inn: [0, 24], library: [0, 24], bar: [0, 24], bstage: [0, 24] };
+// 🕐 shops close for the night (24 Dec, user ask; an hour of the game = 1.75 real minutes). Not in the list, or 0-24 = always open: hospital, police, convenience stores, market, food, school, workplaces.
+// Who still gets in after closing: the people of that job, anyone on a job mission, newcomers; who is inside already may finish (closedFor in index.js)
+const HOURS = { bakery: [5, 21], fashion: [8, 23], furnshop: [8, 22], barber: [8, 22], bank: [6, 21], dealer: [8, 22], toolshop: [6, 23], flower: [5, 21], plantshop: [5, 21], petshop: [7, 22], pet1: [7, 22], pet2: [7, 22], bar: [12, 27], arcade: [9, 26],
+  police: [0, 24], square: [0, 24], office: [0, 24], market: [0, 24], warehouse: [0, 24], restaurant: [0, 24], kitchen: [0, 24], hospital: [0, 24], school: [0, 24], rider: [0, 24], estate: [0, 24], tshop: [0, 24], fishclub: [0, 24], inn: [0, 24], library: [0, 24], bstage: [0, 24] };
 const isOpen = (kind, h) => { const o = HOURS[kind]; return !o || (h >= o[0] && h < o[1]) || (o[1] > 24 && h < o[1] - 24); };   // past 24 = after midnight (the bar: 18-27 = 18:00-03:00)
 const SHIFT = { start: 8, end: 17, grace: 8.25, lunch: null, ot: 21, otMul: 1.25 };   // ot: overtime after 17:00 until the office closes, paid x1.25
 // doctors are paid for every game hour they spend inside the hospital during their shift

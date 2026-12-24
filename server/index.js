@@ -424,6 +424,7 @@ function achSweep(a) {
 }
 // admins: every job unlocked unless they switch it off; the mayor title can be switched off too (then their own title shows)
 const allJobs = a => isAdmin(a) && a.god?.alljobs !== false;
+const ADM_CHAT = ['rain', 'gold', 'fire', 'ice', 'pink', 'jade'], admCol = a => ADM_CHAT.includes(a?.god?.cc) ? a.god.cc : 'rain';   // 🌐 the colour of an admin's name in the world chat (God → หน้าตา)
 const adminTitle = a => isAdmin(a) && !a.god?.notitle;
 const vipOn = a => (a.vipT || 0) > now();
 // 💳 monthly card: 💎100 when bought, then 💎20 for each day it is claimed (days not claimed are lost); buying again adds 30 days
@@ -518,6 +519,9 @@ function rideOff(a) { const k = a.fun?.k; standUp(a); if (k === 'bumper' || k ==
 const inPoolWater = (x, y) => POOL.inWater(D.POOL, x, y), nearPool = (x, y) => POOL.near(D.POOL, x, y), poolDeep = (x, y) => POOL.deep(D.POOL, x, y);
 function teleport(a, x, y) { a.cast = null; standUp(a); place(a, x, y, true); markMe(a); }
 function buildingOpen(bid, h = hourNow()) { return D.isOpen(bid, h); }
+// 🕐 after closing: the people of that job, anyone out on a job mission and newcomers still get in; everybody can always get out
+const NIGHT_JOB = { toolshop: ['mechanic'], bar: ['bartender'], fashion: ['photographer'] };
+const nightPass = (a, bid) => !!(a.mis || (NIGHT_JOB[bid] || []).includes(a.career) || now() - (a.created || 0) < 864e5);
 function enterRoom(a, m) {
   if (a.down) return;
   const s = ST[m.st]; if (!s || s.type !== 'door') return;
@@ -528,7 +532,7 @@ function enterRoom(a, m) {
   if (wwIn(a)) return toast(a, '🌕 คืนหมาป่า: ประตูทุกบานปิดตายสำหรับผู้เข้าร่วม! อยู่ข้างนอกแล้ววิ่งหนีให้รอด', '🐺', false);
   if (znIn(a)) return toast(a, '🧟 คืนปล่อยผี: ประตูทุกบานปิดตายสำหรับผู้เข้าร่วม! อยู่นอกอาคารแล้วหนีให้รอด', '🧟', false);
   const riderIn = s.bld === 'restaurant' && [...orders.values()].some(o => o.rider === a && o.state === 'taken');   // a rider with food to collect may slip in the back door
-  if (s.house === undefined && !buildingOpen(s.bld) && !master && !riderIn) {
+  if (s.house === undefined && !buildingOpen(s.bld) && !master && !riderIn && !nightPass(a, s.bld)) {
     const o = D.HOURS[s.bld];
     return toast(a, `${s.label} ปิดแล้ว (เปิด ${hhmm(o[0])}–${hhmm(o[1])})`, '🔒', false);
   }
@@ -4336,6 +4340,8 @@ function legendRoll(a, c) {
 // their birthday). Each new level pays a reward once; at higher levels they greet you by name and say more.
 const FAM = require('./family');   // 💍 marriage with a townsperson + children (server/family.js)
 const BEF = require('./befriend');   // the rules: what a present is worth, how near, how long they wait (server/befriend.js)
+const FLIFE = require('./folklife');   // 🚶 the townsfolk's own days and visits
+const QUIET = require('./quiet');   // 🤐 ตาเฉย: silent until you heard his first words
 const KLUN = require('./klun.js');   // 🌊 the stranger from another town
 const folkOf = (a, id) => (a.folk || (a.folk = {}))[id] || (a.folk[id] = { p: 0, lv: 0 });
 const folkLv = p => BEF.level(D.FOLK_LV, p);
@@ -4699,6 +4705,7 @@ function epScene(a) {   // 🌟 after the last bus, chapters 9 + 10: the stop at
   const [c, d] = MS.EPILOGUE, st = a.ep?.st || 0, o = d.choices.find(x => x.id === a.ep?.done), S = x => SC.say(x, 'epilogue', msName), out = (e, lines, x) => send(a, { t: 'msplay', ss: 1, ep: 1, no: e.ch, ti: e.t, si: 0, sn: 1, bg: 'epilogue', lines, ...x });
   return o ? out(d, S([...c.lines, ...d.lines, '>' + o.t, o.endLine]), { replay: 1 }) : st ? out(d, S(d.lines), { epopts: d.choices.map(({ id, t }) => ({ id, t })) }) : out(c, S(c.lines), { lock: 1 });   // lock: the page opens the code box after it
 }
+const choeiMute = a => QUIET.mute(storyOf(a, 'choei'), a.ms, SY.choei.ch, MS.CH, a.npcLove?.id === 'choei');
 function folksView(a) {
   return { t: 'folks', mylove: a.npcLove?.id || '', dated: a.npcLove?.d === dayKey() ? 1 : 0, stories: storiesView(a), list: Object.values(FOLK_DEF).filter(def => !folkHidden(a, def)).map(def => {
     const n = npcs.find(x => x.fid === def.id), f = (a.folk || {})[def.id] || { p: 0, lv: 0 }, lv = folkLv(f.p), d = dayKey();
@@ -4706,7 +4713,7 @@ function folksView(a) {
     return { id: def.id, npc: n?.id, x: n ? n.x : _st?.x, y: n ? n.y : _st?.y, area: n ? n.area : _st?.area, name: def.name, face: def.face, p: f.p, lv, next: D.FOLK_LV[lv + 1] ?? null, about: def.about,
       bday: def.bday, today: folkBday(def) ? 1 : 0, desk: def.desk ? 1 : 0, plan: n ? folkPlan(n) : null, doing: n ? folkDoing(n) : def.desk ? 'ประจำอยู่ที่ร้าน/ที่ทำงาน' : '', talked: f.talk === d ? 1 : 0, gave: f.gift === d ? 1 : 0, mg: f.mg && f.gift !== d ? [f.mg[0], Math.floor((now() - f.mg[1]) / 864e5)] : null,
       rel: (REL[def.id] || []).filter(r => FOLK_DEF[r.w]).map(r => r.sec && lv < 3 ? { ic: '🔒' } : { ic: r.ic, w: r.w, n: FOLK_DEF[r.w].name.replace(/\s*\(.*$/, ''), d: r.d }),
-      req: folkReq(a, def), known: f.known || [], love: lv >= 3 ? def.love : (f.known || []).includes(def.love) ? def.love : '', likes: lv >= 2 ? def.likes : (f.known || []).filter(x => def.likes.includes(x)) };
+      req: folkReq(a, def), mute: def.id === 'choei' && choeiMute(a) ? 1 : undefined, known: f.known || [], love: lv >= 3 ? def.love : (f.known || []).includes(def.love) ? def.love : '', likes: lv >= 2 ? def.likes : (f.known || []).filter(x => def.likes.includes(x)) };
   }) };
 }
 // the mayor walks around disguised as one of the AI townsfolk; whoever spots them (talks to them up close) wins today's prize
@@ -4928,7 +4935,7 @@ function jailTick(t) {   // keep inmates in the cell, let them out on time; the 
 }
 // 👑 the admin speaks in world chat (rainbow name), even when no admin is online
 function admSay(text) {
-  const ad = [...online.values()].find(o => isAdmin(o)), wm = { t: 'chat', w: 1, id: ad?.id || 0, name: ADMIN_NAME, c: ad?.career || 'none', text, ts: now(), adm: 1 };
+  const ad = [...online.values()].find(o => isAdmin(o)), wm = { t: 'chat', w: 1, id: ad?.id || 0, name: ADMIN_NAME, c: ad?.career || 'none', text, ts: now(), adm: 1, ac: admCol(ad) };
   chatLog.push(wm); if (chatLog.length > 40) chatLog.shift(); broadcast(wm);
 }
 function act(a, m) {
@@ -4967,7 +4974,7 @@ function act(a, m) {
     markMe(a); return toast(a, `👕 พับผ้าเสร็จ ลดโทษ ${D.JAIL.work.cut / 1000} วิ · ความดี +${D.JAIL.work.virtue}`, '👕');
   }
   const h = hourNow();
-  if (!D.isOpen(s.type, h) && !(s.type === 'restaurant' && m.a === 'pickup')) { const o = D.HOURS[s.type]; return toast(a, `${s.label} ปิดแล้ว (เปิด ${hhmm(o[0])}–${hhmm(o[1])})`, '🔒', false); }
+  if (!D.isOpen(s.type, h) && !D.roomAt(a.x, a.y) && !nightPass(a, s.type) && !(s.type === 'restaurant' && m.a === 'pickup')) { const o = D.HOURS[s.type]; return toast(a, `${s.label} ปิดแล้ว (เปิด ${hhmm(o[0])}–${hhmm(o[1])})`, '🔒', false); }
   let key = (s.type === 'door' && s.house !== undefined ? 'house' : s.type) + '.' + m.a;
   if (key === 'xmasshow.buy') { if (m.pet !== 'reindeer' && m.v !== 'sleigh') return; key = m.pet ? 'petshop.buy' : 'dealer.buy'; }   // 🎄 bought right at the showcase (no longer sold in the shops)
   if (/^(slot|hilo|roul|bj)$/.test(s.type)) return czAct(a, s, m);
@@ -7288,7 +7295,7 @@ let npcRosterDirty = false;
     const [x, y] = pick(walkableIn('town'));
     npcs.push({ id: -(i + 1), folk: 1, fid: p.id, sched: p.sched, home0: 'town', name: p.name, face: p.face, area: 'town', x: x + .5, y: y + .5, f: 6, path: [], wait: rnd(0, 4),
       g: p.g, look: { ...p.look }, speed: p.kid ? rnd(1.4, 1.8) : rnd(1.1, 1.6), pickedAt: 0,
-      next: function () { return folkNext(this, spots); }, stay: () => rnd(4, 14) });
+      next: function () { return folkTrip(this) ?? folkNext(this, spots); }, stay: () => rnd(4, 14) });
   });
 }
 // people living in the housing estate stroll around it too
@@ -7307,7 +7314,7 @@ let npcRosterDirty = false;
           const spot = folkSlot(this)?.[1] === 'home' ? lake[0] : pick(lake);
           return spot.map(v => v + .5);
         }
-        return folkHousingNext(this, hs);
+        return folkTrip(this) ?? folkHousingNext(this, hs);
       }, stay: () => rnd(4, 14) });
   });
 }
@@ -7333,14 +7340,15 @@ let npcRosterDirty = false;
 const PUBLIC_DOORS = D.STATIONS.filter(s => s.type === 'door' && s.area === 'town' && s.house === undefined && !s.renov && ROOM[s.to]);
 // 🕐 the townsfolk's day: which part of their schedule is now (game hours)
 const FOLK_DEF = Object.fromEntries([...D.FOLK.town, ...D.FOLK.housing, ...require('./deskfolk')].map(p => [p.id, p]));   // + staff and shopkeepers (desk: they stay at their counter)
-function folkSlot(n) { if (!n.sched) return null; const h = hourNow(); let cur = n.sched[n.sched.length - 1]; for (const sl of n.sched) if (h >= sl[0]) cur = sl; return cur; }
+const folkSched = n => FLIFE.plan(n.fid, D.dayAt(now())) || n.sched;   // 🚶 their own two days, by turns (server/folklife.js)
+function folkSlot(n) { if (!n.sched) return null; const S = folkSched(n); const h = hourNow(); let cur = S[S.length - 1]; for (const sl of S) if (h >= sl[0]) cur = sl; return cur; }
 function folkPlan(n) {
   const current = folkSlot(n);
   if (!current) return null;
-  const index = n.sched.indexOf(current);
+  const S = folkSched(n), index = S.indexOf(current);
   // Most schedules repeat the night slot at 00:00. Skip that duplicate.
-  for (let i = 1; i < n.sched.length; i++) {
-    const next = n.sched[(index + i) % n.sched.length];
+  for (let i = 1; i < S.length; i++) {
+    const next = S[(index + i) % S.length];
     if (next[1] === current[1] && next[2] === current[2]) continue;
     return { time: hhmm(next[0]), activity: folkDoing(n, next) };
   }
@@ -7348,6 +7356,7 @@ function folkPlan(n) {
 }
 function folkDoing(n, sl = folkSlot(n)) {
   if (!sl) return '';
+  if (sl[1] === 'visit') return `ไปหา${folkNm(FOLK_DEF[sl[2]])}`;
   if (sl[1] === 'bench') return 'พักที่ม้านั่งในสวน';
   if (n.home0 === 'housing' && sl[1] === 'stroll') return 'เดินเล่นในหมู่บ้าน';
   if (n.fid === 'choei' && sl[1] === 'home') return 'พักผ่อนริมทะเลสาบ';
@@ -7358,6 +7367,31 @@ function folkDoing(n, sl = folkSlot(n)) {
 }
 // gone home for the night: off the street until their day starts again
 function folkGoAway(n, on) { if (!!n.away === on) return; n.away = on; n.path = []; n.inside = null; n.goingIn = null; n.leaving = false; npcRosterDirty = true; }
+// 🚶 on the way to see somebody, or back on their own side of the village gate afterwards. undefined = nothing special now, null = stand still
+const folkAt = id => { const T = npcs.find(x => x.fid === id); if (T) return T.away ? null : T; const s = (FOLK_DEF[id]?.sts || []).map(k => ST[k]).find(Boolean); return s ? { area: s.area, x: s.x, y: s.y, desk: s } : null; };
+function folkGate(n) { const s = ST[n.area === 'housing' ? 'gate_town_h' : 'gate_housing'], p = s && standNear(n.area, s.x, s.y); if (!p) return null; n.gateTo = s.to; return p; }
+function folkTrip(n) {
+  const sl = folkSlot(n); if (n.fid === 'choei') return undefined;
+  const back = n.inside && n.home0 === 'housing' ? () => { n.leaving = true; return [n.inside.room.exit.x, n.inside.room.exit.y]; } : null;   // (village people have nothing else to do in a shop: out again)
+  if (sl?.[1] !== 'visit') return back ? back() : !n.inside && n.area !== n.home0 && /^(town|housing)$/.test(n.area) ? folkGate(n) || undefined : undefined;
+  const T = folkAt(sl[2]); if (!T) return back ? back() : n.area === n.home0 || n.inside ? undefined : folkGate(n) || undefined;
+  const room = ROOM[T.area], way = FLIFE.way({ area: n.area, room: !!n.inside }, { area: T.area, room: !!room, outArea: 'town' });
+  if (way === 'near') { if (dist(n, T) < 2.6) return folkMeet(n, T, sl[2]); n.quick = 1; if (!T.desk && !T.goingIn && !(T.hold > now())) T.hold = now() + Math.min(20, dist(n, T) * 1.5 / n.speed) * 1000;   // the other one has seen them coming and waits
+    return standNear(n.area, T.x + (Math.abs(n.id) % 2 ? 1 : -1), T.y + (T.desk ? 1.4 : .2)) || undefined; }
+  if (way === 'out') { n.leaving = true; return [n.inside.room.exit.x, n.inside.room.exit.y]; }
+  if (way === 'in') { const d = D.STATIONS.find(s => s.type === 'door' && s.area === 'town' && s.to === T.area); if (!d) return undefined; n.goingIn = d; return [d.x, d.y]; }
+  return folkGate(n) || undefined;
+}
+const faceTo = (n, T) => { n.f = Math.round(((Math.atan2(T.y - n.y, T.x - n.x) + Math.PI) / (Math.PI / 4))) % 8; n.hf = 1; };
+function folkMeet(n, T, id) {   // they stand together a while and exchange a word (bubbles for whoever is near)
+  faceTo(n, T); n.hold = now() + 9000;
+  if (now() < (n.metAt || 0)) return null; n.metAt = now() + 45000;
+  if (!T.desk && !(T.hold > now())) { faceTo(T, n); T.hold = now() + 9000; }
+  const L = pick(FLIFE.TALK[n.fid + '>' + id] || [['', '']]), host = T.desk ? { id: T.desk.id, name: folkNm(FOLK_DEF[id]) } : T;
+  const say = (w, text) => { for (const o of online.values()) if (areaId(o) === n.area && dist(o, n) <= 14) { const q = w === host && id === 'choei' ? pick(QUIET.GEST) : text; if (q) send(o, { t: 'chat', id: w.id, name: w.name, text: q, ts: now(), npc: 1 }); } };
+  say(n, L[0]); setTimeout(() => say(host, L[1]), 2600);
+  return null;
+}
 function folkHousingNext(n, hs) {
   const sl = folkSlot(n);
   if (sl?.[1] === 'home' || sl?.[1] === 'bench') {
@@ -7396,6 +7430,8 @@ function folkNext(n, spots) {
 }
 // called when a townsperson reaches the end of its walk: step through a door if that was the plan
 function folkArrive(n) {
+  if (n.quick) { n.quick = 0; if (!n.goingIn && !n.leaving && !n.gateTo) { n.wait = .3; return true; } }
+  if (n.gateTo) { const G = D.GATES[n.gateTo], to = n.gateTo; n.gateTo = null; if (!G) return false; n.area = to === 'housing_in' ? 'housing' : 'town'; n.x = G.x; n.y = G.y; n.wait = rnd(1, 3); npcRosterDirty = true; return true; }
   if (n.goingIn) {
     const room = ROOM[n.goingIn.to]; n.goingIn = null;
     if (!room) return false;
@@ -7671,7 +7707,7 @@ function npcTick(dt, ps) {
     if (!n.path.length) {
       if (n.pose) { n.pose = null; npcRosterDirty = true; }
       const goal = n.next(); n.path = goal ? routeTo(n, goal, n.area) || [] : [];
-      if (!n.path.length && (n.folk || n.bot || n.kl)) { n.goingIn = null; if (n.leaving) folkArrive(n); else if (n.bot && goal) n.bot.plan.shift(); }   // could not reach the door: give up (or just step outside)
+      if (!n.path.length && (n.folk || n.bot || n.kl)) { n.goingIn = null; n.gateTo = null; if (n.leaving) folkArrive(n); else if (n.bot && goal) n.bot.plan.shift(); }   // could not reach the door: give up (or just step outside)
       n.wait = n.path.length ? 0 : 2; if (!n.path.length) continue;
     }
     if (n.zb && n.path.length > 1 && n.smooth !== n.path.length) {   // 🧟 cut the tile-by-tile zigzag into straight runs: a fast runner kept flipping left/right (looked like spinning)
@@ -7692,7 +7728,7 @@ function npcTick(dt, ps) {
   // now and then a villager near someone says something (bubble over their head)
   if (Math.random() < dt / 40) {
     const n = pick(npcs.filter(x => x.folk && !x.away)), near = n ? [...online.values()].filter(o => areaId(o) === n.area && dist(o, n) <= 14) : [];
-    if (near.length) { const msg = { t: 'chat', id: n.id, name: n.name, text: pick(D.NPC_LINES), ts: now(), npc: 1 }; near.forEach(o => send(o, msg)); }
+    if (near.length) { const msg = { t: 'chat', id: n.id, name: n.name, text: pick(D.NPC_LINES), ts: now(), npc: 1 }, q = n.fid === 'choei'; near.forEach(o => send(o, q ? { ...msg, text: pick(choeiMute(o) ? QUIET.GEST : QUIET.SAY) } : msg)); }   // 🤐 ตาเฉย: gestures until you heard his first words
   }
 }
 const npcVisible = n => (!n.worker || n.on) && !n.away;
@@ -7711,7 +7747,7 @@ function outfitOf(a) {
 function frameOf(a) { const f = D.FRAMES[a.frame]; return f && ((a.frames || []).includes(f.id) || f.locked && isAdmin(a)) ? f.id : -1; }
 function pubInfo(a) {
   return { id: a.id, name: a.name, av: a.avatar, c: a.career, lv: lvl(a), dz: (a.dz || []).map(() => '🤒'),   // which disease it is: only the patient knows (a doctor reads the symptoms)
-    pose: a.down ? a.down.kind : a.pose, red: CRIME.crookOf(a) ? 1 : 0, title: titleOf(a), tr: titleRar(a), mayo: mayorPerk(a) ? 1 : 0, fx: FXP.pub(a), pic: a.pic ? 1 : 0, sad: depressed(a) ? 1 : 0, g: a.gender, lk: a.look, adm: isAdmin(a) ? 1 : 0, ap: isAdmin(a) && a.god?.plain ? 1 : 0,
+    pose: a.down ? a.down.kind : a.pose, red: CRIME.crookOf(a) ? 1 : 0, title: titleOf(a), tr: titleRar(a), mayo: mayorPerk(a) ? 1 : 0, fx: FXP.pub(a), pic: a.pic ? 1 : 0, sad: depressed(a) ? 1 : 0, g: a.gender, lk: a.look, adm: isAdmin(a) ? 1 : 0, ap: isAdmin(a) && a.god?.plain ? 1 : 0, nn: isAdmin(a) && a.god?.noname ? 1 : 0,
     of: outfitOf(a), og: a.outfit && outfitOf(a) === a.outfit && a.ofg && a.ofg !== a.gender ? a.ofg : '', utR: (q => q && q.stage === 'ready' && a.ut.night?.s[q.si] ? [utC().x + a.ut.night.s[q.si].x, utC().y + a.ut.night.s[q.si].y] : 0)(a.ut?.q), pp: Math.min(3, GR.level(a, 'ppe')), afk: a.afk ? 1 : 0, wd: wantedOf(a), bad: (a.virtue || 0) <= -500 ? 1 : 0, jl: inJail(a) ? 1 : 0, fn: a.fun ? `${a.fun.k}:${a.fun.slot}` : '', gk: a.pose === 'gym' && a.gym ? a.gym.k : '', fl: FLY.flying(a, isAdmin) ? 1 : 0, wg: FLY.winged(a, isAdmin) ? 1 : 0, veh: a.ride || '', vc: VP.hueOf(a), ps: a.pass || 0, pt: a.pet && (a.pets || []).includes(a.pet) ? a.pet : '', pn: a.pet ? a.pnames?.[a.pet] || '' : '', plv: a.pet && (a.pets || []).includes(a.pet) ? petBondLv(a, a.pet) : 0, pl: a.leash && a.leashOn ? 1 : 0, mc: cardOn(a) ? 1 : 0, vl: VIP.lvOf(a.paidThb), vg: VIP.glowOn(a, now()) ? 1 : 0, fc: castPub(a), ...HOLD.rosterHold(a), um: hasUmb(a) ? (a.umbc >= 0 && a.umbc < 6 ? 2 + a.umbc : 1) : 0, bl: a.balloon && (a.balloons || []).includes(a.balloon) ? a.balloon : '', au: a.aura && (a.auras || []).includes(a.aura) ? a.aura : '', dk: drunkPub(a), sg: barStage && barStage.id === a.id && barStage.until > now() ? barStage.until : 0, gg: (() => { const g = gangOf(a); return g ? [g.icon, g.name, g.color] : 0; })() };
 }
 // others see you fishing: 1 waiting, 2 a bite, 3 fighting a fish
@@ -8368,7 +8404,7 @@ function onMessage0(ws, raw) {
       }
       if (m.ch === 'world') {                 // town-wide chat: everyone reads it in the chat box, no bubble over the head
         if (!cd(a, 'wchat', 3000)) return;
-        const wm = { t: 'chat', w: 1, id: a.id, name: a.name, c: a.career, text, ts: now(), vl: VIP.lvOf(a.paidThb) || 0, vg: VIP.glowOn(a, now()) ? 1 : 0, ...(isAdmin(a) ? { adm: 1 } : {}) };
+        const wm = { t: 'chat', w: 1, id: a.id, name: a.name, c: a.career, text, ts: now(), vl: VIP.lvOf(a.paidThb) || 0, vg: VIP.glowOn(a, now()) ? 1 : 0, ...(isAdmin(a) ? { adm: 1, ac: admCol(a) } : {}) };
         chatLog.push(wm); if (chatLog.length > 40) chatLog.shift();
         for (const o of online.values()) if (!blocks(o, a)) send(o, wm); botHear(a, text, true); nbWelcomeChat(a);
         if (sig0337.until > now() && raw.includes('ฉันอยู่ตรงนี้')) { sig0337.until = 0; funEgg(a, 'signal_0337', { name: a.name }, true); feed(`📡✨ ${a.name} ตอบรับสัญญาณแทรก 03:37 เป็นคนแรกของเมือง!`); }
@@ -9782,6 +9818,8 @@ function godAct(a, m) {
   else if (m.op === 'fly') { FLY.toggle(a); markMe(a); sendRoster(); }
   else if (m.op === 'wings') toast(a, FLY.wear(a) ? 'สวมปีกแล้ว เดินบนพื้นก็มีปีก' : 'เก็บปีกแล้ว (ตอนบินยังมีปีก)', '🕊️');
   else if (m.op === 'doors') { a.god.doors = !a.god.doors; toast(a, a.god.doors ? 'God mode: เข้าได้ทุกอาคาร แม้ปิดแล้ว' : 'ปิด: เข้าได้ทุกอาคาร', '🚪'); }
+  else if (m.op === 'noname') { a.god.noname = !a.god.noname; sendRoster(); toast(a, a.god.noname ? 'ซ่อนชื่อและฉายาบนหัวคุณแล้ว ทุกคนไม่เห็น' : 'แสดงชื่อและฉายาบนหัวแล้ว', '🏷️'); }   // only this admin's own: everyone else keeps theirs
+  else if (m.op === 'chatcol') { if (!ADM_CHAT.includes(m.id)) return; a.god.cc = m.id; toast(a, 'เปลี่ยนสีชื่อในแชทโลกแล้ว', '🌐'); }
   else if (m.op === 'plain') { a.god.plain = !a.god.plain; toast(a, a.god.plain ? 'ป้ายชื่อบนหัวเป็นแบบธรรมดาแล้ว (ไม่มีสีแอดมิน)' : 'ป้ายชื่อแอดมินบนหัวกลับมาแล้ว', '👑'); }
   else if (m.op === 'invis') { a.god.invis = !a.god.invis; toast(a, a.god.invis ? 'God mode: ล่องหน คนอื่นมองไม่เห็นคุณ' : 'ปิดล่องหน คนอื่นเห็นคุณแล้ว', '👻'); }
   else if (m.op === 'bugs') return send(a, { t: 'bugs', list: bugs.slice(-60).reverse(), errs: ALERT.list(errGroups) });

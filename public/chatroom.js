@@ -6,7 +6,7 @@ const CR_ROOM = { world: ['แชทโลก', 'ทุกคนในเมื�
 const CR_SAY = { world: ['สวัสดีครับ', 'สวัสดีค่ะ', 'ใครว่างบ้าง', 'ไปตกปลากันไหม', 'ขอบคุณนะ'], near: ['สวัสดี', 'ชุดสวยจัง', 'ไปด้วยกันไหม', 'ขอเบอร์ได้ไหม', 'บ๊ายบาย'], gang: ['ใครอยู่บ้าง', 'ไปทำภารกิจแก๊งกัน', 'รอแป๊บนะ', 'สู้ๆ'] };
 const crIn = (m, r) => blkd(m) || m.call ? false : r === 'sys' ? m.sys : !m.sys && (r === 'gang' ? m.g : r === 'world' ? m.w : !m.w && !m.g);
 const crMe = m => m.id ? m.id === myId : m.name === (P.get(myId)?.name || me.name), crOn = () => [...P.values()].filter(x => !x.npc).length;
-const crName = m => `${m.vl ? `<span class="vipC v${Math.min(5, m.vl)}${m.vg ? ' vg' : ''}">${m.vl | 0}</span>` : ''}<b${m.adm ? ' class="admN"' : m.vl ? ` class="vipN v${Math.min(5, m.vl)}"` : ''} data-raw>${m.adm ? '👑 ' : ''}${esc(m.name)}</b>`;
+const crName = m => `${m.vl ? `<span class="vipC v${Math.min(5, m.vl)}${m.vg ? ' vg' : ''}">${m.vl | 0}</span>` : ''}${m.ac ? admChat(m) : `<b${m.adm ? ' class="admN"' : m.vl ? ` class="vipN v${Math.min(5, m.vl)}"` : ''} data-raw>${m.adm ? '👑 ' : ''}${esc(m.name)}</b>`}`;
 // a room's lines: one face for a run of lines by the same person
 function crHtml(r) {
   let who = null; const L = chatLog.filter(m => crIn(m, r)).slice(-50);
