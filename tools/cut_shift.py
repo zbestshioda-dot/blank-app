@@ -1,4 +1,4 @@
-"""🕒 Work shifts: the scenes and things of public/shift*.js, cut from tools/sheets/shift/ (prompts: docs/design/shift_prompts.md).
+"""🕒 Work shifts: the scenes and things of public/shift*.js, cut from tools/sheets/shift/ (prompts: docs/design/shift_prompts*.md).
     python3 tools/cut_shift.py      -> public/assets/shift/<k>_bg.webp (1200x900), <k>.webp (a sheet of its things) + shift.json {name: [sheet, x, y, w, h]}   (then bump SFT_V in public/shift.js)
 Things stand on flat magenta, 4 columns x 3 rows, in the order of NAMES. Magenta mixed into an edge or into smoke is taken out again (what is left = the colour, how much = the see-through part).
 """
@@ -19,6 +19,9 @@ NAMES = {
     'detective': 'ebus eshoe eumb erec ekey ewatch eglove ephone ecup ephoto epill emovie',
     'rider': 'hole puddle crate barrier fbag fbox fcup fparc gate pole banana bush',
     'rancher': 'dog0 dog1 dog2 dog3 sheep0 sheep1 sheep2 sheep3 wolf0 wolf1 wolf2 wolf3',
+    'photographer': 'pcat pup pdown pball bouquet gradcap cake phat duck pbell instant album',
+    'merchant': 'mwatch mvase mbowl mring mradio mlamp meleph mcam crack rust peel tape',
+    'undertaker': 'candle1 candle0 incense garland gshy ghungry gchild ggrump reddrink rice coffin bcat',
 }
 RUN = {'rancher'}   # rows of running frames: one frame for the whole row, so that nothing jumps
 os.makedirs(O, exist_ok=True)

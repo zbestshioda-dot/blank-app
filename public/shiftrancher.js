@@ -10,8 +10,8 @@ SFTK.rancher = {
   desk(g) {
     Object.assign(g, { an: [], dog: { x: 200, y: 250, tx: 200, ty: 250, l: 0, r: 0 }, in: [[], [], []], nx: 0, kx: {} }); for (let i = 0; i < 5; i++) { if (i < 4) sftBld('an_cow' + i); sftBld('an_chicken' + i); }
     g.dk.innerHTML = '<div class="rnP"><i></i><b>ลากนิ้วตรงนี้ หรือบนทุ่งก็ได้</b></div>'; const p = g.dk.querySelector('.rnP');
-    const pad = e => { const r = p.getBoundingClientRect(); this.aim(g, 6 + 388 * (e.clientX - r.left) / r.width, 130 + (this.fb(g) - 130) * (e.clientY - r.top) / r.height); }, fld = e => { const r = g.c.getBoundingClientRect(); this.aim(g, (e.clientX - r.left) / g.z + g.vx, (e.clientY - r.top) / g.z + g.vy); };
-    for (const [el, f] of [[p, pad], [g.c, fld]]) { el.addEventListener('pointerdown', e => { e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch { } g.drag = e.pointerId; g.used = 1; p.classList.add('on'); f(e); }); el.addEventListener('pointermove', e => { if (g.drag === e.pointerId || el === g.c && e.pointerType === 'mouse') f(e); }); for (const n of ['pointerup', 'pointercancel']) el.addEventListener(n, () => { g.drag = null; }); }
+    const pad = e => { const r = p.getBoundingClientRect(); this.aim(g, 6 + 388 * (e.clientX - r.left) / r.width, 130 + (this.fb(g) - 130) * (e.clientY - r.top) / r.height); };
+    const on = f => (e, d) => { if (d) { g.used = 1; p.classList.add('on'); } f(e); }; sftLead(g, p, on(pad)); sftLead(g, g.c, on(e => this.aim(g, ...sftXY(g, e))));
   },
   fb: g => Math.min(400, g.vy + (g.H || 300)) - 8,
   aim(g, x, y) { g.dog.tx = Math.max(6, Math.min(394, x)); g.dog.ty = Math.max(130, Math.min(this.fb(g), y)); },
@@ -49,7 +49,7 @@ SFTK.rancher = {
     g.an = g.an.filter(c => !c.gone);
     const w = g.first && g.n <= 6; sftTip(!w ? '' : g.an.some(c => c.k === 'wolf' && c.st === 'wait') ? '<b>พาหมาไปหาหมาป่า</b> มันจะหนี' : g.used ? 'ให้หมาอยู่ <b>ใต้สัตว์</b> แล้วไล่ขึ้นเข้าคอกที่มีรูปเดียวกัน' : '<b>ลากนิ้ว</b>พาหมาไปไล่สัตว์');
   },
-  back(g, x, bg) { x.drawImage(bg, 0, 0, 400, 300); if (g.vy + g.H > 300) { x.save(); x.translate(0, 599.5); x.scale(1, -1); x.drawImage(bg, 0, bg.naturalHeight * .5, bg.naturalWidth, bg.naturalHeight * .5, 0, 150, 400, 150); x.restore(); } },
+  back: sftTall,
   draw(g, x) {
     const T = sftNow(), sh = (a, b, w) => { x.fillStyle = '#2a3a1033'; x.beginPath(); x.ellipse(a, b - 1, w * .42, w * .12, 0, 0, 7); x.fill(); };
     g.in.forEach(L => L.slice().sort((a, b) => a.pyy - b.pyy).forEach(c => { sh(c.px, c.pyy, RN_K[c.k].w * .74); rnDraw(x, c.k, c.px, c.pyy, RN_K[c.k].w * .74, 0, c.i % 2); }));

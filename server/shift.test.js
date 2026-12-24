@@ -27,6 +27,12 @@ for (let i = 0; i < 40; i++) {   // 🔍🛵🐄 the third set
   for (const c of Object.values(P('rider').L)) assert(S.FOOD.includes(c.f) && S.HOUSE.includes(c.a));
   const { X, L } = P('rancher'); assert.deepStrictEqual(X.pens.slice().sort(), S.HERD.slice().sort()); for (const [id, c] of Object.entries(L)) { assert.strictEqual(c.k, c.a); assert(id > 99 || c.k !== 'wolf'); assert(!c.vip || c.k !== 'wolf'); } assert(Object.values(L).some(c => c.k === 'wolf'));
 }
+for (let i = 0; i < 40; i++) {   // 📷💰⚱️ the fourth set
+  const P = k => Object.entries(S.plan(k, [1, 12, 30][i % 3], 0, D.RECIPES, rng(i * 17 + 9)).L);
+  for (const [, c] of P('photographer')) assert(S.PROP.includes(c.a) && c.n >= 2 && c.n <= 5 && c.w < 3);
+  for (const [id, c] of P('merchant')) { const v = c.full - c.m.reduce((t, x) => t + (S.OFF[x[0]] || 0), 0), fake = c.m.some(x => x[0] === 'peel'); assert.strictEqual(c.a, fake ? 'fake' : String(v)); assert(v > 0 && c.op.length === 3 && new Set(c.op).size === 3 && c.op.includes(v) && c.op.every(o => o > 0), JSON.stringify(c)); assert(new Set(c.m.map(x => x[1] + ':' + x[2])).size === c.m.length && c.m.every(x => x[1] < 4 && (c.two || !x[2]))); assert(id > 199 || !c.two); assert(v === c.full || c.op.includes(c.full)); }
+  for (const [id, c] of P('undertaker')) { assert.strictEqual(c.a === 'light', c.k === 'ggrump'); assert(c.a === 'light' || S.GIFT.includes(c.a) && S.GHOST.includes(c.k)); assert(id > 99 || c.k !== 'ggrump' && !c.w); assert(!c.vip || c.k !== 'ggrump'); }
+}
 { const q = S.open('teacher', 1, 0, D.RECIPES, 0, rng(1)); q.combo = 4; S.slip(q, -1); assert(q.combo === 0 && !Object.keys(q.dirty).length, 'disturbing a pupil only ends the row'); }
 // points: a right answer, a row of five, a slip, an impossible one
 const now = 1e6, s = S.open('police', 1, 0, D.RECIPES, now, rng(3)); for (const c of Object.values(s.L)) delete c.vip;

@@ -55,6 +55,21 @@ module.exports = async page => {
         const gx = [75.5, 200, 324.5][g.X.pens.indexOf(c.k)], off = Math.abs(gx - c.x), ty = off > 40 && c.y < 215 ? c.y : 136, vx = c.x - gx, vy = c.y - ty, n = Math.hypot(vx, vy) || 1, px = c.x + vx / n * 38, py = c.y + vy / n * 34 + (off > 40 ? 6 : 0);
         if (Math.hypot(px - D.x, py - D.y) > 60 && D.y < c.y + 10) to(c.x + (D.x < c.x ? -1 : 1) * 75, c.y + 60); else to(px + (Math.random() - .5) * bot.err * 90, py); return new Promise(r => setTimeout(r, bot.tap * .3));
       },
+      async photographer() {   // presses when it sees everybody ready, a moment later; calls dreamers, rings at the cat
+        const c = g.sel, K = g.K; if (!c) return wait(80); if (!c.got) { await wait(bot.think * .8); if (oops()) await tap(q(`[data-p]:not([data-p="${c.a}"])`)); return tap(q(`[data-p="${c.a}"]`)); }
+        const w = K.wrong(g), T = performance.now(), L = g.grp.m; if (!w) { await wait(bot.think * .22); return tap(q('[data-h=shot]')); } if (oops() && oops()) return tap(q('[data-h=shot]'));
+        if (g.ob.some(o => o.k !== 'ball' && !o.off && Math.abs(o.x - 200) < 170) && T > g.bell) { await wait(bot.think * .35); return tap(q('[data-h=bell]')); } if (L.some(m => m.st !== 'ok' && m.st !== 'blink') && T > g.duck) { await wait(bot.think * .3); return tap(q('[data-h=duck]')); } return wait(90);
+      },
+      async merchant() {   // moves the glass over the thing in a few strokes, both sides, then does the sum
+        const c = g.sel, K = g.K; if (!c || c.st !== 'wait') return wait(80); const [x, y, w, h] = K.box(c), look = async () => { for (const [a, b] of [[.25, .25], [.7, .3], [.3, .55], [.7, .6], [.5, .85]]) { if (g.sel !== c) return; g.ln.x = x + w * a; g.ln.y = y + h * b; g.used = 1; await wait(260 + bot.think * .12); } for (const m of c.mk) if (m.s === c.sd && !m.f && !oops()) { const [a, b] = K.spot(c, m); g.ln.x = x + a; g.ln.y = y + b; await wait(500); } };
+        await wait(bot.think * .3); await look(); if (c.two && !oops()) { await tap(q('[data-f]')); await look(); } if (g.sel !== c) return; await wait(bot.think * (.5 + c.mk.length * .35)); const F = c.mk.filter(m => m.f), v = F.some(m => m.k === 'peel') ? 'fake' : String(c.full - F.reduce((t, m) => t + ({ crack: 60, rust: 40, tape: 20 }[m.k] || 0), 0));
+        await tap(q(`[data-v="${v}"]:not(.out)`) || q('.mcV button:not(.out)')); if (g.sel === c) await wait(bot.think * .5);
+      },
+      async undertaker() {   // sweeps the torch about, gives what it reads, stays on the grumpy one
+        const K = g.K, L = g.gh.filter(c => c.st === 'wait'), T = performance.now(), m = L.find(c => c.k === 'ggrump' && c.lt > .1); g.used = 1; if (m) { K.aim(g, m.x, m.y - 24); return wait(90); }
+        const c = L.filter(c => c.lt > .5 && c.k !== 'ggrump')[0]; if (c) { K.aim(g, c.x, c.y - 24); await wait(bot.think * (c.w ? .85 : .6)); if (c.st !== 'wait') return; const o = oops() ? '[data-o]:not([data-o="' + c.a + '"])' : `[data-o="${c.a}"]`; K.aim(g, c.x, c.y - 24); await wait(120); return tap(q(o)); }
+        const P = [[70, 210], [200, 200], [330, 210], [330, 265], [200, 265], [70, 265]]; g.bi = ((g.bi ?? -1) + 1) % 6; K.aim(g, ...P[g.bi]); return wait(230 + bot.think * .13);
+      },
     }[k];
     (async () => { while (__lt.sft === g && !g.over) { if (!g.on) { await wait(100); continue; } await play(); } })();
   }, { k, bot });

@@ -1,8 +1,8 @@
 'use strict';
 /* 🕒 a work shift (24 Dec, user pick): three minutes at your own workplace, the customers come to you. This file = the window before it, the clock, the stage and the end card;
-   what each job does is its own file: shiftpolice.js, shiftchef.js, shiftmech.js, shiftdoctor.js, shiftcashier.js, shiftbartender.js, shiftteacher.js, and three that are games of their own (`own`: no queue, they bring in who comes themselves): shiftdetective.js, shiftrider.js, shiftrancher.js (SFTK). Who comes, points and pay: server/shift.js. Design: docs/design/shift.md
+   what each job does is its own file: shiftpolice.js, shiftchef.js, shiftmech.js, shiftdoctor.js, shiftcashier.js, shiftbartender.js, shiftteacher.js, and five that are games of their own (`own`: no queue, they bring in who comes themselves): shiftdetective.js, shiftrider.js, shiftrancher.js, shiftphotographer.js, shiftundertaker.js, (SFTK; shiftmerchant.js has a queue). Who comes, points and pay: server/shift.js. Design: docs/design/shift.md
    (part of game.js: the server puts this file back at its `//#part shift.js` line, inside game.js's wrapper) Pictures: tools/cut_shift.py → SFT_V. Look = the "🕒 Work shift" block at the end of style.css */
-const SFT_V = 3, SFTK = {}, SFT = { cur: null, lob: null, at: null, im: {}, top: {} };
+const SFT_V = 4, SFTK = {}, SFT = { cur: null, lob: null, at: null, im: {}, top: {} };
 const sftKind = car => Object.keys(G.wsh?.car || {}).find(k => G.wsh.car[k] === car && SFTK[k]) || '', sftUrl = f => `assets/shift/${f}.webp?v=${SFT_V}`, sftNow = () => performance.now();
 const sftImg = f => SFT.im[f] || (SFT.im[f] = Object.assign(new Image(), { src: sftUrl(f) }));
 const sftLoad = k => Promise.all([SFT.at || fetch(`assets/shift/shift.json?v=${SFT_V}`).then(r => r.json()).then(j => { SFT.at = j; }), ...['ui', k, k + '_bg'].map(f => sftImg(f).decode().catch(() => { }))]);
@@ -132,6 +132,11 @@ const sftSlip = (g, c, why) => { c.left = Math.max(1.5, c.left - c.pat * .22); g
 const sftMan = (g, x, c, y, h) => { if (!chImg) return; const mv = c.st !== 'wait', a = c.no && sftNow() - c.no < 420 ? Math.sin((sftNow() - c.no) / 32) * 3 : 0, b = c.st === 'wait' ? Math.sin(sftNow() / 520 + c.i) * .9 : 0; drawCharTo(x, c.p, c.x + a, y + b, h / CH_REF, mv ? 'side' : 'front', mv ? Math.floor(sftNow() / 130) % 4 : 0, mv ? (c.st === 'in' ? c.from > c.sx : c.dir < 0) : false); };
 const sftMark = (x, a, b) => { const y = b + Math.sin(sftNow() / 180) * 2; x.beginPath(); x.moveTo(a - 9, y - 11); x.lineTo(a + 9, y - 11); x.lineTo(a, y); x.closePath(); x.lineJoin = 'round'; x.lineWidth = 5; x.strokeStyle = '#3a2412'; x.stroke(); x.fillStyle = '#ffcf3f'; x.fill(); };
 
+// a stage taller than its picture: the ground goes on below, mirrored; and a finger (or the mouse) that leads something on the stage
+const sftTall = (g, x, bg) => { x.drawImage(bg, 0, 0, 400, 300); if (g.vy + g.H > 300) { x.save(); x.translate(0, 599.5); x.scale(1, -1); x.drawImage(bg, 0, bg.naturalHeight * .5, bg.naturalWidth, bg.naturalHeight * .5, 0, 150, 400, 150); x.restore(); } };
+const sftLead = (g, el, f) => { el.addEventListener('pointerdown', e => { e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch { } g.drag = e.pointerId; f(e, 1); }); el.addEventListener('pointermove', e => { if (g.drag === e.pointerId || el === g.c && e.pointerType === 'mouse') f(e); }); for (const n of ['pointerup', 'pointercancel']) el.addEventListener(n, () => { g.drag = null; }); };
+const sftXY = (g, e) => { const r = g.c.getBoundingClientRect(); return [(e.clientX - r.left) / g.z + g.vx, (e.clientY - r.top) / g.z + g.vy]; };
+
 function sftAsk(g) {
   if (g.over || $('#sftBox .sftAsk')) return; const e = document.createElement('div'); e.className = 'sftAsk'; e.innerHTML = '<div><b>เลิกกะตอนนี้?</b><p>ได้ค่าแรงเท่าที่ทำไปแล้ว</p><button data-v="0">ทำต่อ</button><button data-v="1">เลิกกะ</button></div>';
   $('#sftBox .sft').append(e); e.onclick = ev => { const v = ev.target.dataset?.v; if (v === '0' || ev.target === e) e.remove(); if (v === '1') { e.remove(); g.over = 1; send({ t: 'sh', op: 'end' }); setTimeout(() => { if (SFT.cur === g) sftStop(); }, 4000); } };
@@ -146,6 +151,7 @@ function sftEnd(m) {
     <dl><div><dt>${K.unit}</dt><dd>${m.n}</dd></div><div><dt>พลาด</dt><dd>${m.miss}</dd></div><div><dt>ต่อเนื่องสูงสุด</dt><dd>${m.row}</dd></div></dl>
     <div class="sftGet"><small>ค่าแรง</small><b>+${money(m.pay)}</b></div>${nx ? `<p class="sftNx">อีก ${Math.ceil(par * G.wsh.cut[nx] - m.score).toLocaleString()} แต้มได้เกรด ${nx}</p>` : ''}
     <div class="sftGo"><button class="sftBack">ปิด</button><button class="sftStart"><b>เข้ากะอีก</b><small>ของช่วยงาน · สถิติ</small></button></div></div>`;
+  if (g) K.end?.(g, $('#sftBox .sftM'));
   $('#sftBox .sftBack').onclick = () => { FX.play('click'); mgClose(); }; $('#sftBox .sftStart').onclick = () => { FX.play('click'); sftOpen(m.k); };
 }
 FN.sftOpen = m => sftOpen(m.k);
