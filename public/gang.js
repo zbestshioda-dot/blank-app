@@ -644,7 +644,7 @@ function renderPanel(p) {
           <div class="secT">📣 ประกาศ</div><div class="setRow"><span><b>📣 โพสต์ข่าวลงเฟส</b><small>ได้ข้อความอัปเดตพร้อมลิงก์เกม ไปวางในกลุ่มเฟสได้เลย</small></span>${B('📋 เปิด', { fn: 'open', kind: 'fbpost' }, 'primary')}</div>`,
         review: revAdmin(),
         admin: `<div class="secT">📊 วัดผล</div>${B('📊 กราฟผู้เล่น / การกลับมาเล่น / รายได้', { fn: 'god', op: 'stats' }, 'primary')}
-          <div class="secT">💎 เติมเงินจริง</div>${B('💎 ดูรายการเติมเงิน / ยอดขาย', { fn: 'openPayAdmin' }, 'primary')}
+          ${posBookHtml()}<div class="secT">💎 เติมเงินจริง</div>${B('💎 ดูรายการเติมเงิน / ยอดขาย', { fn: 'openPayAdmin' }, 'primary')}
           <div class="secT">🔎 ค้นหาผู้เล่น ${B('🚩 ผู้เล่นน่าสงสัย', { fn: 'godSus' }, 'warn')}</div><div class="rowf"><input id="godFind" maxlength="20" placeholder="ไอดี / ชื่อในเกม / เบอร์">${B('ค้นหา', { fn: 'godFind' }, 'primary')}</div>${godFindHtml()}`,
         bug: `${bugErrs.length ? `<h3>🚨 error ของเซิร์ฟ (${bugErrs.length})</h3>` + bugErrs.map(r => `<div class="bugItem"><b>×${r.n}</b> [${esc(r.where)}] ${esc(r.msg)}<small>${esc(r.stack)}<br>ล่าสุด ${new Date(r.last).toLocaleString('th-TH')}</small></div>`).join('') : ''}<div class="grid2">${B('📥 โหลดรายงาน', { fn: 'god', op: 'bugs' })}${B('🗑️ ล้างทั้งหมด', { fn: 'god', op: 'bugclear' }, 'warn', !bugList?.length)}</div>${bl || '<div class="sub">กด 📥 โหลดรายงาน เพื่อดูรายการ</div>'}`,
       }[godTab] || '';

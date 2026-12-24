@@ -45,7 +45,7 @@ function draw(t) {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "medium";   // (medium = mipmaps, no bicubic: high cost every sprite every frame, 13 Dec) smooth scaling: pixel art at 1.3–1.7x looked blocky
   ctx.fillStyle = '#07090c'; ctx.fillRect(0, 0, VW, VH);
-  const meP = P.get(myId), A = meP ? areaOf(meP.x, meP.y) : null, myRoom = A && A.kind === 'room' ? A : null;
+  const meP = POS.on && P.get(POS.id) || P.get(myId), A = meP ? areaOf(meP.x, meP.y) : null, myRoom = A && A.kind === 'room' ? A : null;
   let x0 = Math.max(0, Math.floor(c.x / TS)), y0 = Math.max(0, Math.floor(c.y / TS));
   let x1 = Math.min(G.map.w - 1, Math.ceil((c.x + VW) / TS)), y1 = Math.min(G.map.h - 1, Math.ceil((c.y + VH) / TS));
   if (A) { x0 = Math.max(x0, A.x); y0 = Math.max(y0, A.y); x1 = Math.min(x1, A.x + A.w - 1); y1 = Math.min(y1, A.y + A.h - 1); }
@@ -176,7 +176,7 @@ function draw(t) {
   const stillTrees = ECO || FX_LOW || townMotion.matches;
   const wind = stillTrees || myRoom ? 0 : gust();
   NAMEQ = [];
-  const fpm = P.get(myId); let meDone = false;
+  const fpm = meP; let meDone = false;
   // 👀 dynamic depth: a building / tree / tall prop drawn after me (in front) that covers me fades so I stay visible
   const fadeIf = (e, name, cx, by, sc = 1) => {
     const s = meDone && fpm && atlas?.sprites?.[name]; if (!s) { e._fa = 1; return; }
@@ -219,7 +219,7 @@ function draw(t) {
     else if (k === 18) drawFair(e, X, Y, t);
     else if (k === 14) { if (e.fx === 'balloon' || e.fx === 'bunting' || e.fx === 'bubbles' || e.fx === 'pigeon' || e.fx === 'butterflies' || e.fx === 'critter') drawCrowdFx(e, X, Y, t); else if (e.fx === 'shaman') drawShaman(X, Y, t); else if (e.fx === 'hood') drawHood(X, Y, t); else if (e.fx === 'lotto') drawLotto(X, Y, t); else if (e.fx === 'ghostw') drawGhostW(e.g, X, Y, t); else if (e.fx === 'ghq') drawHQ(e.h, X, Y); else if (e.fx === 'hqzone') drawHQZone(X, Y, t); else if (e.fx === 'ut') drawUtEnt(e, X, Y, t); else drawWatFx(e, X, Y, t); }
     else if (k === 41) e.draw(X, Y, t);
-    else { if (!((placing || picking) && e.id !== myId)) drawPlayer(e, X, Y, t); if (e.id === myId) meDone = true; }   // 🏠 decorating: other people step out of the picture
+    else { if (!((placing || picking) && e.id !== myId)) drawPlayer(e, X, Y, t); if (e.id === (POS.on ? POS.id : myId)) meDone = true; }   // 🏠 decorating: other people step out of the picture
   }
   } finally { ctx.globalAlpha = 1; const q = NAMEQ; NAMEQ = null; tagSpread(q); const a0 = ctx.globalAlpha; for (const [a, al] of q) { ctx.globalAlpha = al; nameAndBubble0(...a); } ctx.globalAlpha = a0; pinMine(c); }
   pfm('sprites');
