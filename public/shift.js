@@ -157,7 +157,7 @@ function sftEnd(m) {
   $('#sftBox').innerHTML = `<div class="sftE" data-g="${m.g}" style="--bg:url(${sftUrl(m.k + '_bg')})"><div class="sftM">${sftPic(med, 9)}<b>${m.g || '-'}</b></div><h3>${{ S: 'สุดยอด ไม่มีใครเทียบ', A: 'เก่งมาก', B: 'ทำได้ดี', C: 'ผ่านกะแล้ว' }[m.g] || 'กะนี้ยังไม่ผ่าน ลองอีกทีนะ'}</h3>
     <p class="sftPt"><b>${m.score.toLocaleString()}</b> แต้ม${m.best && m.was ? `<em>สถิติใหม่ เดิม ${m.was.toLocaleString()}</em>` : ''}</p>
     <dl><div><dt>${K.unit}</dt><dd>${m.n}</dd></div><div><dt>พลาด</dt><dd>${m.miss}</dd></div><div><dt>ต่อเนื่องสูงสุด</dt><dd>${m.row}</dd></div></dl>
-    <div class="sftGet"><small>ค่าแรง</small><b>+${money(m.pay)}</b></div>${nx ? `<p class="sftNx">อีก ${Math.ceil(par * G.wsh.cut[nx] - m.score).toLocaleString()} แต้มได้เกรด ${nx}</p>` : ''}
+    <div class="sftGet"><small>ค่าแรง</small><b>+${money(m.pay)}</b>${m.xp > 0 ? `<em>+${m.xp} EXP อาชีพ</em>` : ''}</div>${nx ? `<p class="sftNx">อีก ${Math.ceil(par * G.wsh.cut[nx] - m.score).toLocaleString()} แต้มได้เกรด ${nx}</p>` : ''}
     <div class="sftGo"><button class="sftBack">ปิด</button><button class="sftStart"><b>เข้ากะอีก</b><small>ของช่วยงาน · สถิติ</small></button></div></div>`;
   if (g) K.end?.(g, $('#sftBox .sftM'));
   $('#sftBox .sftBack').onclick = () => { FX.play('click'); mgClose(); }; $('#sftBox .sftStart').onclick = () => { FX.play('click'); sftOpen(m.k); };

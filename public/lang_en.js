@@ -22408,5 +22408,9 @@ Object.assign(window.LT_EN, { "ตั้งฐานตรงนี้": "Build 
 "[s]เอ่อ... ขอโทษที ผมรีบ!": "[s]Uh... sorry, I'm in a hurry!",
 "[s]หา? คุณจำคนผิดแล้วละ!": "[s]Huh? You've got the wrong person!",
 "[n]ไว้วันหลังนะครับ ไปก่อน!": "[n]Another day, okay? Gotta go!",
-"เข้ากะ 90 วินาที": "90-second shift"
+"เข้ากะ 90 วินาที": "90-second shift",
+"ขายให้เจ๊ศรีทั้งกระเป๋า ได้ทันที": "Sell the whole bag to Sis Sri, paid at once",
+"เจ๊ให้ชิ้นละ {}": "Sis pays {0} each",
+"ขายให้เจ๊ศรี ชิ้นละ {}": "Sell to Sis Sri, {0} each",
+"+{} EXP อาชีพ": "+{0} job EXP"
 });

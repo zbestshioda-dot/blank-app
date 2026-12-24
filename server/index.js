@@ -6110,13 +6110,13 @@ function shiftEnd(a) {
   const t = now(), r = SHIFT.result(s, t), k = s.k, car = s.car;
   a.jgNext = { ...(a.jgNext || {}), ['sh_' + k]: t + SHIFT.CD * 1000 };
   const { rec, best, was } = SHIFT.record(a.shift, s, r.g, weekKey()), firstS = r.g === 'S' && a.shift?.g?.[k] !== 'S'; if (s.score > 0) a.shift = rec; a.sd = true;
-  let net = 0;
+  let net = 0; const xp0 = a.xp?.[car] || 0;
   if (r.pay > 0) {
     net = earn(a, Math.round(r.pay * jobPay(a) / D.JOB_PAY_MUL * (1 + boost(a, car) || 1))); addXp(a, JX.misXp(car) * r.part, car); joy(a, r.g ? 6 : 1); quest(a, 'play');
     if (r.g && r.part > .6) { quest(a, 'work'); quest(a, 'job_' + car); stat(a, 'jobmis'); stat(a, 'missions'); }   // a shift takes as long as one mission
   }
   if (firstS && !isAdmin(a)) feed(`🏅 ${a.name} เข้ากะ${D.CAREERS[car].name}ได้เกรด S ครั้งแรก!`);
-  markMe(a); send(a, { t: 'sh', op: 'end', k, g: r.g, score: s.score, best: best ? 1 : 0, was, n: s.n, miss: s.miss, row: s.best, pay: net, next: a.jgNext['sh_' + k] });
+  markMe(a); send(a, { t: 'sh', op: 'end', k, g: r.g, score: s.score, best: best ? 1 : 0, was, n: s.n, miss: s.miss, row: s.best, pay: net, xp: Math.round(((a.xp?.[car] || 0) - xp0) * 10) / 10, next: a.jgNext['sh_' + k] });
 }
 function infoOf(a, o) {   // someone's public profile card, as seen by a
   const sh = showOf(o), ach = (sh.ach.length ? sh.ach : o.ach || []).map(id => D.ACHIEVEMENTS.find(x => x.id === id)).filter(x => x && !x.nt).sort((x, y) => y.r - x.r).slice(0, 3);
