@@ -13,6 +13,9 @@ NAMES = {
     'chef': 'pan pot grill mortar chop plate bowl glass burner knife burnt salver',
     'mech': 'tyre batt oil bulb cool brake plug belt spanner jack wiper toolbox',
     'doctor': 'red yellow green clip steth thermo syrup pills drip bandage salt sleep',
+    'cashier': 'note20 note100 note500 coin10 coin5 scanner scale receipt pbag cbag coupon drawer',
+    'bartender': 'shaker tall stem mug ice lemon soda syrup mint milk fruit cocoa',
+    'teacher': 'desk note book books paper stampok stampno star comic plane game hbell',
 }
 os.makedirs(O, exist_ok=True)
 

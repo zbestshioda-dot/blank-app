@@ -2,7 +2,7 @@
 // 🕒 the page side of a work shift: node tools/shift_ui.test.js
 const assert = require('assert'), fs = require('fs'), path = require('path'), R = f => path.join(__dirname, '..', f), read = f => fs.readFileSync(R(f), 'utf8');
 const S = require('../server/shift'), D = require('../server/data'), all = require('./client_src.js').src(), at = JSON.parse(read('public/assets/shift/shift.json')), srv = read('server/index.js');
-const file = { police: 'shiftpolice', chef: 'shiftchef', mech: 'shiftmech', doctor: 'shiftdoctor' }, src = Object.fromEntries(Object.entries(file).map(([k, f]) => [k, read(`public/${f}.js`)])), frame = read('public/shift.js');
+const file = { police: 'shiftpolice', chef: 'shiftchef', mech: 'shiftmech', doctor: 'shiftdoctor', cashier: 'shiftcashier', bartender: 'shiftbartender', teacher: 'shiftteacher' }, src = Object.fromEntries(Object.entries(file).map(([k, f]) => [k, read(`public/${f}.js`)])), frame = read('public/shift.js');
 // every picture that is asked for is there, and no sheet is too heavy for a phone
 for (const f of ['ui', ...Object.keys(S.CAR), ...Object.keys(S.CAR).map(k => k + '_bg')]) { const p = R(`public/assets/shift/${f}.webp`); assert(fs.existsSync(p), f + ': python3 tools/cut_shift.py'); assert(fs.statSync(p).size < 160e3, f + ' is too heavy'); }
 const used = [...(frame + Object.values(src).join('')).matchAll(/(?:sftPic|sftDraw)\((?:x, )?'(\w+)'/g)].map(m => m[1]); assert(used.length > 9); for (const n of [...used, ...Object.values(src).flatMap(t => [...t.matchAll(/^ {2}(?:how|up): \[(.*)\],$/gm)].flatMap(m => [...m[1].matchAll(/\['(\w+)', '/g)].map(q => q[1])))]) assert(at[n], n + ' is not on a sheet');
@@ -15,6 +15,12 @@ for (let i = 0; i < 25; i++) {
   const { X: Q } = S.plan('chef', 1, 0, D.RECIPES); for (const d of Q.menu) assert(at[d.by] && d.in.every(x => D.ITEMS[x]), d.id);
   for (const [id, c] of Object.entries(S.plan('mech', 1, 0, D.RECIPES).L)) if (id < 100) assert(['tyre', 'batt', 'oil', 'bulb'].includes(c.a), 'the first step only breaks what is on the bench');
 }
+// 🧾🍸👩‍🏫 the second set: every note, glass, ingredient, toy and question the server may send is known here
+for (const c of S.CASH) assert(at[(src.cashier.match(new RegExp(`${c}: '(\\w+)'`)) || [])[1]], c); for (const id of [...Object.keys(S.GOODS), ...S.WEIGH]) assert(D.ITEMS[id], id);
+{ const G = ev(src.bartender, 'BX_G'), B = ev(src.bartender, 'BX_M'), Q = new Function(src.teacher.match(/const CR_ASK = \[[\s\S]*?\]\];/)[0] + 'return CR_ASK;')();
+  for (const g of S.GLASS) assert(G[g] && at[g], g); for (const m of S.MIX) assert(B[m]?.[1].length === 2 && at[m], m); for (const t of S.TOYS) assert(at[t], t); assert.strictEqual(Q.length, S.ASK); for (const q of Q) assert.strictEqual(new Set(q).size, 4, q[0]); }
+for (const k of Object.keys(file)) assert(all.includes(`SFTK.${k} = {`), k + ' is not joined into game.js');
+assert(!/idx\[ph\] < \d/.test(frame), 'the queue ends when the server says so, not at a number of its own');
 for (const i of S.ILLEGAL) assert(at[i] && src.police.includes(`'${i}'`), i);
 for (const k of Object.keys(S.CAR)) { const n = src[k].match(/^ {2}up: \[(.*)\],$/m)[1].match(/\['/g).length; assert.strictEqual(n, S.UP.length, k + ' needs a name for every helper'); }
 // wired: message both ways, the three ways in, a save field of its own, closed windows stop the shift, the work is still paid when the page goes away

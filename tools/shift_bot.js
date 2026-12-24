@@ -27,6 +27,19 @@ module.exports = async page => {
         const L = g.q.filter(c => c.st === 'wait').sort((a, b) => a.left - b.left), c = L[0]; if (!c) return wait(100); if (g.sel !== c) await tap(c.el); await wait(bot.think); if (['hot', 'dizzy', 'belly'].includes(c.w) && !c.xd) { await tap(q(`[data-x="${c.w === 'hot' ? 0 : 1}"]`)); await wait(800 + bot.think * .4); }
         if (g.sel !== c) return; if (oops()) await tap([...document.querySelectorAll('[data-m1]')].find(b => b.dataset.m1 !== c.a)); return tap(q(`[data-m1="${c.a}"]`));
       },
+      async cashier() {
+        const c = g.q.find(c => c.st === 'wait'); if (!c?.need) return wait(60); const i = c.need.findIndex(x => !x.ok && !x.on); if (i >= 0) return tap(g.dk.querySelector(`[data-i="${i}"]`)); if (!c.need.every(x => x.ok)) return wait(60);
+        await wait(bot.think * (1 + g.ph * .15)); let n = +c.a; if (oops()) n += 5; for (const v of [500, 100, 20, 10, 5]) while (n >= v) { n -= v; await tap(q(`[data-v="${v}"]`)); } await tap(q('.kaGo')); if (c.st === 'wait') { await wait(bot.think * .5); await tap(q('[data-clr]')); } await wait(200);
+      },
+      async bartender() {
+        const c = g.sel, J = g.job; if (!c || c.st !== 'wait') return wait(100); if (J?.how === 'shake') return tap(q('.smB'));
+        if (!J) { if (!c.did.length) await wait(bot.think * .8); await wait(bot.think * .3); if (oops()) await tap([...document.querySelectorAll('[data-m2]')].find(b => !c.mx.includes(b.dataset.m2))); return tap(q(`[data-g1="${c.gl}"]:not(.ok),` + c.mx.map(m => `[data-m2="${m}"]:not(.ok)`).join())); }
+        const b = q('.smB'), lag = oops() ? 420 : 60; b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true })); while (g.job === J && J.on && J.v < J.z[0] + .02) await new Promise(r => setTimeout(r, 12)); await new Promise(r => setTimeout(r, lag)); b.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); return wait(bot.tap);
+      },
+      async teacher() {
+        const L = g.q.filter(c => c.st === 'wait'), e = L.find(c => !c.sev && c.t > bot.think / 1000 * .8); if (e) { await wait(bot.think * .35); const r = g.c.getBoundingClientRect(); g.st.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, clientX: r.left + (e.kid.x - g.vx) * g.z, clientY: r.top + (e.kid.y - e.kid.h * .7 - g.vy) * g.z })); return wait(bot.tap); }
+        const c = g.sel; if (!c || c.st !== 'wait') return wait(80); await wait(bot.think * (c.k === 'home' ? 1.4 : 1)); if (g.sel !== c) return; const B = [...g.dk.querySelectorAll('[data-v]:not(.out)')]; if (oops()) await tap(B.find(b => b.dataset.v !== c.a)); return tap(g.dk.querySelector(`[data-v="${c.a}"]`));
+      },
     }[k];
     (async () => { while (__lt.sft === g && !g.over) { if (!g.on) { await wait(100); continue; } await play(); } })();
   }, { k, bot });

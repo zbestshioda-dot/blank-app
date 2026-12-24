@@ -1,8 +1,8 @@
 'use strict';
 /* 🕒 a work shift (24 Dec, user pick): three minutes at your own workplace, the customers come to you. This file = the window before it, the clock, the stage and the end card;
-   what each job does is its own file: shiftpolice.js, shiftchef.js, shiftmech.js, shiftdoctor.js (SFTK). Who comes, points and pay: server/shift.js. Design: docs/design/shift.md
+   what each job does is its own file: shiftpolice.js, shiftchef.js, shiftmech.js, shiftdoctor.js, shiftcashier.js, shiftbartender.js, shiftteacher.js (SFTK). Who comes, points and pay: server/shift.js. Design: docs/design/shift.md
    (part of game.js: the server puts this file back at its `//#part shift.js` line, inside game.js's wrapper) Pictures: tools/cut_shift.py → SFT_V. Look = the "🕒 Work shift" block at the end of style.css */
-const SFT_V = 1, SFTK = {}, SFT = { cur: null, lob: null, at: null, im: {}, top: {} };
+const SFT_V = 2, SFTK = {}, SFT = { cur: null, lob: null, at: null, im: {}, top: {} };
 const sftKind = car => Object.keys(G.wsh?.car || {}).find(k => G.wsh.car[k] === car && SFTK[k]) || '', sftUrl = f => `assets/shift/${f}.webp?v=${SFT_V}`, sftNow = () => performance.now();
 const sftImg = f => SFT.im[f] || (SFT.im[f] = Object.assign(new Image(), { src: sftUrl(f) }));
 const sftLoad = k => Promise.all([SFT.at || fetch(`assets/shift/shift.json?v=${SFT_V}`).then(r => r.json()).then(j => { SFT.at = j; }), ...['ui', k, k + '_bg'].map(f => sftImg(f).decode().catch(() => { }))]);
@@ -77,7 +77,7 @@ function sftFit(g) {
   const H = h / S; g.vx = (400 - w / S) / 2; const lo = Math.min(300, K.y1 + Math.max(0, H - K.h) * .7); g.vy = Math.max(0, Math.min(300 - H, lo - H)); g.c.width = Math.round(w * z); g.c.height = Math.round(h * z); g.g.setTransform(S * z, 0, 0, S * z, -g.vx * S * z, -g.vy * S * z); g.g.imageSmoothingQuality = 'high';
   const d = g.dk.parentNode, dw = g.dk.clientWidth, dh = g.dk.clientHeight; g.dk.style.setProperty('--e', Math.max(9, Math.min(24, Math.min(dw / K.em[0], dh / K.em[1]))) + 'px'); d.style.setProperty('--b', Math.max(11.5, Math.min(17, w / 30)) + 'px'); for (const c of g.q) sftBub(g, c);
 }
-const sftBub = (g, c) => { if (!c.el) return; const at = g.K.bub, x = Math.max(4, Math.min(g.w - c.el.offsetWidth - 4, (c.sx - g.vx) * g.z - c.el.offsetWidth / 2)); c.el.style.left = x + 'px'; c.el.style.bottom = Math.max(4, g.h - (at - g.vy) * g.z) + 'px'; };
+const sftBub = (g, c) => { if (!c.el) return; const at = c.by ?? g.K.bub, x = Math.max(4, Math.min(g.w - c.el.offsetWidth - 4, (c.sx - g.vx) * g.z - c.el.offsetWidth / 2)); c.el.style.left = x + 'px'; c.el.style.bottom = Math.max(4, g.h - (at - g.vy) * g.z) + 'px'; };
 const sftHud = g => {
   const q = s => $('#sftBox ' + s), par = G.wsh.par[g.k], cut = G.wsh.cut, gr = ['S', 'A', 'B', 'C'].find(x => g.score >= par * cut[x]) || ''; if (!q('.sftSc')) return; q('.sftSc b').textContent = g.score.toLocaleString();
   const jar = gr === 'S' || gr === 'A' ? 'jar2' : gr ? 'jar1' : 'jar0'; if (g.jar !== jar + gr) { g.jar = jar + gr; q('.sftSc i').innerHTML = sftPic(jar, 1.9) + (gr ? `<em>${gr}</em>` : ''); if (gr) { FX.play('coin'); q('.sftSc').classList.remove('hop'); void q('.sftSc').offsetWidth; q('.sftSc').classList.add('hop'); } }
@@ -99,7 +99,7 @@ function sftStep(g, dt, t) {
   if (g.on && left > 0) {
     let ph = 0; while (ph < 3 && el >= X.at[ph + 1]) ph++; if (ph !== g.ph) { g.ph = ph; K.phase?.(g, ph); }
     if (left < G.wsh.rush && !g.rush) { g.rush = 1; $('#sftBox .sft').classList.add('rush'); FX.play('eventBell'); sftBig(g, 'ช่วงคนแน่น', `แต้ม x${G.wsh.rx}`); }
-    for (let i = 0; i < X.n[ph]; i++) if (!g.slot[i] && t > (g.free?.[i] || i * 1400) && g.idx[ph] < 26 && left > 3500) sftEnter(g, i, ph * 100 + g.idx[ph]++);
+    for (let i = 0; i < X.n[ph]; i++) if (!g.slot[i] && t > (g.free?.[i] || i * 1400) && g.L[ph * 100 + g.idx[ph]] && left > 3500) sftEnter(g, i, ph * 100 + g.idx[ph]++);
     for (const c of g.q) if (c.st === 'wait') {
       if (!g.hold) c.left -= dt; const p = c.left / c.pat, h = p > .66 ? 3 : p > .33 ? 2 : 1; if (h !== c.h) { c.h = h; if (c.el) c.el.dataset.h = h; if (h === 1) FX.play('pop'); }
       if (c.left <= 0) { send({ t: 'sh', op: 'lost', i: c.i }); g.combo = 0; sftHud(g); FX.play('fail'); sftPop(g, c.x, 90, K.gone || 'ไม่รอแล้ว', '#ffb3a6', 17); sftLeave(g, c, 0); }
@@ -117,8 +117,9 @@ function sftEnter(g, i, id) {
   const c = g.all[id] = { ...g.L[id], i: id, slot: i, sx: g.K.slots[i], st: 'in', t: 0, h: 3 }; if (!c.s) return; c.p = sftWho(g, c); c.pat = c.left = g.X.pat[Math.floor(id / 100)] * (g.K.patOf?.(c) || 1); c.from = g.K.from?.(g, c) ?? (c.sx < 200 ? -50 : 450); c.x = c.from; g.slot[i] = c; g.q.push(c); g.n++; g.K.enter?.(g, c);
 }
 function sftArrive(g, c) {
-  if (!g.K.bubble || g.over) return; const e = c.el = document.createElement('button'); e.className = 'sftB' + (c.vip ? ' vip' : ''); e.dataset.h = 3; e.dataset.i = c.i;
-  e.innerHTML = `${g.K.bubble(g, c)}<span class="sftH"><i></i><i></i><i></i></span>${c.vip ? `<em>${esc(c.n)} แต้ม x2</em>` : ''}`; g.ov.append(e); bindSpr(e); e.onpointerdown = ev => { ev.preventDefault(); g.K.pick?.(g, c); }; g.K.arrive?.(g, c); sftBub(g, c);
+  if (!g.K.bubble || g.over) return; const say = g.K.bubble(g, c); if (say === null) return void g.K.arrive?.(g, c);   // (nothing over the head: the player has to notice)
+  const e = c.el = document.createElement('button'); e.className = 'sftB' + (c.vip ? ' vip' : ''); e.dataset.h = 3; e.dataset.i = c.i;
+  e.innerHTML = `${say}<span class="sftH"><i></i><i></i><i></i></span>${c.vip ? `<em>${esc(c.n)} แต้ม x2</em>` : ''}`; g.ov.append(e); bindSpr(e); e.onpointerdown = ev => { ev.preventDefault(); g.K.pick?.(g, c); }; g.K.arrive?.(g, c); sftBub(g, c);
 }
 function sftLeave(g, c, ok, dir) { c.st = 'out'; c.t = 0; c.ok = ok; c.dir = dir ?? (c.sx < 200 ? -1 : 1); c.el?.remove(); c.el = null; g.slot[c.slot] = null; (g.free = g.free || {})[c.slot] = sftNow() - g.t0 + (g.K.gap || 500); if (g.sel === c) { g.sel = null; g.K.sel?.(g); } g.K.left?.(g, c, ok); }
 const sftDone = (g, c, a, dir) => { send({ t: 'sh', op: 'do', i: c.i, a, p: +(Math.max(0, c.left) / c.pat).toFixed(2) }); c.mood = 1; sftLeave(g, c, 1, dir); };

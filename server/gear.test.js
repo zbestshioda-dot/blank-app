@@ -56,7 +56,7 @@ T('you keep working at the old level while a piece is away', () => {
 T('+4 to +12: more pay and faster work each tier, never less than before', () => {
   for (let lv = 4; lv <= G.MAX; lv++) { assert.ok(G.extra(lv) > G.extra(lv - 1)); assert.ok(G.extra(lv) >= +(G.bonus(lv) - G.bonus(3)).toFixed(3), lv); assert.ok(G.speed(lv) >= G.speed(lv - 1)); }
   assert.equal(G.extra(3), 0); assert.equal(G.speed(3), 1); assert.equal(G.speed(4), 1.2);
-  assert.ok(G.money(4) / (300 * .1) <= 1500, 'a +4 pays back in 1,500 missions of 300 LC');
+  assert.deepEqual([4, 5, 8, 11, 12].map(G.money), [80000, 120000, 350000, 1000000, 1500000], 'the prices from before 22 Dec (user-set 24 Dec)');
 });
 T('a tool away being upgraded still counts as having it', () => { const a = { inv: {}, gup: [{ t: 'monk', to: 2, done: 9e15 }] }; assert.equal(G.hasTool(a, 'monk'), true); assert.equal(G.hasTool({ inv: {} }, 'monk'), false); });
 { // 🎁 every career's starter tool, once, skipping ones already owned

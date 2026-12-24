@@ -366,6 +366,9 @@ const AV = 'v135';   // atlas version: bump after any atlas rebuild (the texture
 //#part shiftchef.js
 //#part shiftmech.js
 //#part shiftdoctor.js
+//#part shiftcashier.js
+//#part shiftbartender.js
+//#part shiftteacher.js
 //#part rounds.js
 //#part hudpins.js
 //#part officegames.js

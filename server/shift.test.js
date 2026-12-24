@@ -4,14 +4,24 @@ const assert = require('assert'), S = require('./shift'), D = require('./data'),
 const rng = n => () => { n |= 0; n = n + 0x6D2B79F5 | 0; let t = Math.imul(n ^ n >>> 15, 1 | n); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 for (const k of KS) for (let i = 0; i < 60; i++) {
   const { X, L } = S.plan(k, [1, 12, 30][i % 3], i % 4, D.RECIPES, rng(i * 7 + 1)), all = Object.entries(L);
-  assert.strictEqual(all.length, 104); assert.strictEqual(all.filter(([, c]) => c.vip).length, 1); assert(X.pat.every(s => s > 8) && X.at[0] === 0);
+  assert.strictEqual(all.length, 4 * S.MANY(k)); for (let ph = 0; ph < 4; ph++) assert(L[ph * 100 + Math.ceil(((X.at[ph + 1] || 180) - X.at[ph]) * 1000 / S.PACE[k])] || S.MANY(k) * S.PACE[k] >= ((X.at[ph + 1] || 180) - X.at[ph]) * 1000, k + ': the queue must not run dry, however quick the hands'); assert.strictEqual(all.filter(([, c]) => c.vip).length, 1); assert(X.pat.every(s => s > 8) && X.at[0] === 0);
   if (k === 'police') { const day = X.today[0] + X.today[1] * 30; for (const [id, c] of all) {
     const d = c.d[0] + c.d[1] * 30, ph = Math.floor(id / 100), ill = (c.b || []).filter(x => S.ILLEGAL.includes(x)).length; assert(c.d[0] >= 1 && c.d[0] <= 30 && c.d[1] >= 0 && c.d[1] <= 11, JSON.stringify(c));
     assert.strictEqual(d < day, c.a === 'date', 'only an expired card is an expired card'); assert.strictEqual(ill, c.a === 'bag' ? 1 : 0); assert.strictEqual(c.s === X.want.s, c.a === 'want'); assert(!(c.a === 'want' && ph < 3) && !(c.a === 'bag' && ph < 2) && !(c.a === 'date' && ph < 1), 'faults come one step at a time');
   } for (const i of S.LEGAL) assert(D.ITEMS[i], i); }
-  if (k === 'chef') { assert.strictEqual(X.menu.length, 4); assert(new Set(X.menu.flatMap(d => d.in)).size <= 8); for (const a of X.menu) for (const b of X.menu) assert(a === b || !a.in.every(q => b.in.includes(q)), 'one dish must not be the start of another'); for (const [, c] of all) assert(X.menu.some(d => d.id === c.a)); }
+  if (k === 'chef') { assert.strictEqual(X.menu.length, 4); assert(new Set(X.menu.flatMap(d => d.in)).size <= 8); for (const a of X.menu) for (const b of X.menu) assert(a === b || !a.in.every(q => b.in.includes(q)), 'one dish must not be the start of another'); assert(!(X.menu.some(d => d.in.includes('catfish')) && X.menu.some(d => d.in.includes('tilapia'))), 'two fish that look the same'); for (const [, c] of all) assert(X.menu.some(d => d.id === c.a)); }
   if (k === 'mech') for (const [, c] of all) assert(c.a.split('+').length <= 2 && new Set(c.a.split('+')).size === c.a.split('+').length);
 }
+for (let i = 0; i < 40; i++) {   // 🧾🍸👩‍🏫 the second set
+  const lv = [1, 12, 30][i % 3], P = k => Object.entries(S.plan(k, lv, 0, D.RECIPES, rng(i * 11 + 5)).L);
+  for (const [id, c] of P('cashier')) { const t = c.it.reduce((n, x) => n + x[1], 0) - c.cp; assert.strictEqual(+c.a, c.cash - t); assert(+c.a > 0 && +c.a % 5 === 0 && new Set(c.it.map(x => x[0])).size === c.it.length, JSON.stringify(c)); assert(id > 99 || !c.it.some(x => x[2])); assert(id > 199 || !c.cp); let n = +c.a, k = 0; for (const v of S.CASH) while (n >= v) { n -= v; k++; } assert(k <= 6 && !n); }
+  for (const [id, c] of P('bartender')) { assert.strictEqual(c.a, c.mx.slice().sort().join('+')); assert(new Set(c.mx).size === c.mx.length && c.mx.length === (id < 100 ? 2 : 3) && !c.mx.includes(c.not) && S.GLASS.includes(c.gl)); assert(!(c.mx.includes('lemon') && c.mx.includes('milk'))); assert(id > 199 || !c.sh); }
+  for (const [id, c] of P('teacher')) {
+    if (c.k === 'hand') { assert.strictEqual(c.op.filter(o => String(o) === c.a).length, 1); assert.strictEqual(new Set(c.op).size, 3); if (c.m) assert.strictEqual(eval(c.m.replace('x', '*')), +c.a); else assert(c.q >= 0 && c.q < S.ASK); }
+    else if (c.k === 'home') { assert(id > 99); const bad = c.ln.filter(([t, v]) => eval(t.replace('x', '*')) !== v).length; assert.strictEqual(bad, c.a === 'ok' ? 0 : 1); } else assert(!c.vip && c.a === { nap: 'wake', toy: 'take' }[c.k]);
+  }
+}
+{ const q = S.open('teacher', 1, 0, D.RECIPES, 0, rng(1)); q.combo = 4; S.slip(q, -1); assert(q.combo === 0 && !Object.keys(q.dirty).length, 'disturbing a pupil only ends the row'); }
 // points: a right answer, a row of five, a slip, an impossible one
 const now = 1e6, s = S.open('police', 1, 0, D.RECIPES, now, rng(3)); for (const c of Object.values(s.L)) delete c.vip;
 assert.strictEqual(S.done(s, 0, 'x', 1, now + 3000).pts, 0); assert.strictEqual(S.done(s, 0, s.L[0].a, 1, now + 3100), null, 'nobody is served twice');
