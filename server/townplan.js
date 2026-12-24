@@ -218,8 +218,9 @@ function apply(ctx) {
   lay(0, 31, 1, 32, '='); lay(0, 29, 1, 31, 'o'); lay(2, 30, 2, 31, 'o'); lay(0, 46, 1, 49, 'o'); lay(2, 47, 2, 49, 'o');
   P('o_tunnel', .9, 50.15, { sc: .8, sy: 47, w: 0 });
   // trees and bushes grown over the edges of both cave mouths, so the rock runs into the cliff (user 25 Dec); at the tunnel they also hide the barrier, the cone and the sign in its picture
-  for (const [k, x, y] of [['tree', .4, 29.5], ['tree_oak', 1.8, 29.9], ['tree_twin', 2.7, 31.2], ['bush2', 2.75, 31.55], ['tree', .4, 35.5], ['bush', 1.5, 34.9],
-    ['tree', .4, 46.5], ['tree_oak', 1.8, 46.9], ['tree_twin', 2.6, 49.2], ['bush', 2.7, 49.6], ['bush2', 2.1, 50.1], ['tree', .4, 51.6], ['tree_oak', 1.6, 52], ['bush', 2.3, 51.3], ['tree', .5, 54]]) P(k, x, y, { w: 0 });
+  // (the 4th number = sorted behind the rock: its trunk is hidden, only the crown shows)
+  for (const [k, x, y, sy] of [['tree', .4, 29.5], ['tree_oak', 1.8, 29.9], ['tree', .3, 30.7, 28.9], ['tree_oak', 1.6, 35.4], ['tree', .4, 35.5], ['bush', 1.6, 35.9],
+    ['tree', .4, 46.5], ['tree_oak', 1.8, 46.9], ['tree', .3, 47.8, 46.9], ['bush', 2.65, 49.35], ['bush2', 2.1, 50.1], ['tree', .4, 51.6], ['tree_oak', 1.6, 52], ['bush', 2.3, 51.3], ['tree', .5, 54]]) P(k, x, y, sy ? { w: 0, sy } : { w: 0 });
   // the lighthouse pier: a ferry with its hooded boatman (user 25 Dec: the way to another island one day; he says nothing yet)
   P('d_ferry0', 104.7, 64.8, { w: 0 });
   // a closed tile must show why: the row in front of the pines kept 'T' (a tree) after its trees were gone, an unseen wall (bug 25 Dec)
