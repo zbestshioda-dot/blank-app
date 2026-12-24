@@ -3159,7 +3159,7 @@ function msat(a, id) {
 // what the market's buyers pay this player per unit for their own trade's goods (merchant goods, chef dishes): shown in the sell tab
 function tradePrices(a) {
   const kind = { merchant: 'goods', chef: 'meal' }[a.career]; if (!kind) return null;
-  const out = {}; for (const id in a.inv) if (a.inv[id] > 0 && D.ITEMS[id]?.kind === kind) out[id] = Math.round(npcBuyPrice(a, id, NPC_BUY) * msat(a, id)[0] * jobPay(a));
+  const out = {}; for (const id in a.inv) if (a.inv[id] > 0 && D.ITEMS[id]?.kind === kind) { const p = npcBuyPrice(a, id, NPC_BUY) * msat(a, id)[0]; out[id] = Math.round(kind === 'meal' ? p + CHEF.lvBonus(chefM(id), p, 1, jobPay(a)) : p * jobPay(a)); }   // (the same sum as a real sale)
   return out;
 }
 // ⚡ energy history for the admins (last hour, in memory): what used it and where it came back from
@@ -3318,7 +3318,7 @@ function npcBuyPrice(a, id, rate = FARM.npcRate(D.ITEMS[id], NPC_BUY)) {
   let b = 1;
   if (a.career === 'merchant' && it.kind === 'goods') rate = 0.74 + Math.min(0.08, 0.01 * (lvl(a, 'merchant') - 1));   // shops restock from merchants
   else if (a.career === 'merchant') b += 0.05;
-  if (a.career === 'chef' && it.kind === 'meal' && CHEF_COST[id]) return (CHEF_COST[id] + chefM(id)) * marketPrice(id) / it.base;   // restaurants pay chefs the ingredients (kitchen price) plus a fixed cook's fee, so every recipe pays about the same
+  if (a.career === 'chef' && it.kind === 'meal' && CHEF_COST[id]) return CHEF.worth(R_BY[id], CHEF_COST[id], it.base) * marketPrice(id) / it.base;   // restaurants pay chefs the ingredients (kitchen price) plus a fixed cook's fee, so every recipe pays about the same
   if (a.career === 'farmer' && it.kind === 'crop' && !it.ranch) b += 0.08;
   if (a.career === 'rancher' && it.ranch) b += 0.08;
   if (it.kind === 'fish') b += 0.01 * Math.min(8, fishLv(a) - 1);
@@ -5286,7 +5286,7 @@ function act(a, m) {
       const own = a.career === 'merchant' && it.kind === 'goods' || a.career === 'chef' && it.kind === 'meal' ? msat(a, id) : null;   // a merchant's restock sales only press their own price, not everyone's
       for (let i = 0; i < q; i++) { if (own) { total += npcBuyPrice(a, id, rate) * own[0]; own[0] = Math.max(0.55, own[0] * 0.985); } else { total += npcBuyPrice(a, id, rate); market[id].mult = Math.max(0.4, market[id].mult * 0.985); } }
       addItem(a, id, -q);
-      if (a.career === 'chef' && it.kind === 'meal') total += (jobPay(a) - 1) * Math.min(total, chefM(id) * q);   // 5 ธ.ค.: the level bonus counts the cook's fee only, not the ingredients
+      if (a.career === 'chef' && it.kind === 'meal') total += CHEF.lvBonus(chefM(id), total, q, jobPay(a));   // 5 ธ.ค.: the level bonus counts the cook's fee only, not the ingredients
       else if ({ merchant: 'goods', farmer: 'crop' }[a.career] === it.kind && !it.ranch || a.career === 'rancher' && it.ranch) total *= jobPay(a) * (a.career === 'rancher' ? 1 + boost(a, 'rancher') : 1);   // your own trade's goods sell better the higher your job level
       const got = earn(a, total); quest(a, 'sell', q);
       if (it.kind === 'fish') NBM.mark(a, 'fishSale', now());

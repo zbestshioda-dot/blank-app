@@ -5,6 +5,10 @@ const BASE = 72, PER_STEP = 36;                    // a 1-ingredient, 1-step dis
 const steps = r => Object.keys(r.in).length + Object.values(r.ops || {}).reduce((s, o) => s + o.length, 0);
 const margin = r => Math.max(BASE, PER_STEP * steps(r));
 
+// what the market pays a chef: ingredients + the fee, never under the dish's market price (a player, 24 Dec: "cheaper than the sign"); the job level counts on the fee only
+const worth = (r, cost, base) => Math.max(cost + margin(r), base);
+const lvBonus = (fee, total, n, mul) => (mul - 1) * Math.min(total, fee * n);
+
 // (food buffs live in server/buffs.js: each dish already gives one or two)
 
 // 📋 three customer orders at a time; each wants one dish within 20 min and pays an extra cook's fee when served
@@ -27,4 +31,4 @@ function weekly(accts, wk) {
   const due = accts.filter(a => a.kst && !a.kst.paid && a.kst.w < wk && a.kst.s > 0); due.forEach(a => { a.kst.paid = 1; });
   return due.sort((x, y) => y.kst.s - x.kst.s).slice(0, 3).map((a, i) => ({ a, s: a.kst.s, rank: i + 1 }));
 }
-module.exports = { BASE, steps, margin, ORDERS, ORDER_MS, orders, fill, stars, addStars, weekStars, board, PRIZE, weekly };
+module.exports = { BASE, steps, margin, worth, lvBonus, ORDERS, ORDER_MS, orders, fill, stars, addStars, weekStars, board, PRIZE, weekly };
