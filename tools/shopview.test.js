@@ -12,7 +12,7 @@ const atlas = JSON.parse(rd('assets/atlas.json')).sprites, chars = JSON.parse(rd
 const ctx = vm.createContext({ G, me, esc, D, atlas: { sprites: atlas, tile: 48 }, CH_ATLAS: { ...chars, rows: chars.at }, console, window: {}, FN: {}, FX: { opts: {} }, TTS_ON: 0, STAFF_AT: {}, TACHIE: new Map(), clockOff: 0, fsWant: '', MSV: null, wd: null, panel: null, performance, B: () => '',
   STN: id => D.STATIONS.find(s => s.id === id), money: n => n.toLocaleString('en-US') + ' LC', clamp: (v, a, b) => Math.max(a, Math.min(b, v)), shade: c => c, unmood: s => s, hoursTxt: () => '', job: c => me.career === c, jgBox: () => '', staffHint: () => '', gearHtml: () => '', foxBox: () => '', maskBox: () => '', buffTxt: () => '',
   foodE: e => e?.energy || 0, eatText: e => e?.hunger ? '+' + e.hunger : '', tr: s => s, picOf: () => '', ofGems: o => o.gems, ofSale: () => false, OF_AURA: {} });
-vm.runInContext([pick('daily.js', /const ITEM_ART = \{[\s\S]*?\};/), pick('maskfx.js', /const MASK_OF = '[^']*', MASK_TX = '[^']*'/) + ';', pick('profile.js', /const RAR = \[[^\]]*\];/), pick('pchar.js', /const OUTFIT_SHEET = \{[\s\S]*?\};/), ...['ofName', 'FGRADE', 'ofGrade', 'furnGrade', 'auraOf'].map(n => pick('pchar.js', new RegExp(`const ${n} = .*;`))), pick('interiors.js', /const fbase = .*;/), pick('interiors.js', /const FURN_SPRITE = \{[\s\S]*?\};/), pick('interiors.js', /const furnSpr = .*;/),
+vm.runInContext([pick('daily.js', /const ITEM_ART = \{[\s\S]*?\};/), pick('maskfx.js', /const MASK_OF = '[^']*', MASK_TX = '[^']*'/) + ';', pick('profile.js', /const RAR = \[[^\]]*\];/), pick('pchar.js', /const OUTFIT_SHEET = \{[\s\S]*?\};/), ...['ofName', 'FGRADE', 'ofGrade', 'furnGrade', 'auraOf'].map(n => pick('pchar.js', new RegExp(`const ${n} = .*;`))), ...['SEA_EM', 'seaWait', 'seaHrs', 'seaLeft'].map(n => pick('season.js', new RegExp(`const ${n} = .*;`))), pick('season.js', /const seaOf = [^\n]*;/), pick('season.js', /const SEA_TO = [^;]*;/), pick('interiors.js', /const fbase = .*;/), pick('interiors.js', /const FURN_SPRITE = \{[\s\S]*?\};/), pick('interiors.js', /const furnSpr = .*;/),
   rd('shopview.js'), 'this.X={SV_SHOP,SV_MK,SV_LOOK,SV_BIG,svBtn,svCard,svPanel,svPopHtml,svGood,svKind,furnSpr}'].join('\n'), ctx);
 const { SV_SHOP, SV_LOOK, SV_BIG, svBtn, svPanel, svPopHtml, svGood, furnSpr } = ctx.X, un = s => s.replace(/&quot;/g, '"').replace(/&amp;/g, '&'), msgs = h => [...h.matchAll(/data-m="([^"]*)"/g)].map(m => JSON.parse(un(m[1])));
 const file = f => fs.existsSync(path.join(__dirname, '../public', f)); let all = 0; const line = [];
@@ -31,4 +31,11 @@ for (const rich of [0, 1]) for (const kind of Object.keys(SV_SHOP)) {
   }
   const html = svPanel(p); assert(!/undefined|NaN|\[object/.test(html), `${kind}: ${html.match(/.{60}(undefined|NaN|\[object).{20}/)?.[0]}`); if (!rich) { all += L.length; line.push(kind + ' ' + L.length); }
 }
+// 🍂 outfits of one season: on the shelf all year, sold only while it lasts
+for (const [month, look] of [[1, 'h'], [5, 'r'], [9, 'a'], [0, 'w']]) {
+  me.date = { month, day: 3 }; const { p, S } = everything('fashion'), sea = Object.entries(D.OUTFITS).filter(([, o]) => o.sea); assert(sea.length >= 4, 'no season outfits');
+  for (const [id, o] of sea) { const g = S.list(o.cat).find(x => x.k === 'o:' + id), pop = svPopHtml(p, g), buys = msgs(pop).some(x => x.t === 'act' && x.st === p.st);
+    assert.strictEqual(buys, o.sea === look, `${id} in ${look}: buys ${buys}`); assert(/ขายเฉพาะ/.test(pop) && !/undefined|NaN/.test(pop), `${id} in ${look}: no word on its season`); }
+}
+delete me.date;
 console.log(`ok   ${all} goods in ${line.length} shops: ${line.join(', ')}`);

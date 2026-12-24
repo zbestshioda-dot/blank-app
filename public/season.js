@@ -111,4 +111,8 @@ function seaClock() {
   const w = $('#cWx'); if (!w) return; let i = $('#cSea'); if (!i) { i = document.createElement('i'); i.id = 'cSea'; w.after(i); }
   i.style.backgroundPositionX = SEA_IC.indexOf(SEA.k) / 3 * 100 + '%'; i.title = SEA_NAME[SEA.k];
 }
-$('#mClock')?.addEventListener('click', e => { if (e.target.id !== 'cSea' && e.target.id !== 'cWx' || !SEA.k) return; const h = seaLeft(); toast(`${SEA_NAME[SEA.k]} · เหลืออีก ${h >= 24 ? `${Math.floor(h / 24)} วัน ${Math.floor(h % 24)} ชม.` : h >= 1 ? `${Math.floor(h)} ชม.` : 'ไม่ถึงชั่วโมง'}`, { h: '☀️', r: '🌧️', a: '🍂', w: '❄️' }[SEA.k]); });
+$('#mClock')?.addEventListener('click', e => { if (e.target.id !== 'cSea' && e.target.id !== 'cWx' || !SEA.k) return; toast(`${SEA_NAME[SEA.k]} · เหลืออีก ${seaHrs(seaLeft())}`, SEA_EM[SEA.k]); });
+// 🍂 an outfit sold in one season only: real hours until it is on sale again (0 = now); same rule as server/outfitsea.js
+const SEA_EM = { h: '☀️', r: '🌧️', a: '🍂', w: '❄️' }, SEA_ON = { h: 'หน้าร้อน', r: 'หน้าฝน', a: 'ช่วงใบไม้เปลี่ยนสี', w: 'หน้าหนาว' }, SEA_FROM = { h: 1, r: 5, a: 9, w: 10 };
+const seaWait = k => { const d = me?.date; return !d || !k || seaOf(d.month) === k ? 0 : ((SEA_FROM[k] - d.month + 12) % 12 * 30 - d.day + 1) * .4; };
+const seaHrs = h => h >= 24 ? `${Math.floor(h / 24)} วัน ${Math.floor(h % 24)} ชม.` : h >= 1 ? `${Math.floor(h)} ชม.` : 'ไม่ถึงชั่วโมง';

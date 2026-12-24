@@ -20563,5 +20563,14 @@ Object.assign(window.LT_EN, { "ตั้งฐานตรงนี้": "Build 
 "ใบไม้เปลี่ยนสีแล้ว":"The leaves are turning",
 "หิมะตกแล้ว":"It's snowing!",
 "ไม่ถึงชั่วโมง":"less than an hour",
-"{} · เหลืออีก {}":"{0} · {1} left"
+"{} · เหลืออีก {}":"{0} · {1} left",
+"ช่วงใบไม้เปลี่ยนสี":"the orange-leaves weeks",
+"ชุดเชิ้ตชบาหน้าร้อน":"Hibiscus Summer Shirt",
+"ชุดกันฝนกบน้อย":"Little Frog Raincoat",
+"ชุดไหมพรมใบไม้ร่วง":"Autumn Leaf Sweater",
+"ชุดโค้ทหิมะแรก":"First Snow Coat",
+"ขายใน {}":"On sale in {0}",
+"ขายเฉพาะ{} · อีก {}":"Sold only in {0} · in {1}",
+"{} ขายเฉพาะ{} เหลืออีก {}":"{0} sold only in {1}, {2} left",
+"ชุดนี้ขายเฉพาะ{} รอฤดูหน้ามาถึงก่อนนะ":"This outfit is sold only in {0}. Wait for its season."
 });

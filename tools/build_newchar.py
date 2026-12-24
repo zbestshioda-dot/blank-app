@@ -26,7 +26,7 @@ FLAG = dict(admin='M', bball='X', bear='M', capyhood='O', sharkhood='O', sharkho
   unihood='O', alien='M', alien2='M', angel='A', cowboy='H', cyber317='G', devil='G', dragonemp='G', fortune='O', knight='M', magician='H',
   maid='G', pharaoh='O', pirate='H', reaper='M', royalking='X', vampire='X', viking='H', windgod='G', witch='H', smilemask='M', bearkid='O')
 # game sheet -> (art sheet, hair style); men's sheet <id>, women's f<id>
-ART = 'autumnkim barista bball bear beggar bus99 captain capyhood sharkhood cathood catsuit chef chicken chinese coat denim detective dino doctor duckhood explorer farmer fireman fisher flightatt foxhood froghood gala hanbok harajuku hiphop hoodie idol kitsune kstreet lanna loykrathong lukthung martial mchef merchant muaythai office pajama panda passdec penghood photog pigpj pilot police racer raincoat rider rockstar sakurasam santa scout scrubs skater songkran student surf swim tanktop thai thairoyal thief tigerpj tracksuit tuxedo wedding winter admin unihood alien alien2 angel astronaut cowboy cyber317 darkknight devil dragonemp elf fortune knight magician maid pharaoh pirate reaper royalking starmage vampire viking windgod witch brahmin smilemask bearkid mintkid sailor redcoat'.split()
+ART = 'autumnkim barista bball bear beggar bus99 captain capyhood sharkhood cathood catsuit chef chicken chinese coat denim detective dino doctor duckhood explorer farmer fireman fisher flightatt foxhood froghood gala hanbok harajuku hiphop hoodie idol kitsune kstreet lanna loykrathong lukthung martial mchef merchant muaythai office pajama panda passdec penghood photog pigpj pilot police racer raincoat rider rockstar sakurasam santa scout scrubs skater songkran student surf swim tanktop thai thairoyal thief tigerpj tracksuit tuxedo wedding winter admin unihood alien alien2 angel astronaut cowboy cyber317 darkknight devil dragonemp elf fortune knight magician maid pharaoh pirate reaper royalking starmage vampire viking windgod witch brahmin smilemask bearkid mintkid sailor redcoat ssummer frograin sautumn swinter kidstripe kinder'.split()
 FEM_ART = {'wedding': 'bride', 'chinese': 'qipao', 'student': 'student_f', 'hanbok': 'fhanbok', 'sharkhood': 'sharkhood_f', 'vampire': 'fvampire', 'thai': 'fthai', 'idol': 'fidol'}   # women's own drawing
 SHEETS = {}
 for a in ART: SHEETS[a] = (a, 'm'); SHEETS['f' + a] = (FEM_ART.get(a, a), 'f')
@@ -42,7 +42,7 @@ def skin_mask(a):   # the new body's pale peach skin (248,208,176 and its shadin
 
 OUTLINE = False
 BGC = np.array([200., 20., 87.])   # the art's pink-red background
-CRIMSON = {'redcoat'}; RC = False   # dark crimson cloth is close to the bg's red: only its outermost edge and the near-black lines are cleaned
+CRIMSON = {'redcoat', 'swinter', 'sautumn', 'kinder', 'ssummer'}; RC = False   # dark crimson cloth is close to the bg's red: only its outermost edge and the near-black lines are cleaned
 def despill(a, band=7, ref=150.):   # JPEG pink: the bg bleeds into outlines (dark pink lines) and edge pixels (pink fringe): take it back out
   op = a[..., 3] > 0; near = op & nd.binary_dilation(~op, iterations=3 if RC else band); a = a.copy()
   c = a[..., :3].astype(float); lum = c @ [.3, .59, .11]; d = np.sqrt(((c - BGC) ** 2).sum(-1))

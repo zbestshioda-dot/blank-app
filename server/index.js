@@ -4081,6 +4081,7 @@ function resign(a) {
 }
 
 // ------------------------------------------------------------------ fishing
+const OSEA = require('./outfitsea');   // 🍂 outfits sold in one season
 const RAR = D.RAREFISH;   // 🎣 what bites, and the fish that want a season, a spot, an hour (server/rarefish.js)
 function fishLuck(a) {   // the rod in hand + everything that helps it
   const rod = rodOf(a) || D.RODS.bamboo; let { luck, junk } = rod;
@@ -5089,6 +5090,7 @@ function act(a, m) {
       const v = it.g || (m.v === 'm' || m.v === 'f' ? m.v : '');   // ♂/♀ version (user 20 Dec): anyone may wear either; women-only outfits have only ♀
       if ((a.outfits || []).includes(m.id)) { const sw = v && a.outfit === m.id && (a.ofg || a.gender) !== v; a.outfit = a.outfit === m.id && !sw ? '' : m.id; if (v) a.ofg = v; markMe(a); return sendRoster(); }
       if (!it.price && !it.gems || it.nosale) return;
+      const shut = OSEA.closed(it, D.dateAt(now())); if (shut) return toast(a, shut, '🍂', false);
       const nm = (v || a.gender) === 'f' && it.nf ? it.nf : it.name;
       if (it.gems) { if (!godInf(a) && (a.gems || 0) < it.gems) return toast(a, `เพชรไม่พอ ต้องใช้ 💎${it.gems}`, '💎', false); if (!godInf(a)) a.gems -= it.gems; }
       else if (!pay(a, it.price)) return;

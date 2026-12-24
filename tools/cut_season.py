@@ -68,7 +68,11 @@ def onto(p, size, grow=1, line=1, k=1):
     w, h = round(size[0] * grow), round(size[1] * grow); q = shrink(p, w, h); px = max(2, round(2 * k * grow)); return Image.fromarray(E.edge(q, px) if line == 1 else E.wire(q, px) if line == 2 else q)
 
 def like(p, name, line=1):
-    f = os.path.join(A, name + '.webp') if name == 'watgate' else os.path.join(BLD, name + '.webp'); o = Image.open(f).size; s = SLOT[name][2] if name in SLOT else o[0]; k = o[0] / s; return onto(p, o, max(1, 1.7 / k) if name != 'watgate' else 1, line, k)
+    """p in the place of the everyday picture: same file size, same empty margins (the fountain and the bin have wide ones)"""
+    f = os.path.join(A, name + '.webp') if name == 'watgate' else os.path.join(BLD, name + '.webp'); t = Image.open(f).convert('RGBA'); o = t.size; s = SLOT[name][2] if name in SLOT else o[0]; k = o[0] / s
+    g = max(1, 1.7 / k) if name != 'watgate' else 1; b = t.getchannel('A').point(lambda v: 255 * (v > 60)).getbbox()
+    if (b[2] - b[0]) / o[0] > .97 and (b[3] - b[1]) / o[1] > .97: return onto(p, o, g, line, k)
+    c = Image.new('RGBA', (round(o[0] * g), round(o[1] * g))); c.paste(onto(p, (b[2] - b[0], b[3] - b[1]), g, line, k), (round(b[0] * g), round(b[1] * g))); return c
 
 def cap(t, p):
     """the everyday traffic light (its lamps sit where the game lights them) under the snow of the drawn one"""
