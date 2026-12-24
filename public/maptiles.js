@@ -121,7 +121,7 @@ const SHARP_OK = (name, s) => HDN.has(name) || s[2] * s[3] >= 250 && !name.start
 const BLDI = new Map(), BLDQ = []; let bldBusy = 0, bldT = 0;   // name -> { img, ok, used } · waiting names · loads in flight · seconds tick
 // 🚗 what players ride has 3x pictures of its own (tools/sharp_vehicles.py), the fish statues too (tools/cut_fish_statues.py): used on every screen, computers too. Bump VEH_V after a new cut
 const VEH_V = 's1', RIDEN = /^(w_[a-z0-9]+_[sfb]|st_[a-z]{4,})$/;
-const sharpImg = (name, s) => (HALF_ATLAS || isHD(name)) && SHARP_OK(name, s) ? bldImg(name) : null;
+const sharpImg = (name, s) => SEA_HAS[SEA.k]?.has(name) ? bldImg(name) : (HALF_ATLAS || isHD(name)) && SHARP_OK(name, s) ? bldImg(name) : null;
 setInterval(() => bldT++, 1000);
 function bldPump() {
   while (bldBusy < 4 && BLDQ.length) {
@@ -203,7 +203,7 @@ function spr(name, cx, by, X, Y, scale = 1) {
 // 🪑 the benches (assets/benches.webp): wood / stone, seen from the front, the back and both sides
 let BNJ = null, BNIMG = null, bnAsked = false;
 function benchSpr(name, cx, by, X, Y) {
-  if (!bnAsked) { bnAsked = true; fetch('assets/benches.json?v=1').then(r => r.json()).then(j => { const im = new Image(); im.onload = () => { BNJ = j; BNIMG = im; }; im.src = 'assets/benches.webp?v=4'; }).catch(() => { }); }
+  if (!bnAsked) { bnAsked = true; fetch('assets/benches.json?v=1').then(r => r.json()).then(j => { const im = new Image(); im.onload = () => { BNJ = j; BNIMG = im; }; im.src = seaFile('benches'); }).catch(() => { }); }
   const s = BNJ?.s[name]; if (!s) return false;
   const w = s[2] / BNJ.tile * TS, h = s[3] / BNJ.tile * TS;
   ctx.drawImage(BNIMG, s[0], s[1], s[2], s[3], Math.round(cx * TS + X - w / 2), Math.round(by * TS + Y - h), Math.round(w), Math.round(h));

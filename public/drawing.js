@@ -429,7 +429,7 @@ function doorRing(px, py, rx, ry, a, t) {
   ctx.strokeStyle = `rgba(201,161,90,${Math.min(1, a) * .9})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(px, py, rx, ry, 0, 0, 7); ctx.stroke();
   ctx.strokeStyle = `rgba(250,236,200,${.55 + Math.sin(t / 420) * .35})`; ctx.lineWidth = 1.6; ctx.setLineDash([6, 5]); ctx.lineDashOffset = -t / 90; ctx.beginPath(); ctx.ellipse(px, py, rx * .9, ry * .9, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]); ctx.lineDashOffset = 0;
 }
-const TL_IMG = Object.assign(new Image(), { src: 'assets/props/traffic_light.webp?v=2' }), TL_LAMP = [[.495, .144], [.498, .275], [.494, .408]];
+let TL_IMG = Object.assign(new Image(), { src: 'assets/props/traffic_light.webp?v=2' }); const TL_LAMP = [[.495, .144], [.498, .275], [.494, .408]];
 function drawTL(e, X, Y) {
   const u = TS / 16, x = Math.round(e.x * TS + X), y = Math.round(e.y * TS + Y);
   ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(x - 3 * u, y - u, 6 * u, 1.5 * u);   // foot shadow

@@ -83,10 +83,10 @@ def football():
     json.dump({'px': T, 'sprites': {n: [*at[n], round(out[n].width / T, 3)] for n in out}}, open(os.path.join(A, 'football.json'), 'w'), separators=(',', ':')); print('football.webp', sh.size, at)
     return out
 
-def hq():
+def hq(src='gang_hq2.jpg', file='gang_hq.webp'):
     """six bases in one row of equal frames, 48 px a tile, walls ~6.4 tiles wide (door 1.35, as the shops). Flags and awning stay magenta,
     (v, 0, v): v 225 = the gang's own colour, lighter / darker = its folds"""
-    im, bg, back, mix = key('gang_hq2.jpg', 'c'); px, _ = lift('gang_hq2.jpg', 'c'); mag = (np.minimum(im[..., 0], im[..., 2]) - im[..., 1]) / 250
+    im, bg, back, mix = key(src, 'c'); px, _ = lift(src, 'c'); mag = (np.minimum(im[..., 0], im[..., 2]) - im[..., 1]) / 250
     flat = ndimage.binary_opening(mag > .55, iterations=2); soft = (mag > .12) & ndimage.binary_dilation(flat, iterations=5) & ~flat; px[soft, :3] = LINE   # the pink fringe of the flags is their outline
     H, W, _ = px.shape; x0, x1, y0, y1 = 36, 798, 48, 788; k = .452; fw, fh = round((x1 - x0) * k) + 2 * PX, round((y1 - y0) * k) + 2 * PX; sh = Image.new('RGBA', (fw * 6, fh))
     for i in range(6):
@@ -105,7 +105,7 @@ def hq():
         mg = (out[..., 0] > 140) & (out[..., 2] > 140) & (out[..., 1] < 10); rgb = np.where((mg | (out[..., 3] == 0))[..., None], LINE, out[..., :3]).astype(np.uint8)   # 128 colours a base: half the download
         rgb = np.asarray(Image.fromarray(rgb).quantize(colors=128, method=Image.Quantize.MEDIANCUT, kmeans=2, dither=Image.Dither.NONE).convert('RGB')); out[..., :3] = np.where(mg[..., None], out[..., :3], rgb); out[out[..., 3] == 0] = 0
         sh.paste(Image.fromarray(out), (i * fw, 0))
-    sh.save(os.path.join(A, 'gang_hq.webp'), 'WEBP', lossless=True, quality=100, method=6); print('gang_hq.webp', sh.size, 'frame', fw, fh)
+    sh.save(os.path.join(A, file), 'WEBP', lossless=True, quality=100, method=6); print(file, sh.size, 'frame', fw, fh)
 
 def wheel(px):
     """the Ferris wheel turns in the game, so it is laid flat again from the picture's own colours: rim, spokes, ring read off along
