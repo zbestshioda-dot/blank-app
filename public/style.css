@@ -7185,3 +7185,29 @@ html body #panel#panel#panel #panelBody .pcJ>b:last-child{grid-row:1/3;align-sel
   html body #panel#panel#panel #panelBody .pcN{min-height:44px!important;padding:2px 3px!important}
   html body #panel#panel#panel #panelBody .pcMed{flex-wrap:nowrap;min-height:40px!important;padding:5px 8px 6px!important}.pcMed .achC{min-width:0}
 }
+
+/* 📣 bars that stay on for a while (the rift, a queue, jail, "new version", zombies…): popstage.js (POP_BARS) finds each an empty place off the buttons; unseen until then. On a phone they say it in few words:
+   .bL long words · .bS short words · .bT only the time, in the smallest shape (.bN: not there) */
+.bS,.bT,[data-fit] .bL,[data-fit=t] .bN{display:none!important}
+[data-fit] .bS,[data-fit=t] .bT{display:inline!important}
+:is(#updBar,#jailBar,#riftHud,#specBar,#hgWait,#hgCallB,#hqHud,#homeSocBar):is(:not([data-put]),.noRoom),#znBar.noRoom{visibility:hidden}
+:is(#updBar,#riftHud,#hgWait,#hgCallB,#homeSocBar){width:max-content;max-width:calc(100vw - 16px);box-sizing:border-box;white-space:nowrap}
+#riftHud{position:fixed;left:50%;transform:translateX(-50%);z-index:45;display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px 12px;padding:8px 12px;border:2px solid #f59e0b;border-radius:14px;background:linear-gradient(135deg,#2e1065,#4c1d95);color:#fff;font-size:13px;line-height:1.3;box-shadow:0 6px 20px rgba(0,0,0,.45)}
+#riftHud time{font-variant-numeric:tabular-nums;text-align:right}
+#riftHud u{grid-column:1/-1;display:block;height:8px;border-radius:99px;background:rgba(255,255,255,.2);overflow:hidden;text-decoration:none}
+#riftHud u i{display:block;height:100%;background:linear-gradient(90deg,#c084fc,#f59e0b);transition:width .4s}
+html body #riftHud button{min-height:36px;padding:4px 14px;margin:0;border:1px solid #a78bfa;border-radius:9px;background:#312e81;color:#fff;font:700 13px/1.2 inherit;font-family:inherit;box-shadow:none;cursor:pointer;touch-action:manipulation}
+html body #riftHud button[data-rf=hit]{border-color:#fcd34d;background:#f59e0b;color:#1e1b4b}
+#riftHud button:active{transform:scale(.94)}#riftHud button:disabled{opacity:.55}
+#riftHud.near [data-rf=go],#riftHud:not(.near) [data-rf=hit]{display:none}
+#riftHud[data-fit]{padding:5px 6px 5px 10px;gap:3px 8px;font-size:12px}
+#riftHud[data-fit=s]{grid-template-columns:auto auto auto}#riftHud[data-fit=s] u{grid-area:2/1/3/3;height:6px}#riftHud[data-fit=s] button{grid-area:1/3/3/4;padding:4px 10px;font-size:12px}
+#riftHud[data-fit=t]{padding:5px 8px}#riftHud[data-fit=t] u{height:6px}#riftHud[data-fit=t] button{grid-column:1/-1;padding:4px 8px;font-size:12px}
+#updBar[data-fit]{display:grid;grid-template-columns:auto auto;gap:4px 8px;padding:5px 8px 6px;font-size:13px;line-height:1.3;text-align:center}#updBar[data-fit] span{grid-column:1/-1}html body #updBar[data-fit] button{min-height:36px;margin:0;padding:3px 10px;font-size:13px}
+#updBar[data-fit=t]{grid-template-columns:auto}
+#jailBar[data-fit]{width:max-content;max-width:calc(100vw - 16px);white-space:nowrap}#jailBar.wd[data-fit]{padding:5px 12px}
+#jailBar[data-fit] small{display:block;font-size:11px;font-weight:600;opacity:.85}
+#jailBar[data-fit=t]{grid-template-columns:auto;gap:4px}#jailBar[data-fit=t] button{grid-area:auto;width:100%}
+#homeSocBar[data-fit=t]{flex-direction:column}
+#hqHud[data-fit] small{display:none}
+@media (orientation:landscape) and (max-height:480px){#znBar[data-fit]:not(.warn),html body #cuBar#cuBar[data-fit]{padding:2px 8px 2px 5px;gap:5px}}

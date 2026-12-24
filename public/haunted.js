@@ -235,20 +235,20 @@ function hgCall(m) {
   if (hgIn()) return;
   FX.play('giggle'); toast(`👻 ${m.name} รอเพื่อนเข้าบ้านผีสิงที่วัด (${m.n}/3)`, '🏚️');
   document.getElementById('hgCallB')?.remove();
-  const b = document.createElement('button'); b.id = 'hgCallB'; b.textContent = '👻 ไปบ้านผีสิง';
+  const b = document.createElement('button'); b.id = 'hgCallB';
   b.style.cssText = 'position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 124px);transform:translateX(-50%);z-index:40;background:#3b1240;color:#fff;border:2px solid #b06ad0;border-radius:999px;padding:7px 14px;font:700 14px Kodchasan,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.4)';
-  b.textContent = '👻 เข้าคิวเลย (พาไปเอง)'; b.onclick = () => { FX.play('click'); b.remove(); send({ t: 'haunt', op: 'queue' }); toast('👻 เข้าคิวแล้ว · ครบ 2 คนนับถอยหลังแล้วพาเข้าบ้าน (กด ❌ ยกเลิกได้)', '🏚️'); };
-  const x = document.createElement('span'); x.textContent = '✕'; x.style.cssText = 'margin-left:10px;padding:0 4px;border-left:1px solid #b06ad0;padding-left:9px;opacity:.85';   // ✕ close without joining
+  b.innerHTML = '<span class="bL">👻 เข้าคิวเลย (พาไปเอง)</span><span class="bS">👻 เข้าคิวเลย</span>'; b.onclick = () => { FX.play('click'); b.remove(); send({ t: 'haunt', op: 'queue' }); toast('👻 เข้าคิวแล้ว · ครบ 2 คนนับถอยหลังแล้วพาเข้าบ้าน (กด ❌ ยกเลิกได้)', '🏚️'); };
+  const x = document.createElement('span'); x.textContent = '✕'; x.style.cssText = 'margin:-8px -10px -8px 10px;padding:8px 14px 8px 12px;border-left:1px solid #b06ad0;opacity:.85';   // ✕ close without joining
   x.onclick = e => { e.stopPropagation(); FX.play('click'); b.remove(); }; b.appendChild(x);
-  document.body.appendChild(b); setTimeout(() => b.remove(), 45000);
+  document.body.appendChild(b); popMoved(); setTimeout(() => b.remove(), 45000);
 }
 // ⏳ waiting to go in: a countdown with a cancel button, wherever you are in town
 setInterval(() => {
   const L = HGL, ms = L ? (L.sl || L.left) - (Date.now() - L._t) : 0, on = L && (L.inQ || L.sl) && !hgIn();
   let b = document.getElementById('hgWait'); if (!on) return b?.remove();
-  if (!b) { b = document.createElement('div'); b.id = 'hgWait'; b.innerHTML = '<span></span><button type="button">❌ ยกเลิก</button>'; b.querySelector('button').onclick = () => { FX.play('click'); send({ t: 'haunt', op: 'unq' }); }; document.body.appendChild(b); }
-  const t = L.sl || L.left ? `👻 เข้าบ้านผีสิงใน ${Math.max(0, Math.ceil(ms / 1000))} วิ` : `👻 รอเพื่อนเข้าบ้านผีสิง (${L.q.length}/3)`;
-  if (b.firstChild.textContent !== t) b.firstChild.textContent = t;
+  if (!b) { b = document.createElement('div'); b.id = 'hgWait'; b.innerHTML = '<span></span><button type="button">❌<span class="bL"> ยกเลิก</span></button>'; b.querySelector('button').onclick = () => { FX.play('click'); send({ t: 'haunt', op: 'unq' }); }; document.body.appendChild(b); }
+  const s = Math.max(0, Math.ceil(ms / 1000)), t = L.sl || L.left ? `<span class="bL">👻 เข้าบ้านผีสิงใน ${s} วิ</span><span class="bS">👻 เข้าใน ${s} วิ</span>` : `<span class="bL">👻 รอเพื่อนเข้าบ้านผีสิง (${L.q.length}/3)</span><span class="bS">👻 รอเพื่อน (${L.q.length}/3)</span>`;
+  if (b._t !== t) b.firstChild.innerHTML = b._t = t; if (!b._put) popMoved();
 }, 250);
 setInterval(() => {
   const on = typeof hgIn === 'function' && hgIn();

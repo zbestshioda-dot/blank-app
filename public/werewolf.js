@@ -105,7 +105,7 @@ function cuHud() {
   const sub = CU.ph === 'warn' ? (CU.joined ? `✅ เข้าร่วมแล้ว (${CU.nj} คน) · แตะดูกติกา` : 'แตะเพื่ออ่านกติกาและเข้าร่วม') : CU.me === 'out' ? '👻 คุณโดนจับแล้ว ดูต่อได้ ห้ามบอกใบ้' :
     `${CU.me === 'crook' ? '🤫 คุณคือคนร้าย' : '🔍 คุณคือชาวเมือง'} · 💎 ${CU.stolen}/${CU.need} · 🧩 ${(CU.notes || []).length} · แตะดู${CU.ph === 'vote' && !CU.vote ? 'รายชื่อโหวต' : 'เบาะแส'}`;
   el.classList.remove('hidden'); el.classList.toggle('warn', CU.ph === 'vote');
-  el.innerHTML = `<span style="font-size:22px">🕵️</span><div><b>${title}</b><small>${esc(sub)}</small></div>`;
+  el.innerHTML = `<span style="font-size:22px">🕵️</span><div><b><span class="bN">${title}</span><span class="bT">${mm}</span></b><small class="bL">${esc(sub)}</small></div>`;
 }
 setInterval(() => { if (CU.ph !== 'off') cuHud(); }, 500);
 function cuEnts(ents, vis) {
@@ -126,7 +126,7 @@ function wwHud(el) {
   const title = WW.ph === 'warn' ? `🌕 หมาป่าออกล่าใน ${mm}` : WW.me === 'wolf' ? `🐺 ${WW.boss ? 'คุณคือโฮสหมาป่า' : 'คุณคือหมาป่าลูกน้อง'} · ${mm}` : `🌕 รอดอีก ${mm}`;
   const sub = WW.ph === 'warn' ? (WW.joined ? '✅ เข้าร่วมแล้ว · เตรียมวิ่ง!' : '⏳ กดเลือกเข้าร่วมหรือไม่เข้าร่วม') : WW.me === 'wolf' ? `กัดมนุษย์ให้หมด · เหลือ ${WW.alive} คน${WW.boss ? ' · ห้ามยืนนิ่ง!' : ''}` : `หมาป่า ${nw} ตัว · มนุษย์ ${WW.alive} คน · แผนที่ไม่เห็นใคร ระวัง!`;
   el.classList.remove('hidden'); el.classList.toggle('warn', WW.ph === 'warn' || WW.me === 'wolf'); el.classList.toggle('dead', false);
-  el.innerHTML = `<span style="font-size:24px">🐺</span><div><b>${title}</b><small>${esc(sub + (WW.ph === 'on' ? watchTxt(WW) : ''))}</small></div>`;
+  el.innerHTML = `<span style="font-size:24px">🐺</span><div><b><span class="bN">${title}</span><span class="bT">${mm}</span></b><small class="bL">${esc(sub + (WW.ph === 'on' ? watchTxt(WW) : ''))}</small></div>`;
 }
 const wwIsWolf = () => WW.ph === 'on' && WW.me === 'wolf';
 const wwNow = () => Date.now() + clockOff;
@@ -230,7 +230,7 @@ function znHud() {
   else { title = `เอาตัวรอดอีก ${mm}`; sub = ZN.me === 'alive' ? `ระลอก ${ZN.wave || 1} · ผู้รอด ${ZN.alive} คน · ห้ามให้ซอมบี้ถึงตัว!` : `คุณสลบแล้ว · ผู้รอด ${ZN.alive} คน`; }
   el.classList.remove('hidden'); el.classList.toggle('warn', ZN.ph === 'warn'); el.classList.toggle('dead', ZN.me === 'dead');
   if (ZN.ph === 'on') sub += watchTxt(ZN);
-  el.innerHTML = `${zIcon(ZN.ph === 'warn' ? 0 : ZN.me === 'dead' ? 6 : 1, 24)}<div><b>${title}</b><small>${sub}</small></div>`;
+  el.innerHTML = `${zIcon(ZN.ph === 'warn' ? 0 : ZN.me === 'dead' ? 6 : 1, 24)}<div><b><span class="bN">${title}</span><span class="bT">${mm}</span></b><small class="bL">${sub}</small></div>`;
 }
 setInterval(znHud, 250);
 function znCard(html, cls, ms) {

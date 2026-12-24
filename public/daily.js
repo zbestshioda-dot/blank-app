@@ -3,23 +3,23 @@
 // ---- 🌱 first three days · 📰 morning paper · 🏮 night market · 🪑 named benches · 🚌 bus 99 (server: n3View / paperView / nmOp / sponOp / ghost*)
 let N3V = null, PAPER = null, NMV = null, SPONV = null, BUS = null, xtraT = 0;
 let RIFT = null;
+// 🌑 the rift over the fountain (Wed / Sat 21:00, 10 minutes): near it the button sends light (the server takes one every 4 s), elsewhere it shows the way. popstage.js finds the box its place, off the buttons
 function riftHud() {
-  let el = $('#riftHud');
-  if (!RIFT || !RIFT.on) { el?.remove(); return; }
+  let el = $('#riftHud'); if (!RIFT?.on) return void el?.remove();
   if (!el) {
     el = document.createElement('div'); el.id = 'riftHud';
-    el.style.cssText = 'position:fixed;top:max(64px,34vh);left:50%;transform:translateX(-50%);z-index:45;background:linear-gradient(135deg,#2e1065,#4c1d95);color:#fff;border:2px solid #f59e0b;border-radius:14px;padding:7px 12px;box-shadow:0 6px 20px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:4px;min-width:250px;max-width:92vw;font-size:12px';
+    el.innerHTML = '<b><span class="bL">🌑 รอยแยก 03:17 · น้ำพุกลางเมือง</span><span class="bS">🌑 รอยแยก</span></b><time></time><u><i></i></u><small class="bL"></small><button type="button" data-rf="go">📍 ไปน้ำพุ</button><button type="button" data-rf="hit"><span class="bL">✨ ส่งแสงปิดรอยแยก</span><span class="bS">✨ ส่งแสง</span></button>';
+    el.querySelector('[data-rf="go"]').onclick = () => { FN.storyGuide({ at: 'wish' }); };
+    el.querySelector('[data-rf="hit"]').onclick = e => { const b = e.currentTarget; FX.play('chime'); send({ t: 'rift', op: 'hit' }); b.disabled = true; setTimeout(() => { b.disabled = false; }, 4000); };
     document.body.appendChild(el);
   }
-  const pct = Math.max(0, Math.min(100, Math.round((RIFT.hp / Math.max(1, RIFT.maxHp)) * 100)));
-  const sec = Math.max(0, Math.ceil((RIFT.endAt - (Date.now() + clockOff)) / 1000));
-  const mm = Math.floor(sec / 60), ss = String(sec % 60).padStart(2, '0');
-  el.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>🌑 รอยแยก 03:17 · น้ำพุกลางเมือง</b><span>⏱️ ${mm}:${ss}</span></div>
-    <div style="height:8px;background:rgba(255,255,255,.2);border-radius:99px;overflow:hidden"><div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#c084fc,#f59e0b)"></div></div>
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap"><small>HP ${RIFT.hp}/${RIFT.maxHp} · ผู้ร่วมช่วย ${RIFT.n || 0} คน</small><div style="display:flex;gap:5px"><button type="button" data-rf="go" style="background:#312e81;color:#fff;border:1px solid #818cf8;border-radius:8px;padding:3px 8px;font-size:11px;cursor:pointer">📍 ไปน้ำพุ</button><button type="button" data-rf="hit" style="background:#f59e0b;color:#1e1b4b;font-weight:700;border:0;border-radius:8px;padding:3px 10px;font-size:11px;cursor:pointer">✨ ส่งแสงปิดรอยแยก</button></div></div>`;
-  el.querySelector('[data-rf="go"]').onclick = () => { FN.storyGuide({ at: 'wish' }); };
-  el.querySelector('[data-rf="hit"]').onclick = () => { FX.play('chime'); send({ t: 'rift', op: 'hit' }); };
+  const sec = Math.max(0, Math.ceil((RIFT.endAt - (Date.now() + clockOff)) / 1000)), put = (s, t) => { const n = el.querySelector(s); if (n.textContent !== t) n.textContent = t; };
+  put('time', `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`); put('small', `HP ${RIFT.hp}/${RIFT.maxHp} · ผู้ร่วมช่วย ${RIFT.n || 0} คน`);
+  el.querySelector('u i').style.width = clamp(Math.round(RIFT.hp / Math.max(1, RIFT.maxHp) * 100), 0, 100) + '%';
+  const w = targetOf('wish'), m = P.get(myId); el.classList.toggle('near', !!(w && m && areaOf(m.x, m.y)?.id === (w.area || 'town') && Math.hypot(m.x - w.x, m.y - w.y) < 11.5));
+  if (!el._put) popMoved();
 }
+setInterval(() => { if (RIFT?.on) riftHud(); }, 1000);
 const BUS_IMG = new Image(), NM_IMG = new Image(), NM_SPOT = { x: 50.6, y: 28.2 }; BUS_IMG.src = 'assets/bus99_ghost.webp?v=1'; NM_IMG.src = 'assets/nightmarket_stall.webp?v=2';
 let autoPop = 0;   // 🪟 one pop-up per visit (paper, gift, update news, Christmas): returning players had 3 stacked on login
 const popOnce = () => autoPop ? false : (autoPop = 1, true);

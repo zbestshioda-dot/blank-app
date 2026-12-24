@@ -6,6 +6,12 @@ const OPEN = {   // where the player is when the notices arrive
   town: () => { }, closing: () => { window.__lt.openPanel({ kind: 'quests' }); setTimeout(() => window.__lt.closePanel(), 300); },
   // (closing: they waited behind a window, the view slides back to you as it closes)
   guide: () => window.__lt.guide('bank'),   // the yellow arrow shows the way
+  // 📣 bars that stay on for a while: the rift (Wed / Sat 21:00, 10 minutes) · in the queue of the haunted house · wanted · "a new version is out" · zombies in two minutes
+  rift: () => window.__lt.pop.handle({ t: 'rift', on: 1, hp: 420, maxHp: 500, endAt: Date.now() + 6e5, n: 3 }),
+  queue: () => { window.__lt.pop.handle({ t: 'hglob', inQ: 1, q: [1], left: 0 }); },
+  wanted: () => { window.__w = setInterval(() => { const m = window.__lt.me; if (m) { m.wanted = 2; m.wantedAt = Date.now() + 9e4; } }, 30); },
+  update: () => document.querySelector('#updBar').classList.remove('hidden'),
+  zombies: () => { window.__lt.pop.handle({ t: 'zn', ph: 'warn', end: Date.now() + 12e4, joined: 1 }); document.querySelectorAll('.req').forEach(e => e.remove()); },
   contest: () => window.__lt.pop.handle({ t: 'fc', on: 1, end: Date.now() + 9e5, me: { rank: 3, kg: 12.5 } }),   // 🏆 the nightly fishing contest: its chip stays on for 15 minutes
   window: () => window.__lt.openPanel({ kind: 'quests' }), sheet: () => window.__lt.openPanel({ kind: 'gems' }), map: () => window.__lt.openMap(), talk: () => window.__lt.dialog({ name: 'ลุงจุก', lines: ['สวัสดี วันนี้เป็นยังไงบ้าง'], choices: [{ label: 'สบายดี', fn() { } }, { label: 'ไปก่อนนะ', fn() { } }] }),
 };
@@ -42,7 +48,7 @@ const MEASURE = () => {
   const cover = !document.querySelector('#panel').classList.contains('hidden') || !document.querySelector('#mapView').classList.contains('hidden');   // the HUD (and its chips) lies behind an open window / map
   const vis = e => { if (cover && e.closest('#hud')) return null; const q = e.getBoundingClientRect(), s = getComputedStyle(e); if (q.width < 4 || q.height < 4 || s.visibility === 'hidden' || s.display === 'none') return null; for (let a = e; a && a !== document.body; a = a.parentElement) if (+getComputedStyle(a).opacity < .05) return null; return q; };
   const hit = (a, b, m = 6) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > m && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > m;
-  const pops = [...document.querySelectorAll('#gainFeed>.gf,#notices>.notice,#reqs>.req,#reqTop>.req,.kBan,.starPop,.questPop,.nbStepCard,.catchPop,.gcNews,.shareChip,#callChip,#dogChip,#misChip,#fcChip,#fishCue,#znBar,#jailBar,#updBar,#obTrack,#ngPost,.hatchPop>div')].map(e => [e, vis(e)]).filter(a => a[1]);
+  const pops = [...document.querySelectorAll('#gainFeed>.gf,#notices>.notice,#reqs>.req,#reqTop>.req,.kBan,.starPop,.questPop,.nbStepCard,.catchPop,.gcNews,.shareChip,#callChip,#dogChip,#misChip,#fcChip,#fishCue,#znBar,#jailBar,#updBar,#riftHud,#hgWait,#hgCallB,#homeSocBar,#obTrack,#ngPost,.hatchPop>div')].map(e => [e, vis(e)]).filter(a => a[1]);
   const pn = !document.querySelector('#panel').classList.contains('hidden'), mp = !document.querySelector('#mapView').classList.contains('hidden'), dl = document.querySelector('#dlg:not(.hidden)');
   const ctl = (pn ? ['#panelX'] : mp ? ['#mapX', '#mapQ', '#mapIn'] : dl && vis(dl) ? ['#dlg .dlgX', '#dlg .dlgOpts button', '#dlg button'] : ['#actBtn', '#bagBtn', '#restBtn', '#runBtn', '#stick', '#cbOpen', '#mailFab', '#miniWrap', '#phoneBtn', '#meMoney', '#rideBtn', '#eyeBtn', '#topupBtn', '#emoBtn', '#moreBtn', '#navX']).flatMap(s => [...document.querySelectorAll(s)]).map(e => [e, vis(e)]).filter(a => a[1]);
   const win = pn || mp ? [...document.querySelectorAll(pn ? '#panel button,#panel input,#panel select' : '#mapView button,#mapView input')].map(e => [e, vis(e)]).filter(a => a[1] && a[1].top < H) : [];   // a notice keeps off every button of an open window
@@ -63,7 +69,7 @@ module.exports = async p => {
   for (const s of SIZES) {
     const [w, h] = s.split('x').map(Number); await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(700);
     for (const [st, open] of pick(OPEN)) for (const [ev, fire] of pick(FIRE)) {
-      await p.evaluate(() => { const L = window.__lt; L.closePanel(); document.querySelector('#mapView').classList.add('hidden'); try { L.dialogClose(); } catch { } document.querySelectorAll('.req,.kBan,.starPop,.questPop,.catchPop,.shareChip,.notice,.gcNews').forEach(e => e.remove()); L.pop.setCall(null); L.popReset?.(); document.querySelector('#navX')?.onclick?.(); L.pop.handle({ t: 'fc', on: 0 }); L.popReset?.(); });
+      await p.evaluate(() => { const L = window.__lt; L.closePanel(); document.querySelector('#mapView').classList.add('hidden'); try { L.dialogClose(); } catch { } document.querySelectorAll('.req,.kBan,.starPop,.questPop,.catchPop,.shareChip,.notice,.gcNews').forEach(e => e.remove()); L.pop.setCall(null); L.popReset?.(); document.querySelector('#navX')?.onclick?.(); L.pop.handle({ t: 'fc', on: 0 }); L.pop.handle({ t: 'rift', on: 0 }); L.pop.handle({ t: 'hglob', q: [] }); L.pop.handle({ t: 'zn', ph: 'off', end: 0 }); document.querySelector('#updBar').classList.add('hidden'); clearInterval(window.__w); if (window.__w) { window.__w = 0; L.me.wanted = 0; } document.querySelector('#hgWait')?.remove(); document.querySelector('#jailBar')?.remove(); L.popReset?.(); });
       await p.waitForTimeout(120); await p.evaluate(open).catch(e => rows.push({ s, st, ev, err: e.message.slice(0, 90) })); await p.waitForTimeout(220);
       await p.evaluate(fire).catch(e => rows.push({ s, st, ev, err: e.message.slice(0, 90) }));
       const all = { n: 0, over: new Set(), block: new Set(), off: new Set(), face: new Set() };
