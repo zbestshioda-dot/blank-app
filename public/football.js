@@ -6,7 +6,7 @@
 let FBJ = null, FBIMG = null, PITCHIMG = null, fbAsked = false, FBALL = null, fbAim = null, lastZone = null;
 function fbLoad() {
   if (fbAsked) return; fbAsked = true;
-  fetch('assets/football.json?v=3').then(r => r.json()).then(j => { const im = new Image(); im.onload = () => { FBJ = j; FBIMG = im; }; im.src = 'assets/football.webp?v=3'; }).catch(() => { fbAsked = false; });
+  fetch('assets/football.json?v=3').then(r => r.json()).then(j => { const im = new Image(); im.onload = () => { FBJ = j; FBIMG = im; }; im.src = 'assets/football.webp?v=4'; }).catch(() => { fbAsked = false; });
   const p = new Image(); p.onload = () => { PITCHIMG = p; }; p.src = 'assets/pitch.webp?v=3';
 }
 function fbMsg(m) {

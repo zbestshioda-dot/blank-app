@@ -4,7 +4,7 @@
 // ------------------------------------------------------------------ 🎪 the temple fair: stalls and lights drawn from assets/fair.webp, and the
 // three stall games played in a small overlay (the server checks the time it took and pays by score)
 let FAJ = null, FAIMG = null, faAsked = false;
-function faLoad() { if (faAsked) return; faAsked = true; fetch('assets/fair.json?v=1').then(r => r.json()).then(j => { const im = new Image(); im.onload = () => { FAJ = j; FAIMG = im; }; im.src = 'assets/fair.webp?v=2'; }).catch(() => { faAsked = false; }); }
+function faLoad() { if (faAsked) return; faAsked = true; fetch('assets/fair.json?v=1').then(r => r.json()).then(j => { const im = new Image(); im.onload = () => { FAJ = j; FAIMG = im; }; im.src = 'assets/fair.webp?v=3'; }).catch(() => { faAsked = false; }); }
 function fairEnts(ents, vis) {
   faLoad(); if (!FAIMG) return;
   for (const d of G.fair.deco) if (vis(d[1], d[2], 6)) ents.push([d[3] ? d[2] + 3 : d[2], 18, { s: d[0], x: d[1], y: d[2], z: d[3] }]);   // light strings hang over everyone
