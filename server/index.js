@@ -61,6 +61,7 @@ const GR = require('./gear');   // 🛠️ equipment, upgrades, smelting, parts
 const CRIME = require('./crime');
 const EG = require('./eggs');
 const EER = require('./eerie');
+const POSS = require('./possess'), possSt = POSS.make(); let possBook = [];   // 👻 an admin follows a player, look only (client: public/possess.js); possBook = who watched whom, saved in __meta
 const SEAL = require('./seal');   // 🏅 the first-generation seal on the player page (client: public/founder.js)
 const BR = require('./breed');   // 🥚 pet breeding at ลุงทุ่ง's ranch office (client: public/breedview.js)
 const TR = require('./tour');   // 📔 สมุดเที่ยวเมือง: 24 stamps, gems for a full row, one hint a day (client: public/tour.js)
@@ -1396,7 +1397,7 @@ function onlineStats() {
 // 🧭 what players really do each day: every action counted (uses + how many different players), last 14 days, saved with the town.
 // a.lastDid = the last thing someone did, so the stats can show what quitters were doing just before they stopped coming.
 let useLog = {};   // dayNum -> { key: [uses, [logins]] }
-const USE_SKIP = new Set(['act', 'p', 'ping', 'look', 'info', 'sealsee', 'fbinfo', 'mailread', 'mailget', 'ledger', 'achsync', 'lbnseen', 'afk', 'hc', 'pushsub', 'storylog', 'stockhist', 'refcode', 'lkv', 'homes', 'show', 'frecs', 'god', 'nbev', 'run', 'cal', 'glink', 'login', 'xtra', 'ev7', 'nb.pwa', 'unstick', 'exit', 'enter', 'pic']);
+const USE_SKIP = new Set(['pn', 'act', 'p', 'ping', 'look', 'info', 'sealsee', 'fbinfo', 'mailread', 'mailget', 'ledger', 'achsync', 'lbnseen', 'afk', 'hc', 'pushsub', 'storylog', 'stockhist', 'refcode', 'lkv', 'homes', 'show', 'frecs', 'god', 'nbev', 'run', 'cal', 'glink', 'login', 'xtra', 'ev7', 'nb.pwa', 'unstick', 'exit', 'enter', 'pic']);
 const stKey = st => { if (st.type === 'exit') return null; const sl = String(st.label || st.type).replace(/\s*#?\d+$/, ''); return st.type === 'door' ? '🚪 เข้า' + sl : `${st.icon || '📍'} ${sl}`; };
 function useMark(a, m) {
   if (!a.login || isAdmin(a) || typeof m.t !== 'string') return;
@@ -3343,6 +3344,7 @@ async function load() {
   const rows = await store.loadAll();
   const meta = rows.find(r => r && r.login === '__meta'); if (meta) { if (meta.mayor !== undefined) mayor = meta.mayor; if (meta.reviews) reviews = meta.reviews; if (Array.isArray(meta.gameReviews)) gameReviews = meta.gameReviews; loadGrevDisk(); if (meta.mods) mods = meta.mods; if (meta.ghosts) ghosts = meta.ghosts; if (meta.richWk) richWk = meta.richWk; if (meta.lotto) lotto = meta.lotto; if (meta.econLog) econLog = meta.econLog; if (meta.auc) auc = meta.auc; if (meta.coop) coop = meta.coop; if (meta.paperLogs) paperLogs = meta.paperLogs; if (meta.paperWho) paperWho = meta.paperWho; if (Array.isArray(meta.paperAds)) paperAds = meta.paperAds; if (meta.spon) spon = meta.spon; if (meta.nm) nm = meta.nm; if (meta.proj) { proj = meta.proj; for (const d of proj.done) projPlace(d.id); } if (meta.znDone) znDone = meta.znDone; if (meta.riftLastKey) riftLastKey = meta.riftLastKey; if (meta.wwDone) wwDone = meta.wwDone; /* a restart must not re-open today's rift / werewolf night */ if (meta.payOrders) payOrders = meta.payOrders; if (Array.isArray(meta.paidSlips)) paidSlips = meta.paidSlips; if (meta.ideas) { ideas = meta.ideas; ideaSeq = Math.max(+meta.ideaSeq || 0, 1 + Math.max(0, ...ideas.map(x => x.id))); } if (meta.elect) elect = meta.elect; if (Array.isArray(meta.gangsGone)) gangsGone = meta.gangsGone; for (const g of meta.gangs || []) { gangs.set(g.id, g); gangSeq = Math.max(gangSeq, (+String(g.id).slice(1) || 0) + 1); } if (meta.dst?.pts) dst = meta.dst; hqRefit(); if (!dst.back) { dst.back = 1; for (const g of gangs.values()) if (GHQ.lost(g, GDC.WH)) { g.hqf = 1; hqBack.push(g); } } for (const g of gangs.values()) if (g.hq) { hqTiles(g.hq, true); if (g.hq.sl == null) g.hq.sl = hqSlot(); GDC.migrate(g); GDC.ensureWh(g); ghqFit(g); } bugs = meta.bugs || []; if (meta.botCap != null) botCap = meta.botCap; if (meta.ann != null) announceText = meta.ann; if (meta.fishRecs) fishRecs = meta.fishRecs; if (meta.fc && meta.fc.end > now()) fc = meta.fc; if (meta.fcDay) fcDay = meta.fcDay; if (meta.tomeFirst) tomeFirst = meta.tomeFirst; if (meta.eggCounts) eggCounts = meta.eggCounts; if (meta.tomeAnn != null) tomeAnn = meta.tomeAnn; }
   vapidKeys = PUSH.init(meta?.vapid); if (!meta?.vapid && vapidKeys) gdirty();   // 🔔 push keys live with the town data (they must survive deploys)
+  if (Array.isArray(meta?.possBook)) possBook = meta.possBook;
   if (Array.isArray(meta?.onLog)) onLog = meta.onLog; if (meta?.useLog) useLog = meta.useLog; if (meta?.rsUndo) rsUndo = meta.rsUndo;
   if (Array.isArray(meta?.plazaStatues?.top)) plazaStatues = meta.plazaStatues;
   if (meta?.xmasPush) xmasPush = meta.xmasPush; if (meta?.gachaOn) gachaOn = 1; if (meta?.shiftPaid) shiftPaid = 1; if (meta?.brdFirst) brdFirst = meta.brdFirst; sealN = +meta?.sealN || 0;
@@ -3465,7 +3467,7 @@ function hydrate(r) {
 let saving = false;
 const recOf = a => Object.fromEntries(SAVE_KEYS.map(k => [k, a[k]]));
 function metaRec() {
-  return { login: '__meta', savedAt: now(), clockSw, gachaOn, shiftPaid, brdFirst, sealN, rsUndo, vapid: vapidKeys, onLog, useLog, xmasPush, bugs, mods, botCap, ann: announceText, gangs: [...gangs.values()], gangsGone, dst, mayor, elect, ghosts, richWk, plazaStatues, ideas, ideaSeq, reviews, gameReviews, lotto, znDone, riftLastKey, wwDone, payOrders, paidSlips, fishRecs, fc, fcDay, tomeFirst, tomeAnn, eggCounts, auc, proj, coop, paperLogs, paperWho, paperAds, spon, nm, econLog };
+  return { login: '__meta', savedAt: now(), clockSw, gachaOn, shiftPaid, brdFirst, sealN, rsUndo, vapid: vapidKeys, onLog, useLog, xmasPush, bugs, mods, botCap, ann: announceText, gangs: [...gangs.values()], gangsGone, dst, mayor, elect, ghosts, richWk, plazaStatues, ideas, ideaSeq, reviews, gameReviews, lotto, znDone, riftLastKey, wwDone, payOrders, paidSlips, fishRecs, fc, fcDay, tomeFirst, tomeAnn, eggCounts, auc, proj, coop, paperLogs, paperWho, paperAds, spon, nm, econLog, possBook };
 }
 let loaded = false;   // nothing is ever saved until the players were read in (a failed boot must never write an empty town)
 async function save(force) {
@@ -8226,6 +8228,7 @@ function detach(a) {
   standUp(a);
   if (zn?.alive?.delete(a.id)) zn.dead.add(a.id);   // logging off mid-wave does not count as surviving
   zn?.joined?.delete(a.id); ww?.joined?.delete(a.id); if (ww?.alive?.delete(a.id)) wwSendAll(); if (ww?.wolves?.has(a.id) && ww.wolf !== a.id) { ww.wolves.delete(a.id); wwSendAll(); }
+  if (possSt.by.has(a.login)) { POSS.stop(possSt, a.login, possBook, now()); gdirty(); } a.pn = '';
   online.delete(a.id); a.lastOff = now(); if (a.specOn) { a.specOn = 0; specChanged(); }
   a.ws = null; a.cast = null; delete a._eveningCatch; a.sd = true; a.afk = false; dirty = true;
   presenceChanged(a);
@@ -8283,7 +8286,7 @@ function onMessage0(ws, raw) {
     if (m.t === 'ping') return send(a, { t: 'pong', now: now() });
     if (m.t === 'act' && /^(door|exit|gate|haunt|hdoor|hexit|hpick|hrev)$/.test(ST[m.st]?.type || '')) return act(a, m);
     if (m.t === 'haunt') return hgOp(a, m);   // 🏚️ guests may play the haunted house too (free, no prize)
-    if (['look', 'info', 'homes', 'frecs', 'cal', 'spec', 'afk'].includes(m.t)) return;
+    if (['pn', 'look', 'info', 'homes', 'frecs', 'cal', 'spec', 'afk'].includes(m.t)) return;
     return toast(a, '👀 โหมดชมเมืองเดินดูได้อย่างเดียว กด "สมัคร / เข้าเล่นจริง" ด้านล่างเพื่อเริ่มเล่น!', '🚪', false);
   }
   godTop(a); useMark(a, m);
@@ -8291,7 +8294,7 @@ function onMessage0(ws, raw) {
     if (k && m.t !== 'folktalk') setImmediate(() => { try { if (a.ws) tgRun(a, k); } catch (e) { console.error('tgRun', e.message); } }); }   // 📘 after the action ran: its result counts
   if (m.t === 'act' && !isAdmin(a)) { botBeat(a); if (GD.run(a, now())) { sus(a, 'marathon'); hcSend(a, 'run'); }
     else if (!a.hc && now() - (a.hcOk || 0) > 20 * 60e3 && now() - (a.hcWatchT || 0) > 20 * 60e3 && susSum(a).score >= 10) { a.hcWatchT = now(); hcSend(a, 'watch'); } }   // watched accounts are asked more often
-  a.ledCtx = ledLabel(a, m);
+  a.ledCtx = ledLabel(a, m); if (possSt.acts.size) POSS.note(possSt, a.login, m.t, m.t === 'act' || m.t === 'enter' ? a.ledCtx : LED_T[m.t], now());
   switch (m.t) {
     case 'p': return move(a, m);
     case 'znjoin': { if (!zn || zn.ph !== 'warn') return; if (m.ok) { zn.joined.add(a.id); toast(a, '✅ ลงทะเบียนร่วมคืนปล่อยผีแล้ว! ออกมารอนอกอาคารเลย', '🧟'); } else { zn.joined.delete(a.id); toast(a, '🛡️ ข้ามคืนปล่อยผีรอบนี้แล้ว ใช้ชีวิตและเข้าบ้านได้ตามปกติ', '🛡️'); } return znSendAll(); }
@@ -8580,6 +8583,7 @@ function onMessage0(ws, raw) {
       a.pwa = 1; a.gems = (a.gems || 0) + 50; a.sd = true; markMe(a);
       return toast(a, 'ขอบคุณที่เพิ่มเกมลงหน้าจอ! รับ 💎50 แล้ว', '📲');
     }
+    case 'pn': a.pn = String(m.k || '').slice(0, 24); return;   // the window that is open (its name only): for an admin who follows this player
     case 'spec': { const id = Math.trunc(+m.id) || 0; if (a.specOn !== id) { a.specOn = id; specChanged(); } return; }
     case 'pet.leash': { if (!a.leash) return toast(a, 'ซื้อสายจูงได้ที่ร้านสัตว์เลี้ยง', '🦮', false); a.leashOn = a.leashOn ? 0 : 1; markMe(a); sendRoster(); return toast(a, a.leashOn ? 'ใส่สายจูงแล้ว' : 'ถอดสายจูงแล้ว', '🦮'); }
     case 'pet.name': {
@@ -9579,6 +9583,10 @@ function modAct(a, m) {
 }
 
 // ------------------------------------------------------------------ god mode (admins only)
+// 👻 what the admin who follows a player gets, once a second. The player is told nothing
+const POSS_X = { career: c => D.CAREERS[c]?.name || 'ว่างงาน', lv: a => lvl(a), quests: a => Q.view(a).list.map(q => [q.text, q.p, q.n, q.done ? 1 : 0]), gear: a => Object.keys(GR.TYPES).map(t => [GR.TYPES[t].name, GR.best(a, t)]).filter(g => g[1]),
+  home: a => ({ own: a.hown ? HU.lvOf(a, D.HOME_LV) : -1, plot: a.house, cf: a.hown ? comfort(a) : 0, f: Object.entries((a.furniture || []).reduce((o, k) => { const n = D.FURNITURE[fbase(k)]?.name || k; o[n] = (o[n] || 0) + 1; return o; }, {})).slice(0, 80), pets: (a.pets || []).map(p => D.PETS[p]?.name || p), cars: (a.vehicles || []).map(v => D.VEHICLES[v]?.name || v) }) };
+function possSend(a) { const w = possSt.by.get(a.login), x = w && accounts.get(w.l.toLowerCase()); if (x) send(a, { t: 'poss', v: POSS.view(possSt, a.login, x, a.possTab || 'act', now(), POSS_X) }); }
 function godAct(a, m) {
   if (!isAdmin(a)) return;
   a.god = a.god || {};
@@ -9593,6 +9601,14 @@ function godAct(a, m) {
     return send(a, { t: 'godfind', q, list: hits.map(x => ({ cardTo: x.card?.until > now() ? x.card.until : 0, buys: RF.buys(x, D.OUTFITS, D.PETS, D.VEHICLES), login: x.login, name: x.name, phone: x.phone, money: x.money, bank: x.bank || 0, gems: x.gems || 0, career: D.CAREERS[x.career]?.name || 'ว่างงาน',
       on: !!x.ws, mod: SF.isMod(x, mods) || mayorMod(x) ? 1 : 0, last: x.ws ? 0 : x.lastOff || 0, created: x.created || 0, days: x.loginDays || 0, lastDay: x.lastLogin || '', gmail: x.gmail ? 1 : 0, house: x.house >= 0 ? x.house + 1 : 0, doc: docFlag(x), en: enSum(x), sus: susSum(x), alts: altsOf(x), ban: x.ban && (!x.ban.until || x.ban.until > now()) ? x.ban : null })) });
   }
+  if (m.op === 'poss') {                    // 👻 follow a player (rules: possess.js)
+    const x = accounts.get(String(m.login || '').toLowerCase()); if (!POSS.mayWatch(a, x, isAdmin)) return toast(a, 'สิงคนนี้ไม่ได้', '👻', false);
+    if (!x.ws) return toast(a, `${x.name} ไม่ได้ออนไลน์อยู่`, '👻', false);
+    POSS.start(possSt, a.login, a.name, x, possBook, now()); gdirty(); a.possTab = 'act'; return possSend(a);
+  }
+  if (m.op === 'posstab') { if (POSS.TABS.includes(m.tab)) a.possTab = m.tab; return possSend(a); }
+  if (m.op === 'possoff') { if (POSS.stop(possSt, a.login, possBook, now())) gdirty(); return; }
+  if (m.op === 'possbook') return send(a, { t: 'possbook', list: possBook.slice(-60).reverse() });
   if (m.op === 'ledger') {                  // a player's money history (support)
     const x = accounts.get(String(m.login || '').toLowerCase()); if (!x) return toast(a, 'ไม่พบไอดีนี้', '🔎', false);
     if (x.ws) ledSweep(x);
@@ -9920,6 +9936,7 @@ function tick() {
   lastHour = h;
 
   const slow = t > slowAt; if (slow) slowAt = t + 1000;
+  if (slow && possSt.by.size) for (const o of online.values()) if (possSt.by.has(o.login)) possSend(o);
   if (slow) { plotTick(); try { bigTick(t); } catch (e) { console.error('bigTick', e); } }
   if (slow && ev('rain')) for (const a of online.values()) ySprinkle(a, true);   // rain waters every garden
   const flu = ev('flu');

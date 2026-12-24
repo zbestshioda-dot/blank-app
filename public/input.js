@@ -215,10 +215,10 @@ const camRide = { x: 0, y: 0 };
 function camera() {
   const m = P.get(myId); let x = m ? (camS.on ? camS.x : m.rx + m.ox) : 50, y = m ? (camS.on ? camS.y : m.ry + m.oy) : 36;
   if (m?.pose === 'fun' && m.fn) { const fo = funPos(m); if (fo) { camRide.x += (fo.x - camRide.x) * .08; camRide.y += (fo.y - 1 - camRide.y) * .08; x = camRide.x; y = camRide.y; } } else if (m) { camRide.x = x; camRide.y = y; }   // on a ride the view follows you, gently
-  const so = specId ? P.get(specId) : null; if (so) { x = so.rx; y = so.ry; }   // 👁 watching someone else
+  const so = POS.on ? P.get(POS.id) : specId ? P.get(specId) : null; if (so) { x = so.rx; y = so.ry; }   // 👁 watching someone else
   if (msCam) { msCam.cx += (msCam.x - msCam.cx) * .06; msCam.cy += (msCam.y - msCam.cy) * .06; x = msCam.cx; y = msCam.cy; }   // 🎬 in-world cutscene: the view glides to whoever speaks
   if (window.__camAt) { x = window.__camAt[0]; y = window.__camAt[1]; return { x: x * TS - VW / 2, y: y * TS - VH / 2 }; }   // automated screenshots only
-  const target = panel && !trade && !(VW > VH && VH <= 520) ? VH * 0.24 : 0;   // landscape popups sit in the middle, no lift
+  const target = POS.on ? VH > VW && VW < 900 ? VH * .2 : 0 : panel && !trade && !(VW > VH && VH <= 520) ? VH * 0.24 : 0;   // landscape popups sit in the middle, no lift
   camLift += (target - camLift) * 0.18;
   const a = so ? areaOf(so.x, so.y) : m ? areaOf(m.x, m.y) : null;
   if (a) {   // keep the view inside the current map/room (you never see past its edge)
