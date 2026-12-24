@@ -3337,6 +3337,7 @@ const SAVE_KEYS = ['shift', 'fam', 'rf', 'brd', 'tour', 'nx', 'fxp', 'gc', 'wgs'
   // 💞 marriage, 🗝️ the treasure cave, 🏡 home likes, 🎣 fish records, weekly titles, work caps, 🍸 how drunk (these were never saved: lost on every restart)
   'hfree', 'bf', 'bids', 'vpaint', 'lbc',   // 📢 buy orders hold real money · 🏠 free-home refund done (must survive restarts or the refund repeats) · 🍳 food buffs
   'cook', 'ep', 's2', 's3', 'gwc', 'petBond', 'mlDay', 'hgd', 'hgw', 'hgBest', 'spouse', 'bond', 'divAt', 'ring', 'dg', 'dgc', 'dgBest', 'dgw', 'dgd', 'dgTorch', 'dgPot', 'dgCharm', 'dgKing', 'cpKing', 'homeKing', 'fcKing', 'richKing', 'hl', 'hlp', 'fishRec', 'wk', 'mgDay', 'mgPaid', 'jgNext', 'dk', 'virtue', 'jail', 'wantedT', 'arrPaid', 'vRel'];
+let shiftPaid = 0; const SHIFT_FIX = Date.parse('2026-12-24T09:59:00Z');   // ↩️ shift helpers bought twice: paid back once, saved in __meta
 let nextListing = 1, botCap = 6;   // AI townsfolk still in town (counts down to 0, saved)
 async function load() {
   const rows = await store.loadAll();
@@ -3344,7 +3345,7 @@ async function load() {
   vapidKeys = PUSH.init(meta?.vapid); if (!meta?.vapid && vapidKeys) gdirty();   // 🔔 push keys live with the town data (they must survive deploys)
   if (Array.isArray(meta?.onLog)) onLog = meta.onLog; if (meta?.useLog) useLog = meta.useLog; if (meta?.rsUndo) rsUndo = meta.rsUndo;
   if (Array.isArray(meta?.plazaStatues?.top)) plazaStatues = meta.plazaStatues;
-  if (meta?.xmasPush) xmasPush = meta.xmasPush; if (meta?.gachaOn) gachaOn = 1; if (meta?.brdFirst) brdFirst = meta.brdFirst; sealN = +meta?.sealN || 0;
+  if (meta?.xmasPush) xmasPush = meta.xmasPush; if (meta?.gachaOn) gachaOn = 1; if (meta?.shiftPaid) shiftPaid = 1; if (meta?.brdFirst) brdFirst = meta.brdFirst; sealN = +meta?.sealN || 0;
   clockSw = meta?.clockSw || D.clockSwitchAt(now()); D.setClockSwitch(clockSw); if (!meta?.clockSw) gdirty();   // 🌙 the 42-minute day starts at this dawn (kept forever)
   const gap = meta?.savedAt ? Math.max(0, now() - meta.savedAt) : 0;   // how long the server was down (deploy): police cases get that time back
   for (const r of rows) if (r && r.name) { const a = hydrate(r); if (a.dogq?.until) a.dogq.until += gap;
@@ -3365,6 +3366,12 @@ async function load() {
     }
     a.houseSale = 0; a.houseRent = 0;
     byPhone.set(a.phone, a);
+  }
+  if (!shiftPaid) {   // ↩️ once for the whole town (rule: refund.js shiftBack)
+    shiftPaid = 1; gdirty(); let n = 0, sum = 0;
+    for (const a of accounts.values()) { if (!a.shift?.up || a.shift.bk || !a.login || isAdmin(a)) continue; const back = RF.shiftBack(a, SHIFT.UP, LED_T.sh, SHIFT_FIX); a.shift = { ...a.shift, bk: 1 }; a.sd = true; if (!back) continue;
+      a.money += back; ledAdd(a, back, '↩️ คืนค่าของช่วยงานกะ'); n++; sum += back; sysMail(a, `🙏 ขอโทษนะ ตอนซื้อของช่วยงานในกะ หน้าต่างยืนยันไปโผล่ข้างหลัง เลยโดนหักเงินเกิน\n\nเมืองคืนเงินให้ ${money(back)} แล้ว ส่วนของที่ได้ไปใช้ต่อได้เลย`); }
+    console.log(`[shift refund] ${n} players, ${sum} LC`);
   }
   let _mig = 0;
   for (const a of accounts.values()) {
@@ -3457,7 +3464,7 @@ function hydrate(r) {
 let saving = false;
 const recOf = a => Object.fromEntries(SAVE_KEYS.map(k => [k, a[k]]));
 function metaRec() {
-  return { login: '__meta', savedAt: now(), clockSw, gachaOn, brdFirst, sealN, rsUndo, vapid: vapidKeys, onLog, useLog, xmasPush, bugs, mods, botCap, ann: announceText, gangs: [...gangs.values()], gangsGone, dst, mayor, elect, ghosts, richWk, plazaStatues, ideas, ideaSeq, reviews, gameReviews, lotto, znDone, riftLastKey, wwDone, payOrders, paidSlips, fishRecs, fc, fcDay, tomeFirst, tomeAnn, eggCounts, auc, proj, coop, paperLogs, paperWho, paperAds, spon, nm, econLog };
+  return { login: '__meta', savedAt: now(), clockSw, gachaOn, shiftPaid, brdFirst, sealN, rsUndo, vapid: vapidKeys, onLog, useLog, xmasPush, bugs, mods, botCap, ann: announceText, gangs: [...gangs.values()], gangsGone, dst, mayor, elect, ghosts, richWk, plazaStatues, ideas, ideaSeq, reviews, gameReviews, lotto, znDone, riftLastKey, wwDone, payOrders, paidSlips, fishRecs, fc, fcDay, tomeFirst, tomeAnn, eggCounts, auc, proj, coop, paperLogs, paperWho, paperAds, spon, nm, econLog };
 }
 let loaded = false;   // nothing is ever saved until the players were read in (a failed boot must never write an empty town)
 async function save(force) {
@@ -6082,9 +6089,9 @@ function shiftAct(a, m) {
   if (m.op === 'info') return send(a, { t: 'sh', op: 'info', k, top: SHIFT.top([...accounts.values()].filter(o => !isAdmin(o)), k, weekKey()) });
   if (a.career !== car && !allJobs(a)) return toast(a, `กะนี้สำหรับ${D.CAREERS[car].name}`, '🚫', false);
   if (m.op === 'up') {   // a helper: bought in order, once
-    const c = SHIFT.upPrice(a.shift, k); if (!c) return; if (!pay(a, c)) return;
+    const c = SHIFT.upPrice(a.shift, k, m.n); if (!c || !pay(a, c)) return send(a, { t: 'sh', op: 'upno', k, n: a.shift?.up?.[k] || 0 });
     a.shift = { ...(a.shift || {}), up: { ...(a.shift?.up || {}), [k]: (a.shift?.up?.[k] || 0) + 1 } }; a.sd = true; markMe(a);
-    return send(a, { t: 'sh', op: 'up', k });
+    return send(a, { t: 'sh', op: 'up', k, n: a.shift.up[k] });
   }
   if (m.op !== 'start' || a.down) return;
   if (!shiftAt(a, car)) return toast(a, 'เข้ากะได้ที่ที่ทำงานของคุณ เดินไปหาเจ้าหน้าที่ประจำอาชีพก่อนนะ', '📍', false);
@@ -7802,6 +7809,7 @@ const ADS_CLIENT = /^ca-pub-\d{10,20}$/.test(process.env.ADSENSE_CLIENT || '') ?
 // ADSENSE_GAME=1 as well = the ads inside the game (rewarded app on the phone, full-screen between places), once H5 Games Ads is approved
 const ADS_GAME = !!ADS_CLIENT && process.env.ADSENSE_GAME === '1';
 const ADS_HEAD = ADS_CLIENT ? `<meta name="google-adsense-account" content="${ADS_CLIENT}"><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADS_CLIENT}" crossorigin="anonymous"${ADS_GAME ? ' data-ad-frequency-hint="360s"' : ''}${ADS_TEST ? ' data-adbreak-test="on"' : ''}></script>` : '';
+const ADS_PAGES = /^(index|guide|jobs|fish|people|seasons|story)\.html$/;   // pages with something to read; never on terms / privacy / refund
 const ADS = { daily: 5, gems: 2, energy: 20, gap: 40000 };   // a rewarded ad: 💎2 + energy, at most 5 a day, 40 s apart
 async function googleCheck(cred) {
   if (!GOOGLE_ID || typeof cred !== 'string' || cred.length > 4096) return null;
@@ -10379,7 +10387,7 @@ const server = http.createServer((req, res) => {
   fs.readFile(file, (err, buf) => {
     if (err) { res.writeHead(404); return res.end('not found'); }
     buf = STA.parts(file, buf, n => fs.readFileSync(path.join(path.dirname(file), n), 'utf8'));   // 🧩 game.js parts put back in place (server/static.js)
-    if (ADS_HEAD && path.basename(file) === 'index.html') buf = Buffer.from(buf.toString('utf8').replace('</head>', ADS_HEAD + '</head>'));   // AdSense code in the page head (site check)
+    if (ADS_HEAD && ADS_PAGES.test(path.basename(file))) buf = Buffer.from(buf.toString('utf8').replace('</head>', ADS_HEAD + '</head>'));   // AdSense code in the page head (site check)
     STA.entry(file, buf, f => { if (!STATIC.has(file) && STA.keep(buf, STATIC.bytes)) { STATIC.set(file, f); STATIC.bytes += buf.length + 2 * (f.gz?.length || 0); } send1(f); });   // gzip off the main thread; big files not kept in RAM (server/static.js)
   });
 });

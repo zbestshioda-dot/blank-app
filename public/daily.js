@@ -1347,8 +1347,8 @@ function bagTip(s, id) {
 }
 function bagDrag(root) {
   const boxEl = () => root.querySelector('.bagCats .bhome[data-m*="hbox"]'), over = (el, e) => { const r = el?.getBoundingClientRect(); return r && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; };
-  root.querySelectorAll('.bagSlots .bslot[data-m]').forEach(s => {
-    let id; try { const S = JSON.parse(s.dataset.m).set || {}; id = S.gsel || S.msel || S.sel; } catch { } if (!G.items[id]) return;   // 🎒 bag + 🛒 market grids
+  root.querySelectorAll('.bagSlots .bslot[data-m], .bgP button[data-m]').forEach(s => {
+    let id; try { const M = JSON.parse(s.dataset.m), S = M.set || {}; id = S.gsel || S.msel || S.sel || M.id; } catch { } if (!G.items[id]) return;   // 🎒 bag + 🛒 market grids
     let st = null;   // { x, y, held, ghost }
     s.addEventListener('touchmove', e => { if (st && (st.held || st.ghost)) e.preventDefault(); }, { passive: false });   // a hold or a drag must not scroll the grid
     s.onpointerdown = e => {

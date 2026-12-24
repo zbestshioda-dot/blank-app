@@ -28,5 +28,6 @@ assert.strictEqual(end('chef', 0, 180).pay, 0); assert.strictEqual(end('chef', 1
 let r = S.record(null, { k: 'chef', score: 200 }, 'B', '2026-12-21'); assert(r.best && r.rec.n.chef === 1 && r.rec.g.chef === 'B'); r = S.record({ ...r.rec, up: { chef: 2 } }, { k: 'chef', score: 90 }, 'C', '2026-12-28');
 assert(!r.best && r.was === 200 && r.rec.best.chef === 200 && r.rec.g.chef === 'B' && r.rec.wk.chef === 90 && r.rec.wk.w === '2026-12-28' && r.rec.up.chef === 2, 'a new week, the same best and helpers');
 assert.deepStrictEqual(S.top([{ name: 'A', shift: r.rec }, { name: 'B' }, { name: 'C', shift: { wk: { w: '2026-12-28', chef: 300 } } }], 'chef', '2026-12-28').map(x => x[0]), ['C', 'A']);
-assert.deepStrictEqual([S.upPrice(null, 'chef'), S.upPrice(r.rec, 'chef'), S.upPrice({ up: { chef: 3 } }, 'chef')], [5000, 60000, 0]);
+assert.deepStrictEqual([S.upPrice(null, 'chef', 0), S.upPrice(r.rec, 'chef', 2), S.upPrice({ up: { chef: 3 } }, 'chef', 3)], [5000, 60000, 0]);
+assert.deepStrictEqual([S.upPrice(r.rec, 'chef', 1), S.upPrice(null, 'chef', 1), S.upPrice(null, 'chef'), S.upPrice(null, 'chef', 'x')], [0, 0, 0, 0], 'tapping the same helper twice pays once');
 console.log('ok shift');
