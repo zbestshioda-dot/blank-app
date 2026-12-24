@@ -124,8 +124,8 @@ function placeBar(k) {
   $('#placeBar').classList.add('hidden'); decoBtns();   // ✓ ✕ 🔄 sit on the piece itself (user 14 Dec)
   layoutFurniture();
 }
-function endPlace() { const c0 = G.shop.furniture[fbase(placing?.k || '')]?.cat; placing = null; $('#decoTray')?.classList.add('hidden'); $('#placeBar').classList.add('hidden'); decoBtns(); placeMode(false); layoutFurniture();
-  if (decoFromPanel || decoBack && inMyHome()) { decoFromPanel = false; decoBack = false; return openPanel({ kind: 'homedeco', dtab: c0 === 'starter' ? 'bed' : c0 }); }   // every piece at home: back to the list, on the shelf it came from (user-set 25 Dec)
+function endPlace() { placing = null; $('#decoTray')?.classList.add('hidden'); $('#placeBar').classList.add('hidden'); decoBtns(); placeMode(false); layoutFurniture();
+  if (decoFromPanel || decoBack && inMyHome()) { decoFromPanel = false; decoBack = false; return openPanel({ kind: 'homedeco' }); }   // every piece at home: back to the window, on the same shelf (hdSeen) (user-set 25 Dec)
   if (decoBack) startPick(); }
 // 🏠 จัดบ้าน works only inside your own home/yard: step out (or get teleported out) and the list / the piece in hand closes at once (user 15 Dec)
 const inMyHome = () => { const m = P.get(myId), r = m && areaOf(m.x, m.y); return !!(r && (r.rk === 'house' || r.yard) && r.house === me?.house && me.house >= 0); };

@@ -303,40 +303,7 @@ function renderPanel(p) {
     }
     case 'myhome': return myHomeHtml(p);
     case 'mhparty': return mhPartyHtml(p.d);
-    case 'homedeco': {
-      if (me.house < 0) return '<h2>🛋️ จัดบ้าน</h2><div class="sub">ต้องมีบ้านของตัวเองก่อน</div>';
-      const h = wd?.houses?.[me.house]; if (!h) return '';
-      const m0 = P.get(myId), rr = m0 && areaOf(m0.x, m0.y), inHome = rr && (rr.rk === 'house' || rr.yard) && rr.house === me.house;
-      const cats = [['basic', '⭐ พื้นฐาน'], ['live', '🛋️ นั่งเล่น'], ['bed', '🛏️ นอน'], ['kitchen', '🍳 ครัว'], ['bath', '🛁 ห้องน้ำ'], ['deco', '🌿 ของแต่ง'], ['fun', '🎮 บันเทิง'], ['wall', '🧱 กั้นห้อง'], ['garden', '🌳 สวน'], ['style', '🟫 พื้น/ผนัง']];
-      const own = [...new Set(['sbed', ...(me.furniture || []), ...(me.keep || [])])].filter(k => G.shop.furniture[fbase(k)]);
-      const catOf = k => ({ starter: 'bed' })[G.shop.furniture[fbase(k)].cat] || G.shop.furniture[fbase(k)].cat || 'basic';   // the home's own bed (cat 'starter') shows under 🛏️ นอน
-      const tab = cats.some(c => c[0] === p.dtab) ? p.dtab : (cats.find(c => own.some(k => catOf(k) === c[0]))?.[0] || 'basic');
-      const tabs = `<div class="tabs ftabs">${cats.map(([k, l]) => { const n = k === 'style' ? 0 : own.filter(o => catOf(o) === k).length; return B(l + (n ? ` <i class="tcnt">${n}</i>` : ''), { fn: 'qtab', set: { dtab: k } }, tab === k ? 'primary' : ''); }).join('')}</div>`;
-      const head = `<h2>🛋️ จัดบ้าน</h2><div class="sub">${inHome ? 'แตะการ์ด → แตะพื้น → กด ✓' : '⚠️ เข้าไปในบ้านหรือสวนของคุณก่อน แล้วค่อยจัดวาง'} · พลังงานไม่ลดตอนจัด</div>
-        <div class="tabs">${B('🛋️ จัดบ้าน', { fn: 'open', kind: 'homedeco' }, 'primary')}${B('🏗️ ขยายบ้าน', { fn: 'open', kind: 'myhome' })}</div>${B('✋ แตะของในห้องเพื่อย้าย', { fn: 'decoPick' }, 'primary big', !inHome)}${tabs}`;
-      if (tab === 'style') {
-        const fl = rr?.rk === 'house' ? rr.floor || 1 : 1, cur = houseStyle({ house: me.house, floor: fl });
-        const sec = (isF, ids, defs) => ids.map(id => { const d = defs[id], on = cur[isF ? 0 : 1] === id;
-          return `<div class="look fcard ${on ? 'on' : ''}">${styleThumb(isF, id)}<small>${esc(d.name)}</small>${on ? '<span class="tag">ใช้อยู่ ✓</span>' : B('ใช้กับชั้นนี้', { t: 'hstyle', fl, [isF ? 'floor' : 'wall']: id }, 'good', rr?.rk !== 'house' || rr.house !== me.house)}</div>`; }).join('');
-        const fIds = Object.keys(G.shop.hfloors).filter(id => !G.shop.hfloors[id].price || (me.hfl || []).includes(id)), wIds = Object.keys(G.shop.hwalls).filter(id => !G.shop.hwalls[id].price || (me.hwl || []).includes(id));
-        return head + `<div class="sub">${rr?.rk === 'house' && rr.house === me.house ? `กำลังแต่ง <b>ชั้น ${fl}</b> (ไปชั้นอื่นแล้วเปิดเมนูนี้ เพื่อแต่งชั้นนั้น)` : '⚠️ เข้าไปในบ้านก่อน แล้วเลือกพื้น/ผนังให้ชั้นที่ยืนอยู่'} · ซื้อแบบใหม่ได้ที่ร้านเฟอร์นิเจอร์ แท็บ 🟫 พื้น / 🎨 ผนัง</div>
-          <div class="secT">🟫 พื้น (${fIds.length})</div><div class="looks rshop cmp">${sec(true, fIds, G.shop.hfloors)}</div><div class="secT">🎨 ผนัง (${wIds.length})</div><div class="looks rshop cmp">${sec(false, wIds, G.shop.hwalls)}</div>`;
-      }
-      // the same piece bought several times shows once, with how many you have and how many are still in storage
-      const groups = new Map(); for (const k of own) if (catOf(k) === tab) { const b = fbase(k); (groups.get(b) || groups.set(b, []).get(b)).push(k); }
-      const cards = [...groups].sort(([x], [y]) => furnGrade(G.shop.furniture[y] || {}) - furnGrade(G.shop.furniture[x] || {})).map(([b, ks]) => {
-        const f = G.shop.furniture[b], g = furnGrade(f || {}), placed = ks.filter(k => furnPos(h, k)), store = ks.filter(k => !furnPos(h, k)), n = ks.length;
-        const where = !store.length ? (n > 1 ? `วางครบ ${n} ชิ้น` : placed[0] && furnPos(h, placed[0])[0] === 9 ? 'วางในสวน' : `วางที่ชั้น ${furnPos(h, placed[0])[0]}`) : placed.length ? `วาง ${placed.length} · คลัง ${store.length}` : 'อยู่ในคลัง';
-        let btns;
-        if (f.tile) btns = B('🟫 วาง', { fn: 'place', k: nextSoil() || store[0] || ks[0] }, 'good', !store.length || !inHome) + (placed.length ? B('📦 เก็บหมด', { fn: 'soilStore' }) : '');
-        else btns = (store.length ? B('📍 วาง', { fn: 'place', k: store[0] }, 'good', !inHome) : n === 1 ? B('✋ ย้าย', { fn: 'place', k: ks[0] }, 'good', !inHome) : '')
-          + (placed.length ? B('📦 เก็บ', { t: 'hplace', k: placed[placed.length - 1], store: 1 }) : '')
-          + (f.multi && store.length ? B('♻️', { t: 'hplace', k: store[store.length - 1], del: 1 }) : '');
-        const selK = f.tile ? (nextSoil() || store[0] || ks[0]) : store[0] || (n === 1 ? ks[0] : '');
-        return `<div class="look fcard dcard graded gr${g} ${store.length ? '' : 'on'}"${selK && inHome ? ` data-sel="${esc(selK)}"` : ''}><canvas data-spr="${furnSpr(ks[0])}" data-tryfurn="${ks[0]}" width="96" height="80"></canvas>${n > 1 ? `<b class="dcnt">x${n}</b>` : ''}<small><i class="ci">${f.icon} </i>${esc(f.name)}</small><span class="rtag r${g}">${FGRADE[g]}</span><em>${where}</em><div class="col2">${btns}</div></div>`;
-      }).join('');
-      return head + `<div class="looks rshop cmp">${cards || '<div class="sub">หมวดนี้ยังไม่มีของ ซื้อได้ที่ 🛋️ ร้านเฟอร์นิเจอร์ในเมือง</div>'}</div>`;
-    }
+    case 'homedeco': return homeDecoHtml(p);   // 🛋️ decoview.js
     case 'condo': {   // 🏢 the lobby counter: rent a room by the week, pick its style
       const c = me.condo, ok = c && c.until > Date.now() + clockOff, d = ok ? Math.ceil((c.until - Date.now() - clockOff) / 864e5) : 0;
       const STY = [['min', '🤍 มินิมอลไม้ขาว'], ['pink', '🎀 พาสเทลชมพู'], ['loft', '🖤 ลอฟต์อินดัสเทรียล'], ['thai', '🪷 ไทยโมเดิร์น']];

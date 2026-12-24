@@ -16,7 +16,7 @@ function mhGrow(p) {
 }
 function myHomeHtml(p) {
   if (!me.hown) return `<h2>🏡 บ้านของฉัน</h2><div class="sub">ยังไม่มีบ้าน รับบ้านกระท่อมฟรีได้ที่คุณจิ๋ม สำนักงานอสังหาฯ</div>${B('📍 พาไปหาคุณจิ๋ม', { fn: 'guide', key: 'estate' }, 'primary big')}`;
-  return `<h2>🏡 บ้านของฉัน</h2>${inMyHome() ? `<div class="tabs">${B('🛋️ จัดบ้าน', { fn: 'open', kind: 'homedeco' })}${B('🏗️ ขยายบ้าน', { fn: 'open', kind: 'myhome' }, 'primary')}</div>` : ''}${mhGrow(p)}`;
+  return inMyHome() ? `<h2>จัดบ้าน</h2><div class="fk hd">${hdTabs('grow')}<div class="hdW">${mhGrow(p)}</div></div>` : `<h2>🏡 บ้านของฉัน</h2>${mhGrow(p)}`;
 }
 // 🎉 it grew: before → after with confetti, and what is new
 function mhPartyHtml(d) {

@@ -62,11 +62,11 @@ assert.doesNotMatch(friends, /away/);
 assert.match(friends, / 2 trees /);
 assert.match(friendsWin({}), /away/);
 assert.doesNotMatch(friendsWin({}), /-1 trees/);
-// 🏠 a piece put down at home always leads back to the จัดบ้าน window, on its own shelf (user-set 25 Dec); a gang base goes back to tapping
-for (const [mine, want] of [[true, 'bed'], [false, 'pick']]) {
+// 🏠 a piece put down at home always leads back to the จัดบ้าน window (user-set 25 Dec); a gang base goes back to tapping
+for (const [mine, want] of [[true, 'homedeco'], [false, 'pick']]) {
   let got = ''; const el = { classList: { add() {} } };
   vm.runInNewContext(`let placing = { k: 'sbed' }, decoFromPanel = false, decoBack = true;` + part('homedeco', 'function endPlace()', '// 🏠 จัดบ้าน works only') + 'endPlace()',
-    { G: { shop: { furniture: { sbed: { cat: 'starter' } } } }, fbase: id, $: () => el, decoBtns() {}, placeMode() {}, layoutFurniture() {}, inMyHome: () => mine, openPanel: o => { got = o.dtab; }, startPick: () => { got = 'pick'; } });
+    { $: () => el, decoBtns() {}, placeMode() {}, layoutFurniture() {}, inMyHome: () => mine, openPanel: o => { got = o.kind; }, startPick: () => { got = 'pick'; } });
   assert.equal(got, want);
 }
 console.log('ok   eight town endings, time slots, visible relationships, jobs, friends, goal and decorating at home');
