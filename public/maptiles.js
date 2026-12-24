@@ -110,16 +110,18 @@ let petAsked = false; const petGet = () => {
 const HALF_ATLAS = TOUCH_UI || IOS || LITE;
 fetch(`assets/atlas.json?v=${AV}f`).then(r => r.json()).then(j => {
   if (HALF_ATLAS) { j.tile /= 2; for (const k in j.sprites) j.sprites[k] = j.sprites[k].map(v => v / 2); }
-  atlas = j; const url = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + (HALF_ATLAS ? '_half' : '') + '.webp?v=' + AV, plain = () => { const im = new Image(); im.onload = () => { atlasImg = im; }; im.src = url; };
+  HDN = new Set(j.hd); atlas = j; const url = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + (HALF_ATLAS ? '_half' : '') + '.webp?v=' + AV, plain = () => { const im = new Image(); im.onload = () => { atlasImg = im; }; im.src = url; };
   if (HALF_ATLAS) plain(); else unpack(url).then(b => { atlasImg = b; }).catch(plain);   // PC: decoded once and kept (a plain image of this size was re-decoded on first use / after the browser dropped it: 100+ ms freezes)
 });
 // 📱 phones: buildings, trees, props and cars are drawn from their own full-size file (assets/bld/), loaded when near and dropped when far,
 // so they stay sharp (the half atlas made shops blurry) without the memory of the full atlas; until one arrives the half atlas stands in
-const SHARP_OK = (name, s) => s[2] * s[3] >= 250 && !name.startsWith('g_') && !name.startsWith('fl_');   // half-atlas size; tools/build_half_atlas.py exports the same set (1000+ px full size)
+// 🪑 furniture has 2.5x pictures of its own (tools/sharp_furniture.py; names in atlas.json `hd`), like the ridden vehicles below: every screen draws those
+let HDN = new Set(); const isHD = name => HDN.has(name) || RIDEN.test(name);
+const SHARP_OK = (name, s) => HDN.has(name) || s[2] * s[3] >= 250 && !name.startsWith('g_') && !name.startsWith('fl_');   // half-atlas size; tools/build_half_atlas.py exports the same set (1000+ px full size)
 const BLDI = new Map(), BLDQ = []; let bldBusy = 0, bldT = 0;   // name -> { img, ok, used } · waiting names · loads in flight · seconds tick
 // 🚗 what players ride has 3x pictures of its own (tools/sharp_vehicles.py), the fish statues too (tools/cut_fish_statues.py): used on every screen, computers too. Bump VEH_V after a new cut
 const VEH_V = 's1', RIDEN = /^(w_[a-z0-9]+_[sfb]|st_[a-z]{4,})$/;
-const sharpImg = (name, s) => (HALF_ATLAS || RIDEN.test(name)) && SHARP_OK(name, s) ? bldImg(name) : null;
+const sharpImg = (name, s) => (HALF_ATLAS || isHD(name)) && SHARP_OK(name, s) ? bldImg(name) : null;
 setInterval(() => bldT++, 1000);
 function bldPump() {
   while (bldBusy < 4 && BLDQ.length) {
@@ -134,7 +136,7 @@ function bldPump() {
       bldPump();
     };
     e.img.onload = () => (e.img.decode ? e.img.decode() : Promise.resolve()).then(() => done(1), () => done(1));   // decode before the first draw: no hitch mid-frame
-    e.img.onerror = () => done(0); const veh = RIDEN.test(e.n); e.img.src = `assets/bld/${e.n}${SNOW && !veh ? '_s' : ''}.webp?v=${veh ? VEH_V : AV}`;
+    e.img.onerror = () => done(0); const veh = RIDEN.test(e.n); e.img.src = `assets/bld/${e.n}${SNOW && !isHD(e.n) ? '_s' : ''}.webp?v=${veh ? VEH_V : AV}`;
   }
 }
 function bldImg(name) {
@@ -149,7 +151,7 @@ setInterval(() => { for (const [k, e] of BLDI) if (!e.keep && bldT - e.used > 30
 // draw atlas sprite `name` (rect s) at dx,dy,dw,dh: the sharp single file on phones once it is in, else the atlas
 function aDraw(name, s, dx, dy, dw, dh) {
   const bi = sharpImg(name, s); ctx.imageSmoothingEnabled = true;   // (some pixel-art drawers leave it off: cars came out blocky)
-  if (bi) ctx.drawImage(bi, dx, dy, dw, dh); else ctx.drawImage(atlasImg, s[0], s[1], s[2], s[3], dx, dy, dw, dh);
+  if (bi) { const q = bi.naturalWidth > dw * DPR * 1.7; if (q) ctx.imageSmoothingQuality = 'medium'; ctx.drawImage(bi, dx, dy, dw, dh); if (q) ctx.imageSmoothingQuality = 'low'; } else ctx.drawImage(atlasImg, s[0], s[1], s[2], s[3], dx, dy, dw, dh);
 }
 let TEXA = null;   // the ground/floor textures come from a small full-size sheet (sharp on phones; on every screen since 20 Dec, so new ground art only touches atlas_tex.webp: tools/ground_tex.py)
 fetch(`assets/atlas_tex.json?v=${AV}`).then(r => r.json()).then(j => { const im = new Image(); im.onload = () => { TEXA = { ...j, img: im }; clearGroundCache(); }; im.src = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + '_tex.webp?v=' + AV + 'g3'; /* g1: ground art 20 Dec, bump after tools/ground_tex.py (the big atlas keeps AV) */ }).catch(() => { });   // ❄️ the snowy atlas is baked ahead (tools/build_snow_atlas.js): building it on the phone ran iPhones out of memory

@@ -10,7 +10,7 @@ const seedOf = id => (me.inv?.['sd_' + id] || 0) + (me.fseed?.[id] || 0);
 FN.farmTags = () => { FARM_TAGS = !FARM_TAGS; try { localStorage.setItem('lt_ftags', FARM_TAGS ? '1' : '0'); } catch { } refreshPanel(true); };
 function bedCard() {   // (not farmHud: farmhud.js has that name, and one wrapper holds both)
   let el = $('#farmHud'); const n = near, h = n?.type === 'yfield' && n.tile && n.house === me?.house ? wd?.houses?.[me.house] : null;
-  if (!h || panel || placing || picking || DIGC || popRects(POP_CARDS.replace(POP_CHIPS, '')).length) { if (el) el.classList.add('hidden'); return; }   // (hoe in hand and grass ahead: digging, so the yard stays clear; a question card on the screen goes first)
+  if (!h || panel || placing || picking || DIGC || popRects(POP_MAIN).length) { if (el) el.classList.add('hidden'); return; }   // (hoe in hand and grass ahead: digging, so the yard stays clear; a question card on the screen goes first)
   if (!el) { el = document.createElement('div'); el.id = 'farmHud'; el.className = 'hidden'; document.body.appendChild(el);
     el.addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; FX.play('click'); const k = el.dataset.k, op = b.dataset.f;
       if (op === 'pick' || op === 'plant' && !b.dataset.c) return openPanel({ kind: 'yfield', st: near?.id || 'yf:' + k });

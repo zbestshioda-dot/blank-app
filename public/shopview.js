@@ -264,7 +264,7 @@ const SV_CV = new Map(), SV_IMG = new Map(); let SV_IO = null;
 function svImg(src) { let im = SV_IMG.get(src); if (!im) { im = new Image(); im.src = src; SV_IMG.set(src, im); } return im.complete && im.naturalWidth ? im : null; }
 function svSpr(n) {   // a town / furniture picture: [image, sx, sy, sw, sh, full width, full height] once it is there
   const s = atlas?.sprites?.[n]; if (!s || !atlasImg) return null; const f = HALF_ATLAS ? 2 : 1, veh = RIDEN.test(n);
-  if ((HALF_ATLAS || veh) && SHARP_OK(n, s)) { const im = svImg(`assets/bld/${n}.webp?v=${veh ? VEH_V : AV}`); return im && [im, 0, 0, im.naturalWidth, im.naturalHeight, s[2] * f, s[3] * f]; }
+  if ((HALF_ATLAS || isHD(n)) && SHARP_OK(n, s)) { const im = svImg(`assets/bld/${n}.webp?v=${veh ? VEH_V : AV}`); return im && [im, 0, 0, im.naturalWidth, im.naturalHeight, s[2] * f, s[3] * f]; }
   return [atlasImg, ...s, s[2] * f, s[3] * f];
 }
 function svCut([im, sx, sy, sw, sh, W, H], k) {   // that picture k× its own size: whole-number steps first, then smooth down (pixels stay crisp and even)

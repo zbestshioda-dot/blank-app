@@ -19016,6 +19016,19 @@ Object.assign(window.LT_EN, {
 "นักเรียน ชอบขนมกับน้ำอัดลม":"A student who loves snacks and soda",
 "เปิด 07:00–23:00 · ค่าส่งถึงตรงนี้ {}":"Open 07:00–23:00 · delivery here {0}",
 "ค่าส่งถึงตรงนี้ {} · ไม่มีไรเดอร์รับใน 10 นาที ของเข้ากระเป๋าให้เอง":"Delivery here {0} · if no rider takes it in 10 min, it goes straight to your bag",
+"แข่งตกปลา":"Fishing contest",
+"บันทึกปลาชนิดใหม่แล้ว":"New fish logged",
+"ชนิดใหม่":"New species",
+"สถิติใหม่!":"New record!",
+"เบาะแส {}/{} · {}":"Clues {0}/{1} · {2}",
+"👻 เข้าคิวเลย":"👻 Join queue",
+"🌑 รอยแยก":"🌑 Rift",
+"✨ ส่งแสง":"✨ Send light",
+"พับผ้าช่วยลดโทษ":"Fold laundry to get out sooner",
+"👻 เข้าใน {} วิ":"👻 In {0} s",
+"👻 รอเพื่อน ({}/3)":"👻 Waiting ({0}/3)",
+"🚨 ติดหมายจับ {} · {}:{}":"🚨 Wanted {0} · {1}:{2}",
+"🔒 ติดคุก {} · {}":"🔒 In jail {0} · {1}"
 });
 // 👥 phone windows (23 Dec)
 Object.assign(window.LT_EN, {
@@ -20294,5 +20307,9 @@ Object.assign(window.LT_EN, { "ตั้งฐานตรงนี้": "Build 
 "อาณาจักร":"Empire",
 "{} สำเร็จแล้ว คุณได้":"{0} done. You got",
 "จักรวรรดิ":"Grand empire",
-"ตำนานแห่งเมือง":"Legend of the town"
+"ตำนานแห่งเมือง":"Legend of the town",
+"เข้าร่วมรอบนี้ไหม? จะถูกพาออกมาในเมือง":"Join this round? You will be taken into town",
+"3 รอบ มีรางวัลเงิน อยากเล่นไหม?":"3 rounds, cash prizes. Want to play?",
+"เข้าร่วมรอบนี้ไหม? ต้องออกมานอกอาคาร":"Join this round? You must come outdoors",
+"«สาย 99 ไม่เคยถึงปลายทาง» มี 8 บท":"«Bus 99 Never Reached Its Stop», 8 chapters"
 });

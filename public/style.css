@@ -713,7 +713,7 @@ body.hasEvent #topBar{top:146px!important}
 .qgiver{display:block;font-size:11px;font-weight:700;color:var(--wood)}
 .qsay{display:block;font-size:11.5px;font-style:italic;color:var(--mut);margin-bottom:2px}
 .questPop{position:fixed;left:50%;top:22%;transform:translate(-50%,-50%) scale(.7);z-index:61;display:flex;gap:12px;align-items:center;max-width:min(420px,92vw);background:var(--paper3);border:4px solid var(--wood);border-radius:18px;padding:10px 16px;box-shadow:0 10px 30px rgba(0,0,0,.45);animation:cpIn .35s ease-out forwards;pointer-events:none}
-.questPop>div>b{display:block}.questPop span{display:block;font-size:14px;margin:2px 0}.questPop small{display:block;color:var(--mut)}
+.questPop>div>b{display:block}.questPop p{font-size:14px;margin:2px 0}.questPop small{display:block;color:var(--mut)}
 .questPop.out{opacity:0;transition:opacity .5s}
 /* dialog box: portrait + name + typing text + choices, docked at the bottom of the screen */
 #dlg{position:fixed;left:50%;transform:translateX(-50%);z-index:55;display:flex;gap:12px;align-items:flex-start;border:4px solid var(--wood);border-radius:18px;cursor:pointer;animation:dlgIn .22s ease-out}
@@ -2908,7 +2908,7 @@ html body #hud #thumbs #rideBtn{right:158px!important;bottom:10px!important;top:
 /* 📣 event banners (werewolf / zombies / culprit) sit at the very top of the screen (user-set 10 Dec) */
 #znBar,#cuBar{top:calc(env(safe-area-inset-top) + 4px)!important;bottom:auto!important;z-index:40}
 /* 🔵 quest chip: a long step name shrinks with "…", the % / time left / ✕ always stay visible (bug 10 Dec) */
-#misChip:not(.hidden){display:flex;align-items:center;gap:2px}#misChip.ck:not(.hidden){flex-wrap:wrap;justify-content:center;gap:1px 8px;max-width:min(270px,72vw)!important;border-radius:14px}#misChip .ckS{flex:1 0 100%;display:flex;flex-wrap:wrap;justify-content:center;gap:0 9px;font-size:14px;line-height:1.4}#misChip .ckS i{font-style:normal;white-space:nowrap}@media(orientation:landscape){#misChip.ck:not(.hidden){max-width:min(270px,27vw)!important}}#misChip .mcL{min-width:0;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;text-align:left}#misChip .mcT{flex:none;font-weight:700;white-space:nowrap}#misChip .chipX{flex:none;margin-left:4px}
+#misChip:not(.hidden){display:flex;align-items:center;gap:2px}#misChip.ck:not(.hidden){display:grid;grid-template-columns:auto auto;width:max-content;justify-content:center;gap:1px 8px;max-width:min(270px,72vw)!important;border-radius:14px}#misChip .ckS{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:center;gap:0 9px;font-size:14px;line-height:1.4}#misChip .ckS i{font-style:normal;white-space:nowrap}@media(orientation:landscape){#misChip.ck:not(.hidden){max-width:min(270px,27vw)!important}}#misChip .mcL{min-width:0;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;text-align:left}#misChip .mcT{flex:none;font-weight:700;white-space:nowrap}#misChip .chipX{flex:none;margin-left:4px}
 /* 💼 profile → อาชีพ tab: the job name is a button that walks you to where you apply */
 
 /* 🎨 login page = pure CSS + inline SVG (user ask 10 Dec): no photo, no video, no logo image */
@@ -5560,13 +5560,30 @@ html body .questPop.questPop{width:max-content;max-width:min(330px,76vw);box-siz
 .questPop>:first-child{flex:none}.questPop>div:last-child{min-width:0}
 html body .questPop.questPop>div>b{font-size:15px;line-height:1.3}
 html body .questPop.questPop small{font-size:14px;line-height:1.35}
-html body .questPop.questPop span{font-size:12.5px;line-height:1.35;margin:2px 0 0}
+html body .questPop.questPop p{font-size:12.5px;line-height:1.35;margin:2px 0 0}
 html body .catchPop.catchPop{width:max-content;max-width:min(270px,74vw);max-height:60dvh;padding:6px 14px 8px;border-width:4px;pointer-events:none}
 html body .catchPop.catchPop canvas{width:72px;height:48px}
-/* no room for the tall card (popFits): the fish sits beside its text, so the card stays short */
-html body .catchPop.slim{display:grid;width:min(250px,74vw);grid-template-columns:64px minmax(0,1fr);column-gap:10px;align-items:center;justify-items:start;text-align:left;max-height:none;padding:5px 10px}
-html body .catchPop.slim>:first-child{grid-row:1/span 9}
-html body .catchPop.slim small{line-height:1.3;margin:0;font-size:12.5px}html body .catchPop.slim canvas{width:60px;height:40px}html body .catchPop.slim small{grid-column:2}
+/* smaller shapes of a pop-up (data-fit): popPlace in popstage.js tries them in turn until one finds an empty place, so nothing lies on a button of a small phone */
+html body .catchPop.catchPop :is(i,s){font-style:normal;text-decoration:none}html body .catchPop.catchPop s{display:none}html body .catchPop.catchPop .cBits>span{display:block}
+html body .catchPop.catchPop[data-fit]{display:grid;width:min(276px,76vw);max-width:none;max-height:none;grid-template-columns:60px minmax(0,1fr);column-gap:10px;align-items:center;justify-items:start;text-align:left;padding:5px 10px}   /* 'low': the fish beside its text, short words */
+html body .catchPop.catchPop[data-fit]>:first-child{grid-row:1/span 9;width:60px!important;height:40px!important;object-fit:contain}
+html body .catchPop.r6.r6[data-fit=low]{width:min(290px,80vw);grid-template-columns:98px minmax(0,1fr)}html body .catchPop.r6.r6[data-fit=low]>:first-child{width:98px!important;height:86px!important}
+html body .catchPop.catchPop[data-fit] small{grid-column:2;margin:0;font-size:12.5px;line-height:1.35}html body .catchPop.catchPop[data-fit] .rtag{vertical-align:middle}
+html body .catchPop.catchPop[data-fit] i{display:none}html body .catchPop.catchPop[data-fit] s{display:inline}html body .catchPop.catchPop[data-fit] .cBits>span{display:inline-block;margin:0 7px 0 0;white-space:nowrap}
+html body .catchPop.catchPop[data-fit=flat]{width:max-content;max-width:min(312px,94vw);grid-template-columns:48px minmax(0,1fr);column-gap:8px;padding:2px 9px 3px 8px;border-width:3px}   /* a phone held sideways */
+html body .catchPop.catchPop[data-fit=flat]>:first-child{width:48px!important}html body .catchPop.catchPop[data-fit=flat] b{font-size:15px;line-height:1.35}
+html body #notices#notices[data-fit=s]{max-width:236px}html body #notices#notices[data-fit=t]{max-width:172px}
+html body #hud #callChip[data-fit=s]{max-width:142px;padding:4px 9px;border-radius:14px;font-size:12px;line-height:1.3;white-space:normal}html body .shareChip[data-fit=s] small{display:none}:is(.shareChip,#fcChip).noRoom{visibility:hidden!important}
+#fcChip i{font-style:normal}#fcChip b{font-variant-numeric:tabular-nums}#fcChip[data-fit]{padding:4px 10px;font-size:12px}#fcChip[data-fit] i,#fcChip[data-fit=t] span{display:none}
+html body #reqTop[data-fit=s]{width:236px}   /* a question over the map of a phone held sideways: beside its + and − */
+#hud #dogChip[data-fit=s]{max-width:150px;padding:4px 9px;border-radius:14px;font-size:12px;line-height:1.3;white-space:normal}
+#misChip .mcT i{font-style:normal}:is(#misChip,#dogChip){font-variant-numeric:tabular-nums}#hud #misChip[data-fit=s]{flex-wrap:wrap;justify-content:center;gap:0 4px;max-width:168px!important;border-radius:14px}#misChip[data-fit=s] .mcL{flex:1 0 100%;-webkit-line-clamp:1;text-align:center}#misChip[data-fit=s] .mcT i:first-child{display:none}   /* two lines: the job, then how far + time left */
+@media(max-width:480px){#hud #misChip:not(.ck){flex-wrap:wrap;justify-content:center;gap:0 5px;border-radius:14px;padding:3px 28px 3px 12px!important}#misChip:not(.ck) .mcL{max-width:100%;text-align:center}#misChip .mcT i:first-child{display:none}#misChip:not(.ck) .chipX{position:absolute;right:6px;top:50%;margin:-9px 0 0}}   /* (upright phones: also as soon as one line is too short, the name was cut to a syllable) */
+html body .questPop.questPop[data-fit]{gap:8px;padding:4px 14px 4px 7px;max-width:min(300px,90vw)}.questPop[data-fit]>:first-child{zoom:.8}.questPop[data-fit] p{display:none}   /* what was done + the reward; the words of thanks only where there is room */
+.starPop[data-fit]{display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;column-gap:8px;border-width:9px 13px;max-width:min(300px,90vw)}.starPop[data-fit] .spT{grid-column:1/-1;font-size:14.5px;line-height:1.25}
+.starPop[data-fit] .spS>span{font-size:21px;margin:0 1px}.starPop[data-fit] .spLC{font-size:20px}.starPop[data-fit] small{grid-column:1/-1;font-size:12px;line-height:1.3;margin:0}.starPop[data-fit=flat] small:not(.spW){display:none}.starPop[data-fit=flat]{border-width:7px 12px}
+.nbStepCard[data-fit]{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:center;min-width:200px;max-width:min(300px,90vw);padding:3px 12px 4px;border-radius:12px;text-align:left}.nbStepCard[data-fit] b{font-size:14.5px;line-height:1.35}.nbStepCard[data-fit] small{font-size:14px}.nbStepCard[data-fit] i{height:7px;margin:2px 0}
+html body .kBan[data-fit]{max-width:min(300px,80vw)}html body .kBan[data-fit] b{font-size:20px;line-height:1.25}html body .kBan[data-fit] small{font-size:13px;margin-top:0}
 html body .shareChip{padding:7px 12px;font-size:14px;max-width:min(190px,46vw);min-height:44px;animation:chipIn .25s ease-out;box-shadow:0 3px 10px rgba(0,0,0,.35)}
 html body .shareChip small{font-size:12px}
 @keyframes chipIn{from{opacity:0;transform:scale(.85)}}
@@ -5641,13 +5658,21 @@ html body.nlt:not(.farm,.hw,.royal) #panel.bagMode .bagBar #bagSort{height:100%;
   html body.nlt:not(.farm,.hw,.royal) #panel#panel.bagMode .bagDet .bdAct button{grid-column:auto;font-size:14px!important;padding:4px 2px!important}
   html body.nlt:not(.farm,.hw,.royal) #panel#panel.bagMode .bagDet .bdAct button:first-child{grid-column:1/-1}
 }
+html body #reqs[data-fit]>.revAsk.revAsk .btns{flex-wrap:nowrap}html body #reqs[data-fit]>.revAsk.revAsk .btns button{flex:1 1 0;padding:2px!important;font-size:12px!important;line-height:1.15}html body #reqs[data-fit]>.revAsk.revAsk .btns .warn{display:none}   /* the ✕ says the same */
+@media (orientation:portrait) and (max-width:480px){   /* upright and little room (the news line on top moves the right-hand buttons down): a bit narrower and lower */
+  html body #reqs[data-fit=s]:has(>.req:first-child){width:calc(76vw - 14px)!important}
+  html body #reqs[data-fit=s]>.req:first-child{padding:7px 10px!important}html body #reqs[data-fit=s]>.req>div:first-child{font-size:13px;line-height:1.3}html body #reqs[data-fit=s]>.req .btns{margin-top:6px}html body #reqs[data-fit=s]>.req .btns button{min-height:40px!important;padding:4px 6px!important;font-size:13px!important}
+}
 @media (orientation:landscape) and (max-height:520px) and (max-width:699px){html body.nlt:not(.farm,.hw,.royal):not(.x) #panel#panel#panel.bagMode > .sheet.sheet.shBag #panelBody#panelBody > h2{margin-left:4px!important;min-width:0!important}}
 html body .catchPop.catchPop canvas{max-width:100%}
-html body .catchPop.slim>canvas:first-child,html body .catchPop.slim>img:first-child{width:60px!important;height:40px!important;object-fit:contain}html body .catchPop.slim.r6{width:min(290px,80vw);max-width:none;grid-template-columns:98px minmax(0,1fr)}html body .catchPop.slim.r6>img:first-child{width:98px!important;height:86px!important}html body .catchPop.slim .rtag{vertical-align:middle}html body .catchPop.slim small>span{display:inline-block!important;white-space:nowrap;margin:0 6px 0 0;font-size:inherit}
 @media (orientation:landscape) and (max-height:520px){   /* someone asks: one low line under your feet, clear of the buttons */
   html body #reqs:has(>.req.ask:first-child){width:min(350px,55vw)!important}
   html body #reqs>.req.ask:first-child{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px 12px}
   html body #reqs>.req.ask .btns{margin:0;display:flex;gap:6px}html body #reqs>.req.ask .btns button{padding:4px 10px!important;min-width:56px}
+  /* no room for it (a phone held sideways in the browser, 280 px high): narrower and shorter */
+  html body #reqs[data-fit=w]:has(>.req:first-child){width:min(350px,55vw)!important}html body #reqs[data-fit=s]:has(>.req:first-child){width:268px!important}
+  html body #reqs[data-fit]>.req:first-child{gap:6px;padding:4px 10px!important}html body #reqs[data-fit]>.req>div:first-child{font-size:12.5px;line-height:1.3}html body #reqs[data-fit]>.req .btns button{padding:2px 6px!important;min-width:50px;min-height:38px!important;font-size:13px!important}
+  html body #reqs[data-fit]>.req.soft:not(.revAsk):first-child{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}html body #reqs[data-fit]>.req.soft .btns{margin:0}
   html body #hud #callChip{font-size:12px;padding:6px 8px;left:48.5%}
 }
 /* 🎣 fish club: sell page. Upright: sell-all, fish, the picked fish. Sideways / wide: fish left, buttons right (no scrolling to reach them) */
@@ -5913,6 +5938,11 @@ html body #payBan.dsOff .pbX{width:40px;height:40px;border:0;background:rgba(0,0
 @keyframes gcNewsIn{from{opacity:0;scale:.8}}.gcNews .gcPic{width:100%;height:80px;margin:-8px 0}.gcNews.top{grid-template-columns:94px minmax(0,1fr) auto}.gcNews .tx{min-width:0}.gcNews b{display:block;overflow:hidden;font-size:16px;line-height:1.35;text-overflow:ellipsis;white-space:nowrap}.gcNews small{display:block;font-size:14px;font-weight:600;line-height:1.35;color:#FFDA75}.gcNews.top{border-color:#FFE59A;box-shadow:0 0 0 2px #E9B949,0 0 26px rgba(255,214,120,.6)}
 html body.warm .gcNews button:not(.x):not(.tile):not(.round):not(.phApp){pointer-events:auto;min-width:76px;min-height:44px;padding:4px 12px;border:2px solid #7A4A1E;border-radius:12px;background:linear-gradient(#FFD768,#F0A52E);box-shadow:0 2px 0 #7A4A1E;color:#492D18;font-size:15px;font-weight:700;text-shadow:none;touch-action:manipulation}html body.warm .gcNews button:not(.x):not(.tile):not(.round):not(.phApp):active{transform:translateY(2px);box-shadow:none}
 @media (orientation:landscape) and (max-height:520px){.gcNews{grid-template-columns:62px minmax(0,1fr) auto;width:330px;padding:6px 8px}.gcNews.top{grid-template-columns:76px minmax(0,1fr) auto}.gcNews .gcPic{height:62px;margin:-6px 0}.gcNews b{font-size:14px}.gcNews small{font-size:13px;line-height:1.3}html body.warm .gcNews button:not(.x):not(.tile):not(.round):not(.phApp){min-width:68px;min-height:42px;font-size:14px}}
+/* less room: a slim one, then one without the picture */
+.gcNews.gcNews[data-fit]{grid-template-columns:44px minmax(0,1fr) auto;gap:6px;width:300px;padding:4px 7px 4px 6px;border-radius:14px}.gcNews.gcNews[data-fit] .gcPic{height:44px;margin:0}
+.gcNews[data-fit] b{font-size:14px;line-height:1.3}.gcNews[data-fit] small{font-size:12.5px;line-height:1.3}.gcNews[data-fit] .rtag{display:none}
+html body.warm .gcNews[data-fit] button:not(.x):not(.tile):not(.round):not(.phApp){min-width:62px;min-height:42px;padding:4px 8px;font-size:14px}
+.gcNews.gcNews[data-fit=thin]{grid-template-columns:minmax(0,1fr) auto;width:236px;padding-left:10px}.gcNews[data-fit=thin] .gcPic{display:none}
 @media (prefers-reduced-motion:reduce){#topupBtn.shine::before,.dsOk.miss,.dsTop .dsPic::before,#payBan.dsOff .pbBox::before,.gcNews{animation:none!important}}
 /* ✨ which effect shows where (public/fxplace.js): you, walking on a dark street, and a row of choices for each place that two effects want */
 .fxBox{display:grid;grid-template-columns:min(140px,31%) minmax(0,1fr);gap:12px;align-items:center;max-width:560px;margin:6px auto 12px;padding:8px 10px 8px 8px;border:2px solid #C8954A;border-radius:16px;background:#FFF8E8;color:#492D18;text-align:left}
@@ -6215,6 +6245,11 @@ html body #ngPost#ngPost .ngW:active>svg{filter:brightness(1.25)}html body #ngPo
 #ngPost.slim .ngHd .q{height:28px;font-size:14px}#ngPost.slim .ngHd .w{width:190px;height:52px;margin:-12px 0;padding-bottom:13px;font-size:14px}
 html body #ngPost#ngPost.slim .ngX{right:10px;top:-10px}html body #ngPost#ngPost.slim .ngW{width:calc(100% - 28px);margin-bottom:2px}html body #ngPost#ngPost.slim .ngW.r{margin-left:28px}
 #ngPost.slim .ngW>i{width:34px;height:34px;font-size:20px;--pxs:27px}#ngPost.slim .ngW>i img{max-width:26px;max-height:26px}#ngPost.slim .ngW>span>b{font-size:14px;-webkit-line-clamp:1}#ngPost.slim .ngW small{margin-top:0;font-size:11px}#ngPost.slim .ngW small em{padding:0 6px 1px;font-size:10.5px}
+/* a small phone: no question above the planks, ✕ in the free strip beside the first one; the small round buttons step aside while they are up */
+#ngPost.bare .ngHd{height:0;margin:0}#ngPost.bare .ngHd b{display:none}#ngPost.slim.bare .ngIn::before{top:8px}
+html body #ngPost#ngPost.slim.bare .ngX{right:-4px;top:0;z-index:2;width:36px;height:var(--ngh,40px)}html body #ngPost#ngPost.slim.bare .xl .ngX{right:auto;left:-4px}#ngPost.bare .ngX img{width:25px;height:25px}
+html body #ngPost#ngPost.slim.bare.ngGift .ngX{right:-9px;left:auto;top:-10px;width:40px;height:40px}
+html body.ngTight :is(#emoBtn,#restBtn,#rideBtn,#moreBtn,#eyeBtn){visibility:hidden!important}
 html body #ngPost#ngPost.picked .ngW:not(.on),#ngPost.picked .ngHd{opacity:0;transition:opacity .12s}html body #ngPost#ngPost.picked .ngW.on{animation:ngYes .26s ease-out both}
 #ngPost.away{transform:translate(calc(-50% + var(--fx,0px)),calc(-50% + var(--fy,0px))) scale(.12);opacity:0;transition:transform .3s cubic-bezier(.5,0,.8,.4),opacity .3s ease-in}
 @keyframes ngPole{from{transform:scaleY(0)}}@keyframes ngIn{from{transform:rotate(-7deg) scaleX(.3);opacity:0}}@keyframes ngYes{40%{transform:scale(1.05);filter:brightness(1.35)}to{transform:scale(1.02);filter:brightness(1.2)}}
@@ -7314,9 +7349,10 @@ html body #hqHud#hqHud#hqHud#hqHud .hqN{background:#f6e7c8!important;box-shadow:
 html body #hqHud#hqHud#hqHud#hqHud .hqY{background:linear-gradient(#55ab4b,#3d8c3b)!important;box-shadow:inset 0 -3px 0 #27642b!important;color:#fff!important}
 html body #hqHud#hqHud#hqHud#hqHud .hqY:disabled{background:#6b5644!important;box-shadow:none!important;color:#d9c6a5!important;opacity:1!important;filter:none!important}
 html body #hqHud#hqHud#hqHud#hqHud button:not(:disabled):active{transform:translateY(2px) scale(.98)}
-html:is([data-ui=lc],[data-ui=ln]) body #hqHud#hqHud#hqHud#hqHud{bottom:12px;left:calc(50vw - 74px)}
-html.lefty:is([data-ui=lc],[data-ui=ln]) body #hqHud#hqHud#hqHud#hqHud{left:calc(50vw + 95px)}
-html.lefty:not([data-ui=lc],[data-ui=ln],[data-ui=desk]) body #hqHud#hqHud#hqHud#hqHud{bottom:216px}
+/* where it stands: popstage.js (POP_BARS), off the buttons and off you; a phone gets it lower */
+html body #hqHud#hqHud#hqHud#hqHud[data-fit]{padding:6px 8px 7px}
+html body #hqHud#hqHud#hqHud#hqHud[data-fit] b{margin:0 4px 4px;font-size:14px;line-height:1.3}
+html body #hqHud#hqHud#hqHud#hqHud[data-fit] button{min-height:40px;font-size:14px!important}
 /* end of the gang base block */
 /* 🎬 Story scenes (public/storyscene.js + storygames.js, 23 Dec): the picture is a stage (the view glides to whoever speaks), words come on a bus ticket, a chapter opens and ends with its ticket.
    --h --s = colour of the picture's own lower edge (the dark part under it) · --n = colour of who speaks · --p1 --p2 = paper and stub of the season's ticket */
@@ -7400,6 +7436,31 @@ html body #msCut#msCut#msCut .sgDot{position:absolute;width:52px;height:52px;mar
   #msCut.tick .ssTk{gap:10px;padding-block:52px 12px}.ssTi>div{min-height:92px;padding-block:12px}.ssTi b{font-size:22px}#msCut.town .ssBar.b{height:34vh}.sgB{height:min(52vh,220px)}.g-match .sgB{grid-template-columns:repeat(8,1fr);width:min(100%,660px)}.g-pull .sgB{display:flex;gap:26px;width:min(100%,660px)}.sgArr{flex:none;width:92px;height:92px}html body #msCut#msCut#msCut .sgLR button{height:92px;padding:16px!important}.ssMa{width:min(100%,560px);padding:14px 20px 12px}.ssMb{margin-top:8px}.ssMa>em{margin-top:6px}}
 @media(prefers-reduced-motion:reduce){#msCut *{animation-duration:.01s!important;animation-delay:0s!important}.ssPg{transition:opacity .3s}.ssPg>div{animation:none}.sgDots>s>u,.sgArr u{animation-duration:inherit!important}}
 /* end of the story scenes block */
+
+/* 📣 bars that stay on for a while (the rift, a queue, jail, "new version", zombies…): popstage.js (POP_BARS) finds each an empty place off the buttons; unseen until then. On a phone they say it in few words:
+   .bL long words · .bS short words · .bT only the time, in the smallest shape (.bN: not there) */
+.bS,.bT,[data-fit] .bL,[data-fit=t] .bN{display:none!important}
+[data-fit] .bS,[data-fit=t] .bT{display:inline!important}
+:is(#updBar,#jailBar,#riftHud,#specBar,#hgWait,#hgCallB,#hqHud,#homeSocBar):is(:not([data-put]),.noRoom),#znBar.noRoom{visibility:hidden}
+:is(#updBar,#riftHud,#hgWait,#hgCallB,#homeSocBar){width:max-content;max-width:calc(100vw - 16px);box-sizing:border-box;white-space:nowrap}
+#riftHud{position:fixed;left:50%;transform:translateX(-50%);z-index:45;display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px 12px;padding:8px 12px;border:2px solid #f59e0b;border-radius:14px;background:linear-gradient(135deg,#2e1065,#4c1d95);color:#fff;font-size:13px;line-height:1.3;box-shadow:0 6px 20px rgba(0,0,0,.45)}
+#riftHud time{font-variant-numeric:tabular-nums;text-align:right}
+#riftHud u{grid-column:1/-1;display:block;height:8px;border-radius:99px;background:rgba(255,255,255,.2);overflow:hidden;text-decoration:none}
+#riftHud u i{display:block;height:100%;background:linear-gradient(90deg,#c084fc,#f59e0b);transition:width .4s}
+html body #riftHud button{min-height:36px;padding:4px 14px;margin:0;border:1px solid #a78bfa;border-radius:9px;background:#312e81;color:#fff;font:700 13px/1.2 inherit;font-family:inherit;box-shadow:none;cursor:pointer;touch-action:manipulation}
+html body #riftHud button[data-rf=hit]{border-color:#fcd34d;background:#f59e0b;color:#1e1b4b}
+#riftHud button:active{transform:scale(.94)}#riftHud button:disabled{opacity:.55}
+#riftHud.near [data-rf=go],#riftHud:not(.near) [data-rf=hit]{display:none}
+#riftHud[data-fit]{padding:5px 6px 5px 10px;gap:3px 8px;font-size:12px}
+#riftHud[data-fit=s]{grid-template-columns:auto auto auto}#riftHud[data-fit=s] u{grid-area:2/1/3/3;height:6px}#riftHud[data-fit=s] button{grid-area:1/3/3/4;padding:4px 10px;font-size:12px}
+#riftHud[data-fit=t]{padding:5px 8px}#riftHud[data-fit=t] u{height:6px}#riftHud[data-fit=t] button{grid-column:1/-1;padding:4px 8px;font-size:12px}
+#updBar[data-fit]{display:grid;grid-template-columns:auto auto;gap:4px 8px;padding:5px 8px 6px;font-size:13px;line-height:1.3;text-align:center}#updBar[data-fit] span{grid-column:1/-1}html body #updBar[data-fit] button{min-height:36px;margin:0;padding:3px 10px;font-size:13px}
+#updBar[data-fit=t]{grid-template-columns:auto}
+#jailBar[data-fit]{width:max-content;max-width:calc(100vw - 16px);white-space:nowrap}#jailBar.wd[data-fit]{padding:5px 12px}
+#jailBar[data-fit] small{display:block;font-size:11px;font-weight:600;opacity:.85}
+#jailBar[data-fit=t]{grid-template-columns:auto;gap:4px}#jailBar[data-fit=t] button{grid-area:auto;width:100%}
+#homeSocBar[data-fit=t]{flex-direction:column}
+@media (orientation:landscape) and (max-height:480px){#znBar[data-fit]:not(.warn),html body #cuBar#cuBar[data-fit]{padding:2px 8px 2px 5px;gap:5px}}
 /* 🗂️ Sixteen windows (24 Dec, user ask "แต่งให้ครบ 16 หน้า"): letters, gang, pets, wardrobe, jobs, ranks, lottery, bank, money, auction, homes, bus tickets, invite, news, settings, bug report. They use the paper, tabs and buttons of the Townsfolk / Phone windows blocks; each has one thing of its own */
 /* ✉️ envelopes */
 .mlH{display:flex;align-items:center;gap:13px;padding:13px 16px 14px;background:repeating-linear-gradient(#0000 0 37px,#5a34162e 37px 39px),linear-gradient(#b9814a,#a06a37);box-shadow:inset 0 -4px 0 #7c4b24;color:#fff6e0}.mlH img{flex:none;width:58px;height:58px;border-radius:15px}.mlH b{display:block;font-size:17.5px;font-weight:700;line-height:1.3;text-shadow:0 1px 2px #5a341699}.mlH small{display:block;font-size:13px;color:#ffecc7}

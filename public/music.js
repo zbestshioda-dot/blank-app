@@ -174,15 +174,17 @@ const PORTRAIT_MQ = matchMedia('(max-width:600px) and (orientation:portrait)');
 // left column (status card, quest box, nav/chat/mail): they used to sit at 34% height, on top of the quest list
 function placeNotices() {
   const box = $('#notices'); if (!box) return;
-  if (!box.children.length || !P.get(myId)) return;
-  if (['pnOn', 'mapOn', 'dlgOn2', 'mgOn', 'fcOn'].some(c => document.body.classList.contains(c))) { for (const k of ['left', 'top', 'right', 'bottom']) box.style.removeProperty(k); const q = mapOpen() && $('#mapQ')?.getBoundingClientRect(); if (q?.height) box.style.setProperty('top', Math.round(q.bottom + 10) + 'px', 'important');
-    else if (document.body.classList.contains('pnOn')) {   // a window is open: just above it when there is room, else at least off its ✕ (user-set 23 Dec: never in the way)
-      const w = $('#panel .sheet')?.getBoundingClientRect(), x = $('#panelX')?.getBoundingClientRect(), b = box.getBoundingClientRect(), y = w ? w.top - b.height - 8 : 0;
-      if (y >= 6) box.style.setProperty('top', Math.round(y) + 'px', 'important');
-      else if (x?.height && b.top < x.bottom + 4 && b.bottom > x.top - 4 && b.right > x.left - 6) box.style.setProperty('top', Math.round(x.bottom + 8) + 'px', 'important');
-    } return; }
-  const s = popSelf(true), fit = w => { box.style.maxWidth = w; return popPlace(box, innerWidth / 2, (s ? s.bottom : innerHeight / 2 + 60) + 12 + box.offsetHeight / 2, { top: true, way: true }); };
-  fit('') || fit('240px') || fit('196px') || fit('');   // just under your feet, or the nearest empty place (windows / talks / mini-games: CSS puts it on their edge)
+  if (!box.children.length || !P.get(myId)) return void (box._box = null);
+  const on = c => document.body.classList.contains(c), clr = () => { for (const k of ['left', 'top', 'right', 'bottom']) box.style.removeProperty(k); };
+  if (['pnOn', 'mapOn', 'dlgOn2', 'mgOn', 'fcOn'].some(on)) { box._box = null;   // talks / mini-games: CSS puts it on their edge
+    clr(); popShape(box, ''); const map = mapOpen(), w = (map ? $('#mapView') : on('pnOn') ? $('#panel .sheet') : null)?.getBoundingClientRect(); if (!w?.height) return;
+    const y = w.top - box.offsetHeight - 8; if (y >= 6) return void box.style.setProperty('top', Math.round(y) + 'px', 'important');   // a window is open: just above it when there is room (user-set 23 Dec: never in the way)
+    const { q } = popPlace(box, innerWidth / 2, h => Math.max(w.top, 0) + 12 + h / 2, { top: true, till: innerHeight * (innerHeight < 480 ? 1 : .62), over: map ? '#mapView button,#mapView input' : '#panel button,#panel input,#panel select,#panel textarea,#panelX', shapes: ['', 's', 't'] }); box._box = null; if (q === 3) return;   // a tall one: on its title or in a gap, off every button of it
+    clr(); popShape(box, ''); const x = $('#panelX')?.getBoundingClientRect(), b = box.getBoundingClientRect(); if (x?.height && b.top < x.bottom + 4 && b.bottom > x.top - 4 && b.right > x.left - 6) box.style.setProperty('top', Math.round(x.bottom + 8) + 'px', 'important'); return;   // buttons everywhere: at least off its close button
+  }
+  const s = popSelf(true), old = box._box && [...box.children].find(e => e._y !== undefined), stay = old ? box._box.top + old._y - old.offsetTop * (box.currentCSSZoom || 1) : undefined;   // the one you are reading stays where it is when another comes or goes
+  const r = popPlace(box, innerWidth / 2, h => (s ? s.bottom : innerHeight / 2 + 60) + 12 + h / 2, { top: true, way: true, stay, push: '.shareChip,#fcChip' + ($('#notices>.notice:not(.routine)') ? ',.gf' : ''), shapes: ['', 's', 't'] });   // just under your feet, or the nearest empty place, narrower if need be (windows / talks / mini-games: CSS puts it on their edge). → how it fits, see noticeRoom
+  for (const e of box.children) e._y = e.offsetTop * (box.currentCSSZoom || 1); return r;
 }
 addEventListener('resize', () => { try { placeNotices(); } catch { } });
 // 📐 left column (status card + quest + story, then ✉️ / chat under it): measured on screen (works with the --uiz zoom), and kept
@@ -206,9 +208,10 @@ const placeLog = () => { const cd = $('#card'), db = $('#docBack'), ev = $('#eve
     if (side) { feed.style.left = Math.round(sr.lefty ? sr.right + 6 : sr.left + sr.width * 1.26 + 6) + 'px'; feed.style.top = Math.round(Math.min(sr.bottom, innerHeight - 4) - Math.max(MAIL, $('#mailFab')?.getBoundingClientRect().height || 0)) + 'px'; } /* beside the walk stick, just outside its touch circle (1.8 × reach) */ else { feed.style.removeProperty('left'); if (sr) top = Math.max(cr.bottom + 1, Math.min(top, sr.top - feed.getBoundingClientRect().height)); feed.style.top = Math.round(top) + 'px'; } }   // (a few px short of room: closer to the card, not onto the stick)
   document.body.style.setProperty('--cardW', Math.round(cr.right) + 'px'); const tr = $('#topRight'); if (tr) { const r = tr.getBoundingClientRect(); document.body.style.setProperty('--miniW', Math.round(r.width) + 'px'); document.body.style.setProperty('--trBot', Math.round(r.bottom + 8) + 'px'); } };
 addEventListener('resize', () => placeLog());
-let plQ = 0; function placeLogSoon() { if (!plQ) plQ = requestAnimationFrame(() => { plQ = 0; try { placeLog(); placeNotices(); } catch { } }); }
+let plQ = 0, plM; function placeLogSoon(moved) { plM ||= moved; if (!plQ) plQ = requestAnimationFrame(() => { const f = $('#feed').style, was = f.top + f.left, m = plM; plQ = 0; plM = null; try { placeLog(); if (STG.cur) stgTick(); if (m || was !== f.top + f.left || $('#notices').firstChild) $('#reqs').firstChild ? reqSync() : popMoved(); } catch { } }); }   // (the buttons moved: a card, a question or a notice that stands there now steps aside in the same moment)
 { const ask = placeLogSoon;   // card grew/shrank (quest text, fold) or the screen changed: re-place once per frame at most
-  const layoutObserver = new ResizeObserver(ask); layoutObserver.observe($('#card')); layoutObserver.observe($('#topRight')); addEventListener('uifit', () => { untight(); placeLog.full = 0; ask(); }); }
+  const layoutObserver = new ResizeObserver(ask); for (const e of document.querySelectorAll('#card,#topRight,#feed,#cbOpen,#chatBox,#thumbs button')) layoutObserver.observe(e);   // (or the chat opened, its count grew, a button came)
+  addEventListener('uifit', () => { untight(); placeLog.full = 0; ask(); }); }
 const setCard = mini => { $('#card').classList.toggle('mini', mini); placeLog(); try { localStorage.setItem('lt_card', mini ? '1' : '0'); } catch { } };
 $('#qBox .qHead').addEventListener('click', e => { if (e.target.closest('#cardToggle') || !$('#qBox').classList.contains('nb') && !$('#card').classList.contains('tight')) return; FX.play('click'); $('#qBox').classList.toggle('all'); });   // phones: the starter list shows only the current step; tap the title for all
 $('#cardToggle').onclick = e => { e.stopPropagation(); FX.play('click'); setCard(!$('#card').classList.contains('mini')); };
@@ -225,6 +228,7 @@ document.querySelectorAll('[data-bar]').forEach(b => b.onclick = e => { e.stopPr
 function paintNav() {
   const b = $('#navX');
   if (!guide || guide.alms) { b.classList.add('hidden'); return; }   // 🙏 the alms round has its own chip
+  if (b.classList.contains('hidden')) setTimeout(popMoved, 80);   // (once it floats over your head) nothing stays on it
   b.classList.remove('hidden'); b.textContent = `✖ ยกเลิกนำทาง${guide.label ? ': ' + guide.label : ''}`;
 }
 // office runners: after an envelope is delivered, one tap walks you back to the office front desk for the next one

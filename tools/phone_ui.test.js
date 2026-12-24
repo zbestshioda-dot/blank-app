@@ -108,7 +108,7 @@ const notices = [], timers = [], gains = [];
 const context = {
   gainSay() {}, isGain: m => /ได้ \d+ LC/.test(m), gainText: m => gains.push(m), stgBlocked: () => !!(context.panel || context.phoneOrigin),   // 🎁 public/gainfeed.js
   phoneOrigin: true, tr: s => s, esc: s => s, nbQuiet: () => false,
-  performance: { now: () => 10000 }, placeNotices() {}, document: { createElement: () => ({
+  performance: { now: () => 10000 }, popMoved() {}, document: { createElement: () => ({
     style: {}, classList: { add() {} }, remove() {}
   }) },
   $: () => ({ children: [], prepend: d => notices.push(d) }),

@@ -44,18 +44,18 @@ console.log('Daily fishing, rewards, streak, rollover and legacy saves passed');
 const source = require('node:fs').readFileSync(__dirname + '/../public/daily.js', 'utf8');
 const card = source.match(/function catchPop\([\s\S]*?\n}/)[0];
 const vm = require('node:vm');
-const cards = [], chips = [];
+const cards = []; let shapes;
 let first = true;
 const actions = { before: card => cards.push(card) };
 const ctx = {
   G: { items: { bass: { name: 'Bass', base: 50, rar: 2 } }, ach: [{ id: 'fish', title: 'Angler', nt: true, g: 2 }] },
   window: { LT_LANG: 'en' }, $: sel => sel === '.nbFishPop .nbCatchNotes' && first ? actions : null,
   document: {
-    createElement: () => ({ lines: [], classList: { toggle() {} }, set innerHTML(_) { this.lines.length = 0; }, setAttribute() {}, insertAdjacentHTML() {}, appendChild(el) { this.lines.push(el.textContent); this.lastChild = el; }, append(el) { chips.push(el.textContent); } }),
+    createElement: () => ({ lines: [], classList: { toggle() {} }, set innerHTML(_) { this.lines.length = 0; }, setAttribute() {}, insertAdjacentHTML(_, h) { this.html = h; this.lines.push(h.replace(/<[^>]+>/g, ' ')); }, appendChild(el) { this.lines.push(el.textContent); this.lastChild = el; } }),
     body: { appendChild(card) { cards.push(card); } }
   },
   tr: String, esc: String, money: n => n + ' LC', itemIco: () => '', fishBig: () => '', rarTag: () => '',
-  bindSpr() {}, setTimeout() {}, FX: { play() {} }, stage: card => cards.push(card)
+  bindSpr() {}, setTimeout() {}, FX: { play() {} }, innerHeight: 800, stage: (card, ms, o) => { cards.push(card); shapes = o.shapes; }
 };
 vm.runInNewContext(card, ctx);
 function render(lang, daily) {
@@ -86,7 +86,8 @@ assert.match(cards[1].className, /catchPop/);
 assert.match(cards[1].lines.join(' '), /Personal best.*Town record/);
 assert.doesNotMatch(cards[1].lines.join(' '), /Angler|250 LC/);
 ctx.catchPop({ item: 'bass', kg: 1.5, clubPrice: 23, first: true, pb: true, daily: { p: 1, n: 4 }, note: ' · Town record' });
-cards[2]._slim();   // no empty place for the tall card (popstage.js asks for the short one): record / new kind / daily become short chips on one line, nothing is lost
-assert.match(cards[2].lines.join(' '), /1.50 kg · ~23 LC.*Town record/);
-assert.deepEqual(chips, ['📖 New!', '🏅 Personal best!', '🎣 Daily 1/4']);
+// no empty place for the tall card (popstage.js tries the lower shapes): new kind / record / daily with short words on one line (<i> long <s> short, style.css), nothing is lost
+assert.match(cards[2].lines.join(' '), /1.50 kg.*23 LC.*Town record/);
+assert.match(cards[2].html, /📖 <i>Added to fish collection<\/i><s>New!<\/s>.*🏅 Personal best!.*🎣 <i>Daily 1\/4<\/i><s>1\/4<\/s>/);
+assert.deepEqual([...shapes], ['', 'low', 'flat']); ctx.innerHeight = 560; ctx.catchPop({ item: 'bass', kg: 1.5 }); assert.deepEqual([...shapes], ['low', 'flat']);
 console.log('ok   first catch shares one card, no duplicate daily payout, later records stay separate');

@@ -107,16 +107,17 @@ function jailBar() {
     if (e && !e.classList.contains('wd')) { e.remove(); e = null; }
     if (!e) { e = document.createElement('div'); e.id = 'jailBar'; e.className = 'wd'; e.innerHTML = '<b></b>'; document.body.appendChild(e); }
     const sec = Math.max(0, Math.ceil(((me.wantedAt || 0) - Date.now()) / 1000));
-    e.querySelector('b').textContent = me.wLock ? `🚨 ติดหมายจับ ${'⭐'.repeat(me.wanted)} · 👑 โหมด God กันโดนจับอยู่ (ปิดใน God เพื่อทดสอบ)` : `🚨 ติดหมายจับ ${'⭐'.repeat(me.wanted)} · ตำรวจหรือสายตรวจจะจับใน ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
-    return;
+    const st = '⭐'.repeat(me.wanted), ss = String(sec % 60).padStart(2, '0');
+    e.querySelector('b').innerHTML = me.wLock ? `<span class="bL">🚨 ติดหมายจับ ${st} · 👑 โหมด God กันโดนจับอยู่ (ปิดใน God เพื่อทดสอบ)</span><span class="bS">🚨 ${st} · 👑 God</span>` : `<span class="bL">🚨 ติดหมายจับ ${st} · ตำรวจหรือสายตรวจจะจับใน ${Math.floor(sec / 60)}:${ss}</span><span class="bS">🚨 ติดหมายจับ ${st} · ${Math.floor(sec / 60)}:${ss}</span>`;
+    if (!e._put) popMoved(); return;
   }
   if (e && e.classList.contains('wd')) { e.remove(); e = null; }
   if (!j) { if (e) e.remove(); return; }
   if (!e) { e = document.createElement('div'); e.id = 'jailBar'; e.innerHTML = '<b></b><s><u></u></s><button type="button">💸 ประกันตัว</button>'; document.body.appendChild(e); e.querySelector('button').onclick = () => send({ t: 'bail' }); }
   const tot = j.s * 120e3, left = Math.max(0, j.until - (Date.now() + clockOff));
-  e.querySelector('b').textContent = `🔒 ติดคุก ${'⭐'.repeat(j.s)} · พ้นโทษใน ${jailLeft()} · เดินไปพับผ้าลดโทษ`;
+  e.querySelector('b').innerHTML = `<span class="bL">🔒 ติดคุก ${'⭐'.repeat(j.s)} · พ้นโทษใน ${jailLeft()} · เดินไปพับผ้าลดโทษ</span><span class="bS">🔒 ติดคุก ${'⭐'.repeat(j.s)} · ${jailLeft()}<small>พับผ้าช่วยลดโทษ</small></span>`;
   e.querySelector('u').style.width = (100 - left / tot * 100).toFixed(1) + '%';
-  e.querySelector('button').textContent = `💸 ประกันตัว ${money(j.bail)}`;
+  e.querySelector('button').textContent = `💸 ประกันตัว ${money(j.bail)}`; if (!e._put) popMoved();
 }
 setInterval(() => { if (me?.jail || me?.wanted || $('#jailBar')) jailBar(); }, 1000);
 function jailList() {
