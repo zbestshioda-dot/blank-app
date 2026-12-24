@@ -46,17 +46,23 @@ const holdSet = (k, h = 0) => { heldTool = k; heldHead = k && h ? 1 : 0; try { l
 FN.holdTool = m => { const h = m.head ? 1 : 0, on = heldTool !== m.item || heldHead !== h, it = G.items[m.item]; holdSet(on ? m.item : '', h); send({ t: 'hold', item: on ? m.item : '', head: h }); closePanel(); toast(on ? (it?.hold ? tr(`ถือ${it?.name || ''}แล้ว · กดปุ่มใหญ่เพื่อใช้`) : h ? tr(`ทูน${it?.name || ''}ไว้บนหัวแล้ว · ทุกคนเห็น`) : tr(`ถือ${it?.name || ''}แล้ว · ทุกคนเห็นของในมือ`)) : tr('เก็บเข้ากระเป๋าแล้ว'), it?.icon || (h ? '🙌' : '✋')); };
 let heldSyncT = 0;   // ✋ the server forgets the hand on reconnect: tell it again (what's in the hand is kept on this device)
 setInterval(() => { const mp = typeof P !== 'undefined' && P.get(myId); if (!mp || !me) return; if (heldTool && !(me.inv?.[heldTool] > 0)) holdSet(''); if (((mp.hd || '') !== heldTool || (mp.hh || 0) !== (heldTool ? heldHead : 0)) && performance.now() - heldSyncT > 4000) { heldSyncT = performance.now(); send({ t: 'hold', item: heldTool, head: heldHead }); } }, 1500);
-let DIGC = null;
+let DIGC = null, WATC = null;
+// 🚿 the thirsty cell the can waters: the one in front of you, else the one under your feet
+function waterCell() {
+  const A = drawArea, m = P.get(myId), h = A?.yard && A.house === me?.house && wd?.houses?.[A.house]; if (!h || !m || panel || placing || picking) return null;
+  const v = DIG_DIR[m.view] || DIG_DIR.down, x0 = Math.floor(m.x - A.x), y0 = Math.floor(m.y - A.y), now = Date.now() + clockOff; let under = null;
+  for (const [k, c] of Object.entries(h[10] || {})) { if (c?.[2] !== 0 || c[1] <= now || !G.shop.furniture[fbase(k)]?.tile) continue; const q = furnPos(h, k); if (!q || q[0] !== 9) continue;
+    const cx = Math.floor(q[1]), cy = Math.round(q[2]) - 1, r = { k, x: A.x + cx, y: A.y + cy }; if (cx === x0 + v[0] && cy === y0 + v[1]) return r; if (cx === x0 && cy === y0) under = r; }
+  return under;
+}
 function heldAct() {
+  WATC = null;
   if (heldTool && !(me?.inv?.[heldTool] > 0)) holdSet('');
   if (heldTool === 'hoe') { if (!FARMT.hoe_down) ['down', 'up', 'left', 'right'].forEach(d => ftImg('hoe_' + d));   // 🪓 load the hoe art once a hoe is in hand
-    DIGC = digCell(); return DIGC && { ico: '⛏️', lbl: 'ขุดดิน', run: () => { if (!digBusy()) send({ t: 'yfarm', op: 'dig', dir: P.get(myId)?.view || 'down' }); } }; }
+    const c = DIGC = digCell(); return c && { ico: '⛏️', lbl: 'ขุดดิน', run: () => { if (digBusy()) return; if (me.energy >= 5) toolGo(0, c); send({ t: 'yfarm', op: 'dig', dir: P.get(myId)?.view || 'down' }); } }; }
   DIGC = null;
   if (heldTool === 'wcan' && !FARMT.can_down) ['down', 'up', 'left', 'right'].forEach(d => ftImg('can_' + d)), [0, 1, 2, 3].forEach(i => ftImg('can_pour_' + i));   // 🚿 load the can art once in hand
-  if (heldTool === 'wcan' && near?.type === 'yfield' && near.tile && near.house === me?.house) {
-    const pl = wd?.houses?.[me.house]?.[10]?.[near.k];
-    if (pl && pl[2] === 0 && pl[1] > Date.now() + clockOff) return { ico: '🚿', lbl: 'รดน้ำ', run: () => send({ t: 'yfarm', k: near.k, op: 'water' }) };
-  }
+  if (heldTool === 'wcan' && (WATC = waterCell())) { const c = WATC; return { ico: '🚿', lbl: 'รดน้ำ', run: () => { if (digBusy()) return; if (me.energy >= 5) toolGo(1, c); send({ t: 'yfarm', k: c.k, op: 'water' }); } }; }
   return null;
 }
 setInterval(() => { try { if (G && me) heldAct(); } catch (e) { } }, 200);
@@ -86,9 +92,9 @@ function drawHarvestFx(X, Y) {
   }
   ctx.restore();
 }
-function drawDigCell(X, Y, t) {   // the cell the hoe will hit: a soft pulsing dashed square
-  if (!DIGC) return; const x = DIGC.x * TS + X, y = DIGC.y * TS + Y;
-  ctx.save(); ctx.strokeStyle = `rgba(255,214,110,${.55 + Math.sin(t / 220) * .25})`; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); ctx.lineDashOffset = -t / 60;
+function drawDigCell(X, Y, t) {   // the cell the hoe will hit (yellow) or the can will water (blue): a soft pulsing dashed square
+  const C = DIGC || WATC; if (!C || digBusy()) return; const x = C.x * TS + X, y = C.y * TS + Y;
+  ctx.save(); ctx.strokeStyle = `rgba(${DIGC ? '255,214,110' : '150,220,255'},${.55 + Math.sin(t / 220) * .25})`; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); ctx.lineDashOffset = -t / 60;
   ctx.strokeRect(Math.round(x) + 1.5, Math.round(y) + 1.5, Math.ceil(TS) - 3, Math.ceil(TS) - 3); ctx.restore();
 }
 function soilBedOf(h, k) {

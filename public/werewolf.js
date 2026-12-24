@@ -642,7 +642,7 @@ function drawPlayer(p, X, Y, t) {
   p.walk = (p.walk || 0) + (moving ? (p.id === myId && running ? .34 : .2) * FDT * 60 : 0);
   const glide = winged && !p.fl && !p.veh && !pose; p._wl = glide ? (p._wl || 0) + ((moving ? 1 : 0) - (p._wl || 0)) * Math.min(1, FDT * 7) : 0;   // 🕊️ wings: the walk turns into a glide just over the ground (public/wings.js)
   if (p._w0 === 0 && winged) wingOpen(p, t); p._w0 = winged ? 1 : 0;
-  const frame = moving && p._wl < .5 ? Math.floor(p.walk / 1.4) % 4 : 0, bob = 0;   // the step frames already move; an extra bounce made the sprite shake
+  const frame = moving && p._wl < .5 ? Math.floor(p.walk / 1.4) % 4 : digStep(p), bob = 0;   // the step frames already move; an extra bounce made the sprite shake
   const view = dir === 'down' ? 'front' : dir === 'up' ? 'back' : 'side';
   const k = TS * 1.55 / CH_REF * (p.small || 1), H = CH_REF * k;
   let px = px0, py = py0;

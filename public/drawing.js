@@ -492,9 +492,9 @@ function cropTags() {
 // 🟫 hoed soil from assets/soil.webp (row 0 dry, row 1 wet; 16 joins = soilSprite's y_soil<i>); wet fades in over 0.6 s after watering
 const SOIL_IMG = new Image(); SOIL_IMG.src = 'assets/soil.webp?v=1'; const SOIL_WET = new Map();
 function drawSoil(e, X, Y) {
-  if (!SOIL_IMG.naturalWidth) return false;
+  if (!SOIL_IMG.naturalWidth) return false; if (digSoon(Math.floor(e[1]), Math.round(e[2]) - 1)) return true;
   const i = +e[0].slice(6) || 0, x = Math.round((e[1] - .5) * TS + X), y = Math.round((e[2] - 1) * TS + Y), s = Math.ceil(TS);
-  const pl = wd?.houses?.[e[4].house]?.[10]?.[e[4].k], wet = !!pl && pl[2] !== 0 && pl[1] > Date.now() + clockOff, now = performance.now();
+  const pl = wd?.houses?.[e[4].house]?.[10]?.[e[4].k], now = performance.now(), fw = FTOOL.get(myId), wet = !!pl && pl[2] !== 0 && pl[1] > Date.now() + clockOff && !(fw?.[0] === 1 && fw[2]?.k === e[4].k && now - fw[1] < DIG_CFG.can.hit * 1100);   // (my own pour: wet when the water lands)
   let w = SOIL_WET.get(e[4].k); if (!w || w[0] !== wet) SOIL_WET.set(e[4].k, w = [wet, w ? now : 0]);
   const a = Math.min(1, (now - w[1]) / 600), wa = wet ? a : 1 - a;
   ctx.drawImage(SOIL_IMG, i * 64, 0, 64, 64, x, y, s, s);
@@ -553,8 +553,8 @@ function drawSoilCrop(e, X, Y, t) {
 const FTOOL = new Map(), FTOOL_IMG = new Image(); FTOOL_IMG.src = 'assets/ftools.webp?v=1';
 function drawFTool(p, px, py, H, dir) {
   const f = FTOOL.get(p.id), u = f ? (performance.now() - f[1]) / 1100 : 2;
-  if (f && f[0] === 0 && u <= 1) { if (dir !== 'up') digHoe(p, px, py, H, dir); return; }   // ⛏️ the hoe swing lives in digfx.js (facing up it is drawn behind the body)
-  if (f && f[0] === 1 && u <= 1 && canDraw(px, py, dir, u)) return canDrops(px, py, H, dir, u);   // 🚿 the can art pours (the drops still fall)
+  if (f && f[0] === 0 && digPhase(p)) { if (dir !== 'up') digHoe(p, px, py, H, dir); return; }   // ⛏️ the hoe swing lives in digfx.js (facing up it is drawn behind the body)
+  if (f && f[0] === 1 && u <= 1 && canDraw(px, py, dir, u)) { if (dir !== 'up') canSplash(p, px, py, dir); return; }   // 🚿 the can art pours, the splash lands on the cell in front (facing up: drawn behind the body, digPre)
   if (u > 1 || f[0] === 0) { const hk = p.id === myId && heldTool ? { hoe: 0, wcan: 1 }[heldTool] : undefined; if (hk === undefined) return;   // ✋ resting in the hand
     if (hk === 1 ? canDraw(px, py, dir, null) : hoeRest(px, py, H, dir)) return;   // 🪓🚿 the tool art
     if (!FTOOL_IMG.naturalWidth) return;

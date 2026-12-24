@@ -1,0 +1,19 @@
+'use strict';
+// 🚿⛏️ node tools/farmtool.test.js: which cell the can waters, one press = one swing, the server's echo never plays it twice
+const assert = require('assert'), fs = require('fs'), path = require('path'), vm = require('vm');
+const src = f => fs.readFileSync(path.join(__dirname, '../public', f), 'utf8'), g = src('garden.js'), cut = (s, a, b) => s.slice(s.indexOf(a), s.indexOf(b, s.indexOf(a)));
+let T = 5000; const me = { x: 104.5, y: 56.6, view: 'left' };
+const c = vm.createContext({ performance: { now: () => T }, Date: { now: () => 1e6 }, clockOff: 0, myId: 1, me: { house: 3 }, P: new Map([[1, me]]), FTOOL: new Map(), drawArea: { yard: 1, house: 3, x: 100, y: 50 }, panel: null, placing: null, picking: null, Image: function () { }, FX: {}, navigator: {},
+  fbase: k => k.split('#')[0], G: { shop: { furniture: { gsoil: { tile: 1 }, gfield: {} } } }, furnPos: (h, k) => h.pos[k], wd: { houses: [] } });
+c.wd.houses[3] = { 10: { 'gsoil#1': ['carrot', 2e6, 0], 'gsoil#2': ['carrot', 2e6, 0], 'gsoil#3': ['carrot', 2e6, 1], 'gsoil#4': ['carrot', 5e5, 0], 'gfield#1': ['carrot', 2e6, 0] }, pos: { 'gsoil#1': [9, 3.5, 7], 'gsoil#2': [9, 4.5, 7], 'gsoil#3': [9, 5.5, 7], 'gsoil#4': [9, 4.5, 8], 'gfield#1': [9, 4.5, 6] } };
+vm.runInContext(src('digfx.js') + cut(g, 'function waterCell()', 'function heldAct()') + ';this.X = { waterCell, toolGo, toolEcho, digBusy, digPhase, digSoon, DIG_CFG, DIG_MS };', c);
+const X = c.X, at = v => { me.view = v; return X.waterCell()?.k; };
+assert.strictEqual(at('left'), 'gsoil#1', 'the cell in front');
+assert.strictEqual(at('right'), 'gsoil#2', 'front is wet already: the one under the feet');
+assert.strictEqual(at('down'), 'gsoil#2', 'ripe in front needs no water'); assert.strictEqual(at('up'), 'gsoil#2', 'the big old bed has its own card');
+assert(!X.digBusy()); X.toolGo(0, { x: 103, y: 56 }); assert(X.digBusy()); assert(X.toolEcho({ id: 1, k: 0 }) && !X.toolEcho({ id: 2, k: 0 }) && !X.toolEcho({ id: 1, k: 1 }), 'only the echo of my own swing is skipped');
+assert(X.digSoon(103, 56) && !X.digSoon(104, 56)); T += X.DIG_CFG.wind + 40; assert(!X.digSoon(103, 56), 'the soil shows when the blade is down'); assert.strictEqual(X.digPhase(me.id ? me : { id: 1 }).ph, 'impact');
+T += X.DIG_MS; assert(!X.digBusy()); assert(X.DIG_MS <= 650, 'a swing never holds you long');
+X.toolGo(1, X.waterCell()); assert(X.digBusy()); T += X.DIG_CFG.can.busy + 1; assert(!X.digBusy()); assert(X.DIG_CFG.can.hit * 1100 < X.DIG_CFG.can.busy, 'you see the water land');
+c.FTOOL.set(1, [1, T]); assert(!X.digBusy(), 'watering a whole bed from its card does not hold you');
+console.log('ok farm tools');

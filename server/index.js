@@ -640,6 +640,7 @@ function soilFarm(a, k, m) {
     if (!spend(a, FARM.waterCost(dry.length))) return;   // 🚿 the can in the hand: one cell; the bed card (all): every dry cell of the bed
     for (const o of dry) waterCrop(a.ycrops[o], t);
     markMe(a); wdAt = 0; ftool(a, 1);
+    if (dry.length === 1 && a._wtold) return; a._wtold = 1;   // 🚿 cell after cell: the splash and the wet soil say it, the words only the first time
     return toast(a, dry.length > 1 ? `รดน้ำแล้ว ${dry.length} ช่อง โตเร็วขึ้นเท่าตัว 💧` : 'รดน้ำแล้ว ผักช่องนี้โตเร็วขึ้นเท่าตัว 💧', '💧');
   }
   if (m.op === 'harvest') {
