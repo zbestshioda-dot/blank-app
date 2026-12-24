@@ -1,0 +1,21 @@
+'use strict';
+// 💬 node tools/famtalk.test.js: what the husband / wife at home says (public/famtalk.js): everyone who can be married has their own lines, nothing breaks or says "undefined" in any season, hour or family, the page and the server know the same topics
+const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert'), R = p => path.join(__dirname, '..', p), D = require('../server/data'), FAM = require('../server/family');
+const srv = fs.readFileSync(R('server/index.js'), 'utf8'), no = new Set([...srv.match(/const NO_LOVE = new Set\(\[(.*?)\]\)/)[1].matchAll(/'(\w+)'/g)].map(m => m[1]));
+const folk = [...D.FOLK.town, ...D.FOLK.housing, ...require('../server/deskfolk')].filter(f => !no.has(f.id)).map(f => f.id), T0 = 2e12, said = [], shown = [];
+const ctx = vm.createContext({ console, performance: { now: () => 1e6 }, fmPick: L => L[Math.floor(Math.random() * L.length)], fmNow: () => T0, hourNow: () => ctx.h, seaWet: () => ctx.wet, SEA: { k: 'h' }, me: { name: 'ฟ้าใส', energy: 80, career: 'police' }, folkById: () => ({ today: ctx.bd }), tr: s => s, FX: { play() { } }, send: m => said.push(m), dialog: o => shown.push(o), fmTalk() { }, myId: 1, P: new Map(), h: 8, wet: '', bd: 0 });
+vm.runInContext(fs.readFileSync(R('public/famtalk.js'), 'utf8') + '\n;this.X={FT_WHO,FT_DEEP,FT_MEM,ftNow,ftTopics,ftHello,ftDeep,ftOpen,ftChat}', ctx); const X = ctx.X, day = 864e5;
+const ok = (s, w) => { assert(typeof s === 'string' && s.trim() && !/undefined|NaN|\[object|=>/.test(s), `${w}: ${s}`); assert(s.length <= 90, `${w}: too long for a phone (${s.length}): ${s}`); };
+for (const id of folk) { const w = X.FT_WHO[id], d = X.FT_DEEP[id]; assert(w && w.length === 7 && w[4].length >= 4, 'no lines of their own: ' + id); [...w[4], w[5], w[6]].forEach(s => ok(s, id)); assert(w[6].length <= 30, `${id}: the hug word must fit over the head: ${w[6]}`); assert(d?.length === FAM.OPEN.length, 'nothing to open up about: ' + id); d.forEach(s => ok(s, id)); }
+const all = folk.flatMap(id => [...X.FT_WHO[id][4], X.FT_WHO[id][5], ...X.FT_DEEP[id]]); assert.strictEqual(new Set(all).size, all.length, 'two people say the same thing');
+assert.strictEqual(Object.keys(X.FT_MEM).sort().join(), FAM.TOPICS.slice().sort().join(), 'the page and the server know the same topics');
+const kid = s => ({ n: 'ข้าวปั้น', s }), mem = v => Object.fromEntries(FAM.TOPICS.map(k => [k, v])), fams = [{ kids: [] }, { kids: [], wish: 9 }, { kids: [kid(0)], mem: mem(0) }, { kids: [kid(1), kid(2)], mem: mem(1) }];
+for (const id of folk) for (const f of fams) for (const n of [0, 5, 10]) { const F = { id, since: T0 - n * day, ...f };
+  for (const [h, sea, wet, bd, en] of [[6, 'h', '', 0, 80], [13, 'r', 'r', 1, 9], [19, 'a', '', 0, 80], [23, 'w', 'w', 0, 80]]) { Object.assign(ctx, { h, wet, bd }); ctx.SEA.k = sea; ctx.me.energy = en; for (const [p, L] of X.ftNow(F)) { assert(p > 0); L.forEach(s => ok(s, id)); } }
+  for (const t of X.ftTopics(F)) { assert(X.FT_MEM[t[0]], 'nothing remembered about ' + t[0]); ok(t[1], id); assert.strictEqual(t.length, 4); for (const c of t.slice(2)) { ok(c[0], id); ok(c[1], id); } } }
+// opening up: the page and the server agree when, each one once
+{ const a = { fam: { id: 'may', since: T0, kids: [] } }, L = []; for (let d = 0; d < 12; d++) { const t = T0 + d * day + 1; ctx.fmNow = () => t; const s = X.ftDeep({ ...a.fam }); if (s) L.push([d, s]); FAM.talk(a, t); } assert.strictEqual(L.map(x => x[0]).join(), FAM.OPEN.join()); assert.strictEqual(L.map(x => x[1]).join(), X.FT_DEEP.may.join());
+  const F = { ...a.fam, seen: T0 }; ctx.fmNow = () => T0 + 5 * day; assert(/กลับมา|หายไป/.test(X.ftHello(F)), 'they notice when you were away'); }
+// a chat: a question, an answer the server is told, a reply; every topic once before one comes back
+{ const F = { id: 'joe', since: T0 - day, kids: [] }, asked = new Set(); ctx.fmNow = () => T0; for (let i = 0; i < 10; i++) { X.ftChat('fam0', {}, F); const o = shown.at(-1); asked.add(o.lines[0]); o.choices[i % 2].fn(); const m = said.at(-1); assert(m.op === 'mem' && m.v === i % 2); assert(FAM.mem({ fam: { id: 'joe', since: 1 } }, m.k, m.v)); ok(shown.at(-1).lines[0], 'reply'); } assert.strictEqual(asked.size, 10); }
+console.log(`ok   talk at home: ${folk.length} people, ${all.length} lines of their own, ${FAM.TOPICS.length} topics remembered`);

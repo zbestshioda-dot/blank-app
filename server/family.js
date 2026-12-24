@@ -18,7 +18,7 @@ function vow(a, id, pts, t) {
   if (a.fam?.div && t - a.fam.div < P.rewed) return 'เพิ่งหย่า ต้องรอครบ 7 วันก่อนแต่งใหม่';
   const no = needs(a, pts).find(([, have, need]) => have < need);
   if (no) return { dates: `ไปเดทกันให้ครบ ${P.dates} ครั้งก่อน (${no[1]}/${P.dates})`, pts: `ต้องสนิทกัน ${P.pts} แต้มก่อน (ตอนนี้ ${no[1]})`, ring: 'ต้องมีแหวนก่อน ซื้อได้ที่ซุ้มแต่งงานในวัด', home: 'ต้องมีบ้านของตัวเองก่อน จะได้อยู่ด้วยกัน' }[no[0]];
-  Object.assign(fam(a), { id, vow: t, since: 0, ring: a.ring, wish: 0, told: 0 }); a.ring = null; return '';
+  Object.assign(fam(a), { id, vow: t, since: 0, ring: a.ring, wish: 0, told: 0, seen: 0, open: 0 }); a.ring = null; return '';   // save-ok: the ring moves to a.fam.ring, part() gives it back
 }
 const canWed = a => vowed(a) ? '' : 'ต้องขอแต่งงานก่อน';
 function wed(a, t) { a.fam.since = t; }
@@ -44,8 +44,12 @@ const once = (a, f, day) => { if (a.fam[f] === day) return false; a.fam[f] = day
 const kid = k => ({ n: k.n, g: k.g, lk: k.lk, of: WEARS[k.of | 0], s: stage(k) });
 function view(a, pts, day, t) {
   const F = a.fam || {}, love = a.npcLove; if (!love && !F.id && !F.kids?.length) return null;
-  return { id: F.id || '', vow: vowed(a) ? 1 : 0, since: F.since || 0, need: love && !F.id ? needs(a, pts) : null, help: F.help === day ? 1 : 0, hug: F.hug === day ? 1 : 0, wish: F.wish ? Math.max(0, F.wish + P.wait - t) || 1 : 0, bk: basket(a, t) ? F.sx || 'f' : 0,
+  return { id: F.id || '', vow: vowed(a) ? 1 : 0, since: F.since || 0, seen: F.seen || 0, open: F.open | 0, mem: F.mem?.[F.id] || {}, need: love && !F.id ? needs(a, pts) : null, help: F.help === day ? 1 : 0, hug: F.hug === day ? 1 : 0, wish: F.wish ? Math.max(0, F.wish + P.wait - t) || 1 : 0, bk: basket(a, t) ? F.sx || 'f' : 0,
     kids: (F.kids || []).map(k => ({ ...kid(k), days: k.days, left: [P.crawl, P.walk][stage(k)] - k.days || 0, c: CARE.map(c => k.c[c] === day ? 1 : 0) })) };
 }
 const shown = (a, t, body) => { if (!a.fam) return 0; const F = fam(a); if (!F.since && !F.kids.length) return 0; return { p: married(a) ? body(F.id) : 0, k: F.kids.map(kid), b: basket(a, t) ? 1 : 0 }; };
-module.exports = { P, CARE, HELP, WEARS, fam, married, vowed, dates, dated, needs, vow, canWed, wed, part, wish, basket, born, stage, care, once, view, shown };
+// 💬 talking at home: they notice when you were last there, open up twice (3 and 7 days after the wedding) and remember what you answered
+const OPEN = [3, 7], TOPICS = ['trip', 'nook', 'first', 'sky', 'dish', 'sleep', 'food', 'old', 'mind', 'kid', 'like', 'baby'];
+function talk(a, t) { const F = a.fam; if (!married(a)) return; F.seen = t; const o = F.open | 0; if (o < OPEN.length && t - F.since >= OPEN[o] * 864e5) F.open = o + 1; }
+function mem(a, k, v) { if (!married(a) || !TOPICS.includes(k)) return false; const M = a.fam.mem = a.fam.mem || {}; (M[a.fam.id] = M[a.fam.id] || {})[k] = v ? 1 : 0; return true; }   // kept per person
+module.exports = { talk, mem, TOPICS, OPEN, P, CARE, HELP, WEARS, fam, married, vowed, dates, dated, needs, vow, canWed, wed, part, wish, basket, born, stage, care, once, view, shown };

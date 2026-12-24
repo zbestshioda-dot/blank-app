@@ -4419,6 +4419,7 @@ function famOp(a, m) {
     return up === 2 && toast(a, FAM.stage(k) === 1 ? `👶 ${k.n}คลานได้แล้ว!` : `👶 ${k.n}เดินได้แล้ว!`, '👶');
   }
   if (!FAM.married(a) || !def) return;
+  if (op === 'talk' || op === 'mem') { op === 'talk' ? FAM.talk(a, now()) : FAM.mem(a, String(m.k || ''), m.v | 0); dirty = true; return markMe(a); }
   if (op === 'hug') { if (!FAM.once(a, 'hug', day)) return; joy(a, 10); famChanged(a); folkAdd(a, def, 1, `กอด${nm}`); return out(); }
   if (op === 'help') {
     const k = String(m.k || ''); if (!FAM.HELP.includes(k) || F.help === day) return;

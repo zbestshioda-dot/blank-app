@@ -60,7 +60,7 @@ function fmDlg(c) {   // the talk window's picture of a baby
   const a = FM.act.find(x => x.id === c.dataset.dlg); if (!a || a.k !== 'c' || a.kind === 2) return false; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, 84, 84); fmBaby(g, a.who.lk, a.kind ? 0 : 2, 3, 42, a.kind ? 88 : 80, a.kind ? 88 : 82); return true;
 }
 function fmEnts(ents, vis) {
-  const L = fmStep(); if (!L) return;
+  const L = fmStep(); if (!L) return; ftTick(L, fmHere());
   for (const a of L) {
     if (!vis(a.x, a.y, 3)) continue;
     if (a.k === 'p' || a.kind === 2) {
@@ -112,8 +112,8 @@ function fmTap(wx, wy) {
   const q = FM.act.find(a => a.x !== undefined && Math.abs(a.x - wx) < .75 && wy < a.y + .3 && wy > a.y - (a.k === 'p' ? 1.6 : 1.2)), m = P.get(myId); if (!q || !m) return false; FX.play('click');
   if (Math.hypot(q.x - m.x, q.y - m.y) > 2.6) { autoNav = false; walkTo(q.x, q.y + .9); return true; } fmTalk(q.id); return true;
 }
-const FM_HI = ['กลับมาแล้วเหรอ วันนี้เหนื่อยไหม', 'ฉันเปิดหน้าต่างรับลมไว้ให้ บ้านเย็นขึ้นเยอะเลย', 'เมื่อกี้เพิ่งกวาดบ้านเสร็จ ถอดรองเท้าก่อนนะ', 'คืนนี้อยากกินอะไร บอกมาได้เลย', 'มีบ้านให้กลับมันดีแบบนี้นี่เอง'];
-const FM_KID = [['แอ้… แอ้…', 'ตัวเล็กนอนกำมืออยู่ในเปล'], ['แอ้! บู้ว!', 'ยื่นมือมาทางคุณ อยากให้อุ้ม'], ['พ่อแม่คนเก่งของหนูมาแล้ว!', 'วันนี้หนูวาดรูปบ้านเราด้วยนะ', 'หนูวิ่งเร็วที่สุดในบ้านเลย!']];
+const FM_KID = [['แอ้… แอ้…', 'ตัวเล็กนอนกำมืออยู่ในเปล'], ['แอ้! บู้ว!', 'ยื่นมือมาทางคุณ อยากให้อุ้ม'], ['พ่อแม่คนเก่งของหนูมาแล้ว!', 'วันนี้หนูวาดรูปบ้านเราด้วยนะ', 'หนูวิ่งเร็วที่สุดในบ้านเลย!',
+  'หนูรอตรงประตูตั้งแต่เข็มยาวอยู่ข้างบนเลย', 'โตขึ้นหนูจะซื้อบ้านให้ อยู่ติดกันเลยนะ', 'อันนี้หนูเก็บมาให้ เป็นก้อนหินที่สวยที่สุดในโลก', 'กอดก่อน แล้วค่อยบอกว่าหนูทำอะไรหก', 'ในรูปนี้คนตัวใหญ่สุดคือคนที่หนูรักที่สุด', 'หนูเก็บที่นั่งข้างหนูไว้ให้ทุกมื้อเลย', 'เมื่อคืนหนูฝันว่าเราบินได้กันทั้งบ้านเลย']];
 const fmPick = L => L[Math.floor(Math.random() * L.length)], fmDone = (ok, a, b) => ok ? `${a} (วันนี้แล้ว)` : b || a;
 function fmTalk(id) {
   const a = FM.act.find(x => x.id === id), H = fmHere(); if (!a || !H) return; const F = H.mine && me.fam, bye = { label: '👋 ไว้คุยกันใหม่นะ', fn: dialogClose };
@@ -121,12 +121,12 @@ function fmTalk(id) {
   if (a.k === 'c') return fmKid(a, F, bye);
   const face = fmFace(F?.id || a.who.id), base = { name: a.name, face, npc: a.id, instant: true };
   if (!F) return dialog({ ...base, lines: [`สวัสดี ยินดีต้อนรับ เข้ามานั่งก่อนสิ`], choices: [bye] });
-  if (!FOLKS) send({ t: 'folks' }); send({ t: 'folktalk', fid: F.id }); const fd = folkById(F.id), base2 = { ...base, main: 1, lines: [F.kids.length && Math.random() < .4 ? `${F.kids[0].n}ถามหาอยู่พอดีเลย` : fmPick(FM_HI)] };
+  if (!FOLKS) send({ t: 'folks' }); send({ t: 'folktalk', fid: F.id }); const fd = folkById(F.id), base2 = { ...base, main: 1, lines: [ftHello(F)] }, deep = ftDeep(F); send({ t: 'fam', op: 'talk' }); if (deep) return ftOpen(a.id, base, F, deep);
   const help = () => dialog({ ...base, lines: ['วันนี้ให้ช่วยอะไรดี เลือกได้อย่างเดียวนะ'], choices: [['meal', '🍳 ทำกับข้าวให้กิน (พลังงาน +35)'], ['garden', '🌱 รดน้ำสวนให้ทุกช่อง'], ['lunch', '🍱 ห่อข้าวผัดไปทำงาน']].map(([k, label]) => ({ label, fn: () => { dialogClose(); send({ t: 'fam', op: 'help', k }); } })).concat({ label: '↩️ กลับ', fn: () => fmTalk(id) }) });
   dialog({ ...base2, choices: [{ label: fmDone(F.hug, '🤗 กอด'), cls: F.hug ? 'big' : 'big primary', fn: () => { dialogClose(); if (!F.hug) send({ t: 'fam', op: 'hug' }); } },
     { label: fmDone(F.help, '🧺 ช่วยงานบ้าน', '🧺 ขอให้ช่วยงานบ้าน'), cls: F.help ? '' : 'good', fn: F.help ? dialogClose : help },
     { label: fmDone(LOVEV.dated, '💘 ไปเดทกัน'), fn: () => { dialogClose(); if (!LOVEV.dated) send({ t: 'folklove', op: 'date', fid: F.id }); } },
-    ...(fd ? [{ label: fd.gave ? '🎁 ให้ของแล้ววันนี้' : '🎁 ให้ของขวัญ', fn: () => { dialogClose(); if (!fd.gave) openPanel({ kind: 'folkgift', fid: F.id }); } }] : []), { label: '💞 หน้าคู่ของฉัน', fn: () => { dialogClose(); FN.fmPage(); } }, bye] });
+    ...(fd ? [{ label: fd.gave ? '🎁 ให้ของแล้ววันนี้' : '🎁 ให้ของขวัญ', fn: () => { dialogClose(); if (!fd.gave) openPanel({ kind: 'folkgift', fid: F.id }); } }] : []), { label: '💬 ชวนคุย', fn: () => ftChat(a.id, base, F) }, { label: '💞 หน้าคู่ของฉัน', fn: () => { dialogClose(); FN.fmPage(); } }, bye] });
 }
 const fmFace = fid => { for (const p of P.values()) if (p.fid === fid && p.face) return p.face; const f = folkById(fid), n = f && STAFF.find(s => s.name === f.name); return n ? NPC_FACE[n.id] || null : null; };
 const fmGrow = k => k.s > 1 ? 'โตเต็มที่แล้ว วิ่งเล่นได้ทั้งบ้าน' : `ดูแลอีก ${k.left} วัน จะ${k.s ? 'เดิน' : 'คลาน'}ได้`;
@@ -188,8 +188,8 @@ function fmMsg(m) {
   if (m.op === 'vow') { FX.play('affection'); msShow({ title: 'แหวนวงหนึ่ง', bg: 'fam_propose', lines: [{ x: 'เย็นวันนั้นที่สะพานปลา ลมทะเลพัดเบาๆ' }, { x: 'คุณหยิบแหวนที่เก็บไว้มานานออกมา' }, { s: id, x: 'นี่… จริงเหรอ' }, { s: id, x: 'ตกลง ฉันอยากกลับบ้านหลังเดียวกับ {n}' }, { x: 'เหลือจัดพิธีที่ซุ้มแต่งงานในวัด' }] }); }
   else if (m.op === 'wed') { closePanel(); FX.play('legend'); FM.saw = 0; msShow({ title: `งานแต่งของคุณกับ${nm}`, bg: fmWedPic(), lines: [{ x: 'ระฆังวัดดังขึ้น คนทั้งเมืองมายืนรอที่ซุ้มดอกไม้' }, { s: id, x: 'ต่อจากนี้ เรากลับบ้านด้วยกันทุกวันนะ' }, { x: `${nm}ย้ายมาอยู่บ้านของคุณแล้ว กลับไปหาได้ทุกเมื่อ` }] }); }
   else if (m.op === 'born') { closePanel(); FM.saw = 0; FX.play('levelup'); toast(`ยินดีต้อนรับ ${m.n} เข้าบ้าน ดูแลวันละนิด แล้วจะค่อยๆ โต`, '👶'); }
-  else if (m.op === 'hug') { FX.play('affection'); const a = at('fam0'), p = P.get(myId); pop(a, 'hug', '#ff8fb0'); if (p) FX.burst(p.x, p.y - .9, '#ff8fb0', 14); if (a?.fig) { a.fig.bubble = fmPick(['กอดแน่นๆ เลย', 'หายเหนื่อยเลย', 'อยู่แบบนี้อีกแป๊บนึง']); a.fig.bt = performance.now(); } }
-  else if (m.op === 'care') { const a = at('famk' + m.i); FX.play({ milk: 'munch', play: 'pop', sleep: 'chime' }[m.k]); pop(a, m.k, m.k === 'sleep' ? '#bcd2ff' : '#ffb0c4'); if (a?.fig) { a.fig.bubble = { milk: 'อร่อยจัง!', play: 'จับไม่ทันหรอก!', sleep: 'แล้วยังไงต่อ เล่าอีก' }[m.k]; a.fig.bt = performance.now(); } }
+  else if (m.op === 'hug') { FX.play('affection'); const a = at('fam0'), p = P.get(myId); pop(a, 'hug', '#ff8fb0'); if (p) FX.burst(p.x, p.y - .9, '#ff8fb0', 14); ftSay(a, ftWho(id)[6]); }
+  else if (m.op === 'care') { const a = at('famk' + m.i); FX.play({ milk: 'munch', play: 'pop', sleep: 'chime' }[m.k]); pop(a, m.k, m.k === 'sleep' ? '#bcd2ff' : '#ffb0c4'); ftSay(a, { milk: 'อร่อยจัง!', play: 'จับไม่ทันหรอก!', sleep: 'แล้วยังไงต่อ เล่าอีก' }[m.k]); }
 }
 function fmBind(root) { root.querySelectorAll('canvas[data-fmb]').forEach(function go(c, n) { const o = JSON.parse(c.dataset.fmb), g = c.getContext('2d'); if (!fmOk(fmPic('baby'))) return void ((c._n = (c._n || 0) + 1) < 60 && setTimeout(() => go(c), 120)); g.clearRect(0, 0, 112, 112); fmBaby(g, o.lk, o.s ? 0 : 2, 3, 56, 110, 112); }); }
 Object.assign(FN, {

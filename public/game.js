@@ -324,6 +324,7 @@ const blockedAt = (x, y) => { const r = G.radius; return yardLocked(x, y) || hou
 //#part calendar.js
 //#part coupleview.js
 //#part family.js
+//#part famtalk.js
 //#part social.js
 //#part profile.js
 //#part topup.js

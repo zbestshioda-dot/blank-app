@@ -25,4 +25,8 @@ ok('what the pages get: nothing for singles, no save data for visitors', () => {
   F.vow(a, 'nuan', 80, 1); assert.equal(F.shown(a, 1), 0); F.wed(a, 1); F.wish(a, 1); const s = F.shown(a, 1 + 2 * D, id => ({ id })); assert.deepEqual(s, { p: { id: 'nuan' }, k: [], b: 1 }); F.born(a, 'ก', { hair: 'black' });
   assert.deepEqual(Object.keys(F.shown(a, 5, id => ({ id })).k[0]).sort(), ['g', 'lk', 'n', 'of', 's']); assert(F.once(a, 'hug', 'd') && !F.once(a, 'hug', 'd')); assert.equal(F.view(a, 0, 'd', 5).hug, 1);
 });
+ok('what you told them is kept per person and nobody else can write it', () => {
+  const a = { fam: { id: 'may', since: 1, kids: [] } }; assert(F.mem(a, 'trip', 1) && !F.mem(a, '__proto__', 1) && !F.mem(a, 'x', 1)); assert.deepEqual(F.view(a, 0, 'd', 5).mem, { trip: 1 });
+  F.part(a, 9); assert(!F.mem(a, 'sky', 1)); Object.assign(a.fam, { id: 'joe', since: 20 }); assert.deepEqual(F.view(a, 0, 'd', 25).mem, {}); F.mem(a, 'sky', 0); Object.assign(a.fam, { id: 'may' }); assert.deepEqual(F.view(a, 0, 'd', 25).mem, { trip: 1 });
+});
 console.log(`${n} ok`);
