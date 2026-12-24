@@ -6738,7 +6738,7 @@ html body #panel#panel#panel#panel .phTop :is(.phNo,.phOk){flex:none;padding:0 1
 .phEdT{flex-direction:column;justify-content:center;gap:1px;padding:0 10px}.phEdT b{font-size:14.5px;font-weight:600;line-height:1.25}.phEdT small{font-size:12px;line-height:1.25;color:var(--ink2)}
 /* the cards of apps */
 html body #panel#panel#panel#panel .phPages{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior:contain;touch-action:pan-x pan-y pinch-zoom;position:relative;z-index:1}.phPages::-webkit-scrollbar,.phPage::-webkit-scrollbar{display:none}
-html body #panel#panel#panel#panel .phPage{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;box-sizing:border-box;padding:0 9px;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain}
+html body #panel#panel#panel#panel .phPage{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;box-sizing:border-box;padding:0 9px;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;overscroll-behavior-y:contain}   /* only y: "contain" both ways keeps a finger's sideways swipe from reaching .phPages (bug 24 Dec) */
 .phCard{box-sizing:border-box;padding:4px 5px 6px;border-radius:17px;background:#fffaf0e0;box-shadow:inset 0 0 0 1px #ffffffc0,0 2px 7px #4b2e1a30}.phCard+.phCard{margin-top:6px}
 .phCard>b{display:block;height:17px;padding-left:7px;font-size:12.5px;font-weight:600;line-height:17px;color:#6a4420}
 html body #panel#panel#panel#panel .phApps{display:grid;grid-template-columns:repeat(var(--ph-cols),minmax(0,1fr));gap:5px 0;padding:0;margin:0;overflow:visible}
