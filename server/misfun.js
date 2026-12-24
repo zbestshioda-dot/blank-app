@@ -22,7 +22,7 @@ function rounds3(r, make) {   // 3 questions [{q, opts}] + the right indexes
 }
 // a mini-game for a career: { pub (sent to the player), right (kept on the server) }
 function miniSpec(car, r = Math.random, ctx = {}) {
-  if (car === 'photographer') return { pub: { ...PHOTO.spec(ctx.subj || 'couple', ctx.bg, r), icon: '📸', hint: 'กดชัตเตอร์ตอนตัวแบบอยู่กลางกรอบ 3 ครั้ง' } };   // 📸 the viewfinder (server/photo.js)
+  if (car === 'photographer') return { pub: { ...PHOTO.spec(ctx.subj || 'couple', ctx.bg, r), icon: '📸', hint: PHOTO.HINT } };   // 📸 the viewfinder (server/photo.js)
   if (MASH[car]) return { pub: { g: 'mash', icon: MASH[car][0], hint: MASH[car][1], need: 28, ms: 5000 } };
   if (PAIRS[car]) {
     const [icon, hint, list] = PAIRS[car], pick = shuffle(r, list.slice()).slice(0, 3);
@@ -45,7 +45,7 @@ function miniSpec(car, r = Math.random, ctx = {}) {
 function miniScore(spec, res, ms) {
   const p = spec.pub;
   if (p.g === 'mash') { if (ms < p.ms - 600 && !(+res?.taps >= p.need && ms >= p.need / 14 * 1000 - 200)) return null; const taps = Math.min(+res?.taps || 0, Math.ceil(ms / 1000 * 14)); return Math.min(1, taps / p.need); }
-  if (p.g === 'photo') return PHOTO.judge(p, res?.taps, ms) || (ms < p.n * 400 ? null : 0);
+  if (p.g === 'photo') return PHOTO.judge(p, res?.taps, ms, res?.call) || (ms < p.n * 400 ? null : 0);
   if (p.g === 'pick') { if (ms < 1500) return null; const a = Array.isArray(res?.ans) ? res.ans : []; return spec.right.filter((x, i) => +a[i] === x).length / spec.right.length; }
   if (ms < p.n * 600) return null;
   return Math.max(0, Math.min(p.n, Math.floor(+res?.hits || 0))) / p.n;

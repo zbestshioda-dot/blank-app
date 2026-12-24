@@ -6316,16 +6316,16 @@ function rivalTick(a, t) {
     if (a.energy < 4 * D.ENERGY_MUL) { a.rival = null; markMe(a); return toast(a, `ทันตัว${r.name}แล้ว แต่หมดแรงจะแข่ง (ต้องมีพลังงาน ⚡) — มันแย่งลูกค้าไปแล้ว`, '😵', false); }
     spend(a, 4);
     const bike = a.ride && D.VEHICLES[a.ride] ? 3 : 0;
-    a.rb = { foe: { ...rbStats(r.lv), name: r.name }, me: { ...rbStats(lvl(a), bike), name: a.name, drinks: 2 }, cust: r.cust, turn: 0 };
+    a.rb = { foe: { ...RB.foe(r.lv), name: r.name }, me: { ...rbStats(lvl(a), bike), name: a.name, drinks: 2 }, cust: r.cust, turn: 0 }; a.rb.tell = RB.tell(a.rb);
     a.rival = null; markMe(a); send(a, { t: 'rb', start: 1, st: rbView(a) });
   }
 }
-const rbView = a => a.rb && { foe: a.rb.foe, me: a.rb.me, cust: a.rb.cust };
+const rbView = a => a.rb && { foe: a.rb.foe, me: a.rb.me, cust: a.rb.cust, tell: a.rb.tell };
 function rbAct(a, m) {
   const b = a.rb; if (!b) return;
   const me = b.me, foe = b.foe;
   if (m.mv === 'run') { a.rb = null; joy(a, -2); markMe(a); return send(a, { t: 'rb', end: 'run', ev: [{ who: 'me', text: `${me.name} ยอมถอย... ${foe.name} แย่งลูกค้าไปได้` }] }); }
-  const { ev, end } = RB.round(b, m.mv);
+  const { ev, end } = RB.round(b, m.mv, Math.random, m.q);
   if (end) {
     const won = end === 'win'; a.rb = null;
     if (won) {
@@ -6678,7 +6678,7 @@ function utView(a) {
     ch: !night && u.day ? u.day.ch.map(h => ({ k: h.k, x: h.x, y: h.y, done: h.done })) : [],
     f: night && u.lamp && u.night ? u.night.f.map(q => ({ id: q.id, x: q.x, y: q.y, got: q.got })) : [],
     s: night && u.lamp && u.night ? u.night.s.map(q => ({ x: q.x, y: q.y, name: q.name, rare: q.rare, gone: q.gone })) : [],
-    q: q ? { k: q.k, item: q.item || '', st: q.st || '', ask: q.ask, stage: q.stage, si: q.si, name: q.name, monk: q.monkN || '' } : null };
+    q: q ? { k: q.k, item: q.item || '', st: q.st || '', ask: q.ask, stage: q.stage, si: q.si, name: q.name, monk: q.monkN || '', ...(q.k === 'find' ? { x: q.x, y: q.y, thing: q.thing, icon: q.icon } : {}) } : null };
 }
 const utNear = (a, x, y, r) => { const c = utC(); return areaId(a) === 'temple' && Math.hypot(a.x - (c.x + x), a.y - (c.y + y)) <= r; };
 function utAct(a, m) {
@@ -6711,29 +6711,33 @@ function utAct(a, m) {
   if (m.op === 'talk') {
     const i = +m.i, sp = u.night.s[i]; if (!sp || sp.gone || !utNear(a, sp.x, sp.y, 2.4)) return;
     if (q && q.si !== i) return send(a, { t: 'utsay', name: sp.name, say: 'ดูเหมือนคุณกำลังช่วยดวงวิญญาณดวงอื่นอยู่นะ... ไว้ค่อยมาคุยกันใหม่' });
-    if (!q) { u.q = { ...UT.request(), si: i, name: sp.name }; markMe(a); return send(a, { t: 'utsay', name: sp.name, say: u.q.ask }); }
+    if (!q) { u.q = { ...UT.request(sp, [...u.night.f.filter(f => !f.got), ...u.night.s]), si: i, name: sp.name }; markMe(a); return send(a, { t: 'utsay', name: sp.name, say: u.q.ask }); }
     if (q.stage === 'go' && q.k === 'bring') {
       if (!(a.inv[q.item] > 0)) return send(a, { t: 'utsay', name: sp.name, say: `${q.ask} (ยังไม่มี${D.ITEMS[q.item].name}ในกระเป๋า)` });
       addItem(a, q.item, -1); q.stage = 'ready'; markMe(a); sendRoster();
     }
-    if (q.stage === 'ready') return send(a, { t: 'utrite', name: sp.name, rare: sp.rare });
+    if (q.stage === 'ready') { a.utRise = t; return send(a, { t: 'utrite', name: sp.name, rare: sp.rare, mem: UT.memOf(q), bye: q.bye, ms: UT.RISE_MS, n: UT.STARS, gs: i }); }
     return send(a, { t: 'utsay', name: sp.name, say: q.ask });
   }
   if (m.op === 'tell') {
     const st = q && q.k === 'tell' && q.stage === 'go' && ST[q.st]; if (!st || areaId(a) !== st.area || dist(a, st) > 4) return;
     q.stage = 'ready'; markMe(a); sendRoster(); return toast(a, `${q.say} · กลับไปบอก${q.name}ที่ลานสุสาน`, '💌');
   }
-  if (m.op === 'release') {
+  if (m.op === 'find') {   // the lost thing: close enough with the lantern on
+    if (!q || q.k !== 'find' || q.stage !== 'go' || !utNear(a, q.x, q.y, UT.FIND_R + .7)) return;
+    q.stage = 'ready'; FX0(a, 'pick'); markMe(a); sendRoster(); return toast(a, `${q.icon} เจอ${q.thing}แล้ว · เอากลับไปให้${q.name}`, q.icon);
+  }
+  if (m.op === 'rise') {
     const sp = q && q.stage === 'ready' && u.night.s[q.si]; if (!sp || !utNear(a, sp.x, sp.y, 3)) return;
-    if (!UT.released(+m.p)) return toast(a, (+m.p) > UT.GOLD[1] ? '🔥 ร้อนไปนิด โคมยังไม่ลอย ลองใหม่อีกที' : '🕯️ โคมยังอุ่นไม่พอ ลองค้างนานอีกหน่อย', '🏮', false);
+    if (!a.utRise || t - a.utRise < UT.RISE_MS * .9) return; a.utRise = 0; const light = UT.rise(m.stars, m.mem);
     const mk = q.monk && [...online.values()].find(x => x.id === q.monk), coop = !!(mk && mk.career === 'monk' && utNear(mk, sp.x, sp.y, UT.COOP_R));
-    const R = UT.reward(lvl(a), sp.rare, coop), pay = Math.round(R.money * jobPay(a));
+    const R = UT.reward(lvl(a), sp.rare, coop, light), pay = Math.round(R.money * jobPay(a));
     sp.gone = 1; u.q = null; u.n++; UT.addPeace(u, R.peace); earn(a, pay); addXp(a, R.xp); if (R.drop) addItem(a, R.drop, 1);
     stat(a, 'missions'); joy(a, 6); markMe(a); sendRoster();
     if (coop) { const M = UT.monkReward(UT.COOP); earn(mk, M.money); addVirtue(mk, M.virtue); markMe(mk); toast(mk, `🙏 ร่วมส่งวิญญาณ${sp.name}สำเร็จ · ปัจจัยบำรุงวัด ${money(M.money)} · ความดี +${M.virtue}`, '🙏'); }
     send(a, { t: 'utbye', name: sp.name, x: utC().x + sp.x, y: utC().y + sp.y, say: q.bye, rare: sp.rare });
     if (sp.rare) feed(`🏮 ${a.name} ส่งดวงวิญญาณหายาก${sp.name}ขึ้นฟ้าได้สำเร็จ`);
-    return toast(a, `🏮 ส่ง${sp.name}ขึ้นฟ้าแล้ว · ${money(pay)} · EXP +${R.xp}${coop ? ' (พระร่วมพิธี ×1.5)' : ''}${R.drop ? ` · ได้${D.ITEMS[R.drop].name}!` : ''}`, '🏮');
+    return toast(a, `🏮 ส่ง${sp.name}ขึ้นฟ้าแล้ว · ${money(pay)} · EXP +${R.xp}${light >= .1 ? ` · แสงนำทาง +${Math.round(light * 30)}%` : ''}${coop ? ' (พระร่วมพิธี ×1.5)' : ''}${R.drop ? ` · ได้${D.ITEMS[R.drop].name}!` : ''}`, '🏮');
   }
 }
 function utCraft(a, id) {   // 🧿 night charms (any time, from the notebook)
@@ -6831,11 +6835,11 @@ function photoAct(a, m) {
     if (a.phShot?.hire) return toast(a, 'ถ่ายรูปให้ผู้จ้างให้เสร็จก่อน', '📸', false);
     if (!cd(a, 'phshot', 1500) || !spend(a, PHOTO.SHOT_E)) return;
     const sp = PHOTO.spec(x.subj, x.id); a.phShot = { id: x.id, sp, t0: t };
-    return send(a, { t: 'mini', ...sp, icon: '📸', hint: 'กดชัตเตอร์ตอนตัวแบบอยู่กลางกรอบ 3 ครั้ง', label: x.name, own: 1 });
+    return send(a, { t: 'mini', ...sp, icon: '📸', hint: PHOTO.HINT, label: x.name, own: 1 });
   }
   if (m.op === 'snap') {
     const g = a.phShot; if (!g) return; a.phShot = null;
-    const st = PHOTO.stars(PHOTO.judge(g.sp, m.taps, t - g.t0));
+    const st = PHOTO.stars(PHOTO.judge(g.sp, m.taps, t - g.t0, m.call));
     if (g.hire) {   // 🤝 a hired portrait: the fee (held since accept) goes to the photographer, or back on a miss
       const c = [...accounts.values()].find(o => o.id === g.hire.from);
       if (!st) { if (c) { credit(c, g.hire.fee); toast(c, `📷 ${a.name} ถ่ายเบลอ คืนเงิน ${money(g.hire.fee)} แล้ว`, '📸', false); } return toast(a, '📷 ภาพเบลอ! คืนเงินให้ผู้จ้างแล้ว', '📸', false); }
@@ -6867,7 +6871,7 @@ function photoAct(a, m) {
     const sp = PHOTO.spec('couple', null); a.phShot = { hire: { from: c.id, fee: q.fee, name: c.name }, sp, t0: t };
     const job = a.phShot; setTimeout(() => { if (a.phShot !== job) return; a.phShot = null; credit(c, q.fee); toast(c, `📷 ${a.name} ไม่ได้ถ่าย คืนเงิน ${money(q.fee)} แล้ว`, '📸', false); }, PHOTO.HIRE_MS).unref?.();   // never shot: the fee goes back
     toast(c, `📸 ${a.name} รับงานแล้ว กำลังถ่ายรูปให้คุณ... ยิ้ม!`, '📸');
-    return send(a, { t: 'mini', ...sp, icon: '📸', hint: 'กดชัตเตอร์ตอนผู้จ้างอยู่กลางกรอบ 3 ครั้ง', label: `ถ่ายรูป ${c.name}`, own: 1 });
+    return send(a, { t: 'mini', ...sp, icon: '📸', hint: PHOTO.HINT, label: `ถ่ายรูป ${c.name}`, own: 1 });
   }
 }
 function misAct(a, m) {

@@ -4,7 +4,7 @@ const SPIRIT_IMG = (() => { let im; return () => { if (!im) { im = new Image(); 
 const CEM_V = 2, CEM_I = {}, CEM = n => { let im = CEM_I[n]; if (!im) { im = CEM_I[n] = new Image(); im.src = `assets/cem/${n}.webp?v=${CEM_V}`; } return im.complete && im.naturalWidth ? im : null; };
 const CEM_CH = { weed: 'weeds', fence: 'fence_broken', flower: 'marigold', leaf: 'leaves' };
 const cemDraw = (n, cx, bottom, w) => { const im = CEM(n); if (!im) return false; const h = w * im.naturalHeight / im.naturalWidth; ctx.drawImage(im, cx - w / 2, bottom - h, w, h); return true; };
-const UTN = { tab: 0 }, UTBYE = [], UTRITE = { el: null, t0: 0, si: -1 }, UT_CH = { weed: ['🌿', 'ถอนหญ้า'], fence: ['🪵', 'ซ่อมรั้ว'], flower: ['🌼', 'เปลี่ยนดอกไม้'], leaf: ['🍂', 'กวาดใบไม้'] };
+const UTN = { tab: 0 }, UTBYE = [], UTRITE = { el: null }, UT_CH = { weed: ['🌿', 'ถอนหญ้า'], fence: ['🪵', 'ซ่อมรั้ว'], flower: ['🌼', 'เปลี่ยนดอกไม้'], leaf: ['🍂', 'กวาดใบไม้'] };
 const utMe = () => me?.career === 'undertaker' ? me.ut : null;
 const utAt = q => [me.ut.c[0] + q.x, me.ut.c[1] + q.y];
 const utCorner = () => { const s = STN('cemetery'); return s ? [s.x - 8, s.y - 24.5] : null; };
@@ -80,25 +80,67 @@ function utNearest(m, here) {
     u.f.forEach((f, i) => { if (f.got) return; const [x, y] = utAt(f), d = Math.hypot(x - m.x, y - m.y); if (d <= 2.2) c(d, { id: 'utf' + i, type: 'ut', op: 'forage', i, icon: G.items[f.id]?.icon || '✨', label: 'เก็บ', x, y, r: 2.2, area: here }); });
     u.s.forEach((s, i) => { if (s.gone) return; const [x, y] = utAt(s), d = Math.hypot(x - m.x, y - m.y); if (d <= 2.4) c(d - .3, { id: 'uts' + i, type: 'ut', op: 'talk', i, icon: u.q?.si === i && u.q.stage === 'ready' ? '🏮' : '💬', label: `คุยกับ${s.name}`, x, y, r: 2.4, area: here }); });
   }
+  if (u?.q?.k === 'find' && u.q.stage === 'go' && u.lamp && here === 'temple') { const [x, y] = utAt(u.q), d = Math.hypot(x - m.x, y - m.y); if (d <= 1.9) c(d - .5, { id: 'utq', type: 'ut', op: 'find', icon: u.q.icon, label: 'คุ้ยดูตรงนี้', x, y, r: 1.9, area: here }); }
   if (u?.q?.k === 'tell' && u.q.stage === 'go') { const st = STN(u.q.st); if (st && st.area === here) { const d = Math.hypot(st.x - m.x, st.y - m.y); if (d <= 3.5) c(d, { id: 'utt', type: 'ut', op: 'tell', icon: '💌', label: 'ฝากข้อความวิญญาณ', x: st.x, y: st.y, r: 3.5, area: here }); } }
   if (me?.career === 'monk' && here === 'temple') for (const o of P.values()) if (o.utR && o.id !== myId) { const d = Math.hypot(o.utR[0] - m.x, o.utR[1] - m.y); if (d <= 4) c(d, { id: 'utj' + o.id, type: 'ut', op: 'join', uid: o.id, icon: '🙏', label: 'ร่วมพิธีส่งวิญญาณ', x: o.utR[0], y: o.utR[1], r: 4, area: here }); }
   return best ? { b: best, d: bd } : null;
 }
 function utTap(n) { if (n.op === 'join') return send({ t: 'ut', op: 'join', id: n.uid }); send({ t: 'ut', op: n.op, i: n.i }); }
-// 🏮 the lantern rite: hold the lantern button, let go when the bar is in the gold zone
-function utRite(m) {
-  let el = UTRITE.el; if (!el) { el = UTRITE.el = document.createElement('div'); el.id = 'utRite'; document.body.appendChild(el); }
-  el.innerHTML = `<div class="utrBox"><b>🏮 จุดโคมส่งวิญญาณ${m.rare ? ' ⭐' : ''}</b><small>แตะค้างที่โคม ปล่อยเมื่อแถบอยู่ในโซนสีทอง · ส่ง${esc(m.name)}ขึ้นฟ้า</small>
-    <div class="utrBar"><i class="gold"></i><i class="fill"></i></div><button class="utrBtn">🏮</button><button class="mini utrX">ไว้ทีหลัง</button></div>`;
-  el.classList.remove('hidden');
-  const fill = el.querySelector('.fill'), btn = el.querySelector('.utrBtn'); let t0 = 0, raf = 0;
-  const pw = () => (performance.now() - t0) / 2300;
-  const tick = () => { const p = Math.min(1.1, pw()); fill.style.width = `${Math.min(100, p * 100)}%`; fill.classList.toggle('hot', p > .95); raf = requestAnimationFrame(tick); };
-  btn.onpointerdown = e => { e.preventDefault(); t0 = performance.now(); FX.play('click'); tick(); };
-  btn.onpointerup = btn.onpointerleave = () => { if (!t0) return; cancelAnimationFrame(raf); const p = pw(); t0 = 0; fill.style.width = '0'; if (p < .05) return;
-    if (p >= .78 && p <= .95) el.classList.add('hidden'); send({ t: 'ut', op: 'release', p: Math.round(p * 1000) / 1000 }); };
-  el.querySelector('.utrX').onclick = () => el.classList.add('hidden');
+// 👻 a spirit speaks: its picture, what it wants, and the way there
+const UT_GHOST = ['gshy', 'gchild'];
+function utSay(m) {
+  const q = me.ut?.q, mine = q && q.name === m.name, st = mine && q.k === 'tell' && q.stage === 'go' && STN(q.st), it = mine && q.k === 'bring' && G.items[q.item], ch = [];
+  if (st) ch.push({ label: `📍 พาไป${st.label}`, fn: () => { dialogClose(); FN.utNav({ x: st.x, y: st.y, area: st.area, label: st.label }); } });
+  if (mine && q.k === 'find') ch.push({ label: '🏮 ออกตามหา', fn: () => { dialogClose(); toast('ยิ่งใกล้ แถบที่ขอบบนจะยิ่งร้อน', '🏮'); } });
+  dialog({ name: m.name, icon: '👻', lines: [m.say, ...(it ? [`อยากได้${it.name} ${it.icon || ''} (ในกระเป๋ามี ${me.inv?.[q.item] || 0})`] : [])], choices: [...ch, { label: '📖 สมุดสุสาน', fn: () => { dialogClose(); openPanel({ kind: 'utbook' }); } }, { label: '👋 ไว้คุยกันใหม่', fn: dialogClose }] });
+  Promise.resolve(runArt()).then(() => { const e = $('#dlg .dlgIco'); if (e && SFT.at) e.innerHTML = sftPic(UT_GHOST[(m.name.charCodeAt(2) || 0) % 2], 1); });
 }
+// 🏮 the send-off: the spirit rides its lantern up through the night. Steer it into the lights; three of them are its memories.
+// It always arrives: more light only means more thanks (server/undertaker.js). Rain clouds blow some of the light out
+let UTR = null;
+function utRite(m) {
+  runArt(); closePanel(); let el = UTRITE.el; if (!el) { el = UTRITE.el = document.createElement('div'); el.id = 'utRite'; document.body.appendChild(el); }
+  el.innerHTML = `<canvas></canvas><div class="utrH"><b>ส่ง${esc(m.name)}ขึ้นฟ้า${m.rare ? ' ⭐' : ''}</b><u><s></s></u></div><button class="utrX" aria-label="ไว้ทีหลัง">✕</button><div class="utrT"></div>`; el.classList.remove('hidden');
+  const cv = el.querySelector('canvas'), R = UTR = { ...m, t0: performance.now(), last: performance.now(), t: 0, x: .5, to: .5, key: 0, L: [], stars: 0, mems: 0, hit: -9, pop: [], done: 0, say: null }; let p = .5, d = 1;
+  for (let i = 0; i < m.n; i++) { if (i % 6 === 0) d = Math.random() < .5 ? -1 : 1; p += d * (.05 + Math.random() * .05); if (p < .15 || p > .85) { d = -d; p = Math.max(.15, Math.min(.85, p)); } R.L.push({ at: 1.6 + i * (m.ms / 1000 - 4) / m.n, x: p, k: 's' }); }   // the lights: a winding trail
+  [5.2, 10.4, 15.4].forEach((at, i) => R.L.push({ at, x: .2 + Math.random() * .6, k: 'm', i })); for (const at of [4, 7.2, 9.2, 12.2, 14, 16.6]) { const near = R.L.filter(o => o.k !== 'c' && Math.abs(o.at - at) < 1.1).map(o => o.x), c = [.15, .32, .5, .68, .85].sort((a, b) => Math.min(...near.map(n => Math.abs(n - b))) - Math.min(...near.map(n => Math.abs(n - a)))); R.L.push({ at, x: c[Math.random() * 2 | 0], k: 'c', v: (Math.random() - .5) * .05 }); }   // clouds keep off the trail
+  const aim = e => { R.to = Math.max(.08, Math.min(.92, (e.clientX - cv.getBoundingClientRect().left) / cv.clientWidth)); }; cv.onpointerdown = e => { e.preventDefault(); R.on = 1; aim(e); }; cv.onpointermove = e => { if (R.on || e.pointerType === 'mouse') aim(e); }; cv.onpointerup = cv.onpointercancel = () => { R.on = 0; };
+  const shut = () => { if (UTR === R) UTR = null; el.classList.add('hidden'); removeEventListener('keydown', kd, true); removeEventListener('keyup', kd, true); };
+  const kd = e => { const k = e.key, v = /^(ArrowLeft|a|A)$/.test(k) ? -1 : /^(ArrowRight|d|D)$/.test(k) ? 1 : 0; e.stopImmediatePropagation(); if (k !== 'Tab') e.preventDefault(); if (e.type === 'keyup') { if (v === R.key) R.key = 0; return; } if (v) R.key = v; if (k === 'Escape') shut(); }; addEventListener('keydown', kd, true); addEventListener('keyup', kd, true);
+  el.querySelector('.utrX').onclick = shut; R.end = () => { shut(); send({ t: 'ut', op: 'rise', stars: R.stars, mem: R.mems }); };
+  FX.play('chime'); const say = t => { const e = el.querySelector('.utrT'); e.textContent = t; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); }; say(TOUCH_UI ? 'ลากนิ้วพาโคมเก็บแสง หลบเมฆฝน' : 'เลื่อนเมาส์หรือกด ← → พาโคมเก็บแสง หลบเมฆฝน');
+  const step = n => {
+    if (UTR !== R) return; const dt = Math.max(0, Math.min(.05, (n - R.last) / 1000)); R.last = n; R.t += dt; const T = m.ms / 1000, S = R.t;
+    if (R.key) R.to = Math.max(.08, Math.min(.92, R.to + R.key * dt * 1.1)); R.x += (R.to - R.x) * Math.min(1, dt * 6);
+    for (const o of R.L) { o.y = .7 - (o.at - S) * .3; if (o.v) o.x += o.v * dt; if (o.got || Math.abs(o.y - .7) > .045) continue; const W = cv.clientWidth, H = cv.clientHeight, r = Math.min(W * .5, H * .4), dx = Math.abs(o.x - R.x) * W; if (dx > r * (o.k === 'c' ? .3 : o.k === 'm' ? .36 : .27)) continue;
+      o.got = n; if (o.k === 's') { R.stars++; if (R.stars % 3 === 0) FX.play('ding'); } else if (o.k === 'm') { const t = m.mem?.[R.mems]; R.mems++; FX.play('levelup'); if (t) say(t); } else if (S - R.hit > 1) { R.hit = S; R.stars = Math.max(0, R.stars - 2); R.pop.push({ t: n, s: 'ฝนโดนโคม!' }); FX.play('splash'); if (navigator.vibrate) navigator.vibrate(40); } }
+    if (S > T - 1.2 && !R.done) { R.done = 1; say(m.bye || ''); FX.play('levelup'); } if (S > T + 2.4) return R.end();
+    utrDraw(cv, R, n, S / T); el.querySelector('.utrH s').style.transform = `scaleX(${(Math.min(1, R.stars / m.n) * .7 + R.mems * .1).toFixed(3)})`; requestAnimationFrame(step);
+  }; requestAnimationFrame(step);
+}
+function utrDraw(cv, R, n, k) {
+  const W = cv.clientWidth, H = cv.clientHeight, d = Math.min(TOUCH_UI ? 1.5 : 2, devicePixelRatio || 1); if (cv.width !== Math.round(W * d) || cv.height !== Math.round(H * d)) { cv.width = Math.round(W * d); cv.height = Math.round(H * d); } const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0);
+  const u = Math.min(W * .5, H * .4), sky = g.createLinearGradient(0, 0, 0, H), up = Math.min(1, k * 1.1); sky.addColorStop(0, runMix('#1a2350', '#0f1233', up)); sky.addColorStop(.7, runMix('#4a4f88', '#2c2f68', up)); sky.addColorStop(1, runMix('#8b6f9a', '#4d4a86', up)); g.fillStyle = sky; g.fillRect(0, 0, W, H);
+  for (let i = 0; i < 60; i++) { const x = (i * 97.3) % 1000 / 1000 * W, y = ((i * 53.7) % 1000 / 1000 * H + R.t * (14 + i % 3 * 12)) % H; g.globalAlpha = .35 + .4 * Math.abs(Math.sin(n / 700 + i)); g.fillStyle = '#fff3d0'; g.fillRect(x, y, 1 + i % 3, 1 + i % 3); } g.globalAlpha = 1;
+  const mx = W * .17, my = H * (-.16 + k * .58); g.fillStyle = '#fff1c4'; g.beginPath(); g.arc(mx, my, u * .17, 0, 7); g.fill(); g.globalAlpha = .16; g.beginPath(); g.arc(mx, my, u * .27, 0, 7); g.fill(); g.globalAlpha = 1;
+  const down = R.t * H * .16; if (down < H * .6) { const y = H + down; g.fillStyle = '#1b2436'; g.fillRect(0, y - H * .07, W, H); const gd = (nm, x, w) => { const im = CEM(nm); if (im) g.drawImage(im, x - w / 2, y - H * .05 - w * im.naturalHeight / im.naturalWidth, w, w * im.naturalHeight / im.naturalWidth); }; g.globalAlpha = .85; for (let x = 0; x < W + u * .5; x += u * .52) gd('fence', x, u * .54); gd('chedi', W * .2, u * .42); gd('chedi', W * .82, u * .34); gd('chedi', W * .62, u * .24); g.globalAlpha = 1; }
+  const glow = (x, y, r, c) => { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, c); q.addColorStop(1, 'rgba(255,200,90,0)'); g.fillStyle = q; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }, lamp = (x, y, w) => { const im = CEM('skylamp'); if (im) g.drawImage(im, x - w / 2, y - w * .58, w, w * im.naturalHeight / im.naturalWidth); };
+  for (let i = 0; i < 7; i++) { const x = ((i * 37 + 13) % 100) / 100 * W + Math.sin(n / 1300 + i) * 8, y = H * 1.2 - ((R.t * (9 + i * 3) + i * 41) % 140) / 100 * H, w = u * (.09 + i % 3 * .03); g.globalAlpha = .45; glow(x, y, w * 1.4, 'rgba(255,190,90,.5)'); lamp(x, y, w); } g.globalAlpha = 1;   // other lanterns, far off
+  const px = R.x * W, py = H * .7;
+  for (const o of R.L) {
+    if (o.y === undefined || o.y < -.15 || o.y > 1.2) continue; const x = o.x * W, y = o.y * H;
+    if (o.got && o.k !== 'c') { const q = (n - o.got) / 350; if (q < 1) { g.globalAlpha = 1 - q; glow(x + (px - x) * q, y + (py - y) * q, u * (o.k === 'm' ? .3 : .13) * (1 + q), 'rgba(255,240,170,.9)'); g.globalAlpha = 1; } continue; }
+    if (o.k === 's') { glow(x, y, u * .11, 'rgba(255,224,130,.75)'); g.fillStyle = '#fff6d0'; const s = u * .035 * (1 + .25 * Math.sin(n / 160 + o.at * 5)); g.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, r = i % 2 ? s * .45 : s * 1.5; g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } g.fill(); }
+    else if (o.k === 'm') { const b = Math.sin(n / 300) * u * .015; glow(x, y + b, u * .3, 'rgba(190,220,255,.8)'); const im = CEM('n_spiritpearl'), w = u * .19; if (im) g.drawImage(im, x - w / 2, y + b - w / 2, w, w); }
+    else { g.fillStyle = '#3c4468'; g.strokeStyle = '#8fa8d8'; for (const [a, b, r] of [[-.13, .02, .085], [0, -.03, .12], [.14, .02, .08], [.02, .04, .1]]) { g.beginPath(); g.arc(x + a * u, y + b * u, r * u, 0, 7); g.fill(); } g.lineWidth = 2; g.globalAlpha = .7; for (let i = 0; i < 5; i++) { const q = (n / 500 + i * .23) % 1, X = x + (i - 2) * u * .06; g.beginPath(); g.moveTo(X, y + u * (.1 + q * .16)); g.lineTo(X - 2, y + u * (.13 + q * .16)); g.stroke(); } g.globalAlpha = 1; }
+  }
+  // the spirit on its lantern: the more light it has, the brighter
+  const li = Math.min(1, R.stars / R.n), wet = R.t - R.hit < .9, sw = Math.sin(n / 420) * .05 + (R.to - R.x) * .5 + (wet ? Math.sin(n / 40) * .08 : 0), fly = R.done ? Math.max(0, R.t - R.ms / 1000 + 1.2) : 0, Y = py - fly * fly * H * .035; g.globalAlpha = R.done ? Math.max(0, 1 - fly / 3.8) : 1;
+  glow(px, Y, u * (.36 + li * .4), wet ? 'rgba(140,160,220,.4)' : `rgba(255,205,110,${.5 + li * .4})`); g.save(); g.translate(px, Y); g.rotate(sw); lamp(0, 0, u * .3); if (SFT.at) sftDraw(g, UT_GHOST[(R.name.charCodeAt(2) || 0) % 2], 0, u * .46 + Math.sin(n / 300) * u * .012, u * .24); g.restore(); g.globalAlpha = 1;
+  R.pop = R.pop.filter(p => n - p.t < 900); g.textAlign = 'center'; for (const p of R.pop) { const q = (n - p.t) / 900; g.globalAlpha = 1 - q; g.font = '900 22px Kodchasan,sans-serif'; g.lineWidth = 5; g.strokeStyle = '#1a2350'; g.fillStyle = '#cfe0ff'; g.strokeText(p.s, px, Y - u * .3 - q * 30); g.fillText(p.s, px, Y - u * .3 - q * 30); } g.globalAlpha = 1;
+}
+// 🔥 looking for a lost thing: cold … hot, at the top edge while the lantern is lit
+const utHeat = () => { const u = utMe(), q = u?.q, p = P.get(myId); if (!q || q.k !== 'find' || q.stage !== 'go' || !u.lamp || !p) return null; const [x, y] = utAt(q); return Math.max(0, Math.min(1, 1 - (Math.hypot(p.x - x, p.y - y) - 1) / 13)); };
 function utBye(m) { UTBYE.push({ x: m.x, y: m.y, say: m.say, at: Date.now() }); FX.play('levelup'); }
 // HUD: 🏮 lantern switch (night) + 📖 notebook, while you are an undertaker at the temple
 function utHud() {
@@ -109,6 +151,8 @@ function utHud() {
     el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; FX.play('click'); if (b.dataset.k === 'lamp') send({ t: 'ut', op: 'lamp' }); else openPanel({ kind: 'utbook' }); }); }
   const html = `${u.night ? `<button data-k="lamp" class="${u.lamp ? 'on' : ''}"><img src="assets/cem/${u.lamp ? 'lamp_on' : 'lamp_off'}.webp?v=${CEM_V}" alt=""><small>${u.lamp ? 'ดับ' : 'จุด'}ตะเกียง</small></button>` : ''}<button data-k="book">📖<small>สมุดสุสาน</small></button>`;
   if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; }
+  const h = utHeat(); let b = $('#utHeat'); if (h !== null && !b) { b = document.createElement('div'); b.id = 'utHeat'; b.innerHTML = '<b></b><u><s></s></u>'; el.appendChild(b); }
+  if (b) { b.classList.toggle('hidden', h === null); if (h !== null) { b.firstChild.textContent = `${u.q.icon} ${h > .92 ? 'อยู่ตรงนี้แหละ!' : h > .75 ? 'ร้อนมาก' : h > .5 ? 'อุ่นขึ้นแล้ว' : h > .25 ? 'ยังเย็นอยู่' : 'เย็นเฉียบ'}`; b.querySelector('s').style.transform = `scaleX(${h.toFixed(2)})`; } }
   el.classList.remove('hidden');
 }
 setInterval(() => { try { if (G && me) utHud(); } catch (e) { } }, 500);
@@ -127,7 +171,7 @@ function utPanel() {
     const q = u.q;
     if (!q) body = `<div class="jobbox">ยังไม่มีคำขอ · ${u.night ? 'เดินไปคุยกับดวงวิญญาณในลานสุสาน (จุดตะเกียงก่อน)' : 'ดวงวิญญาณออกมาตอนกลางคืน 18:00–05:00'}</div>`;
     else { const sp = u.s[q.si], spAt = sp && utAt(sp), st = q.st && STN(q.st);
-      const step = q.stage === 'ready' ? '🏮 พร้อมแล้ว! กลับไปคุยกับวิญญาณเพื่อจุดโคมส่งขึ้นฟ้า' : q.k === 'bring' ? `🎁 หา${esc(G.items[q.item]?.name || q.item)} ${G.items[q.item]?.icon || ''} มาให้ (มี ${me.inv?.[q.item] || 0})` : `💌 ไปส่งข้อความที่${esc(st?.label || '')}`;
+      const step = q.stage === 'ready' ? '🏮 พร้อมแล้ว! กลับไปคุยกับวิญญาณเพื่อจุดโคมส่งขึ้นฟ้า' : q.k === 'find' ? `${q.icon} จุดตะเกียงแล้วเดินหา${esc(q.thing)}ในลานสุสาน แถบยิ่งร้อนยิ่งใกล้` : q.k === 'bring' ? `🎁 หา${esc(G.items[q.item]?.name || q.item)} ${G.items[q.item]?.icon || ''} มาให้ (มี ${me.inv?.[q.item] || 0})` : `💌 ไปส่งข้อความที่${esc(st?.label || '')}`;
       body = `<div class="jobbox">👻 <b>${esc(q.name)}</b><br>"${esc(q.ask)}"</div><div class="sub">${step}${q.monk ? ` · 🙏 ${esc(q.monk)} ร่วมพิธี (×1.5)` : ' · ชวนพระมายืนใกล้ๆ ตอนทำพิธี รางวัล ×1.5'}</div>
         ${q.stage === 'go' && q.k === 'tell' && st ? B(`📍 นำทางไป${st.label}`, { fn: 'utNav', x: st.x, y: st.y, area: st.area, label: st.label }, 'primary') : spAt ? B(`📍 นำทางไปหา${q.name}`, { fn: 'utNav', x: spAt[0], y: spAt[1], label: q.name }, 'primary') : ''}`; }
   } else {

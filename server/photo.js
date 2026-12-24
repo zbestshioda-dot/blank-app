@@ -35,15 +35,26 @@ function shotsHere(pos, at, h, rain) {   // at(placeKey) -> {x,y} | null
 const daily = (a, day) => (a.phd && a.phd.d === day ? a.phd : (a.phd = { d: day, ids: [] }));
 const shotToday = (a, id, day) => daily(a, day).ids.includes(id);
 
-// the viewfinder: the subject sways across the frame; each shot scores by how close to the centre it was (server keeps the path)
+// the viewfinder (24 Dec): the one you photograph wanders about, stops, and now and then strikes a pose; you move the frame after it and press.
+// K = where it is when: [[ms, x], …], a walk that ends where it began (round and round); C = its poses [[from, to], …] on the same clock.
+// Calling it (twice at most) makes it stop and pose: its own clock stands still for CALL ms. The page works out the same thing (public/photogame.js)
+const HINT = 'เลื่อนกรอบตามตัวแบบ รอตอนโพสท่าแล้วกดถ่าย';
+const PACE = { duck: .26, rabbit: .42, hamster: .36, cat: .34, dog: .42, couple: .2, family: .18, grad: .22 }, CALL = 1300, CALLS = 2, POSE = 750, HIT = .22, DULL = .72;
 function spec(subj, bg, r = Math.random) {
-  return { g: 'photo', n: 3, P: Math.round(1700 + r() * 900), ph: +r().toFixed(3), amp: .36, subj, bg };
+  const v = PACE[subj] || .25, x0 = .25 + r() * .5, K = [[0, x0]], C = []; let t = 0, x = x0;
+  const stay = () => { const w = 1000 + r() * 700; C.push([Math.round(t + 250), Math.round(t + 250 + POSE)]); t += w; K.push([Math.round(t), x]); };
+  for (let i = 0; i < 7; i++) { let to = i === 6 ? x0 : .12 + r() * .76; if (i < 6 && Math.abs(to - x) < .22) to = x > .5 ? x - .3 : x + .3; t += Math.max(250, Math.abs(to - x) / v * 1000); x = +to.toFixed(3); K.push([Math.round(t), x]); stay(); }
+  return { g: 'photo', n: 3, K, C, call: CALL, calls: CALLS, subj, bg };
 }
-const xAt = (s, ms) => .5 + s.amp * Math.sin(2 * Math.PI * (ms / s.P + s.ph));
-function judge(s, taps, ms) {   // taps = ms since the viewfinder opened, one per shot; -> 0..1
-  const t = (Array.isArray(taps) ? taps : []).slice(0, s.n).map(Number).filter(v => Number.isFinite(v) && v >= 0 && v <= ms + 500);
-  if (t.length < s.n || ms < s.n * 400) return 0;
-  return t.reduce((sum, v) => sum + Math.max(0, 1 - Math.abs(xAt(s, v) - .5) / .25), 0) / s.n;
+const lures = (s, L, ms = 1e9) => { const o = []; for (const v of (Array.isArray(L) ? L : []).slice(0, s.calls).map(Number)) if (Number.isFinite(v) && v >= 0 && v <= ms && (!o.length || v >= o[o.length - 1] + s.call)) o.push(v); return o; };
+const clock = (s, ms, L = []) => { const T = s.K[s.K.length - 1][0]; return (ms - L.reduce((n, l) => n + Math.max(0, Math.min(s.call, ms - l)), 0)) % T; };
+function xAt(s, ms, L = []) { const t = clock(s, ms, L), i = Math.max(1, s.K.findIndex(k => k[0] >= t)), [a, p] = s.K[i - 1], [b, q] = s.K[i]; return b > a ? p + (q - p) * (t - a) / (b - a) : q; }
+const posing = (s, ms, L = []) => L.some(l => ms >= l + 150 && ms <= l + s.call) || (t => s.C.some(c => t >= c[0] && t <= c[1]))(clock(s, ms, L));
+const shot = (s, ms, aim, L = []) => Math.min(1, Math.max(0, 1.15 - Math.abs(xAt(s, ms, L) - aim) / HIT)) * (posing(s, ms, L) ? 1 : DULL);
+function judge(s, taps, ms, call) {   // taps = [ms since the viewfinder opened, where the frame was], one per shot; -> 0..1
+  const t = (Array.isArray(taps) ? taps : []).slice(0, s.n).map(v => Array.isArray(v) ? v.slice(0, 2).map(Number) : [NaN]).filter(v => v.length === 2 && v.every(Number.isFinite) && v[0] >= 0 && v[0] <= ms + 500 && v[1] >= 0 && v[1] <= 1);
+  if (t.length < s.n || ms < s.n * 400) return 0; const L = lures(s, call, ms + 500);
+  return t.reduce((sum, v) => sum + shot(s, v[0], v[1], L), 0) / s.n;
 }
 const stars = acc => acc >= .85 ? 3 : acc >= .6 ? 2 : acc >= .3 ? 1 : 0;
 
@@ -74,5 +85,5 @@ function weekly(accts, wk) {
 }
 // what the client needs to draw the album
 const pub = (at = () => null) => ({ album: ALBUM.map(({ id, cat, name, place, chase, subj }) => ({ id, cat, name, place, chase, subj, xy: place ? at(place) : null })), near: NEAR, cats: CATS, gems: SECTION_GEMS, fee: [FEE_MIN, FEE_MAX] });
-module.exports = { CHASE, ALBUM, CATS, BY, SECTION_GEMS, NEAR, SHOT_E, SHOT_PAY, shotsHere, daily, shotToday, spec, xAt, judge, stars, addPhoto, count, nearestPlace,
+module.exports = { HINT, CHASE, ALBUM, CATS, BY, SECTION_GEMS, NEAR, SHOT_E, SHOT_PAY, shotsHere, daily, shotToday, spec, xAt, posing, lures, shot, judge, stars, addPhoto, count, nearestPlace,
   FEE_MIN, FEE_MAX, HIRE_MS, HIRE_NEAR, feeOk, portrait, addStars, weekStars, board, PRIZE, weekly, pub };

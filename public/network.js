@@ -316,7 +316,7 @@ function handle(m) {
     case 'ftool': FTOOL.set(m.id, [m.k, performance.now()]); break;
     case 'hvst': hvstAdd(m); break;
     case 'bbdone': bbDone(m); break;
-    case 'utsay': dialog({ name: `👻 ${m.name}`, lines: [m.say], choices: [{ label: '📖 สมุดสุสาน', fn: () => { dialogClose(); openPanel({ kind: 'utbook' }); } }, { label: '👋 ปิด', fn: dialogClose }] }); break;
+    case 'utsay': utSay(m); break;
     case 'utrite': utRite(m); break;
     case 'utbye': utBye(m); break;
     case 'detlook': DETP['dets' + m.i] && (MISNPC = DETP['dets' + m.i]); dialog({ name: `🔍 สังเกต${m.name}`, npc: 'misnpc', lines: [m.sign, 'ร่องรอยนี้มาจากที่ไหน... ตรงกับคำให้การไหม?'], choices: [{ label: '🗂️ เปิดกระดานสืบสวน', fn: () => { dialogClose(); openPanel({ kind: 'detcase' }); } }, { label: '👋 ปิด', fn: dialogClose }] }); break;
