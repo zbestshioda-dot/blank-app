@@ -1239,7 +1239,7 @@ function msHud() {
       let seenI = ''; try { seenI = localStorage.getItem('lt_ms_intro') || ''; } catch { }
       if (!seenI && popOnce()) {
         try { localStorage.setItem('lt_ms_intro', '1'); } catch { }
-        popup('📕 <b>เมืองนี้มีเนื้อเรื่องหลักด้วยนะ!</b><br>«สาย 99 ไม่เคยถึงปลายทาง» มี 8 บท 6 ฉากจบ พร้อมรางวัลเงินและเพชร', [['📕 เริ่มบทที่ 1 เลย', 'primary', () => FN.openMain()], ['ไว้ทีหลัง', '', () => { }]], 15000, 'soft');
+        popup('📕 <b>เมืองนี้มีเนื้อเรื่องหลักด้วยนะ!</b><br><span class="bL">«สาย 99 ไม่เคยถึงปลายทาง» มี 8 บท 6 ฉากจบ พร้อมรางวัลเงินและเพชร</span><span class="bS">«สาย 99 ไม่เคยถึงปลายทาง» มี 8 บท</span>', [['📕 เริ่มบทที่ 1 เลย', 'primary', () => FN.openMain()], ['ไว้ทีหลัง', '', () => { }]], 15000, 'soft');
       }
     }
   }

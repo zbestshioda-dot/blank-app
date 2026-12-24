@@ -11,6 +11,8 @@ const OPEN = {   // where the player is when the notices arrive
   queue: () => { window.__lt.pop.handle({ t: 'hglob', inQ: 1, q: [1], left: 0 }); },
   wanted: () => { window.__w = setInterval(() => { const m = window.__lt.me; if (m) { m.wanted = 2; m.wantedAt = Date.now() + 9e4; } }, 30); },
   update: () => document.querySelector('#updBar').classList.remove('hidden'),
+  // the news line runs along the top edge: the buttons on the right stand lower meanwhile
+  ticker: () => { const t = document.querySelector('#ticker'); t.firstElementChild.textContent = '🔥 อัปเดตใหญ่! ภารกิจแก๊งประจำสัปดาห์… แตะอ่าน'; t.classList.remove('hidden'); },
   zombies: () => { window.__lt.pop.handle({ t: 'zn', ph: 'warn', end: Date.now() + 12e4, joined: 1 }); document.querySelectorAll('.req').forEach(e => e.remove()); },
   contest: () => window.__lt.pop.handle({ t: 'fc', on: 1, end: Date.now() + 9e5, me: { rank: 3, kg: 12.5 } }),   // 🏆 the nightly fishing contest: its chip stays on for 15 minutes
   window: () => window.__lt.openPanel({ kind: 'quests' }), sheet: () => window.__lt.openPanel({ kind: 'gems' }), map: () => window.__lt.openMap(), talk: () => window.__lt.dialog({ name: 'ลุงจุก', lines: ['สวัสดี วันนี้เป็นยังไงบ้าง'], choices: [{ label: 'สบายดี', fn() { } }, { label: 'ไปก่อนนะ', fn() { } }] }),
@@ -38,6 +40,7 @@ const FIRE = {   // what arrives together
   cook: () => {   // 🍳 cooking: the order ticket stays on
     const L = window.__lt, k = { rid: 'tomyum', until: Date.now() + 90e3, comps: [{ ing: 'chili', at: '', ops: ['chop', 'fry'], k: 0 }, { ing: 'mackerel', at: '', ops: ['chop', 'boil'], k: 0 }, { ing: 'rice', at: 'plate', ops: [], k: 0 }] };
     const T = setInterval(() => { L.me.cook = k; }, 30); setTimeout(() => { clearInterval(T); L.me.cook = null; }, 1150); L.me.cook = k; L.toast('สับหมูแล้ว เอาไปผัดต่อได้เลย', '🔪'); L.gain('xp', '⭐', 'EXP', 12); L.pop.shareOffer({ k: 'fish', item: 'salmon' }); },
+  invite: () => { const L = window.__lt; L.pop.handle({ t: 'zn', ph: 'off', end: 0 }); L.pop.handle({ t: 'zn', ph: 'warn', end: Date.now() + 12e4 }); },   // every night: join the zombie round?
   asks: () => { const L = window.__lt; L.pop.handle({ t: 'gacha', on: 1 }); L.pop.handle({ t: 'gwin', id: 'x1', n: 'น้องสมหญิง', k: 'w:angel' });   // (town news waits while somebody asks)
     L.pop.showReq({ id: 1, kind: 'trade', from: { name: 'สมชายใจดี', c: 'police' } }); L.pop.showReq({ id: 2, kind: 'hop', from: { name: 'น้องฟ้า', c: 'doctor' } }); L.pop.showRing({ id: 3, name: 'ป้าสมศรี', phone: '081-234', known: 1 }); L.toast('สมชายใจดี เข้าเมืองแล้ว', '🟢'); L.pop.setCall({ with: 'ป้าสมศรี', unread: 2 }); },
 };
@@ -69,7 +72,7 @@ module.exports = async p => {
   for (const s of SIZES) {
     const [w, h] = s.split('x').map(Number); await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(700);
     for (const [st, open] of pick(OPEN)) for (const [ev, fire] of pick(FIRE)) {
-      await p.evaluate(() => { const L = window.__lt; L.closePanel(); document.querySelector('#mapView').classList.add('hidden'); try { L.dialogClose(); } catch { } document.querySelectorAll('.req,.kBan,.starPop,.questPop,.catchPop,.shareChip,.notice,.gcNews').forEach(e => e.remove()); L.pop.setCall(null); L.popReset?.(); document.querySelector('#navX')?.onclick?.(); L.pop.handle({ t: 'fc', on: 0 }); L.pop.handle({ t: 'rift', on: 0 }); L.pop.handle({ t: 'hglob', q: [] }); L.pop.handle({ t: 'zn', ph: 'off', end: 0 }); document.querySelector('#updBar').classList.add('hidden'); clearInterval(window.__w); if (window.__w) { window.__w = 0; L.me.wanted = 0; } document.querySelector('#hgWait')?.remove(); document.querySelector('#jailBar')?.remove(); L.popReset?.(); });
+      await p.evaluate(() => { const L = window.__lt; L.closePanel(); document.querySelector('#mapView').classList.add('hidden'); try { L.dialogClose(); } catch { } document.querySelectorAll('.req,.kBan,.starPop,.questPop,.catchPop,.shareChip,.notice,.gcNews').forEach(e => e.remove()); L.pop.setCall(null); L.popReset?.(); document.querySelector('#navX')?.onclick?.(); L.pop.handle({ t: 'fc', on: 0 }); L.pop.handle({ t: 'rift', on: 0 }); L.pop.handle({ t: 'hglob', q: [] }); L.pop.handle({ t: 'zn', ph: 'off', end: 0 }); document.querySelector('#updBar').classList.add('hidden'); document.querySelector('#ticker').classList.add('hidden'); clearInterval(window.__w); if (window.__w) { window.__w = 0; L.me.wanted = 0; } document.querySelector('#hgWait')?.remove(); document.querySelector('#jailBar')?.remove(); L.popReset?.(); });
       await p.waitForTimeout(120); await p.evaluate(open).catch(e => rows.push({ s, st, ev, err: e.message.slice(0, 90) })); await p.waitForTimeout(220);
       await p.evaluate(fire).catch(e => rows.push({ s, st, ev, err: e.message.slice(0, 90) }));
       const all = { n: 0, over: new Set(), block: new Set(), off: new Set(), face: new Set() };

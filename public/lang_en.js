@@ -19803,4 +19803,9 @@ Object.assign(window.LT_EN, {
 "ฤดูละ 4 ชนิด เปลี่ยนทุก 2 วันจริง":"4 a season, new every 2 days",
 });
 // 🏠 placing a gang base by hand (23 Dec)
-Object.assign(window.LT_EN, { "ตั้งฐานตรงนี้": "Build here", "ตรงนี้ตั้งฐานได้": "You can build here", "เดินไปหาพื้นสีเขียว": "Walk to green ground" });
+Object.assign(window.LT_EN, { "ตั้งฐานตรงนี้": "Build here", "ตรงนี้ตั้งฐานได้": "You can build here", "เดินไปหาพื้นสีเขียว": "Walk to green ground",
+"เข้าร่วมรอบนี้ไหม? จะถูกพาออกมาในเมือง":"Join this round? You will be taken into town",
+"3 รอบ มีรางวัลเงิน อยากเล่นไหม?":"3 rounds, cash prizes. Want to play?",
+"เข้าร่วมรอบนี้ไหม? ต้องออกมานอกอาคาร":"Join this round? You must come outdoors",
+"«สาย 99 ไม่เคยถึงปลายทาง» มี 8 บท":"«Bus 99 Never Reached Its Stop», 8 chapters"
+});

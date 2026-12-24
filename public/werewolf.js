@@ -51,7 +51,7 @@ function wwMsg(m) {
     document.body.appendChild(d); setTimeout(() => d.remove(), 8200); return;
   }
   WW = { ...m, endT: performance.now() + Math.max(0, (m.end || 0) - (Date.now() + clockOff)) }; wwBtns();
-  if (m.ph === 'warn' && was !== 'warn') { wwSkip = 0; FX.play('eventBell'); if (!me?.guest) popup('🌕🐺 <b>คืนหมาป่ากำลังจะเริ่ม!</b><br><small>ต้องการเข้าร่วมล่า/หนีหมาป่ารอบนี้ไหม? (ถ้าเข้าร่วมจะถูกพาออกมาในเมือง)</small>', [['✅ เข้าร่วม', 'primary', () => { wwSkip = 0; send({ t: 'wwjoin', ok: 1 }); }], ['ไม่เข้าร่วม', '', () => { wwSkip = 1; send({ t: 'wwjoin', ok: 0 }); znHud(); }]], 25000, true); }
+  if (m.ph === 'warn' && was !== 'warn') { wwSkip = 0; FX.play('eventBell'); if (!me?.guest) popup('🌕🐺 <b>คืนหมาป่ากำลังจะเริ่ม!</b><br><small><span class="bL">ต้องการเข้าร่วมล่า/หนีหมาป่ารอบนี้ไหม? (ถ้าเข้าร่วมจะถูกพาออกมาในเมือง)</span><span class="bS">เข้าร่วมรอบนี้ไหม? จะถูกพาออกมาในเมือง</span></small>', [['✅ เข้าร่วม', 'primary', () => { wwSkip = 0; send({ t: 'wwjoin', ok: 1 }); }], ['ไม่เข้าร่วม', '', () => { wwSkip = 1; send({ t: 'wwjoin', ok: 0 }); znHud(); }]], 25000, true); }
   if (m.ph === 'on' && was === 'warn' && m.me === 'alive') wwCard(`<div style="font-size:56px">🐺</div><b>${esc(m.wname)} คือหมาป่า!</b><p>วิ่งหนีอย่าให้โดนตัว รอดถึงเช้า = ได้รางวัลเต็ม</p>`, 'warn', 3000);
 }
 // 🕵️ ใครคือคนร้าย (server/culprit.js): rules paper, role card, bar, vote list, 💎/🧩 on the map
@@ -90,7 +90,7 @@ function cuMsg(m) {
   const was = CU.ph; CU = { ...m, endT: performance.now() + (m.left || 0) };
   if (m.ph === 'warn' && was !== 'warn' && !me?.guest) {   // 🕵️ a small card, like the werewolf night: the rules paper used to cover the whole screen, even mid-job or in a newcomer's first minute
     cuSkip = 0; FX.play('eventBell');
-    if (me?.career !== 'none') popup('🕵️ <b>"ใครคือคนร้าย" กำลังจะเริ่ม!</b><br><small>เกมจับคนร้าย 3 รอบ มีรางวัลเงิน · อยากเล่นรอบนี้ไหม?</small>', [['ดูกติกา · เล่น', 'primary', () => cuRules(1)], ['ไม่เข้าร่วม', '', () => { cuSkip = 1; send({ t: 'cujoin', ok: 0 }); cuHud(); }]], m.left || 60000, true);
+    if (me?.career !== 'none') popup('🕵️ <b>"ใครคือคนร้าย" กำลังจะเริ่ม!</b><br><small><span class="bL">เกมจับคนร้าย 3 รอบ มีรางวัลเงิน · อยากเล่นรอบนี้ไหม?</span><span class="bS">3 รอบ มีรางวัลเงิน อยากเล่นไหม?</span></small>', [['ดูกติกา · เล่น', 'primary', () => cuRules(1)], ['ไม่เข้าร่วม', '', () => { cuSkip = 1; send({ t: 'cujoin', ok: 0 }); cuHud(); }]], m.left || 60000, true);
   }
   if (m.ph === 'vote' && was !== 'vote' && m.me && m.me !== 'out') { FX.play('eventBell'); cuVote(); }
   if (m.ph === 'off' && was !== 'off') { $('#cuSheet')?.remove(); if (m.fin) { const won = (m.fin.w === 'crook') === (m.fin.mine === 'crook'); FX.play(won ? 'levelup' : 'chime'); cuSheet(`<div class="t">${won ? '🎉 ฝั่งคุณชนะ!' : '😢 ฝั่งคุณแพ้'}</div><p>${esc(m.fin.txt)}</p><p><small>รางวัลส่งไปที่จดหมาย ✉️</small></p>`, [['ปิด', 'primary']]); } }
@@ -249,7 +249,7 @@ function znMsg(m) {
       return;
     }
     ZN = { ...m, endT: performance.now() + Math.max(0, m.end - (Date.now() + clockOff)) };
-    if (m.ph === 'warn' && was !== 'warn') { znSkip = 0; FX.play('eventBell'); if (!me?.guest && !me?.mis && !znNewbie()) popup('🧟 <b>คืนปล่อยผีกำลังจะเริ่ม!</b><br><small>ต้องการเข้าร่วมเอาตัวรอดจากซอมบี้รอบนี้ไหม? (ถ้าเข้าร่วมต้องออกมานอกอาคาร)</small>', [['✅ เข้าร่วม', 'primary', () => { znSkip = 0; send({ t: 'znjoin', ok: 1 }); }], ['ไม่เข้าร่วม', '', () => { znSkip = 1; send({ t: 'znjoin', ok: 0 }); znHud(); }]], 30000, true); }
+    if (m.ph === 'warn' && was !== 'warn') { znSkip = 0; FX.play('eventBell'); if (!me?.guest && !me?.mis && !znNewbie()) popup('🧟 <b>คืนปล่อยผีกำลังจะเริ่ม!</b><br><small><span class="bL">ต้องการเข้าร่วมเอาตัวรอดจากซอมบี้รอบนี้ไหม? (ถ้าเข้าร่วมต้องออกมานอกอาคาร)</span><span class="bS">เข้าร่วมรอบนี้ไหม? ต้องออกมานอกอาคาร</span></small>', [['✅ เข้าร่วม', 'primary', () => { znSkip = 0; send({ t: 'znjoin', ok: 1 }); }], ['ไม่เข้าร่วม', '', () => { znSkip = 1; send({ t: 'znjoin', ok: 0 }); znHud(); }]], 30000, true); }
     if (m.ph === 'on' && was === 'warn' && m.me === 'alive') znCard(`${zIcon(1, 40)}<b>พวกมันมาแล้ว!</b><p>วิ่งหนี อย่าให้ซอมบี้เข้าใกล้ · ห้ามเข้าอาคาร</p>`, '', 2600);
     znHud();
   } else if (m.t === 'zspawn') {

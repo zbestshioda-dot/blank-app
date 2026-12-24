@@ -111,7 +111,7 @@ function reqSync() {
   const mv = [...from.children].filter(e => !e.classList.contains('soft')); if (mv.length) { to.append(...mv); return; }   // (the observer calls again)
   const n = to.children.length; for (const e of to.children) { if (e === to.firstChild && n > 1) e.dataset.more = n - 1; else delete e.dataset.more; }
   if (n && !over) {
-    if (STG.cur?.low) stgPause(); const W = innerWidth, H = innerHeight, q = a.firstChild, { clear } = popPlace(a, W / 2, h => H - (W > H ? 14 : 210) - h / 2, { top: true, push: POP_ALL, way: true, stay: a._q === q ? a._box?.top : undefined, shapes: ['', 's'] }); a._q = q;
+    if (STG.cur?.low) stgPause(); const W = innerWidth, H = innerHeight, q = a.firstChild, { clear } = popPlace(a, W / 2, h => H - (W > H ? 14 : 210) - h / 2, { top: true, push: POP_ALL, way: true, stay: a._q === q ? a._box?.top : undefined, shapes: W > H ? ['', 'w', 's'] : ['', 's'] }); a._q = q;
     a._way = reqWay(); const wait = !clear && !!me?.mis && q.classList.contains('soft'); q.style.visibility = wait ? 'hidden' : ''; if (wait && a.querySelector('.req:not(.soft)')) { a.append(q); return; }   // news from the game waits until the job is done when there is only room on its arrow; people who ask go first
     popMoved();
   } else popMoved();
