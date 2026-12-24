@@ -84,7 +84,7 @@ T('town-wide stop: more than half closed with ✕, counted only after 50 pop-ups
 T('every place, picture and free gift is real; every goal is on some sign', () => {
   const fs = require('fs'), path = require('path'), ICONS = require('../public/assets/icons.json').map;
   for (const [id, g] of Object.entries(NX.GOALS)) {
-    for (const k of g.at || []) assert.ok(ST[k], id + ' → ' + k);
+    for (const k of g.at || []) assert.ok(ST[k] || k === 'lotto', id + ' → ' + k);   // (the lottery seller walks round the fountain)
     assert.ok(/\//.test(g.ic) ? fs.existsSync(path.join(__dirname, '../public/assets', g.ic + '.webp')) : ICONS[g.ic] >= 0, g.ic); assert.ok(g.m >= 1 && g.m <= 5, id); assert.ok(g.t.length <= 24 && g.h.length <= 36, id);
     assert.ok([...NX.CASH, ...NX.NEW, ...NX.NEAR].includes(id), id);
   }

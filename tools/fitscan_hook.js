@@ -5,7 +5,7 @@
 //   side = something inside spills sideways past the window (not inside a sideways-scrolling row)
 //   hud  = a HUD button sits on top of the window (tap would hit the button, not the window)
 //   tiny = text smaller than 10 px
-const PANELS = process.env.FIT_ONLY ? process.env.FIT_ONLY.split(',') : 'phone quests homedeco career rank mail bag topup rewards paper news gang pets market ledger keys gems garage friends folks achv tpass tguide storylog stalls settings profile persona n3 journal invite ideas homes lbook cal bus99 bug bank auras auc eggbook fishrecs furnshop lotto mayor nightmkt couple ev7 pass outfit barber starter'.split(' ');
+const PANELS = process.env.FIT_ONLY ? process.env.FIT_ONLY.split(',') : 'phone quests homedeco career rank mail bag topup rewards paper news gang pets market ledger keys gems garage friends folks achv tpass tguide storylog stalls settings profile persona n3 journal invite ideas homes lbook cal bus99 tour bug bank auras auc eggbook fishrecs furnshop lotto mayor nightmkt couple ev7 pass outfit barber starter'.split(' ');
 const TABS = 'home contacts jobs taxi bills chat rank story mkt stock sell buy items style wall music support week gem'.split(' ');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 module.exports = async p => {

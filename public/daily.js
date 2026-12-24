@@ -539,10 +539,14 @@ function asExtra(S) {
     `<div class="sub">เคยแตะก่อนปลากินเบ็ด ${ten.early} คน (นับซ้ำกับขั้นด้านบนได้)</div>` : ''}` : '';
   return `${fishing}<div class="secT">🌱 ผู้เล่นใหม่ติดอยู่ตรงไหน (คนที่ได้ภารกิจมือใหม่: ${S.nbN} คน)</div><div class="sub">แต่ละข้อทำข้ามลำดับได้ · สมัครใน 30 วันทั้งหมด ${S.allN ?? S.nbN} คน พบการเล่นวันเดียว <b>${S.once}</b> คน (${(S.allN ?? S.nbN) ? Math.round(S.once / (S.allN ?? S.nbN) * 100) : 0}%)</div>${nb}
     ${S.ftue?.n ? `<div class="secT">🧭 มือใหม่รุ่นใหม่ (v2) ทีละขั้น: ${S.ftue.n} คน</div><div class="sub">กลับมาวันที่ 2 ขึ้นไป <b>${S.ftue.back}</b> คน (${Math.round(S.ftue.back / S.ftue.n * 100)}%)</div>${S.ftue.rows.map(([l, n]) => bar(l, n, S.ftue.n, '#9b86e0')).join('')}` : ''}
-    ${S.next?.n ? asNext(S.next, bar) : ''}
+    ${S.next?.n ? asNext(S.next, bar) : ''}${S.tour?.n ? asTour(S.tour, bar) : ''}
     <div class="secT">🧭 ระบบไหนมีคนใช้ (คนที่เล่นใน 7 วัน: ${S.wN} คน)</div>${ft}
     <div class="secT">⏱️ เวลาเล่น</div><div class="sub">เข้าเล่นเฉลี่ย (ค่ากลาง) <b>${S.daysMed}</b> วันต่อคน · เวลาเล่นสะสม (ค่ากลาง) <b>${S.playMed}</b> นาที${S.playN ? ` จาก ${S.playN} คน` : ''} (เริ่มนับตั้งแต่อัปเดตนี้)</div>`;
 }
+// 📔 the town book + the hints (server/tour.js stats)
+const asTour = (T, bar) => `<div class="secT">📔 สมุดเที่ยวเมือง: ${T.n} คน</div>${bar('เปิดสมุดแล้ว', T.op, T.n, '#4bb8a8')}${bar('ครบอย่างน้อย 1 แถวและรับเพชร', T.row, T.n, '#ffd34d')}${bar('ครบทั้งเล่ม', T.all, T.n, '#7fd38a')}${bar('ปิดคำใบ้', T.off, T.n, '#e58a7a')}
+    <div class="sub">กด "พาไป" <b>${T.go}</b> ครั้ง ได้ลองจริง <b>${T.w}</b> · คำใบ้ขึ้น <b>${T.hs}</b> ครั้ง กดตาม <b>${T.ht}</b></div>
+    <div class="sub">ช่องที่คนลองน้อยสุด: ${T.low.map(([t, n]) => `${esc(t)} <b>${n}</b>`).join(' · ')}</div>`;
 // 🪧 the three signs for newcomers (server/nextgoal.js stats)
 const asNext = (N, bar) => `<div class="secT">🪧 ป้าย 3 ทางของผู้เล่นใหม่: ${N.n} คน</div>${bar('เลือกป้ายเองอย่างน้อย 1 ครั้ง', N.pick, N.n, '#8fb3ff')}${bar('ทำเสร็จอย่างน้อย 1 อย่าง', N.one, N.n, '#7fd38a')}${bar('ทำเสร็จครบ 4 อย่าง', N.four, N.n, '#ffd34d')}${bar('ปิดป้ายในตั้งค่า', N.off, N.n, '#e58f8f')}
     <div class="sub">ป้ายขึ้นเอง <b>${N.pop}</b> ครั้ง · กด ✕ <b>${N.x}</b> · ปล่อยให้พับเอง <b>${N.idle}</b> (กด ✕ เกินครึ่ง = เลิกขึ้นเองทั้งเมือง)</div>

@@ -13,19 +13,20 @@ const PH_MORE = [['งาน', '💼', { fn: 'open', kind: 'career' }, 0, 'linea
   ['ตู้ปลา', '🐠', { fn: 'qtab', set: { tab: 'aq' } }, 0, 'linear-gradient(#cdefff,#2f8fd8)'],   // 🐠 home tank (it lived in the old fish book app)
   ['แจ้งบั๊ก', '🐞', { fn: 'open', kind: 'bug' }, 0, 'linear-gradient(#ffd9c2,#e0673b)'],
   ['แนวนอน', '🔄', { fn: 'fs', mode: 'landscape' }, 0, 'linear-gradient(#d8e6ff,#5a7bd8)'],   // 🔄 full screen + landscape (same as ⚙️)
+  ['เที่ยวเมือง', '📔', { fn: 'openTour' }, 0, 'linear-gradient(#6cd6c4,#16807a)'],   // 📔 tour.js: everything the town has, a stamp each
   ['กาชา', '🎱', { fn: 'gacha' }, 0, 'linear-gradient(#d9c2ff,#7a4fc0)'],   // 🎱 gacha.js: shown when gcOn()
   ['God', '👑', { fn: 'open', kind: 'god' }, 1, 'linear-gradient(#fff1a8,#f0b830)']];
 const phOk = a => (!a[3] || me.admin) && (a[2].fn !== 'adReward' || G.ads) && (a[2].fn !== 'openTopup' || G.pay) && (a[2].fn !== 'gacha' || gcOn());   // is this app there for me now?
 // the home screen: the apps people open every day come first; the cards are sized so everything fits on two pages
 const PH_GROUPS = [
-  ['ประจำวัน', 'Daily', ['เควสต์', 'กิจกรรม', 'อีเวนต์', 'รางวัล', 'จดหมาย', 'สมุดชีวิต', 'ไรเดอร์', 'กาชา']],
+  ['ประจำวัน', 'Daily', ['เควสต์', 'เที่ยวเมือง', 'กิจกรรม', 'อีเวนต์', 'รางวัล', 'จดหมาย', 'สมุดชีวิต', 'ไรเดอร์', 'กาชา']],
   ['ผู้คน', 'People', ['โทรศัพท์', 'แชท', 'เพื่อน', 'lifebook', 'ชาวเมือง', 'คู่รัก', 'แก๊ง', 'ชวนเพื่อน', 'เลือกตั้ง']],
   ['เงินและร้าน', 'Money & shops', ['ตลาดกลาง', 'แผงลอย', 'การเงิน', 'การ์ดบริษัท']],
   ['บ้านของฉัน', 'My home', ['ตู้เสื้อผ้า', 'เฟอร์นิเจอร์', 'ตู้ปลา', 'สัตว์เลี้ยง']],
   ['เกม', 'Game', ['ตั้งค่า', 'อัปเดต', 'เรื่องเล่า', 'ตั๋วสาย 99', 'แนวนอน', 'แจ้งบั๊ก', 'ดูโฆษณา', 'God']],
 ];
 const PH_DOCK = ['เควสต์', 'แชท', 'จดหมาย', 'โทรศัพท์'];   // the bottom bar until the player picks their own four (saved as favourites)
-const PH_LABEL = { 'กิจกรรม': ['ปฏิทิน', 'Calendar'], 'อีเวนต์': ['อีเวนต์', 'Events'], 'โทรศัพท์': ['โทรศัพท์', 'Phone'], 'เพื่อน': ['เพื่อน', 'Friends'], 'ตลาดกลาง': ['ตลาดกลาง', 'Market'], 'ตู้ปลา': ['ตู้ปลา', 'Fish tank'], 'ตั๋วสาย 99': ['ตั๋วสาย 99', 'Bus 99'], 'ชวนเพื่อน': ['ชวนเพื่อน', 'Invite'], 'แจ้งบั๊ก': ['แจ้งบั๊ก', 'Bug'], 'แนวนอน': ['แนวนอน', 'Rotate'], 'ดูโฆษณา': ['ดูโฆษณา', 'Watch ad'] };   // one short line under the icon
+const PH_LABEL = { 'เที่ยวเมือง': ['เที่ยวเมือง', 'Town book'], 'กิจกรรม': ['ปฏิทิน', 'Calendar'], 'อีเวนต์': ['อีเวนต์', 'Events'], 'โทรศัพท์': ['โทรศัพท์', 'Phone'], 'เพื่อน': ['เพื่อน', 'Friends'], 'ตลาดกลาง': ['ตลาดกลาง', 'Market'], 'ตู้ปลา': ['ตู้ปลา', 'Fish tank'], 'ตั๋วสาย 99': ['ตั๋วสาย 99', 'Bus 99'], 'ชวนเพื่อน': ['ชวนเพื่อน', 'Invite'], 'แจ้งบั๊ก': ['แจ้งบั๊ก', 'Bug'], 'แนวนอน': ['แนวนอน', 'Rotate'], 'ดูโฆษณา': ['ดูโฆษณา', 'Watch ad'] };   // one short line under the icon
 const phoneLabel = n => PH_LABEL[n]?.[window.LT_LANG === 'en' ? 1 : 0] || n;
 const PH_OUT = new Set(['งาน', 'สมุดปลา', 'เรื่องหลัก', 'บันทึก', 'ประมูล', 'บ้านสวย', 'เดลิเวอรี', 'ลอตเตอรี่', 'บทช่วยสอน', 'วอลเปเปอร์', 'อันดับ', 'สนับสนุน', 'กลุ่มเฟสบุ๊ค', 'โหมดถ่ายรูป', ]);   // ⚙️ settings also stays in the phone (HUD settings must always be reachable, Phase 2C)   // 🌾 farm HUD: no ☰ button, its apps live in the phone   // 🎫 lotto: the seller in the square · 🖼️ wallpaper: in ⚙️ · 🏆 ranks: the board at the town hall · 💖 support: the 💎 · 👥 group: in lifebook
 const FB_GROUP = 'https://www.facebook.com/share/g/197qjw65nT/';   // the game's Facebook group (the 👥 app in the phone)
@@ -82,11 +83,12 @@ const PH_ICO = { 'เควสต์': 'quest', 'โทรศัพท์': 'cal
 // 📱 new app tiles (one sheet, tools/sheets/phone_apps.png, user 14 Dec): each picture is the whole tile
 const PH_T = { 'เควสต์': 'quest', 'โทรศัพท์': 'call', 'จดหมาย': 'mail', 'เพื่อน': 'friends', 'lifebook': 'lifebook', 'กิจกรรม': 'events', 'เลือกตั้ง': 'vote', 'ชาวเมือง': 'town', 'ตู้เสื้อผ้า': 'wardrobe', 'ตู้ปลา': 'aquarium', 'สัตว์เลี้ยง': 'pets', 'รางวัล': 'rewards',
   'ตั้งค่า': 'settings', 'แนวนอน': 'landscape', 'สมุดชีวิต': 'book', 'แชท': 'chat', 'ตลาดกลาง': 'market', 'เฟอร์นิเจอร์': 'furniture', 'อีเวนต์': 'evtiles', 'อัปเดต': 'update', 'เรื่องเล่า': 'tales', 'ชวนเพื่อน': 'invite', 'แจ้งบั๊ก': 'bug', 'การ์ดบริษัท': 'stock',
-  'แผงลอย': 'stall', 'คู่รัก': 'couple', 'การเงิน': 'money', 'ตั๋วสาย 99': 'bus99', 'แก๊ง': 'gang', 'กาชา': 'gacha' };
+  'แผงลอย': 'stall', 'คู่รัก': 'couple', 'การเงิน': 'money', 'ตั๋วสาย 99': 'bus99', 'แก๊ง': 'gang', 'กาชา': 'gacha', 'เที่ยวเมือง': 'tour' };
 const phIco = l => PH_T[l] ? `<i class="pt" style="background:url(assets/phapp2/${PH_T[l]}.webp?v=1) center/100% 100% no-repeat"></i>` : '';
 // 🔴 red dot on an app with something new (user 14 Dec)
 const phNew = (l, m) => { try {
   if (l === 'lifebook') return lbUnread() > 0; if (l === 'แชท') return chatNew();
+  if (l === 'เที่ยวเมือง') return tbNew();
   if (l === 'อัปเดต') return localStorage.getItem('lt_news') !== NEWS[0]?.v;
   if (l === 'เรื่องหลัก') return !!(MSV?.step && !MSV.end && MSV.step.k === 'scene');
   if (l === 'ไรเดอร์') return (me.jobs || []).some(j => j.state === 'open');

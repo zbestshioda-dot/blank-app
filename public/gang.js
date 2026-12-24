@@ -527,6 +527,7 @@ function renderPanel(p) {
     case 'paper': return paperPanel();
     case 'nightmkt': return nmPanel();
     case 'bus99': return bus99Panel();
+    case 'tour': return tourPanel();
     case 'spon': return sponPanel();
     case 'journal': return journalPanel(p);
     case 'folkgift': return folkGiftPanel(p);

@@ -18,7 +18,7 @@ const DECO = ['xgnome', 'xcoatrack', 'xmagrack', 'xfan', 'xblanket', 'xbarstool'
 const AGAIN = ['gtulips', 'groses', 'gfbox', 'gplanter'];   // owned them all: garden pieces you can have many of
 const PIERS = ['pier_l1', 'pier_l2', 'pier_p', 'pier_s1', 'pier_s2'];
 
-// ic: one of the game's pixel icons (assets/icons.json) or a picture · ev: what counts · m: minutes, about · n: how many · at: places (station ids, the nearest one is used) · can(a, c): doable right now
+// ic: one of the game's pixel icons (assets/icons.json) or a picture · ev: what counts · m: minutes, about · n: how many · at: places (station ids, the nearest one is used) · can(a, c): doable right now · st: its stamp in the town book
 const GOALS = {
   fish2: { ev: 'q.fish', m: 2, n: 2, at: PIERS, ic: '🐟', t: 'ตกปลาอีก 2 ตัว', h: 'ริมน้ำตรงไหนก็ได้', can: (a, c) => !c.done('fish2') && a.energy >= 15 },
   fish3: { ev: 'q.fish', m: 3, n: 3, at: PIERS, ic: '🐟', t: 'ตกปลา 3 ตัว', h: 'ลุ้นปลาแปลก ขายได้แพง', can: (a, c) => c.done('fish2') && a.energy >= 20 },
@@ -29,19 +29,25 @@ const GOALS = {
   work1: { ev: 'task', m: 3, ic: 'hud/work', t: 'ทำงานชิ้นแรก', h: 'รับค่าจ้างก้อนแรก', can: (a, c) => (a.career || 'none') !== 'none' && !c.done('work1') && a.energy >= 15 },
   work2: { ev: 'task', m: 5, n: 2, ic: 'hud/work', t: 'ทำงาน 2 ชิ้น', h: 'ยิ่งทำ เลเวลงานยิ่งขึ้น', can: (a, c) => (a.career || 'none') !== 'none' && c.done('work1') && a.energy >= 25 },
   favour: { ev: 'favour', m: 4, ic: '🤝', t: 'ช่วยชาวเมือง 1 คน', h: 'หาของที่เขาอยากได้ไปให้', can: (a, c) => c.favour },
-  egg: { ev: 'eggname', m: 1, ic: 'kit/i_egg', t: 'รับไข่สัตว์เลี้ยง', h: 'ตั้งชื่อ แล้วรอดูว่าฟักเป็นตัวอะไร', can: a => !!a.nb?.egg && !a.nb.egg.h && !a.nb.egg.n },
-  home: { ev: 'home', m: 1, ic: '🏡', t: 'ไปดูบ้านของเรา', h: 'มีบ้านฟรีรออยู่ 1 หลัง', can: (a, c) => a.house >= 0 && !c.done('home') && !c.home },
-  furn: { ev: 'hplace', m: 2, ic: '🪑', t: 'จัดบ้านชิ้นแรก', h: 'แถมของแต่งบ้านให้ 1 ชิ้น', can: (a, c) => a.house >= 0 && !c.done('furn') },
-  story: { ev: 'story', m: 3, ic: 'hud/story', t: 'เรื่องลับของรถสาย 99', h: 'เนื้อเรื่องหลักของเมืองนี้', can: (a, c) => c.story },
-  veg: { ev: 'plant', m: 2, ic: '🌱', t: 'ปลูกผักหน้าบ้าน', h: 'มีเมล็ดให้ฟรี กลับมาเก็บไปขาย', can: (a, c) => c.veg && a.energy >= 10 },
-  pray: { ev: 'pray', m: 2, at: ['wat_pray'], ic: '🙏', t: 'ไหว้พระขอพร', h: 'ครั้งแรกของวันได้เงินกับแรง', can: a => a.money >= 40 },
-  ride: { ev: 'ride', m: 2, at: ['ride_ferris', 'ride_carousel'], ic: '🎡', t: 'เล่นเครื่องเล่นสวนสนุก', h: 'เล่นฟรี ขึ้นได้เลย', can: () => true },
+  egg: { st: 'pet', ev: 'eggname', m: 1, ic: 'kit/i_egg', t: 'รับไข่สัตว์เลี้ยง', h: 'ตั้งชื่อ แล้วรอดูว่าฟักเป็นตัวอะไร', can: a => !!a.nb?.egg && !a.nb.egg.h && !a.nb.egg.n },
+  home: { st: 'home', ev: 'home', m: 1, ic: '🏡', t: 'ไปดูบ้านของเรา', h: 'มีบ้านฟรีรออยู่ 1 หลัง', can: (a, c) => a.house >= 0 && !c.done('home') && !c.home },
+  furn: { st: 'home', ev: 'hplace', m: 2, ic: '🪑', t: 'จัดบ้านชิ้นแรก', h: 'แถมของแต่งบ้านให้ 1 ชิ้น', can: (a, c) => a.house >= 0 && !c.done('furn') },
+  story: { st: 'story', ev: 'story', m: 3, ic: 'hud/story', t: 'เรื่องลับของรถสาย 99', h: 'เนื้อเรื่องหลักของเมืองนี้', can: (a, c) => c.story },
+  veg: { st: 'veg', ev: 'plant', m: 2, ic: '🌱', t: 'ปลูกผักหน้าบ้าน', h: 'มีเมล็ดให้ฟรี กลับมาเก็บไปขาย', can: (a, c) => c.veg && a.energy >= 10 },
+  pray: { st: 'pray', ev: 'pray', m: 2, at: ['wat_pray'], ic: '🙏', t: 'ไหว้พระขอพร', h: 'ครั้งแรกของวันได้เงินกับแรง', can: a => a.money >= 40 },
+  ride: { st: 'ride', ev: 'ride', m: 2, at: ['ride_ferris', 'ride_carousel'], ic: '🎡', t: 'เล่นเครื่องเล่นสวนสนุก', h: 'เล่นฟรี ขึ้นได้เลย', can: () => true },
   siamsi: { ev: 'siamsi', m: 2, at: ['wat_siamsi'], ic: '🎋', t: 'เสี่ยงเซียมซี', h: 'ดูดวงวันนี้ 10 LC', can: a => a.money >= 40 },
-  claw: { ev: 'claw', m: 2, at: ['clawst'], ic: '🧸', t: 'คีบตุ๊กตา', h: 'ลองมือ ครั้งละ 30 LC', can: a => a.money >= 100 },
+  claw: { st: 'claw', ev: 'claw', m: 2, at: ['clawst'], ic: '🧸', t: 'คีบตุ๊กตา', h: 'ลองมือ ครั้งละ 30 LC', can: a => a.money >= 100 },
+  // 📔 from the town book (server/tour.js): 't.x' = its stamp was just earned
+  cook: { st: 'cook', ev: 't.cook', m: 3, at: ['kitchen'], ic: '🍳', t: 'ทำกับข้าวจานแรก', h: 'ของในกระเป๋าทำได้แล้ว', can: (a, c) => c.cook },
+  tarot: { st: 'tarot', ev: 't.tarot', m: 2, at: ['fortune'], ic: '🔮', t: 'ให้แม่หมอเปิดไพ่', h: 'ดูดวงวันนี้ 50 LC', can: a => a.money >= 150 },
+  lotto: { st: 'lotto', ev: 't.lotto', m: 1, at: ['lotto'], ic: 'hud/money', t: 'ซื้อหวยใบแรก', h: 'ลุ้นรางวัลใหญ่ 3 ล้าน', can: a => a.money >= 400 },
+  sing: { st: 'sing', ev: 't.sing', m: 2, at: ['bstage'], ic: '🎤', t: 'ร้องคาราโอเกะ', h: 'ขึ้นเวทีในบาร์ ร้องฟรี', can: () => true },
+  gym: { st: 'gym', ev: 't.gym', m: 3, at: ['gym'], ic: '🏋️', t: 'ไปฟิตเนส', h: 'บัตรวันละ 150 LC แรงเกิน 100', can: a => a.money >= 500 },
 };
 // what each lane draws from, best first; near = the closest of everything that has a place and is not on the other two signs
 const CASH = ['job', 'work1', 'favour', 'work2', 'sell'];
-const NEW = ['egg', 'home', 'furn', 'story', 'veg', 'pray', 'ride', 'siamsi', 'claw'];
+const NEW = ['egg', 'home', 'furn', 'story', 'veg', 'pray', 'ride', 'siamsi', 'claw', 'cook', 'tarot', 'sing', 'lotto', 'gym'];   // never tried comes before tried (c.had: it has its stamp in the town book)
 const NEAR = ['fish2', 'sell', 'eat', 'chat', 'fish3', 'veg', 'pray', 'siamsi', 'ride', 'claw'];
 const FIRSTS = [...NEW, 'chat', 'work1'];       // a first time only counts once, on a sign or not
 const need = id => GOALS[id].n || 1;
@@ -57,7 +63,7 @@ const doable = (a, c, id) => { try { return !!GOALS[id].can(a, { ...c, done: k =
 function offer(a, c) {
   const x = a.nx, can = id => GOALS[id].ev !== GOALS[x.l]?.ev && doable(a, c, id), was = id => (x.dn[id] || 0) * 3 + Math.floor((x.sh[id] || 0) / (GOALS[id].pin || 1));
   const best = (list, used, extra = () => 0) => list.filter(id => !used.includes(id) && can(id)).map((id, i) => [was(id) + extra(id), i, id]).sort((p, q) => p[0] - q[0] || p[1] - q[1])[0]?.[2] || '';
-  const cash = best(CASH, []), nu = best(NEW, [cash]);
+  const cash = best(CASH, []), nu = best(NEW, [cash], id => c.had?.(id) ? 60 : 0);
   const far = id => { const d = c.dist?.(id); return d == null ? 90 : d; };
   const near = best(NEAR, [cash, nu], id => was(id) * 11 + far(id));   // one turn of waiting = 12 steps further away
   x.o = [near, cash, nu];

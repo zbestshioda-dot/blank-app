@@ -237,7 +237,7 @@ function guideTalk(n) {
   const back = { label: '↩️ กลับ', fn: () => menu(['มีอะไรอยากถามอีกไหมจ๊ะ']) };
   const menu = lines => dialog({ ...base, lines, instant: true, main: 1, choices: [
     { label: '🧭 พาไปที่...', cls: 'big primary', fn: () => dialog({ ...base, instant: true, lines: ['อยากไปไหนจ๊ะ เดี๋ยวพี่ชี้ทางให้ เดินตามลูกศรสีเหลืองไปได้เลย'], choices: [...GUIDE_GO.map(([l, k]) => ({ label: l, fn: () => { dialogClose(); setGuide(k); } })), back] }) },
-    ...goalsOf(sf).map(g => ({ ...g, cls: 'goal' })), { label: '🎬 สอนเล่นหน่อย', fn: () => { dialogClose(); nsHow(true); } }, ...GUIDE_TOPICS.map(([l, ls]) => ({ label: l, fn: () => menu(ls) })),
+    ...goalsOf(sf).map(g => ({ ...g, cls: 'goal' })), { label: '📔 ในเมืองมีอะไรเล่นบ้าง', fn: () => { dialogClose(); FN.openTour(); } }, { label: '🎬 สอนเล่นหน่อย', fn: () => { dialogClose(); nsHow(true); } }, ...GUIDE_TOPICS.map(([l, ls]) => ({ label: l, fn: () => menu(ls) })),
     ...(chatOf(sf).length ? [{ label: '💞 คุยเล่นกับพี่ฟ้า', fn: () => dialog({ ...base, instant: true, lines: [GUIDE_HI[Math.floor(Math.random() * GUIDE_HI.length)]], choices: [...chatOf(sf), back] }) }] : []),
     { label: '👋 ขอบคุณนะ', fn: dialogClose }] });
   const tip = !me.vehicles?.length && (me.money || 0) < 2000 ? 'ยังไม่มีเงินใช่ไหม ลองไปตกปลาก่อนเลย พี่พาไปหาน้าเล็กได้นะ' : me.career === 'none' ? 'ยังไม่มีงานทำเหรอ ลองดูว่ามีอาชีพอะไรบ้างสิ' : 'วันนี้อยากรู้อะไรจ๊ะ';

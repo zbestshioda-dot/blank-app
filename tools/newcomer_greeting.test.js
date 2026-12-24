@@ -9,7 +9,7 @@ const ctx = {
   FOLK_DEF: { local: { id: 'local', desk: true } },
   folkNear: a => a.near, dist: a => a.distance,
   folkOf: () => ({ talk: 'today' }), earn: (a, n) => a.money += n,
-  nxEv: (a, k) => (a.signs = a.signs || []).push(k), tgRun() {}, toast() {}, send() {}, markMe() {}, feed() {}
+  nxEv: (a, k) => (a.signs = a.signs || []).push(k), tourHint() {}, tgRun() {}, toast() {}, send() {}, markMe() {}, feed() {}
 };
 vm.runInNewContext(block('const NB = [', 'function tgRun') +
   block('function nbCheckDone', 'let nbArrivals') +

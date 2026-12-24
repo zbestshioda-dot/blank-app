@@ -364,6 +364,7 @@ const AV = 'v133';   // atlas version: bump after any atlas rebuild (the texture
 //#part coach.js
 //#part onboard.js
 //#part nextgoal.js
+//#part tour.js
 //#part bboard.js
 //#part detnote.js
 //#part undertaker.js
