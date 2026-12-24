@@ -2,6 +2,9 @@
 // node tools/news.test.js — the update pop-up only shows when NEWS[0].v is new to the player:
 // a reused id means players who saw the old entry never see the new one.
 const src = require('fs').readFileSync(require('path').join(__dirname, '../public/news.js'), 'utf8');
+// the file must really run: on 24 Dec a line slipped outside its [ ] and no player saw any pop-up (the checks below only read the text)
+let NW; try { NW = new Function(src + '; return NEWS')(); } catch (e) { console.log('FAIL news.js does not run:', e.message); process.exit(1); }
+const odd = NW.find(n => !n.v || !n.d || !Array.isArray(n.items) || !n.items.length || n.items.some(x => typeof x !== 'string')); if (odd) { console.log('FAIL NEWS entry is broken:', odd.v); process.exit(1); }
 const i = src.indexOf('const NEWS = ['), ids = [...src.slice(i).matchAll(/\{ v: '([^']+)'/g)].map(m => m[1]);
 const dup = ids[0] && ids.indexOf(ids[0]) !== ids.lastIndexOf(ids[0]) ? [ids[0]] : [];
 if (!ids.length) { console.log('FAIL NEWS not found'); process.exit(1); }
