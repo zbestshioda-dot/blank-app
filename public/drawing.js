@@ -38,6 +38,7 @@ function townTint(dark, hour) {
   return `rgba(${r},${g},${b},${(dark * .8).toFixed(3)})`;
 }
 function draw(t) {
+  seaTick();
   if (PF.on) { PF.n++; if (PF.flush) mainCtx.getImageData(0, 0, 1, 1); PF.last = performance.now(); }
   // snap the camera to whole device pixels so the map does not shimmer against the player while walking
   const c = camera(), X = Math.round(-c.x * DPR) / DPR, Y = Math.round(-c.y * DPR) / DPR;
@@ -103,7 +104,7 @@ function draw(t) {
   const ents = doorCols;
   const vis = (x, y, r = 8) => inside(x, y) && x * TS + X > -r * TS && x * TS + X < VW + r * TS && y * TS + Y > -2 * TS && y * TS + Y < VH + r * TS;
   for (const b of G.map.buildings) if (vis(b.x + b.w / 2, b.y + b.h)) ents.push([b.y + b.h, 0, b]);
-  for (const p of G.props) if (vis(p.x, p.y, tallOf(p.s)) && !(p.until && Date.now() + clockOff >= p.until) && !projHides(p)) !hqHides(p.x, p.y - .3) && ents.push([GROUND_PROP.test(p.s) ? -1e9 : p.sy ?? p.y, 1, p]);
+  for (const p of G.props) if (vis(p.x, p.y, tallOf(p.s)) && !(p.until && Date.now() + clockOff >= p.until) && !projHides(p) && !(p.s === 'l_petals' && SEA.k !== 'h' && SEA.k !== 'r')) !hqHides(p.x, p.y - .3) && ents.push([GROUND_PROP.test(p.s) ? -1e9 : p.sy ?? p.y, 1, p]);
   if (PROJ?.done?.length && PART.m && (A?.id === 'town')) for (const d of PROJ.done) { const L = G.projPlace?.[d.id]; if (!L || !vis(L.cx, L.by - 3, 10) || !projArt(d.id)) continue;   // 🏗️ what the town built
     if (d.id === 'bridge13') { ents.push([L.by - 3.2, 31, { id: d.id, part: 'deck', L }]); ents.push([L.by - .7, 31, { id: d.id, part: 'rail', L }]); }
     else ents.push([L.by, 31, { id: d.id, L }]); }
@@ -121,10 +122,12 @@ function draw(t) {
   if (A?.id === 'town') { xtraEnts(ents, vis); cuEnts(ents, vis); nyEnts(ents, vis); }
   if (TOX && A?.id === 'toxic') for (const n of TOX) if ((n.hp > 0 || n.k === 'tree') && vis(n.x, n.y, 3)) ents.push([n.y + .3, 77, n]);
   if (Date.now() + clockOff < (G.xmasEnd || 0) && vis(XMAS_DEER.x, XMAS_DEER.y, 3)) ents.push([XMAS_DEER.y + .3, 6, XMAS_DEER]);   // 🎄 the showcase reindeer pulling the sleigh   // manholes, puddles, grass tufts lie flat
+  if (myRoom?.rk === 'house') fmEnts(ents, vis); else FM.act = [];   // 💍 family.js
+  seaEnts(ents, vis);   // ⛄ season.js
   for (const tr of G.trees) if (vis(tr[0] + .5, tr[1] + 1, 4) && !hqHides(tr[0] + .5, tr[1] + .5)) ents.push([tr[1] + .95, 2, tr]);
   for (const h of HQS) if (h.area === A?.id && vis(h.tx + 3, h.ty + 3, 8)) ents.push([h.ty + 3, 14, { fx: 'ghq', h }]);
   if (HQP && A?.id) ents.push([-1e9 + 1, 14, { fx: 'hqzone' }]);
-  for (const f of roomFurniture) if (vis(f[1], f[2], 4)) ents.push([/rug|carpet|welcome|f_mat|ad_mat|ad_neon|br_stage|^~|^y_soil/.test(f[0]) ? -1e9 : f[2], 3, f]);   // rugs and mats lie on the floor: always under people
+  for (const f of roomFurniture) if (vis(f[1], f[2], 4)) ents.push([/rug|carpet|welcome|f_mat|k_mat|ad_mat|ad_neon|br_stage|^~|^y_soil/.test(f[0]) ? -1e9 : f[2], 3, f]);   // rugs and mats lie on the floor: always under people
   if (A?.id === 'town') for (const s of G.stations) if (s.type === 'ride' && vis(s.cx, rideBottom(s), 10)) ents.push([s.k === 'pool' || s.k === 'bumper' ? -1e8 : rideBottom(s), 8, s]);
   { const c = A?.id === 'town' && STN('ride_bumper'); if (c && vis(c.cx, rideBottom(c), 10)) ents.push([rideBottom(c), 41, { draw(X, Y) { arenaFront(c, X, Y); } }]); }   // the arena's near wall, before the cars
   if (A?.id === 'temple' || A?.id === 'town') { crowdEnts(A, ents, vis); wlEnts(A, ents, vis); }
@@ -295,6 +298,7 @@ function draw(t) {
       ctx.fillRect(0, 0, VW, VH);
       if (!myRoom) drawLights(X, Y, dark, wind);
     }
+    if (!myRoom) seaSky(X, Y, t, A);   // ❄️ a few flakes / drops (season.js)
   }
   else {
   if (!myRoom && drawArea?.id === 'town') { drawSmoke(X, Y, t); drawClouds(X, Y, night); }
@@ -426,7 +430,7 @@ function doorRing(px, py, rx, ry, a, t) {
   ctx.strokeStyle = `rgba(201,161,90,${Math.min(1, a) * .9})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(px, py, rx, ry, 0, 0, 7); ctx.stroke();
   ctx.strokeStyle = `rgba(250,236,200,${.55 + Math.sin(t / 420) * .35})`; ctx.lineWidth = 1.6; ctx.setLineDash([6, 5]); ctx.lineDashOffset = -t / 90; ctx.beginPath(); ctx.ellipse(px, py, rx * .9, ry * .9, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]); ctx.lineDashOffset = 0;
 }
-const TL_IMG = Object.assign(new Image(), { src: 'assets/props/traffic_light.webp?v=2' }), TL_LAMP = [[.495, .144], [.498, .275], [.494, .408]];
+let TL_IMG = Object.assign(new Image(), { src: 'assets/props/traffic_light.webp?v=2' }); const TL_LAMP = [[.495, .144], [.498, .275], [.494, .408]];
 function drawTL(e, X, Y) {
   const u = TS / 16, x = Math.round(e.x * TS + X), y = Math.round(e.y * TS + Y);
   ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(x - 3 * u, y - u, 6 * u, 1.5 * u);   // foot shadow

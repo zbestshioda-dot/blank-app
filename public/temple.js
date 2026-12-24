@@ -4,7 +4,7 @@
 // ------------------------------------------------------------------ 🛕 the temple: painted sprites (assets/temple.webp), shapes as a fallback
 let WJ = null, WIMG = null;
 let watAsked = false;   // loaded the first time the temple (or its front in town) comes into view
-function loadWat() { if (watAsked) return; watAsked = true; fetch('assets/temple.json?v=7').then(r => r.json()).then(j => { const im = new Image(); im.onload = () => { WJ = j; WIMG = im; }; im.src = 'assets/temple.webp?v=8'; }).catch(() => { watAsked = false; }); }
+function loadWat() { if (watAsked) return; watAsked = true; fetch('assets/temple.json?v=7').then(r => r.json()).then(j => { const im = new Image(); im.onload = () => { WJ = j; WIMG = im; }; im.src = seaFile('temple'); }).catch(() => { watAsked = false; }); }
 function wdraw(n, cx, by, wT, alpha = 1) { const r = WJ?.s[n]; if (!r) return false; const w = wT * TS, h = w * r[3] / r[2]; ctx.globalAlpha = alpha; ctx.drawImage(WIMG, r[0], r[1], r[2], r[3], cx - w / 2, by - h, w, h); ctx.globalAlpha = 1; return true; }
 const monkFr = {};
 const MONK_N = ['down0', 'down1', 'down2', 'up0', 'up1', 'left0', 'left1', 'left2'];   // frames in assets/monk.webp (cut from temple.webp so a monk in town doesn't load the whole 23 MB temple sheet)

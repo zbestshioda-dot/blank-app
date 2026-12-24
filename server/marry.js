@@ -18,8 +18,8 @@ function bondAdd(a, b, day) {
 function canPropose(a, b, t) {
   if (!b || key(a) === key(b)) return 'เลือกคนที่จะขอก่อนนะ';
   if (!a.ring) return 'ต้องมีแหวนก่อน ซื้อได้ที่ซุ้มแต่งงานในวัด 💍';
-  if (a.spouse) return 'คุณแต่งงานแล้ว';
-  if (b.spouse) return `${b.name}แต่งงานแล้ว`;
+  if (a.spouse || a.fam?.id) return 'คุณแต่งงานแล้ว';   // (fam: married to a townsperson, server/family.js)
+  if (b.spouse || b.fam?.id) return `${b.name}แต่งงานแล้ว`;
   if (bond(a, b) < BOND_NEED) return `ยังสนิทกันไม่พอ (${bond(a, b)}/${BOND_NEED} ❤️) อยู่ด้วยกันบ่อยๆ ก่อนนะ`;
   for (const x of [a, b]) if (x.divAt && t - x.divAt < REWED_MS) return `${x === a ? 'คุณ' : x.name}เพิ่งหย่า ต้องรอครบ 7 วันก่อนแต่งใหม่`;
   return '';

@@ -2,7 +2,7 @@
 // (a photo of the place, cut by tools/cut_paper.py, the people of the story drawn in front of it), the three richest on a podium, yesterday's other news,
 // the players' small ads with their faces, and a desk where you write one and see it printed while you type. Rules: server/paper.js
 const NP_PIC = {   // kind of news → its picture + one line under the headline
-  '💍': ['wed', 'ทั้งเมืองร่วมยินดีกับคู่ใหม่ ขอให้รักกันนานๆ'], '🏗️': ['home', 'ผลงานจากเงินลงขันของชาวเมือง'], '🗺️': ['gang', 'สมาชิกแก๊งทำงานในย่านนี้ได้เงินเพิ่ม 5%'],
+  '💍': ['wed', 'ทั้งเมืองร่วมยินดีกับคู่ใหม่ ขอให้รักกันนานๆ'], '👶': ['home', 'บ้านหลังนี้มีสมาชิกใหม่แล้ว'], '🏗️': ['home', 'ผลงานจากเงินลงขันของชาวเมือง'], '🗺️': ['gang', 'สมาชิกแก๊งทำงานในย่านนี้ได้เงินเพิ่ม 5%'],
   '🌅': ['rift', 'ชาวเมืองรวมพลังกันที่น้ำพุจนฟ้าสว่าง'], '🤝': ['square', 'ขอบคุณทุกคนที่ช่วยงานเมืองเมื่อวาน'], '🚌': ['bus', 'รถเมล์สาย 99 โผล่มารับผู้โดยสารกลางดึกอีกครั้ง'], '💘': ['fair', 'คู่รักคู่ใหม่ล่าสุดของเมือง'],
   '🏮': ['mark', 'ของดีในตลาดนัดมีจำกัด ใครมาก่อนได้ก่อน'], '🏢': ['condo', 'ยินดีต้อนรับเพื่อนบ้านใหม่'], '🪑': ['square', 'เดินผ่านเมื่อไหร่ก็เห็นชื่อทุกครั้ง']
 };

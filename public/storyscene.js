@@ -23,6 +23,7 @@ const SS_PIC = {
   s3_bus_fog: 'fog _68 me65 choei77', s3_tickets: 'dust _40-72 me37 choei72', s3_coffee: 'gold _30-59 dam27 me59', t_somjai_5: 'gold _52,40 me56', s3_dough: 'dust _50 somjai40 me59', s3_stars: 'gold _54 me46 mprang62,48',
   s3_choei_sunset: 'gold _44 choei38 me54', s3_forget: 'fog _46 may35 tonkla42 me57', s3_match: 'dust _38-65 me37 tonkla65', s3_party: 'gold _40 dam15,50 choei29,48 somjai41 mprang59,52 tonkla67,48 me82', s3_walk_night: 'fly _31-64 dam31 me64',
   s3_rain_pier: 'rain _36-66 dam34 me66', s3_envelope: 'rain _35-66 me35 dam66', s3_push: 'rain _62 dam53 me73', s3_water: 'rain _52,40 dam40 me81', s3_spirit: '_38 dam34 me70', s3_letter: 'rain _44 me40', epilogue: 'leaf _62 joe40,55 somjai53,60 dam65,55 mprang79,80 choei88,58',
+  fam_propose: 'gold _48,45', fam_wedding: 'gold _50,60', fam_stork: 'dust _48,62',   // family.js
   'end/happy': 'dust _48,60', 'end/true': '_70,60', 'end/love': 'gold _58,60', 'end/friendship': 'leaf _48,50', 'end/tragic': 'fog _33,45', 'end/secret': 'star _48,55',
   // the letters' pictures
   t_somjai_81: 'dust _55 somjai73 me36', t_fortune_5: 'ember _48 d_fortune27 me72', t_mprang_66: 'gold _52 me38 mprang51 choei64', t_joe_46: 'dust _60 joe74 somjai60 me47', t_tonkla_15: '_55 tonkla47 me68', t_mprang_4: 'gold _56 mprang52,56 me66',

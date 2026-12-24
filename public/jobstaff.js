@@ -381,10 +381,10 @@ function drawZonesOnMap(g, A, k, icons) {
   const R = G.ranch;
   if (R) {   // 🐄 the ranch: pasture, white fence with its gate, the three barns and the pigs' mud
     const [x0, y0] = L(R.x0, R.y0), w = (R.x1 - R.x0 + 1) * k, h = (R.y1 - R.y0 + 1) * k;
-    g.fillStyle = SNOW ? '#e7eef3' : '#8cc46a'; g.fillRect(x0, y0, w, h);
+    g.fillStyle = SEA_MAPG[SEA.k] || '#8cc46a'; g.fillRect(x0, y0, w, h);
     g.fillStyle = '#7a5a3c'; { const [mx, my] = L(R.x0 + 9, 65); g.fillRect(mx, my, 7 * k, 6 * k); }
     g.strokeStyle = '#fbf6ea'; g.lineWidth = Math.max(1, k * .35); g.strokeRect(x0 + .5, y0 + .5, w - 1, h - 1);
-    { const [gx, gy] = L(R.gate[0], R.y1); g.fillStyle = ranchOpen() ? (SNOW ? '#e7eef3' : '#8cc46a') : '#a0703f'; g.fillRect(gx, gy, (R.gate[1] - R.gate[0] + 1) * k, k); }
+    { const [gx, gy] = L(R.gate[0], R.y1); g.fillStyle = ranchOpen() ? (SEA_MAPG[SEA.k] || '#8cc46a') : '#a0703f'; g.fillRect(gx, gy, (R.gate[1] - R.gate[0] + 1) * k, k); }
     for (const b of R.barns) { const [bx, by] = L(b.x - 2, R.y0 + 1); g.fillStyle = b.k === 'cow' ? '#c8382f' : b.k === 'pig' ? '#9a8f80' : '#b8875a'; g.fillRect(bx, by, 4 * k, 4 * k); }
     if (icons) { g.font = `${Math.max(12, k * 3)}px 'Apple Color Emoji','Noto Color Emoji',serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('🐄', x0 + w / 2, y0 + h * .62); }
   }
@@ -399,16 +399,15 @@ const MAP_IMG = {};
 let curMapId = '';
 function mapArt(id) {
   if (!/^(town|housing|temple|toxic)$/.test(id || '')) return null;
-  const sn = false;
-  const key = sn ? `${id}_snow` : id;
+  const sn = SEA.k && id !== 'toxic';   // 🍂 the same map in the season's colours (tools/cut_season.py maps)
+  const key = sn ? `${id}_${SEA.k}` : id;
   if (!MAP_IMG[key]) {
     const im = new Image(); im._alt = 0;
     im.onload = () => { try { drawMini(); if (curMapId === id && !$('#mapView')?.classList.contains('hidden')) openMap(id, true); } catch {} };
     im.onerror = () => {
-      if (im._alt === 0) { im._alt = 1; im.src = `assets/${key}.webp?v=81`; }
-      else if (im._alt === 1 && sn) { im._alt = 2; im.src = `assets/maps/${id}.webp?v=91`; }
+      if (im._alt === 0) { im._alt = 1; im.src = `assets/maps/${id}.webp?v=91`; }
     };
-    im.src = `assets/maps/${key}.webp?v=91`;
+    im.src = `assets/maps/${key}.webp?v=92${sn ? 's' + SEA_V : ''}`;
     MAP_IMG[key] = im;
   }
   return MAP_IMG[key].complete && MAP_IMG[key].naturalWidth ? MAP_IMG[key] : null;

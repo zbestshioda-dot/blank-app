@@ -2614,6 +2614,12 @@ const FURNITURE = {
   xrtable: { name: 'โต๊ะกลมไม้', icon: '🪵', price: 3000, comfort: 0, cat: 'live', spr: 'x_rtable' },
   xbeanbag: { name: 'บีนแบ็ก', icon: '🫘', price: 2500, comfort: 1, cat: 'live', spr: 'x_beanbag' },
   xrocker: { name: 'เก้าอี้โยก', icon: '🪑', price: 5500, comfort: 2, cat: 'live', spr: 'x_rocker' },
+  // 👶 for the children (server/family.js; pictures tools/cut_family.py): a cradle of your own is where the baby sleeps
+  kcrib: { name: 'เปลเด็ก', icon: '🛏️', price: 4500, comfort: 1, cat: 'live', spr: 'k_crib' },
+  khorse: { name: 'ม้าโยกไม้', icon: '🐴', price: 3500, comfort: 1, cat: 'live', spr: 'k_horse' },
+  kblocks: { name: 'บล็อกไม้ของเล่น', icon: '🧱', price: 900, comfort: 0, cat: 'deco', spr: 'k_blocks' },
+  kmat: { name: 'พรมก้อนเมฆ', icon: '☁️', price: 1800, comfort: 1, cat: 'deco', spr: 'k_mat' },
+  kdraw: { name: 'รูปวาดฝีมือลูก', icon: '🖍️', price: 600, comfort: 0, cat: 'deco', spr: 'k_draw' },
   xsideboard: { name: 'ตู้ไซด์บอร์ด', icon: '🗄️', price: 8000, comfort: 1, cat: 'live', spr: 'x_sideboard' },
   xaquarium: { name: 'ตู้ปลาพร้อมฐาน', icon: '🐟', price: 20000, comfort: 3, cat: 'live', spr: 'x_aquarium' },
   xmagrack: { name: 'ชั้นวางนิตยสาร', icon: '📰', price: 1200, comfort: 0, cat: 'live', spr: 'x_magrack' },
@@ -3233,6 +3239,9 @@ const OUTFITS = { fisher: { name: 'ชุดนักตกปลา', how: 'ต
   // 22 Dec: also in the gacha machine (server/gacha.js). The smiling mask is the dearest outfit in the shop (user-set), has its own effect (public/maskfx.js) and its own rank above ตำนาน (rar 9, user-set). nw = shown first, marked new, until then
   smilemask: { name: 'ชุดผ้าคลุมหน้ากากยิ้ม', how: 'ซื้อที่ร้านแฟชั่น (แสงม่วง · หน้ากากลอยรอบตัว)', gems: 1500, rar: 9, nw: NEW_OF }, bearkid: { name: 'ชุดน้องหมีเอี๊ยมยีนส์', how: 'ซื้อที่ร้านแฟชั่น', gems: 450, nw: NEW_OF },
   redcoat:   { name: 'ชุดกัปตันโค้ทแดง', how: 'ซื้อที่ร้านแฟชั่น', gems: 390, nw: NEW_OF }, sailor: { name: 'ชุดกะลาสีน้อย', how: 'ซื้อที่ร้านแฟชั่น', gems: 250, nw: NEW_OF }, mintkid: { name: 'ชุดเอี๊ยมมิ้นต์', how: 'ซื้อที่ร้านแฟชั่น', gems: 250, nw: NEW_OF },
+  // 🍂 24 Dec: one outfit per look of the town, on sale only while the town looks like that (sea: server/outfitsea.js); bought once, yours for good
+  ssummer:   { name: 'ชุดเชิ้ตชบาหน้าร้อน', how: 'ร้านแฟชั่น ขายเฉพาะหน้าร้อน', price: 69999, sea: 'h', nw: NEW_OF }, frograin: { name: 'ชุดกันฝนกบน้อย', how: 'ร้านแฟชั่น ขายเฉพาะหน้าฝน', price: 69999, sea: 'r', nw: NEW_OF },
+  sautumn:   { name: 'ชุดไหมพรมใบไม้ร่วง', how: 'ร้านแฟชั่น ขายเฉพาะช่วงใบไม้เปลี่ยนสี', price: 69999, sea: 'a', nw: NEW_OF }, swinter: { name: 'ชุดโค้ทหิมะแรก', how: 'ร้านแฟชั่น ขายเฉพาะหน้าหนาว', price: 69999, sea: 'w', nw: NEW_OF },
   photog:    { name: 'ชุดช่างภาพสายลุย', how: 'ซื้อที่ร้านแฟชั่น', price: 49999, g: 'm' },
   raincoat:  { name: 'ชุดกันฝนสีเหลือง', how: 'ซื้อที่ร้านแฟชั่น', price: 69999 },
   explorer:  { name: 'ชุดนักสำรวจป่า', how: 'ซื้อที่ร้านแฟชั่น', price: 99999 },
@@ -3318,7 +3327,7 @@ const DYE_SETS = { tracksuit: ['sky', 'green'], hoodie: ['purple', 'red'], songk
   surf: ['pink', 'purple'], hiphop: ['blue', 'green'], martial: ['blue', 'purple'], knight: ['blue', 'red'] };
 const DYE_WHITE = ['catsuit', 'chicken', 'knight'];   // white / silver cloth also takes a soft tint
 // shop tabs
-const OUTFIT_CAT = { casual: ['pajama', 'tracksuit', 'hoodie', 'student', 'scout', 'tigerpj', 'pigpj', 'scrubs', 'photog', 'raincoat', 'explorer', 'surf', 'hiphop', 'swim', 'coat', 'racer', 'tanktop', 'sailor', 'mintkid'],
+const OUTFIT_CAT = { casual: ['pajama', 'tracksuit', 'hoodie', 'student', 'scout', 'tigerpj', 'pigpj', 'scrubs', 'photog', 'raincoat', 'explorer', 'surf', 'hiphop', 'swim', 'coat', 'racer', 'tanktop', 'sailor', 'mintkid', 'ssummer', 'frograin', 'sautumn', 'swinter'],
   thai: ['songkran', 'lanna', 'phasin', 'muaythai', 'lukthung', 'chinese', 'chakri', 'thai', 'thairoyal'],
   costume: ['bunny', 'catsuit', 'chicken', 'devil', 'cowboy', 'pilot', 'tuxedo', 'magician', 'martial', 'knight', 'fortune', 'maid', 'dino', 'bear', 'panda', 'cathood', 'wedding', 'kitsune', 'alien', 'alien2', 'reaper', 'smilemask', 'bearkid', 'redcoat'] };
 for (const [c, ids] of Object.entries(OUTFIT_CAT)) for (const id of ids) OUTFITS[id].cat = c;

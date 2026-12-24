@@ -2,7 +2,7 @@
 // ⛩️ temple gate in town (part of game.js, split out 12 Dec: the server puts it back in place, see server/static.js)
 // the temple front, one picture (assets/watgate.webp, made by `python3 tools/bld_edge.py wat`), as wide as server/townplan.js says
 let GATE_IMG = null;
-function gateImg() { if (!GATE_IMG) { GATE_IMG = new Image(); GATE_IMG.src = 'assets/watgate.webp?v=5'; } return GATE_IMG.complete && GATE_IMG.naturalWidth ? GATE_IMG : null; }
+function gateImg() { if (!GATE_IMG) { GATE_IMG = new Image(); GATE_IMG.src = seaFile('watgate'); } return GATE_IMG.complete && GATE_IMG.naturalWidth ? GATE_IMG : null; }
 function drawWatTownGate(F, X, Y) {
   const im = gateImg(); if (!im) return;
   const w = F.w * TS, h = w * im.naturalHeight / im.naturalWidth; ctx.imageSmoothingEnabled = true;

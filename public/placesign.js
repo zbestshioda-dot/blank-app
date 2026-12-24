@@ -15,10 +15,10 @@ const distEdges = R => {   // the outline of a district made of several boxes: [
   }
   return out;
 };
-function placeSign(n, { pre = '', e = '', ic = '' } = {}) {
+function placeSign(n, { pre = '', e = '', ic = '', sea = '' } = {}) {
   const i = EMB.indexOf(e), p = i < 0 && ic ? pxAt(ic) : undefined, d = document.createElement('div'), t = esc(n); d.className = 'kBan place';
   d.style.setProperty('--n', Math.max(4, (window.tr ? window.tr(n) : n).replace(/[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/g, '').length));   // letters that take room: a long name gets smaller ones, always one line
-  d.innerHTML = (i >= 0 ? `<i class="plE" style="background-image:url(assets/emblems.webp?v=${EMB_V});background-position-x:${i / (EMB.length - 1) * 100}%"></i>` : p !== undefined ? `<i class="plE ic" style="background-position:${p % PXI.cols / (PXI.cols - 1) * 100}% ${Math.floor(p / PXI.cols) / (PXI.rows - 1) * 100}%"></i>` : '')
+  d.innerHTML = (sea ? `<i class="plE sea" style="background-position-x:${SEA_IC.indexOf(sea) / 3 * 100}%"></i>` : i >= 0 ? `<i class="plE" style="background-image:url(assets/emblems.webp?v=${EMB_V});background-position-x:${i / (EMB.length - 1) * 100}%"></i>` : p !== undefined ? `<i class="plE ic" style="background-position:${p % PXI.cols / (PXI.cols - 1) * 100}% ${Math.floor(p / PXI.cols) / (PXI.rows - 1) * 100}%"></i>` : '')
     + `<span>${pre ? `<small>${esc(pre)}</small>` : ''}<b><u aria-hidden="true">${t}</u><em>${t}</em></b></span>`;
   stage(d, 2200, { top: true, brief: true, high: true });
 }

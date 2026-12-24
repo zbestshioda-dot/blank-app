@@ -226,7 +226,7 @@ function renderPanel(p) {
       }
       if ((me.virtue || 0) >= 1000 || me.career === 'brahmin') monk += me.career === 'brahmin' ? '<div class="jobbox ok">🔱 คุณเป็น<b>พราหมณ์</b> (อาชีพลับ) · มองเห็นผีเร่ร่อน ช่วยผีได้เงิน · โชคปลาหายากดีขึ้น</div>' : `<div class="jobbox">🔱 <b>อาชีพลับ: พราหมณ์</b> · ความดีของคุณถึง 1000 แล้ว เทวดาเปิดทางให้<div class="sub">${G.careers.brahmin.desc}</div>${B('🔱 รับเป็นพราหมณ์', { t: 'act', st, a: 'brahmin' }, 'primary big', me.jobWait > 0)}</div>`;
       return `<h2>🛕 พระอุโบสถ</h2><div class="sub">กราบพระประธาน ขอพรให้ทำงานรุ่ง · ใช้ชุดธูปเทียนดอกไม้จากร้านค้าวัด หรือจ่ายค่าธูปเทียนหน้าโบสถ์</div>${bl}${monk}
-        ${B(`🙏 ไหว้พระขอพร ${(me.inv.offering || 0) > 0 ? '(ใช้ชุดธูปเทียน 1 ชุด)' : money(G.templeq?.pray || 20)}`, { t: 'act', st, a: 'pray' }, 'good big')}${job('monk') ? '' : staffHint('monk')}`;
+        ${B(`🙏 ไหว้พระขอพร ${(me.inv.offering || 0) > 0 ? '(ใช้ชุดธูปเทียน 1 ชุด)' : money(G.templeq?.pray || 20)}`, { t: 'act', st, a: 'pray' }, 'good big')}${fmPray(st)}${job('monk') ? '' : staffHint('monk')}`;
     }
     case 'warehouse': {
       const c = me.auc, head = `<h2>🔨 โรงประมูล</h2><div class="sub">${hoursTxt('warehouse')} · ล็อตละ 20 วินาที ยื่นซองประมูลได้ครั้งเดียว (แก้ราคาได้ก่อนหมดเวลา) แข่งกับคู่แข่ง 3 คน · ใครเสนอสูงสุดชนะและจ่ายตามที่เสนอ · ได้ของมาแล้วโรงประมูลรับซื้อคืนในราคาจริงทันที: <b>ต่ำกว่าราคาจริง = กำไร</b> สูงกว่า = ขาดทุน</div>`;
@@ -529,6 +529,7 @@ function renderPanel(p) {
     case 'bus99': return bus99Panel();
     case 'tour': return tourPanel();
     case 'breed': return breedPanel(p);
+    case 'fambaby': return fmBabyPanel(p);
     case 'spon': return sponPanel();
     case 'journal': return journalPanel(p);
     case 'folkgift': return folkGiftPanel(p);
@@ -635,6 +636,7 @@ function renderPanel(p) {
           <div class="setRow"><span><b>🏷️ ซ่อนสีชื่อแอดมินบนหัว</b><small>ป้ายชื่อบนหัวเป็นแบบธรรมดา ไม่มีสีรุ้ง/มงกุฎ (คนอื่นก็เห็นแบบนี้) · ชื่อในแชทยังเป็นสีพิเศษ</small></span>${B(g.plain ? 'เปิดอยู่' : 'ปิดอยู่', { fn: 'god', op: 'plain' }, g.plain ? 'primary' : '')}</div>`,
         event: `<div class="secT">🧪 ทดสอบอีเวนต์</div><div class="setRow"><span><b>🏆 แข่งตกปลา</b><small>ปกติเริ่มเองทุกวัน 20:00 (15 นาที) · กดเพื่อเริ่มตอนนี้ หรือกดอีกครั้งเพื่อจบและส่งรางวัล</small></span>${B(FCS.on ? 'จบ' : 'เริ่ม', { fn: 'god', op: 'fishcomp' }, FCS.on ? 'bad' : 'primary')}</div>
           <div class="setRow"><span><b>🌧️ ให้ฝนตก</b><small>ฝนตก 4 นาที (ทดสอบร่ม/พืช) กดอีกครั้งเพื่อหยุด</small></span>${B(wd?.ev?.id === 'rain' ? 'หยุด' : 'เริ่ม', { fn: 'god', op: 'rain' }, wd?.ev?.id === 'rain' ? 'bad' : '')}</div>
+          <div class="setRow"><span><b>🍂 ลองดูฤดู</b><small>เห็นคนเดียว คนอื่นยังเป็นฤดูจริง · กดซ้ำเพื่อกลับ</small></span>${[['h', '☀️'], ['r', '🌧️'], ['a', '🍂'], ['w', '❄️']].map(([k, i]) => B(i, { fn: 'seaTry', k }, SEA.try === k ? 'good' : '')).join('')}</div>
           <div class="setRow"><span><b>🕵️ ทดสอบใครคือคนร้าย</b><small>เริ่มเลย (เตือน 20 วิ · รอบละ 1.5 นาที · 2 คนก็เล่นได้) กดอีกครั้งเพื่อหยุด</small></span>${B(CU.ph !== 'off' ? 'หยุด' : 'เริ่ม', { fn: 'god', op: 'culprit' }, CU.ph !== 'off' ? 'bad' : '')}</div>
           <div class="setRow"><span><b>🐺 ทดสอบคืนหมาป่า</b><small>เริ่มเลยตอนนี้ (เตือน 10 วิ · ยาว 2.5 นาที) กดอีกครั้งเพื่อหยุด</small></span>${B(WW.ph !== 'off' ? 'หยุด' : 'เริ่ม', { fn: 'god', op: 'werewolf' }, WW.ph !== 'off' ? 'bad' : '')}</div>
           <div class="setRow"><span><b>🎉 ทดสอบเทศกาล</b><small>เปิดให้ทุกคนเห็น 10 นาที (ของขวัญได้เฉพาะแอดมิน) กดอีกครั้งเพื่อปิด</small></span>${B('🎆 ปีใหม่', { fn: 'god', op: 'fest', id: 'newyear' }, wd?.fest?.id === 'newyear' ? 'good' : '')}${B('🧧 ตรุษจีน', { fn: 'god', op: 'fest', id: 'cny' }, wd?.fest?.id === 'cny' ? 'good' : '')}${B('💘 วาเลนไทน์', { fn: 'god', op: 'fest', id: 'valentine' }, wd?.fest?.id === 'valentine' ? 'good' : '')}</div>

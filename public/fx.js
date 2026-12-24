@@ -2,7 +2,7 @@
 // Sound (MP3 clips with Web Audio fallback) + visual effects.
 window.FX = (() => {
   // ------------------------------------------------------------------ settings
-  const st = { sfx: true, liteAudio: navigator.deviceMemory > 0 && navigator.deviceMemory <= 2, ambience: true, music: true, vol: 0.9, voice: true };
+  const st = { sfx: true, liteAudio: navigator.deviceMemory > 0 && navigator.deviceMemory <= 2, ambience: true, music: true, vol: 0.9, voice: true, sky: true };
   try { Object.assign(st, JSON.parse(localStorage.getItem('lt_audio') || '{}')); } catch { }
   const save = () => { try { localStorage.setItem('lt_audio', JSON.stringify(st)); } catch { } };
 

@@ -1,6 +1,6 @@
 # 🗺️ re-draw the big map / minimap pictures (public/assets/maps/<id>.webp) from the game's own data + the current art,
 # so they show the new buildings, trees and props. Run: python3 tools/render_maps.py  (then bump ?v= in public/jobstaff.js mapArt)
-import json, os, subprocess
+import json, os, subprocess, sys
 from PIL import Image
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); A = os.path.join(R, 'public', 'assets')
 d = json.loads(subprocess.check_output(['node', os.path.join(R, 'tools', 'render_maps.js')]))
@@ -18,6 +18,7 @@ for i in range(0, len(d['dirt']), 2): dirt.add((d['dirt'][i], d['dirt'][i + 1]))
 def crop(name):
     if name in BJ: x, y, w, h = BJ[name][:4]; return BI.crop((x, y, x + w, y + h))
     if name[:2] in ('g_', 'tx') and name in TJ['sprites']: x, y, w, h = TJ['sprites'][name][:4]; return TI.crop((x + 1, y + 1, x + w - 1, y + h - 1))   # the ground of every screen (the big atlas still holds the old one)
+    if name == 'hh_house': return Image.open(os.path.join(A, 'bld', 'hh_house.webp')).convert('RGBA').resize(SP[name][2:4], Image.LANCZOS)   # has no picture in the atlas (tools/cut_season.py)
     if name in SP: x, y, w, h = SP[name][:4]; return AT.crop((x, y, x + w, y + h))
     if name in TJ['sprites']: x, y, w, h = TJ['sprites'][name][:4]; return TI.crop((x, y, x + w, y + h))
     return None
@@ -46,6 +47,7 @@ def ground(tx, ty):   # like groundCh in public/maptiles.js
             if c in n: return c
     return '.'
 for a in d['areas']:
+    if len(sys.argv) > 1 and a['id'] not in sys.argv[1:]: continue   # python3 tools/render_maps.py temple = only that one
     f = os.path.join(A, 'maps', a['id'] + '.webp'); old = Image.open(f); k = round(old.width / a['w'])
     img = Image.new('RGB', (a['w'] * k, a['h'] * k), (90, 140, 70))
     for ty in range(a['y'], a['y'] + a['h']):

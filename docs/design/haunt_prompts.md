@@ -20,6 +20,19 @@ flat shading, no text, no shadow. An abandoned old Thai teak stilt house, dark w
 overgrown vines and banana trees, cobwebs, a dim red lantern by the door, a small neglected spirit house in front.
 ```
 
+### 2ข) เรือนไม้ร้างแบบใหม่ (24 ธ.ค.: ตัวเดิมวาดเฉียง ขอบบาง ไม่เข้ากับตึกอื่น) → `hh_house` + `season/w/hh_house` ✅ ใส่แล้ว (`haunt()` ใน `tools/cut_season.py`)
+ภาพอ้างอิง = บ้าน Lv.3, Lv.4 และร้านในวัดบนพื้นชมพู
+```
+Use the attached picture ONLY as the style reference: same straight front view, same pixel size, same thick dark brown outline (#2b1a10), same soft shading and colour depth. Do not copy those buildings.
+Draw one NEW building: an abandoned haunted Thai wooden house for a cozy 2D pixel-art town game. Draw it TWICE side by side, exactly the same house in the same size: LEFT = normal, RIGHT = the same house in winter with snow on the roofs, ledges, railing and steps, and small icicles under the eaves.
+VIEW: perfectly straight front view, symmetrical, flat to the camera like the reference houses. No side wall visible, not angled, not isometric.
+THE HOUSE: old dark teak house on short thick posts, two-tier Thai gable roof with curved finials at the ends, one finial broken. Wide wooden steps in the exact middle lead up to a big old double door standing slightly open, black inside. One shuttered window on each side: one shutter hangs crooked, a faint eerie green glow comes through the gaps. Missing and slipped grey-purple roof tiles, moss, cobwebs in the corners, cracked and boarded planks, vines climbing the left posts, two dim red paper lanterns beside the door, one small black crow on the roof ridge. Spooky but cute, not gory.
+COLOURS: weathered grey-brown wood, faded grey-purple roof, small accents of red lantern and pale green light. It must stand out clearly from a green lawn.
+PROPORTIONS: each house about as wide as it is tall; the door about one quarter of the house height.
+BACKGROUND: one flat solid magenta #FF00FF everywhere, also in the gaps under the house. Wide empty space between the two houses, nothing touching the picture edge. No ground, no grass, no shadow, no people, no ghosts, no text, no signs.
+Crisp pixel-art edges, no blur. 2048x1024.
+```
+
 ## 3) ของทำพิธี + กุญแจ (แผ่นเดียว 3x3) → `tools/sheets/haunt_items.jpg`
 ```
 Pixel art item icons sheet, 3x3 grid, plain beige background, 1px dark brown outline, flat shading, no text, no shadow,

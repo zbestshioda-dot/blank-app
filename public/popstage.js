@@ -5,7 +5,7 @@
 // freeSpot()         where a pop-up of that size fits without touching the HUD, your character or another pop-up
 // small phones (user-set 23 Dec: never on the buttons): there is room for one thing at a time, so a pop-up first tries its smaller shapes (data-fit, style.css), then what matters less makes way or waits:
 //   a question, a warning > a card about what you just did > a bar that stays on (the rift, a queue) > a notice > "you got" lines > the share chip > town news. How well it fits comes back from popPlace: { q, wait }
-const POP_HUD = '#card,#topRight,#topupBtn,#passBtn,#cbOpen,#chatBox,#mailFab,#fmGem,#phoneBtn,#eyeBtn,#navX,#docBack,#stick,#thumbs button,#rideBtn,#moreBtn,#fmBar,#fmRow,#obTrack,#obSkip,#znBar:not(.warn),#cuBar,#townBtn,#godBtn,#flyBtn,#keyHint,#farmHud .fBed';
+const POP_HUD = '#card,#topRight,#cSea,#topupBtn,#passBtn,#cbOpen,#chatBox,#mailFab,#fmGem,#phoneBtn,#eyeBtn,#navX,#docBack,#stick,#thumbs button,#rideBtn,#moreBtn,#fmBar,#fmRow,#obTrack,#obSkip,#znBar:not(.warn),#cuBar,#townBtn,#godBtn,#flyBtn,#keyHint,#farmHud .fBed';
 const POP_BAR = '#updBar,#jailBar,#riftHud,#specBar,#znBar.warn,#hgWait,#hgCallB,#hqHud,#homeSocBar';   // bars that stay on for a while: barSync
 const POP_MAIN = '#reqs>.req:first-child,.kBan,.starPop,.questPop,.nbStepCard,.catchPop,.gcNews,#fishCue,#ngPost', POP_CARDS = POP_MAIN + ',.shareChip,.gf,#callChip,#dogChip,#misChip,#fcChip,' + POP_BAR;
 const STG = { q: [], cur: null, until: 0, tick: 0 };

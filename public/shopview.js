@@ -60,9 +60,9 @@ const SV_MK = {
   o(st, id, p) {
     const o = G.outfitDefs[id]; if (!o) return null; const own = (me.outfits || []).includes(id), on = me.outfit === id, r = ofGrade(o), sh = OUTFIT_SHEET[o.base || id];
     const vs = o.g ? [o.g] : ['m', 'f'].filter(v => CH_ATLAS?.rows[`${v === 'f' ? 'f' : ''}${sh}:down0`] !== undefined), vv = vs.length ? vs : [me.gender], pf = me.ofg || me.gender;   // ♂ / ♀ cuts that have a sheet: anyone may wear either
-    const v = p?.sv === 'o:' + id && vv.includes(p.svv) ? p.svv : vv.includes(pf) ? pf : vv.includes(me.gender) ? me.gender : vv[0], worn = on && (me.ofg || me.gender) === v, m = { t: 'act', st, a: 'outfit', id, v };
-    return { k: 'o:' + id, v, vv, nm: v === 'f' && o.nf ? o.nf : ofName(o), pic: svC(`o:${id}|${v}`), r, rt: RAR[r], sub: vv.map(x => `<i class="svSx ${x}">${x === 'f' ? '♀ หญิง' : '♂ ชาย'}</i>`).join(''), lc: o.price, gem: o.gems ? ofGems(o) : 0, old: o.gems && ofSale(o) ? o.full : 0, nw: !own && o.nw > Date.now() + clockOff, own, on, onT: 'ใส่อยู่', do: own ? [on ? worn ? 'ถอด' : 'เปลี่ยนแบบ' : 'ใส่', m] : null, buy: () => m,
-      facts: () => ['👕 ใส่ทับทั้งตัว แทนชุดอาชีพได้', '♻️ ซื้อครั้งเดียว ถอดและใส่ได้ฟรีตลอด', vv.length > 1 ? '⚥ มีทั้งแบบชายและหญิง ใส่แบบไหนก็ได้' : '', id === MASK_OF ? MASK_TX : auraOf({ of: id, g: v }) !== undefined ? '✨ มีออร่ารอบตัวตอนใส่' : '', o.gems && ofSale(o) ? `🏷️ ราคาเปิดตัว เหลืออีก ${Math.max(1, Math.ceil((o.sale - Date.now() - clockOff) / 864e5))} วัน` : ''] };
+    const v = p?.sv === 'o:' + id && vv.includes(p.svv) ? p.svv : vv.includes(pf) ? pf : vv.includes(me.gender) ? me.gender : vv[0], worn = on && (me.ofg || me.gender) === v, wt = seaWait(o.sea), m = { t: 'act', st, a: 'outfit', id, v };
+    return { k: 'o:' + id, v, vv, nm: v === 'f' && o.nf ? o.nf : ofName(o), pic: svC(`o:${id}|${v}`), r, rt: RAR[r], sub: vv.map(x => `<i class="svSx ${x}">${x === 'f' ? '♀ หญิง' : '♂ ชาย'}</i>`).join(''), lc: o.price, gem: o.gems ? ofGems(o) : 0, old: o.gems && ofSale(o) ? o.full : 0, nw: !own && o.nw > Date.now() + clockOff, own, on, onT: 'ใส่อยู่', soon: !own && wt > 0, wait: wt && `ขายใน ${wt >= 24 ? `${Math.ceil(wt / 24)} วัน` : seaHrs(wt)}`, wait2: wt && `ขายเฉพาะ${SEA_ON[o.sea]} · อีก ${seaHrs(wt)}`, do: own ? [on ? worn ? 'ถอด' : 'เปลี่ยนแบบ' : 'ใส่', m] : null, buy: () => m,
+      facts: () => [o.sea && !own && !wt ? `${SEA_EM[o.sea]} ขายเฉพาะ${SEA_ON[o.sea]} เหลืออีก ${seaHrs(seaLeft())}` : '', '👕 ใส่ทับทั้งตัว แทนชุดอาชีพได้', '♻️ ซื้อครั้งเดียว ถอดและใส่ได้ฟรีตลอด', vv.length > 1 ? '⚥ มีทั้งแบบชายและหญิง ใส่แบบไหนก็ได้' : '', id === MASK_OF ? MASK_TX : auraOf({ of: id, g: v }) !== undefined ? '✨ มีออร่ารอบตัวตอนใส่' : '', o.gems && ofSale(o) ? `🏷️ ราคาเปิดตัว เหลืออีก ${Math.max(1, Math.ceil((o.sale - Date.now() - clockOff) / 864e5))} วัน` : ''] };
   },
   l(st, id) {   // hair style / face / hair colour / skin: "l:hs|m_spiky"
     const [cat, i] = id.split('|'), it = G.looks[cat]?.[i]; if (!it) return null;
@@ -140,7 +140,7 @@ const SV_SHOP = {
     if (w) { p.oc = w.cat; p.sv = 'o:' + fsWant; p.svn = 1; fsWant = ''; }   // 👗 tapped in the diamond shop: straight to it
     return { key: 'oc', nm: 'ร้านแฟชั่น', info: `${hoursTxt('fashion')} · ชุดใส่ทับทั้งตัว ซื้อครั้งเดียว ถอดและใส่ได้ฟรีตลอด · แต่งตัวใหม่แล้วมีความสุขเพิ่ม · ย้อมผมที่ร้านทำผม 💈`,
       cats: [['casual', '👕', 'ลำลอง'], ['thai', '👘', 'ไทยและเทศกาล'], ['costume', '🎭', 'คอสตูม']],
-      list: c => ok.filter(([, o]) => o.cat === c).map(([id]) => SV_MK.o(p.st, id, p)).sort((a, b) => (a.own || 0) - (b.own || 0) || !!b.nw - !!a.nw || !!a.gem - !!b.gem || (a.gem || a.lc) - (b.gem || b.lc)),
+      list: c => ok.filter(([, o]) => o.cat === c).map(([id]) => SV_MK.o(p.st, id, p)).sort((a, b) => (a.own || 0) - (b.own || 0) || !!b.nw - !!a.nw || !!a.soon - !!b.soon || !!a.gem - !!b.gem || (a.gem || a.lc) - (b.gem || b.lc)),
       top: p.svq === undefined ? foxBox() + maskBox() : '' };
   },
   barber(p) {
@@ -197,7 +197,7 @@ function svBtn(g) {   // under a piece: buy now / look closer / what you already
   const look = svJ({ fn: 'sv', k: g.k });
   if (g.own && g.do) return `<button class="svB do" data-m="${svJ(g.do[1])}">${g.do[0]}</button>`;
   if (g.on) return `<span class="svOw on">✓ ${g.onT}</span>`; if (g.own) return `<span class="svOw">✓ ${g.free ? 'ฟรี' : 'มีแล้ว'}</span>`; if (g.full) return '<span class="svOw">ครบแล้ว</span>';
-  if (g.soon) return '<span class="svOw">🔒 เร็วๆ นี้</span>';
+  if (g.soon) return `<span class="svOw">${g.wait || '🔒 เร็วๆ นี้'}</span>`;
   const lack = svLack(g), c = svCost(g) + (g.old ? ` <s>${g.old.toLocaleString('en-US')}</s>` : '');
   if (!lack && !g.lock && !g.gem && (g.lc || 0) < SV_BIG) return `<button class="svB" data-m="${svJ(g.now || g.buy(1))}">${g.vb || ''}${c}</button>`;
   return `<button class="svB${g.gem ? ' gem' : ''}${lack ? ' no' : ''}"${lack ? ` style="--p:${svPct(g)}%"` : ''} data-m="${look}">${g.lock ? '🔒 ' : ''}${c}</button>`;
@@ -229,7 +229,7 @@ function svPopHtml(p, g) {
   const lock = g.lock === 'home' ? ['🏡', 'ต้องมีบ้านของตัวเองก่อน', 'ซื้อบ้านได้ที่คุณจิ๋ม สำนักงานอสังหาฯ', ['พาไปดูบ้าน', { fn: 'guide', key: 'estate' }]] : g.lock === 'lic' ? ['🪪', 'ต้องมีใบขับขี่ก่อน', `ตอบ 3 ข้อ ค่าสอบ ${money(G.licenses.driving.price)} ใช้ได้ตลอดชีพ`, ['สอบเลย', { t: 'act', st: p.st, a: 'dtest' }]] : null;
   const btn = (l, m, c = '') => `<button class="svB ${c}" data-sure="1" data-m="${svJ(m)}">${l}</button>`;
   const act = lock && more ? `<div class="svRow hot"><i>${lock[0]}</i><span><b>${lock[1]}</b>${lock[2]}</span>${btn(...lock[3])}</div>`
-    : !more ? `${g.on && !g.do || g.own && !g.do || g.full || g.soon ? `<span class="svOw wide">${g.soon ? '🔒 เร็วๆ นี้' : g.full ? 'ซื้อครบจำนวนแล้ว' : g.on ? `✓ ${g.onT}` : '✓ มีแล้ว'}</span>` : ''}${g.do ? btn(g.do[0], g.do[1], 'wide do') : ''}`
+    : !more ? `${g.on && !g.do || g.own && !g.do || g.full || g.soon ? `<span class="svOw wide">${g.soon ? g.wait2 || '🔒 เร็วๆ นี้' : g.full ? 'ซื้อครบจำนวนแล้ว' : g.on ? `✓ ${g.onT}` : '✓ มีแล้ว'}</span>` : ''}${g.do ? btn(g.do[0], g.do[1], 'wide do') : ''}`
       : `${g.max > 1 ? `<div class="svQt"><button class="svTb" data-m="${svJ({ fn: 'svN', d: -1 })}" aria-label="ลด"${n <= 1 ? ' disabled' : ''}>−</button><b>${n}</b><button class="svTb" data-m="${svJ({ fn: 'svN', d: 1 })}" aria-label="เพิ่ม"${n >= g.max ? ' disabled' : ''}>+</button>${[5, 10, 50].filter(x => x <= g.max).slice(-2).map(x => `<button class="svQk${n === x ? ' on' : ''}" data-m="${svJ({ fn: 'svN', n: x })}">×${x}</button>`).join('')}</div>` : ''}
         ${lack ? `<div class="svLa">ยังขาดอีก <b>${g.gem ? '💎' + lack.toLocaleString('en-US') : g.tix ? '🎟️ ' + lack : money(lack)}</b><u style="--p:${svPct(g, n)}%"></u></div>${g.gem && G.pay ? btn('💎 เติมเพชร', { fn: 'openTopup' }, 'wide gem') : ''}`
           : `${g.now ? `<div class="svTwo">${btn(`กินเลย ${money(g.lc)}`, g.now)}${btn(`🥡 ใส่กล่อง ${n > 1 ? `×${n} ` : ''}${tot}`, g.buy(n), 'alt')}</div>` : btn(`${g.vb || 'ซื้อ '}${n > 1 ? `×${n} ` : ''}${tot}${g.old ? ` <s>${g.old.toLocaleString('en-US')}</s>` : ''}`, g.buy(n), 'wide' + (g.gem ? ' gem' : ''))}
