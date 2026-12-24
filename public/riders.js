@@ -48,7 +48,7 @@ function rbHit() {
   const n = RB?.nd; if (!n || performance.now() - n.t0 < 180) return; RB.nd = null; const d = Math.abs(n.at - n.z), q = d <= .055 ? 2 : d <= .16 ? 1 : 0; $('#rbGo').classList.add('hidden');
   FX.play(q === 2 ? 'ding' : 'click'); rbPop('me', q === 2 ? 'เป๊ะ!' : q ? 'ดี' : 'พลาดจังหวะ', q === 2 ? '#ffd34d' : q ? '#d8f5b0' : '#ffb3a6'); if (navigator.vibrate) navigator.vibrate(q === 2 ? 40 : 15); send({ t: 'rb', mv: n.mv, q });
 }
-const rbPop = (who, txt, c = '#fff3d0', s = 24) => RB.pops.push({ who, txt, c, s, t: performance.now(), k: RB.pops.filter(p => performance.now() - p.t < 700).length });
+const rbPop = (who, txt, c = '#fff3d0', s = 24) => RB.pops.push({ who, txt, c, s, t: performance.now(), k: RB.pops.filter(p => p.who === who && performance.now() - p.t < 700).length });
 function rbResult(m) {
   if (m.start) return rbOpen(m.st);
   if (!RB) return;
