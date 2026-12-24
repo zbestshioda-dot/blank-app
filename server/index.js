@@ -621,7 +621,14 @@ function soilBed(a, k) {
   return out;
 }
 function soilFarm(a, k, m) {
-  const keys = m.all ? soilBed(a, k) : [k];
+  if (m.op === 'fill') {                      // ⛏️ the hoe again on a soil cell: grass again. What grows there is lost, so the page asks first (ok)
+    if (!(a.inv?.hoe > 0)) return toast(a, 'ต้องมีจอบก่อน · ซื้อได้ที่ร้านต้นไม้ 🌳', '⛏️', false);
+    if (a.ycrops[k] && !m.ok) return toast(a, 'ช่องนี้มีผักปลูกอยู่', '🌱', false);
+    if (!spend(a, FARM.DIG_EN)) return;
+    const own = FARM.fillIn(a, k); ftool(a, 0); soilStat(a); markMe(a); wdAt = 0;
+    return own && toast(a, 'เก็บแปลงดินที่ซื้อไว้เข้าคลังบ้านแล้ว วางใหม่ได้ที่ 🛋️ จัดบ้าน', '📦');
+  }
+  const keys = m.all && m.op !== 'water' ? soilBed(a, k) : [k];   // 🚿 watering is always one cell
   if (m.op === 'plant') {
     const c = D.CROPS[m.crop]; if (!c) return;
     const empty = keys.filter(o => !a.ycrops[o]); if (!empty.length) return toast(a, 'แปลงนี้ปลูกเต็มแล้ว', '⚠️', false);
@@ -636,12 +643,12 @@ function soilFarm(a, k, m) {
   }
   if (m.op === 'water') {
     if (!(a.inv?.wcan > 0)) return toast(a, 'ต้องมีบัวรดน้ำก่อน · ซื้อได้ที่ร้านต้นไม้ 🌳', '🚿', false);
-    const t = now(), dry = keys.filter(o => a.ycrops[o]?.[2] === 0 && a.ycrops[o][1] > t); if (!dry.length) return toast(a, m.all ? 'แปลงนี้รดน้ำครบแล้ว' : 'ช่องนี้ไม่ต้องรดน้ำ', '💧', false);
-    if (!spend(a, FARM.waterCost(dry.length))) return;   // 🚿 the can in the hand: one cell; the bed card (all): every dry cell of the bed
+    const t = now(), dry = keys.filter(o => a.ycrops[o]?.[2] === 0 && a.ycrops[o][1] > t); if (!dry.length) return toast(a, 'ช่องนี้ไม่ต้องรดน้ำ', '💧', false);
+    if (!spend(a, FARM.WATER_EN)) return;
     for (const o of dry) waterCrop(a.ycrops[o], t);
     markMe(a); wdAt = 0; ftool(a, 1);
-    if (dry.length === 1 && a._wtold) return; a._wtold = 1;   // 🚿 cell after cell: the splash and the wet soil say it, the words only the first time
-    return toast(a, dry.length > 1 ? `รดน้ำแล้ว ${dry.length} ช่อง โตเร็วขึ้นเท่าตัว 💧` : 'รดน้ำแล้ว ผักช่องนี้โตเร็วขึ้นเท่าตัว 💧', '💧');
+    if (a._wtold) return; a._wtold = 1;   // 🚿 cell after cell: the splash and the wet soil say it, the words only the first time
+    return toast(a, 'รดน้ำแล้ว ผักช่องนี้โตเร็วขึ้นเท่าตัว 💧', '💧');
   }
   if (m.op === 'harvest') {
     const ripe = keys.filter(o => a.ycrops[o] && a.ycrops[o][1] <= now()); if (!ripe.length) return toast(a, 'ยังไม่มีอะไรสุก', '🌱', false);
@@ -5844,7 +5851,7 @@ function act(a, m) {
     }
     case 'house.furnish': {
       if (houses[s.house] !== a) return toast(a, 'นี่ไม่ใช่บ้านของคุณ', '🔒', false);
-      const f = D.FURNITURE[m.item]; if (!f || f.gift || f.craft) return;
+      const f = D.FURNITURE[m.item]; if (!f || f.gift || f.craft || f.nosale) return;
       if (a.furniture.includes(m.item)) return toast(a, `มี${f.name}แล้ว`, 'ℹ️', false);
       if (!pay(a, f.price)) return;
       a.furniture = [...a.furniture, m.item]; markMe(a); wdAt = 0;
@@ -5868,6 +5875,7 @@ function act(a, m) {
         return toast(a, `ซื้อ${fl ? 'พื้น' : 'วอลเปเปอร์'} "${def.name}" แล้ว · เปลี่ยนได้ที่ 🛋️ จัดบ้าน › แท็บพื้น/ผนัง`, fl ? '🟫' : '🎨');
       }
       const f = D.FURNITURE[m.item]; if (!f || f.gift || f.craft) return;   // craft-only pieces come from the workshop
+      if (f.nosale) return toast(a, 'แปลงผักเลิกขายแล้ว · ซื้อจอบที่ร้านต้นไม้ แล้วขุดดินในสวนเองได้เลย', '⛏️', false);
       if (s.type === 'plantshop' && f.cat !== 'garden' && !D.PLANT_INDOOR.includes(m.item)) return toast(a, 'ร้านต้นไม้ขายแต่ต้นไม้และของแต่งสวนนะ', '🌳', false);
       let key = m.item;
       if (f.multi) {                        // walls, doors, screens, garden pieces: buy as many as you need (up to 20 at a time)

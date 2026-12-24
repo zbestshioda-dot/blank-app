@@ -16,7 +16,11 @@ const b = { inv: { sd_carrot: 2 }, fseed: { carrot: 1 } };
 assert.deepStrictEqual(F.plantFrom(b, 'carrot', 5), { free: 1, bag: 2, n: 3, energy: 3 });
 assert.strictEqual(F.plantFrom({ inv: {}, fseed: { rice: 0 } }, 'rice', 4).n, 0);
 assert.strictEqual(F.plantFrom({ inv: { sd_rice: 2 }, fseed: { rice: 1 } }, 'rice', F.FIELD_SEEDS).n, 3);   // old big bed: 3 seeds
-assert.deepStrictEqual([1, 4, 12, 60].map(F.waterCost), [5, 5, 10, 48]);   // 🚿 one cell by hand, a whole bed from the bed card
+{ const y = { furniture: ['gsoil', 'gsoil#d1', 'gsoil#d2'], fpos: { gsoil: [9, 1, 2], 'gsoil#d1': [9, 2, 2], 'gsoil#d2': [9, 3, 2] }, ycrops: { gsoil: ['rice', 1], 'gsoil#d1': ['rice', 1], 'gsoil#d2': ['rice', 1] } };   // ⛏️ filling in
+  assert.strictEqual(F.fillIn(y, 'gsoil#d1'), false); assert.deepStrictEqual(y.furniture, ['gsoil', 'gsoil#d2']); assert(!y.fpos['gsoil#d1'] && !y.ycrops['gsoil#d1'] && y.ycrops['gsoil#d2']);
+  assert.strictEqual(F.fillIn(y, 'gsoil'), true, 'a bought cell is kept'); assert(y.furniture.includes('gsoil')); assert.deepStrictEqual(y.fpos.gsoil, [0]); assert(!y.ycrops.gsoil); }
+assert.strictEqual(F.WATER_EN, 1);   // 🚿 cell by cell only
+for (const k of ['gsoil', 'gfield']) { const f = require('./data').FURNITURE[k]; assert(f.nosale && f.field && f.price > 0, k + ' is out of the shops, the ones players own still grow and sell back'); }
 assert.strictEqual(F.npcRate({ kind: 'crop' }, .3), .5); assert.strictEqual(F.npcRate({ kind: 'goods' }, .3), .3);   // 🧺 the market pays half for home-grown produce
 for (const [id, c] of Object.entries(require('./data').CROPS)) { const it = require('./data').ITEMS[id]; assert(1.5 * it.base * F.CROP_RATE > 1.6 * F.seedPrice(c.seed), id + ' must be worth growing'); }
 console.log('ok   farm: nursery prices, plant from free seeds then the bag');

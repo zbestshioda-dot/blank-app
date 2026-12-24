@@ -360,6 +360,7 @@ const AV = 'v135';   // atlas version: bump after any atlas rebuild (the texture
 //#part gacha.js
 //#part digfx.js
 //#part toolgrip.js
+//#part toolbtn.js
 //#part trade.js
 //#part jobgames.js
 //#part workgames.js

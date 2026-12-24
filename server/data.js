@@ -2668,11 +2668,11 @@ const FURNITURE = {
   xcubby: { name: 'ชั้นช่องไม้', icon: '🗃️', price: 4000, comfort: 0, cat: 'deco', spr: 'x_cubby' },
   xpatio: { name: 'โต๊ะร่มสนาม', icon: '⛱️', price: 5000, comfort: 1, cat: 'deco', spr: 'x_patio' },
   xpbench: { name: 'ม้านั่งสวน', icon: '🪑', price: 3500, comfort: 0, cat: 'deco', spr: 'x_pbench' },
-  // home-yard garden pieces: buy as many as you like and lay them out in your yard (fields grow vegetables)
-  gsoil: { name: 'แปลงดินปลูกผัก (1 ช่อง · วางต่อกันได้)', icon: '🟫', price: 300, comfort: 0, cat: 'garden', spr: 'y_soil15', multi: 1, max: 200, field: 1, tile: 1 },
+  // home-yard garden pieces: buy as many as you like and lay them out in your yard. nosale = not in any shop since 24 Dec (soil is dug with the hoe, seeds come from the nursery); the ones players own keep working
+  gsoil: { name: 'แปลงดินปลูกผัก (1 ช่อง · วางต่อกันได้)', icon: '🟫', price: 300, comfort: 0, cat: 'garden', spr: 'y_soil15', multi: 1, max: 200, field: 1, tile: 1, nosale: 1 },
   gsprk: { name: 'สปริงเกลอร์ทองแดง (รดน้ำรอบตัว 3×3)', icon: '💦', price: 2500, comfort: 0, cat: 'garden', spr: 'y_sprk1', multi: 1, sprk: 1 },
   gsprk2: { name: 'สปริงเกลอร์อิริเดียม (รดน้ำรอบตัว 5×5)', icon: '💦', price: 9000, comfort: 0, cat: 'garden', spr: 'y_sprk2', multi: 1, sprk: 2 },
-  gfield: { name: 'แปลงผัก (ปลูกพืชได้)', icon: '🌱', price: 2500, comfort: 0, cat: 'garden', spr: 'y_field', multi: 1, field: 1 },
+  gfield: { name: 'แปลงผัก (ปลูกพืชได้)', icon: '🌱', price: 2500, comfort: 0, cat: 'garden', spr: 'y_field', multi: 1, field: 1, nosale: 1 },
   gtree: { name: 'ต้นไม้ใหญ่', icon: '🌳', price: 3000, comfort: 0, cat: 'garden', spr: 'tree', multi: 1, solid: 1, sw: 0.8 },
   gtreeoak: { name: 'ต้นโอ๊ก', icon: '🌳', price: 3500, comfort: 0, cat: 'garden', spr: 'tree_oak', multi: 1, solid: 1, sw: 0.8 },
   gsakura: { name: 'ต้นซากุระ', icon: '🌸', price: 4500, comfort: 0, cat: 'garden', spr: 'tree_pink', multi: 1, solid: 1, sw: 0.8 },

@@ -18,7 +18,7 @@ const DIG_CFG = {
 // 🌱 ground states the farm art covers (tile_<state>.png): ready for seeding / growing to use (soil itself is drawn by the
 //    existing auto-joining soil art, assets/soil.webp: dry + wet)
 // my own dig: the server's soil often comes before the blade is down; it stays hidden until then
-const digSoon = (x, y) => { const f = FTOOL.get(myId); return !!f && f[0] === 0 && !!f[2] && f[2].x === x && f[2].y === y && performance.now() - f[1] < DIG_CFG.wind + 30; };
+const digSoon = (x, y) => { const f = FTOOL.get(myId); return !!f && f[0] === 0 && !!f[2] && !f[2].fill && f[2].x === x && f[2].y === y && performance.now() - f[1] < DIG_CFG.wind + 30; };
 const TILL_STATES = ['grass', 'grass_cracked', 'tilled_dry', 'tilled_wet', 'seed_hole', 'seeded', 'sprout_1', 'sprout_2'];
 const FARMT = {}, ftImg = n => FARMT[n] || (FARMT[n] = Object.assign(new Image(), { src: DIG_CFG.art.dir + n + '.png?v=' + DIG_CFG.art.v }));
 const ftOk = n => { const i = ftImg(n); return i.complete && i.naturalWidth > 0 ? i : null; };

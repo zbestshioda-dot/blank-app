@@ -181,7 +181,7 @@ function placeTap(wx, wy) {
   if (placing.brush) {
     const cx = Math.floor(wx - r.x), cy = Math.floor(wy - r.y);
     send({ t: 'hplace', k: placing.k, fl: 9, x: cx + .5, y: cy + 1 }); FX.play('click');
-    const nk = nextSoil(placing.k); if (!nk) { toast('วางแปลงดินครบแล้ว ซื้อเพิ่มได้ที่ร้านเฟอร์นิเจอร์ (แท็บสวน)', '🟫'); return endPlace(); }
+    const nk = nextSoil(placing.k); if (!nk) { toast('วางแปลงดินครบแล้ว อยากได้เพิ่มใช้จอบขุดหญ้าได้เลย', '🟫'); return endPlace(); }
     placing.k = nk; placing.x = cx + 1.5; placing.y = cy + 1; placeBar(nk); return;
   }
   placing.set = true; decoBtns();

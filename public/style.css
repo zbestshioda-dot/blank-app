@@ -5424,7 +5424,7 @@ html body.pnOn > #godBtn#godBtn,html body.pnOn > #flyBtn#flyBtn{visibility:hidde
 body.coachOn #qBox, body.coachOn #msLine { display: none !important; }
 .czOwn{display:flex;gap:6px;justify-content:center;margin:2px 0 6px}.czOwn input{width:150px;min-height:38px;padding:4px 8px;border-radius:8px;border:2px solid #c9a24a;font-size:15px}
 /* 🎓 onboarding (public/onboard.js): HUD opens by step, goal line, spotlight, labels, long-press help */
-html body.obOn #hud :is(#topBar,#ticker,#updBar,#eventBar,#feed,#log,#chatBox,#cbOpen,#cbNew,#mailFab,#eyeBtn,#runBtn,#talkBtn,#likeBtn,#restBtn,#emoBtn,#moreBtn,#mgBtn,#rideBtn,#homeBtn,#camBtn,#shabuBtn,#begBtn,#callChip,#dogChip,#misChip,#docBack,#qBox,#msLine,#jobLine,#dzChips){visibility:hidden!important;pointer-events:none!important}
+html body.obOn #hud :is(#topBar,#ticker,#updBar,#eventBar,#feed,#log,#chatBox,#cbOpen,#cbNew,#mailFab,#eyeBtn,#runBtn,#talkBtn,#likeBtn,#restBtn,#emoBtn,#moreBtn,#mgBtn,#rideBtn,#toolBtn,#homeBtn,#camBtn,#shabuBtn,#begBtn,#callChip,#dogChip,#misChip,#docBack,#qBox,#msLine,#jobLine,#dzChips){visibility:hidden!important;pointer-events:none!important}
 html body:is(.obL0) #hud :is(#card,#bagBtn),html body:is(.obL0,.obL1) #hud #topRight{visibility:hidden!important;pointer-events:none!important}
 html body.obOn :is(#fmBar,#fmPhone,#fmSet,#eyeBtn){visibility:hidden!important;pointer-events:none!important}
 #obTrack{position:fixed;left:50%;transform:translateX(-50%);z-index:60;max-width:min(92vw,420px);display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:14px;border:2px solid #f3c35b;background:rgba(36,22,12,.92);color:#fff;font:600 14px/1.25 inherit;box-shadow:0 3px 10px rgba(0,0,0,.35);cursor:pointer;text-align:left}
@@ -5444,8 +5444,8 @@ html body #hud .obBlink{animation:obBlink .6s ease-in-out infinite;outline:3px s
 #obHelpTip b{display:block;font-size:14px;color:#ffd76a}
 .obHelpList .row{display:flex;flex-direction:column;gap:2px;padding:8px 4px;border-bottom:1px solid rgba(0,0,0,.08)}
 /* 🏷️ small names under the main buttons (user ask 19 Dec, was off since 13 Dec) */
-html body #hud :is(#bagBtn,#restBtn,#emoBtn,#rideBtn,#camBtn,#begBtn,#homeBtn,#shabuBtn){overflow:visible!important}
-html body #hud :is(#bagBtn,#restBtn,#emoBtn,#rideBtn,#camBtn,#begBtn,#homeBtn,#shabuBtn) small{display:block!important;position:absolute!important;left:50%;top:100%;transform:translateX(-50%);margin-top:1px;font-size:9px!important;line-height:1!important;white-space:nowrap;color:#fff!important;text-shadow:0 1px 2px #000,0 0 2px #000!important;pointer-events:none}
+html body #hud :is(#bagBtn,#restBtn,#emoBtn,#rideBtn,#camBtn,#begBtn,#homeBtn,#shabuBtn,#toolBtn){overflow:visible!important}
+html body #hud :is(#bagBtn,#restBtn,#emoBtn,#rideBtn,#camBtn,#begBtn,#homeBtn,#shabuBtn,#toolBtn) small{display:block!important;position:absolute!important;left:50%;top:100%;transform:translateX(-50%);margin-top:1px;font-size:9px!important;line-height:1!important;white-space:nowrap;color:#fff!important;text-shadow:0 1px 2px #000,0 0 2px #000!important;pointer-events:none}
 html body #hud #actBtn#actBtn{overflow:visible!important}
 html body #hud #actBtn#actBtn small{display:block!important;position:absolute!important;left:50%;top:100%;transform:translateX(-50%);margin-top:2px;font-size:10px!important;line-height:1!important;white-space:nowrap;color:#fff!important;text-shadow:0 1px 2px #000,0 0 2px #000!important;pointer-events:none}
 /* 📋 daily request board */
@@ -6479,8 +6479,13 @@ html body.nlt:not(.farm):not(.x) #godBtn#godBtn#godBtn#godBtn#godBtn{--ic:url(as
 html body.nlt:not(.farm):not(.x) #flyBtn#flyBtn#flyBtn#flyBtn#flyBtn{--ic:url(assets/ui/pi_wing.webp?v=1);--e1:rgba(170,226,255,.88);--e2:rgba(46,120,196,.9)}
 html body.nlt:not(.farm):not(.x) #hud#hud#hud#hud#hud #thumbs #runBtn{--ic:url(assets/ui/pi_run.webp?v=1);--e1:rgba(255,226,130,.9);--e2:rgba(226,132,32,.92)}
 html body.nlt:not(.farm):not(.x) #hud#hud#hud#hud#hud #thumbs #moreBtn{--ic:url(assets/ui/pi_dots.webp?v=1)}
+/* 🧰 what is in your hand in your own yard (toolbtn.js puts it at an empty place beside the big button) */
+#toolBtn{position:fixed;left:0;top:0;right:auto!important;bottom:auto!important;width:50px!important;height:50px!important;margin:0}
+html body.nlt:not(.farm):not(.x) #hud#hud#hud#hud#hud #thumbs #toolBtn{--ic:url(assets/ui/pi_fling.webp?v=1);--e1:rgba(232,204,160,.88);--e2:rgba(128,84,44,.9)}
+html body.nlt:not(.farm):not(.x) #hud#hud#hud#hud#hud #thumbs #toolBtn[data-k=hoe]{--ic:url(assets/ui/pi_hoe.webp?v=1);--e1:rgba(206,232,132,.88);--e2:rgba(98,122,36,.9)}
+html body.nlt:not(.farm):not(.x) #hud#hud#hud#hud#hud #thumbs #toolBtn[data-k=wcan]{--ic:url(assets/ui/pi_can.webp?v=1);--e1:rgba(170,232,255,.9);--e2:rgba(36,122,184,.92)}
 /* arranging the home: only its tools stay */
-html body.placing.nlt #hud#hud#hud#hud#hud#hud #thumbs :is(#emoBtn,#rideBtn,#homeBtn,#shabuBtn,#begBtn,#likeBtn,#camBtn){display:none!important}
+html body.placing.nlt #hud#hud#hud#hud#hud#hud #thumbs :is(#emoBtn,#rideBtn,#toolBtn,#homeBtn,#shabuBtn,#begBtn,#likeBtn,#camBtn){display:none!important}
 html body.placing.nlt #hud#hud#hud#hud#hud#hud #thumbs #bagBtn{--ic:url(assets/ui/pi_chest.webp?v=1)}html body.placing.nlt #hud#hud#hud#hud#hud#hud #thumbs #runBtn{--ic:url(assets/ui/pi_ok.webp?v=1);--e1:rgba(255,250,226,.95);--e2:rgba(226,200,146,.95)}
 /* the big button: dark glass while nothing is in reach, gold as soon as there is something to do (one ring of light, the new picture hops in) */
 html body.nlt:not(.farm):not(.x) #hud#hud#hud#hud#hud #actBtn#actBtn#actBtn#actBtn{--e1:rgba(255,226,120,.95);--e2:rgba(232,128,28,.95);background:url(assets/ui/pinbig.webp?v=1) 0 0/200% 100% no-repeat,radial-gradient(closest-side at 50% 47%,var(--e1) 8%,var(--e2) 76%,#0000 78%)!important;opacity:1!important;filter:none;transition:none!important}
