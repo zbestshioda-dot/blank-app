@@ -30,7 +30,6 @@ function posDraw() {
   set('.psNow', `<p><b>${esc(v.do)}</b>${v.pn ? `<span>เปิดหน้าต่าง ${esc(POS_W[w] || w)}</span>` : ''}</p><p class="m"><span>${money(v.m)}</span><span>ธนาคาร ${money(v.b)}</span><span>เพชร ${v.g.toLocaleString()}</span><span>พลังงาน ${v.en}</span></p>${last ? `<p class="${last[1] > 0 ? 'up' : 'dn'}">${last[1] > 0 ? 'ได้' : 'จ่าย'} ${money(Math.abs(last[1]))} จาก ${esc(lgSplit(last[2])[1])} · ${posTime(last[0])}</p>` : ''}`);
   set('.psTabs', POS_T.map(([k, l]) => `<button data-t="${k}" class="${k === POS.tab && !POS.min ? 'on' : ''}">${l}</button>`).join('')); set('.psL', POS.min ? '' : posBody(v));
 }
-const posBookHtml = () => `<div class="secT">👻 ประวัติการสิง</div>${posBook ? `<div class="list">${posBook.map(([t, a, w, s]) => `<div class="item"><div class="nm"><b data-raw>${esc(a)}</b> สิง <b data-raw>${esc(w)}</b><small>${new Date(t).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' })} · ${s ? `นาน ${s < 60 ? `${s} วินาที` : `${Math.round(s / 60)} นาที`}` : 'กำลังดูอยู่'}</small></div></div>`).join('') || '<div class="sub">ยังไม่มีใครสิงใคร</div>'}</div>` : B('ดูว่าใครสิงใครเมื่อไหร่', { t: 'god', op: 'possbook' })}`;
 Object.assign(FN, { posGo(m) { POS.want = m.id || m.login; send({ t: 'god', op: 'poss', login: m.login, id: m.id }); } });
 // every player: the name of the window that is open (never what is in it), only when it changes
 let posPn = '';

@@ -394,7 +394,7 @@ function bindPanel(root) {
     }
   }
   const gs = root.querySelector('#godSpd');
-  if (gs) { gs.oninput = () => { $('#godSpdV').textContent = (+gs.value).toFixed(1); }; gs.onchange = () => send({ t: 'god', op: 'speed', v: +gs.value }); }
+  if (gs) { gs.oninput = () => { gs.style.setProperty('--v', (gs.value - 1) * 25 + '%'); $('#godSpdV').textContent = 'x' + (+gs.value).toFixed(1); }; gs.onchange = () => send({ t: 'god', op: 'speed', v: +gs.value }); }
   const f = root.querySelector('#chatForm'); if (f) f.onsubmit = e => { e.preventDefault(); const i = $('#chatIn'); if (!i.value.trim()) return; const ch = chatTab; if (!worldOk(ch)) return; send({ t: 'chat', text: i.value, ch }); i.value = ''; };
   const cf = root.querySelector('#callForm'); if (cf) cf.onsubmit = e => { e.preventDefault(); const i = $('#callIn'); if (i.value.trim()) send({ t: 'call_msg', text: i.value }); i.value = ''; };
   // 🧍 portraits: the first 8 at once, the rest a few per frame (townsfolk list drew 40+ characters in one go = the menu opened late)

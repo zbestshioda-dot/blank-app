@@ -293,7 +293,8 @@ function handle(m) {
     case 'payadmin': payAdm = m; if (panel?.kind === 'payadmin') refreshPanel(true); break;
     case 'payqr': payOpenRef = m.ref; if (panel?.kind === 'topup') { refreshPanel(true); $('#panelBody').parentElement.scrollTop = 0; } else openPanel({ kind: 'topup' }); break;
     case 'payredir': toast('กำลังไปหน้าชำระเงิน…', '💳'); setTimeout(() => { location.href = m.url; }, 300); break;
-    case 'godfind': godFindRes = m; if (panel?.kind === 'god') refreshPanel(true); break;
+    case 'godfind': godFindRes = m; if (panel?.kind === 'god') if ($('#gvQ') && GV.q.trim()) gvShow(); else refreshPanel(true); break;
+    case 'godhome': GVH = m; if (panel?.kind === 'god' && !GV.q) refreshPanel(true); break;
     case 'quiz': {                                  // classroom pop quiz
       document.querySelectorAll('.req.quiz').forEach(e => e.remove()); if (m.end) break;
       const d = popup(`${m.teacher ? '👩‍🏫 <b>อาจารย์เรียกตอบ!</b>' : '📝 <b>ควิซประจำคาบ</b>'} <small>(${m.sec} วินาที)</small><br>${esc(m.q)}`, m.o.map((txt, i) => [txt, 'good', () => send({ t: 'quizans', i })]), m.sec * 1000);
@@ -350,7 +351,7 @@ function handle(m) {
       else if (m.op === 'ask') revAsk(m.p);
       else if (m.op === 'res') revShow(m.p);
       break;
-    case 'bugs': bugList = m.list; bugErrs = m.errs || []; if (panel?.kind === 'god') refreshPanel(true); break;
+    case 'bugs': bugList = m.list; bugErrs = m.errs || bugErrs; if (GVH) GVH.todo.bug = bugList.filter(b => !b.done && !b.rep).length; if (panel?.kind === 'god') refreshPanel(true); break;
     case 'astats': aStats = m.s; if (panel?.kind === 'astats') refreshPanel(true); else openPanel({ kind: 'astats' }); break;
     case 'reset': try { localStorage.removeItem('lt_tut2'); } catch { } guide = null; break;   // (no tutorial cards after a reset: user-set 19 Dec)
     case 'crave': FX.play('ding'); break;
