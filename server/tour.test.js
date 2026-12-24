@@ -15,7 +15,7 @@ for (const [ev, L] of Object.entries(T.HINTS)) for (const [k, t] of L) { assert(
 // a new one starts empty (the free beds in the yard, the first clothes and an unread story are not "tried")
 { const a = fresh(); T.sync(a, 100); assert.deepEqual(a.tour.s, {});
   a.stats.cooked = 1; assert.deepEqual(T.sync(a, 101).got, ['cook']); assert.equal(a.tour.s.cook, 101); assert.deepEqual(T.sync(a, 102).got, []);
-  a.vehicles = ['bicycle']; T.sync(a, 102); a.vehicles = []; T.sync(a, 103); assert.equal(a.tour.s.car, 102);   // sold it again: the stamp stays
+  a.vehicles = ['bicycle']; T.sync(a, 102); a.vehicles = a.vehicles.filter(v => v !== 'bicycle'); T.sync(a, 103); assert.equal(a.tour.s.car, 102);   // sold it again: the stamp stays
   assert(T.mark(a, 'haunt') && !T.mark(a, 'haunt') && !T.mark(a, 'nope')); assert.deepEqual(T.sync(a, 104).got, ['haunt']); }
 // gems: only a full row, once; then the whole book, once
 { const a = old(); a.stats.psold = 1; assert.equal(T.claim(a, 0), 0); T.sync(a, 1);
