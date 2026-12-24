@@ -46,7 +46,7 @@ function drawCastShadows(ents, X, Y, night) {
   };
   for (const [, kind, e] of ents) {   // buildings, trees and props are baked into the ground (groundChunk)
     if (kind === 5) { const [n, sc] = carSprite(e); one(n, e.x, e.y + halfY(e), sc); }
-    else if (kind === 4 && e.rx != null) {          // people: a body-shaped blob
+    else if (kind === 4 && e.rx != null && e.pose !== 'seat' && e.pose !== 'bed') {          // people: a body-shaped blob
       g.setTransform(DPR, 0, -k * DPR, -d * DPR, ((e.rx) * TS + X) * DPR, ((e.ry + .32) * TS + Y) * DPR);
       g.fillStyle = '#000'; g.beginPath(); g.ellipse(0, -TS * .55, TS * .2, TS * .55, 0, 0, 7); g.fill();
     }

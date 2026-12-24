@@ -370,7 +370,7 @@ function drawCharTo(g, p, fx, fy, k, view, step, faceLeft, seated, asleep) {
   const sitF = seated && outfit && CH_ATLAS.rows[`${outfit}sit${view}`] !== undefined ? `sit${view}` : '';   // outfits with real sitting frames (pose_<id>.jpg)
   const slF = asleep && outfit && CH_ATLAS.rows[`${outfit}sleep`] !== undefined ? 'sleep' : '';   // outfits with a real sleeping frame (4th cell of pose_<id>.jpg)
   const WF0 = slF || sitF || WALK[view][step % 4], WF = !slF && !sitF && !seated && (p.hh && p.hd || p.armsUp) && CH_ATLAS.rows[`${outfit}r${WF0}`] !== undefined ? 'r' + WF0 : WF0, seat0 = seated; if (sitF) seated = false;   // 🙌 carrying on the head: arms raised
-  const lk = p.of === 'monk' ? (nwMonk() ? { ...DEFAULT_LOOK, ...(p.lk || {}), hs: 'bald' } : MONK_LOOK) : { ...DEFAULT_LOOK, ...(p.lk || {}) }, [ax, ay] = CH_ATLAS.feet;   // 🙏 monks: saffron robe, shaved head
+  const lk0 = p.of === 'monk' ? (nwMonk() ? { ...DEFAULT_LOOK, ...(p.lk || {}), hs: 'bald' } : MONK_LOOK) : { ...DEFAULT_LOOK, ...(p.lk || {}) }, [ax, ay] = CH_ATLAS.feet, lk = asleep || p.shut ? { ...lk0, shut: 1 } : lk0;   // 🙏 monks: saffron robe, shaved head
   if (outfit && !chSrc(outfit + WF)) return drawCharTo(g, { ...p, of: '', dye: 0 }, fx, fy, k, view, step, faceLeft, seat0);   // outfit sheet still loading: plain clothes for a moment
   const fem = p.g === 'f' && sheet && outfit === sheet + ':' && sheet === sheet0 && FEM_HEAD[sheet] && CH_ATLAS.rows['f:down0'] !== undefined;
   const fr0 = fem && !slF ? femOutfitFrame(sheet, WF, lk) : charFrame(outfit + WF, lk);
@@ -382,7 +382,8 @@ function drawCharTo(g, p, fx, fy, k, view, step, faceLeft, seated, asleep) {
   g.save(); g.translate(snap(fx), snap(fy)); if (nw) g.scale(NW_K, NW_K); if (view === 'side' && !faceLeft) g.scale(-1, 1);
   g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
   if (p.id === myId && g === ctx && ME_RIM > 0 && !seated && g.globalCompositeOperation === 'source-over') { const r = rimOf(frx), ga = g.globalAlpha; g.globalAlpha = ga * ME_RIM; g.drawImage(r, -(ax + 2) * k, -(ay + 2) * k, (CH_ATLAS.w + 4) * k, (CH_ATLAS.h + 4) * k); g.globalAlpha = ga; }   // 👤 thin dark outline: only you
-  if (seated) {
+  if (seated && seated !== true && nw) sitDraw(g, frx, k, ax, view, seated);
+  else if (seated) {
     // sitting, seen from the front: the body as is, the legs (hips to feet) folded to under half their height (knees towards you)
     const hip = Math.round(ay - (ay - 4) * .34), legH = (CH_ATLAS.h - hip) * k * SEAT_LEGS, sh = CH_ATLAS.h - hip;
     g.drawImage(frx, 0, 0, CH_ATLAS.w, hip, -ax * k, -(ay - hip) * k * SEAT_LEGS - hip * k, CH_ATLAS.w * k, hip * k);

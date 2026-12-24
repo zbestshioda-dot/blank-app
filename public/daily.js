@@ -74,17 +74,15 @@ const PAX99 = [
   { n: 'พี่ฝน', i: '🎒', who: 'นักเรียน ม.6', l: ['เด็กสาวชุดนักเรียนกำดินสอ 2B ไว้แน่น', '"พรุ่งนี้สอบเข้ามหาลัย หนูอ่านหนังสือมาทั้งปี"', '"ถ้ามีใครในเมืองได้เรียนมหาลัย ช่วยเรียนให้จบแทนหนูด้วยนะ"'] },
   { n: 'คนแปลกหน้าท้ายรถ', i: '🕶️', who: '???', st: 'ยืนท้ายรถ', l: ['ชายใส่แว่นดำยืนเกาะราวท้ายรถ ไม่มีเบาะของตัวเอง ข้างเบาะที่ 13 ที่ว่างอยู่', '"เธอนั่งเบาะนั้นมาหลายรอบแล้วนะ รู้ตัวไหม"', '"ทุกรอบเธอเลือกต่างกัน... แต่ทุกรอบเธอยังดันเด็กคนนั้นขึ้นไปเสมอ"', '"สักวันจะมีคนขับคนต่อไป... ไม่ใช่ฉันหรอก"'] },
 ];
-const PAX_V = 1, paxFace = (i, px) => `<i class="dlgPic" style="display:block;width:${px}px;height:${px}px;border-radius:10px;background:url(assets/pax99.webp?v=${PAX_V}) -${i * px}px 0/${12 * px}px ${px}px"></i>`;   // tools/split_pax99.py
 function busRide(m) {
   if (m.mine) BUS = { ...(BUS || {}), mine: m.mine };
   const P = PAX99[m.seat] || PAX99[1], n = (m.mine || []).length;
-  FX.play('creak'); msShow({ title: '🚌 รถเมล์สาย 99', side: 1, bus99: 1, lines: [{ x: 'ประตูรถเปิดเอง... ไม่มีคนขับ ในรถเย็นเฉียบ นาฬิกาบนรถหยุดอยู่ที่ 03:17' },
-    { x: m.isNew ? `ผู้โดยสาร${P.st || `เบาะที่ ${m.seat + 1}`} หันมามองคุณ... ${P.i} <b>${P.n}</b>` : `${P.i} ${P.n} พยักหน้าให้คุณเหมือนคนรู้จักกันมานาน` },
-    ...(m.isNew ? P.l : [P.l[P.l.length - 1]]).map((x, k) => x.startsWith('"') ? { s: 'pax', nm: P.n, pf: paxFace(m.seat, 72), x } : { x }),
-    { x: 'พริบตาเดียว คุณยืนอยู่ที่ป้ายคนเดียว รถเมล์หายไปแล้ว' },
+  FX.play('creak'); new Image().src = paxSrc(m.seat); msShow({ title: '🚌 รถเมล์สาย 99', side: 1, bg: 'bus99_door', seat: m.seat, lines: [{ x: 'ประตูรถเปิดเอง... ไม่มีคนขับ' }, { x: 'ในรถเย็นเฉียบ นาฬิกาบนรถหยุดอยู่ที่ 03:17', bg: 'bus99_inside' },
+    { pax: 1, x: m.isNew ? `ผู้โดยสาร${P.st || `เบาะที่ ${m.seat + 1}`} หันมามองคุณ... <b>${P.n}</b>` : `${P.n} พยักหน้าให้คุณเหมือนคนรู้จักกันมานาน` },
+    ...(m.isNew ? P.l : [P.l[P.l.length - 1]]).map(x => x.startsWith('"') ? { s: 'pax', nm: P.n, pax: 1, x } : { x, pax: 1 }),
+    { bg: 'bus99_gone', x: 'พริบตาเดียว คุณยืนอยู่ที่ป้ายคนเดียว รถเมล์หายไปแล้ว' },
     { x: (m.isNew ? `🎫 ได้ตั๋วของ${P.n} (${n}/12) · ` : '') + `🎁 💎${m.gems} + 🧧 ผ้ายันต์นำโชค` + (m.full ? `<br>🎉 ครบ 12 ใบ! ได้อีก 💎${m.full} + ฉายา "ผู้โดยสารคนที่ 13" + 👮 ชุดคนขับรถเมล์สาย 99 (ใส่ให้แล้ว)` : '') }] });
 }
-// 👻 inside bus 99: a dark pixel bus interior behind the story text (flickering light, see-through passengers, the stopped clock)
 // Route 99 secrets. Nothing here changes the server's recovery clock.
 console.info('[ต้นกล้า]: เฮ้ย! แอบเปิดดูหลังบ้านเมืองนี้เหรอ? อย่าไปลบไฟล์ year_1996.dat ล่ะ');
 let townTitle99 = null;
@@ -149,13 +147,12 @@ function queueDream99(down) {
     const player = P.get(myId);
     if (!player || me?.down?.t !== down.t || !me?.down || document.hidden || down.until <= Date.now() + clockOff) return endDream99();
     const ov = d.ov = document.createElement('div');
-    ov.id = 'dream99'; ov.dataset.ch = '99';
+    ov.id = 'dream99';
     ov.innerHTML = '<b>สาย 99</b><canvas width="320" height="320"></canvas><strong></strong>';
     ov.lastChild.textContent = wakeLine99;
     document.body.appendChild(ov);
     d.timer = setTimeout(endDream99, 2000);
     const g = ov.querySelector('canvas').getContext('2d');
-    bus99Bg(ov);
     if (CH_ATLAS?.h) {
       // The foreground seat is aligned with the sleeper, even on wide screens.
       g.fillStyle = '#101e27'; g.fillRect(47, 119, 218, 170);
@@ -201,40 +198,9 @@ function twins99() {
   twinNear99 = false;
 }
 
-function bus99Bg(ov) {
-  let c = ov.querySelector('.ms99'); if (!c) { c = document.createElement('canvas'); c.className = 'ms99'; ov.prepend(c); }
-  const W = 120, H = Math.round(W * innerHeight / innerWidth); c.width = W; c.height = H; const g = c.getContext('2d'), vx = W / 2, vy = H * .36;
-  const seats = []; for (let r = 0; r < 5; r++) for (const sd of [-1, 1]) seats.push({ r, sd, ghost: Math.random() < .55, ph: Math.random() * 7 });
-  const drops = Array.from({ length: 40 }, () => [Math.random() * W, Math.random() * H, 2 + Math.random() * 3]);
-  let dark = 0, next = performance.now() + 3000;
-  const loop = t => {
-    if (ov.classList.contains('hidden') || ov.dataset.ch !== '99') return;
-    if (t > next) { dark = t + 120 + Math.random() * 200; next = t + 3500 + Math.random() * 5000; if (Math.random() < .5) FX.play('creak'); }
-    const flick = t < dark ? 0 : Math.random() < .06 ? .3 : .75 + Math.sin(t / 90) * .05, bump = Math.sin(t / 260) * .6 * (Math.sin(t / 1700) > .7);
-    g.setTransform(1, 0, 0, 1, 0, Math.round(bump)); g.fillStyle = '#050a0c'; g.fillRect(0, -2, W, H + 4);
-    for (const sd of [-1, 1]) {   // windows: night, rain, streetlights going by
-      const x0 = sd < 0 ? 0 : W * .72, w = W * .28; g.fillStyle = '#0b1630'; g.fillRect(x0, H * .12, w, H * .3);
-      const lx = ((t / 9) % (H * 1.4)) - H * .2; g.fillStyle = `rgba(255,210,120,${.18 * flick + .05})`; g.fillRect(x0, H * .12 + (lx % (H * .3)), w, 3);
-      g.fillStyle = 'rgba(150,180,220,.35)'; for (const d of drops) if (d[0] >= x0 && d[0] < x0 + w) g.fillRect(d[0], H * .12 + d[1] % (H * .3), 1, d[2]);
-    }
-    for (const d of drops) d[1] += 1.8;
-    g.fillStyle = `rgba(120,255,200,${.05 + .12 * flick})`; g.beginPath(); g.moveTo(vx - 6, vy); g.lineTo(vx + 6, vy); g.lineTo(W * .75, H); g.lineTo(W * .25, H); g.fill();   // the aisle under the tube light
-    g.fillStyle = `rgba(200,255,230,${flick})`; g.fillRect(vx - 14, H * .2, 28, 2);   // ceiling tube
-    for (const S of seats.slice().sort((a, b) => b.r - a.r)) {   // seats in rows toward the back, far ones first
-      const k = 1 - S.r * .17, x = vx + S.sd * (10 + 34 * k), y = vy + 6 + H * .52 * k, sw = 22 * k, sh = 16 * k;
-      g.fillStyle = `rgb(${20 + 30 * flick},${40 + 40 * flick},${45 + 35 * flick})`; g.fillRect(x - sw / 2, y - sh, sw, sh);
-      if (S.ghost) {
-        const a = (.25 + .2 * Math.sin(t / 700 + S.ph)) * (t < dark ? 1.8 : 1); g.fillStyle = `rgba(190,230,255,${a})`;
-        g.beginPath(); g.arc(x, y - sh - 5 * k, 4.5 * k, 0, 7); g.fill(); g.fillRect(x - 6 * k, y - sh - 1 * k, 12 * k, 6 * k);
-        if (Math.sin(t / 1300 + S.ph * 3) > .93) { g.fillStyle = `rgba(255,60,60,${a * 2})`; g.fillRect(x - 2 * k, y - sh - 6 * k, 1, 1); g.fillRect(x + 1.5 * k, y - sh - 6 * k, 1, 1); }   // it turns to look at you
-      }
-    }
-    g.fillStyle = '#000'; g.fillRect(vx - 13, H * .24, 26, 10); g.font = 'bold 8px monospace'; g.textAlign = 'center'; g.fillStyle = (t / 600 | 0) % 2 ? '#ff3b3b' : '#6a0d0d'; g.fillText('03:17', vx, H * .24 + 8);   // the bus clock, stopped
-    const v = g.createRadialGradient(vx, H * .45, H * .15, vx, H * .45, H * .75); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.85)'); g.fillStyle = v; g.fillRect(0, -2, W, H + 4);
-    requestAnimationFrame(loop);
-  };
-  requestAnimationFrame(loop);
-}
+// 👻 inside bus 99, on the picture (it slides and grows with it): the lamp fails now and then, the clock stopped at 03:17, rain and lights pass behind the windows, tonight's passenger in the aisle
+const PAX_V = 1, paxSrc = i => `assets/ms/pax99_${i}.webp?v=${PAX_V}`;   // tools/cut_bus99.py
+const bus99Set = seat => `<i class="b9w l"></i><i class="b9w r"></i><svg class="b9c" viewBox="0 0 2000 1125" preserveAspectRatio="none" aria-hidden="true"><text x="1001" y="323" data-raw>03:17</text></svg><img class="b9p" src="${paxSrc(seat)}" alt=""><i class="b9d"></i>`;
 // 🏮 the market stall and 🚌 the ghost bus stand in the world (sorted by depth with people)
 function xtraEnts(ents, vis) {
   if (NMV?.open && NM_IMG.complete && NM_IMG.naturalWidth && vis(NM_SPOT.x, NM_SPOT.y, 5)) ents.push([NM_SPOT.y, 41, { draw: (X, Y) => { const w = TS * 3.6, h = w * NM_IMG.naturalHeight / NM_IMG.naturalWidth; ctx.drawImage(NM_IMG, NM_SPOT.x * TS + X - w / 2, NM_SPOT.y * TS + Y - h, w, h); } }]);

@@ -3977,7 +3977,7 @@ Object.assign(window.LT_EN, {
 "ทุกรอบเธอเลือกต่างกัน... แต่ทุกรอบเธอยังดันเด็กคนนั้นขึ้นไปเสมอ":"Each time you choose differently... but each time you still push that child up first.",
 "สักวันจะมีคนขับคนต่อไป... ไม่ใช่ฉันหรอก":"Someday there will be a next driver... but not me.",
 "🚌 รถเมล์สาย 99":"🚌 Bus Line 99",
-"ประตูรถเปิดเอง... ไม่มีคนขับ ในรถเย็นเฉียบ นาฬิกาบนรถหยุดอยู่ที่ 03:17":"The bus door opens by itself... no driver. It's ice cold inside. The clock on the bus is stopped at 03:17.",
+"ประตูรถเปิดเอง... ไม่มีคนขับ":"The bus door opens by itself... no driver.","ในรถเย็นเฉียบ นาฬิกาบนรถหยุดอยู่ที่ 03:17":"It's ice cold inside. The clock on the bus is stopped at 03:17.",
 "พริบตาเดียว คุณยืนอยู่ที่ป้ายคนเดียว รถเมล์หายไปแล้ว":"In a blink, you're standing at the stop alone. The bus is gone.",
 "+ 👮 ชุดคนขับรถเมล์สาย 99 (ใส่ให้แล้ว)":"+ 👮 Bus Line 99 driver outfit (worn for you)",
 "ยังไม่เคยเจอ":"Not met yet",
@@ -22524,5 +22524,7 @@ Object.assign(window.LT_EN, { "ตั้งฐานตรงนี้": "Build 
 "รางวัลใหญ่ เข้าเกมครบ {} วัน": "Big reward for {0} days",
 "อีก {} วันได้รางวัลใหญ่": "Big reward in {0} days",
 "สี{} ใส่": "{0}: add",
-"เข้ากะได้ที่{}": "Start your shift at: {0}"
+"เข้ากะได้ที่{}": "Start your shift at: {0}",
+"ผู้โดยสาร{} หันมามองคุณ...": "Passenger {0} turns to look at you...",
+"{} พยักหน้าให้คุณเหมือนคนรู้จักกันมานาน": "{0} nods at you like an old acquaintance"
 });

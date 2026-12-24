@@ -23,6 +23,7 @@ const SS_PIC = {
   s3_bus_fog: 'fog _68 me65 choei77', s3_tickets: 'dust _40-72 me37 choei72', s3_coffee: 'gold _30-59 dam27 me59', t_somjai_5: 'gold _52,40 me56', s3_dough: 'dust _50 somjai40 me59', s3_stars: 'gold _54 me46 mprang62,48',
   s3_choei_sunset: 'gold _44 choei38 me54', s3_forget: 'fog _46 may35 tonkla42 me57', s3_match: 'dust _38-65 me37 tonkla65', s3_party: 'gold _40 dam15,50 choei29,48 somjai41 mprang59,52 tonkla67,48 me82', s3_walk_night: 'fly _31-64 dam31 me64',
   s3_rain_pier: 'rain _36-66 dam34 me66', s3_envelope: 'rain _35-66 me35 dam66', s3_push: 'rain _62 dam53 me73', s3_water: 'rain _52,40 dam40 me81', s3_spirit: '_38 dam34 me70', s3_letter: 'rain _44 me40', epilogue: 'leaf _62 joe40,55 somjai53,60 dam65,55 mprang79,80 choei88,58',
+  bus99_door: 'rain _46,42', bus99_inside: 'dust _50,36 pax50,42', bus99_gone: 'mag _50,58',   // daily.js busRide
   fam_propose: 'gold _48,45', fam_wedding: 'gold _50,60', fam_stork: 'dust _48,62',   // family.js
   'end/happy': 'dust _48,60', 'end/true': '_70,60', 'end/love': 'gold _58,60', 'end/friendship': 'leaf _48,50', 'end/tragic': 'fog _33,45', 'end/secret': 'star _48,55',
   // the letters' pictures
@@ -54,13 +55,12 @@ function ssDom() {
   return ov;
 }
 // q = a scene: { ss 1–3, no (chapter, 0 = an ordinary day), ti, si / sn (step / steps), bg, lines [{ s, nm, x, bg, pf (a ready face), me, sys }], and what comes after: opts | s2opts | s3opts | epopts,
-//   fin (chapter over), end (an ending), letter, lock, s3quiz, s3mg, more, replay } · { side: 1, title, lines } = over the live town · bus99 = inside the ghost bus
+//   fin (chapter over), end (an ending), letter, lock, s3quiz, s3mg, more, replay } · { side: 1, title, lines } = over the live town · seat = the ghost bus (daily.js bus99Set): tonight's passenger, there in the lines with pax: 1
 function msShow(q) {
   closePanel(); dialogClose(); clearInterval(msQ?.tm); clearTimeout(msQ?.tt); msQ?.game?.quit?.(); if (joy) joyEnd(); keysUp();
-  const ov = ssDom(), town = !q.bg && !q.bus99, L = q.lines || [], was = ov.classList.contains('art') && !ov.classList.contains('hidden');
+  const ov = ssDom(), town = !q.bg, L = q.lines || [], was = ov.classList.contains('art') && !ov.classList.contains('hidden');
   msQ = { ...q, i: 0, lines: [...L, ...(q.end?.lines || [])], endAt: q.end ? L.length : -1, town, t0: performance.now() };
-  ov.className = `${town ? 'town' : 'art'} s${q.ss || 0}${q.bus99 ? ' b99' : ''}${q.letter ? ' mail' : ''}`; document.body.classList.toggle('msw', town);
-  ov.dataset.ch = q.bus99 ? '99' : ''; if (q.bus99) bus99Bg(ov);
+  ov.className = `${town ? 'town' : 'art'} s${q.ss || 0}${q.letter ? ' mail' : ''}`; document.body.classList.toggle('msw', town);
   if (!q.bg || !was) { ssStop(); ssE('.ssSt').innerHTML = ''; }   // (from one scene straight into the next: the pictures melt into each other)
   ssE('.ssLn').innerHTML = ssE('.ssOp').innerHTML = ssE('.ssTk').innerHTML = ''; ssHead(q); ssWay(); ssFit();
   const m = P.get(myId); msCam = town && m ? { cx: camS.x || m.rx, cy: camS.y || m.ry, x: m.rx, y: m.ry } : null;
@@ -82,7 +82,7 @@ function ssSpot(k, l) {
 }
 function ssPage(k) {
   const st = ssE('.ssSt'), old = [...st.children]; if (old.at(-1)?.dataset.k === k) return;
-  const pg = document.createElement('div'), im = new Image(); pg.className = 'ssPg'; pg.dataset.k = k; pg.innerHTML = '<div></div>'; pg.firstChild.append(im); im.alt = ''; im.draggable = false; st.append(pg);
+  const pg = document.createElement('div'), im = new Image(); pg.className = 'ssPg'; pg.dataset.k = k; pg.innerHTML = '<div></div>'; pg.firstChild.append(im); if (k === 'bus99_inside') im.insertAdjacentHTML('afterend', bus99Set(msQ.seat || 0)); im.alt = ''; im.draggable = false; st.append(pg);
   const go = () => { if (pg._on) return; pg._on = 1; pg._r = im.naturalWidth / im.naturalHeight || 1.79; ssHue(k, im); ssView(null, 1); if (MS_VID.has(k)) ssVid(pg, k); void pg.offsetWidth; pg.classList.add('on'); ssView(msQ?.lines[msQ.i]); setTimeout(() => old.forEach(ssDrop), 750); };
   im.onload = im.onerror = go; im.src = ssSrc(k); if (im.complete && im.naturalWidth) go(); else setTimeout(go, 2500);
 }
@@ -122,7 +122,7 @@ const SS_FX = {
 };
 // called every frame by mainloop.js: true = the picture covers the town, which then isn't drawn at all
 function ssFrame(t) {
-  if (msQ.town || msQ.bus99) return false;
+  if (msQ.town) return false;
   const k = ssPg()?.dataset.k, fx = SS_FX[(SS_PIC[k] || '').split(' ')[0]], c = ssE('.ssFx'), g = c.getContext('2d');
   if (t - SS.t > 30) { SS.t = t; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.clearRect(0, 0, c.width, c.height); if (fx && !msQ.game && !ssStill.matches && !FX_LOW) { fx(g, t / 1000, c.width, c.height); g.globalAlpha = 1; } }
   return performance.now() - msQ.t0 > 700;
@@ -145,7 +145,7 @@ function ssType(p, html, then) {
 function msLine() {
   const q = msQ, ov = $('#msCut'), l = q.lines[q.i] || { x: '' }, ln = ssE('.ssLn'), who = l.me ? 'me' : l.s || (l.pf ? 'pax' : ''), c = ln.firstElementChild;
   if (q.i === q.endAt) { ov.classList.add('last'); ssE('.ssHd span').textContent = 'ฉากจบ'; if (q.end.tag !== undefined) ssE('.ssHd b').textContent = ssNm(q.end.name); if (q.i) FX.play('levelup'); }
-  if (l.bg) ssPage(l.bg); ssView(l);
+  if (l.bg) ssPage(l.bg); ov.classList.toggle('pax', !!l.pax); ssView(l);
   if (msCam) { const w = msWho(l.s) || P.get(myId); if (w) { msCam.x = w.rx; msCam.y = w.ry + VH * .16 / TS; } }
   if (!who) ln.innerHTML = `<div class="ssN${l.sys ? ' sys' : ''}"><p class="noicon" data-raw></p><i class="ssNx"></i></div>`;
   else if (c?.dataset.who === who + (l.nm || '') && c.classList.contains('nof') === !ssFace(l)) { const im = c.querySelector('.ssFc>img'); if (im && !l.pf) { const s = im.src; im.src = tcSrc(picOf(folkById(l.s)?.name || l.nm), tcMood(l.x)); if (im.src !== s) { im.style.animation = 'none'; void im.offsetWidth; im.style.animation = ''; } } }   // the same person goes on: the ticket stays, the face follows the words
