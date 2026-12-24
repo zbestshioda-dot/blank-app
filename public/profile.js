@@ -93,38 +93,6 @@ function lkBanner() {
   el.querySelector('.lkGo').onclick = () => { close(); openPanel({ kind: 'lkev' }); send({ t: 'lkv' }); };
   document.body.appendChild(el); FX.play('chime');
 }
-// 🎟️ Town Pass panel (Valor-style): side-scrolling track, premium row on top + free row below, big card for the next 10th tier; 👑 shop view with two cards
-let passRes = null, passShop = false;
-const passIco = (r, of) => r.outfit ? (of ? ['🎽', 'ชุดพิเศษ'] : ['💎', r.gems || 0]) : r.eggs ? ['🥚', '×' + r.eggs] : r.gems ? ['💎', r.gems] : ['💰', r.money >= 1000 ? r.money / 1000 + 'k' : r.money];
-function passShopHtml(R, back) {
-  const sum = (a, k) => a.reduce((s, r) => s + (r[k] || 0), 0), pG = sum(R.premR, 'gems'), pE = sum(R.premR, 'eggs'), pM = sum(R.premR, 'money');
-  const ic = (a, n) => a.map((r, i) => [r, i + 1]).filter(([r]) => r.outfit || r.eggs || r.gems >= 20).slice(-n).reverse().map(([r, t]) => { const [e, q] = passIco(r, R.of); return `<i><b>${e}</b><small>${q}</small><u>${t}</u></i>`; }).join('');
-  return `<h2>🎟️ พาสเมือง · ${esc(R.s)}</h2><div class="vp vpShop"><div class="vpHero"></div>
-    <div class="vpCard"><span class="vpBadge">🆓</span><h3>พาสฟรี</h3><ul><li>💎 เพชรรวม ${sum(R.free, 'gems')}</li><li>🥚 ไข่สัตว์เลี้ยง ${sum(R.free, 'eggs')} ใบ</li><li>💰 เงินรวม ${money(sum(R.free, 'money'))}</li><li>⭐ เล่น 1 นาที = 1 แต้ม</li></ul><div class="vpIcs">${ic(R.free, 3)}</div><div class="vpPrice">ฟรี</div><button disabled>✅ มีแล้ว</button></div>
-    <div class="vpCard gold"><span class="vpBadge">👑</span><h3>พาสพรีเมียม</h3><ul>${R.of ? '<li>🎽 ชุดพิเศษประจำเดือน (ไม่มีขายที่อื่น)</li>' : ''}<li>💎 เพชรรวม ${pG}+</li><li>🥚 ไข่สัตว์เลี้ยง ${pE} ใบ</li><li>💰 เงินรวม ${money(pM)}</li><li>🔥 รับย้อนหลังได้${back > 0 ? `ทันที ${back} ช่อง` : ''}</li></ul><div class="vpIcs">${ic(R.premR, 6)}</div>
-      <div class="vpPrice">฿${R.thb}</div>${R.prem ? '<button disabled>✅ มีแล้วเดือนนี้</button>' : ''}<div class="vpBtns">${B('🎁 ส่งของขวัญ', { fn: 'passGift' }, 'vpGift', !R.pay)}${R.prem ? '' : B('ซื้อ', { fn: 'passBuy' }, 'vpBuy', !R.pay)}</div></div>
-    </div>${B('‹ กลับไปหน้ารางวัล', { fn: 'passTab', v: 0 })}`;
-}
-function passHtml() {
-  const R = passRes; if (!R) return `<h2>🎟️ พาสเมือง</h2><div class="sub">กำลังโหลด…</div>`;
-  if (R.from) { const d = Math.max(0, Math.ceil((R.from - Date.now() - clockOff) / 864e5)); return `<h2>🎟️ พาสเมือง</h2><div class="jobbox" style="text-align:center"><b style="font-size:18px">🎉 เริ่ม 1 ธ.ค. นี้!${d ? ` (อีก ${d} วัน)` : ''}</b><br><small>เล่นเก็บแต้มรับรางวัล 30 ขั้น ทั้งสายฟรีและสายพรีเมียม 👑<br>รางวัลรวม 💎350+ ไข่สัตว์เลี้ยง เงิน และชุดพิเศษประจำเดือน</small></div>`; }
-  const N = R.free.length, tier = Math.min(N, Math.floor(R.p / R.pts)), days = Math.max(0, Math.ceil((R.end - Date.now() - clockOff) / 864e5));
-  const back = tier - R.g.length, can = tier - R.f.length + (R.prem ? back : 0);
-  if (passShop) return passShopHtml(R, back);
-  const cell = (tr, t) => { const r = (tr === 'g' ? R.premR : R.free)[t - 1], got = R[tr].includes(t), lock = tr === 'g' && !R.prem, [e, q] = passIco(r, R.of);
-    const in_ = `<b>${e}</b><small>${q}</small>${got ? '<u>✅</u>' : lock ? '<u>🔒</u>' : ''}`;
-    return !got && !lock && t <= tier ? `<button class="vpC ok" data-m="${esc(JSON.stringify({ t: 'tpass', op: 'claim', n: t, tr }))}">${in_}<em>รับ</em></button>` : `<div class="vpC${got ? ' got' : ''}${lock ? ' lock' : ''}">${in_}</div>`; };
-  let cols = ''; for (let t = 1; t <= N; t++) cols += `<div class="vpCol${t <= tier ? ' on' : ''}${t % 10 ? '' : ' ms'}" data-t="${t}"><b class="vpN">${t}</b>${cell('g', t)}${cell('f', t)}</div>`;
-  const mt = Math.min(N, Math.ceil((tier + 1) / 10) * 10);
-  return `<h2>🎟️ พาสเมือง · ${esc(R.s)}</h2><div class="vp">
-    <div class="vpTop"><b class="vpEm">${tier}</b><div class="vpInfo"><small>⏳ เหลือ ${days} วัน · เล่น 1 นาที = 1 แต้ม</small><div class="vpBar"><i style="width:${tier >= N ? 100 : Math.round(R.p % R.pts / R.pts * 100)}%"></i></div></div><small class="vpPts">${tier < N ? `⭐ ${R.p % R.pts}/${R.pts}` : '🏆 ครบ!'}</small></div>
-    <div class="vpTrack"><div class="vpSide"><div class="vpLab g"><b>👑</b><small>พรีเมียม${R.prem ? '' : ' 🔒'}</small></div><div class="vpLab f"><b>🆓</b><small>ฟรี</small></div></div>
-      <div class="vpScroll">${cols}</div>
-      <div class="vpCol vpMile"><b class="vpN">${mt}</b>${cell('g', mt)}${cell('f', mt)}</div></div>
-    <div class="vpBot">${can ? B(`🎁 รับทั้งหมด (${can})`, { t: 'tpass', op: 'claim', n: 'all', tr: 'f' }, 'primary') + (R.prem && back ? ' ' + B('💎 รับพรีเมียมทั้งหมด', { t: 'tpass', op: 'claim', n: 'all', tr: 'g' }, 'primary') : '') : '<span></span>'}
-      ${B(R.prem ? '👑 พรีเมียมแล้ว' : '👑 เปิดพาสพรีเมียม', { fn: 'passTab', v: 1 }, 'vpOpen')}</div></div>`;
-}
-setInterval(() => { const b = $('#passBtn'); if (!b || !me) return; const n = Math.max(0, me.tp || 0); b.classList.toggle('tpHas', n > 0); $('#meGems')?.classList.toggle('tpHas', n > 0); const s = b.querySelector('s'); if (s) s.textContent = n > 9 ? '9+' : n || ''; }, 1500);
 function payAdminHtml() {
   const R = payAdm, back = B('‹ กลับ', { fn: 'open', kind: 'god' }) + ' ';
   if (!R) return `<h2>${back}💎 รายการเติมเงิน</h2><div class="sub">กำลังโหลด…</div>`;

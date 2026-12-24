@@ -281,7 +281,7 @@ function handle(m) {
     case 'poss': posGot(m.v); break;   // 👻 possess.js
     case 'possbook': posBook = m.list; if (panel?.kind === 'god') refreshPanel(true); break;
     case 'ledger': ledgerRes = m; if (panel?.kind === 'ledger') refreshPanel(true); break;
-    case 'pay': payRes = m; if (panel?.kind === 'topup' || panel?.kind === 'gems') refreshPanel(true); break;
+    case 'pay': payRes = m; if (panel?.kind === 'topup' || panel?.kind === 'gems' || panel?.kind === 'vip') refreshPanel(true); break;
     case 'tpass': passRes = m; if (panel?.kind === 'tpass') refreshPanel(true); break;
     case 'offer': offerPop(m); break;
     case 'gwin': gcNews(m); break;

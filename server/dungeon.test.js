@@ -23,7 +23,8 @@ T('monster: a fight until it falls; loot; next floor', () => {
 });
 T('monster hits back; dying ends the run and keeps 30% of the money', () => {
   const g = DG.start(R); g.bag.money = 1000; g.doors = [{ k: 'mon', h: 'mon' }]; DG.pick(g, 0, R);
-  g.atk = 0; g.hp = 1; g.mon.atk = 50; DG.act(g, 'atk', seq(.5)); assert.equal(g.over, 'dead');
+  g.atk = 0; g.hp = 1; g.mon.atk = 50; g.mon.hp = 9999; for (let i = 0; i < 9 && !g.over; i++) DG.act(g, 'atk', seq(.5));   // (its first move may be a rest)
+  assert.equal(g.over, 'dead');
   assert.deepEqual(DG.payout(g), { money: 300, shard: 0, coin: 0, crystal: 0 });
 });
 T('defend takes much less damage than attacking', () => {

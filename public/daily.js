@@ -254,12 +254,6 @@ const FOLK_HI = {
 const tomeImg = (k, i, z = 1) => { const c = k === 'c', w = (c ? 96 : 192) * z, h = (c ? 112 : 120) * z;
   return `<span style="display:inline-block;vertical-align:middle;width:${w}px;height:${h}px;background:url(assets/tomes.webp?v=1) no-repeat ${-(c ? i * 96 : (i % 6) * 192) * z}px ${c ? 0 : -112 * z}px/${1152 * z}px ${232 * z}px;image-rendering:pixelated"></span>`; };
 const tomePage = T => `<div style="text-align:center;margin-top:4px">${tomeImg('p', T.n, Math.max(.8, Math.min(1.3, (innerWidth - 110) / 192)))}</div><div class="jobbox">📜 <i>"${esc(T.clue)}"</i><br><small>มุมกระดาษมีคำเขียนจางๆ: <b>${esc(T.code)}</b></small></div>`;
-function tomeBoard() {
-  const got = me.tome || [], F = me.tomeF || {}, open = me.tomeOpen || 2;
-  const cell = n => { const T = got.find(o => o.n === n), f = F[n];
-    return `<div style="text-align:center;width:62px">${T ? B(tomeImg('c', n, .6), { fn: 'tomeRead', n }, 'tomeC') : `<span style="display:inline-block;width:58px;height:67px;line-height:67px;background:#0003;border-radius:6px;font-size:22px">${n < open ? '❔' : '🔒'}</span>`}<small style="display:block;line-height:1.1">${f ? '🥇' + esc(f.n) : n < open ? '' : 'เร็วๆ นี้'}</small></div>`; };
-  return `<div class="jobbox">📕 <b>ตำราลับ 10 เล่มหายไปจากหอสมุด</b> (${got.length}/10)<div class="sub">${got.length ? 'แตะปกเพื่ออ่านหน้าลับอีกครั้ง' : 'ข่าวลือว่า... เล่มแรกจะตื่นตอนที่ทั้งเมืองหลับ ใกล้ๆ ประตูหอสมุดนี่เอง'} · ปลดเพิ่มสัปดาห์ละเล่ม · 🥇 = คนแรกของเมืองที่เจอ</div>${(() => { const L = got.reduce((x, o) => !x || o.n > x.n ? o : x, null); if (!L || got.length >= 10) return ''; return `<div class="sub">🔎 <b>เบาะแสเล่มถัดไป</b> (จากหน้าลับเล่มล่าสุด): <i>"${esc(L.clue)}"</i>${L.n + 1 >= open ? ' · 🔒 เล่มนี้ยังไม่ตื่น รอปลดสัปดาห์หน้า' : ''}</div>`; })()}<div style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center">${Array.from({ length: 10 }, (_, n) => cell(n)).join('')}</div></div>`;
-}
 // easter eggs: coin in the fountain, a secret sign, the disguised mayor, the legendary fish
 function eggFx(m) {
   document.querySelectorAll('#reqs .req.egg').forEach(e => e.remove());
@@ -921,17 +915,6 @@ function drawProj(e, X, Y, t) {
 }
 const PROJ_DOES = { memorial: 'วางพวงมาลัยวันละครั้ง ได้รับพร 30 นาที + ผู้โดยสารสาย 99 สนิทขึ้น', bridge13: 'ทั้งเมืองตกปลาหายากง่ายขึ้นตลอดไป + เดินเล่นวันละครั้ง พลังงาน +25',
   wheel: 'ขึ้นชิงช้าสวรรค์ได้ทุกเมื่อ (500 LC) ความสุข +30 ขึ้นกับเพื่อนได้เพิ่ม', clock: 'ตีระฆังวันละครั้ง ได้ 💎2 และทั้งเมืองอารมณ์ดีขึ้น' };
-function projPanel(p) {   // 🏗️ the town's donation box
-  if (!p.asked) { p.asked = 1; send({ t: 'proj' }); }
-  const P = PROJ; if (!P) return '<h2>🏗️ สร้างเมืองด้วยกัน</h2><div class="sub">กำลังโหลด...</div>';
-  const c = P.cur, pct = c ? Math.min(100, c.got / c.goal * 100) : 100;
-  const bar = c ? `<div style="background:#0002;border-radius:9px;height:16px;overflow:hidden;margin:6px 0"><div style="width:${pct}%;height:100%;background:linear-gradient(90deg,#ffb84d,#ff7a3d)"></div></div><div class="sub" style="margin:0"><b>${money(c.got)}</b> / ${money(c.goal)} (${pct.toFixed(pct < 1 ? 2 : 1)}%)</div>` : '';
-  const give = c ? `<div class="rowf" style="margin:8px 0;flex-wrap:wrap;gap:6px">${[10000, 100000, 1000000, 10000000].map(v => B(`ลงขัน ${money(v)}`, { t: 'proj', op: 'give', amt: v }, v >= 1000000 ? 'primary' : '', me.money < v)).join('')}</div><div class="sub">คุณลงขันโปรเจกต์นี้แล้ว <b>${money(P.mine)}</b> · ลงขันรวมได้ฉายา: 100,000 LC "ผู้ร่วมสร้างเมือง" · 1 LC ล้าน "เสาหลักของเมือง" · 10 LC ล้าน "ผู้สร้างตำนานเมือง"</div>` : '';
-  const top = P.top.length ? `<h3 style="margin:8px 0 4px">🏅 ผู้ให้มากที่สุด (ชื่อจะสลักบนป้าย)</h3>${P.top.map(([n, v], i) => `<div class="sub" style="margin:2px 0">${['🥇', '🥈', '🥉'][i] || `${i + 1}.`} ${esc(n)} · ${money(v)}</div>`).join('')}` : '<div class="sub">ยังไม่มีใครลงขัน เป็นคนแรกเลย!</div>';
-  const use = P.use?.length ? `<h3 style="margin:10px 0 4px">🎮 ใช้งานสิ่งก่อสร้าง</h3><div class="rowf" style="flex-wrap:wrap;gap:6px">${P.use.map(u => B(u.used ? `${u.label} ✅` : u.label, { t: 'proj', op: 'use', id: u.id }, u.used ? '' : 'good', !!u.used)).join('')}</div>` : '';
-  const done = P.done.length ? `<h3 style="margin:10px 0 4px">✅ สร้างเสร็จแล้ว</h3>${P.done.map(d => `<div class="sub" style="margin:2px 0">${d.icon} <b>${esc(d.name)}</b> · ผู้สร้างหลัก: ${d.top.map(esc).join(', ')}</div>`).join('')}` : '';
-  return `<h2>🏗️ สร้างเมืองด้วยกัน${c ? ` · ${P.n + 1}/${P.total}` : ''}</h2>${c ? `<div class="item"><div class="em" style="font-size:34px">${c.icon}</div><div class="nm"><b>${esc(c.name)}</b><small>${esc(c.desc)}</small><small>🎁 สร้างเสร็จแล้ว: ${esc(PROJ_DOES[c.id] || '')}</small></div></div>${bar}${give}` : '<div class="sub">🎉 เมืองสร้างครบทุกโปรเจกต์แล้ว ขอบคุณทุกคน!</div>'}${use}${top}${done}`;
-}
 const stTxt = l => String(l).replace(/<\/?b>/g, '').replace(/\{n\}/g, me?.name || '');
 const folkById = id => FOLKS?.find(f => f.id === id);
 const folkFace = (f, px = 66) => dlgFace((picOf(f.name) ? 'pic:' + picOf(f.name) : f.face) || (NPC_FACE[STAFF.find(n => n.name.replace(/\s*\(.*$/, '') === f.name.replace(/\s*\(.*$/, ''))?.id]), null, px);   // a whole face in a list cell

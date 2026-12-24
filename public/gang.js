@@ -58,13 +58,13 @@ const agoTxt = (ms, d) => ms == null ? (d == null ? 'ยังไม่เคย
 // 🔨 the crafting workshop: craft-only furniture from materials (dropped while fishing, harvesting, working)
 // 🛠️ equipment at the workshop: buy a starter piece, send pieces to be upgraded (1/3/5/7 days), smelt ore chips
 const GSTAR = lv => lv >= 10 ? '#ff4a3a' : lv >= 7 ? '#a46bff' : lv >= 4 ? '#ffc83a' : '';
-function gearHtml(st, scope) {   // scope 'mine' (workshop: pickaxe, PPE, smelting) / 'tool' (tool shop: career tools, reel; its other careers' tools stand on the shelves, shopview.js)
+function gearHtml(st) {   // the tool shop: career tools, reel (its other careers' tools stand on the shelves, shopview.js; the workshop's pickaxe, PPE and smelter: craftview.js)
   const g = G.gear; if (!g) return '';
-  const inv = me.inv || {}, T = g.types, nm = k => `${G.items[k]?.icon || ''}${esc(G.items[k]?.name || k)}`, my = scope === 'mine' ? ['pick', 'ppe'] : [T[me.career] ? me.career : '', 'reel'].filter(Boolean);
+  const inv = me.inv || {}, T = g.types, nm = k => `${G.items[k]?.icon || ''}${esc(G.items[k]?.name || k)}`, my = [T[me.career] ? me.career : '', 'reel'].filter(Boolean);
   const bon = (t, lv) => Math.round(100 * (T[t]?.career ? ((G.shop?.tools?.[t]?.up || [0, .15, .3, .5])[Math.min(3, lv)] || 0) + (g.extra?.[lv] || 0) : (g.bonus?.[lv] || 0)));   // same as the server's boost()
-  const what = t => T[t]?.career ? 'ค่าจ้าง' : t === 'reel' ? 'ดึงปลาง่ายขึ้น' : t === 'pick' ? 'ตีแร่ได้มากขึ้น' : 'กันพิษและซอมบี้';
+  const what = t => T[t]?.career ? 'ค่าจ้าง' : 'ดึงปลาง่ายขึ้น';
   const perk = (t, to) => T[t]?.career && [4, 7, 10].includes(to) ? `<small class="gPerk">✨ ถึง +${to} แล้วทำงานหน้างานเร็วขึ้น ${{ 4: 20, 7: 40, 10: 60 }[to]}%</small>` : '';
-  const inScope = t => (t === 'pick' || t === 'ppe') === (scope === 'mine');
+  const inScope = t => t !== 'pick' && t !== 'ppe';
   const mine = Object.keys(inv).filter(k => inv[k] > 0 && G.items[k]?.kind === 'gear' && T[G.items[k].gt] && inScope(G.items[k].gt)).sort((x, y) => G.items[y].glv - G.items[x].glv);
   const top = my.map(t => mine.find(k => G.items[k].gt === t)).filter(Boolean);   // the piece you use now: first, with everything it needs
   const up = k => {
@@ -80,27 +80,10 @@ function gearHtml(st, scope) {   // scope 'mine' (workshop: pickaxe, PPE, smelti
   const wait = (me.gup || []).map((u, i) => u && T[u.t] && inScope(u.t) ? `<div class="item"><div class="em">⏳</div><div class="nm"><b>${T[u.t].icon}${esc(T[u.t].name)} → +${u.to}</b><small>เสร็จใน ${Math.max(0, Math.ceil((u.done - Date.now()) / 3600e3))} ชม. · ระหว่างนี้ร้านให้ยืมขั้น +${u.to - 1} ใช้ โบนัสไม่หาย</small></div>${B('↩️ ยกเลิก', { t: 'act', st, a: 'gcancel', i }, 'warn')}</div>` : '').join('');   // ↩️ wrong tap: get everything back
   const hasGear = k => mine.some(ik => G.items[ik].gt === k) || (me.gup || []).some(u => u && u.t === k);
   const buy = my.filter(k => !hasGear(k)).map(k => `<div class="item gearRow"><div class="em">${toolIco(k, 1, 32)}</div><div class="nm"><b>${esc(T[k].name)}</b><span class="gBon">${T[k].career ? 'ต้องมีก่อนทำงานอาชีพนี้' : what(k)}</span></div>${B(money(T[k].price), { t: 'act', st, a: 'gbuy', g: k }, k === me.career ? 'primary' : 'good', me.money < T[k].price)}</div>`).join(''), rest = mine.filter(k => !top.includes(k));
-  const ores = Object.entries(g.ores || {}).map(([o, [n, ic, cost, fail]]) => `<div class="item"><div class="em">${itemIco('or_' + o)}</div><div class="nm"><b>ถลุงแร่${n}</b><small>เศษแร่ ${inv['or_' + o] || 0}/${g.smeltN} · ค่าถลุง ${cost} LC · ล้มเหลว ${Math.round(fail * 100)}% · มีแร่ถลุงแล้ว ${inv['in_' + o] || 0}</small></div>${B('ถลุง', { t: 'act', st, a: 'smelt', o }, '', (inv['or_' + o] || 0) < g.smeltN || me.money < cost)}</div>`).join('');
-  return `<div class="noFind">${scope === 'mine' ? `<h2>⛏️ อุปกรณ์เหมือง</h2><div class="sub">อีเต้อไว้ตีหิน/แร่ ชุด PPE กันอากาศพิษ ใช้ที่ ☠️ ป่าพิษ (สุดถนนฝั่งตะวันตก)</div>` : ''}
+  return `<div class="noFind">
     <div class="list" style="margin-top:8px">${top.map(up).join('')}${wait}${buy}</div>
-    ${scope === 'mine' ? `<h3>🔥 เตาถลุงแร่</h3><canvas class="fspr" data-spr="x_smelter" width="110" height="90" style="display:block;margin:0 auto"></canvas><div class="list">${ores}</div>` : ''}
     ${rest.length ? `<details style="margin-top:8px"><summary>🎒 อุปกรณ์ชิ้นอื่น (${rest.length})</summary><div class="list">${rest.map(up).join('')}</div></details>` : ''}
-    <details style="margin-top:8px"><summary>❔ อัปเกรดยังไง</summary><div class="sub">+2 กับ +3 ใช้แค่เงิน · ⭐ +4–6, 🌟 +7–9 และ 🔥 +10–12 ใช้แร่ถลุงแล้วกับชิ้นส่วนด้วย · ${scope === 'mine' ? 'ชิ้นส่วนอุปกรณ์เหมืองได้จากการตีแร่' : 'ชิ้นส่วนได้จากการทำงาน ว่างงานได้จากการตกปลา'} · แร่ตีได้ที่ป่าพิษแล้วถลุงที่โรงช่างคราฟ · ขาดชิ้นไหนซื้อจากผู้เล่นอื่นได้ที่ตลาดกลาง</div></details></div>`;
-}
-function craftHtml(st) {
-  const inv = me.inv || {}, own = [...(me.furniture || []), ...(me.keep || [])];
-  const rows = (G.crafts || []).map(r => {
-    const f = G.shop.furniture[r.id]; if (!f) return '';
-    const off = r.season && r.season !== new Date(Date.now() + 7 * 3600e3).getUTCMonth() + 1;   // 🎄 December-only recipes show as a teaser
-    const ok = !off && Object.entries(r.in).every(([k, q]) => (inv[k] || 0) >= q);
-    const need = Object.entries(r.in).map(([k, q]) => `<span style="${(inv[k] || 0) >= q ? '' : 'color:#e05555'}">${G.items[k]?.icon || ''}${esc(G.items[k]?.name || k)} ${inv[k] || 0}/${q}</span>`).join(' · ');
-    return `<div class="item"><div class="em"><canvas data-spr="${furnSpr(r.id)}" data-tryfurn="${r.id}" width="56" height="46" title="แตะดูตัวอย่าง"></canvas></div><div class="nm"><b>${esc(f.name)}</b>${f.glow ? ' ✨ <small>ตำนาน เรืองแสง</small>' : ''}${r.season ? ' <small>🎄 เฉพาะธันวาคม</small>' : ''}<small>ความสบาย +${f.comfort} · ${need}</small></div>${own.includes(r.id) ? '<small>✅ มีแล้ว</small>' : B('🔨 คราฟ', { t: 'act', st, a: 'make', rid: r.id }, 'primary', !ok)}</div>`;
-  }).join('');
-  const gear = panel.workshop === 'gear';
-  const nav = `<div class="tabs">${B('🔨 คราฟของแต่งบ้าน', { fn:'qtab', set:{ workshop:'decor' } }, gear ? '' : 'primary')}${B('⛏️ อุปกรณ์เหมือง', { fn:'qtab', set:{ workshop:'gear' } }, gear ? 'primary' : '')}</div>`;
-  if (gear) return nav + gearHtml(st, 'mine');
-  return nav + `<h2 style="margin-top:14px">🔨 คราฟของแต่งบ้าน</h2><div class="sub">ของที่นี่ร้านไหนก็ไม่มีขาย · 🧵ผ้า 🪵ไม้ ได้ตอนทำภารกิจอาชีพเสร็จ (ทุกอาชีพ) · 🪵ไม้ได้ตอนเก็บผักด้วย · 🐚เปลือกหอยได้ตอนตกปลา · 💠คริสตัลได้ทุกทาง (ยาก) · 💎 ชิ้นส่วนเพชรซื้อที่นี่หรือได้จากอันดับ 1–3 แข่งตกปลา · ของที่คราฟส่งไปบ้าน (ยังไม่มีบ้านก็เก็บไว้ให้)</div><div class="list">${rows}</div>
-    <div class="grid2" style="margin-top:8px">${B(`💎 ชิ้นส่วนเพชร x1 (💎${G.shardGems})`, { t: 'act', st, a: 'shard', n: 1 }, '', (me.gems || 0) < G.shardGems)}${B(`💎 x5 (💎${G.shardGems * 5})`, { t: 'act', st, a: 'shard', n: 5 }, '', (me.gems || 0) < G.shardGems * 5)}</div>`;
+    <details style="margin-top:8px"><summary>❔ อัปเกรดยังไง</summary><div class="sub">+2 กับ +3 ใช้แค่เงิน · ⭐ +4–6, 🌟 +7–9 และ 🔥 +10–12 ใช้แร่ถลุงแล้วกับชิ้นส่วนด้วย · ชิ้นส่วนได้จากการทำงาน ว่างงานได้จากการตกปลา · แร่ตีได้ที่ป่าพิษแล้วถลุงที่โรงช่างคราฟ · ขาดชิ้นไหนซื้อจากผู้เล่นอื่นได้ที่ตลาดกลาง</div></details></div>`;
 }
 function renderPanel(p) {
   const k = p.kind, st = p.st;
@@ -402,12 +385,7 @@ function renderPanel(p) {
     case 'caseend': return caseEndHtml(p.d);
     case 'detcase': return detPanel();
     case 'utbook': case 'cem': return utPanel();
-    case 'library': {
-      return `<h2>📚 หอสมุดเมือง</h2>${tomeBoard()}<div class="sub">${hoursTxt('library')} · เงียบๆ หน่อยนะ มีคนอ่านหนังสืออยู่</div>
-        <div class="jobbox">📖 <b>ยืมหนังสืออ่าน</b> นั่งอ่านเงียบๆ ช่วยให้ใจสงบ (สุข +6 · อ่านได้ทุก 10 นาที)<br>${B('📖 อ่านหนังสือ', { t: 'act', st, a: 'read' }, 'primary big')}</div>
-        <div class="jobbox">🕵️ <b>สำนักงานนักสืบ</b> อยู่มุมขวาของหอสมุด · คุยกับ<b>ผู้กองเดช</b>เพื่อสมัครเป็นนักสืบเอกชนหรือรับคดี</div>
-        <div class="sub">🪑 มุมอ่านหนังสือด้านล่าง: นั่งพักที่โซฟาหรืออาร์มแชร์ได้</div>`;
-    }
+    case 'library': return libraryHtml(st);
     case 'school': {   // 🎓 every class = job EXP; no job needs a diploma any more
       const L = G.licenses, job0 = me.career === 'none', xp = l => `${l.xp?.[0] ? `คาบละ <b>+${l.xp[0]} EXP</b> · ` : ''}จบแล้วได้ <b>+${l.xp?.[1] || 0} EXP</b>`;
       const lock = l => l.need && !lic(l.need) ? ` · <span style="color:var(--bad)">ต้องจบ${L[l.need].name}ก่อน</span>` : '', done = l => itemRowRaw(l.icon, l.name, 'เรียนจบแล้ว ✓', '<span class="tag">จบแล้ว</span>');
@@ -555,6 +533,8 @@ function renderPanel(p) {
     case 'ach':
     case 'ledger': return ledgerHtml(p);
     case 'tpass': return passHtml();
+    case 'gemx': return gemxHtml();
+    case 'vip': return vipHtml();
     case 'gacha': return gachaPanel(p);   // 🎱
     case 'gems': return shopHtml();   // 💎 topup.js
     case 'topup': return topupHtml();
@@ -612,15 +592,7 @@ function renderPanel(p) {
         <div class="grid2" style="margin-top:4px">${B('🔇 ปิดเสียง', { fn: 'modMute', login: b.rep, n: b.rep }, 'warn')}${B('👢 เตะ 10 นาที', { fn: 'modKick', login: b.rep, n: b.rep }, 'bad')}</div>${b.done ? '' : B('✅ ตรวจแล้ว', { fn: 'modDone', bt: b.t, login: b.login }, 'good')}</div>`).join('');
       return `<h2>${me.admin ? B('‹ กลับ', { fn: 'open', kind: 'god' }) + ' ' : ''}🛡️ ผู้ช่วยดูแล</h2><div class="sub">ดูรายงานผู้เล่น · ปิดเสียง · เตะออก 10 นาที · เรื่องเงิน/เติมเพชร/แบนถาวร ส่งต่อแอดมิน</div>${B('🔄 โหลดใหม่', { fn: 'modReload' })}${L || '<div class="sub">ยังไม่มีรายงาน 🎉</div>'}`;
     }
-    case 'transit': {
-      const cur = STN(st), stops = (G.stations || []).filter(s => s.type === 'transit');
-      const freeNb = nbActive(), fee = freeNb ? 0 : (cur?.fee || 5);
-      const short = s => esc(s.label.replace(/^[^·]*·\s*/, ''));
-      const tile = s => `<button class="trT k-${s.kind}" data-m="${esc(JSON.stringify({ fn: 'transitGo', from: st, to: s.id, kind: cur?.kind || s.kind }))}" ${!freeNb && me.money < fee ? 'disabled' : ''}><span class="ic">${s.icon}</span><b>${short(s)}</b><span class="pz">${fee ? money(fee) : 'ฟรี 🌱'}</span></button>`;
-      const grp = (k, t) => { const L = stops.filter(s => s.id !== st && s.kind === k).sort((x, y) => x.label.localeCompare(y.label, 'th')); return L.length ? `<div class="secT">${t}</div><div class="grid2 trG">${L.map(tile).join('')}</div>` : ''; };
-      const home = me.guest ? '' : `<button class="trHome" data-m="${esc(JSON.stringify({ fn: 'transitGo', from: st, to: 'home', kind: cur?.kind }))}" ${!me.hown || (!freeNb && me.money < fee) ? 'disabled' : ''}><span class="ic">🏠</span><span class="nm"><b>ส่งกลับบ้าน</b><small>${me.hown ? 'ถึงหน้าบ้านคุณทันที' : 'ยังไม่มีบ้าน · ซื้อ/เช่าที่สำนักงานอสังหาฯ ในหมู่บ้าน'}</small></span><span class="pz">${fee ? money(fee) : 'ฟรี 🌱'}</span></button>`;
-      return `<h2>${cur?.icon || '🚌'} ${esc(cur?.label || 'จุดรับส่งรอบเมือง')}</h2><div class="sub">${cur?.kind === 'win' ? '🏍️ ซุ้มวินมอเตอร์ไซค์ · ถึงทันที' : '🚌 ป้ายรถเมล์สาย 99 · ถึงทันที'} ${freeNb ? '· <b>ฟรีสำหรับมือใหม่!</b>' : `· ค่าโดยสาร <b>${money(fee)}</b>`}</div>${home}${grp('win', '🏍️ วินมอไซค์')}${grp('bus', '🚌 รถเมล์สาย 99')}`;
-    }
+    case 'transit': return transitHtml(st);   // 🏍️🚌 transitview.js
     case 'stalls': return stallsPanel(p);   // 🏮 public/stallview.js
     case 'camera': return cameraHtml();   // 📸 public/jobgames.js
     case 'album': return pcFrom(p) + albumHtml();
