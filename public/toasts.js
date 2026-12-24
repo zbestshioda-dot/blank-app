@@ -115,7 +115,7 @@ function popup(html, buttons, ms = 20000, wait = false) {   // wait: someone els
   return d;
 }
 function showReq(r) {
-  const what = r.kind === 'hop' ? 'ขอซ้อนท้าย / ขึ้นรถของคุณ 🛵🚗' : r.kind === 'trade' ? 'ขอแลกเปลี่ยนของกับคุณ 🤝' : r.kind === 'phone' ? 'ขอเบอร์โทรของคุณ 📱 (ตกลง = แลกเบอร์กัน)' : r.kind === 'docfee' ? `ขอรักษาคุณที่เตียงโรงพยาบาล 🩺 ค่ารักษา <b>${money(r.fee)}</b> ต่อการรักษา 1 ครั้ง (จ่ายตอนรักษาสำเร็จ)` : `เสนอปฐมพยาบาลให้คุณ 💉 ค่ารักษา <b>${money(r.fee)}</b>`;
+  const what = r.kind === 'hop' ? 'ขอซ้อนท้าย / ขึ้นรถของคุณ 🛵🚗' : r.kind === 'trade' ? 'ขอแลกเปลี่ยนของกับคุณ 🤝' : r.kind === 'phone' ? 'ขอเบอร์โทรของคุณ 📱 (ตกลง = แลกเบอร์กัน)' : r.kind === 'breed' ? `ชวนผสมพันธุ์ <b>${esc(G.pets[r.x]?.name || '')}</b> กับ <b>${esc(ptName(r.y))}</b> ของคุณ คนละ <b>${money(r.fee)}</b> ได้ไข่คนละใบ` : r.kind === 'docfee' ? `ขอรักษาคุณที่เตียงโรงพยาบาล 🩺 ค่ารักษา <b>${money(r.fee)}</b> ต่อการรักษา 1 ครั้ง (จ่ายตอนรักษาสำเร็จ)` : `เสนอปฐมพยาบาลให้คุณ 💉 ค่ารักษา <b>${money(r.fee)}</b>`;
   popup(`<b>${esc(r.from.name)}</b> ${CAREER_ICON(r.from.c)} ${what}`, [['ตกลง', 'good', () => send({ t: 'req_ans', id: r.id, ok: true })], ['ปฏิเสธ', 'warn', () => send({ t: 'req_ans', id: r.id, ok: false })]], 20000, true);
   FX.play('ding');
 }

@@ -15,7 +15,7 @@ const WHO = String(arg('who', Object.keys(PERSONAS).join(','))).split(',').filte
 let seed = +arg('seed', Date.now() % 1e6); const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, pick = a => a[Math.floor(rnd() * a.length)];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 // menus that open with no extra info (others need a player/NPC id and are reached by walking/tapping instead)
-const PANELS = 'phone quests homedeco career rank mail bag topup rewards paper news gang pets market ledger keys gems garage friends folks achv tpass tguide storylog stalls settings profile persona n3 journal invite ideas homes lbook cal bus99 tour bug bank auras auc eggbook fishrecs furnshop lotto mayor nightmkt couple'.split(' ');
+const PANELS = 'phone quests homedeco career rank mail bag topup rewards paper news gang pets market ledger keys gems garage friends folks achv tpass tguide storylog stalls settings profile persona n3 journal invite ideas homes lbook cal bus99 tour breed bug bank auras auc eggbook fishrecs furnshop lotto mayor nightmkt couple'.split(' ');
 const NOTAP = /logout|out$|lang|del|reset|quit|exit|install|share|fb|pay/i;
 fs.mkdirSync(OUT, { recursive: true });
 const logF = fs.createWriteStream(path.join(OUT, 'log.jsonl')), issues = new Map(), stat = { actions: 0, panels: {}, walks: 0, reached: 0, taps: 0, areas: new Set() };

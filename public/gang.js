@@ -161,7 +161,7 @@ function renderPanel(p) {
     case 'ranch': {   // 🐄 the ranch office board: what the job is and what the barns give
       const R = G.ranch, rows = R.barns.map(b => { const W = R.work[b.k], it = G.items[W.item]; return `<div class="item"><div><b>${b.icon} ${b.label}</b><small>${W.feed} → รอ ${W.sec} วิ → ${W.got} ${it.icon}${it.name} x${W.n}+${W.extra ? ` + ${G.items[W.extra[0]].icon}${G.items[W.extra[0]].name} x${W.extra[1]}` : ''}</small></div></div>`; }).join('');
       return `<h2>🐄 ฟาร์มปศุสัตว์</h2><div class="sub">อาชีพคนเลี้ยงสัตว์ ใช้พลังงาน 5 ต่อการให้อาหาร 1 ครั้ง · เลเวลยิ่งสูงยิ่งเก็บได้มากขึ้น · ของขายที่ตลาดกลาง (วางขายให้ผู้เล่นได้ราคาดีกว่า) เชฟเอาไปทำ 🍳ไข่เจียว 🍛กะเพราหมูไข่ดาว 🍚ข้าวผัดหมู 🥩สเต็กเนื้อ 🥗น้ำตกเนื้อ 🍮พุดดิ้งนม</div>
-        ${me.career === 'rancher' ? '<div class="jobbox ok">✅ คุณเป็นคนเลี้ยงสัตว์แล้ว ไปที่หน้าโรงเรือนแล้วกดปุ่มเพื่อให้อาหาร</div>' : '<div class="jobbox">✍️ อยากทำงานนี้? คุยกับ <b>ลุงทุ่ง</b> ข้างป้ายนี้เพื่อสมัคร</div>'}<div class="list">${rows}</div>`;
+        ${me.career === 'rancher' ? '<div class="jobbox ok">✅ คุณเป็นคนเลี้ยงสัตว์แล้ว ไปที่หน้าโรงเรือนแล้วกดปุ่มเพื่อให้อาหาร</div>' : '<div class="jobbox">✍️ อยากทำงานนี้? คุยกับ <b>ลุงทุ่ง</b> ข้างป้ายนี้เพื่อสมัคร</div>'}<div class="list">${rows}</div>${B(brReady() ? '🐣 รับลูกสัตว์ ไข่ฟักแล้ว!' : '🥚 ผสมพันธุ์สัตว์เลี้ยง', { fn: 'brOpen' }, brReady() ? 'primary' : '')}`;
     }
     case 'gymdesk': {   // 🏋️ the gym's notice board: what each machine does and your current ceiling
       const cap = me.eCap || 100, rows = Object.values(G.gym || {}).map(g => `<div class="item"><div><b>${g.icon} ${g.name}</b><small>${g.desc} · พลังงาน ${g.energy > 0 ? '+' : ''}${Math.round(g.energy * 60)}/นาที${g.cap ? ` · เพดาน +1 ทุก ${g.cap} วิ` : ''}</small></div></div>`).join('');
@@ -528,6 +528,7 @@ function renderPanel(p) {
     case 'nightmkt': return nmPanel();
     case 'bus99': return bus99Panel();
     case 'tour': return tourPanel();
+    case 'breed': return breedPanel(p);
     case 'spon': return sponPanel();
     case 'journal': return journalPanel(p);
     case 'folkgift': return folkGiftPanel(p);

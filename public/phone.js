@@ -88,7 +88,7 @@ const phIco = l => PH_T[l] ? `<i class="pt" style="background:url(assets/phapp2/
 // 🔴 red dot on an app with something new (user 14 Dec)
 const phNew = (l, m) => { try {
   if (l === 'lifebook') return lbUnread() > 0; if (l === 'แชท') return chatNew();
-  if (l === 'เที่ยวเมือง') return tbNew();
+  if (l === 'เที่ยวเมือง') return tbNew(); if (l === 'สัตว์เลี้ยง') return brReady();
   if (l === 'อัปเดต') return localStorage.getItem('lt_news') !== NEWS[0]?.v;
   if (l === 'เรื่องหลัก') return !!(MSV?.step && !MSV.end && MSV.step.k === 'scene');
   if (l === 'ไรเดอร์') return (me.jobs || []).some(j => j.state === 'open');

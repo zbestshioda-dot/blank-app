@@ -2,7 +2,7 @@
 // 📖 สมุดชีวิต (Life Book): every collection of a player in one leather scrapbook (part of game.js: the server puts it back in place, see server/static.js)
 // Counts follow server/lbook.js (same rules), 💎 per finished set. Look = the "Life Book" block at the end of style.css; pictures by tools/cut_book.py
 const lbOwn = (arr, id) => Array.isArray(arr) && arr.includes(id), lbNow = () => Date.now() + clockOff, lbJ = o => esc(JSON.stringify(o));
-const lbPetIds = () => Object.keys(G.pets).filter(id => !G.pets[id].adm && (!G.pets[id].until || lbNow() < G.pets[id].until || lbOwn(me.pets, id)));   // limited ones count only while on sale or owned
+const lbPetIds = () => Object.keys(G.pets).filter(id => !G.pets[id].adm && (!G.pets[id].bred && (!G.pets[id].until || lbNow() < G.pets[id].until) || lbOwn(me.pets, id)));   // limited ones count only while on sale or owned, bred ones only once owned
 const lbOfIds = () => Object.keys(G.outfitDefs || {}).filter(id => { const o = G.outfitDefs[id]; return !o.adm && (!o.g || o.g === me.gender) && (lbOwn(me.outfits, id) || !(o.nosale || /ไม่มีขาย/.test(o.how || '')) && (!o.sale || lbNow() < o.sale)); });
 const lbFish = () => Object.entries(G.items).filter(([, it]) => it.kind === 'fish' && it.rar && it.spr).sort((a, b) => a[1].rar - b[1].rar || a[1].base - b[1].base);
 // 🎣 the fish that want a season, a spot, an hour (23 Dec, rules in server/rarefish.js): what the book may tell of them

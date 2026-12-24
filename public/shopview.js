@@ -128,7 +128,7 @@ const SV_SHOP = {
       pick: () => { const L = mk(gd.filter(k => svTree(k) !== 'decor')).filter(g => !g.own && !svLack(g) && g.lc >= 300); return L.length && [L[svDay() % L.length], 'ต้นไม้แนะนำวันนี้']; } };
   },
   petshop(p) {
-    const ids = Object.keys(G.pets).filter(id => !G.pets[id].until && !G.pets[id].adm), have = me.pets || [], mk = L => L.map(id => SV_MK.p(p.st, id)).sort(svAsc), R = id => svPetR(id), got = have.filter(id => ids.includes(id)).length;
+    const ids = Object.keys(G.pets).filter(id => !G.pets[id].until && !G.pets[id].adm && !G.pets[id].bred), have = me.pets || [], mk = L => L.map(id => SV_MK.p(p.st, id)).sort(svAsc), R = id => svPetR(id), got = have.filter(id => ids.includes(id)).length;
     return { key: 'petab', nm: esc(STN(p.st)?.label || 'ร้านสัตว์เลี้ยง'), info: `${hoursTxt('petshop')} · รับเลี้ยงแล้วเรียกออกมาเดินด้วยได้ที่แอพ 🐾 สัตว์เลี้ยง · เดินด้วยกันได้ทีละ 1 ตัว`,
       cats: [['all', '🐾', 'ทั้งหมด'], ['r1', '🐶', 'น่ารัก'], ['r2', '🦊', 'หายาก'], ['r4', '🦄', 'ในตำนาน'], ['gem', '💎', 'ออร่า']],
       list: c => (c === 'all' && !me.leash ? [SV_MK.z(p.st)] : []).concat(mk(ids.filter(id => c === 'gem' ? G.pets[id].gem : c === 'all' ? 1 : !G.pets[id].gem && (c === 'r1' ? R(id) === 1 : c === 'r2' ? R(id) === 2 || R(id) === 3 : R(id) >= 4)))),

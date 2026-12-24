@@ -7668,3 +7668,26 @@ html body.warm .tbHint.tbHint button.tbHx:not(.x):not(.tile):not(.round):not(.ph
 @media(max-width:379px){.tbG{gap:7px;margin:0 10px}html body #panel#panel#panel#panel .fk .tbG button b{font-size:11.5px}.tbN{grid-template-columns:96px minmax(0,1fr);gap:11px}.tbH{gap:9px;padding-left:13px}.tbH b{font-size:16px}}
 @media(prefers-reduced-motion:reduce){.tbHint{animation:none!important}}
 /* end of the town book block */
+/* 🥚 The nest (public/breedview.js; user ask 24 Dec): ลุงทุ่ง's meadow, two baskets, the incubator between the parents; the book of secret mixes as black shadows */
+.brS{position:relative;height:232px;overflow:hidden;box-shadow:0 3px 0 #dcc08c}
+.brSay{position:absolute;left:27%;right:12px;top:12px;margin:0!important;padding:8px 13px;border-radius:14px;background:#fffdf7;box-shadow:0 0 0 1.5px #b98a3e,0 3px 0 #b98a3e66;color:#47290f;font-size:14px;line-height:1.4;font-weight:600;text-wrap:balance}.brSay::before{content:'';position:absolute;left:-7px;top:20px;width:12px;height:12px;background:#fffdf7;box-shadow:-1.5px 1.5px 0 #b98a3e;transform:rotate(45deg)}
+html body #panel#panel#panel#panel .fk .brS .brN,.brS .brN{position:absolute;bottom:9px;width:118px;height:140px;margin:0;padding:0!important;border:0!important;border-radius:20px!important;background:none!important;box-shadow:none!important;transform:translateX(-50%)}
+.brS .n1{left:42%}.brS .n2{left:82%}
+.brN>*{position:absolute;left:0;bottom:0;width:100%;height:auto;object-fit:contain}
+.brN canvas{left:50%;bottom:30px;width:96px;height:96px;margin-left:-48px}
+.brN em{bottom:90px;font-style:normal;font-size:13px;line-height:1.35;font-weight:700;color:#3f5a22;text-align:center;white-space:nowrap;text-shadow:0 0 4px #fff,0 0 4px #fff,0 0 2px #fff}
+.brH{position:absolute;left:62%;bottom:46px;transform:translateX(-50%);font-size:26px;line-height:1;color:#fff;text-shadow:0 0 2px #7a4a1c,0 1px 3px #0005;opacity:.45}.brH.on{color:#e8486f;opacity:1;font-size:34px;animation:brBeat 1.1s ease-in-out infinite}
+@keyframes brBeat{0%,60%,100%{transform:translateX(-50%) scale(1)}30%{transform:translateX(-50%) scale(1.2)}}
+.brS .eg{left:62%;width:102px;height:158px}.brS .eg.rdy{width:128px}.brN .e{left:50%;bottom:36px;width:92px;margin-left:-46px;transform-origin:50% 92%;animation:brRock 1s ease-in-out infinite}
+@keyframes brRock{0%,40%,100%{transform:none}55%{transform:rotate(-7deg)}70%{transform:rotate(7deg)}85%{transform:rotate(-3deg)}}
+.brS:has(.eg) :is(.n1,.n2){width:84px;height:84px}.brS:has(.eg) .n1{left:36%}.brS:has(.eg) .n2{left:88%}.brS:has(.eg) :is(.n1,.n2) canvas{bottom:0;width:82px;height:82px;margin-left:-41px}
+@media(prefers-reduced-motion:reduce){.brH.on,.brN .e{animation:none}}
+.brT{margin:16px 16px 0;text-align:center}.brT>b{display:block;font-size:27px;font-weight:700;line-height:1.25}.brT small{display:block;margin-top:3px;font-size:14px;line-height:1.45;color:var(--ink2)}
+.br .fkC.dim .fkP{opacity:.5}.br .fkC.dim small{white-space:normal}html body #panel#panel#panel#panel .fk .fkG button.fkC.dim{opacity:1!important}
+.brL{display:grid;gap:9px;margin:0 12px}.brL>div{display:flex;align-items:center;gap:11px;padding:8px 13px 9px 9px;border-radius:15px;background:var(--paper);box-shadow:0 0 0 1.5px var(--line)}.brL canvas{flex:none;width:52px;height:52px}.brL span{flex:1;min-width:0}.brL span>b{font-size:15px}.brL .fkBar{margin-top:4px}
+html body #panel#panel#panel#panel .fk button.brF{margin-bottom:8px}html body #panel#panel#panel#panel .fk button.brF.on{background:#fff0c7!important;box-shadow:0 0 0 2.5px #e2932a!important}.brF canvas{flex:none;width:52px;height:52px}
+.brW{margin-top:13px}html body #panel#panel#panel#panel .fk .brW button.on{background:#fff0c7!important;box-shadow:0 0 0 2px #e2932a,0 3px 0 2px #c4771a!important}.brI{flex:none;width:44px;height:44px;margin:-2px;object-fit:contain}
+.brM{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:0 12px}.brM>div{display:flex;flex-direction:column;align-items:center;padding:11px 9px 12px;border-radius:15px;background:#ead9b6;text-align:center}.brM canvas{width:92px;height:92px;filter:brightness(0);opacity:.55}.brM b{margin-top:5px;font-size:15px;font-weight:700}.brM small{margin-top:2px;font-size:13px;line-height:1.4;color:#5d4526;text-wrap:balance}.brM em{margin-top:5px;font-style:normal;font-size:12.5px;color:#7a4a08}.brM .ok{background:#fffdf7;box-shadow:0 0 0 2px #e5a920,0 3px 0 2px #c98d25}.brM .ok canvas{filter:none;opacity:1}
+.brHat span{position:relative;display:block;width:190px;height:190px}.brHat img{position:absolute;inset:0;width:100%!important;height:100%!important;opacity:0}.brHat img.on{opacity:1;animation:brRock .5s ease-in-out;transform-origin:50% 92%}.brBorn canvas{width:170px!important;height:170px!important;margin:-14px 0}
+@media(min-width:640px){.brS{height:256px}.brS .n1{left:44%}.brS .n2{left:74%}.brS .brH,.brS .eg{left:59%}.brSay{right:auto;max-width:360px}.brS:has(.eg) .n1{left:44%}.brS:has(.eg) .n2{left:74%}.brM{grid-template-columns:repeat(4,minmax(0,1fr))}.brL{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* end of the nest block */

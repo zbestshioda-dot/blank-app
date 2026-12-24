@@ -6,7 +6,7 @@ const has = (arr, id) => Array.isArray(arr) && arr.includes(id);
 // d = { items, pets, prizes, outfits, eggBook, endOrder }
 function cats(a, d, t) {
   const fish = Object.keys(d.items).filter(k => { const i = d.items[k]; return i.kind === 'fish' && i.rar && i.spr; });
-  const pets = Object.keys(d.pets).filter(k => { const p = d.pets[k]; return !p.adm && (!p.until || t < p.until || has(a.pets, k)); });
+  const pets = Object.keys(d.pets).filter(k => { const p = d.pets[k]; return !p.adm && (!p.bred && (!p.until || t < p.until) || has(a.pets, k)); });
   const toys = Object.keys(d.prizes || {});
   const ofs = Object.keys(d.outfits).filter(k => { const o = d.outfits[k]; return !o.adm && (!o.g || o.g === a.gender) && (has(a.outfits, k) || !notSold(o) && (!o.sale || t < o.sale)); });
   const eggs = new Set([...Object.keys(a.egg?.x || {}), ...Object.keys(a.eggs || {})]);
