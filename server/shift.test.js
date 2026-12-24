@@ -4,7 +4,7 @@ const assert = require('assert'), S = require('./shift'), D = require('./data'),
 const rng = n => () => { n |= 0; n = n + 0x6D2B79F5 | 0; let t = Math.imul(n ^ n >>> 15, 1 | n); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 for (const k of KS) for (let i = 0; i < 60; i++) {
   const { X, L } = S.plan(k, [1, 12, 30][i % 3], i % 4, D.RECIPES, rng(i * 7 + 1)), all = Object.entries(L);
-  assert.strictEqual(all.length, 4 * S.MANY(k)); for (let ph = 0; ph < 4; ph++) assert(L[ph * 100 + Math.ceil(((X.at[ph + 1] || 180) - X.at[ph]) * 1000 / S.PACE[k])] || S.MANY(k) * S.PACE[k] >= ((X.at[ph + 1] || 180) - X.at[ph]) * 1000, k + ': the queue must not run dry, however quick the hands'); assert.strictEqual(all.filter(([, c]) => c.vip).length, 1); assert(X.pat.every(s => s > 8) && X.at[0] === 0);
+  assert.strictEqual(all.length, 4 * S.MANY(k)); for (let ph = 0; ph < 4; ph++) assert(L[ph * 100 + Math.ceil(((X.at[ph + 1] || 90) - X.at[ph]) * 1000 / S.PACE[k])] || S.MANY(k) * S.PACE[k] >= ((X.at[ph + 1] || 90) - X.at[ph]) * 1000, k + ': the queue must not run dry, however quick the hands'); assert.strictEqual(all.filter(([, c]) => c.vip).length, 1); assert(X.pat.every(s => s > 8) && X.at[0] === 0);
   if (k === 'police') { const day = X.today[0] + X.today[1] * 30; for (const [id, c] of all) {
     const d = c.d[0] + c.d[1] * 30, ph = Math.floor(id / 100), ill = (c.b || []).filter(x => S.ILLEGAL.includes(x)).length; assert(c.d[0] >= 1 && c.d[0] <= 30 && c.d[1] >= 0 && c.d[1] <= 11, JSON.stringify(c));
     assert.strictEqual(d < day, c.a === 'date', 'only an expired card is an expired card'); assert.strictEqual(ill, c.a === 'bag' ? 1 : 0); assert.strictEqual(c.s === X.want.s, c.a === 'want'); assert(!(c.a === 'want' && ph < 3) && !(c.a === 'bag' && ph < 2) && !(c.a === 'date' && ph < 1), 'faults come one step at a time');
@@ -47,18 +47,21 @@ for (let i = 0; i < 40; i++) {   // 📦💼🎸 the fifth set
 const now = 1e6, s = S.open('police', 1, 0, D.RECIPES, now, rng(3)); for (const c of Object.values(s.L)) delete c.vip;
 assert.strictEqual(S.done(s, 0, 'x', 1, now + 3000).pts, 0); assert.strictEqual(S.done(s, 0, s.L[0].a, 1, now + 3100), null, 'nobody is served twice');
 for (let i = 1; i < 6; i++) assert.strictEqual(S.done(s, i, s.L[i].a, 1, now + 3000 + i * 3000).pts, i < 5 ? 15 : 17); assert.strictEqual(s.combo, 5);
-assert.strictEqual(S.done(s, 101, s.L[101].a, 1, now + 20e3), null, 'the second step has not begun'); assert.strictEqual(S.done(s, 999, 'ok', 1, now + 20e3), null);
+assert.strictEqual(S.done(s, 101, s.L[101].a, 1, now + 15e3), null, 'the second step has not begun'); assert.strictEqual(S.done(s, 999, 'ok', 1, now + 20e3), null);
 S.slip(s, 6); assert.strictEqual(s.combo, 0); assert.strictEqual(S.done(s, 6, s.L[6].a, 0, now + 25e3).pts, 5); S.lost(s, 7); assert.strictEqual(S.done(s, 7, s.L[7].a, 1, now + 30e3), null);
 const f = S.open('police', 1, 0, D.RECIPES, now, rng(4)); let got = 0; for (let i = 0; i < 26; i++) if (S.done(f, i, f.L[i].a, 1, now + 1000)) got++; assert(got <= 3, 'a page that answers everyone at once gets nothing: ' + got);
 const half = S.open('police', 1, 0, D.RECIPES, now, rng(5)), bad = Object.keys(half.L).find(i => i < 100 && half.L[i].a !== 'ok' && !half.L[i].vip); assert.strictEqual(S.done(half, bad, 'no', 0, now + 5000).pts, 5, 'sent back without a reason: half'); assert.strictEqual(half.combo, 0);
 // pay: an A pays more a minute than the walking missions did (docs/design/shift.md), leaving at once pays nothing, a bad shift something
 const end = (k, score, sec) => S.result({ k, score, t0: 0 }, sec * 1000);
-assert.deepStrictEqual(end('police', S.PAR.police, 180), { g: 'A', pay: 1000, part: 1 }); assert.strictEqual(end('police', S.PAR.police * 1.3, 180).g, 'S'); assert.strictEqual(end('doctor', S.PAR.doctor, 180).pay, 1200);
-assert.strictEqual(end('chef', 0, 180).pay, 0); assert.strictEqual(end('chef', 10, 0).pay, 0); assert(end('chef', 40, 180).pay > 100 && end('chef', 40, 180).g === ''); assert(end('mech', 1e4, 60).pay <= 400, 'a third of a shift, a third of the pay');
+assert.deepStrictEqual(end('police', S.PAR.police, 90), { g: 'A', pay: 500, part: 1 }); assert.strictEqual(end('police', S.PAR.police * 1.3, 90).g, 'S'); assert.strictEqual(end('doctor', S.PAR.doctor, 90).pay, 600);
+assert.strictEqual(end('chef', 0, 90).pay, 0); assert.strictEqual(end('chef', 10, 0).pay, 0); assert(end('chef', 20, 90).pay > 50 && end('chef', 20, 90).g === ''); assert(end('mech', 1e4, 30).pay <= 200, 'a third of a shift, a third of the pay');
 // records
 let r = S.record(null, { k: 'chef', score: 200 }, 'B', '2026-12-21'); assert(r.best && r.rec.n.chef === 1 && r.rec.g.chef === 'B'); r = S.record({ ...r.rec, up: { chef: 2 } }, { k: 'chef', score: 90 }, 'C', '2026-12-28');
 assert(!r.best && r.was === 200 && r.rec.best.chef === 200 && r.rec.g.chef === 'B' && r.rec.wk.chef === 90 && r.rec.wk.w === '2026-12-28' && r.rec.up.chef === 2, 'a new week, the same best and helpers');
 assert.deepStrictEqual(S.top([{ name: 'A', shift: r.rec }, { name: 'B' }, { name: 'C', shift: { wk: { w: '2026-12-28', chef: 300 } } }], 'chef', '2026-12-28').map(x => x[0]), ['C', 'A']);
 assert.deepStrictEqual([S.upPrice(null, 'chef', 0), S.upPrice(r.rec, 'chef', 2), S.upPrice({ up: { chef: 3 } }, 'chef', 3)], [5000, 60000, 0]);
 assert.deepStrictEqual([S.upPrice(r.rec, 'chef', 1), S.upPrice(null, 'chef', 1), S.upPrice(null, 'chef'), S.upPrice(null, 'chef', 'x')], [0, 0, 0, 0], 'tapping the same helper twice pays once');
+// ⏱️ points from the three-minute days count half, once; grades, helpers and how many shifts stay
+const old = { n: { chef: 4 }, best: { chef: 901, police: 700 }, g: { chef: 'A' }, up: { chef: 2 }, wk: { w: '2026-12-21', chef: 640 }, bk: 1 }, hf = S.half(old);
+assert.deepStrictEqual(hf, { n: { chef: 4 }, best: { chef: 451, police: 350 }, g: { chef: 'A' }, up: { chef: 2 }, wk: { w: '2026-12-21', chef: 320 }, bk: 1, hf: 1 }); assert.deepStrictEqual(S.half(hf), hf); assert.strictEqual(S.record(null, { k: 'chef', score: 9 }, '', 'w').rec.hf, 1, 'a new player is never halved'); assert.deepStrictEqual(S.half({ up: { chef: 1 } }), { up: { chef: 1 }, hf: 1 });
 console.log('ok shift');

@@ -22407,5 +22407,6 @@ Object.assign(window.LT_EN, { "ตั้งฐานตรงนี้": "Build 
 "พี่คลื่น": "Khluen",
 "[s]เอ่อ... ขอโทษที ผมรีบ!": "[s]Uh... sorry, I'm in a hurry!",
 "[s]หา? คุณจำคนผิดแล้วละ!": "[s]Huh? You've got the wrong person!",
-"[n]ไว้วันหลังนะครับ ไปก่อน!": "[n]Another day, okay? Gotta go!"
+"[n]ไว้วันหลังนะครับ ไปก่อน!": "[n]Another day, okay? Gotta go!",
+"เข้ากะ 90 วินาที": "90-second shift"
 });

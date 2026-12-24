@@ -1,12 +1,12 @@
 'use strict';
-// 🕒 a work shift (24 Dec): three minutes at your own workplace, the customers come to you. Design: docs/design/shift.md
+// 🕒 a work shift (24 Dec): a minute and a half (user 24 Dec: three were too long) at your own workplace, the customers come to you. Design: docs/design/shift.md
 // Rules only (plain functions): who comes and what is right, points, grade, pay, helpers bought once, records. server/index.js does the sending, toasts and saving.
 const CAR = { police: 'police', chef: 'chef', mech: 'mechanic', doctor: 'doctor', cashier: 'cashier', bartender: 'bartender', teacher: 'teacher', detective: 'detective', rider: 'rider', rancher: 'rancher', photographer: 'photographer', merchant: 'merchant', undertaker: 'undertaker', courier: 'courier', office: 'office', beggar: 'beggar', thug: 'thug', templeboy: 'templeboy', monk: 'monk' }, KIND = Object.fromEntries(Object.entries(CAR).map(([k, c]) => [c, k]));
-const MS = 180e3, RUSH = 30e3, RUSH_X = 1.5, CD = 15, ENERGY = 10;          // the last 30 seconds count one and a half
-const PAY = { S: 1200, A: 1000, B: 850, C: 700 }, MUL = { doctor: 1.2, bartender: 1.1 };    // a full shift at Lv.1: never less a minute than the walking missions (shift.test.js tells)
-const CUT = { S: 1.3, A: 1, B: .65, C: .3 }, PAR = { police: 640, chef: 640, mech: 430, doctor: 820, cashier: 300, bartender: 420, teacher: 1350, detective: 280, rider: 210, rancher: 500, photographer: 320, merchant: 400, undertaker: 640, courier: 1200, office: 1200, beggar: 850, thug: 1400, templeboy: 1800, monk: 1500 };   // points for an A: between a first try and a usual player (tools/shift_bot.js, 24 Dec: slow 434 556 332 563, ok 850 723 521 1081)
+const MS = 90e3, RUSH = 15e3, RUSH_X = 1.5, CD = 8, ENERGY = 5;          // the last 15 seconds count one and a half
+const PAY = { S: 600, A: 500, B: 425, C: 350 }, MUL = { doctor: 1.2, bartender: 1.1 };    // a full shift at Lv.1: never less a minute than the walking missions (shift.test.js tells)
+const CUT = { S: 1.3, A: 1, B: .65, C: .3 }, PAR = { police: 320, chef: 320, mech: 215, doctor: 410, cashier: 150, bartender: 210, teacher: 675, detective: 140, rider: 105, rancher: 250, photographer: 160, merchant: 200, undertaker: 320, courier: 600, office: 600, beggar: 425, thug: 700, templeboy: 900, monk: 750 };   // points for an A: between a first try and a usual player (tools/shift_bot.js, 24 Dec: slow 434 556 332 563, ok 850 723 521 1081)
 const PACE = { police: 1700, chef: 2600, mech: 2600, doctor: 2200, cashier: 2200, bartender: 2600, teacher: 1000, detective: 4000, rider: 2600, rancher: 1700, photographer: 3000, merchant: 2600, undertaker: 1900, courier: 1600, office: 1500, beggar: 1500, thug: 1100, templeboy: 1450, monk: 965 };        // nobody finishes customers faster than this, on average
-const PH = [[0, 36, 80, 130], [0, 28, 66, 110], [0, 20, 48, 85]];           // when each of the four steps begins (s): sooner with a higher job level
+const PH = [[0, 18, 40, 65], [0, 14, 33, 55], [0, 10, 24, 42]];           // when each of the four steps begins (s): sooner with a higher job level
 const tier = lv => lv >= 25 ? 2 : lv >= 10 ? 1 : 0;
 // helpers: bought in order, once, for good. 1 = patient customers, 2 = a better tool, 3 = a hint
 const UP = [5000, 20000, 60000];
@@ -124,7 +124,7 @@ const BELL = ['bowl', 'ching'];
 const monk = (r, ph, q) => { const h = ph && r() < [0, .2, .22, .22][ph] ? rint(r, 2, 3) : 0; return { s: 'n' + q, g: 'm', h, sev: h ? 4 : 1, d: ph > 1 ? (r() < [0, 0, .3, .4][ph] ? 1 : 2) : ph && r() < .3 ? 3 : 2, a: ph && r() < .35 ? 'ching' : 'bowl' }; };
 
 // everyone who may come; id = step * 100 + place. MANY for each of the four steps: nobody's hands may be so quick that the queue runs dry (24 Dec: 26 were too few, the x1.5 rush stood empty)
-const MANY = k => ['teacher', 'courier', 'office', 'beggar', 'thug', 'templeboy', 'monk'].includes(k) ? 99 : 60;   // (a last step is 95 s at most; PACE tells how quick anyone can be)
+const MANY = k => ['teacher', 'courier', 'office', 'beggar', 'thug', 'templeboy', 'monk'].includes(k) ? 99 : 60;   // (a last step is 48 s at most; PACE tells how quick anyone can be)
 function plan(k, lv, up, RECIPES, r = Math.random) {
   const T = tier(lv), X = { at: PH[T], up };
   if (k === 'police') { X.today = [rint(r, 13, 24), rint(r, 2, 8)]; X.want = { s: 'wanted' + rint(r, 1, 999), g: r() < .5 ? 'm' : 'f' }; }
@@ -159,13 +159,15 @@ function result(s, t) {   // the end: grade, pay before the job level, how much 
 }
 // 🏆 the player's own records: { n, best, g, up, wk: { w, <kind>: points } }
 function record(rec, s, g, wk) {
-  const a = { n: {}, best: {}, g: {}, up: {}, wk: { w: wk }, ...(rec || {}) }, k = s.k, was = a.best[k] || 0, order = ['', 'C', 'B', 'A', 'S'];
+  const a = { n: {}, best: {}, g: {}, up: {}, wk: { w: wk }, hf: 1, ...(rec || {}) }, k = s.k, was = a.best[k] || 0, order = ['', 'C', 'B', 'A', 'S'];
   if (a.wk.w !== wk) a.wk = { w: wk };
   a.n = { ...a.n, [k]: (a.n[k] || 0) + 1 }; a.best = { ...a.best, [k]: Math.max(was, s.score) }; if (order.indexOf(g) > order.indexOf(a.g[k] || '')) a.g = { ...a.g, [k]: g };
   a.wk = { ...a.wk, [k]: Math.max(a.wk[k] || 0, s.score) }; return { rec: a, best: s.score > was, was };
 }
+// ⏱️ shifts were three minutes until 24 Dec: points of those days count half, once (hf), so a best score and the week's list can still be beaten; nothing else changes
+const half = rec => { if (!rec || rec.hf) return rec; const h = o => Object.fromEntries(Object.entries(o || {}).map(([k, v]) => [k, typeof v === 'number' ? Math.round(v / 2) : v])); return { ...rec, ...(rec.best ? { best: h(rec.best) } : {}), ...(rec.wk ? { wk: h(rec.wk) } : {}), hf: 1 }; };
 const top = (L, k, wk, n = 5) => L.filter(a => a.shift?.wk?.w === wk && a.shift.wk[k] > 0).sort((x, y) => y.shift.wk[k] - x.shift.wk[k]).slice(0, n).map(a => [a.name, a.shift.wk[k], grade(k, a.shift.wk[k])]);
 const upPrice = (rec, k, n) => n === (rec?.up?.[k] || 0) ? UP[n] || 0 : 0;   // n = the helper the player tapped: a second tap on the same one never buys the next
 const rules = () => ({ car: CAR, ms: MS, rush: RUSH, rx: RUSH_X, cd: CD, energy: ENERGY, pay: PAY, mul: MUL, cut: CUT, par: PAR, up: UP });   // what the page needs to know
 
-module.exports = { CAR, KIND, MS, CD, ENERGY, PAY, MUL, PAR, CUT, UP, PACE, tier, menu, plan, open, done, slip, lost, grade, result, record, top, upPrice, rules, ILLEGAL, LEGAL, MANY, GOODS, WEIGH, CASH, GLASS, MIX, TOYS, ASK, EVID, FOOD, HOUSE, HERD, PROP, OLD, OFF, GIFT, GHOST, PARCEL, VAN, TUNE, TELL, WIN, BELL };
+module.exports = { CAR, KIND, MS, CD, ENERGY, PAY, MUL, PAR, CUT, UP, PACE, tier, menu, plan, open, done, slip, lost, grade, result, record, half, top, upPrice, rules, ILLEGAL, LEGAL, MANY, GOODS, WEIGH, CASH, GLASS, MIX, TOYS, ASK, EVID, FOOD, HOUSE, HERD, PROP, OLD, OFF, GIFT, GHOST, PARCEL, VAN, TUNE, TELL, WIN, BELL };

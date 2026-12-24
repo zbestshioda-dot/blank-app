@@ -18,7 +18,7 @@ function sftOpen(k) { if (!SFTK[k]) return; closePanel(); sftOn(); SFT.lob = k; 
 function sftLobby() {
   const k = SFT.lob, K = SFTK[k]; if (!k) return; const up = sftLv(k), best = me.shift?.best?.[k] || 0, gr = me.shift?.g?.[k] || '', near = sftHere(k), e = Math.ceil(G.wsh.energy * (G.energyMul || 1)), top = SFT.top[k], pm = (1 + (me.jx?.pay || 0) / 100) / G.wsh.pm * (1 + (me.jx?.tool || 0) / 100), sc = ['.sftL', '.sftI'].map(s => $('#sftBox ' + s)?.scrollTop || 0);
   const pay = Math.round(G.wsh.pay.C * (G.wsh.mul[k] || 1) * pm), payS = Math.round(G.wsh.pay.S * (G.wsh.mul[k] || 1) * pm);
-  $('#sftBox').innerHTML = `<div class="sftL"><div class="sftHero" style="background-image:url(${sftUrl(k + '_bg')})"><canvas></canvas><div><small>เข้ากะ 3 นาที</small><h3>${K.name}</h3></div></div>
+  $('#sftBox').innerHTML = `<div class="sftL"><div class="sftHero" style="background-image:url(${sftUrl(k + '_bg')})"><canvas></canvas><div><small>เข้ากะ 90 วินาที</small><h3>${K.name}</h3></div></div>
     <div class="sftI"><ol class="sftHow">${K.how.map(([p, t]) => `<li>${sftPic(p, 2.6)}<span>${t}</span></li>`).join('')}</ol>
     <div class="sftPay"><span><small>ค่าแรงต่อกะ</small><b>${pay === payS ? '' : `${pay.toLocaleString()} ถึง `}${money(payS)}</b></span><span><small>สถิติของคุณ</small><b>${best ? `${gr ? `เกรด ${gr} · ` : ''}${best.toLocaleString()} แต้ม` : 'ยังไม่เคยเข้ากะ'}</b></span></div>
     <div class="sftUp"><h4>ของช่วยงาน <small>ซื้อครั้งเดียว ใช้ได้ตลอด</small></h4>${K.up.map(([p, n, d], i) => `<div class="${i < up ? 'ok' : i > up ? 'lock' : ''}">${sftPic(p, 2.5)}<span><b>${n}</b><small>${d}</small></span>${i < up ? '<u>มีแล้ว</u>' : i > up ? `<u>${money(G.wsh.up[i])}</u>` : `<button data-up="${i}">${money(G.wsh.up[i])}</button>`}</div>`).join('')}</div>
@@ -165,4 +165,4 @@ function sftEnd(m) {
 FN.sftOpen = m => sftOpen(m.k);
 // ways in: the person at the desk, the job's window, the job page
 const sftGo = car => { const k = sftKind(car); return k && job(car) ? { label: `🕒 เข้ากะ: ${SFTK[k].name}`, fn: () => { dialogClose(); sftOpen(k); } } : null; };
-const sftBox = car => { const k = sftKind(car); return k && job(car) ? `<button class="sftIn" style="--bg:url(${sftUrl(k + '_bg')})" data-m="${svJ({ fn: 'sftOpen', k })}"><span><small>เข้ากะ 3 นาที</small><b>${SFTK[k].name}</b><em>${me.shift?.best?.[k] ? `สถิติ ${me.shift.best[k].toLocaleString()} แต้ม${me.shift.g?.[k] ? ` เกรด ${me.shift.g[k]}` : ''}` : SFTK[k].say}</em></span></button>` : ''; };
+const sftBox = car => { const k = sftKind(car); return k && job(car) ? `<button class="sftIn" style="--bg:url(${sftUrl(k + '_bg')})" data-m="${svJ({ fn: 'sftOpen', k })}"><span><small>เข้ากะ 90 วินาที</small><b>${SFTK[k].name}</b><em>${me.shift?.best?.[k] ? `สถิติ ${me.shift.best[k].toLocaleString()} แต้ม${me.shift.g?.[k] ? ` เกรด ${me.shift.g[k]}` : ''}` : SFTK[k].say}</em></span></button>` : ''; };
