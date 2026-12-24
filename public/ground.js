@@ -390,7 +390,7 @@ function lawnOpen(tx, ty) {   // a plain lawn square with lawn all round (no pat
 }
 function decoSpr(name, x, y, sz) {   // an atlas picture, `sz` tiles wide, its foot at x,y (pixels in this piece)
   const s = atlas && atlasImg && atlas.sprites[name]; if (!s) return;
-  if (HALF_ATLAS && SHARP_OK(name, s)) { if (!bldImg(name)) SOFTN.add(name); BLDI.get(name).keep = 1; }   // (a few small pictures every lawn uses: they stay loaded)
+  if ((HALF_ATLAS || isHD(name)) && SHARP_OK(name, s)) { if (!bldImg(name)) SOFTN.add(name); BLDI.get(name).keep = 1; }   // (a few small pictures every lawn uses: they stay loaded)
   const w = TS * sz, h = w * s[3] / s[2]; aDraw(name, s, Math.round(x - w / 2), Math.round(y - h), Math.round(w), Math.round(h));
 }
 function decoShadow(x, y, rx, ry) { ctx.fillStyle = 'rgba(30,40,20,.22)'; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(30,40,20,.14)'; ctx.beginPath(); ctx.ellipse(x, y, rx * 1.25, ry * 1.35, 0, 0, 7); ctx.fill(); }
