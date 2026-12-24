@@ -1,6 +1,6 @@
 ---
 name: balance
-description: Check and tune the game balance of เมืองชีวิตนี้เลือกได้ — level/XP curves, job pay per career, prices vs income, money sinks, inflation, time-to-goal. Uses the real numbers in the code, finds what is too fast/slow/strong/weak, and proposes exact new values. Use when the user says "สมดุล", "บาลานซ์", "balance", "เลเวลขึ้นเร็ว/ช้าไป", "อาชีพนี้ได้เงินเยอะไป", "ของแพง/ถูกไป", "เงินเฟ้อ", "เงินล้นเมือง".
+description: Check and tune the game balance of เมืองชีวิตนี้ปั้นได้ — level/XP curves, job pay per career, prices vs income, money sinks, inflation, time-to-goal. Uses the real numbers in the code, finds what is too fast/slow/strong/weak, and proposes exact new values. Use when the user says "สมดุล", "บาลานซ์", "balance", "เลเวลขึ้นเร็ว/ช้าไป", "อาชีพนี้ได้เงินเยอะไป", "ของแพง/ถูกไป", "เงินเฟ้อ", "เงินล้นเมือง".
 ---
 
 # Balance the game with real numbers

@@ -279,7 +279,7 @@ function phonePanel(p) {
   else if (tab === 'chat') { chatSeen(); body = phInbox(); }
   else if (tab === 'fish') body = fishBook();
   else if (tab === 'aq') body = aqBox();
-  else if (tab === 'support') body = `<div class="phSup"><div class="big">💖</div><b>สนับสนุน Lifetown ชีวิตนี้เลือกได้</b><small>ขอบคุณที่เล่นด้วยกันนะครับ ทุกการสนับสนุนช่วยให้เซิร์ฟเวอร์เปิดต่อและมีอัปเดตใหม่ๆ</small>
+  else if (tab === 'support') body = `<div class="phSup"><div class="big">💖</div><b>สนับสนุน Lifetown ชีวิตนี้ปั้นได้</b><small>ขอบคุณที่เล่นด้วยกันนะครับ ทุกการสนับสนุนช่วยให้เซิร์ฟเวอร์เปิดต่อและมีอัปเดตใหม่ๆ</small>
     <div class="qrBox"><img src="assets/ui/support_qr.png?v=1" alt="QR สนับสนุน" onerror="this.parentNode.classList.add('none')"><span>QR สนับสนุนเร็วๆ นี้</span></div>
     <a class="qrSave" href="assets/ui/support_qr.png?v=1" download="lifetown-support-qr.png">📥 บันทึกรูป QR</a><small class="qrHint">หรือกดค้างที่รูปแล้วเลือก "บันทึกรูปภาพ"</small>
     <div class="by">ผู้จัดทำ<br><b>นาย วราวุฒิ สีเสือ</b></div></div>`;

@@ -13,7 +13,7 @@
     'ซ้อนท้าย': 'Hop on', 'ขึ้นรถ': 'Get in',
     '🎨 ทำสี': '🎨 Paint', 'สีเดิม': 'Original', '🎨 ทำสีนี้': '🎨 Paint this',
     // ── login / start ──
-    'Lifetown ชีวิตนี้เลือกได้': 'Lifetown', 'ชีวิตนี้เลือกได้': 'Lifetown', '© Lifetown ชีวิตนี้เลือกได้ · สงวนลิขสิทธิ์': '© Lifetown · All rights reserved',
+    'Lifetown ชีวิตนี้ปั้นได้': 'Lifetown', 'ชีวิตนี้ปั้นได้': 'Lifetown', '© Lifetown ชีวิตนี้ปั้นได้ · สงวนลิขสิทธิ์': '© Lifetown · All rights reserved',
     'LIFE TOWN · เล่นฟรี ไม่ต้องโหลดแอป': 'LIFE TOWN · Free to play, no app needed',
     'เลือกอาชีพ ตกปลา ทำสวน สร้างบ้าน': 'Pick a job, fish, farm, build a home', 'ในเมืองเดียวกับผู้เล่นตัวจริง': 'in one town with real players',
     'กำลังเชื่อมต่อ...': 'Connecting...', 'แตะเพื่อเปิดเสียง': 'Tap to turn on sound', 'แตะลูกโป่งเล่นระหว่างรอ': 'Pop balloons while you wait',
@@ -30,7 +30,7 @@
     'ใช้รูปนี้': 'Use this picture', 'ปรับรูปโปรไฟล์': 'Adjust profile picture', 'มีอัปเดตเกมใหม่': 'New game update', 'รีเฟรช': 'Refresh',
     // loading screen (23 Dec, game.js + loadscr.js)
     'กำลังเรียกรถเมล์สาย 99...': 'Calling bus line 99...', 'น้องแมวกำลังหาทางกลับบ้าน...': 'The cat is finding the way home...', 'กำลังเปิดไฟทั้งเมือง...': 'Turning on the town lights...', 'ชาวเมืองกำลังแต่งตัว...': 'The townsfolk are getting dressed...',
-    'กำลังจัดของเข้าร้าน...': 'Stocking the shops...', 'กำลังปูถนนกลับบ้าน...': 'Paving the road home...', 'เลือกได้!': 'be anyone!',
+    'กำลังจัดของเข้าร้าน...': 'Stocking the shops...', 'กำลังปูถนนกลับบ้าน...': 'Paving the road home...', 'ปั้นได้!': 'be anyone!',
     // login + sign-up page (23 Dec): "You can" + "be a doctor" + "!" = the headline over the townsfolk (loginfolk.js)
     'ชีวิตนี้': 'You can', 'ก็ได้': '!', 'เป็นหมอ': 'be a doctor', 'เป็นตำรวจ': 'be a cop', 'เป็นเชฟ': 'be a chef', 'เลี้ยงวัว': 'raise cows', 'เป็นนักสืบ': 'be a detective', 'ขายของจนรวย': 'get rich', 'ตกปลาทั้งวัน': 'fish all day', 'ซิ่งส่งอาหาร': 'race food orders', 'เป็นอะไร': 'be anyone',
     'พิมพ์ PIN ได้เลย': 'Type your PIN,', 'พวกเราไม่แอบดู': "we won't look", 'บ้านฟรี': 'Free home', 'เครื่องมือครบ': 'Free tools', 'เล่นเลย': 'Play now,', 'ไม่ต้องสมัคร': 'no sign-up', 'หรือ มี ID อยู่แล้ว': 'or use your ID', 'ติดตั้งเกม': 'Install game', 'ราคา': 'Prices',
@@ -86,7 +86,7 @@
     'รอทุ่นจม': 'Wait', 'แตะเลย!': 'Tap now!',
     'เริ่มตกปลาเลย!': 'Start fishing!', 'เริ่มเลย! (พาไปซื้อเบ็ด)': 'Let\'s go! (to buy a rod)', 'ไปกันเลย! →': 'Let\'s go! →', 'ต่อ →': 'Next →', 'ข้ามเรื่อง': 'Skip story',
     'พี่ฟ้า': 'Fah', 'คุณ': 'you',
-    '"{n} ชื่อเพราะจัง! ยินดีต้อนรับสู่<b>Lifetown ชีวิตนี้เลือกได้</b>นะ<br>ใครหลงมาที่นี่ได้เริ่มชีวิตใหม่ทุกคน"': '"{n}, what a lovely name! Welcome to <b>Lifetown</b><br>Everyone who ends up here gets a new life"',
+    '"{n} ชื่อเพราะจัง! ยินดีต้อนรับสู่<b>Lifetown ชีวิตนี้ปั้นได้</b>นะ<br>ใครหลงมาที่นี่ได้เริ่มชีวิตใหม่ทุกคน"': '"{n}, what a lovely name! Welcome to <b>Lifetown</b><br>Everyone who ends up here gets a new life"',
     '"หมอบอกว่าน้องกระแทกหัว เลย<b>จำอะไรไม่ค่อยได้</b> ไม่ต้องห่วงนะ<br>ในกระเป๋ามีเงิน <b>{m}</b> พอตั้งตัวได้"': '"The doctor says you hit your head, so you <b>can\'t remember much</b>. Don\'t worry<br>You have <b>{m}</b> in your bag, enough to get started"',
     '"เขาลือกันว่าใครเจอ<b>ที่ลับ 5 แห่ง</b>ในเมือง<br>จะรู้ความจริงว่าตัวเองมาที่นี่ได้ยังไง..."': '"They say whoever finds the <b>5 secret places</b> in town<br>will learn the truth about how they got here..."',
     '"ก่อนอื่นต้องมีเงินกินข้าว! พี่พามาส่ง<b>ริมทะเลสาบ</b> แล้วนะ นี่<b>เบ็ด</b>ให้ยืม 🎣<br>เห็น<b>เงาปลาเรืองแสง</b>ตรงหน้าไหม? กดปุ่มใหญ่เหวี่ยงเบ็ดเลย!<br>สงสัยอะไร พี่ยืน<b>ข้างน้ำพุกลางเมือง</b> มาถามได้ตลอดเลย!"': '"First you need money for food! I brought you to the <b>lake</b>, here\'s a <b>rod</b> you can borrow 🎣<br>See the <b>glowing fish shadow</b>? Press the big button to cast!<br>Any questions, I\'m by the <b>fountain in the town center</b>, ask me anytime!"',

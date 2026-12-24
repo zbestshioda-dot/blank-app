@@ -1,6 +1,6 @@
 ---
 name: game-ui-ux
-description: Game UI / UX rules for เมืองชีวิตนี้เลือกได้ (Lifetown) — HUD layout, button sizes, tap feel, readability, panels, theme pictures, phone portrait/landscape/desktop. Use when the user says "UI", "UX", "HUD", "ปุ่ม", "หน้าต่าง", "กดยาก", "มองไม่เห็น", "ตอบสนองช้า", "จัดหน้าจอ", "ออกแบบ HUD", or before any change to how the HUD or a panel looks or feels.
+description: Game UI / UX rules for เมืองชีวิตนี้ปั้นได้ (Lifetown) — HUD layout, button sizes, tap feel, readability, panels, theme pictures, phone portrait/landscape/desktop. Use when the user says "UI", "UX", "HUD", "ปุ่ม", "หน้าต่าง", "กดยาก", "มองไม่เห็น", "ตอบสนองช้า", "จัดหน้าจอ", "ออกแบบ HUD", or before any change to how the HUD or a panel looks or feels.
 ---
 # game-ui-ux: how Lifetown's screens should look and feel
 

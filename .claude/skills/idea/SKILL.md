@@ -1,6 +1,6 @@
 ---
 name: idea
-description: Come up with bold, fun, buildable ideas for เมืองชีวิตนี้เลือกได้ (new systems, events, money sinks, retention hooks, story twists), grounded in the game's real numbers and what already exists. Use when the user says "คิดไอเดีย", "มีไอเดียอะไร", "ควรเพิ่มอะไรดี", "ทำยังไงให้คนเล่นนาน", "เงินเฟ้อ", or asks for ideas.
+description: Come up with bold, fun, buildable ideas for เมืองชีวิตนี้ปั้นได้ (new systems, events, money sinks, retention hooks, story twists), grounded in the game's real numbers and what already exists. Use when the user says "คิดไอเดีย", "มีไอเดียอะไร", "ควรเพิ่มอะไรดี", "ทำยังไงให้คนเล่นนาน", "เงินเฟ้อ", or asks for ideas.
 ---
 
 # Think up ideas that are worth building

@@ -1,6 +1,6 @@
 ---
 name: fix
-description: Fix a bug in เมืองชีวิตนี้เลือกได้ (กระตุก, ค้าง, กดแล้วไม่ทำงาน, ข้อมูลผู้เล่นผิด) by finding the root cause before editing. Use when the user reports something broken.
+description: Fix a bug in เมืองชีวิตนี้ปั้นได้ (กระตุก, ค้าง, กดแล้วไม่ทำงาน, ข้อมูลผู้เล่นผิด) by finding the root cause before editing. Use when the user reports something broken.
 ---
 
 # Fix a bug (root cause first, minimum tokens)

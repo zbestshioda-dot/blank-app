@@ -872,7 +872,7 @@ async function shareCard(o) {
     g.fillStyle = 'rgba(255,255,255,.07)'; for (const [x, w] of [[150, 130], [430, 70], [640, 190], [940, 90]]) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x + w, 0); g.lineTo(x + w * 1.5 - 260, 920); g.lineTo(x - 260, 920); g.fill(); }
     [[118, 420, 5], [170, 330, 3], [140, 760, 4], [905, 360, 4], [960, 450, 6], [930, 740, 5], [860, 820, 3], [240, 830, 3], [980, 610, 3]].forEach(([x, y, r]) => { const q = 6; g.fillStyle = 'rgba(214,244,255,.5)'; for (const [a, b, w, h] of [[-r + 1, -r, 2 * r - 2, 1], [-r + 1, r - 1, 2 * r - 2, 1], [-r, -r + 1, 1, 2 * r - 2], [r - 1, -r + 1, 1, 2 * r - 2]]) g.fillRect(x + a * q, y + b * q, w * q, h * q); g.fillStyle = 'rgba(255,255,255,.85)'; g.fillRect(x - (r - 2) * q, y - (r - 2) * q, q, q); });
   }
-  g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = "600 40px Kodchasan, 'Noto Sans Thai', sans-serif"; g.globalAlpha = .85; g.fillText('Lifetown ชีวิตนี้เลือกได้', 540, 106); g.globalAlpha = 1;
+  g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = "600 40px Kodchasan, 'Noto Sans Thai', sans-serif"; g.globalAlpha = .85; g.fillText('Lifetown ชีวิตนี้ปั้นได้', 540, 106); g.globalAlpha = 1;
   g.font = "700 78px Kodchasan, 'Noto Sans Thai', sans-serif"; g.lineWidth = 10; g.strokeStyle = 'rgba(0,0,0,.35)'; g.strokeText(T.title, 540, 210, 920); g.fillText(T.title, 540, 210, 920);
   g.font = "400 38px Kodchasan, 'Noto Sans Thai', sans-serif"; const sw = g.measureText(T.sub).width, sf = Math.min(1, 860 / sw); g.font = g.font.replace('38px', Math.floor(38 * sf) + 'px');   // a long line gets smaller letters, it stays inside the frame
   if (T.pill) { const w = sw * sf + 56; g.fillStyle = T.pill; g.beginPath(); g.roundRect(540 - w / 2, 236, w, 58, 29); g.fill(); } g.fillStyle = T.pill ? '#fff' : '#ffeec2'; g.fillText(T.sub, 540, 276 - (1 - sf) * 12, 900);
@@ -901,7 +901,7 @@ async function shareCard(o) {
 async function shareOpen() {
   const o = shareCur; if (!o) return;
   const c = await shareCard(o), url = c.toDataURL('image/png'), blob = await new Promise(r => c.toBlob(r, 'image/png')), T = shareText(o), link = shareLink();
-  const file = blob && new File([blob], 'lifetown.png', { type: 'image/png' }), text = `${T.title} ${T.sub} · มาเล่น Lifetown ชีวิตนี้เลือกได้ด้วยกัน`;
+  const file = blob && new File([blob], 'lifetown.png', { type: 'image/png' }), text = `${T.title} ${T.sub} · มาเล่น Lifetown ชีวิตนี้ปั้นได้ด้วยกัน`;
   const canFile = !!(file && navigator.canShare?.({ files: [file] }));
   document.querySelector('.shareBox')?.remove();
   const d = document.createElement('div'); d.className = 'shareBox';
@@ -1037,7 +1037,7 @@ function msHint(st) {
 // 🔮 14-Type Viral Personality Wrapped Card (9:16 PNG for IG Story / TikTok)
 const PERSONA_TYPES = {
   legend:   { icon: '🏆', title: 'ตำนานผู้พิทักษ์ Lifetown', tag: 'SECRET RARE · 1%', bg1: '#1e1b4b', bg2: '#78350f', acc: '#fbbf24', q1: 'คุณไม่ได้แค่ผ่านมาเล่น แต่กลายเป็นส่วนหนึ่งของหัวใจเมืองนี้ไปแล้ว', q2: 'ทุกความทรงจำและคู่หูข้างกายคือหลักฐานว่าคุณไม่เคยยอมแพ้', traits: ['#ตำนานเมือง', '#ใจแกร่ง', '#ผู้นำแสง'] },
-  newbie:   { icon: '🌱', title: 'นักเดินทางหน้าใหม่', tag: 'DAY 1 · ยินดีต้อนรับ', bg1: '#064e3b', bg2: '#0f766e', acc: '#34d399', q1: 'ก้าวแรกในเมืองที่ชีวิตเลือกได้ อาจยังงงๆ แต่เต็มไปด้วยความหวัง', q2: 'เรื่องราวดีๆ และมิตรภาพใหม่กำลังรอคุณอยู่ข้างหน้า', traits: ['#มือใหม่ไฟแรง', '#พร้อมเริ่มต้น', '#ชีวิตนี้เลือกได้'] },
+  newbie:   { icon: '🌱', title: 'นักเดินทางหน้าใหม่', tag: 'DAY 1 · ยินดีต้อนรับ', bg1: '#064e3b', bg2: '#0f766e', acc: '#34d399', q1: 'ก้าวแรกในเมืองที่ชีวิตเลือกได้ อาจยังงงๆ แต่เต็มไปด้วยความหวัง', q2: 'เรื่องราวดีๆ และมิตรภาพใหม่กำลังรอคุณอยู่ข้างหน้า', traits: ['#มือใหม่ไฟแรง', '#พร้อมเริ่มต้น', '#ชีวิตนี้ปั้นได้'] },
   dawn:     { icon: '🌅', title: 'ผู้โอบกอดรุ่งอรุณ', tag: 'สายจิตใจ · 8%', bg1: '#4c1d95', bg2: '#9a3412', acc: '#fb923c', q1: 'คุณรู้ดีว่าความเศร้าไม่ได้น่ากลัวเท่าการลืมคนที่เรารัก', q2: 'ต่อให้ร้องไห้เมื่อคืน เช้านี้คุณก็ยังลุกมายิ้มได้เสมอ', traits: ['#เติบโตจากน้ำตา', '#ใจอ่อนโยน', '#รุ่งอรุณ03:18'] },
   shadow:   { icon: '🕊️', title: 'ผู้แบกรับเงาเงียบๆ', tag: 'สายเสียสละ · 7%', bg1: '#0f172a', bg2: '#312e81', acc: '#a78bfa', q1: 'คุณคือคนที่ใจดีกับทุกคนบนโลก... ยกเว้นตัวเองเสมอ', q2: 'ชอบเก็บความเหนื่อยไว้คนเดียว ขอแค่เห็นคนรอบข้างยิ้มได้ก็พอ', traits: ['#ฮีโร่เงียบ', '#ใจดีเกินไป', '#กอดตัวเองบ้างนะ'] },
   clock317: { icon: '🌌', title: 'คนตื่นตีสามสิบเจ็ด', tag: 'สายลึก · 6%', bg1: '#09090b', bg2: '#3b0764', acc: '#c084fc', q1: 'ยิ่งดึกความคิดยิ่งดัง ชอบเดินคนเดียวเงียบๆ เพื่อฟังเสียงหัวใจตัวเอง', q2: 'เมืองนี้คือพื้นที่ปลอดภัยในคืนที่โลกข้างนอกใจร้ายเกินไป', traits: ['#นกฮูกตีสาม', '#คิดลึก', '#ความลับ03:17'] },
@@ -1113,7 +1113,7 @@ function drawPersonaCard(cv, m, pr, bgImg) {
   // 3. Top Brand + Rarity Pill + Clean Title (NO giant emoji!)
   c.textAlign = 'center';
   c.fillStyle = 'rgba(255,255,255,.85)'; c.font = '600 15px "Kodchasan","Noto Sans Thai",sans-serif';
-  c.fillText('✦  LIFETOWN · ชีวิตนี้เลือกได้  ✦', W / 2, 64);
+  c.fillText('✦  LIFETOWN · ชีวิตนี้ปั้นได้  ✦', W / 2, 64);
   c.fillStyle = 'rgba(0,0,0,.52)'; c.beginPath(); c.roundRect(W / 2 - 120, 82, 240, 32, 16); c.fill();
   c.strokeStyle = pr.acc; c.lineWidth = 1.4; c.stroke();
   c.fillStyle = pr.acc; c.font = '600 13px "Kodchasan","Noto Sans Thai",sans-serif';

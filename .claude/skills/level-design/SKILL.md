@@ -1,6 +1,6 @@
 ---
 name: level-design
-description: Design or adjust town map / building / room / dungeon layout and progression pacing for เมืองชีวิตนี้เลือกได้ — where a building goes, room slot order (`late`), walk paths, unlock order, dungeon floors, difficulty curve. Use when the user says "จัดแผนที่", "วางตึก", "ย้ายร้าน", "ห้องใหม่", "ด่าน", "ดันเจี้ยน", "ความยาก", "ปลดล็อก". For money/XP numbers use skill `balance` instead.
+description: Design or adjust town map / building / room / dungeon layout and progression pacing for เมืองชีวิตนี้ปั้นได้ — where a building goes, room slot order (`late`), walk paths, unlock order, dungeon floors, difficulty curve. Use when the user says "จัดแผนที่", "วางตึก", "ย้ายร้าน", "ห้องใหม่", "ด่าน", "ดันเจี้ยน", "ความยาก", "ปลดล็อก". For money/XP numbers use skill `balance` instead.
 ---
 
 # Level / map design

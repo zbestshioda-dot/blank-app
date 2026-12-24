@@ -1,5 +1,5 @@
 // 🐈 Loading screen: the town's people walk home behind the tuxedo cat, along the wooden bar (loadwalk.js draws them, in a worker when the browser can).
-// Here: when it opens, sizes, progress (CSS --p on #loadScr, set by loadTick in game.js), taps, sounds and the headline: "ชีวิตนี้ เป็นหมอก็ได้", at 100% "ชีวิตนี้ เลือกได้!" (the game's name).
+// Here: when it opens, sizes, progress (CSS --p on #loadScr, set by loadTick in game.js), taps, sounds and the headline: "ชีวิตนี้ เป็นหมอก็ได้", at 100% "ชีวิตนี้ ปั้นได้!" (the game's name).
 // LTFOLK = the people on assets/login/folk.webp (drawn by tools/bake_loginfolk.js, same order); the login page uses it too (loginfolk.js). CAT = version of the cat's sheet.
 window.LTFOLK = { V: 1, CAT: 3, w: 126, h: 122, fx: 63, fy: 118, says: ['เป็นหมอ', 'เป็นตำรวจ', 'เป็นเชฟ', 'เลี้ยงวัว', 'เป็นนักสืบ', 'ขายของจนรวย', 'ตกปลาทั้งวัน', 'ซิ่งส่งอาหาร'] };
 (() => {
@@ -7,7 +7,7 @@ window.LTFOLK = { V: 1, CAT: 3, w: 126, h: 122, fx: 63, fy: 118, says: ['เป�
   const open = () => !scr.classList.contains('hidden'); let S = null, on = false, p = -1;
   const out = m => {
     if (m.snd) try { FX.ensure(); FX.play(...m.snd); } catch { }
-    if (m.say !== undefined && on) say.innerHTML = '<span>ชีวิตนี้ </span>' + (m.say < 0 ? '<b>เลือกได้!</b>' : `<b>${still ? 'เป็นอะไร' : F.says[m.say]}</b><span>ก็ได้</span>`);
+    if (m.say !== undefined && on) say.innerHTML = '<span>ชีวิตนี้ </span>' + (m.say < 0 ? '<b>ปั้นได้!</b>' : `<b>${still ? 'เป็นอะไร' : F.says[m.say]}</b><span>ก็ได้</span>`);
   };
   function boot() {   // once, when the login page is done loading: the worker and every picture are ready before the screen opens (a hidden screen fetches none of its own)
     if (S) return; for (const f of ['street_' + (innerWidth > innerHeight ? 'l' : 'p') + '_soft.webp?v=1', 'lb_l.webp?v=2', 'lb_c.webp?v=2', 'lb_r.webp?v=2', 'lf_c.webp?v=2']) new Image().src = 'assets/login/' + f;

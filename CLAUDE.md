@@ -1,6 +1,6 @@
 # Notes for Claude
 
-The town is **Lifetown**, Thai name **ชีวิตนี้เลือกได้** (use these names in anything players read).
+The town is **Lifetown**, Thai name **ชีวิตนี้ปั้นได้** (use these names in anything players read).
 
 **Every reply: short Thai, key point only (skill `short-reply`).**
 

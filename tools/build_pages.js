@@ -41,7 +41,7 @@ ${body.trim()}
 </section>
 </main>
 <footer>
-  © Lifetown ชีวิตนี้เลือกได้ · สงวนลิขสิทธิ์<br>
+  © Lifetown ชีวิตนี้ปั้นได้ · สงวนลิขสิทธิ์<br>
   <a href="https://www.facebook.com/share/g/197qjw65nT/" target="_blank" rel="noopener">ติดต่อทีมงาน (กลุ่ม Facebook)</a>·<a href="/story.html">เรื่องเล่าคนทำเกม</a>·<a href="/terms.html">ข้อตกลง</a>·<a href="/privacy.html">ความเป็นส่วนตัว</a>
 </footer>
 </body>
@@ -82,7 +82,7 @@ function jobs() {
   const listed = JOBS.flatMap(g => g[2]), open = Object.entries(D.CAREERS).filter(([k, c]) => k !== 'none' && !c.secret), secret = Object.values(D.CAREERS).filter(c => c.secret).length;
   const miss = open.filter(([k]) => !listed.some(j => j[0] === k)); if (miss.length) throw new Error('jobs page: write about ' + miss.map(m => m[0]).join(', '));
   const need = open.filter(([, c]) => c.need.length); if (need.length) throw new Error('jobs page says no diploma is needed, but: ' + need.map(m => m[0]).join(', '));
-  return page('jobs', { pic: 'market_r', title: `อาชีพทั้งหมดในเกม Lifetown ชีวิตนี้เลือกได้ · ${open.length} อาชีพ`, desc: `รวม ${open.length} อาชีพในเกมจำลองชีวิต Lifetown แต่ละงานทำอะไร สมัครที่ไหน เหมาะกับใคร พร้อมวิธีเลือกงานแรกและเพิ่มรายได้`,
+  return page('jobs', { pic: 'market_r', title: `อาชีพทั้งหมดในเกม Lifetown ชีวิตนี้ปั้นได้ · ${open.length} อาชีพ`, desc: `รวม ${open.length} อาชีพในเกมจำลองชีวิต Lifetown แต่ละงานทำอะไร สมัครที่ไหน เหมาะกับใคร พร้อมวิธีเลือกงานแรกและเพิ่มรายได้`,
     h1: 'อาชีพในเมือง', lead: `มี ${open.length} อาชีพให้สมัครได้ตั้งแต่วันแรก ไม่ต้องมีวุฒิ เปลี่ยนใจย้ายงานเมื่อไรก็ได้`, body: `
 <section>
   <h2>เลือกงานแรกยังไงดี</h2>

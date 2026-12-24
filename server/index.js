@@ -1248,7 +1248,7 @@ const SANTA_END = Date.parse('2027-01-01T00:00:00+07:00');
 function santaGift(a) {
   if (a.santa || (a.created || 0) >= SANTA_END || !a.login || a.login === '__meta') return;
   a.santa = 1;
-  sysMail(a, `🎄 ถึง ${a.name} ชาวเมืองที่รัก\n\nขอบคุณจากใจที่เลือกมาใช้ชีวิตอยู่ในเมืองเล็กๆ แห่งนี้ ทุกก้าวที่คุณเดิน ทุกงานที่คุณทำ ทุกคำทักทายที่คุณมอบให้เพื่อนบ้าน คือสิ่งที่ทำให้เมืองนี้มีชีวิต\n\nปีนี้เมืองของเราเติบโตขึ้นได้ก็เพราะมีคุณอยู่ด้วย เราจึงขอมอบ ชุดซานต้า ชุดพิเศษที่มีเฉพาะชาวเมืองรุ่นแรกเท่านั้น เป็นของขวัญแทนคำขอบคุณ\n\nขอให้ปีใหม่นี้ของคุณเต็มไปด้วยรอยยิ้ม ความสุข และเรื่องดีๆ ทั้งในเมืองนี้และในชีวิตจริง แล้วมาสร้างความทรงจำด้วยกันต่อนะ ❤️\n\nสวัสดีปีใหม่ 2570 🎁\nด้วยรัก จากทีมงาน Lifetown ชีวิตนี้เลือกได้`, { outfit: 'santa' });
+  sysMail(a, `🎄 ถึง ${a.name} ชาวเมืองที่รัก\n\nขอบคุณจากใจที่เลือกมาใช้ชีวิตอยู่ในเมืองเล็กๆ แห่งนี้ ทุกก้าวที่คุณเดิน ทุกงานที่คุณทำ ทุกคำทักทายที่คุณมอบให้เพื่อนบ้าน คือสิ่งที่ทำให้เมืองนี้มีชีวิต\n\nปีนี้เมืองของเราเติบโตขึ้นได้ก็เพราะมีคุณอยู่ด้วย เราจึงขอมอบ ชุดซานต้า ชุดพิเศษที่มีเฉพาะชาวเมืองรุ่นแรกเท่านั้น เป็นของขวัญแทนคำขอบคุณ\n\nขอให้ปีใหม่นี้ของคุณเต็มไปด้วยรอยยิ้ม ความสุข และเรื่องดีๆ ทั้งในเมืองนี้และในชีวิตจริง แล้วมาสร้างความทรงจำด้วยกันต่อนะ ❤️\n\nสวัสดีปีใหม่ 2570 🎁\nด้วยรัก จากทีมงาน Lifetown ชีวิตนี้ปั้นได้`, { outfit: 'santa' });
 }
 function apologyGift(a) {
   if (a.apology1204 || a.guest || !a.login || a.login === '__meta') return;
@@ -1256,7 +1256,7 @@ function apologyGift(a) {
   a.apology1204 = 1;
   a.gems = (a.gems || 0) + 50;
   a.sd = true; dirty = true;
-  sysMail(a, `🙏 ขออภัยชาวเมือง ${a.name} จากใจจริง\n\nจากการอัพเดทระบบล่าสุดที่เกิดความผิดพลาด ทำให้ข้อมูลบางส่วนและร้านค้ามีปัญหาชั่วคราว ตอนนี้ทีมงานได้ตรวจสอบและแก้ไขระบบบันทึกข้อมูลทั้งหมดให้เสถียรเรียบร้อยแล้วครับ\n\nทางเมืองขอมอบ 💎 50 เพชร (เข้าบัญชีให้เรียบร้อยแล้ว · รับได้ครั้งเดียวต่อบัญชี) เพื่อเป็นการขอโทษและขอบคุณทุกคนที่อดทนรอและอยู่กับ Lifetown เสมอมานะครับ ❤️\n\n— ทีมงาน Lifetown ชีวิตนี้เลือกได้`);
+  sysMail(a, `🙏 ขออภัยชาวเมือง ${a.name} จากใจจริง\n\nจากการอัพเดทระบบล่าสุดที่เกิดความผิดพลาด ทำให้ข้อมูลบางส่วนและร้านค้ามีปัญหาชั่วคราว ตอนนี้ทีมงานได้ตรวจสอบและแก้ไขระบบบันทึกข้อมูลทั้งหมดให้เสถียรเรียบร้อยแล้วครับ\n\nทางเมืองขอมอบ 💎 50 เพชร (เข้าบัญชีให้เรียบร้อยแล้ว · รับได้ครั้งเดียวต่อบัญชี) เพื่อเป็นการขอโทษและขอบคุณทุกคนที่อดทนรอและอยู่กับ Lifetown เสมอมานะครับ ❤️\n\n— ทีมงาน Lifetown ชีวิตนี้ปั้นได้`);
   setTimeout(() => { if (a.ws) { markMe(a); toast(a, '💎 ขออภัยในความไม่สะดวกจากการอัพเดท! มอบชดเชย 💎50 เพชรเข้าบัญชีให้แล้วครับ', '🙏'); } }, 1800);
 }
 // a mystery egg: hatches into a pet you do not have yet (rarer ones less often)
@@ -5400,7 +5400,7 @@ function act(a, m) {
     case 'library.read': {                 // 📚 the town library: read a book for a little happiness (once per 10 minutes)
       if (!cd(a, 'libread', 10 * 60e3, true)) return toast(a, 'เพิ่งอ่านจบไปเล่มหนึ่ง พักสายตาก่อน แล้วค่อยมายืมเล่มใหม่นะ', '📚', false);
       joy(a, 6); markMe(a);
-      return toast(a, `📖 อ่าน "${pick(['เชอร์ล็อก โฮมส์ ฉบับภาษาไทย', 'ตำนาน Lifetown ชีวิตนี้เลือกได้', 'คู่มือตกปลาฉบับน้าเล็ก', 'สูตรอาหารของเชฟหมี', 'นิทานก่อนนอน 100 เรื่อง', 'ปริศนาฆาตกรรมในหมู่บ้าน', 'ประวัติศาสตร์วัดประจำเมือง', 'บันทึกคดีผู้กองเดช'])}" จบแล้ว ใจฟูขึ้น สุข +6`, '📚');
+      return toast(a, `📖 อ่าน "${pick(['เชอร์ล็อก โฮมส์ ฉบับภาษาไทย', 'ตำนาน Lifetown ชีวิตนี้ปั้นได้', 'คู่มือตกปลาฉบับน้าเล็ก', 'สูตรอาหารของเชฟหมี', 'นิทานก่อนนอน 100 เรื่อง', 'ปริศนาฆาตกรรมในหมู่บ้าน', 'ประวัติศาสตร์วัดประจำเมือง', 'บันทึกคดีผู้กองเดช'])}" จบแล้ว ใจฟูขึ้น สุข +6`, '📚');
     }
     case 'school.ptest': return startTest(a, 'policeExam', s);
     case 'school.answer': case 'dealer.answer': {
@@ -10519,7 +10519,7 @@ async function main() {
 // loaded or saved, and retry with a clean restart every 3 minutes (a crash loop made fly give up on the machine)
 function maintenance(e, until = 0) {
   const msg = until ? `<h2>ปิดปรับปรุงถึง ${new Date(until + 7 * 3600e3).toISOString().slice(11, 16)} น.</h2><p>กำลังย้ายบ้านให้ข้อมูลผู้เล่น ข้อมูลทุกคนยังอยู่ครบ<br>เปิดแล้วเข้าเล่นต่อได้เลย 🙏</p>` : '<h2>ปิดปรับปรุงชั่วคราว</h2><p>ฐานข้อมูลผู้เล่นมีปัญหา ข้อมูลทุกคนยังอยู่ครบ<br>กำลังแก้ไข ลองเข้าใหม่อีกสักครู่นะ 🙏</p>';
-  const html = '<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width"><title>Lifetown ชีวิตนี้เลือกได้</title><body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#1d2a5e;color:#fff;font:18px sans-serif;text-align:center;padding:20px"><div><div style="font-size:64px">🚧</div>' + msg + '</div><script>setTimeout(()=>location.reload(),60000)</script>';
+  const html = '<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width"><title>Lifetown ชีวิตนี้ปั้นได้</title><body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#1d2a5e;color:#fff;font:18px sans-serif;text-align:center;padding:20px"><div><div style="font-size:64px">🚧</div>' + msg + '</div><script>setTimeout(()=>location.reload(),60000)</script>';
   require('http').createServer((q, r) => { r.writeHead(q.url === '/healthz' ? 200 : 503, { 'Content-Type': 'text/html; charset=utf-8', 'Retry-After': '60' }); r.end(q.url === '/healthz' ? 'maintenance' : html); })
     .listen(PORT, () => console.error(`[maintenance] database unavailable (${e.code || ''} ${e.message}); maintenance page on :${PORT}, retrying in 3 min`));
   setTimeout(() => process.exit(1), until ? Math.max(1e3, until - Date.now()) : 180e3);   // exit = fly starts it again, this time for real

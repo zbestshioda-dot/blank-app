@@ -1,6 +1,6 @@
 ---
 name: game-design-doc
-description: Write a short design doc (GDD) for one new feature/system of เมืองชีวิตนี้เลือกได้ before building it — goal, player loop, numbers, rewards, sinks, UI, server/client split, NEWS line, risks. Use when the user says "ออกแบบระบบ", "เขียน GDD", "วางแผนฟีเจอร์", "design doc", or before any big feature (new career, building, event, minigame).
+description: Write a short design doc (GDD) for one new feature/system of เมืองชีวิตนี้ปั้นได้ before building it — goal, player loop, numbers, rewards, sinks, UI, server/client split, NEWS line, risks. Use when the user says "ออกแบบระบบ", "เขียน GDD", "วางแผนฟีเจอร์", "design doc", or before any big feature (new career, building, event, minigame).
 ---
 
 # Feature design doc (1 page, not a novel)

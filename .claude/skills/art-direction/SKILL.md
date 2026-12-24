@@ -1,6 +1,6 @@
 ---
 name: art-direction
-description: The 4 art rules for Lifetown ชีวิตนี้เลือกได้ (from player research, 15 Dec 2026) — check any new art, new look, theme, colour tone, building/ground/character set or art style change against them before it goes in. Use when the user says "เปลี่ยนภาพ", "ภาพแบบนี้", "สไตล์ภาพ", "ลุคใหม่", "art style", "ref", sends a reference picture, or uploads a new art set.
+description: The 4 art rules for Lifetown ชีวิตนี้ปั้นได้ (from player research, 15 Dec 2026) — check any new art, new look, theme, colour tone, building/ground/character set or art style change against them before it goes in. Use when the user says "เปลี่ยนภาพ", "ภาพแบบนี้", "สไตล์ภาพ", "ลุคใหม่", "art style", "ref", sends a reference picture, or uploads a new art set.
 ---
 
 # Art direction: 4 rules (player research, 15 Dec 2026)

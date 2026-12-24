@@ -1,6 +1,6 @@
 ---
 name: pixel-art
-description: Style lock + cleanup pipeline for every AI picture going into เมืองชีวิตนี้เลือกได้ (items, icons, props, buildings). Use when the user says "ล้างภาพ", "ภาพ AI", "pixel art", "ไอคอนใหม่", "ตัดภาพ", "ภาพเบลอ/ขอบฟุ้ง", or uploads a sheet to tools/sheets/.
+description: Style lock + cleanup pipeline for every AI picture going into เมืองชีวิตนี้ปั้นได้ (items, icons, props, buildings). Use when the user says "ล้างภาพ", "ภาพ AI", "pixel art", "ไอคอนใหม่", "ตัดภาพ", "ภาพเบลอ/ขอบฟุ้ง", or uploads a sheet to tools/sheets/.
 ---
 
 # Pixel art: style lock, pipeline, QA

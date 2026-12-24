@@ -5,7 +5,7 @@ self.addEventListener('fetch', e => { if (e.request.method === 'GET' && e.reques
 // 🔔 push notifications from the town (zombie night, lifebook, streak reminders); tapping one opens the game
 self.addEventListener('push', e => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch { d = { body: e.data && e.data.text() }; }
-  e.waitUntil(self.registration.showNotification(d.title || 'เมืองชีวิตนี้เลือกได้', {
+  e.waitUntil(self.registration.showNotification(d.title || 'เมืองชีวิตนี้ปั้นได้', {
     body: d.body || '', icon: 'assets/ui/icon192.png', badge: 'assets/ui/icon192.png', tag: d.tag || undefined, data: { url: d.url || '/' }, lang: 'th',
   }));
 });

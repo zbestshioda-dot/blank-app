@@ -1,6 +1,6 @@
 ---
 name: sound-fx
-description: Add or tune sound effects, music and visual juice (particles, rings, floating text, screen feedback) for เมืองชีวิตนี้เลือกได้. All sound is synthesised in `public/fx.js` (Web Audio, no files). Use when the user says "เสียง", "เพลง", "เอฟเฟกต์", "ฟีลดี", "juice", "เสียงดังไป/เบาไป".
+description: Add or tune sound effects, music and visual juice (particles, rings, floating text, screen feedback) for เมืองชีวิตนี้ปั้นได้. All sound is synthesised in `public/fx.js` (Web Audio, no files). Use when the user says "เสียง", "เพลง", "เอฟเฟกต์", "ฟีลดี", "juice", "เสียงดังไป/เบาไป".
 ---
 
 # Sound + effects
