@@ -1,8 +1,8 @@
 'use strict';
 /* 🕒 a work shift (24 Dec, user pick): three minutes at your own workplace, the customers come to you. This file = the window before it, the clock, the stage and the end card;
-   what each job does is its own file: shiftpolice.js, shiftchef.js, shiftmech.js, shiftdoctor.js, shiftcashier.js, shiftbartender.js, shiftteacher.js (SFTK). Who comes, points and pay: server/shift.js. Design: docs/design/shift.md
+   what each job does is its own file: shiftpolice.js, shiftchef.js, shiftmech.js, shiftdoctor.js, shiftcashier.js, shiftbartender.js, shiftteacher.js, and three that are games of their own (`own`: no queue, they bring in who comes themselves): shiftdetective.js, shiftrider.js, shiftrancher.js (SFTK). Who comes, points and pay: server/shift.js. Design: docs/design/shift.md
    (part of game.js: the server puts this file back at its `//#part shift.js` line, inside game.js's wrapper) Pictures: tools/cut_shift.py → SFT_V. Look = the "🕒 Work shift" block at the end of style.css */
-const SFT_V = 2, SFTK = {}, SFT = { cur: null, lob: null, at: null, im: {}, top: {} };
+const SFT_V = 3, SFTK = {}, SFT = { cur: null, lob: null, at: null, im: {}, top: {} };
 const sftKind = car => Object.keys(G.wsh?.car || {}).find(k => G.wsh.car[k] === car && SFTK[k]) || '', sftUrl = f => `assets/shift/${f}.webp?v=${SFT_V}`, sftNow = () => performance.now();
 const sftImg = f => SFT.im[f] || (SFT.im[f] = Object.assign(new Image(), { src: sftUrl(f) }));
 const sftLoad = k => Promise.all([SFT.at || fetch(`assets/shift/shift.json?v=${SFT_V}`).then(r => r.json()).then(j => { SFT.at = j; }), ...['ui', k, k + '_bg'].map(f => sftImg(f).decode().catch(() => { }))]);
@@ -47,7 +47,7 @@ function sftMsg(m) {
   if (m.op === 'end') return sftEnd(m);
   if (m.op === 'pt' && g) {
     const c = g.all[m.i]; g.score = m.score; g.combo = m.combo;
-    if (m.pts) { sftPop(g, c ? c.x : 200, 96, '+' + m.pts, c?.vip ? '#ffd23e' : '#fff3b0', c?.vip ? 30 : 24); if (m.combo && m.combo % 5 === 0) { FX.play('chime'); sftBig(g, `ต่อเนื่อง ${m.combo}`, `แต้ม +${Math.min(3, m.combo / 5) * 10}%`); } else FX.play('ding'); }
+    if (m.pts) { sftPop(g, c ? c.x : 200, c?.py ?? 96, '+' + m.pts, c?.vip ? '#ffd23e' : '#fff3b0', c?.vip ? 30 : 24); if (m.combo && m.combo % 5 === 0) { FX.play('chime'); sftBig(g, `ต่อเนื่อง ${m.combo}`, `แต้ม +${Math.min(3, m.combo / 5) * 10}%`); } else FX.play('ding'); }
     sftHud(g);
   }
 }
@@ -64,8 +64,8 @@ function sftStart(m) {
   K.desk(g); sftFit(g); const ro = new ResizeObserver(() => { if (SFT.cur === g) sftFit(g); }); ro.observe(q('.sft'));
   q('.sftX').onclick = () => sftAsk(g);
   g.st.onpointerdown = e => { if (e.target.closest('button')) return; const r = g.c.getBoundingClientRect(), x = (e.clientX - r.left) / g.z + g.vx, y = (e.clientY - r.top) / g.z + g.vy; K.tap?.(g, x, y); };
-  const key = e => { if (SFT.cur !== g) return; if (/^(Digit|Numpad)[1-9]$/.test(e.code)) { const b = g.dk.querySelectorAll('[data-key]')[+e.code.slice(-1) - 1]; if (b && !e.repeat) b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true })); } else if ((e.code === 'Space' || e.code === 'Enter') && !e.repeat) K.key?.(g, true); else if (e.code === 'Escape') sftAsk(g); else if (!/^(Arrow|Key)/.test(e.code)) return; e.preventDefault(); e.stopImmediatePropagation(); };
-  const keyup = e => { if (SFT.cur === g && (e.code === 'Space' || e.code === 'Enter')) { K.key?.(g, false); e.preventDefault(); e.stopImmediatePropagation(); } };
+  const key = e => { if (SFT.cur !== g) return; if (/^(Digit|Numpad)[1-9]$/.test(e.code)) { const b = g.dk.querySelectorAll('[data-key]')[+e.code.slice(-1) - 1]; if (b && !e.repeat) b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true })); } else if ((e.code === 'Space' || e.code === 'Enter') && !e.repeat) K.key?.(g, true); else if (e.code === 'Escape') sftAsk(g); else if (!/^(Arrow|Key)/.test(e.code)) return; else K.arrow?.(g, { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd' }[e.code], true); e.preventDefault(); e.stopImmediatePropagation(); };
+  const keyup = e => { if (SFT.cur === g) K.arrow?.(g, { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd' }[e.code], false); if (SFT.cur === g && (e.code === 'Space' || e.code === 'Enter')) { K.key?.(g, false); e.preventDefault(); e.stopImmediatePropagation(); } };
   addEventListener('keydown', key, true); addEventListener('keyup', keyup, true);
   g.off = () => { ro.disconnect(); removeEventListener('keydown', key, true); removeEventListener('keyup', keyup, true); cancelAnimationFrame(g.raf); K.off?.(g); };
   sftBig(g, 'เตรียมตัว'); FX.play('invite'); sftHud(g);
@@ -73,8 +73,9 @@ function sftStart(m) {
 }
 // the desk is laid out in em: one size of type fits every screen
 function sftFit(g) {
-  const w = g.st.clientWidth, h = g.st.clientHeight, z = Math.min(3, Math.max(1, devicePixelRatio || 1)), K = g.K, S = Math.max(w / 400, h / 300); g.z = S; g.w = w; g.h = h;
-  const H = h / S; g.vx = (400 - w / S) / 2; const lo = Math.min(300, K.y1 + Math.max(0, H - K.h) * .7); g.vy = Math.max(0, Math.min(300 - H, lo - H)); g.c.width = Math.round(w * z); g.c.height = Math.round(h * z); g.g.setTransform(S * z, 0, 0, S * z, -g.vx * S * z, -g.vy * S * z); g.g.imageSmoothingQuality = 'high';
+  const w = g.st.clientWidth, h = g.st.clientHeight, z = Math.min(3, Math.max(1, devicePixelRatio || 1)), K = g.K, S = K.all ? w / 400 : Math.max(w / 400, h / 300);   // (all = the whole width is always seen; a taller stage shows more sky or more grass)
+  g.z = S; g.w = w; g.h = h;
+  const H = h / S; g.vx = (400 - w / S) / 2; const lo = Math.min(300, K.y1 + Math.max(0, H - K.h) * .7); g.vy = K.all ? K.all(H) : Math.max(0, Math.min(300 - H, lo - H)); g.H = H; g.c.width = Math.round(w * z); g.c.height = Math.round(h * z); g.g.setTransform(S * z, 0, 0, S * z, -g.vx * S * z, -g.vy * S * z); g.g.imageSmoothingQuality = 'high';
   const d = g.dk.parentNode, dw = g.dk.clientWidth, dh = g.dk.clientHeight; g.dk.style.setProperty('--e', Math.max(9, Math.min(24, Math.min(dw / K.em[0], dh / K.em[1]))) + 'px'); d.style.setProperty('--b', Math.max(11.5, Math.min(17, w / 30)) + 'px'); for (const c of g.q) sftBub(g, c);
 }
 const sftBub = (g, c) => { if (!c.el) return; const at = c.by ?? g.K.bub, x = Math.max(4, Math.min(g.w - c.el.offsetWidth - 4, (c.sx - g.vx) * g.z - c.el.offsetWidth / 2)); c.el.style.left = x + 'px'; c.el.style.bottom = Math.max(4, g.h - (at - g.vy) * g.z) + 'px'; };
@@ -99,7 +100,7 @@ function sftStep(g, dt, t) {
   if (g.on && left > 0) {
     let ph = 0; while (ph < 3 && el >= X.at[ph + 1]) ph++; if (ph !== g.ph) { g.ph = ph; K.phase?.(g, ph); }
     if (left < G.wsh.rush && !g.rush) { g.rush = 1; $('#sftBox .sft').classList.add('rush'); FX.play('eventBell'); sftBig(g, 'ช่วงคนแน่น', `แต้ม x${G.wsh.rx}`); }
-    for (let i = 0; i < X.n[ph]; i++) if (!g.slot[i] && t > (g.free?.[i] || i * 1400) && g.L[ph * 100 + g.idx[ph]] && left > 3500) sftEnter(g, i, ph * 100 + g.idx[ph]++);
+    if (!K.own) for (let i = 0; i < X.n[ph]; i++) if (!g.slot[i] && t > (g.free?.[i] || i * 1400) && g.L[ph * 100 + g.idx[ph]] && left > 3500) sftEnter(g, i, ph * 100 + g.idx[ph]++);
     for (const c of g.q) if (c.st === 'wait') {
       if (!g.hold) c.left -= dt; const p = c.left / c.pat, h = p > .66 ? 3 : p > .33 ? 2 : 1; if (h !== c.h) { c.h = h; if (c.el) c.el.dataset.h = h; if (h === 1) FX.play('pop'); }
       if (c.left <= 0) { send({ t: 'sh', op: 'lost', i: c.i }); g.combo = 0; sftHud(g); FX.play('fail'); sftPop(g, c.x, 90, K.gone || 'ไม่รอแล้ว', '#ffb3a6', 17); sftLeave(g, c, 0); }
@@ -110,12 +111,15 @@ function sftStep(g, dt, t) {
   if (left <= 0 && !g.over) { g.over = 1; send({ t: 'sh', op: 'end' }); sftBig(g, 'หมดเวลากะ'); FX.play('bell', .4); setTimeout(() => { if (SFT.cur === g) sftStop(); }, 6000); }
   for (const c of g.q) { c.t += dt; if (c.st === 'in') { const k = Math.min(1, c.t / K.walk); c.x = c.from + (c.sx - c.from) * (1 - (1 - k) ** 1.6); if (k >= 1) { c.st = 'wait'; c.t = 0; sftArrive(g, c); } } else if (c.st === 'out') { c.x += c.dir * dt * (400 / K.walk) * Math.min(1, c.t * 3); if (c.x < -90 || c.x > 490) c.gone = 1; } }
   g.q = g.q.filter(c => !c.gone);
-  const x = g.g, bg = sftImg(g.k + '_bg'); if (bg.naturalWidth) x.drawImage(bg, 0, 0, 400, 300); K.draw(g, x, t);
+  const x = g.g, bg = sftImg(g.k + '_bg'); if (bg.naturalWidth) K.back ? K.back(g, x, bg) : x.drawImage(bg, 0, 0, 400, 300); K.draw(g, x, t);
   g.fx = g.fx.filter(p => sftNow() - p[4] < 1300); for (const [a, b, str, col, at, size] of g.fx) { const k = (sftNow() - at) / 1300; x.globalAlpha = Math.min(1, 4 - k * 4); wgTxt(x, str, a, Math.max(g.vy + size, b - 26 * k), size, col); } x.globalAlpha = 1;
 }
 function sftEnter(g, i, id) {
   const c = g.all[id] = { ...g.L[id], i: id, slot: i, sx: g.K.slots[i], st: 'in', t: 0, h: 3 }; if (!c.s) return; c.p = sftWho(g, c); c.pat = c.left = g.X.pat[Math.floor(id / 100)] * (g.K.patOf?.(c) || 1); c.from = g.K.from?.(g, c) ?? (c.sx < 200 ? -50 : 450); c.x = c.from; g.slot[i] = c; g.q.push(c); g.n++; g.K.enter?.(g, c);
 }
+// a job with a flow of its own: the next one on the server's list (null = none left)
+function sftNext(g, ph = g.ph) { const id = ph * 100 + g.idx[ph]; if (!g.L[id]) return null; g.idx[ph]++; g.n++; const c = g.all[id] = { ...g.L[id], i: id, x: 200, sx: 200, st: 'wait', t: 0 }; c.pat = c.left = g.X.pat[ph]; return c; }
+const sftGone = (g, c, why, y) => { send({ t: 'sh', op: 'lost', i: c.i }); g.combo = 0; sftHud(g); FX.play('fail'); sftPop(g, c.x, y ?? 90, why, '#ffb3a6', 17); };
 function sftArrive(g, c) {
   if (!g.K.bubble || g.over) return; const say = g.K.bubble(g, c); if (say === null) return void g.K.arrive?.(g, c);   // (nothing over the head: the player has to notice)
   const e = c.el = document.createElement('button'); e.className = 'sftB' + (c.vip ? ' vip' : ''); e.dataset.h = 3; e.dataset.i = c.i;

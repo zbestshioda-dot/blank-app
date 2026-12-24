@@ -16,16 +16,23 @@ NAMES = {
     'cashier': 'note20 note100 note500 coin10 coin5 scanner scale receipt pbag cbag coupon drawer',
     'bartender': 'shaker tall stem mug ice lemon soda syrup mint milk fruit cocoa',
     'teacher': 'desk note book books paper stampok stampno star comic plane game hbell',
+    'detective': 'ebus eshoe eumb erec ekey ewatch eglove ephone ecup ephoto epill emovie',
+    'rider': 'hole puddle crate barrier fbag fbox fcup fparc gate pole banana bush',
+    'rancher': 'dog0 dog1 dog2 dog3 sheep0 sheep1 sheep2 sheep3 wolf0 wolf1 wolf2 wolf3',
 }
+RUN = {'rancher'}   # rows of running frames: one frame for the whole row, so that nothing jumps
 os.makedirs(O, exist_ok=True)
 
-def cut(a):   # one cell -> its picture, magenta gone
+def cut(a, box=None):   # one cell -> its picture, magenta gone
     a = a.astype(float); r, g, b = a[..., 0], a[..., 1], a[..., 2]
     bg = np.median(np.concatenate([a[:6].reshape(-1, 3), a[-6:].reshape(-1, 3)]), axis=0); full = min(bg[0], bg[2]) - bg[1]
     al = 1 - np.clip((np.minimum(r, b) - g - 22) / (full - 60), 0, 1); al[al < .06] = 0; al[al > .97] = 1
     rgb = np.clip((a - (1 - al[..., None]) * bg) / np.maximum(al, .08)[..., None], 0, 255)
     p = np.dstack([rgb * al[..., None], al * 255]); solid = al > .3
-    ys, xs = np.where(solid.any(1))[0], np.where(solid.any(0))[0]; p = p[max(0, ys[0] - 2):ys[-1] + 3, max(0, xs[0] - 2):xs[-1] + 3]
+    ys, xs = np.where(solid.any(1))[0], np.where(solid.any(0))[0]
+    if box == 'ask': return ys[0], ys[-1], xs[0], xs[-1]
+    if box: ys, xs = box[:2], box[2:]
+    p = p[max(0, ys[0] - 2):ys[-1] + 3, max(0, xs[0] - 2):xs[-1] + 3]
     k = C / max(p.shape[:2]); w, h = round(p.shape[1] * k), round(p.shape[0] * k)
     q = np.dstack([np.asarray(Image.fromarray(p[..., i].astype(np.float32), 'F').resize((w, h), Image.BOX if k < .5 else Image.LANCZOS)) for i in range(4)])
     al = np.clip(q[..., 3], 0, 255); rgb = np.clip(q[..., :3] / np.maximum(al, 1)[..., None] * 255, 0, 255); al[al < 10] = 0
@@ -34,7 +41,9 @@ def cut(a):   # one cell -> its picture, magenta gone
 at = {}
 for k, names in NAMES.items():
     im = np.asarray(Image.open(f'{S}/shift_{k}{"" if k == "ui" else "_things"}.jpg').convert('RGB')); H, W = im.shape[0] // 3, im.shape[1] // 4
-    pics = [cut(im[i // 4 * H:i // 4 * H + H, i % 4 * W:i % 4 * W + W]) for i in range(12)]; sh = Image.new('RGBA', (4 * (C + 4), sum(max(p.height for p in pics[r * 4:r * 4 + 4]) + 4 for r in range(3)))); y = 0
+    cell = [im[i // 4 * H:i // 4 * H + H, i % 4 * W:i % 4 * W + W] for i in range(12)]; box = [None] * 12
+    if k in RUN: B = np.array([cut(c, 'ask') for c in cell]).reshape(3, 4, 4); box = [(int(b[:, 0].min()), int(b[:, 1].max()), int(b[:, 2].min()), int(b[:, 3].max())) for b in B for _ in range(4)]
+    pics = [cut(c, b) for c, b in zip(cell, box)]; sh = Image.new('RGBA', (4 * (C + 4), sum(max(p.height for p in pics[r * 4:r * 4 + 4]) + 4 for r in range(3)))); y = 0
     for r in range(3):
         row = pics[r * 4:r * 4 + 4]
         for c, p in enumerate(row): sh.paste(p, (c * (C + 4), y)); at[names.split()[r * 4 + c]] = [k, c * (C + 4), y, p.width, p.height]

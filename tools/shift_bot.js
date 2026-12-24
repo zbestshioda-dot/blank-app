@@ -40,6 +40,21 @@ module.exports = async page => {
         const L = g.q.filter(c => c.st === 'wait'), e = L.find(c => !c.sev && c.t > bot.think / 1000 * .8); if (e) { await wait(bot.think * .35); const r = g.c.getBoundingClientRect(); g.st.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, clientX: r.left + (e.kid.x - g.vx) * g.z, clientY: r.top + (e.kid.y - e.kid.h * .7 - g.vy) * g.z })); return wait(bot.tap); }
         const c = g.sel; if (!c || c.st !== 'wait') return wait(80); await wait(bot.think * (c.k === 'home' ? 1.4 : 1)); if (g.sel !== c) return; const B = [...g.dk.querySelectorAll('[data-v]:not(.out)')]; if (oops()) await tap(B.find(b => b.dataset.v !== c.a)); return tap(g.dk.querySelector(`[data-v="${c.a}"]`));
       },
+      async detective() {
+        const c = g.sel; if (!c || g.lock) return wait(80); await wait(bot.think * (3 + c.say.length * .55 + c.ev.length * .3)); if (g.sel !== c) return; const [e, i] = c.a.split('+'), E = [...g.dk.querySelectorAll('[data-ev]')];
+        if (oops() || oops()) { await tap(E.find(b => b.dataset.ev !== e)); await tap(q(`[data-st="${i}"]`)); await wait(bot.think); } await tap(q(`[data-ev="${e}"]:not(.on)`)); await tap(q(`[data-st="${i}"]:not(.on)`));
+      },
+      async rider() {   // looks ahead only so far, sometimes not at all
+        const see = bot.think > 2000 ? 3 : bot.think > 1200 ? 4.2 : 5.5, bad = l => g.ob.some(o => !o.food && !o.hit && o.l === l && o.z > .95 && o.z < see), c = g.sel, f = c && !c.got && g.ob.find(o => o.food && o.n === c.f && o.z < 9), B = d => q(`[data-go="${d}"]`);
+        if (g.near && !oops()) { await new Promise(r => setTimeout(r, bot.think * .25)); return tap(q('.rdT')); } if (oops() && oops()) return wait(bot.think);
+        const want = [0, 1, 2].sort((a, b) => (bad(a) ? 9 : 0) + (f ? Math.abs(f.l - a) * 3 : 0) + Math.abs(a - g.lane) - ((bad(b) ? 9 : 0) + (f ? Math.abs(f.l - b) * 3 : 0) + Math.abs(b - g.lane)))[0]; if (want !== g.lane) return tap(B(want > g.lane ? 1 : -1)); return wait(60);
+      },
+      async rancher() {   // walks the dog round behind the animal, then pushes it towards its gate
+        const K = g.K, D = g.dog, w = g.an.find(c => c.k === 'wolf' && c.st === 'wait'), step = bot.think > 2000 ? .5 : bot.think > 1200 ? .7 : 1, to = (x, y) => K.aim(g, D.x + (x - D.x) * step, D.y + (y - D.y) * step); g.used = 1; if (w) { K.aim(g, w.x, w.y); return wait(90); }
+        const L = g.an.filter(c => c.st === 'wait' && c.k !== 'wolf'); if (!L.includes(g.bt)) { await wait(bot.think * .35); g.bt = L.sort((a, b) => a.y - b.y)[0]; } const c = g.bt; if (!c) return wait(80);
+        const gx = [75.5, 200, 324.5][g.X.pens.indexOf(c.k)], off = Math.abs(gx - c.x), ty = off > 40 && c.y < 215 ? c.y : 136, vx = c.x - gx, vy = c.y - ty, n = Math.hypot(vx, vy) || 1, px = c.x + vx / n * 38, py = c.y + vy / n * 34 + (off > 40 ? 6 : 0);
+        if (Math.hypot(px - D.x, py - D.y) > 60 && D.y < c.y + 10) to(c.x + (D.x < c.x ? -1 : 1) * 75, c.y + 60); else to(px + (Math.random() - .5) * bot.err * 90, py); return new Promise(r => setTimeout(r, bot.tap * .3));
+      },
     }[k];
     (async () => { while (__lt.sft === g && !g.over) { if (!g.on) { await wait(100); continue; } await play(); } })();
   }, { k, bot });

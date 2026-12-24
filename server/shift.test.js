@@ -21,6 +21,12 @@ for (let i = 0; i < 40; i++) {   // 🧾🍸👩‍🏫 the second set
     else if (c.k === 'home') { assert(id > 99); const bad = c.ln.filter(([t, v]) => eval(t.replace('x', '*')) !== v).length; assert.strictEqual(bad, c.a === 'ok' ? 0 : 1); } else assert(!c.vip && c.a === { nap: 'wake', toy: 'take' }[c.k]);
   }
 }
+for (let i = 0; i < 40; i++) {   // 🔍🛵🐄 the third set
+  const P = k => S.plan(k, [1, 12, 30][i % 3], 0, D.RECIPES, rng(i * 13 + 3));
+  for (const c of Object.values(P('detective').L)) { const ev = Object.fromEntries(c.ev), lies = c.say.map(([e, v], n) => ev[e] !== v ? `${e}+${n}` : '').filter(Boolean); assert.deepStrictEqual(lies, [c.a], 'one lie, and the piece that proves it lies on the table'); assert(c.say.every(([e]) => e in ev) && Object.keys(ev).length === c.ev.length); }
+  for (const c of Object.values(P('rider').L)) assert(S.FOOD.includes(c.f) && S.HOUSE.includes(c.a));
+  const { X, L } = P('rancher'); assert.deepStrictEqual(X.pens.slice().sort(), S.HERD.slice().sort()); for (const [id, c] of Object.entries(L)) { assert.strictEqual(c.k, c.a); assert(id > 99 || c.k !== 'wolf'); assert(!c.vip || c.k !== 'wolf'); } assert(Object.values(L).some(c => c.k === 'wolf'));
+}
 { const q = S.open('teacher', 1, 0, D.RECIPES, 0, rng(1)); q.combo = 4; S.slip(q, -1); assert(q.combo === 0 && !Object.keys(q.dirty).length, 'disturbing a pupil only ends the row'); }
 // points: a right answer, a row of five, a slip, an impossible one
 const now = 1e6, s = S.open('police', 1, 0, D.RECIPES, now, rng(3)); for (const c of Object.values(s.L)) delete c.vip;
