@@ -379,7 +379,7 @@ function bindPanel(root) {
     if (m.t === 'act' && m.a === 'outfit' || m.t === 'vpaint') { TRYON = TRYX = null; tryPrev(); }   // 👗 bought / wore it: show the real outfit, not the try-on
     send(m);
   });
-  if (root.querySelector('.bagSlots')) bagDrag(root);
+  if (root.querySelector('.bagSlots,.bgP')) bagDrag(root);
   if (root.querySelector('.looks.cmp,.list.shopg')) cardHold(root);
   requestAnimationFrame(() => root.querySelectorAll('.tabs,.bagCats,.mkBuffs,.svCs').forEach(e => { if (e.scrollWidth > e.clientWidth + 4 && /auto|scroll/.test(getComputedStyle(e).overflowX)) { const end = () => { e.classList.toggle('hsL', e.scrollLeft > 4); e.classList.toggle('hsR', e.scrollLeft + e.clientWidth < e.scrollWidth - 4); }; end(); e.addEventListener('scroll', end, { passive: true }); } }));   // ↔️ a tab row that scrolls sideways fades at the edge that has more (UI audit L1)
   // Phone, book, bag and regular sheets can use different zoom on the same viewport.

@@ -6082,9 +6082,9 @@ function shiftAct(a, m) {
   if (m.op === 'info') return send(a, { t: 'sh', op: 'info', k, top: SHIFT.top([...accounts.values()].filter(o => !isAdmin(o)), k, weekKey()) });
   if (a.career !== car && !allJobs(a)) return toast(a, `กะนี้สำหรับ${D.CAREERS[car].name}`, '🚫', false);
   if (m.op === 'up') {   // a helper: bought in order, once
-    const c = SHIFT.upPrice(a.shift, k); if (!c) return; if (!pay(a, c)) return;
+    const c = SHIFT.upPrice(a.shift, k, m.n); if (!c || !pay(a, c)) return send(a, { t: 'sh', op: 'upno', k, n: a.shift?.up?.[k] || 0 });
     a.shift = { ...(a.shift || {}), up: { ...(a.shift?.up || {}), [k]: (a.shift?.up?.[k] || 0) + 1 } }; a.sd = true; markMe(a);
-    return send(a, { t: 'sh', op: 'up', k });
+    return send(a, { t: 'sh', op: 'up', k, n: a.shift.up[k] });
   }
   if (m.op !== 'start' || a.down) return;
   if (!shiftAt(a, car)) return toast(a, 'เข้ากะได้ที่ที่ทำงานของคุณ เดินไปหาเจ้าหน้าที่ประจำอาชีพก่อนนะ', '📍', false);

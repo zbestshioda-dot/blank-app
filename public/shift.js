@@ -28,7 +28,12 @@ function sftLobby() {
   q('.sftBack').onclick = () => { FX.play('click'); mgClose(); };
   if (q('.sftWay')) q('.sftWay').onclick = () => { mgClose(); FN.guide({ key: 'staff_' + G.wsh.car[k] }); };
   if (q('.sftStart')) { const b = q('.sftStart'), tick = () => { if (!b.isConnected) return clearInterval(iv); const c = sftWait(k); b.disabled = c > 0; b.querySelector('b').textContent = c ? `พักอีก ${c} วินาที` : 'เริ่มเข้ากะ'; }, iv = setInterval(tick, 300); tick(); b.onclick = () => { FX.play('click'); b.disabled = true; send({ t: 'sh', op: 'start', k }); }; }
-  L.querySelectorAll('[data-up]').forEach(b => b.onclick = () => { const [, n, d] = K.up[+b.dataset.up]; popup(`<b>ซื้อ${n}?</b><br><small>${d} · ${money(G.wsh.up[+b.dataset.up])}</small>`, [['ซื้อเลย', 'good', () => send({ t: 'sh', op: 'up', k })], ['ไว้ทีหลัง', '', () => { }]]); });
+  L.querySelectorAll('[data-up]').forEach(b => b.onclick = () => {   // two taps on the button itself: a question of its own would open behind this window
+    const n = +b.dataset.up, c = G.wsh.up[n]; if (n !== sftLv(k)) return sftLobby(); FX.play('click');
+    if (!me.monInf && me.money + (me.bank || 0) < c) { b.textContent = 'เงินไม่พอ'; b.disabled = true; return; }
+    if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = 'แตะอีกครั้งเพื่อซื้อ'; setTimeout(() => { if (b.isConnected && !b.disabled) { b.classList.remove('sure'); b.textContent = money(c); } }, 4000); return; }
+    b.disabled = true; send({ t: 'sh', op: 'up', k, n });
+  });
   const c = q('canvas'), z = Math.min(3, devicePixelRatio || 1), w = c.width = c.clientWidth * z, h = c.height = c.clientHeight * z, x = c.getContext('2d'); if (w && h && chImg) drawCharTo(x, { ...pplMe(), of: G.wsh.car[k] }, w * .82, h * 1.02, Math.min(h * .82, 190 * z) / CH_REF, 'front', 0);
 }
 
@@ -36,7 +41,8 @@ function sftLobby() {
 function sftMsg(m) {
   const g = SFT.cur;
   if (m.op === 'info') { SFT.top[m.k] = m.top; if (SFT.lob === m.k && m.top.length) sftLobby(); return; }
-  if (m.op === 'up') { FX.play('prize'); if (SFT.lob === m.k) setTimeout(sftLobby, 250); return; }
+  if (m.op === 'upno') { me.shift = { ...me.shift, up: { ...me.shift?.up, [m.k]: m.n } }; if (SFT.lob === m.k) sftLobby(); return; }
+  if (m.op === 'up') { FX.play('prize'); me.shift = { ...me.shift, up: { ...me.shift?.up, [m.k]: m.n } }; if (SFT.lob === m.k) sftLobby(); return; }
   if (m.op === 'go') return sftLoad(m.k).then(() => sftStart(m));
   if (m.op === 'end') return sftEnd(m);
   if (m.op === 'pt' && g) {

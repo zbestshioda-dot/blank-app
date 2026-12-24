@@ -21551,5 +21551,6 @@ Object.assign(window.LT_EN, { "ตั้งฐานตรงนี้": "Build 
 "แชตมีระบบกรองคำหยาบ บล็อกและรายงานผู้เล่นได้ทุกคน ผู้เล่นอายุต่ำกว่า 18 ปีต้องให้ผู้ปกครองอนุญาตก่อนเติมเงิน": "Chat filters bad language, and you can block or report anyone. Players under 18 need a parent's permission before buying gems",
 "อ่านคู่มือฉบับเต็ม": "Read the full guide",
 "กลับขึ้นไปเข้าเมือง": "Back up to the town gate",
-"{} ถึง":"{0} to"
+"{} ถึง":"{0} to",
+"แตะอีกครั้งเพื่อซื้อ": "Tap again to buy"
 });

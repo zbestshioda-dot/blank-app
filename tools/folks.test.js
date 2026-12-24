@@ -64,4 +64,6 @@ for (const f of fns) assert(new RegExp(`(^|[\\s,{])(async )?${f}\\s*(\\(|:)`, 'm
 for (const f of ['storyTabs', 'storiesBox', 'heartBar', 's3Box']) assert(!new RegExp(`\\b${f}\\(`).test(src), `${f}() was taken away but is still called`);
 // each townsperson with a portrait has both faces, each chapter a clear and a fogged window
 for (const f of folk) if (picOf(f.name)) for (const m of 'nh') assert(fs.existsSync(R(`public/assets/folk/${picOf(f.name)}_${m}.webp`)), `${f.name}: python3 tools/cut_folks.py ${picOf(f.name)}`);
+// one class name, one meaning: .fkCh = the chat window, whose sheet does not scroll (24 Dec: the story box had it too, and nobody could scroll a person's page)
+for (const f of fs.readdirSync(path.join(__dirname, '../public')).filter(f => f.endsWith('.js') && !['chatroom.js', 'panels.js'].includes(f))) assert(!/\bfkCh\b/.test(fs.readFileSync(path.join(__dirname, '../public', f), 'utf8')), f + ' uses the chat window\'s class fkCh');
 console.log(`ok   townsfolk + story windows: ${folk.length} people, ${list.length} stories, 3 seasons · ${seen.size} pictures there, ${fns.size} actions exist`);
