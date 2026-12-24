@@ -20551,5 +20551,17 @@ Object.assign(window.LT_EN, { "ตั้งฐานตรงนี้": "Build 
 "แตะเงาเพื่ออ่านคำใบ้ แล้วไปหาลุงทุ่ง":"Tap a shadow for its riddle, then see Uncle Thung",
 "🥚 เดาพ่อแม่ให้ถูก สนิทเต็มทั้งคู่ แล้วพาไปหาลุงทุ่ง":"🥚 Guess the parents, both at bond Lv.10, then take them to Uncle Thung",
 "👑 คนแรกของเมือง:":"👑 First in town:",
-"👑 ยังไม่มีใครในเมืองเจอ":"👑 Nobody in town has found it yet"
+"👑 ยังไม่มีใครในเมืองเจอ":"👑 Nobody in town has found it yet",
+"ฤดูกาล":"Seasons",
+"ฝน หิมะ และใบไม้ที่ตกจากฟ้า":"Falling rain, snow and leaves",
+"ปิดแล้วเมืองยังเปลี่ยนตามฤดู":"Off: the town still changes with the seasons",
+"🍂 ลองดูฤดู":"🍂 Try a season",
+"เห็นคนเดียว คนอื่นยังเป็นฤดูจริง · กดซ้ำเพื่อกลับ":"Only you see it, everyone else keeps the real one · press again to go back",
+"ใบไม้เปลี่ยนสี":"Orange leaves",
+"ดอกไม้บานรับหน้าร้อน":"Blossoms for the hot season",
+"เข้าหน้าฝนแล้ว":"The rains are here",
+"ใบไม้เปลี่ยนสีแล้ว":"The leaves are turning",
+"หิมะตกแล้ว":"It's snowing!",
+"ไม่ถึงชั่วโมง":"less than an hour",
+"{} · เหลืออีก {}":"{0} · {1} left"
 });

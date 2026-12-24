@@ -7708,3 +7708,10 @@ html body #panel#panel#panel#panel .pcCov .pcSeal.wait{opacity:0}
 @media(prefers-reduced-motion:reduce){#sealTool{display:none}.pcSeal.hit,.pcC.slHit{animation:none}}
 .tbHint .slTell{width:44px;height:auto;margin:auto}.tbHint[data-fit] .slTell{display:none}
 /* end of the seal block */
+
+/* 🍂 Seasons (public/season.js): the season's little picture sits on the clock's round window; pictures cut by tools/cut_season.py */
+#cSea{display:none}
+html body.farm #mClock#mClock #cSea#cSea{position:absolute;display:block;left:-10px;bottom:-9px;width:26px;height:26px;background:url(assets/season/icons.webp?v=1) 0 0/400% 100% no-repeat;pointer-events:auto;z-index:2}
+html body.nlt:not(.farm) #hud #topRight #mClock#mClock>#cSea#cSea{position:absolute!important;display:block;left:-17px;top:50%;margin:-14px 0 0!important;width:28px;height:28px;background:url(assets/season/icons.webp?v=1) 0 0/400% 100% no-repeat;pointer-events:auto;z-index:2;filter:drop-shadow(0 1px 1px rgba(40,20,5,.6))}
+html body.nlt:not(.farm) #hud #topRight #mClock#mClock{position:relative!important}
+.plE.sea{background-image:url(assets/season/icons.webp?v=1);background-size:400% 100%}

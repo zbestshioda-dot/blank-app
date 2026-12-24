@@ -289,6 +289,7 @@ const FN = {
     send({ t: 'reset', pin }); closePanel();
   },
   god(m) { send({ t: 'god', op: m.op, ...(m.id ? { id: m.id } : {}) }); },
+  seaTry: m => { SEA.try = SEA.try === m.k ? '' : m.k; SEA.m = -1; seaTick(); refreshPanel(true); },
   godTab: m => { godTab = m.tab; if (m.tab === 'bug' && !bugList) send({ t: 'god', op: 'bugs' }); if (m.tab === 'review') send({ t: 'review', op: 'list' });
     panel.sig = 'g' + m.tab; refreshPanel(true); },
   revNew(m, root) { const q = root.querySelector('#revQ')?.value || ''; send({ t: 'review', op: 'new', q }); },

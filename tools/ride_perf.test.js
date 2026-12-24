@@ -32,7 +32,7 @@ async function ride() {
     get src() { return this.url; }
   }
   const load = new Function('Image', 'setInterval', `
-    const HALF_ATLAS = true, SNOW = false, AV = 1;
+    const HALF_ATLAS = true, SNOW = false, AV = 1, seaSrc = () => '';
     ${src.slice(src.indexOf('const BLDI'), src.indexOf('function aDraw('))}
     return bldImg;
   `)(Image, fn => timers.push(fn));

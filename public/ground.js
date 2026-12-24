@@ -263,7 +263,7 @@ function streetDeco(road, tx, ty, px, py) {
     for (let i = -2; i <= 2; i++) ctx.fillRect(x + S * (i * .06 - .014), y - S * .09, S * .028, S * .18);
   } else if (road) {   // a patched square of newer asphalt
     const w = S * (.25 + q(8) * .2), h = S * (.18 + q(9) * .15); ctx.fillStyle = 'rgba(25,25,35,.25)'; ctx.fillRect(x - w / 2, y - h / 2, w, h); ctx.strokeStyle = 'rgba(0,0,0,.2)'; ctx.lineWidth = 1; ctx.strokeRect(x - w / 2, y - h / 2, w, h);
-  } else if (!SNOW) {   // fallen leaves
+  } else if (SEA.k !== 'w') {   // fallen leaves
     for (let i = 0; i < 3; i++) { ctx.save(); ctx.translate(x + (q(i + 10) - .5) * S * .4, y + (q(i + 13) - .5) * S * .3); ctx.rotate(q(i + 16) * 6.28); ctx.fillStyle = ['#c98a3a', '#d9a441', '#9c6b2f'][i]; ctx.beginPath(); ctx.ellipse(0, 0, S * .05, S * .025, 0, 0, 7); ctx.fill(); ctx.restore(); }
   }
 }
@@ -275,10 +275,11 @@ function groundDeco(tx, ty, px, py) {
   const q = i => hash(tx * 7 + i, ty * 11 + i * 3), S = TS, kind = Math.floor(q(0) * 3), n = 2 + Math.floor(q(1) * 3);
   for (let i = 0; i < n; i++) {
     const x = px + S * (.15 + .7 * q(i + 2)), y = py + S * (.15 + .7 * q(i + 9)), z = S * (.03 + .02 * q(i + 4));
-    if (SNOW) {
+    if (SEA.k === 'w') {
       if (kind < 2) { ctx.fillStyle = 'rgba(150,165,215,.35)'; ctx.beginPath(); ctx.ellipse(x, y + z * .8, z * 3, z * 1.1, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#fbfdff'; ctx.beginPath(); ctx.ellipse(x, y, z * 2.6, z * 1.1, 0, 0, 7); ctx.fill(); }
       else { ctx.fillStyle = 'rgba(255,255,255,.95)'; ctx.fillRect(x - z, y - .5, z * 2, 1); ctx.fillRect(x - .5, y - z, 1, z * 2); }
     } else if (kind === 0) {   // flowers
+      if (SEA.k === 'a') continue;   // (no flowers under the orange leaves)
       const col = ['#fff6e0', '#ffd84a', '#ff9bc0', '#c9a6ff'][Math.floor(q(i + 6) * 4)];
       ctx.fillStyle = 'rgba(40,80,20,.35)'; ctx.fillRect(x - .5, y, 1, z * 2);
       ctx.fillStyle = col; for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.arc(x + Math.cos(k * 1.57) * z * .8, y + Math.sin(k * 1.57) * z * .8, z * .7, 0, 7); ctx.fill(); }
@@ -288,7 +289,7 @@ function groundDeco(tx, ty, px, py) {
       ctx.fillStyle = '#9a9488'; ctx.beginPath(); ctx.ellipse(x, y, z * 1.4, z * .9, 0, 0, 7); ctx.fill();
       ctx.fillStyle = 'rgba(255,250,230,.6)'; ctx.beginPath(); ctx.ellipse(x - z * .4, y - z * .3, z * .5, z * .3, 0, 0, 7); ctx.fill();
     } else {   // a grass tuft
-      ctx.strokeStyle = q(i + 5) < .5 ? '#3f8a24' : '#6cb53c'; ctx.lineWidth = Math.max(1, S / 28); ctx.beginPath();
+      ctx.strokeStyle = (SEA_TUFT[SEA.k] || SEA_TUFT.r)[q(i + 5) < .5 ? 0 : 1]; ctx.lineWidth = Math.max(1, S / 28); ctx.beginPath();
       for (let k = -1; k <= 1; k++) { ctx.moveTo(x + k * z, y + z * 1.5); ctx.quadraticCurveTo(x + k * z * 1.2, y, x + k * z * 2, y - z * 1.6); } ctx.stroke();
     }
   }
@@ -301,11 +302,11 @@ function edgeDraw(kind, side, px, py) {
 // 🌊 pond banks (user 20 Dec): pieces cut from the ground sheet by tools/cut_bank.py, one water tile each:
 // T0 T1 cliff under a lawn · L/R lawn beside · (B: lawnOver draws the lawn below) · CUL/CUR lawn only on the upper diagonal · KUR/KUL lawn above and beside
 const BANK_IMG = new Image(), BANK_K = ['T0', 'T1', 'T2', 'L', 'R', 'B', 'CUL', 'CUR', 'KUR', 'KUL'];
-BANK_IMG.onload = () => clearGroundCache(); BANK_IMG.src = 'assets/bank.webp?v=1';
+BANK_IMG.onload = () => { seaGround(); clearGroundCache(); }; BANK_IMG.src = 'assets/bank.webp?v=1';
 function bankDraw(tx, ty, px, py) {
   if (!BANK_IMG.naturalWidth) return;
   const gr = (a, b) => MAT(gAt(tx + a, ty + b)) === 'grass', u = gr(0, -1), l = gr(-1, 0), r = gr(1, 0), S = Math.ceil(TS) + 1, P = BANK_IMG.naturalHeight;
-  const put = k => ctx.drawImage(BANK_IMG, BANK_K.indexOf(k) * P, 0, P, P, px, py, S, S);
+  const im = seaImg(BANK_IMG), put = k => ctx.drawImage(im, BANK_K.indexOf(k) * P, 0, P, P, px, py, S, S);
   if (gr(0, 1)) lawnOver('B', 0, tx, ty, px, py);
   if (l && !u) put('L');
   if (r && !u) put('R');
@@ -318,12 +319,12 @@ function bankDraw(tx, ty, px, py) {
 }
 // 🧱 kerb stones from the user's ground sheet, and the wet sand + foam of the beach (22 Dec, tools/cut_kerb.py): one frame a tile, all edges straight
 const KERB_IMG = new Image(), KERB_K = ['S', 'E', 'W', 'N', 'R', 'dSE', 'dSW', 'dNE', 'dNW'];
-KERB_IMG.onload = () => { bmTS = 0; clearGroundCache(); }; KERB_IMG.src = 'assets/kerb.webp?v=1';
+KERB_IMG.onload = () => { bmTS = 0; seaGround(); clearGroundCache(); }; KERB_IMG.src = 'assets/kerb.webp?v=1';
 const LAWN_K = 'GCQB';
 function lawnOver(k, d, tx, ty, px, py) {   // k = 'G' 'C' 'Q' 'B', d = quarter turns (+ 4: mirrored first): the lawn's own grass grown over this square, its rim and shade
   if (!KERB_IMG.naturalWidth) return; const S = Math.ceil(TS) + 1;
   blendTex(inTXA(tx, ty) ? 'tx_g1' : 'g_grass', k + d, tx, ty, px, py);
-  ctx.save(); ctx.translate(Math.floor(px) + S / 2, Math.floor(py) + S / 2); ctx.rotate((d & 3) * Math.PI / 2); if (d > 3) ctx.scale(-1, 1); ctx.drawImage(KERB_IMG, (13 + LAWN_K.indexOf(k)) * 96, 96, 96, 96, -S / 2, -S / 2, S, S); ctx.restore();
+  ctx.save(); ctx.translate(Math.floor(px) + S / 2, Math.floor(py) + S / 2); ctx.rotate((d & 3) * Math.PI / 2); if (d > 3) ctx.scale(-1, 1); ctx.drawImage(seaImg(KERB_IMG), (13 + LAWN_K.indexOf(k)) * 96, 96, 96, 96, -S / 2, -S / 2, S, S); ctx.restore();
 }
 function kerbPut(c, r, px, py) { if (KERB_IMG.naturalWidth) { const S = Math.ceil(TS) + 1; ctx.drawImage(KERB_IMG, c * 96, r * 96, 96, 96, px, py, S, S); } }
 function kerbTurn(k, d, i, px, py) { ctx.save(); ctx.translate(px + TS / 2, py + TS / 2); ctx.rotate(d * Math.PI / 2); ctx.translate(-TS / 2, -TS / 2); kerbPut(KERB_K.indexOf(k), i, 0, 0); ctx.restore(); }
@@ -389,7 +390,10 @@ function lawnOpen(tx, ty) {   // a plain lawn square with lawn all round (no pat
   return !inTXA(tx, ty) && !roomGrid[ty * G.map.w + tx];
 }
 function decoSpr(name, x, y, sz) {   // an atlas picture, `sz` tiles wide, its foot at x,y (pixels in this piece)
-  const s = atlas && atlasImg && atlas.sprites[name]; if (!s) return;
+  const s = atlas && atlasImg && atlas.sprites[name]; if (!s) {   // 🍂 a season's own picture (season.js): not in the atlas
+    if (!seaSrc(name)) return; const b = bldImg(name); BLDI.get(name).keep = 1; if (!b) return void SOFTN.add(name);
+    const w = TS * sz, h = w * b.naturalHeight / b.naturalWidth; ctx.drawImage(b, Math.round(x - w / 2), Math.round(y - h), Math.round(w), Math.round(h)); return;
+  }
   if ((HALF_ATLAS || isHD(name)) && SHARP_OK(name, s)) { if (!bldImg(name)) SOFTN.add(name); BLDI.get(name).keep = 1; }   // (a few small pictures every lawn uses: they stay loaded)
   const w = TS * sz, h = w * s[3] / s[2]; aDraw(name, s, Math.round(x - w / 2), Math.round(y - h), Math.round(w), Math.round(h));
 }
@@ -431,8 +435,9 @@ function bigDeco(tx, ty, px, py) {
     decoSpr(t < .55 ? 'tx_bush' : 'tx_mush', x, y, t < .55 ? 1.1 : .9);
     return;
   }
-  if (!lawnOpen(tx, ty) || v > (inTown ? .025 : gArea(tx, ty)?.yard ? .016 : .03)) return;
-  const L = DECO_SET[inTown ? 2 : (gArea(tx, ty)?.id === 'temple') ? 1 : 0], k = L[Math.floor(t * L.length)];
+  if (seaPuddle(tx, ty, px, py)) return;
+  if (!lawnOpen(tx, ty) || v > (inTown ? .025 : gArea(tx, ty)?.yard ? .016 : .03) * (SEA.k === 'a' || SEA.k === 'w' ? 1.5 : 1)) return;
+  const L = SEA_DECO[SEA.k] || DECO_SET[inTown ? 2 : (gArea(tx, ty)?.id === 'temple') ? 1 : 0], k = L[Math.floor(t * L.length)];
   decoSpr(k[0], x, y, k[1] * (.85 + .3 * q(12)));
 }
 const DECO_SET = [   // [picture, tiles wide] · the village and home gardens / the temple grounds / the town: flowers, clover, a tuft (22 Dec, the user's flat lawn pieces)
@@ -442,9 +447,9 @@ const DECO_SET = [   // [picture, tiles wide] · the village and home gardens / 
 // 🌸 what the trees let fall lies round their feet: petals under the blossom trees, leaves under some of the others
 const FALL = { tree_pink: 'l_petals', tree_pink2: 'l_petals', tree_oak: 'l_leaves', tree_twin: 'l_leaves', tree: 'l_leaves' }; let fallOf = null, fallL = [];
 function fallen(A, tx0, ty0) {
-  if (SNOW) return;
-  if (fallOf !== G.props) { fallOf = G.props; fallL = [...G.props, ...G.trees.map(t => ({ s: t[2], x: t[0] + .5, y: t[1] + 1 }))].filter(p => FALL[p.s] === 'l_petals' || FALL[p.s] && hash(p.x * 7 | 0, p.y * 5 | 0) < .35); }
-  for (const p of fallL) if (p.x >= A.x && p.x < A.x + A.w && p.y >= A.y && p.y <= A.y + A.h && p.x > tx0 - 2 && p.x < tx0 + GCH + 2 && p.y > ty0 - 2 && p.y < ty0 + GCH + 2) decoSpr(FALL[p.s], (p.x - tx0 + (hash(p.x | 0, p.y | 0) - .5) * .8) * TS, (p.y - ty0 + .6) * TS, 2.4);
+  const F = SEA_FALL[SEA.k] || FALL;   // (season.js; its look changes → fallOf is emptied there)
+  if (fallOf !== G.props) { fallOf = G.props; fallL = [...G.props, ...G.trees.map(t => ({ s: t[2], x: t[0] + .5, y: t[1] + 1 }))].map(p => ({ s: F[seaAlt(p.s, p.x, p.y) || p.s], x: p.x, y: p.y })).filter(p => p.s && (/petals/.test(p.s) || hash(p.x * 7 | 0, p.y * 5 | 0) < (SEA.k === 'a' ? .6 : .35))); }
+  for (const p of fallL) if (p.x >= A.x && p.x < A.x + A.w && p.y >= A.y && p.y <= A.y + A.h && p.x > tx0 - 2 && p.x < tx0 + GCH + 2 && p.y > ty0 - 2 && p.y < ty0 + GCH + 2) decoSpr(p.s, (p.x - tx0 + (hash(p.x | 0, p.y | 0) - .5) * .8) * TS, (p.y - ty0 + .6) * TS, p.s === 'leaves' ? 1.7 : 2.4);
 }
 // 🌲 past the edge of the village, the temple and the forest: woods (22 Dec, it was a rock cliff). Some lawn is kept clear in the south, and the road out through it
 const WOOD = { housing: { s: ['tree', 'tree', 'tree_twin', 'pine', 'tree_oak'], road: 184 }, temple: { s: ['tree', 'tree', 'tree_twin', 'pine', 'tree_oak'], road: 206 }, toxic: { s: ['pine2', 'tx_tree', 'pine'] } };

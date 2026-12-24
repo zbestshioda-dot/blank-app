@@ -1,0 +1,37 @@
+// 🍂 the seasons you can see: which look a month has, how long it stays, every picture on the disk, nothing blocks the way
+//   node tools/season.test.js
+const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
+const R = path.join(__dirname, '..'), src = fs.readFileSync(path.join(R, 'public/season.js'), 'utf8'), V = 'SEA, SEA_HAS, SEA_NAME, SEA_SAY, SEA_IC, SEA_RAMP, SEA_DECO, SEA_FALL, SEA_ALT, SEA_TREES, seaOf, seaSrc, seaLeft, seaAlt, seaWet, seaStand, seaTick, seaSky';
+let cleared = 0, said = [], store = {};
+const lawn = (x, y) => x > 5 && x < 95 && y > 5 && y < 95;
+const box = { me: { date: { day: 1, month: 0, year: 1 } }, Set, Map, Math, Date, clockOff: 0, wd: null, BLDI: new Map(), bldBusy: 0, fallOf: 1, TEXA: null, BANK_IMG: {}, KERB_IMG: {}, G: { areas: [{ id: 'town', x: 0, y: 0, w: 100, h: 100 }, { id: 'toxic', x: 100, y: 0, w: 50, h: 50 }], trees: [[30, 30, 'tree']] }, lawnOpen: lawn,
+  hash: (a, b) => { const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return n - Math.floor(n); }, hqHides: () => false, clearGroundCache: () => cleared++, placeSign: t => said.push(t), lsGet: k => store[k] ?? null, lsSet: (k, v) => { store[k] = v; }, setTimeout: f => f(), $: () => null, FX: { opts: {} }, FX_LOW: false, TOUCH_UI: true, VW: 390, VH: 844, TS: 40, DPR: 1, toast() { } };
+vm.createContext(box); vm.runInContext(src + `\nglobalThis.T = { ${V} };`, box); const T = box.T; let n = 0; const ok = (name, f) => { f(); n++; console.log('ok', name); };
+
+ok('twelve months, four looks', () => assert.equal(Array.from({ length: 12 }, (_, m) => T.seaOf(m)).join(''), 'whhhhrrrraww'));
+ok('a new look: baked ground cleared once, old pictures gone, one line only when it turns', () => {
+  box.me.date.month = 9; box.BLDI.set('tree', { img: {}, ok: true }); box.BLDI.set('bench', { img: {}, ok: true }); T.seaTick(); T.seaTick();
+  assert.equal(T.SEA.k, 'a'); assert.equal(cleared, 1); assert(!box.BLDI.has('tree') && box.BLDI.has('bench')); assert.deepEqual(said, []); assert.equal(store.lt_sea, 'a');
+  box.me.date.month = 10; T.seaTick(); assert.equal(T.SEA.k, 'w'); assert.deepEqual(said, ['หิมะตกแล้ว']); box.me.date.month = 11; T.seaTick(); assert.equal(cleared, 2); assert.equal(said.length, 1);
+});
+ok('time left: a whole snow season = 3 game months, across New Year', () => {
+  const left = (month, day) => { box.me.date = { month, day, year: 1 }; return T.seaLeft(); };
+  assert.equal(left(10, 1), 36); assert.equal(left(0, 1), 12); assert.equal(left(1, 1), 48); assert.equal(left(9, 1), 12); for (let m = 0; m < 12; m++) for (const d of [1, 30]) assert(left(m, d) > 0 && left(m, d) <= 48, m + '/' + d);
+});
+ok('every picture a look names is there, and none lies unused', () => {
+  for (const k of 'hraw') { const dir = path.join(R, 'public/assets/season', k), on = new Set(fs.readdirSync(dir).map(f => f.replace('.webp', ''))); T.SEA.k = k; for (const x of T.SEA_HAS[k]) { assert(on.has(x), k + '/' + x); assert(T.seaSrc(x).startsWith(`assets/season/${k}/${x}.webp?v=`)); } for (const x of on) assert(T.SEA_HAS[k].has(x), 'unused ' + k + '/' + x); assert.equal(T.seaSrc('bench'), ''); }
+  assert(fs.existsSync(path.join(R, 'public/assets/season/icons.webp'))); for (const m of ['town', 'housing', 'temple']) for (const k of 'hraw') assert(fs.existsSync(path.join(R, 'public/assets/maps', `${m}_${k}.webp`)), m + k);
+});
+ok('ground pieces come from the season or from the everyday atlas', () => {
+  const at = JSON.parse(fs.readFileSync(path.join(R, 'public/assets/atlas.json'))).sprites, has = (k, x) => T.SEA_HAS[k].has(x) || at[x] || x === 'tuft';
+  for (const [k, L] of Object.entries(T.SEA_DECO)) for (const [x] of L) assert(has(k, x), k + '/' + x); for (const [k, F] of Object.entries(T.SEA_FALL)) for (const x of Object.values(F)) assert(has(k, x), k + '/' + x); for (const L of Object.values(T.SEA_ALT)) for (const [, x] of L) assert(T.SEA_HAS.h.has(x), x);
+});
+ok('flowering trees only in the hot season, the same ones for everyone', () => { T.SEA.k = 'r'; assert.equal(T.seaAlt('tree_oak', 5, 5), ''); T.SEA.k = 'h'; const c = {}; for (let i = 0; i < 400; i++) { const a = T.seaAlt('tree_oak', i % 20, i / 20 | 0); assert.equal(a, T.seaAlt('tree_oak', i % 20 + .5, (i / 20 | 0) + .4)); c[a] = (c[a] || 0) + 1; } assert(c.goldtree > 120 && c.flametree > 50 && c[''] > 50, JSON.stringify(c)); assert.equal(T.seaAlt('bench', 1, 1), ''); });
+ok('snowmen and stones: on open lawn, apart, off the trees, none in the hot season', () => { T.SEA.k = 'w'; T.seaStand(); const L = T.SEA.st; assert(L.length > 2 && L.length < 40, L.length); for (const q of L) { assert(lawn(q.x | 0, q.y | 0)); assert(q.x < 100); for (const o of L) assert(o === q || Math.hypot(o.x - q.x, o.y - q.y) >= 9); assert(Math.abs(q.x - 30.5) >= 2.5 || Math.abs(30 - q.y) > 1.5); } T.SEA.k = 'h'; T.seaStand(); assert.equal(T.SEA.st.length, 0); });
+ok('it rains about half of the rains, snows more than half of the snow, never snows in the heat', () => { const share = k => { T.SEA.k = k; let c = 0; for (let i = 0; i < 2000; i++) c += T.seaWet(i * 24e4) === k; return c / 2000; }; const r = share('r'), w = share('w'); assert(r > .38 && r < .52, r); assert(w > .53 && w < .67, w); T.SEA.k = 'h'; assert.equal(T.seaWet(1), 'h'); box.wd = { ev: { id: 'rain' } }; assert.equal(T.seaWet(1), 'r'); box.wd = null; });
+ok('the sky: few pieces, no fill over the screen, off with the switch', () => {
+  let p = 0, rect = 0; const C = new Proxy({}, { get: (o, k) => k in o ? o[k] : (...a) => { if (k === 'moveTo') p++; if (/Rect|drawImage/.test(k)) rect++; }, set: (o, k, v) => { o[k] = v; return true; } }); box.ctx = C; T.SEA.try = 'x';
+  for (const k of 'hraw') { T.SEA.k = k; p = 0; T.seaSky(0, 0, 1000, { id: 'town' }); assert(p > 0 && p <= 40, k + p); const all = p; box.FX_LOW = true; p = 0; T.seaSky(0, 0, 1000, { id: 'town' }); assert(p > 0 && p <= all / 2 + 1); box.FX_LOW = false; p = 0; T.seaSky(0, 0, 1000, { id: 'toxic' }); assert.equal(p, 0); box.FX.opts.sky = false; T.seaSky(0, 0, 1000, { id: 'town' }); assert.equal(p, 0); box.FX.opts.sky = true; } assert.equal(rect, 0);
+});
+ok('the map colours in the cutter are the same as the lawn', () => { const py = fs.readFileSync(path.join(R, 'tools/cut_season.py'), 'utf8').match(/^RAMP = (.*?)\s+# =/m)[1].replace(/\(/g, '[').replace(/\)/g, ']').replace(/'/g, '"'); assert.deepEqual(JSON.parse(py), JSON.parse(JSON.stringify(T.SEA_RAMP))); });
+console.log(`${n} ok`);
