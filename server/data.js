@@ -2614,6 +2614,12 @@ const FURNITURE = {
   xrtable: { name: 'โต๊ะกลมไม้', icon: '🪵', price: 3000, comfort: 0, cat: 'live', spr: 'x_rtable' },
   xbeanbag: { name: 'บีนแบ็ก', icon: '🫘', price: 2500, comfort: 1, cat: 'live', spr: 'x_beanbag' },
   xrocker: { name: 'เก้าอี้โยก', icon: '🪑', price: 5500, comfort: 2, cat: 'live', spr: 'x_rocker' },
+  // 👶 for the children (server/family.js; pictures tools/cut_family.py): a cradle of your own is where the baby sleeps
+  kcrib: { name: 'เปลเด็ก', icon: '🛏️', price: 4500, comfort: 1, cat: 'live', spr: 'k_crib' },
+  khorse: { name: 'ม้าโยกไม้', icon: '🐴', price: 3500, comfort: 1, cat: 'live', spr: 'k_horse' },
+  kblocks: { name: 'บล็อกไม้ของเล่น', icon: '🧱', price: 900, comfort: 0, cat: 'deco', spr: 'k_blocks' },
+  kmat: { name: 'พรมก้อนเมฆ', icon: '☁️', price: 1800, comfort: 1, cat: 'deco', spr: 'k_mat' },
+  kdraw: { name: 'รูปวาดฝีมือลูก', icon: '🖍️', price: 600, comfort: 0, cat: 'deco', spr: 'k_draw' },
   xsideboard: { name: 'ตู้ไซด์บอร์ด', icon: '🗄️', price: 8000, comfort: 1, cat: 'live', spr: 'x_sideboard' },
   xaquarium: { name: 'ตู้ปลาพร้อมฐาน', icon: '🐟', price: 20000, comfort: 3, cat: 'live', spr: 'x_aquarium' },
   xmagrack: { name: 'ชั้นวางนิตยสาร', icon: '📰', price: 1200, comfort: 0, cat: 'live', spr: 'x_magrack' },

@@ -122,11 +122,12 @@ function draw(t) {
   if (A?.id === 'town') { xtraEnts(ents, vis); cuEnts(ents, vis); nyEnts(ents, vis); }
   if (TOX && A?.id === 'toxic') for (const n of TOX) if ((n.hp > 0 || n.k === 'tree') && vis(n.x, n.y, 3)) ents.push([n.y + .3, 77, n]);
   if (Date.now() + clockOff < (G.xmasEnd || 0) && vis(XMAS_DEER.x, XMAS_DEER.y, 3)) ents.push([XMAS_DEER.y + .3, 6, XMAS_DEER]);   // 🎄 the showcase reindeer pulling the sleigh   // manholes, puddles, grass tufts lie flat
+  if (myRoom?.rk === 'house') fmEnts(ents, vis); else FM.act = [];   // 💍 family.js
   seaEnts(ents, vis);   // ⛄ season.js
   for (const tr of G.trees) if (vis(tr[0] + .5, tr[1] + 1, 4) && !hqHides(tr[0] + .5, tr[1] + .5)) ents.push([tr[1] + .95, 2, tr]);
   for (const h of HQS) if (h.area === A?.id && vis(h.tx + 3, h.ty + 3, 8)) ents.push([h.ty + 3, 14, { fx: 'ghq', h }]);
   if (HQP && A?.id) ents.push([-1e9 + 1, 14, { fx: 'hqzone' }]);
-  for (const f of roomFurniture) if (vis(f[1], f[2], 4)) ents.push([/rug|carpet|welcome|f_mat|ad_mat|ad_neon|br_stage|^~|^y_soil/.test(f[0]) ? -1e9 : f[2], 3, f]);   // rugs and mats lie on the floor: always under people
+  for (const f of roomFurniture) if (vis(f[1], f[2], 4)) ents.push([/rug|carpet|welcome|f_mat|k_mat|ad_mat|ad_neon|br_stage|^~|^y_soil/.test(f[0]) ? -1e9 : f[2], 3, f]);   // rugs and mats lie on the floor: always under people
   if (A?.id === 'town') for (const s of G.stations) if (s.type === 'ride' && vis(s.cx, rideBottom(s), 10)) ents.push([s.k === 'pool' || s.k === 'bumper' ? -1e8 : rideBottom(s), 8, s]);
   { const c = A?.id === 'town' && STN('ride_bumper'); if (c && vis(c.cx, rideBottom(c), 10)) ents.push([rideBottom(c), 41, { draw(X, Y) { arenaFront(c, X, Y); } }]); }   // the arena's near wall, before the cars
   if (A?.id === 'temple' || A?.id === 'town') { crowdEnts(A, ents, vis); wlEnts(A, ents, vis); }

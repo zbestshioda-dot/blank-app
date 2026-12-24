@@ -226,7 +226,7 @@ function renderPanel(p) {
       }
       if ((me.virtue || 0) >= 1000 || me.career === 'brahmin') monk += me.career === 'brahmin' ? '<div class="jobbox ok">🔱 คุณเป็น<b>พราหมณ์</b> (อาชีพลับ) · มองเห็นผีเร่ร่อน ช่วยผีได้เงิน · โชคปลาหายากดีขึ้น</div>' : `<div class="jobbox">🔱 <b>อาชีพลับ: พราหมณ์</b> · ความดีของคุณถึง 1000 แล้ว เทวดาเปิดทางให้<div class="sub">${G.careers.brahmin.desc}</div>${B('🔱 รับเป็นพราหมณ์', { t: 'act', st, a: 'brahmin' }, 'primary big', me.jobWait > 0)}</div>`;
       return `<h2>🛕 พระอุโบสถ</h2><div class="sub">กราบพระประธาน ขอพรให้ทำงานรุ่ง · ใช้ชุดธูปเทียนดอกไม้จากร้านค้าวัด หรือจ่ายค่าธูปเทียนหน้าโบสถ์</div>${bl}${monk}
-        ${B(`🙏 ไหว้พระขอพร ${(me.inv.offering || 0) > 0 ? '(ใช้ชุดธูปเทียน 1 ชุด)' : money(G.templeq?.pray || 20)}`, { t: 'act', st, a: 'pray' }, 'good big')}${job('monk') ? '' : staffHint('monk')}`;
+        ${B(`🙏 ไหว้พระขอพร ${(me.inv.offering || 0) > 0 ? '(ใช้ชุดธูปเทียน 1 ชุด)' : money(G.templeq?.pray || 20)}`, { t: 'act', st, a: 'pray' }, 'good big')}${fmPray(st)}${job('monk') ? '' : staffHint('monk')}`;
     }
     case 'warehouse': {
       const c = me.auc, head = `<h2>🔨 โรงประมูล</h2><div class="sub">${hoursTxt('warehouse')} · ล็อตละ 20 วินาที ยื่นซองประมูลได้ครั้งเดียว (แก้ราคาได้ก่อนหมดเวลา) แข่งกับคู่แข่ง 3 คน · ใครเสนอสูงสุดชนะและจ่ายตามที่เสนอ · ได้ของมาแล้วโรงประมูลรับซื้อคืนในราคาจริงทันที: <b>ต่ำกว่าราคาจริง = กำไร</b> สูงกว่า = ขาดทุน</div>`;
@@ -529,6 +529,7 @@ function renderPanel(p) {
     case 'bus99': return bus99Panel();
     case 'tour': return tourPanel();
     case 'breed': return breedPanel(p);
+    case 'fambaby': return fmBabyPanel(p);
     case 'spon': return sponPanel();
     case 'journal': return journalPanel(p);
     case 'folkgift': return folkGiftPanel(p);

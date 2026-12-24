@@ -328,7 +328,7 @@ function bindPanel(root) {
     const q = s => !!root.querySelector(s);
     sh.classList.toggle('shQ', q(':scope > .list > .qitem')); sh.classList.toggle('shPick', q('.list.shop.picker'));
     sh.classList.toggle('shProf', panel?.kind === 'profile' || q(':scope > .pcG')); sh.classList.toggle('pcMine', !!q(':scope > .pTabs')); sh.classList.toggle('shDream', q('.dreams')); sh.classList.toggle('shWide', q('.fcSell,.obHelpList,.dsShop')); sh.classList.toggle('shShop', q('.dsShop,.gcHead')); sh.classList.toggle('shSv', q('.svShop')); sh.classList.toggle('shNp', q('.npPage')); sh.classList.toggle('shFk', q('.fk')); sh.classList.toggle('shFkA', q('.fk.auto')); sh.classList.toggle('shBk', q('.fkBk')); sh.classList.toggle('shCh', q('.fkCh')); } }
-  bindStocks(root); bindWall(root); bindPay(root); svBind(root); npBind(root); pplBind(root); mkBind(root); stBind(root);
+  bindStocks(root); bindWall(root); bindPay(root); svBind(root); npBind(root); pplBind(root); fmBind(root); mkBind(root); stBind(root);
   { const vr = root.querySelector('#volRange'); if (vr) vr.oninput = () => { const p = Math.max(0, Math.min(100, +vr.value || 0)); FX.setOpt('vol', p / 100); const l = root.querySelector('#volLbl'); if (l) l.textContent = p + '%'; vr.style.setProperty('--v', p + '%'); }; }
   // 📜 a long description under a place's title folds to 2 lines; tap to read it all (stays open while this menu is open)
   if (panel?.st) { const d = root.querySelector('h2 ~ .sub'); if (d && d.scrollHeight > parseFloat(getComputedStyle(d).lineHeight) * (innerWidth > innerHeight && innerHeight <= 520 ? 1.6 : 2.6)) {

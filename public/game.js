@@ -173,7 +173,7 @@ function paintSw() {
   }
   requestAnimationFrame(draw);
 })();
-const CH_V = 'b48', chSheets = {};
+const CH_V = 'b49', chSheets = {};
 //#part pchar.js
 // ---- glows drawn once into a bitmap and reused: a canvas blur (shadowBlur) every frame is one of the slowest things a phone can do
 const glowCache = new Map();
@@ -323,6 +323,7 @@ const blockedAt = (x, y) => { const r = G.radius; return yardLocked(x, y) || hou
 //#part stallview.js
 //#part calendar.js
 //#part coupleview.js
+//#part family.js
 //#part social.js
 //#part profile.js
 //#part topup.js
@@ -336,7 +337,7 @@ const blockedAt = (x, y) => { const r = G.radius; return yardLocked(x, y) || hou
 //#part contacts.js
 //#part wallpaper.js
 //#part phone.js
-const AV = 'v134';   // atlas version: bump after any atlas rebuild (the texture atlas below uses it too, so phones never mix an old picture with a new map)
+const AV = 'v135';   // atlas version: bump after any atlas rebuild (the texture atlas below uses it too, so phones never mix an old picture with a new map)
 //#part maptiles.js
 //#part ground.js
 //#part season.js

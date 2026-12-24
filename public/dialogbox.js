@@ -120,7 +120,7 @@ function dialog(opts) {
   d.classList.remove('hasCh');
   d.classList.remove('hidden'); document.body.classList.add('dlgOn');
   const c = d.querySelector('[data-dlg]');
-  if (c) whenChars(() => { const n = STAFF.find(x => x.id === c.dataset.dlg) || (c.dataset.dlg === 'misnpc' ? MISNPC : null) || P.get(+c.dataset.dlg); if (!n) return; const g = c.getContext('2d'); g.clearRect(0, 0, 84, 84); drawCharTo(g, n, 42, 150, 150 / CH_REF, 'front', 0); });
+  if (c && !fmDlg(c)) whenChars(() => { const n = STAFF.find(x => x.id === c.dataset.dlg) || (c.dataset.dlg === 'misnpc' ? MISNPC : null) || P.get(+c.dataset.dlg) || fmFig(c.dataset.dlg); if (!n) return; const g = c.getContext('2d'); g.clearRect(0, 0, 84, 84); drawCharTo(g, n, 42, 150, 150 / CH_REF, 'front', 0); });
   dlgRender();
 }
 // 👽 the admin's secret room: the green alien admin (and pet) leaves the desk and walks up to you, then talks (client only)
@@ -293,8 +293,8 @@ const loveOkC = fd => !['mprang', 'james', 'd_templeboy', 'd_monk'].includes(fd.
 function loveChoices(o, fd) {
   if (!fd) return [];
   if (LOVEV.id === fd.id) return [
-    { label: LOVEV.dated ? '💕 เดทแล้ววันนี้' : '💘 ไปเดทกัน', cls: LOVEV.dated ? '' : 'primary', fn: () => { dialogClose(); if (!LOVEV.dated) send({ t: 'folklove', op: 'date', fid: fd.id }); } },
-    { label: '💔 เลิกกัน', fn: () => { dialogClose(); if (confirm(`เลิกกับ${msNm(fd.id) || fd.name}?\nความสนิทยังอยู่ แต่ความสุขลดนิดหน่อย`)) send({ t: 'folklove', op: 'end', fid: fd.id }); } }];
+    { label: LOVEV.dated ? '💕 เดทแล้ววันนี้' : '💘 ไปเดทกัน', cls: LOVEV.dated ? '' : 'primary', fn: () => { dialogClose(); if (!LOVEV.dated) send({ t: 'folklove', op: 'date', fid: fd.id }); } }, ...fmAsk(o, fd),
+    { label: me.fam?.since ? '💔 หย่า' : '💔 เลิกกัน', fn: () => { dialogClose(); if (confirm(`เลิกกับ${msNm(fd.id) || fd.name}?\n${me.fam?.since ? 'แหวนไม่คืน ลูกอยู่กับคุณ แต่งใหม่ได้หลังครบ 7 วัน' : 'ความสนิทยังอยู่ แต่ความสุขลดนิดหน่อย'}`)) send({ t: 'folklove', op: 'end', fid: fd.id }); } }];
   if (!LOVEV.id && fd.lv >= 4 && loveOkC(fd)) return [{ label: '💘 สารภาพรัก', cls: 'good', fn: () => { dialogClose(); if (confirm(`สารภาพรักกับ${msNm(fd.id) || fd.name} จริงไหม?\nถ้าเขาตอบตกลงจะเป็นแฟนกัน (มีแฟนได้ทีละคน)`)) send({ t: 'folklove', op: 'ask', fid: fd.id }); } }];   // ask first: an accidental tap made unwanted couples
   return [];
 }

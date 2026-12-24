@@ -667,7 +667,7 @@ function exitRoom(a) {
 // Explicit entries come from ledAdd; anything else is caught by ledSweep (after each message, and every tick) and named after
 // what the player was doing (a.ledCtx) so nothing goes missing.
 const LG = require('./ledger');   // 💰 money history merge rule
-const LED_T = { brd: 'ผสมพันธุ์สัตว์', vpaint: '🎨 ทำสีรถ', god: '👑 แอดมิน', chat: 'แชท', trade_confirm: 'แลกของกับผู้เล่น', stock: 'ซื้อขายการ์ดบริษัท', bankop: 'ธนาคาร', lotto: 'ลอตเตอรี่', luxbuy: 'ซื้อฉายาเศรษฐี', frame: 'กรอบรูป', wear: 'ชุด',
+const LED_T = { brd: 'ผสมพันธุ์สัตว์', fam: '👶 ลูก', vpaint: '🎨 ทำสีรถ', god: '👑 แอดมิน', chat: 'แชท', trade_confirm: 'แลกของกับผู้เล่น', stock: 'ซื้อขายการ์ดบริษัท', bankop: 'ธนาคาร', lotto: 'ลอตเตอรี่', luxbuy: 'ซื้อฉายาเศรษฐี', frame: 'กรอบรูป', wear: 'ชุด',
   use: 'ใช้ของ', ride: 'ซื้อ/ใช้ยานพาหนะ', p: 'เดินทาง', taxi: 'แท็กซี่', order: 'สั่งอาหาร', morder: 'สั่งของจากตลาด', donate: 'บริจาค', alms_give: 'ใส่บาตร', beg: 'ขอทาน',
   gang: 'แก๊ง', hplace: 'แต่งบ้าน', hstyle: 'แต่งบ้าน', decor: 'แต่งบ้าน', yfarm: 'สวนผัก', homeup: 'แต่งบ้าน', mailclaim: 'รับของจากจดหมาย', achclaim: 'รางวัลความสำเร็จ', mission: 'ภารกิจ',
   minigame: 'มินิเกม', jg: 'มินิเกม', paybills: 'ค่าน้ำค่าไฟ', rod: 'เบ็ดตกปลา', quest_reroll: 'เควสต์', quizans: 'ควิซในห้องเรียน', mayor: 'เลือกตั้งนายก', rest: 'พักผ่อน',
@@ -3330,7 +3330,7 @@ const worth = a => WORTH.worth(a, D, { stocks: stockValue(a), held: BD.held(a) }
 
 // ------------------------------------------------------------------ persistence
 const PET_LEASH = 800;
-const SAVE_KEYS = ['rf', 'brd', 'tour', 'nx', 'fxp', 'gc', 'wgs', 'wgo', 'ut', 'freeD', 'monkAt', 'monkFull', 'tid', 'ob', 'hoe', 'fseed', 'ftk', 'bb', 'aucS', 'aucD', 'sbC', 'sbT', 'plk', 'plkd', 'kord', 'kst', 'cfKing', 'alb', 'albDone', 'phd', 'pph', 'phst', 'phKing', 'avp', 'cul', 'sh', 'tg', 'lastOn', 'paidM', 'freeRn', 'rnCard', 'alms', 'dogNext', 'thiefNext', 'icuNext', 'box', 'salD', 'rkOk', 'misFan', 'arcEp', 'gup', 'gfree', 'gall', 'down1129', 'admEggs', 'admRm', 'kpick', 'lastDid', 'ranch', 'gymPass', 'eB', 'eBd', 'gymT', 'n3', 'ghostGot', 'bus99', 'condo', 'nmBag', 'pushBack', 'npcLove', 'nanFix', 'nanGem', 'devs', 'ips', 'ban', 'susL', 'docLog', 'mis', 'case', 'misNext', 'detNext', 'cases', 'docjob', 'dogq', 'ev7', 'lk', 'paidG', 'vipT', 'tpass', 'tpassP', 'tpassN', 'stBuy', 'offT', 'offN', 'paidN', 'paidThb', 'vipGot', 'remind', 'ledger', 'ledBal', 'lastOff', 'hfl', 'hwl', 'hdeco', 'koDay', 'luxT', 'useDay', 'tax', 'fuelDay', 'fuelDue', 'lotto', 'lottoRes', 'jgDay', 'santa', 'rcode', 'refBy', 'refN', 'refPend', 'refPaid', 'actMin', 'pnames', 'leash', 'leashOn', 'gang', 'gpd', 'mpd', 'idd', 'v', 'login', 'name', 'salt', 'hash', 'avatar', 'money', 'energy', 'hunger', 'health', 'career', 'licenses', 'xp', 'inv', 'x', 'y', 'earned',
+const SAVE_KEYS = ['fam', 'rf', 'brd', 'tour', 'nx', 'fxp', 'gc', 'wgs', 'wgo', 'ut', 'freeD', 'monkAt', 'monkFull', 'tid', 'ob', 'hoe', 'fseed', 'ftk', 'bb', 'aucS', 'aucD', 'sbC', 'sbT', 'plk', 'plkd', 'kord', 'kst', 'cfKing', 'alb', 'albDone', 'phd', 'pph', 'phst', 'phKing', 'avp', 'cul', 'sh', 'tg', 'lastOn', 'paidM', 'freeRn', 'rnCard', 'alms', 'dogNext', 'thiefNext', 'icuNext', 'box', 'salD', 'rkOk', 'misFan', 'arcEp', 'gup', 'gfree', 'gall', 'down1129', 'admEggs', 'admRm', 'kpick', 'lastDid', 'ranch', 'gymPass', 'eB', 'eBd', 'gymT', 'n3', 'ghostGot', 'bus99', 'condo', 'nmBag', 'pushBack', 'npcLove', 'nanFix', 'nanGem', 'devs', 'ips', 'ban', 'susL', 'docLog', 'mis', 'case', 'misNext', 'detNext', 'cases', 'docjob', 'dogq', 'ev7', 'lk', 'paidG', 'vipT', 'tpass', 'tpassP', 'tpassN', 'stBuy', 'offT', 'offN', 'paidN', 'paidThb', 'vipGot', 'remind', 'ledger', 'ledBal', 'lastOff', 'hfl', 'hwl', 'hdeco', 'koDay', 'luxT', 'useDay', 'tax', 'fuelDay', 'fuelDue', 'lotto', 'lottoRes', 'jgDay', 'santa', 'rcode', 'refBy', 'refN', 'refPend', 'refPaid', 'actMin', 'pnames', 'leash', 'leashOn', 'gang', 'gpd', 'mpd', 'idd', 'v', 'login', 'name', 'salt', 'hash', 'avatar', 'money', 'energy', 'hunger', 'health', 'career', 'licenses', 'xp', 'inv', 'x', 'y', 'earned',
   'created', 'prayDay', 'prayDays', 'folk', 'ms', 'endings', 'playMin', 'projUse', 'gsw', 'festGot', 'quests', 'qStreak', 'lastLogin', 'loginStreak', 'loginDays', 'seal', 'wquests', 'keep', 'homeBook', 'passport', 'lifeGoal', 'achGot', 'tools', 'vehicles', 'ride', 'gems', 'house', 'furniture', 'hlv', 'fpos', 'yz', 'ycrops', 'yfree', 'wst', 'msat', 'stocks', 'bank', 'bankT', 'loan', 'dz', 'awake', 'listings',
   'phone', 'contacts', 'stats', 'ach', 'title', 'jobChanges', 'enrolled', 'classes', 'office', 'garden', 'rent', 'houseSale', 'houseRent', 'down', 'happy', 'bills', 'billMonth', 'usage', 'utilOff', 'wanted', 'crimes', 'craving', 'gender', 'look', 'wardrobe',
   'balloons', 'balloon', 'auras', 'aura', 'stallTheme', 'stallThemes', 'hwD', 'hwN', 'hdD', 'hdL', 'eggs', 'mlN', 'blk', 'pwa', 'apology1204', 'fortune', 'god', 'rod', 'rods', 'rodEq', 'fairGD', 'hqgd', 'fairGN', 'yfreeEver', 'hideJob', 'hideSp', 'outfit', 'ofg', 'outfits', 'licExp', 'uniX', 'uniOk', 'phoneAsk', 'school', 'pic', 'spic', 'umbc', 'crook', 'redeem', 'rbin', 'loot', 'mail', 'fishdex', 'fcol', 'merit', 'lbn', 'lbnSeen', 'aq', 'seen', 'push', 'pushDay', 'nb', 'nbw', 'cz', 'tix', 'pyd', 'pydSet', 'card', 'pets', 'pet', 'show', 'frames', 'frame', 'egg', 'tome', 'tomeC', 'tomeMail', 'moments', 'riderBike', 'policeCar', 'gsub', 'pinLock', 'pinBad', 'gmail', 'stok', 'hown', 'bless', 'almsDay', 'adDay', 'adN',
@@ -4318,6 +4318,7 @@ function legendRoll(a, c) {
 }
 // 💞 friendship with the townsfolk: talk once a day (+1), a gift once a day (liked +3, loved +6, anything else +1, x2 on
 // their birthday). Each new level pays a reward once; at higher levels they greet you by name and say more.
+const FAM = require('./family');   // 💍 marriage with a townsperson + children (server/family.js)
 const BEF = require('./befriend');   // the rules: what a present is worth, how near, how long they wait (server/befriend.js)
 const folkOf = (a, id) => (a.folk || (a.folk = {}))[id] || (a.folk[id] = { p: 0, lv: 0 });
 const folkLv = p => BEF.level(D.FOLK_LV, p);
@@ -4339,12 +4340,13 @@ function folkAdd(a, def, n, why) {
 // the walking townsperson (npc) or the counter a staff member / shopkeeper stands at; null when not close enough
 function folkNear(a, def, npcId) {
   if (folkHidden(a, def)) return null;
+  if (FAM.married(a) && a.fam.id === def.id && inOwnHome(a)) return { id: null };   // 💍 your husband / wife is at home with you
   if (def.desk) return def.sts.map(id => ST[id]).find(p => p && areaId(a) === p.area && dist(a, p) <= 5) ? { id: null } : null;
   const n = npcs.find(x => (npcId != null ? x.id === npcId : true) && x.fid === def.id);
   return n && areaId(a) === n.area && dist(a, n) <= BEF.REACH ? n : null;
 }
 function folkTalkDesk(a, m) {
-  const def = FOLK_DEF[String(m.fid || '')]; if (!def?.desk || !folkNear(a, def)) return;
+  const def = FOLK_DEF[String(m.fid || '')]; if (!def || !def.desk && !(FAM.married(a) && a.fam.id === def.id) || !folkNear(a, def)) return;
   nbEv(a, 'chat'); tgRun(a, 'folktalk'); nxEv(a, 'folktalk'); tourHint(a, 'folktalk');   // A validated greeting counts even after today's friendship bonus.
   const f = folkOf(a, def.id), d = dayKey(); if (f.talk === d) return; f.talk = d; folkAdd(a, def, 1, `คุยกับ${def.name}`); quest(a, 'folk');
 }
@@ -4363,8 +4365,10 @@ function folkLove(a, m) {
   const nm = def.name.replace(/\s*\(.*$/, ''), f = folkOf(a, def.id);
   if (op === 'end') {
     if (a.npcLove?.id !== def.id) return;
-    a.npcLove = null; joy(a, -10); markMe(a); send(a, folksView(a)); send(a, { t: 'folklove', op: 'end', fid: def.id });
-    return toast(a, `💔 เลิกกับ${nm}แล้ว · ยังเป็นเพื่อนกันได้นะ`, '💔');
+    const F = a.fam, wedOff = F?.id === def.id && FAM.married(a), back = FAM.vowed(a) && F.id === def.id && !a.ring; if (F?.id === def.id) { FAM.part(a, now()); wdAt = 0; }
+    a.sd = true; a.npcLove = null; joy(a, -10); markMe(a); send(a, folksView(a));   // save-ok (the player's own choice; children stay)
+    send(a, { t: 'folklove', op: 'end', fid: def.id });
+    return toast(a, wedOff ? `💔 หย่ากับ${nm}แล้ว${F.kids.length ? ' · ลูกอยู่กับคุณ' : ''} แต่งงานใหม่ได้หลังครบ 7 วัน` : `💔 เลิกกับ${nm}แล้ว · ${back ? 'ได้แหวนคืน' : 'ยังเป็นเพื่อนกันได้นะ'}`, '💔');
   }
   if (!folkNear(a, def)) return toast(a, `ต้องอยู่ใกล้${nm}ก่อน`, '💘', false);
   if (op === 'ask') {
@@ -4379,10 +4383,59 @@ function folkLove(a, m) {
   if (op === 'date') {
     if (a.npcLove?.id !== def.id) return;
     const d = dayKey(); if (a.npcLove.d === d) return toast(a, `วันนี้เดทกับ${nm}ไปแล้ว พรุ่งนี้ค่อยนัดใหม่นะ`, '💘', false);
-    a.npcLove.d = d; joy(a, 12); folkAdd(a, def, 2, `ไปเดทกับ${nm}`); markMe(a); send(a, folksView(a));
+    a.npcLove.d = d; FAM.dated(a); a.sd = true; joy(a, 12); folkAdd(a, def, 2, `ไปเดทกับ${nm}`); markMe(a); send(a, folksView(a));
     return send(a, { t: 'folklove', op: 'date', fid: def.id });
   }
 }
+// 💍 the family: ask, wed at the temple's arch, live together, children (rules in server/family.js)
+const folkNm = def => def.name.replace(/\s*\(.*$/, '');
+function famBody(id) {   // how they look at home: the same as in town
+  const def = FOLK_DEF[id]; if (!def) return 0; const n = npcs.find(x => x.fid === id), of = n ? (n.c && D.CAREERS[n.c] ? n.c : '') : (def.sts || []).map(x => ST[x]?.career).find(Boolean) || '';
+  return { id, n: folkNm(def), g: def.g, of, lk: n?.look ? NLOOK.vary(n.look, n.id + (n.name || ''), n.g, n.name) : NLOOK.vary({ ...def.look }, id + def.name, def.g, def.name) };
+}
+const famMe = a => { const id = a.fam?.id || a.npcLove?.id, F = FAM.view(a, id ? folkOf(a, id).p : 0, dayKey(), now()); if (F?.id && (FOLK_DEF[F.id]?.g || 'm') === (a.gender || 'm')) F.sm = 1; return F; };   // sm: two grooms / two brides → the ceremony picture without a couple in it
+const famShown = h => FAM.shown(h, now(), famBody);
+const famChanged = a => { a.sd = true; dirty = true; wdAt = 0; markMe(a); };
+function famOp(a, m) {
+  const op = m.op, F = a.fam, day = dayKey(), id = op === 'vow' ? String(m.fid || '') : F?.id, def = FOLK_DEF[id], nm = def && folkNm(def), out = x => send(a, { t: 'fam', op, fid: id, ...x });
+  if (op === 'vow') {
+    if (!def || !loveOk(def)) return; if (!folkNear(a, def)) return toast(a, `ต้องอยู่ใกล้${nm}ก่อน`, '💍', false);
+    const err = FAM.vow(a, id, folkOf(a, id).p, now()); if (err) return toast(a, err, '💍', false);
+    joy(a, 20); famChanged(a); feed(`💍 ${a.name} ขอ${nm}แต่งงานแล้ว! งานแต่งเร็วๆ นี้ที่วัด`); return out();
+  }
+  if (!inOwnHome(a) || !F) return toast(a, 'ต้องอยู่ที่บ้านของคุณก่อน', '🏡', false);
+  if (op === 'born') {
+    if (!FAM.basket(a, now())) return; const g = F.sx || 'f', n = String(m.n || '').replace(/\s+/g, ' ').trim().slice(0, 14);
+    if (n.length < 1) return toast(a, 'ตั้งชื่อลูกก่อนนะ', '👶', false); if (impersonates(n)) return toast(a, SF.badName(n) ? 'ชื่อนี้มีคำไม่สุภาพ ลองชื่ออื่นนะ' : 'ใช้ชื่อนี้ไม่ได้ ลองชื่ออื่นนะ', '👶', false);
+    if (!pay(a, FAM.P.baby)) return;
+    const B = famBody(id)?.lk || {}, L = a.look || {}, k = FAM.born(a, n, NLOOK.vary({ hair: pick([L.hair, B.hair].filter(Boolean)) || 'black', skin: pick([L.skin, B.skin].filter(Boolean)) || 'warm' }, n + lk(a) + F.kids.length, g));   // hair and skin from one parent each
+    joy(a, 30); famChanged(a); feed(g === 'f' ? `👶 ${a.name} กับ${nm} มีลูกสาวชื่อ ${n}` : `👶 ${a.name} กับ${nm} มีลูกชายชื่อ ${n}`); paperAdd(`👶 ${a.name} กับ${nm} มีลูกชื่อ ${n}`, [lk(a), 'npc:' + id]); return out({ n: k.n });
+  }
+  if (op === 'care' || op === 'wear') {
+    const i = m.i | 0, k = F.kids[i]; if (!k) return;
+    if (op === 'wear') { if (FAM.stage(k) < 2) return; k.of = k.of ? 0 : 1; return famChanged(a); }
+    const w = String(m.k || ''); if (!FAM.CARE.includes(w) || k.c[w] === day) return; if (w === 'milk' && !pay(a, FAM.P.milk)) return;
+    const up = FAM.care(k, w, day); joy(a, 5); famChanged(a); out({ i, k: w });
+    return up === 2 && toast(a, FAM.stage(k) === 1 ? `👶 ${k.n}คลานได้แล้ว!` : `👶 ${k.n}เดินได้แล้ว!`, '👶');
+  }
+  if (!FAM.married(a) || !def) return;
+  if (op === 'hug') { if (!FAM.once(a, 'hug', day)) return; joy(a, 10); famChanged(a); folkAdd(a, def, 1, `กอด${nm}`); return out(); }
+  if (op === 'help') {
+    const k = String(m.k || ''); if (!FAM.HELP.includes(k) || F.help === day) return;
+    let n = 0; if (k === 'garden') { for (const pl of Object.values(a.ycrops || {})) if (waterCrop(pl, now())) n++; if (!n) return toast(a, 'สวนไม่มีแปลงที่ต้องรดน้ำ', '🌱', false); }
+    if (k === 'meal') { const e = Math.min(eCap(a), a.energy + FAM.P.en) - a.energy; if (e <= 0) return toast(a, 'พลังงานเต็มอยู่ เอาไว้หิวก่อนนะ', '🍳', false); enLog(a, e, 'คู่ทำกับข้าวให้'); a.energy += e; n = e; }
+    if (k === 'lunch') addItem(a, 'fried_rice', 1);
+    FAM.once(a, 'help', day); famChanged(a); return toast(a, { meal: `${nm}ทำกับข้าวให้ พลังงาน +${n}`, garden: `${nm}รดน้ำให้แล้ว ${n} ช่อง`, lunch: `${nm}ห่อข้าวผัดให้ 1 กล่อง` }[k], { meal: '🍳', garden: '🌱', lunch: '🍱' }[k]);
+  }
+}
+function famWed(a) {   // 💒 the ceremony at the arch: the townsperson comes along
+  const err = FAM.canWed(a), def = FOLK_DEF[a.fam?.id]; if (err || !def) return toast(a, err || 'ต้องขอแต่งงานก่อน', '💒', false);
+  if (wed) return toast(a, 'ตอนนี้มีงานแต่งอีกคู่อยู่ ลองใหม่หลังจบนะ', '💒', false); if (!pay(a, FAM.P.wed)) return; const nm = folkNm(def);
+  FAM.wed(a, now()); if (!(a.outfits || []).includes('wedding')) a.outfits = [...(a.outfits || []), 'wedding']; a.outfit = 'wedding'; joy(a, 40); famChanged(a);
+  for (const o of online.values()) send(o, { t: 'fw', k: a.fam.ring === 'diamond' ? 'l' : 'm', n: `${a.name} 💞 ${nm}` });
+  paperAdd(`💍 ${a.name} กับ${nm} แต่งงานกันแล้ว`, [lk(a), 'npc:' + def.id]); feed(`💞 ${a.name} กับ${nm} แต่งงานกันแล้ว! ${D.RINGS[a.fam.ring]?.icon || '💍'}`); sendRoster(); return send(a, { t: 'fam', op: 'wed', fid: def.id });
+}
+setInterval(() => { for (const a of online.values()) if (a.ws && a.fam && !a.fam.told && FAM.basket(a, now())) { a.fam.told = 1; famChanged(a); toast(a, '👶 นกกระสามาส่งแล้ว! กลับบ้านไปรับลูกได้เลย', '👶'); } }, 60e3).unref?.();
 function folkGift(a, m) {
   const n0 = m.fid ? null : npcs.find(x => x.id === m.id), def = FOLK_DEF[m.fid || n0?.fid], id = String(m.item || ''), n = def && folkNear(a, def, n0?.id);
   if (!def) return;
@@ -4964,10 +5017,10 @@ function act(a, m) {
     }
     case 'wed.buy': {                        // 💍 a ring: one at a time, used up when a proposal is accepted
       const R = Object.hasOwn(D.RINGS, m.tier) && D.RINGS[m.tier]; if (!R) return;
-      if (a.ring) return toast(a, 'คุณมีแหวนอยู่แล้ว', '💍', false); if (a.spouse) return toast(a, 'คุณแต่งงานแล้ว', '💞', false);
+      if (a.ring) return toast(a, 'คุณมีแหวนอยู่แล้ว', '💍', false); if (a.spouse || a.fam?.id) return toast(a, 'คุณแต่งงานแล้ว', '💞', false);
       if (R.gems) { if ((a.gems || 0) < R.gems) return toast(a, `เพชรไม่พอ (ต้องใช้ 💎${R.gems})`, '💎', false); a.gems -= R.gems; } else if (!pay(a, R.price)) return;
       a.ring = m.tier; a.sd = true; markMe(a); send(a, wedView(a));
-      return toast(a, `ได้${R.icon}${R.name}แล้ว! เลือกเพื่อนสนิทแล้วกดขอแต่งงานได้เลย`, R.icon);
+      return toast(a, `ได้${R.icon}${R.name}แล้ว! ขอเพื่อนสนิท หรือแฟนที่เป็นชาวเมืองแต่งงานได้เลย`, R.icon);
     }
     case 'wed.propose': {
       if (!cd(a, 'wedask', 5000)) return;
@@ -5693,6 +5746,11 @@ function act(a, m) {
       setTimeout(() => { const s = EER.merit(hourNow(), a.name); if (s) toast(a, s, '🕯️', false); }, 1800);   // 🌙 at night the merit goes to... you
       return toast(a, `🙏 ไหว้พระขอพร${has ? 'ด้วยชุดธูปเทียนดอกไม้' : ` (ค่าธูปเทียน ${money(D.TEMPLEQ.pray)})`} · ได้รับพร ${mins} นาที${amu ? ' (ผ้ายันต์นำโชค 🧧 x2)' : ''}: รายได้ทุกอย่าง +5% ✨ ความสุขเพิ่ม`, '🙏');
     }
+    case 'wpray.wish': {                    // 👶 married to a townsperson: ask for a child (two real days)
+      const err = FAM.wish(a, now()); if (err) return toast(a, err, '👶', false);
+      joy(a, 8); famChanged(a); send(a, { t: 'tfx', kind: 'pray' }); return toast(a, '🙏 ขอพรแล้ว อีก 2 วันนกกระสาจะมาส่งที่บ้าน', '👶');
+    }
+    case 'wed.npc': return famWed(a);
     case 'wpray.alms': {                    // monks: the morning alms round through town
       if (!need(a, 'monk')) return;
       if (a.alms) return toast(a, 'กำลังบิณฑบาตอยู่ เดินตามลูกศรไปจุดต่อไป', '🙏', false);
@@ -7630,7 +7688,7 @@ function meView(a) {
     pose: a.pose, down: a.down, cast: a.cast ? { state: a.cast.state, x: a.cast.x, y: a.cast.y, fight: a.cast.state === 'fight' ? a.cast.fight : null } : null, enrolled: a.enrolled, classes: a.classes || 0,
     office: a.office ? { n: a.office.n || 0, strikes: a.office.strikes, day: a.office.day, late: a.office.late, hours: +(a.office.hours || 0).toFixed(2), closed: a.office.closed } : null,
     gender: a.gender, look: a.look, wardrobe: a.wardrobe, admin: isAdmin(a), mod: isMod(a) ? 1 : 0, god: isAdmin(a) ? (a.god || {}) : null,
-    brd: BR.view(a), seal: SEAL.mine(a, now(), isAdmin(a)), tour: tourSee(a), plk: a.plk || 0, ofg: a.ofg || '', bb: BB.view(a, dayKey()), bbLeft: 864e5 - (now() + 7 * 3600e3) % 864e5, fseed: FARM.freeLeft(a), alb: a.alb || {}, pph: a.pph || [], phKing: phKing(a) ? 1 : 0, run: !!a.run, hideSp: !!a.hideSp, married: !!a.spouse, spouseNear: spouseNear(a), rod: a.rod || 0, fishLv: fishLv(a), frec: a.fishRec || {}, fcol: a.fcol || [], rf: a.rf || null, lbc: a.lbc || {}, merit: a.merit || 0, aq: a.aq || [], aqSlots: aqSlots(a), pushN: (a.push || []).length, card: cardOn(a) ? { until: a.card.until, got: a.card.last === dayKey() ? 1 : 0 } : null, tp: !passOn() ? 0 : passTier(a) * (passPrem(a) ? 2 : 1) - passOf(a).f.length - (passPrem(a) ? passOf(a).g.length : 0), czNet: a.cz?.d === dayKey() ? a.cz.net : 0, dk: Math.round(drunkLv(a)), bar: inBar(a) ? barView() : null, tix: a.tix || 0, pyd: a.pyd || [], tg: TGD.view(a), ob: OB.view(a), nx: NX.view(a, dayKey(), nxAt), nb: a.nb ? NBM.view(a, dayKey(), dayKeyAt(a.nb.t0)) : null, lbn: a.lbn || [], lbnSeen: a.lbnSeen || 0, fishXp: a.xp?.fisher || 0, hideJob: !!a.hideJob, outfit: a.outfit || '', pets: a.pets || [], pet: a.pet || '', show: showOf(a), pnames: a.pnames || {}, leash: a.leash ? 1 : 0, leashOn: a.leashOn ? 1 : 0, leashPrice: PET_LEASH, frames: a.frames || [], frame: frameOf(a), rods: a.rods || [], rodEq: rodOf(a) ? (a.rods.includes(a.rodEq) ? a.rodEq : a.rods[0]) : '', outfits: a.outfits || [], fishdex: a.fishdex || {}, wearing: outfitOf(a),
+    fam: famMe(a), brd: BR.view(a), seal: SEAL.mine(a, now(), isAdmin(a)), tour: tourSee(a), plk: a.plk || 0, ofg: a.ofg || '', bb: BB.view(a, dayKey()), bbLeft: 864e5 - (now() + 7 * 3600e3) % 864e5, fseed: FARM.freeLeft(a), alb: a.alb || {}, pph: a.pph || [], phKing: phKing(a) ? 1 : 0, run: !!a.run, hideSp: !!a.hideSp, married: !!a.spouse, spouseNear: spouseNear(a), rod: a.rod || 0, fishLv: fishLv(a), frec: a.fishRec || {}, fcol: a.fcol || [], rf: a.rf || null, lbc: a.lbc || {}, merit: a.merit || 0, aq: a.aq || [], aqSlots: aqSlots(a), pushN: (a.push || []).length, card: cardOn(a) ? { until: a.card.until, got: a.card.last === dayKey() ? 1 : 0 } : null, tp: !passOn() ? 0 : passTier(a) * (passPrem(a) ? 2 : 1) - passOf(a).f.length - (passPrem(a) ? passOf(a).g.length : 0), czNet: a.cz?.d === dayKey() ? a.cz.net : 0, dk: Math.round(drunkLv(a)), bar: inBar(a) ? barView() : null, tix: a.tix || 0, pyd: a.pyd || [], tg: TGD.view(a), ob: OB.view(a), nx: NX.view(a, dayKey(), nxAt), nb: a.nb ? NBM.view(a, dayKey(), dayKeyAt(a.nb.t0)) : null, lbn: a.lbn || [], lbnSeen: a.lbnSeen || 0, fishXp: a.xp?.fisher || 0, hideJob: !!a.hideJob, outfit: a.outfit || '', pets: a.pets || [], pet: a.pet || '', show: showOf(a), pnames: a.pnames || {}, leash: a.leash ? 1 : 0, leashOn: a.leashOn ? 1 : 0, leashPrice: PET_LEASH, frames: a.frames || [], frame: frameOf(a), rods: a.rods || [], rodEq: rodOf(a) ? (a.rods.includes(a.rodEq) ? a.rodEq : a.rods[0]) : '', outfits: a.outfits || [], fishdex: a.fishdex || {}, wearing: outfitOf(a),
     created: a.created || 0, licExp: a.licExp || {}, desk: a.desk ?? -1, study: a.school ? +(a.school.p || 0).toFixed(3) : 0,
     mis: misView(a), misNext: a.misNext || 0, rival: a.rival ? { x: a.rival.x, y: a.rival.y, name: a.rival.name, until: a.rival.until, lv: a.rival.lv } : null, rb: a.rb ? 1 : 0,
     aucS: a.aucS === dayKey() ? 1 : 0, aucP: WAUC.todayProfit(a, dayKey()), aucCap: WAUC.DAY_CAP, auc: a.auc ? { stage: a.auc.stage, name: a.auc.name, icon: a.auc.icon, items: a.auc.items, cond: a.auc.cond, lo: a.auc.lo, hi: a.auc.hi, safe: WAUC.safe(a.auc.lo, a.auc.hi), until: a.auc.until, my: a.auc.my, bots: [...a.auc.bots.map(b => ({ name: b.name, style: b.style, sent: !!b.sent })), ...(hallOf(a.auc) ? [...aucHall.ppl].filter(n => n !== a.name).map(n => ({ name: n, style: '👤 ผู้เล่นจริง', sent: !!aucHall.bids[n], pl: 1 })) : [])], secret: a.auc.secret || 0, pend: a.auc.pend || 0, paid: a.auc.paid || 0, took: a.auc.took || 0, real: a.auc.stage === 'done' ? a.auc.real : null, result: a.auc.result || null, win: a.auc.win || null, net: a.auc.net ?? null } : null, aucNext: a.aucNext || 0,
@@ -7676,7 +7734,7 @@ function worldView() {
     t: 'wd', statues: plazaStatues, now: t, toff: D.TIME_OFF, dayMs: D.DAY_MS, ann: announceText, fest: festView(), on: [...online.values()].filter(o => !hidden(o) && !isAdmin(o)).length, mk: marketView(),   // on: real people only (AI players and admins never count · user-set 12 Dec)
     stock: Object.fromEntries(Object.entries(stock).map(([k, v]) => [k, Math.floor(v)])),
     beds: beds.map(p => p ? [p.name, p.id, p.dz.length ? bedSym(p) : [], Math.floor(p.health), p.dz.length, p.npc ? 1 : 0, p.down ? 1 : 0, p.docFee ? [p.docFee.by, p.docFee.fee] : 0] : 0),
-    houses: houses.map((h, i) => [h ? h.name : '', h ? comfort(h) : 0, h ? furnOf(h).filter(k => !h.fpos?.[k] || h.fpos[k][0]).slice(0, 600) : [], h ? h.houseSale || 0 : 0, h ? h.houseRent || 0 : 0, tenants[i] ? tenants[i].name : '', tenants[i] ? tenants[i].rent.until : 0, h ? h.fpos || {} : {}, h ? h.hlv || 0 : 0, h ? h.yz || [] : [], h ? h.ycrops || {} : {}, h?.hown ? HU.lvOf(h, D.HOME_LV) : -1, h?.hown ? h.hown.tier : 0, h ? h.id : 0, h ? h.hdeco || {} : {}, h ? aqShown(h) : []]),
+    houses: houses.map((h, i) => [h ? h.name : '', h ? comfort(h) : 0, h ? furnOf(h).filter(k => !h.fpos?.[k] || h.fpos[k][0]).slice(0, 600) : [], h ? h.houseSale || 0 : 0, h ? h.houseRent || 0 : 0, tenants[i] ? tenants[i].name : '', tenants[i] ? tenants[i].rent.until : 0, h ? h.fpos || {} : {}, h ? h.hlv || 0 : 0, h ? h.yz || [] : [], h ? h.ycrops || {} : {}, h?.hown ? HU.lvOf(h, D.HOME_LV) : -1, h?.hown ? h.hown.tier : 0, h ? h.id : 0, h ? h.hdeco || {} : {}, h ? aqShown(h) : [], h ? famShown(h) : 0]),
     chairs: chairs.map(c => c ? c.name : ''),
     condo: condoUnits.map(o => o ? [o.name, o.condo?.style || 'min', o.condo?.no || ''] : 0),
     ev: event ? { id: event.id, text: event.text, until: event.until } : null, lb, lbf: lbfCache, lbc: lbcCache, sk: stockView(), fo: fishOrders, hot: hotItems(), stalls: [...stalls.values()].filter(s => s.items.length > 0).map(s => ({ l: String(s.id), n: s.name, sign: s.sign, th: s.theme || 'classic', x: +s.x.toFixed(1), y: +s.y.toFixed(1), c: s.items.length })),
@@ -8376,6 +8434,7 @@ function onMessage0(ws, raw) {
     case 'folklove': return folkLove(a, m);
     case 'folkdo': return folkDo(a, m);
     case 'folktalk': return folkTalkDesk(a, m);
+    case 'fam': return famOp(a, m);
     case 'story': return storyAdv(a, m);
     case 'ms': return msAct(a, m);
     case 'tg': { if (m.op === 'skip' && TGD.skip(a, now())) { markMe(a); toast(a, 'ปิดคู่มือเมืองแล้ว', '📘'); } return; }

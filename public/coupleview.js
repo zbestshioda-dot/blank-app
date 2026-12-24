@@ -47,7 +47,8 @@ function wedHtml(st, phone) {
       <div class="cpRd"><div class="ln"><s style="width:${((i + (b ? Math.min(1, (lp - a) / (b - a)) : 0)) / Math.max(1, T.length - 1) * 100).toFixed(1)}%"></s>${T.map(([n, t], k) => `<i class="${lp >= n ? 'ok' : ''}" style="left:${k / Math.max(1, T.length - 1) * 100}%"><small>${esc(t)}</small></i>`).join('')}</div><p><b>${lp.toLocaleString('en-US')} 💗</b> ${b ? `อีก ${b - lp} ถึงขั้นถัดไป` : 'ขั้นสูงสุดแล้ว'}</p></div>
       <div class="fkHd"><span><b>วันนี้ทำด้วยกัน</b></span></div><div class="cpDs"><div class="cpDo ${S.today >= W.loveDay ? 'ok' : ''}"><u></u><span><b>อยู่ใกล้กัน</b><small>${S.near ? 'ตอนนี้อยู่ใกล้กัน ได้ 💗 ทุก 2 นาที และทำงานได้เงิน +10%' : 'ยืนห่างกันไม่เกิน 6 ช่อง ได้ 💗 ทุก 2 นาที ทำงานได้เงิน +10%'}</small>${cpBar(S.today, W.loveDay)}</span></div>${familyDayHtml(S)}</div>
       ${familyBookHtml(S)}`;
-  } else if (q?.me) {   // the bride or groom of the wedding above: nothing else to do but be at the arch
+  } else if (me.fam?.id) h += fmWedCard(st, phone);   // 💍 a townsperson: family.js
+  else if (q?.me) {   // the bride or groom of the wedding above: nothing else to do but be at the arch
     if (!q.began && phone) h += `<div class="stGo"><div class="fkBt"><button class="primary" data-m="${svJ({ fn: 'guide', key: 'wedding' })}">พาไปซุ้มแต่งงาน</button></div></div>`;
   } else {
     const best = W.list.find(x => !x.sp), s1 = best && best.v >= W.need, s2 = !!W.ring, step = (n, ok, on, t, s, x = '') => `<div class="cpS ${ok ? 'ok' : on ? 'on' : ''}"><u>${ok ? '' : n}</u><span><b>${t}</b><small>${s}</small>${x}</span></div>`;
@@ -57,7 +58,7 @@ function wedHtml(st, phone) {
         ${step(3, 0, s1 && s2, 'ขอแต่งงานที่ซุ้มในวัด', 'ทั้งคู่ต้องออนไลน์ แล้วมาที่ซุ้มภายใน 15 นาที', phone ? `<div class="fkBt"><button class="${s1 && s2 ? 'primary' : ''}" data-m="${svJ({ fn: 'guide', key: 'wedding' })}">พาไปซุ้มแต่งงาน</button></div>` : '')}</div>`;
     if (!phone && !W.ring) h += `<div class="fkHd"><span><b>เลือกแหวน</b></span></div><div class="cpRg">${Object.entries(W.rings).map(([k, r]) => `<div class="k-${k}">${cpRing(k, 72)}<b>${esc(r.name)}</b><small>${k === 'diamond' ? 'ชื่อคู่เรืองแสงระดับตำนาน พลุชุดใหญ่ตอนแต่ง' : k === 'gold' ? 'ชื่อคู่สีทอง' : 'แหวนคู่เรียบหรู'}</small><button class="primary" data-m="${svJ({ t: 'act', st, a: 'buy', tier: k })}">${r.gems ? `💎${r.gems}` : money(r.price)}</button></div>`).join('')}</div>`;
   }
-  if (!S && !q?.me) h += cpFriends(W, phone ? '' : st);
+  if (!S && !q?.me && !me.fam?.id) h += cpFriends(W, phone ? '' : st);
   if (phone) h += cpTop(W, S);
   if (S) h += cpFriends(W, '') + `<button class="cpDv" data-m="${svJ({ fn: 'fkPop', k: 'cpDiv' })}">หย่า</button>`;
   return `<h2>${name}</h2><div class="fk n5">${fkName(name)}${h}</div>`;

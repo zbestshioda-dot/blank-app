@@ -210,6 +210,7 @@ function handle(m) {
     case 'ghostride': busRide(m); break;
     case 'moment': msShow({ title: m.title, side: 1, lines: m.lines }); FX.play('chime'); break;   // ☔🌌 server/moments.js
     case 'folklove': loveScene(m); break;
+    case 'fam': fmMsg(m); break;   // 💍 family.js
     case 'ms': MSV = m; msHud(); if (panel?.kind === 'ms' || panel?.kind === 'lbook') refreshPanel(true); break;
     case 'mscut': case 'msplay': msShow(m); break;   // 🎬 a story scene (public/storyscene.js, shapes: server/storyscene.js)
     case 'proj': PROJ = m; if (panel?.kind === 'proj') refreshPanel(true); break;

@@ -7715,3 +7715,15 @@ html body.farm #mClock#mClock #cSea#cSea{position:absolute;display:block;left:-1
 html body.nlt:not(.farm) #hud #topRight #mClock#mClock>#cSea#cSea{position:absolute!important;display:block;left:-17px;top:50%;margin:-14px 0 0!important;width:28px;height:28px;background:url(assets/season/icons.webp?v=1) 0 0/400% 100% no-repeat;pointer-events:auto;z-index:2;filter:drop-shadow(0 1px 1px rgba(40,20,5,.6))}
 html body.nlt:not(.farm) #hud #topRight #mClock#mClock{position:relative!important}
 .plE.sea{background-image:url(assets/season/icons.webp?v=1);background-size:400% 100%}
+/* 💍 Family (public/family.js; user ask 24 Dec): the checklist before a proposal, the children's rows, the basket and the name */
+.fmQ{display:grid;gap:0;padding:3px 13px;border-radius:15px;background:var(--paper);box-shadow:0 0 0 1.5px var(--line)}.fmQ>div{display:flex;align-items:center;gap:11px;padding:9px 0}.fmQ>div+div{border-top:1.5px dashed var(--line)}
+.fmQ u{flex:none;box-sizing:border-box;width:24px;height:24px;border-radius:50%;border:2px solid #b98a3e;background:#fffdf7;text-decoration:none}.fmQ .ok u{border-color:#3f7d3a;background:#3f7d3a}.fmQ .ok u:after{content:"";display:block;width:6px;height:11px;margin:1px 0 0 6px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(42deg)}
+.fmQ span{flex:1;min-width:0;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 10px}.fmQ b{font-size:15px;line-height:1.4}.fmQ small{font-size:13.5px;line-height:1.5;color:var(--ink2)}
+.fmK{display:flex;align-items:center;gap:13px;padding:10px 13px 11px 10px;border-radius:17px;background:var(--paper);box-shadow:0 0 0 1.5px var(--line),0 3px 0 #d9c090}.fmK+.fmK{margin-top:10px}.fmK>canvas,.fmK>img{flex:none;width:56px;height:56px;object-fit:contain}
+.fmK span:last-child{flex:1;min-width:0}.fmK b{display:block;font-size:16px;line-height:1.35}.fmK small{display:block;font-size:13.5px;line-height:1.45;color:var(--ink2)}.fmK i{display:flex;gap:6px;margin-top:6px;font-style:normal}
+.fmK em{padding:2px 10px;border-radius:11px;font-style:normal;font-size:13px;line-height:1.5;color:#6b4a1f;box-shadow:inset 0 0 0 1.5px #c9a86a}.fmK em.ok{color:#fff;background:#3f7d3a;box-shadow:none}
+.fmB{display:flex;flex-direction:column;align-items:center;padding:22px 20px 14px;background:linear-gradient(#ffe9c4,#f6d59b)}.fmB img{width:168px;height:auto;image-rendering:pixelated}.fmB p{margin:14px 0 0!important;padding:7px 15px;border-radius:3px;background:#fffdf7;box-shadow:0 0 0 1.5px #b98a3e;font-size:15px;line-height:1.5;color:#47290f;transform:rotate(-1.2deg)}
+.fmV{height:216px;background:center 60%/cover}.fmB b{margin-top:10px;font-size:23px;line-height:1.3;color:#b5315f}.fmB b.m{color:#2a639c}
+.fmN{margin:0 14px 16px}html body #panel#panel#panel#panel .fk .fmN input{box-sizing:border-box;width:100%;height:50px;margin:0;padding:0 15px;border:0;border-radius:15px;background:#fffdf7;box-shadow:inset 0 0 0 2px #b98a3e;color:var(--ink);font-size:17px}
+html body #panel#panel#panel#panel .fk.fm .fkBt{margin:0 14px}
+/* end of the family block */
