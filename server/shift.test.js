@@ -33,6 +33,12 @@ for (let i = 0; i < 40; i++) {   // 📷💰⚱️ the fourth set
   for (const [id, c] of P('merchant')) { const v = c.full - c.m.reduce((t, x) => t + (S.OFF[x[0]] || 0), 0), fake = c.m.some(x => x[0] === 'peel'); assert.strictEqual(c.a, fake ? 'fake' : String(v)); assert(v > 0 && c.op.length === 3 && new Set(c.op).size === 3 && c.op.includes(v) && c.op.every(o => o > 0), JSON.stringify(c)); assert(new Set(c.m.map(x => x[1] + ':' + x[2])).size === c.m.length && c.m.every(x => x[1] < 4 && (c.two || !x[2]))); assert(id > 199 || !c.two); assert(v === c.full || c.op.includes(c.full)); }
   for (const [id, c] of P('undertaker')) { assert.strictEqual(c.a === 'light', c.k === 'ggrump'); assert(c.a === 'light' || S.GIFT.includes(c.a) && S.GHOST.includes(c.k)); assert(id > 99 || c.k !== 'ggrump' && !c.w); assert(!c.vip || c.k !== 'ggrump'); }
 }
+for (let i = 0; i < 40; i++) {   // 📦💼🎸 the fifth set
+  const P = k => Object.entries(S.plan(k, [1, 12, 30][i % 3], 0, D.RECIPES, rng(i * 19 + 7)).L);
+  for (const [id, c] of P('courier')) { assert.strictEqual(c.k, c.a); assert(id % 100 >= S.VAN ? c.k === 'van' : S.PARCEL.includes(c.k)); assert(!c.vip || c.k !== 'van'); assert(id > 99 || !['pbowl', 'pvase'].includes(c.k)); }
+  for (const [id, c] of P('office')) { assert.strictEqual(c.k === 'slack', id % 100 % 3 === 2, 'the page counts on every third one'); assert(c.k === 'slack' ? c.a === 'slack' && !c.vip : /^[0-3]{3,6}$/.test(c.a)); }
+  for (const [id, c] of P('beggar')) assert(S.TUNE.includes(c.a) && (id > 199 || !c.w));
+}
 { const q = S.open('teacher', 1, 0, D.RECIPES, 0, rng(1)); q.combo = 4; S.slip(q, -1); assert(q.combo === 0 && !Object.keys(q.dirty).length, 'disturbing a pupil only ends the row'); }
 // points: a right answer, a row of five, a slip, an impossible one
 const now = 1e6, s = S.open('police', 1, 0, D.RECIPES, now, rng(3)); for (const c of Object.values(s.L)) delete c.vip;

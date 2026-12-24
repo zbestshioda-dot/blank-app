@@ -1,11 +1,11 @@
 'use strict';
 // 🕒 a work shift (24 Dec): three minutes at your own workplace, the customers come to you. Design: docs/design/shift.md
 // Rules only (plain functions): who comes and what is right, points, grade, pay, helpers bought once, records. server/index.js does the sending, toasts and saving.
-const CAR = { police: 'police', chef: 'chef', mech: 'mechanic', doctor: 'doctor', cashier: 'cashier', bartender: 'bartender', teacher: 'teacher', detective: 'detective', rider: 'rider', rancher: 'rancher', photographer: 'photographer', merchant: 'merchant', undertaker: 'undertaker' }, KIND = Object.fromEntries(Object.entries(CAR).map(([k, c]) => [c, k]));
+const CAR = { police: 'police', chef: 'chef', mech: 'mechanic', doctor: 'doctor', cashier: 'cashier', bartender: 'bartender', teacher: 'teacher', detective: 'detective', rider: 'rider', rancher: 'rancher', photographer: 'photographer', merchant: 'merchant', undertaker: 'undertaker', courier: 'courier', office: 'office', beggar: 'beggar' }, KIND = Object.fromEntries(Object.entries(CAR).map(([k, c]) => [c, k]));
 const MS = 180e3, RUSH = 30e3, RUSH_X = 1.5, CD = 15, ENERGY = 10;          // the last 30 seconds count one and a half
 const PAY = { S: 1200, A: 1000, B: 850, C: 700 }, MUL = { doctor: 1.2, bartender: 1.1 };    // a full shift at Lv.1: never less a minute than the walking missions (shift.test.js tells)
-const CUT = { S: 1.3, A: 1, B: .65, C: .3 }, PAR = { police: 640, chef: 640, mech: 430, doctor: 820, cashier: 300, bartender: 420, teacher: 1350, detective: 280, rider: 210, rancher: 500, photographer: 320, merchant: 400, undertaker: 640 };   // points for an A: between a first try and a usual player (tools/shift_bot.js, 24 Dec: slow 434 556 332 563, ok 850 723 521 1081)
-const PACE = { police: 1700, chef: 2600, mech: 2600, doctor: 2200, cashier: 2200, bartender: 2600, teacher: 1000, detective: 4000, rider: 2600, rancher: 1700, photographer: 3000, merchant: 2600, undertaker: 1900 };        // nobody finishes customers faster than this, on average
+const CUT = { S: 1.3, A: 1, B: .65, C: .3 }, PAR = { police: 640, chef: 640, mech: 430, doctor: 820, cashier: 300, bartender: 420, teacher: 1350, detective: 280, rider: 210, rancher: 500, photographer: 320, merchant: 400, undertaker: 640, courier: 1200, office: 1200, beggar: 850 };   // points for an A: between a first try and a usual player (tools/shift_bot.js, 24 Dec: slow 434 556 332 563, ok 850 723 521 1081)
+const PACE = { police: 1700, chef: 2600, mech: 2600, doctor: 2200, cashier: 2200, bartender: 2600, teacher: 1000, detective: 4000, rider: 2600, rancher: 1700, photographer: 3000, merchant: 2600, undertaker: 1900, courier: 1600, office: 1500, beggar: 1500 };        // nobody finishes customers faster than this, on average
 const PH = [[0, 36, 80, 130], [0, 28, 66, 110], [0, 20, 48, 85]];           // when each of the four steps begins (s): sooner with a higher job level
 const tier = lv => lv >= 25 ? 2 : lv >= 10 ? 1 : 0;
 // helpers: bought in order, once, for good. 1 = patient customers, 2 = a better tool, 3 = a hint
@@ -105,18 +105,27 @@ function merchant(r, ph, q, X) {
 const GIFT = ['incense', 'garland', 'reddrink', 'rice'], GHOST = ['gshy', 'ghungry', 'gchild'];
 const undertaker = (r, ph, q) => { const mad = ph && q % 100 % (ph > 1 ? 5 : 7) === 3; return { s: 'u' + q, g: 'm', k: mad ? 'ggrump' : pick(r, GHOST), w: ph > 1 && r() < .6 ? 1 : 0, a: mad ? 'light' : pick(r, GIFT) }; };
 
+// 📦 the van: parcels for the belt; the last nine of each step are the thanks for a van packed full (VAN on = page only takes them then)
+const PARCEL = ['pbox', 'pwide', 'ptall', 'pgift', 'price', 'pcrate', 'pbowl', 'proll', 'pcool', 'pvase', 'pell'], VAN = 90;   // (from the 6th on: one kind more with every step)
+const courier = (r, ph, q, X) => { if (q % 100 >= VAN) return { s: 'v' + q, g: 'm', k: 'van', sev: 3, a: 'van' }; const k = X.last = pick(r, PARCEL.slice(0, [6, 8, 10, 11][ph]).filter(p => p !== X.last)); return { s: 'k' + q, g: 'm', k, a: k }; };
+// 💼 the office: a job = keys in a row (0–3); every third one is a rest in secret
+const office = (r, ph, q) => q % 100 % 3 === 2 ? { s: 'o' + q, g: 'm', k: 'slack', sev: 3, a: 'slack' } : { s: 'o' + q, g: 'm', k: 'work', a: Array.from({ length: rint(r, [3, 3, 4, 5][ph], [3, 4, 5, 6][ph]) }, () => rint(r, 0, 3)).join('') };
+// 🎸 the pavement: somebody walks by and has a tune in mind; w = 1: only in words
+const TUNE = ['gtr', 'khaen', 'drums', 'flute'];
+const beggar = (r, ph, q) => ({ s: 'w' + q, g: r() < .5 ? 'm' : 'f', w: ph > 1 && r() < .65 ? 1 : 0, a: pick(r, TUNE.slice(0, ph ? 4 : 3)) });
+
 // everyone who may come; id = step * 100 + place. MANY for each of the four steps: nobody's hands may be so quick that the queue runs dry (24 Dec: 26 were too few, the x1.5 rush stood empty)
-const MANY = k => k === 'teacher' ? 99 : 60;   // (a last step is 95 s at most; PACE tells how quick anyone can be)
+const MANY = k => ['teacher', 'courier', 'office', 'beggar'].includes(k) ? 99 : 60;   // (a last step is 95 s at most; PACE tells how quick anyone can be)
 function plan(k, lv, up, RECIPES, r = Math.random) {
   const T = tier(lv), X = { at: PH[T], up };
   if (k === 'police') { X.today = [rint(r, 13, 24), rint(r, 2, 8)]; X.want = { s: 'wanted' + rint(r, 1, 999), g: r() < .5 ? 'm' : 'f' }; }
   if (k === 'chef') X.menu = menu(r, RECIPES);
   if (k === 'rancher') X.pens = shuffle(r, HERD);
-  const make = { police, chef, mech, doctor, cashier, bartender, teacher, detective, rider, rancher, photographer, merchant, undertaker }[k], L = {};
+  const make = { police, chef, mech, doctor, cashier, bartender, teacher, detective, rider, rancher, photographer, merchant, undertaker, courier, office, beggar }[k], L = {};
   for (let ph = 0; ph < 4; ph++) for (let i = 0; i < MANY(k); i++) L[ph * 100 + i] = make(r, ph, ph * 100 + i, X);
-  delete X.ask; delete X.last; let v = rint(r, 1, 2) * 100 + rint(r, 1, 3); while (['nap', 'toy', 'wolf', 'ggrump'].includes(L[v].k)) v++; L[v].vip = 1;   // ⭐ somebody the town knows: counts double
-  X.pat = { police: [18, 16, 14, 12], chef: [34, 32, 29, 26], mech: [32, 30, 28, 25], doctor: [27, 23, 20, 17], cashier: [32, 30, 28, 24], bartender: [34, 32, 30, 27], teacher: [18, 17, 16, 14], detective: [46, 44, 44, 40], rider: [26, 24, 22, 20], rancher: [40, 36, 33, 30], photographer: [28, 26, 25, 23], merchant: [34, 32, 32, 29], undertaker: [34, 31, 28, 25] }[k].map(s => Math.round(s * (1 - T * .08) * (up > 0 ? 1.25 : 1) * 10) / 10);   // seconds until someone walks off
-  X.n = { police: [1, 1, 1, 1], chef: [2, 3, 3, 3], mech: [1, 2, 2, 2], doctor: [2, 3, 3, 3], cashier: [1, 1, 1, 1], bartender: [2, 3, 3, 3], teacher: [1, 2, 3, 3], detective: [1, 1, 1, 1], rider: [1, 1, 1, 1], rancher: [3, 4, 5, 6], photographer: [1, 1, 1, 1], merchant: [1, 1, 1, 1], undertaker: [2, 3, 3, 4] }[k];   // how many at a time
+  delete X.ask; delete X.last; let v = rint(r, 1, 2) * 100 + rint(r, 1, 3); while (['nap', 'toy', 'wolf', 'ggrump', 'slack'].includes(L[v].k)) v++; L[v].vip = 1;   // ⭐ somebody the town knows: counts double
+  X.pat = { police: [18, 16, 14, 12], chef: [34, 32, 29, 26], mech: [32, 30, 28, 25], doctor: [27, 23, 20, 17], cashier: [32, 30, 28, 24], bartender: [34, 32, 30, 27], teacher: [18, 17, 16, 14], detective: [46, 44, 44, 40], rider: [26, 24, 22, 20], rancher: [40, 36, 33, 30], photographer: [28, 26, 25, 23], merchant: [34, 32, 32, 29], undertaker: [34, 31, 28, 25], courier: [34, 32, 30, 27], office: [16, 16, 16, 15], beggar: [15, 14, 13, 12] }[k].map(s => Math.round(s * (1 - T * .08) * (up > 0 ? 1.25 : 1) * 10) / 10);   // seconds until someone walks off
+  X.n = { police: [1, 1, 1, 1], chef: [2, 3, 3, 3], mech: [1, 2, 2, 2], doctor: [2, 3, 3, 3], cashier: [1, 1, 1, 1], bartender: [2, 3, 3, 3], teacher: [1, 2, 3, 3], detective: [1, 1, 1, 1], rider: [1, 1, 1, 1], rancher: [3, 4, 5, 6], photographer: [1, 1, 1, 1], merchant: [1, 1, 1, 1], undertaker: [2, 3, 3, 4], courier: [3, 3, 3, 3], office: [1, 1, 1, 1], beggar: [2, 3, 4, 5] }[k];   // how many at a time
   return { X, L };
 }
 const open = (k, lv, up, R, t, r) => ({ k, t0: t, ...plan(k, lv, up, R, r), score: 0, combo: 0, best: 0, n: 0, miss: 0, used: {}, dirty: {} });
@@ -150,4 +159,4 @@ const top = (L, k, wk, n = 5) => L.filter(a => a.shift?.wk?.w === wk && a.shift.
 const upPrice = (rec, k, n) => n === (rec?.up?.[k] || 0) ? UP[n] || 0 : 0;   // n = the helper the player tapped: a second tap on the same one never buys the next
 const rules = () => ({ car: CAR, ms: MS, rush: RUSH, rx: RUSH_X, cd: CD, energy: ENERGY, pay: PAY, mul: MUL, cut: CUT, par: PAR, up: UP });   // what the page needs to know
 
-module.exports = { CAR, KIND, MS, CD, ENERGY, PAY, MUL, PAR, CUT, UP, PACE, tier, menu, plan, open, done, slip, lost, grade, result, record, top, upPrice, rules, ILLEGAL, LEGAL, MANY, GOODS, WEIGH, CASH, GLASS, MIX, TOYS, ASK, EVID, FOOD, HOUSE, HERD, PROP, OLD, OFF, GIFT, GHOST };
+module.exports = { CAR, KIND, MS, CD, ENERGY, PAY, MUL, PAR, CUT, UP, PACE, tier, menu, plan, open, done, slip, lost, grade, result, record, top, upPrice, rules, ILLEGAL, LEGAL, MANY, GOODS, WEIGH, CASH, GLASS, MIX, TOYS, ASK, EVID, FOOD, HOUSE, HERD, PROP, OLD, OFF, GIFT, GHOST, PARCEL, VAN, TUNE };

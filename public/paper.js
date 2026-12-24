@@ -27,7 +27,7 @@ function paperPanel() {
   const date = new Date(p.d + 'T12:00:00Z').toLocaleDateString(window.LT_LANG === 'en' ? 'en-GB' : 'th-TH', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
   const d = e ? e.next - e.litre : 0, sec = (c, t, h) => `<section class="${c}"><h4>${t}</h4>${h}</section>`, go = (t, m) => `<button class="npB sm" data-m="${esc(JSON.stringify(m))}">${t}</button>`;
   const pod = i => p.rich[i] ? `<li class="r${i + 1}">${npDoll(p.rich[i][2])}<span class="npSt">${i + 1}</span><b data-raw>${esc(p.rich[i][0])}</b><i>${money(p.rich[i][1])}</i></li>` : '';
-  return `<div class="npPage"><header class="npHead"><span class="npFree"><b>ฟรี</b>ทุกเช้า</span><img class="npLogo" src="assets/login/logo.webp?v=6" alt="Lifetown"><p>หนังสือพิมพ์ของชาวเมือง</p></header>
+  return `<div class="npPage"><header class="npHead"><span class="npFree"><b>ฟรี</b>ทุกเช้า</span><img class="npLogo" src="assets/login/logo.webp?v=7" alt="Lifetown"><p>หนังสือพิมพ์ของชาวเมือง</p></header>
     <div class="npStrip"><b>${date}</b>${e ? `<span>น้ำมันลิตรละ ${e.litre.toFixed(2)} LC${Math.abs(d) < .05 ? '' : `<u class="${d > 0 ? 'up' : 'dn'}">${d > 0 ? 'พรุ่งนี้ขึ้น' : 'พรุ่งนี้ลง'} ${Math.abs(d).toFixed(2)}</u>`}</span><span>${e.mood === 'boom' ? 'เศรษฐกิจคึกคัก' : e.mood === 'slow' ? 'เศรษฐกิจซบเซา ภาษีลดครึ่ง' : 'เศรษฐกิจปกติ'}</span>` : ''}</div>
     ${gold[0] ? npAd(gold[0]) : ''}
     <div class="npCols"><div class="npMain"><article class="npLead"><h3 class="${n > 48 ? 's4' : n > 30 ? 's3' : n > 18 ? 's2' : 's1'}">${npNames(head, who)}</h3>${deck ? `<p class="npDeck">${deck}</p>` : ''}

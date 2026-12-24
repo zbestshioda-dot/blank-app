@@ -1,8 +1,8 @@
 'use strict';
 /* 🕒 a work shift (24 Dec, user pick): three minutes at your own workplace, the customers come to you. This file = the window before it, the clock, the stage and the end card;
-   what each job does is its own file: shiftpolice.js, shiftchef.js, shiftmech.js, shiftdoctor.js, shiftcashier.js, shiftbartender.js, shiftteacher.js, and five that are games of their own (`own`: no queue, they bring in who comes themselves): shiftdetective.js, shiftrider.js, shiftrancher.js, shiftphotographer.js, shiftundertaker.js, (SFTK; shiftmerchant.js has a queue). Who comes, points and pay: server/shift.js. Design: docs/design/shift.md
+   what each job does is its own file: shiftpolice.js, shiftchef.js, shiftmech.js, shiftdoctor.js, shiftcashier.js, shiftbartender.js, shiftteacher.js, and eight that are games of their own (`own`: no queue, they bring in who comes themselves): shiftdetective.js, shiftrider.js, shiftrancher.js, shiftphotographer.js, shiftundertaker.js, shiftcourier.js, shiftoffice.js, shiftbeggar.js (SFTK; shiftmerchant.js has a queue). Who comes, points and pay: server/shift.js. Design: docs/design/shift.md
    (part of game.js: the server puts this file back at its `//#part shift.js` line, inside game.js's wrapper) Pictures: tools/cut_shift.py → SFT_V. Look = the "🕒 Work shift" block at the end of style.css */
-const SFT_V = 4, SFTK = {}, SFT = { cur: null, lob: null, at: null, im: {}, top: {} };
+const SFT_V = 5, SFTK = {}, SFT = { cur: null, lob: null, at: null, im: {}, top: {} };
 const sftKind = car => Object.keys(G.wsh?.car || {}).find(k => G.wsh.car[k] === car && SFTK[k]) || '', sftUrl = f => `assets/shift/${f}.webp?v=${SFT_V}`, sftNow = () => performance.now();
 const sftImg = f => SFT.im[f] || (SFT.im[f] = Object.assign(new Image(), { src: sftUrl(f) }));
 const sftLoad = k => Promise.all([SFT.at || fetch(`assets/shift/shift.json?v=${SFT_V}`).then(r => r.json()).then(j => { SFT.at = j; }), ...['ui', k, k + '_bg'].map(f => sftImg(f).decode().catch(() => { }))]);
@@ -75,7 +75,7 @@ function sftStart(m) {
 function sftFit(g) {
   const w = g.st.clientWidth, h = g.st.clientHeight, z = Math.min(3, Math.max(1, devicePixelRatio || 1)), K = g.K, S = K.all ? w / 400 : Math.max(w / 400, h / 300);   // (all = the whole width is always seen; a taller stage shows more sky or more grass)
   g.z = S; g.w = w; g.h = h;
-  const H = h / S; g.vx = (400 - w / S) / 2; const lo = Math.min(300, K.y1 + Math.max(0, H - K.h) * .7); g.vy = K.all ? K.all(H) : Math.max(0, Math.min(300 - H, lo - H)); g.H = H; g.c.width = Math.round(w * z); g.c.height = Math.round(h * z); g.g.setTransform(S * z, 0, 0, S * z, -g.vx * S * z, -g.vy * S * z); g.g.imageSmoothingQuality = 'high';
+  const H = h / S; SFT.vx = g.vx = (400 - w / S) / 2; const lo = Math.min(300, K.y1 + Math.max(0, H - K.h) * .7); g.vy = K.all ? K.all(H) : Math.max(0, Math.min(300 - H, lo - H)); g.H = H; g.c.width = Math.round(w * z); g.c.height = Math.round(h * z); g.g.setTransform(S * z, 0, 0, S * z, -g.vx * S * z, -g.vy * S * z); g.g.imageSmoothingQuality = 'high';
   const d = g.dk.parentNode, dw = g.dk.clientWidth, dh = g.dk.clientHeight; g.dk.style.setProperty('--e', Math.max(9, Math.min(24, Math.min(dw / K.em[0], dh / K.em[1]))) + 'px'); d.style.setProperty('--b', Math.max(11.5, Math.min(17, w / 30)) + 'px'); for (const c of g.q) sftBub(g, c);
 }
 const sftBub = (g, c) => { if (!c.el) return; const at = c.by ?? g.K.bub, x = Math.max(4, Math.min(g.w - c.el.offsetWidth - 4, (c.sx - g.vx) * g.z - c.el.offsetWidth / 2)); c.el.style.left = x + 'px'; c.el.style.bottom = Math.max(4, g.h - (at - g.vy) * g.z) + 'px'; };
@@ -118,7 +118,7 @@ function sftEnter(g, i, id) {
   const c = g.all[id] = { ...g.L[id], i: id, slot: i, sx: g.K.slots[i], st: 'in', t: 0, h: 3 }; if (!c.s) return; c.p = sftWho(g, c); c.pat = c.left = g.X.pat[Math.floor(id / 100)] * (g.K.patOf?.(c) || 1); c.from = g.K.from?.(g, c) ?? (c.sx < 200 ? -50 : 450); c.x = c.from; g.slot[i] = c; g.q.push(c); g.n++; g.K.enter?.(g, c);
 }
 // a job with a flow of its own: the next one on the server's list (null = none left)
-function sftNext(g, ph = g.ph) { const id = ph * 100 + g.idx[ph]; if (!g.L[id]) return null; g.idx[ph]++; g.n++; const c = g.all[id] = { ...g.L[id], i: id, x: 200, sx: 200, st: 'wait', t: 0 }; c.pat = c.left = g.X.pat[ph]; return c; }
+function sftNext(g, ph = g.ph, own) { const id = own ?? ph * 100 + g.idx[ph]; if (!g.L[id]) return null; if (own == null) g.idx[ph]++; g.n++; const c = g.all[id] = { ...g.L[id], i: id, x: 200, sx: 200, st: 'wait', t: 0 }; c.pat = c.left = g.X.pat[ph]; return c; }
 const sftGone = (g, c, why, y) => { send({ t: 'sh', op: 'lost', i: c.i }); g.combo = 0; sftHud(g); FX.play('fail'); sftPop(g, c.x, y ?? 90, why, '#ffb3a6', 17); };
 function sftArrive(g, c) {
   if (!g.K.bubble || g.over) return; const say = g.K.bubble(g, c); if (say === null) return void g.K.arrive?.(g, c);   // (nothing over the head: the player has to notice)
@@ -136,6 +136,14 @@ const sftMark = (x, a, b) => { const y = b + Math.sin(sftNow() / 180) * 2; x.beg
 const sftTall = (g, x, bg) => { x.drawImage(bg, 0, 0, 400, 300); if (g.vy + g.H > 300) { x.save(); x.translate(0, 599.5); x.scale(1, -1); x.drawImage(bg, 0, bg.naturalHeight * .5, bg.naturalWidth, bg.naturalHeight * .5, 0, 150, 400, 150); x.restore(); } };
 const sftLead = (g, el, f) => { el.addEventListener('pointerdown', e => { e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch { } g.drag = e.pointerId; f(e, 1); }); el.addEventListener('pointermove', e => { if (g.drag === e.pointerId || el === g.c && e.pointerType === 'mouse') f(e); }); for (const n of ['pointerup', 'pointercancel']) el.addEventListener(n, () => { g.drag = null; }); };
 const sftXY = (g, e) => { const r = g.c.getBoundingClientRect(); return [(e.clientX - r.left) / g.z + g.vx, (e.clientY - r.top) / g.z + g.vy]; };
+
+// what somebody wants, over the head: words or a picture. X = the middle, Y = the foot of the bubble, ax = where its tail points
+const sftSay = (x, ax, y, words, pic, vip) => {
+  const s = words ? (window.tr ? tr(words) : words) : ''; x.font = `700 14px ${WG_F}`; const W = s ? x.measureText(s).width + 22 : 42, H = s ? 27 : 40, v = Math.max(0, SFT.vx || 0), X = Math.max(v + W / 2 + 4, Math.min(396 - v - W / 2, ax)), Y = Math.max(H + 6, y);
+  x.fillStyle = '#fff6e0'; x.strokeStyle = '#3a2412'; x.lineWidth = 2.2; x.beginPath(); x.roundRect(X - W / 2, Y - H, W, H, 10); x.fill(); x.stroke(); x.beginPath(); x.moveTo(ax - 5, Y - 1); x.lineTo(ax + 5, Y - 1); x.lineTo(ax, Y + 6); x.fill();
+  if (s) { x.fillStyle = '#3a2412'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(s, X, Y - H / 2 + 1); } else { const a = SFT.at[pic], k = 32 / Math.max(a[3], a[4]); sftDraw(x, pic, X, Y - (H - a[4] * k) / 2, a[3] * k); }
+  if (vip) sftDraw(x, 'star', X + W / 2 - 2, Y - H + 9, 18);
+};
 
 function sftAsk(g) {
   if (g.over || $('#sftBox .sftAsk')) return; const e = document.createElement('div'); e.className = 'sftAsk'; e.innerHTML = '<div><b>เลิกกะตอนนี้?</b><p>ได้ค่าแรงเท่าที่ทำไปแล้ว</p><button data-v="0">ทำต่อ</button><button data-v="1">เลิกกะ</button></div>';

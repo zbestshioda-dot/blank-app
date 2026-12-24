@@ -14,4 +14,5 @@ q().focus(); for (const v of ['1', '12', '125', '12', '']) { type(v); price++; C
 C.POP.x = () => `<input id="q" value="old"><p>${price}</p>`; delete C.panel.q; C.draw(); q().focus(); q().value = 'my words'; q().selectionStart = 2; price++; C.draw();
 assert.strictEqual(q().value, 'my words'); assert.strictEqual(q().selectionStart, 2); assert.strictEqual(doc.activeElement, q());
 doc.activeElement = null; price++; C.draw(); assert.strictEqual(q().value, 'my words'); assert.strictEqual(doc.activeElement, null, 'nobody was typing: no keyboard pops up');
+assert(pop._h.includes('animation:none'), 'a redraw must not slide in again (24 Dec: the window shook while typing)'); C.panel.pop = { k: 'y' }; C.POP.y = () => 'other'; C.draw(); assert(!pop._h.includes('animation:none'), 'another window does');
 console.log('ok pop-up inputs');

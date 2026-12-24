@@ -22,6 +22,9 @@ NAMES = {
     'photographer': 'pcat pup pdown pball bouquet gradcap cake phat duck pbell instant album',
     'merchant': 'mwatch mvase mbowl mring mradio mlamp meleph mcam crack rust peel tape',
     'undertaker': 'candle1 candle0 incense garland gshy ghungry gchild ggrump reddrink rice coffin bcat',
+    'courier': 'pbox pwide ptall pcrate proll price pvase pbowl pell pcool pgift pfrag',
+    'office': 'mug mugx tel telx doc folder pile chart cat chips mirror zmask',
+    'beggar': 'gtr khaen drums flute hat0 hat1 hat2 hat3 pup0 pup1 brolly gcoin',
 }
 RUN = {'rancher'}   # rows of running frames: one frame for the whole row, so that nothing jumps
 os.makedirs(O, exist_ok=True)
@@ -49,6 +52,8 @@ for k, names in NAMES.items():
     pics = [cut(c, b) for c, b in zip(cell, box)]; sh = Image.new('RGBA', (4 * (C + 4), sum(max(p.height for p in pics[r * 4:r * 4 + 4]) + 4 for r in range(3)))); y = 0
     for r in range(3):
         row = pics[r * 4:r * 4 + 4]
+        if k == 'office' and r == 0:   # the steam over the coffee came out pink
+            q = np.asarray(row[0]).astype(float).copy(); m = (q[..., 2] > q[..., 1] + 12); q[m, :3] = q[m, :3].max(-1, keepdims=True); row[0] = Image.fromarray(q.astype(np.uint8), 'RGBA')
         for c, p in enumerate(row): sh.paste(p, (c * (C + 4), y)); at[names.split()[r * 4 + c]] = [k, c * (C + 4), y, p.width, p.height]
         y += max(p.height for p in row) + 4
     sh.save(f'{O}/{k}.webp', quality=86, alpha_quality=92, method=6); print(k, sh.size, os.path.getsize(f'{O}/{k}.webp') // 1024, 'KB')

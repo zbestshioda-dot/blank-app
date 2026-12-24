@@ -96,7 +96,7 @@ function nsStart(s, st) {   // the picture is there: things that belong to the s
   const add = html => st.insertAdjacentHTML('beforeend', html);
   if (s.fx === 'wake') { add('<i class="lid t"></i><i class="lid d"></i>'); [350, 1550, 2750, 3950].forEach(ms => nsLater(() => FX.play('beep'), ms)); }
   if (s.fx === 'bus') { add('<i class="flash"></i>'); FX.play('bang'); }
-  if (s.fx === 'town') { add(`<img class="lg" src="assets/login/logo.webp" alt="Lifetown">` + nsN(12, i => `<i class="pet" style="left:${(i * 41) % 100}%;--i:${i}"></i>`)); if (G) nsLater(() => FX.play('chime'), 900); }
+  if (s.fx === 'town') { add(`<img class="lg" src="assets/login/logo.webp?v=7" alt="Lifetown">` + nsN(12, i => `<i class="pet" style="left:${(i * 41) % 100}%;--i:${i}"></i>`)); if (G) nsLater(() => FX.play('chime'), 900); }
   if (s.fx === 'bag') nsLater(() => FX.play('coin', true), 500);
   if (s.fx === 'fog') [0, 200, 600, 1500].forEach(ms => nsLater(() => { const g = st.querySelector('.fogMe')?.getContext('2d'); if (g && chImg) { g.clearRect(0, 0, 170, 252); drawCharTo(g, nsMe(), 85, 264, 2.5, 'front', 0); } }, ms));   // you, behind the steam: the maker's mirror shows the same, sharp
   if (s.fx === 'gate') nsLater(() => FX.play('pray'), 400);

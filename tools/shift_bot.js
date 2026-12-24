@@ -70,6 +70,20 @@ module.exports = async page => {
         const c = L.filter(c => c.lt > .5 && c.k !== 'ggrump')[0]; if (c) { K.aim(g, c.x, c.y - 24); await wait(bot.think * (c.w ? .85 : .6)); if (c.st !== 'wait') return; const o = oops() ? '[data-o]:not([data-o="' + c.a + '"])' : `[data-o="${c.a}"]`; K.aim(g, c.x, c.y - 24); await wait(120); return tap(q(o)); }
         const P = [[70, 210], [200, 200], [330, 210], [330, 265], [200, 265], [70, 265]]; g.bi = ((g.bi ?? -1) + 1) % 6; K.aim(g, ...P[g.bi]); return wait(230 + bot.think * .13);
       },
+      async courier() {   // a careful packer looks for the best place, a careless one takes any
+        const K = g.K; if (g.away || !g.belt.length) return wait(80); const B = K.best(g); if (!B) return tap(q('[data-v]')); await wait(bot.think * .55); if (g.away) return; let p = K.best(g); if (!p) return; if (oops() || oops()) p = { ...p, c: g.belt[Math.random() * g.belt.length | 0], r: 0, x: Math.random() * 4 | 0, w: 1 };
+        if (g.se !== p.c) await tap(q(`[data-i="${p.c.i}"]`)); for (let n = 0; n < p.r; n++) await tap(q('[data-r]')); g.hx = p.x + p.w / 2; await wait(bot.tap); K.drop(g); return wait(bot.tap * .4);
+      },
+      async office() {   // rests when nobody is about, lets go a moment after the warning
+        const K = g.K, c = g.sel, b = g.bs; if (performance.now() < g.lock) return wait(100); if (g.tel) { await wait(bot.think * .5); return K.pick(g); }
+        if (g.sk && !b && (!c || c.left > c.pat * .45)) { await wait(bot.tap); K.hold(g, 1); while (g.sl && !g.bs && __lt.sft === g && !g.over) await new Promise(r => setTimeout(r, 40)); await new Promise(r => setTimeout(r, g.bs ? bot.think * .28 + (oops() ? 900 : 0) : 0)); return K.hold(g, 0); }
+        if (!c) return wait(60); if (!c.at) await wait(bot.think * .45); if (g.sel !== c) return; const n = oops() && oops() ? (+c.sq[c.at] + 1) % 4 : c.sq[c.at]; return tap(q(`[data-n="${n}"]`));
+      },
+      async beggar() {   // plays what most of them want, on the beat as well as it can
+        const K = g.K, T = performance.now(); if (g.rain && !g.umb) { await wait(bot.think * .6); return tap(q('[data-u]')); } if (g.dog && g.dog.st !== 'off' && Math.abs(g.dog.x - 200) < 150) { await wait(bot.think * .5); return K.shoo(g); }
+        if (!g.ws.some(c => c.st === 'hear')) { const n = {}; for (const c of g.ws) if (c.st === 'wait' && (200 - c.x) * c.d > -110) n[c.a] = (n[c.a] || 0) + 1; const k = Object.keys(n).sort((a, b) => n[b] - n[a])[0]; if (k && k !== g.cur) { await wait(bot.think * .6); return tap(q(`[data-n="${k}"]`)); } }
+        const B = 820, at = B - (T - g.t0) % B; await new Promise(r => setTimeout(r, Math.max(0, at + (Math.random() - .5) * bot.tap * 1.3))); await tap(q('[data-b]')); 
+      },
     }[k];
     (async () => { while (__lt.sft === g && !g.over) { if (!g.on) { await wait(100); continue; } await play(); } })();
   }, { k, bot });

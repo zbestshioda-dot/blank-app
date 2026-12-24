@@ -281,6 +281,14 @@ window.FX = (() => {
     page() { noise(0.2, { freq: 1800, sweep: 4200, q: 0.6, vol: 0.06 }); noise(0.07, { filter: 'highpass', freq: 5000, vol: 0.03, at: 0.16 }); },   // 📖 paper page turning
     book() { noise(0.35, { freq: 700, sweep: 2600, q: 0.5, vol: 0.06, at: 0.3 }); tone(95, 0.16, { type: 'triangle', vol: 0.14, at: 0.95 }); noise(0.06, { freq: 300, vol: 0.08, at: 0.95 }); },   // 📖 leather cover swings open and lands
     // 🎆 fireworks: the whistle going up, the thump with its crackle, the last ten seconds of the year (ranat, one step up each second)
+    // 🎸 one beat of a street tune: arg = [which instrument, which note]
+    strum([k, n] = ['gtr', 0]) {
+      const f = [262, 330, 392, 440, 392, 330, 294, 349][n % 8];
+      if (k === 'gtr') [1, 1.25, 1.5].forEach((m, i) => tone(f * m, .5, { type: 'triangle', vol: .1, at: i * .022, attack: .003 }));
+      else if (k === 'khaen') [.5, 1, 1.5].forEach(m => tone(f * m, .42, { type: 'sawtooth', vol: .026, attack: .05 }));
+      else if (k === 'drums') { tone(n % 2 ? 190 : 120, .2, { vol: .3, slide: n % 2 ? 120 : 62, attack: .002 }); noise(.05, { freq: n % 2 ? 1500 : 700, vol: .12 }); }
+      else tone(f * 2, .55, { vol: .1, attack: .06, slide: f * 2.02 });
+    },
     fwup() { tone(620, 0.42, { type: 'sine', vol: 0.03, slide: 1650, attack: 0.08 }); noise(0.4, { freq: 2200, sweep: 5200, q: 2.5, vol: 0.03, attack: 0.08 }); },
     fwboom(big = 1) { noise(0.5, { filter: 'lowpass', freq: 850, sweep: 110, vol: 0.17 * big }); tone(92, 0.36, { type: 'sine', vol: 0.16 * big, slide: 40 }); for (let i = 0; i < 5; i++) noise(0.03, { freq: 4800 + Math.random() * 2600, q: 3, vol: 0.03 * big, at: 0.24 + i * 0.05 + Math.random() * 0.04 }); },
     fwtick(left = 1) { ranat(T(12 - left), 0, left > 3 ? .7 : 1); },

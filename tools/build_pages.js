@@ -22,7 +22,7 @@ const page = (key, { title, desc, h1, lead, pic, body }) => `<!doctype html>
 <meta property="og:title" content="${title}">
 <meta property="og:description" content="${desc}">
 <meta property="og:url" content="${SITE}${key}.html">
-<meta property="og:image" content="${SITE}og.jpg?v=2">
+<meta property="og:image" content="${SITE}og.jpg?v=3">
 <link rel="canonical" href="${SITE}${key}.html">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/ui/icon192.png?v=6">
 <link rel="stylesheet" href="assets/fonts.css?v=4">

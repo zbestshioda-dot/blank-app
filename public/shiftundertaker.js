@@ -49,12 +49,6 @@ SFTK.undertaker = {
     const m = g.first && g.n < 6, z = g.gh.find(c => c.st === 'wait' && c.li); sftTip(!m ? '' : z?.k === 'ggrump' ? '<b>ส่องไฟค้างไว้</b>ที่ผีดื้อจนมันไป' : z ? 'เขาอยากได้อะไร <b>แตะของชิ้นนั้น</b>ข้างล่าง' : g.ca.some(q => !q.on) && g.used ? 'เทียนดับ ส่องไฟที่เทียนเพื่อจุดใหม่' : '<b>ลากไฟฉาย</b>ส่องหาผี');
   },
   back: sftTall,
-  say(x, c, y, T) {   // what it wants, over its head
-    const w = c.w && c.k !== 'ggrump', s = w ? (window.tr ? tr(UT_G[c.a][1]) : UT_G[c.a][1]) : ''; x.font = `700 14px ${WG_F}`; const W = w ? x.measureText(s).width + 22 : 42, H = w ? 27 : 40, X = Math.max(W / 2 + 4, Math.min(396 - W / 2, c.x)), Y = Math.max(H + 6, y);
-    x.fillStyle = '#fff6e0'; x.strokeStyle = '#3a2412'; x.lineWidth = 2.2; x.beginPath(); x.roundRect(X - W / 2, Y - H, W, H, 10); x.fill(); x.stroke(); x.beginPath(); x.moveTo(c.x - 5, Y - 1); x.lineTo(c.x + 5, Y - 1); x.lineTo(c.x, Y + 6); x.fill();
-    if (w) { x.fillStyle = '#3a2412'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(s, X, Y - H / 2 + 1); } else { const a = SFT.at[c.a], k = 32 / Math.max(a[3], a[4]); sftDraw(x, c.a, X, Y - (H - a[4] * k) / 2, a[3] * k); }
-    if (c.vip) sftDraw(x, 'star', X + W / 2 - 2, Y - H + 9, 18);
-  },
   ghost(x, c, T, al) { const w = UT_W[c.k], b = Math.sin(T / 420 + c.i) * 3, n = c.no && T - c.no < 420 ? Math.sin((T - c.no) / 32) * 4 : 0; x.globalAlpha = al; sftDraw(x, c.k, c.x + n + (c.hold && c.li === 2 ? Math.sin(T / 24) * 2 : 0), c.y + b, w * (c.k === 'ghungry' ? .8 : 1)); x.globalAlpha = 1; },
   draw(g, x) {
     const T = sftNow(), H = g.H || 300, D = g.li, R = this.R(g), im = utPic('chedi');
@@ -70,7 +64,7 @@ SFTK.undertaker = {
     for (const q of g.ca) { if (!q.on && q.v > 0) { x.strokeStyle = '#ffcf3f'; x.lineWidth = 4; x.beginPath(); x.arc(q.x, q.y - 14, 20, -1.57, -1.57 + q.v / .7 * 6.28); x.stroke(); } }
     for (const c of g.gh) {
       const top = c.y - UT_W[c.k] * { gshy: 1.12, ghungry: 1.85, gchild: 1.08, ggrump: 1.3 }[c.k] - 5; if (c.st === 'bye') { const q = c.t / 1.1; x.globalAlpha = 1 - q; sftDraw(x, c.a === 'light' ? 'flame' : c.a, c.x, c.y - 18, 26); x.globalAlpha = 1; continue; } if (c.st !== 'wait') continue;
-      if (!c.li) this.ghost(x, c, T, (g.up > 2 ? .34 : .09) * c.a0); if (c.lt > .5 && c.k !== 'ggrump') this.say(x, c, top, T); if (c.k === 'ggrump' && c.hold > 0) { x.strokeStyle = '#0008'; x.lineWidth = 8; x.beginPath(); x.arc(c.x, c.y - 34, 42, 0, 7); x.stroke(); x.strokeStyle = '#ffcf3f'; x.lineWidth = 5; x.beginPath(); x.arc(c.x, c.y - 34, 42, -1.57, -1.57 + c.hold / 1.6 * 6.28); x.stroke(); }
+      if (!c.li) this.ghost(x, c, T, (g.up > 2 ? .34 : .09) * c.a0); if (c.lt > .5 && c.k !== 'ggrump') sftSay(x, c.x, top, c.w && UT_G[c.a][1], c.a, c.vip); if (c.k === 'ggrump' && c.hold > 0) { x.strokeStyle = '#0008'; x.lineWidth = 8; x.beginPath(); x.arc(c.x, c.y - 34, 42, 0, 7); x.stroke(); x.strokeStyle = '#ffcf3f'; x.lineWidth = 5; x.beginPath(); x.arc(c.x, c.y - 34, 42, -1.57, -1.57 + c.hold / 1.6 * 6.28); x.stroke(); }
       if (c.left < c.pat * .3 && Math.floor(T / 260) % 2) wgTxt(x, '!', c.x + (c.lt > .5 ? 30 : 0), c.lt > .5 ? c.y - 30 : top, 24, '#ffb3a6');
     }
     for (const f of g.fly) { const q = Math.min(1, (T - f.t) / 330), a = f.x + (f.c.x - f.x) * q, b = f.y + (f.c.y - 20 - f.y) * q - Math.sin(q * Math.PI) * 40; sftDraw(x, f.k, a, b, 30); }
