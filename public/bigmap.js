@@ -54,7 +54,7 @@ $('#mapScroll').addEventListener('wheel', e => { e.preventDefault(); const r = $
 // 🖼️ real pictures in place of symbols: a place = a square window of w tiles on the town's own picture (in the season's colours), a person = their face
 function mapPic(A, cx, cy, w) {
   if (!mapArt(A.id)) return ''; const x = clamp(cx - A.x - w / 2, 0, A.w - w), y = clamp(cy - A.y - w / 2, 0, A.h - w), k = A.id !== 'toxic' && SEA.k;
-  return `background-image:url(assets/maps/${A.id}${k ? '_' + k : ''}.webp?v=94${k ? 's' + SEA_V : ''});background-size:${A.w / w * 100}% ${A.h / w * 100}%;background-position:${x / (A.w - w) * 100}% ${y / (A.h - w) * 100}%`;
+  return `background-image:url(assets/maps/${A.id}${k ? '_' + k : ''}.webp?v=95${k ? 's' + SEA_V : ''});background-size:${A.w / w * 100}% ${A.h / w * 100}%;background-position:${x / (A.w - w) * 100}% ${y / (A.h - w) * 100}%`;
 }
 const mapLk = p => ({ g: p.g, lk: p.look || p.lk || {}, of: p.of || '' });
 const mapFaceHtml = p => { const f = picOf(p.name); return f ? `<img src="assets/folk/${f}_h.webp?v=${FK_V}" alt="" draggable="false">` : pplFace(mapLk(p), p.name); };

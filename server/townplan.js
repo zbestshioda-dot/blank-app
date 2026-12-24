@@ -216,7 +216,10 @@ function apply(ctx) {
   // ---------------------------------------------------------------- the west road's two ends (user 25 Dec, tools/cut_dec25.py): the way into the toxic forest · a tunnel shut by fallen stones, for later
   for (let i = TREES.length - 1; i >= 0; i--) if (TREES[i][0] === 0 && (TREES[i][1] > 27 && TREES[i][1] < 36 || TREES[i][1] > 44 && TREES[i][1] < 55)) TREES.splice(i, 1);
   lay(0, 31, 1, 32, '='); lay(0, 29, 1, 31, 'o'); lay(2, 30, 2, 31, 'o'); lay(0, 46, 1, 49, 'o'); lay(2, 47, 2, 49, 'o');
-  P('o_tunnel', .9, 50.15, { sc: .8, sy: 47, w: 0 }); P('o_signboard', 1.5, 52.4, { w: 1, txt: 'ปิด|ปรับปรุง', ty: 1.18 });
+  P('o_tunnel', .9, 50.15, { sc: .8, sy: 47, w: 0 });
+  // trees and bushes grown over the edges of both cave mouths, so the rock runs into the cliff (user 25 Dec); at the tunnel they also hide the barrier, the cone and the sign in its picture
+  for (const [k, x, y] of [['tree', .4, 29.5], ['tree_oak', 1.8, 29.9], ['tree_twin', 2.7, 31.2], ['bush2', 2.75, 31.55], ['tree', .4, 35.5], ['bush', 1.5, 34.9],
+    ['tree', .4, 46.5], ['tree_oak', 1.8, 46.9], ['tree_twin', 2.6, 49.2], ['bush', 2.7, 49.6], ['bush2', 2.1, 50.1], ['tree', .4, 51.6], ['tree_oak', 1.6, 52], ['bush', 2.3, 51.3], ['tree', .5, 54]]) P(k, x, y, { w: 0 });
   // the lighthouse pier: a ferry with its hooded boatman (user 25 Dec: the way to another island one day; he says nothing yet)
   P('d_ferry0', 104.7, 64.8, { w: 0 });
   // a closed tile must show why: the row in front of the pines kept 'T' (a tree) after its trees were gone, an unseen wall (bug 25 Dec)
