@@ -102,7 +102,7 @@ const fkStepP = s => { const st = s.state === 'on' && s.step; return st && st.k 
 const fkRead = s => s.n || s.si ? B('อ่านย้อนหลัง', { fn: 'storyRead', o: s.o }, 'flat') : '';
 function fkTale(s) {
   return `<div class="fkTale ${fkTone(s)}"><div class="fkCv"${s.bg ? ` style="background-image:url(${fkMs(s.bg)})"` : ''}><small>${esc(s.tone)}</small><b>${esc(s.name)}</b></div>
-    <div class="fkDo"><div class="fkCh">${fkPips(s.n, s.total, s.state !== 'done')}<small>${fkChap(s)}</small></div><p>${esc(storyHint(s))}</p>${fkStepP(s)}${s.state === 'on' ? fkClock(s.step) : ''}<div class="fkBt">${fkStepB(s)}${fkRead(s)}</div></div></div>`;
+    <div class="fkDo"><div class="fkCp">${fkPips(s.n, s.total, s.state !== 'done')}<small>${fkChap(s)}</small></div><p>${esc(storyHint(s))}</p>${fkStepP(s)}${s.state === 'on' ? fkClock(s.step) : ''}<div class="fkBt">${fkStepB(s)}${fkRead(s)}</div></div></div>`;
 }
 // ------------------------------------------------------------------ tab 2: the shelf
 const FK_SEC = [['go', 'อ่านค้างไว้'], ['new', 'เรื่องใหม่'], ['wait', 'พรุ่งนี้'], ['lock', 'รอสนิทขึ้น'], ['done', 'อ่านจบแล้ว']], fkSec = s => s.state === 'on' ? s.n || s.si ? 'go' : 'new' : s.state === 'locked' ? 'lock' : s.state;

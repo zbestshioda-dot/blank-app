@@ -83,7 +83,7 @@ function record(rec, s, g, wk) {
   a.wk = { ...a.wk, [k]: Math.max(a.wk[k] || 0, s.score) }; return { rec: a, best: s.score > was, was };
 }
 const top = (L, k, wk, n = 5) => L.filter(a => a.shift?.wk?.w === wk && a.shift.wk[k] > 0).sort((x, y) => y.shift.wk[k] - x.shift.wk[k]).slice(0, n).map(a => [a.name, a.shift.wk[k], grade(k, a.shift.wk[k])]);
-const upPrice = (rec, k) => UP[rec?.up?.[k] || 0] || 0;
+const upPrice = (rec, k, n) => n === (rec?.up?.[k] || 0) ? UP[n] || 0 : 0;   // n = the helper the player tapped: a second tap on the same one never buys the next
 const rules = () => ({ car: CAR, ms: MS, rush: RUSH, rx: RUSH_X, cd: CD, energy: ENERGY, pay: PAY, mul: MUL, cut: CUT, par: PAR, up: UP });   // what the page needs to know
 
 module.exports = { CAR, KIND, MS, CD, ENERGY, PAY, MUL, PAR, CUT, UP, PACE, tier, menu, plan, open, done, slip, lost, grade, result, record, top, upPrice, rules, ILLEGAL, LEGAL };
