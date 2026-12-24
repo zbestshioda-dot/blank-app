@@ -19,7 +19,7 @@ function shamanStep(dt) {
   s.f = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : (dy > 0 ? 0 : 2);   // 0 down, 1 right, 2 up, 3 left
 }
 // 🎫 the lottery seller: walks the cobbles of the square, calls out now and then; stand by her to buy a ticket
-const LTS_NPC = { id: 'lotto', of: 'lotto', g: 'm', lk: { hs: 'f_bun', hair: '#3a2a24', skin: 'light' } };
+const LTS_NPC = { id: 'lotto', of: 'lotto', g: 'm', lk: { hs: 'wavy', hair: '#3a2a24', skin: 'warm' } };
 const LTS = { x: 46.4, y: 28.9, i: 1, wait: 0, f: 0, walk: 0, say: '', st: 0, next: 3, near: 0,
   path: [[46.4, 28.9], [53.6, 28.9], [53.6, 34.8], [46.4, 34.8]] };   // round the fountain in the town square (its jet would hide her closer in)
 const LTS_CALL = ['ลอตเตอรี่จ้า งวดนี้เลขสวย!', 'เลขเด็ดมาแล้วจ้า~', 'ซื้อสักใบไหมจ๊ะ ลุ้นรวยกัน', 'ใบละนิดเดียว ฝันใหญ่ได้เลย', 'หวยเมืองออกเร็ว ๆ นี้นะ!'];

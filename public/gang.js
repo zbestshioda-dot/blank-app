@@ -212,7 +212,7 @@ function renderPanel(p) {
       return `<h2>👻 ${esc(g.name)}</h2><div class="sub">"${esc(g.ask)}"</div><div class="jobbox">ต้องการ: ${it.icon || '🎁'} <b>${esc(it.name || g.item)}</b> (มี ${me.inv[g.item] || 0}) · ได้ ${money(pay)}${me.career === 'brahmin' ? ' · ความดี +5' : ''}</div>
         ${B(`🕯️ มอบให้ผี`, { t: 'ghostgive', id: g.id }, 'primary big', !has)}${has ? '' : `<div class="sub">ยังไม่มีของชิ้นนี้ · 🛒 หาที่: ${itemWhere(g.item)}</div>`}`;
     }
-    case 'shamanjoin': return `<h2>🧿 หมอผีสายดำ</h2><div class="sub">"ฮึ... ความดีเจ้าติดลบถึงก้นบึ้งแล้ว ข้าเห็นแววเจ้า มาเป็นศิษย์ข้าไหม?"</div><div class="jobbox"><b>อาชีพลับ: หมอผี</b><div class="sub">${G.careers.shaman.desc}</div>${B('🧿 ยอมเป็นศิษย์', { t: 'shamanjoin' }, 'primary big', me.jobWait > 0)}</div>${me.career !== 'none' ? `<div class="sub">สมัคร = ลาออกจากงาน${G.careers[me.career]?.name || ''}</div>` : ''}`;
+    case 'shamanjoin': return `<h2>🧿 หมอผีสายดำ</h2><img src="${tcSrc('shaman', 'h')}" alt="" draggable="false" style="display:block;height:min(190px,28dvh);margin:0 auto -4px"><div class="sub">"ฮึ... ความดีเจ้าติดลบถึงก้นบึ้งแล้ว ข้าเห็นแววเจ้า มาเป็นศิษย์ข้าไหม?"</div><div class="jobbox"><b>อาชีพลับ: หมอผี</b><div class="sub">${G.careers.shaman.desc}</div>${B('🧿 ยอมเป็นศิษย์', { t: 'shamanjoin' }, 'primary big', me.jobWait > 0)}</div>${me.career !== 'none' ? `<div class="sub">สมัคร = ลาออกจากงาน${G.careers[me.career]?.name || ''}</div>` : ''}`;
     case 'wpray': {
       const bl = (me.bless || 0) > Date.now() + clockOff ? `<div class="jobbox ok">✨ ได้รับพรอยู่ เหลืออีก ${Math.ceil((me.bless - Date.now() - clockOff) / 60000)} นาที · รายได้ทุกอย่าง +5%</div>` : '';
       const h = hourNow(), A = me.alms;

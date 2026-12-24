@@ -1,10 +1,11 @@
 # 🎨 prompt รูป: ใบหน้าชาวเมืองที่ยังไม่มีรูป (11 คน)
 
+**ใส่ในเกมครบ 11 คนแล้ว 24 ธ.ค.** · คนใส่ฮู้ดโชว์เป็นเงาดำจนกว่าเนื้อเรื่องจะเฉลย (กฎ `hooded_` ท้าย style.css) (รูปต้นฉบับ `tools/sheets/portraits/portrait_*.jpg`, ชื่อในเกมอยู่ใน `PICS` ของ `public/dialogbox.js`)
+
 ตรวจจากโค้ด 24 ธ.ค.: ชาวเมือง 57 คนมีรูปครึ่งตัวแล้ว เหลือ 11 คนนี้ที่ตอนนี้โชว์เป็นตัวพิกเซล · 1 กล่อง = 1 รูป = 1 คน 4 อารมณ์ (ปกติ ยิ้ม ตกใจ ดุ) · ลายเส้นแบบพี่ฟ้ากับคุณเมย์ · ตัดด้วย `python3 tools/green_tachie.py <รูป> <โฟลเดอร์>/<id> <id> 1 2 3 4` แล้ว `tools/build_tachie.py`
 ก็อปทั้งกล่อง แนบรูปที่บอกทุกครั้ง (อยู่ใน `tools/sheets/portraits/`) · บันทึกตามชื่อไฟล์แล้วส่งในแชท หรืออัปเข้าโฟลเดอร์เดียวกัน
 **เช็กก่อนส่ง:** คนเดียวกันทั้ง 4 ช่อง หัวเท่ากัน · หัวกับไหล่ไม่โดนตัด · พื้นเขียวสดล้วน · ไม่มีตัวหนังสือ
 **ไม่ต้องวาด:** ผู้โดยสารรถเมล์สาย 99 (มีแล้ว) · คนไข้ ผู้ต้องสงสัย และผี (สุ่มหน้าใหม่ทุกครั้ง)
-**ตอนใส่รูปในเกม:** `g` ของ `WORKERS` ใน server/index.js มาจากลำดับในรายการ (คุณเก่ง ดาบชัย จ่าต้น เป็นหญิง · น้องฝนเป็นชาย) ให้ตั้งตรงกับรูปไปด้วย
 
 ## 1. 👩‍⚕️ พยาบาลแก้ว
 คนแรกที่ผู้เล่นใหม่เจอตอนฟื้นในโรงพยาบาล · ไฟล์ `portrait_nurse_kaew` · แนบ `tools/sheets/portraits/ref_style.png`
@@ -169,4 +170,19 @@ bottom left = startled, eyes wide, looking to the side, the lantern swinging and
 bottom right = grave and sad warning look, brows drawn together, one hand holding the edge of the hood
 The whole head and both shoulders fit inside the cell with a clear gap above the hair and at both sides; the body is cut off straight by the bottom edge of the cell. Nothing crosses into the next cell.
 Fully dressed, mysterious but gentle, not scary. The only light on him from the lantern is a soft warm touch on the hand and cloak, no glow in the air. No weapons. Plain flat bright green (#00ff00) background everywhere, no green light on the person, any green clothes are a dark muted green, no outline glow, no shadow behind, no frame, no grid lines, no text, no letters, no numbers, no logo, badges and papers are blank.
+```
+
+## 12. 🌊 ตัวละครใหม่: หนุ่มไลฟ์การ์ด (บทในอนาคต)
+ชื่อชั่วคราว "พี่คลื่น" · ไฟล์ `portrait_newman` · แนบ `tools/sheets/portraits/ref_newman.png`
+```
+Use the attached picture as the exact style reference: draw the new person as if the same artist drew them on the same day. Copy its style only, not its people or their clothes: clean confident dark line art, thicker on the outside and thin inside; glossy hair in big locks with soft highlights; large expressive eyes with fine lashes; a soft blush on the cheeks; smooth skin with gentle two-step shading; crisp cloth folds; warm natural colours.
+A character sheet for a cozy life-sim game set in a small Thai town: ONE person, shown four times in a 2 x 2 grid, square picture. Modern Korean webtoon style, attractive and full of charm at any age, half body from the top of the hair to just below the waist. Lively acting: every cell has its own pose, with a clear tilt of the head, moving shoulders and well-drawn hands, like the woman with the map in the reference.
+The person: a very handsome Thai man of 28, a beach lifeguard, tall with broad shoulders and a lean athletic body, clearly defined chest and six-pack abs, sun-tanned skin, strong jaw, straight nose, warm deep-set brown eyes, thick dark eyebrows, short black hair swept back and a little wet with a few loose strands on the forehead, a small scar through the left eyebrow. He wears a plain sand-coloured short-sleeved beach shirt, open at the front, navy knee-length swim shorts with a plain white drawstring, a plain whistle on a red cord around his neck.
+Exactly the same person in all four cells: same face, same hair, same clothes, same size, head at the same height. Only the expression and the pose change:
+top left = calm confident half-smile, one thumb hooked in the open shirt, the other arm relaxed
+top right = bright laughing smile, one hand running through his hair
+bottom left = surprised and alert, eyes wide, looking to the side, one hand catching the whistle
+bottom right = serious protective look, brows down, arms folded below the chest
+The whole head and both shoulders fit inside the cell with a clear gap above the hair and at both sides; the body is cut off straight by the bottom edge of the cell. Nothing crosses into the next cell.
+Sporty and natural like the hero of a sports webtoon, a healthy adult athlete, tasteful, not posing seductively. No weapons. Plain flat bright green (#00ff00) background everywhere, no green light on the person, any green clothes are a dark muted green, no outline glow, no shadow behind, no frame, no grid lines, no text, no letters, no numbers, no logo, badges and papers are blank.
 ```

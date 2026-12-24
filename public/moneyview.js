@@ -7,7 +7,7 @@ function lottoPanel() {
   const L = window.__lotto; if (!L) return `<h2>ลอตเตอรี่</h2><div class="fk lt">${fkName('ลอตเตอรี่')}<p class="fkNo">กำลังโหลด…</p></div>`;
   const r = L.last, mine = r && L.myLast?.key === r.key ? L.myLast : null, full = L.my.length >= L.max, balls = s => [...String(s)].map(c => `<i>${c}</i>`).join('');
   return `<h2>ลอตเตอรี่</h2><div class="fk lt">${fkName('ลอตเตอรี่')}
-    <div class="ltH"><span class="ltP"></span><div><small>งวดวันที่ ${ltDay(L.key)}</small><b>${money(L.prize.first)}</b><small>รางวัลที่ 1 ออกในอีก <span class="qcd" data-t="${L.at}"></span></small></div></div>
+    <div class="ltH"><img class="ltP" src="${tcSrc('lotto', full ? 'n' : 'h')}" alt="" draggable="false"><div><small>งวดวันที่ ${ltDay(L.key)}</small><b>${money(L.prize.first)}</b><small>รางวัลที่ 1 ออกในอีก <span class="qcd" data-t="${L.at}"></span></small></div></div>
     <div class="ltT"><header><b>เลือกเลขของคุณ</b><small>ใบละ ${money(L.price)}</small></header><input id="lottoIn" inputmode="numeric" maxlength="6" placeholder="000000" aria-label="เลข 6 หลัก" autocomplete="off"><div class="fkBt">${B('สุ่มเลข', { fn: 'ltRoll' })}${B('ซื้อเลขนี้', { fn: 'lotto', pick: 1 }, 'primary', full)}</div></div>
     <div class="fkChips ltQ">${[1, 5, 10].map(n => `<button ${L.my.length + n > L.max ? 'disabled' : ''} data-m="${svJ({ fn: 'lotto', qty: n })}">ซื้อสุ่ม ${n} ใบ</button>`).join('')}</div>
     <div class="fkHd"><b>ใบของฉันงวดนี้</b><small>${L.my.length}/${L.max} ใบ</small></div>

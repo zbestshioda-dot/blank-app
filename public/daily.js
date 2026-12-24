@@ -324,7 +324,7 @@ function eggFx(m) {
     FX.burst(x, y - .6, m.scary ? '#c08bff' : m.isNew ? '#ffd34d' : '#9be7ff', m.isNew ? 30 : 16);
     FX.ring(x, y, m.scary ? '#ff4d6d' : '#ffe58a', 1000, 2.0);
     const rw = [m.gems ? `+💎${m.gems}` : '', m.cash ? `+${money(m.cash)}` : '', m.joy ? `😊+${m.joy}` : '', m.virtue ? `😇+${m.virtue}` : ''].filter(Boolean).join(' · ');
-    const hood = m.hood ? '<span class="hoodFace" style="margin:0 auto 6px"></span>' : '';
+    const hood = m.hood ? `<span class="hoodDark" style="display:block;margin:0 auto 6px;width:84px"><img src="${tcSrc('hooded', 'n')}" alt="" draggable="false" style="width:84px"></span>` : '';
     const rk = m.rank ? `<div style="margin:6px 0;padding:4px 8px;border-radius:8px;background:${m.rank <= 10 ? '#3a2208' : '#2a2238'};color:#ffd86b;font-weight:700;font-size:13px">${m.rank === 1 ? '🥇' : m.rank <= 10 ? '🌟' : '🥚'} คุณคือคนที่ #${m.rank} ของทั้งเมืองที่เจอความลับนี้!</div>` : '';
     pop(`${hood}${esc(m.ic || '🥚')} <b>${esc(m.title || 'อีสเตอร์เอ้ก!')}</b><br>${esc(m.text || '')}${rk}${rw ? `<div style="margin-top:6px"><b>${rw}</b></div>` : ''}<small>🥚 ค้นพบอีสเตอร์เอ้กแล้ว ${m.got || 0}/${m.total || 18}</small>`, [['✨ เยี่ยม!', 'good', () => { }]], 14000);
   } else if (m.k === 'legend') {

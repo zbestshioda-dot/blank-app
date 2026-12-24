@@ -42,7 +42,7 @@ function ssTr(l) {
   for (const k of [`@${l.s}:${x}`, `@{love}:${x}`, y]) if (E[k]) return E[k].replace(/^@[^:]*:/, '').replace(/\{love\}/g, tr(nm || ''));
   return tr(x);
 }
-const ssWord = l => msHtml(ssTr(l));
+const ssWord = l => msHtml(unmood(ssTr(l)));
 function ssDom() {
   let ov = $('#msCut'); if (ov) return ov; warmFilter();
   ov = document.createElement('div'); ov.id = 'msCut'; ov.className = 'hidden';

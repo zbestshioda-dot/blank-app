@@ -22389,5 +22389,12 @@ Object.assign(window.LT_EN, { "ตั้งฐานตรงนี้": "Build 
 "ตอนดอกบัวมาถึง": " when the lotus arrives",
 "คนที่ {}": "Rival {0}",
 "ชนะ {} คน": "{0} beaten",
-"{} กด": "{0}: tap"
+"{} กด": "{0}: tap",
+"[h]ขวดที่เธอตกได้ ฉันเป็นคนโยนลงน้ำเอง": "[h]The bottle you caught, I threw it in the water myself",
+"[a]ถ้าเจอที่ไหนที่รู้สึกเหมือนเคยไป ทั้งที่ไม่เคย... จำไว้ให้ดี มีความลับซ่อนอยู่ 5 ที่": "[a]If you find a place that feels familiar though you've never been... remember it well. There are 5 hidden secrets",
+"คุณเก่ง": "Keng",
+"ดาบชัย": "Sgt. Chai",
+"จ่าแดง": "Sgt. Daeng",
+"น้องฝน (เด็กเสิร์ฟ)": "Fon (waitress)",
+"จ่าต้น": "Sgt. Ton"
 });
