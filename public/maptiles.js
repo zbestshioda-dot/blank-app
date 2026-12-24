@@ -96,12 +96,12 @@ let PET_AT = null, petImg = null;
 // It is cut into pieces of PET_RW rows once loaded; petDraw picks the piece (rows never cross a cut)
 let PET_RW = 48;
 function petDraw(g, sx, sy, sw, sh, dx, dy, dw, dh) { const H = PET_RW * PET_AT.cell, i = Math.floor(sy / H); g.drawImage(petImg[i], sx, sy - i * H, sw, sh, dx, dy, dw, dh); }
-fetch('assets/pets.json?v=7').then(r => r.json()).then(j => { PET_AT = j; }).catch(() => { });
+fetch('assets/pets.json?v=8').then(r => r.json()).then(j => { PET_AT = j; }).catch(() => { });
 // 🐾 pets.webp is big (≈21 MB once decoded): fetched the first time a pet is actually drawn, not for everyone at login.
 // Unpacked from the file itself (off the main thread): cut straight from an <img>, every piece decoded the whole sheet again and froze the game (2 s on a slow phone, right at the end of loading)
 const unpack = async url => createImageBitmap(await (await fetch(url)).blob());
 let petAsked = false; const petGet = () => {
-  if (petImg || petAsked) return petImg; petAsked = true; const url = 'assets/pets.webp?v=10', cut = s => { const H = PET_RW * (PET_AT?.cell || 64); return Promise.all([...Array(Math.ceil(s.height / H))].map((_, i) => createImageBitmap(s, 0, i * H, s.width, Math.min(H, s.height - i * H)))); };
+  if (petImg || petAsked) return petImg; petAsked = true; const url = 'assets/pets.webp?v=11', cut = s => { const H = PET_RW * (PET_AT?.cell || 64); return Promise.all([...Array(Math.ceil(s.height / H))].map((_, i) => createImageBitmap(s, 0, i * H, s.width, Math.min(H, s.height - i * H)))); };
   unpack(url).then(b => cut(b).then(c => { petImg = c; b.close(); })).catch(() => { const im = new Image(); im.onload = () => { PET_RW = 1e9; petImg = [im]; }; im.onerror = () => { petAsked = false; }; im.src = url; });
   return petImg;
 };

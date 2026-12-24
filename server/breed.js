@@ -21,7 +21,6 @@ const MIX = {
   pandafox: ['panda', 'fox', 'ขาวดำ เจอหางไฟ'],
   buffacorn: ['buffalo', 'unicorn', 'เขาสอง บวกเขาหนึ่ง'],
   roodragon: ['rooster', 'dragon', 'ขันทีเดียวไฟลุก'],
-  // the next 16: asleep until their picture is cut and their line stands in D.PETS
   hedgeshib: ['shiba', 'hedgehog', 'ข้างหน้านุ่ม ข้างหลังแหลม'],
   quackfrog: ['frog', 'duck', 'สองเสียงจากบึงเดียวกัน'],
   chickcroc: ['croc', 'chick', 'ฟันแหลม แต่ขนฟู'],

@@ -65,14 +65,17 @@ NEW = {'l': ['doberman', 'samoyed', 'frenchie', 'beagle', 'bangkaew', 'mainecoon
        'p': ['phoenix', 'griffin', 'kitsune', 'slime', 'cloudsheep', 'ghostcat', 'mushpup', 'kirin'],
        'q': ['pumpcat', 'snowpup', 'waterele', 'kratong', 'sakurabun', 'luckycat', 'candycorn', 'liondance'],
        'r': ['mechacat', 'cyberfox', 'ufo', 'golem', 'lavasala', 'thunderwolf', 'diamondham', 'shadowcat'],
-       's': ['catbun', 'woolgi', 'bunturtle', 'capyduck'], 't': ['pengcat', 'pandafox', 'buffacorn', 'roodragon']}   # 🥚 s, t = the mixes that only come from breeding (4 per sheet, magenta background)
+       's': ['catbun', 'woolgi', 'bunturtle', 'capyduck'], 't': ['pengcat', 'pandafox', 'buffacorn', 'roodragon'],
+       'u': ['hedgeshib', 'quackfrog', 'chickcroc', 'slothtle'], 'v': ['parrotpig', 'ottersquir', 'reddeer', 'owlcat'],
+       'w': ['sealphant', 'paintdal', 'tigerkaew', 'cloudlion'], 'x': ['dragoncat', 'pomcorn', 'liger', 'tanukoala']}   # 🥚 s..x = the mixes that only come from breeding (4 per sheet, magenta background)
 ODD = {('m', 5): (D, [5, 6, 7, 8], [9, 10, 11, 12]), ('m', 6): (D, [5, 6, 7, 8], [9, 10, 11, 12]), ('m', 7): (D, [5, 6, 7, 8], [9, 10, 11, 12]),
        ('o', 6): (D, U, [8, 9]), ('q', 2): (D, U, [9, 10]), **{('q', r): (D, [4, 5, 6], [8, 9, 10, 11]) for r in (4, 5, 6, 7)}}
 FACE_L = {'shadowcat', 'doberman', 'samoyed', 'frenchie', 'beagle', 'bangkaew', 'scotfold', 'buffalo', 'piglet', 'lamb', 'koala'}   # pets whose first side frame faces left
 SZ = dict(doberman=1, samoyed=1, frenchie=.85, beagle=.9, bangkaew=1, mainecoon=.95, scotfold=.85, babyele=1.1, buffalo=1.1, piglet=.8, goat=.95, lamb=.95,
           rooster=.85, sloth=.95, otter=.85, tigercub=1, lioncub=1, fawn=1, parrot=.75, snowowl=.8, flamingo=1, seal=.85, axolotl=.8, frog=.7, croc=1,
           chameleon=.75, phoenix=1, griffin=1.05, kitsune=1, slime=.75, cloudsheep=.95, ghostcat=.85, mushpup=.85, kirin=1.05, waterele=1.1, sakurabun=.85,
-          candycorn=1.05, catbun=.95, woolgi=.95, bunturtle=.85, capyduck=.95, pengcat=.85, pandafox=1, buffacorn=1.1, roodragon=.95, liondance=1.1, cyberfox=1, ufo=.95, golem=.95, lavasala=.95, thunderwolf=1.05, diamondham=.75, shadowcat=1)
+          candycorn=1.05, catbun=.95, woolgi=.95, bunturtle=.85, capyduck=.95, pengcat=.85, pandafox=1, buffacorn=1.1, roodragon=.95, hedgeshib=.95, quackfrog=.8, chickcroc=.85, slothtle=.95, parrotpig=.85, ottersquir=.9, reddeer=1, owlcat=.95,
+          sealphant=1.05, paintdal=1, tigerkaew=1, cloudlion=1.05, dragoncat=.95, pomcorn=.95, liger=1.05, tanukoala=.95, liondance=1.1, cyberfox=1, ufo=.95, golem=.95, lavasala=.95, thunderwolf=1.05, diamondham=.75, shadowcat=1)
 for k, ids in NEW.items():
     for r, pid in enumerate(ids):
         d, u, sd = ODD.get((k, r), (D, U, S))
@@ -105,7 +108,7 @@ def colboxes(sub):
         if xs.max() - xs.min() >= 25: out.append((xs.min(), xs.max() + 1))
     return out
 sheets = {}
-for k in 'abcdefghijklmnopqrst':
+for k in 'abcdefghijklmnopqrstuvwx':
     im, bg, fg = load(os.path.join(SH, f'pets_{k}.jpg'), 'l' <= k <= 'r')
     bs = bands(fg)
     sheets[k] = (im, bg, fg, bs)
@@ -116,7 +119,14 @@ def cutgrid(k, row, ci):   # sheets s.. : 12 even columns, frames so close that 
         blobs[k, row] = lab, [(i, (o[1].start + o[1].stop) / 2, (lab[o] == i).sum()) for i, o in enumerate(ndi.find_objects(lab), 1)]
     lab, L = blobs[k, row]; col = [(i, a) for i, x, a in L if int((x / W - .0185) * 12.47) == ci]; big = max(a for _, a in col); assert big > 4000, (k, row, ci, big)
     m = np.isin(lab, [i for i, a in col if a > .004 * big]); ys, xs = np.where(m); bx = (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1); assert bx[2] - bx[0] < W / 11, (k, row, ci, 'two frames in one')
-    return Image.fromarray(np.dstack([np.asarray(im)[y0:y1], (m * 255).astype(np.uint8)])).crop(bx)
+    rgb = np.asarray(im)[y0:y1].copy()
+    if k == 'w' and row > 1 and 4 <= ci < 8:   # a small x drawn under the tail: painted over with the fur around it
+        X0, X1 = bx[0] + (bx[2] - bx[0]) // 3, bx[0] + (bx[2] - bx[0]) * 2 // 3; Y0, Y1 = bx[1] + int((bx[3] - bx[1]) * .6), bx[1] + int((bx[3] - bx[1]) * .8); q = rgb[Y0:Y1, X0:X1]
+        lb, n = ndi.label(q.sum(2) < 420, np.ones((3, 3)))
+        for i, o in enumerate(ndi.find_objects(lb), 1):
+            if o[0].start > 0 and o[1].start > 0 and o[0].stop < q.shape[0] and o[1].stop < q.shape[1] and max(o[0].stop - o[0].start, o[1].stop - o[1].start) < 16:
+                a, b = max(0, o[0].start - 4), max(0, o[1].start - 4); w = q[a:o[0].stop + 4, b:o[1].stop + 4]; w[:] = np.median(w[(w.sum(2) > 560)], 0); print('x gone', k, row, ci, o)
+    return Image.fromarray(np.dstack([rgb, (m * 255).astype(np.uint8)])).crop(bx)
 blobs = {}
 def cut(k, row, ci):
     if k >= 's': return cutgrid(k, row, ci)

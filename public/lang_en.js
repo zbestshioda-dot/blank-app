@@ -20515,5 +20515,21 @@ Object.assign(window.LT_EN, { "ตั้งฐานตรงนี้": "Build 
 "คุณมีสัตว์ที่คู่นี้ให้ได้ครบแล้ว ลุงทุ่งคืนค่ารัง {}":"You own every pet this pair can give. Uncle Thung returned the {0} nest fee",
 "🐣 {} เป็นคนแรกของเมืองที่ผสมพันธุ์ได้ {}{}!":"🐣 {0} is the first in town to breed a {1}{2}!",
 "🐣 {} ผสมพันธุ์สัตว์ได้ {}{}!":"🐣 {0} bred a {1}{2}!",
-"{} สนิทเต็มเลเวล 10 แล้ว! พาไปผสมพันธุ์กับลุงทุ่งได้":"{0} is at the full friendship level 10! You can breed it at Uncle Thung's"
+"{} สนิทเต็มเลเวล 10 แล้ว! พาไปผสมพันธุ์กับลุงทุ่งได้":"{0} is at the full friendship level 10! You can breed it at Uncle Thung's",
+"ชิบะเม่น":"Hedgie Shiba",
+"กบก๊าบ":"Quackfrog",
+"เข้เจี๊ยบ":"Chick Croc",
+"สลอธเต่า":"Sloth Turtle",
+"หมูแก้ว":"Parrot Pig",
+"นากฟู":"Fluffy Otter",
+"กวางแดง":"Red Fawn",
+"แมวฮูก":"Owl Cat",
+"ช้างน้ำ":"Seal Elephant",
+"ดัลรุ้ง":"Rainbow Dalmatian",
+"บางแก้วเสือ":"Tiger Bangkaew",
+"สิงโตเมฆ":"Cloud Lion",
+"แมวมังกร":"Dragon Cat",
+"ปอมคอร์น":"Pomcorn",
+"ไลเกอร์":"Liger",
+"ทานูลา":"Tanukoala"
 });
