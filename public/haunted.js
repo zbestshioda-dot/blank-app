@@ -283,7 +283,11 @@ function hgHtml(st) {
 setInterval(function townBtn() {   // 🏙️ in the village / the temple grounds: a 'back to town' button right under the phone
   const m = myId != null && P.get(myId), A = m && areaOf(m.x, m.y), g = A && A.id !== 'toxic' && !roomOf(m.x, m.y) && G.stations.find(s => s.type === 'gate' && s.area === A.id && /^town_from_/.test(s.to || ''));   // ☠️ toxic forest: walk out yourself
   let b = $('#townBtn'); if (!g) { b?.classList.add('hidden'); return; }
-  if (!b) { b = document.createElement('button'); b.id = 'townBtn'; b.type = 'button'; b.innerHTML = '🏙️<i>กลับเข้าเมือง</i>'; document.body.appendChild(b); makeDrag(b, 'lt_townbtn'); }
-  const r = !b.style.getPropertyPriority('left') && $('#phoneBtn')?.getBoundingClientRect(); if (r) { b.style.top = r.bottom + 8 + 'px'; b.style.left = r.left + r.width / 2 + 'px'; }
+  if (!b) { b = document.createElement('button'); b.id = 'townBtn'; b.type = 'button'; b.innerHTML = '🏙️<i>กลับเข้าเมือง</i>'; document.body.appendChild(b); makeDrag(b, 'lt_townbtn'); b._auto = !lsGet('lt_townbtn'); }   // (_auto: keeps following the phone button until the player drags it; without it the first place stuck and later covered 💎 📱)
+  const r = !b.style.getPropertyPriority('left') && $('#phoneBtn')?.getBoundingClientRect(); if (r) {   // under the phone, and under the eye and the wings when they stand there too
+    const w = b.offsetWidth || 86, x = Math.min(r.left + r.width / 2, innerWidth - 4 - w / 2); let y = r.bottom + 8;
+    for (const e of [...document.querySelectorAll('#eyeBtn,#flyBtn')].map(o => o.getBoundingClientRect()).filter(o => o.width && o.right > x - w / 2 && o.left < x + w / 2).sort((p, q) => p.top - q.top)) if (e.bottom > y && e.top < y + 56) y = e.bottom + 6;
+    b.style.left = x + 'px'; b.style.top = y + 'px';
+  }
   b.onclick = () => { FX.play('click'); doAct(g.id, 'go'); }; if (b.classList.contains('hidden')) { b.classList.remove('hidden'); b._fit?.(); }
 }, 500);

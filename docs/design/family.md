@@ -42,4 +42,4 @@ server เช็กทุกข้อ · ชื่อลูกผ่านตั
 - เวอร์ชันเล็กสุด: ขั้น 1 อย่างเดียว
 
 ## รูปที่มีแล้ว (24 ธ.ค.)
-`tools/sheets/family/baby.jpg` (คลาน นั่ง ร้อง หลับ) · `baby_things.jpg` (ของใช้ลูก 8 ชิ้น) · ฉาก `fam_propose.jpg` `fam_wedding.jpg` · ชุดเด็ก `tools/art_src/newchar/kidstripe.jpg` `kinder.jpg` · ยังไม่ตัดลงเกม รอผู้ใช้เลือกแผน
+`tools/sheets/family/baby.jpg` (คลาน นั่ง ร้อง หลับ) · `baby_things.jpg` (ของใช้ลูก 8 ชิ้น) · ฉาก `fam_propose.jpg` `fam_wedding.jpg` `fam_stork.jpg` · ชุดเด็ก `tools/art_src/newchar/kidstripe.jpg` `kinder.jpg` · ยังไม่ตัดลงเกม รอผู้ใช้เลือกแผน

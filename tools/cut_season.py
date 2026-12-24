@@ -78,6 +78,13 @@ def cap(t, p):
     """the everyday traffic light (its lamps sit where the game lights them) under the snow of the drawn one"""
     k = t.width / p.shape[1]; q = shrink(p, t.width, round(p.shape[0] * k)); lum = q[..., :3].astype(int).sum(-1); q[(lum < 480) | (q[..., 2] < q[..., 0])] = 0; q[round(t.height * .16):] = 0; t.paste(Image.fromarray(q), (0, 0), Image.fromarray(q)); return t
 
+def wat():
+    """the temple's own sheet (hall, sala, chedi, bell, shop) with the snow pictures in the same places"""
+    import json
+    at = json.load(open(os.path.join(A, 'temple.json')))['s']; t = Image.open(os.path.join(A, 'temple.webp')).convert('RGBA'); px = lift2('snow_wat')
+    for i, n in enumerate(('bot', 'sala', 'chedi', 'bell', 'shop')): x, y, w, h = at[n]; p = shrink(cell(px, 3, 2, i), w, h); v = p.astype(int); p[np.minimum(v[..., 0], v[..., 2]) - v[..., 1] > 30] = 0; t.paste(Image.fromarray(p), (x, y))   # (nothing here is pink: what is left of the backdrop between the rails goes)
+    return t
+
 def snow():
     P = {}
     for s, ns in SNOW.items():
@@ -92,7 +99,7 @@ def snow():
     p = c(1); at, d = seam(p[60:240], 152, 162, 0); t = np.asarray(joined(p[60 + at:60 + at + d], 90, 120, 0)); P['w/wt_side'] = Image.fromarray(np.concatenate([t] * 6)); P['w/wt_side2'] = Image.fromarray(np.concatenate([t] * 2))
     for i, n in ((2, 'wt_post'), (3, 'wt_gate'), (4, 'wt_chedi'), (4, 'wt_ash'), (5, 'wt_naga'), (6, 'wt_bodhi'), (7, 'wt_bowls')): P['w/' + n] = like(c(i), n)
     P['w/wt_naga_l'] = P['w/wt_naga'].transpose(Image.FLIP_LEFT_RIGHT)
-    px = lift2('snow_villageset'); P['w/v_plot'] = like(c(0), 'v_plot', 0); g = c(1); h, w = g.shape[:2]; g[int(h * .5):, :int(w * .085)] = 0; g[int(h * .5):, int(w * .915):] = 0; xs = np.nonzero((g[..., 3] > 128).any(0))[0]; P['w/v_gate'] = like(g[:, xs[0]:xs[-1] + 1], 'v_gate')
+    P['w/temple'] = wat(); px = lift2('snow_villageset'); P['w/v_plot'] = like(c(0), 'v_plot', 0); g = c(1); h, w = g.shape[:2]; g[int(h * .5):, :int(w * .085)] = 0; g[int(h * .5):, int(w * .915):] = 0; xs = np.nonzero((g[..., 3] > 128).any(0))[0]; P['w/v_gate'] = like(g[:, xs[0]:xs[-1] + 1], 'v_gate')
     p = c(2); at, d = seam(p, 535, 556); P['w/fence_white'] = joined(p[:, at:at + d], 360, 152, 1)
     top = p[int(p.shape[0] * .16), :, 3] > 128; gap = np.where(top[:-1] & ~top[1:])[0][0]; end = gap + np.where(top[gap + 1:])[0][0] + 1; at = (gap + end) // 2; P['w/v_fence'] = joined(p[:, at:at + round(d * 5 / 8)], 225, 152, 1)
     p = c(3)[34:260]; at, d = seam(p, 160, 172, 0); P['w/v_side'] = joined(np.concatenate([p[at:at + d]] * 7), 23, 840, 0)
