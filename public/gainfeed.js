@@ -19,7 +19,7 @@ function gain(key, icon, label, n, unit = '', r = 0) {
 function gainText(msg, icon) { const t = performance.now(); GF.q.push({ key: 'm' + icon + msg, msg, icon: esc(icon), n: 1, at: t - 200 }); if (GF.q.length > 12) GF.q.shift(); gainTick(); }
 // where: left edge, just under the left column, off every button, card and your character
 function gainPlace() {
-  const b = $('#gainFeed'), W = innerWidth, H = innerHeight, obs = [...popRects(POP_HUD, b), ...popRects(POP_CARDS + ',#notices>.notice', b)], me1 = popSelf(); if (me1) obs.push(me1);
+  const b = $('#gainFeed'), W = innerWidth, H = innerHeight, obs = [...popSafe(W, H), ...popRects(POP_HUD, b), ...popRects(POP_CARDS + ',#notices>.notice', b)], me1 = popSelf(); if (me1) obs.push(me1);
   const o = GF.box; if (o && GF.on.length && o.W === W && o.H === H && !obs.some(q => q.left < o.right && q.right > o.left && q.top < o.bottom && q.bottom > o.top)) return;   // still free: don't jump
   const w = Math.max(132, Math.min(250, W / 2 - 24)), y0 = Math.min(H * .5, Math.max(...popRects('#card,#mailFab,#cbOpen', b).filter(q => q.left < W / 3).map(q => q.bottom), H * .2) + 8);
   let at = null, h = 0; for (h of H < 480 ? [62, 30] : [96, 62, 30]) if ((at = freeSpot(w, h, w / 2 + 6, y0 + h / 2, obs, W, H, 4)) && at[0] < W * .55) break; else at = null;

@@ -24,6 +24,11 @@ function freeSpot(w, h, px, py, obs, W, H, m = 6, side = 1.5) {
 // where you stand on the screen (once the view has slid back after a window closed)
 function popSelf(way) {   // way: with the arrow round you (yellow, or the small blue one of a job) and its distance, while it shows
   const c = camera(), m = P.get(myId); if (!m) return null; const on = way && wayOn(), w = TS * (on ? 2 : .5), x = (m.rx + (m.ox || 0)) * TS - c.x, y = (m.ry + (m.oy || 0) - .35) * TS - c.y + (panel ? 0 : camLift); return { left: x - w, right: x + w, top: y - TS * 1.25, bottom: y + TS * (on ? 2.45 : .4) }; }   // (y = your middle, .35 above the feet: the arrow turns up to 1.57 round them, its sign ends at 2.05, the distance beside the blue one at 1.98)
+// 📷 the camera hole, the clock line and the rounded sides of a phone (#hud keeps clear of them by its padding): nothing is put there (bug 24 Dec: on an iPhone the job chip sat right under the camera)
+function popSafe(W, H) {
+  const h = $('#hud'), s = h && getComputedStyle(h), v = k => parseFloat(s?.[k]) || 0, t = v('paddingTop'), l = v('paddingLeft'), r = v('paddingRight');
+  return [t && { left: 0, right: W, top: 0, bottom: t }, l && { left: 0, right: l, top: 0, bottom: H }, r && { left: W - r, right: W, top: 0, bottom: H }].filter(Boolean);
+}
 const popBox = e => e._box && e.isConnected && !e.classList.contains('hidden') ? e._box : popVis(e);   // where it was put (its own size, not the size half-way through a pop-in animation)
 const popVis = e => { const r = e.getBoundingClientRect(); return r.width > 3 && r.height > 3 && getComputedStyle(e).visibility !== 'hidden' ? r : null; };
 const popHit = (a, b) => !!(a && b && a.right > b.left && a.left < b.right && a.bottom > b.top && a.top < b.bottom);
@@ -32,10 +37,11 @@ const popRects = (sel, skip) => [...document.querySelectorAll(sel)].filter(e => 
 const POP_CHIPS = ',.shareChip,.gf,#callChip,#dogChip,#misChip';   // small ones: they make way for a question (chipSync moves them)
 function popPlace(el, px, py, { top = false, left = true, over = '', first = false, side, way } = {}) {   // over: an open window: keep off these buttons of it (the HUD is behind)
   const z = el.currentCSSZoom || 1, w = el.offsetWidth * z, h = el.offsetHeight * z; if (!w) return true;
-  const self = popSelf(way), me1 = self ? [self] : [], cards = over ? popRects(over + ',#notices>.notice', el) : popRects(first ? POP_CARDS.replace(POP_CHIPS, '') : POP_CARDS, el), W = innerWidth, H = innerHeight;
+  const self = popSelf(way), me1 = self ? [self] : [], W = innerWidth, H = innerHeight, safe = popSafe(W, H), t0 = safe.find(r => r.right === W && !r.left)?.bottom || 0;
+  const cards = [...safe, ...(over ? popRects(over + ',#notices>.notice', el) : popRects(first ? POP_CARDS.replace(POP_CHIPS, '') : POP_CARDS, el))];
   const free = freeSpot(w, h, px, py, over ? cards : [...me1, ...cards, ...popRects(POP_HUD, el)], W, H, 6, side);
   const at = free || (over ? [W / 2, H - h / 2 - 8] : null)
-    || freeSpot(w, h, px, py, [...me1, ...cards, ...popRects('#actBtn,#stick', el)], W, H, 6, side) || freeSpot(w, h, px, py, cards, W, H, 6, side) || [W / 2, clamp(py, h / 2 + 4, Math.max(h / 2 + 4, H - h / 2 - 4))];
+    || freeSpot(w, h, px, py, [...me1, ...cards, ...popRects('#actBtn,#stick', el)], W, H, 6, side) || freeSpot(w, h, px, py, cards, W, H, 6, side) || [W / 2, clamp(py, t0 + h / 2 + 4, Math.max(t0 + h / 2 + 4, H - h / 2 - 4))];
   el._box = { left: at[0] - w / 2, right: at[0] + w / 2, top: at[1] - h / 2, bottom: at[1] + h / 2 };
   const put = (k, v) => el.style.setProperty(k, v, 'important');
   put('left', Math.round((left ? at[0] : at[0] - w / 2) / z) + 'px'); put('top', Math.round((top ? at[1] - h / 2 : at[1]) / z) + 'px'); put('right', 'auto'); put('bottom', 'auto'); return !!free;
@@ -91,7 +97,7 @@ function chipSync() {
     const e = $(sel); if (!e || e.classList.contains('hidden')) continue;
     try { if (key && localStorage.getItem(key)) continue; } catch { }   // you dragged it there yourself
     const r = popVis(e); if (!r) continue;
-    const me1 = popSelf(true), hit = [...(me1 ? [me1] : []), ...popRects(POP_CARDS + ',' + POP_HUD, e)].some(q => q.left < r.right - 2 && q.right > r.left + 2 && q.top < r.bottom - 2 && q.bottom > r.top + 2);   // (you too: put while you stood in a room, it lay on your arrow once you walked out: bug 23 Dec)
+    const me1 = popSelf(true), hit = [...(me1 ? [me1] : []), ...popSafe(innerWidth, innerHeight), ...popRects(POP_CARDS + ',' + POP_HUD, e)].some(q => q.left < r.right - 2 && q.right > r.left + 2 && q.top < r.bottom - 2 && q.bottom > r.top + 2);   // (you too: put while you stood in a room, it lay on your arrow once you walked out: bug 23 Dec)
     if (hit || !e._put) {
       e._put = e._auto = 1; const side = e.classList.contains('shareChip'), at = (way, w = '') => { if (sel === '#misChip') e.style.setProperty('max-width', w, 'important'); return popPlace(e, side ? innerWidth - r.width / 2 - 10 : innerWidth / 2, side ? innerHeight * .56 : r.height / 2 + 30, { top: true, left: !side, way }); };
       at(true) || sel === '#misChip' && !e.classList.contains('ck') && at(true, '150px') || at(); placeNotices();   // no empty place clear of the arrow on a small phone: a narrower chip, else at least clear of you

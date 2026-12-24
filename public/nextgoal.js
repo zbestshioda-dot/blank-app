@@ -100,7 +100,7 @@ $('#ngLine').onclick = e => {
 // ---------------------------------------------------------------- the signpost
 // as big as the free room under your feet allows: full planks, else low ones, else a little smaller (no room there at all: anywhere but on you)
 function ngFit(d) {
-  const W = innerWidth, H = innerHeight, s = popSelf(), w = clamp(W - 12, 340, 362), z0 = Math.min(clamp(window.UIZ || 1, 1, 1.25), (W - 12) / w), hud = popRects(POP_HUD, d), L = [];
+  const W = innerWidth, H = innerHeight, s = popSelf(), w = clamp(W - 12, 340, 362), z0 = Math.min(clamp(window.UIZ || 1, 1, 1.25), (W - 12) / w), hud = [...popSafe(W, H), ...popRects(POP_HUD, d)], L = [];
   for (let z = z0; z > .94 || z === z0; z -= .05) L.push([0, z, 60]);
   for (const min of [41, 0]) for (let z = z0; z > .79; z -= .05) L.push([1, z, Math.max(44, min / z)]);   // (planks stay 41 px high for a finger, if that fits)
   const gift = d.classList.contains('ngGift'), at = obs => L.find(([slim, z, h]) => freeSpot((slim || gift ? 344 : w) * z, (gift ? slim ? 140 : 230 : (slim ? 36 : 54) + h * 3) * z, W / 2, H * .8, [...obs, ...hud], W, H, 6, .4));

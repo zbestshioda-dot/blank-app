@@ -2,9 +2,9 @@
 // 🎬 public/popstage.js without a browser: no card ever lands on the player, town news stands low and waits for questions and fishing
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
 const src = fs.readFileSync(path.join(__dirname, '../public/popstage.js'), 'utf8').replace("'use strict';", ''), hidden = { classList: { contains: () => true } }, reqs = { firstChild: null }; let chip = null, asks = null;
-let hud = [], now = 0, busy = false, way = false; const TS = 48, at = { x: 40, y: 60, ox: 0, oy: 0 }, view = { x: 40, y: 60 };   // where the player is · what the view looks at
+let safe = { t: 0, l: 0 }; const hudEl = {}; let hud = [], now = 0, busy = false, way = false; const TS = 48, at = { x: 40, y: 60, ox: 0, oy: 0 }, view = { x: 40, y: 60 };   // where the player is · what the view looks at
 const c = vm.createContext({ console, TS, P: new Map([[1, at]]), myId: 1, me: {}, panel: null, dlgQ: null, msQ: null, camLift: 0, innerWidth: 0, innerHeight: 0, performance: { now: () => now }, clamp: (v, a, b) => Math.max(a, Math.min(b, v)),
-  $: s => s === '#reqs' ? asks || reqs : s === '#mapView' ? hidden : s === '#misChip' ? chip : null, getComputedStyle: () => ({ visibility: 'visible' }), localStorage: { getItem: () => null }, document: { getElementById: () => ({}), querySelectorAll: q => q.startsWith('#card,') ? hud : [], body: { className: '', appendChild(e) { e.isConnected = true; } } }, MutationObserver: class { observe() { } }, addEventListener() { }, setInterval() { }, setTimeout() { },
+  $: s => s === '#reqs' ? asks || reqs : s === '#mapView' ? hidden : s === '#misChip' ? chip : s === '#hud' ? hudEl : null, getComputedStyle: e => e === hudEl ? { paddingTop: safe.t + 'px', paddingLeft: safe.l + 'px', paddingRight: safe.l + 'px' } : { visibility: 'visible' }, localStorage: { getItem: () => null }, document: { getElementById: () => ({}), querySelectorAll: q => q.startsWith('#card,') ? hud : [], body: { className: '', appendChild(e) { e.isConnected = true; } } }, MutationObserver: class { observe() { } }, addEventListener() { }, setInterval() { }, setTimeout() { },
   gainSay() { }, bindSpr() { }, placeNotices() { }, fishingBusy: () => busy, wayOn: () => way, camera: () => ({ x: view.x * TS - c.innerWidth / 2, y: view.y * TS - c.innerHeight / 2 + c.camLift }) });
 vm.runInContext(src + '\nthis.T = { stage, stgTick, stgEnd, popSelf, popPlace, STG, chipSync, reqSync };', c); const { stage, stgTick, stgEnd, popSelf, popPlace, STG, chipSync, reqSync } = c.T; Object.defineProperty(at, 'rx', { get: () => at.x }); Object.defineProperty(at, 'ry', { get: () => at.y });
 const card = (n, w, h) => ({ className: n, textContent: n, offsetWidth: w, offsetHeight: h, style: { setProperty() { } }, classList: { contains: () => false }, contains: () => false, remove() { this.isConnected = false; } });
@@ -41,6 +41,13 @@ way = true; for (const [W, H, ts] of [[384, 656, 40], [360, 740, 38], [390, 844,
     assert(!hits(b, { left: x - ts * 1.98, right: x + ts * 1.98, top: fy - ts * 1.57, bottom: fy + ts * 2.05 }), who + ' covers the arrow'); assert(b.left >= 0 && b.right <= W && b.top >= 0 && b.bottom <= H, who + ' is off the screen'); assert(!hud.some(h => hits(h._box, b)), who + ' lies on a button');
   }
 }
+// 📷 an iPhone's camera, upright and sideways: the job's chip and a big card keep off it and off the clock line (bug 24 Dec: the chip took the empty strip above the HUD, right under the camera)
+way = false; for (const [W, H, t, l] of [[402, 874, 62, 0], [390, 844, 47, 0], [874, 402, 0, 62]]) {
+  Object.assign(c, { innerWidth: W, innerHeight: H, TS: 41, camera: () => ({ x: at.x * 41 - W / 2, y: at.y * 41 - H / 2 }) }); safe = { t, l }; hud = hudAt(W, H).map(h => (h._box.bottom < H / 2 && (h._box.top += t, h._box.bottom += t), h));
+  chip = card('chip', 213, 41); chip.getBoundingClientRect = function () { return this._box || { left: 95, right: 308, top: 30, bottom: 71, width: 213, height: 41 }; }; chipSync(); const n = card('news', 300, 60); popPlace(n, W / 2, 20, { top: true });
+  for (const [k, b] of [['the chip', chip._box], ['a card', n._box]]) assert(b.top >= t && b.left >= l && b.right <= W - l, `${W}x${H}: ${k} lies under the camera: ` + JSON.stringify(b));
+}
+safe = { t: 0, l: 0 }; way = true;
 chip = null;
 // 🗺️ the name of a place while you are shown the way: above you where there is room, clear of the arrow, the chip and the buttons; no room = not shown (at 384x656 it stood at your feet, on the spot the arrow led to)
 { let shown = 0; const shot = {};
