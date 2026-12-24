@@ -5,11 +5,12 @@ let cbTab = 'all', cbFolded = false, cbUnread = 0;
 try { const v = localStorage.getItem('lt_cb'); cbFolded = v === '1' || v === null && matchMedia('(max-width:600px) and (orientation:portrait)').matches; } catch { }   // phones start with the chat folded: the town stays visible
 const blkd = m => !m.sys && (me?.blk || []).includes(m.name);   // 🔇 someone you blocked: their old lines stay hidden too
 const cbShow = m => blkd(m) ? false : cbTab === 'all' ? true : (cbTab === 'sys' ? m.sys : cbTab === 'world' ? m.w : cbTab === 'gang' ? m.g : !m.sys && !m.w && !m.g);
+const admChat = m => `<b class="admN admW a-${m.ac}" data-raw>👑 <u style="text-shadow:none!important">${esc(m.name)}</u></b>`;   // an admin in the world chat: the letters in their own colour (God → หน้าตา)
 function paintChatBox(added) {
   const box = $('#cbMsgs'); if (!box) return;
   if (added && cbFolded) { if (!added.sys) { cbUnread++; $('#cbNew').textContent = cbUnread; } return; }   // folded: just count (unfolding repaints)
   box.innerHTML = chatLog.filter(cbShow).slice(-40).map(m => m.sys ? `<div class="sys">• ${esc(m.text)}</div>`
-    : `<div class="${m.call ? 'call' : m.g ? 'g' : m.w ? 'w' : ''}">${m.call ? '📞 ' : m.g ? '🏴 ' : m.w ? '🌐 ' : ''}${m.vl ? `<span class="vipC v${Math.min(5, m.vl)}${m.vg ? ' vg' : ''}">${m.vl | 0}</span>` : ''}<b${m.adm ? ' class="admN"' : m.vl ? ` class="vipN v${Math.min(5, m.vl)}"` : ''}>${m.adm ? '👑 ' : ''}${esc(m.name)}</b>: ${esc(m.text)}</div>`).join('') || '<div class="sys">ยังไม่มีข้อความ</div>';
+    : `<div class="${m.call ? 'call' : m.g ? 'g' : m.w ? 'w' : ''}">${m.call ? '📞 ' : m.g ? '🏴 ' : m.w ? '🌐 ' : ''}${m.vl ? `<span class="vipC v${Math.min(5, m.vl)}${m.vg ? ' vg' : ''}">${m.vl | 0}</span>` : ''}${m.ac ? admChat(m) : `<b${m.adm ? ' class="admN"' : m.vl ? ` class="vipN v${Math.min(5, m.vl)}"` : ''}>${m.adm ? '👑 ' : ''}${esc(m.name)}</b>`}: ${esc(m.text)}</div>`).join('') || '<div class="sys">ยังไม่มีข้อความ</div>';
   box.scrollTop = box.scrollHeight;
   if (added && cbFolded && !added.sys) { cbUnread++; $('#cbNew').textContent = cbUnread; }
 }

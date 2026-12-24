@@ -18,7 +18,7 @@ for i in range(0, len(d['dirt']), 2): dirt.add((d['dirt'][i], d['dirt'][i + 1]))
 def crop(name):
     if name in BJ: x, y, w, h = BJ[name][:4]; return BI.crop((x, y, x + w, y + h))
     if name[:2] in ('g_', 'tx') and name in TJ['sprites']: x, y, w, h = TJ['sprites'][name][:4]; return TI.crop((x + 1, y + 1, x + w - 1, y + h - 1))   # the ground of every screen (the big atlas still holds the old one)
-    if name == 'hh_house': return Image.open(os.path.join(A, 'bld', 'hh_house.webp')).convert('RGBA').resize(SP[name][2:4], Image.LANCZOS)   # has no picture in the atlas (tools/cut_season.py)
+    if SP[name][:2] == SP['hh_house'][:2]: return Image.open(os.path.join(A, 'bld', name + '.webp')).convert('RGBA').resize(SP[name][2:4], Image.LANCZOS)   # has no picture in the atlas (tools/cut_season.py)
     if name in SP: x, y, w, h = SP[name][:4]; return AT.crop((x, y, x + w, y + h))
     if name in TJ['sprites']: x, y, w, h = TJ['sprites'][name][:4]; return TI.crop((x, y, x + w, y + h))
     return None

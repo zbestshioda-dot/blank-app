@@ -9,7 +9,7 @@ const mkMine = id => (me.listings || []).filter(L => L.item === id).reduce((t, L
 const mkRef = id => Math.max(1, Math.round(mkOf(id).ref || G.items[id].base)), mkNpc = id => me.npcp?.[id] || mkOf(id).npc || 0;
 const mkNpcSum = (id, n) => { let p = mkNpc(id) * (mkOf(id).bp ? .5 : 1), t = 0; for (let i = 0; i < n; i++) { t += p; p *= .985; } return Math.round(t); };   // เจ๊ศรี pays 1.5% less for each next piece (server: sell), and half while a player is asking for it
 const mkCan = id => { const it = G.items[id]; return it && !it.egg && !it.nosell && it.base > 0; };
-const mkPic = id => { const it = G.items[id] || {}; return it.kind === 'fish' && !it.img && it.spr ? `<img class="svIm" src="assets/fish/s/${id}.webp" alt="" loading="lazy" onerror="this.outerHTML=svFb('${id}')">` : it.pa !== undefined || ITEM_FISH[id] ? `<span class="mkIc">${itemIco(id, 78, 62)}</span>` : svIco(id); };
+const mkPic = id => { const it = G.items[id] || {}; return it.kind === 'fish' && !it.img && it.spr ? `<img class="svIm" src="assets/fish/s/${id}.webp" alt="" loading="lazy" onerror="this.outerHTML=svFb('${id}')">` : it.pa !== undefined ? `<span class="mkIc">${itemIco(id, 78, 62)}</span>` : svIco(id); };
 window.svFb = id => `<span class="mkIc">${itemIco(id, 78, 62)}</span>`;
 // what a quest or a story wants from you right now: item id -> why
 function mkNeeds() {

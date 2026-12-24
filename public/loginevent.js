@@ -123,7 +123,6 @@ const FN = {
   openHomes() { HOMES = null; send({ t: 'homes' }); openPanel({ kind: 'homes' }); },
   homeVisit: m => { send({ t: 'homevisit', id: m.id }); closePanel(); },
   openJournal() { send({ t: 'folks' }); openPanel({ kind: 'journal' }); },
-  tomeRead(m) { const T = me.tome?.find(o => o.n === m.n); if (T) popup(`${tomeImg('c', T.n, .45)} <b>${esc(T.name)}</b> (เล่มที่ ${T.n + 1})${tomePage(T)}`, [['📖 ปิด', 'good', () => { }]], 30000); },
   jTab(m) { if (panel) { panel.tab = m.tab; panel.open = ''; panel._page = 0; panel._q = ''; refreshPanel(); } },
   jOpen(m) { if (panel) { panel.open = m.id; refreshPanel(true); } },
   hgJoinCode(m, root) { const c = (root.querySelector('#hgCodeIn')?.value || '').replace(/\D/g, '').slice(0, 4); if (c.length < 4) return toast('ใส่รหัสห้อง 4 หลักก่อน', '🏚️', false); send({ t: 'haunt', op: 'pjoin', code: c }); },
@@ -134,11 +133,6 @@ const FN = {
   lbGo(m) { lbGo(m.k); },
   lbSee(m) { lbSee(m.k); },
   lbClose() { closePanel(); },
-  openMemLock() { mlPick = []; MEMLOCK = null; openPanel({ kind: 'memlock' }); send({ t: 'memlock', op: 'start' }); },
-  mlTap(m) { if (mlPick.length < 4) { mlPick.push(+m.i); refreshPanel(true); } },
-  mlBack() { mlPick.pop(); refreshPanel(true); },
-  mlReset() { mlPick = []; send({ t: 'memlock', op: 'start' }); },
-  mlSubmit() { if (mlPick.length === 4) { send({ t: 'memlock', op: 'guess', g: mlPick.slice() }); mlPick = []; } },
   hgNoScare() { try { localStorage.setItem('lt_noscare', hgNoScare() ? '0' : '1'); } catch { } refreshPanel(true); },
   storyRead(m) { STORYLOG = null; send({ t: 'storylog', o: m.o }); openPanel({ kind: 'storylog', o: m.o }); },
   openStories() { send({ t: 'folks' }); openPanel({ kind: 'folks', tab: 'story' }); },
@@ -290,8 +284,6 @@ const FN = {
   },
   god(m) { send({ t: 'god', op: m.op, ...(m.id ? { id: m.id } : {}) }); },
   seaTry: m => { SEA.try = SEA.try === m.k ? '' : m.k; SEA.m = -1; seaTick(); refreshPanel(true); },
-  godTab: m => { godTab = m.tab; if (m.tab === 'bug' && !bugList) send({ t: 'god', op: 'bugs' }); if (m.tab === 'review') send({ t: 'review', op: 'list' });
-    panel.sig = 'g' + m.tab; refreshPanel(true); },
   revNew(m, root) { const q = root.querySelector('#revQ')?.value || ''; send({ t: 'review', op: 'new', q }); },
   revOp(m) { send({ t: 'review', op: m.op, id: m.id }); },
   xmasGo(m) { closePanel(); setGuide(m.key, false, true); },
@@ -303,8 +295,6 @@ const FN = {
   pushOn() { pushOn(true); },
   shareGo() { shareOpen(); },
   godMoney(m, root) { const v = Math.floor(+(root.querySelector('#godMoney')?.value || 0)); if (!(v > 0) && m.op !== 'setmoney') return toast('ใส่จำนวนเงิน', '💰', false); send({ t: 'god', op: m.op || 'addmoney', v }); root.querySelector('#godMoney').value = ''; },
-  openPass() { passShop = false; send({ t: 'tpass', op: 'view' }); openPanel({ kind: 'tpass' }); },
-  passTab(m) { passShop = !!m.v; FX.play('click'); refreshPanel(true); },
   payCheck(m) { send({ t: 'pay', op: 'check', ref: m.ref }); },
   payGo(m) { if (String(m.url || '').startsWith('https:')) location.href = m.url; },
   openPayAdmin() { payAdm = null; send({ t: 'god', op: 'payorders' }); openPanel({ kind: 'payadmin' }); },
@@ -321,15 +311,7 @@ const FN = {
     if (nm.trim() === me.name) return;
     send({ t: 'rename', name: nm });
   },
-  godSus() { send({ t: 'god', op: 'suslist' }); },
-  godFind(m, root) { send({ t: 'god', op: 'find', q: root.querySelector('#godFind')?.value || '' }); },
-  godCash(m, root) { const n = Math.round(+(root.querySelector('#godCash_' + m.login)?.value || 0)), why = root.querySelector('#godGemW_' + m.login)?.value || '';
-    if (!n) return toast('ใส่จำนวนเงินก่อน', '💰'); if (!confirm(`${n > 0 ? 'โอน' : 'หัก'} ${money(Math.abs(n))} ${n > 0 ? 'ให้' : 'จาก'} ${m.login}?`)) return; send({ t: 'god', op: 'givemoney', login: m.login, n, why }); },
-  godBank(m, root) { const n = Math.round(+(root.querySelector('#godBank_' + m.login)?.value || 0)), why = root.querySelector('#godGemW_' + m.login)?.value || '';
-    if (!n) return toast('ใส่จำนวนเงินธนาคารก่อน', '🏦'); if (!confirm(`${n > 0 ? 'เพิ่ม' : 'หัก'}เงินธนาคาร ${money(Math.abs(n))} ${n > 0 ? 'ให้' : 'จาก'} ${m.login}?`)) return; send({ t: 'god', op: 'givebank', login: m.login, n, why }); setTimeout(() => FN.godFind(m, root), 300); },
   godResetXp(m, root) { if (!confirm(`รีเซ็ตเลเวลพนักงานบริษัทของ ${m.login} เป็น Lv.1?`)) return; send({ t: 'god', op: 'resetxp', login: m.login, car: 'office' }); setTimeout(() => FN.godFind(m, root), 300); },
-  godGem(m, root) { const n = Math.round(+(root.querySelector('#godGem_' + m.login)?.value || 0)), why = root.querySelector('#godGemW_' + m.login)?.value || '';
-    if (!n) return toast('ใส่จำนวนเพชรก่อน', '💎'); if (!confirm(`${n > 0 ? 'ส่ง' : 'หัก'} 💎${Math.abs(n).toLocaleString()} ${n > 0 ? 'ให้' : 'จาก'} ${m.login}?`)) return; send({ t: 'god', op: 'givegems', login: m.login, n, why }); },
   godRefund(m, root) { const sel = root.querySelector('#godRf_' + m.login), id = sel?.value; if (!id) return; if (!confirm(`คืน "${sel.selectedOptions[0].textContent}" ให้ ${m.login}?\nของจะถูกเอาออก และคืนเงิน/เพชร`)) return; send({ t: 'god', op: 'refundoutfit', login: m.login, id }); setTimeout(() => FN.godFind?.(m, root), 600); },
   godCard(m, root) { if (!confirm(`ส่งบัตรรายเดือน 30 วัน${m.gems ? ' + เพชรทันที' : ''} ให้ ${m.login}?`)) return; send({ t: 'god', op: 'givecard', login: m.login, gems: m.gems ? 1 : 0 }); setTimeout(() => FN.godFind(m, root), 600); },
   godBan(m, root) { const days = +(root.querySelector('#godBanD_' + m.login)?.value || 0), why = root.querySelector('#godBanW_' + m.login)?.value || ''; if (!confirm(`แบน ${m.login} ${days ? days + ' วัน' : 'ถาวร'}?${why ? '\nเหตุผล: ' + why : ''}`)) return; send({ t: 'god', op: 'ban', login: m.login, days, why }); },

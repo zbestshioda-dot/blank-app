@@ -26,4 +26,4 @@ function bus99Panel() {
     <div class="b9L">${PAX99.map((P, i) => mine.includes(i) ? `<button data-m="${svJ({ fn: 'fkPop', k: 'b9One', i })}">${b9Pic(i)}<span><small>${esc(b9Seat(i))}</small><b>${esc(P.n)}</b></span></button>` : `<div><i class="b9Q">?</i><span><small>${esc(b9Seat(i))}</small><b>ยังไม่เจอ</b></span></div>`).join('')}</div></div>`;
 }
 FKPOP.b9One = q => { const P = PAX99[q.i]; if (!P || !(BUS?.mine || []).includes(q.i)) return '';
-  return `<div class="b9B">${b9Pic(q.i)}</div><h3 class="ggPh">${esc(P.n)}</h3><p class="mdX">${esc(P.who)} ${esc(b9Seat(q.i))}</p><div class="b9S">${P.l.map(x => `<p class="${/^["“]/.test(x) ? 'say' : ''}">${esc(x)}</p>`).join('')}</div>`; };
+  return `<div class="b9B"><img src="${paxSrc(q.i)}" alt=""></div><h3 class="ggPh">${esc(P.n)}</h3><p class="mdX">${esc(P.who)} ${esc(b9Seat(q.i))}</p><div class="b9S">${P.l.map(x => `<p class="${/^["“]/.test(x) ? 'say' : ''}">${esc(x)}</p>`).join('')}</div>`; };

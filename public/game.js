@@ -188,6 +188,7 @@ function glowGet(key, w, h, pad, paint) {
   }
   return c;
 }
+//#part sitpose.js
 //#part vehicles.js
 //#part bigsign.js
 //#part placesign.js
@@ -228,7 +229,6 @@ function loadTick() {   // (the people walking along the bar and the headline: l
 //#part toasts.js
 //#part hud.js
 //#part music.js
-//#part cave.js
 //#part couple.js
 // ------------------------------------------------------------------ areas & collision
 let AREA = {};
@@ -299,6 +299,18 @@ const blockedAt = (x, y) => { const r = G.radius; return yardLocked(x, y) || hou
 //#part storyscene.js
 //#part storygames.js
 //#part people.js
+//#part cave.js
+//#part aquarium.js
+//#part riderview.js
+//#part garage.js
+//#part knowhow.js
+//#part handheld.js
+//#part memlock.js
+//#part passview.js
+//#part libraryview.js
+//#part projview.js
+//#part craftview.js
+//#part transitview.js
 //#part folks.js
 //#part route99.js
 //#part scenes.js
@@ -319,6 +331,7 @@ const blockedAt = (x, y) => { const r = G.radius; return yardLocked(x, y) || hou
 //#part moneyview.js
 //#part homesview.js
 //#part setview.js
+//#part godview.js
 //#part chatroom.js
 //#part market.js
 //#part stallview.js
@@ -339,7 +352,7 @@ const blockedAt = (x, y) => { const r = G.radius; return yardLocked(x, y) || hou
 //#part contacts.js
 //#part wallpaper.js
 //#part phone.js
-const AV = 'v135';   // atlas version: bump after any atlas rebuild (the texture atlas below uses it too, so phones never mix an old picture with a new map)
+const AV = 'v137';   // atlas version: bump after any atlas rebuild (the texture atlas below uses it too, so phones never mix an old picture with a new map)
 //#part maptiles.js
 //#part ground.js
 //#part season.js
@@ -384,6 +397,8 @@ const AV = 'v135';   // atlas version: bump after any atlas rebuild (the texture
 //#part shiftthug.js
 //#part shifttempleboy.js
 //#part shiftmonk.js
+//#part shiftbrahmin.js
+//#part shiftshaman.js
 //#part rounds.js
 //#part hudpins.js
 //#part officegames.js
@@ -398,7 +413,7 @@ const AV = 'v135';   // atlas version: bump after any atlas rebuild (the texture
 //#part undertaker.js
 //#part possess.js
 window.__ltCu = { send: o => send(o), ftool: k => FTOOL.set(myId, [k, performance.now()]), fishUp: id => (fishUp = { t0: performance.now(), id }), cast: () => me?.cast?.state || "", cu: () => CU, me: () => me, pl: id => P.get(id), catchPop: (item, first, kg, pb, daily) => catchPop({ item, first, kg, pb, daily }), pos: () => [...P.values()].map(p => [p.id, p.x, p.y, inMyDim(p) ? 1 : 0]) };   // 🧪 tools: culprit playtest
-window.__lt = { grip: (l, T) => tgSheet(l, T), get sea() { return SEA; }, openMap: id => openMap(id), bindPanel: r => bindPanel(r), mini: m => miniOpen(m), get run() { return RUN; }, runGo: (s, k) => k ? { l: () => runMove(-1), r: () => runMove(1), u: runJump, d: runSlide }[k]() : runStart(s), rb: m => rbResult(m), rite: m => utRite(m), get riteNow() { return UTR; }, rideGrid(keys, T = 56) {   // 🧪 tools/play.js: every ride × side-left / side-right / front / back on one canvas (to line riders up)
+window.__lt = { grip: (l, T) => tgSheet(l, T), daily: d => showDaily(d, 1), get sea() { return SEA; }, openMap: id => openMap(id), talkFolk: o => talkToTown(o), bindPanel: r => bindPanel(r), mini: m => miniOpen(m), get run() { return RUN; }, runGo: (s, k) => k ? { l: () => runMove(-1), r: () => runMove(1), u: runJump, d: runSlide }[k]() : runStart(s), rb: m => rbResult(m), rite: m => utRite(m), get riteNow() { return UTR; }, rideGrid(keys, T = 56) {   // 🧪 tools/play.js: every ride × side-left / side-right / front / back on one canvas (to line riders up)
     const cw = T * 4, ch = T * 3.6, c = document.createElement('canvas'); c.width = cw * 4; c.height = ch * keys.length; const g = c.getContext('2d');
     g.fillStyle = '#cfe3c4'; g.fillRect(0, 0, c.width, c.height);
     const me0 = { ...(P.get(myId) || {}), id: -1, g: me.gender, lk: me.look || {}, ps: 0, pt: 0, whlT: 0, pose: '' }, oc = ctx, ot = TS; ctx = g; TS = T;
@@ -412,7 +427,7 @@ window.__lt = { grip: (l, T) => tgSheet(l, T), get sea() { return SEA; }, openMa
     list.forEach((p, r) => [['front', 0], ['front', 1], ['back', 0], ['back', 1], ['side', 0], ['side', 1]].forEach(([v, st], i) => drawCharTo(g, { lk: {}, ...p }, cw * i + cw / 2, ch * r + ch - 6, T * 1.55 / CH_REF, v, st, true)));
     Object.assign(c.style, { position: 'fixed', left: 0, top: 0, zIndex: 99999 }); document.body.appendChild(c); return c.width + 'x' + c.height;
   }, charFrameT: (f, lk) => charFrame(f, { ...DEFAULT_LOOK, ...lk }), hqTest(fn) {   // 🧪 one built frame (tools: speck check)
-   fn({ m: P.get(myId), me, set(h, d, p) { HQS = h; DIST = d; HQP = p; layoutFurniture(); } }); }, tryXToggle, s3Mg, msEnd: () => msClose(), get jg() { return JG.cur; }, get sft() { return SFT.cur; }, sftOpen: k => sftOpen(k), folkFace, dialog, dlgTap, get folks() { return FOLKS; }, get staff() { return STAFF; }, tradeTest(m) { trade = m; renderTrade(); }, nbFirstFish, nsPlay, nsLife, nsHow, NS_A, hoodTalk, HOOD, PF, FN, openPanel, btnTour, openMap, get hg() { return { real: hgReal, v: HGV }; }, msShow, kBanner, placeSign, get place() { return { PB, TURF, art: turfArt, paint: turfPaint, at: distAt, me: () => P.get(myId) }; }, get eco() { return ECO; }, get fxLow() { return FX_LOW; }, get dpr() { return DPR; }, get zn() { return ZN; }, get TS() { return TS; }, get picking() { return picking; }, get placing() { return placing; }, send, mgStart, mgMenu, get traffic() { return traffic; }, get ambs() { return ambs; }, ambStart, P, camera, walkTo, get wd() { return wd; }, get me() { return me; }, get myId() { return myId; }, get running() { return running; }, get apath() { return autoPath ? 1 : 0; }, get TRYON() { return TRYON; }, tryOnToggle, get TS() { return TS; }, openPanel, drawCharTo, get G() { return G; }, talkTo, spicCrop, get STAFF() { return STAFF; }, get tox() { return TOX; }, gearHtml, nbGo, miniOpen, starPop };   // read-only hooks for automated UI tests
+   fn({ m: P.get(myId), me, set(h, d, p) { HQS = h; DIST = d; HQP = p; layoutFurniture(); } }); }, tryXToggle, s3Mg, msEnd: () => msClose(), get jg() { return JG.cur; }, get sft() { return SFT.cur; }, sftOpen: k => sftOpen(k), folkFace, dialog, dlgTap, get folks() { return FOLKS; }, get staff() { return STAFF; }, tradeTest(m) { trade = m; renderTrade(); }, nbFirstFish, nsPlay, nsLife, nsHow, NS_A, hoodTalk, HOOD, PF, FN, openPanel, btnTour, openMap, busRide, doAct, drawCharTo, get hg() { return { real: hgReal, v: HGV }; }, msShow, kBanner, placeSign, get place() { return { PB, TURF, art: turfArt, paint: turfPaint, at: distAt, me: () => P.get(myId) }; }, get eco() { return ECO; }, get fxLow() { return FX_LOW; }, get dpr() { return DPR; }, get zn() { return ZN; }, get TS() { return TS; }, get picking() { return picking; }, get placing() { return placing; }, send, mgStart, mgMenu, get traffic() { return traffic; }, get ambs() { return ambs; }, ambStart, P, camera, walkTo, get wd() { return wd; }, get me() { return me; }, get myId() { return myId; }, get running() { return running; }, get apath() { return autoPath ? 1 : 0; }, get TRYON() { return TRYON; }, tryOnToggle, get TS() { return TS; }, openPanel, drawCharTo, get G() { return G; }, talkTo, spicCrop, get STAFF() { return STAFF; }, get tox() { return TOX; }, gearHtml, nbGo, miniOpen, starPop };   // read-only hooks for automated UI tests
 $('#tchatForm').onsubmit = e => { e.preventDefault(); const i = $('#tchatIn'); if (i.value.trim()) send({ t: 'trade_chat', text: i.value }); i.value = ''; };
 window.__lt && (window.__lt.closePanel = () => closePanel(), window.__lt.fg = () => FG && { mode: FG.mode, ten: FG.ten, dist: FG.dist, run: FG.run, surf: performance.now() >= FG.surf && performance.now() <= FG.surfEnd }, window.__lt.walk = (x, y) => walkTo(x, y), window.__lt.act = (st, op, ex) => doAct(st, op, ex), window.__lt.guide = k => setGuide(k, false, true), window.__lt.toast = toast, window.__lt.panel = () => panel, window.__lt.msEnd = () => msClose(), window.__lt.popReset = () => { stgEnd(); STG.q.length = 0; toast.q = []; toast.busyUntil = 0; recentToasts.clear(); $('#reqs').replaceChildren(); $('#reqTop').replaceChildren(); gainClear(); }, window.__lt.gain = gain, window.__lt.gains = () => GF.q.length + GF.on.length, window.__lt.stg = () => STG.q.length, window.__lt.pop = { questPop, shareOffer, showReq, showRing, handle, nbStepCard, ngBox, ngShow, paintDogChip, paintCallChip, setCall: v => { call = v; paintCallChip(); } }, window.__lt.meXY = () => { const c = camera(), m = P.get(myId); return m && [m.rx * TS - c.x, (m.ry - .35) * TS - c.y, TS]; }, window.__lt.popup = popup, window.__lt.dialogClose = dialogClose, window.__lt.dialog = dialog, window.__lt.gmap = () => G, window.__lt.gcBake = gcBake, window.__lt.gbench = (rad = 0, at = null) => { const A = drawArea, r = []; if (!A) return null; const mx = (at?.[0] ?? me?.x ?? 0) / GCH | 0, my = (at?.[1] ?? me?.y ?? 0) / GCH | 0; for (let cy = Math.floor(A.y / GCH); cy < Math.ceil((A.y + A.h) / GCH); cy++) for (let cx = Math.floor(A.x / GCH); cx < Math.ceil((A.x + A.w) / GCH); cx++) { if (rad && (Math.abs(cx - mx) > rad || Math.abs(cy - my) > rad)) continue; clearGroundCache(); PCACHE.clear(); gBuilt = 0; const t = performance.now(); groundChunk(A, cx, cy); r.push(performance.now() - t); } r.sort((a, b) => b - a); return { n: r.length, max: Math.round(r[0]), p90: Math.round(r[Math.floor(r.length * .1)]), avg: Math.round(r.reduce((a, b) => a + b, 0) / r.length) }; });   // 🧪 how long baking each ground chunk takes   // 🧪 tools/play.js
 })();

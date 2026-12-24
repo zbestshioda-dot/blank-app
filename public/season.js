@@ -5,13 +5,13 @@
 // seaTick()   every frame, one comparison: a new look clears the baked ground and the old look's pictures, so only one season is in memory
 // seaGround() the lawn's own textures and rims in the look's colours, once per look (nothing is recoloured while playing)
 // seaSky()    a few flakes / drops / petals that belong to the ground, not to the glass: no haze over the screen, ⚙️ → จอ turns them off
-const SEA_V = 3, SEA_TREES = ['tree', 'tree2', 'tree3', 'tree4', 'tree_oak', 'tree_twin', 'tree_white', 'tree_pink', 'tree_pink2', 'tree_cone', 'pine', 'pine2', 'palm', 'bush', 'bush2'];
+const SEA_V = 6, SEA_TREES = ['tree', 'tree2', 'tree3', 'tree4', 'tree_oak', 'tree_twin', 'tree_white', 'tree_pink', 'tree_pink2', 'tree_cone', 'pine', 'pine2', 'palm', 'bush', 'bush2'];
 const SEA_SNOW = `b_toolshop_f b_showroom_f b_school2_f b_bank2_f b_market2_f b_hospital2_f b_tower_f b_flower2_f b_police2_f b_fire2_f b_furnshop_f b_salon_f b_library_f b_factory_f b_cafe2_f b_kitchen_f b_rider2_f b_fishstall_f b_mayorhome_f b_boutique_f b_casino_f b_cs1_f b_cs2_f b_cs4_f b_garage_f b_gas_f b_pet1_f b_pet2_f b_gym1_f b_fortune_f b_bakery_f b_condo_f b_arcade_f b_bar_f b_playland_f b_clawbooth_f b_photobooth_f hu_1 hu_2 hu_3 hu_4 hu_5 hu_6 hu_7 hu_8 hu_9 hu_10 wt_wall wt_side wt_side2 wt_post wt_gate wt_chedi wt_ash wt_naga wt_naga_l wt_bodhi wt_bowls v_plot v_gate v_fence v_side v_wicket v_booth v_clothes fence_white wall_stone o_mailbox o_lamp o_lampball o_fountain o_noticeboard o_bin`.split(' ');   // ❄️ roofs, homes, temple, fences, street things
 const SEA_HAS = {
   h: new Set(['tree2', 'tree_white', 'tree_pink', 'tree_pink2', 'pinktree', 'goldtree', 'flametree', 'petals', 'petals2']),
   r: new Set([...SEA_TREES, 'puddle', 'puddle2', 'shroom', 'fern']),
   a: new Set([...SEA_TREES, 'd_bamboo', 'heap', 'leaves', 'drygrass', 'log']),
-  w: new Set([...SEA_TREES, 'd_bamboo', 'snowman', 'drift', 'drift2', 'rock', ...SEA_SNOW, 'hh_house', 'gang_hq', 'watgate', 'temple', 'benches', 'traffic_light']) };
+  w: new Set([...SEA_TREES, 'd_bamboo', 'snowman', 'drift', 'drift2', 'rock', ...SEA_SNOW, 'hh_house', 'tx_way', 'o_tunnel', 'd_ferry0', 'd_ferry1', 'd_ferry2', 'b_sweet_f', 'gang_hq', 'watgate', 'temple', 'benches', 'traffic_light']) };
 // whole sheets with a season look of their own: everyday file · is it on screen yet · put the new one in
 const SEA_SHEET = {
   gang_hq: ['assets/gang_hq.webp?v=3', () => HQ_IMG.src, im => { HQ_IMG = im; HQ_TINT.clear(); }], watgate: ['assets/watgate.webp?v=5', () => GATE_IMG, im => { GATE_IMG = im; }], temple: ['assets/temple.webp?v=8', () => WIMG, im => { WIMG = im; }],

@@ -8,7 +8,7 @@ const ctx = { document, console: { info: s => assert.match(s, /year_1996\.dat/) 
   Date: { now: () => 1000 }, clockOff: 50, TTS_ON: 0, myId:1, P:new Map([[1,{}]]), me:{},
   setTimeout(fn, delay) { timer = {fn,delay}; return 1; }, clearTimeout() { cancelled = true; }
 };
-vm.runInNewContext(src.slice(src.indexOf('// Route 99 secrets'),src.indexOf('function bus99Bg')), ctx);
+vm.runInNewContext(src.slice(src.indexOf('// Route 99 secrets'),src.indexOf('// 👻 inside bus 99')), ctx);
 const start = Date.UTC(2026,11,17,20,17);
 for(const [ms,v] of [[-1,0],[3000,1],[30000,1],[60000,0],[7*3600000,0]]) assert.equal(ctx.sky317(start+ms),v);
 for(const [r,title] of [[.1,'สาย 99 ใกล้ถึงแล้ว...'],[.9,'เบาะ 13 ยังว่างนะ']]) {

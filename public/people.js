@@ -22,6 +22,7 @@ function pplDraw(c) {
 const PPL_IO = window.IntersectionObserver ? new IntersectionObserver(L => { for (const e of L) if (e.isIntersecting) { PPL_IO.unobserve(e.target); pplDraw(e.target); } }, { rootMargin: '240px' }) : null;   // a long feed: a picture is drawn when it is about to be seen
 const qcdTxt = t => { const s = Math.max(0, Math.floor((t - (Date.now() + clockOff)) / 1000)); return s >= 86400 ? `${Math.floor(s / 86400)} วัน ${Math.floor(s % 86400 / 3600)} ชม.` : s >= 3600 ? `${Math.floor(s / 3600)} ชม. ${Math.floor(s % 3600 / 60)} นาที` : `${Math.max(1, Math.floor(s / 60))} นาที`; };   // (music.js keeps it going)
 function pplBind(root) {   // (called by bindPanel)
+  dgBind(root); aqBind(root); gxBind(root);   // 🗝️ cave.js · 🐠 aquarium.js
   root.querySelectorAll('canvas[data-ppl]').forEach(c => { if (PPL_IO && c.closest('.sfP')) PPL_IO.observe(c); else pplDraw(c); });
   root.querySelectorAll('.qcd:empty').forEach(e => { e.textContent = qcdTxt(+e.dataset.t); });
 }

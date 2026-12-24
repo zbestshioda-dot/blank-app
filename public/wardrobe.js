@@ -5,8 +5,8 @@ const fkSw = (t, s, on, m) => `<button class="fkSw" role="switch" aria-checked="
 const BG_CAT = [['all', 'ทั้งหมด'], ['food', 'ของกิน'], ['raw', 'วัตถุดิบ'], ['fish', 'ปลา'], ['med', 'ยา'], ['use', 'ของใช้']];
 const bgCat = id => { const it = G.items[id]; return it.pharmacy ? 'med' : it.kind === 'crop' ? 'raw' : it.kind === 'fish' ? 'fish' : it.eat && !it.egg ? 'food' : 'use'; };
 function bagPanel(p) {
-  const wear = p.gtab === 'wear';
-  return `<h2>${wear ? 'ตู้เสื้อผ้า' : 'กระเป๋า'}</h2><div class="fk bg">${fkTabBar([['bag', '', 'กระเป๋า', { fn: 'qtab', set: { gtab: '' } }], ['wear', '', 'ตู้เสื้อผ้า', { fn: 'qtab', set: { gtab: 'wear' } }]], wear ? 'wear' : 'bag')}${wear ? wdBody(p) : bgBody(p)}</div>`;
+  const wear = p.gtab === 'wear', car = p.gtab === 'car';
+  return `<h2>${wear ? 'ตู้เสื้อผ้า' : car ? 'รถของฉัน' : 'กระเป๋า'}</h2><div class="fk bg">${fkTabBar([['bag', '', 'กระเป๋า', { fn: 'qtab', set: { gtab: '' } }], ['wear', '', 'ตู้เสื้อผ้า', { fn: 'qtab', set: { gtab: 'wear' } }], ['car', '', 'รถ', { fn: 'qtab', set: { gtab: 'car' } }]], wear ? 'wear' : car ? 'car' : 'bag')}${wear ? wdBody(p) : car ? carBody(p) : bgBody(p)}</div>`;
 }
 function bgBody(p) {
   const all = Object.entries(me.inv || {}).filter(([id, q]) => q > 0 && G.items[id] && G.items[id].kind !== 'gear'), n = k => k === 'all' ? all.length : all.filter(([id]) => bgCat(id) === k).length, cat = BG_CAT.some(c => c[0] === p.gcat) && n(p.gcat) ? p.gcat : 'all', q = (p.bq || '').trim().toLowerCase();

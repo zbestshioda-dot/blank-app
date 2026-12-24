@@ -6,7 +6,7 @@ const POS_T = [['act', 'ทำอะไร'], ['money', 'เงิน'], ['bag',
 const POS_W = { market: 'ตลาดกลาง', bag: 'กระเป๋า', phone: 'มือถือ', quests: 'เควสต์', bank: 'ธนาคาร', mail: 'จดหมาย', chat: 'แชท', gang: 'แก๊ง', pets: 'สัตว์เลี้ยง', rank: 'อันดับ', achv: 'ความสำเร็จ', profile: 'หน้าผู้เล่น', player: 'ดูผู้เล่นคนอื่น', settings: 'ตั้งค่า', news: 'ข่าวอัปเดต', ledger: 'ประวัติการเงิน', gems: 'ร้านเพชร', topup: 'เติมเพชร', gacha: 'ตู้กาชา', career: 'งานของฉัน', staff: 'คุยกับเจ้าหน้าที่', folks: 'ชาวเมือง', lbook: 'สมุดชีวิต', tour: 'สมุดเที่ยวเมือง', paper: 'หนังสือพิมพ์', bug: 'แจ้งบัค', tpass: 'ทาวน์พาส', homes: 'บ้านสวย', map: 'แผนที่', stock: 'การ์ดบริษัท', lotto: 'ลอตเตอรี่', gear: 'อุปกรณ์', shift: 'หน้าเข้ากะ', story: 'เนื้อเรื่อง', talk: 'กำลังคุย' };
 const posTime = t => { const s = Math.max(0, Math.round((Date.now() + clockOff - t) / 1000)); return s < 5 ? 'เมื่อกี้' : s < 60 ? `${s} วิก่อน` : s < 3600 ? `${Math.floor(s / 60)} นาทีก่อน` : new Date(t).toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); };
 function posGot(v) {
-  if (!me?.admin) return; if (!POS.on || POS.l !== v.l) { if (POS.want !== v.l) return; Object.assign(POS, { on: 1, l: v.l, tab: 'act', min: 0 }); closePanel(); autoPath = null; autoNav = false; joy = null; document.body.classList.add('poss'); FX.play('open'); }
+  if (!me?.admin) return; if (!POS.on || POS.l !== v.l) { if (POS.want !== v.l && POS.want !== v.id) return; Object.assign(POS, { on: 1, l: v.l, want: v.l, tab: 'act', min: 0 }); closePanel(); autoPath = null; autoNav = false; joy = null; document.body.classList.add('poss'); FX.play('open'); }
   POS.id = v.id; POS.at = Date.now(); POS.v = v; posDraw();
 }
 function posEnd(quiet) { if (!POS.on) return; Object.assign(POS, { on: 0, id: 0, v: null, want: '' }); document.body.classList.remove('poss'); $('#poss')?.remove(); if (!quiet) { send({ t: 'god', op: 'possoff' }); FX.play('click'); } }
@@ -30,8 +30,7 @@ function posDraw() {
   set('.psNow', `<p><b>${esc(v.do)}</b>${v.pn ? `<span>เปิดหน้าต่าง ${esc(POS_W[w] || w)}</span>` : ''}</p><p class="m"><span>${money(v.m)}</span><span>ธนาคาร ${money(v.b)}</span><span>เพชร ${v.g.toLocaleString()}</span><span>พลังงาน ${v.en}</span></p>${last ? `<p class="${last[1] > 0 ? 'up' : 'dn'}">${last[1] > 0 ? 'ได้' : 'จ่าย'} ${money(Math.abs(last[1]))} จาก ${esc(lgSplit(last[2])[1])} · ${posTime(last[0])}</p>` : ''}`);
   set('.psTabs', POS_T.map(([k, l]) => `<button data-t="${k}" class="${k === POS.tab && !POS.min ? 'on' : ''}">${l}</button>`).join('')); set('.psL', POS.min ? '' : posBody(v));
 }
-const posBookHtml = () => `<div class="secT">👻 ประวัติการสิง</div>${posBook ? `<div class="list">${posBook.map(([t, a, w, s]) => `<div class="item"><div class="nm"><b data-raw>${esc(a)}</b> สิง <b data-raw>${esc(w)}</b><small>${new Date(t).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' })} · ${s ? `นาน ${s < 60 ? `${s} วินาที` : `${Math.round(s / 60)} นาที`}` : 'กำลังดูอยู่'}</small></div></div>`).join('') || '<div class="sub">ยังไม่มีใครสิงใคร</div>'}</div>` : B('ดูว่าใครสิงใครเมื่อไหร่', { t: 'god', op: 'possbook' })}`;
-Object.assign(FN, { posGo(m) { POS.want = m.login; send({ t: 'god', op: 'poss', login: m.login }); } });
+Object.assign(FN, { posGo(m) { POS.want = m.id || m.login; send({ t: 'god', op: 'poss', login: m.login, id: m.id }); } });
 // every player: the name of the window that is open (never what is in it), only when it changes
 let posPn = '';
 setInterval(() => {

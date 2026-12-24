@@ -94,7 +94,7 @@ function handle(m) {
         let s = P.get(p.id);
         if (!s) { s = { x: p.x, y: p.y, rx: p.x, ry: p.y, ox: 0, oy: 0, f: p.f, bubble: '', bt: 0 }; P.set(p.id, s); }
         if (p.fn && p.fn !== s.fn && String(p.fn).startsWith('pool:') && s.name) setTimeout(() => { const q = s.fn && funPos(s); if (!q) return; FX.burst(q.x, q.y - .5, '#d8f2ff', 22); FX.ring(q.x, q.y - .4, '#ffffff', 900, 1.4); FX.play('splash'); }, 60);   // jumping into the pool: a big splash
-        Object.assign(s, { dk: p.dk || 0, gk: p.gk || '', mc: p.mc || 0, vl: p.vl || 0, vg: p.vg || 0, um: p.um || 0, hd: p.hd || '', hh: p.hh || 0, og: p.og || '', umb: p.umb || 0, kl: p.kl || 0, id: p.id, name: p.name, av: p.av, c: p.c, utR: p.utR || 0, lv: p.lv, dz: p.dz || [], pose: p.pose, title: p.title, tr: p.tr, g: p.g, lk: p.lk, npc: p.npc, zb: p.zb || '', hg: p.hg || '', ap: p.ap || 0, adm: p.adm, w: p.w, sad: p.sad, of: p.of || '', face: p.face || '', th: p.th, afk: p.afk, wk: p.wk, desc: p.desc, tf: p.tf, fn: p.fn || '', veh: p.veh || '', vc: p.vc || 0, ps: p.ps || 0, fl: p.fl || 0, wg: p.wg || 0, pt: p.pt || '', pn: p.pn || '', plv: p.plv || 0, pl: p.pl || 0, gg: p.gg || 0, bl: p.bl || '', au: p.au || '', wwm: p.wwm || 0, fid: p.fid || '', mayo: p.mayo || 0, fx: p.fx || '' });
+        Object.assign(s, { dk: p.dk || 0, gk: p.gk || '', mc: p.mc || 0, vl: p.vl || 0, vg: p.vg || 0, um: p.um || 0, hd: p.hd || '', hh: p.hh || 0, og: p.og || '', umb: p.umb || 0, kl: p.kl || 0, id: p.id, name: p.name, av: p.av, c: p.c, utR: p.utR || 0, lv: p.lv, dz: p.dz || [], pose: p.pose, title: p.title, tr: p.tr, g: p.g, lk: p.lk, npc: p.npc, zb: p.zb || '', hg: p.hg || '', ap: p.ap || 0, nn: p.nn || 0, adm: p.adm, w: p.w, sad: p.sad, of: p.of || '', face: p.face || '', th: p.th, afk: p.afk, wk: p.wk, desc: p.desc, tf: p.tf, fn: p.fn || '', veh: p.veh || '', vc: p.vc || 0, ps: p.ps || 0, fl: p.fl || 0, wg: p.wg || 0, pt: p.pt || '', pn: p.pn || '', plv: p.plv || 0, pl: p.pl || 0, gg: p.gg || 0, bl: p.bl || '', au: p.au || '', wwm: p.wwm || 0, fid: p.fid || '', mayo: p.mayo || 0, fx: p.fx || '' });
         if (p.id !== myId) { if (p.fc && !s.fc) { s.fcB = findWater(p.x, p.y); s.fcT = performance.now(); } s.fc = p.fc || 0; if (!s.fc) s.fcB = null; }
         if (p.id === myId && !s.init) { s.init = true; s.x = s.rx = p.x; s.y = s.ry = p.y; }
       }
@@ -179,12 +179,7 @@ function handle(m) {
     case 'share': shareOffer(m); break;
     case 'fc': fcMsg(m); break;
     case 'hc': hcShow(m); break;
-    case 'dg': {                                  // 🗝️ treasure cave: sounds from what changed, then redraw
-      const o = DGV?.g, n = m.g;
-      if (o && n) { if (n.hp < o.hp) { FX.play('chop'); DGHIT = Date.now(); } else if (n.bag.money > o.bag.money) FX.play('prize', n.bag.shard > o.bag.shard ? 5 : n.bag.crystal > o.bag.crystal ? 3 : 1); else if (n.f > o.f) FX.play('pop'); if (n.relics.length > o.relics.length) FX.play('levelup'); }
-      if (o && !n && m.res) FX.play(m.res.over === 'dead' ? 'fail' : 'chime');
-      DGV = m; if (panel?.kind === 'dg') refreshPanel(true); break;
-    }
+    case 'dg': dgIn(m); break;   // 🗝️ treasure cave (cave.js)
     case 'wedinfo': WEDI = m; m._t = Date.now(); if (['wed', 'couple'].includes(panel?.kind)) refreshPanel(true); break;
     case 'wedask': openPanel({ kind: 'wedask', ...m }); FX.play('coin'); break;
     case 'fw': fwShow(m); break;
@@ -234,7 +229,7 @@ function handle(m) {
     case 'ctc': ctcFaces(m); break;
     case 'mkbook': MKB = { ...m, sig: mkSig(m.id) }; fkPopDraw(); break;   // 🏪 market.js
     case 'eggbook': EGGBOOK = m; if (panel?.kind === 'eggbook' || panel?.kind === 'lbook') refreshPanel(true); break;
-    case 'memlock': MEMLOCK = m; if (panel?.kind === 'memlock') refreshPanel(true); break;
+    case 'memlock': mlkMsg(m); break;
     case 'hginv': popup(`👻 <b>${esc(m.from)}</b> ชวนคุณเข้าตี้บ้านผีสิง (ห้อง ${esc(m.code)} · ${m.n}/3)`, [['✅ เข้าตี้เลย', 'primary', () => send({ t: 'haunt', op: 'pjoin', code: m.code })], ['ปฏิเสธ', '', () => {}]], 25000, true); FX.play('giggle'); break;
     case 'hgdash': if (Date.now() > hgDashT) { hgDashT = Date.now() + 1500; hgSnd('sting', .7) || FX.play('groan'); } if (navigator.vibrate) navigator.vibrate(70); hgStaticT = Date.now() + 220; hgStaticA = .25; break;   // 💨 a ghost lunges at you
     case 'ww': case 'wwturn': case 'wwdie': wwMsg(m); break;
@@ -286,14 +281,15 @@ function handle(m) {
     case 'poss': posGot(m.v); break;   // 👻 possess.js
     case 'possbook': posBook = m.list; if (panel?.kind === 'god') refreshPanel(true); break;
     case 'ledger': ledgerRes = m; if (panel?.kind === 'ledger') refreshPanel(true); break;
-    case 'pay': payRes = m; if (panel?.kind === 'topup' || panel?.kind === 'gems') refreshPanel(true); break;
+    case 'pay': payRes = m; if (panel?.kind === 'topup' || panel?.kind === 'gems' || panel?.kind === 'vip') refreshPanel(true); break;
     case 'tpass': passRes = m; if (panel?.kind === 'tpass') refreshPanel(true); break;
     case 'offer': offerPop(m); break;
     case 'gwin': gcNews(m); break;
     case 'payadmin': payAdm = m; if (panel?.kind === 'payadmin') refreshPanel(true); break;
     case 'payqr': payOpenRef = m.ref; if (panel?.kind === 'topup') { refreshPanel(true); $('#panelBody').parentElement.scrollTop = 0; } else openPanel({ kind: 'topup' }); break;
     case 'payredir': toast('กำลังไปหน้าชำระเงิน…', '💳'); setTimeout(() => { location.href = m.url; }, 300); break;
-    case 'godfind': godFindRes = m; if (panel?.kind === 'god') refreshPanel(true); break;
+    case 'godfind': godFindRes = m; if (panel?.kind === 'god') if ($('#gvQ') && GV.q.trim()) gvShow(); else refreshPanel(true); break;
+    case 'godhome': GVH = m; if (panel?.kind === 'god' && !GV.q) refreshPanel(true); break;
     case 'quiz': {                                  // classroom pop quiz
       document.querySelectorAll('.req.quiz').forEach(e => e.remove()); if (m.end) break;
       const d = popup(`${m.teacher ? '👩‍🏫 <b>อาจารย์เรียกตอบ!</b>' : '📝 <b>ควิซประจำคาบ</b>'} <small>(${m.sec} วินาที)</small><br>${esc(m.q)}`, m.o.map((txt, i) => [txt, 'good', () => send({ t: 'quizans', i })]), m.sec * 1000);
@@ -350,7 +346,7 @@ function handle(m) {
       else if (m.op === 'ask') revAsk(m.p);
       else if (m.op === 'res') revShow(m.p);
       break;
-    case 'bugs': bugList = m.list; bugErrs = m.errs || []; if (panel?.kind === 'god') refreshPanel(true); break;
+    case 'bugs': bugList = m.list; bugErrs = m.errs || bugErrs; if (GVH) GVH.todo.bug = bugList.filter(b => !b.done && !b.rep).length; if (panel?.kind === 'god') refreshPanel(true); break;
     case 'astats': aStats = m.s; if (panel?.kind === 'astats') refreshPanel(true); else openPanel({ kind: 'astats' }); break;
     case 'reset': try { localStorage.removeItem('lt_tut2'); } catch { } guide = null; break;   // (no tutorial cards after a reset: user-set 19 Dec)
     case 'crave': FX.play('ding'); break;

@@ -40,8 +40,11 @@ for (let i = 0; i < 40; i++) {   // 📦💼🎸 the fifth set
   for (const [id, c] of P('beggar')) assert(S.TUNE.includes(c.a) && (id > 199 || !c.w));
   for (const [id, c] of P('thug')) { assert(id % 100 >= S.WIN ? c.a === 'win' && !c.vip : S.TELL.includes(c.a)); assert(!c.f || id > 199 && c.f !== c.a); }
   for (const [id, c] of P('templeboy')) assert.strictEqual(c.a, id % 100 >= 85 ? 'bell' : id % 100 >= 70 ? 'shoo' : 'leaf');
+  for (const [id, c] of P('brahmin')) { assert(id % 100 >= S.CALM ? c.a === 'calm' && !c.vip : S.SHAPE[c.a] === c.sev && c.k === c.a); assert(!c.f || id > 199); }
+  for (const [id, c] of P('shaman')) { assert(S.BREW.includes(c.a) && S.SPOOK.includes(c.k)); assert.strictEqual(c.a, c.a.split('+').sort().join('+'), 'the page sends what is in the pot in order'); assert(id > 199 || !c.a.includes('w'), 'coconut comes with the third step'); }
   { const L = P('monk'); for (const [id, c] of L) assert(S.BELL.includes(c.a) && c.d >= 1 && (id > 99 || !c.h && c.a === 'bowl')); for (let ph = 0; ph < 4; ph++) { const M = L.filter(([id]) => Math.floor(id / 100) === ph), ms = M.reduce((t, [, c]) => t + (c.d + c.h) * 620, 0) / M.length; assert(ms > S.PACE.monk, 'the notes come no faster than the server believes: ' + ms); } }
 }
+for (const id of Object.values(S.PLACE)) assert(D.STATIONS.some(s => s.id === id), id); for (const c of Object.values(S.CAR)) assert(D.STATIONS.some(s => s.id === S.placeOf(c)), c + ' has a place to work');
 { const q = S.open('teacher', 1, 0, D.RECIPES, 0, rng(1)); q.combo = 4; S.slip(q, -1); assert(q.combo === 0 && !Object.keys(q.dirty).length, 'disturbing a pupil only ends the row'); }
 // points: a right answer, a row of five, a slip, an impossible one
 const now = 1e6, s = S.open('police', 1, 0, D.RECIPES, now, rng(3)); for (const c of Object.values(s.L)) delete c.vip;

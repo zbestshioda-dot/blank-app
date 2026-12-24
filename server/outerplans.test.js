@@ -25,7 +25,7 @@ for (const [id, gate] of [['housing', 'housing_in'], ['temple', 'temple_in'], ['
   for (const b of H) { const d = D.STATIONS.find(s => s.id === 'door_' + b.id), y = G['yardout' + b.house]; assert.ok(d.x === b.x + b.w / 2 && Math.hypot(d.x - y.x, d.y - y.y) < 1.5, b.id); }
   ok(true, `room for the widest home (${wide.toFixed(1)} tiles) on every lot`);
 }
-{ const T = require('./toxicplan'), n = require('./toxic'); for (const [x, y] of [[120, 72], [126, 70], [143, 68], [124, 76], [149, 75]]) assert.ok(T.onTrail(x, y) && !D.blocked(x + .5, y + .5), `trail ${x},${y}`); ok(!T.onTrail(130, 60), 'the forest trail is open and nothing is rolled on it'); }
+{ const T = require('./toxicplan'), n = require('./toxic'); for (const [x, y] of [[120, 72], [126, 70], [143, 68], [124, 76], [149, 75]]) assert.ok(T.onTrail(x, y) && !D.blocked(x + .5, y + .5), `trail ${x},${y}`); ok(!T.onTrail(138, 60) && T.onTrail(126, 60), 'the forest trail is open and nothing is rolled on it'); }
 { // 🌾 the farm map is gone (23 Dec, user-set): nothing points at it any more
   assert.ok(!area('farm') && !G.farm_in && !G.town_from_farm && !D.STATIONS.some(s => s.area === 'farm' || /^(coop|farmbuy|lot|gplot)$/.test(s.type)) && !D.FISH.river, 'farm');
   assert.ok(D.STATIONS.filter(s => s.type === 'gate').every(s => G[s.to]), 'every gate leads somewhere');

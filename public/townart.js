@@ -13,13 +13,16 @@ function drawStall(st, X, Y) {
   f(.27); f(Math.max(.17, Math.min(.27, .27 * max / ctx.measureText(t).width))); ctx.fillText(t, x, y - TS * 2.8, max); ctx.restore();
 }
 // ⛵ a boat tied up at a pier rocks a little, with a ripple round its hull
-const BOATS = { d_swan: 1, d_rowboat: 1, d_longtail: 1 };
+const BOATS = { d_swan: 1, d_rowboat: 1, d_longtail: 1, d_ferry0: 1 };
+// 🔮 the ritual ground in the toxic forest is asleep; between midnight and four its fires, runes and candles glow by themselves, the altar never does (its lit pictures rt_altar1–5 wait for the day it opens)
+const RITE_GLOW = { rt_fire0: t => 'rt_fire' + (1 + Math.floor(t / 260) % 2), rt_rune0: () => 'rt_rune1', rt_candle0: () => 'rt_candle1', rt_stand0: () => 'rt_stand1' };
+const riteSpr = (n, t) => { const f = RITE_GLOW[n], h = hourNow(); return f && h < 4 ? f(t) : n; };
 function drawBoat(e, X, Y, t) {
   const s = atlas?.sprites[e.s]; if (!s) return;
   const w = s[2] / atlas.tile * TS, b = ECO || FX_LOW || townMotion.matches ? 0 : Math.sin(t / 900 + e.x);
   ctx.lineWidth = Math.max(1, TS / 28);
   for (const [k, a] of [[.47, .5], [.56, .22]]) { ctx.strokeStyle = `rgba(255,255,255,${a})`; ctx.beginPath(); ctx.ellipse(e.x * TS + X, (e.y - .22) * TS + Y, w * k + b, TS * (k - .13), 0, .15, Math.PI - .15); ctx.stroke(); }
-  spr(e.s, e.x, e.y + b * .03, X, Y);
+  spr(e.s === 'd_ferry0' && b ? 'd_ferry' + [0, 1, 0, 2][Math.floor(t / 420) % 4] : e.s, e.x, e.y + b * .03, X, Y);
 }
 // 🕰️ the street clock on the square shows the town's own time
 function clockHands(e, X, Y) {

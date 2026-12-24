@@ -289,48 +289,7 @@ function specTick() {
   specEl.querySelector('.x').style.display = specId ? '' : 'none';
 }
 setInterval(specTick, 300);
-// ☂️ an open umbrella held over the head: a coloured canopy (panels + scalloped rim), a shaft down to the hand, swaying a little
-const UMB_COL = [['#e8505b', '#ffd2d5'], ['#3d7be0', '#cfe0ff'], ['#f2b705', '#fff1b8'], ['#2fb36a', '#c9f5da'], ['#8a5cf0', '#e3d6ff'], ['#ff8a3d', '#ffe0c7']];
-// 🎈 a balloon on a string from the hand (or a whole bunch for the seller)
-function balloonShape(x, y, r, col, sh) {
-  ctx.fillStyle = col; ctx.beginPath();
-  if (sh === 'h') { ctx.moveTo(x, y + r * .9); ctx.bezierCurveTo(x - r * 1.5, y - r * .1, x - r * .7, y - r * 1.3, x, y - r * .45); ctx.bezierCurveTo(x + r * .7, y - r * 1.3, x + r * 1.5, y - r * .1, x, y + r * .9); }
-  else if (sh === 's') { for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .5 : r * 1.1; ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } ctx.closePath(); }
-  else ctx.ellipse(x, y, r * .85, r, 0, 0, 7);
-  ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = Math.max(1, r * .08); ctx.stroke();
-  ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.ellipse(x - r * .3, y - r * .35, r * .18, r * .28, -.5, 0, 7); ctx.fill();
-  if (!sh) { ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x, y + r * .95); ctx.lineTo(x - r * .14, y + r * 1.15); ctx.lineTo(x + r * .14, y + r * 1.15); ctx.fill(); }
-}
-function drawBalloon(id, px, top, H, pid, t, lift = 0) {   // lift: float higher on a longer string, clear of the name tag
-  const hx = px + TS * .32, hy = top + H * .5, r = TS * .26;
-  const list = id === 'bunch' ? ['red', 'blue', 'yellow', 'green', 'pink', 'heart', 'purple'] : [id];
-  list.forEach((k, i) => {
-    const B = G.balloons?.[k]; if (!B) return;
-    const sw = Math.sin(t / 700 + (+pid || 0) % 13 + i * 1.7) * TS * .12, n = list.length;
-    const bx = hx + sw + (n > 1 ? (i - (n - 1) / 2) * r * 1.1 : TS * .08), by = top - lift - TS * (n > 1 ? .55 + (i % 3) * .3 : .45);
-    ctx.strokeStyle = 'rgba(60,60,60,.7)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.quadraticCurveTo(hx + sw * .3, (hy + by) / 2, bx, by + r); ctx.stroke();
-    balloonShape(bx, by, r, B.c, B.sh);
-  });
-}
-function drawUmbrella(px, top, H, id, t, ci = -1) {
-  const [c1, c2] = UMB_COL[ci >= 0 && ci < UMB_COL.length ? ci : Math.abs(+id || 0) % UMB_COL.length], r = TS * .62, cx = px + TS * .2, cy = top - TS * .04, hand = top + H * .5;
-  ctx.save(); ctx.translate(cx, hand); ctx.rotate(Math.sin(t / 650 + (+id || 0)) * .05); ctx.translate(-cx, -hand);
-  ctx.strokeStyle = '#2a2a2a'; ctx.lineWidth = Math.max(2, TS * .05); ctx.lineCap = 'round';   // shaft and J handle
-  ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, hand); ctx.arc(cx - TS * .07, hand, TS * .07, 0, Math.PI); ctx.stroke();
-  const n = 6, rim = cy, ry = r * .66, sw = 2 * r / n, X = i => cx - r + i * sw;   // canopy: a half-dome with a scalloped rim, panels in two colours
-  ctx.beginPath(); ctx.moveTo(cx - r, rim); ctx.ellipse(cx, rim, r, ry, 0, Math.PI, 2 * Math.PI);
-  for (let i = n - 1; i >= 0; i--) ctx.quadraticCurveTo(X(i) + sw / 2, rim - TS * .07, X(i), rim);
-  ctx.closePath(); ctx.fillStyle = c1; ctx.fill();
-  ctx.save(); ctx.clip(); ctx.fillStyle = c2;
-  for (let i = 1; i < n; i += 2) { ctx.beginPath(); ctx.moveTo(cx, rim - ry); ctx.lineTo(X(i), rim + 2); ctx.lineTo(X(i + 1), rim + 2); ctx.closePath(); ctx.fill(); }
-  ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.ellipse(cx - r * .35, rim - ry * .55, r * .2, ry * .14, -.6, 0, 7); ctx.fill();   // shine
-  ctx.restore();
-  ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(cx - r, rim); ctx.ellipse(cx, rim, r, ry, 0, Math.PI, 2 * Math.PI);
-  for (let i = n - 1; i >= 0; i--) ctx.quadraticCurveTo(X(i) + sw / 2, rim - TS * .07, X(i), rim);
-  ctx.stroke();
-  ctx.fillStyle = '#2a2a2a'; ctx.beginPath(); ctx.arc(cx, rim - ry - TS * .02, TS * .04, 0, 7); ctx.fill();   // tip
-  ctx.restore();
-}
+// ☂️🎈 the umbrella and the balloon in the hand: handheld.js
 const DISG_HAIR = ['black', 'brown', 'black', 'silver', 'brown'], DISG_SHIRT = ['white', 'blue', 'green', 'red', 'yellow', 'black'];
 // ☠️ in the toxic forest a player with a PPE suit is drawn in it (assets/ppe1-3.webp: 120x112 frames, rows front / back / side walk / pickaxe swing)
 const PPEI = [];
@@ -646,10 +605,11 @@ function drawPlayer(p, X, Y, t) {
   const view = dir === 'down' ? 'front' : dir === 'up' ? 'back' : 'side'; p._tp = null;
   const k = TS * 1.55 / CH_REF * (p.small || 1), H = CH_REF * k;
   let px = px0, py = py0;
-  if (pose === 'seat' && !fo) py -= TS * .28;   // on a bench: sit up on the seat, not on the ground in front of it
+  const bed = lying && bedUnder(p), floor = pose === 'rest' || pose === 'beg' || pose === 'jail';
+  if (pose === 'seat' && !fo) { py -= TS * (view === 'back' ? .3 : view === 'side' ? .26 : .42); if (view === 'side') px += TS * (dir === 'left' ? .14 : -.14); }   // on a bench: sit up on the seat, not on the ground in front of it
   const rvW = RV ? RV.kind !== 'moto' ? (view === 'side' ? 1.2 : .75) : view === 'side' ? .8 : .4 : 0;   // the ride's shadow, half its width
   if (p.fl && !fo) softShadow(px0, py0 + TS * .84, TS * (rvW || .36), TS * (RV ? .2 : .13), .4);   // 🕊️ admin flying: the shadow stays on the ground
-  if (!fo?.high && !fo?.swim && !p.fl) { const rx = TS * (lying ? .55 : rvW || .32); sunShadow(px, py, TS * 1.5, rx); if (p.id === myId && !RV && !lying) meShadow(px, py); softShadow(px, py, rx * 1.3, TS * .17, .4); softShadow(px, py, rx * .7, TS * .08, .35); }   // soft shadow + a darker core right under the feet
+  if (!fo?.high && !fo?.swim && !p.fl && !bed && pose !== 'seat') { const rx = TS * (lying ? .55 : rvW || .32); sunShadow(px, py, TS * 1.5, rx); if (p.id === myId && !RV && !lying) meShadow(px, py); softShadow(px, py, rx * 1.3, TS * .17, .4); softShadow(px, py, rx * .7, TS * .08, .35); }   // soft shadow + a darker core right under the feet
   // A short heel mark behind each stride. Running leaves a longer trail.
   if (moving && p.id === myId && !p.fl && !glide && !fo && !RV && !pose && !ECO && !FX_LOW && !townMotion.matches && drawArea?.id === 'town') {
     const phase = p.walk / 2.8, side = Math.floor(phase) % 2 ? 1 : -1;
@@ -675,14 +635,19 @@ function drawPlayer(p, X, Y, t) {
   const gold = auraOf(p), aura = fxO && gold !== undefined, now0 = performance.now(), mask = fxO && p.of === MASK_OF;
   if (aura) drawAura(px, py, H, now0, false, gold, fxO); if (mask) maskFx(p, px, py - bob, H, now0, false, view, dir === 'left', frame, moving, X, Y, fxO);
   const faR = !lying && !sitting && !fo ? faPre(p, px, py, H) : (p.armsUp = p.fUp = false, p._tip = null); if (!lying && !sitting && !fo) digPre(p, px, py, H, dir);   // ⛏️ dig swing: arms up, hoe behind when facing up   // 🎣 rod behind the body when facing up
+  const work = (p.bl || wd?.ev?.id === 'rain') && !!tgPose(p, dir);   // both hands on the hoe or the can: umbrella and balloon wait
+  const umb = !lying && !fo && !work && wd?.ev?.id === 'rain' && (p.id === myId ? (me?.inv?.umbrella || 0) > 0 : p.um) && !roomOf(p.x, p.y), topY = py - H * .97 - bob + (sitting ? H * .19 : 0);
+  const hold = umb || p.bl && !work && !lying && !fo?.swim ? hhHold(p, umb, !!p.bl && !fo?.swim, view, dir === 'left', sitting || !!fo, now0) : null;   // ☂️🎈 which hand holds what (handheld.js)
   const wings = winged && wingAt(p, px, py, H, view, dir, moving, t); if (wings) { wingGlow(p, wings, t); if (view !== 'back') drawWings(p, wings, t); }   // behind the body, over it when it faces away
+  if (hold) { if (umb) umbUnder(p, hold, px, topY, H, now0); if (hold.bl) drawBalloon(p.bl, px, topY + (umb ? -TS * .3 : 0), H, p.id, now0, p.crowd || NAME_MODE === 'none' ? 0 : TS * (p.title && NAME_MODE === 'all' ? .9 : .55), hold, umb ? TS * .3 : 0); }   // behind the body, so the fist closes over the string and the shaft
   ctx.save(); rideTilt(fo, px, py);
   if (pose === 'gym' && p.gk) drawGym(p, p.gk, px, py, k, H, now0);
+  else if (bed) drawInBed(p, bed.x * TS + X, (bed.y + BED_DY) * TS + Y, k, now0);
   else if (lying) { ctx.translate(px, py - TS * .25); ctx.rotate(-Math.PI / 2); drawCharTo(ctx, p, H * .45, TS * .25, k, 'front', 0, false, false, true); }
   else if (fo?.swim) { ctx.beginPath(); ctx.rect(px - TS, py - H * 1.2, TS * 2, H * .78); ctx.clip(); drawCharTo(ctx, p, px, py + Math.sin(t / 380 + p.id) * TS * .05, k, 'front', 0); }   // swimming: only head and shoulders above the water
-  else if (sitting) drawCharTo(ctx, p, px, py, k, view, 0, dir === 'left', true);   // seated: whole body, legs folded (facing the way the bench does)
-  else { if (!RV && tgXf(p, px, py)); /* ⛏️ lean + squash from the feet, tool and body alike */ else if (!moving) { const br = 1 + Math.sin(now0 / 650 + ((+p.id || 0) % 97)) * .012; ctx.translate(px, py); ctx.scale(2 - br, br); ctx.translate(-px, -py); } const ppe = drawPPE(p, px, py, H, view, frame, dir === 'left', t) || drawCharTo(ctx, p, px, py - bob, k, view, frame, dir === 'left') && 0;
-    if (p.id === myId && ME_LIFT > 0 && !RV && !ppe) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = ME_LIFT; drawCharTo(ctx, p, px, py - bob, k, view, frame, dir === 'left'); }   // 👤 a little brighter (restored below)
+  else if (sitting) { const br = 1 + Math.sin(now0 / 800 + ((+p.id || 0) % 97)) * .012; ctx.translate(px, py); ctx.scale(2 - br, br); ctx.translate(-px, -py); p.shut = pose === 'rest'; drawCharTo(ctx, p, px, py, k, view, 0, dir === 'left', fo ? true : floor ? 'floor' : 'bench'); p.shut = false; }   // seated: whole body, legs folded (facing the way the bench does)
+  else { if (!RV && tgXf(p, px, py)); /* ⛏️ lean + squash from the feet, tool and body alike */ else if (!moving) { const br = 1 + Math.sin(now0 / 650 + ((+p.id || 0) % 97)) * .012; ctx.translate(px, py); ctx.scale(2 - br, br); ctx.translate(-px, -py); } const ppe = drawPPE(p, px, py, H, view, frame, dir === 'left', t) || hhChar(p, hold, px, py - bob, k, view, frame, dir === 'left') && 0;
+    if (p.id === myId && ME_LIFT > 0 && !RV && !ppe) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = ME_LIFT; hhChar(p, hold, px, py - bob, k, view, frame, dir === 'left'); }   // 👤 a little brighter (restored below)
   }   // standing still: a soft breath
   ctx.restore();
   if (wings) { if (view === 'back') drawWings(p, wings, t); wingDust(p, wings, moving, X, Y, t, fxW); }
@@ -693,17 +658,16 @@ function drawPlayer(p, X, Y, t) {
   if (fxM & 2) drawMayorFx(px, py, H, now0, 0, true, fxM);   // 🏛️ the front flames over the body
   if ((p.of === 'alien' || p.of === 'alien2') && fxO & 2 && !sitting && !fo && view !== 'back') eyeBeams(px, py - bob, H, now0 + (+p.id || 0) * 977, view === 'side' ? (dir === 'left' ? -1 : 1) : 0, p.of === 'alien' ? 112 : 282);
   if (!lying && !sitting && !fo) { drawFTool(p, px, py, H, dir); drawHeld(p, px, py, H, dir, view); faPost(p, faR, px, py, H); }
-  const umb = !lying && !fo && wd?.ev?.id === 'rain' && (p.id === myId ? (me?.inv?.umbrella || 0) > 0 : p.um) && !roomOf(p.x, p.y);
-  if (umb) drawUmbrella(px, py - H * .97 - bob + (sitting ? H * .19 : 0), H, p.id, now0, p.id === myId ? me?.umbc ?? -1 : p.um > 1 ? p.um - 2 : -1);   // ☂️ in the rain (the name tag moves up above it)
+  if (umb) umbTop(p, hold, px, topY, H, now0);
   const mine = p.id === myId, top = lying ? py0 - TS * .9 : py - H * .97 - bob + (sitting ? H * .19 : 0);
-  if (p.bl && !lying && !fo?.swim) drawBalloon(p.bl, px, top + (umb ? -TS * .3 : 0), H, p.id, now0, p.crowd || NAME_MODE === 'none' ? 0 : TS * (p.title && NAME_MODE === 'all' ? .9 : .55));
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   if (pose === 'beg') { ctx.font = `${Math.round(TS * .45)}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.fillText('🥣', px, py0 - TS * .05); }
   // little emote sprites from the sheet: dizzy when sick or knocked out, a light bulb over your head when you crave something
   const emote = pose === 'hosp' || pose === 'veg' || (p.dz || []).length ? '💫' : mine && me?.craving ? '💡' : pose === 'seat' ? '❤️' : null;
   if (emote) { ctx.font = `${Math.round(TS * .38)}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.fillText(emote, px + TS * .42, top + TS * .05 + Math.sin(t / 300) * 3); }
-  const badge = pose === 'jail' ? '⛓️' : pose === 'rest' || pose === 'bed' ? '💤' : pose === 'study' ? '📖' : pose === 'gym' ? '💪' : p.sg > Date.now() + clockOff ? '🎤' : dkLv(p) === 2 ? '🥴' : p.sad ? '😞' : '';
+  const badge = pose === 'jail' ? '⛓️' : pose === 'study' ? '📖' : pose === 'gym' ? '💪' : p.sg > Date.now() + clockOff ? '🎤' : dkLv(p) === 2 ? '🥴' : p.sad ? '😞' : '';
   if (badge) { ctx.font = `${Math.round(TS * .42)}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.fillText(badge, px - TS * .42, top + Math.sin(t / 300) * 3); }
+  if (pose === 'rest') drawZzz(px + TS * .3, top + TS * .2, now0, (+p.id || 0) % 7); else if (bed) drawZzz(px - TS * .45, py0 - TS * .8, now0, (+p.id || 0) % 7);
   if (fxA) drawWalkAuraFront(p, px, py0, t, fxA);
   nameAndBubble(p, px, (umb ? top - TS * .42 : top) - ((p.hh && p.hd || p.fUp) && !lying && !sitting && !fo ? TS * 1.1 : 0), mine, t);   // (🙌 above what's carried on the head)
 }

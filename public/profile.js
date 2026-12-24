@@ -93,38 +93,6 @@ function lkBanner() {
   el.querySelector('.lkGo').onclick = () => { close(); openPanel({ kind: 'lkev' }); send({ t: 'lkv' }); };
   document.body.appendChild(el); FX.play('chime');
 }
-// 🎟️ Town Pass panel (Valor-style): side-scrolling track, premium row on top + free row below, big card for the next 10th tier; 👑 shop view with two cards
-let passRes = null, passShop = false;
-const passIco = (r, of) => r.outfit ? (of ? ['🎽', 'ชุดพิเศษ'] : ['💎', r.gems || 0]) : r.eggs ? ['🥚', '×' + r.eggs] : r.gems ? ['💎', r.gems] : ['💰', r.money >= 1000 ? r.money / 1000 + 'k' : r.money];
-function passShopHtml(R, back) {
-  const sum = (a, k) => a.reduce((s, r) => s + (r[k] || 0), 0), pG = sum(R.premR, 'gems'), pE = sum(R.premR, 'eggs'), pM = sum(R.premR, 'money');
-  const ic = (a, n) => a.map((r, i) => [r, i + 1]).filter(([r]) => r.outfit || r.eggs || r.gems >= 20).slice(-n).reverse().map(([r, t]) => { const [e, q] = passIco(r, R.of); return `<i><b>${e}</b><small>${q}</small><u>${t}</u></i>`; }).join('');
-  return `<h2>🎟️ พาสเมือง · ${esc(R.s)}</h2><div class="vp vpShop"><div class="vpHero"></div>
-    <div class="vpCard"><span class="vpBadge">🆓</span><h3>พาสฟรี</h3><ul><li>💎 เพชรรวม ${sum(R.free, 'gems')}</li><li>🥚 ไข่สัตว์เลี้ยง ${sum(R.free, 'eggs')} ใบ</li><li>💰 เงินรวม ${money(sum(R.free, 'money'))}</li><li>⭐ เล่น 1 นาที = 1 แต้ม</li></ul><div class="vpIcs">${ic(R.free, 3)}</div><div class="vpPrice">ฟรี</div><button disabled>✅ มีแล้ว</button></div>
-    <div class="vpCard gold"><span class="vpBadge">👑</span><h3>พาสพรีเมียม</h3><ul>${R.of ? '<li>🎽 ชุดพิเศษประจำเดือน (ไม่มีขายที่อื่น)</li>' : ''}<li>💎 เพชรรวม ${pG}+</li><li>🥚 ไข่สัตว์เลี้ยง ${pE} ใบ</li><li>💰 เงินรวม ${money(pM)}</li><li>🔥 รับย้อนหลังได้${back > 0 ? `ทันที ${back} ช่อง` : ''}</li></ul><div class="vpIcs">${ic(R.premR, 6)}</div>
-      <div class="vpPrice">฿${R.thb}</div>${R.prem ? '<button disabled>✅ มีแล้วเดือนนี้</button>' : ''}<div class="vpBtns">${B('🎁 ส่งของขวัญ', { fn: 'passGift' }, 'vpGift', !R.pay)}${R.prem ? '' : B('ซื้อ', { fn: 'passBuy' }, 'vpBuy', !R.pay)}</div></div>
-    </div>${B('‹ กลับไปหน้ารางวัล', { fn: 'passTab', v: 0 })}`;
-}
-function passHtml() {
-  const R = passRes; if (!R) return `<h2>🎟️ พาสเมือง</h2><div class="sub">กำลังโหลด…</div>`;
-  if (R.from) { const d = Math.max(0, Math.ceil((R.from - Date.now() - clockOff) / 864e5)); return `<h2>🎟️ พาสเมือง</h2><div class="jobbox" style="text-align:center"><b style="font-size:18px">🎉 เริ่ม 1 ธ.ค. นี้!${d ? ` (อีก ${d} วัน)` : ''}</b><br><small>เล่นเก็บแต้มรับรางวัล 30 ขั้น ทั้งสายฟรีและสายพรีเมียม 👑<br>รางวัลรวม 💎350+ ไข่สัตว์เลี้ยง เงิน และชุดพิเศษประจำเดือน</small></div>`; }
-  const N = R.free.length, tier = Math.min(N, Math.floor(R.p / R.pts)), days = Math.max(0, Math.ceil((R.end - Date.now() - clockOff) / 864e5));
-  const back = tier - R.g.length, can = tier - R.f.length + (R.prem ? back : 0);
-  if (passShop) return passShopHtml(R, back);
-  const cell = (tr, t) => { const r = (tr === 'g' ? R.premR : R.free)[t - 1], got = R[tr].includes(t), lock = tr === 'g' && !R.prem, [e, q] = passIco(r, R.of);
-    const in_ = `<b>${e}</b><small>${q}</small>${got ? '<u>✅</u>' : lock ? '<u>🔒</u>' : ''}`;
-    return !got && !lock && t <= tier ? `<button class="vpC ok" data-m="${esc(JSON.stringify({ t: 'tpass', op: 'claim', n: t, tr }))}">${in_}<em>รับ</em></button>` : `<div class="vpC${got ? ' got' : ''}${lock ? ' lock' : ''}">${in_}</div>`; };
-  let cols = ''; for (let t = 1; t <= N; t++) cols += `<div class="vpCol${t <= tier ? ' on' : ''}${t % 10 ? '' : ' ms'}" data-t="${t}"><b class="vpN">${t}</b>${cell('g', t)}${cell('f', t)}</div>`;
-  const mt = Math.min(N, Math.ceil((tier + 1) / 10) * 10);
-  return `<h2>🎟️ พาสเมือง · ${esc(R.s)}</h2><div class="vp">
-    <div class="vpTop"><b class="vpEm">${tier}</b><div class="vpInfo"><small>⏳ เหลือ ${days} วัน · เล่น 1 นาที = 1 แต้ม</small><div class="vpBar"><i style="width:${tier >= N ? 100 : Math.round(R.p % R.pts / R.pts * 100)}%"></i></div></div><small class="vpPts">${tier < N ? `⭐ ${R.p % R.pts}/${R.pts}` : '🏆 ครบ!'}</small></div>
-    <div class="vpTrack"><div class="vpSide"><div class="vpLab g"><b>👑</b><small>พรีเมียม${R.prem ? '' : ' 🔒'}</small></div><div class="vpLab f"><b>🆓</b><small>ฟรี</small></div></div>
-      <div class="vpScroll">${cols}</div>
-      <div class="vpCol vpMile"><b class="vpN">${mt}</b>${cell('g', mt)}${cell('f', mt)}</div></div>
-    <div class="vpBot">${can ? B(`🎁 รับทั้งหมด (${can})`, { t: 'tpass', op: 'claim', n: 'all', tr: 'f' }, 'primary') + (R.prem && back ? ' ' + B('💎 รับพรีเมียมทั้งหมด', { t: 'tpass', op: 'claim', n: 'all', tr: 'g' }, 'primary') : '') : '<span></span>'}
-      ${B(R.prem ? '👑 พรีเมียมแล้ว' : '👑 เปิดพาสพรีเมียม', { fn: 'passTab', v: 1 }, 'vpOpen')}</div></div>`;
-}
-setInterval(() => { const b = $('#passBtn'); if (!b || !me) return; const n = Math.max(0, me.tp || 0); b.classList.toggle('tpHas', n > 0); $('#meGems')?.classList.toggle('tpHas', n > 0); const s = b.querySelector('s'); if (s) s.textContent = n > 9 ? '9+' : n || ''; }, 1500);
 function payAdminHtml() {
   const R = payAdm, back = B('‹ กลับ', { fn: 'open', kind: 'god' }) + ' ';
   if (!R) return `<h2>${back}💎 รายการเติมเงิน</h2><div class="sub">กำลังโหลด…</div>`;
@@ -136,18 +104,6 @@ function payAdminHtml() {
     <div class="grid2"><div class="item"><div class="nm">วันนี้<small style="color:var(--good)">฿${R.today.toLocaleString()} (${R.todayN} รายการ)</small></div></div><div class="item"><div class="nm">รวมทั้งหมด<small style="color:var(--good)">${R.total.toLocaleString()} LC (${R.n} รายการ)</small></div></div></div>
     ${R.review ? `<div class="jobbox">🔎 รอตรวจสอบ ${R.review} รายการ: เช็กว่าเงินเข้าในแอปธนาคารก่อนกดเติมด้วยมือ</div>` : ''}
     <div class="list">${rows || '<div class="sub">ยังไม่มีรายการ</div>'}</div>`;
-}
-function godFindHtml() {
-  if (!godFindRes) return '';
-  if (!godFindRes.list.length) return `<div class="sub">ไม่พบผู้เล่นที่ตรงกับ "${esc(godFindRes.q)}"</div>`;
-  const d = t => t ? new Date(t).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' }) : '—';
-  return `<div class="list">${godFindRes.list.map(x => `<div class="item" style="display:block"><div class="nm"><b>${esc(x.name)}</b> <span class="tag">ID: ${esc(x.login)}</span> ${x.on ? '<span class="tag" style="background:var(--good)">ออนไลน์</span>' : ''}
-    <small>💰 ${money(x.money)} · 🏦 ${money(x.bank)} · 💎 ${x.gems} · 💼 ${esc(x.career)}${x.house ? ` · 🏠 บ้าน #${x.house}` : ''}${x.sus?.rows?.length ? `<br>🛡️ <b style="color:${x.sus.score >= 20 ? 'var(--bad)' : 'inherit'}">จับตา 24 ชม. (คะแนน ${x.sus.score})</b>: ${x.sus.rows.map(([k, n]) => `${esc(k)} ×${n}`).join(' · ')}` : ''}${x.alts?.length ? `<br>🔗 บัญชีที่อาจเป็นคนเดียวกัน: ${x.alts.map(o => `<b${o.ban ? ' style="color:var(--bad)"' : ''}>${esc(o.name || o.login)}</b> (${esc(o.login)} · ${o.how}${o.ban ? ' · 🚫 แบนอยู่' : ''})`).join(', ')}` : ''}${x.en ? `<br>⚡ พลังงานตอนนี้ ${x.en.now} · 1 ชม.ล่าสุด: ${x.en.rows.length ? x.en.rows.map(([k, d, n]) => `${esc(k.replace(/^-/, ''))} ${d > 0 ? '+' : ''}${d} (${n})`).join(' · ') : 'ยังไม่มีข้อมูล'}` : ''}${x.doc ? `<br>${x.doc.bot ? '🤖 <b style="color:var(--bad)">หมอ: เหมือนบอท</b>' : x.doc.sus ? '🚩 <b style="color:var(--bad)">หมอ: น่าสงสัย</b>' : '🩺 หมอ'} ${x.doc.n} เคสล่าสุด · ถูก ${x.doc.acc}% · ตอบหลังตรวจเสร็จเฉลี่ย ${(x.doc.med / 1000).toFixed(1)} วิ · จังหวะคลาด ±${((x.doc.sd ?? 0) / 1000).toFixed(2)} วิ ${x.doc.sd == null ? '' : x.doc.sd < 150 ? '(เท่ากันผิดปกติ)' : '(ไม่เท่ากัน แบบคน)'}` : ''}<br>📱 ${esc(String(x.phone || '—'))} · เข้าเกม ${x.days} วัน · ${x.gmail ? 'ผูก Google แล้ว' : 'ไม่ได้ผูก Google'}<br>สมัคร ${d(x.created)} · ออนไลน์ล่าสุด ${x.on ? 'ตอนนี้' : x.last ? d(x.last) : esc(x.lastDay || '—')}</small></div>
-    ${x.ban ? `<div class="jobbox" style="margin-top:4px">🚫 <b style="color:var(--bad)">ถูกแบน${x.ban.until ? ' ถึง ' + new Date(x.ban.until).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' }) : 'ถาวร'}</b>${x.ban.why ? ' · ' + esc(x.ban.why) : ''} <small>(โดย ${esc(x.ban.by || '')})</small> ${B('✅ ปลดแบน', { fn: 'godUnban', login: x.login }, 'good')}</div>`
-      : `<div class="rowf" style="margin-top:4px"><select id="godBanD_${esc(x.login)}"><option value="1">1 วัน</option><option value="3">3 วัน</option><option value="7">7 วัน</option><option value="30">30 วัน</option><option value="0">ถาวร</option></select><input id="godBanW_${esc(x.login)}" maxlength="80" placeholder="เหตุผลการแบน">${B('🚫 แบน', { fn: 'godBan', login: x.login }, 'warn')}</div>`}
-    <div style="margin-top:4px">${B(x.mod ? '🛡️ ถอดผู้ช่วยดูแล' : '🛡️ ตั้งเป็นผู้ช่วยดูแล', { fn: 'godMod', login: x.login, on: x.mod ? 1 : 0 }, x.mod ? 'warn' : '')}</div>
-    <div class="rowf" style="margin-top:4px"><input id="godPin_${esc(x.login)}" type="text" inputmode="numeric" maxlength="8" placeholder="PIN ใหม่ 4–8 หลัก">${B('🔑 ตั้ง PIN', { fn: 'godPin', login: x.login }, 'warn')}</div>
-    <div class="rowf" style="margin-top:4px"><input id="godGem_${esc(x.login)}" type="text" inputmode="numeric" maxlength="7" placeholder="💎 จำนวน (ติดลบ = หัก)"><input id="godGemW_${esc(x.login)}" type="text" maxlength="80" placeholder="เหตุผล (ผู้เล่นเห็น)">${B('💎 ส่งเพชร', { fn: 'godGem', login: x.login }, 'good')}</div><div class="rowf" style="margin-top:4px"><input id="godCash_${esc(x.login)}" type="text" inputmode="numeric" maxlength="9" placeholder="💰 เงิน (ติดลบ = หัก) ใช้ช่องเหตุผลด้านบน">${B('💰 ส่งเงิน', { fn: 'godCash', login: x.login }, 'good')}</div><div class="rowf" style="margin-top:4px"><input id="godBank_${esc(x.login)}" type="text" inputmode="numeric" maxlength="10" placeholder="🏦 เงินธนาคาร (ติดลบ = หัก)">${B('🏦 ปรับธนาคาร', { fn: 'godBank', login: x.login }, 'warn')}</div><div style="margin-top:4px">${x.on ? B('👻 สิง (ดูสดๆ ผู้เล่นไม่รู้)', { fn: 'posGo', login: x.login }, 'primary') : '<small>👻 สิงได้ตอนเขาออนไลน์</small>'}</div><div class="grid2" style="margin-top:4px">${B('💸 ดูประวัติการเงิน', { fn: 'godLedger', login: x.login })}${B('🔄 รีเซ็ต Lv.บริษัท', { fn: 'godResetXp', login: x.login }, 'warn')}</div><div class="grid2" style="margin-top:4px">${B('💳 ให้บัตรรายเดือน + 💎', { fn: 'godCard', login: x.login, gems: 1 }, 'good')}${B('💳 ต่อบัตรอย่างเดียว', { fn: 'godCard', login: x.login })}</div>${x.cardTo ? `<small>💳 บัตรรายเดือนใช้ได้ถึง ${d(x.cardTo)}</small>` : ''}${x.buys?.length ? `<div class="rowf" style="margin-top:4px"><select id="godRf_${esc(x.login)}">${x.buys.map(([k, n, p, g]) => `<option value="${esc(k)}">${esc(n)} · ${g ? '💎' + g : money(p)}</option>`).join('')}</select>${B('↩️ คืนของ+คืนเงิน', { fn: 'godRefund', login: x.login }, 'warn')}</div>` : ''}</div>`).join('')}</div>`;
 }
 function econHtml() {   // today's pump board and the economy mood (stats panel)
   const e = me.econ; if (!e) return '';

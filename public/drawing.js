@@ -158,7 +158,7 @@ function draw(t) {
   rivalEnts(ents, vis);
   if (me?.cook && myRoom?.rk === 'kitchen') ents.push([1e8, 7, { k: 'cook' }]);
   if (myRoom?.rk === 'petshop') for (const q of shopPets(myRoom)) ents.push([q.y + .3, 6, q]);   // the shop's own animals
-  for (const n of STAFF) if (vis(n.rx, n.ry, 3) && !somOff(n)) ents.push([n.ry + .3, 4, n]);
+  for (const n of STAFF) if (vis(n.rx, n.ry, 3) && !npcStep(n)) ents.push([n.ry + .3, 4, n]);
   if (myRoom?.rk === 'school') for (const n of pupils()) if (pupilAt({ id: n.st })) ents.push([n.ry + .3, 4, n]);   // 🎒
   { const t0 = performance.now(); stepAmbs(Math.min(.1, (t0 - (window.__ambT || t0)) / 1000)); window.__ambT = t0; }
   for (const a of ambs) if (a.area === A?.id) { if (!a.body.gone) ents.push([a.body.ry + .3, 4, a.body]); ents.push([a.y + halfY(a), 5, a]); }
@@ -193,7 +193,7 @@ function draw(t) {
     else if (k === 1 && e.s === 'trafficlight') drawTL(e, X, Y);
     else if (k === 1 && e.s === 'manhole') { const py = e.y * TS + Y; ctx.save(); ctx.translate(0, py); ctx.scale(1, .55); ctx.translate(0, -py); spr(e.s, e.x, e.y, X, Y, e.sc || 1); ctx.restore(); }   // seen from an angle: an oval, not a flat circle
     else if (k === 1 && BOATS[e.s]) drawBoat(e, X, Y, t);
-    else if (k === 1) { if ((!e.open || isOpen(e.open)) && !(e.rg === 3 && ranchOpen()) && !(e.rg === 4 && !ranchOpen())) spr(e.s, e.x + (e.rg < 3 && ranchOpen() ? (e.rg === 1 ? -1.55 : 1.55) : 0), e.y - (e.z || 0) + (BOB.has(e.s) ? Math.sin(t / 900 + e.x * 3) * .045 : 0), X, Y, e.sc || 1);if (e.txt) { const ls = e.txt.split('|'), f = ls.length > 2 ? .21 : .26; ctx.save(); ctx.font = `bold ${Math.round(TS * f)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#4a2a12';   // words written on a sign board
+    else if (k === 1) { if ((!e.open || isOpen(e.open)) && !(e.rg === 3 && ranchOpen()) && !(e.rg === 4 && !ranchOpen())) spr(e.s[0] === 'r' ? riteSpr(e.s, t) : e.s, e.x + (e.rg < 3 && ranchOpen() ? (e.rg === 1 ? -1.55 : 1.55) : 0), e.y - (e.z || 0) + (BOB.has(e.s) ? Math.sin(t / 900 + e.x * 3) * .045 : 0), X, Y, e.sc || 1);if (e.txt) { const ls = e.txt.split('|'), f = ls.length > 2 ? .21 : .26; ctx.save(); ctx.font = `bold ${Math.round(TS * f)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#4a2a12';   // words written on a sign board
       ls.forEach((l, i) => ctx.fillText(l, e.x * TS + X + (e.tx || 0) * TS, (e.y - (e.ty || 1.2) + (i - (ls.length - 1) / 2) * f * 1.24) * TS + Y)); ctx.restore(); } if (e.s === 'd_clock') clockHands(e, X, Y); }   // rg: the ranch gate (1/2 old leaves slide aside; 3 closed, 4 open pictures)   // rg: the ranch gate's two leaves slide aside when it is open   // z: hung on a wall; open: only while that shop is open
     else if (k === 2 && stillTrees) spr(e[2], e[0] + .5, e[1] + 1.05, X, Y);
     else if (k === 2) { const tr = e, gu = wind, sw = (Math.sin(t / 1300 + tr[0] * .7 + tr[1] * .4) * .022 + Math.sin(t / 470 + tr[0]) * .006) * (1 + gu * 2.2) - gu * .05 * (1 + .3 * Math.sin(t / 260 + tr[0])), bx = (tr[0] + .5) * TS + X, byy = (tr[1] + 1.05) * TS + Y; ctx.save(); ctx.translate(bx, byy); ctx.transform(1, 0, -sw, 1, 0, 0); ctx.translate(-bx, -byy); spr(tr[2], tr[0] + .5, tr[1] + 1.05, X, Y); ctx.restore(); }   // trees sway in the breeze
@@ -201,7 +201,7 @@ function draw(t) {
       if (e[0][0] === '~') drawStairs(e[1], e[2], e[0] === '~stairs_d', X, Y);
       else if (e[3] === 'ghost') { const bad = !!placeBad(); decoGrid(e[1], e[2], X, Y, bad); ctx.globalAlpha = placing?.set ? .95 : .72 + Math.sin(t / 260) * .16; { const a = atlas?.sprites?.[e[0]]; decoBtnsAt(e[1] * TS + X, e[2] * TS + Y - (a ? a[3] / atlas.tile * TS : TS) - 6, bad); } if (bad) ctx.filter = 'sepia(1) saturate(6) hue-rotate(-50deg)'; sprF(e[0], e[1], e[2], X, Y, e[5]); ctx.filter = 'none'; ctx.globalAlpha = 1; ctx.strokeStyle = bad ? '#ff4a4a' : '#ffd770'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.ellipse(e[1] * TS + X, e[2] * TS + Y, TS * .55, TS * .2, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]); if (e[4]?.spk) drawSprinkler(e, X, Y, t); }
       else { if (e[3]) { ctx.save(); if (!TOUCH_UI && !ECO && !FX_LOW) { ctx.shadowColor = e[3]; ctx.shadowBlur = TS * (.35 + Math.sin(t / 300) * .15); } }   // ✨ legend crafted pieces glow
-        if (!(e[4]?.tile && drawSoil(e, X, Y))) sprF(e[0], e[1], e[2], X, Y, e[5]); if (e[3]) ctx.restore(); if (e[4]?.aq) drawAqFish(e, X, Y, t); else if (e[4]) drawYardCrop(e, X, Y, t); }
+        if (!(e[4]?.tile && drawSoil(e, X, Y))) sprF(e[0] === 'n_door' && ndOpen(e) ? 'n_door1' : e[0], e[1], e[2], X, Y, e[5]); if (e[0] === 'n_door') ndZz(e, X, Y, t); if (e[3]) ctx.restore(); if (e[4]?.aq) drawAqFish(e, X, Y, t); else if (e[4]) drawYardCrop(e, X, Y, t); }
     }
     else if (k === 5) drawCar(e, X, Y);
     else if (k === 6) { drawPet(e, X, Y, t); if (e === XMAS_DEER) xmasSign(X, Y, t); }
@@ -467,7 +467,12 @@ function drawSprinkler(e, X, Y, t) {
   for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; ctx.beginPath(); ctx.arc(px + Math.cos(a) * R, py + Math.sin(a) * R * .8 - Math.sin(ph * Math.PI) * TS * .3, Math.max(1.5, TS * .05), 0, 7); ctx.fill(); }
 }
 // a crop on a soil tile: wet soil darkens, a dry one asks for water; the plant goes seed -> sprout -> leafy -> budding -> ripe
-const CROP_TINT = {}, CROP_IMG = new Image(), CROP_ROW = { rice: 0, corn: 1, chili: 2, durian: 3, tomato: 4, sunflower: 5, pumpkin: 6, watermelon: 7, carrot: 8, strawberry: 9 }; CROP_IMG.src = 'assets/crops.webp?v=3';
+// a sheet copied onto a canvas of our own once it is in: some phones mix up the memory of pictures they let go and draw another one in its place (25 Dec: beds covered in snowy leaves)
+function keptSheet(src) {
+  const c = document.createElement('canvas'), im = new Image(); c.naturalWidth = 0; c.complete = false;
+  im.onload = () => { c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); c.naturalWidth = c.width; c.complete = true; }; im.src = src; return c;
+}
+const CROP_TINT = {}, CROP_IMG = keptSheet('assets/crops.webp?v=3'), CROP_ROW = { rice: 0, corn: 1, chili: 2, durian: 3, tomato: 4, sunflower: 5, pumpkin: 6, watermelon: 7, carrot: 8, strawberry: 9 };
 function cropTint(id) {                         // the ripe crop's colour, for the buds (sampled once from its emoji)
   if (CROP_TINT[id]) return CROP_TINT[id];
   try { const c = document.createElement('canvas'); c.width = c.height = 16; const g = c.getContext('2d'); g.font = '14px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(G.items[id].icon, 8, 9);
@@ -490,7 +495,7 @@ function cropTags() {
   }
 }
 // 🟫 hoed soil from assets/soil.webp (row 0 dry, row 1 wet; 16 joins = soilSprite's y_soil<i>); wet fades in over 0.6 s after watering
-const SOIL_IMG = new Image(); SOIL_IMG.src = 'assets/soil.webp?v=1'; const SOIL_WET = new Map();
+const SOIL_IMG = keptSheet('assets/soil.webp?v=1'), SOIL_WET = new Map();
 function drawSoil(e, X, Y) {
   if (!SOIL_IMG.naturalWidth) return false; if (digSoon(Math.floor(e[1]), Math.round(e[2]) - 1)) return true;
   const i = +e[0].slice(6) || 0, x = Math.round((e[1] - .5) * TS + X), y = Math.round((e[2] - 1) * TS + Y), s = Math.ceil(TS);
@@ -564,7 +569,7 @@ const HELD_IMG = new Map();
 function heldPic(id) {
   let e = HELD_IMG.get(id); if (e) return e;
   const it = G.items?.[id] || {}, src = ITEM_ART[id] && !it.img ? ITEM_ART[id] : it.img;
-  e = src ? { im: Object.assign(new Image(), { src: `assets/${src}.webp` }) } : { spr: it.spr || (ITEM_FISH[id] && G.items[ITEM_FISH[id]]?.spr), icon: it.icon || '📦' };
+  e = src ? { im: Object.assign(new Image(), { src: `assets/${src}.webp` }) } : { spr: it.spr, icon: it.icon || '📦' };
   HELD_IMG.set(id, e); return e;
 }
 function drawHeld(p, px, py, H, dir, view) {

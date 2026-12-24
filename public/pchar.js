@@ -33,7 +33,7 @@ const STARTER_COLORS = { shirt: { white: '#ffffff', blue: '#5aa0e0', green: '#7c
 const lookColor = (cat, id) => typeof id === 'string' && id[0] === '#' ? id : G?.looks?.[cat]?.[id]?.color || STARTER_COLORS[cat][id] || STARTER_COLORS[cat][Object.keys(STARTER_COLORS[cat])[0]];
 // one tinted frame, cached per (frame, colours)
 function charFrame(frame, lk) {
-  const key = `${frame}|${lk.shirt}|${lk.pants}|${lk.hair}|${lk.face || ''}|${lk.skin || ''}|${lk.hs || ''}`; let c = chGet(key); if (c) return c;
+  const key = `${frame}|${lk.shirt}|${lk.pants}|${lk.hair}|${lk.face || ''}|${lk.skin || ''}|${lk.hs || ''}|${lk.shut || ''}`; let c = chGet(key); if (c) return c;
   const { w, h } = CH_ATLAS, real = chSrc(frame), S = real || chSrc(frame.split(':').pop()); if (!S) return null;
   const sy = S.y, src = S.img, bx = 0;
   c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
@@ -42,7 +42,7 @@ function charFrame(frame, lk) {
   const sk = fa && CH_ATLAS.nwS?.has(fa[0]) && src.width >= w * 7;   // new body with its skin mask (col 6): skin, blush and hair shadow are done here, in layer order
   if (sk) skinRamp(g, src, sy, lk.skin);
   const hl = hairLayer(src, sy, fa, lk.hs); let faceOk = !!hl;   // 💇 the sheet's own hair (col 3) or the style the player picked
-  if (fp) faceOk = drawFace(g, src, sy, fp, fa[1], lk.face, sk ? lk.skin || 'warm' : null, hl) && faceOk;   // 😊 under the clothes and hair: a fringe falls over the eyes
+  if (fp) faceOk = drawFace(g, src, sy, fp, fa[1], lk.face, sk ? lk.skin || 'warm' : null, hl, lk.shut) && faceOk;   // 😊 under the clothes and hair: a fringe falls over the eyes
   const tmp = document.createElement('canvas'); tmp.width = w; tmp.height = h; const t = tmp.getContext('2d');
   [['shirt', 1], ['pants', 2], ['hair', 3]].forEach(([cat, col]) => {
     const L = col === 3 && hl ? [hl, 0, 0] : [src, bx + col * w, sy];
@@ -109,7 +109,7 @@ function outline1(g, w, h) {   // every see-through pixel touching the figure (8
   }
   g.putImageData(im, 0, 0);
 }
-function drawFace(g, src, sy, fp, row, id, tone, hl) {
+function drawFace(g, src, sy, fp, row, id, tone, hl, shut) {
   const im = faceImg(row % 8 >= 5 ? 'side' : 'front'); if (!im) return false;
   const [x, y, w, h] = fp, W = CH_ATLAS.w, H = CH_ATLAS.h, t = document.createElement('canvas'); t.width = W; t.height = H; const c = t.getContext('2d');
   c.imageSmoothingEnabled = false;
@@ -127,7 +127,8 @@ function drawFace(g, src, sy, fp, row, id, tone, hl) {
     sc.globalCompositeOperation = 'destination-out'; sc.drawImage(hl || src, hl ? 0 : 3 * W, hl ? 0 : sy, W, H, 0, 0, W, H);
     c.globalAlpha = .2; c.drawImage(s, 0, 0); c.globalAlpha = 1;
   }
-  c.drawImage(im, fi, 0, cw, ch, fx, fy, cw, ch);
+  if (shut) { const e = document.createElement('canvas'); e.width = cw; e.height = ch; e.getContext('2d').drawImage(im, fi, 0, cw, ch, 0, 0, cw, ch); shutEyes(e); c.drawImage(e, fx, fy); }   // 😴 sitpose.js
+  else c.drawImage(im, fi, 0, cw, ch, fx, fy, cw, ch);
   c.globalCompositeOperation = 'destination-out'; c.drawImage(src, 5 * W, sy, W, H, 0, 0, W, H);
   g.drawImage(t, 0, 0); return true;
 }

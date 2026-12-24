@@ -96,6 +96,15 @@ module.exports = async page => {
       async monk() {
         const t = performance.now() - g.t0, c = g.ns.find(c => c.st === 'wait' && !c.bt && c.at > t - 60); if (!c || c.at - t > 200) return new Promise(r => setTimeout(r, 15)); c.bt = 1; const off = (Math.random() + Math.random() - 1) * bot.tap * .75; if (oops()) return; await new Promise(r => setTimeout(r, Math.max(0, c.at - t + off))); g.K.press(g, c.a); if (c.h) { await new Promise(r => setTimeout(r, c.h * 620 - (oops() ? 700 : 40))); } g.K.free(g, c.a);
       },
+      async brahmin() {   // draws with a slightly shaky finger, shelters the candle when a spirit breathes in
+        const h = g.gh; if (h && h.k !== 'spg' && !h.bt && (h.st === 'blow' || h.st === 'puff' && performance.now() - h.t > 500)) { h.bt = 1; await wait(bot.think * .22); if (oops()) return; g.K.shield(g, 1); while (g.gh === h && ['puff', 'blow'].includes(h.st) && __lt.sft === g) await wait(40); g.K.shield(g, 0); return wait(bot.tap * .6); }
+        const c = g.cu; if (!c || c.fin) return wait(40); if (!c.at && !c.bt) { c.bt = 1; await wait(bot.think * .3); } const e = bot.tap / 38, i = Math.min(89, c.at + 3), a = c.p[c.at], b = c.p[i]; g.K.draw1(g, a, [b[0] + (Math.random() - .5) * e, b[1] + (Math.random() - .5) * e]); if (Math.random() < bot.err * .12) { g.K.draw1(g, b, [b[0] + 45, b[1] + 20]); await wait(bot.tap); } return new Promise(r => setTimeout(r, bot.tap * .21 + 20));
+      },
+      async shaman() {
+        const c = g.q.filter(c => c.st === 'wait').sort((a, b) => a.left - b.left).find(c => g.mix.every(i => c.a.includes(i))); if (!c) return wait(80); const L = c.a.split('+').filter(i => !g.mix.includes(i));
+        if (L.length) { await wait(bot.think * (g.mix.length ? .3 : .75)); return tap(q(`[data-i="${oops() ? 'rybw'[Math.random() * 4 | 0] : L[0]}"]`)); }
+        const B = 820, u = (performance.now() - g.t0) % B, off = (Math.random() + Math.random() - 1) * bot.tap * .55; await new Promise(r => setTimeout(r, Math.max(30, (B - u < 120 ? 2 * B : B) - u + off))); if (g.rdy) g.K.mixIt(g); return new Promise(r => setTimeout(r, 150));
+      },
     }[k];
     (async () => { while (__lt.sft === g && !g.over) { if (!g.on) { await wait(100); continue; } await play(); } })();
   }, { k, bot });

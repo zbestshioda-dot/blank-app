@@ -108,7 +108,7 @@ function frame(t) {
       stuckT = tryMove && !moved && !wall ? stuckT + dt : 0;
       if (stuckT > 1.2 && performance.now() > unstickAt) { unstickAt = performance.now() + 4000; stuckT = 0; holdAfterTp = false; reelHold = false; if (!me.cast) FG = null; send({ t: 'unstick', x: m.x, y: m.y, why: JSON.stringify({ cast: me.cast?.state || 0, FG: !!FG, joy: !!joy, pose: me.pose || 0, down: me.down?.kind || 0 }) }); } }
     // walking into a gate's yellow circle takes you through it, no button needed
-    if ((dx || dy) && near?.type === 'gate' && near.id.startsWith('ygate') && Math.hypot(near.x - m.x, near.y - m.y) < near.r * .75 && performance.now() > actCd) { actCd = performance.now() + 2000; autoPath = null; doAct(near.id, 'go'); }
+    if ((dx || dy) && near?.type === 'gate' && /^(ygate|gate_housing$|gate_town_h$|gate_town_x$|gate_toxic$)/.test(near.id) && Math.hypot(near.x - m.x, near.y - m.y) < near.r * .75 && performance.now() > actCd) { actCd = performance.now() + 2000; autoPath = null; doAct(near.id, 'go'); }
     // walking down onto the door mat takes you outside, no button needed
     if (dy > .3 && near?.type === 'exit' && Math.hypot(near.x - m.x, near.y - m.y) < Math.max(.7, near.r * .6) && performance.now() > actCd) { actCd = performance.now() + 1500; autoPath = null; send({ t: 'exit' }); }
     m.rx = m.x; m.ry = m.y;
@@ -157,16 +157,16 @@ function frame(t) {
   else if (!near && ltsNear()) { ab.classList.remove('idle', 'closed'); actIco('🎫'); ACT_LBL.v = 'ซื้อลอตเตอรี่'; }
   else if (near) {
     ab.classList.remove('idle'); let ico = near.icon;
-    const closed = near.type === 'door' && near.house === undefined && (near.renov || !isOpen(near.bld));
-    const stf = STAFF_AT[near.id];
+    const closed = near.type === 'door' && near.house === undefined && (near.renov || !me.np && !isOpen(near.bld)), shut = shutOf(near);
+    const sn = !shut && STAFF_AT[near.id], stf = sn && !(sn.keeper && somOff(sn)) && sn;
     if (stf) { ico = '💬'; staffGreet(stf); }
     if (/^k(pantry|board|pan|pot|grill|plate)$/.test(near.type) || near.type === 'kitchen' && me.cook) ico = cookCue(near)[0];
     if (near.type === 'trash' && me.redeem && me.crook) ico = '🧹';
     if (near.type === 'pier') actRod(); else actIco(ico);
-    ACT_LBL.v = near.type === 'trash' && me.redeem && me.crook ? 'เก็บขยะ' : stf ? `คุยกับ${stf.short}` : near.type === 'door' ? (near.house !== undefined ? (me.house === near.house ? 'เข้าบ้าน' : `บ้าน #${near.house + 1}`) : near.renov ? '🚧 ปิดปรับปรุง' : closed ? '🔒 ปิดอยู่' : 'เข้า ' + near.label)
+    ACT_LBL.v = shut ? '🔒 ปิดอยู่' : near.type === 'trash' && me.redeem && me.crook ? 'เก็บขยะ' : stf ? `คุยกับ${stf.short}` : near.type === 'door' ? (near.house !== undefined ? (me.house === near.house ? 'เข้าบ้าน' : `บ้าน #${near.house + 1}`) : near.renov ? '🚧 ปิดปรับปรุง' : closed ? '🔒 ปิดอยู่' : 'เข้า ' + near.label)
       : near.type === 'exit' ? 'ออกจากอาคาร' : near.type === 'gate' ? near.label : near.type === 'seat' ? 'นั่ง' : near.type === 'rgate' ? (ranchOpen() ? '🚪 ปิดประตู' : '🚪 เปิดประตู') : near.type === 'rbarn' ? rbarnLbl(near) : near.type === 'gym' ? (me.pose === 'gym' && Math.hypot(me.x - near.x, me.y - near.y) < .5 ? '⏹️ หยุด' : near.label + (me.gymPass > Date.now() + clockOff ? '' : ` 🎫${G.gymPass?.price || ''}`)) : near.type === 'sdesk' ? (me.career === 'teacher' ? pupilAt(near) ? '📝 ตรวจการบ้าน' : '👩‍🏫 สอน' : 'นั่งเรียน')
       : near.type === 'pier' ? (me.cast ? fishCue()[1] : 'เหวี่ยงเบ็ด') : /^k(pantry|board|pan|pot|grill|plate)$/.test(near.type) || near.type === 'kitchen' && me.cook ? cookCue(near)[1] : near.label;
-    ab.classList.toggle('closed', closed);
+    ab.classList.toggle('closed', closed || !!shut);
   } else { ab.classList.add('idle'); ab.classList.remove('closed'); actIco('tap', '<img class="hudI" src="assets/hud/tap.webp?v=d1" alt="" style="width:1.15em;height:1.15em">'); ACT_LBL.v = 'ใช้งาน'; }
   if (placing) { }
   else if (driving()) { ab.classList.remove('idle', 'closed'); actIco('🚪'); ACT_LBL.v = 'ลงจากรถ'; }

@@ -50,7 +50,7 @@ const hqCol = c => /^#[0-9a-f]{6}$/i.test(c) ? c : '#e0584a', hqUrl = (s, c) => 
 const hqPic = (s, c, st = '') => { const u = hqUrl(s, c); return `<span class="hqP" style="background:url(${u || seaFile('gang_hq')}) ${u ? '0/100% 100%' : `${s * 20}% 0/600% 100%`} no-repeat;${st}"></span>`; };
 function hqView(tx, ty, s, c) {   // the town map round one lot with the gang's house on it, the other gangs' houses too
   const T = AREA.town, W = 38, H = 22, cl = (v, a, b) => Math.max(a, Math.min(b, v)), x0 = cl(tx + 3 - W / 2, 0, T.w - W), y0 = cl(ty - H / 2, 0, T.h - H), at = (x, y) => `left:${(x + 3 - HQ_TW / 2 - x0) / W * 100}%;bottom:${(1 - (y + 3.05 - y0) / H) * 100}%;width:${HQ_TW / W * 100}%`;
-  return `<div class="hqV" style="background:#7fae55 url(assets/maps/town.webp?v=91) ${x0 / (T.w - W) * 100}% ${y0 / (T.h - H) * 100}%/${T.w / W * 100}% auto no-repeat">${HQS.filter(h => h.area === 'town' && (h.tx !== tx || h.ty !== ty)).map(h => hqPic(h.s, h.color, at(h.tx, h.ty))).join('')}${hqPic(s, c, at(tx, ty) + ';z-index:1')}</div>`;
+  return `<div class="hqV" style="background:#7fae55 url(assets/maps/town.webp?v=95) ${x0 / (T.w - W) * 100}% ${y0 / (T.h - H) * 100}%/${T.w / W * 100}% auto no-repeat">${HQS.filter(h => h.area === 'town' && (h.tx !== tx || h.ty !== ty)).map(h => hqPic(h.s, h.color, at(h.tx, h.ty))).join('')}${hqPic(s, c, at(tx, ty) + ';z-index:1')}</div>`;
 }
 function gHqBox(g) {   // 🏠 the HQ part of the 🗺️ tab: pick a house, then one of the town's lots (or walk to a place in your own district)
   const C = g.hqc, held = DIST.some(d => d.g?.name === g.name), boss = g.role === 'boss', short = C.cost - g.bank, dn = (x, y) => { const d = distAt('town', x + 3, y + 1.5); return d ? 'ย่าน' + d.n : ''; };

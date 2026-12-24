@@ -74,17 +74,15 @@ const PAX99 = [
   { n: 'พี่ฝน', i: '🎒', who: 'นักเรียน ม.6', l: ['เด็กสาวชุดนักเรียนกำดินสอ 2B ไว้แน่น', '"พรุ่งนี้สอบเข้ามหาลัย หนูอ่านหนังสือมาทั้งปี"', '"ถ้ามีใครในเมืองได้เรียนมหาลัย ช่วยเรียนให้จบแทนหนูด้วยนะ"'] },
   { n: 'คนแปลกหน้าท้ายรถ', i: '🕶️', who: '???', st: 'ยืนท้ายรถ', l: ['ชายใส่แว่นดำยืนเกาะราวท้ายรถ ไม่มีเบาะของตัวเอง ข้างเบาะที่ 13 ที่ว่างอยู่', '"เธอนั่งเบาะนั้นมาหลายรอบแล้วนะ รู้ตัวไหม"', '"ทุกรอบเธอเลือกต่างกัน... แต่ทุกรอบเธอยังดันเด็กคนนั้นขึ้นไปเสมอ"', '"สักวันจะมีคนขับคนต่อไป... ไม่ใช่ฉันหรอก"'] },
 ];
-const PAX_V = 1, paxFace = (i, px) => `<i class="dlgPic" style="display:block;width:${px}px;height:${px}px;border-radius:10px;background:url(assets/pax99.webp?v=${PAX_V}) -${i * px}px 0/${12 * px}px ${px}px"></i>`;   // tools/split_pax99.py
 function busRide(m) {
   if (m.mine) BUS = { ...(BUS || {}), mine: m.mine };
   const P = PAX99[m.seat] || PAX99[1], n = (m.mine || []).length;
-  FX.play('creak'); msShow({ title: '🚌 รถเมล์สาย 99', side: 1, bus99: 1, lines: [{ x: 'ประตูรถเปิดเอง... ไม่มีคนขับ ในรถเย็นเฉียบ นาฬิกาบนรถหยุดอยู่ที่ 03:17' },
-    { x: m.isNew ? `ผู้โดยสาร${P.st || `เบาะที่ ${m.seat + 1}`} หันมามองคุณ... ${P.i} <b>${P.n}</b>` : `${P.i} ${P.n} พยักหน้าให้คุณเหมือนคนรู้จักกันมานาน` },
-    ...(m.isNew ? P.l : [P.l[P.l.length - 1]]).map((x, k) => x.startsWith('"') ? { s: 'pax', nm: P.n, pf: paxFace(m.seat, 72), x } : { x }),
-    { x: 'พริบตาเดียว คุณยืนอยู่ที่ป้ายคนเดียว รถเมล์หายไปแล้ว' },
+  FX.play('creak'); new Image().src = paxSrc(m.seat); msShow({ title: '🚌 รถเมล์สาย 99', side: 1, bg: 'bus99_door', seat: m.seat, lines: [{ x: 'ประตูรถเปิดเอง... ไม่มีคนขับ' }, { x: 'ในรถเย็นเฉียบ นาฬิกาบนรถหยุดอยู่ที่ 03:17', bg: 'bus99_inside' },
+    { pax: 1, x: m.isNew ? `ผู้โดยสาร${P.st || `เบาะที่ ${m.seat + 1}`} หันมามองคุณ... <b>${P.n}</b>` : `${P.n} พยักหน้าให้คุณเหมือนคนรู้จักกันมานาน` },
+    ...(m.isNew ? P.l : [P.l[P.l.length - 1]]).map(x => x.startsWith('"') ? { s: 'pax', nm: P.n, pax: 1, x } : { x, pax: 1 }),
+    { bg: 'bus99_gone', x: 'พริบตาเดียว คุณยืนอยู่ที่ป้ายคนเดียว รถเมล์หายไปแล้ว' },
     { x: (m.isNew ? `🎫 ได้ตั๋วของ${P.n} (${n}/12) · ` : '') + `🎁 💎${m.gems} + 🧧 ผ้ายันต์นำโชค` + (m.full ? `<br>🎉 ครบ 12 ใบ! ได้อีก 💎${m.full} + ฉายา "ผู้โดยสารคนที่ 13" + 👮 ชุดคนขับรถเมล์สาย 99 (ใส่ให้แล้ว)` : '') }] });
 }
-// 👻 inside bus 99: a dark pixel bus interior behind the story text (flickering light, see-through passengers, the stopped clock)
 // Route 99 secrets. Nothing here changes the server's recovery clock.
 console.info('[ต้นกล้า]: เฮ้ย! แอบเปิดดูหลังบ้านเมืองนี้เหรอ? อย่าไปลบไฟล์ year_1996.dat ล่ะ');
 let townTitle99 = null;
@@ -149,13 +147,12 @@ function queueDream99(down) {
     const player = P.get(myId);
     if (!player || me?.down?.t !== down.t || !me?.down || document.hidden || down.until <= Date.now() + clockOff) return endDream99();
     const ov = d.ov = document.createElement('div');
-    ov.id = 'dream99'; ov.dataset.ch = '99';
+    ov.id = 'dream99';
     ov.innerHTML = '<b>สาย 99</b><canvas width="320" height="320"></canvas><strong></strong>';
     ov.lastChild.textContent = wakeLine99;
     document.body.appendChild(ov);
     d.timer = setTimeout(endDream99, 2000);
     const g = ov.querySelector('canvas').getContext('2d');
-    bus99Bg(ov);
     if (CH_ATLAS?.h) {
       // The foreground seat is aligned with the sleeper, even on wide screens.
       g.fillStyle = '#101e27'; g.fillRect(47, 119, 218, 170);
@@ -201,40 +198,9 @@ function twins99() {
   twinNear99 = false;
 }
 
-function bus99Bg(ov) {
-  let c = ov.querySelector('.ms99'); if (!c) { c = document.createElement('canvas'); c.className = 'ms99'; ov.prepend(c); }
-  const W = 120, H = Math.round(W * innerHeight / innerWidth); c.width = W; c.height = H; const g = c.getContext('2d'), vx = W / 2, vy = H * .36;
-  const seats = []; for (let r = 0; r < 5; r++) for (const sd of [-1, 1]) seats.push({ r, sd, ghost: Math.random() < .55, ph: Math.random() * 7 });
-  const drops = Array.from({ length: 40 }, () => [Math.random() * W, Math.random() * H, 2 + Math.random() * 3]);
-  let dark = 0, next = performance.now() + 3000;
-  const loop = t => {
-    if (ov.classList.contains('hidden') || ov.dataset.ch !== '99') return;
-    if (t > next) { dark = t + 120 + Math.random() * 200; next = t + 3500 + Math.random() * 5000; if (Math.random() < .5) FX.play('creak'); }
-    const flick = t < dark ? 0 : Math.random() < .06 ? .3 : .75 + Math.sin(t / 90) * .05, bump = Math.sin(t / 260) * .6 * (Math.sin(t / 1700) > .7);
-    g.setTransform(1, 0, 0, 1, 0, Math.round(bump)); g.fillStyle = '#050a0c'; g.fillRect(0, -2, W, H + 4);
-    for (const sd of [-1, 1]) {   // windows: night, rain, streetlights going by
-      const x0 = sd < 0 ? 0 : W * .72, w = W * .28; g.fillStyle = '#0b1630'; g.fillRect(x0, H * .12, w, H * .3);
-      const lx = ((t / 9) % (H * 1.4)) - H * .2; g.fillStyle = `rgba(255,210,120,${.18 * flick + .05})`; g.fillRect(x0, H * .12 + (lx % (H * .3)), w, 3);
-      g.fillStyle = 'rgba(150,180,220,.35)'; for (const d of drops) if (d[0] >= x0 && d[0] < x0 + w) g.fillRect(d[0], H * .12 + d[1] % (H * .3), 1, d[2]);
-    }
-    for (const d of drops) d[1] += 1.8;
-    g.fillStyle = `rgba(120,255,200,${.05 + .12 * flick})`; g.beginPath(); g.moveTo(vx - 6, vy); g.lineTo(vx + 6, vy); g.lineTo(W * .75, H); g.lineTo(W * .25, H); g.fill();   // the aisle under the tube light
-    g.fillStyle = `rgba(200,255,230,${flick})`; g.fillRect(vx - 14, H * .2, 28, 2);   // ceiling tube
-    for (const S of seats.slice().sort((a, b) => b.r - a.r)) {   // seats in rows toward the back, far ones first
-      const k = 1 - S.r * .17, x = vx + S.sd * (10 + 34 * k), y = vy + 6 + H * .52 * k, sw = 22 * k, sh = 16 * k;
-      g.fillStyle = `rgb(${20 + 30 * flick},${40 + 40 * flick},${45 + 35 * flick})`; g.fillRect(x - sw / 2, y - sh, sw, sh);
-      if (S.ghost) {
-        const a = (.25 + .2 * Math.sin(t / 700 + S.ph)) * (t < dark ? 1.8 : 1); g.fillStyle = `rgba(190,230,255,${a})`;
-        g.beginPath(); g.arc(x, y - sh - 5 * k, 4.5 * k, 0, 7); g.fill(); g.fillRect(x - 6 * k, y - sh - 1 * k, 12 * k, 6 * k);
-        if (Math.sin(t / 1300 + S.ph * 3) > .93) { g.fillStyle = `rgba(255,60,60,${a * 2})`; g.fillRect(x - 2 * k, y - sh - 6 * k, 1, 1); g.fillRect(x + 1.5 * k, y - sh - 6 * k, 1, 1); }   // it turns to look at you
-      }
-    }
-    g.fillStyle = '#000'; g.fillRect(vx - 13, H * .24, 26, 10); g.font = 'bold 8px monospace'; g.textAlign = 'center'; g.fillStyle = (t / 600 | 0) % 2 ? '#ff3b3b' : '#6a0d0d'; g.fillText('03:17', vx, H * .24 + 8);   // the bus clock, stopped
-    const v = g.createRadialGradient(vx, H * .45, H * .15, vx, H * .45, H * .75); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.85)'); g.fillStyle = v; g.fillRect(0, -2, W, H + 4);
-    requestAnimationFrame(loop);
-  };
-  requestAnimationFrame(loop);
-}
+// 👻 inside bus 99, on the picture (it slides and grows with it): the lamp fails now and then, the clock stopped at 03:17, rain and lights pass behind the windows, tonight's passenger in the aisle
+const PAX_V = 1, paxSrc = i => `assets/ms/pax99_${i}.webp?v=${PAX_V}`;   // tools/cut_bus99.py
+const bus99Set = seat => `<i class="b9w l"></i><i class="b9w r"></i><svg class="b9c" viewBox="0 0 2000 1125" preserveAspectRatio="none" aria-hidden="true"><text x="1001" y="323" data-raw>03:17</text></svg><img class="b9p" src="${paxSrc(seat)}" alt=""><i class="b9d"></i>`;
 // 🏮 the market stall and 🚌 the ghost bus stand in the world (sorted by depth with people)
 function xtraEnts(ents, vis) {
   if (NMV?.open && NM_IMG.complete && NM_IMG.naturalWidth && vis(NM_SPOT.x, NM_SPOT.y, 5)) ents.push([NM_SPOT.y, 41, { draw: (X, Y) => { const w = TS * 3.6, h = w * NM_IMG.naturalHeight / NM_IMG.naturalWidth; ctx.drawImage(NM_IMG, NM_SPOT.x * TS + X - w / 2, NM_SPOT.y * TS + Y - h, w, h); } }]);
@@ -268,8 +234,8 @@ const FOLK_TALK = {
   folk_m2: [['วันนี้แดดแรงจัง', 'เลยใส่หมวกออกมา... แต่ยังดำเท่าเดิม'], ['ไปตกปลาริมหาดมา ได้ปลาทูสองตัว', 'อันที่จริงตัวเท่าแขน', '...โอเค เท่านิ้ว อย่าบอกน้าเล็กนะ'], ['พี่ซ่อมรถเสร็จก็ไปตกปลาต่อ', 'เครื่องยนต์กับเบ็ดตกปลาเหมือนกันนะ', 'ต้องใจเย็น ฟังเสียง แล้วรอจังหวะ'], ['แข่งตกปลาสองทุ่มคืนนี้พี่ต้องได้ที่หนึ่ง!', 'พลาดมาสามคืนแล้ว', 'คืนนี้พี่มีเหยื่อลับ... ใส้กรอกจากร้านสะดวกซื้อ']],
   folk_m3: [['กำลังเก็บเงินซื้อบ้านในหมู่บ้านจัดสรรครับ', 'อีกนิดเดียว!', '...ถ้าไม่เติมเกมอีกนะ'], ['ผมได้แรงค์สูงสุดในเกมเซ็นเตอร์แล้ว', 'แต่ตกวิชาภาษาอังกฤษ', 'ผอ.ประเสริฐบอกว่าลำดับความสำคัญผมกลับหัว'], ['ผมหลับในคาบตอนบ่าย', 'ตื่นมามีการบ้านเขียนอยู่ข้างแก้ม', 'ใครทำ!? ...จริงๆ ผมรู้ ผอ. นั่นแหละ'], ['ป๊อปคอร์นกับน้ำอัดลม', 'อาหารหลักห้าหมู่ของเกมเมอร์ครับ 🎮']],
   mprang_happy: [['หนูได้แลกสติกเกอร์กับพี่ข้างบ้านด้วย', 'ได้รูปปลาโลมาวิบวับ! เขินจัง'], ['ลุงโป่งให้ลูกโป่งสีชมพูหนูทุกเย็น', 'หนูตั้งชื่อว่า \'ปุ้ง\' ทุกลูกเลย', 'ปุ้งหนึ่ง ปุ้งสอง... ตอนนี้ถึงปุ้งเจ็ดสิบแล้วค่ะ 🎈'], ['รู้ไหมคะ ที่ทะเลมีคนตกโลมาได้ด้วย!', 'หนูจะไปช่วยน้าเล็กตกบ้าง', 'แต่หนูจะปล่อยคืนนะ ให้มันกลับบ้านหาแม่'], ['หนูไปร้านพี่มะลิทุกวัน', 'ลูบแมวได้ห้านาที ลูบหมาร้านพี่ภูผาได้ห้านาที', 'ยุติธรรมค่ะ หนูไม่อยากให้ใครน้อยใจ']],
-  folk_f3: [['ป้าปลูกผักหน้าบ้านมาสิบปีแล้ว', 'เพื่อนบ้านน่ารักทุกคน ...ยกเว้นนกที่มาจิกพริกป้า'], ['ปลูกผักในลานบ้านสนุกนะ', 'ลองดูสิ รดน้ำทุกวัน แล้วมันจะตอบแทนเราเอง 🌶️'], ['ทุเรียนของโปรดป้าเลย', 'กลิ่นแรงก็ช่างมัน', 'ตาเฉยข้างบ้านบ่น แต่ก็มาขอชิมทุกที ฮ่าๆ'], ['ลูกหลานป้าอยู่ในเมืองหมด', 'มาเยี่ยมปีละสองสามที', 'ป้าเลยรักคนในหมู่บ้านเหมือนลูกหลานไปแล้ว']],
-  folk_m4: [['สมัยตาหนุ่มๆ ที่นี่ยังเป็นทุ่งนาอยู่เลย', 'เดี๋ยวนี้มีร้านสะดวกซื้อแล้ว สะดวกจริงๆ'], ['ตาชื่อเฉย เพราะตอนเกิดตาไม่ร้องเลย', 'หมอตีก้นสามที ตาก็เฉย', 'นิสัยติดตัวมาจนทุกวันนี้... ฮ่าๆ'], ['ทุกบ่ายตาไปนั่งหน้าร้านยายบุญ', 'เล่าเรื่องเดิมทุกวัน', 'ยายบุญก็ฟังทุกวัน... นั่นแหละที่ตาชอบเขา'], ['ออกมาเดินเล่นทุกเย็น', 'หมอแพรบอกว่าดีต่อหัวใจ', 'หัวใจตาแข็งแรงดี... แค่เต้นแรงตอนเห็นขนมครก']],
+  folk_f3: [['ป้าปลูกผักหน้าบ้านมาสิบปีแล้ว', 'เพื่อนบ้านน่ารักทุกคน ...ยกเว้นนกที่มาจิกพริกป้า'], ['ปลูกผักในลานบ้านสนุกนะ', 'ลองดูสิ รดน้ำทุกวัน แล้วมันจะตอบแทนเราเอง 🌶️'], ['ทุเรียนของโปรดป้าเลย', 'กลิ่นแรงก็ช่างมัน', 'ตาเฉยข้างบ้านทำจมูกย่น แต่ก็มายืนรอชิมทุกที ฮ่าๆ'], ['ลูกหลานป้าอยู่ในเมืองหมด', 'มาเยี่ยมปีละสองสามที', 'ป้าเลยรักคนในหมู่บ้านเหมือนลูกหลานไปแล้ว']],
+  folk_m4: [['...นั่งด้วยกันก่อนสิ', '...ลมเย็นดี'], ['...ตายังไม่ชินกับเสียงตัวเอง', '(หัวเราะเบา ๆ ในลำคอ)'], ['...ทุเรียนเชื่อม หวานเหมือนเดิม', '...ขอบใจนะ'], ['...หนูมะปรางบ่นว่าตาพูดน้อย', '...แค่นี้ก็มากแล้ว'], ['(ดูนาฬิกา แล้วยิ้ม)', '...วันนี้น้ำนิ่งดี']],
   folk_m5: [['เพิ่งเลิกเรียนครับ', 'การบ้านเยอะมากเลย 😩'], ['โตขึ้นผมอยากเป็นตำรวจ', 'ตอนนี้ฝึกวิ่งไล่หมาอยู่ทุกเย็น', 'ผู้กองเอกบอกว่าตำรวจต้องกินไอติมเก่งด้วย ผมพร้อมมาก!'], ['ยายบุญแถมลูกอมผมทุกวัน', 'แม่บอกว่าฟันผุแล้ว', 'แต่ยายแถมให้แม่ด้วย แม่เลยไม่บ่นแล้ว 🍬'], ['ผมชนะพี่ต้นกล้าในเกมตาหนึ่งด้วย!', 'เขาบอกว่าแกล้งให้ชนะ', 'แต่หน้าเขาไม่ได้แกล้งนะครับ ฮ่าๆ']],
 };
 // how each townsperson greets you, warmer as your friendship grows ({n} = your name)
@@ -281,19 +247,13 @@ const FOLK_HI = {
   folk_m3: ['เอ่อ... หวัดดีครับ (ตายังจ้องจอ)', 'อ้าว {n} เล่นเกมไหม', '{n}! มาๆ ตาเดียว ตาเดียวจริงๆ 🎮', '{n} คู่หูในทีมของผม! พร้อมลุย?', '{n}! ตอนนี้ผมยอมแพ้เกมให้นายได้เลย... เกือบ'],
   mprang_happy: ['สวัสดีค่ะ! หนูชื่อมะปราง', 'พี่{n}! สวัสดีค่ะ~', 'พี่{n}มาแล้ว! หนูมีสติกเกอร์ใหม่ด้วย!', 'พี่{n}~ หนูวาดรูปพี่ไว้ด้วยนะ (ตัวกลมๆ อันนั้นแหละค่ะ)', 'พี่{n}! พี่ที่ดีที่สุดในโลกของหนู! ✨'],
   folk_f3: ['สวัสดีจ้ะ เดินระวังแปลงผักป้าด้วยนะ', 'อ้าว {n} มาเก็บผักกับป้าไหม', '{n}! พริกป้าออกเต็มต้นเลย เอาไปแกงสิ', '{n}~ ป้าเก็บมะเขือเทศลูกที่สวยที่สุดไว้ให้', '{n} ลูกหลานป้า! คืนนี้มากินข้าวบ้านป้านะ'],
-  folk_m4: ['หือ... สวัสดีหลาน', 'อ้าว ไอ้หนู{n} มานั่งด้วยกันสิ', '{n} มาพอดี ตามีเรื่องสมัยก่อนจะเล่า', '{n}~ เดี๋ยวตาให้ดูพระเครื่ององค์โปรด', '{n}! หลานรักของตา! ตาดีใจทุกครั้งที่เห็นหน้า'],
+  folk_m4: ['...สวัสดี', '...{n} มาแล้วเหรอ', '...{n} นั่งก่อนสิ', '...ตารออยู่พอดี {n}', '...{n} หลานตา'],
   folk_m5: ['สวัสดีครับ! (กำลังเคี้ยวขนม)', 'พี่{n}! กินขนมไหมครับ', 'พี่{n}! ผมได้เกรดสามวิชาเลขด้วย!', 'พี่{n}~ ช่วยติวการบ้านหน่อยได้ไหม นะๆๆ', 'พี่{n}! ฮีโร่ของผม! โตขึ้นผมจะเท่แบบพี่'],
 };
 // 📕 secret tomes (public/assets/tomes.webp: 10 covers 96x112, then 6 open pages 192x120)
 const tomeImg = (k, i, z = 1) => { const c = k === 'c', w = (c ? 96 : 192) * z, h = (c ? 112 : 120) * z;
   return `<span style="display:inline-block;vertical-align:middle;width:${w}px;height:${h}px;background:url(assets/tomes.webp?v=1) no-repeat ${-(c ? i * 96 : (i % 6) * 192) * z}px ${c ? 0 : -112 * z}px/${1152 * z}px ${232 * z}px;image-rendering:pixelated"></span>`; };
 const tomePage = T => `<div style="text-align:center;margin-top:4px">${tomeImg('p', T.n, Math.max(.8, Math.min(1.3, (innerWidth - 110) / 192)))}</div><div class="jobbox">📜 <i>"${esc(T.clue)}"</i><br><small>มุมกระดาษมีคำเขียนจางๆ: <b>${esc(T.code)}</b></small></div>`;
-function tomeBoard() {
-  const got = me.tome || [], F = me.tomeF || {}, open = me.tomeOpen || 2;
-  const cell = n => { const T = got.find(o => o.n === n), f = F[n];
-    return `<div style="text-align:center;width:62px">${T ? B(tomeImg('c', n, .6), { fn: 'tomeRead', n }, 'tomeC') : `<span style="display:inline-block;width:58px;height:67px;line-height:67px;background:#0003;border-radius:6px;font-size:22px">${n < open ? '❔' : '🔒'}</span>`}<small style="display:block;line-height:1.1">${f ? '🥇' + esc(f.n) : n < open ? '' : 'เร็วๆ นี้'}</small></div>`; };
-  return `<div class="jobbox">📕 <b>ตำราลับ 10 เล่มหายไปจากหอสมุด</b> (${got.length}/10)<div class="sub">${got.length ? 'แตะปกเพื่ออ่านหน้าลับอีกครั้ง' : 'ข่าวลือว่า... เล่มแรกจะตื่นตอนที่ทั้งเมืองหลับ ใกล้ๆ ประตูหอสมุดนี่เอง'} · ปลดเพิ่มสัปดาห์ละเล่ม · 🥇 = คนแรกของเมืองที่เจอ</div>${(() => { const L = got.reduce((x, o) => !x || o.n > x.n ? o : x, null); if (!L || got.length >= 10) return ''; return `<div class="sub">🔎 <b>เบาะแสเล่มถัดไป</b> (จากหน้าลับเล่มล่าสุด): <i>"${esc(L.clue)}"</i>${L.n + 1 >= open ? ' · 🔒 เล่มนี้ยังไม่ตื่น รอปลดสัปดาห์หน้า' : ''}</div>`; })()}<div style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center">${Array.from({ length: 10 }, (_, n) => cell(n)).join('')}</div></div>`;
-}
 // easter eggs: coin in the fountain, a secret sign, the disguised mayor, the legendary fish
 function eggFx(m) {
   document.querySelectorAll('#reqs .req.egg').forEach(e => e.remove());
@@ -362,6 +322,9 @@ function townNote(o, fd) {
     }
   })), back]);
 }
+// 🤐 ตาเฉย says nothing until you have heard his first words in the story: he nods, points and writes notes
+const QUIET_HI = [['(ตาเฉยเงยหน้ามองคุณ แล้วพยักหน้าช้า ๆ)', '(ตาเฉยขยับที่ให้นั่ง โดยไม่พูดอะไร)'], ['(ตาเฉยจำคุณได้ ยกมือทักเบา ๆ)', '(ตาเฉยยิ้มมุมปาก แล้วตบที่ว่างข้าง ๆ)'], ['(ตาเฉยเขียนลงกระดาษ: "{n} มาแล้ว")', '(ตาเฉยยิ้มกว้าง แล้วเลื่อนถ้วยขนมมาให้)']];
+const QUIET_ACT = ['(เขียนลงกระดาษ: "วันนี้น้ำนิ่งดี")', '(มองนาฬิกาข้อมือที่หยุดเดิน แล้วเอามือปิดไว้)', '(ชี้ให้ดูปลากระโดดกลางทะเลสาบ)', '(เขียนลงกระดาษ: "กินข้าวหรือยัง")', '(หลับตาฟังเสียงลม... นั่งเงียบด้วยกันสักพัก)', '(เขียนลงกระดาษ: "ยายบุญคุยเก่ง ตาฟังเก่ง")'];
 function talkToTown(o, resume = false) {
   if (o.umb) {   // ☂️ the umbrella man in the square (only while it rains)
     const has = (me?.inv?.umbrella || 0) > 0;
@@ -387,7 +350,9 @@ function talkToTown(o, resume = false) {
     const req = rq && !rq.done ? [{ label: have >= rq.n ? `📦 ส่ง ${G.items[rq.item]?.icon || ''} x${rq.n} (${money(rq.pay)})` : `📋 ขอ ${G.items[rq.item]?.icon || ''}${G.items[rq.item]?.name || ''} ${have}/${rq.n}`, cls: have >= rq.n ? 'good' : '', fn: () => { if (have >= rq.n) { send({ t: 'folkdo', id: o.id, fid: o.fid }); dialogClose(); } else toast(`หา${G.items[rq.item]?.name || ''}ได้ที่${whereGet(rq.item)}`, '📋', false); } }] : [];
     const gift = { label: fd?.gave ? '🎁 ให้ของแล้ววันนี้' : '🎁 ให้ของขวัญ', cls: fd?.gave ? '' : 'primary', fn: () => { dialogClose(); if (!fd?.gave) openPanel({ kind: 'folkgift', npc: o.id, fid: o.fid }); } };
     if (LOVEV.id === o.fid) extra.unshift(LOVEV.dated ? 'วันนี้สนุกมากเลย คิดถึงนะ 💕' : 'มาหาแล้ว! วันนี้ว่างไหม ไปเที่ยวกันเถอะ 💕');
-    return dialog({ name: o.name, face: o.face || null, npc: o.id, instant: true, lines: [hi, ...extra, ...t], choices: [...storyChoices(o), ...req, gift, ...loveChoices(o, fd), { label: tr('เรื่องเล่าลานเมือง'), fn: () => townNote(o, fd) }, { label: '💞 ชาวเมือง', fn: () => { dialogClose(); FN.openFolks(); } }, { label: '💬 คุยต่อ', fn: () => talkToTown(o) }, bye] });
+    const pk = L => L[Math.floor(Math.random() * L.length)], wish = rq && !rq.done && `(ยื่นกระดาษโน้ต: "อยากได้ ${G.items[rq.item]?.name || ''} ${rq.n} ชิ้น ให้ค่าเหนื่อย ${money(rq.pay)}")`;
+    const say = fd?.mute ? [pk(QUIET_HI[Math.min(lv, 2)]).replaceAll('{n}', nm || 'หลาน'), ...(fd.today ? ['(ชี้ที่ปฏิทิน วันนี้มีวงกลมสีแดง... วันเกิดของตา)'] : mgIt ? [`(ตบกระเป๋าเสื้อเบา ๆ ยังเก็บ${mgIt.name}ที่คุณให้ไว้)`] : []), ...(wish ? [wish] : []), pk(QUIET_ACT)] : [hi, ...extra, ...t];   // 🤐 ตาเฉย before his first words (server/quiet.js)
+    return dialog({ name: o.name, face: o.face || null, npc: o.id, instant: true, lines: say, choices: [...storyChoices(o), ...req, gift, ...loveChoices(o, fd), { label: tr('เรื่องเล่าลานเมือง'), fn: () => townNote(o, fd) }, { label: '💞 ชาวเมือง', fn: () => { dialogClose(); FN.openFolks(); } }, { label: '💬 คุยต่อ', fn: () => talkToTown(o) }, bye] });
   }
   if (/^mprang/.test(o.face)) {   // น้องมะปราง changes expression as she talks
     const q = me.quests?.list.find(x => x.type === 'trade');
@@ -413,7 +378,7 @@ function fishBook() {
   const cells = Object.entries(G.fishSets).map(([k, S]) => part(all.filter(([, it]) => it.set === k), `<b>${S.icon} ${S.name}</b>`)).join('') + [...new Set(day.map(([, it]) => it.rar))].map(r => { const g = day.filter(([, it]) => it.rar === r); return `<div class="fbookH"><span class="rtag r${r}">${G.fishRarity[r] || RAR[r]}</span> <small>${g.filter(([id]) => dex[id]).length}/${g.length}</small></div><div class="fbookGrid">${g.map(cell).join('')}</div>`; }).join('');
   return `<div class="secT" style="margin-top:14px">📖 สมุดภาพปลา ${got}/${all.length}</div>
     <div class="sub">${[1, 2, 3, 4, 5, 6].map(r => `<span class="rtag r${r}">${G.fishRarity[r]}</span>`).join('')} · ยิ่งหายากยิ่งราคาดี · เบ็ดที่ดีขึ้นทำให้ปลาหายากกินเบ็ดบ่อยขึ้น</div>
-    ${me.aqSlots ? aqBox() : ''}<div class="grid2" style="margin-top:8px">${B('📜 สถิติปลาของเมือง', { fn: 'fishRecs' })}${B('🏆 แข่งตกปลา', { fn: 'open', kind: 'fishcomp' })}</div><div class="secT" style="margin-top:10px">🏆 เป้าสะสมปลา (ได้เพชร)</div><div class="list">${fishGoals(all, dex)}</div>${cells}`;
+    <div class="grid2" style="margin-top:8px">${B('📜 สถิติปลาของเมือง', { fn: 'fishRecs' })}${B('🏆 แข่งตกปลา', { fn: 'open', kind: 'fishcomp' })}${B('ตู้ปลาที่บ้าน', { fn: 'open', kind: 'phone', set: { tab: 'aq' } })}</div><div class="secT" style="margin-top:10px">🏆 เป้าสะสมปลา (ได้เพชร)</div><div class="list">${fishGoals(all, dex)}</div>${cells}`;
 }
 // 📊 admin stats: the last 30 days of new players, players in town, who came back (D1 / D7) and top-up income
 let aStats = null;
@@ -685,16 +650,6 @@ function storyOpen() {
   const close = e => { if (e.data?.story === 'close') { el.remove(); removeEventListener('message', close); } };
   addEventListener('message', close);
 }
-// 🐠 the home tank: put fish from the bag in (they swim there for visitors and add comfort), take them back out
-function aqBox() {
-  const n = me.aqSlots || 0, aq = me.aq || [], cf = [0, 0, 1, 2, 3, 5, 7];
-  if (!n) return phNone('ตู้ปลา', 'ที่บ้านยังไม่มีตู้ปลา', 'ซื้อตู้ปลาที่ร้านเฟอร์นิเจอร์ (4 หรือ 6 ช่อง) แล้วเอาปลาที่ตกได้มาเลี้ยงโชว์เพื่อน ปลาหายากทำให้บ้านสบายขึ้น', B('ไปร้านเฟอร์นิเจอร์', { fn: 'guide', key: 'furnshop' }, 'good'));
-  const inTank = aq.map((id, i) => itemRow(id, B('เอาออก', { t: 'aq', op: 'take', i }), i >= n ? 'ตู้ไม่พอ (ไม่โชว์)' : cf[G.items[id]?.rar || 1] ? `ความสบาย +${cf[G.items[id].rar]}` : '')).join('');
-  const bag = Object.entries(me.inv).filter(([id, q]) => q > 0 && G.items[id]?.kind === 'fish').sort((a, b) => G.items[b[0]].base - G.items[a[0]].base)
-    .map(([id, q]) => itemRow(id, B('ใส่ตู้', { t: 'aq', op: 'put', item: id }, 'good', aq.length >= n), `มี ${q}${cf[G.items[id].rar || 1] ? ` · ความสบาย +${cf[G.items[id].rar]}` : ''}`)).join('');
-  return `<div class="secT" style="margin-top:10px">🐠 ตู้ปลาที่บ้าน ${Math.min(aq.length, n)}/${n}</div><div class="sub">ปลาในตู้ว่ายโชว์ในบ้าน · ปลาไม่ธรรมดาขึ้นไปเพิ่มความสบาย (รวมสูงสุด +10 เกินเพดานเฟอร์นิเจอร์ได้)</div>
-    ${inTank ? `<div class="list">${inTank}</div>` : ''}${bag ? `<details class="sub"><summary><b>➕ เลือกปลาจากกระเป๋าใส่ตู้</b></summary><div class="list">${bag}</div></details>` : ''}`;
-}
 // 📖 collection goals under the fish book: tick off species counts and full sets for gems
 function fishGoals(all, dex) {
   const got = all.filter(([id]) => dex[id]).length, claimed = me.fcol || [];
@@ -965,17 +920,6 @@ function drawProj(e, X, Y, t) {
 }
 const PROJ_DOES = { memorial: 'วางพวงมาลัยวันละครั้ง ได้รับพร 30 นาที + ผู้โดยสารสาย 99 สนิทขึ้น', bridge13: 'ทั้งเมืองตกปลาหายากง่ายขึ้นตลอดไป + เดินเล่นวันละครั้ง พลังงาน +25',
   wheel: 'ขึ้นชิงช้าสวรรค์ได้ทุกเมื่อ (500 LC) ความสุข +30 ขึ้นกับเพื่อนได้เพิ่ม', clock: 'ตีระฆังวันละครั้ง ได้ 💎2 และทั้งเมืองอารมณ์ดีขึ้น' };
-function projPanel(p) {   // 🏗️ the town's donation box
-  if (!p.asked) { p.asked = 1; send({ t: 'proj' }); }
-  const P = PROJ; if (!P) return '<h2>🏗️ สร้างเมืองด้วยกัน</h2><div class="sub">กำลังโหลด...</div>';
-  const c = P.cur, pct = c ? Math.min(100, c.got / c.goal * 100) : 100;
-  const bar = c ? `<div style="background:#0002;border-radius:9px;height:16px;overflow:hidden;margin:6px 0"><div style="width:${pct}%;height:100%;background:linear-gradient(90deg,#ffb84d,#ff7a3d)"></div></div><div class="sub" style="margin:0"><b>${money(c.got)}</b> / ${money(c.goal)} (${pct.toFixed(pct < 1 ? 2 : 1)}%)</div>` : '';
-  const give = c ? `<div class="rowf" style="margin:8px 0;flex-wrap:wrap;gap:6px">${[10000, 100000, 1000000, 10000000].map(v => B(`ลงขัน ${money(v)}`, { t: 'proj', op: 'give', amt: v }, v >= 1000000 ? 'primary' : '', me.money < v)).join('')}</div><div class="sub">คุณลงขันโปรเจกต์นี้แล้ว <b>${money(P.mine)}</b> · ลงขันรวมได้ฉายา: 100,000 LC "ผู้ร่วมสร้างเมือง" · 1 LC ล้าน "เสาหลักของเมือง" · 10 LC ล้าน "ผู้สร้างตำนานเมือง"</div>` : '';
-  const top = P.top.length ? `<h3 style="margin:8px 0 4px">🏅 ผู้ให้มากที่สุด (ชื่อจะสลักบนป้าย)</h3>${P.top.map(([n, v], i) => `<div class="sub" style="margin:2px 0">${['🥇', '🥈', '🥉'][i] || `${i + 1}.`} ${esc(n)} · ${money(v)}</div>`).join('')}` : '<div class="sub">ยังไม่มีใครลงขัน เป็นคนแรกเลย!</div>';
-  const use = P.use?.length ? `<h3 style="margin:10px 0 4px">🎮 ใช้งานสิ่งก่อสร้าง</h3><div class="rowf" style="flex-wrap:wrap;gap:6px">${P.use.map(u => B(u.used ? `${u.label} ✅` : u.label, { t: 'proj', op: 'use', id: u.id }, u.used ? '' : 'good', !!u.used)).join('')}</div>` : '';
-  const done = P.done.length ? `<h3 style="margin:10px 0 4px">✅ สร้างเสร็จแล้ว</h3>${P.done.map(d => `<div class="sub" style="margin:2px 0">${d.icon} <b>${esc(d.name)}</b> · ผู้สร้างหลัก: ${d.top.map(esc).join(', ')}</div>`).join('')}` : '';
-  return `<h2>🏗️ สร้างเมืองด้วยกัน${c ? ` · ${P.n + 1}/${P.total}` : ''}</h2>${c ? `<div class="item"><div class="em" style="font-size:34px">${c.icon}</div><div class="nm"><b>${esc(c.name)}</b><small>${esc(c.desc)}</small><small>🎁 สร้างเสร็จแล้ว: ${esc(PROJ_DOES[c.id] || '')}</small></div></div>${bar}${give}` : '<div class="sub">🎉 เมืองสร้างครบทุกโปรเจกต์แล้ว ขอบคุณทุกคน!</div>'}${use}${top}${done}`;
-}
 const stTxt = l => String(l).replace(/<\/?b>/g, '').replace(/\{n\}/g, me?.name || '');
 const folkById = id => FOLKS?.find(f => f.id === id);
 const folkFace = (f, px = 66) => dlgFace((picOf(f.name) ? 'pic:' + picOf(f.name) : f.face) || (NPC_FACE[STAFF.find(n => n.name.replace(/\s*\(.*$/, '') === f.name.replace(/\s*\(.*$/, ''))?.id]), null, px);   // a whole face in a list cell
@@ -987,7 +931,9 @@ function itemWhere(id) {
   if (it.kind === 'meal' || it.menu || (Array.isArray(G.recipes) ? G.recipes.some(r => r.out === id || r.id === id) : !!G.recipes?.[id])) return 'ครัวใหญ่ / ร้านอาหาร / ตลาดกลาง';
   if (Array.isArray(G.crafts) ? G.crafts.some(c => c.out === id || c.id === id) : !!G.crafts?.[id]) return 'โรงช่างคราฟต์ / ตลาดกลาง';
   if (it.temple || ['offering', 'malai', 'khaotom', 'kanomthai', 'amulet', 'namlamyai'].includes(id)) return 'ร้านของไหว้ในวัด / ตลาดกลาง';
-  if (it.park || ['popcorn', 'meatball', 'sausage', 'coconutice', 'kanomkrok', 'quaileggs', 'thaitea', 'luukchup', 'cottoncandy', 'soda', 'hotdog', 'balloon', 'parkplush', 'icecream'].includes(id)) return 'ร้านขนมสวนสนุก / ตลาดกลาง';
+  if (/^(lc_|kanomchan|tongyib|foithong|tongyod|mango_rice|bualoy|kanomtan|sweet_box)/.test(id)) return 'ร้านขนมไทยป้าละมุน (ริมบึง)';
+  if (['luukchup', 'kanomkrok', 'coconutice', 'thaitea'].includes(id)) return 'ร้านขนมไทยป้าละมุน (ริมบึง) / ร้านขนมสวนสนุก';
+  if (it.park || ['popcorn', 'meatball', 'sausage', 'quaileggs', 'cottoncandy', 'soda', 'hotdog', 'balloon', 'parkplush', 'icecream'].includes(id)) return 'ร้านขนมสวนสนุก / ตลาดกลาง';
   return 'ตลาดกลาง / แผงลอย';
 }
 function storyHint(s) {
@@ -1394,7 +1340,7 @@ function cardHold(root) {
 const LOCKS = new Set((() => { try { return JSON.parse(localStorage.getItem('lt_lock') || '[]'); } catch { return []; } })());
 const starFirst = (a, b) => (STARS.has(b[0]) ? 1 : 0) - (STARS.has(a[0]) ? 1 : 0);
 const openRecs = () => { send({ t: 'frecs' }); openPanel({ kind: 'fishrecs' }); };
-let EGGBOOK = null, MEMLOCK = null, mlPick = [];
+let EGGBOOK = null;
 function eggBookPanel() {
   const book = EGGBOOK?.book || G.eggBook || [], found = new Set(EGGBOOK?.found || me.eggsFound || []), counts = EGGBOOK?.counts || {};
   const rows = book.map(b => {
@@ -1402,20 +1348,6 @@ function eggBookPanel() {
     return `<div class="item ${ok ? 'done' : ''}"><div class="em">${ok ? b.icon : '❓'}</div><div class="nm"><b>${ok ? esc(b.title) : '??? ความลับที่ยังไม่ถูกค้นพบ'}</b><small>${ok ? `✅ ค้นพบแล้ว${cnt ? ` · มีผู้ค้นพบทั้งเมือง ${cnt} คน` : ''}` : `💡 คำใบ้: ${esc(b.hint)}`}</small></div></div>`;
   }).join('');
   return `<h2>🕵️ สมุดล่าความลับเมือง (${found.size}/${book.length})</h2><div class="sub">สำรวจเมือง ทดลองโทรเบอร์แปลก ๆ พิมพ์รหัสลับ หรือมาตามเวลาพิเศษเพื่อปลดล็อกให้ครบทั้ง 18 ความลับ!</div><div class="list">${rows}</div>`;
-}
-function memLockPanel() {
-  const M = MEMLOCK; if (!M) { send({ t: 'memlock', op: 'start' }); return '<h2>🔍 ถอดรหัสความทรงจำ</h2><div class="sub">กำลังเตรียมรหัส...</div>'; }
-  const syms = M.syms || ['🌊', '🚌', '🕯️', '🔑', '🐟', '🌸'];
-  const slots = [0, 1, 2, 3].map(i => `<span style="display:inline-grid;place-items:center;width:44px;height:44px;border-radius:10px;background:#fff8eb;border:2px solid #8a4a12;font-size:24px">${mlPick[i] != null ? syms[mlPick[i]] : '❔'}</span>`).join('');
-  const keys = syms.map((s, i) => B(s, { fn: 'mlTap', i }, 'big')).join('');
-  const hist = (M.tries || []).map((tr, idx) => `<div class="item"><div class="nm">#${idx + 1} ${tr.g.map(i => syms[i]).join(' ')}</div><b>🟢 ${tr.bull} · 🟡 ${tr.cow}</b></div>`).join('');
-  const status = M.won ? '<div class="jobbox ok">🔓 <b>ปลดล็อกสำเร็จ!</b> ความทรงจำถูกเปิดเผยแล้ว</div>'
-    : !M.left ? `<div class="jobbox">❌ หมดรอบ! รหัสที่ถูกต้องคือ ${(M.ans || []).map(i => syms[i]).join(' ')}</div>`
-    : `<div class="sub">🟢 ถูกทั้งสัญลักษณ์และตำแหน่ง · 🟡 มีสัญลักษณ์นี้แต่ผิดตำแหน่ง · เหลือ <b>${M.left}</b> ครั้ง</div>`;
-  return `<h2>🔍 ถอดรหัสความทรงจำ</h2><div class="sub">ไขรหัส 4 สัญลักษณ์เพื่อรับรางวัลรายวัน (1,500 LC + 💎5) และปลดล็อกเนื้อเรื่องบทที่ 9!</div>${status}
-    <div style="display:flex;justify-content:center;gap:8px;margin:10px 0">${slots}</div>
-    ${M.won || !M.left ? B('🔄 เล่นรอบใหม่', { fn: 'mlReset' }, 'primary big') : `<div style="display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:8px 0">${keys}</div><div class="grid2">${B('⌫ ลบ', { fn: 'mlBack' })}${B('🔓 ตรวจรหัส', { fn: 'mlSubmit' }, 'primary', mlPick.length < 4)}</div>`}
-    ${hist ? `<div class="secT" style="margin-top:10px">ประวัติการลอง</div><div class="list">${hist}</div>` : ''}`;
 }
 function fishRecsPanel() {
   if (!FRECS) return `<h2>📜 สถิติปลาของเมือง</h2><div class="sub">กำลังโหลด...</div>`;
@@ -1489,10 +1421,8 @@ const buffTxt = id => (G.items[id]?.buff || []).map(k => G.buffs?.[k] ? G.buffs[
 // 🖼️ items that have no drawing of their own yet borrow one from the town art (no emoji on screen); meals show their fish
 const ITEM_ART = { carrot: 'bld/cr_carrot_4', strawberry: 'bld/cr_strawberry_4', tomato: 'bld/cr_tomato_4', sunflower: 'bld/cr_sunflower_4', pumpkin: 'bld/cr_pumpkin_4', watermelon: 'bld/cr_watermelon_4', r_egg: 'kit/i_egg', r_milk: 'bld/i_milk',
   n_jasmine: 'cem/n_jasmine', n_moonshroom: 'cem/n_moonshroom', n_firefly: 'cem/n_firefly', n_moonstone: 'cem/n_moonstone', n_spiritpearl: 'cem/n_spiritpearl', c_saisin: 'cem/c_saisin', c_lamp: 'cem/c_lamp',
-  chest: 'phapp/rewards', kaengsom: 'bld/i_pot', wood: 'bld/firewood', crystal: 'kit/i_gem', gshard: 'kit/i_gem', hoe: 'bld/ic_hoe', wcan: 'bld/ic_wcan' };
-const ITEM_FISH = { mackerel_fry: 'mackerel', goong_tomyum: 'shrimp', squid_grill: 'squid', crab_rice: 'crab', eel_grill: 'eel', salmon_steak: 'salmon', tuna_yum: 'tuna' };
+  chest: 'phapp/rewards', wood: 'bld/firewood', crystal: 'kit/i_gem', gshard: 'kit/i_gem', hoe: 'bld/ic_hoe', wcan: 'bld/ic_wcan' };
 const itemIco = (id, w = 40, h = 30) => { if (ITEM_ART[id] && !G.items[id]?.img) return `<img class="rodI" src="assets/${ITEM_ART[id]}.webp" width="${h}" height="${h}" alt="" style="object-fit:contain">`;
-  if (ITEM_FISH[id] && G.items[ITEM_FISH[id]]?.spr && !G.items[id]?.spr) return `<canvas class="fspr" data-spr="${G.items[ITEM_FISH[id]].spr}" width="${w}" height="${h}"></canvas>`;
   const it = G.items[id]; if (it?.pa !== undefined) return `<i class="ptA ptA-${id.slice(-1)}" style="width:${h}px;height:${h}px;background-size:${28 * h}px ${h}px;background-position:-${it.pa * h}px 0"></i>`;   // 🧩 the job's own part picture, glow = rarity colour
   if (it?.img) return `<img class="rodI" src="assets/${it.img}.webp" width="${h}" height="${h}" alt="">`; const c = it?.spr ? `<canvas class="fspr" data-spr="${it.spr}" width="${w}" height="${h}"></canvas>` : it?.icon ? `<span class="keepEmo">${it.icon}</span>` : ''; return it?.tic ? `<span class="ptI">${c}<b>${it.tic}</b></span>` : c; };
 // 🎒 item grade 1–5: its own rarity (fish, pets…), else by value
@@ -1505,7 +1435,7 @@ const rodIco = (k, w = 36) => `<img class="rodI" src="assets/rods/${k}.webp" wid
 function itemRowRaw(icon, name, sub, right) { return `<div class="item"><div class="em">${icon}</div><div class="nm">${name}${sub ? `<small>${sub}</small>` : ''}</div>${right}</div>`; }
 const foodE = e => (e?.energy || 0) + Math.round((e?.hunger || 0) * (G?.foodE || 0));   // 🍗 hunger off: food gives energy (server/vitals.js)
 const eatText = e => [!G?.foodE && e.hunger && `🍗+${e.hunger}`, foodE(e) && `⚡+${foodE(e)}`, e.health && `❤️+${e.health}`].filter(Boolean).join(' ');
-let chatTab = 'world', worldAt = 0, godTab = 'quick';
+let chatTab = 'world', worldAt = 0, godTab = 'home';
 // world chat: one line every 3 seconds. Too soon -> say so and keep what was typed, so nothing is lost
 function worldOk(ch) {
   if (ch !== 'world') return true;

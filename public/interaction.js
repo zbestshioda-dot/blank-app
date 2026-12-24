@@ -132,7 +132,6 @@ function onAction() {
   if (near.type === 'door' && near.house !== undefined && wd?.houses?.[near.house]?.[0]) { if (t < actCd) return; actCd = t + 1300; return send({ t: 'enter', st: near.id }); }   // 🏠 a house with an owner: walk straight in like any building (the server checks who may enter)
   if (near.type === 'door' && near.house === undefined) {
     if (t < actCd) return; actCd = t + 1300;
-    if (!isOpen(near.bld) && !master) { const o = G.hours[near.bld]; return toast(`${near.label} ปิดอยู่ (เปิด ${hhmm(o[0])}–${hhmm(o[1])})`, '🔒', false); }
     return send({ t: 'enter', st: near.id });
   }
   if (near.type === 'exit') { if (t < actCd) return; actCd = t + 1300; return send({ t: 'exit' }); }
@@ -189,8 +188,9 @@ function onAction() {
   if (near.type === 'tome') { if (t < actCd) return; actCd = t + 1500; return doAct(near.id, 'take'); }   // 📕 a secret tome
   if (near.type === 'wish' || near.type === 'secret') { if (t < actCd) return; actCd = t + 900; return doAct(near.id, near.type === 'wish' ? 'toss' : 'read'); }
   if (panel?.st === near.id) { closePanel(); return; }
+  { const k = !me.mis && shutOf(near); if (k) return toast(roomOf(near.x, near.y) ? `เข้านอนแล้ว · ${hoursTxt(k).replace('เปิด', 'รับงาน')}` : `ปิดแล้ว กลับบ้านกันหมดแล้ว · ${hoursTxt(k)}`, '🌙', false); }
   if (STAFF_AT[near.id]?.guide) return guideTalk(STAFF_AT[near.id]);
-  if (STAFF_AT[near.id]) return talkTo(STAFF_AT[near.id], near.id);
+  if (STAFF_AT[near.id] && !(STAFF_AT[near.id].keeper && somOff(STAFF_AT[near.id]))) return talkTo(STAFF_AT[near.id], near.id);
   openPanel({ kind: near.type, st: near.id });
 }
 // the big button: tap = use / enter, press and hold = run while held

@@ -8,210 +8,220 @@
 <meta name="description" content="จากคนที่แค่อยากเล่นเกม สู่เมืองออนไลน์ที่ล้มมาแล้ว 6 ครั้ง — เรื่องเล่าจากผู้พัฒนา Life Town เมืองชีวิตนี้ปั้นได้">
 <meta property="og:title" content="เรื่องเล่าคนทำเกม · เมืองชีวิตนี้ปั้นได้">
 <meta property="og:description" content="ล้มมาแล้ว 6 ครั้ง แต่ยังไม่เลิก ❤️ เปิดอ่านทีละหน้า">
-<meta property="og:image" content="assets/story/arcadeout.webp">
+<meta property="og:image" content="https://lifetown.asia/assets/story/arcadeout.webp">
 <link rel="stylesheet" href="assets/fonts.css?v=2">
 <style>
-:root{
-  --desk:#3b2a20; --desk2:#2a1d16; --paper:#fff8ea; --paper2:#f3e6c9; --ink:#3a2a1e; --soft:#7a6250;
-  --red:#d8463c; --gold:#e8a93a; --green:#3fa45a; --line:#e2cfa8;
-}
+:root{ --paper:#fff8ea; --ink:#3a2a1e; --soft:#7a6250; --red:#c93b31; --green:#2f8a48; --line:#dcc59a; --cream:#f8e9c9; }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
-body{background:radial-gradient(ellipse at 50% 30%,#4a3528,var(--desk2) 75%);color:var(--ink);font-family:'Noto Sans Thai','Kodchasan',sans-serif;
-  overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-#top{position:fixed;left:0;right:0;top:0;display:flex;align-items:center;gap:8px;padding:10px 16px;color:#f6e6c8;font-family:Kodchasan;z-index:5}
-#top b{font-weight:500;font-size:15px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#top a,#top button{color:#f6e6c8;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;text-decoration:none;cursor:pointer}
-#stage{position:fixed;inset:52px 0 64px;display:flex;align-items:center;justify-content:center;perspective:1600px;padding:0 16px}
-.book{position:relative;width:min(440px,100%);height:100%;max-height:820px}
-.page{position:absolute;inset:0;background:linear-gradient(90deg,#e9d9b6 0,var(--paper) 18px,var(--paper) calc(100% - 6px),#efe0c0);
-  border-radius:6px 14px 14px 6px;box-shadow:0 18px 40px rgba(0,0,0,.45),inset 0 0 0 1px rgba(120,90,50,.15);
-  transform-origin:left center;transition:transform .7s cubic-bezier(.3,.7,.3,1),opacity .7s;backface-visibility:hidden;
-  overflow:hidden;display:flex;flex-direction:column;padding:22px 22px 18px 30px}
-.page::before{content:'';position:absolute;left:0;top:0;bottom:0;width:14px;background:linear-gradient(90deg,rgba(80,50,20,.25),transparent)}
-.page.gone{transform:rotateY(-105deg);opacity:0;pointer-events:none}
-.page.wait{transform:rotateY(0);opacity:0;pointer-events:none}
-.page.cur{transform:rotateY(0);opacity:1;z-index:2}
-.ch{font-family:Kodchasan;font-size:12px;letter-spacing:.06em;color:var(--soft);display:flex;justify-content:space-between}
-h2{overflow-wrap:anywhere;font-family:Kodchasan;font-weight:600;font-size:clamp(20px,5.6vw,25px);line-height:1.3;margin:6px 0 10px;text-wrap:balance}
-.pic{position:relative;flex:1;min-height:120px;border-radius:12px;overflow:hidden;background:#2b2130;border:3px solid #fff;box-shadow:0 4px 0 var(--line),0 6px 14px rgba(0,0,0,.18);transform:rotate(-.6deg)}
-.pic img{width:100%;height:100%;object-fit:cover;object-position:top;display:block;image-rendering:auto}
-.pic.two{display:grid;grid-template-columns:1fr 1fr;gap:3px;background:#fff}
-.pic.scene{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;font-size:clamp(44px,13vw,64px);text-align:center;line-height:1.15}
-.pic.scene small{font-size:13px;font-family:Kodchasan;color:#fff;opacity:.85}
-.pic .cap{position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;padding:3px 8px;border-radius:999px;font-family:Kodchasan}
-p{font-size:clamp(14px,3.9vw,16px);line-height:1.7;margin:12px 0 0;text-wrap:pretty}
-p b{color:var(--red);font-weight:800}
-.stamp{position:absolute;right:14px;top:auto;bottom:calc(50% - 10px);transform:rotate(12deg);border:3px solid var(--red);color:var(--red);font-family:Kodchasan;font-weight:600;
-  font-size:15px;padding:4px 10px;border-radius:8px;background:rgba(255,248,234,.9);box-shadow:0 0 0 2px rgba(255,248,234,.9);z-index:3;opacity:0;transition:opacity .3s .5s,transform .35s .5s}
-.cur .stamp{opacity:1;transform:rotate(-8deg) scale(1)}
-.chain{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;justify-content:center;font-size:13px;font-family:Kodchasan;color:#fff;padding:10px}
-.chain span{background:rgba(255,255,255,.14);border-radius:999px;padding:4px 9px;white-space:nowrap}
-.chain i{font-style:normal;opacity:.7}
-.cover{background:linear-gradient(160deg,#ffcf6a,#f08a4b 55%,#d8463c);color:#fff;align-items:center;justify-content:center;text-align:center;padding:30px}
-.cover::before{background:linear-gradient(90deg,rgba(0,0,0,.25),transparent)}
-.cover h1{font-family:Kodchasan;font-weight:600;font-size:clamp(28px,8vw,38px);line-height:1.25;margin:10px 0 6px;text-shadow:0 3px 0 rgba(0,0,0,.18)}
-.cover .sub{font-family:Kodchasan;font-size:16px;opacity:.95}
-.cover .art{font-size:64px;line-height:1;margin-bottom:4px}
-.cover .hint{position:absolute;bottom:22px;left:0;right:0;font-size:13px;opacity:.9;animation:bob 1.6s ease-in-out infinite}
-.tally{display:flex;gap:4px;justify-content:center;margin-top:14px}
-.tally span{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center;font-size:13px}
+body{background:#2a1d16 url(assets/login/street_p_soft.webp) center/cover;color:var(--ink);font-family:'Noto Sans Thai','Kodchasan',sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(58,34,20,.45),rgba(30,17,10,.86) 85%)}
+#top{position:fixed;left:0;right:0;top:0;height:52px;display:flex;align-items:center;gap:8px;padding:0 14px;color:var(--cream);font-family:Kodchasan;z-index:5}
+#top b{font-weight:500;font-size:15px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+#top a,#top button{min-height:40px;display:grid;place-items:center;color:#4a2b14;background:url(assets/login/btn_wood.webp) center/100% 100%;border:0;padding:0 18px;font:inherit;font-weight:600;font-size:14px;text-decoration:none;cursor:pointer}
+#stage{position:fixed;inset:52px 0 72px;display:flex;align-items:center;justify-content:center;perspective:1800px;padding:0 14px}
+.book{position:relative;width:min(440px,100%);height:100%;max-height:800px}
+.book::before{content:'';position:absolute;inset:5px -5px -6px 0;border-radius:6px 14px 14px 6px;background:repeating-linear-gradient(0deg,#e9d8b2 0 2px,#cdb582 2px 3px);box-shadow:0 0 0 4px #6b3a20,0 22px 44px rgba(0,0,0,.55)}   /* the other pages and the leather cover */
+.page{position:absolute;inset:0;background:linear-gradient(90deg,rgba(120,80,40,.28),transparent 20px),url(assets/login/fk_paper.webp) center/100% 100%,var(--paper);background-blend-mode:normal,multiply,normal;border-radius:4px 12px 12px 4px;
+  transform-origin:left center;transition:transform .7s cubic-bezier(.3,.7,.3,1),opacity .6s,visibility 0s .7s;backface-visibility:hidden;overflow:hidden;display:flex;flex-direction:column;padding:20px 22px 34px 30px;opacity:0;visibility:hidden;pointer-events:none}
+.page.gone{transform:rotateY(-105deg)}
+.page.cur{opacity:1;visibility:visible;pointer-events:auto;z-index:2;transition:transform .7s cubic-bezier(.3,.7,.3,1),opacity .6s}
+.page[data-n]::after{content:'— ' attr(data-n) ' —';position:absolute;left:0;right:0;bottom:10px;text-align:center;font:500 12px Kodchasan;color:var(--soft)}
+.hd{flex:none}
+.ch{display:inline-flex;align-items:center;gap:8px;font:500 13px Kodchasan;color:var(--soft)}
+.ch b{font-weight:600;color:#fff6e2;background:#8a4b26;padding:3px 14px 3px 12px;clip-path:polygon(0 0,100% 0,calc(100% - 7px) 50%,100% 100%,0 100%)}
+h2{overflow-wrap:anywhere;font-family:Kodchasan;font-weight:600;font-size:clamp(20px,5.8vw,26px);line-height:1.35;margin:8px 0 12px;text-wrap:balance}
+.pic{position:relative;flex:1 1 0;min-height:112px;background:#fffdf7;padding:8px 8px 32px;box-shadow:0 1px 2px rgba(70,40,15,.35),0 8px 18px rgba(70,40,15,.28);transform:rotate(-1.2deg);margin:4px 4px 2px}   /* a photo stuck in with tape */
+.page:nth-child(odd) .pic{transform:rotate(1.1deg)}
+.pic::before,.pic::after{content:'';position:absolute;top:-9px;width:74px;height:21px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.22) 0 6px,transparent 6px 12px),var(--tape,rgba(231,150,120,.86));z-index:2;box-shadow:0 1px 2px rgba(70,40,15,.18)}
+.pic::before{left:-14px;transform:rotate(-24deg)}
+.pic::after{right:-14px;transform:rotate(22deg)}
+.page:nth-child(3n) .pic{--tape:rgba(132,178,140,.88)}
+.page:nth-child(3n+1) .pic{--tape:rgba(236,190,92,.9)}
+.pic img{width:100%;height:100%;object-fit:cover;object-position:var(--at,top);display:block}
+.pic.two{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pic.two img{min-height:0;position:absolute;inset:0}
+.pic.two span.h{position:relative;overflow:hidden}
+.cap{position:absolute;left:8px;right:8px;bottom:5px;text-align:center;font:400 15px/1.4 Itim,Kodchasan;color:#5b4331;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.off img{filter:grayscale(.85) brightness(.42) contrast(1.05)}
+.plate{position:absolute;left:50%;top:calc(50% - 12px);transform:translate(-50%,-50%) rotate(-4deg);width:min(230px,78%);aspect-ratio:4.7;display:grid;place-items:center;background:url(assets/login/btn_wood.webp) center/100% 100%;font:600 16px Kodchasan;color:#4a2b14;filter:drop-shadow(0 5px 8px rgba(0,0,0,.6))}
+p{font-size:clamp(14.5px,4vw,16.5px);line-height:1.7;margin:12px 0 0;text-wrap:pretty}
+p b{color:var(--red);font-weight:500;white-space:nowrap}
+p b.g{color:var(--green)} p b.k{color:var(--ink)}
+.stamp{position:absolute;right:6px;bottom:40px;border:3px solid var(--red);color:var(--red);font:600 16px Kodchasan;padding:4px 12px;border-radius:8px;background:rgba(255,248,234,.94);box-shadow:inset 0 0 0 2px rgba(255,248,234,.94),inset 0 0 0 3px var(--red);z-index:3;opacity:0;transform:rotate(-8deg) scale(1.9);transition:opacity .16s .55s,transform .24s cubic-bezier(.3,1.5,.5,1) .55s}
+.cur .stamp{opacity:1;transform:rotate(-8deg)}
+.chain{display:grid;gap:6px;margin-top:12px;font:500 13px Kodchasan}
+.chain div{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;justify-content:center}
+.chain span{background:#fffdf7;border:1px solid var(--line);border-radius:7px;padding:3px 9px;white-space:nowrap}
+.chain i{font-style:normal;color:#a4703c}
+.hearts{display:flex;gap:5px;justify-content:center}
+.hearts svg{width:22px;height:20px;overflow:visible}
+.hearts .a{fill:#fff;opacity:.4}.hearts .b{fill:#e4513f}.hearts .c{stroke:#fff4dc;stroke-width:2.2;fill:none;stroke-linejoin:round}
+.end .hearts .b{fill:#e8a02e}
+.end .hearts .c{stroke:#fff1c4;stroke-width:1.4;stroke-dasharray:2 1.6}
+.cover{padding:0;background:#2b1a10;border-radius:4px 12px 12px 4px;color:#fff;text-align:center;align-items:center;justify-content:space-between}
+.cover .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%}
+.cover::before{content:'';position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(0,0,0,.4),transparent 16px),linear-gradient(180deg,rgba(40,20,8,.12) 30%,rgba(38,18,8,.9) 74%)}
+.cover .in{position:relative;z-index:2;margin-top:auto;padding:0 22px 26px;width:100%}
+.cover .logo{position:absolute;z-index:2;top:20px;left:50%;transform:translateX(-50%);width:min(250px,62%);filter:drop-shadow(0 6px 10px rgba(30,12,0,.5))}
+.cover h1{font-family:Kodchasan;font-weight:600;font-size:clamp(32px,9.6vw,44px);line-height:1.3;margin:0;color:#ffe9b4;text-shadow:0 2px 0 #5c2c10,0 4px 14px rgba(0,0,0,.6)}
+.cover .sub{font:500 16px/1.6 Kodchasan;margin:4px 0 14px}
+.cover .hint{font:500 14px Kodchasan;margin-top:16px;color:#ffe2a8;animation:bob 1.6s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-4px)}}
-.end{background:linear-gradient(180deg,var(--paper),#ffe9ef)}
-.end .heart{font-size:54px;text-align:center;animation:beat 1.2s ease-in-out infinite}
-@keyframes beat{15%{transform:scale(1.15)}30%{transform:scale(1)}}
-.btn{display:block;text-align:center;background:var(--green);color:#fff;text-decoration:none;font-family:Kodchasan;font-size:17px;padding:13px;border-radius:14px;box-shadow:0 4px 0 #2b7a41;margin-top:14px}
-.btn.alt{background:#fff;color:var(--ink);box-shadow:0 4px 0 var(--line);border:1px solid var(--line);font-size:15px;padding:10px}
-.link{text-align:center;font-family:Kodchasan;color:var(--soft);font-size:14px;margin-top:10px}
-#nav{position:fixed;left:0;right:0;bottom:0;height:64px;display:flex;align-items:center;justify-content:center;gap:14px;padding-bottom:env(safe-area-inset-bottom)}
-#nav button{width:46px;height:46px;border-radius:50%;border:0;background:#f6e6c8;color:var(--ink);font-size:20px;cursor:pointer;box-shadow:0 3px 0 #b89a6a}
-#nav button:disabled{opacity:.35}
-#dots{display:flex;gap:5px;max-width:220px;flex-wrap:wrap;justify-content:center}
-#dots i{width:8px;height:8px;border-radius:50%;background:rgba(246,230,200,.3)}
-#dots i.on{background:#f6e6c8;width:18px;border-radius:4px}
-#dots i.x{background:rgba(216,70,60,.55)}
-#dots i.x.on{background:#ff8a7a}
-.q{background:#fff;border:1px solid var(--line);border-radius:16px 16px 16px 4px;padding:9px 12px;font-size:clamp(13.5px,3.7vw,15px);line-height:1.55;box-shadow:0 2px 0 var(--line);position:relative}
-.q small{display:block;color:var(--soft);font-family:Kodchasan;font-size:11.5px;margin-top:3px}
-.q.r{border-radius:16px 16px 4px 16px;background:#fff4df;margin-left:22px}
-.qs{display:flex;flex-direction:column;gap:9px;flex:1;justify-content:center}
-.likes{text-align:center;font-family:Kodchasan;font-size:13px;color:var(--soft);margin-top:4px}
-@media (prefers-reduced-motion:reduce){.page{transition:opacity .2s}.page.gone{transform:none}}
+.qs{display:flex;flex-direction:column;gap:12px;flex:1 1 auto;justify-content:center}
+.q{background:#fffdf7;padding:10px 13px;font-size:clamp(13.5px,3.7vw,15.5px);line-height:1.6;box-shadow:0 1px 2px rgba(70,40,15,.3),0 5px 11px rgba(70,40,15,.18);transform:rotate(-.8deg);margin-right:14px}   /* notes pinned on the page */
+.q:nth-child(even){background:#fff1cd;transform:rotate(.9deg);margin:0 0 0 14px}
+.q small{display:block;color:var(--soft);font:400 13px Itim;margin-top:2px}
+.likes{text-align:center;font:500 14px Kodchasan;color:var(--soft);margin-top:12px}
+.end .tx{text-align:center}
+.btn{display:grid;place-items:center;min-height:52px;background:url(assets/login/btn_red.webp) center/100% 100%;color:#fff;text-decoration:none;font:600 17px Kodchasan;text-shadow:0 1px 2px rgba(90,20,5,.7);border:0;width:100%;margin-top:14px;cursor:pointer}
+.btn.alt{background-image:url(assets/login/btn_wood.webp);color:#4a2b14;text-shadow:none;font-size:15px;min-height:46px;margin-top:8px}
+.link{font:500 14px Kodchasan;color:var(--soft);margin-top:8px}
+#nav{position:fixed;left:0;right:0;bottom:0;height:72px;display:flex;align-items:center;justify-content:center;gap:16px;padding-bottom:env(safe-area-inset-bottom)}
+#nav button{width:52px;height:52px;border:0;background:url(assets/login/i_right.webp) center/100% 100%;cursor:pointer;transition:transform .12s}
+#nav #prev{background-image:url(assets/login/i_left.webp)}
+#nav button:active{transform:scale(.92)}
+#nav button:disabled{opacity:.35;cursor:default}
+#dots{display:flex;gap:5px;align-items:center}
+#dots i{width:8px;height:8px;border-radius:50%;background:rgba(248,233,201,.38);transition:width .25s}
+#dots i.x{background:#d9604f}
+#dots i.on{background:var(--cream);width:20px;border-radius:4px}
+#dots i.x.on{background:#ff9a86}
+:is(a,button):focus-visible{outline:3px solid #ffd77a;outline-offset:2px}
+/* a screen wider than tall: the open book, photo on the left page, words on the right */
+@media (min-aspect-ratio:1/1){
+  body{background-image:url(assets/login/street_l_soft.webp)}
+  .book{width:min(1000px,100%);max-height:640px}
+  .page{display:grid;grid-template:1fr auto auto 1.5fr/1fr 1fr;column-gap:clamp(36px,6vw,72px);padding:clamp(14px,4vh,40px) clamp(18px,3.4vw,44px) clamp(24px,5vh,40px);background:linear-gradient(90deg,rgba(120,80,40,.16),transparent 14px,transparent calc(50% - 34px),rgba(90,55,25,.34) 50%,transparent calc(50% + 34px)),url(assets/login/fk_paper.webp) center/50% 100%,var(--paper);transform-origin:50% 50%}
+  .page.gone{transform:translateX(-26px)} .page.wait{transform:translateX(26px)}
+  .page[data-n]::after{left:50%}
+  .pic,.qs{grid-row:1/5;grid-column:1}
+  .hd{grid-column:2;grid-row:2} .tx{grid-column:2;grid-row:3}
+  h2{font-size:clamp(18px,2.7vw,30px);margin:6px 0 4px} p{font-size:clamp(14px,1.6vw,19px)}
+  .cover{display:flex}
+  .cover .logo{width:auto;height:min(210px,38%);top:4%} .cover .in{padding-bottom:clamp(10px,4vh,30px)}
+  .cover h1 br{display:none}
+}
+@media (min-aspect-ratio:1/1) and (max-height:480px){
+  #top{height:46px} #stage{inset:46px 62px 8px} #nav{height:auto;top:46px;bottom:8px;justify-content:space-between;padding:0 6px;pointer-events:none} #nav button{pointer-events:auto;width:46px;height:46px} #dots{display:none}
+  .page{padding-top:14px;padding-bottom:26px} p{line-height:1.55;margin-top:6px;font-size:14px} .btn{min-height:42px;margin-top:6px} .btn.alt{min-height:40px;margin-top:4px} .link{display:none}
+  .qs{gap:7px} .q{padding:5px 10px;line-height:1.4;font-size:12.5px} .q small{font-size:11.5px;margin:0} .chain{gap:4px;margin-top:6px;font-size:12px} .chain span{padding:1px 7px}
+  .cover h1{font-size:30px} .cover .sub{margin:0 0 6px;font-size:14px} .cover .sub br{display:none} .cover .hint{display:none}
+}
+@media (max-aspect-ratio:1/1) and (max-height:700px){ .page{padding-top:14px} p{line-height:1.55;margin-top:9px} .qs{gap:8px} .q{padding:7px 11px;line-height:1.45} .chain{gap:4px;margin-top:8px;font-size:12px} .btn{min-height:46px;margin-top:8px} .btn.alt{min-height:42px} }
+@media (prefers-reduced-motion:reduce){.page,.page.cur,.stamp{transition:opacity .2s}.page.gone,.page.wait{transform:none}.cover .hint{animation:none}}
 </style>
 </head>
 <body>
-<div id="top"><b>📖 เรื่องเล่าคนทำเกม</b><a id="play" href="/">🎮 เข้าเกม</a><button id="share">🔗 แชร์</button></div>
+<div id="top"><b>เรื่องเล่าคนทำเกม</b><a id="play" href="/">เข้าเกม</a><button id="share">แชร์</button></div>
 <div id="stage"><div class="book" id="book">
 
 <section class="page cover">
-  <div class="art">🏘️</div>
-  <h1>จากวันนั้น<br>สู่วันนี้</h1>
-  <div class="sub">เรื่องเล่าจากคนทำเกม<br>“เมืองชีวิตนี้ปั้นได้”</div>
-  <div class="tally" aria-label="ล้มมาแล้ว 6 ครั้ง"><span>💔</span><span>💔</span><span>💔</span><span>💔</span><span>💔</span><span>💔</span></div>
-  <div class="hint">แตะขวาเพื่อเปิดหน้าถัดไป 👉</div>
+  <img class="bg" src="assets/login/garden.webp" alt="">
+  <img class="logo" src="assets/login/logo.webp?v=7" alt="Lifetown ชีวิตนี้ปั้นได้">
+  <div class="in"><h1>จากวันนั้น<br> สู่วันนี้</h1>
+  <div class="sub">เรื่องเล่าจากคนทำเกม<br> “เมืองชีวิตนี้ปั้นได้”</div>
+  <div class="hearts" role="img" aria-label="ล้มมาแล้ว 6 ครั้ง"><svg viewBox="0 0 24 22" aria-hidden="true"><path class="b" d="M12 21C5 15 1 11.500 1 6.7A5.700 5.700 0 0 1 12 4a5.700 5.700 0 0 1 11 2.700C23 11.500 19 15 12 21z"/><path class="c" d="M12 4l-2.500 4.500 4.500 3-3 4 1 5.500"/></svg><svg viewBox="0 0 24 22" aria-hidden="true"><path class="b" d="M12 21C5 15 1 11.500 1 6.7A5.700 5.700 0 0 1 12 4a5.700 5.700 0 0 1 11 2.700C23 11.500 19 15 12 21z"/><path class="c" d="M12 4l-2.500 4.500 4.500 3-3 4 1 5.500"/></svg><svg viewBox="0 0 24 22" aria-hidden="true"><path class="b" d="M12 21C5 15 1 11.500 1 6.7A5.700 5.700 0 0 1 12 4a5.700 5.700 0 0 1 11 2.700C23 11.500 19 15 12 21z"/><path class="c" d="M12 4l-2.500 4.500 4.500 3-3 4 1 5.500"/></svg><svg viewBox="0 0 24 22" aria-hidden="true"><path class="b" d="M12 21C5 15 1 11.500 1 6.7A5.700 5.700 0 0 1 12 4a5.700 5.700 0 0 1 11 2.700C23 11.500 19 15 12 21z"/><path class="c" d="M12 4l-2.500 4.500 4.500 3-3 4 1 5.500"/></svg><svg viewBox="0 0 24 22" aria-hidden="true"><path class="b" d="M12 21C5 15 1 11.500 1 6.7A5.700 5.700 0 0 1 12 4a5.700 5.700 0 0 1 11 2.700C23 11.500 19 15 12 21z"/><path class="c" d="M12 4l-2.500 4.500 4.500 3-3 4 1 5.500"/></svg><svg viewBox="0 0 24 22" aria-hidden="true"><path class="b" d="M12 21C5 15 1 11.500 1 6.7A5.700 5.700 0 0 1 12 4a5.700 5.700 0 0 1 11 2.700C23 11.500 19 15 12 21z"/><path class="c" d="M12 4l-2.500 4.500 4.500 3-3 4 1 5.500"/></svg></div>
+  <div class="hint">แตะเพื่อเปิดอ่าน</div></div>
 </section>
 
-<section class="page">
-  <div class="ch"><span>บทที่ 1</span><span>จุดเริ่มต้น</span></div>
-  <h2>ผมแค่อยากเล่นเกม…</h2>
-  <div class="pic scene" style="background:linear-gradient(#2c3a2e,#1b231c)">🧟‍♂️ 🎮<br>💼 ⏰<small>อยากเล่น · แต่ไม่มีเวลา</small></div>
-  <p>ผมชอบเกมเอาชีวิตรอดจากซอมบี้อย่าง <b style="color:var(--ink)">Project Zomboid</b> มาก แต่ชีวิตจริงงานเยอะ แทบไม่มีเวลาได้นั่งหน้าคอมเลย</p>
-  <p>เลยคิดว่า… งั้นทำเกมเล่นเองบนมือถือดีไหม?</p>
+<section class="page" data-n="1">
+  <div class="hd"><div class="ch"><b>บทที่ 1</b>จุดเริ่มต้น</div><h2>ผมแค่อยากเล่นเกม…</h2></div>
+  <div class="pic" style="--at:52% 50%"><img src="assets/ms/s2_screen_reflect.webp" alt="ห้องมืดตอนดึก มีแสงจากจอมือถือ"><span class="cap">อยากเล่น แต่ไม่มีเวลา</span></div>
+  <div class="tx"><p>ผมชอบเกมเอาชีวิตรอดจากซอมบี้อย่าง <b class="k">Project Zomboid</b> มาก แต่ชีวิตจริงงานเยอะ แทบไม่มีเวลาได้นั่งหน้าคอมเลย</p>
+  <p>เลยคิดว่า… งั้นทำเกมเล่นเองบนมือถือดีไหม?</p></div>
 </section>
 
-<section class="page">
-  <div class="ch"><span>บทที่ 2</span><span>Dead Street</span></div>
-  <h2>เขียนเกมซอมบี้เล่นเอง</h2>
-  <div class="stamp">ล้มครั้งที่ 1</div>
-  <div class="pic"><img src="assets/story/dead.webp" alt="เกม Dead Street เกมซอมบี้เกมแรก" loading="lazy"><span class="cap">Dead Street · เกมแรก</span></div>
-  <p>เริ่มลงมือทำเกมซอมบี้ชื่อ Dead Street แต่ <b>ยิ่งทำยิ่งเละ</b> เพราะผมไม่มีความรู้เรื่องโค้ดเลยสักนิด</p>
+<section class="page" data-n="2">
+  <div class="hd"><div class="ch"><b>บทที่ 2</b>Dead Street</div><h2>เขียนเกมซอมบี้เล่นเอง</h2></div>
+  <div class="pic"><img src="assets/story/dead.webp" alt="เกม Dead Street เกมซอมบี้เกมแรก" loading="lazy"><span class="cap">Dead Street · เกมแรก</span><div class="stamp">ล้มครั้งที่ 1</div></div>
+  <div class="tx"><p>เริ่มลงมือทำเกมซอมบี้ชื่อ Dead Street แต่ <b>ยิ่งทำยิ่งเละ</b> เพราะผมไม่มีความรู้เรื่องโค้ดเลยสักนิด</p></div>
 </section>
 
-<section class="page">
-  <div class="ch"><span>บทที่ 3</span><span>เรียนรู้</span></div>
-  <h2>ไอเดียใหม่: หมู่บ้านที่มีชีวิต</h2>
-  <div class="pic scene" style="background:linear-gradient(#2a4a6a,#1d2f45);font-size:40px">📱 🎓
-    <div class="chain"><span>👮 ตำรวจ</span><i>จับ</i><span>🦹 โจร</span><i>ไถ</i><span>🧑 ชาวบ้าน</span>
-      <span>🧑‍🌾 เกษตร</span><span>🎣 ตกปลา</span><i>→</i><span>👨‍🍳 พ่อครัว</span><i>→</i><span>🛵 ไรเดอร์</span>
-      <span>🌧️ อากาศ + 🦠 โรค</span><i>→</i><span>🩺 หมอ</span></div></div>
-  <p>นั่งเรียนจากยูทูปกับติ๊กต็อกทีละนิด แล้วไอเดียก็เปลี่ยนเป็น <b style="color:var(--green)">หมู่บ้านที่มีเศรษฐกิจของตัวเอง</b> ทุกอาชีพพึ่งพากันเป็นวงกลม</p>
+<section class="page" data-n="3">
+  <div class="hd"><div class="ch"><b>บทที่ 3</b>เรียนรู้</div><h2>ไอเดียใหม่: หมู่บ้านที่มีชีวิต</h2></div>
+  <div class="pic" style="--at:60% 50%"><img src="assets/ms/n_town.webp" alt="หมู่บ้านริมน้ำยามเย็น" loading="lazy"><span class="cap">เมืองที่อยู่ในหัว</span></div>
+  <div class="tx"><div class="chain"><div><span>ตำรวจ</span><i>จับ</i><span>โจร</span><i>ไถ</i><span>ชาวบ้าน</span></div><div><span>เกษตร + ตกปลา</span><i>→</i><span>พ่อครัว</span><i>→</i><span>ไรเดอร์</span></div><div><span>อากาศ + โรค</span><i>→</i><span>หมอ</span></div></div><p>นั่งเรียนจากยูทูปกับติ๊กต็อกทีละนิด แล้วไอเดียก็เปลี่ยนเป็น <b class="g">หมู่บ้านที่มีเศรษฐกิจของตัวเอง</b> ทุกอาชีพพึ่งพากันเป็นวงกลม</p></div>
 </section>
 
-<section class="page">
-  <div class="ch"><span>บทที่ 4</span><span>เปิดเมือง</span></div>
-  <h2>เปิดแล้ว… แต่ไม่มีใครมา</h2>
-  <div class="stamp">ล้มครั้งที่ 2</div>
-  <div class="pic"><img src="assets/story/first.webp" alt="เมืองเวอร์ชันแรก เป็นกล่องสี่เหลี่ยม มีผู้เล่น 1 คน" loading="lazy"><span class="cap">เวอร์ชันแรกสุด · 👥 1 คน</span></div>
-  <p>เมืองแรกเป็นแค่กล่องสี่เหลี่ยม ดูมุมขวาบนสิครับ <b>👥 1</b> คนที่ออนไลน์อยู่… คือผมเอง</p>
-  <p>ใจคิดจะยกเลิก แล้วกลับไปทำแบบออฟไลน์เล่นคนเดียว</p>
+<section class="page" data-n="4">
+  <div class="hd"><div class="ch"><b>บทที่ 4</b>เปิดเมือง</div><h2>เปิดแล้ว… แต่ไม่มีใครมา</h2></div>
+  <div class="pic"><img src="assets/story/first.webp" alt="เมืองเวอร์ชันแรก เป็นกล่องสี่เหลี่ยม มีผู้เล่น 1 คน" loading="lazy"><span class="cap">เวอร์ชันแรกสุด · 1 คน</span><div class="stamp">ล้มครั้งที่ 2</div></div>
+  <div class="tx"><p>เมืองแรกเป็นแค่กล่องสี่เหลี่ยม ดูมุมขวาบนสิครับ <b>👥 1</b> คนที่ออนไลน์อยู่… คือผมเอง</p>
+  <p>ใจคิดจะยกเลิก แล้วกลับไปทำแบบออฟไลน์เล่นคนเดียว</p></div>
 </section>
 
-<section class="page">
-  <div class="ch"><span>บทที่ 5</span><span>มีคนมาแล้ว!</span></div>
-  <h2>มีคนเข้ามา… แต่ระบบพัง</h2>
-  <div class="stamp">ล้มครั้งที่ 3</div>
-  <div class="pic"><img src="assets/story/pixel.webp" alt="เมืองเวอร์ชันพิกเซลยุคแรก" loading="lazy"><span class="cap">ยุคพิกเซลแรก</span></div>
-  <p>อยู่ๆ ก็มีคนเข้ามาเล่น! แต่เกมถูกออกแบบให้ <b>หมุนเงินกันเองในหมู่บ้าน</b> พอคนจริงเข้ามา เศรษฐกิจรับไม่ไหว ต้องยุบทิ้ง แล้วเปลี่ยนเป็นทำเควสหาเงินแทน</p>
+<section class="page" data-n="5">
+  <div class="hd"><div class="ch"><b>บทที่ 5</b>มีคนมาแล้ว!</div><h2>มีคนเข้ามา… แต่ระบบพัง</h2></div>
+  <div class="pic"><img src="assets/story/pixel.webp" alt="เมืองเวอร์ชันพิกเซลยุคแรก" loading="lazy"><span class="cap">ยุคพิกเซลแรก</span><div class="stamp">ล้มครั้งที่ 3</div></div>
+  <div class="tx"><p>อยู่ๆ ก็มีคนเข้ามาเล่น! แต่เกมถูกออกแบบให้ <b>หมุนเงินกันเองในหมู่บ้าน</b> พอคนจริงเข้ามา เศรษฐกิจรับไม่ไหว ต้องยุบทิ้ง แล้วเปลี่ยนเป็นทำเควสหาเงินแทน</p></div>
 </section>
 
-<section class="page">
-  <div class="ch"><span>บทที่ 6</span><span>ไฟลุก</span></div>
-  <h2>600 กว่าบัญชี!</h2>
+<section class="page" data-n="6">
+  <div class="hd"><div class="ch"><b>บทที่ 6</b>ไฟลุก</div><h2>600 กว่าบัญชี!</h2></div>
   <div class="pic"><img src="assets/story/square.webp" alt="ลานจัตุรัสกลางเมืองในวันนี้" loading="lazy"><span class="cap">ลานจัตุรัสกลางเมือง</span></div>
-  <p>คนสมัครเข้ามา <b style="color:var(--green)">600 กว่าบัญชี</b> เพื่อดูว่าเรากำลังทำอะไรอยู่ มันกลายเป็นไฟ อยากสร้างคอมมูนิตี้ใหญ่ ที่ผู้คนมารวมกันที่นี่ ไอเดียกองเป็นภูเขารออัปเดต</p>
+  <div class="tx"><p>คนสมัครเข้ามา <b class="g">600 กว่าบัญชี</b> เพื่อดูว่าเรากำลังทำอะไรอยู่ มันกลายเป็นไฟ อยากสร้างคอมมูนิตี้ใหญ่ ที่ผู้คนมารวมกันที่นี่ ไอเดียกองเป็นภูเขารออัปเดต</p></div>
 </section>
 
-<section class="page">
-  <div class="ch"><span>บทที่ 7</span><span>หมดแรง</span></div>
-  <h2>Token ที่เตรียมไว้… หมด</h2>
-  <div class="stamp">ล้มครั้งที่ 4</div>
-  <div class="pic scene" style="background:linear-gradient(#3a2d45,#1f1828)">🪫 🐛🐛<br>👋 👋 👋<small>แก้บั๊กไม่ได้ · คนค่อยๆ ออก</small></div>
-  <p>ตัวช่วยเขียนโค้ดที่ใช้อยู่ใช้ได้ตามโควต้า (Token) พอหมด ก็ <b>แก้บั๊กให้ผู้เล่นไม่ได้เลย</b> ได้แต่นั่งมองผู้คนค่อยๆ จากไป</p>
+<section class="page" data-n="7">
+  <div class="hd"><div class="ch"><b>บทที่ 7</b>หมดแรง</div><h2>Token ที่เตรียมไว้… หมด</h2></div>
+  <div class="pic" style="--at:55% 50%"><img src="assets/ms/s2_joe_coffee.webp" alt="โต๊ะกาแฟที่ไม่มีคนนั่ง" loading="lazy"><span class="cap">แก้บั๊กไม่ได้ คนค่อยๆ ออก</span><div class="stamp">ล้มครั้งที่ 4</div></div>
+  <div class="tx"><p>ตัวช่วยเขียนโค้ดที่ใช้อยู่ใช้ได้ตามโควต้า (Token) พอหมด ก็ <b>แก้บั๊กให้ผู้เล่นไม่ได้เลย</b> ได้แต่นั่งมองผู้คนค่อยๆ จากไป</p></div>
 </section>
 
-<section class="page">
-  <div class="ch"><span>บทที่ 8</span><span>เซิร์ฟล่ม</span></div>
-  <h2>แล้วเซิร์ฟเวอร์ก็ดับ</h2>
-  <div class="stamp">ล้มครั้งที่ 5</div>
-  <div class="pic scene" style="background:linear-gradient(#452626,#1f1414)">🖥️💥<br>⛔<small>เซิร์ฟเวอร์ฟรีเต็มโควต้า</small></div>
-  <p>ปัญหาที่ไม่คิดว่าจะเกิด: เซิร์ฟเวอร์ฟรีที่ใช้อยู่ <b>เต็มโควต้า</b> เกมรันต่อไม่ได้ คนลดลงจนผมอยากจะทิ้งมันไปจริงๆ</p>
+<section class="page" data-n="8">
+  <div class="hd"><div class="ch"><b>บทที่ 8</b>เซิร์ฟล่ม</div><h2>แล้วเซิร์ฟเวอร์ก็ดับ</h2></div>
+  <div class="pic off" style="--at:50% 40%"><img src="assets/login/garden.webp" alt="เมืองที่ไฟดับหมด" loading="lazy"><span class="plate">เซิร์ฟเวอร์ล่ม</span><span class="cap">เซิร์ฟเวอร์ฟรีเต็มโควต้า</span><div class="stamp">ล้มครั้งที่ 5</div></div>
+  <div class="tx"><p>ปัญหาที่ไม่คิดว่าจะเกิด: เซิร์ฟเวอร์ฟรีที่ใช้อยู่ <b>เต็มโควต้า</b> เกมรันต่อไม่ได้ คนลดลงจนผมอยากจะทิ้งมันไปจริงๆ</p></div>
 </section>
 
-<section class="page">
-  <div class="ch"><span>บทที่ 9</span><span>ไม่กี่ข้อความ</span></div>
-  <h2>“ติดเกมนี้แล้ว”</h2>
+<section class="page" data-n="9">
+  <div class="hd"><div class="ch"><b>บทที่ 9</b>ไม่กี่ข้อความ</div><h2>“ติดเกมนี้แล้ว”</h2></div>
   <div class="qs">
     <div class="q">สู้ๆ นะคะ เกมส์น่ารักมากๆ ไม่หนักเครื่องด้วย เล่นเพลินสุดๆ ❤️👏<small>— คอมเมนต์ในเฟซบุ๊ก</small></div>
-    <div class="q r">ชอบเกมนี้มากเลยครับ ขอบคุณครับที่ทำเกมดีๆ แบบนี้ออกมา ❤️<small>— คอมเมนต์ในเฟซบุ๊ก</small></div>
+    <div class="q">ชอบเกมนี้มากเลยครับ ขอบคุณครับที่ทำเกมดีๆ แบบนี้ออกมา ❤️<small>— คอมเมนต์ในเฟซบุ๊ก</small></div>
     <div class="q">เกมส์สนุกมากค่าาา<small>— คอมเมนต์ในเฟซบุ๊ก</small></div>
-    <div class="q r">จะเล่นต่อไปเรื่อยๆ เลย ไม่ได้อวยนะ สนุกจริงๆ แต่อยากให้หาเงินได้เยอะๆ เพราะบ้านจัดสรรแพงอะ 😆<small>— จดหมายจากผู้เล่นในเกม</small></div>
+    <div class="q">จะเล่นต่อไปเรื่อยๆ เลย ไม่ได้อวยนะ สนุกจริงๆ แต่อยากให้หาเงินได้เยอะๆ เพราะบ้านจัดสรรแพงอะ 😆<small>— จดหมายจากผู้เล่นในเกม</small></div>
   </div>
-  <div class="likes">❤️ 31 คนกดถูกใจ · แชร์ 12 ครั้ง</div>
-  <p>ในวันที่คนลดลงจนผมอยากทิ้ง ยังมีข้อความ <b style="color:var(--green)">ไม่กี่ข้อความ</b> แบบนี้ส่งมา… แค่นี้ก็พอให้ลุกขึ้นใหม่</p>
+  <div class="tx"><div class="likes">31 คนกดถูกใจ · แชร์ 12 ครั้ง</div><p>ในวันที่คนลดลงจนผมอยากทิ้ง ยังมีข้อความ <b class="g">ไม่กี่ข้อความ</b> แบบนี้ส่งมา… แค่นี้ก็พอให้ลุกขึ้นใหม่</p></div>
 </section>
 
-<section class="page">
-  <div class="ch"><span>บทที่ 10</span><span>ตัดสินใจ</span></div>
-  <h2>ทุ่มสุดตัว เพื่อคนกลุ่มเล็กๆ</h2>
+<section class="page" data-n="10">
+  <div class="hd"><div class="ch"><b>บทที่ 10</b>ตัดสินใจ</div><h2>ทุ่มสุดตัว เพื่อคนกลุ่มเล็กๆ</h2></div>
   <div class="pic"><img src="assets/story/zombie.webp" alt="ผู้เล่นออนไลน์พร้อมกัน 15 คน ในอีเวนต์ซอมบี้" loading="lazy"><span class="cap">อีเวนต์ซอมบี้ · 15 คนออนไลน์</span></div>
-  <p>ผมตัดสินใจครั้งใหญ่ <b style="color:var(--green)">ทุ่มเงินก้อนเปิดเซิร์ฟเวอร์จริงจัง</b> เพื่อผู้เล่นกลุ่มเล็กๆ กลุ่มนี้ แล้วนั่งกู้ข้อมูลทุกคนกลับมา</p>
-  <p>นั่งกู้ข้อมูลจนไม่ได้นอน ตีห้าก็ต้องออกไปทำงานต่อ</p>
+  <div class="tx"><p>ผมตัดสินใจครั้งใหญ่ <b class="g">ทุ่มเงินก้อนเปิดเซิร์ฟเวอร์จริงจัง</b> เพื่อผู้เล่นกลุ่มเล็กๆ กลุ่มนี้ แล้วนั่งกู้ข้อมูลทุกคนกลับมา</p>
+  <p>นั่งกู้ข้อมูลจนไม่ได้นอน ตีห้าก็ต้องออกไปทำงานต่อ</p></div>
 </section>
 
-<section class="page">
-  <div class="ch"><span>บทที่ 11</span><span>ล่าสุด</span></div>
-  <h2>เติมเงินมา<br>แต่ไม่ได้สักบาท</h2>
-  <div class="stamp">ล้มครั้งที่ 6</div>
-  <div class="pic"><img src="assets/story/stripe.webp" alt="แจ้งเตือนจากผู้ให้บริการรับชำระเงิน ว่าบัญชีถูกระงับ" loading="lazy"><span class="cap">ผู้ให้บริการรับเงินระงับบัญชี</span></div>
-  <p>มีผู้เล่นเติมเงินเข้ามาช่วย แต่ตัวกลางรับชำระเงินระงับบัญชี ผลคือ <b>ผมไม่ได้เงินสักบาท</b> ตอนนี้ก็ยังทำฟรีอยู่</p>
+<section class="page" data-n="11">
+  <div class="hd"><div class="ch"><b>บทที่ 11</b>ล่าสุด</div><h2>เติมเงินมา<br>แต่ไม่ได้สักบาท</h2></div>
+  <div class="pic"><img src="assets/story/stripe.webp" alt="แจ้งเตือนจากผู้ให้บริการรับชำระเงิน ว่าบัญชีถูกระงับ" loading="lazy"><span class="cap">ผู้ให้บริการรับเงินระงับบัญชี</span><div class="stamp">ล้มครั้งที่ 6</div></div>
+  <div class="tx"><p>มีผู้เล่นเติมเงินเข้ามาช่วย แต่ตัวกลางรับชำระเงินระงับบัญชี ผลคือ <b>ผมไม่ได้เงินสักบาท</b> ตอนนี้ก็ยังทำฟรีอยู่</p></div>
 </section>
 
-<section class="page">
-  <div class="ch"><span>บทที่ 12</span><span>วันนี้</span></div>
-  <h2>แต่เมืองก็ยังโตทุกวัน</h2>
-  <div class="pic two"><img src="assets/story/arcadeout.webp" alt="เกมเซ็นเตอร์ในสวนสนุก" loading="lazy"><img src="assets/story/arcade.webp" alt="ข้างในเกมเซ็นเตอร์" loading="lazy"></div>
-  <p>วันนี้เมืองมีอาชีพ บ้าน สัตว์เลี้ยง สวนสนุก เกมเซ็นเตอร์ ตู้คีบตุ๊กตา อีเวนต์ซอมบี้ เทศกาล และยัง <b style="color:var(--green)">อัปเดตแทบทุกวัน</b> จากไอเดียของผู้เล่น</p>
+<section class="page" data-n="12">
+  <div class="hd"><div class="ch"><b>บทที่ 12</b>วันนี้</div><h2>แต่เมืองก็ยังโตทุกวัน</h2></div>
+  <div class="pic two"><span class="h"><img src="assets/story/arcadeout.webp" alt="เกมเซ็นเตอร์ในสวนสนุก" loading="lazy"></span><span class="h"><img src="assets/story/arcade.webp" alt="ข้างในเกมเซ็นเตอร์" loading="lazy"></span><span class="cap">เกมเซ็นเตอร์ในสวนสนุก</span></div>
+  <div class="tx"><p>วันนี้เมืองมีอาชีพ บ้าน สัตว์เลี้ยง สวนสนุก เกมเซ็นเตอร์ ตู้คีบตุ๊กตา อีเวนต์ซอมบี้ เทศกาล และยัง <b class="g">อัปเดตแทบทุกวัน</b> จากไอเดียของผู้เล่น</p></div>
 </section>
 
-<section class="page end">
-  <div class="ch"><span>ส่งท้าย</span><span>❤️</span></div>
-  <div class="heart">❤️</div>
-  <h2 style="text-align:center">ถึงคนที่ผ่านมา</h2>
-  <p style="text-align:center">ไม่ว่าอะไรจะเกิดขึ้น ผมแค่อยากให้คนที่ผ่านมา ได้สัมผัสเกมนี้สักครั้ง<br>เพราะผมตั้งใจกับมันมากจริงๆ</p>
-  <p style="text-align:center;color:var(--soft)">มาเติบโตไปพร้อมกับอัปเดตของเรา<br>เห็นการพัฒนาไปด้วยกัน ✅</p>
-  <div style="flex:1"></div>
-  <a class="btn" id="playEnd" href="/">🎮 เข้าเมืองชีวิตนี้ปั้นได้</a>
-  <div class="link">is.gd/newlifetown</div>
-  <button class="btn alt" id="again" type="button">↺ อ่านอีกรอบ</button>
+<section class="page end" data-n="13">
+  <div class="hd"><div class="ch"><b>ส่งท้าย</b></div><h2>ถึงคนที่ผ่านมา</h2></div>
+  <div class="pic" style="--at:62% 50%"><img src="assets/ms/s2_pier_friends.webp" alt="ผู้คนยืนถือโคมไฟด้วยกันที่ท่าน้ำ" loading="lazy"><span class="cap">ขอบคุณที่แวะมา</span></div>
+  <div class="tx"><p>ไม่ว่าอะไรจะเกิดขึ้น ผมแค่อยากให้คนที่ผ่านมา ได้สัมผัสเกมนี้สักครั้ง เพราะผมตั้งใจกับมันมากจริงๆ</p>
+  <p>มาเติบโตไปพร้อมกับอัปเดตของเรา เห็นการพัฒนาไปด้วยกัน</p>
+  <a class="btn" id="playEnd" href="/">เข้าเมืองชีวิตนี้ปั้นได้</a>
+  <button class="btn alt" id="again" type="button">อ่านอีกรอบ</button>
+  <div class="link">is.gd/newlifetown</div></div>
 </section>
 
 </div></div>
-<div id="nav"><button id="prev" aria-label="หน้าก่อน">◀</button><div id="dots"></div><button id="next" aria-label="หน้าถัดไป">▶</button></div>
+<div id="nav"><button id="prev" aria-label="หน้าก่อน"></button><div id="dots"></div><button id="next" aria-label="หน้าถัดไป"></button></div>
 <script>
 (() => {
   const pages = [...document.querySelectorAll('.page')], dots = document.getElementById('dots');
   const inGame = new URLSearchParams(location.search).has('game');
-  if (inGame) { for (const id of ['play', 'playEnd']) { const a = document.getElementById(id); a.href = '#'; a.onclick = e => { e.preventDefault(); parent.postMessage({ story: 'close' }, '*'); }; } document.getElementById('play').textContent = '✕ ปิด'; }
+  if (inGame) { for (const id of ['play', 'playEnd']) { const a = document.getElementById(id); a.href = '#'; a.onclick = e => { e.preventDefault(); parent.postMessage({ story: 'close' }, '*'); }; } document.getElementById('play').textContent = 'ปิด'; }
   pages.forEach(p => { const i = document.createElement('i'); if (p.querySelector('.stamp')) i.className = 'x'; dots.appendChild(i); });
   let at = 0; try { at = Math.min(pages.length - 1, +(localStorage.getItem('lt_story') || 0)); } catch { }
   function go(n) {
@@ -232,7 +242,7 @@ p b{color:var(--red);font-weight:800}
   document.getElementById('share').onclick = async () => {
     const url = location.origin + location.pathname, text = 'เรื่องเล่าคนทำเกม "เมืองชีวิตนี้ปั้นได้" ล้มมาแล้ว 6 ครั้ง แต่ยังไม่เลิก ❤️';
     try { if (navigator.share) return await navigator.share({ title: document.title, text, url }); } catch (e) { if (e && e.name === 'AbortError') return; }
-    try { await navigator.clipboard.writeText(text + '\n' + url); document.getElementById('share').textContent = '✔ คัดลอกแล้ว'; } catch { prompt('คัดลอกลิงก์นี้:', url); }
+    try { await navigator.clipboard.writeText(text + '\n' + url); document.getElementById('share').textContent = 'คัดลอกแล้ว'; } catch { prompt('คัดลอกลิงก์นี้:', url); }
   };
   go(at);
 })();

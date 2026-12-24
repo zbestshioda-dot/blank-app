@@ -81,6 +81,7 @@ const KEEPERS = [   // shopkeepers, each matching their painted portrait (NPC_FA
   { st: 'cstore3', name: 'น้องแพร (พนักงานร้าน)', short: 'น้องแพร', icon: '🏪', g: 'f', dx: .7, dy: -1.15, lk: { hair: 'black', shirt: 'blue' }, hi: ['สวัสดีค่า~ รู้อะไรไหมคะ วันนี้มีเรื่องเล่าด้วย!', 'ข้าวกล่องอุ่นให้ไหมคะ ร้อนๆ ฟิน', 'ลอตเตอรี่งวดนี้มาแล้วค่ะ... แพรรู้สึกว่าเลขสวย'] },
   { st: 'cstore4', name: 'ยายบุญ (เจ้าของร้าน สาขาหมู่บ้าน)', short: 'ยายบุญ', icon: '🏪', g: 'f', dx: .7, dy: -1.15, lk: { hair: 'silver', shirt: 'yellow', pants: 'brown' }, hi: ['มาแล้วเหรอหลาน ยายรออยู่ 👵', 'กินข้าวหรือยังจ๊ะ', 'น้ำเย็นๆ อยู่ในตู้นะลูก ยายแช่ไว้ให้'] },
   { st: 'market', name: 'เจ๊ศรี (ผู้ดูแลตลาดกลาง)', short: 'เจ๊ศรี', icon: '🏪', g: 'f', dx: 2.6, dy: .35, lk: { hair: 'brown', shirt: 'green' }, hi: ['เข้ามาเลยจ้า! ตลาดเจ๊ศรี ราคาความยุติธรรม!', 'วางขายของได้นะ คนซื้อเยอะ เจ๊การันตี', 'ของสดๆ ทั้งนั้น! ...ยกเว้นมุกเจ๊ อันนั้นเก่า'] },
+  { st: 'sweets', name: 'ป้าละมุน (ร้านขนมไทย)', short: 'ป้าละมุน', icon: '🍡', g: 'f', dx: -2, dy: .1, lk: { hair: 'black', shirt: 'pink', pants: 'brown' }, hi: ['ลูกชุบเพิ่งเคลือบวุ้นเสร็จ เงาวับเลยลูก 🍡', 'ขนมครกร้อนๆ จ้า ระวังลวกลิ้นนะ', 'ชิมก่อนก็ได้ ป้าไม่หวง', 'หวานพอดี ไม่แสบคอ สูตรคุณยายป้าเอง'] },
   { st: 'fishclub2', name: 'น้าน้อย (ร้านขายปลา สาขา 2)', short: 'น้าน้อย', icon: '🐟', dx: -2.6, dy: .1, lk: { hair: 'black' }, hi: ['ปลาสดๆ จากบ่อข้างๆ นี่แหละ! ตกได้ก็เอามาขายน้าเลย 🐟', 'น้าเล็กน่ะพี่ชายฝาแฝดน้าเอง หน้าเหมือนกันแต่น้าหล่อกว่า', 'บ่อนี้ปลากินดีนะ ลองเหวี่ยงเบ็ดดูสิ 🎣', 'ไม่ต้องเดินไปถึงทะเลสาบแล้ว ขายตรงนี้ได้ราคาเดียวกัน'] },   // 🐟 branch 2 by the pond (user 21 Dec)
   { st: 'estate', name: 'คุณจิ๋ม (นายหน้าอสังหาฯ)', short: 'คุณจิ๋ม', icon: '🏡', g: 'f', dx: 1.4, dy: 0, lk: { hair: 'brown', shirt: 'pink' }, hi: ['ทำเลทองค่ะ! ทุกหลังเลย! 🏡', 'บ้านเล็ก บ้านกลาง บ้านใหญ่ เลือกแบบได้ 6 แบบค่ะ', 'จะไปบ้านตัวเองหรือไปเยี่ยมบ้านเพื่อน บอกจิ๋มได้นะคะ'] },
   { st: 'toolshop', name: 'ช่างเปี๊ยก (ร้านอุปกรณ์)', short: 'ช่างเปี๊ยก', icon: '🛠️', dx: .5, dy: -1.1, lk: { hair: 'brown', shirt: 'black' }, hi: ['ประแจล็อตใหม่มาเมื่อเช้า ยังหอมน้ำมันอยู่เลย 🔧', 'อัปเกรดอุปกรณ์อาชีพได้ที่นี่ งานได้เงินเพิ่มขึ้น', 'ของแท้ทุกชิ้น พี่ลองเคาะฟังเสียงมาแล้ว'] },
@@ -90,6 +91,25 @@ const KEEPERS = [   // shopkeepers, each matching their painted portrait (NPC_FA
   { st: 'dealer', name: 'คุณโอม (พนักงานขายรถ)', short: 'คุณโอม', icon: '🚗', dx: .6, dy: -1.15, of: 'office', lk: { hair: 'brown' }, hi: ['รุ่นนี้ขายดีที่สุดครับ! ...ทุกรุ่นเลยครับ 🚗', 'ซื้อวันนี้ขับออกได้ทันทีครับ', 'ทดลองนั่งได้นะครับ ความหอมรถใหม่ฟรี!'] },
   { st: 'bank', name: 'คุณนิด (พนักงานธนาคาร)', short: 'คุณนิด', icon: '🏦', g: 'f', dx: -2.4, dy: -0.4, of: 'office', lk: { hair: 'brown' }, hi: ['ยินดีต้อนรับสู่ธนาคารค่ะ ฝากวันนี้ ดอกออกพรุ่งนี้ 🏦', 'ฝากเงินไว้ได้ดอกเบี้ยนะคะ', 'กู้ได้ค่ะ แต่อย่าลืมคืนนะคะ นิดจำทุกบาท'] },
 ];
+// 🚪 indoors everyone goes to bed through the door in the back wall and comes out in the morning (seen only when you are there; else they are simply in or out) -> true: not in the room
+function npcStep(n) {
+  const t = performance.now(), dt = Math.min(.1, (t - (n.stT || 0)) / 1000), live = t - (n.stT || -1e9) < 900, off = somOff(n), s = STN(n.st); n.stT = t;
+  if (n.door === undefined) { n.door = s && !n.som && roomOf(s.x, s.y)?.nd || null; n.hx = n.x; n.hy = n.y; }
+  const put = (x, y) => { n.x = n.rx = x; n.y = n.ry = y; }, [dx, dy] = n.door ? [n.door[0], n.door[1] + .12] : [];
+  if (!n.door || !live) { if (n.trip) put(n.hx, n.hy); n.trip = 0; n.f = 6; return n.gone = off; }
+  if (off && !n.gone && n.trip !== 1) { n.trip = 1; n.x = dx; n.y = dy; }
+  if (!off && (n.gone || n.trip === 1)) { if (n.gone) put(dx, dy); n.trip = 2; n.gone = false; n.x = n.hx; n.y = n.hy; }
+  if (n.trip) { const ex = n.x - n.rx, ey = n.y - n.ry, d = Math.hypot(ex, ey), k = 2.2 * dt;
+    if (d > k + .03) { n.rx += ex / d * k; n.ry += ey / d * k; n.f = Math.abs(ex) > Math.abs(ey) ? ex > 0 ? 4 : 0 : ey > 0 ? 6 : 2; }
+    else { n.gone = n.trip === 1; n.trip = 0; n.f = 6; put(n.hx, n.hy); } }
+  return !!n.gone;
+}
+const ndAt = (e, n) => n.door && n.door[0] === e[1] && n.door[1] === e[2], ndOpen = e => STAFF.some(n => n.trip && ndAt(e, n) && Math.hypot(n.rx - e[1], n.ry - e[2]) < 1.5);
+function ndZz(e, X, Y, t) {   // somebody sleeps behind it
+  if (!STAFF.some(n => n.gone && ndAt(e, n))) return; ctx.save(); ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#2b211a'; ctx.fillStyle = '#fff4d8';
+  for (let i = 0; i < 3; i++) { const p = (t / 2600 + i / 3) % 1, x = (e[1] + .3 + p * .45 + Math.sin(p * 7) * .06) * TS + X, y = (e[2] - .5 - p * .75) * TS + Y; ctx.globalAlpha = Math.min(1, p * 5, (1 - p) * 3); ctx.font = `700 ${Math.round(TS * (.2 + p * .14))}px 'LT Head','Mitr',sans-serif`; ctx.lineWidth = TS * .07; ctx.strokeText('Z', x, y); ctx.fillText('Z', x, y); }
+  ctx.restore();
+}
 function staffGreet(n) {
   const t = performance.now(); if (t - n.greetT < 20000) return;
   n.greetT = t; if (n.his) n.cur = n.his[Math.floor(Math.random() * n.his.length)]; n.bubble = me?.crook ? SARC_OPEN[Math.random() * SARC_OPEN.length | 0].replace(/^\[\w\]/, '') : n.line(me).trim(); if (!me?.crook && P.get(myId)?.mayo && Math.random() < .6) n.bubble = MAYOR_HI[Math.random() * MAYOR_HI.length | 0]; n.bt = t + 5000;   // 🏛️ the town greets its mayor
@@ -138,6 +158,7 @@ function nameAndBubble0(p, px, top, mine, t = performance.now()) {
   if (p._disg || p._pv) return;   // 🎭 a disguised human shows no name and no chat (_pv: the small picture of your own effects, fxplace.js)
   if (dlgQ) return;   // 💬 talk box open: name tags step aside so the portrait stands clear
   if (p.crowd) return;   // passers-by in the park and the temple: no name tags
+  if (p.nn) return chatOnly(p, px, top - TS * .22, t);   // an admin who hid their own name and title (God panel)
   if (NAME_MODE === 'none' && !p.red) return chatOnly(p, px, top - TS * .22, t);   // player setting: characters only (chat still shows)
   if (NAME_MODE === 'name' && (p.gg || p.title)) p = { ...p, gg: null, title: '' };
   // (no emoji before the name any more: user, 14 Dec)
@@ -217,6 +238,7 @@ function nameAndBubble0(p, px, top, mine, t = performance.now()) {
     const k = 1 - (p.emoT - performance.now()) / 4200, by = yTop - TS * .42 - Math.sin(Math.min(1, k * 4) * Math.PI / 2) * TS * .25;
     ctx.save(); drawEmo(p.emo, px, by - TS * .3 - (p.bubble && performance.now() < p.bt ? TS * .6 : 0) + Math.sin(t / 160) * 2, TS * .95); ctx.restore();
   }
+  if (p.id === myId) khSign(px, yTop, t);
   if (p.bubble && performance.now() < p.bt) {
     const txt = p.bubble.length > 30 ? p.bubble.slice(0, 29) + '…' : p.bubble;
     ctx.font = `${Math.round(TS * .3)}px 'Kodchasan','Noto Sans Thai',sans-serif`;
@@ -229,6 +251,7 @@ function nameAndBubble0(p, px, top, mine, t = performance.now()) {
 // names hidden: only the emote and the chat bubble float over the head
 function chatOnly(p, px, yTop, t) {
   if (p.emo && performance.now() < p.emoT) { ctx.save(); drawEmo(p.emo, px, yTop - TS * .3 - (p.bubble && performance.now() < p.bt ? TS * .6 : 0) + Math.sin(t / 160) * 2, TS * .95); ctx.restore(); }
+  if (p.id === myId) khSign(px, yTop, t);
   if (p.bubble && performance.now() < p.bt) {
     const txt = p.bubble.length > 30 ? p.bubble.slice(0, 29) + '…' : p.bubble;
     ctx.font = `${Math.round(TS * .3)}px 'Kodchasan','Noto Sans Thai',sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -409,9 +432,9 @@ function mapArt(id) {
     const im = new Image(); im._alt = 0;
     im.onload = () => { try { drawMini(); if (curMapId === id && !$('#mapView')?.classList.contains('hidden')) openMap(id, true); } catch {} };
     im.onerror = () => {
-      if (im._alt === 0) { im._alt = 1; im.src = `assets/maps/${id}.webp?v=91`; }
+      if (im._alt === 0) { im._alt = 1; im.src = `assets/maps/${id}.webp?v=95`; }
     };
-    im.src = `assets/maps/${key}.webp?v=92${sn ? 's' + SEA_V : ''}`;
+    im.src = `assets/maps/${key}.webp?v=95${sn ? 's' + SEA_V : ''}`;
     MAP_IMG[key] = im;
   }
   return MAP_IMG[key].complete && MAP_IMG[key].naturalWidth ? MAP_IMG[key] : null;
@@ -450,7 +473,7 @@ function drawMini() {
     if (Math.hypot(q.x - (p._mmx ?? q.x), q.y - (p._mmy ?? q.y)) > .004) p._mmt = tNow; p._mmx = q.x; p._mmy = q.y;
     if (tNow - (p._mmt || 0) < 600) { const k = ((tNow + Math.abs(p.id) * 137) % 900) / 900; g.strokeStyle = `rgba(255,255,255,${.85 * (1 - k)})`; g.lineWidth = 1.5; g.beginPath(); g.arc(mx, my, 3 + k * 7, 0, 7); g.stroke(); }   // walking right now: a ripple
     g.fillStyle = '#fff'; g.fillRect(mx - s / 2 - 1, my - s / 2 - 1, s + 2, s + 2);
-    g.fillStyle = p.adm ? `hsl(${(performance.now() / 8) % 360},90%,55%)` : COLORS[Math.abs(p.id * 7 + (p.av || 0)) % COLORS.length]; g.fillRect(mx - s / 2, my - s / 2, s, s);
+    g.fillStyle = p.adm && !p.nn ? `hsl(${(performance.now() / 8) % 360},90%,55%)` : COLORS[Math.abs(p.id * 7 + (p.av || 0)) % COLORS.length]; g.fillRect(mx - s / 2, my - s / 2, s, s);
   }
   misMini(g, A, mapId);
   eerMini(g, A, mapId);   // 🌙 eerie.js
@@ -461,6 +484,8 @@ function drawMini() {
   if (me?.alms && mapId === 'town') { const b = (performance.now() / 350 | 0) % 2; me.alms.pts.forEach((q, i) => { if (me.alms.got[i]) return; const x = (q[0] - A.x) * 2, y = (q[1] - A.y) * 2; g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y, 7, 0, 7); g.fill(); g.fillStyle = b ? '#ffb300' : '#ffd84d'; g.beginPath(); g.arc(x, y, 5, 0, 7); g.fill(); });
   }
   if (mapId === 'town') { const x = (74 - A.x) * 2, y = (67 - A.y) * 2, big = me?.alms?.got.every(Boolean); g.font = `${big ? 20 : 14}px 'Apple Color Emoji','Noto Color Emoji',serif`; g.textAlign = 'center'; g.fillText('🛕', x, y + 5); }
+  if (mapId === 'town' && mmK === 1) { const c = STN('cave'); if (c) { const x = (c.x - A.x) * 2, y = (c.y - A.y) * 2, R0 = 7;   // 🗝️ the treasure cave: a dark arch in a gold ring (players could not find it)
+    g.fillStyle = '#ffd45c'; g.beginPath(); g.arc(x, y, R0, 0, 7); g.fill(); g.fillStyle = '#6d5a4a'; g.beginPath(); g.arc(x, y, R0 - 1.6, 0, 7); g.fill(); g.fillStyle = '#140c10'; g.beginPath(); g.arc(x, y, 3, Math.PI, 0); g.lineTo(x + 3, y + 4); g.lineTo(x - 3, y + 4); g.closePath(); g.fill(); g.fillStyle = '#ffd45c'; g.fillRect(x - 1, y + 1, 2, 2); } }
   if (me?.dogq?.kind === 'thief' && mapId === 'town') { const b = (performance.now() / 300 | 0) % 2, x0 = (me.dogq.x - A.x) * 2, y0 = (me.dogq.y - A.y) * 2; g.fillStyle = '#fff'; g.beginPath(); g.arc(x0, y0, 8, 0, 7); g.fill(); g.fillStyle = b ? '#ff2a2a' : '#a80000'; g.beginPath(); g.arc(x0, y0, 6, 0, 7); g.fill(); }
   if (me?.dogq?.hc && mapId === 'town') { const [hx, hy, hr] = me.dogq.hc; g.strokeStyle = (performance.now() / 400 | 0) % 2 ? '#ffd23a' : '#ff9f1a'; g.lineWidth = 3; g.setLineDash([6, 4]); g.beginPath(); g.arc((hx - A.x) * 2, (hy - A.y) * 2, hr * 2, 0, 7); g.stroke(); g.setLineDash([]); g.font = '16px serif'; g.textAlign = 'center'; g.fillText('🐕', (hx - A.x) * 2, (hy - A.y) * 2 + 6); }
   { const q = PETST.get(myId); if (q && mapOf(areaOf(q.x, q.y)?.id) === mapId) { const mx = (q.x - A.x) * 2, my = (q.y - A.y) * 2; g.fillStyle = '#fff'; g.beginPath(); g.arc(mx, my, 4.5, 0, 7); g.fill(); g.fillStyle = '#ff7eb0'; g.beginPath(); g.arc(mx, my, 3, 0, 7); g.fill(); } }   // your pet: a pink dot

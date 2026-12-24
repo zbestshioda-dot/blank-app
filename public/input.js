@@ -250,7 +250,7 @@ function onTap(sx, sy) {
   if (hit) { FX.play('click'); if (hit.npc && !hit.bot) return hit.fid ? walkToTalk(hit) : talkToTown(hit); return openPanel({ kind: 'player', pid: hit.id }); }
   if (!me.down && Math.hypot(m.rx - wx, (m.ry - .35) - wy) < .7) { FX.play('click'); return selfMenu(); }   // 🙋 tap yourself: back to work or home
   for (const n of STAFF) {   // tapping a staff NPC (Chef Mee, shopkeepers...) talks to them when you are close enough
-    if (somOff(n) || areaOf(n.rx, n.ry)?.id !== here || Math.hypot(n.rx - wx, (n.ry - .35) - wy) > .8) continue;
+    if ((n.gone ?? somOff(n)) || areaOf(n.rx, n.ry)?.id !== here || Math.hypot(n.rx - wx, (n.ry - .35) - wy) > .8) continue;
     const s = STN(n.st); FX.play('click');
     if (s && Math.hypot(m.x - s.x, m.y - s.y) > (s.r || 1.3) + .8) { autoNav = false; walkTo(s.x, s.y + 1); return toast(`เดินเข้าไปใกล้ ${n.short || n.name} ก่อน`, '💬', false); }   // stop in front of them, not on top (the player hid the NPC · bug 12 Dec)
     return n.guide ? guideTalk(n) : n.som ? somTalk(n) : talkTo(n, n.st, 1);

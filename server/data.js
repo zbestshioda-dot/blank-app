@@ -252,7 +252,7 @@ function pathDown(b, toY) { const cx = Math.floor(b.x + b.w / 2); for (let y = b
   STATIONS.push({ id: 'pier_s2', type: 'fishspot', pool: 'sea', label: 'ริมหาด (ทะเล)', icon: '🎣', x: 101.2, y: 38, r: 1.6, area: 'town' });
   STATIONS.push({ id: 'pier_p', type: 'fishspot', pool: 'lake', label: 'บ่อตกปลา', icon: '🎣', x: 80, y: 49.2, r: 1.6, area: 'town' });
   STATIONS.push({ id: 'guide', type: 'guide', label: 'จุดแนะนำเมือง', icon: '💁', x: 53.4, y: 30.95, r: 1.4, area: 'town' });   // the town guide by the fountain (talking is all on the client)
-  STATIONS.push({ id: 'gate_housing', type: 'gate', to: 'housing_in', label: 'ไปหมู่บ้านจัดสรร', icon: '🏘️', x: 50, y: 5, r: 1.6, area: 'town' });
+  STATIONS.push({ id: 'gate_housing', type: 'gate', to: 'housing_in', label: 'ไปหมู่บ้านจัดสรร', icon: '🏘️', x: 50, y: 2.6, r: 1.6, area: 'town' });
   prop('signpost', 52.8, 7.4);
   STATIONS.push({ id: 'note_housing', type: 'note', label: 'ป้ายบอกทาง', icon: '🪧', x: 52.8, y: 7.55, r: .9, area: 'town', text: '⬆️ ทางนี้ไปหมู่บ้านจัดสรร 🏘️ ยินดีต้อนรับจ้า' });   // looks like the secret signs, so it reads too
   // the town wall along the north edge, with the wooden town gate standing open over the road to the housing estate
@@ -317,7 +317,7 @@ const HOME_STYLES = [['h_cottage1', 'กระท่อมไม้'], ['h_gable
 
 // where gates drop you
 const GATES = {
-  housing_in: { x: HOUSING.x + 5, y: 22 }, town_from_housing: { x: 50, y: 7 },
+  housing_in: { x: HOUSING.x + 5, y: 22 }, town_from_housing: { x: 50, y: 6 },
 };
 
 // ================================================================= trees (scatter on free grass)
@@ -495,18 +495,18 @@ const LAYOUT = {
   condounit: [['cu_bathdoor', 1.9, 2.45, false], ['cu_kitchen', 4.1, 2.75], ['cu_fridge', 5.95, 2.6], ['cu_ac', 7.3, 1.3, false], ['cu_window', 9.1, 2.2, false],
     ['cu_balcony', 11.35, 2.55, false], ['cu_wardrobe', 13.95, 2.75], ['cs_rug_min', 8.6, 8.4, false], ['cs_sofa_min', 8.6, 6.6], ['cs_bed_min', 13.45, 6.9],
     ['cl_lamp', 11.55, 6.0], ['cu_desk', 13.55, 9.95], ['cu_tv', 3.9, 6.7], ['cu_dining', 3.3, 9.7], ['cu_shoes', 5.6, 10.05], ['x_plant', 11.0, 10.0]],
-  office: [['f_window', 4, 1.1], ['f_window', 12, 1.1], ['f_reception', 8, 2.4], ['f_filing_grey', 1.6, 2.6], ['x_vending', 14.2, 2.7], ['x_drinkfridge', 12.6, 2.6], ['x_plant', 1.6, 10.7], ['f_water', 14.4, 10.7], ['x_wclock', 10.2, 1.0, false], ['f_corkboard', 5.5, 1.15, false], ['x_aircon', 8, 1.0, false], ['f_extinguisher', 3.2, 2.4], ['x_coatrack', 12.6, 10.8], ['x_magrack', 3.6, 10.8], ['x_fern', 9.6, 10.8]],
-  warehouse: [['x_storage', 2.4, 2.7], ['x_mshelf2', 4.6, 2.7], ['f_cabinet', 7, 2.3], ['x_storage', 9.6, 2.7], ['x_water', 11.9, 2.6], ['x_crate', 2.0, 5.6], ['crate', 3.4, 5.6], ['x_fruit', 11.4, 5.6], ['x_eggs', 2.2, 8.7], ['x_cart2', 4.4, 8.7], ['barrel', 9.6, 8.6], ['x_drum', 10.6, 8.7], ['i_rice_sack', 11.6, 8.6, false], ['x_tires2', 12.5, 8.7]],
+  office: [['f_window', 12, 1.1], ['f_reception', 8, 2.4], ['f_filing_grey', 1.6, 2.6], ['x_vending', 14.2, 2.7], ['x_drinkfridge', 12.6, 2.6], ['x_plant', 1.6, 10.7], ['f_water', 14.4, 10.7], ['x_wclock', 10.2, 1.0, false], ['f_corkboard', 5.5, 1.15, false], ['x_aircon', 8, 1.0, false], ['f_extinguisher', 3.2, 2.4], ['x_coatrack', 12.6, 10.8], ['x_magrack', 3.6, 10.8], ['x_fern', 9.6, 10.8]],
+  warehouse: [['x_storage', 2.4, 2.7], ['x_mshelf2', 4.6, 2.7], ['f_cabinet', 7, 2.3], ['x_storage', 9.6, 2.7], ['x_water', 7.6, 8.7], ['x_crate', 2.0, 5.6], ['crate', 3.4, 5.6], ['x_fruit', 11.4, 5.6], ['x_eggs', 2.2, 8.7], ['x_cart2', 4.4, 8.7], ['barrel', 9.6, 8.6], ['x_drum', 10.6, 8.7], ['i_rice_sack', 11.6, 8.6, false], ['x_tires2', 12.5, 8.7]],
   fashion: [['x_shoes', 2.4, 2.7], ['x_bags', 4.6, 2.7], ['x_cashdesk', 7, 2.5], ['x_mirror', 9.4, 2.6], ['x_curtain', 11.6, 2.7], ['x_clothes', 3, 5.8], ['x_clothes', 11, 5.8], ['f_rug_round', 7, 6.6], ['x_mannequin2', 5.0, 6.6], ['x_mannequin3', 9.0, 6.6], ['x_hats', 1.6, 8.8], ['x_jewelcase', 3.6, 8.7], ['x_hats2', 12.4, 8.8], ['x_fabric', 10.6, 8.8], ['i_poster', 5, 1.05, false], ['x_wclock', 9.4, 0.95, false], ['x_pos', 7.6, 1.75, false]],
   rider: [['f_window', 10.5, 1.1], ['x_pcdesk2', 7, 2.5], ['x_lockers', 2.4, 2.6], ['x_water', 4.5, 2.6], ['f_coffee', 10.4, 2.6], ['x_vending', 12.2, 2.8], ['x_helmets', 4.4, 1.0, false], ['x_moto', 3.2, 6.2], ['f_rug_round', 7, 6.4], ['x_tirerack2', 11.6, 6.0], ['f_bench_back', 9.4, 8.95, false], ['f_plant', 1.6, 8.7], ['i_bike', 4, 8.6, false], ['x_airpump', 12.4, 8.8], ['x_wclock', 7, 0.95, false]],
   dealer: [['x_cardesk', 7, 2.4], ['w_sports_s', 3.2, 5.6], ['w_suv_s', 10.8, 5.6], ['w_cruiser_s', 2.6, 8.7], ['w_sport_s', 11.4, 8.7], ['x_plant', 1.5, 2.7], ['x_keys', 9.6, 1.1, false], ['x_tirerack2', 12.0, 2.7], ['x_tools', 11.4, 8.7], ['x_aboard2', 9.0, 8.8, false], ['x_wclock', 4.6, 1.0, false]],
   toolshop: [['x_toolbox', 2.2, 2.6], ['x_mshelf', 4.3, 2.7], ['x_cashdesk', 7, 2.5], ['x_workbench', 9.6, 2.6], ['f_shelf_c', 11.9, 2.8], ['x_storage', 2.4, 6.4], ['x_seeds', 4.8, 6.0, false], ['x_barrow', 10.8, 6.4], ['x_bucket2', 1.8, 8.7], ['x_jack', 4.0, 8.6], ['x_ghose', 10.4, 8.7], ['x_ladder2', 12.5, 8.7], ['i_lantern', 5, 1.15, false], ['i_clock', 9.4, 1.0, false]],
-  restaurant: [['x_plant', 1.6, 2.8], ['x_coffeebar', 3.9, 2.5], ['x_counter', 7, 2.4], ['x_cakecase', 9.9, 2.5], ['x_drinkfridge', 12.1, 2.7], ['x_wclock', 5.4, 0.95, false], ['i_hanging', 12.6, 1.25, false], ['x_cafeset', 3.4, 5.7], ['x_cafeset', 10.6, 5.7], ['x_cafeset', 3.4, 8.6], ['x_cafeset', 10.6, 8.6], ['x_menu', 5.4, 9.15, false], ['x_bell', 7.9, 1.75, false]],
-  kitchen: [['f_stove', 6.0, 6.3], ['x_hood', 4.6, 1.45, false], ['x_oven', 2.4, 2.6], ['x_souppot', 4.6, 2.6], ['x_prep', 7.2, 2.5], ['x_sink', 10.3, 2.5], ['x_breadrack', 2.0, 6.4], ['f_bench', 10.5, 6.6], ['x_tray', 10.5, 5.75, false], ['x_freezer', 2.6, 8.7], ['i_rice_sack', 4.4, 8.6], ['x_ice', 10.0, 8.8], ['f_fridge', 12.3, 8.7], ['x_ext', 12.6, 5.0], ['i_clock', 7.4, 1.0, false], ['x_dishrack', 12.0, 1.95, false]],
+  restaurant: [['x_coffeebar', 3.9, 2.5], ['x_counter', 7, 2.4], ['x_cakecase', 9.9, 2.5], ['x_drinkfridge', 12.1, 2.7], ['x_wclock', 5.4, 0.95, false], ['i_hanging', 12.6, 1.25, false], ['x_cafeset', 3.4, 5.7], ['x_cafeset', 10.6, 5.7], ['x_cafeset', 3.4, 8.6], ['x_cafeset', 10.6, 8.6], ['x_menu', 5.4, 9.15, false], ['x_bell', 7.9, 1.75, false]],
+  kitchen: [['x_oven', 1.9, 2.6], ['x_hood', 3.5, 1.45, false], ['x_souppot', 3.5, 2.6], ['f_stove', 5.0, 2.6], ['x_prep', 7.0, 2.5], ['i_clock', 7.0, 1.0, false], ['x_sink', 10.2, 2.5], ['x_dishrack', 9.7, 1.95, false], ['f_fridge', 12.4, 2.6], ['x_breadrack', 1.8, 5.6], ['f_bench', 12.0, 5.8], ['x_tray', 12.0, 4.95, false], ['x_freezer', 2.0, 8.7], ['x_ice', 3.6, 8.8], ['i_rice_sack', 4.7, 8.7], ['x_ext', 12.6, 8.7]],   // everything along the walls, the middle stays free to run through
   hospital: [['f_reception2', 3.5, 2.5], ['x_medcab', 1.6, 2.7], ['f_window', 6.4, 1.1], ['f_firstaid', 9.2, 1.1, false], ['x_medfridge', 5.6, 2.8], ['x_waitseats', 2.6, 6.2], ['x_waitseats', 2.6, 8.4], ['x_plant', 5.2, 9.8], ['x_wheelchair2', 14.3, 9.85], ['x_iv', 14.5, 6.3], ['x_monitor', 9.75, 3.0], ['x_monitor', 12.25, 3.0], ['x_stretcher', 5.4, 6.8, false], ['x_xray', 14.4, 2.7], ['x_clock', 4.0, 1.0, false], ['i_bin_blue', 1.6, 9.85, false], ['x_magrack', 1.6, 4.6]],
-  school: [['x_board', 7, 1.75, false], ['x_tdesk', 7, 2.6], ['f_books', 1.8, 2.6], ['f_bookshelf_wide', 3.8, 2.6], ['x_globe', 10.0, 2.6], ['x_cubby', 12.0, 2.7], ['x_locker', 1.6, 5.4], ['x_locker', 1.6, 7.6], ['x_clock', 11.0, 1.0, false], ['i_calendar', 4.8, 1.05, false], ['x_plant', 12.6, 8.8]],
+  school: [['x_board', 7, 1.75, false], ['x_tdesk', 7, 2.6], ['f_books', 1.8, 2.6], ['f_bookshelf_wide', 3.8, 2.6], ['x_globe', 12.6, 5.0], ['x_cubby', 12.0, 2.7], ['x_locker', 1.6, 5.4], ['x_locker', 1.6, 7.6], ['x_clock', 11.0, 1.0, false], ['i_calendar', 4.8, 1.05, false], ['x_plant', 12.6, 8.8]],
   police: [['x_pdesk', 7, 2.4], ['x_lockers', 2.2, 2.6], ['f_filing_grey', 4.2, 2.6], ['x_radio', 9.4, 2.7], ['f_corkboard', 10.4, 1.15, false], ['x_cuffs', 5.4, 1.15, false], ['x_alarm', 12.4, 1.2, false], ['x_pcdesk2', 3.0, 5.6], ['f_bunk', 11.5, 7.4], ['f_bunk2', 9.5, 7.4], ['x_metaldoor', 12.2, 4.6], ['x_cones', 2.2, 8.8], ['x_barricade', 4.4, 8.8], ['f_plant', 12.6, 8.7], ['x_wclock', 7, 0.95, false]],
-  bank: [['x_safe', 1.8, 2.7], ['x_bankcounter', 4.5, 2.4], ['x_bankcounter', 7, 2.4], ['x_bankcounter', 9.5, 2.4], ['x_vault', 12.0, 2.6], ['x_clock', 7, 0.95, false], ['f_rug_blue', 7, 6.6], ['x_waitseats', 2.6, 6.2], ['x_waitseats', 11.4, 6.2], ['x_atm', 1.6, 8.8], ['x_atm', 2.8, 8.8], ['x_plant', 12.4, 8.8], ['x_magrack', 10.6, 8.8], ['f_pictures', 4, 1.05], ['f_pictures', 10, 1.05]],
+  bank: [['x_safe', 1.6, 2.7], ['x_bankcounter', 4.5, 2.4], ['x_bankcounter', 7, 2.4], ['x_bankcounter', 9.5, 2.4], ['x_vault', 12.0, 2.6], ['x_clock', 7, 0.95, false], ['f_rug_blue', 7, 6.6], ['x_waitseats', 2.6, 6.2], ['x_waitseats', 11.4, 6.2], ['x_atm', 1.6, 8.8], ['x_atm', 2.8, 8.8], ['x_plant', 12.4, 8.8], ['x_magrack', 10.6, 8.8], ['f_pictures', 4.7, 1.05], ['f_pictures', 10, 1.05]],
   // the four convenience-store branches (the counter is always top centre, where the till station stands)
   cstore: [['c_cashier', 7, 2.5], ['c_hotdog', 3.6, 2.6], ['c_coffee', 9.6, 2.3], ['c_fridge', 12.05, 2.9], ['c_icebox', 1.9, 2.6], ['c_chips', 2.6, 5.7], ['c_noodles', 11.4, 5.7],
     ['c_bread', 2.9, 8.4], ['c_cans', 11.1, 8.4], ['c_atm', 4.8, 8.8], ['c_umbrella', 9.3, 9.0], ['c_rug1', 7, 9.45, false], ['c_clock', 7, 1.0, false], ['c_cctv', 1.3, 1.2, false]],
@@ -578,7 +578,7 @@ const DECO = {
   police: [['f_window', 3.4, 1.1, false], ['f_rug_red', 7, 6.2, false], ['f_plant2', 6.0, 9.0, false]],
   toolshop: [['f_rug_round', 7, 6.2, false], ['f_plant2', 6.4, 9.0, false]],
   dealer: [['f_rug_red', 7, 6.9, false], ['f_window', 2.8, 1.1, false], ['f_plant2', 12.5, 6.0, false]],
-  restaurant: [['f_rug_red', 7, 7.2, false], ['f_window', 2.4, 1.1, false], ['f_plant2', 12.6, 9.0, false], ['f_vase', 1.5, 9.0, false]],
+  restaurant: [['f_rug_red', 7, 7.2, false], ['f_plant2', 12.6, 9.0, false], ['f_vase', 1.5, 9.0, false]],
   warehouse: [['f_window', 7, 0.9, false]],
   bank: [['f_plant2', 6.0, 9.0, false], ['f_vase', 8.0, 9.0, false]],
 };
@@ -682,8 +682,8 @@ function mkRoom(b) {   // one building's room (and its stations), in the next fr
   // the rider hub's waiting bench seats two side by side
   if (kind === 'rider') for (const [i, dx] of [[1, -.45], [2, .45]]) STATIONS.push({ id: 'seat_rider' + i, type: 'seat', label: 'ม้านั่งรอออเดอร์', icon: '🪑', room: room.id, x: rx + 9.4 + dx, y: ry + 8.7, r: .55 });
   if (kind === 'kitchen') {             // cooking: work stations around the kitchen (anyone can cook; the counter at the top takes orders)
-    for (const [id, type, label, icon, dx, dy] of [['k_pantry', 'kpantry', 'ตู้วัตถุดิบ', '🧺', 12.3, 7.3], ['k_grill', 'kgrill', 'เตาย่าง', '🔥', 2.4, 3.6], ['k_pot', 'kpot', 'หม้อต้ม', '🍲', 4.6, 3.6],
-      ['k_board', 'kboard', 'เขียงสับ', '🔪', 10.3, 3.6], ['k_pan', 'kpan', 'กระทะผัด', '🍳', 6.0, 7.2], ['k_plate', 'kplate', 'โต๊ะจัดจาน', '🍽️', 10.5, 7.6]])
+    for (const [id, type, label, icon, dx, dy] of [['k_pantry', 'kpantry', 'ตู้วัตถุดิบ', '🧺', 12.4, 3.6], ['k_grill', 'kgrill', 'เตาย่าง', '🔥', 1.9, 3.6], ['k_pot', 'kpot', 'หม้อต้ม', '🍲', 3.5, 3.6],
+      ['k_board', 'kboard', 'เขียงสับ', '🔪', 10.2, 3.6], ['k_pan', 'kpan', 'กระทะผัด', '🍳', 5.0, 3.6], ['k_plate', 'kplate', 'โต๊ะจัดจาน', '🍽️', 11.9, 6.8]])
       STATIONS.push({ id, type, label, icon, room: room.id, x: rx + dx, y: ry + dy, r: 1.1 });
   }
   if (kind === 'hospital') {
@@ -1402,8 +1402,8 @@ const TOXIC = { id: 'toxic', kind: 'map', name: 'ป่าพิษ', x: 114, y:
   const X = TOXIC.x, Y = TOXIC.y;   // (its ground, trees and scenery: server/toxicplan.js)
   STATIONS.push({ id: 'gate_town_x', type: 'gate', to: 'town_from_toxic', label: 'กลับเข้าเมือง', icon: '🏙️', x: X + 2, y: Y + 19, r: 1.6, area: 'toxic' });
   GATES.toxic_in = { x: X + 4.5, y: Y + 19 }; GATES.town_from_toxic = { x: 3.5, y: 32 };
-  prop('tx_gate', 1.9, 32.9, false);                                                               // the forest gate on the town side
-  STATIONS.push({ id: 'gate_toxic', type: 'gate', to: 'toxic_in', label: 'ไปป่าพิษ ☠️ (ต้องใส่ชุด PPE)', icon: '☠️', x: 1.6, y: 31.6, r: 1.6, area: 'town' });
+  prop('tx_way', .9, 33.1, false); Object.assign(PROPS[PROPS.length - 1], { sc: .83, sy: 29 });                                                               // the forest gate on the town side
+  STATIONS.push({ id: 'gate_toxic', type: 'gate', to: 'toxic_in', label: 'ไปป่าพิษ ☠️ (ต้องใส่ชุด PPE)', icon: '☠️', x: 1.2, y: 32.4, r: 1.2, area: 'town' });
 }
 const AREAS = [TOWN, HOUSING, PARK, TEMPLE, FIELD, TOXIC, ...ROOMS, ...YARDS, ...GHQ_YARDS];
 const areaAt = (x, y) => AREAS.find(r => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h) || null;
@@ -1537,11 +1537,24 @@ const STOCKS = [
 const STOCK = { candleMs: 30000, epoch: Date.UTC(2026, 10, 1), fee: 0.01, feeMin: 5, keep: 240 };
 // the 24-hour store: what it stocks and its shelf mark-up over the base price
 const PSHOP = { items: ['popcorn', 'cottoncandy', 'icecream', 'soda', 'hotdog', 'balloon', 'parkplush', 'thaitea', 'kanomkrok', 'sausage', 'meatball', 'quaileggs', 'coconutice', 'luukchup', 'kanomthai'], markup: 1 };   // the amusement park's snack bar & souvenirs (+ the fair's snacks, which story quests ask for)
+const SWEETS = { items: ['luukchup', 'kanomkrok', 'kanomthai', 'coconutice', 'khaotom', 'thaitea', 'namlamyai', 'lc_mango', 'lc_chili', 'lc_mangosteen', 'kanomchan', 'tongyib', 'foithong', 'tongyod', 'mango_rice', 'bualoy', 'kanomtan', 'sweet_box'], markup: 1 };   // 🍡 ป้าละมุน's Thai sweets by the lake (25 Dec)
 const TSHOP = { items: ['offering', 'malai', 'amulet', 'khaotom', 'kanomthai', 'namlamyai', 'water'], markup: 1 };
 const TEMPLEQ = { pray: 20, blessMin: 20, blessMul: 1.05, almsStops: 5, almsFrom: 5, almsTo: 10, almsPay: 340, almsTip: [20, 50], almsFood: ['khaotom', 'kanomthai', 'bread', 'water', 'namlamyai'] };
 const CSTORE = { items: ['water', 'bread', 'coffee', 'bento', 'icecream', 'snack', 'drink', 'noodle', 'choco', 'painkiller', 'medkit', 'umbrella'], markup: 1.35 };
-const HOURS = { bakery: [0, 24], fashion: [0, 24], furnshop: [0, 24], barber: [0, 24], police: [0, 24], square: [0, 24], office: [0, 24], market: [0, 24], warehouse: [0, 24], restaurant: [0, 24], kitchen: [0, 24], hospital: [0, 24], school: [0, 24],
-  bank: [0, 24], dealer: [0, 24], toolshop: [0, 24], rider: [0, 24], estate: [0, 24], flower: [0, 24], plantshop: [0, 24], tshop: [0, 24], fishclub: [0, 24], petshop: [0, 24], pet1: [0, 24], pet2: [0, 24], inn: [0, 24], library: [0, 24], bar: [0, 24], bstage: [0, 24] };
+// 🕐 shops close for the night (24 Dec; workplaces too since 25 Dec, user: "the people there live lives of their own"; an hour of the game = 1.75 real minutes).
+// Not in the list, or 0-24 = always open: hospital, police, fire, convenience stores, petrol, condo, casino, city hall. Keys = building ids, room kinds and station types (gym1 / gym).
+// Who still gets in after closing: newcomers on their first day; who is in the middle of a shift or a dish finishes it (closing time in index.js)
+const HOURS = { bakery: [5, 21], fashion: [8, 23], furnshop: [8, 22], barber: [8, 22], bank: [6, 21], dealer: [8, 22], toolshop: [6, 23], flower: [5, 21], plantshop: [5, 21], petshop: [7, 22], pet1: [7, 22], pet2: [7, 22], bar: [12, 27], arcade: [9, 26],
+  market: [4, 22], restaurant: [6, 23], kitchen: [5, 23], office: [7, 22], school: [6, 21], warehouse: [6, 22], rider: [6, 24], estate: [7, 21], fishclub: [4, 22], fishstall: [4, 22], fishstall2: [4, 22], inn: [7, 22], library: [7, 22],
+  tshop: [5, 21], gym: [5, 23], gym1: [5, 23], garage: [7, 21], fortune: [10, 26], craft: [7, 22], sweets: [6, 21], balloon: [8, 22], ranch: [5, 21],
+  desk: [6, 22], monks: [4, 21],   // the people of the places that never close (and the beggars' uncle) sleep too: no job quests from them at night, the counter serves itself
+  police: [0, 24], square: [0, 24], hospital: [0, 24], bstage: [0, 24] };
+// job givers who go home with a shop's hours
+const DESK_OF = { mechanic: 'garage', courier: 'warehouse', photographer: 'fashion', fishing: 'fishclub', rancher: 'ranch',
+  police: 'desk', doctor: 'desk', cashier: 'desk', beggar: 'desk', monk: 'monks', templeboy: 'monks' };   // (the tough guy and the undertaker are night people)
+// 🚪 the door in the back wall its people sleep behind: building -> where along the wall (n_door, public/jobstaff.js walks them in and out)
+const NDOOR = { toolshop: 11.5, dealer: 8.15, school: 1.75, bank: 2.75, hospital: 7.95, office: 4.1, police: 8.6, warehouse: 11.85, restaurant: 1.9, kitchen: 8.95, rider: 8.5, fashion: 6.6, cstore: 9, cstore3: 8.8, cstore4: 9.2, furnshop: 5.4, barber: 8.35, pet1: 8.5, pet2: 5.4, flower: 5.4,
+  casino: 4.4, arcade: 5.6, inn: 6.6, bar: 5, bakery: 8.8, condo: 5.6, gym1: 6.7, garage: 5.2, mayorhome: 6.5 };
 const isOpen = (kind, h) => { const o = HOURS[kind]; return !o || (h >= o[0] && h < o[1]) || (o[1] > 24 && h < o[1] - 24); };   // past 24 = after midnight (the bar: 18-27 = 18:00-03:00)
 const SHIFT = { start: 8, end: 17, grace: 8.25, lunch: null, ot: 21, otMul: 1.25 };   // ot: overtime after 17:00 until the office closes, paid x1.25
 // doctors are paid for every game hour they spend inside the hospital during their shift
@@ -1600,7 +1613,7 @@ const YEAR0 = 1247100 - 27 * MONTH_DAYS * 12;   // 30-day months start on 1 ม.
 const dateAt = t => { const d = dayAt(t) - YEAR0; return { day: d % MONTH_DAYS + 1, month: Math.floor(d / MONTH_DAYS) % 12, year: 2569 + Math.floor(d / MONTH_DAYS / 12) }; };
 // a home's monthly bill: a fixed part + what you used (nights slept, furniture that runs on power)
 const UTIL = { water: 80, waterPerSleep: 12, elec: 110, elecPerComfort: 15, elecPerSleep: 10, lateFee: 0.15 };   // roughly half of the old rates (150/25, 220/35/20)
-for (const r of ROOMS) r.hours = HOURS[r.rk] || null;
+for (const r of ROOMS) { r.hours = HOURS[r.rk] || null; const x = r.id === 'r_' + r.bld && NDOOR[r.bld]; if (x) { r.nd = [r.x + x, r.y + 1.03]; r.furniture.push(['n_door', ...r.nd]); } }
 for (const b of BUILDINGS) b.hours = HOURS[b.house !== undefined ? 'house' : b.id] || null;
 
 // ================================================================= items
@@ -1908,6 +1921,35 @@ const ITEMS = {
   eel_grill:    { name: 'ปลาไหลย่างซีอิ๊ว', icon: '🍱', kind: 'meal', base: 300, eat: { hunger: 45, energy: 12, health: 3 } },
   salmon_steak: { name: 'สเต็กแซลมอน', icon: '🍣', kind: 'meal', base: 600, eat: { hunger: 55, energy: 15, health: 5 } },
   tuna_yum:     { name: 'ยำทูน่า', icon: '🥗', kind: 'meal', base: 650, eat: { hunger: 45, energy: 15, happy: 4 } },
+  // 25 Dec: 28 more, each with a picture of its own (assets/dish/, tools/cut_dec25.py): 16 from fish, 12 from the farm
+  tilapia_salt: { name: 'ปลานิลเผาเกลือ', icon: '🐟', kind: 'meal', base: 300, eat: { hunger: 45, energy: 9 } },
+  catfish_grill: { name: 'ปลาดุกย่างน้ำปลาหวาน', icon: '🐟', kind: 'meal', base: 240, eat: { hunger: 40, energy: 8 } },
+  seabass_lime: { name: 'ปลากะพงนึ่งมะนาว', icon: '🐟', kind: 'meal', base: 430, eat: { hunger: 50, energy: 12, health: 3 } },
+  snapper_sauce: { name: 'ปลากะพงแดงสามรส', icon: '🐠', kind: 'meal', base: 560, eat: { hunger: 50, energy: 13 } },
+  grouper_soy: { name: 'ปลาเก๋านึ่งซีอิ๊ว', icon: '🐟', kind: 'meal', base: 680, eat: { hunger: 55, energy: 15, health: 4 } },
+  octopus_grill: { name: 'หมึกยักษ์ย่าง', icon: '🐙', kind: 'meal', base: 540, eat: { hunger: 45, energy: 13 } },
+  ray_curry: { name: 'กระเบนผัดเผ็ด', icon: '🥘', kind: 'meal', base: 720, eat: { hunger: 55, energy: 15 } },
+  marlin_pepper: { name: 'สเต็กปลากระโทงพริกไทยดำ', icon: '🍽️', kind: 'meal', base: 1720, eat: { hunger: 65, energy: 18, health: 5 } },
+  trout_butter: { name: 'ปลาเทราต์ทอดเนย', icon: '🐟', kind: 'meal', base: 420, eat: { hunger: 45, energy: 12 } },
+  suai_herb: { name: 'ปลาสวายลุยสวน', icon: '🌿', kind: 'meal', base: 400, eat: { hunger: 50, energy: 11, health: 2 } },
+  sardine_tomato: { name: 'ปลาซาร์ดีนซอสมะเขือเทศ', icon: '🥫', kind: 'meal', base: 330, eat: { hunger: 40, energy: 9 } },
+  minnow_fry: { name: 'ปลาซิวทอดกรอบ', icon: '🍤', kind: 'meal', base: 190, eat: { hunger: 30, energy: 7 } },
+  carp_soup: { name: 'ต้มส้มปลาไน', icon: '🍲', kind: 'meal', base: 420, eat: { hunger: 48, energy: 12 } },
+  homok: { name: 'ห่อหมกปลากราย', icon: '🍃', kind: 'meal', base: 480, eat: { hunger: 48, energy: 13, health: 3 } },
+  silverbarb_sweet: { name: 'ปลาตะเพียนต้มเค็ม', icon: '🍲', kind: 'meal', base: 230, eat: { hunger: 42, energy: 9 } },
+  herring_grill: { name: 'ปลาหลังเขียวย่าง', icon: '🐟', kind: 'meal', base: 220, eat: { hunger: 36, energy: 8 } },
+  moo_ping: { name: 'หมูปิ้งข้าวเหนียว', icon: '🍢', kind: 'meal', base: 340, eat: { hunger: 48, energy: 10 } },
+  pork_garlic: { name: 'หมูกระเทียมราดข้าว', icon: '🍛', kind: 'meal', base: 380, eat: { hunger: 50, energy: 11 } },
+  tomjued: { name: 'ต้มจืดหมูสับวุ้นเส้น', icon: '🍲', kind: 'meal', base: 400, eat: { hunger: 42, energy: 11, health: 3 } },
+  larb_moo: { name: 'ลาบหมู', icon: '🥗', kind: 'meal', base: 430, eat: { hunger: 48, energy: 12 } },
+  green_curry: { name: 'แกงเขียวหวานเนื้อ', icon: '🍛', kind: 'meal', base: 580, eat: { hunger: 55, energy: 14 } },
+  beef_jerky: { name: 'เนื้อแดดเดียว', icon: '🥩', kind: 'meal', base: 460, eat: { hunger: 45, energy: 12 } },
+  pumpkin_egg: { name: 'ผัดฟักทองใส่ไข่', icon: '🎃', kind: 'meal', base: 390, eat: { hunger: 42, energy: 10, health: 2 } },
+  palo: { name: 'ไข่พะโล้', icon: '🥚', kind: 'meal', base: 400, eat: { hunger: 50, energy: 11 } },
+  corn_butter: { name: 'ข้าวโพดปิ้งเนย', icon: '🌽', kind: 'meal', base: 300, eat: { hunger: 30, energy: 8 } },
+  egg_yum: { name: 'ยำไข่ดาว', icon: '🍳', kind: 'meal', base: 360, eat: { hunger: 40, energy: 10 } },
+  durian_rice: { name: 'ข้าวเหนียวทุเรียน', icon: '🍨', kind: 'meal', base: 620, eat: { hunger: 40, energy: 13, happy: 4 } },
+  berry_pancake: { name: 'แพนเค้กสตรอว์เบอร์รี่', icon: '🥞', kind: 'meal', base: 520, eat: { hunger: 30, energy: 12, happy: 5 } },
   // restaurant menu (sold at the restaurant and through the delivery app)
   kaprao:  { name: 'ข้าวกะเพรา', icon: '🍛', kind: 'meal', base: 100, eat: { hunger: 32 }, menu: 1 },
   noodle:  { name: 'ก๋วยเตี๋ยว', icon: '🍜', kind: 'meal', base: 80, eat: { hunger: 26 }, menu: 1 },
@@ -1957,6 +1999,17 @@ const ITEMS = {
   kanomkrok: { name: 'ขนมครก', icon: '🥞', kind: 'goods', base: 20, eat: { hunger: 8, happy: 4 } },
   quaileggs: { name: 'ไข่นกกระทา', icon: '🍳', kind: 'goods', base: 20, eat: { hunger: 7, happy: 3 } },
   thaitea: { name: 'ชาเย็น', icon: '🧋', kind: 'goods', base: 25, eat: { hunger: 2, happy: 6 } },
+  lc_mango: { name: 'ลูกชุบมะม่วง', icon: '🥭', kind: 'goods', base: 28, eat: { hunger: 5, happy: 7 } },   // 🍡 ป้าละมุน's own sweets (sheet 7 of 25 Dec)
+  lc_chili: { name: 'ลูกชุบพริกแดง', icon: '🌶️', kind: 'goods', base: 28, eat: { hunger: 5, happy: 7 } },
+  lc_mangosteen: { name: 'ลูกชุบมังคุด', icon: '🍡', kind: 'goods', base: 28, eat: { hunger: 5, happy: 7 } },
+  kanomchan: { name: 'ขนมชั้นกุหลาบ', icon: '🌸', kind: 'goods', base: 26, eat: { hunger: 8, happy: 5 } },
+  tongyib: { name: 'ทองหยิบ', icon: '🌼', kind: 'goods', base: 32, eat: { hunger: 7, happy: 7 } },
+  foithong: { name: 'ฝอยทอง', icon: '🧡', kind: 'goods', base: 34, eat: { hunger: 7, happy: 8 } },
+  tongyod: { name: 'ทองหยอด', icon: '💛', kind: 'goods', base: 32, eat: { hunger: 7, happy: 7 } },
+  mango_rice: { name: 'ข้าวเหนียวมะม่วง', icon: '🥭', kind: 'goods', base: 60, eat: { hunger: 18, happy: 10 } },
+  bualoy: { name: 'บัวลอยสีรุ้ง', icon: '🥣', kind: 'goods', base: 38, eat: { hunger: 10, happy: 8 } },
+  kanomtan: { name: 'ขนมตาล', icon: '🧁', kind: 'goods', base: 24, eat: { hunger: 9, happy: 4 } },
+  sweet_box: { name: 'กล่องขนมไทยผูกโบว์', icon: '🎁', kind: 'goods', base: 180, eat: { hunger: 25, happy: 20 } },
   luukchup: { name: 'ลูกชุบ', icon: '🍡', kind: 'goods', base: 25, eat: { hunger: 5, happy: 6 } },
   cottoncandy: { name: 'สายไหมสีชมพู', icon: '🍭', kind: 'goods', base: 35, eat: { hunger: 3, happy: 7 } },
   soda: { name: 'น้ำอัดลมเย็นเจี๊ยบ', icon: '🥤', kind: 'goods', base: 25, eat: { hunger: 2, happy: 3 } },
@@ -2027,6 +2080,34 @@ const RECIPES = [
   { id: 'eel_grill',    catch: 1, in: { eel: 1, rice: 1 }, ops: { eel: ['chop', 'grill'], rice: ['boil'] } },
   { id: 'salmon_steak', catch: 1, in: { salmon: 1, corn: 1 }, ops: { salmon: ['grill'], corn: ['boil'] } },
   { id: 'tuna_yum',     catch: 1, in: { tuna: 1, tomato: 1, chili: 1 }, ops: { tuna: ['chop'], tomato: ['chop'], chili: ['chop'] } },
+  { id: 'tilapia_salt', catch: 1, in: { tilapia: 2, chili: 1 }, ops: { tilapia: ['grill'], chili: ['chop'] } },
+  { id: 'catfish_grill', catch: 1, in: { catfish: 2, rice: 1 }, ops: { catfish: ['chop', 'grill'], rice: ['boil'] } },
+  { id: 'seabass_lime', catch: 1, in: { seabass: 1, chili: 2 }, ops: { seabass: ['boil'], chili: ['chop'] } },
+  { id: 'snapper_sauce', catch: 1, in: { snapper: 1, chili: 1, tomato: 1 }, ops: { snapper: ['fry'], chili: ['chop'], tomato: ['chop', 'boil'] } },
+  { id: 'grouper_soy', catch: 1, in: { grouper: 1, carrot: 2, rice: 1 }, ops: { grouper: ['boil'], carrot: ['chop'], rice: ['boil'] } },
+  { id: 'octopus_grill', catch: 1, in: { octopus: 1, chili: 1 }, ops: { octopus: ['chop', 'grill'], chili: ['chop'] } },
+  { id: 'ray_curry', catch: 1, in: { stingray: 1, chili: 2 }, ops: { stingray: ['chop', 'fry'], chili: ['chop'] } },
+  { id: 'marlin_pepper', catch: 1, in: { sailfish: 1, chili: 1 }, ops: { sailfish: ['grill'], chili: ['chop'] } },
+  { id: 'trout_butter', catch: 1, in: { trout: 1, r_milk: 1, carrot: 1 }, ops: { trout: ['fry'], r_milk: ['boil'], carrot: ['chop'] } },
+  { id: 'suai_herb', catch: 1, in: { pangasius: 1, chili: 1, carrot: 2 }, ops: { pangasius: ['chop', 'fry'], chili: ['chop'], carrot: ['chop'] } },
+  { id: 'sardine_tomato', catch: 1, in: { sardine: 3, tomato: 1 }, ops: { sardine: ['fry'], tomato: ['chop', 'boil'] } },
+  { id: 'minnow_fry', catch: 1, in: { sfish: 4 }, ops: { sfish: ['fry'] } },
+  { id: 'carp_soup', catch: 1, in: { carp: 2, tomato: 1, chili: 1 }, ops: { carp: ['chop', 'boil'], tomato: ['chop'], chili: ['chop'] } },
+  { id: 'homok', catch: 1, in: { featherback: 1, chili: 1, r_egg: 1 }, ops: { featherback: ['chop', 'boil'], chili: ['chop'], r_egg: ['boil'] } },
+  { id: 'silverbarb_sweet', catch: 1, in: { rudd: 3, carrot: 1 }, ops: { rudd: ['boil'], carrot: ['chop'] } },
+  { id: 'herring_grill', catch: 1, in: { herring: 3 }, ops: { herring: ['grill'] } },
+  { id: 'moo_ping', in: { r_pork: 1, rice: 2 }, ops: { r_pork: ['chop', 'grill'], rice: ['boil'] } },
+  { id: 'pork_garlic', in: { r_pork: 1, rice: 1, carrot: 1 }, ops: { r_pork: ['chop', 'fry'], rice: ['boil'], carrot: ['chop'] } },
+  { id: 'tomjued', in: { r_pork: 1, carrot: 3 }, ops: { r_pork: ['chop', 'boil'], carrot: ['chop', 'boil'] } },
+  { id: 'larb_moo', in: { r_pork: 1, chili: 1, rice: 1 }, ops: { r_pork: ['chop', 'fry'], chili: ['chop'], rice: ['fry'] } },
+  { id: 'green_curry', in: { r_beef: 1, chili: 1, r_milk: 1 }, ops: { r_beef: ['chop', 'boil'], chili: ['chop'], r_milk: ['boil'] } },
+  { id: 'beef_jerky', in: { r_beef: 1, chili: 1 }, ops: { r_beef: ['chop', 'fry'], chili: ['chop'] } },
+  { id: 'pumpkin_egg', in: { pumpkin: 1, r_egg: 2 }, ops: { pumpkin: ['chop', 'fry'], r_egg: ['fry'] } },
+  { id: 'palo', in: { r_egg: 3, r_pork: 1 }, ops: { r_egg: ['boil'], r_pork: ['chop', 'boil'] } },
+  { id: 'corn_butter', in: { corn: 2, r_milk: 1 }, ops: { corn: ['grill'], r_milk: ['boil'] } },
+  { id: 'egg_yum', in: { r_egg: 2, chili: 1, tomato: 1 }, ops: { r_egg: ['fry'], chili: ['chop'], tomato: ['chop'] } },
+  { id: 'durian_rice', in: { durian: 1, rice: 2, r_milk: 1 }, ops: { durian: ['chop'], rice: ['boil'], r_milk: ['boil'] } },
+  { id: 'berry_pancake', in: { strawberry: 1, r_egg: 1, r_milk: 1, rice: 1 }, ops: { strawberry: ['chop'], r_egg: ['fry'], r_milk: ['fry'], rice: ['fry'] } },
 ];
 // 🔨 crafting at the town workshop: in = items used up; out = the craft-only furniture of the same id
 const CRAFTS = [
@@ -2574,6 +2655,7 @@ const TOOLS = {
 require('./gear').addItems(ITEMS, TOOLS, CAREERS);   // 🛠️ equipment, parts, ore (server/gear.js): career tools take the shop's names + art
 // 🖼️ pixel pictures for shop items (public/assets/it/<id>.webp, tools/add_item_icons.py); the bag/shops show them through itemIco
 for (const id of 'pumpkin_soup melon_smoothie berry_pudding carrot_salad water bread coffee bento snack drink noodle icecream choco painkiller medkit umbrella med_fever med_flu med_ors med_sleep med_vit fried_rice corn_soup grilled_fish tomyum durian_sweet omelet kaprao_moo milk_pudding steak beef_salad pork_rice kaprao somtam shabu fcbait bk_bread bk_croissant bk_donut bk_cupcake bk_choco bk_coconut bk_cheese bk_bday popcorn cottoncandy soda hotdog balloon parkplush thaitea kanomkrok sausage meatball quaileggs coconutice luukchup kanomthai offering malai amulet khaotom namlamyai wedcake petegg petegg2 petegg3 petegg4 py_duck py_cub py_bunny py_cat py_bear py_panda py_dino py_star'.split(' ')) if (ITEMS[id]) ITEMS[id].img = 'it/' + id;
+for (const id of 'mackerel_fry goong_tomyum squid_grill crab_rice kaengsom eel_grill salmon_steak tuna_yum tilapia_salt catfish_grill seabass_lime snapper_sauce grouper_soy octopus_grill ray_curry marlin_pepper trout_butter suai_herb sardine_tomato minnow_fry carp_soup homok silverbarb_sweet herring_grill moo_ping pork_garlic tomjued larb_moo green_curry beef_jerky pumpkin_egg palo corn_butter egg_yum durian_rice berry_pancake luukchup lc_mango lc_chili lc_mangosteen kanomchan tongyib foithong tongyod mango_rice bualoy kanomtan sweet_box'.split(' ')) ITEMS[id].img = 'dish/' + id;
 for (const t of Object.values(TOOLS)) if (!t.up && t.fx) t.fx = t.fx.map((f, i) => `${f} · ภารกิจ/มินิเกมอาชีพ +${[15, 30, 50][i]}%`);   // these tools also give the default mission/job-game pay boost (BOOST in index.js): say so
 const FURNITURE = {
   // gift: only from the 30-day login rewards (never sold in the shop); you keep them even without a house
@@ -3517,7 +3599,7 @@ require('./tomes').TOMES.forEach((t, n) => { const d = STATIONS.find(s => s.id =
   const want = [...Object.entries(CAREERS).filter(([, c]) => c.where).map(([k, c]) => [k, c.where]), ['fishing', 'fishclub']];
   for (const [key, where] of want) {
     const s = STATIONS.find(x => x.id === where); if (!s) continue;
-    const fixed = { chef: [336.5, 20.4], thug: [s.x + 5.4, s.y + .15], photographer: [44.4, 30.5], beggar: [46.6, 23.4] }[key];   // 📷 Focus: on the square's west side, across from the guide · 🥣 Uncle Juk: right of the square's motorbike stand (user-set 17 Dec)   // 😎 Suea: on the pavement, right of Jae Sri (not in the road; the client stacks their name tags)   // Chef Mee: in the middle of the big kitchen's floor (behind the counter the chopping board took the button)
+    const fixed = { chef: [336.45, 18.3], thug: [s.x + 5.4, s.y + .15], photographer: [44.4, 30.5], beggar: [46.6, 23.4] }[key];   // 📷 Focus: on the square's west side, across from the guide · 🥣 Uncle Juk: right of the square's motorbike stand (user-set 17 Dec)   // 😎 Suea: on the pavement, right of Jae Sri (not in the road; the client stacks their name tags)   // Chef Mee: against the wall between the counter and the sink, out of the way's floor (behind the counter the chopping board took the button)
     const ok = fixed || spots.slice(key === 'thug' ? 1 : 0 /* 😎 not on top of Jae Sri */).map(([dx, dy]) => [s.x + dx, s.y + dy]).find(([x, y]) => areaAt(x, y)?.id === s.area && !blocked(x, y, 0.36) && !near(s, x, y)) || [s.x + 1.5, s.y];
     STATIONS.push({ id: 'staff_' + key, type: 'staff', career: key, at: where, label: 'เจ้าหน้าที่', icon: '💬', x: ok[0], y: ok[1], r: 1.3, area: fixed ? areaAt(ok[0], ok[1]).id : s.area });
   }
@@ -3582,11 +3664,11 @@ const PLANT_INDOOR = ['xfern', 'xbonsai', 'xtree', 'xplantx', 'xvases', 'xflower
   }
 }
 TILES.splice(0, TILES.length, ...grid.map(r => r.join('')));   // tiles changed after the first snapshot (benches, clean-ups) reach the client too
-module.exports = { ADMINROOM, TOXIC, blocked, HAUNT, PASS, CRIMES, JAIL, GHOST, RANCH, GYM, GYM_PASS, GYM_GRACE, GYM_FADE, PROJECTS, PROJ_PLACE, setTile, FESTS, ANGPAO, DUNGEON, RINGS, AUC_LOTS, FIREWORKS, TREATS, CRAFTS, MAT_DROPS, SHARD_GEMS, FAIR, LK, EV7, FIELD, FOOTBALL, PARK_ARCH, ZONES, zoneAt, TAROT, FORTUNE, BALLOONS, QUIZ, PLANT_INDOOR, POOL, PSHOP, TSHOP, TEMPLEQ, EGG, FORTUNES, RIDES, ENERGY_MUL, JOB_PAY_MUL,
+module.exports = { ADMINROOM, TOXIC, blocked, HAUNT, PASS, CRIMES, JAIL, GHOST, RANCH, GYM, GYM_PASS, GYM_GRACE, GYM_FADE, PROJECTS, PROJ_PLACE, setTile, FESTS, ANGPAO, DUNGEON, RINGS, AUC_LOTS, FIREWORKS, TREATS, CRAFTS, MAT_DROPS, SHARD_GEMS, FAIR, LK, EV7, FIELD, FOOTBALL, PARK_ARCH, ZONES, zoneAt, TAROT, FORTUNE, BALLOONS, QUIZ, PLANT_INDOOR, POOL, PSHOP, SWEETS, TSHOP, TEMPLEQ, EGG, FORTUNES, RIDES, ENERGY_MUL, JOB_PAY_MUL,
   RUN, CLOCK, gameRate, DOCTOR, ICU, FISHING, OUTFITS, LUX_TITLES, PAY_TITLE,
   LOOKS, SHIRTS, NPC_LINES, FOLK, MONTH_DAYS, MONTHS, monthIdx, dateAt, YEAR0, UTIL, POLICE_TEST, POLICE, HAPPY,
   W, H, TILES, UND, DIRT, AREAS, ROOMS, BUILDINGS, STATIONS, PROPS, TREES, GATES, CSTORE, STOCKS, STOCK, YARD, YARDS, yardZone, GHQ_ROOMS, GHQ_YARDS, GHQ_MAX, SPAWN, NB_SPAWN, LAKE_EDGE, RADIUS, SOLID,
-  areaAt, roomAt, blocked, get DAY_MS() { return clkAt(Date.now())[0].ms; }, get TIME_OFF() { const [, x] = clkAt(Date.now()); return x - Date.now(); }, clockSwitchAt, setClockSwitch, CLK, hourAt, minsTo, dayAt, HOURS, isOpen, SHIFT,
+  areaAt, roomAt, blocked, get DAY_MS() { return clkAt(Date.now())[0].ms; }, get TIME_OFF() { const [, x] = clkAt(Date.now()); return x - Date.now(); }, clockSwitchAt, setClockSwitch, CLK, hourAt, minsTo, dayAt, HOURS, DESK_OF, isOpen, SHIFT,
   RARITY, FISH_RARITY, RAREFISH, FOLK_LV, FOLK_LVN, FOLK_REWARD, FISH_COL, CASINO, ARCADE, BAR, XMAS_END, RODS, ROD_ORDER, PETS, DOGQ, JOBGAMES, THIEFQ, COOK, FRAMES, waterPool, ITEMS, CATEGORIES, CROPS, RECIPES, FISH, BIG_FISH, CAREERS, LICENSES, DRIVING_TEST, JOB_COOLDOWN_MIN, OFFICE_TITLES, OFFICE_WAGE, RIDER, EVENTS,
   VEHICLES, TOOLS, TOOL_PRICES, HOUSE_PRICES, HOUSE_RENT, HOME_TIERS, HOME_STYLES, HOME_LV, HOME_FLOORS, HOME_WALLS, FURNITURE, HOUSE_FLOORS, FLOOR_PRICE, HROOM, HOUSE_LV_SIZE, houseRect, floorRoom, BANK, DISEASES, TREATMENTS, NPC_NAMES, ACHIEVEMENTS,
 };

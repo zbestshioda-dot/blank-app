@@ -10,7 +10,7 @@ import numpy as np
 from PIL import Image, ImageFilter
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); A = os.path.join(R, 'public/assets')
 src = open(os.path.join(R, 'public/dialogbox.js'), encoding='utf8').read()
-FIT = {k: float(v) for k, v in re.findall(r'(\w+):([\d.]+)', re.search(r'const TC_FIT = \{(.*?)\}', src).group(1))}   # the head size of every portrait (bigger = its head is drawn smaller)
+FIT = {k: float(v) for k, v in re.findall(r'(\w+):([\d.]+)', re.search(r'const TC_FIT = \{(.*?)\}', src, re.S).group(1))}   # the head size of every portrait (bigger = its head is drawn smaller)
 OW, OH = 240, 270
 # where the head is when something else stands higher (a broom, balloons): picture -> x, top (shares of the picture)
 HX = {'tui_n': (.56, .017), 'tui_h': (.472, .017), 'pong_n': (.554, .05)}
@@ -39,11 +39,11 @@ def scene(job):
 
 def keys():
     """the portrait of every townsperson + the pictures of every chapter and ending, from the game's own lists"""
-    # (khaohom, thung, deansomsri: not in the album, they hand out quests: public/questbook.js)
+    # (khaohom, thung, deansomsri: not in the album, they hand out quests: public/questbook.js; everybody else with a portrait: the faces on the big map)
     js = r"""const fs=require('fs'),s=fs.readFileSync('public/dialogbox.js','utf8'),P=eval('('+s.match(/const PICS = (\{[\s\S]*?\});/)[1]+')'),pic=n=>P[n.trim()]||P[n.replace(/\s*\(.*$/,'').trim()];
 const D=require('./server/data'),M=require('./server/mainstory'),S=require('./server/season3');
 const F=[...D.FOLK.town,...D.FOLK.housing,...require('./server/deskfolk')];
-console.log(JSON.stringify({folk:[...new Set([...F.map(f=>pic(f.name)).filter(Boolean),'khaohom','thung','deansomsri'])],ms:[...new Set([...M.CH.map((c,i)=>'ch'+(i+1)),'epilogue',...M.S2.map(c=>c.bg),...S.CH.map(c=>c.bg)].filter(Boolean))],end:M.END_ORDER}))"""
+console.log(JSON.stringify({folk:[...new Set([...F.map(f=>pic(f.name)).filter(Boolean),'khaohom','thung','deansomsri',...Object.values(P).filter(k=>['n','h'].every(m=>fs.existsSync(`public/assets/tachie/${k}_${m}.webp`)))])],ms:[...new Set([...M.CH.map((c,i)=>'ch'+(i+1)),'epilogue',...M.S2.map(c=>c.bg),...S.CH.map(c=>c.bg)].filter(Boolean))],end:M.END_ORDER}))"""
     return json.loads(subprocess.run(['node', '-e', js], cwd=R, capture_output=True, text=True, check=True).stdout.strip().split('\n')[-1])
 
 def main():

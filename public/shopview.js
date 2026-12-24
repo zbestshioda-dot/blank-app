@@ -5,7 +5,7 @@
 // a dearer one, or one paid with 💎, opens the closer look first (nothing big is bought by a stray tap).
 const SV_LOOK = {   // awning dark / light · the light behind the goods · the shelf (style.css .svG.sh_<shelf>)
   furnshop: ['#8A5A34', '#FFF1D6', '#FFE2A8', 'wood'], plantshop: ['#4E8C3F', '#F4FAE8', '#DFF3C4', 'grass'], petshop: ['#DD7B4C', '#FFF3E6', '#FFE1CC', 'grass'], fashion: ['#C65B8B', '#FFF0F6', '#FFDCEA', 'pink'],
-  barber: ['#C8463C', '#FFFFFF', '#DDEDF8', 'tile'], dealer: ['#3F6FA8', '#F1F6FC', '#D9E8F8', 'floor'], cstore: ['#2F8F6B', '#FFFFFF', '#DDF2E6', 'steel'], pshop: ['#D9534F', '#FFF3C9', '#FFE9A8', 'wood'], tshop: ['#C0922A', '#FFF6D8', '#FFE9A8', 'wood'],
+  barber: ['#C8463C', '#FFFFFF', '#DDEDF8', 'tile'], dealer: ['#3F6FA8', '#F1F6FC', '#D9E8F8', 'floor'], cstore: ['#2F8F6B', '#FFFFFF', '#DDF2E6', 'steel'], pshop: ['#D9534F', '#FFF3C9', '#FFE9A8', 'wood'], sweets: ['#D9708A', '#EAF7EF', '#FFE3E8', 'wood'], tshop: ['#C0922A', '#FFF6D8', '#FFE9A8', 'wood'],
   bakery: ['#B9763B', '#FFF3DC', '#FFE6BE', 'wood'], restaurant: ['#B8472E', '#FFF1DC', '#FFE0BE', 'wood'], toolshop: ['#5F6E78', '#F3F1E8', '#E3E8EA', 'steel'], arcade: ['#6E55B5', '#F1EAFF', '#E3D8FF', 'wood'], hospital: ['#3E94A8', '#FFFFFF', '#DAF0F4', 'steel'],
   balloon: ['#D9534F', '#FFFFFF', '#FFE3E1', 'grass'], rods: ['#2F7A9A', '#EAF7FB', '#D3EEF6', 'wood'] };
 const SV_BIG = 10000;
@@ -158,6 +158,7 @@ const SV_SHOP = {
   },
   cstore(p) { return { nm: 'ร้านสะดวกซื้อ 24 ชม.', info: 'เปิดตลอด 24 ชั่วโมง ของมีเสมอ · ราคาสูงกว่าตลาดนิดหน่อย · ซื้อแล้วเก็บในกระเป๋า', top: job('cashier') ? jgBox('cash', 'เข้ากะแคชเชียร์ คิดเงินทอนลูกค้า 10 คน') + jgBox('stock', 'ของหมดชั้น! หยิบของจากลังไปเติมและจัดเรียงให้ตรงช่อง') : '', list: () => (G.cstore?.items || []).map(id => SV_MK.i(p.st, id, p)) }; },
   pshop(p) { const s = STN(p.st); return { nm: esc(s?.label || 'ร้านขนม'), hi: 'ขนม น้ำเย็นๆ ลูกโป่ง และของฝาก มาดูก่อนได้เลย!', info: 'ซื้อแล้วเก็บในกระเป๋า กดใช้ได้ทุกเมื่อ', list: () => (s?.items || G.pshop?.items || []).map(id => SV_MK.i(p.st, id, p)) }; },
+  sweets(p) { return { nm: 'ร้านขนมไทยป้าละมุน', hi: 'ลูกชุบ ขนมครก ขนมชั้น ป้าทำเองทุกเช้า เลือกได้เลยลูก', info: `${hoursTxt('sweets')} · ซื้อแล้วเก็บในกระเป๋า กดกินได้ทุกเมื่อ หรือเอาไปฝากคนในเมือง`, list: () => (G.sweets?.items || []).map(id => SV_MK.i(p.st, id, p)) }; },
   tshop(p) { return { nm: 'ร้านค้าวัด', hi: 'ชุดไหว้พระ พวงมาลัย ขนมไทย ของใส่บาตร เชิญเลือกได้เลยจ้า', info: 'เปิดทุกวัน · ชุดธูปเทียนใช้ไหว้พระในโบสถ์แทนการจ่ายเงิน', list: () => (G.tshop?.items || []).map(id => SV_MK.i(p.st, id, p)) }; },
   bakery(p) { return { nm: 'เบเกอรี่หวานใจ', info: `${hoursTxt('bakery')} · ขนมอบใหม่ทุกเช้า · ใส่กล่องไว้กินทีหลังหรือฝากเพื่อนได้ (ขายคืนร้านไม่ได้)`, list: () => Object.keys(G.items).filter(id => G.items[id].bake).map(id => SV_MK.i(p.st, id, p)) }; },
   restaurant(p) {
@@ -254,7 +255,7 @@ Object.assign(FN, {
   svN(m) { if (!panel) return; const g = svGood(panel, panel.sv); panel.svn = clamp(m.n || (panel.svn || 1) + m.d, 1, g?.max || 1); svPopDraw(); },
   svV(m) { if (!panel) return; panel.svv = m.v; svPopDraw(); },
   svTab(m) { if (!panel) return; const s = $('#panelBody').parentElement, top = $('.svFront')?.offsetHeight || 0; panel[m.k] = m.v; const y = Math.min(s.scrollTop, top); refreshPanel(true); s.scrollTop = y; $('.svCa.on')?.scrollIntoView({ block: 'nearest', inline: 'center' }); },
-  svTalk(m) { const n = STAFF_AT[m.st]; closePanel(); if (n) n.guide ? guideTalk(n) : talkTo(n, m.st, 1); },   // 💬 tap the person at the top of a window: talk (stories, gifts, small talk)
+  svTalk(m) { const n = STAFF_AT[m.st]; if (n && somOff(n)) return toast(`${n.short}เข้านอนแล้ว เลือกของแล้วจ่ายเองได้เลย`, '🌙'); closePanel(); if (n) n.guide ? guideTalk(n) : talkTo(n, m.st, 1); },   // 💬 tap the person at the top of a window: talk (stories, gifts, small talk)
   svFind() { if (!panel) return; if (panel.svq === undefined) panel.svq = ''; else { delete panel.svq; $('#svQ')?.blur(); } refreshPanel(true); $('#svQ')?.focus(); },
   svInfo() { if (!panel) return; panel.svi = !panel.svi; refreshPanel(true); },
   svSell(m) { const v = G.shop.vehicles[m.v]; popup(`ขาย<b>${esc(v.name)}</b>คืนให้โชว์รูม?<br><small>ได้เงินคืน ${money(Math.round(v.price * .6))} (60% ของราคา)</small>`, [['💰 ขายคืน', 'warn', () => send({ t: 'act', st: panel?.st || 'dealer', a: 'sell', v: m.v })], ['ยังไม่ขาย', '', () => { }]]); },
@@ -387,5 +388,5 @@ const SV_SCENE = {
     g.drawImage(svKeep(S, 'bg', W, H, q => { svRoom(q, W, H, fl ? i : 'fl_wood', fl ? { c: '#efe3cb' } : G.shop.hwalls[i], T, y0); let ok = 1; for (const [n, x] of [['f_plant2', .84], ['f_floorlamp', .13]]) { const s = svSpr(n); if (!s) { ok = 0; continue; } const c = svCut(s, 2 * T / 48); q.drawImage(c, W * x - c.width / 4, y0 + 18 - c.height / 2, c.width / 2, c.height / 2); } return !!ok; }), 0, 0, W, H);
     svShade(g, W / 2, fy, T * .34); if (chImg) drawCharTo(g, svMe(), W / 2, fy, T * 1.7 / CH_REF, 'front', 0);
   },
-  b(g, S, t) { const { W, H, id } = S; if (TEXA) g.drawImage(svKeep(S, 'bg', W, H, q => svYard(q, W, H, 52, H * .66)), 0, 0, W, H); const T = 72, oc = ctx, ot = TS, x = W / 2 - 14, y = H - 20; svShade(g, x, y, T * .32); ctx = g; TS = T; try { if (chImg) drawCharTo(g, svMe(), x, y, T * 1.55 / CH_REF, 'front', 0); drawBalloon(id, x, y - T * 1.5, T * 1.5, 0, t); } finally { ctx = oc; TS = ot; } },
+  b(g, S, t) { const { W, H, id } = S; if (TEXA) g.drawImage(svKeep(S, 'bg', W, H, q => svYard(q, W, H, 52, H * .66)), 0, 0, W, H); const T = 72, oc = ctx, ot = TS, x = W / 2 - 14, y = H - 20; svShade(g, x, y, T * .32); ctx = g; TS = T; try { const o = { bl: 1, l: 0, bx: .35, y: .5 }; drawBalloon(id, x, y - T * 1.5, T * 1.5, 0, t, 0, o); if (chImg) hhChar(svMe(), o, x, y, T * 1.55 / CH_REF, 'front', 0, false); } finally { ctx = oc; TS = ot; } },
 };

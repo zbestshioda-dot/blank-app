@@ -118,10 +118,11 @@ const NH_C = full => [
   [TOUCH_UI ? 'ปุ่มใหญ่ ทำทุกอย่าง' : 'ปุ่ม E ทำทุกอย่าง', TOUCH_UI ? 'เดินเข้าใกล้แล้วกด: คุย เข้าร้าน ตกปลา' : 'เดินเข้าใกล้แล้วกด E: คุย เข้าร้าน ตกปลา'],
   ['หาเงินก้อนแรก', 'ตกปลา เอาไปขาย แล้วค่อยเลือกอาชีพ'],
   full ? ['หลงทาง', 'แตะแผนที่ เลือกร้าน ลูกศรพาไปเอง'] : ['ไม่รู้จะไปไหน', 'แตะป้ายบนจอ เดินไปให้เอง']];
+const NH_X = () => [['ไปทำงาน กลับบ้าน', 'แตะที่ตัวเราเอง หรือปุ่มบนแผนที่'], ['เลือกรถที่จะขี่', 'เปิดกระเป๋า แตะแท็บรถ'], ['วิ่ง', TOUCH_UI ? 'กดปุ่มใหญ่ค้างไว้' : 'กด Shift ค้างไว้']];   // three that hide well (knowhow.js tells them once in the game too)
 function nsHow(full) {
   NS.L = null;
-  const o = nsOpen('ns how', `${nsBack(5)}<div class="nhBox"><b class="nsName">วิธีเล่น</b><div class="nhTop">${dlgFace('pic:fah', null, 58)}<p>${esc(tr('จำแค่ 4 อย่าง ก็เล่นได้แล้วจ้า'))}</p></div>
-    <div class="nhGrid">${NH_C(full).map(([h, t], i) => `<div class="nhC"><canvas data-k="${i}"></canvas><b>${esc(tr(h))}</b><span>${tr(t).split(' ').map(w => `<i>${esc(w)}</i>`).join(' ')}</span></div>`).join('')}</div>
+  const o = nsOpen('ns how', `${nsBack(5)}<div class="nhBox"><b class="nsName">วิธีเล่น</b><div class="nhTop">${dlgFace('pic:fah', null, 58)}<p>${esc(tr(full ? '4 อย่างหลัก กับทางลัดอีก 3 อย่าง' : 'จำแค่ 4 อย่าง ก็เล่นได้แล้วจ้า'))}</p></div>
+    <div class="nhGrid">${NH_C(full).map(([h, t], i) => `<div class="nhC"><canvas data-k="${i}"></canvas><b>${esc(tr(h))}</b><span>${tr(t).split(' ').map(w => `<i>${esc(w)}</i>`).join(' ')}</span></div>`).join('')}${full ? `<div class="nhX">${NH_X().map(([h, t], i) => `<div class="nhC"><canvas data-k="${i + 4}"></canvas><p><b>${esc(tr(h))}</b><span>${esc(tr(t))}</span></p></div>`).join('')}</div>` : ''}</div>
     <div class="nhBtn">${full ? nsBtn('nhAgain', 'nhB', esc(tr('ดูฉากเปิดเรื่อง'))) : ''}${nsBtn('tutNext', 'nhB go', esc(tr(full ? 'เข้าใจแล้ว' : 'ไปจัตุรัสกันเลย!')))}</div></div>`, () => nsClose(() => nsWorld(full)), null);
   o.querySelector('#tutNext').onclick = () => { FX.play('click'); nsEnd(); };
   const again = o.querySelector('#nhAgain'); if (again) again.onclick = () => { FX.play('click'); nsPlay([...NS_A().map(s => ({ ...s, go: '' })), ...NS_B()], () => nsHow(true)); };
@@ -135,7 +136,7 @@ function nsWorld(full) {   // the town at last: where the thumb goes, and พี
 function nhPlay(o, full) {
   cancelAnimationFrame(NH.raf); const cs = [...o.querySelectorAll('canvas[data-k]')], K = Math.min(3, Math.max(1, devicePixelRatio || 1)), q = nsMe(); let at = 0, fit = 0;
   for (let i = 1; i < 5; i++) nhIm('h' + i, `assets/intro/h${i}.webp?v=${NS_V}`);
-  for (const [k, s] of Object.entries({ tap: 'nlt/act/tap', talk: 'nlt/act/talk', map: 'nlt/act/map', walk: 'nlt/act/walk', btn: 'ui/hk_big', tile: 'ui/hk_tile', job: 'hud/work', coin: 'hud/coin', fish: 'fish/tilapia' })) nhIm(k, `assets/${s}.webp?v=2`);
+  for (const [k, s] of Object.entries({ tap: 'nlt/act/tap', talk: 'nlt/act/talk', map: 'nlt/act/map', walk: 'nlt/act/walk', btn: 'ui/hk_big', tile: 'ui/hk_tile', job: 'hud/work', home: 'hud/home', bag: 'hud/bag', run: 'hud/run', coin: 'hud/coin', fish: 'fish/tilapia' })) nhIm(k, `assets/${s}.webp?v=2`);
   const loop = t => {
     if (!o.isConnected || !o.classList.contains('how')) return; NH.raf = requestAnimationFrame(loop); if (t - at < 30) return; at = t;
     if (t > fit) { fit = t + 700; for (const c of cs) { const w = Math.round(c.clientWidth * K); if (w && c.width !== w) { c.width = w; c.height = Math.round(w * 2 / 3); } } }   // (sharp at its real size, also after the phone is turned)
@@ -146,7 +147,7 @@ function nhPlay(o, full) {
 // one little window, 156 × 104: the town (a photo of the real one), you in it, and the finger that shows what to touch
 function nhDraw(k, g, t, q, full) {
   const I = NH.im, pic = (n, x, y, w, h = w) => { const im = I[n]; if (im?.naturalWidth) g.drawImage(im, x - w / 2, y - h / 2, w, h); }, sm = v => { v = Math.max(0, Math.min(1, v)); return v * v * (3 - 2 * v); };
-  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.fillStyle = '#b9a58a'; g.fillRect(0, 0, 156, 104); pic('h' + (k + 1), 78, 52, 156, 104);
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.fillStyle = '#b9a58a'; g.fillRect(0, 0, 156, 104); pic('h' + (k < 4 ? k + 1 : k === 5 ? 4 : 1), 78, 52, 156, 104);
   const man = (x, y, view, left, walk, who = q) => { if (!chImg) return; g.fillStyle = 'rgba(30,18,8,.28)'; g.beginPath(); g.ellipse(x, y - 1, 11, 3.6, 0, 0, 7); g.fill(); drawCharTo(g, who, x, y, 56 / CH_REF, view, walk ? Math.floor(t / 130) % 4 : 0, left); };
   const cap = (x, y, s, ch, on) => { g.fillStyle = '#3a2614'; g.beginPath(); g.roundRect?.(x - s / 2, y - s / 2, s, s + 2.5, 3.5); g.fill(); g.fillStyle = on ? '#f0b948' : '#fff4dc'; g.beginPath(); g.roundRect?.(x - s / 2 + 1.4, y - s / 2 + (on ? 2.6 : 1.2), s - 2.8, s - 2.8, 2.6); g.fill(); g.fillStyle = '#3a2614'; g.font = `700 ${s * .56}px Kodchasan,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(ch, x, y + (on ? 1.6 : .3)); };
   const pill = (x, y, txt, s = 11, bg = '#fff4dc', fg = '#3a2614') => { g.font = `700 ${s}px Kodchasan,'Noto Sans Thai',sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; const w = g.measureText(txt).width + 12; g.fillStyle = '#3a2614'; g.beginPath(); g.roundRect?.(x - w / 2 - 1.5, y - s * .8 - 1.5, w + 3, s * 1.6 + 3, 7); g.fill(); g.fillStyle = bg; g.beginPath(); g.roundRect?.(x - w / 2, y - s * .8, w, s * 1.6, 6); g.fill(); g.fillStyle = fg; g.fillText(txt, x, y + .5); };
@@ -165,6 +166,16 @@ function nhDraw(k, g, t, q, full) {
   } else if (k === 2) {   // fish → money → a job
     const p = Math.floor(t % 3900 / 1300); g.fillStyle = 'rgba(28,18,10,.18)'; g.fillRect(0, 0, 156, 104);
     [28, 78, 128].forEach((x, i) => { const on = p === i, s = on ? 45 : 38; if (i) { g.fillStyle = '#fff4dc'; g.strokeStyle = '#3a2614'; g.lineWidth = 2; g.beginPath(); g.moveTo(x - 29, 46); g.lineTo(x - 22, 52); g.lineTo(x - 29, 58); g.closePath(); g.stroke(); g.fill(); } pic('tile', x, 52, s); const f = NH.im.fish; if (!i && f?.naturalWidth) { const r = Math.min(s * .74 / f.naturalWidth, s * .6 / f.naturalHeight); g.drawImage(f, x - f.naturalWidth * r / 2, 52 - f.naturalHeight * r / 2, f.naturalWidth * r, f.naturalHeight * r); } else if (i === 1) pic('coin', x, 52, s * .64); else if (i) pic('job', x, 52, s * .7); });
+  } else if (k === 4) {   // touch yourself: the two trips
+    const p = t % 3600 / 1000, dn = p > .7 && p < 1 ? 1 : 0, up = p > 1.1; man(78, 90, 'front', false, false);
+    if (up) for (const [n, x] of [['job', 40], ['home', 116]]) { const s = 40 * Math.min(1, .5 + (p - 1.1) * 4), hot = p > 2 && n === 'job'; g.fillStyle = '#3a2614'; g.beginPath(); g.roundRect?.(x - s / 2 - 2, 36 - s / 2 - 2, s + 4, s + 4, 9); g.fill(); g.fillStyle = hot ? '#ffd45c' : '#fff4dc'; g.beginPath(); g.roundRect?.(x - s / 2, 36 - s / 2, s, s, 7); g.fill(); pic(n, x, 36, s * .74); }
+    if (p < 1.4) press(82, 66, dn); else if (p > 1.7 && p < 2.6) press(44, 42, p < 2);
+  } else if (k === 5) {   // the bag → the car tab → off you go
+    const p = t % 4000 / 1000, go = p > 1.7, x = 78 + (go ? sm((p - 2.1) / 1.5) * 110 : 0); if (!go) { man(50, 86, 'front', false, false); pic('bag', 116, 58, 46 - (p > .8 && p < 1.1 ? 4 : 0)); press(120, 64, p > .8 && p < 1.1); }
+    else { const q = svSpr('w_vespa_s'); if (q) { const c = svCut(q, 1), w = 66, h = w * c.height / c.width; g.drawImage(c, x - w / 2, 90 - h, w, h); } else pic('bag', x, 58, 44); }
+  } else if (k === 6) {   // hold the big button: you run
+    const x = (t / 9) % 200 - 22; g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 2; for (const [dy, l] of [[-34, 15], [-22, 21], [-10, 13]]) { g.beginPath(); g.moveTo(x - 17, 74 + dy); g.lineTo(x - 17 - l, 74 + dy); g.stroke(); } man(x, 76, 'side', false, true);
+    if (TOUCH_UI) { pic('btn', 126, 76, 38); pic('run', 126, 75, 24); press(128, 80, 1); } else cap(120, 84, 26, 'Shift'.slice(0, 1), 1);
   } else {   // touch the line on top (or the map): the arrow leads
     const p = t % 4200 / 1000, dn = p > .8 && p < 1.1 ? 1 : 0, go = p > 1.3, x = 48 + 66 * sm((p - 1.5) / 2);
     man(x, 80, go && p < 3.6 && p > 1.5 ? 'side' : 'front', false, p > 1.5 && p < 3.5);
