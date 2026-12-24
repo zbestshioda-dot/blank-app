@@ -61,6 +61,7 @@ const GR = require('./gear');   // 🛠️ equipment, upgrades, smelting, parts
 const CRIME = require('./crime');
 const EG = require('./eggs');
 const EER = require('./eerie');
+const SEAL = require('./seal');   // 🏅 the first-generation seal on the player page (client: public/founder.js)
 const BR = require('./breed');   // 🥚 pet breeding at ลุงทุ่ง's ranch office (client: public/breedview.js)
 const TR = require('./tour');   // 📔 สมุดเที่ยวเมือง: 24 stamps, gems for a full row, one hint a day (client: public/tour.js)
 const NX = require('./nextgoal');   // 🪧 three signs: a newcomer picks the next goal (client: public/nextgoal.js)
@@ -1395,7 +1396,7 @@ function onlineStats() {
 // 🧭 what players really do each day: every action counted (uses + how many different players), last 14 days, saved with the town.
 // a.lastDid = the last thing someone did, so the stats can show what quitters were doing just before they stopped coming.
 let useLog = {};   // dayNum -> { key: [uses, [logins]] }
-const USE_SKIP = new Set(['act', 'p', 'ping', 'look', 'info', 'fbinfo', 'mailread', 'mailget', 'ledger', 'achsync', 'lbnseen', 'afk', 'hc', 'pushsub', 'storylog', 'stockhist', 'refcode', 'lkv', 'homes', 'show', 'frecs', 'god', 'nbev', 'run', 'cal', 'glink', 'login', 'xtra', 'ev7', 'nb.pwa', 'unstick', 'exit', 'enter', 'pic']);
+const USE_SKIP = new Set(['act', 'p', 'ping', 'look', 'info', 'sealsee', 'fbinfo', 'mailread', 'mailget', 'ledger', 'achsync', 'lbnseen', 'afk', 'hc', 'pushsub', 'storylog', 'stockhist', 'refcode', 'lkv', 'homes', 'show', 'frecs', 'god', 'nbev', 'run', 'cal', 'glink', 'login', 'xtra', 'ev7', 'nb.pwa', 'unstick', 'exit', 'enter', 'pic']);
 const stKey = st => { if (st.type === 'exit') return null; const sl = String(st.label || st.type).replace(/\s*#?\d+$/, ''); return st.type === 'door' ? '🚪 เข้า' + sl : `${st.icon || '📍'} ${sl}`; };
 function useMark(a, m) {
   if (!a.login || isAdmin(a) || typeof m.t !== 'string') return;
@@ -1451,6 +1452,7 @@ function adminStats() {
   S.payers = payDays.map(x => x.size);
   // 🌱 where newcomers stop: players who joined in the last 30 days, how many finished each starter step; and who never came back
   { const C = [...accounts.values()].filter(x => x.login && x.login !== '__meta' && !isAdmin(x) && dayNum(x.created || 0) >= d0 && dayNum(x.created || 0) <= today - 1);
+    { const Z = [...accounts.values()].filter(sealWho); S.seal = { n: Z.filter(x => x.seal?.t).length, gold: Z.filter(x => x.seal?.t && x.seal.no <= SEAL.GOLD).length, near: Z.filter(x => SEAL.left(x, now())).length }; }
     S.once = C.filter(x => (x.seen?.length || 1) <= 1).length; S.allN = C.length; const Cn = C.filter(x => x.nb); S.nbN = Cn.length; S.nbStep = NB.map((st, i) => Cn.filter(x => (x.nb.p?.[i] || 0) >= st.n).length); S.nbDone = Cn.filter(x => x.nb.done).length; S.nbName = NB.map(st => st.text); }   // only players who got the starter path (added 22/11)
   // 🧭 which systems players actually use: everyone who played in the last 7 days
   { const W = [...accounts.values()].filter(x => x.login && x.login !== '__meta' && !isAdmin(x) && (x.seen || []).some(d => d >= today - 6));
@@ -3051,6 +3053,7 @@ function nxOpen(a, i) {   // 🎁 the box of five goals: one of the three gifts
   markMe(a);
 }
 // 🥚 pet breeding (rules: server/breed.js): both pets at the full bond level, standing at ลุงทุ่ง's office; the egg is laid there and fetched there
+let sealN = 0;   // 🏅 the last town number given out (saved with the town: a deleted account never gives its number back)
 let brdFirst = {};   // who found each secret mix first (login, saved with the town)
 const brdBook = () => BR.book(D.PETS, Object.fromEntries(Object.entries(brdFirst).map(([k, l]) => [k, accounts.get(l)?.name || ''])));
 const brdHere = a => [ST.ranch, ST.staff_rancher].some(s => s && areaId(a) === s.area && dist(a, s) <= BR.NEAR);
@@ -3328,7 +3331,7 @@ const worth = a => WORTH.worth(a, D, { stocks: stockValue(a), held: BD.held(a) }
 // ------------------------------------------------------------------ persistence
 const PET_LEASH = 800;
 const SAVE_KEYS = ['rf', 'brd', 'tour', 'nx', 'fxp', 'gc', 'wgs', 'wgo', 'ut', 'freeD', 'monkAt', 'monkFull', 'tid', 'ob', 'hoe', 'fseed', 'ftk', 'bb', 'aucS', 'aucD', 'sbC', 'sbT', 'plk', 'plkd', 'kord', 'kst', 'cfKing', 'alb', 'albDone', 'phd', 'pph', 'phst', 'phKing', 'avp', 'cul', 'sh', 'tg', 'lastOn', 'paidM', 'freeRn', 'rnCard', 'alms', 'dogNext', 'thiefNext', 'icuNext', 'box', 'salD', 'rkOk', 'misFan', 'arcEp', 'gup', 'gfree', 'gall', 'down1129', 'admEggs', 'admRm', 'kpick', 'lastDid', 'ranch', 'gymPass', 'eB', 'eBd', 'gymT', 'n3', 'ghostGot', 'bus99', 'condo', 'nmBag', 'pushBack', 'npcLove', 'nanFix', 'nanGem', 'devs', 'ips', 'ban', 'susL', 'docLog', 'mis', 'case', 'misNext', 'detNext', 'cases', 'docjob', 'dogq', 'ev7', 'lk', 'paidG', 'vipT', 'tpass', 'tpassP', 'tpassN', 'stBuy', 'offT', 'offN', 'paidN', 'paidThb', 'vipGot', 'remind', 'ledger', 'ledBal', 'lastOff', 'hfl', 'hwl', 'hdeco', 'koDay', 'luxT', 'useDay', 'tax', 'fuelDay', 'fuelDue', 'lotto', 'lottoRes', 'jgDay', 'santa', 'rcode', 'refBy', 'refN', 'refPend', 'refPaid', 'actMin', 'pnames', 'leash', 'leashOn', 'gang', 'gpd', 'mpd', 'idd', 'v', 'login', 'name', 'salt', 'hash', 'avatar', 'money', 'energy', 'hunger', 'health', 'career', 'licenses', 'xp', 'inv', 'x', 'y', 'earned',
-  'created', 'prayDay', 'prayDays', 'folk', 'ms', 'endings', 'playMin', 'projUse', 'gsw', 'festGot', 'quests', 'qStreak', 'lastLogin', 'loginStreak', 'loginDays', 'wquests', 'keep', 'homeBook', 'passport', 'lifeGoal', 'achGot', 'tools', 'vehicles', 'ride', 'gems', 'house', 'furniture', 'hlv', 'fpos', 'yz', 'ycrops', 'yfree', 'wst', 'msat', 'stocks', 'bank', 'bankT', 'loan', 'dz', 'awake', 'listings',
+  'created', 'prayDay', 'prayDays', 'folk', 'ms', 'endings', 'playMin', 'projUse', 'gsw', 'festGot', 'quests', 'qStreak', 'lastLogin', 'loginStreak', 'loginDays', 'seal', 'wquests', 'keep', 'homeBook', 'passport', 'lifeGoal', 'achGot', 'tools', 'vehicles', 'ride', 'gems', 'house', 'furniture', 'hlv', 'fpos', 'yz', 'ycrops', 'yfree', 'wst', 'msat', 'stocks', 'bank', 'bankT', 'loan', 'dz', 'awake', 'listings',
   'phone', 'contacts', 'stats', 'ach', 'title', 'jobChanges', 'enrolled', 'classes', 'office', 'garden', 'rent', 'houseSale', 'houseRent', 'down', 'happy', 'bills', 'billMonth', 'usage', 'utilOff', 'wanted', 'crimes', 'craving', 'gender', 'look', 'wardrobe',
   'balloons', 'balloon', 'auras', 'aura', 'stallTheme', 'stallThemes', 'hwD', 'hwN', 'hdD', 'hdL', 'eggs', 'mlN', 'blk', 'pwa', 'apology1204', 'fortune', 'god', 'rod', 'rods', 'rodEq', 'fairGD', 'hqgd', 'fairGN', 'yfreeEver', 'hideJob', 'hideSp', 'outfit', 'ofg', 'outfits', 'licExp', 'uniX', 'uniOk', 'phoneAsk', 'school', 'pic', 'spic', 'umbc', 'crook', 'redeem', 'rbin', 'loot', 'mail', 'fishdex', 'fcol', 'merit', 'lbn', 'lbnSeen', 'aq', 'seen', 'push', 'pushDay', 'nb', 'nbw', 'cz', 'tix', 'pyd', 'pydSet', 'card', 'pets', 'pet', 'show', 'frames', 'frame', 'egg', 'tome', 'tomeC', 'tomeMail', 'moments', 'riderBike', 'policeCar', 'gsub', 'pinLock', 'pinBad', 'gmail', 'stok', 'hown', 'bless', 'almsDay', 'adDay', 'adN',
   // 💞 marriage, 🗝️ the treasure cave, 🏡 home likes, 🎣 fish records, weekly titles, work caps, 🍸 how drunk (these were never saved: lost on every restart)
@@ -3341,7 +3344,7 @@ async function load() {
   vapidKeys = PUSH.init(meta?.vapid); if (!meta?.vapid && vapidKeys) gdirty();   // 🔔 push keys live with the town data (they must survive deploys)
   if (Array.isArray(meta?.onLog)) onLog = meta.onLog; if (meta?.useLog) useLog = meta.useLog; if (meta?.rsUndo) rsUndo = meta.rsUndo;
   if (Array.isArray(meta?.plazaStatues?.top)) plazaStatues = meta.plazaStatues;
-  if (meta?.xmasPush) xmasPush = meta.xmasPush; if (meta?.gachaOn) gachaOn = 1; if (meta?.brdFirst) brdFirst = meta.brdFirst;
+  if (meta?.xmasPush) xmasPush = meta.xmasPush; if (meta?.gachaOn) gachaOn = 1; if (meta?.brdFirst) brdFirst = meta.brdFirst; sealN = +meta?.sealN || 0;
   clockSw = meta?.clockSw || D.clockSwitchAt(now()); D.setClockSwitch(clockSw); if (!meta?.clockSw) gdirty();   // 🌙 the 42-minute day starts at this dawn (kept forever)
   const gap = meta?.savedAt ? Math.max(0, now() - meta.savedAt) : 0;   // how long the server was down (deploy): police cases get that time back
   for (const r of rows) if (r && r.name) { const a = hydrate(r); if (a.dogq?.until) a.dogq.until += gap;
@@ -3375,6 +3378,7 @@ async function load() {
   if (hqMoved.length || hqBack.length) { gdirty(); hqMoved = []; hqBack = []; }
   loaded = true; console.log(`loaded ${accounts.size} players`);
   for (const a of accounts.values()) santaGift(a);
+  sealTown();
 }
 function newPhone() { let p; do p = String(rint(100000, 999999)); while (byPhone.has(p)); return p; }
 function hydrate(r) {
@@ -3453,7 +3457,7 @@ function hydrate(r) {
 let saving = false;
 const recOf = a => Object.fromEntries(SAVE_KEYS.map(k => [k, a[k]]));
 function metaRec() {
-  return { login: '__meta', savedAt: now(), clockSw, gachaOn, brdFirst, rsUndo, vapid: vapidKeys, onLog, useLog, xmasPush, bugs, mods, botCap, ann: announceText, gangs: [...gangs.values()], gangsGone, dst, mayor, elect, ghosts, richWk, plazaStatues, ideas, ideaSeq, reviews, gameReviews, lotto, znDone, riftLastKey, wwDone, payOrders, paidSlips, fishRecs, fc, fcDay, tomeFirst, tomeAnn, eggCounts, auc, proj, coop, paperLogs, paperWho, paperAds, spon, nm, econLog };
+  return { login: '__meta', savedAt: now(), clockSw, gachaOn, brdFirst, sealN, rsUndo, vapid: vapidKeys, onLog, useLog, xmasPush, bugs, mods, botCap, ann: announceText, gangs: [...gangs.values()], gangsGone, dst, mayor, elect, ghosts, richWk, plazaStatues, ideas, ideaSeq, reviews, gameReviews, lotto, znDone, riftLastKey, wwDone, payOrders, paidSlips, fishRecs, fc, fcDay, tomeFirst, tomeAnn, eggCounts, auc, proj, coop, paperLogs, paperWho, paperAds, spon, nm, econLog };
 }
 let loaded = false;   // nothing is ever saved until the players were read in (a failed boot must never write an empty town)
 async function save(force) {
@@ -4525,6 +4529,17 @@ function momentsTick() {
   }
 }
 setInterval(() => { try { momentsTick(); } catch (e) { console.error('momentsTick', e); } }, 60e3).unref?.();
+// 🏅 a number for whoever has none, the seal on the third day (the page tells it once in one line, the stamping waits on the player page)
+const sealWho = a => a.login && a.login !== '__meta' && !isAdmin(a);
+function sealTown() {   // at start: everyone who was here before the seal existed
+  const L = [...accounts.values()].filter(sealWho), was = new Map(L.map(a => [a, (a.seal?.no || 0) * 2 + (a.seal?.t ? 1 : 0)]));
+  sealN = SEAL.number(L, sealN); for (const a of L) { SEAL.give(a, now()); if ((a.seal?.no || 0) * 2 + (a.seal?.t ? 1 : 0) !== was.get(a)) { a.sd = true; gdirty(); } }
+}
+function sealLogin(a) {
+  if (!sealWho(a)) return;
+  const n = SEAL.number([a], sealN); if (n !== sealN) { sealN = n; a.sd = true; gdirty(); }
+  if (SEAL.give(a, now())) a.sd = dirty = true;
+}
 function tomeMail(a) {
   if (a.tomeMail || (a.tome || []).length || !a.created || now() - a.created < 3 * 864e5) return;
   a.tomeMail = 1; setTimeout(() => sysMail(a, '✉️ (ลายมือเอียงๆ หมึกสีแดง)\n"ดวงตาที่ไม่เคยหลับ รอคุณอยู่ที่ประตูหอสมุด\nมันลืมตาเฉพาะตอนที่ทั้งเมืองหลับ\nอย่าบอกใครว่าได้จดหมายนี้"', null, '❔ ไม่ทราบผู้ส่ง'), 8000);
@@ -5997,7 +6012,7 @@ function jobGame(a, m) {
 function infoOf(a, o) {   // someone's public profile card, as seen by a
   const sh = showOf(o), ach = (sh.ach.length ? sh.ach : o.ach || []).map(id => D.ACHIEVEMENTS.find(x => x.id === id)).filter(x => x && !x.nt).sort((x, y) => y.r - x.r).slice(0, 3);
   return { t: 'info', id: o.id, name: o.name, pic: o.pic || '', avp: o.avp || '', fr: frameOf(o), c: o.career, lv: lvl(o), title: titleOf(o), tr: titleRar(o), adm: isAdmin(o) ? 1 : 0,
-        ach: ach.map(x => [x.title, x.r]), worth: Math.round(worth(o)), days: Math.max(1, Math.ceil((now() - (o.created || now())) / 86400e3)), fishLv: fishLv(o), gear: Object.keys(GR.TYPES).map(t => [t, GR.best(o, t)]).filter(([t, lv]) => lv && (!GR.TYPES[t].career || t === o.career)),
+        ach: ach.map(x => [x.title, x.r]), worth: Math.round(worth(o)), days: Math.max(1, Math.ceil((now() - (o.created || now())) / 86400e3)), seal: SEAL.view(o, isAdmin(o)), fishLv: fishLv(o), gear: Object.keys(GR.TYPES).map(t => [t, GR.best(o, t)]).filter(([t, lv]) => lv && (!GR.TYPES[t].career || t === o.career)),
         sh: { of: sh.of, pet: sh.pet, car: sh.car, bg: sh.bg, spic: o.spic || '', g: o.gender, lk: o.look || {} }, home: o.hown ? 1 : 0, hslot: o.hown && o.house >= 0 ? 1 : 0, degree: (o.licenses || []).includes('degree') ? 1 : 0, phone: (a.contacts || []).some(c => c.n === o.name) ? o.phone : '', plk: o.plk || 0, plkT: PLIKE.likedToday(a, o, dayKey()) ? 1 : 0 };
 }
 function request(a, m, far = false) {   // far: a phone request from the lifebook feed (no need to stand close)
@@ -7613,7 +7628,7 @@ function meView(a) {
     pose: a.pose, down: a.down, cast: a.cast ? { state: a.cast.state, x: a.cast.x, y: a.cast.y, fight: a.cast.state === 'fight' ? a.cast.fight : null } : null, enrolled: a.enrolled, classes: a.classes || 0,
     office: a.office ? { n: a.office.n || 0, strikes: a.office.strikes, day: a.office.day, late: a.office.late, hours: +(a.office.hours || 0).toFixed(2), closed: a.office.closed } : null,
     gender: a.gender, look: a.look, wardrobe: a.wardrobe, admin: isAdmin(a), mod: isMod(a) ? 1 : 0, god: isAdmin(a) ? (a.god || {}) : null,
-    brd: BR.view(a), tour: tourSee(a), plk: a.plk || 0, ofg: a.ofg || '', bb: BB.view(a, dayKey()), bbLeft: 864e5 - (now() + 7 * 3600e3) % 864e5, fseed: FARM.freeLeft(a), alb: a.alb || {}, pph: a.pph || [], phKing: phKing(a) ? 1 : 0, run: !!a.run, hideSp: !!a.hideSp, married: !!a.spouse, spouseNear: spouseNear(a), rod: a.rod || 0, fishLv: fishLv(a), frec: a.fishRec || {}, fcol: a.fcol || [], rf: a.rf || null, lbc: a.lbc || {}, merit: a.merit || 0, aq: a.aq || [], aqSlots: aqSlots(a), pushN: (a.push || []).length, card: cardOn(a) ? { until: a.card.until, got: a.card.last === dayKey() ? 1 : 0 } : null, tp: !passOn() ? 0 : passTier(a) * (passPrem(a) ? 2 : 1) - passOf(a).f.length - (passPrem(a) ? passOf(a).g.length : 0), czNet: a.cz?.d === dayKey() ? a.cz.net : 0, dk: Math.round(drunkLv(a)), bar: inBar(a) ? barView() : null, tix: a.tix || 0, pyd: a.pyd || [], tg: TGD.view(a), ob: OB.view(a), nx: NX.view(a, dayKey(), nxAt), nb: a.nb ? NBM.view(a, dayKey(), dayKeyAt(a.nb.t0)) : null, lbn: a.lbn || [], lbnSeen: a.lbnSeen || 0, fishXp: a.xp?.fisher || 0, hideJob: !!a.hideJob, outfit: a.outfit || '', pets: a.pets || [], pet: a.pet || '', show: showOf(a), pnames: a.pnames || {}, leash: a.leash ? 1 : 0, leashOn: a.leashOn ? 1 : 0, leashPrice: PET_LEASH, frames: a.frames || [], frame: frameOf(a), rods: a.rods || [], rodEq: rodOf(a) ? (a.rods.includes(a.rodEq) ? a.rodEq : a.rods[0]) : '', outfits: a.outfits || [], fishdex: a.fishdex || {}, wearing: outfitOf(a),
+    brd: BR.view(a), seal: SEAL.mine(a, now(), isAdmin(a)), tour: tourSee(a), plk: a.plk || 0, ofg: a.ofg || '', bb: BB.view(a, dayKey()), bbLeft: 864e5 - (now() + 7 * 3600e3) % 864e5, fseed: FARM.freeLeft(a), alb: a.alb || {}, pph: a.pph || [], phKing: phKing(a) ? 1 : 0, run: !!a.run, hideSp: !!a.hideSp, married: !!a.spouse, spouseNear: spouseNear(a), rod: a.rod || 0, fishLv: fishLv(a), frec: a.fishRec || {}, fcol: a.fcol || [], rf: a.rf || null, lbc: a.lbc || {}, merit: a.merit || 0, aq: a.aq || [], aqSlots: aqSlots(a), pushN: (a.push || []).length, card: cardOn(a) ? { until: a.card.until, got: a.card.last === dayKey() ? 1 : 0 } : null, tp: !passOn() ? 0 : passTier(a) * (passPrem(a) ? 2 : 1) - passOf(a).f.length - (passPrem(a) ? passOf(a).g.length : 0), czNet: a.cz?.d === dayKey() ? a.cz.net : 0, dk: Math.round(drunkLv(a)), bar: inBar(a) ? barView() : null, tix: a.tix || 0, pyd: a.pyd || [], tg: TGD.view(a), ob: OB.view(a), nx: NX.view(a, dayKey(), nxAt), nb: a.nb ? NBM.view(a, dayKey(), dayKeyAt(a.nb.t0)) : null, lbn: a.lbn || [], lbnSeen: a.lbnSeen || 0, fishXp: a.xp?.fisher || 0, hideJob: !!a.hideJob, outfit: a.outfit || '', pets: a.pets || [], pet: a.pet || '', show: showOf(a), pnames: a.pnames || {}, leash: a.leash ? 1 : 0, leashOn: a.leashOn ? 1 : 0, leashPrice: PET_LEASH, frames: a.frames || [], frame: frameOf(a), rods: a.rods || [], rodEq: rodOf(a) ? (a.rods.includes(a.rodEq) ? a.rodEq : a.rods[0]) : '', outfits: a.outfits || [], fishdex: a.fishdex || {}, wearing: outfitOf(a),
     created: a.created || 0, licExp: a.licExp || {}, desk: a.desk ?? -1, study: a.school ? +(a.school.p || 0).toFixed(3) : 0,
     mis: misView(a), misNext: a.misNext || 0, rival: a.rival ? { x: a.rival.x, y: a.rival.y, name: a.rival.name, until: a.rival.until, lv: a.rival.lv } : null, rb: a.rb ? 1 : 0,
     aucS: a.aucS === dayKey() ? 1 : 0, aucP: WAUC.todayProfit(a, dayKey()), aucCap: WAUC.DAY_CAP, auc: a.auc ? { stage: a.auc.stage, name: a.auc.name, icon: a.auc.icon, items: a.auc.items, cond: a.auc.cond, lo: a.auc.lo, hi: a.auc.hi, safe: WAUC.safe(a.auc.lo, a.auc.hi), until: a.auc.until, my: a.auc.my, bots: [...a.auc.bots.map(b => ({ name: b.name, style: b.style, sent: !!b.sent })), ...(hallOf(a.auc) ? [...aucHall.ppl].filter(n => n !== a.name).map(n => ({ name: n, style: '👤 ผู้เล่นจริง', sent: !!aucHall.bids[n], pl: 1 })) : [])], secret: a.auc.secret || 0, pend: a.auc.pend || 0, paid: a.auc.paid || 0, took: a.auc.took || 0, real: a.auc.stage === 'done' ? a.auc.real : null, result: a.auc.result || null, win: a.auc.win || null, net: a.auc.net ?? null } : null, aucNext: a.aucNext || 0,
@@ -7804,7 +7819,7 @@ function login(ws, m, pre, gNew) {
     const back = RF.gardenBack(a.garden); a.garden = null; a.money += back; a.sd = true;   // save-ok: paid back in full
     setTimeout(() => a.ws === ws && toast(a, `ไร่ชานเมืองปิดแล้ว คืนค่าสวนของคุณเต็มจำนวน ${money(back)} 💰`, '🌾'), 6000);
   }
-  const daily = dailyLogin(a); ev7Mark(a); pinWarn(a, ws); tomeMail(a); momentsMail(a);
+  const daily = dailyLogin(a); sealLogin(a); ev7Mark(a); pinWarn(a, ws); tomeMail(a); momentsMail(a);
   const _offMin = a.lastOff ? Math.floor((now() - a.lastOff) / 60000) : 0;
   const _offEarn = (a.led || []).reduce((s, r) => s + (r[1] > 0 ? r[1] : 0), 0);
   const _ripe = Object.values(a.ycrops || {}).filter(c => Array.isArray(c) && c[1] > 0 && now() >= c[1]).length;
@@ -9280,6 +9295,7 @@ function onMessage0(ws, raw) {
       } else return;
       a.sd = true; markMe(a); return;
     }
+    case 'sealsee': { const v = m.told ? 1 : 2; if (SEAL.view(a, isAdmin(a)) && (a.seal?.v || 0) < v) { a.seal = { ...a.seal, v }; markMe(a); } return; }   // 🏅 1 = read the line, 2 = watched the hand stamp come down
     case 'plike': {                         // ❤️ a heart on someone's profile
       if (!cd(a, 'plike', 1500, true)) return;
       const o = playerById(m.id); if (!o || o.npc) return;

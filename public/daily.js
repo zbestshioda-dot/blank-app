@@ -537,7 +537,7 @@ function asExtra(S) {
     <div class="sub">เฉพาะบัญชีใหม่หลังเริ่มแยกยอดขายปลาจากสินค้าอื่น ย้อนหลัง 30 วัน รอครบ 10 นาที นับขั้นที่ไปได้ไกลที่สุดคนละหนึ่งครั้ง</div>
     ${ten.n ? stages.map((label, i) => bar(label, ten.counts[i], ten.n, '#65b4da')).join('') +
     `<div class="sub">เคยแตะก่อนปลากินเบ็ด ${ten.early} คน (นับซ้ำกับขั้นด้านบนได้)</div>` : ''}` : '';
-  return `${fishing}<div class="secT">🌱 ผู้เล่นใหม่ติดอยู่ตรงไหน (คนที่ได้ภารกิจมือใหม่: ${S.nbN} คน)</div><div class="sub">แต่ละข้อทำข้ามลำดับได้ · สมัครใน 30 วันทั้งหมด ${S.allN ?? S.nbN} คน พบการเล่นวันเดียว <b>${S.once}</b> คน (${(S.allN ?? S.nbN) ? Math.round(S.once / (S.allN ?? S.nbN) * 100) : 0}%)</div>${nb}
+  return `${fishing}${S.seal ? `<div class="secT">🏅 ตราผู้เล่นรุ่นแรก</div><div class="sub">ได้แล้ว <b>${S.seal.n}</b> คน (ทอง ${S.seal.gold}) · ยังทันได้ก่อนสิ้นปี ${S.seal.near} คน</div>` : ''}<div class="secT">🌱 ผู้เล่นใหม่ติดอยู่ตรงไหน (คนที่ได้ภารกิจมือใหม่: ${S.nbN} คน)</div><div class="sub">แต่ละข้อทำข้ามลำดับได้ · สมัครใน 30 วันทั้งหมด ${S.allN ?? S.nbN} คน พบการเล่นวันเดียว <b>${S.once}</b> คน (${(S.allN ?? S.nbN) ? Math.round(S.once / (S.allN ?? S.nbN) * 100) : 0}%)</div>${nb}
     ${S.ftue?.n ? `<div class="secT">🧭 มือใหม่รุ่นใหม่ (v2) ทีละขั้น: ${S.ftue.n} คน</div><div class="sub">กลับมาวันที่ 2 ขึ้นไป <b>${S.ftue.back}</b> คน (${Math.round(S.ftue.back / S.ftue.n * 100)}%)</div>${S.ftue.rows.map(([l, n]) => bar(l, n, S.ftue.n, '#9b86e0')).join('')}` : ''}
     ${S.next?.n ? asNext(S.next, bar) : ''}${S.tour?.n ? asTour(S.tour, bar) : ''}
     <div class="secT">🧭 ระบบไหนมีคนใช้ (คนที่เล่นใน 7 วัน: ${S.wN} คน)</div>${ft}
@@ -741,10 +741,10 @@ function drawShow(c) {
   if (d.no) return;   // only the scene (its button in ✏️ แก้ไขหน้าโชว์)
   if (!chImg || (cs && (!atlas || !atlasImg)) || (d.pet && (!PET_AT || !petGet()))) return setTimeout(() => drawShow(c), 300);
   const sp = cs && atlas.sprites[cs];
-  if (sp) { const k = Math.min(W * .78 / sp[2], H * .62 / sp[3]); g.imageSmoothingEnabled = k < 1; g.drawImage(atlasImg, sp[0], sp[1], sp[2], sp[3], (W - sp[2] * k) / 2 - (d.pet ? 10 : 0), H - 8 - sp[3] * k, sp[2] * k, sp[3] * k); }
+  if (sp) { const k = Math.min(W * .78 / sp[2], H * .62 / sp[3]); g.imageSmoothingEnabled = k < 1; g.drawImage(atlasImg, sp[0], sp[1], sp[2], sp[3], (W - sp[2] * k) / 2 - (d.pet ? 10 : 0) - (d.sl ? W * .04 : 0), H - 8 - sp[3] * k, sp[2] * k, sp[3] * k); }
   const meta = d.pet && PET_AT.pets[d.pet];
-  if (meta) { const C = PET_AT.cell, [bx, by, bw, bh] = petBox(meta.row), k = Math.min(H * .34 / bh, W * .2 / bw); g.imageSmoothingEnabled = true; petDraw(g, bx, meta.row * C + by, bw, bh, W * .74 - bw * k / 2, H - 6 - bh * k, bw * k, bh * k); }
-  const x0 = sp || meta ? W * .42 : W / 2;
+  if (meta) { const C = PET_AT.cell, [bx, by, bw, bh] = petBox(meta.row), k = Math.min(H * .34 / bh, W * .2 / bw); g.imageSmoothingEnabled = true; petDraw(g, bx, meta.row * C + by, bw, bh, W * (d.sl ? .65 : .74) - bw * k / 2, H - 6 - bh * k, bw * k, bh * k); }
+  const x0 = sp || meta ? W * (d.sl ? .39 : .42) : W / 2;   // (sl: the first players' seal hangs at the top right: everyone a step to the left)
   if (d.wg) { if (!wingsReady()) return setTimeout(() => drawShow(c), 300); const oc = ctx, ot = TS; ctx = g; TS = H * .5; try { const w = wingAt({ id: 0 }, x0, H - 6, H * .78, 'front', 'down', true, 210); g.imageSmoothingEnabled = false; wingGlow({ id: 0 }, w, 900); drawWings({ id: 0 }, w, 1500); } finally { ctx = oc; TS = ot; } }   // 🕊️
   drawCharTo(g, { g: d.g, lk: d.lk || {}, of: d.of || '' }, x0, H - 6, H * .78 / CH_REF, 'front', 0);
 }

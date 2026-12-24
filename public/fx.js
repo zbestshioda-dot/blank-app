@@ -257,6 +257,7 @@ window.FX = (() => {
       else if (k === 'roar') { tone(200 * r, 0.3, { type: 'triangle', vol: .08 * v, slide: 120 }); tone(900 * r, 0.12, { vol: .05 * v, slide: 1500, at: 0.05 }); }
       else tone(900 * r, 0.1, { vol: .08 * v, slide: 1300 });
     },
+    stamp() { noise(.1, { filter: 'lowpass', freq: 520, vol: .3 }); tone(120, .17, { slide: 60, vol: .26 }); kal(K(5), .2, .46, .34); kal(K(7), .31, .5, .36); },   // 🏅 a hand stamp on wax, then two soft notes
     chop() { noise(.045, { freq: 1250, q: 1.4, vol: .08 }); tone(294, .09, { type: 'triangle', vol: .055, slide: 185 }); },
     reel(ten = .3) { noise(0.025, { freq: 3200 + ten * 1500, q: 4, vol: 0.05 }); },
     creak(ten = .8) { tone(180 + ten * 120, 0.18, { type: 'sawtooth', vol: 0.025, slide: 150 + ten * 60, attack: .03 }); },

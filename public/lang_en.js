@@ -20531,5 +20531,20 @@ Object.assign(window.LT_EN, { "ตั้งฐานตรงนี้": "Build 
 "แมวมังกร":"Dragon Cat",
 "ปอมคอร์น":"Pomcorn",
 "ไลเกอร์":"Liger",
-"ทานูลา":"Tanukoala"
+"ทานูลา":"Tanukoala",
+"🏅 ตราผู้เล่นรุ่นแรก":"🏅 First players' seal",
+"ผู้สร้างเมือง":"Town maker",
+"รุ่นแรก":"Founder",
+"ตราผู้เล่นรุ่นแรก":"First players' seal",
+"ผู้เล่นรุ่นแรก":"One of the first players",
+"ตรานี้มีเฉพาะคนที่สร้างเมืองนี้ขึ้นมา":"Only the people who made this town have this seal",
+"ตราทองมีแค่ 100 คนแรกของเมือง":"Gold is only for the town's first 100 people",
+"ให้เฉพาะคนที่มาก่อนปีใหม่ 2570 และเข้าเกมครบ 3 วัน หลังจากนั้นไม่มีแจกอีก":"Only for people who came before New Year 2027 and played on 3 days. It is never given again after that",
+"คน (ทอง {}) · ยังทันได้ก่อนสิ้นปี {} คน":"players ({0} gold) · {1} more can still get it this year",
+"อีก {} วัน ได้ตราผู้เล่นรุ่นแรก":"{0} more day(s) for the first players' seal",
+"เข้าเกมให้ครบก่อนสิ้นปี · คุณคือคนที่ {} ของเมือง":"Come in before the year ends · You are person no. {0} in town",
+"เข้าเมืองมาเป็นคนที่ {}":"came to town as person no. {0}",
+"🏡 อยู่มาแล้ว {} วัน":"🏡 Here for {0} days",
+"คุณได้ตราผู้เล่นรุ่นแรก":"You have a first players' seal",
+"ดูตรา":"See it"
 });
