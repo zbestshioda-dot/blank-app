@@ -30,3 +30,11 @@ ok(!D.PROPS.some(p => /^(foodtruck|icecream|cartstall|b_cafe2_f)$/.test(p.s) && 
 { const n = D.NB_SPAWN, g = D.STATIONS.find(s => s.id === 'guide'), j = D.STATIONS.find(s => s.id === 'staff_beggar'), d = Math.hypot(n.x - g.x, n.y - g.y);   // 🐣 user 22 Dec: newcomers start on the square
   ok(!D.blocked(n.x, n.y) && near(n.x, n.y, .8) && D.TILES[n.y | 0][n.x | 0] === 'k' && d > g.r && d < 4 && near(j.x, j.y, 1.2), 'newcomers start on the paving of the square, พี่ฟ้า beside them, and can walk to ลุงจุก');
   ok(!D.blocked(D.LAKE_EDGE.x, D.LAKE_EDGE.y) && near(D.LAKE_EDGE.x, D.LAKE_EDGE.y, .8), "the lake's edge (out of the haunted house) is free"); }
+// 🏗️ what the town built together (saved as finished) must have free ground in every plan: the temple once stood on the memorial
+for (const [id, p] of Object.entries(D.PROJ_PLACE)) {
+  for (const [x0, y0, x1, y1] of p.solid || []) for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) assert.ok(!D.blocked(x + .5, y + .5, .1), `${id}: something stands on its place (${x},${y})`);
+  if (p.solid) assert.ok(near(p.cx, p.by, 2), id + ' can be walked to');   // (the bridge is reached from the piers)
+}
+ok(true, 'the four town projects stand on free ground');
+{ const m = /const BUS99 = \{ x: ([\d.]+), y: ([\d.]+)/.exec(require('fs').readFileSync(__dirname + '/index.js', 'utf8')), s = D.STATIONS.find(q => q.id === 'bus_temple');
+  ok(Math.hypot(m[1] - s.x, m[2] - s.y) < 3.5 && near(+m[1], +m[2], 1), "bus 99 stops at the temple's bus stop"); }

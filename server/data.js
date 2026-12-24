@@ -2077,7 +2077,7 @@ PROPS.push({ s: 'o_noticeboard', x: 52.5, y: 38.6 });   // the box stands by a n
 // where each finished project stands: cx / by = bottom centre in tiles, w = width in tiles; solid = its base,
 // walk = water that becomes a walkway (the bridge links the two fishing piers)
 const PROJ_PLACE = {
-  memorial: { cx: 56, by: 65.3, w: 4.5, solid: [[54, 64, 57, 65]] },
+  memorial: { cx: 70, by: 74.3, w: 4.5, solid: [[68, 73, 71, 73]] },   // on the lawn beside the temple's bus stop (the temple stands on its first place since the town plan of 22 Dec)
   bridge13: { cx: 31.19, by: 68.15, w: 10.82, walk: [[27, 66, 35, 67]] },
   wheel: { cx: 87.6, by: 122.6, w: 7, solid: [[85, 121, 90, 122]] },   // on the lawn by the sea
   clock: { cx: 44.6, by: 30.5, w: 3.6, solid: [[43, 29, 45, 29]], hide: [42.6, 28.5, 46.1, 30.6], fade: 1 },   // replaces the bench at the top of the fountain plaza (hide: props/seats in this box go away)
