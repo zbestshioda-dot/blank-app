@@ -931,7 +931,8 @@ function itemWhere(id) {
   if (it.kind === 'meal' || it.menu || (Array.isArray(G.recipes) ? G.recipes.some(r => r.out === id || r.id === id) : !!G.recipes?.[id])) return 'ครัวใหญ่ / ร้านอาหาร / ตลาดกลาง';
   if (Array.isArray(G.crafts) ? G.crafts.some(c => c.out === id || c.id === id) : !!G.crafts?.[id]) return 'โรงช่างคราฟต์ / ตลาดกลาง';
   if (it.temple || ['offering', 'malai', 'khaotom', 'kanomthai', 'amulet', 'namlamyai'].includes(id)) return 'ร้านของไหว้ในวัด / ตลาดกลาง';
-  if (it.park || ['popcorn', 'meatball', 'sausage', 'coconutice', 'kanomkrok', 'quaileggs', 'thaitea', 'luukchup', 'cottoncandy', 'soda', 'hotdog', 'balloon', 'parkplush', 'icecream'].includes(id)) return 'ร้านขนมสวนสนุก / ตลาดกลาง';
+  if (['luukchup', 'kanomkrok', 'coconutice', 'thaitea'].includes(id)) return 'ร้านขนมไทยป้าละมุน (ริมบึง) / ร้านขนมสวนสนุก';
+  if (it.park || ['popcorn', 'meatball', 'sausage', 'quaileggs', 'cottoncandy', 'soda', 'hotdog', 'balloon', 'parkplush', 'icecream'].includes(id)) return 'ร้านขนมสวนสนุก / ตลาดกลาง';
   return 'ตลาดกลาง / แผงลอย';
 }
 function storyHint(s) {
@@ -1419,10 +1420,8 @@ const buffTxt = id => (G.items[id]?.buff || []).map(k => G.buffs?.[k] ? G.buffs[
 // 🖼️ items that have no drawing of their own yet borrow one from the town art (no emoji on screen); meals show their fish
 const ITEM_ART = { carrot: 'bld/cr_carrot_4', strawberry: 'bld/cr_strawberry_4', tomato: 'bld/cr_tomato_4', sunflower: 'bld/cr_sunflower_4', pumpkin: 'bld/cr_pumpkin_4', watermelon: 'bld/cr_watermelon_4', r_egg: 'kit/i_egg', r_milk: 'bld/i_milk',
   n_jasmine: 'cem/n_jasmine', n_moonshroom: 'cem/n_moonshroom', n_firefly: 'cem/n_firefly', n_moonstone: 'cem/n_moonstone', n_spiritpearl: 'cem/n_spiritpearl', c_saisin: 'cem/c_saisin', c_lamp: 'cem/c_lamp',
-  chest: 'phapp/rewards', kaengsom: 'bld/i_pot', wood: 'bld/firewood', crystal: 'kit/i_gem', gshard: 'kit/i_gem', hoe: 'bld/ic_hoe', wcan: 'bld/ic_wcan' };
-const ITEM_FISH = { mackerel_fry: 'mackerel', goong_tomyum: 'shrimp', squid_grill: 'squid', crab_rice: 'crab', eel_grill: 'eel', salmon_steak: 'salmon', tuna_yum: 'tuna' };
+  chest: 'phapp/rewards', wood: 'bld/firewood', crystal: 'kit/i_gem', gshard: 'kit/i_gem', hoe: 'bld/ic_hoe', wcan: 'bld/ic_wcan' };
 const itemIco = (id, w = 40, h = 30) => { if (ITEM_ART[id] && !G.items[id]?.img) return `<img class="rodI" src="assets/${ITEM_ART[id]}.webp" width="${h}" height="${h}" alt="" style="object-fit:contain">`;
-  if (ITEM_FISH[id] && G.items[ITEM_FISH[id]]?.spr && !G.items[id]?.spr) return `<canvas class="fspr" data-spr="${G.items[ITEM_FISH[id]].spr}" width="${w}" height="${h}"></canvas>`;
   const it = G.items[id]; if (it?.pa !== undefined) return `<i class="ptA ptA-${id.slice(-1)}" style="width:${h}px;height:${h}px;background-size:${28 * h}px ${h}px;background-position:-${it.pa * h}px 0"></i>`;   // 🧩 the job's own part picture, glow = rarity colour
   if (it?.img) return `<img class="rodI" src="assets/${it.img}.webp" width="${h}" height="${h}" alt="">`; const c = it?.spr ? `<canvas class="fspr" data-spr="${it.spr}" width="${w}" height="${h}"></canvas>` : it?.icon ? `<span class="keepEmo">${it.icon}</span>` : ''; return it?.tic ? `<span class="ptI">${c}<b>${it.tic}</b></span>` : c; };
 // 🎒 item grade 1–5: its own rarity (fish, pets…), else by value

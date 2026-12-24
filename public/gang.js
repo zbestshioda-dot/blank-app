@@ -236,14 +236,17 @@ function renderPanel(p) {
       const cq = [1, 2, 3, 5].includes(p.cq) ? p.cq : 1;   // 🍳 how many plates to cook in one go
       if (!window.KB || performance.now() - (KB.at || 0) > 15000) { window.KB = { ...(window.KB || {}), at: performance.now() }; send({ t: 'act', st, a: 'board' }); }   // 📋 orders + ⭐ weekly board
       const ords = (KB.ord || []).filter(o => o.until > Date.now() + clockOff), ordIds = new Set(ords.map(o => o.rid));
+      const canNow = G.recipes.filter(r => Object.entries(r.in).every(([i, q]) => (me.inv[i] || 0) >= q)).length, kf = p.kf || (canNow ? 'now' : 'all');   // 🍽️ what the bag can cook right now comes first (user 25 Dec)
       const rows = G.recipes.map(r => {
         const out = G.items[r.id], mx = Math.min(5, ...Object.entries(r.in).map(([i, q]) => Math.floor((me.inv[i] || 0) / q))), n = r.catch ? Math.max(1, Math.min(cq, mx)) : cq, ok = mx >= n;   /* x5 picked but stock for 1: buy the rest first (it quietly cooked 1, user 21 Dec) */
         const ing = Object.entries(r.in).map(([i, q]) => { const it = G.items[i], hv = me.inv[i] || 0, lack = hv < q * n; return `<span class="keepEmo" style="${lack ? 'color:#d94040' : 'color:#247a35'}">${it.icon}${esc(it.name)} ${hv}/${q * n}</span>`; }).join(' + ');
         const miss = Object.entries(r.in).map(([i, q]) => [i, Math.max(0, q * n - (me.inv[i] || 0))]).filter(x => x[1] > 0), mc = miss.reduce((t, [i, q]) => t + Math.ceil(G.items[i].base * 1.3) * q, 0);   // 🛒 one tap buys what's missing
         const btn = !ok && !r.catch && !me.cook ? B(`🛒 ซื้อที่ขาด ${money(mc)}`, { fn: 'kBuy', st, l: miss }, '', me.money < mc) : B(me.cook ? 'กำลังทำ...' : `🔥 ทำ x${n} ⚡${12 + 6 * (n - 1)}`, { t: 'act', st, a: 'cook', rid: r.id, qty: n }, ok && !me.cook ? 'good' : '', !ok || !!me.cook);
-        const type = r.catch || ['grilled_fish', 'tomyum'].includes(r.id) ? 'seaDish' : ['milk_pudding', 'durian_sweet'].includes(r.id) ? 'sweetDish' : 'mainDish';
+        const type = r.catch || ['grilled_fish', 'tomyum'].includes(r.id) ? 'seaDish' : /pudding|durian|berry|melon|corn_b/.test(r.id) ? 'sweetDish' : 'mainDish';
+        if (kf === 'now' ? !ok : kf !== 'all' && kf + 'Dish' !== type) return '';
         return itemRow(r.id, btn, `${r.catch ? '🎣 ปลาต้องตกเอง · ' : ''}วัตถุดิบ: ${ing}<br>${cookSteps(r)} · ขาย ~${money(out.base)} · ค่าฝีมือ ${money(Math.max(72, 36 * (Object.keys(r.in).length + Object.values(r.ops || {}).reduce((t, o) => t + o.length, 0))))}${ordIds.has(r.id) ? ' · <b style="color:#c0392b">📋 มีออเดอร์</b>' : ''}`).replace('class="item', `class="item ${type}${ok && !me.cook ? ' readyDish' : ''}`);
       }).join('');
+      const kfTabs = `<div class="tabs">${[['now', `✅ ทำได้ตอนนี้ ${canNow}`], ['sea', '🐟 ปลา'], ['main', '🍖 เนื้อ ไข่ ผัก'], ['sweet', '🍨 ของหวาน'], ['all', 'ทั้งหมด']].map(([k, l]) => B(l, { fn: 'qtab', set: { kf: k } }, kf === k ? 'primary' : '')).join('')}</div>`;
       const cqTabs = `<div class="tabs"><span>ทำทีละ</span>${[1, 2, 3, 5].map(k => B(`x${k}`, { fn: 'qtab', set: { cq: k } }, cq === k ? 'primary' : '')).join('')}</div>`;
       const ings = [...new Set(G.recipes.filter(r => !r.catch).flatMap(r => Object.keys(r.in)))].map(i => { const it = G.items[i], c = Math.ceil(it.base * 1.3); return itemRow(i, `<div class="col2">${B(`ซื้อ ${money(c)}`, { t: 'act', st, a: 'buy', item: i, qty: 1 }, '', me.money < c)}${B('x5', { t: 'act', st, a: 'buy', item: i, qty: 5 }, '', me.money < c * 5)}</div>`, `${esc(it.name)} · มีในกระเป๋า ${me.inv[i] || 0}`); }).join('');
       const kt = ['cook', 'buy', 'slice'].includes(p.kt) ? p.kt : 'cook';   // 🍳 one tab at a time (user-set 17 Dec: the kitchen was too busy)
@@ -251,7 +254,7 @@ function renderPanel(p) {
       const body = kt === 'buy' ? `<div class="sub">🎣 ปลา กุ้ง หมึก ปู ไม่มีขายที่ครัว ต้องตกเอง · ที่ตลาดกลางถูกกว่า (ที่นี่แพงกว่า 30%)</div><div class="list">${ings}</div>`
         : kt === 'slice' ? jgBox('slice', 'ผักผลไม้ลอยขึ้นมา ปาดนิ้วฟันให้ขาด ฟันทีเดียวหลายลูกได้คอมโบ ระวังระเบิด 💣')
         : `${job('chef') ? `<div class="jobbox">📋 <b>ออเดอร์ลูกค้า</b> · ทำเมนูนี้แล้วเสิร์ฟ ได้ค่าฝีมืออีกเท่า<br>${ords.length ? ords.map(o => `<span class="tag">${G.items[o.rid]?.icon || ''} ${esc(G.items[o.rid]?.name || '')} · ⏱ ${Math.max(1, Math.ceil((o.until - Date.now() - clockOff) / 60e3))} นาที</span>`).join(' ') : '<small>กำลังโหลด...</small>'}</div>` : '<div class="sub">👨‍🍳 อาชีพเชฟ: รับออเดอร์ลูกค้าได้ค่าฝีมือเพิ่ม + ลุ้นเชฟประจำสัปดาห์</div>'}
-          <div class="sub">ของไม่ครบ กด 🛒 ซื้อที่ขาด · ⚠️ ไหม้แล้วไม่มีสำรอง = ออเดอร์ล้ม · ยิ่งเมนูยาก ค่าฝีมือยิ่งสูง</div>${cqTabs}<div class="list">${rows}</div>
+          <div class="sub">ของไม่ครบ กด 🛒 ซื้อที่ขาด · ⚠️ ไหม้แล้วไม่มีสำรอง = ออเดอร์ล้ม · ยิ่งเมนูยาก ค่าฝีมือยิ่งสูง</div>${kfTabs}${cqTabs}<div class="list">${rows || `<div class="sub">${cq > 1 ? 'ของไม่พอทำทีละหลายจาน ลองเลือก x1' : 'ของในกระเป๋ายังทำเมนูไหนไม่ได้ ไปตกปลา เก็บผัก หรือกดแท็บ 🛒 วัตถุดิบ'}</div>`}</div>
           <details class="prefGroup"><summary>⭐ เชฟประจำสัปดาห์</summary> · เสิร์ฟไว ไม่ไหม้ = 3 ดาว · อันดับ 1 ได้ฉายา + 💎60 (2: 💎30 · 3: 💎15)<br>${(KB.top || []).map(([n, v], i) => `${i + 1}. ${esc(n)} ${v}⭐`).join(' · ') || '<small>ยังไม่มีใครได้ดาวสัปดาห์นี้</small>'}${job('chef') ? `<br><small>ของคุณ: ${KB.me || 0} ⭐</small>` : ''}</details>`;
       return `<h2>🍲 ครัวใหญ่</h2><div class="sub">${hoursTxt('kitchen')} · ใครก็มาทำได้ ${B('❓ วิธีเล่น', { fn: 'kHelp' }, 'spill')}</div>${kTabs}${body}`;
     }
@@ -400,7 +403,7 @@ function renderPanel(p) {
         ${me.career === 'teacher' ? teachBox(st) : ''}
         <div class="list">${course('hs')}${course('degree')}${course('polAcad')}${once('policeExam', 'ตอบ 3 ข้อ ต้องถูกทุกข้อ', l => B(`📝 สอบ ${money(l.price)}`, { t: 'act', st, a: 'ptest' }, 'good', !!lock(l)))}${once('medicine', 'ได้ทันที ไม่ต้องนั่งเรียน', l => B(money(l.price), { t: 'act', st, a: 'learn', lic: 'medicine' }, 'good', !!lock(l) || me.money < l.price))}</div>`;
     }
-    case 'furnshop': case 'plantshop': case 'petshop': case 'fashion': case 'barber': case 'dealer': case 'cstore': case 'pshop': case 'tshop': case 'bakery': case 'restaurant': case 'toolshop': case 'balloon': case 'hospital': return svPanel(p);   // 🛍️ shopview.js
+    case 'furnshop': case 'plantshop': case 'petshop': case 'fashion': case 'barber': case 'dealer': case 'cstore': case 'pshop': case 'sweets': case 'tshop': case 'bakery': case 'restaurant': case 'toolshop': case 'balloon': case 'hospital': return svPanel(p);   // 🛍️ shopview.js
     case 'pets': return petsPanel(p);
     case 'bag': return bagPanel(p);
     case 'career': return jobPanel(p);   // 💼 jobview.js

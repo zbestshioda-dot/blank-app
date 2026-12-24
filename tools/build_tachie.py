@@ -23,18 +23,18 @@ KEY = {'01_joe': 'joe', '02_may': 'may', '03_somjai': 'somjai', '04_dam': 'dam',
        'coop_khaohom': 'khaohom', 'rain_lungchai': 'umbrella', 'hospital_lungsomchai': 'somchai', 'farm_lungthung': 'thung', 'uni_deansomsri': 'deansomsri', 'fitness_coachbig': 'big',
        # 24 Dec (sheets in tools/sheets/portraits, cut by green_tachie.py ... 1 2 3 4)
        'nurse_kaew': 'kaew', 'office_keng': 'kengoff', 'rider_boy': 'boy', 'beggar_phon': 'phon', 'police_chai': 'chaicop', 'police_daeng': 'daengcop', 'waiter_fon': 'fonserve',
-       'lotto_seller': 'lotto', 'shaman_black': 'shaman', 'hooded': 'hooded', 'police_ton': 'toncop', 'newman': 'klun'}
+       'lotto_seller': 'lotto', 'shaman_black': 'shaman', 'hooded': 'hooded', 'police_ton': 'toncop', 'newman': 'klun', 'sweets_lamun': 'lamun'}
 # pics.webp grid: must match PICS_ORDER / PICS_COLS / PICS_ROWS in public/game.js (new keys appended at the end)
 ORDER = ['joe', 'may', 'somjai', 'dam', 'tonkla', 'mprang', 'nuan', 'choei', 'james', 'napa', 'praew', 'nid', 'prasert', 'jim', 'om', 'fah', 'ek', 'somsri', 'det', 'prae',
          'yen', 'tui', 'sap', 'chantra', 'nan', 'fon', 'poom', 'praeshop', 'boon', 'sri', 'suea', 'chai', 'muk', 'oh', 'saijai', 'keng', 'daeng', 'mee', 'tor', 'bank',
          'duan', 'khaohom', 'lek', 'focus', 'juk', 'umbrella', 'mali', 'phupha', 'pong', 'piak', 'praewcondo', 'somchai', 'ann', 'to', 'thung', 'deansomsri', 'big',
-         'kaew', 'kengoff', 'boy', 'phon', 'chaicop', 'daengcop', 'fonserve', 'lotto', 'shaman', 'hooded', 'toncop', 'klun']
+         'kaew', 'kengoff', 'boy', 'phon', 'chaicop', 'daengcop', 'fonserve', 'lotto', 'shaman', 'hooded', 'toncop', 'klun', 'lamun']
 COLS, ROWS, CELL = 10, 7, 256
 # face centre (x, y in the 768 px picture) where the skin guess hit a hand, arm or chest instead (checked by eye)
 FACE = {'dam': (384, 182), 'choei': (397, 160), 'james': (397, 212), 'tui': (371, 182), 'fah': (461, 200), 'chantra': (384, 222),
         'poom': (371, 215), 'phupha': (397, 198), 'piak': (371, 160), 'muk': (371, 218), 'thung': (255, 135)}
 FACE512 = {'yen': (520, 330), 'dam': (480, 200), 'joe': (525, 300), 'may': (495, 290), 'somjai': (480, 290), 'tonkla': (600, 215), 'mprang': (510, 360), 'nuan': (515, 255), 'choei': (530, 195), 'james': (560, 300), 'tui': (535, 195), 'sap': (530, 195), 'piak': (525, 190), 'suea': (540, 190), 'det': (545, 185), 'focus': (545, 185), 'napa': (510, 250), 'lek': (500, 200), 'duan': (560, 200), 'ann': (515, 250), 'to': (520, 175), 'chantra': (515, 200), 'mali': (495, 285), 'phupha': (572, 185), 'daeng': (510, 290), 'oh': (555, 345), 'boon': (510, 315), 'praewcondo': (530, 245), 'bank': (510, 215), 'om': (480, 195), 'nid': (440, 290)}   # same, for the 512 px manhwa pictures
-HEAD = {'klun': 420, 'toncop': 470, 'kaew': 470, 'kengoff': 470, 'boy': 470, 'phon': 500, 'chaicop': 470, 'daengcop': 520, 'fonserve': 520, 'lotto': 560, 'shaman': 470, 'hooded': 520, 'joe': 600, 'may': 600, 'somjai': 600, 'dam': 470, 'tonkla': 470, 'mprang': 720, 'nuan': 560, 'choei': 470, 'james': 680, 'yen': 660, 'tui': 470, 'sap': 470, 'piak': 470, 'suea': 470, 'det': 470, 'focus': 470, 'napa': 560, 'lek': 500, 'duan': 480, 'ann': 540, 'mali': 540, 'daeng': 540, 'oh': 620, 'boon': 580}   # head-icon crop size where the picture is a chest-up close-up (px in that picture)
+HEAD = {'klun': 420, 'lamun': 430, 'toncop': 470, 'kaew': 470, 'kengoff': 470, 'boy': 470, 'phon': 500, 'chaicop': 470, 'daengcop': 520, 'fonserve': 520, 'lotto': 560, 'shaman': 470, 'hooded': 520, 'joe': 600, 'may': 600, 'somjai': 600, 'dam': 470, 'tonkla': 470, 'mprang': 720, 'nuan': 560, 'choei': 470, 'james': 680, 'yen': 660, 'tui': 470, 'sap': 470, 'piak': 470, 'suea': 470, 'det': 470, 'focus': 470, 'napa': 560, 'lek': 500, 'duan': 480, 'ann': 540, 'mali': 540, 'daeng': 540, 'oh': 620, 'boon': 580}   # head-icon crop size where the picture is a chest-up close-up (px in that picture)
 MOODS = 'nhsa'
 
 

@@ -18,7 +18,10 @@ for (const [id, days] of Object.entries(L.DAYS)) {
 A.equal(seen.size, 16, 'nobody lives the same day');
 A.equal(L.way({ area: 'town' }, { area: 'town' }), 'near'); A.equal(L.way({ area: 'r_x', room: 1 }, { area: 'town' }), 'out');
 A.equal(L.way({ area: 'town' }, { area: 'r_x', room: 1, outArea: 'town' }), 'in'); A.equal(L.way({ area: 'housing' }, { area: 'r_x', room: 1, outArea: 'town' }), 'gate'); A.equal(L.way({ area: 'town' }, { area: 'housing' }), 'gate');
-// 🕐 opening hours: whatever a player may need at any hour never closes
-for (const k of ['hospital', 'police', 'cstore', 'market', 'kitchen', 'rider', 'office', 'school', 'warehouse', 'restaurant', 'inn']) for (let h = 0; h < 24; h++) A(D.isOpen(k, h), k + ' is always open');
+// 🕐 opening hours: a bed, medicine, food and fuel are there at any hour; everything else goes home (user 25 Dec)
+for (const k of ['hospital', 'police', 'cstore', 'gas', 'condo', 'casino']) for (let h = 0; h < 24; h++) A(D.isOpen(k, h), k + ' is always open');
 for (const [k, o] of Object.entries(D.HOURS)) A(o[1] - o[0] >= 14, k + ' is open most of the day');
+for (const k of ['market', 'kitchen', 'office', 'school', 'warehouse', 'restaurant', 'inn', 'garage', 'gym1', 'gym', 'sweets', ...Object.values(D.DESK_OF)]) A(!D.isOpen(k, 3), k + ' sleeps at three');
+for (const s of D.STATIONS) if (s.type === 'door' && s.house === undefined) { const r = D.ROOMS.find(r => r.id === s.to); if (r && D.HOURS[s.bld] && D.HOURS[r.rk]) A.deepEqual(D.HOURS[s.bld], D.HOURS[r.rk], s.bld + ': door and room keep the same hours'); }
+A(D.HOURS.office[1] >= D.SHIFT.ot, 'the office is open through overtime');
 console.log('ok folklife');

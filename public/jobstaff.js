@@ -81,6 +81,7 @@ const KEEPERS = [   // shopkeepers, each matching their painted portrait (NPC_FA
   { st: 'cstore3', name: 'น้องแพร (พนักงานร้าน)', short: 'น้องแพร', icon: '🏪', g: 'f', dx: .7, dy: -1.15, lk: { hair: 'black', shirt: 'blue' }, hi: ['สวัสดีค่า~ รู้อะไรไหมคะ วันนี้มีเรื่องเล่าด้วย!', 'ข้าวกล่องอุ่นให้ไหมคะ ร้อนๆ ฟิน', 'ลอตเตอรี่งวดนี้มาแล้วค่ะ... แพรรู้สึกว่าเลขสวย'] },
   { st: 'cstore4', name: 'ยายบุญ (เจ้าของร้าน สาขาหมู่บ้าน)', short: 'ยายบุญ', icon: '🏪', g: 'f', dx: .7, dy: -1.15, lk: { hair: 'silver', shirt: 'yellow', pants: 'brown' }, hi: ['มาแล้วเหรอหลาน ยายรออยู่ 👵', 'กินข้าวหรือยังจ๊ะ', 'น้ำเย็นๆ อยู่ในตู้นะลูก ยายแช่ไว้ให้'] },
   { st: 'market', name: 'เจ๊ศรี (ผู้ดูแลตลาดกลาง)', short: 'เจ๊ศรี', icon: '🏪', g: 'f', dx: 2.6, dy: .35, lk: { hair: 'brown', shirt: 'green' }, hi: ['เข้ามาเลยจ้า! ตลาดเจ๊ศรี ราคาความยุติธรรม!', 'วางขายของได้นะ คนซื้อเยอะ เจ๊การันตี', 'ของสดๆ ทั้งนั้น! ...ยกเว้นมุกเจ๊ อันนั้นเก่า'] },
+  { st: 'sweets', name: 'ป้าละมุน (ร้านขนมไทย)', short: 'ป้าละมุน', icon: '🍡', g: 'f', dx: -2, dy: .1, lk: { hair: 'black', shirt: 'pink', pants: 'brown' }, hi: ['ลูกชุบเพิ่งเคลือบวุ้นเสร็จ เงาวับเลยลูก 🍡', 'ขนมครกร้อนๆ จ้า ระวังลวกลิ้นนะ', 'ชิมก่อนก็ได้ ป้าไม่หวง', 'หวานพอดี ไม่แสบคอ สูตรคุณยายป้าเอง'] },
   { st: 'fishclub2', name: 'น้าน้อย (ร้านขายปลา สาขา 2)', short: 'น้าน้อย', icon: '🐟', dx: -2.6, dy: .1, lk: { hair: 'black' }, hi: ['ปลาสดๆ จากบ่อข้างๆ นี่แหละ! ตกได้ก็เอามาขายน้าเลย 🐟', 'น้าเล็กน่ะพี่ชายฝาแฝดน้าเอง หน้าเหมือนกันแต่น้าหล่อกว่า', 'บ่อนี้ปลากินดีนะ ลองเหวี่ยงเบ็ดดูสิ 🎣', 'ไม่ต้องเดินไปถึงทะเลสาบแล้ว ขายตรงนี้ได้ราคาเดียวกัน'] },   // 🐟 branch 2 by the pond (user 21 Dec)
   { st: 'estate', name: 'คุณจิ๋ม (นายหน้าอสังหาฯ)', short: 'คุณจิ๋ม', icon: '🏡', g: 'f', dx: 1.4, dy: 0, lk: { hair: 'brown', shirt: 'pink' }, hi: ['ทำเลทองค่ะ! ทุกหลังเลย! 🏡', 'บ้านเล็ก บ้านกลาง บ้านใหญ่ เลือกแบบได้ 6 แบบค่ะ', 'จะไปบ้านตัวเองหรือไปเยี่ยมบ้านเพื่อน บอกจิ๋มได้นะคะ'] },
   { st: 'toolshop', name: 'ช่างเปี๊ยก (ร้านอุปกรณ์)', short: 'ช่างเปี๊ยก', icon: '🛠️', dx: .5, dy: -1.1, lk: { hair: 'brown', shirt: 'black' }, hi: ['ประแจล็อตใหม่มาเมื่อเช้า ยังหอมน้ำมันอยู่เลย 🔧', 'อัปเกรดอุปกรณ์อาชีพได้ที่นี่ งานได้เงินเพิ่มขึ้น', 'ของแท้ทุกชิ้น พี่ลองเคาะฟังเสียงมาแล้ว'] },
@@ -412,9 +413,9 @@ function mapArt(id) {
     const im = new Image(); im._alt = 0;
     im.onload = () => { try { drawMini(); if (curMapId === id && !$('#mapView')?.classList.contains('hidden')) openMap(id, true); } catch {} };
     im.onerror = () => {
-      if (im._alt === 0) { im._alt = 1; im.src = `assets/maps/${id}.webp?v=91`; }
+      if (im._alt === 0) { im._alt = 1; im.src = `assets/maps/${id}.webp?v=93`; }
     };
-    im.src = `assets/maps/${key}.webp?v=92${sn ? 's' + SEA_V : ''}`;
+    im.src = `assets/maps/${key}.webp?v=93${sn ? 's' + SEA_V : ''}`;
     MAP_IMG[key] = im;
   }
   return MAP_IMG[key].complete && MAP_IMG[key].naturalWidth ? MAP_IMG[key] : null;

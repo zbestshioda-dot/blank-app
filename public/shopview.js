@@ -5,7 +5,7 @@
 // a dearer one, or one paid with 💎, opens the closer look first (nothing big is bought by a stray tap).
 const SV_LOOK = {   // awning dark / light · the light behind the goods · the shelf (style.css .svG.sh_<shelf>)
   furnshop: ['#8A5A34', '#FFF1D6', '#FFE2A8', 'wood'], plantshop: ['#4E8C3F', '#F4FAE8', '#DFF3C4', 'grass'], petshop: ['#DD7B4C', '#FFF3E6', '#FFE1CC', 'grass'], fashion: ['#C65B8B', '#FFF0F6', '#FFDCEA', 'pink'],
-  barber: ['#C8463C', '#FFFFFF', '#DDEDF8', 'tile'], dealer: ['#3F6FA8', '#F1F6FC', '#D9E8F8', 'floor'], cstore: ['#2F8F6B', '#FFFFFF', '#DDF2E6', 'steel'], pshop: ['#D9534F', '#FFF3C9', '#FFE9A8', 'wood'], tshop: ['#C0922A', '#FFF6D8', '#FFE9A8', 'wood'],
+  barber: ['#C8463C', '#FFFFFF', '#DDEDF8', 'tile'], dealer: ['#3F6FA8', '#F1F6FC', '#D9E8F8', 'floor'], cstore: ['#2F8F6B', '#FFFFFF', '#DDF2E6', 'steel'], pshop: ['#D9534F', '#FFF3C9', '#FFE9A8', 'wood'], sweets: ['#D9708A', '#EAF7EF', '#FFE3E8', 'wood'], tshop: ['#C0922A', '#FFF6D8', '#FFE9A8', 'wood'],
   bakery: ['#B9763B', '#FFF3DC', '#FFE6BE', 'wood'], restaurant: ['#B8472E', '#FFF1DC', '#FFE0BE', 'wood'], toolshop: ['#5F6E78', '#F3F1E8', '#E3E8EA', 'steel'], arcade: ['#6E55B5', '#F1EAFF', '#E3D8FF', 'wood'], hospital: ['#3E94A8', '#FFFFFF', '#DAF0F4', 'steel'],
   balloon: ['#D9534F', '#FFFFFF', '#FFE3E1', 'grass'], rods: ['#2F7A9A', '#EAF7FB', '#D3EEF6', 'wood'] };
 const SV_BIG = 10000;
@@ -158,6 +158,7 @@ const SV_SHOP = {
   },
   cstore(p) { return { nm: 'ร้านสะดวกซื้อ 24 ชม.', info: 'เปิดตลอด 24 ชั่วโมง ของมีเสมอ · ราคาสูงกว่าตลาดนิดหน่อย · ซื้อแล้วเก็บในกระเป๋า', top: job('cashier') ? jgBox('cash', 'เข้ากะแคชเชียร์ คิดเงินทอนลูกค้า 10 คน') + jgBox('stock', 'ของหมดชั้น! หยิบของจากลังไปเติมและจัดเรียงให้ตรงช่อง') : '', list: () => (G.cstore?.items || []).map(id => SV_MK.i(p.st, id, p)) }; },
   pshop(p) { const s = STN(p.st); return { nm: esc(s?.label || 'ร้านขนม'), hi: 'ขนม น้ำเย็นๆ ลูกโป่ง และของฝาก มาดูก่อนได้เลย!', info: 'ซื้อแล้วเก็บในกระเป๋า กดใช้ได้ทุกเมื่อ', list: () => (s?.items || G.pshop?.items || []).map(id => SV_MK.i(p.st, id, p)) }; },
+  sweets(p) { return { nm: 'ร้านขนมไทยป้าละมุน', hi: 'ลูกชุบ ขนมครก ขนมชั้น ป้าทำเองทุกเช้า เลือกได้เลยลูก', info: `${hoursTxt('sweets')} · ซื้อแล้วเก็บในกระเป๋า กดกินได้ทุกเมื่อ หรือเอาไปฝากคนในเมือง`, list: () => (G.sweets?.items || []).map(id => SV_MK.i(p.st, id, p)) }; },
   tshop(p) { return { nm: 'ร้านค้าวัด', hi: 'ชุดไหว้พระ พวงมาลัย ขนมไทย ของใส่บาตร เชิญเลือกได้เลยจ้า', info: 'เปิดทุกวัน · ชุดธูปเทียนใช้ไหว้พระในโบสถ์แทนการจ่ายเงิน', list: () => (G.tshop?.items || []).map(id => SV_MK.i(p.st, id, p)) }; },
   bakery(p) { return { nm: 'เบเกอรี่หวานใจ', info: `${hoursTxt('bakery')} · ขนมอบใหม่ทุกเช้า · ใส่กล่องไว้กินทีหลังหรือฝากเพื่อนได้ (ขายคืนร้านไม่ได้)`, list: () => Object.keys(G.items).filter(id => G.items[id].bake).map(id => SV_MK.i(p.st, id, p)) }; },
   restaurant(p) {
