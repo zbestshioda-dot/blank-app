@@ -379,7 +379,7 @@ function fishBook() {
   const cells = Object.entries(G.fishSets).map(([k, S]) => part(all.filter(([, it]) => it.set === k), `<b>${S.icon} ${S.name}</b>`)).join('') + [...new Set(day.map(([, it]) => it.rar))].map(r => { const g = day.filter(([, it]) => it.rar === r); return `<div class="fbookH"><span class="rtag r${r}">${G.fishRarity[r] || RAR[r]}</span> <small>${g.filter(([id]) => dex[id]).length}/${g.length}</small></div><div class="fbookGrid">${g.map(cell).join('')}</div>`; }).join('');
   return `<div class="secT" style="margin-top:14px">📖 สมุดภาพปลา ${got}/${all.length}</div>
     <div class="sub">${[1, 2, 3, 4, 5, 6].map(r => `<span class="rtag r${r}">${G.fishRarity[r]}</span>`).join('')} · ยิ่งหายากยิ่งราคาดี · เบ็ดที่ดีขึ้นทำให้ปลาหายากกินเบ็ดบ่อยขึ้น</div>
-    ${me.aqSlots ? aqBox() : ''}<div class="grid2" style="margin-top:8px">${B('📜 สถิติปลาของเมือง', { fn: 'fishRecs' })}${B('🏆 แข่งตกปลา', { fn: 'open', kind: 'fishcomp' })}</div><div class="secT" style="margin-top:10px">🏆 เป้าสะสมปลา (ได้เพชร)</div><div class="list">${fishGoals(all, dex)}</div>${cells}`;
+    <div class="grid2" style="margin-top:8px">${B('📜 สถิติปลาของเมือง', { fn: 'fishRecs' })}${B('🏆 แข่งตกปลา', { fn: 'open', kind: 'fishcomp' })}${B('ตู้ปลาที่บ้าน', { fn: 'open', kind: 'phone', set: { tab: 'aq' } })}</div><div class="secT" style="margin-top:10px">🏆 เป้าสะสมปลา (ได้เพชร)</div><div class="list">${fishGoals(all, dex)}</div>${cells}`;
 }
 // 📊 admin stats: the last 30 days of new players, players in town, who came back (D1 / D7) and top-up income
 let aStats = null;
@@ -650,16 +650,6 @@ function storyOpen() {
   document.body.appendChild(el);
   const close = e => { if (e.data?.story === 'close') { el.remove(); removeEventListener('message', close); } };
   addEventListener('message', close);
-}
-// 🐠 the home tank: put fish from the bag in (they swim there for visitors and add comfort), take them back out
-function aqBox() {
-  const n = me.aqSlots || 0, aq = me.aq || [], cf = [0, 0, 1, 2, 3, 5, 7];
-  if (!n) return phNone('ตู้ปลา', 'ที่บ้านยังไม่มีตู้ปลา', 'ซื้อตู้ปลาที่ร้านเฟอร์นิเจอร์ (4 หรือ 6 ช่อง) แล้วเอาปลาที่ตกได้มาเลี้ยงโชว์เพื่อน ปลาหายากทำให้บ้านสบายขึ้น', B('ไปร้านเฟอร์นิเจอร์', { fn: 'guide', key: 'furnshop' }, 'good'));
-  const inTank = aq.map((id, i) => itemRow(id, B('เอาออก', { t: 'aq', op: 'take', i }), i >= n ? 'ตู้ไม่พอ (ไม่โชว์)' : cf[G.items[id]?.rar || 1] ? `ความสบาย +${cf[G.items[id].rar]}` : '')).join('');
-  const bag = Object.entries(me.inv).filter(([id, q]) => q > 0 && G.items[id]?.kind === 'fish').sort((a, b) => G.items[b[0]].base - G.items[a[0]].base)
-    .map(([id, q]) => itemRow(id, B('ใส่ตู้', { t: 'aq', op: 'put', item: id }, 'good', aq.length >= n), `มี ${q}${cf[G.items[id].rar || 1] ? ` · ความสบาย +${cf[G.items[id].rar]}` : ''}`)).join('');
-  return `<div class="secT" style="margin-top:10px">🐠 ตู้ปลาที่บ้าน ${Math.min(aq.length, n)}/${n}</div><div class="sub">ปลาในตู้ว่ายโชว์ในบ้าน · ปลาไม่ธรรมดาขึ้นไปเพิ่มความสบาย (รวมสูงสุด +10 เกินเพดานเฟอร์นิเจอร์ได้)</div>
-    ${inTank ? `<div class="list">${inTank}</div>` : ''}${bag ? `<details class="sub"><summary><b>➕ เลือกปลาจากกระเป๋าใส่ตู้</b></summary><div class="list">${bag}</div></details>` : ''}`;
 }
 // 📖 collection goals under the fish book: tick off species counts and full sets for gems
 function fishGoals(all, dex) {
@@ -1360,7 +1350,7 @@ function cardHold(root) {
 const LOCKS = new Set((() => { try { return JSON.parse(localStorage.getItem('lt_lock') || '[]'); } catch { return []; } })());
 const starFirst = (a, b) => (STARS.has(b[0]) ? 1 : 0) - (STARS.has(a[0]) ? 1 : 0);
 const openRecs = () => { send({ t: 'frecs' }); openPanel({ kind: 'fishrecs' }); };
-let EGGBOOK = null, MEMLOCK = null, mlPick = [];
+let EGGBOOK = null;
 function eggBookPanel() {
   const book = EGGBOOK?.book || G.eggBook || [], found = new Set(EGGBOOK?.found || me.eggsFound || []), counts = EGGBOOK?.counts || {};
   const rows = book.map(b => {
@@ -1368,20 +1358,6 @@ function eggBookPanel() {
     return `<div class="item ${ok ? 'done' : ''}"><div class="em">${ok ? b.icon : '❓'}</div><div class="nm"><b>${ok ? esc(b.title) : '??? ความลับที่ยังไม่ถูกค้นพบ'}</b><small>${ok ? `✅ ค้นพบแล้ว${cnt ? ` · มีผู้ค้นพบทั้งเมือง ${cnt} คน` : ''}` : `💡 คำใบ้: ${esc(b.hint)}`}</small></div></div>`;
   }).join('');
   return `<h2>🕵️ สมุดล่าความลับเมือง (${found.size}/${book.length})</h2><div class="sub">สำรวจเมือง ทดลองโทรเบอร์แปลก ๆ พิมพ์รหัสลับ หรือมาตามเวลาพิเศษเพื่อปลดล็อกให้ครบทั้ง 18 ความลับ!</div><div class="list">${rows}</div>`;
-}
-function memLockPanel() {
-  const M = MEMLOCK; if (!M) { send({ t: 'memlock', op: 'start' }); return '<h2>🔍 ถอดรหัสความทรงจำ</h2><div class="sub">กำลังเตรียมรหัส...</div>'; }
-  const syms = M.syms || ['🌊', '🚌', '🕯️', '🔑', '🐟', '🌸'];
-  const slots = [0, 1, 2, 3].map(i => `<span style="display:inline-grid;place-items:center;width:44px;height:44px;border-radius:10px;background:#fff8eb;border:2px solid #8a4a12;font-size:24px">${mlPick[i] != null ? syms[mlPick[i]] : '❔'}</span>`).join('');
-  const keys = syms.map((s, i) => B(s, { fn: 'mlTap', i }, 'big')).join('');
-  const hist = (M.tries || []).map((tr, idx) => `<div class="item"><div class="nm">#${idx + 1} ${tr.g.map(i => syms[i]).join(' ')}</div><b>🟢 ${tr.bull} · 🟡 ${tr.cow}</b></div>`).join('');
-  const status = M.won ? '<div class="jobbox ok">🔓 <b>ปลดล็อกสำเร็จ!</b> ความทรงจำถูกเปิดเผยแล้ว</div>'
-    : !M.left ? `<div class="jobbox">❌ หมดรอบ! รหัสที่ถูกต้องคือ ${(M.ans || []).map(i => syms[i]).join(' ')}</div>`
-    : `<div class="sub">🟢 ถูกทั้งสัญลักษณ์และตำแหน่ง · 🟡 มีสัญลักษณ์นี้แต่ผิดตำแหน่ง · เหลือ <b>${M.left}</b> ครั้ง</div>`;
-  return `<h2>🔍 ถอดรหัสความทรงจำ</h2><div class="sub">ไขรหัส 4 สัญลักษณ์เพื่อรับรางวัลรายวัน (1,500 LC + 💎5) และปลดล็อกเนื้อเรื่องบทที่ 9!</div>${status}
-    <div style="display:flex;justify-content:center;gap:8px;margin:10px 0">${slots}</div>
-    ${M.won || !M.left ? B('🔄 เล่นรอบใหม่', { fn: 'mlReset' }, 'primary big') : `<div style="display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:8px 0">${keys}</div><div class="grid2">${B('⌫ ลบ', { fn: 'mlBack' })}${B('🔓 ตรวจรหัส', { fn: 'mlSubmit' }, 'primary', mlPick.length < 4)}</div>`}
-    ${hist ? `<div class="secT" style="margin-top:10px">ประวัติการลอง</div><div class="list">${hist}</div>` : ''}`;
 }
 function fishRecsPanel() {
   if (!FRECS) return `<h2>📜 สถิติปลาของเมือง</h2><div class="sub">กำลังโหลด...</div>`;

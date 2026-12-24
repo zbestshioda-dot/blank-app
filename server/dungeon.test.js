@@ -44,6 +44,23 @@ T('leave: only between fights; the whole bag is paid', () => {
   assert.deepEqual(DG.payout(g), { money: 500, shard: 2, coin: 3, crystal: 1 });
   const h = DG.start(R); h.doors = [{ k: 'mon', h: 'mon' }]; DG.pick(h, 0, R); assert.equal(DG.leave(h), false);
 });
+T('the next blow is told ahead: heavy hurts more, guarding takes most of it, rest hurts nobody', () => {
+  const at = (next, a) => { const g = DG.start(R); g.doors = [{ k: 'mon', h: 'mon' }]; DG.pick(g, 0, seq(.5)); g.mon.hp = g.mon.mhp = 999; g.hp = g.mhp = 200; g.mon.next = next; DG.act(g, a, seq(.5)); return 200 - g.hp; };
+  assert.ok(at('heavy', 'atk') > at('hit', 'atk')); assert.ok(at('heavy', 'def') < at('heavy', 'atk')); assert.equal(at('rest', 'atk'), 0);
+});
+T('timing: a blow in the gold part hits harder than one off the mark, anything odd counts as plain', () => {
+  const at = q => { const g = DG.start(R); g.doors = [{ k: 'mon', h: 'mon' }]; DG.pick(g, 0, seq(.5)); g.mon.hp = g.mon.mhp = 9999; g.atk = 100; DG.act(g, 'atk', seq(.5), q); return 9999 - g.mon.hp; };
+  assert.ok(at(2) > at(1) && at(1) > at(0)); assert.equal(at(undefined), at(1));
+});
+T('a boss leaves three relics, one can be taken, nothing else before that', () => {
+  const g = DG.start(R); g.f = 5; g.doors = [{ k: 'boss', h: 'boss' }]; DG.pick(g, 0, seq(.5)); g.mon.hp = 1; DG.act(g, 'atk', seq(.5)); assert.equal(g.offer?.length, 3); assert.equal(new Set(g.offer).size, 3);
+  const f = g.f, no = Object.keys(DG.RELICS).find(k => !g.offer.includes(k)); if (no) { DG.act(g, 'take:' + no, R); assert.ok(g.offer && !g.relics.includes(no)); }
+  const k = g.offer[1]; DG.act(g, 'take:' + k, R); assert.ok(g.relics.includes(k) && !g.offer); assert.ok(g.f >= f);
+});
+T('a run saved before this update goes on', () => {
+  const g = DG.start(R); g.doors = [{ k: 'mon', h: 'mon' }]; DG.pick(g, 0, seq(.5)); delete g.mon.next; delete g.ev; delete g.n; delete g.offer;
+  assert.ok(DG.view(g)); DG.act(g, 'atk', seq(.5)); assert.ok(DG.view(g) && Number.isFinite(g.hp));
+});
 T('no actions after the run is over', () => {
   const g = DG.start(R); DG.leave(g); const f = g.f; DG.pick(g, 0, R); assert.equal(g.f, f);
 });

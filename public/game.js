@@ -229,7 +229,6 @@ function loadTick() {   // (the people walking along the bar and the headline: l
 //#part toasts.js
 //#part hud.js
 //#part music.js
-//#part cave.js
 //#part couple.js
 // ------------------------------------------------------------------ areas & collision
 let AREA = {};
@@ -300,6 +299,13 @@ const blockedAt = (x, y) => { const r = G.radius; return yardLocked(x, y) || hou
 //#part storyscene.js
 //#part storygames.js
 //#part people.js
+//#part cave.js
+//#part aquarium.js
+//#part riderview.js
+//#part garage.js
+//#part knowhow.js
+//#part handheld.js
+//#part memlock.js
 //#part folks.js
 //#part route99.js
 //#part scenes.js

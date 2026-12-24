@@ -10,6 +10,7 @@ const D = require('./data');
 const { turnOf } = require('./furnrot');
 const store = require('./store');
 const Q = require('./quests');
+const ML = require('./memlock');
 const MISBOOST = require('./misboost');
 const STEPS = require('./steps');   // 👣 may this step be taken?
 const HOLD = require('./hold');   // ✋ hand / 🙌 head
@@ -1329,6 +1330,11 @@ function refCode(a) {
   const C = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let c;
   do { c = ''; for (let i = 0; i < 6; i++) c += C[Math.floor(Math.random() * C.length)]; } while ([...accounts.values()].some(o => o.rcode === c));
   a.rcode = c; a.sd = true; return c;
+}
+// what the invite page shows: the code, the numbers, and the friends who came with it (faces, minutes played so far)
+function refSend(a) {
+  const me0 = lk(a), L = a.refN ? [...accounts.values()].filter(o => o.refBy && !o.ban && (o.refBy === me0 || accounts.get(o.refBy) === a)).slice(-REF.max).map(o => ({ n: o.name, f: CTC.face(o, wears), m: o.refPend ? Math.min(REF.needMin, o.actMin || 0) : REF.needMin })) : [];
+  send(a, { t: 'refcode', code: refCode(a), n: a.refN || 0, paid: a.refPaid || 0, max: REF.max, need: REF.needMin, by: a.refBy ? 1 : 0, canUse: !a.refBy && now() - (a.created || 0) < REF.newHours * 3600e3 ? 1 : 0, gems: REF.gems, L });
 }
 function refUse(a, code) {
   code = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -5011,7 +5017,7 @@ function act(a, m) {
     case 'dg.door': case 'dg.act': case 'dg.leave': {
       const g = a.dg; if (!g || !cd(a, 'dgact', 250, true)) return;
       if (m.a === 'door') DG.pick(g, +m.i, Math.random);
-      else if (m.a === 'act') DG.act(g, String(m.x), Math.random);
+      else if (m.a === 'act') DG.act(g, String(m.x), Math.random, [0, 1, 2].includes(m.q) ? m.q : 1);
       else DG.leave(g);
       if (g.over) dgFinish(a); a.sd = true; dirty = true; return send(a, dgView(a));
     }
@@ -8398,8 +8404,8 @@ function onMessage0(ws, raw) {
     case 'visit': { if (a.down) return; const o = byPhone.get(String(m.p || '')); if (!o || !o.ws || !o.hown || hidden(o)) return toast(a, 'เพื่อนคนนี้ไม่ได้ออนไลน์อยู่ หรือยังไม่มีบ้าน', '🏡', false); return goHome(a, o); }
     case 'morder': { if (!cd(a, 'morder', 1500, true)) return; return placeMarketOrder(a, m); }
     case 'mailclaim': return mailClaim(a, m.id);
-    case 'refcode': return send(a, { t: 'refcode', code: refCode(a), n: a.refN || 0, paid: a.refPaid || 0, max: REF.max, need: REF.needMin, by: a.refBy ? 1 : 0, canUse: !a.refBy && now() - (a.created || 0) < REF.newHours * 3600e3 ? 1 : 0, gems: REF.gems });
-    case 'refuse': { if (!cd(a, 'refuse', 2000, true)) return; refUse(a, m.code); return send(a, { t: 'refcode', code: refCode(a), n: a.refN || 0, paid: a.refPaid || 0, max: REF.max, need: REF.needMin, by: a.refBy ? 1 : 0, canUse: 0, gems: REF.gems }); }
+    case 'refcode': return refSend(a);
+    case 'refuse': { if (!cd(a, 'refuse', 2000, true)) return; refUse(a, m.code); return refSend(a); }
     case 'lotto': { if (!cd(a, 'lotto', 400, true)) return; return lottoOp(a, m); }
     case 'fair': {                       // the end of a fair mini-game: the score is checked against how long the game took
       const g = a.fairG;
@@ -8866,23 +8872,15 @@ function onMessage0(ws, raw) {
     }
     case 'homevisit': { const o = online.get(+m.id); if (!o || !o.hown || hidden(o) || blocks(o, a)) return toast(a, 'ไม่พบบ้านของคนนี้ตอนนี้', '🏘️', false); return goHome(a, o); }
     case 'eggbook': return send(a, { t: 'eggbook', book: EG.BOOK, found: [...new Set([...Object.keys(a.egg?.x || {}), ...Object.keys(a.eggs || {})])], counts: eggCounts });
-    case 'memlock': {
+    case 'memlock': {                       // 🔐 the memory box (rules: server/memlock.js)
+      const box = () => send(a, { t: 'memlock', ...ML.view(a._ml), n: a.mlDay === dayKey() ? 3 - (a.mlN || 0) : -1 });
       if (m.op === 'start') {
-        if (!cd(a, 'memlock', 5000, true)) return;
-        const syms = ['🌊', '🚌', '🕯️', '🔑', '🐟', '🌸'];
-        const code = Array.from({ length: 4 }, () => rint(0, 5));
-        a._ml = { code, tries: [], left: 6, won: 0 };
-        return send(a, { t: 'memlock', syms, tries: [], left: 6, won: 0 });
+        if (!cd(a, 'memlock', 1500, true)) return a._ml && box();
+        a._ml = ML.open(rint); return box();
       }
-      if (m.op === 'guess' && a._ml && !a._ml.won && a._ml.left > 0) {
-        const g = Array.isArray(m.g) ? m.g.map(x => Math.max(0, Math.min(5, x | 0))).slice(0, 4) : [];
-        if (g.length !== 4) return;
-        const c = a._ml.code.slice(), u = g.slice(); let bull = 0, cow = 0;
-        for (let i = 0; i < 4; i++) if (u[i] === c[i]) { bull++; u[i] = c[i] = -1; }
-        for (let i = 0; i < 4; i++) if (u[i] >= 0) { const j = c.indexOf(u[i]); if (j >= 0) { cow++; c[j] = -1; } }
-        a._ml.tries.push({ g, bull, cow }); a._ml.left--;
-        if (bull === 4) {
-          a._ml.won = 1;
+      if (m.op === 'guess' && a._ml) {
+        const r = ML.guess(a._ml, m.g); if (!r) return;
+        if (r.won) {
           const d = dayKey(), firstToday = a.mlDay !== d;
           if (firstToday) { a.mlDay = d; a.mlN = 0; earn(a, 1500); a.gems = (a.gems || 0) + 5; joy(a, 10); a.sd = true; markMe(a); toast(a, '🔓 ถอดรหัสความทรงจำสำเร็จ! รับ 1,500 LC + 💎5 (โบนัสรายวัน)', '🔍'); }
           else if ((a.mlN || 0) < 3) { a.mlN = (a.mlN || 0) + 1; earn(a, 300); joy(a, 4); a.sd = true; markMe(a); toast(a, `🔓 ถอดรหัสสำเร็จ! รับ 300 LC (รอบรอง ${a.mlN}/3 วันนี้)`, '🔍'); }
@@ -8893,7 +8891,7 @@ function onMessage0(ws, raw) {
             setTimeout(() => { if (a.ws) epScene(a); }, 1600);   // the box is open: chapter 10 begins
           }
         }
-        return send(a, { t: 'memlock', syms: ['🌊', '🚌', '🕯️', '🔑', '🐟', '🌸'], tries: a._ml.tries, left: a._ml.left, won: a._ml.won, ans: !a._ml.left && !a._ml.won ? a._ml.code : null });
+        return box();
       }
       return;
     }
@@ -9310,7 +9308,8 @@ function onMessage0(ws, raw) {
       a.mvb = moveCap(a); markMe(a); return sendRoster();
     }
     case 'vpaint': {                         // 🎨 paint one of your vehicles (server/vpaint.js)
-      const k = String(m.v || ''), e = VP.paint(a, k, m.h, pay); if (e) return toast(a, e, '🎨', false);
+      const k = String(m.v || ''), sh = ST.paintshop; if (areaId(a) !== sh.area) return toast(a, 'ทำสีรถได้ที่อู่ช่างเปี๊ยกเท่านั้น', '🎨', false);
+      const e = VP.paint(a, k, m.h, pay); if (e) return toast(a, e, '🎨', false);
       a.sd = true; markMe(a); sendRoster(); return toast(a, `🎨 ทำสี ${D.VEHICLES[k]?.name || ''} เสร็จแล้ว! (${money(VP.COST)})`, '🎨');
     }
     case 'wear': return wear(a, m);

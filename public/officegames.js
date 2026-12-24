@@ -23,12 +23,10 @@ $('#godBtn').onclick = () => { FX.play('click'); panel?.kind === 'god' ? closePa
 $('#shabuBtn') && ($('#shabuBtn').onclick = () => { FX.play('click'); window.SHB = null; send({ t: 'shabu', op: 'look' }); openPanel({ kind: 'shabu' }); });
 $('#homeBtn').onclick = () => { FX.play('click'); if (picking) return endPick(); if (placing) return; const m = P.get(myId), r = m && areaOf(m.x, m.y); if (ghqHere()) startPick(); else if (inMyHome()) openPanel({ kind: 'homedeco' }); else toast('เปิดจัดบ้านได้เฉพาะในบ้านหรือสวนของคุณ', '🏠', false); };   // in your home: straight into tap-to-move (📦 opens the list)
 function favCar() { try { const k = localStorage.getItem('lt_car'); return k && (me.vehicles || []).includes(k) && G.shop.vehicles[k] ? k : ''; } catch { return ''; } }
-let rideHold = 0, rideLong = false;   // 🔑 long-press the ride button = pick a car (a 📌 favourite skips the picker)
-$('#rideBtn').addEventListener('pointerdown', () => { rideLong = false; clearTimeout(rideHold); rideHold = setTimeout(() => { rideLong = true; FX.play('click'); openPanel({ kind: 'garage' }); }, 550); });
-for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) $('#rideBtn').addEventListener(ev, () => clearTimeout(rideHold));
+// 🔑 the ride button gets on your usual car, or off; which car = the bag's 🚗 tab (garage.js, user-set 25 Dec: it used to hide behind a long press)
 $('#rideBtn').oncontextmenu = e => e.preventDefault();
-$('#rideBtn').onclick = () => { if (rideLong) { rideLong = false; return; } FX.play('click'); const vs = (me.vehicles || []).filter(k => G.shop.vehicles[k]), fav = favCar();
-  if (me.ride) send({ t: 'ride', v: me.ride, on: 0 }); else if (fav) send({ t: 'ride', v: fav, on: 1 }); else if (vs.length === 1) send({ t: 'ride', v: vs[0], on: 1 }); else openPanel({ kind: 'garage' }); };
+$('#rideBtn').onclick = () => { FX.play('click'); const vs = (me.vehicles || []).filter(k => G.shop.vehicles[k]), fav = favCar();
+  if (me.ride) send({ t: 'ride', v: me.ride, on: 0 }); else if (fav) send({ t: 'ride', v: fav, on: 1 }); else if (vs.length === 1) send({ t: 'ride', v: vs[0], on: 1 }); else openPanel({ kind: 'bag', gtab: 'car' }); };
 function mgMenu() {
   mgStop(); $('#mg').classList.remove('hidden');
   const study = me.desk != null && me.desk >= 0;

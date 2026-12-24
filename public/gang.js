@@ -426,13 +426,7 @@ function renderPanel(p) {
     case 'pets': return petsPanel(p);
     case 'bag': return bagPanel(p);
     case 'career': return jobPanel(p);   // 💼 jobview.js
-    case 'garage': {
-      const pk0 = p.paint || (p.st === 'paintshop' && (me.ride || (me.vehicles || []).find(k => G.shop.vehicles[k])));   // 🎨 at the garage: paint opens for the car you came in
-      const pk = (me.vehicles || []).includes(pk0) && G.shop.vehicles[pk0] && G.vpaint ? pk0 : '';
-      const fav = favCar(), rows = (me.vehicles || []).filter(k => G.shop.vehicles[k]).map(k => { const v = G.shop.vehicles[k], on = me.ride === k;
-        return `<div class="look fcard vcard ${on ? 'on' : ''}"><canvas data-spr="w_${k}_s" data-hue="${me.vpaint?.[k] || 0}" data-trycar="${k}" width="150" height="80"></canvas><small>${v.icon} ${esc(v.name)}</small>${B(on ? '🚶 ลงรถ' : `${v.icon} ขี่`, { t: 'ride', v: k, on: on ? 0 : 1 }, on ? '' : 'good')}${B('🎨 ทำสี', { fn: 'qtab', set: { paint: k } }, p.paint === k ? 'primary' : '')}${B(fav === k ? '📌 คันประจำ' : '📌 ตั้งเป็นคันประจำ', { fn: 'favCar', v: k }, fav === k ? 'primary' : '')}</div>`; }).join('');
-      return `<h2>🔑 รถของฉัน</h2><div class="sub">เลือกคันที่จะขี่ · 📌 คันประจำ = กดปุ่ม 🛵 แล้วขึ้นคันนี้เลย (กดค้างปุ่ม 🛵 เพื่อเปิดหน้านี้) · ซื้อเพิ่มที่ 🚗 โชว์รูมรถ</div>${pk ? `<div class="jobbox">🎨 อู่ช่างเปี๊ยก · ทำสี ${esc(G.shop.vehicles[pk].name)} ครั้งละ ${money(G.vpaint.cost)} · แตะรูปเพื่อดูตัวอย่างก่อน · ทุกคนเห็นสีใหม่บนถนน<div class="looks">${G.vpaint.hues.map(h => { const cur = (me.vpaint?.[pk] || 0) === h; return `<div class="look fcard ${cur ? 'on' : ''}"><canvas data-spr="w_${pk}_s" data-hue="${h}" data-trycar="${pk}" width="90" height="50"></canvas><small>${h ? '' : 'สีเดิม'}</small>${cur ? '<span class="tag">ใช้อยู่ ✓</span>' : B('🎨 ทำสีนี้', { t: 'vpaint', v: pk, h }, 'good', me.money < G.vpaint.cost)}</div>`; }).join('')}</div></div>` : ''}<div class="looks rshop">${rows || '<div class="sub">ยังไม่มีรถ</div>'}</div>`;
-    }
+    case 'garage': return paintPanel(p);   // 🎨 garage.js (the cars themselves: a tab of the bag)
     case 'bank': return bankPanel(p, st);   // 🏦 moneyview.js
     case 'pier': {
       const s = STN(st) || waterNear; if (!s) return '<div class="sub">เดินไปริมน้ำก่อนนะ</div>';
@@ -586,6 +580,7 @@ function renderPanel(p) {
     }
     case 'help':
       return `<h2>❔ วิธีเล่น</h2><div class="sub" style="font-size:14px;line-height:1.7">
+        🙋 <b>ไปทำงาน/กลับบ้าน</b>: แตะที่ตัวเราเอง หรือปุ่มบนสุดของแผนที่ · 🚗 <b>เลือกรถ</b>: กระเป๋า แท็บรถ<br>
         👣 <b>เดิน</b>: มือถือแตะค้างแล้วลาก · เปิด 🗺️ แผนที่แล้ว<b>แตะสถานที่</b> ตัวละครจะเดินไปเอง (มีเส้นนำทาง) · แตะตัวคนอื่นเพื่อดูข้อมูล · คอม WASD/ลูกศร<br>
         🟡 <b>ปุ่มใหญ่</b>: แตะ = เข้าอาคาร/ใช้งาน/ดึงเบ็ด (คอม: E) · <b>กดค้าง = วิ่ง</b> (คอม: Shift) · ออกจากอาคารแค่เดินลงไปที่พรมหน้าประตู · 💬 <b>คุย</b> กับคนใกล้ๆ (F) · 😌 <b>พัก</b> (R) · 😀 อิโมจิบนหัว<br>
         💰 <b>เริ่มต้นไม่มีเงิน?</b> ซื้อเบ็ดที่สมาคมประมงแล้ว<b>ตกปลาขาย</b> · ทุ่นจมแล้วกดตวัด เย่อปลาเข้าฝั่ง แล้วยกตอนมันโผล่<br>
@@ -703,19 +698,4 @@ function dogBox0(st) {
   const c = me.dogq, cd = Math.max(0, Math.ceil(((me.dogNext || 0) - (Date.now() + clockOff)) / 1000));
   if (c) return `<div class="jobbox">🐕 <b>เคสหมาหาย: น้อง${esc(c.name)}</b> (${G.pets[c.dog]?.name || ''}) · เจ้าของ ${esc(c.owner)}<br>📍 มีคนเห็นแถว <b>${esc(c.hint)}</b> · เหลือเวลา <b class="dogcd"></b><br><small>เดินไปให้ใกล้ตัวมันเพื่อพบ · ฟังเสียงเห่า และดูวงสีเหลืองบนแผนที่ · เจอเร็วได้โบนัส</small>${B('ยกเลิกเคส', { t: 'act', st, a: 'dogquit' })}</div>`;
   return `<div class="jobbox">🐕 <b>เคสหมาหาย</b> · ค่าตอบแทนตามเวลาที่ใช้ตามหา (ตามไกลได้มาก) · เวลาจำกัด ถ้าไม่เจอทันถือว่าล้มเหลว${cd > 0 ? `<br><small>เคสใหม่เข้าในอีก ${cd} วินาที</small>` : ''}${B('📋 รับเคสหมาหาย (⚡5)', { t: 'act', st, a: 'dog' }, 'primary', cd > 0)}</div>`;
-}
-function riderJobs() {
-  const jobs = me.jobs || [];
-  const eo = driveBox('ต้องมีใบขับขี่ก่อนรับออเดอร์') + eerRiderCard();   // 🌙 a late-night order out on the lake
-  if (!jobs.length) return eo + phNone('โทรศัพท์', 'ยังไม่มีออเดอร์', 'รอสักครู่ มีออเดอร์ใหม่เมื่อไหร่จะแจ้งเตือนทันที');
-  return eo + `<div class="list rjL">${jobs.map(j => {
-    const it = G.items[j.item], st = j.state;
-    const where = j.npc ? `${AREA[j.area]?.name || ''}` : 'ลูกค้าผู้เล่น (ตำแหน่งสด)';
-    let btn = '';
-    if (st === 'open') btn = !lic('driving') ? B('🪪 ไปสอบก่อน', { fn: 'guide', key: 'dealer' }) : B(`รับออเดอร์ ⚡${Math.ceil(5 * (G.energyMul || 1))}`, { t: 'order_take', id: j.id }, 'good');
-    else if (st === 'taken') btn = `<div class="col2">${j.src === 'market' ? B('📍 ไปตลาด', { fn: 'guide', key: 'market' }, 'good') : B('📍 ไปร้าน', { fn: 'guide', key: 'restaurant' }, 'good')}${B('คืน', { t: 'order_drop', id: j.id })}</div>`;
-    else btn = j.npc ? B('📍 ไปส่ง', { fn: 'guidePt', x: j.dest.x, y: j.dest.y, area: j.area, label: `ส่งให้ ${j.cust}` }, 'primary') : B('📍 ไปส่ง', { fn: 'guide', key: 'p' + j.custId }, 'primary');
-    const state = st === 'open' ? '🆕 รอไรเดอร์' : st === 'taken' ? (j.src === 'market' ? '🏃 ไปรับที่ตลาดกลาง' : '🏃 ไปรับที่ร้าน') : j.src === 'market' ? '📦 ไปส่งลูกค้า' : '🥡 ไปส่งลูกค้า';
-    return itemRowRaw(it.icon, `${j.src === 'market' ? '🏪 ' : ''}${esc(it.name)}${j.qty > 1 ? ' x' + j.qty : ''} → ${esc(j.cust)}`, `<b style="color:var(--acc)">ได้ ~${money(j.pay || j.fee)}</b>${j.tip ? ' (รวมทิป)' : ''}<br>${state}<br>📍 ${where}`, btn);
-  }).join('')}</div>`;
 }

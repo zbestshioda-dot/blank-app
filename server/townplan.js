@@ -204,6 +204,8 @@ function apply(ctx) {
   { const b = BUILDINGS.find(q => q.id === 'playland'); lay(44, 117, 50, 121, '.'); lay(45, 118, 49, 121, 'B'); Object.assign(b, { x: 45, y: 118, w: 5, h: 4 }); }   // (its new picture is 5 tiles wide, not 7)
   for (let i = TREES.length - 1; i >= 0; i--) if (TREES[i][1] === 121 && TREES[i][0] > 51 && TREES[i][0] < 82) TREES.splice(i, 1);
   lay(56, 117, 76, 120, 's'); for (const [s, x, y] of [['d_sandbox', 53.7, 119.6], ['d_slide', 58, 119.8], ['d_swing', 62.5, 119.7], ['d_dome', 67, 119.8], ['d_seesaw', 71.1, 119.6], ['d_springer', 73.9, 119.3], ['d_springer', 75.4, 119.3]]) P(s, x, y);
+  // a closed tile must show why: the row in front of the pines kept 'T' (a tree) after its trees were gone, an unseen wall (bug 25 Dec)
+  { const has = new Set(TREES.map(t => t[0] + ',' + t[1])); each(0, 0, 109, 124, (x, y) => { if (get(x, y) === 'T' && !has.has(x + ',' + y)) set(x, y, '.'); }); }
   return K.rows();
 }
 

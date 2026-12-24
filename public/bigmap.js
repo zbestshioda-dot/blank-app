@@ -6,7 +6,7 @@
 const MAP_COL = { '=': '#5d636d', ',': '#c9c5b5', c: '#c4b494', w: '#5fb4e6', p: '#b48a5c', s: '#ecdcab', f: '#8a6040', B: '#9a8a7a', T: '#6fae5c', '.': '#8cc56f', o: '#8cc56f', m: '#a7d07a', k: '#e0b083', ' ': '#07090c' };
 let mapZoom = 1, mapCur = null, mapMode = 'places', mapCat = 'fav';
 // ⭐ the first tab is short (no scrolling): your home + workplace, today's quest places, where you went last, then the everyday places
-const MAP_DAILY = ['cstore', 'market', 'bank', 'hospital', 'restaurant', 'fishclub', 'toolshop', 'craft'];
+const MAP_DAILY = ['cstore', 'market', 'bank', 'hospital', 'restaurant', 'fishclub', 'toolshop', 'craft', 'cave'];
 const mapRecent = () => { try { const v = JSON.parse(localStorage.getItem('lt_mrec') || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
 const mapWent = k => { try { localStorage.setItem('lt_mrec', JSON.stringify([k, ...mapRecent().filter(x => x !== k)].slice(0, 4))); } catch { } };
 // branches of one shop, bus stops, bike stands = one card that goes to the nearest one (the pins on the picture stay)
@@ -60,6 +60,9 @@ function openMap(mapId, keepScroll) {
   $('#mapView').classList.remove('hidden');
   $('#mapTabs').innerHTML = G.areas.filter(a => a.id === mapId).map(a => `<button data-map="${a.id}" class="${a.id === mapId ? 'primary' : ''}">${a.name}</button>`).join('');
   $('#mapTitle').textContent = A.name || 'แผนที่';
+  { const none = me.career === 'none', w = $('#mapWork'), h = $('#mapHome'), put = (b, t, s) => { b.querySelector('b').textContent = tr(t); b.querySelector('small').textContent = tr(s); };   // 💼🏠 the two trips everyone makes, on top
+    put(w, none ? 'หางานแรก' : 'ไปทำงาน', none ? 'พี่ฟ้าพาไปสมัคร' : targetOf(workTarget(me.career))?.label || ''); put(h, 'กลับบ้าน', mapId === 'housing' && me.hown ? 'เดินไปหน้าบ้าน' : 'วินหรือป้ายรถเมล์ใกล้สุด');
+    w.onclick = () => { FX.play('click'); closeMap(); goWork(); }; h.onclick = () => { FX.play('click'); closeMap(); goHome(); }; }
   $('#mapTabs').querySelectorAll('[data-map]').forEach(b => b.onclick = () => { mapZoom = 1; openMap(b.dataset.map); });
   // the map fills its own box (CSS decides: beside the list when the screen is wide, above it on a portrait phone); it covers the box, drag to look around
   const c = $('#bigMap'), W = A.w, H = A.h, box = $('#mapScroll'), bw = Math.max(120, box.clientWidth), bh = Math.max(120, box.clientHeight);
@@ -115,6 +118,7 @@ function openMap(mapId, keepScroll) {
     const pa = AREA.park, P0 = G.football?.pitch;
     if (pa) pin('ride_carousel', '🎡', 'สวนสนุก', 'เครื่องเล่น ร้านขนม ลูกโป่ง', pa.x + pa.w / 2, pa.y + pa.h / 2);
     if (P0) pin('seat_fb8_0', '⚽', 'สนามฟุตบอล', 'เตะบอลกับเพื่อน นั่งดูบนอัฒจันทร์', P0.x + P0.w / 2, P0.y + P0.h / 2);
+    const cv = STN('cave'); if (cv) pin('cave', '🗝️', 'ถ้ำสมบัติ', 'ลงถ้ำหาสมบัติ สู้มอนสเตอร์', cv.x, cv.y);
     if (STN('pshop_sq')) pin('pshop_sq', '⛲', 'ลานน้ำพุ', 'ม้านั่ง · รถไอติม & ขนม', 56.5, 58.5);
     if (G.ranch && STN('ranch')) pin('ranch', '🐄', 'ฟาร์มปศุสัตว์', 'ไก่ หมู วัว · งานคนเลี้ยงสัตว์', (G.ranch.x0 + G.ranch.x1) / 2, (G.ranch.y0 + G.ranch.y1) / 2);
   }

@@ -467,7 +467,12 @@ function drawSprinkler(e, X, Y, t) {
   for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; ctx.beginPath(); ctx.arc(px + Math.cos(a) * R, py + Math.sin(a) * R * .8 - Math.sin(ph * Math.PI) * TS * .3, Math.max(1.5, TS * .05), 0, 7); ctx.fill(); }
 }
 // a crop on a soil tile: wet soil darkens, a dry one asks for water; the plant goes seed -> sprout -> leafy -> budding -> ripe
-const CROP_TINT = {}, CROP_IMG = new Image(), CROP_ROW = { rice: 0, corn: 1, chili: 2, durian: 3, tomato: 4, sunflower: 5, pumpkin: 6, watermelon: 7, carrot: 8, strawberry: 9 }; CROP_IMG.src = 'assets/crops.webp?v=3';
+// a sheet copied onto a canvas of our own once it is in: some phones mix up the memory of pictures they let go and draw another one in its place (25 Dec: beds covered in snowy leaves)
+function keptSheet(src) {
+  const c = document.createElement('canvas'), im = new Image(); c.naturalWidth = 0; c.complete = false;
+  im.onload = () => { c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); c.naturalWidth = c.width; c.complete = true; }; im.src = src; return c;
+}
+const CROP_TINT = {}, CROP_IMG = keptSheet('assets/crops.webp?v=3'), CROP_ROW = { rice: 0, corn: 1, chili: 2, durian: 3, tomato: 4, sunflower: 5, pumpkin: 6, watermelon: 7, carrot: 8, strawberry: 9 };
 function cropTint(id) {                         // the ripe crop's colour, for the buds (sampled once from its emoji)
   if (CROP_TINT[id]) return CROP_TINT[id];
   try { const c = document.createElement('canvas'); c.width = c.height = 16; const g = c.getContext('2d'); g.font = '14px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(G.items[id].icon, 8, 9);
@@ -490,7 +495,7 @@ function cropTags() {
   }
 }
 // 🟫 hoed soil from assets/soil.webp (row 0 dry, row 1 wet; 16 joins = soilSprite's y_soil<i>); wet fades in over 0.6 s after watering
-const SOIL_IMG = new Image(); SOIL_IMG.src = 'assets/soil.webp?v=1'; const SOIL_WET = new Map();
+const SOIL_IMG = keptSheet('assets/soil.webp?v=1'), SOIL_WET = new Map();
 function drawSoil(e, X, Y) {
   if (!SOIL_IMG.naturalWidth) return false;
   const i = +e[0].slice(6) || 0, x = Math.round((e[1] - .5) * TS + X), y = Math.round((e[2] - 1) * TS + Y), s = Math.ceil(TS);

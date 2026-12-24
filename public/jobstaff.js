@@ -217,6 +217,7 @@ function nameAndBubble0(p, px, top, mine, t = performance.now()) {
     const k = 1 - (p.emoT - performance.now()) / 4200, by = yTop - TS * .42 - Math.sin(Math.min(1, k * 4) * Math.PI / 2) * TS * .25;
     ctx.save(); drawEmo(p.emo, px, by - TS * .3 - (p.bubble && performance.now() < p.bt ? TS * .6 : 0) + Math.sin(t / 160) * 2, TS * .95); ctx.restore();
   }
+  if (p.id === myId) khSign(px, yTop, t);
   if (p.bubble && performance.now() < p.bt) {
     const txt = p.bubble.length > 30 ? p.bubble.slice(0, 29) + '…' : p.bubble;
     ctx.font = `${Math.round(TS * .3)}px 'Kodchasan','Noto Sans Thai',sans-serif`;
@@ -229,6 +230,7 @@ function nameAndBubble0(p, px, top, mine, t = performance.now()) {
 // names hidden: only the emote and the chat bubble float over the head
 function chatOnly(p, px, yTop, t) {
   if (p.emo && performance.now() < p.emoT) { ctx.save(); drawEmo(p.emo, px, yTop - TS * .3 - (p.bubble && performance.now() < p.bt ? TS * .6 : 0) + Math.sin(t / 160) * 2, TS * .95); ctx.restore(); }
+  if (p.id === myId) khSign(px, yTop, t);
   if (p.bubble && performance.now() < p.bt) {
     const txt = p.bubble.length > 30 ? p.bubble.slice(0, 29) + '…' : p.bubble;
     ctx.font = `${Math.round(TS * .3)}px 'Kodchasan','Noto Sans Thai',sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -461,6 +463,8 @@ function drawMini() {
   if (me?.alms && mapId === 'town') { const b = (performance.now() / 350 | 0) % 2; me.alms.pts.forEach((q, i) => { if (me.alms.got[i]) return; const x = (q[0] - A.x) * 2, y = (q[1] - A.y) * 2; g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y, 7, 0, 7); g.fill(); g.fillStyle = b ? '#ffb300' : '#ffd84d'; g.beginPath(); g.arc(x, y, 5, 0, 7); g.fill(); });
   }
   if (mapId === 'town') { const x = (74 - A.x) * 2, y = (67 - A.y) * 2, big = me?.alms?.got.every(Boolean); g.font = `${big ? 20 : 14}px 'Apple Color Emoji','Noto Color Emoji',serif`; g.textAlign = 'center'; g.fillText('🛕', x, y + 5); }
+  if (mapId === 'town' && mmK === 1) { const c = STN('cave'); if (c) { const x = (c.x - A.x) * 2, y = (c.y - A.y) * 2, R0 = 7;   // 🗝️ the treasure cave: a dark arch in a gold ring (players could not find it)
+    g.fillStyle = '#ffd45c'; g.beginPath(); g.arc(x, y, R0, 0, 7); g.fill(); g.fillStyle = '#6d5a4a'; g.beginPath(); g.arc(x, y, R0 - 1.6, 0, 7); g.fill(); g.fillStyle = '#140c10'; g.beginPath(); g.arc(x, y, 3, Math.PI, 0); g.lineTo(x + 3, y + 4); g.lineTo(x - 3, y + 4); g.closePath(); g.fill(); g.fillStyle = '#ffd45c'; g.fillRect(x - 1, y + 1, 2, 2); } }
   if (me?.dogq?.kind === 'thief' && mapId === 'town') { const b = (performance.now() / 300 | 0) % 2, x0 = (me.dogq.x - A.x) * 2, y0 = (me.dogq.y - A.y) * 2; g.fillStyle = '#fff'; g.beginPath(); g.arc(x0, y0, 8, 0, 7); g.fill(); g.fillStyle = b ? '#ff2a2a' : '#a80000'; g.beginPath(); g.arc(x0, y0, 6, 0, 7); g.fill(); }
   if (me?.dogq?.hc && mapId === 'town') { const [hx, hy, hr] = me.dogq.hc; g.strokeStyle = (performance.now() / 400 | 0) % 2 ? '#ffd23a' : '#ff9f1a'; g.lineWidth = 3; g.setLineDash([6, 4]); g.beginPath(); g.arc((hx - A.x) * 2, (hy - A.y) * 2, hr * 2, 0, 7); g.stroke(); g.setLineDash([]); g.font = '16px serif'; g.textAlign = 'center'; g.fillText('🐕', (hx - A.x) * 2, (hy - A.y) * 2 + 6); }
   { const q = PETST.get(myId); if (q && mapOf(areaOf(q.x, q.y)?.id) === mapId) { const mx = (q.x - A.x) * 2, my = (q.y - A.y) * 2; g.fillStyle = '#fff'; g.beginPath(); g.arc(mx, my, 4.5, 0, 7); g.fill(); g.fillStyle = '#ff7eb0'; g.beginPath(); g.arc(mx, my, 3, 0, 7); g.fill(); } }   // your pet: a pink dot

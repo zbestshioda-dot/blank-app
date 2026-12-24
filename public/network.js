@@ -179,12 +179,7 @@ function handle(m) {
     case 'share': shareOffer(m); break;
     case 'fc': fcMsg(m); break;
     case 'hc': hcShow(m); break;
-    case 'dg': {                                  // 🗝️ treasure cave: sounds from what changed, then redraw
-      const o = DGV?.g, n = m.g;
-      if (o && n) { if (n.hp < o.hp) { FX.play('chop'); DGHIT = Date.now(); } else if (n.bag.money > o.bag.money) FX.play('prize', n.bag.shard > o.bag.shard ? 5 : n.bag.crystal > o.bag.crystal ? 3 : 1); else if (n.f > o.f) FX.play('pop'); if (n.relics.length > o.relics.length) FX.play('levelup'); }
-      if (o && !n && m.res) FX.play(m.res.over === 'dead' ? 'fail' : 'chime');
-      DGV = m; if (panel?.kind === 'dg') refreshPanel(true); break;
-    }
+    case 'dg': dgIn(m); break;   // 🗝️ treasure cave (cave.js)
     case 'wedinfo': WEDI = m; m._t = Date.now(); if (['wed', 'couple'].includes(panel?.kind)) refreshPanel(true); break;
     case 'wedask': openPanel({ kind: 'wedask', ...m }); FX.play('coin'); break;
     case 'fw': fwShow(m); break;
@@ -234,7 +229,7 @@ function handle(m) {
     case 'ctc': ctcFaces(m); break;
     case 'mkbook': MKB = { ...m, sig: mkSig(m.id) }; fkPopDraw(); break;   // 🏪 market.js
     case 'eggbook': EGGBOOK = m; if (panel?.kind === 'eggbook' || panel?.kind === 'lbook') refreshPanel(true); break;
-    case 'memlock': MEMLOCK = m; if (panel?.kind === 'memlock') refreshPanel(true); break;
+    case 'memlock': mlkMsg(m); break;
     case 'hginv': popup(`👻 <b>${esc(m.from)}</b> ชวนคุณเข้าตี้บ้านผีสิง (ห้อง ${esc(m.code)} · ${m.n}/3)`, [['✅ เข้าตี้เลย', 'primary', () => send({ t: 'haunt', op: 'pjoin', code: m.code })], ['ปฏิเสธ', '', () => {}]], 25000, true); FX.play('giggle'); break;
     case 'hgdash': if (Date.now() > hgDashT) { hgDashT = Date.now() + 1500; hgSnd('sting', .7) || FX.play('groan'); } if (navigator.vibrate) navigator.vibrate(70); hgStaticT = Date.now() + 220; hgStaticA = .25; break;   // 💨 a ghost lunges at you
     case 'ww': case 'wwturn': case 'wwdie': wwMsg(m); break;
