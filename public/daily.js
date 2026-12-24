@@ -20,7 +20,7 @@ function riftHud() {
   if (!el._put) popMoved();
 }
 setInterval(() => { if (RIFT?.on) riftHud(); }, 1000);
-const BUS_IMG = new Image(), NM_IMG = new Image(), NM_SPOT = { x: 50.6, y: 28.2 }; BUS_IMG.src = 'assets/bus99_ghost.webp?v=1'; NM_IMG.src = 'assets/nightmarket_stall.webp?v=3';
+const BUS_IMG = new Image(), NM_IMG = new Image(), NM_SPOT = { x: 50.6, y: 28.2 }; BUS_IMG.src = 'assets/bus99_ghost.webp?v=1'; NM_IMG.src = 'assets/nightmarket_stall.webp?v=2';
 let autoPop = 0;   // 🪟 one pop-up per visit (paper, gift, update news, Christmas): returning players had 3 stacked on login
 const popOnce = () => autoPop ? false : (autoPop = 1, true);
 const xtraSeen = k => { try { return localStorage.getItem(k); } catch { return 1; } }, xtraMark = k => { try { localStorage.setItem(k, 1); } catch { } };
@@ -795,7 +795,7 @@ function bindSpr(root) {
   const R = Math.min(2, Math.round(devicePixelRatio || 1)), cvs = [...root.querySelectorAll('[data-spr]')], cw = cvs.map(c => { if (c._lw) return 0; const s = getComputedStyle(c); return [parseFloat(s.width), parseFloat(s.height)]; });   // 🔍 sharp on phones: draw at screen pixels (reads first, then writes: no layout thrash)
   cvs.forEach((c, i) => { if (!c._lw) { c._lw = c.width; c._lh = c.height; if (R > 1) { const [w, h] = cw[i] || [], z = w / c._lw; if (!w || (z > .5 && z < 1.05 && Math.abs(h / c._lh - z) < .03)) { /* 🐞 its own size (maybe shrunk by a zoomed menu): pin it, or the 2x canvas shows 2x big */ c.style.width = c._lw + 'px'; c.style.height = c._lh + 'px'; } c.width = c._lw * R; c.height = c._lh * R; } } });
   cvs.forEach(c => { const draw = () => { const n = c.dataset.spr, sp = atlas?.sprites?.[n]; if (!sp || !atlasImg) return setTimeout(draw, 300);
-    let src = atlasImg, r = sp; if ((HALF_ATLAS || isHD(n)) && SHARP_OK(n, sp)) { const b = bldImg(n); if (b) { src = b; r = [0, 0, b.naturalWidth, b.naturalHeight]; } else if (!BLDI.get(n)?.bad) return setTimeout(draw, 150); }   // 📱 phones: the sprite's own sharp file (some Androids drew garbage from the big half atlas: crop icons showed bits of furniture)
+    let src = atlasImg, r = sp; if ((HALF_ATLAS || RIDEN.test(n)) && SHARP_OK(n, sp)) { const b = bldImg(n); if (b) { src = b; r = [0, 0, b.naturalWidth, b.naturalHeight]; } else if (!BLDI.get(n)?.bad) return setTimeout(draw, 150); }   // 📱 phones: the sprite's own sharp file (some Androids drew garbage from the big half atlas: crop icons showed bits of furniture)
     let W = c._lw || c.width, H = c._lh || c.height, q = c.width / W, fish = c.classList.contains('fspr'), fit = c.classList.contains('vfit'), g = c.getContext('2d'), k = fish ? Math.min((W - 2) / sp[2], (H - 2) / sp[3]) : fit ? Math.min((W - 20) / sp[2], (H - 14) / sp[3]) : Math.min((W - 8) / sp[2], (H - 6) / sp[3], 1.6);
     if (fish && k * q >= 2) k = Math.floor(k * q) / q;   // 🐟 whole screen pixels per sprite pixel: even, crisp blocks (an uneven ×2.3 looked broken)
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.setTransform(q, 0, 0, q, 0, 0); g.imageSmoothingEnabled = !fish || k * q < 1; g.imageSmoothingQuality = 'high';

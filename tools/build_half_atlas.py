@@ -27,7 +27,6 @@ for name, suf in [('atlas', ''), ('atlas_snow', '_s')]:
     for k, (X, Y, w, h) in J['sprites'].items():
         if not sharpOk(k, w, h): continue
         if re.match(r'(w_[a-z0-9]+_[sfb]|st_[a-z]{4,})$', k): continue   # ridden vehicles, fish statues: 3x pictures from tools/sharp_vehicles.py, tools/cut_fish_statues.py
-        if k in J.get('hd', ()): continue   # furniture: 2.5x pictures from tools/sharp_furniture.py
         if suf and k + suf in J['sprites']: continue   # <name>_s is a sprite of its own (furniture seen from the side): the snow copy took its place and phones drew the front
         f = os.path.join(A, 'bld', k + suf + '.webp'); im.crop((X, Y, X + w, Y + h)).save(f, 'WEBP', quality=92, method=6); tot += os.path.getsize(f)
     print(name, '-> bld/*' + suf + '.webp', tot, 'bytes')

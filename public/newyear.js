@@ -11,7 +11,7 @@ function nyYear() {   // the year being welcomed (2027) while the town is dresse
 }
 const nyOn = () => {
   if (drawArea?.id !== 'town' || !nyYear()) return false;
-  if (!nyAsked) { nyAsked = true; fetch('assets/newyear.json?v=1').then(r => r.json()).then(j => { const im = new Image(); im.onload = () => { NYJ = j; NYIMG = im; }; im.src = 'assets/newyear.webp?v=2'; }).catch(() => { nyAsked = false; }); }
+  if (!nyAsked) { nyAsked = true; fetch('assets/newyear.json?v=1').then(r => r.json()).then(j => { const im = new Image(); im.onload = () => { NYJ = j; NYIMG = im; }; im.src = 'assets/newyear.webp?v=1'; }).catch(() => { nyAsked = false; }); }
   return !!NYJ;
 };
 const nyCrate = (X, Y) => { const [, x, y] = NY_AT[6]; return nyOn() && x * TS + X > 0 && x * TS + X < VW && y * TS + Y < VH && y * TS + Y > VH * .5 ? [x, y - 1.2] : null; };   // rockets start from it when it is in view

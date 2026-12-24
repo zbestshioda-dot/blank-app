@@ -110,18 +110,16 @@ let petAsked = false; const petGet = () => {
 const HALF_ATLAS = TOUCH_UI || IOS || LITE;
 fetch(`assets/atlas.json?v=${AV}f`).then(r => r.json()).then(j => {
   if (HALF_ATLAS) { j.tile /= 2; for (const k in j.sprites) j.sprites[k] = j.sprites[k].map(v => v / 2); }
-  HDN = new Set(j.hd); atlas = j; const url = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + (HALF_ATLAS ? '_half' : '') + '.webp?v=' + AV, plain = () => { const im = new Image(); im.onload = () => { atlasImg = im; }; im.src = url; };
+  atlas = j; const url = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + (HALF_ATLAS ? '_half' : '') + '.webp?v=' + AV, plain = () => { const im = new Image(); im.onload = () => { atlasImg = im; }; im.src = url; };
   if (HALF_ATLAS) plain(); else unpack(url).then(b => { atlasImg = b; }).catch(plain);   // PC: decoded once and kept (a plain image of this size was re-decoded on first use / after the browser dropped it: 100+ ms freezes)
 });
 // 📱 phones: buildings, trees, props and cars are drawn from their own full-size file (assets/bld/), loaded when near and dropped when far,
 // so they stay sharp (the half atlas made shops blurry) without the memory of the full atlas; until one arrives the half atlas stands in
-// 🪑🌳 furniture, trees, fences and garden pieces have 2.5x pictures of its own (tools/sharp_furniture.py; names in atlas.json `hd`), like the ridden vehicles below: every screen draws those
-let HDN = new Set(); const isHD = name => HDN.has(name) || RIDEN.test(name);
-const SHARP_OK = (name, s) => HDN.has(name) || s[2] * s[3] >= 250 && !name.startsWith('g_') && !name.startsWith('fl_');   // half-atlas size; tools/build_half_atlas.py exports the same set (1000+ px full size)
+const SHARP_OK = (name, s) => s[2] * s[3] >= 250 && !name.startsWith('g_') && !name.startsWith('fl_');   // half-atlas size; tools/build_half_atlas.py exports the same set (1000+ px full size)
 const BLDI = new Map(), BLDQ = []; let bldBusy = 0, bldT = 0;   // name -> { img, ok, used } · waiting names · loads in flight · seconds tick
 // 🚗 what players ride has 3x pictures of its own (tools/sharp_vehicles.py), the fish statues too (tools/cut_fish_statues.py): used on every screen, computers too. Bump VEH_V after a new cut
-const VEH_V = 's2', RIDEN = /^(w_[a-z0-9]+_[sfb]|st_[a-z]{4,})$/;
-const sharpImg = (name, s) => (HALF_ATLAS || isHD(name)) && SHARP_OK(name, s) ? bldImg(name) : null;
+const VEH_V = 's1', RIDEN = /^(w_[a-z0-9]+_[sfb]|st_[a-z]{4,})$/;
+const sharpImg = (name, s) => (HALF_ATLAS || RIDEN.test(name)) && SHARP_OK(name, s) ? bldImg(name) : null;
 setInterval(() => bldT++, 1000);
 function bldPump() {
   while (bldBusy < 4 && BLDQ.length) {
@@ -136,7 +134,7 @@ function bldPump() {
       bldPump();
     };
     e.img.onload = () => (e.img.decode ? e.img.decode() : Promise.resolve()).then(() => done(1), () => done(1));   // decode before the first draw: no hitch mid-frame
-    e.img.onerror = () => done(0); const veh = RIDEN.test(e.n); e.img.src = `assets/bld/${e.n}${SNOW && !isHD(e.n) ? '_s' : ''}.webp?v=${veh ? VEH_V : AV}`;
+    e.img.onerror = () => done(0); const veh = RIDEN.test(e.n); e.img.src = `assets/bld/${e.n}${SNOW && !veh ? '_s' : ''}.webp?v=${veh ? VEH_V : AV}`;
   }
 }
 function bldImg(name) {
@@ -151,7 +149,7 @@ setInterval(() => { for (const [k, e] of BLDI) if (!e.keep && bldT - e.used > 30
 // draw atlas sprite `name` (rect s) at dx,dy,dw,dh: the sharp single file on phones once it is in, else the atlas
 function aDraw(name, s, dx, dy, dw, dh) {
   const bi = sharpImg(name, s); ctx.imageSmoothingEnabled = true;   // (some pixel-art drawers leave it off: cars came out blocky)
-  if (bi) { const q = bi.naturalWidth > dw * DPR * 1.7; if (q) ctx.imageSmoothingQuality = 'medium'; ctx.drawImage(bi, dx, dy, dw, dh); if (q) ctx.imageSmoothingQuality = 'low'; } else ctx.drawImage(atlasImg, s[0], s[1], s[2], s[3], dx, dy, dw, dh);
+  if (bi) ctx.drawImage(bi, dx, dy, dw, dh); else ctx.drawImage(atlasImg, s[0], s[1], s[2], s[3], dx, dy, dw, dh);
 }
 let TEXA = null;   // the ground/floor textures come from a small full-size sheet (sharp on phones; on every screen since 20 Dec, so new ground art only touches atlas_tex.webp: tools/ground_tex.py)
 fetch(`assets/atlas_tex.json?v=${AV}`).then(r => r.json()).then(j => { const im = new Image(); im.onload = () => { TEXA = { ...j, img: im }; clearGroundCache(); }; im.src = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + '_tex.webp?v=' + AV + 'g3'; /* g1: ground art 20 Dec, bump after tools/ground_tex.py (the big atlas keeps AV) */ }).catch(() => { });   // ❄️ the snowy atlas is baked ahead (tools/build_snow_atlas.js): building it on the phone ran iPhones out of memory
@@ -434,7 +432,7 @@ function groundCh(ch, tx, ty) {
 const wetBy = (x, y) => { for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) if (tileAt(x + a, y + b) === 'w') return true; return false; };
 // 🌉 piers (user 20 Dec): each run of plank tiles over water is drawn as one wooden pier from tools/cut_pier.py pieces
 const PIER_IMG = new Image(), PIER_C = new Map(); let PIER_M = null;
-fetch('assets/pier.json?v=2').then(r => r.json()).then(m => { PIER_M = m; PIER_IMG.onload = () => { PIER_IMG.ok = 1; PIER_C.clear(); clearGroundCache(); PCACHE.clear(); };   /* phones keep shore tiles in PCACHE too: a pier baked before its art arrived stayed blank (user 21 Dec) */ PIER_IMG.src = 'assets/pier.webp?v=5'; }).catch(() => {});
+fetch('assets/pier.json?v=2').then(r => r.json()).then(m => { PIER_M = m; PIER_IMG.onload = () => { PIER_IMG.ok = 1; PIER_C.clear(); clearGroundCache(); PCACHE.clear(); };   /* phones keep shore tiles in PCACHE too: a pier baked before its art arrived stayed blank (user 21 Dec) */ PIER_IMG.src = 'assets/pier.webp?v=4'; }).catch(() => {});
 // a built town project's walkway (the Soi 13 bridge) is drawn by its own art: piers see water there
 function projWalk(x, y) { for (const d of PROJ?.done || []) for (const r of G.projPlace?.[d.id]?.walk || []) if (x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3]) return true; return false; }
 const pT = (x, y) => { const c = tileAt(x, y); return c === 'p' && projWalk(x, y) ? 'w' : c === 'o' && G.map.und?.[y]?.[x] === 'p' ? 'p' : c; };   // (planks under something solid, such as the lighthouse, are still the pier)

@@ -45,8 +45,7 @@ def shrink(p, w, h):
     q = np.dstack([np.asarray(Image.fromarray(q[..., i], 'F').resize((w, h), Image.BOX if p.shape[1] >= 2 * w else Image.LANCZOS)) for i in range(4)])
     return np.dstack([np.clip(q[..., :3] / np.maximum(q[..., 3:] / 255, 1e-3), 0, 255), np.clip(q[..., 3], 0, 255)])
 
-def edge(q, peel=2, thin=False, crop=True, s=1):   # s: drawn s x bigger than the atlas, the line too
-    PX = globals()['PX'] * s; peel *= s
+def edge(q, peel=2, thin=False, crop=True):
     """hard outline: the picture's own dark rim off, the town's line on. thin: lattice work keeps its own rim, only recoloured"""
     h, w, _ = q.shape; a = np.zeros((h + 2 * PX, w + 2 * PX, 4)); a[PX:-PX, PX:-PX] = q; solid = a[..., 3] > 118; lum = a[..., :3].sum(-1)
     for _ in range(peel):
@@ -85,11 +84,11 @@ def football():
     return out
 
 def hq():
-    """six bases, 3 x 2 equal frames, 96 px a tile (sharp, 24 Dec), walls ~6.4 tiles wide (door 1.35, as the shops). Flags and awning stay magenta,
+    """six bases in one row of equal frames, 48 px a tile, walls ~6.4 tiles wide (door 1.35, as the shops). Flags and awning stay magenta,
     (v, 0, v): v 225 = the gang's own colour, lighter / darker = its folds"""
     im, bg, back, mix = key('gang_hq2.jpg', 'c'); px, _ = lift('gang_hq2.jpg', 'c'); mag = (np.minimum(im[..., 0], im[..., 2]) - im[..., 1]) / 250
     flat = ndimage.binary_opening(mag > .55, iterations=2); soft = (mag > .12) & ndimage.binary_dilation(flat, iterations=5) & ~flat; px[soft, :3] = LINE   # the pink fringe of the flags is their outline
-    H, W, _ = px.shape; x0, x1, y0, y1 = 36, 798, 48, 788; PX = globals()['PX'] * 2; k = .904; fw, fh = round((x1 - x0) * k) + 2 * PX, round((y1 - y0) * k) + 2 * PX; sh = Image.new('RGBA', (fw * 3, fh * 2))
+    H, W, _ = px.shape; x0, x1, y0, y1 = 36, 798, 48, 788; k = .452; fw, fh = round((x1 - x0) * k) + 2 * PX, round((y1 - y0) * k) + 2 * PX; sh = Image.new('RGBA', (fw * 6, fh))
     for i in range(6):
         oy, ox = i // 3 * H // 2 + y0, i % 3 * W // 3 + x0; p = px[oy:oy + y1 - y0, ox:ox + x1 - x0]; f = flat[oy:oy + y1 - y0, ox:ox + x1 - x0].astype(float); q = p.copy(); q[f > 0, :3] = LINE; q[f > 0, 3] = 255
         s = q[..., 3] > 128; thin = s & ~ndimage.binary_dilation(ndimage.binary_opening(s, np.ones((3, 3)), iterations=3), iterations=4); thin[(y1 - y0) // 4:] = False; q[thin, 3] = 0   # the aerials: single lines, drawn as such
@@ -98,14 +97,14 @@ def hq():
         lab, n = ndimage.label(m)
         for j in range(1, n + 1):
             g = lab == j; ys, xs = np.where(g); X0, X1, Y0, Y1 = xs.min(), xs.max(), ys.min(), ys.max(); u, t = (xs - X0) / max(1, X1 - X0), (ys - Y0) / max(1, Y1 - Y0)
-            if X1 - X0 > 140:   # the awning: fanned stripes, a light top edge, a darker valance
-                w = .5 + (u - .5) / (.93 + .07 * t); v = np.where(np.floor(w * 9).astype(int) % 2 == 0, 225, 198); v = np.where(ys <= Y0 + 3, 255, v); v = np.where(ys >= Y1 - 11, v - 30, v); v = np.where((ys >= Y1 - 13) & (ys < Y1 - 11), 150, v)
+            if X1 - X0 > 70:   # the awning: fanned stripes, a light top edge, a darker valance
+                w = .5 + (u - .5) / (.93 + .07 * t); v = np.where(np.floor(w * 9).astype(int) % 2 == 0, 225, 198); v = np.where(ys <= Y0 + 1, 255, v); v = np.where(ys >= Y1 - 5, v - 30, v); v = np.where(ys == Y1 - 6, 150, v)
             else: v = 222 + 22 * np.sin(u * 7.2 + .6); v = np.where(t < .12, v + 10, v)   # a flag: two soft folds
             v = np.clip(np.round(v / 6) * 6, 150, 255); a[ys, xs] = np.stack([v, v * 0, v, v * 0 + 255], 1)
-        out = np.asarray(edge(a[PX:-PX, PX:-PX], crop=False, s=2)).copy(); out[(wire > 95) & (out[..., 3] == 0)] = (*LINE, 255)
+        out = np.asarray(edge(a[PX:-PX, PX:-PX], crop=False)).copy(); out[(wire > 95) & (out[..., 3] == 0)] = (*LINE, 255)
         mg = (out[..., 0] > 140) & (out[..., 2] > 140) & (out[..., 1] < 10); rgb = np.where((mg | (out[..., 3] == 0))[..., None], LINE, out[..., :3]).astype(np.uint8)   # 128 colours a base: half the download
         rgb = np.asarray(Image.fromarray(rgb).quantize(colors=128, method=Image.Quantize.MEDIANCUT, kmeans=2, dither=Image.Dither.NONE).convert('RGB')); out[..., :3] = np.where(mg[..., None], out[..., :3], rgb); out[out[..., 3] == 0] = 0
-        sh.paste(Image.fromarray(out), (i % 3 * fw, i // 3 * fh))
+        sh.paste(Image.fromarray(out), (i * fw, 0))
     sh.save(os.path.join(A, 'gang_hq.webp'), 'WEBP', lossless=True, quality=100, method=6); print('gang_hq.webp', sh.size, 'frame', fw, fh)
 
 def wheel(px):
