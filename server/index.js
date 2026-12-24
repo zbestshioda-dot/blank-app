@@ -6082,7 +6082,7 @@ function jobGame(a, m) {
   }
 }
 // 🕒 a work shift (rules: server/shift.js): start beside the job's own person, one message per customer, the pay at the end
-const shiftAt = (a, car) => { const s = ST['staff_' + car]; return !!s && areaId(a) === s.area && (s.area !== 'town' || Math.hypot(a.x - s.x, a.y - s.y) < 12); };
+const shiftAt = (a, car) => { const s = ST[SHIFT.placeOf(car)]; return !!s && areaId(a) === s.area && (s.area !== 'town' || Math.hypot(a.x - s.x, a.y - s.y) < 12); };
 function shiftAct(a, m) {
   const k = String(m.k || ''), car = Object.hasOwn(SHIFT.CAR, k) ? SHIFT.CAR[k] : '', s = a.shf, t = now();
   if (m.op === 'do' && s) { const r = SHIFT.done(s, +m.i, String(m.a || ''), +m.p, t); return r && send(a, { t: 'sh', op: 'pt', ...r }); }
@@ -6098,7 +6098,7 @@ function shiftAct(a, m) {
     return send(a, { t: 'sh', op: 'up', k, n: a.shift.up[k] });
   }
   if (m.op !== 'start' || a.down) return;
-  if (!shiftAt(a, car)) return toast(a, 'เข้ากะได้ที่ที่ทำงานของคุณ เดินไปหาเจ้าหน้าที่ประจำอาชีพก่อนนะ', '📍', false);
+  if (!shiftAt(a, car)) return toast(a, SHIFT.PLACE[car] ? `เข้ากะได้ที่${ST[SHIFT.PLACE[car]].label}` : 'เข้ากะได้ที่ที่ทำงานของคุณ เดินไปหาเจ้าหน้าที่ประจำอาชีพก่อนนะ', '📍', false);
   if (s) shiftEnd(a);
   const nx = (a.jgNext || {})['sh_' + k] || 0; if (nx > t && !godNoCd(a)) return toast(a, `พักก่อน อีก ${Math.ceil((nx - t) / 1000)} วินาทีค่อยเข้ากะใหม่`, '⏳', false);
   if (depressed(a)) return toast(a, 'ไม่มีจิตใจจะทำงาน... (ความสุขต่ำมาก)', '😞', false);

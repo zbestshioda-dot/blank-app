@@ -27,6 +27,8 @@ NAMES = {
     'beggar': 'gtr khaen drums flute hat0 hat1 hat2 hat3 pup0 pup1 brolly gcoin',
     'thug': 'arm0 arm1 fist palm puff sweat turnb dizzy chili balm champ thbell',
     'templeboy': 'broom leaf0 leaf1 bodhi pile0 pile1 pile2 tbasket doga dogb hen tbell',
+    'brahmin': 'bhand point gust conch thread hwater herbs baisri spb spo spg spw',
+    'shaman': 'cauld ladle puffg vial rosel turm peafl coco ghgran ghboy ghuncle ghcat',
     'monk': 'mcand0 mcand1 mcand2 mcand3 bowl mallet hbell2 ching lotus0 lotus1 lotus2 censer',
 }
 RUN = {'rancher'}   # rows of running frames: one frame for the whole row, so that nothing jumps

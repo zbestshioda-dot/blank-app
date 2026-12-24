@@ -22,24 +22,29 @@ function endTut(full) {   // the opening is over (or there was none) · full: "h
   if (nbActive() && G.nbSteps) nbAutoGuide();
   else if (me && me.career === 'none' && !me.rod) { setGuide('staff_fishing', true); toast('ลูกศรสีเหลืองจะพาไปหาน้าเล็ก ซื้อเบ็ดแล้วตกปลาหาเงินก้อนแรก!', '🎣'); }
 }
-function showDaily(d) {
-  if (dailyWait() || obBusy() || (guide && autoNav)) { pendingDaily = d; return; }
+function showDaily(d, force) {
+  if (!force && (dailyWait() || obBusy() || (guide && autoNav))) { pendingDaily = d; return; }
   const box = $('#daily');
   if (d.streak > 1) FX.play('dawn');
-  const L = d.login, bigIt = d.big?.item && G.shop.furniture[d.big.item];
-  box.innerHTML = `<div class="tutIcon">${d.big ? '🎉' : '🎁'}</div><h2>โบนัสเข้าเกมวันที่ ${d.streak}</h2><p>เข้าเล่นทุกวันติดต่อกัน รางวัลจะเพิ่มขึ้นเรื่อยๆ${d.streak > 7 ? ' (หลังวันที่ 7 เพิ่มวันละ 10 LC สูงสุด 500 LC)' : ''}</p>
-    <div class="days">${d.table.map((v, i) => `<div class="${i + 1 < Math.min(d.streak, 7) ? 'got' : i + 1 === Math.min(d.streak, 7) ? 'now' : ''}"><small>วัน ${i + 1}${i === 6 ? '+' : ''}</small><b>${(i === 6 ? Math.max(v, d.reward) : v).toLocaleString()} LC</b></div>`).join('')}</div>
-    <div class="big-reward">+${money(d.reward)}</div>
-    ${d.big ? `<div class="bigGift">🎉 <b>รางวัลใหญ่ เข้าเกมครบ ${d.days} วัน!</b><br>+${money(d.big.cash)}${bigIt ? ` และ ${bigIt.icon} <b>${bigIt.name}</b> (เฟอร์นิเจอร์พิเศษ ความสบาย +${bigIt.comfort} ตั้งในบ้านให้อัตโนมัติ)` : ''}</div>` : ''}
-    ${L ? `<div class="sub">พรุ่งนี้ได้ <b>${money(L.tomorrow)}</b> · อีก <b>${L.toBig}</b> วันถึงรางวัลใหญ่ 🎉</div>` : ''}
-    <div class="rowf" style="margin-top:8px"><button id="dailyMore">📅 ดูความคืบหน้า</button><button class="primary big" id="dailyOk" style="flex:1">รับเลย!</button></div>`;
+  // the seven days shown: the first week, later the days around today; what a day brings = loginReward / gems / BIG_EVERY in server/index.js
+  const L = d.login, S = d.streak, ev = L?.every || 30, from = S <= 7 ? 1 : S - 2, pay = n => n <= 7 ? d.table[n - 1] : Math.min(500, 300 + 10 * (n - 7)), it = k => k && G.shop.furniture[k], nx = L && it(L.big.item), won = d.big && it(d.big.item), into = L ? L.toBig === ev ? d.big ? ev : 0 : ev - L.toBig : 0;
+  const day = n => { const big = (d.days + n - S) % ev === 0, g = n % 7 === 0; return `<span class="${n < S ? 'ok' : n === S ? 'on' : ''}${big ? ' big' : ''}"><small>${n === S ? 'วันนี้' : `วัน ${n}`}</small><i><img src="assets/${big ? 'nb/gift' : g ? 'gemshop/gem' : 'nb/coin'}.webp?v=1" alt=""></i><b>${big ? 'ใหญ่!' : g ? '+10' : pay(n)}</b></span>`; };
+  const pic = '<img src="assets/nb/gift.webp?v=1" alt="">';
+  box.className = 'dbo';
+  box.innerHTML = `<div class="dbS"><img class="dbF" src="${tcSrc('fah', 'h')}" alt=""><div><small>เข้าเมืองติดกัน</small><b>${S}<u>วัน</u></b></div></div>
+    <div class="dbB"><div class="dbR"><span><img src="assets/nb/coin.webp?v=1" alt=""><b>+${money(d.reward)}</b></span><span><img src="assets/gemshop/gem.webp?v=1" alt=""><b>+${d.gems}</b></span></div>
+    ${d.big ? `<div class="dbW">${pic}<span><small>รางวัลใหญ่ เข้าเกมครบ ${d.days} วัน</small><b>+${money(d.big.cash)} · 💎50</b>${won ? `<small>${esc(won.name)} ตั้งในบ้านให้แล้ว</small>` : ''}</span></div>` : ''}
+    <div class="dbD">${Array.from({ length: 7 }, (_, i) => day(from + i)).join('')}</div>
+    ${L && !d.big ? `<div class="dbG">${pic}<span><small>${L.toBig === 1 ? 'พรุ่งนี้ได้รางวัลใหญ่' : `อีก ${L.toBig} วันได้รางวัลใหญ่`}</small><b>${money(L.big.cash)}${nx ? ` + ${esc(nx.name)}` : ''}</b><u><s style="width:${into / ev * 100}%"></s></u></span></div>` : ''}
+    <button class="primary" id="dailyOk">รับเลย!</button><button id="dailyMore">ดูรางวัลทั้งหมด</button></div>`;
   $('#dailyWrap').classList.remove('hidden');
-  $('#dailyOk').onclick = () => { $('#dailyWrap').classList.add('hidden'); FX.play('coin', true); };
-  $('#dailyMore').onclick = () => { $('#dailyWrap').classList.add('hidden'); FX.play('coin', true); openPanel({ kind: 'rewards' }); };
+  const shut = then => { if (box.dataset.go) return; box.dataset.go = 1; FX.play('coin', true); navigator.vibrate?.(15); box.classList.add('go'); const r = box.querySelector('.dbR'); for (let i = 0; i < 12; i++) r.insertAdjacentHTML('beforeend', `<img class="dbC" src="assets/${i % 4 ? 'nb/coin' : 'gemshop/gem'}.webp?v=1" alt="" style="--x:${Math.round((Math.random() - .5) * 300)}px;--y:${-60 - Math.round(Math.random() * 130)}px;animation-delay:${i * 18}ms">`);
+    setTimeout(() => { delete box.dataset.go; $('#dailyWrap').classList.add('hidden'); then?.(); }, matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 620); };
+  $('#dailyOk').onclick = () => shut(); $('#dailyMore').onclick = () => shut(() => openPanel({ kind: 'rewards' }));
 }
 // driving test
 function showDriveTest(m) {
-  const qs = m.qs, box = $('#daily'), ans = [];
+  const qs = m.qs, box = $('#daily'), ans = []; box.className = 'tutCard';
   box.innerHTML = `<div class="tutIcon">${m.lic === 'driving' ? '🪪' : '👮'}</div><h2>สอบ${esc(m.title)}</h2><p>ตอบให้ถูกทุกข้อ</p>${qs.map((q, i) => `<div class="dq"><b>${i + 1}. ${esc(q.q)}</b>${q.a.map((a, j) => `<button data-q="${i}" data-a="${j}">${esc(a)}</button>`).join('')}</div>`).join('')}<button class="primary big" id="dtOk" disabled>ส่งคำตอบ</button>`;
   $('#dailyWrap').classList.remove('hidden');
   box.querySelectorAll('[data-q]').forEach(b => b.onclick = () => {

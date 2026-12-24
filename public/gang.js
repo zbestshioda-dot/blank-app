@@ -184,7 +184,7 @@ function renderPanel(p) {
         .tpk{flex:1;text-align:center;cursor:pointer;background:none;border:0;padding:4px;transition:transform .15s}.tpk:hover:not(:disabled){transform:translateY(-6px)}.tpk:disabled{opacity:.45;cursor:default}
         .tpk b{display:block;margin-top:6px}.tfl{animation:tfl .9s ease-out}@keyframes tfl{0%{transform:rotateY(90deg) scale(.8);filter:brightness(3)}60%{transform:rotateY(0) scale(1.08)}100%{transform:none}}
         .tglow{animation:tglow 2.4s ease-in-out infinite}@keyframes tglow{50%{box-shadow:0 0 22px #b07cff}}</style>`;
-      const head = `<h2>🔮 เต็นท์แม่หมอจันทรา</h2>`;
+      const head = `<h2>🔮 เต็นท์แม่หมอจันทรา</h2>${sftBox('shaman')}`;
       if (!f || !T[f.id]) {
         const poor = me.money + Math.max(0, me.bank || 0) < F.price; let bd = panel.bd; if (bd == null) try { bd = localStorage.lt_bd; } catch {} bd = bd == null || bd === '' ? -1 : +bd;
         const days = (window.LT_LANG === 'en' ? ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'] : ['อา','จ','อ','พ','พฤ','ศ','ส']).map((n, i) => B(n, { fn: 'fbd', d: i }, bd === i ? 'primary' : '')).join('');
@@ -224,7 +224,7 @@ function renderPanel(p) {
         monk += `<div class="sub">🍚 ฉันอาหารได้ 05:00–12:00 · หลังเพลฉันได้เฉพาะน้ำปานะ${me.monkFull ? ' · ✅ วันนี้ฉันอิ่มก่อนเพลแล้ว (บ่าย–ค่ำหิวช้าลง 60%)' : ' · ฉันจนอิ่มก่อนเที่ยง = บ่าย–ค่ำหิวช้าลง 60%'}</div>
           <div class="sub">🗓️ บวชมาแล้ว ${me.monkD || 0} วันในเกม · ${me.tid ? 'มีฉายา "ทิด" แล้ว' : (me.monkD || 0) >= 3 ? '<b>ครบ 3 วันแล้ว!</b> ลาสิกขา (ลาออก) ได้ฉายาถาวร "ทิด" + 🧘 จิตใจสงบ' : 'ครบ 3 วันแล้วลาสิกขา ได้ฉายาถาวร "ทิด" + 🧘 จิตใจสงบ'}</div>`;
       }
-      if ((me.virtue || 0) >= 1000 || me.career === 'brahmin') monk += me.career === 'brahmin' ? '<div class="jobbox ok">🔱 คุณเป็น<b>พราหมณ์</b> (อาชีพลับ) · มองเห็นผีเร่ร่อน ช่วยผีได้เงิน · โชคปลาหายากดีขึ้น</div>' : `<div class="jobbox">🔱 <b>อาชีพลับ: พราหมณ์</b> · ความดีของคุณถึง 1000 แล้ว เทวดาเปิดทางให้<div class="sub">${G.careers.brahmin.desc}</div>${B('🔱 รับเป็นพราหมณ์', { t: 'act', st, a: 'brahmin' }, 'primary big', me.jobWait > 0)}</div>`;
+      if ((me.virtue || 0) >= 1000 || me.career === 'brahmin') monk += me.career === 'brahmin' ? '<div class="jobbox ok">🔱 คุณเป็น<b>พราหมณ์</b> (อาชีพลับ) · มองเห็นผีเร่ร่อน ช่วยผีได้เงิน · โชคปลาหายากดีขึ้น</div>' + sftBox('brahmin') : `<div class="jobbox">🔱 <b>อาชีพลับ: พราหมณ์</b> · ความดีของคุณถึง 1000 แล้ว เทวดาเปิดทางให้<div class="sub">${G.careers.brahmin.desc}</div>${B('🔱 รับเป็นพราหมณ์', { t: 'act', st, a: 'brahmin' }, 'primary big', me.jobWait > 0)}</div>`;
       return `<h2>🛕 พระอุโบสถ</h2><div class="sub">กราบพระประธาน ขอพรให้ทำงานรุ่ง · ใช้ชุดธูปเทียนดอกไม้จากร้านค้าวัด หรือจ่ายค่าธูปเทียนหน้าโบสถ์</div>${bl}${monk}
         ${B(`🙏 ไหว้พระขอพร ${(me.inv.offering || 0) > 0 ? '(ใช้ชุดธูปเทียน 1 ชุด)' : money(G.templeq?.pray || 20)}`, { t: 'act', st, a: 'pray' }, 'good big')}${fmPray(st)}${job('monk') ? '' : staffHint('monk')}`;
     }

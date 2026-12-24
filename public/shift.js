@@ -1,8 +1,8 @@
 'use strict';
 /* 🕒 a work shift (24 Dec, user pick): three minutes at your own workplace, the customers come to you. This file = the window before it, the clock, the stage and the end card;
-   what each job does is its own file: shiftpolice.js, shiftchef.js, shiftmech.js, shiftdoctor.js, shiftcashier.js, shiftbartender.js, shiftteacher.js, and eleven that are games of their own (`own`: no queue, they bring in who comes themselves): shiftdetective.js, shiftrider.js, shiftrancher.js, shiftphotographer.js, shiftundertaker.js, shiftcourier.js, shiftoffice.js, shiftbeggar.js, shiftthug.js, shifttempleboy.js, shiftmonk.js (SFTK; shiftmerchant.js has a queue). Who comes, points and pay: server/shift.js. Design: docs/design/shift.md
+   what each job does is its own file: shiftpolice.js, shiftchef.js, shiftmech.js, shiftdoctor.js, shiftcashier.js, shiftbartender.js, shiftteacher.js, and twelve that are games of their own (`own`: no queue, they bring in who comes themselves): shiftdetective.js, shiftrider.js, shiftrancher.js, shiftphotographer.js, shiftundertaker.js, shiftcourier.js, shiftoffice.js, shiftbeggar.js, shiftthug.js, shifttempleboy.js, shiftmonk.js, shiftbrahmin.js (SFTK; shiftmerchant.js and shiftshaman.js have a queue). Who comes, points and pay: server/shift.js. Design: docs/design/shift.md
    (part of game.js: the server puts this file back at its `//#part shift.js` line, inside game.js's wrapper) Pictures: tools/cut_shift.py → SFT_V. Look = the "🕒 Work shift" block at the end of style.css */
-const SFT_V = 6, SFTK = {}, SFT = { cur: null, lob: null, at: null, im: {}, top: {} };
+const SFT_V = 7, SFTK = {}, SFT = { cur: null, lob: null, at: null, im: {}, top: {} };
 const sftKind = car => Object.keys(G.wsh?.car || {}).find(k => G.wsh.car[k] === car && SFTK[k]) || '', sftUrl = f => `assets/shift/${f}.webp?v=${SFT_V}`, sftNow = () => performance.now();
 const sftImg = f => SFT.im[f] || (SFT.im[f] = Object.assign(new Image(), { src: sftUrl(f) }));
 const sftLoad = k => Promise.all([SFT.at || fetch(`assets/shift/shift.json?v=${SFT_V}`).then(r => r.json()).then(j => { SFT.at = j; }), ...['ui', k, k + '_bg'].map(f => sftImg(f).decode().catch(() => { }))]);
@@ -10,7 +10,8 @@ const sftLoad = k => Promise.all([SFT.at || fetch(`assets/shift/shift.json?v=${S
 const sftPic = (n, em, c = '') => { const [s, x, y, w, h] = SFT.at?.[n] || ['ui', 0, 0, 1, 1], z = em / Math.max(w, h); return `<i class="sftP ${c}" style="width:${(w * z).toFixed(3)}em;height:${(h * z).toFixed(3)}em;background:url(${sftUrl(s)}) ${(-x * z).toFixed(3)}em ${(-y * z).toFixed(3)}em/${(944 * z).toFixed(3)}em auto no-repeat"></i>`; };
 const sftDraw = (g, n, cx, by, w) => { const [s, x, y, sw, sh] = SFT.at?.[n] || [], im = s && sftImg(s); if (im?.naturalWidth) g.drawImage(im, x, y, sw, sh, cx - w / 2, by - w * sh / sw, w, w * sh / sw); };
 const sftLv = k => me.shift?.up?.[k] || 0, sftWait = k => Math.max(0, Math.ceil(((me.jgNext?.['sh_' + k] || 0) - Date.now() - clockOff) / 1000));
-const sftHere = k => { const s = STN('staff_' + G.wsh.car[k]), p = P.get(myId); return !!(s && p && areaOf(p.x, p.y)?.id === s.area && (s.area !== 'town' || Math.hypot(p.x - s.x, p.y - s.y) < 11)); };
+const sftAt = k => G.wsh.at?.[G.wsh.car[k]] || 'staff_' + G.wsh.car[k];
+const sftHere = k => { const s = STN(sftAt(k)), p = P.get(myId); return !!(s && p && areaOf(p.x, p.y)?.id === s.area && (s.area !== 'town' || Math.hypot(p.x - s.x, p.y - s.y) < 11)); };
 const sftOn = () => { mgStop(); if (!$('#sftBox')) $('#mg').append(Object.assign(document.createElement('div'), { id: 'sftBox' })); $('#mg').classList.remove('hidden'); $('#mg').classList.add('sftW'); };   // (its own box beside the games' paper sheet)
 
 // 🚪 the window before a shift: the place with you in it, how it goes, your best, the helpers, the week's best
@@ -23,10 +24,10 @@ function sftLobby() {
     <div class="sftPay"><span><small>ค่าแรงต่อกะ</small><b>${pay === payS ? '' : `${pay.toLocaleString()} ถึง `}${money(payS)}</b></span><span><small>สถิติของคุณ</small><b>${best ? `${gr ? `เกรด ${gr} · ` : ''}${best.toLocaleString()} แต้ม` : 'ยังไม่เคยเข้ากะ'}</b></span></div>
     <div class="sftUp"><h4>ของช่วยงาน <small>ซื้อครั้งเดียว ใช้ได้ตลอด</small></h4>${K.up.map(([p, n, d], i) => `<div class="${i < up ? 'ok' : i > up ? 'lock' : ''}">${sftPic(p, 2.5)}<span><b>${n}</b><small>${d}</small></span>${i < up ? '<u>มีแล้ว</u>' : i > up ? `<u>${money(G.wsh.up[i])}</u>` : `<button data-up="${i}">${money(G.wsh.up[i])}</button>`}</div>`).join('')}</div>
     ${top.length ? `<div class="sftTop"><h4>แต้มสูงสุดสัปดาห์นี้</h4><ol>${top.map(([n, s, g]) => `<li><b data-raw>${esc(n)}</b><span>${g ? `เกรด ${g}` : ''}</span><u>${s.toLocaleString()}</u></li>`).join('')}</ol></div>` : ''}</div></div>
-    <div class="sftGo"><button class="sftBack">ปิด</button>${near ? `<button class="sftStart"><b>เริ่มเข้ากะ</b><small>ใช้พลังงาน ${e}</small></button>` : '<button class="sftWay"><b>พาไปที่ทำงาน</b><small>เข้ากะได้ที่ที่ทำงานของคุณ</small></button>'}</div>`;
+    <div class="sftGo"><button class="sftBack">ปิด</button>${near ? `<button class="sftStart"><b>เริ่มเข้ากะ</b><small>ใช้พลังงาน ${e}</small></button>` : `<button class="sftWay"><b>พาไปที่ทำงาน</b><small>${K.at || 'เข้ากะได้ที่ที่ทำงานของคุณ'}</small></button>`}</div>`;
   const q = s => $('#sftBox ' + s), L = q('.sftL'); L.scrollTop = sc[0]; q('.sftI').scrollTop = sc[1];
   q('.sftBack').onclick = () => { FX.play('click'); mgClose(); };
-  if (q('.sftWay')) q('.sftWay').onclick = () => { mgClose(); FN.guide({ key: 'staff_' + G.wsh.car[k] }); };
+  if (q('.sftWay')) q('.sftWay').onclick = () => { mgClose(); FN.guide({ key: sftAt(k) }); };
   if (q('.sftStart')) { const b = q('.sftStart'), tick = () => { if (!b.isConnected) return clearInterval(iv); const c = sftWait(k); b.disabled = c > 0; b.querySelector('b').textContent = c ? `พักอีก ${c} วินาที` : 'เริ่มเข้ากะ'; }, iv = setInterval(tick, 300); tick(); b.onclick = () => { FX.play('click'); b.disabled = true; send({ t: 'sh', op: 'start', k }); }; }
   L.querySelectorAll('[data-up]').forEach(b => b.onclick = () => {   // two taps on the button itself: a question of its own would open behind this window
     const n = +b.dataset.up, c = G.wsh.up[n]; if (n !== sftLv(k)) return sftLobby(); FX.play('click');
