@@ -127,7 +127,7 @@ addEventListener('click', e => { if (panelTouchT !== Infinity && e.target.closes
 for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, () => { if (panelTouchT === Infinity) { panelTouchT = performance.now() + 450; setTimeout(() => { if (panelLate && performance.now() >= panelTouchT) { panelLate = false; refreshPanel(); } }, 470); } }, true);
 const scKey = e => e.id ? '#' + e.id : e.tagName + [...e.classList].map(c => '.' + CSS.escape(c)).join('');
 // 🧭 menus tied to a spot in town (a bed, a door, a plot…): if that spot is gone, close quietly instead of showing an error (UI audit M4)
-const PANEL_CTX = new Set(['bed', 'cbed', 'hbed', 'hstair', 'coop', 'door', 'fairgame', 'gate', 'gplot', 'lot', 'merit', 'staff', 'yzone', 'player', 'ride', 'mod']);
+const PANEL_CTX = new Set(['bed', 'cbed', 'hbed', 'hstair', 'door', 'fairgame', 'gate', 'merit', 'staff', 'yzone', 'player', 'ride', 'mod']);
 // boxes inside the panel the player scrolled (only these keep their place on a refresh; reading scrollTop on every element was slow)
 // body.pnOn / dlgOn2 / mgOn mirror '#panel / #dlg / #mg is open' for CSS (was body:has(#panel:not(.hidden)) …: :has on <body> re-checked on every change)
 for (const [id, cl] of [['panel', 'pnOn'], ['dlg', 'dlgOn2'], ['mg', 'mgOn'], ['fishCue', 'fcOn'], ['hamMenu', 'hamOn'], ['login', 'loginOn'], ['ticker', 'tkOn'], ['runWin', 'runOn'], ['mapView', 'mapOn']]) { const watch = () => { const e = document.getElementById(id); if (!e) return setTimeout(watch, 400); const f = () => document.body.classList.toggle(cl, !e.classList.contains('hidden')); new MutationObserver(f).observe(e, { attributes: true, attributeFilter: ['class'] }); f(); }; watch(); }
@@ -144,12 +144,11 @@ function refreshPanel(force) {
   if (stf) html = html.replace('</h2>', `</h2><div class="npcSay"><canvas class="npcFace" data-staff="${stf.id}" width="48" height="56"></canvas><div data-m="${svJ({ fn: 'svTalk', st: panel.st })}"><b>${esc(stf.name)}</b>${esc(stf.line(me))}<i class="npcTk">💬</i></div>${TTS_ON && FX.opts.voice ? `<button class="ttsBtn" data-tts="${esc(stf.line(me))}" data-who="${stf.id}" aria-label="ฟังเสียง">🔊</button>` : ''}</div>`);
   if (!force && html === panelSig) return svPopDraw();
   const ae = document.activeElement;
-  if (!force && ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.id === 'bagSort') && $('#panelBody').contains(ae)) { if (panel.kind === 'chat') { const box = $('#chatMsgs'); if (box) box.innerHTML = chatHtml(); } if (ae.id === 'svQ') { svFound($('#panelBody')); svPopDraw(); } return; }
+  if (!force && ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.id === 'bagSort') && $('#panelBody').contains(ae)) { if (ae.id === 'svQ') { svFound($('#panelBody')); svPopDraw(); } return; }
   panelSig = html;
   const body = $('#panelBody'); const keep = ae && body.contains(ae) && ae.id ? { id: ae.id, v: ae.value, s: ae.selectionStart } : null;
   const scroll = body.parentElement.scrollTop;
   const keepSc = [...PSCR].filter(e => body.contains(e) && (e.scrollTop > 0 || e.scrollLeft > 0)).map(e => { const k = scKey(e); return [k, [...body.querySelectorAll(k)].indexOf(e), e.scrollTop, e.scrollLeft]; });
-  const selling = panel.kind === 'stalls' && body.querySelector('#stItem')?.value;
   const drafts = [...body.querySelectorAll('input[id]:not([type=checkbox]):not([type=range]):not(#pFindQ),textarea[id]')].filter(e => e.value).map(e => [e.id, e.value, e.defaultValue]);   // typed text survives a refresh (mobile keyboard closed = not focused)
   const dK = t => (t || '').replace(/[^\p{L}\p{M}\p{N}]/gu, ''), openD = [...body.querySelectorAll('details[open] > summary')].map(e => dK(e.textContent));   // emoji may turn into icons after drawing: compare letters only   // sections the player opened stay open (they used to snap shut on every refresh)
   body.dataset.menu = panel.kind;
@@ -163,11 +162,6 @@ function refreshPanel(force) {
   for (const [id, v, d0] of drafts) { const n = document.getElementById(id); if (n && (!n.value && (n.tagName === 'TEXTAREA' || n.type === 'text' || !n.type || n.type === 'search') || n.type === 'number' && v !== d0 && n.defaultValue === d0)) n.value = v; }   // a number the player changed (market qty/price) stays put while its default is the same
   for (const [k, i, t, l] of keepSc) { const e = body.querySelectorAll(k)[i]; if (e) { e.scrollTop = t; e.scrollLeft = l; } }
   if (keep) { const n = document.getElementById(keep.id); if (n) { n.value = keep.v; n.focus(); try { n.setSelectionRange(keep.s, keep.s); } catch { } } }
-  if (panel.kind === 'stalls') {
-    const item = body.querySelector('#stItem');
-    if (item && selling && [...item.options].some(o => o.value === selling)) item.value = selling;
-    stallPreview(body);
-  }
   if (panel.kind === 'tpass' && !keepSc.length) { const sc = body.querySelector('.vpScroll'), c = sc?.querySelector('.vpCol:not(.on)') || sc?.lastElementChild; if (c) sc.scrollLeft = c.offsetLeft - sc.offsetLeft - 60; }
   for (const id of ['chatMsgs', 'callMsgs']) { const cm = document.getElementById(id); if (cm) cm.scrollTop = cm.scrollHeight; }
   svPopDraw();
@@ -238,9 +232,7 @@ function panelFind(body) {
     const matches = [];
     const activeFilter = filter && paged && filter.some((value, i) => i % 2 === 0 && value === panel._filter) ? panel._filter : '';
     for (const e of all) {
-      // Quantity options would otherwise match every numeric search in the market.
-      const source = panel.kind === 'stalls' ? e.querySelector('.nm') || e : e;
-      const ok = (!activeFilter || e.matches(activeFilter)) && (!q || source.textContent.toLowerCase().includes(q));
+      const ok = (!activeFilter || e.matches(activeFilter)) && (!q || e.textContent.toLowerCase().includes(q));
       if (ok) matches.push(e);
       e.classList.toggle('pfHide', !ok);
     }
@@ -291,16 +283,6 @@ function friendSeenTxt(t) {
   if (h < 24) return `ออฟไลน์ · ${h} ชม.ที่แล้ว`;
   return `ออฟไลน์ · ${Math.floor(h / 24)} วันที่แล้ว`;
 }
-function lbNotiHtml() {
-  const L = me.lbn || [], seen = me.lbnSeen || 0, ago = t => { const m = Math.max(0, Math.round((Date.now() + clockOff - t) / 60e3)); return m < 1 ? 'เมื่อกี้' : m < 60 ? `${m} นาทีที่แล้ว` : m < 1440 ? `${Math.floor(m / 60)} ชม.ที่แล้ว` : `${Math.floor(m / 1440)} วันที่แล้ว`; };
-  return `<h2>🔔 แจ้งเตือน</h2>${pushState() !== 'on' ? `<div class="jobbox">📲 อยากรู้ทันทีแม้ไม่ได้เปิดเกม? ${B('🔔 เปิดแจ้งเตือนบนมือถือ', { fn: 'pushOn' }, 'primary')}</div>` : ''}${L.length ? `<div class="list">${L.map(x => `<div class="item lbN ${x.t > seen ? 'new' : ''}"><div class="em">${x.ic}</div><div class="nm" style="font-weight:400">${esc(x.text)}<small>${ago(x.t)}</small></div></div>`).join('')}</div>` : '<div class="sub">ยังไม่มีแจ้งเตือน · มีคนถูกใจ/คอมเมนต์โพสต์ เพื่อนโพสต์ใหม่ หรือมีคนซื้อของที่คุณวางขาย จะเด้งมาที่นี่</div>'}`;
-}
-function socHead(k) {
-  const t = (l, kk, on) => `<button class="${on ? 'on' : ''}" data-m='{"fn":"social","k":"${kk}"}'>${l}</button>`;
-  const sub = k === 'ideas' || k === 'bug' || k === 'gidea' || k === 'grev' ? `<div class="socSub">${t('📰 ฟีด', 'ideas', k === 'ideas')}${t('💡 เสนอไอเดีย', 'gidea', k === 'gidea')}${t('⭐ รีวิวเกม', 'grev', k === 'grev')}<button data-m='{"fn":"fbGroup"}'>👥 กลุ่มเฟสบุ๊ค</button></div>` : '';
-  const grp = k === 'career' ? `<div class="fbGrp"><b>💼 กลุ่มหางาน Lifetown</b><small>🌐 กลุ่มสาธารณะ · เลือกอาชีพที่ใช่ แล้วไปสมัครที่สถานที่ทำงานได้เลย</small></div>` : '';
-  return `<div class="socHead"><b>lifebook</b><small>โซเชียลของ Lifetown</small></div><div class="socTabs">${t('🏠 ฟีด', 'ideas', k === 'ideas' || k === 'bug' || k === 'gidea' || k === 'grev')}${t('👥 เพื่อน', 'friends', k === 'friends')}${t('💼 กลุ่มหางาน', 'career', k === 'career')}${t(`🔔 แจ้งเตือน${lbUnread() ? ` <em class="lbB">${lbUnread()}</em>` : ''}`, 'noti', k === 'noti')}</div>${sub}${grp}`;
-}
 const fbInfo = new Map();   // 📘 lifebook profile cards by post id
 const DETX = new Set();   // 🕵️ suspects crossed out on the case board (this device only)
 const drawOfCv = c => whenChars(function draw() {   // an outfit preview canvas (data-of = outfit id, data-og = gender)
@@ -308,37 +290,7 @@ const drawOfCv = c => whenChars(function draw() {   // an outfit preview canvas 
     if (fs && !chStill(() => chSrc(fs + ':down0'))) { if (c.isConnected) setTimeout(draw, 200); return; }   // its outfit picture is still loading: draw it once it is there
     const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); chStill(() => drawCharTo(g, { g: c.dataset.og || me.gender, lk: c.dataset.bald ? { hs: 'bald' } : c.dataset.og ? {} : me.look || {}, of: c.dataset.of }, 36, 92, 86 / CH_REF, 'front', 0));
   });
-function stallPreview(root) {
-  const item = root.querySelector('#stItem'), qty = root.querySelector('#stQty');
-  const price = root.querySelector('#stPrice'), net = root.querySelector('#stNet');
-  if (!net) return;
-  const submit = root.querySelector('#stSubmit');
-  const update = () => {
-    const limit = G.items[item.value].base * 5, count = me.inv[item.value] || 0;
-    qty.max = count;
-    price.max = limit;
-    const n = Number(qty.value), p = Number(price.value);
-    submit.disabled = !Number.isInteger(n) || !Number.isInteger(p) || n < 1 || n > count || p < 1 || p > limit;
-    if (submit.disabled) {
-      net.textContent = tr('จำนวนหรือราคาไม่ถูกต้อง');
-      return;
-    }
-    const each = Math.floor(p * .97);
-    net.textContent = tr('รับสุทธิต่อชิ้น') + ' ' + money(each) + ' · ' +
-      tr('ขายหมดทีละชิ้น') + ' ' + money(each * n);
-  };
-  item.onchange = qty.oninput = price.oninput = update;
-  update();
-}
 function bindPanel(root) {
-  if (panel?.kind === 'stalls') {
-    root.querySelectorAll('[data-stall-qty]').forEach(select => {
-      select.onchange = () => {
-        panel.stallPick = { id: Number(select.dataset.stallQty), qty: Number(select.value) };
-        refreshPanel(true);
-      };
-    });
-  }
   // 🛍️ a list of things to buy shows as a grid of cards (mail, contacts and other lists stay as rows)
   root.querySelectorAll('.list').forEach(l => { const its = [...l.children].filter(c => c.classList.contains('item'));
     if (its.length >= 2 && its.every(it => [...it.querySelectorAll('button')].some(b => /"a":"(buy|rod)"/.test(b.dataset.m || '')))) l.classList.add('shop'); });
@@ -376,8 +328,8 @@ function bindPanel(root) {
   { const sh = root.closest?.('.sheet'); if (sh && root.id === 'panelBody') {   // the window itself: what kind of content it holds (was .sheet:has(...))
     const q = s => !!root.querySelector(s);
     sh.classList.toggle('shQ', q(':scope > .list > .qitem')); sh.classList.toggle('shBag', q('#bagSrch')); sh.classList.toggle('shPick', q('.list.shop.picker'));
-    sh.classList.toggle('shProf', panel?.kind === 'profile' || q(':scope > .pcG')); sh.classList.toggle('pcMine', !!q(':scope > .pTabs')); sh.classList.toggle('shDream', q('.dreams')); sh.classList.toggle('shWide', q('.fcSell,.obHelpList,.dsShop')); sh.classList.toggle('shShop', q('.dsShop,.gcHead')); sh.classList.toggle('shSv', q('.svShop')); sh.classList.toggle('shNp', q('.npPage')); sh.classList.toggle('shFk', q('.fk')); sh.classList.toggle('shFkA', q('.fk.auto')); } }
-  bindStocks(root); bindWall(root); bindPay(root); svBind(root); npBind(root);
+    sh.classList.toggle('shProf', panel?.kind === 'profile' || q(':scope > .pcG')); sh.classList.toggle('pcMine', !!q(':scope > .pTabs')); sh.classList.toggle('shDream', q('.dreams')); sh.classList.toggle('shWide', q('.fcSell,.obHelpList,.dsShop')); sh.classList.toggle('shShop', q('.dsShop,.gcHead')); sh.classList.toggle('shSv', q('.svShop')); sh.classList.toggle('shNp', q('.npPage')); sh.classList.toggle('shFk', q('.fk')); sh.classList.toggle('shFkA', q('.fk.auto')); sh.classList.toggle('shBk', q('.fkBk')); sh.classList.toggle('shCh', q('.fkCh')); } }
+  bindStocks(root); bindWall(root); bindPay(root); svBind(root); npBind(root); pplBind(root); mkBind(root); stBind(root);
   { const vr = root.querySelector('#volRange'); if (vr) vr.oninput = () => { const p = Math.max(0, Math.min(100, +vr.value || 0)); FX.setOpt('vol', p / 100); const l = root.querySelector('#volLbl'); if (l) l.textContent = p + '%'; }; }
   // 📜 a long description under a place's title folds to 2 lines; tap to read it all (stays open while this menu is open)
   if (panel?.st) { const d = root.querySelector('h2 ~ .sub'); if (d && d.scrollHeight > parseFloat(getComputedStyle(d).lineHeight) * (innerWidth > innerHeight && innerHeight <= 520 ? 1.6 : 2.6)) {
@@ -399,9 +351,9 @@ function bindPanel(root) {
     c.style.cursor = 'pointer'; c.onclick = e => { if (!e.target.closest('[data-m],canvas[data-try],[data-trycar],canvas[data-tryfurn]')) bs[0].click(); };   // (not the picture: that one only tries it on. It used to ask to buy as well, and a second tap to stop trying bought it)
   });
   // 💸 pricey buttons (10,000 LC+ or 💎50+; 💎 is a pixel-icon span, read its aria-label) need a second tap: a tap at the end of a scroll bought a 250,000 LC outfit by mistake
-  const bigCost = b => { if (b.dataset.sure || /"fn":"(sv|lb)/.test(b.dataset.m || '')) return 0;   /* 🛍️ shop view: the shelf opens the closer look, the closer look is the second tap */ if (/"t":"vpaint"/.test(b.dataset.m || '')) return 1;   /* 🎨 car paint: 1,500 LC a tap, players tapped through colours and lost all their cash (bug report 14 Dec) → tap twice */ const t = [...b.childNodes].map(n => n.nodeType === 3 ? n.nodeValue : n.getAttribute?.('aria-label') || n.textContent).join(''); if (/ขาย|ถอน|รับ|ฝาก/.test(t)) return 0; const mm = /([\d,]+)\s?LC/.exec(t), mg = /💎\s?([\d,]+)/.exec(t); return mm && +mm[1].replace(/,/g, '') >= 10000 || mg && +mg[1].replace(/,/g, '') >= 50; };
+  const bigCost = b => { if (b.dataset.sure || /"fn":"(sv|lb|fkPop)/.test(b.dataset.m || '')) return 0;   /* 🛍️ shop view: the shelf opens the closer look, the closer look is the second tap */ if (/"t":"vpaint"/.test(b.dataset.m || '')) return 1;   /* 🎨 car paint: 1,500 LC a tap, players tapped through colours and lost all their cash (bug report 14 Dec) → tap twice */ const t = [...b.childNodes].map(n => n.nodeType === 3 ? n.nodeValue : n.getAttribute?.('aria-label') || n.textContent).join(''); if (/ขาย|ถอน|รับ|ฝาก/.test(t)) return 0; const mm = /([\d,]+)\s?LC/.exec(t), mg = /💎\s?([\d,]+)/.exec(t); return mm && +mm[1].replace(/,/g, '') >= 10000 || mg && +mg[1].replace(/,/g, '') >= 50; };
   // 💎 any buy paid with gems asks first (user-set 12 Dec): popup with the price + item name, then sends
-  const gemCost = b => { if (/"fn":"(sv|lb)/.test(b.dataset.m || '')) return 0; const t = [...b.childNodes].map(n => n.nodeType === 3 ? n.nodeValue : /\/gem\.webp/.test(n.src || '') ? '💎' : n.getAttribute?.('aria-label') || n.alt || n.textContent).join(''); if (/ขาย|ถอน|รับ|ฝาก|เติม|\+\s?💎/.test(t)) return 0; const mg = /💎\s?([\d,]+)|([\d,]+)\s?💎/.exec(t); return mg ? +(mg[1] || mg[2]).replace(/,/g, '') : 0; };
+  const gemCost = b => { if (/"fn":"(sv|lb|fkPop)/.test(b.dataset.m || '')) return 0; const t = [...b.childNodes].map(n => n.nodeType === 3 ? n.nodeValue : /\/gem\.webp/.test(n.src || '') ? '💎' : n.getAttribute?.('aria-label') || n.alt || n.textContent).join(''); if (/ขาย|ถอน|รับ|ฝาก|เติม|\+\s?💎/.test(t)) return 0; const mg = /💎\s?([\d,]+)|([\d,]+)\s?💎/.exec(t); return mg ? +(mg[1] || mg[2]).replace(/,/g, '') : 0; };
   const gemName = b => { const c = b.closest('.item, .look, .fcard, .row, .itemRow, .svCard, .svK, li'); const n = c?.querySelector('b, small, .nm'); return n && !n.contains(b) ? n.textContent.trim().slice(0, 40) : ''; };
   root.querySelectorAll('[data-m]').forEach(b => { if (armed && armed.m === b.dataset.m && Date.now() < armed.until) { b.dataset.lbl = b.innerHTML; b.innerHTML = '✅ แตะอีกครั้งเพื่อซื้อ'; } });
   root.querySelectorAll('[data-m]').forEach(b => b.onclick = () => {
@@ -443,7 +395,7 @@ function bindPanel(root) {
   }
   const gs = root.querySelector('#godSpd');
   if (gs) { gs.oninput = () => { $('#godSpdV').textContent = (+gs.value).toFixed(1); }; gs.onchange = () => send({ t: 'god', op: 'speed', v: +gs.value }); }
-  const f = root.querySelector('#chatForm'); if (f) f.onsubmit = e => { e.preventDefault(); const i = $('#chatIn'); if (!i.value.trim()) return; const ch = chatTab === 'all' ? 'world' : chatTab; if (!worldOk(ch)) return; send({ t: 'chat', text: i.value, ch }); i.value = ''; };
+  const f = root.querySelector('#chatForm'); if (f) f.onsubmit = e => { e.preventDefault(); const i = $('#chatIn'); if (!i.value.trim()) return; const ch = chatTab; if (!worldOk(ch)) return; send({ t: 'chat', text: i.value, ch }); i.value = ''; };
   const cf = root.querySelector('#callForm'); if (cf) cf.onsubmit = e => { e.preventDefault(); const i = $('#callIn'); if (i.value.trim()) send({ t: 'call_msg', text: i.value }); i.value = ''; };
   // 🧍 portraits: the first 8 at once, the rest a few per frame (townsfolk list drew 40+ characters in one go = the menu opened late)
   const chunked = (els, fn) => { let i = 0; const run = () => { if (!els[0]?.isConnected) return; const end = i ? i + 6 : 8; for (; i < els.length && i < end; i++) fn(els[i]); if (i < els.length) requestAnimationFrame(run); }; if (els.length) whenChars(run); };

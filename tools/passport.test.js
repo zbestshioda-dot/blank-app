@@ -51,5 +51,5 @@ assert.equal(ctx.passportCard(null),'');
 assert.match(ctx.passportCard(view(saved,midnight)), /🏅 คนคุ้นเมือง/);
 ctx.window.LT_LANG='en';
 assert.match(ctx.passportCard({days:100,pairs:5}), /All badges earned/);
-assert.match(fs.readFileSync('public/stockpanel.js','utf8'), /passportCard\(me.passport\)/);
+assert.match(fs.readFileSync('public/questbook.js','utf8'), /passportCard\(me.passport\)/);
 console.log('ok passport, stamps, pair window, persistence and badges');

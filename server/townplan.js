@@ -4,7 +4,7 @@
 // laid out in that order, so nothing there may go), then apply() has the last word on where everything in town stands:
 //   1 clear the ground  2 roads, water, squares, gardens  3 every building on its lot  4 its door, counter, benches  5 decorations.
 // Size rule: a person is ~1.55 tiles tall, so a shop door is ~1.35 (public places a little taller); the picture's size follows from that.
-// Players' gang HQs (server/ghq.js) stand on free ground: the two known ones have their own lots here (GHQ_LOTS).
+// Players' gang HQs (server/ghq.js): seven lots are kept for them (GHQ_LOTS); a gang that holds any district may build on a free one.
 
 const { kit, each, inR, SOLID_CH } = require('./plankit');
 // id: [centre x, first walkable row in front of it, scale of the picture]
@@ -27,7 +27,8 @@ const LOTS = {
   // by the sea
   condo: [88.5, 104, 1.85],
 };
-const GHQ_LOTS = [[66, 43], [92, 110]];   // top-left tile of the 6 x 3 base
+// [x, y = top-left tile of the 6 x 3 base, where it is]: lawns where a house hides no road, no door and no shop front. More lots than districts, so one is always free
+const GHQ_LOTS = [[66, 43, 'ข้างร้านสัตว์เลี้ยง'], [92, 110, 'สวนหน้าคอนโด'], [96, 8, 'ชายหาดข้างโรงพยาบาล'], [86, 72, 'หน้าฟาร์ม'], [64, 37, 'สนามหญ้าข้างยิม'], [90, 119, 'สวนริมทะเลใต้'], [83, 119, 'สนามหญ้าหลังสนามบอล']];
 const WAT = { cx: 59.7, front: 71, w: 14.8 };   // 🛕 the temple front (public/assets/watgate.webp): centre, first walkable row, width in tiles
 const CARS = { fire: 1, garage: 1, gas: 1, dealer: 1, warehouse: 1 };   // a driveway across the pavement, down to the road
 
@@ -77,6 +78,7 @@ function apply(ctx) {
   go('gate_temple', WAT.cx, WAT.front + .6, { facade: { cx: WAT.cx, x0: WAT.cx - WAT.w / 2, by: WAT.front - .05, w: WAT.w } });
   Object.assign(GATES.town_from_temple, { x: WAT.cx, y: WAT.front + 1.5 });
   // by the sea: a path down from the avenue to the condo's forecourt and on to the lots below
+  lay(97, 7, 97, 12, 's');   // (the old hospital's corner: an invisible wall on the beach until 23 Dec)
   lay(95, 92, 96, 106, ','); lay(83, 104, 96, 106, 'k'); lay(89, 107, 90, 115, ','); lay(91, 114, 97, 115, ','); lay(GHQ_LOTS[1][0] + 2, 113, GHQ_LOTS[1][0] + 3, 113, ',');   // (up to the gang house's steps)
   // the gang lot beside the pet shop: its front row is pavement to the eye (a base stands in line with the shops), lawn to the rules (a base needs lawn)
   { const [x, y] = GHQ_LOTS[0]; each(x, y + 2, x + 5, y + 2, (a, b) => { put(a, b, '.'); }); }

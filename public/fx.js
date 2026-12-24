@@ -181,7 +181,7 @@ window.FX = (() => {
         bell(294, 0, .079, 2.1);
         if (!st.liteAudio) tone(296, 1.83, { vol: .028, attack: .04, dest: uiBus });
         bell(1176, .46, .018, .95);
-      } else if (area === 'park' || area === 'farm') {
+      } else if (area === 'park') {
         noise(.92, { freq: 1350, sweep: 470, attack: .12, vol: .052 });
         for (const [at, f, end] of [[.1,1350,2150],[.215,1870,1480],[.44,1220,1910]]) {
           tone(f, .148, { slide: end, at, vol: .032, attack: .021, dest: uiBus });

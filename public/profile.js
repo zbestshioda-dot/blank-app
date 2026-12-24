@@ -299,48 +299,26 @@ function passportCard(p) {
       <p>${en ? 'Fish with another signed-in player in the same area, within 12 tiles. Catch a fish each within five minutes while both online during the event. Each earns one star per day.' : 'ชวนเพื่อนที่มีบัญชีไปตกปลาในพื้นที่เดียวกัน ห่างกันไม่เกิน 12 ช่อง ตกให้ได้คนละตัวภายใน 5 นาทีช่วงกิจกรรม อยู่ในเกมทั้งคู่จนตกได้ รับดาวคนละดวงต่อวัน'}</p>
     </details></section>`;
 }
-function dreamsPanel(from) {
+function dreamsPanel(from) {   // 🌟 a life goal: the ladder of the one you picked, and the eight to pick from
   const en = window.LT_LANG === 'en', path = dreamPath(me.lifeGoal);
   let current = '';
   if (path) {
     const { name, unit, value, steps, next, got, unlocked } = path;
     const progress = next ? Math.min(value, next.n) : steps[steps.length - 1].n;
     const target = next ? next.n : progress;
-    const rows = steps.map(a => {
-      const status = got(a) ? (en ? 'Claimed' : 'รับแล้ว') : unlocked(a)
-        ? B((en ? 'Claim' : 'รับ') + ' 💎' + achRew(a), { t: 'achclaim', id: a.id }, 'primary')
-        : '💎' + achRew(a);
-      return `<li><span>${unlocked(a) ? '✅' : a === next ? '➜' : '○'} ${a.n.toLocaleString()} ${a.nt ? '' : '🏅 ' + esc(a.title)}</span><span>${status}</span></li>`;
-    }).join('');
-    current = `<section class="dreamNow"><strong>${name}</strong>
+    const rows = steps.map(a => `<li class="${unlocked(a) ? 'ok' : a === next ? 'on' : ''}"><i></i><span><b>${a.n.toLocaleString()}</b>${a.nt ? '' : `<small>${en ? 'Title' : 'ฉายา'} ${esc(a.title)}</small>`}</span>${got(a) ? `<em>${en ? 'Claimed' : 'รับแล้ว'}</em>` : unlocked(a)
+      ? B((en ? 'Claim' : 'รับ') + ' 💎' + achRew(a), { t: 'achclaim', id: a.id }, 'primary') : fkGem(achRew(a))}</li>`).join('');
+    current = `<section class="drH"><small>${en ? 'My life goal' : 'ความฝันของฉัน'}</small><strong>${name}</strong>
       <div>${unit} · ${next ? progress.toLocaleString() + ' / ' + target.toLocaleString() : en ? 'All milestones reached!' : 'สำเร็จครบทุกขั้นแล้ว!'}</div>
-      <progress aria-label="${unit}" max="${target}" value="${progress}"></progress>
-      <ul>${rows}</ul>${B(en ? 'Stop tracking' : 'เลิกติดตาม', { t: 'lifeGoal', id: '' })}</section>`;
+      <span class="fkBar"><s style="width:${Math.min(100, 100 * progress / target)}%"></s></span><ol>${rows}</ol></section>`;
   }
   const choices = Object.keys(DREAMS).map(key => {
     const d = dreamPath(key);
     if (!d) return '';
-    const active = me.lifeGoal === key;
-    return B((active ? '✓ ' : '') + d.name + ' · ' + d.steps.filter(d.unlocked).length + '/' + d.steps.length,
-      { t: 'lifeGoal', id: key }, active ? 'primary' : '', active);
+    const active = me.lifeGoal === key, n = d.steps.filter(d.unlocked).length, [ic, ...nm] = d.name.split(' ');
+    return `<button class="drC${active ? ' on' : ''}" data-m='${JSON.stringify({ t: 'lifeGoal', id: active ? '' : key })}'><i>${ic}</i><b>${nm.join(' ')}</b><small>${active ? (en ? 'Tap to stop' : 'แตะเพื่อเลิก') : n + '/' + d.steps.length + (en ? ' steps' : ' ขั้น')}</small><u><s style="width:${100 * n / d.steps.length}%"></s></u></button>`;
   }).join('');
-  return `${pcBk({ fn: 'open', kind: from === 'profile' ? 'profile' : 'achv' })}<h2>🌟 ${en ? 'Life goals' : 'ความฝันของฉัน'}</h2><div class="dreams">
-    <p>${en ? 'Pick a goal. Switch anytime and keep your progress. Rewards are shared with Achievements.' : 'เลือกความฝันได้ทีละข้อ เปลี่ยนได้เสมอ สถิติเดิมยังอยู่ รางวัลชุดเดียวกับหน้าความสำเร็จ'}</p>
-    ${current}${passportCard(me.passport)}<b>${en ? 'Choose a goal · milestones reached' : 'เลือกความฝัน · จำนวนขั้นที่สำเร็จ'}</b><div class="dreamChoices">${choices}</div></div>`;
+  return `<h2>${en ? 'Life goals' : 'ความฝันของฉัน'}</h2><div class="fk dr">${from === 'profile' ? fkTop(en ? 'My page' : 'หน้าของฉัน', { fn: 'open', kind: 'profile' }, en ? 'Life goals' : 'ความฝันของฉัน') : mdTabs('dreams')}${current}
+    <div class="fkHd"><span><b>${path ? en ? 'Change your goal' : 'เปลี่ยนความฝัน' : en ? 'What do you want to be?' : 'อยากเป็นอะไรในเมืองนี้'}</b><small>${en ? 'Switch anytime, your progress stays' : 'เปลี่ยนได้ตลอด ที่ทำไว้ไม่หาย'}</small></span></div><div class="fkG drG">${choices}</div></div>`;
 }
-function achvPanel() {
-  const todo = achTodo(), sum = todo.reduce((t, id) => t + achRew(G.ach.find(x => x.id === id) || {}), 0), got = (me.ach || []).length;
-  const st = a => (me.achGot || []).includes(a.id) ? 2 : (me.ach || []).includes(a.id) ? 0 : 1;
-  const pct = a => Math.min(1, (me.stats?.[a.stat] || 0) / a.n);
-  const rows = G.ach.slice().sort((x, y) => st(x) - st(y) || (st(x) === 1 ? pct(y) - pct(x) : 0) || (x.r || 1) - (y.r || 1)).map(a => {
-    const s2 = st(a), c = a.c ? G.careers[a.c] : null, pv = Math.min(a.n, me.stats?.[a.stat] || 0);
-    if (a.secret && s2 === 1) return `<div class="item"><div class="em">❔</div><div class="nm"><b>??? ความสำเร็จลับ</b><small>ยังเป็นความลับ... ลองสังเกตสิ่งรอบตัว ฟังชาวเมืองคุยกัน</small></div><span class="tag">💎?</span></div>`;
-    const btn = s2 === 0 ? B(`🎁 รับ 💎${achRew(a)}`, { t: 'achclaim', id: a.id }, 'primary') : s2 === 2 ? '<span class="tag">รับแล้ว ✓</span>' : `<span class="tag">💎${achRew(a)}</span>`;
-    if (a.nt) return `<div class="item ${s2 === 2 ? 'done' : ''}"><div class="em">${s2 === 1 ? '🔒' : '⭐'}</div><div class="nm"><b>${esc(a.title)}</b> <span class="tag">ไม่มีฉายา</span><small>${a.desc} · ${pv.toLocaleString()}/${a.n.toLocaleString()}</small><div class="wbar"><u style="width:${pct(a) * 100}%"></u></div></div>${btn}</div>`;
-    return `<div class="item ${s2 === 2 ? 'done' : ''}"><div class="em">${s2 === 1 ? '🔒' : '🏅'}</div><div class="nm">${titleHtml(a.title, a.r)} <span class="rtag r${a.r || 1}">${RAR[a.r || 1]}</span>${c ? ` <span class="tag">${c.icon} ${c.name}</span>` : ''}<small>${a.desc} · ${pv.toLocaleString()}/${a.n.toLocaleString()}</small><div class="wbar"><u style="width:${pct(a) * 100}%"></u></div></div>${btn}</div>`;
-  }).join('');
-  return `<h2>🏅 ความสำเร็จ</h2><div class="sub">ปลดล็อกแล้ว ${got}/${G.ach.length} · ได้เพชร 💎5–20 ตามความยาก พร้อมฉายาบนหัว · ⭐ ความสำเร็จเล็กๆ ได้ 💎1–3 (ไม่มีฉายา)</div>
-    ${dreamLink('achv')}
-    ${todo.length ? `<div class="jobbox">🎁 รอรับรางวัล ${todo.length} รายการ รวม <b>💎${sum}</b>${B('รับทั้งหมด', { t: 'achclaim', id: 'all' }, 'primary big')}</div>` : ''}
-    <div class="list">${rows}</div>`;
-}
+// (function achvPanel(): the medal cabinet, medals.js)

@@ -21,4 +21,6 @@ const buys = (x, OUTFITS, PETS, VEH = {}) => [
   ...(x.pets || []).filter(k => PETS[k] && (PETS[k].price || PETS[k].gem)).map(k => ['pet:' + k, '🐾 ' + PETS[k].name, PETS[k].gem ? 0 : PETS[k].price || 0, PETS[k].gem || 0]),
   ...(x.vehicles || []).filter(k => VEH[k] && (VEH[k].price || VEH[k].gem)).map(k => ['car:' + k, '🚗 ' + VEH[k].name, VEH[k].gem ? 0 : VEH[k].price || 0, VEH[k].gem || 0]),
 ].filter(b => !won(x, b[0]));
-module.exports = { refund, buys };
+// 🌾 the farm map is gone: whoever still has a lot there in the save gets all of it back (the lot + every bed added, n = beds)
+const gardenBack = g => 2500 + [0, 0, 900, 1600, 2600, 4000].slice(0, g.n).reduce((x, y) => x + y, 0);
+module.exports = { refund, buys, gardenBack };

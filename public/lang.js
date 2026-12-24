@@ -159,9 +159,10 @@
   const cache = new Map();
   // templates: EN keys with {} = a value glued in ("ได้ {} LC" → "Got {0} LC"); each value is translated too
   let TPL = null;
-  const tplOf = core => {
-    if (!TPL) { TPL = []; for (const k in EN) if (k.includes('{}')) { const p = k.split('{}'); TPL.push([p.reduce((a, b) => b.trim().length > a.length ? b.trim() : a, ''), new RegExp('^' + p.map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('(.*?)') + '$', 's'), EN[k], k.length]); } TPL.sort((a, b) => b[3] - a[3]); }
-    for (const [key, re, to] of TPL) { if (key && !core.includes(key)) continue; const m = core.match(re); if (m) return to.replace(/\{(\d+)\}/g, (_, i) => tr(m[+i + 1] ?? '')); }
+  const tplOf = (core, min = 0) => {
+    if (!TPL) { TPL = []; for (const k0 in EN) if (/\{n?\}/.test(k0)) { const k = k0.replace(/\{n\}/g, '{}'), p = k.split('{}'); TPL.push([p.reduce((a, b) => b.trim().length > a.length ? b.trim() : a, ''), new RegExp('^' + p.map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('(.*?)') + '$', 's'), EN[k0].replace(/\{n\}/g, '{0}'), k.length, k.replace(/\{\}|\s/g, '').length]); }   // {n} = the quest texts of server/quests.js
+      TPL.sort((a, b) => b[3] - a[3]); }
+    for (const [key, re, to, , fix] of TPL) { if (fix < min || key && !core.includes(key)) continue; const m = core.match(re); if (m) return to.replace(/\{(\d+)\}/g, (_, i) => tr(m[+i + 1] ?? '')); }
   };
   window.LT_RESET = () => { TPL = null; cache.clear(); };   // lang_en.js calls this after adding its list
   const tr = s => {
@@ -170,6 +171,7 @@
     const m = s.match(/^(\s*)(.*?)(\s*)$/s), core = m[2];
     let t = EN[core];
     if (t === undefined) { const k = core.match(LEAD); if (k && EN[k[2]] !== undefined) t = k[1] + EN[k[2]]; }
+    if (t === undefined && (t = tplOf(core, 6)) === core) t = undefined;   // a template written for this very text (6 or more fixed letters) beats the general patterns below
     if (t === undefined) for (const [re, to] of PAT) if (re.test(core)) { t = core.replace(re, to); break; }
     if (t === undefined || t === core) { t = tplOf(core); if (t === core) t = undefined; }   // (a pattern that changed nothing counts as "not found": the parts between · get their turn below)
     if (t === undefined && core.includes(' · ')) { const ps = core.split(' · '), q = ps.map(x => tr(x)); if (q.some((x, i) => x !== ps[i])) t = q.join(' · '); }   // "ร้านอาหาร · 🎂 3 กุมภาพันธ์": each part on its own

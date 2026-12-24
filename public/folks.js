@@ -22,6 +22,8 @@ function fkAt(st) {
   return areaOf(m.x, m.y)?.id === a && Math.hypot(m.x - x, m.y - y) <= r + 2.3;
 }
 const fkGoM = f => ({ fn: 'folkGo', id: f.npc, fid: f.id, x: f.x, y: f.y, area: f.area, name: f.name });
+// how full the ten hearts are, with the number next to them: 10 points = 1 heart
+const fkHt = f => `<div class="fkHr"><span class="fkHt" style="--p:${Math.min(100, f.p)}%"></span><small>${Math.min(100, f.p)}/100</small></div>`;
 // the button of "go and see them": green = what to press now
 const fkMeet = (f, cls = 'primary') => fkNear(f) ? B(`คุยกับ${esc(fkNm(f))}`, { fn: 'fkTalk', id: f.id }, cls) : f.npc != null || f.x != null ? B(`ไปหา${esc(fkNm(f))}`, fkGoM(f), cls) : B('ตอนนี้ไม่อยู่ในเมือง', { fn: 'x' }, '', true);
 // the buttons of a step that happens at a place: walk there while you are away, look around once you are there
@@ -75,7 +77,7 @@ function folksPanel(p) {
 function folkPage(f, p) {
   warmFilter();
   const N = fkNext(f), k = picOf(f.name), nm = esc(fkNm(f)), s = STORIES.find(x => x.o === f.id), rq = f.req, have = rq ? Math.min(fkHas(rq.item), rq.n) : 0, love = f.love && fkHas(f.love), like = (f.likes || []).find(fkHas), mine = LOVEV.id === f.id;
-  const day = [[f.talked, '💬', 'คุย', f.talked ? 'คุยแล้ว' : '+1 ❤️'], [f.gave, '🎁', 'ให้ของ', f.gave ? 'ให้แล้ว' : love ? 'มีของโปรด +6 ❤️' : like ? 'มีของที่ชอบ +3 ❤️' : '+1 ถึง +6 ❤️'],
+  const day = [[f.talked, '💬', 'คุย', f.talked ? 'คุยแล้ว' : '+1 แต้ม'], [f.gave, '🎁', 'ให้ของ', f.gave ? 'ให้แล้ว' : love ? 'มีของโปรด +6 แต้ม' : like ? 'มีของที่ชอบ +3 แต้ม' : '+1 ถึง +6 แต้ม'],
     ...(rq ? [[rq.done, G.items[rq.item]?.icon || '📋', rq.done ? 'คำขอวันนี้' : `ขอ ${esc(G.items[rq.item]?.name || '')}`, rq.done ? 'ช่วยแล้ว' : have >= rq.n ? `ครบแล้ว · ได้ ${money(rq.pay)}` : `มี ${have}/${rq.n} · ได้ ${money(rq.pay)}`, have >= rq.n]] : [])];
   const tale = s ? `<section class="fkSec"><h3>เรื่องของ${nm}</h3>${fkTale(s)}</section>` : '';
   const likes = [...new Set([...(f.love ? [f.love] : []), ...(f.likes || [])])];
@@ -84,7 +86,7 @@ function folkPage(f, p) {
   const rel = f.rel?.length ? `<section class="fkSec"><h3>คนรอบตัว</h3><div class="fkRl">${f.rel.filter(r => r.w).map(r => { const o = folkById(r.w); return `<button data-m="${svJ({ fn: 'fkOpen', id: r.w })}"${o ? '' : ' disabled'}><span class="fkF">${o ? fkPic(o) : r.ic}</span><span><b>${esc(r.n)}</b><small>${esc(r.d)}</small></span></button>`; }).join('')}${f.rel.some(r => !r.w) ? `<p class="fkTip">🔒 ยังมีความลับอีก ${f.rel.filter(r => !r.w).length} เรื่อง · สนิทถึงเพื่อนสนิทแล้วจะเล่าให้ฟัง</p>` : ''}</div></section>` : '';
   const now = f.doing ? `<span>📍 ${esc(tr(f.doing))}</span>` : '', pl = f.plan ? `<span>🕒 ${esc(f.plan.time)} ${esc(tr(f.plan.activity))}</span>` : '', bd = f.bday ? `<span>🎂 ${f.bday[1]} ${G.months?.[f.bday[0] - 1] || ''}${f.today ? ' · วันนี้!' : ''}</span>` : '';
   return `<h2>${nm}</h2><div class="fk">${fkTop(p.from === 'ms' ? 'เรื่องหลัก' : p.tab === 'story' ? 'ชั้นหนังสือ' : 'ทุกคน', { fn: 'fkBack' }, '')}<div class="fkPg lv${f.lv}"><div class="fkA"><div class="fkSt who">${k && TACHIE.has(k) ? `<img class="fkBig" src="${tcSrc(k, f.lv > 1 ? 'h' : 'n')}" style="${tcFit(k)}" alt="" draggable="false">` : fkPic(f)}</div>
-    <div class="fkLv"><div class="fkNm"><b>${nm}</b><small>${esc(fkRole(f))}</small></div><p>${esc(f.about || '')}</p><span class="fkHt" style="--p:${Math.min(100, f.p)}%"></span><div class="fkLn"><b>${mine ? '💘 แฟนของคุณ' : FOLK_LVN[f.lv]}</b><small>${N.top ? 'เต็ม 10 ดวง' : `เป็น${N.nm}ในอีก ${N.left} แต้ม · รับ ${money(N.pay)}`}</small></div></div>
+    <div class="fkLv"><div class="fkNm"><b>${nm}</b><small>${esc(fkRole(f))}</small></div><p>${esc(f.about || '')}</p>${fkHt(f)}<div class="fkLn"><b>${mine ? '💘 แฟนของคุณ' : FOLK_LVN[f.lv]}</b><small>${N.top ? 'เต็ม 10 ดวง' : `เป็น${N.nm}ในอีก ${N.left} แต้ม · รับ ${money(N.pay)}`}</small></div></div>
     <div class="fkBt">${fkMeet(f)}</div>${now || pl || bd ? `<div class="fkInf">${now}${pl}${bd}</div>` : ''}</div>
     <div class="fkB">${p.tab === 'story' ? tale + body : body + tale}${more}${rel}</div></div></div>`;
 }
@@ -123,8 +125,8 @@ function storiesPanel(p) {
 function folkGiftPanel(p) {
   const f = folkById(p.fid), skip = new Set(['petegg', 'fcbait']), q = (p.fq || '').trim().toLowerCase(), hot = id => f?.love === id ? 2 : f?.likes?.includes(id) ? 1 : 0, x = f?.today ? 2 : 1;
   const inv = Object.entries(me.inv || {}).filter(([id, n]) => n > 0 && G.items[id] && G.items[id].kind !== 'gear' && !skip.has(id)).sort((a, b) => hot(b[0]) - hot(a[0]) || starFirst(a, b) || (G.items[b[0]].base || 0) - (G.items[a[0]].base || 0));
-  const card = ([id, n]) => `<div class="fkGf h${hot(id)}${fkHit(G.items[id].name, q) ? '' : ' off'}" data-n="${esc(G.items[id].name.toLowerCase())}">${itemIco(id, 46, 40)}<b>${STARS.has(id) ? '⭐' : ''}${esc(G.items[id].name)}</b><small>${['มี', 'ชอบ · มี', 'ของโปรด · มี'][hot(id)]} ${n}</small>${B(`ให้ +${[1, 3, 6][hot(id)] * x} ❤️`, { fn: 'folkGive', npc: p.npc, item: id }, hot(id) ? 'primary' : '')}</div>`;
-  return `<h2>ให้ของขวัญ</h2><div class="fk auto"><div class="fkTop"><b>ให้ของขวัญ</b></div>${f ? `<div class="fkGv lv${f.lv}"><span class="fkF">${fkPic(f)}</span><span><b>${esc(fkNm(f))}</b><small>${f.today ? '🎂 วันนี้วันเกิด! ความสนิท ×2' : 'ให้ได้วันละ 1 ชิ้น · ของที่ชอบได้ความสนิทมากกว่า'}</small></span></div>` : ''}
+  const card = ([id, n]) => `<div class="fkGf h${hot(id)}${fkHit(G.items[id].name, q) ? '' : ' off'}" data-n="${esc(G.items[id].name.toLowerCase())}">${itemIco(id, 46, 40)}<b>${STARS.has(id) ? '⭐' : ''}${esc(G.items[id].name)}</b><small>${['มี', 'ชอบ · มี', 'ของโปรด · มี'][hot(id)]} ${n}</small>${B(`ให้ +${[1, 3, 6][hot(id)] * x} แต้ม`, { fn: 'folkGive', npc: p.npc, item: id }, hot(id) ? 'primary' : '')}</div>`;
+  return `<h2>ให้ของขวัญ</h2><div class="fk auto"><div class="fkTop"><b>ให้ของขวัญ</b></div>${f ? `<div class="fkGv lv${f.lv}"><span class="fkF">${fkPic(f)}</span><span><b>${esc(fkNm(f))}</b>${fkHt(f)}<small>${f.today ? '🎂 วันนี้วันเกิด! ความสนิท ×2' : 'ให้ได้วันละ 1 ชิ้น · ครบ 10 แต้ม ได้หัวใจ 1 ดวง'}</small></span></div>` : ''}
     ${inv.length > 12 ? '<div class="fkHd"><span><b>ในกระเป๋า</b></span><input id="fkQ" type="search" placeholder="ค้นหาของ" autocomplete="off" enterkeyhint="search" value="' + esc(p.fq || '') + '"></div>' : ''}
     ${inv.length ? `<div class="fkG gifts">${inv.map(card).join('')}</div><div class="fkNo fkNf" hidden>ไม่เจอของชื่อนี้</div>` : '<div class="fkNo">กระเป๋าว่าง ลองซื้อขนมหรือของฝากมาให้ดูนะ</div>'}</div>`;
 }
@@ -143,7 +145,9 @@ Object.assign(FN, {
   fkFl(m) { panel.ff = m.k; refreshPanel(true); },
   fkSf(m) { panel.sf = m.k; refreshPanel(true); },
   fkItem(m) { toast(`${G.items[m.id]?.name || ''}: หาได้ที่${itemWhere(m.id)}`, G.items[m.id]?.icon || '🛒'); },
-  fkTalk(m) { const f = folkById(m.id); if (!f) return; const o = f.npc != null && P.get(f.npc); if (o) { closePanel(); return talkToTown(o); } const n = STAFF.find(n => STAFF_AT[n.st] === n && staffFolk(n)?.id === f.id) || STAFF.find(n => staffFolk(n)?.id === f.id); if (!n) return FN.folkGo(fkGoM(f)); closePanel(); n.guide ? guideTalk(n) : talkTo(n, n.st, 1); },
+  fkTalk(m) { const f = folkById(m.id); if (!f) return; const o = f.npc != null && P.get(f.npc); if (o) { closePanel(); return walkToTalk(o); } const n = STAFF.find(n => STAFF_AT[n.st] === n && staffFolk(n)?.id === f.id) || STAFF.find(n => staffFolk(n)?.id === f.id); if (!n) return FN.folkGo(fkGoM(f)); closePanel(); n.guide ? guideTalk(n) : talkTo(n, n.st, 1); },
 });
 // typing a name hides the cards that do not match (nothing is redrawn, so the keyboard stays up)
 document.addEventListener('input', e => { if (e.target.id !== 'fkQ' || !panel) return; const q = (panel.fq = e.target.value).trim().toLowerCase(), g = $('#panel .fkG'); if (!g) return; let n = 0; for (const c of g.children) { const ok = fkHit(c.dataset.n || '', q); c.classList.toggle('off', !ok); if (ok) n++; } const no = $('#panel .fkNf'); if (no) no.hidden = n > 0 || !g.children.length; });
+// 💬 whoever you talk to (or pick a present for) waits until you are done (rules: server/befriend.js). After 20 s they used to walk off, and the present was never given (bug 23 Dec)
+setInterval(() => { const id = panel?.kind === 'folkgift' ? panel.npc : dlgQ?.npc; if (id < 0 && P.get(id)?.fid) send({ t: 'npchold', id }); }, 5000);

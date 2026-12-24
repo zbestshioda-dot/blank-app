@@ -13,6 +13,8 @@ const FA_IMG = new Image(); FA_IMG.src = '/assets/fishing/fishing.webp?v=2';
 const faOk = () => FA_IMG.complete && FA_IMG.naturalWidth > 0;
 // 🐟 ONE fish shown large (share card, catch pop-up): its own sharp picture, loaded when asked for (tools/cut_fishbig.py). The atlas holds it 64 px wide, 32 on phones
 const fishBig = id => G.items[id]?.spr?.startsWith('fish_') ? `assets/fish/${G.items[id].spr.slice(5)}.webp?v=1` : '';
+// 🐟 a fish as small as a hand, for drawing in town: its place on the sheet, or its own little file (the 54 of 23 Dec are not on the sheet): [picture, x, y, w, h] once it is here
+const fishPic = id => { const it = G?.items?.[id], f = it && atlas?.sprites?.[it.spr]; if (f) return atlasImg && [atlasImg, ...f]; const im = it?.img && heldPic(id).im; return im?.naturalWidth ? [im, 0, 0, im.naturalWidth, im.naturalHeight] : null; };
 let fishUp = null;         // { t0, id } — the fish I just landed, shown over my head
 // draw one cut piece with its own point (ax, ay in art pixels) at screen x, y; pixel-snapped, no smoothing
 function faPiece(n, x, y, ax, ay, s, alpha = 1) {
@@ -45,8 +47,8 @@ function faPost(p, r, px, py, H) {
   }
   if (p.fUp) {                                                // 🐟 held up high, then it fades away
     const u = (now0 - fishUp.t0) / FA_UP_MS, y = top + TS * (.08 - Math.min(1, u * 5) * .1), a = u > .8 ? (1 - u) / .2 : 1;
-    const it = fishUp.id && G?.items?.[fishUp.id], sp = it?.spr && atlas?.sprites?.[it.spr];
-    if (sp && atlasImg) { const s = TS * .9 / Math.max(sp[2], sp[3]), sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false; ctx.globalAlpha = a; ctx.drawImage(atlasImg, sp[0], sp[1], sp[2], sp[3], Math.round(px - sp[2] * s / 2), Math.round(y - sp[3] * s), Math.round(sp[2] * s), Math.round(sp[3] * s)); ctx.globalAlpha = 1; ctx.imageSmoothingEnabled = sm; }
+    const [im, ...sp] = fishUp.id && fishPic(fishUp.id) || [];
+    if (im) { const s = TS * .9 / Math.max(sp[2], sp[3]), sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = im !== atlasImg; ctx.globalAlpha = a; ctx.drawImage(im, sp[0], sp[1], sp[2], sp[3], Math.round(px - sp[2] * s / 2), Math.round(y - sp[3] * s), Math.round(sp[2] * s), Math.round(sp[3] * s)); ctx.globalAlpha = 1; ctx.imageSmoothingEnabled = sm; }
     else if (!faPiece('fish', px, y, 7.5, 9, TS * FA_PX * 2.2, a)) { ctx.globalAlpha = a; ctx.fillStyle = '#c7d4dc'; ctx.beginPath(); ctx.ellipse(px, y - TS * .12, TS * .25, TS * .1, 0, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
   }
 }

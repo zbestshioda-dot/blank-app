@@ -1,7 +1,7 @@
 // 🏛️ city mayor (elected) rules. Every 4 weeks the town votes; candidates pay to run and campaign (reputation); one vote per player per cycle.
 // The winner serves the next cycle: a title, a daily salary, one city policy and a daily announcement. Two terms in a row at most.
 const MAYOR = { minLv: 8, voteLv: 5, fee: 50000, camp: 10000, campDay: 4, salary: 3000, care: 400, tax: .03, maxTerms: 2, weeks: 4,
-  pol: { tax: { n: '💹 กระตุ้นเศรษฐกิจ', d: 'รายได้ของทุกคนในเมือง +3%' }, care: { n: '🎁 เบี้ยเมือง', d: 'ทุกคนรับเบี้ยเมือง 400 LCทุกวัน' } } };
+  pol: { tax: { n: '💹 กระตุ้นเศรษฐกิจ', d: 'รายได้ของทุกคนในเมือง +3%' }, care: { n: '🎁 เบี้ยเมือง', d: 'ทุกคนรับเบี้ยเมือง 400 LC ทุกวัน' } } };
 // candidates also earn reputation by doing good for the town (free, capped per day); paid campaigning stays on top
 const REP_SRC = { donated: [1, 'ให้ทานผู้อื่น'], treated: [.5, 'รักษาคนไข้'], revived: [1, 'ช่วยชีวิตคน'], missions: [.5, 'ทำภารกิจช่วยเมือง'],
   delivered: [.5, 'ส่งของให้ชาวเมือง'], trash: [.05, 'เก็บขยะให้เมือง'], pray: [.25, 'ทำบุญที่วัด'], zsurvive: [3, 'รอดจากคืนปล่อยผี'], quizOk: [.2, 'ตั้งใจเรียน'] };
@@ -28,4 +28,6 @@ function runBlock(me, lv, money, cands, mayor) {
   if (money < MAYOR.fee) return `ค่าสมัคร ${MAYOR.fee.toLocaleString()} LC`;
   return '';
 }
-module.exports = { MAYOR, REP_SRC, REP_DAY, repGain, pickWinner, runBlock };
+// what the posters show: number = who signed up first, best score first
+const posters = (cands, vc, face) => Object.entries(cands).map(([l, c], i) => ({ l, n: c.n, no: i + 1, v: vc[l], rep: c.rep, s: vc[l] * 10 + c.rep, f: face(l) })).sort((x, y) => y.s - x.s);
+module.exports = { MAYOR, REP_SRC, REP_DAY, repGain, pickWinner, runBlock, posters };

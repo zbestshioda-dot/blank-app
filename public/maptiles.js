@@ -108,7 +108,7 @@ let petAsked = false; const petGet = () => {
 // 📱 phones get the half-size atlas (~25 MB decoded instead of ~100 MB: iPhones were reloading to a white screen, and it draws faster);
 // halving every sprite rectangle and the tile size keeps every draw call the same
 const HALF_ATLAS = TOUCH_UI || IOS || LITE;
-fetch(`assets/atlas.json?v=${AV}`).then(r => r.json()).then(j => {
+fetch(`assets/atlas.json?v=${AV}f`).then(r => r.json()).then(j => {
   if (HALF_ATLAS) { j.tile /= 2; for (const k in j.sprites) j.sprites[k] = j.sprites[k].map(v => v / 2); }
   atlas = j; const url = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + (HALF_ATLAS ? '_half' : '') + '.webp?v=' + AV, plain = () => { const im = new Image(); im.onload = () => { atlasImg = im; }; im.src = url; };
   if (HALF_ATLAS) plain(); else unpack(url).then(b => { atlasImg = b; }).catch(plain);   // PC: decoded once and kept (a plain image of this size was re-decoded on first use / after the browser dropped it: 100+ ms freezes)
@@ -117,8 +117,8 @@ fetch(`assets/atlas.json?v=${AV}`).then(r => r.json()).then(j => {
 // so they stay sharp (the half atlas made shops blurry) without the memory of the full atlas; until one arrives the half atlas stands in
 const SHARP_OK = (name, s) => s[2] * s[3] >= 250 && !name.startsWith('g_') && !name.startsWith('fl_');   // half-atlas size; tools/build_half_atlas.py exports the same set (1000+ px full size)
 const BLDI = new Map(), BLDQ = []; let bldBusy = 0, bldT = 0;   // name -> { img, ok, used } · waiting names · loads in flight · seconds tick
-// 🚗 what players ride has 3x pictures of its own (tools/sharp_vehicles.py): used on every screen, computers too. Bump VEH_V after a new cut
-const VEH_V = 's1', RIDEN = /^w_[a-z0-9]+_[sfb]$/;
+// 🚗 what players ride has 3x pictures of its own (tools/sharp_vehicles.py), the fish statues too (tools/cut_fish_statues.py): used on every screen, computers too. Bump VEH_V after a new cut
+const VEH_V = 's1', RIDEN = /^(w_[a-z0-9]+_[sfb]|st_[a-z]{4,})$/;
 const sharpImg = (name, s) => (HALF_ATLAS || RIDEN.test(name)) && SHARP_OK(name, s) ? bldImg(name) : null;
 setInterval(() => bldT++, 1000);
 function bldPump() {
@@ -542,7 +542,6 @@ function drawTile(ch, tx, ty, px, py, tm) {
     case 'k': tex('g_terracotta', tx, ty, px, py); return;
     case 'c': tex('g_cobble', tx, ty, px, py); return;
     case 'p': if (!pierTile(tx, ty, px, py, tm)) tex('g_planks', tx, ty, px, py); return;
-    case 'f': tex('g_grass', tx, ty, px, py); return;                 // garden beds are drawn by drawPlot on top
     case ',': {
       tex('g_sidewalk', tx, ty, px, py);
       const hz = tileAt(tx - 1, ty) === '=' && tileAt(tx + 1, ty) === '=', vt = tileAt(tx, ty - 1) === '=' && tileAt(tx, ty + 1) === '=';

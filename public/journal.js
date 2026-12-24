@@ -1,8 +1,8 @@
 // 📋 today's favours in one window (they were 9 pages here + 13 in the townsfolk list): ⭐ what to do now first, then one tab per place that sells the things
-const RQ_TABS = [['top', '⭐ แนะนำ'], ['cs', '🏪 สะดวกซื้อ', 'cstore3'], ['park', '🎡 สวนสนุก', 'pshop'], ['wat', '🪔 ร้านในวัด', 'tshop'], ['farm', '🌾 ไร่/ตลาด', 'market'], ['food', '🍳 อาหาร/อื่นๆ']], RQ_TOP = 6;
+const RQ_TABS = [['top', '⭐ แนะนำ'], ['cs', '🏪 สะดวกซื้อ', 'cstore3'], ['park', '🎡 สวนสนุก', 'pshop'], ['wat', '🪔 ร้านในวัด', 'tshop'], ['farm', '🌾 ผัก/ตลาด', 'market'], ['food', '🍳 อาหาร/อื่นๆ']], RQ_TOP = 6;
 const reqShop = id => G.cstore?.items.includes(id) ? 'cs' : G.tshop?.items.includes(id) ? 'wat' : G.pshop?.items.includes(id) ? 'park' : G.items[id]?.kind === 'crop' ? 'farm' : 'food';
 const reqGo = id => { const t = RQ_TABS.find(t => t[0] === reqShop(id)), it = G.items[id] || {}; return t[2] || (it.kind === 'fish' ? 'pier_l1' : it.bake ? 'bakery' : it.kind === 'meal' ? 'restaurant' : it.plush ? 'arcade' : 'market'); };
-const whereGet = id => { const it = G.items[id] || {}, s = reqShop(id); return s === 'park' ? 'ร้านขายของในสวนสนุก 🎡 (หรือตลาดกลาง)' : s === 'wat' ? 'ร้านของวัด 🪔 (หรือตลาดกลาง)' : it.plush ? 'ตู้คีบ / เกมเซ็นเตอร์ 🕹️ (หรือตลาดกลาง)' : it.kind === 'crop' ? 'ปลูกที่ไร่หรือซื้อที่ตลาด' : it.kind === 'fish' ? 'ตกปลา' : it.kind === 'meal' ? (it.bake ? 'ร้านเบเกอรี่หวานใจ' : 'ร้านอาหารหรือครัว') : 'ร้านสะดวกซื้อ / ตลาด'; };
+const whereGet = id => { const it = G.items[id] || {}, s = reqShop(id); return s === 'park' ? 'ร้านขายของในสวนสนุก 🎡 (หรือตลาดกลาง)' : s === 'wat' ? 'ร้านของวัด 🪔 (หรือตลาดกลาง)' : it.plush ? 'ตู้คีบ / เกมเซ็นเตอร์ 🕹️ (หรือตลาดกลาง)' : it.kind === 'crop' ? 'ปลูกในสวนที่บ้านหรือซื้อที่ตลาด' : it.kind === 'fish' ? 'ตกปลา' : it.kind === 'meal' ? (it.bake ? 'ร้านเบเกอรี่หวานใจ' : 'ร้านอาหารหรือครัว') : 'ร้านสะดวกซื้อ / ตลาด'; };
 const reqTxt = r => `${G.items[r.item]?.icon || ''}${esc(G.items[r.item]?.name || r.item)} x${r.n}`;
 const reqHave = r => Math.min(me.inv?.[r.item] || 0, r.n);
 // everything in the bag → some of it → nothing yet; the nearest person first; helped today = last
@@ -23,7 +23,7 @@ function journalPanel(p) {
   const row = f => {
     const r = f.req, have = reqHave(r), full = have >= r.n, on = p.open === f.id, nm = esc(fkNm(f)), go = { fn: 'folkGo', id: f.npc, fid: f.id, name: f.name };
     return `<div class="jEntry${r.done ? ' done' : full ? ' full' : ''}${on ? ' on' : ''}"><div class="jHead"><div class="jTap" data-m="${svJ({ fn: 'jOpen', id: on ? '' : f.id })}"><span class="fkF">${fkPic(f, true)}</span><div><b>${nm}</b><span>${reqTxt(r)}</span><small>${r.done ? 'ช่วยแล้ววันนี้' : `มี ${have}/${r.n} · ได้ ${money(r.pay)}`}</small></div></div>${r.done ? '<i class="fkOk"></i>' : full ? B('ไปส่ง', go, 'primary') : B('หาของ', { fn: 'guide', key: reqGo(r.item) })}</div>
-      ${on ? `<div class="jBody"><b>${esc(r.title)}</b><p>${esc(r.story)}</p><small>🔍 หาได้ที่${whereGet(r.item)}</small><small>📍 ${esc(f.doing || 'อยู่ในเมือง')} · ความสนิท +4 ❤️</small>${r.done || full ? '' : `<div class="fkBt">${B(`ไปหา${nm}`, go)}</div>`}</div>` : ''}</div>`;
+      ${on ? `<div class="jBody"><b>${esc(r.title)}</b><p>${esc(r.story)}</p><small>🔍 หาได้ที่${whereGet(r.item)}</small><small>📍 ${esc(f.doing || 'อยู่ในเมือง')} · ความสนิท +4</small>${r.done || full ? '' : `<div class="fkBt">${B(`ไปหา${nm}`, go)}</div>`}</div>` : ''}</div>`;
   };
   return `<h2>คำขอวันนี้</h2><div class="fk">${fkTop('ชาวเมือง', { fn: 'openFolks' }, 'คำขอวันนี้')}
     <div class="fkHd"><span><b>${todo.length ? 'วันนี้ช่วยใครดี' : 'ช่วยครบทุกคนแล้ววันนี้'}</b><small>${todo.length ? `ยังช่วยได้อีก ${todo.length} คน${ready ? ` · ของครบแล้ว ${ready} คน` : ''} · เลือกทำได้ตามใจ` : 'พรุ่งนี้มีเรื่องใหม่'}</small></span></div>

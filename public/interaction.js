@@ -122,7 +122,7 @@ function onAction() {
     return send({ t: 'gang', op: 'gduse', k: near.k });
   }
   if (near.type === 'ms_go') { const t0 = performance.now(); if (t0 < actCd) return; actCd = t0 + 700; return FN.msAdv(); }
-  if (near.type === 'stall_spot') return FN.openStalls();
+  if (near.type === 'stall_spot') return FN.openStalls({ at: near.id.slice(6) });
   if (near.type === 'mayordesk') return FN.openMayor();   // 🏛️ the mayor's desk in the residence: the election / mayor app
   if (near.type === 'ball') return fbKick();
   const t = performance.now();
@@ -135,7 +135,6 @@ function onAction() {
     return send({ t: 'enter', st: near.id });
   }
   if (near.type === 'exit') { if (t < actCd) return; actCd = t + 1300; return send({ t: 'exit' }); }
-  if (near.type === 'gate' && near.renov && !master) return toast('ไร่ชานเมืองปิดปรับปรุงชั่วคราว 🚧', '🚧', false);
   if (near.type === 'gate') { if (t < actCd) return; actCd = t + 1300; return doAct(near.id, 'go'); }
   if (near.type === 'deliver') return send({ t: 'order_deliver', id: near.oid });
   if (near.type === 'gymbeat') {   // on the beat (±170 ms of the 800 ms pulse): a hit, the combo grows; off the beat: the combo resets

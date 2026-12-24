@@ -12,7 +12,7 @@ function worth(a, D, extra = {}) {
   if (a.hown) w += (a.hown.paid || 0) * .7 + (a.yz || []).reduce((t, z, n) => t + (D.YARD.price[n] || 0) * .5, 0);   // only what was paid for it
   for (const k of a.furniture || []) if (!(a.yfree && FREE_FIELDS.has(k))) w += priced(k) * .5;
   for (const k of a.keep || []) w += priced(k) * .5;
-  if (a.garden) w += D.GARDEN.lotPrice * .6;
+  if (a.garden) w += 1500;   // a lot on the old farm map, paid back at the next login (refund.js)
   return w;
 }
 module.exports = { worth };

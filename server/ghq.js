@@ -1,7 +1,8 @@
 'use strict';
-// 🏠 gang HQ on the town map: the boss picks one of 6 buildings (public/assets/gang_hq.webp) and puts it on free ground
-// inside a district the gang holds. It costs the gang bank once, then an upkeep every night at 22:00; no money for the
-// upkeep or the district lost = the HQ is taken down. Its 6x3 base turns solid; roads, water, buildings, piers and
+// 🏠 gang HQ on the town map: the boss picks one of 6 buildings (public/assets/gang_hq.webp) and puts it on one of the town's
+// lots (GHQ_LOTS in townplan.js, any of them while the gang holds a district) or on free ground inside a district the gang
+// holds. It costs the gang bank once, then an upkeep every night at 22:00; no money for the upkeep or the gang's last
+// district lost = the HQ is taken down. Its 6x3 base turns solid; roads, water, buildings, piers and
 // doors/NPC spots are off limits; grass, sand, paths, plazas and decorations (trees, benches...) may be built over.
 const HQ = {
   styles: ['🐯 บ้านเสือแดง', '🛵 อู่ซิ่ง', '🐉 ท่ามังกร', '🎮 เกมเซ็นเตอร์', '👑 คลับราชา', '🪷 คาเฟ่ดอกบัว'],
@@ -44,4 +45,9 @@ function refit(tiles, h, spots, others, here) {
   const f = c.find(p => lawn(p) && free(p)) || c.find(free);
   return f ? [f[0], f[1]] : null;
 }
-module.exports = { HQ, rect, why, exitAt, refit };
+// 🗺️ the district an HQ counts for: its own while the gang still holds that one, else another one the gang holds; null = the gang
+// holds none any more, the house comes down (until 23 Dec it came down with its own district, though the gang had just won another)
+const home = (hold, gid, did) => hold[did] === gid ? did : Object.keys(hold).find(d => hold[d] === gid) || null;
+// ↩️ a gang that had a house (wh = the warehouse every house brings) and has none now: it may build again free of charge, once
+const lost = (g, wh) => !g.hq && !g.hqf && !!g.gd?.includes(wh);
+module.exports = { HQ, rect, why, exitAt, refit, home, lost };

@@ -1,7 +1,7 @@
 'use strict';
 // node server/refund.test.js — admin refunds of mistaken outfit / pet buys
 const assert = require('node:assert/strict');
-const { refund, buys } = require('./refund');
+const { refund, buys, gardenBack } = require('./refund');
 const T = (name, fn) => { try { fn(); console.log('ok  ', name); } catch (e) { console.log('FAIL', name, '\n', e.message); process.exitCode = 1; } };
 const O = { suit: { name: 'สูท', price: 5000 }, angel: { name: 'เทวดา', gems: 100 }, free: { name: 'ฟรี' } };
 const P = { runeturtle: { name: 'เต่ารูน', gem: 350 }, shiba: { name: 'ชิบะ', price: 2000 } };
@@ -27,3 +27,4 @@ T('won from the gacha machine: not on the list, no gems back', () => {
   assert.equal(typeof refund(x, 'pet:runeturtle', O, P), 'string'); assert.equal(typeof refund(x, 'angel', O, P), 'string'); assert.equal(x.gems, 5); assert.equal(x.pets.length, 2);
   assert.deepEqual(buys(x, O, P).map(b => b[0]), ['pet:shiba']);
 });
+T('a lot on the old farm map: the lot and every added bed come back in full', () => { assert.deepEqual([2, 3, 4, 5, 6].map(n => gardenBack({ n })), [2500, 3400, 5000, 7600, 11600]); });

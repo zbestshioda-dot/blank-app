@@ -20,11 +20,11 @@ function r9S1(v) {
   const b = !st ? B(`เริ่มรอบที่ ${v.run + 1}`, { fn: 'msNew' }, 'primary') : st.k === 'choice' ? B('ตัดสินใจ', { fn: 'msAsk' }, 'primary') : st.k === 'scene' ? B('ดูฉากต่อ', adv, 'primary')
     : st.k === 'go' ? fkPlace(st, adv) : f && !fkNear(f) ? fkMeet(f, full ? 'primary' : '') : B(lbl, adv, 'primary', !full);
   const hero = !st ? fkHero({ c: 'cine', bg: `assets/end/${v.end || 'happy'}.webp`, k: `จบรอบที่ ${v.run} แล้ว`, t: esc(E?.name || 'ถึงปลายทาง'), p: 'ถ้าเลือกต่างไป เรื่องจะจบอีกแบบ · เงิน บ้าน อาชีพ ของ และความสนิทอยู่ครบ', b })
-    : fkHero({ c: 'cine', bg: fkMs(msBgOf(v.ch, Math.max(0, v.si - 1))), m: st.k === 'scene' ? adv : st.k === 'choice' ? { fn: 'msAsk' } : null, k: `บทที่ ${v.ch + 1}/${v.total}${v.run > 1 ? ` · รอบที่ ${v.run}` : ''}`, t: esc(v.chs[v.ch]), pips: fkPips(v.si, v.sn), p: esc(msHint(st)), b,
+    : fkHero({ c: 'cine', bg: fkMs(v.bg), m: st.k === 'scene' ? adv : st.k === 'choice' ? { fn: 'msAsk' } : null, k: `บทที่ ${v.ch + 1}/${v.total}${v.run > 1 ? ` · รอบที่ ${v.run}` : ''}`, t: esc(v.chs[v.ch]), pips: fkPips(v.si, v.sn), p: esc(msHint(st)), b,
       x: r9Who(f) + (v.pay ? `<p class="fkTip">จบบทนี้ได้ ${money(v.pay)}</p>` : '') });
   const end = `<button class="r9W end ${E ? 'ok' : ''}" data-m="${svJ({ fn: 'r9End' })}" style="--bg:url(/${E ? `assets/end/s/${v.end}.webp` : fkMs('epilogue_f', 1)})"><b>ปลายทาง</b><small>${n}/${v.endings.length}</small></button>`;
-  const ep = me.ep || {}, epi = !(r9Got() || me.admin) ? '' : r9Mini(fkMs('epilogue', 1), 'บทที่ 9–10', 'หลังเที่ยวสุดท้าย', ep.done ? `จบแล้ว · คุณเลือก${ep.done === 'architect' ? 'เปิดประตูเมือง' : 'เป็นผู้พิทักษ์เมือง'}` : ep.st ? 'ผ่านบทที่ 9 แล้ว เลือกชะตาของเมืองได้เลย' : 'ไขรหัสความทรงจำให้ได้ บทที่ 9 จะเปิด · ได้ 6,000 LC + 💎20',
-    ep.done ? '' : ep.st ? B('เป็นผู้พิทักษ์เมือง', { t: 'epilogue', op: 'choose', id: 'guardian' }, 'primary') + B('เปิดประตูเมือง', { t: 'epilogue', op: 'choose', id: 'architect' }) : B('ไปไขรหัส', { fn: 'openMemLock' }, 'primary'));
+  const ep = me.ep || {}, epi = !(r9Got() || me.admin) ? '' : r9Mini(fkMs('epilogue', 1), 'บทที่ 9–10', 'หลังเที่ยวสุดท้าย', ep.done ? `จบแล้ว · คุณเลือก${ep.done === 'architect' ? 'เปิดประตูเมือง' : 'เป็นผู้พิทักษ์เมือง'}` : ep.st ? 'ผ่านบทที่ 9 แล้ว เลือกชะตาของเมืองได้เลย' : 'มีป้ายรถเมล์ริมทะเลที่ไม่เคยเห็น กับกล่องเหล็กที่ล็อกรหัสไว้ · ได้ 6,000 LC + 💎20',
+    ep.done ? B('ดูอีกครั้ง', { t: 'epilogue', op: 'read' }) : B(ep.st ? 'ดูบันทึกในกล่อง' : 'ไปที่ป้ายที่ 0', { t: 'epilogue', op: 'read' }, 'primary'));
   const bd = v.b.filter(([, k]) => k).sort((a, b) => b[1] - a[1]);
   return `${hero}<div class="fkHd"><b>เส้นทาง</b><small>รู้ความจริงแล้ว ${v.clues}/5</small></div>
     ${r9Bus('', E ? esc(E.name || '') : 'ปลายทาง ยังไม่มีใครรู้', `${Math.min(v.end ? v.total : v.ch, v.total)}/${v.total}`, [...v.chs.map((t, i) => r9Win(i, v.end ? 99 : v.ch, i + 1, t, `ch${i + 1}`, { t: 'ms', a: 'replay', ch: i })), end])}${epi}

@@ -91,7 +91,7 @@ function ambStart(m) {
   const A = G.areas.find(a => a.id === m.area); if (!A) return;
   const W = G.map.w, inA = (x, y) => x >= A.x && y >= A.y && x < A.x + A.w && y < A.y + A.h, key = (x, y) => y * W + x;
   // 1) from the spot, over anything walkable, to the nearest road
-  const sx = Math.floor(m.x), sy = Math.floor(m.y), road = A.id === 'farm' ? 'c' : '=';
+  const sx = Math.floor(m.x), sy = Math.floor(m.y), road = '=';
   const prev = new Map([[key(sx, sy), -1]]), q = [[sx, sy]]; let entry = null;
   for (let i = 0; i < q.length && i < 8000; i++) {
     const [x, y] = q[i]; if (tileAt(x, y) === road) { entry = [x, y]; break; }

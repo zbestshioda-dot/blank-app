@@ -5,6 +5,18 @@ const lbOwn = (arr, id) => Array.isArray(arr) && arr.includes(id), lbNow = () =>
 const lbPetIds = () => Object.keys(G.pets).filter(id => !G.pets[id].adm && (!G.pets[id].until || lbNow() < G.pets[id].until || lbOwn(me.pets, id)));   // limited ones count only while on sale or owned
 const lbOfIds = () => Object.keys(G.outfitDefs || {}).filter(id => { const o = G.outfitDefs[id]; return !o.adm && (!o.g || o.g === me.gender) && (lbOwn(me.outfits, id) || !(o.nosale || /ไม่มีขาย/.test(o.how || '')) && (!o.sale || lbNow() < o.sale)); });
 const lbFish = () => Object.entries(G.items).filter(([, it]) => it.kind === 'fish' && it.rar && it.spr).sort((a, b) => a[1].rar - b[1].rar || a[1].base - b[1].base);
+// 🎣 the fish that want a season, a spot, an hour (23 Dec, rules in server/rarefish.js): what the book may tell of them
+const fcSe = () => { const m = me.date?.month ?? 0; return m >= 1 && m <= 4 ? 0 : m >= 5 && m <= 8 ? 1 : 2; }, fcSeKey = () => `${me.date?.month === 0 ? me.date.year - 1 : me.date?.year}.${fcSe()}`;   // = seasonOf / seasonKey there
+const fcSeLeft = () => { const { month: m = 0, day = 1 } = me.date || {}, more = [4 - m, 8 - m, m ? 12 - m : 0][fcSe()]; return Math.max(1, Math.round(((more + 1) * G.monthDays - day + 1 - hourNow() / 24) * G.dayMs / 6e4)); };   // real minutes until the next season
+const fcKnown = id => !G.items[id].tip || !!me.fishdex?.[id] || !!me.rf?.s?.includes(id);   // a secret one: only its riddle, until you stood at the right spot at the right hour
+const fcIn = (h, [a, b]) => a < b ? h >= a && h < b : h >= a || h < b, fcHr = h => String(h).padStart(2, '0');
+const fcNow = it => { const h = hourNow(); return (it.se === undefined || it.se === fcSe()) && (!it.hr || fcIn(h, it.hr)) && (!it.tod || (it.tod === 'd') === (h >= G.clock.dawn && h < G.clock.dusk)) && (!it.rain || wd?.ev?.id === 'rain'); };
+const fcWhen = (it, bare) => [it.se !== undefined && !bare ? G.fishSea[it.se][1] : '', it.hr ? `${fcHr(it.hr[0])}–${fcHr(it.hr[1])}` : it.tod === 'd' ? 'กลางวัน' : it.tod === 'n' ? 'กลางคืน' : it.se === undefined ? 'ทั้งวัน' : 'ทั้งฤดู', it.rain ? '☔' : ''].filter(Boolean).join(' ');
+// the fish of the season / of this forest / of the village that bite in this water at this hour (the fishing window shows them; the secret ones are never told here)
+const fcHere = pool => { const ar = areaOf(me.x, me.y)?.id, z = ar === 'toxic' ? 'tx' : ar === 'housing' ? 'vl' : '';
+  const L = pool === 'temple' ? [] : Object.keys(G.items).filter(id => { const it = G.items[id]; return (it.set === z || it.set === 'ss' && z !== 'tx') && fcNow(it); }).sort((a, b) => G.items[a].rar - G.items[b].rar);
+  return L.length ? `<div class="fcHere"><b>ปลาพิเศษที่กินเบ็ดตอนนี้</b><div>${L.map(id => `<button class="${me.fishdex?.[id] ? 'on' : ''} r${G.items[id].rar}" data-m="${lbJ({ fn: 'open', kind: 'lbook', set: { go: 's_' + G.items[id].set, see: 'f:' + id } })}"><img src="${lbFishSrc(id)}" alt="">${esc(G.items[id].name)}</button>`).join('')}</div></div>` : ''; };
+const fcDur = (m, short) => short && m >= 60 ? `${Math.round(m / 60)} ชม.` : m >= 1440 ? `${Math.floor(m / 1440)} วัน ${Math.floor(m % 1440 / 60)} ชม.` : m >= 60 ? `${Math.floor(m / 60)} ชม. ${m % 60} นาที` : `${m} นาที`;
 const LB_TABS = [['id', '🪪', 'บัตร'], ['fish', '🐟', 'ปลา'], ['pet', '🐾', 'สัตว์'], ['of', '👗', 'ชุด'], ['story', '📜', 'เรื่องราว'], ['stamp', '🏅', 'ตรา']];
 const LB_GEMS = { fish: 150, pet: 120, toy: 20, of: 120, tome: 40, egg: 50, end: 60 };   // = server/lbook.js REWARD
 const LB_AT = { fish: 'fish', pet: 'pet', toy: 'pet', of: 'of', tome: 'story', egg: 'story', end: 'story' };   // the tab each count belongs to
@@ -30,7 +42,7 @@ function lbPaginate(blocks, g) {
   const pages = []; let cur = [], used = 0; const flush = () => { pages.push(cur.join('')); cur = []; used = 0; };
   for (const b of blocks) {
     if (b.br) { if (cur.length) flush(); continue; }
-    if (!b.cells) { if (used + b.h + b.keep > g.ph && cur.length) flush(); cur.push(b.html); used += b.h; continue; }
+    if (!b.cells) { if (used + b.h + b.keep > g.ph + (b.over || 0) && cur.length) flush(); cur.push(b.html); used += b.h; continue; }
     const cols = b.cols || Math.max(1, Math.floor((g.pw + b.gap) / (b.cw + b.gap)));
     for (let i = 0; i < b.cells.length;) {
       if (used + b.ch > g.ph && cur.length) flush();
@@ -43,14 +55,25 @@ function lbPaginate(blocks, g) {
 }
 const LB_WB = /^ชุด(?=.{7})/;   // a long outfit name may break after its first word
 const lbBrk = s => window.LT_LANG === 'en' ? s : s.replace(LB_WB, '$&<wbr>');
-const lbCell = (key, on, r, name, x = '') => `<div class="lbC${on ? ' on' : ''}${r >= 4 ? ' rare' : ''}" role="button" aria-label="${on ? esc(name) : '???'}" data-m="${lbJ({ fn: 'lbSee', k: key })}"><canvas data-lb="${key}:${on ? 1 : 0}:${r}"></canvas><span>${on || x ? lbBrk(esc(name)) : '???'}</span></div>`;
+const lbCell = (key, on, r, name, x = '', foot = '') => `<div class="lbC${on ? ' on' : ''}${r >= 4 ? ' rare' : ''}" role="button" aria-label="${on ? esc(name) : '???'}" data-m="${lbJ({ fn: 'lbSee', k: key })}"><canvas data-lb="${key}:${on ? 1 : 0}:${r}"></canvas><span>${on || x ? lbBrk(esc(name)) : '???'}</span>${foot}</div>`;
 function lbBlocks(t, cats, g) {
   const L = g.low, C = k => cats.find(c => c[0] === k) || [k, '', '', 0, 0], grid = cells => ({ cells, cw: 62, ch: L ? 70 : 90, gap: 4, cls: 'lbGrid' });
   const title = (ic, nm, c) => lbT(`<h3><i>${ic}</i><b>${nm}</b>${c ? `<em>${c[3]}/${c[4]}</em>` : ''}</h3>${c ? lbBar(c[3], c[4]) : ''}`, (c ? 62 : 46) - (L ? 14 : 0), L ? 70 : 100);
   const tape = (r, nm, a, b) => lbT(`<div class="lbTape r${r}"><b>${nm}</b>${b ? `<em>${a >= b ? '✓ ' : ''}${a}/${b}</em>` : ''}</div>`, L ? 26 : 32, L ? 74 : 94), note = s => lbT(`<p class="lbNote">${s}</p>`, L ? 20 : 26);
   if (t === 'fish') {
-    const dex = me.fishdex || {}, all = lbFish();
-    return [title('🐟', 'สมุดภาพปลา', C('fish')), ...[1, 2, 3, 4, 5].flatMap(r => { const F = all.filter(([, it]) => it.rar === r); return F.length ? [tape(r, G.fishRarity[r] || RAR[r], F.filter(([id]) => dex[id]).length, F.length), grid(F.map(([id, it]) => lbCell('f:' + id, dex[id], r, it.name)))] : []; })];
+    const dex = me.fishdex || {}, all = lbFish(), day = all.filter(([, it]) => !it.set), se = fcSe(), S = G.fishSets, sets = Object.keys(S).map(k => [k, all.filter(([, it]) => it.set === k).map(([id]) => id)]), n = L => L.filter(id => dex[id]).length;
+    const rh = Math.min(L ? 40 : 58, Math.floor((g.ph - (L ? 48 + 38 : 62 + 62)) / 6)), row = (k, pic, nm, a, b, sub) => `<div role="button" data-m="${lbJ({ fn: 'lbGo', k: 's_' + k })}"><canvas data-lb="${pic}"></canvas><b>${nm}</b><em>${a >= b ? '✓ ' : ''}${a}/${b}</em><small>${sub}</small></div>`;
+    const out = L => { const w = L.filter(id => !dex[id] && fcNow(G.items[id])); return !w.length ? '' : G.items[w[0]].tip ? `<u>มีตัวลับออกมาชั่วโมงนี้</u>` : `<u>ออกมาตอนนี้ ${w.length} ชนิด</u>`; };
+    const ics = { ss: 'ss_melon', tx: 'tx_shroom', vl: 'vl_cat', tm: 'tm_bus', hm: 'hm_lion' }, sub = { ss: `ตอนนี้${G.fishSea[se][0]}`, tx: 'บ่อพิษ 3 บ่อ', vl: 'บ่อหมู่บ้านจัดสรร', tm: 'แก้คำใบ้ให้ถูก', hm: 'หายากที่สุดในเมือง' };
+    const wide = (s, x = '') => { const q = Math.ceil((L ? s.replace(/[\u0e31\u0e34-\u0e3a\u0e47-\u0e4e]/g, '').length * 7.1 : s.length * 6.6) / g.pw); return lbT(`<p class="lbNote"${x}>${s}</p>`, (L ? 17 : 19) * q + 6); };
+    const cells = L => ({ ...grid(L.map(id => { const it = G.items[id]; return lbCell('f:' + id, dex[id], it.rar, it.name, 1, `<small${!dex[id] && fcNow(it) ? ' class="now"' : ''}>${fcWhen(it, 1)}</small>`); })), ch: L_ ? 82 : 106 }), L_ = L;
+    // the secret ones: a riddle beside each shadow, the spot and hour once you know them
+    const rr = L ? 50 : Math.min(74, Math.floor((g.ph - 62 - 25 - 38) / 6)), riddles = L => L.map(id => { const it = G.items[id], k = fcKnown(id), on = dex[id]; return lbT(`<div class="lbRd${on ? ' on' : ''}" style="height:${rr}px" role="button" aria-label="${on ? esc(it.name) : '???'}" data-m="${lbJ({ fn: 'lbSee', k: 'f:' + id })}"><canvas data-lb="f:${id}:${on ? 1 : 0}:${it.rar}"></canvas><p>${k ? `<b>${esc(it.name)}</b><small><span>${fcWhen(it)}</span> <span>${G.fishAt[it.at]}</span></small>${!on && fcNow(it) ? '<small class="now">ออกมาตอนนี้!</small>' : ''}` : `<small>${it.tip}</small>`}</p></div>`, rr); });
+    const prize = (k, L) => { const c = (G.fishCol || []).find(c => c.set === k), done = n(L) >= L.length, got = (me.fcol || []).includes(c?.id); return c ? { ...lbT(`<div class="lbFg">${got ? `<em class="ok">✓ รับ 💎${c.gems} แล้ว</em>` : done ? `<button class="lbGo" data-m="${lbJ({ t: 'fishcol', id: c.id })}">รับ 💎${c.gems}</button>` : `<em>ครบ ${L.length} ชนิด รับ 💎${c.gems}</em>`}</div>`, L_ ? 28 : 38), over: 30 } : lbT('', 0); };   // (over = the prize line stays with its fish, never alone on a page)
+    return [title('🐟', 'สมุดภาพปลา', C('fish')), lbT(`<div class="lbSea s${se}"><i>${G.fishSea[se][1]}</i><b>${L ? '' : 'ตอนนี้'}${G.fishSea[se][0]}</b><small>${L ? `เหลือ ${fcDur(fcSeLeft(), 1)}` : `อีก ${fcDur(fcSeLeft())} เปลี่ยนเป็น${G.fishSea[(se + 1) % 3][0]}`}</small></div>`, L ? 38 : 58),
+      lbT(`<div class="lbFs" style="--rh:${rh}px">${sets.map(([k, L]) => row(k, (id => `f:${id}:${G.items[id].tip && !dex[id] ? 0 : 1}:${G.items[id].rar}`)(G.items[ics[k]].tip && !dex[ics[k]] && L.find(id => dex[id]) || ics[k]), S[k].name, n(L), L.length, out(L) || sub[k])).join('')}${row('day', 'f:koi:1:4', 'ปลาทั่วไป', n(day.map(([id]) => id)), day.length, 'ตกได้ทุกบ่อทุกวัน')}</div>`, rh * 6),
+      ...sets.flatMap(([k, L]) => [{ br: 1 }, title(S[k].icon, S[k].name, [0, 0, 0, n(L), L.length]), wide(L_ && k === 'ss' ? 'ฤดูละ 4 ชนิด เปลี่ยนทุก 2 วันจริง' : S[k].how, ` data-fs="${k}"`), ...(k === 'ss' ? [0, 1, 2].flatMap(i => { const q = (se + i) % 3, F = L.filter(id => G.items[id].se === q); return [tape([5, 3, 1][i], `${G.fishSea[q][1]} ${G.fishSea[q][0]}${i ? '' : ' ตอนนี้'}`, n(F), F.length), L_ ? { ...cells(F), cols: 2 } : cells(F)]; }) : G.items[L[0]].tip ? riddles(L) : [cells(L)]), prize(k, L)]),
+      { br: 1 }, title('🐟', 'ปลาทั่วไป', [0, 0, 0, n(day.map(([id]) => id)), day.length]), wide('ตกได้ทุกวัน เบ็ดยิ่งดี ปลาหายากยิ่งกินเบ็ดบ่อย', ' data-fs="day"'), ...[1, 2, 3, 4, 5].flatMap(r => { const F = day.filter(([, it]) => it.rar === r); return F.length ? [tape(r, G.fishRarity[r] || RAR[r], F.filter(([id]) => dex[id]).length, F.length), grid(F.map(([id, it]) => lbCell('f:' + id, dex[id], r, it.name)))] : []; })];
   }
   if (t === 'pet') {
     const toys = Object.keys(G.arcade?.prizes || {}), pets = lbPetIds();
@@ -88,7 +111,7 @@ function lbViews() {
     if (g.two) { if (pages.length % 2) pages.push(''); for (let i = 0; i < pages.length; i += 2, num += 2) views.push({ t: k, L: pages[i], R: pages[i + 1], n: num }); }
     else for (const p of pages) views.push({ t: k, L: p, n: num++ });
   }
-  start.toy = Math.max(0, views.findIndex(v => (v.L + (v.R || '')).includes('data-lb="t:')));
+  const at = s => Math.max(0, views.findIndex(v => (v.L + (v.R || '')).includes(s))); start.toy = at('data-lb="t:'); for (const k of [...Object.keys(G.fishSets), 'day']) start['s_' + k] = at(`data-fs="${k}"`);
   return { g, views, start };
 }
 // 🔍 one thing up close: a big sticker and what the book knows about it
@@ -97,7 +120,11 @@ function lbSeeHtml(key) {
   if (k === 'f') {
     const it = G.items[id], n = +me.fishdex?.[id] || 0, at = Object.keys(G.fish || {}).filter(p => G.fish[p].some(f => (Array.isArray(f) ? f[0] : f?.id) === id)), hr = it.hr && it.hr.map(h => `${String(h).padStart(2, '0')}:00`); on = !!me.fishdex?.[id]; nm = it.name; r = it.rar; rt = G.fishRarity[r];
     if (on) F.push(`🎣 จับได้ ${n.toLocaleString()} ตัว`, me.frec?.[id] ? `⚖️ ตัวใหญ่สุด ${me.frec[id].toFixed(2)} กก.` : '');
-    F.push(at.length ? at.map(p => POOL_NAME[p]).filter(Boolean).join('<br>') : '', hr ? `🌙 ออกมาช่วง ${hr[0]}–${hr[1]}` : it.tod === 'n' ? '🌙 ออกมาตอนกลางคืน' : it.tod === 'd' ? '☀️ ออกมาตอนกลางวัน' : '');
+    if (it.set) {
+      const k = fcKnown(id), done = me.rf?.m?.[id] === fcSeKey();
+      if (!k) F.push(`“${it.tip}”`, '🌀 ยืนถูกที่ ถูกเวลา แล้วเหวี่ยงเบ็ด น้ำจะบอกเอง');
+      else F.push(it.se !== undefined ? `${G.fishSea[it.se][1]} ${G.fishSea[it.se][0]} (${G.fishSea[it.se][2]})` : '', it.hr ? `⏰ ${fcHr(it.hr[0])}:00–${fcHr(it.hr[1])}:00` : it.tod === 'd' ? '☀️ กลางวัน' : it.tod === 'n' ? '🌙 กลางคืน' : '⏰ ออกมาทั้งวัน', `📍 ${it.at ? G.fishAt[it.at] : { ss: 'ทุกบ่อ ยกเว้นวัดกับป่าพิษ', tx: 'บ่อพิษ 3 บ่อ ในป่าพิษ', vl: 'บ่อในหมู่บ้านจัดสรร' }[it.set]}`, it.rain ? '☔ เฉพาะตอนฝนตก' : '', it.ppe ? '🦺 ต้องใส่ชุด PPE' : '', it.duo ? '👫 ต้องมีเพื่อนตกปลาอยู่ข้างๆ' : '', r === 6 ? '🎣 ต้องเบ็ดทองคำขึ้นไปกับรอกดีๆ' : '', done ? '✓ ฤดูนี้ตกได้แล้ว ปีหน้าเจอกันใหม่' : fcNow(it) ? '<b class="lbNow">ออกมาตอนนี้!</b>' : '');
+    } else F.push(at.length ? at.map(p => POOL_NAME[p]).filter(Boolean).join('<br>') : '', hr ? `🌙 ออกมาช่วง ${hr[0]}–${hr[1]}` : it.tod === 'n' ? '🌙 ออกมาตอนกลางคืน' : it.tod === 'd' ? '☀️ ออกมาตอนกลางวัน' : '');
   } else if (k === 'p') {
     const p = G.pets[id], s = petSkill(id); on = lbOwn(me.pets, id); nm = p.name; r = p.rar || 1; rt = G.fishRarity[r];
     F.push(on ? esc(p.desc) : p.gem ? `💎 ซื้อที่ร้านสัตว์เลี้ยง ${p.gem.toLocaleString()} เพชร` : p.price ? `🐾 ซื้อที่ร้านสัตว์เลี้ยง ${money(p.price)}` : '🥚 ลุ้นได้จากไข่สัตว์เลี้ยง', on ? `💖 สนิทกัน Lv.${s.lv}` : '', `💰 รายได้จากงาน +${s.pay}%`);
@@ -106,7 +133,7 @@ function lbSeeHtml(key) {
   } else {
     const o = G.outfitDefs[id]; on = lbOwn(me.outfits, id); nm = ofName(o); r = ofGrade(o); rt = RAR[r]; F.push(esc(o.how || ''), on ? '✓ มีแล้ว เปลี่ยนได้ในตู้เสื้อผ้า' : o.gems ? `💎 ${ofGems(o).toLocaleString()} เพชร` : o.price ? `💰 ${money(o.price)}` : '');
   }
-  const sec = on || k === 'o';
+  const sec = on || k === 'o' || k === 'f' && G.items[id].set && fcKnown(id);
   return `<div class="lbSee" data-m="${lbJ({ fn: 'lbSee' })}"><div class="lbSeeC${on ? ' on' : ''}"><canvas data-lb="${key}:${on ? 1 : 0}:${r}:L"></canvas><b>${sec ? esc(nm) : '???'}</b>${rt ? `<span class="lbTape r${r}"><b>${rt}</b></span>` : ''}<ul>${F.filter(Boolean).map(x => `<li>${x}</li>`).join('')}</ul></div></div>`;
 }
 function lbookPanel(p) {

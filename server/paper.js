@@ -9,7 +9,7 @@ function add(logs, who, today, text, { d = today, by = [] } = {}) {
   for (const M of [logs, who]) for (const k of Object.keys(M)) if (dayDiff(today, k) > KEEP) delete M[k];
 }
 // the front page goes to the first of these that happened yesterday (the newest, when there are two); a goal the town missed leads only when nothing else did
-const LEAD = ['💍', '🏗️', '🗺️', '🌅', '🤝', '🚌', '💘', '🏮', '🏢', '🪑'];
+const LEAD = ['💍', '🔱', '🏗️', '🗺️', '🌅', '🤝', '🚌', '💘', '🏮', '🏢', '🪑'];
 function lead(items) {
   let at = -1, best = 99;
   items.forEach((x, i) => { const k = LEAD.findIndex(e => x.startsWith(e)), r = /ไม่ทันครบ|ไม่มีเจ้าถิ่น/.test(x) ? 50 : k < 0 ? 40 : k; if (r <= best) { best = r; at = i; } });

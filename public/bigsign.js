@@ -45,23 +45,34 @@ function drawHQZone(X, Y, t) {
   ctx.globalAlpha = 1; ctx.lineWidth = 3; ctx.strokeStyle = ok ? '#22c55e' : '#ef4444'; ctx.strokeRect(sp.tx * TS + X, sp.ty * TS + Y, 6 * TS, 3 * TS); ctx.restore();
   hqHud(ok);
 }
-function gHqBox(g) {   // 🏠 the HQ part of the 🗺️ tab
-  const C = g.hqc, held = DIST.some(d => d.g?.name === g.name), boss = g.role === 'boss';
-  if (g.hq) return `<div class="jobbox" style="margin:8px 0"><b>🏠 ฐานแก๊ง: ${esc(C.styles[g.hq.s])}</b><div class="sub">ค่าส่วนกลาง ${money(C.upkeep)} ต่อวัน (หักจากคลังตอน 22:00) · เงินคลังไม่พอหรือเสียย่าน = ฐานถูกรื้อ</div>${boss ? B('🏚️ รื้อฐาน (ไม่คืนเงิน)', { fn: 'gang', op: 'hqdrop' }) : ''}</div>`;
-  const pic = s => { const f = hqFrame(s, /^#[0-9a-f]{6}$/i.test(g.color) ? g.color : '#e0584a'); return f ? f.url || (f.url = f.toDataURL()) : ''; };
-  const pick = C.styles.map((n, s) => `<button type="button" data-m='${esc(JSON.stringify({ fn: 'gang', op: 'hqpick', s }))}' ${!boss || !held || g.bank < C.cost ? 'disabled' : ''} style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px"><span style="display:block;width:84px;height:82px;background:url(${pic(s) || `assets/gang_hq.webp?v=3`}) ${pic(s) ? '0 0/84px 82px' : `${-s * 84}px 0/${84 * 6}px 82px`} no-repeat"></span><small>${esc(n)}</small></button>`).join('');
-  return `<div class="jobbox" style="margin:8px 0"><b>🏠 ตั้งฐานแก๊งในย่านที่ยึด</b><div class="sub">ราคา ${money(C.cost)} จากคลัง · ค่าส่วนกลาง ${money(C.upkeep)}/วัน · ${!held ? '❗ ต้องยึดย่านได้ก่อน' : !boss ? 'เฉพาะหัวหน้าแก๊งตั้งฐานได้' : 'เลือกแบบอาคาร แล้วเดินไปยืนบนพื้นสีเขียว'}</div><div class="grid2" style="grid-template-columns:repeat(3,1fr)">${pick}</div></div>`;
+const hqNear = (tx, ty) => HQS.some(h => h.area === 'town' && h.tx - 1 <= tx + 5 && tx - 1 <= h.tx + 5 && h.ty - 1 <= ty + 2 && ty - 1 <= h.ty + 2);   // a gang house stands there already
+const hqCol = c => /^#[0-9a-f]{6}$/i.test(c) ? c : '#e0584a', hqUrl = (s, c) => { const f = hqFrame(s, hqCol(c)); return f ? f.url || (f.url = f.toDataURL()) : ''; };
+const hqPic = (s, c, st = '') => { const u = hqUrl(s, c); return `<span class="hqP" style="background:url(${u || 'assets/gang_hq.webp?v=3'}) ${u ? '0/100% 100%' : `${s * 20}% 0/600% 100%`} no-repeat;${st}"></span>`; };
+function hqView(tx, ty, s, c) {   // the town map round one lot with the gang's house on it, the other gangs' houses too
+  const T = AREA.town, W = 38, H = 22, cl = (v, a, b) => Math.max(a, Math.min(b, v)), x0 = cl(tx + 3 - W / 2, 0, T.w - W), y0 = cl(ty - H / 2, 0, T.h - H), at = (x, y) => `left:${(x + 3 - HQ_TW / 2 - x0) / W * 100}%;bottom:${(1 - (y + 3.05 - y0) / H) * 100}%;width:${HQ_TW / W * 100}%`;
+  return `<div class="hqV" style="background:#7fae55 url(assets/maps/town.webp?v=91) ${x0 / (T.w - W) * 100}% ${y0 / (T.h - H) * 100}%/${T.w / W * 100}% auto no-repeat">${HQS.filter(h => h.area === 'town' && (h.tx !== tx || h.ty !== ty)).map(h => hqPic(h.s, h.color, at(h.tx, h.ty))).join('')}${hqPic(s, c, at(tx, ty) + ';z-index:1')}</div>`;
+}
+function gHqBox(g) {   // 🏠 the HQ part of the 🗺️ tab: pick a house, then one of the town's lots (or walk to a place in your own district)
+  const C = g.hqc, held = DIST.some(d => d.g?.name === g.name), boss = g.role === 'boss', short = C.cost - g.bank, dn = (x, y) => { const d = distAt('town', x + 3, y + 1.5); return d ? 'ย่าน' + d.n : ''; };
+  if (g.hq) return `<div class="hqB"><b class="hqH">ฐานแก๊ง · ${esc(C.styles[g.hq.s])}</b>${hqView(g.hq.tx, g.hq.ty, g.hq.s, g.color)}<p>ค่าส่วนกลาง ${money(C.upkeep)} ต่อวัน หักจากคลังตอน 22:00 · เงินคลังไม่พอ หรือแก๊งไม่เหลือย่านเลย = ฐานถูกรื้อ</p>${B('ไปที่ฐาน', { fn: 'hqWalk' }, 'hqGo')}${boss ? B('รื้อฐาน (ไม่คืนเงิน)', { fn: 'gang', op: 'hqdrop' }, 'hqAlt') : ''}</div>`;
+  const why = !held ? 'แก๊งต้องยึดได้อย่างน้อย 1 ย่านก่อน ถึงจะตั้งฐานได้' : !boss ? 'ให้หัวหน้าแก๊งเป็นคนเลือกแบบกับที่ตั้ง' : short > 0 ? `เงินคลังยังขาดอีก ${money(short)}` : '', cost = C.cost ? money(C.cost) : 'ฟรี 1 ครั้ง';
+  if (why || !(panel.hqs >= 0)) return `<div class="hqB"><b class="hqH">ตั้งฐานแก๊ง<i>${cost}</i></b><p>${why ? `<u>${why}</u>` : 'เลือกแบบบ้านที่ชอบ แล้วเลือกแปลงในเมือง'}<br>ค่าส่วนกลาง ${money(C.upkeep)} ต่อวัน จ่ายจากคลังแก๊ง</p><div class="hqS">${C.styles.map((n, s) => `<button type="button" data-m='${esc(JSON.stringify({ fn: 'gset', set: { hqs: s } }))}' ${why ? 'disabled' : ''}>${hqPic(s, g.color)}<small>${esc(n)}</small></button>`).join('')}</div></div>`;
+  const L = C.lots.map(([x, y, n], i) => ({ i, x, y, n, d: dn(x, y), full: hqNear(x, y) })), own = l => DIST.some(d => d.g?.name === g.name && 'ย่าน' + d.n === l.d);
+  const cur = L.find(l => l.i === panel.hql && !l.full) || L.find(l => !l.full && own(l)) || L.find(l => !l.full);
+  return `<div class="hqB"><b class="hqH">${B('‹', { fn: 'gset', set: { hqs: -1 } }, 'hqBk')}${esc(C.styles[panel.hqs])} ตั้งตรงไหนดี<i>${cost}</i></b>${cur ? hqView(cur.x, cur.y, panel.hqs, g.color) : ''}
+    <div class="hqL">${L.map(l => `<button type="button" class="${l === cur ? 'on' : ''}" data-m='${esc(JSON.stringify({ fn: 'gset', set: { hql: l.i } }))}' ${l.full ? 'disabled' : ''}><b>${esc(l.n)}</b><small>${l.full ? 'มีฐานแก๊งอื่นแล้ว' : l.d}</small></button>`).join('')}</div>
+    ${cur ? B(C.cost ? `ตั้งฐานที่นี่ ${cost}` : 'ตั้งฐานที่นี่ ฟรี', { t: 'gang', op: 'hq', s: panel.hqs, lot: cur.i }, 'hqGo') : ''}${B('เดินไปเลือกที่เองในย่านของแก๊ง', { fn: 'gang', op: 'hqpick', s: panel.hqs }, 'hqAlt')}</div>`;
 }
 function hqHud(ok) {
   let el = $('#hqHud');
   if (!HQP) { el?.remove(); return; }
   if (!el) {
-    el = document.createElement('div'); el.id = 'hqHud';
-    el.style.cssText = 'position:fixed;bottom:max(110px,18vh);left:50%;transform:translateX(-50%);z-index:46;background:rgba(20,16,40,.92);color:#fff;border:2px solid #f59e0b;border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:6px;align-items:center;font-size:12px;max-width:92vw';
-    el.innerHTML = `<b>🏠 เดินไปยืนหน้าจุดที่จะตั้งฐาน</b><small>🟩 วางได้ · 🟥 วางไม่ได้ (ถนน น้ำ อาคาร ประตู นอกย่านแก๊ง)</small><div style="display:flex;gap:6px"><button type="button" class="primary" data-hq="go">✅ ตั้งฐานตรงนี้</button><button type="button" data-hq="x">❌ ยกเลิก</button></div>`;
+    el = document.createElement('div'); el.id = 'hqHud'; el.className = 'noicon';   // look: the gang base block at the end of style.css
+    el.innerHTML = `<b></b><div><button type="button" class="hqN" data-hq="x">ยกเลิก</button><button type="button" class="hqY" data-hq="go">ตั้งฐานตรงนี้</button></div>`;
     document.body.appendChild(el);
     el.querySelector('[data-hq="x"]').onclick = () => { HQP = null; el.remove(); };
     el.querySelector('[data-hq="go"]').onclick = () => { const sp = hqSpot(); if (!sp || !hqSpotOk(sp)) return toast('ตรงนี้ตั้งฐานไม่ได้ ลองขยับไปที่พื้นสีเขียว', '🚫', false); send({ t: 'gang', op: 'hq', s: HQP.s, tx: sp.tx, ty: sp.ty }); HQP = null; el.remove(); };
   }
-  el.querySelector('[data-hq="go"]').disabled = !ok;
+  if (el.ok === ok) return; el.ok = ok;   // (called every frame)
+  el.querySelector('b').textContent = ok ? 'ตรงนี้ตั้งฐานได้' : 'เดินไปหาพื้นสีเขียว'; el.querySelector('[data-hq="go"]').disabled = !ok;
 }

@@ -83,7 +83,6 @@ function draw(t) {
     if (!inside(s.x, s.y)) continue;
     const px = s.x * TS + X, py = s.y * TS + Y;
     if (px < -80 || py < -80 || px > VW + 80 || py > VH + 80) continue;
-    if (s.type === 'gplot') { drawPlot(s, px, py, t); continue; }
     const isNear = near && near.id === s.id;
     if (s.type === 'door' || s.type === 'exit' || s.type === 'staff' || STAFF_AT[s.id] || s.type === 'square' || s.type === 'pshop' || s.type === 'gate' && !/^ygate/.test(s.id)) {   // 🚪 (and 🗣️ spots to talk to a townsperson, map gates, the town hall) a way in: a soft red glow, always on (brighter when you stand in it) so you can see where to go in
       if (s.renov) continue;
@@ -226,7 +225,7 @@ function draw(t) {
   if (!dlgQ) for (const b of G.map.buildings) if (vis(b.x + b.w / 2, b.y + b.h)) drawBuildingSign(b, X, Y);   // 💬 talking: place signs step aside
   if (A?.id === 'town' && G.ranch && vis(G.ranch.gate[0] + 1.5, G.ranch.y1, 6)) { const R = G.ranch; sign(`🐄 ฟาร์มปศุสัตว์ · ${ranchOpen() ? 'ประตูเปิด' : 'ประตูปิด'}`, (R.gate[0] + 1.5) * TS + X, (R.y1 - .9) * TS + Y, { size: TS * .3, bg: 'rgba(110,70,35,.92)', border: '#e8c58a88' }); for (const b of R.barns) sign(`${b.icon} ${b.label}`, b.x * TS + X, (R.y0 + .2) * TS + Y, { size: TS * .26, bg: 'rgba(150,50,40,.9)', border: '#ffd9a088' }); }
   for (const s of G.stations) {
-    if (s.type === 'gplot' || !inside(s.x, s.y)) continue;
+    if (!inside(s.x, s.y)) continue;
     const px = s.x * TS + X, py = s.y * TS + Y;
     if (px < -60 || py < -60 || px > VW + 60 || py > VH + 60) continue;
     const isNear = near && near.id === s.id;
@@ -241,7 +240,7 @@ function draw(t) {
     if (s.type === 'craft' && !under) sign('🔨 โรงช่างคราฟ', px + TS * .5, py - TS * 2.7, { size: TS * .34, bg: 'rgba(170,95,25,.95)', border: '#ffd77a' });   // floating sign over the workshop
     if (s.type === 'square') { sign('📋 ประกาศเมือง', px, py - TS * 2.55 + Math.sin(t / 380 + s.x) * 3, { size: TS * .34, bg: 'rgba(120,75,35,.95)', border: '#ffd77a' }); continue; }   // the town notice board: a named sign, not a bare emoji
     if (STAFF_AT[s.id]) continue;   // a shopkeeper / guide stands here: no floating sticker over their head
-    const ic = s.type === 'door' ? '🚪' : s.type === 'hdoor' ? (hgDoor(s)?.[2] >= 0 && !hgDoor(s)[3] ? '🔒' : '🚪') : s.icon || '', iy = py - TS * (s.type === 'lot' || s.type === 'gate' ? 1.1 : 1.7) + Math.sin(t / 380 + s.x) * 3, pi = pxAt(ic);
+    const ic = s.type === 'door' ? '🚪' : s.type === 'hdoor' ? (hgDoor(s)?.[2] >= 0 && !hgDoor(s)[3] ? '🔒' : '🚪') : s.icon || '', iy = py - TS * (s.type === 'gate' ? 1.1 : 1.7) + Math.sin(t / 380 + s.x) * 3, pi = pxAt(ic);
     if (pi !== undefined) pxDraw(ctx, pi, px, iy, TS * (isNear ? .82 : .66));
     else { ctx.font = `${Math.round(TS * (isNear ? .7 : .55))}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.fillStyle = '#fff'; ctx.fillText(ic, px, iy); }
     if (s.type === 'gate') sign(`${s.icon} ${s.label}`, px, py - TS * 1.8, { size: TS * .3, bg: 'rgba(40,90,150,.92)' });
@@ -381,11 +380,11 @@ function drawAqFish(e, X, Y, t) {
   const s = atlas?.sprites[e[0]]; if (!s || !atlasImg) return;
   const w = s[2] / atlas.tile * TS, h = s[3] / atlas.tile * TS, cx = e[1] * TS + X, top = e[2] * TS + Y - h, y0 = top + h * .25, y1 = top + h * .5, hw = w * .36;
   e[4].aq.forEach((id, i) => {
-    const f = atlas.sprites[G.items[id]?.spr]; if (!f) return;
-    const fw = w * (G.items[id].rar >= 4 ? .26 : .2), fh = fw * f[3] / f[2], sp = .00045 * (.7 + (i % 3) * .15), ph = i * 1.9 + e[1];
+    const q = fishPic(id); if (!q) return; const [im, ...f] = q;
+    const fw = w * (G.items[id].rar >= 4 ? .26 : .2), fh = Math.min(fw * f[3] / f[2], fw * 1.05), sp = .00045 * (.7 + (i % 3) * .15), ph = i * 1.9 + e[1];
     const x = cx + Math.sin(t * sp + ph) * (hw - fw / 2), right = Math.cos(t * sp + ph) > 0, y = y0 + (y1 - y0) * ((i * .37 + .15) % 1) + Math.sin(t / 650 + i) * h * .015;
     ctx.save(); ctx.translate(Math.round(x), Math.round(y)); if (!right) ctx.scale(-1, 1);
-    ctx.drawImage(atlasImg, f[0], f[1], f[2], f[3], -fw / 2, -fh / 2, fw, fh); ctx.restore();
+    ctx.drawImage(im, f[0], f[1], f[2], f[3], -fw / 2, -fh / 2, fw, fh); ctx.restore();
   });
 }
 // a vegetable field in a home yard: seedlings that grow, then the ripe crop bobbing on top
@@ -588,40 +587,4 @@ function drawHeld(p, px, py, H, dir, view) {
   else if (e.spr && atlasImg && atlas?.sprites?.[e.spr]) { const r = atlas.sprites[e.spr], k = sz / Math.max(r[2], r[3]); ctx.drawImage(atlasImg, r[0], r[1], r[2], r[3], x - r[2] * k / 2, y - r[3] * k, r[2] * k, r[3] * k); }
   else { ctx.font = `${Math.round(sz * .85)}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillText(e.icon, x, y); ctx.textBaseline = 'alphabetic'; }
   ctx.restore();
-}
-// a garden bed: wooden frame, dark tilled soil in furrows, crops planted in two rows that grow and ripen
-function drawPlot(s, px, py, t) {
-  const lot = wd?.lots?.[s.lot], isNear = near && near.id === s.id;
-  const unlocked = lot && s.n < lot[1], x0 = px - TS * .95, y0 = py - TS * .95, W = TS * 1.9;
-  const b = Math.max(3, TS * .09);
-  ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(x0 + 3, y0 + 4, W, W);                          // shadow
-  ctx.fillStyle = '#8a5a32'; ctx.fillRect(x0, y0, W, W);                                          // wooden frame
-  ctx.fillStyle = '#a8733f'; ctx.fillRect(x0, y0, W, b * .6);
-  ctx.fillStyle = unlocked ? '#5a3a22' : '#4a3a2e'; ctx.fillRect(x0 + b, y0 + b, W - 2 * b, W - 2 * b);   // soil
-  for (let i = 0; i < 4; i++) {                                                                    // furrows
-    const fy = y0 + b + (W - 2 * b) * (i + .5) / 4;
-    ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.fillRect(x0 + b + 2, fy, W - 2 * b - 4, Math.max(2, TS * .05));
-    ctx.fillStyle = 'rgba(255,220,170,.10)'; ctx.fillRect(x0 + b + 2, fy - Math.max(2, TS * .05), W - 2 * b - 4, Math.max(1, TS * .03));
-  }
-  if (isNear) { ctx.strokeStyle = '#ffc94d'; ctx.lineWidth = 3; ctx.strokeRect(x0 - 2, y0 - 2, W + 4, W + 4); }
-  if (!unlocked) { ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(x0, y0, W, W); ctx.fillStyle = '#fff'; ctx.font = `${Math.round(TS * .45)}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.fillText(lot ? '🔒' : '', px, py); return; }
-  const pl = lot[2][s.n];
-  if (!pl) { ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.font = `700 ${Math.round(TS * .6)}px sans-serif`; ctx.fillText('+', px, py); return; }
-  const [crop, readyAt] = pl, it = G.items[crop], total = G.crops[crop].grow * 1000;
-  const left = readyAt - (Date.now() + clockOff), prog = clamp(1 - left / total, 0, 1);
-  const spots = [[-.48, -.35], [0, -.35], [.48, -.35], [-.48, .4], [0, .4], [.48, .4]];
-  for (const [dx, dy] of spots) {
-    const cx = px + dx * TS, cy = py + dy * TS, sway = Math.sin(t / 600 + dx * 3 + dy) * TS * .02;
-    if (left > 0) {                                     // sprout → leafy plant
-      const h = TS * (.12 + prog * .38);
-      ctx.fillStyle = '#3f8a2a'; ctx.fillRect(cx - 1 + sway, cy - h, 2, h);
-      ctx.fillStyle = prog < .5 ? '#7cc843' : '#4fa632';
-      ctx.beginPath(); ctx.ellipse(cx - h * .35 + sway, cy - h * .7, h * .38, h * .2, -.5, 0, 7); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(cx + h * .35 + sway, cy - h * .85, h * .38, h * .2, .5, 0, 7); ctx.fill();
-    } else {                                            // ripe: the crop itself, bobbing a little
-      ctx.fillStyle = '#fff'; ctx.font = `${Math.round(TS * .48)}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.fillText(it.icon, cx, cy - TS * .12 + Math.sin(t / 260 + dx * 4) * 1.5);
-    }
-  }
-  if (left <= 0) { ctx.fillStyle = '#fff'; ctx.font = `${Math.round(TS * .38)}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.fillText('✨', px + TS * .75, py - TS * .8 + Math.sin(t / 200) * 3); }
-  else { ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(x0 + b, y0 + W - b - 4, W - 2 * b, 4); ctx.fillStyle = '#9be15d'; ctx.fillRect(x0 + b, y0 + W - b - 4, (W - 2 * b) * prog, 4); }   // growth bar
 }

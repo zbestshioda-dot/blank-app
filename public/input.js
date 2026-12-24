@@ -32,6 +32,7 @@ addEventListener('keydown', e => {
     if (K(e) !== 'Enter' || !catchDialog.contains(e.target)) e.preventDefault();
     return;
   }
+  if (msQ) return ssKey(e);   // 🎬 a story scene is open: keys go on / choose / skip, nothing walks or opens behind it
   { const g = $('#miniG'), k = /^(?:Digit|Numpad)([123])$/.exec(e.code || '')?.[1] || K(e); if (g?._key && (e.repeat && /^(e| |Enter|[123]|Escape)$/.test(k) || g._key(k))) return e.preventDefault(); }   // ⚡ a job's mini-game is open: its keys go there, the walking keys still walk
   keys[K(e).toLowerCase()] = true;
   if (!G) return;
@@ -245,7 +246,7 @@ function onTap(sx, sy) {
     if (!inMyDim(p) || p.id === myId || p.zb || p.hg || areaOf(p.x, p.y)?.id !== here) continue;
     const d = Math.hypot(p.rx - wx, (p.ry - .35) - wy); if (d < hd) { hd = d; hit = p; }
   }
-  if (hit) { FX.play('click'); if (hit.npc && !hit.bot) return talkToTown(hit); return openPanel({ kind: 'player', pid: hit.id }); }
+  if (hit) { FX.play('click'); if (hit.npc && !hit.bot) return hit.fid ? walkToTalk(hit) : talkToTown(hit); return openPanel({ kind: 'player', pid: hit.id }); }
   if (!me.down && Math.hypot(m.rx - wx, (m.ry - .35) - wy) < .7) { FX.play('click'); return selfMenu(); }   // 🙋 tap yourself: back to work or home
   for (const n of STAFF) {   // tapping a staff NPC (Chef Mee, shopkeepers...) talks to them when you are close enough
     if (somOff(n) || areaOf(n.rx, n.ry)?.id !== here || Math.hypot(n.rx - wx, (n.ry - .35) - wy) > .8) continue;

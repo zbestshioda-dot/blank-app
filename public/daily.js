@@ -54,9 +54,6 @@ function sponPanel() {
 }
 Object.assign(FN, {
   openSpon() { send({ t: 'spon' }); openPanel({ kind: 'spon' }); },
-  openStalls() { send({ t: 'stall', op: 'list' }); openPanel({ kind: 'stalls' }); },
-  stallOpen(m, root) { send({ t: 'stall', op: 'open', sign: root.querySelector('#stSign')?.value || '' }); },
-  stallAdd(m, root) { send({ t: 'stall', op: 'add', item: root.querySelector('#stItem')?.value, qty: +(root.querySelector('#stQty')?.value || 1), price: +(root.querySelector('#stPrice')?.value || 0) }); },
   nbShowAll() { try { localStorage.setItem('lt_allapps', '1'); } catch {} refreshPanel(true); },
   shareProf() { shareCur = { k: 'profile' }; if (!window.__ref) send({ t: 'refcode' }); shareOpen(); }
 });
@@ -337,7 +334,8 @@ function eggFx(m) {
     const rk = m.rank ? `<div style="margin:6px 0;padding:4px 8px;border-radius:8px;background:${m.rank <= 10 ? '#3a2208' : '#2a2238'};color:#ffd86b;font-weight:700;font-size:13px">${m.rank === 1 ? '🥇' : m.rank <= 10 ? '🌟' : '🥚'} คุณคือคนที่ #${m.rank} ของทั้งเมืองที่เจอความลับนี้!</div>` : '';
     pop(`${hood}${esc(m.ic || '🥚')} <b>${esc(m.title || 'อีสเตอร์เอ้ก!')}</b><br>${esc(m.text || '')}${rk}${rw ? `<div style="margin-top:6px"><b>${rw}</b></div>` : ''}<small>🥚 ค้นพบอีสเตอร์เอ้กแล้ว ${m.got || 0}/${m.total || 18}</small>`, [['✨ เยี่ยม!', 'good', () => { }]], 14000);
   } else if (m.k === 'legend') {
-    FX.play('levelup'); for (let i = 0; i < 6; i++) setTimeout(() => { FX.burst(x + (Math.random() - .5) * 2, y - .8, `hsl(${i * 60},95%,65%)`, 26); FX.ring(x, y, `hsl(${i * 60 + 30},95%,70%)`, 1100, 2.6); }, i * 200);
+    FX.play(m.him ? 'legend' : 'levelup'); const hue = i => m.him ? 6 + i * 9 : i * 60;   // 🔱 a หิมพานต์ = red to gold, else a rainbow
+    for (let i = 0; i < 6; i++) setTimeout(() => { FX.burst(x + (Math.random() - .5) * 2, y - .8, `hsl(${hue(i)},95%,65%)`, 26); FX.ring(x, y, `hsl(${hue(i) + 30},95%,70%)`, 1100, 2.6); }, i * 200);
   }
 }
 // Optional town vignettes. Remember only the latest scene per resident in this session.
@@ -412,10 +410,11 @@ function talkQuest(type) {
 function fishBook() {
   const all = Object.entries(G.items).filter(([, it]) => it.kind === 'fish' && it.rar && it.spr).sort((a, b) => a[1].rar - b[1].rar || a[1].base - b[1].base);
   const dex = me.fishdex || {}, got = all.filter(([id]) => dex[id]).length;
-  const cell = ([id, it]) => `<div class="fbook ${dex[id] ? 'got' : ''} r${it.rar}" title="${esc(it.name)}"><canvas class="fspr" data-spr="${it.spr}" width="56" height="40"></canvas><small>${it.hr ? `🌙${String(it.hr[0]).padStart(2, '0')}–${String(it.hr[1]).padStart(2, '0')} ` : it.tod ? (it.tod === 'n' ? '🌙' : '☀️') : ''}${dex[id] ? esc(it.name) : '???'}</small>${dex[id] ? `<em>x${dex[id]}</em>` : ''}${me.frec?.[id] ? `<em class="kg">⚖️${me.frec[id].toFixed(2)}</em>` : ''}</div>`;
-  const cells = [...new Set(all.map(([, it]) => it.rar))].map(r => { const g = all.filter(([, it]) => it.rar === r); return `<div class="fbookH"><span class="rtag r${r}">${G.fishRarity[r] || RAR[r]}</span> <small>${g.filter(([id]) => dex[id]).length}/${g.length}</small></div><div class="fbookGrid">${g.map(cell).join('')}</div>`; }).join('');
+  const cell = ([id, it]) => `<div class="fbook ${dex[id] ? 'got' : ''} r${it.rar}" title="${dex[id] ? esc(it.name) : ''}"><img class="fspr" src="${lbFishSrc(id)}" alt="" loading="lazy"><small>${it.set ? (fcKnown(id) ? fcWhen(it) + ' ' : '') : it.hr ? `🌙${String(it.hr[0]).padStart(2, '0')}–${String(it.hr[1]).padStart(2, '0')} ` : it.tod ? (it.tod === 'n' ? '🌙' : '☀️') : ''}${dex[id] ? esc(it.name) : '???'}</small>${dex[id] ? `<em>x${dex[id]}</em>` : ''}${me.frec?.[id] ? `<em class="kg">⚖️${me.frec[id].toFixed(2)}</em>` : ''}</div>`;
+  const part = (g, head) => `<div class="fbookH">${head} <small>${g.filter(([id]) => dex[id]).length}/${g.length}</small></div><div class="fbookGrid">${g.map(cell).join('')}</div>`, day = all.filter(([, it]) => !it.set);
+  const cells = Object.entries(G.fishSets).map(([k, S]) => part(all.filter(([, it]) => it.set === k), `<b>${S.icon} ${S.name}</b>`)).join('') + [...new Set(day.map(([, it]) => it.rar))].map(r => { const g = day.filter(([, it]) => it.rar === r); return `<div class="fbookH"><span class="rtag r${r}">${G.fishRarity[r] || RAR[r]}</span> <small>${g.filter(([id]) => dex[id]).length}/${g.length}</small></div><div class="fbookGrid">${g.map(cell).join('')}</div>`; }).join('');
   return `<div class="secT" style="margin-top:14px">📖 สมุดภาพปลา ${got}/${all.length}</div>
-    <div class="sub">${[1, 2, 3, 4, 5].map(r => `<span class="rtag r${r}">${G.fishRarity[r]}</span>`).join('')} · ยิ่งหายากยิ่งราคาดี · เบ็ดที่ดีขึ้นทำให้ปลาหายากกินเบ็ดบ่อยขึ้น</div>
+    <div class="sub">${[1, 2, 3, 4, 5, 6].map(r => `<span class="rtag r${r}">${G.fishRarity[r]}</span>`).join('')} · ยิ่งหายากยิ่งราคาดี · เบ็ดที่ดีขึ้นทำให้ปลาหายากกินเบ็ดบ่อยขึ้น</div>
     ${me.aqSlots ? aqBox() : ''}<div class="grid2" style="margin-top:8px">${B('📜 สถิติปลาของเมือง', { fn: 'fishRecs' })}${B('🏆 แข่งตกปลา', { fn: 'open', kind: 'fishcomp' })}</div><div class="secT" style="margin-top:10px">🏆 เป้าสะสมปลา (ได้เพชร)</div><div class="list">${fishGoals(all, dex)}</div>${cells}`;
 }
 // 📊 admin stats: the last 30 days of new players, players in town, who came back (D1 / D7) and top-up income
@@ -629,7 +628,7 @@ function xmasHtml() {
   const sh = G.stations.find(x => x.id === 'xmas_show'), near = sh && areaOf(me.x, me.y)?.id === sh.area && Math.hypot(me.x - sh.x, me.y - sh.y) < sh.r + .8;
   const card = (cv, name, gem, has, go) => `<div class="look fcard ${has ? 'on' : ''}">${cv}<small>${name}</small><em>💎${gem}</em>${has ? '<span class="tag">มีแล้ว ✓</span>' : near ? B(`💎${gem} ซื้อเลย`, { t: 'act', st: 'xmas_show', a: 'buy', ...go }, 'primary', !me.gemInf && (me.gems || 0) < gem) : B('📍 พาไปซื้อที่มุมโชว์', { fn: 'xmasGo', key: 'xmas_show' }, 'primary')}</div>`;
   return `<h2>🎄 ของรุ่นจำกัดคริสต์มาส</h2><div class="jobbox" style="text-align:center">⏰ ขายถึง <b>31 ธ.ค.</b> เท่านั้น · เหลืออีก <b>${left} วัน</b><br><small>หลังจากนั้นเลิกขายถาวร (คนที่ซื้อไปแล้วได้เก็บไว้ตลอด)</small></div>
-    <div class="looks rshop">${card(`<canvas data-pet="reindeer" width="84" height="84"></canvas>`, `${pt.icon} ${esc(pt.name)}`, pt.gem, hasP, { pet: 'reindeer' })}${card(`<canvas class="vfit" data-spr="w_sleigh_s" width="150" height="84"></canvas>`, `${v.icon} ${esc(v.name)} · ไม่ต้องมีใบขับขี่`, v.gem, hasV, { v: 'sleigh' })}</div>
+    <div class="looks rshop x2">${card(`<canvas data-pet="reindeer" width="84" height="84"></canvas>`, `${pt.icon} ${esc(pt.name)}`, pt.gem, hasP, { pet: 'reindeer' })}${card(`<canvas class="vfit" data-spr="w_sleigh_s" width="150" height="84"></canvas>`, `${v.icon} ${esc(v.name)} · ไม่ต้องมีใบขับขี่`, v.gem, hasV, { v: 'sleigh' })}</div>
     <div class="sub">💡 ใส่ 🎅 ชุดซานต้า (ของขวัญปีใหม่ในจดหมาย) ขี่รถเลื่อน จูงเรนเดียร์ ครบชุดเท่สุดในเมือง!${(me.gems || 0) < pt.gem ? ' · เพชรไม่พอ? 💳 บัตรรายเดือนคุ้มสุด' : ''}</div>`;
 }
 setTimeout(function xmasDaily() {
@@ -686,7 +685,7 @@ function storyOpen() {
 }
 // 🐠 the home tank: put fish from the bag in (they swim there for visitors and add comfort), take them back out
 function aqBox() {
-  const n = me.aqSlots || 0, aq = me.aq || [], cf = [0, 0, 1, 2, 3, 5];
+  const n = me.aqSlots || 0, aq = me.aq || [], cf = [0, 0, 1, 2, 3, 5, 7];
   if (!n) return phNone('ตู้ปลา', 'ที่บ้านยังไม่มีตู้ปลา', 'ซื้อตู้ปลาที่ร้านเฟอร์นิเจอร์ (4 หรือ 6 ช่อง) แล้วเอาปลาที่ตกได้มาเลี้ยงโชว์เพื่อน ปลาหายากทำให้บ้านสบายขึ้น', B('ไปร้านเฟอร์นิเจอร์', { fn: 'guide', key: 'furnshop' }, 'good'));
   const inTank = aq.map((id, i) => itemRow(id, B('เอาออก', { t: 'aq', op: 'take', i }), i >= n ? 'ตู้ไม่พอ (ไม่โชว์)' : cf[G.items[id]?.rar || 1] ? `ความสบาย +${cf[G.items[id].rar]}` : '')).join('');
   const bag = Object.entries(me.inv).filter(([id, q]) => q > 0 && G.items[id]?.kind === 'fish').sort((a, b) => G.items[b[0]].base - G.items[a[0]].base)
@@ -698,7 +697,7 @@ function aqBox() {
 function fishGoals(all, dex) {
   const got = all.filter(([id]) => dex[id]).length, claimed = me.fcol || [];
   return (G.fishCol || []).map(g => {
-    const set = g.n ? null : all.filter(([, it]) => g.temple ? it.temple : it.rar === g.rar), have = g.n ? got : set.filter(([id]) => dex[id]).length, need = g.n || set.length, done = have >= need, own = claimed.includes(g.id);
+    const set = g.n ? null : all.filter(([, it]) => g.set ? it.set === g.set : g.temple ? it.temple : it.rar === g.rar && !it.set), have = g.n ? got : set.filter(([id]) => dex[id]).length, need = g.n || set.length, done = have >= need, own = claimed.includes(g.id);
     return itemRowRaw(own ? '✅' : done ? '🎁' : '📖', esc(g.name), `${Math.min(have, need)}/${need} · รางวัล 💎${g.gems}`, own ? '<span class="tag">รับแล้ว</span>' : B(done ? `รับ 💎${g.gems}` : 'ยังไม่ครบ', { t: 'fishcol', id: g.id }, done ? 'primary' : '', !done));
   }).join('');
 }
@@ -731,10 +730,10 @@ function waterPoolAt(x, y) {
   }
   if (!best) return null;
   const a = areaOf(best[0] + .5, best[1] + .5); if (!a || a.kind !== 'map') return null;
-  return a.id === 'farm' ? 'river' : a.id === 'temple' ? 'temple' : a.id === 'town' && best[0] >= 100 ? 'sea' : 'lake';
+  return a.id === 'temple' ? 'temple' : a.id === 'town' && best[0] >= 100 ? 'sea' : 'lake';
 }
 let waterNear = null;
-const POOL_NAME = { sea: '🌊 ทะเล', lake: '🏞️ น้ำจืด (ทะเลสาบ/บ่อ)', river: '🐟 แม่น้ำ', temple: '🪷 สระบัววัด' };
+const POOL_NAME = { sea: '🌊 ทะเล', lake: '🏞️ น้ำจืด (ทะเลสาบ/บ่อ)', temple: '🪷 สระบัววัด' };
 // draws atlas sprites into <canvas data-spr> (furniture/vehicles stand on the bottom edge, fish (.fspr) are centred and can scale up)
 // 🪪 profile showcase: the car at the back, the character always in front of it, the pet beside
 function drawShow(c) {
@@ -855,7 +854,7 @@ function shareOffer(o) {
 }
 function shareText(o) {
   const it = o.item && G.items[o.item];
-  return o.k === 'fish' ? { title: `ตกได้ ${it.name}!`, sub: `ปลาระดับ${G.fishRarity[it.rar] || ''}${it.temple ? ' · หาได้เฉพาะในวัด' : ''}${o.kg ? ` · ${o.kg.toFixed(2)} กก.` : ''} · ราคา ~${money(it.base)}`, bg: ['#0b4f7a', '#16a3c9'], pill: ['', '#6e6e6e', '#2e8a3a', '#1d6fc0', '#8a3cc4', '#c86a00'][it.rar], em: '🎣' }
+  return o.k === 'fish' ? { title: `ตกได้ ${it.name}!`, sub: `ปลาระดับ${G.fishRarity[it.rar] || ''}${it.temple ? ' · หาได้เฉพาะในวัด' : ''}${o.kg ? ` · ${o.kg.toFixed(2)} กก.` : ''} · ราคา ~${money(it.base)}`, bg: ['#0b4f7a', '#16a3c9'], pill: ['', '#6e6e6e', '#2e8a3a', '#1d6fc0', '#8a3cc4', '#c86a00', '#c22a3c'][it.rar], em: '🎣' }
     : o.k === 'zn' ? { title: 'รอดชีวิตคืนปล่อยผี!', sub: 'หนีซอมบี้ทั้งเมืองจนฟ้าสาง', bg: ['#2a0f2e', '#6b1d3a'], em: '🧟' }
     : o.k === 'ww' ? { title: 'รอดคืนจันทร์เต็มดวง!', sub: 'ไม่โดนหมาป่ากัดจนถึงเช้า', bg: ['#0e1636', '#3a3f8f'], em: '🐺' }
     : o.k === 'profile' ? { title: me?.name || 'ชาวเมือง Lifetown', sub: `${G.careers?.[me?.career]?.name || 'ชาวเมืองอิสระ'} · ทรัพย์สิน ${money(me?.worth || 0)}`, bg: ['#3b2412', '#c97b2e'], em: me?.pet && G.pets?.[me.pet]?.icon || '🏙️' }
@@ -977,7 +976,7 @@ const folkFace = (f, px = 66) => dlgFace((picOf(f.name) ? 'pic:' + picOf(f.name)
 function itemWhere(id) {
   const it = G?.items?.[id]; if (!it) return 'ตลาดกลาง / แผงลอย';
   if ((G.cstore?.items || []).includes(id)) return 'ร้านสะดวกซื้อ 24 ชม. / ตลาดกลาง';
-  if (it.kind === 'fish') return it.temple ? 'ตกปลาสระวัด / ตลาดกลาง' : 'ตกปลาทะเลสาบ / ตลาดกลาง';
+  if (it.kind === 'fish') return it.set ? `${G.fishSets[it.set].name} ดูที่กับเวลาในสมุดปลา` : it.temple ? 'ตกปลาสระวัด / ตลาดกลาง' : 'ตกปลาทะเลสาบ / ตลาดกลาง';
   if (G.crops?.[id] || it.kind === 'crop') return 'ปลูกในสวน / ตลาดกลาง';
   if (it.kind === 'meal' || it.menu || (Array.isArray(G.recipes) ? G.recipes.some(r => r.out === id || r.id === id) : !!G.recipes?.[id])) return 'ครัวใหญ่ / ร้านอาหาร / ตลาดกลาง';
   if (Array.isArray(G.crafts) ? G.crafts.some(c => c.out === id || c.id === id) : !!G.crafts?.[id]) return 'โรงช่างคราฟต์ / ตลาดกลาง';
@@ -1016,11 +1015,10 @@ function storySay(m) {
   if (m.end) lines.push(`📖 จบบท "${m.end.t}" · ได้ ${money(m.end.pay)}${m.end.last ? ' · 🏅 จบเรื่องนี้แล้ว!' : ' · บทต่อไปเปิดพรุ่งนี้'}`);
   if (!lines.length) return;
   FX.play(m.end ? 'chime' : 'click');
-  dialog({ name: f?.name || m.label || '📖 เรื่องราว', face: f?.face || null, bg: m.bg, lines, choices: [{ label: '👌 ต่อ', fn: dialogClose }, { label: '📖 ดูเนื้อเรื่อง', fn: () => { dialogClose(); FN.openStories(); } }] });
+  dialog({ name: f?.name || m.label || '📖 เรื่องราว', face: f?.face || null, npc: f?.npc, bg: m.bg, lines, choices: [{ label: '👌 ต่อ', fn: dialogClose }, { label: '📖 ดูเนื้อเรื่อง', fn: () => { dialogClose(); FN.openStories(); } }] });
 }
 // 📕 main story "สาย 99 ไม่เคยถึงปลายทาง" (server/mainstory.js): panel, full-screen cutscenes, ending collection
 let MSV = null;
-const msHtml = x => esc(x).replace(/&lt;(\/?)(b|i)&gt;/g, '<$1$2>').replace(/\{n\}/g, () => `<b>${esc(me?.name || 'คุณ')}</b>`).replace(/\{q([1-7])\}/g, (_, i) => esc(s3q(i)));   // {qN}: season 3 answers, from this browser only
 const msNm = id => (folkById(id)?.name || '').replace(/\s*\(.*$/, '');
 // 🛏️ lying down in bed: the screen slowly goes dark for a moment, then wakes back up (like really falling asleep)
 function sleepFade() {
@@ -1220,11 +1218,9 @@ Object.assign(FN, {
   },
   openMain(m) { send({ t: 'folks' }); send({ t: 'ms', a: 'view' }); openPanel({ kind: 'ms', ss: m?.ss }); },   // ss = which season; none = the one with something to do
   msAdv() { send({ t: 'ms', a: 'adv' }); },
-  msAsk() { const st = MSV?.step; if (st?.k === 'choice') msShow({ title: MSV.chs[MSV.ch], lines: [{ s: st.npc, nm: msNm(st.npc), x: st.q }], opts: st.opts }); },
+  msAsk() { const v = MSV, st = v?.step; if (st?.k === 'choice') msShow({ ss: 1, no: v.ch + 1, ti: v.chs[v.ch], si: v.si, sn: v.sn, bg: st.bg || v.bg, lines: [{ s: st.npc, nm: msNm(st.npc), x: st.q }], opts: st.opts }); },
   msNew() { if (confirm('เริ่มเนื้อเรื่องรอบใหม่?\nรีเซ็ตแค่ความคืบหน้าเรื่องหลัก · เงิน บ้าน อาชีพ ไอเทม ความสนิท และสมุดฉากจบยังอยู่ครบ')) send({ t: 'ms', a: 'new' }); },
 });
-// 🎬 cutscene: letterbox, the speaker's face, typed text, tap to go on; choices / chapter end / ending card at the end
-let msQ = null, msCam = null;
 // 💬 story as phone chat: a short bubble from the next story person; red dot until opened
 const chatCliff = () => !lsGet('lt_hoodMet') && (!!me?.nb?.egg && !me.nb.egg.h || hoodOn());   // day-1 cliffhanger (egg waiting) until you meet the stranger
 const chatKey = () => (MSV?.step && !MSV.end ? `${MSV.run}.${MSV.ch}.${MSV.si}` : '') + (chatCliff() ? hoodOn() ? 'h' : 'c' : '');
@@ -1293,83 +1289,6 @@ setInterval(() => {
   const k = 'jobNudge_' + new Date().toDateString(); let seen = 1; try { seen = localStorage.getItem(k); } catch { }
   if (!seen && performance.now() - lastInput > 3000 && (window.__jobT = (window.__jobT || 0) + 1) > 20) { try { localStorage.setItem(k, 1); } catch { } jobPick(); }   // ~40 s into the session, while idle
 }, 2000);
-// a speaker standing in the same map as you: the cutscene plays over the real town (camera on them) instead of a painted backdrop
-const msWho = id => { const m = id && P.get(myId), a = m && areaOf(m.x, m.y)?.id; return a ? [...P.values()].find(p => p.fid === id && areaOf(p.x, p.y)?.id === a) : null; };
-function msBgOf(ch, st) {   // season 1 pictures per chapter/step (n_* = the drawn scenes made per story line)
-  if (ch === 0) return (st === 0 || st === 6) ? 'n_ticket_wake' : st <= 2 ? 'ch1_hosp' : st === 3 ? 'n_ticket_somjai' : st === 4 ? 'ch1' : 'n_sign';   // 5: พี่ดำ hooks the 99 sign
-  if (ch === 1) return st === 1 ? 'n_joe_cafe' : (st === 3 || st === 4) ? 'ch2_pier' : st === 5 ? 'n_bbq' : 'ch2';
-  if (ch === 2) return (st === 0 || st === 5) ? 'ch3_choei' : (st === 3 || st === 4) ? 'n_flashlight' : 'ch3';
-  if (ch === 3) return st <= 2 ? 'n_detective' : 'ch4';
-  if (ch === 4) return st === 0 ? 'n_fortune' : (st === 1 || st === 2) ? 'ch5_temple' : 'ch5';
-  if (ch === 5) return st >= 4 ? 'ch6_merit' : st >= 1 ? 'n_porch_cry' : 'ch6';
-  if (ch === 6) return st <= 1 ? 'n_sign' : st === 3 ? 'n_underwater' : (st === 2 || st === 5) ? 'ch7_pier' : 'ch7';
-  if (ch === 7) return st <= 1 ? 'n_choei_bus' : st === 2 ? 'ch8_talk' : st === 3 ? 'n_bus_night' : 'n_drive_bus';
-  return 'n_welcome';
-}
-function msCut(m) {
-  const lines = [...(m.lines || [])];
-  if (m.fin) lines.push({ x: `📕 จบบทที่ ${m.fin.n} "${m.fin.t}" · ได้ ${money(m.fin.pay)}`, sys: 1 });
-  if (m.end) lines.push({ x: `— ${m.end.icon} ฉากจบ —`, sys: 1 }, ...m.end.lines);
-  FX.play(m.end ? 'levelup' : m.fin ? 'chime' : 'click');
-  msShow({ title: m.title, lines, end: m.end, ch: m.ch, st: m.st, bg: m.bg, replay: m.replay });
-}
-function msShow(q) {
-  closePanel(); dialogClose();
-  let ov = $('#msCut');
-  if (!ov) {
-    ov = document.createElement('div'); ov.id = 'msCut';
-    ov.innerHTML = '<i class="msBar"></i><div class="msTitle"></div><div class="msBox"><div class="msFace"></div><div class="msTxt"><b class="msName"></b><p></p><div class="msOpts"></div></div></div><button type="button" class="msSkip">ข้าม ⏭</button><i class="msBar b"></i>';
-    document.body.appendChild(ov);
-    ov.onclick = e => { if (e.target.closest('.msOpts button')) return; if (e.target.closest('.msSkip') && (msQ.i < msQ.lines.length - 1 || msQ.replay)) { msQ.i = msQ.lines.length - 1; msQ.fast = 1; if (msQ.replay) { msQ.typed = 1; return msTap(); } return msLine(); } msTap(); };   // ข้าม = the whole last line at once (then it goes on like any tap); watching again = the end
-  }
-  ov.classList.remove('hidden'); ov.dataset.ch = q.bus99 ? '99' : q.side ? 'ev' : MSV?.ch ?? 0; if (q.bus99) bus99Bg(ov);
-  const msBg = !q.end && !q.bus99 && !q.side ? (q.bg ? `/assets/ms/${q.bg}.webp` : (q.ch == null && (MSV?.end || String(q.title || '').includes('บทส่งท้าย'))) ? '/assets/ms/epilogue.webp' : `/assets/ms/${msBgOf(q.ch ?? MSV?.ch ?? 0, q.st ?? MSV?.si ?? 0)}.webp`) : '';
-  ov.style.backgroundImage = q.end ? `url(/assets/end/${q.end.k}.webp)` : msBg ? `url(${msBg})` : ''; ov.classList.toggle('endBg', !!(q.end || msBg)); ov.classList.toggle('msArt', !!msBg);
-  const w = !q.end && !msBg && q.lines.some(l => msWho(l.s)), m = P.get(myId); ov.classList.toggle('world', w); document.body.classList.toggle('msw', w);
-  msCam = w && m ? { cx: camS.x || m.rx, cy: camS.y || m.ry, x: m.rx, y: m.ry } : null;
-  msVid(q.end ? 'end/' + q.end.k : msBg && msBg.match(/ms\/(\w+)\.webp/)?.[1]);
-  msQ = { ...q, i: 0 }; ov.querySelector('.msTitle').textContent = q.title ? `${q.side ? '' : '📕 '}${q.title}` : ''; msLine();
-}
-const MS_VID = new Set(['n_porch_cry', 'n_shadow_hug', 's3_spirit', 'end/true']);   // (end/<k> = an ending's picture in assets/end)   // 🎬 story scenes that move: assets/ms/<key>.mp4 plays once over its still picture (muted), then rests on its last frame
-function msVid(k) {
-  const ov = $('#msCut'); let v = ov.querySelector('.msVid');
-  if (!k || !MS_VID.has(k)) { if (v) { v.pause(); v.remove(); } return; }
-  if (v?.dataset.k === k) return;
-  if (!v) { v = document.createElement('video'); v.className = 'msVid'; v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); ov.prepend(v); }
-  v.dataset.k = k; v.src = `/assets/${k.includes('/') ? k : 'ms/' + k}.mp4`; v.play().catch(() => { });
-}
-function msLine() {
-  const ov = $('#msCut'), l = msQ.lines[msQ.i] || { x: '' }, f = l.s && folkById(l.s), p = ov.querySelector('.msTxt p'), last = msQ.i >= msQ.lines.length - 1;
-  if (l.bg && !msQ.end) { ov.style.backgroundImage = `url(/assets/ms/${l.bg}.webp)`; ov.classList.add('endBg', 'msArt'); msVid(l.bg); }
-  ov.querySelector('.msFace').innerHTML = l.pf || (f ? folkFace(f, 72) : '');   // pf: a ready-made face (bus 99 passengers)
-  if (msCam) { const w = msWho(l.s) || P.get(myId); if (w) { msCam.x = w.rx; msCam.y = w.ry + VH * .16 / TS; } }
-  ov.querySelector('.msName').textContent = l.s ? l.nm || msNm(l.s) : '';
-  ov.classList.toggle('narr', !l.s); ov.classList.toggle('sys', !!l.sys);
-  const html = msHtml(l.x), plain = html.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
-  clearInterval(msQ.tm); let n = 0; msQ.typed = 0; p.textContent = '';
-  const done = () => { clearInterval(msQ.tm); msQ.typed = 1; p.innerHTML = html; if (last) msTail(); };
-  if (msQ.fast) done(); else msQ.tm = setInterval(() => { n += 2; if (n >= plain.length) done(); else p.textContent = plain.slice(0, n); }, 28);
-  msQ.done = done; ov.querySelector('.msOpts').innerHTML = '';
-}
-function msTail() {   // what comes after the last line: choices, the ending card, or nothing (tap closes)
-  const box = $('#msCut .msOpts');
-  if (msQ.s2opts) { box.innerHTML = msQ.s2opts.map(o => `<button type="button" data-s2="${esc(o.id)}">${esc(o.t)}</button>`).join(''); box.querySelectorAll('[data-s2]').forEach(b => b.onclick = () => { FX.play('click'); const id = b.dataset.s2; msClose(); send({ t: 's2', op: 'pick', id }); }); }
-  if (msQ.s3opts) { box.innerHTML = msQ.s3opts.map(o => `<button type="button" data-s3="${esc(o.id)}">${esc(o.t)}</button>`).join(''); box.querySelectorAll('[data-s3]').forEach(b => b.onclick = () => { FX.play('click'); const id = b.dataset.s3; msClose(); send({ t: 's3', op: 'pick', id }); }); }
-  if (msQ.opts) box.innerHTML = msQ.opts.map(o => `<button type="button" data-i="${o.i}">${esc(o.t)}</button>`).join('');
-  else if (msQ.end) { const e = msQ.end; box.innerHTML = `<div class="msCard"><i>${e.icon}</i><b>${e.tag} Ending</b><span>"${esc(e.name)}"</span><small>${e.isNew ? '✨ ปลดล็อกฉากจบใหม่! ' : ''}สะสมแล้ว ${e.n}/${e.total}</small></div><button type="button" data-go="1">📕 ดูสมุดฉากจบ</button>`; }
-  box.querySelectorAll('button[data-i]').forEach(b => b.onclick = () => { msClose(); send({ t: 'ms', a: 'adv', c: +b.dataset.i }); });   // too far from the npc: a toast says so, and the panel button asks again
-  box.querySelector('[data-go]')?.addEventListener('click', () => { msClose(); FN.openMain({ ss: 1 }); });
-}
-function msTap() {
-  if (!msQ) return;
-  if (!msQ.typed) return msQ.done();
-  if (msQ.i < msQ.lines.length - 1) { msQ.i++; return msLine(); }
-  if (msQ.opts || msQ.s2opts || msQ.s3opts || msQ.end) return;   // wait for a button
-  if (msQ.replay) { const ss = msQ.s3 ? 3 : msQ.s2 ? 2 : 1; msClose(); FN.openMain({ ss }); return $('#panel .r9')?.scrollIntoView({ block: 'center' }); }   // watched again = back to the bus, to pick the next one
-  if (msQ.s3) { const q = msQ; msClose(); return q.s3quiz ? s3Quiz() : q.s3mg ? s3Mg(q.s3mg) : q.more ? send({ t: 's3', op: 'adv' }) : FN.openMain({ ss: 3 }); }
-  const side = msQ.side, s2 = msQ.s2; msClose(); if (s2) return FN.openMain({ ss: 2 }); if (side) return;   // s2 / townsfolk scene: do not advance S1
-  const st = MSV?.step; if (st?.k === 'scene') FN.msAdv(); else if (st) toast(msHint(st), '📕');   // scenes play on by themselves; otherwise a toast says what's next (no panel to close)
-}
 // 🎭 townsfolk scenes: walk into a place and sometimes catch the locals living their lives (once per scene per game day)
 const NEV = [
   // 📕 rumours about the secret tomes: only for players who have not found one yet (nt)
@@ -1412,104 +1331,6 @@ function nevTick() {
   setTimeout(() => { if (msQ || panel || dlgQ) return; FX.play('chime'); msShow({ title: ev.t, side: 1, lines: ev.L.map(([s, x]) => s ? { s, nm: msNm(s), x } : { x }) }); }, 900);
 }
 // setInterval(() => { try { nevTick(); } catch (e) { console.error('nev', e); } }, 1000);   // off (user-set 10 Dec): scenes popped up by themselves when walking into a shop
-// 🎫 Season 3 «คนที่คุณยังไม่ได้บอก»: panel, the 7 questions (answers stay in this browser only) and the story minigames
-const S3Q_FB = { 1: 'ใครสักคน', 2: 'ใครสักคน', 3: '(ซองเปล่า... ไม่มีคำไหนเขียนไว้)', 5: 'ใครสักคน', 7: 'พรุ่งนี้' };
-function s3ans() { try { return JSON.parse(localStorage.getItem('lt_s3q') || '{}') || {}; } catch { return {}; } }
-function s3q(i) { return String(s3ans()[i] || '').trim() || S3Q_FB[i] || ''; }
-function s3Ov(h) {
-  let ov = $('#s3ov');
-  if (!ov) {
-    ov = document.createElement('div'); ov.id = 's3ov'; document.body.appendChild(ov);
-    const css = document.createElement('style'); css.textContent = '#s3ov{position:fixed;inset:0;z-index:9999;background:rgba(12,8,24,.94);display:flex;align-items:center;justify-content:center;padding:16px;color:#fff;font-size:17px;text-align:center;user-select:none;touch-action:manipulation}#s3ov .c{max-width:420px;width:100%;display:flex;flex-direction:column;gap:10px}#s3ov button{padding:12px;border-radius:12px;border:0;font-size:16px;background:#3b2f5c;color:#fff}#s3ov button.p{background:#be123c}#s3ov textarea{width:100%;box-sizing:border-box;border-radius:10px;padding:10px;font-size:16px}#s3ov small{opacity:.7}#s3ov .g{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#s3ov .g button{font-size:30px;aspect-ratio:1}';
-    document.head.appendChild(css);
-  }
-  ov.innerHTML = `<div class="c">${h}</div>`; return ov;
-}
-function s3Quiz() {
-  const Q = G.s3.q, ans = s3ans(); let i = 0;
-  const keep = () => { try { localStorage.setItem('lt_s3q', JSON.stringify(ans)); } catch { } };
-  const none = v => /^(ไม่มี|ไม่มีใคร|ไม่มีเลย|ไม่มีสักคน|ไม่มีอะไร|nobody|noone|none|no)$/i.test(v.replace(/\s|\.|!/g, ''));
-  const fill = x => esc(x).replace(/\{q([1-7])\}/g, (_, k) => esc(s3q(k)));
-  const done = () => { $('#s3ov')?.remove(); send({ t: 's3', op: 'quiz' }); };
-  const say = (txt, next) => { const ov = s3Ov(`<p><b>ตาเฉย</b><br>${txt}</p><button class="p" data-n>ต่อ ▶</button>`); ov.querySelector('[data-n]').onclick = () => { FX.play('click'); next(); }; };
-  const care = next => { const ov = s3Ov(G.s3.care.map(x => `<p>${esc(x)}</p>`).join('') + '<button class="p" data-n>ขอบคุณนะ ▶</button>'); ov.querySelector('[data-n]').onclick = next; };
-  const ask = () => {
-    if (i >= Q.length) return done();
-    const q = Q[i];
-    const ov = s3Ov(`<small>คำถามที่ ${i + 1}/${Q.length} · ข้ามได้ทุกข้อ</small><p><b>ตาเฉย</b><br>${esc(q.q)}</p>`
-      + (q.opts ? q.opts.map((o, k) => `<button data-o="${k}">${esc(o)}</button>`).join('') : `<textarea maxlength="300" rows="${q.long ? 4 : 1}" placeholder="${esc(q.ph || '')}">${esc(ans[i + 1] || '')}</textarea><button class="p" data-ok>ตอบ</button>`)
-      + '<button data-sk>ข้าม</button>' + (i === 0 ? '<button data-sm>ใช้คำตอบตัวอย่างทั้งหมด</button>' : ''));
-    const go = (v, reply, after) => { ans[i + 1] = v; keep(); i++; say(fill(reply), after ? () => care(ask) : ask); };
-    ov.querySelectorAll('[data-o]').forEach(b => b.onclick = () => go(q.opts[+b.dataset.o], q.rs[+b.dataset.o]));
-    ov.querySelector('[data-ok]')?.addEventListener('click', () => {
-      const v = ov.querySelector('textarea').value.trim(); if (!v) return;
-      if (none(v)) go('', q.none || '(ตาเฉยเงียบไป แล้วหันมามองคุณนานกว่าทุกครั้ง)', q.care); else go(v, q.r);
-    });
-    ov.querySelector('[data-sk]').onclick = () => go('', q.none || (q.opts ? '...' : q.r));
-    ov.querySelector('[data-sm]')?.addEventListener('click', () => { G.s3.sample.forEach((v, k) => ans[k + 1] = v); keep(); done(); });
-  };
-  ask();
-}
-// story minigames: each ends with 0–3 stars sent to the server (stars only unlock extra lines, never block the story)
-function s3Mg(id) {
-  let over = 0; const end = n => { if (over) return; over = 1; cancelAnimationFrame(raf); clearInterval(tm); removeEventListener('keydown', key); $('#s3ov')?.remove(); FX.play(n >= 3 ? 'levelup' : 'click'); send({ t: 's3', op: 'mg', n }); };
-  let raf = 0, tm = 0, key = () => { };
-  const skip = '<button data-skip>ข้าม</button>', bindSkip = ov => ov.querySelector('[data-skip]').onclick = e => { e.stopPropagation(); end(0); };
-  if (id === 'heart' || id === 'dough') {   // a ring closes on the heart: tap when it lands
-    const P = id === 'heart' ? 1100 : 1300, N = 8, word = ['หนึ่ง', 'สอง', 'สาม'];
-    const ov = s3Ov(`<small>${id === 'heart' ? '💓 แตะตอนวงแสงทับหัวใจพอดี' : '🍲 แตะตอนวงแสงทับแป้งพอดี ตามป้านับ'}</small><div data-z style="position:relative;height:240px;display:flex;align-items:center;justify-content:center"><i data-r style="position:absolute;width:90px;height:90px;border:4px solid #fda4af;border-radius:50%"></i><b data-h style="font-size:70px">${id === 'heart' ? '💗' : '🫓'}</b></div><p data-t>&nbsp;</p><small data-s>0/${N}</small>${skip}`);
-    bindSkip(ov);
-    let beat = 0, hits = 0, t0 = performance.now() + 600, hit = 0;
-    const R = ov.querySelector('[data-r]'), H = ov.querySelector('[data-h]'), T = ov.querySelector('[data-t]'), S = ov.querySelector('[data-s]');
-    const next = () => { beat++; S.textContent = `${hits}/${N}`; if (beat >= N) return end(hits >= 7 ? 3 : hits >= 5 ? 2 : hits >= 3 ? 1 : 0); t0 = performance.now() + 250; hit = 0; };
-    const tap = () => { const d = performance.now() - (t0 + P); if (hit || d < -220) return; if (Math.abs(d) <= 220) { hit = 1; hits++; FX.play('ding'); H.style.transform = 'scale(1.35)'; setTimeout(() => H.style.transform = '', 150); T.textContent = id === 'dough' ? word[beat % 3] : 'ตึก'; } };
-    ov.querySelector('[data-z]').onpointerdown = tap; key = e => { if (e.code === 'Space') tap(); }; addEventListener('keydown', key);
-    const loop = () => { const k = (performance.now() - t0) / P; R.style.transform = `scale(${Math.max(1, 3 - 2 * Math.max(0, k))})`; R.style.opacity = k < 0 ? 0 : 1; if (k > 1.25) { if (!hit) T.textContent = '...'; next(); } if (!over) raf = requestAnimationFrame(loop); };
-    raf = requestAnimationFrame(loop); return;
-  }
-  if (id === 'star') {   // fold the star: tap the dots in order, 12 s
-    const N = 6, ov = s3Ov(`<small>⭐ แตะจุดตามเลข 1 → ${N} ภายใน 12 วิ</small><div data-z style="position:relative;height:300px;background:#2a2145;border-radius:16px"></div><small data-s></small>${skip}`);
-    bindSkip(ov); const Z = ov.querySelector('[data-z]'), S = ov.querySelector('[data-s]'); let n = 1, miss = 0, left = 12;
-    const cell = [0, 1, 2, 3, 4, 5].sort(() => Math.random() - .5);   // 3×2 cells, a little jitter, never overlapping
-    for (let k = 1; k <= N; k++) { const b = document.createElement('button'), c = cell[k - 1]; b.textContent = k; b.style.cssText = `position:absolute;left:${6 + (c % 3) * 32 + Math.random() * 14}%;top:${8 + Math.floor(c / 3) * 48 + Math.random() * 22}%;width:48px;height:48px;border-radius:50%;padding:0;background:#7c3aed`; b.onpointerdown = () => { if (+b.textContent === n) { b.style.visibility = 'hidden'; FX.play('ding'); if (++n > N) end(miss === 0 ? 3 : miss <= 2 ? 2 : 1); } else { miss++; FX.play('click'); } }; Z.appendChild(b); }
-    const tick = () => { S.textContent = `เหลือ ${left} วิ · พลาด ${miss}`; if (left-- <= 0) end(0); }; tick(); tm = setInterval(tick, 1000); return;
-  }
-  if (id === 'match') {   // memory cards, 40 s
-    const icons = ['🍡', '🎣', '⭐', '🎫'], deck = [...icons, ...icons].sort(() => Math.random() - .5);
-    const ov = s3Ov(`<small>🃏 จับคู่ของที่ระลึก ภายใน 40 วิ</small><div class="g">${deck.map((_, k) => `<button data-k="${k}">❔</button>`).join('')}</div><small data-s></small>${skip}`);
-    bindSkip(ov); const S = ov.querySelector('[data-s]'); let open = [], got = 0, miss = 0, left = 40, busy = 0;
-    ov.querySelectorAll('[data-k]').forEach(b => b.onclick = () => {   // state lives in data-up: the game swaps emoji for pixel icons, so textContent can't be trusted
-      if (busy || b.dataset.up) return; b.dataset.up = 1; b.textContent = deck[+b.dataset.k]; open.push(b); FX.play('click');
-      if (open.length < 2) return;
-      const [x, y] = open; open = [];
-      if (deck[+x.dataset.k] === deck[+y.dataset.k]) { got++; FX.play('ding'); if (got === icons.length) end(miss <= 4 ? 3 : miss <= 8 ? 2 : 1); }
-      else { miss++; busy = 1; setTimeout(() => { x.textContent = y.textContent = '❔'; delete x.dataset.up; delete y.dataset.up; busy = 0; }, 600); }
-    });
-    const tick = () => { S.textContent = `เหลือ ${left} วิ · พลาด ${miss}`; if (left-- <= 0) end(got >= 2 ? 1 : 0); }; tick(); tm = setInterval(tick, 1000); return;
-  }
-  if (id === 'pull') {   // hold on: press the arrow shown, faster and faster
-    const N = 12, ov = s3Ov(`<small>🎣 กดลูกศรตามที่ขึ้นให้ทัน!</small><b data-a style="font-size:90px;height:120px">⬅️</b><div style="display:flex;gap:10px"><button data-d="0" style="flex:1;font-size:40px">⬅️</button><button data-d="1" style="flex:1;font-size:40px">➡️</button></div><small data-s></small>${skip}`);
-    bindSkip(ov); const A = ov.querySelector('[data-a]'), S = ov.querySelector('[data-s]'); let k = 0, hits = 0, want = 0, t0 = 0, done1 = 0;
-    const show = () => { if (k >= N) return end(hits >= 11 ? 3 : hits >= 8 ? 2 : hits >= 5 ? 1 : 0); want = Math.random() < .5 ? 0 : 1; A.textContent = want ? '➡️' : '⬅️'; t0 = performance.now(); done1 = 0; S.textContent = `${hits}/${N}`; };
-    const press = d => { if (done1) return; done1 = 1; if (d === want) { hits++; FX.play('ding'); } else FX.play('click'); k++; setTimeout(show, 120); };
-    ov.querySelectorAll('[data-d]').forEach(b => b.onpointerdown = () => press(+b.dataset.d)); key = e => { if (e.key === 'ArrowLeft') press(0); if (e.key === 'ArrowRight') press(1); }; addEventListener('keydown', key);
-    const loop = () => { if (!done1 && performance.now() - t0 > 1100 - k * 40) { done1 = 1; k++; FX.play('click'); setTimeout(show, 120); } if (!over) raf = requestAnimationFrame(loop); };
-    show(); raf = requestAnimationFrame(loop); return;
-  }
-  // breath: hold to breathe in (4 s), let go to breathe out (6 s), 3 times
-  const ov = s3Ov('<small>🫁 กดค้างไว้ = หายใจเข้า · ปล่อย = หายใจออก</small><div data-z style="height:260px;display:flex;align-items:center;justify-content:center"><i data-c style="width:80px;height:80px;border-radius:50%;background:#93c5fd;transition:transform .1s"></i></div><p data-t>กดค้างไว้ แล้วหายใจเข้า...</p><small data-s>1/3</small>' + skip);
-  bindSkip(ov); const Z = ov.querySelector('[data-z]'), C = ov.querySelector('[data-c]'), T = ov.querySelector('[data-t]'), S = ov.querySelector('[data-s]');
-  let hold = 0, ph = 0, p = 0, round = 0, last = performance.now();
-  Z.onpointerdown = () => hold = 1; Z.onpointerup = Z.onpointerleave = () => hold = 0;
-  const loop = t => {
-    const dt = (t - last) / 1000; last = t;
-    if (ph === 0 && hold) { p += dt / 4; if (p >= 1) { ph = 1; p = 1; T.textContent = 'ปล่อย แล้วหายใจออกช้า ๆ...'; } }
-    if (ph === 1 && !hold) { p -= dt / 6; if (p <= 0) { p = 0; ph = 0; round++; S.textContent = `${Math.min(3, round + 1)}/3`; T.textContent = 'กดค้างไว้ แล้วหายใจเข้า...'; if (round >= 3) return end(3); } }
-    C.style.transform = `scale(${1 + p * 2})`; if (!over) raf = requestAnimationFrame(loop);
-  };
-  raf = requestAnimationFrame(loop);
-}
-function msClose() { msVid(null); clearInterval(msQ?.tm); msQ = null; msCam = null; document.body.classList.remove('msw'); $('#msCut')?.classList.add('hidden'); }
 // ⭐ starred bag items (this device): always listed first in the bag and in the gift list, so a gift is found before the NPC walks off
 const STARS = new Set((() => { try { return JSON.parse(localStorage.getItem('lt_star') || '[]'); } catch { return []; } })());
 // 🎒 bag slots: hold = info card · drag onto 📦 กล่อง (at home) = put into the box
@@ -1624,7 +1445,7 @@ function fishCompPanel() {
 }
 function catchPop({ item: id, first, kg, clubPrice, pb, daily, achievements = [], quests = [], bonuses = [], note }) {
   const it = G.items[id]; if (!it) return;
-  const old = $('.catchPop'); if (old) stgEnd();
+  const old = $('.catchPop'); if (old) stgEnd(); $('#fishCue')?.classList.add('hidden');   // the fight is over: its box gives its place to the card
   const modal = $('.nbFishPop .nbCatchNotes'), en = window.LT_LANG === 'en';
   const d = document.createElement('div');
   d.className = modal ? 'catchDetails' : `catchPop r${it.rar}`;
@@ -1678,7 +1499,7 @@ const rodIco = (k, w = 36) => `<img class="rodI" src="assets/rods/${k}.webp" wid
 function itemRowRaw(icon, name, sub, right) { return `<div class="item"><div class="em">${icon}</div><div class="nm">${name}${sub ? `<small>${sub}</small>` : ''}</div>${right}</div>`; }
 const foodE = e => (e?.energy || 0) + Math.round((e?.hunger || 0) * (G?.foodE || 0));   // 🍗 hunger off: food gives energy (server/vitals.js)
 const eatText = e => [!G?.foodE && e.hunger && `🍗+${e.hunger}`, foodE(e) && `⚡+${foodE(e)}`, e.health && `❤️+${e.health}`].filter(Boolean).join(' ');
-let chatTab = 'all', worldAt = 0, godTab = 'quick';
+let chatTab = 'world', worldAt = 0, godTab = 'quick';
 // world chat: one line every 3 seconds. Too soon -> say so and keep what was typed, so nothing is lost
 function worldOk(ch) {
   if (ch !== 'world') return true;
@@ -1686,4 +1507,3 @@ function worldOk(ch) {
   if (left > 0) { toast(`แชทโลกส่งได้ทุก 3 วินาที · รออีก ${left} วินาที แล้วกดส่งใหม่ได้เลย (ข้อความยังอยู่ในช่องพิมพ์)`, '💬', false); return false; }
   worldAt = Date.now(); return true;
 }
-const chatHtml = () => chatLog.filter(m => !blkd(m)).filter(m => chatTab === 'all' ? true : m.sys || (chatTab === 'world' ? m.w : !m.w)).map(m => m.sys ? `<div class="sys">${esc(m.text)}</div>` : `<div class="${m.w ? 'w' : ''}">${m.vl ? `<span class="vipC v${Math.min(5, m.vl)}${m.vg ? ' vg' : ''}">${m.vl | 0}</span>` : ''}<b${m.adm ? ' class="admN"' : m.vl ? ` class="vipN v${Math.min(5, m.vl)}"` : ''}>${m.adm ? '👑 ' : ''}${esc(m.name)}</b>: ${esc(m.text)}</div>`).join('');

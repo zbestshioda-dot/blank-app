@@ -238,6 +238,7 @@ function svPopHtml(p, g) {
     <div class="svTx"><div class="svNt"><b>${esc(g.nm)}</b>${g.r > 1 && g.rt ? `<i class="svR r${g.r}">${g.rt}</i>` : ''}${g.nw ? '<i class="svNw">ใหม่</i>' : ''}</div><ul class="svFa">${g.facts().filter(Boolean).map(x => `<li>${x}</li>`).join('')}${g.cnt ? `<li>🎒 มีอยู่แล้ว ${g.cnt}</li>` : ''}</ul><div class="svAc">${act}${more ? '' : (g.acts || []).map(a => btn(...a)).join('')}</div></div></div>`;
 }
 function svPopDraw() {
+  fkPopDraw();
   let el = $('#svPop'); const g = panel?.sv && svKind(panel) ? svGood(panel, panel.sv) : null;
   if (!g) { if (panel) panel.sv = ''; SV_SIG = ''; SV_WAS = null; return void el?.remove(); }
   const html = svPopHtml(panel, g); if (el && html === SV_SIG) return;

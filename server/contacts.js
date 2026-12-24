@@ -25,4 +25,6 @@ const view = (a, R) => of(a).map(c => {
 // faces: only asked for when the list is opened (they don't belong in the state sent every few seconds). No face = the client shows the first letter
 const faces = (a, R) => of(a).map(c => { const o = R.find(c.p); return o && !o.ban && !R.blocked(o) ? { p: c.p, g: o.gender, lk: o.look || {}, of: R.wears(o) } : null; }).filter(Boolean);
 
-module.exports = { MAX, has, full, add, put, pin, del, view, faces };
+// anybody's face for the windows that show players (election posters, couples, stalls, the town feed): the clothes they wear, never who they log in as
+const face = (o, wears) => o && !o.ban ? { g: o.gender, lk: o.look || {}, of: wears(o) || '' } : null;
+module.exports = { MAX, has, full, add, put, pin, del, view, faces, face };

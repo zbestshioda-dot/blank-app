@@ -39,10 +39,11 @@ def scene(job):
 
 def keys():
     """the portrait of every townsperson + the pictures of every chapter and ending, from the game's own lists"""
+    # (khaohom, thung, deansomsri: not in the album, they hand out quests: public/questbook.js)
     js = r"""const fs=require('fs'),s=fs.readFileSync('public/dialogbox.js','utf8'),P=eval('('+s.match(/const PICS = (\{[\s\S]*?\});/)[1]+')'),pic=n=>P[n.trim()]||P[n.replace(/\s*\(.*$/,'').trim()];
 const D=require('./server/data'),M=require('./server/mainstory'),S=require('./server/season3');
 const F=[...D.FOLK.town,...D.FOLK.housing,...require('./server/deskfolk')];
-console.log(JSON.stringify({folk:[...new Set(F.map(f=>pic(f.name)).filter(Boolean))],ms:[...new Set([...M.CH.map((c,i)=>'ch'+(i+1)),'epilogue',...M.S2.map(c=>c.bg),...S.CH.map(c=>c.bg)].filter(Boolean))],end:M.END_ORDER}))"""
+console.log(JSON.stringify({folk:[...new Set([...F.map(f=>pic(f.name)).filter(Boolean),'khaohom','thung','deansomsri'])],ms:[...new Set([...M.CH.map((c,i)=>'ch'+(i+1)),'epilogue',...M.S2.map(c=>c.bg),...S.CH.map(c=>c.bg)].filter(Boolean))],end:M.END_ORDER}))"""
     return json.loads(subprocess.run(['node', '-e', js], cwd=R, capture_output=True, text=True, check=True).stdout.strip().split('\n')[-1])
 
 def main():

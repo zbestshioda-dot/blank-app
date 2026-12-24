@@ -26,3 +26,8 @@ for (const [id, gate] of [['housing', 'housing_in'], ['temple', 'temple_in'], ['
   ok(true, `room for the widest home (${wide.toFixed(1)} tiles) on every lot`);
 }
 { const T = require('./toxicplan'), n = require('./toxic'); for (const [x, y] of [[120, 72], [126, 70], [143, 68], [124, 76], [149, 75]]) assert.ok(T.onTrail(x, y) && !D.blocked(x + .5, y + .5), `trail ${x},${y}`); ok(!T.onTrail(130, 60), 'the forest trail is open and nothing is rolled on it'); }
+{ // 🌾 the farm map is gone (23 Dec, user-set): nothing points at it any more
+  assert.ok(!area('farm') && !G.farm_in && !G.town_from_farm && !D.STATIONS.some(s => s.area === 'farm' || /^(coop|farmbuy|lot|gplot)$/.test(s.type)) && !D.FISH.river, 'farm');
+  assert.ok(D.STATIONS.filter(s => s.type === 'gate').every(s => G[s.to]), 'every gate leads somewhere');
+  const bites = new Set(Object.values(D.FISH).flat().map(r => r[0])); const lost = Object.keys(D.ITEMS).filter(id => D.ITEMS[id].kind === 'fish' && !D.ITEMS[id].set && !bites.has(id)); assert.deepStrictEqual(lost, []); ok(true, 'no farm left, every gate leads somewhere, every fish bites somewhere');
+}

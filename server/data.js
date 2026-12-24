@@ -2,14 +2,13 @@
 // Static game data: maps, stations, items, careers. Tile units everywhere.
 //
 // The world is one big tile grid split into separate AREAS that never touch:
-//   town (the village), farm (player gardens + river), housing (houses to buy / rent),
+//   town (the village), housing (houses to buy / rent), the temple, the poison forest,
 //   and the building interiors. You travel between maps through gates and doors.
 const ATLAS = require('../public/assets/atlas.json');
 const SPR = name => { const s = ATLAS.sprites[name]; return { w: s[2] / ATLAS.tile, h: s[3] / ATLAS.tile }; };
 
 const TOWN = { id: 'town', kind: 'map', name: 'ตัวเมือง', x: 0, y: 0, w: 110, h: 90 };
 const DIRT = [];   // 🟫 the winding park paths (x, y pairs): still cobble 'c' on the server, the client paints them as dirt (12 Dec)
-const FARM = { id: 'farm', kind: 'map', name: 'ไร่ชานเมือง', x: 112, y: 0, w: 70, h: 50 };
 const HOUSING = { id: 'housing', kind: 'map', name: 'หมู่บ้านจัดสรร', x: 184, y: 0, w: 70, h: 50, gateS: 1 };   // gateS: you come in from the south, the road goes on past its edge (groundChunk in public/maptiles.js)
 const PARK = { id: 'park', kind: 'zone', in: 'town', name: 'สวนสนุก', x: 4, y: 95, w: 40, h: 28 };   // a zone of the town now (its south district), walked into from the street   // compact: every ride a short walk from the gate   // added later, in the free space under the farm (nothing older moves)
 const FIELD = { id: 'field', kind: 'zone', in: 'town', name: 'สนามฟุตบอล', x: 52, y: 96, w: 30, h: 23 };   // ⚽ the public football ground, where the old farm used to be
@@ -43,8 +42,8 @@ function shore(a, c = 's') {   // sand ring around water inside an area
   }
 }
 function rng(seed) { return () => { seed |= 0; seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
-const rand = rng(20261112);
-for (const a of [TOWN, FARM, HOUSING]) rect(a.x, a.y, a.w, a.h, '.');
+const rand = rng(20261112), skip = n => { while (n--) rand(); };   // skip = the numbers the old farm map took (gone 23 Dec): every tree and tuft of the other maps keeps its place
+for (const a of [TOWN, HOUSING]) rect(a.x, a.y, a.w, a.h, '.');
 
 const BUILDINGS = [], STATIONS = [], PROPS = [];
 let CS;   // adds a convenience-store branch (defined with the town)
@@ -253,52 +252,12 @@ function pathDown(b, toY) { const cx = Math.floor(b.x + b.w / 2); for (let y = b
   STATIONS.push({ id: 'pier_s2', type: 'fishspot', pool: 'sea', label: 'ริมหาด (ทะเล)', icon: '🎣', x: 101.2, y: 38, r: 1.6, area: 'town' });
   STATIONS.push({ id: 'pier_p', type: 'fishspot', pool: 'lake', label: 'บ่อตกปลา', icon: '🎣', x: 80, y: 49.2, r: 1.6, area: 'town' });
   STATIONS.push({ id: 'guide', type: 'guide', label: 'จุดแนะนำเมือง', icon: '💁', x: 53.4, y: 30.95, r: 1.4, area: 'town' });   // the town guide by the fountain (talking is all on the client)
-  STATIONS.push({ id: 'gate_farm', type: 'gate', to: 'farm_in', label: 'ไปไร่ชานเมือง', icon: '🌾', x: 3, y: 32, r: 1.6, area: 'town', renov: true });   // the farm is closed for renovation
   STATIONS.push({ id: 'gate_housing', type: 'gate', to: 'housing_in', label: 'ไปหมู่บ้านจัดสรร', icon: '🏘️', x: 50, y: 5, r: 1.6, area: 'town' });
-  prop('sign_walk', 4.6, 30.3); prop('signpost', 52.8, 7.4);
+  prop('signpost', 52.8, 7.4);
   STATIONS.push({ id: 'note_housing', type: 'note', label: 'ป้ายบอกทาง', icon: '🪧', x: 52.8, y: 7.55, r: .9, area: 'town', text: '⬆️ ทางนี้ไปหมู่บ้านจัดสรร 🏘️ ยินดีต้อนรับจ้า' });   // looks like the secret signs, so it reads too
   // the town wall along the north edge, with the wooden town gate standing open over the road to the housing estate
   fenceRow('wall_stone', 1, 47.27, 5.95); fenceRow('wall_stone', 52.73, 97, 5.95);
   prop('gate_wood_l', 48.13, 5.95); prop('gate_wood_r', 51.87, 5.95);
-}
-
-// ================================================================= FARM (player gardens)
-const LOTS = [];
-const GARDEN = { lotPrice: 2500, startPlots: 2, maxPlots: 6, expand: [0, 0, 900, 1600, 2600, 4000] };
-{
-  const X = FARM.x;
-  rect(X + 2, 24, 66, 2, 'c');                                       // farm track
-  rect(X, 42, FARM.w, 5, 'w');                                       // river
-  rect(X + 20, 39, 2, 5, 'p'); rect(X + 48, 39, 2, 5, 'p');          // fishing piers
-  rect(X + 34, 40, 3, 9, 'p');                                       // bridge
-  shore(FARM);
-  B('coop', 'b_barn', X + 4, 24, { label: 'สหกรณ์การเกษตร', icon: '🧑‍🌾', deco: true, area: 'farm' });
-  STATIONS.push({ id: 'coop', type: 'coop', label: 'สหกรณ์การเกษตร', icon: '🧑‍🌾', x: X + 6, y: 24.6, r: 1.6, area: 'farm' });
-  prop('cartstall', X + 12, 23.4); STATIONS.push({ id: 'farmbuy', type: 'farmbuy', label: 'จุดรับซื้อผลผลิต', icon: '⚖️', x: X + 12, y: 24.5, r: 1.6, area: 'farm' });
-  prop('well', X + 9, 21); prop('hay', X + 4, 29); prop('hay2', X + 6, 29.5); prop('cart', X + 10, 29.5); prop('scarecrow' in ATLAS.sprites ? 'scarecrow' : 'signpost', X + 13, 30);
-  for (let i = 0; i < 10; i++) {
-    const north = i < 5, lx = X + 17 + (i % 5) * 10, ly = north ? 13 : 27;
-    const lot = { idx: i, x: lx, y: ly, plots: [] };
-    rect(lx, ly, 9, 10, 'm');
-    for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) {
-      const px = lx + 1 + c * 3, py = ly + (north ? 3 : 1) + r * 3;
-      rect(px, py, 2, 2, 'f');
-      const n = lot.plots.length;
-      lot.plots.push({ x: px + 1, y: py + 1 });
-      STATIONS.push({ id: `g${i}_${n}`, type: 'gplot', lot: i, n, label: 'แปลงปลูก', icon: '🌱', x: px + 1, y: py + 1, r: 1.4, area: 'farm' });
-    }
-    const sx = lx + 4.5, sy = north ? ly + 10.2 : ly - .3;
-    lot.sign = { x: sx, y: sy };
-    STATIONS.push({ id: `lot${i}`, type: 'lot', lot: i, label: `สวนแปลงที่ ${i + 1}`, icon: '🪧', x: sx, y: north ? sy + .1 : sy + .5, r: 1.3, area: 'farm' });
-    // fence along the far side
-    fenceRow('fence_rope', lx + .3, lx + 8.8, north ? ly + .9 : ly + 10.4, false);
-    LOTS.push(lot);
-  }
-  for (const [a, b] of [[1, 19.5], [22.5, 33.5], [37.5, 47.5], [50.5, 69]]) fenceRow('fence_bamboo', X + a, X + b, 40.95);   // riverbank, piers left open
-  STATIONS.push({ id: 'pier_r1', type: 'fishspot', pool: 'river', label: 'ท่าตกปลา (แม่น้ำ)', icon: '🎣', x: X + 21, y: 43.3, r: 1.8, area: 'farm' });
-  STATIONS.push({ id: 'pier_r2', type: 'fishspot', pool: 'river', label: 'ท่าตกปลา (แม่น้ำ)', icon: '🎣', x: X + 49, y: 43.3, r: 1.8, area: 'farm' });
-  STATIONS.push({ id: 'gate_town_f', type: 'gate', to: 'town_from_farm', label: 'กลับเข้าเมือง', icon: '🏙️', x: X + 66.5, y: 25, r: 1.6, area: 'farm' });
-  prop('signpost', X + 65, 23.3);
 }
 
 // ================================================================= HOUSING (houses to buy / rent)
@@ -358,7 +317,6 @@ const HOME_STYLES = [['h_cottage1', 'กระท่อมไม้'], ['h_gable
 
 // where gates drop you
 const GATES = {
-  farm_in: { x: FARM.x + 64.5, y: 25 }, town_from_farm: { x: 5.5, y: 32 },
   housing_in: { x: HOUSING.x + 5, y: 22 }, town_from_housing: { x: 50, y: 7 },
 };
 
@@ -375,8 +333,7 @@ function scatter(A, kinds, n, flat) {
   }
 }
 scatter(TOWN, ['tuft'], 10, true);                     // the town stays tidy: no junk lying around in the grass
-scatter(FARM, ['wheelbarrow', 'hay', 'crate_apple', 'firewood', 'ladder', 'barrel', 'hose', 'o_tap', 'crate', 'rock'], 14);
-scatter(FARM, ['tuft'], 10, true);
+skip(310);
 scatter(HOUSING, ['gnome', 'o_potflower', 'flowerbox', 'o_birdstatue', 'o_roses', 'o_cactus', 'o_catstatue', 'gnome2', 'o_bowlpot', 'o_fountain3', 'o_topiary', 'hose'], 16);
 scatter(HOUSING, ['tuft'], 8, true);
 // manholes on the main roads, a news box and bollards by the square
@@ -391,11 +348,12 @@ for (const id of ['restaurant', 'fashion', 'toolshop', 'rider', 'kitchen', 'bank
 { const f = BUILDINGS.find(x => x.id === 'fishhut'); if (f) prop('i_lantern', f.x - .3, f.y + f.h + .05, false); }
 prop('i_bin_yellow', 58.6, 38.9);
 const TREE_KINDS = ['tree', 'tree2', 'pine', 'tree_oak', 'tree_pink', 'tree3', 'bush', 'tree4', 'pine2', 'tree_cone', 'tree_twin', 'tree_pink2', 'bush2', 'tree_white'];
-for (const a of [TOWN, FARM, HOUSING]) {
+for (const a of [TOWN, HOUSING]) {
+  if (a === HOUSING) skip(1418);
   for (let x = a.x; x < a.x + a.w; x++) { set(x, a.y, 'T'); set(x, a.y + a.h - 1, 'T'); }
   for (let y = a.y; y < a.y + a.h; y++) { if (get(a.x, y) !== 'w') set(a.x, y, 'T'); if (get(a.x + a.w - 1, y) !== 'w') set(a.x + a.w - 1, y, 'T'); }
   // trees grow in groves (parks and edges), not sprinkled everywhere, and keep two tiles clear of any road or path
-  const groves = a === HOUSING ? [[192, 28, 4.5], [200, 30, 4], [250, 28, 4.5], [243, 30, 4], [196, 44, 5], [246, 44, 5], [212, 8, 6], [234, 8, 6]] : a === FARM ? [[118, 8, 5], [150, 6, 5], [176, 8, 4], [120, 32, 4]] : a === TOWN ? [[78, 44, 5], [88, 40, 4], [70, 56, 5], [86, 66, 6], [14, 20, 5], [32, 20, 5], [70, 20, 6], [12, 38, 4], [32, 38, 5], [60, 66, 5], [8, 60, 5], [44, 60, 5]] : [];
+  const groves = a === HOUSING ? [[192, 28, 4.5], [200, 30, 4], [250, 28, 4.5], [243, 30, 4], [196, 44, 5], [246, 44, 5], [212, 8, 6], [234, 8, 6]] : a === TOWN ? [[78, 44, 5], [88, 40, 4], [70, 56, 5], [86, 66, 6], [14, 20, 5], [32, 20, 5], [70, 20, 6], [12, 38, 4], [32, 38, 5], [60, 66, 5], [8, 60, 5], [44, 60, 5]] : [];
   for (let g = 0; g < (a === TOWN ? 22 : 6); g++) groves.push([a.x + 2 + rand() * (a.w - 4), a.y + 3 + rand() * (a.h - 5), 3.5 + rand() * 3.5]);
   const nearWay = (x, y) => { for (let j = -2; j <= 2; j++) for (let k = -2; k <= 2; k++) if ('=,ckp'.includes(get(x + k, y + j) || '.')) return true; return false; };
   const n = a.w * a.h / 5;
@@ -1171,16 +1129,6 @@ const RIDES = {   // energy per second halved (8 Dec balance: 120+/min made beds
   for (const [sp, c, r] of [['tree_pink', 12.5, 2], ['tree_white', 24, 2], ['tree_pink2', 24, 6.5], ['tree_pink', 38, 9], ['tree_pink2', 38, 20.5]]) put(sp, X + c, Y + r);
   for (const [sp, c, r] of [['o_potflower', 14.4, 13.6], ['o_potflower', 29, 13.6], ['bush', 20, 21], ['bush', 24, 21], ['o_flowerbed', 1.6, 15], ['o_tulips', 1.6, 18]]) put(sp, X + c, Y + r, false);
 }
-// 🚜 the suburban farm is gone from the game: it is still generated above (so every other random layout stays exactly
-// as it was), then wiped here — no tiles, buildings, props, trees, stations, gates or garden lots left
-{
-  const inF = (x, y) => x >= FARM.x && x < FARM.x + FARM.w && y >= FARM.y && y < FARM.y + FARM.h;
-  rect(FARM.x, FARM.y, FARM.w, FARM.h, ' ');
-  const keep = (arr, f) => { const k = arr.filter(f); arr.length = 0; arr.push(...k); };
-  keep(BUILDINGS, b => b.vx || b.vn || !inF(b.x, b.y)); keep(PROPS, p => !inF(p.x, p.y) && !(p.s === 'sign_walk' && Math.hypot(p.x - 4.6, p.y - 30.3) < .5));
-  keep(TREES, t => !inF(t[0], t[1])); keep(STATIONS, st => st.area !== 'farm' && st.id !== 'gate_farm');
-  LOTS.length = 0; delete GATES.farm_in; delete GATES.town_from_farm;
-}
 // 🏘️ the village west wing: ground, roads joining the first wing, the 12 houses, hedges, fences, lamps and a small square
 {
   const X = HOUSING.x, X0 = VX, Hh = HOUSING.h;
@@ -1510,7 +1458,6 @@ const LAKE_EDGE = { x: 72.2, y: 52.6 };   // 🎣 the lake's edge (water just ea
   { const b = at('bar'); if (b) { put('br_barrel2', b.x - .5, b.y + b.h + .1); put('br_barrel', b.x - .5, b.y + b.h - .7); } }
   { const b = at('inn'); if (b) put('i_plant', b.x + .5, b.y + b.h + .2); }
   { const b = at('flower'); if (b) { put('i_vase', b.x - .4, b.y + b.h + .1); put('i_watering', b.x + b.w + .5, b.y + b.h + .1); } }
-  { const b = at('coop'); if (b) put('i_rice_sack', b.x - .5, b.y + b.h + .1); }
 }
 
 // ================================================================= way-finding, round 6: the far corners show from afar - a lit walk
@@ -1594,7 +1541,7 @@ const TSHOP = { items: ['offering', 'malai', 'amulet', 'khaotom', 'kanomthai', '
 const TEMPLEQ = { pray: 20, blessMin: 20, blessMul: 1.05, almsStops: 5, almsFrom: 5, almsTo: 10, almsPay: 340, almsTip: [20, 50], almsFood: ['khaotom', 'kanomthai', 'bread', 'water', 'namlamyai'] };
 const CSTORE = { items: ['water', 'bread', 'coffee', 'bento', 'icecream', 'snack', 'drink', 'noodle', 'choco', 'painkiller', 'medkit', 'umbrella'], markup: 1.35 };
 const HOURS = { bakery: [0, 24], fashion: [0, 24], furnshop: [0, 24], barber: [0, 24], police: [0, 24], square: [0, 24], office: [0, 24], market: [0, 24], warehouse: [0, 24], restaurant: [0, 24], kitchen: [0, 24], hospital: [0, 24], school: [0, 24],
-  bank: [0, 24], dealer: [0, 24], toolshop: [0, 24], rider: [0, 24], coop: [0, 24], farmbuy: [0, 24], estate: [0, 24], flower: [0, 24], plantshop: [0, 24], tshop: [0, 24], fishclub: [0, 24], petshop: [0, 24], pet1: [0, 24], pet2: [0, 24], inn: [0, 24], library: [0, 24], bar: [0, 24], bstage: [0, 24] };
+  bank: [0, 24], dealer: [0, 24], toolshop: [0, 24], rider: [0, 24], estate: [0, 24], flower: [0, 24], plantshop: [0, 24], tshop: [0, 24], fishclub: [0, 24], petshop: [0, 24], pet1: [0, 24], pet2: [0, 24], inn: [0, 24], library: [0, 24], bar: [0, 24], bstage: [0, 24] };
 const isOpen = (kind, h) => { const o = HOURS[kind]; return !o || (h >= o[0] && h < o[1]) || (o[1] > 24 && h < o[1] - 24); };   // past 24 = after midnight (the bar: 18-27 = 18:00-03:00)
 const SHIFT = { start: 8, end: 17, grace: 8.25, lunch: null, ot: 21, otMul: 1.25 };   // ot: overtime after 17:00 until the office closes, paid x1.25
 // doctors are paid for every game hour they spend inside the hospital during their shift
@@ -2189,18 +2136,17 @@ const FIREWORKS = { s: { name: 'ดอกเล็ก', price: 500, n: 4, dur: 3
 const COOK = { chop: 2.5, fry: 3, boil: 5, grill: 4, window: { boil: 20, grill: 15 }, grillMax: 3 };   // made easier: quicker chop/fry, much longer before boil/grill burns
 // fishing pools: [id, weight]. null = junk
 // what bites where. The first sheet's fish keep their hand-set weights; the second sheet's join every water of their kind
-// ('f' fresh: river + lake, 's' sea) with a weight by rarity. The nothing-bites weight is then set so a cast is worth about
-// the same on average as before (river ~38, lake ~56, sea ~72), so more species never means more money.
+// ('f' fresh, 's' sea) with a weight by rarity. The nothing-bites weight is then set so a cast is worth about
+// the same on average as before (lake ~56, sea ~72), so more species never means more money.
 const FISH = {
-  river: [['sfish', 48], ['carp', 26], ['catfish', 24], ['tilapia', 10], ['snakehead', 4], ['eel', 3], ['guppy', 2.5], ['goldfish', 1], ['koi', 0.2], ['goldenfish', 0.02]],
-  lake:  [['sfish', 34], ['carp', 20], ['catfish', 16], ['tilapia', 24], ['snakehead', 9], ['seabass', 4], ['trout', 4], ['guppy', 3], ['goldfish', 2], ['salmon', 1.2], ['koi', 0.45], ['chest', 0.1], ['goldenfish', 0.03]],
+  lake:  [['sfish', 34], ['carp', 20], ['catfish', 16], ['tilapia', 24], ['snakehead', 9], ['eel', 3], ['seabass', 4], ['trout', 4], ['guppy', 3], ['goldfish', 2], ['salmon', 1.2], ['koi', 0.45], ['chest', 0.1], ['goldenfish', 0.03]],
   temple:[['sfish', 30], ['carp', 22], ['tilapia', 16], ['goldfish', 3], ['tp_tapian', 9], ['tp_lotus', 6], ['tp_merit', 1.6], ['tp_turtle', 1.2], ['tp_koi', 0.35], ['tp_naga', 0.03], ['mayorkoi', 0.03]],
   sea:   [['sardine', 26], ['mackerel', 18], ['herring', 14], ['shrimp', 9], ['crab', 6], ['squid', 9], ['puffer', 3], ['snapper', 3], ['seabass', 4],
           ['clownfish', 1.2], ['angelfish', 1.2], ['octopus', 1.2], ['grouper', 1.2], ['tuna', 1.6], ['stingray', 0.8], ['lionfish', 0.3], ['seahorse', 0.25], ['swordfish', 0.25], ['hammerhead', 0.2], ['shark', 0.35], ['chest', 0.15], ['goldenfish', 0.025]],
 };
 {
-  const RW = [0, 9, 3.5, 1.1, 0.22, 0.02], TARGET = { river: 38, lake: 56, sea: 72, temple: 60 };
-  for (const [k, it] of Object.entries(ITEMS)) if (it.w) for (const pool of it.w === 'f' ? ['river', 'lake'] : ['sea']) FISH[pool].push([k, RW[it.rar] * (it.dr || 1)]);
+  const RW = [0, 9, 3.5, 1.1, 0.22, 0.02], TARGET = { lake: 56, sea: 72, temple: 60 };
+  for (const [k, it] of Object.entries(ITEMS)) if (it.w) FISH[it.w === 'f' ? 'lake' : 'sea'].push([k, RW[it.rar] * (it.dr || 1)]);
   for (const pool in FISH) {
     const wsum = FISH[pool].reduce((t, [, w]) => t + w, 0), vsum = FISH[pool].reduce((t, [id, w]) => t + w * ITEMS[id].base, 0);
     FISH[pool].unshift([null, Math.max(10, vsum / TARGET[pool] - wsum)]);
@@ -2346,7 +2292,7 @@ const PETS = {
   moonjelly:   { name: 'แมงกะพรุนจันทรา', icon: '🪼', rar: 5, aura: '#9fd8ff', adm: 1, space: 1, desc: 'ลอยละล่องเรืองแสงสีฟ้า' },
   rainbowunicorn:{ name: 'ยูนิคอร์นสายรุ้ง', icon: '🦄', gem: 999, aura: 'rainbow', rar: 5, desc: 'ออร่าสายรุ้งเปลี่ยนสี สุดยอดตำนาน!' },
 };
-// which water a spot fishes in: the sea along the east coast, the river in the farm, any other water is "lake" (the lake, ponds)
+// which water a spot fishes in: the sea along the east coast, the temple's pond, any other water is "lake" (the lake, ponds)
 function waterPool(x, y) {
   let best = null, bd = 1.7;
   for (let j = Math.floor(y) - 2; j <= Math.floor(y) + 2; j++) for (let i = Math.floor(x) - 2; i <= Math.floor(x) + 2; i++) {
@@ -2357,7 +2303,7 @@ function waterPool(x, y) {
   if (!best) return null;
   const a = AREAS.find(r => best[0] >= r.x && best[0] < r.x + r.w && best[1] >= r.y && best[1] < r.y + r.h);
   if (!a || a.kind !== 'map') return null;
-  return a.id === 'farm' ? 'river' : a.id === 'temple' ? 'temple' : a.id === 'town' && best[0] >= 100 ? 'sea' : 'lake';
+  return a.id === 'temple' ? 'temple' : a.id === 'town' && best[0] >= 100 ? 'sea' : 'lake';
 }
 // 📖 fish collection goals in the fish book: species caught (count) and full sets; each pays gems once
 const FISH_COL = [
@@ -2365,6 +2311,7 @@ const FISH_COL = [
   { id: 'c60', n: 60, gems: 25, name: 'ครบ 60 ชนิด' }, { id: 'c80', n: 80, gems: 40, name: 'ครบ 80 ชนิด' }, { id: 'c100', n: 100, gems: 60, name: 'ครบ 100 ชนิด' },
   { id: 'r1', rar: 1, gems: 10, name: 'ปลาทั่วไปครบชุด' }, { id: 'r2', rar: 2, gems: 20, name: 'ปลาไม่ธรรมดาครบชุด' }, { id: 'r3', rar: 3, gems: 40, name: 'ปลาหายากครบชุด' },
   { id: 'r4', rar: 4, gems: 80, name: 'ปลามหากาพย์ครบชุด' }, { id: 'tp', temple: 1, gems: 30, name: 'ปลาวัดครบ 6 ชนิด' },
+  ...Object.entries(require('./rarefish').SETS).map(([set, S]) => ({ id: set, set, gems: S.gems, name: `${S.name}ครบชุด` })),   // (r1–r4 count the everyday fish only)
 ];
 // 🎰 casino: played with in-game baht only (never gems, never cashed out). Every game keeps a small edge for the house, so it
 // drains money from the economy. Bets 10-5,000; a player can lose at most `dayLoss` a day; big wins are announced in the feed.
@@ -2417,7 +2364,9 @@ const ARCADE = {
   setGems: 20,   // a full set of all nine toys, once
 };
 const BIG_FISH = Object.keys(ITEMS).filter(k => ITEMS[k].kind === 'fish' && ITEMS[k].rar >= 3);   // better rods and fish blooms make these bite more
-const FISH_RARITY = ['', 'ทั่วไป', 'ไม่ธรรมดา', 'หายาก', 'มหากาพย์', 'ตำนาน'];
+const FISH_RARITY = ['', 'ทั่วไป', 'ไม่ธรรมดา', 'หายาก', 'มหากาพย์', 'ตำนาน', 'หิมพานต์'];
+const RAREFISH = require('./rarefish');   // 🎣 fish of a season, of one place, of one hour (23 Dec): not in the FISH tables, see there
+Object.assign(ITEMS, RAREFISH.ITEMS);
 for (const k in ITEMS) if (ITEMS[k].kind === 'fish') ITEMS[k].spr = 'fish_' + (ITEMS[k].spr0 || k);
 for (const k of ['rice', 'corn', 'chili', 'durian']) ITEMS[k].spr = 'ic_' + k;   // real pictures for the first four crops (the rest use their emoji)
 ITEMS.chest.spr = null;
@@ -2835,6 +2784,13 @@ const FURNITURE = {
   dg_sword:   { name: 'ดาบในศิลา', icon: '🗡️', price: 0, comfort: 6, cat: 'garden', spr: 'xd_sword', craft: 1, dgc: 10 },
   dg_map:     { name: 'แผนที่สมบัติใส่กรอบ', icon: '🗺️', price: 0, comfort: 4, cat: 'basic', spr: 'xd_map', craft: 1, dgc: 5 },
   dg_lantern: { name: 'ตะเกียงเหล็กในถ้ำ', icon: '🏮', price: 0, comfort: 4, cat: 'basic', spr: 'xd_lantern', craft: 1, dgc: 5, glow: '#ffb347' },
+  // 🔱 with the first catch of each หิมพานต์ fish (server/rarefish.js): the fish itself on a pedestal. Art: tools/cut_fish_statues.py
+  st_elephant: { name: 'รูปปั้นกุญชรวารี', icon: '🐘', price: 0, comfort: 7, cat: 'basic', spr: 'st_elephant', craft: 1, him: 1, glow: '#8fd0ff' },
+  st_horse:    { name: 'รูปปั้นสินธพนที', icon: '🐴', price: 0, comfort: 7, cat: 'basic', spr: 'st_horse', craft: 1, him: 1, glow: '#8ff0ff' },
+  st_lion:     { name: 'รูปปั้นราชสีห์วารี', icon: '🦁', price: 0, comfort: 7, cat: 'basic', spr: 'st_lion', craft: 1, him: 1, glow: '#ffd23f' },
+  st_machanu:  { name: 'รูปปั้นมัจฉานุ', icon: '🐒', price: 0, comfort: 7, cat: 'basic', spr: 'st_machanu', craft: 1, him: 1, glow: '#9dff9a' },
+  st_swan:     { name: 'รูปปั้นเหมวาริน', icon: '🦢', price: 0, comfort: 7, cat: 'basic', spr: 'st_swan', craft: 1, him: 1, glow: '#ffe08a' },
+  st_anon:     { name: 'รูปปั้นปลาอานนท์', icon: '🐋', price: 0, comfort: 7, cat: 'basic', spr: 'st_anon', craft: 1, him: 1, glow: '#b9a2ff' },
   auc_arch:   { name: 'ซุ้มประตูทองคำราชันย์ 👑', icon: '👑', price: 0, comfort: 8, cat: 'garden', spr: 'xa_arch', craft: 1, auc: 1, glow: '#ffd23f' },
   auc_bonsai: { name: 'บอนไซคริสตัลซากุระ 👑', icon: '👑', price: 0, comfort: 7, cat: 'garden', spr: 'xa_bonsai', craft: 1, auc: 1, glow: '#ff8ad8' },
   auc_tank:   { name: 'ตู้ปลาทองคำแท้ 👑', icon: '👑', price: 0, comfort: 8, cat: 'fun', spr: 'xa_tank', craft: 1, auc: 1, glow: '#ffd23f' },
@@ -3367,7 +3323,7 @@ const ACHIEVEMENTS = [
   { id: 'off2', r: 2, c: 'office', stat: 'ontime', n: 10, title: 'ตรงต่อเวลา', desc: 'เข้างานตรงเวลา 10 วัน' },
   { id: 'off3', r: 3, c: 'office', stat: 'promo', n: 4, title: 'ผู้จัดการไฟแรง', desc: 'ได้เลื่อนตำแหน่ง 4 ครั้ง' },
   { id: 'far1', r: 1, stat: 'harvest', n: 15, title: 'มือใหม่หัดปลูก', desc: 'เก็บเกี่ยว 15 ครั้ง' },
-  { id: 'far2', r: 3, stat: 'plots', n: 6, title: 'เจ้าของไร่', desc: 'ขยายสวนที่ไร่ชานเมืองจนครบ 6 แปลง (สวนที่บ้านไม่นับ)' },
+  { id: 'far2', r: 3, stat: 'plots', n: 30, title: 'เจ้าของไร่', desc: 'ขุดแปลงดินในสวนที่บ้านครบ 30 ช่อง' },
   { id: 'far3', r: 3, stat: 'durian', n: 10, title: 'ราชาทุเรียน', desc: 'เก็บทุเรียน 10 ครั้ง' },
   { id: 'fis1', r: 1, c: null, stat: 'fish', n: 25, title: 'นักตกปลา', desc: 'ตกปลาได้ 25 ตัว' },
   { id: 'fis2', r: 4, c: null, stat: 'shark', n: 1, title: 'นักล่าฉลาม', desc: 'ตกฉลามได้' },
@@ -3390,6 +3346,8 @@ const ACHIEVEMENTS = [
   { id: 'gen4', r: 3, c: null, stat: 'degree', n: 1, title: 'บัณฑิต', desc: 'เรียนจบปริญญาตรี' },
   { id: 'fis4', r: 4, c: null, stat: 'fish', n: 300, title: 'เจ้าแห่งท้องน้ำ', desc: 'ตกปลาได้ 300 ตัว' },
   { id: 'fis6', r: 5, c: null, stat: 'shark', n: 10, title: 'ราชาฉลาม', desc: 'ตกฉลามได้ 10 ตัว' },
+  { id: 'him1', r: 5, c: null, stat: 'himma', n: 1, title: 'ผู้พบหิมพานต์', desc: 'ตกปลาหิมพานต์ได้ 1 ชนิด' },
+  { id: 'him6', r: 7, c: null, stat: 'himma', n: 6, title: 'ผู้พิชิตหิมพานต์', desc: 'ตกปลาหิมพานต์ได้ครบ 6 ชนิด' },
   { id: 'fis7', r: 3, c: null, stat: 'fishdex', n: 15, title: 'นักสะสมปลา', desc: 'ตกปลาได้ครบ 15 ชนิด' },
   { id: 'fis8', r: 4, c: null, stat: 'epicfish', n: 5, title: 'ตำนานริมน้ำ', desc: 'ตกปลาระดับมหากาพย์ขึ้นไปได้ 5 ตัว' },
   { id: 'fis9', r: 5, c: null, stat: 'goldenfish', n: 1, title: 'ผู้ครอบครองปลาทองคำ', desc: 'ตกปลาทองคำได้' },
@@ -3593,8 +3551,8 @@ TILES.splice(0, TILES.length, ...grid.map(r => r.join('')));   // tiles changed 
 module.exports = { ADMINROOM, TOXIC, blocked, HAUNT, PASS, CRIMES, JAIL, GHOST, RANCH, GYM, GYM_PASS, GYM_GRACE, GYM_FADE, PROJECTS, PROJ_PLACE, setTile, FESTS, ANGPAO, DUNGEON, RINGS, AUC_LOTS, FIREWORKS, TREATS, CRAFTS, MAT_DROPS, SHARD_GEMS, FAIR, LK, EV7, FIELD, FOOTBALL, PARK_ARCH, ZONES, zoneAt, TAROT, FORTUNE, BALLOONS, QUIZ, PLANT_INDOOR, POOL, PSHOP, TSHOP, TEMPLEQ, EGG, FORTUNES, RIDES, ENERGY_MUL, JOB_PAY_MUL,
   RUN, CLOCK, gameRate, DOCTOR, ICU, FISHING, OUTFITS, LUX_TITLES, PAY_TITLE,
   LOOKS, SHIRTS, NPC_LINES, FOLK, MONTH_DAYS, MONTHS, monthIdx, dateAt, YEAR0, UTIL, POLICE_TEST, POLICE, HAPPY,
-  W, H, TILES, UND, DIRT, AREAS, ROOMS, BUILDINGS, STATIONS, PROPS, TREES, LOTS, GARDEN, GATES, CSTORE, STOCKS, STOCK, YARD, YARDS, yardZone, GHQ_ROOMS, GHQ_YARDS, GHQ_MAX, SPAWN, NB_SPAWN, LAKE_EDGE, RADIUS, SOLID,
+  W, H, TILES, UND, DIRT, AREAS, ROOMS, BUILDINGS, STATIONS, PROPS, TREES, GATES, CSTORE, STOCKS, STOCK, YARD, YARDS, yardZone, GHQ_ROOMS, GHQ_YARDS, GHQ_MAX, SPAWN, NB_SPAWN, LAKE_EDGE, RADIUS, SOLID,
   areaAt, roomAt, blocked, get DAY_MS() { return clkAt(Date.now())[0].ms; }, get TIME_OFF() { const [, x] = clkAt(Date.now()); return x - Date.now(); }, clockSwitchAt, setClockSwitch, CLK, hourAt, minsTo, dayAt, HOURS, isOpen, SHIFT,
-  RARITY, FISH_RARITY, FOLK_LV, FOLK_LVN, FOLK_REWARD, FISH_COL, CASINO, ARCADE, BAR, XMAS_END, RODS, ROD_ORDER, PETS, DOGQ, JOBGAMES, THIEFQ, COOK, FRAMES, waterPool, ITEMS, CATEGORIES, CROPS, RECIPES, FISH, BIG_FISH, CAREERS, LICENSES, DRIVING_TEST, JOB_COOLDOWN_MIN, OFFICE_TITLES, OFFICE_WAGE, RIDER, EVENTS,
+  RARITY, FISH_RARITY, RAREFISH, FOLK_LV, FOLK_LVN, FOLK_REWARD, FISH_COL, CASINO, ARCADE, BAR, XMAS_END, RODS, ROD_ORDER, PETS, DOGQ, JOBGAMES, THIEFQ, COOK, FRAMES, waterPool, ITEMS, CATEGORIES, CROPS, RECIPES, FISH, BIG_FISH, CAREERS, LICENSES, DRIVING_TEST, JOB_COOLDOWN_MIN, OFFICE_TITLES, OFFICE_WAGE, RIDER, EVENTS,
   VEHICLES, TOOLS, TOOL_PRICES, HOUSE_PRICES, HOUSE_RENT, HOME_TIERS, HOME_STYLES, HOME_LV, HOME_FLOORS, HOME_WALLS, FURNITURE, HOUSE_FLOORS, FLOOR_PRICE, HROOM, HOUSE_LV_SIZE, houseRect, floorRoom, BANK, DISEASES, TREATMENTS, NPC_NAMES, ACHIEVEMENTS,
 };
