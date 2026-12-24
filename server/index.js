@@ -9602,7 +9602,7 @@ function godAct(a, m) {
       on: !!x.ws, mod: SF.isMod(x, mods) || mayorMod(x) ? 1 : 0, last: x.ws ? 0 : x.lastOff || 0, created: x.created || 0, days: x.loginDays || 0, lastDay: x.lastLogin || '', gmail: x.gmail ? 1 : 0, house: x.house >= 0 ? x.house + 1 : 0, doc: docFlag(x), en: enSum(x), sus: susSum(x), alts: altsOf(x), ban: x.ban && (!x.ban.until || x.ban.until > now()) ? x.ban : null })) });
   }
   if (m.op === 'poss') {                    // 👻 follow a player (rules: possess.js)
-    const x = accounts.get(String(m.login || '').toLowerCase()); if (!POSS.mayWatch(a, x, isAdmin)) return toast(a, 'สิงคนนี้ไม่ได้', '👻', false);
+    const x = m.id ? playerById(m.id) : accounts.get(String(m.login || '').toLowerCase()); if (!POSS.mayWatch(a, x, isAdmin)) return toast(a, 'สิงคนนี้ไม่ได้', '👻', false);
     if (!x.ws) return toast(a, `${x.name} ไม่ได้ออนไลน์อยู่`, '👻', false);
     POSS.start(possSt, a.login, a.name, x, possBook, now()); gdirty(); a.possTab = 'act'; return possSend(a);
   }
