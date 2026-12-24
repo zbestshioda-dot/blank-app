@@ -7727,3 +7727,25 @@ html body.nlt:not(.farm) #hud #topRight #mClock#mClock{position:relative!importa
 .fmN{margin:0 14px 16px}html body #panel#panel#panel#panel .fk .fmN input{box-sizing:border-box;width:100%;height:50px;margin:0;padding:0 15px;border:0;border-radius:15px;background:#fffdf7;box-shadow:inset 0 0 0 2px #b98a3e;color:var(--ink);font-size:17px}
 html body #panel#panel#panel#panel .fk.fm .fkBt{margin:0 14px}
 /* end of the family block */
+/* 📖 Under the login box: what the game is (one scroll down; #login is the scroller, so the box itself does not move) */
+html body #login{overflow-x:hidden}
+html body #login #lgMore{position:absolute;top:100%;left:0;right:0;z-index:61;background:#fff6e2;color:#3a2a1e;font:400 16px/1.75 Kodchasan,sans-serif;text-align:left;border-top:4px solid #8a5a2e}
+html body #login:is(:has(#createBox:not(.hidden)),:has(#loginForm.hidden)) #lgMore{display:none}
+html body #login #lgMore .lmIn{max-width:760px;margin:0 auto;padding:26px 20px calc(34px + env(safe-area-inset-bottom))}
+html body #login #lgMore h2{margin:30px 0 6px;font:600 25px/1.4 Kodchasan,sans-serif;color:#7a3c10}html body #login #lgMore h2:first-child{margin-top:0}
+html body #login #lgMore h3{margin:16px 0 0;font:600 17px/1.5 Kodchasan,sans-serif;color:#3a2a1e}
+html body #login #lgMore p{margin:6px 0 0;max-width:38em}
+html body #login #lgMore ol{margin:10px 0 0;padding-left:26px}html body #login #lgMore li{padding:4px 0 4px 4px}
+html body #login #lgMore a{color:#8a3a08;text-underline-offset:3px}
+html body #login #lgMore .lmCards{display:grid;grid-template-columns:1fr 1fr;gap:16px 14px;margin-top:18px}
+html body #login #lgMore .lmCards a{display:block;text-decoration:none;color:#3a2a1e;font-size:14.5px;line-height:1.5}
+html body #login #lgMore .lmCards img{display:block;width:100%;height:auto;border-radius:12px;margin-bottom:6px}
+html body #login #lgMore .lmCards b{display:block;font-size:17px;font-weight:600;color:#8a3a08}html body #login #lgMore .lmCards a:active{transform:translateY(2px)}
+html body #login #lgMore .lmEnd{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+html body #login #lgMore .lmEnd a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;background:#ffe9bf;color:#5a2c08;font-weight:600;text-decoration:none}
+html body #login #lgMore .lmEnd #lgUp{background:#f7a13d;color:#4a1c04}
+html body #login #lgMore #lgDown{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;height:26px;padding:0 14px;border-radius:12px 12px 0 0;background:#fff6e2;color:#7a3c10;font:600 13px/1 Kodchasan,sans-serif;text-decoration:none;white-space:nowrap;margin-bottom:4px}
+html body #login #lgMore #lgDown::before{content:'';position:absolute;inset:-14px -20px 0}
+html body #login #lgMore #lgDown::after{content:'';width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+/* low screens: only the arrow, clear of the small print */
+@media(max-height:600px){html body #login #lgMore #lgDown{left:auto;right:6px;transform:none;padding:0 13px}html body #login #lgMore #lgDown span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
