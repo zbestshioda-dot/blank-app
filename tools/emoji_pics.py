@@ -1,0 +1,106 @@
+#!/usr/bin/env python3
+"""🖼️ Every emoji the game writes becomes one of the game's own pictures (user 25 Dec: "no emoji").
+   python3 tools/emoji_pics.py          adds the pictures of MAP (+ items, pets and fish by their emoji) below the 240 drawn icons of
+                                        assets/icons.webp and writes their places in assets/icons.json. Then bump the ?v= of both (game.js, maptiles.js, style.css).
+   python3 tools/emoji_pics.py --left   which emoji have no picture yet, most used first (exit 1 when one is used 3 times or more)
+   A new emoji = one entry here: a picture under public/assets/ · pet:<id> · emo:<n> zic:<n> hnt:<n> (cells of those sheets) · ic:<emoji> (an icon we have) · sft:<name> (a thing of the work shifts, shift.json)
+   · ic:<emoji>#rrggbb (in another colour) · no:<emoji> (with a red bar across)."""
+import collections, glob, json, os, re, subprocess, sys
+from PIL import Image, ImageDraw
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); A = ROOT + '/public/assets/'; BASE = 240; C = 64
+MAP = {
+ '👻': 'pet:ghostcat', '🥚': 'kit/i_egg', '💞': 'phapp2/town', '💍': 'bld/ring_diamond', '🎟': 'nlt/act/ticket', '🎫': 'nlt/act/ticket', '🐺': 'pet:husky', '🕯': 'hnt:7', '✉': 'hud/mail', '🕵': 'folk/det_h',
+ '🛒': 'nlt/act/cart', '🌿': 'sft:mint', '🗄': 'bld/f_filing_grey', '👶': 'baby:0', '🏃': 'nlt/act/run', '🗂': 'nlt/act/clipboard', '🖼': 'bld/i_painting', '🎮': 'nlt/act/joystick', '🧟': 'zic:1', '🧩': 'phapp2/spare',
+ '💘': 'phapp2/couple', '😅': 'emo:16', '⏱': 'ic:⏰', '🗳': 'phapp/vote', '🔧': 'nlt/act/tools', '👀': 'hud/eye', '👁': 'hud/eye', '🧱': 'nlt/act/hammer', '⛲': 'nlt/act/fountain', '✏': 'ic:📝', '✍': 'ic:📝', '🔇': 'no:🔊',
+ '⛏': 'tools/pick1', '📄': 'kit/i_note', '🥛': 'bld/i_milk', '💌': 'kit/i_mail', '🌕': 'hud/moon', '🐉': 'pet:dragon', '🐲': 'pet:dragon', '📢': 'nlt/act/horn', '📣': 'nlt/act/horn', '📯': 'nlt/act/horn', '🪵': 'bld/firewood', '✋': 'hud/hand',
+ '💕': 'phapp2/town', '☂': 'it/umbrella', '🧪': 'it/med_flu', '🌌': 'ic:🌃', '🧿': 'tools/shaman1', '📬': 'nlt/act/mailbox', '📭': 'nlt/act/mailbox', '📫': 'nlt/act/mailbox', '📮': 'bld/postbox', '👵': 'folk/nuan_h', '👴': 'folk/choei_h', '🧓': 'folk/phon_h',
+ '🤫': 'emo:5', '🌑': 'ic:⚫', '🌸': 'nlt/act/lotus', '🌼': 'bld/l_daisy', '🌷': 'bld/o_tulips', '🌹': 'bld/o_roses', '💐': 'bld/x_bouquets', '🌻': 'bld/cr_sunflower_4', '🌺': 'nlt/act/lotus', '🥀': 'bld/o_roses', '🕊': 'phapp/god', '🪽': 'phapp/god', '🪞': 'bld/f_mirror',
+ '📰': 'bld/i_news', '💗': 'ic:❤️#f58ab5', '💓': 'ic:❤️#f58ab5', '💚': 'ic:❤️#5bbf58', '💛': 'ic:❤️#f5c842', '💙': 'ic:❤️#5a9be8', '💜': 'ic:❤️#a46ae0', '🤍': 'ic:❤️#e9e6e2', '🖤': 'ic:❤️#4a4550', '❤‍🩹': 'ic:❤️', '🧘': 'nlt/act/yoga', '🔱': 'tools/brahmin1',
+ '🚩': 'bld/gg24', '🏳': 'bld/gg24', '🏁': 'nlt/act/gang', '🐣': 'pet:chick', '🐤': 'pet:chick', '🐥': 'pet:chick', '💦': 'ic:💧', '🚔': 'bld/v_police_front', '🚓': 'bld/v_police_front', '👛': 'phapp2/money', '💺': 'nlt/act/chair', '🧽': 'bld/x_bucket', '🧊': 'sft:ice',
+ '🧶': 'hnt:4', '🧵': 'hnt:4', '📔': 'kit/i_book', '📒': 'kit/i_book', '📕': 'hud/book', '📖': 'nlt/act/book', '🦹': 'folk/hooded_h', '🪟': 'bld/f_window', '🎬': 'phapp/ads', '🎞': 'phapp/ads', '🕰': 'bld/mh_clock', '⚖': 'nlt/act/hall', '👩‍🏫': 'folk/deansomsri_h',
+ '🚿': 'bld/f_shower', '🩸': 'ic:💧#d63a3a', '😳': 'emo:5', '🎱': 'bld/gi05', '📇': 'phapp2/friends', '🔦': 'ic:💡', '🍋': 'sft:lemon', '🍂': 'bld/l_leaves', '🍁': 'bld/l_leaves', '⚽': 'bld/i_ball', '🥴': 'emo:9', '🎽': 'nlt/act/shirt', '🧒': 'folk/khaohom_h', '👦': 'folk/khaohom_h', '👧': 'folk/mprang_h',
+ '🎭': 'hnt:6', '🔩': 'nlt/act/tools', '🪛': 'nlt/act/tools', '👣': 'nlt/act/walk', '👢': 'nlt/act/walk', '🚶': 'nlt/act/walk', '🎆': 'nb/firework', '🎇': 'nb/firework', '😇': 'emo:19', '🪱': 'it/fcbait', '📵': 'no:📱', '📨': 'hud/mail', '📧': 'hud/mail', '🐚': 'fish:nautilus', '🍊': 'bld/x_fruit',
+ '🍷': 'sft:stem#b3253c', '🍾': 'sft:soda', '🍺': 'sft:mug#eba92e', '🥃': 'sft:tall#cc7d2a', '🥂': 'sft:stem#f0d27a', '🔀': 'nlt/act/rot', '🔁': 'nlt/act/rot', '🧠': 'zic:5', '👨‍🍳': 'folk/mee_h', '🧑‍🍳': 'folk/mee_h', '🎪': 'nlt/act/carousel', '😵': 'emo:9', '😏': 'emo:17', '🌀': 'fish:whirlfish',
+ '😋': 'emo:2', '📡': 'bld/x_radio', '📻': 'bld/x_radio', '🎸': 'bld/f_guitar', '💇': 'nlt/act/barber', '🧤': 'nlt/act/grab', '🖥': 'bld/f_laptop_desk', '💻': 'bld/i_laptop', '🍄': 'kit/i_mushroom', '🍃': 'bld/hb_leaves', '📺': 'bld/f_tv', '🚰': 'bld/faucet', '🙅': 'no:🙋', '💨': 'ic:☁️', '🕗': 'ic:⏰',
+ '🛁': 'bld/f_bath', '🖐': 'hud/hand', '🤚': 'hud/hand', '🎩': 'bld/x_hats', '🧢': 'bld/x_hats2', '👒': 'bld/x_hats', '⛅': 'ic:☁️', '🧍': 'folk/om_n', '🤸': 'nlt/act/yoga', '🧼': 'bld/c_soap', '💠': 'kit/i_gem', '🧥': 'bld/f_clothes_rack', '🗃': 'bld/f_drawer', '🚽': 'bld/f_toilet',
+ '⚔': 'phapp/gang', '🎀': 'nlt/act/gift', '😩': 'emo:6', '🥺': 'emo:6', '🥲': 'emo:6', '🥹': 'emo:6', '😣': 'emo:6', '😖': 'emo:9', '🍀': 'kit/i_clover', '🍨': 'it/icecream', '🍦': 'it/icecream', '🥢': 'nlt/act/noodle', '⛓': 'bld/x_cuffs', '📐': 'nlt/act/tools', '📏': 'nlt/act/tools', '🔋': 'kit/i_bolt', '🔌': 'kit/i_bolt',
+ '😜': 'emo:2', '🙈': 'emo:5', '☺': 'emo:5', '🧮': 'nlt/act/register', '✂': 'kit/i_scissors', '🫰': 'emo:22', '🦺': 'nlt/act/vest', '🍵': 'bld/i_teapot', '🫖': 'bld/i_teapot', '🍭': 'it/cottoncandy', '🍬': 'it/cottoncandy', '🍫': 'it/choco', '🌉': 'bld/gg21', '🛷': 'bld/cart', '🏺': 'bld/i_vase', '🖍': 'nlt/act/palette',
+ '🖌': 'nlt/act/palette', '🎨': 'nlt/act/palette', '🪨': 'bld/rock', '🛞': 'bld/gr_tires', '🟣': 'ic:🔴#9a5be0', '🟠': 'ic:🔴#f08a2c', '🟤': 'ic:🔴#8a5a36', '🔗': 'bld/x_cuffs', '🎅': 'nlt/act/xmas', '👉': 'nlt/act/tap', '👆': 'nlt/act/tap', '🫵': 'nlt/act/tap', '🫴': 'nlt/act/grab', '💣': 'ic:⚫', '⛶': 'phapp2/landscape', '🖱': 'nlt/act/tap',
+ '🍼': 'family/bottle', '📑': 'nlt/act/clipboard', '📁': 'nlt/act/clipboard', '📎': 'kit/d25', '🖇': 'kit/i_scissors', '🏟': 'nlt/act/stadium', '🚴': 'nlt/act/bike', '🖨': 'bld/x_pos', '📹': 'ic:📷', '👫': 'phapp/couple', '👪': 'phapp/town', '👨‍👩‍👧': 'phapp/town', '😘': 'emo:4', '🤩': 'emo:13', '🤗': 'emo:20', '🤭': 'emo:5', '🤓': 'emo:15',
+ '🚏': 'bld/busstop', '🚘': 'nlt/act/car', '🚐': 'nlt/act/car', '👩': 'folk/fon_h', '🧔': 'folk/juk_h', '🧕': 'folk/sri_h', '👱': 'folk/joe_h', '🥒': 'fish:seacuke', '🥥': 'bld/d_coconut', '🌽': 'bld/ic_corn', '🌶': 'bld/ic_chili', '🍈': 'bld/ic_durian', '🎃': 'bld/cr_pumpkin_4', '🍅': 'bld/cr_tomato_4', '🍓': 'bld/cr_strawberry_4', '🍉': 'bld/cr_watermelon_4',
+ '🧴': 'bld/c_toiletry', '🚚': 'bld/v_booth', '🛻': 'nlt/act/car', '🛺': 'bld/v_taxi_side', '🥊': 'ic:👊', '🥞': 'it/kanomkrok', '🎏': 'fish:koi', '⛄': 'pet:snowpup', '🌵': 'bld/f_cactus', '🫁': 'zic:0', '🧣': 'bld/x_fabric', '🔬': 'ic:🔍', '🔭': 'ic:🔍', '🛢': 'bld/tx_barrel', '🔢': 'nlt/act/register', '🗣': 'nlt/act/talk', '😈': 'emo:11',
+ '😲': 'emo:8', '😮': 'emo:8', '😬': 'emo:16', '🤯': 'emo:8', '🫣': 'emo:5', '🥱': 'emo:12', '🥶': 'emo:16', '🤕': 'emo:6', '🧐': 'emo:14', '🤷': 'emo:14', '🕸': 'bld/mon_spider', '🕷': 'bld/mon_spider', '👷': 'folk/piak_h', '🧑‍💼': 'folk/kengoff_h', '👩‍💼': 'folk/napa_h', '🤵': 'folk/kengoff_h', '👔': 'nlt/act/shirt', '🏞': 'nlt/act/village', '🎾': 'nlt/act/basketball',
+ '👩‍⚕': 'folk/prae_h', '👨‍⚕': 'folk/prae_h', '⚕': 'bld/x_firstaid', '🪤': 'bld/crate', '💅': 'nlt/act/palette', '💄': 'nlt/act/palette', '🎧': 'bld/gi33', '🌐': 'bld/x_globe', '🌍': 'bld/x_globe', '🍌': 'bld/x_fruit', '🍎': 'kit/i_apple', '🍍': 'bld/x_fruit', '🍇': 'bld/x_fruit', '🍑': 'bld/x_fruit', '🍆': 'bld/x_fruit', '🥦': 'ic:🥬',
+ '🧻': 'bld/c_napkin', '🏰': 'nlt/act/city', '🏯': 'nlt/act/temple', '🍤': 'it/grilled_fish', '🪶': 'phapp/god', '🦠': 'zic:0', '☣': 'zic:0', '🫧': 'ic:💧', '🧙': 'folk/shaman_h', '⛱': 'bld/parasol', '🏖': 'bld/deckchair', '🛝': 'bld/o_slide', '🎹': 'bld/x_piano', '🎻': 'bld/f_guitar', '🧖': 'bld/f_bath', '♨': 'bld/f_bath', '🥖': 'bld/i_bread',
+ '💹': 'phapp2/stock', '💱': 'phapp2/money', '🏧': 'bld/x_atm', '🚦': 'bld/trafficlight', '🛑': 'no:🔴', '🛟': 'bld/s_buoy', '🪬': 'it/amulet', '🪝': 'nlt/act/rod_idle', '🪖': 'bld/x_helmets', '👂': 'nlt/act/talk', '👚': 'nlt/act/shirt', '👘': 'nlt/act/shirt', '💢': 'emo:10', '🙇': 'emo:19', '🪄': 'nlt/act/sparkle', '🥨': 'bld/i_bread', '🪥': 'bld/c_mop', '🧹': 'nlt/act/broom', '☕': 'nlt/act/coffee', '🧃': 'it/thaitea', '🍹': 'nlt/act/cocktail',
+ '🧑‍🎓': 'folk/tonkla_h', '👸': 'folk/chantra_h', '👲': 'folk/oh_h', '💂': 'folk/daengcop_h', '🤠': 'folk/thung_h', '🥟': 'it/meatball', '🥓': 'it/steak', '🍖': 'it/steak', '🥩': 'it/steak', '🥪': 'bld/i_bread', '🧂': 'it/med_ors', '🚀': 'nb/firework', '🐿': 'pet:squirrel', '🚜': 'bld/x_barrow', '🫘': 'kit/i_seeds', '🎐': 'cem/skylamp', '🗼': 'nlt/act/city',
+ '⛩': 'nlt/act/temple', '☸': 'nlt/act/temple', '⚗': 'it/med_flu', '📟': 'bld/x_radio', '🖋': 'ic:📝', '🧦': 'bld/x_fabric', '💯': 'ic:⭐', '🚻': 'bld/f_toilet', '🥅': 'nlt/act/stadium', '🤳': 'ic:📱', '🩻': 'bld/x_xray', '🌫': 'ic:☁️', '⌚': 'ic:⏰', '🫂': 'phapp/couple', '⚓': 'bld/s_boat', '🌡': 'it/med_fever', '💆': 'nlt/act/yoga', '🛌': 'nlt/act/bed',
+ '🫀': 'kit/i_heart', '🪚': 'nlt/act/tools', '🥄': 'nlt/act/plate', '🍴': 'nlt/act/plate', '🫙': 'bld/d_jar', '⚰': 'bld/hf_coffin', '🏔': 'bld/s_rocks', '🗿': 'bld/st_lion', '🌇': 'nlt/act/city', '👠': 'bld/x_shoes', '🩴': 'bld/x_shoes', '💑': 'phapp/couple', '👎': 'no:👍', '🟩': 'ic:🟢', '🟦': 'ic:🔴#5a9be8', '🟥': 'ic:🔴', '⬛': 'ic:⚫', '⬜': 'ic:⚪', '🔷': 'kit/i_gem',
+ '🐴': 'bld/st_horse', '🐎': 'bld/st_horse', '🐒': 'bld/st_machanu', '🐘': 'bld/st_elephant', '🦢': 'bld/d_swan', '🦀': 'fish:crab', '🐍': 'fish:serpent', '🦑': 'fish:squid', '🐙': 'fish:octopus', '🦐': 'fish:shrimp', '🐋': 'fish:moonwhale', '🪼': 'fish:jellyfish', '🦞': 'fish:lobster', '🦇': 'bld/mon_bat', '🐀': 'bld/mon_rat', '🐂': 'pet:buffalo', '🛸': 'pet:ufo', '🤖': 'pet:mechacat',
+ '🐼': 'pet:panda', '🦊': 'pet:fox', '🦉': 'pet:snowowl', '🦌': 'pet:fawn', '🐰': 'pet:rabbit', '🐦': 'pet:parrot', '🧚': 'cem/n_firefly', '🎂': 'it/bk_bday', '📿': 'tools/thug1', '🔪': 'nlt/act/knife', '🌎': 'bld/x_globe', '🧞': 'pet:golem', '🧜': 'fish:seaemperor', '🎳': 'bld/ad_claw', '🦴': 'bld/tx_bones', '🥧': 'it/bk_cheese', '🏴‍☠': 'phapp2/gang', '👾': 'pet:alienblob',
+ '⛵': 'bld/s_sail', '🐛': 'phapp2/bug', '🔤': 'nlt/act/talk', '🛣': 'nlt/act/map', '🔘': 'ic:⚪', '🕛': 'ic:⏰', '🕑': 'ic:⏰', '🪓': 'kit/i_axe', '🎛': 'hud/settings', '🤬': 'emo:11', '👨‍🏫': 'folk/prasert_h', '🧑‍⚕': 'folk/prae_h', '🤐': 'emo:14', '🔻': 'ic:📉', '🔺': 'ic:📈',
+}
+EM = re.compile('(?:[\U0001F1E6-\U0001FAFF\u2600-\u27BF\u2B00-\u2BFF\u23E9-\u23FF\u231A\u231B]\ufe0f?[\U0001F3FB-\U0001F3FF]?(?:\u200d[\U0001F1E6-\U0001FAFF\u2600-\u27BF]\ufe0f?)*)')
+SIGNS = set('✓✕✗✔✖★☆✦✧➜➤☐☑❯❮♀♂♪♫⚀⚁⚂⚃⚄⚅♠♦♣♥♟⚥⚛☰⚠⏸⏹⏭⏵▶➡')   # letters of the font, not pictures
+bare = lambda e: e.replace('\ufe0f', '')
+
+def hud_words():   # the emoji public/noemoji.js already turns into HUD pictures
+    s = open(ROOT + '/public/noemoji.js').read(); return set(re.findall(r"'([^']{1,4})': '[\w/]+'", s[s.index('const ICO'):s.index('const IRE')]))
+
+def left(have):
+    c = collections.Counter()
+    for f in glob.glob(ROOT + '/public/*.js') + [f for f in glob.glob(ROOT + '/server/*.js') if '.test.' not in f]:
+        if re.search(r'/(lang\w*|news|godview|possess|noemoji)\.js', f): continue
+        for l in open(f):
+            for e in EM.findall(re.sub(r'(^|\s)//.*', '', l)):
+                e = bare(e)
+                if e not in have and e[0] not in SIGNS and not re.search('[\U0001F1E6-\U0001F1FF\U0001F3FB-\U0001F3FF]', e): c[e] += 1
+    return c
+
+def main():
+    J = json.load(open(A + 'icons.json')); old = {bare(k): v for k, v in J['map'].items() if v < BASE}
+    if '--left' in sys.argv:
+        c = left({bare(k) for k in J['map']} | {bare(k) for k in hud_words()}); print(len(c), 'without a picture:', ' '.join(f'{k}{n}' for k, n in c.most_common())); sys.exit(any(n > 2 for n in c.values()))
+    own = json.loads(subprocess.check_output(['node', '-e', "const D=require('./server/data'),o={};for(const[k,p]of Object.entries(D.PETS))o[p.icon]??='pet:'+k;for(const i of Object.values(D.ITEMS))if(i.img)o[i.icon]??=i.img;else if(i.spr)o[i.icon]??=i.spr.replace(/^fish_/,'fish:');console.log(JSON.stringify(o))"], cwd=ROOT))
+    want = {bare(k): v for k, v in own.items() if k}; want.update({bare(k): v for k, v in MAP.items()})
+    im = Image.open(ROOT + '/tools/sheets/icons_base.webp').convert('RGBA')   # the 240 drawn ones, as drawn
+    pets = Image.open(A + 'pets.webp').convert('RGBA'); pj = json.load(open(A + 'pets.json'))['pets']; sj = {**json.load(open(A + 'shift/shift.json')), 'mug': ['bartender', 708, 0, 190, 232]}
+    cell = lambda i, s=im: s.crop((i % 16 * C, i // 16 * C, i % 16 * C + C, i // 16 * C + C))
+    strip = {k: (Image.open(A + f).convert('RGBA'), s, w) for k, f, s, w in (('emo', 'emotes.webp', 96, 6), ('zic', 'zicons.webp', 96, 9), ('hnt', 'haunt_items.webp', 64, 9))}
+    def pic(s):
+        k, _, v = s.partition(':')
+        if k == 'pet': return pets.crop((0, pj[v]['row'] * C, C, pj[v]['row'] * C + C))
+        if k == 'baby': t = Image.open(A + 'family/baby.webp').convert('RGBA'); return t.crop((0, 0, t.width // 3, t.height // 4))
+        if k == 'fish': return Image.open(f'{A}fish/{v}.webp').convert('RGBA')
+        if k in strip: t, z, w = strip[k]; i = int(v); return t.crop((i % w * z + 1, i // w * z + 1, i % w * z + z - 1, i // w * z + z - 1))
+        if k == 'no':
+            b = cell(old[bare(v)]) if bare(v) in old else pic(want[bare(v)]); d = ImageDraw.Draw(b); d.line((10, 54, 54, 10), fill=(74, 16, 20, 255), width=11); d.line((11, 53, 53, 11), fill=(224, 52, 52, 255), width=6); return b
+        if k in ('ic', 'sft'):
+            e, _, c = v.partition('#')
+            if k == 'sft': n, x, y, w, h = sj[e]; b = Image.open(f'{A}shift/{n}.webp').convert('RGBA').crop((x, y, x + w, y + h))
+            else: b = cell(old[bare(e)])
+            if c:   # the same shape in another colour: its light and dark kept
+                r = [int(c[i:i + 2], 16) for i in (0, 2, 4)]; px = b.load()
+                for y in range(b.height):
+                    for x in range(b.width):
+                        p = px[x, y]; hi, lo = max(p[:3]), min(p[:3])
+                        if p[3] and hi - lo > (60 if k == 'ic' else 24): t = hi / 235; w = lo / 255 * (.55 if k == 'ic' else .25); px[x, y] = tuple(min(255, int(q * t * (1 - w) + 255 * w)) for q in r) + (p[3],)
+            return b
+        return Image.open(f'{A}{s}.webp').convert('RGBA')
+    seen, out, bad = {}, dict(J['map']), []
+    out = {k: v for k, v in out.items() if v < BASE}; cells = []
+    for e, s in want.items():
+        if e in old and e not in MAP or e[0] in SIGNS: continue
+        if s.startswith('ic:') and '#' not in s and bare(s[3:]) in old: out[e] = old[bare(s[3:])]; continue
+        if s not in seen:
+            try: p = pic(s)
+            except (FileNotFoundError, KeyError) as x: bad.append(f'{e} {s} {x}'); continue
+            bb = p.getchannel('A').point(lambda a: 255 * (a > 24)).getbbox(); p = p.crop(bb); k = (C - 4) / max(p.size); p = p.resize((max(1, round(p.width * k)), max(1, round(p.height * k))), Image.LANCZOS)
+            q = Image.new('RGBA', (C, C)); q.paste(p, ((C - p.width) // 2, (C - p.height) // 2)); seen[s] = BASE + len(cells); cells.append(q)
+        out[e] = seen[s]
+    rows = -(-(BASE + len(cells)) // 16); big = Image.new('RGBA', (16 * C, rows * C)); big.paste(im, (0, 0))
+    for i, q in enumerate(cells): i += BASE; big.paste(q, (i % 16 * C, i // 16 * C))
+    big.save(A + 'icons.webp', quality=74, alpha_quality=80, method=6); J.update(rows=rows, map=out); json.dump(J, open(A + 'icons.json', 'w'), ensure_ascii=False)
+    print(len(cells), 'pictures for', len(out) - len(old), 'emoji,', rows, 'rows,', os.path.getsize(A + 'icons.webp') // 1024, 'KB'); [print('!!', b) for b in bad]
+
+if __name__ == '__main__': main()
