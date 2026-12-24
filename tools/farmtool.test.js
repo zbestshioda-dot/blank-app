@@ -23,5 +23,7 @@ for (const [t, V] of Object.entries(G2.TG)) for (const v of ['side', 'front', 'b
   if (t === 'hoe' && k !== 'rest') { const w = V[v].im === 'hoe_left' ? [-Math.cos(q.r), -Math.sin(q.r)] : [-Math.sin(q.r), Math.cos(q.r)], dx = q.b[0] - q.a[0], dy = q.b[1] - q.a[1]; assert(Math.abs(dx * w[1] - dy * w[0]) < 5, `${v} ${k}: the second fist is off the handle`); } }
 const hs = G2.TG.hoe.side.hit, tip = 63 - (hs.a[0] - hs.g[0] * G2.TG.hoe.k); assert(tip > 40 && tip < 75, 'the blade reaches the cell in front');
 for (const [k, tool] of [[0, 'hoe'], [1, 'can']]) for (const dir of ['left', 'up', 'down']) { const ids = new Set(); c.FTOOL.set(1, [k, T, {}]); const t0 = T; for (; T < t0 + 1000; T += 4) { const p = G2.tgPose({ ...me, id: 1 }, dir); assert(p, 'held all the time'); ids.add(p.id); } assert(ids.size <= 8, `${tool} ${dir}: ${ids.size} pictures`); }
+const sheets = JSON.parse(fs.readFileSync(path.join(__dirname, '../public/assets/pchar/index.json'), 'utf8')).at, noUp = [...new Set(Object.keys(sheets).filter(k => k.endsWith(':down0')).map(k => k.split(':')[0]))].filter(o => ['down0', 'up0', 'left0', 'left1', 'left2'].some(f => !sheets[`${o}:r${f}`]));
+assert.strictEqual(noUp.join(), '', 'outfits without the raised-arm rows cannot hold the farm tools');
 c.FTOOL.clear(); c.heldTool = null; assert.strictEqual(G2.tgPose({ ...me, id: 1 }, 'left'), null); c.heldTool = 'hoe'; assert.strictEqual(G2.tgPose({ ...me, id: 2 }, 'left'), null, 'nobody else holds my hoe');
 console.log('ok farm tools');
