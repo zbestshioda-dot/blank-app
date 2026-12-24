@@ -23101,5 +23101,19 @@ Object.assign(window.LT_EN, { "ตั้งฐานตรงนี้": "Build 
 "ซื้อที่ขาด {} LC": "Buy what's missing, {0} LC",
 "ยังขาด{}": "Still need {0}",
 "ลงมือทำ ใช้พลัง {}": "Start cooking, {0} energy",
-"ขายได้ราว {} LC · ค่าฝีมือเชฟ {} LC": "Sells for about {0} LC · chef's pay {1} LC"
+"ขายได้ราว {} LC · ค่าฝีมือเชฟ {} LC": "Sells for about {0} LC · chef's pay {1} LC",
+"ข้อมูลผู้เล่น": "Player info",
+"ข้อมูล": "Info",
+"พาไปร้านช่างเปี๊ยก": "Take me to Piak's workshop",
+"อุปกรณ์ทั้งหมด": "All tools",
+"ยังไม่มีอาชีพ แตะอาชีพที่สนใจเพื่อดูว่าทำอะไร แล้วกดเดินไปสมัคร": "No job yet. Tap a job to see what it does, then walk there to apply",
+"กลับไปทำต่อได้ เลเวลยังอยู่": "You can go back, your level is kept",
+"กำลังอัปเป็น +{} ที่ร้าน": "Being upgraded to +{0} at the workshop",
+"ชิ้นแรก {}": "First one {0}",
+"ขั้นต่อไป +{} ราคา {}": "Next step +{0}, price {1}",
+"กำลังอัปเป็น +{}": "Upgrading to +{0}",
+"ขั้น {} จาก {}": "Step {0} of {1}",
+"อุปกรณ์ประจำอาชีพ{}": "Your job's tool{0}",
+"มีแล้ว {} จาก {} ชิ้น": "You have {0} of {1}",
+"{} อาชีพ": "{0} jobs"
 });

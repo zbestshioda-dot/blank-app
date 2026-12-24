@@ -51,45 +51,41 @@ function profPage(p) {
   return `${pcBack({ fn: 'showEd' })}<h2>🌅 ฉากโชว์</h2><div class="pcEd"><div class="shTop">${showCv(shCv, 640, 254)}<div class="tabs shTabs">${tabs}</div></div>
     <div>${grid ? `<div class="sub">แตะเพื่อเลือก · อันที่มีกรอบทองคืออันที่โชว์อยู่</div><div class="shGrid">${grid.join('')}</div>` : `<div class="sub">เลือกโชว์ได้ 3 เหรียญ · โชว์อยู่ ${sh.ach.length}</div><div class="list">${achs || '<div class="sub">ยังไม่มีเหรียญ ลองทำความสำเร็จดูนะ</div>'}</div>`}</div></div>`;
   }
-  const tab = p.ptab === 'gear' || p.ptab === 'jobs' ? p.ptab : '', T = (k, l) => B(l, pcGo({ ptab: k }), tab === k ? 'primary' : '');
-  const head = `<h2>🪪 ข้อมูลผู้เล่น</h2><div class="tabs pTabs">${T('', '🪪 ข้อมูล')}${T('gear', '🛠️ อุปกรณ์')}${T('jobs', '💼 อาชีพ')}</div>`;
-  if (tab === 'jobs') return head + pcJobs(p);
-  if (tab === 'gear') return head + pcGear();
+  const tab = p.ptab === 'gear' || p.ptab === 'jobs' ? p.ptab : '';
+  const head = `<h2>ข้อมูลผู้เล่น</h2><div class="fk pf">${fkTabBar([['', 'ข้อมูล'], ['gear', 'อุปกรณ์'], ['jobs', 'อาชีพ']].map(([k, l]) => [k, '', l, pcGo({ ptab: k })]), tab)}`;
+  if (tab === 'jobs') return `${head}${pcJobs()}</div>`;
+  if (tab === 'gear') return `${head}${pcGear()}</div>`;
   const top3 = (sh.ach.length ? sh.ach.map(id => myAch.find(a => a.id === id)).filter(Boolean) : myAch).slice(0, 3), src = myPic || facePng(), st = avSt(myPic, me.name, myAvp), ph = me.pph || [];
   const dp = dreamPath(me.lifeGoal), dpc = !dp ? '' : dp.next ? Math.min(99, Math.floor(dp.value / dp.next.n * 100)) + '%' : '✓';
   return `${head}<div class="pcG">${pcHero({ mine: 1, seal: me.seal, name: me.name, adm: me.admin, src, st, fr: me.frame, sh: shCv, c: me.career, lv: me.lv, title: ti ? titleHtml(ti.title, ti.r) : '', med: top3.map(a => [a.title, a.r]),
     nums: [pcN('💰', pcNum(me.worth), 'ทรัพย์สิน (LC)'), pcN('❤️', pcNum(me.plk), 'ไลค์', { fn: 'pcLike' }), pcGang(me.gang, { fn: 'open', kind: 'gang' })] })}
-    <div class="pcSide"><div class="pcH">แต่งโปรไฟล์</div><div class="pcTs">${pcT(`<img class="pcMini" src="${src}"${st} alt="">`, 'รูปหน้า', pcGo({ avPick: 1 }))}${pcT('🏅', 'ฉายา', pcGo({ titles: 1 }), myAch.length || '')}${pcT('🏵️', 'กรอบรูป', pcGo({ frames: 1 }), (me.frames || []).length || '')}${pcT('🌅', 'ฉากโชว์', pcGo({ showEd: 1 }))}${pcT('✨', 'ออร่า', { fn: 'open', kind: 'auras', set: { from: 'profile' } })}</div>
-      <div class="pcH">เรื่องของฉัน</div><div class="pcTs">${pcT('🌠', 'ความฝัน', { fn: 'open', kind: 'dreams', set: { from: 'profile' } }, dpc)}${G.photo ? pcT('📘', 'อัลบั้มเมือง', { fn: 'open', kind: 'album', set: { from: 'profile' } }, `${Object.keys(me.alb || {}).length}/${G.photo.album.length}`) : ''}${pcT('📸', 'ช่างถ่ายให้', { fn: 'mtab', set: { pfPh: p.pfPh ? 0 : 1 } }, ph.length || '')}${pcT('📤', 'การ์ดอวด', { fn: 'shareProf' })}${pcT('🔮', 'การ์ดตัวตน', { fn: 'open', kind: 'persona', set: { from: 'profile' } })}</div>
-      ${!p.pfPh ? '' : ph.length ? `<div class="albG">${ph.map(x => `<div class="albC"><b>📷</b>${esc(x.by)}<i>${'⭐'.repeat(x.s)}</i></div>`).join('')}</div>` : '<div class="pcFar">ยังไม่มีรูป แตะผู้เล่นที่เป็นช่างภาพแล้วกดจ้างถ่ายรูปได้เลย</div>'}</div></div>`;
+    <div class="pcSide"><div class="fkHd"><b>แต่งโปรไฟล์</b></div><div class="pcTs">${pcT(`<img class="pcMini" src="${src}"${st} alt="">`, 'รูปหน้า', pcGo({ avPick: 1 }))}${pcT('🏅', 'ฉายา', pcGo({ titles: 1 }), myAch.length || '')}${pcT('🏵️', 'กรอบรูป', pcGo({ frames: 1 }), (me.frames || []).length || '')}${pcT('🌅', 'ฉากโชว์', pcGo({ showEd: 1 }))}${pcT('✨', 'ออร่า', { fn: 'open', kind: 'auras', set: { from: 'profile' } })}</div>
+      <div class="fkHd"><b>เรื่องของฉัน</b></div><div class="pcTs">${pcT('🌠', 'ความฝัน', { fn: 'open', kind: 'dreams', set: { from: 'profile' } }, dpc)}${G.photo ? pcT('📘', 'อัลบั้มเมือง', { fn: 'open', kind: 'album', set: { from: 'profile' } }, `${Object.keys(me.alb || {}).length}/${G.photo.album.length}`) : ''}${pcT('📸', 'ช่างถ่ายให้', { fn: 'mtab', set: { pfPh: p.pfPh ? 0 : 1 } }, ph.length || '')}${pcT('📤', 'การ์ดอวด', { fn: 'shareProf' })}${pcT('🔮', 'การ์ดตัวตน', { fn: 'open', kind: 'persona', set: { from: 'profile' } })}</div>
+      ${!p.pfPh ? '' : ph.length ? `<div class="albG">${ph.map(x => `<div class="albC"><b>📷</b>${esc(x.by)}<i>${'⭐'.repeat(x.s)}</i></div>`).join('')}</div>` : '<div class="pcFar">ยังไม่มีรูป แตะผู้เล่นที่เป็นช่างภาพแล้วกดจ้างถ่ายรูปได้เลย</div>'}</div></div></div>`;
 }
-// 🛠️ your job's own tool first with the way to the workshop, then every other tool as a small card with a level bar
+// 🛠️ the workshop with your job's own tool on the bench, then every other tool as a picture card with its level
 function pcGear() {
   const T = G.gear?.types || {}, MX = (G.gear?.cost?.length || 13) - 1, best = {}, up = {};
   for (const [k, q] of Object.entries(me.inv || {})) if (q > 0 && G.items[k]?.kind === 'gear') { const { gt, glv } = G.items[k]; if (!best[gt] || glv > best[gt]) best[gt] = glv; }
   for (const u of me.gup || []) if (u?.t) { up[u.t] = u.to; best[u.t] ||= u.to - 1; }   // at the workshop right now
-  const bar = lv => `<span class="pcB">${Array.from({ length: MX }, (_, i) => `<i${i < lv ? ` class="t${pcTier(i + 1)}"` : ''}></i>`).join('')}</span>`, lvT = lv => `<strong class="t${pcTier(lv)}">${lv ? '+' + lv : 'ยังไม่มี'}</strong>`;
-  const my = T[me.career] ? me.career : '', ml = best[my] || 0, go = B('🧭 พาไปร้านช่างเปี๊ยก', { fn: 'guide', key: 'toolshop' }, 'good');
-  const next = up[my] ? `⏳ กำลังอัปเป็น +${up[my]} ที่ร้าน` : !ml ? `เริ่มที่ ${money(T[my]?.price || 0)}` : ml < MX ? `ขั้นต่อไป +${ml + 1} · ${money(G.gear.cost[ml + 1])}` : 'สูงสุดแล้ว';
-  const thin = lv => `<span class="pcB p">${lv ? `<i class="t${pcTier(lv)}" style="width:${Math.max(9, lv / MX * 100).toFixed(0)}%"></i>` : ''}</span>`;
-  const card = t => `<div class="pcGr${best[t] ? '' : ' off'}"><i>${T[t].icon || '🛠️'}</i><b>${esc(T[t].name || t)}</b>${thin(best[t] || 0)}${lvT(best[t] || 0)}${up[t] ? `<small>⏳ กำลังอัปเป็น +${up[t]}</small>` : ''}</div>`;
-  return `<div class="pcGm">${my ? `<i>${T[my].icon || '🛠️'}</i><div><small>ของคุณ${me.jx?.tool > 0 ? ` · เงินงาน +${me.jx.tool}%` : ''}</small><b>${esc(T[my].name)} ${lvT(ml)}</b>${bar(ml)}<small>${next}</small></div>` : `<i>🛠️</i><div><b>อัปอุปกรณ์</b><small>อัปได้ถึง +${MX} ที่ร้านช่างเปี๊ยก</small></div>`}${go}</div>
-    <div class="pcH">อุปกรณ์อื่น</div><div class="pcGs">${Object.keys(T).filter(t => t !== my).sort((a, b) => (best[b] || 0) - (best[a] || 0)).map(card).join('')}</div>`;
+  const my = T[me.career] ? me.career : '', ml = best[my] || 0, tag = lv => lv ? `<u class="t${pcTier(lv)}">+${lv}</u>` : '';
+  const next = up[my] ? `กำลังอัปเป็น +${up[my]} ที่ร้าน` : !ml ? `ชิ้นแรก ${money(T[my]?.price || 0)}` : ml < MX ? `ขั้นต่อไป +${ml + 1} ราคา ${money(G.gear.cost[ml + 1])}` : 'สูงสุดแล้ว';
+  const card = t => { const lv = best[t] || 0; return `<div class="pfC${lv ? '' : ' off'}"><span class="ckP"><i>${T[t].icon || '🛠️'}</i>${tag(lv)}</span><b>${esc(T[t].name || t)}</b>${lv ? `<span class="pfL"><s class="t${pcTier(lv)}" style="width:${Math.max(9, lv / MX * 100).toFixed(0)}%"></s></span>` : ''}<small>${up[t] ? `กำลังอัปเป็น +${up[t]}` : lv ? `ขั้น ${lv} จาก ${MX}` : 'ยังไม่มี'}</small></div>`; };
+  const rest = Object.keys(T).filter(t => t !== my).sort((a, b) => (best[b] || 0) - (best[a] || 0));
+  return `<div class="pfH" style="--bg:url(${sftUrl('mech_bg')})"><span class="pfB"><i>${my ? T[my].icon || '🛠️' : '🛠️'}</i>${tag(ml)}</span></div>
+    <div class="pfD"><small>${my ? `อุปกรณ์ประจำอาชีพ${me.jx?.tool > 0 ? ` เงินงาน +${me.jx.tool}%` : ''}` : `อัปได้ถึง +${MX} ที่ร้านช่างเปี๊ยก`}</small><h4>${my ? esc(T[my].name) : 'อัปอุปกรณ์'}</h4>${my ? `<span class="pfP">${Array.from({ length: MX }, (_, i) => `<i${i < ml ? ` class="t${pcTier(i + 1)}"` : ''}></i>`).join('')}</span><p>${next}</p>` : ''}<div class="fkBt">${B('พาไปร้านช่างเปี๊ยก', { fn: 'guide', key: 'toolshop' }, 'primary')}</div></div>
+    <div class="fkHd"><b>${my ? 'อุปกรณ์อื่น' : 'อุปกรณ์ทั้งหมด'}</b><small>มีแล้ว ${rest.filter(t => best[t]).length} จาก ${rest.length} ชิ้น</small></div><div class="pfG">${rest.map(card).join('')}</div>`;
 }
-// 💼 your job on top, then the jobs you did (from me.jh), then the ones to try. Tap one = what it does, where to apply, what you need
-function pcJobs(p) {
-  const h = new Map((me.jh || []).map(j => [j.c, j])), staff = id => STAFF.find(x => x.career === id && !x.keeper), stOf = id => staff(id)?.st || G.stations.find(x => x.type === 'staff' && x.career === id)?.id || CAREER_TARGET[id] || G.careers[id]?.where;
-  const info = id => pcGo({ ptab: 'jobs', jinfo: id }), where = id => { const l = STN(G.careers[id]?.where)?.label || ''; return ['monk', 'templeboy', 'undertaker'].includes(id) ? 'วัด' : l.replace(/ *([(·]|24 ).*$/, ''); };
-  if (p.jinfo && G.careers[p.jinfo]) {
-    const id = p.jinfo, c = G.careers[id], j = h.get(id), mine = me.career === id, need = (c.need || []).map(l => `<span class="${lic(l) ? 'ok' : 'no'}">${lic(l) ? '✅' : '❌'} ${esc(G.licenses[l]?.name || l)}</span>`).join('');
-    return `<div class="pcJi"><div class="pcJh">${pcBk(pcGo({ ptab: 'jobs' }), 'อาชีพทั้งหมด')}<i>${c.icon}</i><div><b>${esc(c.name)}</b><small>${mine ? 'อาชีพปัจจุบัน · ' : ''}${j ? `Lv.${j.L} · ขั้น ${esc(j.t)}` : mine ? `Lv.${me.lv}` : 'ยังไม่เคยทำ'}</small></div></div>
-      <div class="pcH">ทำอะไรได้บ้าง</div><p>${c.desc || '-'}</p><div class="pcH">สมัครที่ไหน</div><p>คุยกับ <b>${esc(staff(id)?.short || 'เจ้าหน้าที่')}</b> ที่${esc(where(id) || '-')}</p>${need ? `<div class="pcH">ต้องมี</div><p class="pcNeed">${need}</p>` : ''}
-      ${mine ? B('📦 ลาออกจากอาชีพนี้', { fn: 'resignAsk' }, 'warn') : B('🧭 พาไปสมัคร', { fn: 'guide', key: stOf(id) }, 'good big')}</div>`;
-  }
-  const all = Object.entries(G.careers).filter(([id, c]) => id !== 'none' && id !== me.career && (!c.secret || h.has(id))), my = G.careers[me.career], jx = me.jx, hasJob = me.career && me.career !== 'none';
-  const tile = ([id, c]) => { const j = h.get(id), w = where(id); return `<button class="pcJ" ${pcM(info(id))}><i>${c.icon}</i><b>${esc(c.name)}</b>${j || w ? `<small>${j ? `Lv.${j.L} · ${esc(j.t)}` : 'ที่' + esc(w)}</small>` : ''}</button>`; };
-  const did = all.filter(([id]) => h.has(id)).sort((x, y) => h.get(y[0]).L - h.get(x[0]).L), fresh = all.filter(([id]) => !h.has(id)), group = (t, L) => L.length ? `<div class="pcH">${t} <em>${L.length}</em></div><div class="pcJs">${L.map(tile).join('')}</div>` : '';
-  return `${hasJob ? `<div class="pcGm"><i>${my.icon}</i><div><small>อาชีพปัจจุบัน${h.get(me.career) ? ' · ขั้น ' + esc(h.get(me.career).t) : ''}</small><b>${esc(my.name)} <strong class="t1">Lv.${me.lv}</strong></b>${jx ? `<span class="pcBar"><u style="width:${jx.max ? 100 : Math.min(100, jx.cur / jx.need * 100).toFixed(1)}%"></u></span>` : ''}</div>${B('ℹ️ ดูข้อมูล', info(me.career))}</div>` : '<div class="pcFar">ยังไม่มีอาชีพ แตะอาชีพที่สนใจเพื่อดูว่าทำอะไร แล้วกดพาไปสมัคร</div>'}${group('อาชีพที่เคยทำ', did)}${group('อาชีพที่น่าลอง', fresh)}`;
+// 💼 you at work on top, then the jobs you did (from me.jh), then the ones to try: each card is its workplace; tap one = FKPOP.jbOne (jobview.js)
+const pcJbg = id => `assets/shift/s/${id === 'mechanic' ? 'mech' : id}.webp?v=1`;   // small pictures of the shift scenes: tools/cut_shift_small.py
+function pcJobs() {
+  const h = new Map((me.jh || []).map(j => [j.c, j])), my = G.careers[me.career], jx = me.jx, hasJob = me.career && me.career !== 'none', at = c => esc(tr(jbPl(c)));
+  const all = Object.keys(G.careers).filter(id => id !== 'none' && id !== me.career && (!G.careers[id].secret || h.has(id))), did = all.filter(id => h.has(id)).sort((x, y) => h.get(y).L - h.get(x).L), fresh = all.filter(id => !h.has(id));
+  const card = id => { const j = h.get(id); return `<button class="pfJ" ${pcM({ fn: 'fkPop', k: 'jbOne', id })}><span style="background-image:url(${pcJbg(id)})">${j ? `<u>Lv.${j.L}</u>` : ''}</span><i>${G.careers[id].icon}</i><b>${esc(G.careers[id].name)}</b><small>${j ? esc(j.t) : at(id)}</small></button>`; };
+  const group = (t, L, s) => L.length ? `<div class="fkHd"><b>${t}</b><small>${s}</small></div><div class="pfG j">${L.map(card).join('')}</div>` : '';
+  return `${hasJob ? `<div class="pfH" style="--bg:url(${sftUrl((me.career === 'mechanic' ? 'mech' : me.career) + '_bg')})"><canvas data-of="${me.career}" width="72" height="96"></canvas></div>
+    <div class="pfD"><small>อาชีพปัจจุบัน${h.get(me.career) ? ' ขั้น' + esc(h.get(me.career).t) : ''}</small><h4>${esc(my.name)} <em>Lv.${me.lv}</em></h4>${!jx ? '' : jx.max ? '<p>เลเวลสูงสุดแล้ว</p>' : jbBar(jx.cur, jx.need)}<div class="fkBt">${B('งานของฉัน', { fn: 'open', kind: 'career' }, 'primary')}${B('ดูข้อมูล', { fn: 'fkPop', k: 'jbOne', id: me.career })}</div></div>`
+    : '<p class="ckN">ยังไม่มีอาชีพ แตะอาชีพที่สนใจเพื่อดูว่าทำอะไร แล้วกดเดินไปสมัคร</p>'}${group('อาชีพที่เคยทำ', did, 'กลับไปทำต่อได้ เลเวลยังอยู่')}${group('อาชีพที่น่าลอง', fresh, `${fresh.length} อาชีพ`)}`;
 }
 // ---- other people
 const pcOther = (inf, o) => ({ name: inf?.name || o?.name || '', src: facePic(inf?.pic, inf?.name || o?.name, o?.g ?? inf?.sh?.g, inf?.avp, o || inf?.sh), st: avSt(inf?.pic, inf?.name || o?.name, inf?.avp), fr: inf?.fr ?? -1, sh: inf?.sh || { of: o?.of || '', bg: 0, g: o?.g, lk: o?.lk || {} }, med: (inf?.ach || []).slice(0, 3), seal: inf?.seal,
@@ -107,7 +103,7 @@ function playerPage(p) {
   const known = (me.contacts || []).some(c => c.n === o.name), inf = infoCache.get(o.id), like = inf && inf.plk != null, liked = !!inf?.plkT;
   const hero = pcHero({ ...pcOther(inf, o), name: o.name, adm: o.adm, c: o.c, lv: o.lv, title: eerTitle(titleHtml(o.title, o.tr), o), tag: o.afk ? '<span class="tag">💤 ไม่อยู่</span>' : '',
     nums: [pcN('💰', inf ? pcNum(inf.worth) : '…', 'ทรัพย์สิน (LC)'), pcN('❤️', like ? pcNum(inf.plk) : '…', 'ไลค์'), pcGang(o.gg && { icon: o.gg[0], name: o.gg[1], color: o.gg[2] })] });
-  return `${p.from === 'friends' ? pcBack({ fn: 'open', kind: 'friends' }) : ''}<h2>🪪 ข้อมูลผู้เล่น</h2><div class="pcG">${hero}<div class="pcSide">
+  return `<h2>ข้อมูลผู้เล่น</h2><div class="fk pf po">${p.from === 'friends' ? fkTop('', { fn: 'open', kind: 'friends' }, 'ข้อมูลผู้เล่น') : fkName('ข้อมูลผู้เล่น')}<div class="pcG">${hero}<div class="pcSide">
     <div class="pcTs n4">${like ? pcT('❤️', liked ? 'ส่งแล้ววันนี้' : 'กดหัวใจ', { t: 'plike', id: o.id }, '', liked) : ''}${pcT(known ? '✅' : '➕', known ? 'เพื่อนกันแล้ว' : 'เพิ่มเพื่อน', { t: 'req', kind: 'phone', to: o.id }, '', far || known)}${pcT('🤝', 'แลกเปลี่ยน', { fn: 'tradeReq', to: o.id }, '', far)}${pcMail(o.name)}</div>
     ${me.admin && !o.adm ? `<div style="margin:6px 0">${B('👻 สิง (ดูสดๆ ผู้เล่นไม่รู้)', { fn: 'posGo', id: o.id }, 'primary')}</div>` : ''}
     ${far ? '<div class="pcFar">📍 อยู่ไกลเกินไป เดินเข้าไปใกล้ๆ ก่อน</div>' : ''}
@@ -119,16 +115,16 @@ function playerPage(p) {
       ${o.c === 'monk' ? `<div class="jobbox">🙏 ใส่บาตรพระ · เลือกอาหารในกระเป๋า ได้บุญ ความสุขเพิ่ม และได้รับพร 10 นาที<div class="rowf" style="margin-top:6px;flex-wrap:wrap;gap:4px">${Object.entries(me.inv).filter(([id, q]) => q > 0 && G.items[id]?.eat?.hunger > 0).slice(0, 6).map(([id]) => B(`${G.items[id].icon} ${G.items[id].name}`, { t: 'alms_give', to: o.id, item: id }, 'good', far)).join('') || '<small>ไม่มีอาหารในกระเป๋า · ซื้อข้าวต้มมัด/ขนมไทยที่ร้านค้าวัดได้</small>'}</div></div>` : ''}
       ${o.c === 'beggar' ? `<div class="jobbox">🥣 ขอทาน · บริจาคแล้วอิ่มบุญ ความสุขเพิ่ม<div class="rowf" style="margin-top:6px"><input id="donIn" type="number" value="20" min="1" style="width:90px"> ${B('🙏 บริจาค', { fn: 'donate', to: o.id }, 'good', far)}</div></div>` : ''}
     ${o.jl || me.jail ? '' : `<div class="pcH">😈 ทำผิดกฎหมาย</div><div class="grid2">${B('👛 ล้วงกระเป๋า', { t: 'crime', k: 'pick', id: o.id }, 'bad', far)}${B('👊 ทำร้าย', { t: 'crime', k: 'hit', id: o.id }, 'bad', far)}</div><div class="sub">ค่าความดีลด + ติดหมายจับ ⭐ ตำรวจจับเข้าคุก</div>`}
-    <div class="grid2 pcEnd">${B((me.blk || []).includes(o.name) ? '🔓 เลิกบล็อก' : '🔇 บล็อก', { fn: 'block', to: o.id, n: o.name })}${B('🚩 รายงาน', { fn: 'report', to: o.id, n: o.name })}</div></div></div>`;
+    <div class="grid2 pcEnd">${B((me.blk || []).includes(o.name) ? '🔓 เลิกบล็อก' : '🔇 บล็อก', { fn: 'block', to: o.id, n: o.name })}${B('🚩 รายงาน', { fn: 'report', to: o.id, n: o.name })}</div></div></div></div>`;
 }
 function fbProfPage(p) {   // 📘 a post writer's page from the lifebook feed (works when they're offline too)
-  const inf = fbInfo.get(p.iid), back = pcBack({ fn: 'social', k: 'ideas' });
-  if (!inf) return `${back}<h2>🪪 ข้อมูลผู้เล่น</h2><div class="sub">กำลังโหลด...</div>`;
-  return `${back}<h2>🪪 ข้อมูลผู้เล่น</h2><div class="pcG">${pcHero({ ...pcOther(inf), adm: inf.adm, c: inf.c, lv: inf.lv, title: titleHtml(inf.title, inf.tr), tag: `<span class="tag">${inf.on ? '🟢 ออนไลน์' : '⚪ ออฟไลน์'}</span>`,
+  const inf = fbInfo.get(p.iid), back = `<h2>ข้อมูลผู้เล่น</h2><div class="fk pf po">${fkTop('', { fn: 'social', k: 'ideas' }, 'ข้อมูลผู้เล่น')}`;
+  if (!inf) return `${back}<p class="ckN">กำลังโหลด...</p></div>`;
+  return `${back}<div class="pcG">${pcHero({ ...pcOther(inf), adm: inf.adm, c: inf.c, lv: inf.lv, title: titleHtml(inf.title, inf.tr), tag: `<span class="tag">${inf.on ? '🟢 ออนไลน์' : '⚪ ออฟไลน์'}</span>`,
     nums: [pcN('💰', pcNum(inf.worth), 'ทรัพย์สิน (LC)'), pcN('❤️', pcNum(inf.plk), 'ไลค์')] })}
-    <div class="pcSide"><div class="pcTs n4">${pcT(inf.known ? '✅' : '➕', inf.known ? 'เพื่อนกันแล้ว' : 'เพิ่มเพื่อน', { t: 'fbadd', id: p.iid }, '', inf.known || !inf.on)}${pcMail(inf.name)}</div>${inf.known || inf.on ? '' : '<div class="pcFar">เพิ่มเพื่อนได้ตอนเขาออนไลน์ (เขาต้องกดรับ) · ส่งจดหมายได้ตลอด</div>'}</div></div>`;
+    <div class="pcSide"><div class="pcTs n4">${pcT(inf.known ? '✅' : '➕', inf.known ? 'เพื่อนกันแล้ว' : 'เพิ่มเพื่อน', { t: 'fbadd', id: p.iid }, '', inf.known || !inf.on)}${pcMail(inf.name)}</div>${inf.known || inf.on ? '' : '<div class="pcFar">เพิ่มเพื่อนได้ตอนเขาออนไลน์ (เขาต้องกดรับ) · ส่งจดหมายได้ตลอด</div>'}</div></div></div>`;
 }
 Object.assign(FN, {
-  pcGo(m) { Object.assign(panel, { titles: false, frames: false, showEd: false, avPick: '', jinfo: '', pfPh: 0 }, m.set); refreshPanel(true); const s = $('#panelBody')?.parentElement; if (s) s.scrollTop = 0; },   // another page of this window: always from its top
+  pcGo(m) { Object.assign(panel, { titles: false, frames: false, showEd: false, avPick: '', pfPh: 0 }, m.set); refreshPanel(true); const s = $('#panelBody')?.parentElement; if (s) s.scrollTop = 0; },   // another page of this window: always from its top
   pcLike: () => toast('แตะรูปคนอื่นแล้วกดหัวใจให้กันได้วันละครั้ง', '❤️'),
 });

@@ -143,7 +143,7 @@ function frame(t) {
   { const g = !!near && (near.id === 'water' || !!STAFF_AT[near.id]) && nbQuiet() && !nbGlowDone; if (g !== abEl.classList.contains('nbGlow')) abEl.classList.toggle('nbGlow', g); }   // 🌱 the big button glows when something is in reach, until the first press
   if (wwIsWolf()) { const cd = wwCdLeft('summon'); ab.classList.remove('closed'); ab.classList.toggle('idle', cd > 0); actIco('📯'); ACT_LBL.v = cd ? `สมุน ${cd} วิ` : 'เรียกสมุน'; }
   else if (placing) { ab.classList.remove('idle', 'closed'); actIco('🔄'); ACT_LBL.v = 'หมุน'; }
-  else if (picking) { ab.classList.add('idle'); actIco('✋'); ACT_LBL.v = 'แตะของ'; }
+  else if (picking) { ab.classList.remove('idle', 'closed'); actIco('✅'); ACT_LBL.v = 'เสร็จ'; }
   else if (busNear()) { ab.classList.remove('idle', 'closed'); actIco('🚌'); ACT_LBL.v = 'ขึ้นรถสาย 99'; }
   else if (me.cast && waterNear) {
     ab.classList.remove('idle', 'closed');

@@ -62,14 +62,14 @@ assert.doesNotMatch(friends, /away/);
 assert.match(friends, / 2 trees /);
 assert.match(friendsWin({}), /away/);
 assert.doesNotMatch(friendsWin({}), /-1 trees/);
-const furniture = { chair: { name: 'chair' }, hedge: { name: 'hedge', cat: 'garden' } };
-for (const yard of [false, true]) {
-  const list = vm.runInNewContext(part('homedeco', 'const fits = b =>', '  const html =') + 'list',
-    { yard, trayLocal: true, G: { shop: { furniture } }, groups: new Map(Object.entries(furniture)) });
-  assert.equal(list.length, 1);
-  assert.equal(list[0][0], yard ? 'hedge' : 'chair');
+// 🏠 a piece put down at home always leads back to the จัดบ้าน window, on its own shelf (user-set 25 Dec); a gang base goes back to tapping
+for (const [mine, want] of [[true, 'bed'], [false, 'pick']]) {
+  let got = ''; const el = { classList: { add() {} } };
+  vm.runInNewContext(`let placing = { k: 'sbed' }, decoFromPanel = false, decoBack = true;` + part('homedeco', 'function endPlace()', '// 🏠 จัดบ้าน works only') + 'endPlace()',
+    { G: { shop: { furniture: { sbed: { cat: 'starter' } } } }, fbase: id, $: () => el, decoBtns() {}, placeMode() {}, layoutFurniture() {}, inMyHome: () => mine, openPanel: o => { got = o.dtab; }, startPick: () => { got = 'pick'; } });
+  assert.equal(got, want);
 }
-console.log('ok   eight town endings, time slots, visible relationships, jobs, friends, goal and home filters');
+console.log('ok   eight town endings, time slots, visible relationships, jobs, friends, goal and decorating at home');
 
 // The global .hidden rule is !important, so inline display alone cannot show the controls.
 const bar = { classList: { toggle: (key, value) => { bar[key] = value; } } };

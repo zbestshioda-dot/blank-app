@@ -9,9 +9,7 @@ const ghqHere = () => { const m = P.get(myId), r = m && areaOf(m.x, m.y), g = me
 const gdName = k => k.split('#')[0] === 'gw01' ? 'โกดังแก๊ง' : window.__gdc?.list?.find(x => x[0] === k.split('#')[0])?.[1] || 'ของแต่งฐาน';
 const GDU = { sit: ['🛋️', 'นั่งพัก'], sleep: ['🛏️', 'นอนพัก'], drink: ['🥤', 'ดื่ม (30 LC)'], food: ['🍖', 'กินหมูกระทะ (40 LC)'], fun: ['🎉', 'สนุกกับเพื่อนแก๊ง'], game: ['🕹️', 'เล่นเกม (ฟรี · ได้แต้มแก๊ง)'], plan: ['🗺️', 'ดูแผนชิงย่าน'], board: ['📌', 'บอร์ดประกาศแก๊ง'], mail: ['📮', 'ส่งจดหมายถึงทั้งแก๊ง'], store: ['📦', 'เปิดโกดังแก๊ง'] };
 const gdSpr = k => { const b = k.split('#')[0] === 'gw01' ? 'gi34' : k.split('#')[0]; return atlas?.sprites?.[b] ? b : b + '_rug'; };
-let trayLocal = false;
 function startPick() {
-  trayLocal = false;
   const m = P.get(myId), r = m && areaOf(m.x, m.y);
   if (ghqHere()) { if (!window.__gdc) send({ t: 'gang', op: 'gdcat' }); closePanel(); picking = true; decoBack = true; placeMode(true);
     $('#placeBar').innerHTML = `<b>✋ จัดฐานแก๊ง</b><small>ลากของ = ย้าย · แตะของ = เลือก (กลับด้าน/เก็บ) · ของใหม่: ลากขึ้นจากแถบคลัง</small><button id="plOk" style="display:none"></button><button id="plX" style="display:none"></button><button id="plStore" style="display:none"></button>`;
@@ -21,38 +19,29 @@ function startPick() {
   closePanel(); picking = true; decoBack = true; placeMode(true);
   $('#placeBar').innerHTML = `<b>✋ จัดบ้าน</b><small>ลาก = ย้าย · แตะ = หมุน/เก็บ</small><button id="plOk" style="display:none"></button><button id="plX" style="display:none"></button><button id="plStore" style="display:none"></button>`;
   $('#placeBar').classList.remove('hidden'); $('#placeBar').classList.add('pick');   // a small hint that fades away
-  decoTray(); setTimeout(decoTray, 600);   // again once the server has the last piece down
   $('#plOk').onclick = $('#plX').onclick = () => endPick();
   $('#plStore').onclick = () => { endPick(); openPanel({ kind: 'homedeco' }); };
   layoutFurniture();
 }
-// 📦 the storage tray along the bottom while arranging: tap a piece to hold it, or drag it straight into the room
+// 📦 the gang base's storage tray along the bottom while arranging: tap a piece to hold it, or drag it straight into the room
 let trayTouch = false;
 function decoTray() {
   let el = $('#decoTray'); if (!el) { el = document.createElement('div'); el.id = 'decoTray'; el.className = 'hidden'; document.body.appendChild(el); }
-  const gq = ghqHere(), h = gq ? [] : wd?.houses?.[me?.house], m = P.get(myId), r = m && areaOf(m.x, m.y);
-  if (!(picking || placing && !placing.brush) || !h || !r) { el.classList.add('hidden'); return; }
+  const gq = ghqHere(), m = P.get(myId), r = m && areaOf(m.x, m.y);
+  if (!(picking || placing && !placing.brush) || !gq || !r)   // at home there is none (user-set 25 Dec): 📦 opens the จัดบ้าน window
+    { el.classList.add('hidden'); return; }
   el.classList.toggle('store', !picking);
   if (!picking) {   // a piece in hand: one row of big buttons (drag the piece onto 📦 to put it away)
     el.dataset.h = ""; el.innerHTML = `<button class="dtA ok" data-a="plOk">✓<small>วาง</small></button>${G.shop.furniture[fbase(placing.k)]?.rot ? '<button class="dtA" data-a="rot">🔄<small>หมุน 4 ทิศ</small></button>' : '<button class="dtA" data-a="rot">↔️<small>กลับด้าน</small></button>'}<button class="dtA dtSt" data-a="plStore">📦<small>เก็บ</small></button><button class="dtA" data-a="plX">✕<small>ยกเลิก</small></button>`;
     el.classList.remove('hidden');
     el.querySelectorAll('.dtA').forEach(b => b.onclick = () => { FX.play('click'); if (b.dataset.a === 'rot') rotHeld(); else $('#' + b.dataset.a)?.click(); }); return;
   }
-  const yard = !!r.yard, groups = new Map();
+  const groups = new Map();
   if (gq) for (const k of me.gang.gd || []) { if (me.gang.gp?.[k] || /^g[gw]/.test(k) !== !!gq.gyard) continue; const b = k.split('#')[0]; (groups.get(b) || groups.set(b, []).get(b)).push(k); }
   if (gq) { const list = [...groups], html = `<button class="dtA ok dtDone">✓<small>เสร็จ</small></button><b>📦 โกดังแก๊ง</b>` + (list.length ? list.map(([b, ks]) => `<div class="dtc" data-k="${esc(ks[0])}"><canvas data-spr="${gdSpr(b)}" width="64" height="52"></canvas>${ks.length > 1 ? `<i>x${ks.length}</i>` : ''}<small>${esc(gdName(b))}</small></div>`).join('') : '<span class="dte">ของในโกดังวางหมดแล้ว · ซื้อเพิ่มที่หน้าแก๊ง → 🛋️ แต่งฐาน</span>');
     groups.clear(); for (const [b, ks] of list) groups.set(b, ks); el.classList.remove('hidden'); if (trayTouch || el.dataset.h === html) return; el.dataset.h = html; el.innerHTML = html; return trayBind(el); }
-  for (const k of new Set(me.furniture || [])) { const f = G.shop.furniture[fbase(k)]; if (!f || furnPos(h, k) || (f.tile && !yard)) continue; const b = fbase(k); (groups.get(b) || groups.set(b, []).get(b)).push(k); }
-  const fits = b => (G.shop.furniture[b].cat === 'garden') === yard;
-  const list = [...groups].filter(([b]) => !trayLocal || fits(b)).sort((a, b) => fits(b[0]) - fits(a[0]));
-  const html = `<button class="dtA ok dtDone">✓<small>เสร็จ</small></button><button class="dtA dtFilter">📦<small>${tr(trayLocal ? 'ดูทั้งหมด' : yard ? 'กรองของสวน' : 'กรองของบ้าน')}</small></button>` + (list.length ? list.map(([b, ks]) => `<div class="dtc" data-k="${esc(ks[0])}" title="${esc(G.shop.furniture[b].name)}"><canvas data-spr="${furnSpr(ks[0])}" width="64" height="52"></canvas>${ks.length > 1 ? `<i>x${ks.length}</i>` : ''}<small>${esc(G.shop.furniture[b].name)}</small></div>`).join('')
-    : trayLocal ? `<span class="dte">${tr('ไม่มีของในหมวดนี้')}</span>` : '<span class="dte">คลังว่าง · ซื้อที่ร้านเฟอร์นิเจอร์</span>');
-  el.classList.remove('hidden'); if (trayTouch || el.innerHTML && el.dataset.h === html) return;   // same list, or a finger on it: keep it (and its scroll)
-  el.dataset.h = html; el.innerHTML = html; trayBind(el);
 }
 function trayBind(el) {
-  const filter = el.querySelector('.dtFilter');
-  if (filter) filter.onclick = () => { trayLocal = !trayLocal; decoTray(); el.scrollLeft = 0; };
   bindSpr(el); el.querySelector('.dtDone').onclick = () => { FX.play('click'); endPick(); };
   // swipe sideways = scroll the tray; drag up (or tap) = pick the piece up
   el.querySelectorAll('.dtc').forEach(c => c.onpointerdown = e => {
@@ -135,8 +124,8 @@ function placeBar(k) {
   $('#placeBar').classList.add('hidden'); decoBtns();   // ✓ ✕ 🔄 sit on the piece itself (user 14 Dec)
   layoutFurniture();
 }
-function endPlace() { placing = null; $('#decoTray')?.classList.add('hidden'); $('#placeBar').classList.add('hidden'); decoBtns(); placeMode(false); layoutFurniture();
-  if (decoFromPanel) { decoFromPanel = false; decoBack = false; return openPanel({ kind: 'homedeco' }); }   // back to the list, like a shop
+function endPlace() { const c0 = G.shop.furniture[fbase(placing?.k || '')]?.cat; placing = null; $('#decoTray')?.classList.add('hidden'); $('#placeBar').classList.add('hidden'); decoBtns(); placeMode(false); layoutFurniture();
+  if (decoFromPanel || decoBack && inMyHome()) { decoFromPanel = false; decoBack = false; return openPanel({ kind: 'homedeco', dtab: c0 === 'starter' ? 'bed' : c0 }); }   // every piece at home: back to the list, on the shelf it came from (user-set 25 Dec)
   if (decoBack) startPick(); }
 // 🏠 จัดบ้าน works only inside your own home/yard: step out (or get teleported out) and the list / the piece in hand closes at once (user 15 Dec)
 const inMyHome = () => { const m = P.get(myId), r = m && areaOf(m.x, m.y); return !!(r && (r.rk === 'house' || r.yard) && r.house === me?.house && me.house >= 0); };
@@ -169,7 +158,7 @@ function placeMode(on) {
   send({ t: 'decor', on: !!on });   // stats hold still while you decorate
 }
 for (const id of Object.keys(PLACE_BTN)) $('#' + id).addEventListener('click', e => { if (!placing && !picking) return; e.stopImmediatePropagation(); e.preventDefault(); FX.play('click'); PLACE_BTN[id][2](); }, true);
-$('#actBtn').addEventListener('pointerdown', e => { if (picking) { e.stopImmediatePropagation(); e.preventDefault(); return; } if (!placing) return; e.stopImmediatePropagation(); e.preventDefault(); FX.play('click'); rotHeld(); }, true);
+$('#actBtn').addEventListener('pointerdown', e => { if (picking) { e.stopImmediatePropagation(); e.preventDefault(); FX.play('click'); return endPick(); } if (!placing) return; e.stopImmediatePropagation(); e.preventDefault(); FX.play('click'); rotHeld(); }, true);
 function rotHeld() { if (!placing || placing.brush) return; placing.flip = G.shop.furniture[fbase(placing.k)]?.rot ? (placing.flip + 1) % 4 : placing.flip ? 0 : 1; layoutFurniture(); }
 $('#actBtn').addEventListener('pointerup', e => { if (placing || picking) { e.stopImmediatePropagation(); } }, true);
 function nextSoil(skip) {                       // the next soil tile still in storage

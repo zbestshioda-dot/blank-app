@@ -1,9 +1,9 @@
 'use strict';
-// 🌱 soil beds and the vegetable bed card
+// 🌱 soil beds, farming by hand
 // (part of game.js, split out 12 Dec: the server puts this file back at its `//#part garden.js` line, inside game.js's wrapper)
 // soil autotile: grass shows on each side that has no soil next to it (see tools/add_soil.py for the piece order)
 // the connected bed of soil tiles a tile belongs to (same rule as the server)
-// 🌱 standing by your vegetable bed: a small wood card under your character: what grows here and which seeds you can take in your hand (sowing, watering and picking are by hand, cell by cell: user-set 24 Dec)
+// (no card by the bed any more, user-set 25 Dec: the big button opens the bed's window, the swap button holds seeds; sowing, watering and picking are by hand, cell by cell: user-set 24 Dec)
 const TAGQ = []; let FARM_TAGS = true; try { FARM_TAGS = localStorage.getItem('lt_ftags') !== '0'; } catch { }
 let farmLast = ''; try { farmLast = localStorage.getItem('lt_fcrop') || ''; } catch { }
 const seedOf = id => (me.inv?.['sd_' + id] || 0) + (me.fseed?.[id] || 0);
@@ -11,27 +11,6 @@ const seedMine = () => Object.keys(G.crops).filter(seedOf).sort((a, b) => (b ===
 const seedHold = crop => { farmLast = crop; try { localStorage.setItem('lt_fcrop', crop); } catch { } toolHold('sd_' + crop); };
 FN.holdSeed = m => { closePanel(); seedHold(m.crop); };
 FN.farmTags = () => { FARM_TAGS = !FARM_TAGS; try { localStorage.setItem('lt_ftags', FARM_TAGS ? '1' : '0'); } catch { } refreshPanel(true); };
-function bedCard() {   // (not farmHud: farmhud.js has that name, and one wrapper holds both)
-  let el = $('#farmHud'); const n = near, h = n?.type === 'yfield' && n.tile && n.house === me?.house ? wd?.houses?.[me.house] : null;
-  if (!h || panel || placing || picking || DIGC || WATC || SOWC || RIPC || popRects(POP_MAIN).length) { if (el) el.classList.add('hidden'); return; }   // (something to do on the cell ahead: the yard stays clear; a question card on the screen goes first)
-  if (!el) { el = document.createElement('div'); el.id = 'farmHud'; el.className = 'hidden'; document.body.appendChild(el);
-    el.addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; FX.play('click'); const k = el.dataset.k, op = b.dataset.f;
-      if (op === 'seed' && b.dataset.c) return seedHold(b.dataset.c);
-      openPanel({ kind: 'yfield', st: near?.id || 'yf:' + k }); }); }
-  const k = n.k, cr = h[10] || {}, bed = soilBedOf(h, k), now = Date.now() + clockOff, pl = cr[k];
-  const empty = bed.filter(o => !cr[o]).length;
-  const it = pl && G.items[pl[0]], left = pl ? pl[1] - now : 0;
-  const st = !pl ? `ว่าง ${empty} จาก ${bed.length} ช่อง` : left <= 0 ? '✅ สุกแล้ว' : pl[2] === 0 ? '💧 แห้ง' : '🌱 กำลังโต';
-  const bt = [...(empty ? seedMine().slice(0, 3).map(c => ['seed', '', `ถือ ${seedOf(c)}`, c]) : []), empty && !seedMine().length && ['seed', '🌱', 'หาเมล็ด'], ['pick', '📋', 'แปลงนี้']].filter(Boolean);
-  const sig = (pl ? pl[0] : '') + st + bt.map(x => x.join()).join('|');
-  el.dataset.k = k;   // the tile you stand by now (a long bed looks the same tile to tile, so the sig may not change)
-  if (el.dataset.sig !== sig) { el.dataset.sig = sig;   // (the time left is written on its own below: rebuilding the buttons every second would eat a tap)
-    el.innerHTML = `<div class="fBed"><div class="fbTop"><i>${it ? it.icon : '🟫'}</i><b>${it ? esc(it.name) : 'แปลงดิน'}</b><small>${st}</small><em></em></div><div class="fbBtns">${bt.map(([op, ic, lb, c]) => `<button data-f="${op}"${c ? ` data-c="${c}"` : ''}><i>${c ? itemIco(c, 24, 22) : ic}</i><small>${esc(lb)}</small></button>`).join('')}</div></div>`; }
-  const em = el.querySelector('em'), tx = left > 0 ? (left < 60e3 ? `อีก ${Math.ceil(left / 1000)} วิ` : `อีก ${Math.floor(left / 60e3)}:${String(Math.floor(left % 60e3 / 1000)).padStart(2, '0')}`) : ''; if (em && em.textContent !== tx) em.textContent = tx;
-  const m = P.get(myId); if (m) { const cm = camera(); el.style.setProperty('--px', Math.round(m.rx * TS - cm.x) + 'px'); el.style.setProperty('--py', Math.round(m.ry * TS - cm.y) + 'px'); }
-  el.classList.remove('hidden');
-}
-setInterval(() => { try { if (G && me && (near?.type === 'yfield' || $('#farmHud'))) bedCard(); } catch (e) { } }, 250);
 // ⛏️ dig: standing on grass in your own unlocked yard, a button by your feet turns that cell into soil (needs the hoe, bought once)
 function digCell() {
   const A = drawArea, m = P.get(myId); if (!A?.yard || A.house !== me?.house || !m || panel || placing || picking) return null;
