@@ -3,6 +3,7 @@
 
     python3 tools/sharp_furniture.py [--look folder]      (then bump AV in public/game.js)
     python3 tools/sharp_furniture.py --garden      (the same for what stands outdoors: trees, fences, garden and park pieces)
+    python3 tools/sharp_furniture.py --town        (homes, barns, stands and signs of the town; the shops themselves: tools/bld_edge.py sharp)
 
 Each atlas sprite is compared with every piece of every sheet and takes the one that is the same picture; its colours are then fitted to the atlas
 picture (warmer wood etc. stays) and it lands on the same spot of the same rectangle, so nothing in a room moves. A sprite without an original
@@ -19,7 +20,9 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); SH = os.p
 SCALE, N = 2.5, 32
 SKIP = re.compile(r'^(g_|fl_|b_|y_|o_|w_|st_|tree|pine|palm|bush|hedge|fence|flower|pond$|well$|hay|stump|rock$|gnome)')   # ground, town and garden things
 GARDEN = re.compile(r'^(tree|pine|palm|bush|hedge|fence|flower|gate_|pond$|well$|hay|stump|rock$|gnome|fountain|parasol|deckchair|campfire|wheelbarrow|lamp|bench|barrel2|cart|wall_stone|o_|d_|r[fp]_|h[by]_|wt_|tx_(rock|tree|bush|mush|thorn|log|shroom|sign|barrel|cart)$)')
-JOINED = {'d_hedge_h': 'x', 'd_hedge_v': 'y'}
+TOWN = re.compile(r'^(hu_\d+|h_\w+_f|hh_house|rb_\w+|b_playland_f|b_photobooth_f|b_gym2_f|b_cs3_f|b_pavilion_f|b_stilthouse_f|tx_(gate|arch|big)|v_(gate|side|fence|booth|clothes|plot|wicket)|s_\w+|signpost|kiosk|postbox|foodtruck|icecream|menuboard|noticeboard|newsbox|phonebooth|busstop|tent|vending|sign_walk|i_shopsign|x_aboard|c_sign|cz_sign2|l_sign)$')
+T_SHEETS = ['house_new*.jpg', 'house*.jpg', 'pixel_buildings_*.jpg', 'pixel_homes*.jpg', 'bld_*.jpg', 'ranch2.jpg', 'town_small.jpg', 'village*.jpg', 'toxic_*.jpg', 'sea_far.jpg', 'rides_small.jpg', 'haunt*.jpg', 'signs.jpg', 'props5_*.jpg', 'props6_*.jpg', 'props7_*.jpg', 'props_hud_*.jpg', 'outdoor_props.jpg', 'pixel_outdoor.jpg', 'street_rustic.jpg', 'street_bld/*.png']
+JOINED = {'d_hedge_h': 'x', 'd_hedge_v': 'y', 'v_fence': 'x', 'v_side': 'y'}
 G_SHEETS = ['trees_*.jpg', 'trees_cozy.png', '../art_src/trees2_sheet.png', '../art_src/plants2_sheet.png', 'street_bld/*.png', 'props5_*.jpg', 'props6_*.jpg', 'props7_*.jpg', 'props_hud_*.jpg', 'deco_*.jpg', 'outdoor_props.jpg',
             'pixel_outdoor.jpg', 'town_small.jpg', 'temple_new.jpg', 'toxic_*.jpg', 'ranch2.jpg', 'ranch_*.jpg', 'sport_beach.jpg', 'haunt_yard.jpg', 'haunt_funeral.jpg', 'signs.jpg', 'murals.jpg', 'street_rustic.jpg', 'lawn_flat.jpg']
 def load(path):   # cut-out pictures stand on magenta, like the sheets
@@ -86,7 +89,7 @@ def pick(t, T, ar, r):
             best.append((float(e), int(ok[j]), fl))
     return sorted(best)[:6]
 
-NO = set('pw_pillar cz_palm mh_podium hf_candle xd_crystal xl_plant cu_fridge f_fridge xk_fridge f_water xp_rug x_bell x_fan wt_ash rf_end o_hangbasket o_bench o_woodtable hb_young gnome d_seesaw o_potflower d_hedge_v d_hedge_h pv_cream pv_pink pv_grey pv_blue'.split())   # their nearest pieces are other pictures
+NO = set('pw_pillar cz_palm mh_podium hf_candle xd_crystal xl_plant cu_fridge f_fridge xk_fridge f_water xp_rug x_bell x_fan wt_ash rf_end o_hangbasket o_bench o_woodtable hb_young gnome d_seesaw o_potflower tx_gate d_hedge_v d_hedge_h pv_cream pv_pink pv_grey pv_blue'.split())   # their nearest pieces are other pictures
 def choose(q): return pick(q[0], T, ar, q[1])
 def make(q):   # the best few guesses, cut and looked at closely; none is the same picture → the atlas picture itself, enlarged with crisp edges
     n, wh, small, got = q; tried = []
@@ -137,13 +140,17 @@ def cut_out(n, wh, small, piece, fl):
     return n, Image.fromarray(out), float(same), float(off), float(h2.std()), path
 
 def main():
+    global SCALE
+    if '--town' in sys.argv: SCALE = 2   # big pictures: 96 px a tile is what a screen shows
     J = json.load(open(os.path.join(A, 'atlas.json'))); S = J['sprites']; at = np.asarray(Image.open(os.path.join(A, 'atlas.webp')).convert('RGBA'))
     names = json.loads(subprocess.check_output(['node', '-e', '''const d=require('./server/data.js'),s=new Set();for(const f of Object.values(d.FURNITURE))for(const n of [f.spr,...(f.rot||[])])s.add(n);
 const go=v=>{if(typeof v==='string')s.add(v);else if(v&&typeof v==='object')Object.values(v).forEach(go)};go(d.ROOMS);for(const m of require('fs').readFileSync('public/interiors.js','utf8').match(/FURN_SPRITE = \\{[^}]*/)[0].matchAll(/'([a-z]\\w+)'/g))s.add(m[1]);console.log(JSON.stringify([...s].filter(Boolean)))'''], cwd=ROOT))
     names = sorted(n for n in names if n in S and not SKIP.match(n) and S[n][2] * S[n][3] >= 300)
     garden = '--garden' in sys.argv
     if garden: names = [n for n in S if GARDEN.match(n) and n not in J.get('hd', []) and S[n][2] * S[n][3] >= 300]
-    files = sorted({f for g in (G_SHEETS if garden else SHEETS) for f in glob.glob(os.path.join(SH, g))})
+    town = '--town' in sys.argv
+    if town: names = [n for n in S if TOWN.match(n) and n not in J.get('hd', []) and S[n][2] * S[n][3] >= 300]
+    files = sorted({f for g in (T_SHEETS if town else G_SHEETS if garden else SHEETS) for f in glob.glob(os.path.join(SH, g))})
     if '--only' in sys.argv: only = sys.argv[sys.argv.index('--only') + 1].split(','); names = [n for n in names if n in only]
     with Pool(4) as P: pool = sum(P.map(pieces, files, chunksize=1), [])
     global T, ar, POOL, LIVING; POOL, LIVING = pool, living()

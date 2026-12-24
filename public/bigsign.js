@@ -8,17 +8,17 @@ function kBanner(text, sub, cls = '') {
 // 🏠 gang HQs on the map (server/ghq.js): 6 buildings in one sheet (tools/cut_town3.py hq), flags and awning painted in the gang's colour
 let HQS = [], HQP = null;   // HQP: placing mode { s: style }
 const HQ_IMG = new Image();   // (loaded the first time a gang HQ is drawn)
-const HQ_FW = 348, HQ_FH = 338, HQ_TW = HQ_FW / 48, HQ_TINT = new Map();   // one frame, its width in tiles: a little wider than the 6 x 3 base, steps and crates stand out in front
+const HQ_FW = 697, HQ_FH = 677, HQ_TW = 7.25, HQ_TINT = new Map();   // one frame (three in a row, two rows), its width in tiles: a little wider than the 6 x 3 base, steps and crates stand out in front
 function hqFrame(s, col) {   // one building, magenta (v, 0, v) → the gang's colour, v / 225 = how light its fold is (cached)
   const k = s + col; if (HQ_TINT.has(k)) return HQ_TINT.get(k);
-  if (!HQ_IMG.src) HQ_IMG.src = 'assets/gang_hq.webp?v=3';
+  if (!HQ_IMG.src) HQ_IMG.src = 'assets/gang_hq.webp?v=4';
   if (!HQ_IMG.complete || !HQ_IMG.naturalWidth) return null;
-  const c = document.createElement('canvas'); c.width = HQ_FW; c.height = HQ_FH; const g = c.getContext('2d'); g.drawImage(HQ_IMG, s * HQ_FW, 0, HQ_FW, HQ_FH, 0, 0, HQ_FW, HQ_FH);
+  const c = document.createElement('canvas'); c.width = HQ_FW; c.height = HQ_FH; const g = c.getContext('2d'); g.drawImage(HQ_IMG, s % 3 * HQ_FW, s > 2 ? HQ_FH : 0, HQ_FW, HQ_FH, 0, 0, HQ_FW, HQ_FH);
   const d = g.getImageData(0, 0, HQ_FW, HQ_FH), p = d.data, r = parseInt(col.slice(1, 3), 16), gg = parseInt(col.slice(3, 5), 16), b = parseInt(col.slice(5, 7), 16);
   for (let i = 0; i < p.length; i += 4) if (p[i + 3] > 200 && p[i] > 140 && p[i + 2] > 140 && p[i + 1] < 40) { const v = p[i] / 225; p[i] = r * v; p[i + 1] = gg * v; p[i + 2] = b * v; }
   g.putImageData(d, 0, 0); HQ_TINT.set(k, c); return c;
 }
-const hqPut = (f, tx, ty, X, Y) => { const w = HQ_TW * TS, h = w * HQ_FH / HQ_FW, x = (tx + 3) * TS + X - w / 2, y = (ty + 3.05) * TS + Y - h; ctx.imageSmoothingEnabled = false; ctx.drawImage(f, x, y, w, h); return y; };
+const hqPut = (f, tx, ty, X, Y) => { const w = HQ_TW * TS, h = w * HQ_FH / HQ_FW, x = (tx + 3) * TS + X - w / 2, y = (ty + 3.05) * TS + Y - h; ctx.imageSmoothingEnabled = true; ctx.drawImage(f, x, y, w, h); return y; };
 const hqHides = (x, y) => HQS.some(h => x >= h.tx && x < h.tx + 6 && y >= h.ty && y < h.ty + 3.4);
 function drawHQ(h, X, Y) {
   const f = hqFrame(h.s, /^#[0-9a-f]{6}$/i.test(h.color) ? h.color : '#e0584a'); if (!f) return;
@@ -47,7 +47,7 @@ function drawHQZone(X, Y, t) {
 }
 const hqNear = (tx, ty) => HQS.some(h => h.area === 'town' && h.tx - 1 <= tx + 5 && tx - 1 <= h.tx + 5 && h.ty - 1 <= ty + 2 && ty - 1 <= h.ty + 2);   // a gang house stands there already
 const hqCol = c => /^#[0-9a-f]{6}$/i.test(c) ? c : '#e0584a', hqUrl = (s, c) => { const f = hqFrame(s, hqCol(c)); return f ? f.url || (f.url = f.toDataURL()) : ''; };
-const hqPic = (s, c, st = '') => { const u = hqUrl(s, c); return `<span class="hqP" style="background:url(${u || 'assets/gang_hq.webp?v=3'}) ${u ? '0/100% 100%' : `${s * 20}% 0/600% 100%`} no-repeat;${st}"></span>`; };
+const hqPic = (s, c, st = '') => { const u = hqUrl(s, c); return `<span class="hqP" style="background:url(${u || 'assets/gang_hq.webp?v=4'}) ${u ? '0/100% 100%' : `${s % 3 * 50}% ${s > 2 ? 100 : 0}%/300% 200%`} no-repeat;${st}"></span>`; };
 function hqView(tx, ty, s, c) {   // the town map round one lot with the gang's house on it, the other gangs' houses too
   const T = AREA.town, W = 38, H = 22, cl = (v, a, b) => Math.max(a, Math.min(b, v)), x0 = cl(tx + 3 - W / 2, 0, T.w - W), y0 = cl(ty - H / 2, 0, T.h - H), at = (x, y) => `left:${(x + 3 - HQ_TW / 2 - x0) / W * 100}%;bottom:${(1 - (y + 3.05 - y0) / H) * 100}%;width:${HQ_TW / W * 100}%`;
   return `<div class="hqV" style="background:#7fae55 url(assets/maps/town.webp?v=91) ${x0 / (T.w - W) * 100}% ${y0 / (T.h - H) * 100}%/${T.w / W * 100}% auto no-repeat">${HQS.filter(h => h.area === 'town' && (h.tx !== tx || h.ty !== ty)).map(h => hqPic(h.s, h.color, at(h.tx, h.ty))).join('')}${hqPic(s, c, at(tx, ty) + ';z-index:1')}</div>`;

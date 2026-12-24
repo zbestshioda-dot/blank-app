@@ -5,7 +5,7 @@ const TALL = {}, tallOf = s => TALL[s] || (atlas ? TALL[s] = Math.max(4, Math.ce
 const BOB = new Set(['s_sail', 's_boat', 's_buoy', 'd_swan', 'd_rowboat', 'd_longtail', 'w_turtle']);   // afloat: they rise and fall a little
 let STALL_IMG = null; const STALL_TH = ['classic', 'gold', 'sakura', 'neon'];
 function drawStall(st, X, Y) {
-  if (!STALL_IMG) { STALL_IMG = new Image(); STALL_IMG.src = 'assets/stalls.webp?v=1'; }
+  if (!STALL_IMG) { STALL_IMG = new Image(); STALL_IMG.src = 'assets/stalls.webp?v=2'; }
   const im = STALL_IMG; if (!im.naturalWidth) return;
   const fw = im.naturalWidth / 4, w = TS * 3, h = w * im.naturalHeight / fw, x = st.x * TS + X, y = (st.y + .5) * TS + Y;
   ctx.drawImage(im, Math.max(0, STALL_TH.indexOf(st.th)) * fw, 0, fw, im.naturalHeight, Math.round(x - w / 2), Math.round(y - h), Math.round(w), Math.round(h));

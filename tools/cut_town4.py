@@ -69,12 +69,13 @@ def ball_house():
     px, _ = lift('rides_small.jpg', 'm'); return {'b_playland_f': piece(px, cells(px, 4, 2)[7], 4.8)}
 
 def stalls():
-    """the market stalls players open: classic, gold, sakura, neon side by side in equal frames, 3 tiles wide (public/townart.js)"""
+    """the market stalls players open: classic, gold, sakura, neon side by side in equal frames, 3 tiles wide, 96 px a tile (public/townart.js, public/stallview.js)"""
+    T, PX = globals()['T'] * 2, globals()['PX'] * 2
     px, _ = lift_pink('stalls4.jpg', [(0, 1024, 1024, 2048), (1024, 1024, 2048, 2048)], 2); B = cells(px, 2, 2); x0 = min(b[0] % 1024 for b in B); x1 = max(b[2] % 1024 for b in B); k = (3 * T - 2 * PX) / (x1 - x0)
     fh = round(max(b[3] - b[1] for b in B) * k) + 2 * PX; sh = Image.new('RGBA', (4 * 3 * T, fh))
     for i, b in enumerate(B):
         ox = i % 2 * 1024; p = px[b[1]:b[3], ox + x0:ox + x1]; q = shrink(p, 3 * T - 2 * PX, round(p.shape[0] * k)); ex = np.maximum(0, np.minimum(q[..., 0], q[..., 2]) - q[..., 1] - 40) * (i == 2); q[..., 0] -= ex * .3; q[..., 2] -= ex   # sakura: backdrop light on the outer petals
-        q = edge(q, thin=i == 3, crop=False); sh.paste(q, (i * 3 * T, fh - q.height))
+        q = edge(q, thin=i == 3, crop=False, s=2); sh.paste(q, (i * 3 * T, fh - q.height))
     sh.save(os.path.join(A, 'stalls.webp'), 'WEBP', quality=92, method=6); print('stalls.webp', sh.size, os.path.getsize(os.path.join(A, 'stalls.webp')), 'bytes')
 
 def even(n): return n + n % 2

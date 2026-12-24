@@ -64,14 +64,14 @@ FKPOP.stTheme = q => {
   return `<div class="stPv">${stMeBox(window.STALLSV?.mine?.sign || tr('แผงของ') + ' ' + me.name, Array(ST_MAX).fill(''), { theme: t.id })}</div><div class="mdX"><b>${esc(t.name)}</b></div><div class="stThs">${D.map(d => `<button class="${d.id === t.id ? 'on' : ''}" data-m="${svJ({ fn: 'fkPopSet', set: { id: d.id } })}" aria-label="${esc(d.name)}"><i style="background-position:${STALL_TH.indexOf(d.id) / (STALL_TH.length - 1) * 100}% 0"></i><small>${d.id === cur ? 'ใช้อยู่' : own.includes(d.id) ? 'มีแล้ว' : d.cur === 'gem' ? `💎${d.cost}` : money(d.cost)}</small></button>`).join('')}</div>
     <div class="mkBox"><div class="fkBt"><button class="primary" data-sure="1" data-m="${svJ({ t: 'stalltheme', id: t.id })}" ${t.id === cur || lack ? 'disabled' : ''}>${t.id === cur ? 'ใช้ลายนี้อยู่' : has ? 'ใช้ลายนี้' : lack ? `ขาดอีก ${gem ? fkGem(lack) : fkCoin(lack)}` : `ซื้อ ${price}`}</button></div></div>`;
 };
-// ------------------------------------------------------------------ drawing the stall: assets/stalls.webp (one frame a theme, 144 × 156), taken apart so it fits any width: both ends stay, the awning's stripes repeat, posts and planks grow
+// ------------------------------------------------------------------ drawing the stall: assets/stalls.webp (one frame a theme, 144 × 156 at 2x), taken apart so it fits any width: both ends stay, the awning's stripes repeat, posts and planks grow
 let ST_IMG = null; const ST_L = 49, ST_R = 79, ST_ROWS = [[0, 100, 0], [90, 91, 1], [100, 126, 0], [128, 141, 2], [141, 156, 0]];   // rows of the picture: from, to, 0 = as it is, 1 = post (as tall as needed), 2 = planks (× 1.9)
 function stDraw(c) {
-  if (!c.isConnected) return; const w = c.clientWidth, h = c.clientHeight, im = ST_IMG ||= Object.assign(new Image(), { src: 'assets/stalls.webp?v=1' });
+  if (!c.isConnected) return; const w = c.clientWidth, h = c.clientHeight, im = ST_IMG ||= Object.assign(new Image(), { src: 'assets/stalls.webp?v=2' });
   if (!im.naturalWidth || !w) return void ((c._n = (c._n || 0) + 1) < 160 && setTimeout(() => stDraw(c), 90));
-  const z = parseFloat(getComputedStyle(c).getPropertyValue('--z')) || 1.15, W = c.width = Math.round(w / z), H = c.height = Math.round(h / z), g = c.getContext('2d'), f = Math.max(0, STALL_TH.indexOf(c.dataset.stl)) * 144, mid = W - ST_L - (144 - ST_R), n = Math.max(1, Math.round(mid / (ST_R - ST_L))), grow = [0, H - 100 - 26 - 25 - 15, 25];
-  g.imageSmoothingEnabled = false; let y = 0;
-  for (const [a, b, k] of ST_ROWS) { const dh = k ? grow[k] : b - a, bit = (sx, sw, dx, dw) => g.drawImage(im, (k === 1 ? 0 : f) + sx, a, sw, b - a, Math.round(dx), y, Math.round(dx + dw) - Math.round(dx), dh); if (dh <= 0) continue;
+  const z = parseFloat(getComputedStyle(c).getPropertyValue('--z')) || 1.15, W = Math.round(w / z), H = Math.round(h / z), q = im.naturalWidth / 576, g = (c.width = W * q, c.height = H * q, c.getContext('2d')), f = Math.max(0, STALL_TH.indexOf(c.dataset.stl)) * 144, mid = W - ST_L - (144 - ST_R), n = Math.max(1, Math.round(mid / (ST_R - ST_L))), grow = [0, H - 100 - 26 - 25 - 15, 25];
+  g.scale(q, q); g.imageSmoothingEnabled = false; let y = 0;
+  for (const [a, b, k] of ST_ROWS) { const dh = k ? grow[k] : b - a, bit = (sx, sw, dx, dw) => g.drawImage(im, ((k === 1 ? 0 : f) + sx) * q, a * q, sw * q, (b - a) * q, Math.round(dx), y, Math.round(dx + dw) - Math.round(dx), dh); if (dh <= 0) continue;
     if (k !== 1) for (let i = 0; i < n; i++) bit(ST_L, ST_R - ST_L, ST_L + mid * i / n, mid / n); bit(0, ST_L, 0, ST_L); bit(ST_R, 144 - ST_R, W - (144 - ST_R), 144 - ST_R); y += dh; }
 }
 function stBind(root) {   // (called by bindPanel)

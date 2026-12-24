@@ -18,7 +18,7 @@ The town is **Lifetown**, Thai name **ชีวิตนี้เลือกไ
 - Explorer bots (bug hunt, no AI, scratch town): `node tools/explore.js --min 5 --out <scratchpad>/ex` → read only `<out>/report.md` (errors, stuck, empty menus, dead buttons, spill, jank + one screenshot each). Jank is noisy here (4 browsers on a shared CPU).
 - Character sprites: the game loads `public/assets/pchar/<sheet>.webp` (one per outfit). After any change to `pchar.webp` (add_fashion.py, dye_masks.py, …) run `python3 tools/split_pchar.py` and bump `CH_V` in `public/game.js`.
 - Vehicles players ride: sharp 3x pictures `assets/bld/w_<key>_[sfb].webp`, cut from the big sheets by `python3 tools/sharp_vehicles.py` (11 s); after a new cut bump `VEH_V` in `public/maptiles.js`.
-- Furniture + room fittings: sharp 2.5x pictures `assets/bld/<sprite>.webp`, cut from the big sheets by `python3 tools/sharp_furniture.py` (~1.5 min; names in atlas.json `hd`), trees / fences / garden and park pieces the same way with `--garden`; run it after adding or redrawing one, then bump `AV`.
+- Furniture + room fittings: sharp 2.5x pictures `assets/bld/<sprite>.webp`, cut from the big sheets by `python3 tools/sharp_furniture.py` (~1.5 min; names in atlas.json `hd`), trees / fences / garden and park pieces the same way with `--garden`, homes / stands / signs with `--town`; shop buildings `python3 tools/bld_edge.py sharp` (22 s), gang HQ `tools/cut_town3.py hq`, stalls `tools/cut_town4.py stalls`; run it after adding or redrawing one, then bump `AV`.
 - Room interiors are laid out in slots in declaration order; buildings added later use `late` (1, 2, …) so existing rooms keep their place.
 
 ## Code structure rules (user-set)
