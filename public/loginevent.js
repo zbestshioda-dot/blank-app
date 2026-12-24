@@ -75,7 +75,6 @@ const FN = {
   photoDel: () => send({ t: 'pic', data: '' }),
   chatTab: m => { chatTab = m.tab; panel.sig = 'x' + m.tab; refreshPanel(true); if (!TOUCH_UI) setTimeout(() => $('#chatIn')?.focus(), 30); },
   mailSend: () => { const to = $('#mailTo').value.trim(), text = $('#mailText').value.trim(); if (!to || !text) return toast('ใส่ชื่อผู้รับและข้อความ', '✉️', false); send({ t: 'mail', to, text }); },   // the text stays until the server confirms (mailsent)
-  mailReply: m => { panel.to = m.to; refreshPanel(true); $('#mailText')?.focus(); },
   mtab(m) { Object.assign(panel, m.set); refreshPanel(true); },
   fbd(m) { panel.bd = m.d; try { localStorage.lt_bd = m.d; } catch {} refreshPanel(true); },
   lock(m) {
@@ -92,13 +91,13 @@ const FN = {
   star(m) { const id = m.item; STARS.has(id) ? STARS.delete(id) : STARS.add(id); try { localStorage.setItem('lt_star', JSON.stringify([...STARS])); } catch { } FX.play('click'); refreshPanel(true); },
   favCar(m) { try { localStorage.getItem('lt_car') === m.v ? localStorage.removeItem('lt_car') : localStorage.setItem('lt_car', m.v); } catch { } refreshPanel(true); },
   qtab(m) {
-    const changed = (panel.kind === 'quests' && m.set.tab !== panel.tab) || ['ptab', 'ftab', 'vtab', 'kt', 'care', 'workshop'].some(key => key in m.set && panel[key] !== m.set[key]);
+    const changed = (panel.kind === 'quests' && m.set.tab !== panel.tab) || ['ptab', 'ftab', 'vtab', 'kt', 'care', 'workshop', 'gtab', 'gcat', 'mt', 'jt', 'rt', 'btab', 'stt'].some(key => key in m.set && panel[key] !== m.set[key]);
     if (changed) {
       panel._page = 0;
       panel._filter = panel._q = '';
       $('#panelBody').parentElement.scrollTop = 0;
     }
-    Object.assign(panel, m.set); $('#panel').classList.toggle('bagMode', panel.kind === 'bag' && panel.gtab !== 'wear'); refreshPanel(true);
+    Object.assign(panel, m.set); refreshPanel(true);
   },
   fbWho(m) { if (me?.name && (window.__ideas?.list || []).find(x => x.id === m.id)?.n === me.name) return openPanel({ kind: 'profile' }); send({ t: 'fbinfo', id: m.id }); openPanel({ kind: 'fbprof', iid: m.id, soc: 1 }); },
   social(m) {
@@ -188,18 +187,19 @@ const FN = {
     if (m.op === 'ann') return send({ t: 'mayor', op: 'ann', text: root.querySelector('#mAnn')?.value || '' });
     send({ t: 'mayor', op: m.op, l: m.l, k: m.k });
   },
-  openGang() { send({ t: 'gang', op: 'list' }); openPanel({ kind: 'gang' }); },
+  openGang(m) { send({ t: 'gang', op: 'list' }); openPanel({ kind: 'gang', ...(m?.set || {}) }); },
   openDist() { send({ t: 'gang', op: 'list' }); openPanel({ kind: 'gang', gtab: me.gang ? 'dist' : 'list' }); },
-  gangTab(m) { panel.gtab = m.tab; if (m.tab === 'rank' || m.tab === 'list') send({ t: 'gang', op: 'list' }); refreshPanel(true); },
+  gangTab(m) { panel.gtab = m.tab; $('#panel .sheet').scrollTop = 0; if (['rank', 'list', 'mem'].includes(m.tab)) send({ t: 'gang', op: 'list' }); refreshPanel(true); },
   hqWalk() { const h = me.gang?.hq; if (!h) return; closePanel(); setGuide({ x: h.tx + 3, y: h.ty + 4, label: 'ฐานแก๊ง', area: 'town' }, false, true); },
   gset(m, root) { panel.gnm = root.querySelector('#gName')?.value ?? panel.gnm; Object.assign(panel, m.set); refreshPanel(true); },
   gang(m, root) {
     const SURE = { gdparty: 'จัดปาร์ตี้หมูกระทะ ใช้เงินคลัง 5,000 LC? (วันละครั้ง)', gdsell: 'ขายของชิ้นนี้คืน? ได้เงินเข้าคลังครึ่งราคา', hqdrop: 'รื้อฐานแก๊ง? ไม่คืนเงิน', leave: 'ออกจากแก๊งนี้?', disband: 'ยุบแก๊ง? จะยุบจริงใน 24 ชม. (ยกเลิกได้ระหว่างนั้น) · สมาชิกทุกคนจะออก เงินคลังครึ่งหนึ่งคืนให้สมาชิกตามที่แต่ละคนลงไว้', kick: 'ไล่คนนี้ออกจากแก๊ง?', boss: 'ส่งต่อตำแหน่งหัวหน้าให้คนนี้? คุณจะเป็นรองหัวหน้า' };
     if (SURE[m.op] && !confirm(SURE[m.op])) return;
     if (m.op === 'create') return send({ t: 'gang', op: 'create', name: root.querySelector('#gName')?.value ?? panel.gnm ?? '', icon: panel.gic, color: panel.gco });
-    if (m.op === 'donate') return send({ t: 'gang', op: 'donate', amt: +root.querySelector('#gAmt')?.value || 0 });
+    if (m.op === 'donate') { const amt = +root.querySelector('#gAmt')?.value || 0; if (panel?.pop) FN.fkPop({}); return send({ t: 'gang', op: 'donate', amt }); }
     if (m.op === 'rename') { const nm = (root.querySelector('#gRename')?.value || '').trim(); if (nm.length < 2) return toast('พิมพ์ชื่อแก๊งใหม่อย่างน้อย 2 ตัวอักษร', '🏴', false); if (!confirm(`เปลี่ยนชื่อแก๊งเป็น "${nm}" ใช้ 💎300?`)) return; return send({ t: 'gang', op: 'rename', name: nm }); }
     if (m.op === 'hqpick') { HQP = { s: m.s }; return closePanel(); }
+    if (panel?.pop && !m.keep) FN.fkPop({});
     send({ t: 'gang', op: m.op, l: m.l, id: m.id, k: m.k, w: m.w });   // w: floor / wallpaper (gdstyle)
     if (m.op === 'req' || m.op === 'create') setTimeout(() => send({ t: 'gang', op: 'list' }), 400);
   },

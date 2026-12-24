@@ -235,12 +235,6 @@ function bus99Bg(ov) {
   };
   requestAnimationFrame(loop);
 }
-function bus99Panel() {
-  const mine = BUS?.mine || [], rows = PAX99.map((P, i) => mine.includes(i)
-    ? itemRowRaw(paxFace(i, 56), `${P.st || `เบาะ ${i + 1}`} · ${esc(P.n)} <small>${esc(P.who)}</small>`, P.l.map(x => esc(x)).join('<br>'), '')
-    : itemRowRaw('❔', `${PAX99[i].st || `เบาะ ${i + 1}`} · ???`, 'ยังไม่เคยเจอ', '')).join('');
-  return `<h2>🎫 ตั๋วรถเมล์สาย 99 (${mine.length}/12)</h2><div class="sub">ทุกคืน (20:00–23:00) รถสาย 99 จะจอดหน้าวัด 10 นาที · ขึ้นได้สัปดาห์ละ 1 ครั้ง · ขึ้นรถแล้วได้เจอผู้โดยสาร 1 คนที่ยังไม่เคยเจอ · ครบ 12 ใบได้ 💎100 + ฉายา "ผู้โดยสารคนที่ 13" + ชุดคนขับรถเมล์สาย 99</div><div class="list">${rows}</div>`;
-}
 // 🏮 the market stall and 🚌 the ghost bus stand in the world (sorted by depth with people)
 function xtraEnts(ents, vis) {
   if (NMV?.open && NM_IMG.complete && NM_IMG.naturalWidth && vis(NM_SPOT.x, NM_SPOT.y, 5)) ents.push([NM_SPOT.y, 41, { draw: (X, Y) => { const w = TS * 3.6, h = w * NM_IMG.naturalHeight / NM_IMG.naturalWidth; ctx.drawImage(NM_IMG, NM_SPOT.x * TS + X - w / 2, NM_SPOT.y * TS + Y - h, w, h); } }]);

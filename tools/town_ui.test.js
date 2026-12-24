@@ -47,13 +47,12 @@ const state = { tr, esc: id, B: id, money: id, itemRowRaw: (...parts) => parts.j
   G: { fishing: { rod: 10 }, licenses: { a: { name: 'permit' } }, careers: {
     a: { name: 'lockedJob', need: ['a'] }, b: { name: 'openJob' }, c: { name: 'secretJob', secret: true } } },
   COOPV: { name: 'plant', unit: 'trees', got: 3, n: 20, min: 2, me: 3 } };
-function panel(kind, options) {
-  const code = part('gang', "case '" + kind + "': {", '\n    }');
-  return vm.runInNewContext('(function(){' + code.slice(code.indexOf('{') + 1) + '})()', { ...state, p: options });
-}
-assert.match(panel('career', {}), /lockedJob/);
-assert.doesNotMatch(panel('career', { licensedOnly: true }), /lockedJob|secretJob/);
-assert.match(panel('career', { licensedOnly: true }), /openJob/);
+// 💼 the job board (public/jobview.js): locked jobs say what they need, the filter hides them, secret jobs never show
+const board = options => vm.runInNewContext(part('jobview', 'const jbWho =', '\n') + part('jobview', 'function jbFind', 'FKPOP.jbOne') + 'jbFind(p)',
+  { ...state, p: options, svJ: JSON.stringify, JB_BG: {}, AREA: {}, pplMe: () => ({}), pplPic: () => '' });
+assert.match(board({}), /lockedJob/);
+assert.doesNotMatch(board({ licensedOnly: true }), /lockedJob|secretJob/);
+assert.match(board({ licensedOnly: true }), /openJob/);
 // 👥 the friends window (public/friends.js) with stand-ins for the shared pieces
 const friendsWin = (options, coop) => vm.runInNewContext(part('friends', 'const frBg', 'FKPOP.friend') + 'friendsPanel(p)', { ...state, COOPV: { ...state.COOPV, ...coop }, p: options, hourNow: () => 12, pplIn: () => null, pplMe: () => ({}),
   pplPic: o => o.L.map(x => x.n).join(' '), pplFace: () => '', CTC_FACE: null, CAREER_ICON: id, svJ: JSON.stringify, ctcAsk() {}, ctcTel: '', fkName: id, fkRow: (i, t) => t, friendSeenTxt: () => 'seen' });
@@ -90,12 +89,13 @@ tick();
 assert.equal(water.disabled, false);
 assert.match(water.textContent, /×2$/);
 home.wd.houses[0][13] = 22;
-const homes = { ...home, tr, B: id, esc: id, money: id };
-vm.runInNewContext(part('couple', 'let HOMES =', 'let homeActionUntil =') +
+home.G = { homeLv: [1, 2] };
+const homes = { ...home, tr, B: id, esc: id, money: id, clockOff: 0, homeBookHtml: () => '', fkName: id, fkCoin: id, pplFace: () => '', svJ: JSON.stringify, mhPic: () => '' };
+vm.runInNewContext(part('couple', 'let HOMES =', 'let homeActionUntil =') + part('homesview', 'const hmPic', 'function bus99Panel') +
   'HOMES = { prizes: [], board: [], open: [{ id: 22, n: "Oak" }] };', homes);
-assert.match(homes.homesPanel(), /Needs water ×2/);
+assert.match(homes.homesPanel(), /สวนอยากได้น้ำ 2 แปลง/);
 home.me.waterLeft = 0;
-assert.doesNotMatch(homes.homesPanel(), /Needs water/);
+assert.doesNotMatch(homes.homesPanel(), /สวนอยากได้น้ำ/);
 tick();
 assert.equal(water.disabled, true);
 assert.match(water.textContent, /Daily limit/);

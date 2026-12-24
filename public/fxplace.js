@@ -19,7 +19,7 @@ const FX_PLN = ['วงที่เท้า', 'รอบตัว', 'รอย�
 function fxBox() {
   const on = { m: P.get(myId)?.mayo ? 3 : 0, o: fxOutfit({ of: me.ofx, g: me.gender }), a: me.aura ? 7 : 0, w: me.wgo ? 4 : 0 };
   const rows = FX_ORD.map((L, i) => { const has = [...L].filter(k => on[k] & 1 << i), cur = has.includes(me.fxp?.[i]) ? me.fxp[i] : has[0]; return has.length < 2 ? '' : `<div class="fxRow"><span>${FX_PLN[i]}</span>${has.map(k => B(FX_KN[k], { fn: 'fxPick', p: i, k }, k === cur ? 'on' : '')).join('')}</div>`; }).join('');
-  return rows && `<div class="fxBox"><canvas data-fxme width="280" height="430"></canvas><div><b>เอฟเฟกต์ที่โชว์</b><small>จุดละ 1 อย่าง จะได้ไม่ซ้อนกัน แตะเพื่อเปลี่ยน</small>${rows}</div></div>`;
+  return rows && `<div class="wdFx"><b>เอฟเฟกต์ที่โชว์</b><small>จุดละ 1 อย่าง จะได้ไม่ซ้อนกัน</small>${rows}</div>`;
 }
 FN.fxPick = m => {
   const q = [...(me.fxp || '---')], s = P.get(myId); q[m.p] = m.k; me.fxp = q.join(''); if (s) s.fx = me.fxp;

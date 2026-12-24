@@ -241,7 +241,7 @@ function handle(m) {
     case 'ideas': window.__ideas = m; if (panel?.kind === 'ideas' || panel?.kind === 'gidea') refreshPanel(true); break;
     case 'mayor': window.__mayor = m; if (panel?.kind === 'mayor') refreshPanel(true); break;
     case 'gangs': window.__gangs = m; if (panel?.kind === 'gang') refreshPanel(true); break;
-    case 'stockhist': stockHist[m.id] = { i: m.i, c: m.c }; if (panel?.kind === 'bank') document.querySelectorAll('#panelBody canvas[data-chart]').forEach(drawStockChart); break;
+    case 'stockhist': stockHist[m.id] = { i: m.i, c: m.c }; if (panel?.kind === 'bank') document.querySelectorAll('#panel canvas[data-chart]').forEach(drawStockChart); break;
     case 'mailsent': { const ta = $('#mailText'); if (ta) ta.value = ''; FX.play('chime'); if (panel?.kind === 'mail') { panel.sent = m.to; panel.to = m.to; panel.sentT = Date.now(); refreshPanel(true); setTimeout(() => { if (panel?.kind === 'mail' && Date.now() - panel.sentT >= 3900) { panel.sent = ''; refreshPanel(true); } }, 4000); } break; }
     case 'lkv': LKV = m; lkUi(); if (panel?.kind === 'lkev' || panel?.kind === 'lk') refreshPanel(true); break;
     case 'lkf': lkSpawn(m, 0); break;

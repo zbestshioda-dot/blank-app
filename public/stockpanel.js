@@ -3,30 +3,7 @@
 // ---- stock market (bank tab): price list with sparklines, a candlestick chart with moving averages and volume, holdings and trading
 const stockHist = {};
 const SK_COL = { up: '#26a69a', dn: '#ef5350' };
-const skCostTxt = (q, price) => { const g = q * price, fee = Math.max(G.stockFee[1], Math.round(g * G.stockFee[0])), tot = Math.ceil(g) + fee; return `💰 เงินที่มี <b>${money(me.money)}</b> · ${q.toLocaleString()} การ์ดบริษัท ใช้เงิน <b style="color:${tot > me.money ? 'var(--bad)' : 'inherit'}">${money(tot)}</b> (รวมค่าธรรมเนียม ${money(fee)})${tot > me.money ? ' · เงินไม่พอ' : ''}`; };
-function stockPanel(p, st) {
-  const sk = wd?.sk; if (!sk) return '<div class="sub">กำลังโหลดตลาด...</div>';
-  const sid = p.sid || sk.l[0][0], row = sk.l.find(x => x[0] === sid) || sk.l[0], meta = G.stocks.find(x => x.id === row[0]);
-  if (stockHist[row[0]]?.i !== sk.i && !p['req' + sk.i + row[0]]) { p['req' + sk.i + row[0]] = 1; send({ t: 'stockhist', id: row[0] }); }
-  const n = p.sn || 60, hold = (me.stocks || {})[row[0]], price = row[1];
-  const port = Object.entries(me.stocks || {}).reduce((t, [id, [q, avg]]) => { const pr = sk.l.find(x => x[0] === id)?.[1] || 0; t.v += q * pr; t.c += q * avg; return t; }, { v: 0, c: 0 });
-  const pct = v => `<b style="color:${v >= 0 ? SK_COL.up : SK_COL.dn}">${v >= 0 ? '▲' : '▼'} ${Math.abs(v).toFixed(2)}%</b>`;
-  const list = sk.l.map(([id, c, ch, sp]) => { const m2 = G.stocks.find(x => x.id === id), mine = (me.stocks || {})[id];
-    return `<button class="skRow ${id === row[0] ? 'on' : ''}" data-m='${JSON.stringify({ fn: 'qtab', set: { sid: id } })}'><span class="skN">${m2.icon} <b>${id}</b><small>${esc(m2.name)}${mine ? ` · ถือ ${mine[0].toLocaleString()}` : ''}</small></span><canvas data-spark="${sp.join(',')}" width="70" height="26"></canvas><span class="skP">${c.toFixed(2)}<small>${pct(ch)}</small></span></button>`; }).join('');
-  const maxBuy = Math.max(0, Math.floor((me.money - G.stockFee[1]) / (price * (1 + G.stockFee[0]))));
-  const pl = hold ? (price - hold[1]) * hold[0] : 0;
-  const ranges = [[30, '15 นาที'], [60, '30 นาที'], [120, '1 ชม.'], [240, '2 ชม.']].map(([k, l]) => B(l, { fn: 'qtab', set: { sn: k } }, n === k ? 'primary' : '')).join('');
-  return `<div class="sub">เปิดตามเวลาธนาคาร · ราคาเปลี่ยนทุก 30 วินาที · ค่าธรรมเนียมซื้อขาย ${(G.stockFee[0] * 100).toFixed(2)}% (ขั้นต่ำ ${money(G.stockFee[1])}) · ขายได้กำไรเสียภาษี 15% ของกำไร · ขึ้นได้ก็ลงได้ ลงทุนแต่พอดี</div>
-    <div class="jobbox">💼 พอร์ตของคุณ มูลค่า <b>${money(Math.round(port.v))}</b>${port.c ? ` · ${port.v - port.c >= 0 ? 'กำไร' : 'ขาดทุน'} <b style="color:${port.v - port.c >= 0 ? SK_COL.up : SK_COL.dn}">${money(Math.round(Math.abs(port.v - port.c)))}</b> (${((port.v / port.c - 1) * 100).toFixed(1)}%)` : ' · ยังไม่มีการ์ดบริษัท'}</div>
-    <div class="skList">${list}</div>
-    <div class="skHead"><div>${meta.icon} <b>${row[0]}</b> ${esc(meta.name)}<small>${esc(meta.desc)}</small></div><div class="skBig">${price.toFixed(2)}<small>${pct(row[2])} <i>24 ชม.เกม</i></small></div></div>
-    <div class="tabs skR">${ranges}</div>
-    <canvas class="skChart" data-chart="${row[0]}" data-n="${n}"></canvas>
-    <div class="grid2" style="margin-top:6px"><div class="item"><div class="nm">📦 ถืออยู่<small><b>${hold ? hold[0].toLocaleString() : 0}</b> การ์ดบริษัท${hold ? ` · ทุนเฉลี่ย ${hold[1].toFixed(2)}` : ''}</small></div></div><div class="item"><div class="nm">${pl >= 0 ? '💹 กำไร' : '📉 ขาดทุน'}<small><b style="color:${pl >= 0 ? SK_COL.up : SK_COL.dn}">${money(Math.round(Math.abs(pl)))}</b>${hold ? ` (${((price / hold[1] - 1) * 100).toFixed(1)}%)` : ''}</small></div></div></div>
-    <div class="rowf" style="margin-top:8px"><input id="skQty" type="number" min="1" value="${+p.skq > 0 ? Math.floor(+p.skq) : Math.min(10, maxBuy) || 1}" inputmode="numeric" data-price="${price}"><span class="sub" style="margin:0">การ์ดบริษัท · ซื้อได้สูงสุด ${maxBuy.toLocaleString()}</span></div>
-    <div class="sub" id="skCost" style="margin-top:4px">${skCostTxt(+p.skq > 0 ? Math.floor(+p.skq) : Math.min(10, maxBuy) || 1, price)}</div>
-    <div class="grid2" style="margin-top:6px">${B('🟢 ซื้อ', { fn: 'stock', st, op: 'buy', id: row[0] }, 'good')}${B('🔴 ขาย', { fn: 'stock', st, op: 'sell', id: row[0] }, 'warn', !hold)}${B(`ซื้อเต็มเงิน (${maxBuy.toLocaleString()})`, { fn: 'stock', st, op: 'buy', id: row[0], qty: maxBuy }, '', !maxBuy)}${B('ขายหมด', { fn: 'stock', st, op: 'sell', id: row[0], qty: hold ? hold[0] : 0 }, '', !hold)}</div>`;
-}
+const skCostTxt = (q, price) => { const g = q * price, fee = Math.max(G.stockFee[1], Math.round(g * G.stockFee[0])), tot = Math.ceil(g) + fee; return `ใช้เงิน <b class="${tot > me.money ? 'dn' : ''}">${money(tot)}</b> รวมค่าธรรมเนียม ${money(fee)}${tot > me.money ? ' (เงินไม่พอ)' : ''}`; };
 function drawSpark(c) {
   const v = c.dataset.spark.split(',').map(Number), g = c.getContext('2d'), W = c.width, H = c.height, lo = Math.min(...v), hi = Math.max(...v), up = v[v.length - 1] >= v[0];
   g.clearRect(0, 0, W, H); g.strokeStyle = up ? SK_COL.up : SK_COL.dn; g.lineWidth = 1.6; g.beginPath();
@@ -99,14 +76,6 @@ function staffHint(career) {
   if (!c) return '';
   if (me.career === career) return `<div class="jobbox ok">${c.icon} คุณทำงานเป็น<b>${c.name}</b> · Lv.${me.lv}</div>`;
   return `<div class="jobbox">💬 อยากเป็น ${c.icon} <b>${c.name}</b>? คุยกับ <b>${esc(n?.name || 'เจ้าหน้าที่')}</b> ที่ยืนอยู่ข้างๆ เพื่อสมัครงาน</div>`;
-}
-// 🕵️ the detective's case notebook: every closed case with its clues (newest first)
-function caseBook() {
-  const cs = me.cases || []; if (me.career !== 'detective' && !cs.length) return '';
-  const rows = cs.slice().reverse().map(c => `<div class="item" style="display:block"><b>${c.i || '🔎'} ${esc(c.t)}</b> <span class="tag">ปิดคดีแล้ว</span>
-    <div class="sub">${new Date(c.d).toLocaleDateString('th-TH', { day: 'numeric', month: 'short' })}${(c.c || []).length ? ' · เบาะแส: ' + c.c.map(esc).join(' → ') : ''}</div></div>`).join('');
-  return `<div class="jobbox"><b>📓 สมุดคดี</b> · ปิดคดีแล้ว ${cs.length} คดี${cs.length >= 40 ? ' (แสดง 40 คดีล่าสุด)' : ''}
-    ${rows ? `<div class="list" style="max-height:260px;overflow:auto">${rows}</div>` : '<div class="sub">ยังไม่มีคดี · ไปรับคดีแรกกับผู้กองเดชในหอสมุดเมือง</div>'}</div>`;
 }
 // 🪪 no driving licence yet: what it is for and the way to the test
 const driveBox = why => lic('driving') ? '' : `<div class="jobbox needLic">🪪 <b>${why}</b><div class="sub">สอบที่โชว์รูมรถ ${money(G.licenses.driving.price)} · ตอบ 3 ข้อ · ครั้งเดียวใช้ได้ตลอดชีพ</div>${B('🧭 พาไปสอบใบขับขี่', { fn: 'guide', key: 'dealer' }, 'primary')}</div>`;

@@ -228,13 +228,6 @@ function tex(name, tx, ty, px, py) {
 }
 // your own house: the floor / wallpaper picked for this storey (wd.houses[i][14] = { storey: [floor, wall] })
 // shop / home-menu preview of a floor (the real floor texture) or a wallpaper (its colour and pattern)
-// 🎨 gang HQ floor / wallpaper: the house styles, bought with the gang bank (server/gstyle.js: boss buys, boss/vice switch)
-function gStyleBox(g) {
-  const sec = (fl, defs, mine, cur) => Object.entries(defs).map(([id, d]) => { const has = !d.price || mine.includes(id), on = cur === id || !cur && !d.price, pr = d.price * (g.stMul || 2);
-    return `<div class="look fcard ${on ? 'on' : ''}">${styleThumb(fl, id)}<small>${esc(d.name)}</small>${on ? '<em>✅ ใช้อยู่</em>' : has ? B('ใช้ลายนี้', { fn: 'gang', op: 'gdstyle', w: fl ? 'fl' : 'wl', id }, '', g.role === 'mem') : B(money(pr), { fn: 'gang', op: 'gdstyle', w: fl ? 'fl' : 'wl', id }, 'good', g.role !== 'boss' || g.bank < pr)}</div>`; }).join('');
-  return `<div class="sub">เปลี่ยนพื้นและผนังในฐานแก๊ง · ซื้อด้วยเงินคลังแก๊ง (หัวหน้าซื้อ · หัวหน้า/รองสลับลายได้) · ซื้อครั้งเดียวใช้ได้ตลอด · คลัง ${money(g.bank)}</div>
-    <div class="secT">🟫 พื้น</div><div class="looks rshop">${sec(true, G.shop.hfloors, g.gfl || [], g.gst?.[0])}</div><div class="secT">🎨 ผนัง</div><div class="looks rshop">${sec(false, G.shop.hwalls, g.gwl || [], g.gst?.[1])}</div>`;
-}
 function styleThumb(isFloor, id) {
   if (isFloor) return `<canvas class="fspr" data-spr="${id}" width="96" height="80"></canvas>`;
   const w = G.shop.hwalls[id]; return `<div class="wallSw ${w.pat || ''}" style="--c:${w.c};--d:${shade(w.c, -.3)};--e:${shade(w.c, -.18)}"></div>`;

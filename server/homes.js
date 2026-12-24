@@ -28,8 +28,8 @@ function awards(list, curWeek) {
   return out;
 }
 
-const board = (list, week, top = 10) => list.filter(a => a.hl?.w === week && a.hl.n > 0)
-  .sort((x, y) => y.hl.n - x.hl.n || x.hl.t - y.hl.t).slice(0, top).map(a => ({ n: a.name, hearts: a.hl.n }));
+const board = (list, week, top = 10, more = () => null) => list.filter(a => a.hl?.w === week && a.hl.n > 0)
+  .sort((x, y) => y.hl.n - x.hl.n || x.hl.t - y.hl.t).slice(0, top).map(a => ({ n: a.name, hearts: a.hl.n, ...more(a) }));   // more = what the window draws beside a name (house level, face)
 
 // Private keepsakes. Keep categories separate so a busy open house can't evict a pet milestone.
 const compliments = ['heart', 'cozy', 'style', 'garden'];

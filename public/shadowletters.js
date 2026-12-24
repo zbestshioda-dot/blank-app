@@ -49,26 +49,6 @@ function fbText(n) {
   return [`🆕 อัปเดตเกม Lifetown ชีวิตนี้เลือกได้! (${L[0].d.replace(/\s*\(.*\)/, '')})`, '',
     ...L.flatMap(x => x.items.map(t => '• ' + fbClean(t))), '', `🎮 เล่นฟรีบนมือถือ/คอม ไม่ต้องโหลด: ${location.origin}`, '#Lifetown #เกมมือถือ #เกมออนไลน์'].join('\n');
 }
-// the pop-up after an update shows only the top 3 lines (put the big ones first in NEWS); ⚙️ → 🆕 shows everything
-function newsHtml(p) {
-  if (p?.brief) {
-    const i = NEWS.findIndex(n => n.v === p.since), L = NEWS.slice(0, i < 1 ? 1 : i).flatMap(n => n.items), more = L.length - 3;
-    return `<h2>🆕 มีอะไรใหม่</h2><ul style="margin:4px 0 0;padding-left:20px;line-height:1.7;font-size:15px">${L.slice(0, 3).map(t => `<li>${t}</li>`).join('')}</ul>`
-      + (more > 0 ? `<div class="sub" style="margin-top:8px">และอีก ${more} อย่าง</div>` : '') + `<div style="margin-top:10px">${B('📜 ดูอัปเดตทั้งหมด', { fn: 'open', kind: 'news' })}</div>`;
-  }
-  const count = p.n || 5;
-  const cards = NEWS.slice(0, count).map(n => {
-    const [first, ...rest] = n.items;
-    const cover = '<img class="newsCover" src="assets/hud/news.webp" alt="">';
-    const title = first.replace(/<[^>]*>/g, '');
-    const headline = Array.from(title).slice(0, 52).join('') + (Array.from(title).length > 52 ? '…' : '');
-    if (title === headline && !rest.length) return `<div class="newsStory">${cover}<span>📅 ${n.d}</span> ${first}</div>`;
-    return `<details class="newsStory"><summary>${cover}<span>📅 ${n.d}</span> ${esc(headline)}</summary>
-      <ul>${(title === headline ? rest : n.items).map(t => `<li>${t}</li>`).join('')}</ul></details>`;
-  }).join('');
-  const more = NEWS.length - count;
-  return `<h2>🆕 อัปเดตล่าสุด</h2>${cards}` + (more > 0 ? B(`📜 ดูย้อนหลังเพิ่ม (เหลืออีก ${more} ครั้ง)`, { fn:'qtab', set:{n:count + 5} }) : '');
-}
 // the news pops up only while the player is idle: it used to open the moment a farm/shop panel closed and swallow the next tap
 let newsDone = false, lastTapT = 0;
 addEventListener('pointerdown', () => { lastTapT = Date.now(); }, true);

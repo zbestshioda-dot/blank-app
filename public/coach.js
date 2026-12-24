@@ -22,7 +22,7 @@ const coVis = e => { if (!e) return null; const r = e.getBoundingClientRect(); r
 const coApp = n => { const e = $(`.phApp[data-n="${n}"]`); if (!e) return coQ('#panelBody .phPages'); if (coVis(e)) return e; if (performance.now() - CO.t0 > 2200) e.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); return coQ('#panelBody .phDots') || coQ('#panelBody .phPages'); };
 const coPhone = () => coQ('#fmPhone') || coQ('#phoneBtn') || coQ('#hamBtn');
 const coQ = s => { for (const e of document.querySelectorAll(s)) if (coVis(e)) return e; return null; };
-const coBtn = sub => { let off = null; for (const b of document.querySelectorAll('#panelBody button[data-m]')) if (b.dataset.m.includes(sub)) { if (coVis(b) && coInView(b)) return b; off = off || b; }
+const coBtn = sub => { let off = null; for (const b of document.querySelectorAll('#panelBody button[data-m],#fkPop button[data-m]')) if (b.dataset.m.includes(sub)) { if (coVis(b) && coInView(b)) return b; off = off || b; }
   if (off && CO.scr !== CO.i + sub) { CO.scr = CO.i + sub; off.scrollIntoView({ block: 'center', behavior: 'smooth' }); }   // in the panel but scrolled out of sight: bring it in
   return off && coVis(off) ? off : null; };
 const coInView = e => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; };
@@ -44,7 +44,7 @@ const coCareers = () => Object.entries(G.careers || {}).filter(([k, c]) => k !==
 // go = guide arrow target, enter = once on arrival, done = move on, manual = a "next" button, soft = ring only (no dim)
 const coUse = id => [
   { t: 'แตะปุ่ม 🎒 กระเป๋า', enter: () => { if (panel && !coPanel('bag')) closePanel(); }, el: () => coQ('#bagBtn'), done: () => coPanel('bag') },
-  { t: `แตะ ${G.items[id]?.icon || ''} ${G.items[id]?.name || ''} ในกระเป๋า`, pk: 'bag', el: () => coBtn(`"gsel":"${id}"`), done: () => coPanel('bag') && panel.gsel === id || !!coBtn(`"t":"use","item":"${id}"`) },
+  { t: `แตะ ${G.items[id]?.icon || ''} ${G.items[id]?.name || ''} ในกระเป๋า`, pk: 'bag', el: () => coBtn(`"k":"bgIt","id":"${id}"`), done: () => coPanel('bag') && panel.pop?.id === id || !!coBtn(`"t":"use","item":"${id}"`) },
   { t: id === 'bento' ? 'กด กิน เลย!' : 'กด ใช้ เพื่อกินยา', pk: 'bag', el: () => coBtn(`"t":"use","item":"${id}"`), enter: () => { CO.d.n0 = coInv(id); coSave(); }, done: () => coInv(id) < (CO.d.n0 ?? 1) },
 ];
 const COACH = () => [
