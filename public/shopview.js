@@ -113,14 +113,14 @@ const svTree = k => /^(gtree|gsakura|gpine|gpalm|gbush|ghedge|gtopiary|ghring|gh
 const svDay = () => Math.floor((Date.now() + clockOff + 7 * 3600e3) / 864e5);
 const SV_SHOP = {
   furnshop(p) {
-    const F = Object.entries(G.shop.furniture).filter(([, f]) => !f.gift && !f.craft), mk = ks => ks.map(k => SV_MK.f(p.st, k)).sort(svAsc);
+    const F = Object.entries(G.shop.furniture).filter(([, f]) => !f.gift && !f.craft && !f.nosale), mk = ks => ks.map(k => SV_MK.f(p.st, k)).sort(svAsc);
     return { key: 'ftab', nm: 'ร้านเฟอร์นิเจอร์', info: `${hoursTxt('furnshop')} · ซื้อแล้วส่งเข้าคลังที่บ้าน จัดวางเองด้วยปุ่ม 🛋️ จัดบ้าน · ความสบายรวมสูงสุด ⭐30${me.hown ? ` · บ้านเลขที่ ${me.house + 1} ความสบาย ⭐ ${me.comfort}` : ''}`,
       cats: [['basic', '⭐', 'พื้นฐาน'], ['live', '🛋️', 'นั่งเล่น'], ['bed', '🛏️', 'ห้องนอน'], ['kitchen', '🍳', 'ครัว'], ['bath', '🛁', 'ห้องน้ำ'], ['deco', '🌿', 'ของแต่ง'], ['fun', '🎮', 'บันเทิง'], ['wall', '🧱', 'กั้นห้อง'], ['garden', '🌳', 'สวน'], ['hfloor', '🟫', 'พื้น'], ['hwall', '🎨', 'ผนัง']],
       list: c => c === 'hfloor' || c === 'hwall' ? Object.keys(c === 'hfloor' ? G.shop.hfloors : G.shop.hwalls).map(id => SV_MK.w(p.st, c + '|' + id)).sort(svAsc) : mk(F.filter(([, f]) => (f.cat || 'basic') === c).map(e => e[0])),
       pick: () => { const L = mk(F.filter(([, f]) => f.comfort > 1 && !f.multi && !f.gem).map(e => e[0])).filter(g => !g.own && !svLack(g)).sort((a, b) => G.shop.furniture[b.k.slice(2)].comfort - G.shop.furniture[a.k.slice(2)].comfort || a.lc - b.lc); return L[0] && [L[0], 'สบายที่สุดในงบของคุณ']; } };
   },
   plantshop(p) {
-    const F = Object.entries(G.shop.furniture).filter(([, f]) => !f.gift && !f.craft), mk = ks => ks.map(k => SV_MK.f(p.st, k)).sort(svAsc), gd = F.filter(([, f]) => f.cat === 'garden').map(e => e[0]);
+    const F = Object.entries(G.shop.furniture).filter(([, f]) => !f.gift && !f.craft && !f.nosale), mk = ks => ks.map(k => SV_MK.f(p.st, k)).sort(svAsc), gd = F.filter(([, f]) => f.cat === 'garden').map(e => e[0]);
     if (p.ptab === 'garden') p.ptab = 'tree';
     return { key: 'ptab', nm: 'ร้านต้นไม้', info: `${hoursTxt('flower')} · ต้นไม้และของแต่งสวนส่งเข้าคลังที่บ้าน วางเองด้วยปุ่ม 🛋️ จัดบ้าน · เมล็ดกับเครื่องมือเข้ากระเป๋า · ขุดดินใช้ ⛏️ จอบ รดน้ำใช้ 🚿 บัวรดน้ำ`,
       cats: [['tree', '🌳', 'ต้นไม้'], ['flower', '🌷', 'ดอกไม้'], ['decor', '⛲', 'แต่งสวน'], ['indoor', '🪴', 'ในบ้าน'], ['seed', '🌱', 'เมล็ด']],

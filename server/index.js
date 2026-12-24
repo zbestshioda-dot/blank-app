@@ -571,7 +571,7 @@ function ySprinkle(a, all) {               // sprinklers (or rain: all) water ev
   if (n) { a.sd = true; markMe(a); wdAt = 0; }
   return n;
 }
-// 🧰 the tool swung in the garden (0 hoe, 1 watering can, 2 seed bag): everyone in the same area sees it in the hand
+// 🧰 the tool swung in the garden (0 hoe, 1 watering can, 2 seed bag, 3 picking by hand): everyone in the same area sees it in the hand
 function ftool(a, k) { const s = JSON.stringify({ t: 'ftool', id: a.id, k }), ar = areaId(a); for (const b of online.values()) if (b.ws?.readyState === 1 && areaId(b) === ar) b.ws.send(s); }
 const soilStat = a => stat(a, 'plots', FARM.dugCount(furnOf(a)), true);   // 🏅 เจ้าของไร่: how many cells are dug at home
 function yardFarm(a, m) {
@@ -614,49 +614,47 @@ function yardFarm(a, m) {
     const c = D.CROPS[pl[0]], n = rint(c.min, c.max) + Math.min(5, Math.floor(lvl(a, 'farmer') / 3)) + tier(a, 'farmer');
     addItem(a, pl[0], n); delete a.ycrops[k]; addXp(a, 1, 'farmer'); markMe(a); quest(a, 'harvest'); stat(a, 'harvest'); wdAt = 0;
     if (pl[0] === 'durian') stat(a, 'durian');
-    ftool(a, 0); return toast(a, `เก็บเกี่ยว ${D.ITEMS[pl[0]].icon}${D.ITEMS[pl[0]].name} ได้ ${n} หน่วย`, '🧺');
+    ftool(a, 3); return toast(a, `เก็บเกี่ยว ${D.ITEMS[pl[0]].icon}${D.ITEMS[pl[0]].name} ได้ ${n} หน่วย`, '🧺');
   }
 }
-// soil tiles: each cell grows one plant; 'all' works on the whole connected bed the tapped cell belongs to
-function soilBed(a, k) {
-  const cell = o => { const p = a.fpos[o]; return p && p[0] === YARD_FL && D.FURNITURE[fbase(o)]?.tile ? `${Math.floor(p[1])},${Math.round(p[2]) - 1}` : null; };
-  const at = new Map(); for (const o of furnOf(a)) { const c = cell(o); if (c) at.set(c, o); }
-  const out = [k], seen = new Set([cell(k)]);
-  for (let i = 0; i < out.length; i++) { const [x, y] = cell(out[i]).split(',').map(Number); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const c = `${x + dx},${y + dy}`; if (at.has(c) && !seen.has(c)) { seen.add(c); out.push(at.get(c)); } } }
-  return out;
-}
+// soil tiles: each cell grows one plant and is sown, watered and picked one at a time
 function soilFarm(a, k, m) {
-  const keys = m.all ? soilBed(a, k) : [k];
-  if (m.op === 'plant') {
+  if (m.op === 'fill') {                      // ⛏️ the hoe again on a soil cell: grass again. What grows there is lost, so the page asks first (ok)
+    if (!(a.inv?.hoe > 0)) return toast(a, 'ต้องมีจอบก่อน · ซื้อได้ที่ร้านต้นไม้ 🌳', '⛏️', false);
+    if (a.ycrops[k] && !m.ok) return toast(a, 'ช่องนี้มีผักปลูกอยู่', '🌱', false);
+    if (!spend(a, FARM.DIG_EN)) return;
+    const own = FARM.fillIn(a, k); ftool(a, 0); soilStat(a); markMe(a); wdAt = 0;
+    return own && toast(a, 'เก็บแปลงดินที่ซื้อไว้เข้าคลังบ้านแล้ว วางใหม่ได้ที่ 🛋️ จัดบ้าน', '📦');
+  }
+  if (m.op === 'plant') {                     // 🌱 one seed into this cell
     const c = D.CROPS[m.crop]; if (!c) return;
-    const empty = keys.filter(o => !a.ycrops[o]); if (!empty.length) return toast(a, 'แปลงนี้ปลูกเต็มแล้ว', '⚠️', false);
-    const { energy, free, bag, n } = FARM.plantFrom(a, m.crop, empty.length);   // 🎁 free seeds first, then seed packets from the bag
+    if (a.ycrops[k]) return toast(a, 'ช่องนี้มีผักปลูกอยู่', '🌱', false);
+    const { free, bag, n } = FARM.plantFrom(a, m.crop, 1);   // 🎁 free seeds first, then seed packets from the bag
     if (!n) return toast(a, `ไม่มี${D.ITEMS[FARM.seedId(m.crop)].name} · ซื้อได้ที่ร้านต้นไม้ 🌳`, '🌱', false);
-    if (!spend(a, energy)) return;
+    if (!spend(a, FARM.SOW_EN)) return;
     FARM.useFree(a, m.crop, free); addItem(a, FARM.seedId(m.crop), -bag);
-    const g = FARM.growMul(ev('rain'), ev('drought'), tier(a, 'farmer')), wet = wetCells(a);
-    for (const o of empty.slice(0, n)) { const w = ev('rain') || wet.has(soilCell(a, o)) ? 1 : 0; a.ycrops[o] = [m.crop, now() + c.grow * 1000 * g * (w ? 1 : DRY), w]; }
+    const g = FARM.growMul(ev('rain'), ev('drought'), tier(a, 'farmer')), w = ev('rain') || wetCells(a).has(soilCell(a, k)) ? 1 : 0;
+    a.ycrops[k] = [m.crop, now() + c.grow * 1000 * g * (w ? 1 : DRY), w];
     markMe(a); wdAt = 0; ftool(a, 2); nxEv(a, 'plant');
     return;   // no pop-up after planting: the bed's sign shows 💧 for dry cells
   }
   if (m.op === 'water') {
     if (!(a.inv?.wcan > 0)) return toast(a, 'ต้องมีบัวรดน้ำก่อน · ซื้อได้ที่ร้านต้นไม้ 🌳', '🚿', false);
-    const t = now(), dry = keys.filter(o => a.ycrops[o]?.[2] === 0 && a.ycrops[o][1] > t); if (!dry.length) return toast(a, m.all ? 'แปลงนี้รดน้ำครบแล้ว' : 'ช่องนี้ไม่ต้องรดน้ำ', '💧', false);
-    if (!spend(a, FARM.waterCost(dry.length))) return;   // 🚿 the can in the hand: one cell; the bed card (all): every dry cell of the bed
-    for (const o of dry) waterCrop(a.ycrops[o], t);
-    markMe(a); wdAt = 0; ftool(a, 1);
-    return toast(a, dry.length > 1 ? `รดน้ำแล้ว ${dry.length} ช่อง โตเร็วขึ้นเท่าตัว 💧` : 'รดน้ำแล้ว ผักช่องนี้โตเร็วขึ้นเท่าตัว 💧', '💧');
+    const t = now(), pl = a.ycrops[k]; if (pl?.[2] !== 0 || pl[1] <= t) return toast(a, 'ช่องนี้ไม่ต้องรดน้ำ', '💧', false);
+    if (!spend(a, FARM.WATER_EN)) return;
+    waterCrop(pl, t); markMe(a); wdAt = 0; ftool(a, 1);
+    if (a._wtold) return; a._wtold = 1;   // 🚿 cell after cell: the splash and the wet soil say it, the words only the first time
+    return toast(a, 'รดน้ำแล้ว ผักช่องนี้โตเร็วขึ้นเท่าตัว 💧', '💧');
   }
   if (m.op === 'harvest') {
-    const ripe = keys.filter(o => a.ycrops[o] && a.ycrops[o][1] <= now()); if (!ripe.length) return toast(a, 'ยังไม่มีอะไรสุก', '🌱', false);
-    if (!spend(a, Math.max(2, Math.ceil(ripe.length * .8)))) return;
-    const got = {}, cells = [], yd = D.YARDS[a.house];
-    for (const o of ripe) { const id = a.ycrops[o][0], n = rint(1, 2) + (Math.random() < .15 * tier(a, 'farmer') ? 1 : 0); got[id] = (got[id] || 0) + n; delete a.ycrops[o];   // save-ok (harvested)
-      const p = a.fpos[o]; if (p && yd) cells.push([yd.x + p[1], yd.y + p[2] - 1, id, n]); }
-    if (cells.length) send(a, { t: 'hvst', c: cells });   // 🧺 "+n" floats over each cell
-    for (const [id, n] of Object.entries(got)) { addItem(a, id, n); if (id === 'durian') stat(a, 'durian'); }
-    addXp(a); markMe(a); quest(a, 'harvest'); stat(a, 'harvest'); wdAt = 0; ftool(a, 0);
-    return toast(a, `เก็บเกี่ยว ${Object.entries(got).map(([id, n]) => `${D.ITEMS[id].icon}${D.ITEMS[id].name} ${n}`).join(' · ')}${(a.stats?.harvest || 0) <= 5 ? ' · ขายได้ที่ตลาดกลาง หรือเก็บไว้ให้ชาวเมืองที่ขอ' : ''}`, '🧺');
+    const pl = a.ycrops[k]; if (!pl || pl[1] > now()) return toast(a, 'ยังไม่มีอะไรสุก', '🌱', false);
+    if (!spend(a, FARM.PICK_EN)) return;
+    const id = pl[0], n = rint(1, 2) + (Math.random() < .15 * tier(a, 'farmer') ? 1 : 0), p = a.fpos[k], yd = D.YARDS[a.house]; delete a.ycrops[k];   // save-ok (harvested)
+    send(a, { t: 'hvst', c: [[yd.x + p[1], yd.y + p[2] - 1, id, n]] });   // 🧺 "+n" floats over the cell
+    addItem(a, id, n); if (id === 'durian') stat(a, 'durian'); markMe(a); wdAt = 0; ftool(a, 3);
+    if (!FARM.pickCounts(a, now())) return;
+    addXp(a); quest(a, 'harvest'); stat(a, 'harvest');
+    if ((a.stats?.harvest || 0) <= 5) toast(a, `เก็บเกี่ยว ${D.ITEMS[id].icon}${D.ITEMS[id].name} ${n} · ขายได้ที่ตลาดกลาง หรือเก็บไว้ให้ชาวเมืองที่ขอ`, '🧺');
   }
 }
 function exitRoom(a) {
@@ -5856,7 +5854,7 @@ function act(a, m) {
     }
     case 'house.furnish': {
       if (houses[s.house] !== a) return toast(a, 'นี่ไม่ใช่บ้านของคุณ', '🔒', false);
-      const f = D.FURNITURE[m.item]; if (!f || f.gift || f.craft) return;
+      const f = D.FURNITURE[m.item]; if (!f || f.gift || f.craft || f.nosale) return;
       if (a.furniture.includes(m.item)) return toast(a, `มี${f.name}แล้ว`, 'ℹ️', false);
       if (!pay(a, f.price)) return;
       a.furniture = [...a.furniture, m.item]; markMe(a); wdAt = 0;
@@ -5880,6 +5878,7 @@ function act(a, m) {
         return toast(a, `ซื้อ${fl ? 'พื้น' : 'วอลเปเปอร์'} "${def.name}" แล้ว · เปลี่ยนได้ที่ 🛋️ จัดบ้าน › แท็บพื้น/ผนัง`, fl ? '🟫' : '🎨');
       }
       const f = D.FURNITURE[m.item]; if (!f || f.gift || f.craft) return;   // craft-only pieces come from the workshop
+      if (f.nosale) return toast(a, 'แปลงผักเลิกขายแล้ว · ซื้อจอบที่ร้านต้นไม้ แล้วขุดดินในสวนเองได้เลย', '⛏️', false);
       if (s.type === 'plantshop' && f.cat !== 'garden' && !D.PLANT_INDOOR.includes(m.item)) return toast(a, 'ร้านต้นไม้ขายแต่ต้นไม้และของแต่งสวนนะ', '🌳', false);
       let key = m.item;
       if (f.multi) {                        // walls, doors, screens, garden pieces: buy as many as you need (up to 20 at a time)
@@ -8532,7 +8531,7 @@ function onMessage0(ws, raw) {
     case 'bankop': { if (a.down) return; if (!cd(a, 'bankop', 400, true)) return; if (!['deposit', 'withdraw', 'borrow', 'repay'].includes(m.op)) return; return bankOp(a, { a: m.op, amt: m.amt }); }   // banking from the phone app
     case 'rideoff': { if (a.fun) { rideOff(a); markMe(a); } return; }
     case 'stock': { if (a.down) return; if (!cd(a, 'stock', 400, true)) return; return stockTrade(a, m); }   // trading from the phone app
-    case 'hold': { if (!cd(a, 'hold', 300) || !HOLD.hold(a, m, D.ITEMS)) return; markMe(a); sendRoster(); return; }   // ✋ an item from the bag in the hand (everyone sees it)
+    case 'hold': { if (!cd(a, 'hold', 250, true) || !HOLD.hold(a, m, D.ITEMS)) return; markMe(a); sendRoster(); return; }   // ✋ an item from the bag in the hand (everyone sees it)
     case 'umbcol': { if (!hasUmb(a) || !(m.c >= 0 && m.c < 6) || !cd(a, 'umbcol', 1000)) return; a.umbc = m.c | 0; markMe(a); sendRoster(); return toast(a, '🎨 เปลี่ยนสีร่มแล้ว', '☂️'); }
     case 'umbbuy': {                         // buying from the umbrella man (only while he is in the square)
       const n = umbNpc(); if (!n || areaId(a) !== n.area || dist(a, n) > 3.5) return toast(a, 'เดินเข้าไปใกล้ลุงชัยอีกนิด', '☂️', false);

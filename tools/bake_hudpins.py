@@ -141,6 +141,7 @@ def stick(n=300):
 
 
 if __name__ == '__main__':
+    for n, s, rot in (('hoe', 'farmtool/hoe_left.png', -40), ('can', 'farmtool/can_left.png', 0)): im = Image.open(os.path.join(A, s)).convert('RGBA'); icon(n, im.resize((im.width * 12, im.height * 12), Image.NEAREST), rot=rot)   # 🧰 toolbtn.js
     two(192, "pin", ring=.066); two(264, 'pinbig', beads=44, ring=.088, rays=18); stick()
     for n, s, k in (('bag', 'nlt/ic_bag_c.webp', {}), ('sleep', 'nlt/ic_sleep_c.webp', {}), ('smile', 'nlt/ic_emoji_c.webp', {}), ('ride', 'nlt/act/moto.webp', {}), ('camera', 'nlt/ic_camera_d.webp', {'line': 4}), ('sofa', 'nlt/act/sofa.webp', {}),
                     ('pot', 'nlt/act/pot.webp', {}), ('bowl', 'hud/bowl.webp', {'line': 4}), ('crown', 'nlt/ic_crown_c.webp', {}), ('run', 'nlt/act/run.webp', {}), ('walk', 'nlt/act/walk.webp', {}), ('fling', 'nlt/act/grab.webp', {}), ('chest', 'nlt/act/chest.webp', {}),

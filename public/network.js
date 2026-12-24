@@ -311,7 +311,7 @@ function handle(m) {
     case 'afx': if (m.kind === 'gavel') { FX.play('ding'); } else if (m.kind === 'bid') FX.play('pop'); else if (m.kind === 'win') { FX.play('coin', true); FX.play('levelup'); } else if (m.kind === 'lose') FX.play('lose'); else FX.play('notice'); if (panel?.kind === 'warehouse') refreshPanel(true); break;
     case 'mq': misAsk(m); break;
     case 'exam': if (EXAM && EXAM.bed === m.bed) { EXAM.ready = m.ready; refreshPanel(); } break;
-    case 'ftool': FTOOL.set(m.id, [m.k, performance.now()]); break;
+    case 'ftool': if (m.k === 2 && m.id === myId) toolPlanted(); if (!toolEcho(m)) FTOOL.set(m.id, [m.k, performance.now()]); break;
     case 'hvst': hvstAdd(m); break;
     case 'bbdone': bbDone(m); break;
     case 'utsay': utSay(m); break;

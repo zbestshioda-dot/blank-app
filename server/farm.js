@@ -5,15 +5,22 @@ const growMul = (rain, drought, tier) => (rain ? 0.5 : drought ? 1.6 : 1) * (1 -
 // soil tiles cost a third of the seed price each, rounded up per tile; energy: 0.8 a tile, at least 2
 const soilCost = (seed, n) => ({ seed: Math.ceil(seed / 3), cost: Math.ceil(seed / 3) * n, energy: Math.max(2, Math.ceil(n * .8)) });
 // ⛏️ digging your own soil with a hoe (bought once): 2 energy a cell, the dug cell is a free soil tile (worth nothing when thrown away)
-const HOE_PRICE = 500, DIG_EN = 5, WATER_EN = 5, DIG_MAX = 60;
-// 🚿 the can in the hand waters one cell (5 energy); the bed card waters every dry cell of the bed for the same energy as planting them
-const waterCost = n => n > 1 ? Math.max(WATER_EN, Math.ceil(n * .8)) : WATER_EN;
+const HOE_PRICE = 500, DIG_EN = 5, WATER_EN = 1, DIG_MAX = 60;
+// 🚿 the can waters one cell at a time, never a whole bed (user-set 24 Dec): 1 energy a cell, so a bed costs what the old whole-bed button took (it was 5 a cell by hand)
 // 🧺 the town market pays half the market price for home-grown produce (the farm buyer's old rate: that map is gone), other goods 30%
 const CROP_RATE = .5;
 const npcRate = (it, other) => it?.kind === 'crop' ? CROP_RATE : other;
 const isDug = k => /#d\d+$/.test(String(k));
 const digKey = owned => { const s = new Set(owned); let n = 1; while (s.has('gsoil#d' + n)) n++; return 'gsoil#d' + n; };
 const dugCount = owned => owned.filter(isDug).length;
+// 🌱 every cell is sown and picked by hand (user-set 24 Dec, no whole-bed buttons): 1 energy each, a bed costs what the old buttons took
+const SOW_EN = 1, PICK_EN = 1;
+const seedsOf = (a, crop) => (a.inv?.[seedId(crop)] || 0) + (freeLeft(a)[crop] || 0);   // the free ones can be held and sown too
+// 🧺 job EXP, material drops, quests and the "harvests" count go by the round, not by the cell (one press used to pick a whole bed): the first cell, then again after 20 s of picking
+const PICK_ROUND = 20e3;
+const pickCounts = (a, t) => { if (t - (a._pkT || -1e15) < PICK_ROUND) return false; a._pkT = t; return true; };
+// ⛏️ fill a soil cell in: a dug one is gone, a bought one (sold until 24 Dec) goes to the home storage and stays the player's -> true. fpos [0] = in storage
+const fillIn = (a, k) => { if (a.ycrops) delete a.ycrops[k]; if (isDug(k)) { a.furniture = (a.furniture || []).filter(o => o !== k); delete a.fpos?.[k]; return false; } a.fpos = { ...(a.fpos || {}), [k]: [0] }; return true; };   // save-ok (the player filled this cell in and said yes to losing the plant)
 // 🎁 free seeds every player gets once (used before paying)
 const FREE_SEEDS = { carrot: 5, strawberry: 5 };
 const freeLeft = a => ({ ...FREE_SEEDS, ...(a.fseed || {}) });
@@ -26,6 +33,6 @@ const seedId = crop => 'sd_' + crop;
 const seedPrice = seed => Math.ceil(seed / 3);
 const shopPrice = (id, CROPS) => TOOL_PRICE[id] || (/^sd_/.test(id) && Object.hasOwn(CROPS, id.slice(3)) ? seedPrice(CROPS[id.slice(3)].seed) : 0);
 // plant up to n cells: free seeds first, then seed packets from the bag -> { free, bag, n (cells planted), energy }
-const plantFrom = (a, crop, n) => { const f = Math.min(n, freeLeft(a)[crop] || 0), b = Math.min(n - f, a.inv?.[seedId(crop)] || 0); return { free: f, bag: b, n: f + b, energy: Math.max(2, Math.ceil((f + b) * .8)) }; };
+const plantFrom = (a, crop, n) => { const f = Math.min(n, freeLeft(a)[crop] || 0), b = Math.min(n - f, a.inv?.[seedId(crop)] || 0); return { free: f, bag: b, n: f + b }; };
 const FIELD_SEEDS = 3;   // 🌱 the old big vegetable bed (gfield) takes 3 seeds a planting (same as its old seed price)
-module.exports = { waterCost, CROP_RATE, npcRate, FIELD_SEEDS, TOOL_PRICE, seedId, seedPrice, shopPrice, plantFrom, growMul, soilCost, HOE_PRICE, DIG_EN, WATER_EN, DIG_MAX, isDug, digKey, dugCount, FREE_SEEDS, freeLeft, plantCost, useFree };
+module.exports = { SOW_EN, PICK_EN, PICK_ROUND, seedsOf, pickCounts, fillIn, CROP_RATE, npcRate, FIELD_SEEDS, TOOL_PRICE, seedId, seedPrice, shopPrice, plantFrom, growMul, soilCost, HOE_PRICE, DIG_EN, WATER_EN, DIG_MAX, isDug, digKey, dugCount, FREE_SEEDS, freeLeft, plantCost, useFree };

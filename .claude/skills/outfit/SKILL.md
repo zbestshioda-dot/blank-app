@@ -5,7 +5,7 @@ description: Add a new character outfit (ชุดใหม่) to the game from
 
 # Add an outfit
 
-1. `git pull -q`. Check the sheet exists: `ls tools/sheets | grep fashion_` (3x3 sheet, beige background; row1 front, row2 back, row3 side). Women's version = id prefixed with `f`.
+1. `git pull -q`. Check the sheet exists: `ls tools/sheets | grep fashion_` (OLD body, 3x3 sheet on beige: for new outfits use "New body" below). Women's version = id prefixed with `f`.
 2. Build into the atlas: `python3 tools/add_fashion.py` (safe to re-run).
 3. If the outfit is dyeable (listed in `DYE_SETS` in `server/data.js`): `python3 tools/dye_masks.py`.
 4. Split for the game: `python3 tools/split_pchar.py`, then bump `CH_V` in `public/game.js` (`grep -n "CH_V *=" public/game.js`).
@@ -15,7 +15,8 @@ description: Add a new character outfit (ชุดใหม่) to the game from
 
 # New body (ตัวละครแบบใหม่, Dec 2026) — use this for every new outfit now
 
-Art: one 3x3 picture per outfit `tools/art_src/newchar/<id>.jpg` (row1 front, row2 back, row3 side, 3 walk steps each; prompts in `tools/art_src/newchar/PROMPTS.md`).
+Art: one picture per outfit `tools/art_src/newchar/<id>.jpg`, 3 columns × 6 rows (rows 1–3 walk front / back / side, rows 4–6 the same with the arms raised), drawn on the template `tools/art_src/newchar/body.jpg` (attach it to the prompt; prompts in `tools/art_src/newchar/PROMPTS.md`).
+Farm tools need no extra art: `public/toolgrip.js` takes the arm (sleeve + hand) from the side walk picture and the armless body from the raised-arm rows. So the hand must show in row 3; if cloth hides it, the fist gets the cloth's colour. After building look at every pose: `__lt.grip(['<id>'], 100)` in the browser gives a PNG data URL (call it twice, the sheet loads first).
 A raw AI sheet on magenta: clean it first, into a NEW folder: `python3 tools/clean_sheet.py <file> --out <scratchpad>/cl` (look at `_preview.png`).
 
 1. Add `<id>` to `ART` in `tools/build_newchar.py`; women's own drawing → `FEM_ART`. Head flag in `FLAG` (default `-` bald: hair + face added):

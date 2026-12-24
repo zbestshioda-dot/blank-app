@@ -497,9 +497,9 @@ function cropTags() {
 // 🟫 hoed soil from assets/soil.webp (row 0 dry, row 1 wet; 16 joins = soilSprite's y_soil<i>); wet fades in over 0.6 s after watering
 const SOIL_IMG = keptSheet('assets/soil.webp?v=1'), SOIL_WET = new Map();
 function drawSoil(e, X, Y) {
-  if (!SOIL_IMG.naturalWidth) return false;
+  if (!SOIL_IMG.naturalWidth) return false; if (digSoon(Math.floor(e[1]), Math.round(e[2]) - 1)) return true;
   const i = +e[0].slice(6) || 0, x = Math.round((e[1] - .5) * TS + X), y = Math.round((e[2] - 1) * TS + Y), s = Math.ceil(TS);
-  const pl = wd?.houses?.[e[4].house]?.[10]?.[e[4].k], wet = !!pl && pl[2] !== 0 && pl[1] > Date.now() + clockOff, now = performance.now();
+  const pl = wd?.houses?.[e[4].house]?.[10]?.[e[4].k], now = performance.now(), fw = FTOOL.get(myId), wet = !!pl && pl[2] !== 0 && pl[1] > Date.now() + clockOff && !(fw?.[0] === 1 && fw[2]?.k === e[4].k && now - fw[1] < DIG_CFG.can.hit * 1100);   // (my own pour: wet when the water lands)
   let w = SOIL_WET.get(e[4].k); if (!w || w[0] !== wet) SOIL_WET.set(e[4].k, w = [wet, w ? now : 0]);
   const a = Math.min(1, (now - w[1]) / 600), wa = wet ? a : 1 - a;
   ctx.drawImage(SOIL_IMG, i * 64, 0, 64, 64, x, y, s, s);
@@ -558,44 +558,18 @@ function drawSoilCrop(e, X, Y, t) {
 const FTOOL = new Map(), FTOOL_IMG = new Image(); FTOOL_IMG.src = 'assets/ftools.webp?v=1';
 function drawFTool(p, px, py, H, dir) {
   const f = FTOOL.get(p.id), u = f ? (performance.now() - f[1]) / 1100 : 2;
-  if (f && f[0] === 0 && u <= 1) { if (dir !== 'up') digHoe(p, px, py, H, dir); return; }   // ⛏️ the hoe swing lives in digfx.js (facing up it is drawn behind the body)
-  if (f && f[0] === 1 && u <= 1 && canDraw(px, py, dir, u)) return canDrops(px, py, H, dir, u);   // 🚿 the can art pours (the drops still fall)
-  if (u > 1 || f[0] === 0) { const hk = p.id === myId && heldTool ? { hoe: 0, wcan: 1 }[heldTool] : undefined; if (hk === undefined) return;   // ✋ resting in the hand
-    if (hk === 1 ? canDraw(px, py, dir, null) : hoeRest(px, py, H, dir)) return;   // 🪓🚿 the tool art
-    if (!FTOOL_IMG.naturalWidth) return;
-    const s = dir === 'left' ? -1 : 1, sz = TS * .55, bob = Math.sin(performance.now() / 380) * .04;
-    ctx.save(); ctx.translate(px + s * TS * .26, py - H * .3); ctx.scale(s, 1); ctx.rotate((hk === 0 ? .35 : .1) + bob);
-    ctx.drawImage(FTOOL_IMG, hk * 64, 0, 64, 64, -sz * .15, -sz * .85, sz, sz); ctx.restore(); return; }
-  if (!FTOOL_IMG.naturalWidth) return;
-  const k = f[0], s = dir === 'left' ? -1 : 1, sz = TS * .62, io = x => x < .5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2, fade = Math.min(1, u * 8, (1 - u) * 6);
-  let a, lift = 0;
-  if (k === 0) {   // ⛏️ hoe: slow wind-up over the head, a quick chop, a small bounce, twice
-    const q = (u * 2) % 1; a = q < .55 ? -1.15 * io(q / .55) : q < .7 ? -1.15 + 1.75 * io((q - .55) / .15) : .6 - .2 * Math.sin((q - .7) / .3 * Math.PI);
-    lift = q < .55 ? -TS * .08 * io(q / .55) : 0;
-  } else if (k === 1) { a = u < .2 ? io(u / .2) * .75 : u < .8 ? .75 + Math.sin(u * 18) * .03 : .75 * (1 - io((u - .8) / .2)); }   // 🚿 can: tip, pour, tip back
-  else a = Math.sin(u * Math.PI * 6) * .25 * (1 - u);   // 🌱 seed bag shake
-  ctx.save(); ctx.globalAlpha = fade; ctx.translate(px + s * TS * .24, py - H * .36 + lift); ctx.scale(s, 1); ctx.rotate(a);
-  ctx.drawImage(FTOOL_IMG, k * 64, 0, 64, 64, -sz * .15, -sz * .85, sz, sz); ctx.restore();
-  const gx = px + s * TS * .62, gy = py + TS * .05;   // the ground cell in front
-  if (k === 0) { const q = (u * 2) % 1; if (q > .68) { const v = (q - .68) / .32; ctx.save(); ctx.globalAlpha = 1 - v;   // dirt clods fly up at the hit
-      for (let j = 0; j < 6; j++) { const ang = -Math.PI / 2 + (j - 2.5) * .45, d = TS * .3 * v; ctx.fillStyle = j % 2 ? '#7a4a28' : '#a06a3c'; ctx.fillRect(gx + Math.cos(ang) * d * s - 2, gy + Math.sin(ang) * d + TS * .4 * v * v - 2, 4, 4); }
-      ctx.restore(); } }
-  if (k === 1) canDrops(px, py, H, dir, u);
-}
-function canDrops(px, py, H, dir, u) {   // a curved stream of drops from the spout, little rings where they land
-  const s = dir === 'left' ? -1 : 1, gx = px + s * TS * .62, gy = py + TS * .05;
-  if (u > .18 && u < .85) {
-    const sx = px + s * TS * .62, sy = py - H * .42; ctx.save(); ctx.fillStyle = '#8fd3ff';
-    for (let j = 0; j < 7; j++) { const v = ((u * 4 + j / 7) % 1), x = sx + s * TS * .2 * v, y = sy + (gy - sy) * v * v; ctx.globalAlpha = .9 - v * .3; ctx.fillRect(Math.round(x), Math.round(y), 2, 3); }
-    ctx.strokeStyle = '#bfe6ff'; ctx.lineWidth = 1; for (let j = 0; j < 2; j++) { const v = (u * 3 + j / 2) % 1; ctx.globalAlpha = 1 - v; ctx.beginPath(); ctx.ellipse(sx + s * TS * .2, gy, 2 + v * TS * .22, 1 + v * TS * .08, 0, 0, Math.PI * 2); ctx.stroke(); }
-    ctx.restore(); }
+  if (dir !== 'up' && p._tp) { tgDraw(p, px, py, H); const g = digPhase(p); if (g) digArc(px, py, dir, performance.now() - f[1] - DIG_CFG.wind); }   // ✊ hoe + can in the fists (toolgrip.js; facing up: before the body, digPre)
+  if (f && f[0] === 1 && u <= 1.15 && dir !== 'up') canSplash(p, px, py, dir);
+  if (u > 1 || f[0] !== 2 || !FTOOL_IMG.naturalWidth) return;
+  const s = dir === 'left' ? -1 : 1, sz = TS * .62; ctx.save(); ctx.globalAlpha = Math.min(1, u * 8, (1 - u) * 6); ctx.translate(px + s * TS * .24, py - H * .36); ctx.scale(s, 1); ctx.rotate(Math.sin(u * Math.PI * 6) * .25 * (1 - u));   // 🌱 seed bag shake
+  ctx.drawImage(FTOOL_IMG, 128, 0, 64, 64, -sz * .15, -sz * .85, sz, sz); ctx.restore();
 }
 // ✋ any bag item in the hand (roster hd): its picture (own image / town art / sprite atlas) or its icon, held out front
 const HELD_IMG = new Map();
 function heldPic(id) {
   let e = HELD_IMG.get(id); if (e) return e;
   const it = G.items?.[id] || {}, src = ITEM_ART[id] && !it.img ? ITEM_ART[id] : it.img;
-  e = src ? { im: Object.assign(new Image(), { src: `assets/${src}.webp` }) } : { spr: it.spr || (ITEM_FISH[id] && G.items[ITEM_FISH[id]]?.spr), icon: it.icon || '📦' };
+  e = src ? { im: Object.assign(new Image(), { src: `assets/${src}.webp` }) } : { spr: it.spr, icon: it.icon || '📦' };
   HELD_IMG.set(id, e); return e;
 }
 function drawHeld(p, px, py, H, dir, view) {
@@ -605,7 +579,8 @@ function drawHeld(p, px, py, H, dir, view) {
   const hh = p.hh && CH_ATLAS?.nwS, sz = hh ? TS * 1.25 : TS * .42;   // 🙌 on the head: bigger, sitting on top of the head (new body, arms raised)
   const x = hh ? px : px + (view === 'side' ? s * TS * .36 : view === 'back' ? -TS * .28 : TS * .3), y = hh ? py - H * .9 + bob : py - H * .19 + bob;
   ctx.save(); if (view === 'back' && !hh) ctx.globalAlpha = .85;
-  if (e.im) { if (e.im.naturalWidth) { const k = sz / Math.max(e.im.naturalWidth, e.im.naturalHeight); ctx.drawImage(e.im, x - e.im.naturalWidth * k / 2, y - e.im.naturalHeight * k, e.im.naturalWidth * k, e.im.naturalHeight * k); } }
+  if (id.startsWith('sd_') && !hh && FTOOL_IMG.naturalWidth) ctx.drawImage(FTOOL_IMG, 128, 0, 64, 64, x - sz * .6, y - sz * 1.15, sz * 1.25, sz * 1.25);   // 🌱 the seed bag
+  else if (e.im) { if (e.im.naturalWidth) { const k = sz / Math.max(e.im.naturalWidth, e.im.naturalHeight); ctx.drawImage(e.im, x - e.im.naturalWidth * k / 2, y - e.im.naturalHeight * k, e.im.naturalWidth * k, e.im.naturalHeight * k); } }
   else if (e.spr && atlasImg && atlas?.sprites?.[e.spr]) { const r = atlas.sprites[e.spr], k = sz / Math.max(r[2], r[3]); ctx.drawImage(atlasImg, r[0], r[1], r[2], r[3], x - r[2] * k / 2, y - r[3] * k, r[2] * k, r[3] * k); }
   else { ctx.font = `${Math.round(sz * .85)}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillText(e.icon, x, y); ctx.textBaseline = 'alphabetic'; }
   ctx.restore();
