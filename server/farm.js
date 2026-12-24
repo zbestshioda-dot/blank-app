@@ -13,6 +13,12 @@ const npcRate = (it, other) => it?.kind === 'crop' ? CROP_RATE : other;
 const isDug = k => /#d\d+$/.test(String(k));
 const digKey = owned => { const s = new Set(owned); let n = 1; while (s.has('gsoil#d' + n)) n++; return 'gsoil#d' + n; };
 const dugCount = owned => owned.filter(isDug).length;
+// 🌱 every cell is sown and picked by hand (user-set 24 Dec, no whole-bed buttons): 1 energy each, a bed costs what the old buttons took
+const SOW_EN = 1, PICK_EN = 1;
+const seedsOf = (a, crop) => (a.inv?.[seedId(crop)] || 0) + (freeLeft(a)[crop] || 0);   // the free ones can be held and sown too
+// 🧺 job EXP, material drops, quests and the "harvests" count go by the round, not by the cell (one press used to pick a whole bed): the first cell, then again after 20 s of picking
+const PICK_ROUND = 20e3;
+const pickCounts = (a, t) => { if (t - (a._pkT || -1e15) < PICK_ROUND) return false; a._pkT = t; return true; };
 // ⛏️ fill a soil cell in: a dug one is gone, a bought one (sold until 24 Dec) goes to the home storage and stays the player's -> true. fpos [0] = in storage
 const fillIn = (a, k) => { if (a.ycrops) delete a.ycrops[k]; if (isDug(k)) { a.furniture = (a.furniture || []).filter(o => o !== k); delete a.fpos?.[k]; return false; } a.fpos = { ...(a.fpos || {}), [k]: [0] }; return true; };   // save-ok (the player filled this cell in and said yes to losing the plant)
 // 🎁 free seeds every player gets once (used before paying)
@@ -27,6 +33,6 @@ const seedId = crop => 'sd_' + crop;
 const seedPrice = seed => Math.ceil(seed / 3);
 const shopPrice = (id, CROPS) => TOOL_PRICE[id] || (/^sd_/.test(id) && Object.hasOwn(CROPS, id.slice(3)) ? seedPrice(CROPS[id.slice(3)].seed) : 0);
 // plant up to n cells: free seeds first, then seed packets from the bag -> { free, bag, n (cells planted), energy }
-const plantFrom = (a, crop, n) => { const f = Math.min(n, freeLeft(a)[crop] || 0), b = Math.min(n - f, a.inv?.[seedId(crop)] || 0); return { free: f, bag: b, n: f + b, energy: Math.max(2, Math.ceil((f + b) * .8)) }; };
+const plantFrom = (a, crop, n) => { const f = Math.min(n, freeLeft(a)[crop] || 0), b = Math.min(n - f, a.inv?.[seedId(crop)] || 0); return { free: f, bag: b, n: f + b }; };
 const FIELD_SEEDS = 3;   // 🌱 the old big vegetable bed (gfield) takes 3 seeds a planting (same as its old seed price)
-module.exports = { fillIn, CROP_RATE, npcRate, FIELD_SEEDS, TOOL_PRICE, seedId, seedPrice, shopPrice, plantFrom, growMul, soilCost, HOE_PRICE, DIG_EN, WATER_EN, DIG_MAX, isDug, digKey, dugCount, FREE_SEEDS, freeLeft, plantCost, useFree };
+module.exports = { SOW_EN, PICK_EN, PICK_ROUND, seedsOf, pickCounts, fillIn, CROP_RATE, npcRate, FIELD_SEEDS, TOOL_PRICE, seedId, seedPrice, shopPrice, plantFrom, growMul, soilCost, HOE_PRICE, DIG_EN, WATER_EN, DIG_MAX, isDug, digKey, dugCount, FREE_SEEDS, freeLeft, plantCost, useFree };

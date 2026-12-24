@@ -22479,5 +22479,20 @@ Object.assign(window.LT_EN, { "ตั้งฐานตรงนี้": "Build 
 "⛏️ กลบเลย": "⛏️ Fill in",
 "ไม่กลบ": "Keep it",
 "ช่องนี้มีผักปลูกอยู่": "Something grows in this cell",
-"เก็บแปลงดินที่ซื้อไว้เข้าคลังบ้านแล้ว วางใหม่ได้ที่ 🛋️ จัดบ้าน": "The soil you bought is in your home storage. Place it again with 🛋️ Decorate"
+"เก็บแปลงดินที่ซื้อไว้เข้าคลังบ้านแล้ว วางใหม่ได้ที่ 🛋️ จัดบ้าน": "The soil you bought is in your home storage. Place it again with 🛋️ Decorate",
+"🌱 ถือไปหว่าน": "🌱 Take to sow",
+"🌱 ถือเมล็ดแล้วหันหาช่องว่าง กดปุ่มใหญ่เพื่อหว่านทีละช่อง · 🧺 ผักสุกแล้วหันหา กดปุ่มใหญ่เพื่อเก็บ": "🌱 Hold seeds, face an empty cell and press the big button to sow · 🧺 Face a ripe plant and press it to pick",
+"เลือกเมล็ดมาถือ แล้วกดปุ่มใหญ่ข้างแปลงเพื่อหว่าน · ใช้ 3 เมล็ด (⚡5) · ซื้อเมล็ดที่ร้านต้นไม้ · เก็บแล้วขายที่ตลาดกลาง": "Take seeds in your hand, then press the big button by the bed to sow · uses 3 seeds (⚡5) · buy seeds at the plant shop · sell the harvest at the central market",
+"· สุกแล้วยืนข้างแปลง กดปุ่มใหญ่เพื่อเก็บเกี่ยว (⚡6)": "· when ripe, stand by the bed and press the big button to pick (⚡6)",
+"หว่านเมล็ด": "Sow",
+"หว่าน 3 เมล็ด": "Sow 3 seeds",
+"→ ถือเมล็ดแล้วกด": "→ hold the seeds and",
+"หว่าน": "sow",
+"ทีละช่อง · รดน้ำ · ผักโตแล้วกด": "cell by cell · water · when grown, press",
+"ยืนข้างแปลงผัก กดปุ่มใหญ่หว่านเมล็ด": "Stand by the bed, press the big button to sow",
+"แตะปุ่มสลับของในมือให้เป็นเมล็ด": "Tap the hand button until it shows seeds",
+"ถือ {}": "Hold {0}",
+"เก็บเกี่ยว {}{} {} · ขายได้ที่ตลาดกลาง หรือเก็บไว้ให้ชาวเมืองที่ขอ": "Picked {0}{1} {2} · sell it at the central market or keep it for townsfolk who ask",
+"หันหาช่องดินว่างก่อน": "Face an empty soil cell first",
+"หันหาช่องที่ดินแห้งก่อน": "Face a dry cell first"
 });

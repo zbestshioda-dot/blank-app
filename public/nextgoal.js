@@ -78,7 +78,7 @@ function ngHint(c) {
   if (c.id === 'job' && ngHire()) return 'กดปุ่มใหญ่ คุยเพื่อสมัคร';
   if (/^work/.test(c.id) && me.mis) return 'ทำภารกิจให้จบ แล้วรับค่าจ้าง';
   if (/^work/.test(c.id) && near && near.id === ngBoss()) return sftKind(me.career) ? 'กดปุ่มใหญ่ คุยแล้วเลือก เข้ากะ' : 'กดปุ่มใหญ่ คุยรับภารกิจ';
-  if (c.id === 'veg' && inMyHome()) return 'ยืนข้างแปลงผัก แล้วกดปุ่มใหญ่';
+  if (c.id === 'veg' && inMyHome()) return heldTool.startsWith('sd_') ? 'ยืนข้างแปลงผัก กดปุ่มใหญ่หว่านเมล็ด' : 'แตะปุ่มสลับของในมือให้เป็นเมล็ด';
   return me.nx.b === me.nx.bn - 1 ? 'เสร็จอันนี้ ได้กล่องของขวัญ!' : c.h;
 }
 const ngLamps = (b, lit) => `<em class="lm"><i class="ngL">${Array.from({ length: me.nx.bn }, (_, i) => `<u class="${i >= b ? '' : lit && i === b - 1 ? 'on new' : 'on'}"></u>`).join('')}</i><img src="assets/hud/gift.webp?v=d1" alt="">${b < me.nx.bn ? `อีก ${me.nx.bn - b} ทาง` : 'ครบแล้ว!'}</em>`;

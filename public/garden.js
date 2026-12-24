@@ -3,28 +3,30 @@
 // (part of game.js, split out 12 Dec: the server puts this file back at its `//#part garden.js` line, inside game.js's wrapper)
 // soil autotile: grass shows on each side that has no soil next to it (see tools/add_soil.py for the piece order)
 // the connected bed of soil tiles a tile belongs to (same rule as the server)
-// 🌱 standing by your vegetable bed: a small wood card under your character: what grows here, and one tap to harvest / plant the whole bed (🚿 watering is by hand, cell by cell, with the can: user-set 24 Dec)
+// 🌱 standing by your vegetable bed: a small wood card under your character: what grows here and which seeds you can take in your hand (sowing, watering and picking are by hand, cell by cell: user-set 24 Dec)
 const TAGQ = []; let FARM_TAGS = true; try { FARM_TAGS = localStorage.getItem('lt_ftags') !== '0'; } catch { }
 let farmLast = ''; try { farmLast = localStorage.getItem('lt_fcrop') || ''; } catch { }
 const seedOf = id => (me.inv?.['sd_' + id] || 0) + (me.fseed?.[id] || 0);
+const seedMine = () => Object.keys(G.crops).filter(seedOf).sort((a, b) => (b === farmLast) - (a === farmLast) || G.items[b].base - G.items[a].base);   // the seeds you have: the one you used last, then the dearest
+const seedHold = crop => { farmLast = crop; try { localStorage.setItem('lt_fcrop', crop); } catch { } toolHold('sd_' + crop); };
+FN.holdSeed = m => { closePanel(); seedHold(m.crop); };
 FN.farmTags = () => { FARM_TAGS = !FARM_TAGS; try { localStorage.setItem('lt_ftags', FARM_TAGS ? '1' : '0'); } catch { } refreshPanel(true); };
 function bedCard() {   // (not farmHud: farmhud.js has that name, and one wrapper holds both)
   let el = $('#farmHud'); const n = near, h = n?.type === 'yfield' && n.tile && n.house === me?.house ? wd?.houses?.[me.house] : null;
-  if (!h || panel || placing || picking || DIGC || popRects(POP_MAIN).length) { if (el) el.classList.add('hidden'); return; }   // (hoe in hand and grass ahead: digging, so the yard stays clear; a question card on the screen goes first)
+  if (!h || panel || placing || picking || DIGC || WATC || SOWC || RIPC || popRects(POP_MAIN).length) { if (el) el.classList.add('hidden'); return; }   // (something to do on the cell ahead: the yard stays clear; a question card on the screen goes first)
   if (!el) { el = document.createElement('div'); el.id = 'farmHud'; el.className = 'hidden'; document.body.appendChild(el);
     el.addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; FX.play('click'); const k = el.dataset.k, op = b.dataset.f;
-      if (op === 'pick' || op === 'plant' && !b.dataset.c) return openPanel({ kind: 'yfield', st: near?.id || 'yf:' + k });
-      send({ t: 'yfarm', k, op, all: 1, ...(op === 'plant' ? { crop: b.dataset.c } : {}) }); }); }
+      if (op === 'seed' && b.dataset.c) return seedHold(b.dataset.c);
+      openPanel({ kind: 'yfield', st: near?.id || 'yf:' + k }); }); }
   const k = n.k, cr = h[10] || {}, bed = soilBedOf(h, k), now = Date.now() + clockOff, pl = cr[k];
-  const empty = bed.filter(o => !cr[o]).length, ripe = bed.filter(o => cr[o] && cr[o][1] <= now).length;
+  const empty = bed.filter(o => !cr[o]).length;
   const it = pl && G.items[pl[0]], left = pl ? pl[1] - now : 0;
-  const crop = farmLast && G.crops[farmLast] && seedOf(farmLast) ? farmLast : Object.keys(G.crops).filter(seedOf).sort((a, b) => G.items[b].base - G.items[a].base)[0] || '';   // what "plant" sows: the last crop if you still have its seed, else the dearest seed you own
   const st = !pl ? `ว่าง ${empty} จาก ${bed.length} ช่อง` : left <= 0 ? '✅ สุกแล้ว' : pl[2] === 0 ? '💧 แห้ง' : '🌱 กำลังโต';
-  const bt = [ripe && ['harvest', '🧺', `เก็บ ${ripe}`], empty && ['plant', '🌱', crop ? `ปลูก ${Math.min(empty, seedOf(crop))}` : 'หาเมล็ด', crop], ['pick', '📋', 'แปลงนี้']].filter(Boolean);
+  const bt = [...(empty ? seedMine().slice(0, 3).map(c => ['seed', '', `ถือ ${seedOf(c)}`, c]) : []), empty && !seedMine().length && ['seed', '🌱', 'หาเมล็ด'], ['pick', '📋', 'แปลงนี้']].filter(Boolean);
   const sig = (pl ? pl[0] : '') + st + bt.map(x => x.join()).join('|');
   el.dataset.k = k;   // the tile you stand by now (a long bed looks the same tile to tile, so the sig may not change)
   if (el.dataset.sig !== sig) { el.dataset.sig = sig;   // (the time left is written on its own below: rebuilding the buttons every second would eat a tap)
-    el.innerHTML = `<div class="fBed"><div class="fbTop"><i>${it ? it.icon : '🟫'}</i><b>${it ? esc(it.name) : 'แปลงดิน'}</b><small>${st}</small><em></em></div><div class="fbBtns">${bt.map(([op, ic, lb, c]) => `<button data-f="${op}"${c ? ` data-c="${c}"` : ''}><i>${c ? G.items[c].icon : ic}</i><small>${esc(lb)}</small></button>`).join('')}</div></div>`; }
+    el.innerHTML = `<div class="fBed"><div class="fbTop"><i>${it ? it.icon : '🟫'}</i><b>${it ? esc(it.name) : 'แปลงดิน'}</b><small>${st}</small><em></em></div><div class="fbBtns">${bt.map(([op, ic, lb, c]) => `<button data-f="${op}"${c ? ` data-c="${c}"` : ''}><i>${c ? itemIco(c, 24, 22) : ic}</i><small>${esc(lb)}</small></button>`).join('')}</div></div>`; }
   const em = el.querySelector('em'), tx = left > 0 ? (left < 60e3 ? `อีก ${Math.ceil(left / 1000)} วิ` : `อีก ${Math.floor(left / 60e3)}:${String(Math.floor(left % 60e3 / 1000)).padStart(2, '0')}`) : ''; if (em && em.textContent !== tx) em.textContent = tx;
   const m = P.get(myId); if (m) { const cm = camera(); el.style.setProperty('--px', Math.round(m.rx * TS - cm.x) + 'px'); el.style.setProperty('--py', Math.round(m.ry * TS - cm.y) + 'px'); }
   el.classList.remove('hidden');
@@ -45,8 +47,8 @@ let heldTool = '', heldHead = 0; try { heldTool = localStorage.getItem('lt_held'
 const holdSet = (k, h = 0) => { heldTool = k; heldHead = k && h ? 1 : 0; try { localStorage.setItem('lt_held', k); localStorage.setItem('lt_heldH', heldHead); } catch { } };
 FN.holdTool = m => { const h = m.head ? 1 : 0, on = heldTool !== m.item || heldHead !== h, it = G.items[m.item]; holdSet(on ? m.item : '', h); send({ t: 'hold', item: on ? m.item : '', head: h }); closePanel(); toast(on ? (it?.hold ? tr(`ถือ${it?.name || ''}แล้ว · กดปุ่มใหญ่เพื่อใช้`) : h ? tr(`ทูน${it?.name || ''}ไว้บนหัวแล้ว · ทุกคนเห็น`) : tr(`ถือ${it?.name || ''}แล้ว · ทุกคนเห็นของในมือ`)) : tr('เก็บเข้ากระเป๋าแล้ว'), it?.icon || (h ? '🙌' : '✋')); };
 let heldSyncT = 0;   // ✋ the server forgets the hand on reconnect: tell it again (what's in the hand is kept on this device)
-setInterval(() => { const mp = typeof P !== 'undefined' && P.get(myId); if (!mp || !me) return; if (heldTool && !(me.inv?.[heldTool] > 0)) holdSet(''); if (((mp.hd || '') !== heldTool || (mp.hh || 0) !== (heldTool ? heldHead : 0)) && performance.now() - heldSyncT > 4000) { heldSyncT = performance.now(); send({ t: 'hold', item: heldTool, head: heldHead }); } }, 1500);
-let DIGC = null, WATC = null, FILC = null;
+setInterval(() => { const mp = typeof P !== 'undefined' && P.get(myId); if (!mp || !me) return; if (heldTool && !toolOwn(heldTool)) holdSet(''); if (((mp.hd || '') !== heldTool || (mp.hh || 0) !== (heldTool ? heldHead : 0)) && performance.now() - heldSyncT > 4000) { heldSyncT = performance.now(); send({ t: 'hold', item: heldTool, head: heldHead }); } }, 1500);
+let DIGC = null, WATC = null, FILC = null, SOWC = null, RIPC = null;
 // 🚿 the thirsty cell the can waters: the one in front of you, else the one under your feet
 function waterCell() {
   const A = drawArea, m = P.get(myId), h = A?.yard && A.house === me?.house && wd?.houses?.[A.house]; if (!h || !m || panel || placing || picking) return null;
@@ -56,33 +58,57 @@ function waterCell() {
   return under;
 }
 // ⛏️ the soil cell in front of you: another swing there fills it in again (user-set 24 Dec), after a question when something grows in it
-let digLast = { t: -1e9 }; const FILL_WAIT = 1500;   // the cell you have just dug: a finger that taps on must not close it at once
-function fillCell() {
+let digLast = { t: -1e9 }; const FILL_WAIT = 1500;   // the cell you have just dug or picked: a finger that taps on must not close it (every tap starts the wait again)
+// your soil cell in front of you that fits (ok gets [crop, ripe at, watered] or undefined), else the one under your feet
+function soilAt(ok, frontOnly) {
   const A = drawArea, m = P.get(myId), h = A?.yard && A.house === me?.house && wd?.houses?.[A.house]; if (!h || !m || panel || placing || picking) return null;
-  const v = DIG_DIR[m.view] || DIG_DIR.down, cx = Math.floor(m.x - A.x) + v[0], cy = Math.floor(m.y - A.y) + v[1];
-  for (const k of h[2]) { const p = G.shop.furniture[fbase(k)]?.tile && furnPos(h, k); if (p && p[0] === 9 && Math.floor(p[1]) === cx && Math.round(p[2]) - 1 === cy) return { k, x: A.x + cx, y: A.y + cy, fill: 1, crop: h[10]?.[k]?.[0] || '' }; }
-  return null;
+  const v = DIG_DIR[m.view] || DIG_DIR.down, x0 = Math.floor(m.x - A.x), y0 = Math.floor(m.y - A.y); let under = null;
+  for (const k of h[2]) { const p = G.shop.furniture[fbase(k)]?.tile && furnPos(h, k); if (!p || p[0] !== 9 || !ok(h[10]?.[k])) continue;
+    const cx = Math.floor(p[1]), cy = Math.round(p[2]) - 1, r = { k, x: A.x + cx, y: A.y + cy, crop: h[10]?.[k]?.[0] || '' }; if (cx === x0 + v[0] && cy === y0 + v[1]) return r; if (cx === x0 && cy === y0) under = r; }
+  return frontOnly ? null : under;
 }
+const fillCell = () => { const c = soilAt(() => true, true); return c && { ...c, fill: 1 }; };
+const isRipe = c => !!c && c[1] <= Date.now() + clockOff;
+// the old big bed you stand by: one plant in the whole of it, 3 seeds
+const bigBed = () => { const n = near, h = n?.type === 'yfield' && !n.tile && n.house === me?.house && !panel && !placing && !picking && wd?.houses?.[me.house]; return h ? { k: n.k, c: h[10]?.[n.k] } : null; };
+// one press = one cell; tapping on for a moment after the last one does nothing (it must not open the bed's window)
+let handLast = { t: -1e9 };
+const handAct = (ico, lbl, kind, c, msg) => ({ ico, lbl, run: () => { if (digBusy()) return; if (me.energy >= 1) { toolGo(kind, c); handLast = { ico, lbl, t: performance.now() }; if (kind === 3 && c) digLast = { x: c.x, y: c.y, t: performance.now() }; } send({ t: 'yfarm', ...msg }); } });
 function fillGo(c, ok) {
   if (digBusy()) return; if (me.energy < 5) return send({ t: 'yfarm', k: c.k, op: 'fill', ok });   // (the server says why)
   toolGo(0, c); setTimeout(() => send({ t: 'yfarm', k: c.k, op: 'fill', ok }), DIG_CFG.wind);   // the soil closes when the blade is down
 }
 function fillAct(c) {
-  if (c.x === digLast.x && c.y === digLast.y && performance.now() - digLast.t < FILL_WAIT) return { ico: '⛏️', lbl: 'ขุดดิน', run: () => { } };
+  if (c.x === digLast.x && c.y === digLast.y && performance.now() - digLast.t < FILL_WAIT) return { ico: '⛏️', lbl: 'ขุดดิน', run: () => { digLast.t = performance.now(); } };
   return { ico: '⛏️', lbl: 'กลบดิน', run: () => {
     if (digBusy()) return; const it = c.crop && G.items[c.crop]; if (!it) return fillGo(c, 0);
     popup(`ช่องนี้ปลูก ${it.icon} <b>${esc(it.name)}</b> อยู่ กลบดินเลยไหม?<br><small>ผักในช่องนี้จะหายไป เอาคืนไม่ได้</small>`, [['⛏️ กลบเลย', 'warn', () => fillGo(c, 1)], ['ไม่กลบ', '', () => { }]]);
   } };
 }
 function heldAct() {
-  WATC = FILC = null;
-  if (heldTool && !(me?.inv?.[heldTool] > 0)) holdSet('');
+  const a = heldNow(); if (a || performance.now() - handLast.t > 1100) return a;
+  return near?.type === 'yfield' && !panel ? { ico: handLast.ico, lbl: handLast.lbl, run: () => { } } : null;
+}
+// seeds or the can in hand, but the cell ahead needs nothing while others in this bed do: say so, the bed's window must not open in the middle of the work
+function bedMiss() {
+  const n = near, h = n?.type === 'yfield' && n.tile && n.house === me?.house && !panel && !placing && !picking && wd?.houses?.[me.house], sow = heldTool.startsWith('sd_'); if (!h || !sow && heldTool !== 'wcan') return null;
+  const now = Date.now() + clockOff; if (!soilBedOf(h, n.k).some(k => { const c = h[10]?.[k]; return sow ? !c : c?.[2] === 0 && c[1] > now; })) return null;
+  return { ico: sow ? '🌱' : '🚿', lbl: sow ? 'หว่านเมล็ด' : 'รดน้ำ', run: () => toast(sow ? 'หันหาช่องดินว่างก่อน' : 'หันหาช่องที่ดินแห้งก่อน', sow ? '🌱' : '💧', false) };
+}
+function heldNow() {
+  WATC = FILC = SOWC = RIPC = DIGC = null;
+  if (heldTool && !toolOwn(heldTool)) holdSet('');
+  const bb = bigBed();
+  if (RIPC = soilAt(isRipe)) return handAct('🧺', 'เก็บเกี่ยว', 3, RIPC, { k: RIPC.k, op: 'harvest' });   // 🧺 ripe comes first, whatever is in your hand
+  if (bb && isRipe(bb.c)) return handAct('🧺', 'เก็บเกี่ยว', 3, null, { k: bb.k, op: 'harvest' });
+  if (heldTool.startsWith('sd_')) { const crop = heldTool.slice(3);
+    if (SOWC = soilAt(c => !c)) return handAct('🌱', 'หว่านเมล็ด', 2, SOWC, { k: SOWC.k, op: 'plant', crop });
+    if (bb && !bb.c) return handAct('🌱', 'หว่าน 3 เมล็ด', 2, null, { k: bb.k, op: 'plant', crop }); }
   if (heldTool === 'hoe') { if (!FARMT.hoe_down) ['down', 'up', 'left', 'right'].forEach(d => ftImg('hoe_' + d));   // 🪓 load the hoe art once a hoe is in hand
     const c = DIGC = digCell(); if (!c) { FILC = fillCell(); return FILC && fillAct(FILC); } return { ico: '⛏️', lbl: 'ขุดดิน', run: () => { if (digBusy()) return; if (me.energy >= 5) { toolGo(0, c); digLast = { x: c.x, y: c.y, t: performance.now() }; } send({ t: 'yfarm', op: 'dig', dir: P.get(myId)?.view || 'down' }); } }; }
-  DIGC = null;
   if (heldTool === 'wcan' && !FARMT.can_down) ['down', 'up', 'left', 'right'].forEach(d => ftImg('can_' + d)), [0, 1, 2, 3].forEach(i => ftImg('can_pour_' + i));   // 🚿 load the can art once in hand
-  if (heldTool === 'wcan' && (WATC = waterCell())) { const c = WATC; return { ico: '🚿', lbl: 'รดน้ำ', run: () => { if (digBusy()) return; if (me.energy >= 1) toolGo(1, c); send({ t: 'yfarm', k: c.k, op: 'water' }); } }; }
-  return null;
+  if (heldTool === 'wcan' && (WATC = waterCell())) return handAct('🚿', 'รดน้ำ', 1, WATC, { k: WATC.k, op: 'water' });
+  return bedMiss();
 }
 setInterval(() => { try { if (G && me) heldAct(); } catch (e) { } }, 200);
 // ✨ four-point stars that fade in and out one after another (ripe crops)
@@ -99,7 +125,7 @@ function cropSparkle(cx, cy, t, seed) {
 }
 // 🧺 "+2 🥕 แครอท" rising from each harvested cell (server sends t:'hvst'), a few at a time so a big bed stays readable
 const HVST = [];
-function hvstAdd(m) { const now = performance.now(); (m.c || []).slice(0, 24).forEach(([x, y, id, n], i) => HVST.push({ x, y, at: now + i * 70, txt: `+${n} ${G.items[id]?.icon || ''}${tr(G.items[id]?.name || '')}` })); }
+function hvstAdd(m) { const now = performance.now(); FX.play('pop'); for (const [x, y] of (m.c || []).slice(0, 4)) for (const c of ['#7fc24a', '#c9e67a']) FX.burst(x, y, c, 6); (m.c || []).slice(0, 24).forEach(([x, y, id, n], i) => HVST.push({ x, y, at: now + i * 70, txt: `+${n} ${G.items[id]?.icon || ''}${tr(G.items[id]?.name || '')}` })); }
 function drawHarvestFx(X, Y) {
   if (!HVST.length) return; const now = performance.now(); ctx.save(); ctx.textAlign = 'center'; ctx.lineJoin = 'round';
   for (let i = HVST.length - 1; i >= 0; i--) {
@@ -112,8 +138,8 @@ function drawHarvestFx(X, Y) {
   ctx.restore();
 }
 function drawDigCell(X, Y, t) {   // the cell the hoe will hit (yellow) or the can will water (blue): a soft pulsing dashed square
-  const C = DIGC || WATC || FILC; if (!C || digBusy()) return; const x = C.x * TS + X, y = C.y * TS + Y;
-  ctx.save(); ctx.strokeStyle = `rgba(${DIGC ? '255,214,110' : WATC ? '150,220,255' : '255,150,110'},${.55 + Math.sin(t / 220) * .25})`; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); ctx.lineDashOffset = -t / 60;
+  const C = RIPC || DIGC || WATC || SOWC || FILC; if (!C || digBusy()) return; const x = C.x * TS + X, y = C.y * TS + Y;
+  ctx.save(); ctx.strokeStyle = `rgba(${RIPC || DIGC ? '255,214,110' : WATC ? '150,220,255' : SOWC ? '170,240,130' : '255,150,110'},${.55 + Math.sin(t / 220) * .25})`; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); ctx.lineDashOffset = -t / 60;
   ctx.strokeRect(Math.round(x) + 1.5, Math.round(y) + 1.5, Math.ceil(TS) - 3, Math.ceil(TS) - 3); ctx.restore();
 }
 function soilBedOf(h, k) {

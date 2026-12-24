@@ -10,3 +10,4 @@ assert.ok(hold(a, { item: '' }, ITEMS)); assert.deepStrictEqual(rosterHold(a), {
 a.held = 'box'; a.heldH = true; a.inv.box = 0; assert.deepStrictEqual(rosterHold(a), { hd: '', hh: 0 });   // used up: hands empty
 a.inv.box = 1; assert.ok(onHead(a)); a.heldH = false; assert.ok(!onHead(a));   // 🙌 on the head = hands busy
 console.log('ok   hold: hand / head, tools hand only, used-up item drops');
+{ const I = { sd_carrot: {}, sd_durian: {} }, b = { inv: {} }; assert.ok(hold(b, { item: 'sd_carrot' }, I)); assert.strictEqual(rosterHold(b).hd, 'sd_carrot'); assert.ok(!hold(b, { item: 'sd_durian' }, I)); b.fseed = { carrot: 0 }; assert.strictEqual(rosterHold(b).hd, '', 'the last free seed is sown'); }

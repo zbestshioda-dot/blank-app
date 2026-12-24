@@ -6484,6 +6484,8 @@ html body.nlt:not(.farm):not(.x) #hud#hud#hud#hud#hud #thumbs #moreBtn{--ic:url(
 html body.nlt:not(.farm):not(.x) #hud#hud#hud#hud#hud #thumbs #toolBtn{--ic:url(assets/ui/pi_fling.webp?v=1);--e1:rgba(232,204,160,.88);--e2:rgba(128,84,44,.9)}
 html body.nlt:not(.farm):not(.x) #hud#hud#hud#hud#hud #thumbs #toolBtn[data-k=hoe]{--ic:url(assets/ui/pi_hoe.webp?v=1);--e1:rgba(206,232,132,.88);--e2:rgba(98,122,36,.9)}
 html body.nlt:not(.farm):not(.x) #hud#hud#hud#hud#hud #thumbs #toolBtn[data-k=wcan]{--ic:url(assets/ui/pi_can.webp?v=1);--e1:rgba(170,232,255,.9);--e2:rgba(36,122,184,.92)}
+html body.nlt:not(.farm):not(.x) #hud#hud#hud#hud#hud #thumbs #toolBtn[data-k=seed]{--ic:none;--e1:rgba(255,232,176,.92);--e2:rgba(170,112,44,.92)}
+html body.nlt:not(.farm):not(.x) #hud#hud#hud#hud#hud#hud #thumbs #toolBtn[data-k=seed] > span:first-child{display:grid!important;place-items:center;position:absolute;left:0;right:0;top:0;height:82%;margin:0;font-size:25px;line-height:1;pointer-events:none}
 /* arranging the home: only its tools stay */
 html body.placing.nlt #hud#hud#hud#hud#hud#hud #thumbs :is(#emoBtn,#rideBtn,#toolBtn,#homeBtn,#shabuBtn,#begBtn,#likeBtn,#camBtn){display:none!important}
 html body.placing.nlt #hud#hud#hud#hud#hud#hud #thumbs #bagBtn{--ic:url(assets/ui/pi_chest.webp?v=1)}html body.placing.nlt #hud#hud#hud#hud#hud#hud #thumbs #runBtn{--ic:url(assets/ui/pi_ok.webp?v=1);--e1:rgba(255,250,226,.95);--e2:rgba(226,200,146,.95)}

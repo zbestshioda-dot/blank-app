@@ -3,6 +3,7 @@
 // (part of game.js: the server puts it back at its `//#part digfx.js` line, inside game.js's wrapper)
 // 🔧 Every timing is here; how the tools are held (hands, elbows, turn of the tool) is in toolgrip.js.
 const DIG_CFG = {
+  hand: 380,                                          // ms: sowing a seed / picking a plant holds you this long
   wind: 230, impact: 70, stop: 230, rec: 70,                      // ms: hoe up over the shoulder and held, the strike, blade left in the ground, back (24 Dec: a held wind-up, then a snap)
   pose: { wind: [.94, 1.06, -2], impact: [1.08, .92, 2] },          // [scaleX, scaleY, offsetY px]; recovery eases back to [1, 1, 0]
   arc: 130,                                                       // the white sweep behind the blade (ms)
@@ -34,7 +35,7 @@ function digPhase(p) {
   if (t < C.wind + C.impact + C.stop) return { ph: 'impact', u: Math.min(1, (t - C.wind) / C.impact), f };
   return { ph: 'rec', u: (t - C.wind - C.impact - C.stop) / C.rec, f };
 }
-const digBusy = () => { const f = FTOOL.get(myId); if (!f) return false; const t = performance.now() - f[1]; return f[0] === 0 ? t < DIG_MS : f[0] === 1 && !!f[2] && t < DIG_CFG.can.busy; };   // my walking waits for the swing (0.6 s) / the pour (0.72 s, only with the can in the hand)
+const digBusy = () => { const f = FTOOL.get(myId); if (!f) return false; const t = performance.now() - f[1]; return f[0] === 0 ? t < DIG_MS : f[0] === 1 ? !!f[2] && t < DIG_CFG.can.busy : t < DIG_CFG.hand; };   // my walking waits for the swing (0.6 s) / the pour (0.72 s, only with the can in the hand)
 // my own swing starts at the press, not when the server answers; its echo is then skipped (network.js). at = the cell being watered
 const toolGo = (k, at) => FTOOL.set(myId, [k, performance.now(), at || null]);
 const toolEcho = m => { const f = m.id === myId && FTOOL.get(myId); return !!f && f[0] === m.k && performance.now() - f[1] < 1500; };

@@ -318,10 +318,10 @@ function renderPanel(p) {
         const haveOf = id => (me.inv?.['sd_' + id] || 0) + (me.fseed?.[id] || 0), npc = id => wd?.mk?.[id]?.npc || Math.round(G.items[id].base * .5);   // 🎁 free seeds + 🌱 packets in the bag
         const info = (id, c, have) => `โต ~${Math.round(c.grow * (slow ? 1.25 : 1) / 60 * 10) / 10} นาที · ช่องละ 1-2 หน่วย · ขายได้ ~${money(npc(id))}/หน่วย${have ? ` · มีเมล็ด ${have}` : ''}`;
         const seeds = Object.entries(G.crops).map(([id, c]) => [id, c, haveOf(id)]), mine = seeds.filter(q => q[2]).sort((x, y) => npc(y[0]) - npc(x[0])), none = seeds.filter(q => !q[2]);
-        const rows = mine.map(([id, c, have]) => itemRow(id, `<div>${B(`1 ช่อง`, { t: 'yfarm', k, op: 'plant', crop: id }, '', !!pl)}${B(`ทั้งแปลง (${Math.min(have, empty)})`, { t: 'yfarm', k, op: 'plant', crop: id, all: 1 }, 'good', !empty)}</div>`, info(id, c, have))).join('');   // the seeds you have come first
+        const rows = mine.map(([id, c, have]) => itemRow(id, B(heldTool === 'sd_' + id ? 'ถืออยู่' : '🌱 ถือไปหว่าน', { fn: 'holdSeed', crop: id }, 'good', heldTool === 'sd_' + id), info(id, c, have))).join('');   // the seeds you have come first
         const crops = Object.entries(me.inv || {}).filter(([id, q]) => q > 0 && G.crops[id]), nCrop = crops.reduce((t, x) => t + x[1], 0);
         return `<h2>🟫 แปลงดิน ${bed.length} ช่อง</h2><div class="sub">ว่าง ${empty} · กำลังโต ${bed.length - empty - ripe} · สุกแล้ว ${ripe}${pl ? ` · ช่องนี้: ${G.items[pl[0]].icon} <span class="cd" data-t="${pl[1]}"></span>` : ''}</div>
-          ${ripe ? B(`🧺 เก็บเกี่ยวทั้งแปลง (${ripe} ช่อง)`, { t: 'yfarm', k, op: 'harvest', all: 1 }, 'primary big') : ''}${dry ? me.inv?.wcan > 0 ? `<div class="jobbox">🚿 แห้ง ${dry} ช่อง · ถือบัวแล้วหันหาทีละช่อง กดปุ่มใหญ่ ผักโตเร็วขึ้นเท่าตัว</div>${heldTool === 'wcan' ? '' : B('🚿 ถือบัวรดน้ำ', { fn: 'holdTool', item: 'wcan' }, 'good big')}` : B(`📍 แห้ง ${dry} ช่อง · ไปซื้อบัวรดน้ำที่ร้านต้นไม้`, { fn: 'guide', key: 'plantshop' }, 'good big') : ''}
+          <div class="jobbox">🌱 ถือเมล็ดแล้วหันหาช่องว่าง กดปุ่มใหญ่เพื่อหว่านทีละช่อง · 🧺 ผักสุกแล้วหันหา กดปุ่มใหญ่เพื่อเก็บ</div>${dry ? me.inv?.wcan > 0 ? `<div class="jobbox">🚿 แห้ง ${dry} ช่อง · ถือบัวแล้วหันหาทีละช่อง กดปุ่มใหญ่ ผักโตเร็วขึ้นเท่าตัว</div>${heldTool === 'wcan' ? '' : B('🚿 ถือบัวรดน้ำ', { fn: 'holdTool', item: 'wcan' }, 'good big')}` : B(`📍 แห้ง ${dry} ช่อง · ไปซื้อบัวรดน้ำที่ร้านต้นไม้`, { fn: 'guide', key: 'plantshop' }, 'good big') : ''}
           ${rows ? `<div class="secT">🌱 เมล็ดที่มี</div><div class="list">${rows}</div>` : `<div class="jobbox">🌱 ยังไม่มีเมล็ดในกระเป๋า</div>${B('📍 ไปซื้อที่ร้านต้นไม้', { fn: 'guide', key: 'plantshop' }, 'primary big')}`}
           ${nCrop ? `<div class="secT">💰 ผักในกระเป๋า ${nCrop} ชิ้น</div>${B(`📍 ไปขายที่ตลาดกลาง (ได้ราว ${money(crops.reduce((t, [id, q]) => t + npc(id) * q, 0))})`, { fn: 'guide', key: 'market' }, 'big')}` : ''}
           <div class="sub">💡 ผักที่ไม่ได้รดน้ำโตช้าลงครึ่งหนึ่ง · วาง💦 สปริงเกลอร์ (ร้านเฟอร์นิเจอร์ › สวน) ไว้กลางแปลงแล้วจะรดน้ำรอบตัวให้เองทุกครั้งที่ปลูก · ฝนตกก็รดให้ · ชาวเมืองขอผักบ่อย ให้ราคาดีกว่าตลาด</div>
@@ -329,11 +329,11 @@ function renderPanel(p) {
       }
       if (!pl) {
         const haveOf3 = id => (me.inv?.['sd_' + id] || 0) + (me.fseed?.[id] || 0) >= 3 ? 1 : 0;
-        const rows = Object.entries(G.crops).sort((x, y) => haveOf3(y[0]) - haveOf3(x[0])).map(([id, c]) => itemRow(id, B('ปลูก (🌱3)', { t: 'yfarm', k, op: 'plant', crop: id }, '', (me.inv?.['sd_' + id] || 0) + (me.fseed?.[id] || 0) < 3), `โต ~${Math.round(c.grow * (slow ? 1.25 : 1) / 60 * 10) / 10} นาที · ได้ ${c.min}-${c.max} · ราคาตลาด ~${money(wd?.mk?.[id]?.ref || G.items[id].base)}`)).join('');
-        return `<h2>🌱 แปลงผักในสวน</h2><div class="sub">เลือกพืชที่จะปลูก · ใช้ 3 เมล็ด (⚡5) · ซื้อเมล็ดที่ร้านต้นไม้ · เก็บแล้วขายที่ตลาดกลาง</div><div class="list">${rows}</div>`;
+        const rows = Object.entries(G.crops).sort((x, y) => haveOf3(y[0]) - haveOf3(x[0])).map(([id, c]) => itemRow(id, B(heldTool === 'sd_' + id ? 'ถืออยู่' : '🌱 ถือไปหว่าน', { fn: 'holdSeed', crop: id }, 'good', heldTool === 'sd_' + id || (me.inv?.['sd_' + id] || 0) + (me.fseed?.[id] || 0) < 3), `โต ~${Math.round(c.grow * (slow ? 1.25 : 1) / 60 * 10) / 10} นาที · ได้ ${c.min}-${c.max} · ราคาตลาด ~${money(wd?.mk?.[id]?.ref || G.items[id].base)}`)).join('');
+        return `<h2>🌱 แปลงผักในสวน</h2><div class="sub">เลือกเมล็ดมาถือ แล้วกดปุ่มใหญ่ข้างแปลงเพื่อหว่าน · ใช้ 3 เมล็ด (⚡5) · ซื้อเมล็ดที่ร้านต้นไม้ · เก็บแล้วขายที่ตลาดกลาง</div><div class="list">${rows}</div>`;
       }
       const it = G.items[pl[0]];
-      return `<h2>${it.icon} ${esc(it.name)}</h2><div class="sub"><span class="cd" data-t="${pl[1]}"></span></div>${B('🧺 เก็บเกี่ยว (⚡6)', { t: 'yfarm', k, op: 'harvest' }, 'primary big')}`;
+      return `<h2>${it.icon} ${esc(it.name)}</h2><div class="sub"><span class="cd" data-t="${pl[1]}"></span> · สุกแล้วยืนข้างแปลง กดปุ่มใหญ่เพื่อเก็บเกี่ยว (⚡6)</div>`;
     }
     case 'hbox': {   // 📦 the home storage box: take things back into the bag
       const bx = Object.entries(me.box || {}).filter(([id, q]) => G.items[id] && q > 0), used = bx.reduce((s0, [, q]) => s0 + q, 0);

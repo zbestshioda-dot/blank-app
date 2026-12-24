@@ -26,8 +26,13 @@ for (const [k, tool] of [[0, 'hoe'], [1, 'can']]) for (const dir of ['left', 'up
 const sheets = JSON.parse(fs.readFileSync(path.join(__dirname, '../public/assets/pchar/index.json'), 'utf8')).at, noUp = [...new Set(Object.keys(sheets).filter(k => k.endsWith(':down0')).map(k => k.split(':')[0]))].filter(o => ['down0', 'up0', 'left0', 'left1', 'left2'].some(f => !sheets[`${o}:r${f}`]));
 assert.strictEqual(noUp.join(), '', 'outfits without the raised-arm rows cannot hold the farm tools');
 c.FTOOL.clear(); c.heldTool = null; assert.strictEqual(G2.tgPose({ ...me, id: 1 }, 'left'), null); c.heldTool = 'hoe'; assert.strictEqual(G2.tgPose({ ...me, id: 2 }, 'left'), null, 'nobody else holds my hoe');
-// 🧰 toolbtn.js: hoe → can → empty hand → hoe, only what you own; something else in the hand goes to the first tool
+// 🧰 toolbtn.js: hoe → seeds → can → empty hand → hoe, only what you own; something else in the hand goes to the first tool
 const tb = src('toolbtn.js'), N = vm.runInNewContext(cut(tb, 'const TOOLS', 'const toolOwn') + ';toolNext'), all = () => true, no = () => false;
-assert.deepStrictEqual(['hoe', 'wcan', '', 'rose'].map(k => N(k, all)), ['wcan', '', 'hoe', 'hoe']); assert.deepStrictEqual(['', 'wcan'].map(k => N(k, id => id === 'wcan')), ['wcan', '']); assert.strictEqual(N('rose', no), '');
-assert(!/op: 'water', all/.test(g + src('gang.js')), 'watering is cell by cell (user-set 24 Dec)');
+assert.deepStrictEqual(['hoe', 'sd_carrot', 'wcan', '', 'rose'].map(k => N(k, all)), ['seed', 'wcan', '', 'hoe', 'hoe']); assert.deepStrictEqual(['', 'wcan'].map(k => N(k, id => id === 'wcan')), ['wcan', '']); assert.strictEqual(N('rose', no), ''); assert.strictEqual(N('hoe', id => id !== 'seed'), 'wcan');
+assert(!/yfarm[^}]*all: 1/.test(g + src('gang.js')), 'sowing, watering and picking are cell by cell (user-set 24 Dec)');
+// 🌱🧺 the cell a seed goes into / a plant is picked from: in front, else under the feet
+Object.assign(c, { panel: null, placing: null, picking: null }); c.wd.houses[3][2] = Object.keys(c.wd.houses[3].pos); delete c.wd.houses[3][10]['gsoil#1'];
+vm.runInContext('this.S2 = { soilAt, fillCell, isRipe };', c); const S2 = c.S2; me.view = 'left';
+assert.strictEqual(S2.soilAt(q => !q)?.k, 'gsoil#1', 'the empty cell in front'); assert.strictEqual(S2.fillCell()?.k, 'gsoil#1'); assert.strictEqual(S2.fillCell().fill, 1);
+me.view = 'down'; assert.strictEqual(S2.soilAt(S2.isRipe)?.k, 'gsoil#4', 'the ripe one in front'); me.view = 'left'; assert.strictEqual(S2.soilAt(S2.isRipe), null, 'nothing ripe in front or underfoot');
 console.log('ok farm tools');
