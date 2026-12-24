@@ -75,12 +75,12 @@ function gleam(art, x, y, w, h, t, phase) {   // a bright band sweeping over the
 // the sign over the head: the rank and the whole name on a dark board with a gold / silver / bronze frame; bottom = its lower edge
 function statueSign(name, rank, metal, bottom) {
   const f = Math.max(10, TS * .23), f2 = f * .82, max = TS * (rank ? 1.75 : 2.6), h = f + f2 + f * .85, top = bottom - h, F = 'Kodchasan,sans-serif';
-  ctx.font = `800 ${f}px ${F}`; const nw = Math.min(max, ctx.measureText(name).width), w = Math.max(TS * .95, nw + f * 1.1), x = -w / 2, r = f * .42;
+  ctx.font = `800 ${f}px ${F}`; const nw = Math.min(max, ctx.measureText(name).width), w = Math.max(f2 * 7.4, nw + f * 1.1), x = -w / 2, r = f * .42;
   ctx.fillStyle = metal[0]; ctx.beginPath(); ctx.moveTo(-f * .4, bottom - 1); ctx.lineTo(f * .4, bottom - 1); ctx.lineTo(0, bottom + f * .42); ctx.fill(); if (!rank) { ctx.fillRect(-1.5, bottom, 3, TS * .46); }
   ctx.fillStyle = metal[0]; ctx.beginPath(); ctx.roundRect(x - 2.5, top - 2.5, w + 5, h + 5, r + 2.5); ctx.fill();
   ctx.fillStyle = metal[3]; ctx.beginPath(); ctx.roundRect(x - 1, top - 1, w + 2, h + 2, r + 1); ctx.fill();
   ctx.fillStyle = '#2b1a10'; ctx.beginPath(); ctx.roundRect(x + 1, top + 1, w - 2, h - 2, r); ctx.fill();
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = metal[4]; ctx.font = `700 ${f2}px ${F}`; ctx.fillText(`${window.LT_LANG === 'en' ? 'Rank' : 'อันดับ'} ${rank + 1}`, 0, top + f2 * .5 + f * .32);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = metal[4]; ctx.font = `700 ${f2}px ${F}`; ctx.fillText(`${window.LT_LANG === 'en' ? 'Richest no.' : 'เศรษฐีอันดับ'} ${rank + 1}`, 0, top + f2 * .5 + f * .32);
   ctx.fillStyle = '#fff6e0'; ctx.font = `800 ${f}px ${F}`; ctx.fillText(name, 0, bottom - f * .78, max);
 }
 function drawPlazaStatue(base, X, Y, t) {
