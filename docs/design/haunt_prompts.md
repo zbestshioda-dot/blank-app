@@ -20,7 +20,7 @@ flat shading, no text, no shadow. An abandoned old Thai teak stilt house, dark w
 overgrown vines and banana trees, cobwebs, a dim red lantern by the door, a small neglected spirit house in front.
 ```
 
-### 2ข) เรือนไม้ร้างแบบใหม่ (24 ธ.ค.: ตัวเดิมวาดเฉียง ขอบบาง ไม่เข้ากับตึกอื่น) → `hh_house` + `season/w/hh_house`
+### 2ข) เรือนไม้ร้างแบบใหม่ (24 ธ.ค.: ตัวเดิมวาดเฉียง ขอบบาง ไม่เข้ากับตึกอื่น) → `hh_house` + `season/w/hh_house` ✅ ใส่แล้ว (`haunt()` ใน `tools/cut_season.py`)
 ภาพอ้างอิง = บ้าน Lv.3, Lv.4 และร้านในวัดบนพื้นชมพู
 ```
 Use the attached picture ONLY as the style reference: same straight front view, same pixel size, same thick dark brown outline (#2b1a10), same soft shading and colour depth. Do not copy those buildings.

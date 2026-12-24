@@ -43,8 +43,8 @@ function apply(ctx) {
   LK.decoT = [...mir([200]).flatMap(x => [['lanna', x, 69.4, 1.4], ['lanna', x, 77.6, 1.4]]), ['lights', CX, 68.9, 2]];
 
   // the haunted stilt house and its funeral tent among banana trees
-  P('hh_house', 189, 75.9, { w: 0 }); lay(186, 72, 191, 75, 'o'); Object.assign(HAUNT.entry, { x: 189.8, y: 76.5 }); go('haunt', 189.8, 76.5);
-  P('hy_tent', 195.4, 75.9, { w: 0 }); P('hy_chairs', 195.4, 76, { w: 0 }); for (const x of [186.4, 192.5]) P('hy_wreath', x, 76.8, { w: 0 }); P('hy_lantern', 187.6, 77.2, { w: 0 });
+  P('hh_house', 189, 75.9, { w: 0 }); lay(186, 72, 191, 75, 'o'); Object.assign(HAUNT.entry, { x: 189, y: 76.6 }); go('haunt', 189, 76.6);
+  P('hy_tent', 195.4, 75.9, { w: 0 }); P('hy_chairs', 195.4, 76, { w: 0 }); for (const x of [186.3, 191.7]) P('hy_wreath', x, 76.9, { w: 0 }); P('hy_lantern', 187.3, 77.3, { w: 0 });
   P('hb_fruit', 193, 72.4, { w: 1 }); P('hb_clump', 197.2, 72.6, { w: 1 }); P('hb_dry', 186, 80.6, { w: 1 }); P('hb_young', 189.4, 80.5, { w: 0 }); P('hb_clump', 193.4, 80.8, { w: 1 }); P('hb_leaves', 191.4, 79.8, { w: 0 });
 
   // the cemetery: the ash chedis in rows either side of its walk, a taller one at the head of it

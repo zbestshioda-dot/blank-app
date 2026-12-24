@@ -1,10 +1,10 @@
 // 🍂 the seasons you can see: which look a month has, how long it stays, every picture on the disk, nothing blocks the way
 //   node tools/season.test.js
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
-const R = path.join(__dirname, '..'), src = fs.readFileSync(path.join(R, 'public/season.js'), 'utf8'), V = 'SEA, SEA_HAS, SEA_NAME, SEA_SAY, SEA_IC, SEA_RAMP, SEA_DECO, SEA_FALL, SEA_ALT, SEA_TREES, SEA_SNOW, SEA_SHEET, seaFile, seaOf, seaSrc, seaLeft, seaAlt, seaWet, seaStand, seaTick, seaSky';
+const R = path.join(__dirname, '..'), src = fs.readFileSync(path.join(R, 'public/season.js'), 'utf8'), V = 'SEA, SEA_HAS, SEA_NAME, SEA_SAY, SEA_IC, SEA_RAMP, SEA_DECO, SEA_FALL, SEA_ALT, SEA_TREES, SEA_SNOW, SEA_SHEET, seaFile, seaOf, seaFest, seaTick, SEA_FEST, seaSrc, seaLeft, seaAlt, seaWet, seaStand, seaTick, seaSky';
 let shown = [], cleared = 0, said = [], store = {};
 const lawn = (x, y) => x > 5 && x < 95 && y > 5 && y < 95;
-const box = { HQ_IMG: { src: 'x' }, HQ_TINT: new Map(), GATE_IMG: null, WIMG: null, BNIMG: null, TL_IMG: {}, Image: function () { shown.push(this); }, me: { date: { day: 1, month: 0, year: 1 } }, Set, Map, Math, Date, clockOff: 0, wd: null, BLDI: new Map(), bldBusy: 0, fallOf: 1, TEXA: null, BANK_IMG: {}, KERB_IMG: {}, G: { areas: [{ id: 'town', x: 0, y: 0, w: 100, h: 100 }, { id: 'toxic', x: 100, y: 0, w: 50, h: 50 }], trees: [[30, 30, 'tree']] }, lawnOpen: lawn,
+const box = { HQ_IMG: { src: 'x' }, HQ_TINT: new Map(), GATE_IMG: null, WIMG: null, BNIMG: null, TL_IMG: {}, Image: function () { shown.push(this); }, me: { date: { day: 1, month: 0, year: 1 } }, Set, Map, Math, Date: class extends Date { static now() { return 0; } }, clockOff: 0, wd: null, BLDI: new Map(), bldBusy: 0, fallOf: 1, TEXA: null, BANK_IMG: {}, KERB_IMG: {}, G: { areas: [{ id: 'town', x: 0, y: 0, w: 100, h: 100 }, { id: 'toxic', x: 100, y: 0, w: 50, h: 50 }], trees: [[30, 30, 'tree']] }, lawnOpen: lawn,
   hash: (a, b) => { const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return n - Math.floor(n); }, hqHides: () => false, clearGroundCache: () => cleared++, placeSign: t => said.push(t), lsGet: k => store[k] ?? null, lsSet: (k, v) => { store[k] = v; }, setTimeout: f => f(), $: () => null, FX: { opts: {} }, FX_LOW: false, TOUCH_UI: true, VW: 390, VH: 844, TS: 40, DPR: 1, toast() { } };
 vm.createContext(box); vm.runInContext(src + `\nglobalThis.T = { ${V} };`, box); const T = box.T; let n = 0; const ok = (name, f) => { f(); n++; console.log('ok', name); };
 
@@ -43,4 +43,9 @@ ok('the sky: few pieces, no fill over the screen, off with the switch', () => {
   for (const k of 'hraw') { T.SEA.k = k; p = 0; T.seaSky(0, 0, 1000, { id: 'town' }); assert(p > 0 && p <= 40, k + p); const all = p; box.FX_LOW = true; p = 0; T.seaSky(0, 0, 1000, { id: 'town' }); assert(p > 0 && p <= all / 2 + 1); box.FX_LOW = false; p = 0; T.seaSky(0, 0, 1000, { id: 'toxic' }); assert.equal(p, 0); box.FX.opts.sky = false; T.seaSky(0, 0, 1000, { id: 'town' }); assert.equal(p, 0); box.FX.opts.sky = true; } assert.equal(rect, 0);
 });
 ok('the map colours in the cutter are the same as the lawn', () => { const py = fs.readFileSync(path.join(R, 'tools/cut_season.py'), 'utf8').match(/^RAMP = (.*?)\s+# =/m)[1].replace(/\(/g, '[').replace(/\)/g, ']').replace(/'/g, '"'); assert.deepEqual(JSON.parse(py), JSON.parse(JSON.stringify(T.SEA_RAMP))); });
+ok('Christmas and New Year: it snows on those real days only (Bangkok), the calendar comes back after', () => {
+  const D = (y, m, d, h) => Date.UTC(y, m - 1, d, h - 7); assert.equal([D(2026, 12, 23, 23.9), D(2026, 12, 24, 0), D(2026, 12, 26, 23.9), D(2026, 12, 27, 0), D(2026, 12, 30, 23), D(2026, 12, 31, 0), D(2027, 1, 1, 23.9), D(2027, 1, 2, 0), D(2027, 6, 24, 9)].map(t => T.seaFest(t) || '-').join(''), '-xx--nn--');
+  let at = D(2026, 12, 26, 23.9); box.Date = class extends Date { static now() { return at; } }; box.wd = { ev: { id: 'rain' } }; box.me.date.month = 6; said.length = 0; T.SEA.try = ''; T.SEA.ft = 0; T.SEA.k = 'r'; T.SEA.m = 6;
+  T.seaTick(); assert.equal(T.SEA.k, 'w'); assert.deepEqual(said, ['หิมะตกรับคริสต์มาส']); assert(T.seaWet(1) !== 'r'); at = D(2026, 12, 27, 0.1); T.seaTick(); assert.equal(T.SEA.k, 'r'); assert.equal(T.seaWet(1), 'r'); box.wd = null; box.Date = Date;
+});
 console.log(`${n} ok`);

@@ -407,7 +407,7 @@ function mapArt(id) {
     im.onerror = () => {
       if (im._alt === 0) { im._alt = 1; im.src = `assets/maps/${id}.webp?v=91`; }
     };
-    im.src = `assets/maps/${key}.webp?v=91${sn ? 's' + SEA_V : ''}`;
+    im.src = `assets/maps/${key}.webp?v=92${sn ? 's' + SEA_V : ''}`;
     MAP_IMG[key] = im;
   }
   return MAP_IMG[key].complete && MAP_IMG[key].naturalWidth ? MAP_IMG[key] : null;

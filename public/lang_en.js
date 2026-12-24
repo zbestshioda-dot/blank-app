@@ -20572,5 +20572,9 @@ Object.assign(window.LT_EN, { "ตั้งฐานตรงนี้": "Build 
 "ขายใน {}":"On sale in {0}",
 "ขายเฉพาะ{} · อีก {}":"Sold only in {0} · in {1}",
 "{} ขายเฉพาะ{} เหลืออีก {}":"{0} sold only in {1}, {2} left",
-"ชุดนี้ขายเฉพาะ{} รอฤดูหน้ามาถึงก่อนนะ":"This outfit is sold only in {0}. Wait for its season."
+"ชุดนี้ขายเฉพาะ{} รอฤดูหน้ามาถึงก่อนนะ":"This outfit is sold only in {0}. Wait for its season.",
+"คริสต์มาส":"Christmas",
+"หิมะตกรับคริสต์มาส":"Snow falls for Christmas",
+"หิมะตกรับปีใหม่":"Snow falls for New Year",
+"หิมะช่วง{} · ตามปฏิทินเมืองคือ{} อีก {}":"Snow for {0} · by the town's calendar it is {1}, {2} left"
 });

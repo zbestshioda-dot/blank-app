@@ -11,7 +11,7 @@ const SEA_HAS = {
   h: new Set(['tree2', 'tree_white', 'tree_pink', 'tree_pink2', 'pinktree', 'goldtree', 'flametree', 'petals', 'petals2']),
   r: new Set([...SEA_TREES, 'puddle', 'puddle2', 'shroom', 'fern']),
   a: new Set([...SEA_TREES, 'd_bamboo', 'heap', 'leaves', 'drygrass', 'log']),
-  w: new Set([...SEA_TREES, 'd_bamboo', 'snowman', 'drift', 'drift2', 'rock', ...SEA_SNOW, 'gang_hq', 'watgate', 'temple', 'benches', 'traffic_light']) };
+  w: new Set([...SEA_TREES, 'd_bamboo', 'snowman', 'drift', 'drift2', 'rock', ...SEA_SNOW, 'hh_house', 'gang_hq', 'watgate', 'temple', 'benches', 'traffic_light']) };
 // whole sheets with a season look of their own: everyday file · is it on screen yet · put the new one in
 const SEA_SHEET = {
   gang_hq: ['assets/gang_hq.webp?v=3', () => HQ_IMG.src, im => { HQ_IMG = im; HQ_TINT.clear(); }], watgate: ['assets/watgate.webp?v=5', () => GATE_IMG, im => { GATE_IMG = im; }], temple: ['assets/temple.webp?v=8', () => WIMG, im => { WIMG = im; }],
@@ -23,15 +23,19 @@ function seaSheets(old) {   // the old one stays up until the new one is in
 const SEA_NAME = { h: 'หน้าร้อน', r: 'หน้าฝน', a: 'ใบไม้เปลี่ยนสี', w: 'หน้าหนาว' }, SEA_SAY = { h: 'ดอกไม้บานรับหน้าร้อน', r: 'เข้าหน้าฝนแล้ว', a: 'ใบไม้เปลี่ยนสีแล้ว', w: 'หิมะตกแล้ว' }, SEA_IC = 'hraw';   // SEA_IC = order in assets/season/icons.webp
 const seaOf = m => m >= 1 && m <= 4 ? 'h' : m >= 5 && m <= 8 ? 'r' : m === 9 ? 'a' : 'w';   // month 0–11
 const SEA_TO = { h: 5, r: 9, a: 10, w: 13 };   // the month (counted on from the look's own year) that ends it
-const SEA = { k: '', m: -1, try: '', img: new Map(), st: [], fl: null };
+const SEA = { k: '', m: -1, try: '', fest: '', ft: 0, img: new Map(), st: [], fl: null };
 const seaSrc = n => SEA_HAS[SEA.k]?.has(n) ? `assets/season/${SEA.k}/${n}.webp?v=${SEA_V}` : '';
 const seaLeft = () => { const d = me?.date; if (!d) return 0; const k = seaOf(d.month); return ((SEA_TO[k] - (k === 'w' && d.month === 0 ? 12 : d.month)) * 30 - d.day + 1) * .4; };   // real hours (a game day = 24 real minutes)
+// 🎄 real days when it snows whatever the town's calendar says (Bangkok time): only the look, the fish and the outfits on sale keep to the calendar
+const SEA_FEST = { x: ['คริสต์มาส', 'หิมะตกรับคริสต์มาส'], n: ['ปีใหม่', 'หิมะตกรับปีใหม่'] };
+const seaFest = t => { const d = new Date(t + 7 * 36e5), v = (d.getUTCMonth() + 1) * 100 + d.getUTCDate(); return v >= 1224 && v <= 1226 ? 'x' : v === 1231 || v === 101 ? 'n' : ''; };
 function seaTick() {
-  const m = SEA.try || me?.date?.month; if (m === undefined || m === SEA.m) return; SEA.m = m;
-  const k = SEA.try || seaOf(m), old = SEA.k; if (k === old) return;
+  const now = Date.now(); if (now > SEA.ft) { SEA.ft = now + 3e3; SEA.fest = seaFest(now + clockOff); }
+  let m = SEA.try || me?.date?.month; if (m === undefined) return; if (!SEA.try && SEA.fest) m = SEA.fest; if (m === SEA.m) return; SEA.m = m;
+  const k = SEA.try || (SEA.fest ? 'w' : seaOf(m)), old = SEA.k; if (k === old) return;
   for (const n of new Set([...(SEA_HAS[old] || []), ...SEA_HAS[k]])) { const e = BLDI.get(n); if (e) { if (e.ok || e.bad) e.img.src = ''; BLDI.delete(n); } }
   SEA.k = k; SEA.fl = null; fallOf = null; seaGround(); seaSheets(old); seaStand(); clearGroundCache(); seaClock();
-  if (old || lsGet('lt_sea') && lsGet('lt_sea') !== k) setTimeout(() => placeSign(SEA_SAY[k], { sea: k }), old ? 400 : 6000);   // one line at the top, once per turn (also for who was away when it turned)
+  if (old || lsGet('lt_sea') && lsGet('lt_sea') !== k) setTimeout(() => placeSign(SEA_FEST[m]?.[1] || SEA_SAY[k], { sea: k }), old ? 400 : 6000);   // one line at the top, once per turn (also for who was away when it turned)
   if (!SEA.try) lsSet('lt_sea', k);
 }
 // ---- 🌿 the lawn
@@ -83,7 +87,7 @@ const seaEnts = (ents, vis) => { for (const q of SEA.st) if (vis(q.x, q.y, 2) &&
 // ---- ❄️ what falls
 const seaOn = () => FX.opts.sky !== false;
 function seaWet(now) {   // is it raining / snowing just now? the town's own rain always; in the rains and the snow also about half of the time, a few minutes each, by the clock
-  if (wd?.ev?.id === 'rain') return 'r'; const k = SEA.k; if (k === 'h' || k === 'a') return k;
+  if (wd?.ev?.id === 'rain' && !SEA.fest) return 'r'; const k = SEA.k; if (k === 'h' || k === 'a') return k;
   return SEA.try || hash(Math.floor(now / 24e4), 7) < (k === 'w' ? .6 : .45) ? k : '';
 }
 function seaSky(X, Y, t, A) {
@@ -109,9 +113,9 @@ function seaSky(X, Y, t, A) {
 // ---- 🕐 the season's picture on the clock's round window; a tap says how long it stays
 function seaClock() {
   const w = $('#cWx'); if (!w) return; let i = $('#cSea'); if (!i) { i = document.createElement('i'); i.id = 'cSea'; w.after(i); }
-  i.style.backgroundPositionX = SEA_IC.indexOf(SEA.k) / 3 * 100 + '%'; i.title = SEA_NAME[SEA.k];
+  i.style.backgroundPositionX = SEA_IC.indexOf(SEA.k) / 3 * 100 + '%'; i.title = SEA_FEST[SEA.m]?.[1] || SEA_NAME[SEA.k];
 }
-$('#mClock')?.addEventListener('click', e => { if (e.target.id !== 'cSea' && e.target.id !== 'cWx' || !SEA.k) return; toast(`${SEA_NAME[SEA.k]} · เหลืออีก ${seaHrs(seaLeft())}`, SEA_EM[SEA.k]); });
+$('#mClock')?.addEventListener('click', e => { if (e.target.id !== 'cSea' && e.target.id !== 'cWx' || !SEA.k) return; const F = SEA_FEST[SEA.m], c = seaOf(me.date.month); toast(F ? `หิมะช่วง${F[0]} · ตามปฏิทินเมืองคือ${SEA_NAME[c]} อีก ${seaHrs(seaLeft())}` : `${SEA_NAME[SEA.k]} · เหลืออีก ${seaHrs(seaLeft())}`, SEA_EM[SEA.k]); });
 // 🍂 an outfit sold in one season only: real hours until it is on sale again (0 = now); same rule as server/outfitsea.js
 const SEA_EM = { h: '☀️', r: '🌧️', a: '🍂', w: '❄️' }, SEA_ON = { h: 'หน้าร้อน', r: 'หน้าฝน', a: 'ช่วงใบไม้เปลี่ยนสี', w: 'หน้าหนาว' }, SEA_FROM = { h: 1, r: 5, a: 9, w: 10 };
 const seaWait = k => { const d = me?.date; return !d || !k || seaOf(d.month) === k ? 0 : ((SEA_FROM[k] - d.month + 12) % 12 * 30 - d.day + 1) * .4; };
