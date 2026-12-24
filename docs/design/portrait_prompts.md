@@ -1,6 +1,6 @@
-# 🎨 prompt รูป: ใบหน้าชาวเมืองที่ยังไม่มีรูป (10 คน)
+# 🎨 prompt รูป: ใบหน้าชาวเมืองที่ยังไม่มีรูป (11 คน)
 
-ตรวจจากโค้ด 24 ธ.ค.: ชาวเมือง 57 คนมีรูปครึ่งตัวแล้ว เหลือ 10 คนนี้ที่ตอนนี้โชว์เป็นตัวพิกเซล · 1 กล่อง = 1 รูป = 1 คน 4 อารมณ์ (ปกติ ยิ้ม ตกใจ ดุ) · ลายเส้นแบบพี่ฟ้ากับคุณเมย์ · ตัดด้วย `python3 tools/green_tachie.py <รูป> <โฟลเดอร์>/<id> <id> 1 2 3 4` แล้ว `tools/build_tachie.py`
+ตรวจจากโค้ด 24 ธ.ค.: ชาวเมือง 57 คนมีรูปครึ่งตัวแล้ว เหลือ 11 คนนี้ที่ตอนนี้โชว์เป็นตัวพิกเซล · 1 กล่อง = 1 รูป = 1 คน 4 อารมณ์ (ปกติ ยิ้ม ตกใจ ดุ) · ลายเส้นแบบพี่ฟ้ากับคุณเมย์ · ตัดด้วย `python3 tools/green_tachie.py <รูป> <โฟลเดอร์>/<id> <id> 1 2 3 4` แล้ว `tools/build_tachie.py`
 ก็อปทั้งกล่อง แนบรูปที่บอกทุกครั้ง (อยู่ใน `tools/sheets/portraits/`) · บันทึกตามชื่อไฟล์แล้วส่งในแชท หรืออัปเข้าโฟลเดอร์เดียวกัน
 **เช็กก่อนส่ง:** คนเดียวกันทั้ง 4 ช่อง หัวเท่ากัน · หัวกับไหล่ไม่โดนตัด · พื้นเขียวสดล้วน · ไม่มีตัวหนังสือ
 **ไม่ต้องวาด:** ผู้โดยสารรถเมล์สาย 99 (มีแล้ว) · คนไข้ ผู้ต้องสงสัย และผี (สุ่มหน้าใหม่ทุกครั้ง)
@@ -154,4 +154,19 @@ bottom left = one eyebrow raised high, leaning back a little
 bottom right = dark frown, one open hand reaching out towards us
 The whole head and both shoulders fit inside the cell with a clear gap above the hair and at both sides; the body is cut off straight by the bottom edge of the cell. Nothing crosses into the next cell.
 Fully dressed, natural and friendly. No weapons. Plain flat bright green (#00ff00) background everywhere, no green light on the person, any green clothes are a dark muted green, no outline glow, no shadow behind, no frame, no grid lines, no text, no letters, no numbers, no logo, badges and papers are blank.
+```
+
+## 11. 🕯️ คนใส่ฮู้ด (❓ ไม่ระบุชื่อ)
+ยืนรอที่ทางเข้าวัดวันที่ 2 ของผู้เล่นใหม่ · ไฟล์ `portrait_hooded` · แนบ `tools/sheets/portraits/ref_hooded.png`
+```
+Use the attached picture as the exact style reference: draw the new person as if the same artist drew them on the same day. Copy its style only, not its people or their clothes: clean confident dark line art, thicker on the outside and thin inside; glossy hair in big locks with soft highlights; large expressive eyes with fine lashes; a soft blush on the cheeks; smooth skin with gentle two-step shading; crisp cloth folds; warm natural colours. The small pixel figure on the left shows this person's clothes: keep the same hair and colours, but draw the person in the style of the pictures on the right.
+A character sheet for a cozy life-sim game set in a small Thai town: ONE person, shown four times in a 2 x 2 grid, square picture. Modern Korean webtoon style, attractive and full of charm at any age, half body from the top of the hair to just below the waist. Lively acting: every cell has its own pose, with a clear tilt of the head, moving shoulders and well-drawn hands, like the woman with the map in the reference.
+The person: a mysterious stranger, a slim young man of about 25, pale light skin, messy dark-brown fringe falling over the forehead, calm tired brown eyes, a deep dark-grey hood pulled up over the head, a loose worn dark-grey hooded cloak-coat down to the hips, closed at the front with two pale cords, one small plain paper patch sewn on the chest pocket, an old iron lantern with a small warm candle flame. The hood throws a soft shadow over the brow, but both eyes and the whole face stay clearly visible. The hood is up in all four cells.
+Exactly the same person in all four cells: same face, same hair, same clothes, same size, head at the same height. Only the expression and the pose change:
+top left = quiet unreadable look, lantern held up at chest height
+top right = a faint secret half-smile, one finger to his lips as if keeping a secret
+bottom left = startled, eyes wide, looking to the side, the lantern swinging and its flame blown out
+bottom right = grave and sad warning look, brows drawn together, one hand holding the edge of the hood
+The whole head and both shoulders fit inside the cell with a clear gap above the hair and at both sides; the body is cut off straight by the bottom edge of the cell. Nothing crosses into the next cell.
+Fully dressed, mysterious but gentle, not scary. The only light on him from the lantern is a soft warm touch on the hand and cloak, no glow in the air. No weapons. Plain flat bright green (#00ff00) background everywhere, no green light on the person, any green clothes are a dark muted green, no outline glow, no shadow behind, no frame, no grid lines, no text, no letters, no numbers, no logo, badges and papers are blank.
 ```
