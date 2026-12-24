@@ -15,6 +15,7 @@ const guest = { login: 'visitor', id: 9, created: 1, area: 'yard0' };
 const accounts = new Map([['host', owner], ['visitor', guest]]);
 const messages = [];
 const ctx = {
+  HU: { lvOf: () => 1 }, D: { HOME_LV: [] }, faceOf: () => null,
   HM, accounts, online: new Map(), houses: [owner], PLOT_AREAS: [new Set(['yard0'])],
   plotByArea: new Map([['yard0', 0]]), areaId: a => a.area, hidden: a => a.hidden,
   blocks: (a, b) => a.block === b.id, canVisit: () => true, lk: a => a.login,
@@ -28,7 +29,7 @@ vm.runInNewContext([
   block(src, 'const recOf =', '\n'), 'this.save = recOf;',
   'function handle(a,m) { switch(m.t) {',
   block(src, "case 'homelike':", "case 'homevisit':"), '} }',
-  block(ui, 'function homeBookHtml(', 'function homesPanel(')
+  block(ui, 'function homeBookHtml(', '\n}\n') + '\n}'
 ].join('\n'), ctx);
 function view(a) {
   ctx.handle(a, { t: 'homes' });

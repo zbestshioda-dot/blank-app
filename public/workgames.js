@@ -208,10 +208,6 @@ const ownBox = car => { const k = ownGame(car); return k ? jgBox(k, WG_NOTE[k]) 
 const ownGo = car => { const k = ownGame(car), J = G.jobGames?.[k]; return k && job(car) ? [{ label: `${J.icon} ${J.name} (⚡${Math.ceil(J.energy * (G.energyMul || 1))})`, fn: () => { dialogClose(); FN.jgGo({ k }); }, cls: 'good' }] : []; };
 // 💼 the job page: what the job's own games are and the way there
 const OWN_AT = { police: 'police', cashier: 'cstore', office: 'office', bartender: 'bar', merchant: 'warehouse', teacher: 'school' };
-const ownRow = () => {
-  const ks = Object.keys(G.jobGames || {}).filter(k => G.jobGames[k].career && G.jobGames[k].career === me.career); if (!ks.length) return '';
-  return `<div class="jobbox">🛠️ <b>งานของอาชีพ</b>: ${ks.map(k => `${G.jobGames[k].icon} ${esc(G.jobGames[k].name)}`).join(' · ')}<div class="sub">เล่นต่อเนื่อง ค่าแรงเพิ่มรอบละ 5% สูงสุด 25%</div>${B('🧭 พาไปที่ทำงาน', { fn: 'guide', key: OWN_AT[me.career] || STAFF.find(x => x.career === me.career && !x.keeper)?.st }, 'good')}</div>`;
-};
 // 🎒 a pupil at every school desk (the seat beside them stays free for players), so a teacher always has homework to mark (client only; a player who sits down takes the seat)
 let PUPILS = null;
 const pupils = () => PUPILS || (PUPILS = G.stations.filter(s => s.type === 'sdesk' && s.idx % 2 === 0).map(s => ({ ...wgFolk('นักเรียนโต๊ะ' + s.idx, s.idx % 4 ? 'f' : 'm', 'photographer'), id: 990000 + s.idx, npc: 1, crowd: 1, name: 'นักเรียน', st: s.id, x: s.x, y: s.y, rx: s.x, ry: s.y, f: 4, pose: 'study' })));

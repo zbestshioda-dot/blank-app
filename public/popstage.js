@@ -27,6 +27,11 @@ function freeSpot(w, h, px, py, obs, W, H, m = 6, side = 1.5) {
 // where you stand on the screen (once the view has slid back after a window closed)
 function popSelf(way) {   // way: with the arrow round you (yellow, or the small blue one of a job) and its distance, while it shows
   const c = camera(), m = P.get(myId); if (!m) return null; const on = way && wayOn(), w = TS * (on ? 2 : .5), x = (m.rx + (m.ox || 0)) * TS - c.x, y = (m.ry + (m.oy || 0) - .35) * TS - c.y + (panel ? 0 : camLift); return { left: x - w, right: x + w, top: y - TS * 1.25, bottom: y + TS * (on ? 2.45 : .4) }; }   // (y = your middle, .35 above the feet: the arrow turns up to 1.57 round them, its sign ends at 2.05, the distance beside the blue one at 1.98)
+// 📷 the camera hole, the clock line and the rounded sides of a phone (#hud keeps clear of them by its padding): nothing is put there (bug 24 Dec: on an iPhone the job chip sat right under the camera)
+function popSafe(W, H) {
+  const h = $('#hud'), s = h && getComputedStyle(h), v = k => parseFloat(s?.[k]) || 0, t = v('paddingTop'), l = v('paddingLeft'), r = v('paddingRight');
+  return [t && { left: 0, right: W, top: 0, bottom: t }, l && { left: 0, right: l, top: 0, bottom: H }, r && { left: W - r, right: W, top: 0, bottom: H }].filter(Boolean);
+}
 const popBox = e => e.classList.contains('noRoom') ? null : e._box && e._auto !== 0 /* not dragged by the player */ && e.isConnected && !e.classList.contains('hidden') ? e._box : popVis(e);   // where it was put (its own size, not the size half-way through a pop-in animation)
 const popVis = e => {
   const r = e.getBoundingClientRect(); if (r.width <= 3 || r.height <= 3 || getComputedStyle(e).visibility === 'hidden') return null;
@@ -44,7 +49,7 @@ const popShape = (el, k) => { if (k) el.dataset.fit = k; else delete el.dataset.
 function popPlace(el, px, py, { top = false, left = true, over = '', push = '', stay, side, way, till, shapes = [''] } = {}) {
   const z = el.currentCSSZoom || 1, W = innerWidth, H = till || innerHeight, sel = (over || POP_CARDS) + POP_NOTE, size = {}, was = el._box, now = el.dataset.fit || '', scr = innerWidth + 'x' + innerHeight;
   const fit = k => size[k] ||= (popShape(el, k), { k, w: el.offsetWidth * z, h: el.offsetHeight * z }); if (!fit(shapes[0]).w) return { q: 3, clear: true };
-  const seen = (...a) => popRects(...a).filter(r => r.bottom > 0 && r.top < H), cards = seen(sel, el), few = push ? seen(sel, el, push) : cards, hud = over ? [] : seen(POP_HUD, el), me1 = over ? [] : [popSelf()].filter(Boolean), arrow = way && me1.length && wayOn();
+  const seen = (...a) => popRects(...a).filter(r => r.bottom > 0 && r.top < H), cam = popSafe(W, H), t0 = cam.find(r => r.right === W && !r.left)?.bottom || 0, cards = [...cam, ...seen(sel, el)], few = push ? [...cam, ...seen(sel, el, push)] : cards, hud = over ? [] : seen(POP_HUD, el), me1 = over ? [] : [popSelf()].filter(Boolean), arrow = way && me1.length && wayOn();
   const spot = ({ w, h }, ...o) => freeSpot(w, h, px, typeof py === 'function' ? py(h) : py, o.flat(), W, H, 6, side);
   const find = (q, clear, list, ...o) => { for (const k of list) { const at = spot(fit(k), ...o); if (at) return { ...fit(k), at, q, clear }; } return null; };
   const empty = (mine, clear) => find(3, clear, shapes, mine, cards, hud) || push && find(3, clear, shapes, mine, few, hud);
@@ -57,7 +62,7 @@ function popPlace(el, px, py, { top = false, left = true, over = '', push = '', 
   if (!r) {   // nothing is empty: the smallest shape, over what hurts least
     const less = [...shapes].reverse(), s = fit(over ? shapes[0] : less[0]), y = typeof py === 'function' ? py(s.h) : py; wait = shapes.some(k => spot(fit(k), me1, hud));
     r = over ? { ...s, q: 0, at: [W / 2, H - s.h / 2 - 8] } : find(2, false, less, me1, few, popRects(POP_HUD + ',#meMoney', el, '#card,#chatBox')) || find(1, false, less, me1, few, popRects('#actBtn,#stick', el)) || find(0, false, less, few)
-      || { ...s, q: 0, at: [W / 2, clamp(y, s.h / 2 + 4, Math.max(s.h / 2 + 4, H - s.h / 2 - 4))] };
+      || { ...s, q: 0, at: [W / 2, clamp(y, t0 + s.h / 2 + 4, Math.max(t0 + s.h / 2 + 4, H - s.h / 2 - 4))] };
   }
   popShape(el, r.k); const { at, w, h } = r;
   el._box = { left: at[0] - w / 2, right: at[0] + w / 2, top: at[1] - h / 2, bottom: at[1] + h / 2, scr }; el._clear = r.clear;
@@ -125,7 +130,7 @@ function chipSync(side) {
     const e = $(sel), fc = sel === '#fcChip'; if (!e || e.classList.contains('hidden') || (fc || e.classList.contains('shareChip')) !== !!side) continue;
     try { if (key && localStorage.getItem(key)) continue; } catch { }   // you dragged it there yourself
     const hid = e.classList.contains('noRoom'); e.classList.remove('noRoom'); const r = popVis(e); if (!r) { if (hid) e.classList.add('noRoom'); continue; }
-    const me1 = popSelf(true), b = e._box, hit = b && Math.abs(r.width - b.right + b.left) + Math.abs(r.height - b.bottom + b.top) > 6 || [...(me1 ? [me1] : []), ...popRects(POP_CARDS + (side ? ',#notices>.notice,' : ',') + POP_HUD, e)].some(q => q.left < r.right - 2 && q.right > r.left + 2 && q.top < r.bottom - 2 && q.bottom > r.top + 2);
+    const me1 = popSelf(true), b = e._box, hit = b && Math.abs(r.width - b.right + b.left) + Math.abs(r.height - b.bottom + b.top) > 6 || [...(me1 ? [me1] : []), ...popSafe(innerWidth, innerHeight), ...popRects(POP_CARDS + (side ? ',#notices>.notice,' : ',') + POP_HUD, e)].some(q => q.left < r.right - 2 && q.right > r.left + 2 && q.top < r.bottom - 2 && q.bottom > r.top + 2);
     if (hit || hid || !e._put) {
       e._put = e._auto = 1; const { q } = popPlace(e, side && !fc ? innerWidth - r.width / 2 - 10 : innerWidth / 2, h => fc ? innerHeight - 317 : side ? innerHeight * .56 : h / 2 + 30, { top: true, left: !side || fc, way: true, push: fc ? '' : side ? '#fcChip' : POP_LATE + POP_NOTE, shapes: e.classList.contains('ck') ? [''] : fc ? ['', 's', 't'] : ['', 's'] });   // no empty place clear of the arrow on a small phone: a narrower chip, else at least clear of you
       if (side) e.classList.toggle('noRoom', q < 3);

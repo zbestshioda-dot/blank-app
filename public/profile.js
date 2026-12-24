@@ -137,25 +137,6 @@ function payAdminHtml() {
     ${R.review ? `<div class="jobbox">🔎 รอตรวจสอบ ${R.review} รายการ: เช็กว่าเงินเข้าในแอปธนาคารก่อนกดเติมด้วยมือ</div>` : ''}
     <div class="list">${rows || '<div class="sub">ยังไม่มีรายการ</div>'}</div>`;
 }
-function ledgerHtml(p) {
-  const back = p.admin ? B('‹ กลับ', { fn: 'open', kind: 'god' }) + ' ' : '';
-  if (!ledgerRes) return `<h2>${back}💸 ประวัติการเงิน</h2><div class="sub">กำลังโหลด…</div>`;
-  const L = (ledgerRes.list || []).slice().reverse(), dayOf = t => new Date(t).toLocaleDateString('th-TH', { day: 'numeric', month: 'short' });
-  const today = dayOf(Date.now() + clockOff), td = L.filter(e => dayOf(e[0]) === today);
-  const inc = td.filter(e => e[1] > 0).reduce((s, e) => s + e[1], 0), out = td.filter(e => e[1] < 0).reduce((s, e) => s - e[1], 0);
-  const cats = {}; for (const e of td) if (e[1] < 0) cats[e[2]] = (cats[e[2]] || 0) - e[1];
-  const top = Object.entries(cats).sort((x, y) => y[1] - x[1]).slice(0, 4).map(([k, v]) => `${esc(k)} ${money(v)}`).join(' · ');
-  let cur = '', rows = '';
-  for (const e of L) {
-    const d = dayOf(e[0]); if (d !== cur) { cur = d; rows += `<div class="secT">${d === today ? 'วันนี้' : d}</div>`; }
-    const tm = new Date(e[0]).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
-    rows += `<div class="item"><div class="nm">${esc(e[2])}${e[4] > 1 ? ` <small style="display:inline">×${e[4]} ครั้ง</small>` : ''}<small>${tm} · คงเหลือ ${money(e[3])}</small></div><b style="color:${e[1] > 0 ? 'var(--good)' : 'var(--bad)'};white-space:nowrap">${e[1] > 0 ? '+' : '−'}${money(Math.abs(e[1]))}</b></div>`;
-  }
-  return `<h2>${back}💸 ประวัติการเงิน${ledgerRes.who ? ` · ${esc(ledgerRes.who)}` : ''}</h2>
-    <div class="grid2"><div class="item"><div class="nm">📈 รายรับวันนี้<small style="color:var(--good)">+${money(inc)}</small></div></div><div class="item"><div class="nm">📉 รายจ่ายวันนี้<small style="color:var(--bad)">−${money(out)}</small></div></div></div>
-    ${top ? `<div class="sub">จ่ายมากสุดวันนี้: ${top}</div>` : ''}<div class="sub">เก็บ 150 รายการล่าสุด · รายการเดียวกันที่ติดกันในเวลาใกล้กันจะรวมเป็นบรรทัดเดียว</div>
-    <div class="list">${rows || '<div class="sub">ยังไม่มีรายการ (เริ่มบันทึกตั้งแต่อัปเดตนี้)</div>'}</div>`;
-}
 function godFindHtml() {
   if (!godFindRes) return '';
   if (!godFindRes.list.length) return `<div class="sub">ไม่พบผู้เล่นที่ตรงกับ "${esc(godFindRes.q)}"</div>`;

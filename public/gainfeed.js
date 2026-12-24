@@ -20,7 +20,7 @@ function gainText(msg, icon) { const t = performance.now(); GF.q.push({ key: 'm'
 // where: left edge, just under the left column, off every button, card and your character. false: no empty place for them (late: then over your own bars)
 function gainPlace(late, need = GF.on.length ? $('#gainFeed').offsetHeight : 0) {
   const b = $('#gainFeed'), W = innerWidth, H = innerHeight, o = GF.box, same = o && GF.on.length && o.W === W && o.H === H && need <= GF.h, hs = (H < 480 ? [62, 30] : [96, 62, 30]).filter(h => h >= need); late ||= !!(same && o.late);
-  const me1 = popSelf(), fc = popRects('#fcChip', b), obs = [...popRects(POP_HUD + ',#meMoney', b, late ? '#card' : ''), ...popRects(POP_CARDS + ',#notices>.notice', b, '#fcChip')]; if (me1) obs.push(me1);
+  const me1 = popSelf(), fc = popRects('#fcChip', b), obs = [...popSafe(W, H), ...popRects(POP_HUD + ',#meMoney', b, late ? '#card' : ''), ...popRects(POP_CARDS + ',#notices>.notice', b, '#fcChip')]; if (me1) obs.push(me1);
   if (same && !obs.some(q => q.left < o.right && q.right > o.left && q.top < o.bottom && q.bottom > o.top)) return true;   // still free: don't jump
   const w = Math.max(132, Math.min(250, W / 2 - 24)), y0 = Math.min(H * .5, Math.max(...popRects('#card,#mailFab,#cbOpen', b).filter(q => q.left < W / 3).map(q => q.bottom), H * .2) + 8);
   let at = null, h = 0; const find = o => { for (h of hs.length ? hs : [need]) if ((at = freeSpot(w, h, w / 2 + 6, y0 + h / 2, o, W, H, 4)) && at[0] < W * .55) return true; return at = null; };

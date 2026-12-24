@@ -2,15 +2,6 @@
 // 🏆 weekly auction, person check, house contest, away-from-keyboard check (part of game.js, split out 12 Dec: the server puts it back in place, see server/static.js)
 // 🏆 weekly auction: one-of-a-kind furniture, bid in baht (money is held while you lead, handed back if outbid)
 let AUC = null;
-function aucWHtml() {
-  const A = AUC; if (!A) return '<h2>🏆 ประมูลประจำสัปดาห์</h2><div class="sub">กำลังโหลด...</div>';
-  if (!A.lot) return '<h2>🏆 ประมูลประจำสัปดาห์</h2><div class="sub">ของประมูลชุดนี้ขายหมดแล้ว รอชุดใหม่นะ</div>';
-  const end = new Date(A.ends).toLocaleString('th-TH', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-  return `<h2>🏆 ประมูลประจำสัปดาห์</h2><div class="sub">ของชิ้นนี้มี<b>ชิ้นเดียวในเมือง</b> เรืองแสง ✨ · ปิดประมูล ${end} · เงินถูกหักตอนเสนอราคา ถ้ามีคนแซงได้เงินคืนทันที</div>
-    <div class="look fcard on" style="margin:8px auto;max-width:200px"><canvas data-spr="${A.spr}" width="96" height="80"></canvas><small>${esc(A.name)}</small><em>ความสบาย +${A.comfort}</em></div>
-    <div class="sub">ราคาตอนนี้ <b>${A.bid ? money(A.bid) : 'ยังไม่มีคนเสนอ'}</b>${A.by ? ` โดย <b>${esc(A.by)}</b>${A.mine ? ' (คุณ)' : ''}` : ''}</div>
-    ${A.mine ? '<div class="jobbox">👑 คุณนำการประมูลอยู่</div>' : `<div class="grid2"><input id="aucWAmt" type="number" inputmode="numeric" min="${A.min}" step="100" value="${A.min}">${B('🏆 เสนอราคา', { fn: 'aucWBid' }, 'primary', me.money < A.min)}</div><div class="sub">ขั้นต่ำ ${money(A.min)} · มีเงิน ${money(me.money)}</div>`}`;
-}
 // 🤖 person-check: a button at a random spot; tapping it with a real finger lets work go on
 function hcShow(m) {
   document.getElementById('hcBox')?.remove();
@@ -64,19 +55,6 @@ function homeBookHtml(H) {
     <p>${en ? 'Only you can see these entries. The latest six per category are saved.' : 'คุณเห็นบันทึกนี้คนเดียว เก็บ 6 รายการล่าสุดต่อหมวด'}</p>
     ${sections || (en ? 'Collect hearts from guests, grow closer to locals or level up a pet to start your collection.' : 'รับหัวใจจากผู้มาเยือน เพิ่มระดับมิตรภาพกับชาวเมือง หรือเลื่อนระดับคู่หูเพื่อเริ่มบันทึก')}
     <div class="homeLinks">${B(en ? 'Meet locals' : 'พบชาวเมือง', { fn: 'openFolks' })}${B(en ? 'Care for pets' : 'ดูแลคู่หู', { fn: 'openPets' })}</div></details>`;
-}
-function homesPanel() {
-  const H = HOMES; if (!H) return '<h2>🏡 บ้านสวย</h2><div class="sub">กำลังโหลด...</div>';
-  const pz = H.prizes.map((p, i) => `${['🥇', '🥈', '🥉'][i]} ${money(p.money)} + 💎x${p.gshard}`).join(' · ');
-  const gardens = new Map();
-  if (!me.guest && me.waterLeft !== 0) {
-    for (const house of wd?.houses || []) if (house?.[13]) gardens.set(house[13], dryPlots(house));
-  }
-  const open = H.open.length ? H.open.map(o => `<div class="item"><div class="em">🏠</div><div class="nm"><b>${esc(o.n)}</b><small>❤️ ${o.h} สัปดาห์นี้ · ความสบาย ${o.c}</small>${!o.me && gardens.get(o.id) ? `<small>${tr('💧 ต้องการน้ำ')} ×${gardens.get(o.id)}</small>` : ''}</div>${o.me ? '<small>บ้านฉัน</small>' : B('ไปเยี่ยม', { fn: 'homeVisit', id: o.id }, 'primary')}</div>`).join('') : '<div class="sub">ตอนนี้ยังไม่มีบ้านเปิดอยู่</div>';
-  const top = H.board.length ? H.board.map((x, i) => `<div class="item"><div class="em">${['🥇', '🥈', '🥉'][i] || i + 1}</div><div class="nm"><b>${esc(x.n)}</b></div><small>❤️ ${x.hearts}</small></div>`).join('') : '<div class="sub">ยังไม่มีใครได้หัวใจสัปดาห์นี้</div>';
-  return `<h2>🏡 ประกวดบ้านสวย</h2><div class="sub">เข้าไปเยี่ยมบ้านคนอื่นแล้วกด ❤️ ได้บ้านละ 1 ครั้งต่อวัน (ไอดีอายุ 3 วันขึ้นไปถึงนับคะแนน) · รีเซ็ตทุกวันจันทร์ · รางวัล ${pz} · อันดับ 1 ได้ฉายา 🏡 บ้านสวยที่สุดในเมือง 7 วัน · บ้านคุณสัปดาห์นี้ ❤️ ${H.mine}</div>
-    ${homeBookHtml(H)}
-    <div class="secT">🏆 อันดับสัปดาห์นี้</div><div class="list">${top}</div><div class="secT" style="margin-top:10px">🏠 บ้านที่เปิดอยู่ตอนนี้</div><div class="list">${open}</div>`;
 }
 let homeActionUntil = 0;
 function updateHomeActions(i) {

@@ -669,7 +669,9 @@ const LED_T = { vpaint: '🎨 ทำสีรถ', god: '👑 แอดมิน
   gang: 'แก๊ง', hplace: 'แต่งบ้าน', hstyle: 'แต่งบ้าน', decor: 'แต่งบ้าน', yfarm: 'สวนผัก', homeup: 'แต่งบ้าน', mailclaim: 'รับของจากจดหมาย', achclaim: 'รางวัลความสำเร็จ', mission: 'ภารกิจ',
   minigame: 'มินิเกม', jg: 'มินิเกม', paybills: 'ค่าน้ำค่าไฟ', rod: 'เบ็ดตกปลา', quest_reroll: 'เควสต์', quizans: 'ควิซในห้องเรียน', mayor: 'เลือกตั้งนายก', rest: 'พักผ่อน',
   work: 'ทำงาน', collect: 'เก็บเงิน', look: 'ชุด/หน้าตา', reset: 'รีเซ็ตตัวละคร', escort: 'คุ้มกัน', chase: 'ไล่จับ', refcode: 'ชวนเพื่อน', adreward: 'ดูโฆษณา', visit: 'เยี่ยมบ้าน',
-  npctalk: 'คุยกับชาวเมือง', go: 'เดินทาง', rename: 'บัตรเปลี่ยนชื่อ', gift: 'ของขวัญ', run: 'วิ่ง', title: 'ฉายา', req_ans: 'คำขอจากผู้เล่น', enter: 'เข้าอาคาร', exit: 'ออกจากอาคาร' };
+  npctalk: 'คุยกับชาวเมือง', go: 'เดินทาง', rename: 'บัตรเปลี่ยนชื่อ', gift: 'ของขวัญ', run: 'วิ่ง', title: 'ฉายา', req_ans: 'คำขอจากผู้เล่น', enter: 'เข้าอาคาร', exit: 'ออกจากอาคาร',
+  fair: 'เกมงานวัด', gemswap: '💎 แลกเพชรเป็นเงิน', umbbuy: 'ร้านลุงร่ม', fcbait: 'เหยื่อแข่งตกปลา', aucbid: 'ประมูลประจำสัปดาห์', transit: 'ค่ารถ', aura: 'ออร่าเดิน', stalltheme: 'แต่งแผงลอย', memlock: 'เนื้อเรื่อง', epilogue: 'เนื้อเรื่อง',
+  s2: 'เนื้อเรื่อง', s3: 'เนื้อเรื่อง', treat: 'เลี้ยงทั้งเมือง', petcare: 'ดูแลสัตว์เลี้ยง', paperad: 'ประกาศในหนังสือพิมพ์', shabu: 'หม้อชาบู', bb: 'กระดานคำขอ' };
 const LED_A = { buy: 'ซื้อ', sell: 'ขาย', cook: 'รับออเดอร์อาหาร', serve: 'เสิร์ฟอาหาร', heal: 'รักษา', treat: 'รักษา', start: 'เริ่มงาน', go: 'เดินทาง', rent: 'เช่า', pay: 'จ่าย' };
 function ledLabel(a, m) {
   if (m.t === 'act') { const s0 = m.st === 'water' ? { icon: '🎣', label: 'ตกปลา' } : ST[m.st]; if (s0) return `${s0.icon || ''} ${s0.label || s0.type}${LED_A[m.a] ? ' · ' + LED_A[m.a] : ''}`.trim(); }
@@ -858,7 +860,9 @@ function gangView(a) {
 function gangList(a) {
   const list = [...gangs.values()].map(g => { gangRoll(g); return { id: g.id, name: g.name, icon: g.icon, color: g.color, n: Object.keys(g.mem).length, cap: GANG.lv[g.lvl - 1].cap, wpts: g.wpts, pts: g.pts, lvl: g.lvl, ln: GANG.lv[g.lvl - 1].n, boss: accounts.get(g.boss)?.name || '', asked: g.req.some(r => r.l === lk(a)) ? 1 : 0 }; })
     .sort((x, y) => y.wpts - x.wpts || y.pts - x.pts).slice(0, 40).map((g, i) => ({ ...g, rank: i + 1 }));
-  send(a, { t: 'gangs', list, create: GANG.create, icons: GANG.icons, colors: GANG.colors });
+  const g = gangOf(a), fc = {};   // faces of my gang (and of who is knocking): only here, never in the state sent every few seconds
+  if (g) for (const l of [...Object.keys(g.mem), ...(g.mem[lk(a)]?.r === 'mem' ? [] : g.req.map(r => r.l))]) { const o = accounts.get(l), f = o && faceOf(o); if (f) fc[l] = f; }
+  send(a, { t: 'gangs', list, fc, create: GANG.create, icons: GANG.icons, colors: GANG.colors });
 }
 function gangOp(a, m) {
   const op = m.op, me = lk(a);
@@ -8626,8 +8630,8 @@ function onMessage0(ws, raw) {
       const visiting = host && host !== a && !host.bh && !a.guest && !hidden(a) && !hidden(host)
         && !blocks(host, a) && !blocks(a, host) && canVisit(a, i)
         && !(host.hl?.w === wk && host.hl.by?.[lk(a)] === dayKey());
-      return send(a, { t: 'homes', book: a.homeBook || {}, host: visiting ? { id: host.id, name: host.name } : null, open: [...online.values()].filter(o => o.ws && o.hown && o.house >= 0 && !hidden(o) && !blocks(o, a)).map(o => ({ id: o.id, n: o.name, h: o.hl?.w === wk ? o.hl.n : 0, c: comfort(o), me: o === a ? 1 : 0 })).sort((x, y) => y.h - x.h),
-        board: HM.board([...accounts.values()], wk), prizes: HM.PRIZES, mine: a.hl?.w === wk ? a.hl.n : 0 });
+      return send(a, { t: 'homes', book: a.homeBook || {}, host: visiting ? { id: host.id, name: host.name } : null, open: [...online.values()].filter(o => o.ws && o.hown && o.house >= 0 && !hidden(o) && !blocks(o, a)).map(o => ({ id: o.id, n: o.name, h: o.hl?.w === wk ? o.hl.n : 0, c: comfort(o), lv: HU.lvOf(o, D.HOME_LV), me: o === a ? 1 : 0 })).sort((x, y) => y.h - x.h),
+        board: HM.board([...accounts.values()], wk, 10, o => ({ lv: HU.lvOf(o, D.HOME_LV), f: faceOf(o) })), prizes: HM.PRIZES, mine: a.hl?.w === wk ? a.hl.n : 0 });
     }
     case 'homevisit': { const o = online.get(+m.id); if (!o || !o.hown || hidden(o) || blocks(o, a)) return toast(a, 'ไม่พบบ้านของคนนี้ตอนนี้', '🏘️', false); return goHome(a, o); }
     case 'eggbook': return send(a, { t: 'eggbook', book: EG.BOOK, found: [...new Set([...Object.keys(a.egg?.x || {}), ...Object.keys(a.eggs || {})])], counts: eggCounts });

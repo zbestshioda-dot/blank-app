@@ -1,30 +1,6 @@
 'use strict';
 // 🏴 gang / club panel (part of game.js, split out 12 Dec: the server puts it back in place, see server/static.js)
 // ---- gang / club panel (phone app 🏴)
-function invitePanel() {
-  const R = window.__ref; if (!R) return '<h2>🎟️ ชวนเพื่อน</h2><div class="sub">กำลังโหลด…</div>';
-  const link = inviteLink(R.code);
-  return `<h2>🎟️ ชวนเพื่อนมาเล่น</h2>
-    <div class="jobbox">โค้ดของคุณ<div style="font:800 30px/1.3 monospace;letter-spacing:5px;color:var(--acc);margin:4px 0">${R.code}</div>
-      <div class="grid2">${B('📤 แชร์ลิงก์', { fn: 'refShare' }, 'primary')}${B('📋 คัดลอกโค้ด', { fn: 'refCopy' })}</div></div>
-    <div class="sub">เพื่อนที่เข้าเกมครั้งแรกผ่านลิงก์ หรือกรอกโค้ดนี้ภายใน 3 วันแรก<br>🥚 เพื่อนได้ <b>ไข่สัตว์เลี้ยงปริศนา 1 ใบ</b><br>🎁 เมื่อเพื่อนเล่นครบ <b>${R.need || 30} นาที</b> คุณได้ <b>ไข่สัตว์เลี้ยงสุ่ม 1 ใบ + 💎${R.gems}</b> (กดรับที่จดหมาย ✉️)<br>ชวนมาแล้ว <b>${R.n}</b> คน · ได้รางวัลแล้ว <b>${Math.min(R.paid || 0, R.max || 20)}/${R.max || 20}</b> คน</div>
-    ${R.canUse ? `<div class="secT">มีโค้ดของเพื่อน?</div><div class="rowf"><input id="refIn" maxlength="8" placeholder="กรอกโค้ด 6 ตัว" style="text-transform:uppercase">${B('ใช้โค้ด', { fn: 'refUse' }, 'good')}</div>` : R.by ? '<div class="sub">✅ คุณใช้โค้ดเพื่อนไปแล้ว</div>' : ''}
-    <small style="opacity:.7;word-break:break-all">${esc(link)}</small>`;
-}
-function lottoPanel() {
-  const L = window.__lotto; if (!L) return '<h2>🎫 ลอตเตอรี่</h2><div class="sub">กำลังโหลด…</div>';
-  const th = k => { const [y, m, d] = k.split('-').map(Number); return `${d} ${['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'][m - 1]} ${y < 2400 ? y + 543 : y}`; };
-  const left = Math.max(0, L.at - (Date.now() + clockOff)), dd = Math.floor(left / 864e5), hh = Math.floor(left / 36e5) % 24, mm = Math.floor(left / 6e4) % 60;
-  const tk = n => `<span style="display:inline-block;margin:2px;padding:3px 7px;border-radius:7px;background:#fff;border:2px solid #e0404a;font:800 14px monospace;letter-spacing:2px;color:#b0202a">${n}</span>`;
-  const last = L.last ? `<div class="jobbox"><b>ผลงวด ${th(L.last.key)}</b><br>🥇 รางวัลที่ 1: <b style="font:800 20px monospace;letter-spacing:3px">${L.last.first}</b><br>3 ตัวท้าย: <b>${L.last.l3.join(' , ')}</b> · 2 ตัวท้าย: <b>${L.last.l2}</b>${L.myLast && L.myLast.key === L.last.key ? `<br>คุณซื้อ ${L.myLast.n} ใบ · ${L.myLast.won ? `🎉 ถูกรางวัล ${money(L.myLast.won)} (รับที่จดหมาย ✉️)` : 'ไม่ถูกรางวัล'}` : ''}</div>` : '';
-  return `<h2>🎫 ลอตเตอรี่</h2>
-    <div class="sub">ออกวันที่ 1 และ 16 ของเดือนในเกม เวลา 16:00 น. (ทุก 6 ชม. จริง) · ใบละ ${money(L.price)} · งวดละไม่เกิน ${L.max} ใบ<br>🥇 รางวัลที่ 1 (ตรง 6 หลัก) <b>${money(L.prize.first)}</b> · 3 ตัวท้าย (2 รางวัล) ${money(L.prize.l3)} · 2 ตัวท้าย ${money(L.prize.l2)}</div>
-    <div class="jobbox">งวดถัดไป <b>${th(L.key)}</b> · อีก ${dd ? dd + ' วัน ' : ''}${hh} ชม. ${mm} นาที</div>
-    <div class="grid2">${B('🎲 สุ่ม 1 ใบ', { fn: 'lotto', qty: 1 }, 'primary')}${B('🎲 สุ่ม 5 ใบ', { fn: 'lotto', qty: 5 })}${B('🎲 สุ่ม 10 ใบ', { fn: 'lotto', qty: 10 })}</div>
-    <div class="rowf" style="margin-top:6px"><input id="lottoIn" inputmode="numeric" maxlength="6" placeholder="เลือกเลขเอง 6 หลัก">${B('ซื้อเลขนี้', { fn: 'lotto', pick: 1 }, 'good')}</div>
-    <div class="secT">ลอตเตอรี่ของฉันงวดนี้ (${L.my.length} ใบ)</div><div>${L.my.map(tk).join('') || '<small>ยังไม่ได้ซื้อ</small>'}</div>
-    ${last}<small style="opacity:.7">เล่นแต่พอดี เงินในเกมเท่านั้น</small>`;
-}
 let fbImg = '', bugImg = '';   // 📸 the photo waiting in the LifeBook composer / the bug report
 // 🔍 tap a bug-report picture: it opens big over the game (it used to open a new tab, which threw phones out of the game)
 function ttsSay(t, v, quiet) { ttsAu?.pause(); if (!FX.opts.voice || !FX.opts.sfx) return;   // 🔇 voice off in ⚙️ = NPCs never speak, not even from a stray tap on 🔊 (bug 10 Dec)
@@ -79,67 +55,6 @@ function fbAlbum(cb) {
 // (function mayorPanel(): the town election, election.js)
 // 👥 'last online' for gang members (ms ago from the server; null = unknown)
 const agoTxt = (ms, d) => ms == null ? (d == null ? 'ยังไม่เคยออนไลน์' : d ? `ออนไลน์ล่าสุด ${d} วันที่แล้ว` : 'ออนไลน์ล่าสุดวันนี้') : ms < 3600e3 ? 'ออนไลน์ล่าสุด ไม่ถึง 1 ชม.ที่แล้ว' : ms < 864e5 ? `ออนไลน์ล่าสุด ${Math.floor(ms / 3600e3)} ชม.ที่แล้ว` : `ออนไลน์ล่าสุด ${Math.floor(ms / 864e5)} วันที่แล้ว`;
-function gangPanel(p) {
-  const g = me.gang, gt = p.gtab || (g ? 'hq' : 'list'), GL = window.__gangs || { list: [], icons: ['🐉'], colors: ['#e0584a'], create: 20000 };
-  const bar = (v, mx, col = 'var(--ok)') => `<div style="height:10px;border-radius:6px;background:rgba(0,0,0,.18);overflow:hidden;margin:4px 0"><i style="display:block;height:100%;width:${Math.min(100, mx ? v / mx * 100 : 0)}%;background:${col}"></i></div>`;
-  const RL = { boss: '👑 หัวหน้า', vice: '⭐ รองหัวหน้า', mem: 'สมาชิก' };
-  const tabs = (g ? [['hq', '🏠 บ้านแก๊ง'], ['dist', '🗺️ ย่าน'], ['deco', '🛋️ แต่งฐาน'], ['mem', '👥 สมาชิก'], ...(g.role !== 'mem' ? [['req', '📨 คำขอ' + (g.req.length ? ` (${g.req.length})` : '')]] : []), ['rank', '🏆 อันดับ']] : [['list', '🏴 แก๊งทั้งหมด'], ['new', '➕ ตั้งแก๊ง']])
-    .map(([k, l]) => B(l, { fn: 'gangTab', tab: k }, gt === k ? 'primary' : '')).join('');
-  const rows = GL.list.map(r => `<div class="item"><div class="nm"><span style="color:${r.color}">${r.rank <= 3 ? ['🥇', '🥈', '🥉'][r.rank - 1] : '#' + r.rank}</span> ${r.icon} ${esc(r.name)}<small>${r.ln} · ${r.n}/${r.cap} คน · หัวหน้า ${esc(r.boss)} · สัปดาห์นี้ ${r.wpts.toLocaleString()} แต้ม</small></div>${!g ? (r.asked ? '<small>รอตอบรับ…</small>' : r.n >= r.cap ? '<small>เต็ม</small>' : B('📨 ขอเข้า', { fn: 'gang', op: 'req', id: r.id }, 'good')) : g.id === r.id ? '<small>แก๊งของคุณ</small>' : ''}</div>`).join('') || '<div class="sub">ยังไม่มีแก๊งในเมือง ตั้งแก๊งแรกได้เลย!</div>';
-  let body = '';
-  if (!g && gt === 'new') {
-    const ic = p.gic || GL.icons[0], co = p.gco || GL.colors[0], nm = p.gnm || '';
-    body = `<div class="sub">ตั้งแก๊งใช้เงิน <b>${money(GL.create)}</b> · รับสมาชิกได้ 10 คน อัปเกรดบ้านแก๊งได้ถึง 30 คน · เงินสดของคุณ ${money(me.money)}</div>
-      <div class="rowf" style="margin-top:8px"><input id="gName" maxlength="14" placeholder="ชื่อแก๊ง (2-14 ตัวอักษร)" value="${esc(nm)}"></div>
-      <div class="secT">ตราประจำแก๊ง</div><div class="grid2">${GL.icons.map(i => B(i, { fn: 'gset', set: { gic: i } }, i === ic ? 'primary' : '')).join('')}</div>
-      <div class="secT">สีแก๊ง</div><div class="grid2">${GL.colors.map(c => `<button class="${c === co ? 'primary' : ''}" data-m="${esc(JSON.stringify({ fn: 'gset', set: { gco: c } }))}" style="background:${c};min-height:34px">${c === co ? '✔' : ''}</button>`).join('')}</div>
-      <div class="item"><div class="nm"><span style="background:${co};color:#fff;padding:2px 8px;border-radius:8px">${ic} ${esc(nm || 'ชื่อแก๊ง')}</span><small>ตัวอย่างป้ายที่จะขึ้นใต้ชื่อคุณ</small></div></div>
-      ${B('🏴 ตั้งแก๊ง ' + money(GL.create), { fn: 'gang', op: 'create' }, 'primary', me.money < GL.create)}`;
-  } else if (!g) {
-    body = `<div class="sub">ยังไม่มีแก๊ง · เข้าแก๊งเพื่อสะสมแต้มด้วยกัน ทำภารกิจประจำวัน และมีบ้านแก๊งไว้พักฟื้น</div>${rows}`;
-  } else if (gt === 'hq') {
-    const N = g.next, pc = Math.round(g.inc * 100);
-    const wm = g.wmsn, wHtml = wm ? `<div class="jobbox" style="margin:8px 0"><b>🏆 ภารกิจแก๊งประจำสัปดาห์</b> <small>(แต้มแก๊งสัปดาห์นี้ <b>${g.wpts.toLocaleString()}</b> · แต้มคุณ ${g.mine.toLocaleString()}/${wm.min})</small>${wm.tiers.map(tr => `<div style="margin-top:6px;padding-top:6px;border-top:1px solid rgba(0,0,0,.08)"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><span><b>${tr.name}</b> · เป้า ${tr.goal.toLocaleString()} แต้ม<br><small>🎁 ${money(tr.money)} + 💎${tr.gems} (คลัง +${money(tr.bank)})</small></span>${tr.claimed ? '<span class="tag">รับแล้ว ✓</span>' : tr.done ? B('🎁 รับรางวัล', { t: 'gang', op: 'wclaim', i: tr.i }, 'good', g.mine < wm.min) : `<small>${Math.min(100, Math.round(g.wpts / tr.goal * 100))}%</small>`}</div>${bar(g.wpts, tr.goal, tr.done ? 'var(--ok)' : 'var(--acc)')}</div>`).join('')}</div>` : '';
-    body = `<div class="item"><div class="nm">🎯 ภารกิจแก๊งวันนี้<small>ทำแต้มรวมให้ถึง ${g.msn.goal.toLocaleString()} (${g.msn.prog.toLocaleString()} แล้ว) · สำเร็จทุกคนได้ ${money(g.msn.pay)} ${g.msn.done ? '· ✅ สำเร็จแล้ว' : ''}</small>${bar(g.msn.prog, g.msn.goal, g.msn.done ? 'var(--ok)' : 'var(--acc)')}</div></div>${wHtml}
-      <div class="grid2"><div class="item"><div class="nm">💰 คลังแก๊ง<small><b style="color:var(--acc);font-size:16px">${money(g.bank)}</b></small></div></div><div class="item"><div class="nm">⭐ แต้มรวม<small><b style="font-size:16px">${g.pts.toLocaleString()}</b> · สัปดาห์นี้ ${g.wpts.toLocaleString()} · ของฉัน ${g.mine.toLocaleString()}</small></div></div></div>
-      <div class="sub">แต้มมาจากรายได้ของสมาชิกทุกคน (สูงสุด 300 แต้ม/วัน/คน) และจากการบริจาค (50 LC = 1 แต้ม เข้าแต้มแก๊ง ไม่นับเป็นแต้มส่วนตัว) · แก๊งอันดับ #${g.rank} ของสัปดาห์นี้</div>
-      <div class="secT">🏠 ${g.ln} (Lv.${g.lvl})</div>
-      <div class="sub">สิทธิพิเศษ: ${pc ? `รายได้ +${pc}% · ` : ''}พักฟื้นได้ +${g.rest} พลังงานทุก 30 นาที · รับสมาชิกได้ ${g.cap} คน</div>
-      ${g.note ? `<div class="item"><div class="nm">📌 ประกาศแก๊ง<small>${esc(g.note)}</small></div></div>` : ''}
-      ${gPartyBox(g)}
-      ${B(g.restLeft ? `🛋️ พักได้อีก ${Math.ceil(g.restLeft / 60)} นาที` : `🛋️ พักที่บ้านแก๊ง +${g.rest}⚡`, { fn: 'gang', op: 'rest' }, 'good', !!g.restLeft)}
-      <div class="rowf" style="margin-top:10px"><input id="gAmt" type="number" min="100" value="1000" inputmode="numeric"></div>
-      ${B('💰 บริจาคเข้าคลังแก๊ง', { fn: 'gang', op: 'donate' }, 'primary')}
-      ${N ? `<div class="item" style="margin-top:10px"><div class="nm">⬆️ อัปเกรดเป็น ${N.n}<small>ใช้เงินคลัง ${money(N.cost)} ${g.bank >= N.cost ? '✅' : '❌'} · แต้มรวม ${N.pts.toLocaleString()} ${g.pts >= N.pts ? '✅' : '❌'} · รับได้ ${N.cap} คน${N.inc ? ` · รายได้ +${Math.round(N.inc * 100)}%` : ''} · พัก +${N.rest} · สมาชิกพลังงานสูงสุด +${3 * (g.lvl + 1)} เลือดสูงสุด +${2 * (g.lvl + 1)}</small></div>${B('อัปเกรด', { fn: 'gang', op: 'upgrade' }, g.role === 'boss' ? 'good' : '', g.role !== 'boss')}</div>` : '<div class="sub">🏆 บ้านแก๊งอัปเกรดสูงสุดแล้ว</div>'}
-      ${g.role === 'boss' ? `<div class="secT">✏️ เปลี่ยนชื่อแก๊ง</div><div class="rowf"><input id="gRename" maxlength="14" placeholder="ชื่อแก๊งใหม่"></div>${B('✏️ เปลี่ยนชื่อ 💎300', { fn: 'gang', op: 'rename' }, 'primary', !me.admin && (me.gems || 0) < 300)}` : ''}
-      <div class="grid2" style="margin-top:14px">${B('🚪 ออกจากแก๊ง', { fn: 'gang', op: 'leave' })}${g.role === 'boss' ? (g.dis ? B('↩️ ยกเลิกยุบแก๊ง', { fn: 'gang', op: 'disundo' }) : B('💥 ยุบแก๊ง', { fn: 'gang', op: 'disband' })) : ''}</div>${g.dis ? `<div class="sub" style="margin-top:6px;color:#e57373">⏳ แก๊งจะถูกยุบในอีก ${Math.max(1, Math.ceil((g.dis - Date.now() - clockOff) / 36e5))} ชม.</div>` : ''}`;
-  } else if (gt === 'dist') {   // 🗺️ who holds each district, the top 3, our influence
-    const Dg = g.dist, st = Date.now() + clockOff < Dg.start;
-    body = `<div class="sub">สมาชิกทำงาน/หาเงิน หรือเดินอยู่ในย่าน = ได้แต้มอิทธิพลให้แก๊ง (คนละไม่เกิน ${Dg.cap}/วัน · วันนี้เหลือ ${Dg.left}) · ทุกคืน 22:00 แก๊งแต้มสูงสุด (ขั้นต่ำ ${Dg.min}) ได้เป็นเจ้าถิ่น ยึดได้ไม่เกิน 2 ย่าน · หลังตัดสินแต้มลดครึ่ง · เจ้าถิ่นทำงานในย่านได้เงิน +5%${st ? '<br><b>เริ่มนับแต้ม 22:00 คืนนี้</b>' : ''}</div>`
-      + gHqBox(g) + Dg.list.map(d => `<div class="item"><div class="nm">${d.g ? `<span style="color:${esc(d.g.color)}">${esc(d.g.icon)}</span>` : '🏳️'} ย่าน${esc(d.n)}<small>${d.g ? 'เจ้าถิ่น: ' + esc(d.g.name) : 'ยังไม่มีเจ้าถิ่น'} · แก๊งเรา ${d.mine} แต้ม</small>${d.top.map((x, i) => `<small>${i + 1}. ${esc(x.icon + ' ' + x.name)} ${x.p}</small>`).join('')}</div></div>`).join('');
-  } else if (gt === 'deco') {   // 🛋️ HQ decor: bought only with the gang bank, put down where you stand inside the HQ / its garden
-    const C = window.__gdc; if (!C) send({ t: 'gang', op: 'gdcat' });
-    const staff = g.role !== 'mem', N = Object.fromEntries((C?.list || []).map(x => [x[0], x])), bk = k => k.split('#')[0], spr = k => k + (N[k]?.[3] === 'flat' ? '_rug' : ''), out = k => k[1] === 'g';
-    const sub = p.gdt === 'out' ? 'out' : 'in', mine = g.gd.filter(k => out(k) === (sub === 'out'));
-    const own = mine.map(k => { const d = N[bk(k)], at = g.gp[k];
-      return `<div class="item"><canvas data-spr="${spr(bk(k))}" width="64" height="54"></canvas><div class="nm">${esc(d?.[1] || k)}<small>${at ? '✅ วางแล้ว' : '📦 ในคลัง'}</small></div>${staff ? `<div class="grid2">${B(at ? '📍 ย้ายมาตรงที่ยืน' : '📍 วางตรงที่ยืน', { fn: 'gang', op: 'gdput', k }, 'primary')}${at ? B('🔄 กลับด้าน', { fn: 'gang', op: 'gdflip', k }) + B('📦 เก็บ', { fn: 'gang', op: 'gdstore', k }) : ''}${g.role === 'boss' ? B('♻️ ขายคืน', { fn: 'gang', op: 'gdsell', k }) : ''}</div>` : ''}</div>`; }).join('');
-    const shop = (C?.list || []).filter(x => out(x[0]) === (sub === 'out')).map(([k, n, pr]) => `<div class="look fcard"><canvas data-spr="${spr(k)}" width="96" height="80"></canvas><small>${esc(n)}</small>${B(money(pr), { fn: 'gang', op: 'gdbuy', k }, 'good', g.role !== 'boss' || g.bank < pr)}</div>`).join('');
-    body = `<div class="sub">ของแต่งฐานซื้อได้ด้วย <b>เงินคลังแก๊ง</b> เท่านั้น (หัวหน้าซื้อ/ขาย · รองหัวหน้าช่วยจัดได้) · คลัง ${money(g.bank)} · มี ${g.gd.length} ชิ้น (ไม่จำกัด) · ${g.hq ? 'เข้าฐานแล้วยืนตรงที่อยากวาง แล้วกด 📍 · ของสวนวางได้ในสวนแก๊งเท่านั้น' : 'ยังไม่มีฐาน: ตั้งฐานบนแผนที่ก่อน (แท็บ 🗺️ ย่าน)'}</div>
-      <div class="jobbox">✨ ความหรูฐาน <b>${g.lux || 0}/${g.luxMax || 30}</b>${bar(g.lux || 0, g.luxMax || 30, 'var(--acc)')}<small>ทุก 10,000 LC ของที่วางอยู่ = +1 · อยู่ในฐาน/สวนแก๊ง ความสุขค่อยๆ เพิ่มเหมือนอยู่บ้าน · กด 🛋️ พักแก๊งตอนอยู่ในฐาน ได้พลังงานเพิ่ม +${g.lux || 0} · กดใช้ของในฐาน เด้ง ⚡+${10 + (g.lux || 0)} ❤️+${5 + Math.round((g.lux || 0) / 2)} (นาทีละครั้ง) + บัพ 30 นาที (🛋️นั่ง/กิน = ใช้พลังงานน้อยลง 10% · 🥤ดื่ม/สนุก = ค่าจ้าง +5% · 🕹️เกม = XP +10%) · บ้านเลเวล ${g.lvl}: พลังงานสูงสุด +${3 * g.lvl} เลือดสูงสุด +${2 * g.lvl}</small></div>
-      <div class="tabs">${B('🏠 ในห้อง', { fn: 'gset', set: { gdt: 'in' } }, sub === 'in' ? 'primary' : '')}${B('🌳 สวน', { fn: 'gset', set: { gdt: 'out' } }, sub === 'out' ? 'primary' : '')}${B('🎨 พื้น/ผนัง', { fn: 'gset', set: { gdt: 'sty' } }, p.gdt === 'sty' ? 'primary' : '')}</div>
-      ${p.gdt === 'sty' ? gStyleBox(g) : `${staff && g.hq ? B('✋ แตะลากจัดฐาน (ต้องอยู่ในฐาน/สวนแก๊ง)', { fn: 'decoPick' }, 'primary big') : ''}${own ? `<div class="secT">ของของแก๊ง</div>${own}` : ''}<div class="secT">🛒 ร้านของแต่งแก๊ง</div><div class="looks rshop">${shop || '<div class="sub">กำลังโหลด...</div>'}</div>`}`;
-  } else if (gt === 'mem') {
-    body = g.mem.map(m => { const me0 = m.l === g.my, act = [];
-      if (g.role !== 'mem' && m.r !== 'boss' && !me0 && !(m.r === 'vice' && g.role !== 'boss')) act.push(B('ไล่ออก', { fn: 'gang', op: 'kick', l: m.l }));
-      if (g.role === 'boss' && m.r !== 'boss') act.push(B(m.r === 'vice' ? 'ปลดรอง' : '⭐ ตั้งรอง', { fn: 'gang', op: 'vice', l: m.l }), B('👑 ส่งต่อหัวหน้า', { fn: 'gang', op: 'boss', l: m.l }));
-      return `<div class="item"><div class="nm">${m.on ? '🟢' : '⚪'} ${esc(m.n)}<small>${RL[m.r]} · สัปดาห์นี้ ${m.p.toLocaleString()} แต้ม${m.dn ? ` · 💰 บริจาค ${m.dn.toLocaleString()} LC` : ''} · ${m.on ? '<b style="color:var(--good)">ออนไลน์อยู่</b>' : agoTxt(m.ago, m.agd)}</small></div>${act.length ? `<div class="grid2">${act.join('')}</div>` : ''}</div>`; }).join('') + eerGangGhost();
-  } else if (gt === 'req') {
-    body = g.req.length ? g.req.map(r => `<div class="item"><div class="nm">📨 ${esc(r.n)}<small>ขอเข้าแก๊ง</small></div><div class="grid2">${B('✅ รับ', { fn: 'gang', op: 'accept', l: r.l }, 'good')}${B('ปฏิเสธ', { fn: 'gang', op: 'deny', l: r.l })}</div></div>`).join('') : '<div class="sub">ยังไม่มีคนขอเข้า</div>';
-  } else {
-    body = `<div class="sub">อันดับรายสัปดาห์ (รีเซ็ตทุกวันจันทร์) · แก๊งที่ 1 ได้ชื่อขึ้นป้ายเด่นตลอดสัปดาห์</div>${rows}`;
-  }
-  return `<h2>${g ? `<span style="color:${g.color}">${g.icon} ${esc(g.name)}</span>` : '🏴 แก๊ง / ชมรม'}</h2><div class="tabs">${tabs}</div>${body}`;
-}
 // 🔨 the crafting workshop: craft-only furniture from materials (dropped while fishing, harvesting, working)
 // 🛠️ equipment at the workshop: buy a starter piece, send pieces to be upgraded (1/3/5/7 days), smelt ore chips
 const GSTAR = lv => lv >= 10 ? '#ff4a3a' : lv >= 7 ? '#a46bff' : lv >= 4 ? '#ffc83a' : '';
@@ -508,89 +423,9 @@ function renderPanel(p) {
         <div class="list">${course('hs')}${course('degree')}${course('polAcad')}${once('policeExam', 'ตอบ 3 ข้อ ต้องถูกทุกข้อ', l => B(`📝 สอบ ${money(l.price)}`, { t: 'act', st, a: 'ptest' }, 'good', !!lock(l)))}${once('medicine', 'ได้ทันที ไม่ต้องนั่งเรียน', l => B(money(l.price), { t: 'act', st, a: 'learn', lic: 'medicine' }, 'good', !!lock(l) || me.money < l.price))}</div>`;
     }
     case 'furnshop': case 'plantshop': case 'petshop': case 'fashion': case 'barber': case 'dealer': case 'cstore': case 'pshop': case 'tshop': case 'bakery': case 'restaurant': case 'toolshop': case 'balloon': case 'hospital': return svPanel(p);   // 🛍️ shopview.js
-    case 'pets': {
-      const have = me.pets || [], ids = Object.keys(G.pets).filter(id => have.includes(id) || !G.pets[id].until && !G.pets[id].adm).sort((a, b) => !!G.pets[a].gem - !!G.pets[b].gem || (G.pets[a].gem || G.pets[a].price) - (G.pets[b].gem || G.pets[b].price));   // 💎 aura pets last
-      const card = id => { const pt = G.pets[id], on = me.pet === id, nm = me.pnames?.[id], skR = svPetR(id);
-        return `<div class="look fcard petcard graded gr${skR} ${on ? 'on' : ''}"><canvas class="pr${pt.rar}${pt.gem || pt.adm ? ' pgem' : ''}" data-pet="${id}" width="84" height="84"></canvas><small>${nm ? `<b>"${esc(nm)}"</b><br>` : ''}<i class="ci">${pt.icon} </i>${esc(pt.name)}</small>${favBtn('pet', id)}${B(nm ? '✏️ เปลี่ยนชื่อ' : '✏️ ตั้งชื่อ', { fn: 'petName', id })}<span class="rtag r${skR}">${G.fishRarity[skR]}</span><span class="tag" style="font-size:10px">${petSkillTxt(id)}</span><em>${esc(pt.desc)}</em>${B(on ? '📦 เก็บเข้า' : '🐾 เรียกออกมา', { t: 'pet.call', id: on ? '' : id }, on ? '' : 'good')}</div>`; };
-      const pR = id => G.pets[id].gem || G.pets[id].space ? 5 : (G.pets[id].rar || 1), mine = favSort('pet', ids.filter(id => have.includes(id)).sort((a, b) => pR(b) - pR(a)));
-      const leashRow = me.leash ? `<div class="setRow"><span><b>🦮 สายจูง</b><small>ใส่แล้วจะเห็นสายจูงจากมือคุณถึงสัตว์เลี้ยง</small></span>${B(me.leashOn ? 'ใส่อยู่ · ถอด' : 'ถอดอยู่ · ใส่', { t: 'pet.leash' }, me.leashOn ? 'good' : '')}</div>` : '<div class="sub">🦮 ซื้อสายจูงได้ที่ร้านสัตว์เลี้ยง</div>';
-      const pb = me.pet ? (me.petBond?.[me.pet] || { xp: 0, d: {} }) : null;
-      const pLv = pb ? Math.min(10, Math.floor((pb.xp || 0) / 100) + 1) : 0;
-      const pPct = pb ? (pLv >= 10 ? 100 : (pb.xp || 0) % 100) : 0;
-      const dTodayP = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10);
-      const petCareBox = me.pet && G.pets[me.pet] ? `<div class="jobbox" style="margin:8px 0;background:linear-gradient(180deg,#fff7ed,#fff);border-color:#fb923c"><b>💖 ดูแลคู่หู: ${G.pets[me.pet].icon} ${esc(me.pnames?.[me.pet] || G.pets[me.pet].name)} · Lv.${pLv}/10</b><div class="sub" style="margin:2px 0 6px">โบนัสบัฟสัตว์เลี้ยงแรงขึ้น +${(pLv - 1) * 5}% · ความสนิท ${pLv >= 10 ? 'MAX 🏆' : `${pPct}/100`}</div><div class="wbar" style="margin-bottom:8px"><u style="width:${pPct}%"></u></div><div class="rowf" style="gap:5px;flex-wrap:wrap">${B(pb.d?.pat === dTodayP && !me.admin ? '🖐️ ลูบหัวแล้ว ✓' : '🖐️ ลูบหัว (+10 ฟรี)', { t: 'petcare', op: 'pat' }, pb.d?.pat === dTodayP && !me.admin ? '' : 'good', pb.d?.pat === dTodayP && !me.admin)}${B(pb.d?.feed === dTodayP && !me.admin ? '🍖 กินแล้ว ✓' : '🍖 อาหารโปรด (+25 · 300 LC)', { t: 'petcare', op: 'feed' }, pb.d?.feed === dTodayP && !me.admin ? '' : 'primary', pb.d?.feed === dTodayP && !me.admin)}${B(pb.d?.play === dTodayP && !me.admin ? '🎾 เล่นแล้ว ✓' : '🎾 วิ่งเล่น (+40 · 💎2)', { t: 'petcare', op: 'play' }, pb.d?.play === dTodayP && !me.admin ? '' : 'primary', pb.d?.play === dTodayP && !me.admin)}</div></div>` : '';
-      return `<h2>🐾 สัตว์เลี้ยง</h2><div class="sub">${me.pet ? `ตอนนี้ ${G.pets[me.pet].icon} <b>${esc(G.pets[me.pet].name)}</b> เดินตามคุณอยู่ · แตะที่ตัวมันเพื่อเล่นด้วย` : 'เรียกสัตว์เลี้ยงออกมาเดินตามคุณได้ (รับเลี้ยงเพิ่มที่ร้านสัตว์เลี้ยง 🐾 ถนนเหนือ)'} · เลี้ยงได้ทีละ 1 ตัว</div>${petCareBox}
-        ${mine.length ? leashRow : ''}
-        ${mine.length ? `<div class="secT">💖 สัตว์เลี้ยงของฉัน (${mine.length})</div><div class="looks rshop">${mine.map(card).join('')}</div>` : ''}
-        ${mine.length ? '' : '<div class="jobbox">ยังไม่มีสัตว์เลี้ยง · ไปรับเลี้ยงที่ร้านสัตว์เลี้ยง 🐾 (ถนนเหนือ) ได้เลย</div>'}`;
-    }
-    case 'bag': {
-      const CATS = [['all', 'ทั้งหมด'], ['med', 'ยา'], ['raw', 'วัตถุดิบ'], ['food', 'ของกิน'], ['fish', 'ปลา'], ['use', 'ของใช้']];
-      const catOf = id => { const it = G.items[id]; return it.pharmacy ? 'med' : it.kind === 'crop' ? 'raw' : it.kind === 'fish' ? 'fish' : it.eat && !it.egg ? 'food' : 'use'; };
-      const ents = Object.entries(me.inv).filter(([id, q]) => G.items[id] && q > 0 && G.items[id].kind !== 'gear'), gcat = CATS.some(c => c[0] === p.gcat) ? p.gcat : 'all', gtab = p.gtab === 'wear' ? 'wear' : 'items';
-      const gear = [...(me.rods || []).filter(k => G.rods?.[k]).map(k => 'rod:' + k), ...Object.entries(me.tools || {}).filter(([c, t]) => t > 0 && G.shop.tools[c]).map(([c]) => 'tool:' + c)];   // 🎣🛠️ rods + career tools sit in the bag as items
-      const gInfo = g => { const [k, id] = g.split(':'); if (k === 'rod') return { icon: rodIco(id, 48), big: rodIco(id, 72), name: G.rods[id].name, n: me.rodEq === id ? '✋' : '' }; const d = G.shop.tools[id], t = me.tools[id]; return { icon: toolIco(id, t, 48), big: toolIco(id, t, 72), name: d.name, n: '★'.repeat(t), t, d }; };
-      const ord = { med: 0, food: 1, raw: 2, fish: 3, use: 4 };
-      const bq = (p.bq || '').trim().toLowerCase();
-      const shown = ents.filter(([id]) => (gcat === 'all' || catOf(id) === gcat) && (!bq || (G.items[id]?.name || '').toLowerCase().includes(bq))).sort((a, b) => ord[catOf(a[0])] - ord[catOf(b[0])] || itemGrade(b[0]) - itemGrade(a[0]) || G.items[b[0]].base * b[1] - G.items[a[0]].base * a[1]);
-      const ctabs = `<div class="tabs ftabs">${CATS.map(([k, l]) => { const n = k === 'all' ? ents.length : ents.filter(([id]) => catOf(id) === k).length; return B(l + (n ? ` <i class="tcnt">${n}</i>` : ''), { fn: 'qtab', set: { gcat: k } }, gcat === k ? 'primary' : ''); }).join('')}</div>`;
-      const job = me.career !== 'none' && G.careers[me.career]?.where;
-      const outfits = (me.outfits || []).length ? `<div class="looks rshop">${favSort('of', me.outfits).map(id => { const on = me.outfit === id, g = ofGrade(G.outfitDefs[id] || {}); return `<div class="look graded gr${g} ${on ? 'on' : ''}"><canvas data-of="${id}" width="72" height="96"></canvas><small>${esc(ofName(G.outfitDefs[id]) || id)}</small><span class="rtag r${g}">${RAR[g]}</span>${favBtn('of', id)}${B(on ? 'ถอด' : 'ใส่', { fn: 'look', set: { outfit: on ? '' : id } }, on ? '' : 'good')}</div>`; }).join('')}</div>` : '';
-      if (gtab === 'items') {   // 🎒 a grid of slots (like a proper RPG bag): categories down the left, the picked item's card on the right
-        const sort = ['cat', 'value', 'qty', 'name'].includes(p.gsort) ? p.gsort : 'cat';
-        const list = [...shown].sort(sort === 'value' ? (a, b) => G.items[b[0]].base * b[1] - G.items[a[0]].base * a[1] : sort === 'qty' ? (a, b) => b[1] - a[1] : sort === 'name' ? (a, b) => G.items[a[0]].name.localeCompare(G.items[b[0]].name, 'th') : () => 0).sort(starFirst);
-        const gl = [];   // 🛠️ tools/rods no longer sit in the bag: see ข้อมูลผู้เล่น → 🛠️ อุปกรณ์ (rods: fishing shop)
-        const picked = list.some(([id]) => id === p.gsel) || gl.includes(p.gsel), sel = picked ? p.gsel : list[0]?.[0] || gl[0];   // 🎒 farm HUD: the detail card only pops up after a tap (user-set 12 Dec)
-        const cats = `<div class="bagCats">${CATS.map(([k, l]) => { const n = (k === 'all' ? ents.length : ents.filter(([id]) => catOf(id) === k).length) , [ic, ...nm] = l.split(' ');
-          return B(`<span>${ic}</span><small>${nm.join(' ')}</small>`, { fn: 'qtab', set: { gcat: k, gsel: '' } }, 'bcat' + (gcat === k ? ' on' : '')); }).join('')}</div>`;
-        const slots = list.map(([id, q]) => { const it = G.items[id]; return B(`${itemIco(id, 44, 34)}<i>${q > 999 ? '999+' : q}</i>${STARS.has(id) ? '<b class="bstar">⭐</b>' : ''}${LOCKS.has(id) ? '<b class="block">🔒</b>' : ''}<s class="bnm">${esc(it.name)}</s>`, { fn: 'qtab', set: { gsel: id } }, `bslot r${itemGrade(id)}${picked && id === sel ? ' on' : ''}`); }).join('')
-          + gl.map(g => { const o = gInfo(g); return B(`<b style="font-size:30px">${o.icon}</b><i>${o.n}</i><s class="bnm">${esc(o.name)}</s>`, { fn: 'qtab', set: { gsel: g } }, `bslot${picked && g === sel ? ' on' : ''}`); }).join('')
-          + '<span class="bslot empty"></span>'.repeat((5 - (list.length + gl.length) % 5) % 5);
-        const CATNM = { med: 'ยา', raw: 'วัตถุดิบ', food: 'ของกิน', fish: 'ปลา', use: 'ของใช้' };
-        let det = '<div class="sub">เลือกของในช่องเพื่อดูรายละเอียด</div>';
-        if (sel && gear.includes(sel)) { const o = gInfo(sel), rod = sel.startsWith('rod:') && G.rods[sel.slice(4)];
-          det = `<div class="bdHead"><b style="font-size:56px">${o.big || o.icon}</b><div><b>${esc(o.name)}</b><small>${rod ? 'เบ็ดตกปลา' + (o.n ? ' · ถืออยู่' : '') : 'อุปกรณ์อาชีพ ' + '★'.repeat(o.t) + '☆'.repeat(3 - o.t)}</small></div></div>
-            <div class="sub">${rod ? `${esc(rod.desc)} · กรอบเขียว ${Math.round((rod.bar || .25) * 100)}% · โชคปลาหายาก x${rod.luck} · ขยะ ${Math.round(rod.junk * 100)}%` : esc(o.d.fx[o.t - 1] || '')}</div>
-            <div class="bdAct">${rod ? B(o.n ? 'ถืออยู่ ✓' : '🎣 ถือเบ็ดนี้', { t: 'rod', id: sel.slice(4) }, o.n ? 'primary big' : 'good big', !!o.n) : ''}</div>`; }
-        else if (sel) { const it = G.items[sel], q = me.inv[sel];
-          const act = it.egg ? B('🐣 เปิดไข่', { t: 'use', item: sel }, 'primary big') : sel === 'gticket' && gcOn() ? B('🎱 ไปหมุนตู้กาชา', { fn: 'gacha' }, 'primary big') : it.eat ? B(`${it.kind === 'meal' || it.kind === 'crop' || it.kind === 'fish' ? 'กิน' : 'ใช้'}`, { t: 'use', item: sel }, 'primary big') : it.hold ? B(heldTool === sel ? '✋ เก็บเข้ากระเป๋า' : '✋ ถือ', { fn: 'holdTool', item: sel }, heldTool === sel ? 'big' : 'primary big') + (it.desc ? `<div class="sub">${esc(it.desc)}</div>` : '') : '';
-          const hnow = heldTool === sel && !heldHead, onH = heldTool === sel && heldHead, holdB = it.hold || it.egg ? '' : B(hnow ? '✋ เก็บ' : '✋ ถือ', { fn: 'holdTool', item: sel }, hnow ? '' : 'good') + B(onH ? '🙌 เก็บ' : '🙌 ทูนหัว', { fn: 'holdTool', item: sel, head: 1 }, onH ? '' : 'good');   // 🙌 or carried on the head (arms raised)   // ✋ any item can be held in the hand (everyone sees it)
-          const sellAt = it.kind === 'crop' ? ['market', 'ตลาดกลาง', wd?.mk?.[sel]?.npc || 0] : it.kind === 'fish' && !it.nosell ? ['fishclub', 'สมาคมประมง', wd?.mk?.[sel]?.farm || 0] : null;   // 💰 home-grown food and fish: where they sell
-          det = `<div class="bdHead">${itemIco(sel, 84, 64)}<div><b>${esc(it.name)}</b>${rarTag(sel)}<small>${CATNM[catOf(sel)]} · มี ${q.toLocaleString()} ชิ้น</small></div></div>
-            <div class="bdRows">${it.base ? `<span>ราคากลาง</span><b>${money(it.base)} / ชิ้น</b><span>มูลค่ารวม</span><b>${money(it.base * q)}</b>` : `<b style="grid-column:1/-1;text-align:left;font-weight:500">${esc(it.desc || (it.egg ? 'ฟักออกมาเป็นสัตว์เลี้ยงสุ่ม (ตัวที่ยังไม่มี)' : 'ขายไม่ได้'))}</b>`}${it.eat ? `<span>เมื่อกิน</span><b>${eatText(it.eat)}</b>` : ''}${it.buff ? `<span>บัพ 20 นาที</span><b>${buffTxt(sel)}</b>` : ''}${sellAt ? `<span>ขายได้ที่</span><b>${sellAt[1]} ~${money(sellAt[2])} / ชิ้น</b>` : ''}</div>
-            ${it.desc && it.base ? `<div class="sub">${esc(it.desc)}</div>` : ''}
-            <div class="bdAct">${act}${holdB}${(me.furniture || []).includes('cr_box') && atMyHome() ? B('📦 ใส่กล่อง', { fn: 'boxPut', item: sel }) : ''}${B(STARS.has(sel) ? '★' : '☆', { fn: 'star', item: sel }, STARS.has(sel) ? 'favB on' : 'favB')}${B(LOCKS.has(sel) ? '🔓 ปลดล็อก' : '🔒 ล็อก', { fn: 'lock', item: sel }, LOCKS.has(sel) ? 'bdLocked' : '')}${B('🗑️ ทิ้ง', { fn: 'toss', item: sel }, 'bdDiscard', LOCKS.has(sel))}${sellAt ? B('📍 ไปขาย', { fn: 'guide', key: sellAt[0] }) : ''}</div>`; }
-        const sorts = [['cat', 'หมวด'], ['value', 'มูลค่า'], ['qty', 'จำนวน'], ['name', 'ชื่อ']].map(([k, l]) => `<option value="${k}"${sort === k ? ' selected' : ''}>${l}</option>`).join('');
-        const fu = (me.furniture || []).filter(k => k !== 'sbed' && G.shop.furniture[fbase(k)] && !G.shop.furniture[fbase(k)].field), fg = fu.filter(k => G.shop.furniture[fbase(k)].cat === 'garden').length;
-        // home storage sits at the bottom of the category column, like a category of its own
-        const hasBox = (me.furniture || []).includes('cr_box') && atMyHome(), boxBtn = hasBox ? B(`<span>📦</span><small>กล่อง</small><i>${Object.keys(me.box || {}).length || ''}</i>`, { fn: 'open', kind: 'hbox' }, 'bcat bhome') : '';
-        const homeNote = boxBtn + (me.hown && fu.length ? B(`<span>🛋️</span><small>คลังบ้าน</small><i>${fu.length}</i>`, { fn: 'open', kind: 'homedeco', set: { dtab: fg ? 'garden' : 'basic' } }, 'bcat bhome') : '');
-        setTimeout(() => { const g = document.querySelector('.bagSlots'), f = g?.querySelector('.bslot:not(.pfHide)'); if (f?.offsetHeight) g.style.maxHeight = (f.offsetHeight * 5 + 4 * 4 + 14) + 'px'; }, 0);   // the item grid shows 5 rows, scroll for more
-        const eggNote = nbEggWaiting() ? (() => { const left = Math.max(0, nextThaiMidnight() - Date.now() - clockOff), h = Math.floor(left / 36e5), mm = Math.floor(left / 6e4) % 60; return `<div class="setRow nbEggRow"><span><b>ไข่รอฟัก</b><small>ฟักพรุ่งนี้ (อีก ${h}:${String(mm).padStart(2, '0')} ชม.) เข้าเกมพรุ่งนี้แล้วได้สัตว์เลี้ยงเลย</small></span>${nbImg(left < 3 * 36e5 ? 'egg_crack' : 'egg', 52)}</div>`; })() : '';
-        return `<h2>🎒 กระเป๋า</h2><div class="bagCash"><b class="money" title="${money(me.money)}">${me.monInf ? '∞' : Math.round(me.money).toLocaleString('en-US')}</b><span class="bcG" data-m="${esc(JSON.stringify({ fn: 'open', kind: 'gems' }))}">${me.gemInf ? '∞' : (me.gems || 0).toLocaleString('en-US')}</span></div>${eggNote}
-          <div class="bagG">${cats.replace(/<\/div>$/, homeNote + '</div>')}<div class="bagMain"><input id="bagSrch" placeholder="🔍 ค้นหาของในกระเป๋า..." value="${esc(p.bq || '')}" style="width:100%;box-sizing:border-box;margin-bottom:6px" ><div class="bagSlots">${slots || (panel.bq ? `<div class="bagEmpty">ไม่เจอของที่ค้นหา</div>` : `<div class="bagEmpty">🎒 กระเป๋ายังว่าง<br><small>ตกปลา ปลูกผัก หรือซื้อของในร้าน ของจะมาอยู่ตรงนี้</small></div>`)}</div><div class="bagBar"><select id="bagSort" aria-label="เรียง" title="เรียง">${sorts}</select></div></div><div class="bagDet${picked ? ' picked' : ''}">${picked ? B('✕', { fn: 'qtab', set: { gsel: '' } }, 'bdX') : ''}${det}</div></div>`;
-      }
-      return `<h2>👗 ตู้เสื้อผ้า</h2>${fxBox()}${wingRow()}
-        <div class="secT">👕 ชุด</div>
-        <div class="setRow"><span><b>ซ่อนชุดอาชีพ</b><small>${job ? `ใส่เสื้อผ้าของตัวเองแทนชุด${G.careers[me.career].name}` : 'ตอนนี้ยังไม่มีชุดอาชีพ'}</small></span>${B(me.hideJob ? 'ซ่อนอยู่' : 'แสดงอยู่', { fn: 'look', set: { hideJob: !me.hideJob } }, me.hideJob ? 'good' : '')}</div>${me.married ? `<div class="setRow"><span><b>ซ่อนฉายาคู่แต่งงาน</b><small>ไม่โชว์ "คู่ของ…" บนหัว (ยังแต่งงานอยู่เหมือนเดิม)</small></span>${B(me.hideSp ? 'ซ่อนอยู่' : 'แสดงอยู่', { fn: 'look', set: { hideSp: !me.hideSp } }, me.hideSp ? 'good' : '')}</div>` : ''}
-        ${outfits || '<div class="sub">ชุดพิเศษ (รางวัล) จะมาอยู่ตรงนี้ เช่น 🎽 ชุดนักตกปลา (ตกปลาถึงเลเวลสูงสุด) · ชุดแฟชั่นจะมาเพิ่มในอนาคต</div>'}`;
-    }
-    case 'career': {
-      if (p.soc) return socJobs(p);
-      const cur = G.careers[me.career];
-      const rows = Object.entries(G.careers).filter(([id, c]) => id !== 'none' && (!c.secret || me.career === id)).map(([id, c]) => {
-        const where = STN(c.where), stf = STAFF.find(x => x.career === id && !x.keeper);
-        const miss = (c.need || []).filter(l => !lic(l)).map(l => G.licenses[l].name);
-        if (p.licensedOnly && miss.length) return '';
-        return itemRowRaw(c.icon, `${c.name}${me.career === id ? ' <span class="tag">ปัจจุบัน</span>' : ''}`, `สมัคร: คุยกับ <b>${esc(stf?.short || 'เจ้าหน้าที่')}</b> ที่${where?.label || '-'}${miss.length ? ` · <span style="color:var(--bad)">ต้องมี ${miss.join(', ')}</span>` : ''}<details class="jd"><summary>ดูรายละเอียด</summary>${c.desc}</details>`, B('🚶 เดินไปสมัคร', { fn: 'guide', key: stf ? stf.st : c.where }, 'good'));
-      }).join('');
-      const starter = `<div class="jobbox">💡 <b>เพิ่งเริ่มเล่น ยังไม่มีเงิน?</b> ไปซื้อเบ็ด ${money(G.fishing.rod)} กับน้าเล็กที่สมาคมประมง แล้ว<b>ตกปลาขาย</b> ทำได้ทุกคนทุกเวลาไม่ต้องสมัครงาน ${me.rod ? '' : B('🎣 ไปซื้อเบ็ด', { fn: 'guide', key: 'staff_fishing' }, 'good')}</div>`;
-      return `<h2>💼 งานของฉัน</h2>
-        <div class="jobbox ${me.career === 'none' ? '' : 'ok'}">${me.career === 'none' ? '🙂 ตอนนี้ยัง<b>ว่างงาน</b> — เดินเข้าไปสมัครงานในอาคารต่างๆ ได้เลย' : `${cur.icon} <b>${cur.name}</b> · Lv.${me.lv}${me.jx && me.career !== 'office' ? `<div class="sub">⭐ EXP ${(Math.floor(me.jx.cur * 10) / 10).toFixed(1)}/${me.jx.need} · ได้ EXP ${me.jx.gain}% ต่อครั้ง (เลเวลยิ่งสูงยิ่งได้น้อย) · รายได้จากงาน +${me.jx.pay}%${me.jx.tool ? ` · 🛠️ อุปกรณ์ +${me.jx.tool}%` : ''}${me.jx.pet ? ` · 🐾 สัตว์เลี้ยง +${me.jx.pet}%` : ''}</div>` : ''}`}${me.rank ? `<div class="sub">🎖️ ขั้น: <b>${me.rank.t}</b>${me.rank.sal ? ` · 💰 เงินเดือนฐาน ${money(me.rank.sal)}/วัน ${me.rank.paid ? '(รับแล้ววันนี้ ✔)' : '(ได้ตอนเริ่มทำงานครั้งแรกของวัน)'}` : ''}${me.rank.exam ? ' · <b class="tag">🎖️ พร้อมสอบเลื่อนขั้นแล้ว! คุยกับ NPC อาชีพ</b>' : ''}${(me.fans || 0) >= 3 ? ` · 😍 ลูกค้าประจำ ${me.fans} คน` : ''} · 📖 เนื้อเรื่อง ${me.arcEp || 0}/3${me.rank.next ? ` · ขั้นถัดไป <b>${me.rank.next.t}</b> ที่ Lv.${me.rank.next.L}${me.rank.next.sal ? ` (${money(me.rank.next.sal)}/วัน)` : ''}` : ' · ขั้นสูงสุดแล้ว'}</div>` : ''}
-        ${me.jobWait > 0 ? `<div class="sub" style="color:var(--bad)">⏳ สมัครงานใหม่ได้ในอีก ${Math.ceil(me.jobWait / 60000)} นาที</div>` : ''}
-        ${me.career !== 'none' ? B('📦 ลาออก', { fn: 'resignAsk' }, 'warn') : ''}</div>
-        ${me.mis ? misBox() : ''}${ownRow()}${caseBook()}${starter}<div class="sub" style="margin-top:8px">⏳ เปลี่ยนงานแล้วต้องรอ 5 นาทีถึงจะสมัครงานใหม่ได้ · 🎣 ตกปลา ทำได้ทุกคน ไม่ต้องสมัคร</div><div class="secT">👤 สมัครงาน / เปลี่ยนอาชีพ</div><div class="sub">กด 🚶 แล้วตัวละครจะเดินไปหาเจ้าหน้าที่ให้เอง</div>${B(tr(p.licensedOnly ? 'ดูทุกอาชีพ' : 'เฉพาะงานที่มีใบอนุญาตครบ'), { fn: 'open', kind: 'career', set: { licensedOnly: !p.licensedOnly } })}<div class="list">${rows}</div>`;
-    }
+    case 'pets': return petsPanel(p);
+    case 'bag': return bagPanel(p);
+    case 'career': return jobPanel(p);   // 💼 jobview.js
     case 'garage': {
       const pk0 = p.paint || (p.st === 'paintshop' && (me.ride || (me.vehicles || []).find(k => G.shop.vehicles[k])));   // 🎨 at the garage: paint opens for the car you came in
       const pk = (me.vehicles || []).includes(pk0) && G.shop.vehicles[pk0] && G.vpaint ? pk0 : '';
@@ -598,18 +433,7 @@ function renderPanel(p) {
         return `<div class="look fcard vcard ${on ? 'on' : ''}"><canvas data-spr="w_${k}_s" data-hue="${me.vpaint?.[k] || 0}" data-trycar="${k}" width="150" height="80"></canvas><small>${v.icon} ${esc(v.name)}</small>${B(on ? '🚶 ลงรถ' : `${v.icon} ขี่`, { t: 'ride', v: k, on: on ? 0 : 1 }, on ? '' : 'good')}${B('🎨 ทำสี', { fn: 'qtab', set: { paint: k } }, p.paint === k ? 'primary' : '')}${B(fav === k ? '📌 คันประจำ' : '📌 ตั้งเป็นคันประจำ', { fn: 'favCar', v: k }, fav === k ? 'primary' : '')}</div>`; }).join('');
       return `<h2>🔑 รถของฉัน</h2><div class="sub">เลือกคันที่จะขี่ · 📌 คันประจำ = กดปุ่ม 🛵 แล้วขึ้นคันนี้เลย (กดค้างปุ่ม 🛵 เพื่อเปิดหน้านี้) · ซื้อเพิ่มที่ 🚗 โชว์รูมรถ</div>${pk ? `<div class="jobbox">🎨 อู่ช่างเปี๊ยก · ทำสี ${esc(G.shop.vehicles[pk].name)} ครั้งละ ${money(G.vpaint.cost)} · แตะรูปเพื่อดูตัวอย่างก่อน · ทุกคนเห็นสีใหม่บนถนน<div class="looks">${G.vpaint.hues.map(h => { const cur = (me.vpaint?.[pk] || 0) === h; return `<div class="look fcard ${cur ? 'on' : ''}"><canvas data-spr="w_${pk}_s" data-hue="${h}" data-trycar="${pk}" width="90" height="50"></canvas><small>${h ? '' : 'สีเดิม'}</small>${cur ? '<span class="tag">ใช้อยู่ ✓</span>' : B('🎨 ทำสีนี้', { t: 'vpaint', v: pk, h }, 'good', me.money < G.vpaint.cost)}</div>`; }).join('')}</div></div>` : ''}<div class="looks rshop">${rows || '<div class="sub">ยังไม่มีรถ</div>'}</div>`;
     }
-    case 'bank': {
-      const bk = G.shop.bank, btab = p.btab || 'acct';
-      const tabs = `<div class="tabs">${B('💰 บัญชี', { fn: 'qtab', set: { btab: 'acct' } }, btab === 'acct' ? 'primary' : '')}${B('📈 ตลาดการ์ด', { fn: 'qtab', set: { btab: 'stock' } }, btab === 'stock' ? 'primary' : '')}</div>`;
-      if (btab === 'stock') return `<h2>🏦 ธนาคาร · ตลาดการ์ด</h2>${tabs}${stockPanel(p, st)}`;
-      return `<h2>🏦 ธนาคาร</h2>${tabs}<div class="sub">${hoursTxt('bank')} · ดอกเบี้ยเงินฝาก <b>${+(bk.rate * 100).toFixed(2)}% ต่อวันเกม</b> (${Math.round(G.dayMs / 60000)} นาทีจริง · บนยอดไม่เกิน ${money(bk.cap)})</div>
-        <div class="grid2"><div class="item"><div class="nm">💵 เงินสด<small><b style="color:var(--acc);font-size:16px">${money(me.money)}</b></small></div></div><div class="item"><div class="nm">🏦 เงินฝาก<small><b style="color:var(--ok);font-size:16px">${money(me.bank)}</b></small></div></div></div>
-        <div class="rowf" style="margin-top:10px"><input id="bankAmt" type="number" min="1" value="1000" inputmode="numeric"></div>
-        <div class="grid2" style="margin-top:8px">${B('⬇️ ฝาก', { fn: 'bank', st, op: 'deposit' }, 'good')}${B('⬆️ ถอน', { fn: 'bank', st, op: 'withdraw' })}${B('ฝากทั้งหมด', { fn: 'bank', st, op: 'deposit', all: Math.floor(me.money) })}${B('ถอนทั้งหมด', { fn: 'bank', st, op: 'withdraw', all: me.bank })}</div>
-        <div class="sub" style="margin-top:14px"><b>💳 กู้เงิน</b> · สูงสุด ${money(bk.loanMax)} ค่าธรรมเนียม ${bk.loanFee * 100}% + ดอกเบี้ย ${bk.loanRate * 100}% ต่อวันเกมบนยอดหนี้ · ระหว่างเป็นหนี้ ${bk.repayShare * 100}% ของรายได้ถูกหักใช้หนี้อัตโนมัติ</div>
-        <div class="item"><div class="nm">หนี้คงเหลือ<small><b style="color:${me.loan ? 'var(--bad)' : 'var(--ok)'};font-size:16px">${money(me.loan)}</b></small></div></div>
-        <div class="grid2" style="margin-top:6px">${B('💳 กู้ตามจำนวนที่ใส่', { fn: 'bank', st, op: 'borrow' }, 'primary')}${B('✅ ใช้คืนตามจำนวนที่ใส่', { fn: 'bank', st, op: 'repay' }, me.loan ? 'good' : '', !me.loan)}</div>`;
-    }
+    case 'bank': return bankPanel(p, st);   // 🏦 moneyview.js
     case 'pier': {
       const s = STN(st) || waterNear; if (!s) return '<div class="sub">เดินไปริมน้ำก่อนนะ</div>';
       const c = me.cast, pool = G.fish[s.pool] || [];
@@ -739,36 +563,9 @@ function renderPanel(p) {
     case 'topup': return topupHtml();
     case 'payadmin': return me.admin ? payAdminHtml() : '';
     case 'profile': return profPage(p);   // 🪪 profcard.js
-    case 'mail': {
-      if (!p.read) { p.read = 1; if ((me.mailN || 0) > 0) send({ t: 'mailread' }); }
-      const gf = x => x.gift && !x.got ? x.go ? 2 : 1 : 0, rows = [...mailList].sort((a, b) => gf(b) - gf(a)).map(x => `<div class="mailItem ${x.read ? '' : 'new'}"><small>${x.read ? '' : '🆕 '}จาก <b>${esc(x.from)}</b> · ${new Date(x.t).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' })}</small><p style="white-space:pre-wrap">${esc(x.text)}</p>${x.go === 'gacha' && gcOn() ? B(x.got ? '🎱 ไปที่ตู้กาชา' : '🎟️ รับตั๋วแล้วไปหมุนเลย', { fn: 'mailGo', id: x.id }, 'primary big') : x.gift ? (x.got ? '<div class="sub">✅ รับของขวัญแล้ว</div>' : B(`🎁 รับของขวัญ${x.gift.eggs ? ` 🥚x${x.gift.eggs}` : ''}${x.gift.gems ? ` 💎${x.gift.gems}` : ''}${x.gift.outfit ? ` 🎽 ${ofName(G.outfitDefs[x.gift.outfit])}` : ''}`, { t: 'mailclaim', id: x.id }, 'primary')) : ''}
-        <div class="rowf" style="margin-top:4px">${B('↩️ ตอบกลับ', { fn: 'mailReply', to: x.from })}${B('🗑️', { t: 'maildel', id: x.id }, 'warn')}</div></div>`).join('');
-      const names = [...new Set([...(me.friends || []).map(f => f.n), ...[...P.values()].filter(x => !x.npc && x.id !== myId).map(x => x.name)])];
-      return `<h2>📬 กล่องจดหมาย</h2><div class="sub">ส่งถึงผู้เล่นคนไหนก็ได้ด้วยชื่อตัวละคร แม้เขาจะออฟไลน์ เก็บได้ 50 ฉบับล่าสุด</div>
-        <details class="prefGroup" ${p.to || p.sent || !mailList.length ? 'open' : ''}><summary>✍️ เขียนจดหมาย</summary>
-        <input id="mailTo" maxlength="16" list="mailNames" placeholder="ชื่อผู้รับ" value="${esc(p.to || '')}"><datalist id="mailNames">${names.map(n => `<option value="${esc(n)}">`).join('')}</datalist>
-        <textarea id="mailText" maxlength="500" placeholder="ข้อความ..."></textarea>${B('📨 ส่งจดหมาย', { fn: 'mailSend' }, 'primary big')}${p.sent ? `<div class="jobbox ok">✅ ส่งข้อความแล้ว (ถึง ${esc(p.sent)})</div>` : ''}
-        </details><div class="secT">📥 จดหมายของคุณ (${mailList.length})</div>${rows || '<div class="sub">ยังไม่มีจดหมาย</div>'}`;
-    }
+    case 'mail': return mailPanel(p);
     case 'phone': return phonePanel(p);
-    case 'rank': {
-      const R = G.rich || [], n0 = Date.now() + clockOff, d0 = new Date(n0 + 7 * 3600e3), end = Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth(), d0.getUTCDate()) - 7 * 3600e3 + (7 - (d0.getUTCDay() + 6) % 7) * 864e5;   // next Monday 00:00 (Thai time)
-      const left = Math.max(0, end - n0), dd = Math.floor(left / 864e5), hh = Math.floor(left % 864e5 / 3600e3);
-      const rt = p.rt || 'rich', T = (k, l, set) => B(l, { fn: 'open', kind: 'rank', set: { rt: k } }, rt === k ? 'primary' : '');
-      const tabs = `<div class="rkTabs">${T('rich', '💰 เศรษฐี')}${T('fish', '🎣 สถิติปลา')}${T('job', '💼 แยกอาชีพ')}${B('🏴 แก๊ง', { fn: 'openGang' })}</div>`;
-      const job = r => r.c && G.careers[r.c] ? `${CAREER_ICON(r.c)} ${esc(G.careers[r.c].name || r.c)}` : 'ว่างงาน';
-      const gang = r => r.g ? `<span style="color:${esc(r.g.col || '')}">${esc(r.g.i || '🏴')}</span> ${esc(r.g.n)}` : '<i>ไม่มีแก๊ง</i>';
-      const val = r => rt === 'rich' ? money(r.w) : rt === 'fish' ? `${r.fr ? `🏆 ${r.fr} สถิติ · ` : ''}${(r.fk || 0).toFixed(2)} กก.` : `Lv ${r.lv}`;
-      const nm = r => `${esc(r.name)}${r.on ? ' <span class="rkOn">●</span>' : ''}`;
-      const pod = L => { if (!L.length) return '<div class="sub">ยังไม่มีข้อมูล</div>';
-        const card = (r, i) => r ? `<div class="rkPod p${i + 1}"><div class="rkMed">${['🥇', '🥈', '🥉'][i]}</div><div class="rkCard">${i ? '' : '<i class="rkSpk s1"></i><i class="rkSpk s2"></i><i class="rkSpk s3"></i>'}${r.ch ? `<canvas class="rkCh" data-rkch="${esc(JSON.stringify(r.ch))}" width="72" height="96"></canvas>` : ''}<b>${nm(r)}</b><small>${job(r)}</small><small>${gang(r)}</small>${r.ti ? `<small class="rkTi">«${esc(r.ti.split('\n')[0])}»</small>` : ''}<em>${val(r)}</em></div><div class="rkStep">${i + 1}</div></div>` : '<div class="rkPod"></div>';
-        return `<div class="rkPodium">${card(L[1], 1)}${card(L[0], 0)}${card(L[2], 2)}</div><div class="rkList">${L.slice(3).map((r, i) => `<div class="rkRow"><span class="rkN">${i + 4}</span><div><b>${nm(r)}</b><small>${job(r)} · ${gang(r)}</small></div><em>${val(r)}</em></div>`).join('')}</div>`; };
-      if (rt === 'job') { const C = wd?.lbc || {};
-        return `<h2>🏆 อันดับ</h2>${tabs}<div class="sub">3 อันดับแรกของแต่ละอาชีพ · ดูจากเลเวลงาน</div>${Object.keys(G.careers).filter(c => C[c]?.length).map(c => `<div class="secT">${CAREER_ICON(c)} ${esc(G.careers[c].name || c)}</div><div class="rkList">${C[c].map((r, i) => `<div class="rkRow"><span class="rkN">${['🥇', '🥈', '🥉'][i]}</span><div><b>${nm(r)}</b><small>${gang(r)}</small></div><em>Lv ${r.lv}</em></div>`).join('')}</div>`).join('') || '<div class="sub">ยังไม่มีข้อมูล</div>'}`; }
-      if (rt === 'fish') return `<h2>🏆 อันดับ</h2>${tabs}<div class="sub">🎣 นับจำนวนสถิติปลาของเมืองที่ถือครอง (ปลาหนักสุดของชนิดนั้น) ถ้าเท่ากันดูปลาตัวหนักสุดที่เคยตกได้</div>${pod(wd?.lbf || [])}<div class="rowf">${B('📜 ดูสถิติปลาแต่ละชนิด', { fn: 'fishRecs' })}</div>`;
-      const prize = R.length ? `<div class="jobbox">🎁 <b>รางวัลประจำสัปดาห์</b> (แจกทุกวันจันทร์ 00:00 ทางจดหมาย ✉️ · อีก ${dd ? dd + ' วัน ' : ''}${hh} ชม.)<br>🥇 💎${R[0]} + ฉายา 💰 เศรษฐีอันดับ 1 ของเมือง 7 วัน · 🥈 💎${R[1]} · 🥉 💎${R[2]} · อันดับ 4–${R.length} 💎${R[3]}</div>` : '';
-      return `<h2>🏆 อันดับ</h2>${tabs}${eerRank0()}${pod(wd?.lb || [])}${prize}<div class="sub">นับเงินสด + เงินฝาก + ทรัพย์สิน · วัดอันดับตอนแจกรางวัล</div>`;
-    }
+    case 'rank': return rankPanel(p);   // 🏆 rankview.js
     case 'chat': return chatPanel();   // 💬 chatroom.js
     case 'screen': {
       const fsOn = !!document.fullscreenElement, canFs = !!document.documentElement.requestFullscreen;
@@ -808,10 +605,7 @@ function renderPanel(p) {
     case 'lotto': return lottoPanel();
     case 'invite': return invitePanel();
     case 'friends': return friendsPanel(p);   // 👥 friends.js
-    case 'bug':
-      return `<h2>🐞 แจ้งบัค / ปัญหา</h2><div class="sub">เล่าว่าเกิดอะไรขึ้น ทำอะไรอยู่ตอนนั้น (ระบบจะแนบตำแหน่งและรุ่นเครื่องให้อัตโนมัติ)</div>
-        <textarea id="bugIn" maxlength="600" placeholder="เช่น เดินเข้าโรงพยาบาลแล้วตัวละครติดผนัง..."></textarea><div id="bugPrev">${bugPrev()}</div>${B('📷 แนบรูป (ไม่บังคับ)', { fn: 'bugPic' })}${B('📨 ส่งรายงาน', { fn: 'bug' }, 'primary big')}
-        <div class="jobbox" style="margin-top:10px">🆘 ตัวติด เดินไม่ได้ หรือกดอะไรก็ไม่ทำงาน? กดปุ่มนี้ พากลับจัตุรัสกลางเมือง (ใช้ได้ทุก 1 นาที)${B('🆘 ตัวติด พากลับเมือง', { t: 'rescue' }, 'warn')}</div>`;
+    case 'bug': return bugPanel();   // 🐞 setview.js
     case 'god': {
       if (!me.admin) return '';
       const g = me.god || {};
@@ -910,46 +704,7 @@ function renderPanel(p) {
         ${me.admin ? tile('god', '👑', 'God mode', 'แอดมินเท่านั้น') : ''}
       </div>`;
     }
-    case 'settings': {   // ⚙️ two cards: switches (pill toggles) on the left, account & links on the right
-      const fsOn = !!document.fullscreenElement, canFs = !!document.documentElement.requestFullscreen;
-      const tg = (label, on, m, sub = '') => `<div class="srow"><span><b>${label}</b>${sub ? `<small>${sub}</small>` : ''}</span>${B(on ? 'เปิด' : 'ปิด', m, 'tgl' + (on ? ' on' : ''))}</div>`;
-      return `<h2>⚙️ ตั้งค่าเกม</h2><div style="text-align:center;margin:-2px 0 8px">${B('🎬 สอนเล่น', { fn: 'tut' })} ${B('❓ ปุ่มต่างๆ ทำอะไร', { fn: 'obHelp' })}</div><div class="sgrid"><div class="scard">
-        <details class="prefGroup"><summary>${window.LT_LANG === 'en' ? 'Audio & alerts' : 'เสียงและการแจ้งเตือน'}</summary>
-        ${tg('🎵 ดนตรีประกอบ', FX.opts.music, { fn: 'toggle', k: 'music' })}${tg('🔋 ประหยัดเสียง', FX.opts.liteAudio, { fn: 'toggle', k: 'liteAudio' }, 'ลดจำนวนเสียงซ้อนและหน่วยความจำที่ใช้')}${tg('🌿 เสียงธรรมชาติ', FX.opts.ambience, { fn: 'toggle', k: 'ambience' })}${tg('🔊 เสียงประกอบ', FX.opts.sfx, { fn: 'toggle', k: 'sfx' })}${TTS_ON ? tg('🗣️ เสียงพูดอัตโนมัติ', FX.opts.voice, { fn: 'toggle', k: 'voice' }, 'คุยกับ NPC แล้วพูดเอง') : ''}
-        <div class="srow"><span><b>🎚️ ระดับเสียง</b><small id="volLbl">${Math.round((FX.opts.vol ?? 0.9) * 100)}%</small></span><input id="volRange" type="range" min="0" max="100" value="${Math.round((FX.opts.vol ?? 0.9) * 100)}" style="width:120px;accent-color:#e9a92c"></div>
-        ${tg('🔔 แจ้งเตือน', pushState() === 'on', { fn: 'pushOn' }, /iP(hone|ad|od)/.test(navigator.userAgent) ? 'iPhone: เพิ่มเกมไปหน้าจอโฮมก่อน' : 'ซอมบี้บุก คอมเมนต์ สตรีคใกล้หาย')}
-        </details><details class="prefGroup"><summary>${window.LT_LANG === 'en' ? 'Display & controls' : 'ภาพและการควบคุม'}</summary>
-        ${TOUCH_UI || IOS ? '' : tg('🖼️ ภาพเบา', LITE, { fn: 'lite' }, 'ลื่น กินการ์ดจอน้อย · ปิด = ภาพคมเต็ม แต่หนักเครื่อง (โหลดหน้าใหม่)')}${tg('🔋 ประหยัดแบต', ECO, { fn: 'eco' }, ECO && FX_LOW ? 'ขั้นสูงสุด' : 'เครื่องเย็น แบตอยู่นาน')}${tg('🕹️ จอยอยู่กับที่', JOYFIX, { fn: 'joyfix' }, JOYFIX ? '' : 'ปิด = ลอยตามนิ้ว')}
-        <div class="srow"><span><b>📊 วัดความลื่น</b><small>เกมกระตุก? กดแล้วเดินไปมา 12 วิ ส่งผลให้ทีมได้</small></span>${B('วัดเลย', { fn: 'perf' }, 'tgl on')}</div>
-        <div class="srow"><span><b>📐 ขนาดปุ่มและหน้าต่าง</b><small>ปรับตามจออัตโนมัติ · เลือกเพิ่มได้</small></span>${B({ s: 'เล็ก', m: 'อัตโนมัติ', l: 'ใหญ่' }[window.uiSize?.() || 'm'], { fn: 'uis' }, 'tgl on')}</div>
-        ${TOUCH_UI ? `<div class="srow"><span><b>🕹️ ขนาดปุ่มเดิน</b><small>ปุ่มเดินมุมจอ</small></span>${B({ s: 'เล็ก', m: 'กลาง', l: 'ใหญ่' }[window.uiJoy?.() || 'm'], { fn: 'joys' }, 'tgl on')}</div>
-        <div class="srow"><span><b>✋ ถนัดซ้าย</b><small>ปุ่มเดินไปขวา ปุ่มใช้งานมาซ้าย</small></span>${B(window.uiLefty?.() ? 'เปิด' : 'ปิด', { fn: 'lefty' }, window.uiLefty?.() ? 'tgl on' : 'tgl')}</div>` : ''}
-        <div class="srow"><span><b>↺ คืนค่าหน้าจอ</b><small>ขนาดปุ่ม ตัวหนังสือ ปุ่มเดิน ที่วางแชท กลับเป็นค่าเริ่มต้น (ของในเกมไม่หาย)</small></span>${B('คืนค่า', { fn: 'uireset' })}</div>
-        <div class="srow"><span><b>🔠 ขนาดตัวหนังสือ</b><small>หน้าต่าง บทพูด และแอปในมือถือ (HUD ขนาดเท่าเดิม)</small></span>${B(Math.round(txScale() * 100) + '%', { fn: 'txs' }, 'tgl on')}</div>
-        </details><details class="prefGroup"><summary>${window.LT_LANG === 'en' ? 'Advanced' : 'ขั้นสูง'}</summary>
-        <div class="srow"><span><b>🔒 ล็อกปุ่มให้อยู่กับที่</b><small>กันลากปุ่มลอยเลื่อนโดยไม่ตั้งใจ</small></span>${B(hudLocked() ? 'ล็อกอยู่' : 'ลากได้', { fn: 'hudlock' }, 'tgl' + (hudLocked() ? ' on' : ''))}</div>
-        <div class="srow"><span><b>🎞️ ล็อกเฟรมเรท</b><small>30 = ลื่นสม่ำเสมอ เครื่องไม่ร้อน</small></span>${B(FPS_CAP ? FPS_CAP + ' FPS' : 'อัตโนมัติ', { fn: 'fps' }, 'tgl on')}</div>
-        <div class="srow"><span><b>🏷️ ป้ายเหนือหัว</b></span>${B({ all: 'ทั้งหมด', name: 'แค่ชื่อ', none: 'ซ่อน' }[NAME_MODE], { fn: 'names' }, 'tgl on')}</div>
-        </details><details class="prefGroup"><summary>${window.LT_LANG === 'en' ? 'HUD & orientation' : 'แถบสถานะและแนวจอ'}</summary>
-        ${me.nx ? tg('🪧 ป้ายเลือกทาง', !me.nx.off, { fn: 'ngOff' }, 'ทำเป้าหมายเสร็จ มี 3 ทางให้เลือกต่อ') : ''}
-        ${document.body.classList.contains('nlt') ? (() => { const v = hvGet(); return `<div class="secT">🧩 การตั้งค่า HUD</div><div class="sub">ซ่อนส่วนที่ไม่ใช้ได้ · ปุ่มเดิน ปุ่มใช้งาน ☰ มือถือ และ 👁️ ไม่ถูกซ่อน · กระเป๋า/ภารกิจยังเปิดจากเมนู ☰ ได้</div>`
-          + [['status', '👤 กรอบสถานะผู้เล่น'], ['quests', '📜 กล่องภารกิจ'], ['map', '🗺️ แผนที่เล็ก + นาฬิกา'], ['chat', '💬 หน้าต่างแชท'], ['ticker', '📢 ข่าววิ่ง'], ['buttons', '🎒 ปุ่มลัด (กระเป๋า พัก ขี่รถ อิโมจิ)']].map(([k, l]) => tg(l, !!v[k], { fn: 'hudvis', k })).join('')
-          + `<div class="srow"><span><b>↩️ คืนค่าเริ่มต้น</b><small>แสดง HUD ครบทุกส่วน</small></span>${B('คืนค่า', { fn: 'hudvisReset' }, 'tgl on')}</div>`; })() : ''}
-        <div class="spills">${B(fsOn ? '↙️ ออกเต็มจอ' : '⛶ เต็มจอ', { fn: 'fs', mode: fsOn ? 'exit' : 'full' }, 'spill', !canFs)}${B('🔄 แนวนอน', { fn: 'fs', mode: 'landscape' }, 'spill', !canFs)}${B('🖼️ วอลเปเปอร์', { fn: 'open', kind: 'phone', set: { tab: 'wall' } }, 'spill')}</div>
-        ${canFs ? '' : '<div class="sub">iPhone/iPad: กดแชร์ ⬆️ → "เพิ่มไปยังหน้าจอโฮม" แล้วเปิดเกมจากไอคอนจะเต็มจอ</div>'}
-      </details></div><div class="scard">
-        <div class="srow"><span><b>🪪 ชื่อในเกม</b></span><b>${esc(me.name || '')}</b></div>
-        <div class="srow"><span><b>🌐 ภาษา / Language</b></span>${B(window.LT_LANG === 'en' ? 'English' : 'ไทย', { fn: 'lang' }, 'tgl on')}</div>
-        ${me.quick ? `<div class="secT">⚠️ ยังไม่ได้ผูกบัญชี</div><div class="sub">ตอนนี้ตัวละครอยู่แค่ในเครื่องนี้ ถ้าล้างข้อมูลเบราว์เซอร์หรือเปลี่ยนเครื่อง จะเข้าไม่ได้ · ตั้ง PIN เพื่อเข้าด้วย ID <b>${esc(me.qid || '')}</b> หรือผูก Google</div><div class="srow"><input id="qPinIn" inputmode="numeric" maxlength="8" placeholder="ตั้ง PIN 4-8 หลัก" style="flex:1;min-width:0">${B('🔑 ผูกด้วย PIN', { fn: 'qPin' }, 'spill')}</div>` : ''}
-        ${G.gid ? (me.gmail ? `<div class="srow"><span><b>🔑 Google</b></span>${B('ผูกแล้ว ✓ · ยกเลิก', { t: 'glink', off: 1 }, 'spill ok')}</div><div class="sub">${esc(me.gmail)}</div>` : `<div class="srow"><span><b>🔑 Google</b><small>ย้ายเครื่องก็เข้าได้</small></span>${B('ผูกบัญชี Google', { fn: 'gLink' }, 'spill')}</div>`) : ''}
-        <div class="secT">🔇 คนที่บล็อก</div>${(me.blk || []).length ? me.blk.map((n, i) => `<div class="srow"><span>${esc(n)}</span>${B('🔓 เลิกบล็อก', { t: 'block', op: 'off', i }, 'spill')}</div>`).join('') : '<div class="sub">ยังไม่ได้บล็อกใคร · แตะที่ตัวผู้เล่นแล้วกด 🔇 บล็อก หรือ 🚩 รายงาน ได้</div>'}
-        ${me.admin ? `<div class="secT">👑 แอดมิน</div>${B('👑 เปิด God mode', { fn: 'open', kind: 'god' }, 'primary big')}` : ''}
-        <details class="sreset"><summary>♻️ รีเซ็ตตัวละคร (เริ่มใหม่)</summary>
-        <div class="sub">ล้างเงิน ของ บ้าน สวน งาน วุฒิ และความสำเร็จทั้งหมด เริ่มใหม่ที่จัตุรัส (ID, PIN, ชื่อ, เบอร์โทร และรายชื่อเพื่อนยังอยู่)</div>
-        <div class="grid2"><input id="resetPin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN ของคุณ"><input id="resetOk" placeholder='พิมพ์ "รีเซ็ต"'></div>
-        ${B('♻️ รีเซ็ตตัวละคร', { fn: 'reset' }, 'warn big')}</details>
-        ${B(eerLogout(), { fn: 'logout' }, 'spill wide')}</div></div>`;
-    }
+    case 'settings': return setPanel(p);   // ⚙️ setview.js
   }
   return '';
 }

@@ -94,11 +94,11 @@ function eerRiderCard() {
 }
 function eerLakeOrder() { EER.lakeDay = eerDay(); EER.lake = 1; closePanel(); toast(tr('รับออเดอร์แล้ว ไปส่งที่ทะเลสาบ'), '🛵'); try { setGuide('nbwater', true, true); } catch { } }
 // 🏆 rich list at 03:17: a row 0 above the first place
-function eerRank0() { return eer317() ? `<div class="list">${itemRowRaw('0.', `<span style="opacity:.7">${esc(tr('ตาเฉย'))}</span>`, '', '<b>03:17</b>')}</div>` : ''; }
+function eerRank0() { return eer317() ? `<div class="rkR gh"><i>0</i><span><b>${esc(tr('ตาเฉย'))}</b></span><em>03:17</em></div>` : ''; }
 // 🏴 gang members at night: one grey name too many; tapping it just closes the window
 function eerGangGhost() {
   if (!eerNight()) return '';
-  return `<div class="item" style="opacity:.45;filter:grayscale(1)"><div class="nm">⚪ ${esc(tr('ผู้โดยสารเบาะ 13'))}<small>${esc(tr('ออฟไลน์เมื่อ 30 ปีก่อน'))}</small></div>${B(tr('ดูโปรไฟล์'), { fn: 'eerGhost' })}</div>`;
+  return `<button class="ggM" style="opacity:.5" data-m="${svJ({ fn: 'eerGhost' })}"><span class="ggFc">${pplFace('', '?')}</span><span><b>${esc(tr('ผู้โดยสารเบาะ 13'))}</b><small>${esc(tr('ออฟไลน์เมื่อ 30 ปีก่อน'))}</small></span></button>`;
 }
 // 🪪 someone else's profile at 03:17: their title reads "missing (1996)" for one second
 function eerTitle(html, o) {

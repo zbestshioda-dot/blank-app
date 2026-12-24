@@ -42,7 +42,7 @@ function openPanel(p) {
   if (restore) {
     for (const key of menuKeys) if (saved[key] != null && p[key] == null) p[key] = saved[key];
   }
-  if (diffP) { TRYON = TRYX = null; tryPrev(); } panel = p; panelSig = ''; panelOpenT = performance.now(); if (diffP) { const b = $('#panelBody'); if (b) b.innerHTML = ''; } $('#panel').classList.remove('hidden'); $('#panel').classList.toggle('phMode', p.kind === 'phone'); $('#panel').classList.toggle('sp', SP_KINDS.has(p.kind)); $('#panel').classList.toggle('bagMode', p.kind === 'bag' && p.gtab !== 'wear'); $('#panel').classList.toggle('soc', !!p.soc); $('#panel').classList.toggle('bookMode', p.kind === 'lbook'); refreshPanel(true);
+  if (diffP) { TRYON = TRYX = null; tryPrev(); } panel = p; panelSig = ''; panelOpenT = performance.now(); if (diffP) { const b = $('#panelBody'); if (b) b.innerHTML = ''; } $('#panel').classList.remove('hidden'); $('#panel').classList.toggle('phMode', p.kind === 'phone'); $('#panel').classList.toggle('sp', SP_KINDS.has(p.kind)); $('#panel').classList.toggle('soc', !!p.soc); $('#panel').classList.toggle('bookMode', p.kind === 'lbook'); refreshPanel(true);
   if (diffP) $('#panelBody').parentElement.scrollTop = restore ? saved.scroll : 0;
   if (p.kind === 'chat' && !TOUCH_UI) setTimeout(() => $('#chatIn')?.focus(), 50);   // phones: no keyboard until they tap the box (it would push the sheet up)
 }
@@ -170,13 +170,12 @@ function refreshPanel(force) {
 const PF_SEL = '.bagSlots .bslot:not(.empty), .list > .item, .looks > .look';
 function panelFind(body) {
   if (!panel || panel.kind === 'phone' || panel.kind === 'chat' || body.querySelector('#bagSrch,#mSearch,.noFind,.fk')) return;   // the bag has its own search box
-  const pageSizes = { achv: 6, career: me.mis ? 3 : 6, tguide: 4, merit: innerHeight < 500 ? 6 : 8, fishclub: innerHeight < 500 ? 18 : 20,
-    auras: 4, eggbook: 10, spon: 6, kitchen: 4, mail: 2,
+  const pageSizes = { achv: 6, tguide: 4, merit: innerHeight < 500 ? 6 : 8, fishclub: innerHeight < 500 ? 18 : 20,
+    auras: 4, eggbook: 10, spon: 6, kitchen: 4,
     craft: 4 };
   const size = pageSizes[panel.kind];
   if (panel.kind === "tguide" && panel._page == null) panel._page = Math.floor((me.tg?.c || 0) / size);
-  const selectors = { mail: '.mailItem' };
-  const all = [...body.querySelectorAll(selectors[panel.kind] || PF_SEL)];
+  const all = [...body.querySelectorAll(PF_SEL)];
   if (all.length < 12 && (!size || all.length <= size)) return;
   const top = [...body.children].find(c => c.contains(all[0])); if (!top) return;
   const w = document.createElement('div'); w.className = 'pFind';
@@ -327,10 +326,10 @@ function bindPanel(root) {
   root.querySelectorAll('.bagDet').forEach(b => { if (b.querySelector('.bdDiscard')) b.classList.add('hasDisc'); if (b.querySelector('.bdLocked')) b.classList.add('hasLock'); });
   { const sh = root.closest?.('.sheet'); if (sh && root.id === 'panelBody') {   // the window itself: what kind of content it holds (was .sheet:has(...))
     const q = s => !!root.querySelector(s);
-    sh.classList.toggle('shQ', q(':scope > .list > .qitem')); sh.classList.toggle('shBag', q('#bagSrch')); sh.classList.toggle('shPick', q('.list.shop.picker'));
+    sh.classList.toggle('shQ', q(':scope > .list > .qitem')); sh.classList.toggle('shPick', q('.list.shop.picker'));
     sh.classList.toggle('shProf', panel?.kind === 'profile' || q(':scope > .pcG')); sh.classList.toggle('pcMine', !!q(':scope > .pTabs')); sh.classList.toggle('shDream', q('.dreams')); sh.classList.toggle('shWide', q('.fcSell,.obHelpList,.dsShop')); sh.classList.toggle('shShop', q('.dsShop,.gcHead')); sh.classList.toggle('shSv', q('.svShop')); sh.classList.toggle('shNp', q('.npPage')); sh.classList.toggle('shFk', q('.fk')); sh.classList.toggle('shFkA', q('.fk.auto')); sh.classList.toggle('shBk', q('.fkBk')); sh.classList.toggle('shCh', q('.fkCh')); } }
   bindStocks(root); bindWall(root); bindPay(root); svBind(root); npBind(root); pplBind(root); mkBind(root); stBind(root);
-  { const vr = root.querySelector('#volRange'); if (vr) vr.oninput = () => { const p = Math.max(0, Math.min(100, +vr.value || 0)); FX.setOpt('vol', p / 100); const l = root.querySelector('#volLbl'); if (l) l.textContent = p + '%'; }; }
+  { const vr = root.querySelector('#volRange'); if (vr) vr.oninput = () => { const p = Math.max(0, Math.min(100, +vr.value || 0)); FX.setOpt('vol', p / 100); const l = root.querySelector('#volLbl'); if (l) l.textContent = p + '%'; vr.style.setProperty('--v', p + '%'); }; }
   // 📜 a long description under a place's title folds to 2 lines; tap to read it all (stays open while this menu is open)
   if (panel?.st) { const d = root.querySelector('h2 ~ .sub'); if (d && d.scrollHeight > parseFloat(getComputedStyle(d).lineHeight) * (innerWidth > innerHeight && innerHeight <= 520 ? 1.6 : 2.6)) {
     const more = document.createElement('span'); more.className = 'subMore'; d.classList.add('fold'); d.after(more);

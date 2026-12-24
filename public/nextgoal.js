@@ -103,7 +103,7 @@ $('#ngLine').onclick = e => {
 const NG_SIDE = '#emoBtn,#restBtn,#rideBtn,#moreBtn,#eyeBtn';
 function ngFit(d) {
   const B = document.body.classList; B.remove('ngTight'); const W = innerWidth, H = innerHeight, s = popSelf(), w = clamp(W - 12, 340, 362), z0 = Math.min(clamp(window.UIZ || 1, 1, 1.25), (W - 12) / w), gift = d.classList.contains('ngGift');
-  const hud = popRects(POP_HUD, d), few = popRects(POP_HUD, d, NG_SIDE), L = [];   // [0 full · 1 low · 2 low without the question, small buttons aside, zoom, plank height]
+  const cam = popSafe(W, H), hud = [...cam, ...popRects(POP_HUD, d)], few = [...cam, ...popRects(POP_HUD, d, NG_SIDE)], L = [];   // [0 full · 1 low · 2 low without the question, small buttons aside, zoom, plank height]
   for (let z = z0; z > .94 || z === z0; z -= .05) L.push([0, 0, z, 60]);
   for (const [k, side, min] of [[1, 0, 41], [1, 1, 41], [2, 0, 41], [2, 1, 41], [2, 1, 36], [2, 1, 32]]) for (let z = z0; z > .79; z -= .05) L.push([k, side, z, Math.max(k > 1 ? 32 : 44, min / z)]);
   const tall = (k, h) => gift ? [230, 140, 110][k] : [54, 36, 6][k] + h * 3, at = obs => L.find(([k, side, z, h]) => freeSpot((k || gift ? 344 : w) * z, tall(k, h) * z, W / 2, H * .8, [...obs, ...(side ? few : hud)], W, H, 6, .4));

@@ -7,15 +7,6 @@ let placing = null, picking = false, decoBack = false, myFurnHit = [], decoFromP
 // 🏴 our gang HQ room / garden (boss/vice may arrange it the same way as a home)
 const ghqHere = () => { const m = P.get(myId), r = m && areaOf(m.x, m.y), g = me?.gang; return r && (r.rk === 'ghq' || r.gyard) && g?.hq && g.hq.sl === r.gs && g.role !== 'mem' ? r : null; };
 const gdName = k => k.split('#')[0] === 'gw01' ? 'โกดังแก๊ง' : window.__gdc?.list?.find(x => x[0] === k.split('#')[0])?.[1] || 'ของแต่งฐาน';
-// 🎉 gang party: running / its bonus, or the start button (boss/vice) with why it can't start yet
-function gPartyBox(g) {
-  const P = g.party; if (!P) return '';
-  const left = Math.ceil((P.until - Date.now() - clockOff) / 60000);
-  if (left > 0) return `<div class="item"><div class="nm">🎉 ปาร์ตี้หมูกระทะกำลังจัด! อีก ${left} นาที<small>แขก ${P.n} คน · ${P.pay ? `คุณได้เงินงาน +${Math.round(P.pay * 100)}%` : 'เข้าฐานแก๊งตอนนี้ รับเงินงานเพิ่ม'}</small></div></div>`;
-  if (P.pay) return `<div class="sub">🎉 โบนัสปาร์ตี้: เงินงาน +${Math.round(P.pay * 100)}%</div>`;
-  if (g.role === 'mem') return '';
-  return B('🎉 จัดปาร์ตี้หมูกระทะ (' + money(P.cost) + ')', { fn: 'gang', op: 'gdparty' }, 'primary', !!P.why) + (P.why ? `<div class="sub">${esc(P.why)}</div>` : '<div class="sub">สมาชิกที่เข้าฐานระหว่างปาร์ตี้ 30 นาที ได้เงินงาน +5% บวกคนละ 1% (สูงสุด 15%) ไปจนจบปาร์ตี้แล้วอีก 1 ชม.</div>');
-}
 const GDU = { sit: ['🛋️', 'นั่งพัก'], sleep: ['🛏️', 'นอนพัก'], drink: ['🥤', 'ดื่ม (30 LC)'], food: ['🍖', 'กินหมูกระทะ (40 LC)'], fun: ['🎉', 'สนุกกับเพื่อนแก๊ง'], game: ['🕹️', 'เล่นเกม (ฟรี · ได้แต้มแก๊ง)'], plan: ['🗺️', 'ดูแผนชิงย่าน'], board: ['📌', 'บอร์ดประกาศแก๊ง'], mail: ['📮', 'ส่งจดหมายถึงทั้งแก๊ง'], store: ['📦', 'เปิดโกดังแก๊ง'] };
 const gdSpr = k => { const b = k.split('#')[0] === 'gw01' ? 'gi34' : k.split('#')[0]; return atlas?.sprites?.[b] ? b : b + '_rug'; };
 let trayLocal = false;
