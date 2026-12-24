@@ -158,7 +158,7 @@ function frame(t) {
   else if (near) {
     ab.classList.remove('idle'); let ico = near.icon;
     const closed = near.type === 'door' && near.house === undefined && (near.renov || !me.np && !isOpen(near.bld)), shut = shutOf(near);
-    const stf = !shut && STAFF_AT[near.id];
+    const sn = !shut && STAFF_AT[near.id], stf = sn && !(sn.keeper && somOff(sn)) && sn;
     if (stf) { ico = '💬'; staffGreet(stf); }
     if (/^k(pantry|board|pan|pot|grill|plate)$/.test(near.type) || near.type === 'kitchen' && me.cook) ico = cookCue(near)[0];
     if (near.type === 'trash' && me.redeem && me.crook) ico = '🧹';

@@ -10,11 +10,12 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage as nd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import cut_season as S
+import cut_season as S, cave_ways as C
 R, T, HH = S.R, S.T, S.HH; SRC = os.path.join(R, 'tools/sheets/dec25'); A = os.path.join(R, 'public/assets'); DISH = os.path.join(A, 'dish')
 DISHES = {'dish1': 'mackerel_fry goong_tomyum squid_grill crab_rice kaengsom eel_grill salmon_steak tuna_yum tilapia_salt catfish_grill seabass_lime snapper_sauce',
           'dish2': 'grouper_soy octopus_grill ray_curry marlin_pepper trout_butter suai_herb sardine_tomato minnow_fry carp_soup homok silverbarb_sweet herring_grill',
-          'dish3': 'moo_ping pork_garlic tomjued larb_moo green_curry beef_jerky pumpkin_egg palo corn_butter egg_yum durian_rice berry_pancake'}
+          'dish3': 'moo_ping pork_garlic tomjued larb_moo green_curry beef_jerky pumpkin_egg palo corn_butter egg_yum durian_rice berry_pancake',
+          '7_sweets': 'luukchup lc_mango lc_chili lc_mangosteen kanomchan tongyib foithong tongyod mango_rice bualoy kanomtan sweet_box'}
 
 def lift(name, cut=.3):
     """sheet -> float RGBA. Pink things may stand on it: only what hangs together with the backdrop goes (and clean holes); its light is taken out of the rim"""
@@ -30,12 +31,11 @@ def frames(px, cols, rows, idx, crumbs=8):
     for p in C: lab, n = nd.label(p[..., 3] > 0, np.ones((3, 3))); z = nd.sum(np.ones(lab.shape), lab, range(n + 1)); z[0] = 0; p[~(z[lab] > crumbs)] = 0
     ys, xs = np.nonzero(sum(p[..., 3] for p in C)); return [p[ys.min():ys.max() + 1, xs.min():xs.max() + 1] for p in C]
 
-def ragged(p, sides, deep=26, seed=5):
-    """where the painted ground ends in a straight cut (sides: l r t b) it gets a broken rim, so it grows into the ground of the map"""
-    h, w = p.shape[:2]; rng = np.random.default_rng(seed); wave = lambda n: np.interp(np.arange(n), np.arange(0, n + 14, 7), nd.gaussian_filter1d(rng.random(len(np.arange(0, n + 14, 7))), 1.1) * deep * 1.5 - deep * .2).clip(0)
-    yy, xx = np.mgrid[:h, :w]; gone = np.zeros((h, w), bool)
-    for s in sides: d = {'l': xx, 'r': w - 1 - xx, 't': yy, 'b': h - 1 - yy}[s]; k = wave(h if s in 'lr' else w); gone |= d < (k[:, None] if s in 'lr' else k[None])
-    p[gone] = 0; return p
+def room_door():
+    """the door in the back wall of every shop and workplace (its people sleep behind it): the wooden door of the room partitions in quiet brown, shut and open"""
+    p = Image.open(os.path.join(S.BLD, 'pw_door_wood.webp')).convert('RGBA').crop((119, 0, 240, 185)); a = np.asarray(p).astype(float); a[..., :3] = C.tone(a[..., :3], (134, 96, 66), .75, .95); a[..., 3] = np.where(a[..., 3] > 110, 255, 0)
+    w, h = 150, 229; q = Image.fromarray(a.astype(np.uint8)).resize((w, h), Image.LANCZOS); q.putalpha(q.getchannel('A').point(lambda v: 255 if v > 110 else 0)); o = q.copy(); x0, y0, x1, y1 = 17, 18, w - 18, h
+    dark = np.zeros((y1 - y0, x1 - x0, 4), np.uint8); dark[..., 3] = 255; dark[..., :3] = (np.array((58, 43, 34)) * np.linspace(.62, 1.25, y1 - y0)[:, None, None]).astype(np.uint8); o.paste(Image.fromarray(dark), (x0, y0)); leaf = q.crop((x0, y0, x1, y1)).resize((30, y1 - y0), Image.LANCZOS); o.paste(leaf, (x0, y0)); return {'n_door': q, 'n_door1': o}
 
 def size(p, tiles, line):
     w = round(tiles * T); q = S.shrink(p, w, round(p.shape[0] * w / p.shape[1])); return Image.fromarray(S.E.edge(q, 4) if line == 1 else S.E.wire(q, 4) if line == 2 else q)
@@ -44,13 +44,14 @@ def world():
     """name -> everyday picture, name -> snow picture"""
     P, W = {}, {}; put = lambda n, fr, tiles, line=1: P.update({n + (str(i) if len(fr) > 1 else ''): size(p, tiles, line) for i, p in enumerate(fr)})
     snow = lambda n, p, line=1: W.update({n: Image.fromarray(q) if line == 0 else Image.fromarray(S.E.edge(q, 4))}) if (q := S.shrink(p, *P[n].size)) is not None else None
-    a, b = (frames(lift('toxgate'), 2, 1, [i])[0] for i in (0, 1)); put('tx_way', [ragged(a, 'lrb')], 5.2, 0); snow('tx_way', ragged(b, 'lrb'), 0)
-    a, b = (frames(lift('tunnel'), 2, 1, [i])[0] for i in (0, 1)); put('o_tunnel', [ragged(a, 'lrtb')], 5.4, 0); snow('o_tunnel', ragged(b, 'lrtb'), 0)
+    for n, (a, b) in C.caves(lift).items(): P[n], W[n] = a, b
     f = frames(lift('ferry'), 3, 2, range(6)); put('d_ferry', f[:3], 5.2); [snow(f'd_ferry{i}', f[3 + i]) for i in range(3)]
     put('rt_altar', frames(lift('altar'), 3, 2, range(6), 3), 5.6)
-    px = lift('ritual'); one = lambda i: frames(px, 4, 3, i, 3)
+    px = lift('ritual'); one = lambda i: [C.clean(p) for p in frames(px, 4, 3, i, 3)]
     put('rt_fire', one([0, 1, 2]), 1.15); put('rt_broken', one([3]), 2.2); put('rt_rune', one([4, 5]), 1.7); put('rt_stand', one([6, 7]), 1.5); put('rt_candle', one([8, 9]), 1.35); put('rt_bell', one([10]), 2.0); put('rt_chest', one([11]), 2.0)
-    px = lift('sweetshop'); a, b = (frames(px, 2, 1, [i], 60)[0] for i in (0, 1)); put('b_sweet_f', [a], 5.4); snow('b_sweet_f', b); return P, W
+    px = lift('sweetshop'); a, b = (C.clean(frames(px, 2, 1, [i], 60)[0]) for i in (0, 1)); put('b_sweet_f', [a], 5.4); snow('b_sweet_f', b)
+    for n in P: P[n] = C.stone(P[n]) if n[:3] == 'rt_' and n not in ('rt_bell', 'rt_chest', 'rt_candle0', 'rt_candle1') else C.town(P[n]) if n == 'b_sweet_f' else P[n]
+    W['b_sweet_f'] = C.town(W['b_sweet_f']); P.update(room_door()); return P, W
 
 def dishes():
     o = {}

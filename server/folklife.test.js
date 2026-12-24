@@ -24,4 +24,9 @@ for (const [k, o] of Object.entries(D.HOURS)) A(o[1] - o[0] >= 14, k + ' is open
 for (const k of ['market', 'kitchen', 'office', 'school', 'warehouse', 'restaurant', 'inn', 'garage', 'gym1', 'gym', 'sweets', ...Object.values(D.DESK_OF)]) A(!D.isOpen(k, 3), k + ' sleeps at three');
 for (const s of D.STATIONS) if (s.type === 'door' && s.house === undefined) { const r = D.ROOMS.find(r => r.id === s.to); if (r && D.HOURS[s.bld] && D.HOURS[r.rk]) A.deepEqual(D.HOURS[s.bld], D.HOURS[r.rk], s.bld + ': door and room keep the same hours'); }
 A(D.HOURS.office[1] >= D.SHIFT.ot, 'the office is open through overtime');
+// 🚪 everyone who works indoors has a door to sleep behind, with nothing tall in front of it; job givers of the places that never close sleep at three too
+for (const s of D.STATIONS) if (s.type === 'staff') { const r = D.roomAt(s.x, s.y); if (r) A(r.nd, s.career + ' has no bed door'); }
+for (const r of D.ROOMS) if (r.nd) { A(D.roomAt(...r.nd) === r, r.id + ': its door is in the room'); A(r.furniture.some(f => f[0] === 'n_door' && f[1] === r.nd[0])); }
+for (const c of ['police', 'doctor', 'cashier', 'beggar', 'monk']) A(!D.isOpen(D.DESK_OF[c], 3) && D.isOpen(D.DESK_OF[c], 12), c);
+A(D.isOpen('monks', 5), 'the monks are up for the alms round');
 console.log('ok folklife');

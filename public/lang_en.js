@@ -23018,5 +23018,20 @@ Object.assign(window.LT_EN, { "ตั้งฐานตรงนี้": "Build 
 "ปิดแล้ว กลับบ้านกันหมดแล้ว · {}": "Closed, everyone has gone home · {0}",
 "{} · ซื้อแล้วเก็บในกระเป๋า กดกินได้ทุกเมื่อ หรือเอาไปฝากคนในเมือง": "{0} · Goes into your bag: eat it any time, or give it to someone in town",
 "✅ ทำได้ตอนนี้ {}": "✅ Can make now {0}",
-"ร้านอาหารปิดแล้ว (เปิด {})": "The restaurant is closed (open {0})"
+"ร้านอาหารปิดแล้ว (เปิด {})": "The restaurant is closed (open {0})",
+"ร้านขนมไทยป้าละมุน (ริมบึง)": "Auntie Lamun's Thai sweets (by the lake)",
+"ลูกชุบมะม่วง": "Mango luk chup",
+"ลูกชุบพริกแดง": "Red chili luk chup",
+"ลูกชุบมังคุด": "Mangosteen luk chup",
+"ขนมชั้นกุหลาบ": "Rose layer cake",
+"ทองหยิบ": "Thong yip",
+"ฝอยทอง": "Foi thong",
+"ทองหยอด": "Thong yot",
+"ข้าวเหนียวมะม่วง": "Mango sticky rice",
+"บัวลอยสีรุ้ง": "Rainbow bua loi",
+"ขนมตาล": "Toddy palm cake",
+"กล่องขนมไทยผูกโบว์": "Thai sweets gift box",
+"เข้านอนแล้ว · {}": "Gone to bed · {0}",
+"{}เข้านอนแล้ว เลือกของแล้วจ่ายเองได้เลย": "{0} is asleep. Pick what you need and pay at the counter",
+"{}เข้านอนแล้ว รับงานได้อีกที {} น.": "{0} is asleep. Work is handed out again at {1}"
 });

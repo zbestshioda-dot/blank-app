@@ -5,7 +5,7 @@
 const TV = { win_square: ['จัตุรัสกลางเมือง', 50, 32], win_lake: ['ทะเลสาบ', 31, 69], bus_market: ['ตลาดกลาง', 57, 27], bus_temple: ['วัด', 60, 66], bus_housing: ['ทางเข้าหมู่บ้าน', 51, 9], bus_park: ['สวนสนุก', 23, 99], win_village: ['ในหมู่บ้าน', 191, 41] };
 function tvPic(s) {   // a window of 17 x 9 tiles on the map picture
   const A = G.areas?.find?.(a => a.id === (s.area || 'town')) || { x: 0, y: 0, w: 110, h: 125 }, [, cx, cy] = TV[s.id] || [0, s.x, s.y], W = 17, H = 9, x = Math.max(0, Math.min(A.w - W, cx - A.x - W / 2)), y = Math.max(0, Math.min(A.h - H, cy - A.y - H / 2)), k = SEA.k;
-  return `background-image:url(assets/maps/${A.id || 'town'}${k ? '_' + k : ''}.webp?v=93${k ? 's' + SEA_V : ''});background-size:${A.w / W * 100}% ${A.h / H * 100}%;background-position:${x / (A.w - W) * 100}% ${y / (A.h - H) * 100}%`;
+  return `background-image:url(assets/maps/${A.id || 'town'}${k ? '_' + k : ''}.webp?v=94${k ? 's' + SEA_V : ''});background-size:${A.w / W * 100}% ${A.h / H * 100}%;background-position:${x / (A.w - W) * 100}% ${y / (A.h - H) * 100}%`;
 }
 function transitHtml(st) {
   const cur = STN(st), win = cur?.kind === 'win', free = nbActive(), fee = free ? 0 : (cur?.fee || 5), poor = me.money < fee, nm = s => TV[s.id]?.[0] || s.label.replace(/^[^·]*·\s*/, '');

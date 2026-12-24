@@ -91,6 +91,25 @@ const KEEPERS = [   // shopkeepers, each matching their painted portrait (NPC_FA
   { st: 'dealer', name: 'คุณโอม (พนักงานขายรถ)', short: 'คุณโอม', icon: '🚗', dx: .6, dy: -1.15, of: 'office', lk: { hair: 'brown' }, hi: ['รุ่นนี้ขายดีที่สุดครับ! ...ทุกรุ่นเลยครับ 🚗', 'ซื้อวันนี้ขับออกได้ทันทีครับ', 'ทดลองนั่งได้นะครับ ความหอมรถใหม่ฟรี!'] },
   { st: 'bank', name: 'คุณนิด (พนักงานธนาคาร)', short: 'คุณนิด', icon: '🏦', g: 'f', dx: -2.4, dy: -0.4, of: 'office', lk: { hair: 'brown' }, hi: ['ยินดีต้อนรับสู่ธนาคารค่ะ ฝากวันนี้ ดอกออกพรุ่งนี้ 🏦', 'ฝากเงินไว้ได้ดอกเบี้ยนะคะ', 'กู้ได้ค่ะ แต่อย่าลืมคืนนะคะ นิดจำทุกบาท'] },
 ];
+// 🚪 indoors everyone goes to bed through the door in the back wall and comes out in the morning (seen only when you are there; else they are simply in or out) -> true: not in the room
+function npcStep(n) {
+  const t = performance.now(), dt = Math.min(.1, (t - (n.stT || 0)) / 1000), live = t - (n.stT || -1e9) < 900, off = somOff(n), s = STN(n.st); n.stT = t;
+  if (n.door === undefined) { n.door = s && !n.som && roomOf(s.x, s.y)?.nd || null; n.hx = n.x; n.hy = n.y; }
+  const put = (x, y) => { n.x = n.rx = x; n.y = n.ry = y; }, [dx, dy] = n.door ? [n.door[0], n.door[1] + .12] : [];
+  if (!n.door || !live) { if (n.trip) put(n.hx, n.hy); n.trip = 0; n.f = 6; return n.gone = off; }
+  if (off && !n.gone && n.trip !== 1) { n.trip = 1; n.x = dx; n.y = dy; }
+  if (!off && (n.gone || n.trip === 1)) { if (n.gone) put(dx, dy); n.trip = 2; n.gone = false; n.x = n.hx; n.y = n.hy; }
+  if (n.trip) { const ex = n.x - n.rx, ey = n.y - n.ry, d = Math.hypot(ex, ey), k = 2.2 * dt;
+    if (d > k + .03) { n.rx += ex / d * k; n.ry += ey / d * k; n.f = Math.abs(ex) > Math.abs(ey) ? ex > 0 ? 4 : 0 : ey > 0 ? 6 : 2; }
+    else { n.gone = n.trip === 1; n.trip = 0; n.f = 6; put(n.hx, n.hy); } }
+  return !!n.gone;
+}
+const ndAt = (e, n) => n.door && n.door[0] === e[1] && n.door[1] === e[2], ndOpen = e => STAFF.some(n => n.trip && ndAt(e, n) && Math.hypot(n.rx - e[1], n.ry - e[2]) < 1.5);
+function ndZz(e, X, Y, t) {   // somebody sleeps behind it
+  if (!STAFF.some(n => n.gone && ndAt(e, n))) return; ctx.save(); ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#2b211a'; ctx.fillStyle = '#fff4d8';
+  for (let i = 0; i < 3; i++) { const p = (t / 2600 + i / 3) % 1, x = (e[1] + .3 + p * .45 + Math.sin(p * 7) * .06) * TS + X, y = (e[2] - .5 - p * .75) * TS + Y; ctx.globalAlpha = Math.min(1, p * 5, (1 - p) * 3); ctx.font = `700 ${Math.round(TS * (.2 + p * .14))}px 'LT Head','Mitr',sans-serif`; ctx.lineWidth = TS * .07; ctx.strokeText('Z', x, y); ctx.fillText('Z', x, y); }
+  ctx.restore();
+}
 function staffGreet(n) {
   const t = performance.now(); if (t - n.greetT < 20000) return;
   n.greetT = t; if (n.his) n.cur = n.his[Math.floor(Math.random() * n.his.length)]; n.bubble = me?.crook ? SARC_OPEN[Math.random() * SARC_OPEN.length | 0].replace(/^\[\w\]/, '') : n.line(me).trim(); if (!me?.crook && P.get(myId)?.mayo && Math.random() < .6) n.bubble = MAYOR_HI[Math.random() * MAYOR_HI.length | 0]; n.bt = t + 5000;   // 🏛️ the town greets its mayor
@@ -413,9 +432,9 @@ function mapArt(id) {
     const im = new Image(); im._alt = 0;
     im.onload = () => { try { drawMini(); if (curMapId === id && !$('#mapView')?.classList.contains('hidden')) openMap(id, true); } catch {} };
     im.onerror = () => {
-      if (im._alt === 0) { im._alt = 1; im.src = `assets/maps/${id}.webp?v=93`; }
+      if (im._alt === 0) { im._alt = 1; im.src = `assets/maps/${id}.webp?v=94`; }
     };
-    im.src = `assets/maps/${key}.webp?v=93${sn ? 's' + SEA_V : ''}`;
+    im.src = `assets/maps/${key}.webp?v=94${sn ? 's' + SEA_V : ''}`;
     MAP_IMG[key] = im;
   }
   return MAP_IMG[key].complete && MAP_IMG[key].naturalWidth ? MAP_IMG[key] : null;

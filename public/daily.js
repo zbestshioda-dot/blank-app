@@ -931,6 +931,7 @@ function itemWhere(id) {
   if (it.kind === 'meal' || it.menu || (Array.isArray(G.recipes) ? G.recipes.some(r => r.out === id || r.id === id) : !!G.recipes?.[id])) return 'ครัวใหญ่ / ร้านอาหาร / ตลาดกลาง';
   if (Array.isArray(G.crafts) ? G.crafts.some(c => c.out === id || c.id === id) : !!G.crafts?.[id]) return 'โรงช่างคราฟต์ / ตลาดกลาง';
   if (it.temple || ['offering', 'malai', 'khaotom', 'kanomthai', 'amulet', 'namlamyai'].includes(id)) return 'ร้านของไหว้ในวัด / ตลาดกลาง';
+  if (/^(lc_|kanomchan|tongyib|foithong|tongyod|mango_rice|bualoy|kanomtan|sweet_box)/.test(id)) return 'ร้านขนมไทยป้าละมุน (ริมบึง)';
   if (['luukchup', 'kanomkrok', 'coconutice', 'thaitea'].includes(id)) return 'ร้านขนมไทยป้าละมุน (ริมบึง) / ร้านขนมสวนสนุก';
   if (it.park || ['popcorn', 'meatball', 'sausage', 'quaileggs', 'cottoncandy', 'soda', 'hotdog', 'balloon', 'parkplush', 'icecream'].includes(id)) return 'ร้านขนมสวนสนุก / ตลาดกลาง';
   return 'ตลาดกลาง / แผงลอย';

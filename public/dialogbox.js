@@ -230,9 +230,10 @@ const GUIDE_TOPICS = [
 const GUIDE_GO = [['🎣 น้าเล็ก (ซื้อเบ็ด)', 'staff_fishing'], ['🎓 มหาวิทยาลัย', 'door_school'], ['🍜 ร้านอาหาร', 'door_restaurant'], ['🏦 ธนาคาร', 'door_bank'], ['🚗 โชว์รูมรถ', 'door_dealer'], ['🎡 สวนสนุก', 'ride_carousel'], ['⚽ สนามฟุตบอล', 'seat_fb8_0']];
 // 🧓 ลุงสมชาย (server/stories_desk5.js): woke after 30 years, a folded paper in his pocket
 const SOM_HI = ['มือถือสมัยนี้ไม่มีปุ่มเลยนะ ลุงกดไม่ถูก 😅', 'ข้าวต้มโรงพยาบาลอร่อยกว่าน้ำเกลือเยอะเลย', 'ลุงยังเก็บกระดาษพับไว้ในกระเป๋านะ รอเจ้าของมาเอาคืน'];
-const somOff = n => n.som && !FOLKS?.some(f => f.id === 'somchai') || !!shutOf(STN(n.st));
-// 🕐 a counter in the open is shut at night and its keeper has gone home (newcomers on their first day are still served) -> its hours' key
-const shutOf = s => { if (!s || me?.np || roomOf(s.x, s.y)) return ''; const k = s.type === 'staff' ? G.deskOf?.[s.career] : s.type; return k && k !== 'door' && !isOpen(k) ? k : ''; };
+// 🌙 who is asleep: a counter in the open goes home with its shop; indoors the people go through the door in the back wall (jobstaff.js npcStep).
+// (newcomers on their first day are still served; a mission you already have can still be handed in)
+const shutOf = s => { if (!s || me?.np) return ''; const r = roomOf(s.x, s.y); if (r && s.type !== 'staff') return ''; const k = s.type === 'staff' ? G.deskOf?.[s.career] || r?.rk : s.type; return k && k !== 'door' && !isOpen(k) ? k : ''; };   // -> its hours' key
+const somOff = n => { if (n.som) return !FOLKS?.some(f => f.id === 'somchai'); const s = STN(n.st), r = n.keeper && s && roomOf(s.x, s.y), o = r && G.hours[r.rk]; return r ? !me?.np && !isOpen(o && o[1] - o[0] < 24 ? r.rk : 'desk') : !!shutOf(s); };
 NPC_FACE.somchai = 'pic:somchai';
 function somTalk(n) {
   const fd = staffFolk(n); if (fd) send({ t: 'folktalk', fid: fd.id });

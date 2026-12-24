@@ -520,6 +520,7 @@ const inPoolWater = (x, y) => POOL.inWater(D.POOL, x, y), nearPool = (x, y) => P
 function teleport(a, x, y) { a.cast = null; standUp(a); place(a, x, y, true); markMe(a); }
 function buildingOpen(bid, h = hourNow()) { return D.isOpen(bid, h); }
 // 🕐 after closing only newcomers (first day) still get in; everybody can always get out. Mission steps are done in front of the doors, so a mission never needs a shop at night
+const deskShut = (a, car) => !D.isOpen(D.DESK_OF[car], hourNow()) && !nightPass(a) && !(isAdmin(a) && a.god?.doors) && !toast(a, `${D.CAREERS[car].name}เข้านอนแล้ว รับงานได้อีกที ${hhmm(D.HOURS[D.DESK_OF[car]][0])} น.`, '🌙', false);   // 💤 job givers sleep: no new mission, no new shift
 const nightPass = a => now() - (a.created || 0) < 864e5, shopOf = s => s.type === 'staff' ? D.DESK_OF[s.career] : s.type;
 function enterRoom(a, m) {
   if (a.down) return;
@@ -4973,7 +4974,7 @@ function act(a, m) {
     markMe(a); return toast(a, `👕 พับผ้าเสร็จ ลดโทษ ${D.JAIL.work.cut / 1000} วิ · ความดี +${D.JAIL.work.virtue}`, '👕');
   }
   const h = hourNow();
-  if (!D.isOpen(shopOf(s), h) && !D.roomAt(a.x, a.y) && !nightPass(a) && !(isAdmin(a) && a.god?.doors) && m.a !== 'pickup' && !(s.type === 'staff' && a.mis)) { const o = D.HOURS[shopOf(s)]; return toast(a, `${s.label} ปิดแล้ว (เปิด ${hhmm(o[0])}–${hhmm(o[1])})`, '🔒', false); }
+  if (!D.isOpen(shopOf(s), h) && (!D.roomAt(a.x, a.y) || s.type === 'staff') && !nightPass(a) && !(isAdmin(a) && a.god?.doors) && m.a !== 'pickup' && !(s.type === 'staff' && a.mis)) { const o = D.HOURS[shopOf(s)]; return toast(a, `${s.label} ปิดแล้ว (เปิด ${hhmm(o[0])}–${hhmm(o[1])})`, '🔒', false); }
   let key = (s.type === 'door' && s.house !== undefined ? 'house' : s.type) + '.' + m.a;
   if (key === 'xmasshow.buy') { if (m.pet !== 'reindeer' && m.v !== 'sleigh') return; key = m.pet ? 'petshop.buy' : 'dealer.buy'; }   // 🎄 bought right at the showcase (no longer sold in the shops)
   if (/^(slot|hilo|roul|bj)$/.test(s.type)) return czAct(a, s, m);
@@ -6111,6 +6112,7 @@ function shiftAct(a, m) {
   }
   if (m.op !== 'start' || a.down) return;
   if (!shiftAt(a, car)) return toast(a, SHIFT.PLACE[car] ? `เข้ากะได้ที่${ST[SHIFT.PLACE[car]].label}` : 'เข้ากะได้ที่ที่ทำงานของคุณ เดินไปหาเจ้าหน้าที่ประจำอาชีพก่อนนะ', '📍', false);
+  if (deskShut(a, car)) return;
   if (s) shiftEnd(a);
   const nx = (a.jgNext || {})['sh_' + k] || 0; if (nx > t && !godNoCd(a)) return toast(a, `พักก่อน อีก ${Math.ceil((nx - t) / 1000)} วินาทีค่อยเข้ากะใหม่`, '⏳', false);
   if (depressed(a)) return toast(a, 'ไม่มีจิตใจจะทำงาน... (ความสุขต่ำมาก)', '😞', false);
@@ -6926,6 +6928,7 @@ function misAct(a, m) {
     if (!isAdmin(a)) {                                    // missions are handed out by the job's NPC
       const st = ST[m.st], ok = st && st.id === 'staff_' + car && areaId(a) === st.area && Math.hypot(a.x - st.x, a.y - st.y) < (st.r || 1.5) + 2.5;
       if (!ok) return toast(a, 'รับภารกิจได้ที่ NPC ของอาชีพคุณ', '📋', false);
+      if (deskShut(a, car)) return;
     }
     if ((a.misNext || 0) > now() && !(isAdmin(a) && a.god?.nocd)) return toast(a, `ยังไม่มีงานใหม่ รออีก ${Math.ceil((a.misNext - now()) / 1000)} วินาที`, '⏳', false);
     const out = D.roomAt(a.x, a.y)?.outside, where = out ? D.areaAt(out.x, out.y)?.id : areaId(a);

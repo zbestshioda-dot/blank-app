@@ -255,7 +255,7 @@ Object.assign(FN, {
   svN(m) { if (!panel) return; const g = svGood(panel, panel.sv); panel.svn = clamp(m.n || (panel.svn || 1) + m.d, 1, g?.max || 1); svPopDraw(); },
   svV(m) { if (!panel) return; panel.svv = m.v; svPopDraw(); },
   svTab(m) { if (!panel) return; const s = $('#panelBody').parentElement, top = $('.svFront')?.offsetHeight || 0; panel[m.k] = m.v; const y = Math.min(s.scrollTop, top); refreshPanel(true); s.scrollTop = y; $('.svCa.on')?.scrollIntoView({ block: 'nearest', inline: 'center' }); },
-  svTalk(m) { const n = STAFF_AT[m.st]; closePanel(); if (n) n.guide ? guideTalk(n) : talkTo(n, m.st, 1); },   // 💬 tap the person at the top of a window: talk (stories, gifts, small talk)
+  svTalk(m) { const n = STAFF_AT[m.st]; if (n && somOff(n)) return toast(`${n.short}เข้านอนแล้ว เลือกของแล้วจ่ายเองได้เลย`, '🌙'); closePanel(); if (n) n.guide ? guideTalk(n) : talkTo(n, m.st, 1); },   // 💬 tap the person at the top of a window: talk (stories, gifts, small talk)
   svFind() { if (!panel) return; if (panel.svq === undefined) panel.svq = ''; else { delete panel.svq; $('#svQ')?.blur(); } refreshPanel(true); $('#svQ')?.focus(); },
   svInfo() { if (!panel) return; panel.svi = !panel.svi; refreshPanel(true); },
   svSell(m) { const v = G.shop.vehicles[m.v]; popup(`ขาย<b>${esc(v.name)}</b>คืนให้โชว์รูม?<br><small>ได้เงินคืน ${money(Math.round(v.price * .6))} (60% ของราคา)</small>`, [['💰 ขายคืน', 'warn', () => send({ t: 'act', st: panel?.st || 'dealer', a: 'sell', v: m.v })], ['ยังไม่ขาย', '', () => { }]]); },

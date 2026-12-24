@@ -10,7 +10,7 @@ const c = { D: new Proxy(D, { get: (o, k) => k === 'dayAt' ? () => day : o[k] })
 vm.runInNewContext(cut('const npcs = [];', '// ------------------------------------------------------------------ AI players') + cut('function standNear(', 'const stepAt =').replace('function', ';function') +
   ';const _m = folkMeet; folkMeet = (n, T, id) => { met.add(D.dayAt() + n.fid + ">" + id); return _m(n, T, id); }; this.npcs = npcs; this.routeTo = routeTo; this.folkArrive = folkArrive;', c);
 const F = c.npcs.filter(n => n.folk), dt = .5, HOUR = 42 * 60 / 24;
-for (day = 0; day < 2; day++) for (let s = 0; s < 24 * HOUR; s += dt) {
+for (let r = 0; r < 4; r++) for (let s = (day = r % 2, 0); s < 24 * HOUR; s += dt) {
   hour = s / HOUR; T += dt * 1000;
   for (const n of F) {
     if (n.hold > T) continue; if (n.wait > 0) { n.wait -= dt; continue; }
@@ -25,4 +25,4 @@ for (day = 0; day < 2; day++) for (let s = 0; s < 24 * HOUR; s += dt) {
 const want = Object.entries(c.FLIFE.DAYS).flatMap(([id, ds]) => ds.flatMap((d, i) => d.filter(s => s[1] === 'visit').map(s => i + id + '>' + s[2]))), miss = want.filter(k => !met.has(k));
 A(miss.length <= 1, 'never got there: ' + miss.join(' '));
 for (const n of F) if (n.home0 === 'housing') A.equal(n.area, 'housing', n.name + ' is not back in the village');
-console.log(`ok   ${want.length - miss.length}/${want.length} visits reached in two days, the village people home at night`);
+console.log(`ok   ${want.length - miss.length}/${want.length} visits reached in two rounds of the two days, the village people home at night`);
