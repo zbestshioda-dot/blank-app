@@ -1,15 +1,18 @@
 const assert = require('assert'); const L = require('./lbook');
 const d = { items: { f1: { kind: 'fish', rar: 1, spr: 's' }, f2: { kind: 'fish', rar: 2, spr: 's' }, junk: { kind: 'fish' }, x: { kind: 'food' } },
-  pets: { p1: {}, ev: { until: 100 }, ad: { adm: 1 } }, prizes: { t1: 5 },
+  pets: { p1: {}, ev: { until: 100 }, ad: { adm: 1 }, m1: { bred: 1 }, m2: { bred: 1 } }, prizes: { t1: 5 },
   outfits: { o1: {}, of: { g: 'f' }, old: { nosale: 1 }, gift: { how: 'ของขวัญ (ไม่มีขาย)' }, lim: { sale: 100 }, ad: { adm: 1 } },
   eggBook: [{ id: 'e1' }, { id: 'e2' }], endOrder: ['a', 'b'] };
 const C = (a, t = 50) => Object.fromEntries(L.cats(a, d, t).map(c => [c.k, [c.got, c.n]]));
 const a = { gender: 'm' };
-assert.deepStrictEqual(C(a), { fish: [0, 2], pet: [0, 2], toy: [0, 1], of: [0, 2], tome: [0, 10], egg: [0, 2], end: [0, 2] });
+assert.deepStrictEqual(C(a), { fish: [0, 2], pet: [0, 2], mix: [0, 2], toy: [0, 1], of: [0, 2], tome: [0, 10], egg: [0, 2], end: [0, 2] });
 // limited pet / outfit drop out once their sale ended, unless owned · pulled and gift outfits count only when owned · other gender's skipped
 assert.deepStrictEqual(C(a, 200).pet, [0, 1]); assert.deepStrictEqual(C(a, 200).of, [0, 1]);
 assert.deepStrictEqual(C({ gender: 'm', pets: ['ev'], outfits: ['old', 'gift'] }, 200), { ...C(a, 200), pet: [1, 2], of: [2, 3] });
 assert.deepStrictEqual(C({ gender: 'f' }).of, [0, 3]);
+// secret mixes: their own section, always all of them; owning one changes nothing in the pets' section
+assert.deepStrictEqual([C({ gender: 'm', pets: ['p1', 'm1'] }, 200).pet, C({ gender: 'm', pets: ['p1', 'm1'] }, 200).mix], [[1, 1], [1, 2]]);
+assert.strictEqual(L.claim({ pets: ['p1', 'm1', 'm2'], lbc: { pet: 1 } }, 'mix', d, 200).gems, L.REWARD.mix);
 // claim: only when complete, only once
 const b = { gender: 'm', fishdex: { f1: 1 } };
 assert(L.claim(b, 'fish', d, 50).err); b.fishdex.f2 = 3;

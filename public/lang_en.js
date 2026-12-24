@@ -20546,5 +20546,10 @@ Object.assign(window.LT_EN, { "ตั้งฐานตรงนี้": "Build 
 "เข้าเมืองมาเป็นคนที่ {}":"came to town as person no. {0}",
 "🏡 อยู่มาแล้ว {} วัน":"🏡 Here for {0} days",
 "คุณได้ตราผู้เล่นรุ่นแรก":"You have a first players' seal",
-"ดูตรา":"See it"
+"ดูตรา":"See it",
+"ลูกผสมลับ":"Secret mixes",
+"แตะเงาเพื่ออ่านคำใบ้ แล้วไปหาลุงทุ่ง":"Tap a shadow for its riddle, then see Uncle Thung",
+"🥚 เดาพ่อแม่ให้ถูก สนิทเต็มทั้งคู่ แล้วพาไปหาลุงทุ่ง":"🥚 Guess the parents, both at bond Lv.10, then take them to Uncle Thung",
+"👑 คนแรกของเมือง:":"👑 First in town:",
+"👑 ยังไม่มีใครในเมืองเจอ":"👑 Nobody in town has found it yet"
 });

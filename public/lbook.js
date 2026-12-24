@@ -2,7 +2,8 @@
 // 📖 สมุดชีวิต (Life Book): every collection of a player in one leather scrapbook (part of game.js: the server puts it back in place, see server/static.js)
 // Counts follow server/lbook.js (same rules), 💎 per finished set. Look = the "Life Book" block at the end of style.css; pictures by tools/cut_book.py
 const lbOwn = (arr, id) => Array.isArray(arr) && arr.includes(id), lbNow = () => Date.now() + clockOff, lbJ = o => esc(JSON.stringify(o));
-const lbPetIds = () => Object.keys(G.pets).filter(id => !G.pets[id].adm && (!G.pets[id].bred && (!G.pets[id].until || lbNow() < G.pets[id].until) || lbOwn(me.pets, id)));   // limited ones count only while on sale or owned, bred ones only once owned
+const lbPetIds = () => Object.keys(G.pets).filter(id => !G.pets[id].adm && !G.pets[id].bred && (!G.pets[id].until || lbNow() < G.pets[id].until || lbOwn(me.pets, id)));   // limited ones count only while on sale or owned
+const lbMix = id => (G.breed?.mix || []).find(m => m[0] === id), lbMixIds = () => (G.breed?.mix || []).map(m => m[0]).filter(id => G.pets[id]);   // 🥚 ลุงทุ่ง's secret mixes [id, riddle, who had it first]: all of them show, as shadows
 const lbOfIds = () => Object.keys(G.outfitDefs || {}).filter(id => { const o = G.outfitDefs[id]; return !o.adm && (!o.g || o.g === me.gender) && (lbOwn(me.outfits, id) || !(o.nosale || /ไม่มีขาย/.test(o.how || '')) && (!o.sale || lbNow() < o.sale)); });
 const lbFish = () => Object.entries(G.items).filter(([, it]) => it.kind === 'fish' && it.rar && it.spr).sort((a, b) => a[1].rar - b[1].rar || a[1].base - b[1].base);
 // 🎣 the fish that want a season, a spot, an hour (23 Dec, rules in server/rarefish.js): what the book may tell of them
@@ -18,11 +19,11 @@ const fcHere = pool => { const ar = areaOf(me.x, me.y)?.id, z = ar === 'toxic' ?
   return L.length ? `<div class="fcHere"><b>ปลาพิเศษที่กินเบ็ดตอนนี้</b><div>${L.map(id => `<button class="${me.fishdex?.[id] ? 'on' : ''} r${G.items[id].rar}" data-m="${lbJ({ fn: 'open', kind: 'lbook', set: { go: 's_' + G.items[id].set, see: 'f:' + id } })}"><img src="${lbFishSrc(id)}" alt="">${esc(G.items[id].name)}</button>`).join('')}</div></div>` : ''; };
 const fcDur = (m, short) => short && m >= 60 ? `${Math.round(m / 60)} ชม.` : m >= 1440 ? `${Math.floor(m / 1440)} วัน ${Math.floor(m % 1440 / 60)} ชม.` : m >= 60 ? `${Math.floor(m / 60)} ชม. ${m % 60} นาที` : `${m} นาที`;
 const LB_TABS = [['id', '🪪', 'บัตร'], ['fish', '🐟', 'ปลา'], ['pet', '🐾', 'สัตว์'], ['of', '👗', 'ชุด'], ['story', '📜', 'เรื่องราว'], ['stamp', '🏅', 'ตรา']];
-const LB_GEMS = { fish: 150, pet: 120, toy: 20, of: 120, tome: 40, egg: 50, end: 60 };   // = server/lbook.js REWARD
-const LB_AT = { fish: 'fish', pet: 'pet', toy: 'pet', of: 'of', tome: 'story', egg: 'story', end: 'story' };   // the tab each count belongs to
+const LB_GEMS = { fish: 150, pet: 120, mix: 150, toy: 20, of: 120, tome: 40, egg: 50, end: 60 };   // = server/lbook.js REWARD
+const LB_AT = { fish: 'fish', pet: 'pet', mix: 'pet', toy: 'pet', of: 'of', tome: 'story', egg: 'story', end: 'story' };   // the tab each count belongs to
 function lbCats() {
-  const toys = Object.keys(G.arcade?.prizes || {}), eb = EGGBOOK?.book || G.eggBook || [], found = new Set(EGGBOOK?.found || me.eggsFound || []), ends = MSV?.endings || [], pets = lbPetIds(), ofs = lbOfIds(), fish = lbFish();
-  return [['fish', '🐟', 'ปลา', fish.filter(([id]) => me.fishdex?.[id]).length, fish.length], ['pet', '🐾', 'สัตว์เลี้ยง', pets.filter(id => lbOwn(me.pets, id)).length, pets.length],
+  const toys = Object.keys(G.arcade?.prizes || {}), eb = EGGBOOK?.book || G.eggBook || [], found = new Set(EGGBOOK?.found || me.eggsFound || []), ends = MSV?.endings || [], pets = lbPetIds(), mix = lbMixIds(), ofs = lbOfIds(), fish = lbFish();
+  return [['fish', '🐟', 'ปลา', fish.filter(([id]) => me.fishdex?.[id]).length, fish.length], ['pet', '🐾', 'สัตว์เลี้ยง', pets.filter(id => lbOwn(me.pets, id)).length, pets.length], ['mix', '🥚', 'ลูกผสมลับ', mix.filter(id => lbOwn(me.pets, id)).length, mix.length],
     ['toy', '🧸', 'ตุ๊กตา', toys.filter(id => lbOwn(me.pyd, id)).length, toys.length], ['of', '👗', 'ชุด', ofs.filter(id => lbOwn(me.outfits, id)).length, ofs.length],
     ['tome', '📕', 'ตำราลับ', Math.min(10, (me.tome || []).length), 10], ['egg', '🕵️', 'ความลับเมือง', eb.filter(b => found.has(b.id)).length, eb.length], ['end', '🚌', 'ฉากจบสาย 99', ends.filter(e => e.name).length, ends.length]]
     .filter(c => c[4] > 0);
@@ -78,6 +79,7 @@ function lbBlocks(t, cats, g) {
   if (t === 'pet') {
     const toys = Object.keys(G.arcade?.prizes || {}), pets = lbPetIds();
     return [title('🐾', 'สัตว์เลี้ยง', C('pet')), ...[1, 2, 3, 4, 5].flatMap(r => { const F = pets.filter(id => (G.pets[id].rar || 1) === r); return F.length ? [tape(r, G.fishRarity[r] || RAR[r], F.filter(id => lbOwn(me.pets, id)).length, F.length), grid(F.map(id => lbCell('p:' + id, lbOwn(me.pets, id), r, G.pets[id].name)))] : []; }),
+      { br: 1 }, title('🥚', 'ลูกผสมลับ', C('mix')), note('แตะเงาเพื่ออ่านคำใบ้ แล้วไปหาลุงทุ่ง'), grid(lbMixIds().map(id => lbCell('p:' + id, lbOwn(me.pets, id), G.pets[id].rar || 1, G.pets[id].name))),
       { br: 1 }, title('🧸', 'ตุ๊กตา', C('toy')), grid(toys.map(id => lbCell('t:' + id, lbOwn(me.pyd, id), id === 'py_gold' ? 5 : 1, window.LT_LANG === 'en' ? G.items[id]?.name || '' : (G.items[id]?.name || '').replace('ตุ๊กตา', '')))), note('ได้จากตู้คีบ หรือแลกตั๋วที่เกมเซ็นเตอร์')];
   }
   if (t === 'of') {
@@ -89,10 +91,10 @@ function lbBlocks(t, cats, g) {
     return [title('📜', 'เรื่องราวของเมือง'), { cells: [card('end', 'paper/bus', 'สาย 99 · ฉากจบ', { fn: 'openMain', ss: 1 }, 'แตะเปิดอ่าน'), card('egg', 'paper/rift', 'ความลับเมือง', { fn: 'openEggBook' }, 'แตะเปิดอ่าน'), card('tome', 'ui/book/ph_lib', 'ตำราลับ', 0, 'อ่านที่บอร์ดในหอสมุด'), card('', 'paper/mark', 'ชาวเมือง', { fn: 'openFolks' }, 'แตะดูว่าใครเป็นใคร')], cols: g.two ? 1 : 2, ch: Math.floor((g.ph - (L ? 38 : 54)) / 2) - (L ? 6 : 10) - (g.two ? 0 : 30), gap: L ? 6 : 10, cls: 'lbCards' }, ...(g.two ? [] : [note('ยิ่งสำรวจ ยิ่งเปิดหน้าใหม่')])];
   }
   if (t === 'stamp') {
-    const got = me.lbc || {}, rowH = Math.floor((g.ph - (L ? 60 : 74)) / (g.two ? 4 : 7)) - 6, st = c => { const was = got[c[0]] || 0, on = c[3] >= c[4] || was, nw = was ? c[4] - was : 0, v = LB_GEMS[c[0]], v2 = Math.ceil(v * .3);   // a claimed stamp stays; new things → claim again for 30%
+    const got = me.lbc || {}, rowH = Math.floor((g.ph - (L ? 60 : 74)) / (g.two ? 4 : cats.length)) - 6, st = c => { const was = got[c[0]] || 0, on = c[3] >= c[4] || was, nw = was ? c[4] - was : 0, v = LB_GEMS[c[0]], v2 = Math.ceil(v * .3);   // a claimed stamp stays; new things → claim again for 30%
       const end = lbDue(c) ? `<button class="lbGo" data-m="${lbJ({ t: 'lbclaim', k: c[0] })}">รับ 💎${nw > 0 ? v2 : v}</button>` : nw > 0 ? `<em class="nw">มีใหม่ +${nw} · 💎${v2}</em>` : was ? '<em class="ok">✓ รับเพชรแล้ว</em>' : `<em><s>ครบได้ </s>💎${v}</em>`;
       return `<div class="lbSt${on ? ' on' : ''}"><span class="lbSi"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/><circle class="p" cx="50" cy="50" r="46" pathLength="100" stroke-dasharray="${lbPct(c[3], c[4])} 100"/></svg>${on ? '<img src="assets/ui/book/stampE.webp" alt="">' : ''}<i>${c[1]}</i></span><div><b>${c[2]}</b><small>${c[3]}/${c[4]}</small>${end}</div></div>`; };
-    return [title('🏅', 'ตราประทับ'), note('เก็บครบหมวด ได้ตราปั๊มกับเพชร'), g.pw > 300 ? { cells: cats.map(st), cols: 2, ch: 118, gap: 6, cls: 'lbSts' } : { cells: cats.map(st), cols: 1, ch: rowH, gap: 6, cls: 'lbSts row', st: `;--sz:${Math.min(64, rowH - 4)}px` }];   // (a narrow page: one line each: all seven on a phone, 4 + 3 in the open book)
+    return [title('🏅', 'ตราประทับ'), note('เก็บครบหมวด ได้ตราปั๊มกับเพชร'), g.pw > 300 ? { cells: cats.map(st), cols: 2, ch: 118, gap: 6, cls: 'lbSts' } : { cells: cats.map(st), cols: 1, ch: rowH, gap: 6, cls: 'lbSts row', st: `;--sz:${Math.min(64, rowH - 4)}px` }];   // (a narrow page: one line each: all of them on a phone, 4 a page in the open book)
   }
   const sh = { of: '', pet: '', car: '', ...(me.show || {}) }, n0 = cats.reduce((s, c) => s + c[3], 0), n = cats.reduce((s, c) => s + c[4], 0), done = cats.filter(c => c[3] >= c[4] || me.lbc?.[c[0]]).length, en = window.LT_LANG === 'en';
   const ti = G.ach.find(x => x.id === me.title) || (G.lux || []).find(x => x.id === me.title), since = me.created || lbNow(), P0 = Math.min(L ? 104 : 250, (g.ph - (L ? 112 : 214)) * .79), rh = Math.min(L ? 32 : 58, Math.floor((g.ph - (L ? 56 : 94)) / cats.length)), fact = (ic, a, b) => `<div><i>${ic}</i><span>${a}<b>${b}</b></span></div>`;
@@ -111,7 +113,7 @@ function lbViews() {
     if (g.two) { if (pages.length % 2) pages.push(''); for (let i = 0; i < pages.length; i += 2, num += 2) views.push({ t: k, L: pages[i], R: pages[i + 1], n: num }); }
     else for (const p of pages) views.push({ t: k, L: p, n: num++ });
   }
-  const at = s => Math.max(0, views.findIndex(v => (v.L + (v.R || '')).includes(s))); start.toy = at('data-lb="t:'); for (const k of [...Object.keys(G.fishSets), 'day']) start['s_' + k] = at(`data-fs="${k}"`);
+  const at = s => Math.max(0, views.findIndex(v => (v.L + (v.R || '')).includes(s))); start.toy = at('data-lb="t:'); start.mix = at(`data-lb="p:${lbMixIds()[0]}:`); for (const k of [...Object.keys(G.fishSets), 'day']) start['s_' + k] = at(`data-fs="${k}"`);
   return { g, views, start };
 }
 // 🔍 one thing up close: a big sticker and what the book knows about it
@@ -127,7 +129,8 @@ function lbSeeHtml(key) {
     } else F.push(at.length ? at.map(p => POOL_NAME[p]).filter(Boolean).join('<br>') : '', hr ? `🌙 ออกมาช่วง ${hr[0]}–${hr[1]}` : it.tod === 'n' ? '🌙 ออกมาตอนกลางคืน' : it.tod === 'd' ? '☀️ ออกมาตอนกลางวัน' : '');
   } else if (k === 'p') {
     const p = G.pets[id], s = petSkill(id); on = lbOwn(me.pets, id); nm = p.name; r = p.rar || 1; rt = G.fishRarity[r];
-    F.push(on ? esc(p.desc) : p.gem ? `💎 ซื้อที่ร้านสัตว์เลี้ยง ${p.gem.toLocaleString()} เพชร` : p.price ? `🐾 ซื้อที่ร้านสัตว์เลี้ยง ${money(p.price)}` : '🥚 ลุ้นได้จากไข่สัตว์เลี้ยง', on ? `💖 สนิทกัน Lv.${s.lv}` : '', `💰 รายได้จากงาน +${s.pay}%`);
+    if (p.bred) { const [, q, w] = lbMix(id) || []; F.push(on ? esc(p.desc) : `“${q}”`, on ? `💖 สนิทกัน Lv.${s.lv}` : '🥚 เดาพ่อแม่ให้ถูก สนิทเต็มทั้งคู่ แล้วพาไปหาลุงทุ่ง', w ? `👑 คนแรกของเมือง: <span data-raw>${esc(w)}</span>` : on ? '' : '👑 ยังไม่มีใครในเมืองเจอ', on ? `💰 รายได้จากงาน +${s.pay}%` : ''); }
+    else F.push(on ? esc(p.desc) : p.gem ? `💎 ซื้อที่ร้านสัตว์เลี้ยง ${p.gem.toLocaleString()} เพชร` : p.price ? `🐾 ซื้อที่ร้านสัตว์เลี้ยง ${money(p.price)}` : '🥚 ลุ้นได้จากไข่สัตว์เลี้ยง', on ? `💖 สนิทกัน Lv.${s.lv}` : '', `💰 รายได้จากงาน +${s.pay}%`);
   } else if (k === 't') {
     on = lbOwn(me.pyd, id); nm = G.items[id].name; r = id === 'py_gold' ? 5 : 1; F.push(on ? '🧸 เก็บได้แล้ว' : 'ได้จากตู้คีบที่เกมเซ็นเตอร์', `🎟️ แลกได้ด้วยตั๋ว ${G.arcade.prizes[id].toLocaleString()} ใบ`);
   } else {

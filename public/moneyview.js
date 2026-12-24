@@ -53,12 +53,12 @@ FKPOP.skOne = q => { const sk = wd?.sk, row = sk?.l.find(x => x[0] === q.id), m 
   return `<div class="skH"><i>${m.icon}</i><span><b>${esc(m.name)}</b><small>${esc(m.desc)}</small></span><strong>${price.toFixed(2)}${skPct(row[2])}</strong></div>
     <canvas class="skChart" data-chart="${q.id}" data-n="${n}"></canvas><div class="fkChips skR">${[[30, '15 นาที'], [60, '30 นาที'], [120, '1 ชม.'], [240, '2 ชม.']].map(([k, l]) => `<button class="${n === k ? 'on' : ''}" data-m="${svJ({ fn: 'fkPopSet', set: { n: k } })}">${l}</button>`).join('')}</div>
     ${hold ? `<dl class="bgD"><div><dt>ถืออยู่</dt><dd>${hold[0].toLocaleString()} ใบ ทุนใบละ ${hold[1].toFixed(2)}</dd></div><div><dt>${pl >= 0 ? 'กำไร' : 'ขาดทุน'}</dt><dd class="${pl >= 0 ? 'ok' : 'no'}">${money(Math.round(Math.abs(pl)))} (${((price / hold[1] - 1) * 100).toFixed(1)}%)</dd></div></dl>` : ''}
-    <div class="bkI"><input id="skQty" type="number" min="1" value="${v}" inputmode="numeric" data-price="${price}" aria-label="จำนวนใบ"><small>ใบ</small></div><p class="skC" id="skCost">${skCostTxt(v, price)}</p>
+    <div class="bkI"><input id="skQty" type="number" min="1" value="${esc(p.skq ?? v)}" inputmode="numeric" data-price="${price}" aria-label="จำนวนใบ"><small>ใบ</small></div><p class="skC" id="skCost">${p.skq === '' ? '&nbsp;' : skCostTxt(v, price)}</p>
     <div class="fkBt ptB">${B('ซื้อ', { fn: 'stock', st, op: 'buy', id: q.id }, 'primary', !max)}${B('ขาย', { fn: 'stock', st, op: 'sell', id: q.id }, 'bad', !hold)}</div><div class="fkBt ptB">${B(`ซื้อเต็มเงิน ${max.toLocaleString()} ใบ`, { fn: 'stock', st, op: 'buy', id: q.id, qty: max }, 'flat', !max)}${B('ขายหมด', { fn: 'stock', st, op: 'sell', id: q.id, qty: hold ? hold[0] : 0 }, 'flat', !hold)}</div>`; };
 Object.assign(FN, {
   ltRoll() { const e = $('#lottoIn'); if (!e) return; let k = 0; FX.play('click'); const go = () => { if (!e.isConnected) return; e.value = String(Math.floor(Math.random() * 1e6)).padStart(6, '0'); if (++k < 9) setTimeout(go, 45); else FX.play('ding'); }; go(); },
   bkSet(m) { const e = $('#bankAmt') || $('#aucWAmt'); if (e) { e.value = m.v; FX.play('click'); } },
-  skOpen(m) { if (panel) panel.skq = ''; FN.fkPop({ k: 'skOne', id: m.id }); },
+  skOpen(m) { if (panel) delete panel.skq; FN.fkPop({ k: 'skOne', id: m.id }); },
 });
 // ------------------------------------------------------------------ 💸 money log = the bank's pass book
 const lgSplit = t => { const m = /^(\p{Extended_Pictographic}[\u200d\ufe0f\p{Extended_Pictographic}]*)\s*(.+)$/u.exec(t || ''); return m ? [m[1], m[2]] : ['', t]; };
