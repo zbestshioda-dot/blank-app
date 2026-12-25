@@ -6,9 +6,9 @@ D = os.path.join(os.path.dirname(__file__), '..', 'docs')
 INK = '''STYLE: 32-bit era comic-book pixel art, like a late-1990s 2D arcade brawler on a 32-bit console. {who}Bold near-black ink outline (#1B0F12) around the whole silhouette, thicker outside and thinner inside, like an inked comic panel. Hard-edged cel shading with exactly 3 tones per colour (light, mid, dark) plus one small highlight. Light always comes from the upper left. A few short ink strokes for folds, fur and muscle. Big, exaggerated, easy-to-read comic expressions and strong poses. Rich saturated palette, about 32 colours. Crisp square pixels, all the same size. No blur, no soft gradients, no smooth painted texture, no 3D render, no halftone dots.'''
 CHIBI = 'Chibi proportions: head about 40% of the height, short body, big hands and feet. '
 GRID = '''LAYOUT: one square image, exactly 4 columns x 4 rows = 16 equal cells. One pose per cell, 16 poses in total. Each row is one animation, played left to right, frame 1 to frame 4, and frame 4 must lead smoothly back to frame 1 or to rest.
-CONSISTENCY: the same character in all 16 cells: same face, same colours, same clothes, same body size. Three-quarter side view facing RIGHT in every cell. The feet stand on the same invisible line in every row, near the bottom of the cell. The character fills about 60% of the cell height; every hair, tail, hand and foot stays fully inside its own cell with an empty margin all around.
+CONSISTENCY: the same character in all 16 cells: same face, same colours, same clothes, same body size. Three-quarter side view facing RIGHT in every cell. In walk and run rows the legs must be clearly different in all 4 frames, and the head stays at the same height and place. Unless a row says otherwise, the eyes stay open with the same calm face and the body never grows or shrinks between frames. An item used in a row (bowl, ball) stays in all 4 frames of that row. The feet stand on the same invisible line in every row, near the bottom of the cell. The character fills about 60% of the cell height; every hair, tail, hand and foot stays fully inside its own cell with an empty margin all around.
 BACKGROUND: one flat solid magenta #FF00FF everywhere, also between arms and legs. No magenta or hot pink on the character itself.
-DO NOT DRAW: text, letters, numbers, grid lines, frames, ground, shadows, speed lines, dust, sparks, slash effects, speech bubbles, extra characters.'''
+DO NOT DRAW: text, letters, numbers, grid lines, frames, ground, shadows, speed lines, dust, sparks, slash effects, motion lines, white scribbles, speech bubbles, extra characters.'''
 REF = 'I attached two pictures: the game banner (follow its style) and the approved design of this character (copy it exactly).'
 EMPTY = 'HANDS: always EMPTY. Do not draw any weapon, tool or item. When a pose says "grip", the fist is closed around an invisible handle; the game puts the weapon there later. Keep that fist clearly visible, never hidden behind the body.'
 
@@ -70,10 +70,10 @@ def pet(k, sp, V, tail, idle4, move4, f1, f2, f3, food, groom, love, sulk, play,
     g = k; A = f'It is a normal four-legged {sp}: it never stands like a person and never holds things in its paws.'
     add(k+'_1_idle', g, 'นั่ง กระพริบตา ส่ายหาง', V, [
      ('กระพริบตา', 'Sitting and blinking, body and tail do not move at all: eyes open, eyes half closed, eyes fully closed, eyes half open.'),
-     ('ส่ายหาง', tail), ('ยืนหายใจ', 'Standing on four legs, breathing: chest low, chest rising, chest full, chest falling; the tail is up and its tip moves a little each frame.'),
+     ('ส่ายหาง', tail), ('ยืนหายใจ', 'Standing on four legs, breathing very gently, eyes open, same size in all frames: chest low, chest rising, chest full, chest falling; the tail is up and its tip moves a little each frame.'),
      idle4], A, first=1)
     add(k+'_2_move', g, 'เดิน วิ่ง กระโดด', V, [
-     ('เดิน', 'Walk cycle on four legs: front right and back left paws forward, paws passing, front left and back right paws forward, paws passing; the head bobs and the tail sways.'),
+     ('เดิน', 'Walk cycle on four legs, big clear steps: (1) near front leg reaching far forward and near back leg far back, (2) all legs under the body with the far front paw lifted, (3) near front leg far back and near back leg reaching far forward, (4) all legs under the body with the near front paw lifted; the head bobs and the tail sways.'),
      ('วิ่ง', 'Gallop cycle: all four legs gathered under the belly, back legs push off, fully stretched in the air, front paws land.'),
      ('กระโดด', 'Jump: crouches with the rear up, springs up, top of the jump with paws tucked, lands softly with bent legs.'), move4], A)
     add(k+'_3_fight', g, 'ท่าต่อสู้', V, [f1, f2, f3,

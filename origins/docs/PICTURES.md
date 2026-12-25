@@ -37,15 +37,15 @@ CHARACTER: a small chubby orange tabby cat with white belly, white muzzle and wh
 SPRITE SHEET, 16 frames of animation:
 Row 1: Sitting and blinking, body and tail do not move at all: eyes open, eyes half closed, eyes fully closed, eyes half open.
 Row 2: Sitting, only the tail moves, slow and wide: tail curved far to the left, tail straight up, tail curved far to the right, tail straight up with a curled tip.
-Row 3: Standing on four legs, breathing: chest low, chest rising, chest full, chest falling; the tail is up and its tip moves a little each frame.
+Row 3: Standing on four legs, breathing very gently, eyes open, same size in all frames: chest low, chest rising, chest full, chest falling; the tail is up and its tip moves a little each frame.
 Row 4: Curious idle: one ear twitches, looks back over its shoulder, huge yawn showing small teeth, stretches with the front down and the rear up.
 
 It is a normal four-legged cat: it never stands like a person and never holds things in its paws.
 
 LAYOUT: one square image, exactly 4 columns x 4 rows = 16 equal cells. One pose per cell, 16 poses in total. Each row is one animation, played left to right, frame 1 to frame 4, and frame 4 must lead smoothly back to frame 1 or to rest.
-CONSISTENCY: the same character in all 16 cells: same face, same colours, same clothes, same body size. Three-quarter side view facing RIGHT in every cell. The feet stand on the same invisible line in every row, near the bottom of the cell. The character fills about 60% of the cell height; every hair, tail, hand and foot stays fully inside its own cell with an empty margin all around.
+CONSISTENCY: the same character in all 16 cells: same face, same colours, same clothes, same body size. Three-quarter side view facing RIGHT in every cell. In walk and run rows the legs must be clearly different in all 4 frames, and the head stays at the same height and place. Unless a row says otherwise, the eyes stay open with the same calm face and the body never grows or shrinks between frames. An item used in a row (bowl, ball) stays in all 4 frames of that row. The feet stand on the same invisible line in every row, near the bottom of the cell. The character fills about 60% of the cell height; every hair, tail, hand and foot stays fully inside its own cell with an empty margin all around.
 BACKGROUND: one flat solid magenta #FF00FF everywhere, also between arms and legs. No magenta or hot pink on the character itself.
-DO NOT DRAW: text, letters, numbers, grid lines, frames, ground, shadows, speed lines, dust, sparks, slash effects, speech bubbles, extra characters.
+DO NOT DRAW: text, letters, numbers, grid lines, frames, ground, shadows, speed lines, dust, sparks, slash effects, motion lines, white scribbles, speech bubbles, extra characters.
 ```
 
 ### cat_2_move.png · เดิน วิ่ง กระโดด
@@ -58,7 +58,7 @@ STYLE: 32-bit era comic-book pixel art, like a late-1990s 2D arcade brawler on a
 CHARACTER: a small chubby orange tabby cat with white belly, white muzzle and white paws, dark orange stripes, big round dark eyes, pink inner ears, a long thick striped tail with a white tip, red collar with a round golden bell.
 
 SPRITE SHEET, 16 frames of animation:
-Row 1: Walk cycle on four legs: front right and back left paws forward, paws passing, front left and back right paws forward, paws passing; the head bobs and the tail sways.
+Row 1: Walk cycle on four legs, big clear steps: (1) near front leg reaching far forward and near back leg far back, (2) all legs under the body with the far front paw lifted, (3) near front leg far back and near back leg reaching far forward, (4) all legs under the body with the near front paw lifted; the head bobs and the tail sways.
 Row 2: Gallop cycle: all four legs gathered under the belly, back legs push off, fully stretched in the air, front paws land.
 Row 3: Jump: crouches with the rear up, springs up, top of the jump with paws tucked, lands softly with bent legs.
 Row 4: Sneaking low: belly near the ground front right paw forward, freezes with wide eyes, front left paw forward, wiggles its rear ready to pounce.
@@ -66,9 +66,9 @@ Row 4: Sneaking low: belly near the ground front right paw forward, freezes with
 It is a normal four-legged cat: it never stands like a person and never holds things in its paws.
 
 LAYOUT: one square image, exactly 4 columns x 4 rows = 16 equal cells. One pose per cell, 16 poses in total. Each row is one animation, played left to right, frame 1 to frame 4, and frame 4 must lead smoothly back to frame 1 or to rest.
-CONSISTENCY: the same character in all 16 cells: same face, same colours, same clothes, same body size. Three-quarter side view facing RIGHT in every cell. The feet stand on the same invisible line in every row, near the bottom of the cell. The character fills about 60% of the cell height; every hair, tail, hand and foot stays fully inside its own cell with an empty margin all around.
+CONSISTENCY: the same character in all 16 cells: same face, same colours, same clothes, same body size. Three-quarter side view facing RIGHT in every cell. In walk and run rows the legs must be clearly different in all 4 frames, and the head stays at the same height and place. Unless a row says otherwise, the eyes stay open with the same calm face and the body never grows or shrinks between frames. An item used in a row (bowl, ball) stays in all 4 frames of that row. The feet stand on the same invisible line in every row, near the bottom of the cell. The character fills about 60% of the cell height; every hair, tail, hand and foot stays fully inside its own cell with an empty margin all around.
 BACKGROUND: one flat solid magenta #FF00FF everywhere, also between arms and legs. No magenta or hot pink on the character itself.
-DO NOT DRAW: text, letters, numbers, grid lines, frames, ground, shadows, speed lines, dust, sparks, slash effects, speech bubbles, extra characters.
+DO NOT DRAW: text, letters, numbers, grid lines, frames, ground, shadows, speed lines, dust, sparks, slash effects, motion lines, white scribbles, speech bubbles, extra characters.
 ```
 
 ### cat_3_fight.png · ท่าต่อสู้
@@ -89,9 +89,9 @@ Row 4: Hurt: flinches with eyes squeezed shut, tumbles backwards, lies on its si
 It is a normal four-legged cat: it never stands like a person and never holds things in its paws. It looks fierce but still cute. No blood.
 
 LAYOUT: one square image, exactly 4 columns x 4 rows = 16 equal cells. One pose per cell, 16 poses in total. Each row is one animation, played left to right, frame 1 to frame 4, and frame 4 must lead smoothly back to frame 1 or to rest.
-CONSISTENCY: the same character in all 16 cells: same face, same colours, same clothes, same body size. Three-quarter side view facing RIGHT in every cell. The feet stand on the same invisible line in every row, near the bottom of the cell. The character fills about 60% of the cell height; every hair, tail, hand and foot stays fully inside its own cell with an empty margin all around.
+CONSISTENCY: the same character in all 16 cells: same face, same colours, same clothes, same body size. Three-quarter side view facing RIGHT in every cell. In walk and run rows the legs must be clearly different in all 4 frames, and the head stays at the same height and place. Unless a row says otherwise, the eyes stay open with the same calm face and the body never grows or shrinks between frames. An item used in a row (bowl, ball) stays in all 4 frames of that row. The feet stand on the same invisible line in every row, near the bottom of the cell. The character fills about 60% of the cell height; every hair, tail, hand and foot stays fully inside its own cell with an empty margin all around.
 BACKGROUND: one flat solid magenta #FF00FF everywhere, also between arms and legs. No magenta or hot pink on the character itself.
-DO NOT DRAW: text, letters, numbers, grid lines, frames, ground, shadows, speed lines, dust, sparks, slash effects, speech bubbles, extra characters.
+DO NOT DRAW: text, letters, numbers, grid lines, frames, ground, shadows, speed lines, dust, sparks, slash effects, motion lines, white scribbles, speech bubbles, extra characters.
 ```
 
 ### cat_4_life.png · กิน อาบน้ำ นอน อ้อน
@@ -112,9 +112,9 @@ Row 4: Being loved: rubs its cheek forward with closed eyes, falls on its back, 
 It is a normal four-legged cat: it never stands like a person and never holds things in its paws.
 
 LAYOUT: one square image, exactly 4 columns x 4 rows = 16 equal cells. One pose per cell, 16 poses in total. Each row is one animation, played left to right, frame 1 to frame 4, and frame 4 must lead smoothly back to frame 1 or to rest.
-CONSISTENCY: the same character in all 16 cells: same face, same colours, same clothes, same body size. Three-quarter side view facing RIGHT in every cell. The feet stand on the same invisible line in every row, near the bottom of the cell. The character fills about 60% of the cell height; every hair, tail, hand and foot stays fully inside its own cell with an empty margin all around.
+CONSISTENCY: the same character in all 16 cells: same face, same colours, same clothes, same body size. Three-quarter side view facing RIGHT in every cell. In walk and run rows the legs must be clearly different in all 4 frames, and the head stays at the same height and place. Unless a row says otherwise, the eyes stay open with the same calm face and the body never grows or shrinks between frames. An item used in a row (bowl, ball) stays in all 4 frames of that row. The feet stand on the same invisible line in every row, near the bottom of the cell. The character fills about 60% of the cell height; every hair, tail, hand and foot stays fully inside its own cell with an empty margin all around.
 BACKGROUND: one flat solid magenta #FF00FF everywhere, also between arms and legs. No magenta or hot pink on the character itself.
-DO NOT DRAW: text, letters, numbers, grid lines, frames, ground, shadows, speed lines, dust, sparks, slash effects, speech bubbles, extra characters.
+DO NOT DRAW: text, letters, numbers, grid lines, frames, ground, shadows, speed lines, dust, sparks, slash effects, motion lines, white scribbles, speech bubbles, extra characters.
 ```
 
 ### cat_5_mood.png · อารมณ์และเล่น
@@ -135,9 +135,9 @@ Row 4: Playing with a small red ball: taps it, chases it, jumps on it, rolls on 
 It is a normal four-legged cat: it never stands like a person and never holds things in its paws. The coin and the ball are the only items allowed.
 
 LAYOUT: one square image, exactly 4 columns x 4 rows = 16 equal cells. One pose per cell, 16 poses in total. Each row is one animation, played left to right, frame 1 to frame 4, and frame 4 must lead smoothly back to frame 1 or to rest.
-CONSISTENCY: the same character in all 16 cells: same face, same colours, same clothes, same body size. Three-quarter side view facing RIGHT in every cell. The feet stand on the same invisible line in every row, near the bottom of the cell. The character fills about 60% of the cell height; every hair, tail, hand and foot stays fully inside its own cell with an empty margin all around.
+CONSISTENCY: the same character in all 16 cells: same face, same colours, same clothes, same body size. Three-quarter side view facing RIGHT in every cell. In walk and run rows the legs must be clearly different in all 4 frames, and the head stays at the same height and place. Unless a row says otherwise, the eyes stay open with the same calm face and the body never grows or shrinks between frames. An item used in a row (bowl, ball) stays in all 4 frames of that row. The feet stand on the same invisible line in every row, near the bottom of the cell. The character fills about 60% of the cell height; every hair, tail, hand and foot stays fully inside its own cell with an empty margin all around.
 BACKGROUND: one flat solid magenta #FF00FF everywhere, also between arms and legs. No magenta or hot pink on the character itself.
-DO NOT DRAW: text, letters, numbers, grid lines, frames, ground, shadows, speed lines, dust, sparks, slash effects, speech bubbles, extra characters.
+DO NOT DRAW: text, letters, numbers, grid lines, frames, ground, shadows, speed lines, dust, sparks, slash effects, motion lines, white scribbles, speech bubbles, extra characters.
 ```
 
 ### cat_6_baby.png · ตอนแรกเกิด
@@ -158,9 +158,9 @@ Row 4: Asleep in a tiny ball: breathing in, round and full, breathing out, a tin
 It is a normal four-legged cat: it never stands like a person and never holds things in its paws. BABY VERSION: a newborn cat, half the usual body length, an extra big head, tiny legs, fluffy fur, the bell is almost as big as its chin.
 
 LAYOUT: one square image, exactly 4 columns x 4 rows = 16 equal cells. One pose per cell, 16 poses in total. Each row is one animation, played left to right, frame 1 to frame 4, and frame 4 must lead smoothly back to frame 1 or to rest.
-CONSISTENCY: the same character in all 16 cells: same face, same colours, same clothes, same body size. Three-quarter side view facing RIGHT in every cell. The feet stand on the same invisible line in every row, near the bottom of the cell. The character fills about 60% of the cell height; every hair, tail, hand and foot stays fully inside its own cell with an empty margin all around.
+CONSISTENCY: the same character in all 16 cells: same face, same colours, same clothes, same body size. Three-quarter side view facing RIGHT in every cell. In walk and run rows the legs must be clearly different in all 4 frames, and the head stays at the same height and place. Unless a row says otherwise, the eyes stay open with the same calm face and the body never grows or shrinks between frames. An item used in a row (bowl, ball) stays in all 4 frames of that row. The feet stand on the same invisible line in every row, near the bottom of the cell. The character fills about 60% of the cell height; every hair, tail, hand and foot stays fully inside its own cell with an empty margin all around.
 BACKGROUND: one flat solid magenta #FF00FF everywhere, also between arms and legs. No magenta or hot pink on the character itself.
-DO NOT DRAW: text, letters, numbers, grid lines, frames, ground, shadows, speed lines, dust, sparks, slash effects, speech bubbles, extra characters.
+DO NOT DRAW: text, letters, numbers, grid lines, frames, ground, shadows, speed lines, dust, sparks, slash effects, motion lines, white scribbles, speech bubbles, extra characters.
 ```
 
 **ลายอื่น** (เปลี่ยนบรรทัด CHARACTER)
@@ -197,15 +197,15 @@ CHARACTER: a small sturdy red-brown Thai Ridgeback puppy with a darker ridge of 
 SPRITE SHEET, 16 frames of animation:
 Row 1: Sitting and blinking, body and tail do not move at all: eyes open, eyes half closed, eyes fully closed, eyes half open.
 Row 2: Sitting, only the tail and tongue move, fast and happy: tail far to the left, tail in the middle with the tongue out, tail far to the right, tail in the middle with the mouth closed.
-Row 3: Standing on four legs, breathing: chest low, chest rising, chest full, chest falling; the tail is up and its tip moves a little each frame.
+Row 3: Standing on four legs, breathing very gently, eyes open, same size in all frames: chest low, chest rising, chest full, chest falling; the tail is up and its tip moves a little each frame.
 Row 4: Curious idle: tilts its head to one side, tilts it to the other side, scratches its ear with a back leg, shakes its whole body.
 
 It is a normal four-legged dog: it never stands like a person and never holds things in its paws.
 
 LAYOUT: one square image, exactly 4 columns x 4 rows = 16 equal cells. One pose per cell, 16 poses in total. Each row is one animation, played left to right, frame 1 to frame 4, and frame 4 must lead smoothly back to frame 1 or to rest.
-CONSISTENCY: the same character in all 16 cells: same face, same colours, same clothes, same body size. Three-quarter side view facing RIGHT in every cell. The feet stand on the same invisible line in every row, near the bottom of the cell. The character fills about 60% of the cell height; every hair, tail, hand and foot stays fully inside its own cell with an empty margin all around.
+CONSISTENCY: the same character in all 16 cells: same face, same colours, same clothes, same body size. Three-quarter side view facing RIGHT in every cell. In walk and run rows the legs must be clearly different in all 4 frames, and the head stays at the same height and place. Unless a row says otherwise, the eyes stay open with the same calm face and the body never grows or shrinks between frames. An item used in a row (bowl, ball) stays in all 4 frames of that row. The feet stand on the same invisible line in every row, near the bottom of the cell. The character fills about 60% of the cell height; every hair, tail, hand and foot stays fully inside its own cell with an empty margin all around.
 BACKGROUND: one flat solid magenta #FF00FF everywhere, also between arms and legs. No magenta or hot pink on the character itself.
-DO NOT DRAW: text, letters, numbers, grid lines, frames, ground, shadows, speed lines, dust, sparks, slash effects, speech bubbles, extra characters.
+DO NOT DRAW: text, letters, numbers, grid lines, frames, ground, shadows, speed lines, dust, sparks, slash effects, motion lines, white scribbles, speech bubbles, extra characters.
 ```
 
 ### dog_2_move.png · เดิน วิ่ง กระโดด
@@ -218,7 +218,7 @@ STYLE: 32-bit era comic-book pixel art, like a late-1990s 2D arcade brawler on a
 CHARACTER: a small sturdy red-brown Thai Ridgeback puppy with a darker ridge of fur along its back, black muzzle, pointed upright ears, big round dark eyes, a curved sickle tail, blue collar with a round golden bell.
 
 SPRITE SHEET, 16 frames of animation:
-Row 1: Walk cycle on four legs: front right and back left paws forward, paws passing, front left and back right paws forward, paws passing; the head bobs and the tail sways.
+Row 1: Walk cycle on four legs, big clear steps: (1) near front leg reaching far forward and near back leg far back, (2) all legs under the body with the far front paw lifted, (3) near front leg far back and near back leg reaching far forward, (4) all legs under the body with the near front paw lifted; the head bobs and the tail sways.
 Row 2: Gallop cycle: all four legs gathered under the belly, back legs push off, fully stretched in the air, front paws land.
 Row 3: Jump: crouches with the rear up, springs up, top of the jump with paws tucked, lands softly with bent legs.
 Row 4: Sniffing a trail: nose to the ground front right paw forward, nose to the ground front left paw forward, lifts its head with ears up, points forward with one front paw raised and the tail stiff.
@@ -226,9 +226,9 @@ Row 4: Sniffing a trail: nose to the ground front right paw forward, nose to the
 It is a normal four-legged dog: it never stands like a person and never holds things in its paws.
 
 LAYOUT: one square image, exactly 4 columns x 4 rows = 16 equal cells. One pose per cell, 16 poses in total. Each row is one animation, played left to right, frame 1 to frame 4, and frame 4 must lead smoothly back to frame 1 or to rest.
-CONSISTENCY: the same character in all 16 cells: same face, same colours, same clothes, same body size. Three-quarter side view facing RIGHT in every cell. The feet stand on the same invisible line in every row, near the bottom of the cell. The character fills about 60% of the cell height; every hair, tail, hand and foot stays fully inside its own cell with an empty margin all around.
+CONSISTENCY: the same character in all 16 cells: same face, same colours, same clothes, same body size. Three-quarter side view facing RIGHT in every cell. In walk and run rows the legs must be clearly different in all 4 frames, and the head stays at the same height and place. Unless a row says otherwise, the eyes stay open with the same calm face and the body never grows or shrinks between frames. An item used in a row (bowl, ball) stays in all 4 frames of that row. The feet stand on the same invisible line in every row, near the bottom of the cell. The character fills about 60% of the cell height; every hair, tail, hand and foot stays fully inside its own cell with an empty margin all around.
 BACKGROUND: one flat solid magenta #FF00FF everywhere, also between arms and legs. No magenta or hot pink on the character itself.
-DO NOT DRAW: text, letters, numbers, grid lines, frames, ground, shadows, speed lines, dust, sparks, slash effects, speech bubbles, extra characters.
+DO NOT DRAW: text, letters, numbers, grid lines, frames, ground, shadows, speed lines, dust, sparks, slash effects, motion lines, white scribbles, speech bubbles, extra characters.
 ```
 
 ### dog_3_fight.png · ท่าต่อสู้
@@ -249,9 +249,9 @@ Row 4: Hurt: flinches with eyes squeezed shut, tumbles backwards, lies on its si
 It is a normal four-legged dog: it never stands like a person and never holds things in its paws. It looks fierce but still cute. No blood.
 
 LAYOUT: one square image, exactly 4 columns x 4 rows = 16 equal cells. One pose per cell, 16 poses in total. Each row is one animation, played left to right, frame 1 to frame 4, and frame 4 must lead smoothly back to frame 1 or to rest.
-CONSISTENCY: the same character in all 16 cells: same face, same colours, same clothes, same body size. Three-quarter side view facing RIGHT in every cell. The feet stand on the same invisible line in every row, near the bottom of the cell. The character fills about 60% of the cell height; every hair, tail, hand and foot stays fully inside its own cell with an empty margin all around.
+CONSISTENCY: the same character in all 16 cells: same face, same colours, same clothes, same body size. Three-quarter side view facing RIGHT in every cell. In walk and run rows the legs must be clearly different in all 4 frames, and the head stays at the same height and place. Unless a row says otherwise, the eyes stay open with the same calm face and the body never grows or shrinks between frames. An item used in a row (bowl, ball) stays in all 4 frames of that row. The feet stand on the same invisible line in every row, near the bottom of the cell. The character fills about 60% of the cell height; every hair, tail, hand and foot stays fully inside its own cell with an empty margin all around.
 BACKGROUND: one flat solid magenta #FF00FF everywhere, also between arms and legs. No magenta or hot pink on the character itself.
-DO NOT DRAW: text, letters, numbers, grid lines, frames, ground, shadows, speed lines, dust, sparks, slash effects, speech bubbles, extra characters.
+DO NOT DRAW: text, letters, numbers, grid lines, frames, ground, shadows, speed lines, dust, sparks, slash effects, motion lines, white scribbles, speech bubbles, extra characters.
 ```
 
 ### dog_4_life.png · กิน อาบน้ำ นอน อ้อน
@@ -272,9 +272,9 @@ Row 4: Being loved: leans forward with closed eyes and ears back, falls on its b
 It is a normal four-legged dog: it never stands like a person and never holds things in its paws.
 
 LAYOUT: one square image, exactly 4 columns x 4 rows = 16 equal cells. One pose per cell, 16 poses in total. Each row is one animation, played left to right, frame 1 to frame 4, and frame 4 must lead smoothly back to frame 1 or to rest.
-CONSISTENCY: the same character in all 16 cells: same face, same colours, same clothes, same body size. Three-quarter side view facing RIGHT in every cell. The feet stand on the same invisible line in every row, near the bottom of the cell. The character fills about 60% of the cell height; every hair, tail, hand and foot stays fully inside its own cell with an empty margin all around.
+CONSISTENCY: the same character in all 16 cells: same face, same colours, same clothes, same body size. Three-quarter side view facing RIGHT in every cell. In walk and run rows the legs must be clearly different in all 4 frames, and the head stays at the same height and place. Unless a row says otherwise, the eyes stay open with the same calm face and the body never grows or shrinks between frames. An item used in a row (bowl, ball) stays in all 4 frames of that row. The feet stand on the same invisible line in every row, near the bottom of the cell. The character fills about 60% of the cell height; every hair, tail, hand and foot stays fully inside its own cell with an empty margin all around.
 BACKGROUND: one flat solid magenta #FF00FF everywhere, also between arms and legs. No magenta or hot pink on the character itself.
-DO NOT DRAW: text, letters, numbers, grid lines, frames, ground, shadows, speed lines, dust, sparks, slash effects, speech bubbles, extra characters.
+DO NOT DRAW: text, letters, numbers, grid lines, frames, ground, shadows, speed lines, dust, sparks, slash effects, motion lines, white scribbles, speech bubbles, extra characters.
 ```
 
 ### dog_5_mood.png · อารมณ์และเล่น
@@ -295,9 +295,9 @@ Row 4: Playing with a small red ball: play bow with the rear up, chases it, catc
 It is a normal four-legged dog: it never stands like a person and never holds things in its paws. The coin and the ball are the only items allowed.
 
 LAYOUT: one square image, exactly 4 columns x 4 rows = 16 equal cells. One pose per cell, 16 poses in total. Each row is one animation, played left to right, frame 1 to frame 4, and frame 4 must lead smoothly back to frame 1 or to rest.
-CONSISTENCY: the same character in all 16 cells: same face, same colours, same clothes, same body size. Three-quarter side view facing RIGHT in every cell. The feet stand on the same invisible line in every row, near the bottom of the cell. The character fills about 60% of the cell height; every hair, tail, hand and foot stays fully inside its own cell with an empty margin all around.
+CONSISTENCY: the same character in all 16 cells: same face, same colours, same clothes, same body size. Three-quarter side view facing RIGHT in every cell. In walk and run rows the legs must be clearly different in all 4 frames, and the head stays at the same height and place. Unless a row says otherwise, the eyes stay open with the same calm face and the body never grows or shrinks between frames. An item used in a row (bowl, ball) stays in all 4 frames of that row. The feet stand on the same invisible line in every row, near the bottom of the cell. The character fills about 60% of the cell height; every hair, tail, hand and foot stays fully inside its own cell with an empty margin all around.
 BACKGROUND: one flat solid magenta #FF00FF everywhere, also between arms and legs. No magenta or hot pink on the character itself.
-DO NOT DRAW: text, letters, numbers, grid lines, frames, ground, shadows, speed lines, dust, sparks, slash effects, speech bubbles, extra characters.
+DO NOT DRAW: text, letters, numbers, grid lines, frames, ground, shadows, speed lines, dust, sparks, slash effects, motion lines, white scribbles, speech bubbles, extra characters.
 ```
 
 ### dog_6_baby.png · ตอนแรกเกิด
@@ -318,9 +318,9 @@ Row 4: Asleep on its back with paws in the air: breathing in, belly round and fu
 It is a normal four-legged dog: it never stands like a person and never holds things in its paws. BABY VERSION: a newborn dog, half the usual body length, an extra big head, tiny legs, fluffy fur, the bell is almost as big as its chin.
 
 LAYOUT: one square image, exactly 4 columns x 4 rows = 16 equal cells. One pose per cell, 16 poses in total. Each row is one animation, played left to right, frame 1 to frame 4, and frame 4 must lead smoothly back to frame 1 or to rest.
-CONSISTENCY: the same character in all 16 cells: same face, same colours, same clothes, same body size. Three-quarter side view facing RIGHT in every cell. The feet stand on the same invisible line in every row, near the bottom of the cell. The character fills about 60% of the cell height; every hair, tail, hand and foot stays fully inside its own cell with an empty margin all around.
+CONSISTENCY: the same character in all 16 cells: same face, same colours, same clothes, same body size. Three-quarter side view facing RIGHT in every cell. In walk and run rows the legs must be clearly different in all 4 frames, and the head stays at the same height and place. Unless a row says otherwise, the eyes stay open with the same calm face and the body never grows or shrinks between frames. An item used in a row (bowl, ball) stays in all 4 frames of that row. The feet stand on the same invisible line in every row, near the bottom of the cell. The character fills about 60% of the cell height; every hair, tail, hand and foot stays fully inside its own cell with an empty margin all around.
 BACKGROUND: one flat solid magenta #FF00FF everywhere, also between arms and legs. No magenta or hot pink on the character itself.
-DO NOT DRAW: text, letters, numbers, grid lines, frames, ground, shadows, speed lines, dust, sparks, slash effects, speech bubbles, extra characters.
+DO NOT DRAW: text, letters, numbers, grid lines, frames, ground, shadows, speed lines, dust, sparks, slash effects, motion lines, white scribbles, speech bubbles, extra characters.
 ```
 
 **ลายอื่น** (เปลี่ยนบรรทัด CHARACTER)
@@ -363,9 +363,9 @@ Row 4: Bored idle: looks over the shoulder, scratches the head, big yawn with cl
 HANDS: always EMPTY. Do not draw any weapon, tool or item. When a pose says "grip", the fist is closed around an invisible handle; the game puts the weapon there later. Keep that fist clearly visible, never hidden behind the body.
 
 LAYOUT: one square image, exactly 4 columns x 4 rows = 16 equal cells. One pose per cell, 16 poses in total. Each row is one animation, played left to right, frame 1 to frame 4, and frame 4 must lead smoothly back to frame 1 or to rest.
-CONSISTENCY: the same character in all 16 cells: same face, same colours, same clothes, same body size. Three-quarter side view facing RIGHT in every cell. The feet stand on the same invisible line in every row, near the bottom of the cell. The character fills about 60% of the cell height; every hair, tail, hand and foot stays fully inside its own cell with an empty margin all around.
+CONSISTENCY: the same character in all 16 cells: same face, same colours, same clothes, same body size. Three-quarter side view facing RIGHT in every cell. In walk and run rows the legs must be clearly different in all 4 frames, and the head stays at the same height and place. Unless a row says otherwise, the eyes stay open with the same calm face and the body never grows or shrinks between frames. An item used in a row (bowl, ball) stays in all 4 frames of that row. The feet stand on the same invisible line in every row, near the bottom of the cell. The character fills about 60% of the cell height; every hair, tail, hand and foot stays fully inside its own cell with an empty margin all around.
 BACKGROUND: one flat solid magenta #FF00FF everywhere, also between arms and legs. No magenta or hot pink on the character itself.
-DO NOT DRAW: text, letters, numbers, grid lines, frames, ground, shadows, speed lines, dust, sparks, slash effects, speech bubbles, extra characters.
+DO NOT DRAW: text, letters, numbers, grid lines, frames, ground, shadows, speed lines, dust, sparks, slash effects, motion lines, white scribbles, speech bubbles, extra characters.
 ```
 
 ### hero_2_run.png · วิ่งและหลบ
@@ -386,9 +386,9 @@ Row 4: Skid and stop: heels dig in leaning back, slides low with one hand down, 
 HANDS: always EMPTY. Do not draw any weapon, tool or item. When a pose says "grip", the fist is closed around an invisible handle; the game puts the weapon there later. Keep that fist clearly visible, never hidden behind the body.
 
 LAYOUT: one square image, exactly 4 columns x 4 rows = 16 equal cells. One pose per cell, 16 poses in total. Each row is one animation, played left to right, frame 1 to frame 4, and frame 4 must lead smoothly back to frame 1 or to rest.
-CONSISTENCY: the same character in all 16 cells: same face, same colours, same clothes, same body size. Three-quarter side view facing RIGHT in every cell. The feet stand on the same invisible line in every row, near the bottom of the cell. The character fills about 60% of the cell height; every hair, tail, hand and foot stays fully inside its own cell with an empty margin all around.
+CONSISTENCY: the same character in all 16 cells: same face, same colours, same clothes, same body size. Three-quarter side view facing RIGHT in every cell. In walk and run rows the legs must be clearly different in all 4 frames, and the head stays at the same height and place. Unless a row says otherwise, the eyes stay open with the same calm face and the body never grows or shrinks between frames. An item used in a row (bowl, ball) stays in all 4 frames of that row. The feet stand on the same invisible line in every row, near the bottom of the cell. The character fills about 60% of the cell height; every hair, tail, hand and foot stays fully inside its own cell with an empty margin all around.
 BACKGROUND: one flat solid magenta #FF00FF everywhere, also between arms and legs. No magenta or hot pink on the character itself.
-DO NOT DRAW: text, letters, numbers, grid lines, frames, ground, shadows, speed lines, dust, sparks, slash effects, speech bubbles, extra characters.
+DO NOT DRAW: text, letters, numbers, grid lines, frames, ground, shadows, speed lines, dust, sparks, slash effects, motion lines, white scribbles, speech bubbles, extra characters.
 ```
 
 ### hero_3_combo.png · ตีดาบ 3 จังหวะ
@@ -409,9 +409,9 @@ Row 4: Fight stance and parry, right fist grips in front of the chest: ready sta
 HANDS: always EMPTY. Do not draw any weapon, tool or item. When a pose says "grip", the fist is closed around an invisible handle; the game puts the weapon there later. Keep that fist clearly visible, never hidden behind the body.
 
 LAYOUT: one square image, exactly 4 columns x 4 rows = 16 equal cells. One pose per cell, 16 poses in total. Each row is one animation, played left to right, frame 1 to frame 4, and frame 4 must lead smoothly back to frame 1 or to rest.
-CONSISTENCY: the same character in all 16 cells: same face, same colours, same clothes, same body size. Three-quarter side view facing RIGHT in every cell. The feet stand on the same invisible line in every row, near the bottom of the cell. The character fills about 60% of the cell height; every hair, tail, hand and foot stays fully inside its own cell with an empty margin all around.
+CONSISTENCY: the same character in all 16 cells: same face, same colours, same clothes, same body size. Three-quarter side view facing RIGHT in every cell. In walk and run rows the legs must be clearly different in all 4 frames, and the head stays at the same height and place. Unless a row says otherwise, the eyes stay open with the same calm face and the body never grows or shrinks between frames. An item used in a row (bowl, ball) stays in all 4 frames of that row. The feet stand on the same invisible line in every row, near the bottom of the cell. The character fills about 60% of the cell height; every hair, tail, hand and foot stays fully inside its own cell with an empty margin all around.
 BACKGROUND: one flat solid magenta #FF00FF everywhere, also between arms and legs. No magenta or hot pink on the character itself.
-DO NOT DRAW: text, letters, numbers, grid lines, frames, ground, shadows, speed lines, dust, sparks, slash effects, speech bubbles, extra characters.
+DO NOT DRAW: text, letters, numbers, grid lines, frames, ground, shadows, speed lines, dust, sparks, slash effects, motion lines, white scribbles, speech bubbles, extra characters.
 ```
 
 ### hero_4_skill.png · ท่าพิเศษและดีใจ
@@ -432,9 +432,9 @@ Row 4: Victory: small jump, fist punched to the sky at the top of the jump with 
 HANDS: always EMPTY. Do not draw any weapon, tool or item. When a pose says "grip", the fist is closed around an invisible handle; the game puts the weapon there later. Keep that fist clearly visible, never hidden behind the body.
 
 LAYOUT: one square image, exactly 4 columns x 4 rows = 16 equal cells. One pose per cell, 16 poses in total. Each row is one animation, played left to right, frame 1 to frame 4, and frame 4 must lead smoothly back to frame 1 or to rest.
-CONSISTENCY: the same character in all 16 cells: same face, same colours, same clothes, same body size. Three-quarter side view facing RIGHT in every cell. The feet stand on the same invisible line in every row, near the bottom of the cell. The character fills about 60% of the cell height; every hair, tail, hand and foot stays fully inside its own cell with an empty margin all around.
+CONSISTENCY: the same character in all 16 cells: same face, same colours, same clothes, same body size. Three-quarter side view facing RIGHT in every cell. In walk and run rows the legs must be clearly different in all 4 frames, and the head stays at the same height and place. Unless a row says otherwise, the eyes stay open with the same calm face and the body never grows or shrinks between frames. An item used in a row (bowl, ball) stays in all 4 frames of that row. The feet stand on the same invisible line in every row, near the bottom of the cell. The character fills about 60% of the cell height; every hair, tail, hand and foot stays fully inside its own cell with an empty margin all around.
 BACKGROUND: one flat solid magenta #FF00FF everywhere, also between arms and legs. No magenta or hot pink on the character itself.
-DO NOT DRAW: text, letters, numbers, grid lines, frames, ground, shadows, speed lines, dust, sparks, slash effects, speech bubbles, extra characters.
+DO NOT DRAW: text, letters, numbers, grid lines, frames, ground, shadows, speed lines, dust, sparks, slash effects, motion lines, white scribbles, speech bubbles, extra characters.
 ```
 
 ### hero_5_hurt.png · โดนตีและล้ม
@@ -455,9 +455,9 @@ Row 4: Out of strength: falls to the knees, falls forward, lies face down, lies 
 HANDS: always EMPTY. Do not draw any weapon, tool or item. When a pose says "grip", the fist is closed around an invisible handle; the game puts the weapon there later. Keep that fist clearly visible, never hidden behind the body.
 
 LAYOUT: one square image, exactly 4 columns x 4 rows = 16 equal cells. One pose per cell, 16 poses in total. Each row is one animation, played left to right, frame 1 to frame 4, and frame 4 must lead smoothly back to frame 1 or to rest.
-CONSISTENCY: the same character in all 16 cells: same face, same colours, same clothes, same body size. Three-quarter side view facing RIGHT in every cell. The feet stand on the same invisible line in every row, near the bottom of the cell. The character fills about 60% of the cell height; every hair, tail, hand and foot stays fully inside its own cell with an empty margin all around.
+CONSISTENCY: the same character in all 16 cells: same face, same colours, same clothes, same body size. Three-quarter side view facing RIGHT in every cell. In walk and run rows the legs must be clearly different in all 4 frames, and the head stays at the same height and place. Unless a row says otherwise, the eyes stay open with the same calm face and the body never grows or shrinks between frames. An item used in a row (bowl, ball) stays in all 4 frames of that row. The feet stand on the same invisible line in every row, near the bottom of the cell. The character fills about 60% of the cell height; every hair, tail, hand and foot stays fully inside its own cell with an empty margin all around.
 BACKGROUND: one flat solid magenta #FF00FF everywhere, also between arms and legs. No magenta or hot pink on the character itself.
-DO NOT DRAW: text, letters, numbers, grid lines, frames, ground, shadows, speed lines, dust, sparks, slash effects, speech bubbles, extra characters.
+DO NOT DRAW: text, letters, numbers, grid lines, frames, ground, shadows, speed lines, dust, sparks, slash effects, motion lines, white scribbles, speech bubbles, extra characters.
 ```
 
 ### hero_6_eat.png · เก็บ กิน ทำกับข้าว
@@ -478,9 +478,9 @@ Row 4: Cooking, seen as standing at a stove that is not drawn, both fists grip: 
 HANDS: always EMPTY. Do not draw any weapon, tool or item. When a pose says "grip", the fist is closed around an invisible handle; the game puts the weapon there later. Keep that fist clearly visible, never hidden behind the body.
 
 LAYOUT: one square image, exactly 4 columns x 4 rows = 16 equal cells. One pose per cell, 16 poses in total. Each row is one animation, played left to right, frame 1 to frame 4, and frame 4 must lead smoothly back to frame 1 or to rest.
-CONSISTENCY: the same character in all 16 cells: same face, same colours, same clothes, same body size. Three-quarter side view facing RIGHT in every cell. The feet stand on the same invisible line in every row, near the bottom of the cell. The character fills about 60% of the cell height; every hair, tail, hand and foot stays fully inside its own cell with an empty margin all around.
+CONSISTENCY: the same character in all 16 cells: same face, same colours, same clothes, same body size. Three-quarter side view facing RIGHT in every cell. In walk and run rows the legs must be clearly different in all 4 frames, and the head stays at the same height and place. Unless a row says otherwise, the eyes stay open with the same calm face and the body never grows or shrinks between frames. An item used in a row (bowl, ball) stays in all 4 frames of that row. The feet stand on the same invisible line in every row, near the bottom of the cell. The character fills about 60% of the cell height; every hair, tail, hand and foot stays fully inside its own cell with an empty margin all around.
 BACKGROUND: one flat solid magenta #FF00FF everywhere, also between arms and legs. No magenta or hot pink on the character itself.
-DO NOT DRAW: text, letters, numbers, grid lines, frames, ground, shadows, speed lines, dust, sparks, slash effects, speech bubbles, extra characters.
+DO NOT DRAW: text, letters, numbers, grid lines, frames, ground, shadows, speed lines, dust, sparks, slash effects, motion lines, white scribbles, speech bubbles, extra characters.
 ```
 
 ### hero_7_work.png · ทำสวนและสร้างบ้าน
@@ -501,9 +501,9 @@ Row 4: Hammering, right fist grips: fist raised by the ear, swinging down, fist 
 HANDS: always EMPTY. Do not draw any weapon, tool or item. When a pose says "grip", the fist is closed around an invisible handle; the game puts the weapon there later. Keep that fist clearly visible, never hidden behind the body.
 
 LAYOUT: one square image, exactly 4 columns x 4 rows = 16 equal cells. One pose per cell, 16 poses in total. Each row is one animation, played left to right, frame 1 to frame 4, and frame 4 must lead smoothly back to frame 1 or to rest.
-CONSISTENCY: the same character in all 16 cells: same face, same colours, same clothes, same body size. Three-quarter side view facing RIGHT in every cell. The feet stand on the same invisible line in every row, near the bottom of the cell. The character fills about 60% of the cell height; every hair, tail, hand and foot stays fully inside its own cell with an empty margin all around.
+CONSISTENCY: the same character in all 16 cells: same face, same colours, same clothes, same body size. Three-quarter side view facing RIGHT in every cell. In walk and run rows the legs must be clearly different in all 4 frames, and the head stays at the same height and place. Unless a row says otherwise, the eyes stay open with the same calm face and the body never grows or shrinks between frames. An item used in a row (bowl, ball) stays in all 4 frames of that row. The feet stand on the same invisible line in every row, near the bottom of the cell. The character fills about 60% of the cell height; every hair, tail, hand and foot stays fully inside its own cell with an empty margin all around.
 BACKGROUND: one flat solid magenta #FF00FF everywhere, also between arms and legs. No magenta or hot pink on the character itself.
-DO NOT DRAW: text, letters, numbers, grid lines, frames, ground, shadows, speed lines, dust, sparks, slash effects, speech bubbles, extra characters.
+DO NOT DRAW: text, letters, numbers, grid lines, frames, ground, shadows, speed lines, dust, sparks, slash effects, motion lines, white scribbles, speech bubbles, extra characters.
 ```
 
 ### hero_8_life.png · นั่ง นอน ทักทาย
@@ -524,9 +524,9 @@ Row 4: Petting a small animal that is not drawn: crouches, reaches a hand out lo
 HANDS: always EMPTY. Do not draw any weapon, tool or item. When a pose says "grip", the fist is closed around an invisible handle; the game puts the weapon there later. Keep that fist clearly visible, never hidden behind the body.
 
 LAYOUT: one square image, exactly 4 columns x 4 rows = 16 equal cells. One pose per cell, 16 poses in total. Each row is one animation, played left to right, frame 1 to frame 4, and frame 4 must lead smoothly back to frame 1 or to rest.
-CONSISTENCY: the same character in all 16 cells: same face, same colours, same clothes, same body size. Three-quarter side view facing RIGHT in every cell. The feet stand on the same invisible line in every row, near the bottom of the cell. The character fills about 60% of the cell height; every hair, tail, hand and foot stays fully inside its own cell with an empty margin all around.
+CONSISTENCY: the same character in all 16 cells: same face, same colours, same clothes, same body size. Three-quarter side view facing RIGHT in every cell. In walk and run rows the legs must be clearly different in all 4 frames, and the head stays at the same height and place. Unless a row says otherwise, the eyes stay open with the same calm face and the body never grows or shrinks between frames. An item used in a row (bowl, ball) stays in all 4 frames of that row. The feet stand on the same invisible line in every row, near the bottom of the cell. The character fills about 60% of the cell height; every hair, tail, hand and foot stays fully inside its own cell with an empty margin all around.
 BACKGROUND: one flat solid magenta #FF00FF everywhere, also between arms and legs. No magenta or hot pink on the character itself.
-DO NOT DRAW: text, letters, numbers, grid lines, frames, ground, shadows, speed lines, dust, sparks, slash effects, speech bubbles, extra characters.
+DO NOT DRAW: text, letters, numbers, grid lines, frames, ground, shadows, speed lines, dust, sparks, slash effects, motion lines, white scribbles, speech bubbles, extra characters.
 ```
 
 **ลายอื่น** (เปลี่ยนบรรทัด CHARACTER)
@@ -553,9 +553,9 @@ Row 4: Hit with a squashed face, thrown backwards with the hat flying off, sits 
 It is a funny grumpy comic villain, not scary, no blood. 
 
 LAYOUT: one square image, exactly 4 columns x 4 rows = 16 equal cells. One pose per cell, 16 poses in total. Each row is one animation, played left to right, frame 1 to frame 4, and frame 4 must lead smoothly back to frame 1 or to rest.
-CONSISTENCY: the same character in all 16 cells: same face, same colours, same clothes, same body size. Three-quarter side view facing RIGHT in every cell. The feet stand on the same invisible line in every row, near the bottom of the cell. The character fills about 60% of the cell height; every hair, tail, hand and foot stays fully inside its own cell with an empty margin all around.
+CONSISTENCY: the same character in all 16 cells: same face, same colours, same clothes, same body size. Three-quarter side view facing RIGHT in every cell. In walk and run rows the legs must be clearly different in all 4 frames, and the head stays at the same height and place. Unless a row says otherwise, the eyes stay open with the same calm face and the body never grows or shrinks between frames. An item used in a row (bowl, ball) stays in all 4 frames of that row. The feet stand on the same invisible line in every row, near the bottom of the cell. The character fills about 60% of the cell height; every hair, tail, hand and foot stays fully inside its own cell with an empty margin all around.
 BACKGROUND: one flat solid magenta #FF00FF everywhere, also between arms and legs. No magenta or hot pink on the character itself.
-DO NOT DRAW: text, letters, numbers, grid lines, frames, ground, shadows, speed lines, dust, sparks, slash effects, speech bubbles, extra characters.
+DO NOT DRAW: text, letters, numbers, grid lines, frames, ground, shadows, speed lines, dust, sparks, slash effects, motion lines, white scribbles, speech bubbles, extra characters.
 ```
 
 ### mon_crab.png · ปูโกรธ
@@ -576,9 +576,9 @@ Row 4: Hit with its eyes popping out, flips up into the air, spins on its shell 
 It is a funny grumpy comic villain, not scary, no blood. 
 
 LAYOUT: one square image, exactly 4 columns x 4 rows = 16 equal cells. One pose per cell, 16 poses in total. Each row is one animation, played left to right, frame 1 to frame 4, and frame 4 must lead smoothly back to frame 1 or to rest.
-CONSISTENCY: the same character in all 16 cells: same face, same colours, same clothes, same body size. Three-quarter side view facing RIGHT in every cell. The feet stand on the same invisible line in every row, near the bottom of the cell. The character fills about 60% of the cell height; every hair, tail, hand and foot stays fully inside its own cell with an empty margin all around.
+CONSISTENCY: the same character in all 16 cells: same face, same colours, same clothes, same body size. Three-quarter side view facing RIGHT in every cell. In walk and run rows the legs must be clearly different in all 4 frames, and the head stays at the same height and place. Unless a row says otherwise, the eyes stay open with the same calm face and the body never grows or shrinks between frames. An item used in a row (bowl, ball) stays in all 4 frames of that row. The feet stand on the same invisible line in every row, near the bottom of the cell. The character fills about 60% of the cell height; every hair, tail, hand and foot stays fully inside its own cell with an empty margin all around.
 BACKGROUND: one flat solid magenta #FF00FF everywhere, also between arms and legs. No magenta or hot pink on the character itself.
-DO NOT DRAW: text, letters, numbers, grid lines, frames, ground, shadows, speed lines, dust, sparks, slash effects, speech bubbles, extra characters.
+DO NOT DRAW: text, letters, numbers, grid lines, frames, ground, shadows, speed lines, dust, sparks, slash effects, motion lines, white scribbles, speech bubbles, extra characters.
 ```
 
 ### mon_scarecrow.png · หุ่นไล่กาผีสิง
@@ -599,9 +599,9 @@ Row 4: Hit with straw bursting from its chest, bent backwards with the hat flyin
 It is a funny grumpy comic villain, not scary, no blood. 
 
 LAYOUT: one square image, exactly 4 columns x 4 rows = 16 equal cells. One pose per cell, 16 poses in total. Each row is one animation, played left to right, frame 1 to frame 4, and frame 4 must lead smoothly back to frame 1 or to rest.
-CONSISTENCY: the same character in all 16 cells: same face, same colours, same clothes, same body size. Three-quarter side view facing RIGHT in every cell. The feet stand on the same invisible line in every row, near the bottom of the cell. The character fills about 60% of the cell height; every hair, tail, hand and foot stays fully inside its own cell with an empty margin all around.
+CONSISTENCY: the same character in all 16 cells: same face, same colours, same clothes, same body size. Three-quarter side view facing RIGHT in every cell. In walk and run rows the legs must be clearly different in all 4 frames, and the head stays at the same height and place. Unless a row says otherwise, the eyes stay open with the same calm face and the body never grows or shrinks between frames. An item used in a row (bowl, ball) stays in all 4 frames of that row. The feet stand on the same invisible line in every row, near the bottom of the cell. The character fills about 60% of the cell height; every hair, tail, hand and foot stays fully inside its own cell with an empty margin all around.
 BACKGROUND: one flat solid magenta #FF00FF everywhere, also between arms and legs. No magenta or hot pink on the character itself.
-DO NOT DRAW: text, letters, numbers, grid lines, frames, ground, shadows, speed lines, dust, sparks, slash effects, speech bubbles, extra characters.
+DO NOT DRAW: text, letters, numbers, grid lines, frames, ground, shadows, speed lines, dust, sparks, slash effects, motion lines, white scribbles, speech bubbles, extra characters.
 ```
 
 ## บอสพญาหนู
@@ -639,9 +639,9 @@ Row 4: Entrance roar: breathes in with the belly growing, throws his arms wide, 
 Comic boss: proud, greedy and funny, not scary, no blood. In this sheet the body may fill 75% of the cell height.
 
 LAYOUT: one square image, exactly 4 columns x 4 rows = 16 equal cells. One pose per cell, 16 poses in total. Each row is one animation, played left to right, frame 1 to frame 4, and frame 4 must lead smoothly back to frame 1 or to rest.
-CONSISTENCY: the same character in all 16 cells: same face, same colours, same clothes, same body size. Three-quarter side view facing RIGHT in every cell. The feet stand on the same invisible line in every row, near the bottom of the cell. The character fills about 60% of the cell height; every hair, tail, hand and foot stays fully inside its own cell with an empty margin all around.
+CONSISTENCY: the same character in all 16 cells: same face, same colours, same clothes, same body size. Three-quarter side view facing RIGHT in every cell. In walk and run rows the legs must be clearly different in all 4 frames, and the head stays at the same height and place. Unless a row says otherwise, the eyes stay open with the same calm face and the body never grows or shrinks between frames. An item used in a row (bowl, ball) stays in all 4 frames of that row. The feet stand on the same invisible line in every row, near the bottom of the cell. The character fills about 60% of the cell height; every hair, tail, hand and foot stays fully inside its own cell with an empty margin all around.
 BACKGROUND: one flat solid magenta #FF00FF everywhere, also between arms and legs. No magenta or hot pink on the character itself.
-DO NOT DRAW: text, letters, numbers, grid lines, frames, ground, shadows, speed lines, dust, sparks, slash effects, speech bubbles, extra characters.
+DO NOT DRAW: text, letters, numbers, grid lines, frames, ground, shadows, speed lines, dust, sparks, slash effects, motion lines, white scribbles, speech bubbles, extra characters.
 ```
 
 ### boss_2_attack.png · ท่าโจมตี
@@ -662,9 +662,9 @@ Row 4: Calls his gang: puts two fingers in his mouth, whistles with puffed cheek
 Comic boss: proud, greedy and funny, not scary, no blood. In this sheet the body may fill 75% of the cell height.
 
 LAYOUT: one square image, exactly 4 columns x 4 rows = 16 equal cells. One pose per cell, 16 poses in total. Each row is one animation, played left to right, frame 1 to frame 4, and frame 4 must lead smoothly back to frame 1 or to rest.
-CONSISTENCY: the same character in all 16 cells: same face, same colours, same clothes, same body size. Three-quarter side view facing RIGHT in every cell. The feet stand on the same invisible line in every row, near the bottom of the cell. The character fills about 60% of the cell height; every hair, tail, hand and foot stays fully inside its own cell with an empty margin all around.
+CONSISTENCY: the same character in all 16 cells: same face, same colours, same clothes, same body size. Three-quarter side view facing RIGHT in every cell. In walk and run rows the legs must be clearly different in all 4 frames, and the head stays at the same height and place. Unless a row says otherwise, the eyes stay open with the same calm face and the body never grows or shrinks between frames. An item used in a row (bowl, ball) stays in all 4 frames of that row. The feet stand on the same invisible line in every row, near the bottom of the cell. The character fills about 60% of the cell height; every hair, tail, hand and foot stays fully inside its own cell with an empty margin all around.
 BACKGROUND: one flat solid magenta #FF00FF everywhere, also between arms and legs. No magenta or hot pink on the character itself.
-DO NOT DRAW: text, letters, numbers, grid lines, frames, ground, shadows, speed lines, dust, sparks, slash effects, speech bubbles, extra characters.
+DO NOT DRAW: text, letters, numbers, grid lines, frames, ground, shadows, speed lines, dust, sparks, slash effects, motion lines, white scribbles, speech bubbles, extra characters.
 ```
 
 ### boss_3_end.png · โดนตี โมโห ยอมแพ้
@@ -685,9 +685,9 @@ Row 4: Defeat: falls on his bottom with the crown over his eyes, cries with big 
 Comic boss: proud, greedy and funny, not scary, no blood. In this sheet the body may fill 75% of the cell height.
 
 LAYOUT: one square image, exactly 4 columns x 4 rows = 16 equal cells. One pose per cell, 16 poses in total. Each row is one animation, played left to right, frame 1 to frame 4, and frame 4 must lead smoothly back to frame 1 or to rest.
-CONSISTENCY: the same character in all 16 cells: same face, same colours, same clothes, same body size. Three-quarter side view facing RIGHT in every cell. The feet stand on the same invisible line in every row, near the bottom of the cell. The character fills about 60% of the cell height; every hair, tail, hand and foot stays fully inside its own cell with an empty margin all around.
+CONSISTENCY: the same character in all 16 cells: same face, same colours, same clothes, same body size. Three-quarter side view facing RIGHT in every cell. In walk and run rows the legs must be clearly different in all 4 frames, and the head stays at the same height and place. Unless a row says otherwise, the eyes stay open with the same calm face and the body never grows or shrinks between frames. An item used in a row (bowl, ball) stays in all 4 frames of that row. The feet stand on the same invisible line in every row, near the bottom of the cell. The character fills about 60% of the cell height; every hair, tail, hand and foot stays fully inside its own cell with an empty margin all around.
 BACKGROUND: one flat solid magenta #FF00FF everywhere, also between arms and legs. No magenta or hot pink on the character itself.
-DO NOT DRAW: text, letters, numbers, grid lines, frames, ground, shadows, speed lines, dust, sparks, slash effects, speech bubbles, extra characters.
+DO NOT DRAW: text, letters, numbers, grid lines, frames, ground, shadows, speed lines, dust, sparks, slash effects, motion lines, white scribbles, speech bubbles, extra characters.
 ```
 
 ## ของและเอฟเฟกต์

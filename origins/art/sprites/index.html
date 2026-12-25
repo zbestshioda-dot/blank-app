@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><title>ลองเล่นแมวส้ม</title>
+<meta name="claude:search" content="A small playable preview of the orange cat companion from the side-scrolling game LifeTown Origins, in Thai. Walk and run the pixel-art cat across a pale rice field with arrow buttons or keys, and tap any of its 20 animations such as pouncing, eating, sulking and sleeping. A character animation viewer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mitr:wght@500;600&family=Sarabun:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff3d6,#24130c);--ink:light-dark(#2a1218,#fdf0dc);--key:light-dark(#fff,#432418);--line:light-dark(#2a1218,#8a5a3c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Sarabun,sans-serif;overflow-x:clip}
+canvas{display:block;width:100%;height:min(42vh,420px);background:#dcefef;position:sticky;top:0;z-index:1}
+main{max-width:980px;margin:auto;padding:14px 16px 32px}
+h1{font:600 26px/1.2 Mitr,sans-serif;margin:0;flex:1 1 160px}
+.r{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:500 16px Mitr,sans-serif;color:var(--ink);background:var(--key);border:2px solid var(--line);border-radius:10px;min-height:46px;padding:0 14px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button:active,button[aria-pressed=true]{background:#e2571b;color:#fff;border-color:#2a1218}
+.go{min-width:84px;min-height:58px;font-size:24px;touch-action:none}
+h2{font:500 17px Mitr,sans-serif;margin:18px 0 8px}
+:focus-visible{outline:3px solid #1f8fe0;outline-offset:2px}
+</style></head><body>
+<canvas id="c" aria-label="แมวส้มในทุ่งนา"></canvas>
+<main><div class="r"><h1 id="now">กำลังโหลดแมว</h1><button class="go" data-go="-1" aria-label="เดินซ้าย">◀</button><button class="go" data-go="1" aria-label="เดินขวา">▶</button><button id="zoom" aria-pressed="false">ขนาดจริงในเกม</button></div>
+<div id="list"></div></main>
+<script>{
+const $=i=>document.getElementById(i),c=$('c'),g=c.getContext('2d');
+const G={'อยู่เฉยๆ':{blink:'กระพริบตา',tail:'ส่ายหาง',stand:'ยืน',bored:'หาว บิดตัว'},'เคลื่อนที่':{walk:'เดิน',run:'วิ่ง',jump:'กระโดด',sneak:'ย่อง'},'ต่อสู้':{angry:'พองขนขู่',pounce:'พุ่งข่วน',claw:'ตบรัว',hurt:'โดนตี'},'ใช้ชีวิต':{eat:'กินปลา',wash:'ล้างหน้า',sleep:'หลับ',love:'อ้อน'},'อารมณ์':{carry:'คาบเหรียญ',sulk:'งอน',hungry:'หิว',ball:'เล่นบอล'}};
+const T=Object.assign({},...Object.values(G)),MOVE={walk:52,run:150,sneak:22,carry:46,pounce:170,jump:90};
+$('list').innerHTML=Object.entries(G).map(([h,o])=>`<h2>${h}</h2><div class="r">${Object.entries(o).map(([k,t])=>`<button data-a="${k}" aria-pressed="false">${t}</button>`).join('')}</div>`).join('');
+let M,cat=new Image,bg=new Image,a='blink',t0=0,x=150,dir=1,go=0,held=0,idle=0,big=1,last=0,W=0;
+const play=(k,now)=>{a=k;t0=now;$('now').textContent=T[k];document.querySelectorAll('[data-a]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a===k))};
+const hold=d=>{if(d&&d!==go)held=performance.now();go=d;if(!d&&(a==='walk'||a==='run'))play('stand',performance.now());idle=performance.now()};
+document.querySelectorAll('[data-go]').forEach(b=>{b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);hold(+b.dataset.go)};b.onpointerup=b.onpointercancel=()=>hold(0);b.oncontextmenu=e=>e.preventDefault()});
+addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d&&!e.repeat){e.preventDefault();hold(d)}});
+addEventListener('keyup',e=>{if(/^Arrow(Left|Right)$/.test(e.key))hold(0)});addEventListener('blur',()=>hold(0));
+$('list').onclick=e=>{const k=e.target.dataset.a;if(k){idle=performance.now()+6000;play(k,performance.now())}};
+$('zoom').onclick=()=>{big=!big;$('zoom').setAttribute('aria-pressed',!big)};
+function frame(now){
+  requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;
+  const r=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*r)||c.height!==Math.round(h*r)){c.width=Math.round(w*r);c.height=Math.round(h*r)}
+  if(go){dir=go;const k=now-held>700?'run':'walk';if(a!==k)play(k,now)}
+  const m=M.anim[a],n=Math.floor((now-t0)/m.ms);
+  if(m.once&&n>=m.seq.length)return play('stand',now);
+  if(!go&&now-idle>5000){idle=now;play(['tail','blink','bored','wash','blink','tail'][Math.random()*6|0],now)}
+  const s=h/390*(big?.72:.284),half=98*s;W=w;
+  if(MOVE[a]&&!((a==='pounce'||a==='jump')&&(n<1||n>3))){x+=dir*MOVE[a]*dt*s*3.2;if(x<half||x>w-half){x=Math.max(half,Math.min(w-half,x));if(!go)dir=-dir}}
+  x=Math.max(half,Math.min(w-half,x));
+  g.setTransform(r,0,0,r,0,0);g.imageSmoothingEnabled=false;const bw=h*bg.width/bg.height;for(let i=0;i*bw<w;i++)g.drawImage(bg,i*bw,0,bw+1,h);
+  const y=h*.835,f=m.seq[n%m.seq.length],Z=M.size;g.fillStyle='rgba(50,25,5,.28)';g.beginPath();g.ellipse(x,y-2*s,56*s,8*s,0,0,7);g.fill();
+  g.save();g.translate(x,y);g.scale(dir*s,s);g.imageSmoothingEnabled=s*r<1;g.imageSmoothingQuality='high';g.drawImage(cat,f*Z,m.row*Z,Z,Z,-Z/2,-M.foot,Z,Z);g.restore();
+}
+const ok=i=>new Promise((a,b)=>{i.onload=a;i.onerror=b});
+(async()=>{try{const p=[ok(cat),ok(bg)];cat.src='cat.webp';bg.src='field.webp';M=await(await fetch('cat.json')).json();await Promise.all(p);x=c.clientWidth*.35;idle=performance.now();play('blink',idle);requestAnimationFrame(frame)}catch{$('now').textContent='โหลดรูปไม่ได้ ลองเปิดใหม่อีกครั้ง'}})();
+}</script></body></html>
