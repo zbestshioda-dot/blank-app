@@ -53,7 +53,7 @@ function tgXf(p, px, py) {
 }
 // the tool itself + the fists closed over it. Facing up it is drawn before the body (it is on the far side), else after
 function tgDraw(p, px, py, H) {
-  const T = p._tp, im = T && ftOk(T.im); if (!im) return; const c = H / CH_REF * NW_K, [ax, ay] = CH_ATLAS.feet, q = T.ps, sm = ctx.imageSmoothingEnabled, wob = T.t === 'can' && T.v !== 'side' && T.id.endsWith('act1') ? Math.sin(performance.now() / 45) * .05 : 0;
+  const T = p._tp, im = T && ftOk(T.im); if (!im) return; const c = H / CH_REF * NW_K * bigK(p.of), [ax, ay] = CH_ATLAS.feet, q = T.ps, sm = ctx.imageSmoothingEnabled, wob = T.t === 'can' && T.v !== 'side' && T.id.endsWith('act1') ? Math.sin(performance.now() / 45) * .05 : 0;
   ctx.save(); tgXf(p, px, py); ctx.translate(px, py); ctx.scale(T.left ? c : -c, c); ctx.translate(-ax, -ay);
   ctx.save(); ctx.translate(q.a[0], q.a[1]); ctx.rotate(q.r + wob); ctx.scale(T.flip ? -T.k : T.k, T.k); ctx.imageSmoothingEnabled = false; ctx.drawImage(im, -q.g[0], -q.g[1]); ctx.restore();
   const F = p._tb?.fists; if (F && F.width) { ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(F, 0, 0); }

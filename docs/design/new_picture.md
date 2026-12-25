@@ -11,7 +11,7 @@
 3. `tools/build_newchar.py`: เพิ่ม `<id>` ใน `ART` และ `FLAG` (ชุดธรรมดา = ไม่ต้องใส่ · หมวก `H` · ฮู้ด `O` · **ตัวละครที่มีหน้าและผมของตัวเอง = `M`**)
 4. `tools/compose_newchar.py`: เสื้อผ้าหรือปากสีแดงแล้วเป็นรู = เพิ่มใน `RED` · ตัวละครแบบ `M` ที่ต้องไม่เปลี่ยนสีผิวตามผู้เล่น = `SKIN_AT['<id>'] = [[]] * 6`
 5. รัน `python3 tools/build_newchar.py <id> f<id>` แล้ว `python3 tools/cut_book.py`
-6. ลงทะเบียน: `OUTFITS` ใน `server/data.js` · `OUTFIT_SHEET` ใน `public/pchar.js` · ตัวละครแบบ `M` เพิ่มใน `HAIR_NONE` ของ `public/vehicles.js` · ขยับ `CH_V` ใน `public/game.js`
+6. ลงทะเบียน: `OUTFITS` ใน `server/data.js` · `OUTFIT_SHEET` ใน `public/pchar.js` · ตัวละครแบบ `M` เพิ่มใน `HAIR_NONE` และ `BIG_K` (1.2 = สูงเท่าคนอื่นที่มีผม) ของ `public/vehicles.js` · ขยับ `CH_V` ใน `public/game.js`
 7. **ท่านั่ง ท่าพัก ท่านอน ไม่ต้องวาดเพิ่ม** เกมสร้างจากภาพยืนเอง (`public/sitpose.js`) แต่ตัวละครแบบ `M` ต้องบอกว่าตาอยู่ตรงไหน จะได้หลับตาตอนนอน: เพิ่ม `<id>:down0` และ `<id>:left0` ใน `OWN_SHUT` ของ `public/pchar.js` และชื่อใน `ownShut` (ใส่แว่นดำหรือหน้ากากปิดตา = เพิ่มใน `NO_EYES` ของ `tools/ownshut.test.js` แทน)
 8. **ดูภาพครบทุกท่าก่อนบอกว่าเสร็จ** (เรียก 2 ครั้ง ครั้งแรกโหลดภาพ ได้ PNG data URL):
    - `__lt.sit(['<id>'], 3)` = นั่งม้านั่ง 3 ทิศ, นั่งพื้น, นั่งพักหลับตา 2 ทิศ, นอน

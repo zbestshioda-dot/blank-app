@@ -12,4 +12,5 @@ assert.ok(/const SAVE_KEYS = \[[^\]]*'yg'/.test(s)); assert.ok(m.indexOf('YGIFT.
 assert.ok(/yg: a\.yg/.test(s), 'starting over does not send a second letter');
 assert.ok(/mlAll\(\).*mlPk/.test(fs.readFileSync(__dirname + '/../public/mailview.js', 'utf8')));
 assert.ok(/isAdmin\(a\)\) for .*o\.adm \|\| YGIFT\.PICKS\.includes\(id\)/.test(s), 'admins get all three at login (user, 25 Dec)');
+{ const K = JSON.parse(/BIG_K = (\{[^}]*\})/.exec(fs.readFileSync(__dirname + '/../public/vehicles.js', 'utf8'))[1].replace(/(\w+):/g, '"$1":')); for (const k of Y.PICKS) assert.ok(K[k] >= 1.15, k + ' as tall as everyone else (user, 25 Dec)'); }
 console.log('yeargift ok');

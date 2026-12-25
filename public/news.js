@@ -2,6 +2,7 @@
 // 🆕 the update list (split out of game.js, 12 Dec). Newest entry on top: new `v` id + date + one line per change, biggest first;
 // the pop-up shows the top 3 lines once per player (check: node tools/news.test.js). Loaded before game.js, which uses NEWS.
 const NEWS = [
+  { v: '2026-12-25tall', d: '25 ธ.ค.', items: ['📏 พี่เอ็มเอนิว อาจารย์แดง เจ๊หงส์ ตัวสูงเท่าคนอื่นในเมืองแล้ว'] },
   { v: '2026-12-25gift', d: '25 ธ.ค.', items: ['🎁 ของขวัญสิ้นปีมาแล้วในกล่องจดหมาย เลือกแปลงร่างได้ฟรี 1 ตัว พี่เอ็มเอนิว อาจารย์แดง หรือ เจ๊หงส์ รับได้ถึงเที่ยงคืน 31 ธันวาคม'] },
   { v: '2026-12-25arrow', d: '25 ธ.ค.', items: ['🏹 แก้ลูกศรนำทางค้างหลังลาออกจากออฟฟิศทั้งที่ยังถือเอกสารอยู่'] },
   { v: '2026-12-25play', d: '25 ธ.ค.', items: ['🎮 ภารกิจทุกอาชีพน่าเล่นขึ้น เลือกงานได้จาก 3 ใบ และมีเกมใหม่ระหว่างทาง เช่น ซิ่งส่งอาหาร ต่อราคา แยกพัสดุ ทอดปลา ส่องไฟฉาย',

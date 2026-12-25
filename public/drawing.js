@@ -574,7 +574,7 @@ function drawHeld(p, px, py, H, dir, view) {
   if (FTOOL.has(p.id) && performance.now() - FTOOL.get(p.id)[1] < 1100) return;
   const e = heldPic(id), s = dir === 'left' ? -1 : 1, bob = Math.sin(performance.now() / 380 + (+p.id || 0)) * TS * .015;
   const hh = p.hh && CH_ATLAS?.nwS, sz = hh ? TS * 1.25 : TS * .42;   // 🙌 on the head: bigger, sitting on top of the head (new body, arms raised)
-  const x = hh ? px : px + (view === 'side' ? s * TS * .36 : view === 'back' ? -TS * .28 : TS * .3), y = hh ? py - H * .9 + bob : py - H * .19 + bob;
+  const x = hh ? px : px + (view === 'side' ? s * TS * .36 : view === 'back' ? -TS * .28 : TS * .3), y = hh ? py - H * .9 * bigK(p.of) + bob : py - H * .19 + bob;
   ctx.save(); if (view === 'back' && !hh) ctx.globalAlpha = .85;
   if (id.startsWith('sd_') && !hh && FTOOL_IMG.naturalWidth) ctx.drawImage(FTOOL_IMG, 128, 0, 64, 64, x - sz * .6, y - sz * 1.15, sz * 1.25, sz * 1.25);   // 🌱 the seed bag
   else if (e.im) { if (e.im.naturalWidth) { const k = sz / Math.max(e.im.naturalWidth, e.im.naturalHeight); ctx.drawImage(e.im, x - e.im.naturalWidth * k / 2, y - e.im.naturalHeight * k, e.im.naturalWidth * k, e.im.naturalHeight * k); } }
