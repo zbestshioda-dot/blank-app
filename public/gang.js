@@ -119,6 +119,7 @@ function renderPanel(p) {
         <textarea id="fbTxt" readonly style="width:100%;height:320px;font-size:14px;line-height:1.5;padding:8px;box-sizing:border-box;border-radius:8px">${esc(txt)}</textarea>
         <div style="margin-top:8px">${B('📋 คัดลอกข้อความ', { fn: 'fbCopy', n }, 'primary big')}</div>`;
     }
+    case 'hospital': return hospitalHtml(p);   // 🏥 hospitalview.js
     case 'icu': {
       const wait = Math.max(0, Math.ceil(((me.icuNext || 0) - Date.now() - clockOff) / 1000));
       if (!job('doctor')) return `<h2>🚨 ICU · ห้องฉุกเฉิน</h2><div class="sub">เฉพาะแพทย์เท่านั้น · หมอรับเคสฉุกเฉินที่นี่ แล้วลงมือรักษาจริงในห้อง</div>`;
@@ -345,7 +346,7 @@ function renderPanel(p) {
         ${me.career === 'teacher' ? teachBox(st) : ''}
         <div class="list">${course('hs')}${course('degree')}${course('polAcad')}${once('policeExam', 'ตอบ 3 ข้อ ต้องถูกทุกข้อ', l => B(`📝 สอบ ${money(l.price)}`, { t: 'act', st, a: 'ptest' }, 'good', !!lock(l)))}${once('medicine', 'ได้ทันที ไม่ต้องนั่งเรียน', l => B(money(l.price), { t: 'act', st, a: 'learn', lic: 'medicine' }, 'good', !!lock(l) || me.money < l.price))}</div>`;
     }
-    case 'furnshop': case 'plantshop': case 'petshop': case 'fashion': case 'barber': case 'dealer': case 'cstore': case 'pshop': case 'sweets': case 'tshop': case 'bakery': case 'restaurant': case 'toolshop': case 'balloon': case 'hospital': return svPanel(p);   // 🛍️ shopview.js
+    case 'furnshop': case 'plantshop': case 'petshop': case 'fashion': case 'barber': case 'dealer': case 'cstore': case 'pshop': case 'sweets': case 'tshop': case 'bakery': case 'restaurant': case 'toolshop': case 'balloon': return svPanel(p);   // 🛍️ shopview.js
     case 'pets': return petsPanel(p);
     case 'bag': return bagPanel(p);
     case 'career': return jobPanel(p);   // 💼 jobview.js

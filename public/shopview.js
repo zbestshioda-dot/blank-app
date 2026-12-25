@@ -177,16 +177,7 @@ const SV_SHOP = {
     return { key: 'gt', nm: 'ร้านอุปกรณ์', info: `${hoursTxt('toolshop')} · อุปกรณ์ขั้นสูงขึ้น = ค่าจ้างต่องานมากขึ้น`, cats: [['up', '⬆️', 'อัปเกรด'], ['buy', '🧰', 'ซื้ออุปกรณ์']], html: { up: gearHtml(p.st, 'tool') },
       list: c => c === 'up' ? [] : ks.map(k => SV_MK.g(p.st, k)).sort((a, b) => (a.own || 0) - (b.own || 0) || !!b.mine - !!a.mine || a.lc - b.lc) };
   },
-  hospital(p) {
-    const dz = me.dz || [], cost = dz.length ? 1500 + 500 * (dz.length - 1) : 800, n = (wd?.beds || []).filter(Boolean).length, hp = Math.floor(me.health), top = me.hCap || 100;
-    return { key: 'care', nm: 'โรงพยาบาล', who: 'staff_doctor', hi: dz.length ? 'อาการแบบนี้หมอรักษาได้ค่ะ ไม่ต้องกังวลนะคะ' : 'เจ็บตรงไหน บอกหมอได้เลยนะคะ', info: 'เปิด 24 ชั่วโมง · ซื้อยาให้ตรงกับอาการ แล้วกดใช้ในกระเป๋า 🎒 ถูกกว่าให้พยาบาลรักษา', cats: [['care', '🩹', 'รักษา'], ['meds', '💊', 'ซื้อยา'], ['jobs', '🩺', 'งานแพทย์']],
-      list: c => c === 'meds' ? Object.keys(G.items).filter(id => G.items[id].pharmacy).map(id => SV_MK.i(p.st, id, p)).sort((a, b) => !!b.cure - !!a.cure || a.lc - b.lc) : [],
-      html: { care: `<div class="svCo big">❤️ สุขภาพ ${hp}/${top}<u style="--p:${Math.round(100 * hp / top)}%"></u></div>
-          ${dz.map(d => `<div class="svRow hot"><i>${G.diseases[d].icon}</i><span><b>${G.diseases[d].name}</b>${G.diseases[d].sym.join(' · ')}<br>${G.diseases[d].self}</span></div>`).join('') || '<div class="svRow"><i>😊</i><span><b>ตอนนี้ไม่ได้ป่วย</b>รักษาแล้วได้สุขภาพ +40</span></div>'}
-          <button class="svB wide" data-sure="1" data-m="${svJ({ t: 'act', st: p.st, a: 'heal' })}">💉 ให้พยาบาลรักษาทันที ${money(cost)}</button>
-          <div class="svRow"><i>🛏️</i><span><b>ถูกกว่า: นอนที่เตียงคนไข้</b>รอหมอรักษา ประมาณ ${money(300)} · ตอนนี้มีคนไข้ ${n} เตียง</span></div>`,
-        jobs: job('doctor') ? `<div class="svRow hot"><i>🚨</i><span><b>รับเคสฉุกเฉินที่ ICU</b>มุมขวาล่างของโรงพยาบาล ได้ค่ารักษาทุกเคส</span><button class="svB" data-m="${svJ({ fn: 'guide', key: 'icu' })}">ไป ICU</button></div><div class="svRow"><i>🛏️</i><span><b>ตรวจคนไข้ที่เตียง</b>เดินไปที่เตียงที่มีคนไข้ แล้ววินิจฉัยจากอาการ</span></div>` : staffHint('doctor') } };
-  },
+  hospital: p => ({ nm: 'โรงพยาบาล', who: 'staff_doctor', hi: 'เจ็บตรงไหน บอกหมอได้เลยนะคะ', info: 'เปิด 24 ชั่วโมง', list: () => Object.keys(G.items).filter(id => G.items[id].pharmacy).map(id => SV_MK.i(p.st, id, p)) }),   // (its window = hospitalview.js; this row keeps the closer look of a medicine)
   rods(p) {
     return { nm: 'ร้านเบ็ดน้าเล็ก', info: 'วิธีตก: ยืนริมน้ำที่ไหนก็ได้ แล้วกดปุ่มใหญ่เหวี่ยงเบ็ด · ทุ่นไหวเบาๆ คือปลาแตะเหยื่อ รอก่อน · ทุ่นจมเมื่อไหร่ กดตวัด · กดค้างให้กรอบเขียวไปขวา ปล่อยให้ไปซ้าย ให้ปลาอยู่ในกรอบเขียวจนหลอดด้านล่างเต็ม · ทะเลกับน้ำจืดมีปลาคนละชนิด', list: () => G.rodOrder.map(k => SV_MK.r(p.st, k)),
       top: `<div class="svCo">🎣 ตกปลา Lv.${me.fishLv}/${G.fishing.maxLv} · ${(me.outfits || []).includes('fisher') ? 'ได้ชุดนักตกปลาแล้ว ✔' : 'เต็มแล้วได้ชุดนักตกปลา'}<u style="--p:${Math.round(100 * me.fishLv / G.fishing.maxLv)}%"></u></div>` };
