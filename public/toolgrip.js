@@ -33,11 +33,11 @@ function tgLimb(g, src, S, E, H, only) {   // the sleeve and hand of the side pi
   if (!only) { seg(S, E, 89, 97.5, 1); seg(E, H, 96.5, 101.5, -2); }
   g.save(); g.translate(H[0], H[1]); g.rotate(Math.atan2(H[1] - E[1], H[0] - E[0]) - Math.PI / 2); g.drawImage(src, 61, 100, 8, 6.5, -4, -3.5, 8, 7); g.restore();
 }
-// the hair below the cut: what is gone when the same frame is drawn bald; เจ๊หงส์ has hers painted in, so by its colour. null = short hair
+// the hair below the cut: what is gone when the same frame is drawn bald; เจ๊หงส์ and อาจารย์แดง have theirs painted in, so by its colour. null = short hair
 function tgLong(p, fr, view, step, cut) {
-  const { w, h } = CH_ATLAS, H = 24, own = p.of === 'jhong', bald = own ? null : tgFrame({ ...p, lk: { ...(p.lk || {}), hs: 'bald' } }, view, step, 0); if (!own && (!bald || bald === fr)) return null;
+  const { w, h } = CH_ATLAS, H = 24, own = p.of === 'jhong' || p.of === 'ajdang', grey = p.of === 'ajdang', bald = own ? null : tgFrame({ ...p, lk: { ...(p.lk || {}), hs: 'bald' } }, view, step, 0); if (!own && (!bald || bald === fr)) return null;
   const px = im => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0); return [c, g, g.getImageData(0, cut, w, H)]; }, [c, g, I] = px(fr), d = I.data, q = own ? null : px(bald)[2].data; let n = 0;
-  for (let i = 0; i < d.length; i += 4) { const y = i / 4 / w | 0, x = i / 4 % w, on = d[i + 3] > 60 && (own ? d[i] - d[i + 1] > 13 && d[i] - d[i + 2] > 5 && d[i] < 140 && y < 20 && (y < 10 || x < 48 || x > 78) : Math.abs(d[i] - q[i]) + Math.abs(d[i + 1] - q[i + 1]) + Math.abs(d[i + 2] - q[i + 2]) + Math.abs(d[i + 3] - q[i + 3]) > 40); if (on) n++; else d[i + 3] = 0; }
+  for (let i = 0; i < d.length; i += 4) { const y = i / 4 / w | 0, x = i / 4 % w, on = d[i + 3] > 60 && (grey ? y < 8 && d[i] > 75 && d[i + 2] >= d[i] - 12 && Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]) < 40 : own ? d[i] - d[i + 1] > 13 && d[i] - d[i + 2] > 5 && d[i] < 140 && y < 20 && (y < 10 || x < 48 || x > 78) : Math.abs(d[i] - q[i]) + Math.abs(d[i + 1] - q[i + 1]) + Math.abs(d[i + 2] - q[i + 2]) + Math.abs(d[i + 3] - q[i + 3]) > 40); if (on) n++; else d[i + 3] = 0; }
   if (n < 12) return null; g.clearRect(0, 0, w, h); g.putImageData(I, 0, cut); return c;
 }
 function tgBody(p, fr, view, step) {

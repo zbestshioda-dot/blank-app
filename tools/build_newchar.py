@@ -112,7 +112,7 @@ FEET_X = 63; CHIN, HALF = 88, {'reaper': 27, 'ajdang': 28}   # the row of the ch
 def below(c, art, rows):   # long hair under the chin: it grows with the head
   r, g, b = [c[..., i].astype(int) for i in range(3)]; mx, mn = np.maximum(np.maximum(r, g), b), np.minimum(np.minimum(r, g), b); op = c[..., 3] > 100
   if art == 'jhong': m = op & (r - g >= 14) & (r - b >= 6) & (mx < 140); m[CHIN + 9:, 48:79] = False   # (not her skirt)
-  elif art == 'ajdang': m = op & (mx - mn < 34) & (mx > 95)
+  elif art == 'ajdang': m = op & (mx - mn < 40) & (mx > 75) & (b >= r - 12); m[CHIN + 8:] = False   # (his hair stops at the shoulders; the white trousers and the guitar's plate are lower)
   else: return np.zeros(op.shape, bool)
   m[:CHIN - 2] = False; m[CHIN + rows:] = False; return m
 def big_only(m, n, near=None):   # without loose bits under n pixels (near: only what touches it)
@@ -132,12 +132,12 @@ def big_head(oim, ofg, i, v, st, fl, art, walk):
   try: q = frame(oim, ofg, i, v, st, fl); fp = face_bits(q)
   finally: S = s0
   d = round((k - 1) * (FEET[1] - CHIN)); q = np.concatenate([np.zeros((d,) + q.shape[1:], q.dtype), q[:HH - d]]); A, Q = a[:, :W], q[:, :W]
-  wa, wq = walk[:2] if walk else (None, None); ha, hq = head_of(A, 1, art, wa), head_of(Q, k, art, wq); own = (ha, hq, A.copy(), q) if walk is None else walk
-  if walk is not None and art == 'jhong' and v == 'back': q = walk[3]; Q = q[:, :W]; hq = wq.copy()   # her long hair hangs down in front of the raised arms' shoulders too
+  wa, wq = walk[:2] if walk else (None, None); ha, hq = head_of(A, 1, art, wa), head_of(Q, k, art, wq); own = (ha, hq, A.copy(), q, fp, d) if walk is None else walk
+  if walk is not None and art != 'reaper' and v != 'side': q, fp, d = walk[3:]; Q = q[:, :W]; hq = wq.copy()   # arms up: the very same head as with the arms down, no bits of the bigger hands beside it
   arms = (A[..., 3] > 0) & ~nd.binary_dilation(ha, iterations=1); arms[CHIN:] = False; arms = big_only(nd.binary_opening(arms, np.ones((2, 2))), 12)   # hands up beside the head, a scythe: over it
   if walk is None and art not in ('reaper', 'admin'): arms[:] = False
   if walk is not None and art != 'reaper' and v != 'side': arms |= hands(A, walk[2])
-  lng = big_only(nd.binary_opening(below(Q, art, 18), np.ones((3, 2))), 10, hq); hq |= lng | nd.binary_dilation(lng) & (Q[..., 3] > 0) & (Q[..., :3].max(2) < 62); hq &= ~arms; out = a.copy()
+  lng = big_only(nd.binary_opening(below(Q, art, 18), np.ones((3, 2) if art == 'jhong' else (2, 2))), 10 if art == 'jhong' else 4, hq); hq |= lng | nd.binary_dilation(lng) & (Q[..., 3] > 0) & (Q[..., :3].max(2) < 62); hq &= ~arms; out = a.copy()
   gone = (A[..., 3] > 0) & ~arms; gone[CHIN - 1:] = False   # (loose bits of the old head's edge)
   if art in HALF and walk is None: gone &= nd.binary_dilation(ha, iterations=1)
   for col in range(8):
