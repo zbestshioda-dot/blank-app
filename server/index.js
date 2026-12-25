@@ -10109,7 +10109,7 @@ function tick() {
       }
       // a light cold clears by itself after a good rest (sitting or lying down indoors for a minute)
       if ((a.dz || []).includes('cold') && indoors && (a.pose === 'seat' || a.pose === 'bed' || a.pose === 'rest')) { a.rest = (a.rest || 0) + 1; if (a.rest >= 60) { a.rest = 0; cure(a, 'cold'); toast(a, 'พักผ่อนเต็มที่ ไข้หวัดหายเองแล้ว', '😌'); } } else a.rest = 0;
-      if (a.career === 'office') officeTick(a, t, h, 1);
+      if (a.career === 'office') officeTick(a, t, h, 1); else if (a.docjob) { a.docjob = null; markMe(a); }   // save-ok: left the company with an envelope in hand: it goes back (its arrow stayed for good, user 25 Dec)
       if (a.desk >= 0) studyTick(a, h, 1);
       if (a.call?.payer) callBill(a);
     }

@@ -290,7 +290,7 @@ function paintHud() {
   const c = G.careers[me.career];
   if (window.__lastCar !== undefined && window.__lastCar === 'none' && me.career !== 'none' && CAREER_TARGET[me.career]) setGuide(me.career === 'rider' && !lic('driving') ? 'dealer' : CAREER_TARGET[me.career], true);   // just hired: arrow to the first workplace
   window.__lastCar = me.career;
-  if ((me.docjob?.dest || '') !== (window.__docDest || '')) { window.__docDest = me.docjob?.dest || ''; if (me.docjob) setGuide(me.docjob.dest, true); }   // a new envelope: point the way
+  if ((me.docjob?.dest || '') !== (window.__docDest || '')) { const o = targetOf(window.__docDest); if (guide && o && guide.x === o.x && guide.y === o.y) { guide = null; paintNav(); } window.__docDest = me.docjob?.dest || ''; if (me.docjob) setGuide(me.docjob.dest, true); }   // a new envelope: point the way · none any more: its arrow goes too
   $('#card').classList.toggle('admin', !!me.admin); $('#godBtn').classList.toggle('hidden', !me.admin); { const fb = $('#flyBtn'); if (fb) { fb.classList.toggle('hidden', !me.admin); fb.classList.toggle('on', !!me.god?.fly); } }
   $('#meCareer').textContent = me.career === 'none' ? '🙂 ว่างงาน' : `${c.icon} ${c.name} Lv.${me.lv}`;
   // ring around the portrait: progress to the next job level

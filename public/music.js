@@ -239,7 +239,7 @@ function paintDocBack() {   // 💼 gone: tap your own character instead (selfMe
 function pinMine(c) {   // 📍 cancel-guide floats over your head (above the title), 💼 back-to-work under your feet
   const m = P.get(myId), nx = $('#navX'), db = $('#docBack'); if (!m) return;
   const x = Math.round(m.rx * TS - c.x) + 'px';
-  if (!nx.classList.contains('hidden') && MYTAG) { nx.style.left = x; nx.style.top = Math.round(MYTAG - 6) + 'px'; }
+  if (!nx.classList.contains('hidden')) { nx.style.left = x; nx.style.top = Math.round((MYTAG || m.ry * TS - c.y - TS * 1.7) - 6) + 'px'; } MYTAG = 0;   // (no name over you, e.g. a hidden admin: just above the head, or there was no way to call the arrow off)
   if (!db.classList.contains('hidden') && db.style.getPropertyPriority('left') !== 'important') {   // (dragged by the player: stays where they put it) 💼 back-to-work sits under the status card (beside the folded 📖 if that is the last thing there), never over the quests
     const cd = $('#card'), cr = cd.getBoundingClientRect(), last = [...cd.children].filter(e => e.offsetParent && e.offsetHeight).pop(), lr = last?.getBoundingClientRect(), hr = $('#hud').getBoundingClientRect();
     const side = lr && lr.width < 90 && lr.bottom >= cr.bottom - 2, L = side ? lr.right + 8 : cr.left, T = side ? lr.top + (lr.height - db.offsetHeight) / 2 : cr.bottom + 6;
