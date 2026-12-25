@@ -10,11 +10,11 @@ const MISFUN = require('../server/misfun');
 const MP = require('../server/misplay');
 const ICUG = require('../server/icugame');
 const WPAY = require('../server/workpay');
-const src = fs.readFileSync(require.resolve('../server/index'), 'utf8');
-function section(start, end) {
-  const i = src.indexOf(start), j = src.indexOf(end, i + 1);
+const src = fs.readFileSync(require.resolve('../server/index'), 'utf8'), HEALTH = fs.readFileSync(require.resolve('../server/act_health'), 'utf8');
+function section(start, end, src0 = src) {
+  const i = src0.indexOf(start), j = src0.indexOf(end, i + 1);
   assert(i >= 0 && j > i, start);
-  return src.slice(i, j);
+  return src0.slice(i, j);
 }
 function simulate() {
   const noop = () => {};
@@ -36,11 +36,11 @@ function simulate() {
     section('function reachFrom(', 'function misView('),
     section('function misNext(', 'const G_CAR_NAME'),
     section('const EXAM_MS =', '\n'), section('function ghostGive(', 'function ghostTick('),
-    'function treat(a) { const s = { idx: 0 }, m = { a: "treat", tx: "test" }, wb = 1; let wdAt; switch("bed.treat") {',
-    section("case 'bed.revive':", "\n    }"), '} } }',
+    'const town = { wdAt: 0 }, H = {', section("'bed.revive bed.treat':", "\n    },", HEALTH), '} };',
+    'function treat(a) { return H["bed.revive bed.treat"](a, { a: "treat", tx: "test" }, { idx: 0 }, { wb: 1 }); }',
     section('function jobGame(', 'function infoOf('),
     'this.lvl = lvl; this.cases = ICUG.CASES; function startCase(a) {',
-    section("const l = lvl(a, 'doctor'), base = D.ICU.pay", 'return toast('), '}'
+    section("const l = lvl(a, 'doctor'), base = D.ICU.pay", 'return toast(', HEALTH), '}'
   ].join('\n'), env);
   // Build each route once from the job desk. No twists, exams or story missions.
   const routes = Object.entries(MIS.M).map(([car, defs]) => [car, defs.map(def =>

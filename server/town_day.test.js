@@ -3,10 +3,11 @@ const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const D = require('./data');
 const src = require('node:fs').readFileSync(require.resolve('./index'), 'utf8');
-function section(start, end) {
-  const i = src.indexOf(start), j = src.indexOf(end, i + 1);
+const HEALTH = require('node:fs').readFileSync(require.resolve('./act_health'), 'utf8');
+function section(start, end, src0 = src) {
+  const i = src0.indexOf(start), j = src0.indexOf(end, i + 1);
   assert(i >= 0 && j > i, start);
-  return src.slice(i, j);
+  return src0.slice(i, j);
 }
 const ST = Object.fromEntries(D.STATIONS.map(s => [s.id, s]));
 const FOLK_DEF = Object.fromEntries([...D.FOLK.town, ...D.FOLK.housing].map(f => [f.id, f]));
@@ -74,7 +75,7 @@ vm.runInNewContext([
   section('const jobPay =', '\n'), section('function icuCase(', 'function misView('),
   section('function misNext(', 'const G_CAR_NAME'),
   'this.speed = SPEED; this.cases = ICUG.CASES; function startCase(a) {',
-  section("const l = lvl(a, 'doctor'), base = D.ICU.pay", 'return toast('), '}'
+  section("const l = lvl(a, 'doctor'), base = D.ICU.pay", 'return toast(', HEALTH), '}'
 ].join('\n'), ctx);
 const exit = D.ROOMS.find(r => r.bld === 'office').exit;
 const inside = Math.hypot(exit.x - ST.office.x, exit.y - ST.office.y);

@@ -5,7 +5,6 @@ const vm = require('node:vm');
 const NBM = require('../server/newbie');
 const hud = fs.readFileSync('public/hud.js', 'utf8');
 const gang = fs.readFileSync('public/gang.js', 'utf8');
-const server = fs.readFileSync('server/index.js', 'utf8');
 const me = { nb: { v: 2, p: [1,1] }, inv: { rare: 3, gift: 1, bass: 2, crop: 1 } };
 const items = { rare: {kind:'fish',base:500}, gift:{kind:'fish',nosell:true,base:100},
   bass:{kind:'fish',base:50,name:'Bass'}, crop:{kind:'crop'} };
@@ -29,13 +28,14 @@ me.nb=null;
 assert.doesNotMatch(ctx.shop(), /nbSaleOffer/);
 
 // Run actual sale branches with a synthetic inventory and a fixed price.
-const first = server.indexOf("case 'fishclub.sellall':");
-const end = server.indexOf('\n    }',server.indexOf("case 'fishclub.sell':",first));
 const receipts = [];
-const sale = { send: (a, m) => receipts.push(m), NBM, D:{ITEMS:items}, now:()=>3000, cd:()=>true, FISH_RATE:.45, NPC_BUY:.5, FARM:{npcRate:()=>.5}, bidBest:()=>0,
+const nothing = () => { throw Error('not part of a sale'); };
+const sale = { send: (a, m) => receipts.push(m), now:()=>3000, cd:()=>true, FISH_RATE:.45, NPC_BUY:.5, bidBest:()=>0,
   npcBuyPrice:()=>20, quest(){}, stat(){}, toast(){}, money:String, earn:(a,n)=>n,
   market:{bass:{mult:1},crop:{mult:1}}, wdAt:0, markMe(){}, addItem:(a,id,n)=>a.inv[id]+=n };
-vm.runInNewContext("function sell(a,m,k){const s={type:k.split('.')[0]};switch(k){"+server.slice(first,end+6)+'}}',sale);
+const D = require('../server/data'), act = require('../server/act_market')(new Proxy(sale, { get: (o, k) => k in o ? o[k] : nothing }));
+Object.assign(D.ITEMS, items);
+sale.sell = (a, m, k) => Object.entries(act).find(([n]) => n.split(' ').includes(k))[1](a, m, { type: k.split('.')[0] }, { key: k });
 const a={nb:NBM.start(1000),inv:{bass:2,crop:1}};
 sale.sell(a,{item:'crop',qty:1},'market.sell');
 assert.equal(a.inv.crop,0);

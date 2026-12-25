@@ -45,8 +45,8 @@ console.log('ok   exact-day weighted retention, first ten minutes, admin summary
 ctx.now = () => 5000;
 ctx.toast = () => {};
 ctx.markMe = () => {};
-vm.runInNewContext("function hook(a){switch('pier.hook'){" +
-  server.slice(server.indexOf("case 'pier.reel':"), server.indexOf("case 'pier.land':")) + '}}', ctx);
+const fishing = require('../server/act_fish')(new Proxy(ctx, { get: (o, k) => k in o ? o[k] : () => { throw Error(k + ' is not part of an early tap'); } }));
+ctx.hook = a => fishing['pier.reel pier.hook'](a, {}, { type: 'pier' });
 for (const f1 of [0, 1]) {
   const a = sample({});
   a.nb.f1 = f1;
