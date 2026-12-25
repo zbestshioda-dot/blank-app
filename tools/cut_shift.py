@@ -29,6 +29,8 @@ NAMES = {
     'templeboy': 'broom leaf0 leaf1 bodhi pile0 pile1 pile2 tbasket doga dogb hen tbell',
     'brahmin': 'bhand point gust conch thread hwater herbs baisri spb spo spg spw',
     'shaman': 'cauld ladle puffg vial rosel turm peafl coco ghgran ghboy ghuncle ghcat',
+    'sgoods': 'gwater gmilk gcoffee gjuice gbread gnoodle gchips gchoc gsoap gshamp gtissue gpaste',   # 🏪 the two games of the convenience store (public/storegames.js): its scene = the shelf
+    'sthings': 'note50 note1000 coin1 coin2 obox tbox gbasket tbin xcan xmilk xchips xbread',   # its scene = the cash drawer
     'monk': 'mcand0 mcand1 mcand2 mcand3 bowl mallet hbell2 ching lotus0 lotus1 lotus2 censer',
 }
 RUN = {'rancher'}   # rows of running frames: one frame for the whole row, so that nothing jumps

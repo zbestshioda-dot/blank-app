@@ -326,6 +326,7 @@ const blockedAt = (x, y) => { const r = G.radius; return yardLocked(x, y) || hou
 //#part armgame.js
 //#part misgames.js
 //#part jobminis.js
+//#part ranchgames.js
 //#part gymgame.js
 //#part albumview.js
 //#part cookview.js
@@ -398,6 +399,7 @@ const AV = 'v137';   // atlas version: bump after any atlas rebuild (the texture
 //#part trade.js
 //#part jobgames.js
 //#part policegames.js
+//#part storegames.js
 //#part typegame.js
 //#part workgames.js
 //#part shift.js

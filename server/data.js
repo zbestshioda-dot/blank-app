@@ -1575,9 +1575,9 @@ const BALLOONS = {
 const JOBGAMES = {   // a job's own games: ~200–250 LC a minute at Lv1, the short rest included (22 Dec: they paid a third of a mission). Checked by server/workpay.test.js
   spot:  { career: 'police', name: 'จับผิดภาพหาโจร', icon: '🔍', energy: 5, cd: 10, min: 10, max: 8, per: 20, rate: .7 },
   shoot: { career: 'police', name: 'ซ้อมยิงเป้า', icon: '🎯', energy: 4, cd: 10, min: 20, max: 30, per: 4.6, rate: 1.6 },
-  cash:  { career: 'cashier', name: 'คิดเงินทอนลูกค้า', icon: '🧾', energy: 4, cd: 8, min: 20, max: 10, per: 15.5, rate: .4 },
+  cash:  { career: 'cashier', name: 'คิดเงินทอนลูกค้า', icon: '🧾', energy: 4, cd: 8, min: 20, max: 10, per: 20.5, rate: .4 },
   type:  { career: 'office', name: 'พิมพ์เอกสารตามแบบ', icon: '⌨️', energy: 4, cd: 10, min: 10, max: 12, per: 20, rate: .5 },
-  stock: { career: 'cashier', name: 'เติมของและจัดเรียงชั้น', icon: '📦', energy: 4, cd: 8, min: 20, max: 24, per: 5.6, rate: 1.2 },
+  stock: { career: 'cashier', name: 'เติมของและจัดเรียงชั้น', icon: '📦', energy: 4, cd: 8, min: 20, max: 45, per: 3.5, rate: 1.2 },
   vend:  { career: 'merchant', name: 'ส่งของเติมตู้กดน้ำ', icon: '🥤', energy: 4, cd: 12, min: 20, max: 30, per: 5.4, rate: 1.3 },
   mix:   { career: 'bartender', name: 'ผสมเครื่องดื่มตามออเดอร์', icon: '🍸', energy: 4, cd: 8, min: 15, max: 12, per: 14, rate: .5 },
   // 🆕 22 Dec: jobs that only had missions (public/workgames.js)

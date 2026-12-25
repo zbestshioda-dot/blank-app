@@ -15,7 +15,7 @@ assert.strictEqual(W.gamePay(J, 10, 1.2, { n: 3 }), Math.round(10 * 14 * 1.2 * 1
 assert.ok(W.docFee(80, 80, 80) > W.docFee(20, 80, 80) && W.docFee(50, 185, 80) > W.docFee(50, 80, 80) * 2);
 assert.strictEqual(W.fast(150, 40), 150); assert.ok(W.fast(150, 5) < 80);
 // every career's own game: a normal round (seconds on a phone, share of the full score) pays 170–330 LC a minute at Lv.1, the wait between rounds included
-const ROUND = { spot: [40, .9], shoot: [30, .85], cash: [42, .95], type: [80, 1], stock: [36, .95], vend: [34, .95], mix: [44, .9], teach: [45, .85], sweep: [35, .85], fix: [48, .8], arm: [48, .75], stack: [40, .8] };
+const ROUND = { spot: [40, .9], shoot: [30, .85], cash: [58, .95], type: [80, 1], stock: [42, .9], vend: [34, .95], mix: [44, .9], teach: [45, .85], sweep: [35, .85], fix: [48, .8], arm: [48, .75], stack: [40, .8] };
 for (const [k, G] of Object.entries(D.JOBGAMES)) {
   if (!G.career) continue; assert.ok(ROUND[k], 'no round for ' + k); assert.ok(D.CAREERS[G.career], k);
   const [secs, part] = ROUND[k], pts = Math.floor(G.max * part), lc = W.gamePay(G, pts, D.JOB_PAY_MUL) / (secs + G.cd) * 60;

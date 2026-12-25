@@ -27,7 +27,7 @@ function miniOpen(g) {
   };
   if (g.g === 'photo') return phGame(el, g, head, r => { if (!g.own) return done(r); el.remove(); send({ t: 'photo', op: 'snap', ...r }); });   // 📸 photogame.js
   if (g.g === 'cook') return cookMini(el, g, head, done);   // 🍳 staffview.js
-  const mk = { song: songMini, wipe: wipeMini, carry: carryMini, ride: rideMini, haggle: haggleMini, sort: sortMini, torch: torchMini, pick: pickMini, mash: mashMini, stew: stewMini, cool: coolMini }[g.g] || tapMini;   // misgames.js, jobminis.js, staffview.js (chef), armgame.js (stare-down)
+  const mk = { song: songMini, wipe: wipeMini, carry: carryMini, ride: rideMini, haggle: haggleMini, sort: sortMini, torch: torchMini, pick: pickMini, mash: mashMini, stew: stewMini, cool: coolMini, milk: milkMini, eggs: eggsMini, feed: feedMini }[g.g] || tapMini;   // misgames.js, jobminis.js, staffview.js (chef), armgame.js (stare-down)
   mk(el, g, head, done);
 }
 // (a question card waiting in the corner doesn't hold it back: people leave those for minutes)

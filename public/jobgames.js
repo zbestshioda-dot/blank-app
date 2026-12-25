@@ -87,28 +87,6 @@ function jgMix(g) {
   };
   jgClock(g, 50); next();
 }
-// 🧾 cashier: add up the basket, see what the customer paid with, pick the right change
-function jgCash(g) {
-  const GOODS = [['💧', 'น้ำดื่ม', 10], ['🍞', 'ขนมปัง', 25], ['🥛', 'นมกล่อง', 15], ['🍜', 'บะหมี่กึ่งฯ', 7], ['🥚', 'ไข่ 10 ฟอง', 45], ['🍱', 'ข้าวกล่อง', 39], ['☕', 'กาแฟเย็น', 30], ['🧼', 'สบู่', 22], ['🍫', 'ช็อกโกแลต', 20], ['🍌', 'กล้วย', 18], ['🧃', 'น้ำผลไม้', 12], ['🍦', 'ไอศกรีม', 16]];
-  const FACES = ['🧑', '👩', '👵', '👴', '🧔', '👧', '👦', '🧕'];
-  const next = () => {
-    if (JG.cur !== g) return;
-    if (g.score >= 10) { g.endWhy = 'คิดเงินครบ 10 คน ไม่มีผิดเลย!'; return jgFinish(g); }
-    const n = 1 + Math.floor(g.r() * 3) + (g.score >= 4 ? 1 : 0), items = Array.from({ length: n }, () => jgPick(g, GOODS)), total = items.reduce((t, i) => t + i[2], 0);
-    const paid = [20, 50, 100, 500, 1000].find(v => v >= total + 1 && g.r() < .7) || [50, 100, 500, 1000].find(v => v > total);
-    const ans = paid - total, opts = new Set([ans]);
-    while (opts.size < 4) { const d = jgPick(g, [-10, -5, -3, -2, -1, 1, 2, 3, 5, 10, 20]); if (ans + d > 0) opts.add(ans + d); }
-    $('#mgBody').innerHTML = jgHead(g, ` · ลูกค้า ${g.score + 1}/10`) + `<div class="jgCash"><div class="cust">${jgPick(g, FACES)}<small>"คิดเงินด้วยครับ"</small></div>
-      <div class="bill">${items.map(i => `<div><span>${i[0]} ${i[1]}</span><b>${i[2]} LC</b></div>`).join('')}<div class="paid"><span>ลูกค้าจ่าย</span><b>💵 ${paid} LC</b></div></div></div>
-      <div class="sub">ต้องทอนเงินเท่าไหร่? (ตอบผิด -5 วิ)</div><div class="mgAns">${[...opts].sort(() => g.r() - .5).map(v => `<button data-v="${v}">${v} LC</button>`).join('')}</div>`;
-    $('#mgBody').querySelectorAll('[data-v]').forEach(b => b.onclick = () => {
-      if (+b.dataset.v === ans) { b.classList.add('ok'); g.score++; g.st = (g.st || 0) + 1; g.end += g.st % 3 ? 1500 : 4500; if (!(g.st % 3)) toast(`🔥 ทอนถูก ${g.st} คนติด! +3 วิ`, '🧾'); jgScore(g); FX.play('coin'); setTimeout(next, 300); }
-      else { b.classList.add('bad'); g.st = 0; g.end -= 5000; FX.play('fail'); if (navigator.vibrate) navigator.vibrate(40); }
-    });
-  };
-  jgClock(g, 60); next();
-}
-
 // 🔪 slice the fruit and vegetables: they are thrown up from below, swipe across them; never cut a bomb
 function jgSlice(g) {
   $('#mgBody').innerHTML = jgHead(g) + `<div class="sub">ปาดนิ้วผ่านผักผลไม้ให้ขาด (+1) · ฟันทีเดียว 3 ลูกขึ้นไป = คอมโบ! · ห้ามฟันระเบิด 💣 (-5 และเสียเวลา)</div><canvas id="jgC" class="jgCan" width="400" height="440" style="touch-action:none"></canvas>`;
@@ -185,26 +163,6 @@ function jgSlice(g) {
   jgClock(g, 40);
 }
 const JG_TILES = matchMedia('(pointer: coarse)').matches;   // touch screens get the word tiles in the office typing game
-// 📦 convenience store: take items out of the box one by one and put each on the empty spot of the shelf that shows it
-function jgStock(g) {
-  const ROWS = [['🥤 เครื่องดื่ม', ['🥤', '🍵', '🥛', '💧']], ['🍪 ขนม', ['🍪', '🍫', '🍬', '🥨']], ['🧴 ของใช้', ['🧴', '🧻', '🧼', '🪥']]];
-  let slots = [], cur = null;
-  const fresh = () => { slots = ROWS.map(([, ic]) => Array.from({ length: 6 }, () => ({ ic: jgPick(g, ic), full: g.r() < .4 }))); };
-  const draw = () => {
-    const empty = slots.flat().filter(s => !s.full);
-    if (!empty.length) { fresh(); return draw(); }
-    if (!cur || !empty.some(s => s.ic === cur)) cur = jgPick(g, empty).ic;
-    $('#mgBody').innerHTML = jgHead(g) + `<div class="sub">หยิบของจากลังแล้วแตะช่องว่างบนชั้นที่มีรูปตรงกัน (วางผิด -3 วิ)</div>
-      <div class="jgShelf">${slots.map((r, i) => `<div class="lbl">${ROWS[i][0]}</div><div class="row">${r.map((s, j) => `<button data-s="${i}_${j}" class="${s.full ? 'full' : ''}">${s.ic}</button>`).join('')}</div>`).join('')}</div>
-      <div class="jgBoxIt">📦 ลังสินค้า → <b>${cur}</b></div>`;
-    $('#mgBody').querySelectorAll('[data-s]').forEach(b => b.onclick = () => {
-      const [i, j] = b.dataset.s.split('_').map(Number), s = slots[i][j]; if (s.full) return;
-      if (s.ic === cur) { s.full = true; cur = null; g.score++; jgCombo(g); jgScore(g); FX.play('coin'); draw(); }
-      else { b.classList.add('bad'); g.cb = 0; g.end -= 3000; FX.play('fail'); if (navigator.vibrate) navigator.vibrate(40); setTimeout(() => b.classList.remove('bad'), 300); }
-    });
-  };
-  fresh(); jgClock(g, 45); draw();
-}
 // 🥤 merchant: unload the truck into vending machines around town - pick a drink from a crate, drop it in a column that sells it
 // art: public/assets/vend/*.webp (tools/cut_vend.py); a waiting customer wants one drink - fill its column for +1
 function jgVend(g) {

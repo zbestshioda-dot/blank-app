@@ -35,13 +35,18 @@ function miniSpec(car, r = Math.random, ctx = {}) {
   if (car === 'thug' && ctx.icon === '✂️') return { pub: { g: 'tap', icon: '✂️', hint: 'นั่งนิ่งๆ กดตอนเข็มอยู่ในโซนเขียว', n: 3 } };
   if (car === 'thug' && ctx.icon) return { pub: { g: 'cool', icon: '😎', hint: 'ห้ามใช้มือ! ฟังแล้วตอบให้ถูกท่า', ms: 5000, rounds: cool(r) } };   // 😎 the stare-down (coolMini in public/armgame.js)
   const ic = ctx.icon || '', G2 = (g, hint, o) => ({ pub: { g, icon: ic, hint, ...o } });   // public/jobminis.js
+  if (car === 'rancher') {   // public/ranchgames.js
+    if (/^$|🐄|🐮/u.test(ic)) return { pub: { g: 'milk', icon: '🐄', hint: 'บีบนมตามข้างที่ขึ้น', n: 14, ms: 3500 } };
+    if (ic === '🥚') return G2('eggs', 'เลื่อนตะกร้าไปรับไข่', { n: 14 });
+    if (/🌾|🥣/u.test(ic)) return G2('feed', 'ตัวไหนหิว เทอาหารให้ ตัวที่หลับอย่าปลุก', { n: 14 });
+  }
   if (ic === '🛵') return G2('ride', 'หลบหลุมกับแผงกั้น เก็บถุงอาหาร', { ms: 10000 });
   if (ic === '💰') return G2('haggle', 'กดก่อนลูกค้าทนไม่ไหว ยิ่งแพงยิ่งดี');
   if (ic === '📮' || car === 'courier' && ic === '📦') return G2('sort', 'แยกพัสดุลงช่องให้ถูก', { set: 'parcel', n: 10 });
   if (car === 'merchant' && /📋|🧺/u.test(ic)) return G2('sort', 'แยกของขึ้นชั้นให้ถูก', { set: 'stock', n: 10 });
   if (car === 'cashier' && /📋|🛠️/u.test(ic)) return G2('sort', 'แยกเงินลงลิ้นชักให้ถูก', { set: 'cash', n: 10 });
   if (/🔦|👀|🔎|🔬/u.test(ic) || car === 'detective' && /🔍|📋/u.test(ic)) return G2('torch', 'ส่องไฟหาของให้ครบ 3 ชิ้น');
-  if (/🧹|🧽|🧼|✨/u.test(ic)) return G2('wipe', 'ลากนิ้วถูให้หมดทุกจุด', { what: ic === '🧹' ? 'street' : car === 'mechanic' ? 'car' : car === 'rancher' ? 'street' : 'desk' });
+  if (/🧹|🧽|🧼|✨/u.test(ic)) return G2('wipe', 'ลากนิ้วถูให้หมดทุกจุด', { what: ic === '🧹' ? 'street' : car === 'mechanic' ? 'car' : car === 'rancher' ? 'pig' : 'desk' });
   if (/📦|🪑|🎂/u.test(ic)) return G2('carry', 'ของเอียงไปทางไหน กดปุ่มทางนั้นค้างไว้', { what: ic === '🪑' ? 'table' : 'box', ms: 8000 });
   if (car === 'police' && /🚧/u.test(ic)) return G2('cool', 'ฟังแล้วตอบให้ถูกท่า', { ms: 5000, rounds: cool(r) });
   if (/🔨|🪧|🔧|💡|🏷️|🥛|🍫|🎈|🔌|📿|🙏|🪷|🧘/u.test(ic)) return G2('tap', 'กดตอนเข็มอยู่ในแถบเขียว', { n: 3 });
@@ -69,10 +74,10 @@ function miniScore(spec, res, ms) {
   const p = spec.pub;
   if (p.g === 'mash') { if (ms < p.ms - 600 && !(+res?.taps >= p.need && ms >= p.need / 14 * 1000 - 200)) return null; const taps = Math.min(+res?.taps || 0, Math.ceil(ms / 1000 * 14)); return Math.min(1, taps / p.need); }
   if (p.g === 'photo') return PHOTO.judge(p, res?.taps, ms, res?.call) || (ms < p.n * 400 ? null : 0);
-  if (/^(stew|carry|wipe|ride|haggle|torch)$/.test(p.g)) return ms < (p.ms || 1500) ? null : clamp01(+res?.in || 0);
+  if (/^(stew|carry|wipe|ride|haggle|torch|milk)$/.test(p.g)) return ms < (p.ms || 1500) ? null : clamp01(+res?.in || 0);
   if (p.g === 'cool') { if (ms < 4000) return null; const a = Array.isArray(res?.ans) ? res.ans : []; return p.rounds.filter((x, i) => a[i] === x.a).length / p.rounds.length; }
   if (p.g === 'pick') { if (ms < 1500) return null; const a = Array.isArray(res?.ans) ? res.ans : []; return spec.right.filter((x, i) => +a[i] === x).length / spec.right.length; }
-  if (ms < p.n * (/^(cook|song|sort)$/.test(p.g) ? 400 : 600)) return null;
+  if (ms < p.n * (/^(cook|song|sort|eggs|feed)$/.test(p.g) ? 400 : 600)) return null;
   return Math.max(0, Math.min(p.n, Math.floor(+res?.hits || 0))) / p.n;
 }
 

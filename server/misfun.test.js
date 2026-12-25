@@ -7,6 +7,10 @@ T('each career gets its own kind of mini-game', () => {
   assert.equal(F.miniSpec('police').pub.g, 'mash'); assert.equal(F.miniSpec('mechanic').pub.g, 'tap');
   assert.equal(F.miniSpec('doctor').pub.g, 'pick'); assert.equal(F.miniSpec('teacher').pub.g, 'pick'); assert.equal(F.miniSpec('nope').pub.g, 'tap');
 });
+T('🐄 the farm: milk, eggs, food, a pig to wash', () => {
+  const S = (icon, r) => F.miniSpec('rancher', Math.random, { icon }); assert.deepEqual(['🐄', '🥚', '🌾', '🥣', '🧼'].map(i => S(i).pub.g), ['milk', 'eggs', 'feed', 'feed', 'wipe']); assert.equal(S('🧼').pub.what, 'pig');
+  assert.equal(F.miniScore(S('🐄'), { in: .5 }, 9000), .5); assert.equal(F.miniScore(S('🐄'), { in: 1 }, 1000), null); assert.equal(F.miniScore(S('🥚'), { hits: 7 }, 9000), .5); assert.equal(F.miniScore(S('🌾'), { hits: 14 }, 3000), null);
+});
 T('pick: right answers kept off the wire, graded on the server', () => {
   const s = F.miniSpec('doctor'); assert.equal(s.pub.rounds.length, 3); assert.ok(!('right' in s.pub));
   for (const r of s.pub.rounds) assert.equal(new Set(r.opts).size, 3);
