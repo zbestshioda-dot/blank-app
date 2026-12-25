@@ -2,6 +2,7 @@
 // 🆕 the update list (split out of game.js, 12 Dec). Newest entry on top: new `v` id + date + one line per change, biggest first;
 // the pop-up shows the top 3 lines once per player (check: node tools/news.test.js). Loaded before game.js, which uses NEWS.
 const NEWS = [
+  { v: '2026-12-25rider', d: '25 ธ.ค.', items: ['🛵 แตะตัวลูกค้าที่รออาหาร แล้วส่งของให้ได้เลย ไม่กลายเป็นคุยเล่นแทน'] },
   { v: '2026-12-25way', d: '25 ธ.ค.', items: ['🚪 แก้เดินออกจากโรงประมูลไม่ได้ ย้ายแพ็กน้ำที่ขวางประตูออกแล้ว',
     '🐟 แก้ปลาโดนขายหรือปล่อยเองตอนเปิดหน้าต่าง ตอนนี้เกมถามก่อนทุกครั้ง (ปล่อยปลาถามแค่ตัวแรก)',
     '⭕ วงแสงหน้าประตูกลับมาแล้ว ร้านที่ปิดตอนกลางคืนก็ยังมองเห็นทางเข้า',

@@ -42,9 +42,11 @@ function walkTo(wx, wy, who) {
   autoPath = { pts: path, goal: path[path.length - 1], stuck: 0, tries: 0, tx: wx, ty: wy, who, reT: performance.now() + 600 };
 }
 // 👣 a townsperson tapped from afar: walk up to them, then talk. (The window used to open from across the street, where a talk brings no friendship and a present is refused · bug 23 Dec)
+// 🥡 the rider's own customer: my order for this person, if any (an admin may do every job, so ask job(), never me.career)
+const custJob = o => job('rider') && (me?.jobs || []).find(j => j.mine && j.npc && o.id === -(2000 + j.id)) || null;
 function walkToTalk(o) {
   const m = P.get(myId); if (!m) return;
-  if (Math.hypot(o.x - m.x, o.y - m.y) <= 3.2 || me.cast || me.pass || me.pose) return talkToTown(o);
+  if (Math.hypot(o.x - m.x, o.y - m.y) <= (custJob(o) ? 2.2 : 3.2) || me.cast || me.pass || me.pose) return talkToTown(o);
   autoNav = false; autoPath = null; walkTo(o.x, o.y + .9, o.id); send({ t: 'npchold', id: o.id });   // (they wait when you are near enough to call them)
   if (!autoPath) toast(`เดินเข้าไปใกล้ ${o.name} ก่อน`, '💬', false);
 }

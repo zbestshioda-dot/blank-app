@@ -70,7 +70,7 @@ function findNear() {
     else waterNear = null;
   }
   // rider: hand the food to the customer you are standing next to
-  if (me?.career === 'rider') for (const j of me.jobs || []) if (j.mine && j.state === 'picked') {
+  if (me && job('rider')) for (const j of me.jobs || []) if (j.mine && j.state === 'picked') {
     const tgt = j.npc ? (j.area === here ? j.dest : null) : (() => { const p = P.get(j.custId); return p && areaOf(p.x, p.y)?.id === here ? p : null; })();
     if (tgt && Math.hypot(tgt.x - m.x, tgt.y - m.y) < 2.2) return { id: 'deliver' + j.id, type: 'deliver', oid: j.id, icon: '🥡', label: `ส่งอาหารให้ ${j.cust}`, x: tgt.x, y: tgt.y };
   }

@@ -109,7 +109,7 @@ function misChipTxt() {
   }
   if (!m) {
     if (cookChip() || almsChip(c)) return;
-    const pk = me?.career === 'rider' ? (me.jobs || []).filter(j => j.mine && j.state === 'picked') : [];
+    const pk = me && job('rider') ? (me.jobs || []).filter(j => j.mine && j.state === 'picked') : [];
     if (pk.length) {
       const j = pk[0];
       c.classList.remove('hidden'); c.classList.remove('late');
@@ -135,7 +135,7 @@ $('#misChip').onclick = () => {
   if (me?.cook && !me.mis) return toast('ทำทีละขั้น: 🧺 หยิบวัตถุดิบ → 🔪 สับ / 🍳 ผัด (ยืนทำ) → 🍲 ต้ม / 🔥 ย่าง (ทิ้งไว้ได้ ระวังไหม้) → 🍽️ โต๊ะจัดจาน → เสิร์ฟที่เคาน์เตอร์', '🍳');
   if (me?.mis) return openPanel({ kind: 'career' });
   if (me?.alms) return roundWalk();
-  const pk = me?.career === 'rider' ? (me.jobs || []).filter(j => j.mine && j.state === 'picked') : [];
+  const pk = me && job('rider') ? (me.jobs || []).filter(j => j.mine && j.state === 'picked') : [];
   if (pk.length) {
     const j = pk[0];
     const lst = pk.map((o, k) => `${k + 1}. <b>${esc(o.cust)}</b> · ${esc(o.itemName || o.item || 'อาหาร')}${o.where ? ` · 📍 ${esc(o.where)}` : ''}`).join('<br>');
@@ -246,7 +246,7 @@ function misTarget() {
   if (!me?.mis) {   // no job mission: the rival, the police case, or the rider's order in hand
     if (me?.rival) return { x: me.rival.x, y: me.rival.y };
     const q = me?.dogq; if (q) return q.hc ? { x: q.hc[0], y: q.hc[1], vague: 1 } : { x: q.x, y: q.y };
-    const mine = me?.career === 'rider' ? (me.jobs || []).filter(j => j.mine) : [], j = mine.find(j => j.state === 'picked') || mine.find(j => j.state === 'taken'); if (!j) return roundGoal();   // 🙏👻 rounds.js
+    const mine = me && job('rider') ? (me.jobs || []).filter(j => j.mine) : [], j = mine.find(j => j.state === 'picked') || mine.find(j => j.state === 'taken'); if (!j) return roundGoal();   // 🙏👻 rounds.js
     if (j.state === 'taken') return STN(j.src === 'market' ? 'market' : 'restaurant');
     if (j.npc) return { ...j.dest, area: j.area };
     const p = P.get(j.custId); return p && { x: p.x, y: p.y, area: areaOf(p.x, p.y)?.id, pid: p.id };

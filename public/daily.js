@@ -326,6 +326,8 @@ function townNote(o, fd) {
 const QUIET_HI = [['(ตาเฉยเงยหน้ามองคุณ แล้วพยักหน้าช้า ๆ)', '(ตาเฉยขยับที่ให้นั่ง โดยไม่พูดอะไร)'], ['(ตาเฉยจำคุณได้ ยกมือทักเบา ๆ)', '(ตาเฉยยิ้มมุมปาก แล้วตบที่ว่างข้าง ๆ)'], ['(ตาเฉยเขียนลงกระดาษ: "{n} มาแล้ว")', '(ตาเฉยยิ้มกว้าง แล้วเลื่อนถ้วยขนมมาให้)']];
 const QUIET_ACT = ['(เขียนลงกระดาษ: "วันนี้น้ำนิ่งดี")', '(มองนาฬิกาข้อมือที่หยุดเดิน แล้วเอามือปิดไว้)', '(ชี้ให้ดูปลากระโดดกลางทะเลสาบ)', '(เขียนลงกระดาษ: "กินข้าวหรือยัง")', '(หลับตาฟังเสียงลม... นั่งเงียบด้วยกันสักพัก)', '(เขียนลงกระดาษ: "ยายบุญคุยเก่ง ตาฟังเก่ง")'];
 function talkToTown(o, resume = false) {
+  { const j = custJob(o); if (j?.state === 'picked') return send({ t: 'order_deliver', id: j.id });   // 🥡 tapping the one who waits for the food hands it over (it only chatted · bug 25 Dec)
+    if (j) return dialog({ name: o.name, npc: o.id, instant: true, lines: ['หิวแล้ว อาหารมาหรือยัง?'], choices: [{ label: '🥡 ไปรับอาหารก่อน', cls: 'primary', fn: () => { dialogClose(); FN.guide({ key: 'restaurant' }); } }, { label: '👋 ลาก่อน', fn: dialogClose }] }); }
   if (o.umb) {   // ☂️ the umbrella man in the square (only while it rains)
     const has = (me?.inv?.umbrella || 0) > 0;
     return dialog({ name: o.name, face: null, npc: o.id, lines: has ? ['ฝนตกหนักเลยนะ', 'อ้าว มีร่มแล้วนี่! ร่มลุงใช่ไหม สีสวยใช่ไหมล่ะ', 'ไม่เปียกไม่เป็นหวัด ลุงชัยดีใจ ☂️'] : ['ร่มจ้า ร่ม! ฝนมาแล้ว ลุงชัยก็มา! ☂️', 'ลุงขายร่มมาสามสิบปี ไม่เคยเปียกสักวัน... เพราะลุงมีร่มไง ฮ่าๆ', `คันละ ${money(o.umb)} ซื้อครั้งเดียวใช้ได้ตลอด`, 'เก็บไว้ในกระเป๋า ฝนตกตอนอยู่ข้างนอกจะกางให้เอง'],
