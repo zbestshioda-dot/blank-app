@@ -37,10 +37,14 @@ const CG = {
   teacher: { '✏️': [SPELL], '🖍️': [SPELL], '📖': [SPELL], '📝': [TWO, LEVEL], '🧪': [LEVEL], '🎤': [WIRE], '🎒': [['shell', 'จำเล่มที่ซ่อนเครื่องเกม แล้วมองตามให้ทัน']], '📸': [['tap', 'กดชัตเตอร์ตอนอยู่กลางเฟรม', { n: 3 }]] },
   doctor: { '💊': [PILLS], '🩹': [PULL], '🩺': [BEAT], '👶': [BEAT], '🫀': [TUG], '💓': [TUG], '💉': [NEEDLE], '🩸': [NEEDLE], '💆': [['song', 'กดตอนโน้ตเข้าวงกลม', { n: 12 }]] },
 };
+// …and the same games for every other job, by icon
+const CGX = { '✏️': [SPELL], '🧠': [TWO], '⚖️': [LEVEL], '🔋': [WIRE], '🧘': [CALM], '🥤': [POUR], '🎒': [['shell', 'จำเล่มที่ซ่อนเครื่องเกม แล้วมองตามให้ทัน']], '🩹': [PULL], '🕯️': [LINE], '💐': [FLOW], '🐠': [DRIFT], '🍱': [SHOO], '🍜': [FILL], '🍺': [MUG], '🍾': [['flair', 'แตะขวดก่อนหล่น โยนให้ลอยไว้']], '🛞': [NUT], '🚰': [PIPE], '💓': [BEAT], '🎵': [['simon', 'ฟังแล้วจำลำดับ เคาะตามให้ถูก']] };
+const CGT = { '🔦': [['torch', 'ส่องไฟหาของให้ครบ 3 ชิ้น', {}]], '💰': [['haggle', 'กดก่อนลูกค้าทนไม่ไหว ยิ่งแพงยิ่งดี', {}]] };   // (a tough guy stares down everything else)
 const CG_IN = new RegExp('^(' + [...new Set(Object.values(CG).flatMap(c => Object.values(c)).flat().filter(g => !g[2]).map(g => g[0]))].join('|') + ')$');   // these answer { in: 0..1 }
 // a mini-game for a career: { pub (sent to the player), right (kept on the server) }
 function miniSpec(car, r = Math.random, ctx = {}) {
   if (car === 'photographer') return { pub: { ...PHOTO.spec(ctx.subj || 'couple', ctx.bg, r), want: PHOTO.want(r), icon: '📸', hint: PHOTO.HINT } };   // 📸 the viewfinder (server/photo.js)
+  { const cg = CG[car]?.[ctx.icon] || car === 'thug' && CGT[ctx.icon] || CGX[ctx.icon]; if (cg) { const [g, hint, o] = cg[Math.floor(r() * cg.length)]; return { pub: { g, icon: ctx.icon, hint, ...(o || { ms: 3000 }) } }; } }   // the games of careergames.js
   if (/🧽|🧹/u.test(ctx.icon || '') && (car === 'chef' || car === 'beggar')) return { pub: { g: 'wipe', icon: ctx.icon, what: car === 'chef' ? 'kitchen' : ctx.icon === '🧹' ? 'street' : 'car', hint: 'ลากนิ้วถูให้หมดทุกจุด' } };   // public/misgames.js
   if (car === 'beggar' && ctx.icon === '🎶') return { pub: { g: 'song', icon: '🎶', hint: 'กดตอนโน้ตเข้าวงกลม', n: 12 } };
   const load = car === 'thug' && ctx.icon === '💪' ? 'sofa' : car === 'beggar' && { '🪑': 'table', '📦': 'box' }[ctx.icon]; if (load) return { pub: { g: 'carry', icon: ctx.icon, what: load, hint: 'ของเอียงไปทางไหน กดปุ่มทางนั้นค้างไว้', ms: 8000 } };
@@ -54,7 +58,6 @@ function miniSpec(car, r = Math.random, ctx = {}) {
     if (ic === '🥚') return G2('eggs', 'เลื่อนตะกร้าไปรับไข่', { n: 14 });
     if (/🌾|🥣/u.test(ic)) return G2('feed', 'ตัวไหนหิว เทอาหารให้ ตัวที่หลับอย่าปลุก', { n: 14 });
   }
-  const cg = CG[car]?.[ic]; if (cg) { const [g, hint, o] = cg[Math.floor(r() * cg.length)]; return G2(g, hint, o || { ms: 3000 }); }   // seven jobs, a game of their own per step
   if (ic === '🛵') return G2('ride', 'หลบหลุมกับแผงกั้น เก็บถุงอาหาร', { ms: 10000 });
   if (ic === '💰') return G2('haggle', 'กดก่อนลูกค้าทนไม่ไหว ยิ่งแพงยิ่งดี');
   if (ic === '📮' || car === 'courier' && ic === '📦') return G2('sort', 'แยกพัสดุลงช่องให้ถูก', { set: 'parcel', n: 10 });

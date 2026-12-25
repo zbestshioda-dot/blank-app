@@ -79,7 +79,7 @@ CGM.shell = (g, S) => {   // 🎒 follow the book the toy is under
     } };
 };
 const CG_W = [['bcat', 'แมว'], ['doga', 'หมา'], ['hen', 'ไก่'], ['star', 'ดาว'], ['rice', 'ข้าว'], ['lemon', 'มะนาว'], ['book', 'หนังสือ'], ['leaf0', 'ใบไม้'], ['tyre', 'ล้อรถ'], ['candle1', 'เทียน'], ['gmilk', 'นม'], ['gbread', 'ขนมปัง'], ['ice', 'น้ำแข็ง'], ['broom', 'ไม้กวาด'], ['lotus1', 'ดอกบัว'], ['tbell', 'ระฆัง']];
-const cgCut = w => (/[฀-๿]/.test(w) ? w.match(/[^ัิ-ฺ็-๎][ัิ-ฺ็-๎]*/g) : w.toUpperCase().replace(/ /g, '').split(''));   // a Thai letter keeps the marks above and below it
+const cgCut = w => (/[฀-๿]/.test(w) ? w.match(/[^ัำ-ฺ็-๎][ัำ-ฺ็-๎]*/g) : w.toUpperCase().replace(/ /g, '').split(''));   // a Thai letter keeps the marks above and below it
 CGM.spell = (g, S) => {   // ✏️ the word for the picture, letter by letter, on the blackboard
   const W = cgMix([...CG_W]).filter(w => cgCut(tr(w[1])).length < 9).slice(0, 4), wrong = {}; let k = 0, n = 0, bad = 0, L, C, wait = 0; const deal = () => { C = cgCut(tr(W[k][1])); const o = cgCut(tr(W[(k + 1) % 4][1])).filter(c => !C.includes(c)); L = cgMix([...C, ...o.slice(0, 1 + (k > 1))].map(c => ({ c }))); if (L.length > 2 && L.every((q, i) => i >= C.length || q.c === C[i])) L.reverse(); n = 0; }; deal(); const at = i => [200 + (i - (L.length - 1) / 2) * Math.min(48, 372 / L.length), 186];
   return { say: 'แตะตัวอักษรเรียงให้เป็นคำของรูป', secs: 40, sayY: 124, sh: ['undertaker', 'templeboy', 'teacher', 'bartender', 'mech', 'sgoods', 'monk'], y: 100, score: () => (k + n / C.length) / 4 - bad * .03, bot: () => wait ? null : ['tap', ...at(L.findIndex(q => !q.on && q.c === C[n]))],

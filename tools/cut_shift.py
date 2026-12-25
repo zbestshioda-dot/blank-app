@@ -38,10 +38,11 @@ NAMES = {
 RUN = {'rancher'}   # rows of running frames: one frame for the whole row, so that nothing jumps
 os.makedirs(O, exist_ok=True)
 
-def cut(a, box=None):   # one cell -> its picture, magenta gone
+PURPLE = {'forchid'}   # its own colour is close to the magenta: what is far from the background stays whole
+def cut(a, box=None, purple=False):   # one cell -> its picture, magenta gone
     a = a.astype(float); r, g, b = a[..., 0], a[..., 1], a[..., 2]
     bg = np.median(np.concatenate([a[:6].reshape(-1, 3), a[-6:].reshape(-1, 3)]), axis=0); full = min(bg[0], bg[2]) - bg[1]
-    al = 1 - np.clip((np.minimum(r, b) - g - 22) / (full - 60), 0, 1); al[al < .06] = 0; al[al > .97] = 1
+    al = 1 - np.clip((np.minimum(r, b) - g - 22) / (full - 60), 0, 1); al = np.clip((np.sqrt(((a - bg) ** 2).sum(2)) - 60) / 90, 0, 1) if purple else al; al[al < .06] = 0; al[al > .97] = 1
     rgb = np.clip((a - (1 - al[..., None]) * bg) / np.maximum(al, .08)[..., None], 0, 255)
     p = np.dstack([rgb * al[..., None], al * 255]); solid = al > .3
     ys, xs = np.where(solid.any(1))[0], np.where(solid.any(0))[0]
@@ -58,7 +59,7 @@ for k, names in NAMES.items():
     im = np.asarray(Image.open(f'{S}/shift_{k}{"" if k == "ui" else "_things"}.jpg').convert('RGB')); H, W = im.shape[0] // 3, im.shape[1] // 4
     cell = [im[i // 4 * H:i // 4 * H + H, i % 4 * W:i % 4 * W + W] for i in range(12)]; box = [None] * 12
     if k in RUN: B = np.array([cut(c, 'ask') for c in cell]).reshape(3, 4, 4); box = [(int(b[:, 0].min()), int(b[:, 1].max()), int(b[:, 2].min()), int(b[:, 3].max())) for b in B for _ in range(4)]
-    pics = [cut(c, b) for c, b in zip(cell, box)]; sh = Image.new('RGBA', (4 * (C + 4), sum(max(p.height for p in pics[r * 4:r * 4 + 4]) + 4 for r in range(3)))); y = 0
+    pics = [cut(c, b, n in PURPLE) for c, b, n in zip(cell, box, names.split())]; sh = Image.new('RGBA', (4 * (C + 4), sum(max(p.height for p in pics[r * 4:r * 4 + 4]) + 4 for r in range(3)))); y = 0
     for r in range(3):
         row = pics[r * 4:r * 4 + 4]
         if k == 'office' and r == 0:   # the steam over the coffee came out pink
