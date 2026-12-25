@@ -150,7 +150,7 @@ let down = null, mouseHold = null, lastPtrMouse = false;
 cv.addEventListener('pointerdown', e => {
   if (!G) return;
   lastPtrMouse = e.pointerType === 'mouse';
-  cv.setPointerCapture(e.pointerId);
+  try { cv.setPointerCapture(e.pointerId); } catch { }   // (a phone may refuse: walking goes on without it)
   down = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), moved: false };
   if ((e.pointerType === 'touch' || e.pointerType === 'pen') && !joy) {
     if (JOYFIX) { const h = joyHome(); if (h && Math.hypot(e.clientX - h[0], e.clientY - h[1]) < joyR() * 1.8) { joy = { id: e.pointerId, ox: h[0], oy: h[1], dx: 0, dy: 0, fix: 1, r: joyR() }; down.moved = true; joyMove(e); } }

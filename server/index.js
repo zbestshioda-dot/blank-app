@@ -1240,7 +1240,7 @@ function sysMail(o, text, gift, from = '🏙️ เมือง Lifetown', go) {
 }
 function mailClaim(a, id, pick) {
   const x = (a.mail || []).find(y => y.id === id); if (!x || !x.gift || x.got) return;
-  if (x.gift.pick) { const r = YGIFT.claim(x.gift, pick, now()); if (!r.outfit) return toast(a, r.why, '🎁', false); x.gift = { outfit: r.outfit }; send(a, { t: 'picked', id, outfit: r.outfit }); }   // 🎁 the year-end gift: one of three
+  if (x.gift.pick) { const r = YGIFT.claim(x.gift, pick, now()); if (r.old) return send(a, { t: 'kicked', msg: r.why }); if (!r.outfit) return toast(a, r.why, '🎁', false); x.gift = { outfit: r.outfit }; send(a, { t: 'picked', id, outfit: r.outfit }); }   // 🎁 the year-end gift: one of three
   x.got = 1; x.read = 1; const g = x.gift;
   if (g.eggs) addItem(a, 'petegg', g.eggs);
   if (g.gems) a.gems = (a.gems || 0) + g.gems;

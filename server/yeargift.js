@@ -9,6 +9,7 @@ const text = n => `🎁 ถึง ${n}\n\nก่อนปีเก่าจะ�
 // what a claim gives: { outfit } or { why } = the words the player reads
 function claim(g, pick, t) {
   if (t >= g.end) return { why: 'หมดเวลารับของขวัญสิ้นปีแล้ว' };
+  if (pick === undefined) return { old: 1, why: 'หน้าเกมนี้เป็นรุ่นเก่า กำลังโหลดใหม่ให้ แล้วเปิดจดหมายอีกครั้งนะ' };   // a page opened before 25 Dec has no window to pick in: it loads itself again
   if (typeof pick !== 'string' || !g.pick.includes(pick)) return { why: 'เปิดจดหมายแล้วเลือกตัวละครก่อนนะ' };
   return { outfit: pick };
 }

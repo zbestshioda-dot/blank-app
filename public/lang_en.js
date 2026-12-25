@@ -24313,6 +24313,7 @@ Object.assign(window.LT_EN, { "ตั้งฐานตรงนี้": "Build 
 "อาจารย์แดง": "Ajarn Daeng",
 "เจ๊หงส์": "Jay Hong",
 "หมดเวลารับของขวัญสิ้นปีแล้ว": "The year-end gift is over",
+"หน้าเกมนี้เป็นรุ่นเก่า กำลังโหลดใหม่ให้ แล้วเปิดจดหมายอีกครั้งนะ": "This page is an old version. Loading the new one, then open the letter again",
 "เปิดจดหมายแล้วเลือกตัวละครก่อนนะ": "Open the letter and pick a character first",
 "ได้ {} แล้ว!": "You got {0}!",
 "เอา {} แน่นะ?": "Sure about {0}?",

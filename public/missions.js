@@ -15,7 +15,9 @@ function miniOpen(g) {
   $('#miniG')?.remove();
   const el = document.createElement('div'); el.id = 'miniG'; el.className = g.study ? 'miniG mgCls' : 'miniG'; if (!g.own && me?.mis) el._mi = me.mis.t0 + ':' + me.mis.i; document.body.appendChild(el);
   const stop = e => e.stopPropagation(); for (const k of ['pointerdown', 'pointerup', 'click', 'touchstart']) el.addEventListener(k, stop);
-  const done = g.study ? r => klDone(r) : res => { el.remove(); if (!res.skip) { MGA.key = ''; MGA.t = performance.now() + 1200; } send({ t: 'mission', op: 'mini', ...res }); };   // (missed: the step is still there, so it comes up again)
+  const held = new Map(); el.addEventListener('pointerdown', e => held.set(e.pointerId, e.target), true); for (const k of ['pointerup', 'pointercancel']) el.addEventListener(k, e => { held.delete(e.pointerId); if (el._bye && !held.size) el.remove(); }, true);
+  const bye = () => { if (!held.size) return el.remove(); el._bye = 1; el.id = ''; el.style.opacity = 0; el.addEventListener('pointermove', stop, true); setTimeout(() => el.remove(), 4000); };   // a finger is still on it (rubbing to the last moment): out of sight now, gone when the finger lifts. iPhones lose track of a finger whose element is taken away
+  const done = g.study ? r => klDone(r) : res => { bye(); if (!res.skip) { MGA.key = ''; MGA.t = performance.now() + 1200; } send({ t: 'mission', op: 'mini', ...res }); };   // (missed: the step is still there, so it comes up again)
   const head = `${g.own ? '' : '<button class="mgX" aria-label="ข้าม">✕</button>'}<div class="mgH">${g.icon} ${esc(g.label || '')}</div><div class="mgHint">${esc(g.hint)}${TOUCH_UI || g.study || CGM[g.g] && !/^(swing|serve|pour|pulse)$/.test(g.g) ? '' : g.g === 'pick' ? ' · กด 1 2 3 ได้' : ' · กด Space ได้'}</div>`;
   const skip = () => { if (g.study) return klQuit(el); done({ skip: 1 }); toast('ยืนทำต่อได้ แต่ช้ากว่าและดาวลด · กด ⚡ เพื่อเล่นใหม่', '⚡'); };
   el.addEventListener('click', e => { if (e.target.closest('.mgX')) skip(); });
