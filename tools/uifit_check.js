@@ -13,7 +13,7 @@ const SKIP = /cbOpen|qline|stFold|cardToggle|qRow|mailFab|msLine|chatBo|cbResize
 let bad = 0;
 const one = ([name, sizes, args], k) => new Promise(done => {
   const dir = path.join(OUT, name); fs.mkdirSync(dir, { recursive: true }); let out = '', err = '';
-  const p = spawn(process.execPath, [path.join(__dirname, 'play.js'), ...args, '--port', String(4190 + k), '--hook', path.join(__dirname, 'uifit_hook.js'), '--out', path.join(dir, '_.png')],
+  const p = spawn(process.execPath, [path.join(__dirname, 'play.js'), ...args, '--init', "try { localStorage.setItem('lt_joyfix', '1'); } catch { }" /* the stick that stays put: the fuller layout of the two */, '--port', String(4190 + k), '--hook', path.join(__dirname, 'uifit_hook.js'), '--out', path.join(dir, '_.png')],
     { env: { ...process.env, RS_OUT: dir, RS_SIZES: sizes.join(','), ...(LEFT ? { RS_EVAL: 'uiLefty(true)' } : {}) } });
   p.stdout.on('data', d => { out += d; }); p.stderr.on('data', d => { err += d; }); const t = setTimeout(() => p.kill(), 9 * 60e3);
   p.on('close', () => {

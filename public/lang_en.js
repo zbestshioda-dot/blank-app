@@ -17973,7 +17973,7 @@ Object.assign(window.LT_EN, {
 "น้องกระแทกหัว เลยจำอะไรไม่ค่อยได้ ไม่ต้องห่วงนะ ในกระเป๋ามีเงิน *{}* กับขนมปัง พอตั้งตัวได้":"You hit your head, so things are a bit foggy. Don't worry, there's *{0}* and some bread in your bag. Enough to get going",
 "เขาลือกันว่าใครเจอ*ที่ลับ 5 แห่ง*ในเมือง จะรู้ความจริงว่าตัวเองมาที่นี่ได้ยังไง...":"They say whoever finds the *5 secret places* in town learns the truth about how they got here...",
 "ติ๊ด":"beep",
-"ลากจอย หรือแตะพื้นที่อยากไป":"Drag the stick, or tap where you want to go",
+"แตะจอแล้วลากนิ้ว หรือแตะพื้นที่อยากไป":"Touch the screen and drag, or tap where you want to go",
 "กด WASD หรือคลิกพื้นที่อยากไป":"Press WASD, or click where you want to go",
 "ปุ่มใหญ่ ทำทุกอย่าง":"One big button",
 "ปุ่ม E ทำทุกอย่าง":"E does everything",

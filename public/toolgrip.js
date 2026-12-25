@@ -33,6 +33,13 @@ function tgLimb(g, src, S, E, H, only) {   // the sleeve and hand of the side pi
   if (!only) { seg(S, E, 89, 97.5, 1); seg(E, H, 96.5, 101.5, -2); }
   g.save(); g.translate(H[0], H[1]); g.rotate(Math.atan2(H[1] - E[1], H[0] - E[0]) - Math.PI / 2); g.drawImage(src, 61, 100, 8, 6.5, -4, -3.5, 8, 7); g.restore();
 }
+// the hair below the cut: what is gone when the same frame is drawn bald; เจ๊หงส์ has hers painted in, so by its colour. null = short hair
+function tgLong(p, fr, view, step, cut) {
+  const { w, h } = CH_ATLAS, H = 24, own = p.of === 'jhong', bald = own ? null : tgFrame({ ...p, lk: { ...(p.lk || {}), hs: 'bald' } }, view, step, 0); if (!own && (!bald || bald === fr)) return null;
+  const px = im => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0); return [c, g, g.getImageData(0, cut, w, H)]; }, [c, g, I] = px(fr), d = I.data, q = own ? null : px(bald)[2].data; let n = 0;
+  for (let i = 0; i < d.length; i += 4) { const y = i / 4 / w | 0, x = i / 4 % w, on = d[i + 3] > 60 && (own ? d[i] - d[i + 1] > 13 && d[i] - d[i + 2] > 5 && d[i] < 140 && y < 20 && (y < 10 || x < 48 || x > 78) : Math.abs(d[i] - q[i]) + Math.abs(d[i + 1] - q[i + 1]) + Math.abs(d[i + 2] - q[i + 2]) + Math.abs(d[i + 3] - q[i + 3]) > 40); if (on) n++; else d[i + 3] = 0; }
+  if (n < 12) return null; g.clearRect(0, 0, w, h); g.putImageData(I, 0, cut); return c;
+}
 function tgBody(p, fr, view, step) {
   const T = p._tp; if (!T || T.v !== view || P.get(p.id) !== p || p.hh && p.hd) return null;
   const key = `grip|${fr._gid || (fr._gid = ++tgN)}|${T.id}`; let c = chGet(key); if (c) return c;
@@ -40,6 +47,7 @@ function tgBody(p, fr, view, step) {
   const mk = () => { const o = document.createElement('canvas'); o.width = w; o.height = h; return [o, o.getContext('2d', { willReadFrequently: true })]; }, [sh, sg] = TG_SH[view], q = T.ps, mid = (s, e, H) => e || [(s[0] + H[0]) / 2, (s[1] + H[1]) / 2], ea = mid(sh, q.ea, q.a), eb = mid(sg, q.eb, q.b);
   const [body, b] = mk(), cut = 87; b.drawImage(fr, 0, 0, w, cut, 0, 0, w, cut);   // head from the walking picture, trunk + legs from the one with its arms up: no arm hangs down in either
   if (view === 'side') b.drawImage(up, 0, cut, w, h - cut, 0, cut, w, h - cut); else { b.drawImage(up, 50, cut, 26, 9, 50, cut, 26, 9); b.drawImage(up, 0, cut + 9, w, h - cut - 9, 0, cut + 9, w, h - cut - 9); }
+  if (view !== 'side') { const lh = tgLong(p, fr, view, step, cut); if (lh) b.drawImage(lh, 0, 0); }   // 💇 long hair hangs on over the shoulders
   const [o, g] = mk(), A = z => tgLimb(z, side, sh, ea, q.a), B = z => tgLimb(z, side, sg, eb, q.b);
   if (view === 'back') { A(g); B(g); g.drawImage(body, 0, 0); } else if (view === 'side') { B(g); g.drawImage(body, 0, 0); A(g); } else { g.drawImage(body, 0, 0); B(g); A(g); }
   outline1(g, w, h);
@@ -53,7 +61,7 @@ function tgXf(p, px, py) {
 }
 // the tool itself + the fists closed over it. Facing up it is drawn before the body (it is on the far side), else after
 function tgDraw(p, px, py, H) {
-  const T = p._tp, im = T && ftOk(T.im); if (!im) return; const c = H / CH_REF * NW_K * bigK(p.of), [ax, ay] = CH_ATLAS.feet, q = T.ps, sm = ctx.imageSmoothingEnabled, wob = T.t === 'can' && T.v !== 'side' && T.id.endsWith('act1') ? Math.sin(performance.now() / 45) * .05 : 0;
+  const T = p._tp, im = T && ftOk(T.im); if (!im) return; const c = H / CH_REF * NW_K, [ax, ay] = CH_ATLAS.feet, q = T.ps, sm = ctx.imageSmoothingEnabled, wob = T.t === 'can' && T.v !== 'side' && T.id.endsWith('act1') ? Math.sin(performance.now() / 45) * .05 : 0;
   ctx.save(); tgXf(p, px, py); ctx.translate(px, py); ctx.scale(T.left ? c : -c, c); ctx.translate(-ax, -ay);
   ctx.save(); ctx.translate(q.a[0], q.a[1]); ctx.rotate(q.r + wob); ctx.scale(T.flip ? -T.k : T.k, T.k); ctx.imageSmoothingEnabled = false; ctx.drawImage(im, -q.g[0], -q.g[1]); ctx.restore();
   const F = p._tb?.fists; if (F && F.width) { ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(F, 0, 0); }

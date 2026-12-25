@@ -12,5 +12,5 @@ assert.ok(/const SAVE_KEYS = \[[^\]]*'yg'/.test(s)); assert.ok(m.indexOf('YGIFT.
 assert.ok(/yg: a\.yg/.test(s), 'starting over does not send a second letter');
 assert.ok(/mlAll\(\).*mlPk/.test(fs.readFileSync(__dirname + '/../public/mailview.js', 'utf8')));
 assert.ok(/isAdmin\(a\)\) for .*o\.adm \|\| YGIFT\.PICKS\.includes\(id\)/.test(s), 'admins get all three at login (user, 25 Dec)');
-{ const K = JSON.parse(/BIG_K = (\{[^}]*\})/.exec(fs.readFileSync(__dirname + '/../public/vehicles.js', 'utf8'))[1].replace(/(\w+):/g, '"$1":')); for (const k of Y.PICKS) assert.ok(K[k] >= 1.15, k + ' as tall as everyone else (user, 25 Dec)'); }
+{ const P = JSON.parse(fs.readFileSync(__dirname + '/../public/assets/pchar/index.json', 'utf8')), src = fs.readFileSync(__dirname + '/../tools/build_newchar.py', 'utf8'), F = [...src.match(/^FLAG = dict\(([\s\S]*?)\)/m)[1].matchAll(/(\w+)='[MO]'/g)].map(m => m[1]), H = src.match(/^HEAD = dict\(.*$/m)[0]; assert.ok(P.h === 120 && F.length > 25); for (const k of F) assert.ok(new RegExp('\\b' + k + '\\b').test(H), k + ': no hair over the head, so it needs a bigger one to be as tall as the others (HEAD in tools/build_newchar.py; user, 25 Dec)'); }
 console.log('yeargift ok');

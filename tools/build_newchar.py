@@ -105,11 +105,52 @@ def face_bits(cell):   # col 5 = face hidden (fringe, brim, glasses); returns [x
   cell[OXY[1] + ys:OXY[1] + ye, 5 * W + OXY[0] + xs:5 * W + OXY[0] + xe][b[ys:ye, xs:xe]] = 255
   return [round(OXY[0] + (px - x0) * sc, 1), round(OXY[1] + (py - y0) * sc, 1), round(w2 * sc, 1), round(h2 * sc, 1)]
 
+# 🗣️ whole characters, hoods and helmets have no hair standing over the head, so they came out a head shorter than everyone: only their head is drawn bigger
+# (user, 25 Dec), the body and the shoulders stay as wide as everybody's. The head is taken from the art at that size (sharp), about the chin.
+HEAD = dict(mnew=1.28, jhong=1.25, ajdang=1.22, **{k: 1.25 for k in 'sharkhood_f fortune penghood pharaoh pigpj raincoat thief admin bear reaper smilemask hooded cathood panda bearkid catsuit knight froghood alien dino duckhood foxhood alien2 chicken fbunny sharkhood capyhood unihood'.split()})
+FEET_X = 63; CHIN, HALF = 88, {'reaper': 27, 'ajdang': 28}   # the row of the chin; half the widest head where something that is not head stands beside it (a scythe, the neck of a guitar)
+def below(c, art, rows):   # long hair under the chin: it grows with the head
+  r, g, b = [c[..., i].astype(int) for i in range(3)]; mx, mn = np.maximum(np.maximum(r, g), b), np.minimum(np.minimum(r, g), b); op = c[..., 3] > 100
+  if art == 'jhong': m = op & (r - g >= 14) & (r - b >= 6) & (mx < 140); m[CHIN + 9:, 48:79] = False   # (not her skirt)
+  elif art == 'ajdang': m = op & (mx - mn < 34) & (mx > 95)
+  else: return np.zeros(op.shape, bool)
+  m[:CHIN - 2] = False; m[CHIN + rows:] = False; return m
+def big_only(m, n, near=None):   # without loose bits under n pixels (near: only what touches it)
+  lb, k = nd.label(m, np.ones((3, 3))); z = nd.sum(m, lb, range(1, k + 1)); ok = 1 + np.where(z >= n)[0]
+  if near is not None: ok = np.intersect1d(ok, np.unique(lb[nd.binary_dilation(near)]))
+  return np.isin(lb, ok) & m
+def head_of(c, k, art, walk=None):   # the head's pixels in a cell drawn k times as big (chin on the same row); walk = the same head with the arms down
+  op = c[..., 3] > 0; m = op.copy(); m[CHIN:] = False; w = HALF.get(art, 45) * k; m[:, :max(0, round(FEET[0] - w))] = False; m[:, round(FEET[0] + w) + 1:] = False
+  if walk is not None: m &= nd.binary_dilation(walk, iterations=1)
+  return m
+def hands(A, B):   # the raised hands and sleeves beside the head = what is not there while the arms hang down (B)
+  df = np.abs(A.astype(int) - B.astype(int)); m = (A[..., 3] > 100) & ((df[..., :3].sum(2) > 70) | (B[..., 3] < 100)); m[:CHIN - 32] = False; m[CHIN:] = False; m[:, FEET_X - 15:FEET_X + 16] = False
+  m &= nd.binary_dilation(nd.binary_opening(m, np.ones((4, 4))), np.ones((3, 3))); low = m.copy(); low[:CHIN - 5] = False   # (an arm reaches down to the shoulder; a hair drawn a little differently does not)
+  return big_only(m, 20, low)
+def big_head(oim, ofg, i, v, st, fl, art, walk):
+  global S; k = HEAD[art]; a = frame(oim, ofg, i, v, st, fl); a_fp = face_bits(a); s0 = S; S = s0 * k
+  try: q = frame(oim, ofg, i, v, st, fl); fp = face_bits(q)
+  finally: S = s0
+  d = round((k - 1) * (FEET[1] - CHIN)); q = np.concatenate([np.zeros((d,) + q.shape[1:], q.dtype), q[:HH - d]]); A, Q = a[:, :W], q[:, :W]
+  wa, wq = walk[:2] if walk else (None, None); ha, hq = head_of(A, 1, art, wa), head_of(Q, k, art, wq); own = (ha, hq, A.copy(), q) if walk is None else walk
+  if walk is not None and art == 'jhong' and v == 'back': q = walk[3]; Q = q[:, :W]; hq = wq.copy()   # her long hair hangs down in front of the raised arms' shoulders too
+  arms = (A[..., 3] > 0) & ~nd.binary_dilation(ha, iterations=1); arms[CHIN:] = False; arms = big_only(nd.binary_opening(arms, np.ones((2, 2))), 12)   # hands up beside the head, a scythe: over it
+  if walk is None and art not in ('reaper', 'admin'): arms[:] = False
+  if walk is not None and art != 'reaper' and v != 'side': arms |= hands(A, walk[2])
+  lng = big_only(nd.binary_opening(below(Q, art, 18), np.ones((3, 2))), 10, hq); hq |= lng | nd.binary_dilation(lng) & (Q[..., 3] > 0) & (Q[..., :3].max(2) < 62); hq &= ~arms; out = a.copy()
+  gone = (A[..., 3] > 0) & ~arms; gone[CHIN - 1:] = False   # (loose bits of the old head's edge)
+  if art in HALF and walk is None: gone &= nd.binary_dilation(ha, iterations=1)
+  for col in range(8):
+    x, y = out[:, col * W:col * W + W], q[:, col * W:col * W + W]; x[(ha | gone) & ~arms] = 0; x[hq] = y[hq]
+  return out, ([fp[0], round(fp[1] + d, 1), fp[2], fp[3]] if fp else a_fp), own
+
 def build(sheet):
   global RC; art, g = SHEETS[sheet]; RC = art in CRIMSON; oim, ofg = load(art); fl = FLAG.get(art, '-'); st = STYLE[g]
-  cells = []; fp = []
-  for _, i, v in ROWS:
-    c = frame(oim, ofg, i, v, st, fl, art == 'plain'); fp.append(face_bits(c)); cells.append(c)
+  cells = []; fp = []; walk = []
+  for n, (_, i, v) in enumerate(ROWS):
+    if art in HEAD: c, f, w = big_head(oim, ofg, i, v, st, fl, art, walk[n - 8] if n > 7 else None); walk.append(w)
+    else: c = frame(oim, ofg, i, v, st, fl, art == 'plain'); f = face_bits(c)
+    fp.append(f); cells.append(c)
   FP[sheet] = fp; out = np.concatenate(cells)
   Image.fromarray(out, 'RGBA').save(f'{OUT}/{sheet}.webp', 'WEBP', lossless=True, method=6)
 

@@ -32,10 +32,10 @@ const DEFAULT_LOOK = { hair: 'brown', shirt: 'white', pants: 'gray' };
 const STARTER_COLORS = { shirt: { white: '#ffffff', blue: '#5aa0e0', green: '#7cc06a', red: '#e0645a' }, hair: { brown: '#6e4528' }, pants: { gray: '#bdbdbd' } };
 const lookColor = (cat, id) => typeof id === 'string' && id[0] === '#' ? id : G?.looks?.[cat]?.[id]?.color || STARTER_COLORS[cat][id] || STARTER_COLORS[cat][Object.keys(STARTER_COLORS[cat])[0]];
 // 😴 whole characters with a face of their own (server/yeargift.js): their eyes shut too. [skin row to copy from, boxes to wipe [x, y, w, h], lids [x, y]] in cell pixels; ajdang wears dark glasses
-const OWN_SHUT = { 'mnew:down0': [74, [[49, 70, 7, 1], [49, 71, 9, 3], [69, 70, 8, 1], [68, 71, 9, 3]], [[53, 72], [72, 72]]], 'mnew:left0': [74, [[47, 70, 9, 4]], [[51, 72]]], 'jhong:down0': [68, [[50, 69, 8, 4], [68, 69, 8, 4]], [[53, 71], [72, 71]]], 'jhong:left0': [68, [[48, 69, 9, 5]], [[52, 71]]] };
+const OWN_SHUT = { 'mnew:down0': [71, [[46, 65, 8, 1], [46, 66, 12, 5], [73, 65, 8, 1], [69, 66, 12, 5]], [[51, 68], [75, 68]]], 'mnew:left0': [71, [[42, 65, 13, 5]], [[48, 68]]], 'jhong:down0': [63, [[46, 64, 12, 6], [69, 64, 12, 6]], [[51, 67], [75, 67]]], 'jhong:left0': [63, [[43, 64, 12, 6]], [[49, 67]]] };
 function ownShut(g, c, frame) {
   const o = OWN_SHUT[frame.replace(/^f(?=mnew|jhong)/, '')]; if (!o) return; g.imageSmoothingEnabled = false; for (const [x, y, w, h] of o[1]) g.drawImage(c, x, o[0], w, 1, x, y, w, h);
-  g.fillStyle = '#3a1c22'; for (const [x, y] of o[2]) for (let i = -4; i <= 4; i++) g.fillRect(x + i, y + (Math.abs(i) > 3 ? -1 : Math.abs(i) > 1 ? 0 : 1), 1, 1);
+  g.fillStyle = '#3a1c22'; for (const [x, y] of o[2]) for (let i = -5; i <= 5; i++) g.fillRect(x + i, y + (Math.abs(i) > 4 ? -1 : Math.abs(i) > 2 ? 0 : 1), 1, Math.abs(i) > 4 ? 1 : 2);
 }
 // one tinted frame, cached per (frame, colours)
 function charFrame(frame, lk) {
@@ -184,8 +184,8 @@ const WALK = { front: ['down0', 'down1', 'down0', 'down2'], back: ['up0', 'up1',
 // admin cloak aura: a pulsing dark-violet glow behind the body, sparks orbiting around it (front half drawn over the sprite)
 // 👽 the aliens fire light out of their eyes for a moment every few seconds: down at the camera from the front, ahead from the side
 function eyeBeams(px, py, H, t, sx, hue) {
-  const c = t % 4200; if (c > 1500) return; const a = Math.sin(c / 1500 * Math.PI), ey = py - H * .74, L = TS * 3.2;
-  const eyes = sx ? [[px + sx * H * .1, ey]] : [[px - H * .085, ey], [px + H * .085, ey]];
+  const c = t % 4200; if (c > 1500) return; const a = Math.sin(c / 1500 * Math.PI), ey = py - H * .63, L = TS * 3.2;
+  const eyes = sx ? [[px + sx * H * .17, ey]] : [[px - H * .16, ey], [px + H * .15, ey]];
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
   for (const [x, y] of eyes) {
     const x2 = x + sx * L, y2 = y + (sx ? TS * .25 : L), g = ctx.createLinearGradient(x, y, x2, y2);

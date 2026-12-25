@@ -3,13 +3,14 @@
 // ------------------------------------------------------------------ input
 const keys = {};
 let joy = null;
-// 🕹️ fixed joystick (setting, on by default): the stick stays at the bottom-left; only a touch on it moves you
-let JOYFIX = true; try { const v = localStorage.getItem('lt_joyfix'); if (v !== null) JOYFIX = v === '1'; } catch { }
+// 🕹️ the stick floats: touch anywhere, drag, and it follows the finger (default since 25 Dec, user; whoever chose for themselves keeps their choice).
+// ⚙️ → อยู่กับที่ = it stays at the bottom-left and only a touch on it moves you. JOYHINT = a newcomer sees it there until the first step
+let JOYHINT = false, JOYFIX = false; try { const v = localStorage.getItem('lt_joyfix'); if (v !== null) JOYFIX = v === '1'; } catch { }
 // 📐 the stick's size follows the screen (--ui-joy in style.css): the drag reach and the touch circle follow its real size (120 px = 50 reach, as before)
 const joySize = () => { const st = $('#stick'); return (st && parseFloat(getComputedStyle(st).width)) || 120; };
 const joyR = () => joySize() * .42;
 function joyHome() { const st = $('#stick'); if (!st) return null; const r = st.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }
-function joyFixShow() { const st = $('#stick'); if (!st) return; const on = JOYFIX && TOUCH_UI && !!G; document.body.classList.toggle('joyfix', on); st.style.left = st.style.top = ''; st.style.display = on ? 'block' : 'none'; st.firstElementChild.style.transform = ''; }
+function joyFixShow() { const st = $('#stick'); if (!st) return; const on = (JOYFIX || JOYHINT) && TOUCH_UI && !!G; document.body.classList.toggle('joyfix', on); st.style.left = st.style.top = ''; st.style.display = on ? 'block' : 'none'; st.firstElementChild.style.transform = ''; }
 // letter keys by their position, so WASD / E / space work with a Thai keyboard layout too
 // some keyboards/IMEs send no e.code, only the Thai character: map the Thai Kedmanee keys back to their letters
 const TH_KEY = { 'ไ': 'w', 'ฟ': 'a', 'ห': 's', 'ก': 'd', 'ำ': 'e', 'ิ': 'b', 'ร': 'i', 'ท': 'm', 'ๆ': 'q', '้': 'h', 'ย': 'p', 'พ': 'r', 'ด': 'f', 'แ': 'c', 'ะ': 't', '"': 'w', 'ฤ': 'a', 'ฆ': 's', 'ฏ': 'd', 'ฎ': 'e' };
@@ -190,7 +191,7 @@ cv.addEventListener('pointermove', e => {
 });
 let nbMoved = false;
 function joyMove(e) {
-  if (!nbMoved) { nbMoved = true; $('#stick')?.classList.remove('nbHint'); }
+  if (!nbMoved) { nbMoved = true; nbHintOff(); }
   let dx = e.clientX - joy.ox, dy = e.clientY - joy.oy; const d = Math.hypot(dx, dy), max = joy.r || 50;
   if (d > max) { if (!joy.fix) { joy.ox += dx - dx / d * max; joy.oy += dy - dy / d * max; } dx = dx / d * max; dy = dy / d * max; }   // a fixed stick never drifts after your finger
   joy.dx = dx / max; joy.dy = dy / max;

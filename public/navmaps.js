@@ -43,7 +43,8 @@ function selfMenu() {
 }
 const QUEST_TARGET = { work: 'office', harvest: 'estate', fish: 'fishclub', buy: 'cstore3', cook: 'kitchen', treat: 'hospital', deliver: 'rider', sell: 'market', eat: 'restaurant', sit: 'seatbSW', study: 'school', play: 'arcade' };
 const questTgt = t => QUEST_TARGET[t] || (t.startsWith('job_') ? workTarget(t.slice(4)) : null);
-function nbStickHint() { if (nbMoved) return; $('#stick')?.classList.add('nbHint'); setTimeout(() => $('#stick')?.classList.remove('nbHint'), 25000); }
+const nbHintOff = () => { $('#stick')?.classList.remove('nbHint', 'any'); if (JOYHINT) { JOYHINT = false; joyFixShow(); } };
+function nbStickHint() { if (nbMoved) return; JOYHINT = !JOYFIX; joyFixShow(); $('#stick')?.classList.add('nbHint'); $('#stick')?.classList.toggle('any', JOYHINT); setTimeout(nbHintOff, 25000); }
 function setGuide(key, quiet, auto) {
   const g = targetOf(key); if (!g) return;
   guide = g; autoNav = !!auto; autoPath = null;

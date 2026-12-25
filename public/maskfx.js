@@ -59,7 +59,7 @@ const rx = H * (.45 + grin * .08), ry = rx * .33, gy = py - H * .03; ctx.globalA
       const u = (t / 1900 + i * .37 + id * .2) % 1; _auStar4(px + Math.sin(i * 2.4 + t / 800) * H * .5, py - H * (.05 + u * 1.05), H * (.05 + i % 3 * .018) * Math.sin(u * Math.PI), 0, i % 3 ? '#b76bff' : '#ff8be6');
     }
     if (grin && view !== 'back') {   // eyes and mouth light up (their places in the sheet, measured from the feet)
-      const k = H / CH_REF * NW_K, P3 = view === 'front' ? [[-9.1, -52.2, 5], [8.3, -52.2, 5], [-.4, -39.2, 7]] : [[-14, -52.8, 5], [-17.4, -40, 5.5]], im = glowImg('170,70,255', H * .1, H * .1, [[0, 1, '250,215,255'], [.4, .8], [1, 0]]);
+      const k = H / CH_REF * NW_K, P3 = view === 'front' ? [[-10.5, -56.3, 6.2], [11.5, -56.3, 6.2], [.5, -41.3, 8.7]] : [[-17, -58.3, 6.2], [-21, -41.3, 6.8]], im = glowImg('170,70,255', H * .1, H * .1, [[0, 1, '250,215,255'], [.4, .8], [1, 0]]);
       for (const [x, y, r] of P3) spr(im, px + x * k * (view === 'side' && !left ? -1 : 1), py + y * k, r * k * 1.25, r * k, grin);
     }
   }

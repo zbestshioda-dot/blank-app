@@ -114,7 +114,7 @@ const nsLife = () => nsPlay(NS_B(), () => nsHow());
 const NH = { im: {}, raf: 0 };
 const nhIm = (k, src) => NH.im[k] ||= Object.assign(new Image(), { src });
 const NH_C = full => [
-  ['เดิน', TOUCH_UI ? 'ลากจอย หรือแตะพื้นที่อยากไป' : 'กด WASD หรือคลิกพื้นที่อยากไป'],
+  ['เดิน', TOUCH_UI ? 'แตะจอแล้วลากนิ้ว หรือแตะพื้นที่อยากไป' : 'กด WASD หรือคลิกพื้นที่อยากไป'],
   [TOUCH_UI ? 'ปุ่มใหญ่ ทำทุกอย่าง' : 'ปุ่ม E ทำทุกอย่าง', TOUCH_UI ? 'เดินเข้าใกล้แล้วกด: คุย เข้าร้าน ตกปลา' : 'เดินเข้าใกล้แล้วกด E: คุย เข้าร้าน ตกปลา'],
   ['หาเงินก้อนแรก', 'ตกปลา เอาไปขาย แล้วค่อยเลือกอาชีพ'],
   full ? ['หลงทาง', 'แตะแผนที่ เลือกร้าน ลูกศรพาไปเอง'] : ['ไม่รู้จะไปไหน', 'แตะป้ายบนจอ เดินไปให้เอง']];
@@ -130,7 +130,7 @@ function nsHow(full) {
 }
 function nsWorld(full) {   // the town at last: where the thumb goes, and พี่ฟ้า beside you
   endTut(full); if (full) return;
-  if (JOYFIX && TOUCH_UI) nbStickHint();
+  if (TOUCH_UI) nbStickHint();
   const n = STAFF.find(x => x.guide); if (n) { n.greetT = performance.now(); n.bubble = GUIDE_NEW; n.bt = n.greetT + 8000; }
 }
 function nhPlay(o, full) {

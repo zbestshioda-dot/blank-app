@@ -170,10 +170,10 @@ function handle(m) {
       if (panel?.kind === 'fishclub') { panel.receipt = m; refreshPanel(true); }
       break;
     case 'nbfish': nbFirstFish(m.id); break;
-    case 'nbstep': $('#stick')?.classList.remove('nbHint');
+    case 'nbstep': nbHintOff();
       // The first catch card owns the next move, including the choice to stay at the water.
       if (m.i === 1 && $('.nbFishPop')) break;
-      if (m.i === 2 && !coachOn()) setTimeout(btnTourOnce, 6000); if (m.i === 1 && JOYFIX && TOUCH_UI && !nbMoved) setTimeout(nbStickHint, 3000); if (nbDay1() && !coachOn()) { nbStepCard(m.i); if (m.i === 2) { const shown = +($('#meMoney').textContent || '0').replace(/[^\d]/g, '') || 0; nbMoneyUp(shown < me.money ? shown : nbMoneyPrev ?? shown); } } FX.play('levelup'); if (pendingDaily && !dailyWait()) { const d = pendingDaily; pendingDaily = null; setTimeout(() => showDaily(d), 2500); } setTimeout(() => { const S = G.nbSteps, p = me?.nb?.p || [], i = S ? S.findIndex((st, j) => (p[j] || 0) < st.n) : -1; if (i >= 0 && nbGo(i)) setGuide(nbGo(i), true); }, 900); break;
+      if (m.i === 2 && !coachOn()) setTimeout(btnTourOnce, 6000); if (m.i === 1 && TOUCH_UI && !nbMoved) setTimeout(nbStickHint, 3000); if (nbDay1() && !coachOn()) { nbStepCard(m.i); if (m.i === 2) { const shown = +($('#meMoney').textContent || '0').replace(/[^\d]/g, '') || 0; nbMoneyUp(shown < me.money ? shown : nbMoneyPrev ?? shown); } } FX.play('levelup'); if (pendingDaily && !dailyWait()) { const d = pendingDaily; pendingDaily = null; setTimeout(() => showDaily(d), 2500); } setTimeout(() => { const S = G.nbSteps, p = me?.nb?.p || [], i = S ? S.findIndex((st, j) => (p[j] || 0) < st.n) : -1; if (i >= 0 && nbGo(i)) setGuide(nbGo(i), true); }, 900); break;
     case 'cz': czMsg(m); break;
     case 'catch': fishUp = { t0: performance.now(), id: m.item }; catchPop(m); if ($('.nbFishPop')) break; if ((G.items[m.item]?.rar || 0) >= 4 || G.items[m.item]?.temple) shareOffer({ k: 'fish', item: m.item, kg: m.kg }); break;
     case 'share': shareOffer(m); break;

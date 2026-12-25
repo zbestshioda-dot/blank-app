@@ -10,8 +10,8 @@ function hhHold(p, umb, bl, view, left, sit, t) {
     const vx = Math.max(-9, Math.min(9, (p.rx - S.x) / ((t - S.t) / 1000))); S.x = p.rx; S.y = p.ry; S.t = t;
     S.v += ((-vx * .1 - S.l) * 46 - S.v * 5) * dt; S.l = Math.max(-1, Math.min(1, S.l + S.v * dt));
   }
-  const side = view === 'side', f = left ? -1 : 1, z = bigK(p.of);   // the hand, in body heights from the middle and from the feet up
-  return { umb, bl, sit, l: S.l, ux: z * (sit ? .16 : side ? f * -.1 : .35), bx: z * (sit ? (umb ? -.16 : .16) : side ? f * -.1 : umb ? -.35 : .35), y: z * (sit ? .3 : .5) };
+  const side = view === 'side', f = left ? -1 : 1;   // the hand, in body heights from the middle and from the feet up
+  return { umb, bl, sit, l: S.l, ux: sit ? .16 : side ? f * -.1 : .35, bx: sit ? (umb ? -.16 : .16) : side ? f * -.1 : umb ? -.35 : .35, y: sit ? .3 : .5 };
 }
 // the body with one arm up (both when each hand holds something): the two halves come from two frames that differ only in the arms
 function hhChar(p, o, px, py, k, view, frame, left) {
