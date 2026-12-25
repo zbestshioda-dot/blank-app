@@ -2,6 +2,7 @@
 import random
 random.seed(5)
 KPM=6
+# four pieces of one set over the three maps of a zone; the rare part of a map drops from both its kinds
 def zone(C,U,R,pc,pu,pr,pity,N=400):
     tot=0
     for _ in range(N):
@@ -9,8 +10,8 @@ def zone(C,U,R,pc,pu,pr,pity,N=400):
         for m in range(3):
             two=m==0; ca=cb=ua=ub=ra=0; since=0
             while True:
-                if two: ok=ca>=C and cb>=C and ua>=U and ub>=U and ra>=2*R
-                else: ok=ca>=C and ub>=U and ra>=R
+                if two: ok=ca>=C and cb>=C and ua+ub>=2*U and ra>=2*R
+                else: ok=ca>=C and ua+ub>=U and ra>=R
                 if ok: break
                 k+=1; a=random.random()<.5; x=random.random()
                 since+=1
