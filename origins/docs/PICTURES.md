@@ -391,6 +391,52 @@ BACKGROUND: one flat solid magenta #FF00FF everywhere, also between arms and leg
 DO NOT DRAW: text, letters, numbers, grid lines, frames, ground, shadows, speed lines, dust, sparks, slash effects, motion lines, white scribbles, speech bubbles, extra characters.
 ```
 
+### hero_9_run.png · วิ่งและเดินแบบสลับขา (แทนแถววิ่งและเดินเดิม ขอ 25 ธ.ค.)
+แถว 1–2 วิ่ง 8 ภาพ · แถว 3–4 เดิน 8 ภาพ · ผู้ชายใช้ได้ เปลี่ยนแค่บรรทัด CHARACTER
+```
+I attached two pictures: the game banner (follow its style) and the approved design of this character (copy it exactly).
+
+STYLE: 32-bit era comic-book pixel art, like a late-1990s 2D arcade brawler. Chibi proportions: head about 40% of the height, short body, big hands and feet. Bold near-black ink outline (#1B0F12), thicker outside and thinner inside. Hard-edged cel shading with exactly 3 tones per colour plus one small highlight. Light from the upper left. Crisp square pixels, all the same size. No blur, no soft gradients, no 3D render.
+
+CHARACTER: a young Thai village adventurer, a cheerful brave young woman: long dark brown hair in a high ponytail, long red headband with two tails flying behind, big dark eyes, navy blue short-sleeved farmer shirt, red scarf, red cloth sash, dark brown wrist wraps, brown knee-length fisherman trousers, leather sandals.
+
+SPRITE SHEET: one square image, 4 columns x 4 rows = 16 equal cells, one pose per cell. Side view facing RIGHT in every cell.
+
+THE MOST IMPORTANT RULE - THE TWO LEGS TAKE TURNS:
+NEAR LEG = the leg closer to the viewer, drawn in front, normal colours.
+FAR LEG = the leg behind it, partly covered by the near leg, trouser and skin painted ONE TONE DARKER in every cell, so the two legs are easy to tell apart.
+In rows 1 and 3 the NEAR leg reaches forward. In rows 2 and 4 the FAR leg reaches forward. Row 2 is NOT a copy of row 1. Row 4 is NOT a copy of row 3.
+
+Row 1, RUN frames 1-4:
+1. NEAR leg stretched forward, heel touching the ground; FAR leg stretched far back, foot off the ground.
+2. NEAR leg under the body with the knee slightly bent, taking the weight; FAR leg folded, its knee passing beside the near knee.
+3. NEAR leg pushing off behind her on its toes; FAR knee lifted high in front.
+4. Both feet in the air: FAR leg reaching forward, NEAR leg stretched back.
+Row 2, RUN frames 5-8:
+5. FAR leg stretched forward, heel touching the ground; NEAR leg stretched far back, foot off the ground.
+6. FAR leg under the body with the knee slightly bent, taking the weight; NEAR leg folded, its knee passing in front of the far knee.
+7. FAR leg pushing off behind her on its toes; NEAR knee lifted high in front.
+8. Both feet in the air: NEAR leg reaching forward, FAR leg stretched back.
+Row 3, WALK frames 1-4 (calm, short steps, body upright):
+1. NEAR leg forward on its heel, FAR leg behind on its toes.
+2. Weight on the NEAR leg, FAR foot leaving the ground behind.
+3. NEAR leg straight under the body, FAR foot lifted and passing beside it.
+4. NEAR leg behind, FAR leg swinging forward, not yet down.
+Row 4, WALK frames 5-8:
+5. FAR leg forward on its heel, NEAR leg behind on its toes.
+6. Weight on the FAR leg, NEAR foot leaving the ground behind.
+7. FAR leg straight under the body, NEAR foot lifted and passing in front of it.
+8. FAR leg behind, NEAR leg swinging forward, not yet down.
+
+BODY: in the run she leans forward a little and never kneels or squats; the lowest frame is only slightly lower than the others. The head stays at the same size, height and place in every cell. Same calm brave face, eyes open.
+ARMS: the near fist is always closed around an invisible handle, held low beside or just behind her hip, clearly visible, moving only a little. The far arm swings opposite to the far leg. Ponytail and headband tails stream back and wave a little differently in each frame.
+HANDS: always EMPTY. No weapon, tool or item.
+
+CONSISTENCY: the same face, colours, clothes and body size in all 16 cells. The feet that touch the ground stand on the same invisible line, near the bottom of the cell. The character fills about 75% of the cell height; hair, headband, hands and feet stay fully inside their own cell with an empty margin all around.
+BACKGROUND: one flat solid magenta #FF00FF everywhere, also between arms and legs.
+DO NOT DRAW: text, numbers, grid lines, ground, shadows, speed lines, dust, motion lines, extra characters.
+```
+
 ### hero_3_combo.png · ตีดาบ 3 จังหวะ
 แถว 1 ตีที่ 1 ฟันลง · แถว 2 ตีที่ 2 ฟันกลับ · แถว 3 ตีที่ 3 ปิดท้าย · แถว 4 ตั้งท่าสู้ ปัดอาวุธ
 ```
