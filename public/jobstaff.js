@@ -99,8 +99,10 @@ function npcStep(n) {
   if (!n.door || !live) { if (n.trip) put(n.hx, n.hy); n.trip = 0; n.f = 6; return n.gone = off; }
   if (off && !n.gone && n.trip !== 1) { n.trip = 1; n.x = dx; n.y = dy; }
   if (!off && (n.gone || n.trip === 1)) { if (n.gone) put(dx, dy); n.trip = 2; n.gone = false; n.x = n.hx; n.y = n.hy; }
-  if (n.trip) { const ex = n.x - n.rx, ey = n.y - n.ry, d = Math.hypot(ex, ey), k = 2.2 * dt;
+  if (n.trip) { const turn = n.hy - dy > 4.5 && Math.abs(n.trip === 1 ? n.rx - dx : n.ry - n.hy) > .01;   // far from the back wall: across the open floor first, then straight up to the door (and back the same way), never over the tables
+    const tx = turn ? dx : n.x, ty = turn ? n.hy : n.y, ex = tx - n.rx, ey = ty - n.ry, d = Math.hypot(ex, ey), k = 2.2 * dt;
     if (d > k + .03) { n.rx += ex / d * k; n.ry += ey / d * k; n.f = Math.abs(ex) > Math.abs(ey) ? ex > 0 ? 4 : 0 : ey > 0 ? 6 : 2; }
+    else if (turn) { n.rx = tx; n.ry = ty; }
     else { n.gone = n.trip === 1; n.trip = 0; n.f = 6; put(n.hx, n.hy); } }
   return !!n.gone;
 }
