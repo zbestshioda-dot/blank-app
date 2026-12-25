@@ -8259,3 +8259,21 @@ html body #miniG.mpT{width:min(94vw,440px);padding:14px;background:#fff8e8;borde
 .mpQ{margin:11px 0 4px;padding:10px 12px;border-radius:12px;background:#fff;box-shadow:0 0 0 2px #dcbf8f;font-size:16px;line-height:1.45;color:#3b2410}.mpQ.see{background:#fdeec8;font-weight:700}.mpH{display:block;text-align:center}
 html body #miniG .mpA{margin-top:8px}html body #miniG .mpA.four{grid-template-columns:1fr 1fr}html body #miniG .mpA button{background:#ffe9bd;color:#47290f;border:0;box-shadow:0 0 0 2px #cfae7a,0 4px 0 #b98f55;font-size:15.5px;padding:10px 8px;line-height:1.3}
 @media (max-height:480px){html body #miniG.mpT{width:min(96vw,620px);padding:9px 12px;bottom:6px}.mpTop canvas{width:60px;height:60px}.mpQ{margin:7px 0 2px;padding:6px 10px;font-size:15px}html body #miniG .mpA.four{grid-template-columns:repeat(4,1fr)}html body #miniG .mpA:not(.four){grid-template-columns:repeat(3,1fr)}}
+
+/* ---- 🪵 Mission plate: the job you are on, in the wood and brass of the clock (user 25 Dec; no bigger than the blue one was) ---- */
+#hud :is(#misChip,#dogChip){background:linear-gradient(#553519,#341e0f);border:2px solid #1e1007;color:#ffeccb;box-shadow:inset 0 0 0 1.5px #b88a43,inset 0 2px 5px rgba(255,220,150,.18),0 3px 7px rgba(20,8,0,.45);text-shadow:0 1px 0 #1e1007}
+#hud :is(#misChip,#dogChip).late{background:linear-gradient(#8a2f22,#4d140e);box-shadow:inset 0 0 0 1.5px #ffb27a,0 3px 7px rgba(20,8,0,.45)}
+#hud #misChip.mq:not(.hidden){display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:0 7px;width:max-content;min-width:166px;max-width:min(236px,56vw)!important;padding:5px 8px 5px 6px!important;border-radius:12px;text-align:left;overflow:visible}
+#misChip.mq .mqI{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:radial-gradient(circle at 38% 30%,#fff3cf,#e9bd6b 62%,#b97f34);border:1.5px solid #1e1007;box-shadow:0 0 0 1.5px #d9a84f;font-style:normal;font-size:19px!important;margin:0 1px}
+#misChip.mq .mqB{display:grid;gap:2px;min-width:0}
+#hud #misChip.mq .mcL{display:block;max-width:none;flex:none;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;font-size:12.5px;line-height:1.35}
+#misChip.mq .mqR{display:flex;align-items:center;gap:6px;height:15px}
+#misChip.mq .mcT{color:#ffd76e;font-size:12px;font-weight:800;line-height:1}#misChip.mq em+.mcT{margin-left:auto}
+#misChip.mq em{position:relative;flex:1;max-width:104px;height:14px;display:grid;place-items:center;border-radius:7px;background:#1e1007;overflow:hidden;font-style:normal;--c:#6fae45}
+#misChip.mq em u{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#ffffff55,transparent 55%),var(--c);transition:width .25s}
+#misChip.mq em s{position:relative;text-decoration:none;font-size:10.5px;font-weight:800;line-height:14px;color:#fff;text-shadow:0 0 2px #1e1007,0 1px 1px #1e1007}
+#misChip.mq em:not(:has(u)){background:var(--c)}#misChip.mq em.mild{--c:#4f86b8}#misChip.mq em.warm{--c:#cf8424}#misChip.mq em.hot{--c:#c8402b}
+#misChip.mq .mqS{display:flex;gap:2px;height:4px}#misChip.mq .mqS i{flex:1;border-radius:2px;background:#1e1007}#misChip.mq .mqS .on{background:#e0b04f}#misChip.mq .mqS .at{background:#fff0c0;animation:mqAt 1.1s ease-in-out infinite alternate}@keyframes mqAt{to{opacity:.45}}
+#hud #misChip.mq .chipX{position:static;margin:0;width:18px;height:18px;background:#1e1007;color:#e8c78a}
+#misChip.mq.late .mcT{color:#fff}
+@media(prefers-reduced-motion:reduce){#misChip.mq .mqS .at{animation:none}}

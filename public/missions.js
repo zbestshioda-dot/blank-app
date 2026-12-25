@@ -70,7 +70,7 @@ function paintMisChip() { const c = $('#misChip'), was = c.classList.contains('h
 function misChipTxt() {
   { const g = $('#miniG'); if (g?._mi && g._mi !== (me?.mis ? me.mis.t0 + ':' + me.mis.i : '')) g.remove(); }   // that work step is over: its mini-game goes too
   document.querySelectorAll('.auccd').forEach(el => { const l = Math.max(0, Math.ceil((+el.dataset.t - Date.now() - clockOff) / 1000)); el.textContent = l ? `${l} วินาที` : 'ปิดรับซอง!'; });
-  const c = $('#misChip'), m = me?.mis; c.classList.remove('keepEmo', 'ck');   // only the cooking chip keeps its emoji (cookChip adds it back)
+  const c = $('#misChip'), m = me?.mis; c.classList.remove('keepEmo', 'ck', 'mq');   // only the cooking chip keeps its emoji (cookChip adds it back)
   if (!m && !me?.case && me?.sh) {   // 🔐 a Shadow letter: tapping opens it
     const k = me.sh, l = Math.max(0, Math.ceil((k.until - Date.now() - clockOff) / 1000)), tm = `${Math.floor(l / 60)}:${String(l % 60).padStart(2, '0')}`;
     c.classList.remove('hidden'); c.classList.toggle('late', l < 60);
@@ -97,14 +97,15 @@ function misChipTxt() {
     c.classList.add('hidden'); return;
   }
   const left = Math.max(0, Math.ceil((m.until - Date.now() - clockOff) / 1000)), tm = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
-  const cur = m.cur; let extra = '';
-  if (cur?.k === 'collect') extra = ` (${cur.items.filter(i => i[2]).length}/${cur.items.length})`;
-  if (cur?.k === 'work') extra = ` ${Math.floor(((misLive?.k === 'work' ? misLive.prog : cur.prog) || 0) / cur.sec * 100)}%`;
-  if (cur?.k === 'escort' && misLive?.wait) extra = ' · รอด้วย!';
-  if (cur?.k === 'find' && mpWarm()) extra = ' ' + mpWarm();
-  if (cur?.k === 'deliver' && cur.cg) extra = ` ${mpLive('deliver')?.cg?.v ?? 100}%`;
-  c.classList.remove('hidden'); c.classList.toggle('late', left < 30);
-  const html = `<span class="mcL">${esc(`${m.icon} ${cur ? (MIS_K[cur.k] || '') + ' ' + cur.label : m.title}`)}</span><b class="mcT">${esc(extra)}${extra ? ' ' : ''}<i> · </i>${esc(tm)}</b><span class="chipX">✕</span>`; if (c.innerHTML !== html) c.innerHTML = html;   // the label shrinks first: % / time / ✕ always stay visible
+  const cur = m.cur; let extra = '', tone = '', fill = -1;   // the plate: step picture · what to do · how it goes (word or little bar) · clock · steps done (user 25 Dec); look = "🪵 Mission plate" at the end of style.css
+  if (cur?.k === 'collect') { const n = cur.items.filter(i => i[2]).length; extra = `${n}/${cur.items.length}`; fill = n / cur.items.length; }
+  if (cur?.k === 'work') { fill = Math.min(1, ((misLive?.k === 'work' ? misLive.prog : cur.prog) || 0) / cur.sec); extra = Math.floor(fill * 100) + '%'; }
+  if (cur?.k === 'escort' && misLive?.wait) { extra = 'รอด้วย!'; tone = 'hot'; }
+  if (cur?.k === 'find' && mpWarm()) { extra = mpWarm(); tone = MPL.heat > .7 ? 'hot' : MPL.heat > .35 ? 'warm' : 'mild'; }
+  if (cur?.k === 'deliver' && cur.cg) { const v = mpLive('deliver')?.cg?.v ?? 100; extra = v + '%'; fill = v / 100; tone = v < 30 ? 'hot' : v < 70 ? 'warm' : ''; }
+  c.classList.remove('hidden'); c.classList.add('mq'); c.classList.toggle('late', left < 30);
+  const n = m.steps?.length || 0, html = `<i class="mqI">${esc(cur && MIS_K[cur.k] || m.icon)}</i><span class="mqB"><b class="mcL">${esc(cur ? cur.label : m.title)}</b><span class="mqR">${extra ? `<em class="${tone}">${fill >= 0 ? `<u style="width:${Math.round(fill * 100)}%"></u>` : ''}<s>${esc(extra)}</s></em>` : ''}<b class="mcT">${esc(tm)}</b></span>${n > 1 ? `<span class="mqS">${m.steps.map((_, i) => `<i class="${i < m.i ? 'on' : i === m.i ? 'at' : ''}"></i>`).join('')}</span>` : ''}</span><span class="chipX">✕</span>`;
+  if (c._h !== html || !c.querySelector('.mqB')) { c._h = html; c.innerHTML = html; }
   document.querySelectorAll('.miscd').forEach(el => { el.textContent = tm; });
 }
 setInterval(() => { paintMisChip(); miniAuto(); }, 250);
