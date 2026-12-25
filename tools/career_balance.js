@@ -30,7 +30,7 @@ function simulate() {
     beds: [], need: () => true, cd: () => true, spend: () => true, docLog: noop, hCap: () => 100,
     DZ: { test: { cure: 'test' } }, seer: () => true, areaId: () => 'town', mapOfArea: id => id,
     addItem: noop, addVirtue: noop, ghostQ: [], ghostVer: 0,
-    send: noop, feed: noop, markMe: noop, quest: noop, toast: noop, stat: noop, joy: noop, money: String };
+    send: noop, feed: noop, markMe: noop, quest: noop, toast: noop, stat: noop, ecoMis: noop, joy: noop, money: String };
   vm.runInNewContext([
     ...['const SPEED =', 'const lvl =', 'const jobPay ='].map(s => section(s, '\n')),
     section('function reachFrom(', 'function misView('),

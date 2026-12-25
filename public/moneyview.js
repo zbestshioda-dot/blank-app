@@ -40,19 +40,24 @@ function bkLoan(bk, st) {
 }
 // 📈 company cards: what you hold, the companies as cards; tap one = chart and trading
 const skPct = v => `<em class="${v >= 0 ? 'up' : 'dn'}">${v >= 0 ? '▲' : '▼'} ${Math.abs(v).toFixed(2)}%</em>`;
+// 🪜 the day's profit and the tax on the next baht of it
+function skTaxBox() {
+  const T = G.stockTax, d = me.stkP || 0, on = skStep(d);
+  return `<div class="fkHd"><b>ภาษีกำไรต่อวัน</b><small>วันนี้กำไรแล้ว ${money(Math.round(d))}</small></div><div class="skTax">${T.map((s, i) => `<span class="${s === on ? 'on' : ''}"><b>${Math.round(s[1] * 100)}%</b><small>${s[0] ? `ไม่เกิน ${s[0].toLocaleString()}` : `เกิน ${T[i - 1][0].toLocaleString()}`}</small></span>`).join('')}</div><p class="fkTip">คิดเฉพาะกำไรส่วนที่อยู่ในแต่ละขั้น เงินต้นไม่เสียภาษี ขาดทุนไม่เสียภาษี เริ่มนับใหม่ทุกเที่ยงคืน</p>`;
+}
 function skBody(p, st) {
   const sk = wd?.sk; if (!sk) return '<p class="fkNo">กำลังโหลดตลาด…</p>';
   const H = me.stocks || {}, port = Object.entries(H).reduce((t, [id, [q, avg]]) => { const pr = sk.l.find(x => x[0] === id)?.[1] || 0; t.v += q * pr; t.c += q * avg; return t; }, { v: 0, c: 0 }), d = port.v - port.c;
   return `<div class="bkC card"><small>การ์ดที่ถืออยู่ตอนนี้มีค่า</small><b>${Math.round(port.v).toLocaleString()}</b><em>${port.c ? `${d >= 0 ? 'กำไร' : 'ขาดทุน'} ${money(Math.round(Math.abs(d)))} (${((port.v / port.c - 1) * 100).toFixed(1)}%)` : 'ยังไม่มีการ์ดบริษัท'}</em><i></i></div>
     <div class="fkHd"><b>บริษัทในเมือง</b><small>ราคาเปลี่ยนทุก 30 วินาที</small></div><div class="skL">${sk.l.map(([id, c, ch, sp]) => { const m = G.stocks.find(x => x.id === id), q = H[id]; return `<button data-m="${svJ({ fn: 'skOpen', id })}"><i>${m.icon}</i><span><b>${esc(m.name)}</b><small>${q ? `ถืออยู่ ${q[0].toLocaleString()} ใบ` : id}</small></span><canvas data-spark="${sp.join(',')}" width="78" height="32"></canvas><strong>${c.toFixed(2)}${skPct(ch)}</strong></button>`; }).join('')}</div>
-    <p class="fkTip">ค่าธรรมเนียมซื้อขาย ${(G.stockFee[0] * 100).toFixed(2)}% ขั้นต่ำ ${money(G.stockFee[1])} ขายได้กำไรเสียภาษี 15% ของกำไร ขึ้นได้ก็ลงได้ ลงทุนแต่พอดี</p>`;
+    <p class="fkTip">ค่าธรรมเนียมซื้อขาย ${(G.stockFee[0] * 100).toFixed(2)}% ขั้นต่ำ ${money(G.stockFee[1])} ขึ้นได้ก็ลงได้ ลงทุนแต่พอดี</p>${skTaxBox()}`;
 }
 FKPOP.skOne = q => { const sk = wd?.sk, row = sk?.l.find(x => x[0] === q.id), m = G.stocks.find(x => x.id === q.id); if (!row) return '';
   const p = panel, st = p.st, price = row[1], hold = (me.stocks || {})[q.id], n = q.n || 60, max = Math.max(0, Math.floor((me.money - G.stockFee[1]) / (price * (1 + G.stockFee[0])))), v = +p.skq > 0 ? Math.floor(+p.skq) : Math.min(10, max) || 1, pl = hold ? (price - hold[1]) * hold[0] : 0;
   if (stockHist[q.id]?.i !== sk.i && !p['req' + sk.i + q.id]) { p['req' + sk.i + q.id] = 1; send({ t: 'stockhist', id: q.id }); }
   return `<div class="skH"><i>${m.icon}</i><span><b>${esc(m.name)}</b><small>${esc(m.desc)}</small></span><strong>${price.toFixed(2)}${skPct(row[2])}</strong></div>
     <canvas class="skChart" data-chart="${q.id}" data-n="${n}"></canvas><div class="fkChips skR">${[[30, '15 นาที'], [60, '30 นาที'], [120, '1 ชม.'], [240, '2 ชม.']].map(([k, l]) => `<button class="${n === k ? 'on' : ''}" data-m="${svJ({ fn: 'fkPopSet', set: { n: k } })}">${l}</button>`).join('')}</div>
-    ${hold ? `<dl class="bgD"><div><dt>ถืออยู่</dt><dd>${hold[0].toLocaleString()} ใบ ทุนใบละ ${hold[1].toFixed(2)}</dd></div><div><dt>${pl >= 0 ? 'กำไร' : 'ขาดทุน'}</dt><dd class="${pl >= 0 ? 'ok' : 'no'}">${money(Math.round(Math.abs(pl)))} (${((price / hold[1] - 1) * 100).toFixed(1)}%)</dd></div></dl>` : ''}
+    ${hold ? `<dl class="bgD"><div><dt>ถืออยู่</dt><dd>${hold[0].toLocaleString()} ใบ ทุนใบละ ${hold[1].toFixed(2)}</dd></div><div><dt>${pl >= 0 ? 'กำไร' : 'ขาดทุน'}</dt><dd class="${pl >= 0 ? 'ok' : 'no'}">${money(Math.round(Math.abs(pl)))} (${((price / hold[1] - 1) * 100).toFixed(1)}%)</dd></div><div><dt>ขายหมดได้เงิน</dt><dd>${money(skNet(hold[0], price, hold[1]))}</dd></div></dl>` : ''}
     <div class="bkI"><input id="skQty" type="number" min="1" value="${esc(p.skq ?? v)}" inputmode="numeric" data-price="${price}" aria-label="จำนวนใบ"><small>ใบ</small></div><p class="skC" id="skCost">${p.skq === '' ? '&nbsp;' : skCostTxt(v, price)}</p>
     <div class="fkBt ptB">${B('ซื้อ', { fn: 'stock', st, op: 'buy', id: q.id }, 'primary', !max)}${B('ขาย', { fn: 'stock', st, op: 'sell', id: q.id }, 'bad', !hold)}</div><div class="fkBt ptB">${B(`ซื้อเต็มเงิน ${max.toLocaleString()} ใบ`, { fn: 'stock', st, op: 'buy', id: q.id, qty: max }, 'flat', !max)}${B('ขายหมด', { fn: 'stock', st, op: 'sell', id: q.id, qty: hold ? hold[0] : 0 }, 'flat', !hold)}</div>`; };
 Object.assign(FN, {

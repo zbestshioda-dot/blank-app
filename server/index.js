@@ -313,7 +313,7 @@ function stallOp(a, m) {
     const o = accounts.get(st.l);
     if (o) {
       const net = STL.net(cost);
-      credit(o, net);
+      credit(o, net, a);
       recordStallSale(st, x.item, q, cost, net);
       stat(o, 'psold', q);
       if (o.ws) { markMe(o); toast(o, `🏮 ${a.name} ซื้อ ${D.ITEMS[x.item]?.icon || ''}${D.ITEMS[x.item]?.name || ''} x${q} จากแผงของคุณ ได้ ${money(net)}!`, '💰'); send(o, stallView(o)); }
@@ -690,10 +690,11 @@ function ledLabel(a, m) {
 // 💰 town money flow per real day (admin 📊): every ledger line, summed by label; job pay summed by career.
 // Trades between players show on both sides and cancel out in the net; the real change in money is `sup` (cash + bank) day to day.
 let econLog = {};
-function ecoDay() { const k = dayKey(); if (!econLog[k]) { econLog[k] = { in: {}, out: {}, car: {} }; const ks = Object.keys(econLog).sort(); while (ks.length > 14) delete econLog[ks.shift()]; } return econLog[k]; }
+const ECO = require('./ecostat'), ecoDay = () => ECO.day(econLog, dayKey());   // rules: server/ecostat.js
+const ecoSup = () => { let n = 0; for (const x of accounts.values()) if (x.login && x.login !== '__meta' && !isAdmin(x)) n += (+x.money || 0) + (+x.bank || 0); ecoDay().sup = Math.round(n); };   // the last one of a day stands for that day
 function ecoNote(a, d, what) {
   if (!a?.login || a.login === '__meta' || isAdmin(a)) return;
-  const B = d > 0 ? ecoDay().in : ecoDay().out, w = String(what || 'อื่นๆ').slice(0, 40); B[w] = (B[w] || 0) + Math.abs(d);
+  ECO.note(ecoDay(), d, what);
 }
 function ledPush(a, d, what, bal) {
   if (!d) return;
@@ -731,7 +732,7 @@ function earn(a, amount, nocap, notax) {   // notax: rewards (pass) are not inco
   if (amount > 0 && a.gang) { const g0 = gangOf(a), x = !nocap && !notax; if (g0) amount *= 1 + MONEY.gangBonus([GANG.lv[g0.lvl - 1].inc, x && dst.hold[distOf(a)] === g0.id ? DSC.pay : 0, x ? GDC.partyPay(g0, lk(a), now()) : 0, x ? BF.pay(a, now()) : 0]); }   // house level + our turf (district.js) + BBQ party + HQ buff, capped at +25%
   ledSweep(a);
   amount = Math.round(amount); const tx = amount > 0 && !notax ? taxOf(a, amount) : 0; amount -= tx; a.money += amount; a.earned += amount; markMe(a);
-  ledPush(a, amount + tx, a.ledCtx || 'รายได้', a.money + tx); if (amount + tx > 0 && !isAdmin(a)) { const C = ecoDay().car, c = a.career || 'none'; C[c] = (C[c] || 0) + amount + tx; } ledPush(a, -tx, '🧾 ภาษีรายได้', a.money); a.ledBal = a.money;
+  ledPush(a, amount + tx, a.ledCtx || 'รายได้', a.money + tx); if (amount + tx > 0 && !isAdmin(a)) ECO.pay(ecoDay(), a.career || 'none', lvl(a), amount + tx); ledPush(a, -tx, '🧾 ภาษีรายได้', a.money); a.ledBal = a.money;
   let rp = 0;
   if (amount > 0) {
     quest(a, 'earn', amount); gangPts(a, amount); distPts(a, Math.max(1, Math.round(amount / DSC.perLC)));
@@ -780,8 +781,8 @@ function taxOf(a, amount) {
   if (first && a.ws) toast(a, `💸 วันนี้รายได้เกิน ${money(TAX[0][0])} แล้ว เริ่มเสียภาษี ${tm < 1 ? '2.5% (ลดครึ่งหนึ่ง เศรษฐกิจซบเซา)' : '5%'} · รีเซ็ตทุกเที่ยงคืน`, '🧾');
   return due;
 }
-function credit(o, amount) {          // pay someone who may be offline
-  fixMoney(o); amount = Math.round(amount) || 0; o.money += amount; o.earned += amount; o.sd = true; dirty = true;
+function credit(o, amount, from) {    // pay someone who may be offline; from = the player whose money it is
+  fixMoney(o); amount = Math.round(amount) || 0; if (from && !isAdmin(o) && !isAdmin(from)) ecoDay().p2p = (ecoDay().p2p || 0) + amount; o.money += amount; o.earned += amount; o.sd = true; dirty = true;
   if (o.ws) { quest(o, 'earn', amount); markMe(o); }
 }
 
@@ -1484,21 +1485,17 @@ function adminStats() {
   S.tour = TR.stats(players);   // 📔
   S.next = NX.stats(players);   // 🪧
   S.ftue = NBM.funnel(players, dayNum);   // 🧭 v2 newcomers step by step
-  { let sup = 0; const nC = {}; for (const x of accounts.values()) if (x.login && x.login !== '__meta' && !isAdmin(x)) { sup += (+x.money || 0) + (+x.bank || 0); if ((x.seen || []).some(d => d >= today - 6)) nC[x.career || 'none'] = (nC[x.career || 'none'] || 0) + 1; }
-    ecoDay().sup = Math.round(sup);
-    const ks = Object.keys(econLog).sort(), wk = ks.slice(-7), sum = (o, k) => { for (const d of wk) for (const [n, v] of Object.entries(econLog[d][k] || {})) o[n] = (o[n] || 0) + v; return o; };
-    const top = o => Object.entries(o).sort((x, y) => y[1] - x[1]).slice(0, 12);
-    S.eco = { days: ks.map(k => { const E = econLog[k], t = o => Object.values(o).reduce((x, y) => x + y, 0); return { k, in: t(E.in), out: t(E.out), sup: E.sup ?? null }; }),
-      src: top(sum({}, 'in')), sink: top(sum({}, 'out')), car: (cm => top(sum({}, 'car')).map(([c, v]) => [D.CAREERS[c]?.name || c, v, nC[c] || 0, cm[c] || 0]))(sum({}, 'cmin')) }; }
+  { ecoSup(); const nC = {}, of = [0, 0, 0]; for (const x of players) if ((x.seen || []).some(d => d >= today - 6)) { nC[x.career || 'none'] = (nC[x.career || 'none'] || 0) + 1; if (x.career === 'office') { of[0]++; of[1] += lvl(x); of[2] += jobXp(x.xp?.office || 0).L; } }
+    S.eco = ECO.view(econLog, nC, c => D.CAREERS[c]?.name || c, of[0] ? of.map((v, i) => i ? +(v / of[0]).toFixed(1) : v) : null); }
   S.on = onlineStats(); S.use = useStats(); S.total = total; S.online = [...online.values()].filter(o => !hidden(o) && !isAdmin(o)).length;
   return S;
 }
 // every minute: count real play (moved in the last 2 minutes) and pay the inviter once the friend reaches REF.needMin
 function refTick() {
-  const t = now();
+  const t = now(); if (Math.floor(t / 60e3) % 10 === 0) ecoSup();   // (every 10 minutes)
   for (const a of online.values()) {
     markSeen(a); nbDaily(a); gcLetter(a);
-    if (t - (a.lastMoveT || 0) < 120e3) { a.playMin = (a.playMin || 0) + 1; a.sd = true; passPt(a); if (a.playMin === 40) offerStarter(a, 'play'); if (a.career && a.career !== 'none' && !isAdmin(a)) { const E = ecoDay(); (E.cmin ||= {})[a.career] = (E.cmin[a.career] || 0) + 1; } }   // ⏱️ active minutes per career (admin: LC per minute)   // 📊 minutes of real play (for the admin stats) · 🎟️ pass points
+    if (t - (a.lastMoveT || 0) < 120e3) { a.playMin = (a.playMin || 0) + 1; a.sd = true; passPt(a); if (a.playMin === 40) offerStarter(a, 'play'); if (a.career && a.career !== 'none' && !isAdmin(a)) ECO.minute(ecoDay(), a.career, lvl(a)); }   // ⏱️ active minutes per career (admin: LC per minute)   // 📊 minutes of real play (for the admin stats) · 🎟️ pass points
     if (!a.refPend || t - (a.lastMoveT || 0) > 120e3) continue;
     a.actMin = (a.actMin || 0) + 1; a.sd = true;
     if (a.actMin < REF.needMin) continue;
@@ -3346,7 +3343,7 @@ const worth = a => WORTH.worth(a, D, { stocks: stockValue(a), held: BD.held(a) }
 
 // ------------------------------------------------------------------ persistence
 const PET_LEASH = 800;
-const SAVE_KEYS = ['shift', 'yg', 'hireR', 'gymB', 'fam', 'rf', 'brd', 'tour', 'nx', 'fxp', 'gc', 'wgs', 'wgo', 'ut', 'freeD', 'monkAt', 'monkFull', 'tid', 'ob', 'hoe', 'fseed', 'ftk', 'bb', 'aucS', 'aucD', 'sbC', 'sbT', 'plk', 'plkd', 'kord', 'kst', 'cfKing', 'alb', 'albDone', 'phd', 'pph', 'phst', 'phKing', 'avp', 'cul', 'sh', 'tg', 'lastOn', 'paidM', 'freeRn', 'rnCard', 'alms', 'dogNext', 'thiefNext', 'icuNext', 'box', 'salD', 'rkOk', 'misFan', 'arcEp', 'gup', 'gfree', 'gall', 'down1129', 'admEggs', 'admRm', 'kpick', 'lastDid', 'ranch', 'gymPass', 'eB', 'eBd', 'gymT', 'n3', 'ghostGot', 'bus99', 'condo', 'nmBag', 'pushBack', 'npcLove', 'nanFix', 'nanGem', 'devs', 'ips', 'ban', 'susL', 'docLog', 'mis', 'case', 'misNext', 'detNext', 'cases', 'docjob', 'dogq', 'ev7', 'lk', 'paidG', 'vipT', 'tpass', 'tpassP', 'tpassN', 'stBuy', 'offT', 'offN', 'paidN', 'paidThb', 'vipGot', 'remind', 'ledger', 'ledBal', 'lastOff', 'hfl', 'hwl', 'hdeco', 'koDay', 'luxT', 'useDay', 'tax', 'fuelDay', 'fuelDue', 'lotto', 'lottoRes', 'jgDay', 'santa', 'rcode', 'refBy', 'refN', 'refPend', 'refPaid', 'actMin', 'pnames', 'leash', 'leashOn', 'gang', 'gpd', 'mpd', 'idd', 'v', 'login', 'name', 'salt', 'hash', 'avatar', 'money', 'energy', 'hunger', 'health', 'career', 'licenses', 'xp', 'inv', 'x', 'y', 'earned',
+const SAVE_KEYS = ['shift', 'stkP', 'yg', 'hireR', 'gymB', 'fam', 'rf', 'brd', 'tour', 'nx', 'fxp', 'gc', 'wgs', 'wgo', 'ut', 'freeD', 'monkAt', 'monkFull', 'tid', 'ob', 'hoe', 'fseed', 'ftk', 'bb', 'aucS', 'aucD', 'sbC', 'sbT', 'plk', 'plkd', 'kord', 'kst', 'cfKing', 'alb', 'albDone', 'phd', 'pph', 'phst', 'phKing', 'avp', 'cul', 'sh', 'tg', 'lastOn', 'paidM', 'freeRn', 'rnCard', 'alms', 'dogNext', 'thiefNext', 'icuNext', 'box', 'salD', 'rkOk', 'misFan', 'arcEp', 'gup', 'gfree', 'gall', 'down1129', 'admEggs', 'admRm', 'kpick', 'lastDid', 'ranch', 'gymPass', 'eB', 'eBd', 'gymT', 'n3', 'ghostGot', 'bus99', 'condo', 'nmBag', 'pushBack', 'npcLove', 'nanFix', 'nanGem', 'devs', 'ips', 'ban', 'susL', 'docLog', 'mis', 'case', 'misNext', 'detNext', 'cases', 'docjob', 'dogq', 'ev7', 'lk', 'paidG', 'vipT', 'tpass', 'tpassP', 'tpassN', 'stBuy', 'offT', 'offN', 'paidN', 'paidThb', 'vipGot', 'remind', 'ledger', 'ledBal', 'lastOff', 'hfl', 'hwl', 'hdeco', 'koDay', 'luxT', 'useDay', 'tax', 'fuelDay', 'fuelDue', 'lotto', 'lottoRes', 'jgDay', 'santa', 'rcode', 'refBy', 'refN', 'refPend', 'refPaid', 'actMin', 'pnames', 'leash', 'leashOn', 'gang', 'gpd', 'mpd', 'idd', 'v', 'login', 'name', 'salt', 'hash', 'avatar', 'money', 'energy', 'hunger', 'health', 'career', 'licenses', 'xp', 'inv', 'x', 'y', 'earned',
   'created', 'prayDay', 'prayDays', 'folk', 'ms', 'endings', 'playMin', 'projUse', 'gsw', 'festGot', 'quests', 'qStreak', 'lastLogin', 'loginStreak', 'loginDays', 'seal', 'wquests', 'keep', 'homeBook', 'passport', 'lifeGoal', 'achGot', 'tools', 'vehicles', 'ride', 'gems', 'house', 'furniture', 'hlv', 'fpos', 'yz', 'ycrops', 'yfree', 'wst', 'msat', 'stocks', 'bank', 'bankT', 'loan', 'dz', 'awake', 'listings',
   'phone', 'contacts', 'stats', 'ach', 'title', 'jobChanges', 'enrolled', 'classes', 'office', 'garden', 'rent', 'houseSale', 'houseRent', 'down', 'happy', 'bills', 'billMonth', 'usage', 'utilOff', 'wanted', 'crimes', 'craving', 'gender', 'look', 'wardrobe',
   'balloons', 'balloon', 'auras', 'aura', 'stallTheme', 'stallThemes', 'hwD', 'hwN', 'hdD', 'hdL', 'eggs', 'mlN', 'blk', 'pwa', 'apology1204', 'fortune', 'god', 'rod', 'rods', 'rodEq', 'fairGD', 'hqgd', 'fairGN', 'yfreeEver', 'hideJob', 'hideSp', 'outfit', 'ofg', 'outfits', 'licExp', 'uniX', 'uniOk', 'phoneAsk', 'school', 'pic', 'spic', 'umbc', 'crook', 'redeem', 'rbin', 'loot', 'mail', 'fishdex', 'fcol', 'merit', 'lbn', 'lbnSeen', 'aq', 'seen', 'push', 'pushDay', 'nb', 'nbw', 'cz', 'tix', 'pyd', 'pydSet', 'card', 'pets', 'pet', 'show', 'frames', 'frame', 'egg', 'tome', 'tomeC', 'tomeMail', 'moments', 'riderBike', 'policeCar', 'gsub', 'pinLock', 'pinBad', 'gmail', 'stok', 'hown', 'bless', 'almsDay', 'adDay', 'adN',
@@ -3504,13 +3501,15 @@ async function save(force) {
 const mkt = D.STOCKS.map(s => ({ ...s, lp: Math.log(s.base), hist: [] }));
 let stockI = 0;                                         // index of the last finished candle
 const STOCK_V2 = Math.floor((Date.parse('2026-11-23T00:00:00+07:00') - D.STOCK.epoch) / D.STOCK.candleMs);   // candles from here on use the calmer model
-const STOCK_CAP = 150000, STOCK_V3 = Math.floor((Date.parse('2026-12-02T00:00:00+07:00') - D.STOCK.epoch) / D.STOCK.candleMs), STOCK_SALT = SK.salt(process.env.DATA_DIR || path.join(__dirname, '..', 'data'));   // v3: secret noise from 2 Dec   // most a player may have in one stock (at today's price): the market is a side bet, not a money press
-const stockCandle = (i, bias) => SK.candle(mkt, i, bias, STOCK_V2, STOCK_V3, STOCK_SALT, D.STOCK.keep);   // price model: server/stocks.js
-{ const n = Math.floor((Date.now() - D.STOCK.epoch) / D.STOCK.candleMs); for (let i = 1; i <= n; i++) stockCandle(i); stockI = n; }
+const STOCK_DIR = process.env.DATA_DIR || path.join(__dirname, '..', 'data'), STOCK_CAP = 150000, STOCK_V3 = Math.floor((Date.parse('2026-12-02T00:00:00+07:00') - D.STOCK.epoch) / D.STOCK.candleMs), STOCK_SALT = SK.salt(STOCK_DIR);   // v3: secret noise from 2 Dec   // most a player may have in one stock (at today's price): the market is a side bet, not a money press
+// prices go on from the file on the data volume (v4, server/stocks.js); no file yet = the old prices are played up to now once, so v4 starts where they stood
+{ const n = Math.floor((Date.now() - D.STOCK.epoch) / D.STOCK.candleMs), i0 = SK.load(STOCK_DIR, mkt);
+  if (i0 < 0) for (let i = 1; i <= n; i++) SK.candle(mkt, i, null, STOCK_V2, STOCK_V3, STOCK_SALT, D.STOCK.keep); else for (let i = i0; i < n; i++) SK.candle4(mkt, D.STOCK.keep);
+  stockI = Math.max(n, i0); SK.keepState(STOCK_DIR, mkt, stockI); }
 const stockPrice = id => { const s = mkt.find(x => x.id === id); return s ? s.hist[s.hist.length - 1][3] : 0; };
 function stockTick() {
   const n = Math.floor((Date.now() - D.STOCK.epoch) / D.STOCK.candleMs);
-  while (stockI < n) { stockI++; stockCandle(stockI, mkt.map(s => (event && s.ev?.[event.id]) || 0)); wdAt = 0; }
+  if (stockI >= n) return; while (stockI < n) { stockI++; SK.candle4(mkt, D.STOCK.keep); wdAt = 0; } SK.keepState(STOCK_DIR, mkt, stockI);
 }
 const stockView = () => ({ i: stockI, ms: D.STOCK.candleMs, l: mkt.map(s => { const h = s.hist, c = h[h.length - 1][3], p = h[Math.max(0, h.length - 49)][3]; return [s.id, c, +((c / p - 1) * 100).toFixed(2), h.slice(-24).map(x => x[3])]; }) });
 const stockValue = a => Object.entries(a.stocks || {}).reduce((t, [id, [q]]) => t + q * stockPrice(id), 0);
@@ -3542,10 +3541,10 @@ function stockTrade(a, m) {
     toast(a, `ซื้อ ${s.icon}${s.id} ${q.toLocaleString()} การ์ดบริษัท @${p.toFixed(2)} รวม ${money(total)} (ค่าธรรมเนียม ${money(fee)})`, '📈');
   } else {
     if (cur[0] < q) return toast(a, `มี ${s.id} แค่ ${cur[0].toLocaleString()} การ์ดบริษัท`, '📉', false);
-    const { get, pl, tax } = SK.sellPay(p, q, cur, D.STOCK);
+    const { get, pl, tax, gain } = SK.sellPay(p, q, cur, D.STOCK, SK.today(a, dayKey())); SK.note(a, dayKey(), gain);
     a.money += get + tax; if (tax) { a.money -= tax; ledAdd(a, -tax, '🧾 ภาษีกำไรการ์ดบริษัท'); } if (cur[0] - q > 0) a.stocks[s.id] = [cur[0] - q, cur[1]]; else delete a.stocks[s.id]; stat(a, 'trades'); // save-ok (text rename only)
     if (pl >= 5000) feed(`📈 ${a.name} ขายการ์ดบริษัท ${s.id} กำไร ${money(pl)}!`);
-    toast(a, `ขาย ${s.icon}${s.id} ${q.toLocaleString()} การ์ดบริษัท @${p.toFixed(2)} ได้ ${money(get)} · ${pl >= 0 ? 'กำไร' : 'ขาดทุน'} ${money(Math.abs(pl))}${tax ? ` (หักภาษีกำไร 15% แล้ว ${money(tax)})` : ''}`, pl >= 0 ? '💹' : '📉');
+    toast(a, `ขาย ${s.icon}${s.id} ${q.toLocaleString()} การ์ดบริษัท @${p.toFixed(2)} ได้ ${money(get)} · ${pl >= 0 ? 'กำไร' : 'ขาดทุน'} ${money(Math.abs(pl))}${tax ? ` (หักภาษีกำไรแล้ว ${money(tax)})` : ''}`, pl >= 0 ? '💹' : '📉');
   }
   markMe(a); dirty = true;
 }
@@ -3758,7 +3757,7 @@ function placeMarketOrder(a, m) {
   const fee = Math.round(deliveryFee(a.x, a.y) * DL.MARKET), tip = clamp(Math.floor(+m.tip) || 0, 0, 500);
   if (!pay(a, cost + fee + tip)) return;
   let left = n; const soldBy = new Map();
-  for (const [L, o] of offers) { while (left > 0 && L.qty > 0) { L.qty--; left--; credit(o, MKT.net(L.price)); soldBy.set(o, (soldBy.get(o) || 0) + 1); } if (L.qty <= 0) o.listings = o.listings.filter(x => x !== L); if (!left) break; }
+  for (const [L, o] of offers) { while (left > 0 && L.qty > 0) { L.qty--; left--; credit(o, MKT.net(L.price), a); soldBy.set(o, (soldBy.get(o) || 0) + 1); } if (L.qty <= 0) o.listings = o.listings.filter(x => x !== L); if (!left) break; }
   for (const [o, k] of soldBy) { trackSale(id, k); lbNote(o, '💰', `${a.name} สั่ง ${it.icon}${it.name} ของคุณ ${k} ชิ้น`); stat(o, 'psold', k); if (o.ws) { quest(o, 'sell', k); toast(o, `${a.name} สั่ง ${it.icon}${it.name} ของคุณ ${k} ชิ้น (ไรเดอร์กำลังมารับ)`, '💰'); } }
   const o = { id: nextOrder++, cust: a, custName: a.name, item: id, qty: n, price: cost, fee, tip, state: 'open', t: now(), rider: null, src: 'market' };
   orders.set(o.id, o); markMe(a); wdAt = 0;
@@ -4814,7 +4813,7 @@ function barAct(a, s, m) {
     if (!B0.tips.includes(amt) || !cd(a, 'btip', 1500, true)) return;
     const o = online.get(st0.id); if (!o) return;
     if (!pay(a, amt)) return;
-    barStage.tips += amt; credit(o, amt); joy(o, 2); markMe(a);
+    barStage.tips += amt; credit(o, amt, a); joy(o, 2); markMe(a);
     toast(o, `💵 ${a.name} ทิปให้ ${money(amt)}! ร้องต่อเลย 🎶`, '🎤'); barTell();
     return toast(a, `💵 ทิป ${money(amt)} ให้${o.name}แล้ว`, '🎤');
   }
@@ -5252,7 +5251,7 @@ function act(a, m) {
       for (const [L, o] of offers) {
         while (want > 0 && L.qty > 0 && a.money >= L.price) {
           a.money -= L.price; L.qty--; want--; bought++; spent += L.price; soldBy.set(o, (soldBy.get(o) || 0) + 1);
-          credit(o, MKT.net(L.price));
+          credit(o, MKT.net(L.price), a);
         }
         if (L.qty <= 0) o.listings = o.listings.filter(x => x !== L);
         if (want <= 0 || a.money < L.price) break;
@@ -5569,7 +5568,7 @@ function act(a, m) {
       const target = (pt.dz || [])[0];
       if (!target) {                                    // check-up only
         let fee = 25, paid = 0;
-        if (!pt.npc) { const f = paid = DOCFEE.take(pt); credit(a, f); fee = 40; markMe(pt); toast(pt, `หมอ${a.name}ตรวจร่างกายให้ สุขภาพ +25 (ค่ารักษา ${money(f)})`, '🩺'); }   // the agreed fee goes straight to the doctor; the town adds a small bonus
+        if (!pt.npc) { const f = paid = DOCFEE.take(pt); credit(a, f, pt); fee = 40; markMe(pt); toast(pt, `หมอ${a.name}ตรวจร่างกายให้ สุขภาพ +25 (ค่ารักษา ${money(f)})`, '🩺'); }   // the agreed fee goes straight to the doctor; the town adds a small bonus
         pt.health = Math.min(hCap(pt), pt.health + 25);
         const got = earn(a, fee * bm); addXp(a, 1, 'doctor');
         if (pt.npc) beds[s.idx] = null; else standUp(pt);   // one check-up per visit (staying in bed let a doctor tap it over and over for money)
@@ -5586,7 +5585,7 @@ function act(a, m) {
       }
       let fee = 55, paid = 0;
       if (pt.npc) pt.dz = pt.dz.filter(x => x !== target);
-      else { cure(pt, target); const f = paid = DOCFEE.take(pt); credit(a, f); fee = 60; markMe(pt); toast(pt, `หมอ${a.name}รักษา${DZ[target].name}หายแล้ว! (ค่ารักษา ${money(f)})`, '💉'); }
+      else { cure(pt, target); const f = paid = DOCFEE.take(pt); credit(a, f, pt); fee = 60; markMe(pt); toast(pt, `หมอ${a.name}รักษา${DZ[target].name}หายแล้ว! (ค่ารักษา ${money(f)})`, '💉'); }
       pt.health = Math.min(hCap(pt), pt.health + 20);
       const got = earn(a, fee * bm); addXp(a, 2, 'doctor'); quest(a, 'treat'); stat(a, 'treated');
       if (!pt.dz.length) { if (pt.npc) beds[s.idx] = null; else standUp(pt); }
@@ -6143,6 +6142,7 @@ function shiftEnd(a) {
     net = earn(a, Math.round(r.pay * jobPay(a) / D.JOB_PAY_MUL * (1 + boost(a, car) || 1))); addXp(a, JX.misXp(car) * r.part, car); joy(a, r.g ? 6 : 1); quest(a, 'play');
     if (r.g && r.part > .6) { quest(a, 'work'); quest(a, 'job_' + car); stat(a, 'jobmis'); stat(a, 'missions'); }   // a shift takes as long as one mission
   }
+  if (!isAdmin(a)) ECO.shift(ecoDay(), car, r.g, net, Math.max(0, t - s.t0) / 60000);   // 📊
   if (firstS && !isAdmin(a)) feed(`🏅 ${a.name} เข้ากะ${D.CAREERS[car].name}ได้เกรด S ครั้งแรก!`);
   markMe(a); send(a, { t: 'sh', op: 'end', k, g: r.g, score: s.score, best: best ? 1 : 0, was, n: s.n, miss: s.miss, row: s.best, pay: net, xp: Math.round(((a.xp?.[car] || 0) - xp0) * 10) / 10, next: a.jgNext['sh_' + k] });
 }
@@ -6207,7 +6207,7 @@ function answerReq(a, m) {
     if (!cd(f, 'docheal', 15000)) return toast(a, 'หมอกำลังพักมือ รอสักครู่', '⏳', false);
     if (!spend(f, 3)) return toast(a, 'หมอเหนื่อยเกินไปตอนนี้', '⏳', false);
     if (a.money < r.fee) return toast(a, 'เงินไม่พอจ่ายค่ารักษา', '💸', false);
-    a.money -= r.fee; credit(f, r.fee);
+    a.money -= r.fee; credit(f, r.fee, a);
     const heal = 25 + 4 * lvl(f, 'doctor') + 8 * tier(f, 'doctor');
     a.health = Math.min(hCap(a), a.health + heal); addXp(f, 1, 'doctor');
     markMe(a); markMe(f);
@@ -6560,6 +6560,7 @@ function misView(a) {
   const cur = c && { tw: c.k === 'twist' ? MISFUN.TWISTS.find(w => w[0] === c.tw)?.[3].map(x => x[0]) : undefined, area: c.area || 'town', k: c.k, x: c.x, y: c.y, label: c.label, icon: c.icon, who: c.who, items: c.items, sec: c.sec, prog: c.prog, hc: c.hc, animal: c.animal, to: c.to, phase: c.phase, fx: c.fx, fy: c.fy, cx: c.cx, cy: c.cy, co: c.co, fk: c.fk, ft: c.ft, cg: c.cg ? { k: c.cg.k, v: Math.round(c.cg.v), eyes: c.cg.eyes } : undefined };
   return { exam: m.exam || 0, arc: m.arc || 0, kind: m.kind || '', who: m.kind === 'icu' ? m.who : undefined, title: m.title, icon: m.icon, story: m.story, i: m.i, until: m.until, t0: m.t0, steps: m.steps.map((s, j) => ({ k: s.k, label: s.label, done: j < m.i })), cur };
 }
+const ecoMis = (a, m, ...r) => { if (!isAdmin(a)) ECO.mission(ecoDay(), m.car, ...r); };   // 📊 how missions end (server/ecostat.js)
 function misNext(a) {
   const m = a.mis; m.i++;
   if (m.i < m.steps.length) { FX0(a, 'step'); markMe(a); return; }
@@ -6569,6 +6570,7 @@ function misNext(a) {
   const pay1 = Math.round(pay0 * Math.max(.5, 1 + (m.bonus || 0)) * (m.arc ? 1.5 : m.exam ? 1.3 : 1)), tipv = MISFUN.tip(pay1, sn, fans), pay = pay1 + tipv;
   if (sn === 3 && !m.kind) { a.misFan = { ...a.misFan, [m.car]: fans + 1 }; const ft = MISFUN.fanTitle(fans + 1); if (ft && ft !== MISFUN.fanTitle(fans)) feed(`⭐ ${a.name} ${ft}แล้ว! (${G_CAR_NAME(m.car)})`); }
   a.mis = null; if (m.kind === 'icu') { a.icuNext = t + D.ICU.next; a.misNext = Math.max(a.misNext || 0, t + 18000); quest(a, 'treat'); stat(a, 'treated'); feed(`🚑 หมอ${a.name} ช่วยชีวิตคนไข้ในเคส "${m.title}" สำเร็จ`); } else { a.misNext = t + 18000; if (m.car === 'doctor') a.icuNext = Math.max(a.icuNext || 0, t + 18000); quest(a, 'job_' + m.car); stat(a, 'jobmis'); if (m.car === 'detective') a.cases = [...(a.cases || []), { t: m.title, i: m.icon, d: t, c: m.steps.filter(s => s.k === 'talk' || s.k === 'find').map(s => s.label).slice(0, 4) }].slice(-40); }   /* 🕵️ the case notebook */ earn(a, pay); addXp(a, JX.misXp(m.car), m.car); stat(a, 'missions'); joy(a, 6); markMe(a);   // save-ok: the finished mission clears itself
+  ecoMis(a, m, 'ok', min, (t - m.t0) / m.limit, a.lastDed?.gross ?? pay, sn);   // 📊
   const dd = a.lastDed || { tax: 0, loan: 0, net: pay }, ded = [dd.tax ? `ภาษี ${money(dd.tax)}` : '', dd.loan ? `ผ่อนกู้ ${money(dd.loan)}` : ''].filter(Boolean).join(' · ');
   send(a, { t: 'mstar', icu: m.kind === 'icu' ? m.who || 1 : 0, title: m.title, icon: m.icon, pay: dd.gross ?? pay, net: ded ? dd.net : 0, ded, cap: dd.cap < 1 ? [dd.cap < .5 ? 5 : 3, Math.round(dd.cap * 100)] : 0, early, n: sn, tip: tipv, fans: sn === 3 && !m.kind ? fans + 1 : 0,
     why: MISFUN.starWhy({ frac: (t - m.t0) / m.limit, acc: m.acc, wrong: m.wrong, pen: m.pen, skip: m.skip }) });   // 💰 everything about the pay is on this one card (it was a long notice beside a card with only stars)
@@ -6592,6 +6594,7 @@ const misSpot = (x, y) => { const L = reachFrom(x, y, 3, 7, 3).filter(p => MP.cl
 const misUp = (a, s, up, good = 1) => send(a, { t: 'mfx', kind: 'play', x: a.x, y: a.y, s, p: Math.round((up || 0) * 100), good });
 function misTick(a, t, dt) {
   const m = a.mis, c = m.steps[m.i];
+  if (t > m.until) ecoMis(a, m, 'late');   // 📊
   if (t > m.until) { a.mis = null; if (m.kind === 'icu') a.icuNext = t + D.ICU.next; else a.misNext = t + 36000; joy(a, -3); markMe(a); return toast(a, `⏰ หมดเวลา! ภารกิจ "${m.title}" ล้มเหลว`, '😢', false); }
   if (c && MIS.insideTarget(c, D.roomAt(a.x, a.y)?.outside)) return misNext(a);   // already inside that building
   if (!c || areaId(a) !== (c.area || 'town')) return;
@@ -6889,7 +6892,7 @@ function photoAct(a, m) {
     if (g.hire) {   // 🤝 a hired portrait: the fee (held since accept) goes to the photographer, or back on a miss
       const c = [...accounts.values()].find(o => o.id === g.hire.from);
       if (!st) { if (c) { credit(c, g.hire.fee); toast(c, `📷 ${a.name} ถ่ายเบลอ คืนเงิน ${money(g.hire.fee)} แล้ว`, '📸', false); } return toast(a, '📷 ภาพเบลอ! คืนเงินให้ผู้จ้างแล้ว', '📸', false); }
-      credit(a, g.hire.fee); PHOTO.addStars(a, st, wk); addXp(a, 1); stat(a, 'phhire'); a.sd = true;
+      credit(a, g.hire.fee, c || a); PHOTO.addStars(a, st, wk); addXp(a, 1); stat(a, 'phhire'); a.sd = true;
       if (c) { PHOTO.portrait(c, a.name, st, t); c.sd = true; if (c.ws) { markMe(c); toast(c, `📸 ${a.name} ถ่ายรูปให้คุณแล้ว ${'⭐'.repeat(st)} · ดูได้ในโปรไฟล์`, '📸'); } }
       markMe(a); return toast(a, `📸 ถ่ายรูปให้ ${g.hire.name} ${'⭐'.repeat(st)} · ได้ค่าจ้าง ${money(g.hire.fee)}`, '📸');
     }
@@ -6980,6 +6983,7 @@ function misAct(a, m) {
     return toast(a, `${a.mis.icon} ภารกิจใหม่: ${a.mis.title} — ${a.mis.story} (เวลา ${Math.round(a.mis.limit / 6000) / 10} นาที)${D.roomAt(a.x, a.y) ? ' · 🚪 เดินออกนอกอาคารเพื่อเริ่มทำภารกิจ' : ''}`, '📋');
   }
   if (!a.mis) return;
+  if (m.op === 'quit') ecoMis(a, a.mis, 'quit');
   if (m.op === 'quit') { if (a.mis.kind === 'icu') a.icuNext = now() + D.ICU.next / 2; else a.misNext = now() + 30000; if (a.mis.car === 'doctor') { a.icuNext = Math.max(a.icuNext || 0, now() + 22500); a.misNext = Math.max(a.misNext || 0, now() + 22500); } a.mis = null; markMe(a); return toast(a, 'ยกเลิกภารกิจแล้ว', 'ℹ️', false); }   // save-ok: a quit case clears itself
   if (m.op === 'unask') { const c = a.mis.steps[a.mis.i]; if (c?.k === 'talk' && c.asked) { c.asked = false; c.askAt = now() + 2500; } return; }
   if (m.op === 'care') { const c = a.mis.steps[a.mis.i]; if (c?.k === 'escort' && !a.down && cd(a, 'miscare', 90, true)) MP.care(c, a); return; }   // 👫 the hand you give on the way
@@ -7285,7 +7289,7 @@ function donate(a, m) {
   if (o.career !== 'beggar') return toast(a, `${o.name} ไม่ได้เป็นขอทาน`, '⚠️', false);
   const amt = clamp(Math.floor(+m.amt) || 0, 1, 100000);
   if (!pay(a, amt)) return;
-  credit(o, amt); stat(o, 'alms'); stat(a, 'donated'); joy(o, 4);
+  credit(o, amt, a); stat(o, 'alms'); stat(a, 'donated'); joy(o, 4);
   const j = Math.min(D.HAPPY.donateMax, 4 + Math.floor(amt / 15)); joy(a, j);
   toast(a, `บริจาค ${money(amt)} ให้ ${o.name} อิ่มบุญ มีความสุข +${j}`, '🙏'); toast(o, `${a.name} บริจาคให้คุณ ${money(amt)}`, '🙏');
   if (amt >= 5000) feed(`🙏 ${a.name} ใจบุญ บริจาคให้ขอทาน ${money(amt)}`);
@@ -7858,7 +7862,7 @@ function meView(a) {
     fam: famMe(a), brd: BR.view(a), seal: SEAL.mine(a, now(), isAdmin(a)), tour: tourSee(a), plk: a.plk || 0, ofg: a.ofg || '', bb: BB.view(a, dayKey()), bbLeft: 864e5 - (now() + 7 * 3600e3) % 864e5, fseed: FARM.freeLeft(a), alb: a.alb || {}, pph: a.pph || [], phKing: phKing(a) ? 1 : 0, run: !!a.run, hideSp: !!a.hideSp, married: !!a.spouse, spouseNear: spouseNear(a), rod: a.rod || 0, fishLv: fishLv(a), frec: a.fishRec || {}, fcol: a.fcol || [], rf: a.rf || null, lbc: a.lbc || {}, merit: a.merit || 0, aq: a.aq || [], aqSlots: aqSlots(a), pushN: (a.push || []).length, card: cardOn(a) ? { until: a.card.until, got: a.card.last === dayKey() ? 1 : 0 } : null, tp: !passOn() ? 0 : passTier(a) * (passPrem(a) ? 2 : 1) - passOf(a).f.length - (passPrem(a) ? passOf(a).g.length : 0), czNet: a.cz?.d === dayKey() ? a.cz.net : 0, dk: Math.round(drunkLv(a)), bar: inBar(a) ? barView() : null, tix: a.tix || 0, pyd: a.pyd || [], tg: TGD.view(a), ob: OB.view(a), nx: NX.view(a, dayKey(), nxAt), nb: a.nb ? NBM.view(a, dayKey(), dayKeyAt(a.nb.t0)) : null, lbn: a.lbn || [], lbnSeen: a.lbnSeen || 0, fishXp: a.xp?.fisher || 0, hideJob: !!a.hideJob, outfit: a.outfit || '', pets: a.pets || [], pet: a.pet || '', show: showOf(a), pnames: a.pnames || {}, leash: a.leash ? 1 : 0, leashOn: a.leashOn ? 1 : 0, leashPrice: PET_LEASH, frames: a.frames || [], frame: frameOf(a), rods: a.rods || [], rodEq: rodOf(a) ? (a.rods.includes(a.rodEq) ? a.rodEq : a.rods[0]) : '', outfits: a.outfits || [], fishdex: a.fishdex || {}, wearing: outfitOf(a),
     created: a.created || 0, licExp: a.licExp || {}, desk: a.desk ?? -1, tut: (a.tut || 0) > now() ? 1 : 0,
     mis: misView(a), misNext: a.misNext || 0, rival: a.rival ? { x: a.rival.x, y: a.rival.y, name: a.rival.name, until: a.rival.until, lv: a.rival.lv } : null, rb: a.rb ? 1 : 0,
-    np: nightPass(a) ? 1 : 0, cop: [a.stats?.thieves || 0, a.stats?.dogs || 0], doc: a.stats?.treated || 0, aucS: a.aucS === dayKey() ? 1 : 0, aucP: WAUC.todayProfit(a, dayKey()), aucCap: WAUC.DAY_CAP, auc: a.auc ? { stage: a.auc.stage, name: a.auc.name, icon: a.auc.icon, items: a.auc.items, cond: a.auc.cond, lo: a.auc.lo, hi: a.auc.hi, safe: WAUC.safe(a.auc.lo, a.auc.hi), until: a.auc.until, my: a.auc.my, bots: [...a.auc.bots.map(b => ({ name: b.name, style: b.style, sent: !!b.sent })), ...(hallOf(a.auc) ? [...aucHall.ppl].filter(n => n !== a.name).map(n => ({ name: n, style: '👤 ผู้เล่นจริง', sent: !!aucHall.bids[n], pl: 1 })) : [])], secret: a.auc.secret || 0, pend: a.auc.pend || 0, paid: a.auc.paid || 0, took: a.auc.took || 0, real: a.auc.stage === 'done' ? a.auc.real : null, result: a.auc.result || null, win: a.auc.win || null, net: a.auc.net ?? null } : null, aucNext: a.aucNext || 0,
+    np: nightPass(a) ? 1 : 0, cop: [a.stats?.thieves || 0, a.stats?.dogs || 0], doc: a.stats?.treated || 0, aucS: a.aucS === dayKey() ? 1 : 0, stkP: SK.today(a, dayKey()), aucP: WAUC.todayProfit(a, dayKey()), aucCap: WAUC.DAY_CAP, auc: a.auc ? { stage: a.auc.stage, name: a.auc.name, icon: a.auc.icon, items: a.auc.items, cond: a.auc.cond, lo: a.auc.lo, hi: a.auc.hi, safe: WAUC.safe(a.auc.lo, a.auc.hi), until: a.auc.until, my: a.auc.my, bots: [...a.auc.bots.map(b => ({ name: b.name, style: b.style, sent: !!b.sent })), ...(hallOf(a.auc) ? [...aucHall.ppl].filter(n => n !== a.name).map(n => ({ name: n, style: '👤 ผู้เล่นจริง', sent: !!aucHall.bids[n], pl: 1 })) : [])], secret: a.auc.secret || 0, pend: a.auc.pend || 0, paid: a.auc.paid || 0, took: a.auc.took || 0, real: a.auc.stage === 'done' ? a.auc.real : null, result: a.auc.result || null, win: a.auc.win || null, net: a.auc.net ?? null } : null, aucNext: a.aucNext || 0,
     cook: a.cook ? { rid: a.cook.rid, hand: a.cook.hand, plated: a.cook.plated, until: a.cook.until, limit: a.cook.limit, comps: a.cook.comps.map(c => ({ ing: c.ing, ops: c.ops, k: c.k, at: c.at, t: c.t, prog: c.prog, ready: c.ready, burnt: c.burnt })) } : null,
     dogq: a.dogq ? { kind: a.dogq.kind || 'dog', stole: a.dogq.stole, dog: a.dogq.dog, name: a.dogq.name, owner: a.dogq.owner, x: a.dogq.x, y: a.dogq.y, t0: a.dogq.t0, until: a.dogq.until, hint: a.dogq.hint, hc: a.dogq.hc } : null, dogNext: a.dogNext || 0, thiefNext: a.thiefNext || 0, jgNext: a.jgNext || {}, shift: a.shift || null,
     icu: a.mis?.kind === 'icu' && a.mis.game || null, icuNext: a.icuNext || 0,
@@ -8086,7 +8090,7 @@ function login(ws, m, pre, gNew) {
     map: { w: D.W, h: D.H, tiles: D.TILES, und: D.UND, buildings: D.BUILDINGS, dirt: D.DIRT }, projPlace: D.PROJ_PLACE, stations: D.STATIONS.filter(s => s.type !== 'fishspot').map(s => s.type === 'tome' ? { ...s, x: -99, y: -99, bx: 0, by: 0 } : s), /* 📕 tome spots come one at a time in me.tomeAt */ areas: D.AREAS, looks: D.LOOKS, shirts: D.SHIRTS, solid: D.SOLID,
     items: D.ITEMS, buffs: BF.BUFFS, cats: D.CATEGORIES, crops: D.CROPS, recipes: D.RECIPES, vpaint: { cost: VP.COST, hues: VP.HUES }, crafts: D.CRAFTS, shardGems: D.SHARD_GEMS, gear: { types: GR.TYPES, ores: GR.ORES, smeltN: GR.SMELT_N, cost: Array.from({ length: GR.MAX + 1 }, (_, i) => i >= 2 ? GR.money(i) : 0), hours: Array.from({ length: GR.MAX + 1 }, (_, i) => GR.hours(i)), bonus: Array.from({ length: GR.MAX + 1 }, (_, i) => GR.bonus(i)), extra: Array.from({ length: GR.MAX + 1 }, (_, i) => GR.extra(i)), mats: Object.fromEntries(Object.keys(GR.TYPES).map(t => [t, Array.from({ length: GR.MAX + 1 }, (_, i) => GR.mats(t, i))])) }, fireworks: D.FIREWORKS, cook: D.COOK, photo: PHOTO.pub(phAt), careers: D.CAREERS, ghost: D.GHOST, licenses: D.LICENSES,
     titles: D.OFFICE_TITLES, wages: D.OFFICE_WAGE, speed: SPEED, clock: D.CLOCK, run: D.RUN, build: BUILD, fishing: D.FISHING, rides: D.RIDES, gym: D.GYM, study: STUDY.GAMES, ranch: D.RANCH, gymPass: D.GYM_PASS, football: D.FOOTBALL, lk: D.LK, fair: D.FAIR, pool: D.POOL, pshop: D.PSHOP, sweets: D.SWEETS, tarot: D.TAROT, fortuneCfg: D.FORTUNE, energyMul: D.ENERGY_MUL, pay: payOn() || payPv() || isAdmin(a) ? { on: payOn() ? 1 : 0, pv: payPv() ? 1 : 0, sb: PAY.SANDBOX ? 1 : 0, vip: PAY.PACKS.find(x => x.id === 'vip').thb, angel: PAY.PACKS.find(x => x.id === 'angel').thb } : null, ads: ADS_GAME ? { client: ADS_CLIENT, test: ADS_TEST ? 1 : 0, daily: ADS.daily, gems: ADS.gems, energy: ADS.energy } : null, tshop: D.TSHOP, templeq: { pray: D.TEMPLEQ.pray }, homeTiers: D.HOME_TIERS, homeStyles: D.HOME_STYLES, homeLv: D.HOME_LV, jobGames: D.JOBGAMES, wsh: { ...SHIFT.rules(), pm: D.JOB_PAY_MUL }, balloons: D.BALLOONS, taxi: { phone: TAXI.phone, base: TAXI.base, perTile: TAXI.perTile, far: TAXI.far, dest: TAXI_DEST }, outfitDefs: D.OUTFITS, doctor: D.DOCTOR, icu: D.ICU, adminName: ADMIN_NAME, adminTitle: ADMIN_TITLE, radius: D.RADIUS, chat: [...sysLog.slice(-10), ...chatLog.filter(m => !(m.id < 0)).slice(-30), ...(gangOf(a)?.chat || []).slice(-15)].sort((x, y) => (x.ts || 0) - (y.ts || 0)), isNew, dayMs: D.DAY_MS, hours: D.HOURS, deskOf: D.DESK_OF, shift: D.SHIFT, months: D.MONTHS, monthDays: D.MONTH_DAYS,
-    auraFx: AURA_FX, foodE: VITALS.foodEnergy({ hunger: 1 }) ? VITALS.FOOD_E : 0, eggBook: EG.BOOK, props: D.PROPS, trees: D.TREES, yard: D.YARD, cstore: D.CSTORE, stocks: D.STOCKS.map(({ id, name, icon, desc }) => ({ id, name, icon, desc })), stockFee: [D.STOCK.fee, D.STOCK.feeMin], diseases: D.DISEASES, treatments: D.TREATMENTS, ach: D.ACHIEVEMENTS, lux: D.LUX_TITLES, payTitle: D.PAY_TITLE, eggBook: EG.BOOK, epilogue: MS.EPILOGUE, folkLv: D.FOLK_LV, folkPay: D.FOLK_REWARD, s2: MS.S2, s3: { open: S3_OPEN, ch: S3.CH, q: S3.Q, sample: S3.SAMPLE, care: S3.CARE, letter: Object.fromEntries(Object.entries(S3.LETTER).map(([k, v]) => [k, v.t])), ld: S3.LETTER_DAYS }, treats: D.TREATS, fish: D.FISH, fishRarity: D.FISH_RARITY, fishSets: RAR.SETS, fishSea: RAR.SEASONS, fishAt: Object.fromEntries(Object.entries(RAR.AT).map(([k, v]) => [k, v.name])), fishCol: D.FISH_COL, casino: D.CASINO, arcade: D.ARCADE, bar: D.BAR, rich: RICH.gems, xmasEnd: D.XMAS_END, vapid: PUSH.publicKey(), nbSteps: NB.map(({ id, text, n, go, money, gems }) => ({ id, text, n, go, money, gems })), nbEnd: NB_END, tguide: TGD.pub(), pets: D.PETS, frameDefs: D.FRAMES, rods: D.RODS, rodOrder: D.ROD_ORDER,
+    auraFx: AURA_FX, foodE: VITALS.foodEnergy({ hunger: 1 }) ? VITALS.FOOD_E : 0, eggBook: EG.BOOK, props: D.PROPS, trees: D.TREES, yard: D.YARD, cstore: D.CSTORE, stocks: D.STOCKS.map(({ id, name, icon, desc }) => ({ id, name, icon, desc })), stockFee: [D.STOCK.fee, D.STOCK.feeMin], stockTax: SK.STEPS, diseases: D.DISEASES, treatments: D.TREATMENTS, ach: D.ACHIEVEMENTS, lux: D.LUX_TITLES, payTitle: D.PAY_TITLE, eggBook: EG.BOOK, epilogue: MS.EPILOGUE, folkLv: D.FOLK_LV, folkPay: D.FOLK_REWARD, s2: MS.S2, s3: { open: S3_OPEN, ch: S3.CH, q: S3.Q, sample: S3.SAMPLE, care: S3.CARE, letter: Object.fromEntries(Object.entries(S3.LETTER).map(([k, v]) => [k, v.t])), ld: S3.LETTER_DAYS }, treats: D.TREATS, fish: D.FISH, fishRarity: D.FISH_RARITY, fishSets: RAR.SETS, fishSea: RAR.SEASONS, fishAt: Object.fromEntries(Object.entries(RAR.AT).map(([k, v]) => [k, v.name])), fishCol: D.FISH_COL, casino: D.CASINO, arcade: D.ARCADE, bar: D.BAR, rich: RICH.gems, xmasEnd: D.XMAS_END, vapid: PUSH.publicKey(), nbSteps: NB.map(({ id, text, n, go, money, gems }) => ({ id, text, n, go, money, gems })), nbEnd: NB_END, tguide: TGD.pub(), pets: D.PETS, frameDefs: D.FRAMES, rods: D.RODS, rodOrder: D.ROD_ORDER,
     shop: { vehicles: D.VEHICLES, tools: D.TOOLS, toolPrices: D.TOOL_PRICES, housePrices: D.HOUSE_PRICES, houseRent: D.HOUSE_RENT, furniture: D.FURNITURE, plantIndoor: D.PLANT_INDOOR, hfloors: D.HOME_FLOORS, hwalls: D.HOME_WALLS, floorPrice: D.FLOOR_PRICE, floors: D.HOUSE_FLOORS, bank: D.BANK },
   });
   meSend(a, true); send(a, worldView()); send(a, msView(a));
@@ -8113,7 +8117,7 @@ function guestLogin(ws) {
     map: { w: D.W, h: D.H, tiles: D.TILES, und: D.UND, buildings: D.BUILDINGS }, projPlace: D.PROJ_PLACE, stations: D.STATIONS.filter(s => s.type !== 'fishspot').map(s => s.type === 'tome' ? { ...s, x: -99, y: -99, bx: 0, by: 0 } : s), /* 📕 tome spots come one at a time in me.tomeAt */ areas: D.AREAS, looks: D.LOOKS, shirts: D.SHIRTS, solid: D.SOLID,
     items: D.ITEMS, buffs: BF.BUFFS, cats: D.CATEGORIES, crops: D.CROPS, recipes: D.RECIPES, vpaint: { cost: VP.COST, hues: VP.HUES }, crafts: D.CRAFTS, shardGems: D.SHARD_GEMS, gear: { types: GR.TYPES, ores: GR.ORES, smeltN: GR.SMELT_N, cost: Array.from({ length: GR.MAX + 1 }, (_, i) => i >= 2 ? GR.money(i) : 0), hours: Array.from({ length: GR.MAX + 1 }, (_, i) => GR.hours(i)), bonus: Array.from({ length: GR.MAX + 1 }, (_, i) => GR.bonus(i)), extra: Array.from({ length: GR.MAX + 1 }, (_, i) => GR.extra(i)), mats: Object.fromEntries(Object.keys(GR.TYPES).map(t => [t, Array.from({ length: GR.MAX + 1 }, (_, i) => GR.mats(t, i))])) }, fireworks: D.FIREWORKS, cook: D.COOK, photo: PHOTO.pub(phAt), careers: D.CAREERS, ghost: D.GHOST, licenses: D.LICENSES,
     titles: D.OFFICE_TITLES, wages: D.OFFICE_WAGE, speed: SPEED, clock: D.CLOCK, run: D.RUN, build: BUILD, fishing: D.FISHING, rides: D.RIDES, gym: D.GYM, study: STUDY.GAMES, ranch: D.RANCH, gymPass: D.GYM_PASS, football: D.FOOTBALL, lk: D.LK, fair: D.FAIR, pool: D.POOL, pshop: D.PSHOP, sweets: D.SWEETS, tarot: D.TAROT, fortuneCfg: D.FORTUNE, energyMul: D.ENERGY_MUL, pay: null, ads: ADS_GAME ? { client: ADS_CLIENT, test: ADS_TEST ? 1 : 0, daily: ADS.daily, gems: ADS.gems, energy: ADS.energy } : null, tshop: D.TSHOP, templeq: { pray: D.TEMPLEQ.pray }, homeTiers: D.HOME_TIERS, homeStyles: D.HOME_STYLES, homeLv: D.HOME_LV, jobGames: D.JOBGAMES, wsh: { ...SHIFT.rules(), pm: D.JOB_PAY_MUL }, balloons: D.BALLOONS, taxi: { phone: TAXI.phone, base: TAXI.base, perTile: TAXI.perTile, far: TAXI.far, dest: TAXI_DEST }, outfitDefs: D.OUTFITS, doctor: D.DOCTOR, icu: D.ICU, adminName: ADMIN_NAME, adminTitle: ADMIN_TITLE, radius: D.RADIUS, chat: [...sysLog.slice(-10), ...chatLog.filter(m => !(m.id < 0)).slice(-30), ...(gangOf(a)?.chat || []).slice(-15)].sort((x, y) => (x.ts || 0) - (y.ts || 0)), isNew: 0, dayMs: D.DAY_MS, hours: D.HOURS, deskOf: D.DESK_OF, shift: D.SHIFT, months: D.MONTHS, monthDays: D.MONTH_DAYS,
-    auraFx: AURA_FX, foodE: VITALS.foodEnergy({ hunger: 1 }) ? VITALS.FOOD_E : 0, eggBook: EG.BOOK, props: D.PROPS, trees: D.TREES, yard: D.YARD, cstore: D.CSTORE, stocks: D.STOCKS.map(({ id, name, icon, desc }) => ({ id, name, icon, desc })), stockFee: [D.STOCK.fee, D.STOCK.feeMin], diseases: D.DISEASES, treatments: D.TREATMENTS, ach: D.ACHIEVEMENTS, lux: D.LUX_TITLES, payTitle: D.PAY_TITLE, eggBook: EG.BOOK, epilogue: MS.EPILOGUE, folkLv: D.FOLK_LV, folkPay: D.FOLK_REWARD, s2: MS.S2, s3: { open: S3_OPEN, ch: S3.CH, q: S3.Q, sample: S3.SAMPLE, care: S3.CARE, letter: Object.fromEntries(Object.entries(S3.LETTER).map(([k, v]) => [k, v.t])), ld: S3.LETTER_DAYS }, treats: D.TREATS, fish: D.FISH, fishRarity: D.FISH_RARITY, fishSets: RAR.SETS, fishSea: RAR.SEASONS, fishAt: Object.fromEntries(Object.entries(RAR.AT).map(([k, v]) => [k, v.name])), fishCol: D.FISH_COL, casino: D.CASINO, arcade: D.ARCADE, bar: D.BAR, rich: RICH.gems, xmasEnd: D.XMAS_END, vapid: PUSH.publicKey(), nbSteps: NB.map(({ id, text, n, go, money, gems }) => ({ id, text, n, go, money, gems })), nbEnd: NB_END, tguide: TGD.pub(), pets: D.PETS, frameDefs: D.FRAMES, rods: D.RODS, rodOrder: D.ROD_ORDER,
+    auraFx: AURA_FX, foodE: VITALS.foodEnergy({ hunger: 1 }) ? VITALS.FOOD_E : 0, eggBook: EG.BOOK, props: D.PROPS, trees: D.TREES, yard: D.YARD, cstore: D.CSTORE, stocks: D.STOCKS.map(({ id, name, icon, desc }) => ({ id, name, icon, desc })), stockFee: [D.STOCK.fee, D.STOCK.feeMin], stockTax: SK.STEPS, diseases: D.DISEASES, treatments: D.TREATMENTS, ach: D.ACHIEVEMENTS, lux: D.LUX_TITLES, payTitle: D.PAY_TITLE, eggBook: EG.BOOK, epilogue: MS.EPILOGUE, folkLv: D.FOLK_LV, folkPay: D.FOLK_REWARD, s2: MS.S2, s3: { open: S3_OPEN, ch: S3.CH, q: S3.Q, sample: S3.SAMPLE, care: S3.CARE, letter: Object.fromEntries(Object.entries(S3.LETTER).map(([k, v]) => [k, v.t])), ld: S3.LETTER_DAYS }, treats: D.TREATS, fish: D.FISH, fishRarity: D.FISH_RARITY, fishSets: RAR.SETS, fishSea: RAR.SEASONS, fishAt: Object.fromEntries(Object.entries(RAR.AT).map(([k, v]) => [k, v.name])), fishCol: D.FISH_COL, casino: D.CASINO, arcade: D.ARCADE, bar: D.BAR, rich: RICH.gems, xmasEnd: D.XMAS_END, vapid: PUSH.publicKey(), nbSteps: NB.map(({ id, text, n, go, money, gems }) => ({ id, text, n, go, money, gems })), nbEnd: NB_END, tguide: TGD.pub(), pets: D.PETS, frameDefs: D.FRAMES, rods: D.RODS, rodOrder: D.ROD_ORDER,
     shop: { vehicles: D.VEHICLES, tools: D.TOOLS, toolPrices: D.TOOL_PRICES, housePrices: D.HOUSE_PRICES, houseRent: D.HOUSE_RENT, furniture: D.FURNITURE, plantIndoor: D.PLANT_INDOOR, hfloors: D.HOME_FLOORS, hwalls: D.HOME_WALLS, floorPrice: D.FLOOR_PRICE, floors: D.HOUSE_FLOORS, bank: D.BANK },
   });
   meSend(a, true); send(a, worldView()); send(a, msView(a)); sendRoster();
@@ -9995,7 +9999,7 @@ function tick() {
   if (event && t > event.until) { event = null; feed('🌤️ เหตุการณ์พิเศษจบลงแล้ว'); wdAt = 0; }
   if (!event && t > nextEventAt) {
     const e = D.EVENTS[rint(0, D.EVENTS.length - 1)];
-    event = { ...e, until: t + rnd(150, 240) * 1000 };
+    event = { ...e, until: t + rnd(150, 240) * 1000 }; SK.jump(mkt, e.id, D.EVENTS.map(x => x.id));
     nextEventAt = event.until + rnd(150, 300) * 1000;
     feed(e.text); wdAt = 0;
   }

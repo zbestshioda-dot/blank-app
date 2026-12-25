@@ -108,18 +108,24 @@ function asUse(U, wN) {
     <div class="sub" style="margin-top:6px">เล่นไปนานแค่ไหนรวม</div>${q(U.quitMin)}
     <div class="sub" style="margin-top:6px">เลเวลตอนเลิก</div>${q(U.quitLv)}` : ''}`;
 }
-// 💰 money in / out of town (last 7 real days)
+// 💰 money made and gone in town (server/ecostat.js: what only changes hands is on its own line)
 function asEco(E) {
   if (!E?.days?.length) return '';
-  const max = Math.max(1, ...E.days.flatMap(d => [d.in, d.out]));
+  const max = Math.max(1, ...E.days.flatMap(d => [d.in, d.out])), W = E.days.slice(-7), pc = (a, b) => b ? Math.round(a / b * 100) : 0;
   const bar = (label, v, of, col, extra = '') => `<div class="asBar"><span>${esc(label)}</span><i><u style="width:${Math.round(v / of * 100)}%;background:${col}"></u></i><b>${money(v)}${extra}</b></div>`;
-  const days = E.days.slice(-7).map(d => `<div class="sub" style="margin-top:6px">${d.k.slice(5)} · สุทธิ <b style="color:${d.in - d.out >= 0 ? 'var(--ok)' : 'var(--bad)'}">${d.in - d.out >= 0 ? '+' : ''}${money(d.in - d.out)}</b>${d.sup != null ? ` · เงินทั้งเมือง ${money(d.sup)}` : ''}</div>${bar('เข้า', d.in, max, '#7fd38a')}${bar('ออก', d.out, max, '#f27b6b')}`).join('');
-  const list = (rows, col) => rows.length ? rows.map(([n, v]) => bar(n, v, rows[0][1], col)).join('') : '<div class="sub">ยังไม่มีข้อมูล</div>';
-  const car = E.car.length ? E.car.map(([n, v, k, mn]) => bar(n, v, E.car[0][1], '#8fb3ff') + (k ? `<div class="sub" style="margin:-2px 0 4px;text-align:right">${k} คน · เฉลี่ย ${money(Math.round(v / k / 7))}/คน/วัน${mn ? ` · ⏱️ ${money(Math.round(v / mn))}/นาทีที่เล่น` : ''}</div>` : '')).join('') : '<div class="sub">ยังไม่มีข้อมูล</div>';
-  return `<div class="secT">💰 เงินเข้า/ออกเมือง (รายวัน)</div><div class="sub">นับทุกบรรทัดในสมุดบัญชีผู้เล่น (ไม่รวมแอดมิน) · ซื้อขายกันเองนับทั้งสองฝั่งจึงหักล้างกันในยอดสุทธิ · "เงินทั้งเมือง" = เงินสด+ธนาคาร ตอนที่เปิดหน้านี้</div>${days}
-    <div class="secT">⬆️ เงินเข้ามาจากไหน (7 วัน)</div>${list(E.src, '#7fd38a')}
-    <div class="secT">⬇️ เงินออกไปทางไหน (7 วัน)</div>${list(E.sink, '#f27b6b')}
-    <div class="secT">👷 รายได้จากงานแยกอาชีพ (7 วัน)</div><div class="sub">คน = เข้าเล่นใน 7 วันที่มีอาชีพนี้ตอนนี้</div>${car}`;
+  const days = W.map(d => { const n = d.in - d.out; return `<div class="sub" style="margin-top:6px">${d.k.slice(5)} · สุทธิ <b style="color:${n >= 0 ? 'var(--ok)' : 'var(--bad)'}">${n >= 0 ? '+' : ''}${money(n)}</b>${d.sup != null ? ` · เงินทั้งเมือง ${money(d.sup)}` : ''}</div>${bar('เกิดใหม่', d.in, max, '#7fd38a')}${bar('หายไป', d.out, max, '#f27b6b')}<div class="sub">ย้ายที่เฉยๆ ${money(d.move)}${d.gem ? ` · จากแลกเพชร ${money(d.gem)}` : ''}</div>`; }).join('');
+  const none = '<div class="sub">ยังไม่มีข้อมูล</div>', list = (rows, col) => rows.length ? rows.map(([n, v]) => bar(n, v, rows[0][1], col)).join('') : none;
+  const car = E.car.length ? E.car.map(([n, v, k, mn, lv]) => bar(n, v, E.car[0][1] || 1, '#8fb3ff') + `<div class="sub" style="margin:-2px 0 6px;text-align:right">${k} คน${k ? ` · เฉลี่ย ${money(Math.round(v / k / E.n))}/คน/วัน` : ''}${mn ? ` · ${money(mn)}/นาทีที่เล่น` : ''}${lv.length ? `<br>${lv.map(([b, m]) => `เลเวล ${b}: ${money(m)}/นาที`).join(' · ')}` : ''}</div>`).join('') : none;
+  const row = c => `<tr>${c.map(x => `<td>${x}</td>`).join('')}</tr>`, tbl = (h, R) => `<table class="asTbl"><tr>${h.map(x => `<th>${x}</th>`).join('')}</tr>${R.map(row).join('')}</table>`;
+  const sh = E.sh.length ? tbl(['อาชีพ', 'กะ', 'S', 'A', 'B', 'C', 'ไม่ผ่าน', 'ได้/นาที'], E.sh.map(([n, r]) => { const t = r.S + r.A + r.B + r.C + r.x; return [esc(n), t, ...['S', 'A', 'B', 'C', 'x'].map(g => pc(r[g], t) + '%'), r.min ? Math.round(r.pay / r.min).toLocaleString() : '–']; })) : none;
+  const ms = E.ms.length ? tbl(['อาชีพ', 'สำเร็จ', 'หมดเวลา', 'ยกเลิก', 'นาที', 'ใช้เวลา', 'ดาว', 'ได้/นาที'], E.ms.map(([n, r]) => [esc(n), r.ok, r.late, r.quit, r.ok ? (r.min / r.ok).toFixed(1) : '–', r.ok ? pc(r.part, r.ok) + '%' : '–', r.ok ? (r.star / r.ok).toFixed(1) : '–', r.min ? Math.round(r.pay / r.min).toLocaleString() : '–'])) : none;
+  return `<div class="secT">💰 เงินเกิดใหม่และหายไป (รายวัน)</div><div class="sub">ไม่รวมแอดมิน · ฝากถอน แลกของ และผู้เล่นจ่ายให้ผู้เล่น ไม่นับเป็นเงินใหม่ · การ์ดบริษัทกับคาสิโนนับเฉพาะส่วนต่าง · "เงินทั้งเมือง" = เงินสดกับธนาคาร จดเองทุก 10 นาที</div>${days}
+    <div class="secT">⬆️ เงินใหม่มาจากไหน (7 วัน)</div>${list(E.src, '#7fd38a')}
+    <div class="secT">⬇️ เงินหายไปทางไหน (7 วัน)</div>${list(E.sink, '#f27b6b')}
+    <div class="secT">🔁 แค่ย้ายที่ (7 วัน)</div>${list(E.move, '#c9b48a')}
+    <div class="secT">👷 รายได้จากงานแยกอาชีพ (7 วัน)</div><div class="sub">คน = เข้าเล่นใน 7 วันที่มีอาชีพนี้ตอนนี้ · ต่อนาทีคิดเฉพาะวันที่จดเวลาไว้ · แยกตามเลเวลเริ่มเก็บจากอัปเดตนี้ (${E.full} วันแล้ว ควรรอ 7–14 วันก่อนตัดสิน)</div>${car}${E.off ? `<div class="sub">ออฟฟิศ ${E.off[0]} คน · เลเวลที่โชว์เฉลี่ย ${E.off[1]} · เลเวลที่ใช้คิดเงินเฉลี่ย ${E.off[2]}</div>` : ''}
+    <div class="secT">🕒 เกรดกะแยกอาชีพ (7 วัน)</div>${sh}
+    <div class="secT">⏱️ เวลาทำภารกิจ (7 วัน)</div><div class="sub">ใช้เวลา = เทียบกับเวลาที่ให้</div>${ms}`;
 }
 // 📊 newcomer drop-off, which systems get used, play time (bars: plain HTML, no chart library)
 function asExtra(S, part) {

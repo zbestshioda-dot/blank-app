@@ -24538,4 +24538,13 @@ Object.assign(window.LT_EN, { "ตั้งฐานตรงนี้": "Build 
 "มีของรอวาง {} ชิ้น": "{0} pieces waiting to be placed",
 "เหลือดินอีก {} ช่อง": "{0} soil cells left",
 "เก็บดินแล้ว {} ช่อง ช่องที่มีผักยังอยู่": "{0} soil cells put away, cells with plants stay",
+"ภาษีกำไรต่อวัน": "Tax on the day's profit",
+"คิดเฉพาะกำไรส่วนที่อยู่ในแต่ละขั้น เงินต้นไม่เสียภาษี ขาดทุนไม่เสียภาษี เริ่มนับใหม่ทุกเที่ยงคืน": "Each step's rate applies only to the profit inside it. Your own money and losses are never taxed. Counting starts again at midnight",
+"ขายหมดได้เงิน": "Selling all brings",
+"เกิน {}": "over {0}",
+"วันนี้กำไรแล้ว {}": "Profit today {0}",
+"ค่าธรรมเนียมซื้อขาย {}% ขั้นต่ำ {} ขึ้นได้ก็ลงได้ ลงทุนแต่พอดี": "Trade fee {0}%, at least {1}. Prices go up and down, so invest with care",
+"(หักภาษีกำไรแล้ว {})": "(profit tax taken off: {0})",
+"🎰 คาสิโน (แทง)": "🎰 Casino (bets)",
+"🎰 คาสิโน (ได้)": "🎰 Casino (wins)",
 });

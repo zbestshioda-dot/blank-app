@@ -34,7 +34,7 @@ console.log('ok   current and next activities for 9 residents over 24 hours, mid
 const noop = () => {};
 let got = 0;
 const ctx = { D, ST, areaId: a => D.areaAt(a.x, a.y)?.id, markMe: noop, toast: noop, quest: noop,
-  WPAY: require('./workpay'), DOCR: require('./docrun'), FX0: noop, starWalk: noop, workRow: () => null, stat: noop, joy: noop, workPart: noop, money: String, earn: (a, n) => { got += n; return n; }, tier: () => 0, wellbeing: () => 1 };
+  WPAY: require('./workpay'), DOCR: require('./docrun'), FX0: noop, ecoMis: noop, starWalk: noop, workRow: () => null, stat: noop, joy: noop, workPart: noop, money: String, earn: (a, n) => { got += n; return n; }, tier: () => 0, wellbeing: () => 1 };
 vm.runInNewContext(section('function deliveryReached(', 'function doctorTick(') + '\nthis.destinations = DOC_DESTS;', ctx);
 const t = Date.now(); day = D.dayAt(t);
 const courier = { ...D.SPAWN, docjob: { day, dest: 'market', pay: 100 } };

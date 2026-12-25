@@ -4,6 +4,13 @@
 const stockHist = {};
 const SK_COL = { up: '#26a69a', dn: '#ef5350' };
 const skCostTxt = (q, price) => { const g = q * price, fee = Math.max(G.stockFee[1], Math.round(g * G.stockFee[0])), tot = Math.ceil(g) + fee; return `ใช้เงิน <b class="${tot > me.money ? 'dn' : ''}">${money(tot)}</b> รวมค่าธรรมเนียม ${money(fee)}${tot > me.money ? ' (เงินไม่พอ)' : ''}`; };
+// what selling every card now would bring, fee and stepped tax taken off (same sums as server/stocks.js)
+const skStep = done => { const i = G.stockTax.findIndex(([top]) => !top || done < top); return G.stockTax[i]; };
+function skNet(q, price, avg) {
+  const g = q * price, fee = Math.max(G.stockFee[1], Math.round(g * G.stockFee[0])); let at = me.stkP || 0, left = Math.max(0, g - q * avg - fee), tax = 0;
+  for (const [top, rate] of G.stockTax) { if (left <= 0) break; const part = top ? Math.min(left, Math.max(0, top - at)) : left; tax += part * rate; at += part; left -= part; }
+  return Math.max(0, Math.floor(g) - fee - Math.round(tax));
+}
 function drawSpark(c) {
   const v = c.dataset.spark.split(',').map(Number), g = c.getContext('2d'), W = c.width, H = c.height, lo = Math.min(...v), hi = Math.max(...v), up = v[v.length - 1] >= v[0];
   g.clearRect(0, 0, W, H); g.strokeStyle = up ? SK_COL.up : SK_COL.dn; g.lineWidth = 1.6; g.beginPath();
