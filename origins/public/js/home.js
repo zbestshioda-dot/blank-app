@@ -1,4 +1,4 @@
-// Home between two trips: the fire (three dishes), the workbench (four recipes), the market, the chest. Opened from the end card.
+// Home between two trips: the fire (three dishes), the workbench (four recipes), the market, the chest. Opened from the yard (yard.js).
 const Home = (() => {
   const $ = i => document.getElementById(i), H = { open: 0 }, P = () => Game.s.p; let tab = 'cook', sell = null, note = '';
   const TABS = [['cook', 'กองไฟ'], ['make', 'โต๊ะงาน'], ['shop', 'ตลาด'], ['chest', 'หีบ']], money = n => n.toLocaleString('en-US') + ' เบี้ย';
@@ -28,7 +28,8 @@ const Home = (() => {
     stow: () => { Rules.stow(P().got, P().box); Sound.play('part'); }, in: k => { move(P().got, P().box, k, D.CHEST); Sound.play('part'); }, out: k => { move(P().box, P().got, k, D.BAGS[P().bag].n); Sound.play('part'); },
   };
   function draw() { const at = $('hm').scrollTop; $('hc').textContent = money(P().coins); const r = Game.ready(); $('ht').innerHTML = TABS.map(([k, n]) => `<button data-t="${k}" aria-pressed="${k === tab}">${n}${k === 'make' && r ? '<i></i>' : ''}</button>`).join(''); $('hm').className = tab; $('hm').innerHTML = (note ? `<p class="note" role="status">${note}</p>` : '') + PAGE[tab](); $('hm').scrollTop = at; }
-  H.show = () => { H.open = 1; note = ''; sell = null; tab = Game.ready() ? 'make' : tab; $('home').hidden = false; $('hm').scrollTop = 0; draw(); };
+  H.close = () => { Game.keep(); H.open = 0; $('home').hidden = true; Game.hud(1); };
+  H.show = k => { H.open = 1; note = ''; sell = null; tab = k || tab; $('home').hidden = false; $('hm').scrollTop = 0; draw(); };
 
   // ---- cooking: three short steps, one star each. Chop and season: stop the pointer on the green. Fire: hold, let go on the green
   const STEP = [['หั่น', 'แตะตอนเข็มอยู่ในช่องเขียว', 1300], ['คุมไฟ', 'กดค้างให้ไฟแรงขึ้น ปล่อยในช่องเขียว', 1700], ['ปรุงรส', 'แตะตอนเข็มอยู่ในช่องเขียว', 950]], WIDE = .24;
@@ -48,7 +49,7 @@ const Home = (() => {
   H.start = () => {
     $('ht').onclick = e => { const t = e.target.closest('[data-t]'); if (t) { tab = t.dataset.t; note = ''; $('hm').scrollTop = 0; draw(); } };
     $('hm').onclick = e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; Sound.wake(); note = ''; DO[b.dataset.a](b.dataset.v); Game.keep(); draw(); if (note) $('hm').scrollTop = 0; };
-    $('hgo').onclick = () => { Game.keep(); H.open = 0; $('home').hidden = true; Game.begin(); }; $('hchg').onclick = async () => { await Game.swap(); draw(); };
+    $('hgo').onclick = () => { H.close(); Game.begin(); }; $('hback').onclick = H.close; addEventListener('keydown', e => { if (e.code === 'Escape' && H.open && $('cook').hidden) H.close(); });
   };
   return H;
 })();

@@ -19,4 +19,7 @@ assert.equal(R.slots({ a: 20, b: 21 }), 3); assert(R.fits({ 'ไม้': 19 }, '
 for (const m of Object.values(D.MOVES)) for (const k of ['ms', 'reach', 'dmg', 'push']) assert(m[k] > 0, k);
 for (const b of D.MAP.breaks) assert(D.BREAK[b[0]] && b[2] >= D.GROUND[0] && b[2] <= D.GROUND[1]);
 let x = 0; for (const g of D.MAP.groups) { assert(g.x > x + 400 && g.x < D.MAP.length); x = g.x; for (const f of g.foes) assert(D.FOES[f.toLowerCase()]); }
+// the garden: half as fast when dry, never dies, water counts from now on; every crop earns more than its seed
+{ const q = { c: 'พริก', g: 0, at: 0, wet: 0 }, M = 60000; assert.equal(R.plotJob(null, 0), 'dig'); assert.equal(R.plotJob({}, 0), 'sow'); assert.equal(R.plotJob(q, 0), 'water'); assert.equal(R.grown(q, 10 * M), 5 * M); R.water(q, 10 * M); assert.equal(R.plotJob(q, 10 * M), ''); assert.equal(R.growLeft(q, 10 * M), 25 * M); assert.equal(R.plotJob(q, 35 * M), 'pick'); assert.equal(R.grown(q, 0), 5 * M); assert.equal(R.plotJob({ c: 'พริก', g: 0, at: 0, wet: 0 }, 60 * M), 'pick'); }
+for (const [k, c] of Object.entries(D.CROPS)) assert(c.n * D.THINGS[k].sell > c.seed, k); for (const s of D.YARD.spots) assert(s.x > 60 && s.x < D.YARD.length - 60);
 console.log('ok   the rules of the Origins fight');

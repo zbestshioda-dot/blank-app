@@ -31,6 +31,11 @@ const Rules = (D => ({
   bagPrice: i => D.BAGS[i].buy - D.BAGS[i - 1].buy / 2,         // the old one goes back for half
   // the materials go from the bag to the chest, what you use in a fight stays
   stow(bag, chest) { let n = 0; for (const k of Object.keys(bag)) if (!Rules.usable(k)) { chest[k] = (chest[k] || 0) + bag[k]; n += bag[k]; delete bag[k]; } return n; },
+  // ---- the garden. A plot: null = grass, {} = dug, { c, g, at, wet } = crop, ms grown up to `at`, watered or not (dry = half as fast)
+  grown: (q, now) => q.g + Math.max(0, now - q.at) * (q.wet ? 1 : .5),
+  growLeft: (q, now) => Math.max(0, D.CROPS[q.c].min * 60000 - Rules.grown(q, now)) * (q.wet ? 1 : 2),
+  plotJob: (q, now) => !q ? 'dig' : !q.c ? 'sow' : !Rules.growLeft(q, now) ? 'pick' : q.wet ? '' : 'water',
+  water(q, now) { q.g = Rules.grown(q, now); q.at = now; q.wet = 1; },
   // is somebody at (dx, dz) from the striker inside the blow? dx is measured along the way they face
   inReach: (m, dx, dz) => Math.abs(dz) < 27 && dx < m.reach && dx > (m.back || m.round ? -m.reach : -14),
   // is (x, z) on the red ground of a blow?

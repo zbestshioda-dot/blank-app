@@ -10,10 +10,10 @@ const In = (() => {
   const stop = () => { for (const k in K) K[k] = 0; I.x = I.y = I.hit = 0; };
   addEventListener('blur', stop); document.addEventListener('visibilitychange', stop); addEventListener('contextmenu', e => e.preventDefault());
   I.start = () => {
-    const pad = $('pad'), ring = $('ring'), nub = $('nub'); let id = null, ox, oy;
-    pad.onpointerdown = e => { if (id !== null) return; id = e.pointerId; try { pad.setPointerCapture(id); } catch { } const r = pad.getBoundingClientRect(); ox = Math.max(r.left + 56, e.clientX); oy = Math.min(r.bottom - 50, e.clientY); ring.style.left = ox - r.left + 'px'; ring.style.top = oy - r.top + 'px'; Sound.wake(); };
-    pad.onpointermove = e => { if (e.pointerId !== id) return; let x = e.clientX - ox, y = e.clientY - oy, d = Math.hypot(x, y); if (d > 46) { x *= 46 / d; y *= 46 / d; } nub.style.transform = `translate(${x}px,${y}px)`; I.x = d < 9 ? 0 : x / 46; I.y = d < 9 ? 0 : y / 46; };
-    pad.onpointerup = pad.onpointercancel = e => { if (e.pointerId !== id) return; id = null; I.x = I.y = 0; nub.style.transform = ''; ring.style.left = ring.style.top = ''; };
+    const pad = $('pad'), ring = $('ring'), nub = $('nub'); let id = null, ox, oy, t0, far;
+    pad.onpointerdown = e => { if (id !== null) return; id = e.pointerId; try { pad.setPointerCapture(id); } catch { } const r = pad.getBoundingClientRect(); ox = Math.max(r.left + 56, e.clientX); oy = Math.min(r.bottom - 50, e.clientY); t0 = performance.now(); far = 0; ring.style.left = ox - r.left + 'px'; ring.style.top = oy - r.top + 'px'; Sound.wake(); };
+    pad.onpointermove = e => { if (e.pointerId !== id) return; let x = e.clientX - ox, y = e.clientY - oy, d = Math.hypot(x, y); far = Math.max(far, d); if (d > 46) { x *= 46 / d; y *= 46 / d; } nub.style.transform = `translate(${x}px,${y}px)`; I.x = d < 9 ? 0 : x / 46; I.y = d < 9 ? 0 : y / 46; };
+    pad.onpointerup = pad.onpointercancel = e => { if (e.pointerId !== id) return; id = null; if (far < 9 && performance.now() - t0 < 300) Game.tapAt(e.clientX, e.clientY); I.x = I.y = 0; nub.style.transform = ''; ring.style.left = ring.style.top = ''; };
     for (const b of document.querySelectorAll('[data-k]')) { const k = b.dataset.k; b.onpointerdown = e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch { } b.classList.add('on'); I.press(k); if (k === 'hit') I.hit = 1; }; b.onpointerup = b.onpointercancel = () => { b.classList.remove('on'); if (k === 'hit') I.hit = 0; }; }
   };
   return I;

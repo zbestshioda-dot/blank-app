@@ -11,8 +11,10 @@ const Art = (() => {
   const frame = (n, a, t) => { const m = S[n].anim[a], i = Math.floor(t / m.ms); return { m, f: m.seq[m.once ? Math.min(i, m.seq.length - 1) : i % m.seq.length], done: m.once && i >= m.seq.length }; };
   const done = (n, a, t) => frame(n, a, t).done;
   const time = (n, a) => S[n].anim[a].ms * S[n].anim[a].seq.length;
+  // hoe and watering can: where the fist is in each picture and how the thing is turned
+  const TOOL = { hero: { dig: [[78, 76, -125], [153, 176, 28], [148, 188, 38], [126, 176, 20]], water: [[176, 112, -5], [176, 158, 8], [152, 178, 28], [172, 150, 0]] }, girl: { dig: [[138, 42, -115], [163, 178, 28], [149, 194, 38], [133, 172, 20]], water: [[166, 162, -5], [174, 162, 8], [163, 172, 28], [166, 162, 0]] } };
   // feet at (x, y); sword = which one goes into the hand the sheet names (row of swords.webp)
-  function draw(g, n, a, t, x, y, dir, { sword = -1, lit, size = 1 } = {}) {
+  function draw(g, n, a, t, x, y, dir, { sword = -1, tool, lit, size = 1 } = {}) {
     const s = S[n], { m, f } = frame(n, a, t), Z = s.size, im = lit ? s.lit : s.im, k = s.k * size;
     g.save(); g.translate(x, y); g.scale(dir * k, k); g.translate(-Z / 2, -s.foot);
     g.drawImage(im, (m.col + f) * Z, m.row * Z, Z, Z, 0, 0, Z, Z);
@@ -21,6 +23,7 @@ const Art = (() => {
       g.save(); g.translate(h[0], h[1]); g.rotate(h[2] * Math.PI / 180); g.drawImage(S.swords, 0, sword * 44, 140, 44, -18, -22, 140, 44); g.restore();
       g.beginPath(); g.arc(h[0], h[1], 12, 0, 7); g.clip(); g.drawImage(s.im, (m.col + f) * Z, m.row * Z, Z, Z, 0, 0, Z, Z);   // the fist closes over the handle
     }
+    const q = tool && TOOL[n]?.[a]?.[f]; if (q) { g.save(); g.translate(q[0], q[1]); g.rotate(q[2] * Math.PI / 180); const z = tool === 36 ? 150 : 100; pic(g, 'items', tool, tool === 36 ? 34 : 26, tool === 36 ? 0 : 14, z); g.restore(); g.beginPath(); g.arc(q[0], q[1], 13, 0, 7); g.clip(); g.drawImage(s.im, (m.col + f) * Z, m.row * Z, Z, Z, 0, 0, Z, Z); }
     g.restore();
   }
   // ---- the field: [picture, its height on the screen, top, how fast it slides]

@@ -22,8 +22,8 @@ const Bag = (() => {
   // one or two short lines: what it does, what it is for, where more comes from
   const about = B.about = k => { const t = Rules.thing(k), b = Rules.base(k), to = [...Object.entries(D.MAKE).filter(a => a[1][b]).map(a => a[0]), ...Object.entries(D.THINGS).filter(a => a[1].need?.[b]).map(a => a[0])];
     return [t.note, t.kind === 'food' && `อยู่ได้ ${D.FOOD.mins[Rules.stars(k) - 1]} นาที`, to.length && 'ใช้ทำ ' + to.join(' · '), !to.length && t.kind === 'part' && 'เอาไปขายได้', t.from && 'หาได้จาก ' + t.from, t.sell && `ขายได้ ${t.sell} เบี้ย`].filter(Boolean).join('<br>'); };
-  B.flip = () => { if (Home.open || !Game.s.p || !B.open && Game.s.state !== 'play') return; B.open = B.open ? 0 : 1; sel = null; $('bagw').hidden = !B.open; document.body.classList.toggle('bagon', !!B.open); if (!B.open) Game.keep(); B.draw(); Sound.play('part'); };
-  B.tap = i => { const at = row * N + i, k = P()?.bar[at]; if (!k) return; if (B.open) { sel = k; return B.draw(); } if (Game.s.state === 'play') { Sound.wake(); Game.hold(k); B.draw(); } };
+  B.flip = () => { if (Home.open || !Game.s.p || !B.open && !['play', 'yard'].includes(Game.s.state)) return; B.open = B.open ? 0 : 1; sel = null; $('bagw').hidden = !B.open; document.body.classList.toggle('bagon', !!B.open); if (!B.open) Game.keep(); B.draw(); Sound.play('part'); };
+  B.tap = i => { const at = row * N + i, k = P()?.bar[at]; if (!k) return; if (B.open) { sel = k; return B.draw(); } if (['play', 'yard'].includes(Game.s.state)) { Sound.wake(); Game.hold(k); B.draw(); } };
   const turn = d => { row = (row + d + ROWS) % ROWS; B.draw(); };
   const put = (k, to, from) => { const b = P().bar; for (let i = 0; i < N * ROWS; i++) if (i !== to && b[i] === k) b[i] = from === i ? b[to] || null : null; b[to] = k; Sound.play('part'); Game.keep(); };
   B.start = () => {

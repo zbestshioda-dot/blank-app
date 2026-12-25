@@ -873,3 +873,43 @@ LAYOUT: one square image, exactly 4 columns x 4 rows = 16 equal cells, one item 
 BACKGROUND: one flat solid magenta #FF00FF. No magenta or hot pink on the items.
 DO NOT DRAW: text, letters, numbers, grid lines, boxes around the items, hands, shadows.
 ```
+
+## บ้านและสวน (ช่วงที่ 2)
+แนบแบนเนอร์เกมรูปเดียว
+
+### home_1_build.png · บ้านสร้างทีละชิ้น
+แถว 1 ห้องนอน · แถว 2 ครัว · แถว 3 โรงช่าง · แถว 4 บ้านสัตว์ (เสา → พื้น → ฝา → หลังคา)
+```
+I attached the game banner: follow its style.
+
+STYLE: 32-bit era comic-book pixel art, like a late-1990s 2D arcade brawler. Bold near-black ink outline (#1B0F12) around the whole shape, thicker outside and thinner inside. Hard-edged cel shading with exactly 3 tones per colour plus one small highlight. Light from the upper left. Rich warm palette, about 32 colours. Crisp square pixels, all the same size. No blur, no soft gradients, no 3D render.
+
+SHEET: one square image, exactly 4 columns x 4 rows = 16 equal cells. Each row is ONE small Thai countryside building being built in 4 steps, left to right. The building stands on exactly the same place in all 4 cells of its row and only gains parts: 1 = wooden posts only; 2 = posts + raised floor; 3 = posts + floor + walls; 4 = finished, with the roof.
+All made of bamboo and wood with a straw roof. Seen straight from the side at a slight angle from the front right, the open side facing the viewer, so a person can stand in front of it.
+Row 1: SLEEPING ROOM. A raised one-room house on short stilts, 3-step ladder, woven bamboo walls, one window with a blue cloth curtain.
+Row 2: KITCHEN. An open cooking shed with a clay stove, hanging pans, garlic and dried chillies under the roof (they appear in step 4).
+Row 3: WORKSHOP. An open shed with a strong workbench, a hammer, a saw and an anvil (they appear in step 4).
+Row 4: PET HOUSE. A small low pet house with a round door, a red cushion inside and a bone-and-fish sign without letters (they appear in step 4).
+
+SIZE: rows 1 to 3 finished = 85% of the cell height, row 4 finished = 60%. The posts stand on the same invisible line near the bottom of the cell, centred, with an empty margin all around. Same size and colours in all 4 steps.
+BACKGROUND: one flat solid magenta #FF00FF everywhere, also seen through gaps. No magenta or hot pink on the things.
+DO NOT DRAW: text, letters, numbers, grid lines, people, animals, ground, soil, shadows.
+```
+
+### crop_1.png · ผักโต 4 ระยะ
+แถว 1 ตะไคร้ · แถว 2 พริก · แถว 3 ข้าว · แถว 4 ผักบุ้ง
+```
+I attached the game banner: follow its style.
+
+STYLE: 32-bit era comic-book pixel art, like a late-1990s 2D arcade brawler. Bold near-black ink outline (#1B0F12) around the whole shape, thicker outside and thinner inside. Hard-edged cel shading with exactly 3 tones per colour plus one small highlight. Light from the upper left. Rich warm palette, about 32 colours. Crisp square pixels, all the same size. No blur, no soft gradients, no 3D render.
+
+SHEET: one square image, exactly 4 columns x 4 rows = 16 equal cells. Each row is ONE vegetable growing from left to right: 1 tiny sprout, 2 young plant, 3 full green plant without fruit, 4 ripe and ready to pick. Seen from the side, slightly from above.
+Row 1: LEMONGRASS. 4 = a thick clump of long green blades with pale purple-white stalks.
+Row 2: RED CHILLI. 4 = a small round bush full of shiny red chillies.
+Row 3: RICE. 4 = a golden clump with heavy hanging ears.
+Row 4: THAI MORNING GLORY (water spinach). 4 = a dense clump of long green leaves with small white flowers.
+
+SIZE: sprout 20% of the cell height, young plant 40%, full plant 65%, ripe plant 75%. All plants stand on the same invisible line near the bottom of the cell, centred left to right, with an empty margin all around.
+BACKGROUND: one flat solid magenta #FF00FF everywhere, also seen through gaps. No magenta or hot pink on the things.
+DO NOT DRAW: text, letters, numbers, grid lines, people, animals, ground, soil, shadows.
+```
