@@ -2887,6 +2887,8 @@ function mayorOp(a, m) {
 const tier = (a, c) => Math.min(3, GR.level(a, c));   // 🛠️ the tool's level (old 3-step effects; the tools are bag items since 2 Dec)
 const BOOST = [0, .15, .3, .5];
 const WPAY = require('./workpay');   // 💼 a job's own work: pay, back-to-back bonus
+const MISOFF = require('./misoffer');   // 📋 three missions to choose from
+const DOCR = require('./docrun');   // 📄 the office envelopes
 const workRow = (a, car, t = now()) => a.wrow = WPAY.next(a.wrow, car, t);   // 🔥 (not saved: a row of rounds ends with the visit)
 const boost = (a, c) => ((D.TOOLS[c]?.up || BOOST)[tier(a, c)] || 0) + GR.extra(GR.level(a, c));   // ⭐ +4 and up add more on top   // tool pay bonus (doctor/police have their own, lower top tier)
 const houseOf = a => (a.house >= 0 ? a.house : -1);
@@ -3340,7 +3342,7 @@ const worth = a => WORTH.worth(a, D, { stocks: stockValue(a), held: BD.held(a) }
 
 // ------------------------------------------------------------------ persistence
 const PET_LEASH = 800;
-const SAVE_KEYS = ['shift', 'fam', 'rf', 'brd', 'tour', 'nx', 'fxp', 'gc', 'wgs', 'wgo', 'ut', 'freeD', 'monkAt', 'monkFull', 'tid', 'ob', 'hoe', 'fseed', 'ftk', 'bb', 'aucS', 'aucD', 'sbC', 'sbT', 'plk', 'plkd', 'kord', 'kst', 'cfKing', 'alb', 'albDone', 'phd', 'pph', 'phst', 'phKing', 'avp', 'cul', 'sh', 'tg', 'lastOn', 'paidM', 'freeRn', 'rnCard', 'alms', 'dogNext', 'thiefNext', 'icuNext', 'box', 'salD', 'rkOk', 'misFan', 'arcEp', 'gup', 'gfree', 'gall', 'down1129', 'admEggs', 'admRm', 'kpick', 'lastDid', 'ranch', 'gymPass', 'eB', 'eBd', 'gymT', 'n3', 'ghostGot', 'bus99', 'condo', 'nmBag', 'pushBack', 'npcLove', 'nanFix', 'nanGem', 'devs', 'ips', 'ban', 'susL', 'docLog', 'mis', 'case', 'misNext', 'detNext', 'cases', 'docjob', 'dogq', 'ev7', 'lk', 'paidG', 'vipT', 'tpass', 'tpassP', 'tpassN', 'stBuy', 'offT', 'offN', 'paidN', 'paidThb', 'vipGot', 'remind', 'ledger', 'ledBal', 'lastOff', 'hfl', 'hwl', 'hdeco', 'koDay', 'luxT', 'useDay', 'tax', 'fuelDay', 'fuelDue', 'lotto', 'lottoRes', 'jgDay', 'santa', 'rcode', 'refBy', 'refN', 'refPend', 'refPaid', 'actMin', 'pnames', 'leash', 'leashOn', 'gang', 'gpd', 'mpd', 'idd', 'v', 'login', 'name', 'salt', 'hash', 'avatar', 'money', 'energy', 'hunger', 'health', 'career', 'licenses', 'xp', 'inv', 'x', 'y', 'earned',
+const SAVE_KEYS = ['shift', 'gymB', 'fam', 'rf', 'brd', 'tour', 'nx', 'fxp', 'gc', 'wgs', 'wgo', 'ut', 'freeD', 'monkAt', 'monkFull', 'tid', 'ob', 'hoe', 'fseed', 'ftk', 'bb', 'aucS', 'aucD', 'sbC', 'sbT', 'plk', 'plkd', 'kord', 'kst', 'cfKing', 'alb', 'albDone', 'phd', 'pph', 'phst', 'phKing', 'avp', 'cul', 'sh', 'tg', 'lastOn', 'paidM', 'freeRn', 'rnCard', 'alms', 'dogNext', 'thiefNext', 'icuNext', 'box', 'salD', 'rkOk', 'misFan', 'arcEp', 'gup', 'gfree', 'gall', 'down1129', 'admEggs', 'admRm', 'kpick', 'lastDid', 'ranch', 'gymPass', 'eB', 'eBd', 'gymT', 'n3', 'ghostGot', 'bus99', 'condo', 'nmBag', 'pushBack', 'npcLove', 'nanFix', 'nanGem', 'devs', 'ips', 'ban', 'susL', 'docLog', 'mis', 'case', 'misNext', 'detNext', 'cases', 'docjob', 'dogq', 'ev7', 'lk', 'paidG', 'vipT', 'tpass', 'tpassP', 'tpassN', 'stBuy', 'offT', 'offN', 'paidN', 'paidThb', 'vipGot', 'remind', 'ledger', 'ledBal', 'lastOff', 'hfl', 'hwl', 'hdeco', 'koDay', 'luxT', 'useDay', 'tax', 'fuelDay', 'fuelDue', 'lotto', 'lottoRes', 'jgDay', 'santa', 'rcode', 'refBy', 'refN', 'refPend', 'refPaid', 'actMin', 'pnames', 'leash', 'leashOn', 'gang', 'gpd', 'mpd', 'idd', 'v', 'login', 'name', 'salt', 'hash', 'avatar', 'money', 'energy', 'hunger', 'health', 'career', 'licenses', 'xp', 'inv', 'x', 'y', 'earned',
   'created', 'prayDay', 'prayDays', 'folk', 'ms', 'endings', 'playMin', 'projUse', 'gsw', 'festGot', 'quests', 'qStreak', 'lastLogin', 'loginStreak', 'loginDays', 'seal', 'wquests', 'keep', 'homeBook', 'passport', 'lifeGoal', 'achGot', 'tools', 'vehicles', 'ride', 'gems', 'house', 'furniture', 'hlv', 'fpos', 'yz', 'ycrops', 'yfree', 'wst', 'msat', 'stocks', 'bank', 'bankT', 'loan', 'dz', 'awake', 'listings',
   'phone', 'contacts', 'stats', 'ach', 'title', 'jobChanges', 'enrolled', 'classes', 'office', 'garden', 'rent', 'houseSale', 'houseRent', 'down', 'happy', 'bills', 'billMonth', 'usage', 'utilOff', 'wanted', 'crimes', 'craving', 'gender', 'look', 'wardrobe',
   'balloons', 'balloon', 'auras', 'aura', 'stallTheme', 'stallThemes', 'hwD', 'hwN', 'hdD', 'hdL', 'eggs', 'mlN', 'blk', 'pwa', 'apology1204', 'fortune', 'god', 'rod', 'rods', 'rodEq', 'fairGD', 'hqgd', 'fairGN', 'yfreeEver', 'hideJob', 'hideSp', 'outfit', 'ofg', 'outfits', 'licExp', 'uniX', 'uniOk', 'phoneAsk', 'school', 'pic', 'spic', 'umbc', 'crook', 'redeem', 'rbin', 'loot', 'mail', 'fishdex', 'fcol', 'merit', 'lbn', 'lbnSeen', 'aq', 'seen', 'push', 'pushDay', 'nb', 'nbw', 'cz', 'tix', 'pyd', 'pydSet', 'card', 'pets', 'pet', 'show', 'frames', 'frame', 'egg', 'tome', 'tomeC', 'tomeMail', 'moments', 'riderBike', 'policeCar', 'gsub', 'pinLock', 'pinBad', 'gmail', 'stok', 'hown', 'bless', 'almsDay', 'adDay', 'adN',
@@ -3884,7 +3886,11 @@ const DOC_DESTS = D.STATIONS.filter(s => s.type === 'door' && s.house === undefi
   .concat(D.STATIONS.filter(s => s.type === 'market'));
 const OFFICE_DOOR = ST.door_office || D.STATIONS.find(s => s.id === 'door_office');
 function officeDay(a, day) { return a.office || (a.office = { strikes: 0, day: -1, late: false, pend: 0, hours: 0, n: 0, closed: -1, absent: -1 }); }
-function docPickup(a) {
+const docWage = a => D.OFFICE_WAGE[Math.min(lvl(a, 'office'), D.OFFICE_WAGE.length) - 1] / D.OFFICE_WAGE[0];
+const docPay = (a, d) => WPAY.docFee(d, docWage(a) * D.OFFICE_WAGE[0], D.OFFICE_WAGE[0]);
+const docDesk = a => a.docO || (a.docO = DOCR.offers(DOC_DESTS, OFFICE_DOOR, a.lastDoc));   // 📄 the three envelopes on the desk (server/docrun.js; not saved: new ones after a restart)
+const docView = a => docDesk(a).map(o => ({ k: o.k, dest: o.dest, pay: docPay(a, o.d), lim: o.k === 'rush' ? DOCR.limit(o.d) : 0 }));
+function docPickup(a, m = {}) {
   const h = hourNow(), t = now(), day = D.dayAt(t), o = officeDay(a, day);
   if (h >= D.SHIFT.ot || h < D.SHIFT.start - 1) return toast(a, `ตอนนี้ไม่ใช่เวลางาน (${hhmm(D.SHIFT.start)}–${hhmm(D.SHIFT.end)} · โอทีถึง ${hhmm(D.SHIFT.ot)})`, '🕗', false);
   if (h >= D.SHIFT.end && o.day !== day) return toast(a, 'โอทีทำได้เฉพาะคนที่เข้างานวันนี้แล้ว', '🕗', false);
@@ -3896,11 +3902,12 @@ function docPickup(a) {
   if (o.day !== day) {                                 // first envelope of the day = clocking in
     o.day = day; o.late = false; o.pend = 0; o.hours = 0; o.n = 0; o.strikes = 0; stat(a, 'ontime');   // no clock-in time: start whenever you like during work hours
   }
-  const pool = DOC_DESTS.filter(s => s.id !== a.lastDoc), dest = pick(pool);
-  const l = Math.min(lvl(a, 'office'), D.OFFICE_WAGE.length), d = Math.hypot(dest.x - OFFICE_DOOR.x, dest.y - OFFICE_DOOR.y);
-  a.docjob = { dest: dest.id, pay: WPAY.docFee(d, D.OFFICE_WAGE[l - 1], D.OFFICE_WAGE[0]), wm: D.OFFICE_WAGE[l - 1] / D.OFFICE_WAGE[0], day, t };   // (5 ธ.ค. x0.4, 22 ธ.ค. x3: 34 LC a trip next to 400 a mission · rules: server/workpay.js)
+  const offer = m.dest && docDesk(a).find(x => x.dest === m.dest), dest = offer ? ST[offer.dest] : pick(DOC_DESTS.filter(s => s.id !== a.lastDoc));
+  const d = Math.hypot(dest.x - OFFICE_DOOR.x, dest.y - OFFICE_DOOR.y);
+  a.docjob = { dest: dest.id, pay: docPay(a, d), wm: docWage(a), day, t, ...(offer?.k === 'rush' ? { lim: DOCR.limit(d) } : {}) };   // (5 ธ.ค. x0.4, 22 ธ.ค. x3: 34 LC a trip next to 400 a mission · rules: server/workpay.js)
+  a.docO = null;
   a.lastDoc = dest.id; markMe(a);
-  return toast(a, `📄 รับเอกสารแล้ว ส่งที่ ${dest.label} · ค่าส่ง ~${money(a.docjob.pay)}${h >= D.SHIFT.end ? ` (โอที x${D.SHIFT.otMul})` : ''}`, '📄');
+  return toast(a, `📄 รับเอกสารแล้ว ส่งที่ ${dest.label} · ${a.docjob.lim ? `ถึงใน ${a.docjob.lim} วินาที ได้เพิ่ม ${DOCR.RUSH * 100}% · ` : ''}ค่าส่ง ~${money(a.docjob.pay)}${h >= D.SHIFT.end ? ` (โอที x${D.SHIFT.otMul})` : ''}`, '📄');
 }
 function officeTick(a, t, h, dt) {
   const day = D.dayAt(t), o = officeDay(a, day), j = a.docjob;
@@ -3910,13 +3917,14 @@ function officeTick(a, t, h, dt) {
     else if (deliveryReached(a, s)) {
       const ot = h >= D.SHIFT.end;
       const row = workRow(a, 'office', t), fee = WPAY.fast(j.pay, (t - (j.t || 0)) / 1000, j.wm || 1);
-      const got = earn(a, D.JOB_PAY_MUL * fee * (1 + WPAY.bonus(row)) * (ot ? D.SHIFT.otMul : 1) * (o.late ? 0.7 : 1) * wellbeing(a) * (1 + [0, .1, .2, .3][tier(a, 'office')]));
+      const quick = DOCR.rush(j, (t - (j.t || 0)) / 1000), plus = 1 + quick + (j.stars || 0);
+      const got = earn(a, D.JOB_PAY_MUL * fee * plus * (1 + WPAY.bonus(row)) * (ot ? D.SHIFT.otMul : 1) * (o.late ? 0.7 : 1) * wellbeing(a) * (1 + [0, .1, .2, .3][tier(a, 'office')]));
       a.docjob = null; o.n = (o.n || 0) + 1; o.hours += 1; quest(a, 'work'); stat(a, 'docs'); joy(a, 1);
       workPart(a, 'office');   // 🔩 a delivery can drop a part like any other job's work (parts only came with the day's XP at 21:00 before)
       if (o.n === 4 && o.sh !== day) { o.sh = day; stat(a, 'shifts'); toast(a, '✅ ส่งครบ 4 งาน นับเป็น 1 วันทำงานแล้ว', '🏢'); }   // count the day now: waiting for 21:00 missed players who logged off
-      markMe(a);
-      toast(a, `ส่งเอกสารที่ ${s.label} เรียบร้อย ได้ ${money(got)}${ot ? ' (โอที)' : ''}${WPAY.bonus(row) ? ' · ' + WPAY.words(row) : ''} · กลับไปรับงานต่อที่บริษัท (วันนี้ ${o.n} งาน)`, '✅');
-    }
+      markMe(a); FX0(a, 'doc');
+      toast(a, `ส่งเอกสารที่ ${s.label} เรียบร้อย ได้ ${money(got)}${quick ? ' · ทันเวลา +' + quick * 100 + '%' : j.lim ? ' · ไม่ทันด่วน' : ''}${ot ? ' (โอที)' : ''}${WPAY.bonus(row) ? ' · ' + WPAY.words(row) : ''} · กลับไปรับงานต่อที่บริษัท (วันนี้ ${o.n} งาน)`, '✅');
+    } else if (areaId(a) === 'town') starWalk(a, j, j, s);
   }
   if (o.day === day && h >= D.SHIFT.ot && o.closed !== day) {
     o.closed = day;
@@ -5194,7 +5202,7 @@ function act(a, m) {
       return toast(a, 'งานบริษัทตอนนี้คือส่งเอกสาร 📄 รับงานได้ที่ฝ่ายบุคคล (เคาน์เตอร์หน้าออฟฟิศ)', '📄', false);
     }
     case 'office.resign': return resign(a);
-    case 'office.job': if (!need(a, 'office')) return; return docPickup(a);
+    case 'office.job': if (!need(a, 'office')) return; return docPickup(a, m);
     // ---------------- market
     case 'market.list': {
       if (!cd(a, 'mkt', 400, true)) return;
@@ -5485,10 +5493,10 @@ function act(a, m) {
       if (!((a.gymPass || 0) > now())) {     // 🎫 no day pass yet: buy one now
         if (!cd(a, 'gympass', 1500) || !pay(a, D.GYM_PASS.price)) return;
         a.gymPass = now() + D.GYM_PASS.hours * 3600e3; ledSweep(a, '🏋️ บัตรฟิตเนสรายวัน');
-        toast(a, `ซื้อบัตรฟิตเนสรายวัน ${money(D.GYM_PASS.price)} แล้ว เล่นได้ทุกเครื่อง ${D.GYM_PASS.hours} ชม.`, '🎫');
+        toast(a, `ซื้อบัตรฟิตเนส ${money(D.GYM_PASS.price)} แล้ว ใช้ได้ ${D.GYM_PASS.hours} ชม.`, '🎫');
       }
       standUp(a); gymUsers[s.idx] = a; a.gym = { idx: s.idx, k: s.k, acc: 0 }; a.pose = 'gym'; place(a, s.x, s.y); sendRoster(); markMe(a);
-      return toast(a, `${M.icon} ${M.name}: ${M.desc} · กดปุ่มใหญ่ตามจังหวะ เห็นผลเร็วขึ้นถึง x2 · เดินออกเพื่อหยุด`, M.icon);
+      return toast(a, 'กดปุ่มใหญ่เล่นเกม เห็นผลไวขึ้นถึง 2 เท่า', M.icon);
     }
     case 'sdesk.sit': {
       const id = a.enrolled; if (!id || !D.LICENSES[id]) return toast(a, 'ต้องลงทะเบียนเรียนที่เคาน์เตอร์มหาวิทยาลัยก่อน', '🎓', false);
@@ -5626,7 +5634,7 @@ function act(a, m) {
       a.mis = icuCase(a, pick(ICUG.CASES), base * 1.2); markMe(a);
       return toast(a, `🚨 ${a.mis.title} — ${a.mis.story}`, '🚑');
     }
-    case 'icu.done': case 'icu.skip': {   // 🏥 the CPR / surgery game ended (skip = finish the step by standing instead)
+    case 'icu.done': case 'icu.skip': {   // 🏥 a hands-on game ended (skip = finish the step by standing instead)
       const mi = a.mis, c = mi?.steps?.[mi.i]; if (mi?.kind !== 'icu' || !mi.game || !c) return;
       const done = key === 'icu.done', sc = done ? ICUG.judge(mi.game, m) : 0; mi.game = null; c.gdone = 1;
       if (sc >= ICUG.PASS) { c.prog = c.sec; mi.bonus = (mi.bonus || 0) + .2 * sc; toast(a, `✅ แม่นยำ ${Math.round(sc * 100)}% · ทำขั้นนี้สำเร็จ (โบนัสค่าตอบแทน)`, '🩺'); misNext(a); }
@@ -6517,13 +6525,14 @@ function misSteps(raw, prev) {
   return { steps, est };
 }
 // def = [title, icon, story, raw] to play a set mission (exam, story episode) instead of a random one
+const misDesk = a => { const l = MIS.M[a.career]; if (!l || a.mis) return null; if (a.misO?.car !== a.career) a.misO = { car: a.career, L: MISOFF.offers(l, a.misRecent) }; return a.misO.L; };   // 📋 the three on the desk (server/misoffer.js; not saved)
 function misBuild(a, car, force, def) {
   const list = MIS.M[car]; if (!list) return null;
   let idx = -1;
   if (!def) {
     a.misRecent = (a.misRecent || []).filter(i => i < list.length);
     do idx = rint(0, list.length - 1); while (a.misRecent.includes(idx) && a.misRecent.length < list.length - 1);
-    if (force != null && list[force]) idx = force;                    // (admins can pick one, for testing)
+    if (force != null && list[force]) idx = force;                    // picked at the desk (admins: any)
     a.misRecent = [...a.misRecent, idx].slice(-6);
   }
   const [title, icon, story, raw] = def || list[idx];
@@ -6569,6 +6578,12 @@ function misNext(a) {
 }
 const G_CAR_NAME = c => D.CAREERS?.[c]?.name || c;
 const FX0 = (a, kind) => send(a, { t: 'mfx', kind });
+// ⭐ stars on the way to g: they lie in c.co, what they bring adds up in m.stars -> how much more just now
+function starWalk(a, c, m, g) {
+  if (!c.co) { const A = D.AREAS.find(r => r.id === 'town'); c.co = CHASE.stars(a, g, (x, y) => x > A.x && y > A.y && x < A.x + A.w - 1 && y < A.y + A.h - 1 && !D.blocked(x + .5, y + .5), (x, y) => D.TILES[y][x] === 'D'); if (c.co.length) markMe(a); }
+  const n = CHASE.pick(c.co, a); if (!n) return 0;
+  const e = CHASE.pay(m.stars || 0, n); m.stars = (m.stars || 0) + e; send(a, { t: 'mfx', kind: 'star', x: a.x, y: a.y, p: Math.round(m.stars * 100), full: e < .001 ? 1 : 0 }); markMe(a); return e;
+}
 function misTick(a, t, dt) {
   const m = a.mis, c = m.steps[m.i];
   if (t > m.until) { a.mis = null; if (m.kind === 'icu') a.icuNext = t + D.ICU.next; else a.misNext = t + 36000; joy(a, -3); markMe(a); return toast(a, `⏰ หมดเวลา! ภารกิจ "${m.title}" ล้มเหลว`, '😢', false); }
@@ -6578,8 +6593,7 @@ function misTick(a, t, dt) {
   const last = m.trail[m.trail.length - 1]; if (!last || Math.hypot(a.x - last[0], a.y - last[1]) > .35) { m.trail.push([a.x, a.y]); if (m.trail.length > 80) m.trail.shift(); }
   if (!c.area && c.k !== 'twist') {   // ⭐ stars on the way of a long walk
     const g = c.k === 'escort' ? { x: c.fx, y: c.fy } : c.k === 'chase' ? { x: c.cx, y: c.cy } : c;
-    if (!c.co) { const A = D.AREAS.find(r => r.id === 'town'); c.co = CHASE.stars(a, g, (x, y) => x > A.x && y > A.y && x < A.x + A.w - 1 && y < A.y + A.h - 1 && !D.blocked(x + .5, y + .5), (x, y) => D.TILES[y][x] === 'D'); if (c.co.length) markMe(a); }
-    const n = CHASE.pick(c.co, a); if (n) { const e = CHASE.pay(m.stars || 0, n); m.stars = (m.stars || 0) + e; m.bonus = (m.bonus || 0) + e; send(a, { t: 'mfx', kind: 'star', x: a.x, y: a.y, p: Math.round(m.stars * 100), full: e < .001 ? 1 : 0 }); markMe(a); }
+    const e = starWalk(a, c, m, g); if (e) m.bonus = (m.bonus || 0) + e;
   }
   let live = false;
   switch (c.k) {
@@ -6598,7 +6612,7 @@ function misTick(a, t, dt) {
       return;
     }
     case 'work':
-      if (m.kind === 'icu' && !c.gdone && d < 1.9 && ICUG.kindFor(c) && Math.hypot(a.x - ST.icu.x, a.y - ST.icu.y) < 2.1) { if (!m.game) { m.game = ICUG.make(ICUG.kindFor(c), lvl(a, 'doctor'), m.who || 'คนไข้'); markMe(a); } break; }   // 🏥 hands-on: the clock runs, the bar waits for the game
+      if (m.kind === 'icu' && !c.gdone && d < 1.9 && ICUG.kindFor(c) && (!c.bed || Math.hypot(a.x - ST.icu.x, a.y - ST.icu.y) < 2.1)) { if (!m.game) { m.game = ICUG.make(ICUG.kindFor(c), lvl(a, 'doctor'), m.who || 'คนไข้'); markMe(a); } break; }   // 🏥 hands-on: the clock runs, the bar waits for the game
       if (d < 1.9 && !a.down && !MISBOOST.held(m.mini, m.i, t)) { c.prog = Math.min(c.sec, c.prog + dt * GR.speed(GR.level(a, m.car))); live = true; if (c.prog >= c.sec) { MISFUN.stood(m, c); return misNext(a); } }
       break;
     case 'chase': {
@@ -6842,7 +6856,7 @@ function phGot(a, id, st) {   // a photo for the album (+ weekly stars); toasts 
 function photoAct(a, m) {
   const t = now(), day = dayKey(), wk = weekKey(), isPh = a.career === 'photographer' || allJobs(a);
   const here = () => isPh && areaId(a) === 'town' && !a.down ? PHOTO.shotsHere(a, phAt, hourNow(), ev('rain')) : [];
-  if (m.op === 'look') return send(a, { t: 'phlook', here: here().map(x => [x.id, PHOTO.shotToday(a, x.id, day) ? 1 : 0]), top: PHOTO.board([...accounts.values()].filter(o => !isAdmin(o)), wk), me: PHOTO.weekStars(a, wk) });
+  if (m.op === 'look') return send(a, { t: 'phlook', here: here().map(x => [x.id, PHOTO.shotToday(a, x.id, day) ? 1 : 0]), top: PHOTO.board([...accounts.values()].filter(o => !isAdmin(o)), wk, 5, faceOf), me: PHOTO.weekStars(a, wk) });
   if (m.op === 'shoot') {
     if (!isPh) return toast(a, 'ถ่ายรูปรับงานได้เฉพาะอาชีพช่างภาพ', '📸', false);
     const x = PHOTO.BY[m.id]; if (!x || !here().includes(x)) return toast(a, 'ต้องยืนอยู่ที่จุดถ่ายรูป (ดูจุดในอัลบั้ม 📔)', '📸', false);
@@ -6898,8 +6912,8 @@ function misAct(a, m) {
   if (m.op === 'mini0') {   // ⚡ start the action mini-game of a work step (rules: server/misfun.js)
     const c = a.mis?.steps[a.mis.i]; if (c?.k !== 'work' || a.down || areaId(a) !== (c.area || 'town') || Math.hypot(a.x - c.x, a.y - c.y) > 2.2) return;
     const sp0 = a.mis.car === 'photographer' ? PHOTO.nearestPlace({ x: c.x, y: c.y }, phAt) : null;   // 📸 the viewfinder shows the spot (and its album photo if it is one)
-    const spec = MISFUN.miniSpec(a.mis.car, Math.random, sp0 ? { bg: sp0.id, subj: sp0.subj } : {}); a.mis.mini = { spec, t0: now(), i: a.mis.i, ph: sp0?.id }; c.mg = 1;
-    return send(a, { t: 'mini', ...spec.pub, label: c.label });
+    const spec = MISFUN.miniSpec(a.mis.car, Math.random, sp0 ? { bg: sp0.id, subj: sp0.subj } : { icon: c.icon }); a.mis.mini = { spec, t0: now(), i: a.mis.i, ph: sp0?.id }; c.mg = 1;
+    return send(a, { t: 'mini', car: a.mis.car, ...spec.pub, icon: c.icon || spec.pub.icon, label: c.label });
   }
   if (m.op === 'mini') {
     const mm = a.mis?.mini; if (!mm || mm.i !== a.mis.i) return;
@@ -6944,7 +6958,7 @@ function misAct(a, m) {
       arc = ep + 1; def = [`📖 ตอนที่ ${arc}: ${A[ep][0]}`, A[ep][1], A[ep][2], A[ep][3]];
     }
     if (!spend(a, 5)) return;
-    a.mis = misBuild(a, car, isAdmin(a) && m.idx != null ? +m.idx : null, def); a.mis.exam = exam; a.mis.arc = arc; markMe(a);
+    a.mis = misBuild(a, car, !def && m.idx != null && (isAdmin(a) || car === a.career && misDesk(a)?.includes(+m.idx)) ? +m.idx : null, def); a.misO = null; a.mis.exam = exam; a.mis.arc = arc; markMe(a);
     return toast(a, `${a.mis.icon} ภารกิจใหม่: ${a.mis.title} — ${a.mis.story} (เวลา ${Math.round(a.mis.limit / 6000) / 10} นาที)${D.roomAt(a.x, a.y) ? ' · 🚪 เดินออกนอกอาคารเพื่อเริ่มทำภารกิจ' : ''}`, '📋');
   }
   if (!a.mis) return;
@@ -7809,9 +7823,9 @@ function meView(a) {
   const jobs = isRider ? [...orders.values()].filter(o => o.state === 'open' || o.rider === a).map(o => ({ ...orderView(o), mine: o.rider === a, custId: o.cust?.id || 0, pay: Math.round(o.fee * D.RIDER.mul * (1 + [0, .1, .2, .35][tier(a, 'rider')]) * jobPay(a) + o.tip) })) : [];   // pay = what this rider really gets (the app used to show the customer's small fee)
   return {
     t: 'me', blk: (a.blk || []).map(x => accounts.get(x.l)?.name || x.n), condo: a.condo || null, gang: gangView(a), id: a.id, name: a.name, avatar: a.avatar, guest: a.guest ? 1 : 0, x: +a.x.toFixed(2), y: +a.y.toFixed(2), money: (a.money = Math.round(a.money)),   // keep money whole: a hidden .6 made "100 LC" unable to pay 100
-    energy: a.energy, eCap: eCap(a), hCap: hCap(a), gymK: a.gym?.k || '', ranch: a.ranch || null, gymPass: a.gymPass > now() ? a.gymPass : 0, gymT: a.eB ? a.gymT || 0 : 0, hunger: a.hunger, health: a.health,
+    energy: a.energy, eCap: eCap(a), hCap: hCap(a), gymK: a.gym?.k || '', gymB: a.gymB, ranch: a.ranch || null, gymPass: a.gymPass > now() ? a.gymPass : 0, gymT: a.eB ? a.gymT || 0 : 0, hunger: a.hunger, health: a.health,
     career: a.career, licenses: a.licenses, lv: lvl(a), xp: a.xp, jx: jobView(a), jh: jobHist(a), inv: a.inv, phone: a.phone, contacts: (a.contacts || []).map(c => { const o = byPhone.get(c.p); return o && o.name !== c.n ? { ...c, n: o.name } : c; }),
-    gup: a.gup || [], tools: a.tools, vipT: a.vipT || 0, gsw: a.gsw?.d === dayKey() ? a.gsw.n : 0, rnCard: a.rnCard || 0, fb: payOn() && !a.paidG && !a.guest ? PAY.FIRST_BONUS * 100 : 0, gems: a.gems || 0, s2: a.s2 || null, s3: a.s3 || null, petBond: a.petBond || {}, gemInf: godInf(a) ? 1 : 0, tid: a.tid || 0, ut: utView(a), monkD: a.career === 'monk' ? Math.floor(MONK.days(a, now(), D.DAY_MS) * 10) / 10 : 0, monkFull: a.monkFull === dayKey() ? 1 : 0, monInf: godInf(a) ? 1 : 0, vpaint: a.vpaint || {}, vehicles: a.vehicles || [], ride: a.ride || '', pass: a.pass || 0, gmail: a.gsub ? a.gmail || 'linked' : '', quick: a.quick ? 1 : 0, qid: a.quick ? a.login : undefined, hown: a.hown || null, bless: a.bless || 0, alms: a.alms ? { pts: a.alms.pts, got: a.alms.got } : null, almsDay: a.almsDay ?? -1, adLeft: ADS_GAME ? Math.max(0, ADS.daily - (a.adDay === new Date(now() + 7 * 3600e3).toISOString().slice(0, 10) ? a.adN || 0 : 0)) : 0, house: a.house, dinedAt, waterLeft: a.hwD ? waterLeft(a, dayKey()) : WATER_VISITS, furniture: a.furniture, hlv: a.hlv || 0, fpos: a.fpos || {}, yz: a.yz || [], wstock: a.career === 'merchant' ? wstockView(a) : null, stocks: a.stocks || {}, docjob: a.docjob ? { dest: a.docjob.dest, pay: a.docjob.pay } : null, npcp: tradePrices(a), comfort: comfort(a), speed: speedOf(a), speedBase: BF.speed(a, now()) * dzProd(a, 'speed') * godSpeed(a) * coachSpd(a) * wwSpeed(a), bf: BF.view(a, now()), gpty: (g => { const v = GDC.partyPay(g, lk(a), now()); return v ? [v, g.party.until + GDC.PARTY.after] : 0; })(a.gang && gangOf(a)), rent: a.rent, houseSale: a.houseSale, houseRent: a.houseRent,
+    gup: a.gup || [], tools: a.tools, vipT: a.vipT || 0, gsw: a.gsw?.d === dayKey() ? a.gsw.n : 0, rnCard: a.rnCard || 0, fb: payOn() && !a.paidG && !a.guest ? PAY.FIRST_BONUS * 100 : 0, gems: a.gems || 0, s2: a.s2 || null, s3: a.s3 || null, petBond: a.petBond || {}, gemInf: godInf(a) ? 1 : 0, tid: a.tid || 0, ut: utView(a), monkD: a.career === 'monk' ? Math.floor(MONK.days(a, now(), D.DAY_MS) * 10) / 10 : 0, monkFull: a.monkFull === dayKey() ? 1 : 0, monInf: godInf(a) ? 1 : 0, vpaint: a.vpaint || {}, vehicles: a.vehicles || [], ride: a.ride || '', pass: a.pass || 0, gmail: a.gsub ? a.gmail || 'linked' : '', quick: a.quick ? 1 : 0, qid: a.quick ? a.login : undefined, hown: a.hown || null, bless: a.bless || 0, alms: a.alms ? { pts: a.alms.pts, got: a.alms.got } : null, almsDay: a.almsDay ?? -1, adLeft: ADS_GAME ? Math.max(0, ADS.daily - (a.adDay === new Date(now() + 7 * 3600e3).toISOString().slice(0, 10) ? a.adN || 0 : 0)) : 0, house: a.house, dinedAt, waterLeft: a.hwD ? waterLeft(a, dayKey()) : WATER_VISITS, furniture: a.furniture, hlv: a.hlv || 0, fpos: a.fpos || {}, yz: a.yz || [], wstock: a.career === 'merchant' ? wstockView(a) : null, stocks: a.stocks || {}, misO: misDesk(a) ? MISOFF.view(MIS.M[a.career], misDesk(a)) : null, docjob: a.docjob ? { dest: a.docjob.dest, pay: a.docjob.pay, lim: a.docjob.lim ? a.docjob.t + a.docjob.lim * 1000 : 0, co: a.docjob.co } : null, docO: a.career === 'office' && !a.docjob ? docView(a) : null, npcp: tradePrices(a), comfort: comfort(a), speed: speedOf(a), speedBase: BF.speed(a, now()) * dzProd(a, 'speed') * godSpeed(a) * coachSpd(a) * wwSpeed(a), bf: BF.view(a, now()), gpty: (g => { const v = GDC.partyPay(g, lk(a), now()); return v ? [v, g.party.until + GDC.PARTY.after] : 0; })(a.gang && gangOf(a)), rent: a.rent, houseSale: a.houseSale, houseRent: a.houseRent,
     bank: Math.floor(a.bank), loan: Math.ceil(a.loan), listings: a.listings || [], bids: a.bids || [], dz: a.dz || [], awake: Math.floor(a.awake || 0), bed: a.bed ?? -1, chair: a.chair, balloons: a.balloons || [], fortune: a.fortune?.d === dayKey() ? a.fortune : null, balloon: a.balloon || '',
     pose: a.pose, down: a.down, cast: a.cast ? { state: a.cast.state, x: a.cast.x, y: a.cast.y, fight: a.cast.state === 'fight' ? a.cast.fight : null } : null, enrolled: a.enrolled, classes: a.classes || 0,
     office: a.office ? { n: a.office.n || 0, strikes: a.office.strikes, day: a.office.day, late: a.office.late, hours: +(a.office.hours || 0).toFixed(2), closed: a.office.closed } : null,
@@ -9291,7 +9305,7 @@ function onMessage0(ws, raw) {
     case 'decor': { a.decor = m.on && inOwnHome(a) ? 1 : 0; return; }
     case 'mission': return misAct(a, m);
     case 'docamb': return docAmb(a);
-    case 'gymbeat': { const g = GYMBEAT.beat(a.pose === 'gym' ? a.gym : null, now()); if (g) { a.happy = Math.min(100, (a.happy ?? 80) + g.happy); if (!a.down) a.health = Math.min(hCap(a), a.health + g.health); if (D.GYM[a.gym.k]?.cap) a.gym.acc += g.acc; } return; }   // 🏋️ a tap on the beat (rules: server/gymbeat.js)
+    case 'gymbeat': { const g = GYMBEAT.beat(a.pose === 'gym' ? a.gym : null, now(), m.miss); if (g) { a.gymB = GYMBEAT.best(a.gymB, a.gym.k, g.n); a.happy = Math.min(100, (a.happy ?? 80) + g.happy); if (!a.down) a.health = Math.min(hCap(a), a.health + g.health); if (D.GYM[a.gym.k]?.cap) a.gym.acc += g.acc; } return; }   // 🏋️ a tap on the beat (rules: server/gymbeat.js)
     case 'det': return detAct(a, m);
     case 'ut': return m.op === 'craft' ? utCraft(a, m.id) : utAct(a, m);
     case 'homeup': { if (m.op !== 'go') return homeUp(a, String(m.op), m.z); if (!homeNear(a) || !a.hown) return; goHome(a); const y = inOwnHome(a) && D.YARDS[a.house]; return y && teleport(a, y.x + 16, y.y + 11.6); }   // 🏡 'go' = stand before your own front door and look at it

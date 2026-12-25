@@ -319,6 +319,15 @@ const blockedAt = (x, y) => { const r = G.radius; return yardLocked(x, y) || hou
 //#part craftview.js
 //#part policeview.js
 //#part hospitalview.js
+//#part icuview.js
+//#part officeview.js
+//#part schoolview.js
+//#part staffview.js
+//#part armgame.js
+//#part misgames.js
+//#part jobminis.js
+//#part gymgame.js
+//#part albumview.js
 //#part cookview.js
 //#part decoview.js
 //#part goddata.js
@@ -388,6 +397,8 @@ const AV = 'v137';   // atlas version: bump after any atlas rebuild (the texture
 //#part toolbtn.js
 //#part trade.js
 //#part jobgames.js
+//#part policegames.js
+//#part typegame.js
 //#part workgames.js
 //#part shift.js
 //#part shiftpolice.js
@@ -425,7 +436,7 @@ const AV = 'v137';   // atlas version: bump after any atlas rebuild (the texture
 //#part undertaker.js
 //#part possess.js
 window.__ltCu = { send: o => send(o), ftool: k => FTOOL.set(myId, [k, performance.now()]), fishUp: id => (fishUp = { t0: performance.now(), id }), cast: () => me?.cast?.state || "", cu: () => CU, me: () => me, pl: id => P.get(id), catchPop: (item, first, kg, pb, daily) => catchPop({ item, first, kg, pb, daily }), pos: () => [...P.values()].map(p => [p.id, p.x, p.y, inMyDim(p) ? 1 : 0]) };   // 🧪 tools: culprit playtest
-window.__lt = { grip: (l, T) => tgSheet(l, T), daily: d => showDaily(d, 1), get sea() { return SEA; }, openMap: id => openMap(id), talkFolk: o => talkToTown(o), bindPanel: r => bindPanel(r), mini: m => miniOpen(m), get run() { return RUN; }, runGo: (s, k) => k ? { l: () => runMove(-1), r: () => runMove(1), u: runJump, d: runSlide }[k]() : runStart(s), rb: m => rbResult(m), rite: m => utRite(m), get riteNow() { return UTR; }, rideGrid(keys, T = 56) {   // 🧪 tools/play.js: every ride × side-left / side-right / front / back on one canvas (to line riders up)
+window.__lt = { mini: g => miniOpen(g), gym: gymPlay, jgPlay: (k, seed) => jgOpen(k, seed), jgAt: () => JG.cur?.at?.(), icu: (kind, icon, c) => { me.mis = { kind: 'icu', cur: { icon } }; me.icu = { kind, who: 'ช่างปูนเดช', ...c }; icuG = null; icuClosedT = 0; icuOpen(); }, get icuNow() { return icuG; }, grip: (l, T) => tgSheet(l, T), daily: d => showDaily(d, 1), get sea() { return SEA; }, openMap: id => openMap(id), talkFolk: o => talkToTown(o), bindPanel: r => bindPanel(r), mini: m => miniOpen(m), get run() { return RUN; }, runGo: (s, k) => k ? { l: () => runMove(-1), r: () => runMove(1), u: runJump, d: runSlide }[k]() : runStart(s), rb: m => rbResult(m), rite: m => utRite(m), get riteNow() { return UTR; }, rideGrid(keys, T = 56) {   // 🧪 tools/play.js: every ride × side-left / side-right / front / back on one canvas (to line riders up)
     const cw = T * 4, ch = T * 3.6, c = document.createElement('canvas'); c.width = cw * 4; c.height = ch * keys.length; const g = c.getContext('2d');
     g.fillStyle = '#cfe3c4'; g.fillRect(0, 0, c.width, c.height);
     const me0 = { ...(P.get(myId) || {}), id: -1, g: me.gender, lk: me.look || {}, ps: 0, pt: 0, whlT: 0, pose: '' }, oc = ctx, ot = TS; ctx = g; TS = T;

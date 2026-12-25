@@ -282,7 +282,7 @@ function talkTo(n, st, tapped) {   // tapped: a tap on the person (the big butto
   const shd = n.career === 'detective' ? [me.sh ? { label: '🔐 เปิดจดหมายจากเงา', fn: () => { dialogClose(); openPanel({ kind: 'shadow' }); }, cls: 'good' } : { label: `🔐 จดหมายจากเงา (⚡6)${(me.shNext || 0) > Date.now() + clockOff ? ' · ยังไม่มา' : ''}`, fn: () => { dialogClose(); send({ t: 'shadow', op: 'start' }); } }] : [];
   const det = n.career === 'detective' && job('detective') ? [me.case ? { label: '🗂️ กระดานสืบสวน', fn: () => { dialogClose(); openPanel({ kind: 'detcase' }); }, cls: 'good' } : { label: '🕵️ รับคดี "ใครคือคนร้าย?" (⚡8)', fn: () => { dialogClose(); send({ t: 'det', op: 'start' }); }, cls: 'good' }] : [];
   const start = mode => () => { dialogClose(); send({ t: 'mission', op: 'start', car: n.career, st, ...(mode ? { mode } : {}) }); };
-  const take = { label: '📋 รับภารกิจ (⚡5)', fn: start() }, rk = me.rank;
+  const take = me.career === n.career ? { label: '📋 เลือกภารกิจ', fn: openIt } : { label: '📋 รับภารกิจ (⚡5)', fn: start() }, rk = me.rank;
   const exam = misOk && !me.mis && rk?.exam && rk.next ? [{ label: `🎖️ สอบเลื่อนขั้นเป็น${rk.next.t} (⚡5)`, fn: start('exam'), cls: 'good' }] : [];
   const arc = misOk && !me.mis && (me.arcEp || 0) < 3 && misWait() <= 0 ? [{ label: `📖 เนื้อเรื่องอาชีพ ตอนที่ ${(me.arcEp || 0) + 1} (⚡5)`, fn: start('arc'), cls: 'good' }] : [];
   const desk = { label: n.keeper ? '🛒 ดูร้าน / ใช้บริการ' : n.career === 'fishing' ? '🎣 ดูเบ็ด' : me.career === n.career ? '📋 ดูงาน' : '📝 สมัครงาน', fn: openIt };

@@ -54,8 +54,10 @@ const shot = (s, ms, aim, L = []) => Math.min(1, Math.max(0, 1.15 - Math.abs(xAt
 function judge(s, taps, ms, call) {   // taps = [ms since the viewfinder opened, where the frame was], one per shot; -> 0..1
   const t = (Array.isArray(taps) ? taps : []).slice(0, s.n).map(v => Array.isArray(v) ? v.slice(0, 2).map(Number) : [NaN]).filter(v => v.length === 2 && v.every(Number.isFinite) && v[0] >= 0 && v[0] <= ms + 500 && v[1] >= 0 && v[1] <= 1);
   if (t.length < s.n || ms < s.n * 400) return 0; const L = lures(s, call, ms + 500);
-  return t.reduce((sum, v) => sum + shot(s, v[0], v[1], L), 0) / s.n;
+  return t.reduce((sum, v, i) => sum + shot(s, v[0], v[1] + (s.want?.[i] || 0), L), 0) / s.n;
 }
+// 🗒️ a customer's wish for each picture of a mission: the one in it stands in the middle, on the left or on the right
+const SIDE = .05, want = r => { const L = [0, -SIDE, SIDE]; for (let i = 2; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } return L; };
 const stars = acc => acc >= .85 ? 3 : acc >= .6 ? 2 : acc >= .3 ? 1 : 0;
 
 // album: keeps the best stars per photo; -> { fresh, section } (section = the category just completed)
@@ -77,7 +79,7 @@ function portrait(a, by, st, t) { a.pph = [{ by, s: st, t }, ...(a.pph || [])].s
 // ⭐ photographer of the week (same shape as the chef's)
 function addStars(a, s, wk) { if (!a.phst || a.phst.w !== wk) a.phst = { w: wk, s: 0 }; a.phst.s += s; }
 const weekStars = (a, wk) => a.phst && a.phst.w === wk ? a.phst.s : 0;
-const board = (accts, wk, n = 5) => accts.filter(a => weekStars(a, wk) > 0).sort((x, y) => y.phst.s - x.phst.s).slice(0, n).map(a => [a.name, a.phst.s]);
+const board = (accts, wk, n = 5, face) => accts.filter(a => weekStars(a, wk) > 0).sort((x, y) => y.phst.s - x.phst.s).slice(0, n).map(a => face ? [a.name, a.phst.s, face(a)] : [a.name, a.phst.s]);
 const PRIZE = [60, 30, 15];
 function weekly(accts, wk) {
   const due = accts.filter(a => a.phst && !a.phst.paid && a.phst.w < wk && a.phst.s > 0); due.forEach(a => { a.phst.paid = 1; });
@@ -85,5 +87,5 @@ function weekly(accts, wk) {
 }
 // what the client needs to draw the album
 const pub = (at = () => null) => ({ album: ALBUM.map(({ id, cat, name, place, chase, subj }) => ({ id, cat, name, place, chase, subj, xy: place ? at(place) : null })), near: NEAR, cats: CATS, gems: SECTION_GEMS, fee: [FEE_MIN, FEE_MAX] });
-module.exports = { HINT, CHASE, ALBUM, CATS, BY, SECTION_GEMS, NEAR, SHOT_E, SHOT_PAY, shotsHere, daily, shotToday, spec, xAt, posing, lures, shot, judge, stars, addPhoto, count, nearestPlace,
+module.exports = { HINT, CHASE, ALBUM, CATS, BY, SECTION_GEMS, NEAR, SHOT_E, SHOT_PAY, shotsHere, daily, shotToday, spec, xAt, posing, lures, shot, want, judge, stars, addPhoto, count, nearestPlace,
   FEE_MIN, FEE_MAX, HIRE_MS, HIRE_NEAR, feeOk, portrait, addStars, weekStars, board, PRIZE, weekly, pub };

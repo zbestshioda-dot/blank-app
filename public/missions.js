@@ -26,32 +26,9 @@ function miniOpen(g) {
     b.dispatchEvent(new PointerEvent(up ? 'pointerup' : 'pointerdown', { cancelable: true })); return 1;
   };
   if (g.g === 'photo') return phGame(el, g, head, r => { if (!g.own) return done(r); el.remove(); send({ t: 'photo', op: 'snap', ...r }); });   // 📸 photogame.js
-  if (g.g === 'pick') {
-    const ans = []; const show = k => {
-      if (k >= g.rounds.length) return done({ ans });
-      const r = g.rounds[k]; el.innerHTML = `${head}<div class="mgQ">${k + 1}/${g.rounds.length} · ${esc(r.q)}</div><div class="mgOpts">${r.opts.map((o, i) => `<button data-i="${i}">${esc(o)}</button>`).join('')}</div>`;
-      el.querySelectorAll('.mgOpts button').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); ans.push(+b.dataset.i); FX.play('pop'); show(k + 1); }));
-    }; return show(0);
-  }
-  if (g.g === 'mash') {
-    let n = 0, t0 = 0; el.innerHTML = `${head}<div class="mgBar"><i></i></div><button class="mgBig">${g.icon} แตะรัว / กดค้าง</button><div class="mgQ mgT"></div>`;
-    const bar = el.querySelector('.mgBar i'), tl = el.querySelector('.mgT');
-    let hold = 0, over = 0; const end = () => { if (over++) return; clearInterval(hold); done({ taps: n }); };
-    const hit = () => { if (over || !el.isConnected) return clearInterval(hold); if (!t0) { t0 = performance.now(); setTimeout(end, g.ms); } n++; bar.style.width = Math.min(100, n / g.need * 100) + '%'; FX.play('chop'); if (navigator.vibrate) navigator.vibrate(8); if (n >= g.need && performance.now() - t0 > g.need / 14 * 1000) setTimeout(end, 150); };
-    const big = el.querySelector('.mgBig'), up = () => clearInterval(hold);   // 👇 holding the button taps for you (7 a second): fast fingers are quicker, sore ones still finish
-    big.addEventListener('pointerdown', e => { e.preventDefault(); if (e.isTrusted) big.setPointerCapture?.(e.pointerId); hit(); clearInterval(hold); hold = setInterval(hit, 140); });
-    for (const k of ['pointerup', 'pointercancel', 'lostpointercapture']) big.addEventListener(k, up);
-    const tick = () => { if (!el.isConnected) return; tl.textContent = t0 ? `⏱️ ${Math.max(0, (g.ms - (performance.now() - t0)) / 1000).toFixed(1)} วิ` : 'กดเพื่อเริ่ม'; requestAnimationFrame(tick); }; return tick();
-  }
-  let k = 0, hits = 0, z = 0, sp = 1; const zone = () => { z = .15 + Math.random() * .55; };   // tap: the needle bounces, the green zone moves each round
-  el.innerHTML = `${head}<div class="mgTrack"><b></b><i></i></div><div class="mgQ mgT"></div><button class="mgBig">${g.icon} กด!</button>`;
-  const zb = el.querySelector('.mgTrack b'), nd = el.querySelector('.mgTrack i'), tl = el.querySelector('.mgT'), t0 = performance.now(); let pos = 0;
-  const lay = () => { zb.style.left = z * 100 + '%'; zb.style.width = (22 - k * 3) + '%'; tl.textContent = `${k + 1}/${g.n} · โดน ${hits}`; }; zone(); lay();
-  el.querySelector('.mgBig').addEventListener('pointerdown', e => {
-    e.preventDefault(); const w = (22 - k * 3) / 100, hit = pos >= z && pos <= z + w; if (hit) { hits++; FX.play('ding'); } else FX.play('click');
-    if (navigator.vibrate) navigator.vibrate(hit ? 20 : 8); k++; sp += .35; if (k >= g.n) return setTimeout(() => done({ hits }), 150); zone(); lay();
-  });
-  const tick = () => { if (!el.isConnected) return; const ph = (performance.now() - t0) / 1000 * .9 * sp; pos = 1 - Math.abs(ph % 2 - 1); nd.style.left = pos * 100 + '%'; requestAnimationFrame(tick); }; tick();
+  if (g.g === 'cook') return cookMini(el, g, head, done);   // 🍳 staffview.js
+  const mk = { song: songMini, wipe: wipeMini, carry: carryMini, ride: rideMini, haggle: haggleMini, sort: sortMini, torch: torchMini, pick: pickMini, mash: mashMini, stew: stewMini, cool: coolMini }[g.g] || tapMini;   // misgames.js, jobminis.js, staffview.js (chef), armgame.js (stare-down)
+  mk(el, g, head, done);
 }
 // (a question card waiting in the corner doesn't hold it back: people leave those for minutes)
 // ⚡ standing still at the work spot brings the step's mini-game up by itself, once (it used to wait for the action button: whoever just stood there lost a star for a game they never saw)

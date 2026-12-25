@@ -41,6 +41,7 @@ function chaseEnts(ents, vis) {
     if (q.kind === 'thief' && thiefQ && Math.hypot(m.rx - q.x, m.ry - q.y) < 9) add({ k: 'breath', x: thiefQ.rx, y: thiefQ.ry, st: b.st, ti: b.ti, up: 2.2 });
     if (q.kind !== 'thief' && lostQ && Math.hypot(m.rx - q.x, m.ry - q.y) < 6) add({ k: 'trust', x: lostQ.x, y: lostQ.y, tr: b.tr, up: 1.15 });
   }
+  for (const s of me?.docjob?.co || []) if (!s[2] && vis(s[0], s[1], 2)) ents.push([s[1] + .2, 7, { k: 'star', x: s[0], y: s[1], chs: 1 }]);   // 📄 on the way of an envelope too
   const c = me?.mis?.cur; if (!c || c.area && c.area !== 'town') return;
   if (c.k === 'chase' && misLive?.k === 'chase' && misLive.st !== undefined && Math.hypot(m.rx - misLive.cx, m.ry - misLive.cy) < 8) { const a = Object.values(misAnim)[0]; if (a) add({ k: 'breath', x: a.x, y: a.y, st: misLive.st, ti: misLive.ti, up: 1.15 }); }
   for (const s of c.co || []) if (!s[2] && vis(s[0], s[1], 2)) ents.push([s[1] + .2, 7, { k: 'star', x: s[0], y: s[1], chs: 1 }]);

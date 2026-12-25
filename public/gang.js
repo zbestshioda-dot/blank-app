@@ -120,39 +120,14 @@ function renderPanel(p) {
         <div style="margin-top:8px">${B('📋 คัดลอกข้อความ', { fn: 'fbCopy', n }, 'primary big')}</div>`;
     }
     case 'hospital': return hospitalHtml(p);   // 🏥 hospitalview.js
-    case 'icu': {
-      const wait = Math.max(0, Math.ceil(((me.icuNext || 0) - Date.now() - clockOff) / 1000));
-      if (!job('doctor')) return `<h2>🚨 ICU · ห้องฉุกเฉิน</h2><div class="sub">เฉพาะแพทย์เท่านั้น · หมอรับเคสฉุกเฉินที่นี่ แล้วลงมือรักษาจริงในห้อง</div>`;
-      const pay = G.icu.pay[Math.min(me.lv, G.icu.pay.length) - 1] * 2.2;
-      const cur = me.mis?.kind === 'icu';
-      return `<h2>🚨 ICU · ห้องฉุกเฉิน</h2><div class="sub">เคสฉุกเฉินสุ่ม 8 แบบ (หัวใจหยุดเต้น ผ่าตัดไส้ติ่ง หอบหืด กระดูกหัก เสียเลือดมาก แพ้รุนแรง ไข้เลือดออก แผลลึก) · เดินไปหยิบยา/อุปกรณ์ในห้อง แล้วยืนรักษาคนไข้ที่เตียง ICU จนเสร็จภายในเวลา · ~${money(pay)} ต่อเคส ทำเร็ว +25% · ⚡${G.icu.energy}</div>
-        ${cur ? misBox() : me.mis ? '<div class="jobbox">มีภารกิจอื่นค้างอยู่ ทำให้เสร็จก่อน</div>' : wait ? `<div class="jobbox">⏳ เคสถัดไปจะเข้ามาในอีก <b>${wait}</b> วินาที</div>` : B('🚑 รับเคสฉุกเฉิน', { t: 'act', st, a: 'start' }, 'primary big')}`;
-    }
-    case 'office': {
-      const l = Math.min(me.career === 'office' ? me.lv : 1, G.titles.length);
-      const o = me.office, today = dayNow();
-      let status = '';
-      if (job('office')) {
-        const state = o && o.day === today ? (o.closed === today ? '✅ เลิกงานแล้ว' : `🟢 ทำงานอยู่ · ส่งไปแล้ว ${o.n || 0} งาน`) : '⚪ ยังไม่ได้เริ่มงานวันนี้';
-        status = `<div class="item" style="display:block">ตำแหน่ง <b>${G.titles[l - 1]}</b> · ${me.docjob ? tr('ค่าจ้างพื้นฐานก่อนปรับโบนัสและภาษี') + ' <b>' + money(me.docjob.pay) + '</b>' : tr('ค่าส่งขึ้นกับระยะทาง ดูยอดเมื่อรับงาน')}<br>วันนี้: ${state}</div>
-          ${me.docjob ? `<div class="jobbox ok">📄 กำลังส่งเอกสารไปที่ <b>${esc(STN(me.docjob.dest)?.label || '')}</b> · ${tr('ค่าจ้างจริงคำนวณเมื่อส่งถึงที่')}${B('📍 นำทาง', { fn: 'guide', key: me.docjob.dest }, 'good')}</div>` : B('📄 รับงานส่งเอกสาร', { t: 'act', st, a: 'job' }, 'primary big')}
-          <div class="sub" style="margin-top:8px">📄 รับซองเอกสารที่นี่ เดินไปส่งให้ถึงหน้าอาคารปลายทาง ได้เงินทันที (ไกลได้มาก) แล้วกลับมารับงานต่อ · เวลางาน ${hhmm(G.shift.start)}–${hhmm(G.shift.end)} เริ่มเมื่อไหร่ก็ได้ ไม่มีมาสาย · โอทีต่อได้ถึง ${hhmm(G.shift.ot)} (ค่าส่ง x${G.shift.otMul})</div>
-          ${jgBox('type', 'นั่งโต๊ะคอม พิมพ์เอกสารตามต้นแบบให้ตรงทุกตัวอักษร 12 บรรทัด')}
-          ${B('📦 ลาออก', { fn: 'resignAsk' }, 'warn')}`;
-      }
-      return `<h2>🏢 บริษัท ไทยเทค · ฝ่ายบุคคล</h2><div class="sub">${hoursTxt('office')} · เวลางาน ${hhmm(G.shift.start)}–${hhmm(G.shift.end)} + โอทีถึง ${hhmm(G.shift.ot)} (x${G.shift.otMul}) · ได้เงินตามจำนวนเอกสารที่ส่ง</div>${status}${job('office') ? '' : staffHint('office')}`;
-    }
+    case 'icu': return icuHtml(p);   // 🚨 icuview.js
+    case 'office': return officeHtml(p);   // 💼 officeview.js
     case 'ranch': {   // 🐄 the ranch office board: what the job is and what the barns give
       const R = G.ranch, rows = R.barns.map(b => { const W = R.work[b.k], it = G.items[W.item]; return `<div class="item"><div><b>${b.icon} ${b.label}</b><small>${W.feed} → รอ ${W.sec} วิ → ${W.got} ${it.icon}${it.name} x${W.n}+${W.extra ? ` + ${G.items[W.extra[0]].icon}${G.items[W.extra[0]].name} x${W.extra[1]}` : ''}</small></div></div>`; }).join('');
       return `<h2>🐄 ฟาร์มปศุสัตว์</h2><div class="sub">อาชีพคนเลี้ยงสัตว์ ใช้พลังงาน 5 ต่อการให้อาหาร 1 ครั้ง · เลเวลยิ่งสูงยิ่งเก็บได้มากขึ้น · ของขายที่ตลาดกลาง (วางขายให้ผู้เล่นได้ราคาดีกว่า) เชฟเอาไปทำ 🍳ไข่เจียว 🍛กะเพราหมูไข่ดาว 🍚ข้าวผัดหมู 🥩สเต็กเนื้อ 🥗น้ำตกเนื้อ 🍮พุดดิ้งนม</div>
         ${me.career === 'rancher' ? '<div class="jobbox ok">✅ คุณเป็นคนเลี้ยงสัตว์แล้ว ไปที่หน้าโรงเรือนแล้วกดปุ่มเพื่อให้อาหาร</div>' : '<div class="jobbox">✍️ อยากทำงานนี้? คุยกับ <b>ลุงทุ่ง</b> ข้างป้ายนี้เพื่อสมัคร</div>'}<div class="list">${rows}</div>${B(brReady() ? '🐣 รับลูกสัตว์ ไข่ฟักแล้ว!' : '🥚 ผสมพันธุ์สัตว์เลี้ยง', { fn: 'brOpen' }, brReady() ? 'primary' : '')}`;
     }
-    case 'gymdesk': {   // 🏋️ the gym's notice board: what each machine does and your current ceiling
-      const cap = me.eCap || 100, rows = Object.values(G.gym || {}).map(g => `<div class="item"><div><b>${g.icon} ${g.name}</b><small>${g.desc} · พลังงาน ${g.energy > 0 ? '+' : ''}${Math.round(g.energy * 60)}/นาที${g.cap ? ` · เพดาน +1 ทุก ${g.cap} วิ` : ''}</small></div></div>`).join('');
-      return `<h2>🏋️ ฟิตเนส โรงยิม</h2><div class="sub">เดินไปยืนที่เครื่องแล้วกดปุ่มเพื่อเริ่ม เดินออกเพื่อหยุด</div>
-        <div class="jobbox${me.gymPass > Date.now() + clockOff ? ' ok' : ''}">🎫 ${me.gymPass > Date.now() + clockOff ? `มีบัตรรายวันแล้ว ใช้ได้ถึง ${new Date(me.gymPass - clockOff).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })}` : `บัตรรายวัน ${money(G.gymPass?.price || 0)} เล่นได้ทุกเครื่อง ${G.gymPass?.hours || 24} ชม. (จ่ายตอนขึ้นเครื่องแรก)`}</div>
-        <div class="jobbox">⚡ เพดานพลังงานตอนนี้ <b>${cap}</b>${cap > 100 ? (() => { const g = (me.gymT || 0) + 2 * 3600e3 - Date.now() - clockOff; return g > 0 ? ` · เริ่มลดในอีก ${Math.floor(g / 3600e3)} ชม. ${Math.ceil(g % 3600e3 / 60e3)} นาที ถ้าไม่ออกกำลัง` : ' · 📉 กำลังลดลง 1 ทุก 20 นาที ออกกำลังเพื่อหยุดการลด'; })() : ' · วิ่งหรือปั่นจักรยานเพื่อเพิ่มได้ถึง 160'}</div><div class="list">${rows}</div>`;
-    }
+    case 'gymdesk': return gymHtml();   // 🏋️ gymgame.js
     case 'sdesk': {
       const L = me.enrolled && G.licenses[me.enrolled];
       if (me.career === 'teacher') return `<h2>📖 โต๊ะเรียน</h2><div class="sub">👩‍🏫 ถ้ามีผู้เล่นนั่งเรียนอยู่ กดสอนเพื่อช่วยให้จบคาบเร็วขึ้น ได้ค่าสอน (สอนคนเดิมซ้ำได้ทุก 1 นาที)</div>${B('👩‍🏫 สอนคนที่โต๊ะนี้', { t: 'act', st, a: 'teach' }, 'primary big')}${ownBox('teacher')}`;
@@ -332,20 +307,7 @@ function renderPanel(p) {
     case 'detcase': return detPanel();
     case 'utbook': case 'cem': return utPanel();
     case 'library': return libraryHtml(st);
-    case 'school': {   // 🎓 every class = job EXP; no job needs a diploma any more
-      const L = G.licenses, job0 = me.career === 'none', xp = l => `${l.xp?.[0] ? `คาบละ <b>+${l.xp[0]} EXP</b> · ` : ''}จบแล้วได้ <b>+${l.xp?.[1] || 0} EXP</b>`;
-      const lock = l => l.need && !lic(l.need) ? ` · <span style="color:var(--bad)">ต้องจบ${L[l.need].name}ก่อน</span>` : '', done = l => itemRowRaw(l.icon, l.name, 'เรียนจบแล้ว ✓', '<span class="tag">จบแล้ว</span>');
-      const course = id => {
-        const l = L[id]; if (lic(id)) return done(l);
-        if (me.enrolled === id) return itemRowRaw('📖', `${l.name} (เรียนแล้ว ${me.classes}/${l.classes} คาบ)`, `<div class="qbar"><i style="width:${(me.classes + (me.study || 0)) / l.classes * 100}%"></i></div>นั่งที่ <b>📖 โต๊ะเรียน</b> ครบ 1 ชั่วโมงในเกม = 1 คาบ · ${xp(l)}`, me.desk >= 0 ? '<span class="tag">กำลังเรียน</span>' : '');
-        return itemRowRaw(l.icon, l.name, `เรียน ${l.classes} คาบ · ${xp(l)}${lock(l)}`, B(`ลงทะเบียน ${money(l.price)}`, { t: 'act', st, a: 'enroll', lic: id }, 'good', !!lock(l) || !!me.enrolled));
-      };
-      const once = (id, note, b) => lic(id) ? done(L[id]) : itemRowRaw(L[id].icon, L[id].name, `${note} · ${xp(L[id])}${lock(L[id])}`, b(L[id]));
-      return `<h2>🎓 มหาวิทยาลัย</h2><div class="sub">${hoursTxt('school')} · ลงทะเบียนที่นี่ แล้ว<b>นั่งเรียนที่โต๊ะเรียน</b> · 🪪 ใบขับขี่สอบที่โชว์รูมรถ</div>
-        <div class="jobbox">⭐ <b>เรียนแล้วเลเวลอาชีพขึ้นไวกว่าทำงานอย่างเดียว</b><div class="sub">${job0 ? `ยังไม่มีงานก็เรียนได้ EXP จะเก็บไว้ให้จนวันที่ได้งาน${me.uniX ? ` (เก็บไว้แล้ว <b>${me.uniX}</b>)` : ''}` : `EXP เข้าอาชีพที่ทำอยู่: ${G.careers[me.career].icon} <b>${G.careers[me.career].name}</b>`}</div>${me.uniOwed ? B(`🎁 รับ EXP จากวุฒิที่เรียนไว้แล้ว +${me.uniOwed}`, { t: 'act', st, a: 'claim' }, 'primary big', job0) : ''}</div>
-        ${me.career === 'teacher' ? teachBox(st) : ''}
-        <div class="list">${course('hs')}${course('degree')}${course('polAcad')}${once('policeExam', 'ตอบ 3 ข้อ ต้องถูกทุกข้อ', l => B(`📝 สอบ ${money(l.price)}`, { t: 'act', st, a: 'ptest' }, 'good', !!lock(l)))}${once('medicine', 'ได้ทันที ไม่ต้องนั่งเรียน', l => B(money(l.price), { t: 'act', st, a: 'learn', lic: 'medicine' }, 'good', !!lock(l) || me.money < l.price))}</div>`;
-    }
+    case 'school': return schoolHtml(p);   // 🎓 schoolview.js
     case 'furnshop': case 'plantshop': case 'petshop': case 'fashion': case 'barber': case 'dealer': case 'cstore': case 'pshop': case 'sweets': case 'tshop': case 'bakery': case 'restaurant': case 'toolshop': case 'balloon': return svPanel(p);   // 🛍️ shopview.js
     case 'pets': return petsPanel(p);
     case 'bag': return bagPanel(p);
@@ -401,7 +363,7 @@ function renderPanel(p) {
     case 'staff': {
       const S = STN(st), key = S.career;
       if (key === 'fishing') return svPanel(p);   // 🎣 น้าเล็ก's rods
-      return `<h2>${G.careers[key]?.icon || '💬'} ${G.careers[key]?.name || 'เจ้าหน้าที่'}</h2>${applyBox(key, st)}`;   // (the person's own name is on the greeting below)
+      return staffHtml(p);   // 🧑‍💼 staffview.js
     }
     case 'estate': {
       const LV = G.homeLv || [], lv = Math.max(1, Math.min(LV.length, me.hown?.lv || 1)), nx = LV[lv];
@@ -542,7 +504,7 @@ function renderPanel(p) {
     case 'transit': return transitHtml(st);   // 🏍️🚌 transitview.js
     case 'stalls': return stallsPanel(p);   // 🏮 public/stallview.js
     case 'camera': return cameraHtml();   // 📸 public/jobgames.js
-    case 'album': return pcFrom(p) + albumHtml();
+    case 'album': return albumHtml().replace('<div class="alT">', pcFrom(p) + '<div class="alT">');
     case 'shabu': {   // 🍲 shabu pot at home: the owner sets it, everyone drops one ingredient, then eats together
       const V = window.SHB, pot = V?.pot, left = pot ? Math.max(0, Math.ceil((pot.until - Date.now() - clockOff) / 60e3)) : 0;
       const head = `<h2>🍲 หม้อชาบูกินด้วยกัน</h2><div class="sub">ทุกคนในบ้านใส่วัตถุดิบคนละ 1 อย่าง แล้วกินพร้อมกัน · กินแล้วเพดานพลังงานเพิ่ม 30 นาที ยิ่งคนใส่เยอะยิ่งเพิ่มเยอะ (1 คน +10 · 2 คน +15 … 5 คน +30)</div>`;

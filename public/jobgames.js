@@ -32,7 +32,7 @@ function jgFinish(g) {
   const J = G.jobGames[g.k];
   $('#mgBody').innerHTML = `<h2>${J.icon} ${esc(J.name)}</h2><div class="mgEnd"><div class="sub">${esc(g.endWhy || 'หมดเวลา!')}</div><div class="sub">คะแนน</div><div class="big">${Math.min(g.score, J.max)}<small>/${J.max}</small></div><div id="jgPay" data-k="${g.k}" class="jgPay"><small>กำลังคิดค่าแรง…</small></div></div>
     <div class="grid2"><span id="jgAgain" style="display:contents"></span>${B('ปิด', { fn: 'jgClose' })}</div>`;
-  bindPanel($('#mgBody'));
+  bindPanel($('#mgBody')); g.wall?.($('#mgBody .mgEnd'));   // (what the game leaves behind: mugshots, papers)
   // the replay button counts down the rest before it can be pressed (it used to look ready, then nothing happened)
   const until = Date.now() + clockOff + (J.cd || 0) * 1000, cdLeft = () => Math.max(0, Math.ceil((Math.max(me.jgNext?.[g.k] || 0, until) - (Date.now() + clockOff)) / 1000));
   let last = -1; const paint = () => {
@@ -62,64 +62,6 @@ const jgPick = (g, a) => a[Math.floor(g.r() * a.length)];
 function jgCombo(g) {   // quick hands chain: each hit within 1.6 s of the last adds to the combo; every 5 in a row = +1 point and +2 s
   const t = performance.now(); g.cb = t - (g.cbT || 0) < 1600 ? (g.cb || 0) + 1 : 1; g.cbT = t;
   if (g.cb % 5 === 0) { g.score++; g.end += 2000; FX.play('chime'); if (g.cb <= 10 || g.cb % 25 === 0) toast(`⚡ คอมโบ x${g.cb}! +1 คะแนน +2 วิ`, '⚡'); }
-}
-
-// 🔍 spot the difference: the same crowd twice; in the right picture one person is someone else - that's the thief
-function jgSpot(g) {
-  const CROWD = ['🧑', '👩', '🧔', '👵', '👴', '👱', '👧', '👦', '👲', '🧕', '👮', '🤵', '👷', '💂', '👸', '🤠'];   // no two may look the same (👨 and 🧑 are one picture in the game's icons): tools/jgicons.test.js
-  g.round = 0;
-  const next = () => {
-    if (JG.cur !== g) return;
-    if (g.round >= 8) { g.endWhy = 'จับโจรครบทุกภาพ เก่งมาก!'; return jgFinish(g); }
-    const n = g.round < 3 ? 16 : g.round < 6 ? 20 : 24, L = Array.from({ length: n }, () => jgPick(g, CROWD)), i = Math.floor(g.r() * n), R = L.slice();
-    do R[i] = jgPick(g, CROWD); while (R[i] === L[i]);
-    const grid = (a, side) => `<div class="jgGrid">${a.map((e, j) => side === 'l' ? `<span>${e}</span>` : `<button data-s="r" data-j="${j}">${e}</button>`).join('')}</div>`;
-    $('#mgBody').innerHTML = jgHead(g, ` · ภาพ ${g.round + 1}/8`) + `<div class="sub">แตะคนที่ต่างในภาพที่ 2 = โจรปลอมตัว! (แตะผิด -4 วิ)</div><div class="jgPair">${grid(L, 'l')}${grid(R, 'r')}</div>`;
-    g.shown = performance.now();
-    $('#mgBody').querySelectorAll('[data-j]').forEach(b => b.onclick = () => {
-      const ok = b.dataset.s === 'r' && +b.dataset.j === i;
-      if (ok) { b.classList.add('ok'); g.score++; g.round++; jgScore(g); FX.play('ding'); const q = performance.now() - (g.shown || 0) < 4000; if (q) { g.end += 2000; toast('⚡ จับไว! +2 วิ', '🔍'); } setTimeout(next, 350); }
-      else { b.classList.add('bad'); g.end -= 4000; FX.play('fail'); if (navigator.vibrate) navigator.vibrate(40); }
-    });
-  };
-  jgClock(g, 45); next();
-}
-
-// 🎯 target practice: targets pop up, tap them; cardboard citizens must not be shot
-function jgShoot(g) {
-  $('#mgBody').innerHTML = jgHead(g) + `<div class="sub">แตะเป้า 🎯 ให้ไว (+1) · เป้าทอง ⭐ (+3) · ห้ามยิงป้ายพลเมือง 🙋 (-2) · ยิ่งนานเป้ายิ่งไว</div><canvas id="jgC" class="jgCan" width="400" height="300"></canvas>`;
-  const c = $('#jgC'), x = c.getContext('2d'), T = [], fx = [];
-  let spawn = 0, last = performance.now(), aim = null;
-  const hit = e => {
-    const r = c.getBoundingClientRect(), px = (e.clientX - r.left) * c.width / r.width, py = (e.clientY - r.top) * c.height / r.height; aim = [px, py, performance.now()];
-    FX.play('chop');
-    for (let i = T.length - 1; i >= 0; i--) { const t = T[i]; if (Math.hypot(px - t.x, py - t.y) < t.r) { T.splice(i, 1);
-      if (t.civ) { g.score = Math.max(0, g.score - 2); FX.play('fail'); fx.push([t.x, t.y, '-2', '#ff5a4a', performance.now()]); if (navigator.vibrate) navigator.vibrate(60); }
-      else if (t.gold) { g.score += 3; FX.play('coin'); fx.push([t.x, t.y, '⭐ +3', '#ffd700', performance.now()]); }
-      else { g.score++; FX.play('ding'); fx.push([t.x, t.y, '+1', '#ffe14d', performance.now()]); }
-      jgScore(g); return; } }
-  };
-  c.addEventListener('pointerdown', hit);
-  const loop = now => {
-    if (JG.cur !== g) return;
-    const dt = Math.min(.05, (now - last) / 1000); last = now; spawn -= dt;
-    if (spawn <= 0) { spawn = .45 + g.r() * .45; const el = (now - g.t0) / 1000, gold = g.r() < .08; T.push({ x: 40 + g.r() * 320, y: 50 + g.r() * 210, r: gold ? 20 : 26, civ: !gold && g.r() < .22, gold, born: now, life: (gold ? 800 : 1100 + g.r() * 700) * Math.max(.6, 1 - el / 60) }); }
-    x.fillStyle = '#5b3a22'; x.fillRect(0, 0, 400, 300); x.fillStyle = '#7a5130'; for (let i = 0; i < 400; i += 50) x.fillRect(i, 0, 3, 300);
-    x.fillStyle = '#c9a26a'; x.fillRect(0, 270, 400, 30);
-    for (let i = T.length - 1; i >= 0; i--) {
-      const t = T[i], age = now - t.born; if (age > t.life) { T.splice(i, 1); continue; }
-      const s = Math.min(1, age / 150, (t.life - age) / 150);
-      x.save(); x.translate(t.x, t.y); x.scale(1, s);
-      if (t.civ) { x.font = '44px serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('🙋', 0, 0); }
-      else for (const [rr, col] of t.gold ? [[20, '#fff6c0'], [15, '#ffc800'], [9, '#fff6c0'], [4, '#ffc800']] : [[26, '#fff'], [20, '#e53b2c'], [13, '#fff'], [6, '#e53b2c']]) { x.fillStyle = col; x.beginPath(); x.arc(0, 0, rr, 0, 7); x.fill(); }
-      x.restore();
-    }
-    for (let i = fx.length - 1; i >= 0; i--) { const [fx0, fy, tx, col, t0] = fx[i], k = (now - t0) / 600; if (k > 1) { fx.splice(i, 1); continue; } x.globalAlpha = 1 - k; x.fillStyle = col; x.font = '700 22px sans-serif'; x.textAlign = 'center'; x.fillText(tx, fx0, fy - 30 * k); x.globalAlpha = 1; }
-    if (aim && now - aim[2] < 250) { x.strokeStyle = '#fff'; x.lineWidth = 2; x.beginPath(); x.arc(aim[0], aim[1], 14, 0, 7); x.moveTo(aim[0] - 20, aim[1]); x.lineTo(aim[0] + 20, aim[1]); x.moveTo(aim[0], aim[1] - 20); x.lineTo(aim[0], aim[1] + 20); x.stroke(); }
-    g.raf = requestAnimationFrame(loop);
-  };
-  g.off = () => c.removeEventListener('pointerdown', hit);
-  jgClock(g, 30); g.raf = requestAnimationFrame(loop);
 }
 
 // 🍸 bartender: an order comes in; tap the ingredients in the recipe's order (the shelf is shuffled every order). Wrong: -3 s, start the glass again
@@ -242,53 +184,6 @@ function jgSlice(g) {
   g.raf = requestAnimationFrame(draw);
   jgClock(g, 40);
 }
-// ⌨️ office: type the line from the template exactly as shown (a quote, an invoice, a memo...)
-function jgType(g) {
-  const N = () => Math.floor(g.r() * 900 + 100), M = () => (Math.floor(g.r() * 90 + 10) * 100).toLocaleString();
-  const T = [() => `ใบเสนอราคาเลขที่ ${N()}`, () => `ยอดรวม ${M()} LC`, () => `เรียน ผู้จัดการฝ่ายขาย`, () => `ประชุมวันจันทร์ ${Math.floor(g.r() * 5 + 9)}.00 น.`, () => `ใบแจ้งหนี้ INV-${N()}`,
-    () => `ส่งของภายใน ${Math.floor(g.r() * 6 + 2)} วัน`, () => `จึงเรียนมาเพื่อโปรดทราบ`, () => `ขอแสดงความนับถือ`, () => `รหัสพนักงาน TT${N()}`, () => `ห้องประชุม ${Math.floor(g.r() * 4 + 1)}0${Math.floor(g.r() * 9 + 1)}`,
-    () => `อนุมัติงบ ${M()} LC`, () => `ลูกค้า บริษัท สยามรุ่ง จำกัด`, () => `โทร 02-${N()}-${N()}0`, () => `รายงานยอดขายไตรมาส ${Math.floor(g.r() * 4 + 1)}`, () => `กำหนดส่ง ${Math.floor(g.r() * 28 + 1)} มีนาคม`];
-  const norm = v => v.replace(/\s+/g, ' ').trim();
-  let want = '';
-  const next = () => {
-    if (JG.cur !== g) return;
-    if (g.score >= 12) { g.endWhy = 'พิมพ์ครบ 12 บรรทัด เป๊ะทุกตัว!'; return jgFinish(g); }
-    want = jgPick(g, T)();
-    if (JG_TILES) return tiles();
-    $('#mgBody').innerHTML = jgHead(g, ` · บรรทัด ${g.score + 1}/12`) + `<div class="jgDoc"><small>📄 ต้นแบบ</small><b>${esc(want)}</b></div>
-      <div class="sub">🖥️ พิมพ์ให้ตรงต้นแบบทุกตัวอักษร (ถูกแล้วไปบรรทัดต่อไปเอง)</div><input id="jgIn" class="jgIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="พิมพ์ตรงนี้...">
-      <div class="grid2" style="margin-top:6px">${B('⏭️ ข้าม (-5 วิ)', { fn: 'jgTypeSkip' })}</div>`;
-    bindPanel($('#mgBody'));
-    const inp = $('#jgIn'); inp.focus();
-    inp.oninput = () => {
-      const v = norm(inp.value), ok = v === norm(want);
-      inp.classList.toggle('bad', !norm(want).startsWith(v));
-      if (ok) { g.score++; jgScore(g); FX.play('coin'); inp.disabled = true; inp.classList.add('ok'); setTimeout(next, 250); }
-    };
-  };
-  // 📱 phones: typing Thai on a phone keyboard was a chore, so the line comes as word tiles (plus 2 decoys) to tap in order
-  const words = t => { const seg = window.Intl?.Segmenter ? [...new Intl.Segmenter('th', { granularity: 'word' }).segment(t)].map(x => x.segment) : t.split(/(\s+)/), out = [];
-    for (const w of seg) { if (!w.trim()) { if (out.length) out[out.length - 1] += w; continue; } out.push(w); }
-    while (out.length > 6) { let k = 0; for (let i = 1; i < out.length - 1; i++) if (out[i].length + out[i + 1].length < out[k].length + out[k + 1].length) k = i; out.splice(k, 2, out[k] + out[k + 1]); }
-    return out; };
-  const tiles = () => {
-    const need = words(want), decoy = words(jgPick(g, T)()).filter(w => !need.includes(w)).slice(0, 2), deck = [...need, ...decoy].map((w, i) => [w, i]).sort(() => g.r() - .5);
-    let got = 0;
-    const paint = () => {
-      $('#mgBody').innerHTML = jgHead(g, ` · บรรทัด ${g.score + 1}/12`) + `<div class="jgDoc"><small>📄 ต้นแบบ</small><b>${esc(want)}</b></div>
-        <div class="jgDoc" style="min-height:30px"><small>🖥️ หน้าจอ</small><b>${esc(need.slice(0, got).join('')) || '<span style="opacity:.4">แตะคำเรียงตามต้นแบบ</span>'}</b></div>
-        <div class="sub">แตะคำเรียงจากซ้ายไปขวา · มีคำหลอกปนมา 2 คำ (ผิด -2 วิ)</div><div class="mgAns">${deck.map(([w, i]) => `<button data-i="${i}" ${i < need.length && i < got ? 'disabled style="opacity:.25"' : ''}>${esc(w.trim())}</button>`).join('')}</div>`;
-      $('#mgBody').querySelectorAll('[data-i]').forEach(b => b.onclick = () => {
-        if (JG.cur !== g) return; const i = +b.dataset.i;
-        if (i === got || i < need.length && need[i] === need[got]) { got++; FX.play('ding'); if (got >= need.length) { g.score++; jgScore(g); FX.play('coin'); return setTimeout(next, 250); } paint(); }
-        else { b.classList.add('bad'); g.end -= 2000; FX.play('fail'); if (navigator.vibrate) navigator.vibrate(40); setTimeout(() => b.classList.remove('bad'), 300); }
-      });
-    };
-    paint();
-  };
-  FN.jgTypeSkip = () => { if (JG.cur !== g) return; g.end -= 5000; FX.play('fail'); next(); };
-  jgClock(g, 75); next();
-}
 const JG_TILES = matchMedia('(pointer: coarse)').matches;   // touch screens get the word tiles in the office typing game
 // 📦 convenience store: take items out of the box one by one and put each on the empty spot of the shelf that shows it
 function jgStock(g) {
@@ -354,27 +249,8 @@ function phSpotNear(m0, r0) {
   if (!m0 || !G?.photo || !(me.career === 'photographer' || me.admin) || (r0 && r0.kind === 'room')) return false;
   return G.photo.album.some(x => x.xy && Math.hypot(m0.x - x.xy.x, m0.y - x.xy.y) <= G.photo.near);
 }
-const PH_EM = { duck: '🦆', rabbit: '🐰', hamster: '🐹', cat: '🐈', dog: '🐕', couple: '👫', family: '👨‍👩‍👧', grad: '🧑‍🎓' };
-const phPic = (x, sz = 56) => `<span class="phPic" style="width:${sz}px;height:${sz}px;${PH_BG.includes(x.id) ? phBgSt(x.id) : phSjSt(x.subj)}"></span>`;
 $('#camBtn') && ($('#camBtn').onclick = () => { FX.play('click'); window.PHL = null; send({ t: 'photo', op: 'look' }); openPanel({ kind: 'camera' }); });
 FN.phHire = m => { const f = Math.floor(+($('#phFee')?.value || 0)); send({ t: 'photo', op: 'hire', id: m.id, fee: f }); };
 function phReq(m) {   // 📸 someone wants a photo: accept / decline
   popup(`📸 <b>${esc(m.name)}</b> จ้างคุณถ่ายรูป<br>ค่าจ้าง <b>${money(m.fee)}</b> (ได้เงินเมื่อถ่ายเสร็จ)`, [['📸 รับงาน', 'good', () => send({ t: 'photo', op: 'accept' })], ['ไม่สะดวก', '', () => send({ t: 'photo', op: 'decline' })]], 60000, true);
-}
-function albumHtml() {
-  const A = G.photo, got = me.alb || {}, n = A.album.filter(x => got[x.id]).length;
-  const secs = Object.entries(A.cats).map(([c, nm]) => {
-    const xs = A.album.filter(x => x.cat === c), k = xs.filter(x => got[x.id]).length;
-    return `<div class="secT">${nm} · ${k}/${xs.length}${k === xs.length ? ' ✅' : ` · ครบหมวดได้ 💎${A.gems}`}</div><div class="albG">${xs.map(x => `<div class="albC${got[x.id] ? '' : ' no'}">${phPic(x, 44)}${esc(x.name)}<i>${got[x.id] ? '⭐'.repeat(got[x.id]) : x.chase ? 'จับได้ตอนภารกิจ' : x.place ? 'ไปถ่ายที่จุด' : 'ถ่ายช่วงเวลา'}</i></div>`).join('')}</div>`;
-  }).join('');
-  return `<h2>📔 อัลบั้มเมือง ${n}/${A.album.length}</h2><div class="sub">ช่างภาพถ่ายรูปที่จุดถ่ายรูป (ปุ่ม 📸 ขึ้นเมื่อเดินไปใกล้) · ภาพยิ่งตรงกลางยิ่งได้ดาว · ช่วงเวลา (เช้า เย็น กลางคืน ฝนตก) ถ่ายได้ที่จุดไหนก็ได้</div>${secs}`;
-}
-function cameraHtml() {
-  const L = window.PHL, A = G.photo, by = Object.fromEntries(A.album.map(x => [x.id, x]));
-  const head = `<h2>📸 ถ่ายรูปลงอัลบั้ม</h2><div class="sub">ถ่ายได้รูปละ 1 ครั้ง/วัน · ใช้พลัง 4 · ภาพเบลอถ่ายใหม่ได้ · ยิ่งตรงกลางยิ่งได้เงินและดาวมาก</div>`;
-  if (!L) return head + '<div class="sub">กำลังโหลด…</div>';
-  const rows = L.here.map(([id, done]) => { const x = by[id]; return x ? itemRowRaw(PH_EM[x.subj] || '📷', `<b>${esc(x.name)}</b>`, (me.alb || {})[id] ? `ในอัลบั้ม ${'⭐'.repeat(me.alb[id])}` : 'ยังไม่มีในอัลบั้ม', done ? B('✅ วันนี้ถ่ายแล้ว', {}, '', true) : B('📸 ถ่าย', { t: 'photo', op: 'shoot', id }, 'primary')) : ''; }).join('');
-  const top = (L.top || []).map(([nm, s], i) => `<div class="item"><div class="nm">${['🥇', '🥈', '🥉', '4.', '5.'][i]} ${esc(nm)}<small>${s} ⭐</small></div></div>`).join('');
-  return head + `<div class="list">${rows || '<div class="sub">ไม่มีรูปให้ถ่ายตรงนี้ ลองเดินไปจุดอื่น</div>'}</div>${B('📔 เปิดอัลบั้ม', { fn: 'open', kind: 'album' })}
-    <div class="secT">🏆 ช่างภาพประจำสัปดาห์ (อันดับ 1 ได้ฉายา + 💎60 · 2: 💎30 · 3: 💎15)</div><div class="list">${top || '<div class="sub">ยังไม่มีใครได้ดาวสัปดาห์นี้</div>'}</div><div class="sub">ของคุณ: ${L.me || 0} ⭐</div>`;
 }

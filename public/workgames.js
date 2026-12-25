@@ -139,37 +139,6 @@ function wgFix(g) {
   });
 }
 
-// 💪 tough guy: hold to push while the other is out of breath; let go the moment they brace (red). Nobody has to tap fast
-const WG_ARM = [['พี่ขวด', 'm', 'rider'], ['เฮียตง', 'm', 'merchant'], ['น้องกล้าม', 'm', 'mechanic'], ['เจ๊ใหญ่', 'f', 'chef'], ['ไอ้เบิ้ม', 'm', 'thug'], ['ลุงยักษ์', 'm', 'farmer'], ['สารวัตรโต', 'm', 'police'], ['เจ้าถิ่นตลาด', 'm', 'bartender']];
-const WG_SKIN = { fair: '#ffd9bd', light: '#f7c9a3', warm: '#e8b48a', brown: '#b97b4e', dark: '#8a5a3a' };
-function wgArm(g) {
-  const S = wgStage(g, '<b>กดค้างเพื่อดัน</b> · พอขึ้นสีแดงให้<b>ปล่อยทันที</b> ไม่งั้นโดนดันกลับ', '<button class="wgBig wgHold">💪 กดค้างเพื่อดัน</button>'), { x, W } = S;
-  let win = 0, pos = 0, ph = 'rest', left = 1, hold = 0, pause = .7, msg = '', shake = 0, foe; const mine = P.get(myId) || {};
-  const meet = () => { const q = WG_ARM[win % WG_ARM.length]; foe = { n: q[0], p: wgFolk('งัด' + q[0], q[1], q[2]) }; pos = 0; ph = 'rest'; left = 1.1; pause = .8; msg = ''; };
-  const set = v => { if (JG.cur !== g) return; if (v && !hold) FX.play('click'); hold = v ? 1 : 0; S.foot.firstChild?.classList.toggle('on', !!hold); };
-  const b = S.foot.firstChild, dn = e => { e.preventDefault(); e.target.setPointerCapture?.(e.pointerId); set(1); }, up = () => set(0); for (const el of [b, S.c]) { el.addEventListener('pointerdown', dn); for (const k of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(k, up); }
-  g.s = () => ({ ph, pause, pos, win }); g.off = wgKeys(g, set); meet(); jgClock(g, 48);
-  const R = (a, c) => a + g.r() * (c - a);
-  wgRun(g, x, (dt, el) => {
-    if (pause > 0) { pause -= dt; if (pause <= 0 && msg) meet(); }
-    else {
-      left -= dt; if (left <= 0) { if (ph === 'rest') { ph = 'warn'; left = Math.max(.34, .58 - win * .035); } else if (ph === 'warn') { if (win > 2 && g.r() < .28) { ph = 'rest'; left = R(.8, 1.3); } else { ph = 'push'; left = R(.75, 1.15); FX.play('notice'); } } else { ph = 'rest'; left = R(1.05, 1.6); } }
-      pos += dt * (hold ? ph === 'push' ? -1.05 - win * .05 : ph === 'warn' ? .4 : .66 - win * .02 : ph === 'push' ? -.05 : -.11); shake = hold && ph === 'push' ? 1 : 0; if (shake && navigator.vibrate && Math.random() < .2) navigator.vibrate(12);
-      if (pos >= 1) { win++; pos = 1; FX.play('levelup'); wgGood(g, 3, 200, 160, 'ชนะ! +3', '#9be15d'); msg = 'win'; pause = .85; } else if (pos <= -1) { pos = -1; msg = 'lose'; pause = 1.1; wgBad(g, 1500, 200, 160, 'เอาใหม่! -1.5 วิ'); }
-    }
-    x.fillStyle = '#5a3b2c'; x.fillRect(0, 0, W, 300); x.fillStyle = '#50332a'; for (let i = 0; i < W; i += 40) x.fillRect(i, 0, 3, 230); x.fillStyle = '#3f2a22'; x.fillRect(0, 230, W, 70);
-    for (let i = 0; i < 9; i++) { x.fillStyle = ['#e2574c', '#f2b63c', '#5fae5a', '#4d9bd6'][i % 4]; x.beginPath(); x.moveTo(i * 46, 0); x.lineTo(i * 46 + 34, 0); x.lineTo(i * 46 + 17, 22); x.fill(); }
-    const jx = shake ? Math.sin(el * 60) * 2.5 : 0, k = 196 / CH_REF; drawCharTo(x, mine, 96 + jx, 296, k, 'side', 0, false); drawCharTo(x, foe.p, 304 + jx, 296, k, 'side', 0, true);
-    wgPut(x, 'bld/f_round_table', 200, 306, 178);
-    const a = Math.max(-1, Math.min(1, pos)) * 1.12, ty = 214, hx = 200 + Math.sin(a) * 60 + jx, hy = ty - 6 - Math.cos(a) * 58, arm = (sx, sy, ex, col) => { for (const [w, q] of [[23, '#2a1a10'], [17, col]]) { x.strokeStyle = q; x.lineWidth = w; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); x.moveTo(sx, sy); x.lineTo(ex, ty); x.lineTo(hx, hy); x.stroke(); } };
-    const skin = p => WG_SKIN[p.lk?.skin] || WG_SKIN.warm; arm(118 + jx, 178, 156, skin(mine)); arm(282 + jx, 178, 244, skin(foe.p)); x.fillStyle = skin(mine); x.strokeStyle = '#2a1a10'; x.lineWidth = 3; x.beginPath(); x.arc(hx, hy, 15, 0, 7); x.fill(); x.stroke(); x.fillStyle = skin(foe.p); x.beginPath(); x.arc(hx + 6, hy - 2, 9, 0, 7); x.fill(); x.stroke();
-    // the balance bar (mine from the left) and the sign that says what to do
-    wgBox(x, 50, 30, 300, 16, 8, '#c8372a', '#2a1a10', 3); wgBox(x, 50, 30, Math.max(16, 150 + pos * 150), 16, 8, '#7fd04a'); x.fillStyle = '#fff'; x.fillRect(199, 27, 2, 22); wgTxt(x, 'คุณ', 28, 38, 15, '#fff'); wgTxt(x, foe.n, 360, 62, 15, '#fff');
-    const sg = pause > 0 && !msg ? ['เตรียมตัว', '#e9d9b8', '#4a2a12'] : msg ? [msg === 'win' ? 'ล้มได้แล้ว!' : 'โดนกดลง', '#e9d9b8', '#4a2a12'] : ph === 'rest' ? ['ดันเลย!', '#6fc23a', '#fff'] : ph === 'warn' ? ['ระวัง…', '#f2b63c', '#3a2410'] : ['ปล่อย!', '#d63a2c', '#fff'];
-    const pw = ph === 'push' && !pause ? 132 : 118; wgBox(x, 200 - pw / 2, 62, pw, 40, 12, sg[1], '#2a1a10', 3); wgTxt(x, sg[0], 200, 83, 22, sg[2], sg[2] === '#fff' ? '#2a1a10' : 0);
-  });
-}
-
 // 📦 courier: the parcel swings over the hand cart; one tap drops it. Straight on top = 2 points; six on = off it goes
 function wgStack(g) {
   const S = wgStage(g, '<b>แตะเพื่อปล่อยกล่อง</b>ให้ตรงกอง · ตรงเป๊ะได้ 2 คะแนน ครบ 6 กล่อง +3'), { c, x, W } = S, COL = ['#c99a62', '#d9b07a', '#b98552', '#cfa36c'], BH = 28, BASE = 262, bits = [];

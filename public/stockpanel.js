@@ -80,22 +80,6 @@ function staffHint(career) {
 // 🪪 no driving licence yet: what it is for and the way to the test
 const driveBox = why => lic('driving') ? '' : `<div class="jobbox needLic">🪪 <b>${why}</b><div class="sub">สอบที่โชว์รูมรถ ${money(G.licenses.driving.price)} · ตอบ 3 ข้อ · ครั้งเดียวใช้ได้ตลอดชีพ</div>${B('🧭 พาไปสอบใบขับขี่', { fn: 'guide', key: 'dealer' }, 'primary')}</div>`;
 const needLic = why => popup(`🪪 <b>ต้องมีใบขับขี่ก่อนถึงจะ${esc(why)}ได้</b><br><small>สอบที่โชว์รูมรถ ${money(G.licenses.driving.price)} · ตอบ 3 ข้อ · ครั้งเดียวใช้ได้ตลอดชีพ</small>`, [['🧭 พาไปสอบ', 'good', () => FN.guide({ key: 'dealer' })], ['ไว้ทีหลัง', '', () => { }]]);
-// "apply for this job here" block, shown in every building that hires
-function applyBox(career, st) {
-  const c = G.careers[career];
-  const tip = me.jobTip || c.desc || '';
-  if (me.career === career) return `<div class="jobbox ok">${c.icon} คุณทำงานเป็น<b>${c.name}</b>ที่นี่ · Lv.${me.lv}${tip ? `<div class="sub" style="margin-top:4px">💡 <b>ทำยังไงต่อ:</b> ${esc(tip)}</div>` : ''}${MIS_CAREERS.includes(career) ? `<div style="margin-top:6px">${B('📋 รับภารกิจอาชีพทันที (⚡5)', { t: 'mission', op: 'start', car: career, st }, 'primary')}</div>` : ''}</div>${ownBox(career)}`;
-  const miss = (c.need || []).filter(l => !lic(l)).map(l => G.licenses[l].name);
-  const gT = G.gear?.types?.[career];
-  const hasT = !gT || Object.keys(me.inv || {}).some(k => (me.inv[k] || 0) > 0 && G.items[k]?.kind === 'gear' && G.items[k].gt === career) || (me.gup || []).some(u => u && u.t === career);
-  const wait = me.jobWait > 0 ? `<div class="sub" style="color:var(--bad)">⏳ เพิ่งเปลี่ยนงาน ต้องรออีก ${Math.ceil(me.jobWait / 60000)} นาที</div>` : '';
-  return `<div class="jobbox"><b>📝 รับสมัคร ${c.icon} ${c.name}</b><div class="sub">${c.desc}</div>
-    ${!hasT ? `<div class="sub" style="color:var(--bad)">🛠️ <b>ต้องซื้ออุปกรณ์ก่อน:</b> ${gT.icon} ${esc(gT.name)} (${money(gT.price)}) ที่ร้านช่างเปี๊ยก</div><div style="margin:4px 0">${B('📍 พาไปซื้อที่ร้านช่างเปี๊ยก', { fn: 'guide', key: 'toolshop' }, 'good')}</div>` : ''}
-    ${miss.length ? `<div class="sub" style="color:var(--bad)">ต้องมี: ${miss.join(', ')}</div>` : ''}${wait}
-    ${career === 'rider' ? driveBox('สมัครได้เลย แต่จะรับออเดอร์ได้ต้องมีใบขับขี่ก่อน') : ''}
-    ${me.career !== 'none' ? `<div class="sub">ตอนนี้คุณเป็น${G.careers[me.career].name} สมัครงานนี้ = ลาออกจากงานเดิม</div>` : ''}
-    ${B(`✍️ สมัครงาน${c.name}`, { t: 'act', st, a: 'apply', career }, 'primary big', !hasT || miss.length > 0 || me.jobWait > 0)}</div>`;
-}
 const needCareer = c => job(c) || !G.careers[c] ? '' : `<div class="sub" style="color:var(--bad)">⚠️ ต้องเป็น ${G.careers[c].icon} ${G.careers[c].name} ก่อน</div>`;
 
 // what's new: a short summary of every update (newest first). Shown once after each update; also under ⚙️ → 🆕 อัปเดต

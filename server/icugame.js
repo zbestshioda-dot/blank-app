@@ -1,13 +1,17 @@
 'use strict';
 // 🏥 ICU hands-on steps: CPR on the beat / stop the scalpel in the green zone (client game in public/icu.js)
-const KIND = { '💓': 'cpr', '🔪': 'surg', '🧵': 'surg' };
+// 25 Dec: every treatment has one: cut / stitch, 🩻 find the crack in three films, draw the right dose (hold, let go), press steadily on the wound
+const KIND = { '💓': 'cpr', '🔪': 'surg', '🧵': 'surg', '🩻': 'xray', '💉': 'dose', '💧': 'dose', '🫁': 'dose', '🧴': 'dose', '🩹': 'hold', '🦴': 'hold' };
 const PASS = .5;   // at least half right: the step is done at once; less: the doctor finishes it by standing (slower)
 // which bed step is played as a game (null = just stand and work)
-function kindFor(step) { return step && step.k === 'work' && step.bed ? KIND[step.icon] || null : null; }
+function kindFor(step) { return step && step.k === 'work' && (step.bed || step.icon === '🩻') ? KIND[step.icon] || null : null; }
 // the game sent to the client; harder with the doctor's level (1..)
 function make(kind, lv, who) {
   const l = Math.max(1, Math.min(10, lv | 0));
   if (kind === 'cpr') return { kind, who, cpr: { bpm: Math.min(120, 96 + l * 2), n: 12 } };
+  if (kind === 'xray') return { kind, who, spots: [0, 1, 2].map(() => [+(.16 + Math.random() * .68).toFixed(3), Math.random() < .5 ? 0 : 1]) };   // [how far along, which bone]
+  if (kind === 'hold') return { kind, who, secs: 6, zone: [.5, +(.76 - l * .008).toFixed(3)] };
+  if (kind === 'dose') { const z = [0, 1, 2].map(() => { const c = .42 + Math.random() * .42, w = .15 - l * .004; return [+(c - w / 2).toFixed(3), +(c + w / 2).toFixed(3)]; }); return { kind, who, zones: z, speeds: z.map((_, i) => +(.42 + i * .1 + l * .015).toFixed(3)) }; }
   const zones = [], speeds = [];
   for (let i = 0; i < 4; i++) { const w = Math.max(.1, .26 - i * .04 - l * .006), c = .2 + Math.random() * .6; zones.push([+Math.max(0, c - w / 2).toFixed(3), +Math.min(1, c + w / 2).toFixed(3)]); speeds.push(+(.8 + i * .2 + l * .03).toFixed(2)); }
   return { kind, who, zones, speeds };
@@ -16,6 +20,8 @@ function make(kind, lv, who) {
 function judge(g, p) {
   if (!g || !p) return 0;
   if (g.kind === 'cpr') { const off = Array.isArray(p.off) ? p.off.slice(0, g.cpr.n) : []; return off.filter(o => Number.isFinite(o) && Math.abs(o) <= 140).length / g.cpr.n; }
+  if (g.kind === 'xray') { const at = Array.isArray(p.at) ? p.at : []; return g.spots.filter((s, i) => Array.isArray(at[i]) && Math.abs(at[i][0] - s[0]) <= .08 && at[i][1] === s[1]).length / g.spots.length; }
+  if (g.kind === 'hold') return Number.isFinite(p.in) ? Math.max(0, Math.min(1, p.in)) : 0;   // the share of the time in the green
   const pos = Array.isArray(p.pos) ? p.pos.slice(0, g.zones.length) : [];
   return pos.filter((q, i) => Number.isFinite(q) && q >= g.zones[i][0] && q <= g.zones[i][1]).length / g.zones.length;
 }

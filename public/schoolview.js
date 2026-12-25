@@ -1,0 +1,21 @@
+'use strict';
+/* 🎓 the university's counter: the course you are on (a dot a class), two ways through school as picture cards, diplomas on the wall, EXP waiting from before. Classes are sat at a desk (sdesk0–7).
+   Rules: school.* in server/index.js + server/uni.js. (part of game.js: `//#part schoolview.js`) Look = the "🎓 University" block at the end of style.css */
+const SC_PIC = { hs: 'book', degree: 'books', medicine: 'steth', polAcad: 'comic', policeExam: 'stampok' };
+const SC_WAY = [['ทางสายหมอ', ['hs', 'degree', 'medicine']], ['ทางสายตำรวจ', ['hs', 'polAcad', 'policeExam']]];
+FN.scSit = () => { const used = new Set([...P.values()].filter(q => q.pose === 'study' || q.pose === 'sit').map(q => Math.round(q.x) + ',' + Math.round(q.y))); let k = 0; for (let i = 0; i < 8; i++) { const s = STN('sdesk' + i); if (s && !used.has(Math.round(s.x) + ',' + Math.round(s.y))) { k = i; break; } } FN.guide({ key: 'sdesk' + k }); };
+function schoolHtml(p) {
+  const st = p.st, L = G.licenses; if (!SFT.at?.books || !SFT.at?.steth) Promise.all(['teacher', 'doctor'].map(sftLoad)).then(() => { if (panel?.st === st) refreshPanel(true); });
+  const free = me.career === 'none', on = me.enrolled && L[me.enrolled] ? me.enrolled : '', l = L[on], seat = me.desk >= 0, act = (a, o = {}) => ({ t: 'act', st, a, ...o }), open = isOpen('school'), all = ['hs', 'degree', 'polAcad', 'policeExam', 'medicine'], got = all.filter(lic);
+  const exp = x => (x.classes ? x.xp[0] * x.classes : 0) + x.xp[1];
+  const say = !open ? `ปิดแล้วนะ เปิดอีกที ${hhmm(G.hours.school[0])} น.` : on ? seat ? 'ตั้งใจเรียนดีมาก ใกล้จบคาบแล้ว' : 'โต๊ะเรียนว่างอยู่ ไปนั่งเรียนต่อได้เลย' : got.length === all.length ? 'เรียนจบทุกหลักสูตร ผมภูมิใจในตัวคุณ' : got.length ? 'พร้อมเรียนขั้นต่อไปหรือยัง' : 'ยินดีต้อนรับ เริ่มที่ ม.6 ก่อนเลย';
+  const hero = `<div class="poS scS${open ? '' : ' zz'}" style="--bg:url(${sftUrl('teacher_bg')})">${open ? `<img src="${tcSrc('prasert', on || got.length ? 'h' : 'n')}" alt="" draggable="false">` : ''}<p>${open ? '<b>ผอ.ประเสริฐ</b>' : ''}${say}</p></div>`;
+  const now = on ? `<div class="scN"><span>${sftPic(SC_PIC[on] || 'book', 4.8)}</span><div><small>กำลังเรียน</small><b>${esc(l.name)}</b><i>${Array.from({ length: l.classes }, (_, i) => `<s style="--p:${clamp((me.classes + (me.study || 0) - i) * 100, 0, 100)}%"></s>`).join('')}</i><p>จบแล้ว ${me.classes} จาก ${l.classes} คาบ ได้คาบละ ${l.xp[0]} EXP</p></div>${B(seat ? 'กำลังนั่งเรียนอยู่' : 'ไปนั่งเรียน', { fn: 'scSit' }, 'primary', seat)}</div>` : '';
+  const to = `<div class="scX">${sftPic('star', 2.5)}<p>${free ? `<b>เรียนไว้ก่อนได้ ไม่ต้องมีงาน</b>EXP เก็บไว้ให้จนวันที่ได้งาน${me.uniX ? ` ตอนนี้มี ${me.uniX}` : ''}` : `<b>EXP เข้าอาชีพ${esc(G.careers[me.career].name)}</b>เรียนแล้วเลเวลขึ้นไวกว่าทำงานอย่างเดียว`}</p>${me.uniOwed ? B(`รับ ${me.uniOwed} EXP`, act('claim'), 'primary', free) : ''}</div>`;
+  const card = id => { const x = L[id], ok = lic(id), lock = x.need && !lic(x.need), cur = on === id;
+    const m = x.test ? act('ptest') : x.classes ? act('enroll', { lic: id }) : act('learn', { lic: id }), busy = x.classes && on;
+    return `<li class="${ok ? 'ok' : lock ? 'lk' : cur ? 'cu' : ''}"><span>${sftPic(SC_PIC[id], 3.3)}</span><div><b>${esc(x.name)}</b><small>${x.classes ? `${x.classes} คาบ` : x.test ? 'ตอบ 3 ข้อ ต้องถูกทุกข้อ' : 'ได้ทันที ไม่ต้องนั่งเรียน'} รวม ${exp(x)} EXP</small></div>${ok ? '<em>จบแล้ว</em>' : cur ? '<em class="c">กำลังเรียน</em>' : lock ? `<em class="l">จบ${esc(L[x.need].name.replace('วุฒิ ', ' '))}ก่อน</em>` : B(busy ? 'เรียนอยู่วิชาอื่น' : `${x.test ? 'สอบ ' : ''}${money(x.price)}`, m, 'primary', !!busy)}</li>`; };
+  const ways = SC_WAY.map(([t, ids]) => { const n = ids.filter(lic).length; return n === ids.length ? '' : `<h4>${t} <small>จบ ${n}/${ids.length}</small></h4><ol class="scW">${ids.map(card).join('')}</ol>`; }).join('');
+  const wall = got.length ? `<h4>ใบประกาศของคุณ</h4><div class="scD">${got.map(id => `<div>${sftPic(SC_PIC[id], 2)}<b>${esc(L[id].name)}</b><small>${esc(me.name)}</small></div>`).join('')}</div>` : '';
+  return `<div class="fk pol sch">${fkName('มหาวิทยาลัย')}${hero}${now}${to}${me.career === 'teacher' ? `<div class="poI">${sftBox('teacher')}</div>${teachBox(st)}` : ''}${ways}${wall}<p class="poH">ใบขับขี่สอบที่โชว์รูมรถ</p></div>`;
+}

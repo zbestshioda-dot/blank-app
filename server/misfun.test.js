@@ -19,7 +19,7 @@ T('mash: capped by time, too early = null', () => {
   const s = F.miniSpec('police'); assert.equal(F.miniScore(s, { taps: 999 }, 1000), null);
   assert.equal(F.miniScore(s, { taps: 14 }, 5000), .5); assert.equal(F.miniScore(s, { taps: 28 }, 2400), 1); assert.equal(F.miniScore(s, { taps: 20 }, 2400), null); assert.equal(F.miniScore(s, { taps: 999 }, 5000), 1);
 });
-T('tap: hits / rounds', () => { const s = F.miniSpec('chef'); assert.equal(F.miniScore(s, { hits: 2 }, 3000), 2 / 3); assert.equal(F.miniScore(s, { hits: 9 }, 3000), 1); assert.equal(F.miniScore(s, { hits: 3 }, 500), null); });
+T('tap: hits / rounds', () => { const s = F.miniSpec('mechanic'); assert.equal(F.miniScore(s, { hits: 2 }, 3000), 2 / 3); assert.equal(F.miniScore(s, { hits: 9 }, 3000), 1); assert.equal(F.miniScore(s, { hits: 3 }, 500), null); });
 T('stars', () => {
   assert.equal(F.stars({ frac: .3, acc: [1], wrong: 0 }), 3);
   assert.equal(F.stars({ frac: .6, acc: [1], wrong: 0 }), 2);

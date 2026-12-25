@@ -120,6 +120,7 @@ function drawRain(t, force) {
 function dzInfo(id) {
   if (id === '_job') { FX.play('click'); return jobPick(); }
   if (id === '_fold') { lsSet('lt_stFold', lsGet('lt_stFold') === '1' ? '0' : '1'); return paintHud(); }
+  if (id === '_doc') return FN.guide({ key: me.docjob?.dest });
   if (id === '_spouse') return toast('อยู่ใกล้คู่สมรสในพื้นที่เดียวกันไม่เกิน 6 ช่อง เพิ่มรายได้จากงานที่เข้าเงื่อนไข 10%', '💞');
   if (id === '_gpty') return toast(`🍖 ปาร์ตี้หมูกระทะแก๊ง: เงินจากงาน +${Math.round(me.gpty[0] * 100)}% · เหลืออีก ${Math.ceil((me.gpty[1] - Date.now() - clockOff) / 60e3)} นาที`, '🍖');
   if (id === '_bless') return toast(`✨ ได้รับพรจากการไหว้พระ/ตักบาตร: รายได้ทุกอย่าง +${Math.round(((G.templeq?.blessMul) || 1.05) * 100 - 100)}% · เหลืออีก ${Math.ceil((me.bless - Date.now() - clockOff) / 60e3)} นาที`, '✨');

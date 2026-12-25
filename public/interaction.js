@@ -18,7 +18,7 @@ function drawTox(n, X, Y, t) {
 function findNear() {
   const m = P.get(myId); if (!m || !G || me?.down) return null;
   const here = areaOf(m.x, m.y)?.id;
-  if (me?.pose === 'gym') return { id: 'gymbeat', type: 'gymbeat', icon: '💪', label: gymBeat.n >= 10 ? `x2 🔥${gymBeat.n}` : gymBeat.n >= 1 ? `x1.5 ⚡${gymBeat.n}` : 'กดตามจังหวะ', x: m.x, y: m.y };   // 🏋️ on a machine: the big button keeps the beat
+  if (me?.pose === 'gym') return { id: 'gymbeat', type: 'gymbeat', icon: '💪', label: 'เล่นเกม', x: m.x, y: m.y };   // 🏋️ on a machine: the big button opens its game (gymgame.js)
   { const s = me?.sh?.decoded && !me.sh.ev.length && STN(me.sh.st); if (s && s.area === here && Math.hypot(s.x - m.x, s.y - m.y) <= 3.8) return { id: 'shlook', type: 'shlook', icon: '🔎', label: 'ตรวจที่เกิดเหตุ', x: s.x, y: s.y }; }   // 🔐 at the place the Shadow named: the big button searches it (it used to open the shop there)
   { const c = me?.mis?.cur; if (c?.k === 'work' && here === (c.area || 'town') && Math.hypot(c.x - m.x, c.y - m.y) < 1.9) return { id: 'misboost', type: 'misboost', icon: '⚡', label: `${c.label} · ⚡ ลงมือ! (มินิเกม)`, x: c.x, y: c.y }; }   // ⚡ a job on the spot: a quick action game finishes it (standing still still works, slowly)
   { const c = me?.mis?.cur; if (c?.k === 'twist' && c.tw) return { id: 'mistw', type: 'mistw', icon: '🔀', label: 'เหตุการณ์ไม่คาดคิด · แตะเพื่อเลือก', x: m.x, y: m.y }; }
@@ -78,11 +78,6 @@ function findNear() {
 }
 const onBike = () => { const m = P.get(myId), v = me?.ride && G.shop?.vehicles?.[me.ride]; return !!(v && v.kind === 'moto' && !v.mount && me.ride !== 'escoot' && m && !roomOf(m.x, m.y) && !me.pose); };
 let nbGlowDone = false;
-const gymBeat = { n: 0 };
-(function gymPulse() {   // the button pulses on every 800 ms beat (performance.now() % 800 ≈ 0), the same clock the tap is judged by
-  const b = $('#actBtn'); if (b && me?.pose === 'gym') { b.classList.add('beatOn'); setTimeout(() => b.classList.remove('beatOn'), 160); } else gymBeat.n = 0;
-  setTimeout(gymPulse, 800 - performance.now() % 800);
-})();
 const nmNear = () => { const m = P.get(myId); if (!(NMV?.open && m)) return false; const d = Math.hypot(m.x - NM_SPOT.x, m.y - NM_SPOT.y); return d < 3 && !(near && Math.hypot(m.x - near.x, m.y - near.y) < d); };   // a closer person/place (พี่โฟกัส, ลุงจุก by the hall) wins over the stall   // 🏮 tap the big button at the stall
 // 🛵 a friend on a bike/car right next to you: the big button hops on
 const HN = { o: null }, HA = { v: null };
@@ -137,12 +132,7 @@ function onAction() {
   if (near.type === 'exit') { if (t < actCd) return; actCd = t + 1300; return send({ t: 'exit' }); }
   if (near.type === 'gate') { if (t < actCd) return; actCd = t + 1300; return doAct(near.id, 'go'); }
   if (near.type === 'deliver') return send({ t: 'order_deliver', id: near.oid });
-  if (near.type === 'gymbeat') {   // on the beat (±170 ms of the 800 ms pulse): a hit, the combo grows; off the beat: the combo resets
-    const ph = performance.now() % 800, hit = Math.min(ph, 800 - ph) < 170;
-    if (!hit) { gymBeat.n = 0; FX.play('click'); return; }
-    gymBeat.n++; FX.play(gymBeat.n % 10 ? 'ding' : 'levelup'); { const pm = P.get(myId); if (pm) FX.float(pm.x, pm.y - 1.6, (gymBeat.n >= 10 ? 'x2 🔥' : 'x1.5 ⚡') + gymBeat.n, gymBeat.n >= 10 ? '#ff9a3c' : '#ffe28a', .5); } if (navigator.vibrate) navigator.vibrate(15); if (!(gymBeat.n % 10)) toast(`💪 ตรงจังหวะ ${gymBeat.n} ครั้งติด! เยี่ยมมาก`, '💪');
-    return send({ t: 'gymbeat' });
-  }
+  if (near.type === 'gymbeat') { if (t < actCd || $('#miniG')) return; actCd = t + 500; FX.play('click'); return gymPlay(); }   // 🏋️ gymgame.js
   if (near.type === 'misboost') { if (t < actCd || $('#miniG')) return; actCd = t + 800; FX.play('click'); return send({ t: 'mission', op: 'mini0' }); }
   if (near.type === 'mistw') { const c = me.mis.cur; return twistDlg(c.icon || '🔀', String(c.label || '').replace(/^🔀 /, ''), c.tw); }
   if (near.type === 'bigj') { FX.play('chop'); if (navigator.vibrate) navigator.vibrate(12); return send({ t: 'mission', op: 'big' }); }

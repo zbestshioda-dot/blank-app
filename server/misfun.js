@@ -5,7 +5,7 @@ const PHOTO = require('./photo');
 
 // ⚡ mini-games: tap (stop the needle in the green zone), pick (choose the right answer), mash (tap fast or hold; done as soon as the bar is full)
 const TAP = { mechanic: ['🔧', 'ขันน็อตตอนเข็มอยู่ในโซนเขียว'], photographer: ['📸', 'กดชัตเตอร์ตอนอยู่กลางเฟรม'], bartender: ['🍸', 'หยุดเขย่าให้พอดี'],
-  chef: ['🍳', 'พลิกตอนสุกพอดี'], rancher: ['🐄', 'รีดนมให้ตรงจังหวะ'], undertaker: ['⚱️', 'วางให้ตรงตำแหน่ง'], templeboy: ['🔔', 'ตีระฆังให้ตรงจังหวะ'], monk: ['🪷', 'ทำสมาธิให้ใจนิ่ง'] };
+  rancher: ['🐄', 'รีดนมให้ตรงจังหวะ'], undertaker: ['⚱️', 'วางให้ตรงตำแหน่ง'], templeboy: ['🔔', 'ตีระฆังให้ตรงจังหวะ'], monk: ['🪷', 'ทำสมาธิให้ใจนิ่ง'] };
 const MASH = { police: ['🚓', 'วิ่งไล่ให้ทัน! แตะรัวหรือกดค้าง'], thug: ['💪', 'ออกแรงสุดตัว! แตะรัวหรือกดค้าง'], courier: ['📦', 'ขนของให้ไว! แตะรัวหรือกดค้าง'], rider: ['🛵', 'บิดให้สุด! แตะรัวหรือกดค้าง'], beggar: ['🙏', 'ไหว้ขอ แตะรัวหรือกดค้าง'] };
 const PAIRS = {
   doctor: ['🩺', 'เลือกยาให้ตรงอาการ', [['ไข้สูง', 'ยาลดไข้'], ['ไอไม่หยุด', 'ยาแก้ไอ'], ['แผลถลอก', 'ยาฆ่าเชื้อ'], ['ท้องเสีย', 'เกลือแร่'], ['ผื่นคัน', 'ยาแก้แพ้'], ['ปวดหัว', 'ยาแก้ปวด'], ['กระดูกหัก', 'เฝือก'], ['ตาแดง', 'ยาหยอดตา']]],
@@ -13,6 +13,7 @@ const PAIRS = {
   office: ['🗂️', 'ส่งเอกสารให้ถูกแผนก', [['ใบลาป่วย', 'ฝ่ายบุคคล'], ['ใบเสร็จ', 'ฝ่ายบัญชี'], ['สัญญาลูกค้า', 'ฝ่ายขาย'], ['คอมพิวเตอร์พัง', 'ฝ่ายไอที'], ['ป้ายโฆษณา', 'ฝ่ายการตลาด'], ['ใบสมัครงาน', 'ฝ่ายบุคคล']]],
 };
 const MATH = { teacher: ['🧮', 'ตอบโจทย์ให้ถูก'], merchant: ['💰', 'ทอนเงินให้ถูก'], cashier: ['🧾', 'คิดเงินให้ถูก'] };
+const clamp01 = n => Math.max(0, Math.min(1, n));
 const rint = (r, a, b) => a + Math.floor(r() * (b - a + 1));
 const shuffle = (r, xs) => { for (let i = xs.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [xs[i], xs[j]] = [xs[j], xs[i]]; } return xs; };
 function rounds3(r, make) {   // 3 questions [{q, opts}] + the right indexes
@@ -20,9 +21,31 @@ function rounds3(r, make) {   // 3 questions [{q, opts}] + the right indexes
   for (let k = 0; k < 3; k++) { const [q, ok, bad] = make(k), opts = shuffle(r, [ok, ...bad]); pub.push({ q, opts }); right.push(opts.indexOf(ok)); }
   return { pub, right };
 }
+// 😎 what the other one says; the answer: 0 comfort who is sad, 1 stay calm when shouted at, 2 a stern voice for a fib
+const COOL = [['ผมอกหักมาพี่ เลยพาล...', 'กลัวกลับบ้านแล้วโดนแม่ดุ', 'เงินหายหมดเลยพี่ ฮือ', 'ไม่มีใครฟังผมเลย', 'ผมแค่เหนื่อยน่ะพี่'], ['มองหน้าทำไม! อยากมีเรื่องเหรอ!', 'ใครใหญ่แถวนี้ ออกมา!', 'ถอยไปเลยนะ! อย่ามายุ่ง!', 'เสียงดังแล้วไง! จะทำไม!', 'รู้ไหมว่าฉันลูกใคร!'], ['ไม่ใช่ผมนะ แมวมันทำ', 'ผมเปล่าหยิบ มันตกลงกระเป๋าเอง', 'เมื่อวานจ่ายแล้วนะ... มั้ง', 'ไม่ได้บิดเสียงดัง ลมมันพัด', 'กล้องเสียอยู่ใช่ไหมพี่ แหะๆ']];
+const cool = r => shuffle(r, [0, 1, 2, rint(r, 0, 2), rint(r, 0, 2)]).reduce((L, a) => { const left = COOL[a].filter(q => !L.some(x => x.q === q)); return [...L, { q: left[rint(r, 0, left.length - 1)], a }]; }, []);
 // a mini-game for a career: { pub (sent to the player), right (kept on the server) }
 function miniSpec(car, r = Math.random, ctx = {}) {
-  if (car === 'photographer') return { pub: { ...PHOTO.spec(ctx.subj || 'couple', ctx.bg, r), icon: '📸', hint: PHOTO.HINT } };   // 📸 the viewfinder (server/photo.js)
+  if (car === 'photographer') return { pub: { ...PHOTO.spec(ctx.subj || 'couple', ctx.bg, r), want: PHOTO.want(r), icon: '📸', hint: PHOTO.HINT } };   // 📸 the viewfinder (server/photo.js)
+  if (/🧽|🧹/u.test(ctx.icon || '') && (car === 'chef' || car === 'beggar')) return { pub: { g: 'wipe', icon: ctx.icon, what: car === 'chef' ? 'kitchen' : ctx.icon === '🧹' ? 'street' : 'car', hint: 'ลากนิ้วถูให้หมดทุกจุด' } };   // public/misgames.js
+  if (car === 'beggar' && ctx.icon === '🎶') return { pub: { g: 'song', icon: '🎶', hint: 'กดตอนโน้ตเข้าวงกลม', n: 12 } };
+  const load = car === 'thug' && ctx.icon === '💪' ? 'sofa' : car === 'beggar' && { '🪑': 'table', '📦': 'box' }[ctx.icon]; if (load) return { pub: { g: 'carry', icon: ctx.icon, what: load, hint: 'ของเอียงไปทางไหน กดปุ่มทางนั้นค้างไว้', ms: 8000 } };
+  if (car === 'beggar' && ctx.icon === '🛌') return { pub: { g: 'mash', icon: '🛌', hint: 'พับกล่องปูที่นอน แตะรัวหรือกดค้าง', need: 28, ms: 5000 } };
+  if (car === 'chef' && /🍲|🍚|🥐|🥘/u.test(ctx.icon || '')) return { pub: { g: 'stew', icon: ctx.icon, hint: 'คุมไฟให้เข็มอยู่ในแถบเขียว', ms: 9000 } };   // 🍲 the pot
+  if (car === 'thug' && ctx.icon === '✂️') return { pub: { g: 'tap', icon: '✂️', hint: 'นั่งนิ่งๆ กดตอนเข็มอยู่ในโซนเขียว', n: 3 } };
+  if (car === 'thug' && ctx.icon) return { pub: { g: 'cool', icon: '😎', hint: 'ห้ามใช้มือ! ฟังแล้วตอบให้ถูกท่า', ms: 5000, rounds: cool(r) } };   // 😎 the stare-down (coolMini in public/armgame.js)
+  const ic = ctx.icon || '', G2 = (g, hint, o) => ({ pub: { g, icon: ic, hint, ...o } });   // public/jobminis.js
+  if (ic === '🛵') return G2('ride', 'หลบหลุมกับแผงกั้น เก็บถุงอาหาร', { ms: 10000 });
+  if (ic === '💰') return G2('haggle', 'กดก่อนลูกค้าทนไม่ไหว ยิ่งแพงยิ่งดี');
+  if (ic === '📮' || car === 'courier' && ic === '📦') return G2('sort', 'แยกพัสดุลงช่องให้ถูก', { set: 'parcel', n: 10 });
+  if (car === 'merchant' && /📋|🧺/u.test(ic)) return G2('sort', 'แยกของขึ้นชั้นให้ถูก', { set: 'stock', n: 10 });
+  if (car === 'cashier' && /📋|🛠️/u.test(ic)) return G2('sort', 'แยกเงินลงลิ้นชักให้ถูก', { set: 'cash', n: 10 });
+  if (/🔦|👀|🔎|🔬/u.test(ic) || car === 'detective' && /🔍|📋/u.test(ic)) return G2('torch', 'ส่องไฟหาของให้ครบ 3 ชิ้น');
+  if (/🧹|🧽|🧼|✨/u.test(ic)) return G2('wipe', 'ลากนิ้วถูให้หมดทุกจุด', { what: ic === '🧹' ? 'street' : car === 'mechanic' ? 'car' : car === 'rancher' ? 'street' : 'desk' });
+  if (/📦|🪑|🎂/u.test(ic)) return G2('carry', 'ของเอียงไปทางไหน กดปุ่มทางนั้นค้างไว้', { what: ic === '🪑' ? 'table' : 'box', ms: 8000 });
+  if (car === 'police' && /🚧/u.test(ic)) return G2('cool', 'ฟังแล้วตอบให้ถูกท่า', { ms: 5000, rounds: cool(r) });
+  if (/🔨|🪧|🔧|💡|🏷️|🥛|🍫|🎈|🔌|📿|🙏|🪷|🧘/u.test(ic)) return G2('tap', 'กดตอนเข็มอยู่ในแถบเขียว', { n: 3 });
+  if (car === 'chef') return { pub: { g: 'cook', icon: '🍳', hint: 'แตะกระทะตอนเข็มอยู่ในแถบเขียว', n: 6 } };   // 🍳 three pans, two sides each (cookMini in public/staffview.js)
   if (MASH[car]) return { pub: { g: 'mash', icon: MASH[car][0], hint: MASH[car][1], need: 28, ms: 5000 } };
   if (PAIRS[car]) {
     const [icon, hint, list] = PAIRS[car], pick = shuffle(r, list.slice()).slice(0, 3);
@@ -46,8 +69,10 @@ function miniScore(spec, res, ms) {
   const p = spec.pub;
   if (p.g === 'mash') { if (ms < p.ms - 600 && !(+res?.taps >= p.need && ms >= p.need / 14 * 1000 - 200)) return null; const taps = Math.min(+res?.taps || 0, Math.ceil(ms / 1000 * 14)); return Math.min(1, taps / p.need); }
   if (p.g === 'photo') return PHOTO.judge(p, res?.taps, ms, res?.call) || (ms < p.n * 400 ? null : 0);
+  if (/^(stew|carry|wipe|ride|haggle|torch)$/.test(p.g)) return ms < (p.ms || 1500) ? null : clamp01(+res?.in || 0);
+  if (p.g === 'cool') { if (ms < 4000) return null; const a = Array.isArray(res?.ans) ? res.ans : []; return p.rounds.filter((x, i) => a[i] === x.a).length / p.rounds.length; }
   if (p.g === 'pick') { if (ms < 1500) return null; const a = Array.isArray(res?.ans) ? res.ans : []; return spec.right.filter((x, i) => +a[i] === x).length / spec.right.length; }
-  if (ms < p.n * 600) return null;
+  if (ms < p.n * (/^(cook|song|sort)$/.test(p.g) ? 400 : 600)) return null;
   return Math.max(0, Math.min(p.n, Math.floor(+res?.hits || 0))) / p.n;
 }
 
