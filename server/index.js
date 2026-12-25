@@ -3342,7 +3342,7 @@ const worth = a => WORTH.worth(a, D, { stocks: stockValue(a), held: BD.held(a) }
 
 // ------------------------------------------------------------------ persistence
 const PET_LEASH = 800;
-const SAVE_KEYS = ['shift', 'gymB', 'fam', 'rf', 'brd', 'tour', 'nx', 'fxp', 'gc', 'wgs', 'wgo', 'ut', 'freeD', 'monkAt', 'monkFull', 'tid', 'ob', 'hoe', 'fseed', 'ftk', 'bb', 'aucS', 'aucD', 'sbC', 'sbT', 'plk', 'plkd', 'kord', 'kst', 'cfKing', 'alb', 'albDone', 'phd', 'pph', 'phst', 'phKing', 'avp', 'cul', 'sh', 'tg', 'lastOn', 'paidM', 'freeRn', 'rnCard', 'alms', 'dogNext', 'thiefNext', 'icuNext', 'box', 'salD', 'rkOk', 'misFan', 'arcEp', 'gup', 'gfree', 'gall', 'down1129', 'admEggs', 'admRm', 'kpick', 'lastDid', 'ranch', 'gymPass', 'eB', 'eBd', 'gymT', 'n3', 'ghostGot', 'bus99', 'condo', 'nmBag', 'pushBack', 'npcLove', 'nanFix', 'nanGem', 'devs', 'ips', 'ban', 'susL', 'docLog', 'mis', 'case', 'misNext', 'detNext', 'cases', 'docjob', 'dogq', 'ev7', 'lk', 'paidG', 'vipT', 'tpass', 'tpassP', 'tpassN', 'stBuy', 'offT', 'offN', 'paidN', 'paidThb', 'vipGot', 'remind', 'ledger', 'ledBal', 'lastOff', 'hfl', 'hwl', 'hdeco', 'koDay', 'luxT', 'useDay', 'tax', 'fuelDay', 'fuelDue', 'lotto', 'lottoRes', 'jgDay', 'santa', 'rcode', 'refBy', 'refN', 'refPend', 'refPaid', 'actMin', 'pnames', 'leash', 'leashOn', 'gang', 'gpd', 'mpd', 'idd', 'v', 'login', 'name', 'salt', 'hash', 'avatar', 'money', 'energy', 'hunger', 'health', 'career', 'licenses', 'xp', 'inv', 'x', 'y', 'earned',
+const SAVE_KEYS = ['shift', 'hireR', 'gymB', 'fam', 'rf', 'brd', 'tour', 'nx', 'fxp', 'gc', 'wgs', 'wgo', 'ut', 'freeD', 'monkAt', 'monkFull', 'tid', 'ob', 'hoe', 'fseed', 'ftk', 'bb', 'aucS', 'aucD', 'sbC', 'sbT', 'plk', 'plkd', 'kord', 'kst', 'cfKing', 'alb', 'albDone', 'phd', 'pph', 'phst', 'phKing', 'avp', 'cul', 'sh', 'tg', 'lastOn', 'paidM', 'freeRn', 'rnCard', 'alms', 'dogNext', 'thiefNext', 'icuNext', 'box', 'salD', 'rkOk', 'misFan', 'arcEp', 'gup', 'gfree', 'gall', 'down1129', 'admEggs', 'admRm', 'kpick', 'lastDid', 'ranch', 'gymPass', 'eB', 'eBd', 'gymT', 'n3', 'ghostGot', 'bus99', 'condo', 'nmBag', 'pushBack', 'npcLove', 'nanFix', 'nanGem', 'devs', 'ips', 'ban', 'susL', 'docLog', 'mis', 'case', 'misNext', 'detNext', 'cases', 'docjob', 'dogq', 'ev7', 'lk', 'paidG', 'vipT', 'tpass', 'tpassP', 'tpassN', 'stBuy', 'offT', 'offN', 'paidN', 'paidThb', 'vipGot', 'remind', 'ledger', 'ledBal', 'lastOff', 'hfl', 'hwl', 'hdeco', 'koDay', 'luxT', 'useDay', 'tax', 'fuelDay', 'fuelDue', 'lotto', 'lottoRes', 'jgDay', 'santa', 'rcode', 'refBy', 'refN', 'refPend', 'refPaid', 'actMin', 'pnames', 'leash', 'leashOn', 'gang', 'gpd', 'mpd', 'idd', 'v', 'login', 'name', 'salt', 'hash', 'avatar', 'money', 'energy', 'hunger', 'health', 'career', 'licenses', 'xp', 'inv', 'x', 'y', 'earned',
   'created', 'prayDay', 'prayDays', 'folk', 'ms', 'endings', 'playMin', 'projUse', 'gsw', 'festGot', 'quests', 'qStreak', 'lastLogin', 'loginStreak', 'loginDays', 'seal', 'wquests', 'keep', 'homeBook', 'passport', 'lifeGoal', 'achGot', 'tools', 'vehicles', 'ride', 'gems', 'house', 'furniture', 'hlv', 'fpos', 'yz', 'ycrops', 'yfree', 'wst', 'msat', 'stocks', 'bank', 'bankT', 'loan', 'dz', 'awake', 'listings',
   'phone', 'contacts', 'stats', 'ach', 'title', 'jobChanges', 'enrolled', 'classes', 'office', 'garden', 'rent', 'houseSale', 'houseRent', 'down', 'happy', 'bills', 'billMonth', 'usage', 'utilOff', 'wanted', 'crimes', 'craving', 'gender', 'look', 'wardrobe',
   'balloons', 'balloon', 'auras', 'aura', 'stallTheme', 'stallThemes', 'hwD', 'hwN', 'hdD', 'hdL', 'eggs', 'mlN', 'blk', 'pwa', 'apology1204', 'fortune', 'god', 'rod', 'rods', 'rodEq', 'fairGD', 'hqgd', 'fairGN', 'yfreeEver', 'hideJob', 'hideSp', 'outfit', 'ofg', 'outfits', 'licExp', 'uniX', 'uniOk', 'phoneAsk', 'school', 'pic', 'spic', 'umbc', 'crook', 'redeem', 'rbin', 'loot', 'mail', 'fishdex', 'fcol', 'merit', 'lbn', 'lbnSeen', 'aq', 'seen', 'push', 'pushDay', 'nb', 'nbw', 'cz', 'tix', 'pyd', 'pydSet', 'card', 'pets', 'pet', 'show', 'frames', 'frame', 'egg', 'tome', 'tomeC', 'tomeMail', 'moments', 'riderBike', 'policeCar', 'gsub', 'pinLock', 'pinBad', 'gmail', 'stok', 'hown', 'bless', 'almsDay', 'adDay', 'adN',
@@ -6461,6 +6461,7 @@ function cookTick(a, t, dt) {
 // ---- job missions (server/missions.js): a short story per career played out in town, step by step
 const TRASHRUN = require('./trashrun');
 const ICUG = require('./icugame');   // 🏥 ICU CPR / surgery game
+const MP = require('./misplay');   // 🎭 moods, warm and cold, company on the way, cargo
 const MIS = require('./missions'), MISFUN = require('./misfun'), MISARC = require('./misstory');
 const POSNET = require('./posnet'), posSt = POSNET.make();
 // reachable town tiles from (x, y): [x, y, steps] with min..max steps of walking and at least minE straight-line distance
@@ -6483,7 +6484,7 @@ function reachFrom(x0, y0, min, max, minE = 0) {
 const misLook = who => {
   const [kind, name] = who.includes(':') ? who.split(':') : ['m', who], h = [...name].reduce((s, c) => s * 31 + c.charCodeAt(0) >>> 0, 7);
   const hair = kind === 'o' ? 'silver' : ['brown', 'black', 'blonde', 'red', 'brown'][h % 5], shirt = D.SHIRTS[h % D.SHIRTS.length];
-  return { name, g: kind === 'f' || (kind === 'o' && h % 2) || (kind === 'k' && h % 2) ? 'f' : 'm', lk: { hair, shirt, pants: ['gray', 'blue', 'black', 'brown'][(h >> 3) % 4] }, kid: kind === 'k' };
+  return { name, g: kind === 'f' || (kind === 'o' && h % 2) || (kind === 'k' && h % 2) ? 'f' : 'm', lk: { hair, shirt, pants: ['gray', 'blue', 'black', 'brown'][(h >> 3) % 4] }, kid: kind === 'k', old: kind === 'o' };
 };
 let townReach = null;
 function misPlace(where, prev) {
@@ -6506,7 +6507,7 @@ function misSteps(raw, prev) {
     const k = r[0], pl = misPlace(r[1], prev), st = { k, x: pl.x, y: pl.y };
     est += (pl.d || Math.hypot(pl.x - prev.x, pl.y - prev.y) * 1.4) / SPEED * 2.3;
     if (k === 'go') st.label = r[2];
-    else if (k === 'find') { st.icon = r[2]; st.label = r[3]; st.hc = [Math.round(pl.x + rnd(-5, 5)), Math.round(pl.y + rnd(-5, 5)), 10]; est += 25; }
+    else if (k === 'find') { st.icon = r[2]; st.label = r[3]; st.hc = [Math.round(pl.x + rnd(-5, 5)), Math.round(pl.y + rnd(-5, 5)), 10]; est += 32; }
     else if (k === 'collect') {
       st.icon = r[3]; st.label = r[4]; const pool = reachFrom(pl.x, pl.y, 0, 10), items = [];
       for (let i = 0; i < 40 && items.length < r[2] && pool.length; i++) { const c = pick(pool); if (items.every(([x, y]) => Math.hypot(x - c[0] - .5, y - c[1] - .5) >= 2)) items.push([c[0] + .5, c[1] + .5, 0]); }
@@ -6517,9 +6518,9 @@ function misSteps(raw, prev) {
     else if (k === 'chase') { st.animal = r[2]; st.label = r[3]; st.cx = pl.x; st.cy = pl.y; st.flee = 0; est += 40; }
     else if (k === 'escort') {
       st.who = misLook(r[3]); st.label = r[4]; const to = misPlace(r[2], pl); st.to = { x: to.x, y: to.y }; st.fx = pl.x; st.fy = pl.y; st.phase = 0;
-      est += (to.d || Math.hypot(to.x - pl.x, to.y - pl.y) * 1.4) / 2.4 * 2 + 10; prev = to; steps.push(st); continue;
+      est += (to.d || Math.hypot(to.x - pl.x, to.y - pl.y) * 1.4) / 2.4 * 2 + 34; prev = to; steps.push(st); continue;
     }
-    else if (k === 'talk') { st.who = misLook(r[2]); st.q = r[3]; const ord = r[4].map((_, i) => i).sort(() => Math.random() - .5); st.ans = ord.map(i => r[4][i]); st.right = ord.indexOf(r[5]); st.label = `คุยกับ${st.who.name}`; est += 20; }   // answers in random order (the right one is written first)
+    else if (k === 'talk') { st.who = misLook(r[2]); st.q = r[3]; const ord = r[4].map((_, i) => i).sort(() => Math.random() - .5); st.ans = ord.map(i => r[4][i]); st.right = ord.indexOf(r[5]); st.label = `คุยกับ${st.who.name}`; MP.talk(st, steps.some(s => s.k === 'talk') ? 1 : 2); est += 32; }   // answers in random order (the right one is written first)
     steps.push(st); prev = { x: st.x, y: st.y };
   }
   return { steps, est };
@@ -6555,7 +6556,7 @@ function icuCase(a, def, pay) {   // bed steps: the doctor stands beside the ICU
 function misView(a) {
   const m = a.mis; if (!m) return null;
   const c = m.steps[m.i];
-  const cur = c && { tw: c.k === 'twist' ? MISFUN.TWISTS.find(w => w[0] === c.tw)?.[3].map(x => x[0]) : undefined, area: c.area || 'town', k: c.k, x: c.x, y: c.y, label: c.label, icon: c.icon, who: c.who, items: c.items, sec: c.sec, prog: c.prog, hc: c.hc, animal: c.animal, to: c.to, phase: c.phase, fx: c.fx, fy: c.fy, cx: c.cx, cy: c.cy, co: c.co };
+  const cur = c && { tw: c.k === 'twist' ? MISFUN.TWISTS.find(w => w[0] === c.tw)?.[3].map(x => x[0]) : undefined, area: c.area || 'town', k: c.k, x: c.x, y: c.y, label: c.label, icon: c.icon, who: c.who, items: c.items, sec: c.sec, prog: c.prog, hc: c.hc, animal: c.animal, to: c.to, phase: c.phase, fx: c.fx, fy: c.fy, cx: c.cx, cy: c.cy, co: c.co, fk: c.fk, ft: c.ft, cg: c.cg ? { k: c.cg.k, v: Math.round(c.cg.v), eyes: c.cg.eyes } : undefined };
   return { exam: m.exam || 0, arc: m.arc || 0, kind: m.kind || '', who: m.kind === 'icu' ? m.who : undefined, title: m.title, icon: m.icon, story: m.story, i: m.i, until: m.until, t0: m.t0, steps: m.steps.map((s, j) => ({ k: s.k, label: s.label, done: j < m.i })), cur };
 }
 function misNext(a) {
@@ -6584,6 +6585,10 @@ function starWalk(a, c, m, g) {
   const n = CHASE.pick(c.co, a); if (!n) return 0;
   const e = CHASE.pay(m.stars || 0, n); m.stars = (m.stars || 0) + e; send(a, { t: 'mfx', kind: 'star', x: a.x, y: a.y, p: Math.round(m.stars * 100), full: e < .001 ? 1 : 0 }); markMe(a); return e;
 }
+// 🎭 a mission's talk: the page gets the mood, then the question (rules: server/misplay.js)
+const misSay = (a, c) => send(a, { t: 'mq', who: c.who, q: c.q, ans: c.ans, md: c.md ? { v: c.md.v, d: c.md.d, say: c.md.say, e: c.md.e, cue: c.md.cue, act: c.md.n > 0 ? MP.ACT : undefined } : undefined });
+const misSpot = (x, y) => { const L = reachFrom(x, y, 3, 7, 3).filter(p => MP.clear(x, y, p[0] + .5, p[1] + .5, chaseOk)); if (!L.length) return null; const p = pick(L); return [p[0] + .5, p[1] + .5]; };
+const misUp = (a, s, up, good = 1) => send(a, { t: 'mfx', kind: 'play', x: a.x, y: a.y, s, p: Math.round((up || 0) * 100), good });
 function misTick(a, t, dt) {
   const m = a.mis, c = m.steps[m.i];
   if (t > m.until) { a.mis = null; if (m.kind === 'icu') a.icuNext = t + D.ICU.next; else a.misNext = t + 36000; joy(a, -3); markMe(a); return toast(a, `⏰ หมดเวลา! ภารกิจ "${m.title}" ล้มเหลว`, '😢', false); }
@@ -6597,12 +6602,21 @@ function misTick(a, t, dt) {
   }
   let live = false;
   switch (c.k) {
-    case 'go': case 'deliver': if (d < 1.6) misNext(a); return;
-    case 'find': if (d < 1.4) misNext(a); return;
+    case 'go': if (d < 1.6) misNext(a); return;
+    case 'deliver': {   // 📦 fragile, hot or secret: server/misplay.js
+      if (c.cg === undefined) { const k = MP.cargoOf(m.car, c.label, m.title); if (k && !(m.cgN >= 2)) { MP.load(c, a, k, chaseOk); if (c.cg) { m.cgN = (m.cgN || 0) + 1; toast(a, `${MP.CARGO[k][0]} ${MP.CARGO[k][1]}`, MP.CARGO[k][0]); markMe(a); } } else c.cg = null; }
+      if (d < 1.6) { const h = MP.handOver(m, c); if (h) misUp(a, h.s === 2 ? 'ของสมบูรณ์!' : h.s ? 'พอรับได้' : 'ของเยินไปหน่อย', h.up, h.s); return misNext(a); }
+      if (!c.cg) return; const e = MP.carry(c, a, dt, t, chaseOk); if (e) misUp(a, e === 'bump' ? 'กระแทก! เดินช้าลงหน่อย' : 'โดนเห็น! หลบเร็ว', 0, 0); live = true; break;
+    }
+    case 'find': {   // 🔍 warm and cold
+      if (!c.fk) { MP.hide(c, a, reachFrom(c.x, c.y, 4, 14, 3).filter(p => Math.hypot(p[0] + .5 - c.hc[0], p[1] + .5 - c.hc[1]) < c.hc[2] - 1), chaseOk); markMe(a); }
+      if (d < 1.4) { misUp(a, 'เจอแล้ว!', c.fk.some(f => f[2]) ? 0 : MP.add(m, .04)); return misNext(a); }
+      const f = MP.seek(c, a); if (f) { m.until -= 5000; misUp(a, f, 0, 0); markMe(a); } return;
+    }
     case 'twist': m.until += dt * 1000; if (c.sentAt && t - c.sentAt > 30000) { toast(a, '🔀 ปล่อยเหตุการณ์ผ่านไป ทำภารกิจต่อ', '🔀'); return misNext(a); }   // ignored for 30 s: no effect, go on
       if (!c.sentAt) { c.sentAt = t; const w = MISFUN.TWISTS.find(x => x[0] === c.tw); send(a, { t: 'mtw', icon: w[1], text: w[2], ch: w[3].map(x => x[0]) }); } return;   // 🔀 the clock waits for the choice
     case 'talk':
-      if (d < 1.8 && !c.asked && t > (c.askAt || 0)) { c.asked = true; send(a, { t: 'mq', who: c.who, q: c.q, ans: c.ans }); }
+      if (d < 1.8 && !c.asked && t > (c.askAt || 0)) { c.asked = true; misSay(a, c); }
       if (d > 4) c.asked = false;
       return;
     case 'collect': {
@@ -6622,6 +6636,8 @@ function misTick(a, t, dt) {
     }
     case 'escort': {
       if (c.phase === 0) { if (Math.hypot(a.x - c.fx, a.y - c.fy) < 1.6) { c.phase = 1; m.trail = [[a.x, a.y]]; markMe(a); } live = true; break; }
+      { const w = MP.walk(c, a, dt, t, misSpot);   // 👫 a balloon, sore legs, a turning world: server/misplay.js
+        if (w === 'good' || w === 'late') { m.trail = [[a.x, a.y]]; misUp(a, MP.EV[c.last].ok, w === 'good' ? MP.add(m, .04) : 0); } if (w === 'start') FX0(a, 'step'); if (w) { live = true; break; } }
       const fd = Math.hypot(a.x - c.fx, a.y - c.fy); c.wait = fd > 9;
       if (fd > 1.4) {                         // follow your footsteps (never through walls); far behind = still walks on (used to stand frozen: "ยายค้าง")
         while (m.trail.length > 1 && Math.hypot(m.trail[0][0] - c.fx, m.trail[0][1] - c.fy) < .3) m.trail.shift();
@@ -6636,7 +6652,7 @@ function misTick(a, t, dt) {
       live = true; break;
     }
   }
-  if (live && t > m.mtAt) { m.mtAt = t + 200; send(a, { t: 'mt', k: c.k, prog: c.prog, cx: c.cx, cy: c.cy, st: c.st, ti: c.ti || 0, g: c.g || 0, fx: c.fx, fy: c.fy, wait: c.wait ? 1 : 0, phase: c.phase }); }
+  if (live && t > m.mtAt) { m.mtAt = t + 200; send(a, { t: 'mt', k: c.k, prog: c.prog, cx: c.cx, cy: c.cy, st: c.st, ti: c.ti || 0, g: c.g || 0, fx: c.fx, fy: c.fy, wait: c.wait ? 1 : 0, phase: c.phase, ev: c.ev ? { k: c.ev.k, m: c.ev.m, p: +c.ev.p.toFixed(2), ...MP.EV[c.ev.k] } : undefined, cg: c.cg ? { v: Math.round(c.cg.v), w: +(c.cg.k === 'frag' ? c.cg.w / 100 : c.cg.w / MP.EYE.hold).toFixed(2) } : undefined }); }
 }
 // ---- 🕵️ detective: "who did it?" — a generated case in town. Suspects (townsfolk standing around town) differ in gender,
 // shirt, hair and trouser colours you can see on them; clue spots each reveal one trait of the culprit; the culprit lies
@@ -6920,7 +6936,7 @@ function misAct(a, m) {
     if (m.skip) { a.mis.mini = null; return; }   // ✕: the bar goes on by itself
     const sc = MISFUN.miniScore(mm.spec, m, now() - mm.t0); a.mis.mini = null; if (sc == null) return;
     if (sc <= 0) return toast(a, '😅 พลาด! ลองใหม่อีกที (หรือยืนทำไปเรื่อยๆ ก็ได้)', '⚡', false);
-    (a.mis.acc ||= []).push(sc); if (mm.spec.pub.g === 'photo') phGot(a, mm.ph, PHOTO.stars(sc)); toast(a, sc >= 1 ? '⚡ เป๊ะมาก! งานเสร็จ' : `⚡ งานเสร็จ (แม่น ${Math.round(sc * 100)}%)`, '⚡'); return misNext(a);
+    (a.mis.acc ||= []).push(sc); if (mm.spec.pub.g === 'hire') a.hireR = { t: now(), s: sc }; if (mm.spec.pub.g === 'photo') phGot(a, mm.ph, PHOTO.stars(sc)); toast(a, sc >= 1 ? '⚡ เป๊ะมาก! งานเสร็จ' : `⚡ งานเสร็จ (แม่น ${Math.round(sc * 100)}%)`, '⚡'); return misNext(a);
   }
   if (m.op === 'twist') {   // 🔀 the choice at a twist
     const ms = a.mis, c = ms?.steps[ms.i], tw = c?.k === 'twist' && MISFUN.TWISTS.find(w => w[0] === c.tw), ch = tw && tw[3][+m.i]; if (!ch) return;
@@ -6959,15 +6975,22 @@ function misAct(a, m) {
     }
     if (!spend(a, 5)) return;
     a.mis = misBuild(a, car, !def && m.idx != null && (isAdmin(a) || car === a.career && misDesk(a)?.includes(+m.idx)) ? +m.idx : null, def); a.misO = null; a.mis.exam = exam; a.mis.arc = arc; markMe(a);
+    const hr = MP.hired(a.hireR, now(), a.mis); if (hr) { delete a.hireR; toast(a, `👔 ${hr}`, '👔'); }   // save-ok: told once
     return toast(a, `${a.mis.icon} ภารกิจใหม่: ${a.mis.title} — ${a.mis.story} (เวลา ${Math.round(a.mis.limit / 6000) / 10} นาที)${D.roomAt(a.x, a.y) ? ' · 🚪 เดินออกนอกอาคารเพื่อเริ่มทำภารกิจ' : ''}`, '📋');
   }
   if (!a.mis) return;
   if (m.op === 'quit') { if (a.mis.kind === 'icu') a.icuNext = now() + D.ICU.next / 2; else a.misNext = now() + 30000; if (a.mis.car === 'doctor') { a.icuNext = Math.max(a.icuNext || 0, now() + 22500); a.misNext = Math.max(a.misNext || 0, now() + 22500); } a.mis = null; markMe(a); return toast(a, 'ยกเลิกภารกิจแล้ว', 'ℹ️', false); }   // save-ok: a quit case clears itself
   if (m.op === 'unask') { const c = a.mis.steps[a.mis.i]; if (c?.k === 'talk' && c.asked) { c.asked = false; c.askAt = now() + 2500; } return; }
+  if (m.op === 'care') { const c = a.mis.steps[a.mis.i]; if (c?.k === 'escort' && !a.down && cd(a, 'miscare', 90, true)) MP.care(c, a); return; }   // 👫 the hand you give on the way
+  if (m.op === 'feel') {   // 🎭 how you speak to them
+    const c = a.mis.steps[a.mis.i]; if (c?.k !== 'talk' || !c.asked || !cd(a, 'misfeel', 250, true)) return; const r = MP.feel(c, +m.i); if (r === null) return;
+    if (r === 'leave') { const p = misPlace('near', c); c.x = p.x; c.y = p.y; c.asked = false; c.askAt = now() + 1500; MP.talk(c, 1); a.mis.wrong = (a.mis.wrong || 0) + 1; a.mis.until += 8000; markMe(a); return toast(a, `${c.who.name} ไม่พอใจ เดินหนีไปแล้ว ตามไปคุยใหม่นะ`, '💨', false); }
+    return misSay(a, c);
+  }
   if (m.op === 'answer') {
-    const c = a.mis.steps[a.mis.i]; if (!c || c.k !== 'talk' || !c.asked) return;
-    if (+m.i === c.right) { toast(a, `✅ ${c.who.name}: ขอบคุณมาก เข้าใจแล้ว!`, '💬'); return misNext(a); }
-    a.mis.until -= 20000; a.mis.wrong = (a.mis.wrong || 0) + 1; c.asked = false; c.askAt = now() + 2500; markMe(a);
+    const c = a.mis.steps[a.mis.i]; if (!c || c.k !== 'talk' || !c.asked || c.md?.n > 0) return;
+    if (+m.i === c.right) { const e = MP.talkEnd(a.mis, c); if (e) { misUp(a, 'ถูกใจมาก!', e.up); if (e.say) { toast(a, `💬 ${c.who.name}${e.say}`, '💬'); return misNext(a); } } toast(a, `✅ ${c.who.name}: ขอบคุณมาก เข้าใจแล้ว!`, '💬'); return misNext(a); }
+    a.mis.until -= 20000; a.mis.wrong = (a.mis.wrong || 0) + 1; c.asked = false; c.askAt = now() + 2500; if (c.md) c.md.v = Math.max(20, c.md.v - 25), c.md.say = ''; markMe(a);
     return toast(a, `❌ ${c.who.name} ดูไม่ค่อยพอใจคำตอบนี้... (เสียเวลา 20 วิ) ลองคุยใหม่อีกครั้ง`, '💬', false);
   }
 }

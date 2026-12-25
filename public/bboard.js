@@ -36,7 +36,7 @@ function squarePanel() {
 function drawBoardSign(s, px, py, t) {
   const rq = s.type === 'bboard', y = py - TS * 2.72, k = TS * .32;
   sign(rq ? '📌 กระดานคำขอ' : '📰 ประกาศเมือง', px, y, { size: k, hang: 1 });
-  if (!rq || !me?.bb?.alert) return; const r = TS * .24 * (1 + Math.sin(t / 260) * .08), x = px + TS * 1.75;
+  if (!rq || !me?.bb?.alert) return; const r = TS * .24 * (1 + Math.sin(t / 260) * .08), x = px - TS * 1.62;
   ctx.save(); ctx.fillStyle = '#d8392b'; ctx.strokeStyle = '#fff4dc'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y - TS * .3, r, 0, 7); ctx.fill(); ctx.stroke();
   ctx.fillStyle = '#fff'; ctx.font = `800 ${Math.round(r * 1.5)}px Kodchasan,sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('!', x, y - TS * .29); ctx.restore();
 }

@@ -27,7 +27,7 @@ T('statues freeze public looks and net worth through reload until the Thai day c
 });
 T('statue plinths are closed, the walk behind them and both seats stay free', () => {
   const D = require('./data');
-  for (const x of [54.05, 55.4, 56.75]) {
+  for (const x of [52.75, 54.85, 56.95]) {
     assert.ok(D.blocked(x, 27.7));
     assert.ok(!D.blocked(x, 26.45));
   }

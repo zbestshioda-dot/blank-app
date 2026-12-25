@@ -1,9 +1,9 @@
 'use strict';
 // In the square behind the north-east bench (seatbNE). Coordinates are the feet of the plinths; server/townplan.js keeps their tiles closed.
 const PLAZA_BASES = [
-  { rank: 0, x: 55.4, y: 27.94, height: 2.1, stone: .62, metal: ['#57300e','#a96214','#e59c20','#ffd44e','#fff294','#fffada'] },
-  { rank: 1, x: 54.05, y: 28, height: 1.75, stone: .5, metal: ['#283348','#52627a','#8498ad','#bdcfdf','#e1edf7','#ffffff'] },
-  { rank: 2, x: 56.75, y: 28, height: 1.6, stone: .5, metal: ['#3a1a10','#6a2f18','#9a4a24','#c06a32','#e39a5a','#ffd9a8'] }
+  { rank: 0, x: 54.85, y: 28, height: 2.1, stone: .62, metal: ['#57300e','#a96214','#e59c20','#ffd44e','#fff294','#fffada'] },
+  { rank: 1, x: 52.75, y: 27.8, height: 1.75, stone: .5, metal: ['#283348','#52627a','#8498ad','#bdcfdf','#e1edf7','#ffffff'] },
+  { rank: 2, x: 56.95, y: 27.8, height: 1.6, stone: .5, metal: ['#3a1a10','#6a2f18','#9a4a24','#c06a32','#e39a5a','#ffd9a8'] }
 ];
 const statueArt = new WeakMap();
 // 🏛️ pedestal art (tools/cut_podium.py): marble + gold/silver/bronze trim, crown/wreath, sparkle. Loaded on first sight.
@@ -72,16 +72,36 @@ function gleam(art, x, y, w, h, t, phase) {   // a bright band sweeping over the
   g.fillStyle = gr; g.fillRect(0, 0, art.width, art.height);
   ctx.drawImage(gleamC, x, y, w, h);
 }
-// the sign over the head: the rank and the whole name on a dark board with a gold / silver / bronze frame; bottom = its lower edge
-function statueSign(name, rank, metal, bottom) {
-  const f = Math.max(10, TS * .23), f2 = f * .82, max = TS * (rank ? 1.75 : 2.6), h = f + f2 + f * .85, top = bottom - h, F = 'Kodchasan,sans-serif';
-  ctx.font = `800 ${f}px ${F}`; const nw = Math.min(max, ctx.measureText(name).width), w = Math.max(f2 * 7.4, nw + f * 1.1), x = -w / 2, r = f * .42;
-  ctx.fillStyle = metal[0]; ctx.beginPath(); ctx.moveTo(-f * .4, bottom - 1); ctx.lineTo(f * .4, bottom - 1); ctx.lineTo(0, bottom + f * .42); ctx.fill(); if (!rank) { ctx.fillRect(-1.5, bottom, 3, TS * .46); }
-  ctx.fillStyle = metal[0]; ctx.beginPath(); ctx.roundRect(x - 2.5, top - 2.5, w + 5, h + 5, r + 2.5); ctx.fill();
-  ctx.fillStyle = metal[3]; ctx.beginPath(); ctx.roundRect(x - 1, top - 1, w + 2, h + 2, r + 1); ctx.fill();
-  ctx.fillStyle = '#2b1a10'; ctx.beginPath(); ctx.roundRect(x + 1, top + 1, w - 2, h - 2, r); ctx.fill();
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = metal[4]; ctx.font = `700 ${f2}px ${F}`; ctx.fillText(`${window.LT_LANG === 'en' ? 'Richest no.' : 'เศรษฐีอันดับ'} ${rank + 1}`, 0, top + f2 * .5 + f * .32);
-  ctx.fillStyle = '#fff6e0'; ctx.font = `800 ${f}px ${F}`; ctx.fillText(name, 0, bottom - f * .78, max);
+// 🏆 one sign for all three: a crowned board hung between two gold posts that stand in the gaps beside no. 1; painted once per size
+let stSign = null, stSignK = '';
+function statueGate(top) {   // top = the crown of no. 1 (px, from its foot)
+  const T = TS, text = window.LT_LANG === 'en' ? 'Richest in town' : 'อันดับเศรษฐี', key = `${T}|${text}|${document.fonts?.status}|${!!PODM}`, W = T * 4.3, H = T * .84, M = T * .5;
+  if (key !== stSignK) {
+    stSignK = key; const c = stSign = document.createElement('canvas'), k = Math.max(1, DPR); c.width = (W + M * 2) * k; c.height = (H + M * 2) * k; const g = c.getContext('2d'); g.scale(k, k); g.translate(M + W / 2, M + H / 2);
+    const gold = g.createLinearGradient(0, -H / 2, 0, H / 2); [[0, '#fff0a8'], [.45, '#e8ae34'], [.55, '#b8741a'], [1, '#ffd766']].forEach(q => gold.addColorStop(...q));
+    const shape = e => { const w = W / 2 + e, h = H / 2 + e, n = H * .24; g.beginPath(); g.moveTo(-w + n, -h); g.quadraticCurveTo(0, -h - T * .16, w - n, -h); g.quadraticCurveTo(w - n, -h + n, w, -h + n); g.lineTo(w, h - n); g.quadraticCurveTo(w - n, h - n, w - n, h); g.lineTo(-w + n, h); g.quadraticCurveTo(-w + n, h - n, -w, h - n); g.lineTo(-w, -h + n); g.quadraticCurveTo(-w + n, -h + n, -w + n, -h); g.closePath(); };
+    g.fillStyle = '#2b1608'; shape(T * .06); g.fill(); g.fillStyle = gold; shape(0); g.fill();
+    const wood = g.createLinearGradient(0, -H / 2, 0, H / 2); wood.addColorStop(0, '#7c2f24'); wood.addColorStop(1, '#4a1713'); g.fillStyle = '#2b1608'; shape(-T * .075); g.fill(); g.fillStyle = wood; shape(-T * .105); g.fill();
+    g.strokeStyle = 'rgba(255,215,120,.5)'; g.lineWidth = Math.max(1, T * .02); shape(-T * .16); g.stroke();
+    for (const s of [-1, 1]) { g.save(); g.translate(s * W * .41, T * .01); g.rotate(Math.PI / 4); g.fillStyle = gold; g.fillRect(-T * .075, -T * .075, T * .15, T * .15); g.restore(); }
+    g.font = `800 ${T * .44}px Kodchasan,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = T * .09; g.strokeStyle = '#2b1608'; g.strokeText(text, 0, T * .04, W * .72); const tg = g.createLinearGradient(0, -T * .2, 0, T * .24); tg.addColorStop(0, '#fff8d8'); tg.addColorStop(1, '#ffcf4d'); g.fillStyle = tg; g.fillText(text, 0, T * .04, W * .72);
+  }
+  const bot = top - T * .1, y = bot - H;
+  for (const s of [-1, 1]) {
+    const x = s * T * 1.02, w = T * .1, foot = -T * .16; ctx.fillStyle = '#2b1608'; ctx.fillRect(x - w / 2 - 1.5, bot - T * .1, w + 3, foot - bot + T * .1); const g = ctx.createLinearGradient(x - w / 2, 0, x + w / 2, 0); g.addColorStop(0, '#ffe486'); g.addColorStop(.5, '#d6942a'); g.addColorStop(1, '#8f5714'); ctx.fillStyle = g; ctx.fillRect(x - w / 2, bot - T * .1, w, foot - bot + T * .1);
+    ctx.fillStyle = '#2b1608'; ctx.beginPath(); ctx.roundRect(x - T * .15, foot - T * .1, T * .3, T * .16, 2); ctx.fill(); ctx.fillStyle = '#c98a26'; ctx.fillRect(x - T * .12, foot - T * .07, T * .24, T * .08);
+  }
+  ctx.drawImage(stSign, -W / 2 - M, y - M, W + M * 2, H + M * 2);
+  if (PODM && PODI.naturalWidth) { const c = PODM.crown1, w = T * .62, h = w * c[3] / c[2]; ctx.drawImage(PODI, c[0], c[1], c[2], c[3], -w / 2, y - h * .86, w, h); }
+}
+// the name plate on the foot of a plinth: the rank in a coin, the whole name beside it
+function statuePlate(name, rank, metal, y) {
+  const f = Math.max(9, TS * .22), F = 'Kodchasan,sans-serif', max = TS * 1.3; ctx.font = `800 ${f}px ${F}`;
+  const nw = Math.min(max, ctx.measureText(name).width), h = f * 1.55, r = h * .56, w = nw + r * 2 + f * .7, x = -w / 2;
+  ctx.fillStyle = metal[0]; ctx.beginPath(); ctx.roundRect(x - 1.5, y - h / 2 - 1.5, w + 3, h + 3, h * .3); ctx.fill(); ctx.fillStyle = metal[3]; ctx.beginPath(); ctx.roundRect(x, y - h / 2, w, h, h * .26); ctx.fill(); ctx.fillStyle = '#2b1a10'; ctx.beginPath(); ctx.roundRect(x + 1.5, y - h / 2 + 1.5, w - 3, h - 3, h * .2); ctx.fill();
+  ctx.fillStyle = metal[0]; ctx.beginPath(); ctx.arc(x + r * .8, y, r + 1.5, 0, 7); ctx.fill(); ctx.fillStyle = metal[3]; ctx.beginPath(); ctx.arc(x + r * .8, y, r, 0, 7); ctx.fill(); ctx.fillStyle = metal[4]; ctx.beginPath(); ctx.arc(x + r * .8, y, r * .74, 0, 7); ctx.fill();
+  ctx.textBaseline = 'middle'; ctx.textAlign = 'center'; ctx.fillStyle = metal[0]; ctx.font = `800 ${f * 1.05}px ${F}`; ctx.fillText(rank + 1, x + r * .8, y + f * .06);
+  ctx.fillStyle = '#fff6e0'; ctx.font = `800 ${f}px ${F}`; ctx.fillText(name, x + r * 1.8 + (w - r * 1.8 - f * .3) / 2, y + f * .06, max);
 }
 function drawPlazaStatue(base, X, Y, t) {
   const { x,y,height,stone,rank,metal } = base, person = wd.statues.top[rank];
@@ -90,24 +110,19 @@ function drawPlazaStatue(base, X, Y, t) {
   ctx.save();
   ctx.translate(Math.round(x * TS + X), Math.round(y * TS + Y));
   const P = POD[rank], fancy = PODM && PODI.complete && PODI.naturalWidth;
-  let foot, plaqueY, plaqueW;
+  let foot, plaqueY;
   ctx.fillStyle = '#1d150f55'; ctx.beginPath(); ctx.ellipse(0, -TS*.04, TS*P.w*.56, TS*.16, 0, 0, Math.PI*2); ctx.fill();
   if (fancy) {
     const m = PODM[P.ped], pw = P.w * TS, ph = pw * m[3] / m[2];
     ctx.drawImage(PODI, m[0], m[1], m[2], m[3], -pw/2, -ph, pw, ph);
-    foot = -ph * (1 - P.top); plaqueY = -ph * (1 - P.plq); plaqueW = pw * .5;
+    foot = -ph * (1 - P.top); plaqueY = -ph * (1 - P.plq);
   } else {
     const slab = (width, offset, tall, color) => { ctx.fillStyle = color; ctx.fillRect(-width*TS/2, offset*TS, width*TS, tall*TS); };
     slab(.95, -stone, stone, '#382923'); slab(.87, -stone+.05, stone-.1, '#81614a');
     slab(1.02, -stone, .09, metal[2]); slab(.88, -stone+.12, stone-.25, '#352820');
-    foot = -stone * TS; plaqueY = foot / 2; plaqueW = TS * .84;
+    foot = -stone * TS; plaqueY = foot / 2;
   }
-  // engraved name on the plaque: dark cut + light edge
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.font = 'bold ' + Math.max(9, Math.round(TS*(fancy ? .17 : .22))) + 'px sans-serif';
-  const letters = Array.from(person.name), nm = letters.length > 8 ? letters.slice(0,7).join('') + '…' : person.name;
-  ctx.fillStyle = '#00000088'; ctx.fillText(nm, 0, plaqueY + 1, plaqueW);
-  ctx.fillStyle = metal[fancy ? 5 : 4]; ctx.fillText(nm, 0, plaqueY, plaqueW);
+  if (!rank) statueGate(foot - height * TS - TS * .42);   // before the figure: its posts stand behind the plinths
   if (art) {
     const h = height * TS, w = art.width * h / art.height;
     ctx.drawImage(art, -w/2, foot-h, w, h);
@@ -120,12 +135,12 @@ function drawPlazaStatue(base, X, Y, t) {
         ctx.globalAlpha = a; ctx.drawImage(PODI, sp[0], sp[1], sp[2], sp[3], w * .3, foot - h * .75 - ss/2, ss, ss); ctx.globalAlpha = 1;
       }
     }
-    statueSign(person.name, rank, metal, foot - h - TS * ((fancy ? .42 : .08) + (rank ? 0 : .5)));   // no. 1 hangs higher: long names pass over the two beside it
   }
+  statuePlate(person.name, rank, metal, plaqueY + TS * .2);
   ctx.restore();
 }
 function tapPlazaStatue(x, y) {
-  const b = PLAZA_BASES.find(s => Math.abs(x-s.x) <= POD[s.rank].w/2 && y <= s.y && y >= s.y-POD[s.rank].w-s.height-1.4);
+  const b = PLAZA_BASES.find(s => Math.abs(x-s.x) <= POD[s.rank].w/2 && y <= s.y && y >= s.y-POD[s.rank].w-s.height-.4);
   const person = b && wd?.statues?.top[b.rank];
   if (!person) return false;
   const en = window.LT_LANG === 'en';

@@ -99,6 +99,7 @@ window.FX = (() => {
     lose() { [N.G5, N.E5, N.C5].forEach((f, i) => tone(f, 0.3, { type: 'triangle', vol: 0.1, at: i * 0.16 })); },   // lost a match / auction (clip: falling pizzicato)
     fail() { kal(K(1), 0, .45, .24); kal(K(0), .11, .5, .34); },
     pop() { tone(520, 0.09, { vol: 0.09, slide: 900, attack: 0.004, dest: uiBus }); kal(K(9), 0.035, .5, .25); },   // 🫧 a bubble + a tiny bell
+    warm(h) { kal(K(Math.round(h * 9)), 0, .3 + h * .35, .14); },   // 🔍 warmer = higher
     click() { kal(K([3, 2, 3, 4][tapIndex++ % 4]), 0, .42, .16); },
     step(kind) {
       if (kind === 'p') { tone(170 + Math.random() * 30, 0.06, { type: 'triangle', vol: 0.07 }); return; }

@@ -1,8 +1,8 @@
 'use strict';
-// node tools/careergames.test.js — the 22 mission games of seven jobs: every step finds its game, every puzzle can be solved
+// node tools/careergames.test.js — the 28 mission games: every step finds its game, every puzzle can be solved
 const assert = require('node:assert/strict'), fs = require('fs'), path = require('path'), R = path.join(__dirname, '..');
-const F = require('../server/misfun'), { M } = require('../server/missions'), src = ['careergames.js', 'careergames2.js'].map(f => fs.readFileSync(path.join(R, 'public', f), 'utf8').replace("'use strict';", '')).join('\n');
-const X = new Function('performance', src + '\nreturn { CGM, cgPipe, cgFlow, cgTurn, cgHam, cgLatin, cgLOk, cgScale, cgCut, CG_W };')(performance);
+const F = require('../server/misfun'), { M } = require('../server/missions'), src = ['careergames.js', 'careergames2.js', 'careergames3.js'].map(f => fs.readFileSync(path.join(R, 'public', f), 'utf8').replace("'use strict';", '')).join('\n');
+const X = new Function('performance', src + '\nreturn { CGM, cgPipe, cgFlow, cgTurn, cgHam, cgLatin, cgLOk, cgScale, cgCut, CG_W, cgFilm, cgFilmAt, cgCase, CG_LIE, CG_CV, CG_TALE };')(performance);
 const T = (n, f) => { try { f(); console.log('ok  ', n); } catch (e) { console.log('FAIL', n, '\n', e.message); process.exitCode = 1; } };
 const used = new Set();
 T('every work step of every job opens a game that exists', () => {
@@ -12,9 +12,12 @@ T('every work step of every job opens a game that exists', () => {
     if (X.CGM[g]) { used.add(g); assert.equal(F.miniScore(spec, { in: .7 }, 9000), .7); assert.equal(F.miniScore(spec, { in: 7 }, 9000), 1); assert.equal(F.miniScore(spec, { in: 1 }, 900), null); }
   }
 });
-T('all 22 games are met on some mission', () => assert.deepEqual(Object.keys(X.CGM).filter(g => !used.has(g)), []));
+T('all 28 games are met on some mission', () => assert.deepEqual(Object.keys(X.CGM).filter(g => !used.has(g)), []));
 T('no mission is only walking and talking: each has a game or a chase', () => { for (const car in M) for (const m of M[car]) assert.ok(m[3].some(s => s[0] === 'work' || s[0] === 'chase'), `${car} ${m[0]}`); });
 T('pipes: the way through is there, never open at the start', () => { for (let i = 0; i < 400; i++) { const p = X.cgPipe(); assert.equal(X.cgFlow(p.sol.map((v, k) => v || p.m[k]), p.a).out, p.out); assert.ok(X.cgFlow(p.m, p.a).out < 0); p.sol.forEach((s, k) => { let m = p.m[k], ok = !s; for (let j = 0; j < 4; j++) { ok ||= m === s; m = X.cgTurn(m); } assert.ok(ok); }); } });
 T('candles: one line through them all', () => { for (const [w, h] of [[3, 3], [5, 3]]) for (let i = 0; i < 60; i++) { const p = X.cgHam(w, h); assert.equal(new Set(p).size, w * h); for (let k = 1; k < p.length; k++) assert.equal(Math.abs(p[k] % w - p[k - 1] % w) + Math.abs(Math.floor(p[k] / w) - Math.floor(p[k - 1] / w)), 1); } });
 T('pill box and scale can be solved', () => { for (let i = 0; i < 200; i++) { assert.ok(X.cgLOk(X.cgLatin().sol)); const s = X.cgScale(i % 3); assert.ok(Array.from({ length: 32 }, (_, m) => s.W.reduce((t, w, k) => t + (m >> k & 1 ? w : 0), 0)).includes(s.load)); } });
 T('spelling: letters keep their marks, words fit, pictures exist', () => { const at = JSON.parse(fs.readFileSync(path.join(R, 'public/assets/shift/shift.json'))); for (const [n, w] of X.CG_W) { assert.ok(at[n], n); const c = X.cgCut(w); assert.equal(c.join(''), w); assert.ok(c.length < 9 && c.every(q => !/^[ัำ-ฺ็-๎]/.test(q)), w); } for (const n of new Set([...src.matchAll(/stFit\(x, '(\w+)'/g)].map(m => m[1]))) assert.ok(at[n], n); });
+T('camera: one of four takes a loaf without paying, everybody is seen leaving', () => { for (let i = 0; i < 200; i++) { const F = X.cgFilm(); assert.equal(F.filter(p => p.bad).length, 1); assert.equal(F.filter(p => p.take).length, 2); for (const p of F) { assert.ok(p.t + 6.8 < 18.5); let pay = 0, hold = 0; for (let q = 0; q < 18; q += .1) { const a = X.cgFilmAt(p, q); pay ||= a?.pay; hold ||= a?.hold; } assert.equal(!!pay, !!p.pay); assert.equal(!!hold, !!p.take); } } });
+T('case board: every find fits one person only, the culprit has the most threads', () => { for (let i = 0; i < 500; i++) { const Q = X.cgCase(), n = [0, 0, 0]; for (const c of Q.C) { n[c.own]++; const v = Q.P[c.own][c.k]; assert.equal(Q.P.filter(p => p[c.k] === v).length, 1); if (c.k === 'l') assert.equal(v, 1); if (c.k === 'z') assert.ok(c.s.endsWith(v)); } assert.ok(n.every((v, k) => k === Q.bad || v < n[Q.bad]), JSON.stringify(Q)); } });
+T('lies: each card breaks one statement, one is true; four kinds of applicant', () => { for (const [C, L] of X.CG_LIE) { assert.equal(C.length, 3); assert.deepEqual(L.map(l => l[1]).sort(), [-1, 0, 1, 2].sort()); } for (const j of [0, 1, 2, 3]) assert.equal(X.CG_CV[0].filter(q => q[1] === j).length, 3); assert.ok(X.CG_TALE.every(q => q.length === 4)); });

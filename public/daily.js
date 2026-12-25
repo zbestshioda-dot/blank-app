@@ -439,7 +439,7 @@ function czHtml(k, st) {
   return '';
 }
 // 🎄 Christmas limited items: the showcase in the square (a reindeer in front of the sleigh), its panel, and a once-a-day popup
-const XMAS_DEER = { id: 'reindeer', x: 53.4, y: 23.7, hop: -1e9, hopDur: 1, big: 1, moving: false, view: 'side', flip: true, owner: 0 };
+const XMAS_DEER = { id: 'reindeer', x: 44.4, y: 37.7, hop: -1e9, hopDur: 1, big: 1, moving: false, view: 'side', flip: true, owner: 0 };
 function xmasSign(X, Y, t) {   // 🎄 a sign over the showcase: players did not know it is for sale here
   const cx = (XMAS_DEER.x + 1.4) * TS + X, cy = (XMAS_DEER.y - 2.3) * TS + Y + Math.sin(t / 400) * TS * .06, fs = Math.max(11, Math.round(TS * .3)), tx = '🎄 ขายที่นี่! เดินมาแตะซื้อได้เลย';
   ctx.save(); ctx.font = `600 ${fs}px 'Kodchasan','Noto Sans Thai',sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';

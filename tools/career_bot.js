@@ -1,7 +1,7 @@
 'use strict';
 // plays the games of the seven jobs by itself (public/careergames.js): node tools/play.js --phone --init "localStorage.setItem('lt_news','x')" --hook $PWD/tools/career_bot.js
 //   KIND=wheel:🛞:mechanic,wire:🔋:mechanic (none = all) OUT=<path>  → <OUT>_<game>.png halfway + the score of each
-const ALL = 'wheel:🛞:mechanic,wire:🔋:mechanic,pipe:🛢️:mechanic,mind:🧘:monk,sling:🙏:monk,simon:📿:monk,mirror:💐:undertaker,drift:🪷:undertaker,path:🕯️:undertaker,pairs:📖:undertaker,guard:🍚:templeboy,swing:🔔:templeboy,serve:🥄:templeboy,slide:🍺:bartender,pour:🍹:bartender,flair:🍾:bartender,shell:🎒:teacher,spell:✏️:teacher,scale:🧪:teacher,tweeze:🩹:doctor,pulse:🩺:doctor,latin:💊:doctor';
+const ALL = 'wheel:🛞:mechanic,wire:🔋:mechanic,pipe:🛢️:mechanic,mind:🧘:monk,sling:🙏:monk,simon:📿:monk,mirror:💐:undertaker,drift:🪷:undertaker,path:🕯️:undertaker,pairs:📖:undertaker,guard:🍚:templeboy,swing:🔔:templeboy,serve:🥄:templeboy,slide:🍺:bartender,pour:🍹:bartender,flair:🍾:bartender,shell:🎒:teacher,spell:✏️:teacher,scale:🧪:teacher,tweeze:🩹:doctor,pulse:🩺:doctor,latin:💊:doctor,lie:💬:police,dare:💸:thug,cctv:📹:cashier,hire:👔:office,tale:📖:beggar,board:📌:detective';
 module.exports = async p => {
   const W = ms => p.waitForTimeout(ms), at = +process.env.AT || 5000; await W(2500);
   for (const q of (process.env.KIND || ALL).split(',')) {

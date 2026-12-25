@@ -101,8 +101,10 @@ function misChipTxt() {
   if (cur?.k === 'collect') extra = ` (${cur.items.filter(i => i[2]).length}/${cur.items.length})`;
   if (cur?.k === 'work') extra = ` ${Math.floor(((misLive?.k === 'work' ? misLive.prog : cur.prog) || 0) / cur.sec * 100)}%`;
   if (cur?.k === 'escort' && misLive?.wait) extra = ' · รอด้วย!';
+  if (cur?.k === 'find' && mpWarm()) extra = ' ' + mpWarm();
+  if (cur?.k === 'deliver' && cur.cg) extra = ` ${mpLive('deliver')?.cg?.v ?? 100}%`;
   c.classList.remove('hidden'); c.classList.toggle('late', left < 30);
-  const html = `<span class="mcL">${esc(`${m.icon} ${cur ? (MIS_K[cur.k] || '') + ' ' + cur.label : m.title}`)}</span><b class="mcT">${esc(extra)}<i> · </i>${esc(tm)}</b><span class="chipX">✕</span>`; if (c.innerHTML !== html) c.innerHTML = html;   // the label shrinks first: % / time / ✕ always stay visible
+  const html = `<span class="mcL">${esc(`${m.icon} ${cur ? (MIS_K[cur.k] || '') + ' ' + cur.label : m.title}`)}</span><b class="mcT">${esc(extra)}${extra ? ' ' : ''}<i> · </i>${esc(tm)}</b><span class="chipX">✕</span>`; if (c.innerHTML !== html) c.innerHTML = html;   // the label shrinks first: % / time / ✕ always stay visible
   document.querySelectorAll('.miscd').forEach(el => { el.textContent = tm; });
 }
 setInterval(() => { paintMisChip(); miniAuto(); }, 250);
@@ -127,10 +129,6 @@ $('#misChip').onclick = () => {
     ], 12000);
   }
 };
-function misAsk(m) {
-  MISNPC = misPerson(m.who, 0, 0);
-  dialog({ name: m.who.name, npc: 'misnpc', lines: [m.q], choices: m.ans.map((a, i) => ({ label: a, fn: () => { dialogClose(); send({ t: 'mission', op: 'answer', i }); } })) });
-}
 function misPerson(w, x, y) { return { id: 'misnpc', staff: 1, career: '', c: '', of: '', g: w.g, lk: w.lk, name: w.name, short: w.name, x, y, rx: x, ry: y, f: 6, dz: [], kid: w.kid }; }
 const misAnim = {};
 // 🕵️ the detective case in town: suspects stand at their spots, unfound clues glow (seen from up close)
@@ -160,7 +158,7 @@ function misEnts(ents, vis) {
     if (vis(MISNPC.rx, MISNPC.ry, 3)) ents.push([MISNPC.ry + .3, 4, MISNPC]);
     if (vis(MISNPC.rx, MISNPC.ry, 3)) ents.push([MISNPC.ry + .31, 7, { k: 'mark', x: MISNPC.rx, y: MISNPC.ry, wait: c.k === 'escort' && misLive?.wait, ph: c.phase }]);
   } else MISNPC = null;
-  if (c.k === 'find' && near(c.x, c.y, 9)) ents.push([c.y + .2, 7, { k: 'item', x: c.x, y: c.y, icon: c.icon, glow: 1 }]);
+  mpEnts(ents, vis, c, P0);   // 🎭 misplay.js
   if (c.k === 'collect') for (const it of c.items) if (!it[2] && near(it[0], it[1], 14)) ents.push([1e7 + it[1], 7, { k: 'item', x: it[0], y: it[1], icon: c.icon }]);
   if (c.k === 'work') ents.push([-1e8, 7, { k: 'spot', x: c.x, y: c.y, icon: c.icon }]);
   if (m.kind === 'icu') { const s = STN('icu'); if (s) ents.push([s.y - .3, 4, npcPatient([m.who || 'คนไข้', 'icu_' + m.who], { x: s.x, y: s.y + ICU_PT_DY })]); }   // 🛏️ the patient lies on the ICU bed
@@ -178,7 +176,8 @@ function drawMisThing(e, X, Y, t) {
   if (e.chs) { ctx.save(); drawChase(e, X, Y, t); return ctx.restore(); }
   const px = e.x * TS + X, py = e.y * TS + Y;
   ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  if (e.k === 'item') {
+  if (e.k.startsWith('mp')) drawMisPlay(e, X, Y, t);
+  else if (e.k === 'item') {
     const b = Math.sin(t / 300 + e.x) * 3;
     ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(px, py + TS * .3, TS * .22, TS * .07, 0, 0, 7); ctx.fill();
     // mission pick-ups must stand out on any ground: a pulsing gold disc, a white ring, a bigger icon and a bouncing arrow above

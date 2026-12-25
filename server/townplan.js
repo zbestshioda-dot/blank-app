@@ -66,7 +66,7 @@ function apply(ctx) {
   lay(48, 38, 51, 38, ',');
   // the boulevard from the housing gate down to the square; the square: bricks, a pale stone edge, a ring round the fountain
   lay(48, 1, 51, 23, 'k'); lay(48, 14, 51, 15, '='); lay(42, 24, 57, 37, ','); lay(43, 25, 56, 36, 'k'); lay(48, 24, 51, 24, 'k');
-  lay(53, 27, 56, 27, 'o');   // the statues of the 3 richest stand here, behind the north-east bench (public/statues.js)
+  lay(52, 27, 57, 27, 'o');   // the statues of the 3 richest stand here, behind the north-east bench (public/statues.js)
   // the lake: a promenade all round it, a lawn bank down to the water, two fishing piers · the south walk runs on to the flower shop
   lay(15, 64, 16, 75, ','); lay(46, 64, 46, 75, ','); lay(4, 76, 47, 77, ','); pool(18, 65, 44, 74, 3);
   lay(25, 64, 26, 67, 'p'); lay(36, 64, 37, 67, 'p');
@@ -101,7 +101,7 @@ function apply(ctx) {
     const counter = { market: 'market', fortune: 'fortune', fishstall: 'fishclub', fishstall2: 'fishclub2', sweets: 'sweets' }[id]; if (counter) go(counter, fx, front + .45);
   }
   // everything people use that is not a door
-  go('square', 47.4, 26.4); go('bboard', 52.6, 26.4); go('win_square', 44.9, 23.4); go('guide', 55.6, 30.5); go('xmas_show', 55, 24.4);
+  go('square', 47.2, 27.8); go('bboard', 43.8, 27.8); go('win_square', 44.9, 23.4); go('guide', 55.6, 30.5); go('xmas_show', 46.3, 38.3);
   go('proj_box', 46.4, 41); go('workshop', 45, 44.6); go('cave', 90.2, 57.6); go('note_housing', 52.8, 7.55); go('secret0', 71, 22.9);
   go('bus_housing', 54.3, 12.7); go('bus_market', 60, 29.7); go('bus_temple', 73.2, 74.7); go('win_lake', 17, 60.9);
   go('pier_l1', 26, 67.2); go('pier_l2', 37, 67.2); go('pier_p', 81, 52.2); go('lk_float', 31.5, 62.6, { fy: 65.4 });
@@ -122,8 +122,8 @@ function apply(ctx) {
   for (const s of STATIONS) delete s.mv;
   for (const p of PROPS) if (/^bn_stone_/.test(p.s) && ours(Math.floor(p.x), Math.floor(p.y))) p.s = p.s.replace('stone', 'wood');   // one kind of bench in town (the stone ones are the temple's)
 
-  // the Christmas corner (until 31 Dec) moves with its show: the lawn right of the boulevard
-  for (const p of PROPS) if (/^(i_gift|w_sleigh)/.test(p.s) && p.until) { p.x = +(p.x - 5.6).toFixed(2); p.y = +(p.y - 12.3).toFixed(2); }
+  // the Christmas corner (until 31 Dec) moves with its show: the pavement south of the square (until 25 Dec it stood where the statues' sign hangs now)
+  for (const p of PROPS) if (/^(i_gift|w_sleigh)/.test(p.s) && p.until) { p.x = +(p.x - 14.6).toFixed(2); p.y = +(p.y + 1.7).toFixed(2); }
 
   // ---------------------------------------------------------------- 5 decorations: evenly spaced, one kind of tree a street, nothing in a walkway
   // the wall and the gate to the housing estate
@@ -138,7 +138,7 @@ function apply(ctx) {
   }
   // the boulevard and the square: nothing on its bricks but the fountain, a lamp at each corner (the string lights hang from them: public/traffic.js)
   col('o_lamp', 47.4, [5.6, 20.6]); col('o_lamp', 52.6, [5.6, 20.6]); row('tree_white', [42.6, 45.4, 54.6, 57.4], 19.8, 1.1);
-  P('o_phonebooth', 41.6, 23.4); P('postbox', 40.2, 23.4); row('o_noticeboard', [47.4, 52.6], 25.6);
+  P('o_phonebooth', 41.6, 23.4); P('postbox', 40.2, 23.4); row('o_noticeboard', [43.8, 47.2], 27);
   P('o_fountain', 50, 33.6, { sc: 1.6, w: 4 }); lay(48, 32, 51, 32, 'o'); 
   for (const y of [24.95, 36.1]) row('o_lamp', [42.5, 57.5], y);
   // the workshop corner and the town's fund-raising box
@@ -189,7 +189,7 @@ function apply(ctx) {
   P('b_cs1_f', 36, 116.95, { sc: 1.36, w: 6 }); each(33, 109, 38, 116, (x, y) => { UND[y][x] = '.'; }); lay(33, 111, 38, 115, 'g'); go('pmart', 36, 117.6); go('balloon', 30.4, 117.6); P('i_bin_yellow', 50.5, 115.9, { w: 0 }); P('i_bin_blue', 51.3, 115.9, { w: 0 });
 
   // ---------------------------------------------------------------- the small scenes (user 22 Dec, pictures: tools/cut_town4.py): each where it belongs, in pairs, nothing in a walkway
-  // the square: a street clock on its west edge across from the statues, its hands on the town's own time (public/drawing.js) · a flag on the lawn at the housing gate and by the hospital
+  // the square: a street clock on its west edge just left of the two boards, its hands on the town's own time (public/drawing.js) · a flag on the lawn at the housing gate and by the hospital
   P('d_clock', 42.5, 27.9, { w: 1 }); for (const [x, y] of [[55.4, 9.2], [94.5, 11.2]]) P('d_flagpole', x, y, { w: 1 });
   // the temple: singha either side of the way in, the incense urn and the candle rack in the yard, bamboo behind its corners
   P('d_singha_r', 57.5, 74.7, { w: 1 }); P('d_singha_l', 61.9, 74.7, { w: 1 }); P('d_urn', 56.1, 73, { w: 1 }); P('d_candles', 63.2, 72.9, { w: 2 }); row('d_bamboo', [54.4, 65], 62.4);

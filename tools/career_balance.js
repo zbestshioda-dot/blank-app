@@ -7,6 +7,7 @@ const D = require('../server/data');
 const MIS = require('../server/missions');
 const JX = require('../server/jobxp');
 const MISFUN = require('../server/misfun');
+const MP = require('../server/misplay');
 const ICUG = require('../server/icugame');
 const WPAY = require('../server/workpay');
 const src = fs.readFileSync(require.resolve('../server/index'), 'utf8');
@@ -20,7 +21,7 @@ function simulate() {
   let seed = 7, clock = 0, cash = 0, xp = 0;
   const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
   const ST = Object.fromEntries(D.STATIONS.map(s => [s.id, s]));
-  const env = { D, MIS, JX, MISFUN, ICUG, WPAY, workRow: () => null, ST, jobXp: JX.jobXp, lvXp: JX.lvXp,
+  const env = { D, MIS, JX, MISFUN, MP, ICUG, WPAY, workRow: () => null, ST, jobXp: JX.jobXp, lvXp: JX.lvXp,
     Math: Object.assign(Object.create(Math), { random }), now: () => clock,
     pick: pool => pool[Math.floor(random() * pool.length)], rnd: (a, b) => a + random() * (b - a),
     clamp: (x, lo, hi) => Math.min(hi, Math.max(lo, x)), standNear: (_, x, y) => [x, y],
