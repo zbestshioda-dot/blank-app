@@ -3312,6 +3312,7 @@ const OUTFITS = { fisher: { name: 'ชุดนักตกปลา', how: 'ต
   chakri:    { name: 'ชุดไทยจักรี', how: 'ซื้อที่ร้านแฟชั่น', price: 888888, g: 'f' },
   angel:     { name: 'ชุดเทวดา', nf: 'ชุดนางฟ้า', how: 'แพ็กเติมเงิน ฿99 (ไม่มีขายในร้าน)' },
   santa:     { name: 'ชุดซานต้า', nf: 'ชุดซานต้าสาว', how: 'ของขวัญปีใหม่ 2570 จากเมือง (ไม่มีขาย)' },
+  mnew:      { name: 'พี่เอ็มเอนิว', how: 'ของขวัญสิ้นปี 2569 เลือกได้ 1 จาก 3 (ไม่มีขาย)' }, ajdang: { name: 'อาจารย์แดง', how: 'ของขวัญสิ้นปี 2569 เลือกได้ 1 จาก 3 (ไม่มีขาย)' }, jhong: { name: 'เจ๊หงส์', how: 'ของขวัญสิ้นปี 2569 เลือกได้ 1 จาก 3 (ไม่มีขาย)' },   // whole characters with their own face (server/yeargift.js)
   // fashion collection 2 (normal money for the plain ones, diamonds for the prettiest)
   scrubs:    { name: 'ชุดหมอผ่าตัดสีเขียว', how: 'ซื้อที่ร้านแฟชั่น', price: 39999 },
   tigerpj:   { name: 'ชุดนอนลายเสือ', how: 'ซื้อที่ร้านแฟชั่น', price: 29999 },

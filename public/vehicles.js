@@ -155,7 +155,7 @@ function sheetHasHair(sheet) {
   let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++;
   return HAIR_MASKED[sheet] = n > 50;
 }
-const HAIR_HAT = { scrubs: 1, detective: 1, farmer: 1, fisher: 1, cowboy: 1, scout: 1, beggar: 1, magician: 1, police: 1, chef: 1, rider: 1, pilot: 1, santa: 1 }, HAIR_NONE = { admin: 1, thief: 1, panda: 1, bear: 1, catsuit: 1, cathood: 1, chicken: 1 };   // hats: dye only the hair below the brim · hood / mask: none shows
+const HAIR_HAT = { scrubs: 1, detective: 1, farmer: 1, fisher: 1, cowboy: 1, scout: 1, beggar: 1, magician: 1, police: 1, chef: 1, rider: 1, pilot: 1, santa: 1 }, HAIR_NONE = { mnew: 1, ajdang: 1, jhong: 1, admin: 1, thief: 1, panda: 1, bear: 1, catsuit: 1, cathood: 1, chicken: 1 };   // hats: dye only the hair below the brim · hood / mask: none shows
 function hairFix(fr, outfit, step, gender, lk) {
   const sh = outfit.slice(0, -1).replace(/^f(?=[a-z]{3})/, m => CH_ATLAS.rows[outfit.slice(1) + 'down0'] !== undefined ? '' : m);
   if (!lk.hair || lk.hair === 'brown' || HAIR_NONE[sh]) return fr;

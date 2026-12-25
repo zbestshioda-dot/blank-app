@@ -178,7 +178,7 @@ function paintSw() {
   }
   requestAnimationFrame(draw);
 })();
-const CH_V = 'b50', chSheets = {};
+const CH_V = 'b51', chSheets = {};
 //#part pchar.js
 // ---- glows drawn once into a bitmap and reused: a canvas blur (shadowBlur) every frame is one of the slowest things a phone can do
 const glowCache = new Map();
@@ -348,6 +348,7 @@ const blockedAt = (x, y) => { const r = G.radius; return yardLocked(x, y) || hou
 //#part election.js
 //#part friends.js
 //#part mailview.js
+//#part pickgift.js
 //#part gangview.js
 //#part petview.js
 //#part breedview.js

@@ -14,11 +14,12 @@ G['im'] = padtop(G['im'], 0) + 0; G['im'][:TOP] = BG; G['lab'] = padtop(G['lab']
 G['big'] = [(k, (slice(s[0].start + TOP, s[0].stop + TOP), s[1])) for k, s in G['big']]
 A, FIT, FC, H, big = G['A'], G['FIT'], G['FC'], G['H'], G['big']
 BODY = G['im']
-RED = {'swinter', 'kinder', 'skater', 'winter', 'martial', 'qipao', 'tangsuit', 'santa', 'chicken', 'redcoat', 'fhanbok', 'gala', 'royalking', 'devil', 'kitsune'}   # (the last five had see-through skirts, capes and shirts)
+RED = {'mnew', 'ajdang', 'swinter', 'kinder', 'skater', 'winter', 'martial', 'qipao', 'tangsuit', 'santa', 'chicken', 'redcoat', 'fhanbok', 'gala', 'royalking', 'devil', 'kitsune'}   # (the last five had see-through skirts, capes and shirts)
 CREAM = {'ssummer', 'swinter', 'sautumn', 'kidstripe', 'kinder', 'mintkid', 'sailor', 'redcoat'}; PALE = False   # cream cloth sits close to the bare body's skin: there only what is peach itself (hue under 31) counts as skin
 OSK = None   # skin-coloured fur or a mask's red cheeks: "looks like the bare body" is not skin there. Skin = peach inside these boxes of each row's cell: x0, y0, x1, y1 (+ columns, + highest hue)
 UP2 = [(388, 188, 421, 227), (603, 188, 636, 227)]; NECK = (488, 155, 522, 238)
 SKIN_AT = {
+  'mnew': [[]] * 6, 'ajdang': [[]] * 6, 'jhong': [[]] * 6,   # real characters with their own face: no skin tone of the player's
   'bearkid': [[(425, 98, 600, 242), (425, 299, 460, 322), (566, 299, 600, 322, (0, 1)), (548, 281, 586, 314, (2,))], [(425, 300, 460, 322), (566, 300, 600, 322)],
     [(395, 95, 530, 242), (460, 283, 481, 312, (0,)), (505, 300, 536, 324, (1,)), (444, 279, 468, 314, (2,)), (541, 288, 575, 314, (2,))],
     [(425, 98, 600, 242), *UP2], UP2, [(395, 95, 530, 242), (531, 171, 569, 197, (0, 1, 2), 45)]],
