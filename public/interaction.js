@@ -158,7 +158,7 @@ function onAction() {
   if (near.type === 'rbarn') { if (me.career !== 'rancher' && !me.admin) return toast('ต้องเป็นคนเลี้ยงสัตว์ก่อน · คุยกับลุงทุ่งที่สำนักงานฟาร์มเพื่อสมัครงาน', '🐄', false); if (t < actCd) return; actCd = t + 1200; return doAct(near.id, 'use'); }
   if (/^k(pantry|board|pan|pot|grill|plate)$/.test(near.type)) { if (t < actCd) return; actCd = t + 250; return doAct(near.id, 'use'); }   // cooking battle stations
   if (near.type === 'kitchen' && me.cook) { if (t < actCd) return; actCd = t + 400; return doAct(near.id, 'serve'); }   // the server decides (the client copy can lag right after picking up the plate)
-  if (heldHead && heldTool && /^(pier|gym|trash|rbarn|kpantry|kboard|kpan|kpot|kgrill|kplate|kitchen|wbell|siamsi)$/.test(near.type)) return toast('วางของบนหัวก่อน (กระเป๋า → 🙌 เก็บ)', '🙌', false);   // 🙌 both hands up: no hand jobs
+  if (heldHead && heldTool && /^(pier|gym|trash|rbarn|kpantry|kboard|kpan|kpot|kgrill|kplate|kitchen|wbell|siamsi)$/.test(near.type)) return toast('เก็บของบนหัวก่อน แตะปุ่มเก็บบนจอ', '🙌', false);   // 🙌 both hands up: no hand jobs
   if (near.type === 'pier') {                                         // fishing is all on the big button: cast, strike, (hold to reel), lift
     if (!me.cast) {
       if (t < actCd) return;

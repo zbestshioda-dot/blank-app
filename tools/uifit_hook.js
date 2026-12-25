@@ -27,7 +27,7 @@ const MEASURE = () => {
   return res;
 };
 // the buttons that come and go (photo spot, begging, riding / at home), shown the way they can appear together: they once stood on the mini-map and no check saw it
-const GROUPS = [['camBtn', 'begBtn', 'rideBtn'], ['homeBtn', 'shabuBtn'], ['toolBtn', 'homeBtn', 'shabuBtn', 'rideBtn']];
+const GROUPS = [['camBtn', 'begBtn', 'rideBtn'], ['homeBtn', 'shabuBtn'], ['toolBtn', 'homeBtn', 'shabuBtn', 'rideBtn'], ['toolBtn', 'camBtn', 'begBtn', 'rideBtn']];
 const SHOW = ids => { for (const id of ['camBtn', 'begBtn', 'rideBtn', 'homeBtn', 'shabuBtn', 'toolBtn']) { const e = document.getElementById(id); if (!e) continue; const c = e.classList; delete c.toggle; delete c.add; c.toggle('hidden', !ids.includes(id)); c.remove('nbHide'); c.toggle = () => false; c.add = () => { }; } };
 module.exports = async page => {
   const all = {}; if (process.env.RS_PICK) await page.evaluate(v => uiSize(v), process.env.RS_PICK); if (process.env.RS_EVAL) await page.evaluate(process.env.RS_EVAL);
@@ -35,9 +35,9 @@ module.exports = async page => {
     const [w, h] = s.split('x').map(Number);
     await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(450);
     for (const [i, g] of GROUPS.entries()) {   // (the row beside the bag is laid out every 0.5 s)
-      await page.evaluate(SHOW, g); await page.waitForTimeout(i === 2 ? 1100 : 650); const m = await page.evaluate(MEASURE);
+      await page.evaluate(SHOW, g); await page.waitForTimeout(i > 1 ? 1100 : 650); const m = await page.evaluate(MEASURE);
       if (!i) all[s] = m; else for (const k of ['off', 'small', 'over']) all[s][k] = [...new Set([...all[s][k], ...m[k]])];
-      if (i !== 1 || m.over.length) await page.screenshot({ path: path.join(OUT, `${s}${['', '_home', '_tool'][i]}.png`) });
+      if (i !== 1 || m.over.length) await page.screenshot({ path: path.join(OUT, `${s}${['', '_home', '_tool', '_put'][i]}.png`) });
     }
   }
   fs.writeFileSync(path.join(OUT, 'measure.json'), JSON.stringify(all, null, 1));
