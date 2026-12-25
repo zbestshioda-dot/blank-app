@@ -116,10 +116,18 @@ function drawHarvestFx(X, Y) {
   }
   ctx.restore();
 }
-function drawDigCell(X, Y, t) {   // the cell the hoe will hit (yellow) or the can will water (blue): a soft pulsing dashed square
-  const C = RIPC || DIGC || WATC || SOWC || FILC; if (!C || digBusy()) return; const x = C.x * TS + X, y = C.y * TS + Y;
-  ctx.save(); ctx.strokeStyle = `rgba(${RIPC || DIGC ? '255,214,110' : WATC ? '150,220,255' : SOWC ? '170,240,130' : '255,150,110'},${.55 + Math.sin(t / 220) * .25})`; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); ctx.lineDashOffset = -t / 60;
-  ctx.strokeRect(Math.round(x) + 1.5, Math.round(y) + 1.5, Math.ceil(TS) - 3, Math.ceil(TS) - 3); ctx.restore();
+// 🎯 the cell your hand is aimed at: what the big button will dig, water, sow, pick or fill in
+const aimCell = () => RIPC || DIGC || WATC || SOWC || FILC;
+// a frame with a dark edge, so it shows on snow, grass, sand and soil alike (players' report 25 Dec: a thin yellow line was lost on the snow); the colour = what will happen
+function drawDigCell(X, Y, t) {
+  const C = aimCell(); if (!C || digBusy()) return;
+  const c = RIPC || DIGC ? '255,190,30' : WATC ? '70,180,255' : SOWC ? '130,225,70' : '255,110,70', p = .5 + Math.sin(t / 220) * .5, w = Math.ceil(TS), x = Math.round(C.x * TS + X), y = Math.round(C.y * TS + Y), u = Math.max(1, TS / 32), o = p * 1.5 * u, a = x - o, b = y - o, z = w + o * 2, l = z * .3;
+  ctx.save(); ctx.lineJoin = ctx.lineCap = 'round';
+  if (P.get(myId)?.view !== 'up') { ctx.fillStyle = `rgba(${c},${.2 + p * .16})`; ctx.fillRect(x, y, w, w); }   // (facing up the cell lies behind your own head: no tint over the face)
+  const line = (col, lw) => { ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.stroke(); };
+  ctx.beginPath(); ctx.rect(x + u, y + u, w - u * 2, w - u * 2); line('rgba(48,26,10,.55)', 2 * u);
+  ctx.beginPath(); for (const [px, py, sx, sy] of [[a, b, 1, 1], [a + z, b, -1, 1], [a, b + z, 1, -1], [a + z, b + z, -1, -1]]) { ctx.moveTo(px + sx * l, py); ctx.lineTo(px, py); ctx.lineTo(px, py + sy * l); }
+  line('rgb(48,26,10)', 4.6 * u); line(`rgb(${c})`, 2.4 * u); ctx.restore();
 }
 function soilBedOf(h, k) {
   const cell = o => { const p = furnPos(h, o); return p && p[0] === 9 && G.shop.furniture[fbase(o)]?.tile ? `${Math.floor(p[1])},${Math.round(p[2]) - 1}` : null; };
