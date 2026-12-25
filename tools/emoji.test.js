@@ -8,7 +8,7 @@ A(rd('public/style.css').includes(`var(--pxrows,${J.rows})`), 'style.css: --pxro
 const SIGNS = '✓✕✗✔✖★☆✦✧➜➤☐☑❯❮♀♂♪♫⚀⚁⚂⚃⚄⚅♠♦♣♥♟⚥⚛☰⚠⏸⏹⏭⏵▶➡';   // letters of the font, not pictures
 const EM = /[\u{1F300}-\u{1FAFF}\u2600-\u27BF\u2B00-\u2BFF\u23E9-\u23FF\u231A\u231B]\uFE0F?(?:\u200D[\u{1F300}-\u{1FAFF}\u2600-\u27BF]\uFE0F?)*/gu, n = {};
 for (const d of ['public', 'server']) for (const f of fs.readdirSync(path.join(R, d))) {
-  if (!f.endsWith('.js') || /\.test\.js$|^(lang\w*|news|godview|possess|noemoji)\.js$/.test(f)) continue;
+  if (!f.endsWith('.js') || /\.test\.js$|^(lang\w*|news|news_old|godview|possess|noemoji)\.js$/.test(f)) continue;
   for (const l of rd(d + '/' + f).split('\n')) for (const m of l.replace(/(^|\s)\/\/.*/, '').matchAll(EM)) { const e = bare(m[0]); if (!have.has(e) && !SIGNS.includes(e[0]) && !/[\u{1F3FB}-\u{1F3FF}]/u.test(e)) (n[e] = n[e] || new Set()).add(f + ' ' + l.trim().slice(0, 40)); }
 }
 const bad = Object.entries(n).filter(([, s]) => s.size > 2);

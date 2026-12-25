@@ -56,7 +56,7 @@
 | เดินและตำแหน่ง | ก้าวเดิน แตะเพื่อเดิน ใครเห็นใคร | `steps.js` `posnet.js` | `input.js` `tapwalk.js` `interaction.js` |
 | หน้าต่างและแจ้งเตือน | เปิดหน้าต่าง กล่องคุย ป้ายเด้งไม่ทับกัน | – | `panels.js` `dialogbox.js` `toasts.js` `popstage.js` `gainfeed.js` `people.js` |
 | ปุ่มบนจอ | แถบบน ปุ่มกลม ช่องของ ปรับตามขนาดจอ | – | `hud.js` `hudpins.js` `farmhud.js` `uifit.js` |
-| ภาษา เสียง ข่าวอัปเดต | ไทย/อังกฤษ เพลง เอฟเฟกต์ เสียงพูด | `tts.js` | `lang.js` `lang_en.js` `noemoji.js` `news.js` `fx.js` `music.js` `sfxglue.js` |
+| ภาษา เสียง ข่าวอัปเดต | ไทย/อังกฤษ เพลง เอฟเฟกต์ เสียงพูด | `tts.js` | `lang.js` `lang_en.js` `noemoji.js` `news.js` `news_old.js` `fx.js` `music.js` `sfxglue.js` |
 | แจ้งเตือนนอกเกม | ส่งถึงมือถือ และเตือนเมื่อเซิร์ฟเวอร์มีปัญหา | `push.js` `alert.js` | – |
 
 ### เข้าเกมและผู้เล่นใหม่

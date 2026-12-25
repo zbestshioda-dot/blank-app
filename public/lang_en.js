@@ -24547,4 +24547,5 @@ Object.assign(window.LT_EN, { "ตั้งฐานตรงนี้": "Build 
 "(หักภาษีกำไรแล้ว {})": "(profit tax taken off: {0})",
 "🎰 คาสิโน (แทง)": "🎰 Casino (bets)",
 "🎰 คาสิโน (ได้)": "🎰 Casino (wins)",
+"โหลดไม่สำเร็จ ลองกดอีกครั้งนะ": "Could not load. Tap again.",
 });

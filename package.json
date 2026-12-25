@@ -18,5 +18,9 @@
     "pg": "^8.23.1",
     "web-push": "^3.6.7",
     "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "acorn": "8.19.2",
+    "eslint-scope": "8.4.0"
   }
 }

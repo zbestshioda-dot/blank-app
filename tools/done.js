@@ -15,6 +15,7 @@ if (require.main === module) {
   const git = c => { try { return cp.execSync('git ' + c, { cwd: R }).toString().trim(); } catch { return ''; } }, t = new Date(), files = git('status --porcelain').split('\n').map(l => l.trim().split(/\s+/).pop()).filter(Boolean).slice(0, 15);
   fs.writeFileSync(P('docs/CURRENT_STATUS.md'), addLine(fs.readFileSync(P('docs/CURRENT_STATUS.md'), 'utf8'), `- ${t.toISOString().slice(0, 10)} · ${by} · ${live ? 'ขึ้นเว็บแล้ว' : 'ยังไม่ขึ้นเว็บ'} · ${what}${next ? ` · ต่อไป: ${next}` : ''} (ข่าว ${newsId()})`));
   fs.appendFileSync(P('.fluctlight/handoffs.jsonl'), JSON.stringify({ handoff_id: t.getTime().toString(36), agent: by, to: 'all', status: live ? 'live' : 'paused', summary: what, next_steps: next ? [next] : [], branch: git('branch --show-current'), files, created_at: t.toISOString() }) + '\n');
+  require('./news_split').split();   // the update list of the page stays short
   console.log('ok   written: docs/CURRENT_STATUS.md + .fluctlight/handoffs.jsonl (commit them with the work)');
 }
 module.exports = { addLine, newsId, HEAD, KEEP };

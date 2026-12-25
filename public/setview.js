@@ -16,15 +16,22 @@ function invitePanel() {
 // ------------------------------------------------------------------ 🆕 what is new: the newest one open, the older ones on a line of days
 const nwLi = t => { const m = /^((?:<b>)?)\s*(\p{Extended_Pictographic}[\u200d\ufe0f\p{Extended_Pictographic}]*)\s*(.*)$/su.exec(t); return `<li><i>${m ? m[2] : '•'}</i><span>${m ? m[1] + m[3] : t}</span></li>`; };
 const nwHead = t => { const s = t.replace(/<[^>]*>/g, '').replace(/^\p{Extended_Pictographic}[\u200d\ufe0f\p{Extended_Pictographic}]*\s*/u, ''), m = /^(.{8,70}?):\s/.exec(s); return m ? m[1] : s; };   // (a long one is cut by the page after two lines)
+Object.assign(FN, {
+  nwMore: m => {   // public/news_old.js (~80 KB, made by tools/news_split.js) comes only when somebody reads that far
+    const show = () => { if (panel?.kind === 'news') FN.mtab({ set: { n: m.n } }); };
+    if (window.NEWS_OLD || m.n <= NEWS.length) return show();
+    const s = document.createElement('script'); s.src = 'news_old.js'; s.onload = show; s.onerror = () => { s.remove(); toast('โหลดไม่สำเร็จ ลองกดอีกครั้งนะ', '📡', false); }; document.head.append(s);
+  },
+});
 function newsHtml(p) {
   if (p?.brief) {   // the pop-up after an update: only the top 3 lines (put the big ones first in NEWS)
-    const i = NEWS.findIndex(n => n.v === p.since), L = NEWS.slice(0, i < 1 ? 1 : i).flatMap(n => n.items), more = L.length - 3;
+    const i = NEWS.findIndex(n => n.v === p.since), L = NEWS.slice(0, i > 0 ? i : i < 0 && p.since ? NEWS.length : 1).flatMap(n => n.items), more = L.length - 3;
     return `<h2>มีอะไรใหม่</h2><div class="fk nw auto">${fkName('มีอะไรใหม่')}<div class="nwT"><i></i><ul>${L.slice(0, 3).map(nwLi).join('')}</ul></div>${more > 0 ? `<p class="fkTip">และอีก ${more} อย่าง</p>` : ''}<div class="fkBt ptB">${B('ไปเล่นเลย', { fn: 'nwOk' }, 'primary')}${B('ดูทั้งหมด', { fn: 'open', kind: 'news' })}</div></div>`;
   }
-  const n = p.n || 8, [f, ...L] = NEWS.slice(0, n), more = NEWS.length - n;
+  const n = p.n || 8, all = NEWS.concat(window.NEWS_OLD || []), [f, ...L] = all.slice(0, n), more = !window.NEWS_OLD || all.length > n;   // the older ones are their own file
   return `<h2>อัปเดต</h2><div class="fk nw">${fkName('อัปเดต')}<div class="nwT"><i></i><header><u>ล่าสุด</u><b>${f.d}</b></header><ul>${f.items.map(nwLi).join('')}</ul></div>
     <div class="fkHd"><b>ก่อนหน้านี้</b></div><div class="nwL">${L.map(x => `<details><summary><small>${x.d}</small><b>${esc(nwHead(x.items[0]))}</b>${x.items.length > 1 ? `<em>อีก ${x.items.length - 1} อย่าง</em>` : ''}</summary><ul>${x.items.map(nwLi).join('')}</ul></details>`).join('')}</div>
-    ${more > 0 ? `<div class="fkBt ptB">${B('ดูเก่ากว่านี้', { fn: 'mtab', set: { n: n + 10 } })}</div>` : ''}</div>`;
+    ${more ? `<div class="fkBt ptB">${B('ดูเก่ากว่านี้', { fn: 'nwMore', n: n + 10 })}</div>` : ''}</div>`;
 }
 // ------------------------------------------------------------------ 🐞 bug report
 const BG_Q = ['เดินไม่ได้', 'กดแล้วไม่ทำงาน', 'ของหาย', 'เงินไม่เข้า', 'ภาพเพี้ยน', 'เกมกระตุก'];
