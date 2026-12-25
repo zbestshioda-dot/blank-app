@@ -2,7 +2,7 @@
 /* 🏪 the two games of the convenience store, drawn on one canvas each (tall on a phone held upright, wide when it lies down).
    🧾 jgCash: a customer puts things on the counter, a finger sweeps them past the scanner, the change comes out of the real cash drawer, note by note.
    📦 jgStock: things pop out of the box: onto the shelf they belong to, spoiled ones into the bin; a full shelf sells out, customers wait for what is missing.
-   Score, pay and time check stay on the server (JOBGAMES). Pictures: tools/cut_shift.py (sgoods, sthings). (part of game.js: `//#part storegames.js`) Look = the "🏪 Store games" block at the end of style.css */
+   Score, pay and time check stay on the server (JOBGAMES). Pictures: tools/cut_shift.py (sgoods, sthings). (part of game.js: `//#part storegames.js`) Look = public/css/storegames.css */
 const ST_G = { gwater: [10, 14], gmilk: [15, 25], gcoffee: [30, 45], gjuice: [12, 20], gbread: [25, 38], gnoodle: [13, 18], gchips: [20, 32], gchoc: [18, 29], gsoap: [16, 24], gshamp: [45, 69], gtissue: [12, 22], gpaste: [35, 49] };   // what it costs, from – to
 const ST_ROW = [['gwater', 'gmilk', 'gcoffee', 'gjuice'], ['gbread', 'gnoodle', 'gchips', 'gchoc'], ['gsoap', 'gshamp', 'gtissue', 'gpaste']], ST_BAD = ['xcan', 'xmilk', 'xchips', 'xbread'], ST_LBL = ['เครื่องดื่ม', 'ของกิน', 'ของใช้'];
 const ST_CASH = [['note1000', 1000], ['note500', 500], ['note100', 100], ['note50', 50], ['note20', 20], ['coin10', 10], ['coin5', 5], ['coin2', 2], ['coin1', 1]];

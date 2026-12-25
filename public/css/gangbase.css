@@ -1,0 +1,39 @@
+/* 🏠 Gang base (public/bigsign.js gHqBox; 23 Dec, bug report "ไม่มีที่วางบ้านแก๊ง"): pick a house, then a lot, seen on the town map */
+html body #panel#panel#panel#panel .hqB{margin:10px 0 14px;padding:12px;border-radius:18px;background:#fffaf0;box-shadow:0 0 0 1.5px #e6d0a6,0 3px 0 #dcc394;color:#47290f}
+html body #panel#panel#panel#panel .hqB .hqH{display:flex;align-items:center;gap:8px;font:700 17px/1.35 var(--ui);color:#47290f}
+html body #panel#panel#panel#panel .hqB .hqH>i{margin-left:auto;flex:none;padding:3px 11px;border-radius:99px;background:#f8c95f;color:#47290f;font:700 13.5px/1.5 var(--ui);font-style:normal}
+html body #panel#panel#panel#panel .hqB p{margin:5px 0 10px;font:500 13.5px/1.5 var(--ui);color:#7a5836}
+html body #panel#panel#panel#panel .hqB p u{text-decoration:none;color:#a8321f;font-weight:700}
+html body #panel#panel#panel#panel .hqB button{border:0!important;border-image:none!important;box-shadow:none!important;text-shadow:none!important;font-family:var(--ui)!important;touch-action:manipulation;min-width:0;margin:0}
+html body #panel#panel#panel#panel .hqB button:active{transform:translateY(2px) scale(.98)}
+html body #panel#panel#panel#panel .hqS{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+html body #panel#panel#panel#panel .hqS button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 4px 8px!important;border-radius:14px!important;background:#f6e7c8!important;color:#47290f!important}
+html body #panel#panel#panel#panel .hqS button:disabled{opacity:.62}
+html body #panel#panel#panel#panel .hqS small{font:600 13px/1.3 var(--ui)!important;color:#47290f!important}
+html body #panel#panel#panel#panel .hqP{display:block;width:88px;max-width:100%;aspect-ratio:348/338}
+html body #panel#panel#panel#panel .hqV{position:relative;margin:10px 0;aspect-ratio:38/22;border-radius:14px;overflow:hidden;box-shadow:0 0 0 2px #6f4323}
+html body #panel#panel#panel#panel .hqV .hqP{position:absolute;max-width:none}
+html body #panel#panel#panel#panel .hqL{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+html body #panel#panel#panel#panel .hqL button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;min-height:50px;padding:6px 11px!important;border-radius:13px!important;background:#f6e7c8!important;text-align:left}
+html body #panel#panel#panel#panel .hqL b{font:700 13.5px/1.3 var(--ui);color:#47290f}
+html body #panel#panel#panel#panel .hqL small{font:500 12.5px/1.3 var(--ui)!important;color:#7a5836!important}
+html body #panel#panel#panel#panel .hqL button.on{background:#6f4323!important}
+html body #panel#panel#panel#panel .hqL button.on :is(b,small){color:#fff4dc!important}
+html body #panel#panel#panel#panel .hqL button:disabled{opacity:.55}
+html body #panel#panel#panel#panel .hqB .hqGo{display:block;width:100%;min-height:50px;margin-top:11px;border-radius:15px!important;background:linear-gradient(#55ab4b,#3d8c3b)!important;box-shadow:inset 0 -3px 0 #27642b!important;color:#fff!important;font-size:16.5px!important;font-weight:700!important}
+html body #panel#panel#panel#panel .hqB .hqAlt{display:block;width:100%;min-height:44px;margin-top:6px;background:none!important;color:#7a5836!important;font-size:13.5px!important;font-weight:600!important;text-decoration:underline;text-underline-offset:3px}
+html body #panel#panel#panel#panel .hqB .hqBk{flex:none;width:42px;min-height:42px;padding:0!important;border-radius:12px!important;background:#f6e7c8!important;color:#47290f!important;font-size:22px!important;line-height:1!important}
+@media(min-width:700px){html body #panel#panel#panel#panel .hqB{max-width:600px;margin-inline:auto}}
+html body #hqHud#hqHud#hqHud#hqHud{position:fixed;bottom:156px;left:50%;transform:translateX(-50%);z-index:46;width:max-content;max-width:92vw;box-sizing:border-box;padding:10px 10px 11px;border-radius:16px;background:rgba(58,36,21,.95);box-shadow:0 0 0 1.5px #d9a441,0 6px 16px rgba(0,0,0,.35);color:#fff4dc;text-align:center}
+html body #hqHud#hqHud#hqHud#hqHud b{display:block;margin:0 4px 9px;font:600 15px/1.35 var(--ui)}
+html body #hqHud#hqHud#hqHud#hqHud>div{display:flex;gap:8px}
+html body #hqHud#hqHud#hqHud#hqHud button{flex:1 1 auto;min-height:46px;margin:0;padding:0 14px!important;border:0!important;border-image:none!important;border-radius:13px!important;font:700 15px/1.2 var(--ui)!important;text-shadow:none!important;white-space:nowrap;touch-action:manipulation}
+html body #hqHud#hqHud#hqHud#hqHud .hqN{background:#f6e7c8!important;box-shadow:inset 0 -3px 0 #d8bd8a!important;color:#47290f!important}
+html body #hqHud#hqHud#hqHud#hqHud .hqY{background:linear-gradient(#55ab4b,#3d8c3b)!important;box-shadow:inset 0 -3px 0 #27642b!important;color:#fff!important}
+html body #hqHud#hqHud#hqHud#hqHud .hqY:disabled{background:#6b5644!important;box-shadow:none!important;color:#d9c6a5!important;opacity:1!important;filter:none!important}
+html body #hqHud#hqHud#hqHud#hqHud button:not(:disabled):active{transform:translateY(2px) scale(.98)}
+/* where it stands: popstage.js (POP_BARS), off the buttons and off you; a phone gets it lower */
+html body #hqHud#hqHud#hqHud#hqHud[data-fit]{padding:6px 8px 7px}
+html body #hqHud#hqHud#hqHud#hqHud[data-fit] b{margin:0 4px 4px;font-size:14px;line-height:1.3}
+html body #hqHud#hqHud#hqHud#hqHud[data-fit] button{min-height:40px;font-size:14px!important}
+/* end of the gang base block */

@@ -1,7 +1,7 @@
 'use strict';
 /* 💍 married to a townsperson, and the children (24 Dec, user ask; design docs/design/family.md): the husband / wife walks about at home, a newborn lies in the cradle, a baby crawls, a child runs.
    Where they are comes from the clock (like waterlife.js): everybody in the house sees the same, and nothing is sent. They wait for whoever stands next to them. No pop-ups, no button of their own: the big action button.
-   (part of game.js: the server puts this file back at its `//#part family.js` line, inside game.js's wrapper) Rules = server/family.js, pictures = tools/cut_family.py, look = the "💍 Family" block at the end of style.css */
+   (part of game.js: the server puts this file back at its `//#part family.js` line, inside game.js's wrapper) Rules = server/family.js, pictures = tools/cut_family.py, look = public/css/season_family.css */
 const FM_V = 1, FMC = 176, fmImg = k => `assets/family/${k}.webp?v=${FM_V}`;
 const FM = { room: null, key: '', act: [], fx: {}, tint: new Map(), im: {} };
 const fmPic = k => FM.im[k] ||= Object.assign(new Image(), { src: fmImg(k) }), fmOk = i => i.complete && i.naturalWidth > 0;

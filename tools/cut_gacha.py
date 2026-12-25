@@ -1,7 +1,7 @@
 """The gacha machine: tools/sheets/gacha.jpg (flat cyan) -> public/assets/gacha/*.webp   (python3 tools/cut_gacha.py, then bump GC_V in public/gacha.js)
 machine.webp + crank.webp (the handle on its own, so it can turn; the plate under it is painted plain) · ticket.webp · star.webp ·
 caps.webp = 5 x 2 cells of C px: row 1 the closed capsules grey, navy, purple, gold (+ the empty lid), row 2 their lower halves (only gold was drawn: the others are its colours moved over).
-Prints where the crank sits, in % of the machine picture (used in style.css .gcMach)."""
+Prints where the crank sits, in % of the machine picture (used in public/css/ .gcMach)."""
 import os
 import numpy as np
 from PIL import Image

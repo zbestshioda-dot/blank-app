@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Cut the cozy Thai HUD kit (tools/art_src/nlt_kit/{a,b,c}.png, ChatGPT, 14 Dec) into public/assets/nlt/*.webp.
 Parts the user scribbled red (stat bars, money plate, hotbar, car button) are skipped; c.png replaces the money plate.
-python3 -I tools/add_nlt_kit.py   (then bump ?v= in the 'NLT kit' block of style.css)"""
+python3 -I tools/add_nlt_kit.py   (then bump ?v= in the 'NLT kit' block of public/css/)"""
 import os
 from PIL import Image, ImageDraw
 S = os.path.join(os.path.dirname(__file__), 'art_src', 'nlt_kit')

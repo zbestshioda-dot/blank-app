@@ -1,6 +1,6 @@
 'use strict';
 /* 👮 the police station's counter: the duty officer in front of the checkpoint, your badge (cases closed), wanted poster + lost dog notice, the shift and the two drills; at night she sleeps and nothing new is given out.
-   Rules: police.* and jobGame in server/index.js (`deskShut`). (part of game.js: the server puts this file back at its `//#part policeview.js` line) Look = the "👮 Police station" block at the end of style.css */
+   Rules: police.* and jobGame in server/index.js (`deskShut`). (part of game.js: the server puts this file back at its `//#part policeview.js` line) Look = public/css/policeview.css */
 const PO_RANK = [[0, 'สายตรวจฝึกหัด'], [5, 'สายตรวจ'], [20, 'มือปราบ'], [60, 'นักสืบมือฉมัง'], [150, 'ตำนานสถานี']];
 const poRank = (n, L = PO_RANK) => { const i = L.findLastIndex(r => n >= r[0]); return { i, name: L[i][1], next: L[i + 1], from: L[i][0] }; };
 // job givers asleep: no new case, drill or shift (the server says the same: deskShut)

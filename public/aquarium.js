@@ -1,7 +1,7 @@
 'use strict';
 /* 🐠 the home tank in the phone: a living picture of it. Tap the water = food (the fish come), tap a fish = who it is + take it out, fish from the bag below go in with one tap.
    Food is only for looks (nothing is sent); the fish that really live in it = me.aq (server: aqAct). (part of game.js: the server puts this file back at its `//#part aquarium.js` line)
-   Look = the "🐠 Fish tank" block at the end of style.css */
+   Look = public/css/small_windows.css */
 const AQC = [0, 0, 1, 2, 3, 5, 7], AQT = { f: new Map(), food: [], bub: [], sel: -1, bg: new Map(), t: 0 }, AQ_DEMO = ['angelfish', 'goldfish', 'clownfish'];
 const aqAdd = id => AQC[G.items[id]?.rar || 1] || 0, aqImg = id => { const im = new Image(); im.src = lbFishSrc(id); return im; };
 const aqSrc = id => G.items[id]?.spr ? `<img src="${lbFishSrc(id)}" alt="" loading="lazy">` : `<i>${G.items[id]?.icon || '🐟'}</i>`;

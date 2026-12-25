@@ -6,7 +6,7 @@ let bbSentAt = 0;
 function bbSend(op, i) { const t = performance.now(); if (t - bbSentAt < 500) return; bbSentAt = t; send({ t: 'bb', op, i }); }   // no double taps
 FN.bbTake = m => bbSend('take', m.i); FN.bbSwap = m => bbSend('swap', m.i); FN.bbGive = m => bbSend('give', m.i); FN.bbBox = () => bbSend('box');
 function bbLeftTxt() { const ms = Math.max(0, (me.bbLeft || 0) - (Date.now() - (me._bbAt || Date.now()))), h = Math.floor(ms / 36e5), mi = Math.floor(ms % 36e5 / 6e4); return `${h} ชม. ${mi} นาที`; }
-// both boards of the square are one cork board in a wooden frame with papers pinned on it (look = the "📌 Two boards" block in style.css)
+// both boards of the square are one cork board in a wooden frame with papers pinned on it (look = public/css/bboard.css)
 const BD_FACE = { 'ครูแอน': 'teacher_f', 'ยายมี': 'grandma', 'เชฟโต้ง': 'chef_m', 'คุณนายร้านเค้ก': 'shop_f', 'เสี่ยหมู': 'elder_m' };
 const bdFace = c => { const f = BD_FACE[c.npc], k = !f && picOf(c.npc); return k ? `<img class="fkI" src="assets/folk/${k}_h.webp?v=${FK_V}" alt="" draggable="false">` : f ? dlgFace(f, null, 74) : `<em>${c.icon}</em>`; };
 const bdPage = (t, h, c = '') => `<h2>${t}</h2><div class="fk auto bd ${c}">${fkName(t)}<div class="bdW">${h}</div></div>`;

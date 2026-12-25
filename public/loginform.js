@@ -1,6 +1,6 @@
 'use strict';
 // 🔑 login + sign-up form, help form (part of game.js, split out of ads.js 22 Dec: the server puts it back in place, see server/static.js)
-// One box, two tabs: form[data-mode] says which rows show (style.css, "login + sign-up"). #loginErr always keeps one line of room:
+// One box, two tabs: form[data-mode] says which rows show (css/loginform.css). #loginErr always keeps one line of room:
 // the rule for the field being typed in, or what went wrong + one button that puts it right.
 let authMode = 'login';
 const lgForm = $('#loginForm');

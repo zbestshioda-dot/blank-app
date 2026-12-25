@@ -1,6 +1,6 @@
 'use strict';
 /* 📸 the photographer's camera window (what can be taken here, today; the week's best) and 📔 the town album: 16 prints glued on pages, a tap = the print large + how to get it.
-   Rules: server/photo.js, the shot itself: photogame.js. (part of game.js: `//#part albumview.js`) Look = the "📸 Camera + album" block at the end of style.css */
+   Rules: server/photo.js, the shot itself: photogame.js. (part of game.js: `//#part albumview.js`) Look = public/css/albumview.css */
 const AL_BG = { a_duck: 'p_lake', a_rabbit: 'p_farm', a_hamster: 'p_flower', a_cat: 'p_market' };
 const AL_HOW = { t_dawn: 'ถ่ายตอน 05:00–07:00 น. ที่จุดไหนก็ได้', t_dusk: 'ถ่ายตอน 17:00–19:00 น. ที่จุดไหนก็ได้', t_night: 'ถ่ายตอน 20:00–04:00 น. ที่จุดไหนก็ได้', t_rain: 'ถ่ายตอนฝนตก ที่จุดไหนก็ได้' }, AL_WHEN = { t_dawn: '05:00–07:00', t_dusk: '17:00–19:00', t_night: '20:00–04:00', t_rain: 'ตอนฝนตก' };
 const alImg = x => `<span class="alI" style="${phBgSt(AL_BG[x.id] || x.id)}">${AL_BG[x.id] ? `<u style="${phSjSt(x.subj)}"></u>` : ''}</span>`;

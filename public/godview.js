@@ -1,6 +1,6 @@
 'use strict';
 /* 👑 God mode (admins): the first page tells what waits for you, one box finds players and orders alike, a player has a page of their own.
-   A new order = one line in gvCmds (it is then found by the search, and by its key in a tab). (part of game.js: `//#part godview.js`; look = the "👑 God mode" block at the end of style.css; counts = server/godhome.js) */
+   A new order = one line in gvCmds (it is then found by the search, and by its key in a tab). (part of game.js: `//#part godview.js`; look = public/css/godview.css; counts = server/godhome.js) */
 let GVH = null;                                                    // the first page's numbers from the server
 const GV = { q: '', p: '', give: 'cash', at: 0, use: (() => { try { return JSON.parse(localStorage.lt_gv || '{}'); } catch { return {}; } })() };
 // key: icon, name, line under it, what a tap sends, on now?, o = { all: everybody in town sees it, sw: a switch, w: more words to find it by }

@@ -23,10 +23,13 @@ function pick(f, ae = '') {
 // 🧩 the page code is split into parts (public/ground.js, …) but must run inside game.js's one wrapper (it keeps its names
 // private): a line `//#part ground.js` in game.js is replaced by that file when game.js is served. read(name) gives the text.
 const PART = /^\/\/#part ([\w.-]+\.js)[ \t]*$/gm;
+// 🎨 the same for the look: style.css is a list of `/*#part css/shift.css*/` lines, the order counts
+const CSS = /^\/\*#part (css\/[\w-]+\.css)\*\/\n/gm;
 function parts(file, buf, read) {
+  if (/(^|[\\/])style\.css$/.test(file)) return Buffer.from(buf.toString('utf8').replace(CSS, (_, n) => read(n)));
   if (!/(^|[\\/])game\.js$/.test(file)) return buf;
   const s = buf.toString('utf8'); if (!s.includes('//#part ')) return buf;
   return Buffer.from(s.replace(PART, (_, n) => read(n).replace(/^'use strict';\n/, '')));
 }
-const partNames = src => [...src.matchAll(PART)].map(m => m[1]);
+const partNames = src => [...src.matchAll(PART), ...src.matchAll(CSS)].map(m => m[1]);
 module.exports = { entry, pick, keep, isText, parts, partNames, KEEP_MAX, BUDGET };

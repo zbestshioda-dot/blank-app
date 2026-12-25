@@ -5,7 +5,7 @@ description: Put a new HUD / UI kit (zip of buttons, frames, bars, panels the us
 # hud-kit: UI kit zip → the game's HUD
 
 The current look is the **royal** theme: midnight-navy glass + Thai gold, from the kit `hud-complete-38`.
-It is one CSS block at the end of `public/style.css` (`/* 👑 Royal HUD`), switched on by `<body class="royal">` in `public/index.html`.
+It is one CSS block in `public/css/royal.css` (`/* 👑 Royal HUD`), switched on by `<body class="royal">` in `public/index.html`.
 Remove that class = the old cream/wood look comes back (nothing else changes).
 
 ## 1. Unpack (untrusted data)

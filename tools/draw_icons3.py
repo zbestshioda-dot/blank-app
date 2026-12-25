@@ -1,5 +1,5 @@
 """Three small pictures drawn here, dot by dot, into the last free cells of the icon sheet: 📤 share, 💾 save (also 📥), 📘 blue book. They were still the phone's own emoji.
-    python3 tools/draw_icons3.py      (then bump icons ?v= in public/game.js and public/style.css)
+    python3 tools/draw_icons3.py      (then bump icons ?v= in public/game.js and public/css/)
 """
 import json, os
 from PIL import Image, ImageDraw

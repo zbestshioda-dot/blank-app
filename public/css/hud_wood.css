@@ -1,0 +1,355 @@
+/* 🪵 Wood HUD (11 Dec, user sheet in the login's style: honey wood, vines, cream paper; pieces: tools/hud_wood.py → assets/hudw).
+   Frames go around what was there; insides keep their own colours. Off = remove body.hw */
+.hw{--hw-ink:#4e3014;--hw-cream:#fff6e0}
+/* boxes: the vine plank frame (border only) */
+html body.hw #hud #card.v2 .sInfo,html body.hw #hud #card.v2 #qBox,html body.hw #hud #card.v2 #msLine,html body.hw #hud #card.v2 #qline{
+  border:11px solid transparent!important;background-clip:padding-box!important;border-radius:2px!important;box-shadow:none!important;filter:drop-shadow(0 3px 2px rgba(22,11,2,.45))}
+/* stat bars: empty wood trough, the fill sits in its channel */
+html body.hw #hud #card.v2 .sInfo .bar s{padding:4px 6px!important;box-sizing:border-box;border-radius:0!important;
+  background:none!important;border:0 solid transparent!important;border-image:url(assets/hudw/bar.webp?v=d1) 14 16 fill / 4px 5px round!important;overflow:visible!important}
+html body.hw #hud #card.v2 .sInfo .bar u{height:100%!important;border-radius:3px!important}
+/* portrait: wooden ring over the face, the name sits on its plank */
+html body.hw #hud #card.v2 .pfp::after{content:'';position:absolute;pointer-events:none;z-index:4;filter:drop-shadow(0 2px 2px rgba(22,11,2,.45))}
+html body.hw #hud #card.v2 #mePortrait{border:0!important;box-shadow:none!important}
+html body.hw #hud #card.v2 .pfp #meName{box-shadow:none!important;z-index:5}
+/* clock on the paper plaque */
+/* minimap: square vine frame laid outside the map (outset, nothing moves) */
+html body.hw #hud #miniWrap{border:6px solid transparent!important;border-image:url(assets/hudw/square.webp?v=d1) 44 / 14px / 9px round!important;border-radius:0!important;box-shadow:none!important;background-clip:padding-box!important}
+/* round buttons: plain wooden disc, the icon stays on top */
+html body.hw #hud #thumbs .round,html body.hw #hud #topBar .tile,html body.hw #hud #mailFab,html body.hw #eyeBtn,html body.hw #hud #hamBtn{background:url(assets/hudw/disc.webp?v=d1) center/contain no-repeat!important;border:0!important;box-shadow:none!important;border-radius:50%!important;filter:drop-shadow(0 3px 2px rgba(22,11,2,.4))}
+html body.hw #hud #thumbs .round small,html body.hw #hud #topBar .tile i{color:var(--hw-cream)!important;text-shadow:0 1px 0 #2a1606,0 0 3px #2a1606,0 0 1px #2a1606!important}
+html body.hw #hud #actBtn#actBtn{background:url(assets/hudw/big.webp?v=d1) center/contain no-repeat!important;border:0!important;box-shadow:none!important;border-radius:50%!important;filter:drop-shadow(0 4px 3px rgba(22,11,2,.45))}
+html body.hw #hud #actBtn#actBtn small{color:var(--hw-cream)!important;text-shadow:0 1px 0 #2a1606,0 0 3px #2a1606!important}
+html body.hw #hud #actBtn#actBtn.run{filter:drop-shadow(0 0 8px #ffd46a) brightness(1.08)}
+/* joystick: soft wood-tone ring + the wooden knob */
+html body.hw #hud #stick{background:radial-gradient(rgba(78,48,20,.12),rgba(78,48,20,.3))!important;border:4px solid rgba(160,104,52,.8)!important;box-shadow:0 0 0 2px rgba(78,48,20,.55),inset 0 0 0 2px rgba(78,48,20,.45)!important}
+html body.hw #hud #stick i{background:url(assets/hudw/knob.webp?v=d1) center/contain no-repeat!important;border:0!important;box-shadow:0 3px 3px rgba(22,11,2,.35)!important}
+/* 🪵 Wood panels (tools/panel_wood.py → hudw/frame.webp: corners as drawn, beams/posts repeated, never stretched).
+   border-image, not ::before, because the sheet scrolls: the frame stays put while the list moves */
+html body.hw :not(.soc)>.sheet{border:4px solid transparent!important;border-image:url(assets/hudw/frame.webp?v=d1) 117 140 117 139 / 58px 70px 58px 70px / 14px round!important;
+  border-radius:0!important;box-shadow:none!important;padding-inline:14px!important;padding-top:12px!important;background-clip:padding-box!important;filter:drop-shadow(0 4px 3px rgba(22,11,2,.5))!important}
+html body.hw :not(.soc)>.sheet h2,html body.hw #dlg .dlgName{border:0 solid transparent!important;border-width:0 18px!important;border-image:url(assets/hudw/title.webp?v=d1) 0 40 fill / 0 18px round!important;background:none!important;box-shadow:none!important;
+  color:var(--hw-cream)!important;-webkit-text-stroke:0!important;text-shadow:0 2px 0 #3a200a,0 0 3px #3a200a!important}
+html body.hw :not(.soc)>.sheet h2 small,html body.hw :not(.soc)>.sheet h2 .bagCnt{background:#fff3d6!important;color:var(--hw-ink)!important}
+html body.hw :not(.soc)>.sheet>button.x,html body.hw button.x:not(#panelX){background:url(assets/hudw/x.webp?v=d1) center/contain no-repeat!important;border:0!important;box-shadow:none!important;color:transparent!important;font-size:0!important;filter:drop-shadow(0 2px 2px rgba(22,11,2,.4))}
+html body.hw :not(.soc)>.sheet>button.x::before,html body.hw button.x:not(#panelX)::before,html body.hw :not(.soc)>.sheet>button.x::after,html body.hw button.x:not(#panelX)::after{opacity:0}
+html body.hw :not(.soc)>.sheet .bagCats .bcat{border:0 solid transparent!important;border-width:0 12px!important;padding-inline:2px!important;border-image:url(assets/hudw/tab_off.webp?v=d1) 0 28 fill / 0 12px round!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:var(--hw-cream)!important;text-shadow:0 1px 0 #2a1606,0 0 2px #2a1606!important}
+html body.hw :not(.soc)>.sheet .bagCats .bcat.on{border-image-source:url(assets/hudw/tab_on.webp?v=d1)!important;color:var(--hw-ink)!important;text-shadow:0 1px 0 rgba(255,240,200,.7)!important}
+html body.hw :not(.soc)>.sheet .bagSlots .bslot{background:none!important;border:0 solid transparent!important;border-image:url(assets/hudw/slot.webp?v=d1) 24 fill / 8px round!important;border-radius:4px!important;box-shadow:none!important}
+html body.hw :not(.soc)>.sheet .bagSlots .bslot.on{border-image-source:url(assets/hudw/slot_on.webp?v=d1)!important}
+/* 🪵 wood controls inside panels (tools/btn_wood.py): text fields, the main button, sort chips, check boxes, the hamburger menu */
+html body.hw :not(.soc)>.sheet input[type=search],html body.hw :not(.soc)>.sheet input[type=text],html body.hw :not(.soc)>.sheet input:not([type]),html body.hw :not(.soc)>.sheet input[type=number],html body.hw :not(.soc)>.sheet textarea{
+  border:0 solid transparent!important;border-width:12px 16px!important;border-image:url(assets/hudw/field.webp?v=d1) 26 34 26 34 fill / 12px 16px round!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:var(--hw-ink)!important;padding:4px 6px!important}
+html body.hw :not(.soc)>.sheet button.primary,html body.hw :not(.soc)>.sheet .primary:is(button,a){border:0 solid transparent!important;border-width:0 14px!important;border-image:url(assets/hudw/b_red.webp?v=d1) 0 30 fill / 0 14px round!important;background:none!important;box-shadow:none!important;border-radius:0!important;filter:drop-shadow(0 2px 2px rgba(22,11,2,.35))}
+html body.hw :not(.soc)>.sheet button.primary:active{filter:brightness(.9)}
+html body.hw :not(.soc)>.sheet .bagBar button{border:0 solid transparent!important;border-width:0 12px!important;border-image:url(assets/hudw/tab_off.webp?v=d1) 0 28 fill / 0 12px round!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:var(--hw-cream)!important;text-shadow:0 1px 0 #2a1606,0 0 2px #2a1606!important;filter:none}
+html body.hw :not(.soc)>.sheet .bagBar button.primary{border-image-source:url(assets/hudw/tab_on.webp?v=d1)!important;color:var(--hw-ink)!important;text-shadow:0 1px 0 rgba(255,240,200,.7)!important}
+html body.hw :not(.soc)>.sheet .bagSlots{background:rgba(120,78,36,.12)!important;border:2px solid #b07a42!important;border-radius:8px!important;box-shadow:inset 0 2px 4px rgba(78,48,20,.25)!important}
+html body.hw :not(.soc)>.sheet .bagDet{border-color:#b07a42!important;box-shadow:none!important}
+html body.hw :not(.soc)>.sheet input[type=checkbox]{-webkit-appearance:none;appearance:none;width:22px!important;height:22px!important;margin:0 4px 0 0;border:0!important;background:url(assets/hudw/cb.webp?v=d1) center/contain no-repeat!important;vertical-align:middle;cursor:pointer}
+html body.hw :not(.soc)>.sheet input[type=checkbox]:checked{background-image:url(assets/hudw/cb_on.webp?v=d1)!important}
+/* hamburger menu: wood frame, square wooden tiles */
+html body.hw #hamMenu{border:4px solid transparent!important;border-image:url(assets/hudw/frame.webp?v=d1) 117 140 117 139 / 58px 70px 58px 70px / 14px round!important;background:#fbf0d6!important;background-clip:padding-box!important;border-radius:0!important;padding:14px!important;box-shadow:none!important;filter:drop-shadow(0 4px 3px rgba(22,11,2,.5))}
+html body.hw #hamMenu button{border:0 solid transparent!important;border-width:7px!important;padding:2px!important;border-image:url(assets/hudw/sq.webp?v=d1) 26 fill / 10px / 3px round!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:var(--hw-cream)!important;text-shadow:0 1px 0 #2a1606,0 0 3px #2a1606!important}
+html body.hw #hamMenu button:active{border-image-source:url(assets/hudw/sq_down.webp?v=d1)!important}
+/* quest box inside lines: brown ink, not black */
+html body.hw #hud #card.v2 #qBox *{border-color:#9a6634!important}
+html body.hw #hamMenu button *{color:var(--hw-cream)!important}
+/* 📜 11 Dec (user): inside every wood frame = the kit's own paper (no home-made fills); text = login fonts,
+   carved into the wood on planks/discs (dark letters, light edge below, shade above), ink on paper */
+.hw{--hw-head:'Kodchasan','Kodchasan',sans-serif;--hw-body:'Kodchasan','Kodchasan',sans-serif;
+  --hw-carve:rgba(52,30,10,.88);--hw-carve-sh:0 1px 0 rgba(255,226,170,.5),0 -1px 0 rgba(20,10,2,.45)}
+/* HUD boxes: the board's paper fills the frame */
+html body.hw #hud #card.v2 .sInfo,html body.hw #hud #card.v2 #qBox,html body.hw #hud #card.v2 #msLine,html body.hw #hud #card.v2 #qline{background:none!important;backdrop-filter:none!important}
+html body.hw #hud #card.v2 #qBox *,html body.hw #hud #card.v2 #msLine *,html body.hw #hud #card.v2 #qline *{background-color:transparent!important;background-image:none!important;box-shadow:none!important}
+html body.hw #hud #card.v2 .sInfo,html body.hw #hud #card.v2 .sInfo *,html body.hw #hud #card.v2 #qBox,html body.hw #hud #card.v2 #qBox *,html body.hw #hud #card.v2 #msLine,html body.hw #hud #card.v2 #msLine *,html body.hw #hud #card.v2 #qline,html body.hw #hud #card.v2 #qline *{
+  font-family:var(--hw-body)!important;color:var(--hw-ink)!important;-webkit-text-stroke:0!important;text-shadow:none!important}
+html body.hw #hud #card.v2 .sInfo .money,html body.hw #hud #card.v2 .qHead,html body.hw #hud #card.v2 #qBox b,html body.hw #hud #card.v2 #msLine b{font-family:var(--hw-head)!important;font-weight:700}
+/* panels + menu: the kit's paper sheet inside the wood frame */
+html body.hw :not(.soc)>.sheet,html body.hw #hamMenu{background:url(assets/hudw/paper.webp?v=d1) center/cover,#f3e4c3!important;background-clip:padding-box!important}
+html body.hw :not(.soc)>.sheet,html body.hw :not(.soc)>.sheet :is(p,label,small,span,div,li,td,th){font-family:var(--hw-body)}
+/* carved letters on every wooden piece */
+html body.hw :not(.soc)>.sheet h2,html body.hw #dlg .dlgName,html body.hw :not(.soc)>.sheet .bagCats .bcat,html body.hw :not(.soc)>.sheet .bagBar button,html body.hw #hamMenu button,html body.hw #hamMenu button *,
+html body.hw #hud #thumbs .round small,html body.hw #hud #topBar .tile i,html body.hw #hud #actBtn#actBtn small,html body.hw #hud #card.v2 .pfp #meName{
+  font-family:var(--hw-head)!important;font-weight:700!important;color:var(--hw-carve)!important;-webkit-text-stroke:0!important;text-shadow:var(--hw-carve-sh)!important}
+html body.hw :not(.soc)>.sheet .bagCats .bcat.on,html body.hw :not(.soc)>.sheet .bagBar button.primary{color:rgba(70,40,10,.92)!important;text-shadow:0 1px 0 rgba(255,244,205,.7),0 -1px 0 rgba(90,55,10,.4)!important}
+html body.hw :not(.soc)>.sheet button.primary,html body.hw :not(.soc)>.sheet .primary:is(button,a){font-family:var(--hw-head)!important;font-weight:700!important;color:rgba(80,18,6,.9)!important;text-shadow:0 1px 0 rgba(255,190,150,.55),0 -1px 0 rgba(40,6,0,.5)!important}
+html body.hw :not(.soc)>.sheet h2 small,html body.hw :not(.soc)>.sheet h2 .bagCnt{font-family:var(--hw-body)!important;text-shadow:none!important}
+html body.hw #hamMenu button,html body.hw #hamMenu button *{font-size:11.5px!important;white-space:normal!important;text-overflow:clip!important;line-height:1.15!important;text-align:center}
+html body.hw #hud #card.v2 .sInfo #meGems,html body.hw #hud #card.v2 .sInfo #meGems *{color:#5b2ea6!important;font-weight:700}
+html body.hw :not(.soc)>.sheet .bagDet{background:transparent!important}
+/* 11 Dec: narrower status card; job EXP as a wood trough under the stats; clock plaque as wide as the minimap, right under it */
+html body.hw #hud #card.v2 #jx{margin:3px 0 0!important}
+html body.hw #hud #card.v2 #jx label{font-family:var(--hw-head)!important;font-weight:700;font-size:10px!important;color:var(--hw-ink)!important}
+html body.hw #hud #card.v2 #jx s{height:12px!important;padding:3px 5px!important;box-sizing:border-box;border-radius:0!important;margin-top:1px;background:none!important;border:0 solid transparent!important;border-image:url(assets/hudw/bar.webp?v=d1) 14 16 fill / 4px 5px round!important;overflow:visible!important}
+html body.hw #hud #card.v2 #jx u{border-radius:2px!important;background:linear-gradient(#ffe48a,#e6a93a)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.5)!important}
+html body.hw #hud #mClock#mClock{align-self:center;width:auto!important;min-width:0!important;max-width:none!important;box-sizing:border-box;margin:-5px 0 0!important;min-height:0;display:flex!important;flex-direction:column;align-items:center;justify-content:center}   /* old clock frame (user 11 Dec), just as wide as the minimap */
+html body.hw #hud #mClock #cTime{font-size:19px!important;line-height:1!important}
+html body.hw #hud #mClock #cDate{font-size:11px!important;line-height:1.2!important}
+html body.hw #hud #mClock #cTime{order:-1}
+@media (orientation:portrait){html body.hw #hud #topBar{margin-top:16px!important}}   /* the bigger clock pushes the online line down; the menu button steps down with it */
+/* HUD frames: beams at their drawn thickness (not squeezed into thin grooves), laid outside the box; no outlines/inner lines on the paper */
+html body.hw #hud #card.v2 .sInfo,html body.hw #hud #card.v2 #qBox,html body.hw #hud #card.v2 #msLine,html body.hw #hud #card.v2 #qline{
+  border-width:9px!important;outline:0!important}
+html body.hw #hud #card.v2 #qBox *,html body.hw #hud #card.v2 #qline *,html body.hw #hud #card.v2 #msLine *{border-color:transparent!important;outline:0!important}
+html body.hw #hud #card.v2 #qline::before{display:none!important}
+/* HUD boards never stretch (11 Dec): vine-free board tiles its beams (round), the corner vines ride on top at the art's own size */
+html body.hw #hud #card.v2 .sInfo,html body.hw #hud #card.v2 #qBox,html body.hw #hud #card.v2 #msLine,html body.hw #hud #card.v2 #qline{
+  border-image:url(assets/hudw/board2.webp?v=d1) 50 fill / 19px / 9px round!important;position:relative}
+html body.hw #hud #card.v2 :is(.sInfo,#qBox,#msLine,#qline)::before,html body.hw #hud #card.v2 :is(.sInfo,#qBox,#msLine,#qline)::after{
+  content:''!important;display:block!important;position:absolute!important;pointer-events:none;z-index:2;background:center/100% 100% no-repeat!important;border:0!important;margin:0!important}
+html body.hw #hud #card.v2 :is(.sInfo,#qBox,#msLine,#qline)::before{left:-17.6px;top:-17.2px;width:62px!important;height:49px!important;background-image:url(assets/hudw/vine_tl.webp?v=d1)!important}
+html body.hw #hud #card.v2 :is(.sInfo,#qBox,#msLine,#qline)::after{right:-17.6px;bottom:-17.6px;width:54px!important;height:49.4px!important;background-image:url(assets/hudw/vine_br.webp?v=d1)!important}
+/* clock on the same dark glass as the online pill (user 11 Dec) */
+html body.hw #hud #mClock#mClock{background:rgba(20,16,12,.7)!important;border:0!important;box-shadow:none!important;filter:none!important}
+html body.hw #hud #mClock#mClock *{color:#fff!important;-webkit-text-stroke:0!important;text-shadow:0 1px 2px rgba(0,0,0,.5)!important;font-family:var(--hw-head)!important}
+/* 🖼️ drawn icons from the 11 Dec sheet: emoji with a picture become <img class=emi> (noemoji.js); smooth art, not pixel art */
+img.emi{display:inline-block;height:1.15em;width:auto;max-width:1.6em;vertical-align:-.22em;object-fit:contain;margin:0 .08em;pointer-events:none;-webkit-user-drag:none}
+#hamBtn b.q img.emi{height:26px;max-width:28px;vertical-align:middle}
+#thumbs>button>span:first-child,#phoneBtn img,#card.v2 .bar label::before,#createBox .lfHead img{image-rendering:auto!important}
+.money::before{background-image:url(assets/hud/coin.webp?v=d1)!important}
+#meGems::before{content:''!important;display:inline-block;width:1.05em;height:1.05em;margin-right:3px;vertical-align:-.15em;background:url(assets/hud/gem.webp?v=d1) center/contain no-repeat}
+/* bigger portrait ring + name plank (user 11 Dec) */
+html body.hw #hud #card.v2{width:min(274px,calc(100vw - 142px - env(safe-area-inset-right)))!important}
+html body.hw #hud #card.v2 .pfp{width:84px!important;height:84px!important;margin-bottom:16px}
+html body.hw #hud #card.v2 #mePortrait{inset:7px!important;width:70px!important;height:70px!important}
+html body.hw #hud #card.v2 .pfp #meName{font-size:14.5px!important;max-width:108px}
+#hamMenu img.emi{height:30px;max-width:34px;display:block;margin:0 auto 3px;vertical-align:0}
+/* clock: green numbers + round ends, like the online pill (user 11 Dec) */
+html body.hw #hud #mClock#mClock{border-radius:999px!important;padding:4px 18px 5px!important}
+html body.hw #hud #mClock#mClock #cTime{color:#fff!important}
+html body.hw #hud #mClock#mClock #cDate{color:#c9eeb0!important}
+/* ===== 11 Dec review fixes ===== */
+/* (4) the three quest strips are ONE board: quest box on top, chapter + quest line as rows under it */
+html body.hw #hud #card.v2 #qBox,html body.hw #hud #card.v2 #msLine,html body.hw #hud #card.v2 #qline{align-self:stretch!important;width:100%!important;max-width:none!important;box-sizing:border-box;margin-left:0!important;margin-right:0!important}
+/* (5) quest head on one line */
+html body.hw #hud #card.v2 #qBox .qHead{flex-wrap:nowrap!important;white-space:nowrap;gap:6px}
+html body.hw #hud #card.v2 #qBox .qHead>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1 1 auto}
+html body.hw #hud #card.v2 #qBox #qCount{white-space:nowrap;flex:none;font-size:12px}
+/* (6) status numbers readable, job EXP shows its numbers */
+html body.hw #hud #card.v2 #jx label{display:flex!important;justify-content:space-between;gap:6px}
+html body.hw #hud #card.v2 #jx #jxL{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+html body.hw #hud #card.v2 #jx em{display:inline!important;flex:none;font:700 10px/1.1 var(--hw-head)!important;color:var(--hw-ink)!important;font-variant-numeric:tabular-nums}
+/* (8) date as green as the time, a touch softer */
+html body.hw #hud #mClock#mClock #cDate,html body.hw #hud #mClock#mClock #cDate *{color:#9be15d!important;opacity:.82}
+/* (1)(2) landscape phones: a tighter quest board so the chat never covers it; the menu button clears the news ticker */
+@media (orientation:landscape) and (max-height:520px){
+  html body.hw #hud #card.v2 #qList{font-size:11.5px!important;line-height:1.25!important}
+  html body.hw #hud #card.v2 #qBox .qHead{font-size:12px}
+  html body.hw #hud #card.v2 #msLine small,html body.hw #hud #card.v2 #msLine em,html body.hw #hud #card.v2 #msLine span>span:last-child{display:none!important}
+  html body.hw #hud #card.v2 #msLine,html body.hw #hud #card.v2 #qline{padding-top:2px!important;padding-bottom:2px!important;min-height:0!important}
+  html body.hw #hud #topBar{margin-top:26px!important}
+  html body.hw #hud #card.v2 #qList .qRow,html body.hw #hud #card.v2 #qList .qRow *{white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis}
+  html body.hw #hud #card.v2 #qBox{padding-top:2px!important}
+  html body.hw #feed>#chatBox#chatBox{translate:0 0!important}
+  html body.hw #hud #feed{translate:0 14px}
+}
+/* (3) bag: every category visible (wraps instead of scrolling off), the sort label stays inside, a real empty state */
+html body.hw :not(.soc)>.sheet .bagCats{flex-wrap:wrap!important;overflow:visible!important;gap:5px!important;justify-content:flex-start}
+html body.hw :not(.soc)>.sheet .bagCats .bcat{flex:0 0 auto!important}
+html body.hw :not(.soc)>.sheet .bagBar{flex-wrap:wrap;align-items:center;gap:5px;padding-left:2px}
+html body.hw :not(.soc)>.sheet .bagBar>span{flex:none;margin:0 2px 0 0!important;font-family:var(--hw-head);font-weight:700;color:var(--hw-ink)}
+.bagSlots.bsEmpty{display:block!important}
+.bagEmpty{grid-column:1/-1;text-align:center;padding:22px 10px;font:700 15px/1.4 var(--hw-head,inherit);color:rgba(52,30,10,.85)}
+.bagEmpty .emi{height:34px!important;max-width:40px;display:block;margin:0 auto 6px}
+.bagEmpty small{display:block;font-weight:400;font-size:12px;opacity:.75;margin-top:4px}
+.bagG.bgEmpty .bagDet{display:none!important}
+/* (7) round buttons: icon above, label below, no overlap; ride gets the car picture */
+html body.hw #hud #thumbs .round>span:first-child{width:22px!important;height:22px!important;margin:0 auto 2px!important}
+html body.hw #hud #thumbs .round small{font-size:9.5px!important;line-height:1!important;position:relative;z-index:1}
+html body.hw #hud #thumbs #rideBtn>span:first-child{font-size:0!important;display:block;background:url(assets/hud/taxi.webp?v=d1) center/contain no-repeat!important}
+/* ===== 11 Dec: Player Profile sheet pieces (tools/prof_wood.py → hudw/p_*) replace every remaining system-looking box/button in windows ===== */
+html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick){--pw-txt:#fff3d6;--pw-sh:0 1px 0 #3a200a,0 0 2px #3a200a}
+/* tabs: wood plank, the active one gold */
+html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) .tabs button{border:0 solid transparent!important;border-width:10px 13px!important;border-image:url(assets/hudw/p_tab.webp?v=d1) 40 50 fill / 10px 13px round!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:var(--pw-txt)!important;text-shadow:var(--pw-sh)!important;padding:0 4px!important;min-height:0!important;line-height:1.5!important}
+html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) .tabs button.primary{border-image-source:url(assets/hudw/p_tab_on.webp?v=d1)!important;color:#4e3014!important;text-shadow:0 1px 0 rgba(255,240,190,.7)!important}
+/* plain buttons + pills: small wood plank; green = good; red = warn; gold pill = pick/show */
+html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) button:not(.x):not(.reqX):not(.dlgX):not(.dlgTts):not(.dlgNext):not(#mapOut):not(#mapIn):not(#mapLegend button):not(.primary):not(.good):not(.warn):not(.tgl):not(.bcat):not(.bslot):not([class*=sq]):not(.msFold):not(.phApp):not(.phBar):not(.tabs *):not(.bagBar *),
+html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) button.spill{border:0 solid transparent!important;border-width:9px 11px!important;border-image:url(assets/hudw/p_sub_w.webp?v=d1) 40 45 fill / 9px 11px round!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:var(--pw-txt)!important;text-shadow:var(--pw-sh)!important;padding:0 6px!important;min-height:var(--touch-button-min,0px)!important}
+html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) button.good{border:0 solid transparent!important;border-width:9px 13px!important;border-image:url(assets/hudw/p_green.webp?v=d1) 45 60 fill / 9px 13px round!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:var(--pw-txt)!important;text-shadow:0 1px 0 #213a12,0 0 2px #213a12!important;padding:0 6px!important}
+html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) button.warn{border:0 solid transparent!important;border-width:9px!important;border-image:url(assets/hudw/p_sq_red.webp?v=d1) 32 fill / 9px round!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:var(--pw-txt)!important;text-shadow:0 1px 0 #5a1a0a,0 0 2px #5a1a0a!important;padding:0 6px!important}
+html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) button.spill[style*="ffb347"],html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) .secT button.spill,html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) .secT+* button.spill:first-child{border-image-source:url(assets/hudw/p_pill.webp?v=d1)!important;border-image-slice:50 55 fill!important;color:#4e3014!important;text-shadow:0 1px 0 rgba(255,246,220,.8)!important}
+/* on/off switches */
+html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) button.tgl{border:0 solid transparent!important;border-width:8px 12px!important;border-image:url(assets/hudw/p_tab_dk.webp?v=d1) 40 50 fill / 8px 12px round!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:#e8dcc4!important;text-shadow:var(--pw-sh)!important;padding:0 4px!important}
+html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) button.tgl.on{border-image-source:url(assets/hudw/p_sub_g.webp?v=d1)!important;border-image-slice:40 45 fill!important;color:var(--pw-txt)!important}
+html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) button.tgl::before,html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) button.tgl::after{display:none!important}
+/* cards / rows / lists: cream board with a wood rim */
+html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) .item,html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) .scard,html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) .list,html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) .jobbox,html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) .box{border:0 solid transparent!important;border-width:9px!important;border-image:url(assets/hudw/p_sq.webp?v=d1) 50 fill / 12px round!important;background:none!important;box-shadow:none!important;border-radius:0!important}
+html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) .scard .item{border-image-source:none!important;border-width:0 0 1px!important;border-style:dashed!important;border-color:rgba(78,48,20,.3)!important}
+html body.hw #panel:not(.soc) .sheet .list.hasItem,html body.hw :is(#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) .list:has(>.item){border-image-source:none!important;border-width:0!important}
+html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) .setRow{border:0 solid transparent!important;border-width:9px!important;border-image:url(assets/hudw/p_sq.webp?v=d1) 50 fill / 12px round!important;background:none!important;box-shadow:none!important;border-radius:0!important}
+html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) .showBox{background-clip:padding-box!important}
+html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) img.ph{box-shadow:none!important;outline:0!important}
+html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) input[type=range]{-webkit-appearance:none;appearance:none;height:14px;background:none!important;border:0 solid transparent!important;border-image:url(assets/hudw/bar.webp?v=d1) 14 16 fill / 5px 6px round!important}
+html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border:0;border-radius:50%;background:url(assets/hudw/knob.webp?v=d1) center/contain no-repeat}
+html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;background:url(assets/hudw/knob.webp?v=d1) center/contain no-repeat}
+/* the character showcase in a vine frame; the portrait in the round wood ring */
+html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) .showBox{border:0 solid transparent!important;border-width:16px 18px!important;border-image:url(assets/hudw/p_show.webp?v=d1) 70 90 / 16px 18px / 4px round!important;box-shadow:none!important;border-radius:0!important}
+html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) img.ph{border:0!important;box-sizing:border-box;padding:9%!important;background:url(assets/hudw/p_ring.webp?v=d1) center/contain no-repeat,radial-gradient(#f6e7c8 60%,transparent 61%)!important;border-radius:0!important;object-fit:cover;clip-path:none!important}
+/* progress bars in windows: the wood trough */
+html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) .qbar{border-radius:0!important;background:none!important;border:0 solid transparent!important;border-image:url(assets/hudw/bar.webp?v=d1) 14 16 fill / 4px 5px round!important;padding:2px 4px;box-sizing:border-box;height:12px!important}
+html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) .qbar>i{border-radius:2px!important;background:linear-gradient(#ffe48a,#e6a93a)!important}
+/* plain fields (pin, numbers) + range */
+html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) input[type=password],html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) input[type=tel]{border:0 solid transparent!important;border-width:12px 16px!important;border-image:url(assets/hudw/field.webp?v=d1) 26 34 26 34 fill / 12px 16px round!important;background:none!important;border-radius:0!important;box-shadow:none!important;padding:0 2px!important}
+html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) input[type=range]{accent-color:#7a9a3a}
+/* section heads sit on the vine branch */
+html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) .secT{border-bottom:0!important;background:none!important;position:relative;padding-bottom:14px!important}
+html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick) .secT::after{content:'';position:absolute;left:0;right:0;bottom:0;height:12px;border:0 solid transparent;border-width:0 26px;border-image:url(assets/hudw/p_divider.webp?v=d1) 0 90 fill / 0 26px round;pointer-events:none}
+/* ===== 12 Dec: the same wood world outside the windows: pop-ups, toasts, dialogue, map, tutorial, daily, trade, mini-games ===== */
+/* big boxes that still wore the old parchment (.box/.paper/.tutCard/.mapBox/.req/#downView): the window frame + paper */
+html body.hw :is(.mapBox,.tutCard,.req,#downView,#tradeWin>div,#dailyWrap>div,#mg>#mgBody,.paper):not(#createBox){border:4px solid transparent!important;border-image:url(assets/hudw/frame.webp?v=d1) 117 140 117 139 / 58px 70px 58px 70px / 14px round!important;border-radius:0!important;box-shadow:none!important;background:url(assets/hudw/paper.webp?v=d1) center/cover,#f3e4c3!important;background-clip:padding-box!important;filter:drop-shadow(0 4px 3px rgba(22,11,2,.5))!important;color:#3b2410}
+html body.hw .req{padding:10px 14px!important}
+/* pop-up close + dialogue close: the round wood X */
+html body.hw :is(.reqX,#dlg .dlgX){background:url(assets/hudw/p_x.webp?v=d1) center/contain no-repeat!important;border:0!important;box-shadow:none!important;color:transparent!important;font-size:0!important;width:30px!important;height:30px!important;border-radius:50%!important;filter:drop-shadow(0 2px 1px rgba(22,11,2,.4))}
+/* toasts: a cream plaque with a wood rim */
+html body.hw #notices .notice{border:0 solid transparent!important;border-width:10px 14px!important;border-image:url(assets/hudw/p_pill.webp?v=d1) 50 55 fill / 10px 14px round!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:#3b2410!important;filter:drop-shadow(0 3px 2px rgba(22,11,2,.4));padding:0 4px!important;font-family:var(--hw-body)!important;font-weight:700}
+html body.hw #notices .notice.bad{color:#8a2a12!important}
+/* dialogue: the scroll board with posts; choices are planks */
+html body.hw #dlg{border:0 solid transparent!important;border-width:14px 22px!important;border-image:url(assets/hudw/p_wealth.webp?v=d1) 62 95 fill / 16px 24px round!important;background:none!important;box-shadow:none!important;border-radius:0!important;filter:drop-shadow(0 4px 3px rgba(22,11,2,.45))}
+html body.hw #dlg .dlgBody{background:none!important;border:0!important;box-shadow:none!important}
+html body.hw #dlg .dlgText{color:#3b2410!important;font-family:var(--hw-body)!important}
+html body.hw #dlg .dlgNext{color:#6b4520!important}
+/* map: square wood buttons, a wood rim on the map, legend rows on cream boards */
+html body.hw #mapView :is(#mapOut,#mapIn){border:0 solid transparent!important;border-width:8px!important;border-image:url(assets/hudw/p_sq.webp?v=d1) 50 fill / 8px round!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:#3b2410!important}
+html body.hw #mapView #mapScroll{border:0 solid transparent!important;border-width:8px!important;border-image:url(assets/hudw/square.webp?v=d1) 44 / 14px / 6px round!important;border-radius:0!important;box-shadow:none!important}
+html body.hw #mapView #mapLegend button{border:0 solid transparent!important;border-width:8px!important;border-image:url(assets/hudw/p_sq.webp?v=d1) 50 fill / 10px round!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:#3b2410!important;text-shadow:none!important}
+html body.hw #mapView #mapLegend button.hl{border-image-source:url(assets/hudw/p_sq_gold.webp?v=d1)!important;border-image-slice:40 fill!important}
+html body.hw #mapView input{border:0 solid transparent!important;border-width:12px 16px!important;border-image:url(assets/hudw/field.webp?v=d1) 26 34 26 34 fill / 12px 16px round!important;background:none!important;border-radius:0!important;box-shadow:none!important}
+
+/* map zoom: the ➖➕ glyphs are emoji (hidden), so draw plain − + on the wood squares */
+html body.hw #mapView #mapOut::before{content:'−'}html body.hw #mapView #mapIn::before{content:'+'}
+html body.hw #mapView :is(#mapOut,#mapIn)::before{font:800 18px/1 var(--hw-head);color:#3b2410}
+/* HUD portrait (12 Dec): the round flower ring and the wood name plate as two separate pieces (p_ring_h + p_name) */
+html body.hw #hud #card.v2 .pfp::after{left:-8.6px!important;top:-3.8px!important;width:98.6px!important;height:91.4px!important;aspect-ratio:auto!important;transform:none!important;background:url(assets/hudw/p_ring_h.webp?v=d1) 0 0/100% 100% no-repeat!important}
+html body.hw #hud #card.v2 .pfp #meName{border:0 solid transparent!important;border-width:8px 9px!important;border-image:url(assets/hudw/p_name.webp?v=d1) 48 fill / 8px 9px round!important;background:none!important;padding:0 4px!important;line-height:1.25!important;color:#3b2410!important;text-shadow:0 1px 0 rgba(255,246,220,.7)!important;bottom:-22px!important;filter:drop-shadow(0 2px 1px rgba(22,11,2,.4));white-space:nowrap}
+/* 12 Dec detail pass: virtue tag = a small plank in its colour (wood 0, green good, gold saint, red bad); HUD glyph arrows in ink */
+html body.hw #hud #meVirtue#meVirtue{background:none!important;border:0 solid transparent!important;border-width:5px 7px!important;border-image:url(assets/hudw/p_sub_w.webp?v=d1) 40 45 fill / 5px 7px round!important;border-radius:0!important;padding:0 2px!important;line-height:1.2!important;font:700 10.5px/1.2 var(--hw-head)!important;color:#fff3d6!important;text-shadow:0 1px 0 #3a200a!important;top:-9px!important;right:-6px!important;filter:drop-shadow(0 1px 1px rgba(22,11,2,.45))}
+html body.hw #hud #meVirtue#meVirtue[data-tier=good]{border-image-source:url(assets/hudw/p_sub_g.webp?v=d1)!important}
+html body.hw #hud #meVirtue#meVirtue[data-tier=gold]{border-image-source:url(assets/hudw/p_tab_on.webp?v=d1)!important;border-image-slice:40 50 fill!important;color:#4e3014!important;text-shadow:0 1px 0 rgba(255,240,190,.7)!important}
+html body.hw #hud #meVirtue#meVirtue[data-tier=bad]{border-image-source:url(assets/hudw/p_sq_red.webp?v=d1)!important;border-image-slice:32 fill!important}
+html body.hw #hud #card.v2 :is(#cardToggle,#qCount,.msFold){color:#6b4520!important;text-shadow:none!important}
+/* ===== 12 Dec: real-phone HUD fixes ===== */
+/* stat bars: the number sits inside its trough, so the trough keeps its length on narrow phones */
+html body.hw #hud #card.v2 .sInfo .bar{position:relative;min-width:0}
+html body.hw #hud #card.v2 .sInfo .bar label{width:auto!important;min-width:0!important;flex:none!important;font-size:0!important;gap:0!important}
+html body.hw #hud #card.v2 .sInfo .bar s{flex:1 1 auto!important;min-width:44px!important;height:17px!important}
+html body.hw #hud #card.v2 .sInfo .bar em{position:absolute!important;right:9px;top:50%;transform:translateY(-50%);width:auto!important;min-width:0!important;margin:0!important;font-size:11.5px!important;font-weight:800;line-height:1;color:#fffaf0!important;text-shadow:0 0 2px #2a1606,0 1px 1px #2a1606,0 0 3px #2a1606!important;pointer-events:none;z-index:2}
+html body.hw #hud #card.v2 .sInfo #jx label{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:100%}
+html body.hw #hud #card.v2 .sInfo #jx #jxL{overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* folded story line: keep the chapter title on its row (no lonely book icon) */
+/* a bought profile frame replaces the wood ring (never both) */
+html body.hw #hud #card.v2 .pfp.hasFrame::after{display:none!important}
+/* long names: smaller letters instead of "..." */
+html body.hw #hud #card.v2 .pfp #meName[data-len="l"]{font-size:12px!important;max-width:112px!important;letter-spacing:-.2px}
+/* back-to-work: wood plank, clear of the mail button */
+html body.hw #docBack{background:none!important;border:0 solid transparent!important;border-width:8px 12px!important;border-image:url(assets/hudw/p_name.webp?v=d1) 48 fill / 8px 12px round!important;border-radius:0!important;box-shadow:none!important;color:#3b2410!important;font-family:var(--hw-head)!important;font-weight:700;font-size:13px!important;padding:1px 6px!important;text-shadow:0 1px 0 rgba(255,246,220,.7)!important;filter:drop-shadow(0 2px 1px rgba(22,11,2,.45));margin-left:58px}
+html body.hw #docBack img.emi{height:16px;vertical-align:-3px}
+/* admin God / fly: wood discs like the other round buttons */
+html body.hw #godBtn,html body.hw #flyBtn{background:url(assets/hudw/disc.webp?v=d1) center/contain no-repeat!important;border:0!important;box-shadow:none!important;border-radius:50%!important;filter:drop-shadow(0 2px 2px rgba(22,11,2,.5))}
+html body.hw #godBtn small,html body.hw #flyBtn small{color:#fffaf0!important;font-family:var(--hw-head)!important;font-size:10px!important;text-shadow:0 1px 0 #2a1606,0 0 3px #2a1606!important}
+/* narrow phones (≤380px): smaller portrait, the bars get the room */
+@media (max-width:380px){
+  html body.hw #hud #card.v2 .pfp{zoom:.8}
+  html body.hw #hud #card.v2 .sInfo .bars{column-gap:6px!important}
+  html body.hw #hud #card.v2 .sInfo .bar s{min-width:38px!important}
+  html body.hw #hud #card.v2 .sInfo .bar em{font-size:10.5px!important;right:7px}
+}
+/* 📱 drawn app icons: one paper tile for every app so the set reads as one family */
+/* phone: no square outline around the handset */
+html body.hw #panel.phMode .sheet{outline:0!important}
+/* ===== 12 Dec: daily quests + story line are icon tiles under the profile (user-set) ===== */
+html body.hw #hud #card.v2>:is(#msLine,#qline):not(.hidden){display:flex!important;align-items:center;justify-content:center;align-self:flex-start!important;width:44px!important;height:44px!important;min-height:0!important;max-width:none!important;padding:0!important;margin:6px 0 0!important;
+  border:0 solid transparent!important;border-image:url(assets/hudw/p_sq.webp?v=d1) 50 fill / 11px round!important;border-radius:0!important;background:none!important;box-shadow:none!important;filter:drop-shadow(0 2px 2px rgba(22,11,2,.45));font-size:0!important;line-height:0!important;overflow:visible!important;cursor:pointer}
+html body.hw #hud #card.v2>:is(#msLine,#qline)::before,html body.hw #hud #card.v2>:is(#msLine,#qline)::after{display:none!important}
+html body.hw #hud #card.v2>#msLine>:not(i),html body.hw #hud #card.v2>#msLine>i>:not(img){display:none!important}
+html body.hw #hud #card.v2>#msLine>i{display:block!important;font-size:0!important;margin:0!important;width:auto!important;height:auto!important;background:none!important}
+html body.hw #hud #card#card.v2>:is(#msLine,#qline) img.emi{display:block!important;height:28px!important;width:28px!important;min-width:28px!important;max-width:none!important;object-fit:contain;margin:0!important}
+html body.hw #hud #card.v2>#qline img.emi~img.emi{display:none!important}
+/* side by side: the daily-quest tile sits right of the story tile */
+html body.hw #hud #card.v2>#msLine:not(.hidden)+#qline:not(.hidden){margin:-44px 0 0 52px!important}
+html body.hw #hud #card.v2>#qline.done{opacity:.6}
+/* 💬 folded chat button: same dark glass + green as the online pill */
+html body.hw #hud #cbOpen#cbOpen{background:rgba(20,16,12,.7)!important;background-image:none!important;border:0!important;border-image:none!important;border-radius:999px!important;box-shadow:none!important;color:#fff!important;text-shadow:none!important}
+html body.hw #hud #cbOpen#cbOpen:active{transform:translateY(1px);box-shadow:none!important}
+/* every drawn icon gets a soft dark shadow under it (user-set 12 Dec) */
+img.emi,img.hudI,#thumbs .round>span:first-child,.bslot :is(img,canvas),.item .em :is(img,canvas),.bagDet :is(img,canvas),img.rodI,canvas.fspr,#topBar .tile img,#phoneBtn img{filter:drop-shadow(0 2px 1.5px rgba(0,0,0,.5))}
+/* 🖼️ photo crop on a short (landscape) screen: picture left, buttons right, so "use this photo" is always on screen (bug 12 Dec) */
+@media (orientation:landscape) and (max-height:560px){
+  #crop .sheet{width:min(680px,100%)!important;max-height:96dvh;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto 1fr auto;column-gap:14px;align-content:start}
+  #crop .sheet>h2,#crop .sheet>.sub{grid-column:2}
+  #crop .sheet{position:relative}#crop .sheet>#cropX{position:absolute!important;right:8px;top:8px;grid-column:auto}
+  #cropCv{grid-column:1;grid-row:1/span 4;width:min(300px,calc(96dvh - 60px))!important;margin:4px 0!important}
+  #crop .cropZ,#crop .col2{grid-column:2}
+  #crop .col2{align-self:end}
+}
+/* the crop buttons sit side by side (the wood theme stacked them) */
+#crop .col2{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}
+/* ===== 12 Dec: HUD clean-up (user-set) ===== */
+/* the long daily-quest board is gone (daily quests = the scroll tile); the box stays only for the starter list / town guide / a job tip */
+html body.hw #hud #card.v2 #qBox:not(.nb){display:none!important}   /* the long quest bar is gone everywhere (user-set 12 Dec): only the starter list / town guide use it */
+html body #hud #topBar #ev7Btn{display:none!important}   /* 🎁 7-day tile hidden (still in the ☰ menu) */
+html body.hw #docBack[style*="important"]{margin-left:0!important}
+/* status chips under EXP: readable cream pills with dark ink (they were brown on brown · 12 Dec) */
+html body.hw #hud #card.v2 #dzChips .chip,html body.hw #hud #card.v2 #statusBox .chip{background:#fff6dc!important;border:1.5px solid #9a6a36!important;border-radius:999px!important;color:#3b2410!important;text-shadow:none!important;box-shadow:0 1px 0 rgba(60,30,8,.35)!important;font-weight:700!important;padding:1px 7px!important}
+html body.hw #hud #card.v2 #dzChips .chip.buff{background:#e9f7d6!important;border-color:#5f8f2e!important;color:#2b4a10!important}
+html body.hw #hud #card.v2 #dzChips .chip.bad{background:#ffe1d6!important;border-color:#b5482a!important;color:#6a1a08!important}
+/* clear HUD (wood theme off, user-set 12 Dec): no long quest bar · quests stay in 📱 → เควสต์ */
+html body #hud #qline,html body #hud #card #qBox:not(.nb){display:none!important}
+/* 🌿 Cozy sticker-book HUD (body.cozy, user pick 12 Dec): tea-green paper stickers with a thick white die-cut edge,
+   walnut ink text, one strip of peach washi tape holding the stats card. Back to navy+gold: <body class="royal"> in index.html */
+.cozy{--cz-leaf:rgba(221,232,201,.9);--cz-leafS:#dde8c9;--cz-ink:#4a3428;--cz-dim:#7a6352;--cz-peach:#f4b89a;--cz-sage:#8db26b;--cz-line:rgba(74,52,40,.32);
+  --cz-stk:0 0 0 1.5px var(--cz-line),0 3px 0 rgba(74,52,40,.16),0 6px 12px rgba(74,52,40,.16)}
+html body.cozy #hud #card.v2 .sInfo,html body.cozy #hud #card.v2 #qBox,html body.cozy #hud #card.v2 #msLine,html body.cozy #hud #card.v2 #qline,html body.cozy #hud #mClock{
+  background:var(--cz-leaf)!important;box-shadow:var(--cz-stk)!important;color:var(--cz-ink)!important;text-shadow:none!important}
+html body.cozy #hud #card.v2 :is(.sInfo,#qBox,#msLine,#qline,#mClock) *{text-shadow:none!important;-webkit-text-stroke:0!important}
+html body.cozy #hud #card.v2 :is(.money,.qHead,#qCount,#qCount *,small,em),html body.cozy #hud #card.v2 #msLine *,html body.cozy #hud #mClock *{color:var(--cz-ink)!important}
+html body.cozy #hud #card.v2 #msLine small,html body.cozy #hud #mClock #cDate{color:var(--cz-dim)!important}
+/* the one bold move: the stats card is a sticker taped on at a slight tilt */
+html body.cozy #hud #card.v2 .sInfo{position:relative;overflow:visible!important}
+html body.cozy #hud #card.v2 .sInfo::after{content:'';position:absolute;top:-9px;right:18px;width:46px;height:16px;transform:rotate(8deg);pointer-events:none;
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.35) 0 4px,transparent 4px 8px),var(--cz-peach);opacity:.85;box-shadow:0 1px 2px rgba(74,52,40,.2);
+  clip-path:polygon(0 8%,4% 0,8% 10%,12% 0,100% 0,96% 12%,100% 24%,96% 40%,100% 56%,96% 72%,100% 88%,96% 100%,0 100%,4% 86%,0 70%,4% 54%,0 38%,4% 22%)}
+html body.cozy #hud #card.v2 .bar s{border-radius:8px!important;box-shadow:inset 0 1px 2px rgba(74,52,40,.18)}
+html body.cozy #hud #card.v2 .bar em{color:var(--cz-ink)!important;text-shadow:0 0 2px #fff,0 0 2px #fff!important}
+html body.cozy #hud #card.v2 .bar label{color:var(--cz-ink)!important}
+html body.cozy #hud #card.v2 .qRow.cur{border-radius:10px!important}
+html body.cozy #hud #card.v2 #mePortrait{background:var(--cz-leafS)!important}
+html body.cozy #hud #card.v2 #meName,html body.cozy #hud #card.v2 #cardToggle{text-shadow:none!important}
+/* round buttons, minimap, mail: white die-cut stickers */
+html body.cozy #hud #thumbs .round,html body.cozy #hud #topBar .tile,html body.cozy #hud #mailFab{box-shadow:var(--cz-stk)!important}
+html body.cozy #hud #thumbs .round small,html body.cozy #hud #topBar .tile i{color:var(--cz-ink)!important;text-shadow:0 0 2px #fff,0 0 2px #fff!important}
+html body.cozy #hud #miniWrap{box-shadow:var(--cz-stk)!important;background:#fff!important;overflow:hidden}
+html body.cozy #hud #miniWrap span{text-shadow:none!important;border-radius:999px}
+html body.cozy #hud #actBtn#actBtn{box-shadow:var(--cz-stk)!important}
+html body.cozy #ticker#ticker{background:rgba(255,253,246,.9)!important;color:var(--cz-ink)!important;border:2px solid #fff!important;box-shadow:0 0 0 1.5px var(--cz-line)!important;text-shadow:none!important}
+html body.cozy #ticker#ticker *{color:var(--cz-ink)!important;text-shadow:none!important}
+html body.cozy #hud #chatBox{border-radius:16px!important;box-shadow:0 0 0 1.5px var(--cz-line),0 4px 10px rgba(74,52,40,.25)!important}
+@media (prefers-reduced-motion:reduce){html body.cozy #hud #card.v2 .sInfo{transform:none}}
+html body.cozy #hud #card.v2 .sInfo .bar s{height:10px!important}
+html body.cozy #cbOn:not(.cbHead *):not(#cbOpen *){background:rgba(255,253,246,.92)!important;color:var(--cz-ink)!important;border:2px solid #fff;box-shadow:0 0 0 1.5px var(--cz-line);text-shadow:none!important}
+html body.cozy #cbOn:not(.cbHead *):not(#cbOpen *) *{color:var(--cz-ink)!important}
+html body.cozy:not(.x) #hud #ticker#ticker>span,html body.cozy #eventBar#eventBar>span{background:rgba(255,253,246,.92)!important;color:var(--cz-ink)!important;text-shadow:none!important;box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--cz-line)}
+/* 🍫 HUD in the talk-box colours (user pick 12 Dec, from the เจ๊ศรี dialog): cream paper, cocoa outline + lip, walnut name plates, teal accent */
+.cozy{--cz-leaf:rgba(253,245,234,.94);--cz-leafS:#fdf5ea;--cz-ink:#3f2c2e;--cz-dim:#86573d;--cz-plate:#74543b;--cz-teal:#266e7c;--cz-line:#3f2c2e;
+  --cz-stk:0 3px 0 #3f2c2e,0 6px 10px rgba(63,44,46,.22)}
+html body.cozy #hud #card.v2 .sInfo,html body.cozy #hud #card.v2 #qBox,html body.cozy #hud #card.v2 #msLine,html body.cozy #hud #card.v2 #qline,html body.cozy #hud #mClock{border:2.5px solid var(--cz-line)!important;border-radius:14px!important}
+html body.cozy #hud #card.v2 .sInfo{transform:none}html body.cozy #hud #card.v2 .sInfo::after{display:none}
+html body.cozy #hud #card.v2 .qHead{color:var(--cz-plate)!important}
+html body.cozy #hud #card.v2 .bar s{background:#fff!important;border:1.5px solid var(--cz-line)!important}
+html body.cozy #hud #card.v2 .qRow.cur{background:#fff!important;border:1.5px dashed var(--cz-dim)!important}
+html body.cozy #hud #card.v2 #mePortrait{border:2.5px solid var(--cz-line)!important;box-shadow:0 3px 0 var(--cz-line)!important}
+html body.cozy #hud #card.v2 #meName,html body.cozy #hud #card.v2 #cardToggle{background:linear-gradient(#86573d,#74543b)!important;border:2px solid var(--cz-line)!important;color:#fdf5ea!important;box-shadow:0 2px 0 var(--cz-line)!important}
+html body.cozy #hud #thumbs .round,html body.cozy #hud #topBar .tile,html body.cozy #hud #mailFab{background:var(--cz-leafS)!important;border:2.5px solid var(--cz-line)!important}
+html body.cozy #hud #miniWrap{border:3px solid var(--cz-line)!important;border-radius:14px!important}
+html body.cozy #hud #miniWrap span{background:linear-gradient(#86573d,#74543b)!important;color:#fdf5ea!important}
+html body.cozy #hud #actBtn#actBtn{border:3px solid var(--cz-line)!important;border-radius:24px!important}
+html body.cozy #hud #actBtn#actBtn small{color:#fdf5ea!important;text-shadow:0 1px 0 var(--cz-line)!important}
+html body.cozy #hud #stick{background:rgba(253,245,234,.35)!important;border:2.5px solid var(--cz-line)!important}
+html body.cozy #hud #stick i{border:2.5px solid var(--cz-line)!important;box-shadow:0 3px 0 var(--cz-line)!important}
+html body.cozy #hud #chatBox{background:rgba(63,44,46,.84)!important;border:2.5px solid #86573d!important}
+html body.cozy:not(.x) #hud #ticker#ticker>span,html body.cozy #eventBar#eventBar>span,html body.cozy #cbOn:not(.cbHead *):not(#cbOpen *){border:0;box-shadow:0 0 0 2px var(--cz-line),0 3px 0 var(--cz-line)}
+/* big button + stick: walnut like the name plates (user ask 12 Dec: same tone as the HUD, no teal) */
+html body.cozy #hud #actBtn#actBtn{background:radial-gradient(circle at 50% 30%,#a06d4e,#74543b 75%)!important}
+html body.cozy #hud #stick i{background:radial-gradient(circle at 40% 35%,#a06d4e,#74543b)!important}
+/* 😊 painted emote picker (assets/emotes.webp, 6 x 4) */
+#emoPick button .emoI{display:block;width:36px;height:36px;background:url(assets/emotes.webp?v=1) no-repeat;background-size:600% 400%;pointer-events:none}

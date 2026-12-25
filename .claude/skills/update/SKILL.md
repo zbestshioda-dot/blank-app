@@ -6,7 +6,7 @@ description: Ship one game update for เมืองชีวิตนี้ป
 # Ship an update (token-saving routine)
 
 Goal: finish with the fewest tokens read and written. Never read whole big files
-(`public/game.js` ~900 KB, `server/index.js` ~440 KB, `server/data.js`, `public/style.css`).
+(`public/game.js` ~900 KB, `server/index.js` ~440 KB, `server/data.js`, `public/css/*.css`).
 
 ## Steps
 1. `git pull -q` (user uploads via GitHub web).

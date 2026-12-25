@@ -1,7 +1,7 @@
 'use strict';
 /* 🔨 the workshop: what lies on your bench, the pieces you can make as cards (what you can make now comes first), the closer look with every material and where it comes from;
    second tab = mining gear and the smelter. Rules: server/craft.js, server/gear.js. (part of game.js: the server puts this file back at its `//#part craftview.js` line)
-   Look = the "🔨 Workshop" block at the end of style.css */
+   Look = public/css/craftview.css */
 const CV = { f: 'can' }, CV_FROM = { wood: 'ทำภารกิจอาชีพ เก็บผัก', cloth: 'ทำภารกิจอาชีพ', shell: 'ตกปลา', crystal: 'ตกปลา เก็บผัก ทำงาน (หายาก)', snow: 'ทำอะไรก็ได้ในเดือนธันวาคม', gshard: 'ซื้อด้วยเพชร หรือติดอันดับ 1–3 แข่งตกปลา' };
 const CV_NM = { wood: 'ไม้', cloth: 'ผ้า', shell: 'หอย', crystal: 'คริสตัล', gshard: 'เพชร', snow: 'หิมะ' };
 const cvOwn = id => (me.furniture || []).includes(id) || (me.keep || []).includes(id), cvOff = r => r.season && r.season !== new Date(Date.now() + 7 * 3600e3).getUTCMonth() + 1, cvHas = k => me.inv?.[k] || 0;

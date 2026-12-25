@@ -1,5 +1,5 @@
 /* 👻 "possess" a player (24 Dec, user-set): admins only. The camera follows somebody everywhere, a sheet tells what they do, look only: my own body waits where it was.
-   The server sends what may be seen once a second (server/possess.js: never chat words, phone, PIN). Look = the "👻 Possess" block at the end of style.css
+   The server sends what may be seen once a second (server/possess.js: never chat words, phone, PIN). Look = public/css/possess.css
    (part of game.js: the server puts this file back at its `//#part possess.js` line, inside game.js's wrapper) */
 var POS = { on: 0, id: 0, v: null, tab: 'act', at: 0, min: 0 }, posBook = null;
 const POS_T = [['act', 'ทำอะไร'], ['money', 'เงิน'], ['bag', 'กระเป๋า'], ['quest', 'เควสต์'], ['home', 'บ้านและของ']];

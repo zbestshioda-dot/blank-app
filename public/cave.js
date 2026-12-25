@@ -1,7 +1,7 @@
 'use strict';
 /* 🗝️ treasure cave (the server decides everything, server/dungeon.js; this draws the run and sends the choices)
    25 Dec, user ask, more fun to play: you stand in the cave and see the three archways, what the room gave you is acted out (g.ev), a monster shows its next move, a blow is timed on the bar, a beaten boss lets you choose a relic.
-   (part of game.js: the server puts this file back at its `//#part cave.js` line, inside game.js's wrapper) Look = the "🗝️ Treasure cave" block at the end of style.css */
+   (part of game.js: the server puts this file back at its `//#part cave.js` line, inside game.js's wrapper) Look = public/css/cave.css */
 let DGV = null, DGOLD = null, DGAT = -1e5, DGBUSY = 0;
 const DG_W = 180, DG_H = 124, DG_ART = new Map();
 // the three depths: wall, wall light, floor, glow

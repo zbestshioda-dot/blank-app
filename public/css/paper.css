@@ -1,0 +1,70 @@
+/* 📰 Town paper (public/paper.js): newsprint with two more pages under it, the logo on sun rays, one big headline over its picture, the podium of the rich, small ads you can buy */
+html body #panel#panel#panel .sheet.sheet.shNp{zoom:1!important;width:min(calc(100vw - 16px),540px)!important;max-width:none!important;max-height:94vh!important;max-height:94dvh!important;padding:0!important;border:0!important;border-image:none!important;border-radius:2px!important;outline:none!important;background:#F1E8D4 url(assets/paper/print.webp?v=1) 0 0/256px!important;overflow-x:hidden!important;margin:auto!important;scrollbar-width:none;box-shadow:0 0 0 1px #CDBF9F,4px 4px 0 0 #E6DCC4,4px 4px 0 1px #B7A884,-3px 7px 0 0 #DDD1B6,-3px 7px 0 1px #AB9B77,0 16px 36px rgba(30,15,5,.5)!important;animation:npLay .28s cubic-bezier(.2,.9,.3,1.15)}
+@keyframes npLay{from{transform:rotate(-5deg) translateY(26px) scale(.94);opacity:.2}}
+#panel .sheet.shNp::-webkit-scrollbar{display:none}
+.npPage{--ink:#2B211A;--red:#B4261B;--mut:#665341;--rule:#C9BA97;padding:0 0 18px;color:var(--ink);font:500 15px/1.55 Taviraj,'Noto Sans Thai',serif;text-align:left}
+.npPage :is(i,u){font-style:normal;text-decoration:none}.npPage :is(p,h3,h4,ul,ol,figure){margin:0;padding:0}.npPage :is(ul,ol){list-style:none}
+html body #panel#panel#panel#panel .npPage :is(h3,h4){background:none!important;border-image:none!important;box-shadow:none!important;text-shadow:none!important;letter-spacing:0;text-align:left;color:var(--ink)!important;font-family:Chonburi,Taviraj,serif!important;font-weight:400!important}
+.npHead{position:relative;padding:14px 60px 7px;text-align:center;background:linear-gradient(rgba(241,232,212,0) 55%,#F1E8D4),repeating-conic-gradient(from 3deg at 50% 78%,#F8DF9C 0 6deg,rgba(248,223,156,0) 6deg 12deg)}
+.npLogo{display:block;width:min(100%,262px);margin:0 auto;filter:drop-shadow(0 2px 0 rgba(80,45,10,.28))}
+.npHead p{margin-top:1px;font:400 16px/1.4 Chonburi,Taviraj,serif}
+.npFree{position:absolute;left:10px;top:12px;z-index:1;display:grid;place-content:center;width:60px;height:60px;border-radius:50%;background:var(--red);box-shadow:inset 0 0 0 3px var(--red),inset 0 0 0 4px #FFE9C2;color:#FFF3DC;font-size:12px;line-height:1.25;text-align:center;transform:rotate(-13deg)}
+.npFree b{display:block;font:400 20px/1.1 Chonburi,Taviraj,serif}
+.npStrip{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 14px;margin:0 14px;padding:4px 0;border:solid var(--ink);border-width:1.5px 0 4px;border-bottom-style:double;font-size:13.5px;line-height:1.55}
+.npStrip b{font-weight:500;flex:1 0 100%}.npStrip u{margin-left:6px}.npStrip .up{color:var(--red)}.npStrip .dn{color:#2F6B34}
+.npLead{margin:9px 14px 0}
+html body #panel#panel#panel#panel .npLead h3{font-size:38px!important;line-height:1.25!important;text-wrap:balance}
+html body #panel#panel#panel#panel .npLead h3.s2{font-size:32px!important}html body #panel#panel#panel#panel .npLead h3.s3{font-size:27px!important}html body #panel#panel#panel#panel .npLead h3.s4{font-size:23px!important}
+.npLead h3 b{font-weight:400;color:var(--red)}
+.npDeck{margin-top:2px!important;color:var(--mut)}
+.npLead figure{margin-top:7px}
+.npPh{position:relative;aspect-ratio:16/9;border:1.5px solid var(--ink);background:#D9CCAC center/cover;overflow:hidden}
+.npPh::after{content:'';position:absolute;inset:0;background:radial-gradient(rgba(60,35,10,.55) 22%,transparent 26%) 0 0/3px 3px;mix-blend-mode:multiply;opacity:.2}
+.npIn{position:absolute;inset:0;width:100%;height:100%}
+.npLead figcaption{margin-top:3px;color:var(--mut);font-size:13px}
+.npPage section{margin:16px 14px 0}
+html body #panel#panel#panel#panel .npPage h4{margin:0 0 7px!important;padding:5px 0 0!important;border:0!important;border-top:4px solid var(--ink)!important;font-size:19px!important;line-height:1.35!important}
+.npNews li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px;padding:6px 0;border-bottom:1px solid var(--rule)}.npNews li:first-child{padding-top:0}.npNews li i{font-size:18px;line-height:1.3;text-align:center}
+.npRich ol{display:grid;grid-template-columns:1fr 1.16fr 1fr;align-items:end;gap:7px}
+.npRich li{min-width:0;text-align:center}.npDo{display:block;margin:0 auto}
+.npRich .npDo{width:74px;height:92px;margin-bottom:-5px;position:relative}.npRich .r1 .npDo{width:92px;height:116px}
+.npSt{display:block;border:1.5px solid var(--ink);font:400 19px/1.3 Chonburi,Taviraj,serif;height:30px;background:#C4C6C8}.npRich .r1 .npSt{height:46px;padding-top:5px;font-size:23px;background:#EBBE4B}.npRich .r3 .npSt{height:24px;font-size:15px;background:#D79A66}
+.npRich b{display:block;margin-top:4px;font-weight:500;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.npRich li i{display:block;color:var(--red);font-size:12.5px;line-height:1.35;white-space:nowrap}
+.npBo{display:grid;grid-template-columns:64px minmax(0,1fr);gap:11px;align-items:center}.npBo+.npBo{margin-top:9px}.npBo>:first-child{border:1.5px solid var(--ink)!important;border-radius:2px!important;background:#F8DF9C!important}
+.npBo b{font:400 18px/1.35 Chonburi,Taviraj,serif}.npBo p{color:var(--mut)}
+.npAg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+html body #panel#panel#panel#panel .npAd{display:grid!important;grid-template-columns:40px minmax(0,1fr);gap:8px;align-items:center;min-height:64px;padding:8px!important;border:1.5px solid var(--ink)!important;border-radius:0!important;background:rgba(255,252,243,.6)!important;box-shadow:none!important;clip-path:none!important;text-align:left;color:var(--ink)!important;font:500 14.5px/1.4 Taviraj,'Noto Sans Thai',serif!important}
+.npAd p{overflow-wrap:anywhere}.npAd b{font-weight:500;color:var(--mut);font-size:13px}
+.npAd .npDo{width:40px;height:40px;border-radius:50%;background:#E3D6B6}
+html body #panel#panel#panel#panel .npAd.gd{grid-column:1/-1;grid-template-columns:58px minmax(0,1fr);gap:12px;padding:11px 13px!important;border:6px double #A97C1F!important;background:linear-gradient(100deg,#FFF7DB,#FBE3A0 55%,#FFF3CB)!important}
+.npAd.gd .npDo{width:58px;height:58px;background:#F3CF73;box-shadow:0 0 0 2px #A97C1F}.npAd.gd p{font:400 20px/1.35 Chonburi,Taviraj,serif;text-wrap:balance;color:#8E1C12}.npAd.gd b{color:#6E4E10;font-size:14px}
+html body #panel#panel#panel#panel .npPage>.npAd.gd{margin:11px 14px 0}
+html body #panel#panel#panel#panel button.npAd.add{border-style:dashed!important;border-color:#8B7658!important;background:none!important;cursor:pointer;touch-action:manipulation}
+.npAd.add i{font-size:24px;line-height:1;text-align:center}.npAd.add b{color:var(--red)}
+html body #panel#panel#panel#panel button.npAd.add:active{transform:scale(.97)}
+.npAd.nw{animation:npInk .7s ease-out}@keyframes npInk{0%{transform:scale(1.5) rotate(-4deg);opacity:0}45%{transform:scale(.97);opacity:1}100%{transform:none}}
+.npDesk{margin-top:10px;padding:11px;border:1.5px solid var(--ink);background:#FFFBEF}
+.npKs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+html body #panel#panel#panel#panel .npK{display:grid!important;gap:0;margin:0;padding:8px 10px!important;border:1.5px solid #A8977A!important;border-radius:4px!important;background:#F4EBD6!important;box-shadow:none!important;clip-path:none!important;color:var(--ink)!important;text-align:left;font:500 13.5px/1.4 Taviraj,serif!important;text-shadow:none!important;cursor:pointer}
+.npK b{font:400 16px/1.35 Chonburi,Taviraj,serif}.npK i{color:var(--mut)}.npK span{color:var(--red);font-size:15px}
+html body #panel#panel#panel#panel .npK.on{border-color:var(--ink)!important;background:#fff!important;box-shadow:inset 0 0 0 1.5px var(--ink)!important}html body #panel#panel#panel#panel .npK.gd.on{border-color:#A97C1F!important;box-shadow:inset 0 0 0 1.5px #A97C1F!important;background:#FFF4CE!important}
+html body #panel#panel#panel#panel #npTx{display:block;width:100%;box-sizing:border-box;margin:9px 0 0;padding:9px 11px!important;border:1.5px solid var(--ink)!important;border-radius:4px!important;background:#fff!important;color:var(--ink)!important;font:500 16px/1.45 Taviraj,'Noto Sans Thai',serif!important;resize:none}
+html body #panel#panel#panel#panel #npTx::placeholder{color:#8F7F69}
+.npCt{display:flex;justify-content:space-between;margin:6px 0 4px;color:var(--mut);font-size:13px}
+.npRow{display:grid;grid-template-columns:auto 1fr;gap:8px;margin-top:10px}
+html body #panel#panel#panel#panel .npB{min-height:46px;margin:0;padding:0 18px!important;border:0!important;border-radius:5px!important;background:var(--red)!important;box-shadow:0 3px 0 #7B150D!important;clip-path:none!important;border-image:none!important;color:#FFF6E3!important;font:400 17px/1.3 Chonburi,Taviraj,serif!important;text-shadow:none!important;cursor:pointer;touch-action:manipulation}
+html body #panel#panel#panel#panel .npB:active{transform:translateY(3px);box-shadow:none!important}
+html body #panel#panel#panel#panel .npB:disabled{background:#CDBFA2!important;box-shadow:0 3px 0 #AC9C7B!important;color:#5E4E3B!important;opacity:1!important}
+html body #panel#panel#panel#panel .npB.no{background:#EADFC5!important;box-shadow:0 3px 0 #BFAF8C!important;color:var(--ink)!important}
+html body #panel#panel#panel#panel .npB.sm{min-height:48px;padding:0 15px!important;font-size:15px!important}
+.npCou{display:grid;gap:9px;margin:18px 14px 0}
+.npCo{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;align-items:center;padding:11px 12px;border:2px dashed #8B7658}
+.npCo img{display:block;margin:auto;max-width:76px;max-height:92px;height:84px;object-fit:contain;image-rendering:pixelated}
+.npCo b{font:400 17px/1.35 Chonburi,Taviraj,serif}.npCo p{margin:1px 0 7px;color:var(--mut);line-height:1.45}
+@media(max-width:374px){html body #panel#panel#panel#panel .npLead h3{font-size:32px!important}html body #panel#panel#panel#panel .npLead h3.s2{font-size:28px!important}.npAg{grid-template-columns:1fr}}
+@media(min-width:720px){html body #panel#panel#panel .sheet.sheet.shNp{width:min(93vw,900px)!important}.npLogo{width:300px}.npStrip,.npPage section,.npLead{margin-left:22px;margin-right:22px}.npStrip b{flex:1 0 auto}html body #panel#panel#panel#panel .npPage>.npAd.gd{margin:13px 22px 0}
+  .npCols{display:grid;grid-template:'m s' auto 'm c' 1fr 'a a' auto/1.55fr 1fr;margin:4px 0 0}.npMain{grid-area:m}.npSide{grid-area:s}.npAds{grid-area:a}.npCou{grid-area:c;border-left:1px solid var(--rule);margin:0 22px 0 0;padding:16px 0 0 16px;align-content:start}.npMain .npLead,.npMain section{margin-right:16px}.npSide{border-left:1px solid var(--rule);margin-top:14px}.npSide section{margin-left:16px}.npSide section:first-child{margin-top:0}
+  html body #panel#panel#panel#panel .npLead h3{font-size:44px!important}html body #panel#panel#panel#panel .npLead h3.s2{font-size:36px!important}html body #panel#panel#panel#panel .npLead h3.s3{font-size:31px!important}html body #panel#panel#panel#panel .npLead h3.s4{font-size:26px!important}
+  .npAg{grid-template-columns:repeat(3,1fr)}.npCo{grid-template-columns:60px minmax(0,1fr)}.npHead{padding-left:90px;padding-right:90px}.npFree{left:22px;top:20px;width:70px;height:70px;font-size:13.5px}.npFree b{font-size:23px}}
+@media(prefers-reduced-motion:reduce){html body #panel#panel#panel .sheet.sheet.shNp,.npAd.nw{animation:none}}
+/* 📰 end of town paper */

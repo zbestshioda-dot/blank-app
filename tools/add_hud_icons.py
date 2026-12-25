@@ -5,7 +5,7 @@ tools/sheets/hud_icons.jpg    12 icons on magenta, 3 rows of 4  -> public/assets
 tools/sheets/create_icon.jpg  1 icon on magenta                 -> public/assets/hud/welcome.webp
 tools/sheets/login_banner.jpg tall town picture                 -> public/assets/ui/login_town.webp (900 wide)
 
-Run: python3 tools/add_hud_icons.py   (then bump HUD_V in public/style.css urls if the art changes)
+Run: python3 tools/add_hud_icons.py   (then bump HUD_V in public/css/ urls if the art changes)
 """
 from pathlib import Path
 import numpy as np

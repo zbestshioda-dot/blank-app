@@ -18,5 +18,5 @@ for (const w of who) assert(INK[w], 'no name colour for ' + w);
 // a game stops with its scene: its loop, its clock and its end all ask first
 const shell = games.slice(games.indexOf('function s3Mg(')); for (const f of ['loop(f)', 'clock(sec', 'end(n']) { const i = shell.indexOf(f); assert(i > 0 && /if \(off\(\)/.test(shell.slice(i, i + 420)), `${f}: goes on after the scene has moved on`); }
 for (const c of require('../server/season3').CH) for (const s of c.steps) if (s.k === 'mg') assert(new RegExp(`\\b${s.mg}: \\{|\\b${s.mg}\\(`).test(games), 'no game ' + s.mg);
-assert(/case 'mscut': case 'msplay': msShow\(m\)/.test(fs.readFileSync(R('public/network.js'), 'utf8'))); assert(fs.readFileSync(R('public/style.css'), 'utf8').includes('🎬 Story scenes'));
+assert(/case 'mscut': case 'msplay': msShow\(m\)/.test(fs.readFileSync(R('public/network.js'), 'utf8'))); assert(require('./client_src.js').css().includes('🎬 Story scenes'));
 console.log(`ok: ${Object.keys(PIC).length} pictures framed, ${who.size} speakers, ${FX.size} effects`);

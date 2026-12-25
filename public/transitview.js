@@ -1,7 +1,7 @@
 'use strict';
 /* 🏍️🚌 the motorbike stand and the bus stop: the shelter you stand at, the ride home first, then every other stop as a small picture of the place cut from the town's own map; one tap and you are there.
    Rules: case 'transit' in server/index.js. (part of game.js: the server puts this file back at its `//#part transitview.js` line)
-   Look = the "🚌 Rides" block at the end of style.css. A new stop = one line in TV (its short name, what its picture shows in tiles) */
+   Look = public/css/transitview.css. A new stop = one line in TV (its short name, what its picture shows in tiles) */
 const TV = { win_square: ['จัตุรัสกลางเมือง', 50, 32], win_lake: ['ทะเลสาบ', 31, 69], bus_market: ['ตลาดกลาง', 57, 27], bus_temple: ['วัด', 60, 66], bus_housing: ['ทางเข้าหมู่บ้าน', 51, 9], bus_park: ['สวนสนุก', 23, 99], win_village: ['ในหมู่บ้าน', 191, 41] };
 function tvPic(s) {   // a window of 17 x 9 tiles on the map picture
   const A = G.areas?.find?.(a => a.id === (s.area || 'town')) || { x: 0, y: 0, w: 110, h: 125 }, [, cx, cy] = TV[s.id] || [0, s.x, s.y], W = 17, H = 9, x = Math.max(0, Math.min(A.w - W, cx - A.x - W / 2)), y = Math.max(0, Math.min(A.h - H, cy - A.y - H / 2)), k = SEA.k;

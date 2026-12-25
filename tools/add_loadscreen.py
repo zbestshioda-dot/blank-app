@@ -27,7 +27,7 @@ h = Image.open('tools/sheets/load_h.png').convert('RGB'); v = Image.open('tools/
 c = np.asarray(h.crop((370, 40, 480, 175)), float); m = mask_of(c)
 rgba = np.dstack([c, ndimage.binary_dilation(m) * 255]).astype(np.uint8)
 spr = Image.fromarray(rgba, 'RGBA'); spr.crop(spr.getbbox()).save('public/assets/ui/load_bal.webp', lossless=True)
-# balloon boxes (also used as the sprite spots in style.css)
+# balloon boxes (also used as the sprite spots in public/css/)
 for box in [(370, 40, 480, 175), (1060, 160, 1150, 285), (1320, 75, 1420, 210)]: h = paint_out(h, box)
 for box in [(70, 390, 170, 510), (705, 425, 840, 572)]: v = paint_out(v, box)
 h.save('public/assets/ui/load_h.webp', quality=86); v.save('public/assets/ui/load_v.webp', quality=86)

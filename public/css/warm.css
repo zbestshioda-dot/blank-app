@@ -1,0 +1,306 @@
+/* 🍂👾 warm theme, pixel-art cozy style (like hudcozy.html): hard notched frames, no soft corners, pixel digits */
+html body.warm{--pxF:0 -3px 0 0 var(--sea),0 3px 0 0 var(--sea),-3px 0 0 0 var(--sea),3px 0 0 0 var(--sea),0 -6px 0 0 var(--seaDk),0 6px 0 0 var(--seaDk),-6px 0 0 0 var(--seaDk),6px 0 0 0 var(--seaDk),0 10px 0 0 rgba(62,40,24,.35);
+  --pxS:0 -2px 0 0 var(--sea),0 2px 0 0 var(--sea),-2px 0 0 0 var(--sea),2px 0 0 0 var(--sea),0 5px 0 0 rgba(62,40,24,.4);
+  --pxStep:polygon(0 6px,3px 6px,3px 3px,6px 3px,6px 0,calc(100% - 6px) 0,calc(100% - 6px) 3px,calc(100% - 3px) 3px,calc(100% - 3px) 6px,100% 6px,100% calc(100% - 6px),calc(100% - 3px) calc(100% - 6px),calc(100% - 3px) calc(100% - 3px),calc(100% - 6px) calc(100% - 3px),calc(100% - 6px) 100%,6px 100%,6px calc(100% - 3px),3px calc(100% - 3px),3px calc(100% - 6px),0 calc(100% - 6px))}
+html body.warm #mClock #cTime{font-family:'Silkscreen',var(--ui)!important}
+/* windows: hard pixel frame, highlight on top-left, sand inside */
+html body.warm .sheet{margin-bottom:0}
+html body.warm .sheet h2{box-shadow:inset 0 -3px 0 var(--seaDk),inset 0 3px 0 #9C7A55!important}
+/* buttons: notched pixel blocks with a hard bottom edge */
+html body.warm :where(.sheet,.box,.paper,.tutCard,.req,#hamMenu,#dlg,#tradeWin) button:where(:not(.x):not(.tile):not(.round):not(.phApp)){border:0!important;border-radius:0!important;clip-path:var(--pxStep);box-shadow:inset 0 -4px 0 0 rgba(62,40,24,.28),inset 0 3px 0 0 rgba(255,255,255,.7),inset 3px 0 0 0 rgba(62,40,24,.18),inset -3px 0 0 0 rgba(62,40,24,.18)!important;background:#F3E6D0!important}
+html body.warm button.primary:not(.x){background:var(--coral)!important;box-shadow:inset 0 -4px 0 0 var(--coralDk),inset 0 3px 0 0 #E8A57A!important}
+html body.warm button.good:not(.x){background:var(--foam)!important;box-shadow:inset 0 -4px 0 0 #4C5E2A,inset 0 3px 0 0 #AFC27F!important}
+html body.warm button.warn:not(.x){background:var(--bad)!important;box-shadow:inset 0 -4px 0 0 #8A2A22,inset 0 3px 0 0 #E39A88!important}
+html body.warm .tabs button{clip-path:var(--pxStep);border:0!important;background:#F3E6D0!important;box-shadow:inset 0 -3px 0 0 rgba(62,40,24,.3)!important}
+html body.warm .tabs button.primary,html body.warm .tabs button.on{background:var(--sea)!important;color:#fff!important;box-shadow:inset 0 -3px 0 0 var(--seaDk)!important}
+html body.warm button:not(.x):active{transform:translateY(2px)}
+html body.warm button.x{border:0!important;clip-path:var(--pxStep);box-shadow:inset 0 -3px 0 0 var(--coralDk),inset 0 3px 0 0 #E8A57A!important}
+/* HUD: the same notched frames, deep-sea fill */
+html body.warm #hud #card.v2 .sInfo{margin-left:4px!important}
+html body.warm #hud #card.v2 .bar s{border:2px solid var(--seaDk)!important;background:var(--seaDk)!important}
+html body.warm #hud #card.v2 .bar s>*,html body.warm #hud #card.v2 .bar s i,html body.warm #hud #card.v2 .bar s u{border-radius:0!important}
+html body.warm #hud #meName{box-shadow:var(--pxS)!important;border:0!important}
+/* round HUD buttons: stepped pixel discs */
+html body.warm #hud #thumbs .round,html body.warm #hud #hamBtn,html body.warm #hud #actBtn#actBtn{border:0!important}
+html body.warm #hud #thumbs .round,html body.warm #hud #hamBtn{background:radial-gradient(#FBF4E8 0 62%,#fff 0 66%,var(--sea) 0)!important;box-shadow:none!important}
+html body.warm #hud #topBar .tile,html body.warm #hud #mailFab{border:0!important;background:#FBF4E8!important}
+html body.warm #hud #actBtn#actBtn{background:radial-gradient(var(--coral) 0 58%,#E8A57A 0 63%,var(--coralDk) 0)!important;box-shadow:none!important;border:0!important}
+html body.warm #hud #stick,html body.warm #hud #stick i{border-radius:50%}
+@media (prefers-reduced-motion:reduce){html body.warm button:not(.x):active{transform:none}}
+html body.warm .notice,html body.warm .notice *{color:#FFF3E0!important}
+html body.warm .tabs button:not(.primary):not(.on){box-shadow:inset 0 -3px 0 0 var(--sky),inset 0 0 0 2px var(--sky)!important}
+/* 🍗😊 fullness + happiness back in the status frame (user ask 13 Dec), ✨ buffs / 💢 debuffs in two rows under it */
+html body.warm #hud #card.v2 .bar[data-bar="hunger"],html body.warm #hud #card.v2 .bar[data-bar="happy"]{display:flex!important}
+html body.warm #hud #card.v2 #bH{background:linear-gradient(#F2B35E,#D9822B)!important}
+html body.warm #hud #card.v2 #statusBox#statusBox{display:block;margin:8px 0 0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;max-width:min(100%,360px)}
+html body.warm #hud #card.v2 #statusBox:has(#dzChips:empty){display:none!important}
+html body.warm #hud #dzChips{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+html body.warm #hud #dzChips .bfRow{display:flex;flex-wrap:wrap;align-items:center;gap:3px;padding:3px 5px;background:rgba(62,40,24,.85)}
+html body.warm #hud #dzChips .bfRow.dn{box-shadow:0 -2px 0 0 var(--bad),0 2px 0 0 var(--bad),-2px 0 0 0 var(--bad),2px 0 0 0 var(--bad)}
+html body.warm #hud #dzChips .bfT{font-size:10px;line-height:1;padding:2px 5px;background:var(--foam);color:#fff;margin-right:2px}
+html body.warm #hud #dzChips .bfRow.dn .bfT{background:var(--bad)}
+html body.warm #hud #dzChips .chip{border-radius:0!important;border:0!important;background:#FBF4E8!important;color:var(--ink)!important;box-shadow:inset 0 -2px 0 0 var(--sky)!important}
+html body.warm #hud #dzChips .bfRow.dn .chip{background:#F8DCD2!important;box-shadow:inset 0 -2px 0 0 #D9907E!important}
+html body.warm #hud #dzChips>.chip[data-dz="_fold"]{background:rgba(62,40,24,.85)!important;color:#FFF3E0!important;box-shadow:none!important}
+/* 🛵😌😀 above the action button, bottom→top: ride, rest, emoji (user ask 13 Dec) */
+html body.warm #hud #thumbs #rideBtn#rideBtn:not(.hidden):not(.nbHide),html body.warm #hud #thumbs #restBtn#restBtn:not(.hidden):not(.nbHide),html body.warm #hud #thumbs #emoBtn#emoBtn:not(.hidden):not(.nbHide){display:flex!important;position:absolute!important;left:auto!important;top:auto!important;right:19px!important;width:50px!important;height:50px!important}
+html body.warm #hud #thumbs #rideBtn#rideBtn{bottom:100px!important}
+html body.warm #hud #thumbs #restBtn#restBtn{bottom:158px!important}
+html body.warm #hud #thumbs #emoBtn#emoBtn{bottom:216px!important}
+html body.warm #hud #thumbs:has(#rideBtn:is(.hidden,.nbHide)) #restBtn#restBtn{bottom:100px!important}
+html body.warm #hud #thumbs:has(#rideBtn:is(.hidden,.nbHide)) #emoBtn#emoBtn{bottom:158px!important}
+/* 📈 long "EXP อาชีพ" bar across the status frame (user ask 13 Dec) */
+html body.warm #hud #card.v2 #jx:not(.hidden){display:block!important;grid-column:1/-1!important;margin:4px 0 0!important}
+html body.warm #hud #card.v2 #jx label{display:flex!important;justify-content:space-between;gap:6px;font-size:10px!important;color:var(--sky)!important;white-space:nowrap}
+html body.warm #hud #card.v2 #jx em{display:inline!important;color:#FFF3E0!important;font-size:9.5px}
+html body.warm #hud #card.v2 #jx s{height:7px!important;margin-top:2px;background:var(--seaDk)!important;border:1px solid rgba(0,0,0,.35)!important;border-radius:4px!important}
+html body.warm #hud #card.v2 #jx u{background:linear-gradient(#F2C866,var(--gold))!important;border-radius:3px}
+/* 🫧 softer frames everywhere (user ask 13 Dec): round corners instead of pixel notches */
+html body.warm .paper,html body.warm .sheet,html body.warm .box,html body.warm .tutCard,html body.warm .mapBox,html body.warm .req,html body.warm #downView,html body.warm #hamMenu{border:3px solid var(--sea)!important;border-radius:16px!important;box-shadow:0 0 0 2px var(--seaDk),0 8px 20px rgba(40,25,12,.35)!important}
+html body.warm .sheet{border-bottom-left-radius:0!important;border-bottom-right-radius:0!important}
+html body.warm .sheet h2{border-radius:10px!important}
+html body.warm .item,html body.warm #qline,html body.warm .jobbox,html body.warm .moreTile,html body.warm .bagSlots,html body.warm input,html body.warm select,html body.warm textarea{border:2px solid var(--sky)!important;border-radius:10px!important;box-shadow:none!important}
+html body.warm .bagSlots .bslot{border-radius:8px!important}
+html body.warm :where(.sheet,.box,.paper,.tutCard,.req,#hamMenu,#dlg,#tradeWin) button:where(:not(.x):not(.tile):not(.round):not(.phApp)),html body.warm .tabs button,html body.warm button.x{clip-path:none!important;border-radius:10px!important}
+html body.warm button.x{border-radius:50%!important}
+html body.warm #hud #card.v2 .sInfo,html body.warm #hud #card.v2 #qBox,html body.warm #hud #mClock,html body.warm #hud #card.v2 #msLine,html body.warm #hud #miniWrap{border:2px solid var(--sky)!important;border-radius:12px!important;box-shadow:0 4px 10px rgba(40,25,12,.35)!important}
+html body.warm #hud #card.v2 .bar s{border-radius:4px!important}
+html body.warm #hud #card.v2 .bar s>*,html body.warm #hud #card.v2 .bar s u{border-radius:3px!important}
+html body.warm #hud #meName{border-radius:999px!important}
+html body.warm #hud #thumbs .round,html body.warm #hud #hamBtn,html body.warm #hud #actBtn#actBtn{clip-path:none!important;border-radius:50%!important}
+html body.warm #hud #hamBtn{border-radius:14px!important}
+html body.warm #hud #topBar .tile,html body.warm #hud #mailFab{border-radius:12px!important;box-shadow:0 0 0 2px var(--sea),0 4px 0 rgba(62,40,24,.3)!important}
+html body.warm #hud #dzChips .bfRow{border-radius:10px;box-shadow:none!important;border:2px solid var(--foam)}
+html body.warm #hud #dzChips .bfRow.dn{border-color:var(--bad)}
+html body.warm #hud #dzChips .bfT,html body.warm #hud #dzChips .chip{border-radius:6px!important}
+html body #hud #rideBtn>span:empty{display:block;width:62%;height:56%;background:url(assets/hud/taxi.webp?v=d1) center/contain no-repeat}   /* 🛵 vehicle emoji is stripped (no-emoji mode): show the scooter picture */
+/* 🔎 readable small text on every screen (fit scan 13 Dec: phone app names 9.5px, furniture info 9.4px) */
+html body #panel .fcard em{font-size:10.5px!important}
+/* 🏷️ no labels under bag / action / rest / ride / emoji (user ask 13 Dec): the pictures say it */
+html body #hud :is(#bagBtn,#actBtn,#restBtn,#rideBtn,#emoBtn) small{display:none!important}
+html body #hud #actBtn span,html body #hud #actBtn img{transform:none}
+/* 💬 the chat's fold button reads "‹ หุบ" next to รวม */
+html body #hud #chatBox #cbFold{color:#fff!important;background:rgba(255,255,255,.18)!important;border:1px solid rgba(255,255,255,.45)!important;border-radius:8px!important;padding:2px 8px!important;font-size:12px!important;white-space:nowrap;width:auto!important;min-width:0!important;max-width:none!important;flex:none!important;overflow:visible!important;height:auto!important;line-height:1.3!important}
+/* 📱 phone / 📖 book screens are not framed by the warm window border */
+html body.warm #panel:is(.phMode,.bookMode) .sheet{border:0!important;box-shadow:none!important;background:none!important;border-radius:0!important}
+html body.warm #hud #card.v2 .qHead>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+html body.warm #hud #card.v2 .qHead{flex-wrap:nowrap!important}
+html body.warm #hud #card.v2 #qCount{white-space:nowrap;flex:none}
+html body #panel.phMode .sheet{outline:0!important}
+html body #hud #chatBox .cbHead{overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}html body #hud #chatBox .cbHead::-webkit-scrollbar{display:none}
+html body #hud #chatBox .cbHead button[data-ct]{padding:2px 6px!important;flex:none!important}
+/* 🏡 NLT Cozy Pixel foundation (Phase 2, 13 Dec): cream parchment + wood rim + soft gold, CSS only, same layout. Off = remove body.nlt in index.html */
+html body.nlt{--nl-wood:#8B5A2B;--nl-woodDk:#5C3A1A;--nl-woodLt:#C08A50;--nl-cream:#FFF4DC;--nl-cream2:#F6E3BC;--nl-gold:#E8B040;--nl-goldDk:#A8741A;--nl-ink:#4A2E16;--nl-mut:#8A6440;--nl-qbg:rgba(74,46,22,.92)}
+/* cream boxes: status, clock, minimap, chat, toasts, ticker pill, key hint */
+html body.nlt:not(.x) #hud #card.v2 :is(.sInfo,#statusBox),html body.nlt:not(.x) #hud #mClock,html body.nlt:not(.x) #hud #miniWrap,html body.nlt:not(.x) #hud #chatBox#chatBox,html body.nlt:not(.x) #hud #ticker#ticker > span,html body.nlt .toast,html body.nlt #keyHint{
+  background:linear-gradient(var(--nl-cream),var(--nl-cream2))!important;border:3px solid var(--nl-woodDk)!important;border-radius:12px!important;
+  box-shadow:inset 0 0 0 2px var(--nl-woodLt),inset 0 3px 0 2px #fff8,0 3px 0 var(--nl-woodDk),0 5px 8px rgba(60,35,15,.3)!important;color:var(--nl-ink)!important;text-shadow:none!important}
+html body.nlt:not(.x) #hud #card.v2 :is(.sInfo,#statusBox) :is(b,span,em,label,small,i,p):not(.chip):not(.tag):not(.chip *),html body.nlt #hud #mClock *,html body.nlt:not(.x) #hud #ticker#ticker > span *,html body.nlt #hud #chatBox :is(#cbMsgs,.cbMsgs) *,html body.nlt .toast *{color:var(--nl-ink)!important;text-shadow:none!important}
+html body.nlt #hud #mClock #cDate,html body.nlt #hud #card.v2 #jxL,html body.nlt #hud #card.v2 #jxV{color:var(--nl-mut)!important}
+html body.nlt #hud #card.v2 .money,html body.nlt #hud #card.v2 .money *{color:var(--nl-goldDk)!important}
+html body.nlt #hud #chatBox #cbFold{color:var(--nl-ink)!important;background:var(--nl-cream2)!important;border-color:var(--nl-woodLt)!important}
+html body.nlt #hud #chatBox input{background:#fff!important;border-color:var(--nl-woodLt)!important;color:var(--nl-ink)!important}
+/* quest + story: dark wood card, cream text, gold heading (as in the concept) */
+html body.nlt:not(.x) #hud #card.v2 :is(#qBox,#msLine){background:var(--nl-qbg)!important;border:3px solid var(--nl-woodDk)!important;border-radius:12px!important;box-shadow:inset 0 0 0 2px var(--nl-woodLt),0 3px 0 #3A230E,0 5px 8px rgba(60,35,15,.3)!important;color:var(--nl-cream)!important}
+html body.nlt #hud #card.v2 :is(#qBox,#msLine) *{color:var(--nl-cream)!important}
+html body.nlt #hud #card.v2 .qHead b,html body.nlt #hud #card.v2 .qHead span:first-child{color:var(--nl-gold)!important}
+html body.nlt #hud #card.v2 #qList>*{background:rgba(255,244,220,.1)!important;border:1px solid rgba(232,176,64,.35)!important}
+/* bars: wood track, bright fills */
+html body.nlt #hud #card.v2 :is(.bar,#jx) s{background:#5C3A1A!important;border:2px solid var(--nl-woodDk)!important;border-radius:99px!important;box-shadow:inset 0 2px 0 rgba(0,0,0,.25)!important}
+html body.nlt #hud #card.v2 :is(.bar,#jx) s>*{border-radius:99px!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.4)!important}
+html body.nlt #hud #card.v2 .bar[data-bar=energy] u{background:#5DBB3C!important}
+html body.nlt #hud #card.v2 .bar[data-bar=hunger] u{background:#F0922E!important}
+html body.nlt #hud #card.v2 .bar[data-bar=health] u{background:#E14B4B!important}
+html body.nlt #hud #card.v2 .bar[data-bar=happy] u{background:#45A0E6!important}
+html body.nlt #hud #card.v2 #jx u{background:var(--nl-gold)!important}
+/* round buttons + tiles: cream disc, wood rim, gold action */
+html body.nlt #hud :is(#thumbs .round,#topBar .tile,#mailFab,#hamBtn){background:radial-gradient(circle at 50% 35%,#fff,var(--nl-cream2))!important;border:3px solid var(--nl-woodDk)!important;box-shadow:inset 0 0 0 2px var(--nl-woodLt),0 3px 0 var(--nl-woodDk),0 5px 8px rgba(60,35,15,.3)!important;color:var(--nl-ink)!important}
+html body.nlt #hud #actBtn#actBtn :is(small,b,span){color:var(--nl-ink)!important;text-shadow:none!important}
+html body.nlt #hud #hamBtn b.q{background:linear-gradient(var(--nl-woodDk) 0 0) top/100% 4px no-repeat,linear-gradient(var(--nl-woodDk) 0 0) center/100% 4px no-repeat,linear-gradient(var(--nl-woodDk) 0 0) bottom/100% 4px no-repeat!important}
+html body.nlt #hud #mePortrait{border-color:var(--nl-woodDk)!important;background:var(--nl-cream)!important}
+html body.nlt #hud #meName{background:var(--nl-woodDk)!important;color:var(--nl-cream)!important;border-color:var(--nl-gold)!important}
+html body.nlt #hud #stick{border-color:rgba(92,58,26,.55)!important;background:rgba(255,244,220,.25)!important}
+html body.nlt #hud #stick i{background:radial-gradient(circle at 50% 35%,#fff,var(--nl-cream2))!important;border:3px solid var(--nl-woodDk)!important}
+/* windows: cream sheet, wood title plate, gold close */
+html body.nlt .sheet{background:var(--nl-cream)!important;border:3px solid var(--nl-woodDk)!important;box-shadow:inset 0 0 0 2px var(--nl-woodLt),0 8px 20px rgba(60,35,15,.35)!important}
+html body.nlt .sheet h2{background:linear-gradient(var(--nl-woodLt),var(--nl-wood))!important;color:var(--nl-cream)!important;border:2px solid var(--nl-woodDk)!important;box-shadow:inset 0 2px 0 #E0B07A!important;text-shadow:0 1px 0 var(--nl-woodDk)!important}
+html body.nlt button.x{background:var(--nl-gold)!important;border:2px solid var(--nl-woodDk)!important;box-shadow:0 2px 0 var(--nl-woodDk)!important}
+html body.nlt button.x::before{color:var(--nl-woodDk)!important}
+html body.nlt #hamMenu{background:var(--nl-cream)!important;border:3px solid var(--nl-woodDk)!important;box-shadow:inset 0 0 0 2px var(--nl-woodLt),0 8px 20px rgba(60,35,15,.35)!important}
+html body.nlt #hud #card.v2 #qBox #cardToggle,html body.nlt #hud #card.v2 #qBox #cardToggle *{background:var(--nl-gold)!important;color:var(--nl-woodDk)!important;border-color:var(--nl-woodDk)!important}
+/* 🧭 nlt quick nav (Phase 2A): strip on top of ☰ menu + landscape row left of ☰ */
+html body.nlt .navQ{grid-column:1/-1;display:flex;gap:6px;justify-content:space-between;padding:4px 2px 8px;margin-bottom:6px;border-bottom:2px dashed var(--nl-woodLt);width:100%}
+html body.nlt .navQ button{position:relative;flex:1 1 0;min-width:48px;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 2px!important;
+  background:linear-gradient(#FFF8E8,var(--nl-cream2))!important;border:2px solid var(--nl-woodDk)!important;border-radius:10px!important;box-shadow:inset 0 0 0 1px #fff,0 3px 0 var(--nl-woodDk)!important;color:var(--nl-ink)!important;cursor:pointer;font:inherit}
+html body.nlt .navQ button i{font-style:normal;font-size:20px;line-height:1}
+html body.nlt .navQ button .nqL{font-size:11px;font-weight:700;line-height:1.1;white-space:nowrap}
+html body.nlt .navQ button em{position:absolute;top:-6px;right:-4px;min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:#D93B30;color:#fff;font:700 10px/16px sans-serif;border:1.5px solid #fff}
+html body.nlt .navQ button:hover{filter:brightness(1.05)}
+html body.nlt .navQ button:active{transform:translateY(2px);box-shadow:inset 0 0 0 1px #fff,0 1px 0 var(--nl-woodDk)!important}
+html body.nlt .navQ button:focus-visible{outline:2px solid var(--nl-gold);outline-offset:2px}
+html body.nlt #navQ{position:fixed;z-index:40;pointer-events:auto}
+html body.nlt #navQ.hidden{display:none!important}
+html body.nlt #navQ .navQ{border:0;margin:0;padding:0;gap:4px}
+html body.nlt #navQ .navQ button{flex:none;width:44px;min-width:44px;min-height:44px;height:44px;padding:2px!important}
+html body.nlt #navQ .navQ button .nqL{display:none}
+html body.nlt #navQ .navQ button i{font-size:21px}
+html body.nlt .navQ button i :is(img,.pxi){width:26px!important;height:26px!important;--pxs:26px}
+/* 🎀 nlt avatar frame + level ribbon (Phase 2B). Cosmetic profile frames (.hasFrame) keep their own look; ribbon shows on both */
+html body.nlt #hud #card.v2 .pfp:not(.hasFrame) #mePortrait{border:3px solid var(--nl-woodDk)!important;box-shadow:0 0 0 2px var(--nl-gold),0 0 0 4px var(--nl-wood),0 4px 0 2px var(--nl-woodDk),0 6px 8px rgba(60,35,15,.35)!important;background:var(--nl-cream)!important;image-rendering:auto}
+html body.nlt #hud #card.v2 .pfp{overflow:visible!important}
+html body.nlt #hud #card.v2 #meLv[hidden]{display:block!important}
+html body.nlt #hud #card.v2 #meLv{position:absolute;z-index:6;top:-7px;left:50%;transform:translateX(-50%);pointer-events:none;white-space:nowrap;
+  font:800 10px/14px var(--ui,sans-serif);letter-spacing:.2px;color:var(--nl-woodDk);padding:0 7px;
+  background:linear-gradient(#FFE59A,var(--nl-gold) 55%,#D89A28);border:2px solid var(--nl-woodDk);border-radius:4px;
+  box-shadow:inset 0 1px 0 #FFF4C8,0 2px 0 var(--nl-woodDk);text-shadow:0 1px 0 #FFF1C0}
+html body.nlt #hud #card.v2 #meLv::before,html body.nlt #hud #card.v2 #meLv::after{content:'';position:absolute;top:3px;width:6px;height:10px;background:#C8862A;border:2px solid var(--nl-woodDk);z-index:-1}
+html body.nlt #hud #card.v2 #meLv::before{left:-7px;border-right:0;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,45% 50%)}
+html body.nlt #hud #card.v2 #meLv::after{right:-7px;border-left:0;clip-path:polygon(0 0,100% 0,55% 50%,100% 100%,0 100%)}
+/* 🧩 nlt HUD settings (Phase 2C): hide groups the player switched off (protected: #stick #actBtn #hamBtn #phoneBtn #eyeBtn; 'buttons' = only bag/rest/ride/emoji, never the situational ones) */
+html body.nlt.hvOff-status #hud#hud #card .sTop,html body.nlt.hvOff-status #hud#hud #statusBox#statusBox,
+html body.nlt.hvOff-quests #hud#hud #qBox#qBox,html body.nlt.hvOff-quests #hud#hud #msLine#msLine,
+html body.nlt.hvOff-map #hud#hud #miniWrap#miniWrap,html body.nlt.hvOff-map #hud#hud #mClock#mClock,
+html body.nlt.hvOff-chat #hud#hud #chatBox#chatBox,html body.nlt.hvOff-chat #hud#hud #cbOpen#cbOpen,
+html body.nlt.hvOff-ticker #hud#hud #ticker#ticker,
+html body.nlt.hvOff-buttons #hud#hud #thumbs#thumbs :is(#bagBtn,#restBtn,#rideBtn,#emoBtn).round{display:none!important}
+/* 🪵 nlt polish (Phase 2D): online pill + 👁️ in the same cream/wood language */
+html body.nlt #hud #cbOn:not(.cbHead *),html body.nlt #topRight #cbOn{background:var(--nl-cream)!important;color:var(--nl-ink)!important;border:2px solid var(--nl-woodDk)!important;box-shadow:0 2px 0 var(--nl-woodDk)!important;text-shadow:none!important}
+html body.nlt #cbOn *{color:var(--nl-ink)!important}
+html body.nlt #eyeBtn{background:radial-gradient(circle at 50% 35%,#fff,var(--nl-cream2))!important;border:2px solid var(--nl-woodDk)!important;box-shadow:0 2px 0 var(--nl-woodDk),0 3px 6px rgba(60,35,15,.3)!important}
+/* 🪵 nlt 2D.1: the news ticker slides BEHIND the status card, top tiles and minimap (it ran over their top ~19px on wide screens); still in front of the town */
+html body.nlt:not(.x) #hud #ticker#ticker{z-index:-1!important}
+/* 🪵 nlt 2F.3: short landscape → 👁️ steps left of the ride/rest/emoji column (it sat on them); a player-dragged eye keeps its spot (makeDrag writes left/top/right inline !important) */
+@media (orientation:landscape) and (max-height:520px){html body.nlt #eyeBtn{right:calc(70px + env(safe-area-inset-right))}}
+/* 🪵 nlt 2F.3: hide the job EXP number again (rule 1409 hid it; the warm theme turned it back on and it ran out of the status card). Label + bar stay */
+html body.nlt #hud #card.v2 #jx#jx em{display:none!important}
+/* 🪵 nlt 2F.4.1: the date under the clock was 7.5px and the box was a fixed half of the minimap, so long months (พฤศจิกายน) ran past its border. Box now fits its text (never narrower than before), date 9.5px. Farm HUD keeps its own clock (:not(.farm)) */
+html body.nlt:not(.farm) #hud #topRight #mClock{width:auto!important;min-width:50%!important}
+
+/* 3A.1 Wooden panel foundation. Opt in only sheets identifiable without touching payment or HUD. */
+html body.nlt:not(.farm,.hw,.royal) #panel > .sheet.shQ{
+  --panel-edge:#503321;
+  --panel-wood:#99663d;
+  --panel-paper:#f5e6c8;
+  --panel-gold:#d8aa51;
+  --panel-green:#77965d;
+  zoom:1!important;
+  box-sizing:border-box;
+  width:min(600px,100%)!important;
+  max-height:calc(100dvh - 12px - env(safe-area-inset-top))!important;
+  padding:7px 8px calc(12px + env(safe-area-inset-bottom))!important;
+  border:4px solid var(--panel-edge)!important;
+  border-radius:18px!important;
+  background:linear-gradient(var(--nl-cream),var(--panel-paper))!important;
+  box-shadow:inset 0 0 0 4px var(--panel-wood),inset 0 0 0 6px var(--nl-woodLt),0 5px 12px #30160666!important;
+  color:var(--nl-ink);
+  & #panelBody > h2{
+    box-sizing:border-box;min-height:48px;margin:0 0 8px;padding:9px 48px 9px 10px!important;line-height:1.4;font-size:18px!important;
+    border-radius:10px!important;
+    background:linear-gradient(var(--nl-woodLt),var(--panel-wood) 48%,var(--nl-woodDk))!important;
+  }
+  & .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+  & button:not(.x){
+    box-sizing:border-box;min-height:44px;min-width:44px;
+    padding:4px!important;font-size:14px!important;line-height:1.3;
+    white-space:normal;overflow-wrap:anywhere;
+    background:linear-gradient(var(--nl-cream),var(--nl-cream2))!important;
+    color:var(--nl-ink)!important;text-shadow:none!important;
+    border:2px solid var(--panel-wood)!important;border-radius:10px!important;
+    box-shadow:inset 0 2px #fff6,0 2px var(--nl-woodDk)!important;
+  }
+  & .tabs button.primary{
+    background:linear-gradient(#ffe599,var(--panel-gold))!important;
+    border-color:var(--panel-edge)!important;
+  }
+  & #panelX{width:44px;height:44px;margin:2px 2px 0 0;top:2px}
+  & button.good{
+    background:linear-gradient(var(--panel-green),#45632e)!important;
+    color:white!important;text-shadow:0 1px 2px #213414!important;
+  }
+  & button:enabled:active{transform:translateY(2px)}
+  & button:focus-visible{outline:3px solid var(--nl-woodDk);outline-offset:2px}
+  & .item:not(.done){padding:6px!important;gap:5px;background:var(--nl-cream)!important;border:2px solid var(--panel-wood)!important}
+  & .item .nm{min-width:0;font-size:15px;overflow-wrap:anywhere}
+  & .item small,& .sub{font-size:13px!important;line-height:1.45}
+  & .col2{gap:5px}
+}
+
+/* 3A.2 Inventory only. Keep wardrobe, home storage and other themes independent. */
+html body.nlt:not(.farm,.hw,.royal) #panel.bagMode > .sheet.shBag{
+  --bag-edge:#503321;
+  --bag-line:#b38150;
+  zoom:1!important;
+  box-sizing:border-box;
+  width:min(1020px,98vw)!important;
+  max-width:100%!important;
+  max-height:calc(100dvh - 10px - env(safe-area-inset-top))!important;
+  padding:6px 8px calc(10px + env(safe-area-inset-bottom))!important;
+  background:linear-gradient(var(--nl-cream),#f5e6c8)!important;
+  border:4px solid var(--bag-edge)!important;
+  border-radius:16px!important;
+  box-shadow:inset 0 0 0 4px #99663d,inset 0 0 0 6px var(--nl-woodLt),0 6px 16px #25170766!important;
+  & #panelX{width:44px!important;height:44px!important;margin:2px;top:2px;z-index:5}
+  & #panelBody > h2{
+    display:flex;align-items:center;box-sizing:border-box;min-height:48px;
+    margin:0;padding:4px 48px 4px 8px!important;border-radius:10px;
+    font-size:17px!important;background:linear-gradient(var(--nl-woodLt),#99663d 45%,var(--nl-woodDk))!important;
+  }
+  & .bagCash{margin:5px auto 0;height:44px;width:fit-content;max-width:100%;overflow:auto;background:var(--bag-edge)!important}
+  & .bcG{min-height:44px;min-width:44px}
+  & .bagMain{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+  & #bagSrch{margin:0!important;min-width:0;min-height:44px;font-size:16px!important;border:2px solid var(--bag-line)!important;border-radius:12px;background:#fff9ec!important;color:var(--nl-ink)!important}
+  & .bagBar{grid-row:2;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+  & .bagBar > span{display:none}
+  & .bagCats{padding:3px;gap:5px}
+  & .bagBar button,& .bcat{
+    flex:none;min-height:44px;min-width:44px;padding:4px 7px!important;
+    font-size:14px!important;line-height:1.25;overflow-wrap:anywhere;
+    color:var(--nl-ink)!important;text-shadow:none!important;
+    background:linear-gradient(var(--nl-cream),var(--nl-cream2))!important;
+    border:1px solid var(--bag-line)!important;border-radius:10px!important;
+    box-shadow:inset 0 2px #fff9,0 2px #88582f!important;
+  }
+  & .bcat small{font-size:13px!important;opacity:1}
+  & .bcat.on,& .bagBar .primary{background:linear-gradient(#ffeb9c,var(--nl-gold))!important;border-color:var(--nl-goldDk)!important}
+  & .bagSlots{
+    grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:4px;padding:4px;
+    grid-auto-rows:max-content; /* Keep square slots from overlapping when the grid scrolls. */
+    background:#d9b586!important;border:1px solid var(--bag-line)!important;
+    border-radius:12px;overflow-y:auto!important;max-height:clamp(116px,36dvh,400px)!important;
+  }
+  & .bagSlots .bslot{
+    box-sizing:border-box;min-width:0;width:100%;height:auto!important;aspect-ratio:1;
+    background:linear-gradient(#fffaf0,#f8e4be)!important;border:1px solid var(--bag-line)!important;
+    box-shadow:inset 0 2px 4px #905c332a!important;
+  }
+  & .bslot.r2{border-color:#2e9e3a!important}
+  & .bslot.r3{border-color:#1d7fd6!important}
+  & .bslot.r4{border-color:#9a45d6!important}
+  & .bslot.r5{border-color:#e07b00!important}
+  & .bslot.r6{border-color:#d8303c!important}
+  & .bslot.empty{opacity:.55}
+  & .bagSlots .bslot.on{background:#ffecac!important;border:2px solid #9e610f!important;box-shadow:inset 0 0 0 2px #ffcb45!important}
+  & .bslot i{bottom:1px;right:1px;padding:1px 3px;border-radius:5px;background:var(--nl-cream);color:var(--bag-edge);font-size:12px;text-shadow:none}
+  & .bagDet{position:relative;inset:auto;background:var(--nl-cream)!important;border:2px solid var(--bag-line)!important;border-radius:12px;gap:5px;padding:8px;box-shadow:inset 0 2px #fff}
+  & .bdAct button{min-height:44px;min-width:44px}
+  & .bdAct button.primary,& .bdAct button.good{background:linear-gradient(#77965d,#456333)!important;color:white!important;border:2px solid #405626!important}
+  & button:focus-visible{outline:3px solid var(--nl-woodDk);outline-offset:-3px}
+  @media (min-width:700px),(orientation:landscape) and (max-height:520px){
+    & #panelBody{position:relative}
+    & .bslot canvas{width:min(78%,74px)!important;height:auto!important;image-rendering:pixelated}
+    & .bagCash{position:absolute;z-index:3;right:58px;top:2px;margin:0;max-width:55%}
+    & .bagG{grid-template-columns:clamp(92px,13vw,136px) minmax(0,1fr) clamp(190px,24vw,248px)!important}
+    & .bagCats{max-height:calc(100dvh - 100px);overflow:auto}
+    & .bcat{flex-direction:row;justify-content:center;gap:4px}
+    & .bagDet{grid-column:auto!important;max-height:calc(100dvh - 120px);overflow:auto}
+    & .bagSlots{max-height:clamp(120px,100dvh - 202px,460px)!important}
+  }
+  @media (max-width:699px) and (min-height:521px),(max-width:699px) and (orientation:portrait){
+    & .bagG{grid-template-columns:minmax(0,1fr)!important}
+    & .bagCats{flex-direction:row;overflow:auto}
+    & .bagDet{grid-column:1!important;max-height:none}
+    & .bdAct{flex-direction:row;flex-wrap:wrap}
+    & .bdAct button{flex:1 1 auto;padding:4px!important}
+  }
+}
+

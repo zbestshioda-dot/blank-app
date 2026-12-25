@@ -1,0 +1,238 @@
+/* ☕ Espresso + parchment palette (user-set 17 Dec): colour only, layout untouched. Off = delete this block.
+   HUD rgba(38,27,20,.85) · menus #F3E9D7/#E7D8BE · wood #4E3629/#70503B · brass #C9A15A · ink #2F2119 · cream #FAF3E6 · ok #5B7A46/#C88836 · warn #B34B3E */
+html body.warm,html body.nlt{
+  --esp:rgba(38,27,20,.85);--brass:#C9A15A;--cream:#FAF3E6;--inkB:#2F2119;--moss:#5B7A46;--amber:#C88836;--terra:#B34B3E;
+  --paper:#F3E9D7;--paper2:#E7D8BE;--paper3:#F8F1E4;--ink:#2F2119;--txt:#2F2119;--mut:#6B5040;--line:#70503B;
+  --wood:#70503B;--woodDk:#4E3629;--woodLt:#C9A15A;--acc:#C88836;--gold:#C9A15A;--ok:#5B7A46;--bad:#B34B3E;--pill:#4E3629;--pillOk:#5B7A46;--bg:#261B14;
+  --sea:#70503B;--seaDk:#4E3629;--coral:#B34B3E;--coralDk:#7E3329;--sky:#C9A15A;--sand:#F3E9D7;--foam:#5B7A46;
+  --nl-wood:#70503B;--nl-woodDk:#4E3629;--nl-woodLt:#C9A15A;--nl-cream:#F3E9D7;--nl-cream2:#E7D8BE;--nl-gold:#C9A15A;--nl-goldDk:#8E6E35;--nl-ink:#2F2119;--nl-mut:#6B5040;--nl-qbg:rgba(38,27,20,.85)}
+/* HUD on the map (dark-wood "gk" boxes): espresso glass, brass rim, cream text */
+html body.nlt:not(.farm):not(.x){--gk-wood:linear-gradient(180deg,rgba(46,33,24,.88),rgba(38,27,20,.85));--gk-ink:#FAF3E6;
+  --gk-edge:inset 0 0 0 1px #C9A15A,inset 0 2px 0 rgba(250,243,230,.12),inset 0 -3px 0 rgba(0,0,0,.25),0 0 0 1px rgba(201,161,90,.25),0 3px 7px rgba(0,0,0,.5)}
+html body.nlt #hud #meMoney,html body.nlt #hud #meMoney *{color:#F0D58C!important}
+/* menus: parchment page, weathered-wood frame + brass line, wood-brown heading, terracotta ✕ */
+html body.nlt:not(.x) :is(#panel:not(.phMode):not(.bookMode):not(.soc),#crop,#mg,#tradeWin) .sheet.sheet,html body.nlt:not(.farm,.hw,.royal):not(.x) #panel#panel.bagMode > .sheet.sheet.shBag{border-color:#4E3629!important;
+  background:repeating-linear-gradient(0deg,rgba(112,80,59,.05) 0 2px,#0000 2px 6px),radial-gradient(ellipse at 50% 40%,#F3E9D7,#E7D8BE 100%)!important;box-shadow:inset 0 0 0 2px #C9A15A,inset 0 0 18px rgba(112,80,59,.22),0 0 0 2px #261B14,0 8px 22px rgba(0,0,0,.5)!important;color:#2F2119}
+html body.nlt:not(.x) :is(#panel#panel,#crop#crop,#mg#mg) .sheet.sheet h2,html body.nlt:not(.farm,.hw,.royal):not(.x) #panel#panel.bagMode > .sheet.sheet.shBag #panelBody#panelBody > h2{color:#4E3629!important;box-shadow:inset 0 -2px 0 #C9A15A!important}
+html body.nlt:not(.x) .sheet.sheet button.x.x:not(#panel.soc *)::before{color:#B34B3E!important}
+/* buttons: plain = parchment + wood rim · primary moss · warn terracotta · selected tab brass */
+html body.nlt:not(.x) #panel#panel .sheet button:is([class=""],:not([class]),[class="big"],.primary,.good,.warn){--bc:#F3E9D7;--bb:#70503B;color:#2F2119}
+html body.nlt:not(.x) #panel#panel .sheet button:is(.primary,.good):not(:disabled){--bc:#5B7A46;--bb:#3F5730;color:#FAF3E6!important;text-shadow:0 1px 0 #2a3a20!important}
+html body.nlt:not(.x) #panel#panel .sheet button.warn:not(:disabled){--bc:#B34B3E;--bb:#7E3329;color:#FAF3E6!important;text-shadow:0 1px 0 #5a2019!important}
+html body.nlt:not(.x) :is(.tabs button,.bagCats .bcat,.bagBar button,.shopT,.lbTab,.ftabs button){--bc:#F3E9D7;--bb:#70503B}
+html body.nlt:not(.x) #panel#panel#panel :is(.tabs button,.rkTabs button,.bagCats .bcat,.bagBar button,.shopT,.ftabs button):is(.on,.sel,.primary,[aria-pressed=true]),html body.nlt:not(.x) :is(.tabs button,.bagCats .bcat,.bagBar button,.shopT,.lbTab,.ftabs button):is(.on,.sel,.primary,[aria-pressed=true]){--bc:#C9A15A;--bb:#8E6E35;color:#2F2119!important;text-shadow:0 1px 0 rgba(255,240,210,.5)!important}
+html body.nlt #cbForm#cbForm button.primary,html body.nlt #callForm#callForm button.primary{background:#5B7A46!important;color:#FAF3E6!important;border-color:#3F5730!important;box-shadow:inset 0 -3px 0 #3F5730!important;text-shadow:0 1px 0 #2a3a20!important}
+/* 🖼️ profile frame (user art 17 Dec): wood-gold ring with leaves + wooden name plate; the name sits on the plate. Bought frames (.hasFrame) keep their own look */
+html body.nlt:not(.x) #hud #card.v2 .pfp:not(.hasFrame)::after{left:-10.7%!important;top:-2.1%!important;width:119.2%!important;height:123.3%!important;background:url(assets/ui/pframe.webp?v=1) center/100% 100% no-repeat!important}
+html body.nlt:not(.x) #hud #card.v2 .pfp:not(.hasFrame) #meName#meName{background:none!important;top:calc(84% + 3px)!important;bottom:auto!important;left:47%!important;z-index:6!important;color:#FAF3E6!important;text-shadow:0 1px 1px #2a160a,0 0 2px #2a160a!important;max-width:54px!important;padding:0 2px!important}
+html body.nlt:not(.x) #hud #card.v2 .pfp:not(.hasFrame) #lvRing{opacity:0!important}
+/* 🪵 HUD kit (user art 17 Dec): wood + brass buttons, cream icon tiles, compass minimap ring. Pictures: assets/ui/hk_*.webp (transparent) */
+html body.nlt:not(.x) #hud#hud #actBtn#actBtn#actBtn#actBtn{background:url(assets/ui/hk_big.webp?v=1) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;border-radius:50%!important;filter:drop-shadow(0 4px 5px rgba(20,10,4,.45))}
+html body.nlt:not(.x) #hud#hud #actBtn#actBtn#actBtn::before,html body.nlt:not(.x) #hud#hud #actBtn#actBtn#actBtn::after{background:none!important;border:0!important;box-shadow:none!important}
+html body.nlt:not(.x) #hud#hud#hud :is(#thumbs .round.round,#hamBtn#hamBtn),html body.nlt:not(.x) #rideBtn#rideBtn#rideBtn{background:var(--ic,linear-gradient(#0000,#0000)) center/58% 58% no-repeat,url(assets/ui/hk_mid.webp?v=1) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;border-radius:50%!important;filter:drop-shadow(0 3px 4px rgba(20,10,4,.4))}
+html body.nlt:not(.x) #hud#hud#hud #mailFab#mailFab,html body.nlt:not(.x) #hud#hud#hud #mailFab#mailFab:is(:hover,:active){background:var(--ic,linear-gradient(#0000,#0000)) center/58% 58% no-repeat,url(assets/ui/hk_s1.webp?v=1) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;border-radius:50%!important;width:60px!important;height:60px!important;filter:drop-shadow(0 3px 4px rgba(20,10,4,.4))}
+html body.nlt:not(.x) #hud#hud#hud #topBar .tile.tile,html body.nlt:not(.x) #hud#hud#hud #topBar .tile.tile:is(:hover,:active){background:var(--ic,linear-gradient(#0000,#0000)) center/70% 70% no-repeat,url(assets/ui/hk_tile.webp?v=1) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;border-radius:10px!important}
+html body.nlt:not(.x) #hud#hud #miniWrap#miniWrap{width:min(150px,25vw)!important;height:min(150px,25vw)!important;border-radius:50%!important;overflow:visible!important;background:none!important;border:0!important;box-shadow:none!important}
+html body.nlt:not(.x) #hud#hud #miniWrap#miniWrap #mini{position:absolute!important;left:50%!important;top:50%!important;width:79%!important;height:79%!important;transform:translate(-50%,-50%)!important;border-radius:50%!important;object-fit:cover;border:0!important;box-shadow:none!important}
+html body.nlt:not(.x) #hud#hud #miniWrap#miniWrap::after{content:''!important;position:absolute!important;inset:0!important;background:url(assets/ui/hk_map.webp?v=1) center/100% 100% no-repeat!important;pointer-events:none;z-index:2;border:0!important;box-shadow:none!important;filter:drop-shadow(0 3px 4px rgba(20,10,4,.45))}
+html body.nlt:not(.x) #hud#hud #miniWrap#miniWrap #miniName{z-index:3}
+html body.nlt:not(.x) #hud#hud #card.v2 .pfp:not(.hasFrame) #mePortrait#mePortrait{position:absolute!important;inset:auto!important;left:-6px!important;top:-3px!important;width:84px!important;height:84px!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:none!important;object-fit:cover!important;clip-path:circle(33px at 50% 47.5%)!important;max-width:none!important}
+html body #keyHint#keyHint{min-height:40px!important;min-width:40px!important;align-items:center;justify-content:center;box-sizing:border-box}   /* ⌨️ 40px finger target (uifit_check) */
+/* 🪵 panel titles on the same painted signboard as the building names (user 17 Dec): ends kept, middle stretches with the title */
+html body.nlt:not(.x) :is(#panel#panel,#crop#crop,#mg#mg) .sheet.sheet h2#h2,html body.nlt:not(.x) :is(#panel#panel,#crop#crop,#mg#mg) .sheet.sheet > h2,html body.nlt:not(.x) :is(#panel#panel,#crop#crop,#mg#mg) .sheet.sheet #panelBody > h2{
+  width:fit-content!important;max-width:calc(100% - 70px)!important;margin:2px auto 10px!important;padding:9px 34px 10px!important;min-height:0!important;
+  border-style:solid!important;border-width:0 30px!important;border-color:transparent!important;border-image:url(assets/ui/signboard.webp?v=1) 0 70 fill / 0 30px stretch!important;
+  background:none!important;box-shadow:none!important;border-radius:0!important;color:#FAF3E6!important;text-shadow:0 1px 0 #2a160a,0 0 3px #2a160a!important;line-height:1.25!important}
+html body.nlt:not(.x) :is(#panel#panel,#crop#crop,#mg#mg) .sheet.sheet h2 small{color:#E7D8BE!important}
+/* 👻 bottom-right buttons see-through so the map shows (user 17 Dec); solid again while pressed */
+html body.nlt:not(.x) #hud#hud #actBtn#actBtn#actBtn#actBtn,html body.nlt:not(.x) #hud#hud#hud #thumbs .round.round{opacity:.7!important;transition:opacity .12s}
+html body.nlt:not(.x) #hud#hud #actBtn#actBtn#actBtn#actBtn:active,html body.nlt:not(.x) #hud#hud#hud #thumbs .round.round:active{opacity:1!important}
+html body.nlt:not(.x):has(#ticker:not(.hidden)) #hud#hud #miniWrap#miniWrap{margin-top:20px!important}   /* 📢 room for the news ticker above the round minimap */
+/* 🧰 UI kit 2 (user art 18 Dec): wood frame with brass corners, cream/green tabs, green/cream/red buttons, round ✕, wood slots. Pictures: assets/ui/k_*.webp */
+html body.nlt:not(.x) :is(#panel:not(.phMode):not(.bookMode):not(.soc),#crop,#mg,#tradeWin) .sheet.sheet.sheet,html body.nlt:not(.farm,.hw,.royal):not(.x) #panel#panel.bagMode > .sheet.sheet.shBag.shBag{border-style:solid!important;border-width:12px!important;border-color:transparent!important;border-image:url(assets/ui/k_frame.webp?v=1) 46 / 34px / 10px stretch!important;background-clip:border-box!important;box-shadow:0 10px 26px rgba(0,0,0,.5)!important;border-radius:4px!important}
+html body.nlt:not(.x) #panel#panel#panel :is(.tabs button,.rkTabs button,.bagCats .bcat,.shopT,.ftabs button),html body.nlt:not(.x) :is(#crop,#mg) :is(.tabs button,.ftabs button){border-style:solid!important;border-width:9px 7px!important;border-color:transparent!important;border-image:url(assets/ui/k_tabC.webp?v=1) 24 14 fill / 9px 7px stretch!important;background:none!important;box-shadow:none!important;color:#2F2119!important;text-shadow:none!important}
+html body.nlt:not(.x) #panel#panel#panel :is(.tabs button,.rkTabs button,.bagCats .bcat,.shopT,.ftabs button):is(.on,.sel,.primary,[aria-pressed=true]),html body.nlt:not(.x) :is(#crop,#mg) :is(.tabs button,.ftabs button):is(.on,.sel,.primary){border-image:url(assets/ui/k_tabG.webp?v=1) 24 14 fill / 9px 7px stretch!important;color:#FAF3E6!important;text-shadow:0 1px 0 #2a3a20!important}
+html body.nlt:not(.x) #panel#panel#panel .sheet button:is([class=""],:not([class]),[class="big"]):not(:disabled){border-style:solid!important;border-width:9px 8px!important;border-color:transparent!important;border-image:url(assets/ui/k_btnC.webp?v=1) 24 13 fill / 9px 8px stretch!important;background:none!important;box-shadow:none!important;color:#2F2119!important}
+html body.nlt:not(.x) #panel#panel#panel .sheet button:is(.primary,.good):not(:disabled):not(.bslot):not(.bcat){border-style:solid!important;border-width:9px 10px!important;border-color:transparent!important;border-image:url(assets/ui/k_btnG.webp?v=1) 24 20 fill / 9px 10px stretch!important;background:none!important;box-shadow:none!important;color:#FAF3E6!important;text-shadow:0 1px 0 #2a3a20!important}
+html body.nlt:not(.x) #panel#panel#panel .sheet button.warn:not(:disabled){border-style:solid!important;border-width:9px 8px!important;border-color:transparent!important;border-image:url(assets/ui/k_btnR.webp?v=1) 24 13 fill / 9px 8px stretch!important;background:none!important;box-shadow:none!important;color:#FAF3E6!important;text-shadow:0 1px 0 #5a2019!important}
+html body.nlt:not(.x) .sheet.sheet button.x.x:not(#panel.soc *){background:url(assets/ui/k_close.webp?v=1) center/contain no-repeat!important;width:38px!important;height:38px!important}
+html body.nlt:not(.x) .sheet.sheet button.x.x:not(#panel.soc *)::before{content:''!important}
+html body.nlt:not(.x) #panel#panel#panel .bslot.bslot{border-style:solid!important;border-width:7px!important;border-color:transparent!important;border-image:url(assets/ui/k_slot.webp?v=1) 22 / 7px stretch!important;box-shadow:none!important}
+html body.nlt:not(.x) #panel#panel#panel .bslot.bslot.on{box-shadow:0 0 0 2px #f2c14e,0 0 12px 3px rgba(255,200,80,.8)!important}
+html body.nlt:not(.farm,.hw,.royal):not(.x) #panel#panel#panel.bagMode > .sheet.sheet.shBag #panelBody#panelBody > h2{width:fit-content!important;max-width:calc(100% - 70px)!important;margin:2px auto 10px!important;padding:9px 34px 10px!important;border-style:solid!important;border-width:0 30px!important;border-color:transparent!important;border-image:url(assets/ui/signboard.webp?v=1) 0 70 fill / 0 30px stretch!important;background:none!important;box-shadow:none!important;color:#FAF3E6!important;text-shadow:0 1px 0 #2a160a,0 0 3px #2a160a!important}
+
+/* 💬 talk box (user ref 17 Dec): parchment page in a wood + brass frame, wooden name plate, warm-toned portrait, dimmed town behind */
+html body #dlg#dlg{background:none!important;border:0 solid transparent!important;border-width:20px 22px!important;border-image:url(assets/ui/k_dlgbox.webp?v=1) 58 62 fill / 20px 22px stretch!important;border-radius:0!important;box-shadow:none!important;filter:drop-shadow(0 6px 14px rgba(28,19,13,.5));padding:16px 8px 6px!important;overflow:visible!important}
+html body #dlg#dlg .dlgName{background:none!important;border:0 solid transparent!important;border-width:0 24px!important;border-image:url(assets/ui/k_nameplate.webp?v=1) 0 74 fill / 0 24px stretch!important;border-radius:0!important;box-shadow:none!important;color:#FAF3E6!important;-webkit-text-stroke:0!important;text-shadow:0 2px 0 #2F2119,0 0 3px rgba(47,33,25,.85)!important;font-size:16px!important;padding:7px 2px 8px!important;line-height:1.2!important;left:-10px!important;top:auto!important;bottom:calc(100% + 4px)!important;min-width:120px;text-align:center}
+html body #dlg#dlg .dlgText{color:#2F2119!important;font-size:15.5px}
+html body #dlg#dlg .dlgNext{color:#b08443!important;text-shadow:0 1px 0 #6b4a22}
+#dlg .dlgPic.dlgTc,.dlgImg,.dlgAni{filter:url(#ltWarm)}
+html body #dlg .dlgTc{--tcV:min(58dvh,calc(100dvh - 300px),560px);height:calc(var(--tcV) * var(--tcK,1))!important;max-width:none!important;bottom:calc(100% + 20px - var(--tcV) * (var(--tcK,1) - 1))!important;clip-path:inset(0 0 calc(var(--tcV) * (var(--tcK,1) - 1)) 0)}
+@media(max-height:520px){html body #dlg .dlgTc{--tcV:max(110px,calc(100dvh - 215px))}}
+#dlg .dlgTc[data-m="h"]{animation:tcIn .3s ease-out,tcHop .45s ease-out}
+#dlg .dlgTc[data-m="s"]{animation:tcIn .3s ease-out,tcJolt .35s ease-out}
+#dlg .dlgTc[data-m="a"]{animation:tcIn .3s ease-out,tcShake .4s ease-in-out}
+@keyframes tcHop{40%{translate:0 -10px}}
+@keyframes tcJolt{30%{scale:1.03;translate:0 -6px}}
+@keyframes tcShake{20%{translate:-6px 0}40%{translate:5px 0}60%{translate:-4px 0}80%{translate:2px 0}}
+@media(prefers-reduced-motion:reduce){#dlg .dlgTc[data-m]{animation:none}}
+body.dlgOn::after{content:'';position:fixed;inset:0;background:rgba(28,19,13,.35);z-index:53;pointer-events:none;animation:dlgDim .25s ease}
+@keyframes dlgDim{from{opacity:0}}
+/* Size touch targets after the game's sheet zoom. */
+html body #panel #panelBody :is(input:not([type=hidden]),select,textarea){
+  min-height:var(--tapX)!important;box-sizing:border-box
+}
+html body #panel #panelBody :is(input[type=radio],input[type=checkbox],.lbNav,.lbX),
+html body #panel #panelBody[data-menu]:is([data-menu=cal],[data-menu=chat],[data-menu=mail],[data-menu=settings],[data-menu=fortune],[data-menu=bar],[data-menu=folkgift],[data-menu=grev]) button{
+  min-width:var(--tapX)!important
+}
+#panelBody .pFind.paged{position:sticky;top:0;z-index:4;background:#f7e7c9;padding:4px;border-radius:10px;gap:4px}
+#panelBody .pFind.paged button{min-width:var(--tapX);padding:0;font-size:22px}
+#panelBody .pFind.paged span:not(.pfN){white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:bold}
+#panelBody .pFind.paged .pfN{display:none}
+#panelBody .pFind.paged select{max-width:27%;min-width:0;padding:2px;font:inherit;border-radius:10px}
+#panelBody .pFind.paged:has(select) input{font-size:14px}
+#panelBody .pFind.paged input{width:0;padding:0 6px}
+#panelBody .prefGroup summary{cursor:pointer;padding:12px 8px;font-weight:bold;min-height:var(--tapX);box-sizing:border-box}
+#panelBody .prefGroup+.prefGroup{border-top:1px solid #b99065}
+body.pnOn :is(#notices .routine.queuedReward,.kBan.gold,.kBan.place){visibility:hidden}
+#panelBody .pfHide.pfHide{display:none!important}
+@media(max-height:520px){
+  #panelBody:is([data-menu=market],[data-menu=career]) .npcSay div{
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0
+  }
+}
+
+/* Compact browsing controls on the paper sheets. */
+#panelBody .pFind.paged{scroll-margin-top:48px}
+#panel:not(.phMode):not(.bookMode):not(.bagMode):not(.soc) #panelBody[data-menu] > h2:first-child{
+  position:sticky!important;top:0;z-index:3;background-color:#f6e4c1!important
+}
+#panelBody[data-menu] > h2:first-child ~ .pFind.paged{top:46px}
+#panel .sheet #panelX{z-index:8}
+@media(max-height:520px){
+  #panelBody[data-menu=kitchen] .list.hasItem{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  #panelBody[data-menu=kitchen] .list.hasItem .item{flex-wrap:wrap}
+}
+#panelBody .newsCover{width:32px;height:32px;object-fit:contain;vertical-align:middle;margin-inline-end:6px}
+#panelBody .pDock[hidden],html body #panel#panel #panelBody .list.shopg > .item.pfHide{display:none!important}
+@media(max-width:350px){#panelBody .czGrid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+/* Keep the gem and phone row below the online count, including enlarged HUD text. */
+@media (orientation:portrait){
+  html body:not(.farm) #hud #topBar{top:var(--trBot,calc(208px + env(safe-area-inset-top)))!important}
+  html body:not(.farm) #eyeBtn:not([data-mv]){top:calc(var(--trBot,208px) + 52px)!important}
+}
+
+/* ✍️ hand-drawn icons instead of emoji (user sheet 17 Dec): brown ink, warm tones, sit in the wood/brass HUD */
+html body.nlt:not(.farm):not(.x) #hud#hud#hud #topupBtn,html body.nlt:not(.farm):not(.x) #navQ#navQ#navQ [data-nq=shop]{--ic:url(assets/nlt/ic_gem_d.webp?v=1)}
+html body.nlt:not(.farm):not(.x) #hud#hud#hud #phoneBtn{--ic:url(assets/nlt/ic_phone_d.webp?v=1)}
+html body.nlt:not(.farm):not(.x) #hud#hud#hud #emoBtn{--ic:url(assets/nlt/ic_emoji_d.webp?v=1)}
+html body.nlt:not(.farm):not(.x) #hud#hud#hud #talkBtn{--ic:url(assets/nlt/ic_chat_d.webp?v=1)}
+#ticker>span::before{content:'';display:inline-block;width:1.35em;height:1.35em;margin-right:.35em;vertical-align:-.3em;background:url(assets/nlt/ic_mega_d.webp?v=1) center/contain no-repeat}
+#camBtn>span{font-size:0!important;display:block!important;width:62%;height:62%;margin:auto;background:url(assets/nlt/ic_camera_d.webp?v=1) center/contain no-repeat}
+img.hudI[src*="hud/chat.webp"]{content:url(assets/nlt/ic_chat_d.webp?v=1)}
+#cv.grade{filter:contrast(1.05) saturate(.92) sepia(.06)}   /* 🎨 town colour unifier (canvas only, off on weak phones) */
+#dlg:not(.hasCh) .dlgText{padding-bottom:22px}
+#dlg .dlgNext{font-size:12px;font-style:normal;font-weight:bold;white-space:nowrap}
+#dlg.hasCh{max-height:min(310px,60dvh)!important}
+#dlg.hasCh .dlgCh{max-height:calc(min(310px,60dvh) - 64px);overflow-y:auto;touch-action:pan-y;align-content:start}
+@media (orientation:portrait){html body.nlt:not(.farm) #dlg.hasCh .dlgCh{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Work games share a scaled sheet. Keep targets usable on phones. */
+#miniG{box-sizing:border-box;max-height:calc(100dvh - 16px);overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;overflow-wrap:anywhere}
+#miniG button{min-height:44px;touch-action:manipulation}
+#miniG.mgNew button{pointer-events:none}
+html body #miniG button.mgX{position:absolute;right:4px;top:4px;width:44px;min-height:44px;padding:0;background:none;border:0;box-shadow:none;color:#8a5a34;font-size:18px}
+#miniG .mgH{padding:0 34px}
+/* job mini-games: the same paper and buttons as the other windows (they were a dark navy box) */
+html body #miniG{padding:16px;color:#3b2410;background:#f3e4c3 url(assets/hudw/paper.webp?v=d1) center/cover;border:4px solid #6b4a2a;box-shadow:inset 0 0 0 2px #c08a50,0 10px 40px rgba(0,0,0,.6)}
+#miniG .mgHint{opacity:1;color:#6b4a2a}#miniG .mgQ{color:#4a2a12}
+html body #miniG button{background:#f1e2bf;border:2px solid #6b4a2a;box-shadow:0 2px 0 #6b4a2a;border-radius:10px;color:#4a2a12}
+html body #miniG button.mgBig{background:#6f8f3a;border-color:#3e5420;box-shadow:0 3px 0 #3e5420;color:#fff;text-shadow:0 1px 0 #1f4a12}
+html body #miniG button:active{box-shadow:none;transform:translateY(2px)}
+#miniG :is(.mgBar,.mgTrack){background:#5c3a1a;box-shadow:inset 0 2px 3px #0006}#miniG .mgTrack b{background:#8fc04a}
+#miniG.mgPh{width:min(94vw,460px);touch-action:none}
+@media (max-height:480px){#miniG.mgPh{width:min(96vw,640px);display:grid;grid-template-columns:1fr 170px;column-gap:12px;padding:10px 14px}#miniG.mgPh :is(.mgH,.mgHint){grid-column:1/-1;margin:0}#miniG.mgPh .phVF{grid-row:3/5;height:calc(100dvh - 104px);max-height:260px}#miniG.mgPh .phRoll{gap:4px;margin:4px 0;align-items:center}#miniG.mgPh .phRoll span{width:52px;height:60px}#miniG.mgPh .phRoll canvas{width:42px;height:36px}#miniG.mgPh .phBt{flex-direction:column-reverse;align-self:end}#miniG.mgPh .phCall{flex:none}}
+#mgBody :is(.jgGrid,.jgVend) button{min-height:54px;min-width:0}
+#mgBody .jgGrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:2px;border-width:1px}
+#mgBody .vdStage{max-height:none;width:min(100%,360px);margin:4px auto}
+#mgBody .vdMac{width:69%;left:1%;top:2%}
+#mgBody .vdMac .jgVend{left:2%;right:2%;height:48%;padding:0}
+#mgBody .vdMac .jgVend button{min-height:0}
+#panelBody[data-menu=career] :is(.jobbox,.misSteps li){overflow-wrap:anywhere;min-width:0}
+#mgBody .jgGrid span:not(.pxi){display:grid;place-items:center;font-size:22px;min-width:0}
+#mgBody .jgPair{grid-template-columns:minmax(0,1fr) minmax(57%,220px);gap:4px}
+#mgBody .jgPair .jgGrid{padding:0;gap:1px}
+#mgBody .vdCu{right:1%}
+#mgBody .jgDoc{margin:3px 0;padding:4px}
+#mgBody .jgDoc b{overflow-wrap:anywhere}
+#mgBody .jgCan{box-sizing:border-box;margin-inline:auto;max-width: min(100%,51dvh)}
+@media(max-width:370px){
+  #mgBody .jgPair{grid-template-columns:minmax(0,1fr) 61%}
+  #mgBody .jgGrid span:not(.pxi){font-size:19px}
+  html body #mg#mg .sheet:has(#jgS){max-height:118dvh!important;padding:6px 2px!important}
+}
+@media(orientation:landscape) and (max-height:520px){
+  html body #mg#mg .sheet:has(#jgS){width:116vw!important;max-width:116vw!important;max-height:118dvh!important;padding:8px!important}
+  #mgBody:has(#jgS){display:grid;grid-template-columns:minmax(210px,34%) 1fr;column-gap:18px;align-content:center;align-content:safe center;align-items:center}
+  #mgBody:has(#jgS)>*{grid-column:1;min-width:0}
+  #mgBody:has(#jgS)>:is(.jgPair,.jgCan,.jgGrid,.mgAns,.vdStage){grid-column:2;grid-row:1/10;align-self:center}
+  #mgBody .jgCan{max-width:72dvh}
+  #mgBody .jgCan[height="300"]{max-width:96dvh}
+  #mgBody .vdStage{max-width:min(88dvh,100%)}
+  #mgBody .mgAns{margin:0}
+  #mgBody .jgPair{grid-template-columns:1fr 1fr}
+  #mgBody .jgPair button{min-height:53px}
+  #mgBody .jgCrates{gap:3px}
+}
+#mgBody .jgCrates button{min-width:56px;min-height:54px}
+#panelBody[data-menu=quests] .qitem .col2{display:flex;flex-direction:row;flex-wrap:wrap;justify-content:flex-end;width:100%;gap:6px}
+#panelBody[data-menu=quests] .qitem .col2 button{margin:0;flex:1}
+#panelBody[data-menu=quests] .tabs{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:4px}
+#panelBody[data-menu=quests] .tabs button{min-width:0;white-space:normal;line-height:1.25;padding:4px!important}
+html body.nlt #panel .sheet.shQ #panelX.x{background:url(assets/ui/k_close.webp?v=1) center/contain no-repeat!important;width:44px!important;height:44px!important}
+#panelBody[data-menu=quests] .qitem .col2 button{white-space:normal;overflow-wrap:anywhere}
+@media(min-width:500px){
+  #panelBody[data-menu=quests] .qitem .col2{width:155px;flex:none}
+}
+@media(max-width:370px){
+  #panelBody[data-menu=quests] .qitem .qsay{display:block;margin:0;font-size:12px}
+  #panelBody[data-menu=quests] .qitem .nm{line-height:1.3}
+}
+/* 🛠️ tool shop: the tool you use now is one big row (what you get, what it needs, the button), everything else is folded away */
+#panelBody .gearRow{flex-wrap:wrap}
+#panelBody .gearRow .nm{flex:1 1 180px;min-width:0}
+#panelBody .gearRow .gBon,#panelBody .gearRow .gNeeds{display:flex;flex-wrap:wrap;gap:4px;align-items:baseline;margin-top:3px;font-size:14px}
+#panelBody .gearRow .gBon .up{color:#2f7a2c;font-size:16px}
+#panelBody .gearRow .gPerk{display:block;margin-top:2px;color:#7a4a12;font-weight:700}
+#panelBody .gearRow .gNeed{padding:2px 8px;border-radius:9px;background:#0000000f;font-size:12.5px;line-height:1.5}
+#panelBody .gearRow .gNeed.ok{background:#dcecc4;color:#2f5a1c}
+#panelBody .gearRow .gNeed.no{background:#f7d9cf;color:#a3301c;font-weight:700}
+#panelBody .gearRow.big{border:2px solid #c98a2e;background:#fff4d6}
+#panelBody .gearRow.big .em{flex:0 0 62px;width:62px;height:62px;display:grid;place-items:center}
+#panelBody .gearRow.big .em :is(img,canvas){width:58px;height:58px}
+#panelBody .gearRow.big>button{flex:1 1 100%;min-height:46px;font-size:17px}
+/* Role skills replace the theme's static bag and running shoes while playing. */
+html body #hud#hud #thumbs :is(#bagBtn,#runBtn).wwSk{--ic:none!important;overflow:visible!important}
+html body #hud#hud #thumbs :is(#bagBtn,#runBtn).wwSk::before,
+html body #hud#hud #thumbs :is(#bagBtn,#runBtn).wwSk::after{display:none!important}
+html body #hud#hud #thumbs :is(#bagBtn,#runBtn).wwSk>span:first-child{display:grid!important;place-items:center;position:absolute!important;inset:0!important;width:auto!important;height:auto!important;margin:0!important;background:none!important;opacity:1!important;font:24px/1 sans-serif!important;color:white!important;transform:none!important;pointer-events:none}
+html body #hud#hud #thumbs :is(#bagBtn,#runBtn).wwSk small{display:block!important;position:absolute;top:90%;left:50%;transform:translateX(-50%);padding:2px 5px;background:#302041;border-radius:7px;font:700 11px/1.25 sans-serif!important;white-space:nowrap;pointer-events:none}
+html body #panel#panel #panelBody .pQty button[data-pq]{display:inline-grid!important;place-items:center!important;padding:0!important;line-height:1!important;font-family:Arial,sans-serif!important;font-size:22px!important}
+html body #panel #panelBody[data-menu="god"] h2:first-child{position:static}
+/* 🪵 clock / online count / chat button frames (user art 18 Dec): clock = wood+brass frame (cream cut out) over dark glass, online = wood plate, chat = wood pill */
+html body.nlt #hud#hud#hud#hud #topRight#topRight #mClock#mClock#mClock{background:url(assets/ui/k_clockframe.webp?v=1) 0 0/100% 100% no-repeat,linear-gradient(rgba(36,24,16,.8),rgba(36,24,16,.8)) 50% 35%/90.2% 82.1% no-repeat!important;border:0!important;border-image:none!important;box-shadow:none!important;border-radius:0!important;padding:9px 16px 14px!important}
+html body.nlt #hud#hud#hud#hud #topRight#topRight #mClock#mClock#mClock *{color:#fff3d6!important;text-shadow:0 1px 0 #2a1608!important}
+html body.nlt #hud#hud#hud#hud #cbOn#cbOn#cbOn{background:url(assets/ui/k_onlineplate.webp?v=1) 0 0/100% 100% no-repeat!important;border:0!important;border-image:none!important;box-shadow:none!important;border-radius:0!important;padding-left:16px!important;padding-right:16px!important;color:#fff3d6!important;text-shadow:0 1px 0 #2a1608!important}
+html body.nlt #hud#hud#hud#hud #cbOn#cbOn#cbOn *{color:#fff3d6!important}
+html body.nlt #hud#hud#hud#hud #cbOpen#cbOpen#cbOpen{background:url(assets/ui/k_chatpill.webp?v=1) 0 0/100% 100% no-repeat!important;border:0!important;border-image:none!important;box-shadow:none!important;border-radius:0!important;padding-left:18px!important;padding-right:18px!important;color:#fff3d6!important;text-shadow:0 1px 0 #2a1608!important}
+
+#dream99{position:fixed;inset:0;z-index:2147483600;pointer-events:none;background:linear-gradient(#050a0c4d,#050a0c80),url(assets/ms/bus99_inside.webp) 50% 30%/cover #050a0c;color:#fff;text-align:center;animation:dream99 2s both}
+#dream99 canvas{position:absolute;bottom:12%;left:2%;width:min(58vw,56vh);filter:brightness(.72) sepia(.24) drop-shadow(0 6px 12px #000)}
+#dream99 b,#dream99 strong{position:absolute;z-index:1;left:50%;transform:translateX(-50%);white-space:nowrap;padding:.25em .85em;background:#050813db;border-radius:6px;font-size:clamp(17px,3.4vmin,30px)}
+#dream99 b{top:8%;color:#ffc887;letter-spacing:.08em}
+#dream99 strong{bottom:8%;color:#d8fbee}
+@keyframes dream99{0%,100%{opacity:0}10%,88%{opacity:1}}
+#hud #topRight #mClock #cTime{pointer-events:auto!important;touch-action:manipulation;user-select:none;cursor:pointer}
+#cTime.glitch99{display:inline-block;text-shadow:-2px 0 #ea3875,2px 0 #30d6e4;animation:clock99 .11s steps(2) 6}
+@keyframes clock99{50%{transform:translate(2px,-1px) skew(-9deg)}}
+@media(prefers-reduced-motion:reduce){#cTime.glitch99{animation:none}}

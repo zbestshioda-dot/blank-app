@@ -1,0 +1,426 @@
+/* 🪷 NLT kit pictures (14 Dec, user's ChatGPT kit → tools/add_nlt_kit.py → assets/nlt/): carved teak + gold Thai flowers on the cream/wood look. Off = delete this block */
+html body.nlt:not(.x) :is(#panel:not(.phMode):not(.bookMode),#crop,#mg,#tradeWin) .sheet.sheet{border-style:solid!important;border-image:url(assets/nlt/window9.webp?v=1) 76 fill/26px/8px stretch!important;box-shadow:0 8px 20px rgba(60,35,15,.35)!important}
+html body.nlt:not(.x) .sheet button.x.x{background:url(assets/nlt/close.webp?v=2) center/contain no-repeat!important;border:0!important;box-shadow:none!important}
+html body.nlt:not(.x) .sheet button.x.x::before{color:transparent!important}
+html body.nlt #hud #actBtn#actBtn{background:url(assets/nlt/action.webp?v=1) center/contain no-repeat!important;border:0!important;border-radius:0!important;box-shadow:none!important;filter:drop-shadow(0 4px 4px rgba(60,35,15,.4))}
+html body.nlt:not(.x) #hud #miniWrap#miniWrap{border-style:solid!important;border-image:url(assets/nlt/minimap.webp?v=1) 52/16px/6px stretch!important}
+html body.nlt:not(.x) #hud #ticker#ticker > span{border-style:solid!important;border-image:url(assets/nlt/ticker9.webp?v=1) 30 70 28 160 fill/10px 18px 10px 40px/2px 6px 2px 14px stretch!important;box-shadow:none!important;background:none!important;padding-left:30px!important}
+html body.nlt:not(.x) #hud #card.v2 .pfp #meName#meName{background:url(assets/nlt/nameplate.webp?v=1) center/100% 100% no-repeat!important;border:0!important;color:var(--nl-ink)!important;box-shadow:none!important;padding-left:10px!important;padding-right:10px!important}
+html body.nlt:not(.x) #panel .bagSlots .bslot.bslot{background:url(assets/nlt/slot.webp?v=1) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important}
+html body.nlt:not(.x) #panel .bagSlots .bslot.bslot.on{background-image:url(assets/nlt/slot_on.webp?v=1)!important}
+html body.nlt:not(.farm,.hw,.royal) #panel.bagMode > .sheet.sheet.shBag{border-style:solid!important;border-image:url(assets/nlt/window9.webp?v=1) 76 fill/26px/8px stretch!important;box-shadow:0 6px 16px #25170766!important}
+html body.nlt:not(.x) #hamMenu#hamMenu{border-style:solid!important;border-image:url(assets/nlt/window9.webp?v=1) 76 fill/22px/6px stretch!important;box-shadow:0 8px 20px rgba(60,35,15,.35)!important}
+/* 🪷 kit 2 (14 Dec): title ribbon keeps its ends (9-slice) + flower on top; emoji before titles removed in panels.js */
+html body.nlt:not(.x) :is(#panel,#crop,#mg) .sheet.sheet h2,html body.nlt:not(.farm,.hw,.royal) #panel.bagMode > .sheet.sheet.shBag #panelBody > h2{border-style:solid!important;border-image:url(assets/nlt/title9.webp?v=1) 56 112 40 fill/18px 36px 13px/4px 10px 2px stretch!important;background:none!important;box-shadow:none!important;color:var(--nl-ink)!important;text-shadow:0 1px 0 #fff8!important;position:relative;overflow:visible!important;text-align:center;padding:15px 44px 11px!important;margin-top:12px!important;line-height:1.3!important;min-height:52px;box-sizing:border-box;display:flex;align-items:center}
+html body.nlt:not(.x) :is(#panel,#crop,#mg) .sheet.sheet h2::after{content:'';position:absolute;left:50%;top:-15px;width:64px;height:20px;transform:translateX(-50%);background:url(assets/nlt/flower.webp?v=1) center/contain no-repeat;pointer-events:none}
+/* 🟡 round frame around the player's face (cosmetic profile frames keep theirs) */
+html body.nlt:not(.x) #hud #card.v2 .pfp:not(.hasFrame) #mePortrait#mePortrait{box-shadow:none!important;border-color:transparent!important}
+html body.nlt:not(.x) #hud #card.v2 .pfp:not(.hasFrame)::after{content:'';position:absolute;left:-9%;top:-12%;width:118%;height:118%;background:url(assets/nlt/ring.webp?v=1) center/contain no-repeat;pointer-events:none;z-index:4}
+/* 🟢🟡 choice buttons: green = can pick, gold = picked (tabs, bag kinds, sort, shop tabs) */
+html body.nlt:not(.x) :is(.tabs button,.bagCats .bcat,.bagBar button,.shopT,.lbTab,.ftabs button){--bc:#f1e2bf;--bb:#6b4a2a;border-style:solid!important;border-width:2px!important;border-image:none!important;border-color:var(--bb)!important;background:var(--bc)!important;box-shadow:0 2px 0 var(--bb)!important;border-radius:10px!important;color:#4a2a12!important;text-shadow:none!important}
+html body.nlt:not(.x) :is(.tabs button,.bagCats .bcat,.bagBar button,.shopT,.lbTab,.ftabs button):is(.on,.sel,.primary,[aria-pressed=true]){--bc:#6f8f3a;--bb:#3e5420;color:#fff!important;text-shadow:0 1px 0 #1f4a12!important}
+html body.nlt:not(.x) :is(.tabs button,.bagCats .bcat,.bagBar button,.shopT,.lbTab,.ftabs button) *{color:inherit!important}
+/* 🌗 clock: brown plate (dial removed, user ask) */
+html body.nlt:not(.farm):not(.x) #hud #topRight #mClock#mClock{border-style:solid!important;border-image:url(assets/nlt/plate.webp?v=1) 40 60 fill/12px 18px/3px 6px stretch!important;background:none!important;box-shadow:0 3px 6px rgba(60,35,15,.35)!important;padding-left:22px!important;padding-right:22px!important;text-align:center;position:relative;overflow:visible!important}
+html body.nlt:not(.farm):not(.x) #hud #topRight #mClock#mClock *{color:#FFF1C8!important;text-shadow:0 1px 0 #2a1608!important}
+html body.nlt:not(.farm):not(.x) #hud #topRight #mClock#mClock #cDate{color:#E8C98A!important}
+html body.nlt:not(.farm,.hw,.royal) #panel.bagMode > .sheet.sheet.shBag{
+  & .bagBar button.bagBar_x,& .bagBar button,& .bcat{--bc:#f1e2bf;--bb:#6b4a2a;border-style:solid!important;border-width:2px!important;border-image:none!important;border-color:var(--bb)!important;background:var(--bc)!important;box-shadow:0 2px 0 var(--bb)!important;border-radius:10px!important;color:#4a2a12!important;text-shadow:none!important}
+  & .bcat.on,& .bagBar .primary{--bc:#6f8f3a;--bb:#3e5420;color:#fff!important;text-shadow:0 1px 0 #1f4a12!important}
+  & :is(.bagBar button,.bcat) *{color:inherit!important}
+  & .bcat{padding-left:11px!important;padding-right:11px!important;border-image-width:0 15px!important;justify-content:center!important;text-align:center}
+}
+html body.nlt:not(.farm):not(.x) #hud #topRight #mClock#mClock{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:5px 26px!important;min-height:0;box-sizing:border-box;align-self:center}
+html body.nlt:not(.farm):not(.x) #hud #topRight #mClock#mClock #cTime{order:-1;font-size:15px!important}
+html body.nlt:not(.farm):not(.x) #hud #topRight #mClock#mClock>*{text-align:center!important;margin:0!important;position:static!important;line-height:1.15}
+/* 🪷 kit 3 (14 Dec): carved gold frames for HUD buttons — square for the top tiles, round for the thumb buttons (not the phone apps) */
+html body.nlt:not(.farm):not(.x) #hud#hud :is(#topBar .tile,#hamBtn,#mailFab){background:url(assets/nlt/fr_sq_hole.webp?v=1) center/100% 100% no-repeat,var(--ic,linear-gradient(#0000,#0000)) center 54%/86% 82% no-repeat!important;border:0!important;border-radius:0!important;box-shadow:none!important;filter:drop-shadow(0 3px 3px rgba(60,35,15,.35))}
+html body.nlt:not(.farm):not(.x) #hud#hud :is(#topBar .tile,#hamBtn,#mailFab):hover{background-image:url(assets/nlt/fr_sq_on_hole.webp?v=1),var(--ic,linear-gradient(#0000,#0000))!important;background-size:110% 110%,86% 82%!important}
+html body.nlt:not(.farm):not(.x) #hud#hud :is(#topBar .tile,#hamBtn,#mailFab):active{background-image:url(assets/nlt/fr_sq_dn_hole.webp?v=1),var(--ic,linear-gradient(#0000,#0000))!important;background-size:100% 100%,86% 82%!important;transform:translateY(2px)}
+html body.nlt:not(.farm):not(.x) #hud#hud :is(#thumbs .round,#eyeBtn),html body.nlt:not(.farm):not(.x) #eyeBtn#eyeBtn{background:url(assets/nlt/fr_round_hole.webp?v=1) center/100% 100% no-repeat,var(--ic,linear-gradient(#0000,#0000)) center 54%/84% 82% no-repeat!important;border:0!important;box-shadow:none!important;filter:drop-shadow(0 3px 3px rgba(60,35,15,.35))}
+html body.nlt:not(.farm):not(.x) #hud#hud #thumbs .round:active,html body.nlt:not(.farm):not(.x) #eyeBtn#eyeBtn:active{transform:translateY(2px);filter:brightness(.92) drop-shadow(0 1px 1px rgba(60,35,15,.35))}
+html body.nlt:not(.farm):not(.x) #navQ#navQ .navQ button{background:url(assets/nlt/fr_sq_hole.webp?v=1) center/100% 100% no-repeat,var(--ic,linear-gradient(#0000,#0000)) center 54%/86% 82% no-repeat!important;border:0!important;border-radius:0!important;box-shadow:none!important;filter:drop-shadow(0 3px 3px rgba(60,35,15,.35))}
+html body.nlt:not(.farm):not(.x) #navQ#navQ .navQ button:hover{background-image:url(assets/nlt/fr_sq_on_hole.webp?v=1),var(--ic,linear-gradient(#0000,#0000))!important;background-size:110% 110%,86% 82%!important}
+html body.nlt:not(.farm):not(.x) #navQ#navQ .navQ button:active{background-image:url(assets/nlt/fr_sq_dn_hole.webp?v=1),var(--ic,linear-gradient(#0000,#0000))!important;background-size:100% 100%,86% 82%!important;transform:translateY(2px)}
+
+/* 🪷 kit 4 (14 Dec): new HUD icons (tools/add_nlt_icons.py: dark outline + glow in the opposite colour) drawn as a layer on the gold frame; the old picture inside is hidden */
+html body.nlt:not(.farm):not(.x) #navQ#navQ [data-nq=ev],html body.nlt:not(.farm):not(.x) #hud #ev7Btn{--ic:url(assets/nlt/ic_gift.webp?v=3)}
+html body.nlt:not(.farm):not(.x) #navQ#navQ [data-nq=quests]{--ic:url(assets/nlt/ic_quest.webp?v=3)}
+html body.nlt:not(.farm):not(.x) #navQ#navQ [data-nq=shop],html body.nlt:not(.farm):not(.x) #hud #topupBtn{--ic:url(assets/nlt/ic_gem.webp?v=3)}
+html body.nlt:not(.farm):not(.x) #navQ#navQ [data-nq=bag],html body.nlt:not(.farm):not(.x) #hud #bagBtn{--ic:url(assets/nlt/ic_bag.webp?v=3)}
+html body.nlt:not(.farm):not(.x) #navQ#navQ [data-nq=set]{--ic:url(assets/nlt/ic_gear.webp?v=3)}
+html body.nlt:not(.farm):not(.x) #hud #phoneBtn{--ic:url(assets/nlt/ic_phone.webp?v=3)}
+html body.nlt:not(.farm):not(.x) #hud #hamBtn{--ic:url(assets/nlt/ic_menu.webp?v=3)}
+html body.nlt:not(.farm):not(.x) #hud #mailFab{--ic:url(assets/nlt/ic_mail.webp?v=3)}
+html body.nlt:not(.farm):not(.x) #hud #restBtn{--ic:url(assets/nlt/ic_sleep.webp?v=3)}
+html body.nlt:not(.farm):not(.x) #hud #emoBtn{--ic:url(assets/nlt/ic_emoji.webp?v=3)}
+html body.nlt:not(.farm):not(.x) #hud #rideBtn{--ic:url(assets/nlt/ic_ride.webp?v=3)}
+html body.nlt:not(.farm):not(.x) #eyeBtn{--ic:url(assets/nlt/ic_eye.webp?v=3)}
+html body.nlt:not(.farm):not(.x) #hud #godBtn{--ic:url(assets/nlt/ic_crown.webp?v=3)}
+html body.nlt:not(.farm):not(.x) #hud #talkBtn{--ic:url(assets/nlt/ic_chat.webp?v=3)}
+html body.nlt:not(.farm):not(.x) #navQ#navQ [data-nq=ev] :is(img,.pxi),html body.nlt:not(.farm):not(.x) #hud #ev7Btn :is(img,.pxi),html body.nlt:not(.farm):not(.x) #navQ#navQ [data-nq=quests] :is(img,.pxi),html body.nlt:not(.farm):not(.x) #navQ#navQ [data-nq=shop] :is(img,.pxi),html body.nlt:not(.farm):not(.x) #hud #topupBtn :is(img,.pxi),html body.nlt:not(.farm):not(.x) #navQ#navQ [data-nq=bag] :is(img,.pxi),html body.nlt:not(.farm):not(.x) #hud #bagBtn :is(img,.pxi),html body.nlt:not(.farm):not(.x) #navQ#navQ [data-nq=set] :is(img,.pxi),html body.nlt:not(.farm):not(.x) #hud #phoneBtn :is(img,.pxi),html body.nlt:not(.farm):not(.x) #hud #hamBtn :is(img,.pxi),html body.nlt:not(.farm):not(.x) #hud #mailFab :is(img,.pxi),html body.nlt:not(.farm):not(.x) #hud #restBtn :is(img,.pxi),html body.nlt:not(.farm):not(.x) #hud #emoBtn :is(img,.pxi),html body.nlt:not(.farm):not(.x) #hud #rideBtn :is(img,.pxi),html body.nlt:not(.farm):not(.x) #eyeBtn :is(img,.pxi),html body.nlt:not(.farm):not(.x) #hud #godBtn :is(img,.pxi),html body.nlt:not(.farm):not(.x) #hud #talkBtn :is(img,.pxi){opacity:0!important}
+html body.nlt:not(.farm):not(.x) #navQ#navQ [data-nq=ev] > :is(span,b.q,i),html body.nlt:not(.farm):not(.x) #hud #ev7Btn > :is(span,b.q,i),html body.nlt:not(.farm):not(.x) #navQ#navQ [data-nq=quests] > :is(span,b.q,i),html body.nlt:not(.farm):not(.x) #navQ#navQ [data-nq=shop] > :is(span,b.q,i),html body.nlt:not(.farm):not(.x) #hud #topupBtn > :is(span,b.q,i),html body.nlt:not(.farm):not(.x) #navQ#navQ [data-nq=bag] > :is(span,b.q,i),html body.nlt:not(.farm):not(.x) #hud #bagBtn > :is(span,b.q,i),html body.nlt:not(.farm):not(.x) #navQ#navQ [data-nq=set] > :is(span,b.q,i),html body.nlt:not(.farm):not(.x) #hud #phoneBtn > :is(span,b.q,i),html body.nlt:not(.farm):not(.x) #hud #hamBtn > :is(span,b.q,i),html body.nlt:not(.farm):not(.x) #hud #mailFab > :is(span,b.q,i),html body.nlt:not(.farm):not(.x) #hud #restBtn > :is(span,b.q,i),html body.nlt:not(.farm):not(.x) #hud #emoBtn > :is(span,b.q,i),html body.nlt:not(.farm):not(.x) #hud #rideBtn > :is(span,b.q,i),html body.nlt:not(.farm):not(.x) #eyeBtn > :is(span,b.q,i),html body.nlt:not(.farm):not(.x) #hud #godBtn > :is(span,b.q,i),html body.nlt:not(.farm):not(.x) #hud #talkBtn > :is(span,b.q,i){background-image:none!important}
+html body.nlt:not(.farm):not(.x) #hud#hud :is(#topBar .tile,#hamBtn,#mailFab,#thumbs .round):not(:focus-visible),html body.nlt:not(.farm):not(.x) #navQ#navQ .navQ button:not(:focus-visible){outline:0!important}
+html body.nlt:not(.farm):not(.x) #hud #bagBtn{--ic:url(assets/nlt/ic_bag_r.webp?v=3)}html body.nlt:not(.farm):not(.x) #hud #restBtn{--ic:url(assets/nlt/ic_sleep_r.webp?v=3)}html body.nlt:not(.farm):not(.x) #hud #emoBtn{--ic:url(assets/nlt/ic_emoji_r.webp?v=3)}html body.nlt:not(.farm):not(.x) #hud #rideBtn{--ic:url(assets/nlt/ic_ride_r.webp?v=3)}html body.nlt:not(.farm):not(.x) #eyeBtn{--ic:url(assets/nlt/ic_eye_r.webp?v=3)}html body.nlt:not(.farm):not(.x) #hud #godBtn{--ic:url(assets/nlt/ic_crown_r.webp?v=3)}html body.nlt:not(.farm):not(.x) #hud #talkBtn{--ic:url(assets/nlt/ic_chat_r.webp?v=3)}
+/* 🧩 bug 14 Dec: job-part pictures (i.ptA) were wiped by the bag's own rules for <i> (blank squares in slots + details) → always keep the sheet picture */
+html body i.ptA.ptA{background-image:url(assets/parts.webp?v=2)!important;background-repeat:no-repeat!important;background-color:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;opacity:1!important;position:static}
+/* 🟤 folded-chat button + online pill: see-through brown with a gold rim (user ask 14 Dec) */
+html body.nlt:not(.farm):not(.x) #hud#hud #cbOpen#cbOpen,html body.nlt:not(.farm):not(.x) #hud#hud #cbOn#cbOn:not(.cbHead *),html body.nlt:not(.farm):not(.x) #topRight#topRight #cbOn#cbOn{background:rgba(74,46,22,.72)!important;border:2px solid rgba(232,176,64,.85)!important;box-shadow:0 2px 0 rgba(40,22,8,.6),0 3px 8px rgba(40,22,8,.3)!important;color:#FFF1C8!important;text-shadow:0 1px 0 #2a1608!important;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+html body.nlt:not(.farm):not(.x) #hud#hud #cbOpen#cbOpen *,html body.nlt:not(.farm):not(.x) #cbOn#cbOn *{color:#FFF1C8!important;text-shadow:0 1px 0 #2a1608!important}
+/* 🎀 title ribbon only as wide as its text (not edge to edge) */
+html body.nlt:not(.x) :is(#panel,#crop,#mg) .sheet.sheet h2,html body.nlt:not(.farm,.hw,.royal) #panel.bagMode > .sheet.sheet.shBag #panelBody > h2{width:fit-content!important;min-width:min(220px,60%);max-width:calc(100% - 60px)!important;margin-left:auto!important;margin-right:auto!important;padding-left:52px!important;padding-right:52px!important;justify-content:center}
+/* 🪷 status frame: Thai gold-wood frame, dark-brown see-through inside like the clock (user ask 14 Dec) */
+html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 .sInfo.sInfo{border-style:solid!important;border-width:13px 9px 8px!important;border-image:url(assets/nlt/status_frame.webp?v=1) 86 70 66 fill/26px 21px 20px/0 stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important;filter:drop-shadow(0 3px 4px rgba(60,35,15,.35))}
+html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 .sInfo :is(b,span,em,label,small,i,p):not(.chip):not(.tag):not(.chip *){color:#FFF1C8!important;text-shadow:0 1px 0 #2a1608!important}
+html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 .sInfo :is(#jxL,#jxV){color:#E8C98A!important}
+html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 .sInfo :is(.money,.money *){color:#FFD45A!important}
+html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 .sInfo :is(.bar,#jx) s{background:#3A1A0C!important;border-color:#2a1608!important}
+/* ☰ gone: every menu app lives in the 📱 phone now; 💎 📱 slide over into its place (user ask 14 Dec) */
+html body #hud #hamBtn#hamBtn,html body #hamMenu#hamMenu{display:none!important}
+/* 📱 new app tiles: the picture is the whole tile */
+/* ≪ ≫ fold the status frame (button beside the name) */
+html body #hud #card .pfp #stFold{position:absolute;z-index:7;left:calc(100% + 1px);bottom:-11px;width:20px;height:17px;padding:0;margin:0;display:flex;align-items:center;justify-content:center;font:700 14px/1 var(--ui);color:#FFF1C8;background:#5C3A1A;border:1.5px solid #E8B040;border-radius:6px;box-shadow:0 2px 0 #2a1608;cursor:pointer;pointer-events:auto}
+html body #hud #card .pfp #stFold:active{transform:translateY(1px);box-shadow:none}
+html body.stFold #hud#hud #card .sInfo{display:none!important}
+/* ============================================================================================
+   🔤 TYPOGRAPHY TOKENS (14 Dec) — one place for fonts, sizes, weights and text colours.
+   --f-ui  Kodchasan 500/600: buttons, headings, menus, HUD labels   (all old --ui users follow it)
+   --f-read Noto Sans Thai 400/500: NPC dialogue, chat, long descriptions
+   --f-num Silkscreen 400: money, diamonds, clock, level, EXP numbers (ASCII only; Thai falls back to --f-ui)
+   --ts    text scale 1 | 1.15 | 1.3 (⚙️ setting, this browser only): panels, dialogue, phone screens — never the HUD
+   ============================================================================================ */
+:root{
+  --f-emoji:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji';
+  --f-ui:'Kodchasan','Noto Sans Thai',system-ui,sans-serif,var(--f-emoji);
+  --f-read:'Noto Sans Thai','Kodchasan',system-ui,sans-serif,var(--f-emoji);
+  --f-num:'Silkscreen','Kodchasan',ui-monospace,monospace,var(--f-emoji);
+  --ui:var(--f-ui);--px:var(--f-num);
+  --fw-body:500;--fw-strong:600;
+  --fs-xs:11px;--fs-sm:12px;--fs-md:14px;--fs-lg:16px;--fs-xl:20px;
+  --lh-thai:1.5;
+  --c-ink:#492D18;--c-cream:#FFF6DF;--c-gold:#FFDA75;--c-gem:#83D9FF;
+  --ts-head:0 1px 0 rgba(42,22,8,.55);           /* headings, buttons */
+  --ts-num:0 1px 0 #2a1608,0 0 2px rgba(42,22,8,.6);  /* HUD numbers */
+  --ts:1}
+html body.nlt{--nl-ink:var(--c-ink)}
+html,body{font-family:var(--f-ui);font-weight:var(--fw-body)}
+:where(button,h1,h2,h3,h4,b,strong,th,.secT){font-weight:var(--fw-strong)}
+:where(input,textarea,select){font-family:var(--f-ui)}
+:where(.sheet h2,.sheet h3,button.primary,.tgl,.spill){text-shadow:var(--ts-head)}
+/* reading text: Noto Sans Thai, roomy line height so vowels and tone marks never clip */
+html body :is(.dlgText,#cbMsgs,.phBody p,.lbPg){font-family:var(--f-read)!important;line-height:var(--lh-thai)}
+html body .dlgText{font-weight:400!important}
+html body #panelBody :is(p,small,.sub){line-height:var(--lh-thai)}
+/* HUD numbers: pixel font, gold money, blue diamonds, cream on dark */
+html body #hud#hud :is(#meMoney,#meMoney *,#meGems,#cTime,#meLv,#jxV,#lvPct,.bar label em,.bar label em *).x-num,html body #hud#hud #card.v2.v2 :is(#meMoney,#meMoney *,#meGems,#meLv,#jxV,#lvPct,.bar label em,.bar label em *),html body #hud#hud #topRight :is(#cTime){font-family:var(--f-num)!important;font-weight:400!important;letter-spacing:0!important;text-shadow:var(--ts-num)!important}
+html body:not(.farm) #hud #card .sInfo :is(#meMoney,#meMoney *){color:var(--c-gold)!important;font-size:12px!important}
+html body:not(.farm) #hud #card .sInfo #meGems{color:var(--c-gem)!important;font-size:11px!important}
+html body:not(.farm) #hud #card .sInfo .bar label em{font-size:11px!important}
+html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 .sInfo :is(b,span,label,small,i,p):not(.chip):not(.tag):not(.chip *):not(#meMoney):not(#meMoney *):not(#meGems){color:var(--c-cream)!important}
+html body:not(.farm) #hud #topRight #mClock #cTime{font-size:14px!important}
+html body #hud #card #meLv{font-size:11px!important}
+/* text scale: panels, dialogue and phone app screens grow; the HUD stays the same size */
+html body #panel:not(.phMode) #panelBody,html body .dlgText,html body .phScr:not(.home) .phBody{zoom:var(--ts)}
+/* HUD labels never under 11px; long names end in … inside the portrait */
+html body #hud#hud :is(#meVirtue,#jxL,#qCount,#miniName,#cbOn,#cbOn *){font-size:11px!important}
+html body #hud#hud #card.v2 .pfp #meName#meName{max-width:64px!important;overflow:hidden!important;text-overflow:ellipsis!important}
+html body #hud#hud#hud :is(#qList small,#msLine em,#reqs small){font-size:11px!important}
+@media (orientation:landscape) and (max-height:520px){html body #hud#hud#hud :is(#qBox .qHead span,#qCount,#qList i,#qList span,#msLine b,#msLine em){font-size:11px!important}html body #hud#hud #card.v2 .pfp #meName#meName{max-width:52px!important}}
+html body #panel .srow > span > small{font-size:12px!important;line-height:1.4}
+/* 🏷️ every menu title ribbon sits in the middle of its frame (user ask 14 Dec) */
+html body:not(.farm) #panel#panel .sheet.sheet #panelX.x{margin-left:-999px!important}   /* the floating ✕ takes no room, so the ribbon is not pushed left */
+
+/* 🪪 profile card v2: name + ✏️, career : Lv, title on a ribbon, showcase ranks under the picture */
+/* ✏️ small pencils: no button box, the portrait one sits on the picture's corner */
+
+/* 🗺️ map v3 (22 Dec): one header line (name · search · ✕), the map fills its box, places are small tiles that fit without a long scroll.
+   Wide screen = map left, list right; portrait phone = map on top, list under it. Only the list scrolls. */
+#mapView{padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}
+html body #mapView#mapView#mapView .mapBox.mb2{width:min(1120px,100%);height:min(100%,820px);max-height:none;box-sizing:border-box;overflow:hidden;padding:6px 8px 8px!important;display:flex;flex-direction:column;gap:6px}
+html body #mapView#mapView#mapView .mapHead{display:flex;align-items:center;gap:8px;margin:0;flex:none}
+html body #mapView#mapView#mapView #mapTitle#mapTitle{flex:none;min-width:0;max-width:46%;padding:0 4px!important;font-size:17px!important;font-weight:700;line-height:1.25;color:#3a2614!important;background:none!important;border:0!important;box-shadow:none!important;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body #mapView#mapView#mapView #mapTitle#mapTitle:is(::before,::after){display:none!important}
+#mapView .mapQ{flex:1;min-width:0;display:flex;align-items:center;gap:6px;height:44px;box-sizing:border-box;padding:0 10px;background:#fffaf0;border:2px solid #b98f52;border-radius:10px}
+#mapView .mapQ:focus-within{border-color:#6b4423}
+html body #mapView#mapView#mapView #mapQ{flex:1;min-width:0;width:100%;height:100%;padding:0!important;border:0!important;border-image:none!important;background:none!important;box-shadow:none!important;outline:0;font:500 16px var(--f-ui);color:#492D18}
+html body #mapView#mapView#mapView#mapView #mapX#mapX{position:static;transform:none;flex:none;width:44px;height:44px}
+html body #mapView#mapView#mapView#mapView #mapX#mapX:active{transform:scale(.88)}
+html body #mapView#mapView#mapView .mapBody{flex:1;min-height:0;display:grid;gap:8px;grid-template:minmax(0,47%) minmax(0,1fr)/minmax(0,1fr)}
+html body #mapView#mapView#mapView .mapWrap{position:relative;min-width:0;min-height:0;align-self:stretch;max-width:none}
+html body #mapView#mapView#mapView #mapScroll{position:absolute;inset:0;box-sizing:border-box;max-width:none!important;max-height:none!important;overflow:auto;display:flex;border:3px solid #8a5a32!important;border-image:none!important;border-radius:10px!important;background:#33401f;scrollbar-width:none}
+html body #mapView#mapView #bigMap{margin:auto;flex:none}
+#mapView .mapZm{position:absolute;right:8px;bottom:8px;display:flex;flex-direction:column;gap:8px;z-index:2}
+html body #mapView#mapView#mapView .mapZm button{all:unset;box-sizing:border-box;cursor:pointer;width:42px;height:42px;display:grid;place-items:center;background:#fffaf0!important;border:2px solid #8a5a32!important;border-image:none!important;border-radius:10px!important;font:700 22px/1 var(--f-ui);color:#492D18}
+html body #mapView#mapView .mapZm button::before{content:none!important}
+.mapSide{min-width:0;min-height:0;display:flex;flex-direction:column;gap:6px}
+html body #mapView#mapView#mapView #mapCats{flex:none;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:4px!important;margin:0!important;padding:0}
+html body #mapView#mapView#mapView #mapCats>button{min-width:0!important;width:100%;min-height:40px!important;margin:0!important;padding:0 2px!important;font-size:14px!important;white-space:nowrap}
+html body #mapView#mapView#mapView #mapLegend#mapLegend{flex:1;min-height:0;width:auto!important;max-height:none!important;overflow-y:auto!important;overscroll-behavior:contain;display:grid!important;grid-template-columns:repeat(auto-fill,minmax(78px,1fr))!important;grid-auto-rows:min-content;align-content:start;gap:6px;padding:1px}
+html body #mapView#mapView #mapLegend :is(.lgSub,.sub){grid-column:1/-1;font-size:12.5px;line-height:1.35;color:#5f4128;margin:0;padding:0 2px}
+html body #mapView#mapView#mapView #mapLegend#mapLegend button.mCard{all:unset;box-sizing:border-box;cursor:pointer;min-width:0;min-height:70px;padding:6px 3px 5px;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;background:#fbefd6;border:1.5px solid #cfae76;border-radius:10px;color:#40270f;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+html body #mapView#mapView#mapView #mapLegend#mapLegend button.mCard.hl{background:#ffe5a0;border-color:#c98a1e}
+html body #mapView#mapView#mapView #mapLegend#mapLegend button.mCard:hover{background:#fff6e2}
+html body #mapView#mapView#mapView #mapLegend#mapLegend button.mCard:active{transform:scale(.95)}
+html body #mapView#mapView#mapView #mapLegend#mapLegend button.mCard:focus-visible{outline:3px solid #6b4423;outline-offset:-1px}
+html body #mapView#mapView#mapView #mapLegend .mCard i:not(.mpP){flex:none;width:28px;height:26px;min-width:0;font-size:21px;font-style:normal;display:grid;place-items:center;background:none!important;box-shadow:none!important}
+#mapLegend .mCard.shut i{opacity:.5}
+html body #mapView#mapView#mapView #mapLegend .mCard b{font-size:12.5px;font-weight:600;line-height:1.25;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;max-width:100%}
+html body #mapView#mapView#mapView #mapLegend .mCard small{font-size:11.5px;line-height:1.2;color:#7a4c10;font-weight:600}
+html body #mapView#mapView#mapView #mapLegend .mCard.shut small{color:#a03426}
+@media (min-width:700px) and (orientation:landscape),(orientation:landscape) and (max-height:600px){
+  html body #mapView#mapView#mapView .mapBody{grid-template:minmax(0,1fr)/minmax(0,1.15fr) minmax(0,1fr)}
+}
+@media (min-width:1000px) and (min-height:601px){html body #mapView#mapView#mapView #mapLegend#mapLegend{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))!important}}
+@media (orientation:portrait){html body #mapView#mapView#mapView.mq .mapBody{grid-template-rows:minmax(0,1fr)}#mapView.mq .mapWrap{display:none}}   /* searching: the answers take the map's place, above the keyboard */
+
+/* 🙂 profile character picker */
+#panel .avGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:8px 0 12px}
+#panel .avGrid .avT{all:unset;box-sizing:border-box;cursor:pointer;aspect-ratio:1;border-radius:50%;border:3px solid #8a5a32;overflow:hidden;box-shadow:0 3px 0 #5a3a1c55;display:block}
+#panel .avGrid .avT img{width:100%;height:100%;display:block}
+#panel .avGrid .avT.on{border-color:#e9b94f;box-shadow:0 0 0 3px #e9b94f,0 3px 0 #5a3a1c55}
+#panel .avBgs{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin:8px 0 12px}
+#panel .avBgs .avC{all:unset;cursor:pointer;aspect-ratio:1;border-radius:50%;border:3px solid #8a5a32}
+#panel .avBgs .avC.on{border-color:#e9b94f;box-shadow:0 0 0 3px #e9b94f}
+html body #panel#panel .avGrid button.avT,html body #panel#panel .avBgs button.avC{border:3px solid #8a5a32!important;border-image:none!important;border-radius:50%!important;padding:0!important;margin:0!important;min-width:0!important;min-height:0!important;height:auto!important;width:100%!important;aspect-ratio:1;box-shadow:0 3px 0 #5a3a1c55!important;filter:none!important;overflow:hidden}
+html body #panel#panel .avGrid button.avT::before,html body #panel#panel .avGrid button.avT::after,html body #panel#panel .avBgs button.avC::before,html body #panel#panel .avBgs button.avC::after{content:none!important;display:none!important}
+html body #panel#panel .avGrid button.avT.on,html body #panel#panel .avBgs button.avC.on{border-color:#e9b94f!important;box-shadow:0 0 0 3px #e9b94f,0 3px 0 #5a3a1c55!important}
+/* 🛒 market as a bag: category column on the left (also on phones), slot grid on the right, small buff chips */
+html body #panel .bagG.mkG{display:grid!important;grid-template-columns:62px minmax(0,1fr)!important;gap:8px;align-items:start}
+html body #panel .bagG.mkG > .bagCats{display:flex!important;flex-direction:column!important;overflow:visible!important;gap:6px;padding:0!important;position:sticky;top:0}
+html body #panel .bagG.mkG > .bagCats .bcat{flex-direction:column!important;padding:6px 2px!important;gap:1px!important;font-size:20px!important;min-height:54px!important;width:100%!important;margin:0!important}
+html body #panel .bagG.mkG > .bagCats .bcat small{font-size:11px!important;white-space:normal!important;line-height:1.1;text-align:center}
+html body #panel .bagG.mkG #mSearch{width:100%;box-sizing:border-box;margin:0 0 6px!important}
+html body #panel .mkBuffs{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;margin:0 0 6px;padding:1px 0}
+html body #panel .mkBuffs::-webkit-scrollbar{display:none}
+html body #panel#panel .mkBuffs button.mkChip{all:unset;flex:none;cursor:pointer;padding:3px 9px;border-radius:999px;background:#fbefd6;border:1.5px solid #c9a46a;color:#5a3a1c;font:600 12px var(--f-ui);white-space:nowrap}
+html body #panel#panel .mkBuffs button.mkChip.on{background:#e9b94f;border-color:#a8781e;color:#3b220f}
+html body #panel .mkG .bagSlots.mkSlots{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(58px,1fr))!important;gap:6px;max-height:none!important;overflow:visible!important}
+html body #panel .mkG .bagSlots .bslot.dim > :not(i){opacity:.45}
+html body #panel .mkG .mkDet{margin:0 0 8px;padding:8px;border-radius:12px;background:#fbefd6;border:2px solid #d2b27a}
+html body #panel .mkG .mkHint{margin:0 0 6px;text-align:center}
+.bagTip .tipMk{display:block;color:#2f7a2f;font-weight:600}
+
+/* 🌈 rarity = background colour (user, 14 Dec): bag/market/trade slots, item rows' icon bubble, gear parts, outfits */
+html body{--rb1:radial-gradient(circle at 50% 38%,#f4f1ea,#cfc8b8);--rb2:radial-gradient(circle at 50% 38%,#dff6d6,#86cf7a);--rb3:radial-gradient(circle at 50% 38%,#dcefff,#7fb6ec);--rb4:radial-gradient(circle at 50% 38%,#f1e0ff,#b98ae8);--rb5:radial-gradient(circle at 50% 38%,#fff0cf,#f5ad48)}
+html body #panel#panel#panel :is(.bslot,.tTile).r1,html body #panel#panel#panel .item:is(.rr1,.ig1) > .em,html body #panel#panel#panel .look.graded.gr1{background:var(--rb1)!important}
+html body #panel#panel#panel :is(.bslot,.tTile).r2,html body #panel#panel#panel .item:is(.rr2,.ig2) > .em,html body #panel#panel#panel .look.graded.gr2{background:var(--rb2)!important}
+html body #panel#panel#panel :is(.bslot,.tTile).r3,html body #panel#panel#panel .item:is(.rr3,.ig3) > .em,html body #panel#panel#panel .look.graded.gr3{background:var(--rb3)!important}
+html body #panel#panel#panel :is(.bslot,.tTile).r4,html body #panel#panel#panel .item:is(.rr4,.ig4) > .em,html body #panel#panel#panel .look.graded.gr4{background:var(--rb4)!important}
+html body #panel#panel#panel :is(.bslot,.tTile):is(.r5,.r6,.r7,.r8),html body #panel#panel#panel .item:is(.rr5,.ig5) > .em,html body #panel#panel#panel .look.graded:is(.gr5,.gr6){background:var(--rb5)!important}
+html body #panel#panel#panel .bslot.r6,html body #panel#panel#panel .item.rr6 > .em{background:radial-gradient(circle at 50% 38%,#ffe9dc,#f2957a)!important}
+/* 9 = above ตำนาน (the smiling-mask cloak): a night-violet card, its rank always on it */
+html body #panel#panel#panel .look.graded.gr9{background:radial-gradient(circle at 50% 36%,#7A45D0,#3A1C78 58%,#1E0C45)!important;box-shadow:0 0 0 2px #D9B2FF,0 0 12px rgba(168,92,255,.75)!important}
+html body #panel#panel#panel .look.graded.gr9 small{color:#F6EBFF!important;-webkit-text-fill-color:#F6EBFF}
+html body #panel#panel#panel .look.graded.gr9 .rtag.r9{display:inline-block!important;margin:2px 0 0}
+#panel .looks.rshop>.look.gr9>canvas{box-shadow:0 0 0 3px #C58BFF,0 0 12px #A85CFFcc}
+html body #panel#panel#panel :is(.bslot,.tTile)[class*=" r"]{border-image:none!important}
+/* 🖋️ every icon: a soft shadow (outline dropped: user, 14 Dec) */
+/* only inside menus: a filter on every chat/HUD emoji made phones lag */
+#panel :is(canvas.fspr,img.rodI,i.ptA,img.emi,.keepEmo,img.cardIc,.bagCats .bcat span,.mkG .bcat span),.phApp img{filter:drop-shadow(0 2px 2px rgba(20,10,4,.45))!important}
+/* 🏅 achievements grouped by rarity */
+#panel .achRar{display:flex;align-items:center;gap:8px;margin:12px 2px 6px}
+#panel .achRar .rtag{font-size:13px;padding:2px 10px}
+#panel .achRar small{color:#7a5a3a;font-weight:600}
+/* 🃏 compact shop cards (pets / outfits / furniture): picture + name + price; hold for the details */
+html body #panel .looks.cmp > .look:not(.full) :is(.rtag,em,.tag,.favB,button[data-m*="petName"]){display:none!important}
+html body #panel .looks.cmp > .look{position:relative;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+html body #panel .looks.cmp > .look small{display:block;font-weight:700;color:#4a2e16;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+html body #panel .looks.cmp > .look.on::after{content:'✓';position:absolute;top:4px;right:6px;width:20px;height:20px;border-radius:50%;background:#3d8a3a;color:#fff;font:700 13px/20px var(--f-ui);text-align:center;box-shadow:0 1px 2px #0006}
+.bagTip.cardTip{max-width:min(280px,90vw);padding:6px}
+.bagTip.cardTip .look.full{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;margin:0;width:auto;border:0;box-shadow:none;background:none!important}
+.bagTip.cardTip .look.full em{display:block;font-style:normal;font-size:12px;opacity:.9}
+.bagTip.cardTip .look.full .tag{font-size:11px}
+html body #panel .looks.cmp > .look:not(.full) small .ci{display:none}
+.bagTip.cardTip .look.full small .ci{font-style:normal}
+.bagTip.cardTip .look.full,.bagTip.cardTip .look.full :is(small,em,b){color:#fff6df!important;-webkit-text-fill-color:#fff6df}
+/* 🛒 item shops as cards (shopg): picture + name + price, hold = details */
+html body #panel#panel .list.shopg{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+html body #panel#panel .list.shopg > .item{display:flex!important;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:6px 4px!important;margin:0!important;min-width:0;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+html body #panel#panel .list.shopg > .item > .em{width:100%!important;height:56px!important;border-radius:10px;display:flex;align-items:center;justify-content:center}
+html body #panel#panel .list.shopg > .item > .em :is(img,canvas){width:44px!important;height:44px!important;object-fit:contain}
+html body #panel#panel .list.shopg > .item > .em .keepEmo{font-size:34px}
+html body #panel#panel .list.shopg > .item > .nm{font-weight:700;font-size:13px;line-height:1.2;width:100%;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+html body #panel#panel .list.shopg > .item > .nm :is(small,.tag,.rtag){display:none!important}
+html body #panel#panel .list.shopg > .item > div:last-child:not(.nm){display:flex;flex-direction:column;gap:3px;width:100%}
+html body #panel#panel .list.shopg > .item button{width:100%;min-width:0!important;margin:0!important;padding:4px 2px!important;font-size:12px!important}
+.bagTip.cardTip .item.full{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;background:none!important;border:0;box-shadow:none;margin:0}
+.bagTip.cardTip .item.full .nm small{display:block;font-size:12px;margin-top:4px}
+.bagTip.cardTip .item.full,.bagTip.cardTip .item.full :is(.nm,small,b){color:#fff6df!important;-webkit-text-fill-color:#fff6df}
+
+
+/* The first catch uses one persistent instruction instead of overlapping toasts. */
+#fishCue.firstFish {
+  box-sizing:border-box;
+  max-width:min(300px,calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+  line-height:1.35;
+}
+#fishCue.firstFish small { font-size:clamp(12px,3.4vmin,14px)!important }
+#fishCue.firstFish:is(.fc-wait,.fc-bite) ~ #thumbs #actBtn #actLabel { font-size:clamp(12px,3.6vmin,15px)!important }
+@media (prefers-reduced-motion:reduce) {
+  #fishCue.firstFish, #actBtn.nbGlow { animation:none }
+}
+
+/* Life goals share the achievements sheet and the existing theme buttons. */
+#panel .sheet.shDream { zoom:1; max-height:min(90dvh,100%)!important }
+#panel .dreams { --touch-button-min:46px }
+#panel .dreamLink { --touch-button-min:60px }
+#panel .dreamLink, #panel .dreams button {
+  min-height:var(--touch-button-min)!important; white-space:normal; overflow-wrap:anywhere;
+}
+#panel .dreamLink { display:block; width:100%; margin:8px 0 }
+.dreams { text-align:left; overflow-wrap:anywhere }
+.dreams p { margin:6px 0 10px; font-size:14px; line-height:1.5 }
+.dreamNow {
+  padding:clamp(8px,2vmin,14px); margin-bottom:12px; border:2px solid #ad783f;
+  border-radius:12px; background:#fff4d9; color:#502e18;
+}
+.dreamNow strong { font-size:18px }
+.dreamNow progress { display:block; width:100%; height:14px; accent-color:#28774b; margin-top:6px }
+.dreamNow ul { list-style:none; margin:6px 0; padding:0 }
+.dreamNow li { display:flex; align-items:center; justify-content:space-between; gap:6px; padding:5px 0; border-top:1px solid #dec7a4 }
+.dreamNow li span:last-child { flex:none }
+.dreamChoices { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr)); gap:8px; margin-top:8px }
+
+/* Private home memories and the optional visitor greeting. */
+.homeBook,.homePraise { margin:10px 0; padding:0 12px; border:2px solid #ba884f; border-radius:12px; background:#fff6dc; color:#563119; overflow-wrap:anywhere; --touch-button-min:60px }
+.homeBook summary { cursor:pointer; padding:16px 0; font-weight:700; min-height:60px; box-sizing:border-box }
+.homeBook p { margin:0 0 8px; font-size:14px }
+.homeBook ul { margin:4px 0 12px; list-style:none; padding:0 }
+.homeBook li { display:flex; align-items:baseline; gap:8px; padding:6px 0; border-top:1px solid #e4c999 }
+.homeBook time { font-size:12px; flex:none }
+.homePraise { padding-block:10px }
+.homePraise small { display:block }
+.homePraise div,.homeLinks { display:flex; gap:8px; flex-wrap:wrap; margin:8px 0 }
+#panel :is(.homeLinks,.homePraise) button { min-height:var(--touch-button-min)!important; flex:1 1 120px; white-space:normal }
+
+.campaignStats summary { cursor:pointer; padding:12px 0; font-weight:700 }
+.campaignStats .asCard { overflow-wrap:anywhere; line-height:1.6 }
+.campaignLinks { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,148px),1fr)); gap:8px; margin:10px 0; --touch-button-min:60px }
+.campaignLinks b { grid-column:1/-1 }
+#panel .campaignLinks button { min-height:var(--touch-button-min)!important; white-space:normal }
+
+#panel .townPassport { display:block; text-align:left; overflow-wrap:anywhere; line-height:1.5; margin-block:10px }
+.townPassport summary { padding:10px 0; min-height:44px; cursor:pointer; font-weight:600 }
+.passportWeek { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; margin:8px 0 }
+.passportWeek span { text-align:center; border:1px dashed #966333; border-radius:9px; background:#fff9e8; color:#664318 }
+.passportWeek .stamped { background:#286343; color:white; border-style:solid }
+
+/* First catch stays open until the player chooses. Keep both actions usable on short screens. */
+.hatchPop.nbFishPop { padding: max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left)) }
+.hatchPop.nbFishPop>div { zoom:1; width:min(100%,400px); max-height:100%!important; box-sizing:border-box; overflow:hidden; gap:10px; overflow-wrap:anywhere; padding:16px; animation:none }
+.nbFishPop .nbCatchActions { display:flex; width:100%; gap:8px; flex-wrap:wrap }
+.nbFishPop .nbCatchActions button { flex:1 1 135px; min-height:46px; white-space:normal; padding:6px; margin:0; font-size:15px }
+#panel .nbSaleOffer { display:grid; gap:6px; margin:8px 0; --touch-button-min:60px }
+#panel .nbSaleOffer button { min-height:var(--touch-button-min)!important; white-space:normal; overflow-wrap:anywhere }
+#panel .campaignClip { width:100%; min-height:58px; padding:8px; font-size:16px }
+/* 👆 tap size inside menus (UI audit H1, 14 Dec): buttons ≥36px, close ✕ ≥40px; the HUD is untouched */
+:root{--tapZ:1}
+#panel{--tap:calc(40px / var(--tapZ));--tapX:calc(42px / var(--tapZ))}
+html body #panel#panel button:not(.bslot,.tTile,.avT,.avC,.pfPen,.x,.phApp,.bcat,.mkChip){min-height:var(--tap)!important}
+html body #panel#panel button.x{min-width:var(--tapX)!important;min-height:var(--tapX)!important}
+/* 🔔 a menu is open: notices sit at the bottom, one at a time, never over the menu's title and ✕ (UI audit H2) */
+html body.pnOn #notices#notices{top:auto!important;bottom:calc(env(safe-area-inset-bottom) + 14px)!important;transform:translate(-50%,0)!important}
+html body.pnOn #notices#notices > :nth-child(n+2){display:none!important}
+/* ↔️ sideways tab rows: fade the edge that has more (UI audit L1) */
+#panel .hsR{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+#panel .hsL{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px);mask-image:linear-gradient(90deg,transparent,#000 28px)}
+#panel .hsL.hsR{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent)}
+/* 📏 shared spacing tokens (UI audit step 1): use these in new rules instead of one-off numbers */
+:root{--sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;--sp-6:32px}
+/* 🛋️ จัดบ้าน: ✓ ✕ 🔄 floating on the piece in hand (homedeco.js decoBtns) */
+#decoBtns{position:fixed;left:0;top:0;z-index:40;display:flex;gap:8px;pointer-events:auto;will-change:transform}
+#decoBtns.hidden{display:none}
+#decoBtns button{width:44px;height:44px;border-radius:50%;border:3px solid #fff7e8;font:700 22px/1 var(--f-ui);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 0 rgba(0,0,0,.35),0 4px 10px rgba(0,0,0,.3);padding:0;cursor:pointer}
+#decoBtns [data-a=ok]{background:#3d9a3a}#decoBtns [data-a=no]{background:#d0463a}#decoBtns [data-a=rot]{background:#e2a93b}
+#decoBtns.bad [data-a=ok]{background:#8a8a8a;opacity:.75}
+html body #panel .looks.cmp > .sub{grid-column:1/-1}
+/* 🌿 action buttons wear the profile picture's round leafy ring (user 15 Dec): ring on top, cream disc in its hole, the icon inside */
+html body.nlt:not(.farm):not(.x) #hud#hud :is(#thumbs .round,#eyeBtn),html body.nlt:not(.farm):not(.x) #eyeBtn#eyeBtn{background:url(assets/nlt/ring.webp?v=1) center/100% 100% no-repeat,var(--ic,linear-gradient(#0000,#0000)) 48% 55%/62% 60% no-repeat,radial-gradient(circle at 48% 50%,#fffaf0 0,#f6e6c4 62%,#0000 64%) 48% 54.5%/76% 72% no-repeat!important}
+html body.nlt #hud #actBtn#actBtn{background:url(assets/nlt/ring.webp?v=1) center/100% 100% no-repeat,radial-gradient(circle at 48% 45%,#ffe9a8 0,#f2c14e 60%,#0000 62%) 48% 54.5%/76% 72% no-repeat!important}
+/* new wooden title plaque + ✕ (tools/sheets/nlt_close_title.png) */
+html body.nlt:not(.x) :is(#panel,#crop,#mg) .sheet.sheet h2,html body.nlt:not(.farm,.hw,.royal) #panel.bagMode > .sheet.sheet.shBag #panelBody > h2{border-image:url(assets/nlt/title_lt.webp?v=1) 70 72 52 fill/21px 22px 16px/6px 4px 1px stretch!important;color:#4a2a12!important;text-shadow:0 1px 0 #ffe7b0!important;font-weight:700!important}
+html body.nlt:not(.x) :is(#panel,#crop,#mg) .sheet.sheet h2::after{display:none!important}
+html body.nlt:not(.x) .sheet button.x.x:active{background-image:url(assets/nlt/close_dn.webp?v=1)!important;transform:translateY(1px)}
+/* long leafy title plaque (tools/sheets/nlt_title_long.png) */
+html body.nlt:not(.x) :is(#panel,#crop,#mg) .sheet.sheet h2,html body.nlt:not(.farm,.hw,.royal) #panel.bagMode > .sheet.sheet.shBag #panelBody > h2{border-image:url(assets/nlt/title_long.webp?v=1) 26 80 fill/14px 40px/2px 10px stretch!important;min-height:50px;padding-left:46px!important;padding-right:46px!important}
+/* wooden menu buttons (tools/sheets/nlt_btn_wood.png): plain = wood, primary = green, warn = red, disabled = grey */
+html body.nlt:not(.x) #panel#panel .sheet button:is([class=""],:not([class]),[class="big"],.primary,.good,.warn){--bc:#f1e2bf;--bb:#6b4a2a;border-style:solid!important;border-width:2px!important;border-image:none!important;border-color:var(--bb)!important;background:var(--bc)!important;box-shadow:0 2px 0 var(--bb)!important;border-radius:10px!important;color:#4a2a12!important;text-shadow:none!important;font-weight:700!important;padding:8px 12px!important}   /* 17 Dec (user): plain buttons, no wood/plank pictures */
+html body.nlt:not(.x) #panel#panel .sheet button:is(.primary,.good):not(:disabled){--bc:#6f8f3a;--bb:#3e5420;color:#fff!important;text-shadow:0 1px 0 #1f4a12!important}
+html body.nlt:not(.x) #panel#panel .sheet button.warn:not(:disabled){--bc:#d9573f;--bb:#8a2c1c;color:#fff!important;text-shadow:0 1px 0 #6a1c10!important}
+html body.nlt:not(.x) #panel#panel .sheet button:is([class=""],:not([class]),[class="big"],.primary,.good,.warn):disabled{--bc:#d6d6d6;--bb:#8a8a8a;color:#4b4b4b!important;text-shadow:none!important;opacity:1!important}
+@media (hover:hover){html body.nlt:not(.x) #panel#panel .sheet button:is([class=""],:not([class]),[class="big"],.primary,.good,.warn):hover{filter:brightness(1.06)}}
+html body.nlt:not(.x) #panel#panel .sheet button:is([class=""],:not([class]),[class="big"],.primary,.good,.warn):active{box-shadow:0 1px 0 var(--bb)!important;transform:translateY(1px)}
+/* leafy wooden window frame (tools/sheets/nlt_window_leaf.png) */
+html body.nlt:not(.x) :is(#panel:not(.phMode):not(.bookMode),#crop,#mg,#tradeWin) .sheet.sheet{border-image:url(assets/nlt/window_leaf.webp?v=1) 80 fill/34px/10px stretch!important}
+/* round action buttons with empty centre (tools/sheets/nlt_round_small.png, nlt_round_big.png): icon on top, button behind */
+html body.nlt:not(.farm):not(.x) #hud#hud :is(#thumbs .round,#eyeBtn),html body.nlt:not(.farm):not(.x) #eyeBtn#eyeBtn{--rb:url(assets/nlt/rb.webp?v=2);background:var(--ic,linear-gradient(#0000,#0000)) 50% 54%/54% 52% no-repeat,var(--rb) center/100% 100% no-repeat!important}
+html body.nlt:not(.farm):not(.x) #hud#hud :is(#thumbs .round,#eyeBtn):active,html body.nlt:not(.farm):not(.x) #eyeBtn#eyeBtn:active{--rb:url(assets/nlt/rb_dn.webp?v=2)}
+html body.nlt:not(.farm):not(.x) #hud#hud #thumbs .round:is(:disabled,.off),html body.nlt:not(.farm):not(.x) #eyeBtn#eyeBtn:disabled{--rb:url(assets/nlt/rb_off.webp?v=2)}
+html body.nlt #hud #actBtn#actBtn{--rb:url(assets/nlt/rbig_glow.webp?v=2);background:var(--rb) center/100% 100% no-repeat!important}
+html body.nlt #hud #actBtn#actBtn.idle{--rb:url(assets/nlt/rbig.webp?v=2)}
+html body.nlt #hud #actBtn#actBtn:active{--rb:url(assets/nlt/rbig_dn.webp?v=2)}
+/* minimap + clock in the new leafy wood set */
+html body.nlt:not(.x) #hud #miniWrap#miniWrap{border-image:url(assets/nlt/window_leaf.webp?v=1) 80/20px/6px stretch!important}
+html body.nlt:not(.farm):not(.x) #hud #topRight #mClock#mClock{border-image:url(assets/nlt/title_long.webp?v=1) 26 80 fill/12px 32px/2px 10px stretch!important;padding:3px 30px!important;box-shadow:none!important;filter:drop-shadow(0 2px 2px rgba(60,35,15,.35))}
+html body.nlt:not(.farm):not(.x) #hud #topRight #mClock#mClock *{color:#4a2a12!important;text-shadow:0 1px 0 #ffe7b080!important}
+html body.nlt:not(.farm):not(.x) #hud #topRight #mClock#mClock #cDate{color:#7a4a1c!important}
+/* HUD front in the same light leafy-wood tone as the windows (user 15 Dec) */
+html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 .sInfo.sInfo{border-width:12px!important;border-image:url(assets/nlt/window_leaf.webp?v=1) 80 fill/22px/6px stretch!important}
+html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 .sInfo :is(b,span,em,label,small,i,p):not(.chip):not(.tag):not(.chip *){color:#4a2a12!important;text-shadow:0 1px 0 #fff6!important}
+html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 .sInfo :is(#jxL,#jxV){color:#7a4a1c!important}
+html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 .sInfo :is(.money,.money *){color:#9a5a10!important}
+html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 .sInfo :is(.bar,#jx) s{background:#e8cf9f!important;border-color:#8a5a2b!important}
+html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 :is(#qBox,#msLine){border-style:solid!important;border-width:10px!important;border-image:url(assets/nlt/window_leaf.webp?v=1) 80 fill/20px/5px stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important;filter:drop-shadow(0 2px 3px rgba(60,35,15,.3))}
+html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 :is(#qBox,#msLine) *:not(#cardToggle,#cardToggle *){color:#4a2a12!important;text-shadow:none!important}
+html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 #qList>*{background:#fff8e680!important;border-color:#c9955a!important}
+html body.nlt:not(.farm):not(.x) #hud#hud #cbOn#cbOn:not(.cbHead *),html body.nlt:not(.farm):not(.x) #topRight#topRight #cbOn#cbOn{--bc:#5b3a1e;--bb:#2e1c0c;border-style:solid!important;border-width:2px!important;border-image:none!important;border-color:var(--bb)!important;background:var(--bc)!important;box-shadow:0 2px 0 var(--bb)!important;border-radius:10px!important;}
+html body.nlt:not(.farm):not(.x) #cbOn#cbOn *{color:#4a2a12!important;text-shadow:none!important}
+html body.nlt:not(.farm):not(.x) #hud#hud #card#card.v2 .sInfo :is(#jxL,#jxV):not(#meMoney):not(#meGems){color:#7a4a1c!important;text-shadow:none!important}
+/* tabs + sort chips in the wooden button set (user 15 Dec): off = wood, on = green */
+html body.nlt:not(.x) #panel#panel#panel :is(.tabs button,.bagCats .bcat,.bagBar button,.shopT,.ftabs button),html body.nlt:not(.x) :is(#crop,#mg) :is(.tabs button,.ftabs button){--bc:#f1e2bf;--bb:#6b4a2a;border-style:solid!important;border-width:2px!important;border-image:none!important;border-color:var(--bb)!important;background:var(--bc)!important;box-shadow:0 2px 0 var(--bb)!important;border-radius:10px!important;color:#4a2a12!important;text-shadow:none!important;font-weight:700!important}
+html body.nlt:not(.x) #panel#panel#panel :is(.tabs button,.bagCats .bcat,.bagBar button,.shopT,.ftabs button):is(.on,.sel,.primary,[aria-pressed=true]),html body.nlt:not(.x) :is(#crop,#mg) :is(.tabs button,.ftabs button):is(.on,.sel,.primary,[aria-pressed=true]){--bc:#6f8f3a;--bb:#3e5420;color:#fff!important;text-shadow:0 1px 0 #1f4a12!important}
+html body.nlt:not(.x) #panel#panel#panel :is(.tabs button,.bagCats .bcat,.bagBar button,.shopT,.ftabs button):active{box-shadow:0 1px 0 var(--bb)!important;transform:translateY(1px)}
+html body.nlt:not(.x) #panel#panel#panel .bagCash{--bc:#f1e2bf;--bb:#6b4a2a;border-style:solid!important;border-width:2px!important;border-image:none!important;border-color:var(--bb)!important;background:var(--bc)!important;box-shadow:0 2px 0 var(--bb)!important;border-radius:10px!important;}
+html body.nlt:not(.x) #panel#panel#panel .bagCash,html body.nlt:not(.x) #panel#panel#panel .bagCash *{color:#4a2a12!important;text-shadow:0 1px 0 #ffe7b080!important}
+/* status card + online count: same see-through brown as the open chat box (user 15 Dec) */
+html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 .sInfo.sInfo,html body.nlt:not(.farm):not(.x) #hud#hud #cbOn#cbOn:not(.cbHead *),html body.nlt:not(.farm):not(.x) #topRight#topRight #cbOn#cbOn{border-image:none!important;background:linear-gradient(rgba(74,46,22,.66),rgba(52,32,14,.74))!important;border:3px solid var(--nl-woodDk)!important;border-radius:12px!important;box-shadow:inset 0 0 0 2px var(--nl-woodLt),0 3px 0 #3A230E,0 5px 8px rgba(60,35,15,.3)!important;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);filter:none!important}
+html body.nlt:not(.farm):not(.x) #hud#hud #cbOn#cbOn:not(.cbHead *),html body.nlt:not(.farm):not(.x) #topRight#topRight #cbOn#cbOn{border-radius:99px!important;padding:2px 10px!important}
+html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 .sInfo :is(b,span,em,label,small,i,p):not(.chip):not(.tag):not(.chip *),html body.nlt:not(.farm):not(.x) #cbOn#cbOn *{color:#fff4dc!important;text-shadow:0 1px 0 #2a1608!important}
+html body.nlt:not(.farm):not(.x) #hud#hud #card#card.v2 .sInfo :is(#jxL,#jxV):not(#meMoney):not(#meGems){color:#E8C98A!important;text-shadow:0 1px 0 #2a1608!important}
+html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 .sInfo :is(.money,.money *){color:#FFD45A!important}
+html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 .sInfo :is(.bar,#jx) s{background:#3A1A0C!important;border-color:#2a1608!important}
+/* …but keep the leafy wood frame, only its middle cut out over the chat brown (user 15 Dec) */
+html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 .sInfo.sInfo{border-style:solid!important;border-width:12px!important;border-radius:0!important;border-color:transparent!important;border-image:url(assets/nlt/window_leaf_hole.webp?v=1) 80/22px/6px stretch!important;background:linear-gradient(rgba(74,46,22,.66),rgba(52,32,14,.74)) center/calc(100% - 10px) calc(100% - 10px) no-repeat border-box!important;box-shadow:none!important}
+html body.nlt:not(.farm):not(.x) #hud#hud #cbOn#cbOn:not(.cbHead *),html body.nlt:not(.farm):not(.x) #topRight#topRight #cbOn#cbOn{--bc:#5b3a1e;--bb:#2e1c0c;border-style:solid!important;border-width:2px!important;border-image:none!important;border-color:var(--bb)!important;background:var(--bc)!important;box-shadow:0 2px 0 var(--bb)!important;border-radius:10px!important;}
+/* cut-through (user 15 Dec): quest/story boxes, mail, round buttons show the same see-through brown as the online count */
+html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 :is(#qBox,#msLine){border-image:url(assets/nlt/window_leaf_hole.webp?v=1) 80/20px/5px stretch!important;background:linear-gradient(rgba(74,46,22,.66),rgba(52,32,14,.74)) center/calc(100% - 10px) calc(100% - 10px) no-repeat border-box!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 :is(#qBox,#msLine) *:not(#cardToggle,#cardToggle *){color:#fff4dc!important;text-shadow:0 1px 0 #2a1608!important}
+html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 #qList>*{background:rgba(255,244,220,.1)!important;border-color:rgba(232,176,64,.45)!important}
+html body.nlt:not(.farm):not(.x) #hud #mailFab{--ic:url(assets/nlt/ic_mail_c.webp?v=1)}
+html body.nlt:not(.farm):not(.x) #hud#hud #mailFab{background:url(assets/nlt/fr_sq_hole.webp?v=1) center/100% 100% no-repeat,var(--ic) center 54%/80% 76% no-repeat,linear-gradient(rgba(74,46,22,.66),rgba(52,32,14,.74)) center/80% 80% no-repeat!important}
+html body.nlt:not(.farm):not(.x) #hud#hud #bagBtn{--ic:url(assets/nlt/ic_bag_c.webp?v=1)}
+html body.nlt:not(.farm):not(.x) #hud#hud #restBtn{--ic:url(assets/nlt/ic_sleep_c.webp?v=1)}
+html body.nlt:not(.farm):not(.x) #hud#hud #emoBtn{--ic:url(assets/nlt/ic_emoji_c.webp?v=1)}
+html body.nlt:not(.farm):not(.x) #hud#hud #rideBtn{--ic:url(assets/nlt/ic_ride_c.webp?v=1)}
+html body.nlt:not(.farm):not(.x) #eyeBtn#eyeBtn{--ic:url(assets/nlt/ic_eye_c.webp?v=1)}
+html body.nlt:not(.farm):not(.x) #hud#hud #godBtn{--ic:url(assets/nlt/ic_crown_c.webp?v=1)}
+html body.nlt:not(.farm):not(.x) #hud#hud #talkBtn{--ic:url(assets/nlt/ic_chat_c.webp?v=1)}
+html body.nlt:not(.farm):not(.x) #hud#hud :is(#thumbs .round,#eyeBtn),html body.nlt:not(.farm):not(.x) #eyeBtn#eyeBtn{--rb:url(assets/nlt/rb_h.webp?v=1);background:var(--ic,linear-gradient(#0000,#0000)) 50% 54%/62% 60% no-repeat,var(--rb) center/100% 100% no-repeat,radial-gradient(closest-side,rgba(74,46,22,.72) 92%,#0000 100%) 49% 53%/70% 64% no-repeat!important}
+html body.nlt:not(.farm):not(.x) #hud#hud :is(#thumbs .round,#eyeBtn):active,html body.nlt:not(.farm):not(.x) #eyeBtn#eyeBtn:active{--rb:url(assets/nlt/rb_dn_h.webp?v=1)}
+html body.nlt:not(.farm):not(.x) #hud#hud #thumbs .round:is(:disabled,.off),html body.nlt:not(.farm):not(.x) #eyeBtn#eyeBtn:disabled{--rb:url(assets/nlt/rb_off_h.webp?v=1)}
+html body.nlt #hud #actBtn#actBtn{--rb:url(assets/nlt/rbig_glow_h.webp?v=1);background:var(--rb) center/100% 100% no-repeat,radial-gradient(closest-side,rgba(74,46,22,.72) 92%,#0000 100%) 50% 53%/62% 57% no-repeat!important}
+html body.nlt #hud #actBtn#actBtn.idle{--rb:url(assets/nlt/rbig_h.webp?v=1)}
+html body.nlt #hud #actBtn#actBtn:active{--rb:url(assets/nlt/rbig_dn_h.webp?v=1)}
+/* 🎨 drawn big-button icons (assets/nlt/act) */
+#actIcon .actPic{display:block;width:1.3em;height:1.3em;object-fit:contain;image-rendering:auto;pointer-events:none}
+#actIcon .rodPic.bite{animation:fcRod .12s linear infinite}
+#actIcon .rodPic:is(.t3,.t4){filter:drop-shadow(0 0 4px #ff5a4a)}
+#actIcon .rodPic.r_fiber{filter:hue-rotate(185deg) saturate(1.3)}#actIcon .rodPic.r_carbon{filter:grayscale(1) brightness(.55) contrast(1.3)}
+#actIcon .rodPic.r_pro{filter:hue-rotate(105deg) saturate(1.2)}#actIcon .rodPic.r_gold{filter:sepia(.6) saturate(2.4) brightness(1.2) hue-rotate(5deg)}
+#actIcon .rodPic.r_dragon{filter:hue-rotate(255deg) saturate(1.5)}
+/* ⭐ star / pin buttons: small round leafy button (user 15 Dec) */
+html body.nlt:not(.x) #panel#panel#panel button.favB{min-width:46px!important;width:46px;height:46px;min-height:46px!important;padding:0!important;margin:2px auto!important;border:0!important;border-image:none!important;border-radius:50%!important;box-shadow:none!important;background:url(assets/nlt/rb.webp?v=2) center/100% 100% no-repeat!important;color:#b9a68a!important;font:900 21px/46px sans-serif!important;text-shadow:0 1px 0 #fff8!important;padding-top:3px!important;flex:none}
+html body.nlt:not(.x) #panel#panel#panel button.favB.on{color:#f2b51e!important;text-shadow:0 0 0 #000,0 1px 0 #7a4a10,0 0 4px #ffd75a!important}
+html body.nlt:not(.x) #panel#panel#panel button.favB:active{background-image:url(assets/nlt/rb_dn.webp?v=2)!important}
+html body #panel .czBets button.czPoor{opacity:.55!important;filter:grayscale(.6)}
+

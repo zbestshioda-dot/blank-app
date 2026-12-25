@@ -1,7 +1,7 @@
 'use strict';
 /* 🏥 the doctor's hands-on games in an emergency (rules + judge: server/icugame.js). One at each treatment step; half right = the step is done at once.
    cpr: press as the ring reaches the heart · surg: stop the blade / needle in the green · xray: tap the crack in three films · dose: hold to draw the medicine, let go in the green · hold: steady pressure on the wound.
-   (part of game.js: `//#part icu.js`) Look = the "🚨 ICU" block at the end of style.css */
+   (part of game.js: `//#part icu.js`) Look = public/css/icu.css */
 let icuG = null, icuClosedT = 0;
 const IC_T = { cpr: ['ปั๊มหัวใจ', 'กดตอนวงแหวนหดมาแตะหัวใจ', 'ปั๊ม!'], surg: ['ผ่าตัด', 'กดหยุดตอนอยู่ในแถบเขียว', 'กรีด!'], xray: ['อ่านฟิล์มเอกซเรย์', 'แตะตรงรอยร้าวของกระดูก', ''], dose: ['ตวงยา', 'กดค้างไว้ แล้วปล่อยตรงแถบเขียว', 'กดค้าง'], hold: ['กดแผลให้นิ่ง', 'กดค้างแล้วผ่อน ให้เข็มอยู่ในแถบเขียว', 'กดแผล'] };
 const icIcon = () => me?.mis?.cur?.icon || '';

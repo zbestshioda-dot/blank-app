@@ -8,5 +8,7 @@ for (const [dir, col] of [['server', 3], ['public', 4]]) {
   for (const f of named) if (!real.includes(f)) { bad++; console.log(`FAIL REPO_MAP.md names ${dir}/${f}, which does not exist`); }
   for (const f of new Set(named)) if (named.filter(x => x === f).length > 1) { bad++; console.log(`FAIL ${dir}/${f} stands in two rows of REPO_MAP.md`); }
 }
+{ const map = fs.readFileSync(path.join(R, 'REPO_MAP.md'), 'utf8').split('## 6.')[1] || '', named = new Set(map.match(/[\w-]+\.css/g)); named.delete('style.css'); const real = fs.readdirSync(path.join(R, 'public/css'));
+  for (const f of real) if (!named.has(f)) { bad++; console.log(`FAIL public/css/${f} is not in REPO_MAP.md part 6`); } for (const f of named) if (!real.includes(f)) { bad++; console.log(`FAIL REPO_MAP.md part 6 names public/css/${f}, which does not exist`); } }
 if (bad) process.exit(1);
-console.log('ok   REPO_MAP.md names every file of server/ and public/');
+console.log('ok   REPO_MAP.md names every file of server/, public/ and public/css/');

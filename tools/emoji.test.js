@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path'), R = path.join(__dirname, '..')
 const J = JSON.parse(rd('public/assets/icons.json')), bare = s => s.replace(/\uFE0F/g, ''), hud = rd('public/noemoji.js'), have = new Set(Object.keys(J.map).map(bare));
 for (const m of hud.slice(hud.indexOf('const ICO'), hud.indexOf('const IRE')).matchAll(/'([^']{1,4})': '[\w/]+'/gu)) have.add(bare(m[1]));
 for (const [k, i] of Object.entries(J.map)) A(i >= 0 && i < J.rows * J.cols, k + ' lies outside the sheet');
-A(rd('public/style.css').includes(`var(--pxrows,${J.rows})`), 'style.css: --pxrows is not ' + J.rows);
+A(require('./client_src.js').css().includes(`var(--pxrows,${J.rows})`), 'public/css: --pxrows is not ' + J.rows);
 const SIGNS = '✓✕✗✔✖★☆✦✧➜➤☐☑❯❮♀♂♪♫⚀⚁⚂⚃⚄⚅♠♦♣♥♟⚥⚛☰⚠⏸⏹⏭⏵▶➡';   // letters of the font, not pictures
 const EM = /[\u{1F300}-\u{1FAFF}\u2600-\u27BF\u2B00-\u2BFF\u23E9-\u23FF\u231A\u231B]\uFE0F?(?:\u200D[\u{1F300}-\u{1FAFF}\u2600-\u27BF]\uFE0F?)*/gu, n = {};
 for (const d of ['public', 'server']) for (const f of fs.readdirSync(path.join(R, d))) {

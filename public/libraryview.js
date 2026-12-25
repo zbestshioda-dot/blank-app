@@ -1,7 +1,7 @@
 'use strict';
 /* 📚 the town library: a bookcase with the ten secret tomes (server/tomes.js), the riddle of the next one on a slip of paper, a seat to read, the detective in the corner.
    A tap on a book = the closer look: its open page, or who found it first. (part of game.js: the server puts this file back at its `//#part libraryview.js` line)
-   Look = the "📚 Library" block at the end of style.css */
+   Look = public/css/libraryview.css */
 const lbTome = (n, page) => `<i class="${page ? 'liP' : 'liC'}" style="background-position:${page ? n % 6 * 20 : n / 11 * 100}% ${page ? 100 : 0}%"></i>`;
 const liOpen = () => me.tomeOpen || 2;
 function libraryHtml(st) {

@@ -2,7 +2,7 @@
 /* 🏅 the first-generation seal at the top right of the player page (24 Dec, user ask): red wax, gold for the town's first 100 people.
    The words on the empty ribbon are written here (two short lines of text turned a little to follow it: no text on a path, old iPhones break Thai there).
    Yours for the first time = the hand stamp comes down on the card once, then never again. Tap it = the closer look.
-   (part of game.js: the server puts this file back at its `//#part founder.js` line, inside game.js's wrapper) Rules = server/seal.js, pictures = tools/cut_seal.py, look = the "🏅 The seal" block at the end of style.css
+   (part of game.js: the server puts this file back at its `//#part founder.js` line, inside game.js's wrapper) Rules = server/seal.js, pictures = tools/cut_seal.py, look = public/css/founder.css
    me.seal = { no, g: gold, at: day they joined, adm, v: 2 = already seen } or { left: days to go, n: my number } · info.seal = the same without v */
 const SEAL_V = 1; let SEAL_ST = 0;   // 0 waiting · 1 the hand stamp is on its way · 2 stamped
 const sealTxt = (x, f, t, c) => { const k = (x - 220) / 150; return `<text x="0" y="0" transform="translate(${x.toFixed(1)} ${(343 + f * .33 + k * k * 14).toFixed(1)}) rotate(${(k * 10.6).toFixed(1)})" font-size="${f.toFixed(1)}" fill="${c}" text-anchor="middle">${t}</text>`; };

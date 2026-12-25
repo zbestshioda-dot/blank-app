@@ -2,7 +2,7 @@
 /* 📔 The town book (24 Dec, user ask: how do players find out what there is?): everything the town has on one page of a stamp album.
    Tried it = its stamp is stuck in, with a red postmark; not yet = the empty frame with a faint print. A full row = gems. Tap one = what it is, what it costs, "take me there".
    + 💡 one line at the right moment, once a day (server/tour.js tells when; it waits here for a calm second, see tbTick).
-   (part of game.js: the server puts this file back at its `//#part tour.js` line, inside game.js's wrapper) Look = the "Town book" block at the end of style.css
+   (part of game.js: the server puts this file back at its `//#part tour.js` line, inside game.js's wrapper) Look = public/css/tour.css
    me.tour = { s: { key: day of the stamp, 0 = before the book }, r: rows paid (6 = whole book), off, op } · G.tour = { rows, pay, all, st } · pictures: tools/cut_tour.py */
 const TB_V = 1, TBH = { q: null, t: 0, el: null };
 const tbKeys = () => G.tour.rows.flatMap(r => r[1]), tbHas = k => me.tour?.s?.[k] !== undefined;

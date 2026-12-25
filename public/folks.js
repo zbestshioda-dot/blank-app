@@ -2,7 +2,7 @@
 // 💞 the townsfolk window (part of game.js; split from daily.js and redone 23 Dec, user ask): three tabs that all work the same way:
 // on top the one thing worth doing now (a picture, one button), under it the collection — people = an album, their stories = books on a shelf, the main story = the bus of line 99 (route99.js).
 // A tap on a person or on a book = that person's page. Strangers look at you calmly, friends smile (assets/folk/<key>_n / _h, cut by tools/cut_folks.py).
-// Look = the "💞 Townsfolk" block at the end of style.css; test tools/folks.test.js
+// Look = public/css/folks.css; test tools/folks.test.js
 const FOLK_LVN = ['คนแปลกหน้า', 'คนรู้จัก', 'เพื่อน', 'เพื่อนสนิท', 'เหมือนครอบครัว', 'คนพิเศษ', 'คนสำคัญที่สุด'];
 const FK_V = 1, fkTr = f => { const n = String(f?.name || ''); return window.LT_LANG === 'en' ? tr(n) : n; }, fkNm = f => fkTr(f).replace(/\s*\(.*$/, ''), fkRole = f => (fkTr(f).match(/\(([^)]*)/) || [])[1] || '';
 const fkJob = f => fkRole(f) || (window.LT_LANG === 'en' ? '' : String(f.about || '').split(' ')[0]);   // what they do in town, in two words

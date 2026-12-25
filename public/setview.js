@@ -1,6 +1,6 @@
 'use strict';
 /* 🎟️🆕⚙️🐞 invite a friend, what is new, settings, bug report (24 Dec, user ask: pretty and fun to use).
-   (part of game.js: the server puts this file back at its `//#part setview.js` line, inside game.js's wrapper) Look = the "🗂️ Sixteen windows" block at the end of style.css */
+   (part of game.js: the server puts this file back at its `//#part setview.js` line, inside game.js's wrapper) Look = public/css/sixteen_windows.css */
 // ------------------------------------------------------------------ 🎟️ an invitation card with your code on it
 function invitePanel() {
   const R = window.__ref, box = h => `<h2>ชวนเพื่อน</h2><div class="fk iv">${fkName('ชวนเพื่อน')}${h}</div>`; if (!R) return box('<p class="fkNo">กำลังโหลด…</p>');

@@ -5,7 +5,7 @@ python3 -I tools/hud_kit.py <kit folder>     (skill `hud-kit`)
 
 - buttons_128/btn_NN_<name>.png -> b_<name>.webp (96 px)  + b_blank.webp: an empty round button for any emoji
 - widgets/ui_NN_<name>.png, panels/panel_NN_<name>.png -> <name>.webp, trimmed, capped to MAX px
-Run it again after a new kit: same names = the game picks the new look (bump RV in style.css url()s).
+Run it again after a new kit: same names = the game picks the new look (bump RV in public/css/ url()s).
 """
 import sys, os, re, glob
 from PIL import Image, ImageDraw

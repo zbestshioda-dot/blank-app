@@ -1,0 +1,110 @@
+/* 🗺️ the name of the place you walk into (public/placesign.js): small, at the top edge, 2 s, no box behind it (user-set 23 Dec: it must never get in the way) */
+.kBan.place{display:flex;align-items:center;gap:6px;top:9%;width:max-content;max-width:min(360px,80vw);text-align:left;animation:plIn 2.2s ease-out forwards;filter:drop-shadow(0 2px 3px rgba(30,14,8,.35))}
+.plE{flex:none;width:42px;height:42px;background:0 0/800% 100% no-repeat;transform-origin:50% 100%;animation:plPop .42s cubic-bezier(.2,1.5,.4,1) both}
+.plE.ic{width:32px;height:32px;background-image:url(assets/icons.webp?v=6);background-size:calc(var(--pxcols,16)*100%) calc(var(--pxrows,37)*100%)}
+.kBan.place>span{display:block;min-width:0}
+.kBan.place small{display:flex;align-items:center;gap:5px;margin:0 0 -5px 2px;font:600 12px/1.3 var(--k-head);color:#fff4dc;text-shadow:none;-webkit-text-stroke:3px #3a2016;paint-order:stroke fill}
+.kBan.place small::after{content:"";flex:1;min-width:26px;height:7px;background:linear-gradient(90deg,#f3c75a,#ffe9a8);clip-path:polygon(0 50%,5px 0,10px 32%,100% 50%,10px 68%,5px 100%);transform-origin:0 50%;animation:plLine .5s .12s ease-out both}
+.kBan.place b{--fs:clamp(20px,5.9vw,26px);--fw:min(230px,40vw);display:grid;font:600 min(var(--fs),max(14px,calc(var(--fw)/(var(--n,8)*.6))))/1.42 var(--k-head);text-shadow:none;letter-spacing:.01em;white-space:nowrap}
+.kBan.place b>*{grid-area:1/1;font-style:normal;text-decoration:none;padding:0 .12em}
+.kBan.place b>u{color:#3a2016;-webkit-text-stroke:6px #3a2016;text-shadow:0 3px 0 #3a2016;paint-order:stroke fill}
+.kBan.place b>em{color:transparent;background:linear-gradient(100deg,transparent 42%,rgba(255,255,255,.95) 50%,transparent 58%) 130% 0/260% 100% no-repeat,linear-gradient(#fffdf0 24%,#ffe08a 58%,#f2ac45 84%);-webkit-background-clip:text;background-clip:text;animation:plShine .8s .3s ease-out both}
+@keyframes plIn{0%{opacity:0;transform:translate(-50%,-8px)}9%{opacity:1;transform:translate(-50%,0)}82%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-6px)}}
+@keyframes plPop{0%{transform:scale(.4)}100%{transform:none}}
+@keyframes plLine{0%{transform:scaleX(0)}100%{transform:none}}
+@keyframes plShine{0%{background-position:130% 0,0 0}100%{background-position:-40% 0,0 0}}
+@media(min-width:900px) and (min-height:560px){.kBan.place b{--fs:32px;--fw:330px}.plE{width:58px;height:58px}.plE.ic{width:42px;height:42px}.kBan.place small{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.plE,.kBan.place small::after,.kBan.place b>em{animation:none}.kBan.place{animation-name:plCalm}@keyframes plCalm{0%,100%{opacity:0}9%,82%{opacity:1}}}
+
+/* ================= 🪪 Player page (profcard.js): the scene is the cover, the picture sits on its edge, everything you can change is a picture button ================= */
+html body #panel#panel:not(.phMode) > .sheet.shProf.shProf{zoom:1!important;box-sizing:border-box;width:min(560px,100%)!important;max-height:calc(var(--vvh,100dvh) - 12px - var(--safe-top,0px) - var(--safe-bottom,0px))!important;overflow-y:auto;padding:8px 8px calc(12px + var(--safe-bottom,0px))!important}
+html body #panel#panel .sheet.shProf #panelX.x{width:44px!important;height:44px!important}
+/* the title and the tabs stay on top while the page scrolls, so ✕ never lies on a row */
+.pcTop::before{content:'';position:absolute;inset:-60px -8px -5px -10px;z-index:-1;background:repeating-linear-gradient(0deg,rgba(112,80,59,.05) 0 2px,#0000 2px 6px),#F0E5D0}
+.pcG{display:grid;gap:9px;align-items:start}
+.pcSide{display:grid;gap:6px;min-width:0}
+.pcC{min-width:0;overflow:hidden;background:#fffaf0;border:2px solid #70503b;border-radius:14px;box-shadow:0 3px 0 #4e362938;color:#2f2119}
+.pcCov{position:relative;border-bottom:2px solid #70503b;background:#cfe8f7}
+.pcCov[data-m]{cursor:pointer}
+html body #panel#panel#panel .pcCov .showBox{width:100%;max-width:none;margin:0;padding:0;border:0!important;border-image:none!important;border-radius:0!important;box-shadow:none!important;overflow:hidden}
+html body #panel#panel#panel .pcCov canvas{display:block;width:100%!important;height:auto!important;max-width:none;max-height:none}
+.pcId{display:flex;align-items:flex-start;gap:14px;padding:0 10px 0 18px}
+.pcAv{z-index:2;margin-top:-42px}.pcAv.fr{margin-right:13px}
+html body #panel#panel#panel .pcAv .ph{display:block;box-sizing:border-box;width:80px;height:80px;object-fit:cover;padding:0!important;border:3px solid #6b4a1e!important;border-radius:50%!important;background:#e9d4ad;box-shadow:0 0 0 3px #fffaf0,0 3px 6px #0005!important}
+.pcWho{flex:1;min-width:0;padding-top:5px}
+.pcNm{display:flex;align-items:center;gap:4px;min-height:32px}
+.pcNm>b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 20px/1.5 var(--f-ui,Kodchasan,sans-serif)}
+.pcTi{margin-top:-3px;font-size:14px;line-height:1.4}.pcTi .ttl{text-shadow:none}
+.pcLv{display:grid;gap:4px;padding:8px 12px 0}
+.pcLv>div{display:flex;align-items:baseline;gap:7px;font-size:14.5px}
+.pcLv>div>.tag{margin-left:auto}.pcLv>div>small{margin-left:auto;color:#6b5040;font-variant-numeric:tabular-nums}
+.pcLv strong{padding:0 8px;border-radius:99px;background:#6f8f3a;color:#fff;font-size:12.5px;line-height:1.65}
+.pcBar{display:block;height:12px;box-sizing:border-box;padding:2px;border-radius:99px;background:#4e3629;overflow:hidden}
+.pcBar u{display:block;height:100%;border-radius:99px;background:linear-gradient(#ffe27a 0 45%,#f0b429 46%)}
+.pcNs{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;padding:8px 12px 0}
+.pcMore{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;padding:8px 10px 0}
+.pcMore>span{padding:2px 9px;border-radius:99px;background:#f2e6cd;font-size:12px;line-height:1.6}
+/* picture buttons: out of the wood-button look (ten frames side by side were too heavy) */
+html body #panel#panel#panel #panelBody :is(.pcT,.pcN,.pcMed,.pcRen,.pcJ,.pcBk){all:unset;box-sizing:border-box;min-width:0!important;margin:0!important;padding:0!important;border:0!important;border-image:none!important;border-radius:12px!important;background:none!important;box-shadow:none!important;filter:none!important;text-shadow:none!important;text-align:center;color:#3a2413!important;font-family:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+html body #panel#panel#panel #panelBody :is(.pcT,.pcN,.pcMed,.pcRen,.pcJ,.pcBk):is(button){cursor:pointer}
+html body #panel#panel#panel #panelBody :is(.pcT,.pcN,.pcMed,.pcRen,.pcJ,.pcBk):is(::before,::after){display:none!important}
+html body #panel#panel#panel #panelBody :is(.pcT,.pcN,.pcMed,.pcRen,.pcJ,.pcBk):focus-visible{outline:3px solid #4e3629;outline-offset:1px}
+html body #panel#panel#panel #panelBody .pcN{display:flex;flex-direction:column;justify-content:center;min-height:52px!important;padding:5px 3px!important;border-radius:10px!important;background:#f5ead3!important}
+html body #panel#panel#panel #panelBody button.pcN{box-shadow:inset 0 -3px 0 #d9c08f!important}
+.pcN>b{display:flex;align-items:center;justify-content:center;gap:4px;--pxs:17px;font-size:clamp(12.5px,3.85vw,15px);line-height:1.35;white-space:nowrap}
+.pcN>b>span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis}.pcN .s{font-size:clamp(11.5px,3.3vw,13px);white-space:normal;line-height:1.2}
+.pcN q{quotes:none;flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:6px;font-size:13px;line-height:1}
+html body #panel#panel#panel #panelBody .pcN small{color:#6b5040;font-size:11.5px!important;line-height:1.35}
+html body #panel#panel#panel #panelBody .pcMed{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;width:100%;min-height:44px!important;padding:7px 10px 8px!important}
+html body #panel#panel#panel #panelBody .pcMed .achC{max-width:100%;box-sizing:border-box;padding:3px 11px 3px 7px;font-size:12.5px}
+.pcMed .achC b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body #panel#panel#panel #panelBody .pcMed.no{color:#6b5040;font-size:12.5px;align-items:center}
+html body #panel#panel#panel #panelBody .pcRen{display:grid;place-items:center;flex:none;width:40px;height:40px;margin:-4px 0!important;--pxs:21px}
+.pcH{display:flex;align-items:center;gap:8px;margin-top:3px;font-size:13.5px;font-weight:700;color:#4e3629}
+.pcH::after{content:'';flex:1;height:2px;border-radius:2px;background:#70503b33}
+.pcH em{font-style:normal;font-weight:600;color:#6b5040}
+.pcTs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.pcTs.n4{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+html body #panel#panel#panel #panelBody .pcT{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:68px!important;padding:5px 1px 4px!important;border:2px solid #b98f52!important;background:linear-gradient(#fffaf0,#f6e9cc)!important;box-shadow:0 3px 0 #b98f52!important}
+html body #panel#panel#panel #panelBody :is(button.pcT,button.pcJ):active:not(:disabled){transform:translateY(3px);box-shadow:none!important}
+html body #panel#panel#panel #panelBody button.pcN:active{transform:translateY(2px);box-shadow:none!important}
+html body #panel#panel#panel #panelBody .pcT:disabled{opacity:.5;cursor:default}
+.pcT>i{display:grid;place-items:center;height:31px;--pxs:30px;font-size:27px;font-style:normal;line-height:1}
+.pcT>i img{display:block;width:32px;height:32px;object-fit:contain}
+.pcT>i .pcMini{box-sizing:border-box;border:2px solid #6b4a1e;border-radius:50%;object-fit:cover}
+.pcT>b{font-size:12px;font-weight:600;line-height:1.3}
+html body #panel#panel#panel #panelBody .pcT>em{position:absolute;top:-9px;right:-4px;min-width:18px;box-sizing:border-box;padding:0 5px;border-radius:99px;background:#4e3629;color:#fff6df;font-size:11px!important;font-style:normal;font-weight:700;line-height:18px}
+.pcFar{padding:8px 11px;border-radius:10px;background:#f5ead3;color:#4e3629;font-size:13px;line-height:1.45}
+.pcEnd{margin-top:8px}
+/* a page of its own (title, picture, frame, scene): back on the left, ✕ on the right, the name between them; the three stay while the page scrolls */
+html body #panel#panel#panel .sheet.shProf:has(.pcBk) #panelBody > h2{position:sticky!important;top:0;z-index:7}
+.pcTop{position:sticky;top:0;z-index:6;display:block;height:0}.pcTop::before{inset:-14px -8px auto -10px;height:58px}
+html body #panel#panel#panel #panelBody .pcBk{position:sticky;top:0;z-index:8;float:left;width:max(44px,var(--tapX));height:max(44px,var(--tapX));margin:-2px calc(0px - max(44px,var(--tapX))) 0 -2px!important;background:url(assets/ui/k_back.webp?v=1) center/contain no-repeat!important}
+html body #panel#panel#panel #panelBody .pcBk:active{transform:translateY(2px)}
+.pcEd{display:grid;gap:8px;align-items:start}.pcEd>*{min-width:0}
+html body #panel#panel#panel .pcEd .shTop{position:sticky;top:43px;z-index:5;margin:0 -8px;padding:0 8px 8px;background:repeating-linear-gradient(0deg,rgba(112,80,59,.05) 0 2px,#0000 2px 6px),#F0E5D0;box-shadow:none}
+html body #panel#panel#panel .pcEd .showBox{width:100%;max-width:440px;margin:0 auto 8px;padding:0;overflow:hidden}
+html body #panel#panel#panel .pcEd .showBox canvas{display:block;width:100%!important;height:auto!important;max-width:none;max-height:none}
+html body #panel#panel#panel .pcEd .shTabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:0}
+html body #panel#panel#panel .pcEd .shTabs button{min-width:0!important;padding:5px 1px!important;font-size:12.5px!important;line-height:1.25;white-space:normal}
+.pcEd .shTabs button>:first-child{display:block;margin:0 auto 2px;--pxs:20px}
+html body #panel#panel#panel .shTile canvas[data-show]{width:100%;height:auto;aspect-ratio:8/5;border-radius:7px}
+.pcMore .t2{background:#f2b632;color:#3a2413}.pcMore .t3{background:#8646d8;color:#fff}.pcMore .t4{background:#d02a1c;color:#fff}
+@media (max-width:379px){   /* narrow phones: the way there goes under the text */
+  html body #panel#panel#panel .sheet.shProf #panelBody > h2{white-space:nowrap}
+  html body #panel#panel#panel .pcEd .shTabs button{font-size:11px!important}
+}
+@media (max-width:340px){html body #panel#panel#panel .sheet.shProf #panelBody > h2{font-size:15px!important}}
+@media (min-width:700px){   /* sideways phones + PC: the card on the left, the buttons on the right */
+  html body #panel#panel:not(.phMode) > .sheet.shProf.shProf{width:min(780px,100%)!important;max-width:min(780px,calc(100vw - 24px))!important}
+  .pcG,.pcEd{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:16px}
+  html body #panel#panel#panel .pcEd .shTop{top:52px}
+  html body #panel#panel#panel .shProf .avGrid{grid-template-columns:repeat(8,1fr)}
+  .shProf .avBgs{max-width:420px}
+  html body #panel#panel#panel .shProf .frmGrid{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+@media (orientation:landscape) and (max-height:520px){   /* low screens: the tabs already say what this window is, so they share one line with ✕ */
+  .pcAv{zoom:.8}
+  .pcLv{padding-top:4px}.pcNs{padding-top:6px}
+  html body #panel#panel#panel #panelBody .pcN{min-height:44px!important;padding:2px 3px!important}
+  html body #panel#panel#panel #panelBody .pcMed{flex-wrap:nowrap;min-height:40px!important;padding:5px 8px 6px!important}.pcMed .achC{min-width:0}
+}

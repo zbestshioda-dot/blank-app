@@ -2,7 +2,7 @@
 // 🛋️ จัดบ้าน = the room itself, with one row of things along the bottom (user-set 25 Dec: no window over the room any more, like in any farming game).
 // Swipe the row; tap a card or drag it up = that piece is in your hand. Tap or drag anything that stands in the room = move it. Drag the floor = look around (`decoPan`, input.js).
 // With a piece in hand the row folds into one line: put it away / sell it back (dropping the piece on that line puts it away too); ✓ on the piece = back to the row, at the same place.
-// The same strip arranges the gang base. Growing the home stays a window (myhome.js). Look = the "🛋️ Decorating" block at the end of style.css
+// The same strip arranges the gang base. Growing the home stays a window (myhome.js). Look = public/css/decoview.css
 // (part of game.js: the server puts this file back at its `//#part decoview.js` line)
 const HD_CAT = [['basic', 'พื้นฐาน'], ['live', 'นั่งเล่น'], ['bed', 'ห้องนอน'], ['kitchen', 'ครัว'], ['bath', 'ห้องน้ำ'], ['deco', 'ของแต่ง'], ['fun', 'บันเทิง'], ['wall', 'กั้นห้อง'], ['garden', 'สวน']];
 const hdCat = k => { const c = G.shop.furniture[fbase(k)]?.cat || 'basic'; return c === 'starter' ? 'bed' : HD_CAT.some(x => x[0] === c) ? c : 'basic'; };   // the home's own bed is a bedroom piece

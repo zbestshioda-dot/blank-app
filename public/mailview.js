@@ -1,6 +1,6 @@
 'use strict';
 /* ✉️ the letter box (24 Dec, user-set: pretty and fun to use; was a case in gang.js): every letter is an envelope with its sender's stamp. One you have not opened yet has a red seal; a tap opens it: the letter on its own sheet of paper, with the present inside.
-   Second tab: writing one, on paper too, with the faces of your friends and the people in town to send it to. Look = the "🗂️ Sixteen windows" block at the end of style.css
+   Second tab: writing one, on paper too, with the faces of your friends and the people in town to send it to. Look = public/css/sixteen_windows.css
    (part of game.js: the server puts this file back at its `//#part mailview.js` line, inside game.js's wrapper) */
 const mlDay = t => { const d = new Date(t), n = new Date(), k = x => x.toLocaleDateString('en-CA'), h = d.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }); return k(d) === k(n) ? `วันนี้ ${h}` : k(d) === k(new Date(n - 864e5)) ? `เมื่อวาน ${h}` : d.toLocaleDateString('th-TH', { day: 'numeric', month: 'short' }) + ' ' + h; };
 const mlName = n => String(n || '').replace(/^[^\p{L}\p{N}]+/u, '');   // the town's own letters start with an emoji: it is on the stamp

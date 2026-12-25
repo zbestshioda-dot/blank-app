@@ -1,4 +1,4 @@
-// usage: node tools/css_dedupe.js public/style.css public/style.css   (needs postcss: npm i --no-save postcss)
+// usage: node tools/css_dedupe.js public/css/<file>.css public/css/<file>.css   (needs postcss: npm i --no-save postcss)
 // Safe CSS clean-up: in the SAME context (same @media/@supports/parent chain) and the SAME selector,
 // an earlier declaration of a property is dropped when a later one sets the same property with
 // equal-or-stronger importance (it can never win). Skips fallbacks (dvh/svh/lvh, color-mix, vendor

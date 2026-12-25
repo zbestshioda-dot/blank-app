@@ -1,0 +1,215 @@
+/* ===== 📐 Responsive core (15 Dec) — values set by public/uifit.js on resize / rotate / keyboard only =====
+   --uiz HUD scale (1 on ordinary phones) · html[data-ui] = pc pn pl (portrait) · lc ln (landscape) · tab · desk · html.kb = keyboard up */
+:root{
+  --safe-top:env(safe-area-inset-top,0px);--safe-right:env(safe-area-inset-right,0px);--safe-bottom:env(safe-area-inset-bottom,0px);--safe-left:env(safe-area-inset-left,0px);
+  --ui-gap:clamp(6px,1.6vmin,12px);--ui-tap:44px;
+  --ui-joy:calc(clamp(100px,30vmin,150px) * var(--ui-joy-k,1));   /* walk stick (⚙️ size: --ui-joy-k) (input.js reads its real width for the drag reach) */
+}
+/* normal theme HUD follows the screen (farm has its own --uik rule). #feed itself stays unzoomed: placeLog() positions it in screen px */
+html body.nlt:not(.farm) #hud > :is(#card,#topRight,#thumbs),html body.nlt:not(.farm) #feed > :is(#mailFab,#cbOpen,#chatBox){zoom:var(--uiz,1)}
+/* left column too tall for the space above the walk stick: one quest line, story title only (tap the quest title to see all) */
+#card.tight #msLine em{display:none!important}
+#card.tight #qBox:not(.all) #qList .qRow span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+#card.tight #qBox:not(.nb):not(.all) #qList .qRow ~ .qRow{display:none!important}
+#card.tight #qBox:not(.all) #qList .qRow small{display:none}
+/* tiny fold buttons: same look, 44 px finger area */
+html body #hud #card :is(#stFold,#cardToggle)::before{content:'';position:absolute;left:50%;top:50%;width:max(100%,calc(var(--ui-tap) / var(--uiz,1)));height:max(100%,calc(var(--ui-tap) / var(--uiz,1)));transform:translate(-50%,-50%);border-radius:50%}
+html body #hud #card #cardToggle{position:relative!important}   /* was static (#card.v2 rule): the finger area needs it as anchor */
+/* ✉️ and the folded 📖 shrink a little on small screens (--uiz < 1): keep a 44 px finger area */
+html body #feed #mailFab::before,html body #hud #card #msLine.fold::before{content:'';position:absolute;left:50%;top:50%;width:max(100%,calc(var(--ui-tap) / var(--uiz,1)));height:max(100%,calc(var(--ui-tap) / var(--uiz,1)));transform:translate(-50%,-50%);border-radius:50%}
+html body #hud #card #msLine.fold{position:relative}
+/* windows drawn at zoom 1 (shop picker cards, profile): the old 112dvh landscape cap assumed zoom .78, so they ran off the top and bottom and hid ✕ */
+html body.nlt:not(.farm,.hw,.royal) #panel > .sheet.shPick{max-height:calc(var(--vvh,100dvh) - 12px - var(--safe-top) - var(--safe-bottom))!important}
+/* login: when the form is taller than the screen it scrolls; 'safe' keeps its top reachable (plain center cut it off) */
+#login{align-items:safe center;justify-content:safe center}
+/* login link row: long English names ("Install on phone") stuck out past the frame (nowrap + flex:none) — let each shrink and wrap between words */
+html body #login .lfApps button{flex:0 1 auto!important;min-width:0!important;white-space:normal!important}html body #login .lfApps button span{word-break:keep-all;text-align:center}
+/* ✋ left-handed (⚙️): walk stick bottom-right, action + bag bottom-left (mirrored offsets, icons not flipped) */
+html.lefty body.joyfix #stick{left:auto!important;right:calc(22px + var(--safe-right))!important}
+html.lefty body:not(.farm) #hud #thumbs{right:auto!important;left:calc(10px + var(--safe-left))!important}
+html.lefty body:not(.farm) #hud #thumbs > #actBtn{right:auto!important;left:0!important}
+html.lefty body:not(.farm) #hud #thumbs > #bagBtn{right:auto!important;left:98px!important}
+
+/* 📇 phone book like a real phone (15 Dec): flat list, round letter pictures, green call button */
+
+
+/* 17 Dec (user): plain login buttons too: rounded, thin outline instead of the wood picture */
+html body #login :is(#loginGo,#startBtn,#guestBtn,#gFace),html body #lgTop #lhBtn,html body #langBtn{border-radius:10px!important;box-shadow:0 2px 0 #9a6a3a!important;outline:2px solid #9a6a3a;outline-offset:-2px}
+/* 17 Dec (user): no picture frames on the HUD (stats, quests, story, minimap, clock, ticker, square buttons): a plain dark glass box instead.
+   The profile ring and the panel title signs keep their art. */
+html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 .sInfo.sInfo,html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 :is(#qBox,#msLine),html body.nlt:not(.x) #hud #miniWrap#miniWrap,html body.nlt:not(.farm):not(.x) #hud #topRight #mClock#mClock,html body.nlt:not(.x) #hud #ticker#ticker > span{border:2px solid rgba(255,240,210,.18)!important;border-image:none!important;background:rgba(30,20,10,.62)!important;border-radius:12px!important;box-shadow:0 2px 8px rgba(0,0,0,.25)!important;filter:none!important}
+html body.nlt:not(.x) #hud #miniWrap#miniWrap{background:none!important;overflow:hidden}
+html body.nlt:not(.farm):not(.x) #hud #topRight #mClock#mClock{padding:3px 14px!important}
+html body.nlt:not(.farm):not(.x) #hud#hud :is(#topBar .tile,#hamBtn,#mailFab),html body.nlt:not(.farm):not(.x) #navQ#navQ .navQ button{background:var(--ic,linear-gradient(#0000,#0000)) center 54%/80% 76% no-repeat,rgba(30,20,10,.62)!important;border:2px solid rgba(255,240,210,.18)!important;border-radius:12px!important}
+html body.nlt:not(.farm):not(.x) #hud#hud :is(#topBar .tile,#hamBtn,#mailFab):is(:hover,:active),html body.nlt:not(.farm):not(.x) #navQ#navQ .navQ button:is(:hover,:active){background-size:80% 76%,auto!important}
+html body.nlt:not(.farm):not(.x) #hud #topRight #mClock#mClock,html body.nlt:not(.farm):not(.x) #hud #topRight #mClock#mClock *,html body.nlt:not(.x) #hud #ticker#ticker > span,html body.nlt:not(.x) #hud #ticker#ticker > span *{color:#fff3d6!important;text-shadow:0 1px 2px rgba(0,0,0,.6)!important;-webkit-text-stroke:0!important}
+html body.nlt #hud#hud #topRight#topRight #mClock#mClock#mClock *{color:#fff3d6!important}
+/* 🎮 17 Dec (user): round HUD buttons without the flower rings — one clean set with the dark glass boxes:
+   dark disc + soft light rim + drop shadow, icon centred; the action button is the one warm gold disc so the eye finds it; every button sinks on tap */
+html body.nlt:not(.farm):not(.x) #hud#hud#hud :is(#thumbs .round,#eyeBtn),html body.nlt:not(.farm):not(.x) #eyeBtn#eyeBtn#eyeBtn{background:var(--ic,linear-gradient(#0000,#0000)) 50% 50%/58% 58% no-repeat,radial-gradient(circle at 50% 30%,rgba(92,64,36,.92),rgba(34,22,12,.88) 72%)!important;border:2px solid rgba(255,232,190,.42)!important;border-radius:50%!important;box-shadow:0 3px 8px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.14)!important;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .08s}
+html body.nlt:not(.farm):not(.x) #hud#hud#hud :is(#thumbs .round,#eyeBtn):active,html body.nlt:not(.farm):not(.x) #eyeBtn#eyeBtn#eyeBtn:active{transform:scale(.9)}
+html body.nlt:not(.farm):not(.x) #hud#hud#hud #thumbs .round:is(:disabled,.off){opacity:.5}
+html body.nlt #hud#hud #actBtn#actBtn#actBtn{background:radial-gradient(circle at 50% 30%,#ffe7a0,#f0b948 58%,#c9862a 100%)!important;border:3px solid #5b3a1e!important;border-radius:50%!important;box-shadow:0 0 0 3px rgba(255,232,190,.55),0 5px 12px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.45)!important;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .08s}
+html body.nlt #hud#hud #actBtn#actBtn#actBtn.idle{background:radial-gradient(circle at 50% 30%,#f6e6c4,#d9b77c 60%,#a9824c 100%)!important}
+html body.nlt #hud#hud #actBtn#actBtn#actBtn:active{transform:scale(.9)}
+html body.nlt:not(.farm):not(.x) #hud#hud#hud :is(#thumbs .round,#eyeBtn,#actBtn) :is(img,.pxi,span){filter:drop-shadow(0 1px 1px rgba(0,0,0,.45))}
+/* 🪵 17 Dec (user): HUD theme to match the rustic village art (dark aged wood, bronze trim, iron rivets, parchment text).
+   CSS only, no pictures; the profile ring and the panel title signs keep their art. */
+html body.nlt:not(.farm):not(.x){--gk-grain:repeating-linear-gradient(176deg,rgba(255,220,160,.035) 0 2px,#0000 2px 7px,rgba(0,0,0,.08) 7px 8px,#0000 8px 13px);--gk-wood:linear-gradient(180deg,rgba(66,46,30,.94),rgba(40,27,17,.94));--gk-rivet:radial-gradient(circle at 7px 7px,#d2ad72 0 1.6px,#3a2614 2.4px,#0000 3px),radial-gradient(circle at calc(100% - 7px) 7px,#d2ad72 0 1.6px,#3a2614 2.4px,#0000 3px),radial-gradient(circle at 7px calc(100% - 7px),#d2ad72 0 1.6px,#3a2614 2.4px,#0000 3px),radial-gradient(circle at calc(100% - 7px) calc(100% - 7px),#d2ad72 0 1.6px,#3a2614 2.4px,#0000 3px);--gk-edge:inset 0 0 0 1px #9a7440,inset 0 2px 0 rgba(255,226,170,.14),inset 0 -3px 0 rgba(0,0,0,.25),0 3px 7px rgba(0,0,0,.5);--gk-ink:#ecd9b0}
+html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 .sInfo.sInfo,html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 :is(#qBox,#msLine),html body.nlt:not(.farm):not(.x) #hud #topRight #mClock#mClock,html body.nlt:not(.farm):not(.x) #hud #ticker#ticker > span{background:var(--gk-rivet),var(--gk-grain),var(--gk-wood)!important;border:2px solid #1b120a!important;border-radius:8px!important;box-shadow:var(--gk-edge)!important;color:var(--gk-ink)!important}
+html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 :is(.sInfo,#qBox,#msLine) :is(b,span,label,em,small,div){color:var(--gk-ink)}
+html body.nlt:not(.x) #hud #miniWrap#miniWrap{border:2px solid #1b120a!important;border-radius:8px!important;box-shadow:inset 0 0 0 2px #9a7440,0 3px 7px rgba(0,0,0,.5)!important}
+html body.nlt:not(.farm):not(.x) #hud #topRight #mClock#mClock *,html body.nlt #hud#hud #topRight#topRight #mClock#mClock#mClock *,html body.nlt:not(.x) #hud #ticker#ticker > span *{color:var(--gk-ink)!important}
+html body.nlt:not(.farm):not(.x) #hud#hud :is(#topBar .tile,#hamBtn,#mailFab),html body.nlt:not(.farm):not(.x) #navQ#navQ .navQ button{background:var(--ic,linear-gradient(#0000,#0000)) center 54%/80% 76% no-repeat,var(--gk-grain),var(--gk-wood)!important;border:2px solid #1b120a!important;border-radius:8px!important;box-shadow:var(--gk-edge)!important}
+html body.nlt:not(.farm):not(.x) #hud#hud#hud :is(#thumbs .round,#eyeBtn),html body.nlt:not(.farm):not(.x) #eyeBtn#eyeBtn#eyeBtn{background:var(--ic,linear-gradient(#0000,#0000)) 50% 50%/58% 58% no-repeat,radial-gradient(circle at 50% 32%,#5a3f27,#2c1e12 74%)!important;border:2px solid #1b120a!important;box-shadow:inset 0 0 0 2px #9a7440,inset 0 3px 0 rgba(255,226,170,.16),0 3px 8px rgba(0,0,0,.5)!important}
+html body.nlt #hud#hud #actBtn#actBtn#actBtn{background:radial-gradient(circle at 50% 30%,#f0d28c,#c4924a 55%,#7a5224 100%)!important;border:3px solid #22150b!important;box-shadow:inset 0 0 0 2px #e6c07a,inset 0 -4px 0 rgba(0,0,0,.25),0 0 0 3px #6e4b26,0 5px 12px rgba(0,0,0,.5)!important}
+html body.nlt #hud#hud #actBtn#actBtn#actBtn.idle{background:radial-gradient(circle at 50% 30%,#8a6a46,#5a3f27 60%,#33231a 100%)!important}
+html body.nlt:not(.x) #eventBar#eventBar{background:rgba(32,22,13,.78)!important;color:var(--gk-ink,#ecd9b0)!important}
+/* 🪵 17 Dec (user, after the HUD review): finish the wood theme everywhere on the HUD + panels in the same wood.
+   Fixes: icon on parchment disc centre, leftover chips in wood, earthy bars in a sunk track, rivets only on the 2 main boxes,
+   ticker fades at the edges, shortcut tag off on small screens, bigger tap pads, rest button clear of the action button,
+   joystick/notice/chat in wood, EXP track always visible, quest title not cut. */
+html body.nlt:not(.farm):not(.x){--gk-edge:inset 0 0 0 1px #9a7440,inset 0 2px 0 rgba(255,226,170,.14),inset 0 -3px 0 rgba(0,0,0,.25),0 0 0 1px rgba(255,226,170,.14),0 3px 7px rgba(0,0,0,.5);--gk-tag:var(--gk-grain),var(--gk-wood)}
+html body.nlt:not(.farm):not(.x) #hud #topRight #mClock#mClock,html body.nlt:not(.farm):not(.x) #hud #ticker#ticker > span,html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 #msLine#msLine{background:var(--gk-grain),var(--gk-wood)!important}
+html body.nlt:not(.farm):not(.x) #hud#hud#hud :is(#thumbs .round,#eyeBtn),html body.nlt:not(.farm):not(.x) #eyeBtn#eyeBtn#eyeBtn{background:var(--ic,linear-gradient(#0000,#0000)) 50% 50%/56% 56% no-repeat,radial-gradient(circle,#efdcb2 0 50%,#b08850 52% 55%,#5a3f27 57%,#2c1e12 100%)!important}
+html body.nlt:not(.farm):not(.x) #hud#hud#hud :is(#thumbs .round,#eyeBtn,#actBtn) :is(img,.pxi,span){filter:drop-shadow(0 1px 0 rgba(255,240,210,.6)) drop-shadow(0 1px 1px rgba(0,0,0,.35))}
+html body.nlt:not(.farm):not(.x) #hud#hud #restBtn#restBtn{translate:-8px -6px}
+html body.nlt:not(.farm):not(.x) :is(#eyeBtn#eyeBtn,#hud#hud #topBar .tile)::before{content:'';position:absolute;inset:-5px;border-radius:inherit}html body #eyeBtn#eyeBtn#eyeBtn::before{inset:-7px}
+/* chips: virtue, card fold, online count, shortcut tag */
+html body.nlt:not(.farm):not(.x) #hud#hud #meVirtue#meVirtue,html body.nlt:not(.farm):not(.x) #topRight#topRight #cbOn#cbOn,html body.nlt:not(.farm):not(.x) #keyHint#keyHint{background:var(--gk-tag)!important;border:2px solid #1b120a!important;border-image:none!important;border-radius:6px!important;box-shadow:inset 0 0 0 1px #9a7440,0 2px 4px rgba(0,0,0,.4)!important;color:var(--gk-ink)!important}
+html body.nlt:not(.farm):not(.x) #keyHint#keyHint *{color:var(--gk-ink)!important}html body.nlt:not(.farm):not(.x) #keyHint#keyHint kbd{color:#3a1d0e!important}
+html body.nlt:not(.farm):not(.x) #hud#hud #card #cardToggle#cardToggle{background:radial-gradient(circle at 50% 30%,#f0d28c,#c4924a 60%,#7a5224)!important;border:2px solid #22150b!important;border-radius:6px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 2px 3px rgba(0,0,0,.4)!important;color:#2a1a0c!important}
+html body.nlt:not(.farm):not(.x) #hud#hud #card #stFold#stFold{background:radial-gradient(circle at 50% 30%,#f0d28c,#c4924a 60%,#7a5224)!important;border:1px solid #22150b!important;color:#2a1a0c!important}
+@media (max-width:480px){html body #keyHint#keyHint{display:none!important}}
+/* bars: earthy fills in a sunk dark track, a thin light top line instead of gloss */
+html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 .bar s{background:#1a110a!important;box-shadow:inset 0 1px 2px #000!important;border:0!important}
+html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 :is(#bE,#bH,#bL,#bJ,#jxU){box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -2px 0 rgba(0,0,0,.22)!important}
+html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 #bE#bE{background:#9bb04a!important}
+html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 #bH#bH{background:#c98a3a!important}
+html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 #bL#bL{background:#b24a3a!important}
+html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 #bJ#bJ{background:#5f8fa8!important}
+html body.nlt:not(.farm):not(.x) #hud#hud #card.v2 #jxU#jxU{background:#c4924a!important;min-width:3px}
+/* quest title stays readable: the count keeps just the ▾ (the title itself opens the full list) */
+html body.nlt:not(.farm):not(.x) #qBox.nb:not(.all) #qCount::after{content:' ▾'!important}
+/* ticker: soft fade at both ends so the cut looks meant */
+/* ticker: one full-width wood strip; the text scrolls inside it (no box moving off screen) */
+@media (max-width:600px){html body.nlt:not(.farm):not(.x) #hud#hud #ticker#ticker{left:6px!important;right:6px!important;width:auto!important;overflow:hidden!important;background:var(--gk-grain),var(--gk-wood)!important;border:2px solid #1b120a!important;border-radius:7px!important;box-shadow:inset 0 0 0 1px #9a7440,0 2px 5px rgba(0,0,0,.45)!important}
+html body.nlt:not(.farm):not(.x) #hud#hud #ticker#ticker > span{background:none!important;border:0!important;box-shadow:none!important}}
+/* joystick, notices, chat in the same wood */
+html body.nlt:not(.farm):not(.x) #hud#hud #stick#stick{background:rgba(40,27,17,.4)!important;border:2px solid rgba(154,116,64,.7)!important}
+html body.nlt:not(.farm):not(.x) #hud#hud #stick#stick i{background:radial-gradient(circle at 50% 32%,#6a4a2e,#2c1e12 76%)!important;border:2px solid #1b120a!important;box-shadow:inset 0 0 0 2px #9a7440,0 3px 6px rgba(0,0,0,.45)!important}
+html body.nlt:not(.farm):not(.x) #notices#notices .notice{background:var(--gk-tag)!important;border:2px solid #1b120a!important;border-radius:8px!important;box-shadow:var(--gk-edge)!important;color:var(--gk-ink)!important}
+html body.nlt:not(.farm):not(.x) #notices#notices .notice *{color:var(--gk-ink)!important}
+html body.nlt:not(.farm):not(.x) #chatBox#chatBox{background:var(--gk-tag)!important;border:2px solid #1b120a!important;border-radius:8px!important;box-shadow:var(--gk-edge)!important}
+/* 📜 panels: parchment page in a dark wood frame with a bronze line (title signs keep their art) */
+html body.nlt:not(.x) :is(#panel:not(.phMode):not(.bookMode):not(.soc),#crop,#mg,#tradeWin) .sheet.sheet,html body.nlt:not(.farm,.hw,.royal):not(.x) #panel#panel.bagMode > .sheet.sheet.shBag{border:8px solid #2c1e12!important;border-image:none!important;border-radius:10px!important;background:repeating-linear-gradient(0deg,rgba(120,80,40,.05) 0 2px,#0000 2px 6px),radial-gradient(ellipse at 50% 40%,#f3e4c2,#e3cc9c 100%)!important;box-shadow:inset 0 0 0 2px #9a7440,inset 0 0 18px rgba(120,80,40,.25),0 0 0 2px #120b06,0 8px 22px rgba(0,0,0,.5)!important}
+/* panel buttons: the shared --bc/--bb values above were retuned to parchment + olive */
+html body.nlt.pnOn:not(.x) #notices#notices{top:21%!important;bottom:auto!important}
+/* 17 Dec (user): no title sign frame on panels: plain dark-ink heading with a thin bronze rule under it */
+html body.nlt:not(.x) :is(#panel#panel,#crop#crop,#mg#mg) .sheet.sheet h2,html body.nlt:not(.farm,.hw,.royal):not(.x) #panel#panel.bagMode > .sheet.sheet.shBag #panelBody#panelBody > h2{border:0!important;border-image:none!important;background:none!important;box-shadow:inset 0 -2px 0 #9a7440!important;border-radius:0!important;color:#3a2614!important;text-shadow:0 1px 0 rgba(255,240,210,.6)!important;padding:6px 44px 8px!important;min-height:0!important}
+html body.nlt:not(.x) :is(#panel#panel,#crop#crop,#mg#mg) .sheet.sheet h2::after,html body.nlt:not(.x) :is(#panel#panel,#crop#crop,#mg#mg) .sheet.sheet h2::before{display:none!important}
+/* 17 Dec (user): no round frame on the close button: a plain dark ✕ (social panel keeps its own look) */
+html body.nlt:not(.x) .sheet.sheet button.x.x:not(#panel.soc *),html body.nlt:not(.x) .sheet.sheet button.x.x:not(#panel.soc *):active{background:none!important;background-image:none!important;border:0!important;box-shadow:none!important;display:flex;align-items:center;justify-content:center}
+html body.nlt:not(.x) .sheet.sheet button.x.x:not(#panel.soc *)::before{content:'✕'!important;color:#3a2614!important;font:900 24px/1 system-ui,sans-serif!important;text-shadow:0 1px 0 rgba(255,240,210,.7)!important}
+html body.nlt:not(.x) .sheet.sheet button.x.x:not(#panel.soc *):active{transform:scale(.88)}
+/* chat tabs in wood: dark tags, the open tab is a brass tag */
+html body.nlt:not(.farm):not(.x) #hud#hud #chatBox#chatBox .cbHead button{background:rgba(20,13,7,.55)!important;border:1px solid #1b120a!important;border-radius:6px!important;box-shadow:inset 0 0 0 1px rgba(154,116,64,.55)!important;color:var(--gk-ink)!important;text-shadow:0 1px 0 #000!important}
+html body.nlt:not(.farm):not(.x) #hud#hud #chatBox#chatBox .cbHead button.on{background:radial-gradient(circle at 50% 30%,#f0d28c,#c4924a 60%,#7a5224)!important;border-color:#22150b!important;color:#2a1a0c!important;text-shadow:0 1px 0 rgba(255,240,210,.5)!important}
+html body.nlt:not(.farm):not(.x) #hud#hud #chatBox#chatBox :is(#cbForm input,#cbIn,.cbTap){background:rgba(20,13,7,.5)!important;border:1px solid #9a7440!important;color:var(--gk-ink)!important}
+/* danger notices (werewolf, zombies, warnings): rust-red trim + red stud on the icon */
+html body.nlt:not(.farm):not(.x) #notices#notices .notice:is(.bad,.warn){box-shadow:inset 0 0 0 2px #b0503a,inset 0 2px 0 rgba(255,226,170,.14),0 0 0 1px rgba(255,140,110,.25),0 3px 7px rgba(0,0,0,.5)!important;border-color:#3a0e08!important}
+html body.nlt:not(.farm):not(.x) #notices#notices .notice:is(.bad,.warn) > b{background:radial-gradient(circle,#c0583e,#6e1e12)!important;border-radius:50%!important;box-shadow:0 0 0 2px #1b120a!important}
+/* 🗑️ trash run: the eye button no longer floats over the run; its quit ✕ is plain like the panels' */
+body.runOn #eyeBtn{display:none!important}
+html body.nlt:not(.x) #runWin #runX.x{background:none!important;border:0!important;box-shadow:none!important;width:44px;height:44px;display:flex;align-items:center;justify-content:center}
+html body.nlt:not(.x) #runWin #runX.x::before{content:'✕'!important;color:#fff3d6!important;font:900 26px/1 system-ui,sans-serif!important;text-shadow:0 1px 3px #000!important}
+/* 🗺️ 17 Dec (user): the big town map in the same look as the panels: parchment in a dark wood frame, plain title, plain ✕ */
+html body.nlt:not(.x) #mapView#mapView .mapBox.mb2{border:8px solid #2c1e12!important;border-image:none!important;border-radius:10px!important;background:repeating-linear-gradient(0deg,rgba(120,80,40,.05) 0 2px,#0000 2px 6px),radial-gradient(ellipse at 50% 40%,#f3e4c2,#e3cc9c 100%)!important;box-shadow:inset 0 0 0 2px #9a7440,inset 0 0 18px rgba(120,80,40,.25),0 0 0 2px #120b06,0 8px 22px rgba(0,0,0,.5)!important}
+html body.nlt:not(.x) #mapView#mapView .mb2 #mapTitle#mapTitle{border:0!important;border-image:none!important;background:none!important;box-shadow:inset 0 -2px 0 #9a7440!important;color:#3a2614!important;text-shadow:0 1px 0 rgba(255,240,210,.6)!important;border-radius:0!important;padding:4px 18px 6px!important}
+html body.nlt:not(.x) #mapView#mapView .mb2 #mapTitle#mapTitle::after,html body.nlt:not(.x) #mapView#mapView .mb2 #mapTitle#mapTitle::before{display:none!important}
+html body.nlt:not(.x) #mapView#mapView #mapX#mapX{background:none!important;border:0!important;box-shadow:none!important;width:44px;height:44px;display:flex;align-items:center;justify-content:center}
+html body.nlt:not(.x) #mapView#mapView #mapX#mapX::before{content:'✕'!important;color:#3a2614!important;font:900 24px/1 system-ui,sans-serif!important;text-shadow:0 1px 0 rgba(255,240,210,.7)!important}
+html body.nlt:not(.x) #mapView#mapView #mapX#mapX:active{transform:translateY(-50%) scale(.88)}
+body.mapOn #eyeBtn{display:none!important}   /* the eye button sat on the big map */
+/* 🪵 sign-up path (17 Dec playtest): readable help button */
+html body #lgTop #lhBtn#lhBtn{background:#f1e2bf!important;color:#3a2614!important;text-shadow:none!important;box-shadow:inset 0 0 0 2px #6b4a2a!important;border-radius:8px!important}
+/* 🧟 the zombie countdown no longer covers the money/energy bars: small, above the bottom buttons (17 Dec); the live round stays on top */
+html body #znBar.warn#znBar{top:auto!important;bottom:calc(env(safe-area-inset-bottom) + 150px)!important;padding:3px 9px 3px 5px;transform:translateX(-50%) scale(.86)}
+/* 🎣 catch cards (17 Dec playtest): the first-catch card stands alone; the fish card is parchment in dark wood, clear of the quest box */
+body:has(.nbFishPop) .kBan,body:has(.nbFishPop) #notices,body:has(.nbFishPop) .catchPop{display:none!important}
+html body .catchPop.catchPop{top:38%;min-width:170px;padding:8px 14px 10px;background:repeating-linear-gradient(0deg,rgba(120,80,40,.05) 0 2px,transparent 2px 5px),radial-gradient(ellipse at 50% 40%,#f3e4c2,#e3cc9c);border:6px solid #2c1e12;border-radius:10px;box-shadow:inset 0 0 0 2px #9a7440,0 10px 30px rgba(0,0,0,.5);color:#3a2614}
+html body .catchPop.catchPop b{color:#3a2614;font-size:16px}html body .catchPop.catchPop small,html body .catchPop .cKg{color:#6b4a2a}
+html body .catchPop.r3{box-shadow:inset 0 0 0 2px #1d7fd6,0 10px 30px rgba(0,0,0,.5)}html body .catchPop.r4{box-shadow:inset 0 0 0 2px #9a45d6,0 0 30px #b26bffaa}html body .catchPop.r5{box-shadow:inset 0 0 0 2px #ffb43c,0 0 40px #ffcf5acc}html body .catchPop.r6{box-shadow:inset 0 0 0 2px #e23b46,inset 0 0 0 4px #ffc861,0 0 44px #ff8a5ccc}
+/* 🆘 ปุ่ม "เข้าไม่ได้ / ลืม PIN" ให้อ่านออกเหมือนปุ่ม English: ตัวหนังสือน้ำตาลเข้มบนพื้นครีม */
+html body #lgTop #lhBtn,html body #lgTop #langBtn{color:#5a3620!important;text-shadow:none!important;opacity:1!important;-webkit-text-fill-color:#5a3620!important}
+
+/* Phone navigation and notifications */
+body:has(#panel.fromPhone) :is(#notices .routine,.kBan.gold){visibility:hidden}
+#phoneBack{display:none}
+#panel.fromPhone:not(.phMode) #phoneBack{display:block;min-height:44px;margin:0 0 4px;position:relative;z-index:1}
+#panel.fromPhone .sheet.shProf #phoneBack{z-index:8}   /* the player page's sticky title has paper behind it that reached over this button */
+/* Phone apps: touch targets and panel edges. Keep the inner strips scrollable. */
+@media (pointer:coarse), (max-width: 900px) {
+  html body #panel#panel .mkBuffs button.mkChip {
+    box-sizing:border-box; min-height:calc(45px / var(--tapZ)); min-width:calc(45px / var(--tapZ)); text-align:center;
+  }
+  #panel .rtabs { margin-inline:0 }
+}
+
+/* 🛋️ decorating: an open window hides the decorate bar + hint (they covered the cards); tabs fade at the edge = scroll for more */
+body.pnOn #decoTray,body.pnOn #placeBar{display:none!important}
+.ftabs{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent);padding-right:24px}
+@media (hover:hover) and (pointer:fine){#panel .ftabs{-webkit-mask-image:none;mask-image:none;padding-right:0}}
+/* 🍲 shabu pot button: in any home, above จัดบ้าน */
+#shabuBtn,#camBtn{width:50px;height:50px;right:104px!important;bottom:308px!important}
+
+/* 📸 photographer viewfinder (public/missions.js) + album */
+.mgPh .phVF{position:relative;height:clamp(150px,38dvh,300px);margin:6px 0;border-radius:12px;overflow:hidden;box-shadow:0 0 0 3px #4a2a12;touch-action:none;cursor:crosshair}
+.mgPh .phVF canvas{position:absolute;inset:0;width:100%;height:100%}
+.mgPh .phRoll{display:flex;justify-content:center;gap:10px;margin:10px 0 4px}
+.mgPh .phRoll span{position:relative;box-sizing:border-box;width:74px;height:78px;border:2px dashed #a9825a;border-radius:4px}
+.mgPh .phRoll span.on{border:0;background:#fffdf6;padding:5px;box-shadow:0 2px 5px #0006;animation:phOut .45s ease-out}.mgPh .phRoll span.on:nth-child(odd){rotate:-3deg}.mgPh .phRoll span.on:nth-child(2){rotate:2deg}
+.mgPh .phRoll canvas{display:block;width:64px;height:54px}.mgPh .phRoll b{display:block;font-size:12px;line-height:17px;color:#6b4a2a;white-space:nowrap}.mgPh .phRoll b.g{color:#a5531a}.mgPh .phRoll b.b{color:#8d8378}
+@keyframes phOut{0%{transform:translateY(-34px) scale(1.25);filter:brightness(1.9)}}
+.mgPh .phBt{display:flex;gap:8px}.mgPh .phBt .mgBig{flex:1;margin:0;padding:10px}html body #miniG .phCall{flex:0 0 34%;padding:4px;font-size:14px;line-height:1.15}.phCall i{display:block;font-style:normal;font-size:20px}#miniG .phCall:disabled{opacity:.5}
+/* 🏆 podium frames: metal border that turns, light sweep, glow (gold strongest) */
+@property --rkA{syntax:'<angle>';inherits:false;initial-value:0deg}
+.rkPod{--m1:#8f8a82;--m2:#f4f2ee;--m3:#b9b4ab;--gl:#ffffff55;position:relative}
+.rkPod.p1{--m1:#b8860b;--m2:#fff3a8;--m3:#e8b923;--gl:#ffd54a88}
+.rkPod.p3{--m1:#8a4b22;--m2:#ffd2a6;--m3:#c77a3f;--gl:#e8955a66}
+.rkPod .rkCard{position:relative;overflow:hidden;isolation:isolate;border:3px solid transparent;border-radius:14px 14px 0 0;
+  background:linear-gradient(#fbf1d9,#f1dfb8) padding-box,conic-gradient(from var(--rkA),var(--m1),var(--m2),var(--m3),var(--m1),var(--m2),var(--m3),var(--m1)) border-box;
+  box-shadow:0 0 0 1px #0002,0 4px 10px -2px var(--gl),inset 0 0 12px #fff8;animation:rkSpin 6s linear infinite}
+.rkPod.p1 .rkCard{background:radial-gradient(120% 70% at 50% 0,#fffbe6,#fbe8a6 55%,#f3d27a) padding-box,conic-gradient(from var(--rkA),var(--m1),var(--m2),var(--m3),var(--m1),var(--m2),var(--m3),var(--m1)) border-box;
+  animation:rkSpin 4s linear infinite,rkGlow 2.4s ease-in-out infinite}
+.rkPod.p2 .rkCard{background:linear-gradient(#fbfbfa,#e7e5e1) padding-box,conic-gradient(from var(--rkA),var(--m1),var(--m2),var(--m3),var(--m1),var(--m2),var(--m3),var(--m1)) border-box}
+.rkPod.p3 .rkCard{background:linear-gradient(#fdf0e3,#f1d6bb) padding-box,conic-gradient(from var(--rkA),var(--m1),var(--m2),var(--m3),var(--m1),var(--m2),var(--m3),var(--m1)) border-box}
+.rkPod .rkCard::after{content:'';position:absolute;inset:-20% auto -20% -60%;width:45%;z-index:2;pointer-events:none;transform:skewX(-20deg);
+  background:linear-gradient(90deg,#fff0,#fffc 50%,#fff0);animation:rkShine 3.6s ease-in-out infinite}
+.rkPod.p2 .rkCard::after{animation-delay:.6s}.rkPod.p3 .rkCard::after{animation-delay:1.2s}
+.rkPod.p1 .rkCard::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.9;
+  background:radial-gradient(circle at 50% 38%,#fff6 0 18%,#fff0 45%),repeating-conic-gradient(from var(--rkA) at 50% 38%,#ffe27a33 0 10deg,#fff0 10deg 30deg)}
+.rkPod .rkCard>*{position:relative;z-index:1}
+.rkPod .rkStep{background:linear-gradient(180deg,var(--m2),var(--m3) 45%,var(--m1));color:#3b2a1a;text-shadow:0 1px 0 #fff9;border:1px solid var(--m1);border-top:0;box-shadow:inset 0 2px 0 #fff8}
+.rkPod.p1 .rkStep{color:#5a3a00}
+.rkPod .rkMed{animation:rkBob 2.8s ease-in-out infinite}
+.rkPod.p1 .rkMed{filter:drop-shadow(0 0 8px #ffd54a) drop-shadow(0 2px 2px #0005)}
+.rkPod.p1 .rkSpk{position:absolute;z-index:3;pointer-events:none;width:10px;height:10px;background:#fff;
+  clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);filter:drop-shadow(0 0 3px #ffd54a);animation:rkTw 2s ease-in-out infinite}
+.rkSpk.s1{top:16%;left:10%}.rkSpk.s2{top:30%;right:9%;animation-delay:.7s!important;width:7px!important;height:7px!important}.rkSpk.s3{top:62%;left:14%;animation-delay:1.3s!important;width:8px!important;height:8px!important}
+@keyframes rkSpin{to{--rkA:360deg}}
+@keyframes rkGlow{50%{box-shadow:0 0 0 1px #0002,0 0 18px 2px #ffd54aaa,inset 0 0 14px #fffa}}
+@keyframes rkShine{0%,55%{left:-60%}85%,100%{left:120%}}
+@keyframes rkBob{50%{transform:translateY(-3px)}}
+@keyframes rkTw{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
+@media (prefers-reduced-motion:reduce){.rkPod .rkCard,.rkPod .rkCard::after,.rkPod .rkMed,.rkSpk{animation:none!important}}
+.rkPod .rkCard{border-width:4px;box-shadow:0 0 0 2px var(--m1),0 6px 14px -4px var(--gl),inset 0 0 0 1px #fff9,inset 0 0 14px #fff8}
+.rkPod.p1 .rkCard{box-shadow:0 0 0 2px var(--m1),0 0 16px 1px #ffd54a99,inset 0 0 0 1px #fffc,inset 0 0 16px #fffa}
+@keyframes rkGlow{50%{box-shadow:0 0 0 2px var(--m1),0 0 26px 5px #ffcf33cc,inset 0 0 0 1px #fffc,inset 0 0 18px #fffc}}
+.rkPod .rkCard::after{z-index:0;width:30%;background:linear-gradient(90deg,#fff0,#ffffffa0 50%,#fff0)}
+.rkPod.p1 .rkSpk{background:linear-gradient(#fff,#ffc928);filter:drop-shadow(0 0 2px #b8860b)}
+.rkPod.p1 .rkCard b{color:#6a4300;text-shadow:0 1px 0 #fff}
+.rkPod .rkStep{border:2px solid var(--m1);border-top:0}
+.rkPod.p1 .rkStep,.rkPod.p2 .rkStep,.rkPod.p3 .rkStep{background:linear-gradient(180deg,var(--m2) 0,var(--m3) 40%,var(--m1) 100%);font-size:20px}
+.rkPod.p1 .rkStep{font-size:24px}
+

@@ -1,7 +1,7 @@
 'use strict';
 /* 🚗 your cars: a tab of the bag (25 Dec, user-set: it used to hide behind a long press on the ride button). The chosen one stands in the garage, the others on the shelf below: ride it, or make it the usual one the ride button takes.
    🎨 paint only at the painter’s workshop: paintPanel, opened at its counter (the server checks that you stand there).
-   (part of game.js: the server puts this file back at its `//#part garage.js` line) Look = the "🚗 Garage" block at the end of style.css */
+   (part of game.js: the server puts this file back at its `//#part garage.js` line) Look = public/css/small_windows.css */
 const crMine = () => (me.vehicles || []).filter(k => G.shop.vehicles[k]).sort((a, b) => G.shop.vehicles[b].speed - G.shop.vehicles[a].speed);
 const crPic = (k, w, h, hue) => `<canvas class="vfit" data-spr="w_${k}_s" data-hue="${hue ?? (me.vpaint?.[k] || 0)}" width="${w}" height="${h}"></canvas>`;
 const crOne = (k, on, tag, m) => `<button class="gaK${on ? ' on' : ''}" data-m="${svJ(m)}" aria-pressed="${!!on}">${crPic(k, 100, 62)}<b>${esc(G.shop.vehicles[k].name)}</b>${tag ? `<em>${tag}</em>` : ''}</button>`;

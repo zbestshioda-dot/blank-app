@@ -1,6 +1,6 @@
 'use strict';
 /* 🔐 the memory box (25 Dec): a fogged photograph over four dials. Every dial you get right clears its quarter of the picture and stays; a symbol that is ruled out goes dark on the stones.
-   Rules + pay: server/memlock.js, `case 'memlock'` in server/index.js. Look = the "🔐 Memory box" block at the end of style.css
+   Rules + pay: server/memlock.js, `case 'memlock'` in server/index.js. Look = public/css/memlock.css
    (part of game.js: the server puts this file back at its `//#part memlock.js` line) */
 const MLK = { m: null, pick: [], at: 0, sel: 0, pic: 0, ask: -9e3 };
 const MLK_SYM = [

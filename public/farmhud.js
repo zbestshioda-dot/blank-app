@@ -1,7 +1,7 @@
 'use strict';
 // 🌾 farm HUD (user ask 12 Dec, from a cozy farming-game reference + a wood UI kit in assets/farm/): part of game.js (server/static.js puts it back)
 // Moves the existing buttons into a wood hotbar + a row of wood buttons at the bottom, and money/gems onto a sign hanging under the clock.
-// The buttons keep their ids and handlers (only their place changes); the look is the "🌾 Farm HUD" block at the end of style.css.
+// The buttons keep their ids and handlers (only their place changes); the look is public/css/hud_farm.css.
 // Off = take "farm" out of <body class> in index.html.
 function farmHud() {
   if (!document.body.classList.contains('farm') || $('#fmBar')) return;

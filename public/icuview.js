@@ -1,6 +1,6 @@
 'use strict';
 /* 🚨 the emergency room's window: the call (a heart line), what the case asks step by step, pay. The hands-on games = icu.js. Rules: icu.* in server/index.js + server/icugame.js.
-   (part of game.js: `//#part icuview.js`) Look = the "🚨 ICU" block at the end of style.css */
+   (part of game.js: `//#part icuview.js`) Look = public/css/icu.css */
 const icLine = c => `<svg class="icL ${c}" viewBox="0 0 400 60" preserveAspectRatio="none"><path d="M0 34${Array.from({ length: 5 }, (_, i) => { const x = i * 80; return ` L${x + 22} 34 L${x + 28} 28 L${x + 34} 34 L${x + 39} 40 L${x + 45} 5 L${x + 52} 54 L${x + 57} 34 L${x + 80} 34`; }).join('')}"/></svg>`;
 function icuHtml(p) {
   const st = p.st, m = me.mis?.kind === 'icu' ? me.mis : null, w = poSecs(me.icuNext), pay = G.icu.pay[Math.min(me.lv, G.icu.pay.length) - 1] * 2.2, doc = job('doctor');

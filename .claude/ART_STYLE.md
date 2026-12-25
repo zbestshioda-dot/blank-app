@@ -14,7 +14,7 @@ no text baked into pictures, no drop shadow (the game draws its own).
 | Props / furniture / buildings | any size on a plain bg sheet; packed into the atlas (tile = 48 px) | `tools/sheets/<set>.jpg` | the matching `tools/add_*.py` → `atlas.webp/json` |
 
 - HUD colours are calmed in the files (`tools/desat_hud.py`, originals in `tools/art_src/hud_orig/`): new art for assets/farm, hud or hudw goes into hud_orig first, then run the script.
-- HUD icons always get a dark shadow under them (user-set 12 Dec): not baked in, the CSS adds it. Put every new icon's selector in the `🌑 the same dark shadow under every icon` rule at the end of `public/style.css` (or the older `dark shadow under every icon` rule).
+- HUD icons always get a dark shadow under them (user-set 12 Dec): not baked in, the CSS adds it. Put every new icon's selector in the `🌑 the same dark shadow under every icon` rule in `public/css/hud_farm.css` (or the older `dark shadow under every icon` rule).
 
 ## Cleaning AI pictures
 - AI tools often paint a fake checkerboard instead of real transparency: remove it (neutral gray pixels below

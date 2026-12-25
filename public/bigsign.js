@@ -67,7 +67,7 @@ function hqHud(ok) {
   let el = $('#hqHud');
   if (!HQP) { el?.remove(); return; }
   if (!el) {
-    el = document.createElement('div'); el.id = 'hqHud'; el.className = 'noicon';   // look: the gang base block at the end of style.css
+    el = document.createElement('div'); el.id = 'hqHud'; el.className = 'noicon';   // look: public/css/gangbase.css
     el.innerHTML = `<b></b><div><button type="button" class="hqN" data-hq="x">ยกเลิก</button><button type="button" class="hqY" data-hq="go">ตั้งฐานตรงนี้</button></div>`;
     document.body.appendChild(el);
     el.querySelector('[data-hq="x"]').onclick = () => { HQP = null; el.remove(); };

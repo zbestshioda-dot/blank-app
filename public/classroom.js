@@ -1,6 +1,6 @@
 'use strict';
 /* 🎓 the desk at the university: the blackboard with today's class (one short game each, user-set 25 Dec: no more sitting and waiting), who studies with you, the way to call a friend, and after the class
-   what it gave + one question. The games = classgames*.js; which class is which and what it is worth = server/study.js (part of game.js: `//#part classroom.js`) Look = the "🎓 Classroom" block at the end of style.css */
+   what it gave + one question. The games = classgames*.js; which class is which and what it is worth = server/study.js (part of game.js: `//#part classroom.js`) Look = public/css/classroom.css */
 const KL = { res: null, ans: null, L: 0, inv: {} };
 const KL_L = {   // [name of the class, subject, what to do, its picture: a thing of the class sheets, @map = the town from above, @me = your own character]
   rocket: ['จรวดขวดน้ำ', 'วิทยาศาสตร์', 'หมุนจรวด ปั๊มลมให้พอดี แล้วปล่อยให้ตกกลางเป้า ลมเปลี่ยนทุกครั้ง', 'srocket'],

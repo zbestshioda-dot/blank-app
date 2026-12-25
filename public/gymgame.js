@@ -1,7 +1,7 @@
 'use strict';
 /* 🏋️ the gym: its window (coach, day pass, energy ceiling, four machines) and a game on every machine. Hurdles on the treadmill, cadence on the bike, the bar on the bench, breathing on the mat.
    Every good move = one 'gymbeat' (rules + gains: server/gymbeat.js), ten in a row = double. The machine works on its own too: the game only makes it faster.
-   (part of game.js: `//#part gymgame.js`) Look = the "🏋️ Gym" block at the end of style.css */
+   (part of game.js: `//#part gymgame.js`) Look = public/css/gymgame.css */
 const GY_PIC = { tread: 'x_treadmill', bike: 'x_ebike', bench: 'x_wbench', yoga: 'x_yoga' };
 const GY_G = { tread: ['โดดข้ามรั้ว', 'กดเพื่อกระโดด', 'โดด!'], bike: ['ปั่นคุมรอบขา', 'แตะให้เข็มอยู่ในแถบเขียว', 'ปั่น!'], bench: ['ยกบาร์', 'กดค้างยกขึ้น ปล่อยในแถบเขียว', 'กดค้างเพื่อยก'], yoga: ['หายใจตามดอกบัว', 'บานกดค้าง หุบปล่อย', 'หายใจเข้า'] };
 function gyRoom(x, plain) {   // brick wall, mirrors, rubber floor (400 × 220)

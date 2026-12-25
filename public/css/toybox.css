@@ -1,0 +1,338 @@
+/* =====================================================================================================================
+   🎨 SKIN v2 "toy box": chunky pieces with an ink outline, a light top and a darker lip, one colour per button.
+   LOOKS ONLY: this layer never changes a size, padding or position (borders keep their widths; outlines are drawn inside).
+   ===================================================================================================================== */
+:root{--k-ink:#22284a;--k-cream:#fff7e8;--k-cream2:#f6ead2;--k-sun:#ffc93c;--k-sunDk:#e08a00;--k-berry:#ff5d73;--k-berryDk:#c02a4a;
+  --k-sky:#4cc3ff;--k-skyDk:#1a7fc4;--k-mint:#38d39f;--k-mintDk:#169069;--k-grape:#9b6bff;--k-grapeDk:#6236c9;--k-orange:#ff8a3d;--k-orangeDk:#d4581a;
+  --k-lip:0 3px 0 var(--k-ink);--k-drop:0 6px 14px rgba(20,20,50,.3);
+  --k-head:'Kodchasan',sans-serif}   /* body font: --f-ui (typography tokens at the end of this file) */
+/* panels: same 16px transparent border as before, the colour now fills it and an ink outline sits on the edge */
+.paper,#card:not(.v2),.sheet,.box,.tutCard,.mapBox,.req,#downView{border-image:none!important;
+  outline:3px solid var(--k-ink);outline-offset:-3px;border-radius:22px!important;box-shadow:0 5px 0 var(--k-ink),var(--k-drop);color:var(--k-ink)}
+.sheet h2{font-family:var(--k-head);font-weight:400!important;letter-spacing:.2px;border-bottom:3px dotted rgba(34,40,74,.25)!important}
+.secT{background:none!important;border-bottom:2px dotted rgba(34,40,74,.25);color:var(--k-ink)}
+/* buttons: toy buttons that press in */
+button{color:var(--k-ink);border-color:var(--k-ink);box-shadow:var(--k-lip)}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--k-ink)}
+button.primary{background:linear-gradient(#ffe37a 0 46%,var(--k-sun) 47%);color:var(--k-ink);border-color:var(--k-ink);box-shadow:var(--k-lip)}
+button.good{border-color:var(--k-ink);box-shadow:var(--k-lip)}
+button.warn{background:linear-gradient(#ff9db1 0 46%,var(--k-berry) 47%);color:#fff;border-color:var(--k-ink);box-shadow:var(--k-lip);text-shadow:0 1px 0 rgba(0,0,0,.25)}
+button:disabled{background:#e6e0d4;box-shadow:none;color:#8a8fa8;opacity:1}
+input,select{border-color:var(--k-ink);background:#fff}
+input:focus{border-color:var(--k-skyDk)}
+/* tabs, item planks, tags: keep their border widths, swap the wood art for colour + outline */
+.tabs button{border-image:none!important;border-color:transparent!important;
+  outline:2px solid var(--k-ink);outline-offset:-2px;border-radius:12px;color:var(--k-ink)!important;text-shadow:none!important;box-shadow:var(--k-lip)}
+.tabs button.primary{background:linear-gradient(#7fe0ff 0 46%,var(--k-sky) 47%) border-box!important;color:#fff!important;text-shadow:0 1px 0 var(--k-skyDk)!important}
+.item,.jobbox,#qline,.moreTile{border-image:none!important;border-color:transparent!important;background:#fff border-box!important;outline:2px solid var(--k-ink);outline-offset:-2px;border-radius:14px!important;box-shadow:var(--k-lip)}
+.tag{border-image:none!important;border-color:transparent!important;background:var(--k-grape) border-box!important;color:#fff;border-radius:10px!important}
+.money::before{image-rendering:pixelated}
+button.x{background:linear-gradient(#ff9db1 0 46%,var(--k-berry) 47%)!important;border:2px solid var(--k-ink)!important;border-radius:12px!important;box-shadow:var(--k-lip)!important}
+button.x::before{content:'✕';color:#fff;font:700 18px/1 var(--ui);text-shadow:0 1px 0 var(--k-berryDk)}
+/* the status card (v2): cream plates with the ink outline */
+#card.v2{filter:drop-shadow(0 4px 8px rgba(20,20,50,.35))!important}
+#card.v2 #mePortrait{border-color:var(--k-ink)!important;background:#ffe2c2}
+#card.v2 #lvPct{background:var(--k-grape);color:#fff;border-color:var(--k-ink);font-family:var(--px)}
+#card.v2 .sInfo,#card.v2 .bars,#card.v2 #qBox,#card.v2 #statusBox{background:linear-gradient(#fffdf8,var(--k-cream))!important;border-color:var(--k-ink)!important;color:var(--k-ink)!important}
+#card.v2 .sInfo,#card.v2 #qBox{box-shadow:0 3px 0 var(--k-ink)}
+#card.v2 #meName{color:var(--k-ink)!important}
+#card.v2 .pfp #meName{background:linear-gradient(#fff 0 46%,var(--k-cream2) 47%)!important;border-color:var(--k-ink)!important;color:var(--k-ink)!important;box-shadow:0 2px 0 var(--k-ink)!important}
+#card.v2 .l2{color:#5b6285}#card.v2 #cTime{color:var(--k-skyDk)}
+#card.v2 .money{font-family:var(--px)}
+#card.v2 .bar label{text-shadow:none!important;-webkit-text-stroke:0!important}#card.v2 .bar em{text-shadow:none!important}
+#card.v2 .bar u{box-shadow:inset 0 2px 0 rgba(255,255,255,.55)}
+#card.v2 #bE{background:linear-gradient(#ffe066,var(--k-sun))!important}#card.v2 #bH{background:linear-gradient(#8ff0c5,var(--k-mint))!important}
+#card.v2 #bL{background:linear-gradient(#ff9cac,var(--k-berry))!important}#card.v2 #bJ{background:linear-gradient(#9ee2ff,var(--k-sky))!important}
+#card.v2 .qHead{color:var(--k-ink)!important}#card.v2 #qCount{color:#6b5a2a!important}
+#card.v2 #cardToggle{background:#fff!important;border-color:var(--k-ink)!important;color:var(--k-ink)!important}
+#card.v2 .qRow{color:var(--k-ink)!important}#card.v2 .qRow i{color:var(--k-sunDk)!important}#card.v2 .qRow small,#card.v2 .qRow em{color:#6b5a2a!important}
+#card.v2 .qRow.cur{background:rgba(255,255,255,.7)!important;border-color:var(--k-ink)!important}
+#card.v2 .qRow.done span{color:#9a8a5a!important}
+/* minimap, clock, online pill */
+#miniWrap{border-radius:16px!important}
+#miniName{color:#fff;text-shadow:0 1px 0 var(--k-ink),0 0 3px var(--k-ink)}
+#mClock{border-color:var(--k-ink)!important}
+/* the thumb buttons: one colour each, glossy top, ink lip; labels outlined so they read on any ground */
+#thumbs>button{border-color:var(--k-ink)!important;box-shadow:0 4px 0 var(--k-ink),var(--k-drop)!important}
+#thumbs>button small{color:#fff!important;text-shadow:none!important;-webkit-text-stroke:3px var(--k-ink);paint-order:stroke fill}
+#thumbs #runBtn.on{background:radial-gradient(circle at 50% 28%,#d8ffd0,#5fc46a 52%,#2f8a3a)!important;box-shadow:0 0 0 3px #b6ff9a,0 0 14px 4px rgba(123,224,123,.85)!important;animation:runOn 1s ease-in-out infinite}
+#runBtn.on::after{content:"ON";position:absolute;top:-8px;right:-6px;background:#2f8a3a;color:#fff;font:800 10px/1 var(--ui);padding:3px 5px;border-radius:8px;border:2px solid #fff}
+@keyframes runOn{50%{transform:scale(1.07)}}
+#thumbs #talkBtn,#thumbs #mgBtn{background:radial-gradient(circle at 50% 28%,#efe6ff,var(--k-grape) 52%,var(--k-grapeDk))!important}
+#actBtn small{color:var(--k-ink)!important;-webkit-text-stroke:0;font-weight:700}
+#thumbs #actBtn.closed{background:radial-gradient(circle at 50% 30%,#ffe6ee,var(--k-berry) 48%,var(--k-berryDk))!important}
+#thumbs #actBtn.run{background:radial-gradient(circle at 50% 30%,#ffe0c4,var(--k-orange) 48%,var(--k-orangeDk))!important}
+#stick{border-color:rgba(34,40,74,.45)!important;background:rgba(255,255,255,.16)!important}
+#stick i{background:linear-gradient(#fff 0 46%,var(--k-cream2) 47%)!important;border-color:var(--k-ink)!important;box-shadow:0 4px 0 var(--k-ink)}
+/* top tiles (phone, 7 days, events) */
+#menu .tile,#menuToggle,#phoneBtn,#tbRow .tile{background:linear-gradient(#fff 0 46%,var(--k-cream2) 47%)!important;outline:2px solid var(--k-ink);outline-offset:-2px;border-radius:14px!important;box-shadow:var(--k-lip)!important}
+#phoneBtn{background:linear-gradient(#ffc2cd 0 46%,var(--k-berry) 47%)!important}
+#tbRow .tile i,#tbRow .tile small{color:var(--k-ink)}
+/* notices and chat */
+.notice{background:rgba(255,253,248,.97)!important;color:var(--k-ink)!important;border-color:var(--k-ink)!important;box-shadow:0 3px 0 var(--k-ink),var(--k-drop)}
+.notice.bad{background:#fff0f2!important;border-color:var(--k-berryDk)!important}
+#cbOpen{color:#fff!important;border:2px solid var(--k-ink)!important;text-shadow:0 1px 0 var(--k-grapeDk)}
+#mailFab{background:linear-gradient(#fff 0 46%,#ffe9a0 47%)!important;border-color:var(--k-ink)!important;box-shadow:0 3px 0 var(--k-ink)!important}
+#navX{border-color:var(--k-ink)!important;box-shadow:var(--k-lip)!important}
+.chip{border-color:var(--k-ink)!important}
+/* the NPC talk box */
+#dlg .dlgName{font-family:var(--k-head);font-weight:400}
+/* 📊 status card: dark glass + round stat icons (chosen from 3 options) — same size and place */
+#card.v2 .sInfo,#card.v2 .bars{background:rgba(34,40,74,.86)!important;color:#fff!important;border-color:rgba(255,255,255,.25)!important;box-shadow:0 3px 10px rgba(0,0,0,.35)!important}
+#card.v2 .money{color:#ffd45c!important}#card.v2 #meGems{color:#c9b5ff!important}#card.v2 #meCareer{color:#c9d0ea!important}
+#card.v2 .bar label{font-size:0!important;width:auto!important;gap:4px;align-items:center;color:#fff!important}
+#card.v2 .bar label::before{font-size:8.5px;border-radius:50%;display:grid;place-items:center;line-height:1;flex:none}
+#card.v2 .bar[data-bar=energy] label::before{content:'';background:var(--k-sun)}#card.v2 .bar[data-bar=hunger] label::before{content:'';background:var(--k-mint)}
+#card.v2 .bar[data-bar=health] label::before{content:'';color:#fff;background:var(--k-berry)}#card.v2 .bar[data-bar=happy] label::before{content:'';background:var(--k-sky)}
+#card.v2 .bar em{font-size:11px!important;font-weight:700;color:#fff!important}
+#card.v2 .bar s{height:10px!important;background:rgba(255,255,255,.15)!important;border-color:rgba(255,255,255,.4)!important;border-radius:7px!important}
+/* 🛍️ shop lists as card grids (bindPanel marks them .shop): big icon, name, short note, price button; can't afford = grey + 🔒 */
+.sheet .list.shop{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.sheet .list.shop .item{position:relative;flex-direction:column;align-items:stretch;text-align:center;gap:4px;padding:10px 6px 8px!important;border-width:3px!important;border-image:none!important;
+  background:#fff border-box!important;outline:0;border:3px solid var(--k-ink)!important;border-radius:16px!important;box-shadow:0 4px 0 var(--k-ink)!important}
+.sheet .list.shop .item .em{font-size:34px;line-height:1.15;height:44px;display:grid;place-items:center}
+.sheet .list.shop .item .em img,.sheet .list.shop .item .em canvas{max-height:44px}
+.sheet .list.shop .item .nm{font-size:12.5px;font-weight:700;line-height:1.25;color:var(--k-ink)}
+.sheet .list.shop .item .nm small{font-size:10px;font-weight:400;color:#5b6285;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px}
+.sheet .list.shop .item>button,.sheet .list.shop .item>div:last-child button{width:100%;margin-top:auto;padding:6px 2px;font-weight:700}
+.sheet .list.shop .item>button:not(:disabled){background:linear-gradient(#ffe37a 0 46%,var(--k-sun) 47%)}
+.sheet .list.shop .item.itDis{background:#f1ede4 border-box!important}
+.sheet .list.shop .item.itDis .em{filter:grayscale(.75);opacity:.6}
+.sheet .list.shop .item>button:disabled::before{content:'';margin-right:2px}
+.sheet .list.shop .rib,.rib{position:absolute;top:-10px;left:-6px;font-style:normal;font-size:11px;font-weight:700;color:#fff;background:var(--k-berry);border:2px solid var(--k-ink);border-radius:8px;padding:0 6px;transform:rotate(-8deg);z-index:1}
+@media (min-width:700px){.sheet .list.shop{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* panel titles: a blue sign; the shopkeeper talks in a speech bubble */
+.npcSay{background:#fff!important;border:3px solid var(--k-ink)!important;border-radius:16px!important;box-shadow:0 3px 0 var(--k-ink)}
+.npcSay b{color:var(--k-skyDk)!important}
+.sheet .list.shop .item .em{justify-items:center;justify-content:center;width:100%!important}
+.sheet .list.shop .item .em img{width:42px!important;height:42px!important;object-fit:contain;image-rendering:pixelated;margin:0 auto}
+.sheet .list.shop .item .em .fspr{width:58px!important;height:44px!important;margin:0 auto}
+/* panel titles as a blue sign (as in the mockup) */
+.sheet h2{background:linear-gradient(#7fe0ff 0 48%,var(--k-sky) 49%)!important;color:#fff!important;-webkit-text-stroke:4px var(--k-ink);
+  border:3px solid var(--k-ink)!important;border-radius:16px;box-shadow:0 4px 0 var(--k-ink);padding:6px 12px!important;margin-right:46px!important;line-height:1.35}
+.sheet h2 small,.sheet h2 .bagCnt{-webkit-text-stroke:0}
+/* picture cards (outfits, pets, cars, limited items) match the shop cards */
+.sheet .look{background:#fff!important;border:3px solid var(--k-ink)!important;border-radius:16px!important;box-shadow:0 4px 0 var(--k-ink)!important;color:var(--k-ink)}
+.sheet .look.on{background:linear-gradient(#fff,#fff3c4)!important;outline:3px solid var(--k-sun);outline-offset:1px}
+.sheet .list.shop .item .em{--pxs:40px}.sheet .list.shop .item .em .pxi{vertical-align:middle}
+.sheet .list.shop .item .em,.sheet .list.shop .item .em>span{font-size:36px!important;line-height:1.1}
+/* ✍️ body font: Itim (SIL Open Font License, hosted in assets/fonts), 8% larger so it reads as tall as the old Kodchasan without overflowing */
+:root{--ui:'Kodchasan','Noto Sans Thai',system-ui,sans-serif,'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji'}
+/* notices: top is set by placeNotices() (under the player's feet, below the left column); the box grows downwards */
+#notices,body.fcOn #notices{transform:translate(-50%,0)!important}
+#card.v2 #qList .qRow.rew span{color:var(--k-ink)!important;font-weight:700}
+#card.v2 #qList .qRow.more{color:var(--k-skyDk)!important;font-weight:700}
+/* 💬 NPC talk box in the toy-box look (same size and place): cream card, ink outline + lip, blue name tag, framed portrait */
+#dlg{background:linear-gradient(#fffdf8,var(--k-cream))!important;border-color:var(--k-ink)!important;border-width:4px!important;box-shadow:0 5px 0 var(--k-ink),0 10px 28px rgba(20,20,50,.4)!important}
+#dlg .dlgPic{box-shadow:0 0 0 3px var(--k-ink),0 4px 0 3px var(--k-ink)!important}
+#dlg .dlgName{background:linear-gradient(#7fe0ff 0 48%,var(--k-sky) 49%)!important;color:#fff!important;border:2px solid var(--k-ink);box-shadow:0 2px 0 var(--k-ink)}
+#dlg .dlgText{color:var(--k-ink)!important}
+#dlg .dlgNext{color:var(--k-skyDk)}
+#dlg .dlgX{background:linear-gradient(#ff9db1 0 46%,var(--k-berry) 47%)!important;color:#fff!important;border:2px solid var(--k-ink)!important;box-shadow:0 2px 0 var(--k-ink)!important}
+/* the login event banner rule (.evBan img{width:100%}) also stretched the pin in the create-character header: keep it small */
+#login .lfHead img{width:40px!important;height:auto!important;flex:none}
+#loginForm .lfHead img{width:30px!important}
+.fld{border-color:var(--k-ink)!important;background:#fff!important;box-shadow:0 3px 0 var(--k-ink)}
+.fld:focus-within{border-color:var(--k-skyDk)!important}
+/* 🖼️ pixel HUD icons (tools/add_hud_icons.py → assets/hud) in place of the phone's emoji — same button sizes */
+.hudI{display:inline-block;vertical-align:middle;object-fit:contain;image-rendering:pixelated}
+#cbOpen .hudI{width:18px;height:18px;margin-top:-2px}
+#mailFab .hudI{width:30px;height:30px;display:block}
+#thumbs>button>span:first-child{background:center/contain no-repeat;image-rendering:pixelated}
+#thumbs #bagBtn>span:first-child,#thumbs #runBtn>span:first-child,#thumbs #restBtn>span:first-child,#thumbs #emoBtn>span:first-child,#thumbs #talkBtn>span:first-child{font-size:0!important;width:26px;height:26px;display:block;margin:0 auto 1px}
+#thumbs #bagBtn>span:first-child{background-image:url(assets/hud/bag.webp?v=d1)}
+#thumbs #runBtn>span:first-child{background-image:url(assets/hud/run.webp?v=d1)}
+#thumbs #restBtn>span:first-child{background-image:url(assets/hud/rest.webp?v=d1)}
+#thumbs #emoBtn>span:first-child{background-image:url(assets/hud/laugh.webp?v=d1)}
+#thumbs #talkBtn>span:first-child{background-image:url(assets/hud/chat.webp?v=d1)}
+#phoneBtn img{content:url(assets/hud/phone.webp?v=d1);object-fit:contain;image-rendering:pixelated}
+#card.v2 .bar label::before{content:''!important;background:center/contain no-repeat!important;border:0!important;image-rendering:pixelated;width:15px!important;height:15px!important}
+#card.v2 .bar[data-bar=energy] label::before{background-image:url(assets/hud/energy.webp?v=d1)!important}
+#card.v2 .bar[data-bar=hunger] label::before{background-image:url(assets/hud/rice.webp?v=d1)!important}
+#card.v2 .bar[data-bar=health] label::before{background-image:url(assets/hud/heart.webp?v=d1)!important}
+#card.v2 .bar[data-bar=happy] label::before{background-image:url(assets/hud/smile.webp?v=d1)!important}
+#createBox .lfHead img{content:url(assets/hud/welcome.webp?v=d1);object-fit:contain;image-rendering:pixelated}
+/* 🏙️ login without an event: the town picture with the game's name on its sky */
+.townLogo{position:absolute;left:50%;top:calc(6% + env(safe-area-inset-top));transform:translateX(-50%);display:flex;align-items:center;gap:10px;z-index:2;pointer-events:none;width:max-content;max-width:92%}
+.townLogo img{width:58px;height:58px;border-radius:14px;border:3px solid var(--k-ink);box-shadow:0 4px 0 var(--k-ink)}
+.townLogo b{display:block;font:400 clamp(20px,6.4vw,30px)/1.15 var(--k-head);-webkit-text-stroke:5px var(--k-ink);paint-order:stroke fill}
+.townLogo small{display:block;font:700 12px var(--ui);letter-spacing:.5px}
+.townLogo{text-align:center;justify-content:center}.townLogo small{-webkit-text-stroke:3px var(--k-ink);paint-order:stroke fill;font-size:13px!important;margin-top:4px}
+.townLogo b{font-size:clamp(28px,9vw,40px)!important}
+.townLogo b{-webkit-text-stroke:0!important;text-shadow:0 3px 0 var(--k-ink),3px 0 0 var(--k-ink),-3px 0 0 var(--k-ink),0 -3px 0 var(--k-ink),2px 2px 0 var(--k-ink),-2px 2px 0 var(--k-ink),2px -2px 0 var(--k-ink),-2px -2px 0 var(--k-ink),0 6px 0 var(--k-ink)}
+.townLogo small{color:#fff!important;-webkit-text-stroke:0!important;text-shadow:0 2px 0 var(--k-ink),2px 0 0 var(--k-ink),-2px 0 0 var(--k-ink),0 -2px 0 var(--k-ink)}
+.townLogo .lgImg{display:block;width:min(86vw,440px);height:auto;margin:0 auto -6px;border:0;border-radius:0;box-shadow:none;filter:drop-shadow(0 6px 10px rgba(40,20,0,.25));animation:lgPop .7s cubic-bezier(.2,1.6,.4,1) both}
+.townLogo b{color:#ffd54a!important}@keyframes lgPop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+#login.townPic::after{display:none}
+/* status pills: one slim row under the quests, no panel behind them (players found the box too big) */
+#card #statusBox,#card.v2 #statusBox{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin-top:3px!important}
+#dzChips{flex-wrap:wrap!important;overflow:visible!important;gap:3px;max-width:100%}
+#dzChips .chip{flex:none;white-space:nowrap;font-size:10px;line-height:1.2;padding:1px 6px 1px 3px;gap:2px}
+#dzChips .chip img{width:12px;height:12px}
+/* 📖 opening story: a big round face (or the bus) above the line */
+/* =====================================================================
+   ✨ COZY WARM HUD POLISH — วางต่อท้ายสุดของไฟล์ style.css
+   ===================================================================== */
+:root {
+  --cw-cream: #FFF8EB;
+  --cw-cream2: #F3E3C3;
+  --cw-dark: rgba(45, 34, 26, 0.90);
+  --cw-ink: #4A3222;
+  --cw-gold: #F4C44E;
+  --cw-green: #5FB865;
+  --cw-green-dk: #3E8E44;
+}
+
+/* 1. แก้ชื่อ ADMIN ให้อ่านชัด + คุมโทนการ์ดสถานะซ้ายบนเป็นน้ำตาลอุ่น */
+#card.v2 .sInfo,
+#card.v2 .bars {
+  background: var(--cw-dark) !important;
+  border: 2px solid var(--cw-ink) !important;
+  box-shadow: 0 3px 0 var(--cw-ink) !important;
+}
+
+#card.v2 .pfp #meName,
+#card.v2.admin .pfp #meName {
+  background: #3A2618 !important;
+  color: #FFE082 !important;
+  border: 2px solid var(--cw-ink) !important;
+  box-shadow: 0 2px 0 var(--cw-ink) !important;
+  max-width: 96px !important;
+  padding: 1px 8px !important;
+}
+
+#card.v2 #qBox {
+  background: linear-gradient(#FFF6D6, #F7DE96) !important;
+  border: 2px solid var(--cw-ink) !important;
+  box-shadow: 0 3px 0 var(--cw-ink) !important;
+  color: var(--cw-ink) !important;
+}
+
+/* ปุ่มแชท (#cbOpen) ปรับขอบเป็นน้ำตาลอุ่นให้เข้าชุด */
+#cbOpen {
+  background: linear-gradient(#9F85E8, #7A5CC7) !important;
+  border-color: var(--cw-ink) !important;
+  box-shadow: 0 3px 0 var(--cw-ink) !important;
+}
+
+/* 2. แก้ขวาบนไม่ให้ซ้อนทับกล่องเวลา และไม่ให้ป้าย "ได้ชุดแล้ว" โดนตัดขอบขวา */
+#miniWrap {
+  border-color: var(--cw-ink) !important;
+  background: var(--cw-ink) !important;
+  box-shadow: 0 3px 0 var(--cw-ink), 0 4px 10px rgba(0, 0, 0, .3) !important;
+}
+
+#mClock {
+  border: 2px solid var(--cw-ink) !important;
+  color: #FFFDF7 !important;
+  box-shadow: 0 2px 0 var(--cw-ink) !important;
+}
+#mClock #cTime {
+  color: #FFD86B !important;
+}
+
+/* ดันแถบปุ่มเพชร/มือถือ/ของขวัญลงมาใต้กล่องเวลา (เฉพาะแนวตั้ง) */
+@media (max-width: 600px) and (orientation: portrait) {
+  #topBar,
+  body.hasEvent #topBar {
+    right: 8px !important;
+    gap: 10px !important;
+  }
+}
+
+/* ปรับป้าย badge ใต้ปุ่มกิจกรรมให้ชิดขวาแทนกึ่งกลาง จะได้ไม่ล้นขอบจอ */
+#ev7Btn em,
+#lkBtn em {
+  left: auto !important;
+  right: -2px !important;
+  transform: none !important;
+  border-color: var(--cw-ink) !important;
+}
+
+/* 3. ย้ายแถบประกาศ (#ticker) ขึ้นบนสุดในมือถือแนวตั้ง ไม่ให้ทับปุ่มกระเป๋า/ใช้งาน */
+@media (max-width: 600px) and (orientation: portrait) {
+  #ticker {
+    top: calc(4px + env(safe-area-inset-top)) !important;
+    bottom: auto !important;
+    left: 10px !important;
+    right: 10px !important;
+    height: 22px !important;
+    border-radius: 999px !important;
+    background: rgba(155, 38, 38, 0.92) !important;
+    border: 1.5px solid var(--cw-ink) !important;
+    z-index: 30 !important;
+  }
+  /* เผื่อระยะด้านบนเล็กน้อยเมื่อมีแถบประกาศ */
+  #card.v2,
+  #topRight {
+    top: calc(30px + env(safe-area-inset-top)) !important;
+  }
+  #topBar,
+  body.hasEvent #topBar {
+    top: calc(200px + env(safe-area-inset-top)) !important;
+  }
+}
+
+/* 4. โซนปุ่มนิ้วโป้งขวาล่าง (#thumbs): คุมโทนครีม-น้ำตาลอุ่น และให้ปุ่ม "ใช้งาน" เด่นสุด */
+#thumbs {
+  bottom: calc(18px + env(safe-area-inset-bottom)) !important;
+}
+
+#thumbs > button {
+  border-color: var(--cw-ink) !important;
+  box-shadow: 0 3px 0 var(--cw-ink), 0 5px 10px rgba(0, 0, 0, .28) !important;
+}
+
+#thumbs .round {
+  background: linear-gradient(var(--cw-cream) 0 50%, var(--cw-cream2) 51%) !important;
+}
+
+#thumbs #runBtn {
+  background: linear-gradient(#E3F4FF 0 50%, #B8E0FA 51%) !important;
+}
+#thumbs #bagBtn {
+  background: linear-gradient(#FFEBD6 0 50%, #F7CFA3 51%) !important;
+}
+#thumbs #restBtn {
+  background: linear-gradient(#E2F7E9 0 50%, #BCE8CB 51%) !important;
+}
+#thumbs #emoBtn {
+  background: linear-gradient(#FFE6EC 0 50%, #F8C4D0 51%) !important;
+}
+#thumbs #godBtn {
+  background: linear-gradient(#FFF2B8 0 50%, #F4C44E 51%) !important;
+}
+
+#thumbs > button small {
+  color: var(--cw-ink) !important;
+  -webkit-text-stroke: 0 !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .85) !important;
+  font-weight: 700 !important;
+}
+
+/* ปุ่มหลัก "ใช้งาน" (#actBtn) สีเขียวอุ่นเด่นชัด */
+#thumbs #actBtn {
+  background: radial-gradient(circle at 50% 30%, #8EE093, var(--cw-green) 55%, var(--cw-green-dk)) !important;
+  border-color: var(--cw-ink) !important;
+  box-shadow: 0 4px 0 var(--cw-ink), 0 0 0 5px rgba(95, 184, 101, .28) !important;
+}
+#thumbs #actBtn small {
+  color: #FFFDF7 !important;
+  text-shadow: 0 1px 0 var(--cw-ink) !important;
+}
+#thumbs #actBtn.idle {
+  background: linear-gradient(#EFE5D5, #D8C7AE) !important;
+  filter: none !important;
+  opacity: .92 !important;
+  box-shadow: 0 4px 0 var(--cw-ink) !important;
+}
+#thumbs #actBtn.idle small {
+  color: var(--cw-ink) !important;
+  text-shadow: none !important;
+}
+/* 🎬 newcomer intro: bus cutscene → hospital wake-up with พี่ฟ้า */
+
+@keyframes nbBounce{0%{transform:scale(.2) translateY(60px);opacity:0}60%{transform:scale(1.12)}80%{transform:scale(.95)}100%{transform:scale(1);opacity:1}}
+.nbEgg input{width:100%;box-sizing:border-box;margin-top:10px;padding:10px;border-radius:10px;border:2px solid #f0c96a;font-size:16px;text-align:center}
+.nbEggPic.wob{animation:nbWob .6s ease}@keyframes nbWob{25%{transform:rotate(-14deg) scale(1.05)}50%{transform:rotate(12deg)}75%{transform:rotate(-6deg)}}
+.nbPwa>div{animation:nbBounce .7s cubic-bezier(.3,1.6,.5,1) both}

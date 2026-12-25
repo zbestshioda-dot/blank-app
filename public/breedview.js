@@ -1,6 +1,6 @@
 'use strict';
 /* 🥚 The nest at the ranch office (24 Dec, user-set: pets breed only here, only two that are at the full bond level): pick two of yours, or one of yours and the one walking behind a friend who stands here too; the egg waits in the nest until you fetch what comes out.
-   (part of game.js: the server puts this file back at its `//#part breedview.js` line, inside game.js's wrapper) Rules = server/breed.js, look = the "🥚 The nest" block at the end of style.css */
+   (part of game.js: the server puts this file back at its `//#part breedview.js` line, inside game.js's wrapper) Rules = server/breed.js, look = public/css/breedview.css */
 const BR_V = 1, brImg = (k, c = '') => `<img class="${c}" src="assets/breed/${k}.webp?v=${BR_V}" alt="" draggable="false">`;   // pictures cut by tools/cut_breed.py
 const brNow = () => Date.now() + clockOff;
 const brEgg = () => me?.brd?.egg || null, brReady = () => { const e = brEgg(); return !!e && e.t <= brNow(); };

@@ -1,7 +1,7 @@
 'use strict';
 /* 💞 the couple window, in the phone and at the wedding arch (23 Dec, user-set: pretty and fun to use): a photo of the two of you in the frame of your ring, days together, the road of hearts to the next rank,
    what to do together today, your story of the old cart, the week's race of couples. Not married yet = three steps to the wedding, with the friend you are closest to.
-   (part of game.js: the server puts this file back at its `//#part coupleview.js` line, inside game.js's wrapper) Look = the "👥 Phone windows" block at the end of style.css · rules = server/marry.js */
+   (part of game.js: the server puts this file back at its `//#part coupleview.js` line, inside game.js's wrapper) Look = public/css/phone_windows.css · rules = server/marry.js */
 let WEDI = null;
 const CP_STORY = [
   ['เราเจอรถเข็นไม้เก่าหลังบ้าน จะซ่อมเป็นอะไรดี?', [['ร้านขนม', '🍡'], ['ร้านดอกไม้', '💐']],

@@ -1,0 +1,130 @@
+/* 🧭 starter coach (coach.js): dim + glowing ring on the thing to tap, an arrow, a tip box with "สอนเล่น n/N" + skip. Taps go through. */
+#coach{position:fixed;inset:0;z-index:9000;pointer-events:none}
+#coach .coRing{position:fixed;border-radius:18px;box-shadow:0 0 0 9999px rgba(8,6,14,.62),0 0 0 3px #ffb15c,0 0 22px 6px rgba(255,150,60,.75);animation:coPulse 1s ease-in-out infinite alternate}
+#coach.soft .coRing{box-shadow:0 0 0 3px #ffb15c,0 0 22px 6px rgba(255,150,60,.75)}
+@keyframes coPulse{to{box-shadow:0 0 0 9999px rgba(8,6,14,.62),0 0 0 5px #ffd27a,0 0 30px 10px rgba(255,150,60,.9)}}
+#coach.soft .coRing{animation:coPulseS 1s ease-in-out infinite alternate}
+@keyframes coPulseS{to{box-shadow:0 0 0 5px #ffd27a,0 0 30px 10px rgba(255,150,60,.9)}}
+#coach .coArrow{position:fixed;width:0;height:0;margin-left:-13px;border:13px solid transparent;animation:coBob .6s ease-in-out infinite alternate}
+#coach .coArrow.up{border-bottom:18px solid #ff8a3d;border-top:0}
+#coach .coArrow.down{border-top:18px solid #ff8a3d;border-bottom:0}
+#coach .coArrow.left{border-right:18px solid #ff8a3d;border-left:0;margin-left:0}
+#coach .coArrow.right{border-left:18px solid #ff8a3d;border-right:0;margin-left:0}
+#coach .coTip{overflow:auto;overscroll-behavior:contain}
+@keyframes coBob{to{transform:translateY(6px)}}
+#coach .coTip{position:fixed;left:50%;transform:translateX(-50%);width:min(92vw,420px);box-sizing:border-box;padding:12px 14px;border-radius:18px;background:#22140f;color:#fff3e6;border:2px solid #ff8a3d;box-shadow:0 6px 24px rgba(0,0,0,.5);pointer-events:auto;font-family:'Kodchasan','Noto Sans Thai',sans-serif}
+#coach .coHead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#coach .coHead span{color:#ff9d4d;font-weight:800;font-size:15px}
+#coach .coHead small{display:block;color:#e8c9a8;font-weight:600;font-size:11.5px}
+#coach .coHead button{background:#2e1d16;color:#f3dcc4;border:1.5px solid #8a5a3a;border-radius:10px;padding:5px 10px;font-size:12.5px}
+#coach .coTip p{margin:8px 0 2px;font-size:15px;line-height:1.45}
+#coach .coTip b{color:#ffd27a}
+#coach .coNext{margin-top:8px;width:100%;padding:9px;border-radius:12px;border:0;background:#ff8a3d;color:#2a140a;font-weight:800;font-size:15px}
+#coach .coPick{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;max-height:38vh;overflow:auto}
+#coach .coPick button{padding:8px 6px;border-radius:10px;border:1.5px solid #8a5a3a;background:#3a2419;color:#fff3e6;font-size:13.5px;text-align:left}
+#coach .coHead button,#coach .coNext,#coach .coPick button{min-height:40px}
+@media (max-height:440px) and (orientation:landscape){#coach .coTip{width:min(70vw,440px);padding:8px 12px}#coach .coTip p{font-size:13.5px;margin:4px 0 0;line-height:1.35}#coach .coNext{margin-top:6px;padding:6px}#coach .coPick{max-height:46vh;grid-template-columns:1fr 1fr 1fr}}
+/* 🪧 the wooden title sign scrolls with the panel (sticky, it floated over the rows beside and under it: God mode, bug list…) */
+html body.nlt #panel#panel .sheet.sheet #panelBody#panelBody > h2{position:relative!important;top:auto!important}
+/* 👑 the round God button hides while a panel is open (it sat on top of the list) */
+html body.pnOn > #godBtn#godBtn,html body.pnOn > #flyBtn#flyBtn{visibility:hidden!important;pointer-events:none!important}
+/* 🧭 coach running: one guide at a time (starter list + story line hide) */
+body.coachOn #qBox, body.coachOn #msLine { display: none !important; }
+.czOwn{display:flex;gap:6px;justify-content:center;margin:2px 0 6px}.czOwn input{width:150px;min-height:38px;padding:4px 8px;border-radius:8px;border:2px solid #c9a24a;font-size:15px}
+/* 🎓 onboarding (public/onboard.js): HUD opens by step, goal line, spotlight, labels, long-press help */
+html body.obOn #hud :is(#topBar,#ticker,#updBar,#eventBar,#feed,#log,#chatBox,#cbOpen,#cbNew,#mailFab,#eyeBtn,#runBtn,#talkBtn,#likeBtn,#restBtn,#emoBtn,#moreBtn,#mgBtn,#rideBtn,#toolBtn,#homeBtn,#camBtn,#shabuBtn,#begBtn,#callChip,#dogChip,#misChip,#docBack,#qBox,#msLine,#jobLine,#dzChips){visibility:hidden!important;pointer-events:none!important}
+html body:is(.obL0) #hud :is(#card,#bagBtn),html body:is(.obL0,.obL1) #hud #topRight{visibility:hidden!important;pointer-events:none!important}
+html body.obOn :is(#fmBar,#fmPhone,#fmSet,#eyeBtn){visibility:hidden!important;pointer-events:none!important}
+#obTrack{position:fixed;left:50%;transform:translateX(-50%);z-index:60;max-width:min(92vw,420px);display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:14px;border:2px solid #f3c35b;background:rgba(36,22,12,.92);color:#fff;font:600 14px/1.25 inherit;box-shadow:0 3px 10px rgba(0,0,0,.35);cursor:pointer;text-align:left}
+#obTrack:not(:empty){width:max-content;max-width:min(calc(100vw - 144px),420px);box-sizing:border-box;min-height:40px}
+#obTrack span{white-space:normal;text-wrap:balance;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#obTrack span span{white-space:nowrap}
+#obTrack small{flex:none;font-size:10px;opacity:.75}
+#obSkip{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:8px;z-index:10002;padding:4px 10px;min-height:28px;border-radius:10px;border:1px solid rgba(255,255,255,.5);background:rgba(0,0,0,.55);color:#fff;font-size:12px}
+#obRing{position:fixed;z-index:10000;pointer-events:none;border-radius:16px;box-shadow:0 0 0 9999px rgba(0,0,0,.65);outline:3px solid #ffd76a;animation:obBlink 1s ease-in-out infinite}
+#obRing.rnd{border-radius:50%}
+#obTip{position:fixed;z-index:10001;pointer-events:none;padding:8px 12px;border-radius:12px;background:#fff7e3;color:#3a2412;font:600 14px/1.3 inherit;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+@keyframes obBlink{0%,100%{outline-color:#ffd76a;outline-offset:0}50%{outline-color:#fff;outline-offset:4px}}
+#obArrow{position:fixed;z-index:55;pointer-events:none;font-size:34px;color:#ffd23f;text-shadow:0 0 3px #000,0 2px 4px #000;animation:obPulse .6s ease-in-out infinite alternate}
+@keyframes obPulse{to{opacity:.55}}
+html body #hud .obBlink{animation:obBlink .6s ease-in-out infinite;outline:3px solid #ffd76a;border-radius:50%}
+#obHelpTip{position:fixed;z-index:10003;pointer-events:none;max-width:260px;padding:8px 11px;border-radius:12px;background:rgba(30,20,12,.95);color:#fff;font-size:13px;line-height:1.35;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+#obHelpTip b{display:block;font-size:14px;color:#ffd76a}
+.obHelpList .row{display:flex;flex-direction:column;gap:2px;padding:8px 4px;border-bottom:1px solid rgba(0,0,0,.08)}
+/* 🏷️ small names under the main buttons (user ask 19 Dec, was off since 13 Dec) */
+html body #hud :is(#bagBtn,#restBtn,#emoBtn,#rideBtn,#camBtn,#begBtn,#homeBtn,#shabuBtn,#toolBtn){overflow:visible!important}
+html body #hud :is(#bagBtn,#restBtn,#emoBtn,#rideBtn,#camBtn,#begBtn,#homeBtn,#shabuBtn,#toolBtn) small{display:block!important;position:absolute!important;left:50%;top:100%;transform:translateX(-50%);margin-top:1px;font-size:9px!important;line-height:1!important;white-space:nowrap;color:#fff!important;text-shadow:0 1px 2px #000,0 0 2px #000!important;pointer-events:none}
+html body #hud #actBtn#actBtn{overflow:visible!important}
+html body #hud #actBtn#actBtn small{display:block!important;position:absolute!important;left:50%;top:100%;transform:translateX(-50%);margin-top:2px;font-size:10px!important;line-height:1!important;white-space:nowrap;color:#fff!important;text-shadow:0 1px 2px #000,0 0 2px #000!important;pointer-events:none}
+/* 📋 daily request board */
+#bbTrack { position: fixed; left: 8px; top: calc(170px * var(--uiz, 1)); z-index: 20; background: rgba(42,26,10,.82); color: #fff3d6; border: 2px solid #c9a15a;
+  border-radius: 10px; padding: 5px 9px; font-size: 13px; line-height: 1.35; max-width: 46vw; }
+#bbTrack div.ok { color: #9ff08f; } #bbTrack.hidden { display: none; }
+/* 🕵️ detective notebook tabs + pick buttons */
+.detTabs { display: flex; gap: 6px; margin: 6px 0 10px; flex-wrap: wrap; }
+.detTabs .mini { flex: 1; min-height: 38px; }
+.detTabs .mini.on, .detPick .mini.on { background: linear-gradient(180deg, #f6d27a, #d9a441); color: #3b2508; border-color: #8a5a1c; font-weight: 800; }
+.detPick { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.detPick .mini { min-height: 38px; text-align: left; }
+.detPick .mini.dim { opacity: .5; }
+/* ⚱️ undertaker: HUD lantern + notebook, lantern rite, peace bar (dark wood, dim gold) */
+#utHud { position: fixed; right: 8px; top: calc(330px * var(--uiz, 1)); z-index: 20; display: flex; flex-direction: row; gap: 6px; }
+#utHud.hidden, #utRite.hidden { display: none; }
+#utHud button { width: 58px; height: 58px; border-radius: 14px; border: 2px solid #b8913f; background: linear-gradient(180deg, #4a3221, #2b1c12); color: #ffe7b0; font-size: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 3px 8px rgba(0,0,0,.45); }
+#utHud button small { font-size: 9px; line-height: 1.1; }
+#utHud button.on { background: linear-gradient(180deg, #2c6b66, #173b39); border-color: #9ff0e0; box-shadow: 0 0 14px rgba(140,240,220,.7); }
+#utRite { position: fixed; inset: 0; z-index: 60; background: #1a2350; user-select: none; -webkit-user-select: none; }
+#utRite canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+.utrH { position: absolute; left: 50%; top: max(10px, env(safe-area-inset-top)); transform: translateX(-50%); width: min(300px, 64vw); text-align: center; color: #fff3d6; font: 800 16px/1.3 var(--ui); text-shadow: 0 2px 4px #0f1233; pointer-events: none; }
+.utrH u { display: block; height: 11px; margin-top: 5px; border-radius: 6px; background: #0f1233aa; border: 2px solid #c9a35c; overflow: hidden; }
+.utrH s { display: block; height: 100%; background: linear-gradient(#fff3b0, #f2b04a); transform: scaleX(0); transform-origin: 0 0; transition: transform .3s; }
+html body #utRite .utrX { position: absolute; right: 10px; top: max(8px, env(safe-area-inset-top)); width: 44px; height: 44px; padding: 0; border: 0; background: none; box-shadow: none; color: #fff3d6; font: 900 22px/1 system-ui; }
+.utrT { position: absolute; left: 50%; top: 21%; width: min(560px, 88vw); transform: translateX(-50%); text-align: center; color: #fff6dc; font: 800 clamp(18px, 5vw, 25px)/1.45 var(--ui); text-shadow: 0 2px 0 #1a2350, 0 0 12px #0f1233, 0 0 4px #0f1233; opacity: 0; pointer-events: none; text-wrap: balance; }
+.utrT.on { animation: utrT 4.4s ease both; }
+@keyframes utrT { 0% { opacity: 0; translate: 0 14px; } 12%, 80% { opacity: 1; translate: 0; } 100% { opacity: 0; } }
+#utHeat { position: fixed; left: 50%; top: calc(max(8px, env(safe-area-inset-top)) + 152px); transform: translateX(-50%); min-width: 170px; padding: 5px 12px 8px; border-radius: 12px; background: #22130ae0; border: 2px solid #b8913f; color: #fbe9c4; font: 800 14px/1.4 var(--ui); text-align: center; }
+#utHeat.hidden { display: none; } #utHeat u { display: block; height: 9px; border-radius: 5px; background: #5b6fae; overflow: hidden; margin-top: 3px; } #utHeat s { display: block; height: 100%; background: linear-gradient(90deg, #f6d27a, #ff7a3c); transform-origin: 0 0; transform: scaleX(0); transition: transform .4s; }
+@media (max-height: 480px) { .utrT { top: 17%; } #utHeat { top: calc(max(8px, env(safe-area-inset-top)) + 58px); } }
+.utPeace { background: #2b1c12; color: #fbe9c4; border: 2px solid #b8913f; border-radius: 12px; padding: 10px; margin: 6px 0; }
+.utBar { height: 12px; background: #1a120b; border-radius: 6px; margin: 6px 0; overflow: hidden; } .utBar i { display: block; height: 100%; background: linear-gradient(90deg, #7fe0cf, #f6d27a); }
+#utHud button img { width: 34px; height: 34px; object-fit: contain; image-rendering: pixelated; }
+html[data-ui="pc"] #utHud, html[data-ui="pn"] #utHud { top: calc(465px * var(--uiz, 1)); }   /* phone portrait: under the gate + eye buttons */
+
+/* Position the cue from the same screen coordinates as the canvas track. */
+#fishCue.fighting {
+  left:var(--reel-x,50%);top:max(env(safe-area-inset-top),var(--reel-y,65%))!important;
+  width:var(--reel-width,270px);box-sizing:border-box;line-height:1.35;
+  padding:6px 10px!important;border:none!important;border-radius:8px!important;
+  color:#fff4d9;background:rgba(39,25,17,.94);box-shadow:0 2px 4px #28170940;
+  animation:none;transform:translateX(-50%);
+}
+#fishCue.fighting b {font-size:14px!important;letter-spacing:0}
+#fishCue.fighting small {font-size:12px!important;opacity:1}
+.reelGuide {display:flex;justify-content:space-between;gap:4px;margin-top:2px;font-size:13px;color:#ecd9b7}
+.reelGuide .active {color:#adfa95;font-weight:700}
+body.fcOn :is(#notices .routine,.kBan.gold,.catchPop,#obTrack,#obSkip,#keyHint),
+body:has(.nbFishPop) :is(#obTrack,#obSkip,#keyHint) {visibility:hidden}
+
+/* The fish and its stats lead. Keep actions reachable when rewards wrap. */
+.nbCatchBody {width:100%;min-height:0;overflow:auto;overscroll-behavior:contain;text-align:center}
+.nbCatchFish {display:flex;align-items:center;justify-content:center;gap:12px;line-height:1.2}
+.nbCatchFish b:first-child {font-size:44px}
+.nbCatchFish img {display:block;width:104px;height:64px;object-fit:contain}
+.nbCatchFish b:last-child {font-size:22px}
+.catchDetails {display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:6px}
+.catchDetails small,html body .catchPop.catchPop small {display:block;font-size:13px;line-height:1.45}
+.catchDetails small:first-of-type {font-size:16px;font-weight:700;margin-bottom:4px}
+.nbCatchNotes {border-top:1px solid #bd8b49;margin-top:10px;padding-top:8px;color:#674322}
+.nbCatchNotes small {display:block;text-wrap:balance;font-size:12px;line-height:1.45}
+.nbCatchActions,#firstCatchTitle {flex-shrink:0}
+.nbCatchActions button:focus-visible {outline-offset:1px}
+html body .catchPop.catchPop {width:min(270px,88vw);box-sizing:border-box;max-height:75dvh;overflow:auto;pointer-events:auto;overflow-wrap:anywhere}
+@media (max-height:500px) {
+  .hatchPop.nbFishPop>div {gap:6px;padding:10px 14px}
+  .nbCatchFish b:first-child {font-size:30px}
+  .catchDetails {margin-top:3px;gap:2px}
+  .nbCatchNotes {margin-top:6px;padding-top:5px}
+  html body .catchPop.catchPop {top:50%;max-height:94dvh}
+  html body .catchPop.catchPop canvas {width:60px;height:40px}
+}
+body:has(.statueInfo) #notices .routine {visibility:hidden}

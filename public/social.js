@@ -2,7 +2,7 @@
 /* 📘 lifebook, the town's own social feed (23 Dec, user-set: pretty and fun to use; was in gang.js and panels.js). A post with no picture is a little stage: its writer stands there and says it.
    Blue and white like the real thing (user-set 12 + 15 Dec), without the wooden frame.
    Tabs: feed (+ ideas for the game, reviews, the Facebook group) · friends (friends.js) · jobs · notices. Rules = ideaOp / ideaView / grevView in server/index.js
-   (part of game.js: the server puts this file back at its `//#part social.js` line, inside game.js's wrapper) Look = the "👥 Phone windows" block at the end of style.css */
+   (part of game.js: the server puts this file back at its `//#part social.js` line, inside game.js's wrapper) Look = public/css/phone_windows.css */
 const sfAgo = t => { const m = Math.max(0, Math.round((Date.now() + clockOff - t) / 60e3)); return m < 1 ? 'เมื่อกี้' : m < 60 ? `${m} นาทีที่แล้ว` : m < 1440 ? `${Math.floor(m / 60)} ชม.ที่แล้ว` : `${Math.floor(m / 1440)} วันที่แล้ว`; };
 const sfFace = (I, i) => i.av ? `<span class="ctcF"><img src="fbav/${i.id}?v=${i.av}" alt=""></span>` : pplFace(I.who?.[i.f] || pplIn(i.n), i.n);   // their own photo, or their character
 const sfBg = i => [0, 1, 10, 4, 2, 7, 5][i.id % 7];   // where the writer stands

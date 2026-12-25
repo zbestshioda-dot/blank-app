@@ -1,6 +1,6 @@
 'use strict';
 // 🪪 the player page: pcHero = one person's card (yours, another player's, a post writer's), then everything you can change as picture
-// buttons, 🛠️ your tools, 💼 every job. The scene behind the character: scenes.js. Look: the "🪪 Player page" block at the end of style.css
+// buttons, 🛠️ your tools, 💼 every job. The scene behind the character: scenes.js. Look: public/css/profcard.css
 // (part of game.js: the server puts this file back at its `//#part profcard.js` line, inside game.js's wrapper)
 const pcM = m => `data-m="${esc(JSON.stringify(m))}"`;
 const pcT = (ic, label, m, n = '', dis = false) => `<button class="pcT" ${pcM(m)}${dis ? ' disabled' : ''}><i>${ic}</i><b>${label}</b>${n ? `<em>${n}</em>` : ''}</button>`;   // a picture button, n = a small count on its corner

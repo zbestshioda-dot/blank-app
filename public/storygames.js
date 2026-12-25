@@ -2,7 +2,7 @@
 /* 🎫 season 3's seven questions and six small games, played on the stage of storyscene.js: the last picture stays behind them, darker (23 Dec; before: a flat dark box).
    (part of game.js: the server puts this file back at its `//#part storygames.js` line, inside game.js's wrapper)
    The rules did not change: 0–3 stars only open extra lines and never stop the story; the answers stay in this browser (localStorage lt_s3q), the server only hears "done".
-   Pictures are drawn here as SVG. Look = the "🎬 Story scenes" block at the end of style.css. Try one: __lt.s3Mg('heart' | 'dough' | 'star' | 'match' | 'pull' | 'breath') */
+   Pictures are drawn here as SVG. Look = public/css/storyscene.css. Try one: __lt.s3Mg('heart' | 'dough' | 'star' | 'match' | 'pull' | 'breath') */
 const S3Q_FB = { 1: 'ใครสักคน', 2: 'ใครสักคน', 3: '(ซองเปล่า... ไม่มีคำไหนเขียนไว้)', 5: 'ใครสักคน', 7: 'พรุ่งนี้' };
 function s3ans() { try { return JSON.parse(localStorage.getItem('lt_s3q') || '{}') || {}; } catch { return {}; } }
 function s3q(i) { return String(s3ans()[i] || '').trim() || S3Q_FB[i] || ''; }

@@ -1,7 +1,7 @@
 'use strict';
 // 🚌 the main story window (part of game.js; split from daily.js and redone 23 Dec, user ask): a cinema card with the one thing to do now, under it the bus of line 99 —
 // every chapter is a window of the bus: lit = played (tap = watch it again), shining = you are here, fogged = still ahead. The endings are tickets.
-// Season 1 = the day bus, season 2 = the night bus, season 3 = the red bus. Small pictures assets/ms/s + assets/end/s (tools/cut_folks.py); look = the "💞 Townsfolk" block in style.css
+// Season 1 = the day bus, season 2 = the night bus, season 3 = the red bus. Small pictures assets/ms/s + assets/end/s (tools/cut_folks.py); look = public/css/folks.css
 const r9Got = () => !!MSV?.endings.some(e => e.name);
 const r9Can = n => n === 1 || (n === 2 ? !!G.s2 && (me.admin || r9Got()) : !!G.s3 && (me.admin || G.s3.open && !!me.s2?.done));
 const r9Auto = () => r9Can(3) && me.s2?.done ? 3 : r9Can(2) && MSV.end ? 2 : 1;   // open on the season that has something to do

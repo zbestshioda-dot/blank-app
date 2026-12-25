@@ -1,7 +1,7 @@
 'use strict';
 /* 🏅 the medal cabinet (23 Dec, user-set: pretty and fun to use; was achvPanel in profile.js): every achievement is a medal in a velvet tray, one tray per kind of life. An empty place shows how far you are.
    On top what waits to be claimed, then the three you nearly have. Tap a medal = the closer look: what for, what it pays, wear its title, or the way to go for it.
-   Second tab = life goals (dreamsPanel in profile.js). Rules: achClaim in server/index.js; look = the "👥 Phone windows" block at the end of style.css
+   Second tab = life goals (dreamsPanel in profile.js). Rules: achClaim in server/index.js; look = public/css/phone_windows.css
    (part of game.js: the server puts this file back at its `//#part medals.js` line, inside game.js's wrapper) */
 const MD_OF = { fish: 'fish legendfish shark chest fishdex epicfish goldenfish himma rods', farm: 'harvest plots durian cooked cravings', main: 'msEnds bus99', rich: 'worth garage toolup tooltop built', days: 'loginDays weekAll', egg: 'tomes secrets zsurvive wishwin mayorfound' };
 const MD_IN = Object.fromEntries(Object.entries(MD_OF).flatMap(([g, l]) => l.split(' ').map(s => [s, g])));

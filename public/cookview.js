@@ -2,7 +2,7 @@
 /* 🍳 the big kitchen: Mee behind the counter with the customers' orders pinned up, every dish as a card with its own picture (what your bag can cook now comes first),
    the closer look = ingredients + where they come from, the way through the kitchen, how many plates. Second tab = ingredients to buy, third = the slicing game.
    Rules: server/kitchen.js, server/chef.js. (part of game.js: the server puts this file back at its `//#part cookview.js` line)
-   Look = the "🍳 Big kitchen" block at the end of style.css */
+   Look = public/css/cookview.css */
 const CK_AT = { pan: [0, 0, 232, 168], pot: [236, 0, 232, 173], grill: [472, 0, 232, 215], chop: [0, 236, 232, 159], plate: [236, 236, 232, 144] };   // the tools on the chef's shift sheet (944 x 698)
 const ckTool = (n, s) => { const [x, y, w, h] = CK_AT[n], z = s / Math.max(w, h); return `<i class="ckT" style="width:${w * z}px;height:${h * z}px;background:url(${sftUrl('chef')}) ${-x * z}px ${-y * z}px/${944 * z}px ${698 * z}px"></i>`; };
 const CK_OP = { chop: ['chop', 'หั่นที่เขียง'], fry: ['pan', 'ผัดในกระทะ'], boil: ['pot', 'ต้มในหม้อ'], grill: ['grill', 'ย่างบนเตา'] };

@@ -3,7 +3,7 @@
    a chapter opens with its ticket and ends with the ticket punched. Letters are paper, townsfolk scenes play over the live town between two black bars.
    (part of game.js: the server puts this file back at its `//#part storyscene.js` line, inside game.js's wrapper)
    Who calls msShow: network.js (mscut, msplay, moment), FN.msAsk, love scenes (dialogbox.js), stranger.js, bus 99 (daily.js). Shapes + pictures: server/storyscene.js.
-   Season 3's questions and small games play on the same stage: storygames.js. Look = the "🎬 Story scenes" block at the end of style.css, test tools/storyscene.test.js */
+   Season 3's questions and small games play on the same stage: storygames.js. Look = public/css/storyscene.css, test tools/storyscene.test.js */
 let msQ = null, msCam = null;   // the scene on screen · a scene in town: where the view is and where it glides to
 // what moves in front of a picture, and where to look: _ = no one in it is speaking (_30-70 = slowly from one to the other, line by line), else who stands there (me = you), in % from the left (,% from the top when low). z = closer
 const SS_PIC = {

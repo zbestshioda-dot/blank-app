@@ -179,5 +179,5 @@ context.toast('ขายแล้ว ได้ 90 LC', '💰');
 assert.equal(notices.length, n0 + 1); assert.equal(gains.length, 1);
 console.log('ok   what you got goes to the lines on the left; in a window it stays next to what you tapped');
 // 👈👉 a finger's sideways swipe starts on a page (.phPage) and must reach the row of pages (.phPages): "contain" both ways on the page swallows it (bug 24 Dec)
-{ const css = require('fs').readFileSync(require('path').join(__dirname, '../public/style.css'), 'utf8').replace(/\/\*[^]*?\*\//g, ''), page = [...css.matchAll(/\.phPage\s*\{([^}]*)\}/g)].map(m => m[1]).join(';');
+{ const css = require('./client_src.js').css().replace(/\/\*[^]*?\*\//g, ''), page = [...css.matchAll(/\.phPage\s*\{([^}]*)\}/g)].map(m => m[1]).join(';');
   assert(/overscroll-behavior-y:contain/.test(page) && !/overscroll-behavior(-x)?\s*:/.test(page), 'the phone pages must let a sideways swipe through'); console.log('ok   the phone pages can be swiped with a finger'); }

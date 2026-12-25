@@ -1,7 +1,7 @@
 'use strict';
 /* 🎁 the year-end gift's select window (25 Dec, user ask: like the player select of an old arcade shooter): three steel bays, the shutters roll up, tap one = the lamp comes on, P1 stands over it and the
    character marches; the big button asks once more (only one can be had), then the other shutters fall and yours puts both arms up.
-   (part of game.js: the server puts this file back at its `//#part pickgift.js` line, inside game.js's wrapper) Rules = server/yeargift.js, pictures = tools/cut_pickgift.py, look = the "🎁 Player select" block at the end of style.css */
+   (part of game.js: the server puts this file back at its `//#part pickgift.js` line, inside game.js's wrapper) Rules = server/yeargift.js, pictures = tools/cut_pickgift.py, look = public/css/pickgift.css */
 const PG_V = 1, PG_ROW = ['mnew', 'ajdang', 'jhong'], PG_TX = { mnew: 'หนวดเข้ม สร้อยทองแน่น', ajdang: 'แว่นดำ กีตาร์คู่ใจ', jhong: 'ผมยาว แมสก์ฟ้า' };
 let PG = null;   // { id: letter, el, at: picked bay, ask, wait, done, key }
 const pgShut = () => { if (!PG) return; removeEventListener('keydown', PG.key, true); clearInterval(PG.iv); PG.el.remove(); PG = null; };

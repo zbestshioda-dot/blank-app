@@ -1,6 +1,6 @@
 """Bakery item icons: tools/sheets/bakery_icons.jpg (8 icons on magenta, 2 rows of 4) are added to the UI pixel icons
 (public/assets/icons.webp + icons.json) in new cells after the last used one; existing cells keep their place.
-Each icon is mapped to its item's emoji (data.js bk_*). Then bump ?v= of icons.json (game.js) and icons.webp (style.css).
+Each icon is mapped to its item's emoji (data.js bk_*). Then bump ?v= of icons.json (game.js) and icons.webp (public/css/).
 
     python3 tools/add_bakery_icons.py
 """

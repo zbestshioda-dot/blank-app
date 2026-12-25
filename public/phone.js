@@ -1,6 +1,6 @@
 'use strict';
 // 📱 the in-game phone (part of game.js; home screen redone + split from wallpaper.js 23 Dec): today's card, the apps in cards on two pages, four apps always at hand in the bottom bar.
-// Arranging: hold an app (or tap จัดแอป), then drag it, or tap two and they swap. Look = the "📱 Phone" block at the end of style.css, sizes from phoneGrid(); test tools/phone_ui.test.js
+// Arranging: hold an app (or tap จัดแอป), then drag it, or tap two and they swap. Look = public/css/phone.css, sizes from phoneGrid(); test tools/phone_ui.test.js
 // [name, what a tap does]; the pictures: PH_T below
 const PH_APPS = [
   ['โทรศัพท์', { fn: 'qtab', set: { tab: 'contacts' } }], ['จดหมาย', { fn: 'open', kind: 'mail' }], ['เดลิเวอรี', { fn: 'qtab', set: { tab: 'food' } }],

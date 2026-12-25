@@ -1,6 +1,6 @@
 'use strict';
 /* 📊 God mode's two number pages: วัดผล (four tabs, charts you tap) and รายการเติมเงิน (what needs you first, then every order), + 📝 asking the players: the question, their votes and what they typed.
-   Numbers = adminStats / payAdminView in server/index.js, rules of the questions = server/review.js. (part of game.js: the server puts this file back at its `//#part goddata.js` line; look = the "📊 God numbers" block at the end of style.css) */
+   Numbers = adminStats / payAdminView in server/index.js, rules of the questions = server/review.js. (part of game.js: the server puts this file back at its `//#part goddata.js` line; look = public/css/goddata.css) */
 let aStats = null;
 function asDay(d) { const t = new Date(d * 864e5); return `${t.getUTCDate()}/${t.getUTCMonth() + 1}`; }
 // 📊 one row of bars; a tap on a bar shows that day (or hour) in big above it. v: null = not known yet

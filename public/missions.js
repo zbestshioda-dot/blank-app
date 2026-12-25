@@ -99,7 +99,7 @@ function misChipTxt() {
     c.classList.add('hidden'); return;
   }
   const left = Math.max(0, Math.ceil((m.until - Date.now() - clockOff) / 1000)), tm = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
-  const cur = m.cur; let extra = '', tone = '', fill = -1;   // the plate: step picture · what to do · how it goes (word or little bar) · clock · steps done (user 25 Dec); look = "🪵 Mission plate" at the end of style.css
+  const cur = m.cur; let extra = '', tone = '', fill = -1;   // the plate: step picture · what to do · how it goes (word or little bar) · clock · steps done (user 25 Dec); look = public/css/missions.css
   if (cur?.k === 'collect') { const n = cur.items.filter(i => i[2]).length; extra = `${n}/${cur.items.length}`; fill = n / cur.items.length; }
   if (cur?.k === 'work') { fill = Math.min(1, ((misLive?.k === 'work' ? misLive.prog : cur.prog) || 0) / cur.sec); extra = Math.floor(fill * 100) + '%'; }
   if (cur?.k === 'escort' && misLive?.wait) { extra = 'รอด้วย!'; tone = 'hot'; }

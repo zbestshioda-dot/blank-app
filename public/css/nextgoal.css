@@ -1,0 +1,83 @@
+/* 🪧 three signs for newcomers (public/nextgoal.js): the goal bar in the place of the story line, and the signpost */
+html body.ngOn #hud #card#card #msLine#msLine#msLine,html body.ngOn #topRight#topRight #msLine#msLine#msLine,#ngLine.hidden{display:none!important}
+html body #hud #ngLine:not(.hidden){display:flex;align-items:stretch;box-sizing:border-box;width:100%;min-width:0;min-height:max(44px,calc(42px / var(--uiz,1)));margin:5px 0 0;overflow:hidden;pointer-events:auto;border:1px solid #1b120a;border-radius:8px;background:linear-gradient(#3a2616,#2a1a0e);box-shadow:inset 0 0 0 1px #a9793d,0 2px 5px rgba(20,10,4,.45);color:#FAF3E6;font:700 13px/1.22 Kodchasan,'Noto Sans Thai',sans-serif}
+html body #hud #ngLine button{display:flex!important;align-items:center;min-width:0;min-height:0;margin:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:inherit!important;font:inherit!important;text-align:left;text-shadow:none!important;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+html body #hud #ngLine .ngGo{flex:1;gap:6px;padding:4px 6px 5px 7px!important}
+html body #hud #ngLine .ngAsk{flex:none;justify-content:center;width:42px;padding:0!important;border-left:1px solid rgba(217,168,91,.4)!important}
+html body #hud #ngLine button:active{background:rgba(255,224,138,.16)!important}
+html body #hud #ngLine button:focus-visible{outline:2px solid #FFE08A;outline-offset:-3px}
+#ngLine .ngGo>:is(img,svg){flex:none;width:26px;height:26px}#ngLine .ngAsk svg{width:24px;height:24px}
+#ngLine .ngGo>span{flex:1;min-width:0}#ngLine b{display:flex;align-items:baseline;gap:5px}#ngLine b>span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#ngLine b>i{margin-left:auto;color:#FFE08A;font-style:normal}#ngLine b img{align-self:center;width:15px;height:15px;margin-left:-2px}
+html body #hud#hud #ngLine em{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin-top:1px;font-style:normal;font-weight:500;font-size:11px;line-height:1.25;color:#E3CDA4}
+#ngLine.ask b{color:#FFE08A}html body #hud #ngLine.win{background:linear-gradient(#35502a,#22361b);box-shadow:inset 0 0 0 1px #A9C46A,0 2px 5px rgba(20,10,4,.45)}
+#card.tight #ngLine em{display:none!important}
+/* 🎁 five lamps = a gift box: lit one by one, the bar turns to gift wrap when the box is there */
+html body #hud#hud #ngLine em.lm{display:flex;align-items:center;gap:5px;margin-top:2px}.ngL{display:flex;gap:4px;margin-right:1px;font-style:normal}#ngLine em.lm img{flex:none;width:15px;height:15px;margin:-2px -1px -1px 0}
+.ngL u{box-sizing:border-box;width:8px;height:8px;border:1.2px solid #A9793D;border-radius:50%;background:#1d1108;text-decoration:none}.ngL u.on{border-color:#FFE9A8;background:radial-gradient(circle at 40% 35%,#FFF6CF,#FFD34D 55%,#E09A25);box-shadow:0 0 5px 1px rgba(255,211,77,.7)}
+.ngL u.new{animation:ngLit .7s .35s ease-out both}@keyframes ngLit{0%{transform:scale(.6);border-color:#A9793D;background:#1d1108;box-shadow:none}45%{transform:scale(1.9);box-shadow:0 0 12px 5px rgba(255,236,160,.95)}}
+html body #hud #ngLine.ngGift{background:linear-gradient(#8E2B26,#5E1714);box-shadow:inset 0 0 0 1px #F0B53A,0 2px 5px rgba(20,10,4,.45)}html body #hud#hud #ngLine.ngGift em{color:#FFE3C2}#ngLine.ngGift .ngGo>img{width:30px;height:30px;margin:-2px 0;animation:ngJig 4s 1s ease-in-out infinite}
+@keyframes ngJig{0%,84%,to{transform:none}87%{transform:rotate(-11deg) scale(1.08)}90%{transform:rotate(9deg) scale(1.08)}93%{transform:rotate(-6deg)}96%{transform:rotate(3deg)}}
+@media (orientation:landscape) and (max-height:520px){html body.ngOn #hud #card#card #qline#qline{display:none!important}}   /* low screens: one goal line, or ✉️ lands on the walk stick (quests: 📱) */
+@media (orientation:portrait) and (min-width:440px) and (max-width:720px){html body #hud #ngLine#ngLine{max-width:calc((100vw - var(--miniW,180px) - 46px) / var(--uiz,1))}}   /* never under the round map */
+body.hvOff-quests #ngLine#ngLine,body.coachOn #ngLine#ngLine{display:none!important}
+html body #hud #ngLine.ping{animation:ngPing .6s ease-out 2}@keyframes ngPing{40%{box-shadow:inset 0 0 0 2px #FFE08A,0 0 12px 2px rgba(255,214,102,.75)}}
+
+#ngPost{position:fixed;left:50%;top:60%;z-index:47;width:max-content;transform:translate(-50%,-50%);pointer-events:none;color:#FFF3D6;font-family:Kodchasan,'Noto Sans Thai',sans-serif}
+.ngIn{position:relative;width:var(--ngw,362px);zoom:var(--ngz,1)}   /* (the zoom sits inside, so older phones place the whole thing right) */
+.ngIn::before{content:'';position:absolute;left:calc(50% - 9px);width:18px;top:20px;bottom:-7px;border-radius:3px 3px 4px 4px;background:linear-gradient(90deg,#3d2412,#7d5230 38%,#6a4224 70%,#371f0f);box-shadow:0 0 0 1.5px #24130a;transform-origin:50% 100%;animation:ngPole .22s ease-out both}
+.ngHd{position:relative;display:grid;place-items:center;height:36px;margin-bottom:5px}
+.ngHd b{grid-area:1/1;display:flex;align-items:center;justify-content:center;gap:2px}
+.ngHd .q{height:36px;min-width:186px;box-sizing:border-box;padding:0 20px 1px;border:0 solid transparent;border-width:0 22px;border-image:url(assets/ui/k_nameplate.webp?v=1) 0 74 fill/0 22px stretch;color:#FFF6E0;font-size:15.5px;font-weight:700;text-shadow:0 1px 0 #2a1608;filter:drop-shadow(0 2px 2px rgba(20,10,4,.45))}
+.ngHd .w{z-index:1;width:232px;height:64px;margin:-12px 0 -16px;padding-bottom:16px;box-sizing:border-box;background:url(assets/ui/k_ribbon.png?v=1) center/100% 100%;image-rendering:pixelated;color:#4a2a12;font-size:16px;font-weight:700;white-space:pre;filter:drop-shadow(0 3px 2px rgba(20,10,4,.4));animation:ngWon 1.9s ease-out both}.ngHd .w img{width:19px;height:19px;margin-left:3px;image-rendering:auto}
+.ngHd.won .q{animation:ngAsk .3s 1.65s ease-out both}
+html body #ngPost#ngPost button{pointer-events:auto;margin:0;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:inherit!important;font:inherit!important;text-shadow:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+html body #ngPost#ngPost .ngX{position:absolute;right:14px;top:-5px;display:grid;place-items:center;width:46px;height:46px;padding:0!important;filter:drop-shadow(0 2px 2px rgba(20,10,4,.45))}.ngX img{width:31px;height:31px}
+html body #ngPost#ngPost .ngW{position:relative;display:flex;align-items:center;gap:9px;width:calc(100% - 36px);height:var(--ngh,60px);min-height:0;box-sizing:border-box;margin-bottom:4px;text-align:left;filter:drop-shadow(0 3px 2px rgba(20,10,4,.5));transform-origin:50% 50%;animation:ngIn .34s var(--d,0s) cubic-bezier(.2,1.3,.4,1) both}
+html body #ngPost#ngPost .ngW.l{padding:0 12px 0 30px!important}html body #ngPost#ngPost .ngW.r{margin-left:36px;padding:0 32px 0 12px!important}
+.ngW>svg{position:absolute;inset:0;z-index:-1}.ngW.l>svg{transform:scaleX(-1)}
+.ngW>i{position:relative;flex:none;display:grid;place-items:center;width:44px;height:44px;background:url(assets/ui/k_slot.webp?v=1) center/100% 100%;font-size:25px;font-style:normal;line-height:1;--pxs:34px}.ngW>i img{max-width:33px;max-height:33px}
+html body #ngPost .ngW kbd{position:absolute;left:-6px;top:-6px;display:grid;place-items:center;box-sizing:border-box;width:18px;height:18px;min-width:0;margin:0;padding:0;border:0;border-radius:5px;background:#FFF3D6;box-shadow:0 0 0 1.5px #2a1608;color:#3a220c;font:700 12px/1 Kodchasan,sans-serif}
+.ngW>span{flex:1;min-width:0}.ngW>span>b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;color:#FFF6E0;font-size:16px;font-weight:700;line-height:1.2;text-shadow:0 1px 0 #2a1608,0 0 3px #2a1608}
+.ngW small{display:flex;align-items:center;gap:6px;margin-top:2px;color:#F4DFB6;font-size:12px;font-weight:500;line-height:1.2;white-space:nowrap}
+.ngW small em{padding:1px 7px 2px;border-radius:9px;background:#2F7D4F;color:#fff;font-size:11px;font-style:normal;font-weight:700}.ngW small em.m{background:#F0B53A;color:#3a220c}.ngW small em.n{background:#B8386E}.ngW small em.c{background:#FFF3D6;color:#3a220c}
+.ngW>strong{flex:none;display:flex;align-items:center;gap:3px;color:#FFE9A8;font-size:15px;font-weight:700;text-shadow:0 1px 0 #2a1608,0 0 3px #2a1608}.ngW>strong img{width:21px;height:21px}
+@media (hover:hover){html body #ngPost#ngPost .ngW:hover>svg{filter:brightness(1.14)}}
+html body #ngPost#ngPost .ngW:active>svg{filter:brightness(1.25)}html body #ngPost#ngPost button:focus-visible{outline:3px solid #FFE08A;outline-offset:-1px}
+#ngPost.slim .ngIn{width:344px}#ngPost.slim .ngIn::before{width:16px;top:14px;bottom:-5px}#ngPost.slim .ngHd{height:28px;margin-bottom:2px}
+#ngPost.slim .ngHd .q{height:28px;font-size:14px}#ngPost.slim .ngHd .w{width:190px;height:52px;margin:-12px 0;padding-bottom:13px;font-size:14px}
+html body #ngPost#ngPost.slim .ngX{right:10px;top:-10px}html body #ngPost#ngPost.slim .ngW{width:calc(100% - 28px);margin-bottom:2px}html body #ngPost#ngPost.slim .ngW.r{margin-left:28px}
+#ngPost.slim .ngW>i{width:34px;height:34px;font-size:20px;--pxs:27px}#ngPost.slim .ngW>i img{max-width:26px;max-height:26px}#ngPost.slim .ngW>span>b{font-size:14px;-webkit-line-clamp:1}#ngPost.slim .ngW small{margin-top:0;font-size:11px}#ngPost.slim .ngW small em{padding:0 6px 1px;font-size:10.5px}
+/* a small phone: no question above the planks, ✕ in the free strip beside the first one; the small round buttons step aside while they are up */
+#ngPost.bare .ngHd{height:0;margin:0}#ngPost.bare .ngHd b{display:none}#ngPost.slim.bare .ngIn::before{top:8px}
+html body #ngPost#ngPost.slim.bare .ngX{right:-4px;top:0;z-index:2;width:36px;height:var(--ngh,40px)}html body #ngPost#ngPost.slim.bare .xl .ngX{right:auto;left:-4px}#ngPost.bare .ngX img{width:25px;height:25px}
+html body #ngPost#ngPost.slim.bare.ngGift .ngX{right:-9px;left:auto;top:-10px;width:40px;height:40px}
+html body.ngTight :is(#emoBtn,#restBtn,#rideBtn,#moreBtn,#eyeBtn){visibility:hidden!important}
+html body #ngPost#ngPost.picked .ngW:not(.on),#ngPost.picked .ngHd{opacity:0;transition:opacity .12s}html body #ngPost#ngPost.picked .ngW.on{animation:ngYes .26s ease-out both}
+#ngPost.away{transform:translate(calc(-50% + var(--fx,0px)),calc(-50% + var(--fy,0px))) scale(.12);opacity:0;transition:transform .3s cubic-bezier(.5,0,.8,.4),opacity .3s ease-in}
+@keyframes ngPole{from{transform:scaleY(0)}}@keyframes ngIn{from{transform:rotate(-7deg) scaleX(.3);opacity:0}}@keyframes ngYes{40%{transform:scale(1.05);filter:brightness(1.35)}to{transform:scale(1.02);filter:brightness(1.2)}}
+@keyframes ngWon{0%{transform:scale(.4);opacity:0}14%{transform:scale(1.08);opacity:1}20%,84%{transform:none;opacity:1}to{transform:translateY(-6px);opacity:0}}@keyframes ngAsk{from{opacity:0}}
+/* 🎁 the box: it lands, the lid flies off to the left, three gifts come out of it */
+#ngPost.ngGift .ngIn{width:344px}#ngPost.ngGift .ngIn::before{display:none}#ngPost.ngGift .ngHd{animation:ngAsk .25s 1.05s ease-out both}
+.ngGs{position:relative;z-index:1;display:flex;justify-content:center;gap:5px}
+html body #ngPost#ngPost .ngT{position:relative;display:flex;flex-direction:column;align-items:center;width:111px;height:126px;min-width:0;min-height:0;box-sizing:border-box;padding:9px 10px 0!important;text-align:center;color:#3a220c!important;filter:drop-shadow(0 3px 2px rgba(20,10,4,.5));animation:ngOut .46s var(--d) cubic-bezier(.2,.9,.35,1) both}
+.ngT:nth-child(1){--x:113px;--r:-26deg;--d:.7s}.ngT:nth-child(2){--x:0px;--r:8deg;--d:.78s}.ngT:nth-child(3){--x:-113px;--r:26deg;--d:.86s}
+.ngT::before{content:'';position:absolute;inset:0;z-index:-1;border:17px solid transparent;border-image:url(assets/ui/k_ifr.webp?v=1) 21 fill/17px stretch}
+.ngT>i{display:grid;place-items:center;flex:none;width:76px;height:57px;font-style:normal}.ngT>i img{max-width:50px;max-height:50px}
+.ngT b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:14px;font-weight:700;line-height:1.15}.ngT b.s.s{font-size:12.5px;line-height:1.25}.ngT small{margin-top:1px;color:#7a4a20;font-size:11.5px;font-weight:600;line-height:1.2}
+html body #ngPost .ngT kbd{position:absolute;left:3px;top:3px;display:grid;place-items:center;box-sizing:border-box;width:18px;height:18px;min-width:0;margin:0;padding:0;border:0;border-radius:5px;background:#3a220c;box-shadow:none;color:#FFF3D6;font:700 12px/1 Kodchasan,sans-serif}
+@media (hover:hover){html body #ngPost#ngPost .ngT:hover::before{filter:brightness(1.06)}html body #ngPost#ngPost .ngT:hover>i{transform:translateY(-3px);transition:transform .12s}}html body #ngPost#ngPost .ngT:active::before{filter:brightness(.92)}
+.ngBx{position:relative;width:82px;height:82px;margin:-18px auto 0;animation:ngLand .62s ease-out both}
+.ngBx img{position:absolute;inset:0;width:100%;height:100%}.ngBx .bd{clip-path:polygon(0 44%,4% 44%,21% 49%,50% 61%,79% 49%,96% 44%,100% 44%,100% 100%,0 100%)}
+.ngBx .ld{clip-path:polygon(0 0,100% 0,100% 44%,96% 44%,79% 49%,50% 61%,21% 49%,4% 44%,0 44%);transform-origin:50% 32%;transform:translate(-74px,34px) rotate(-16deg);animation:ngLid .55s .62s both}
+.ngBx i{position:absolute;inset:0;clip-path:polygon(8% 45%,50% 29%,92% 45%,50% 61%);background:radial-gradient(circle at 50% 46%,#FFF6C8,#F3B94A 48%,#6b3a16)}
+.ngBx::before{content:'';position:absolute;left:50%;bottom:52%;width:300px;height:150px;margin-left:-150px;background:radial-gradient(ellipse at 50% 100%,rgba(255,232,150,.85),rgba(255,224,138,.25) 45%,rgba(255,224,138,0) 70%);transform-origin:50% 100%;opacity:.35;animation:ngGlow 1s .62s ease-out both}
+@keyframes ngLand{0%{transform:translateY(-46px) scale(.7);opacity:0}28%{transform:translateY(0) scale(1.1,.88);opacity:1}40%{transform:none}56%{transform:rotate(-6deg)}70%{transform:rotate(6deg)}84%{transform:rotate(-4deg)}to{transform:none}}
+@keyframes ngLid{0%{transform:none}45%{transform:translate(-46px,-44px) rotate(-58deg)}to{transform:translate(-74px,34px) rotate(-16deg)}}
+@keyframes ngOut{0%{transform:translate(var(--x),104px) scale(.15) rotate(var(--r));opacity:0}25%{opacity:1}70%{transform:translate(0,-9px) scale(1.05) rotate(calc(var(--r)*-.12))}to{transform:none}}
+@keyframes ngGlow{0%{transform:scale(.3,.1);opacity:0}35%{transform:scale(1.15);opacity:1}to{transform:none;opacity:.35}}
+html body #ngPost#ngPost.slim .ngT{height:106px;padding-top:8px!important}#ngPost.slim .ngT>i{height:42px}#ngPost.slim .ngT>i img{max-height:38px}#ngPost.slim .ngT canvas{zoom:.7}#ngPost.slim .ngT b{font-size:13px}#ngPost.slim .ngT small{font-size:11px}
+#ngPost.slim .ngBx{position:absolute;left:18px;top:-9px;width:44px;height:44px;margin:0}#ngPost.slim .ngBx :is(.bd,.ld){clip-path:none;transform:none;animation:none}#ngPost.slim .ngBx::before,#ngPost.slim .ngBx i{display:none}
+html body #ngPost#ngPost.picked .ngT:not(.on),#ngPost.ngGift.picked .ngBx{opacity:0;transition:opacity .15s}html body #ngPost#ngPost.picked .ngT.on{animation:ngTook .42s ease-in both}@keyframes ngTook{35%{transform:scale(1.12);filter:brightness(1.12)}to{transform:translateY(-54px) scale(.75);opacity:0}}
+@media (prefers-reduced-motion:reduce){.ngL u.new,#ngLine.ngGift .ngGo>img,#ngPost.ngGift .ngHd,.ngBx,.ngBx .ld,.ngBx::before,html body #ngPost#ngPost .ngT{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.ngIn::before,html body #ngPost#ngPost .ngW,.ngHd.won .q,html body #hud #ngLine.ping{animation:none!important}.ngHd .w{animation:ngWonStill 1.9s both!important}#ngPost.away{transform:translate(-50%,-50%)}@keyframes ngWonStill{0%,90%{opacity:1}to{opacity:0}}}
+

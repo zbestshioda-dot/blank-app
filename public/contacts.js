@@ -1,5 +1,5 @@
 /* 📇 the phone's contact list: my number on a card, friends with their own faces (starred → online → offline), one tap to call or to go to them, a tap on the row = number, star, visit, delete.
-   Rules + who may see whom: server/contacts.js; look = the "Contacts" block at the end of style.css */
+   Rules + who may see whom: server/contacts.js; look = public/css/contacts.css */
 let CTC_FACE = null, CTC_ASK = 0, CTC_KEY = '';   // phone → { g, lk, of }: asked when the list is opened, again when it changed or a minute later
 const CTC_CV = new Map();                         // painted faces, kept while the list is drawn again (every few seconds)
 const CTC_BG = ['#cfe7f3', '#d3eac6', '#fcdcbf', '#e0d5f2', '#fae7a9', '#f8d3d9'];

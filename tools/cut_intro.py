@@ -1,8 +1,8 @@
 """The 7 pictures of the opening (user, 22 Dec 2026): tools/sheets/intro/1..7.jpg (2048 px)
     python3 tools/cut_intro.py     -> public/assets/intro/s1..s7.webp (the scenes, public/newscene.js)
-                                      public/assets/intro/mirror.webp (picture 4's mirror alone: the character maker, style.css)
+                                      public/assets/intro/mirror.webp (picture 4's mirror alone: the character maker, public/css/)
                                       and prints the 7 tiny copies (NS_TINY in public/newscene.js: seen, blurred, until the picture is there)
-Then bump NS_V in public/newscene.js and the ?v= of assets/intro/ in public/style.css.
+Then bump NS_V in public/newscene.js and the ?v= of assets/intro/ in public/css/.
 """
 import base64, io, os
 import numpy as np

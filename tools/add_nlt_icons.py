@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """HUD icons (tools/art_src/nlt_kit/icons.png, 4x4 ChatGPT sheet, 14 Dec) -> public/assets/nlt/ic_<name>.webp
 Each icon gets a thick dark outline behind it and a soft glow in the colour opposite its own (user ask).
-python3 -I tools/add_nlt_icons.py   (then bump ?v= of ic_ in style.css)"""
+python3 -I tools/add_nlt_icons.py   (then bump ?v= of ic_ in public/css/)"""
 import os, colorsys
 from PIL import Image, ImageFilter, ImageDraw, ImageChops
 S = os.path.join(os.path.dirname(__file__), 'art_src', 'nlt_kit', 'icons.png')

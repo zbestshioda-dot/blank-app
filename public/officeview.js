@@ -1,6 +1,6 @@
 'use strict';
 /* 💼 the office counter: คุณแพรว at the desk, your title on the ladder, three envelopes to choose from (near / urgent / far) or the one in your hand with its clock and the stars picked up on the way, today's four (= one work day), the shift, the typing game.
-   Rules: docPickup / officeTick in server/index.js + server/docrun.js. (part of game.js: `//#part officeview.js`) Look = the "💼 Office" block at the end of style.css */
+   Rules: docPickup / officeTick in server/index.js + server/docrun.js. (part of game.js: `//#part officeview.js`) Look = public/css/officeview.css */
 const OFV_K = { near: ['ใกล้ๆ', 'เดินแป๊บเดียวถึง'], rush: ['ด่วนมาก', 'ถึงทันเวลาได้เพิ่ม 25%'], far: ['ไกลหน่อย', 'ค่าส่งก้อนโต'] };
 const ofLeft = t => { const s = Math.ceil((t - Date.now() - clockOff) / 1000); return s > 0 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : tr('เลยเวลา'); };
 setInterval(() => document.querySelectorAll('.docT').forEach(e => { const v = ofLeft(+e.dataset.t); if (e.textContent !== v) e.textContent = v; e.classList.toggle('late', +e.dataset.t < Date.now() + clockOff + 10000); }), 500);

@@ -4,7 +4,7 @@ description: Game UI / UX rules for เมืองชีวิตนี้ป�
 ---
 # game-ui-ux: how Lifetown's screens should look and feel
 
-## 1. Where things live (farm HUD, `<body class="farm">`, code in `public/farmhud.js`, CSS block "Farm HUD" in `public/style.css`)
+## 1. Where things live (farm HUD, `<body class="farm">`, code in `public/farmhud.js`, CSS `public/css/hud_farm.css`)
 | Corner | What | Rule |
 |---|---|---|
 | top-left | portrait + name + 4 bars with % (energy, fullness, health, EXP) beside it, no background | bars never move elsewhere (user-set 13 Dec) |

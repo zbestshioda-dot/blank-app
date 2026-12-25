@@ -5,7 +5,7 @@ Run once AFTER the cutters (a second run would double the middles again; pass na
 import numpy as np
 from PIL import Image
 D = 'public/assets/hudw/'
-# name: (top, right, bottom, left) slices as used in style.css; 0 = that axis is not tiled
+# name: (top, right, bottom, left) slices as used in public/css/; 0 = that axis is not tiled
 PIECES = {'p_tab': (40, 50, 40, 50), 'p_tab_on': (40, 50, 40, 50), 'p_tab_dk': (40, 50, 40, 50),
           'p_sub_w': (40, 45, 40, 45), 'p_sub_g': (40, 45, 40, 45), 'p_green': (45, 60, 45, 60),
           'p_sq': (50, 50, 50, 50), 'p_sq_red': (32, 32, 32, 32), 'p_pill': (50, 55, 50, 55), 'p_show': (70, 90, 70, 90),

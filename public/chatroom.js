@@ -1,6 +1,6 @@
 'use strict';
 /* 💬 the chat in the phone (23 Dec, user ask "แชทด้วย"): the inbox with the last line of every room and who wrote it, and a real chat room: the talkers' own faces, yours on the right, ready words to tap.
-   The small chat box on the map (chatbox.js) shows the same lines. Lines live in chatLog; they carry a name only, so a face shows while that player is in town. Look = the "👥 Phone windows" block at the end of style.css
+   The small chat box on the map (chatbox.js) shows the same lines. Lines live in chatLog; they carry a name only, so a face shows while that player is in town. Look = public/css/phone_windows.css
    (part of game.js: the server puts this file back at its `//#part chatroom.js` line, inside game.js's wrapper) */
 const CR_ROOM = { world: ['แชทโลก', 'ทุกคนในเมืองอ่านได้', 'พิมพ์ถึงทุกคน'], near: ['คนใกล้ๆ', 'ลอยเป็นคำพูดบนหัว เห็นเฉพาะคนรอบตัว', 'พิมพ์ถึงคนรอบตัว'], gang: ['แก๊ง', 'อ่านได้เฉพาะคนในแก๊ง', 'พิมพ์ถึงคนในแก๊ง'], sys: ['ข่าวเมือง', 'เรื่องที่เกิดขึ้นในเมือง', ''] };
 const CR_SAY = { world: ['สวัสดีครับ', 'สวัสดีค่ะ', 'ใครว่างบ้าง', 'ไปตกปลากันไหม', 'ขอบคุณนะ'], near: ['สวัสดี', 'ชุดสวยจัง', 'ไปด้วยกันไหม', 'ขอเบอร์ได้ไหม', 'บ๊ายบาย'], gang: ['ใครอยู่บ้าง', 'ไปทำภารกิจแก๊งกัน', 'รอแป๊บนะ', 'สู้ๆ'] };

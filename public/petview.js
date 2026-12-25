@@ -1,6 +1,6 @@
 'use strict';
 /* 🐾 the pets window (24 Dec, user ask: pretty and fun to use): you and the pet that follows you in a garden, three ways to look after it, then the album of every pet you own; tap one = closer look.
-   (part of game.js: the server puts this file back at its `//#part petview.js` line, inside game.js's wrapper) Look = the "🗂️ Sixteen windows" block at the end of style.css */
+   (part of game.js: the server puts this file back at its `//#part petview.js` line, inside game.js's wrapper) Look = public/css/sixteen_windows.css */
 const ptName = id => me.pnames?.[id] || G.pets[id].name;
 const ptBond = id => { const b = me.petBond?.[id] || { xp: 0, d: {} }, lv = Math.min(10, Math.floor((b.xp || 0) / 100) + 1); return { lv, pc: lv >= 10 ? 100 : (b.xp || 0) % 100, d: b.d || {} }; };
 const ptPic = (id, w = 84) => `<canvas class="pr${G.pets[id].rar}" data-pet="${id}" width="${w}" height="${w}"></canvas>`;

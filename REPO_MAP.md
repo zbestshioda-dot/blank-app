@@ -26,7 +26,7 @@
 | กฎ | `server/<ระบบ>.js` | คำนวณล้วนๆ ไม่ส่งข้อความ ไม่บันทึก แต่ละตัวมี `.test.js` คู่กัน |
 | ตัวเชื่อม | `server/index.js` | รับคำสั่ง ตรวจ เรียกกฎ แจ้งเตือน บันทึก (ใหญ่มาก ห้ามอ่านทั้งไฟล์) |
 | หน้าเกม | `public/<ส่วน>.js` | วาดและส่งคำสั่ง ห้ามตัดสินเงินหรือของรางวัลเอง |
-| หน้าตา | `public/style.css` | บล็อกท้ายไฟล์แยกตามหน้าต่าง |
+| หน้าตา | `public/css/*.css` | หนึ่งไฟล์ต่อหนึ่งหน้าต่าง รายชื่อและลำดับอยู่ใน `public/style.css` (ข้อ 6) |
 | รูป | `public/assets/` | ตัดจากต้นฉบับใน `tools/sheets/` ด้วยสคริปต์ `tools/cut_*.py`, `add_*.py` |
 
 **ต้องรู้ก่อนแก้**
@@ -180,7 +180,7 @@
 
 1. `git pull` แล้วอ่านบรรทัดสุดท้ายของ `.fluctlight/handoffs.jsonl` (สมุดส่งต่องาน) กับ `docs/CURRENT_STATUS.md`
 2. แต่ละโปรแกรมใช้ branch ของตัวเอง **ห้าม push `main` จนกว่าเจ้าของจะสั่ง** เพราะ `main` ขึ้นเว็บจริงเองทันที
-3. ก่อนแก้ `server/index.js`, `server/data.js`, `public/style.css`, `public/news.js` ให้ดึงล่าสุดก่อน เพราะชนกันบ่อยที่สุด
+3. ก่อนแก้ `server/index.js`, `server/data.js`, `public/news.js`, `public/css/` ให้ดึงล่าสุดก่อน เพราะชนกันบ่อยที่สุด
 4. ตรวจก่อนส่ง: `npm test` · แตะเงินจริงเพิ่ม `npm run test:pay` · ข้อความใหม่ `node tools/lang_missing.js`
 5. เพิ่มไฟล์ใหม่ ให้ใส่ในตารางข้อ 3 ด้วย
 6. **ทุกครั้งที่ทำงานเสร็จ ต้องเขียนอัปเดต** ด้วยคำสั่งเดียว แล้ว commit ไปพร้อมงาน:
@@ -190,3 +190,50 @@
 **ห้ามเด็ดขาด:** ลบหรือรีเซ็ตข้อมูลผู้เล่น · ใส่รหัส ชื่อ หรือข้อมูลผู้เล่นใน repo (repo นี้เปิดสาธารณะ) · แก้ข้อมูลบนเว็บจริง
 
 กติกาของแต่ละโปรแกรม: `CLAUDE.md` (Claude และกติกากลาง) · `AGENTS.md` (Codex และตัวอื่น) · `GEMINI.md` (Gemini)
+
+## 6. หน้าตา (CSS)
+
+`public/style.css` เป็นแค่รายชื่อ เซิร์ฟเวอร์ต่อไฟล์ใน `public/css/` ตามลำดับแล้วส่งให้ผู้เล่นเป็นไฟล์เดียว (ตอน deploy ทำใน `join_parts.js`)
+
+- **ลำดับสำคัญ** ไฟล์หลังทับไฟล์ก่อน กฎใหม่ของหน้าต่างไหนใส่ในไฟล์ของหน้าต่างนั้น ห้ามใส่ใน `style.css`
+- ไฟล์ใหม่ = สร้างใน `public/css/` แล้วเพิ่มหนึ่งบรรทัด `/*#part css/ชื่อ.css*/` ท้าย `style.css` และใส่ชื่อที่นี่
+- ใน `url()` เขียนเส้นทางเหมือนอยู่ใน `public/` เช่น `url(assets/…)`
+- ชื่อเดียวกับไฟล์ `.js` ของมัน: `gacha.css` `newscene.css` `loginform.css` `nextgoal.css` `shopview.css` `paper.css` `lbook.css` `contacts.css` `phone.css` `gangbase.css` `tour.css` `breedview.css` `founder.css` `shift.css` `bboard.css` `possess.css` `godview.css` `cave.css` `memlock.css` `passview.css` `libraryview.css` `projview.css` `craftview.css` `cookview.css` `decoview.css` `goddata.css` `hospitalview.css` `policegames.css` `typegame.css` `officeview.css` `schoolview.css` `icu.css` `staffview.css` `gymgame.css` `albumview.css` `storegames.css` `pickgift.css` `gamepick.css`
+
+ไฟล์ตั้งแต่ `base.css` ถึง `popups.css` คือชั้นเก่าไล่ตามเวลา เรื่องเดียวกันอาจอยู่หลายชั้น ชั้นหลังชนะ
+
+| ไฟล์ | มีอะไร |
+|---|---|
+| `base.css` | theme, buttons, the first HUD, sheets, dialogs, map, status card v1–v2 |
+| `base_login.css` | login v2–v4 of the early days, promo video |
+| `base_windows.css` | pets, small sheets, auction, profile frames, phone, bag, notices, zombie night, newcomer |
+| `toybox.css` | toy-box look: cream, ink outline, shop grids, portraits; the opening bus |
+| `hud_v3.css` | HUD v3, talk box, menus v3, town pass, settings, shop grids, story bar |
+| `royal.css` | royal navy + gold HUD, sideways phones |
+| `login_garden.css` | garden login, loading screen |
+| `hud_wood.css` | wood HUD of 11–12 Dec |
+| `hud_farm.css` | farm HUD (body.farm): hotbar, dock, clock, arcs |
+| `warm.css` | warm theme: notched frames, stats, chat |
+| `bag.css` | item details, bag categories |
+| `hud_nlt.css` | NLT kit pictures: ribbons, gold frames, icons, market bag, map v3, home memories |
+| `screens.css` | responsive core (uifit.js), phone book, wood finish, catch cards |
+| `palette.css` | espresso + parchment colours, UI kit 2, work games sheet |
+| `onboard.css` | starter coach, onboarding, HUD by step |
+| `popups.css` | login frame, pop-ups and their shapes, gains on the left, end of a job, fish club, own-work games |
+| `topup.css` | diamond shop, which effect shows where (fxplace.js) |
+| `hudpins.css` | HUD pins, what is in your hand (toolbtn.js) |
+| `folks.css` | townsfolk, their stories, the main story (route99.js), favours (journal.js), presents |
+| `profcard.css` | name of the place you walk into (placesign.js), player page |
+| `phone_windows.css` | people.js + quests, medals, election, friends, chat, market, stalls, calendar, couple, lifebook |
+| `storyscene.css` | story scenes, season 3 games (storygames.js), inside bus 99 |
+| `bars.css` | bars that stay on for a while (popstage.js POP_BARS) |
+| `sixteen_windows.css` | mail, gang, pets, bag + wardrobe, jobs, ranks, lottery, bank, auction, homes, settings |
+| `season_family.css` | season on the clock, family, words under the login box |
+| `intro.css` | login bonus |
+| `small_windows.css` | invitation, fish tank, rider app, garage, trips on the map, three shortcuts |
+| `transitview.css` | rides, admin names in the chat, map cards |
+| `profpaper.css` | player page in the paper of the other windows |
+| `navmaps.css` | way signs |
+| `policeview.css` | police station (hospital, office, job desk borrow its hero and cards) |
+| `missions.css` | talks with a mood (misplay.js), the mission plate |
+| `classroom.css` | the class desk, company cards (moneyview.js) |

@@ -1,4 +1,4 @@
-// 📌 HUD buttons as brass pins (part of game.js, see server/static.js): look = the "HUD pins" block in style.css, pictures by tools/bake_hudpins.py
+// 📌 HUD buttons as brass pins (part of game.js, see server/static.js): look = public/css/hudpins.css, pictures by tools/bake_hudpins.py
 // a tap: a light tick in the hand (Android) and the icon hops when the finger lifts
 {
   const PINS = '#thumbs button,#mailFab,#eyeBtn', still = matchMedia('(prefers-reduced-motion:reduce)');

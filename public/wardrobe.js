@@ -1,6 +1,6 @@
 'use strict';
 /* 🎒👗 the bag and the wardrobe, two tabs of one window (24 Dec, user ask: pretty and fun to use). Bag = the things lie in an open bag, tap one = what it is and what you can do with it. Wardrobe = you in the mirror, moving as the town sees you, the clothes on the shelves below.
-   (part of game.js: the server puts this file back at its `//#part wardrobe.js` line, inside game.js's wrapper) Look = the "🗂️ Sixteen windows" block at the end of style.css */
+   (part of game.js: the server puts this file back at its `//#part wardrobe.js` line, inside game.js's wrapper) Look = public/css/sixteen_windows.css */
 const fkSw = (t, s, on, m) => `<button class="fkSw" role="switch" aria-checked="${!!on}" data-m="${svJ(m)}"><span><b>${t}</b>${s ? `<small>${s}</small>` : ''}</span><u></u></button>`;   // a line with a switch
 const BG_CAT = [['all', 'ทั้งหมด'], ['food', 'ของกิน'], ['raw', 'วัตถุดิบ'], ['fish', 'ปลา'], ['med', 'ยา'], ['use', 'ของใช้']];
 const bgCat = id => { const it = G.items[id]; return it.pharmacy ? 'med' : it.kind === 'crop' ? 'raw' : it.kind === 'fish' ? 'fish' : it.eat && !it.egg ? 'food' : 'use'; };

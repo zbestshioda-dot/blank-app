@@ -2,7 +2,7 @@
 /* 👮 the two drills of the police station.
    🔍 jgSpot: two camera pictures of the same street; between them one passer-by has put on a mask, picked up a bag, changed clothes, turned away… tap them (either picture), 8 pictures, a mugshot each.
    🎯 jgShoot: the practice street: cardboard crooks (mask) and townsfolk pop up in doorways, on the balcony and on rails; six rounds in the gun, then load again; the head and the middle of a target count double.
-   Score, pay and time check stay on the server (JOBGAMES, jobGame). (part of game.js: `//#part policegames.js`) Look = the "🔍 Police drills" block at the end of style.css */
+   Score, pay and time check stay on the server (JOBGAMES, jobGame). (part of game.js: `//#part policegames.js`) Look = public/css/policegames.css */
 const SPO_BG = [['beggar_bg', 150, 118], ['templeboy_bg', 40, 88], ['rancher_bg', 130, 100], ['undertaker_bg', 180, 78]];   // picture, top of the cut (of 900), first row of feet (240 high)
 const SPO_WHY = { mask: 'ใส่หน้ากากมา', bag: 'มีถุงของกลาง', who: 'เปลี่ยนเป็นคนอื่น', back: 'หันหลังหนี', shirt: 'เปลี่ยนเสื้อหนี', hair: 'ย้อมผมหนี', hs: 'เปลี่ยนทรงผม' };
 const SPO_N = [6, 7, 8, 8, 9, 10, 10, 10], SPO_HAIR = { black: 'ginger', brown: 'silver', ginger: 'black', silver: 'black' }, SPO_HS = { f: ['f_bob', 'pony', 'f_bun', 'wavy', 'odango'], m: ['m_spiky', 'swept', 'm_wild', 'topknot', 'afro'] };

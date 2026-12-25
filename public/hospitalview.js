@@ -1,7 +1,7 @@
 'use strict';
 /* 🏥 the hospital's counter: หมอแพร by day, พยาบาลแก้ว on the night shift (it never closes); your chart (health, what you caught and the medicine that fits), the ways to get well, the medicine cabinet;
    for doctors: the badge (patients cured), the ICU call, who lies in the six beds, the shift. A medicine's closer look = SV_SHOP.hospital in shopview.js. Rules: hospital.* / bed.* / icu.* in server/index.js.
-   (part of game.js: the server puts this file back at its `//#part hospitalview.js` line) Look = the "🏥 Hospital" block at the end of style.css */
+   (part of game.js: the server puts this file back at its `//#part hospitalview.js` line) Look = public/css/hospitalview.css */
 const HO_RANK = [[0, 'แพทย์ฝึกหัด'], [5, 'หมอเวร'], [50, 'หมอมือทอง'], [200, 'แพทย์ผู้เชี่ยวชาญ'], [500, 'ตำนานโรงพยาบาล']];
 const hoMeds = () => Object.keys(G.items).filter(id => G.items[id].pharmacy);
 function hoWhen(b) {   // a bed on the ward board: [style, what it says]

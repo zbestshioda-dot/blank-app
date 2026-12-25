@@ -2,7 +2,7 @@
 """📌 HUD buttons as enamel pins: draws the brass rims and cuts the icons → public/assets/ui/pin*.webp, pi_*.webp
 
 pin.webp / pinbig.webp = 2 frames side by side: up (thick lower lip) | pressed (sunk, no lip).
-The middle is see-through: only light, rays and shade are painted there, the enamel colour under it is CSS (--e1 / --e2, "HUD pins" block in style.css).
+The middle is see-through: only light, rays and shade are painted there, the enamel colour under it is CSS (--e1 / --e2, public/css/hudpins.css).
 pinbig wears a row of gold beads (ลายไข่ปลา of Thai gold work). Icons are cut to their edges, so they can be shown large.
 Run: python3 tools/bake_hudpins.py   (then bump ?v= in the CSS block)
 """

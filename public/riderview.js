@@ -1,6 +1,6 @@
 'use strict';
 /* 🛵 the rider's app in the phone: the order in hand first (a real map of the way, three steps, one big button), then the orders waiting, best paid first with the shortest way marked.
-   (part of game.js: the server puts this file back at its `//#part riderview.js` line) The orders come in me.jobs (orderView in server/index.js). Look = the "🛵 Rider app" block at the end of style.css */
+   (part of game.js: the server puts this file back at its `//#part riderview.js` line) The orders come in me.jobs (orderView in server/index.js). Look = public/css/small_windows.css */
 const rjTown = (area, x, y) => { const g = G.dfee?.gate[area?.startsWith('yard') ? 'housing' : area]; return g || (area && area !== 'town' ? AREA[area]?.outside : null) || { x, y }; };   // where that is on the town's own map (the road out, a building's door)
 const rjFrom = j => { const s = STN(j.src === 'market' ? 'market' : 'restaurant'); return s ? { ...outPos(s.x, s.y) } : null; };
 const rjTo = j => { const p = j.npc ? j.dest : P.get(j.custId); return p ? rjTown(j.npc ? j.area : areaOf(p.x, p.y)?.id, p.x, p.y) : null; };

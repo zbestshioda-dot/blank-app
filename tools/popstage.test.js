@@ -111,7 +111,7 @@ for (const s of Object.keys(SMALL)) { place(s, s.startsWith('3') ? .48 : .5);
 { place('568x320', .5); const fc = Object.assign(card('fcChip', 270, 34, { s: [150, 28], t: [90, 28] }), { getBoundingClientRect() { const b = this._box || { left: 149, right: 419, top: -14, bottom: 20 }; return { ...b, width: b.right - b.left, height: b.bottom - b.top }; } }), $0 = c.$; c.$ = s => s === '#fcChip' ? fc : $0(s);
   chipSync(1); assert(!fc.classList.contains('noRoom') && !hud.some(u => hits(u._box, fc._box)), 'the contest chip lies on a button'); hud.push(btn([0, 0, 568, 320])); chipSync(1); assert(fc.classList.contains('noRoom')); hud.pop(); chipSync(1); assert(!fc.classList.contains('noRoom')); c.$ = $0; }
 // 📣 bars that stay on for a while (the rift lay on ✉️ 💎 👁️ and on you): off every button in short words on a phone; a question takes their place and they come back
-{ const { barSync, POP_BARS } = c.T, $0 = c.$, css = fs.readFileSync(path.join(__dirname, '../public/style.css'), 'utf8');
+{ const { barSync, POP_BARS } = c.T, $0 = c.$, css = require('./client_src.js').css();
   for (const s of Object.keys(SMALL)) for (const [sel, , strip] of POP_BARS) { if (strip && s.startsWith('3')) continue; place(s, s.startsWith('3') ? .48 : .5);
     const bar = Object.assign(card(sel, 404, 91, { s: [208, 50], t: [124, 76] }), { classList: cls() }); c.$ = q => q === sel ? bar : $0(q);
     assert(barSync(1), s + sel); clear(bar._box, s + ' ' + sel); assert(bar.dataset.fit && bar.dataset.put === '' && !hud.some(u => hits(u._box, bar._box) && !(s === '640x280' && u.matches('#card'))), `${s} ${sel} lies on a button`); assert(!barSync(1) && !barSync(), 'and stays there');

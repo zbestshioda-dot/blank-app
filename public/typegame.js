@@ -1,6 +1,6 @@
 'use strict';
 /* ⌨️ the office's typing game: three letters a round, four lines each; three lines are put together from word keys (a computer types them), in the fourth one word is wrong: find it. A finished letter gets its stamp.
-   Score and pay = the server's (JOBGAMES.type). (part of game.js: `//#part typegame.js`) Look = the "⌨️ Typing" block at the end of style.css */
+   Score and pay = the server's (JOBGAMES.type). (part of game.js: `//#part typegame.js`) Look = public/css/typegame.css */
 // [title, line, line, line, last line, the wrong word shown in it, instead of the word at this place]; | = one key
 const TY_DOC = [
   ['ใบลาหยุด', 'เรียน|หัวหน้า|ที่เคารพ', 'ผม|ขอลา|หนึ่งวัน', 'เพราะ|แมว|นอนทับ|แขน', 'ลุกขึ้น|ไม่ได้|จริงๆ|ครับ', 'ได้เลย', 1],

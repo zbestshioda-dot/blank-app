@@ -1,6 +1,6 @@
 'use strict';
 // 📖 สมุดชีวิต (Life Book): every collection of a player in one leather scrapbook (part of game.js: the server puts it back in place, see server/static.js)
-// Counts follow server/lbook.js (same rules), 💎 per finished set. Look = the "Life Book" block at the end of style.css; pictures by tools/cut_book.py
+// Counts follow server/lbook.js (same rules), 💎 per finished set. Look = public/css/lbook.css; pictures by tools/cut_book.py
 const lbOwn = (arr, id) => Array.isArray(arr) && arr.includes(id), lbNow = () => Date.now() + clockOff, lbJ = o => esc(JSON.stringify(o));
 const lbPetIds = () => Object.keys(G.pets).filter(id => !G.pets[id].adm && !G.pets[id].bred && (!G.pets[id].until || lbNow() < G.pets[id].until || lbOwn(me.pets, id)));   // limited ones count only while on sale or owned
 const lbMix = id => (G.breed?.mix || []).find(m => m[0] === id), lbMixIds = () => (G.breed?.mix || []).map(m => m[0]).filter(id => G.pets[id]);   // 🥚 ลุงทุ่ง's secret mixes [id, riddle, who had it first]: all of them show, as shadows

@@ -1,6 +1,6 @@
 'use strict';
 /* 🎓 the university's counter: the course you are on (a dot a class), two ways through school as picture cards, diplomas on the wall, EXP waiting from before. Classes are sat at a desk (sdesk0–7).
-   Rules: school.* in server/index.js + server/uni.js. (part of game.js: `//#part schoolview.js`) Look = the "🎓 University" block at the end of style.css */
+   Rules: school.* in server/index.js + server/uni.js. (part of game.js: `//#part schoolview.js`) Look = public/css/schoolview.css */
 const SC_PIC = { hs: 'book', degree: 'books', medicine: 'steth', polAcad: 'comic', policeExam: 'stampok' };
 const SC_WAY = [['ทางสายหมอ', ['hs', 'degree', 'medicine']], ['ทางสายตำรวจ', ['hs', 'polAcad', 'policeExam']]];
 FN.scSit = () => { const used = new Set([...P.values()].filter(q => q.pose === 'study' || q.pose === 'sit').map(q => Math.round(q.x) + ',' + Math.round(q.y))); let k = 0; for (let i = 0; i < 8; i++) { const s = STN('sdesk' + i); if (s && !used.has(Math.round(s.x) + ',' + Math.round(s.y))) { k = i; break; } } FN.guide({ key: 'sdesk' + k }); };

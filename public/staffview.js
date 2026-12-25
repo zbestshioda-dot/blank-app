@@ -1,6 +1,6 @@
 'use strict';
 /* 🧑‍💼 the desk of every job (type 'staff'): the giver in front of the job's own workplace; not your job yet = a hiring poster with you in the uniform, what the work is, what is still missing; your job = level, three missions to choose from (me.misO, server/misoffer.js), the shift, the job's own game.
-   (part of game.js: `//#part staffview.js`) Look = the "🧑‍💼 Job desk" block at the end of style.css. Also the cooking game of the chef's missions: `cookMini` (score: server/misfun.js) */
+   (part of game.js: `//#part staffview.js`) Look = public/css/staffview.css. Also the cooking game of the chef's missions: `cookMini` (score: server/misfun.js) */
 const SF_BG = { mechanic: 'mech' }, SF_K = { go: 'เดินทาง', find: 'ตามหา', collect: 'เก็บของ', deliver: 'ส่งของ', work: 'ลงมือทำ', chase: 'ไล่จับ', escort: 'พาคนไปส่ง', talk: 'พูดคุย' };
 const sfGame = car => { const k = ownGame(car), J = G.jobGames?.[k]; if (!J) return ''; const w = poSecs(me.jgNext?.[k]), zz = deskSleeps(car);
   return `<h4>เกมของอาชีพนี้</h4><div class="poD"><span>${J.icon}</span><div><b>${esc(J.name)}</b><small>${WG_NOTE[k] || ''}</small><small>ได้ราว <b>${money(J.per * J.max)}</b> ถ้าคะแนนเต็ม</small></div>${B(zz ? 'ปิดอยู่' : w > 0 ? `พัก ${w} วิ` : `เล่น ${poE(J.energy)}`, { fn: 'jgGo', k }, 'primary', zz || w > 0)}</div>`; };

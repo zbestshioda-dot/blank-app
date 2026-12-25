@@ -1,0 +1,694 @@
+/* =====================================================================
+   🎮 HUD v3 — one family with the game's windows: cream panel, ink outline, lip shadow.
+   Everything on the HUD (status, quests, map, clock, ticker, mail, chat) speaks the same language.
+   ===================================================================== */
+:root{--h-ink:var(--k-ink);--h-panel:linear-gradient(#fffdf8,var(--k-cream));--h-lip:0 3px 0 var(--k-ink),0 6px 12px rgba(20,20,50,.22);--h-track:#ece3d0}
+#hud #card.v2 .sInfo,#hud #card.v2 #qBox,#hud #card.v2 #qline{background:var(--h-panel)!important;border:2px solid var(--h-ink)!important;box-shadow:var(--h-lip)!important;color:var(--h-ink)!important}
+#hud #card.v2 .sInfo{border-left:0!important;border-radius:0 14px 14px 0!important;padding:5px 10px 6px 14px!important}
+#hud #card.v2 .sInfo .bars{background:none!important;border:0!important;box-shadow:none!important;gap:2px!important;margin-top:3px!important}
+/* money + gems: the numbers players check most, so the boldest thing on the card */
+#hud #card.v2 .l1{position:relative}
+#hud #card.v2 .money{color:var(--h-ink)!important;font:700 15px/1.15 var(--ui)!important;font-variant-numeric:tabular-nums}
+#hud #card.v2 #meGems{color:var(--k-grapeDk)!important;font-weight:700;font-variant-numeric:tabular-nums}
+/* stat bars: icon · track · number, thick enough to read at a glance */
+#hud #card.v2 .sInfo .bar{position:relative;height:auto!important;line-height:1!important;gap:6px!important}
+#hud #card.v2 .sInfo .bar label{width:auto!important}
+#hud #card.v2 .bar label::before{width:16px!important;height:16px!important}
+#hud #card.v2 .sInfo .bar s{height:9px!important;background:var(--h-track)!important;border:1.5px solid var(--h-ink)!important;border-radius:6px!important}
+#hud #card.v2 .bar u{border-radius:4px!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.5)!important;transition:width .45s cubic-bezier(.16,1,.3,1)!important}
+#hud #card.v2 .sInfo .bar em{min-width:22px;text-align:right;font:700 11px/1 var(--ui)!important;color:var(--h-ink)!important;font-variant-numeric:tabular-nums}
+#hud #card.v2 .bar.low s{border-color:var(--k-berryDk)!important;animation:hudLow 1s ease-in-out infinite alternate}
+#hud #card.v2 .bar.low label::before{animation:hudWob 1s ease-in-out infinite}
+@keyframes hudLow{to{box-shadow:0 0 0 2px rgba(255,93,115,.45)}}
+@keyframes hudWob{25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
+/* portrait: ink ring, name on an ink pill so it never blends into the map */
+#hud #card.v2 #mePortrait{border:2px solid var(--h-ink)!important}
+#hud #card.v2 .pfp #meName{background:var(--h-ink)!important;color:#fff!important;border:2px solid #fff!important;box-shadow:0 2px 0 var(--h-ink)!important;border-radius:9px!important;z-index:5}
+/* quests: same panel; the current quest sits on a sun tint */
+#hud #card.v2 .qHead{color:var(--h-ink)!important}
+#hud #card.v2 #qCount{color:#9a5800!important;font-weight:700!important}
+#hud #card.v2 .qRow{color:var(--h-ink)!important}
+#hud #card.v2 .qRow small,#hud #card.v2 .qRow em{color:#5b6285!important}
+#hud #card.v2 .qRow.cur{background:#fff1c2!important;border:1.5px solid var(--h-ink)!important;border-radius:8px}
+#hud #card.v2 .qRow.done span{color:#9aa0b8!important}
+#hud #card.v2 #cardToggle{background:#fff!important;border:1.5px solid var(--h-ink)!important;color:var(--h-ink)!important;box-shadow:0 2px 0 var(--h-ink)!important}
+/* map + clock */
+#hud #miniWrap{border:3px solid var(--h-ink)!important;background:var(--h-ink)!important;border-radius:14px!important;box-shadow:var(--h-lip)!important}
+#hud #mClock{background:var(--h-panel)!important;border:2px solid var(--h-ink)!important;box-shadow:0 2px 0 var(--h-ink)!important;border-radius:10px!important}
+#hud #mClock *{color:var(--h-ink)!important;text-shadow:none!important}
+#hud #mClock #cTime{font-weight:700;font-variant-numeric:tabular-nums}
+#hud #mClock #cDate{color:#5b6285!important}
+/* ticker: ink pill, not an alarm-red bar */
+#hud #ticker{background:rgba(34,40,74,.92)!important;color:#fff8e6!important;border:1.5px solid rgba(255,255,255,.3)!important;border-radius:999px!important;box-shadow:0 3px 8px rgba(20,20,50,.3)!important}
+/* mail + chat buttons: cream keys with the ink lip */
+#hud #mailFab,#hud #cbOpen{background:var(--h-panel)!important;border:2px solid var(--h-ink)!important;box-shadow:0 3px 0 var(--h-ink)!important;color:var(--h-ink)!important}
+#hud #mailFab:active,#hud #cbOpen:active{transform:translateY(2px);box-shadow:0 1px 0 var(--h-ink)!important}
+#hud #mailFab b{border:2px solid #fff;background:var(--k-berryDk)!important}
+/* value change: a number floats off the stat (+5 / -20), coloured by direction */
+.hudD{position:absolute;right:-4px;top:-6px;z-index:6;pointer-events:none;font:700 12px/1 var(--ui);font-variant-numeric:tabular-nums;white-space:nowrap;
+  text-shadow:0 0 2px #fff,0 0 2px #fff,0 1px 0 #fff;animation:hudD 1.2s cubic-bezier(.16,1,.3,1) forwards}
+.hudD.up{color:var(--k-mintDk)}.hudD.dn{color:var(--k-berryDk)}
+.l1 .hudD{right:2px;top:2px;font-size:13px}
+@keyframes hudD{0%{opacity:0;transform:translateY(6px) scale(.8)}15%{opacity:1;transform:translateY(0) scale(1.1)}100%{opacity:0;transform:translateY(-16px) scale(1)}}
+@media (prefers-reduced-motion:reduce){.hudD{animation-duration:.01s}#hud #card.v2 .bar.low s,#hud #card.v2 .bar.low label::before{animation:none}}
+/* chat stays dark for reading over the map, but in the HUD's ink, not brown */
+#hud #chatBox{background:rgba(34,40,74,.84)!important;border:2px solid var(--h-ink)!important;box-shadow:0 3px 0 var(--h-ink),0 6px 12px rgba(20,20,50,.25)!important}
+body #thumbs>button,body #keyHint{border-color:var(--h-ink)!important}
+body #thumbs>button:not(#actBtn){box-shadow:0 3px 0 var(--h-ink),0 5px 10px rgba(20,20,50,.25)!important}
+body #thumbs #actBtn,body #thumbs #actBtn.idle{box-shadow:0 4px 0 var(--h-ink),0 0 0 5px rgba(95,184,101,.28)!important}
+/* 💬 while someone is talking, the status card and quests step aside so only the text box is on screen */
+#card{transition:opacity .25s}
+body.dlgOn #hud #card{opacity:0;pointer-events:none}
+/* stat card = chat look (dark translucent) */
+#hud #card.v2 .sInfo{background:rgba(34,40,74,.84)!important;color:#fbecd2!important}
+#hud #card.v2 .sInfo .money,#hud #card.v2 .sInfo .bar em,#hud #card.v2 .sInfo .bar label,#hud #card.v2 .sInfo #jx label{color:#fbecd2!important}
+#hud #card.v2 .sInfo #meGems{color:#c9b6ff!important}
+/* 💬 RPG-style talk box: nothing else on screen, box at the bottom, name tag top-left, big portrait top-right, menu fits inside the same box */
+body.dlgOn #hud,body.dlgOn #nearBtns,body.dlgOn #keyHint,body.dlgOn #placeBar,body.dlgOn2 :is(#hud,#nearBtns,#keyHint,#placeBar){opacity:0!important;pointer-events:none!important;transition:opacity .2s}
+#dlg{bottom:calc(14px + env(safe-area-inset-bottom))!important}
+#dlg:not(.hidden){display:block!important}
+#dlg .dlgBody{position:static}
+#dlg .dlgName{position:absolute;left:14px;margin:0;z-index:2}
+#dlg .dlgPic{position:absolute!important;left:auto!important;bottom:calc(100% - 4px);top:auto;z-index:1}
+#dlg .dlgPix{width:96px;height:96px}
+#dlg .dlgText{overflow-y:auto;padding-right:6px}
+#dlg .dlgNext{right:16px;bottom:8px}
+#dlg .dlgBody:has(.dlgCh:not(:empty)) .dlgText,#dlg.hasCh .dlgText{display:none}
+#dlg .dlgCh{display:grid!important;grid-template-columns:1fr 1fr;margin:0;overflow-y:auto;align-content:start}
+#dlg .dlgCh button{width:100%;margin:0!important;line-height:1.25!important;height:auto!important;white-space:normal!important;overflow:visible!important}
+@media(min-width:601px){#dlg{height:200px}#dlg .dlgCh{grid-template-columns:1fr 1fr 1fr}}
+/* 🤝 trade: small category icons above the bag list */
+.tTabs{display:flex;gap:4px;margin:4px 0 6px;flex-wrap:wrap}
+.tTabs button{position:relative;min-width:40px;height:36px;padding:0 8px;font-size:18px;border-radius:10px}
+.tTabs button.on{background:var(--accent,#ffd34d);color:#222}
+.tTabs i{position:absolute;top:-5px;right:-5px;font-style:normal;font-size:10px;background:#333;color:#fff;border-radius:8px;padding:0 4px;line-height:14px}
+/* 📱 iPad: Safari must not inflate text on rotate; talk boxes never grow past the screen */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#dlg{max-height:calc(100dvh - 40px)}
+@media(max-height:520px){#dlg{height:min(190px,calc(100dvh - 30px))!important}}
+/* 💬 talk box: no ✕ (tap through the lines / 👋 ลาก่อน closes it), the portrait sits flush with the box's right edge */
+#dlg .dlgX{display:none!important}
+#dlg .dlgPic{right:-4px!important}
+/* ✨ panel polish (all menus, portrait + landscape) */
+.bslot .bnm{display:none}
+.pfHide{display:none!important}
+.pFind{position:relative;display:flex;align-items:center;gap:6px;margin:6px 0}
+.pFind input{flex:1;min-width:0;height:36px;padding:0 64px 0 12px;font-size:14px;border:3px solid var(--k-ink,#2b2340);border-radius:12px;background:#fff;color:var(--k-ink,#2b2340);box-shadow:inset 0 2px 0 #0001}
+.pFind input:focus{outline:3px solid var(--k-sun,#ffd34d);outline-offset:1px}
+.pfN{position:absolute;right:34px;font-size:11.5px;font-weight:700;color:#7a6a55;pointer-events:none}
+.sheet h2 small,.sheet h2 .bagCnt{display:inline-block;vertical-align:middle;margin-left:6px;padding:1px 9px;border-radius:999px;background:#fffbe9;color:var(--k-ink,#2b2340)!important;font-size:12px;font-weight:600;line-height:1.5;opacity:1;-webkit-text-stroke:0;white-space:nowrap}
+#panel:not(.phMode):not(.soc) .sheet h2{position:sticky;top:0;z-index:2}
+#panel .sheet .x{z-index:3}
+#panel .sheet .tabs button{min-height:34px}
+@media (orientation:portrait){#panel:not(.phMode):not(.bagMode) .sheet{max-height:72vh;max-height:72dvh}}
+@media (orientation:landscape) and (max-height:520px){
+  #panel:not(.phMode):not(.bagMode) .sheet{width:min(700px,calc(100vw - 24px));max-height:86vh;max-height:86dvh}
+  #panel:not(.phMode) .sheet .list:not(.shop){display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:6px;align-items:start}
+  #panel:not(.phMode) .sheet .list.shop{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+  #panel .sheet .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  #panel .sheet .tabs button{white-space:nowrap}
+}
+@media (orientation:landscape) and (max-height:520px){.pFind{margin:3px 0}.pFind input{height:30px;font-size:13px;border-width:2px}}
+
+/* 🧭 menus v3 (mobile RPG style): full-height sheet on phones, wallet on the title, long descriptions fold, card buttons side by side */
+@media (orientation:portrait){#panel:not(.phMode):not(.bagMode) .sheet{max-height:90vh;max-height:90dvh}}
+.sheet h2 .wal{float:right;margin:3px 0 0 6px!important;background:#fff3c4!important}
+#panel .sheet .sub.fold{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer;margin-bottom:0}
+#panel .sheet .sub.fold.open{display:block}
+.subMore{display:block;text-align:right;font-size:11px;font-weight:700;color:var(--k-skyDk,#1f7fb8);cursor:pointer;margin:0 2px 6px}
+.sheet .list.shop .item>div:last-child:not(.nm){display:flex;flex-wrap:wrap;gap:4px;margin-top:auto}
+.sheet .list.shop .item>div:last-child:not(.nm) button{flex:1 1 auto;width:auto!important;margin:0!important;min-width:0}
+@supports (zoom:.5){   /* the sheet is zoomed .86, so these are ~90% / ~93% of the real screen */
+  @media (orientation:portrait){#panel:not(.phMode):not(.bagMode) .sheet{max-height:104dvh}}
+  @media (orientation:landscape) and (max-height:520px){#panel:not(.phMode):not(.bagMode) .sheet{max-height:100dvh}}
+}
+@media (orientation:landscape) and (max-height:520px){
+  #panel .sheet .npcSay{padding:2px 8px 2px 4px;margin:3px 0 4px;font-size:12px}
+  #panel .sheet .npcFace{width:26px;height:30px}
+  #panel .sheet .sub.fold{-webkit-line-clamp:1}
+}
+
+/* 🛒 pick-then-buy shop grids: cards show a price tag, the bar at the bottom holds the buttons and the − / + quantity */
+.sheet .list.shop.picker .item [data-m]{display:none!important}
+.sheet .list.shop.picker .item{cursor:pointer;gap:2px;padding:8px 4px 6px!important}
+.sheet .list.shop.picker .item.sel{outline:3px solid var(--k-sun,#ffd34d);outline-offset:2px;background:#fff8dc border-box!important}
+.sheet .list.shop.picker .item.no{background:#f1ede4 border-box!important}.sheet .list.shop.picker .item.no .em{filter:grayscale(.75);opacity:.6}
+.pTag{margin-top:auto;text-align:center;font-size:12px;font-weight:800;color:var(--k-ink,#2b2340);background:#fff3c4;border:2px solid var(--k-ink,#2b2340);border-radius:10px;padding:1px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item.no .pTag{background:#e6e1d6;color:#7a6a55}.item.no .pTag::before{content:''}
+.pDock{position:sticky;bottom:calc(-10px - env(safe-area-inset-bottom));z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:10px -6px calc(-10px - env(safe-area-inset-bottom));padding:8px 10px calc(10px + env(safe-area-inset-bottom));background:#fffaf0;border-top:3px solid var(--k-ink,#2b2340);box-shadow:0 -4px 12px rgba(0,0,0,.18)}
+.pHint{flex:1;text-align:center;font-size:12.5px;font-weight:700;color:#7a6a55;padding:4px}
+.pInfo{display:flex;align-items:center;gap:8px;flex:1 1 180px;min-width:0}
+.pInfo .em{font-size:30px;width:44px;height:44px;display:grid;place-items:center;flex:none}.pInfo .em img{max-width:44px;max-height:44px;image-rendering:pixelated}
+.pInfo .nm{font-size:13.5px;font-weight:700;line-height:1.3;min-width:0}.pInfo .nm small{display:block;font-size:11px;font-weight:400;color:#5b6285}
+.pQty{display:flex;align-items:center;gap:6px}.pQty button{width:36px;height:36px;padding:0;font-size:20px;font-weight:800}.pQty b{min-width:24px;text-align:center;font-size:17px}
+.pActs{display:flex;gap:6px;flex:1 1 100%}.pActs .pAct{flex:1;min-height:40px;font-weight:800;font-size:14px}
+@media (orientation:landscape) and (max-height:520px){.pActs{flex:1 1 auto}.pInfo .em{width:36px;height:36px;font-size:24px}.pDock{padding-top:5px}}
+/* phone home: one swipeable page per app group (left/right), page dots + a swipe hint under them */
+/* 💬 long names wrap upward (tag anchored by its bottom edge), never over the text */
+#dlg .dlgName{top:auto!important;bottom:calc(100% - 17px);max-width:calc(100% - 28px);box-sizing:border-box;line-height:1.25}
+.bagCats .bcat.bhome{margin-top:6px;background:linear-gradient(#7fe0a8,#3fae6e);color:#fff;border-color:#2b7a4b;text-shadow:0 1px 0 rgba(0,0,0,.3)}
+.bagCats .bcat.bhome small{opacity:1}
+
+/* 📕 main story line under today's quests (inside #qBox, so it never overlaps anything) */
+#msLine,#jobLine,#coopLine{display:flex;gap:6px;align-items:flex-start;width:100%;margin-top:4px;padding:4px 5px;border:0;border-top:1px dashed currentColor;border-radius:0;background:none;box-shadow:none;color:inherit;font:inherit;font-size:11.5px;line-height:1.3;text-align:left;cursor:pointer}
+#msLine.hidden,#jobLine.hidden,#coopLine.hidden{display:none}#msLine i,#jobLine i,#coopLine i{font-style:normal;flex:none}#msLine span,#jobLine span,#coopLine span{flex:1;min-width:0}#msLine em,#jobLine em,#coopLine em{display:block;font-style:normal;font-size:10.5px;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nbEggPat.go{animation:tapBlink 1.2s ease-in-out infinite}
+
+#coopLine s{display:block;height:4px;margin-top:2px;border-radius:3px;background:rgba(127,127,127,.3);overflow:hidden}#coopLine s u{display:block;height:100%;background:#5ac85a}
+#card.v2.mini #msLine,#card.v2.mini #coopLine,#card.v2.mini #jobLine{display:none}
+
+/* 🌱 3-day gifts · 📰 paper */
+.n3row{display:flex;gap:8px;margin:10px 0}.n3c{flex:1;text-align:center;padding:8px 4px;border-radius:12px;border:2px solid #c9a45a;background:rgba(201,164,90,.12)}
+.n3c i{display:block;font-style:normal;font-size:28px;margin:4px 0}.n3c span{font-size:12px}.n3c.now{border-color:#5ac85a;background:rgba(90,200,90,.18)}.n3c.lock,.n3c.miss{opacity:.55}
+
+/* ☰ the side menu next to the phone */
+#hamBtn b.q{font-size:24px;line-height:1}
+#hamBtn.on{filter:brightness(.92)}
+#hamMenu{position:fixed;z-index:60;display:grid;background:#fff8ec;border:2px solid #3e2414;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.35);pointer-events:auto}
+#hamMenu.hidden{display:none}
+#hamMenu{touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;max-height:calc(100dvh - 90px);overflow-y:auto;overscroll-behavior:contain}body.hamOn #eyeBtn{visibility:hidden}#hamMenu .hamG{grid-column:1/-1;font-size:12px;font-weight:800;color:#8a5a2b;padding:4px 2px 0}#hamMenu .hamG:first-child{padding-top:0}
+#hamMenu button.drag{transition:none;opacity:.9;transform:scale(1.06);pointer-events:none;position:relative;z-index:9;box-shadow:0 4px 10px rgba(0,0,0,.3)}#hamMenu .hamTip{font-size:11px;color:#8a6d4b;text-align:center;padding-top:2px}#hamMenu .hamTip u{cursor:pointer;color:#c0482b}
+#hamMenu button{display:flex;align-items:center;border-radius:10px;border:1.5px solid #c9a77a;background:#fff;color:#3e2414;font-weight:700}
+#hamMenu button i{font-style:normal}
+
+/* 😇 virtue (-1000..1000) badge, top-right of the status frame */
+#card.v2 .sInfo{position:relative}
+#meVirtue{position:absolute;top:-7px;right:-4px;z-index:3;padding:0 6px;border-radius:8px;border:1px solid rgba(255,255,255,.7);font:700 10px/1.5 var(--ui);color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.5);white-space:nowrap;pointer-events:none}
+#meVirtue:empty{display:none}
+/* 🔒 jail countdown */
+#jailBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 30px);z-index:45;width:min(420px,calc(100vw - 32px));background:rgba(30,20,20,.92);color:#fff;border:2px solid #8a1c1c;border-radius:12px;padding:6px 10px;display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center;font-size:12px}
+#jailBar b{grid-column:1}#jailBar s{grid-column:1;display:block;height:7px;background:#555;border-radius:4px;overflow:hidden;text-decoration:none}#jailBar u{display:block;height:100%;background:#e8b923}
+#jailBar button{grid-column:2;grid-row:1/3;padding:4px 8px;font-size:12px;min-height:0}
+/* 📸 photo mode (👁️): hide every overlay, keep only the town and the toggle */
+#eyeBtn{touch-action:none;position:fixed;right:calc(10px + env(safe-area-inset-right));top:calc(env(safe-area-inset-top) + 200px);z-index:46;width:34px;height:34px;min-height:0;padding:0;border-radius:50%;font-size:17px;line-height:1;background:rgba(20,16,12,.55);border:1px solid rgba(255,255,255,.35);box-shadow:none}
+#login:not(.hidden)~#eyeBtn,body.loginOn #eyeBtn{display:none}
+body.mgOn #eyeBtn,body.pnOn #eyeBtn{display:none}   /* not over a mini-game or a panel (it sat on the timer) */
+body:has(#reqs .req.egg) #eyeBtn{display:none}   /* not over an easter-egg pop-up (it sat on the gem count) */
+body.noHud>*:not(#cv):not(#eyeBtn):not(script):not(#hud),body.noHud #hud>*:not(#stick):not(#thumbs){visibility:hidden!important}
+body.noHud #thumbs>*:not(#actBtn),body.photo #stick,body.photo #thumbs{visibility:hidden!important}   /* 👁️ only the walk stick + the big action button stay (photo mode: nothing) */
+body.noHud #eyeBtn{opacity:.75}
+#jailBar.wd{display:block;border-color:#e8b923;background:rgba(120,20,20,.9);text-align:center}
+/* 🎟️ Town Pass */
+#passBtn{position:relative;background:linear-gradient(#fff1c2,#f0b43a);border-color:#8a5a10}#passBtn b.q{color:#fff;text-shadow:0 1px 2px #8a5a10}
+#passBtn s{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#e33;color:#fff;font:800 11px/18px sans-serif;text-decoration:none;display:none}
+#passBtn.tpHas s{display:block}#passBtn.tpHas{animation:tuGlow 1.6s ease-in-out infinite}
+/* 📱 phones: fewer buttons (⋯ opens run/rest/emoji/God in a column) and a shorter stats card (2 bars per row) */
+#moreBtn{display:none}
+body.tui #moreBtn:not(.hidden){display:flex;right:19px!important;bottom:100px!important;width:50px!important;height:50px!important}
+body.tui #thumbs.more #moreBtn{background:linear-gradient(#5fc46a,#2f8a3a)!important}
+body.tui #runBtn,body.tui #restBtn,body.tui #emoBtn{display:none!important}
+body.tui #thumbs.more #runBtn:not(.hidden),body.tui #thumbs.more #restBtn:not(.hidden),body.tui #thumbs.more #emoBtn:not(.hidden),body.tui #thumbs.more #godBtn:not(.hidden){display:flex!important;right:19px!important;width:50px!important;height:50px!important;animation:none}
+body.tui #thumbs.more #runBtn{bottom:158px!important}body.tui #thumbs.more #restBtn{bottom:216px!important}body.tui #thumbs.more #emoBtn{bottom:274px!important}body.tui #thumbs.more #godBtn{bottom:332px!important}
+body.tui #card.v2 .bars{grid-template-columns:1fr 1fr!important;column-gap:8px!important;row-gap:3px!important;padding:4px 7px!important}
+body.tui #card.v2 .bar label{width:auto!important;min-width:44px;gap:2px}
+/* 🦊 nine-tail outfit launch banner (fashion shop + once-a-day pop-up) */
+.foxBan{position:relative;overflow:hidden;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0;padding:10px;border-radius:14px;color:#fff;background:linear-gradient(135deg,#7a1030,#c2185b 55%,#ff8ac4);border:3px solid #ffd27a;box-shadow:0 0 18px rgba(255,120,200,.55)}
+.foxBan canvas{width:54px;height:72px;image-rendering:pixelated;position:relative;z-index:1;filter:drop-shadow(0 0 6px rgba(255,170,230,.9))}
+.foxBan .foxTx{flex:1;min-width:150px;display:flex;flex-direction:column;gap:2px;position:relative;z-index:1}
+.foxBan .foxTx b{font-size:17px}.foxBan small{opacity:.92}
+.foxBan .foxPr{font-size:15px}.foxBan .foxPr b{color:#fff36b;font-size:19px}.foxBan s{opacity:.7}
+.foxBan>button:not(.pbX){position:relative;z-index:1;width:100%}
+.foxSmoke{position:absolute;inset:-20%;background:radial-gradient(circle at 20% 80%,rgba(255,190,235,.55),transparent 40%),radial-gradient(circle at 60% 30%,rgba(255,160,220,.4),transparent 45%),radial-gradient(circle at 90% 90%,rgba(255,220,245,.45),transparent 40%);animation:foxSm 6s ease-in-out infinite alternate}
+@keyframes foxSm{to{transform:translate(6%,-8%) scale(1.15)}}
+#foxPop{position:fixed;inset:0;z-index:400;display:flex;align-items:center;justify-content:center;background:rgba(30,6,24,.6);padding:12px}
+#foxPop .foxBan{width:min(460px,94vw);padding:16px 14px 14px;animation:lkIn .4s ease-out}
+#foxPop .foxBan canvas{width:84px;height:112px}
+#foxPop .pbX{position:absolute;top:6px;right:6px;z-index:2}
+#foxPop .foxTx{padding-right:34px}.foxBan s{white-space:nowrap}
+/* 🏷️ market sell tab: compact cards, tap one to open the sell sheet stuck to the bottom of the panel */
+.sellCard{cursor:pointer}.sellCard .item{padding:5px 8px}.sellCard.on .item{border-color:#e0a020;background:#fff6d8}
+.sellCard .em canvas{width:40px;height:30px}.sellGo{font-size:22px;color:var(--mut);padding:0 4px}.npcP{color:var(--mut);font-size:.9em}
+.sellSheet{position:sticky;bottom:-2px;z-index:3;margin:8px -4px 0;padding:10px 10px 12px;background:#fffaf0;border:3px solid #e0a020;border-radius:16px 16px 10px 10px;box-shadow:0 -6px 18px rgba(0,0,0,.18);display:flex;flex-direction:column;gap:8px}
+.ssHead{display:flex;align-items:center;gap:8px}.ssHead b{font-size:1.05em}.ssHead small{color:var(--mut);flex:1;min-width:0}.ssHead .ssX{padding:4px 10px}
+.ssRow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.ssRow>span{width:62px;font-weight:600}.ssRow input{width:84px;flex:1;min-width:64px;text-align:center}
+.ssRow button{padding:6px 9px}.ssGo{display:grid;grid-template-columns:1fr;gap:6px}.ssGo button{width:100%}
+/* ✏️ showcase editor: preview + tabs stay on top, small tiles in a 4-column grid, tap a tile to pick it */
+.shTop{position:sticky;top:-2px;z-index:3;background:var(--paper,#fff8ec);padding:4px 0 6px;margin-bottom:4px;box-shadow:0 6px 8px -8px rgba(0,0,0,.35)}
+.shTop .showBox{margin:0 auto 4px}.shTabs{flex-wrap:nowrap}.shTabs button{flex:1;padding:6px 4px;font-size:.88em}
+.shGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.shTile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;padding:6px 3px 5px;border:2px solid var(--line);border-radius:12px;background:var(--paper3);cursor:pointer;min-height:92px}
+.shTile canvas{max-width:100%;height:56px;width:auto}.shTile small{font-size:.72em;line-height:1.15;text-align:center;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.shTile.on{border:3px solid #e0a020;background:#fff3c9}.shTile.on::after{content:'✓';position:absolute;top:2px;right:5px;color:#c07800;font-weight:800}
+.shTile .shNone{font-size:28px;line-height:56px}
+/* 🎒 bag on phones: categories as a row of chips on top, the grid uses the whole width (no inner scroll), the picked item's card sticks to the bottom */
+@media (max-width:620px){
+  .bagG{grid-template-columns:minmax(0,1fr)!important;gap:6px}
+  .bagCats{flex-direction:row;overflow-x:auto;gap:5px;padding:4px 2px 2px;scrollbar-width:none}.bagCats::-webkit-scrollbar{display:none}
+  .bagCats .bcat{flex:none;flex-direction:row;gap:4px;padding:6px 10px;font-size:15px}.bagCats .bcat small{font-size:12px}.bagCats .bcat.bhome{margin-top:0}
+  .bagSlots,#panel.bagMode .bagSlots{max-height:none!important;overflow:visible;grid-template-columns:repeat(5,1fr)}
+  .bagDet{position:sticky;bottom:-2px;z-index:3;border:3px solid #e0a020;border-radius:16px 16px 10px 10px;box-shadow:0 -6px 18px rgba(0,0,0,.2);background:#fffaf0;padding:8px 10px;gap:6px}
+  .bagDet .bdRows{grid-template-columns:auto 1fr auto 1fr;font-size:12px}.bagDet>.sub{display:none}
+  .bagDet .bdHead>canvas{width:56px;height:auto}.bagDet .bdAct{flex-direction:row;flex-wrap:wrap}.bagDet .bdAct button{flex:1 1 30%;padding:8px 4px;font-size:.85em}
+}
+/* 📱 tidy HUD on portrait phones (2026-11-30): the 4 tiles in one row under the map, the event tiles folded into one 🎉 button,
+   the daily quests as a small chip, the ride button only while riding (otherwise under ⋯) */
+@media (max-width:600px) and (orientation:portrait){
+  #topBar,body.hasEvent #topBar{top:calc(182px + env(safe-area-inset-top))!important;right:calc(6px + env(safe-area-inset-right))!important;left:auto!important;bottom:auto!important;gap:6px!important}
+  #tbRow{gap:4px!important}#tbRow .tile,#evBtn{width:34px!important;height:34px!important;padding:3px!important}
+  #evBtn{display:flex;align-items:center;justify-content:center;position:relative}
+  #evBtn em{position:absolute;top:-5px;right:-5px;min-width:16px;height:16px;border-radius:8px;background:#e8453c;color:#fff;font:700 10px/16px var(--ui);font-style:normal;text-align:center;border:1.5px solid #fff}
+  #evBtn em:empty{display:none}
+  #topBar:not(.evOpen)>.tile:not(#evBtn):not(#ev7Btn){display:none!important}
+  #topBar.evOpen #evBtn{background-image:url(assets/ui/k_slot_on.png)}
+  #eyeBtn{top:calc(env(safe-area-inset-top) + 222px)!important;right:calc(48px + env(safe-area-inset-right))!important}
+  #qBox:not(.nb){width:auto!important;display:inline-flex;padding:3px 8px!important;cursor:pointer}
+  #qBox:not(.nb){flex-direction:column;align-items:flex-start}#qBox:not(.nb) #qList,#qBox:not(.nb) #coopLine,#qBox:not(.nb) #cardToggle{display:none!important}
+  #qBox:not(.nb) .qHead span{display:none}#qBox:not(.nb) .qHead::before{content:'';font-size:16px}   /* (not font-size:0: Android's minimum font size still drew the old 📜 under it) */
+  #qBox:not(.nb) .qHead{gap:4px}#qBox:not(.nb) #qCount{font-size:13px;font-weight:700}
+}
+/* 📱 phone home (2026-11-30): a small one-line clock, a short rotating event card, an app search box */
+/* 👑 God button: floating under the chat / mail, draggable */
+#godBtn{position:fixed!important;left:calc(8px + env(safe-area-inset-left));top:calc(250px + env(safe-area-inset-top));right:auto!important;bottom:auto!important;z-index:45;width:46px!important;height:46px!important;border-radius:50%;border:3px solid var(--k-ink,#3e2414);background:radial-gradient(circle at 50% 28%,#fff6c0,#ffd34d 52%,#d99a10);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;box-shadow:0 3px 0 var(--k-ink,#3e2414)}
+#godBtn span{font-size:20px;line-height:1}#godBtn small{font-size:9px;font-weight:700}
+#godBtn:not(.hidden){display:flex!important}
+#godBtn.hidden,body.noHud #godBtn,body.loginOn #godBtn{display:none!important}
+/* big game-sign text (same look as the login poster title): white Kodchasan, thick navy rim, a 3D drop */
+:root{--kTs:3.0px 0px 0 var(--k-ink),2.8px 1.1px 0 var(--k-ink),2.1px 2.1px 0 var(--k-ink),1.1px 2.8px 0 var(--k-ink),0px 3.0px 0 var(--k-ink),-1.1px 2.8px 0 var(--k-ink),-2.1px 2.1px 0 var(--k-ink),-2.8px 1.1px 0 var(--k-ink),-3.0px 0px 0 var(--k-ink),-2.8px -1.1px 0 var(--k-ink),-2.1px -2.1px 0 var(--k-ink),-1.1px -2.8px 0 var(--k-ink),0px -3.0px 0 var(--k-ink),1.1px -2.8px 0 var(--k-ink),2.1px -2.1px 0 var(--k-ink),2.8px -1.1px 0 var(--k-ink),3.0px 3.0px 0 var(--k-ink),2.8px 4.1px 0 var(--k-ink),2.1px 5.1px 0 var(--k-ink),1.1px 5.8px 0 var(--k-ink),0px 6.0px 0 var(--k-ink),-1.1px 5.8px 0 var(--k-ink),-2.1px 5.1px 0 var(--k-ink),-2.8px 4.1px 0 var(--k-ink),-3.0px 3.0px 0 var(--k-ink),-2.8px 1.9px 0 var(--k-ink),-2.1px 0.9px 0 var(--k-ink),-1.1px 0.2px 0 var(--k-ink),0px 0px 0 var(--k-ink),1.1px 0.2px 0 var(--k-ink),2.1px 0.9px 0 var(--k-ink),2.8px 1.9px 0 var(--k-ink);--kTs2:1.5px 0px 0 var(--k-ink),1.3px 0.7px 0 var(--k-ink),0.8px 1.3px 0 var(--k-ink),0px 1.5px 0 var(--k-ink),-0.7px 1.3px 0 var(--k-ink),-1.3px 0.7px 0 var(--k-ink),-1.5px 0px 0 var(--k-ink),-1.3px -0.7px 0 var(--k-ink),-0.8px -1.3px 0 var(--k-ink),0px -1.5px 0 var(--k-ink),0.8px -1.3px 0 var(--k-ink),1.3px -0.8px 0 var(--k-ink),0px 2.5px 0 var(--k-ink)}
+.kBan{position:fixed;left:50%;top:24%;z-index:60;transform:translateX(-50%);pointer-events:none;text-align:center;width:max-content;max-width:92vw;animation:kBan 2.3s ease-out forwards}
+.kBan b{display:block;font:400 clamp(28px,8vw,48px)/1.2 var(--k-head);color:#fff;text-shadow:var(--kTs)}
+.kBan small{display:block;margin-top:8px;font:700 clamp(14px,3.8vw,18px)/1.3 var(--ui);color:#fff;text-shadow:var(--kTs2)}
+.kBan.gold b{color:#ffd93a}
+@keyframes kBan{0%{opacity:0;transform:translateX(-50%) scale(.5)}12%{opacity:1;transform:translateX(-50%) scale(1.08)}20%{transform:translateX(-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(-12px)}}
+.sheet h2{-webkit-text-stroke:0!important;text-shadow:0 1.5px 0 var(--k-ink),1.5px 0 0 var(--k-ink),-1.5px 0 0 var(--k-ink),0 -1.5px 0 var(--k-ink),1px 1px 0 var(--k-ink),-1px 1px 0 var(--k-ink),1px -1px 0 var(--k-ink),-1px -1px 0 var(--k-ink),0 3px 0 var(--k-ink)}
+/* 📦 storage tray while arranging your home */
+/* 📝 admin reviews (vote 1–4) */
+.revAsk .btns{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}.revAsk .btns button{flex:1 1 40%;font-size:13px}
+.revBars{margin:6px 0 2px;text-align:left}.revBars .rv{display:flex;align-items:center;gap:6px;font-size:12px;margin:3px 0}
+.revBars .rl{width:84px;flex:none;white-space:nowrap}.revBars .rt{flex:1;height:10px;background:rgba(0,0,0,.15);border-radius:6px;overflow:hidden}
+.revBars .rf{display:block;height:100%;background:linear-gradient(90deg,#ffb43c,#ffd770)}.revBars .rn{width:28px;text-align:right;font-weight:700}
+.revBars .mine .rl{font-weight:700;color:#e07b00}.revBars small{display:block;font-size:11px;opacity:.75;margin-top:3px}
+/* 🛋️ decorating on phones: big action buttons in the tray, nothing else covering the room, hint just above the tray */
+body.placing :is(#qBox,#fcChip,#mailFab,#stick,#chatBox,#cbOpen,#reqs,#misChip,#eventBar,#ticker,#notices,#keyHint,#card,#statusBox,#dzChips,#topRight,#topBar,#storyBox,#updBar,#feed,#eyeBtn,#rideBtn,#moreBtn,#likeBtn){display:none!important}   /* 🏠 decorating: the whole top HUD steps aside so the top of the room is free */
+body.placing #placeBar,body.placing #placeBar.pick{top:auto;bottom:calc(98px + env(safe-area-inset-bottom));max-width:calc(100vw - 24px)}
+
+
+.lfHead img.lfLogo,#loginForm .lfHead img.lfLogo{width:96px;flex:none}
+/* 👋 a returning player on the town picture: the same solid cream card + yellow button as a new player (white text on the picture was hard to read) */
+#login.townPic.saved #loginForm:not(.open){background:#fff8ec!important;border:2px solid var(--k-ink)!important;box-shadow:0 -4px 14px rgba(0,0,0,.25)!important;backdrop-filter:none!important}
+#login.townPic.saved #loginForm:not(.open) #startBtn{background:linear-gradient(#ffe27a,#f5b82e)!important;border:3px solid var(--k-ink)!important;border-radius:16px;box-shadow:0 4px 0 var(--k-ink)!important;color:var(--k-ink);text-shadow:none;width:100%;padding:8px 18px!important}
+#login.townPic.saved #loginForm:not(.open) #startBtn b{animation:none}#login.townPic.saved #loginForm:not(.open) #startBtn small{color:var(--k-ink);opacity:.75}
+#login.townPic.saved #loginForm:not(.open) .linkBtn{color:var(--wood,#8a5a2b);opacity:1;text-shadow:none}
+#login.townPic.saved #loginForm:not(.open) .lfApps button+*,#login.townPic.saved #loginForm:not(.open) .lfApps{color:var(--k-ink);text-shadow:none}
+#login.townPic.saved #loginForm:not(.open) .lfApps button span:not(.pxi){color:var(--k-ink);text-shadow:none}
+/* 🌤️ the login town picture had no depth next to the loading screen: slow pan + zoom, drifting clouds, warm sun rays, a soft vignette */
+#login.townPic .promoPhone{animation:tpPan 26s ease-in-out infinite alternate;background-size:cover!important}
+@keyframes tpPan{from{background-position:42% 0}to{background-position:58% 8%}}
+.tpDepth{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}.tpDepth .ldCloud{position:absolute;width:38%}
+.tpDepth b{position:absolute;inset:0;background:radial-gradient(ellipse 70% 40% at 50% 18%,rgba(255,220,140,.35),transparent 70%),radial-gradient(ellipse 120% 90% at 50% 45%,transparent 55%,rgba(30,15,5,.45));mix-blend-mode:normal}
+@media(prefers-reduced-motion:reduce){#login.townPic .promoPhone{animation:none}}
+/* 👁️ photo mode: back as a draggable eye button (1 Dec) */
+#ticker{cursor:pointer;pointer-events:auto}
+/* login: same logo as the loading screen; the form floats on the town picture with no frame */
+@media(max-width:860px){
+  #login.townPic #loginForm,#login.townPic.saved #loginForm:not(.open){background:none!important;border:0!important;border-image:none!important;box-shadow:none!important;backdrop-filter:none!important;filter:none!important;outline:0!important}
+  #login.townPic #loginForm .linkBtn,#login.townPic.saved #loginForm:not(.open) .linkBtn,#login.townPic #loginForm .lfCopy,#login.townPic #loginForm .lfFoot,#login.townPic #loginForm .hint{color:#fff!important;opacity:1!important;text-shadow:0 1px 0 #1d2340,1px 0 0 #1d2340,-1px 0 0 #1d2340,0 -1px 0 #1d2340,0 2px 6px rgba(0,0,0,.6)!important}
+}
+@media(max-width:860px){
+  #login.townPic #loginForm #startBtn,#login.townPic.saved #loginForm:not(.open) #startBtn{background:none!important;border:0!important;box-shadow:none!important;animation:none!important}
+  #login.townPic #loginForm #startBtn,#login.townPic #loginForm #startBtn *,#login.townPic #loginForm .lfApps span:not(.pxi){color:#fff!important;opacity:1!important;text-shadow:0 2px 0 #1d2340,2px 0 0 #1d2340,-2px 0 0 #1d2340,0 -2px 0 #1d2340,0 3px 8px rgba(0,0,0,.6)!important}
+  #login.townPic #loginForm #startBtn b{font-size:30px}
+}
+/* 🎆 menu: an icon grid, long-press + drag to rearrange */
+#hamMenu{grid-template-columns:repeat(4,64px)!important;gap:6px!important;padding:8px!important;max-width:none!important}
+#hamMenu button{flex-direction:column;justify-content:center;gap:2px!important;width:64px;height:66px;padding:4px 2px!important;text-align:center!important;white-space:normal!important;font-size:10.5px!important;line-height:1.1}
+#hamMenu button i{font-size:28px!important;line-height:1}
+#hamMenu button span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#hamMenu .hamTip{grid-column:1/-1}
+#passBtn,#evBtn+#passBtn{display:none!important}   /* 🎟️ pass + 💎 top-up live behind the 💎 count now */
+#meGems{cursor:pointer}
+#meGems.tpHas{animation:tuGlow 1.6s ease-in-out infinite;border-radius:8px}
+#paperBtn{display:none!important}   /* 📰 the paper is on the board at the town hall now */
+.phApp{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.phApp.drag{transition:none;opacity:.9;transform:scale(1.15);pointer-events:none;position:relative;z-index:9;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}   /* ✋ long-press + drag to move a phone app */
+#hgWait{position:fixed;left:50%;top:auto;bottom:calc(env(safe-area-inset-bottom) + 124px);transform:translateX(-50%);max-width:calc(100vw - 24px);z-index:40;display:flex;align-items:center;gap:8px;background:#3b1240;color:#fff;border:2px solid #b06ad0;border-radius:999px;padding:5px 6px 5px 14px;font:700 14px Kodchasan,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.4);white-space:nowrap}
+#hgWait button{background:#fff;color:#3b1240;border:0;border-radius:999px;padding:4px 10px;font:700 13px Kodchasan,sans-serif}
+.evDots{display:flex;justify-content:center;gap:6px;margin:-4px 0 8px}.evDots i{width:7px;height:7px;border-radius:50%;background:#c9b49a;transition:.2s}.evDots i.on{width:18px;border-radius:4px;background:#8a5a2b}   /* ● swipe dots under the event banner */
+body.tui #actBtn.run::after{top:6px}   /* 🏃 phones: inside the button (above it hid under ⋯ เพิ่มเติม) */
+#evBtn{display:none!important}   /* ⭐ gone: its tiles show in the ☰ menu */
+#townBtn{position:fixed;transform:translateX(-50%);z-index:4;display:flex;flex-direction:column;align-items:center;padding:4px 8px;border-radius:12px;font-size:22px;line-height:1;background:linear-gradient(#8a5a36,#5f3b22);color:#fff3d6;border:2px solid #d8ad62;box-shadow:0 0 0 1.5px #2b1a10,0 3px 0 1px #2b1a10}#townBtn:active{translate:0 2px}#townBtn i{font-style:normal;font-size:11px;font-weight:700;margin-top:2px;white-space:nowrap}#townBtn.hidden{display:none}body.noHud #townBtn{visibility:hidden}
+/* 🏅 title picker: coloured name tags (colour = rarity), a big preview of the one you tapped */
+.tcount{font-weight:400;color:#8a6d4b;font-size:.9em}
+.tprevBox{position:sticky;top:44px;z-index:1;background:#fffaf0;border-radius:14px;padding:10px;margin:6px 0;box-shadow:0 2px 8px rgba(0,0,0,.12);text-align:center}
+.tprev{position:relative;display:block;margin:8px auto 6px;max-width:260px;padding:22px 12px;border-radius:14px;font-size:1.25em;font-weight:700;color:#3a2a1a;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.tprev .tpin{position:absolute;left:50%;top:-8px;width:16px;height:22px;margin-left:-8px;border-radius:8px;background:#ddd;border:2px solid #aaa}
+.tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:8px;background:#f5efe2;border-radius:14px}
+.tchip{position:relative;min-height:44px;padding:6px 4px;border-radius:10px;border:3px solid transparent;font-size:.82em;font-weight:700;color:#3a2a1a;line-height:1.2;box-shadow:none}
+.tchip.lock::before{content:'';position:absolute;left:-6px;top:-8px;font-size:14px}
+.tchip.lock{filter:saturate(.35) brightness(.95);opacity:.8}
+.tchip.sel{border-color:#3d8bfd}.tchip.on::after{content:'✓';position:absolute;right:4px;top:2px;color:#1f7a3a}
+.q1{background:#e8e2cc}.q2{background:#b6e37c}.q3{background:#7ec8dd}.q4{background:#dc9fe8}.q5{background:#f6c94a}.q6{background:#ff9a8a}.q7{background:linear-gradient(90deg,#ffb3b3,#ffe08a,#b3ffb8,#9fd8ff,#e0b3ff)}.q8{background:#ffb6d9}
+.tprev.lock{filter:saturate(.3)}
+/* ⚙️ settings: two cards, pill toggles (orange = on) and round blue buttons */
+.sgrid{display:grid;grid-template-columns:1fr;gap:10px}@media (min-width:720px){.sgrid{grid-template-columns:1fr 1fr}}
+.scard{background:#efe6d6;border-radius:18px;padding:8px 14px 12px}
+.srow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid rgba(0,0,0,.06)}
+.srow>span{display:flex;flex-direction:column;font-weight:600;color:#5a4632}.srow small{font-weight:400;font-size:.78em;color:#8a7a66}
+#panel .tgl{flex:none;position:relative;min-width:92px;margin:0;padding:8px 14px 8px 40px;border-radius:999px;border:0;background:#d6cfc2;color:#7a6e5e;font-weight:700;box-shadow:inset 0 2px 3px rgba(0,0,0,.12)}
+#panel .tgl::after{content:'';position:absolute;left:6px;top:50%;width:26px;height:26px;margin-top:-13px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+#panel .tgl.on{padding:8px 40px 8px 14px;background:#f5a524;color:#3a2410}#panel .tgl.on::after{left:auto;right:6px}
+.spills{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#panel .spill{flex:1 1 30%;margin:0;padding:9px 10px;border-radius:999px;border:0;background:#ffb347;color:#3a2410;font-weight:700;box-shadow:0 3px 0 #e08a1e}
+#panel .spill.ok{background:#9ccf55;box-shadow:0 3px 0 #77a83a}#panel .spill.wide{display:block;width:100%;margin-top:10px;background:#fff;color:#5a4632;box-shadow:0 3px 0 #d6cfc2}
+.sreset{margin-top:10px}.sreset summary{cursor:pointer;color:var(--bad);font-weight:700;padding:6px 0}
+/* 🛍️ shop grids (pets, furniture, plants, outfits): round picture, name, price under it; the category tabs stick to the bottom */
+#panel .looks.rshop{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px 6px;padding:6px 2px 10px}
+#panel .looks.rshop.x2{grid-template-columns:repeat(2,minmax(0,1fr))!important}#panel .looks.rshop.x2>.look canvas{width:112px!important;height:112px!important}#panel .looks.rshop.x2>.look small{min-height:2.4em}#panel .looks.rshop.x2>.look button{width:100%;white-space:normal;line-height:1.25;margin-top:auto}
+#panel .looks.rshop>.look{width:auto!important;min-width:0;margin:0;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;display:flex;flex-direction:column;align-items:center;text-align:center}
+#panel .looks.rshop>.look canvas{width:74px!important;height:74px!important;max-width:100%;object-fit:contain;padding:8px;box-sizing:border-box;border-radius:50%;background:radial-gradient(circle at 50% 40%,#ffe9a8,#ffc94d);box-shadow:inset 0 -4px 0 rgba(200,120,0,.25)}
+#panel .looks.rshop>.look.on canvas{background:#a8dd76}#panel .looks.rshop>.look.sale canvas{background:radial-gradient(circle at 50% 40%,#ffb3a8,#ff5a4a)}#panel .looks.rshop>.look.sale button{color:#d8281c}
+#panel .looks.rshop>.look em,#panel .looks.rshop>.look .rtag{display:none}
+#panel .looks.rshop>.look small{margin-top:4px;font-size:.78em;line-height:1.2}
+#panel .looks.rshop>.look button{margin-top:4px;padding:3px 10px;min-height:0;border-radius:999px;font-weight:800;font-size:.9em}
+#panel .looks.rshop>.look .tag{margin-top:4px}
+#panel .rtabs{position:sticky;bottom:-12px;z-index:2;margin:6px -12px -12px;padding:8px 10px;background:#e3d4b5;border-top:2px dashed #c8b48c;flex-wrap:nowrap;overflow-x:auto}
+#panel .rtabs button{flex:none;border-radius:999px}
+/* 🛍️ the same round look for shops that list items as rows (minimart, bakery, restaurant, temple shop, market, balloons, tools…) */
+#panel .list.rlist{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 6px;padding:6px 2px 10px}
+#panel .list.rlist>.item{display:flex!important;flex-direction:column;align-items:center;text-align:center;gap:3px;margin:0!important;padding:0!important;background:none!important;border:0!important;border-image:none!important;box-shadow:none!important;outline:0!important;min-width:0;min-height:0!important}
+#panel .list.rlist>.item>.em{flex:none!important;display:flex;align-items:center;justify-content:center;width:70px!important;height:70px!important;min-width:70px;margin:0!important;border-radius:50%;font-size:34px;background:radial-gradient(circle at 50% 40%,#ffe9a8,#ffc94d);box-shadow:inset 0 -4px 0 rgba(200,120,0,.25)}
+#panel .list.rlist>.item>.em img,#panel .list.rlist>.item>.em canvas{max-width:52px;max-height:52px}
+#panel .list.rlist>.item.done>.em{background:#a8dd76}
+#panel .list.rlist>.item>.nm{font-size:.78em;line-height:1.2;min-width:0;width:100%}
+#panel .list.rlist>.item>.nm small{display:none}
+#panel .list.rlist>.item>div:last-child:not(.nm):not(.em){display:flex;flex-wrap:wrap;justify-content:center;gap:3px}
+#panel .list.rlist>.item button{margin:0;padding:3px 8px;min-height:0;border-radius:999px;font-weight:800;font-size:.85em}
+/* ⚙️ settings look for menus (God mode, money history, achievements…): soft beige cards, flat rows, round pill buttons */
+#panel.sp .list{background:#efe6d6;border-radius:18px;padding:4px 14px;gap:0}
+#panel.sp .list .item{background:none!important;border:0!important;border-image:none!important;outline:0!important;border-bottom:1px solid rgba(0,0,0,.07)!important;border-radius:0!important;box-shadow:none!important;margin:0!important;padding:9px 0!important}
+#panel.sp .list .item:last-child{border-bottom:0!important}
+#panel.sp .setRow{background:#efe6d6;border:0;border-radius:16px;padding:9px 14px;margin:6px 0;font-size:inherit}
+#panel.sp .list>.secT{margin:8px 0 2px}
+#panel.sp .jobbox,#panel.sp .grid2>.item{background:#efe6d6!important;border:0!important;border-image:none!important;outline:0!important;border-radius:18px!important;box-shadow:none!important}
+#panel.sp .secT{color:#5a4632;border-bottom:0}
+#panel.sp .sheet button:not(.x):not(.tgl):not(.tchip){border-radius:999px;border:0;font-weight:700;box-shadow:0 3px 0 rgba(0,0,0,.14)}
+#panel.sp .sheet button:not(.x):not(.tgl):not(.tchip):not(.primary):not(.good):not(.warn):not([disabled]){background:#fff;color:#5a4632;box-shadow:0 3px 0 #d6cfc2}
+#panel.sp .sheet button.primary{background:#ffb347;color:#3a2410;box-shadow:0 3px 0 #e08a1e}
+#panel.sp .sheet button.good{background:#9ccf55;color:#fff;box-shadow:0 3px 0 #77a83a}
+#panel.sp .sheet button.warn{background:#ff7a6b;color:#fff;box-shadow:0 3px 0 #d8473a}
+/* 📢 town news bar sits on top, above the stat board (phone portrait) */
+@media (max-width:600px) and (orientation:portrait){
+  #eventBar{top:calc(3px + env(safe-area-inset-top))!important}
+  body.tkOn #eventBar{visibility:hidden}   /* the server announcement runs on the same top line for a moment */
+  body.hasEvent #hud{padding-top:calc(30px + env(safe-area-inset-top))!important}
+  body.hasEvent #card,body.hasEvent #topRight{top:calc(34px + env(safe-area-inset-top))!important}
+}
+.rodI{image-rendering:pixelated;vertical-align:middle}
+.bslot .rodI{filter:drop-shadow(0 0 2px #fffa)}
+.ptI{position:relative;display:inline-block;line-height:0}.ptI b{position:absolute;right:-4px;bottom:-4px;font-size:14px;line-height:1;background:#fff;border-radius:50%;padding:1px;box-shadow:0 1px 2px #0006}
+/* 👆 button tour (newcomers) */
+#bTour{position:fixed;inset:0;z-index:60;cursor:pointer}
+#bTour>i{position:fixed;border-radius:16px;box-shadow:0 0 0 9999px rgba(10,12,30,.62),0 0 0 3px #ffd45c;animation:bTp 1s ease-in-out infinite alternate;pointer-events:none}
+#bTour>div{position:fixed;width:240px;box-sizing:border-box;padding:10px 12px;border-radius:14px;background:#fffbea;border:2px solid #5c3a1e;box-shadow:0 3px 0 #5c3a1e;font-family:'Kodchasan','Noto Sans Thai',sans-serif;color:#3a1d0e}
+#bTour b{font-size:16px}#bTour p{margin:4px 0;font-size:13.5px;text-wrap:balance}#bTour small{opacity:.65;font-size:11px}
+@keyframes bTp{to{box-shadow:0 0 0 9999px rgba(10,12,30,.62),0 0 0 6px #ffd45c}}
+.jd summary{cursor:pointer;color:var(--accent,#2b7bd6);font-size:12px;margin-top:2px}.jd[open] summary{margin-bottom:2px}
+/* fish book: soft background by rarity (stronger once caught) */
+.fbook.r1{background:#f1ece2}.fbook.r2{background:#e3f3e1}.fbook.r3{background:#dfeefb}.fbook.r4{background:#efe3fa}.fbook.r5{background:linear-gradient(160deg,#fff4d6,#ffe1a8)}.fbook.r6{background:linear-gradient(160deg,#ffe6df,#ffc9b0)}
+.fbook.got.r2{background:#c9ecc5}.fbook.got.r3{background:#c4e0fa}.fbook.got.r4{background:#e2c9f7}.fbook.got.r5{background:linear-gradient(160deg,#ffeab0,#ffc861)}
+.fbook em.kg{position:absolute;top:2px;left:4px;right:auto}
+/* pet icons: background by rarity (💎 pets: soft rainbow) */
+#panel .looks.rshop>.look.petcard canvas.pr1{background:radial-gradient(circle at 50% 40%,#f4f1ea,#d9d2c3)}#panel .looks.rshop>.look.petcard canvas.pr2{background:radial-gradient(circle at 50% 40%,#dff7d9,#9fd98f)}#panel .looks.rshop>.look.petcard canvas.pr3{background:radial-gradient(circle at 50% 40%,#dcefff,#8cc4f5)}#panel .looks.rshop>.look.petcard canvas.pr4{background:radial-gradient(circle at 50% 40%,#f1e2ff,#bf95ef)}#panel .looks.rshop>.look.petcard canvas.pr5{background:radial-gradient(circle at 50% 40%,#ffe9a8,#ffc94d)}
+#panel .looks.rshop>.look.petcard canvas.pgem{background:conic-gradient(from 200deg,#ffb3e6,#c9b3ff,#a8e6ff,#b8ffc9,#fff0a8,#ffb3e6)}
+/* 🎨 grade colours in pet/furniture shops: ring on the badge + show the grade tag */
+#panel .looks.rshop>.look.graded .rtag{display:inline-block;margin-top:3px}#panel .looks.rshop>.look>button:last-child{margin-bottom:6px}
+#panel .looks.rshop>.look.gr1>canvas{box-shadow:0 0 0 3px #b9b2a4,inset 0 -4px 0 rgba(0,0,0,.12)}
+#panel .looks.rshop>.look.gr2>canvas{box-shadow:0 0 0 3px #2e9e3a,inset 0 -4px 0 rgba(0,0,0,.12)}
+#panel .looks.rshop>.look.gr3>canvas{box-shadow:0 0 0 3px #1d7fd6,inset 0 -4px 0 rgba(0,0,0,.12)}
+#panel .looks.rshop>.look.gr4>canvas{box-shadow:0 0 0 3px #9a45d6,inset 0 -4px 0 rgba(0,0,0,.12)}
+#panel .looks.rshop>.look.gr5>canvas{box-shadow:0 0 0 4px #e07b00,0 0 12px #ffb43c88,inset 0 -4px 0 rgba(0,0,0,.12)}
+#panel .looks.rshop>.look.fcard:not(.petcard).gr1>canvas{background:radial-gradient(circle at 50% 40%,#f4f1ea,#d9d2c3)}
+#panel .looks.rshop>.look.fcard:not(.petcard).gr2>canvas{background:radial-gradient(circle at 50% 40%,#dff7d9,#9fd98f)}
+#panel .looks.rshop>.look.fcard:not(.petcard).gr3>canvas{background:radial-gradient(circle at 50% 40%,#dcefff,#8cc4f5)}
+#panel .looks.rshop>.look.fcard:not(.petcard).gr4>canvas{background:radial-gradient(circle at 50% 40%,#f1e2ff,#bf95ef)}
+#panel .looks.rshop>.look.fcard:not(.petcard).gr5>canvas{background:radial-gradient(circle at 50% 40%,#ffe9a8,#ffc94d)}
+
+/* 📖 story chapter bar: gold, above today's quests */
+#msLine{margin:0 0 4px;border:1.5px solid #c9a45a;border-radius:8px;background:linear-gradient(#fff3c4,#f0c850);color:#4a2f00}
+
+/* 💬 story chat bubble */
+
+/* 🕯️ hooded stranger face in cutscenes */
+.hoodFace{display:block;width:72px;height:72px;background:url(assets/hooded.webp) -151px -6px/374px 437px no-repeat;image-rendering:pixelated}
+
+/* 📱 iPad / tablet portrait: keep #topBar and #eyeBtn below minimap + online count + clock */
+@media (min-width: 601px) and (orientation: portrait) {
+  #topBar,
+  body.hasEvent #topBar {
+    top: max(calc(208px + env(safe-area-inset-top)), var(--trBot, 0px)) !important;
+  }
+  #eyeBtn {
+    top: calc(max(calc(208px + env(safe-area-inset-top)), var(--trBot, 0px)) + 56px) !important;
+  }
+}
+
+/* 📜 compact main quest & story badge on HUD so it takes less screen space */
+#card.v2 #qBox { width: min(198px, calc(100vw - 170px)) !important; padding: 3px 6px 4px !important; font-size: 11.5px !important; }
+#card.v2 #qBox .qRow { font-size: 11px !important; padding: 2px 4px !important; }
+#msLine { padding: 3px 5px !important; font-size: 11px !important; }
+#msLine b { font-size: 11.5px !important; }
+
+/* 🎯 button layout: hide run & more, show rest in more's slot and emo in run's slot */
+#runBtn,#moreBtn,body.tui #runBtn,body.tui #moreBtn{display:none!important}
+#restBtn:not(.nbHide),body.tui #restBtn:not(.hidden):not(.nbHide){display:flex!important;right:19px!important;bottom:100px!important;width:50px!important;height:50px!important}
+#emoBtn:not(.nbHide),body.tui #emoBtn:not(.hidden):not(.nbHide){display:flex!important;right:19px!important;bottom:158px!important;width:50px!important;height:50px!important}
+/* 💬 draggable chatbox resize grip */
+#cbResize{position:absolute;top:2px;right:2px;z-index:5;width:24px;height:24px;padding:0;border:0;border-radius:6px;background:rgba(255,214,140,.22);color:#ffd770;font-size:13px;line-height:1;cursor:nwse-resize;touch-action:none;display:grid;place-items:center}
+
+/* 📕 standalone main-story bar above daily quests (always visible even when #qBox is collapsed or in portrait) */
+#card.v2>#msLine{display:flex;align-items:center;gap:6px;width:min(198px,calc(100vw - 170px));margin-top:5px;padding:4px 8px;border-radius:10px;background:linear-gradient(#fff4cc,#ffd966)!important;border:2px solid var(--h-ink,#3a2410)!important;box-shadow:0 2px 0 var(--h-ink,#3a2410)!important;color:#3a2410!important;text-align:left;cursor:pointer}
+#card.v2>#msLine.hidden{display:none!important}
+#card.v2>#msLine i{font-style:normal;font-size:14px;flex:none}
+#card.v2>#msLine span{min-width:0;flex:1;line-height:1.2}
+#card.v2>#msLine b{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#card.v2>#msLine em{display:block;font-style:normal;font-size:10px;opacity:.85;text-overflow:ellipsis}
+#card.v2.mini>#msLine,#card.v2.mini #msLine:not(.hidden){display:flex!important}
+
+/* 🔑 login/register tabs & compact go-home pill under chat */
+.authTabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 0 8px}
+.authTabs button{padding:7px 8px;border-radius:10px;border:2px solid #d9c2a0;background:#fff8eb;color:#5a3620;font:700 13px Kodchasan,sans-serif;cursor:pointer}
+.authTabs button.on{background:linear-gradient(#ffe066,#f2b636);border-color:#8a4a12;color:#3a2410;box-shadow:0 2px 0 #8a4a12}
+.regAgree{display:flex;align-items:flex-start;gap:6px;font-size:12px;color:#3a2410!important;background:rgba(255,248,235,.94);padding:6px 8px;border-radius:10px;border:1.5px solid #d9c2a0;margin:5px 0 3px;line-height:1.4;text-shadow:none!important}
+.regAgree a{color:#b84c00!important;font-weight:700;text-decoration:underline}
+.lfCopy a{color:#8a4a12;font-weight:700;text-decoration:underline}
+@media(max-width:860px){#login.townPic #loginForm .lfCopy a{color:#ffe066!important;text-shadow:0 1px 0 #1d2340,1px 0 0 #1d2340,-1px 0 0 #1d2340,0 -1px 0 #1d2340,0 2px 6px rgba(0,0,0,.6)!important}}
+.regAgree input{width:auto;margin-top:2px;flex:none}
+#goHomeBtn{pointer-events:auto;align-self:flex-start;order:2;padding:4px 10px;border-radius:999px;background:rgba(42,26,14,.86);color:#fff3d6;border:2px solid #ffd770;font:700 12px/1.2 Kodchasan,sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.35);cursor:pointer}
+#goHomeBtn.hidden{display:none!important}
+
+.regAgree.hidden,#pin2Wrap.hidden{display:none!important}
+#loginErr{color:#d93025;font-weight:700;font-size:13px;text-align:center}
+
+/* v35: iPad bag grid fix, mobile contact delete mode, hot-selling bar, stall themes */
+.bagSlots{align-content:start}
+@media (min-width:621px) and (max-width:1180px){
+  .bagG{grid-template-columns:64px minmax(0,1fr)!important}
+  .bagDet{grid-column:1/-1}
+  .bagSlots{grid-template-columns:repeat(auto-fill,minmax(62px,1fr));max-height:46vh;align-content:start}
+  .bagSlots .bslot{width:100%;height:62px;aspect-ratio:auto;box-sizing:border-box}
+}
+/* 🐞 short landscape (phone sideways): item card goes beside the grid, not under it (its Eat/Use buttons were off-screen) */
+@media (min-width:621px) and (max-height:500px){
+  .bagG{grid-template-columns:56px minmax(0,1fr) 200px!important}
+  .bagDet{grid-column:auto!important;position:sticky;top:0;max-height:calc(100dvh - 80px);overflow-y:auto}
+  .bagSlots{max-height:calc(100dvh - 150px)!important}
+}
+.phScr button{touch-action:manipulation!important}
+.cDelBtn{min-width:74px!important;min-height:36px!important;padding:6px 12px!important;font-weight:700!important;background:linear-gradient(#e04848,#b52a2a)!important;color:#fff!important;border-color:#ffd0d0!important;flex:none}
+
+/* v36: quest/story need badge in market & shops */
+.needTag{display:inline-block;margin-left:5px;padding:1px 6px;border-radius:999px;font-size:10.5px;font-weight:700;background:#ffe9a8;color:#6b4100;border:1px solid #d9a02b;vertical-align:middle}
+.needTag.ms{background:#ffd6e5;color:#7a1338;border-color:#d85c88}
+
+
+/* v39: clear gap between Chat button and Go Home button */
+#goHomeBtn{margin-top:28px!important}
+
+/* v40: allow main story HUD hint to wrap 2 lines so item source stays visible */
+#card.v2>#msLine em{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25}
+
+/* v57: Haunted House Quick Chat bar */
+#hgQcBar{position:fixed;right:10px;top:calc(env(safe-area-inset-top) + 12px);z-index:42;display:flex;flex-direction:column-reverse;align-items:flex-end;gap:5px;max-width:min(230px,58vw)}
+#hgQcBar .hgQcTog{padding:6px 11px;border-radius:999px;background:rgba(38,16,52,.92);color:#f3d8ff;border:1.5px solid #a864d4;font-size:12.5px;font-weight:700;min-height:0;box-shadow:0 3px 10px rgba(0,0,0,.45)}
+#hgQcBar .hgQcGrid{display:flex;flex-wrap:wrap;gap:4px}
+#hgQcBar.min .hgQcGrid{display:none}
+#hgQcBar .hgQcBtn{padding:5px 8px;border-radius:999px;background:rgba(28,12,40,.9);color:#fff2ff;border:1px solid rgba(190,130,240,.55);font-size:11.5px;font-weight:700;min-height:0;touch-action:manipulation}
+#hgQcBar .hgQcBtn:active{transform:scale(.95);background:#5b2480}
+
+/* v64: furniture details in shop cards & expandable detail panel */
+#panel .looks.rshop>.look.fcard em{display:block!important;font-style:normal;font-size:.72em;line-height:1.25;color:#5c4b3a;margin:2px 0 3px;min-height:22px}
+#panel .looks.rshop>.look.fcard.picked canvas{outline:3px solid #6b4ce6;outline-offset:2px}
+
+/* 📖 main-story bar can fold to just its icon */
+#card.v2>#msLine .msFold{text-decoration:none;flex:none;font-weight:700;font-size:15px;padding:0 4px;opacity:.75}
+#card.v2>#msLine.fold{width:auto!important;padding:4px 6px}
+#card.v2>#msLine.fold span,#card.v2>#msLine.fold .msFold{display:none}
+.look .favB{min-width:0;padding:2px 8px;font-size:15px;line-height:1.2;margin:2px 0}
+
+/* 📦 storage box rows: grade colour (same 5 as the bag) */
+.item.ig1{border-left:4px solid #b9b2a4}.item.ig2{border-left:4px solid #2e9e3a;background:linear-gradient(90deg,rgba(123,224,123,.18),transparent 60%)}.item.ig3{border-left:4px solid #1d7fd6;background:linear-gradient(90deg,rgba(98,184,255,.2),transparent 60%)}.item.ig4{border-left:4px solid #9a45d6;background:linear-gradient(90deg,rgba(208,140,255,.22),transparent 60%)}.item.ig5{border-left:4px solid #e07b00;background:linear-gradient(90deg,rgba(255,200,77,.3),transparent 60%)}
+#langBtn{position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:60;border-radius:999px;border:2px solid #d9a94f;background:#fff8e6;color:#5a3b12;font:700 13px system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 6px #0003}
+/* ⚡ job mini-games + ⭐ stars */
+.miniG{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9000;width:min(92vw,380px);background:#1f2433;color:#fff;border:3px solid #ffd65a;border-radius:16px;padding:14px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.6);touch-action:none;user-select:none}
+body:has(#miniG) #reqs{visibility:hidden}   /* a question card waits until the mini-game is over */
+.miniG .mgH{font-weight:800;font-size:17px}.miniG .mgHint{opacity:.85;margin:4px 0 10px}.miniG .mgQ{font-size:18px;font-weight:700;margin:8px 0;color:#ffe9a8}
+.miniG .mgOpts{display:grid;gap:8px}.miniG button{font:inherit;font-size:17px;padding:12px;border-radius:12px;border:0;background:#3a4560;color:#fff;font-weight:700}
+.miniG .mgBig{width:100%;font-size:24px;padding:18px;background:#e8a32c;margin-top:8px}
+.miniG .mgBar{height:14px;background:#333;border-radius:7px;overflow:hidden}.miniG .mgBar i{display:block;height:100%;width:0;background:#7fe08a}
+.miniG .mgTrack{position:relative;height:34px;background:#333;border-radius:8px;margin:6px 0}.miniG .mgTrack b{position:absolute;top:0;bottom:0;background:#4caf50;border-radius:6px}
+.miniG .mgTrack i{position:absolute;top:-4px;bottom:-4px;width:4px;margin-left:-2px;background:#fff;box-shadow:0 0 6px #fff}
+.starPop{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:9001;text-align:center;pointer-events:none;color:#fff;text-shadow:0 2px 6px #000;font-weight:800}
+.starPop .spS>span{display:inline-block;opacity:.25;animation:stIn .4s both}.starPop .spS>span.on{opacity:1}
+.starPop small{display:block;font-size:18px;margin-top:4px}
+@keyframes stIn{from{transform:scale(0) rotate(-90deg)}to{transform:scale(1)}}
+/* 💬 resize grip stays on top of the chat tabs (tabs stop before it) */
+#chatBox #cbResize{z-index:30!important}#chatBox .cbHead{margin-right:26px}
+/* 🆘 login help form */
+#lhBtn{display:block}
+#lhRow{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;margin:6px 0}
+#login #lhRow #lhBtn,#lhRow #fbTeam{margin:0;padding:5px 12px!important;border-radius:999px;background:rgba(255,248,234,.94)!important;color:#5a3620!important;
+  font-size:12.5px!important;font-weight:700;text-decoration:none;text-shadow:none!important;opacity:1!important;box-shadow:0 2px 6px rgba(0,0,0,.3)!important;border:1.5px solid #c9a45a!important}
+#lhRow #fbTeam{background:#1877f2!important;color:#fff!important;border-color:#0f5bc4!important}
+.lhFb{text-align:center;font-weight:700;color:#1877f2;font-size:14px}
+#lhBox{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+#lhBox .lhCard{width:min(380px,100%);background:#fff8ea;color:#3a2a1e;border-radius:18px;padding:18px;box-shadow:0 18px 50px rgba(0,0,0,.55);display:flex;flex-direction:column;gap:8px;animation:pop .25s ease-out}
+#lhBox h3{margin:0;font-family:Kodchasan;font-weight:600;font-size:20px;text-align:center}
+#lhBox p{margin:4px 0 8px;text-align:center}
+.lhKinds{display:flex;gap:6px}.lhKinds button{flex:1;padding:8px;border-radius:12px;border:2px solid #e2cfa8;background:#fff;font:inherit;font-weight:600;cursor:pointer}
+.lhKinds button.on{background:#ffd25a;border-color:#c9a45a}
+.lhTip{color:#7a6250;line-height:1.5}
+#lhText{width:100%;border:2px solid #e2cfa8;border-radius:12px;padding:8px 10px;font:inherit;resize:vertical}
+#lhErr{color:#d8463c;min-height:16px;font-size:13px}
+/* 🌈 rarity frame on the round item icons (market grid): 1 grey · 2 green · 3 blue · 4 purple · 5 orange */
+#panel .list.rlist>.famH{grid-column:1/-1;margin:6px 0 0;text-align:left}
+#panel .list.rlist>.item>.nm .rtag{display:inline-block;margin:2px 0 0;font-size:9.5px}
+#panel .list.rlist>.item.rr1>.em{background:radial-gradient(circle at 50% 40%,#f2f2f2,#c4c4c4);box-shadow:inset 0 -4px 0 rgba(0,0,0,.15),0 0 0 3px #8a8a8a}
+#panel .list.rlist>.item.rr2>.em{background:radial-gradient(circle at 50% 40%,#dcf7d8,#8fd68a);box-shadow:inset 0 -4px 0 rgba(0,80,0,.2),0 0 0 3px #2e9e3a}
+#panel .list.rlist>.item.rr3>.em{background:radial-gradient(circle at 50% 40%,#d8ecff,#7fb8f0);box-shadow:inset 0 -4px 0 rgba(0,40,120,.2),0 0 0 3px #1d7fd6}
+#panel .list.rlist>.item.rr4>.em{background:radial-gradient(circle at 50% 40%,#f0dcff,#c08ef0);box-shadow:inset 0 -4px 0 rgba(60,0,120,.2),0 0 0 3px #9a45d6,0 0 10px #b06cf0}
+#panel .list.rlist>.item.rr5>.em{background:radial-gradient(circle at 50% 40%,#fff1d0,#ffb347);box-shadow:inset 0 -4px 0 rgba(150,60,0,.2),0 0 0 3px #e07b00,0 0 14px #ffae3a;animation:rrGlow 1.6s ease-in-out infinite alternate}
+#panel .list.rlist>.item.rr6>.em{background:radial-gradient(circle at 50% 40%,#ffeade,#f59a7c);box-shadow:inset 0 -4px 0 rgba(120,0,20,.2),0 0 0 3px #d8303c,0 0 14px #ff8a5c}
+@keyframes rrGlow{to{box-shadow:inset 0 -4px 0 rgba(150,60,0,.2),0 0 0 3px #e07b00,0 0 22px #ffd27a}}
+.list:not(.rlist)>.item.rr3,.list:not(.rlist)>.item.rr4,.list:not(.rlist)>.item.rr5,.list:not(.rlist)>.item.rr6{box-shadow:inset 4px 0 0 var(--rrc)}
+.item.rr3{--rrc:#1d7fd6}.item.rr4{--rrc:#9a45d6}.item.rr5{--rrc:#e07b00}.item.rr6{--rrc:#d8303c}
+
+/* 💳 VIP level in chat: a little card + the name in the level's colour (same colours as the name-tag card) */
+.vipC{display:inline-block;min-width:1.5em;margin-right:3px;padding:0 3px;border-radius:3px;font:900 .8em/1.25 sans-serif;text-align:center;color:#fff;-webkit-text-stroke:.6px #2a1808;paint-order:stroke;border:1px solid rgba(0,0,0,.4);box-shadow:inset 0 2px 0 rgba(0,0,0,.25);vertical-align:1px}
+.vipC.v1{background:linear-gradient(135deg,#e7a35f,#9c5a1f)}.vipC.v2{background:linear-gradient(135deg,#eef2f7,#98a3b3)}.vipC.v3{background:linear-gradient(135deg,#ffe066,#d99a00)}.vipC.v4{background:linear-gradient(135deg,#7ff0e0,#1ea89a)}.vipC.v5{background:linear-gradient(135deg,#ff8be0,#8b5cff)}
+.vipN.v1,#cbMsgs b.vipN.v1{color:#e7a35f}.vipN.v2,#cbMsgs b.vipN.v2{color:#dfe6ee}.vipN.v3,#cbMsgs b.vipN.v3{color:#ffd23a}.vipN.v4,#cbMsgs b.vipN.v4{color:#5ee8d6}.vipN.v5,#cbMsgs b.vipN.v5{background:linear-gradient(90deg,#ff8be0,#a98bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.vipC.vg{box-shadow:0 0 6px 1px #fff6b0,inset 0 2px 0 rgba(0,0,0,.25);background-size:250% 250%!important;animation:vipShine 2.4s linear infinite}
+.vipC.vg::after{content:'';font-size:.7em;margin-left:1px}
+@keyframes vipShine{0%{filter:brightness(1)}50%{filter:brightness(1.35)}100%{filter:brightness(1)}}
+/* 💎 shop / gems hub / 🏍️ transit tiles: one base, color per kind via --c1 --c2 --bd */
+.shopT,.trT,.gemT,.trHome{--c1:#fff;--c2:#f1ecff;--bd:#b9a6e0;position:relative;border-radius:16px!important;border:2px solid var(--bd)!important;background:linear-gradient(180deg,var(--c1),var(--c2))!important;box-shadow:0 3px 0 var(--bd)!important;color:#3a2a4a}
+.k-card{--c1:#eef8ff;--c2:#cfe9ff;--bd:#6fb3ec}
+.k-pass,.g-pass{--c1:#fffbe8;--c2:#ffe9a8;--bd:#e0b000}
+.k-starter,.g-sup{--c1:#fff2f6;--c2:#ffd6e4;--bd:#f08ab0}
+.k-win{--c1:#fff6ec;--c2:#ffdcb8;--bd:#e08a40}
+.k-bus{--c1:#f0fbff;--c2:#c8ecff;--bd:#3f98d0}
+.g-top,.trHome{--c1:#f2fff0;--c2:#c9f2c4;--bd:#3f9f4a}
+.shopT:disabled,.trT:disabled,.trHome:disabled{opacity:.55;filter:grayscale(.5)}
+/* tiles in a grid: icon, name, price pill at the bottom */
+.shopG,.trG{align-items:stretch}
+.shopT,.trT{display:flex!important;flex-direction:column;align-items:center;gap:2px;text-align:center;padding:12px 6px 8px!important;min-height:110px;overflow:hidden}
+.shopT .ic,.trT .ic{font-size:30px;line-height:1.1;width:100%}
+img.cardIc{height:1.5em!important;width:auto!important;max-width:none!important;object-fit:contain;vertical-align:middle}img.cardIc.big{height:44px!important}
+.shopT .nm2,.trT b{font-size:14px;line-height:1.25}
+.shopT small,.trHome small,.gemT small{font-size:11px;opacity:.8;line-height:1.3}
+.shopT .pz,.trT .pz,.trHome .pz{margin-top:auto;background:linear-gradient(180deg,#ffe36b,#f5a800);color:#5a3a00;font-weight:900;font-size:15px;border-radius:999px;padding:3px 16px;box-shadow:0 2px 0 #c98400;white-space:nowrap}
+/* full-width rows: icon, name + note, price/arrow on the right */
+.gemT,.trHome{display:flex!important;width:100%;align-items:center;gap:12px;text-align:left;margin:0 0 8px;padding:12px 14px!important}
+.trHome{margin-top:8px;color:#1e4a22}
+.gemT .ic,.trHome .ic{font-size:32px}.gemT .nm,.trHome .nm{flex:1;display:flex;flex-direction:column}.gemT b{font-size:17px}.trHome .pz{margin:0}
+.gemT .go{font-size:26px;font-weight:900;opacity:.5}
+.gemT .bd{position:absolute;top:-6px;left:40px;font-style:normal;min-width:20px;height:20px;line-height:20px;padding:0 5px;border-radius:10px;background:#ff4d6d;color:#fff;font-size:12px;font-weight:800;text-align:center}
+.gemT.g-top{padding:16px 14px!important}.gemT.g-top .ic{font-size:40px}.gemT.g-top b{font-size:20px}
+.gemHero{display:flex;align-items:center;gap:12px;margin:4px 0 10px;padding:12px 16px;border-radius:18px;background:linear-gradient(135deg,#8a5cf0,#c48bff 60%,#ff9ad9);color:#fff;box-shadow:0 3px 0 #5a2aa8,inset 0 2px 0 #fff5}
+.gemHero .gi{font-size:40px;filter:drop-shadow(0 2px 3px #0004);animation:gemBob 2s ease-in-out infinite}
+.gemHero span{display:flex;flex-direction:column}.gemHero small{font-size:12px;opacity:.9}.gemHero b{font-size:28px;line-height:1.1;text-shadow:0 2px 0 #5a2aa8}
+@keyframes gemBob{50%{transform:translateY(-3px) rotate(-6deg)}}
+
+/* 🤝 trade window v2: small item tiles, search, tap to add / remove */
+#tradeWin .trade .col{min-height:0;padding:6px}
+#tradeWin .trade .col>b{display:block;font-size:13px;margin-bottom:4px}
+.tOffer{display:flex;flex-wrap:wrap;gap:4px;min-height:48px;align-content:flex-start}
+.tOffer .tEmpty{margin:auto;font-size:12px}
+.tMon{margin-top:4px;font-size:13px}
+.tChip,.tTile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:3px 2px 2px;min-height:0;border-radius:10px;border:2px solid #d9c49a;background:#fffaf0;color:var(--k-ink,#2b2340);line-height:1;box-shadow:none}
+.tChip{width:46px;height:46px}.tChip.them{cursor:default}
+.tChip img,.tChip canvas,.tTile img,.tTile canvas{max-width:30px;max-height:28px}
+.tChip>i,.tTile>i{position:absolute;right:3px;bottom:2px;font-style:normal;font-size:11px;font-weight:800;text-shadow:0 0 2px #fff,0 0 2px #fff}
+.tChip s,.tTile s{text-decoration:none;font-size:9.5px;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;opacity:.85}
+.tChip s{display:none}
+.tMoneyRow{margin-top:8px;align-items:center;gap:6px}.tMoneyRow span{font-size:13px;white-space:nowrap}.tMoneyRow input{flex:1;min-width:0}
+.tFind{margin-top:8px}.tFind input{width:100%;box-sizing:border-box;height:36px;border-radius:12px;border:2px solid #c9a45a;padding:0 12px;font-size:14px}
+#tradeWin .tTabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:6px 0}#tradeWin .tTabs::-webkit-scrollbar{display:none}
+#tradeWin .tTabs button{flex:none;padding:5px 10px;font-size:12.5px;border-radius:999px;min-height:0;white-space:nowrap}
+#tradeWin .tTabs button i{font-style:normal;font-size:10px;margin-left:4px;opacity:.75}
+.tGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:5px;max-height:34vh;overflow-y:auto;padding:4px;background:rgba(58,36,20,.08);border-radius:12px;align-content:start}
+.tTile{height:64px;padding-top:4px}
+.tTile.r2{border-color:#2e9e3a}.tTile.r3{border-color:#1d7fd6}.tTile.r4{border-color:#9b4dd6}.tTile.r5{border-color:#e0a020}
+.tTile.on{background:#fff3c4;box-shadow:0 0 0 2px #f2c14e inset}
+.tTile.full{opacity:.45}
+.tTile em{position:absolute;left:3px;top:2px;font-style:normal;font-size:10px;font-weight:800;color:#fff;background:#2e9e3a;border-radius:6px;padding:1px 4px}
+.tTile u{position:absolute;right:2px;top:2px;text-decoration:none;font-size:8.5px;font-weight:700;background:#3b2f5c;color:#fff;border-radius:6px;padding:1px 3px}
+.tBtns{margin-top:10px}
+/* phones (iPhone Safari above all): glowing box-shadow / filter loops repaint every frame → keep the glow, stop the loop */
+@media (pointer:coarse){#topupBtn,#passBtn.tpHas,#meGems.tpHas,#panel .list.rlist>.item.rr5>.em{animation:none!important}.vipC.vg{animation:none!important;filter:brightness(1.15)}}
+#dlgScene{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 38%;z-index:54;background:#000;animation:dlgSc .5s ease}#dlgScene.hidden{display:none}@keyframes dlgSc{from{opacity:0}}
+#flyBtn{background:radial-gradient(circle at 35% 28%,#cfeaf7,#6fb0d8 62%,#3f7fae)!important;border:3px solid var(--k-ink,#3e2414)!important;border-radius:50%!important;padding:0!important}#flyBtn:not(.hidden){display:flex!important;flex-direction:column;align-items:center;justify-content:center}#flyBtn>span{display:block;width:38px;height:21px;flex:none;background:url(assets/wings.webp?v=1) 0 -21.5px/114px 64.5px}#flyBtn.on{box-shadow:0 0 0 3px #ffd770,0 0 14px 4px rgba(255,140,40,.85)!important}
+
+/* 👤 profile: achievements + gear cards (own classes: the generic .tchips span rule hid the pixel icons inside) */
+.pSec{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 2px 7px;font-weight:800;font-size:14.5px}
+.pSec small{font-weight:600;font-size:11.5px;opacity:.6;margin-left:4px}#panel .pSec button{flex:none;width:auto;margin:0;padding:5px 12px;font-size:12px;min-height:0}
+.pEmpty{font-size:12.5px;opacity:.65;padding:8px 10px;border-radius:12px;background:#0000000a}
+.achRow{display:flex;flex-wrap:wrap;gap:7px}
+.achC{display:inline-flex;align-items:center;gap:6px;padding:6px 12px 6px 8px;border-radius:999px;background:#fff;border:2px solid var(--rc);box-shadow:0 2px 0 #00000014;font-size:13px;--pxs:18px}
+.achC b{font-weight:800}
+.gearG{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:7px}
+.gearC{display:flex;align-items:center;gap:8px;padding:7px 8px 7px 6px;border-radius:12px;background:#fff;border:1px solid #0000001a;box-shadow:0 2px 0 #00000012;min-width:0;--pxs:26px}
+.gearC .gi{flex:none;width:32px;height:32px;display:grid;place-items:center;border-radius:9px;background:#f3ecdf;font-style:normal;font-size:20px}
+.gearC .gn{flex:1;min-width:0;font-size:12.5px;font-weight:700;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gearC .gl{flex:none;font-size:12px;font-weight:800;padding:2px 8px;border-radius:999px;background:#ece4d4;color:#6b5a40}
+.gearC.t2{border-color:#ffc83a88}.gearC.t2 .gl{background:linear-gradient(#ffe07a,#ffc83a);color:#5a3d00}
+.gearC.t3{border-color:#a46bff88}.gearC.t3 .gl{background:linear-gradient(#c29bff,#8f55f5);color:#fff}
+.gearC.t4{border-color:#ff4a3a88}.gearC.t4 .gl{background:linear-gradient(#ff7a5a,#e8321f);color:#fff}
+.npcSay .ttsBtn{margin-left:auto;background:none;border:0;font-size:20px;cursor:pointer;padding:2px 4px}
+#dlg .dlgTts{position:absolute;top:6px;right:10px;width:36px;height:36px;border-radius:50%;padding:0;font-size:18px;z-index:2}
+
+/* =====================================================================================================================
+   🪵 SKIN v3 "ป้ายไม้ร้านไทย" (8 Dec): one ink for every outline, one paper, one dark board, colours taken from the
+   town itself (marigold, banana leaf, chili, lake). Panel titles are painted wooden shop signs. LOOKS ONLY, last layer.
+   ===================================================================================================================== */
+:root{--k-ink:#3d2b2e;--cw-ink:#3d2b2e;--h-ink:#3d2b2e;--k-cream:#fbf3e3;--k-cream2:#f0e1c6;--cw-cream:#fbf3e3;--cw-cream2:#f0e1c6;
+  --k-sun:#f2b33d;--k-sunDk:#b9781a;--k-berry:#d9543f;--k-berryDk:#9e3326;--k-mint:#6aa84f;--k-mintDk:#3f7a2e;
+  --k-sky:#3fa3b8;--k-skyDk:#22707f;--k-grape:#8a5a9e;--k-grapeDk:#5e3a70;--k-orange:#e7853c;--k-orangeDk:#a8541c;
+  --cw-dark:rgba(52,36,34,.88);--v3-board:rgba(52,36,34,.88);--v3-wood:#8f5b3d;--v3-woodDk:#6b4130;--v3-paper:#fbf3e3;--v3-cream:#fff3d6;
+  --v3-grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .15 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* paper panels: a little paper grain so they read as printed, not flat plastic */
+.paper,#card:not(.v2),.sheet,.box,.tutCard,.mapBox,.req,#downView{background:var(--v3-grain),linear-gradient(#fffaf0,var(--v3-paper) 80px) border-box!important}
+/* the signature: titles on a painted wooden sign with two nails */
+.sheet h2,#dlg .dlgName{background:radial-gradient(circle at 12px 50%,#d9c3a0 0 2.5px,#4a2e22 3px,transparent 3.5px),radial-gradient(circle at calc(100% - 12px) 50%,#d9c3a0 0 2.5px,#4a2e22 3px,transparent 3.5px),
+  repeating-linear-gradient(176deg,rgba(255,255,255,0) 0 7px,rgba(60,30,15,.12) 7px 8px,rgba(255,255,255,0) 8px 15px),linear-gradient(var(--v3-wood),var(--v3-woodDk))!important;
+  color:var(--v3-cream)!important;-webkit-text-stroke:3px var(--k-ink);text-shadow:none!important}
+.sheet h2{padding-left:24px!important}
+.sheet h2 small,.sheet h2 .bagCnt{color:#f3dcb4!important;text-shadow:0 1px 0 var(--k-ink)!important}
+/* buttons: flat two-tone in the town's colours (no glassy cyan shine) */
+button{background:linear-gradient(#fffaf0 0 50%,#f1e4cc 50%)}
+button.primary,.tabs button.primary{background:linear-gradient(#f8cb67 0 50%,var(--k-sun) 50%) border-box!important;color:var(--k-ink)!important;text-shadow:none!important}
+button.good{background:linear-gradient(#8cc370 0 50%,var(--k-mint) 50%);color:#fff;text-shadow:0 1px 0 var(--k-mintDk)}
+button.warn,button.x{background:linear-gradient(#e7735f 0 50%,var(--k-berry) 50%)!important}
+.tabs button{background:linear-gradient(#fffaf0 0 50%,#f1e4cc 50%) border-box!important}
+button:focus-visible{outline:3px solid var(--k-sky)!important;outline-offset:2px}
+input:focus{box-shadow:0 0 0 3px rgba(63,163,184,.3)}
+.fld:focus-within{box-shadow:0 3px 0 var(--k-ink),0 0 0 4px rgba(63,163,184,.3)!important}
+/* the clock: a paper tag like the rest instead of a cyan pill */
+#mClock{background:var(--v3-grain),linear-gradient(#fffaf0,var(--v3-paper))!important}
+#mClock *{color:var(--k-ink)!important;text-shadow:none!important}
+/* every dark see-through HUD plate (status, chat, news line) is the same cocoa board */
+#hud #ticker,#hud #chatBox,#card.v2 .sInfo,#card.v2 .bars,#hud #card.v2 .sInfo{background:var(--v3-board)!important}
+#hud #ticker{border-color:rgba(255,243,214,.25)!important}
+.secT{border-color:rgba(61,43,46,.22)}
+.sheet h2 .bagCnt{color:var(--k-ink)!important;text-shadow:none!important;-webkit-text-stroke:0!important}
+button:disabled,button.primary:disabled,button.good:disabled,button.warn:disabled{background:#e8dfcf!important;color:#94857a!important;text-shadow:none!important;box-shadow:none!important}
+#dlg .dlgName{-webkit-text-stroke:0!important;text-shadow:0 2px 0 var(--k-ink),0 0 3px rgba(40,22,18,.8)!important;padding-left:24px!important;padding-right:24px!important}
+.sheet h2{paint-order:stroke fill}
+#reqTop{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:7;display:flex;flex-direction:column;gap:8px;width:min(390px,92vw);pointer-events:none}   /* pop-ups raised while a panel is open sit over it */
