@@ -63,7 +63,7 @@ const dgSend = (o, ms = 900) => { const t = performance.now(); if (t < DGBUSY) r
 const dgBeat = f => Math.max(640, 1020 - f * 20), dgAim = P => { const x = performance.now() % (2 * P) / P, d = Math.abs((x < 1 ? x : 2 - x) - .5); return d < .09 ? 2 : d < .27 ? 1 : 0; };
 Object.assign(FN, {
   dgDoor(m) { if (performance.now() < DGBUSY) return; DGBUSY = performance.now() + 1600; const c = document.querySelector('#panelBody .dgMe'), go = () => { DGBUSY = 0; if (panel?.kind === 'dg') dgSend({ a: 'door', i: m.i }); };
-    if (!c || dgStill()) return go(); c.style.setProperty('--gx', (m.x - 50) * 3.1 + '%'); c.classList.add('go'); let k = 0; const t = setInterval(() => { dgMe(c, ++k); if (k > 4) { clearInterval(t); go(); } }, 95); },
+    if (!c || dgStill()) return go(); c.style.setProperty('--gx', (m.x - 50) / .29 + '%'); c.classList.add('go'); let k = 0; const t = setInterval(() => { dgMe(c, ++k); if (k > 4) { clearInterval(t); go(); } }, 95); },
   dgAct(m) { dgSend({ a: 'act', x: m.x, ...(m.x === 'atk' ? { q: dgStill() ? 1 : dgAim(dgBeat(DGV?.g?.f || 1)) } : {}) }); },
   dgLeave() { const b = DGV?.g?.bag; popup(`ออกจากถ้ำตอนนี้ ได้ของในกระเป๋าครบ<br><b>${money(b?.money || 0)}</b>`, [['ออกจากถ้ำ', 'primary', () => dgSend({ a: 'leave' })], ['ลุยต่อ', '', () => { }]]); },
 });
