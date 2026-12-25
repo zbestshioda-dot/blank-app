@@ -31,6 +31,12 @@ const DEFAULT_LOOK = { hair: 'brown', shirt: 'white', pants: 'gray' };
 // starter colours are known before login (the creator screen); everything else comes from the server
 const STARTER_COLORS = { shirt: { white: '#ffffff', blue: '#5aa0e0', green: '#7cc06a', red: '#e0645a' }, hair: { brown: '#6e4528' }, pants: { gray: '#bdbdbd' } };
 const lookColor = (cat, id) => typeof id === 'string' && id[0] === '#' ? id : G?.looks?.[cat]?.[id]?.color || STARTER_COLORS[cat][id] || STARTER_COLORS[cat][Object.keys(STARTER_COLORS[cat])[0]];
+// 😴 whole characters with a face of their own (server/yeargift.js): their eyes shut too. [skin row to copy from, boxes to wipe [x, y, w, h], lids [x, y]] in cell pixels; ajdang wears dark glasses
+const OWN_SHUT = { 'mnew:down0': [74, [[49, 70, 7, 1], [49, 71, 9, 3], [69, 70, 8, 1], [68, 71, 9, 3]], [[53, 72], [72, 72]]], 'mnew:left0': [74, [[47, 70, 9, 4]], [[51, 72]]], 'jhong:down0': [68, [[50, 69, 8, 4], [68, 69, 8, 4]], [[53, 71], [72, 71]]], 'jhong:left0': [68, [[48, 69, 9, 5]], [[52, 71]]] };
+function ownShut(g, c, frame) {
+  const o = OWN_SHUT[frame.replace(/^f(?=mnew|jhong)/, '')]; if (!o) return; g.imageSmoothingEnabled = false; for (const [x, y, w, h] of o[1]) g.drawImage(c, x, o[0], w, 1, x, y, w, h);
+  g.fillStyle = '#3a1c22'; for (const [x, y] of o[2]) for (let i = -4; i <= 4; i++) g.fillRect(x + i, y + (Math.abs(i) > 3 ? -1 : Math.abs(i) > 1 ? 0 : 1), 1, 1);
+}
 // one tinted frame, cached per (frame, colours)
 function charFrame(frame, lk) {
   const key = `${frame}|${lk.shirt}|${lk.pants}|${lk.hair}|${lk.face || ''}|${lk.skin || ''}|${lk.hs || ''}|${lk.shut || ''}`; let c = chGet(key); if (c) return c;
@@ -52,6 +58,7 @@ function charFrame(frame, lk) {
     t.globalCompositeOperation = 'destination-in'; t.drawImage(L[0], L[1], L[2], w, h, 0, 0, w, h);
     g.drawImage(tmp, 0, 0);
   });
+  if (lk.shut) ownShut(g, c, frame);
   if (sk) { dropSpecks(g, w, h, 5); outline1(g, w, h); }   // (a hair strand cut off by a mask leaves a loose dot: gone before the outline)   // ✏️ new body: a full 1-px dark outline round the finished figure (hair style, hat and all; user 20 Dec)
   if (real && faceOk) chPut(key, c);   // (a stand-in while the outfit sheet loads is not kept; chSrc makes a new object each call, so compare by 'was it found')
   return c;

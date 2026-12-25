@@ -62,3 +62,10 @@ function drawInBed(p, bx, by, k, t) {
   ctx.fillStyle = '#fffdf6'; ctx.beginPath(); ctx.ellipse(X(.44), Y(.45), w * .075, h * .36, .08, 0, 7); ctx.fill(); ctx.stroke(); ctx.restore();   // the turned-down edge
   ctx.strokeStyle = '#2f2018'; ctx.lineWidth = Math.max(1.5, TS * .035); ctx.stroke(q); ctx.restore();
 }
+// 🔍 all the poses of some outfits on one picture (a PNG data URL): __lt.sit(['mnew'], 3); call it twice, the sheets load first
+function sitSheet(l, k = 3) {
+  const c = document.createElement('canvas'), S = 110 * k; c.width = S * 7; c.height = S * l.length; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.fillStyle = '#a9c98c'; g.fillRect(0, 0, c.width, c.height);
+  l.forEach((of, r) => [['front', 'bench'], ['side', 'bench'], ['back', 'bench'], ['front', 'floor'], ['side', 'floor', 1], ['front', 'floor', 1]].forEach(([v, m, sh], i) => drawCharTo(g, { id: 1, g: 'm', of, lk: {}, shut: !!sh }, S * (i + .5), S * (r + .82), k, v, 0, false, m)));
+  l.forEach((of, r) => { g.save(); g.translate(S * 6.9, S * (r + .55)); g.rotate(-Math.PI / 2); drawCharTo(g, { id: 1, g: 'm', of, lk: {} }, 0, 0, k, 'front', 0, false, false, true); g.restore(); });
+  return c.toDataURL('image/png');
+}
