@@ -2730,7 +2730,7 @@ function pushTick() {
   const y = new Date(now() + 7 * 3600e3 - 864e5).toISOString().slice(0, 10);
   for (const o of accounts.values()) if (o.push?.length && !o.ws && o.lastLogin && o.lastLogin < today && o.pushBack !== o.lastLogin) {   // 💌 away 1-5 days: their sweetheart (or closest townsperson) misses them, once per absence
     const gap = Math.round((Date.parse(today) - Date.parse(o.lastLogin)) / 864e5); if (gap < 1 || gap > 5 || (gap === 1 && (o.loginStreak || 0) >= 2 && !o.npcLove)) continue;
-    const lv = o.npcLove && FOLK_DEF[o.npcLove.id], best = lv ? null : Object.entries(o.folk || {}).filter(([id, f]) => FOLK_DEF[id] && f.p >= 3).sort((x, y2) => y2[1].p - x[1].p)[0], def = lv || (best && FOLK_DEF[best[0]]); if (!def) continue;
+    const lv = o.npcLove && FOLK_DEF[o.npcLove.id], best = lv ? null : Object.entries(S3.alive(o) || {}).filter(([id, f]) => FOLK_DEF[id] && f.p >= 3).sort((x, y2) => y2[1].p - x[1].p)[0], def = lv || (best && FOLK_DEF[best[0]]); if (!def) continue;
     const nm = def.name.replace(/\s*\(.*$/, ''); o.pushBack = o.lastLogin; o.sd = true; dirty = true;
     PUSH.send(o, lv ? `💌 ${nm}: คิดถึงนะ...` : `💬 ${nm}: ช่วงนี้ไม่เห็นหน้าเลย`, lv ? 'วันนี้ว่างไหม มาเดทกันหน่อยสิ 💕' : gap > 1 ? `หายไป ${gap} วันแล้ว คนในเมืองถามถึงอยู่นะ` : 'วันนี้แวะมาคุยกันหน่อยไหม', { tag: 'miss' });
   }
@@ -4370,7 +4370,7 @@ function folkAdd(a, def, n, why) {
 }
 // the walking townsperson (npc) or the counter a staff member / shopkeeper stands at; null when not close enough
 function folkNear(a, def, npcId) {
-  if (folkHidden(a, def)) return null;
+  if (folkHidden(a, def) || S3.gone(a, def.id)) return null;
   if (FAM.married(a) && a.fam.id === def.id && inOwnHome(a)) return { id: null };   // 💍 your husband / wife is at home with you
   if (def.desk) return def.sts.map(id => ST[id]).find(p => p && areaId(a) === p.area && dist(a, p) <= 5) ? { id: null } : null;
   const n = npcs.find(x => (npcId != null ? x.id === npcId : true) && x.fid === def.id);
@@ -4382,7 +4382,7 @@ function folkTalkDesk(a, m) {
   const f = folkOf(a, def.id), d = dayKey(); if (f.talk === d) return; f.talk = d; folkAdd(a, def, 1, `คุยกับ${def.name}`); quest(a, 'folk');
 }
 function folkTalk(a, n) {
-  const def = FOLK_DEF[n.fid]; if (!def || areaId(a) !== n.area || dist(a, n) > 3.5) return;
+  const def = FOLK_DEF[n.fid]; if (!def || S3.gone(a, def.id) || areaId(a) !== n.area || dist(a, n) > 3.5) return;
   nbEv(a, 'chat'); tgRun(a, 'folktalk'); nxEv(a, 'folktalk'); tourHint(a, 'folktalk');   // A validated greeting counts even after today's friendship bonus.
   const f = folkOf(a, def.id), d = dayKey();
   if (f.talk === d) return; f.talk = d; folkAdd(a, def, 1, `คุยกับ${def.name}`); quest(a, 'folk');
@@ -4392,7 +4392,7 @@ function folkTalk(a, n) {
 const NO_LOVE = new Set(['mprang', 'james', 'd_templeboy', 'd_monk']);
 const loveOk = def => !NO_LOVE.has(def.id);   // 💘 every grown-up can be courted (kids and the monks never)
 function folkLove(a, m) {
-  const op = m.op, def = FOLK_DEF[String(m.fid || '')]; if (!def) return;
+  const op = m.op, def = FOLK_DEF[String(m.fid || '')]; if (!def || S3.gone(a, def.id)) return;
   const nm = def.name.replace(/\s*\(.*$/, ''), f = folkOf(a, def.id);
   if (op === 'end') {
     if (a.npcLove?.id !== def.id) return;
@@ -4483,7 +4483,7 @@ function folkGift(a, m) {
   folkAdd(a, def, pts, `ให้${it.icon}${it.name}กับ${def.name}${bd ? ' (วันเกิด x2)' : ''}`);
 }
 const FOLKREQ = require('./folkreq');   // 📋 today's favour of each townsperson (rules: server/folkreq.js)
-const folkReq = (a, def) => ({ ...FOLKREQ.make(def, dayKey() + def.id + lk(a), D.ITEMS), done: a.folk?.[def.id]?.req === dayKey() ? 1 : 0 });
+const folkReq = (a, def) => S3.gone(a, def.id) ? undefined : ({ ...FOLKREQ.make(def, dayKey() + def.id + lk(a), D.ITEMS), done: a.folk?.[def.id]?.req === dayKey() ? 1 : 0 });
 function folkDo(a, m) {
   const n0 = m.fid ? null : npcs.find(x => x.id === m.id), def = FOLK_DEF[m.fid || n0?.fid], n = def && folkNear(a, def, n0?.id);
   if (!def || !n) return toast(a, 'ต้องยืนใกล้ๆ ถึงจะส่งของได้', '📋', false);
@@ -4505,10 +4505,11 @@ function storyProg(a, s, st) {
 }
 const inHours = (h, r) => !r || (r[0] <= r[1] ? h >= r[0] && h < r[1] : h >= r[0] || h < r[1]);
 const FSTORY = require('./folkstory');   // where a player stands in each story (rules)
-const storyNow = (a, o) => FSTORY.now(SY[o], storyOf(a, o), folkOf(a, o).p, dayKey());
+const storyP = (a, o) => S3.gone(a, o) ? 1e3 : folkOf(a, o).p;   // 🕯️ nobody can grow closer to someone who has gone: their last chapters open one a day
+const storyNow = (a, o) => FSTORY.now(SY[o], storyOf(a, o), storyP(a, o), dayKey());
 // 🧓 someone who only turns up after another story (ลุงสมชาย wakes at the end of หมอแพร's)
 const folkHidden = (a, def) => !!def?.after && storyNow(a, def.after).state !== 'done';
-const storiesView = a => Object.keys(SY).filter(o => FOLK_DEF[o] && !folkHidden(a, FOLK_DEF[o])).map(o => { const s = storyOf(a, o); return FSTORY.view(o, SY[o], s, folkOf(a, o).p, dayKey(), st => storyProg(a, s, st)); });
+const storiesView = a => Object.keys(SY).filter(o => FOLK_DEF[o] && !folkHidden(a, FOLK_DEF[o])).map(o => { const s = storyOf(a, o); return FSTORY.view(o, SY[o], s, storyP(a, o), dayKey(), st => storyProg(a, s, st)); });
 // 📜 read back: every chapter you finished (and the steps done in the current one), as plain lines
 function storyLog(a, m) {
   const o = String(m.o || ''), S = SY[o]; if (!S || !FOLK_DEF[o]) return;
@@ -4525,7 +4526,7 @@ function storyAdv(a, m) {
   const st = r.step, s = storyOf(a, o);
   if (st.npc) {
     const def = FOLK_DEF[st.npc];
-    if (!def || !folkNear(a, def)) return toast(a, `ต้องอยู่ใกล้${def?.name || 'คนนั้น'}ก่อน`, '📖', false);
+    if (!def || !S3.gone(a, st.npc) && !folkNear(a, def)) return toast(a, `ต้องอยู่ใกล้${def?.name || 'คนนั้น'}ก่อน`, '📖', false);
   }
   if (st.k === 'give') {   // one item (item, n) or several (items: [[id, n], ...])
     const need = st.items || [[st.item, st.n]], miss = need.find(([id, n]) => (a.inv[id] || 0) < n);
@@ -4588,7 +4589,7 @@ function momentsMail(a) {
   if (i >= 0) { MOM.cloudSent(a, today); setTimeout(() => sysMail(a, MOM.CLOUD[i] + '\n\n— ☁️', MOM.CLOUD_GIFT[i], MOM.CLOUD_FROM), 12000); }
   const x = MOM.annivDue(a, age);
   if (x) {
-    MOM.annivSent(a, x.d); const def = FOLK_DEF[MOM.closest(a.folk, FOLK_DEF)], who = MOM.shortName(def?.name) || 'พี่ฟ้า';
+    MOM.annivSent(a, x.d); const def = FOLK_DEF[MOM.closest(S3.alive(a), FOLK_DEF)], who = MOM.shortName(def?.name) || 'พี่ฟ้า';
     const items = x.d >= 30 && def?.love && D.ITEMS[def.love] ? { [def.love]: 1 } : null;
     setTimeout(() => sysMail(a, MOM.annivText(x, a.name, who), { money: x.money, ...(items ? { items } : {}) }, `💌 ${who}`), 15000);
   }
@@ -4607,7 +4608,7 @@ function momentsTick() {
       continue;
     }
     const kind = MOM.visitDue(a, today, rain, home) ? 'rain' : MOM.starDue(a, today, night, out) ? 'stars' : null; if (!kind) continue;
-    const id = MOM.pickFriend(a.folk, FOLK_DEF); if (!id) continue;
+    const id = MOM.pickFriend(S3.alive(a), FOLK_DEF); if (!id) continue;
     const def = FOLK_DEF[id], who = MOM.shortName(def.name), m = a.moments;
     if (kind === 'rain') m.vD = today; else m.sD = today;
     folkAdd(a, def, 3, 'moment'); joy(a, 8); a.sd = true;
@@ -4672,7 +4673,7 @@ function msAct(a, m) {
   if (m.a !== 'adv' || ms.end) return;
   const ch = MS.CH[ms.ch], st = ch?.steps[ms.st], _curCh = ms.ch, _curSt = ms.st; if (!st || !cd(a, 'ms', 600, true)) return;
   if (st.npc && st.k !== 'choice') {   // ❓ a decision can be made anywhere (the HUD opens it; the npc may have gone home for the night)
-    const def = FOLK_DEF[st.npc]; if (!def || !folkNear(a, def)) return toast(a, `ต้องอยู่ใกล้${def?.name || 'คนนั้น'}ก่อน · กด 📍 นำทางได้`, '📕', false); }
+    const def = FOLK_DEF[st.npc]; if (!def || !S3.gone(a, st.npc) && !folkNear(a, def)) return toast(a, `ต้องอยู่ใกล้${def?.name || 'คนนั้น'}ก่อน · กด 📍 นำทางได้`, '📕', false); }
   if (st.k === 'go') {
     const p = ST[st.at]; if (!p) return;
     if (areaId(a) !== p.area || dist(a, p) > (p.r || 1) + 2.5) return toast(a, `ยังไม่ถึง${st.label} · กด 📍 นำทางได้`, '📕', false);
@@ -4716,10 +4717,10 @@ function epScene(a) {   // 🌟 after the last bus, chapters 9 + 10: the stop at
 const choeiMute = a => QUIET.mute(storyOf(a, 'choei'), a.ms, SY.choei.ch, MS.CH, a.npcLove?.id === 'choei');
 function folksView(a) {
   return { t: 'folks', mylove: a.npcLove?.id || '', dated: a.npcLove?.d === dayKey() ? 1 : 0, stories: storiesView(a), list: Object.values(FOLK_DEF).filter(def => !folkHidden(a, def)).map(def => {
-    const n = npcs.find(x => x.fid === def.id), f = (a.folk || {})[def.id] || { p: 0, lv: 0 }, lv = folkLv(f.p), d = dayKey();
-    const _st = n ? null : FOLKREQ.spot(def, ST);
+    const off = S3.gone(a, def.id), n = off ? null : npcs.find(x => x.fid === def.id), f = (a.folk || {})[def.id] || { p: 0, lv: 0 }, lv = folkLv(f.p), d = off ? 0 : dayKey();   // off: only the album remembers them
+    const _st = n || off ? null : FOLKREQ.spot(def, ST);
     return { id: def.id, npc: n?.id, x: n ? n.x : _st?.x, y: n ? n.y : _st?.y, area: n ? n.area : _st?.area, name: def.name, face: def.face, p: f.p, lv, next: D.FOLK_LV[lv + 1] ?? null, about: def.about,
-      bday: def.bday, today: folkBday(def) ? 1 : 0, desk: def.desk ? 1 : 0, plan: n ? folkPlan(n) : null, doing: n ? folkDoing(n) : def.desk ? 'ประจำอยู่ที่ร้าน/ที่ทำงาน' : '', talked: f.talk === d ? 1 : 0, gave: f.gift === d ? 1 : 0, mg: f.mg && f.gift !== d ? [f.mg[0], Math.floor((now() - f.mg[1]) / 864e5)] : null,
+      bday: def.bday, today: !off && folkBday(def) ? 1 : 0, gone: off ? 1 : undefined, desk: def.desk ? 1 : 0, plan: n ? folkPlan(n) : null, doing: n ? folkDoing(n) : def.desk ? 'ประจำอยู่ที่ร้าน/ที่ทำงาน' : '', talked: off || f.talk === d ? 1 : 0, gave: off || f.gift === d ? 1 : 0, mg: !off && f.mg && f.gift !== d ? [f.mg[0], Math.floor((now() - f.mg[1]) / 864e5)] : null,
       rel: (REL[def.id] || []).filter(r => FOLK_DEF[r.w]).map(r => r.sec && lv < 3 ? { ic: '🔒' } : { ic: r.ic, w: r.w, n: FOLK_DEF[r.w].name.replace(/\s*\(.*$/, ''), d: r.d }),
       req: folkReq(a, def), mute: def.id === 'choei' && choeiMute(a) ? 1 : undefined, known: f.known || [], love: lv >= 3 ? def.love : (f.known || []).includes(def.love) ? def.love : '', likes: lv >= 2 ? def.likes : (f.known || []).filter(x => def.likes.includes(x)) };
   }) };
@@ -7427,12 +7428,13 @@ function folkTrip(n) {
   return folkGate(n) || undefined;
 }
 const faceTo = (n, T) => { n.f = Math.round(((Math.atan2(T.y - n.y, T.x - n.x) + Math.PI) / (Math.PI / 4))) % 8; n.hf = 1; };
+const sees = (a, id) => !S3.gone(a, id);   // 🕯️ who has gone in season 3 says nothing to that player any more
 function folkMeet(n, T, id) {   // they stand together a while and exchange a word (bubbles for whoever is near)
   faceTo(n, T); n.hold = now() + 9000;
   if (now() < (n.metAt || 0)) return null; n.metAt = now() + 45000;
   if (!T.desk && !(T.hold > now())) { faceTo(T, n); T.hold = now() + 9000; }
   const L = pick(FLIFE.TALK[n.fid + '>' + id] || [['', '']]), host = T.desk ? { id: T.desk.id, name: folkNm(FOLK_DEF[id]) } : T;
-  const say = (w, text) => { for (const o of online.values()) if (areaId(o) === n.area && dist(o, n) <= 14) { const q = w === host && id === 'choei' ? pick(QUIET.GEST) : text; if (q) send(o, { t: 'chat', id: w.id, name: w.name, text: q, ts: now(), npc: 1 }); } };
+  const say = (w, text) => { for (const o of online.values()) if (areaId(o) === n.area && dist(o, n) <= 14 && sees(o, n.fid) && sees(o, id)) { const q = w === host && id === 'choei' ? pick(QUIET.GEST) : text; if (q) send(o, { t: 'chat', id: w.id, name: w.name, text: q, ts: now(), npc: 1 }); } };
   say(n, L[0]); setTimeout(() => say(host, L[1]), 2600);
   return null;
 }
@@ -7771,7 +7773,7 @@ function npcTick(dt, ps) {
   if (npcRosterDirty) { npcRosterDirty = false; sendRoster(); }
   // now and then a villager near someone says something (bubble over their head)
   if (Math.random() < dt / 40) {
-    const n = pick(npcs.filter(x => x.folk && !x.away)), near = n ? [...online.values()].filter(o => areaId(o) === n.area && dist(o, n) <= 14) : [];
+    const n = pick(npcs.filter(x => x.folk && !x.away)), near = n ? [...online.values()].filter(o => areaId(o) === n.area && dist(o, n) <= 14 && sees(o, n.fid)) : [];
     if (near.length) { const msg = { t: 'chat', id: n.id, name: n.name, text: pick(D.NPC_LINES), ts: now(), npc: 1 }, q = n.fid === 'choei'; near.forEach(o => send(o, q ? { ...msg, text: pick(choeiMute(o) ? QUIET.GEST : QUIET.SAY) } : msg)); }   // 🤐 ตาเฉย: gestures until you heard his first words
   }
 }
@@ -7848,7 +7850,7 @@ function meView(a) {
     t: 'me', blk: (a.blk || []).map(x => accounts.get(x.l)?.name || x.n), condo: a.condo || null, gang: gangView(a), id: a.id, name: a.name, avatar: a.avatar, guest: a.guest ? 1 : 0, x: +a.x.toFixed(2), y: +a.y.toFixed(2), money: (a.money = Math.round(a.money)),   // keep money whole: a hidden .6 made "100 LC" unable to pay 100
     energy: a.energy, eCap: eCap(a), hCap: hCap(a), gymK: a.gym?.k || '', gymB: a.gymB, ranch: a.ranch || null, gymPass: a.gymPass > now() ? a.gymPass : 0, gymT: a.eB ? a.gymT || 0 : 0, hunger: a.hunger, health: a.health,
     career: a.career, licenses: a.licenses, lv: lvl(a), xp: a.xp, jx: jobView(a), jh: jobHist(a), inv: a.inv, phone: a.phone, contacts: (a.contacts || []).map(c => { const o = byPhone.get(c.p); return o && o.name !== c.n ? { ...c, n: o.name } : c; }),
-    gup: a.gup || [], tools: a.tools, vipT: a.vipT || 0, gsw: a.gsw?.d === dayKey() ? a.gsw.n : 0, rnCard: a.rnCard || 0, fb: payOn() && !a.paidG && !a.guest ? PAY.FIRST_BONUS * 100 : 0, gems: a.gems || 0, s2: a.s2 || null, s3: a.s3 || null, petBond: a.petBond || {}, gemInf: godInf(a) ? 1 : 0, tid: a.tid || 0, ut: utView(a), monkD: a.career === 'monk' ? Math.floor(MONK.days(a, now(), D.DAY_MS) * 10) / 10 : 0, monkFull: a.monkFull === dayKey() ? 1 : 0, monInf: godInf(a) ? 1 : 0, vpaint: a.vpaint || {}, vehicles: a.vehicles || [], ride: a.ride || '', pass: a.pass || 0, gmail: a.gsub ? a.gmail || 'linked' : '', quick: a.quick ? 1 : 0, qid: a.quick ? a.login : undefined, hown: a.hown || null, bless: a.bless || 0, alms: a.alms ? { pts: a.alms.pts, got: a.alms.got } : null, almsDay: a.almsDay ?? -1, adLeft: ADS_GAME ? Math.max(0, ADS.daily - (a.adDay === new Date(now() + 7 * 3600e3).toISOString().slice(0, 10) ? a.adN || 0 : 0)) : 0, house: a.house, dinedAt, waterLeft: a.hwD ? waterLeft(a, dayKey()) : WATER_VISITS, furniture: a.furniture, hlv: a.hlv || 0, fpos: a.fpos || {}, yz: a.yz || [], wstock: a.career === 'merchant' ? wstockView(a) : null, stocks: a.stocks || {}, misO: misDesk(a) ? MISOFF.view(MIS.M[a.career], misDesk(a)) : null, docjob: a.docjob ? { dest: a.docjob.dest, pay: a.docjob.pay, lim: a.docjob.lim ? a.docjob.t + a.docjob.lim * 1000 : 0, co: a.docjob.co } : null, docO: a.career === 'office' && !a.docjob ? docView(a) : null, npcp: tradePrices(a), comfort: comfort(a), speed: speedOf(a), speedBase: BF.speed(a, now()) * dzProd(a, 'speed') * godSpeed(a) * coachSpd(a) * wwSpeed(a), bf: BF.view(a, now()), gpty: (g => { const v = GDC.partyPay(g, lk(a), now()); return v ? [v, g.party.until + GDC.PARTY.after] : 0; })(a.gang && gangOf(a)), rent: a.rent, houseSale: a.houseSale, houseRent: a.houseRent,
+    gup: a.gup || [], tools: a.tools, vipT: a.vipT || 0, gsw: a.gsw?.d === dayKey() ? a.gsw.n : 0, rnCard: a.rnCard || 0, fb: payOn() && !a.paidG && !a.guest ? PAY.FIRST_BONUS * 100 : 0, gems: a.gems || 0, s2: a.s2 || null, s3: a.s3 || null, gone: S3.goneList(a), petBond: a.petBond || {}, gemInf: godInf(a) ? 1 : 0, tid: a.tid || 0, ut: utView(a), monkD: a.career === 'monk' ? Math.floor(MONK.days(a, now(), D.DAY_MS) * 10) / 10 : 0, monkFull: a.monkFull === dayKey() ? 1 : 0, monInf: godInf(a) ? 1 : 0, vpaint: a.vpaint || {}, vehicles: a.vehicles || [], ride: a.ride || '', pass: a.pass || 0, gmail: a.gsub ? a.gmail || 'linked' : '', quick: a.quick ? 1 : 0, qid: a.quick ? a.login : undefined, hown: a.hown || null, bless: a.bless || 0, alms: a.alms ? { pts: a.alms.pts, got: a.alms.got } : null, almsDay: a.almsDay ?? -1, adLeft: ADS_GAME ? Math.max(0, ADS.daily - (a.adDay === new Date(now() + 7 * 3600e3).toISOString().slice(0, 10) ? a.adN || 0 : 0)) : 0, house: a.house, dinedAt, waterLeft: a.hwD ? waterLeft(a, dayKey()) : WATER_VISITS, furniture: a.furniture, hlv: a.hlv || 0, fpos: a.fpos || {}, yz: a.yz || [], wstock: a.career === 'merchant' ? wstockView(a) : null, stocks: a.stocks || {}, misO: misDesk(a) ? MISOFF.view(MIS.M[a.career], misDesk(a)) : null, docjob: a.docjob ? { dest: a.docjob.dest, pay: a.docjob.pay, lim: a.docjob.lim ? a.docjob.t + a.docjob.lim * 1000 : 0, co: a.docjob.co } : null, docO: a.career === 'office' && !a.docjob ? docView(a) : null, npcp: tradePrices(a), comfort: comfort(a), speed: speedOf(a), speedBase: BF.speed(a, now()) * dzProd(a, 'speed') * godSpeed(a) * coachSpd(a) * wwSpeed(a), bf: BF.view(a, now()), gpty: (g => { const v = GDC.partyPay(g, lk(a), now()); return v ? [v, g.party.until + GDC.PARTY.after] : 0; })(a.gang && gangOf(a)), rent: a.rent, houseSale: a.houseSale, houseRent: a.houseRent,
     bank: Math.floor(a.bank), loan: Math.ceil(a.loan), listings: a.listings || [], bids: a.bids || [], dz: a.dz || [], awake: Math.floor(a.awake || 0), bed: a.bed ?? -1, chair: a.chair, balloons: a.balloons || [], fortune: a.fortune?.d === dayKey() ? a.fortune : null, balloon: a.balloon || '',
     pose: a.pose, down: a.down, cast: a.cast ? { state: a.cast.state, x: a.cast.x, y: a.cast.y, fight: a.cast.state === 'fight' ? a.cast.fight : null } : null, enrolled: a.enrolled, classes: a.classes || 0,
     office: a.office ? { n: a.office.n || 0, strikes: a.office.strikes, day: a.office.day, late: a.office.late, hours: +(a.office.hours || 0).toFixed(2), closed: a.office.closed } : null,
@@ -8404,7 +8406,7 @@ function onMessage0(ws, raw) {
       { const r = recentChat.get(lk(a)) || []; r.push(raw); if (r.length > 8) r.shift(); recentChat.set(lk(a), r); }
       const runChatEgg = (a0, raw0) => {
         const h0 = areaId(a0);
-        const bdayN = npcs.find(n => n.fid && areaId(n) === h0 && dist(a0, n) <= 5 && FOLK_DEF[n.fid] && folkBday(FOLK_DEF[n.fid]));
+        const bdayN = npcs.find(n => n.fid && sees(a0, n.fid) && areaId(n) === h0 && dist(a0, n) <= 5 && FOLK_DEF[n.fid] && folkBday(FOLK_DEF[n.fid]));
         const bdayDef = bdayN ? FOLK_DEF[bdayN.fid] : Object.values(FOLK_DEF).find(d => d.desk && folkBday(d) && d.sts.some(id => ST[id] && (ST[id].area || 'town') === h0 && dist(a0, ST[id]) <= 6)) || null;   // 🎂 shop staff stay at their counter (not in npcs)
         const eg = EG.checkChat(raw0, {
           hour: hourNow(),

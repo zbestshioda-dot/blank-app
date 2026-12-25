@@ -15,8 +15,8 @@ async function boot() {
 async function halt() { for (const w of sockets) w.close(); sockets = []; if (srv) { const s = srv; srv = null; s.kill(); await once(s, 'exit').catch(() => { }); } }
 async function join(name) {
   const ws = new WS('ws://localhost:' + port + '/ws', { origin: 'http://localhost:' + port }); sockets.push(ws);
-  const c = { me: {}, play: null, toasts: [], send: m => ws.send(JSON.stringify(m)) }, login = create => c.send({ t: 'login', name, source: 'unknown', cname: name, pin: '1234', create, gender: 'm', shirt: 0 });
-  ws.on('message', raw => { const m = JSON.parse(raw); if (m.t === 'newchar') login(1); if (m.t === 'me') Object.assign(c.me, m); if (m.t === 'msplay') c.play = m; if (m.t === 'toast' && OURS.test(m.msg)) c.toasts.push(m.msg); });
+  const c = { me: {}, play: null, folks: null, say: null, toasts: [], send: m => ws.send(JSON.stringify(m)) }, login = create => c.send({ t: 'login', name, source: 'unknown', cname: name, pin: '1234', create, gender: 'm', shirt: 0 });
+  ws.on('message', raw => { const m = JSON.parse(raw); if (m.t === 'newchar') login(1); if (m.t === 'me') Object.assign(c.me, m); if (m.t === 'msplay') c.play = m; if (m.t === 'folks') c.folks = m; if (m.t === 'storysay') c.say = m; if (m.t === 'toast' && OURS.test(m.msg)) c.toasts.push(m.msg); });
   await once(ws, 'open'); login(0); await until('login', () => c.me.phone); return c;
 }
 // one press of the story button; gives back the scene, or the words of the toast that came instead
@@ -42,6 +42,12 @@ async function press(c, m) { c.play = null; c.toasts = []; await sleep(95); c.se
   }
   fs.writeFileSync(dayF, '1099'); assert.match(await press(c, { op: 'adv' }), /บทต่อไปกำลังมา/);
   const L = await press(c, { op: 'letter', who: 'dam' }); assert(L.letter === 'dam' && L.lines.length > 3, 'the last letter comes a week later');
+  // 🕯️ พี่ดำ has left the town for this player only; his own story is read on from anywhere, as a memory
+  const damOf = async p => { p.folks = null; p.send({ t: 'folks' }); await until('the townsfolk', () => p.folks); return p.folks.list.find(f => f.id === 'dam'); };
+  assert.deepEqual(c.me.gone, ['dam']); assert.deepEqual(b.me.gone, []);
+  const d = await damOf(c), e = await damOf(b); assert(d.gone && d.npc == null && d.x == null && !d.req, 'only the album remembers him'); assert(!e.gone && e.npc != null && e.req, 'others still meet him');
+  const s0 = c.folks.stories.find(s => s.o === 'dam'); assert.equal(s0.state, 'on'); assert.equal(s0.step.npc, 'dam');
+  c.send({ t: 'story', o: 'dam' }); await until('his story goes on', () => c.say); assert.equal((await damOf(c), c.folks.stories.find(s => s.o === 'dam').si), 1);
   assert((await press(c, { op: 'replay', i: 5 })).lines.length > 20, 'a finished chapter can be watched again');
-  console.log('ok   season 3 live: closed until season 2 is finished, six chapters to the end, one a day, paid once, the last letter');
+  console.log('ok   season 3 live: closed until season 2 is finished, six chapters to the end, one a day, paid once, the last letter, who has gone');
 })().catch(e => { console.error(e); process.exitCode = 1; }).finally(async () => { await halt(); fs.rmSync(dir, { recursive: true, force: true }); });

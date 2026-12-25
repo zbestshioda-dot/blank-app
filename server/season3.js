@@ -251,4 +251,10 @@ const ART = { 19: ['s3_bus_fog', 's3_bus_fog', or('x_bridge', 's3_tickets'), 's3
 for (const c of CH) { const a = ART[c.ch]; if (!a) continue; c.bg = a[0]; c.steps.forEach((st, i) => { if (a[i + 1]) st.bg = a[i + 1]; }); }
 LETTER.dam.bg = 's3_letter';
 
-module.exports = { Q, SAMPLE, CARE, CH, LETTER, LETTER_DAYS, dayNum, fresh, norm, ok, step, locked, advance, pick, stars, letterReady };
+// 🕯️ who has left the town for this player: gone from the streets, their unfinished story is read on as a memory. The one you married (or are dating) stays with you
+const gone = (a, id) => a.s3?.dead?.[id] != null && a.npcLove?.id !== id && a.fam?.id !== id;
+const goneList = a => Object.keys(a.s3?.dead || {}).filter(id => gone(a, id));
+// your friendships without them: who writes, visits or misses you
+const alive = a => a.s3?.dead ? Object.fromEntries(Object.entries(a.folk || {}).filter(([id]) => !gone(a, id))) : a.folk;
+
+module.exports = { gone, goneList, alive, Q, SAMPLE, CARE, CH, LETTER, LETTER_DAYS, dayNum, fresh, norm, ok, step, locked, advance, pick, stars, letterReady };

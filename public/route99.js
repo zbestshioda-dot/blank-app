@@ -10,7 +10,7 @@ const r9W = w => `<button class="r9W ${w.s}" data-m="${svJ(w.m)}" style="--bg:ur
 const r9Bus = (c, sign, k, wins) => `<div class="r9 ${c}"><div class="r9S"><b>99</b><span>${sign}</span><small>${k}</small></div><div class="r9G">${wins.map(w => typeof w === 'string' ? w : r9W(w)).join('')}</div><div class="r9F"><i></i><i></i></div></div>`;
 const r9Win = (i, at, n, t, bg, play) => ({ n, t, bg, s: i < at ? 'ok' : i === at ? 'on' : '', m: i < at || me.admin ? play : i === at ? { fn: 'r9Top' } : { fn: 'r9Fog', n } });
 // who the step is about: their face and where they are now
-const r9Who = f => f ? `<button class="fkRow face" data-m="${svJ({ fn: 'fkOpen', id: f.id, from: 'ms' })}"><span class="fkF">${fkPic(f, true)}</span><span><b>${esc(fkNm(f))}</b><small>${f.doing ? `📍 ${esc(tr(f.doing))}` : esc(f.about || '')}</small></span><u></u></button>` : '';
+const r9Who = f => f ? `<button class="fkRow face" data-m="${svJ({ fn: 'fkOpen', id: f.id, from: 'ms' })}"><span class="fkF">${fkPic(f, true)}</span><span><b>${esc(fkNm(f))}</b><small>${f.gone ? '🕯️ ในความทรงจำ' : f.doing ? `📍 ${esc(tr(f.doing))}` : esc(f.about || '')}</small></span><u></u></button>` : '';
 const r9Row = (ic, t, sub, m) => `<${m ? 'button' : 'div'} class="fkRow${m ? '' : ' off'}"${m ? ` data-m="${svJ(m)}"` : ''}><i>${ic}</i><span><b>${t}</b><small>${sub}</small></span>${m ? '<u></u>' : ''}</${m ? 'button' : 'div'}>`;
 const r9Mini = (bg, k, t, p, b) => `<div class="fkHero mini"><img src="${bg}" alt="" loading="lazy"><div class="fkDo"><small>${k}</small><b>${t}</b><p>${p}</p>${b ? `<div class="fkBt">${b}</div>` : ''}</div></div>`;
 const r9Bar = (t, a, n) => `<div class="r9Q${a >= n ? ' ok' : ''}"><span>${t}</span><b>${Math.min(a, n)}/${n}</b><s><u style="width:${Math.min(100, 100 * a / n)}%"></u></s></div>`;
@@ -18,7 +18,7 @@ function r9S1(v) {
   const st = v.step, f = st?.npc && folkById(st.npc), E = v.end && v.endings.find(e => e.k === v.end), n = v.endings.filter(e => e.name).length;
   const full = st?.k === 'do' ? (st.prog || 0) >= st.n : st?.k === 'give' ? (me.inv?.[st.item] ?? st.have ?? 0) >= st.n : true, lbl = { talk: 'คุยตอนนี้', give: 'ให้ตอนนี้', do: 'รายงานผล' }[st?.k] || 'ไปต่อ', adv = { fn: 'msAdv' };
   const b = !st ? B(`เริ่มรอบที่ ${v.run + 1}`, { fn: 'msNew' }, 'primary') : st.k === 'choice' ? B('ตัดสินใจ', { fn: 'msAsk' }, 'primary') : st.k === 'scene' ? B('ดูฉากต่อ', adv, 'primary')
-    : st.k === 'go' ? fkPlace(st, adv) : f && !fkNear(f) ? fkMeet(f, full ? 'primary' : '') : B(lbl, adv, 'primary', !full);
+    : st.k === 'go' ? fkPlace(st, adv) : f && !f.gone && !fkNear(f) ? fkMeet(f, full ? 'primary' : '') : B(lbl, adv, 'primary', !full);
   const hero = !st ? fkHero({ c: 'cine', bg: `assets/end/${v.end || 'happy'}.webp`, k: `จบรอบที่ ${v.run} แล้ว`, t: esc(E?.name || 'ถึงปลายทาง'), p: 'ถ้าเลือกต่างไป เรื่องจะจบอีกแบบ · เงิน บ้าน อาชีพ ของ และความสนิทอยู่ครบ', b })
     : fkHero({ c: 'cine', bg: fkMs(v.bg), m: st.k === 'scene' ? adv : st.k === 'choice' ? { fn: 'msAsk' } : null, k: `บทที่ ${v.ch + 1}/${v.total}${v.run > 1 ? ` · รอบที่ ${v.run}` : ''}`, t: esc(v.chs[v.ch]), pips: fkPips(v.si, v.sn), p: esc(msHint(st)), b,
       x: r9Who(f) + (v.pay ? `<p class="fkTip">จบบทนี้ได้ ${money(v.pay)}</p>` : '') });

@@ -23,7 +23,7 @@ assert.ok(c>=0);
 let daily=0;
 const f={};
 const {folkTalk,folkTalkDesk}=vm.runInNewContext(src.slice(src.indexOf('function folkTalkDesk'),src.indexOf('// 💘 dating'))+'\n({folkTalk,folkTalkDesk})',{
-  FOLK_DEF:{n:{id:'n',desk:true}},folkNear:()=>false,areaId:p=>p.area,dist:(p,n)=>Math.abs(p.x-n.x),
+  S3:require('../server/season3'),FOLK_DEF:{n:{id:'n',desk:true}},folkNear:()=>false,areaId:p=>p.area,dist:(p,n)=>Math.abs(p.x-n.x),
   nbEv(){},nxEv(){},  tourHint() { },tgRun:(p,key)=>guide.step(p,key,99,1),folkOf:()=>f,dayKey:()=>1,folkAdd(){},quest:()=>daily++
 });
 const n={fid:'n',area:'town',x:1};

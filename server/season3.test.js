@@ -39,3 +39,8 @@ T('the death scene records the day; the last letter comes 7 days later, once', (
   s.lt.dam = 1; assert.equal(S.letterReady(s, 'dam', 80), false);
 });
 T('stars are 0–3 whole numbers', () => { assert.equal(S.stars(9), 3); assert.equal(S.stars(-1), 0); assert.equal(S.stars('x'), 0); assert.equal(S.stars(2.7), 2); });
+T('whoever died is gone from the town, except for the one who loves them', () => {
+  const a = { s3: { dead: { dam: 5 } }, folk: { dam: { p: 9 }, may: { p: 1 } } };
+  assert.deepEqual([S.gone(a, 'dam'), S.gone(a, 'may'), S.gone({}, 'dam')], [true, false, false]); assert.deepEqual(S.goneList(a), ['dam']); assert.deepEqual(S.goneList({}), []); assert.deepEqual(Object.keys(S.alive(a)), ['may']);
+  assert(!S.gone({ ...a, npcLove: { id: 'dam' } }, 'dam')); assert(!S.gone({ ...a, fam: { id: 'dam' } }, 'dam'));
+});

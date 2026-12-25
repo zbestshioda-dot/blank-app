@@ -78,7 +78,7 @@ function handle(m) {
       break;
     case 'me': {
       const prev = me; me = m.d && prev ? { ...prev, ...m } : m; if ('bbLeft' in m) me._bbAt = Date.now(); if (!prev || prev.frame !== me.frame) setTimeout(paintPortrait, 0); $('#meName').textContent = me.name; $('#meName').dataset.len = String(me.name || '').length > 8 ? 'l' : ''; paintHud(); refreshPanel(); if (prev && (me.sh && (!prev.sh || !prev.sh.ev.length && me.sh.ev.length))) openPanel({ kind: 'shadow' }); if (prev && me.case && !prev.case) openPanel({ kind: 'detcase' });   /* 🔐 a new letter / the evidence / a new case opens by itself */
-      if (prev && prev.pose !== 'bed' && me.pose === 'bed') sleepFade(); if (m.inv && MSV?.step?.k === 'give') { try { msHud(); } catch { } } if (prev && prev.id === me.id) onMeDiff(prev, me); if (!prev || prev.misAt !== me.misAt) misReadyWatch(); break; }   // d: only the fields that changed
+      if (prev && prev.pose !== 'bed' && me.pose === 'bed') sleepFade(); if (m.inv && MSV?.step?.k === 'give') { try { msHud(); } catch { } } if (me.gone?.length) for (const [id, p] of P) if (p.fid && me.gone.includes(p.fid)) P.delete(id); if (prev && prev.id === me.id) onMeDiff(prev, me); if (!prev || prev.misAt !== me.misAt) misReadyWatch(); break; }   // d: only the fields that changed
     case 'announce': setTicker(m.text); showTicker(); break;
     case 'wd': {   // the full snapshot on login, then only the parts that changed (d: 1)
       if ('ann' in m && (m.ann || '') !== tickerAnn) setTicker(m.ann);
@@ -90,6 +90,7 @@ function handle(m) {
     case 'roster': {
       const ids = new Set();
       for (const p of m.players) {
+        if (p.fid && me?.gone?.includes(p.fid)) continue;   // 🕯️ season 3: they have left the town for you
         ids.add(p.id);
         let s = P.get(p.id);
         if (!s) { s = { x: p.x, y: p.y, rx: p.x, ry: p.y, ox: 0, oy: 0, f: p.f, bubble: '', bt: 0 }; P.set(p.id, s); }

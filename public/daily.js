@@ -805,6 +805,7 @@ function storyHint(s) {
   const hr = st.h ? ` (ช่วง ${String(st.h[0]).padStart(2, '0')}:00–${String(st.h[1] % 24).padStart(2, '0')}:00 · ${waitTxt(st.h)})` : '';
   const need = st.items || (st.item ? [[st.item, st.n]] : []), list = need.map(([id, n]) => `${G.items[id]?.icon || ''}${G.items[id]?.name || id} ${Math.min(me.inv?.[id] || 0, n)}/${n}`).join(', ');
   const wh = st.k === 'give' && need.length ? ` · 🛒 หาที่: ${[...new Set(need.map(([id]) => itemWhere(id)))].join(', ')}` : '';
+  if (folkById(st.npc)?.gone) return `🕯️ ความทรงจำกับ${who}${list ? ` · ${list}${wh}` : st.k === 'do' ? ` · ${st.label} ${st.prog || 0}/${st.n}` : ''}`;
   return st.k === 'talk' ? `💬 ไปคุยกับ${who}` : st.k === 'give' ? `🎁 เอา ${list} ไปให้${who}${wh}` : st.k === 'pay' ? `💰 จ่าย ${money(st.cost)} ให้${who}`
     : st.k === 'do' ? `🎯 ${st.label} ${st.prog || 0}/${st.n}${who ? ` แล้วไปบอก${who}` : ''}`
     : st.k === 'go' ? `📍 ไปที่${st.label}${hr}` : `❓ ไปตอบคำถามของ${who}${st.hard ? ' (⚠️ ตอบผิดเริ่มบทใหม่)' : ''}`;
@@ -815,7 +816,7 @@ function storyChoices(o) {   // buttons for the story steps that happen with thi
     const st = s.step, need = st.items || (st.item ? [[st.item, st.n]] : []), miss = need.find(([id, n]) => (me.inv?.[id] || 0) < n);
     const label = st.k === 'give' ? `📖 ${s.name}: ให้ ${need.map(([id, n]) => `${G.items[id]?.icon || ''}x${n}`).join(' ')}${miss ? ' (ยังไม่ครบ)' : ''}` : st.k === 'choice' ? `📖 ${s.name}: ❓ ตอบคำถาม${st.hard ? ' ⚠️' : ''}`
       : st.k === 'pay' ? `📖 ${s.name}: 💰 จ่าย ${money(st.cost)}` : st.k === 'do' ? `📖 ${s.name}: 🎯 ${st.prog || 0}/${st.n}` : `📖 ${s.name} · บท ${s.n + 1}`;
-    return { label, cls: 'good', hot: 1, ready: need.length > 0 && !miss, fn: () => {
+    return { so: s.o, label, cls: 'good', hot: 1, ready: need.length > 0 && !miss, fn: () => {
       if (st.k === 'give' && miss) return toast(`ยังมี ${G.items[miss[0]]?.name || ''} ไม่ครบ (${me.inv?.[miss[0]] || 0}/${miss[1]}) · ${whereGet(miss[0])}`, '📖', false);
       if (st.k === 'choice') return dialog({ name: o.name, face: o.face || null, npc: o.id, lines: [stTxt(st.q)], choices: st.opts.map((t, c) => ({ label: t, fn: () => { dialogClose(); send({ t: 'story', o: s.o, c }); } })) });
       dialogClose(); send({ t: 'story', o: s.o });
@@ -841,7 +842,7 @@ function sleepFade() {
 function msHint(st) {
   if (!st) return '';
   const it = st.item && G.items[st.item], f0 = st.npc && folkById(st.npc), who = f0 ? f0.name : (st.npc ? msNm(st.npc) || 'คนในเรื่อง' : '');
-  return ({ scene: '🎬 มีฉากใหม่รอดูอยู่', talk: `💬 ไปคุยกับ${who}`, go: `${st.h ? `⏳ ${waitTxt(st.h)} · ` : ''}📍 ไปที่${st.label}`, give: `🎁 นำ ${it ? it.icon + it.name : ''} ×${st.n} ไปให้${who} (มี ${Math.min(me?.inv?.[st.item] ?? st.have ?? 0, st.n)}/${st.n}) · 🛒 หาที่: ${itemWhere(st.item)}`,
+  return ({ scene: '🎬 มีฉากใหม่รอดูอยู่', talk: f0?.gone ? `🕯️ ความทรงจำกับ${who}` : `💬 ไปคุยกับ${who}`, go: `${st.h ? `⏳ ${waitTxt(st.h)} · ` : ''}📍 ไปที่${st.label}`, give: `🎁 นำ ${it ? it.icon + it.name : ''} ×${st.n} ไปให้${who} (มี ${Math.min(me?.inv?.[st.item] ?? st.have ?? 0, st.n)}/${st.n}) · 🛒 หาที่: ${itemWhere(st.item)}`,
     do: `✅ ${st.label} (${Math.min(st.prog || 0, st.n)}/${st.n})`, choice: `❓ ${st.q}` })[st.k] || '';
 }
 // 🔮 14-Type Viral Personality Wrapped Card (9:16 PNG for IG Story / TikTok)
@@ -1127,7 +1128,7 @@ let nevRoom = null, nevT = 0;
 const nevSeen = k => { try { return localStorage.getItem('nev_' + k); } catch { return 1; } }, nevMark = k => { try { localStorage.setItem('nev_' + k, 1); } catch {} };
 const nevHourOk = h => { if (!h) return true; const x = hourNow(); return h[0] < h[1] ? x >= h[0] && x < h[1] : x >= h[0] || x < h[1]; };
 function nevParty(rk, dt) {   // 🎂 a townsperson's birthday today: the place throws them a party
-  const b = FOLKS?.find(f => f.bday && f.bday[0] === dt.month + 1 && f.bday[1] === dt.day && f.id !== NEV_HOST[rk]); if (!b) return null;
+  const b = FOLKS?.find(f => f.bday && f.bday[0] === dt.month + 1 && f.bday[1] === dt.day && f.id !== NEV_HOST[rk] && !f.gone); if (!b) return null;
   const nm = msNm(b.id), h = NEV_HOST[rk], g = ['dam', 'may', 'joe', 'mprang', 'tonkla'].filter(x => x !== b.id).slice(0, 2);
   return { id: 'bd_' + b.id, t: `🎂 วันเกิด${nm}`, L: [[0, 'ไฟในร้านดับวูบ... แล้วเทียนบนเค้กก็ค่อยๆ สว่างขึ้น'], [g[0], '♪ แฮปปี้เบิร์ธเดย์ ทู ยู~ ♪'], [g[1], `♪ สุขสันต์วันเกิด${nm}~ ♪`], [b.id, 'ทุกคน... นี่เตรียมเซอร์ไพรส์กันตั้งแต่เมื่อไหร่!'], [h, `ตั้งแต่เมื่อวานแล้วจ้ะ อธิษฐานแล้วเป่าเทียนเลย!`], [b.id, `{n} มาพอดีเลย! มากินเค้กด้วยกันสิ วันนี้ฉลองกันยาวๆ`]] };
 }

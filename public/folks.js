@@ -25,7 +25,7 @@ const fkGoM = f => ({ fn: 'folkGo', id: f.npc, fid: f.id, x: f.x, y: f.y, area: 
 // how full the ten hearts are, with the number next to them: 10 points = 1 heart
 const fkHt = f => `<div class="fkHr"><span class="fkHt" style="--p:${Math.min(100, f.p)}%"></span><small>${Math.min(100, f.p)}/100</small></div>`;
 // the button of "go and see them": green = what to press now
-const fkMeet = (f, cls = 'primary') => fkNear(f) ? B(`คุยกับ${esc(fkNm(f))}`, { fn: 'fkTalk', id: f.id }, cls) : f.npc != null || f.x != null ? B(`ไปหา${esc(fkNm(f))}`, fkGoM(f), cls) : B('ตอนนี้ไม่อยู่ในเมือง', { fn: 'x' }, '', true);
+const fkMeet = (f, cls = 'primary') => f.gone ? '<p class="fkGone">🕯️ จากไปแล้ว เหลือแค่ความทรงจำ</p>' : fkNear(f) ? B(`คุยกับ${esc(fkNm(f))}`, { fn: 'fkTalk', id: f.id }, cls) : f.npc != null || f.x != null ? B(`ไปหา${esc(fkNm(f))}`, fkGoM(f), cls) : B('ตอนนี้ไม่อยู่ในเมือง', { fn: 'x' }, '', true);
 // the buttons of a step that happens at a place: walk there while you are away, look around once you are there
 const fkPlace = (st, m) => { const here = fkAt(st); return B('นำทาง', { fn: 'storyGuide', at: st.at }, here ? '' : 'primary') + B('สำรวจตรงนี้', m, here ? 'primary' : ''); };
 const fkClock = st => st?.h ? `<span class="fkCk">⏳ ${waitTxt(st.h)}</span>` : '';
@@ -52,12 +52,12 @@ function fkToday() {
     return { f, sc, p };
   }).filter(x => x.sc).sort((a, b) => b.sc - a.sc).slice(0, 3);
 }
-const FK_CHIPS = [['', 'ทั้งหมด'], ['talk', 'ยังไม่คุยวันนี้'], ['gift', 'ยังไม่ให้ของ'], ['new', 'ยังไม่รู้จัก']], fkIn = { '': () => 1, talk: f => !f.talked, gift: f => !f.gave, new: f => !f.lv };
+const FK_CHIPS = [['', 'ทั้งหมด'], ['talk', 'ยังไม่คุยวันนี้'], ['gift', 'ยังไม่ให้ของ'], ['new', 'ยังไม่รู้จัก']], fkIn = { '': () => 1, talk: f => !f.talked, gift: f => !f.gave, new: f => !f.lv && !f.gone };
 const fkHit = (t, q) => !q || t.toLowerCase().includes(q);
 function fkCard(f, q) {
   const N = fkNext(f), rq = f.req && !f.req.done && fkHas(f.req.item) >= f.req.n, s = STORIES.some(s => s.state === 'on' && s.step?.npc === f.id && (s.n || s.si));
   const tag = LOVEV.id === f.id ? '💘' : f.today ? '🎂' : rq ? '📦' : s ? '📖' : '';
-  return `<button class="fkC lv${f.lv}${fkHit(f.name + ' ' + fkTr(f), q) ? '' : ' off'}" data-n="${esc((f.name + ' ' + fkTr(f)).toLowerCase())}" data-m="${svJ({ fn: 'fkOpen', id: f.id })}"><span class="fkP">${fkPic(f)}</span><b>${esc(fkNm(f))}</b><small>${esc(f.lv ? FOLK_LVN[f.lv] : fkJob(f) || FOLK_LVN[0])}</small><u><s style="width:${N.pct}%"></s></u>${tag ? `<em>${tag}</em>` : ''}${f.talked ? '<i class="fkOk" aria-label="คุยแล้ววันนี้"></i>' : ''}</button>`;
+  return `<button class="fkC lv${f.lv}${f.gone ? ' gone' : ''}${fkHit(f.name + ' ' + fkTr(f), q) ? '' : ' off'}" data-n="${esc((f.name + ' ' + fkTr(f)).toLowerCase())}" data-m="${svJ({ fn: 'fkOpen', id: f.id })}"><span class="fkP">${fkPic(f)}</span><b>${esc(fkNm(f))}</b><small>${f.gone ? 'ในความทรงจำ' : esc(f.lv ? FOLK_LVN[f.lv] : fkJob(f) || FOLK_LVN[0])}</small><u><s style="width:${N.pct}%"></s></u>${tag ? `<em>${tag}</em>` : ''}${f.talked && !f.gone ? '<i class="fkOk" aria-label="คุยแล้ววันนี้"></i>' : ''}</button>`;
 }
 function folksPanel(p) {
   if (!FOLKS) return `<h2>ชาวเมือง</h2><div class="fk">${'<div class="sub">กำลังโหลด...</div>'}</div>`;
@@ -81,12 +81,12 @@ function folkPage(f, p) {
     ...(rq ? [[rq.done, G.items[rq.item]?.icon || '📋', rq.done ? 'คำขอวันนี้' : `ขอ ${esc(G.items[rq.item]?.name || '')}`, rq.done ? 'ช่วยแล้ว' : have >= rq.n ? `ครบแล้ว · ได้ ${money(rq.pay)}` : `มี ${have}/${rq.n} · ได้ ${money(rq.pay)}`, have >= rq.n]] : [])];
   const tale = s ? `<section class="fkSec"><h3>เรื่องของ${nm}</h3>${fkTale(s)}</section>` : '';
   const likes = [...new Set([...(f.love ? [f.love] : []), ...(f.likes || [])])];
-  const body = `<section class="fkSec"><h3>วันนี้</h3><div class="fkDay">${day.map(([ok, ic, t, u, hot]) => `<div class="${ok ? 'ok' : hot ? 'hot' : ''}"><i>${ic}</i><span><b>${t}</b><small>${u}</small></span></div>`).join('')}</div></section>`;
+  const body = f.gone ? '' : `<section class="fkSec"><h3>วันนี้</h3><div class="fkDay">${day.map(([ok, ic, t, u, hot]) => `<div class="${ok ? 'ok' : hot ? 'hot' : ''}"><i>${ic}</i><span><b>${t}</b><small>${u}</small></span></div>`).join('')}</div></section>`;
   const more = `<section class="fkSec"><h3>ของที่ชอบ</h3>${likes.length ? `<div class="fkLk">${likes.map(id => `<button class="${id === f.love ? 'best' : ''}" data-m="${svJ({ fn: 'fkItem', id })}">${itemIco(id, 30, 26)}<span>${esc(G.items[id]?.name || id)}</span>${fkHas(id) ? `<em>${fkHas(id)}</em>` : ''}</button>`).join('')}</div>` : ''}${f.love ? '' : `<p class="fkTip">${likes.length ? 'สนิทถึงเพื่อนสนิท จะรู้ของโปรดด้วย' : 'ลองให้ของดู หรือสนิทถึงเพื่อน แล้วจะรู้ว่าชอบอะไร'}</p>`}</section>`;
   const rel = f.rel?.length ? `<section class="fkSec"><h3>คนรอบตัว</h3><div class="fkRl">${f.rel.filter(r => r.w).map(r => { const o = folkById(r.w); return `<button data-m="${svJ({ fn: 'fkOpen', id: r.w })}"${o ? '' : ' disabled'}><span class="fkF">${o ? fkPic(o) : r.ic}</span><span><b>${esc(r.n)}</b><small>${esc(r.d)}</small></span></button>`; }).join('')}${f.rel.some(r => !r.w) ? `<p class="fkTip">🔒 ยังมีความลับอีก ${f.rel.filter(r => !r.w).length} เรื่อง · สนิทถึงเพื่อนสนิทแล้วจะเล่าให้ฟัง</p>` : ''}</div></section>` : '';
   const now = f.doing ? `<span>📍 ${esc(tr(f.doing))}</span>` : '', pl = f.plan ? `<span>🕒 ${esc(f.plan.time)} ${esc(tr(f.plan.activity))}</span>` : '', bd = f.bday ? `<span>🎂 ${f.bday[1]} ${G.months?.[f.bday[0] - 1] || ''}${f.today ? ' · วันนี้!' : ''}</span>` : '';
   return `<h2>${nm}</h2><div class="fk">${fkTop(p.from === 'ms' ? 'เรื่องหลัก' : p.tab === 'story' ? 'ชั้นหนังสือ' : 'ทุกคน', { fn: 'fkBack' }, '')}<div class="fkPg lv${f.lv}"><div class="fkA"><div class="fkSt who">${k && TACHIE.has(k) ? `<img class="fkBig" src="${tcSrc(k, f.lv > 1 ? 'h' : 'n')}" style="${tcFit(k)}" alt="" draggable="false">` : fkPic(f)}</div>
-    <div class="fkLv"><div class="fkNm"><b>${nm}</b><small>${esc(fkRole(f))}</small></div><p>${esc(f.about || '')}</p>${fkHt(f)}<div class="fkLn"><b>${fmRole(f) || (mine ? '💘 แฟนของคุณ' : FOLK_LVN[f.lv])}</b><small>${N.top ? 'เต็ม 10 ดวง' : `เป็น${N.nm}ในอีก ${N.left} แต้ม · รับ ${money(N.pay)}`}</small></div></div>
+    <div class="fkLv"><div class="fkNm"><b>${nm}</b><small>${esc(fkRole(f))}</small></div><p>${esc(f.about || '')}</p>${fkHt(f)}<div class="fkLn"><b>${fmRole(f) || (mine ? '💘 แฟนของคุณ' : FOLK_LVN[f.lv])}</b><small>${f.gone ? '' : N.top ? 'เต็ม 10 ดวง' : `เป็น${N.nm}ในอีก ${N.left} แต้ม · รับ ${money(N.pay)}`}</small></div></div>
     <div class="fkBt">${fkMeet(f)}</div>${now || pl || bd ? `<div class="fkInf">${now}${pl}${bd}</div>` : ''}</div>
     <div class="fkB">${p.tab === 'story' ? tale + body : body + fmSec(f) + tale}${more}${rel}</div></div></div>`;
 }
@@ -96,7 +96,7 @@ const fkChap = s => s.state === 'done' ? `อ่านจบแล้ว ${s.tot
 function fkStepB(s) {   // the buttons of the current step of a story
   const st = s.state === 'on' && s.step; if (!st) return '';
   const tg = st.npc && folkById(st.npc), full = st.k !== 'do' || (st.prog || 0) >= st.n;
-  return st.k === 'go' ? fkPlace(st, { fn: 'storyGo', o: s.o }) : tg ? fkMeet(tg, full ? 'primary' : '') : B(st.k === 'pay' ? `จ่าย ${money(st.cost)}` : 'ส่งรายงาน', { fn: 'storyGo', o: s.o }, 'primary', !full);
+  return st.k === 'go' ? fkPlace(st, { fn: 'storyGo', o: s.o }) : tg?.gone ? B('อ่านความทรงจำต่อ', { fn: 'fkMem', id: tg.id, o: s.o }, 'primary', !full) : tg ? fkMeet(tg, full ? 'primary' : '') : B(st.k === 'pay' ? `จ่าย ${money(st.cost)}` : 'ส่งรายงาน', { fn: 'storyGo', o: s.o }, 'primary', !full);
 }
 const fkStepP = s => { const st = s.state === 'on' && s.step; return st && st.k === 'do' ? `<span class="fkBar"><s style="width:${Math.min(100, 100 * (st.prog || 0) / st.n)}%"></s><b>${Math.min(st.prog || 0, st.n)}/${st.n}</b></span>` : ''; };
 const fkRead = s => s.n || s.si ? B('อ่านย้อนหลัง', { fn: 'storyRead', o: s.o }, 'flat') : '';
@@ -141,6 +141,7 @@ function storyLogPanel(p) {
 Object.assign(FN, {
   fkOpen(m) { if (!panel) return; const sh = $('#panel .sheet'); if (!['folks', 'ms'].includes(panel.kind)) return openPanel({ kind: 'folks', tab: m.tab, fo: m.id }); if (panel.kind === 'ms') return openPanel({ kind: 'folks', fo: m.id, from: 'ms', ss: panel.ss }); FX.play('book'); if (!panel.fo) panel._fs = sh?.scrollTop || 0; panel.fo = m.id; refreshPanel(true); if (sh) sh.scrollTop = 0; },
   fkBack() { if (!panel) return; if (panel.from === 'ms') return openPanel({ kind: 'ms', ss: panel.ss }); const sh = $('#panel .sheet'), y = panel._fs || 0; panel.fo = null; refreshPanel(true); if (sh) sh.scrollTop = y; },
+  fkMem(m) { const f = folkById(m.id); if (f) storyChoices({ fid: f.id, name: f.name, face: f.face }).find(x => x.so === m.o)?.fn(); },   // 🕯️ the next step with someone who has gone: no walk, straight from the book
   fkHi(m) { panel.hi = m.i; refreshPanel(true); },
   fkFl(m) { panel.ff = m.k; refreshPanel(true); },
   fkSf(m) { panel.sf = m.k; refreshPanel(true); },
