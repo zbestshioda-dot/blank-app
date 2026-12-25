@@ -13,4 +13,9 @@ const before = JSON.stringify(o); P.view(st, 'boss', o, 'act', 4000, X); assert.
 const p2 = { ...o, login: 'ann', name: 'Ann' }; P.start(st, 'boss', 'Boss', p2, book, 61000); assert.strictEqual(book[0][3], 60); assert(!P.watched(st, 'joe') && !st.acts.has('joe'));
 P.stop(st, 'boss', book, 62000); assert(!st.by.size && !st.acts.size && book[1][3] === 1);
 for (let i = 0; i < 400; i++) P.start(st, 'boss', 'Boss', o, book, i); assert.strictEqual(book.length, P.BOOK);
+// ⏭️ next / back through who is online
+const w = (login, x = {}) => ({ login, ws: 1, ...x }), all = [a, w('joe'), w('zz', { afk: 1 }), w('ann'), w('gone', { ws: null }), w('bo')], q = c => P.queue(all, a, c, adm).map(z => z.login), nx = (c, d, at) => P.next(P.queue(all, a, c, adm), c, d, at)?.login;
+assert.deepStrictEqual(q('joe'), ['joe', 'ann', 'bo']); assert.deepStrictEqual(q('zz'), ['joe', 'zz', 'ann', 'bo'], 'the one on screen keeps the place while away');
+assert.deepStrictEqual([nx('joe', 1), nx('bo', 1), nx('joe', -1), nx('gone', 1, 1), nx('gone', -1, 1), nx('gone', 1, 3)], ['ann', 'joe', 'bo', 'ann', 'joe', 'joe'], 'round and round; someone who left: from their old place');
+assert.strictEqual(P.next(P.queue([a, w('joe')], a, 'joe', adm), 'joe', 1), null); assert.deepStrictEqual(P.queue([a, w('joe'), w('zz', { afk: 1 })], a, 'joe', adm).length, 2, 'only sleepers left: they may be watched');
 console.log('ok possess');

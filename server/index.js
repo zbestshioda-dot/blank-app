@@ -9671,7 +9671,7 @@ function modAct(a, m) {
 // 👻 what the admin who follows a player gets, once a second. The player is told nothing
 const POSS_X = { career: c => D.CAREERS[c]?.name || 'ว่างงาน', lv: a => lvl(a), quests: a => Q.view(a).list.map(q => [q.text, q.p, q.n, q.done ? 1 : 0]), gear: a => Object.keys(GR.TYPES).map(t => [GR.TYPES[t].name, GR.best(a, t)]).filter(g => g[1]),
   home: a => ({ own: a.hown ? HU.lvOf(a, D.HOME_LV) : -1, plot: a.house, cf: a.hown ? comfort(a) : 0, f: Object.entries((a.furniture || []).reduce((o, k) => { const n = D.FURNITURE[fbase(k)]?.name || k; o[n] = (o[n] || 0) + 1; return o; }, {})).slice(0, 80), pets: (a.pets || []).map(p => D.PETS[p]?.name || p), cars: (a.vehicles || []).map(v => D.VEHICLES[v]?.name || v) }) };
-function possSend(a) { const w = possSt.by.get(a.login), x = w && accounts.get(w.l.toLowerCase()); if (x) send(a, { t: 'poss', v: POSS.view(possSt, a.login, x, a.possTab || 'act', now(), POSS_X) }); }
+function possSend(a, nx) { const w = possSt.by.get(a.login), x = w && accounts.get(w.l.toLowerCase()); if (!x) return; const L = POSS.queue(online.values(), a, w.l, isAdmin), i = L.indexOf(x); if (i >= 0) w.at = i; send(a, { t: 'poss', v: { ...POSS.view(possSt, a.login, x, a.possTab || 'act', now(), POSS_X), at: i + 1, of: L.length, nx } }); }
 function godAct(a, m) {
   if (!isAdmin(a)) return;
   a.god = a.god || {};
@@ -9691,6 +9691,10 @@ function godAct(a, m) {
     const x = m.id ? playerById(m.id) : accounts.get(String(m.login || '').toLowerCase()); if (!POSS.mayWatch(a, x, isAdmin)) return toast(a, 'สิงคนนี้ไม่ได้', '👻', false);
     if (!x.ws) return toast(a, `${x.name} ไม่ได้ออนไลน์อยู่`, '👻', false);
     POSS.start(possSt, a.login, a.name, x, possBook, now()); gdirty(); a.possTab = 'act'; return possSend(a);
+  }
+  if (m.op === 'possnext') {                // ⏭️ on to the next player online (d: -1 = back), the open tab stays
+    const w = possSt.by.get(a.login), x = w && POSS.next(POSS.queue(online.values(), a, w.l, isAdmin), w.l, m.d === -1 ? -1 : 1, w.at); if (!w) return; if (!x) return toast(a, 'ตอนนี้ไม่มีผู้เล่นคนอื่นออนไลน์', '👻', false);
+    POSS.start(possSt, a.login, a.name, x, possBook, now()); gdirty(); return possSend(a, 1);
   }
   if (m.op === 'posstab') { if (POSS.TABS.includes(m.tab)) a.possTab = m.tab; return possSend(a); }
   if (m.op === 'possoff') { if (POSS.stop(possSt, a.login, possBook, now())) gdirty(); return; }

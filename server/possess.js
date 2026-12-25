@@ -8,6 +8,11 @@ const make = () => ({ by: new Map(), acts: new Map() });   // by: admin login �
 
 const mayWatch = (admin, o, isAdmin) => !!o && o !== admin && !!o.login && !o.guest && !isAdmin(o);
 const watched = (st, l) => { for (const w of st.by.values()) if (w.l === l) return true; return false; };
+// ⏭️ everyone who may be watched, in the order they came in; those away from the game are left out while somebody is awake (never the one on screen)
+function queue(list, admin, cur, isAdmin) {
+  const L = [...list].filter(o => o.ws && mayWatch(admin, o, isAdmin)), up = L.filter(o => !o.afk || o.login === cur); return up.some(o => o.login !== cur) ? up : L;
+}
+const next = (L, cur, d, at = 0) => { const n = L.length, i = L.findIndex(o => o.login === cur), o = n && L[(((i < 0 ? d > 0 ? at : at - 1 : i + d) % n) + n) % n]; return o && o.login !== cur ? o : null; };   // at = where the one who has left stood
 function stop(st, admin, book, t) {
   const w = st.by.get(admin); if (!w) return null; st.by.delete(admin); if (w.row) w.row[3] = Math.round((t - w.t0) / 1000);
   if (!watched(st, w.l)) st.acts.delete(w.l); return w;
@@ -34,4 +39,4 @@ function view(st, admin, a, tab, t, X) {   // X = what index.js knows: career na
   else if (tab === 'bag') { o.inv = a.inv || {}; o.gear = X.gear(a); } else if (tab === 'quest') o.q = a.ws ? X.quests(a) : []; else if (tab === 'home') o.home = X.home(a);
   o.last = (a.ledger || []).slice(-1)[0] || null; return o;
 }
-module.exports = { make, mayWatch, watched, start, stop, note, doing, view, TABS, PRIVATE, ACTS, BOOK };
+module.exports = { make, mayWatch, watched, queue, next, start, stop, note, doing, view, TABS, PRIVATE, ACTS, BOOK };
