@@ -1,9 +1,26 @@
 // Every number of the fight. Source: origins/docs/GDD.md part 5. Units: the screen is 390 high, the hero 96.
 const D = {
-  VIEW: 390, GROUND: [270, 352],                       // how far up and down the path you can walk
+  VIEW: 390, GROUND: [270, 332],                       // how far up and down the path you can walk
   HERO: { speed: 175, hp: 100, hpLv: 12, atkLv: .02, sta: 100, staBack: 15, roll: 20, rollMs: 420, rollSpeed: 330, safe: [30, 330], perfect: 230 },
-  SWORDS: [{ name: 'ดาบไม้', atk: 6, pic: 0 }, { name: 'ดาบทุ่งนา', atk: 10, pic: 1, need: { 'ฟันหนู': 8, 'ไม้': 5, 'เหล็ก': 3 } }],
-  ITEM: { 'ฟันหนู': 16, 'หางหนูขาว': 18, 'ก้ามปู': 20, 'ก้ามปูแดง': 21, 'ฟางวิญญาณ': 22, 'หัวใจฟาง': 23, 'ไม้': 24, 'เหล็ก': 26, 'มงกุฎหนู': 19 },   // which picture of items.webp
+  SWORDS: [{ name: 'ดาบไม้', atk: 6, pic: 0 }, { name: 'ดาบทุ่งนา', atk: 10, pic: 1 }, { name: 'ดาบพญาหนู', atk: 11, pic: 3, heal: .03 }],
+  // every thing: pic = which picture of items.webp, kind = part (for the workbench) raw (for the kitchen) food med weapon gear,
+  // buy / sell in coins (none = not for sale / nobody buys it), by = who sells it, from = where else it comes from
+  THINGS: {
+    'ดาบไม้': { pic: 32, kind: 'weapon', note: 'แรงตี 6 ดาบเล่มแรก' }, 'ดาบทุ่งนา': { pic: 33, kind: 'weapon', note: 'แรงตี 10' }, 'ดาบพญาหนู': { pic: 35, kind: 'weapon', note: 'แรงตี 11 ล้มศัตรูแล้วเลือดฟื้น 3%' },
+    'เกราะก้ามปู': { pic: 41, kind: 'gear', hp: 25, note: 'เลือด +25' }, 'ผ้าโพกทุ่งนา': { pic: 40, kind: 'gear', hp: 12, note: 'เลือด +12' },
+    'ยาลูกกลอน': { pic: 12, kind: 'med', buy: 20, by: 'จันทร์', max: 5, note: 'ฟื้นเลือด 30% รอ 10 วินาที พกได้ 5' },
+    'ต้มยำกุ้ง': { pic: 8, kind: 'food', slot: 'คาว', sell: 38, note: 'ตีครั้งที่ 3 ติดไฟ', need: { 'กุ้ง': 1, 'พริก': 1, 'ตะไคร้': 1 } },
+    'ข้าวเหนียวหมูปิ้ง': { pic: 9, kind: 'food', slot: 'คาว', sell: 32, note: 'แรงฟื้นเร็วขึ้น 25%', need: { 'หมู': 1, 'ข้าว': 1 } },
+    'กล้วยบวชชี': { pic: 10, kind: 'food', slot: 'หวาน', sell: 18, note: 'เลือดสูงสุด +10%', need: { 'กล้วย': 3 } },
+    'กุ้ง': { pic: 3, kind: 'raw', buy: 30, sell: 15, by: 'แม่ช้อย' }, 'หมู': { pic: 6, kind: 'raw', buy: 25, sell: 12, by: 'แม่ช้อย' }, 'ข้าว': { pic: 0, kind: 'raw', buy: 18, sell: 9, by: 'แม่ช้อย' },
+    'พริก': { pic: 1, kind: 'raw', buy: 12, sell: 6, by: 'แม่ช้อย', from: 'โอ่ง' }, 'ตะไคร้': { pic: 2, kind: 'raw', buy: 8, sell: 4, by: 'แม่ช้อย', from: 'โอ่ง' }, 'กล้วย': { pic: 5, kind: 'raw', buy: 8, sell: 4, by: 'แม่ช้อย', from: 'โอ่ง' },
+    'ไม้': { pic: 24, kind: 'part', buy: 6, sell: 3, by: 'ลุงหมึก', from: 'ลังไม้และหีบท้ายแมพ' }, 'ไม้ไผ่': { pic: 25, kind: 'part', buy: 5, sell: 2, by: 'ลุงหมึก' }, 'เหล็ก': { pic: 26, kind: 'part', buy: 15, sell: 7, by: 'ลุงหมึก', from: 'หีบท้ายแมพ' }, 'ผ้า': { pic: 27, kind: 'part', buy: 12, sell: 6, by: 'ลุงหมึก' },
+    'ฟันหนู': { pic: 16, kind: 'part', sell: 4, from: 'หนูนา' }, 'หางหนูขาว': { pic: 18, kind: 'part', sell: 8, from: 'หนูนา นานๆ ที' }, 'ก้ามปู': { pic: 20, kind: 'part', sell: 4, from: 'ปูโกรธ' }, 'ก้ามปูแดง': { pic: 21, kind: 'part', sell: 8, from: 'ปูโกรธ นานๆ ที' },
+    'ฟางวิญญาณ': { pic: 22, kind: 'part', sell: 4, from: 'หุ่นไล่กาผีสิง' }, 'หัวใจฟาง': { pic: 23, kind: 'part', sell: 8, from: 'หุ่นไล่กาผีสิง นานๆ ที' }, 'มงกุฎหนู': { pic: 19, kind: 'part', sell: 40, from: 'พญาหนู นานๆ ที' }, 'ข้าวเปลือกทอง': { pic: 28, kind: 'part', sell: 40, from: 'ทุกตัว โอกาสน้อยมาก' },
+  },
+  MAKE: { 'ดาบทุ่งนา': { 'ฟันหนู': 8, 'ไม้': 5, 'เหล็ก': 3 }, 'ผ้าโพกทุ่งนา': { 'ฟางวิญญาณ': 8, 'หัวใจฟาง': 2, 'ไม้': 5 }, 'เกราะก้ามปู': { 'ก้ามปู': 10, 'ไม้ไผ่': 6, 'ผ้า': 4 }, 'ดาบพญาหนู': { 'มงกุฎหนู': 3, 'ฟันหนู': 30, 'ข้าวเปลือกทอง': 3 } },
+  BAGS: [{ name: 'ย่ามผ้า', n: 12, buy: 0 }, { name: 'กระบุงสะพาย', n: 18, buy: 500 }, { name: 'เป้หวาย', n: 24, buy: 2000 }], STACK: 20, CHEST: 40, BAR: [8, 3],
+  FOOD: { mins: [8, 12, 15], burn: { n: 3, ms: 500, dmg: .4 }, sta: 1.25, hp: 1.1 },      // minutes for 1, 2, 3 stars; time runs only while you are out
   // on = when it hurts (ms), reach in front, back = also behind, step = how far it carries you
   MOVES: {
     hit1: { ms: 320, on: [70, 190], reach: 92, dmg: 1, step: 16, push: 14, next: 'hit2' },
@@ -16,7 +33,7 @@ const D = {
   // the pet at your side, equally strong: the cat scratches and fetches even in a fight; the dog holds one enemy and barks before a blow (more time to roll)
   PETS: { cat: { name: 'แมว', cd: 20000, dmg: 3, stun: 1500, reach: 300, idle: ['stand', 'tail', 'blink', 'wash'] },
     dog: { name: 'หมา', cd: 20000, dmg: 2, stun: 3000, king: 4, reach: 300, bark: 1.25, barkCd: 2500, idle: ['stand', 'tail', 'blink', 'bored'] } },
-  PILL: { n: 3, heal: .3, cd: 10000 },
+  PILL: { n: 3, heal: .3, cd: 10000 },       // n = จันทร์ fills you up to this many before you go out, free
   FOES: {   // hp = how many plain blows of a hero of the same level; hurt = part of the hero's life
     rat: { name: 'หนูนา', hp: 4, speed: 62, warn: 900, reach: 74, hurt: 1 / 8, rest: 900, h: 72, drop: 'ฟันหนู', rare: 'หางหนูขาว' },
     crab: { name: 'ปูโกรธ', hp: 5, speed: 44, warn: 1000, reach: 80, hurt: 1 / 5, rest: 1100, h: 56, drop: 'ก้ามปู', rare: 'ก้ามปูแดง' },
@@ -26,9 +43,9 @@ const D = {
   // the king's blows: warn = red ground before it (ms), rx / rz = its size, hurt = part of the hero's life, open = how long he rests after it
   KING: { slam: { warn: 1000, fly: 520, rx: 100, rz: 36, hurt: 1 / 3, open: 1700 }, swing: { warn: 850, rx: 104, rz: 30, hurt: 1 / 5, open: 800 }, dash: { warn: 950, len: 460, rz: 26, speed: 520, hurt: 1 / 4, open: 1300 }, call: [.66, .33],
     rage: { at: .5, quick: .82, speed: 1.25 }, end: [500, 1500, 3300, 4300] },     // half his life gone: angry, everything a bit quicker; end = lies, cries, begs, runs off (ms)
-  DROP: { common: .35, rare: .08, boss: 6, bossSize: 1.45 },
+  DROP: { common: .35, rare: .08, gem: .01, gemSure: 150, gemName: 'ข้าวเปลือกทอง', boss: 6, bossSize: 1.45 },
   // things that break in one blow, and the scenery behind the path: [picture, x, size, mirrored]
-  BREAK: { jar: { pic: 0, k: .36, coins: 3 }, crate: { pic: 2, k: .34, part: 'ไม้' } },
+  BREAK: { jar: { pic: 0, k: .36, coins: 3, raw: ['พริก', 'ตะไคร้', 'กล้วย'], rawAt: .5 }, crate: { pic: 2, k: .34, part: 'ไม้' } },
   MAP: { breaks: [['jar', 430, 276], ['crate', 960, 280], ['jar', 1015, 290], ['jar', 1560, 274], ['crate', 2130, 282], ['jar', 2185, 276], ['jar', 2640, 284], ['crate', 3240, 278], ['jar', 3300, 286]],
     scene: [[9, 90, .8], [7, 268, .42], [13, 520, .42], [15, 800, .78], [6, 905, .42], [6, 995, .42], [14, 1330, .4], [4, 1500, .55], [12, 1690, .45], [15, 1960, .74, -1], [6, 2060, .42], [13, 2300, .42], [8, 2470, .42], [9, 2580, .8, -1], [4, 2790, .5], [12, 3080, .45], [15, 3190, .76], [6, 3400, .42], [6, 3490, .42], [14, 3680, .42], [13, 3860, .42]],
     id: 1, name: 'คันนาหน้าบ้าน', level: 1, length: 4050, first: 100, chest: { 'ไม้': 3, 'เหล็ก': 2, coins: 20 },

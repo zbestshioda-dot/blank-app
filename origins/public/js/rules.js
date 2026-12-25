@@ -10,14 +10,27 @@ const Rules = (D => ({
   // what falls: always coins, sometimes a piece; a leader surely gives three
   drops(foe, map, boss, rnd = Math.random) {
     const out = [{ k: 'coin', n: Rules.coins(map) * (foe.coins || (boss ? 6 : 1)) }];
+    if (rnd() < D.DROP.gem) out.push({ k: 'rare', name: D.DROP.gemName, n: 1 });
     if (foe.rareAt) { out.push({ k: 'part', name: foe.drop, n: 3 }); if (rnd() < foe.rareAt) out.push({ k: 'rare', name: foe.rare, n: 1 }); return out; }
     if (boss) out.push({ k: 'part', name: foe.drop, n: 2 }, { k: 'rare', name: foe.rare, n: 1 });
     else { const r = rnd(); if (r < D.DROP.rare) out.push({ k: 'rare', name: foe.rare, n: 1 }); else if (r < D.DROP.rare + D.DROP.common) out.push({ k: 'part', name: foe.drop, n: 1 }); }
     return out;
   },
-  // what a recipe still lacks; empty = you can make it
-  lacks: (need, bag) => Object.entries(need).filter(([k, n]) => (bag[k] || 0) < n).map(([k, n]) => [k, n - (bag[k] || 0)]),
-  make(need, bag) { if (Rules.lacks(need, bag).length) return 0; for (const k in need) bag[k] -= need[k]; return 1; },
+  // ---- things. A cooked dish carries its stars in its name: 'ต้มยำกุ้ง★3'
+  base: k => k.split('★')[0], stars: k => +k.split('★')[1] || 0, thing: k => D.THINGS[Rules.base(k)],
+  usable: k => ['food', 'med', 'weapon'].includes(Rules.thing(k)?.kind),
+  have: (k, ...stores) => stores.reduce((n, s) => n + (s[k] || 0), 0),
+  slots: s => Object.values(s).reduce((n, v) => n + Math.ceil(v / D.STACK), 0),
+  fits: (s, k, n, size) => Rules.slots({ ...s, [k]: (s[k] || 0) + n }) <= size,
+  // what a recipe still lacks in the bag and the chest together; empty = you can make it
+  lacks: (need, ...stores) => Object.entries(need).filter(([k, n]) => Rules.have(k, ...stores) < n).map(([k, n]) => [k, n - Rules.have(k, ...stores)]),
+  pay(k, n, ...stores) { for (const s of stores) { const q = Math.min(n, s[k] || 0); if (q) { s[k] -= q; n -= q; if (!s[k]) delete s[k]; } } return !n; },
+  make(need, ...stores) { if (Rules.lacks(need, ...stores).length) return 0; for (const k in need) Rules.pay(k, need[k], ...stores); return 1; },
+  // what the missing pieces cost; 0 = some of them nobody sells
+  priceOf: lacks => lacks.every(([k]) => D.THINGS[k].buy) ? lacks.reduce((c, [k, n]) => c + D.THINGS[k].buy * n, 0) : 0,
+  bagPrice: i => D.BAGS[i].buy - D.BAGS[i - 1].buy / 2,         // the old one goes back for half
+  // the materials go from the bag to the chest, what you use in a fight stays
+  stow(bag, chest) { let n = 0; for (const k of Object.keys(bag)) if (!Rules.usable(k)) { chest[k] = (chest[k] || 0) + bag[k]; n += bag[k]; delete bag[k]; } return n; },
   // is somebody at (dx, dz) from the striker inside the blow? dx is measured along the way they face
   inReach: (m, dx, dz) => Math.abs(dz) < 27 && dx < m.reach && dx > (m.back || m.round ? -m.reach : -14),
   // is (x, z) on the red ground of a blow?
