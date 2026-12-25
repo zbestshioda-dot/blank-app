@@ -100,8 +100,8 @@ const COACH = () => [
     { t: 'นี่คือ<b>เมนูวิน/รถเมล์</b>: แตะที่หมายเพื่อไปถึงทันที กด <b>🏠 ส่งกลับบ้าน</b>', pk: 'transit', el: () => coQ('#panelBody .trHome'), done: () => coSent(o => o.t === 'transit') || coInHome() },
     { t: 'ถึงบ้านแล้ว! เดินตามลูกศร<b>เข้าบ้าน</b> ไปที่เตียง แล้วกดปุ่มแอคชั่น', go: () => areaOf(coMe().x, coMe().y)?.id === 'yard' + me.house ? 'ydoor' + me.house : 'hbed' + me.house, el: () => coNear('hbed' + me.house) || !coInHome() && (G.stations || []).some(s => s.type === 'door' && s.house === me.house && coNear(s.id, 2.6)) ? coAct() : null, soft: 1, done: () => coPanel('hbed') },
     { t: 'เหนื่อยก็<b>นอน</b>! นอนที่บ้านเติมพลังงาน (นอนได้ทุก 2 นาที)', pk: 'hbed', el: () => coText(/นอน/), done: () => coSent(o => /^hbed/.test(o.st || '') || o.a === 'sleep') },
-    { t: 'มา<b>จัดบ้าน</b>กัน! ต้นไม้ที่ได้จากธนาคารอยู่ในคลังบ้าน แตะปุ่ม <b>🛋️ จัดบ้าน</b>', enter: () => { if (panel && !coPanel('homedeco')) closePanel(); }, el: () => coQ('#homeBtn'), done: () => coPanel('homedeco') || !!$('#plStore') },
-    { t: '<b>จัดบ้าน</b>: เลือกของ แตะวางบนพื้น ลากเพื่อย้าย หมุนได้ เก็บคืนได้ ยิ่งแต่งสวย บ้านยิ่ง<b>สบาย</b> นอนแล้วได้พลังเพิ่ม', el: () => coQ('#panelBody') || coQ('#plStore'), soft: 1, manual: 1 },
+    { t: 'มา<b>จัดบ้าน</b>กัน! ต้นไม้ที่ได้จากธนาคารอยู่ในคลังบ้าน แตะปุ่ม <b>🛋️ จัดบ้าน</b>', enter: () => { if (panel && !coPanel('homedeco')) closePanel(); }, el: () => coQ('#homeBtn'), done: () => picking || !!placing },
+    { t: '<b>จัดบ้าน</b>: เลือกของ แตะวางบนพื้น ลากเพื่อย้าย หมุนได้ เก็บคืนได้ ยิ่งแต่งสวย บ้านยิ่ง<b>สบาย</b> นอนแล้วได้พลังเพิ่ม', el: () => coQ('#decoTray'), soft: 1, manual: 1 },
     { t: '<b>ปลูกผัก</b>ที่สวนหน้าบ้าน: ซื้อ<b>จอบกับเมล็ด</b>ที่ร้านต้นไม้ → ถือจอบ<b>ขุดหญ้า</b> → ถือเมล็ดแล้วกด<b>หว่าน</b>ทีละช่อง · รดน้ำ · ผักโตแล้วกด<b>เก็บเกี่ยว</b> ไปขายหรือทำอาหารได้', soft: 1, manual: 1, done: () => coSent(o => o.t === 'yfarm' && o.op === 'plant') },
   ].map(s => ({ ch: '🏠 ภารกิจ 6: กลับบ้าน', skip: () => !coHome(), ...s })),
   // 📱 mission 7: the phone + LifeBook

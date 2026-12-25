@@ -62,11 +62,11 @@ assert.doesNotMatch(friends, /away/);
 assert.match(friends, / 2 trees /);
 assert.match(friendsWin({}), /away/);
 assert.doesNotMatch(friendsWin({}), /-1 trees/);
-// 🏠 a piece put down at home always leads back to the จัดบ้าน window (user-set 25 Dec); a gang base goes back to tapping
-for (const [mine, want] of [[true, 'homedeco'], [false, 'pick']]) {
-  let got = ''; const el = { classList: { add() {} } };
-  vm.runInNewContext(`let placing = { k: 'sbed' }, decoFromPanel = false, decoBack = true;` + part('homedeco', 'function endPlace()', '// 🏠 จัดบ้าน works only') + 'endPlace()',
-    { $: () => el, decoBtns() {}, placeMode() {}, layoutFurniture() {}, inMyHome: () => mine, openPanel: o => { got = o.kind; }, startPick: () => { got = 'pick'; } });
+// 🛋️ a piece put down leads back to the row of things, at home and in the gang base (user-set 25 Dec); anywhere else decorating ends
+for (const [home, base, want] of [[true, false, 'row'], [false, true, 'row'], [false, false, 'end']]) {
+  let got = '';
+  vm.runInNewContext(`let placing = { k: 'sbed' }, decoBack = true;` + part('homedeco', 'function endPlace()', '// 🏠 จัดบ้าน works only') + 'endPlace()',
+    { decoBtns() {}, inMyHome: () => home, ghqHere: () => base, startPick: () => { got = 'row'; }, endPick: () => { got = 'end'; } });
   assert.equal(got, want);
 }
 console.log('ok   eight town endings, time slots, visible relationships, jobs, friends, goal and decorating at home');

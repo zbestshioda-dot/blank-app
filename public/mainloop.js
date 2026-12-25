@@ -24,7 +24,7 @@ function frame(t) {
   cvNew = false;
   dlgTick();
   if (G && me && t - homeBtnT > 400) { homeBtnT = t; decoGuard(); const m0 = P.get(myId), r0 = m0 && areaOf(m0.x, m0.y); { const vs = (me.vehicles || []).filter(k => G.shop.vehicles[k]), rb = $('#rideBtn'), v = G.shop.vehicles[me.ride]; rb.classList.toggle('hidden', !vs.length || !!(r0 && r0.kind === 'room')); rb.classList.toggle('on', !!v); const lbl = v ? `<span>🚶</span><small>ลงรถ</small>` : `<span>${G.shop.vehicles[vs[0]]?.icon || '🛵'}</span><small>ขี่รถ</small>`; if (rb.dataset.lbl !== lbl) { rb.dataset.lbl = lbl; rb.innerHTML = lbl; } } paintDocBack(); const atHome = !!ghqHere() || r0 && (r0.rk === 'house' || r0.yard) && r0.house === me.house; $('#homeBtn').classList.toggle('hidden', !atHome || !!placing); $('#camBtn')?.classList.toggle('hidden', !phSpotNear(m0, r0) || !!placing); $('#shabuBtn')?.classList.toggle('hidden', !(r0 && (r0.rk === 'house' || r0.yard) && r0.house >= 0) || !!placing || !!ghqHere()); const gh = $('#goHomeBtn'); if (gh) gh.classList.toggle('hidden', !me.hown || !!me.guest || atHome || !!me.jail || !!me.down || hgIn() || !!placing); if (placing && !atHome) endPlace(); }
-  const dt = Math.min(0.1, (t - last) / 1000); last = t; FDT = dt; dprWatch(dt); paceWatch(dt, idle);   // up to 1/10 s: a phone at 10–20 fps no longer plays in slow motion
+  const dt = Math.min(0.1, (t - last) / 1000); last = t; FDT = dt; if (DT.on) decoPan(dt); dprWatch(dt); paceWatch(dt, idle);   // up to 1/10 s: a phone at 10–20 fps no longer plays in slow motion
   // my own movement uses a smoothed frame time: a single slow frame (a hiccup on a phone) is spread out instead of jumping
   // the player (a fast car most of all) forward in one go; a phone that is slow all the time still moves at full speed
   mdtS += (dt - mdtS) * .2; const mdt = Math.min(dt, mdtS * 1.35 + .004);
@@ -142,8 +142,6 @@ function frame(t) {
   const ab = { classList: { add: (...c) => c.forEach(k => abC[k] = true), remove: (...c) => c.forEach(k => abC[k] = false), toggle: (k, on) => (abC[k] = on === undefined ? !abC[k] : !!on) } };
   { const g = !!near && (near.id === 'water' || !!STAFF_AT[near.id]) && nbQuiet() && !nbGlowDone; if (g !== abEl.classList.contains('nbGlow')) abEl.classList.toggle('nbGlow', g); }   // 🌱 the big button glows when something is in reach, until the first press
   if (wwIsWolf()) { const cd = wwCdLeft('summon'); ab.classList.remove('closed'); ab.classList.toggle('idle', cd > 0); actIco('📯'); ACT_LBL.v = cd ? `สมุน ${cd} วิ` : 'เรียกสมุน'; }
-  else if (placing) { ab.classList.remove('idle', 'closed'); actIco('🔄'); ACT_LBL.v = 'หมุน'; }
-  else if (picking) { ab.classList.remove('idle', 'closed'); actIco('✅'); ACT_LBL.v = 'เสร็จ'; }
   else if (busNear()) { ab.classList.remove('idle', 'closed'); actIco('🚌'); ACT_LBL.v = 'ขึ้นรถสาย 99'; }
   else if (me.cast && waterNear) {
     ab.classList.remove('idle', 'closed');

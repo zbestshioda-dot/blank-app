@@ -37,6 +37,7 @@ addEventListener('keydown', e => {
   { const g = $('#miniG'), k = /^(?:Digit|Numpad)([123])$/.exec(e.code || '')?.[1] || K(e); if (g?._key && (e.repeat && /^(e| |Enter|[123]|Escape)$/.test(k) || g._key(k))) return e.preventDefault(); }   // ⚡ a job's mini-game is open: its keys go there, the walking keys still walk
   keys[K(e).toLowerCase()] = true;
   if (!G) return;
+  if (DT.on && !panel && /^(e|r| |Enter|Escape)$/.test(K(e))) { e.preventDefault(); if (e.repeat) return; const no = K(e) === 'Escape'; return placing ? K(e) === 'r' ? rotHeld() : $(no ? '#plX' : '#plOk')?.click() : no && endPick(); }   // 🛋️ decorating with a keyboard: space = put down, r = turn, Esc = back
   if (K(e) === 'e' || K(e) === ' ') { e.preventDefault(); if (FG) { if (!e.repeat) fightPress(); reelHold = true; return; } if (!e.repeat) onAction(); }
   if (K(e) === 'Enter' && !panel) { e.preventDefault(); openChatBox(); }
   if (K(e) === 'Escape' && panel?.sv) return FN.sv({});   // 🛍️ the closer look first, then the shop
@@ -157,31 +158,38 @@ cv.addEventListener('pointerdown', e => {
   }
   else if (e.button === 0) mouseHold = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() };
 });
-// 🖐️ decorating: press on a piece and drag it where you want; let go and it is put down there (a plain tap still works as before)
+// 🖐️ decorating: press on a piece and drag it where you want; let go and it stands there. Anywhere else a drag moves the view, a tap puts the piece in hand down there
 let fDrag = null;
 const decoXY = e => { const c = camera(); return [(e.clientX + c.x) / TS, (e.clientY + c.y) / TS]; };
 cv.addEventListener('pointerdown', e => {
   if (!G || !me || !(placing || picking) || e.button > 0) return;
-  const [wx, wy] = decoXY(e);
-  if (picking) { const k0 = placing; pickTap(wx, wy); if (!placing || placing === k0) return; fDrag = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, drop: true, g: [wx, wy, placing.x, placing.y] }; }
-  else if (!placing.brush) { fDrag = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, drop: false }; placeTap(wx, wy); }
-  else return;
+  const [wx, wy] = decoXY(e), d = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false }, hit = picking && pickHit(wx, wy);
+  if (fDrag) return; DT.to = null;   // (a second finger changes nothing)
+  if (hit) { FX.play('click'); picking = false; startPlace(hit.k); if (!placing) picking = true; }
+  if (placing && !placing.brush && (hit || onHeld(wx, wy))) fDrag = { ...d, g: [wx, wy, placing.x, placing.y] };
+  else { const c = decoCam(); fDrag = { ...d, pan: [c.x, c.y] }; }
   cv.setPointerCapture(e.pointerId); e.stopImmediatePropagation(); e.preventDefault();
 }, true);
+function fDragTo(cx, cy) {
+  const [wx, wy] = decoXY({ clientX: cx, clientY: cy }), g = fDrag.g;
+  if (g && !placing.cell) { placing.x = clamp(Math.round((g[2] + wx - g[0]) * 4) / 4, placing.bx[0], placing.bx[1]); placing.y = clamp(Math.round((g[3] + wy - g[1]) * 4) / 4, placing.bx[2], placing.bx[3]); layoutFurniture(); }
+  else placeTap(wx, wy);
+}
 cv.addEventListener('pointermove', e => {
-  if (!fDrag || fDrag.id !== e.pointerId || !placing) return;
-  if (Math.hypot(e.clientX - fDrag.x, e.clientY - fDrag.y) > 6) fDrag.moved = true;
-  if (fDrag.moved) { const [wx, wy] = decoXY(e), g = fDrag.g;
-    if (g && !placing.cell) { placing.x = clamp(Math.round((g[2] + wx - g[0]) * 4) / 4, placing.bx[0], placing.bx[1]); placing.y = clamp(Math.round((g[3] + wy - g[1]) * 4) / 4, placing.bx[2], placing.bx[3]); layoutFurniture(); }
-    else placeTap(wx, wy); }
+  const d = fDrag; if (!d || d.id !== e.pointerId) return;
+  if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 6) d.moved = true;
+  if (d.moved) { if (d.pan) { const c = decoCam(); c.x = d.pan[0] - (e.clientX - d.x) / TS; c.y = d.pan[1] - (e.clientY - d.y) / TS; }
+    else if (placing) { d.cx = e.clientX; d.cy = e.clientY; fDragTo(d.cx, d.cy); } }
   e.stopImmediatePropagation();
 }, true);
 const fDragEnd = e => {
-  if (!fDrag || fDrag.id !== e.pointerId) return;
-  const d = fDrag; fDrag = null; e.stopImmediatePropagation();
-  const tb = $('#decoTray:not(.hidden) .dtSt')?.getBoundingClientRect();
-  if (d.moved && placing && !placing.brush && tb && e.clientY >= tb.top - 10 && e.clientX >= tb.left - 10 && e.clientX <= tb.right + 10) return $('#plStore')?.click();   // dropped on 📦: put away
-  if (placing && !placing.brush) { placing.set = true; decoBtns(); }   // dragged or tapped: it stands there solid, ✓ ✕ 🔄 on it (user 14 Dec)   // dragged and let go: put it down there (a bad spot from a tap-move just stays in hand, red)
+  const d = fDrag; if (!d || d.id !== e.pointerId) return;
+  fDrag = null; e.stopImmediatePropagation(); if (d.tray) dtDrop();
+  if (d.pan) return !d.moved && placing && e.type === 'pointerup' && placeTap(...decoXY(e));
+  if (!placing) return;
+  const low = $('#decoTray').getBoundingClientRect().top;
+  if (d.moved && e.clientY > low) return $(d.tray || !$('#decoTray .dtSt') ? '#plX' : '#plStore')?.click();   // let go over the row: put away (or never taken out)
+  placing.set = true; decoBtns();   // dragged or tapped: it stands there solid, ✓ ✕ 🔄 on it (user 14 Dec)
 };
 cv.addEventListener('pointerup', fDragEnd, true); cv.addEventListener('pointercancel', fDragEnd, true);
 cv.addEventListener('pointermove', e => {
@@ -216,15 +224,18 @@ const camRide = { x: 0, y: 0 };
 function camera() {
   const m = P.get(myId); let x = m ? (camS.on ? camS.x : m.rx + m.ox) : 50, y = m ? (camS.on ? camS.y : m.ry + m.oy) : 36;
   if (m?.pose === 'fun' && m.fn) { const fo = funPos(m); if (fo) { camRide.x += (fo.x - camRide.x) * .08; camRide.y += (fo.y - 1 - camRide.y) * .08; x = camRide.x; y = camRide.y; } } else if (m) { camRide.x = x; camRide.y = y; }   // on a ride the view follows you, gently
+  if (DT.cam && !DT.on || m && DT.cam && Math.hypot(m.rx - DT.cam.mx, m.ry - DT.cam.my) > .4) DT.cam = null;   // (you walked on: the view is with you again)
+  if (DT.cam) { x = DT.cam.x; y = DT.cam.y; }   // 🛋️ decorating: where you dragged the view
   const so = POS.on ? P.get(POS.id) : specId ? P.get(specId) : null; if (so) { x = so.rx; y = so.ry; }   // 👁 watching someone else
   if (msCam) { msCam.cx += (msCam.x - msCam.cx) * .06; msCam.cy += (msCam.y - msCam.cy) * .06; x = msCam.cx; y = msCam.cy; }   // 🎬 in-world cutscene: the view glides to whoever speaks
   if (window.__camAt) { x = window.__camAt[0]; y = window.__camAt[1]; return { x: x * TS - VW / 2, y: y * TS - VH / 2 }; }   // automated screenshots only
-  const target = POS.on ? VH > VW && VW < 900 ? VH * .2 : 0 : panel && !trade && !(VW > VH && VH <= 520) ? VH * 0.24 : 0;   // landscape popups sit in the middle, no lift
+  const target = POS.on ? VH > VW && VW < 900 ? VH * .2 : 0 : panel && !trade && !(VW > VH && VH <= 520) ? VH * 0.24 : DT.on ? DT.lift / 2 : 0;   // landscape popups sit in the middle, no lift
   camLift += (target - camLift) * 0.18;
   const a = so ? areaOf(so.x, so.y) : m ? areaOf(m.x, m.y) : null;
   if (a) {   // keep the view inside the current map/room (you never see past its edge)
     const fit = (pos, lo, size, view) => size * TS + TS * 2 <= view ? lo + size / 2 : clamp(pos, lo + view / TS / 2 - 1, lo + size - view / TS / 2 + 1);
     x = fit(x, a.x, a.w, VW); y = fit(y, a.y - (a.kind === 'room' ? .6 : 0), a.h + (a.kind === 'room' ? 1.2 : 0), VH - camLift * 2);
+    if (DT.cam) { DT.cam.x = x; DT.cam.y = y; }
   }
   const sk = digShake(); return { x: x * TS - VW / 2 + sk.x, y: y * TS - VH / 2 + camLift + sk.y };   // ⛏️ a tiny shake on my own dig
 }
@@ -233,8 +244,6 @@ function onTap(sx, sy) {
   $('#emoPick').classList.add('hidden');
   if (!G || !me || sx == null) return;
   const c = camera(), wx = (sx + c.x) / TS, wy = (sy + c.y) / TS, m = P.get(myId); if (!m) return;
-  if (placing) return placeTap(wx, wy);
-  if (picking) return pickTap(wx, wy);
   const here = areaOf(m.x, m.y)?.id, myRoom = roomOf(m.x, m.y);
   if (here === 'town' && tapPlazaStatue(wx, wy)) return;
   for (const q of [...PETST.values(), ...(myRoom?.rk === 'petshop' ? shopPets(myRoom) : [])]) {   // petting a pet (yours, someone's or the shop's) makes it hop happily

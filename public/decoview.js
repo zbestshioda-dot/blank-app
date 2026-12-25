@@ -1,40 +1,96 @@
 'use strict';
-// 🛋️ the decorating window: what still waits in storage first, then what stands in the home. One tap on a card = that piece is in your hand (homedeco.js), ✓ on it brings you back here, on the same shelf.
-// Three tabs: the pieces, floors + walls, growing the home (myhome.js). Look = the "🛋️ Decorating" block at the end of style.css
+// 🛋️ จัดบ้าน = the room itself, with one row of things along the bottom (user-set 25 Dec: no window over the room any more, like in any farming game).
+// Swipe the row; tap a card or drag it up = that piece is in your hand. Tap or drag anything that stands in the room = move it. Drag the floor = look around (`decoPan`, input.js).
+// With a piece in hand the row folds into one line: put it away / sell it back (dropping the piece on that line puts it away too); ✓ on the piece = back to the row, at the same place.
+// The same strip arranges the gang base. Growing the home stays a window (myhome.js). Look = the "🛋️ Decorating" block at the end of style.css
 // (part of game.js: the server puts this file back at its `//#part decoview.js` line)
 const HD_CAT = [['basic', 'พื้นฐาน'], ['live', 'นั่งเล่น'], ['bed', 'ห้องนอน'], ['kitchen', 'ครัว'], ['bath', 'ห้องน้ำ'], ['deco', 'ของแต่ง'], ['fun', 'บันเทิง'], ['wall', 'กั้นห้อง'], ['garden', 'สวน']];
 const hdCat = k => { const c = G.shop.furniture[fbase(k)]?.cat || 'basic'; return c === 'starter' ? 'bed' : HD_CAT.some(x => x[0] === c) ? c : 'basic'; };   // the home's own bed is a bedroom piece
-let hdSeen = {};   // the shelf you were on: back there after every piece
-const hdTabs = on => fkTabBar([['deco', '', 'ของในบ้าน', { fn: 'open', kind: 'homedeco', set: { ht: 'deco' } }], ['style', '', 'พื้นและผนัง', { fn: 'open', kind: 'homedeco', set: { ht: 'style' } }], ['grow', '', 'ขยายบ้าน', { fn: 'open', kind: 'myhome' }]], on);
-function homeDecoHtml(p) {
-  if (me.house < 0) return `<h2>จัดบ้าน</h2><div class="fk hd">${fkName('จัดบ้าน')}<p class="ckN">ต้องมีบ้านของตัวเองก่อน รับบ้านกระท่อมฟรีได้ที่คุณจิ๋ม</p><div class="fkBt hdE">${B('พาไปหาคุณจิ๋ม', { fn: 'guide', key: 'estate' }, 'primary')}</div></div>`;
-  const h = wd?.houses?.[me.house]; if (!h) return '';
-  const m0 = P.get(myId), rr = m0 && areaOf(m0.x, m0.y), here = !!rr && (rr.rk === 'house' || rr.yard) && rr.house === me.house, far = here ? '' : '<p class="hdF">เข้าไปในบ้านหรือสวนของคุณก่อน แล้วค่อยจัดวาง</p>';
-  if (p.ht === 'style') return `<h2>จัดบ้าน</h2><div class="fk hd">${hdTabs('style')}${far}${hdStyle(p, rr)}</div>`;
-  const own = [...new Set(['sbed', ...(me.furniture || []), ...(me.keep || [])])].filter(k => G.shop.furniture[fbase(k)]), out = own.filter(k => furnPos(h, k)), box = own.filter(k => !furnPos(h, k));
-  const hs = p.hs || hdSeen.hs || (box.length ? 'box' : 'out'), all = hs === 'box' ? box : out, cats = HD_CAT.map(([k, t]) => [k, t, all.filter(o => hdCat(o) === k).length]).filter(c => c[2]);
-  const want = p.dtab || hdSeen.dtab, tab = cats.some(c => c[0] === want) ? want : 'all'; hdSeen = { hs, dtab: want || tab };
-  const groups = new Map(); for (const k of all) if (tab === 'all' || hdCat(k) === tab) { const b = fbase(k); (groups.get(b) || groups.set(b, []).get(b)).push(k); }   // the same piece bought several times shows once
-  const yard = !!rr?.yard, fits = b => (hdCat(b) === 'garden') === yard, L = [...groups].sort(([x], [y]) => fits(y) - fits(x) || furnGrade(G.shop.furniture[y]) - furnGrade(G.shop.furniture[x]));   // what belongs where you stand comes first
-  const card = ([b, ks]) => { const f = G.shop.furniture[b], n = ks.length, at = hs === 'out' && furnPos(h, ks[0])[0];
-    const go = hs === 'box' ? { fn: 'hdGo', k: f.tile ? nextSoil() || ks[0] : ks[0] } : n === 1 ? { fn: 'hdGo', k: ks[0] } : { fn: 'decoPick' };
-    const two = hs === 'out' ? B(f.tile ? 'เก็บหมด' : 'เก็บ', f.tile ? { fn: 'soilStore' } : { t: 'hplace', k: ks[n - 1], store: 1 }, 'hdS') : f.multi ? B('ขายคืน', { fn: 'fkPop', k: 'hdSell', f: ks[n - 1] }, 'hdS') : '';
-    return `<div class="hdC"><button data-m="${svJ(go)}"${here ? '' : ' disabled'}><span class="ckP"><canvas data-spr="${furnSpr(ks[0])}" width="96" height="80"></canvas>${n > 1 ? `<u>${n}</u>` : ''}</span><b>${esc(f.name)}</b><small>${hs === 'box' ? 'แตะเพื่อวาง' : n > 1 ? `วางไว้ ${n} ชิ้น` : at === 9 ? 'อยู่ในสวน' : `อยู่ชั้น ${at}`}</small></button>${two}</div>`; };
-  const seg = (k, t, n) => `<button class="${hs === k ? 'on' : ''}" data-m="${svJ({ fn: 'qtab', set: { hs: k, dtab: 'all' } })}"><b>${t}</b><span>${n}</span></button>`;
-  return `<h2>จัดบ้าน</h2><div class="fk hd">${hdTabs('deco')}${far}<div class="hdT">${seg('box', 'ยังไม่ได้วาง', box.length)}${seg('out', 'วางแล้ว', out.length)}</div>
-    ${cats.length > 1 ? `<div class="fkChips">${[['all', 'ทั้งหมด', all.length], ...cats].map(([k, t, n]) => `<button class="${tab === k ? 'on' : ''}" data-m="${svJ({ fn: 'qtab', set: { dtab: k } })}">${t} ${n}</button>`).join('')}</div>` : ''}
-    ${hs === 'out' && out.length && here ? `<div class="hdM"><span><b>ย้ายหลายชิ้น</b><small>ปิดหน้านี้ แล้วลากของในห้องได้เลย</small></span>${B('จัดในห้อง', { fn: 'decoPick' })}</div>` : ''}
-    ${L.length ? `<div class="hdG">${L.map(card).join('')}</div>` : `<div class="hdE"><b>${hs === 'box' ? 'วางของครบทุกชิ้นแล้ว' : 'ยังไม่ได้วางอะไรเลย'}</b><p>${hs === 'box' ? 'ซื้อชิ้นใหม่ได้ที่ร้านเฟอร์นิเจอร์' : 'เลือกของจากช่องยังไม่ได้วาง'}</p>${hs === 'box' ? `<div class="fkBt">${B('พาไปร้านเฟอร์นิเจอร์', { fn: 'guide', key: 'furnshop' }, 'primary')}</div>` : ''}</div>`}</div>`;
+const hdTabs = on => fkTabBar([['deco', '', 'ของในบ้าน', { fn: 'open', kind: 'homedeco', set: { ht: 'box' } }], ['style', '', 'พื้นและผนัง', { fn: 'open', kind: 'homedeco', set: { ht: 'floor' } }], ['grow', '', 'ขยายบ้าน', { fn: 'open', kind: 'myhome' }]], on);
+// away from home there is nothing to arrange: how to get there (at home openPanel leads to the strip, panels.js)
+function homeDecoHtml() {
+  const h = wd?.houses?.[me.house], n = h ? hdOwn().filter(k => !furnPos(h, k)).length : 0;
+  return `<h2>จัดบ้าน</h2><div class="fk hd">${fkName('จัดบ้าน')}<div class="hdE"><b>${me.house < 0 ? 'ยังไม่มีบ้าน' : n ? `มีของรอวาง ${n} ชิ้น` : 'วางของครบทุกชิ้นแล้ว'}</b><p>${me.house < 0 ? 'รับบ้านกระท่อมฟรีได้ที่คุณจิ๋ม' : 'เข้าไปในบ้านหรือสวนของคุณก่อน แล้วจัดในห้องได้เลย'}</p><div class="fkBt">${me.house < 0 ? B('พาไปหาคุณจิ๋ม', { fn: 'guide', key: 'estate' }, 'primary') : B('พากลับบ้าน', { fn: 'hdHome' }, 'primary')}</div></div></div>`;
 }
-// floor and wallpaper of the storey you stand on: tap one = it is on at once
-function hdStyle(p, rr) {
-  const isF = p.hw !== 'wall', inR = rr?.rk === 'house' && rr.house === me.house, fl = rr?.rk === 'house' ? rr.floor || 1 : 1, now = houseStyle({ house: me.house, floor: fl })[isF ? 0 : 1], defs = isF ? G.shop.hfloors : G.shop.hwalls, have = (isF ? me.hfl : me.hwl) || [];
-  const ids = Object.keys(defs).filter(id => !defs[id].price || have.includes(id)).sort((a, b) => (b === now) - (a === now)), seg = (k, t) => `<button class="${isF === (k === 'floor') ? 'on' : ''}" data-m="${svJ({ fn: 'qtab', set: { hw: k } })}"><b>${t}</b></button>`;
-  return `<div class="hdT">${seg('floor', 'พื้น')}${seg('wall', 'ผนัง')}</div><p class="ckN">${inR ? `แตะแบบที่ชอบ เปลี่ยนให้ชั้น ${fl} ทันที` : 'เข้าไปในตัวบ้านก่อน แล้วเลือกให้ชั้นที่ยืนอยู่'}</p>
-    <div class="hdG st">${ids.map(id => `<div class="hdC${id === now ? ' on' : ''}"><button data-m="${svJ({ t: 'hstyle', fl, [isF ? 'floor' : 'wall']: id })}"${inR && id !== now ? '' : ' disabled'}><span class="ckP">${styleThumb(isF, id)}</span><b>${esc(defs[id].name)}</b>${id === now ? '<small>ใช้อยู่</small>' : ''}</button></div>`).join('')}</div><p class="ckN">แบบอื่นๆ มีขายที่ร้านเฟอร์นิเจอร์</p>`;
+FN.hdHome = () => { closePanel(); goHome(); };
+// tab: box = still in storage, out = standing somewhere, floor, wall · cat = the shelf · cam = where you look while arranging (null = at yourself) · to = the view glides there
+const DT = { on: false, tab: 'box', cat: 'all', x: {}, n: {}, lift: 0, cam: null, to: null, drag: false };
+const hdOwn = () => [...new Set(['sbed', ...(me.furniture || []), ...(me.keep || [])])].filter(k => G.shop.furniture[fbase(k)]);
+const dtHome = (r, h) => { const own = hdOwn(); return { box: own.filter(k => !furnPos(h, k)), out: own.filter(k => furnPos(h, k)), base: fbase, name: b => G.shop.furniture[b].name, spr: furnSpr, cat: hdCat, here: k => furnPos(h, k)?.[0] === (r.yard ? 9 : r.floor || 1),
+  sort: (x, y) => { const fits = b => (hdCat(b) === 'garden') === !!r.yard; return fits(y) - fits(x) || furnGrade(G.shop.furniture[y]) - furnGrade(G.shop.furniture[x]); } }; };   // what belongs where you stand comes first
+const dtGang = g => { const own = (me.gang.gd || []).filter(k => /^g[gw]/.test(k) === !!g.gyard), at = k => !!me.gang.gp?.[k]; return { box: own.filter(k => !at(k)), out: own.filter(at), base: k => k.split('#')[0], name: gdName, spr: gdSpr, here: () => true, sort: () => 0 }; };
+function dtRow(r, g) {
+  const D = g ? dtGang(g) : dtHome(r, wd.houses[me.house]), style = !g && r.rk === 'house', tabs = [['box', 'ของ', D.box.length], ...(style ? [['floor', 'พื้น'], ['wall', 'ผนัง']] : []), ['out', 'วางแล้ว', D.out.length], ...(g ? [] : [['grow', 'ขยายบ้าน']])];
+  if (!tabs.some(t => t[0] === DT.tab)) DT.tab = 'box';
+  let chips = '', row;
+  if (DT.tab === 'floor' || DT.tab === 'wall') { const isF = DT.tab === 'floor', fl = r.floor || 1, now = houseStyle({ house: me.house, floor: fl })[isF ? 0 : 1], defs = isF ? G.shop.hfloors : G.shop.hwalls, have = (isF ? me.hfl : me.hwl) || [];
+    row = Object.keys(defs).filter(id => !defs[id].price || have.includes(id)).map(id => `<button class="dtc${id === now ? ' on' : ''}" data-st="${id}"><span>${styleThumb(isF, id)}</span><small>${esc(defs[id].name)}</small></button>`).join('') + '<button class="dcoS" data-a="shop">ซื้อแบบอื่น</button>'; }
+  else { const by = new Map(); for (const k of D[DT.tab]) { const b = D.base(k); (by.get(b) || by.set(b, []).get(b)).push(k); }   // the same piece bought several times shows once
+    const cats = D.cat && by.size > 12 ? HD_CAT.map(([k, t]) => [k, t, [...by.keys()].filter(b => D.cat(b) === k).length]).filter(c => c[2]) : [], cat = cats.length > 1 && cats.some(c => c[0] === DT.cat) ? DT.cat : 'all';
+    if (cats.length > 1) chips = `<div class="dtF">${[['all', 'ทั้งหมด'], ...cats].map(([k, t]) => `<button data-c="${k}"${cat === k ? ' class="on"' : ''}>${t}</button>`).join('')}</div>`;
+    const L = [...by].filter(([b]) => cat === 'all' || D.cat(b) === cat).sort(([x], [y]) => D.sort(x, y));
+    row = L.map(([b, ks]) => { ks.sort((x, y) => D.here(y) - D.here(x)); return `<button class="dtc" data-k="${esc(ks.join(' '))}"><span><canvas data-spr="${D.spr(ks[0])}" width="72" height="58"></canvas>${ks.length > 1 ? `<u>${ks.length}</u>` : ''}</span><small>${esc(D.name(b))}</small></button>`; }).join('')
+      || `<p>${DT.tab === 'out' ? 'ยังไม่ได้วางอะไรเลย' : 'วางของครบทุกชิ้นแล้ว'}</p>${DT.tab === 'box' && !g ? '<button class="dcoS" data-a="shop">ไปร้านเฟอร์นิเจอร์</button>' : ''}`; }
+  return `<div class="dtT"><nav>${tabs.map(([k, t, n]) => `<button data-t="${k}"${DT.tab === k ? ' class="on"' : ''}>${t}${n === undefined ? '' : `<u>${n}</u>`}</button>`).join('')}</nav>${chips}<button class="dtO" data-a="done">เสร็จ</button></div><div class="dtL">${row}</div>`;
 }
-FN.hdGo = m => { decoFromPanel = true; startPlace(m.k); };
-// selling a piece back asks first: the button sits right under the one that places it
-FKPOP.hdSell = q => { const f = G.shop.furniture[fbase(q.f)]; if (!f) return '';
-  return `<div class="ckX"><span class="ckP"><canvas data-spr="${furnSpr(q.f)}" width="150" height="130"></canvas></span><h4>${esc(f.name)}</h4><p>ขายคืนได้ครึ่งหนึ่งของราคาที่ซื้อ</p><div class="fkBt">${B('ขายคืน 1 ชิ้น', { fn: 'hdSold', k: q.f }, 'primary')}</div></div>`; };
-FN.hdSold = m => { send({ t: 'hplace', k: m.k, del: 1 }); FN.fkPop({}); };
+const hdSoil = h => hdOwn().filter(k => G.shop.furniture[fbase(k)].tile && furnPos(h, k) && !h[10]?.[k]?.[0]);   // soil cells with nothing growing in them
+// the line under a piece in hand
+function dtHand() {
+  const k = placing.k, g = placing.g, h = !g && wd.houses[me.house], f = !g && G.shop.furniture[fbase(k)], out = g ? me.gang?.gp?.[k] : furnPos(h, k), crop = h && h[10]?.[k]?.[0];
+  if (placing.brush) return `<div class="dcoH"><span><b>แตะพื้นทีละช่อง</b><small>เหลือดินอีก ${hdOwn().filter(o => G.shop.furniture[fbase(o)].tile && !furnPos(h, o)).length} ช่อง</small></span><button class="dtO" data-a="plOk">เสร็จ</button></div>`;
+  return `<div class="dcoH"><span><b>${esc(g ? gdName(k) : f.name)}</b><small>${crop ? 'ถ้าเก็บดินช่องนี้ ผักที่ปลูกไว้จะหายไป' : out ? 'ลากไปที่ใหม่ หรือลากมาตรงนี้เพื่อเก็บ' : 'ลากหรือแตะพื้นตรงที่อยากวาง'}</small></span>${out && f?.tile && hdSoil(h).length > 1 ? '<button data-a="soil">เก็บหมด</button>' : ''}${out ? '<button class="dtSt" data-a="plStore">เก็บ</button>' : f?.multi ? '<button data-a="sell">ขายคืน</button>' : ''}</div>`;
+}
+function decoTray() {
+  let el = $('#decoTray');
+  if (!el) { el = document.createElement('div'); el.id = 'decoTray'; document.body.appendChild(el); dtBind(el); }
+  const g = ghqHere(), m = P.get(myId), r = m && areaOf(m.x, m.y), on = !!r && !!(picking || placing) && !!(g || inMyHome() && wd?.houses?.[me.house]);
+  document.body.classList.toggle('hdt', on); el.classList.toggle('hidden', !on); if (!on) { el._h = ''; return; }
+  if (DT.drag) return;   // a card is on its way up: leave the row alone under the finger
+  const html = placing ? dtHand() : dtRow(r, g), key = placing ? '' : DT.tab + DT.cat, L = q => el.querySelector(q)?.scrollLeft || 0;
+  if (el._h === html) return;
+  if (el._k) { DT.x[el._k] = L('.dtL'); DT.x.nav = L('nav'); DT.x.f = L('.dtF'); }
+  el._h = html; el._k = key; el.innerHTML = html; bindSpr(el);
+  if (key) for (const [q, x] of [['.dtL', DT.x[key]], ['nav', DT.x.nav], ['.dtF', DT.x.f]]) { const e = el.querySelector(q); if (e && x) e.scrollLeft = x; }
+  if (key) { DT.lift = el.offsetHeight; document.body.style.setProperty('--dth', DT.lift + 'px'); }   // the view stays put while the row folds
+}
+function dtTake(ks, drag) {   // a card: into the hand (a kind you own several of: another one with every tap)
+  const L = ks.split(' '), k = DT.tab === 'out' ? L[(DT.n[ks] = (DT.n[ks] ?? -1) + 1) % L.length] : G.shop.furniture[fbase(L[0])]?.tile && nextSoil() || L[0];
+  FX.play('click'); if (drag) { DT.drag = true; $('#decoTray').classList.add('drag'); try { cv.setPointerCapture(drag.id); } catch { } }
+  startPlace(k); if (!placing) return dtDrop();
+  if (drag && !placing.brush) return fDrag = { ...drag, moved: true, tray: 1 };
+  dtDrop(); const a = placing.set && !placing.g && holdSpot(); if (a) DT.to = { x: a.x, y: a.y - 1 };   // it stands somewhere in the room already: look there
+}
+const dtDrop = () => { DT.drag = false; $('#decoTray').classList.remove('drag'); decoTray(); };
+function dtBind(el) {
+  el.addEventListener('wheel', e => { const L = e.target.closest?.('.dtL,.dtF,nav'); if (L && !e.deltaX) { L.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+  // sideways = the browser scrolls the row (touch-action: pan-x); up = the card comes along; a mouse pulls the row sideways too
+  el.addEventListener('pointerdown', e => { const c = e.target.closest('.dtc'), L = e.target.closest('.dtL'); el._mv = 0; if (!L || e.button > 0) return;
+    const id = e.pointerId, x0 = e.clientX, y0 = e.clientY, s0 = L.scrollLeft, mouse = e.pointerType === 'mouse';
+    const off = () => { removeEventListener('pointermove', go); removeEventListener('pointerup', off); removeEventListener('pointercancel', off); };
+    const go = ev => { if (ev.pointerId !== id) return; const dx = ev.clientX - x0, dy = ev.clientY - y0;
+      if (!el._mv && c?.dataset.k && dy < -9 && -dy > Math.abs(dx) * .7) { el._mv = 1; off(); return dtTake(c.dataset.k, { id, x: x0, y: y0 }); }
+      if (mouse && (el._mv || Math.abs(dx) > 6)) { el._mv = 1; L.scrollLeft = s0 - dx; } };
+    addEventListener('pointermove', go); addEventListener('pointerup', off); addEventListener('pointercancel', off); });
+  el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || el._mv) return; const d = b.dataset, tab = t => { DT.tab = t; decoTray(); };
+    if (d.k) return dtTake(d.k);
+    FX.play('click');
+    if (d.t === 'grow') { endPick(); return openPanel({ kind: 'myhome' }); }
+    if (d.t) return tab(d.t);
+    if (d.c) { DT.cat = d.c; return decoTray(); }
+    if (d.st) { const r = areaOf(P.get(myId).x, P.get(myId).y); el.querySelectorAll('.dtc').forEach(o => o.classList.toggle('on', o === b)); return send({ t: 'hstyle', fl: r?.floor || 1, [DT.tab]: d.st }); }
+    if (d.a === 'done') return endPick();
+    if (d.a === 'shop') { endPick(); return FN.guide({ key: 'furnshop' }); }
+    if (d.a === 'soil') { const L = hdSoil(wd.houses[me.house]); for (const k of L) hdPut(k, [0]); toast(`เก็บดินแล้ว ${L.length} ช่อง ช่องที่มีผักยังอยู่`, '🟫'); return endPlace(); }
+    if (d.a === 'sell') { const k = placing.k, f = G.shop.furniture[fbase(k)]; return popup(`ขาย <b>${esc(f.name)}</b> คืนไหม?<br><small>ได้คืนครึ่งหนึ่งของราคาที่ซื้อ</small>`, [['ขายคืน 1 ชิ้น', 'warn', () => { send({ t: 'hplace', k, del: 1 }); me.furniture = me.furniture.filter(x => x !== k); if (placing?.k === k) endPlace(); }], ['ไม่ขาย', '', () => { }]]); }
+    $('#' + d.a)?.click(); });
+}
+// 🎥 where you look while arranging: the floor under your finger moves the view; a piece dragged to the edge of the screen pulls it along
+const decoCam = () => { const c = camera(); return DT.cam || (DT.cam = { x: (c.x + VW / 2) / TS, y: (c.y + VH / 2 - camLift) / TS, mx: P.get(myId).rx, my: P.get(myId).ry }); };
+function decoPan(dt) {
+  if (DT.to) { const c = decoCam(), k = Math.min(1, dt * 7); c.x += (DT.to.x - c.x) * k; c.y += (DT.to.y - c.y) * k; if (Math.hypot(DT.to.x - c.x, DT.to.y - c.y) < .1 || (DT.t = (DT.t || 0) + dt) > 1) { DT.to = null; DT.t = 0; } }
+  const d = fDrag; if (!d || d.pan || !d.moved || !placing || d.cx === undefined) return;
+  const e = 44, top = 70, low = VH - ($('#decoTray')._k ? DT.lift : 64), side = (v, a, b) => v < a + e ? Math.max(-1, (v - a - e) / e) : v > b - e ? Math.min(1, (v - b + e) / e) : 0;
+  if (d.tray && !d.in) { if (d.cy < low - e) d.in = true; else return; }   // still coming up from the row
+  const vx = side(d.cx, 0, VW), vy = d.cy > low ? 0 : side(d.cy, top, low); if (!vx && !vy) return;
+  DT.to = null; const c = decoCam(); c.x += vx * 8 * dt; c.y += vy * 8 * dt; fDragTo(d.cx, d.cy);
+}

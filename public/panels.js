@@ -20,6 +20,7 @@ function rememberPosition() {
   menuPositions.set(menuPositionKey(panel), saved);
 }
 function openPanel(p) {
+  if (p.kind === 'homedeco' && inMyHome()) return startPick(p.ht);   // 🛋️ at home: straight in the room (decoview.js)
   if (me?.career === 'shaman' && (p.kind === 'staff' && STN(p.st)?.career !== 'fishing' || p.kind === 'player' && P.get(p.pid)?.npc)) {   // 🧿 nobody dares talk to a shaman
     const o = p.kind === 'player' ? P.get(p.pid) : STAFF_AT[p.st]; return toast(`😨 ${o?.short || o?.name || 'NPC'} ตัวสั่น ไม่กล้าคุยกับหมอผี...`, '🧿', false);
   }

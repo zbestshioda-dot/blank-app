@@ -21,7 +21,7 @@ $('#mgBtn').onclick = () => { FX.play('click'); mgMenu(); };
   fb.onclick = () => { FX.play('click'); send({ t: 'god', op: 'fly' }); }; }
 $('#godBtn').onclick = () => { FX.play('click'); panel?.kind === 'god' ? closePanel() : openPanel({ kind: 'god' }); };
 $('#shabuBtn') && ($('#shabuBtn').onclick = () => { FX.play('click'); window.SHB = null; send({ t: 'shabu', op: 'look' }); openPanel({ kind: 'shabu' }); });
-$('#homeBtn').onclick = () => { FX.play('click'); if (picking) return endPick(); if (placing) return; const m = P.get(myId), r = m && areaOf(m.x, m.y); if (ghqHere()) startPick(); else if (inMyHome()) openPanel({ kind: 'homedeco' }); else toast('เปิดจัดบ้านได้เฉพาะในบ้านหรือสวนของคุณ', '🏠', false); };   // in your home: straight into tap-to-move (📦 opens the list)
+$('#homeBtn').onclick = () => { FX.play('click'); if (picking) return endPick(); if (placing) return; const m = P.get(myId), r = m && areaOf(m.x, m.y); if (ghqHere() || inMyHome()) startPick(); else toast('เปิดจัดบ้านได้เฉพาะในบ้านหรือสวนของคุณ', '🏠', false); };   // in your home: straight into tap-to-move (📦 opens the list)
 function favCar() { try { const k = localStorage.getItem('lt_car'); return k && (me.vehicles || []).includes(k) && G.shop.vehicles[k] ? k : ''; } catch { return ''; } }
 // 🔑 the ride button gets on your usual car, or off; which car = the bag's 🚗 tab (garage.js, user-set 25 Dec: it used to hide behind a long press)
 $('#rideBtn').oncontextmenu = e => e.preventDefault();
