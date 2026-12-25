@@ -10,9 +10,9 @@ const DS = {
     { id: 'bank', n: 'ถนนธนาคาร', at: { town: [[0, 0, 97, 20]] } },
     { id: 'square', n: 'น้ำพุ', at: { town: [[0, 20, 58, 37]] } },
     { id: 'market', n: 'ตลาด', at: { town: [[58, 20, 97, 37]] } },
-    { id: 'lake', n: 'ริมน้ำ', at: { town: [[0, 37, 52, 80], [52, 37, 97, 59], [97, 0, 110, 125]] } },   // the lake, the pond park and the whole beach
+    { id: 'lake', n: 'ริมน้ำ', at: { town: [[0, 37, 52, 80], [97, 0, 110, 125]] } },   // the lake and the whole beach
     { id: 'fun', n: 'สวนสนุก', at: { town: [[0, 80, 97, 125]] } },
-    { id: 'temple', n: 'วัด', at: { town: [[52, 59, 97, 80]], temple: 1 } },   // the temple front + ranch in town, and the temple itself
+    { id: 'temple', n: 'วัด', at: { town: [[52, 37, 97, 80]], temple: 1 } },   // the pond park (user-set 25 Dec), the temple front + ranch in town, and the temple itself
   ],
   start: Date.parse('2026-12-07T22:00:00+07:00'),   // influence counts from here; the first night is 24 h later
   hour: 22, cap: 200, min: 30, max: 2, perLC: 50, pay: .05,
