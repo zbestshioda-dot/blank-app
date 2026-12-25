@@ -7,10 +7,10 @@ const Game = (() => {
   const act = (o, a, keep) => { if (o.act !== a || !keep) { o.act = a; o.t = 0; } };
 
   // the bag stays in this browser until the game has a server
-  const KEY = 'ltoField1', kept = () => { try { return JSON.parse(localStorage[KEY]) || {}; } catch { return {}; } }, keep = () => { try { localStorage[KEY] = JSON.stringify({ lv: p.lv, exp: p.exp, coins: p.coins, got: p.got, sword: p.sword }); } catch { } };
+  const KEY = 'ltoField1', kept = () => { try { return JSON.parse(localStorage[KEY]) || {}; } catch { return {}; } }, keep = () => { try { localStorage[KEY] = JSON.stringify({ lv: p.lv, exp: p.exp, coins: p.coins, got: p.got, sword: p.sword, who: p.who }); } catch { } };
   const atk = () => Rules.attack(D.SWORDS[p.sword].atk, p.lv);
   function begin() {
-    const K = kept(); p = { x: 200, z: 312, dir: 1, act: 'stand', t: 0, lv: K.lv || 1, exp: K.exp || 0, sta: H.sta, cd: {}, pills: D.PILL.n, got: K.got || {}, coins: K.coins || 0, sword: K.sword || 0, double: 0 }; p.hp = Rules.life(p.lv); p.had = { coins: p.coins, got: { ...p.got } };
+    const K = kept(); p = { who: p?.who || K.who, x: 200, z: 312, dir: 1, act: 'stand', t: 0, lv: K.lv || 1, exp: K.exp || 0, sta: H.sta, cd: {}, pills: D.PILL.n, got: K.got || {}, coins: K.coins || 0, sword: K.sword || 0, double: 0 }; p.hp = Rules.life(p.lv); p.had = { coins: p.coins, got: { ...p.got } };
     cat = { x: 130, z: 322, dir: 1, act: 'stand', t: 0, idle: 0, cd: 0, bag: null };
     foes = []; loot = []; pots = M.breaks.map(([k, x, z]) => ({ ...D.BREAK[k], x, z, open: 0, t: 0 })); fx = []; cam = 0; box = null; chest = null; at = 0; now = 0; slow = 0; stop = 0; shake = 0; state = 'play'; tally = { kills: 0, perfect: 0, hurt: 0 };
     $('end').hidden = true; say(330, 200, M.name, { big: 1, ms: 1800 }); hud(1);
@@ -28,10 +28,10 @@ const Game = (() => {
     p.t += dt; p.sta = Math.min(H.sta, p.sta + H.staBack * dt / 1000); for (const k in p.cd) p.cd[k] = Math.max(0, p.cd[k] - dt); p.safe = Math.max(0, (p.safe || 0) - dt);
     const m = D.MOVES[p.act];
     if (p.act === 'down') { if (p.t > 1500) finish(0); return; }
-    if (p.act === 'win') { if (p.t > Art.time('hero', 'win') + 300) finish(1); return; }
+    if (p.act === 'win') { if (p.t > Art.time(p.who, 'win') + 300) finish(1); return; }
     if (p.act === 'roll') { const s = p.t < H.rollMs * .8 ? H.rollSpeed : 90; p.x += p.rx * s * dt / 1000; p.z += p.rz * s * .5 * dt / 1000; if (p.t >= H.rollMs) act(p, 'stand'); }
-    else if (p.act === 'knock' || p.act === 'getup') { if (p.act === 'knock' && p.t < 380) p.x -= p.dir * 150 * dt / 1000; if (Art.done('hero', p.act, p.t)) { act(p, p.act === 'knock' ? 'getup' : 'stand'); p.safe = 900; } }
-    else if (p.act === 'hurt' || p.act === 'drink') { if (Art.done('hero', p.act, p.t)) act(p, 'stand'); }
+    else if (p.act === 'knock' || p.act === 'getup') { if (p.act === 'knock' && p.t < 380) p.x -= p.dir * 150 * dt / 1000; if (Art.done(p.who, p.act, p.t)) { act(p, p.act === 'knock' ? 'getup' : 'stand'); p.safe = 900; } }
+    else if (p.act === 'hurt' || p.act === 'drink') { if (Art.done(p.who, p.act, p.t)) act(p, 'stand'); }
     else if (m) {
       if (p.t < m.on[1]) p.x += p.dir * (m.step || 0) * dt / m.on[1];
       if (p.t >= m.on[0] && p.t <= m.on[1]) for (const f of foes) if (f.hp > 0 && !p.done.has(f) && Rules.inReach(m, (f.x - p.x) * p.dir - f.wide, f.z - p.z)) { p.done.add(f); wound(f, m.dmg, m.push, m.heavy, p.dir); }
@@ -70,7 +70,7 @@ const Game = (() => {
     const n = Rules.damage(atk(), k, p.double); f.hp -= n; f.flash = 90; stop = heavy ? 80 : 45;
     fx.push({ k: 'burst', x: f.x - dir * 6, y: f.z - f.d.h * f.size * .55, age: 0, ms: heavy ? 260 : 200, r: heavy ? 96 : 60, a: rnd(-.4, .4) }); say(f.x + rnd(-10, 10), f.z - f.d.h * f.size - 6, n + '', { c: p.double ? '#1f7fd0' : heavy ? '#e2571b' : '#fff' });
     if (heavy) { shake = 110; if (Math.random() < .6) say(f.x + dir * 30, f.z - f.d.h * f.size - 30, ['ผัวะ!', 'ฉัวะ!', 'เปรี้ยง!'][Math.random() * 3 | 0], { big: 1, c: '#ffd23f', ms: 520 }); }
-    p.double = 0; Sound.play(heavy ? 'heavy' : 'hit'); f.vx = f.king ? 0 : dir * push * (f.boss ? .35 : 1) * 6;
+    if (f.king && heavy) f.ow = 230; p.double = 0; Sound.play(heavy ? 'heavy' : 'hit'); f.vx = f.king ? 0 : dir * push * (f.boss ? .35 : 1) * 6;
     if (f.hp <= 0) { act(f, 'dead'); f.mark = null; f.vx = f.king ? 0 : dir * 260; fall(f); if (f.king) { slow = 900; for (const o of foes) if (o !== f && o.hp > 0) { o.hp = 0; act(o, 'dead'); } } } else if (!f.boss && (heavy || f.act !== 'warn' && f.act !== 'hit')) { act(f, 'hurt'); }
   }
   function fall(f) {
@@ -95,11 +95,18 @@ const Game = (() => {
   }
 
   // ---- the Rat King: every blow shows its red ground first, and he rests after it
+  const talk = (f, t, o) => say(clamp(f.x, cam + 110, cam + W - 110), Math.max(132, f.z - 160), t, o);      // below his life bar, never off the screen
   function king(f, dt) {
     const K = D.KING, m = f.mark, dx = p.x - f.x, dz = p.z - f.z, rest = (a, ms) => { f.mark = null; act(f, a); f.wait = ms; }, hurt = q => { const r = p.act === 'roll' && Rules.rolled(p.t); if (!f.did) ouch(f, q); f.did = p.act !== 'roll' || !!r; };
     if (m) m.left = Math.max(0, m.left - dt);
-    if (f.act === 'dead') return;
-    if (f.act === 'walk' && !f.seen) { f.x -= 120 * dt / 1000; if (f.x < box[1] - 150) { f.seen = 1; act(f, 'laugh'); f.wait = 1500; say(f.x, f.z - 176, 'ฮ่าๆๆ ข้าวนี้ของข้า!', { ms: 1700 }); } return; }
+    f.ow = Math.max(0, (f.ow || 0) - dt);
+    if (f.act === 'dead') {        // he gives up, says why he came, and runs
+      if (f.t > K.end[1] && !f.beg) { f.beg = 1; f.dir = Math.sign(dx) || -1; talk(f, 'ยอมแล้ว! ข้าแค่หนีมันมา...', { ms: 1000 }); }
+      if (f.t > K.end[1] + 1000 && f.beg === 1) { f.beg = 2; talk(f, 'มันอยู่ใต้ดิน!', { ms: 900 }); }
+      if (f.t > K.end[2]) { f.dir = 1; f.x += 420 * dt / 1000; if (f.t % 160 < dt) puff(f.x - 40, f.z); } return;
+    }
+    if (f.act === 'rage') { if (Art.done('king', 'rage', f.t)) rest('idle', 200); return; }
+    if (f.act === 'walk' && !f.seen) { f.x -= 120 * dt / 1000; if (f.x < box[1] - 150) { f.seen = 1; act(f, 'laugh'); f.wait = 1500; talk(f, 'ฮ่าๆๆ ข้าวนี้ของข้า!', { ms: 1700 }); } return; }
     if (f.act === 'crouch') { if (m.left > 380) { m.x = clamp(p.x, box[0], box[1]); m.z = p.z; } f.dir = Math.sign(m.x - f.x) || f.dir; if (!m.left) { act(f, 'leap'); f.from = [f.x, f.z]; } return; }
     if (f.act === 'leap') { const k = Math.min(1, f.t / K.slam.fly); f.x = f.from[0] + (m.x - f.from[0]) * k; f.z = f.from[1] + (m.z - f.from[1]) * k; f.up = Math.sin(k * Math.PI) * 120; if (k === 1) { f.up = 0; shake = 260; Sound.play('heavy'); for (const s of [-60, 0, 60]) puff(f.x + s, f.z + 6); if (Rules.onMark(m, p.x, p.z)) hurt(K.slam.hurt); rest('flat', K.slam.open); } return; }
     if (f.act === 'wind') { if (!m.left) { act(f, 'hit'); Sound.play('swing'); } return; }
@@ -111,16 +118,23 @@ const Game = (() => {
     f.dir = Math.abs(dx) > 8 ? Math.sign(dx) : f.dir;
     if (f.wait > 0 || state !== 'play') { act(f, 'idle', 1); return; }
     f.did = 0; f.swing = {}; const near = Math.abs(dx) < 135 && Math.abs(dz) < 24, n = f.calls || 0;
-    if (f.hp < f.max * (K.call[n] || 0)) { f.calls = n + 1; act(f, 'call'); say(f.x, f.z - 176, 'พวกเรา มานี่!', { ms: 1200 }); return; }
+    if (!f.mad && f.hp < f.max * K.rage.at) { f.mad = 1; act(f, 'rage'); shake = 200; Sound.play('warn'); talk(f, 'โมโหแล้วนะ!', { c: '#ff8a5c', ms: 1200 }); return; }
+    const q = f.mad ? K.rage.quick : 1; if (f.hp < f.max * (K.call[n] || 0)) { f.calls = n + 1; act(f, 'call'); talk(f, 'พวกเรา มานี่!', { ms: 1200 }); return; }
     const go = near && f.last !== 'swing' ? 'swing' : f.last === 'slam' ? 'dash' : f.last === 'dash' || Math.random() < .5 ? 'slam' : 'dash';
     if (!near && f.last === 'swing' && Math.abs(dx) < 260 && !f.walked) { f.walked = 1; f.wait = 0; }
-    if (go === 'dash' && Math.abs(dz) > 14) { f.z += clamp(dz, -1, 1) * f.d.speed * 1.4 * dt / 1000; act(f, 'walk', 1); return; }     // lines up first
+    if (go === 'dash' && Math.abs(dz) > 14) { f.z += clamp(dz, -1, 1) * f.d.speed * 1.4 * (f.mad ? K.rage.speed : 1) * dt / 1000; act(f, 'walk', 1); return; }     // lines up first
     f.last = go; Sound.play('warn');
-    if (go === 'slam') { act(f, 'crouch'); f.mark = { x: p.x, z: p.z, rx: K.slam.rx, rz: K.slam.rz, left: K.slam.warn, all: K.slam.warn + K.slam.fly }; }
-    else if (go === 'swing') { act(f, 'wind'); f.mark = { x: f.x + f.dir * 74, z: f.z, rx: K.swing.rx, rz: K.swing.rz, left: K.swing.warn, all: K.swing.warn }; }
-    else { act(f, 'ready'); f.mark = { x: f.x, z: f.z, len: K.dash.len, dir: f.dir, rz: K.dash.rz, left: K.dash.warn, all: K.dash.warn }; }
+    if (go === 'slam') { act(f, 'crouch'); f.mark = { x: p.x, z: p.z, rx: K.slam.rx, rz: K.slam.rz, left: K.slam.warn * q, all: K.slam.warn * q + K.slam.fly }; }
+    else if (go === 'swing') { act(f, 'wind'); f.mark = { x: f.x + f.dir * 74, z: f.z, rx: K.swing.rx, rz: K.swing.rz, left: K.swing.warn * q, all: K.swing.warn * q }; }
+    else { act(f, 'ready'); f.mark = { x: f.x, z: f.z, len: K.dash.len, dir: f.dir, rz: K.dash.rz, left: K.dash.warn * q, all: K.dash.warn * q }; }
   }
 
+  // which picture of the king: getting up, giving up, or the flinch after a heavy blow
+  function kingAct(f) {
+    const E = D.KING.end; if (f.act === 'dead') return f.t < E[0] ? 'flat' : f.t < E[1] ? 'cry' : f.t < E[2] ? 'beg' : 'walk';
+    if (f.act === 'flat' && f.t > 420) return f.wait < 260 ? 'rise' : 'dizzy';
+    return f.ow > 0 && ['idle', 'walk', 'tired', 'puzzled'].includes(f.act) ? 'hurt' : f.act;
+  }
   // ---- the cat: follows, fetches what fell far away, pounces when asked
   function kitty(dt) {
     cat.t += dt; cat.cd = Math.max(0, cat.cd - dt); const go = (x, z, v, a) => { const dx = x - cat.x, dz = z - cat.z, l = Math.hypot(dx, dz); if (l < 5) return 1; cat.x += dx / l * Math.min(l, v * dt / 1000); cat.z += dz / l * Math.min(l, v * dt / 1000); if (Math.abs(dx) > 3) cat.dir = Math.sign(dx); act(cat, a, 1); };
@@ -141,7 +155,7 @@ const Game = (() => {
   const puff = (x, z) => fx.push({ k: 'puff', x, y: z, age: 0, ms: 420 });
 
   function step(dt) {
-    now += dt; hero(dt); for (const f of foes) foe(f, dt); foes = foes.filter(f => f.act !== 'dead' || f.t < (f.king ? 2400 : 900)); kitty(dt);
+    now += dt; hero(dt); for (const f of foes) foe(f, dt); foes = foes.filter(f => f.act !== 'dead' || f.t < (f.king ? D.KING.end[3] : 900)); kitty(dt);
     loot = loot.filter(l => { l.age += dt; if (l.y > 0 || l.vy > 0) { l.vy -= 520 * dt / 1000; l.y = Math.max(0, l.y + l.vy * dt / 1000); l.x = clamp(l.x + l.vx * dt / 1000, cam + 20, cam + W - 20); if (!l.y) l.vy = 0; return 1; } const dx = p.x - l.x, dz = p.z - l.z, d = Math.hypot(dx, dz); if (l.age > 450 && d < 150 && p.hp > 0) { const v = 420 * dt / 1000 / d; l.x += dx * v; l.z += dz * v; if (d < 24) { take(l); return 0; } } return 1; });
     if (state === 'play') {
       const G = M.groups[at]; if (G && !lock() && p.x > G.x) { spawn(at); at++; }
@@ -159,16 +173,16 @@ const Game = (() => {
     const sx = shake > 0 ? rnd(-3, 3) : 0; g.setTransform(scale, 0, 0, scale, 0, 0); g.imageSmoothingEnabled = true; const c = Math.round(cam * scale) / scale; Art.back(g, c, W, scale); g.translate(-c + sx, shake > 0 ? rnd(-2, 2) : 0); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'medium';
     for (const [i, x, k, flip] of M.scene) if (x > c - 130 && x < c + W + 130) Art.prop(g, i, x, 262, k, flip); Art.prop(g, state === 'win' || state === 'end' && chest?.open ? 11 : 10, M.length + 60, 266, .62);
     for (const f of foes) if (f.mark) {
-      const m = f.mark, k = 1 - m.left / D.KING[f.last].warn; g.strokeStyle = 'rgba(190,20,12,.9)'; g.lineWidth = 2.5;
+      const m = f.mark, k = 1 - m.left / (D.KING[f.last].warn * (f.mad ? D.KING.rage.quick : 1)); g.strokeStyle = 'rgba(190,20,12,.9)'; g.lineWidth = 2.5;
       for (const [q, c2] of [[1, 'rgba(214,32,20,.25)'], [clamp(k, .02, 1), 'rgba(214,32,20,.45)']]) { g.fillStyle = c2; g.beginPath(); if (m.len) g.roundRect(m.dir > 0 ? m.x : m.x - m.len * q, m.z - m.rz, m.len * q, m.rz * 2, 14); else g.ellipse(m.x, m.z, m.rx * q, m.rz * q, 0, 0, 7); g.fill(); if (q === 1) g.stroke(); }
     }
     for (const f of foes) if (f.act === 'warn' && f.hp > 0) {   // red ground = a blow is coming here; it fills up
       const r = f.d.reach * f.size + 10, k = Math.min(1, f.t / f.d.warn), cx = f.d.round ? f.x : f.x + f.dir * r * .5, rx = f.d.round ? r : r * .56; g.fillStyle = 'rgba(214,32,20,.25)'; g.strokeStyle = 'rgba(190,20,12,.9)'; g.lineWidth = 2.5; g.beginPath(); g.ellipse(cx, f.z, rx, 21, 0, 0, 7); g.fill(); g.stroke(); g.fillStyle = 'rgba(214,32,20,.5)'; g.beginPath(); g.ellipse(cx, f.z, rx * k, 21 * k, 0, 0, 7); g.fill();
     }
-    const L = [...foes.filter(f => f.king).map(f => [f.z, () => { shade(f.x, f.z, 66 - (f.up || 0) * .2); if (f.act === 'dead') g.globalAlpha = clamp((2400 - f.t) / 600, 0, 1); Art.draw(g, 'king', f.act === 'dead' ? 'flat' : f.act, f.t, f.x + (['crouch', 'wind', 'ready'].includes(f.act) ? Math.sin(f.t / 16) * 1.5 : 0), f.z - (f.up || 0) - (f.act === 'dash' ? Math.abs(Math.sin(f.t / 70)) * 7 : 0), f.dir, { lit: f.flash > 0 }); g.globalAlpha = 1; if (['flat', 'tired'].includes(f.act)) Art.pic(g, 'fx', 29, f.x + f.dir * 20, f.z - (f.act === 'flat' ? 84 : 150), 40); }]),
+    const L = [...foes.filter(f => f.king).map(f => [f.z, () => { shade(f.x, f.z, 66 - (f.up || 0) * .2); const a = kingAct(f); if (f.act === 'dead') g.globalAlpha = clamp((D.KING.end[3] - f.t) / 300, 0, 1); Art.draw(g, 'king', a, a === 'hurt' ? 230 - f.ow : f.t * (f.mad && a === 'walk' ? 1.6 : 1), f.x + (['crouch', 'wind', 'ready'].includes(f.act) ? Math.sin(f.t / 16) * 1.5 : 0), f.z - (f.up || 0) - (f.act === 'dash' ? Math.abs(Math.sin(f.t / 70)) * 7 : 0), f.dir, { lit: f.flash > 0 }); g.globalAlpha = 1; if (['flat', 'tired', 'dizzy'].includes(a) && f.act !== 'dead') Art.pic(g, 'fx', 29, f.x + f.dir * 20, f.z - (a === 'flat' ? 84 : a === 'tired' ? 150 : 158), 40); }]),
       ...foes.filter(f => !f.king).map(f => [f.z, () => { shade(f.x, f.z, 26 * f.size); if (f.act === 'dead') g.globalAlpha = clamp((900 - f.t) / 350, 0, 1); Art.draw(g, f.k, f.stun > 0 ? 'dizzy' : f.act, f.act === 'hit' ? f.t * (f.d.round ? .5 : 1) : f.t, f.x + (f.act === 'warn' && f.t > f.d.warn * .6 ? Math.sin(f.t / 14) * 1.5 : 0), f.z, f.d.round && f.act === 'hit' && f.t % 130 < 65 ? -f.dir : f.dir, { size: f.size, lit: f.flash > 0 || f.act === 'warn' && f.t % 220 < 70 }); if (f.act === 'warn') Art.pic(g, 'fx', 30, f.x - f.dir * 20 * f.size, f.z - f.d.h * f.size - 4, 26); g.globalAlpha = 1;
       if (f.hp > 0 && (f.hp < f.max || f.boss)) { const w = 44 * f.size, y = f.z - f.d.h * f.size - 14; g.fillStyle = Art.INK; g.fillRect(f.x - w / 2 - 2, y - 2, w + 4, 8); g.fillStyle = '#f6d7a0'; g.fillRect(f.x - w / 2, y, w, 4); g.fillStyle = '#d3261b'; g.fillRect(f.x - w / 2, y, w * f.hp / f.max, 4); if (f.boss) text('ตัวหัวหน้า', f.x, y - 7, 13, '#ffd23f'); } }]),
-      [p.z, () => { shade(p.x, p.z, 28); if (p.safe > 0 && p.act !== 'roll' && now % 160 < 70) g.globalAlpha = .45; const hop = p.act === 'win' ? Math.max(0, Math.sin((p.t - 170) / 340 * Math.PI)) * 18 * (p.t > 170 && p.t < 510) : 0; Art.draw(g, 'hero', p.act, p.act === 'roll' ? p.t * 340 / H.rollMs : p.t, p.x, p.z - hop, p.dir, { sword: ['drink', 'pick'].includes(p.act) ? -1 : D.SWORDS[p.sword].pic }); g.globalAlpha = 1; slash(); }],
+      [p.z, () => { shade(p.x, p.z, 28); if (p.safe > 0 && p.act !== 'roll' && now % 160 < 70) g.globalAlpha = .45; const hop = p.act === 'win' ? Math.max(0, Math.sin((p.t - 170) / 340 * Math.PI)) * 18 * (p.t > 170 && p.t < 510) : 0; Art.draw(g, p.who, p.act, p.act === 'roll' ? p.t * 340 / H.rollMs : p.t, p.x, p.z - hop, p.dir, { sword: ['drink', 'pick'].includes(p.act) ? -1 : D.SWORDS[p.sword].pic }); g.globalAlpha = 1; slash(); }],
       [cat.z, () => { shade(cat.x, cat.z, 18); Art.draw(g, 'cat', cat.act, cat.t, cat.x, cat.z, cat.dir); }],
       ...pots.filter(o => o.x > c - 60 && o.x < c + W + 60).map(o => [o.z, () => { if (!o.open) shade(o.x, o.z - 3, 26); Art.prop(g, o.pic + o.open, o.x, o.z, o.k); }]),
       ...(chest ? [[chest.z, () => { shade(chest.x, chest.z - 6, 40); Art.pic(g, 'items', chest.open ? 31 : 30, chest.x, chest.z - 34, 82, 0, -1); if (!chest.open) Art.pic(g, 'fx', 20 + Math.floor(now / 160) % 4, chest.x + 26, chest.z - 66, 34); }]] : []),
@@ -181,7 +195,7 @@ const Game = (() => {
       else if (f.k === 'leaf') Art.pic(g, 'fx', 24 + n, f.x, f.y - k * 16, 96);
       else if (f.k === 'pic') Art.pic(g, 'fx', f.i, f.x, f.y, f.r);
       else { g.globalAlpha = k > .7 ? (1 - k) / .3 : 1; text(f.t, f.x, f.y - 26 * Math.min(1, k * 2.4), f.big ? 24 : 17, f.c || '#fff'); g.globalAlpha = 1; } }
-    const K = foes.find(f => f.king && f.seen); if (K) { g.setTransform(scale, 0, 0, scale, 0, 0); const w = Math.min(320, W * .6), x = (W - w) / 2; g.fillStyle = Art.INK; g.beginPath(); g.roundRect(x - 4, 74, w + 8, 18, 8); g.fill(); g.fillStyle = '#5b2a2a'; g.fillRect(x, 78, w, 10); g.fillStyle = '#e2571b'; g.fillRect(x, 78, w * Math.max(0, K.hp) / K.max, 10); text(K.d.name, W / 2, 70, 17, '#ffd23f'); }
+    const K = foes.find(f => f.king && f.seen && f.hp > 0); if (K) { g.setTransform(scale, 0, 0, scale, 0, 0); const w = Math.min(320, W * .6), x = (W - w) / 2; g.fillStyle = Art.INK; g.beginPath(); g.roundRect(x - 4, 74, w + 8, 18, 8); g.fill(); g.fillStyle = '#5b2a2a'; g.fillRect(x, 78, w, 10); g.fillStyle = '#e2571b'; g.fillRect(x, 78, w * Math.max(0, K.hp) / K.max, 10); text(K.d.name, W / 2, 70, 17, '#ffd23f'); }
     if (state === 'play' && at > 0 && !lock() && at < M.groups.length && now % 900 < 600) { g.setTransform(scale, 0, 0, scale, 0, 0); text('ไปต่อ', W - 62, 172, 22, '#fff'); g.beginPath(); g.moveTo(W - 34, 154); g.lineTo(W - 14, 165); g.lineTo(W - 34, 176); g.closePath(); g.lineWidth = 6; g.strokeStyle = Art.INK; g.stroke(); g.fillStyle = '#ffd23f'; g.fill(); }
   }
   function slash() {   // the white trail of the blade: row 1 = a crescent, row 4 = a ring
@@ -223,6 +237,9 @@ const Game = (() => {
   function size() {
     const w = innerWidth, h = innerHeight, r = Math.min(3, devicePixelRatio || 1), tall = h > w * .85; document.body.classList.toggle('tall', tall); $('help').textContent = tall ? 'หมุนจอเป็นแนวนอน จะเห็นกว้างกว่า' : 'เดิน WASD หรือลูกศร · ตี J · หลบ K · ท่า U I · แมว O · ยา H'; const s = tall ? Math.min(w / 470, h * .6 / D.VIEW) : h / D.VIEW, H = Math.round(D.VIEW * s); document.body.style.setProperty('--stage', H + 'px'); cv.style.height = H + 'px'; cv.width = Math.round(w * r); cv.height = Math.round(H * r); W = w / s; scale = s * r;
   }
+  // who you play: two pictures, one tap; changing later keeps level, coins and things
+  const pick = () => new Promise(ok => { $('who').hidden = false; for (const b of document.querySelectorAll('[data-who]')) b.onclick = () => { $('who').hidden = true; Sound.wake(); Sound.play('up'); ok(b.dataset.who); }; });
+  async function swap() { const n = await pick(); $('wait').hidden = false; try { await Art.who(n); p.who = n; act(p, p.hp > 0 ? 'win' : 'down'); keep(); } catch { } $('wait').hidden = true; }
   let last = 0;
   function loop(t) {
     requestAnimationFrame(loop); let dt = Math.min(50, t - last); last = t; if (!p) return;
@@ -231,9 +248,10 @@ const Game = (() => {
     draw(); hud();
   }
   async function start() {
-    addEventListener('resize', size); size(); In.start(); $('snd').onclick = e => { e.currentTarget.setAttribute('aria-pressed', !!Sound.flip()); };
-    try { await Promise.all([Art.ready(), document.fonts?.load('600 20px Mitr', 'กA').catch(() => 0)]); } catch (e) { $('wait').textContent = 'โหลดรูปไม่ได้ ลองเปิดใหม่อีกครั้ง'; return; }
-    $('wait').hidden = true; begin(); requestAnimationFrame(loop);
+    addEventListener('resize', size); size(); In.start(); $('snd').onclick = e => { e.currentTarget.setAttribute('aria-pressed', !!Sound.flip()); e.currentTarget.blur(); }; $('chg').onclick = swap;
+    const all = Promise.all([Art.ready(), document.fonts?.load('600 20px Mitr', 'กA').catch(() => 0)]); all.catch(() => 0); let K = kept(); if (!K.who) { K.who = await pick(); try { localStorage[KEY] = JSON.stringify(K); } catch { } }
+    try { await Promise.all([all, Art.who(K.who)]); } catch (e) { $('wait').textContent = 'โหลดรูปไม่ได้ ลองเปิดใหม่อีกครั้ง'; return; }
+    $('wait').hidden = true; begin(); p.who = K.who; requestAnimationFrame(loop);
   }
   return { start, get s() { return { p, cat, foes, loot, chest, state, at, cam, W, now, tally }; } };
 })();

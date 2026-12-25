@@ -58,6 +58,18 @@ WHO['hero'] = dict(src='hero_{}_ชาย.jpg', out=250, sheets={
  '7_work': [('dig', [0, 1, 2, 3], 130, {}), ('sow', [0, 1, 2, 3], 200, dict(once=1)), ('water', [0, 1, 2, 2, 3], 220, dict(once=1)), ('hammer', [0, 1, 2, 0, 1, 2, 3], 120, {})],
  '8_life': [('sit', [0, 0, 0, 0, 0, 1, 0, 0, 2, 2, 0, 3, 3], 300, {}), ('sleep', [0, 1, 2, 3], 700, {}), ('talk', [0, 1, 0, 1, 2, 2, 3], 230, {}), ('pet', [0, 1, 2, 3, 2, 3], 280, {})]})
 
+# the heroine: the same rows as the hero, her own fists (and her run skips the deep crouch)
+GIRL = dict(stand=((177, 328, 150), (655, 325, 150), (1125, 312, 150), (1625, 328, 150)), blink=((177, 810, 150), (660, 810, 150), (1143, 810, 150), (1625, 810, 150)),
+    walk=((153, 1285, 155), (657, 1295, 150), (1110, 1282, 155), (1622, 1295, 150)), bored=((183, 1782, 150), None, (1150, 1782, 150), (1625, 1778, 150)),
+    run=((128, 293, 165), None, (1097, 300, 165), (1577, 275, 170)), run2=((128, 770, 165), None, (1097, 780, 165), (1577, 752, 170)),
+    roll=((383, 1285, 10), None, None, (1668, 1395, 8)), brake=((88, 1762, 160), (577, 1740, 165), (1145, 1730, -12), (1650, 1710, -12)),
+    hit1=((124, 130, -125), (830, 322, 15), (1333, 340, 30), (1645, 282, -12)), hit2=((152, 780, 160), (850, 648, -30), (1362, 625, -75), (1640, 770, -12)),
+    hit3=((225, 1012, -125), (690, 1025, -110), (1230, 1362, 22), (1690, 1378, 10)), guard=((205, 1745, -14), (690, 1750, -10), (1275, 1615, -95), (1835, 1660, -5)),
+    spin=((137, 298, 170), (860, 278, 10), (1342, 200, -4), (1862, 217, 0)), lunge=((138, 795, -8), (828, 748, 0), (1400, 735, 0), (1637, 775, 15)),
+    charge=((270, 1250, -118), (700, 1247, -116), (1105, 1245, -112), (1640, 1245, -104)), win=((352, 1745, -40), (848, 1530, -80), (1102, 1778, 150), (1640, 1745, 140)),
+    hurt=((210, 282, 130), (690, 300, 140), (1097, 305, 150), (1622, 325, 150)), knock=((250, 778, 120), (600, 800, 150), (1168, 855, 150), (1665, 912, 175)),
+    getup=((235, 1400, 175), (605, 1392, 175), (1160, 1350, 150), (1622, 1292, 150)), down=((228, 1850, 10), (800, 1855, 10), (1222, 1885, 8), (1712, 1885, 8)))
+WHO['girl'] = dict(WHO['hero'], src='hero_{}_หญิง.jpg', sheets={k: [(n, [0, 3, 2, 3] if n in ('run', 'run2') else q, ms, dict(o, **H(*GIRL[n])) if n in GIRL else o) for n, q, ms, o in R] for k, R in WHO['hero']['sheets'].items()})
 # monsters: one sheet each; `more` = extra animations that play frames of a row already cut
 def mon(f, walk, air=()): return dict(src=f, out=250, white=1, sheets={'': [('idle', [0]*9+[1, 2]+[0]*5+[3, 3], 110, {}), ('walk', *walk), ('fight', [0, 1, 2, 3], 120, {}), ('fall', [0, 1, 2, 3], 120, dict(air=list(air)))]},
     more=dict(warn=('fight', [0, 0, 1], 110, 0), hit=('fight', [2, 2, 3], 90, 1), hurt=('fall', [0], 100, 1), dizzy=('fall', [2], 100, 0), dead=('fall', [1, 1, 3], 120, 1)))
@@ -66,8 +78,9 @@ WHO['crab'] = mon('mon_crab.jpg', ([0, 1, 2, 3], 120, {}), [1])
 WHO['crow'] = mon('mon_scarecrow.jpg', ([0, 1, 2, 3], 120, dict(air=[2])))
 WHO['king'] = dict(src='boss_{}.jpg', out=400, white=1, sheets={
  '1': [('idle', [0]*8+[1, 0, 0, 0, 3, 3], 130, {}), ('snack', [0, 1, 2, 3, 3], 260, {}), ('walk', [0, 1, 2, 3], 170, {}), ('joke', [0, 1, 2, 3], 170, {})],
- '2': [('slam', [0, 1, 2, 3], 200, dict(air=[1, 2])), ('swing', [0, 1, 2, 3], 200, {}), ('charge', [0, 1, 2, 3], 200, {}), ('call', [0, 1, 1, 2, 2, 3], 210, dict(once=1))]},
-    more=dict(laugh=('joke', [0, 1, 2, 1, 2, 1], 150, 0), puzzled=('joke', [3], 200, 0), crouch=('slam', [0], 200, 0), leap=('slam', [1, 1, 2, 2], 135, 1), flat=('slam', [3], 200, 0),
+ '2': [('slam', [0, 1, 2, 3], 200, dict(air=[1, 2])), ('swing', [0, 1, 2, 3], 200, {}), ('charge', [0, 1, 2, 3], 200, {}), ('call', [0, 1, 1, 2, 2, 3], 210, dict(once=1))],
+ '3_end': [('hurt', [1, 2], 110, dict(once=1)), ('rage', [0, 0, 1, 0, 1, 3, 3], 190, dict(once=1)), ('dizzy', [0, 1, 2, 1], 170, {}), ('sorry', [0, 1], 200, {})]},
+    more=dict(rise=('dizzy', [3], 200, 0), cry=('sorry', [1, 0], 260, 0), beg=('sorry', [3], 200, 0), laugh=('joke', [0, 1, 2, 1, 2, 1], 150, 0), puzzled=('joke', [3], 200, 0), crouch=('slam', [0], 200, 0), leap=('slam', [1, 1, 2, 2], 135, 1), flat=('slam', [3], 200, 0),
               wind=('swing', [0, 0, 1], 260, 1), hit=('swing', [2, 2, 3], 130, 1), ready=('charge', [0], 200, 0), dash=('charge', [1, 2], 110, 0), tired=('charge', [3], 200, 0)))
 # things without feet: 16 pictures of one size, in the middle of their cells
 ICONS = {'fx': (['fx_1.jpg', 'fx_2.jpg'], 200, 0), 'items': (['item_1_food.jpg', 'item_2_drop.jpg', 'item_3_gear.jpg'], 96, 260)}
@@ -163,5 +176,11 @@ def props():      # 16 things of the field, 250 px a cell, their feet on the bot
         if i in (5, 6, 7, 10, 11, 12, 13, 15): c[y-9:] = 0; y -= 10            # the drawn ground line
         z = np.zeros_like(c); z[IN-1-y:] = c[:y+1]; out[i//4*250:i//4*250+250, i % 4*250:i % 4*250+250] = small(z, 250, 250)
     print('props', save('props', out, 128), 'KB')
+def pick():       # the page where you choose: standing and winning, hero then heroine, 250 px a cell (after hero + girl)
+    import json; out = []
+    for w in ('hero', 'girl'):
+        im, m = np.array(Image.open(f'{G}/{w}.webp').convert('RGBA')), json.load(open(f'{G}/{w}.json'))['anim']
+        for a in ('stand', 'win'): r, c = m[a]['row']*250, m[a]['col']*250; out.append(im[r:r+250, c:c+1000])
+    print('pick', save('pick', np.vstack(out), 128), 'KB')
 if __name__ == '__main__':
-    for w in sys.argv[1:] or [*WHO, *ICONS, 'swords', 'field', 'props']: cut(w) if w in WHO else icons(w) if w in ICONS else globals()[w]()
+    for w in sys.argv[1:] or [*WHO, *ICONS, 'swords', 'field', 'props', 'pick']: cut(w) if w in WHO else icons(w) if w in ICONS else globals()[w]()

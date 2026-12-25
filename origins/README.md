@@ -41,7 +41,7 @@
 | `public/js/rules.js` | กติกาเป็นฟังก์ชันล้วน (เทส `tools/rules.test.js`) |
 | `public/js/game.js` | ตัวเอก ศัตรู พญาหนู แมว กล้อง การ์ดจบ · `art.js` วาดภาพ · `input.js` ปุ่มและคันโยก · `sound.js` เสียง |
 | `public/art/` | ภาพที่ตัดแล้ว ห้ามแก้มือ มาจาก `art/src/` ด้วย `tools/cut.py` |
-| `tools/play.js` | บอตเล่นทั้งแมพในเบราว์เซอร์จริง (`--size 390x844`, `--idle` = ไม่หลบเลย ต้องแพ้บอส) |
+| `tools/play.js` | บอตเล่นทั้งแมพในเบราว์เซอร์จริง (`--size 390x844`, `--who girl`, `--king` = บอสอย่างเดียว, `--idle` = ไม่หลบเลย ต้องแพ้บอส) |
 | `tools/touch.test.js` | เทสนิ้วจริงบนจอ 4 ขนาด |
 | `tools/prompts.py` | prompt ของทุกรูป แก้ที่นี่ที่เดียว รันแล้วได้ `docs/PICTURES.md` และ `docs/prompts/` |
 | `tools/cut.py` | ตัดแผ่นภาพใน `art/src/` เป็นไฟล์ที่เกมใช้ `public/art/` (ตัวใหม่ = เพิ่ม 1 รายการใน `WHO`) |

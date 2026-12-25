@@ -22,7 +22,8 @@ const D = {
     king: { name: 'พญาหนู', hp: 45, speed: 52, reach: 118, h: 160, drop: 'ฟันหนู', rare: 'มงกุฎหนู', rareAt: .18, coins: 10, exp: 10 },
   },
   // the king's blows: warn = red ground before it (ms), rx / rz = its size, hurt = part of the hero's life, open = how long he rests after it
-  KING: { slam: { warn: 1000, fly: 520, rx: 100, rz: 36, hurt: 1 / 3, open: 1700 }, swing: { warn: 850, rx: 104, rz: 30, hurt: 1 / 5, open: 800 }, dash: { warn: 950, len: 460, rz: 26, speed: 520, hurt: 1 / 4, open: 1300 }, call: [.66, .33] },
+  KING: { slam: { warn: 1000, fly: 520, rx: 100, rz: 36, hurt: 1 / 3, open: 1700 }, swing: { warn: 850, rx: 104, rz: 30, hurt: 1 / 5, open: 800 }, dash: { warn: 950, len: 460, rz: 26, speed: 520, hurt: 1 / 4, open: 1300 }, call: [.66, .33],
+    rage: { at: .5, quick: .82, speed: 1.25 }, end: [500, 1500, 3300, 4300] },     // half his life gone: angry, everything a bit quicker; end = lies, cries, begs, runs off (ms)
   DROP: { common: .35, rare: .08, boss: 6, bossSize: 1.45 },
   // things that break in one blow, and the scenery behind the path: [picture, x, size, mirrored]
   BREAK: { jar: { pic: 0, k: .36, coins: 3 }, crate: { pic: 2, k: .34, part: 'ไม้' } },

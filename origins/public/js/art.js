@@ -4,9 +4,10 @@ const Art = (() => {
   const load = src => new Promise((ok, no) => { const i = new Image; i.onload = () => ok(i); i.onerror = () => no(new Error(src)); i.src = src; });
   async function sheet(n, unit) { const [im, m] = await Promise.all([load(`art/${n}.webp`), fetch(`art/${n}.json`).then(r => r.json())]); S[n] = { im, ...m, k: unit }; }
   const ready = async () => {
-    await Promise.all([sheet('hero', .44), sheet('cat', .3), sheet('rat', .33), sheet('crab', .4), sheet('crow', .42), sheet('king', .47), ...['fx', 'items', 'swords', 'props', 'far', 'mid', 'road'].map(n => load(`art/${n}.webp`).then(i => S[n] = i))]);
+    await Promise.all([sheet('cat', .3), sheet('rat', .33), sheet('crab', .4), sheet('crow', .42), sheet('king', .47), ...['fx', 'items', 'swords', 'props', 'far', 'mid', 'road'].map(n => load(`art/${n}.webp`).then(i => S[n] = i))]);
     for (const n of ['rat', 'crab', 'crow', 'king']) { const c = document.createElement('canvas'), i = S[n].im; c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.drawImage(i, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(255,255,255,.62)'; g.fillRect(0, 0, c.width, c.height); S[n].lit = c; }   // the flash of a blow
   };
+  const who = n => S[n] ? Promise.resolve() : sheet(n, .44);        // 'hero' or 'girl': only the one you play is loaded
   const frame = (n, a, t) => { const m = S[n].anim[a], i = Math.floor(t / m.ms); return { m, f: m.seq[m.once ? Math.min(i, m.seq.length - 1) : i % m.seq.length], done: m.once && i >= m.seq.length }; };
   const done = (n, a, t) => frame(n, a, t).done;
   const time = (n, a) => S[n].anim[a].ms * S[n].anim[a].seq.length;
@@ -35,5 +36,5 @@ const Art = (() => {
   function pic(g, sheet, i, x, y, size, rot = 0, flip = 1) { const im = S[sheet], Z = im.width / 4; g.save(); g.translate(x, y); g.scale(flip, 1); if (rot) g.rotate(rot); g.drawImage(im, i % 4 * Z, (i >> 2) * Z, Z, Z, -size / 2, -size / 2, size, size); g.restore(); }
   // the same picture as a CSS background for the page's own boxes
   const css = i => `background:url(art/items.webp) ${i % 4 / 3 * 100}% ${(i >> 2) / 11 * 100}%/400% 1200%`;
-  return { ready, back, prop, draw, done, time, pic, css, INK };
+  return { ready, who, back, prop, draw, done, time, pic, css, INK };
 })();
