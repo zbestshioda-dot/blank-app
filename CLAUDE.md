@@ -2,6 +2,8 @@
 
 The town is **Lifetown**, Thai name **ชีวิตนี้ปั้นได้** (use these names in anything players read).
 
+**Two games in this repo (user-set 25 Dec): ask yourself first which one is meant.** Game 1 = Lifetown, live, `server/` + `public/`, all of this file. Game 2 = **LifeTown Origins ตำนานบ้านไทรทอง**, being designed, only in `origins/` (read `origins/README.md`, design `origins/docs/GDD.md`; `done.js --game origins`). "เกมใหม่ / Origins / บ้านไทรทอง / เกมล่าง" = game 2, anything else = game 1. Never share code or saves between them. The banners on the login page = `#lgPick` + `public/gamepick.js`; Origins stays "เร็วๆ นี้" until the user says so.
+
 **Every reply: short Thai, key point only (skill `short-reply`).**
 
 - Every time you ship an update to the game, add a short Thai summary entry at the top of `NEWS` in `public/news.js`

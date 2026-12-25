@@ -1,5 +1,7 @@
 # Notes for Gemini
 
+> **repo นี้มี 2 เกม ดูก่อนว่าเจ้าของสั่งเกมไหน** · เกมที่ 1 **Lifetown** (เปิดเล่นจริง) = `server/` `public/` ใช้ไฟล์นี้ · เกมที่ 2 **LifeTown Origins ตำนานบ้านไทรทอง** (กำลังออกแบบ) = `origins/` อ่าน [origins/README.md](origins/README.md) · เจ้าของพูดว่า "เกมใหม่ / Origins / บ้านไทรทอง / เกมล่าง" = เกมที่ 2 นอกนั้น = เกมที่ 1
+
 Same rules as Claude: read and follow CLAUDE.md (imported below).
 Map of the whole game (which system is in which file): `REPO_MAP.md`.
 Start: `git pull`, then read the last line of `.fluctlight/handoffs.jsonl` and continue from it.

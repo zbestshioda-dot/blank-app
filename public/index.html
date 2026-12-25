@@ -135,8 +135,15 @@
 <div id="tradeWin" class="hidden"><div class="sheet"><div id="tradeBody"></div><div class="tchat"><b>💬 คุยต่อรอง</b><div class="log" id="tchatLog"></div><form id="tchatForm" class="rowf"><input id="tchatIn" maxlength="120" placeholder="พิมพ์คุยกับอีกฝ่าย..." autocomplete="off"><button class="primary" type="submit">ส่ง</button></form></div></div></div>
 
 <div id="login">
-  <div id="lgTop"><button type="button" id="langBtn">English</button><button type="button" id="lhBtn">เข้าไม่ได้ / ลืม PIN</button></div>
+  <div id="lgTop"><button type="button" id="pickBtn">เลือกเกม</button><button type="button" id="langBtn">English</button><button type="button" id="lhBtn">เข้าไม่ได้ / ลืม PIN</button></div>
   <canvas id="petals"></canvas>
+  <div id="lgPick">
+    <button type="button" class="lpG" data-game="town"><img src="assets/login/pick_town.webp?v=1" width="1100" height="450" alt="Lifetown ชีวิตนี้ปั้นได้"><span class="lpT">เข้าเล่น</span></button>
+    <button type="button" class="lpG" data-game="origins"><img src="assets/login/pick_origins.webp?v=1" width="1100" height="450" alt="LifeTown Origins ตำนานบ้านไทรทอง"><span class="lpT">เร็วๆ นี้</span></button>
+    <p role="status"><span>กำลังสร้างอยู่ เปิดเมื่อไหร่จะบอกที่นี่</span></p>
+  </div>
+  <script>/* 🎮 which game? before the first paint: not for who has a saved login, comes from Google / a payment, or was invited by a friend */
+  try { if (!localStorage.getItem('lt_creds') && !/gcred=/.test(location.hash) && !/[?&](ref|paid|paycancel)=/.test(location.search)) document.getElementById('login').classList.add('pick'); } catch { }</script>
   <div id="loginHero">
     <h1 class="lgLogo"><img src="assets/login/logo.webp?v=7" width="1000" height="612" alt="Lifetown ชีวิตนี้ปั้นได้"><span>ชีวิตนี้ปั้นได้</span></h1>
     <p class="lgSay" aria-hidden="true"></p>
@@ -222,6 +229,7 @@
 <script src="loadwalk.js"></script>
 <script src="game.js"></script>
 <script src="loadscr.js"></script>
+<script src="gamepick.js"></script>
 <script src="logincat.js" defer></script>
 <script src="loginfolk.js" defer></script>
 </body>

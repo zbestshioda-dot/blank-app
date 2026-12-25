@@ -8332,3 +8332,23 @@ html body #miniG.mgCls{width:min(96vw,640px,calc((100dvh - 150px)*1.82));overflo
 @media(max-height:480px){html body #miniG.mgCls{width:min(96vw,calc((100dvh - 88px)*1.82));padding:7px 11px 9px}#miniG.mgCls .mgH{font-size:16px}#miniG.mgCls .mgHint{margin:0 0 4px}html body #miniG.mgCls:has(.mgBig){display:grid;grid-template-columns:1fr 104px;column-gap:9px;width:min(96vw,calc((100dvh - 88px)*1.82 + 113px))}#miniG.mgCls:has(.mgBig) :is(.mgH,.mgHint){grid-column:1/-1}html body #miniG.mgCls .mgBig{align-self:end;margin:0;min-height:92px;padding:6px}}
 /* 🪜 company cards: today's profit tax steps (skTaxBox in moneyview.js) */
 .skTax{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 12px 0}.skTax span{padding:8px 4px;border-radius:12px;background:#f7e8c8;text-align:center;color:#6b4a2b}.skTax b{display:block;font-size:16px;line-height:1.2}.skTax small{display:block;font-size:12px;line-height:1.35}.skTax .on{background:#2f7d5b;color:#fff}
+/* 🎮 which game? two banners on the login page (gamepick.js; #login.pick = they show in place of the login box) */
+#lgPick{display:none}
+html body #login#login.pick #lgPick{display:flex;flex-direction:column;align-items:center;gap:14px;flex:none;margin:clamp(56px,calc((100dvh - 560px)*.3),130px) auto 14px;order:0;z-index:3;position:relative;--pw:min(calc(100vw - 24px),640px,calc((100dvh - 290px)*1.22))}
+html body #login#login.pick{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important}
+html body #login#login.pick :is(#loginHero,#loginForm){display:none!important}
+html body #login #lgPick .lpG{position:relative;display:block;width:var(--pw);padding:0!important;border:4px solid #6b4020!important;border-radius:16px!important;background:#6b4020!important;box-shadow:0 0 0 2px #3a200e,0 6px 0 2px #3a200e,0 14px 22px rgba(20,8,0,.45)!important;overflow:hidden;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .12s}
+html body #login #lgPick .lpG img{display:block;width:100%;height:auto;border-radius:11px}
+html body #login #lgPick .lpG:active{transform:translateY(4px) scale(.985)}
+html body #login #lgPick .lpG:focus-visible{outline:3px solid #ffd24a;outline-offset:4px}
+@media(hover:hover){html body #login #lgPick .lpG:hover{transform:translateY(-3px)}}
+html body #login #lgPick .lpT{position:absolute;right:2.4%;bottom:6%;padding:.3em .9em;border-radius:10px;font:700 clamp(12px,calc(var(--pw)*.041),22px)/1.35 Kodchasan,sans-serif!important;color:#fff8e6!important;background:#d9641c;box-shadow:inset 0 0 0 2px #ffb45a,0 0 0 2px #5a2a0c,0 3px 0 2px #5a2a0c;text-shadow:0 1px 0 #7a3208!important}
+html body #login #lgPick [data-game=origins] .lpT{background:#4a3a5e;box-shadow:inset 0 0 0 2px #a892c8,0 0 0 2px #241a32,0 3px 0 2px #241a32;text-shadow:0 1px 0 #241a32!important}
+html body #login #lgPick .lpG.no{animation:lpNo .36s}
+@keyframes lpNo{25%{transform:translateX(-7px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+html body #login #lgPick p{margin:0;min-height:34px;visibility:hidden}html body #login #lgPick.soon p{visibility:visible}
+html body #login #lgPick p span{display:inline-block;text-wrap:balance;padding:5px 14px;border-radius:10px;background:#fff3d6;color:#4a2a12;font:600 15px/1.5 Kodchasan,sans-serif}
+html body #login.pick #pickBtn,html body:has(#createBox:not(.hidden)) #pickBtn{display:none!important}
+html body #lgTop #pickBtn{min-height:40px;padding:6px 12px!important;font-size:12.5px;background:#f6e6c6!important;color:#5a3620!important;-webkit-text-fill-color:#5a3620;text-shadow:none!important;border:0!important;border-radius:10px!important;box-shadow:0 2px 0 #9a6a3a!important;outline:2px solid #9a6a3a;outline-offset:-2px}
+@media(max-height:520px) and (orientation:landscape){html body #login#login.pick #lgPick{gap:9px;margin:8px auto 0;--pw:min(calc(100vw - 460px),calc((100dvh - 46px)*1.22))}html body #login#login.pick #lgFoot{display:none}
+  html body #login#login.pick #lgPick p{position:absolute;right:calc(100% + 10px);bottom:20px;width:max-content;max-width:150px;min-height:0}}

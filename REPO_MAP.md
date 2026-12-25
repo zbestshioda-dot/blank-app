@@ -1,5 +1,7 @@
 # แผนที่โครงสร้างเกม Lifetown (ชีวิตนี้ปั้นได้)
 
+> **repo นี้มี 2 เกม ดูก่อนว่าเจ้าของสั่งเกมไหน** · เกมที่ 1 **Lifetown** (เปิดเล่นจริง) = `server/` `public/` ใช้ไฟล์นี้ · เกมที่ 2 **LifeTown Origins ตำนานบ้านไทรทอง** (กำลังออกแบบ) = `origins/` อ่าน [origins/README.md](origins/README.md) · เจ้าของพูดว่า "เกมใหม่ / Origins / บ้านไทรทอง / เกมล่าง" = เกมที่ 2 นอกนั้น = เกมที่ 1
+
 ไฟล์กลางสำหรับทุกคนและทุกโปรแกรม (Claude, Codex, Gemini, Cursor, Copilot ฯลฯ) เปิดไฟล์นี้ก่อน แล้วค่อยเปิดเฉพาะไฟล์ที่เกี่ยวกับงาน
 - รายละเอียดเชิงลึกของแต่ละไฟล์: [CLAUDE.md](CLAUDE.md) (ค้นด้วยชื่อไฟล์) · งานล่าสุด: [docs/CURRENT_STATUS.md](docs/CURRENT_STATUS.md)
 - `node tools/repo_map.test.js` จะเตือนถ้ามีไฟล์ใหม่ที่ยังไม่อยู่ในแผนที่ หรือไฟล์ในแผนที่ถูกลบไปแล้ว
@@ -66,7 +68,7 @@
 ### เข้าเกมและผู้เล่นใหม่
 | ระบบ | ทำอะไร | เซิร์ฟเวอร์ | หน้าเกม |
 |---|---|---|---|
-| ล็อกอิน | สมัคร รหัส ลืมรหัส หน้าโหลด | `auth.js` `loginhelp.js` | `loginform.js` `loginscreen.js` `loginfolk.js` `logincat.js` `loadscr.js` `loadwalk.js` `promovideo.js` |
+| ล็อกอิน | สมัคร รหัส ลืมรหัส หน้าโหลด | `auth.js` `loginhelp.js` | `loginform.js` `loginscreen.js` `loginfolk.js` `logincat.js` `loadscr.js` `loadwalk.js` `promovideo.js` `gamepick.js` (เลือกเกมจากแบนเนอร์) |
 | โบนัสเข้าเกม | ล็อกอินรายวัน กิจกรรม 7 วัน จดหมายของขวัญสิ้นปี | `yeargift.js` | `intro.js` `loginevent.js` `pickgift.js` |
 | สอนผู้เล่นใหม่ | ฉากเปิด เป้าหมายแรก ป้าย 3 ทาง คำใบ้ | `newbie.js` `coach.js` `onboard.js` `nextgoal.js` `tguide.js` `freehome.js` | `newscene.js` `coach.js` `onboard.js` `nextgoal.js` `knowhow.js` |
 | ที่มาของผู้เล่น | วัดว่ามาจากลิงก์ไหน | `acquisition.js` | – |

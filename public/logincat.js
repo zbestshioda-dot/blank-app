@@ -131,7 +131,7 @@
   }
   function fit() {
     if (busy || login.classList.contains('hidden')) return;
-    const key = innerWidth + 'x' + innerHeight + (document.getElementById('createBox')?.classList.contains('hidden') ? '' : 'c');
+    const key = innerWidth + 'x' + innerHeight + (document.getElementById('createBox')?.classList.contains('hidden') ? '' : 'c') + (login.classList.contains('pick') ? 'p' : '');
     if (key === lastKey) return;   // same screen, same page: keep the size (tab switches must not re-zoom)
     const el = document.activeElement;
     if (innerWidth === fitW && innerHeight < fitH - 90 && form?.contains(el) && /^in/.test(el.id)) return;   // ⌨️ the keyboard took the room (Facebook / LINE browsers shrink the window): keep every size, the browser scrolls to the field

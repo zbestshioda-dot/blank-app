@@ -1,5 +1,7 @@
 # NewLifeTown — คู่มือเริ่มงานทุก Session
 
+> **repo นี้มี 2 เกม ดูก่อนว่าเจ้าของสั่งเกมไหน** · เกมที่ 1 **Lifetown** (เปิดเล่นจริง) = `server/` `public/` ใช้ไฟล์นี้ · เกมที่ 2 **LifeTown Origins ตำนานบ้านไทรทอง** (กำลังออกแบบ) = `origins/` อ่าน [origins/README.md](origins/README.md) · เจ้าของพูดว่า "เกมใหม่ / Origins / บ้านไทรทอง / เกมล่าง" = เกมที่ 2 นอกนั้น = เกมที่ 1
+
 1. อ่าน [REPO_MAP](REPO_MAP.md) ก่อน (แผนที่ระบบทั้งหมดและกติกาทำงานร่วมกัน) แล้วอ่านส่วนที่เกี่ยวข้องใน [CURRENT_STATUS](docs/CURRENT_STATUS.md) ตรวจ git status -sb, HEAD, branch และเทียบ remote ที่เกี่ยวข้องด้วย git ls-remote โดยไม่เปลี่ยน checkout ระวังงานค้างของผู้ใช้
 2. อ่าน [PROJECT_CONTEXT](docs/PROJECT_CONTEXT.md), [ROADMAP](docs/ROADMAP.md), [DECISIONS](docs/DECISIONS.md) และเอกสารตามงานก่อนพัฒนา งาน UI อ่าน [DESIGN_SYSTEM](docs/DESIGN_SYSTEM.md) งานทดสอบอ่าน [QA_CHECKLIST](docs/QA_CHECKLIST.md) งานเผยแพร่อ่าน [DEPLOYMENT](docs/DEPLOYMENT.md)
 3. ตรวจ CLAUDE.md, README.md, เอกสารระบบเดิมและโค้ดจริงก่อนใช้ข้อมูล ยึดคำสั่งล่าสุดของเจ้าของและขอบเขตที่อนุมัติ คำแนะนำเก่าให้ pull, commit หรือ push อัตโนมัติไม่ถือเป็นการอนุมัติ ถ้าเอกสารขัดกับโค้ด ให้รายงานความต่าง

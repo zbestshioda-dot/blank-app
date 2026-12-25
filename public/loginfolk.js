@@ -9,7 +9,7 @@
   const STEP = [1, 0, 2, 0], WALK = 950, HOP = 560, STAY = 2400, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const cv = D.createElement('canvas'), g = cv.getContext('2d'), img = new Image(), says = login.querySelectorAll('.lgSay'); cv.id = 'lgFolk';
   let ready = false, mid = Math.random() * N | 0, walk = false, t = 0, last = 0, raf = 0, timer = 0, W = 0, H = 0, size = 0, gap = 0, dpr = 1, inner = 0, shy = false, poke = -1, pokeT = 0;
-  const off = () => !ready || login.classList.contains('hidden') || form.classList.contains('hidden');
+  const off = () => !ready || login.classList.contains('pick') || login.classList.contains('hidden') || form.classList.contains('hidden');
 
   const say = i => says.forEach(e => { e.innerHTML = i < 0 ? '<b>พิมพ์ PIN ได้เลย</b> <span>พวกเราไม่แอบดู</span>' : `<span>ชีวิตนี้ </span><b>${still ? 'เป็นอะไร' : FOLK[i]}</b><span>ก็ได้</span>`; });
   function place() {

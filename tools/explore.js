@@ -52,6 +52,7 @@ async function bot(b, who, until) {
   await p.addInitScript(PROBE);
   await p.goto(`http://localhost:${PORT}/`); await sleep(2000);
   if (await p.locator('#otherAcct').isVisible().catch(() => false)) await p.click('#otherAcct');
+  if (await p.locator('.lpG').first().isVisible().catch(() => false)) await p.click('.lpG[data-game=town]');
   await p.fill('#inName', name); await p.fill('#inPin', PIN); await p.click('#loginGo'); await sleep(4000);
   for (let i = 0; i < 8; i++) {   // trusted clicks: anti-bot button, tutorial/story skips, daily bonus
     for (const s of ['#hcBox button', 'button:text-is("ข้าม")', 'button:text-is("ข้ามเรื่อง")', '#tutSkip', '#tut.how #tutNext']) { const l = p.locator(s).first(); if (await l.isVisible().catch(() => false)) await l.click().catch(() => { }); }

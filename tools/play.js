@@ -72,6 +72,7 @@ const BENCH = secs => new Promise(done => {
     if (arg('cpu')) { const cdp = await ctx.newCDPSession(p); await cdp.send('Emulation.setCPUThrottlingRate', { rate: +arg('cpu') }); }
     await p.goto(`http://localhost:${PORT}/${arg('phase') ? '?phase=' + arg('phase') : ''}`); await p.waitForTimeout(2000);
     if (await p.locator('#otherAcct').isVisible().catch(() => false)) await p.click('#otherAcct');
+    if (await p.locator('.lpG').first().isVisible().catch(() => false)) await p.click('.lpG[data-game=town]');   // 🎮 which game?
     await p.fill('#inName', LOGIN); await p.fill('#inPin', PIN); await p.click('#loginGo');
     await p.waitForTimeout(4000);
     let tut = false;   // the newcomer tutorial hides the whole HUD and can start a few seconds late: skip it before anything is measured
