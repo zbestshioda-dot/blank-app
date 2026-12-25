@@ -8098,7 +8098,7 @@ function login(ws, m, pre, gNew) {
   setTimeout(() => a.ws === ws && promoSync(a), 4500);   // older saves: promotions missed by the old count   // 🥚 the egg hatches / the day-2 gift arrives once the phone is connected (so the hatch card shows)
   if (!a.rod && a.career === 'none' && !NBM.isV2(a)) setTimeout(() => a.ws === ws && toast(a, `💡 ยังไม่มีเงิน? ซื้อเบ็ด ${money(D.FISHING.rod)} กับน้าเล็กที่สมาคมประมง แล้วตกปลาขาย — วิธีหาเงินที่ง่ายที่สุดสำหรับมือใหม่!`, '🎣'), 6000);
   presenceChanged(a);
-  if (!hidden(a)) feed(`👋 ${a.name} เข้าเมือง`);
+  if (!isAdmin(a)) feed(`👋 ${a.name} เข้าเมือง`);   // (admins come in without a word: user, 25 Dec)
 }
 function guestLogin(ws) {
   let gTot = 0, gIp = 0;
@@ -8282,7 +8282,7 @@ function dailyLogin(a) {
     big = bigReward(a, a.loginDays / BIG_EVERY); a.gems += 50; big.gems = 50;
     a.money += big.cash; a.earned += big.cash;
     if (big.item) a.keep = [...(a.keep || []), big.item];
-    setTimeout(() => feed(`🎉 ${a.name} เข้าเกมครบ ${a.loginDays} วัน ได้รางวัลใหญ่${big.item ? ` ${D.FURNITURE[big.item].icon}${D.FURNITURE[big.item].name}` : ''}!`), 2000);
+    if (!isAdmin(a)) setTimeout(() => feed(`🎉 ${a.name} เข้าเกมครบ ${a.loginDays} วัน ได้รางวัลใหญ่${big.item ? ` ${D.FURNITURE[big.item].icon}${D.FURNITURE[big.item].name}` : ''}!`), 2000);
   }
   setTimeout(() => a.ws && stat(a, 'loginDays', a.loginDays, true), 2500);
   return { streak: a.loginStreak, reward, gems, table: LOGIN_BONUS, days: a.loginDays, big, login: loginView(a) };
