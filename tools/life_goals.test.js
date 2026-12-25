@@ -16,7 +16,7 @@ const ctx = { D, me, G: { ach: D.ACHIEVEMENTS }, dirty: false, markMe() { ctx.di
 vm.runInNewContext([
   block(server, 'const SAVE_KEYS =', 'let nextListing'),
   block(server, 'const recOf =', '\n'),
-  block(server, 'const ACH_GEMS =', 'function detach('),
+  block(server, 'const ACH_GEMS =', 'function achClaim('), block(server, 'function achClaim(', '\n}\n') + '\n}',
   block(profile, 'const achRew =', 'function achvPanel()'),
   'this.save = recOf; this.keys = Object.keys(DREAMS); this.ids = [...LIFE_GOALS];'
 ].join('\n'), ctx);

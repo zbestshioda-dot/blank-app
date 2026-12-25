@@ -12,7 +12,7 @@ const ctx = {
   nxEv: (a, k) => (a.signs = a.signs || []).push(k), tourHint() {}, tgRun() {}, toast() {}, send() {}, markMe() {}, feed() {}
 };
 vm.runInNewContext(block('const NB = [', 'function tgRun') +
-  block('function nbCheckDone', 'let nbArrivals') +
+  block('function nbCheckDone', 'function nbWelcomeChat') +
   block('function folkTalkDesk', '// 💘'), ctx);
 for (const desk of [false, true]) {
   const a = { nb: NBM.start(1), money: 0, area: 'town', distance: 8 };

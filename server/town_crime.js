@@ -4,17 +4,17 @@
 const CRIME = require('./crime'), D = require('./data');
 module.exports = town => {
 const {
-  accounts, addItem, addVirtue, addXp, allJobs, areaId, bailCost, blocks, cd, dayKey, earn, feed, godLock, hopOff, inJail, jailRoom, joy, markMe, money, now, online,
-  pay, pick, quest, rideOff, send, sendRoster, stat, sus, sysMail, teleport, toast, wantedOf,
+  accounts, addItem, addVirtue, addXp, allJobs, areaId, bailCost, blocks, cd, dayKey, earn, feed, godLock, inJail, jailRoom, markMe, money, now, online, pay, pick,
+  quest, rideOff, send, stat, sus, sysMail, teleport, toast, wantedOf,
 } = town;
 
 // 🚔 crimes: virtue down + wanted stars; police (or the NPC patrol) arrest; the jail; bail
 function jailUp(a, stars, by) {
   const r = jailRoom(); if (!r || godLock(a)) return;
   stars = Math.max(1, Math.min(5, stars));
-  if (a.pass) hopOff(a); if (a.fun) rideOff(a); a.ride = ''; a.cast = null;
+  if (a.pass) town.hopOff(a); if (a.fun) rideOff(a); a.ride = ''; a.cast = null;
   a.jail = { until: now() + stars * D.JAIL.perStar, s: stars, by: by || '' }; a.wanted = 0; a.wantedT = 0; a.npcWarn = 0;
-  teleport(a, r.spawn.x, r.spawn.y); sendRoster();
+  teleport(a, r.spawn.x, r.spawn.y); town.sendRoster();
   for (const [to, n, amt] of CRIME.refund(a)) {   // 👛 every stolen coin back to its owner
     const v = accounts.get(to) || [...accounts.values()].find(x => x.name === n); if (!v) continue;
     v.money = (v.money || 0) + amt; markMe(v);
@@ -26,7 +26,7 @@ function jailUp(a, stars, by) {
 function jailFree(a, why) {
   a.jail = null; if (a.crook) a.crook = 2; const r = jailRoom();
   if (r && areaId(a) === 'r_jail') teleport(a, r.outside.x, r.outside.y);
-  sendRoster(); markMe(a); toast(a, why || '🔓 พ้นโทษแล้ว ออกจากคุก', '🔓');
+  town.sendRoster(); markMe(a); toast(a, why || '🔓 พ้นโทษแล้ว ออกจากคุก', '🔓');
 }
 const nearP = (a, o, d = 2.6) => areaId(a) === areaId(o) && Math.hypot(a.x - o.x, a.y - o.y) <= d;
 function crimeAct(a, m) {
@@ -45,7 +45,7 @@ function crimeAct(a, m) {
     toast(a, amt ? `👛 ล้วงได้ ${money(amt)} · ความดี ${C.virtue} · ติดหมายจับ ⭐${a.wanted}` : `👛 พลาด! ถูกจับได้คาหนังคาเขา · ความดี ${C.virtue} · ติดหมายจับ ⭐${a.wanted}`, '🦹', false);
     toast(o, amt ? `👛 ${a.name} ล้วงกระเป๋าคุณไป ${money(amt)}! ตำรวจกำลังตามจับ` : `👛 ${a.name} พยายามล้วงกระเป๋าคุณ แต่พลาด!`, '🚨', false);
   } else {
-    o.health = Math.max(5, o.health - C.dmg); joy(o, -5);
+    o.health = Math.max(5, o.health - C.dmg); town.joy(o, -5);
     toast(a, `👊 ทำร้าย ${o.name} · ความดี ${C.virtue} · ติดหมายจับ ⭐${a.wanted}`, '🦹', false);
     toast(o, `👊 ${a.name} ทำร้ายคุณ! เลือด -${C.dmg} · ตำรวจกำลังตามจับ`, '🚨', false);
   }
@@ -53,7 +53,7 @@ function crimeAct(a, m) {
   for (const p of cops) toast(p, `🚨 แจ้งเหตุ: ${a.name} ${C.name} (⭐${a.wanted}) · เดินไปแตะตัวแล้วกด "🚔 จับกุม"`, '🚓');
   toast(a, '🦹 คุณกลายเป็นโจร: ใส่ชุดโจร ชื่อแดง ใครก็จับคุณได้ ร้านค้าไม่ขายให้ · หายเมื่อความดีกลับมาเป็น 0', '🦹', false);
   if (!cops.length) toast(a, `🚓 ไม่มีตำรวจออนไลน์ สายตรวจ NPC จะตามจับคุณใน ${D.JAIL.npcAfter / 1000} วินาที`, '🚓', false);
-  markMe(a); markMe(o); sendRoster();
+  markMe(a); markMe(o); town.sendRoster();
 }
 function arrestAct(a, m) {
   const o = online.get(+m.id); if (!o || o === a) return;

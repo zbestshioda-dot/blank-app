@@ -38,7 +38,7 @@ function simulate() {
     section('const EXAM_MS =', '\n'), section('function ghostGive(', 'function ghostTick('),
     'const town = { wdAt: 0 }, H = {', section("'bed.revive bed.treat':", "\n    },", HEALTH), '} };',
     'function treat(a) { return H["bed.revive bed.treat"](a, { a: "treat", tx: "test" }, { idx: 0 }, { wb: 1 }); }',
-    section('function jobGame(', 'function infoOf('),
+    section('function jobGame(', '\n}\n') + '\n}',
     'this.lvl = lvl; this.cases = ICUG.CASES; function startCase(a) {',
     section("const l = lvl(a, 'doctor'), base = D.ICU.pay", 'return toast(', HEALTH), '}'
   ].join('\n'), env);

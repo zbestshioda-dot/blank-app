@@ -4,7 +4,7 @@
 const BR = require('./breed'), D = require('./data'), PUSH = require('./push');
 module.exports = town => {
 const {
-  ST, accounts, areaId, broadcast, cd, dist, feed, gdirty, godNoCd, joy, ledSweep, lk, markMe, money, now, pay, send, sendRoster, toast,
+  ST, accounts, areaId, broadcast, dist, feed, gdirty, godNoCd, ledSweep, lk, markMe, money, now, send, toast,
 } = town;
 
 // 🥚 pet breeding (rules: server/breed.js): both pets at the full bond level, standing at ลุงทุ่ง's office; the egg is laid there and fetched there
@@ -21,17 +21,17 @@ function brdBoth(a, o, x, y) {   // a's pet x with o's pet y: '' or the reason w
   if (a.brd?.egg) return 'ไข่ของคุณยังอยู่ในตู้ฟัก รับลูกก่อนนะ'; if (o.brd?.egg) return `ไข่ของ ${o.name} ยังอยู่ในตู้ฟัก`;
   return brdNo(a, x) || brdNo(o, y, `ของ ${o.name}: `) || (BR.worth(a, x, y, D.PETS) || BR.worth(o, x, y, D.PETS) ? '' : 'คู่นี้ไม่มีตัวใหม่ให้ใครแล้ว ลองคู่อื่นนะ');
 }
-function brdPay(a, n) { ledSweep(a); if (!pay(a, n)) return false; ledSweep(a, '🥚 ค่ารังผสมพันธุ์สัตว์'); return true; }
+function brdPay(a, n) { ledSweep(a); if (!town.pay(a, n)) return false; ledSweep(a, '🥚 ค่ารังผสมพันธุ์สัตว์'); return true; }
 function brdTwo(f, a, r) {   // the friend said yes: each pays half, each gets an egg of their own
   const q = brdBoth(f, a, r.x, r.y); if (q) { toast(f, q, '🥚', false); return toast(a, q, '🥚', false); }
   if (!brdPay(a, r.fee)) return toast(f, `${a.name} เงินไม่พอค่ารัง`, '💸', false);
   if (!brdPay(f, r.fee)) { ledSweep(a); a.money += r.fee; ledSweep(a, '🥚 คืนค่ารังผสมพันธุ์สัตว์'); markMe(a); return toast(a, `${f.name} เงินไม่พอค่ารัง คืนเงินให้แล้ว`, '💸', false); }
   for (const [p, w, id] of [[f, a, r.x], [a, f, r.y]]) {
-    BR.lay(p, r.x, r.y, D.PETS, now(), Math.random(), { mine: [id], w: w.name, paid: r.fee, fast: brdFast(p) }); joy(p, 5); markMe(p); send(p, { t: 'brd', laid: 1 });
+    BR.lay(p, r.x, r.y, D.PETS, now(), Math.random(), { mine: [id], w: w.name, paid: r.fee, fast: brdFast(p) }); town.joy(p, 5); markMe(p); send(p, { t: 'brd', laid: 1 });
   }
 }
 function brdMsg(a, m) {
-  if (!cd(a, 'brd', 500, true)) return;
+  if (!town.cd(a, 'brd', 500, true)) return;
   if (a.guest) return toast(a, 'สมัครบัญชีจริงก่อนถึงจะผสมพันธุ์สัตว์ได้', '🥚', false);
   if (!brdHere(a)) return toast(a, 'ต้องไปหาลุงทุ่งที่ฟาร์มปศุสัตว์ก่อน', '🥚', false);
   if (m.op === 'pair') {
@@ -40,13 +40,13 @@ function brdMsg(a, m) {
     const q = brdNo(a, x) || brdNo(a, y); if (q) return toast(a, q, '🥚', false);
     if (!BR.worth(a, x, y, D.PETS)) return toast(a, 'คู่นี้ไม่มีตัวใหม่ให้คุณแล้ว ลองคู่อื่นนะ', '🥚', false);
     const n = BR.fee(x, y, D.PETS); if (!brdPay(a, n)) return;
-    BR.lay(a, x, y, D.PETS, now(), Math.random(), { paid: n, fast: brdFast(a) }); joy(a, 5); markMe(a); return send(a, { t: 'brd', laid: 1 });
+    BR.lay(a, x, y, D.PETS, now(), Math.random(), { paid: n, fast: brdFast(a) }); town.joy(a, 5); markMe(a); return send(a, { t: 'brd', laid: 1 });
   }
   if (m.op !== 'hatch') return;
   const e = a.brd?.egg, r = BR.hatch(a, D.PETS, now(), Math.random());
   if (!r) return toast(a, e ? 'ไข่ยังไม่ฟัก รออีกหน่อยนะ' : 'ยังไม่มีไข่ในตู้ฟัก', '🥚', false);
   if (!r.id) { ledSweep(a); a.money += r.back; ledSweep(a, '🥚 คืนค่ารังผสมพันธุ์สัตว์'); markMe(a); return toast(a, `คุณมีสัตว์ที่คู่นี้ให้ได้ครบแล้ว ลุงทุ่งคืนค่ารัง ${money(r.back)}`, '🥚'); }
-  const P = D.PETS[r.id]; a.pet = r.id; joy(a, 8 + P.rar * 3); markMe(a); sendRoster();
+  const P = D.PETS[r.id]; a.pet = r.id; town.joy(a, 8 + P.rar * 3); markMe(a); town.sendRoster();
   if (r.mix && !town.brdFirst[r.id]) { town.brdFirst[r.id] = lk(a); gdirty(); broadcast({ t: 'brd', book: brdBook() }); feed(`🐣 ${a.name} เป็นคนแรกของเมืองที่ผสมพันธุ์ได้ ${P.icon}${P.name}!`); }
   else if (r.mix || P.rar >= 4) feed(`🐣 ${a.name} ผสมพันธุ์สัตว์ได้ ${P.icon}${P.name}!`);
   send(a, { t: 'hatch', id: r.id, rar: P.rar, egg: 1, brd: 1, ...(r.mix ? { mix: 1 } : {}), ...(r.near ? { near: 1 } : {}) });

@@ -1,12 +1,11 @@
 'use strict';
 // 💞 friendship, love and family with the townsfolk, their stories: what runs in town. Rules = the files required here. Moved out of index.js (how it is joined: server/cmd.js `join`);
 // a value index.js replaces is read and written as `town.name`, so is what a part further down the list in index.js gives.
-const D = require('./data'), FOLKREQ = require('./folkreq'), HM = require('./homes'), NLOOK = require('./npclook'), REL = require('./relations'),
-  S3 = require('./season3'), SF = require('./safety'), SY = require('./stories');
+const D = require('./data'), HM = require('./homes'), NLOOK = require('./npclook'), S3 = require('./season3'), SF = require('./safety');
 module.exports = town => {
 const {
-  ST, addItem, areaId, credit, dayKey, dist, eCap, enLog, feed, folksView, hhmm, hourNow, impersonates, inOwnHome, joy, lk, markMe, money, nbEv, now, nxEv, online,
-  paperAdd, pay, pick, quest, send, sendRoster, stat, tgRun, toast, tourHint, waterCrop,
+  ST, addItem, areaId, credit, dayKey, dist, eCap, enLog, feed, hhmm, hourNow, impersonates, inOwnHome, lk, markMe, money, nbEv, now, nxEv, online, paperAdd, pay,
+  pick, quest, send, stat, tgRun, toast, tourHint, waterCrop,
 } = town;
 
 // 💞 friendship with the townsfolk: talk once a day (+1), a gift once a day (liked +3, loved +6, anything else +1, x2 on
@@ -14,6 +13,8 @@ const {
 const FAM = require('./family');   // 💍 marriage with a townsperson + children (server/family.js)
 const BEF = require('./befriend');   // the rules: what a present is worth, how near, how long they wait (server/befriend.js)
 const FLIFE = require('./folklife');   // 🚶 the townsfolk's own days and visits
+const QUIET = require('./quiet');   // 🤐 ตาเฉย: silent until you heard his first words
+const KLUN = require('./klun.js');   // 🌊 the stranger from another town
 const folkOf = (a, id) => (a.folk || (a.folk = {}))[id] || (a.folk[id] = { p: 0, lv: 0 });
 const folkLv = p => BEF.level(D.FOLK_LV, p);
 const folkBday = def => BEF.birthday(def, D.dateAt(now()));
@@ -23,13 +24,13 @@ function folkAdd(a, def, n, why) {
     HM.remember(a, dayKey(), 'neighbors', def.name, lv);
     f.lv = lv; const r = D.FOLK_REWARD[lv] || 0;
     if (r) credit(a, r);
-    toast(a, `💞 ${def.name} นับคุณเป็น "${D.FOLK_LVN[lv]}" แล้ว!${r ? ` ได้รับ ${money(r)}` : ''}`, '💞'); joy(a, 5);
+    toast(a, `💞 ${def.name} นับคุณเป็น "${D.FOLK_LVN[lv]}" แล้ว!${r ? ` ได้รับ ${money(r)}` : ''}`, '💞'); town.joy(a, 5);
     if (lv >= 3) feed(`💞 ${a.name} กลายเป็น${D.FOLK_LVN[lv]}ของ${def.name}`);
     const near = (REL[def.id] || []).filter(r => r.t !== 'rival' && r.t !== 'work' && town.FOLK_DEF[r.w]);   // 🔗 family and friends hear about you: +1 with each of them
     for (const r of near) folkOf(a, r.w).p += 1;
     if (near.length) toast(a, `🔗 ${def.name.replace(/\s*\(.*$/, '')}เล่าเรื่องคุณให้${near.map(r => town.FOLK_DEF[r.w].name.replace(/\s*\(.*$/, '')).join(', ')}ฟัง · 💞 +1`, '🔗');
   } else if (why) toast(a, `${why} · 💞 +${n} (${f.p}/${D.FOLK_LV[Math.min(D.FOLK_LV.length - 1, lv + 1)]})`, '💞');
-  markMe(a); send(a, folksView(a)); return before !== lv;
+  markMe(a); send(a, town.folksView(a)); return before !== lv;
 }
 // the walking townsperson (npc) or the counter a staff member / shopkeeper stands at; null when not close enough
 function folkNear(a, def, npcId) {
@@ -60,7 +61,7 @@ function folkLove(a, m) {
   if (op === 'end') {
     if (a.npcLove?.id !== def.id) return;
     const F = a.fam, wedOff = F?.id === def.id && FAM.married(a), back = FAM.vowed(a) && F.id === def.id && !a.ring; if (F?.id === def.id) { FAM.part(a, now()); town.wdAt = 0; }
-    a.sd = true; a.npcLove = null; joy(a, -10); markMe(a); send(a, folksView(a));   // save-ok (the player's own choice; children stay)
+    a.sd = true; a.npcLove = null; town.joy(a, -10); markMe(a); send(a, town.folksView(a));   // save-ok (the player's own choice; children stay)
     send(a, { t: 'folklove', op: 'end', fid: def.id });
     return toast(a, wedOff ? `💔 หย่ากับ${nm}แล้ว${F.kids.length ? ' · ลูกอยู่กับคุณ' : ''} แต่งงานใหม่ได้หลังครบ 7 วัน` : `💔 เลิกกับ${nm}แล้ว · ${back ? 'ได้แหวนคืน' : 'ยังเป็นเพื่อนกันได้นะ'}`, '💔');
   }
@@ -70,14 +71,14 @@ function folkLove(a, m) {
     if (a.npcLove) return toast(a, 'คุณมีแฟนอยู่แล้ว ต้องเลิกก่อนถึงจะจีบคนใหม่ได้', '💘', false);
     if (a.spouse) return toast(a, 'คุณแต่งงานแล้ว จีบคนอื่นไม่ได้นะ', '💍', false);
     if (folkLv(f.p) < 4) return toast(a, `ต้องสนิทกับ${nm}ถึงขั้น "${D.FOLK_LVN[4]}" ก่อน`, '💘', false);
-    a.npcLove = { id: def.id, since: now(), d: '' }; joy(a, 20); markMe(a);
-    feed(`💘 ${a.name} กับ${nm} เป็นแฟนกันแล้ว!`); paperAdd(`💘 ${a.name} กับ${nm} คบกันแล้ว!`, [lk(a), 'npc:' + def.id]); send(a, folksView(a));
+    a.npcLove = { id: def.id, since: now(), d: '' }; town.joy(a, 20); markMe(a);
+    feed(`💘 ${a.name} กับ${nm} เป็นแฟนกันแล้ว!`); paperAdd(`💘 ${a.name} กับ${nm} คบกันแล้ว!`, [lk(a), 'npc:' + def.id]); send(a, town.folksView(a));
     return send(a, { t: 'folklove', op: 'ask', fid: def.id });
   }
   if (op === 'date') {
     if (a.npcLove?.id !== def.id) return;
     const d = dayKey(); if (a.npcLove.d === d) return toast(a, `วันนี้เดทกับ${nm}ไปแล้ว พรุ่งนี้ค่อยนัดใหม่นะ`, '💘', false);
-    a.npcLove.d = d; FAM.dated(a); a.sd = true; joy(a, 12); folkAdd(a, def, 2, `ไปเดทกับ${nm}`); markMe(a); send(a, folksView(a));
+    a.npcLove.d = d; FAM.dated(a); a.sd = true; town.joy(a, 12); folkAdd(a, def, 2, `ไปเดทกับ${nm}`); markMe(a); send(a, town.folksView(a));
     return send(a, { t: 'folklove', op: 'date', fid: def.id });
   }
 }
@@ -95,7 +96,7 @@ function famOp(a, m) {
   if (op === 'vow') {
     if (!def || !loveOk(def)) return; if (!folkNear(a, def)) return toast(a, `ต้องอยู่ใกล้${nm}ก่อน`, '💍', false);
     const err = FAM.vow(a, id, folkOf(a, id).p, now()); if (err) return toast(a, err, '💍', false);
-    joy(a, 20); famChanged(a); feed(`💍 ${a.name} ขอ${nm}แต่งงานแล้ว! งานแต่งเร็วๆ นี้ที่วัด`); return out();
+    town.joy(a, 20); famChanged(a); feed(`💍 ${a.name} ขอ${nm}แต่งงานแล้ว! งานแต่งเร็วๆ นี้ที่วัด`); return out();
   }
   if (!inOwnHome(a) || !F) return toast(a, 'ต้องอยู่ที่บ้านของคุณก่อน', '🏡', false);
   if (op === 'born') {
@@ -103,18 +104,18 @@ function famOp(a, m) {
     if (n.length < 1) return toast(a, 'ตั้งชื่อลูกก่อนนะ', '👶', false); if (impersonates(n)) return toast(a, SF.badName(n) ? 'ชื่อนี้มีคำไม่สุภาพ ลองชื่ออื่นนะ' : 'ใช้ชื่อนี้ไม่ได้ ลองชื่ออื่นนะ', '👶', false);
     if (!pay(a, FAM.P.baby)) return;
     const B = famBody(id)?.lk || {}, L = a.look || {}, k = FAM.born(a, n, NLOOK.vary({ hair: pick([L.hair, B.hair].filter(Boolean)) || 'black', skin: pick([L.skin, B.skin].filter(Boolean)) || 'warm' }, n + lk(a) + F.kids.length, g));   // hair and skin from one parent each
-    joy(a, 30); famChanged(a); feed(g === 'f' ? `👶 ${a.name} กับ${nm} มีลูกสาวชื่อ ${n}` : `👶 ${a.name} กับ${nm} มีลูกชายชื่อ ${n}`); paperAdd(`👶 ${a.name} กับ${nm} มีลูกชื่อ ${n}`, [lk(a), 'npc:' + id]); return out({ n: k.n });
+    town.joy(a, 30); famChanged(a); feed(g === 'f' ? `👶 ${a.name} กับ${nm} มีลูกสาวชื่อ ${n}` : `👶 ${a.name} กับ${nm} มีลูกชายชื่อ ${n}`); paperAdd(`👶 ${a.name} กับ${nm} มีลูกชื่อ ${n}`, [lk(a), 'npc:' + id]); return out({ n: k.n });
   }
   if (op === 'care' || op === 'wear') {
     const i = m.i | 0, k = F.kids[i]; if (!k) return;
     if (op === 'wear') { if (FAM.stage(k) < 2) return; k.of = k.of ? 0 : 1; return famChanged(a); }
     const w = String(m.k || ''); if (!FAM.CARE.includes(w) || k.c[w] === day) return; if (w === 'milk' && !pay(a, FAM.P.milk)) return;
-    const up = FAM.care(k, w, day); joy(a, 5); famChanged(a); out({ i, k: w });
+    const up = FAM.care(k, w, day); town.joy(a, 5); famChanged(a); out({ i, k: w });
     return up === 2 && toast(a, FAM.stage(k) === 1 ? `👶 ${k.n}คลานได้แล้ว!` : `👶 ${k.n}เดินได้แล้ว!`, '👶');
   }
   if (!FAM.married(a) || !def) return;
   if (op === 'talk' || op === 'mem') { op === 'talk' ? FAM.talk(a, now()) : FAM.mem(a, String(m.k || ''), m.v | 0); town.dirty = true; return markMe(a); }
-  if (op === 'hug') { if (!FAM.once(a, 'hug', day)) return; joy(a, 10); famChanged(a); folkAdd(a, def, 1, `กอด${nm}`); return out(); }
+  if (op === 'hug') { if (!FAM.once(a, 'hug', day)) return; town.joy(a, 10); famChanged(a); folkAdd(a, def, 1, `กอด${nm}`); return out(); }
   if (op === 'help') {
     const k = String(m.k || ''); if (!FAM.HELP.includes(k) || F.help === day) return;
     let n = 0; if (k === 'garden') { for (const pl of Object.values(a.ycrops || {})) if (waterCrop(pl, now())) n++; if (!n) return toast(a, 'สวนไม่มีแปลงที่ต้องรดน้ำ', '🌱', false); }
@@ -126,9 +127,9 @@ function famOp(a, m) {
 function famWed(a) {   // 💒 the ceremony at the arch: the townsperson comes along
   const err = FAM.canWed(a), def = town.FOLK_DEF[a.fam?.id]; if (err || !def) return toast(a, err || 'ต้องขอแต่งงานก่อน', '💒', false);
   if (town.wed) return toast(a, 'ตอนนี้มีงานแต่งอีกคู่อยู่ ลองใหม่หลังจบนะ', '💒', false); if (!pay(a, FAM.P.wed)) return; const nm = folkNm(def);
-  FAM.wed(a, now()); if (!(a.outfits || []).includes('wedding')) a.outfits = [...(a.outfits || []), 'wedding']; a.outfit = 'wedding'; joy(a, 40); famChanged(a);
+  FAM.wed(a, now()); if (!(a.outfits || []).includes('wedding')) a.outfits = [...(a.outfits || []), 'wedding']; a.outfit = 'wedding'; town.joy(a, 40); famChanged(a);
   for (const o of online.values()) send(o, { t: 'fw', k: a.fam.ring === 'diamond' ? 'l' : 'm', n: `${a.name} 💞 ${nm}` });
-  paperAdd(`💍 ${a.name} กับ${nm} แต่งงานกันแล้ว`, [lk(a), 'npc:' + def.id]); feed(`💞 ${a.name} กับ${nm} แต่งงานกันแล้ว! ${D.RINGS[a.fam.ring]?.icon || '💍'}`); sendRoster(); return send(a, { t: 'fam', op: 'wed', fid: def.id });
+  paperAdd(`💍 ${a.name} กับ${nm} แต่งงานกันแล้ว`, [lk(a), 'npc:' + def.id]); feed(`💞 ${a.name} กับ${nm} แต่งงานกันแล้ว! ${D.RINGS[a.fam.ring]?.icon || '💍'}`); town.sendRoster(); return send(a, { t: 'fam', op: 'wed', fid: def.id });
 }
 setInterval(() => { for (const a of online.values()) if (a.ws && a.fam && !a.fam.told && FAM.basket(a, now())) { a.fam.told = 1; famChanged(a); toast(a, '👶 นกกระสามาส่งแล้ว! กลับบ้านไปรับลูกได้เลย', '👶'); } }, 60e3).unref?.();
 function folkGift(a, m) {
@@ -145,6 +146,7 @@ function folkGift(a, m) {
   send(a, { t: 'folksay', id: n.id, text: (bd ? '🎂 จำวันเกิดได้ด้วย! ' : '') + say, mood: love ? 'love' : like ? 'like' : 'ok' });
   folkAdd(a, def, pts, `ให้${it.icon}${it.name}กับ${def.name}${bd ? ' (วันเกิด x2)' : ''}`);
 }
+const FOLKREQ = require('./folkreq');   // 📋 today's favour of each townsperson (rules: server/folkreq.js)
 const folkReq = (a, def) => S3.gone(a, def.id) ? undefined : ({ ...FOLKREQ.make(def, dayKey() + def.id + lk(a), D.ITEMS), done: a.folk?.[def.id]?.req === dayKey() ? 1 : 0 });
 function folkDo(a, m) {
   const n0 = m.fid ? null : town.npcs.find(x => x.id === m.id), def = town.FOLK_DEF[m.fid || n0?.fid], n = def && folkNear(a, def, n0?.id);
@@ -152,11 +154,12 @@ function folkDo(a, m) {
   const r = folkReq(a, def), it = D.ITEMS[r.item];
   if (r.done) return toast(a, `วันนี้ช่วย${def.name}ไปแล้ว พรุ่งนี้มีเรื่องใหม่`, '📋', false);
   if ((a.inv[r.item] || 0) < r.n) return toast(a, `ยังมี ${it.icon}${it.name} ไม่ครบ (${a.inv[r.item] || 0}/${r.n})`, '📋', false);
-  addItem(a, r.item, -r.n); folkOf(a, def.id).req = dayKey(); credit(a, r.pay); quest(a, 'folk'); joy(a, 4); nxEv(a, 'favour');
+  addItem(a, r.item, -r.n); folkOf(a, def.id).req = dayKey(); credit(a, r.pay); quest(a, 'folk'); town.joy(a, 4); nxEv(a, 'favour');
   send(a, { t: 'folksay', id: n.id, text: `ได้ ${it.name} แล้ว! ขอบคุณมากเลยนะ นี่ค่าเหนื่อย ${money(r.pay)}`, mood: 'like' });
   folkAdd(a, def, 4, `ช่วย${def.name} สำเร็จ · ได้ ${money(r.pay)}`);
 }
 // 📖 townsfolk story arcs (server/stories.js): progress lives in a.folk[owner].s = { ch, st, day } (saved with the friendship)
+const SY = require('./stories'), REL = require('./relations');
 const storyOf = (a, o) => { const f = folkOf(a, o); return f.s || (f.s = { ch: 0, st: 0 }); };
 // 'do' steps count from the moment the step became current (base kept per chapter:step)
 function storyProg(a, s, st) {
@@ -206,12 +209,12 @@ function storyAdv(a, m) {
     if (!inHours(hourNow(), st.h)) return toast(a, `ต้องมาช่วง ${hhmm(st.h[0])}–${hhmm(st.h[1] % 24)} (เวลาในเกม) · อีก ~${Math.max(1, Math.round(D.minsTo(st.h[0])))} นาที`, '🕰️', false);
   }
   if (st.k === 'choice' && st.ok >= 0 && Math.floor(+m.c) !== st.ok) {   // ok -1: any answer moves the story on · hard: a wrong answer restarts the chapter
-    if (st.hard) { s.st = 0; a.sd = true; send(a, folksView(a)); }
+    if (st.hard) { s.st = 0; a.sd = true; send(a, town.folksView(a)); }
     send(a, { t: 'storysay', o, npc: st.npc, lines: [st.wrong || 'ลองคิดใหม่อีกทีนะ', ...(st.hard ? ['❌ ตอบผิด! ต้องเริ่มบทนี้ใหม่ตั้งแต่ต้น'] : [])] }); return;
   }
   s.st++; let end = null;
   if (s.st >= r.ch.steps.length) {
-    credit(a, r.ch.pay); s.ch++; s.st = 0; s.day = dayKey(); joy(a, 8);
+    credit(a, r.ch.pay); s.ch++; s.st = 0; s.day = dayKey(); town.joy(a, 8);
     end = { t: r.ch.t, pay: r.ch.pay, last: s.ch >= S.ch.length, next: S.ch[s.ch]?.need ?? null };
     folkAdd(a, town.FOLK_DEF[o], 3, `📖 จบบท "${r.ch.t}" · ได้ ${money(r.ch.pay)}`);
     if (end.last) {
@@ -222,7 +225,7 @@ function storyAdv(a, m) {
   }
   a.sd = true; town.dirty = true; markMe(a);
   send(a, { t: 'storysay', o, npc: st.npc || null, label: st.label || '', lines: st.lines || [], end, bg: st.bg });
-  send(a, folksView(a));
+  send(a, town.folksView(a));
 }
 
 return {

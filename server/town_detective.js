@@ -1,18 +1,18 @@
 'use strict';
 // 🔍 detective cases, Shadow letters, undertaker, the big co-op job: what runs in town. Rules = the files required here. Moved out of index.js (how it is joined: server/cmd.js `join`);
 // a value index.js replaces is read and written as `town.name`, so is what a part further down the list in index.js gives.
-const D = require('./data'), MIS = require('./missions'), MISFUN = require('./misfun'), SHD = require('./shadow'), SHL = require('./sherlock'),
-  UT = require('./undertaker');
+const D = require('./data'), MIS = require('./missions'), MISFUN = require('./misfun'), SHD = require('./shadow'), SHL = require('./sherlock');
 module.exports = town => {
 const {
   FX0, G_CAR_NAME, ST, addItem, addVirtue, addXp, areaId, boost, broadcast, cd, dayKey, dist, earn, feed, hourNow, isAdmin, jobPay, joy, lvl, markMe, money, now,
-  online, quest, reachFrom, send, sendRoster, spend, stat, toast,
+  online, quest, reachFrom, send, spend, stat, toast,
 } = town;
 
 // ---- 🕵️ detective: "who did it?" — a generated case in town. Suspects (townsfolk standing around town) differ in gender,
 // shirt, hair and trouser colours you can see on them; clue spots each reveal one trait of the culprit; the culprit lies
 // about where they were, and the CCTV clue shows that place was empty. Name the culprit on the case board.
 const DETR = require('./detective'), DET = DETR.DET;
+const UT = require('./undertaker');   // ⚱️ cemetery rules   // 🕵️ case rules
 function detView(a) {
   const c = a.case; if (!c) return null;
   return { title: c.title, icon: c.icon, t0: c.t0, until: c.until, scene: c.scene,
@@ -85,7 +85,7 @@ function utAct(a, m) {
     if (a.career !== 'monk') return toast(a, 'ร่วมพิธีส่งวิญญาณได้เฉพาะพระ', '🙏', false);
     const o = [...online.values()].find(x => x.id === m.id), q = o?.ut?.q, sp = q && o.ut.night?.s[q.si];
     if (!sp || q.stage !== 'ready' || !utNear(a, sp.x, sp.y, UT.COOP_R)) return toast(a, 'เดินเข้าไปใกล้จุดทำพิธีก่อน (ไม่เกิน 4 ช่อง)', '🙏', false);
-    q.monk = a.id; q.monkN = a.name; markMe(o); sendRoster();
+    q.monk = a.id; q.monkN = a.name; markMe(o); town.sendRoster();
     toast(o, `🙏 ${a.name} มาร่วมพิธีส่งวิญญาณ · รางวัล ×${UT.COOP}`, '🙏'); return toast(a, `🙏 ร่วมพิธีกับ${o.name}แล้ว · รอจุดโคมส่งวิญญาณ`, '🙏');
   }
   if (a.career !== 'undertaker') return toast(a, 'ต้องเป็นสัปเหร่อก่อน', '⚱️', false);
@@ -112,18 +112,18 @@ function utAct(a, m) {
     if (!q) { u.q = { ...UT.request(sp, [...u.night.f.filter(f => !f.got), ...u.night.s]), si: i, name: sp.name }; markMe(a); return send(a, { t: 'utsay', name: sp.name, say: u.q.ask }); }
     if (q.stage === 'go' && q.k === 'bring') {
       if (!(a.inv[q.item] > 0)) return send(a, { t: 'utsay', name: sp.name, say: `${q.ask} (ยังไม่มี${D.ITEMS[q.item].name}ในกระเป๋า)` });
-      addItem(a, q.item, -1); q.stage = 'ready'; markMe(a); sendRoster();
+      addItem(a, q.item, -1); q.stage = 'ready'; markMe(a); town.sendRoster();
     }
     if (q.stage === 'ready') { a.utRise = t; return send(a, { t: 'utrite', name: sp.name, rare: sp.rare, mem: UT.memOf(q), bye: q.bye, ms: UT.RISE_MS, n: UT.STARS, gs: i }); }
     return send(a, { t: 'utsay', name: sp.name, say: q.ask });
   }
   if (m.op === 'tell') {
     const st = q && q.k === 'tell' && q.stage === 'go' && ST[q.st]; if (!st || areaId(a) !== st.area || dist(a, st) > 4) return;
-    q.stage = 'ready'; markMe(a); sendRoster(); return toast(a, `${q.say} · กลับไปบอก${q.name}ที่ลานสุสาน`, '💌');
+    q.stage = 'ready'; markMe(a); town.sendRoster(); return toast(a, `${q.say} · กลับไปบอก${q.name}ที่ลานสุสาน`, '💌');
   }
   if (m.op === 'find') {   // the lost thing: close enough with the lantern on
     if (!q || q.k !== 'find' || q.stage !== 'go' || !utNear(a, q.x, q.y, UT.FIND_R + .7)) return;
-    q.stage = 'ready'; FX0(a, 'pick'); markMe(a); sendRoster(); return toast(a, `${q.icon} เจอ${q.thing}แล้ว · เอากลับไปให้${q.name}`, q.icon);
+    q.stage = 'ready'; FX0(a, 'pick'); markMe(a); town.sendRoster(); return toast(a, `${q.icon} เจอ${q.thing}แล้ว · เอากลับไปให้${q.name}`, q.icon);
   }
   if (m.op === 'rise') {
     const sp = q && q.stage === 'ready' && u.night.s[q.si]; if (!sp || !utNear(a, sp.x, sp.y, 3)) return;
@@ -131,7 +131,7 @@ function utAct(a, m) {
     const mk = q.monk && [...online.values()].find(x => x.id === q.monk), coop = !!(mk && mk.career === 'monk' && utNear(mk, sp.x, sp.y, UT.COOP_R));
     const R = UT.reward(lvl(a), sp.rare, coop, light), pay = Math.round(R.money * jobPay(a));
     sp.gone = 1; u.q = null; u.n++; UT.addPeace(u, R.peace); earn(a, pay); addXp(a, R.xp); if (R.drop) addItem(a, R.drop, 1);
-    stat(a, 'missions'); joy(a, 6); markMe(a); sendRoster();
+    stat(a, 'missions'); joy(a, 6); markMe(a); town.sendRoster();
     if (coop) { const M = UT.monkReward(UT.COOP); earn(mk, M.money); addVirtue(mk, M.virtue); markMe(mk); toast(mk, `🙏 ร่วมส่งวิญญาณ${sp.name}สำเร็จ · ปัจจัยบำรุงวัด ${money(M.money)} · ความดี +${M.virtue}`, '🙏'); }
     send(a, { t: 'utbye', name: sp.name, x: utC().x + sp.x, y: utC().y + sp.y, say: q.bye, rare: sp.rare });
     if (sp.rare) feed(`🏮 ${a.name} ส่งดวงวิญญาณหายาก${sp.name}ขึ้นฟ้าได้สำเร็จ`);

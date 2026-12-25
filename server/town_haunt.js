@@ -4,7 +4,7 @@
 const D = require('./data'), EER = require('./eerie'), TR = require('./tour');
 module.exports = town => {
 const {
-  ROOM, areaId, blocks, byPhone, cd, dayKey, earn, feed, hidden, inJail, joy, markMe, money, now, online, pay, pick, place, rint, send, teleport, toast, znId, znIn,
+  ROOM, areaId, blocks, byPhone, earn, feed, hidden, inJail, markMe, money, now, online, pick, place, rint, send, teleport, toast, znId, znIn,
 } = town;
 
 // ------------------------------------------------------------------ 🏚️ บ้านผีสิง: 1–3 players, 3 copies of the house (rules: server/haunt.js)
@@ -15,7 +15,7 @@ let hgQ = [], hgQT = 0, hgSolo = new Map(), hgScanT = 0, hgCallT = 0;
 const hgRun = a => a && a.hgI != null ? hgRuns[a.hgI] : null;
 const hgFrozen = a => !!hgRun(a)?.down[a.id];
 const hgPos = (a, inst) => { const r = D.areaAt(a.x, a.y); return r?.rk === 'haunt' && r.hi === inst ? { id: a.id, room: r.hk, x: a.x - r.x, y: a.y - r.y } : { id: a.id, room: -1, x: 0, y: 0 }; };
-const hgDayN = a => a.hgd?.d === dayKey() ? a.hgd.n : 0;
+const hgDayN = a => a.hgd?.d === town.dayKey() ? a.hgd.n : 0;
 const hgNear = a => areaId(a) === 'temple' && Math.hypot(a.x - D.HAUNT.entry.x, a.y - D.HAUNT.entry.y) < 4;
 const hgParties = new Map();   // code -> { code, lead, mem: [id...] }
 const hgPartyOf = id => { for (const p of hgParties.values()) if (p.mem.includes(id)) return p; return null; };
@@ -29,7 +29,7 @@ function hgPartyLeave(a) {
 }
 function hgPartyOp(a, m) {
   if (m.op === 'pcreate') {
-    if (!cd(a, 'hgp', 3000, true)) return;
+    if (!town.cd(a, 'hgp', 3000, true)) return;
     if (a.hgI != null || a.down || inJail(a)) return toast(a, 'ตอนนี้สร้างตี้ไม่ได้', '🏚️', false);
     hgPartyLeave(a);
     let code; do code = String(rint(1000, 9999)); while (hgParties.has(code));
@@ -39,7 +39,7 @@ function hgPartyOp(a, m) {
   }
   if (m.op === 'pjoin') {
     if (a.hgI != null || a.down || inJail(a)) return toast(a, 'ตอนนี้เข้าตี้ไม่ได้', '🏚️', false);
-    if (!cd(a, 'hgj', 2500, true)) return;   // no guessing 4-digit codes at speed
+    if (!town.cd(a, 'hgj', 2500, true)) return;   // no guessing 4-digit codes at speed
     const code = String(m.code || '').replace(/\D/g, '').slice(0, 4), p = hgParties.get(code), ld = p && online.get(p.lead);
     if (!p || (ld && blocks(ld, a))) return toast(a, 'ไม่พบห้องตี้รหัสนี้', '🏚️', false);
     if (p.mem.includes(a.id)) return send(a, hgLobby(a));
@@ -51,7 +51,7 @@ function hgPartyOp(a, m) {
   }
   if (m.op === 'pleave') { hgPartyLeave(a); toast(a, 'ออกจากตี้บ้านผีสิงแล้ว', '🏚️'); return send(a, hgLobby(a)); }
   if (m.op === 'pinvite') {
-    if (!cd(a, 'hgp', 3000, true)) return;
+    if (!town.cd(a, 'hgp', 3000, true)) return;
     const p = hgPartyOf(a.id); if (!p) return toast(a, 'สร้างตี้ก่อนแล้วค่อยชวนเพื่อน', '🏚️', false);
     if (p.mem.length >= 3) return toast(a, 'ตี้เต็มแล้ว (3/3)', '🏚️', false);
     const o = byPhone.get(String(m.phone || '')) || online.get(+m.id);
@@ -77,7 +77,7 @@ function hgStart(ids, t) {
   for (const id of ids) {
     const a = online.get(id); if (!a || a.hgI != null || a.down || inJail(a)) continue;   // (queued from anywhere: they are brought in)
     const fee = !solo && !a.guest && hgDayN(a) < HGC.perDay;   // 🕯️ once today's 3 paid rounds are done, team entry is free too (no prize either)
-    if (fee && !pay(a, HGC.fee)) continue;
+    if (fee && !town.pay(a, HGC.fee)) continue;
     if (fee) paid.add(a);
     go.push(a);
   }
@@ -117,10 +117,10 @@ function hgEnd(inst, res) {
 }
 function hgEscape(a, run) {
   const n = hgDayN(a), got = a.guest ? 0 : HG.reward(run, true, n);
-  a.hgd = { d: dayKey(), n: n + 1 }; a.hgw = (a.hgw || 0) + 1;
+  a.hgd = { d: town.dayKey(), n: n + 1 }; a.hgw = (a.hgw || 0) + 1;
   const sec = Math.round((now() - run.t0) / 1000), rec = !run.solo && (!a.hgBest || sec < a.hgBest); if (rec) a.hgBest = sec;   // ⏱️ personal best (team runs)
   if (got) { a.ledCtx = '🏚️ บ้านผีสิง'; earn(a, got, true); a.ledCtx = null; }
-  joy(a, 8); a.sd = true; town.dirty = true; markMe(a);
+  town.joy(a, 8); a.sd = true; town.dirty = true; markMe(a);
   hgOut(a, EER.hauntLake(Math.random())); send(a, { t: 'hgend', won: 1, got, perfect: run.caught ? 0 : 1, cap: n >= HGC.perDay ? 1 : 0, solo: run.solo ? 1 : 0, sec, rec: rec ? 1 : 0 });
   if (rec && sec < 240) feed(`⏱️ ${a.name} หนีออกจากบ้านผีสิงได้ใน ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')} นาที!`);
 }
@@ -128,7 +128,7 @@ function hgLobbyAct(a, m) {
   if (m.a === 'view') return send(a, hgLobby(a));
   if (m.a === 'unq') { hgQ = hgQ.filter(id => id !== a.id); hgSolo.delete(a.id); if (hgQ.length < 2) hgQT = 0; hgLobbyAll(); return send(a, hgLobby(a)); }   // ❌ cancel before the countdown ends
   if (town.wwIn(a) || znIn(a)) return toast(a, 'คุณกำลังเข้าร่วมกิจกรรมคืนนี้อยู่ เข้าบ้านผีสิงไม่ได้', '🏚️', false);
-  if (a.hgI != null || hgSolo.has(a.id) || !cd(a, 'hgq', 800, true)) return;
+  if (a.hgI != null || hgSolo.has(a.id) || !town.cd(a, 'hgq', 800, true)) return;
   if (m.a === 'solo') { hgQ = hgQ.filter(id => id !== a.id); hgSolo.set(a.id, now() + HG.WAIT.solo); return send(a, hgLobby(a)); }   // ⏳ a short countdown first (can cancel)
   if (m.a === 'queue') {
     if (!a.guest && hgDayN(a) < HGC.perDay && a.money < HGC.fee) return toast(a, `ต้องมีค่าธูปเทียน ${money(HGC.fee)}`, '💸', false);
@@ -145,13 +145,13 @@ function hgLobbyAct(a, m) {
 function hgOp(a, m) {
   if (/^p(create|join|leave|invite|start)$/.test(m.op || '')) return hgPartyOp(a, m);
   if (m.op === 'queue' || m.op === 'unq') return hgLobbyAct(a, { a: m.op });   // 👻 join (or leave) the queue from anywhere in town
-  const run = hgRun(a); if (!run || !cd(a, 'hgop', 300, true)) return;
+  const run = hgRun(a); if (!run || !town.cd(a, 'hgop', 300, true)) return;
   const ps = run.ids.map(id => online.get(id)).filter(Boolean).map(o => hgPos(o, a.hgI)), me = ps.find(p => p.id === a.id);
   if (m.op === 'quit') { HG.leave(run, a.id); hgOut(a); return toast(a, '🏃 หนีออกจากบ้านผีสิงแล้ว (ยอมแพ้)', '🏚️', false); }
   if (m.op === 'pick') { const it = HG.pick(run, me); if (!it) return; const [nm0, ic] = HG.ITEMS[it.k], nm = it.k[0] === 'k' ? `${nm0} (เปิด${HG.keyRoom(run, +it.k[1])})` : nm0; for (const id of run.ids) { const o = online.get(id); if (o) toast(o, `${o === a ? 'คุณ' : a.name} เจอ${nm}!`, ic); } a.hgLast = ''; return; }
   if (m.op === 'revive') { const id = HG.revive(run, me, ps, now()); if (id == null) return; const o = online.get(id); if (o) { toast(o, `🧶 ${a.name} ผูกข้อมือเรียกขวัญให้แล้ว ลุกได้!`, '🙏'); place(o, o.x, o.y, true); } return toast(a, `🧶 ผูกข้อมือเรียกขวัญให้ ${o?.name || 'เพื่อน'} แล้ว`, '🙏'); }
   if (m.op === 'qchat') {
-    if (!cd(a, 'hgqc', 1500, true)) return;
+    if (!town.cd(a, 'hgqc', 1500, true)) return;
     const QC = { ghost: '👻 ผีมา! ระวัง!', help: '🆘 ช่วยด้วย! โดนไล่/โดนแช่แข็ง!', key: '🔑 เจอกุญแจแล้ว!', item: '🕯️ เจอของทำพิธีแล้ว!', rite: '🙏 มาห้องศพทำพิธีกัน!', run: '🚪 หนีออกประตูเลย!' };
     const text = QC[String(m.k || '')]; if (!text) return;
     const rm = D.HAUNT.rooms[a.hgI]?.[me?.room]?.name || 'บ้านผีสิง';
@@ -161,7 +161,7 @@ function hgOp(a, m) {
 }
 function hgAct(a, s) {
   const run = hgRun(a); if (!run) { hgOut(a); return; }
-  if (run.down[a.id] || !cd(a, 'door', 600, true)) return;
+  if (run.down[a.id] || !town.cd(a, 'door', 600, true)) return;
   const p = hgPos(a, a.hgI);
   if (s.type === 'hexit') {
     if (run.ph !== 'escape') return toast(a, '🚪 ประตูปิดตาย… ต้องทำพิธีในห้องตั้งศพให้สำเร็จก่อน', '👻', false);

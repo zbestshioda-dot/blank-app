@@ -11,8 +11,10 @@ if (gone.length) { console.error(`FAIL saved fields removed from SAVE_KEYS (play
 if (added.length || !base.length) { fs.writeFileSync(F, JSON.stringify([...base, ...added]) + '\n'); console.log(`ok   added to tools/savekeys.json: ${added.join(', ')}`); }
 let diff = ''; try { diff = execSync('git diff -U0 origin/main -- server', { cwd: path.join(__dirname, '..'), encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch { }
 // a line that only moved to another file (the very same text goes out in this diff, as many times) is not new
-const left = {}; for (const l of diff.split('\n')) if (l[0] === '-' && !l.startsWith('---')) { const t = l.slice(1).trim(); left[t] = (left[t] || 0) + 1; }
-const moved = l => { const t = l.slice(1).trim(); return left[t] > 0 && left[t]-- > 0; };
+// (code that moves to a part of the town writes `town.name` where it had `name`)
+const flat = l => l.slice(1).trim().replace(/(?<![\w.$])town\.(?=\w)/g, '');
+const left = {}; for (const l of diff.split('\n')) if (l[0] === '-' && !l.startsWith('---')) { const t = flat(l); left[t] = (left[t] || 0) + 1; }
+const moved = l => { const t = flat(l); return left[t] > 0 && left[t]-- > 0; };
 const bad = diff.split('\n').filter(l => l[0] !== '+' || !moved(l)).filter(l => l[0] === '+' && !l.startsWith('+++') && !/save-ok/.test(l) && !/test\.js/.test(l)).filter(l =>
   keys.some(k => new RegExp(`\\b(a|p|x|acc|pl)\\.${k}\\s*=\\s*(\\{\\}|\\[\\]|0|null|undefined|'')\\s*[;,)]|delete (a|p|x|acc|pl)\\.${k}\\b`).test(l)));
 if (bad.length) { console.error('FAIL new code blanks a saved field (add `// save-ok` if it is meant):\n' + bad.join('\n')); process.exit(1); }

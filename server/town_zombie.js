@@ -4,8 +4,7 @@
 const D = require('./data'), GR = require('./gear');
 module.exports = town => {
 const {
-  ST, areaId, broadcast, evBusy, feed, hidden, joy, knockOut, markMe, money, moveCap, now, online, pick, pushAll, rideOff, rnd, send, sendRoster, stat, sysMail,
-  teleport, toast,
+  ST, areaId, broadcast, evBusy, feed, hidden, knockOut, markMe, money, moveCap, now, online, pick, rideOff, rnd, send, stat, sysMail, teleport, toast,
 } = town;
 
 // ------------------------------------------------------------------ ZOMBIE NIGHT: every 13th (Bangkok) at 20:00, the dead rise
@@ -145,7 +144,7 @@ function znGoal(z) {
 }
 function znEnd(t) {
   const alive = [...town.zn.alive].map(id => online.get(id)).filter(Boolean);
-  for (const a of alive) { sysMail(a, `📜 จดหมายผู้รอดชีวิต\n\nถึง ${a.name}\n\nคืนนี้เมืองของเราเผชิญกับฝูงซอมบี้ แต่คุณเอาตัวรอดมาได้จนฟ้าสาง! ความกล้าหาญและไหวพริบของคุณทำให้ทุกคนมีความหวัง\n\nทางเมืองขอมอบรางวัลผู้รอดชีวิตเป็นของขวัญ แล้วเจอกันใหม่คืนวันที่ 13 เดือนหน้า... ถ้ากล้า 🧟`, { ...ZN.prize }); stat(a, 'zsurvive'); joy(a, 10); }
+  for (const a of alive) { sysMail(a, `📜 จดหมายผู้รอดชีวิต\n\nถึง ${a.name}\n\nคืนนี้เมืองของเราเผชิญกับฝูงซอมบี้ แต่คุณเอาตัวรอดมาได้จนฟ้าสาง! ความกล้าหาญและไหวพริบของคุณทำให้ทุกคนมีความหวัง\n\nทางเมืองขอมอบรางวัลผู้รอดชีวิตเป็นของขวัญ แล้วเจอกันใหม่คืนวันที่ 13 เดือนหน้า... ถ้ากล้า 🧟`, { ...ZN.prize }); stat(a, 'zsurvive'); town.joy(a, 10); }
   for (const z of zombies()) town.npcs.splice(town.npcs.indexOf(z), 1);
   town.npcRosterDirty = true;
   feed(alive.length ? `🌅 ฟ้าสางแล้ว ซอมบี้หายไปหมด · ผู้รอดชีวิต ${alive.length} คน: ${alive.slice(0, 8).map(a => a.name).join(', ')}${alive.length > 8 ? ' ...' : ''}` : '🌅 ฟ้าสางแล้ว ซอมบี้หายไปหมด · คืนนี้ไม่มีใครรอดเลย!');
@@ -159,7 +158,7 @@ function znTick() {
   if (!NIGHTS_OFF && !town.zn && town.znDone !== sl.key) {
     const w = sl.at - t, k = sl.key + (w <= 5 * 60e3 ? 'b' : 'a');
     if (w > 0 && w <= 30 * 60e3 && znAnnounced !== k) {
-      if (!znAnnounced.startsWith(sl.key)) pushAll('🧟 ซอมบี้กำลังจะบุกเมือง!', `${hm} น. เข้าเกมมาเอาตัวรอด รอดจนจบรับ ${money(ZN.prize.money)} + 💎${ZN.prize.gems}`, 'zn');
+      if (!znAnnounced.startsWith(sl.key)) town.pushAll('🧟 ซอมบี้กำลังจะบุกเมือง!', `${hm} น. เข้าเกมมาเอาตัวรอด รอดจนจบรับ ${money(ZN.prize.money)} + 💎${ZN.prize.gems}`, 'zn');
       znAnnounced = k;
       feed(`🌕 คืนปล่อยผี! ซอมบี้จะบุกเมืองเวลา ${hm} น. เตรียมตัวให้พร้อม`);
       for (const o of online.values()) if (now() - (o.created || 0) > 10 * 60e3) toast(o, `🌕 ${hm} น. ซอมบี้จะบุกเมือง! อยู่นอกอาคารแล้วเอาตัวรอดให้ได้ รับรางวัลผู้รอดชีวิต`, '🧟');
@@ -200,7 +199,7 @@ setInterval(() => { try { if (online.size || town.zn) znTick(); } catch (e) { co
 // where they rose and only chase a player inside their range; get far enough away and they give up.
 const TX = require('./toxic');
 function txEnter(a) {
-  if (a.ride) { a.ride = ''; a.mvb = moveCap(a); markMe(a); sendRoster(); }   // ⛏️ no vehicles in the mine
+  if (a.ride) { a.ride = ''; a.mvb = moveCap(a); markMe(a); town.sendRoster(); }   // ⛏️ no vehicles in the mine
   const g = D.GATES.toxic_in; a.tox = { nodes: TX.roll(town.walkableIn('toxic').filter(([x, y]) => !require('./toxicplan').onTrail(x, y)), [[g.x, g.y]]) }; send(a, { t: 'tox', n: a.tox.nodes });
   toast(a, GR.level(a, 'ppe') ? '☠️ ป่าพิษ: ใส่ชุด PPE แล้ว ปลอดภัยจากอากาศพิษ · ระวังซอมบี้!' : '☠️ ไม่มีชุด PPE! อากาศพิษกินสุขภาพทุกวินาที รีบออกหรือไปซื้อที่ 🔨 โรงช่างคราฟ', '☠️', !!GR.level(a, 'ppe'));
 }

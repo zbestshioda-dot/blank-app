@@ -1,11 +1,11 @@
 'use strict';
 // 🔨 rival riders and the auction hall: what runs in town. Rules = the files required here. Moved out of index.js (how it is joined: server/cmd.js `join`);
 // a value index.js replaces is read and written as `town.name`, so is what a part further down the list in index.js gives.
-const D = require('./data'), WAUC = require('./wauc');
+const D = require('./data');
 module.exports = town => {
 const {
-  addItem, addXp, allJobs, areaId, boost, byName, dayKey, earn, feed, jobPay, joy, lvl, markMe, market, money, need, now, online, pick, quest, rint, rnd, send, spend,
-  stat, tier, toast,
+  addItem, addXp, allJobs, areaId, boost, dayKey, earn, feed, jobPay, joy, lvl, markMe, market, money, need, now, online, pick, quest, rint, rnd, send, spend, stat,
+  tier, toast,
 } = town;
 
 // ---- riders: "steal the customer" - an orange rival rider shows up in town; walk into them and it is a turn-based battle
@@ -52,10 +52,11 @@ function rbAct(a, m) {
 // ---- the auction house (merchants): a lot comes up, you and three rival bidders each hand in one sealed bid (a guess of
 // what it is worth); the highest bid wins and pays it. The house buys the lot back from the winner at its true value,
 // so bidding under the true value is profit and bidding over it is a loss. An appraiser gives a rough range.
+const WAUC = require('./wauc');
 // 👥 the shared lot (user-set 17 Dec): a lot opened in the auction hall is shared by every merchant who opens a lot while
 // it still has time; each keeps an own copy (same items, bots, true value) and the hall keeps everyone's sealed bids.
 const hallOf = c => c && town.aucHall && c.hall === town.aucHall.id ? town.aucHall : null;
-const hallMark = h => { for (const n of h.ppl) { const o = byName(n); if (o?.ws) markMe(o); } };
+const hallMark = h => { for (const n of h.ppl) { const o = town.byName(n); if (o?.ws) markMe(o); } };
 function aucStart(a, m = {}) {
   if (!need(a, 'merchant')) return;
   if (a.auc && a.auc.stage === 'bid') return;

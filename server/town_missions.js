@@ -1,7 +1,7 @@
 'use strict';
 // 📋 job missions, photographer, lost dogs, the thief: what runs in town. Rules = the files required here. Moved out of index.js (how it is joined: server/cmd.js `join`);
 // a value index.js replaces is read and written as `town.name`, so is what a part further down the list in index.js gives.
-const D = require('./data'), ECO = require('./ecostat'), GR = require('./gear'), JX = require('./jobxp'), MIS = require('./missions'), MISBOOST = require('./misboost'),
+const D = require('./data'), ECO = require('./ecostat'), GR = require('./gear'), JX = require('./jobxp'), MISBOOST = require('./misboost'),
   MISOFF = require('./misoffer'), PHOTO = require('./photo'), POSNET = require('./posnet'), RANK = require('./rank'), WPAY = require('./workpay');
 module.exports = town => {
 const {
@@ -12,7 +12,7 @@ const {
 // ---- job missions (server/missions.js): a short story per career played out in town, step by step
 const ICUG = require('./icugame');   // 🏥 ICU CPR / surgery game
 const MP = require('./misplay');   // 🎭 moods, warm and cold, company on the way, cargo
-const MISFUN = require('./misfun'), MISARC = require('./misstory');
+const MIS = require('./missions'), MISFUN = require('./misfun'), MISARC = require('./misstory');
 const posSt = POSNET.make();
 // reachable town tiles from (x, y): [x, y, steps] with min..max steps of walking and at least minE straight-line distance
 function reachFrom(x0, y0, min, max, minE = 0) {

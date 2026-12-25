@@ -6,10 +6,11 @@ const ALERT = require('./alert'), D = require('./data'), FEST = require('./fest'
   Q = require('./quests'), RF = require('./refund'), SF = require('./safety');
 module.exports = town => {
 const {
-  ADM_CHAT, DSC, FC, INF_MONEY, accounts, adminStats, altsOf, broadcast, bugFixed, clamp, cleanText, comfort, cuEnd, cuStart, cure, detach, distName, distOf,
-  distView, docFlag, eCap, enSum, errGroups, ev, fbase, fcEnd, fcStart, feed, gangOf, gangs, gdirty, godInf, godTop, hCap, hqDrop, isAdmin, ledAdd, ledSweep, lvl,
-  markMe, mayorMod, mayorPerk, money, moveCap, now, npcs, nyShow, online, ordersChanged, payAdminView, payCredit, payRevoke, payVerify, playerById, possSt, revive,
-  send, sendRoster, susSum, sysMail, teleport, toast, worldView, wwEnd, wwStart, znSendAll, znStart, zombies,
+  ADM_CHAT, DSC, FC, INF_MONEY, SAVE_KEYS, VERSION, accounts, adminStats, altsOf, broadcast, bugFixed, byPhone, cancelOrder, clamp, cleanText, comfort, cuEnd,
+  cuStart, cure, detach, distName, distOf, distView, docFlag, eCap, enSum, endCall, errGroups, ev, fbase, fcEnd, fcStart, feed, gangOf, gangs, gdirty, godInf, godTop,
+  hCap, houses, hqDrop, hydrate, isAdmin, ledAdd, ledSweep, lvl, markMe, mayorMod, mayorPerk, money, moveCap, now, npcs, nyShow, online, orders, ordersChanged, place,
+  playerById, possSt, revive, send, sendRoster, stallClose, standUp, susSum, sysMail, teleport, tenants, toast, tradeClose, worldView, wwEnd, wwStart, znSendAll,
+  znStart, zombies,
 } = town;
 
 // ------------------------------------------------------------------ god mode (admins only)
@@ -49,18 +50,18 @@ function godAct(a, m) {
     if (x.ws) ledSweep(x);
     return send(a, { t: 'ledger', who: `${x.name} (${x.login})`, money: x.money, list: (x.ledger || []).slice(-150) });
   }
-  if (m.op === 'payorders') return send(a, payAdminView());
+  if (m.op === 'payorders') return send(a, town.payAdminView());
   if (m.op === 'payok') {                   // credit an order by hand, after checking the money arrived in the bank app
     const o = town.payOrders[String(m.ref || '')]; if (!o) return toast(a, 'ไม่พบรายการนี้', '💎', false);
     if (o.st === 'paid') return toast(a, 'รายการนี้เติมเพชรไปแล้ว', '💎', false);
-    payCredit(o, 'admin:' + a.login); send(a, payAdminView()); return toast(a, `ส่งของรายการ ${o.ref} ให้ ${o.l} แล้ว`, '💎');
+    town.payCredit(o, 'admin:' + a.login); send(a, town.payAdminView()); return toast(a, `ส่งของรายการ ${o.ref} ให้ ${o.l} แล้ว`, '💎');
   }
   if (m.op === 'payvoid') {                 // take back a test-mode / refunded order
     const o = town.payOrders[String(m.ref || '')]; if (!o) return toast(a, 'ไม่พบรายการนี้', '💎', false);
     if (o.st === 'void') return toast(a, 'รายการนี้ถูกยกเลิกไปแล้ว', '💎', false);
-    const r = payRevoke(o, 'admin:' + a.login); send(a, payAdminView()); return toast(a, r, '↩️');
+    const r = town.payRevoke(o, 'admin:' + a.login); send(a, town.payAdminView()); return toast(a, r, '↩️');
   }
-  if (m.op === 'paycheck') { payVerify(String(m.ref || ''), 'admin').then(() => send(a, payAdminView())); return toast(a, 'กำลังตรวจสลิปอีกครั้ง…', '🔄'); }
+  if (m.op === 'paycheck') { town.payVerify(String(m.ref || ''), 'admin').then(() => send(a, town.payAdminView())); return toast(a, 'กำลังตรวจสลิปอีกครั้ง…', '🔄'); }
   if (m.op === 'givemoney') {               // 💰 give (or take back) cash to one player (refunds for bugs), logged in their ledger + a mail
     const x = accounts.get(String(m.login || '').toLowerCase()), n = Math.round(+m.n || 0), why = String(m.why || '').slice(0, 80).trim();
     if (!x) return toast(a, 'ไม่พบไอดีนี้', '🔎', false);
@@ -232,7 +233,38 @@ function godAct(a, m) {
   markMe(a); sendRoster();
 }
 
+// ------------------------------------------------------------------ start over: wipe the character's progress (keeps ID, PIN, name, phone number, looks)
+function resetChar(a, m) {
+  if ((a.loan || 0) > 0) return toast(a, 'ต้องชำระหนี้ธนาคารให้หมดก่อนรีเซ็ตตัวละคร', '🏦', false);
+  if (a._pinBusy) return; a._pinBusy = true;
+  PIN.checkPin(m.pin, a).then(ok => { a._pinBusy = false; if (!ok) return toast(a, 'PIN ไม่ถูกต้อง ยังไม่ได้รีเซ็ต', '🔒', false); if (a.ws) resetCharNow(a, m); })
+    .catch(() => { a._pinBusy = false; });
+}
+function resetCharNow(a, m) {
+  stallClose(a, true);
+  if (a.trade) tradeClose(a.trade, `${a.name} รีเซ็ตตัวละคร`);
+  if (a.call) endCall(a, 'วางสาย');
+  standUp(a);
+  for (const o of [...orders.values()]) { if (o.cust === a) cancelOrder(o, 'ลูกค้ารีเซ็ตตัวละคร'); else if (o.rider === a) { o.state = 'open'; o.rider = null; o.riderName = ''; } }
+  if (a.house >= 0 && houses[a.house] === a) houses[a.house] = null;
+  a.hown = null;
+  if (a.rent && tenants[a.rent.idx] === a) tenants[a.rent.idx] = null;
+  const keep = { v: VERSION, login: a.login, name: a.name, salt: a.salt, hash: a.hash, phone: a.phone, gender: a.gender, avatar: a.avatar, contacts: a.contacts, god: a.god, pic: a.pic, avp: a.avp, spic: a.spic, mail: a.mail,
+    gsub: a.gsub, gmail: a.gmail, quick: a.quick, stok: a.stok, devs: a.devs, paidN: a.paidN, paidThb: a.paidThb, paidG: a.paidG, stBuy: a.stBuy, rnCard: a.rnCard || 0, pwa: a.pwa, refBy: a.refBy, santa: a.santa, yg: a.yg, card: a.card, vipT: a.vipT, tpassP: a.tpassP, tpassN: a.tpassN, loan: a.loan, yfreeEver: a.yfreeEver, apology1204: a.apology1204, auras: a.auras, aura: a.aura, stallThemes: a.stallThemes, stallTheme: a.stallTheme, gc: a.gc, wgs: a.wgs, wgo: a.wgo,
+    look: { hair: 'brown', shirt: a.look?.shirt && D.SHIRTS.includes(a.look.shirt) ? a.look.shirt : 'white', pants: 'gray' } };
+  keep.wardrobe = { hair: ['brown'], shirt: [keep.look.shirt], pants: ['gray'] };
+  byPhone.delete(a.phone);
+  const fresh = hydrate(keep);
+  for (const k of SAVE_KEYS) a[k] = fresh[k];
+  byPhone.set(a.phone, a);
+  a.cd = {}; a.office = null; a.doc = null;
+  Q.ensure(a);
+  place(a, D.SPAWN.x, D.SPAWN.y, true); markMe(a); sendRoster(); town.wdAt = 0; town.dirty = true; a.sd = true;
+  send(a, { t: 'reset' });
+  toast(a, 'รีเซ็ตตัวละครแล้ว เริ่มต้นชีวิตใหม่ในเมือง! 🌱', '🌱');
+}
+
 return {
-  godAct, possSend,
+  godAct, possSend, resetChar,
 };
 };

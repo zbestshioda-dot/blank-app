@@ -4,8 +4,7 @@
 const D = require('./data'), GN = require('./ghostnight');
 module.exports = town => {
 const {
-  NIGHTS_OFF, areaId, dayKey, evBusy, feed, hidden, joy, markMe, money, moveCap, now, online, pick, pushAll, rideOff, rnd, send, sendRoster, specCount, stat, sysMail,
-  teleport, toast, znLead,
+  NIGHTS_OFF, areaId, evBusy, feed, hidden, markMe, money, moveCap, now, online, pick, rideOff, rnd, send, specCount, stat, sysMail, teleport, toast, znLead,
 } = town;
 
 // ------------------------------------------------------------------ 🐺 WEREWOLF NIGHT: on the full-moon night (Bangkok) at 21:00
@@ -58,7 +57,7 @@ function wwPickWolf(t, not) {   // a random human becomes the cursed host
   const w = pick(c); town.ww.alive.delete(w.id); town.ww.wolves.add(w.id); town.ww.wolf = w.id; town.ww.since = t; town.ww.lastSeen = t; town.ww.wx = w.x; town.ww.wy = w.y;
   if (!town.ww.host) town.ww.host = w.id;
   if (!town.ww.kills.has(w.id)) town.ww.kills.set(w.id, 0);
-  if (w.run) { w.run = false; } w.ride = ''; w.mvb = moveCap(w); markMe(w); sendRoster();   // 🐺 wolves go on foot
+  if (w.run) { w.run = false; } w.ride = ''; w.mvb = moveCap(w); markMe(w); town.sendRoster();   // 🐺 wolves go on foot
   send(w, { t: 'wwturn', boss: 1 });
   for (const o of online.values()) if (o !== w && wwIn(o)) toast(o, `🐺 ${w.name} กลายเป็นหมาป่าแล้ว! วิ่งหนีเร็ว!`, '🐺', false);
   wwSendAll(); return true;
@@ -68,13 +67,13 @@ function wwRelease(t, why) {   // the host is human again (back among the surviv
   if (old) { town.ww.wolves.delete(id); town.ww.sk.delete(id); town.ww.alive.add(id); markMe(old); toast(old, why === 'afk' ? '😮‍💨 คุณยืนนิ่งเกิน 3 วินาที คำสาปหมาป่าหลุดไปหาคนอื่นแล้ว! ตอนนี้คุณเป็นคนธรรมดา วิ่งหนีด้วย!' : '🐺 คำสาปหมาป่าหลุดไปหาคนอื่นแล้ว', '🌕', false); }
   else town.ww.wolves.delete(id);
   if (!wwPickWolf(t, id) && old && online.has(id)) { town.ww.alive.delete(id); town.ww.wolves.add(id); town.ww.wolf = id; town.ww.since = t; town.ww.lastSeen = t; markMe(old); }
-  sendRoster(); wwSendAll();
+  town.sendRoster(); wwSendAll();
 }
 // a bite: the human turns into a minion wolf (the kill counts for whoever bit, or the wolf who summoned the AI minion)
 function wwEat(byId, o) {
   const by = online.get(byId);
   town.ww.alive.delete(o.id); town.ww.wolves.add(o.id); town.ww.kills.set(byId, (town.ww.kills.get(byId) || 0) + 1); if (!town.ww.kills.has(o.id)) town.ww.kills.set(o.id, 0);
-  if (o.run) o.run = false; o.ride = ''; o.mvb = moveCap(o); markMe(o); sendRoster();
+  if (o.run) o.run = false; o.ride = ''; o.mvb = moveCap(o); markMe(o); town.sendRoster();
   send(o, { t: 'wwdie', by: by?.name || 'หมาป่า' }); if (by) send(by, { t: 'mfx', kind: 'catch' });
   feed(`🐺 ${by?.name || 'หมาป่า'} กัด ${o.name} กลายเป็นหมาป่าลูกน้อง! เหลือมนุษย์ ${town.ww.alive.size} คน`);
   wwSendAll();
@@ -108,13 +107,13 @@ function wwMinionGoal(z) {
 }
 function wwClearMinions() { const ms = wwMinions(); if (!ms.length) return; for (const z of ms) town.npcs.splice(town.npcs.indexOf(z), 1); town.npcRosterDirty = true; }
 function wwEnd() {
-  const was = town.ww; town.ww = null; wwClearMinions(); sendRoster();
+  const was = town.ww; town.ww = null; wwClearMinions(); town.sendRoster();
   for (const id of was.wolves) { const o = online.get(id); if (o) markMe(o); }
   const alive = [...was.alive].map(id => online.get(id)).filter(Boolean), wolves = [...was.kills.entries()].map(([id, k]) => [online.get(id), k]).filter(([o]) => o);
   if (!was.n) { for (const o of online.values()) send(o, { t: 'ww', ph: 'off' }); return; }
   let txt;
   if (alive.length) {
-    for (const a of alive) { sysMail(a, `🌅 คุณรอดจากคืนจันทร์เต็มดวง!\n\nหมาป่าตามล่าทั้งคืน แต่คุณวิ่งหนีจนฟ้าสาง ทางเมืองมอบรางวัลผู้รอดชีวิตให้เต็มจำนวน`, { ...WW.prize }); joy(a, 8); stat(a, 'wwsurvive'); }
+    for (const a of alive) { sysMail(a, `🌅 คุณรอดจากคืนจันทร์เต็มดวง!\n\nหมาป่าตามล่าทั้งคืน แต่คุณวิ่งหนีจนฟ้าสาง ทางเมืองมอบรางวัลผู้รอดชีวิตให้เต็มจำนวน`, { ...WW.prize }); town.joy(a, 8); stat(a, 'wwsurvive'); }
     for (const [o, k] of wolves) if (k) sysMail(o, `🐺 คืนนี้คุณเป็นหมาป่าและกัดได้ ${k} คน แต่ยังมีมนุษย์รอดถึงเช้า\n\nได้ค่าล่า ${money(k * WW.perKill)}`, { money: k * WW.perKill });
     txt = `🌅 ฟ้าสาง หมาป่าแพ้! มนุษย์รอด ${alive.length} คน: ${alive.slice(0, 8).map(a => a.name).join(', ')}`;
   } else {
@@ -122,7 +121,7 @@ function wwEnd() {
     if (host) share.set(host, Math.round(pot * .5));
     const rest = host ? pot * .5 : pot;
     for (const [o, k] of wolves) share.set(o, (share.get(o) || 0) + Math.round(tk ? rest * k / tk : o === host ? rest : 0));
-    for (const [o, v] of share) if (v > 0) { sysMail(o, `🐺 หมาป่าชนะ! ไม่มีมนุษย์รอดถึงเช้า\n\n${o === host ? 'คุณคือโฮสหมาป่าตัวแรก ได้การ์ดบริษัทมากที่สุด' : 'คุณช่วยล่าด้วย ได้การ์ดบริษัทตามจำนวนที่กัด'}: ${money(v)}`, { money: v }); joy(o, 8); }
+    for (const [o, v] of share) if (v > 0) { sysMail(o, `🐺 หมาป่าชนะ! ไม่มีมนุษย์รอดถึงเช้า\n\n${o === host ? 'คุณคือโฮสหมาป่าตัวแรก ได้การ์ดบริษัทมากที่สุด' : 'คุณช่วยล่าด้วย ได้การ์ดบริษัทตามจำนวนที่กัด'}: ${money(v)}`, { money: v }); town.joy(o, 8); }
     txt = `🐺 หมาป่าชนะ! กัดคนทั้งเมืองกลายเป็นหมาป่า · โฮส ${host?.name || '-'} ได้การ์ดบริษัทมากสุด`;
   }
   feed(txt);
@@ -130,9 +129,9 @@ function wwEnd() {
 }
 function wwTick() {
   const t = now(), wl = GN.wolf(t), hm = GN.hhmm(wl.at);   // 🐺 once in every 6 hours, 2-4 h after the zombie night (server/ghostnight.js)
-  if (!NIGHTS_OFF && !town.ww && !town.zn && town.wwDone !== wl.key && dayKey() !== D.LK.day) {   // (no werewolf night on Loy Krathong night)
+  if (!NIGHTS_OFF && !town.ww && !town.zn && town.wwDone !== wl.key && town.dayKey() !== D.LK.day) {   // (no werewolf night on Loy Krathong night)
     const w = wl.at - t;
-    if (w > 0 && w <= 30 * 60e3 && wwAnnounced !== wl.key) { wwAnnounced = wl.key; pushAll('🐺 คืนหมาป่ากำลังมา!', `${hm} น. จะมีคนกลายเป็นหมาป่า เข้าเกมมาวิ่งหนีให้รอด`, 'ww'); feed(`🌕 คืนหมาป่า! ${hm} น. จะมีคนกลายเป็นหมาป่า เตรียมตัวให้พร้อม`); for (const o of online.values()) toast(o, `🐺 ${hm} น. คืนหมาป่า! อยู่นอกอาคารแล้ววิ่งหนีให้รอด`, '🐺'); }
+    if (w > 0 && w <= 30 * 60e3 && wwAnnounced !== wl.key) { wwAnnounced = wl.key; town.pushAll('🐺 คืนหมาป่ากำลังมา!', `${hm} น. จะมีคนกลายเป็นหมาป่า เข้าเกมมาวิ่งหนีให้รอด`, 'ww'); feed(`🌕 คืนหมาป่า! ${hm} น. จะมีคนกลายเป็นหมาป่า เตรียมตัวให้พร้อม`); for (const o of online.values()) toast(o, `🐺 ${hm} น. คืนหมาป่า! อยู่นอกอาคารแล้ววิ่งหนีให้รอด`, '🐺'); }
     if (w <= 0 && w > -30 * 60e3 && !evBusy('ww')) wwStart(t);
   }
   if (!town.ww) return;

@@ -4,7 +4,7 @@
 const D = require('./data');
 module.exports = town => {
 const {
-  areaId, dayKey, evBusy, feed, hidden, money, now, online, pick, send, sysMail, toast, wwBringOut,
+  areaId, evBusy, feed, hidden, money, now, online, pick, send, sysMail, toast, wwBringOut,
 } = town;
 
 // 🕵️ ใครคือคนร้าย: rules in server/culprit.js; here only timers, sends, toasts, mail
@@ -71,7 +71,7 @@ function cuVoteEnd(t) {
 function cuEnd(w) {
   const was = town.cu; town.cu = null; let fin = null;
   if (w) {
-    const day = dayKey(), names = [...was.allCrooks].map(id => online.get(id)?.name || '?').join(', ');
+    const day = town.dayKey(), names = [...was.allCrooks].map(id => online.get(id)?.name || '?').join(', ');
     for (const id of was.all) {
       const o = online.get(id); if (!o) continue;   // left mid-game: no prize
       const crook = was.allCrooks.has(id), won = (w === 'crook') === crook, v = CUL.prize(crook, won, was.did.has(id), was.hits.get(id) || 0, o.cul?.day === day);
@@ -86,7 +86,7 @@ function cuEnd(w) {
 function cuTick() {
   const t = now();
   if (!town.cu) {
-    const th = new Date(t + 7 * 3600e3), key = dayKey();
+    const th = new Date(t + 7 * 3600e3), key = town.dayKey();
     if (CUR.days.includes(th.getUTCDay()) && th.getUTCHours() === CUR.hour && th.getUTCMinutes() < 5 && cuKey !== key && !evBusy('cu')) { cuKey = key; cuStart(false); }
     return;
   }

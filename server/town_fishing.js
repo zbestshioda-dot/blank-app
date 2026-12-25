@@ -4,7 +4,7 @@
 const D = require('./data'), GR = require('./gear'), NBM = require('./newbie');
 module.exports = town => {
 const {
-  accounts, areaId, dist, ev, feed, fishLv, hourNow, lk, markMe, money, now, online, petBuff, projBuilt, pushAll, rodOf, send, sendRoster, stat, sysMail, toast,
+  accounts, areaId, dist, ev, feed, fishLv, hourNow, lk, markMe, money, now, online, petBuff, pick, projBuilt, pushAll, rint, rnd, rodOf, send, stat, sysMail, toast,
 } = town;
 
 // ------------------------------------------------------------------ fishing
@@ -27,6 +27,34 @@ function rareSense(a, c) {
   const id = RAR.sense(rareCtx(a, c), { mine: a.rf?.m, key: seaKey() }), k = id + '|' + D.dayAt(now()); if (!id || a._rfK === k) return; a._rfK = k;
   const first = RAR.found(a, id), big = D.ITEMS[id].rar === 6; if (first) a.sd = true;
   toast(a, big ? (first ? 'เงาใหญ่เท่าเรือลอดใต้ทุ่นไป! จดที่กับเวลาลงสมุดปลาให้แล้ว' : 'เงาใหญ่เท่าเรือลอดใต้ทุ่นไป! มันมาแล้ว') : first ? 'น้ำตรงนี้หมุนแปลกๆ มีตัวอะไรวนอยู่ จดที่กับเวลาลงสมุดปลาให้แล้ว' : 'น้ำตรงนี้หมุนแปลกๆ มันมาแล้ว รีบตก', big ? '🔱' : '🌀');
+}
+
+// ------------------------------------------------------------------ station actions
+// 📋 fish orders at the fishing club: a few open contracts for the whole town (first to deliver wins) paying about 4-5x the club's
+// buying price, so anglers buy from each other on the market to fill them
+const FO = { n: 4, life: 4 * 3600e3 };
+let foSeq = 1;
+const FO_POOL = [...new Set(Object.values(D.FISH).flat().map(x => x[0]))].filter(id => id && D.ITEMS[id]?.kind === 'fish' && (D.ITEMS[id].rar || 1) <= 3);
+function foMake(t) {
+  const id = pick(FO_POOL), it = D.ITEMS[id], r = it.rar || 1, qty = r === 1 ? rint(5, 10) : r === 2 ? rint(2, 4) : rint(1, 2);
+  return { id: foSeq++, item: id, qty, pay: Math.max(50, Math.round(it.base * qty * rnd(1.8, 2.3) / 10) * 10), gems: r >= 3 ? 2 : 0, until: t + Math.round(FO.life * rnd(.6, 1.2)) };
+}
+function foTick() { const t = now(); town.fishOrders = town.fishOrders.filter(o => o.until > t); while (town.fishOrders.length < FO.n) town.fishOrders.push(foMake(t)); }
+foTick(); setInterval(() => { try { foTick(); } catch (e) { console.error('foTick', e); } }, 60e3).unref?.();
+// 📖 fish book goals: claim gems once each
+function fishColDone(a, g) {   // (the 54 of 23 Dec have goals of their own: g.set. The old goals never got harder)
+  const dex = a.fishdex || {}, all = Object.keys(D.ITEMS).filter(k => D.ITEMS[k].kind === 'fish' && D.ITEMS[k].rar);
+  if (g.n) return all.filter(k => dex[k]).length >= g.n;
+  const set = all.filter(k => g.set ? D.ITEMS[k].set === g.set : g.temple ? D.ITEMS[k].temple : D.ITEMS[k].rar === g.rar && !D.ITEMS[k].set);
+  return set.length > 0 && set.every(k => dex[k]);
+}
+function fishCol(a, m) {
+  const g = D.FISH_COL.find(x => x.id === m.id); if (!g) return;
+  a.fcol = a.fcol || []; if (a.fcol.includes(g.id)) return toast(a, 'รับรางวัลนี้ไปแล้ว', '📖', false);
+  if (!fishColDone(a, g)) return toast(a, `ยังไม่ครบ: ${g.name}`, '📖', false);
+  a.fcol.push(g.id); a.gems = (a.gems || 0) + g.gems; a.sd = true; town.dirty = true; markMe(a);
+  if (g.gems >= 40) feed(`📖 ${a.name} สะสม${g.name}! รับ 💎${g.gems}`);
+  return toast(a, `📖 ${g.name} · ได้ 💎${g.gems}!`, '💎');
 }
 
 // ⚖️ fish weights (kg): by rarity, small kinds lighter and big ones heavier; most catches are on the light side, a few are monsters
@@ -72,7 +100,7 @@ function fcEnd() {
     const prize = FC.prizes[i] || FC.join, it = D.ITEMS[e.id];
     sysMail(o, i < 3 ? `🏆 ยินดีด้วย! คุณได้อันดับ ${i + 1} การแข่งตกปลา ด้วย ${it?.icon || '🐟'}${it?.name || ''} หนัก ${kgTxt(e.kg)} รับรางวัล ${money(prize)}`
       : `🎣 ขอบคุณที่ร่วมแข่งตกปลา! ปลาตัวหนักสุดของคุณ ${it?.icon || '🐟'}${it?.name || ''} ${kgTxt(e.kg)} (อันดับ ${i + 1}) รับรางวัลร่วมสนุก ${money(prize)}`, { money: prize, ...(i < 3 ? { items: { gshard: 3 - i } } : {}) });   // top 3 also get 💎 shards for crafting
-    if (i === 0) { stat(o, 'fcwin'); o.fcKing = now() + 24 * 3600e3; o.sd = true; town.dirty = true; if (o.ws) markMe(o); sendRoster(); }
+    if (i === 0) { stat(o, 'fcwin'); o.fcKing = now() + 24 * 3600e3; o.sd = true; town.dirty = true; if (o.ws) markMe(o); town.sendRoster(); }
   });
   const w = top[0], it = D.ITEMS[w.id];
   feed(`🏆 ผู้ชนะแข่งตกปลาวันนี้: ${w.n} กับ ${it?.icon || '🐟'}${it?.name || ''} หนัก ${kgTxt(w.kg)}!${top[1] ? ` · อันดับ 2 ${top[1].n} (${kgTxt(top[1].kg)})` : ''}${top[2] ? ` · อันดับ 3 ${top[2].n} (${kgTxt(top[2].kg)})` : ''}`);
@@ -101,6 +129,6 @@ function fcTick() {
 setInterval(() => { try { fcTick(); } catch (e) { console.error('fcTick', e); } }, 1000).unref?.();
 
 return {
-  FC, RAR, fcCatch, fcEnd, fcStart, fcView, fishKg, rareRoll, rareSense, recView, rollFish, seaKey, thNow, townRec,
+  FC, RAR, fcCatch, fcEnd, fcStart, fcView, fishCol, fishKg, foTick, rareRoll, rareSense, recView, rollFish, seaKey, thNow, townRec,
 };
 };

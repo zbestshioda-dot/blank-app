@@ -1,23 +1,23 @@
 'use strict';
 // 🏴 gangs: members, bank, goals, districts, the HQ on the map and inside: what runs in town. Rules = the files required here. Moved out of index.js (how it is joined: server/cmd.js `join`);
 // a value index.js replaces is read and written as `town.name`, so is what a part further down the list in index.js gives.
-const BF = require('./buffs'), D = require('./data'), DSR = require('./district'), GDB = require('./gdisband'), GDC = require('./gdecor'), GHQ = require('./ghq'),
-  PUSH = require('./push'), SF = require('./safety'), crypto = require('crypto');
+const BF = require('./buffs'), D = require('./data'), DSR = require('./district'), GDC = require('./gdecor'), GHQ = require('./ghq'), PUSH = require('./push'),
+  SF = require('./safety'), crypto = require('crypto');
 module.exports = town => {
 const {
-  accounts, areaId, bkHour, blocks, broadcast, cd, clean, cleanText, credit, dayKey, dayNum, eCap, eatFeed, enLog, faceOf, feed, godInf, hCap, impersonates, isAdmin,
-  joy, logErr, mailTrim, markMe, money, muted, nameKey, now, online, paperAdd, pay, place, send, sendRoster, sleepCd, sleepWell, standUp, stat, sysMail, teleport,
-  toast,
+  accounts, areaId, blocks, broadcast, clean, cleanText, credit, eCap, feed, godInf, hCap, impersonates, isAdmin, logErr, markMe, money, muted, nameKey, now, online,
+  place, send, sleepWell, standUp, stat, teleport, toast,
 } = town;
 
 // ------------------------------------------------------------------ gangs / clubs
 // A gang is a team: members' income earns gang points, a daily team mission pays everyone, the bank
 // funds a bigger gang house (more members, a bonus on income, a quick energy refill).
 const gangs = new Map();   // id -> gang; saved inside the __meta record
+const GDB = require('./gdisband');
 function gangDisband(g) {   // 💥 the 24 h are up: the gang goes, members get their share
   const a = accounts.get(g.boss) || { login: g.boss }, r = gangGone(g, a);
   for (const l of Object.keys(g.mem)) { const o = accounts.get(l); if (!o) continue; o.gang = ''; o.sd = true; if (o.ws && ghqStray(o)) teleport(o, D.SPAWN.x, D.SPAWN.y); const v = r[l] ? ` · ได้เงินที่ลงไว้คืน ${money(r[l])}` : '';
-    if (o.ws) { toast(o, `แก๊ง ${g.name} ถูกยุบแล้ว${v}`, '🏴'); markMe(o); } else sysMail(o, `🏴 แก๊ง ${g.name} ถูกหัวหน้ายุบแล้ว${v} · ตั้งแก๊งใหม่หรือขอเข้าแก๊งอื่นได้ที่เมนูแก๊ง`); }
+    if (o.ws) { toast(o, `แก๊ง ${g.name} ถูกยุบแล้ว${v}`, '🏴'); markMe(o); } else town.sysMail(o, `🏴 แก๊ง ${g.name} ถูกหัวหน้ายุบแล้ว${v} · ตั้งแก๊งใหม่หรือขอเข้าแก๊งอื่นได้ที่เมนูแก๊ง`); }
 }
 setInterval(() => { try { const t = now(); for (const g of [...gangs.values()]) if (GDB.due(g, t)) gangDisband(g); } catch (e) { logErr('gdisband', e); } }, 60e3).unref?.();
 function gangGone(g, a) {   // 💥 disband: half the bank back to members by what each donated, keep a copy, take the HQ down → { login: LC }
@@ -55,7 +55,7 @@ function gangRoll(g) {                       // new week: weekly points restart;
   const w = weekKey();
   if (g.week !== w) { g.week = w; g.wpts = 0; g.wmsn = { w, claimed: {}, banked: [] }; for (const m of Object.values(g.mem)) { m.p = 0; delete m.dn; } gdirty(); }
   if (!g.wmsn || g.wmsn.w !== w) { g.wmsn = { w, claimed: {}, banked: [] }; gdirty(); }
-  const d = dayKey(); if (!g.msn || g.msn.d !== d) { g.msn = { d, prog: 0, done: 0 }; gdirty(); }
+  const d = town.dayKey(); if (!g.msn || g.msn.d !== d) { g.msn = { d, prog: 0, done: 0 }; gdirty(); }
 }
 const gangGoal = g => GANG.msnPer * Math.max(2, Object.keys(g.mem).length);
 function gangAdd(g, login, n, gang) {   // gang = points for the gang only (donations): not the member's own weekly share
@@ -77,7 +77,7 @@ function gangAdd(g, login, n, gang) {   // gang = points for the gang only (dona
 }
 function gangPts(a, amount) {
   const g = gangOf(a); if (!g || amount <= 0) return;
-  const d = dayKey(); if (!a.gpd || a.gpd.d !== d) a.gpd = { d, p: 0 };
+  const d = town.dayKey(); if (!a.gpd || a.gpd.d !== d) a.gpd = { d, p: 0 };
   const n = Math.min(Math.max(1, Math.round(amount / GANG.perPt)), GANG.dayCap - a.gpd.p); if (n <= 0) return;
   a.gpd.p += n; gangAdd(g, lk(a), n);
 }
@@ -85,16 +85,16 @@ function gangView(a) {
   const g = gangOf(a); if (!g) return null; gangRoll(g);
   const L = GANG.lv[g.lvl - 1], N = GANG.lv[g.lvl], my = g.mem[lk(a)], role = my.r;
   const rk = { boss: 0, vice: 1, mem: 2 };
-  const mem = Object.entries(g.mem).map(([l, v]) => { const o = accounts.get(l); const on = o?.ws && !isAdmin(o) ? 1 : 0, sd = Math.max(0, ...(o?.seen || [])); return { l, n: o?.name || l, r: v.r, p: v.p || 0, dn: v.dn || 0, on, ago: on ? 0 : o?.lastOn ? now() - o.lastOn : null, agd: !on && !o?.lastOn && sd ? Math.max(0, dayNum() - sd) : null /* old saves only know the day */ }; }).sort((x, y) => rk[x.r] - rk[y.r] || y.p - x.p);
+  const mem = Object.entries(g.mem).map(([l, v]) => { const o = accounts.get(l); const on = o?.ws && !isAdmin(o) ? 1 : 0, sd = Math.max(0, ...(o?.seen || [])); return { l, n: o?.name || l, r: v.r, p: v.p || 0, dn: v.dn || 0, on, ago: on ? 0 : o?.lastOn ? now() - o.lastOn : null, agd: !on && !o?.lastOn && sd ? Math.max(0, town.dayNum() - sd) : null /* old saves only know the day */ }; }).sort((x, y) => rk[x.r] - rk[y.r] || y.p - x.p);
   const rank = 1 + [...gangs.values()].filter(o => o.wpts > g.wpts).length;
-  return { dis: g.dis || 0, note: g.note || '', party: { why: GDC.partyWhy(g, role, dayKey()), cost: GDC.PARTY.cost, until: g.party?.day === dayKey() ? g.party.until : 0, n: g.party?.who?.length || 0, pay: GDC.partyPay(g, lk(a), now()) }, gd: g.gd || [], gp: g.gp || {}, gst: g.gst || [], gfl: g.gfl || [], gwl: g.gwl || [], stMul: GST.MUL, lux: GDC.lux(g), luxMax: GDC.LUX_MAX, hq: g.hq ? { s: g.hq.s, tx: g.hq.tx, ty: g.hq.ty, sl: g.hq.sl } : null, fit: [GDC.fit(g.lvl, false), GDC.fit(g.lvl, true)], hqc: { cost: g.hqf ? 0 : HQC.cost, upkeep: HQC.upkeep, styles: HQC.styles, w: HQC.w, h: HQC.h, ok: HQC.ok, ...(g.hq ? {} : { lots: HQLOTS }) }, dist: distGang(a, g), my: lk(a), id: g.id, name: g.name, icon: g.icon, color: g.color, role, lvl: g.lvl, ln: L.n, cap: L.cap, pts: g.pts, wpts: g.wpts, bank: g.bank, inc: L.inc, rest: L.rest, restLeft: Math.max(0, Math.ceil(((a.cd?.gangrest || 0) - now()) / 1000)),
+  return { dis: g.dis || 0, note: g.note || '', party: { why: GDC.partyWhy(g, role, town.dayKey()), cost: GDC.PARTY.cost, until: g.party?.day === town.dayKey() ? g.party.until : 0, n: g.party?.who?.length || 0, pay: GDC.partyPay(g, lk(a), now()) }, gd: g.gd || [], gp: g.gp || {}, gst: g.gst || [], gfl: g.gfl || [], gwl: g.gwl || [], stMul: GST.MUL, lux: GDC.lux(g), luxMax: GDC.LUX_MAX, hq: g.hq ? { s: g.hq.s, tx: g.hq.tx, ty: g.hq.ty, sl: g.hq.sl } : null, fit: [GDC.fit(g.lvl, false), GDC.fit(g.lvl, true)], hqc: { cost: g.hqf ? 0 : HQC.cost, upkeep: HQC.upkeep, styles: HQC.styles, w: HQC.w, h: HQC.h, ok: HQC.ok, ...(g.hq ? {} : { lots: HQLOTS }) }, dist: distGang(a, g), my: lk(a), id: g.id, name: g.name, icon: g.icon, color: g.color, role, lvl: g.lvl, ln: L.n, cap: L.cap, pts: g.pts, wpts: g.wpts, bank: g.bank, inc: L.inc, rest: L.rest, restLeft: Math.max(0, Math.ceil(((a.cd?.gangrest || 0) - now()) / 1000)),
     next: N ? { n: N.n, cost: N.cost, pts: N.pts, cap: N.cap, inc: N.inc, rest: N.rest } : null, mem, req: role === 'mem' ? [] : g.req, rank, msn: { goal: gangGoal(g), prog: g.msn.prog, done: g.msn.done, pay: GANG.msnPay }, wmsn: { min: GANG_W_MIN, tiers: GANG_W_TIERS.map((tr, i) => ({ i, ...tr, done: g.wpts >= tr.goal ? 1 : 0, claimed: (g.wmsn?.claimed?.[i] || []).includes(lk(a)) ? 1 : 0 })) }, mine: my.p || 0 };
 }
 function gangList(a) {
   const list = [...gangs.values()].map(g => { gangRoll(g); return { id: g.id, name: g.name, icon: g.icon, color: g.color, n: Object.keys(g.mem).length, cap: GANG.lv[g.lvl - 1].cap, wpts: g.wpts, pts: g.pts, lvl: g.lvl, ln: GANG.lv[g.lvl - 1].n, boss: accounts.get(g.boss)?.name || '', asked: g.req.some(r => r.l === lk(a)) ? 1 : 0 }; })
     .sort((x, y) => y.wpts - x.wpts || y.pts - x.pts).slice(0, 40).map((g, i) => ({ ...g, rank: i + 1 }));
   const g = gangOf(a), fc = {};   // faces of my gang (and of who is knocking): only here, never in the state sent every few seconds
-  if (g) for (const l of [...Object.keys(g.mem), ...(g.mem[lk(a)]?.r === 'mem' ? [] : g.req.map(r => r.l))]) { const o = accounts.get(l), f = o && faceOf(o); if (f) fc[l] = f; }
+  if (g) for (const l of [...Object.keys(g.mem), ...(g.mem[lk(a)]?.r === 'mem' ? [] : g.req.map(r => r.l))]) { const o = accounts.get(l), f = o && town.faceOf(o); if (f) fc[l] = f; }
   send(a, { t: 'gangs', list, fc, create: GANG.create, icons: GANG.icons, colors: GANG.colors });
 }
 function gangOp(a, m) {
@@ -111,7 +111,7 @@ function gangOp(a, m) {
     if (!a.gwc || a.gwc.w !== w) a.gwc = { w, t: [] };
     const cl = g.wmsn.claimed[ti] || (g.wmsn.claimed[ti] = []);
     if (cl.includes(me) || a.gwc.t.includes(ti)) return toast(a, 'คุณรับรางวัลขั้นนี้ไปแล้วในสัปดาห์นี้', '✅', false);
-    cl.push(me); a.gwc.t.push(ti); credit(a, tr.money); a.gems = (a.gems || 0) + tr.gems; joy(a, 8);
+    cl.push(me); a.gwc.t.push(ti); credit(a, tr.money); a.gems = (a.gems || 0) + tr.gems; town.joy(a, 8);
     a.sd = true; gdirty(); markMe(a);
     return toast(a, `🏆 รับรางวัลภารกิจแก๊งประจำสัปดาห์ (${tr.name}): ${money(tr.money)} + 💎${tr.gems}!`, '🎉');
   }
@@ -174,7 +174,7 @@ function gangOp(a, m) {
     a.gang = ''; a.sd = true; gdirty(); if (ghqStray(a)) teleport(a, D.SPAWN.x, D.SPAWN.y); return markMe(a);
   }
   if (op === 'donate') {
-    if (!cd(a, 'gdon', 2000)) return;
+    if (!town.cd(a, 'gdon', 2000)) return;
     const amt = Number.isFinite(+m.amt) ? Math.floor(+m.amt) : 0;
     if (amt < 100 || amt > 1e9) return toast(a, 'บริจาคขั้นต่ำ 100 LC', '🏴', false);
     if (a.money < amt) return toast(a, 'เงินสดไม่พอ', '💸', false);
@@ -183,9 +183,9 @@ function gangOp(a, m) {
   }
   if (op === 'rest') {
     const L = GANG.lv[g.lvl - 1];
-    if (!cd(a, 'gangrest', GANG.restMs)) return;
+    if (!town.cd(a, 'gangrest', GANG.restMs)) return;
     const lx = inMyHq(a) ? GDC.lux(g) : 0, e = L.rest + lx;   // ✨ resting inside a well-decorated HQ gives more
-    enLog(a, Math.min(eCap(a), a.energy + e) - a.energy, 'พักที่บ้านแก๊ง'); a.energy = Math.min(eCap(a), a.energy + e); markMe(a);
+    town.enLog(a, Math.min(eCap(a), a.energy + e) - a.energy, 'พักที่บ้านแก๊ง'); a.energy = Math.min(eCap(a), a.energy + e); markMe(a);
     return toast(a, `พักที่${L.n}แก๊ง พลังงาน +${e}${lx ? ` (ความหรูฐาน +${lx})` : ''}`, '🛋️');
   }
   if (op === 'upgrade') {
@@ -204,14 +204,14 @@ function gangOp(a, m) {
     if (op === 'disundo' && !g.dis) return;
     if (op === 'disband') g.dis = now() + GDB.WAIT; else delete g.dis; gdirty();
     const msg = op === 'disband' ? `⏳ หัวหน้ากดยุบแก๊ง ${g.name} · จะยุบจริงใน 24 ชม. ถ้าไม่เห็นด้วยคุยกับหัวหน้าได้ (หัวหน้ากดยกเลิกได้)` : `↩️ หัวหน้ายกเลิกการยุบแก๊ง ${g.name} แล้ว`;
-    for (const l of Object.keys(g.mem)) { const o = accounts.get(l); if (!o) continue; if (o.ws) { toast(o, msg, '🏴'); markMe(o); } else sysMail(o, '🏴 ' + msg); }
+    for (const l of Object.keys(g.mem)) { const o = accounts.get(l); if (!o) continue; if (o.ws) { toast(o, msg, '🏴'); markMe(o); } else town.sysMail(o, '🏴 ' + msg); }
     return;
   }
   if (!tm || !to) return;
   if (op === 'kick') {
     if (!staff || tm.r === 'boss' || (tm.r === 'vice' && role !== 'boss')) return toast(a, 'ไม่มีสิทธิ์ไล่คนนี้ออก', '🏴', false);
     delete g.mem[tl]; to.gang = ''; to.sd = true; gdirty(); if (to.ws && ghqStray(to)) teleport(to, D.SPAWN.x, D.SPAWN.y);
-    if (to.ws) { toast(to, `คุณถูกให้ออกจากแก๊ง ${g.name}`, '🏴', false); markMe(to); } else sysMail(to, `🏴 คุณถูกให้ออกจากแก๊ง ${g.name} · ขอเข้าแก๊งอื่นหรือตั้งแก๊งใหม่ได้ที่เมนูแก๊ง`);
+    if (to.ws) { toast(to, `คุณถูกให้ออกจากแก๊ง ${g.name}`, '🏴', false); markMe(to); } else town.sysMail(to, `🏴 คุณถูกให้ออกจากแก๊ง ${g.name} · ขอเข้าแก๊งอื่นหรือตั้งแก๊งใหม่ได้ที่เมนูแก๊ง`);
     return markMe(a);
   }
   if (op === 'vice') {
@@ -236,22 +236,22 @@ const distName = id => 'ย่าน' + (DSC.list.find(d => d.id === id)?.n || '
 function distPts(a, n) {
   if (now() < DSC.start || !a.gang || a.guest || isAdmin(a)) return;
   const g = gangOf(a), did = g && distOf(a); if (!did) return;
-  const day = dayKey(); a.dpp = a.dpp || {}; if (a.dpp.d !== day) a.dpp.s = [];
+  const day = town.dayKey(); a.dpp = a.dpp || {}; if (a.dpp.d !== day) a.dpp.s = [];
   const k = DSR.take(a.dpp, day, n); if (!k) return;
   DSR.add(town.dst, did, g.id, k); a.sd = true; gdirty();
   if (!a.dpp.s.includes(did)) { a.dpp.s.push(did); if (a.ws) toast(a, `🗺️ ได้แต้มอิทธิพล${distName(did)}ให้แก๊ง`, '🗺️'); }
 }
 const distView = () => ({ t: 'dist', list: DSC.list.map(d => ({ id: d.id, n: d.n, at: d.at, g: gInfo(town.dst.hold[d.id]) })) });
 function distGang(a, g) {   // the 🗺️ tab in the gang panel: each district's holder, top 3, my gang's influence
-  return { start: DSC.start, min: DSC.min, cap: DSC.cap, left: Math.max(0, DSC.cap - (a.dpp?.d === dayKey() ? a.dpp.n : 0)), list: DSC.list.map(d => { const p = town.dst.pts[d.id] || {};
+  return { start: DSC.start, min: DSC.min, cap: DSC.cap, left: Math.max(0, DSC.cap - (a.dpp?.d === town.dayKey() ? a.dpp.n : 0)), list: DSC.list.map(d => { const p = town.dst.pts[d.id] || {};
     return { n: d.n, g: gInfo(town.dst.hold[d.id]), mine: p[g.id] || 0, top: Object.entries(p).sort((x, y) => y[1] - x[1]).slice(0, 3).map(([id, n]) => ({ ...gInfo(id), p: n })).filter(x => x.name) }; }) };
 }
 function distTick() {
   const t = now(); if (t < DSC.start) return;
   for (const o of online.values()) if (!o.afk) distPts(o, 1);   // 1 a minute just for being there
   if (t < DSC.start + 864e5 - 3600e3) return;
-  const k = DSR.nightKey(t), day = dayKey();
-  if (bkHour() === DSC.hour - 1 && town.dst.warned !== day) {   // an hour before: everyone hears about it
+  const k = DSR.nightKey(t), day = town.dayKey();
+  if (town.bkHour() === DSC.hour - 1 && town.dst.warned !== day) {   // an hour before: everyone hears about it
     town.dst.warned = day; gdirty();
     feed('🗺️ อีก 1 ชม. (22:00) ตัดสินเจ้าถิ่นแต่ละย่าน! สมาชิกแก๊งไปทำงานหรือเดินในย่านเพื่อเก็บแต้มอิทธิพล');
     for (const o of online.values()) toast(o, '🗺️ 22:00 คืนนี้ตัดสินเจ้าถิ่นย่าน! แก๊งไหนมีแต้มอิทธิพลมากสุดได้ยึดย่าน', '🗺️');
@@ -261,7 +261,7 @@ function distTick() {
   town.dst.last = k; const ch = DSR.judge(town.dst, id => gangs.has(id)); gdirty(); hqNight();
   for (const c of ch) {
     const to = gInfo(c.to), from = gInfo(c.from), msg = to ? `🗺️ แก๊ง ${to.icon} ${to.name} ยึด${distName(c.did)}ได้แล้ว!` : `🗺️ ${distName(c.did)}ไม่มีเจ้าถิ่นแล้ว`;
-    feed(msg); paperAdd(msg, to ? [gangs.get(c.to).boss] : []);
+    feed(msg); town.paperAdd(msg, to ? [gangs.get(c.to).boss] : []);
     for (const [id, txt] of [[c.to, `🎉 แก๊งเราได้เป็นเจ้าถิ่น${distName(c.did)}! ทำงานในย่านนี้ได้เงิน +5%`], [c.from, `😢 แก๊งเราเสีย${distName(c.did)}${to ? ' ให้แก๊ง ' + to.name : ''}`]]) {
       const g = id && gangs.get(id); if (g) for (const l of Object.keys(g.mem)) { const o = accounts.get(l); if (o?.ws) toast(o, txt, '🗺️', true); }
     }
@@ -289,65 +289,65 @@ function gdOp(a, g, role, m) {
     if (town.wwIn(a) || town.znIn(a)) return toast(a, '🌙 คืนนี้คุณร่วมกิจกรรมอยู่ ประตูทุกบานปิดตาย เข้าฐานไม่ได้', '🚪', false);
     if (g.hq?.sl == null || !D.GHQ_ROOMS[g.hq.sl]) return toast(a, 'แก๊งยังไม่มีฐาน', '🏴', false);
     if (Math.hypot(a.x - (g.hq.tx + HQC.w / 2), a.y - (g.hq.ty + HQC.h)) > 3.5) return toast(a, 'เดินไปที่ประตูฐานก่อน', '🚪', false);
-    if (!cd(a, 'door', 1200, true)) return;
+    if (!town.cd(a, 'door', 1200, true)) return;
     const r = D.GHQ_ROOMS[g.hq.sl]; if (g.note) toast(a, `📌 ประกาศแก๊ง: ${g.note}`, '📌'); return teleport(a, r.spawn.x, r.spawn.y);
   }
   if (op === 'gduse') {   // 🪑 any member: sit / drink / eat / have fun with a placed piece (rules in gdecor.js)
-    if (a.down || !cd(a, 'gduse', 800, true)) return;
+    if (a.down || !town.cd(a, 'gduse', 800, true)) return;
     const ar = D.areaAt(a.x, a.y), u = GDC.useOf(g, String(m.k || ''), ar?.gs != null ? { gs: ar.gs, out: !!ar.gyard, x: a.x - ar.x, y: a.y - ar.y } : null);
     if (u.err != null) return u.err ? toast(a, u.err, '🏴', false) : undefined;
     if (u.u === 'sit' || u.u === 'sleep') {
       const id = 'gd' + g.id + ':' + m.k;
       for (const o of online.values()) if (o !== a && o.seat === id) return toast(a, u.u === 'sleep' ? 'เตียงนี้มีคนนอนแล้ว' : 'ที่นั่งนี้มีคนนั่งแล้ว', '🪑', false);
       if (u.u === 'sleep') {   // 🛏️ gang bed: lie down (energy x2 while lying) + a nap like at home, sharing its 2-min wait
-        standUp(a); a.pose = 'bed'; a.seat = id; place(a, ar.x + u.x, ar.y + u.y); sendRoster();
-        if (!sleepCd(a, true)) return toast(a, `นอนพักบน${u.n} (เดินเพื่อลุก) · ทุกเตียงใช้เวลาพักร่วมกัน นอนได้อีกใน ${Math.ceil(((a.cd.homesleep || 0) - now()) / 1000)} วินาที`, '😴');
-        const e = Math.min(eCap(a), a.energy + GDC.UC.sleep.energy) - a.energy; enLog(a, e, 'นอนที่ฐานแก๊ง'); a.energy += e;
-        a.health = Math.min(hCap(a), a.health + 3); sleepWell(a); joy(a, 3); markMe(a);
+        standUp(a); a.pose = 'bed'; a.seat = id; place(a, ar.x + u.x, ar.y + u.y); town.sendRoster();
+        if (!town.sleepCd(a, true)) return toast(a, `นอนพักบน${u.n} (เดินเพื่อลุก) · ทุกเตียงใช้เวลาพักร่วมกัน นอนได้อีกใน ${Math.ceil(((a.cd.homesleep || 0) - now()) / 1000)} วินาที`, '😴');
+        const e = Math.min(eCap(a), a.energy + GDC.UC.sleep.energy) - a.energy; town.enLog(a, e, 'นอนที่ฐานแก๊ง'); a.energy += e;
+        a.health = Math.min(hCap(a), a.health + 3); sleepWell(a); town.joy(a, 3); markMe(a);
         return toast(a, `นอนหลับบน${u.n} พลังงาน +${Math.round(e)}${gdPop(a, g, u.u)} (เดินเพื่อลุก)`, '😴');
       }
-      standUp(a); a.pose = 'seat'; a.seat = id; place(a, ar.x + u.x, ar.y + u.y + .15); sendRoster(); if (cd(a, 'sitjoy', 10 * 60e3, true)) joy(a, 3);
+      standUp(a); a.pose = 'seat'; a.seat = id; place(a, ar.x + u.x, ar.y + u.y + .15); town.sendRoster(); if (town.cd(a, 'sitjoy', 10 * 60e3, true)) town.joy(a, 3);
       return toast(a, `นั่ง${u.n}${gdPop(a, g, u.u)} (เดินเพื่อลุก)`, '🛋️');
     }
     if (u.u === 'game') {   // 🕹️ free mini-game: the end comes back through 'fair' op 'end' (hqGameEnd)
-      const gk = GDC.GAME[GDC.base(m.k)], G0 = D.ARCADE.games[gk] || D.FAIR.games[gk]; if (!G0 || !cd(a, 'fairg', 1500)) return;
+      const gk = GDC.GAME[GDC.base(m.k)], G0 = D.ARCADE.games[gk] || D.FAIR.games[gk]; if (!G0 || !town.cd(a, 'fairg', 1500)) return;
       a.fairG = { k: gk, t: now(), id: crypto.randomBytes(6).toString('hex'), hq: g.id }; gangRoll(g);
       const b = g.hqb?.w === g.week && g.hqb[gk], ps = gdPop(a, g, u.u); toast(a, `🕹️ ${G0.name}${ps}`, '🕹️');
       return send(a, { t: 'fairgo', k: gk, id: a.fairG.id, name: G0.name + (b ? ` · สถิติแก๊ง ${b[1]} (${b[0]})` : ''), icon: G0.icon || '🎯' });
     }
     if (!GDC.UC[u.u] && u.u !== 'fun') return;   // plan / board / mail: the client opens those itself
-    if (u.u === 'fun') { if (!cd(a, 'gdfun', 10 * 60e3)) return; joy(a, 4); return toast(a, `${u.n} กับเพื่อนแก๊ง · ความสุขเพิ่ม${gdPop(a, g, u.u)}`, '🎉'); }
-    const C = GDC.UC[u.u]; if (!cd(a, 'gdeat', 3 * 60e3)) return;
-    if (!pay(a, C.p)) { a.cd.gdeat = 0; return; }
+    if (u.u === 'fun') { if (!town.cd(a, 'gdfun', 10 * 60e3)) return; town.joy(a, 4); return toast(a, `${u.n} กับเพื่อนแก๊ง · ความสุขเพิ่ม${gdPop(a, g, u.u)}`, '🎉'); }
+    const C = GDC.UC[u.u]; if (!town.cd(a, 'gdeat', 3 * 60e3)) return;
+    if (!town.pay(a, C.p)) { a.cd.gdeat = 0; return; }
     g.bank += C.p; gdirty();
-    if (C.energy) { const e = Math.min(eCap(a), a.energy + C.energy) - a.energy; enLog(a, e, 'ฐานแก๊ง'); a.energy += e; }
-    if (C.hunger) eatFeed(a, C.hunger, 'ฐานแก๊ง');
+    if (C.energy) { const e = Math.min(eCap(a), a.energy + C.energy) - a.energy; town.enLog(a, e, 'ฐานแก๊ง'); a.energy += e; }
+    if (C.hunger) town.eatFeed(a, C.hunger, 'ฐานแก๊ง');
     return toast(a, `${u.n} · จ่าย ${money(C.p)} เข้าคลังแก๊ง${gdPop(a, g, u.u)}`, u.u === 'food' ? '🍖' : '🥤');
   }
   if (op === 'gdparty') {   // 🎉 BBQ party (rules in gdecor.js)
-    const err = GDC.partyWhy(g, role, dayKey()); if (err) return toast(a, err, '🎉', false);
-    g.bank -= GDC.PARTY.cost; g.party = { day: dayKey(), until: now() + GDC.PARTY.ms, who: [] }; gdirty();
+    const err = GDC.partyWhy(g, role, town.dayKey()); if (err) return toast(a, err, '🎉', false);
+    g.bank -= GDC.PARTY.cost; g.party = { day: town.dayKey(), until: now() + GDC.PARTY.ms, who: [] }; gdirty();
     for (const l of Object.keys(g.mem)) { const o = accounts.get(l); if (o?.ws) { toast(o, `🎉 ${a.name} จัดปาร์ตี้หมูกระทะที่ฐานแก๊ง! เข้าฐานภายใน 30 นาที รับเงินงานเพิ่ม (ยิ่งคนมาเยอะยิ่งได้มาก)`, '🎉', true); markMe(o); } }
     return;
   }
   if (op === 'gdnote') {   // 📌 the boss/vice pins a note on the gang board
     if (role === 'mem') return toast(a, 'เฉพาะหัวหน้า/รองหัวหน้าแก๊ง', '📌', false);
-    if (muted(a) || !cd(a, 'gdnote', 5000)) return;
+    if (muted(a) || !town.cd(a, 'gdnote', 5000)) return;
     g.note = clean(m.text, 120); gdirty();
     for (const l of Object.keys(g.mem)) { const o = accounts.get(l); if (o?.ws) { if (g.note && o !== a) toast(o, `📌 ประกาศแก๊ง: ${g.note}`, '📌'); markMe(o); } }
     return toast(a, g.note ? 'ติดประกาศแล้ว' : 'ลบประกาศแล้ว', '📌');
   }
   if (op === 'gdmail') {   // 📮 the gang mailbox: one letter to every member (in the HQ, once per 30 min)
     const text = clean(m.text, 300); if (!text || muted(a) || !inMyHq(a)) return;
-    if (!cd(a, 'gdmail', 30 * 60e3)) return;
+    if (!town.cd(a, 'gdmail', 30 * 60e3)) return;
     let n = 0;
     for (const l of Object.keys(g.mem)) { const o = accounts.get(l); if (!o || o === a || blocks(o, a)) continue;
-      mailTrim(o.mail = [{ id: now() + '' + (town.mailSeq = (town.mailSeq + 1) % 1000), from: a.name, text: '[🏴 ' + g.name + '] ' + text, t: now(), read: 0 }, ...(o.mail || [])]);
+      town.mailTrim(o.mail = [{ id: now() + '' + (town.mailSeq = (town.mailSeq + 1) % 1000), from: a.name, text: '[🏴 ' + g.name + '] ' + text, t: now(), read: 0 }, ...(o.mail || [])]);
       markMe(o); n++; if (o.ws) { send(o, { t: 'mail', list: o.mail }); toast(o, `📬 จดหมายแก๊งจาก ${a.name}`, '📬'); } }
     if (!n) { a.cd.gdmail = 0; return toast(a, 'แก๊งยังไม่มีสมาชิกคนอื่นให้ส่ง', '📮', false); }
     town.dirty = true; stat(a, 'mails'); return toast(a, `ส่งจดหมายถึงสมาชิก ${n} คนแล้ว`, '📮');
   }
-  if (!cd(a, 'gdop', 300, true)) return;   // a drag or a 🔄 sends the whole HQ list to everyone: not faster than this
+  if (!town.cd(a, 'gdop', 300, true)) return;   // a drag or a 🔄 sends the whole HQ list to everyone: not faster than this
   if (op === 'gdstyle') {   // 🎨 HQ floor / wallpaper (rules in gstyle.js)
     const r = GST.style(g, m, role, { floors: D.HOME_FLOORS, walls: D.HOME_WALLS }); if (r.err) return toast(a, r.err, '🎨', false);
     gdirty(); for (const l of Object.keys(g.mem)) { const o = accounts.get(l); if (o?.ws) markMe(o); } hqSend();
@@ -361,9 +361,9 @@ function gdOp(a, g, role, m) {
 }
 function gdPop(a, g, u) {   // 🎢 using an HQ piece: energy + health pop (once a minute, harder in a richer HQ) + a 30-min buff by kind
   let s = '';
-  if (cd(a, 'gdpop', GDC.POP.cd, true)) {
+  if (town.cd(a, 'gdpop', GDC.POP.cd, true)) {
     const p = GDC.pop(GDC.lux(g)), e = Math.min(eCap(a), a.energy + p.e) - a.energy, h = Math.min(hCap(a), a.health + p.h) - a.health;
-    if (e > 0) { enLog(a, e, 'ของใช้ฐานแก๊ง'); a.energy += e; } if (h > 0) a.health += h;
+    if (e > 0) { town.enLog(a, e, 'ของใช้ฐานแก๊ง'); a.energy += e; } if (h > 0) a.health += h;
     if (e > 0 || h > 0) s += ` · ⚡+${Math.round(e)} ❤️+${Math.round(h)}`;
   }
   const k = BF.gang(a, u, now()); if (k) s += ` · บัพ ${BF.BUFFS[k].icon}${BF.BUFFS[k].name} 30 นาที`;
@@ -392,7 +392,7 @@ function hqDrop(g, why) {
   if (!g?.hq) return; const set = hqTiles(g.hq, false), sl = g.hq.sl, fx = g.hq.tx + HQC.w / 2, fy = g.hq.ty + HQC.h + 1; g.hq = null; gdirty();
   for (const o of online.values()) if (D.areaAt(o.x, o.y)?.gs === sl) teleport(o, fx, fy);   // nobody stays inside: the slot goes to the next gang
   if (set.length) broadcast({ t: 'tiles', set }); hqSend();
-  if (why) for (const l of Object.keys(g.mem)) { const o = accounts.get(l); if (o?.ws) { toast(o, `🏚️ ฐานแก๊งถูกรื้อ: ${why}`, '🏠', true); markMe(o); } else if (o && g.mem[l].r !== 'mem') sysMail(o, `🏚️ ฐานแก๊ง ${g.name} ถูกรื้อ: ${why} · ของแต่งในฐานยังอยู่ครบในคลังแก๊ง ยึดย่านได้เมื่อไหร่ตั้งฐานใหม่ได้`); }
+  if (why) for (const l of Object.keys(g.mem)) { const o = accounts.get(l); if (o?.ws) { toast(o, `🏚️ ฐานแก๊งถูกรื้อ: ${why}`, '🏠', true); markMe(o); } else if (o && g.mem[l].r !== 'mem') town.sysMail(o, `🏚️ ฐานแก๊ง ${g.name} ถูกรื้อ: ${why} · ของแต่งในฐานยังอยู่ครบในคลังแก๊ง ยึดย่านได้เมื่อไหร่ตั้งฐานใหม่ได้`); }
 }
 function hqNight() {   // after the nightly judging: lost district or no upkeep = taken down
   for (const g of gangs.values()) {

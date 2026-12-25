@@ -5,7 +5,7 @@ const BOTS = require('./bots'), D = require('./data'), FLIFE = require('./folkli
   fs = require('fs'), path = require('path');
 module.exports = town => {
 const {
-  DZ, ROOM, SPEED, ST, areaId, beds, broadcast, buildingOpen, chairs, chatLog, cure, dist, feed, folkNm, hCap, hhmm, hourNow, houses, isAdmin, markMe, money, now,
+  DZ, ROOM, SPEED, ST, areaId, beds, broadcast, buildingOpen, chairs, chatLog, cure, dist, ev, feed, folkNm, hCap, hhmm, hourNow, houses, isAdmin, markMe, money, now,
   online, pick, rint, rnd, send, standUp, toast,
 } = town;
 
@@ -410,7 +410,21 @@ function npcDoctor(n) {
   toast(pt, `${n.name} รักษา${DZ[d].name}ให้แล้ว ค่ารักษา ${money(fee)} (หมอผู้เล่นถูกกว่า)`, '🩺');
   if (!(pt.dz || []).length) standUp(pt);
 }
-
+// ☂️ the umbrella man: when it starts raining he strolls in from the north road to the fountain and sells umbrellas;
+// when the rain stops he walks back out and leaves
+const UMB = { price: 250, from: [50, 21.5], at: [47.7, 37.3] };   // stands by the south-west lamp of the square, on the way to the 24h store
+function umbNpc() { return npcs.find(n => n.umb); }
+function umbTick() {
+  let n = umbNpc();
+  if (ev('rain') && !n) {
+    n = { id: -950, umb: 1, name: 'ลุงชัย (ขายร่ม)', area: 'town', x: UMB.from[0], y: UMB.from[1], f: 6, path: [], wait: 0, g: 'm', speed: .75,
+      look: { hair: 'silver', shirt: 'blue', pants: 'brown' } };
+    n.next = () => ev('rain') ? (Math.hypot(n.x - UMB.at[0], n.y - UMB.at[1]) < .3 ? null : UMB.at) : (Math.hypot(n.x - UMB.from[0], n.y - UMB.from[1]) < .3 ? null : UMB.from);
+    n.stay = () => 3;
+    npcs.push(n); town.npcRosterDirty = true;
+    feed('☂️ ลุงชัยถือร่มเดินมาขายที่จัตุรัสแล้ว! ฝนตกแบบนี้ซื้อร่มไว้สักคันไหม');
+  } else if (n && !ev('rain') && !n.path.length && Math.hypot(n.x - UMB.from[0], n.y - UMB.from[1]) < .4) { npcs.splice(npcs.indexOf(n), 1); town.npcRosterDirty = true; }
+}
 // 🌊 พี่คลื่น from another town (rules: server/klun.js): strolls about, drops in at the bar, runs off when spoken to
 {
   const spots = D.STATIONS.filter(s => s.area === 'town' && /^(door|seat|pier|square)$/.test(s.type) && s.house === undefined).map(s => [Math.floor(s.x) + .5, Math.floor(s.y + (s.type === 'door' ? .6 : 0)) + .5]).filter(([x, y]) => !D.blocked(x, y));
@@ -436,7 +450,7 @@ function klunRun(n, a) {   // someone spoke to him: a word, and he is gone (out 
 }
 
 return {
-  FOLK_DEF, areaPts, botById, botHear, botPub, botSay, botTick, bots, folkArrive, folkDoing, folkPlan, klunRun, npcs, randLook, routeTo, sees, standNear, walkableIn,
-  workerOn,
+  FOLK_DEF, UMB, areaPts, botById, botHear, botPub, botSay, botTick, bots, folkArrive, folkDoing, folkPlan, klunRun, npcs, randLook, routeTo, sees, standNear, umbNpc,
+  umbTick, walkableIn, workerOn,
 };
 };
