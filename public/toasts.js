@@ -129,14 +129,14 @@ function paintDogChip() {
   if (!q) return c.classList.add('hidden');
   const left = Math.max(0, Math.ceil((q.until - Date.now() - clockOff) / 1000));
   const tm = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
-  if (c.classList.contains('hidden')) c._put = 0; c.classList.remove('hidden'); c.classList.toggle('late', left < 30); c.innerHTML = `${esc(q.kind === 'thief' ? `🚨 จับโจร ${q.name} · ${tm}` : `🐕 ตามหา น้อง${q.name} · ${tm}`)}<span class="chipX" data-x="dog">✕</span>`; if (!c._put) popMoved();
+  if (c.classList.contains('hidden')) c._put = 0; c.classList.remove('hidden'); c.classList.toggle('late', left < 30); c.innerHTML = `${esc(q.kind === 'thief' ? `🚨 จับโจร ${q.name} · ${tm}` : `🐕 น้อง${q.name} · ${dogWarm(q)} · ${tm}`)}<span class="chipX" data-x="dog">✕</span>`; if (!c._put) popMoved();
   document.querySelectorAll('.dogcd').forEach(el => { el.textContent = tm; });
 }
 setInterval(paintDogChip, 500);
 const quitAsk = (txt, go) => popup(txt, [['ยกเลิกเลย', 'warn', go], ['ทำต่อ', 'good', () => { }]], 10000);
 $('#dogChip').addEventListener('click', e => { if (!e.target.closest('.chipX')) return; e.stopImmediatePropagation(); const q = me?.dogq; if (q) quitAsk(q.kind === 'thief' ? `ยกเลิกเคสจับโจร "${esc(q.name)}"?` : `ยกเลิกเคสตามหาน้อง${esc(q.name)}?`, () => send({ t: 'questquit' })); }, true);
 $('#misChip').addEventListener('click', e => { if (!e.target.closest('.chipX')) return; e.stopImmediatePropagation(); if (me?.case && !me.mis) return quitAsk('ส่งคดีนี้คืนผู้กอง? (คดีจะปิดไม่สำเร็จ)', () => send({ t: 'det', op: 'quit' })); const m = me?.mis; if (m) quitAsk(`ยกเลิกภารกิจ "${esc(m.title)}"?`, () => send({ t: 'mission', op: 'quit' })); }, true);
-$('#dogChip').onclick = () => { const q = me?.dogq; if (q) popup(`🐕 ตามหา "น้อง${q.name}" ของ${q.owner}<br>📍 แถว ${q.hint} · ดูวงสีเหลืองบนมินิแมพ ฟังเสียงเห่า`, [['ตกลง', 'good', () => { }]], 8000); };
+$('#dogChip').onclick = () => { const q = me?.dogq; if (q) popup(`🐕 ตามหา "น้อง${q.name}" ของ${q.owner}<br>📍 แถว ${q.hint} · ดูวงสีเหลืองบนมินิแมพ ฟังเสียงเห่า เจอแล้วยืนนิ่งๆ ให้มันเข้ามาหา`, [['ตกลง', 'good', () => { }]], 8000); };
 $('#topRight').appendChild($('#cbOn'));   /* 🟢 under the clock, top right (user-set 10 Dec) */ $('#cbOn').onclick = e => { e.stopPropagation(); openPanel({ kind: 'friends' }); };
 $('#callChip').onclick = () => openPanel({ kind: 'phone', tab: 'call' });
 const CAREER_ICON = c => G?.careers[c]?.icon || '';

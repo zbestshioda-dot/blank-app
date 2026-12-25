@@ -198,6 +198,7 @@ function misEnts(ents, vis) {
   }
 }
 function drawMisThing(e, X, Y, t) {
+  if (e.chs) { ctx.save(); drawChase(e, X, Y, t); return ctx.restore(); }
   const px = e.x * TS + X, py = e.y * TS + Y;
   ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   if (e.k === 'item') {
@@ -284,7 +285,8 @@ function lostDog() {
   if (!c || c.kind === 'thief' || !m || areaOf(m.x, m.y)?.id !== 'town') { lostQ = null; return null; }
   if (!lostQ || lostQ.key !== c.t0) lostQ = { key: c.t0, id: c.dog, x: c.x, y: c.y, view: 'down', flip: false, phase: 0, moving: false, hop: 0, big: 1, hopDur: 420, idleAt: performance.now() + 1500, shop: 0, lost: 1, barkAt: 0 };
   const now0 = performance.now(), d = Math.hypot(m.rx - c.x, m.ry - c.y);
-  if (now0 > lostQ.idleAt) { lostQ.idleAt = now0 + 1800 + Math.random() * 2500; petPlay(lostQ, false); lostQ.big = .8 + Math.random() * .5; lostQ.flip = Math.random() < .5; }
+  { const dx = c.x - lostQ.x, dy = c.y - lostQ.y, l = Math.hypot(dx, dy); lostQ.x += dx * .2; lostQ.y += dy * .2; lostQ.moving = l > .04; if (lostQ.moving) { lostQ.phase += l * 1.4; if (Math.abs(dx) > Math.abs(dy)) { lostQ.view = 'side'; lostQ.flip = dx < 0; } else lostQ.view = dy < 0 ? 'up' : 'down'; } }
+  if (!lostQ.moving && now0 > lostQ.idleAt) { lostQ.idleAt = now0 + 1800 + Math.random() * 2500; petPlay(lostQ, false); lostQ.big = .8 + Math.random() * .5; lostQ.flip = Math.random() < .5; }
   if (now0 > lostQ.barkAt && d < 16) { lostQ.barkAt = now0 + 2800 + Math.random() * 2500; FX.play('pet', [PET_VOICE[c.dog] || 'dog', Math.max(.12, 1 - d / 16)]); if (d < 9) FX.float(c.x, c.y - 1, '🐕', '#fff', .45); }
   return d < 11 ? lostQ : null;                    // out of sight until you are close
 }
@@ -294,8 +296,8 @@ function thiefNpc() {
   const c = me?.dogq, m = P.get(myId);
   if (!c || c.kind !== 'thief' || !m || areaOf(m.x, m.y)?.id !== 'town') { thiefQ = null; return null; }
   if (!thiefQ || thiefQ.key !== c.t0) thiefQ = { key: c.t0, id: 'thief', npc: 1, red: 1, of: 'thief', g: 'm', name: c.name, lk: { hair: 'black', shirt: 'black', pants: 'black' }, dz: [], x: c.x, y: c.y, rx: c.x, ry: c.y, f: 6 };
-  const t = performance.now() / 1000, d = Math.hypot(m.rx - c.x, m.ry - c.y), nx = c.x + Math.sin(t * .7) * .9;
-  thiefQ.f = Math.cos(t * .7) > 0 ? 2 : 6; thiefQ.x = nx; thiefQ.rx = nx;
+  const d = Math.hypot(m.rx - c.x, m.ry - c.y), dx = c.x - thiefQ.rx, dy = c.y - thiefQ.ry, l = Math.hypot(dx, dy), k = l > 4 ? 1 : .2; thiefQ.rx += dx * k; thiefQ.ry += dy * k; thiefQ.x = c.x; thiefQ.y = c.y;
+  if (l > .06) thiefQ.f = Math.round((Math.atan2(dy, dx) + Math.PI) / (Math.PI / 4)) % 8;
   if (d < 6 && !thiefQ.seen) { thiefQ.seen = 1; FX.float(c.x, c.y - 1.4, '😱', '#fff', .55); FX.play('notice'); }
   return d < 30 ? thiefQ : null;
 }

@@ -297,6 +297,7 @@ function handle(m) {
     case 'bite': fishBiteT = performance.now(); FX.play('fishbite'); if (navigator.vibrate) navigator.vibrate([60, 40, 90]); if (bobber) { FX.ring(bobber.x, bobber.y, '#fff', 600, 1.1); FX.burst(bobber.x, bobber.y, '#dff4ff', 10); } break;
     case 'hooked': fightStart(m.fight); break;
     case 'mt': misLive = m; break;
+    case 'ct': chaseMsg(m); break;
     case 'mini': miniOpen(m); break;
     case 'mtw': twistDlg(m.icon, m.text, m.ch); FX.play('notice'); break;
     case 'mstar': starPop(m); break;
@@ -319,7 +320,7 @@ function handle(m) {
     case 'utbye': utBye(m); break;
     case 'detlook': DETP['dets' + m.i] && (MISNPC = DETP['dets' + m.i]); dialog({ name: `🔍 สังเกต${m.name}`, npc: 'misnpc', lines: [m.sign, 'ร่องรอยนี้มาจากที่ไหน... ตรงกับคำให้การไหม?'], choices: [{ label: '🗂️ เปิดกระดานสืบสวน', fn: () => { dialogClose(); openPanel({ kind: 'detcase' }); } }, { label: '👋 ปิด', fn: dialogClose }] }); break;
     case 'detsay': DETP['dets' + m.i] && (MISNPC = DETP['dets' + m.i]); dialog({ name: `${m.name} (ผู้ต้องสงสัย)`, npc: 'misnpc', lines: [m.say], choices: [{ label: '🔍 สังเกตแบบเชอร์ล็อก (⚡1)', cls: 'good', fn: () => { dialogClose(); send({ t: 'det', op: 'look', i: m.i }); } }, { label: '🗂️ เปิดกระดานสืบสวน', fn: () => { dialogClose(); openPanel({ kind: 'detcase' }); } }, { label: '👋 ขอบคุณ', fn: dialogClose }] }); break;
-    case 'mfx': if (m.kind === 'promo') { FX.play('levelup'); break; } if (m.kind === 'pick') { FX.play('pop'); } else if (m.kind === 'catch') { FX.play('pet', ['squeak', 1]); FX.play('chime'); } else FX.play('ding'); if (navigator.vibrate) navigator.vibrate(25); break;
+    case 'mfx': if (m.kind === 'promo') { FX.play('levelup'); break; } if (m.kind === 'star') { starGot(m); break; } if (m.kind === 'slip') { const c = misLive || me.mis?.cur; if (c) chaseSay(c.cx, c.cy, 'หลุดมือ! อีกครั้งเดียว', '#ffd873'); break; } if (m.kind === 'pick') { FX.play('pop'); } else if (m.kind === 'catch') { FX.play('pet', ['squeak', 1]); FX.play('chime'); } else FX.play('ding'); if (navigator.vibrate) navigator.vibrate(25); break;
     case 'req': showReq(m); break;
     case 'ring': showRing(m); break;
     case 'call': {

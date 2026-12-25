@@ -5614,7 +5614,7 @@ function act(a, m) {
       const limit = Math.round(Math.max(150, Math.min(360, sp[2] / SPEED * 2 + 60)) * 1000), t = now();
       const stole = pick(D.THIEFQ.stole);
       a.dogq = { kind: 'thief', dog: '', name: pick(D.THIEFQ.names), owner: `เจ้าของ${stole}`, stole, x: sp[0] + .5, y: sp[1] + .5, t0: t, limit, until: t + limit, wm: sp[2] / SPEED / 60, hint: D.areaAt(sp[0], sp[1])?.name || 'ในเมือง', hc: null };
-      markMe(a); return toast(a, `🚨 แจ้งเหตุ! โจร "${a.dogq.name}" ฉก${a.dogq.stole}แล้วหนี · ดูจุดแดงบนมินิแมพ ขับรถสายตรวจไปจับให้ทันภายใน ${Math.round(limit / 6000) / 10} นาที`, '🚨');
+      markMe(a); return toast(a, `🚨 แจ้งเหตุ! โจร "${a.dogq.name}" ฉก${a.dogq.stole}แล้วหนี · ดูจุดแดงบนมินิแมพ มันจะวิ่งหนี รอจังหวะที่หอบแล้วเข้าไปจับ ภายใน ${Math.round(limit / 6000) / 10} นาที`, '🚨');
     }
     case 'police.dogquit': { if (a.dogq) { if (a.dogq.kind === 'thief') a.thiefNext = now() + D.THIEFQ.next; else a.dogNext = now() + D.DOGQ.next; a.dogq = null; markMe(a); toast(a, 'ยกเลิกเคสหมาหายแล้ว', 'ℹ️', false); } return; }
     case 'icu.start': {                     // an emergency case, played out in the hospital: fetch what is needed, work on the patient
@@ -6546,7 +6546,7 @@ function icuCase(a, def, pay) {   // bed steps: the doctor stands beside the ICU
 function misView(a) {
   const m = a.mis; if (!m) return null;
   const c = m.steps[m.i];
-  const cur = c && { tw: c.k === 'twist' ? MISFUN.TWISTS.find(w => w[0] === c.tw)?.[3].map(x => x[0]) : undefined, area: c.area || 'town', k: c.k, x: c.x, y: c.y, label: c.label, icon: c.icon, who: c.who, items: c.items, sec: c.sec, prog: c.prog, hc: c.hc, animal: c.animal, to: c.to, phase: c.phase, fx: c.fx, fy: c.fy, cx: c.cx, cy: c.cy };
+  const cur = c && { tw: c.k === 'twist' ? MISFUN.TWISTS.find(w => w[0] === c.tw)?.[3].map(x => x[0]) : undefined, area: c.area || 'town', k: c.k, x: c.x, y: c.y, label: c.label, icon: c.icon, who: c.who, items: c.items, sec: c.sec, prog: c.prog, hc: c.hc, animal: c.animal, to: c.to, phase: c.phase, fx: c.fx, fy: c.fy, cx: c.cx, cy: c.cy, co: c.co };
   return { exam: m.exam || 0, arc: m.arc || 0, kind: m.kind || '', who: m.kind === 'icu' ? m.who : undefined, title: m.title, icon: m.icon, story: m.story, i: m.i, until: m.until, t0: m.t0, steps: m.steps.map((s, j) => ({ k: s.k, label: s.label, done: j < m.i })), cur };
 }
 function misNext(a) {
@@ -6576,6 +6576,11 @@ function misTick(a, t, dt) {
   if (!c || areaId(a) !== (c.area || 'town')) return;
   const d = Math.hypot(a.x - c.x, a.y - c.y);
   const last = m.trail[m.trail.length - 1]; if (!last || Math.hypot(a.x - last[0], a.y - last[1]) > .35) { m.trail.push([a.x, a.y]); if (m.trail.length > 80) m.trail.shift(); }
+  if (!c.area && c.k !== 'twist') {   // ⭐ stars on the way of a long walk
+    const g = c.k === 'escort' ? { x: c.fx, y: c.fy } : c.k === 'chase' ? { x: c.cx, y: c.cy } : c;
+    if (!c.co) { const A = D.AREAS.find(r => r.id === 'town'); c.co = CHASE.stars(a, g, (x, y) => x > A.x && y > A.y && x < A.x + A.w - 1 && y < A.y + A.h - 1 && !D.blocked(x + .5, y + .5), (x, y) => D.TILES[y][x] === 'D'); if (c.co.length) markMe(a); }
+    const n = CHASE.pick(c.co, a); if (n) { const e = CHASE.pay(m.stars || 0, n); m.stars = (m.stars || 0) + e; m.bonus = (m.bonus || 0) + e; send(a, { t: 'mfx', kind: 'star', x: a.x, y: a.y, p: Math.round(m.stars * 100), full: e < .001 ? 1 : 0 }); markMe(a); }
+  }
   let live = false;
   switch (c.k) {
     case 'go': case 'deliver': if (d < 1.6) misNext(a); return;
@@ -6597,19 +6602,8 @@ function misTick(a, t, dt) {
       if (d < 1.9 && !a.down && !MISBOOST.held(m.mini, m.i, t)) { c.prog = Math.min(c.sec, c.prog + dt * GR.speed(GR.level(a, m.car))); live = true; if (c.prog >= c.sec) { MISFUN.stood(m, c); return misNext(a); } }
       break;
     case 'chase': {
-      const pd = Math.hypot(a.x - c.cx, a.y - c.cy);
-      if (pd < 1.05) { FX0(a, 'catch'); if (m.car === 'photographer') { phGot(a, PHOTO.CHASE[c.animal], 2); } return misNext(a); }
-      let tx = 0, ty = 0, sp;
-      if (pd < 6) { c.flee += dt; sp = c.flee > 9 ? 1.7 : 2.5; tx = (c.cx - a.x) / pd; ty = (c.cy - a.y) / pd; }
-      else { sp = .55; if (!c.wd || t > c.wdT) { const an = rnd(0, 6.28); c.wd = [Math.cos(an), Math.sin(an)]; c.wdT = t + rnd(1500, 3500); } [tx, ty] = c.wd; }
-      let best = null, bs = -1e9;
-      for (let k = 0; k < 12; k++) {                     // pick the free direction closest to "away"
-        const an = Math.atan2(ty, tx) + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * .45 + rnd(-.15, .15), nx = c.cx + Math.cos(an) * sp * dt, ny = c.cy + Math.sin(an) * sp * dt;
-        if (D.blocked(nx, ny) || D.areaAt(nx, ny)?.id !== 'town') continue;
-        const sc = -Math.abs(k) * .3 + (pd < 6 ? Math.hypot(nx - a.x, ny - a.y) * 3 : 0);
-        if (sc > bs) { bs = sc; best = [nx, ny]; }
-      }
-      if (best) { c.cx = best[0]; c.cy = best[1]; } else if (c.wd) c.wdT = 0;
+      const r = CHASE.flee(c, a, 'animal', dt, t, chaseOk); if (r === 'slip') FX0(a, 'slip');
+      if (r === 'catch') { FX0(a, 'catch'); if (m.car === 'photographer') { phGot(a, PHOTO.CHASE[c.animal], 2); } return misNext(a); }
       live = true; break;
     }
     case 'escort': {
@@ -6628,7 +6622,7 @@ function misTick(a, t, dt) {
       live = true; break;
     }
   }
-  if (live && t > m.mtAt) { m.mtAt = t + 200; send(a, { t: 'mt', k: c.k, prog: c.prog, cx: c.cx, cy: c.cy, fx: c.fx, fy: c.fy, wait: c.wait ? 1 : 0, phase: c.phase }); }
+  if (live && t > m.mtAt) { m.mtAt = t + 200; send(a, { t: 'mt', k: c.k, prog: c.prog, cx: c.cx, cy: c.cy, st: c.st, ti: c.ti || 0, g: c.g || 0, fx: c.fx, fy: c.fy, wait: c.wait ? 1 : 0, phase: c.phase }); }
 }
 // ---- 🕵️ detective: "who did it?" — a generated case in town. Suspects (townsfolk standing around town) differ in gender,
 // shirt, hair and trouser colours you can see on them; clue spots each reveal one trait of the culprit; the culprit lies
@@ -6996,10 +6990,19 @@ function almsTick(a, t) {
     return toast(a, `🙏 กลับถึงวัด บิณฑบาตเสร็จเรียบร้อย ได้ปัจจัยจากวัด ${money(pay)} · อย่าลืมฉันเช้าก่อนเที่ยงนะ`, '🙏');
   }
 }
-function dogTick(a, t) {
-  const c = a.dogq;
+// 🏃 the thief runs, the dog is shy (rules: server/chase.js); where they are goes out five times a second while you are near
+const CHASE = require('./chase'), chaseOk = (x, y) => !D.blocked(x, y) && D.areaAt(x, y)?.id === 'town';
+function dogMove(a, c, t, dt) {
+  const q = c.ch ||= { cx: c.x, cy: c.y }, th = c.kind === 'thief';
+  if (areaId(a) !== 'town' || Math.hypot(a.x - q.cx, a.y - q.cy) > 20) return '';
+  const r = th ? CHASE.flee(q, a, 'thief', dt, t, chaseOk) : CHASE.coax(q, a, dt, t, chaseOk); c.x = q.cx; c.y = q.cy;
+  if (r === 'slip' || r === 'shy' || t > (c.sAt || 0)) { c.sAt = t + 200; send(a, { t: 'ct', x: +c.x.toFixed(2), y: +c.y.toFixed(2), st: +(q.st ?? 1).toFixed(2), ti: q.ti || 0, g: q.g || 0, tr: +(q.tr || 0).toFixed(2), ev: r }); }
+  return r;
+}
+function dogTick(a, t, dt) {
+  const c = a.dogq, got = dogMove(a, c, t, dt);
   if (c.kind === 'thief') {
-    if (areaId(a) === 'town' && Math.hypot(a.x - c.x, a.y - c.y) < 2.2) {
+    if (got === 'catch') {
       const min = (t - c.t0) / 60000, early = t - c.t0 < c.limit * .5;
       const pay = Math.round((D.THIEFQ.base + D.THIEFQ.perMin * (c.wm ?? min / 2)) * (early ? 1.25 : 1) * jobPay(a) * (1 + boost(a, 'police')));
       a.dogq = null; a.thiefNext = t + D.THIEFQ.next; earn(a, pay); quest(a, 'job_police'); addXp(a, 1.2); stat(a, 'thieves'); joy(a, 8); markMe(a); send(a, { t: 'caught' });   // save-ok
@@ -7009,7 +7012,7 @@ function dogTick(a, t) {
     if (t > c.until) { a.dogq = null; a.thiefNext = t + D.THIEFQ.next * 2; markMe(a); joy(a, -4); toast(a, `⏰ ช้าไป! "${c.name}" หนีออกนอกเมืองไปแล้ว`, '😤', false); }
     return;
   }
-  if (areaId(a) === 'town' && Math.hypot(a.x - c.x, a.y - c.y) < 1.5) {          // found!
+  if (got === 'home') {          // found!
     const min = (t - c.t0) / 60000, early = t - c.t0 < c.limit * .5;
     const pay = Math.round((D.DOGQ.base + D.DOGQ.perMin * (c.wm ?? min / 2)) * (early ? 1 + D.DOGQ.early : 1) * jobPay(a) * (1 + boost(a, 'police')));
     a.dogq = null; a.dogNext = t + D.DOGQ.next; earn(a, pay); quest(a, 'job_police'); addXp(a, 1); stat(a, 'dogs'); joy(a, 6); markMe(a);
@@ -7186,7 +7189,6 @@ function moodTick(a, t, indoors) {
     const ar = areaId(a), who = npcs.filter(n => n.area === ar && !n.custOf && Math.hypot(n.x - a.x, n.y - a.y) < 9).sort((p, q) => Math.hypot(p.x - a.x, p.y - a.y) - Math.hypot(q.x - a.x, q.y - a.y))[0]; if (who) send(a, { t: 'tfx', kind: 'coin', x: who.x, y: who.y });   // 🪙 thrown by whoever is walking past
     const c = Math.round(rint(4, 14) * jobPay(a)); earn(a, c); if (Math.random() < .5) addXp(a, .5); stat(a, 'alms'); toast(a, `${String(who?.name || pick(D.NPC_NAMES)).replace(/\s*\(.*$/, '')} หยอดเงินให้ ${money(c)}`, '🪙');
   }
-  if (a.dogq) dogTick(a, t);
   if (a.alms) almsTick(a, t);
 }
 
@@ -9988,6 +9990,7 @@ function tick() {
   const flu = ev('flu');
   for (const a of online.values()) {
     const indoors = !!D.roomAt(a.x, a.y);
+    if (a.dogq) dogTick(a, t, dt);
     if (a.mis) misTick(a, t, dt);
     if (a.case && t > a.case.until) { a.case = null; a.detNext = t + DET.cd; markMe(a); toast(a, '⏰ หมดเวลา! คนร้ายหนีไปได้ คดีนี้ปิดไม่สำเร็จ', '🕵️', false); }
     if (a.cook) cookTick(a, t, dt);
