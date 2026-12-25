@@ -1,0 +1,47 @@
+/* LifeTown Origins: the fight screen. Ink outline, cream paper, red and gold of the banner. */
+:root{--ink:#1b0f12;--cream:#fff3d6;--red:#d3261b;--gold:#ffc928}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#4d7a35;color:var(--ink);font:500 15px/1.35 Mitr,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+canvas{display:block;width:100%}
+#wait{position:fixed;inset:0;display:grid;place-items:center;background:#4d7a35;color:#fff;font-size:22px;z-index:5}
+#top{position:fixed;left:10px;top:10px;display:flex;gap:8px;align-items:center;pointer-events:none;max-width:calc(100% - 90px)}
+#lvb{width:46px;height:46px;flex:none;display:grid;place-items:center;background:var(--gold);border:3px solid var(--ink);border-radius:50%;font-size:21px}
+.bar{position:relative;width:min(38vw,190px);height:19px;background:#5b2a2a;border:3px solid var(--ink);border-radius:7px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--red)}.bar span{position:absolute;inset:0;font-size:11px;line-height:13px;text-align:center;color:#fff}
+.bar.s{height:11px;width:min(31vw,150px);margin-top:-3px;background:#31473a}.bar.s i{background:#5fc24d}
+.bar.e{height:9px;width:min(31vw,150px);margin-top:-3px;background:#2f3a55}.bar.e i{background:#6db7f2}
+#purse{display:flex;flex-direction:column;align-items:start;color:#fff;font-size:13px;text-shadow:0 0 3px var(--ink),0 1px 0 var(--ink),1px 0 0 var(--ink),-1px 0 0 var(--ink),0 -1px 0 var(--ink)}#purse b{color:var(--gold);font-size:16px;font-weight:600}
+button{font:500 15px/1.1 Mitr,sans-serif;color:var(--ink);background:var(--cream);border:3px solid var(--ink);cursor:pointer;padding:0;touch-action:none;-webkit-tap-highlight-color:transparent}
+#snd{position:fixed;right:10px;top:10px;height:44px;padding:0 12px;border-radius:12px}#snd[aria-pressed=false]{opacity:.55;text-decoration:line-through}
+#pad{position:fixed;left:0;bottom:0;width:46%;height:72%}
+#ring{position:absolute;left:86px;top:calc(100% - 82px);width:116px;height:116px;margin:-58px;border-radius:50%;background:rgba(255,243,214,.34);border:3px solid rgba(27,15,18,.55)}
+#nub{position:absolute;left:29px;top:29px;width:52px;height:52px;border-radius:50%;background:var(--cream);border:3px solid var(--ink)}
+#btn{position:fixed;right:0;bottom:0;width:270px;height:216px;pointer-events:none}
+#btn button{position:absolute;border-radius:50%;pointer-events:auto;width:60px;height:60px;overflow:hidden;font-size:13px}
+#btn button::before{content:"";position:absolute;inset:0;background:conic-gradient(rgba(27,15,18,.62) var(--cd,0%),transparent 0)}
+#btn button::after{content:attr(data-s);position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:21px}
+#btn button.cd{color:transparent}#btn button.cd .ic{opacity:.45}
+#btn button.on{transform:scale(.9);filter:brightness(1.1)}
+#btn .hit{width:92px;height:92px;right:14px;bottom:14px;background:var(--red);color:#fff;font-size:29px}
+#btn .roll{width:66px;height:66px;right:116px;bottom:12px;background:#8fd0f5;font-size:18px}
+#btn .s1{right:108px;bottom:86px;background:var(--gold)}#btn .s2{right:42px;bottom:114px;background:var(--gold)}
+#btn .cat{right:190px;bottom:18px;background:#f5a04a;font-size:16px}#btn .pill{width:54px;height:54px;right:178px;bottom:88px;background:#bfe39a}
+#help{position:fixed;left:0;right:0;bottom:8px;margin:0;text-align:center;color:#fff;font-size:14px;pointer-events:none;text-shadow:0 0 3px var(--ink),0 0 3px var(--ink)}
+@media(hover:none){#help{display:none}}@media(max-width:900px){#help{display:none}}
+.tall #got{position:fixed;left:12px;top:62px;max-width:calc(100% - 24px)}.tall #help{display:block;bottom:14px}
+.tall #pad{height:calc(100% - var(--stage) + 60px)}.tall #ring{left:50%;top:calc(50% + 20px)}
+.tall #btn{bottom:calc((100% - var(--stage) - 216px)/2)}
+#end{position:fixed;inset:0;display:grid;place-items:center;background:rgba(27,15,18,.55);z-index:4;overflow:auto;padding:12px}
+#end>div{background:var(--cream);border:4px solid var(--ink);border-radius:18px;padding:16px 24px 20px;width:min(340px,100%)}
+h1{margin:0 0 8px;font-size:28px;line-height:1.2;font-weight:600;text-align:center}
+dl{display:grid;grid-template-columns:1fr auto;gap:3px 16px;margin:0 0 14px;font-size:16px}dd{margin:0;text-align:right}
+.ic{display:inline-block;width:24px;height:24px;vertical-align:middle;margin-right:3px}
+.bag{display:flex;flex-wrap:wrap;gap:3px 9px}#eg{justify-content:center;margin:0 0 10px;font-size:16px}#eg:empty{display:none}
+#got{font-size:14px;max-width:300px}#got .ic{width:20px;height:20px;margin-right:1px}
+#mk{border-top:3px dashed #d9b98a;padding:10px 0 12px;text-align:center}#mkl{justify-content:center;margin:6px 0 10px;font-size:15px}#mkl .no{color:#a3221a}
+#mkb{min-height:44px;padding:0 20px;border-radius:12px;background:var(--gold);font-size:17px}#mkb:disabled{background:#ead9b5;color:#6d5a45;border-color:#8b765c;cursor:default}
+#btn .pill .ic{width:40px;height:40px;margin:0;background:url(art/items.webp) 0 27.27%/400% 1200%}#pn{position:absolute;right:7px;bottom:3px;font-size:16px;text-shadow:0 0 3px #fff,0 0 3px #fff}
+#go{width:100%;min-height:50px;border-radius:12px;background:var(--red);color:#fff;font-size:19px}
+:focus-visible{outline:3px solid #1f8fe0;outline-offset:2px}
+body:not(.tall) #end>div{width:min(640px,100%);display:grid;grid-template-columns:1fr 1fr;gap:0 26px;padding:12px 24px 16px}
+body:not(.tall) #end h1,body:not(.tall) #go{grid-column:1/-1}body:not(.tall) #mk{border:0;padding:0;align-self:center}

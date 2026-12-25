@@ -46,8 +46,8 @@ function frame(now){
   x=Math.max(half,Math.min(w-half,x));
   g.setTransform(r,0,0,r,0,0);g.imageSmoothingEnabled=false;const bw=h*bg.width/bg.height;for(let i=0;i*bw<w;i++)g.drawImage(bg,i*bw,0,bw+1,h);
   const y=h*.835,f=m.seq[n%m.seq.length],Z=M.size;g.fillStyle='rgba(50,25,5,.28)';g.beginPath();g.ellipse(x,y-2*s,56*s,8*s,0,0,7);g.fill();
-  g.save();g.translate(x,y);g.scale(dir*s,s);g.imageSmoothingEnabled=s*r<1;g.imageSmoothingQuality='high';g.drawImage(cat,f*Z,m.row*Z,Z,Z,-Z/2,-M.foot,Z,Z);g.restore();
+  g.save();g.translate(x,y);g.scale(dir*s,s);g.imageSmoothingEnabled=s*r<1;g.imageSmoothingQuality='high';g.drawImage(cat,(f+m.col)*Z,m.row*Z,Z,Z,-Z/2,-M.foot,Z,Z);g.restore();
 }
 const ok=i=>new Promise((a,b)=>{i.onload=a;i.onerror=b});
-(async()=>{try{const p=[ok(cat),ok(bg)];cat.src='cat.webp';bg.src='field.webp';M=await(await fetch('cat.json')).json();await Promise.all(p);x=c.clientWidth*.35;idle=performance.now();play('blink',idle);requestAnimationFrame(frame)}catch{$('now').textContent='โหลดรูปไม่ได้ ลองเปิดใหม่อีกครั้ง'}})();
+(async()=>{try{const p=[ok(cat),ok(bg)];cat.src='../art/cat.webp';bg.src='field.webp';M=await(await fetch('../art/cat.json')).json();await Promise.all(p);x=c.clientWidth*.35;idle=performance.now();play('blink',idle);requestAnimationFrame(frame)}catch{$('now').textContent='โหลดรูปไม่ได้ ลองเปิดใหม่อีกครั้ง'}})();
 }</script></body></html>
