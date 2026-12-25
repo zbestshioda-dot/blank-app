@@ -35,7 +35,7 @@ const gvCmds = () => {
     pay: ['💎', 'รายการเติมเงิน', 'ยอดขาย ตรวจสลิป', { fn: 'openPayAdmin' }, 0, { w: 'สลิป ขาย', go: 1 }],
     reps: ['🚩', 'รายงานผู้เล่น', 'ปิดเสียง หรือเตะออก 10 นาที', { fn: 'gvReps' }, 0, { w: 'ผู้ช่วยดูแล ปิดเสียง', go: 1 }],
     sus: ['🛡️', 'ผู้เล่นน่าสงสัย', 'เรียงจากคะแนนจับตาสูงสุด', { fn: 'godSus' }, 0, { w: 'โกง บอท', go: 1 }],
-    review: ['📝', 'ถามความเห็นผู้เล่น', 'โหวต 1 ถึง 4', { fn: 'godTab', tab: 'review' }, 0, { w: 'รีวิว โหวต', go: 1 }],
+    review: ['📝', 'ถามความเห็นผู้เล่น', 'โหวตและพิมพ์ตอบ', { fn: 'godTab', tab: 'review' }, 0, { w: 'รีวิว โหวต', go: 1 }],
     book: ['👻', 'ประวัติการสิง', 'ใครสิงใคร เมื่อไหร่', { fn: 'godTab', tab: 'book' }, 0, { go: 1 }],
     post: ['📣', 'ข้อความลงเฟส', 'ข่าวอัปเดตพร้อมลิงก์เกม', { fn: 'open', kind: 'fbpost' }, 0, { w: 'โพสต์ ข่าว', go: 1 }],
   };
@@ -88,7 +88,7 @@ const GV_TAB = {
       ${gvHd('ยังไม่ตอบ', bugList ? `${neu.length} เรื่อง` : '')}${bugList ? neu.map(it).join('') || '<div class="gvOk"><i>🎉</i><span><b>ตอบครบทุกเรื่องแล้ว</b></span></div>' : '<p class="fkNo">กำลังโหลด…</p>'}
       ${old.length ? `<details class="gvD"><summary>แก้แล้ว <em>${old.length}</em></summary>${old.map(it).join('')}<div class="fkBt">${B('ลบที่แก้แล้วออก', { fn: 'gvClear' }, 'flat')}</div></details>` : ''}<div class="fkBt gvM">${B('โหลดใหม่', { t: 'god', op: 'bugs' })}</div>`;
   },
-  review: () => `<div class="gvRv">${revAdmin()}</div>`,
+  review: () => revAdmin(),
   book: () => { if (!posBook) send({ t: 'god', op: 'possbook' }); return posBook ? posBook.map(([t, a, w, s]) => `<div class="gvB"><b><span data-raw>${esc(a)}</span> สิง <span data-raw>${esc(w)}</span></b><small>${new Date(t).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' })} · ${s ? `นาน ${s < 60 ? `${s} วินาที` : `${Math.round(s / 60)} นาที`}` : 'กำลังดูอยู่'}</small></div>`).join('') || '<p class="fkNo">ยังไม่มีใครสิงใคร</p>' : '<p class="fkNo">กำลังโหลด…</p>'; },
 };
 // one player: what they have, what looks odd, then every order in its own drawer

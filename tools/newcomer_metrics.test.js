@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const NBM = require('../server/newbie');
 const server = fs.readFileSync(require.resolve('../server/index.js'), 'utf8');
-const daily = fs.readFileSync(require.resolve('../public/daily.js'), 'utf8');
+const page = fs.readFileSync(require.resolve('../public/goddata.js'), 'utf8');
 const players = Array.from({ length: 10 }, (_, i) => ({
   login: 'mock' + i, created: i ? 11 : 10, seen: i ? [11, 19] : [10, 11, 17]
 }));
@@ -31,12 +31,16 @@ Object.assign(S, { total: 11, nbStep: [], nbN: 0, wN: 0 });
 S.thb[1] = 1200;
 ctx.esc = String;
 ctx.B = label => label;
-vm.runInNewContext(daily.slice(daily.indexOf('let aStats ='), daily.indexOf('let czBetV')) +
-  'aStats = result; html = aStatsHtml()', ctx);
+Object.assign(ctx, { FKPOP: {}, FN: {}, svJ: JSON.stringify, fkTop: (a, m, t) => t, gvHd: (t, u = '') => t + u });
+vm.runInNewContext(page.slice(page.indexOf('let aStats ='), page.indexOf('// 💎 top-up orders')) +
+  "aStats = result; html = ['', 'new', 'use', 'eco'].map(gt => aStatsHtml({ gt })).join('')", ctx);
 assert.match(ctx.html, /฿1,200/);
+assert.match(ctx.html, /เป้าแนะนำ 30%/); assert.match(ctx.html, /ถึงเป้า \d จาก 5/);
 assert.match(ctx.html, /1 จาก 10 คน/);
-assert.match(ctx.html, /10 นาทีแรกหลังสมัคร · 4 คน/);
+assert.match(ctx.html, /10 นาทีแรกหลังสมัคร<small>4 คน/);
 assert.doesNotMatch(ctx.html, /NaN/);
+ctx.W = { newN: Array(30).fill(10), active: [...Array(22).fill(100), ...Array(7).fill(120), 5], goals: { active: 150 } };
+vm.runInNewContext("wk = gdWk(W, 'active')", ctx); assert.deepEqual([ctx.wk.a, ctx.wk.b, ctx.wk.d, ctx.wk.goal, ctx.wk.at], [120, 100, 20, 150, 80]);   // today (5) is not over: left out
 console.log('ok   exact-day weighted retention, first ten minutes, admin summary');
 ctx.now = () => 5000;
 ctx.toast = () => {};

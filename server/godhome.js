@@ -13,4 +13,11 @@ function home({ people, bugs, pay, errs, sus, admin, now }) {
   for (const o of pay) if (o.st === 'review') todo.pay++; else if (o.st === 'paid' && o.paidT && dayOf(o.paidT) === d) S.thb += o.thb || 0;
   return { ...S, todo };
 }
-module.exports = { home, dayOf, DAY };
+// 🎯 a goal of the week (v 0 = back to the suggested one): true = kept
+const GOALS = { active: 1e6, newN: 1e6, d1: 100, d7: 100, thb: 1e8 };
+function goal(G, k, v) {
+  if (!Object.hasOwn(GOALS, k) || !Number.isFinite(v = +v) || v < 0 || v > GOALS[k]) return false;
+  if (v) G[k] = Math.round(v * 10) / 10 || 1; else delete G[k];
+  return true;
+}
+module.exports = { home, goal, dayOf, DAY };

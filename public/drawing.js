@@ -87,7 +87,7 @@ function draw(t) {
     const isNear = near && near.id === s.id;
     if (s.type === 'door' || s.type === 'exit' || s.type === 'staff' || STAFF_AT[s.id] || s.type === 'square' || s.type === 'bboard' || s.type === 'pshop' || s.type === 'gate' && !/^ygate/.test(s.id)) {   // 🚪 (and 🗣️ spots to talk to a townsperson, map gates, the town hall) a way in: a soft red glow, always on (brighter when you stand in it) so you can see where to go in
       if (s.renov) continue;
-      if (s.type === 'door' && s.house === undefined && !isOpen(s.bld)) { ctx.strokeStyle = 'rgba(150,150,160,.75)'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.ellipse(px, py, TS * .62, TS * .3, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]); continue; }   // closed for the night: a grey ring, so the door can still be found
+      if (s.type === 'door' && s.house === undefined && !isOpen(s.bld)) { doorCols.push([s.y + 2, 7, { k: 'dcol', x: s.x, y: s.y, a: isNear ? 1.4 : 1.1, hh: TS * .7 }]); doorRing(px, py, TS * .62, TS * .3, isNear ? 1.8 : 1.5, t); continue; }   // closed for the night: the same round light, only the column above it is low (a thin grey ring could not be seen in the dark · user 25 Dec)
       if (!ECO && !FX_LOW && A?.id === 'town' && s.type === 'door' && s.house === undefined) townStep(px, py, night, wd?.ev?.id === 'rain');
       const a = (isNear ? 1 : .7) + Math.sin(t / 380) * .15, rx = TS * .62, ry = TS * .3, hh = TS * (isNear ? 1.9 : 1.5);   // GTA-style marker: a glowing pink-red light column on a bright ring
       doorCols.push([s.y + 2, 7, { k: 'dcol', x: s.x, y: s.y, a, hh }]);   // the column is sorted with buildings/people so a wall can't hide it

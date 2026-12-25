@@ -1285,7 +1285,7 @@ function givePet(a, ok = EGG_POOL[1], back = 30, egg = 1) {
   return id;
 }
 // 🎱 the gacha machine (rules: server/gacha.js). Admins only until one of them opens it for everyone from its own window (gachaOn, saved with the town)
-let gachaOn = 0;
+let gachaOn = 0, godGoals = {};   // godGoals = the weekly goals of God → วัดผล
 const GC_F = { o: 'outfits', p: 'pets', v: 'vehicles', w: 'wgs' }, GC_D = { o: D.OUTFITS, p: D.PETS, v: D.VEHICLES, w: FLY.WINGS };
 const gcHas = a => isAdmin(a) ? k => a.gc.w.includes(k) : k => (a[GC_F[k[0]]] || []).includes(k.slice(2));   // admins are given every outfit, pet… at login: for them only what the machine gave counts
 const gachaSend = (a, x) => send(a, { t: 'gacha', on: gachaOn, g: a.gc, own: GACHA.ONCE.filter(gcHas(a)), ...x });
@@ -3355,7 +3355,7 @@ async function load() {
   if (Array.isArray(meta?.possBook)) possBook = meta.possBook;
   if (Array.isArray(meta?.onLog)) onLog = meta.onLog; if (meta?.useLog) useLog = meta.useLog; if (meta?.rsUndo) rsUndo = meta.rsUndo;
   if (Array.isArray(meta?.plazaStatues?.top)) plazaStatues = meta.plazaStatues;
-  if (meta?.xmasPush) xmasPush = meta.xmasPush; if (meta?.gachaOn) gachaOn = 1; if (meta?.shiftPaid) shiftPaid = 1; if (meta?.brdFirst) brdFirst = meta.brdFirst; sealN = +meta?.sealN || 0;
+  if (meta?.xmasPush) xmasPush = meta.xmasPush; if (meta?.gachaOn) gachaOn = 1; if (meta?.godGoals) godGoals = meta.godGoals; if (meta?.shiftPaid) shiftPaid = 1; if (meta?.brdFirst) brdFirst = meta.brdFirst; sealN = +meta?.sealN || 0;
   clockSw = meta?.clockSw || D.clockSwitchAt(now()); D.setClockSwitch(clockSw); if (!meta?.clockSw) gdirty();   // 🌙 the 42-minute day starts at this dawn (kept forever)
   const gap = meta?.savedAt ? Math.max(0, now() - meta.savedAt) : 0;   // how long the server was down (deploy): police cases get that time back
   for (const r of rows) if (r && r.name) { const a = hydrate(r); if (a.dogq?.until) a.dogq.until += gap;
@@ -3475,7 +3475,7 @@ function hydrate(r) {
 let saving = false;
 const recOf = a => Object.fromEntries(SAVE_KEYS.map(k => [k, a[k]]));
 function metaRec() {
-  return { login: '__meta', savedAt: now(), clockSw, gachaOn, shiftPaid, brdFirst, sealN, rsUndo, vapid: vapidKeys, onLog, useLog, xmasPush, bugs, mods, botCap, ann: announceText, gangs: [...gangs.values()], gangsGone, dst, mayor, elect, ghosts, richWk, plazaStatues, ideas, ideaSeq, reviews, gameReviews, lotto, znDone, riftLastKey, wwDone, payOrders, paidSlips, fishRecs, fc, fcDay, tomeFirst, tomeAnn, eggCounts, auc, proj, coop, paperLogs, paperWho, paperAds, spon, nm, econLog, possBook };
+  return { login: '__meta', savedAt: now(), clockSw, gachaOn, shiftPaid, brdFirst, sealN, rsUndo, vapid: vapidKeys, onLog, useLog, xmasPush, bugs, mods, botCap, ann: announceText, gangs: [...gangs.values()], gangsGone, dst, mayor, elect, ghosts, richWk, plazaStatues, ideas, ideaSeq, reviews, godGoals, gameReviews, lotto, znDone, riftLastKey, wwDone, payOrders, paidSlips, fishRecs, fc, fcDay, tomeFirst, tomeAnn, eggCounts, auc, proj, coop, paperLogs, paperWho, paperAds, spon, nm, econLog, possBook };
 }
 let loaded = false;   // nothing is ever saved until the players were read in (a failed boot must never write an empty town)
 async function save(force) {
@@ -8474,12 +8474,13 @@ function onMessage0(ws, raw) {
       if (!cd(a, 'review', 400, true)) return;
       const p = reviews.find(x => x.id === +m.id);
       if (m.op === 'vote') { const e = RV.vote(p, lk(a), m.n); if (e) return toast(a, e, '📝', false); dirty = true; return send(a, { t: 'review', op: 'res', p: RV.view(p, lk(a)) }); }
+      if (m.op === 'answer') { const e = RV.answer(p, { l: lk(a), n: a.name }, m, now()); if (e) return toast(a, e, '📝', false); dirty = true; return send(a, { t: 'review', op: 'res', p: { ...RV.view(p, lk(a)), sent: 1 } }); }   // ✏️ typed, only admins read it
       if (!isAdmin(a)) return;
       if (m.op === 'new') { const id = Math.max(0, ...reviews.map(x => x.id)) + 1, r = RV.make(reviews, m.q, id, now()); if (typeof r === 'string') return toast(a, r, '📝', false);
         dirty = true; for (const o of online.values()) send(o, { t: 'review', op: 'ask', p: RV.view(r, lk(o)) }); toast(a, 'ส่งคำถามให้ผู้เล่นทุกคนแล้ว', '📝'); }
       else if (m.op === 'close' && p) { p.open = !p.open; dirty = true; }
       else if (m.op === 'del' && p) { reviews = reviews.filter(x => x !== p); dirty = true; }
-      return send(a, { t: 'review', op: 'list', list: [...reviews].reverse().map(x => RV.view(x, lk(a))) });
+      return send(a, { t: 'review', op: 'list', list: [...reviews].reverse().map(x => RV.full(x, lk(a))) });
     }
     case 'idea': { if (!cd(a, 'idea', 300, true)) return; if (m.op === 'list') return ideaView(a, m.sort); return ideaOp(a, m); }
     case 'grev': {
@@ -9824,7 +9825,8 @@ function godAct(a, m) {
   else if (m.op === 'plain') { a.god.plain = !a.god.plain; toast(a, a.god.plain ? 'ป้ายชื่อบนหัวเป็นแบบธรรมดาแล้ว (ไม่มีสีแอดมิน)' : 'ป้ายชื่อแอดมินบนหัวกลับมาแล้ว', '👑'); }
   else if (m.op === 'invis') { a.god.invis = !a.god.invis; toast(a, a.god.invis ? 'God mode: ล่องหน คนอื่นมองไม่เห็นคุณ' : 'ปิดล่องหน คนอื่นเห็นคุณแล้ว', '👻'); }
   else if (m.op === 'bugs') return send(a, { t: 'bugs', list: bugs.slice(-60).reverse(), errs: ALERT.list(errGroups) });
-  else if (m.op === 'stats') return send(a, { t: 'astats', s: adminStats() });
+  else if (m.op === 'stats') return send(a, { t: 'astats', s: { ...adminStats(), goals: godGoals } });
+  else if (m.op === 'goal') { if (!GHOME.goal(godGoals, m.k, m.v)) return; gdirty(); toast(a, +m.v ? 'บันทึกเป้าหมายแล้ว' : 'กลับไปใช้เป้าแนะนำแล้ว', '🎯'); return send(a, { t: 'astats', s: { ...adminStats(), goals: godGoals } }); }
   else if (m.op === 'bugreply') {   // tell the player who reported a bug that it is fixed (a letter in their mailbox)
     const b = bugs.find(x => x.t === +m.bt && (x.login || '') === (m.login || '')); if (!b) return toast(a, 'ไม่พบรายงานนี้แล้ว', '🐞', false);
     const o = bugFixed(b, m.text); if (!o) return toast(a, `ไม่พบผู้เล่น ${b.by}`, '🐞', false);
@@ -10361,7 +10363,8 @@ function payAdminView() {
   const all = Object.values(payOrders).sort((x, y) => y.t - x.t), paid = all.filter(o => o.st === 'paid'), d = dayKey();
   const sum = l => l.reduce((s, o) => s + o.thb, 0), today = paid.filter(o => new Date(o.paidT + 7 * 3600e3).toISOString().slice(0, 10) === d);
   return { t: 'payadmin', on: payOn() ? 1 : 0, beam: PADDLE.ON ? (PADDLE.SANDBOX ? 2 : 1) : 0, sb: 0, sk: PAY.SK ? 1 : 0, pp: PAY.ppShow(), to: PAY.NAME, recv: PAY.RECV ? 1 : 0, total: sum(paid), n: paid.length, today: sum(today), todayN: today.length,
-    review: all.filter(o => o.st === 'review').length, list: all.filter(o => o.st !== 'exp').slice(0, 60).map(({ busy, ...o }) => o) };
+    ...(() => { const N = 30, d0 = dayNum() - N + 1, days = Array(N).fill(0); let month = 0; for (const o of paid) { const i = dayNum(o.paidT || o.t) - d0; if (i >= 0 && i < N) days[i] += o.thb; if (new Date((o.paidT || o.t) + 7 * 3600e3).toISOString().slice(0, 7) === d.slice(0, 7)) month += o.thb; } return { d0, days, month }; })(),
+    review: all.filter(o => o.st === 'review').length, list: all.filter((o, i) => o.st !== 'exp' && (o.st === 'review' || i < 300)).map(({ busy, ...o }) => o) };
 }
 // ------------------------------------------------------------------ http
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.json': 'application/json', '.webp': 'image/webp', '.mp4': 'video/mp4', '.jpg': 'image/jpeg', '.mp3': 'audio/mpeg', '.webmanifest': 'application/manifest+json', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml; charset=utf-8' };

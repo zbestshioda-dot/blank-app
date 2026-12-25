@@ -95,7 +95,7 @@ function renderPanel(p) {
     case 'arcm': case 'claw': return arcHtml(k, st);
     case 'bar': case 'bstage': return barHtml(k, st);
     case 'craft': return craftHtml(st);
-    case 'astats': return me.admin ? aStatsHtml() : '';
+    case 'astats': return me.admin ? aStatsHtml(p) : '';
     case 'noti': return lbNotiHtml();
     case 'ev7': return ev7Html();
     case 'lkev': return lkEvHtml();
@@ -483,7 +483,8 @@ function renderPanel(p) {
     case 'gacha': return gachaPanel(p);   // 🎱
     case 'gems': return shopHtml();   // 💎 topup.js
     case 'topup': return topupHtml();
-    case 'payadmin': return me.admin ? payAdminHtml() : '';
+    case 'payadmin': return me.admin ? payAdminHtml(p) : '';
+    case 'revans': return revAnsHtml(p);   // 📝 goddata.js
     case 'profile': return profPage(p);   // 🪪 profcard.js
     case 'mail': return mailPanel(p);
     case 'phone': return phonePanel(p);

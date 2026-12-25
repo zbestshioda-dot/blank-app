@@ -93,18 +93,6 @@ function lkBanner() {
   el.querySelector('.lkGo').onclick = () => { close(); openPanel({ kind: 'lkev' }); send({ t: 'lkv' }); };
   document.body.appendChild(el); FX.play('chime');
 }
-function payAdminHtml() {
-  const R = payAdm, back = B('‹ กลับ', { fn: 'open', kind: 'god' }) + ' ';
-  if (!R) return `<h2>${back}💎 รายการเติมเงิน</h2><div class="sub">กำลังโหลด…</div>`;
-  const rows = R.list.map(o => { const st = PAY_ST[o.st] || [o.st, '#999'];
-    return `<div class="item" style="display:block"><div class="nm"><b>${esc(o.n || o.l)}</b> <span class="tag">${esc(o.l)}</span> · 💎${o.gems}${o.bonus ? '+' + o.bonus : ''} · <b>฿${o.thb}</b> ${o.sb ? '<span class="tag">🧪 ทดสอบ</span> ' : ''}<b style="color:${st[1]}">${st[0]}</b><small>#${o.ref} · ${esc(o.m)} · ${new Date(o.t).toLocaleString('th-TH')}${o.back ? ' · แจ้งล่าสุด ' + esc(o.back) : ''}${o.by ? ' · โดย ' + esc(o.by) : ''}${o.why ? '<br>⚠️ ' + esc(o.why) : ''}</small></div>
-      ${o.st === 'paid' ? `<div class="grid2">${B('↩️ ดึงของคืน', { fn: 'payVoid', ref: o.ref, paid: 1 }, 'warn')}</div>` : o.st === 'void' ? `<div class="grid2">${B('✅ คืนของให้ (เงินเข้าจริง)', { fn: 'payOk', ref: o.ref }, 'warn')}</div>` : `<div class="grid2">${B('🔄 ตรวจสลิปอีกครั้ง', { fn: 'payRecheck', ref: o.ref })}${B('✅ เติมให้ด้วยมือ', { fn: 'payOk', ref: o.ref }, 'warn')}${B('🗑️ ยกเลิกรายการ', { fn: 'payVoid', ref: o.ref })}</div>`}</div>`; }).join('');
-  return `<h2>${back}💎 รายการเติมเงิน</h2>
-    <div class="sub">${R.on ? '🟢 เปิดรับเงิน' : '🔴 ปิดอยู่'} · Paddle ${R.beam ? (R.beam === 2 ? '🧪 Sandbox' : '✅') : '❌ (ตั้ง PADDLE_API_KEY + PADDLE_CLIENT_TOKEN)'} · พร้อมเพย์ ${esc(R.pp || '— (ตั้ง PROMPTPAY_ID)')} · ${R.to ? 'ชื่อ ' + esc(R.to) : 'ยังไม่ได้ตั้ง PAY_NAME'} · Slip2Go ${R.sk ? '✅' : '❌ (ตั้ง SLIP2GO_SECRET)'} · ${R.recv ? 'ตรวจชื่อผู้รับ ✅' : '⚠️ ยังไม่ได้ตั้ง SLIP_RECEIVER: ทุกสลิปต้องรอแอดมินกดยืนยัน'}</div>
-    <div class="grid2"><div class="item"><div class="nm">วันนี้<small style="color:var(--good)">฿${R.today.toLocaleString()} (${R.todayN} รายการ)</small></div></div><div class="item"><div class="nm">รวมทั้งหมด<small style="color:var(--good)">${R.total.toLocaleString()} LC (${R.n} รายการ)</small></div></div></div>
-    ${R.review ? `<div class="jobbox">🔎 รอตรวจสอบ ${R.review} รายการ: เช็กว่าเงินเข้าในแอปธนาคารก่อนกดเติมด้วยมือ</div>` : ''}
-    <div class="list">${rows || '<div class="sub">ยังไม่มีรายการ</div>'}</div>`;
-}
 function econHtml() {   // today's pump board and the economy mood (stats panel)
   const e = me.econ; if (!e) return '';
   const d = e.next - e.litre, arr = Math.abs(d) < .05 ? 'ทรงตัว' : d > 0 ? `ขึ้น ${d.toFixed(2)} LC` : `ลง ${(-d).toFixed(2)} LC`;

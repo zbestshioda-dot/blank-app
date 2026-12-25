@@ -23153,5 +23153,19 @@ Object.assign(window.LT_EN, { "ตั้งฐานตรงนี้": "Build 
 "ขึ้นรถที่ป้ายใกล้สุด": "Ride from the nearest stop",
 "· {} ม.": "· {0} m",
 "{} · {} ม.": "{0} · {1} m",
-"นำทางไป {} — เดินตามลูกศรสีเหลือง (แตะป้ายบนหัวเพื่อยกเลิก)": "Navigate to {0} — follow the yellow arrow (tap the sign over your head to cancel)"
+"นำทางไป {} — เดินตามลูกศรสีเหลือง (แตะป้ายบนหัวเพื่อยกเลิก)": "Navigate to {0} — follow the yellow arrow (tap the sign over your head to cancel)",
+"ความเห็นของคุณ": "Your opinion",
+"✏️ พิมพ์ตอบ": "✏️ Type an answer",
+"✏️ พิมพ์บอกเพิ่ม": "✏️ Tell us more",
+"ส่งถึงแอดมินแล้ว ขอบคุณนะ": "Sent to the admins. Thank you!",
+"ชอบหรือไม่ชอบตรงไหน อยากให้แก้อะไร พิมพ์ได้เลย": "What do you like or dislike? What should change? Just type it.",
+"แอดมินเท่านั้นที่เห็นข้อความนี้": "Only admins can read this",
+"ส่งความเห็น": "Send",
+"เลือกหน้า หรือพิมพ์ก่อนส่ง": "Pick a face or type something first",
+"ไม่พบคำถามนี้แล้ว": "This question is gone",
+"คำถามนี้ปิดแล้ว": "This question is closed",
+"คำตอบเต็มแล้ว ขอบคุณนะ": "We have enough answers now. Thank you!",
+"แอดมินขอความเห็น": "The admins ask for your opinion",
+"ไม่ชอบ": "Dislike",
+"เฉยๆ": "So-so"
 });

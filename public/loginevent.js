@@ -91,7 +91,7 @@ const FN = {
   star(m) { const id = m.item; STARS.has(id) ? STARS.delete(id) : STARS.add(id); try { localStorage.setItem('lt_star', JSON.stringify([...STARS])); } catch { } FX.play('click'); refreshPanel(true); },
   favCar(m) { try { localStorage.getItem('lt_car') === m.v ? localStorage.removeItem('lt_car') : localStorage.setItem('lt_car', m.v); } catch { } refreshPanel(true); },
   qtab(m) {
-    const changed = (panel.kind === 'quests' && m.set.tab !== panel.tab) || ['ptab', 'ftab', 'vtab', 'kt', 'care', 'workshop', 'gtab', 'gcat', 'mt', 'jt', 'rt', 'btab', 'stt'].some(key => key in m.set && panel[key] !== m.set[key]);
+    const changed = (panel.kind === 'quests' && m.set.tab !== panel.tab) || ['ptab', 'ftab', 'vtab', 'kt', 'care', 'workshop', 'gtab', 'gcat', 'mt', 'jt', 'rt', 'btab', 'stt', 'gt'].some(key => key in m.set && panel[key] !== m.set[key]);
     if (changed) {
       panel._page = 0;
       panel._filter = panel._q = '';
@@ -290,8 +290,6 @@ const FN = {
   },
   god(m) { send({ t: 'god', op: m.op, ...(m.id ? { id: m.id } : {}) }); },
   seaTry: m => { SEA.try = SEA.try === m.k ? '' : m.k; SEA.m = -1; seaTick(); refreshPanel(true); },
-  revNew(m, root) { const q = root.querySelector('#revQ')?.value || ''; send({ t: 'review', op: 'new', q }); },
-  revOp(m) { send({ t: 'review', op: m.op, id: m.id }); },
   xmasGo(m) { closePanel(); setGuide(m.key, false, true); },
   story() { storyOpen(); },
   czBet(m) { if (me.money < m.v) return toast(`💵 เงินสดไม่พอแทง ${money(m.v)} · คาสิโนใช้เงินสดเท่านั้น ถอนจากธนาคารก่อนนะ`, '🎰', false); czBetV = m.v; FX.play('click'); refreshPanel(true); },
@@ -332,22 +330,7 @@ const FN = {
   godPin(m, root) { const pin = root.querySelector('#godPin_' + m.login)?.value || ''; if (!confirm(`ตั้ง PIN ใหม่ให้ ${m.login} เป็น ${pin}?`)) return; send({ t: 'god', op: 'setpin', login: m.login, pin }); },
   godName(m, root) { send({ t: 'god', op: 'rename', name: root.querySelector('#godName')?.value || '' }); },
 };
-let bugList = null, bugErrs = [], modReps = null, revList = null;
-// 📝 admin reviews: a question pops up, players tap 1–4, then see how everyone voted
-const REV_L = ['😞 ไม่ชอบ', '😐 เฉยๆ', '🙂 ดี', '😍 ดีมาก'];
-const revBars = p => `<div class="revBars">${REV_L.map((l, i) => { const n = p.c[i], w = p.total ? Math.round(n * 100 / p.total) : 0;
-  return `<div class="rv${p.mine === i + 1 ? ' mine' : ''}"><span class="rl">${i + 1} ${l}</span><span class="rt"><span class="rf" style="width:${w}%"></span></span><span class="rn">${n}</span></div>`; }).join('')}<small>โหวตแล้ว ${p.total} คน · เฉลี่ย ${p.avg || '-'} / 4</small></div>`;
-function revAsk(p) {
-  const d = popup(`📝 <span class="bL"><b>แอดมินขอรีวิว</b><br></span>${esc(p.q)}<span class="bL"><br><small>แตะเลือก 1–4</small></span>`, [...REV_L.map((l, i) => [`${i + 1} ${l}`, i > 1 ? 'good' : '', () => send({ t: 'review', op: 'vote', id: p.id, n: i + 1 })]), ['ไว้ทีหลัง', 'warn', () => { }]], 120000, 'soft');
-  d.classList.add('revAsk'); FX.play('ding');
-}
-function revShow(p) { popup(`📝 ขอบคุณที่รีวิว!<br><b>${esc(p.q)}</b>${revBars(p)}`, [['ปิด', '', () => { }]], 12000).classList.add('revAsk'); }
-function revAdmin() {
-  const L = revList || [];
-  return `<div class="secT">📝 ถามผู้เล่น (โหวต 1–4)</div><div class="sub">คำถามจะเด้งขึ้นให้ทุกคนที่ออนไลน์ และคนที่เข้าเกมทีหลังที่ยังไม่โหวต</div>
-    <div class="rowf"><input id="revQ" maxlength="120" placeholder="เช่น ระบบจัดบ้านใหม่เป็นยังไงบ้าง?">${B('ส่ง', { fn: 'revNew' }, 'primary')}</div>
-    ${revList ? L.map(p => `<div class="bugItem"><b>${p.open ? '🟢' : '⚪'} ${esc(p.q)}</b>${revBars(p)}<div class="rowf">${B(p.open ? '⏸️ ปิดโหวต' : '▶️ เปิดอีกครั้ง', { fn: 'revOp', op: 'close', id: p.id })}${B('🗑️ ลบ', { fn: 'revOp', op: 'del', id: p.id }, 'warn')}</div></div>`).join('') || '<div class="sub">ยังไม่มีคำถาม</div>' : '<div class="sub">กำลังโหลด...</div>'}`;
-}
+let bugList = null, bugErrs = [], modReps = null;
 // quest givers: every quest comes from a townsperson with a painted portrait (public/assets/portraits.*)
 const QUEST_GIVER = {
   job_rancher: { f: 'rancher_m', name: 'ลุงทุ่ง (ฟาร์มปศุสัตว์)', ask: 'ไก่ หมู วัว หิวกันหมดแล้ว มาช่วยลุงเลี้ยงหน่อยหลาน', thx: 'ขยันจริงหลาน ลุงภูมิใจ!' },
