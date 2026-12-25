@@ -4,6 +4,7 @@
 2. อ่าน [PROJECT_CONTEXT](docs/PROJECT_CONTEXT.md), [ROADMAP](docs/ROADMAP.md), [DECISIONS](docs/DECISIONS.md) และเอกสารตามงานก่อนพัฒนา งาน UI อ่าน [DESIGN_SYSTEM](docs/DESIGN_SYSTEM.md) งานทดสอบอ่าน [QA_CHECKLIST](docs/QA_CHECKLIST.md) งานเผยแพร่อ่าน [DEPLOYMENT](docs/DEPLOYMENT.md)
 3. ตรวจ CLAUDE.md, README.md, เอกสารระบบเดิมและโค้ดจริงก่อนใช้ข้อมูล ยึดคำสั่งล่าสุดของเจ้าของและขอบเขตที่อนุมัติ คำแนะนำเก่าให้ pull, commit หรือ push อัตโนมัติไม่ถือเป็นการอนุมัติ ถ้าเอกสารขัดกับโค้ด ให้รายงานความต่าง
 4. สื่อสารภาษาไทย ใช้ English สำหรับ technical identifiers และ source code ใช้ชื่อที่ผู้เล่นเห็นตาม CLAUDE.md
+5. **เจ้าของส่งรูปใหม่มา (ชุด ตัวละคร สัตว์ ของ) = อ่านและทำตาม [new_picture](docs/design/new_picture.md) ให้ครบทุกข้อ** รวมท่านั่ง ท่านอน หลับตา และท่าถือของ
 
 ## ใช้ทุกแชทตั้งแต่เริ่มงาน
 

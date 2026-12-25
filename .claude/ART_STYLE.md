@@ -7,7 +7,7 @@ no text baked into pictures, no drop shadow (the game draws its own).
 ## Sizes the code expects
 | What | Format | Where it goes | Built by |
 |---|---|---|---|
-| Outfit (job clothes / fashion) | 3x3 sheet, plain beige bg (~2400x1792 jpg). Row 1 front walk ×3, row 2 back ×3, row 3 side (facing right) ×3. Same body size every frame. Women's version = `f` + id | `tools/sheets/fashion_<id>.jpg` | `/outfit` skill → `tools/add_fashion.py`, `split_pchar.py`, bump `CH_V` |
+| Outfit, OLD body (new ones: `docs/design/new_picture.md`) | 3x3 sheet, plain beige bg (~2400x1792 jpg). Row 1 front walk ×3, row 2 back ×3, row 3 side (facing right) ×3. Same body size every frame. Women's version = `f` + id | `tools/sheets/fashion_<id>.jpg` | `/outfit` skill → `tools/add_fashion.py`, `split_pchar.py`, bump `CH_V` |
 | Player character frames | 126x96 per frame in `public/assets/pchar*` (layers: base, shirt, pants, hair, dye) | generated | `tools/split_pchar.py` |
 | Walking NPC sheet (e.g. black shaman) | 3 cols x 3 rows, 96x112 per frame, transparent png/webp (row 0 down, 1 side, 2 up) | `public/assets/<name>.webp` | cut like `tools/cut_shaman.py` |
 | Small animated thing (ghost) | 1 row of 3 frames, 96x112 each, transparent png | `public/assets/<name>.png` | drawn ping-pong 0-1-2-1 |

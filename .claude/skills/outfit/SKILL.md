@@ -13,6 +13,8 @@ description: Add a new character outfit (ชุดใหม่) to the game from
 6. Run the /update routine from the NEWS step on, then /check. Look at one screenshot of the new sprite only if something seems off.
 7. Reply in Thai, ≤3 bullets: ชื่อชุด, ขายที่ไหน/ราคา, ต้อง `fly deploy`.
 
+**Checklist with every step (poses, shut eyes, what to look at): `docs/design/new_picture.md`: do all of it.**
+
 # New body (ตัวละครแบบใหม่, Dec 2026) — use this for every new outfit now
 
 Art: one picture per outfit `tools/art_src/newchar/<id>.jpg`, 3 columns × 6 rows (rows 1–3 walk front / back / side, rows 4–6 the same with the arms raised), drawn on the template `tools/art_src/newchar/body.jpg` (attach it to the prompt; prompts in `tools/art_src/newchar/PROMPTS.md`).
