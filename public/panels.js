@@ -3,6 +3,10 @@
 // ------------------------------------------------------------------ panels
 let phoneOrigin = false;
 let panelOpenT = 0;
+// 👆 where the last press landed, and the one that opened this window: a second quick tap on the same spot must not press what just appeared there (fish sold and let go "by themselves", bug 25 Dec)
+let tapAt = { x: -999, y: -999 }, openAt = { x: -999, y: -999, t: -9999 };
+addEventListener('pointerdown', e => { tapAt = { x: e.clientX, y: e.clientY }; }, true);
+const sameTap = () => performance.now() - openAt.t < 900 && Math.hypot(tapAt.x - openAt.x, tapAt.y - openAt.y) < 60;
 // Restore only browsing state. Never restore a transaction or a selection to purchase.
 const menuPositions = new Map();
 const rememberMenus = new Set('achv folks journal career plantshop toolshop furnshop fashion barber arcade auras cstore dealer petshop tshop bakery restaurant balloon eggbook pshop spon news kitchen hospital craft'.split(' '));
@@ -43,7 +47,7 @@ function openPanel(p) {
   if (restore) {
     for (const key of menuKeys) if (saved[key] != null && p[key] == null) p[key] = saved[key];
   }
-  if (diffP) { TRYON = TRYX = null; tryPrev(); } panel = p; panelSig = ''; panelOpenT = performance.now(); if (diffP) { const b = $('#panelBody'); if (b) b.innerHTML = ''; } $('#panel').classList.remove('hidden'); $('#panel').classList.toggle('phMode', p.kind === 'phone'); $('#panel').classList.toggle('sp', SP_KINDS.has(p.kind)); $('#panel').classList.toggle('soc', !!p.soc); $('#panel').classList.toggle('bookMode', p.kind === 'lbook'); refreshPanel(true);
+  if (diffP) { TRYON = TRYX = null; tryPrev(); } panel = p; panelSig = ''; panelOpenT = performance.now(); if (diffP) openAt = { ...tapAt, t: panelOpenT }; if (diffP) { const b = $('#panelBody'); if (b) b.innerHTML = ''; } $('#panel').classList.remove('hidden'); $('#panel').classList.toggle('phMode', p.kind === 'phone'); $('#panel').classList.toggle('sp', SP_KINDS.has(p.kind)); $('#panel').classList.toggle('soc', !!p.soc); $('#panel').classList.toggle('bookMode', p.kind === 'lbook'); refreshPanel(true);
   if (diffP) $('#panelBody').parentElement.scrollTop = restore ? saved.scroll : 0;
   if (p.kind === 'chat' && !TOUCH_UI) setTimeout(() => $('#chatIn')?.focus(), 50);   // phones: no keyboard until they tap the box (it would push the sheet up)
 }
@@ -357,7 +361,7 @@ function bindPanel(root) {
   root.querySelectorAll('[data-m]').forEach(b => { if (armed && armed.m === b.dataset.m && Date.now() < armed.until) { b.dataset.lbl = b.innerHTML; b.innerHTML = '✅ แตะอีกครั้งเพื่อซื้อ'; } });
   sealBind(root);
   root.querySelectorAll('[data-m]').forEach(b => b.onclick = () => {
-    if (performance.now() - panelOpenT < 300 || Date.now() - hamDragged < 400) return;   // (or the tap that ended an icon drag)      // the tap that opened this panel must not also press a button in it
+    if (sameTap() || performance.now() - panelOpenT < 300 || Date.now() - hamDragged < 400) return;   // (or the tap that ended an icon drag)      // the tap that opened this panel must not also press a button in it
     const gc = gemCost(b);
     if (gc > 0 && !me?.gemInf) {
       FX.play('click'); const nm = gemName(b);

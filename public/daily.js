@@ -664,7 +664,7 @@ function meritBox(s, st, open) {
   const on = left ? `<div class="jobbox">🙏 <b>บุญหนุนนำ</b> โชคปลาหายาก x1.3 · ขยะน้อยลง · เหลืออีก ${left} นาที</div>` : '';
   if (s.pool !== 'temple') return on;
   const fish = Object.entries(me.inv).filter(([id, q]) => q > 0 && G.items[id]?.kind === 'fish').sort((a, b) => G.items[a[0]].base - G.items[b[0]].base);
-  const rows = fish.map(([id, q]) => { const mins = Math.min(60, Math.max(2, Math.round(G.items[id].base / 10))); return itemRow(id, B(`🙏 ปล่อย (+${mins} น.)`, { t: 'act', st, a: 'release', item: id }, 'good'), `มี ${q}`); }).join('');
+  const rows = fish.map(([id, q]) => { const mins = Math.min(60, Math.max(2, Math.round(G.items[id].base / 10))); return itemRow(id, B(`🙏 ปล่อย (+${mins} น.)`, { fn: 'fishAsk', q: 'free', item: id, m: { t: 'act', st, a: 'release', item: id } }, 'good'), `มี ${q}`); }).join('');
   return `${on}<details class="sub" style="margin:8px 0" ${open ? 'open' : ''}><summary><b>🙏 ปล่อยปลาทำบุญ</b> · ปลายิ่งแพงยิ่งได้บุญนาน (สูงสุด 3 ชม.)</summary>${rows ? `<div class="list">${rows}</div>` : 'ยังไม่มีปลาในกระเป๋า'}</details>`;
 }
 // rods: the shop list at the fishing club (st) or the bag list (no st): stats, buy, hold

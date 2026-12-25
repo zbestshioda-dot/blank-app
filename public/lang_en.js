@@ -23141,5 +23141,17 @@ Object.assign(window.LT_EN, { "ตั้งฐานตรงนี้": "Build 
 "ขายคืน 1 ชิ้น": "Sell 1 back",
 "วางไว้ {} ชิ้น": "{0} placed",
 "อยู่ชั้น {}": "Storey {0}",
-"แตะแบบที่ชอบ เปลี่ยนให้ชั้น {} ทันที": "Tap one you like. Storey {0} changes at once"
+"แตะแบบที่ชอบ เปลี่ยนให้ชั้น {} ทันที": "Tap one you like. Storey {0} changes at once",
+"ปล่อย": "Release",
+"1 ตัว คืนสระบัว?": "1 back into the pond?",
+"ตัวต่อไปแตะแล้วปล่อยเลย จนกว่าจะปิดหน้านี้": "After this one, each tap lets a fish go until you close this window",
+"ปล่อยเลย": "Release",
+"{} ตัว ตามออเดอร์ ได้ {}?": "x{0} for this order, for {1}?",
+"ทั้งหมด {} ตัว (~{})?": "all {0} (~{1})?",
+"ยกเลิกนำทาง": "Stop navigation",
+"เลือกเหรียญที่อยากโชว์": "Pick medals to show",
+"ขึ้นรถที่ป้ายใกล้สุด": "Ride from the nearest stop",
+"· {} ม.": "· {0} m",
+"{} · {} ม.": "{0} · {1} m",
+"นำทางไป {} — เดินตามลูกศรสีเหลือง (แตะป้ายบนหัวเพื่อยกเลิก)": "Navigate to {0} — follow the yellow arrow (tap the sign over your head to cancel)"
 });

@@ -31,14 +31,15 @@ function goHome() {
 // 🙋 tap your own character (user-set 12 Dec, replaces the 💼 back-to-work button): walk to work, or to the nearest 🏍️ win / 🚌 bus stop to ride home
 function selfMenu() {
   const none = me?.career === 'none', wk = workTarget(me?.career), work = goWork, home = goHome; khDone('self');
-  // 🪵 a small wood board over the town with two big picture buttons (user ask 12 Dec): where each one takes you is written under it
+  // 🪧 two picture cards: your workplace and your home; under each one where the way leads
   $('#selfMenu')?.remove();
-  const wl = none ? 'พี่ฟ้าพาไปสมัคร' : targetOf(wk)?.label || '';
+  const m = P.get(myId), T = none ? null : targetOf(wk), A = T && AREA[T.area], at = A?.kind === 'room' ? A.outside || T : T, here = m && mapOf(areaOf(m.x, m.y)?.id), wd0 = m && at && A && mapOf(T.area) === here && !roomOf(m.x, m.y) ? ` · ${Math.round(Math.hypot(at.x - m.x, at.y - m.y))} ม.` : '';
+  const wl = none ? 'พี่ฟ้าพาไปสมัคร' : T ? ((A?.kind === 'room' && A.label || T.label || '').replace(/ \(.*\)$/, '')) + wd0 : '';
   const d = document.createElement('div'); d.id = 'selfMenu';
-  d.innerHTML = `<b><img src="assets/hud/where.webp?v=d1" alt="">จะไปไหนดี?</b><div><button type="button" data-a="w"><span style="--ic:url(assets/hud/work.webp?v=d1)"></span><strong>${none ? 'หางานแรก' : 'กลับไปทำงาน'}</strong>${wl ? `<small>${esc(wl)}</small>` : ''}</button><button type="button" data-a="h"><span style="--ic:url(assets/hud/home.webp?v=d1)"></span><strong>กลับบ้าน</strong><small>วิน / ป้ายรถเมล์ใกล้สุด</small></button></div><button type="button" class="smX" aria-label="ปิด"></button>`;
+  d.innerHTML = `<b>จะไปไหนดี?</b><div><button type="button" data-a="w"><span style="--ic:url(assets/hud/work.webp?v=d1)${none ? '' : `;--bg:url(${pcJbg(me.career)})`}"></span><strong>${none ? 'หางานแรก' : 'ไปทำงาน'}</strong>${wl ? `<small>${esc(wl)}</small>` : ''}</button><button type="button" data-a="h"><span class="hm"${me.hown ? '' : ' style="--ic:url(assets/hud/home.webp?v=d1)"'}>${me.hown ? mhPic(Math.max(1, me.hown.lv || 1)) : ''}</span><strong>กลับบ้าน</strong><small>${here === 'housing' && me.hown ? 'เดินไปหน้าบ้าน' : 'ขึ้นรถที่ป้ายใกล้สุด'}</small></button></div><button type="button" class="smX" aria-label="ปิด"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2l-6 6"/></svg></button>`;
   const close = () => { d.remove(); removeEventListener('pointerdown', out, true); }, out = e => { if (!d.contains(e.target)) close(); };
   d.onclick = e => { const b = e.target.closest('button'); if (!b) return; FX.play('click'); if (b.dataset.a === 'w') work(); else if (b.dataset.a === 'h') home(); close(); };
-  document.body.append(d); setTimeout(() => addEventListener('pointerdown', out, true), 0); setTimeout(close, 12000);
+  document.body.append(d); bindSpr(d); setTimeout(() => addEventListener('pointerdown', out, true), 0); setTimeout(close, 12000);
 }
 const QUEST_TARGET = { work: 'office', harvest: 'estate', fish: 'fishclub', buy: 'cstore3', cook: 'kitchen', treat: 'hospital', deliver: 'rider', sell: 'market', eat: 'restaurant', sit: 'seatbSW', study: 'school', play: 'arcade' };
 const questTgt = t => QUEST_TARGET[t] || (t.startsWith('job_') ? workTarget(t.slice(4)) : null);
@@ -48,7 +49,7 @@ function setGuide(key, quiet, auto) {
   guide = g; autoNav = !!auto; autoPath = null;
   if ((g.label === 'เจ้าหน้าที่' || g.label === window.tr?.('เจ้าหน้าที่')) && STAFF_AT[key]) g.label = STAFF_AT[key].short;
   { const m0 = P.get(myId); if (m0 && !g.player && g.x != null && Math.hypot(m0.x - g.x, m0.y - g.y) < 1.6) { quiet = true; autoNav = false; g.here = 1; } }   // already there: no walking notice
-  if (!quiet) { toast(auto ? `กำลังเดินไป ${g.label} (ขยับจอยเพื่อหยุดเดินเอง)` : `นำทางไป ${g.label} — เดินตามลูกศรสีเหลือง (ยกเลิกได้ที่ปุ่มใต้สถานะ)`, '📍'); FX.play('notice'); }
+  if (!quiet) { toast(auto ? `กำลังเดินไป ${g.label} (ขยับจอยเพื่อหยุดเดินเอง)` : `นำทางไป ${g.label} — เดินตามลูกศรสีเหลือง (แตะป้ายบนหัวเพื่อยกเลิก)`, '📍'); FX.play('notice'); }
   paintNav(); placeLog();
 }
 // the next point to walk to: room exit -> gate to the right map -> building door -> target
@@ -74,24 +75,56 @@ function drawGuide(X, Y, t) {
   const tg = nextHop(m, guide); if (!tg) { guide = null; paintNav(); return; }
   const d = Math.hypot(tg.x - m.x, tg.y - m.y);
   if (tg.final && d < 2) { const here = guide.here || guide.onboarding; guide = null; paintNav(); placeLog(); if (!here) { FX.play('ding'); toast('ถึงแล้ว! กดปุ่มใหญ่ได้เลย', '📍'); } return; }   // already standing there: the glowing button says it, no extra notice
-  wayArrow(m, tg, X, Y, t);
+  wayArrow(m, tg, X, Y, t, !guide.alms); navTell(tg, d);
 }
 // the big yellow arrow round the player + a pulsing ring on the spot (also used by drawMisGuide indoors)
 let wayT = -1e9; const wayOn = () => performance.now() - wayT < 400;   // while it shows, notices keep off the arrow and the distance under your feet (placeNotices, popSelf)
 const wayMark = () => { const on = wayOn(); wayT = performance.now(); if (!on && $('#notices').firstChild) placeLogSoon(); };   // (called by every arrow round the player: this one and the small blue one of a job, drawMisGuide)
-function wayArrow(m, tg, X, Y, t) {
-  wayMark();
-  const dx = tg.x - m.x, dy = tg.y - m.y, d = Math.hypot(dx, dy);
-  const a = Math.atan2(dy, dx), cx = m.rx * TS + X, cy = m.ry * TS + Y, r = TS * 1.15 + Math.sin(t / 180) * 4;
-  ctx.save(); ctx.translate(cx + Math.cos(a) * r, cy + Math.sin(a) * r); ctx.rotate(a);
-  ctx.fillStyle = '#ffc94d'; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(TS * .42, 0); ctx.lineTo(-TS * .24, -TS * .3); ctx.lineTo(-TS * .1, 0); ctx.lineTo(-TS * .24, TS * .3); ctx.closePath(); ctx.fill(); ctx.stroke();
+// one arrowhead for every way sign: folded in the middle, a light and a dark half (gold = the way you asked for, blue = your job's next step)
+const WAY_GOLD = ['#ffe08a', '#e2a02f'], WAY_BLUE = ['#a9d8ff', '#4d93d8'];
+function wayHead(x, y, a, k, C) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.lineJoin = 'round';
+  const half = s => { ctx.beginPath(); ctx.moveTo(k, 0); ctx.lineTo(-k * .58, s * k * .7); ctx.lineTo(-k * .24, 0); ctx.closePath(); };
+  ctx.strokeStyle = '#3a2210'; ctx.lineWidth = Math.max(3, k * .26); for (const s of [-1, 1]) { half(s); ctx.stroke(); }
+  const up = Math.cos(a) >= 0 ? -1 : 1; for (const s of [-1, 1]) { ctx.fillStyle = C[s === up ? 0 : 1]; half(s); ctx.fill(); }   // (the light always falls from above)
   ctx.restore();
-  const gx = tg.x * TS + X, gy = tg.y * TS + Y;
-  ctx.strokeStyle = `rgba(255,201,77,${.55 + .45 * Math.sin(t / 160)})`; ctx.lineWidth = 4;
-  ctx.beginPath(); ctx.ellipse(gx, gy + TS * .15, TS * 1.2, TS * .6, 0, 0, 7); ctx.stroke();
-  { const by = gy - TS * .75 - Math.abs(Math.sin(t / 220)) * TS * .3, w = TS * .34;   // a bouncing pointer over the spot: seen even while a notice covers the arrow at your feet
-    ctx.fillStyle = '#ffc94d'; ctx.strokeStyle = 'rgba(0,0,0,.65)'; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(gx, by + w); ctx.lineTo(gx - w, by - w * .5); ctx.lineTo(gx - w * .36, by - w * .5); ctx.lineTo(gx - w * .36, by - w * 1.5); ctx.lineTo(gx + w * .36, by - w * 1.5); ctx.lineTo(gx + w * .36, by - w * .5); ctx.lineTo(gx + w, by - w * .5); ctx.closePath(); ctx.stroke(); ctx.fill(); }
-  if (!dlgQ) sign(`📍 ${tg.label} · ${Math.round(d)} ม.`, cx, cy + TS * (1.05 + .8 * Math.max(0, Math.sin(a))), { size: TS * .3, bg: 'rgba(255,201,77,.95)', color: '#222' });   // (lower while the arrow points down: it used to lie on the arrow)
+}
+// `plate` = the plate over your head names the place, so nothing is written at your feet
+function wayArrow(m, tg, X, Y, t, plate) {
+  wayMark(); if (townMotion.matches) t = 0;
+  const dx = tg.x - m.x, dy = tg.y - m.y, d = Math.hypot(dx, dy);
+  const a = Math.atan2(dy, dx), cx = m.rx * TS + X, cy = m.ry * TS + Y, r = TS * 1.15 + Math.sin(t / 220) * 3;
+  wayHead(cx + Math.cos(a) * r, cy + Math.sin(a) * r, a, TS * .4, WAY_GOLD);
+  const gx = tg.x * TS + X, gy = tg.y * TS + Y, q = (t / 1500) % 1, ring = (k, al) => { ctx.globalAlpha = al; ctx.beginPath(); ctx.ellipse(gx, gy + TS * .15, TS * 1.1 * k, TS * .52 * k, 0, 0, 7); };
+  ctx.save(); ctx.fillStyle = '#ffd873'; ring(.8, .22); ctx.fill(); ctx.strokeStyle = '#3a2210'; ctx.lineWidth = 5; ring(.8, .55); ctx.stroke(); ctx.strokeStyle = '#ffd873'; ctx.lineWidth = 2.5; ring(.8, 1); ctx.stroke(); ring(.8 + q * .3, 1 - q); ctx.stroke();
+  { const by = gy - TS * .05 - Math.abs(Math.sin(t / 320)) * TS * .16, w = TS * .3, hy = by - w * 1.55;   // a map pin standing on the spot: seen even while a notice covers the arrow at your feet
+    ctx.globalAlpha = 1; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(gx, by); ctx.quadraticCurveTo(gx - w * .25, by - w * .55, gx - w * .84, hy + w * .55); ctx.arc(gx, hy, w, Math.PI * .815, Math.PI * .185); ctx.quadraticCurveTo(gx + w * .25, by - w * .55, gx, by); ctx.closePath();
+    ctx.strokeStyle = '#3a2210'; ctx.lineWidth = 4; ctx.stroke(); ctx.fillStyle = '#d8452f'; ctx.fill(); ctx.save(); ctx.clip(); ctx.fillStyle = 'rgba(70,10,5,.28)'; ctx.fillRect(gx + w * .25, hy - w * 2, w, w * 4); ctx.restore();
+    ctx.fillStyle = '#fff3d6'; ctx.beginPath(); ctx.arc(gx, hy, w * .42, 0, 7); ctx.fill(); }
+  ctx.restore();
+  if (!dlgQ && !plate) sign(`${tg.label} · ${Math.round(d)} ม.`, cx, cy + TS * (1.05 + .8 * Math.max(0, Math.sin(a))), { size: TS * .28, bg: 'rgba(58,34,16,.94)', border: '#e2b25a', color: '#fff0cf' });   // (lower while the arrow points down: it used to lie on the arrow)
+}
+// 📍 the plate over your head: where to, how far, ✕ = stop. Indoors or on another map it also says which door comes first
+let navSay = '';
+function navTell(tg, d) {
+  const e = $('#navX i'); if (!e) return; const far = `${Math.round(d)} ม.`, via = tg.final || !guide?.label || tg.label.startsWith(guide.label) ? '' : tg.label, s = via ? `${via} ${far}` : far;
+  if (navSay !== s || !e.firstChild) { navSay = s; e.textContent = tr(s); }
+}
+// ✨ the way you walk by itself: small gold marks running along it, none under your feet
+function wayTrail(m, pts, X, Y, t) {
+  const L = [[m.rx, m.ry], ...pts], gap = .62, run = townMotion.matches ? 0 : (t / 900) % 1 * gap; let at = 0, next = run + gap, all = 0;
+  for (let i = 1; i < L.length; i++) all += Math.hypot(L[i][0] - L[i - 1][0], L[i][1] - L[i - 1][1]);
+  ctx.save(); ctx.lineCap = ctx.lineJoin = 'round';
+  for (let i = 1; i < L.length; i++) {
+    const [x0, y0] = L[i - 1], ax = L[i][0] - x0, ay = L[i][1] - y0, n = Math.hypot(ax, ay); if (n < .01) continue;
+    for (; next <= at + n; next += gap) {
+      const q = (next - at) / n, x = (x0 + ax * q) * TS + X, y = (y0 + ay * q) * TS + Y; if (x < -20 || y < -20 || x > innerWidth + 20 || y > innerHeight + 20) continue;
+      const al = Math.min(1, Math.max(0, (next - 1.35) / .6), Math.max(0, (all - next) / .5)); if (al <= 0) continue;
+      const u = ax / n, v = ay / n, k = TS * .11; ctx.globalAlpha = al; ctx.beginPath(); ctx.moveTo(x - u * k - v * k * 1.2, y - v * k + u * k * 1.2); ctx.lineTo(x + u * k * .6, y + v * k * .6); ctx.lineTo(x - u * k + v * k * 1.2, y - v * k - u * k * 1.2);
+      ctx.strokeStyle = 'rgba(58,34,16,.75)'; ctx.lineWidth = Math.max(5, TS * .13); ctx.stroke(); ctx.strokeStyle = '#ffd873'; ctx.lineWidth = Math.max(2.5, TS * .065); ctx.stroke();
+    }
+    at += n;
+  }
+  ctx.restore();
 }
 

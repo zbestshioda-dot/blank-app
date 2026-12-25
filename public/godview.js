@@ -112,7 +112,7 @@ function gvPlayer(x) {
 const gvNum = n => { n = n || 0; const a = Math.abs(n); return a >= 1e9 ? (n / 1e9).toFixed(a < 1e10 ? 2 : 1) + 'B' : a >= 1e6 ? (n / 1e6).toFixed(a < 1e7 ? 2 : 1) + 'M' : n.toLocaleString('en-US'); };
 function godPanel() {
   if (!me.admin) return ''; if (!GV_TAB[godTab]) godTab = 'home'; const T = GVH?.todo || {}, sub = { review: 'ถามความเห็นผู้เล่น', book: 'ประวัติการสิง' }[godTab];
-  return `<h2>God mode</h2><div class="fk gv ${godTab}">${sub ? fkTop('กลับ', { fn: 'godTab', tab: 'home' }, sub) : fkTabBar([['home', '👑', 'หน้าแรก'], ['who', '🔎', 'ผู้เล่น', T.sus], ['me', '🧍', 'ตัวฉัน'], ['event', '🎉', 'อีเวนต์'], ['bug', '🐞', 'บั๊ก', T.bug || T.err]].map(([k, i, n, dot]) => [k, i, n, { fn: 'godTab', tab: k }, dot]), godTab)}${GV_TAB[godTab]()}</div>`;
+  return `<h2>God mode</h2><div class="fk gv ${godTab}">${sub ? fkTop('กลับ', { fn: 'godTab', tab: 'home' }, sub) : fkTabBar([['home', '👑', 'หน้าแรก'], ['who', '🔎', 'ผู้เล่น', T.sus], ['me', '🧍', 'ตัวฉัน'], ['event', '🎉', 'อีเวนต์'], ['bug', '🐞', 'บั๊ก', T.bug || T.err]].map(([k, i, n, dot]) => [k, '', n, { fn: 'godTab', tab: k }, dot]), godTab)}${GV_TAB[godTab]()}</div>`;
 }
 let gvLate = 0;
 function gvShow() { const r = $('#gvR'); if (!r) return; r.innerHTML = gvFound(); const n = $('#gvN'); if (n) n.hidden = !!GV.q.trim(); bindPanel(r); ctcBind(r); }

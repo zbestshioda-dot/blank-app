@@ -264,10 +264,7 @@ function drawMisGuide(X, Y, t) {
   if (!tg.final) return guide ? undefined : wayArrow(s, tg, X, Y, t);
   const vague = goal.vague, dx = tg.x - s.rx, dy = tg.y - s.ry, d = Math.hypot(dx, dy); if (d < (vague ? 7 : 3)) return; wayMark();
   const a = Math.atan2(dy, dx), r = TS * 1.05, cx = s.rx * TS + X + Math.cos(a) * r, cy = s.ry * TS + Y + TS * .2 + Math.sin(a) * r * .6;
-  ctx.save(); ctx.translate(cx, cy); ctx.rotate(a);
-  ctx.fillStyle = vague ? 'rgba(255,190,60,.9)' : 'rgba(90,170,255,.95)'; ctx.strokeStyle = 'rgba(0,0,0,.5)'; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(TS * .3, 0); ctx.lineTo(-TS * .12, -TS * .18); ctx.lineTo(-TS * .04, 0); ctx.lineTo(-TS * .12, TS * .18); ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.restore();
+  wayHead(cx, cy, a, TS * .28, vague ? WAY_GOLD : WAY_BLUE);
   ctx.font = `700 ${Math.round(TS * .24)}px 'Kodchasan',sans-serif`; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.fillStyle = '#fff';
   const lx = s.rx * TS + X + Math.cos(a) * r * 1.55, ly = s.ry * TS + Y + TS * .2 + Math.sin(a) * r * .95; const txt = `${Math.round(d)} ม.`;
   ctx.strokeText(txt, lx, ly); ctx.fillText(txt, lx, ly);

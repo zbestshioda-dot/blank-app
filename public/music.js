@@ -229,7 +229,8 @@ function paintNav() {
   const b = $('#navX');
   if (!guide || guide.alms) { b.classList.add('hidden'); return; }   // 🙏 the alms round has its own chip
   if (b.classList.contains('hidden')) setTimeout(popMoved, 80);   // (once it floats over your head) nothing stays on it
-  b.classList.remove('hidden'); b.textContent = `✖ ยกเลิกนำทาง${guide.label ? ': ' + guide.label : ''}`;
+  b.classList.remove('hidden'); b.setAttribute('aria-label', tr('ยกเลิกนำทาง'));
+  b.innerHTML = `<b>${esc(guide.label || 'นำทาง')}</b><i></i><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2l-6 6"/></svg>`;
 }
 // office runners: after an envelope is delivered, one tap walks you back to the office front desk for the next one
 function paintDocBack() {   // 💼 gone: tap your own character instead (selfMenu in navmaps.js, user-set 12 Dec)

@@ -255,12 +255,9 @@ function draw(t) {
   drawGuide(X, Y, t); drawSniff(X, Y, t); cropTags();
   if (autoPath) {                          // tap-to-walk route: dotted line and a marker where you tapped
     const m = P.get(myId);
-    ctx.save(); ctx.setLineDash([TS * .14, TS * .14]); ctx.lineDashOffset = townMotion.matches ? 0 : -t / 40; ctx.lineWidth = Math.max(3, TS * .08); ctx.lineCap = 'round';
-    ctx.strokeStyle = 'rgba(255,201,77,.9)'; ctx.beginPath(); ctx.moveTo(m.rx * TS + X, m.ry * TS + Y);
-    for (const point of autoPath.pts) ctx.lineTo(point[0] * TS + X, point[1] * TS + Y);
-    ctx.stroke(); ctx.setLineDash([]);
+    wayTrail(m, autoPath.pts, X, Y, t); ctx.save();
     const [gx, gy] = autoPath.goal, pr = townMotion.matches ? 1 : 1 + Math.sin(t / 160) * .12;
-    ctx.strokeStyle = '#ffc94d'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(gx * TS + X, gy * TS + Y, TS * .32 * pr, TS * .16 * pr, 0, 0, 7); ctx.stroke(); ctx.restore();
+    if (!guide) { ctx.beginPath(); ctx.ellipse(gx * TS + X, gy * TS + Y, TS * .32 * pr, TS * .16 * pr, 0, 0, 7); ctx.strokeStyle = 'rgba(58,34,16,.7)'; ctx.lineWidth = 5; ctx.stroke(); ctx.strokeStyle = '#ffd873'; ctx.lineWidth = 2.5; ctx.stroke(); } ctx.restore();
   }
   if (myRoom) drawRoomLabels(myRoom, X, Y, t);
   pfm('signs+fx');
