@@ -111,7 +111,7 @@ $('#updLater').onclick = () => { $('#updBar').classList.add('hidden'); window._u
 const EMO_KEYS = ['😊', '😂', '😜', '😍', '😘', '☺️', '😢', '😭', '😱', '😵', '😠', '😡', '😴', '🤩', '🤔', '💡', '😅', '😎', '👍', '🙏', '👋', '✌️', '🫰', '👏'];
 const EMO_ALIAS = { '😀': '😊', '💤': '😴', '❤️': '🫰', '🎉': '👏', '❓': '🤔', '🔥': '😡' };
 const EMOJIS = EMO_KEYS;
-const EMO_SHEET = new Image(); EMO_SHEET.src = 'assets/emotes.webp?v=1';
+const EMO_SHEET = new Image(); lateImg(EMO_SHEET, 'assets/emotes.webp?v=1');
 function drawEmo(e, x, y, sz) {   // a painted emote centred on x, y (falls back to the emoji when it has no picture)
   const i = EMO_KEYS.indexOf(EMO_ALIAS[e] || e);
   if (i >= 0 && EMO_SHEET.complete && EMO_SHEET.naturalWidth) { ctx.drawImage(EMO_SHEET, (i % 6) * 96, (i / 6 | 0) * 96, 96, 96, x - sz / 2, y - sz / 2, sz, sz); return; }

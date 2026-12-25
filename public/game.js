@@ -8,6 +8,11 @@ if (!/^(newlifetownth\.fly\.dev|(www\.)?lifetown\.asia|localhost|127\.0\.0\.1)$/
   return;
 }
 const $ = s => document.querySelector(s);
+// 🐢 the town's big pictures and the music wait until somebody touches the login page (a visitor who only looks loads ~2 MB, not 8); a phone that played before starts at once
+const LATE = { on: false, q: [] }, late = f => { if (LATE.on) f(); else LATE.q.push(f); }, lateImg = (im, src) => (late(() => { im.src = src; }), im);
+const lateGo = () => { if (LATE.on) return; LATE.on = true; for (const f of LATE.q.splice(0)) f(); };
+try { if (localStorage.getItem('lt_creds') || /gcred=/.test(location.hash)) LATE.on = true; } catch { }
+for (const e of ['pointerdown', 'touchstart', 'keydown', 'focusin']) addEventListener(e, lateGo, { capture: true, passive: true, once: true });
 // Read only known channel names before removing the invitation code from the URL.
 const campaignChannels = ['facebook', 'tiktok', 'youtube', 'line', 'discord'];
 const campaignClips = ['fish', 'home', 'chef'];
@@ -201,6 +206,7 @@ function ldTip(t) {   // Thai lines break at the spaces only (each phrase its ow
   e.classList.remove('in'); void e.offsetWidth; e.classList.add('in');
 }
 function loadScr(on) {
+  if (on) lateGo();
   const el = $('#loadScr'); if (!el) return;
   if (on) { if (LD.on) return; LD.on = true; LD.t0 = performance.now(); LD.shown = 0; el.classList.remove('hidden', 'out'); ldTip(eerTip(LD_TIPS)); loadTick(); }
   else if (LD.on) { LD.on = false; el.classList.add('out'); setTimeout(() => { if (!LD.on) el.classList.add('hidden'); }, 380); }

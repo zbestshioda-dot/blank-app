@@ -8,7 +8,7 @@ const BGM = { vol: .42, buf: {}, src: {}, gain: {}, loading: {}, raw: {} };
 // All tracks are mono. Decode directly at playback resolution off the game thread.
 const audioDecoders = new Map();
 function bgmLoad(k, ac) {
-  if (BGM.loading[k]) return;
+  if (BGM.loading[k] || !LATE.on) return;   // (no sound before the first touch anyway)
   BGM.loading[k] = 1;
   const rate = FX.opts.liteAudio ? 16000 : 24000;
   let decoder = ac;
@@ -266,7 +266,7 @@ $('#mapX').onclick = closeMap;
 $('#mapView').addEventListener('pointerdown', e => { if (e.target.id === 'mapView') closeMap(); });
 $('#panel').addEventListener('pointerdown', e => { if (e.target === $('#panel')) closePanel(); });
 // 📣 event banners: a swipeable strip on the phone home screen and the events app; tap opens the event
-const EV_DIST = new Image(); EV_DIST.src = 'assets/ev_dist.webp?v=1';   // 🗺️ shown only once the picture is uploaded
+const EV_DIST = new Image(); lateImg(EV_DIST, 'assets/ev_dist.webp?v=1');   // 🗺️ shown only once the picture is uploaded
 function evBanners() {
   const mo = new Date(Date.now() + 7 * 3600e3).getUTCMonth() + 1;
   const list = [...(EV_DIST.naturalWidth ? [['dist', 'openDist']] : []), ...(mo === 11 || mo === 12 ? [['xmas', 'openCal']] : []), ['auc', 'openAuc'], ['home', 'openHomes'], ['fish', 'openCal']];

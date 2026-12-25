@@ -467,7 +467,7 @@ function drawSprinkler(e, X, Y, t) {
 // a sheet copied onto a canvas of our own once it is in: some phones mix up the memory of pictures they let go and draw another one in its place (25 Dec: beds covered in snowy leaves)
 function keptSheet(src) {
   const c = document.createElement('canvas'), im = new Image(); c.naturalWidth = 0; c.complete = false;
-  im.onload = () => { c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); c.naturalWidth = c.width; c.complete = true; }; im.src = src; return c;
+  im.onload = () => { c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); c.naturalWidth = c.width; c.complete = true; }; late(() => { im.src = src; }); return c;
 }
 const CROP_TINT = {}, CROP_IMG = keptSheet('assets/crops.webp?v=3'), CROP_ROW = { rice: 0, corn: 1, chili: 2, durian: 3, tomato: 4, sunflower: 5, pumpkin: 6, watermelon: 7, carrot: 8, strawberry: 9 };
 function cropTint(id) {                         // the ripe crop's colour, for the buds (sampled once from its emoji)

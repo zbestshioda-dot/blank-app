@@ -55,7 +55,7 @@ function handle(m) {
       loginBusy(false); wantLogin = false; $('#loginForm').classList.add('hidden');
       $('#createName').textContent = m.quick ? 'เล่นได้เลย ผูกบัญชีทีหลังในตั้งค่า' : 'ID: ' + m.name; $('#inCname').value = ''; introPlay(); break;
     case 'kicked': wantLogin = false; toast(m.msg, '⚠️', false); if (G) setTimeout(() => location.reload(), 2500); break;
-    case 'init':
+    case 'init': lateGo();
       try { localStorage.setItem('lt_been', 1); } catch { }   // (played on this device before: the login page shows the ID fields first, index.html)
       if (!G) { OBX.egg = false; OBX.rewardAt = 0; }
       if (m.relog) {
