@@ -8067,7 +8067,7 @@ function login(ws, m, pre, gNew) {
   if (a.ob?.done && !a.nx && a.career === 'none' && lvl(a) <= 2 && now() - a.ob.done < 7 * 864e5) nxStart(a, 1);   // 🪧 joined in the last week, still with no job: the bar only, nothing pops
   { const back = FH.refund(a); if (back) { sysMail(a, `🏠 ตอนนี้บ้านแจกฟรีทุกคนแล้ว! คืนเงินค่าบ้านที่คุณเคยซื้อ ${money(back)} ให้แล้ว · ชั้น สวน และเฟอร์นิเจอร์ที่ต่อเติมไว้ยังอยู่ครบ`); setTimeout(() => a.ws === ws && toast(a, `🏠 คืนเงินค่าบ้าน ${money(back)} แล้ว (บ้านแจกฟรีทุกคน)`, '💰'), 7000); }
     if (FH.give(a, Math.floor(Math.random() * D.HOME_STYLES.length)) && !a.yfreeEver) { a.yfreeEver = 1; starterYard(a); } a.sd = true; }   // no home yet: a free small home (a bed inside, 2 veg plots)
-  if (isAdmin(a)) for (const [id, o] of Object.entries(D.OUTFITS)) if (o.adm && !(a.outfits || []).includes(id)) a.outfits = [...(a.outfits || []), id];
+  if (isAdmin(a)) for (const [id, o] of Object.entries(D.OUTFITS)) if ((o.adm || YGIFT.PICKS.includes(id)) && !(a.outfits || []).includes(id)) a.outfits = [...(a.outfits || []), id];
   MPERK.syncLimo(a, mayorPerk(a), D.VEHICLES);   // 🏛️ the mayor's limousine: only while in office
   if (isAdmin(a)) {   // 👽 admin-only pets and vehicles, and one of each new egg once (to try the hatching before eggs go on sale)
     for (const [id, p] of Object.entries(D.PETS)) if (p.adm && !(a.pets || []).includes(id)) a.pets = [...(a.pets || []), id];

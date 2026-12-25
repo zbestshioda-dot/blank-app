@@ -11,4 +11,5 @@ const s = fs.readFileSync(__dirname + '/index.js', 'utf8'), m = s.slice(s.indexO
 assert.ok(/const SAVE_KEYS = \[[^\]]*'yg'/.test(s)); assert.ok(m.indexOf('YGIFT.claim') > 0 && m.indexOf('YGIFT.claim') < m.indexOf('x.got = 1'));
 assert.ok(/yg: a\.yg/.test(s), 'starting over does not send a second letter');
 assert.ok(/mlAll\(\).*mlPk/.test(fs.readFileSync(__dirname + '/../public/mailview.js', 'utf8')));
+assert.ok(/isAdmin\(a\)\) for .*o\.adm \|\| YGIFT\.PICKS\.includes\(id\)/.test(s), 'admins get all three at login (user, 25 Dec)');
 console.log('yeargift ok');
