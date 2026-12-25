@@ -86,7 +86,7 @@ function nearestPerson(r = 3) {
   const m = P.get(myId); if (!m) return null; const here = areaOf(m.x, m.y)?.id;
   let best = null, bd = r;
   for (const p of P.values()) {
-    if (!inMyDim(p) || p.id === myId || p.zb || p.hg || areaOf(p.x, p.y)?.id !== here) continue;
+    if (!inMyDim(p) || p.id === myId || p.np && !me?.admin || p.zb || p.hg || areaOf(p.x, p.y)?.id !== here) continue;
     const d = Math.hypot(p.x - m.x, p.y - m.y); if (d < bd) { bd = d; best = p; }
   }
   return best;

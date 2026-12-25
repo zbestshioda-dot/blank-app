@@ -99,6 +99,7 @@ const TICK = 100;
 // admins (lower-case login IDs). Admins play with normal stats; the god-mode menu can switch on
 // "no cooldowns" / "locked full stats" and top up money. Extra admins via ADMINS=a,b
 const ADMINS = new Set(['james2324', 'admin', ...String(process.env.ADMINS || '').toLowerCase().split(',').map(x => x.trim()).filter(Boolean)]);
+const isShut = (o, by) => String(o?.login || '').toLowerCase() === 'james2324' && o !== by && !isAdmin(by);   // 🙈 this admin's page can't be opened by players (user-set 25 Dec); other admins can
 const isAdmin = a => !!a && ADMINS.has(String(a.login ?? a.name ?? '').toLowerCase());   // guests have login '' -> never admin, whatever their name
 const godInf = a => isAdmin(a) && a.god?.inf !== false;   // admins: unlimited money + gems unless switched off
 const INF_MONEY = 1e9;
@@ -7748,7 +7749,7 @@ function outfitOf(a) {
 function frameOf(a) { const f = D.FRAMES[a.frame]; return f && ((a.frames || []).includes(f.id) || f.locked && isAdmin(a)) ? f.id : -1; }
 function pubInfo(a) {
   return { id: a.id, name: a.name, av: a.avatar, c: a.career, lv: lvl(a), dz: (a.dz || []).map(() => '🤒'),   // which disease it is: only the patient knows (a doctor reads the symptoms)
-    pose: a.down ? a.down.kind : a.pose, red: CRIME.crookOf(a) ? 1 : 0, title: titleOf(a), tr: titleRar(a), mayo: mayorPerk(a) ? 1 : 0, fx: FXP.pub(a), pic: a.pic ? 1 : 0, sad: depressed(a) ? 1 : 0, g: a.gender, lk: a.look, adm: isAdmin(a) ? 1 : 0, ap: isAdmin(a) && a.god?.plain ? 1 : 0, nn: isAdmin(a) && a.god?.noname ? 1 : 0,
+    pose: a.down ? a.down.kind : a.pose, red: CRIME.crookOf(a) ? 1 : 0, title: titleOf(a), tr: titleRar(a), mayo: mayorPerk(a) ? 1 : 0, fx: FXP.pub(a), pic: a.pic ? 1 : 0, sad: depressed(a) ? 1 : 0, g: a.gender, lk: a.look, adm: isAdmin(a) ? 1 : 0, ap: isAdmin(a) && a.god?.plain ? 1 : 0, nn: isAdmin(a) && a.god?.noname ? 1 : 0, np: isShut(a) ? 1 : 0,
     of: outfitOf(a), og: a.outfit && outfitOf(a) === a.outfit && a.ofg && a.ofg !== a.gender ? a.ofg : '', utR: (q => q && q.stage === 'ready' && a.ut.night?.s[q.si] ? [utC().x + a.ut.night.s[q.si].x, utC().y + a.ut.night.s[q.si].y] : 0)(a.ut?.q), pp: Math.min(3, GR.level(a, 'ppe')), afk: a.afk ? 1 : 0, wd: wantedOf(a), bad: (a.virtue || 0) <= -500 ? 1 : 0, jl: inJail(a) ? 1 : 0, fn: a.fun ? `${a.fun.k}:${a.fun.slot}` : '', gk: a.pose === 'gym' && a.gym ? a.gym.k : '', fl: FLY.flying(a, isAdmin) ? 1 : 0, wg: FLY.winged(a, isAdmin) ? 1 : 0, veh: a.ride || '', vc: VP.hueOf(a), ps: a.pass || 0, pt: a.pet && (a.pets || []).includes(a.pet) ? a.pet : '', pn: a.pet ? a.pnames?.[a.pet] || '' : '', plv: a.pet && (a.pets || []).includes(a.pet) ? petBondLv(a, a.pet) : 0, pl: a.leash && a.leashOn ? 1 : 0, mc: cardOn(a) ? 1 : 0, vl: VIP.lvOf(a.paidThb), vg: VIP.glowOn(a, now()) ? 1 : 0, fc: castPub(a), ...HOLD.rosterHold(a), um: hasUmb(a) ? (a.umbc >= 0 && a.umbc < 6 ? 2 + a.umbc : 1) : 0, bl: a.balloon && (a.balloons || []).includes(a.balloon) ? a.balloon : '', au: a.aura && (a.auras || []).includes(a.aura) ? a.aura : '', dk: drunkPub(a), sg: barStage && barStage.id === a.id && barStage.until > now() ? barStage.until : 0, gg: (() => { const g = gangOf(a); return g ? [g.icon, g.name, g.color] : 0; })() };
 }
 // others see you fishing: 1 waiting, 2 a bite, 3 fighting a fish
@@ -9479,7 +9480,7 @@ function onMessage0(ws, raw) {
     case 'sealsee': { const v = m.told ? 1 : 2; if (SEAL.view(a, isAdmin(a)) && (a.seal?.v || 0) < v) { a.seal = { ...a.seal, v }; markMe(a); } return; }   // 🏅 1 = read the line, 2 = watched the hand stamp come down
     case 'plike': {                         // ❤️ a heart on someone's profile
       if (!cd(a, 'plike', 1500, true)) return;
-      const o = playerById(m.id); if (!o || o.npc) return;
+      const o = playerById(m.id); if (!o || o.npc || isShut(o, a)) return;
       const r = PLIKE.like(a, o, dayKey()); if (r.err) return toast(a, r.err, '❤️', false);
       markMe(a); markMe(o); if (o.ws) { toast(o, `❤️ ${a.name} กดหัวใจให้คุณ (รวม ${r.n} ไลค์)`, '❤️'); }
       toast(a, `❤️ ส่งหัวใจให้ ${o.name} แล้ว`, '❤️');
@@ -9489,11 +9490,12 @@ function onMessage0(ws, raw) {
       const bn = botById(+m.id);
       if (bn) eggMayor(a, bn);
       if (bn) { const b = bn.bot; return send(a, { t: 'info', id: bn.id, name: bn.name, pic: '', c: bn.c, lv: b.lv, title: b.title?.title || '', tr: b.title?.r || 0, adm: 0, ach: b.title ? [[b.title.title, b.title.r]] : [], worth: b.worth, days: b.days, fishLv: b.fishLv, home: 1, hslot: b.home.house >= 0 ? 1 : 0, degree: 0, phone: '' }); }
-      const o = playerById(m.id); if (!o || o.npc) return;
+      const o = playerById(m.id); if (!o || o.npc || isShut(o, a)) return;
       return send(a, infoOf(a, o));
     }
     case 'fbinfo': {                        // 📘 lifebook: the profile of whoever wrote a post (online or not)
       const i = ideas.find(x => x.id === +m.id), o = i && accounts.get(i.l); if (!o) return toast(a, 'ไม่พบผู้เล่นคนนี้แล้ว', '📘', false);
+      if (isShut(o, a)) { send(a, { t: 'fbinfo', iid: i.id, shut: 1 }); return toast(a, 'แอดมินคนนี้ปิดหน้าข้อมูลไว้', '🙈', false); }
       return send(a, { ...infoOf(a, o), t: 'fbinfo', iid: i.id, on: !!(o.ws && !hidden(o)), me: o === a ? 1 : 0, known: (a.contacts || []).some(c => c.p === o.phone) ? 1 : 0 });
     }
     case 'fbadd': {                         // 📘 ask a post's writer for their number from the feed (they must be online to answer)

@@ -244,7 +244,7 @@ function onTap(sx, sy) {
   if (FM.act.length && fmTap(wx, wy)) return;   // 💍 family.js
   let hit = null, hd = .8;
   for (const p of P.values()) {
-    if (!inMyDim(p) || p.id === myId || p.zb || p.hg || areaOf(p.x, p.y)?.id !== here) continue;
+    if (!inMyDim(p) || p.id === myId || p.np && !me?.admin || p.zb || p.hg || areaOf(p.x, p.y)?.id !== here) continue;
     const d = Math.hypot(p.rx - wx, (p.ry - .35) - wy); if (d < hd) { hd = d; hit = p; }
   }
   if (hit) { FX.play('click'); if (hit.npc && !hit.bot) return hit.fid || custJob(hit) ? walkToTalk(hit) : talkToTown(hit); return openPanel({ kind: 'player', pid: hit.id }); }

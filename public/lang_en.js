@@ -23170,5 +23170,6 @@ Object.assign(window.LT_EN, { "ตั้งฐานตรงนี้": "Build 
 "เฉยๆ": "So-so",
 "หิวแล้ว อาหารมาหรือยัง?": "I am hungry. Is my food here yet?",
 "🥡 ไปรับอาหารก่อน": "🥡 Get the food first",
-"ไปรับอาหารก่อน": "Get the food first"
+"ไปรับอาหารก่อน": "Get the food first",
+"แอดมินคนนี้ปิดหน้าข้อมูลไว้": "This admin keeps their page closed"
 });

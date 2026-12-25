@@ -23,6 +23,7 @@ function openPanel(p) {
   if (me?.career === 'shaman' && (p.kind === 'staff' && STN(p.st)?.career !== 'fishing' || p.kind === 'player' && P.get(p.pid)?.npc)) {   // 🧿 nobody dares talk to a shaman
     const o = p.kind === 'player' ? P.get(p.pid) : STAFF_AT[p.st]; return toast(`😨 ${o?.short || o?.name || 'NPC'} ตัวสั่น ไม่กล้าคุยกับหมอผี...`, '🧿', false);
   }
+  if (p.kind === 'player' && P.get(p.pid)?.np && !me?.admin) return toast('แอดมินคนนี้ปิดหน้าข้อมูลไว้', '🙈', false);
   if (document.activeElement?.id === 'pFindQ') document.activeElement.blur();
   if (p.kind === 'chat') p.sig = 'x';
   if (p.kind === 'player') { const o = P.get(p.pid); if (o && !o.npc) send({ t: 'info', id: p.pid }); }
