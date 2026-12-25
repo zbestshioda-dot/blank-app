@@ -1,17 +1,17 @@
-// The fight on map 1: hero, monsters, cat, loot, camera. Numbers in data.js, rules in rules.js, pictures in art.js.
+// The fight on map 1: hero, monsters, pet, loot, camera. Numbers in data.js, rules in rules.js, pictures in art.js.
 const Game = (() => {
   const $ = i => document.getElementById(i), H = D.HERO, M = D.MAP, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rnd = (a, b) => a + Math.random() * (b - a);
   const cv = $('c'), g = cv.getContext('2d'); let W = 844, scale = 1;
-  let p, cat, foes, loot, fx, cam, box, chest, pots, at, now, slow, stop, shake, state, tally, best = 0;
+  let p, pet, foes, loot, fx, cam, box, chest, pots, at, now, slow, stop, shake, state, tally, best = 0;
   const say = (x, y, t, o = {}) => fx.push({ k: 'say', x, y, t, age: 0, ms: 700, ...o });
   const act = (o, a, keep) => { if (o.act !== a || !keep) { o.act = a; o.t = 0; } };
 
   // the bag stays in this browser until the game has a server
-  const KEY = 'ltoField1', kept = () => { try { return JSON.parse(localStorage[KEY]) || {}; } catch { return {}; } }, keep = () => { try { localStorage[KEY] = JSON.stringify({ lv: p.lv, exp: p.exp, coins: p.coins, got: p.got, sword: p.sword, who: p.who }); } catch { } };
+  const KEY = 'ltoField1', kept = () => { try { return JSON.parse(localStorage[KEY]) || {}; } catch { return {}; } }, keep = () => { try { localStorage[KEY] = JSON.stringify({ lv: p.lv, exp: p.exp, coins: p.coins, got: p.got, sword: p.sword, who: p.who, pet: pet.k }); } catch { } };
   const atk = () => Rules.attack(D.SWORDS[p.sword].atk, p.lv);
   function begin() {
     const K = kept(); p = { who: p?.who || K.who, x: 200, z: 312, dir: 1, act: 'stand', t: 0, lv: K.lv || 1, exp: K.exp || 0, sta: H.sta, cd: {}, pills: D.PILL.n, got: K.got || {}, coins: K.coins || 0, sword: K.sword || 0, double: 0 }; p.hp = Rules.life(p.lv); p.had = { coins: p.coins, got: { ...p.got } };
-    cat = { x: 130, z: 322, dir: 1, act: 'stand', t: 0, idle: 0, cd: 0, bag: null };
+    pet = { k: pet?.k || K.pet, bark: 0, x: 130, z: 322, dir: 1, act: 'stand', t: 0, idle: 0, cd: 0, bag: null };
     foes = []; loot = []; pots = M.breaks.map(([k, x, z]) => ({ ...D.BREAK[k], x, z, open: 0, t: 0 })); fx = []; cam = 0; box = null; chest = null; at = 0; now = 0; slow = 0; stop = 0; shake = 0; state = 'play'; tally = { kills: 0, perfect: 0, hurt: 0 };
     $('end').hidden = true; say(330, 200, M.name, { big: 1, ms: 1800 }); hud(1);
   }
@@ -83,11 +83,11 @@ const Game = (() => {
     const d = f.d, dx = p.x - f.x, dz = p.z - f.z, reach = d.reach * f.size;
     if (f.act === 'dead') return; if (f.stun > 0) { f.stun -= dt; act(f, 'hurt', 1); return; }
     if (f.act === 'hurt') { if (f.t > 260) { act(f, 'idle'); f.wait = Math.max(f.wait || 0, 250); } return; }
-    if (f.act === 'warn') { if (f.t >= d.warn) { act(f, 'hit'); f.swing = {}; f.did = 0; } return; }
+    if (f.act === 'warn') { if (f.t >= d.warn * f.late) { act(f, 'hit'); f.swing = {}; f.did = 0; } return; }
     if (f.act === 'hit') { if (f.t < 150 && d.reach && !d.round) f.x += f.dir * 90 * dt / 1000; if (!f.did && f.t > 60) { if (Rules.inReach({ reach: reach + 10, round: d.round }, dx * f.dir, dz)) { f.did = p.act !== 'roll' || !!Rules.rolled(p.t); ouch(f, f.boss ? 1 / 3 : d.hurt); } if (f.t > 170) f.did = 1; } if (f.t > (d.round ? 520 : 260)) { act(f, 'idle'); f.wait = d.rest; } return; }
     f.wait = (f.wait || 0) - dt; if (Math.abs(dx) > 4) f.dir = Math.sign(dx);
     const busy = foes.filter(o => o.hp > 0 && (o.act === 'warn' || o.act === 'hit')).length, turn = f.wait <= 0 && state === 'play';
-    if (turn && Math.abs(dx) < reach - 12 && Math.abs(dz) < 16 && busy < 2) { act(f, 'warn'); Sound.play('warn'); return; }
+    if (turn && Math.abs(dx) < reach - 12 && Math.abs(dz) < 16 && busy < 2) { act(f, 'warn'); f.late = bark(); Sound.play('warn'); return; }
     const far = turn ? reach - 24 : 130 + (f.side + 1) * 22, tx = p.x - Math.sign(dx || 1) * far, tz = turn ? p.z : p.z + f.side * 26, mx = tx - f.x, mz = clamp(tz, ...D.GROUND) - f.z, l = Math.hypot(mx, mz);
     if (l > 7) { const s = d.speed * (turn ? 1 : .7) * dt / 1000 / l; f.x += mx * s; f.z += mz * s; act(f, 'walk', 1); } else act(f, 'idle', 1);
     for (const o of foes) if (o !== f && o.hp > 0 && Math.abs(o.x - f.x) < 34 && Math.abs(o.z - f.z) < 14) { f.x += (f.x < o.x ? -1 : 1) * 26 * dt / 1000; f.z += (f.z < o.z ? -1 : 1) * 14 * dt / 1000; }
@@ -119,11 +119,11 @@ const Game = (() => {
     if (f.wait > 0 || state !== 'play') { act(f, 'idle', 1); return; }
     f.did = 0; f.swing = {}; const near = Math.abs(dx) < 135 && Math.abs(dz) < 24, n = f.calls || 0;
     if (!f.mad && f.hp < f.max * K.rage.at) { f.mad = 1; act(f, 'rage'); shake = 200; Sound.play('warn'); talk(f, 'โมโหแล้วนะ!', { c: '#ff8a5c', ms: 1200 }); return; }
-    const q = f.mad ? K.rage.quick : 1; if (f.hp < f.max * (K.call[n] || 0)) { f.calls = n + 1; act(f, 'call'); talk(f, 'พวกเรา มานี่!', { ms: 1200 }); return; }
+    if (f.hp < f.max * (K.call[n] || 0)) { f.calls = n + 1; act(f, 'call'); talk(f, 'พวกเรา มานี่!', { ms: 1200 }); return; }
     const go = near && f.last !== 'swing' ? 'swing' : f.last === 'slam' ? 'dash' : f.last === 'dash' || Math.random() < .5 ? 'slam' : 'dash';
     if (!near && f.last === 'swing' && Math.abs(dx) < 260 && !f.walked) { f.walked = 1; f.wait = 0; }
     if (go === 'dash' && Math.abs(dz) > 14) { f.z += clamp(dz, -1, 1) * f.d.speed * 1.4 * (f.mad ? K.rage.speed : 1) * dt / 1000; act(f, 'walk', 1); return; }     // lines up first
-    f.last = go; Sound.play('warn');
+    f.last = go; Sound.play('warn'); const q = f.q = (f.mad ? K.rage.quick : 1) * bark();
     if (go === 'slam') { act(f, 'crouch'); f.mark = { x: p.x, z: p.z, rx: K.slam.rx, rz: K.slam.rz, left: K.slam.warn * q, all: K.slam.warn * q + K.slam.fly }; }
     else if (go === 'swing') { act(f, 'wind'); f.mark = { x: f.x + f.dir * 74, z: f.z, rx: K.swing.rx, rz: K.swing.rz, left: K.swing.warn * q, all: K.swing.warn * q }; }
     else { act(f, 'ready'); f.mark = { x: f.x, z: f.z, len: K.dash.len, dir: f.dir, rz: K.dash.rz, left: K.dash.warn * q, all: K.dash.warn * q }; }
@@ -135,18 +135,24 @@ const Game = (() => {
     if (f.act === 'flat' && f.t > 420) return f.wait < 260 ? 'rise' : 'dizzy';
     return f.ow > 0 && ['idle', 'walk', 'tired', 'puzzled'].includes(f.act) ? 'hurt' : f.act;
   }
-  // ---- the cat: follows, fetches what fell far away, pounces when asked
+  // ---- the pet: follows, fetches what fell far away, pounces when asked; the dog holds on and barks before a blow
+  const P = () => D.PETS[pet.k];
+  function bark() {        // a blow is coming: 1 = nobody barked, more = that much longer to get away
+    if (!P().bark || pet.bark > 0 || ['pounce', 'hold'].includes(pet.act)) return 1; pet.bark = P().barkCd; if (!pet.bag) { act(pet, 'bark'); pet.dir = Math.sign(p.x - pet.x) || 1; } Sound.play('dog'); say(pet.x, pet.z - 56, 'โฮ่ง!', { c: '#ffd23f', ms: 600 }); return P().bark;
+  }
   function kitty(dt) {
-    cat.t += dt; cat.cd = Math.max(0, cat.cd - dt); const go = (x, z, v, a) => { const dx = x - cat.x, dz = z - cat.z, l = Math.hypot(dx, dz); if (l < 5) return 1; cat.x += dx / l * Math.min(l, v * dt / 1000); cat.z += dz / l * Math.min(l, v * dt / 1000); if (Math.abs(dx) > 3) cat.dir = Math.sign(dx); act(cat, a, 1); };
-    if (cat.act === 'pounce') { const f = cat.prey; if (cat.t > 180 && cat.t < 400) { cat.x += clamp(f.x - cat.dir * 26 - cat.x, -900 * dt / 1000, 900 * dt / 1000); cat.z += (f.z + 2 - cat.z) * .3; } if (cat.t > 390 && f) { cat.prey = null; if (f.hp > 0) { wound(f, D.CAT.dmg, 20, 1, cat.dir); if (!f.king) f.stun = D.CAT.stun; } } if (Art.done('cat', 'pounce', cat.t)) act(cat, 'stand'); return; }
-    if (In.tap('cat') && !cat.cd && state === 'play') { const f = near(cat, D.CAT.reach) || near(p, D.CAT.reach); if (f) { cat.prey = f; cat.cd = D.CAT.cd; cat.dir = Math.sign(f.x - cat.x) || 1; act(cat, 'pounce'); Sound.play('cat'); return; } say(cat.x, cat.z - 52, 'ไม่มีศัตรูใกล้ๆ', { ms: 800 }); }
-    if (cat.bag) { if (go(p.x - p.dir * 26, p.z + 4, 190, 'carry')) { take(cat.bag); cat.bag = null; } return; }
+    pet.t += dt; pet.cd = Math.max(0, pet.cd - dt); pet.bark -= dt; const go = (x, z, v, a) => { const dx = x - pet.x, dz = z - pet.z, l = Math.hypot(dx, dz); if (l < 5) return 1; pet.x += dx / l * Math.min(l, v * dt / 1000); pet.z += dz / l * Math.min(l, v * dt / 1000); if (Math.abs(dx) > 3) pet.dir = Math.sign(dx); act(pet, a, 1); };
+    if (pet.act === 'pounce') { const f = pet.prey; if (pet.t > 180 && pet.t < 400) { pet.x += clamp(f.x - pet.dir * 26 - pet.x, -900 * dt / 1000, 900 * dt / 1000); pet.z += (f.z + 2 - pet.z) * .3; } if (pet.t > 390 && f) { pet.prey = null; if (f.hp > 0) { wound(f, f.king && P().king || P().dmg, 20, 1, pet.dir); if (!f.king && f.hp > 0) { f.stun = P().stun; if (pet.k === 'dog') { pet.prey = f; act(pet, 'hold'); return; } } } } if (Art.done(pet.k, 'pounce', pet.t)) act(pet, 'stand'); return; }
+    if (pet.act === 'hold') { const f = pet.prey; if (f.hp > 0 && f.stun > 0) { pet.x += (f.x - pet.dir * 30 * f.size - pet.x) * .3; pet.z += (f.z + 2 - pet.z) * .3; } else { pet.prey = null; act(pet, 'free'); } return; }
+    if (['bark', 'free'].includes(pet.act) && !Art.done(pet.k, pet.act, pet.t)) return;
+    if (In.tap('pet') && !pet.cd && state === 'play') { const f = near(pet, P().reach) || near(p, P().reach); if (f) { pet.prey = f; pet.cd = P().cd; pet.dir = Math.sign(f.x - pet.x) || 1; act(pet, 'pounce'); Sound.play(pet.k); return; } say(pet.x, pet.z - 52, 'ไม่มีศัตรูใกล้ๆ', { ms: 800 }); }
+    if (pet.bag) { if (go(p.x - p.dir * 26, p.z + 4, 190, 'carry')) { take(pet.bag); pet.bag = null; } return; }
     const far = loot.find(l => l.age > 900 && Math.hypot(l.x - p.x, l.z - p.z) > 150);
-    if (far) { if (go(far.x, far.z, 230, 'run')) { cat.bag = far; loot.splice(loot.indexOf(far), 1); } return; }
-    const hx = p.x - p.dir * 62, dist = Math.hypot(hx - cat.x, p.z + 8 - cat.z);
-    if (dist > 46 || cat.act === 'run' && dist > 14) { go(hx, clamp(p.z + 8, D.GROUND[0], D.GROUND[1] + 6), dist > 120 ? 250 : 180, 'run'); cat.idle = 0; return; }
-    cat.idle += dt; if (near(cat, 230) && state === 'play') { act(cat, 'angry', 1); cat.dir = p.dir; return; }
-    if (cat.idle > 14000) act(cat, 'sleep', 1); else { const a = ['stand', 'tail', 'blink', 'wash'][Math.floor(cat.idle / 3000) % 4]; act(cat, a, 1); }
+    if (far && (pet.k === 'cat' || !foes.some(f => f.hp > 0))) { if (go(far.x, far.z, 230, 'run')) { pet.bag = far; loot.splice(loot.indexOf(far), 1); } return; }
+    const hx = p.x - p.dir * 62, dist = Math.hypot(hx - pet.x, p.z + 8 - pet.z);
+    if (dist > 46 || pet.act === 'run' && dist > 14) { go(hx, clamp(p.z + 8, D.GROUND[0], D.GROUND[1] + 6), dist > 120 ? 250 : 180, 'run'); pet.idle = 0; return; }
+    pet.idle += dt; if (near(pet, 230) && state === 'play') { act(pet, 'angry', 1); pet.dir = p.dir; return; }
+    if (pet.idle > 14000) act(pet, 'sleep', 1); else { const a = P().idle[Math.floor(pet.idle / 3000) % 4]; act(pet, a, 1); }
   }
   let row = 0;
   function take(l) { const up = 100 + (row = (row + 1) % 3) * 19; if (l.k === 'coin') { p.coins += l.n; Sound.play('coin'); say(p.x, p.z - up, '+' + l.n + ' เบี้ย', { c: '#ffd23f' }); } else { p.got[l.name] = (p.got[l.name] || 0) + l.n; Sound.play('part'); say(p.x, p.z - up, l.name + ' +1', { c: l.k === 'rare' ? '#c79bff' : '#fff', ms: 1000 }); } }
@@ -156,12 +162,13 @@ const Game = (() => {
 
   function step(dt) {
     now += dt; hero(dt); for (const f of foes) foe(f, dt); foes = foes.filter(f => f.act !== 'dead' || f.t < (f.king ? D.KING.end[3] : 900)); kitty(dt);
-    loot = loot.filter(l => { l.age += dt; if (l.y > 0 || l.vy > 0) { l.vy -= 520 * dt / 1000; l.y = Math.max(0, l.y + l.vy * dt / 1000); l.x = clamp(l.x + l.vx * dt / 1000, cam + 20, cam + W - 20); if (!l.y) l.vy = 0; return 1; } const dx = p.x - l.x, dz = p.z - l.z, d = Math.hypot(dx, dz); if (l.age > 450 && d < 150 && p.hp > 0) { const v = 420 * dt / 1000 / d; l.x += dx * v; l.z += dz * v; if (d < 24) { take(l); return 0; } } return 1; });
+    // near = flies to you, a bit away = the pet brings it, left far behind = simply yours: nothing is lost, nobody waits for it
+    loot = loot.filter(l => { l.age += dt; if (l.y > 0 || l.vy > 0) { l.vy -= 520 * dt / 1000; l.y = Math.max(0, l.y + l.vy * dt / 1000); l.x = clamp(l.x + l.vx * dt / 1000, cam + 20, cam + W - 20); if (!l.y) l.vy = 0; return 1; } const dx = p.x - l.x, dz = p.z - l.z, d = Math.hypot(dx, dz); if (d > 520 && l.age > 900) { take(l); return 0; } if (l.age > 450 && d < 150 && p.hp > 0) { const v = 420 * dt / 1000 / d; l.x += dx * v; l.z += dz * v; if (d < 24) { take(l); return 0; } } return 1; });
     if (state === 'play') {
       const G = M.groups[at]; if (G && !lock() && p.x > G.x) { spawn(at); at++; }
       if (!G && !lock() && !chest) chest = { x: M.length - 130, z: 300, open: 0 };
       if (chest && !chest.open && Math.abs(p.x - chest.x) < 62) open();
-      if (chest?.open && !loot.length && !cat.bag && free()) { state = 'win'; p.coins += M.first; keep(); act(p, 'win'); Sound.play('up'); }
+      if (chest?.open && !loot.length && !pet.bag && free()) { state = 'win'; p.coins += M.first; keep(); act(p, 'win'); Sound.play('up'); }
     }
     const want = clamp(p.x - W * .4, lock() ? Math.max(0, box[0] - 60) : cam, M.length - W * .6); cam += (want - cam) * Math.min(1, dt / 220);
   }
@@ -173,17 +180,17 @@ const Game = (() => {
     const sx = shake > 0 ? rnd(-3, 3) : 0; g.setTransform(scale, 0, 0, scale, 0, 0); g.imageSmoothingEnabled = true; const c = Math.round(cam * scale) / scale; Art.back(g, c, W, scale); g.translate(-c + sx, shake > 0 ? rnd(-2, 2) : 0); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'medium';
     for (const [i, x, k, flip] of M.scene) if (x > c - 130 && x < c + W + 130) Art.prop(g, i, x, 262, k, flip); Art.prop(g, state === 'win' || state === 'end' && chest?.open ? 11 : 10, M.length + 60, 266, .62);
     for (const f of foes) if (f.mark) {
-      const m = f.mark, k = 1 - m.left / (D.KING[f.last].warn * (f.mad ? D.KING.rage.quick : 1)); g.strokeStyle = 'rgba(190,20,12,.9)'; g.lineWidth = 2.5;
+      const m = f.mark, k = 1 - m.left / (D.KING[f.last].warn * f.q); g.strokeStyle = 'rgba(190,20,12,.9)'; g.lineWidth = 2.5;
       for (const [q, c2] of [[1, 'rgba(214,32,20,.25)'], [clamp(k, .02, 1), 'rgba(214,32,20,.45)']]) { g.fillStyle = c2; g.beginPath(); if (m.len) g.roundRect(m.dir > 0 ? m.x : m.x - m.len * q, m.z - m.rz, m.len * q, m.rz * 2, 14); else g.ellipse(m.x, m.z, m.rx * q, m.rz * q, 0, 0, 7); g.fill(); if (q === 1) g.stroke(); }
     }
     for (const f of foes) if (f.act === 'warn' && f.hp > 0) {   // red ground = a blow is coming here; it fills up
       const r = f.d.reach * f.size + 10, k = Math.min(1, f.t / f.d.warn), cx = f.d.round ? f.x : f.x + f.dir * r * .5, rx = f.d.round ? r : r * .56; g.fillStyle = 'rgba(214,32,20,.25)'; g.strokeStyle = 'rgba(190,20,12,.9)'; g.lineWidth = 2.5; g.beginPath(); g.ellipse(cx, f.z, rx, 21, 0, 0, 7); g.fill(); g.stroke(); g.fillStyle = 'rgba(214,32,20,.5)'; g.beginPath(); g.ellipse(cx, f.z, rx * k, 21 * k, 0, 0, 7); g.fill();
     }
     const L = [...foes.filter(f => f.king).map(f => [f.z, () => { shade(f.x, f.z, 66 - (f.up || 0) * .2); const a = kingAct(f); if (f.act === 'dead') g.globalAlpha = clamp((D.KING.end[3] - f.t) / 300, 0, 1); Art.draw(g, 'king', a, a === 'hurt' ? 230 - f.ow : f.t * (f.mad && a === 'walk' ? 1.6 : 1), f.x + (['crouch', 'wind', 'ready'].includes(f.act) ? Math.sin(f.t / 16) * 1.5 : 0), f.z - (f.up || 0) - (f.act === 'dash' ? Math.abs(Math.sin(f.t / 70)) * 7 : 0), f.dir, { lit: f.flash > 0 }); g.globalAlpha = 1; if (['flat', 'tired', 'dizzy'].includes(a) && f.act !== 'dead') Art.pic(g, 'fx', 29, f.x + f.dir * 20, f.z - (a === 'flat' ? 84 : a === 'tired' ? 150 : 158), 40); }]),
-      ...foes.filter(f => !f.king).map(f => [f.z, () => { shade(f.x, f.z, 26 * f.size); if (f.act === 'dead') g.globalAlpha = clamp((900 - f.t) / 350, 0, 1); Art.draw(g, f.k, f.stun > 0 ? 'dizzy' : f.act, f.act === 'hit' ? f.t * (f.d.round ? .5 : 1) : f.t, f.x + (f.act === 'warn' && f.t > f.d.warn * .6 ? Math.sin(f.t / 14) * 1.5 : 0), f.z, f.d.round && f.act === 'hit' && f.t % 130 < 65 ? -f.dir : f.dir, { size: f.size, lit: f.flash > 0 || f.act === 'warn' && f.t % 220 < 70 }); if (f.act === 'warn') Art.pic(g, 'fx', 30, f.x - f.dir * 20 * f.size, f.z - f.d.h * f.size - 4, 26); g.globalAlpha = 1;
+      ...foes.filter(f => !f.king).map(f => [f.z, () => { shade(f.x, f.z, 26 * f.size); if (f.act === 'dead') g.globalAlpha = clamp((900 - f.t) / 350, 0, 1); Art.draw(g, f.k, f.stun > 0 ? 'dizzy' : f.act, f.act === 'hit' ? f.t * (f.d.round ? .5 : 1) : f.t, f.x + (f.act === 'warn' && f.t > f.d.warn * f.late * .6 ? Math.sin(f.t / 14) * 1.5 : 0), f.z, f.d.round && f.act === 'hit' && f.t % 130 < 65 ? -f.dir : f.dir, { size: f.size, lit: f.flash > 0 || f.act === 'warn' && f.t % 220 < 70 }); if (f.act === 'warn') Art.pic(g, 'fx', 30, f.x - f.dir * 20 * f.size, f.z - f.d.h * f.size - 4, 26); g.globalAlpha = 1;
       if (f.hp > 0 && (f.hp < f.max || f.boss)) { const w = 44 * f.size, y = f.z - f.d.h * f.size - 14; g.fillStyle = Art.INK; g.fillRect(f.x - w / 2 - 2, y - 2, w + 4, 8); g.fillStyle = '#f6d7a0'; g.fillRect(f.x - w / 2, y, w, 4); g.fillStyle = '#d3261b'; g.fillRect(f.x - w / 2, y, w * f.hp / f.max, 4); if (f.boss) text('ตัวหัวหน้า', f.x, y - 7, 13, '#ffd23f'); } }]),
       [p.z, () => { shade(p.x, p.z, 28); if (p.safe > 0 && p.act !== 'roll' && now % 160 < 70) g.globalAlpha = .45; const hop = p.act === 'win' ? Math.max(0, Math.sin((p.t - 170) / 340 * Math.PI)) * 18 * (p.t > 170 && p.t < 510) : 0; Art.draw(g, p.who, p.act, p.act === 'roll' ? p.t * 340 / H.rollMs : p.t, p.x, p.z - hop, p.dir, { sword: ['drink', 'pick'].includes(p.act) ? -1 : D.SWORDS[p.sword].pic }); g.globalAlpha = 1; slash(); }],
-      [cat.z, () => { shade(cat.x, cat.z, 18); Art.draw(g, 'cat', cat.act, cat.t, cat.x, cat.z, cat.dir); }],
+      [pet.z, () => { shade(pet.x, pet.z, 18); Art.draw(g, pet.k, pet.act, pet.t, pet.x, pet.z, pet.dir); }],
       ...pots.filter(o => o.x > c - 60 && o.x < c + W + 60).map(o => [o.z, () => { if (!o.open) shade(o.x, o.z - 3, 26); Art.prop(g, o.pic + o.open, o.x, o.z, o.k); }]),
       ...(chest ? [[chest.z, () => { shade(chest.x, chest.z - 6, 40); Art.pic(g, 'items', chest.open ? 31 : 30, chest.x, chest.z - 34, 82, 0, -1); if (!chest.open) Art.pic(g, 'fx', 20 + Math.floor(now / 160) % 4, chest.x + 26, chest.z - 66, 34); }]] : []),
       ...loot.map(l => [l.z - 3, () => thing(l)])];
@@ -215,10 +222,10 @@ const Game = (() => {
   const icon = k => `<i class="ic" style="${Art.css(D.ITEM[k])}"></i>`, bagHtml = b => Object.entries(b).filter(a => a[1] > 0).map(([k, n]) => `<span title="${k}">${icon(k)}${n}</span>`).join('');
   let was = '';
   function hud(force) {
-    const max = Rules.life(p.lv), s = [p.hp, max, p.sta | 0, p.lv, p.exp, p.coins, p.pills, JSON.stringify(p.got), ...['spin', 'lunge', 'pill'].map(k => Math.ceil((p.cd[k] || 0) / 100)), Math.ceil(cat.cd / 100)].join(); if (s === was && !force) return; was = s;
+    const max = Rules.life(p.lv), s = [p.hp, max, p.sta | 0, p.lv, p.exp, p.coins, p.pills, JSON.stringify(p.got), ...['spin', 'lunge', 'pill'].map(k => Math.ceil((p.cd[k] || 0) / 100)), Math.ceil(pet.cd / 100)].join(); if (s === was && !force) return; was = s;
     $('hp').style.width = p.hp / max * 100 + '%'; $('hpt').textContent = `${p.hp} / ${max}`; $('sta').style.width = p.sta + '%'; $('exp').style.width = p.exp / Rules.expFor(p.lv) * 100 + '%'; $('lv').textContent = p.lv; $('coin').textContent = p.coins + ' เบี้ย'; $('pn').textContent = p.pills;
     $('got').innerHTML = bagHtml(p.got);
-    for (const [k, t, m] of [['spin', p.cd.spin, D.MOVES.spin.cd], ['lunge', p.cd.lunge, D.MOVES.lunge.cd], ['pill', p.cd.pill, D.PILL.cd], ['cat', cat.cd, D.CAT.cd]]) { const b = document.querySelector(`[data-k=${k}]`); b.style.setProperty('--cd', (t || 0) / m * 100 + '%'); b.dataset.s = t ? Math.ceil(t / 1000) : ''; b.classList.toggle('cd', t > 0); }
+    for (const [k, t, m] of [['spin', p.cd.spin, D.MOVES.spin.cd], ['lunge', p.cd.lunge, D.MOVES.lunge.cd], ['pill', p.cd.pill, D.PILL.cd], ['pet', pet.cd, P().cd]]) { const b = document.querySelector(`[data-k=${k}]`); b.style.setProperty('--cd', (t || 0) / m * 100 + '%'); b.dataset.s = t ? Math.ceil(t / 1000) : ''; b.classList.toggle('cd', t > 0); }
   }
   const time = v => `${v / 60 | 0}:${String(v % 60).padStart(2, '0')}`;
   function finish(won) {
@@ -235,24 +242,28 @@ const Game = (() => {
     $('mkb').disabled = !!no; $('mkb').textContent = no ? 'ของยังไม่ครบ' : 'ประกอบเลย'; $('mkb').onclick = () => { if (!Rules.make(n.need, p.got)) return; p.sword++; keep(); Sound.play('up'); $('mkn').textContent = `ได้${n.name}แล้ว!`; $('mkl').textContent = 'รอบหน้าถือดาบใหม่ได้เลย'; $('mkb').hidden = true; hud(1); }; $('mkb').hidden = false;
   }
   function size() {
-    const w = innerWidth, h = innerHeight, r = Math.min(3, devicePixelRatio || 1), tall = h > w * .85; document.body.classList.toggle('tall', tall); $('help').textContent = tall ? 'หมุนจอเป็นแนวนอน จะเห็นกว้างกว่า' : 'เดิน WASD หรือลูกศร · ตี J · หลบ K · ท่า U I · แมว O · ยา H'; const s = tall ? Math.min(w / 470, h * .6 / D.VIEW) : h / D.VIEW, H = Math.round(D.VIEW * s); document.body.style.setProperty('--stage', H + 'px'); cv.style.height = H + 'px'; cv.width = Math.round(w * r); cv.height = Math.round(H * r); W = w / s; scale = s * r;
+    const w = innerWidth, h = innerHeight, r = Math.min(3, devicePixelRatio || 1), tall = h > w * .85; document.body.classList.toggle('tall', tall); $('help').textContent = tall ? 'หมุนจอเป็นแนวนอน จะเห็นกว้างกว่า' : 'เดิน WASD หรือลูกศร · ตี J · หลบ K · ท่า U I · คู่หู O · ยา H'; const s = tall ? Math.min(w / 470, h * .6 / D.VIEW) : h / D.VIEW, H = Math.round(D.VIEW * s); document.body.style.setProperty('--stage', H + 'px'); cv.style.height = H + 'px'; cv.width = Math.round(w * r); cv.height = Math.round(H * r); W = w / s; scale = s * r;
   }
-  // who you play: two pictures, one tap; changing later keeps level, coins and things
-  const pick = () => new Promise(ok => { $('who').hidden = false; for (const b of document.querySelectorAll('[data-who]')) b.onclick = () => { $('who').hidden = true; Sound.wake(); Sound.play('up'); ok(b.dataset.who); }; });
-  async function swap() { const n = await pick(); $('wait').hidden = false; try { await Art.who(n); p.who = n; act(p, p.hp > 0 ? 'win' : 'down'); keep(); } catch { } $('wait').hidden = true; }
+  // who you play and who walks with you: two pages of two pictures, one tap each; changing later keeps level, coins and things
+  const pick = k => new Promise(ok => { $('who').hidden = false; $('whot').textContent = k === 'who' ? 'เลือกตัวเอก' : 'เลือกคู่หู'; for (const b of document.querySelectorAll('[data-who],[data-pet]')) { b.hidden = !(k in b.dataset); b.onclick = () => { $('who').hidden = true; Sound.wake(); Sound.play('up'); ok(b.dataset[k]); }; } });
+  const petBtn = () => { $('petb').textContent = P().name; };
+  async function swap() {
+    const n = await pick('who'), k = await pick('pet'); $('wait').hidden = false;
+    try { await Promise.all([Art.who(n), Art.who(k)]); p.who = n; Object.assign(pet, { k, prey: null }); act(pet, 'stand'); act(p, p.hp > 0 ? 'win' : 'down'); petBtn(); keep(); } catch { } $('wait').hidden = true;
+  }
   let last = 0;
   function loop(t) {
     requestAnimationFrame(loop); let dt = Math.min(50, t - last); last = t; if (!p) return;
     shake = Math.max(0, shake - dt); fx = fx.filter(f => (f.age += dt) < f.ms);
-    if (stop > 0) stop -= dt; else { if (slow > 0) { slow -= dt; dt *= .3; } if (state !== 'end') step(dt); else { p.t += dt; cat.t += dt; } }
+    if (stop > 0) stop -= dt; else { if (slow > 0) { slow -= dt; dt *= .3; } if (state !== 'end') step(dt); else { p.t += dt; pet.t += dt; } }
     draw(); hud();
   }
   async function start() {
     addEventListener('resize', size); size(); In.start(); $('snd').onclick = e => { e.currentTarget.setAttribute('aria-pressed', !!Sound.flip()); e.currentTarget.blur(); }; $('chg').onclick = swap;
-    const all = Promise.all([Art.ready(), document.fonts?.load('600 20px Mitr', 'กA').catch(() => 0)]); all.catch(() => 0); let K = kept(); if (!K.who) { K.who = await pick(); try { localStorage[KEY] = JSON.stringify(K); } catch { } }
-    try { await Promise.all([all, Art.who(K.who)]); } catch (e) { $('wait').textContent = 'โหลดรูปไม่ได้ ลองเปิดใหม่อีกครั้ง'; return; }
-    $('wait').hidden = true; begin(); p.who = K.who; requestAnimationFrame(loop);
+    const all = Promise.all([Art.ready(), document.fonts?.load('600 20px Mitr', 'กA').catch(() => 0)]); all.catch(() => 0); let K = kept(); for (const k of ['who', 'pet']) if (!K[k]) { K[k] = await pick(k); try { localStorage[KEY] = JSON.stringify(K); } catch { } }
+    try { await Promise.all([all, Art.who(K.who), Art.who(K.pet)]); } catch (e) { $('wait').textContent = 'โหลดรูปไม่ได้ ลองเปิดใหม่อีกครั้ง'; return; }
+    $('wait').hidden = true; begin(); p.who = K.who; pet.k = K.pet; petBtn(); requestAnimationFrame(loop);
   }
-  return { start, get s() { return { p, cat, foes, loot, chest, state, at, cam, W, now, tally }; } };
+  return { start, get s() { return { p, pet, foes, loot, chest, state, at, cam, W, now, tally }; } };
 })();
 Game.start();

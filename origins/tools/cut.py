@@ -32,6 +32,17 @@ WHO = {'cat': dict(src='cat_{}_ส้ม.jpg', sheets={
  '3_fight': [('angry', [0, 1, 1, 2, 3], 170, {}), ('pounce', [0, 0, 1, 2, 3, 3], 95, dict(air=[1, 2], once=1)), ('claw', [0, 1, 2, 3], 85, {}), ('hurt', [0, 1, 2, 2, 2, 3], 190, dict(once=1))],
  '4_life': [('eat', [0, 1, 2, 2, 3], 420, dict(base=468, fix=bowl)), ('wash', [0, 1, 0, 1, 2, 3], 330, dict(fix=lines)), ('sleep', [0, 1, 2, 1], 620, dict(fix=scratch)), ('love', [0, 1, 2, 1, 2, 3], 420, {})],
  '5_mood': [('carry', [1, 2, 3, 0], 130, dict(lock=1)), ('sulk', [0, 1, 2, 1, 2, 3], 420, {}), ('hungry', [0, 1, 2, 3], 520, dict(base=462)), ('ball', [0, 1, 2, 3], 330, {})]})}
+WHO['dog'] = dict(src='dog_{}.jpg', sheets={
+ '1_idle': [('blink', [0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3], 110, dict(lock=0)), ('tail', [0, 1, 2, 1], 130, dict(lock=0)), ('stand', [0, 1, 2, 1], 260, dict(lock=0)), ('bored', [0, 0, 1, 1, 2, 2, 3, 3], 380, dict(once=1))],
+ '2_move': [('walk', [0, 3, 2, 1], 120, dict(lock=1)), ('run', [0, 1, 2, 3], 85, dict(air=[2], lock=1)), ('jump', [0, 1, 2, 3], 140, dict(air=[2], once=1)), ('sniff', [0, 1, 0, 1, 2, 3], 240, {})],
+ '3_fight': [('angry', [0, 1], 260, {}), ('pounce', [0, 0, 1, 2, 3, 3], 95, dict(air=[1, 2], once=1)), ('hold', [0, 2, 0, 1], 130, {}), ('hurt', [0, 1, 2, 2, 2, 3], 190, dict(once=1))],
+ '4_care': [('eat', [0, 1, 2, 2, 3], 420, dict(base=456)), ('wash', [0, 1, 2, 1, 2, 3], 200, dict(base=470)), ('sleep', [0, 1, 2, 1], 620, {}), ('love', [0, 1, 2, 1, 2, 3], 420, {})],
+ '5_mood': [('carry', [1, 0, 3, 2], 120, dict(lock=1)), ('sulk', [0, 1, 2, 1, 2, 3], 420, {}), ('hungry', [0, 1, 2, 3], 520, {}), ('ball', [0, 1, 2, 3], 330, {})]},
+    more=dict(bark=('angry', [2, 2, 3], 130, 1), free=('hold', [3], 260, 1)))
+# the first days at home: both the same four rows
+BABY = {'6_baby': [('stand', [0, 0, 0, 0, 0, 0, 0, 1, 2, 3], 130, dict(lock=0)), ('walk', [0, 1, 2, 1], 170, {}), ('eat', [0, 1, 2, 1, 2, 3], 420, dict(base=470)), ('sleep', [0, 1, 2, 1, 0, 1, 2, 3], 620, {})]}
+MORE = dict(oops=('walk', [3], 900, 1))
+WHO['kitten'] = dict(src='cat_{}_ส้ม.jpg', sheets=BABY, more=MORE); WHO['pup'] = dict(src='dog_{}.jpg', sheets=BABY, more=MORE)
 H = lambda *a: dict(hand=a)
 WHO['hero'] = dict(src='hero_{}_ชาย.jpg', out=250, sheets={
  '1_idle': [('stand', [1, 2, 3, 2], 260, dict(lock=1, **H((177, 345, 150), (665, 345, 150), (1128, 328, 150), (1624, 345, 150)))),
@@ -181,6 +192,9 @@ def pick():       # the page where you choose: standing and winning, hero then h
     for w in ('hero', 'girl'):
         im, m = np.array(Image.open(f'{G}/{w}.webp').convert('RGBA')), json.load(open(f'{G}/{w}.json'))['anim']
         for a in ('stand', 'win'): r, c = m[a]['row']*250, m[a]['col']*250; out.append(im[r:r+250, c:c+1000])
+    pets = []
+    for w in ('cat', 'dog'): im, m = np.array(Image.open(f'{G}/{w}.webp').convert('RGBA')), json.load(open(f'{G}/{w}.json'))['anim']['tail']; pets.append(np.hstack([im[m['row']*200:][:200, (m['col']+f)*200:][:, :200] for f in m['seq'][:4]]))
+    print('pets', save('pets', np.vstack(pets)), 'KB')
     print('pick', save('pick', np.vstack(out), 128), 'KB')
 if __name__ == '__main__':
     for w in sys.argv[1:] or [*WHO, *ICONS, 'swords', 'field', 'props', 'pick']: cut(w) if w in WHO else icons(w) if w in ICONS else globals()[w]()

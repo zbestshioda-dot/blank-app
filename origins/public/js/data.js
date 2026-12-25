@@ -13,7 +13,9 @@ const D = {
     lunge: { ms: 400, on: [80, 330], reach: 96, dmg: 3, step: 170, push: 50, heavy: 1, cd: 12000, name: 'พุ่งแทง' },
   },
   ARENA: 430,          // how far from the meeting point the fight may go, both ways
-  CAT: { cd: 20000, dmg: 3, stun: 1500, reach: 300 },
+  // the pet at your side, equally strong: the cat scratches and fetches even in a fight; the dog holds one enemy and barks before a blow (more time to roll)
+  PETS: { cat: { name: 'แมว', cd: 20000, dmg: 3, stun: 1500, reach: 300, idle: ['stand', 'tail', 'blink', 'wash'] },
+    dog: { name: 'หมา', cd: 20000, dmg: 2, stun: 3000, king: 4, reach: 300, bark: 1.25, barkCd: 2500, idle: ['stand', 'tail', 'blink', 'bored'] } },
   PILL: { n: 3, heal: .3, cd: 10000 },
   FOES: {   // hp = how many plain blows of a hero of the same level; hurt = part of the hero's life
     rat: { name: 'หนูนา', hp: 4, speed: 62, warn: 900, reach: 74, hurt: 1 / 8, rest: 900, h: 72, drop: 'ฟันหนู', rare: 'หางหนูขาว' },

@@ -3,7 +3,7 @@ const In = (() => {
   const I = { x: 0, y: 0, hit: 0, q: {} }, K = {}, $ = i => document.getElementById(i);
   I.press = k => { I.q[k] = performance.now(); Sound.wake(); };
   I.tap = k => { const t = I.q[k]; if (t && performance.now() - t < 260) { I.q[k] = 0; return 1; } return 0; };   // a press just before it is allowed still counts
-  const MAP = { KeyJ: 'hit', KeyZ: 'hit', KeyK: 'roll', Space: 'roll', KeyU: 'spin', KeyI: 'lunge', KeyO: 'cat', KeyH: 'pill' };
+  const MAP = { KeyJ: 'hit', KeyZ: 'hit', KeyK: 'roll', Space: 'roll', KeyU: 'spin', KeyI: 'lunge', KeyO: 'pet', KeyH: 'pill' };
   const keys = () => { I.x = (K.ArrowRight || K.KeyD ? 1 : 0) - (K.ArrowLeft || K.KeyA ? 1 : 0); I.y = (K.ArrowDown || K.KeyS ? 1 : 0) - (K.ArrowUp || K.KeyW ? 1 : 0); };
   addEventListener('keydown', e => { const m = MAP[e.code]; if (e.code === 'Space' && e.target.tagName === 'BUTTON') return; if (/^Arrow|^Key[WASD]$/.test(e.code)) { e.preventDefault(); K[e.code] = 1; keys(); } if (m) { e.preventDefault(); if (!e.repeat) I.press(m); if (m === 'hit') I.hit = 1; } });
   addEventListener('keyup', e => { K[e.code] = 0; if (/^Arrow|^Key[WASD]$/.test(e.code)) keys(); if (MAP[e.code] === 'hit') I.hit = 0; });

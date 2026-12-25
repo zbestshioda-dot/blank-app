@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="th"><head><meta charset="utf-8"><title>LifeTown Origins ทุ่งนา</title>
-<meta name="claude:search" content="A playable test level of LifeTown Origins, a Thai side-scrolling pixel-art action game. Walk a rice field with an orange cat, fight field rats, crabs and scarecrows with a sword, roll out of red warning zones, collect coins and parts. Beat 'em up style, on phone or keyboard, in Thai.">
+<meta name="claude:search" content="A playable test level of LifeTown Origins, a Thai side-scrolling pixel-art action game. Walk a rice field with a cat or a dog at your side, fight field rats, crabs and scarecrows with a sword, roll out of red warning zones, collect coins and parts. Beat 'em up style, on phone or keyboard, in Thai.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mitr:wght@500;600&display=swap">
 <link rel="stylesheet" href="style.css"></head><body>
@@ -9,9 +9,9 @@
 <div id="top"><div id="lvb"><b id="lv">1</b></div><div id="bars"><div class="bar"><i id="hp"></i><span id="hpt"></span></div><div class="bar s"><i id="sta"></i></div><div class="bar e"><i id="exp"></i></div></div><div id="purse"><b id="coin"></b><div id="got" class="bag"></div></div></div>
 <button id="snd" aria-pressed="true">เสียง</button>
 <div id="pad" aria-hidden="true"><div id="ring"><div id="nub"></div></div></div>
-<div id="btn"><button data-k="hit" class="hit">ตี</button><button data-k="roll" class="roll">หลบ</button><button data-k="spin" class="s1">ฟันหมุน</button><button data-k="lunge" class="s2">พุ่งแทง</button><button data-k="cat" class="cat">แมว</button><button data-k="pill" class="pill" aria-label="ยาลูกกลอน"><i class="ic"></i><span id="pn">3</span></button></div>
-<p id="help">เดิน WASD หรือลูกศร · ตี J · หลบ K · ท่า U I · แมว O · ยา H</p>
-<div id="who" hidden><h1>เลือกตัวเอก</h1><div><button data-who="hero"><i></i>ผู้ชาย</button><button data-who="girl"><i></i>ผู้หญิง</button></div><p>เปลี่ยนทีหลังได้ เลเวลและของไม่หาย</p></div>
-<div id="end" hidden><div><h1 id="et"></h1><div><dl id="er"></dl><div id="eg" class="bag"></div></div><div id="mk"><b id="mkn"></b><div id="mkl" class="bag"></div><button id="mkb"></button></div><button id="go"></button><button id="chg">เปลี่ยนตัวละคร</button></div></div>
+<div id="btn"><button data-k="hit" class="hit">ตี</button><button data-k="roll" class="roll">หลบ</button><button data-k="spin" class="s1">ฟันหมุน</button><button data-k="lunge" class="s2">พุ่งแทง</button><button data-k="pet" class="pet" id="petb">แมว</button><button data-k="pill" class="pill" aria-label="ยาลูกกลอน"><i class="ic"></i><span id="pn">3</span></button></div>
+<p id="help">เดิน WASD หรือลูกศร · ตี J · หลบ K · ท่า U I · คู่หู O · ยา H</p>
+<div id="who" hidden><h1 id="whot">เลือกตัวเอก</h1><div><button data-who="hero"><i></i>ผู้ชาย</button><button data-who="girl"><i></i>ผู้หญิง</button><button data-pet="cat" hidden><i></i>แมว<small>เก็บของให้ตอนสู้<br>พุ่งข่วนศัตรู</small></button><button data-pet="dog" hidden><i></i>หมา<small>เห่าเตือนก่อนโดนตี<br>กัดล็อกศัตรูไว้</small></button></div><p>เปลี่ยนทีหลังได้ เลเวลและของไม่หาย</p></div>
+<div id="end" hidden><div><h1 id="et"></h1><div><dl id="er"></dl><div id="eg" class="bag"></div></div><div id="mk"><b id="mkn"></b><div id="mkl" class="bag"></div><button id="mkb"></button></div><button id="go"></button><button id="chg">เปลี่ยนตัวเอกหรือคู่หู</button></div></div>
 <script src="js/data.js"></script><script src="js/rules.js"></script><script src="js/sound.js"></script><script src="js/art.js"></script><script src="js/input.js"></script><script src="js/game.js"></script>
 </body></html>
