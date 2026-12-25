@@ -455,7 +455,7 @@ function renderPanel(p) {
     case 'lbook': return lbookPanel(p);
     case 'memlock': return memLockPanel();
     case 'jailwork': return me.jail ? `<h2>👕 งานในคุก</h2><div class="sub">พับผ้าครั้งละ 20 วิ ลดโทษ · ความดี +5 · พ้นโทษใน ${jailLeft()}</div><div class="grid2">${B('👕 พับผ้า', { t: 'act', st, a: 'fold' }, 'primary')}${B(`💸 ประกันตัว ${money(me.jail.bail)}`, { t: 'bail' }, 'good')}</div>` : '<h2>👕 งานในคุก</h2><div class="sub">ไม่ได้ติดคุก</div>';
-    case 'police': return `<h2>👮 สถานีตำรวจ</h2>${me.crook ? `<div class="jobbox" style="border-color:#e0332a">🦹 <b>เควสพิเศษ: ทำความดีชดเชย</b><br>ความดีของคุณ <b style="color:#e0332a">${me.virtue}</b> · เก็บขยะที่ถังขยะทั่วเมือง ถังละ +20 ความดี (ไม่ได้เงิน) จนกลับมาเป็น 0 แล้วชุดโจรกับชื่อแดงจะหายไป${me.redeem ? '<br>✅ รับเควสแล้ว · เดินไปที่ถังขยะแล้วกด 🧹 เก็บขยะ' : B('👮 รับเควส', { t: 'act', st, a: 'redeem' }, 'primary big')}</div>` : ''}<div class="sub">เปิด 24 ชม. · ตำรวจรับเคสตามจับโจร 🚨 เคสหมาหาย 🐕 เล่นจับผิดภาพหาโจร 🔍 และซ้อมยิงเป้า 🎯 · ได้รถสายตรวจขับฟรี</div>${staffHint('police')}${job('police') ? dogBox(st) : ''}${jailList()}`;
+    case 'police': return policeHtml(st);   // 👮 policeview.js
     case 'square': return squarePanel();
     case 'ride': {
       const S = STN(st), R = G.rides?.[S?.k]; if (!R) return '';
@@ -606,14 +606,3 @@ function houseDoor(s, st) {
     ${B('🚪 เข้าไปเยี่ยม', { t: 'enter', st }, 'primary big')}<div class="sub">เข้าได้ถ้าเจ้าของบ้านบันทึกเบอร์คุณไว้ (เป็นเพื่อนกัน) · ขอเบอร์ได้โดยแตะที่ตัวผู้เล่น</div>`;
 }
 // the lost-dog case: take it at the station, find the dog out in town before the time is up
-function dogBox(st) {
-  const c0 = me.dogq, tcd = Math.max(0, Math.ceil(((me.thiefNext || 0) - (Date.now() + clockOff)) / 1000));
-  if (c0?.kind === 'thief') return `<div class="jobbox">🚨 <b>ตามจับโจร: <span style="color:#e0332a">${esc(c0.name)}</span></b> · ฉก${esc(c0.stole)}<br>📍 เห็นล่าสุดแถว <b>${esc(c0.hint)}</b> · เหลือเวลา <b class="dogcd"></b><br><small>ดู <b style="color:#e0332a">จุดแดง</b> บนมินิแมพ ขับรถสายตรวจไปให้ถึงตัว (ชื่อสีแดง) จับเร็วได้โบนัส</small>${B('ยกเลิกเคส', { t: 'act', st, a: 'dogquit' })}</div>`;
-  const thief = `<div class="jobbox">🚨 <b>ตามจับโจร</b> · ขับรถตามจุดแดงบนแผนที่ไปจับโจรชื่อสีแดง · ค่าตอบแทนสูง${tcd > 0 ? `<br><small>แจ้งเหตุใหม่ในอีก ${tcd} วินาที</small>` : ''}${B(`🚓 รับแจ้งเหตุ (⚡${Math.ceil(6 * (G.energyMul || 1))})`, { t: 'act', st, a: 'thief' }, 'primary', tcd > 0 || !!c0)}</div>`;
-  return (c0 ? '' : thief) + dogBox0(st) + jgBox('spot', 'หาคนร้ายที่ปลอมตัวในฝูงชน 8 ภาพ') + jgBox('shoot', 'ซ้อมยิงเป้า 30 วินาที อย่ายิงโดนพลเมือง');
-}
-function dogBox0(st) {
-  const c = me.dogq, cd = Math.max(0, Math.ceil(((me.dogNext || 0) - (Date.now() + clockOff)) / 1000));
-  if (c) return `<div class="jobbox">🐕 <b>เคสหมาหาย: น้อง${esc(c.name)}</b> (${G.pets[c.dog]?.name || ''}) · เจ้าของ ${esc(c.owner)}<br>📍 มีคนเห็นแถว <b>${esc(c.hint)}</b> · เหลือเวลา <b class="dogcd"></b><br><small>เดินไปให้ใกล้ตัวมันเพื่อพบ · ฟังเสียงเห่า และดูวงสีเหลืองบนแผนที่ · เจอเร็วได้โบนัส</small>${B('ยกเลิกเคส', { t: 'act', st, a: 'dogquit' })}</div>`;
-  return `<div class="jobbox">🐕 <b>เคสหมาหาย</b> · ค่าตอบแทนตามเวลาที่ใช้ตามหา (ตามไกลได้มาก) · เวลาจำกัด ถ้าไม่เจอทันถือว่าล้มเหลว${cd > 0 ? `<br><small>เคสใหม่เข้าในอีก ${cd} วินาที</small>` : ''}${B('📋 รับเคสหมาหาย (⚡5)', { t: 'act', st, a: 'dog' }, 'primary', cd > 0)}</div>`;
-}

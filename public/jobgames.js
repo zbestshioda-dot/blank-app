@@ -345,8 +345,9 @@ function jgVend(g) {
 function jgBox(k, note) {
   const J = G.jobGames?.[k]; if (!J) return '';
   const cd = Math.max(0, Math.ceil(((me.jgNext?.[k] || 0) - (Date.now() + clockOff)) / 1000));
+  const zz = J.career && deskSleeps(J.career);   // 🌙 the job giver is in bed
   return `<div class="jobbox">${J.icon} <b>${esc(J.name)}</b> · ${note}<br><small>ค่าแรง ~${money(J.per)} ต่อคะแนน (สูงสุด ${J.max} คะแนน) + โบนัสเลเวล · 🔥 เล่นต่อเนื่องได้เพิ่มสูงสุด +25%</small>
-    <div style="margin-top:6px">${B(cd > 0 ? `⏳ พักอีก ${cd} วิ` : `▶️ เริ่มเล่น ⚡${Math.ceil(J.energy * (G.energyMul || 1))}`, { fn: 'jgGo', k }, 'primary big', cd > 0)}</div></div>`;
+    <div style="margin-top:6px">${B(zz ? `🌙 เปิดรับ ${hhmm(G.hours[G.deskOf[J.career]][0])} น.` : cd > 0 ? `⏳ พักอีก ${cd} วิ` : `▶️ เริ่มเล่น ⚡${Math.ceil(J.energy * (G.energyMul || 1))}`, { fn: 'jgGo', k }, 'primary big', zz || cd > 0)}</div></div>`;
 }
 // 📸 photographer: the camera button at photo spots, the album, hire a photographer (server: photoAct + server/photo.js)
 function phSpotNear(m0, r0) {
