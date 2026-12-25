@@ -2,7 +2,7 @@
 // tools/savekeys.json = every key ever saved. A key gone from SAVE_KEYS fails; new keys are added to the list.
 // Also fails on new lines that blank a whole saved field (a.<key> = {} / [] / 0 / null, delete a.<key>) unless marked `// save-ok`.
 const fs = require('fs'), path = require('path'), { execSync } = require('child_process');
-const src = fs.readFileSync(path.join(__dirname, '../server/index.js'), 'utf8');
+const src = require('./server_src').src();
 const m = src.match(/const SAVE_KEYS = \[([\s\S]*?)\];/); if (!m) { console.error('FAIL SAVE_KEYS not found'); process.exit(1); }
 const keys = [...m[1].matchAll(/'([^']+)'/g)].map(x => x[1]), F = path.join(__dirname, 'savekeys.json');
 const base = fs.existsSync(F) ? JSON.parse(fs.readFileSync(F, 'utf8')) : [];

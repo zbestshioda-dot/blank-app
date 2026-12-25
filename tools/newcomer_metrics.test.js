@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const NBM = require('../server/newbie');
-const server = fs.readFileSync(require.resolve('../server/index.js'), 'utf8');
+const server = require('./server_src').src();
 const page = fs.readFileSync(require.resolve('../public/goddata.js'), 'utf8');
 const players = Array.from({ length: 10 }, (_, i) => ({
   login: 'mock' + i, created: i ? 11 : 10, seen: i ? [11, 19] : [10, 11, 17]

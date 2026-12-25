@@ -2,7 +2,7 @@
 // Run: node tools/balance.js   (formulas mirror server/index.js: xpNeed, xpGain, jobPay, TAX, LOGIN_BONUS)
 const D = require('../server/data.js');
 const fs = require('fs');
-const src = fs.readFileSync(__dirname + '/../server/index.js', 'utf8');
+const src = require('./server_src').src();
 const grab = re => (src.match(re) || [])[1];
 const { JOB_MAX, xpNeed, xpGain } = require('../server/jobxp');
 const payMul = L => D.JOB_PAY_MUL * (1 + +grab(/const jobPay = a => D.JOB_PAY_MUL \* \(1 \+ ([\d.]+)/) * (L - 1));

@@ -1,7 +1,7 @@
 'use strict';
 // 🕒 the page side of a work shift: node tools/shift_ui.test.js
 const assert = require('assert'), fs = require('fs'), path = require('path'), R = f => path.join(__dirname, '..', f), read = f => fs.readFileSync(R(f), 'utf8');
-const S = require('../server/shift'), D = require('../server/data'), all = require('./client_src.js').src(), at = JSON.parse(read('public/assets/shift/shift.json')), srv = read('server/index.js');
+const S = require('../server/shift'), D = require('../server/data'), all = require('./client_src.js').src(), at = JSON.parse(read('public/assets/shift/shift.json')), srv = require('./server_src').src();
 const file = { police: 'shiftpolice', chef: 'shiftchef', mech: 'shiftmech', doctor: 'shiftdoctor', cashier: 'shiftcashier', bartender: 'shiftbartender', teacher: 'shiftteacher', detective: 'shiftdetective', rider: 'shiftrider', rancher: 'shiftrancher', photographer: 'shiftphotographer', merchant: 'shiftmerchant', undertaker: 'shiftundertaker', courier: 'shiftcourier', office: 'shiftoffice', beggar: 'shiftbeggar', thug: 'shiftthug', templeboy: 'shifttempleboy', monk: 'shiftmonk', brahmin: 'shiftbrahmin', shaman: 'shiftshaman' }, src = Object.fromEntries(Object.entries(file).map(([k, f]) => [k, read(`public/${f}.js`)])), frame = read('public/shift.js');
 // every picture that is asked for is there, and no sheet is too heavy for a phone
 for (const f of ['ui', ...Object.keys(S.CAR), ...Object.keys(S.CAR).map(k => k + '_bg')]) { const p = R(`public/assets/shift/${f}.webp`); assert(fs.existsSync(p), f + ': python3 tools/cut_shift.py'); assert(fs.statSync(p).size < 160e3, f + ' is too heavy'); }

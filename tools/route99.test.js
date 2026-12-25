@@ -28,7 +28,7 @@ ctx.queueDream99(ctx.me.down);document.hidden=true;timer.fn();
 assert.equal(vm.runInNewContext('dream99',ctx),null);
 console.log('ok Route 99 console, tab restoration, Bangkok time, chance boundary and interrupted recovery');
 const read = name => fs.readFileSync(require.resolve('../'+name+'.js'),'utf8');
-const server = read('server/index');
+const server = require('./server_src').src();
 let h=19, day=4, hints=0;
 const bar={D:{CLOCK:{dawn:7,dusk:19},hourAt:()=>h,dayAt:()=>day},send:(a,m)=>{assert.equal(m.t,'bar99');hints++}};
 vm.runInNewContext(server.slice(server.indexOf('const barStreak99'),server.indexOf('function barAct')),bar);

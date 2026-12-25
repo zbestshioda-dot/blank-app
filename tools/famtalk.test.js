@@ -1,7 +1,7 @@
 'use strict';
 // 💬 node tools/famtalk.test.js: what the husband / wife at home says (public/famtalk.js): everyone who can be married has their own lines, nothing breaks or says "undefined" in any season, hour or family, the page and the server know the same topics
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert'), R = p => path.join(__dirname, '..', p), D = require('../server/data'), FAM = require('../server/family');
-const srv = fs.readFileSync(R('server/index.js'), 'utf8'), no = new Set([...srv.match(/const NO_LOVE = new Set\(\[(.*?)\]\)/)[1].matchAll(/'(\w+)'/g)].map(m => m[1]));
+const srv = require('./server_src').src(), no = new Set([...srv.match(/const NO_LOVE = new Set\(\[(.*?)\]\)/)[1].matchAll(/'(\w+)'/g)].map(m => m[1]));
 const folk = [...D.FOLK.town, ...D.FOLK.housing, ...require('../server/deskfolk')].filter(f => !no.has(f.id)).map(f => f.id), T0 = 2e12, said = [], shown = [];
 const ctx = vm.createContext({ console, performance: { now: () => 1e6 }, fmPick: L => L[Math.floor(Math.random() * L.length)], fmNow: () => T0, hourNow: () => ctx.h, seaWet: () => ctx.wet, SEA: { k: 'h' }, me: { name: 'ฟ้าใส', energy: 80, career: 'police' }, folkById: () => ({ today: ctx.bd }), tr: s => s, FX: { play() { } }, send: m => said.push(m), dialog: o => shown.push(o), fmTalk() { }, myId: 1, P: new Map(), h: 8, wet: '', bd: 0 });
 vm.runInContext(fs.readFileSync(R('public/famtalk.js'), 'utf8') + '\n;this.X={FT_WHO,FT_DEEP,FT_MEM,ftNow,ftTopics,ftHello,ftDeep,ftOpen,ftChat}', ctx); const X = ctx.X, day = 864e5;

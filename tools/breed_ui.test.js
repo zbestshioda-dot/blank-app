@@ -6,7 +6,7 @@ for (const f of ['nest', 'nest_f', 'inc', 'egg1', 'egg2', 'egg3', 'egg4']) asser
 // every pet has its picture; every bred pet is a mix, is not for sale, and never comes out of an egg you buy
 for (const [k, p] of Object.entries(D.PETS)) { assert(sheet[k], k + ' has no picture: tools/add_pets.py'); if (p.bred) assert(BR.MIX[k] && !p.price && !p.gem && p.rar >= 4, k); }
 for (const k of Object.keys(BR.MIX)) assert(!D.PETS[k] || D.PETS[k].bred, k + ' must say bred: 1');
-const srv = read('server/index.js'), pools = srv.match(/const EGG_POOL = \{.*?\}, EGG_BACK/s)[0].split(/, (?=[234]:)/); for (const q of pools.slice(0, 3)) assert(q.includes('!p.bred'), q);
+const srv = require('./server_src').src(), pools = srv.match(/const EGG_POOL = \{.*?\}, EGG_BACK/s)[0].split(/, (?=[234]:)/); for (const q of pools.slice(0, 3)) assert(q.includes('!p.bred'), q);
 assert(/'petshop.buy':[\s\S]{0,260}P\.bred\) return/.test(read('server/act_shop.js')), 'a bred pet has no price: the shop must refuse it');
 // the page and the server agree on who may be a parent
 const plain = new Function('G', view.match(/const brPlain = .*?; };/s)[0] + 'return brPlain;')({ pets: D.PETS }); for (const k of Object.keys(D.PETS)) assert.strictEqual(plain(k), BR.plain(D.PETS[k]), k);

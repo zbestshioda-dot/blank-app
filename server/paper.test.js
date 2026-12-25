@@ -13,6 +13,6 @@ v = P.view({ logs: {}, who: {}, ads: [{ id: 1, by: 'E', text: 'hi', gold: true, 
 assert.strictEqual(v.top, -1); assert(!/secret/.test(JSON.stringify(v)), 'logins stay here'); assert.strictEqual(v.ads[0].gold, 1); assert(v.ads[0].ch && !v.ads[1].ch && v.rich[0][2] && !v.rich[1][2]);
 assert.deepStrictEqual(P.view({ logs: { '2026-12-22': ['🚌 x'] }, who: { '2026-12-22': { '🚌 x': ['gone'] } }, ads: [], today: T, rich: [], bday: [], seen }).who, [], 'a person who left is not in the picture');
 // every kind of news the server writes has its place on the front page and its own picture (public/paper.js)
-const kinds = [...fs.readFileSync(require.resolve('./index.js'), 'utf8').matchAll(/paperAdd\(`(\S+)/g)].map(m => m[1]).concat('🗺️', '🌅'), client = fs.readFileSync(__dirname + '/../public/paper.js', 'utf8');
+const kinds = [...require('../tools/server_src').src().matchAll(/paperAdd\(`(\S+)/g)].map(m => m[1]).concat('🗺️', '🌅'), client = fs.readFileSync(__dirname + '/../public/paper.js', 'utf8');
 for (const k of new Set(kinds)) { assert(P.lead([k]) === 0, k); assert(client.includes(`'${k}'`), `${k}: no picture for this news in public/paper.js`); }
 console.log('ok   town paper:', new Set(kinds).size, 'kinds of news');

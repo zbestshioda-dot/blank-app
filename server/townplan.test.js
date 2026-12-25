@@ -36,7 +36,7 @@ for (const [id, p] of Object.entries(D.PROJ_PLACE)) {
   if (p.solid) assert.ok(near(p.cx, p.by, 2), id + ' can be walked to');   // (the bridge is reached from the piers)
 }
 ok(true, 'the four town projects stand on free ground');
-{ const m = /const BUS99 = \{ x: ([\d.]+), y: ([\d.]+)/.exec(require('fs').readFileSync(__dirname + '/index.js', 'utf8')), s = D.STATIONS.find(q => q.id === 'bus_temple');
+{ const m = /const BUS99 = \{ x: ([\d.]+), y: ([\d.]+)/.exec(require('../tools/server_src').src()), s = D.STATIONS.find(q => q.id === 'bus_temple');
   ok(Math.hypot(m[1] - s.x, m[2] - s.y) < 3.5 && near(+m[1], +m[2], 1), "bus 99 stops at the temple's bus stop"); }
 { const has = new Set(D.TREES.map(t => t[0] + ',' + t[1])), L = []; for (let y = 0; y < D.H; y++) for (let x = 0; x < D.W; x++) if (D.TILES[y][x] === 'T' && !has.has(x + ',' + y)) L.push(x + ',' + y);
   ok(!L.length && near(6.5, 122.5, .6), `no unseen walls where a tree used to stand ${L.slice(0, 5)}`); }

@@ -1,7 +1,7 @@
 'use strict';
 // login page: every reason the server gives for a refused login has its one-tap fix, and the townsfolk's lines match their picture + English
 const fs = require('fs'), path = require('path'), assert = require('assert/strict'), rd = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
-const why = new Set([...rd('server/index.js').matchAll(/fail\(ws, .+?, '([a-z]+)'\);/g)].map(m => m[1])), form = rd('public/loginform.js'), fix = form.match(/const LG_FIX = \{([\s\S]*?)\};\n/)[1];
+const why = new Set([...require('./server_src').src().matchAll(/fail\(ws, .+?, '([a-z]+)'\);/g)].map(m => m[1])), form = rd('public/loginform.js'), fix = form.match(/const LG_FIX = \{([\s\S]*?)\};\n/)[1];
 assert.deepEqual([...why].sort(), ['noid', 'pin', 'taken']); for (const w of why) assert.match(fix, new RegExp(`\\b${w}: \\[`), 'no fix button for ' + w);
 const src = rd('public/loadscr.js'), folk = [...src.match(/says: \[(.*?)\]/)[1].matchAll(/'(.*?)'/g)].map(m => m[1]), h = +src.match(/ h: (\d+)/)[1], b = fs.readFileSync(path.join(__dirname, '../public/assets/login/folk.webp'));
 const x = b.indexOf('VP8X'), l = b.indexOf('VP8L'), tall = 1 + (x > 0 ? b.readUIntLE(x + 15, 3) : b.readUInt32LE(l + 9) >>> 14 & 0x3fff);   // the picture's height, from the file's head

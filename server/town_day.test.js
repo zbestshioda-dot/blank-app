@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const D = require('./data');
-const src = require('node:fs').readFileSync(require.resolve('./index'), 'utf8');
+const src = require('../tools/server_src').src();
 const HEALTH = require('node:fs').readFileSync(require.resolve('./act_health'), 'utf8');
 function section(start, end, src0 = src) {
   const i = src0.indexOf(start), j = src0.indexOf(end, i + 1);

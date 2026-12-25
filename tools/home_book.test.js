@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const HM = require('../server/homes');
-const src = fs.readFileSync(require.resolve('../server/index'), 'utf8');
+const src = require('./server_src').src();
 const cmds = fs.readFileSync(require.resolve('../server/cmd_home'), 'utf8');
 const ui = fs.readFileSync(require.resolve('../public/couple'), 'utf8');
 function block(s, first, last) {

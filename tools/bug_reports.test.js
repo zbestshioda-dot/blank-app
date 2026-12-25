@@ -1,7 +1,7 @@
 'use strict';
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), vm = require('node:vm'), guide = require('../server/tguide');
-const src = fs.readFileSync(__dirname + '/../server/index.js', 'utf8');
+const src = require('./server_src').src();
 const nav = fs.readFileSync(__dirname + '/../public/navmaps.js', 'utf8');
 const work = vm.runInNewContext(nav.slice(nav.indexOf('const CAREER_TARGET'), nav.indexOf('function selfMenu')) + '\nworkTarget', {
   STAFF: [{career:'teacher',st:'school'}], G: {careers:{}}, targetOf: id => id

@@ -10,7 +10,7 @@ const MISFUN = require('../server/misfun');
 const MP = require('../server/misplay');
 const ICUG = require('../server/icugame');
 const WPAY = require('../server/workpay');
-const src = fs.readFileSync(require.resolve('../server/index'), 'utf8'), HEALTH = fs.readFileSync(require.resolve('../server/act_health'), 'utf8');
+const src = require('./server_src').src(), HEALTH = fs.readFileSync(require.resolve('../server/act_health'), 'utf8');
 function section(start, end, src0 = src) {
   const i = src0.indexOf(start), j = src0.indexOf(end, i + 1);
   assert(i >= 0 && j > i, start);

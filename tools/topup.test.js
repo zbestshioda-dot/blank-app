@@ -39,6 +39,6 @@ assert(!shop.includes('dsTop gc')); c.gcOn = () => true; [shop] = see({}, {}); a
 // the shop window never offers an admin outfit; the dearest one you don't have yet comes first
 [shop] = see({}, {}); assert(shop.includes('ชุด ข') && !shop.includes('ชุดแอดมิน'));
 // every me.<field> these pages read is really sent by the server (the rename card once was not: owners were told to pay 💎100)
-const sv = fs.readFileSync(path.join(__dirname, '../server/index.js'), 'utf8'), at = sv.indexOf("t: 'me', blk:"), st = sv.slice(at, sv.indexOf('\nfunction ', at)); assert(at > 0);
+const sv = require('./server_src').src(), at = sv.indexOf("t: 'me', blk:"), st = sv.slice(at, sv.indexOf('\nfunction ', at)); assert(at > 0);
 for (const k of new Set([...src.matchAll(/\bme\??\.(\w+)/g)].map(m => m[1]))) assert(new RegExp(`[{,\\s]${k}(:|,)`).test(st), 'the page reads me.' + k + ' but the server never sends it');
 console.log('ok   diamond shop: every pack, right numbers, only what the player can buy');

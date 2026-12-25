@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const fs = require('node:fs');
 const D = require('../server/data');
-const server = fs.readFileSync(require.resolve('../server/index'), 'utf8');
+const server = require('./server_src').src();
 const profile = fs.readFileSync(require.resolve('../public/profile'), 'utf8');
 function block(src, start, end) {
   const i = src.indexOf(start), j = src.indexOf(end, i + 1);

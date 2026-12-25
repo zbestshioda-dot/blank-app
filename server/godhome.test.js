@@ -7,5 +7,5 @@ assert.deepStrictEqual(r, { on: 1, today: 2, fresh: 1, thb: 100, todo: { pay: 1,
 const G = {}, { goal } = require('./godhome');
 assert(goal(G, 'd1', '32.54') && goal(G, 'thb', 9000)); assert.deepStrictEqual(G, { d1: 32.5, thb: 9000 }); assert(goal(G, 'thb', 0) && !('thb' in G));
 for (const [k, v] of [['d1', 101], ['x', 5], ['__proto__', 5], ['d7', 'a'], ['d7', -1]]) assert(!goal(G, k, v), k);
-{ const s = require('fs').readFileSync(__dirname + '/index.js', 'utf8'); for (const w of ['👋 ${a.name} เข้าเมือง', '🎉 ${a.name} เข้าเกมครบ']) { const l = s.split('\n').filter(x => x.includes(w)); assert(l.length === 1 && l[0].includes('if (!isAdmin(a))'), 'admins come in without a word: ' + w); } }
+{ const s = require('../tools/server_src').src(); for (const w of ['👋 ${a.name} เข้าเมือง', '🎉 ${a.name} เข้าเกมครบ']) { const l = s.split('\n').filter(x => x.includes(w)); assert(l.length === 1 && l[0].includes('if (!isAdmin(a))'), 'admins come in without a word: ' + w); } }
 console.log('ok god home');

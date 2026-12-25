@@ -1,6 +1,6 @@
 'use strict';
 // 🚶 two days of the game in a moment: every visit is really reached, and everybody is back home for the night (the walking code of index.js, run without players)
-const A = require('assert'), vm = require('vm'), D = require('./data'), src = require('fs').readFileSync(require.resolve('./index'), 'utf8');
+const A = require('assert'), vm = require('vm'), D = require('./data'), src = require('../tools/server_src').src();
 const cut = (a, b) => { const i = src.indexOf(a), j = src.indexOf(b, i + 1); A(i >= 0 && j > i, a); return src.slice(i, j); };
 let T = 0, day = 0, hour = 0, seed = 7; const met = new Set(), noop = () => {};
 const M = Object.create(null, Object.getOwnPropertyDescriptors(Math)); M.random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;

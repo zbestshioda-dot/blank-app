@@ -8,7 +8,7 @@ for (const bad of [undefined, null, 'admin', 'santa', ['mnew'], {}, '__proto__']
 assert.ok(Y.claim(g, undefined, T).old, 'a page from before the letter had a window loads itself again'); for (const p of [null, 'admin', 'mnew']) assert.ok(!Y.claim(g, p, T).old);
 assert.ok(Y.claim(g, 'mnew', Y.END).why, 'too late'); assert.ok(Y.claim(g, 'mnew', Y.END - 1).outfit);
 // the glue: the flag is saved, a claim is checked before the letter counts as opened, and "take all" leaves it alone
-const s = fs.readFileSync(__dirname + '/index.js', 'utf8'), m = s.slice(s.indexOf('function mailClaim'), s.indexOf('function santaGift'));
+const s = require('../tools/server_src').src(), m = s.slice(s.indexOf('function mailClaim'), s.indexOf('function santaGift'));
 assert.ok(/const SAVE_KEYS = \[[^\]]*'yg'/.test(s)); assert.ok(m.indexOf('YGIFT.claim') > 0 && m.indexOf('YGIFT.claim') < m.indexOf('x.got = 1'));
 assert.ok(/yg: a\.yg/.test(s), 'starting over does not send a second letter');
 assert.ok(/mlAll\(\).*mlPk/.test(fs.readFileSync(__dirname + '/../public/mailview.js', 'utf8')));

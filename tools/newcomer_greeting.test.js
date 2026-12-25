@@ -1,7 +1,7 @@
 'use strict';
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
-const src = require('node:fs').readFileSync(require.resolve('../server/index.js'), 'utf8');
+const src = require('./server_src').src();
 const NBM = require('../server/newbie');
 const block = (a, b) => src.slice(src.indexOf(a), src.indexOf(b, src.indexOf(a)));
 const ctx = {
