@@ -64,6 +64,11 @@ def mon(f, walk, air=()): return dict(src=f, out=250, white=1, sheets={'': [('id
 WHO['rat'] = mon('mon_rat.jpg', ([0, 1, 2, 3], 130, {}), [1])
 WHO['crab'] = mon('mon_crab.jpg', ([0, 1, 2, 3], 120, {}), [1])
 WHO['crow'] = mon('mon_scarecrow.jpg', ([0, 1, 2, 3], 120, dict(air=[2])))
+WHO['king'] = dict(src='boss_{}.jpg', out=400, white=1, sheets={
+ '1': [('idle', [0]*8+[1, 0, 0, 0, 3, 3], 130, {}), ('snack', [0, 1, 2, 3, 3], 260, {}), ('walk', [0, 1, 2, 3], 170, {}), ('joke', [0, 1, 2, 3], 170, {})],
+ '2': [('slam', [0, 1, 2, 3], 200, dict(air=[1, 2])), ('swing', [0, 1, 2, 3], 200, {}), ('charge', [0, 1, 2, 3], 200, {}), ('call', [0, 1, 1, 2, 2, 3], 210, dict(once=1))]},
+    more=dict(laugh=('joke', [0, 1, 2, 1, 2, 1], 150, 0), puzzled=('joke', [3], 200, 0), crouch=('slam', [0], 200, 0), leap=('slam', [1, 1, 2, 2], 135, 1), flat=('slam', [3], 200, 0),
+              wind=('swing', [0, 0, 1], 260, 1), hit=('swing', [2, 2, 3], 130, 1), ready=('charge', [0], 200, 0), dash=('charge', [1, 2], 110, 0), tired=('charge', [3], 200, 0)))
 # things without feet: 16 pictures of one size, in the middle of their cells
 ICONS = {'fx': (['fx_1.jpg', 'fx_2.jpg'], 200, 0), 'items': (['item_1_food.jpg', 'item_2_drop.jpg', 'item_3_gear.jpg'], 96, 260)}
 
@@ -147,8 +152,8 @@ def field():      # three strips that repeat sideways; paler than the drawing, s
         im = np.array(Image.open(f'{A}/src/{src}.jpg').convert('RGB')).astype(float); r, g, b = im[..., 0], im[..., 1], im[..., 2]; bg = np.zeros(r.shape, bool)
         if n != 'far': bg = nd.binary_dilation((np.minimum(r, b)-g > 60) & (abs(r-b) < 90), iterations=1)
         if n != 'far': f = (np.minimum(r, b)-g > 8) & (abs(r-b) < 90) & ~bg & (nd.binary_dilation(bg, iterations=9) if n == 'road' else np.arange(len(r))[:, None] < 560); bg |= f & (np.minimum(r, b)-g > 34); im[f] = im[f][:, 1:2]*np.array([.93, 1, .95])      # pink light on the leaves
-        W = 40; k = np.linspace(.5, 0, W)[None, :, None]; L, R = im[:, :W].copy(), im[:, -W:].copy()       # the two ends melt into each other
-        im[:, :W] = L*(1-k)+R[:, ::-1]*k; im[:, -W:] = R*(1-k[:, ::-1])+L[:, ::-1]*k[:, ::-1]
+        W = 40; k = np.linspace(.5, 0, W)[None, :, None]; ok = ~(bg[:, :W] | bg[:, -W:][:, ::-1])[..., None]; L, R = im[:, :W].copy(), im[:, -W:].copy()       # the two ends melt into each other
+        k = k*ok; im[:, :W] = L*(1-k)+R[:, ::-1]*k; im[:, -W:] = R*(1-k[:, ::-1])+L[:, ::-1]*k[:, ::-1]
         im = im*(1-mix)+np.array(tone)*mix; im[bg] = im[~bg].mean(0) if bg.any() else 0
         o = Image.fromarray(np.dstack([im, np.where(bg, 0, 255)]).astype('uint8')); f = f'{G}/{n}.webp'; o.save(f, quality=84, method=6); print(n, o.size, os.path.getsize(f)//1024, 'KB')
 def props():      # 16 things of the field, 250 px a cell, their feet on the bottom line

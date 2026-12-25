@@ -4,8 +4,8 @@ const Art = (() => {
   const load = src => new Promise((ok, no) => { const i = new Image; i.onload = () => ok(i); i.onerror = () => no(new Error(src)); i.src = src; });
   async function sheet(n, unit) { const [im, m] = await Promise.all([load(`art/${n}.webp`), fetch(`art/${n}.json`).then(r => r.json())]); S[n] = { im, ...m, k: unit }; }
   const ready = async () => {
-    await Promise.all([sheet('hero', .44), sheet('cat', .3), sheet('rat', .33), sheet('crab', .4), sheet('crow', .42), ...['fx', 'items', 'swords', 'props', 'far', 'mid', 'road'].map(n => load(`art/${n}.webp`).then(i => S[n] = i))]);
-    for (const n of ['rat', 'crab', 'crow']) { const c = document.createElement('canvas'), i = S[n].im; c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.drawImage(i, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(255,255,255,.62)'; g.fillRect(0, 0, c.width, c.height); S[n].lit = c; }   // the flash of a blow
+    await Promise.all([sheet('hero', .44), sheet('cat', .3), sheet('rat', .33), sheet('crab', .4), sheet('crow', .42), sheet('king', .47), ...['fx', 'items', 'swords', 'props', 'far', 'mid', 'road'].map(n => load(`art/${n}.webp`).then(i => S[n] = i))]);
+    for (const n of ['rat', 'crab', 'crow', 'king']) { const c = document.createElement('canvas'), i = S[n].im; c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.drawImage(i, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(255,255,255,.62)'; g.fillRect(0, 0, c.width, c.height); S[n].lit = c; }   // the flash of a blow
   };
   const frame = (n, a, t) => { const m = S[n].anim[a], i = Math.floor(t / m.ms); return { m, f: m.seq[m.once ? Math.min(i, m.seq.length - 1) : i % m.seq.length], done: m.once && i >= m.seq.length }; };
   const done = (n, a, t) => frame(n, a, t).done;
