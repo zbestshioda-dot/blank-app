@@ -133,7 +133,7 @@ function dzInfo(id) {
   if (id === '_nbegg') return nbEggCard();
   if (id === '_pray') return toast('ไปวัด 🛕 (ทางใต้ของเมือง ใต้บ่อน้ำ) แล้วไหว้พระขอพร: ครั้งแรกของวันได้ ⚡25 + เงิน · ทำบุญครบทุก 5 วันได้ 💎3', '🪷');
   if (id === '_bf') return toast((me.bf || []).map(([k]) => G.buffs?.[k] ? `${G.buffs[k].icon} ${G.buffs[k].name}: ${G.buffs[k].desc}` : '').join(' · ') + ' · ได้จากอาหารของเชฟ', '🍳');
-  if (id === '_study') return toast('กำลังนั่งเรียน นั่งครบ 1 ชั่วโมงในเกมได้ 1 คาบ (เดินเพื่อลุก)', '📖');
+  if (id === '_study') return klOpen();
   if (id === '_duty') return toast(`เข้าเวรอยู่ในโรงพยาบาล ได้เงินเดือนทุกชั่วโมงจนถึง ${hhmm(G.doctor.end)} (ออกจากโรงพยาบาล = หยุดนับ)`, '🩺');
   if (id === '_hungry') return toast('หิวมาก หิวนานๆ เลือดจะลด ถ้าหมดหลอดจะล้มนอนเป็นผัก รีบหาอะไรกิน', '🍗', false);
   const d = G.diseases[id];

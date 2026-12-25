@@ -40,7 +40,7 @@ const STAMPS = {
   friend: { t: 'เพื่อน', h: 'เก็บเบอร์ผู้เล่นอื่นไว้ โทรหาและไปหาได้', c: '', at: '', done: a => (Array.isArray(a.contacts) ? a.contacts.length : Object.keys(a.contacts || {}).length) > 0 },
   story: { t: 'รถสาย 99', h: 'เนื้อเรื่องหลัก ความลับของรถเมล์ที่หายไป', c: '', at: '', done: a => !!a.ms && ((a.ms.ch || 0) > 0 || (a.ms.st || 0) > 0 || (a.ms.run || 1) > 1) || any(a.endings) },
   gang: { t: 'แก๊ง', h: 'เข้าแก๊งเพื่อน หรือตั้งเอง ช่วยกันยึดย่าน', c: '', at: '', done: a => !!a.gang },
-  uni: { t: 'มหาลัย', h: 'นั่งเรียนจบคาบ ได้วุฒิไปสมัครงานดีๆ', c: 'เริ่ม 1,500 LC', min: 1500, at: 'school', done: a => (a.classes || 0) > 0 || num(a, 'degree') || num(a, 'taught') },
+  uni: { t: 'มหาลัย', h: 'เรียนเป็นเกมสั้นๆ จบคาบได้ EXP อาชีพ', c: 'เริ่ม 1,500 LC', min: 1500, at: 'school', done: a => (a.classes || 0) > 0 || num(a, 'degree') || num(a, 'taught') },
   gym: { t: 'ฟิตเนส', h: 'วิ่งหรือปั่นจักรยาน แรงเต็มได้เกิน 100', c: 'วันละ 150 LC', min: 150, at: 'gym', done: a => (a.gymT || 0) > 0 || (a.gymPass || 0) > 0 },
   dress: { t: 'ชุดใหม่', h: 'ซื้อชุดที่ร้านแฟชั่น หรือเปลี่ยนทรงผม', c: '', at: 'fashion', done: a => (a.outfits || []).length > 0 || Object.values(a.wardrobe || {}).reduce((n, L) => n + (L?.length || 0), 0) > 3 },
   car: { t: 'รถคันแรก', h: 'มีรถแล้วไปไหนก็เร็วขึ้น เริ่มที่จักรยานได้', c: 'เริ่ม 4,000 LC', min: 4000, at: 'dealer', done: a => (a.vehicles || []).length > 0 },

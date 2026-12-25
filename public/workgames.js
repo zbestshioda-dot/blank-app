@@ -181,4 +181,4 @@ const OWN_AT = { police: 'police', cashier: 'cstore', office: 'office', bartende
 let PUPILS = null;
 const pupils = () => PUPILS || (PUPILS = G.stations.filter(s => s.type === 'sdesk' && s.idx % 2 === 0).map(s => ({ ...wgFolk('นักเรียนโต๊ะ' + s.idx, s.idx % 4 ? 'f' : 'm', 'photographer'), id: 990000 + s.idx, npc: 1, crowd: 1, name: 'นักเรียน', st: s.id, x: s.x, y: s.y, rx: s.x, ry: s.y, f: 4, pose: 'study' })));
 const pupilAt = s => { const p = pupils().find(q => q.st === s?.id); return p && ![...P.values()].some(o => o.pose === 'study' && Math.hypot(o.x - p.x, o.y - p.y) < .5) ? p : null; };
-const teachBox = () => ownBox('teacher') + '<div class="sub">👩‍🏫 เดินไปที่โต๊ะเรียนแล้วกดปุ่มใหญ่ได้เลย: นักเรียนส่งการบ้านให้ตรวจ ถ้าเป็นผู้เล่นที่กำลังเรียนอยู่จะช่วยสอนให้จบคาบเร็วขึ้น</div>';
+const teachBox = () => ownBox('teacher') + '<div class="sub">👩‍🏫 เดินไปที่โต๊ะเรียนแล้วกดปุ่มใหญ่ได้เลย: นักเรียนส่งการบ้านให้ตรวจ ถ้าเป็นผู้เล่นที่กำลังเรียนอยู่ เขาจะได้ EXP คาบนั้นเพิ่ม</div>';

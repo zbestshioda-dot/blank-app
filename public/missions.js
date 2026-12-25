@@ -13,21 +13,21 @@ const phBgSt = id => `background:url(/assets/photo/${PH_BG.includes(id) ? id : '
 const phSjSt = s => `background-image:url(/assets/photo/subj.webp);background-size:800% 100%;background-position:${Math.max(0, PH_SJ.indexOf(s)) * 100 / 7}% 0`;
 function miniOpen(g) {
   $('#miniG')?.remove();
-  const el = document.createElement('div'); el.id = 'miniG'; el.className = 'miniG'; if (!g.own && me?.mis) el._mi = me.mis.t0 + ':' + me.mis.i; document.body.appendChild(el);
+  const el = document.createElement('div'); el.id = 'miniG'; el.className = g.study ? 'miniG mgCls' : 'miniG'; if (!g.own && me?.mis) el._mi = me.mis.t0 + ':' + me.mis.i; document.body.appendChild(el);
   const stop = e => e.stopPropagation(); for (const k of ['pointerdown', 'pointerup', 'click', 'touchstart']) el.addEventListener(k, stop);
-  const done = res => { el.remove(); if (!res.skip) { MGA.key = ''; MGA.t = performance.now() + 1200; } send({ t: 'mission', op: 'mini', ...res }); };   // (missed: the step is still there, so it comes up again)
-  const head = `${g.own ? '' : '<button class="mgX" aria-label="ข้าม">✕</button>'}<div class="mgH">${g.icon} ${esc(g.label || '')}</div><div class="mgHint">${esc(g.hint)}${TOUCH_UI || CGM[g.g] && !/^(swing|serve|pour|pulse)$/.test(g.g) ? '' : g.g === 'pick' ? ' · กด 1 2 3 ได้' : ' · กด Space ได้'}</div>`;
-  const skip = () => { done({ skip: 1 }); toast('ยืนทำต่อได้ แต่ช้ากว่าและดาวลด · กด ⚡ เพื่อเล่นใหม่', '⚡'); };
+  const done = g.study ? r => klDone(r) : res => { el.remove(); if (!res.skip) { MGA.key = ''; MGA.t = performance.now() + 1200; } send({ t: 'mission', op: 'mini', ...res }); };   // (missed: the step is still there, so it comes up again)
+  const head = `${g.own ? '' : '<button class="mgX" aria-label="ข้าม">✕</button>'}<div class="mgH">${g.icon} ${esc(g.label || '')}</div><div class="mgHint">${esc(g.hint)}${TOUCH_UI || g.study || CGM[g.g] && !/^(swing|serve|pour|pulse)$/.test(g.g) ? '' : g.g === 'pick' ? ' · กด 1 2 3 ได้' : ' · กด Space ได้'}</div>`;
+  const skip = () => { if (g.study) return klQuit(el); done({ skip: 1 }); toast('ยืนทำต่อได้ แต่ช้ากว่าและดาวลด · กด ⚡ เพื่อเล่นใหม่', '⚡'); };
   el.addEventListener('click', e => { if (e.target.closest('.mgX')) skip(); });
   el.classList.add('mgNew'); setTimeout(() => el.classList.remove('mgNew'), 450);   // it can come up under a thumb that is still tapping: the first moment counts for nothing
   el._key = (k, up) => {   // ⌨️ Space / E / Enter = the big button (held = keeps tapping), 1 2 3 = an answer, Esc = leave it
-    if (el.classList.contains('mgNew')) return 1; if (k === 'Escape') { if (!up && !g.own) skip(); return 1; }
+    if (el.classList.contains('mgNew')) return 1; if (g.study && /^(Arrow.*|[wasdWASD])$/.test(k)) return 1; if (k === 'Escape') { if (!up && !g.own) skip(); return 1; }
     const b = /^[123]$/.test(k) ? el.querySelectorAll('.mgOpts button')[k - 1] : /^(e| |Enter)$/.test(k) ? el.querySelector('.mgBig') : null; if (!b) return 0;
     b.dispatchEvent(new PointerEvent(up ? 'pointerup' : 'pointerdown', { cancelable: true })); return 1;
   };
   if (g.g === 'photo') return phGame(el, g, head, r => { if (!g.own) return done(r); el.remove(); send({ t: 'photo', op: 'snap', ...r }); });   // 📸 photogame.js
   if (g.g === 'cook') return cookMini(el, g, head, done);   // 🍳 staffview.js
-  const mk = { song: songMini, wipe: wipeMini, carry: carryMini, ride: rideMini, haggle: haggleMini, sort: sortMini, torch: torchMini, pick: pickMini, mash: mashMini, stew: stewMini, cool: coolMini, milk: milkMini, eggs: eggsMini, feed: feedMini }[g.g] || (CGM[g.g] ? cgMini : tapMini);   // misgames.js, jobminis.js, staffview.js (chef), armgame.js (stare-down), careergames.js
+  const mk = { song: songMini, wipe: wipeMini, carry: carryMini, ride: rideMini, haggle: haggleMini, sort: sortMini, torch: torchMini, pick: pickMini, mash: mashMini, stew: stewMini, cool: coolMini, milk: milkMini, eggs: eggsMini, feed: feedMini }[g.g] || (CGM[g.g] || CGS[g.g] ? cgMini : tapMini);   // misgames.js, jobminis.js, staffview.js (chef), armgame.js (stare-down), careergames.js
   mk(el, g, head, done);
 }
 // (a question card waiting in the corner doesn't hold it back: people leave those for minutes)

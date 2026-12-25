@@ -33,6 +33,8 @@ NAMES = {
     'cga': 'cwheel nut wrench engine beer beerx bgreen bamber logr bbell ladle2 ebowl',   # 🎮 mission games of seven jobs (public/careergames.js): its scene = the river at night
     'cgb': 'fmum forchid fmari frose scpost scpan weight pencase tweez glasss splint thorn',   # its scene = the patient's arm
     'sthings': 'note50 note1000 coin1 coin2 obox tbox gbasket tbin xcan xmilk xchips xbread',   # its scene = the cash drawer
+    'study_a': 'srocket sstand spump starget scake sknife srobot scrate slander pstick ptruck sbolt',   # 🎓 the classes at the university (public/classgames*.js): its scene = the school field
+    'study_b': 'sjar sbrush saxe sbangle conion cleaf cblood cpond fprint baton pscreen scone',   # its scene = the gap between two cliffs
     'monk': 'mcand0 mcand1 mcand2 mcand3 bowl mallet hbell2 ching lotus0 lotus1 lotus2 censer',
 }
 RUN = {'rancher'}   # rows of running frames: one frame for the whole row, so that nothing jumps

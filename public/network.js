@@ -291,10 +291,7 @@ function handle(m) {
     case 'payredir': toast('กำลังไปหน้าชำระเงิน…', '💳'); setTimeout(() => { location.href = m.url; }, 300); break;
     case 'godfind': godFindRes = m; if (panel?.kind === 'god') if ($('#gvQ') && GV.q.trim()) gvShow(); else refreshPanel(true); break;
     case 'godhome': GVH = m; if (panel?.kind === 'god' && !GV.q) refreshPanel(true); break;
-    case 'quiz': {                                  // classroom pop quiz
-      document.querySelectorAll('.req.quiz').forEach(e => e.remove()); if (m.end) break;
-      const d = popup(`${m.teacher ? '👩‍🏫 <b>อาจารย์เรียกตอบ!</b>' : '📝 <b>ควิซประจำคาบ</b>'} <small>(${m.sec} วินาที)</small><br>${esc(m.q)}`, m.o.map((txt, i) => [txt, 'good', () => send({ t: 'quizans', i })]), m.sec * 1000);
-      d.classList.add('quiz'); FX.play('ding'); break; }
+    case 'study': klMsg(m); break;   // 🎓 classroom.js
     case 'bite': fishBiteT = performance.now(); FX.play('fishbite'); if (navigator.vibrate) navigator.vibrate([60, 40, 90]); if (bobber) { FX.ring(bobber.x, bobber.y, '#fff', 600, 1.1); FX.burst(bobber.x, bobber.y, '#dff4ff', 10); } break;
     case 'hooked': fightStart(m.fight); break;
     case 'mt': misLive = m; break;

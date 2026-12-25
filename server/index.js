@@ -39,6 +39,7 @@ const KEEPER = require('./keeper'), SHIFT = require('./shift');   // 🕒 work s
 const VP = require('./vpaint');   // 🎨 car paint
 const BOTS = require('./bots');
 const HU = require('./homeup');
+const STUDY = require('./study');   // 🎓 a class = one short game
 const UNI = require('./uni');   // 🎓 what classes and diplomas give
 const WORTH = require('./worth');   // 💰 what a player owns (only what was paid for)
 const CR = require('./craft');
@@ -3960,56 +3961,53 @@ function doctorTick(a, t, h, dt) {
   o.hours += gh;
   if (o.pend >= D.DOCTOR.wage[l - 1]) { earn(a, o.pend); o.pend = 0; if (o.hours >= 4 && !o.xp) { o.xp = 1; addXp(a); } }
 }
-// university: sit at a desk; one game hour seated = one class
-// something to do while sitting in class: pop quizzes, the teacher calling on you, and small random happenings
-function classroomFun(a, id) {
-  const t = now();
-  if (a.quiz && t > a.quiz.until) { a.quiz = null; send(a, { t: 'quiz', end: 1 }); }
-  if (a.quiz) return;
-  if (!a.nextQuiz || t - a.nextQuiz > 120000) a.nextQuiz = t + 10000;
-  if (t < a.nextQuiz) return;
-  a.nextQuiz = t + 25000 + Math.random() * 20000;
-  const r = Math.random();
-  if (r < .75) {
-    const teacher = r > .6, pool = D.QUIZ.filter(q => q.lv === (id === 'degree' ? 'uni' : 'hs')), q = pool[Math.floor(Math.random() * pool.length)];
-    const opts = q.o.map((txt, i) => ({ txt, ok: i === 0 })).sort(() => Math.random() - .5), sec = teacher ? 12 : 20;
-    a.quiz = { ans: opts.findIndex(o => o.ok), right: q.o[0], teacher, until: t + sec * 1000 };
-    return send(a, { t: 'quiz', q: q.q, o: opts.map(o => o.txt), teacher, sec });
-  }
-  const e = Math.floor(Math.random() * 4);
-  if (e === 0) { joy(a, 2); toast(a, 'นกบินเข้ามาในห้องเรียน เพื่อนๆ หัวเราะกันใหญ่', '🐦'); }
-  else if (e === 1) { earn(a, 20); toast(a, 'เจอเหรียญใต้โต๊ะเรียน +20 LC', '🪙'); }
-  else if (e === 2) { joy(a, 3); toast(a, 'เพื่อนส่งโน้ตตลกมาให้ ยิ้มออกเลย', '📝'); }
-  else { enLog(a, Math.min(eCap(a), a.energy + 6) - a.energy, 'เพื่อนแบ่งขนม'); a.energy = Math.min(eCap(a), a.energy + 6); toast(a, 'เพื่อนข้างๆ แบ่งขนมให้ พลังงานเพิ่มขึ้น', '🍪'); }
-  markMe(a);
-}
 // 🎓 EXP from studying: to the job right away, or kept for the first job. Returns the words for the notice
 function uniXp(a, n) {
   const r = UNI.give(a, n), b = a.xp[a.career] || 0; a.sd = true;
   if (r.xp) { addXp(a, r.xp); return `EXP อาชีพ +${+(a.xp[a.career] - b).toFixed(1)}`; }
   return `เก็บ EXP +${n} ไว้ให้ สมัครงานเมื่อไหร่ได้ทันที (รวม ${r.kept})`;
 }
-function studyTick(a, h, dt) {
-  const id = a.enrolled, L = id && D.LICENSES[id];
-  if (!L) { standUp(a); return; }
+// 🎓 at a desk: a class is a short game on the page (rules: study.js). Nothing moves by sitting there; the tick only sends people home
+function studyTick(a, h) {
+  if (a.cls && now() - a.cls.t0 < STUDY.LONG) return;   // (a class that has begun is always finished)
+  if (!a.enrolled || !D.LICENSES[a.enrolled]) return standUp(a);
   if (!D.isOpen('school', h)) { standUp(a); return toast(a, 'มหาวิทยาลัยปิดแล้ว พรุ่งนี้มาเรียนต่อ', '🎓', false); }
-  if (depressed(a)) { standUp(a); return toast(a, 'ไม่มีจิตใจจะเรียน... (ความสุขต่ำมาก)', '😞', false); }
-  a.energy = Math.max(0, a.energy - 0.05 * dt);
-  if (a.energy <= 1) { standUp(a); return toast(a, 'หมดแรง! ไปกินอะไรแล้วค่อยกลับมาเรียน', '😵', false); }
-  const S = a.school && a.school.id === id ? a.school : (a.school = { id, p: 0 });
-  classroomFun(a, id);
-  S.p += dt * D.gameRate(h);
-  if (S.p < 1) { if (Math.random() < 0.2) markMe(a); return; }
-  S.p = 0; a.classes = (a.classes || 0) + 1; markMe(a); quest(a, 'study');
-  const done = a.classes >= L.classes, xpT = uniXp(a, UNI.classXp(id, D.LICENSES) + (done ? UNI.gradXp(id, D.LICENSES) : 0));
+}
+const deskMates = a => desks.filter(b => b && b !== a && b.ws && !hidden(b));
+function studyAct(a, m) {
+  const t = now(), id = a.enrolled, L = id && D.LICENSES[id];
+  if (m.op === 'go') {
+    if (!L || a.desk < 0 || a.down) return;
+    if (!buildingOpen('school')) return toast(a, 'มหาวิทยาลัยปิดแล้ว พรุ่งนี้มาเรียนต่อ', '🎓', false);
+    if (depressed(a)) return toast(a, 'ไม่มีจิตใจจะเรียน... (ความสุขต่ำมาก)', '😞', false);
+    if (!cd(a, 'study', 800, true) || !spend(a, STUDY.ENERGY)) return;
+    a.clsQ = null; a.cls = STUDY.open(id, a.classes || 0, t); markMe(a);
+    return send(a, { t: 'study', op: 'go', g: a.cls.g });
+  }
+  if (m.op === 'quit') { a.cls = null; return; }
+  if (m.op === 'ans') {   // the question at the end of the class
+    const q = a.clsQ; if (!q) return; a.clsQ = null; const ok = +m.i === q.ans; if (ok) { stat(a, 'quizOk', 1); uniXp(a, q.xp); } markMe(a);
+    return send(a, { t: 'study', op: 'ans', ok: ok ? 1 : 0, i: +m.i, ans: q.ans, xp: ok ? q.xp : 0 });
+  }
+  if (m.op === 'call') {   // 📣 "come and study with me": a friend who is online
+    const o = byPhone.get(String(m.p || '')); if (!o || !friendOf(o, a) && !(a.contacts || []).some(c => c.p === o.phone)) return;
+    if (!o.ws || isAdmin(o) || hidden(o) || blocks(o, a)) return toast(a, 'เพื่อนคนนี้ไม่ได้ออนไลน์อยู่', '📇', false);
+    if (o.desk >= 0) return toast(a, `${o.name} นั่งเรียนอยู่แล้ว`, 'ℹ️', false);
+    if (!cd(a, 'studycall:' + o.id, 60000, true)) return toast(a, `ชวน ${o.name} ไปแล้ว รอสักครู่`, '⏳', false);
+    send(o, { t: 'study', op: 'call', n: a.name, face: faceOf(a) }); return toast(a, `ชวน ${o.name} มาเรียนด้วยกันแล้ว`, '📣');
+  }
+  if (m.op !== 'end') return;
+  const run = a.cls, bad = STUDY.wrong(run, a, t); a.cls = null; if (bad || !L) return;
+  const mates = deskMates(a), fr = mates.filter(b => friendOf(b, a) || friendOf(a, b)).length, half = a.school?.id === id ? a.school.p || 0 : 0;
+  const r = STUDY.result(run, m.in, t, UNI.classXp(id, D.LICENSES), { friends: fr, others: mates.length - fr, teach: (a.tut || 0) > t, half });
+  a.tut = 0; a.school = null; a.classes = (a.classes || 0) + 1; quest(a, 'study');   // save-ok: half a class from the old days is paid out above
+  const done = a.classes >= L.classes, n = a.classes, [q, keep] = STUDY.ask(D.QUIZ, id); uniXp(a, r.xp + (done ? UNI.gradXp(id, D.LICENSES) : 0)); if (keep) a.clsQ = { ...keep, xp: STUDY.askXp(r.base) };
   if (done) {
-    standUp(a);
-    a.enrolled = false; a.school = null; a.licenses = [...a.licenses, id]; joy(a, 15); UNI.paid(a, id);   // save-ok
+    a.enrolled = false; a.licenses = [...a.licenses, id]; joy(a, 15); UNI.paid(a, id);   // save-ok
     if (id === 'degree') stat(a, 'degree', 1, true);
     feed(`🎓 ${a.name} เรียนจบ${L.name}แล้ว!`);
-    return toast(a, `🎓 ยินดีด้วย! จบ${L.name}แล้ว · ${xpT}${id === 'hs' ? ' · เรียนต่อปริญญาตรีหรือหลักสูตรนายสิบได้เลย' : ''}`, '🎓');
   }
-  toast(a, `เรียนจบคาบที่ ${a.classes}/${L.classes} แล้ว · ${xpT} · นั่งต่อเพื่อเรียนคาบถัดไป`, '📖');
+  markMe(a); send(a, { t: 'study', op: 'end', id, n, g: run.g, ...r, grad: done ? UNI.gradXp(id, D.LICENSES) : 0, kept: a.career === 'none' ? a.uniX || 0 : 0, mates: mates.length, q });
 }
 function fireCheck(a) {
   const o = a.office;
@@ -5451,16 +5449,17 @@ function act(a, m) {
       if (a.enrolled) return toast(a, `คุณกำลังเรียน${D.LICENSES[a.enrolled].name}อยู่ กด "เข้าเรียน" ได้เลย`, 'ℹ️', false);
       if (!pay(a, L.price)) return;
       a.enrolled = id; a.classes = 0; markMe(a);
-      return toast(a, `ลงทะเบียนเรียน${L.name}แล้ว! ต้องเข้าเรียน ${L.classes} คาบ (คาบละ 1 ชั่วโมงในเกม)`, '🎓');
+      return toast(a, `ลงทะเบียนเรียน${L.name}แล้ว! ต้องเข้าเรียน ${L.classes} คาบ ไปนั่งโต๊ะเรียนแล้วเริ่มคาบแรกได้เลย`, '🎓');
     }
-    case 'school.class': return toast(a, 'เดินไปนั่งที่ 📖 โต๊ะเรียนตัวไหนก็ได้ นั่งเรียนครบ 1 ชั่วโมงในเกม = 1 คาบ', '📖');
-    case 'sdesk.teach': {   // 👩‍🏫 a teacher helps the student at this desk: their class moves on faster, the teacher gets paid
+    case 'school.class': return toast(a, 'เดินไปนั่งที่ 📖 โต๊ะเรียนตัวไหนก็ได้ แล้วกดเริ่มคาบ 1 คาบ = 1 เกมสั้นๆ', '📖');
+    case 'sdesk.teach': {   // 👩‍🏫 a teacher helps the student at this desk: more EXP for the class they are in (or the next one), the teacher gets paid
       if (!need(a, 'teacher')) return;
-      const b = desks[s.idx]; if (!b || b === a || !b.school) return toast(a, 'โต๊ะนี้ยังว่าง ไปโต๊ะที่มีนักเรียนนั่งอยู่', '📖', false);
-      if ((b.taughtT || 0) > now()) return toast(a, `${b.name} เพิ่งได้รับการสอนไป ให้เวลาเขาทำความเข้าใจก่อน (${Math.ceil((b.taughtT - now()) / 1000)} วิ)`, '⏳', false);
+      const b = desks[s.idx]; if (!b || b === a || !b.enrolled) return toast(a, 'โต๊ะนี้ยังว่าง ไปโต๊ะที่มีนักเรียนนั่งอยู่', '📖', false);
+      if ((b.tut || 0) > now()) return toast(a, `${b.name} เพิ่งได้รับการสอนไป รอให้จบคาบนี้ก่อน`, '⏳', false);
+      if ((b.taughtT || 0) > now()) return toast(a, `สอน ${b.name} ได้อีกใน ${Math.ceil((b.taughtT - now()) / 1000)} วิ`, '⏳', false);
       if (!cd(a, 'teach', 4000, true)) return;
-      b.taughtT = now() + 60000; b.school.p = Math.min(.99, b.school.p + .35); markMe(b); joy(b, 2);
-      toast(b, `อาจารย์${a.name}มาช่วยสอน! เข้าใจเร็วขึ้น คาบนี้ใกล้จบแล้ว`, '👩‍🏫');
+      b.taughtT = now() + 40000; b.tut = now() + STUDY.HELP; markMe(b); joy(b, 2);
+      toast(b, `อาจารย์${a.name}มาช่วยสอน! คาบนี้ได้ EXP เพิ่ม`, '👩‍🏫');
       const got = earn(a, 100 * jobPay(a) * (b.npc ? 1 : 1.3)); addXp(a); quest(a, 'work'); stat(a, 'taught');   // 5 ธ.ค.: flat base (was 70+8*lvl on top of jobPay)
       return toast(a, `สอน ${b.name} เรียบร้อย ได้ค่าสอน ${money(got)}`, '👩‍🏫');
     }
@@ -5504,10 +5503,8 @@ function act(a, m) {
     case 'sdesk.sit': {
       const id = a.enrolled; if (!id || !D.LICENSES[id]) return toast(a, 'ต้องลงทะเบียนเรียนที่เคาน์เตอร์มหาวิทยาลัยก่อน', '🎓', false);
       if (desks[s.idx] && desks[s.idx] !== a) return toast(a, 'โต๊ะนี้มีคนนั่งแล้ว', '📖', false);
-      if (a.energy < 5) return toast(a, 'เหนื่อยเกินไป กินอะไรหรือพักก่อนค่อยมาเรียน', '😴', false);
-      standUp(a); desks[s.idx] = a; a.desk = s.idx; a.pose = 'study'; place(a, s.x, s.y); sendRoster(); markMe(a);
-      const L = D.LICENSES[id];
-      return toast(a, `นั่งเรียน${L.name}แล้ว (คาบที่ ${(a.classes || 0) + 1}/${L.classes}) นั่งครบ 1 ชั่วโมงในเกมจะได้ 1 คาบ · เดินเพื่อลุก`, '📖');
+      if (a.desk !== s.idx) { standUp(a); desks[s.idx] = a; a.desk = s.idx; a.pose = 'study'; place(a, s.x, s.y); sendRoster(); markMe(a); }
+      return send(a, { t: 'study', op: 'in', i: s.idx });
     }
     case 'dealer.renew': return toast(a, 'ใบขับขี่ใช้ได้ตลอดชีพแล้ว ไม่ต้องต่ออายุ 🪪', '🪪', false);
     case 'school.claim': {   // 🎓 diplomas from before courses gave EXP: pick it up once
@@ -7857,7 +7854,7 @@ function meView(a) {
     office: a.office ? { n: a.office.n || 0, strikes: a.office.strikes, day: a.office.day, late: a.office.late, hours: +(a.office.hours || 0).toFixed(2), closed: a.office.closed } : null,
     gender: a.gender, look: a.look, wardrobe: a.wardrobe, admin: isAdmin(a), mod: isMod(a) ? 1 : 0, god: isAdmin(a) ? (a.god || {}) : null,
     fam: famMe(a), brd: BR.view(a), seal: SEAL.mine(a, now(), isAdmin(a)), tour: tourSee(a), plk: a.plk || 0, ofg: a.ofg || '', bb: BB.view(a, dayKey()), bbLeft: 864e5 - (now() + 7 * 3600e3) % 864e5, fseed: FARM.freeLeft(a), alb: a.alb || {}, pph: a.pph || [], phKing: phKing(a) ? 1 : 0, run: !!a.run, hideSp: !!a.hideSp, married: !!a.spouse, spouseNear: spouseNear(a), rod: a.rod || 0, fishLv: fishLv(a), frec: a.fishRec || {}, fcol: a.fcol || [], rf: a.rf || null, lbc: a.lbc || {}, merit: a.merit || 0, aq: a.aq || [], aqSlots: aqSlots(a), pushN: (a.push || []).length, card: cardOn(a) ? { until: a.card.until, got: a.card.last === dayKey() ? 1 : 0 } : null, tp: !passOn() ? 0 : passTier(a) * (passPrem(a) ? 2 : 1) - passOf(a).f.length - (passPrem(a) ? passOf(a).g.length : 0), czNet: a.cz?.d === dayKey() ? a.cz.net : 0, dk: Math.round(drunkLv(a)), bar: inBar(a) ? barView() : null, tix: a.tix || 0, pyd: a.pyd || [], tg: TGD.view(a), ob: OB.view(a), nx: NX.view(a, dayKey(), nxAt), nb: a.nb ? NBM.view(a, dayKey(), dayKeyAt(a.nb.t0)) : null, lbn: a.lbn || [], lbnSeen: a.lbnSeen || 0, fishXp: a.xp?.fisher || 0, hideJob: !!a.hideJob, outfit: a.outfit || '', pets: a.pets || [], pet: a.pet || '', show: showOf(a), pnames: a.pnames || {}, leash: a.leash ? 1 : 0, leashOn: a.leashOn ? 1 : 0, leashPrice: PET_LEASH, frames: a.frames || [], frame: frameOf(a), rods: a.rods || [], rodEq: rodOf(a) ? (a.rods.includes(a.rodEq) ? a.rodEq : a.rods[0]) : '', outfits: a.outfits || [], fishdex: a.fishdex || {}, wearing: outfitOf(a),
-    created: a.created || 0, licExp: a.licExp || {}, desk: a.desk ?? -1, study: a.school ? +(a.school.p || 0).toFixed(3) : 0,
+    created: a.created || 0, licExp: a.licExp || {}, desk: a.desk ?? -1, tut: (a.tut || 0) > now() ? 1 : 0,
     mis: misView(a), misNext: a.misNext || 0, rival: a.rival ? { x: a.rival.x, y: a.rival.y, name: a.rival.name, until: a.rival.until, lv: a.rival.lv } : null, rb: a.rb ? 1 : 0,
     np: nightPass(a) ? 1 : 0, cop: [a.stats?.thieves || 0, a.stats?.dogs || 0], doc: a.stats?.treated || 0, aucS: a.aucS === dayKey() ? 1 : 0, aucP: WAUC.todayProfit(a, dayKey()), aucCap: WAUC.DAY_CAP, auc: a.auc ? { stage: a.auc.stage, name: a.auc.name, icon: a.auc.icon, items: a.auc.items, cond: a.auc.cond, lo: a.auc.lo, hi: a.auc.hi, safe: WAUC.safe(a.auc.lo, a.auc.hi), until: a.auc.until, my: a.auc.my, bots: [...a.auc.bots.map(b => ({ name: b.name, style: b.style, sent: !!b.sent })), ...(hallOf(a.auc) ? [...aucHall.ppl].filter(n => n !== a.name).map(n => ({ name: n, style: '👤 ผู้เล่นจริง', sent: !!aucHall.bids[n], pl: 1 })) : [])], secret: a.auc.secret || 0, pend: a.auc.pend || 0, paid: a.auc.paid || 0, took: a.auc.took || 0, real: a.auc.stage === 'done' ? a.auc.real : null, result: a.auc.result || null, win: a.auc.win || null, net: a.auc.net ?? null } : null, aucNext: a.aucNext || 0,
     cook: a.cook ? { rid: a.cook.rid, hand: a.cook.hand, plated: a.cook.plated, until: a.cook.until, limit: a.cook.limit, comps: a.cook.comps.map(c => ({ ing: c.ing, ops: c.ops, k: c.k, at: c.at, t: c.t, prog: c.prog, ready: c.ready, burnt: c.burnt })) } : null,
@@ -8086,7 +8083,7 @@ function login(ws, m, pre, gNew) {
     t: 'init', id: a.id, dfee: DL.info(RESTO_OUT, D.RIDER), tour: TR.book(), breed: brdBook(), gacha: gachaOn, parkArch: D.PARK_ARCH, relog: (a.stok || (a.stok = crypto.randomBytes(16).toString('hex'), a.sd = true, dirty = true, a.stok)) ? { name: a.login, tok: a.stok } : null, gid: GOOGLE_ID,
     map: { w: D.W, h: D.H, tiles: D.TILES, und: D.UND, buildings: D.BUILDINGS, dirt: D.DIRT }, projPlace: D.PROJ_PLACE, stations: D.STATIONS.filter(s => s.type !== 'fishspot').map(s => s.type === 'tome' ? { ...s, x: -99, y: -99, bx: 0, by: 0 } : s), /* 📕 tome spots come one at a time in me.tomeAt */ areas: D.AREAS, looks: D.LOOKS, shirts: D.SHIRTS, solid: D.SOLID,
     items: D.ITEMS, buffs: BF.BUFFS, cats: D.CATEGORIES, crops: D.CROPS, recipes: D.RECIPES, vpaint: { cost: VP.COST, hues: VP.HUES }, crafts: D.CRAFTS, shardGems: D.SHARD_GEMS, gear: { types: GR.TYPES, ores: GR.ORES, smeltN: GR.SMELT_N, cost: Array.from({ length: GR.MAX + 1 }, (_, i) => i >= 2 ? GR.money(i) : 0), hours: Array.from({ length: GR.MAX + 1 }, (_, i) => GR.hours(i)), bonus: Array.from({ length: GR.MAX + 1 }, (_, i) => GR.bonus(i)), extra: Array.from({ length: GR.MAX + 1 }, (_, i) => GR.extra(i)), mats: Object.fromEntries(Object.keys(GR.TYPES).map(t => [t, Array.from({ length: GR.MAX + 1 }, (_, i) => GR.mats(t, i))])) }, fireworks: D.FIREWORKS, cook: D.COOK, photo: PHOTO.pub(phAt), careers: D.CAREERS, ghost: D.GHOST, licenses: D.LICENSES,
-    titles: D.OFFICE_TITLES, wages: D.OFFICE_WAGE, speed: SPEED, clock: D.CLOCK, run: D.RUN, build: BUILD, fishing: D.FISHING, rides: D.RIDES, gym: D.GYM, ranch: D.RANCH, gymPass: D.GYM_PASS, football: D.FOOTBALL, lk: D.LK, fair: D.FAIR, pool: D.POOL, pshop: D.PSHOP, sweets: D.SWEETS, tarot: D.TAROT, fortuneCfg: D.FORTUNE, energyMul: D.ENERGY_MUL, pay: payOn() || payPv() || isAdmin(a) ? { on: payOn() ? 1 : 0, pv: payPv() ? 1 : 0, sb: PAY.SANDBOX ? 1 : 0, vip: PAY.PACKS.find(x => x.id === 'vip').thb, angel: PAY.PACKS.find(x => x.id === 'angel').thb } : null, ads: ADS_GAME ? { client: ADS_CLIENT, test: ADS_TEST ? 1 : 0, daily: ADS.daily, gems: ADS.gems, energy: ADS.energy } : null, tshop: D.TSHOP, templeq: { pray: D.TEMPLEQ.pray }, homeTiers: D.HOME_TIERS, homeStyles: D.HOME_STYLES, homeLv: D.HOME_LV, jobGames: D.JOBGAMES, wsh: { ...SHIFT.rules(), pm: D.JOB_PAY_MUL }, balloons: D.BALLOONS, taxi: { phone: TAXI.phone, base: TAXI.base, perTile: TAXI.perTile, far: TAXI.far, dest: TAXI_DEST }, outfitDefs: D.OUTFITS, doctor: D.DOCTOR, icu: D.ICU, adminName: ADMIN_NAME, adminTitle: ADMIN_TITLE, radius: D.RADIUS, chat: [...sysLog.slice(-10), ...chatLog.filter(m => !(m.id < 0)).slice(-30), ...(gangOf(a)?.chat || []).slice(-15)].sort((x, y) => (x.ts || 0) - (y.ts || 0)), isNew, dayMs: D.DAY_MS, hours: D.HOURS, deskOf: D.DESK_OF, shift: D.SHIFT, months: D.MONTHS, monthDays: D.MONTH_DAYS,
+    titles: D.OFFICE_TITLES, wages: D.OFFICE_WAGE, speed: SPEED, clock: D.CLOCK, run: D.RUN, build: BUILD, fishing: D.FISHING, rides: D.RIDES, gym: D.GYM, study: STUDY.GAMES, ranch: D.RANCH, gymPass: D.GYM_PASS, football: D.FOOTBALL, lk: D.LK, fair: D.FAIR, pool: D.POOL, pshop: D.PSHOP, sweets: D.SWEETS, tarot: D.TAROT, fortuneCfg: D.FORTUNE, energyMul: D.ENERGY_MUL, pay: payOn() || payPv() || isAdmin(a) ? { on: payOn() ? 1 : 0, pv: payPv() ? 1 : 0, sb: PAY.SANDBOX ? 1 : 0, vip: PAY.PACKS.find(x => x.id === 'vip').thb, angel: PAY.PACKS.find(x => x.id === 'angel').thb } : null, ads: ADS_GAME ? { client: ADS_CLIENT, test: ADS_TEST ? 1 : 0, daily: ADS.daily, gems: ADS.gems, energy: ADS.energy } : null, tshop: D.TSHOP, templeq: { pray: D.TEMPLEQ.pray }, homeTiers: D.HOME_TIERS, homeStyles: D.HOME_STYLES, homeLv: D.HOME_LV, jobGames: D.JOBGAMES, wsh: { ...SHIFT.rules(), pm: D.JOB_PAY_MUL }, balloons: D.BALLOONS, taxi: { phone: TAXI.phone, base: TAXI.base, perTile: TAXI.perTile, far: TAXI.far, dest: TAXI_DEST }, outfitDefs: D.OUTFITS, doctor: D.DOCTOR, icu: D.ICU, adminName: ADMIN_NAME, adminTitle: ADMIN_TITLE, radius: D.RADIUS, chat: [...sysLog.slice(-10), ...chatLog.filter(m => !(m.id < 0)).slice(-30), ...(gangOf(a)?.chat || []).slice(-15)].sort((x, y) => (x.ts || 0) - (y.ts || 0)), isNew, dayMs: D.DAY_MS, hours: D.HOURS, deskOf: D.DESK_OF, shift: D.SHIFT, months: D.MONTHS, monthDays: D.MONTH_DAYS,
     auraFx: AURA_FX, foodE: VITALS.foodEnergy({ hunger: 1 }) ? VITALS.FOOD_E : 0, eggBook: EG.BOOK, props: D.PROPS, trees: D.TREES, yard: D.YARD, cstore: D.CSTORE, stocks: D.STOCKS.map(({ id, name, icon, desc }) => ({ id, name, icon, desc })), stockFee: [D.STOCK.fee, D.STOCK.feeMin], diseases: D.DISEASES, treatments: D.TREATMENTS, ach: D.ACHIEVEMENTS, lux: D.LUX_TITLES, payTitle: D.PAY_TITLE, eggBook: EG.BOOK, epilogue: MS.EPILOGUE, folkLv: D.FOLK_LV, folkPay: D.FOLK_REWARD, s2: MS.S2, s3: { open: S3_OPEN, ch: S3.CH, q: S3.Q, sample: S3.SAMPLE, care: S3.CARE, letter: Object.fromEntries(Object.entries(S3.LETTER).map(([k, v]) => [k, v.t])), ld: S3.LETTER_DAYS }, treats: D.TREATS, fish: D.FISH, fishRarity: D.FISH_RARITY, fishSets: RAR.SETS, fishSea: RAR.SEASONS, fishAt: Object.fromEntries(Object.entries(RAR.AT).map(([k, v]) => [k, v.name])), fishCol: D.FISH_COL, casino: D.CASINO, arcade: D.ARCADE, bar: D.BAR, rich: RICH.gems, xmasEnd: D.XMAS_END, vapid: PUSH.publicKey(), nbSteps: NB.map(({ id, text, n, go, money, gems }) => ({ id, text, n, go, money, gems })), nbEnd: NB_END, tguide: TGD.pub(), pets: D.PETS, frameDefs: D.FRAMES, rods: D.RODS, rodOrder: D.ROD_ORDER,
     shop: { vehicles: D.VEHICLES, tools: D.TOOLS, toolPrices: D.TOOL_PRICES, housePrices: D.HOUSE_PRICES, houseRent: D.HOUSE_RENT, furniture: D.FURNITURE, plantIndoor: D.PLANT_INDOOR, hfloors: D.HOME_FLOORS, hwalls: D.HOME_WALLS, floorPrice: D.FLOOR_PRICE, floors: D.HOUSE_FLOORS, bank: D.BANK },
   });
@@ -8113,7 +8110,7 @@ function guestLogin(ws) {
     t: 'init', id: a.id, dfee: DL.info(RESTO_OUT, D.RIDER), parkArch: D.PARK_ARCH, relog: null, gid: GOOGLE_ID,
     map: { w: D.W, h: D.H, tiles: D.TILES, und: D.UND, buildings: D.BUILDINGS }, projPlace: D.PROJ_PLACE, stations: D.STATIONS.filter(s => s.type !== 'fishspot').map(s => s.type === 'tome' ? { ...s, x: -99, y: -99, bx: 0, by: 0 } : s), /* 📕 tome spots come one at a time in me.tomeAt */ areas: D.AREAS, looks: D.LOOKS, shirts: D.SHIRTS, solid: D.SOLID,
     items: D.ITEMS, buffs: BF.BUFFS, cats: D.CATEGORIES, crops: D.CROPS, recipes: D.RECIPES, vpaint: { cost: VP.COST, hues: VP.HUES }, crafts: D.CRAFTS, shardGems: D.SHARD_GEMS, gear: { types: GR.TYPES, ores: GR.ORES, smeltN: GR.SMELT_N, cost: Array.from({ length: GR.MAX + 1 }, (_, i) => i >= 2 ? GR.money(i) : 0), hours: Array.from({ length: GR.MAX + 1 }, (_, i) => GR.hours(i)), bonus: Array.from({ length: GR.MAX + 1 }, (_, i) => GR.bonus(i)), extra: Array.from({ length: GR.MAX + 1 }, (_, i) => GR.extra(i)), mats: Object.fromEntries(Object.keys(GR.TYPES).map(t => [t, Array.from({ length: GR.MAX + 1 }, (_, i) => GR.mats(t, i))])) }, fireworks: D.FIREWORKS, cook: D.COOK, photo: PHOTO.pub(phAt), careers: D.CAREERS, ghost: D.GHOST, licenses: D.LICENSES,
-    titles: D.OFFICE_TITLES, wages: D.OFFICE_WAGE, speed: SPEED, clock: D.CLOCK, run: D.RUN, build: BUILD, fishing: D.FISHING, rides: D.RIDES, gym: D.GYM, ranch: D.RANCH, gymPass: D.GYM_PASS, football: D.FOOTBALL, lk: D.LK, fair: D.FAIR, pool: D.POOL, pshop: D.PSHOP, sweets: D.SWEETS, tarot: D.TAROT, fortuneCfg: D.FORTUNE, energyMul: D.ENERGY_MUL, pay: null, ads: ADS_GAME ? { client: ADS_CLIENT, test: ADS_TEST ? 1 : 0, daily: ADS.daily, gems: ADS.gems, energy: ADS.energy } : null, tshop: D.TSHOP, templeq: { pray: D.TEMPLEQ.pray }, homeTiers: D.HOME_TIERS, homeStyles: D.HOME_STYLES, homeLv: D.HOME_LV, jobGames: D.JOBGAMES, wsh: { ...SHIFT.rules(), pm: D.JOB_PAY_MUL }, balloons: D.BALLOONS, taxi: { phone: TAXI.phone, base: TAXI.base, perTile: TAXI.perTile, far: TAXI.far, dest: TAXI_DEST }, outfitDefs: D.OUTFITS, doctor: D.DOCTOR, icu: D.ICU, adminName: ADMIN_NAME, adminTitle: ADMIN_TITLE, radius: D.RADIUS, chat: [...sysLog.slice(-10), ...chatLog.filter(m => !(m.id < 0)).slice(-30), ...(gangOf(a)?.chat || []).slice(-15)].sort((x, y) => (x.ts || 0) - (y.ts || 0)), isNew: 0, dayMs: D.DAY_MS, hours: D.HOURS, deskOf: D.DESK_OF, shift: D.SHIFT, months: D.MONTHS, monthDays: D.MONTH_DAYS,
+    titles: D.OFFICE_TITLES, wages: D.OFFICE_WAGE, speed: SPEED, clock: D.CLOCK, run: D.RUN, build: BUILD, fishing: D.FISHING, rides: D.RIDES, gym: D.GYM, study: STUDY.GAMES, ranch: D.RANCH, gymPass: D.GYM_PASS, football: D.FOOTBALL, lk: D.LK, fair: D.FAIR, pool: D.POOL, pshop: D.PSHOP, sweets: D.SWEETS, tarot: D.TAROT, fortuneCfg: D.FORTUNE, energyMul: D.ENERGY_MUL, pay: null, ads: ADS_GAME ? { client: ADS_CLIENT, test: ADS_TEST ? 1 : 0, daily: ADS.daily, gems: ADS.gems, energy: ADS.energy } : null, tshop: D.TSHOP, templeq: { pray: D.TEMPLEQ.pray }, homeTiers: D.HOME_TIERS, homeStyles: D.HOME_STYLES, homeLv: D.HOME_LV, jobGames: D.JOBGAMES, wsh: { ...SHIFT.rules(), pm: D.JOB_PAY_MUL }, balloons: D.BALLOONS, taxi: { phone: TAXI.phone, base: TAXI.base, perTile: TAXI.perTile, far: TAXI.far, dest: TAXI_DEST }, outfitDefs: D.OUTFITS, doctor: D.DOCTOR, icu: D.ICU, adminName: ADMIN_NAME, adminTitle: ADMIN_TITLE, radius: D.RADIUS, chat: [...sysLog.slice(-10), ...chatLog.filter(m => !(m.id < 0)).slice(-30), ...(gangOf(a)?.chat || []).slice(-15)].sort((x, y) => (x.ts || 0) - (y.ts || 0)), isNew: 0, dayMs: D.DAY_MS, hours: D.HOURS, deskOf: D.DESK_OF, shift: D.SHIFT, months: D.MONTHS, monthDays: D.MONTH_DAYS,
     auraFx: AURA_FX, foodE: VITALS.foodEnergy({ hunger: 1 }) ? VITALS.FOOD_E : 0, eggBook: EG.BOOK, props: D.PROPS, trees: D.TREES, yard: D.YARD, cstore: D.CSTORE, stocks: D.STOCKS.map(({ id, name, icon, desc }) => ({ id, name, icon, desc })), stockFee: [D.STOCK.fee, D.STOCK.feeMin], diseases: D.DISEASES, treatments: D.TREATMENTS, ach: D.ACHIEVEMENTS, lux: D.LUX_TITLES, payTitle: D.PAY_TITLE, eggBook: EG.BOOK, epilogue: MS.EPILOGUE, folkLv: D.FOLK_LV, folkPay: D.FOLK_REWARD, s2: MS.S2, s3: { open: S3_OPEN, ch: S3.CH, q: S3.Q, sample: S3.SAMPLE, care: S3.CARE, letter: Object.fromEntries(Object.entries(S3.LETTER).map(([k, v]) => [k, v.t])), ld: S3.LETTER_DAYS }, treats: D.TREATS, fish: D.FISH, fishRarity: D.FISH_RARITY, fishSets: RAR.SETS, fishSea: RAR.SEASONS, fishAt: Object.fromEntries(Object.entries(RAR.AT).map(([k, v]) => [k, v.name])), fishCol: D.FISH_COL, casino: D.CASINO, arcade: D.ARCADE, bar: D.BAR, rich: RICH.gems, xmasEnd: D.XMAS_END, vapid: PUSH.publicKey(), nbSteps: NB.map(({ id, text, n, go, money, gems }) => ({ id, text, n, go, money, gems })), nbEnd: NB_END, tguide: TGD.pub(), pets: D.PETS, frameDefs: D.FRAMES, rods: D.RODS, rodOrder: D.ROD_ORDER,
     shop: { vehicles: D.VEHICLES, tools: D.TOOLS, toolPrices: D.TOOL_PRICES, housePrices: D.HOUSE_PRICES, houseRent: D.HOUSE_RENT, furniture: D.FURNITURE, plantIndoor: D.PLANT_INDOOR, hfloors: D.HOME_FLOORS, hwalls: D.HOME_WALLS, floorPrice: D.FLOOR_PRICE, floors: D.HOUSE_FLOORS, bank: D.BANK },
   });
@@ -9301,16 +9298,7 @@ function onMessage0(ws, raw) {
       if (dist > (a.stats?.runBest || 0)) stat(a, 'runBest', dist, true);
       return toast(a, `🗑️ วิ่งได้ ${dist} ม. เก็บขยะ ${cups + cans + bottles} ชิ้น เหรียญ ${coins}${record ? ` · 🏆 สถิติใหม่! โบนัส ${money(bonus)}` : ''} · ขายได้ ${money(pay)}${raw > pay ? ` (เต็มเพดานต่อรอบ จากที่คิดได้ ${money(raw)})` : ''}${WPAY.bonus(row) ? ' · ' + WPAY.words(row) : ''}`, '♻️');
     }
-    case 'quizans': {                       // an answer to a classroom pop quiz
-      const q = a.quiz; if (!q) return; a.quiz = null;
-      if (a.desk < 0 || !a.school) return;
-      if (+m.i === q.ans) {
-        a.school.p = Math.min(.99, a.school.p + (q.teacher ? .6 : .4)); joy(a, q.teacher ? 3 : 1); stat(a, 'quizOk', 1);
-        if (q.teacher) earn(a, 40);
-        return toast(a, q.teacher ? 'ตอบถูก! อาจารย์ชม ได้โบนัส 40 LC และเรียนเร็วขึ้น' : 'ตอบถูก! เรียนเร็วขึ้น', '🎓');
-      }
-      return toast(a, `ตอบผิด คำตอบที่ถูกคือ "${q.right}"`, '📖', false);
-    }
+    case 'study': return studyAct(a, m);
     case 'frame': {                         // profile frames: buy one, wear it (or take it off with -1)
       const f = D.FRAMES[+m.id];
       if (m.op === 'wear') { if (+m.id === -1) { a.frame = -1; markMe(a); return; } if (!f || !(a.frames || []).includes(f.id) && !(f.locked && isAdmin(a))) return; a.frame = f.id; markMe(a); return toast(a, `ใส่${f.name}แล้ว`, '🖼️'); }
@@ -10117,7 +10105,7 @@ function tick() {
       // a light cold clears by itself after a good rest (sitting or lying down indoors for a minute)
       if ((a.dz || []).includes('cold') && indoors && (a.pose === 'seat' || a.pose === 'bed' || a.pose === 'rest')) { a.rest = (a.rest || 0) + 1; if (a.rest >= 60) { a.rest = 0; cure(a, 'cold'); toast(a, 'พักผ่อนเต็มที่ ไข้หวัดหายเองแล้ว', '😌'); } } else a.rest = 0;
       if (a.career === 'office') officeTick(a, t, h, 1); else if (a.docjob) { a.docjob = null; markMe(a); }   // save-ok: left the company with an envelope in hand: it goes back (its arrow stayed for good, user 25 Dec)
-      if (a.desk >= 0) studyTick(a, h, 1);
+      if (a.desk >= 0) studyTick(a, h);
       if (a.call?.payer) callBill(a);
     }
     // ---- knocked out

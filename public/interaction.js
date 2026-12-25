@@ -148,8 +148,8 @@ function onAction() {
   if (near.type === 'trash' && job('beggar')) { if (t < actCd) return; actCd = t + 1500; return doAct(near.id, 'run'); }
   if (near.type === 'trash') return toast('ถังขยะ · ขอทานวิ่งเก็บขยะเริ่มจากตรงนี้', '🗑️', false);
   if (near.type === 'chair' && me.career === 'office') return doAct(near.id, 'sit');
-  if (near.type === 'sdesk' && me.career === 'teacher') { if (t < actCd) return; actCd = t + 800; return pupilAt(near) ? FN.jgGo({ k: 'teach' }) : doAct(near.id, 'teach'); }   // 📝 a pupil's homework / a player's class
-  if (near.type === 'sdesk' && me.enrolled) return doAct(near.id, 'sit');
+  if (near.type === 'sdesk' && me.career === 'teacher') { if (t < actCd) return; actCd = t + 800; if (klMine(near)) return klOpen(); return pupilAt(near) ? FN.jgGo({ k: 'teach' }) : me.enrolled && !klAt(near) ? doAct(near.id, 'sit') : doAct(near.id, 'teach'); }   // 📝 a pupil's homework / a player's class
+  if (near.type === 'sdesk' && me.enrolled) return klMine(near) ? klOpen() : doAct(near.id, 'sit');
   if (near.type === 'gym') {   // 🏋️ the first machine of the day costs money: ask before taking it
     if (t < actCd) return; actCd = t + 600; const go = () => doAct(near.id, 'use'), C = G.gymPass;
     return me.gymPass > Date.now() + clockOff ? go() : popup(`🎫 <b>บัตรฟิตเนสรายวัน ${money(C.price)}</b><br>เล่นได้ทุกเครื่อง ${C.hours} ชั่วโมง (เวลาจริง)`, [[`ซื้อบัตร ${money(C.price)}`, 'primary', go], ['ยังก่อน', '', () => { }]]);

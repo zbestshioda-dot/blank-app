@@ -330,6 +330,10 @@ const blockedAt = (x, y) => { const r = G.radius; return yardLocked(x, y) || hou
 //#part careergames.js
 //#part careergames2.js
 //#part careergames3.js
+//#part classgames.js
+//#part classgames2.js
+//#part classgames3.js
+//#part classroom.js
 //#part misplay.js
 //#part gymgame.js
 //#part albumview.js

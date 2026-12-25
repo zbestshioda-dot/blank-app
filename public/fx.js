@@ -259,6 +259,10 @@ window.FX = (() => {
       else tone(900 * r, 0.1, { vol: .08 * v, slide: 1300 });
     },
     stamp() { noise(.1, { filter: 'lowpass', freq: 520, vol: .3 }); tone(120, .17, { slide: 60, vol: .26 }); kal(K(5), .2, .46, .34); kal(K(7), .31, .5, .36); },   // 🏅 a hand stamp on wax, then two soft notes
+    honk() { for (const at of [0, .16]) { tone(392, .12, { type: 'square', vol: .035, at }); tone(494, .12, { type: 'square', vol: .03, at }); } },
+    siren() { for (let i = 0; i < 4; i++) tone(i % 2 ? 660 : 880, .2, { type: 'triangle', vol: .06, at: i * .21 }); },
+    scratch() { noise(.12, { freq: 1500, sweep: 2600, q: .9, vol: .07 }); },
+    shutter() { noise(.05, { filter: 'highpass', freq: 2600, vol: .16 }); noise(.05, { filter: 'highpass', freq: 1800, vol: .12, at: .08 }); },
     chop() { noise(.045, { freq: 1250, q: 1.4, vol: .08 }); tone(294, .09, { type: 'triangle', vol: .055, slide: 185 }); },
     reel(ten = .3) { noise(0.025, { freq: 3200 + ten * 1500, q: 4, vol: 0.05 }); },
     creak(ten = .8) { tone(180 + ten * 120, 0.18, { type: 'sawtooth', vol: 0.025, slide: 150 + ten * 60, attack: .03 }); },

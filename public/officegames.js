@@ -30,7 +30,7 @@ $('#rideBtn').onclick = () => { FX.play('click'); const vs = (me.vehicles || [])
 function mgMenu() {
   mgStop(); $('#mg').classList.remove('hidden');
   const study = me.desk != null && me.desk >= 0;
-  $('#mgBody').innerHTML = `<h2>🎮 มินิเกมฆ่าเวลา</h2><div class="sub">${study ? 'เล่นแก้เบื่อระหว่างนั่งเรียน คาบเรียนยังนับต่อตามปกติ · เล่นจบได้ความสุขเพิ่ม' : 'เล่นได้ระหว่างนั่งทำงาน ค่าแรงยังเดินตามปกติ · ได้คะแนนดีมีโบนัสเล็กน้อยและความสุขเพิ่ม (โบนัสสูงสุดวันละ 300 LC)'}</div>
+  $('#mgBody').innerHTML = `<h2>🎮 มินิเกมฆ่าเวลา</h2><div class="sub">${study ? 'เล่นแก้เบื่อระหว่างรอเพื่อนมาเรียน เล่นจบได้ความสุขเพิ่ม' : 'เล่นได้ระหว่างนั่งทำงาน ค่าแรงยังเดินตามปกติ · ได้คะแนนดีมีโบนัสเล็กน้อยและความสุขเพิ่ม (โบนัสสูงสุดวันละ 300 LC)'}</div>
     <div class="mgList">${Object.entries(MG_GAMES).map(([k, g]) => `<button data-g="${k}"><i>${g.icon}</i><span><b>${g.name}</b><small>${g.desc} · สถิติ ${mgBest(k)}</small></span></button>`).join('')}</div>`;
   $('#mgBody').querySelectorAll('[data-g]').forEach(b => b.onclick = () => { FX.play('click'); mgStart(b.dataset.g); });
 }
