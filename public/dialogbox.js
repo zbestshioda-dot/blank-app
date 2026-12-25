@@ -274,7 +274,7 @@ function talkTo(n, st, tapped) {   // tapped: a tap on the person (the big butto
   if (coachOn() && n.keeper) return openIt();   // 🧭 the starter coach goes straight to the shop
   const fd = staffFolk(n), sf = fd ? staffFolkChoices(n, fd) : [], mine = !n.keeper && !!n.career && me.career === n.career, misOk = !n.keeper && MIS_CAREERS.includes(n.career) && job(n.career);
   const shop = n.keeper || mine || n.career === 'fishing', hot = goalsOf(sf);
-  const kl = n.career === 'bartender' && klunHere();   // 🌊 you followed the stranger in
+  const kl = n.career === 'bartender' && klunHere();   // 🌊 you followed the stranger in: she says her one line about him, the buttons stay (bug 25 Dec: nothing could be handed over while he was around)
   if (!kl && quick && shop && !sf.some(c => c.ready) && !misOk && !(n.career === 'rancher' && brReady())) return openIt();   // back within 90 s with nothing to hand over: straight to the counter (mission givers always ask, so 📋 รับภารกิจ shows again right after a mission). Never at the desk of a job that isn't yours: that showed only the application form, and the quest waiting there was gone (bug 23 Dec)
   if (fd) send({ t: 'folktalk', fid: fd.id });   // 💞 staff and shopkeepers can be befriended too
   const key = TALK[n.id] ? n.id : n.id.startsWith('keep_cstore') ? 'cstore' : n.id, topics = TALK[key] || TALK.town;
@@ -294,8 +294,7 @@ function talkTo(n, st, tapped) {   // tapped: a tap on the person (the big butto
   if (n.career === 'rancher') { const br = brTalk(); if (brReady()) { goals.unshift(main); main = br; } else goals.unshift(br); }   // 🥚 the nest at the ranch
   if (n.career === 'fishing' && nbDay1() && !me.rod && !(me.rods || []).length) main = { label: `🎣 ซื้อเบ็ดแรก ${money(G.rods?.bamboo?.price || 150)}`, fn: () => { dialogClose(); send({ t: 'act', st, a: 'rod', rod: 'bamboo' }); } };   // 🌱 a newcomer's first rod: one tap
   const quit = mine ? [{ label: '📦 ลาออก', fn: () => { dialogClose(); resignAsk(); }, cls: 'warn' }] : [];
-  if (kl) return dialog({ ...base, lines: [KLUN_OWNER], choices: [{ label: '🍸 ' + desk.label.replace(/^\S+ /, ''), fn: openIt }, { label: '👋 ลาก่อน', fn: dialogClose }] });
-  const hi = String((n.lineRaw ? n.lineRaw(me) : n.line ? n.line(me) : '') || '').trim() || 'สวัสดี';   // never crash on a missing line
+  const hi = kl ? KLUN_OWNER : String((n.lineRaw ? n.lineRaw(me) : n.line ? n.line(me) : '') || '').trim() || 'สวัสดี';   // never crash on a missing line
   deskMenu(base, [hi], main, [...hot, ...goals, ...(mine ? [...det, ...shd] : [])], [...chatOf(sf), ...(mine ? [] : [...det, ...shd]), ...quit], talk);
 }
 // 💘 dating a townsperson (server: folkLove): confess at lv 4+, one date a day, break up any time

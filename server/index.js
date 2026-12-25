@@ -6490,9 +6490,7 @@ function misPlace(where, prev) {
     return { x: c[0] + .5, y: c[1] + .5, d: c[2] };
   }
   const st = ST[MIS.PLACES[where] || where]; if (!st) return { x: prev.x, y: prev.y, d: 0 };
-  let x = st.x, y = st.y, bd = 1e9, nb = null;   // snap to the nearest tile you can really walk to (the ranch sits behind a fence)
-  for (const [tx, ty] of (townReach ||= reachFrom(D.SPAWN.x, D.SPAWN.y, 0, 9999))) { const d = Math.hypot(tx + .5 - x, ty + .5 - y); if (d < bd) { bd = d; nb = [tx + .5, ty + .5]; } }
-  if (nb && bd > 1) [x, y] = nb;
+  const [x, y] = MIS.spotAt(st, townReach ||= reachFrom(D.SPAWN.x, D.SPAWN.y, 0, 9999));
   return { x, y, d: Math.round(Math.hypot(x - prev.x, y - prev.y) * 1.4), label: st.label };
 }
 // build mission steps from raw step lists (see server/missions.js); returns { steps, est (s) }

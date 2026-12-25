@@ -33,3 +33,8 @@ catch { console.log('FAIL mission places out of reach:\n ', far.join('\n  ')); p
     }
   }
   assert.deepEqual(bad, []); console.log('ok   20+ missions per career, 3 answers per question, every place known'); }
+{ const D = require('./data'), { spotAt, PLACES, WALK_IN } = require('./missions'), tiles = []; for (let y = 0; y < 12; y++) for (let x = 44; x < 57; x++) if (!D.blocked(x + .5, y + .5)) tiles.push([x, y]);
+  const g = D.STATIONS.find(s => s.id === PLACES.housing), [x, y] = spotAt(g, tiles); assert.ok(WALK_IN.includes(g.id)); assert.ok(Math.hypot(x - g.x, y - g.y) >= 2.8 && Math.hypot(x - g.x, y - g.y) < 4 && Math.abs(x - g.x) < 1 && y > g.y, `the village gate's people stand before it, not in it: ${x},${y}`);
+  assert.deepEqual(spotAt({ id: 'door_x', x: 50, y: 6 }, tiles), [50, 6], 'an ordinary place stays where it is'); assert.deepEqual(spotAt({ id: 'r', x: 50, y: 6 }, [[60, 6]]), [60.5, 6.5]);
+  const page = require('fs').readFileSync(__dirname + '/../public/mainloop.js', 'utf8'); for (const p of Object.values(PLACES)) if (new RegExp('[|(]' + p + '\\$').test(page)) assert.ok(WALK_IN.includes(p), p + ' takes you through as you walk in');
+  console.log('ok   mission people stand clear of a walk-in gate', x, y); }
