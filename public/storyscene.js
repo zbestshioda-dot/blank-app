@@ -164,7 +164,7 @@ function ssTail() {
   const L = ssOpts(msQ), op = ssE('.ssOp'); if (!L.length) return;
   op.innerHTML = L.map(([t], i) => `<button type="button" class="ssO" style="--d:${i}" data-raw>${ssWord({ x: t })}</button>`).join('') + '<button type="button" class="ssNo">ยังไม่ตัดสินใจ</button>'; $('#msCut').classList.add('ask');
   op.querySelectorAll('.ssO').forEach((b, i) => b.onclick = () => { if (op.classList.contains('done')) return; op.classList.add('done'); b.classList.add('on'); FX.play('snap'); navigator.vibrate?.(18); setTimeout(() => ssGo(L[i][1]), 520); });   // the ticket is punched, then it goes
-  op.querySelector('.ssNo').onclick = () => { const ss = msQ.ss; FX.play('click'); msClose(); if (ss > 1) FN.openMain({ ss }); };   // nobody is trapped: the story window asks again
+  op.querySelector('.ssNo').onclick = () => { if (!msQ) return; const ss = msQ.ss; FX.play('click'); msClose(); if (ss > 1) FN.openMain({ ss }); };   // nobody is trapped: the story window asks again
 }
 // send a story step and keep the picture until the next scene comes (1.4 s: nothing came, a toast said why)
 function ssGo(m) {
@@ -199,7 +199,7 @@ function ssOpen() {
 }
 function ssOpened() { const q = msQ; clearTimeout(q.tt); q.ph = ''; ssE('.ssTk').innerHTML = ''; $('#msCut').classList.remove('tick'); msLine(); }
 const ssPay = r => r.pay || r.gems ? `<div class="ssPy">${r.pay ? fkCoin(r.pay) : ''}${r.gems ? fkGem(r.gems) : ''}</div>` : '';
-const ssBtn = (L, f) => { const t = ssE('.ssTk'); t.insertAdjacentHTML('beforeend', `<div class="ssBt">${L.map(([x, c]) => `<button type="button" class="${c || ''}">${x}</button>`).join('')}</div>`); t.querySelectorAll('.ssBt button').forEach((b, i) => b.onclick = () => { FX.play('click'); f[i](); }); };
+const ssBtn = (L, f) => { const t = ssE('.ssTk'); t.insertAdjacentHTML('beforeend', `<div class="ssBt">${L.map(([x, c]) => `<button type="button" class="${c || ''}">${x}</button>`).join('')}</div>`); t.querySelectorAll('.ssBt button').forEach((b, i) => b.onclick = () => { if (!msQ) return; FX.play('click'); f[i](); }); };
 function ssFin() {
   const q = msQ, r = q.fin, on = q.ss === 1 && !q.ep && MSV?.step?.k === 'scene';
   ssTicket('fin', ssTic('pun', `<small>${r.n ? `จบบทที่ ${r.n} แล้ว` : 'จบบทพิเศษแล้ว'}</small><b>${esc(r.t)}</b>${ssPay(r)}`, ssNo({ no: r.n }), r.next ? `<p class="ssNe">${r.tmr ? 'บทต่อไปเปิดพรุ่งนี้' : 'บทต่อไป'}<b>${esc(r.next)}</b></p>` : '')); FX.play('progress');

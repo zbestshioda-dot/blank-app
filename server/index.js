@@ -4565,7 +4565,7 @@ function storyAdv(a, m) {
 // 📕 main story (server/mainstory.js): a.ms = this run's progress (the only thing a new run resets) · a.endings = collected endings (kept forever)
 const MS = require('./mainstory'), SC = require('./storyscene');   // SC = scenes: pictures + lines for the page
 const S3 = require('./season3');   // 🎫 season 3 story rules
-const S3_OPEN = false;   // false = only admins see season 3 (play-test); true = everyone who finished season 2
+const S3_OPEN = true;   // everyone who finished season 2 (user-set 25 Dec); false = only admins
 const TM = require('./tomes');
 const TOME_SALT = process.env.TOME_SALT || require('crypto').randomBytes(8).toString('hex');   // 🎲 the tome spots cannot be worked out from the public code
 const TOME_C = TM.TOMES.map((t, n) => { const s = ST['tome' + n]; return s ? TM.spotCands(s.bx, s.by, (x, y) => !D.blocked(x, y, .45), D.STATIONS.filter(o => o.area === s.area && o.type !== 'tome' && o.type !== 'fishspot')) : []; });
@@ -9137,7 +9137,7 @@ function onMessage0(ws, raw) {
         return send(a, { t: 'msplay', ss: 3, s3: 1, no: no(rc), ti: rc.t, bg: L[0]?.bg || rc.bg, lines: L, replay: 1 });
       }
       const c = S3.CH[s.ch];
-      if (!c) return toast(a, 'จบซีซัน 3 ภาคแรกแล้ว บทต่อไปกำลังมา 🎫', '🎫');
+      if (!c) return toast(a, 'อ่านถึงบทล่าสุดแล้ว บทต่อไปกำลังมา 🎫', '🎫');
       if (S3.locked(s, today) && !isAdmin(a)) return toast(a, 'บทต่อไปเปิดพรุ่งนี้นะ วันละ 1 บท 🌙', '🌙', false);
       const st = S3.step(s); if (!st) return;
       if (m.op === 'pick') {

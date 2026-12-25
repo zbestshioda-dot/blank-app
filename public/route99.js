@@ -56,7 +56,7 @@ function r9S3() {
   const s = me.s3 || { ch: 0, st: 0, f: {}, cday: -1, dead: {}, lt: {} }, A = G.s3.ch, c = A[s.ch], f = s.f || {}, today = Math.floor((Date.now() + 7 * 3600e3) / 864e5), ok = x => !x || (x[0] === '!' ? !f[x.slice(1)] : !!f[x]);
   let i = s.st || 0; while (c && c.steps[i] && !ok(c.steps[i].if)) i++;
   const st = c?.steps[i], shut = c && !me.admin && !s.st && s.ch > 0 && today <= s.cday, n = x => Number.isInteger(x.ch) ? x.ch : '★', adv = { t: 's3', op: 'adv' }, on = st?.k === 'stat' && s.sb != null, got = on ? Math.max(0, (me.stats?.[st.stat] || 0) - s.sb) : 0;
-  const hero = !c ? fkHero({ c: 'cine', bg: fkMs(A[A.length - 1].bg), k: 'ภาค 3', t: 'จบภาคแรกแล้ว', p: 'บทต่อไปกำลังมา' })
+  const hero = !c ? fkHero({ c: 'cine', bg: fkMs(A[A.length - 1].bg), k: 'ภาค 3', t: 'อ่านถึงบทล่าสุดแล้ว', p: 'บทต่อไปกำลังมา' })
     : fkHero({ c: 'cine', bg: fkMs((c.steps[Math.max(0, i - 1)] || {}).bg || c.bg), k: Number.isInteger(c.ch) ? `บทที่ ${c.ch}` : 'บทพิเศษ', t: esc(c.t), pips: shut ? '' : fkPips(i, c.steps.length), p: shut ? 'เปิดพรุ่งนี้ · วันละ 1 บท' : esc(st?.label || ''), x: on ? r9Bar('ทำไปแล้ว', got, st.n) : '',
       b: shut || !st ? '' : st.k === 'go' ? fkPlace(st, adv) : B(on ? 'รายงานผล' : 'ดูฉากนี้', adv, 'primary', on && got < st.n) });
   const mail = Object.entries(G.s3.letter).filter(([w]) => s.dead?.[w] != null && !s.lt?.[w]).map(([w, t]) => { const left = G.s3.ld - (today - s.dead[w]); return left <= 0 || me.admin ? r9Row('💌', esc(t), 'มีจดหมายถึงคุณ แตะเพื่อเปิดอ่าน', { t: 's3', op: 'letter', who: w }) : r9Row('💌', 'จดหมายกำลังเดินทางมา', `อีก ${left} วันถึง`); }).join('');
