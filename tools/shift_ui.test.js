@@ -41,6 +41,6 @@ for (const i of S.ILLEGAL) assert(at[i] && src.police.includes(`'${i}'`), i);
 for (const k of Object.keys(S.CAR)) { const n = src[k].match(/^ {2}up: \[(.*)\],$/m)[1].match(/\['/g).length; assert.strictEqual(n, S.UP.length, k + ' needs a name for every helper'); }
 // wired: message both ways, the three ways in, a save field of its own, closed windows stop the shift, the work is still paid when the page goes away
 for (const q of ["case 'sh': sftMsg(m)", 'sftGo(n.career)', '${sftBox(c)}', "return sftBox(car)", 'if (SFT.cur) sftStop()', "!$('#mg.sftW')"]) assert(all.includes(q), q);
-for (const q of ["case 'sh': return shiftAct(a, m)", 'stallClose(a, true); shiftEnd(a); }', "LED_T = { sh: '", "SAVE_KEYS = ['shift'", 'wsh: {']) assert(srv.includes(q), q);
+for (const q of ['stallClose(a, true); shiftEnd(a); }', "LED_T = { sh: '", "SAVE_KEYS = ['shift'", 'wsh: {']) assert(srv.includes(q), q); assert(read('server/cmd_jobs.js').includes('sh: (a, m) => shiftAct(a, m)'));
 assert(!/#mgBody/.test(frame), 'the shift has its own box');
 console.log('ok shift ui');

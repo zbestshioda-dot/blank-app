@@ -21,8 +21,8 @@ n = walk(); B.wait(n, me, t); const h = n.hold; B.wait(n, me, t + 100, true); as
 assert(!B.wait(walk(), { x: 16.1, y: 10 }, t)); assert(!B.wait({ ...walk(), zb: 1 }, me, t)); assert(!B.wait(walk(), {}, t)); assert(B.NEAR > B.REACH);
 // you walk round them: they turn to you
 n = walk(); B.wait(n, me, t); n.hf = 0; B.wait(n, { x: 10, y: 12 }, t + 5000, true); assert.strictEqual(n.f, 6); assert.strictEqual(n.hf, 1);
-// index.js really uses these rules, and the page really asks: while the talk or the bag is open, and only for people who walk
-const idx = fs.readFileSync(path.join(__dirname, 'index.js'), 'utf8'), page = fs.readFileSync(path.join(__dirname, '../public/folks.js'), 'utf8');
-assert(/case 'npctalk':[^\n]*BEF\.wait\(n, a, now\(\)\)/.test(idx)); assert(/case 'npchold':[^\n]*BEF\.wait\(n, a, now\(\), true\)/.test(idx)); assert(/t: 'npchold'/.test(page));
+// the commands really use these rules, and the page really asks: while the talk or the bag is open, and only for people who walk
+const idx = fs.readFileSync(path.join(__dirname, 'cmd_story.js'), 'utf8'), page = fs.readFileSync(path.join(__dirname, '../public/folks.js'), 'utf8');
+assert(/npctalk: \(a, m\) =>[^\n]*BEF\.wait\(n, a, now\(\)\)/.test(idx)); assert(/npchold: \(a, m\) =>[^\n]*BEF\.wait\(n, a, now\(\), true\)/.test(idx)); assert(/t: 'npchold'/.test(page));
 const every = +(page.match(/npchold[\s\S]{0,60}?\}, (\d+)\);/) || [])[1]; assert(every && every * 2 < B.KEEP, `the page asks every ${every} ms, one lost ask must not let them go`);
 console.log('ok   townsfolk wait while you talk or pick a present; presents +1 / +3 / +6, twice on a birthday');

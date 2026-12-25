@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const HM = require('../server/homes');
 const src = fs.readFileSync(require.resolve('../server/index'), 'utf8');
+const cmds = fs.readFileSync(require.resolve('../server/cmd_home'), 'utf8');
 const ui = fs.readFileSync(require.resolve('../public/couple'), 'utf8');
 function block(s, first, last) {
   const i = s.indexOf(first), j = s.indexOf(last, i + 1);
@@ -27,8 +28,7 @@ const ctx = {
 vm.runInNewContext([
   block(src, 'const SAVE_KEYS =', 'let nextListing'),
   block(src, 'const recOf =', '\n'), 'this.save = recOf;',
-  'function handle(a,m) { switch(m.t) {',
-  block(src, "case 'homelike':", "case 'homevisit':"), '} }',
+  'const town = {}; const C = {', block(cmds, 'homelike: (a, m)', 'homevisit: (a, m)'), '}; function handle(a, m) { return C[m.t](a, m); }',
   block(ui, 'function homeBookHtml(', '\n}\n') + '\n}'
 ].join('\n'), ctx);
 function view(a) {
@@ -83,8 +83,7 @@ vm.runInNewContext([
   block(src, 'const folkOf =', 'const folkBday ='),
   block(src, 'function folkAdd(', 'function folkNear('),
   block(src, 'function petBondLv(', 'function petBuff('),
-  'function pat(a) { const m = { op: "pat" }; switch ("petcare") {',
-  block(src, "case 'petcare':", "case 'paperad':"), '} }'
+  'const P = {', block(cmds, 'petcare: (a, m)', '\n    },') + '\n    } }; function pat(a) { return P.petcare(a, { op: "pat" }); }'
 ].join('\n'), ctx);
 const pet = Object.keys(ctx.D.PETS)[0];
 const player = { pet, pets: [pet], petBond: { [pet]: { xp: 90, d: {} } } };

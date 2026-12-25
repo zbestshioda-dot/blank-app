@@ -10,7 +10,8 @@
 
 ```
 ผู้เล่นกด → public/*.js  send({ t: 'ชื่อคำสั่ง', … })
-          → /ws → server/index.js  switch (m.t)  ตรวจสิทธิ์ ระยะ เงิน พลังงาน
+          → /ws → server/index.js  รับข้อความ เช็กว่าใครส่ง
+          → server/cmd_<เรื่อง>.js  ตรวจสิทธิ์ ระยะ เงิน พลังงาน
           → กฎใน server/<ระบบ>.js  คืนผล
           → index.js เปลี่ยนข้อมูล a แล้ว markMe(a)
           → ส่ง { t: 'me' } กลับ → public/network.js → วาดหน้าต่างใหม่
@@ -26,6 +27,8 @@
 | รูป | `public/assets/` | ตัดจากต้นฉบับใน `tools/sheets/` ด้วยสคริปต์ `tools/cut_*.py`, `add_*.py` |
 
 **ต้องรู้ก่อนแก้**
+- คำสั่งใหม่ = เพิ่มหนึ่งรายการใน `server/cmd_<เรื่อง>.js` ของที่ต้องใช้จาก index.js ใส่ในรายชื่อท้าย `server/index.js` ค่าที่ index.js เปลี่ยนใหม่ได้ (`let`) เขียนเป็น `town.ชื่อ` · `node server/cmd.test.js` บอกถ้าขาด
+- `node tools/names.test.js` บอกถ้าย้ายโค้ดแล้วมีชื่อหายหรือฟังก์ชันซ้ำ
 - `public/game.js` เป็นโครง ไฟล์ส่วนใหญ่ใน `public/` ถูกแทรกเข้าไปตรงบรรทัด `//#part ชื่อ.js` จึงใช้ตัวแปรร่วมกันหมด **ชื่อห้ามซ้ำกัน** (รวมไฟล์โดย `server/static.js` ตอนพัฒนา และ `server/join_parts.js` ตอนขึ้นเว็บ)
 - ผู้เล่นหนึ่งคน = object `a` ในเซิร์ฟเวอร์, `me` ในหน้าเกม ช่องที่บันทึกถาวรต้องอยู่ใน `SAVE_KEYS` (index.js) และห้ามลบออก
 - ข้อมูลรวมของเมือง (แก๊ง นายก สถิติ) อยู่ในระเบียน `__meta`
@@ -36,7 +39,7 @@
 | อยากแก้ | เริ่มที่ |
 |---|---|
 | ราคา ค่าจ้าง ของ อาชีพ เวลาเปิดร้าน | `server/data.js` ค้น `ITEMS` `CAREERS` `HOURS` |
-| ปุ่มกดแล้วเกิดอะไร | หา `t: '…'` ใน `public/` แล้วค้น `case '…'` ใน `server/index.js` |
+| ปุ่มกดแล้วเกิดอะไร | หา `t: '…'` ใน `public/` แล้วค้น `…: (a, m)` ใน `server/cmd_*.js` (เติมเงิน ล็อกอิน เดิน กดจุดในเมือง อยู่ที่ `onMessage0` ใน `server/index.js`) |
 | กดตึกหรือจุดในเมือง | `function act(` ใน `server/index.js` ชนิดจุดอยู่ใน `STATIONS` ของ `server/data.js` |
 | หน้าต่าง | `openPanel({ kind })` ใน `public/panels.js` แล้วไปไฟล์ `*view.js` ของเรื่องนั้น |
 | ปุ่มในหน้าต่าง | `FN` ใน `public/loginevent.js` และไฟล์ของหน้าต่างนั้น |
@@ -53,6 +56,7 @@
 | ระบบ | ทำอะไร | เซิร์ฟเวอร์ | หน้าเกม |
 |---|---|---|---|
 | ตัวหลัก | รับคำสั่ง ข้อมูลเกม บันทึก ส่งไฟล์ | `index.js` `data.js` `store.js` `static.js` `join_parts.js` | `game.js` `network.js` `mainloop.js` `sw.js` |
+| คำสั่งจากหน้าเกม | 207 คำสั่งแยกตามเรื่อง: เดิน/รถ หน้าตา สังคม บ้าน เงิน งาน เนื้อเรื่อง กิจกรรม ผู้เล่นใหม่ แอดมิน | `cmd.js` `cmd_move.js` `cmd_looks.js` `cmd_social.js` `cmd_home.js` `cmd_money.js` `cmd_jobs.js` `cmd_story.js` `cmd_events.js` `cmd_start.js` `cmd_admin.js` | – |
 | เดินและตำแหน่ง | ก้าวเดิน แตะเพื่อเดิน ใครเห็นใคร | `steps.js` `posnet.js` | `input.js` `tapwalk.js` `interaction.js` |
 | หน้าต่างและแจ้งเตือน | เปิดหน้าต่าง กล่องคุย ป้ายเด้งไม่ทับกัน | – | `panels.js` `dialogbox.js` `toasts.js` `popstage.js` `gainfeed.js` `people.js` |
 | ปุ่มบนจอ | แถบบน ปุ่มกลม ช่องของ ปรับตามขนาดจอ | – | `hud.js` `hudpins.js` `farmhud.js` `uifit.js` |
