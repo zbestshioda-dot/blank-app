@@ -24,6 +24,20 @@ function rounds3(r, make) {   // 3 questions [{q, opts}] + the right indexes
 // 😎 what the other one says; the answer: 0 comfort who is sad, 1 stay calm when shouted at, 2 a stern voice for a fib
 const COOL = [['ผมอกหักมาพี่ เลยพาล...', 'กลัวกลับบ้านแล้วโดนแม่ดุ', 'เงินหายหมดเลยพี่ ฮือ', 'ไม่มีใครฟังผมเลย', 'ผมแค่เหนื่อยน่ะพี่'], ['มองหน้าทำไม! อยากมีเรื่องเหรอ!', 'ใครใหญ่แถวนี้ ออกมา!', 'ถอยไปเลยนะ! อย่ามายุ่ง!', 'เสียงดังแล้วไง! จะทำไม!', 'รู้ไหมว่าฉันลูกใคร!'], ['ไม่ใช่ผมนะ แมวมันทำ', 'ผมเปล่าหยิบ มันตกลงกระเป๋าเอง', 'เมื่อวานจ่ายแล้วนะ... มั้ง', 'ไม่ได้บิดเสียงดัง ลมมันพัด', 'กล้องเสียอยู่ใช่ไหมพี่ แหะๆ']];
 const cool = r => shuffle(r, [0, 1, 2, rint(r, 0, 2), rint(r, 0, 2)]).reduce((L, a) => { const left = COOL[a].filter(q => !L.some(x => x.q === q)); return [...L, { q: left[rint(r, 0, left.length - 1)], a }]; }, []);
+// 🎮 public/careergames.js: job → icon of the step → games (one by luck where the same icon comes often)
+const NUT = ['wheel', 'หมุนนิ้ววนขวา ขันน็อตให้แน่นทีละตัว'], WIRE = ['wire', 'ลากไปเสียบช่องที่สีตรงกัน'], PIPE = ['pipe', 'แตะหมุนท่อให้ต่อกันถึงถัง'], TWO = ['pairs', 'จำให้ดี แล้วเปิดคู่ให้ตรงกัน'], LINE = ['path', 'ลากเส้นเดียวให้ผ่านครบ ห้ามซ้ำ'], SLING = ['sling', 'ดึงถอยหลังแล้วปล่อย ให้ถึงคนที่ยกมือ'],
+  SPELL = ['spell', 'แตะตัวอักษรเรียงให้เป็นคำ'], FLOW = ['mirror', 'แตะดอกไม้ฝั่งขวาให้เหมือนเงาฝั่งซ้าย'], DRIFT = ['drift', 'แตะน้ำข้างหลัง ให้คลื่นพาไปหาแสง'], POUR = ['pour', 'กดค้างให้ถึงขีด แล้วปล่อยทันที'], FILL = ['serve', 'กดค้างตอนผ่าน เทให้ถึงขีด'], MUG = ['slide', 'ปัดแก้วไปให้หยุดตรงหน้าลูกค้า'], SHOO = ['guard', 'ปัดนิ้วไล่ไปทางที่มันมา'],
+  LEVEL = ['scale', 'แตะตุ้มน้ำหนักให้ตาชั่งตรงพอดี'], BEAT = ['pulse', 'กดเมื่อคลื่นที่ผิดปกติมาถึงวง'], PULL = ['tweeze', 'ลากคีบออกตามรอยแผล อย่าให้โดนขอบ'], PILLS = ['latin', 'จัดยาให้แต่ละแถวไม่มีเม็ดซ้ำกัน'], CALM = ['mind', 'แตะค้างบนดอกบัว แล้วตามไปให้ทัน'], TUG = ['mash', 'ออกแรงสุดตัว! แตะรัวหรือกดค้าง', { need: 28, ms: 5000 }], NEEDLE = ['tap', 'กดตอนเข็มอยู่ในแถบเขียว', { n: 3 }];
+const CG = {
+  mechanic: { '🔋': [WIRE], '🛞': [NUT], '🔧': [NUT, WIRE, PIPE], '🧰': [TWO], '🛢️': [PIPE], '❄️': [PIPE], '🚲': [NUT], '🪝': [TUG], '🧻': [TUG], '🔍': [['torch', 'ส่องไฟหาของให้ครบ 3 ชิ้น', {}]] },
+  monk: { '📿': [['simon', 'ฟังแล้วจำลำดับ เคาะตามให้ถูก']], '🪷': [LINE], '🙏': [SLING], '🐠': [DRIFT], '🌱': [FILL], '🧱': [TWO], '🧘': [CALM] },
+  undertaker: { '🕯️': [LINE], '🪷': [DRIFT], '📝': [SPELL], '🫙': [POUR], '🌼': [FLOW], '💐': [FLOW], '📖': [TWO], '📏': [NEEDLE] },
+  templeboy: { '🔔': [['swing', 'กดดันตอนท่อนซุงเริ่มแกว่งไปหาระฆัง']], '💊': [TWO], '🧵': [WIRE], '🕯️': [LINE], '💧': [FILL], '🥄': [FILL], '✏️': [SPELL], '🍚': [SHOO] },
+  bartender: { '🍾': [['flair', 'แตะขวดก่อนหล่น โยนให้ลอยไว้']], '🍹': [POUR], '🌿': [POUR], '🍋': [POUR], '🎈': [MUG], '🍺': [MUG], '💡': [WIRE] },
+  teacher: { '✏️': [SPELL], '🖍️': [SPELL], '📖': [SPELL], '📝': [TWO, LEVEL], '🧪': [LEVEL], '🎤': [WIRE], '🎒': [['shell', 'จำเล่มที่ซ่อนเครื่องเกม แล้วมองตามให้ทัน']], '📸': [['tap', 'กดชัตเตอร์ตอนอยู่กลางเฟรม', { n: 3 }]] },
+  doctor: { '💊': [PILLS], '🩹': [PULL], '🩺': [BEAT], '👶': [BEAT], '🫀': [TUG], '💓': [TUG], '💉': [NEEDLE], '🩸': [NEEDLE], '💆': [['song', 'กดตอนโน้ตเข้าวงกลม', { n: 12 }]] },
+};
+const CG_IN = new RegExp('^(' + [...new Set(Object.values(CG).flatMap(c => Object.values(c)).flat().filter(g => !g[2]).map(g => g[0]))].join('|') + ')$');   // these answer { in: 0..1 }
 // a mini-game for a career: { pub (sent to the player), right (kept on the server) }
 function miniSpec(car, r = Math.random, ctx = {}) {
   if (car === 'photographer') return { pub: { ...PHOTO.spec(ctx.subj || 'couple', ctx.bg, r), want: PHOTO.want(r), icon: '📸', hint: PHOTO.HINT } };   // 📸 the viewfinder (server/photo.js)
@@ -40,6 +54,7 @@ function miniSpec(car, r = Math.random, ctx = {}) {
     if (ic === '🥚') return G2('eggs', 'เลื่อนตะกร้าไปรับไข่', { n: 14 });
     if (/🌾|🥣/u.test(ic)) return G2('feed', 'ตัวไหนหิว เทอาหารให้ ตัวที่หลับอย่าปลุก', { n: 14 });
   }
+  const cg = CG[car]?.[ic]; if (cg) { const [g, hint, o] = cg[Math.floor(r() * cg.length)]; return G2(g, hint, o || { ms: 3000 }); }   // seven jobs, a game of their own per step
   if (ic === '🛵') return G2('ride', 'หลบหลุมกับแผงกั้น เก็บถุงอาหาร', { ms: 10000 });
   if (ic === '💰') return G2('haggle', 'กดก่อนลูกค้าทนไม่ไหว ยิ่งแพงยิ่งดี');
   if (ic === '📮' || car === 'courier' && ic === '📦') return G2('sort', 'แยกพัสดุลงช่องให้ถูก', { set: 'parcel', n: 10 });
@@ -74,7 +89,7 @@ function miniScore(spec, res, ms) {
   const p = spec.pub;
   if (p.g === 'mash') { if (ms < p.ms - 600 && !(+res?.taps >= p.need && ms >= p.need / 14 * 1000 - 200)) return null; const taps = Math.min(+res?.taps || 0, Math.ceil(ms / 1000 * 14)); return Math.min(1, taps / p.need); }
   if (p.g === 'photo') return PHOTO.judge(p, res?.taps, ms, res?.call) || (ms < p.n * 400 ? null : 0);
-  if (/^(stew|carry|wipe|ride|haggle|torch|milk)$/.test(p.g)) return ms < (p.ms || 1500) ? null : clamp01(+res?.in || 0);
+  if (/^(stew|carry|wipe|ride|haggle|torch|milk)$/.test(p.g) || CG_IN.test(p.g)) return ms < (p.ms || 1500) ? null : clamp01(+res?.in || 0);
   if (p.g === 'cool') { if (ms < 4000) return null; const a = Array.isArray(res?.ans) ? res.ans : []; return p.rounds.filter((x, i) => a[i] === x.a).length / p.rounds.length; }
   if (p.g === 'pick') { if (ms < 1500) return null; const a = Array.isArray(res?.ans) ? res.ans : []; return spec.right.filter((x, i) => +a[i] === x).length / spec.right.length; }
   if (ms < p.n * (/^(cook|song|sort|eggs|feed)$/.test(p.g) ? 400 : 600)) return null;
