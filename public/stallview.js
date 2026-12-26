@@ -1,7 +1,7 @@
 'use strict';
 /* 🏮 the market street in the phone (23 Dec, user-set: pretty and fun to use): every stall is drawn as the stall it is in town, its owner behind the counter and the goods on it with their price tags.
    Two tabs: walk the street (buy) and my own stall (goods, sign, awning, what it earned). Tap a thing = the closer look (FKPOP, people.js).
-   (part of game.js: the server puts this file back at its `//#part stallview.js` line, inside game.js's wrapper) Look = public/css/phone_windows.css · rules = server/stalls.js */
+   (part of game.js: the server puts this file back at its `//#part stallview.js` line, inside game.js's wrapper) Look = public/css/stalls.css · rules = server/stalls.js */
 const ST_MAX = 3, ST_FEE = .97, stTh = id => (me.stallThemeDefs || []).find(t => t.id === id);
 const stSell = () => Object.entries(me.inv || {}).filter(([id, q]) => q > 0 && mkCan(id) && !LOCKS.has(id)).sort((a, b) => mkRef(b[0]) * b[1] - mkRef(a[0]) * a[1]);
 // one stall: s = { theme, sign, name, f: face, items } · slot(i) = what stands on place i of the counter

@@ -1,6 +1,6 @@
 'use strict';
 /* 🏪 the central market (23 Dec, user-set: pretty and fun to use; was a case in gang.js): the same shop front as every other shop (shopview.js) with เจ๊ศรี behind the counter, the players' goods on the shelves, one closer look for buying, one for selling.
-   Selling shows what each way really pays before you tap: to players (92% of the price), to somebody who asked for it, to the keeper at once. Rules: server/market.js, server/bids.js. Look = public/css/phone_windows.css
+   Selling shows what each way really pays before you tap: to players (92% of the price), to somebody who asked for it, to the keeper at once. Rules: server/market.js, server/bids.js. Look = public/css/market.css
    (part of game.js: the server puts this file back at its `//#part market.js` line, inside game.js's wrapper) */
 const MK_NET = .92, MK_MAX = 8;                     // the market keeps 8%; at most 8 listings at a time (server)
 let MKB = null, MKB_ASK = '';                       // the price list of the piece you are looking at

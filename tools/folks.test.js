@@ -2,7 +2,7 @@
 // 💞 node tools/folks.test.js: the townsfolk + story windows (public/folks.js, public/route99.js) drawn for every kind of player: no crash, every picture is there, every button has something behind it
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert'), R = p => path.join(__dirname, '..', p);
 const D = require('../server/data'), MS = require('../server/mainstory'), S3 = require('../server/season3'), FS = require('../server/folkstory'), src = require('./client_src.js').src(), pub = f => fs.readFileSync(R('public/' + f), 'utf8');
-const folk = [...D.FOLK.town, ...D.FOLK.housing, ...require('../server/deskfolk')], dlg = pub('dialogbox.js'), obj = n => vm.runInNewContext('(' + dlg.match(new RegExp(`const ${n} = (\\{[\\s\\S]*?\\});`))[1] + ')'), PICS = obj('PICS');
+const folk = [...D.FOLK.town, ...D.FOLK.housing, ...require('../server/deskfolk')], dlg = src, obj = n => vm.runInNewContext('(' + dlg.match(new RegExp(`const ${n} = (\\{[\\s\\S]*?\\});`))[1] + ')'), PICS = obj('PICS');
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'), un = s => s.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
 const picOf = n => PICS[String(n).trim()] || PICS[String(n).replace(/\s*\(.*$/, '').trim()], svJ = o => esc(JSON.stringify(o));
 const me = { inv: {}, stats: {}, id: 1 }, G = { items: D.ITEMS, folkLv: D.FOLK_LV, folkPay: D.FOLK_REWARD, months: Array.from({ length: 12 }, (_, i) => 'm' + (i + 1)), s2: MS.S2, s3: { open: 1, ch: S3.CH, letter: S3.LETTER || {}, ld: 7 }, map: { buildings: [] }, stations: D.STATIONS };

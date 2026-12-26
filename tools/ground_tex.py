@@ -7,9 +7,9 @@
 
 Each texture is a hand-picked box of the sheet (CROP, in the sheet's 1400 px preview coordinates), scaled to the atlas
 cell (96 px = 2 map tiles) and made seamless (mend()). The game never shows the cell's outer rim (tex() in
-public/maptiles.js), so the pattern itself is 94 px and the rim is its wrap (wrap()). g_sidewalk and g_terracotta are laid from whole stones (slabs(), pavers()): a blend would smear their joints.
+public/groundbake.js), so the pattern itself is 94 px and the rim is its wrap (wrap()). g_sidewalk and g_terracotta are laid from whole stones (slabs(), pavers()): a blend would smear their joints.
 Writes the cell into public/assets/atlas_tex.webp (all screens). Afterwards: bump the tag after AV on atlas_tex.webp in
-public/maptiles.js and run node tools/bake_curves.js (the phones' pre-baked curved shore/path tiles use these textures).
+public/groundbake.js and run node tools/bake_curves.js (the phones' pre-baked curved shore/path tiles use these textures).
 """
 import json, os, sys
 import numpy as np

@@ -1,7 +1,7 @@
 'use strict';
 /* 📜 the quest window (23 Dec, user-set: pretty and fun to use; was case 'quests' in gang.js): the town's notice board.
    On top the way to the chest: a round stamp per favour, filled with the smiling face of the one you helped, the chest at its end. Under it the notes people pinned up: who asks, what, how far you are, what it pays, one button.
-   Third tab = what coming back pays (login days, the town passport). Rules: server/quests.js; look = public/css/phone_windows.css
+   Third tab = what coming back pays (login days, the town passport). Rules: server/quests.js; look = public/css/questbook.css
    (part of game.js: the server puts this file back at its `//#part questbook.js` line, inside game.js's wrapper) */
 const qbWho = x => QUEST_GIVER[x.type] || QUEST_GIVER.folk;
 const qbPic = x => { const k = picOf(qbWho(x).name); return k ? `<img class="fkI" src="assets/folk/${k}_${x.done ? 'h' : 'n'}.webp?v=${FK_V}" alt="" draggable="false">` : `<span class="fkI">${faceHtml(x.type, 64) || '📜'}</span>`; };

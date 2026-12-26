@@ -32,7 +32,7 @@ assert.deepStrictEqual(['hoe', 'sd_carrot', 'wcan', '', 'rose'].map(k => N(k, al
 // 🎒 garden tools go back into the bag only after leaving your own place, not when they were taken out elsewhere, nor in a doorway; other things never by themselves
 { const L = vm.runInNewContext(cut(tb, 'const toolIs', 'const toolYard') + cut(tb, 'const toolLeft', 'const toolAt') + ';toolLeft'), run = (id, w) => { const S = { in: 0, out: 0 }; return [...w].map(h => L(S, id, h === 'h') ? 1 : 0).join(''); };
   assert.strictEqual(run('hoe', 'oooo'), '0000', 'taken out in town: it stays'); assert.strictEqual(run('hoe', 'oohhoohoooo'), '00000000010', 'home, a door, then really gone: once'); assert.strictEqual(run('sd_carrot', 'hooo'), '0001'); assert.strictEqual(run('rose', 'hoooo'), '00000'); assert.strictEqual(run('', 'hooo'), '0000'); }
-assert(!/yfarm[^}]*all: 1/.test(g + src('gang.js')), 'sowing, watering and picking are cell by cell (user-set 24 Dec)');
+assert(!/yfarm[^}]*all: 1/.test(g + src('renderpanel.js')), 'sowing, watering and picking are cell by cell (user-set 24 Dec)');
 // 🌱🧺 the cell a seed goes into / a plant is picked from: in front, else under the feet
 Object.assign(c, { panel: null, placing: null, picking: null }); c.wd.houses[3][2] = Object.keys(c.wd.houses[3].pos); delete c.wd.houses[3][10]['gsoil#1'];
 vm.runInContext('this.S2 = { soilAt, fillCell, isRipe };', c); const S2 = c.S2; me.view = 'left';

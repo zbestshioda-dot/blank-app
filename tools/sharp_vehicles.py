@@ -1,7 +1,7 @@
 """🚗 sharp vehicle pictures: cuts every vehicle again from its big original sheet, 3x the atlas size, into public/assets/bld/<name>.webp
 (the atlas keeps the small ones, 48 px a square: on a phone they were blown up 3x and looked broken, bug 23 Dec).
 
-    python3 tools/sharp_vehicles.py [--look out.png]      (then bump VEH_V in public/maptiles.js)
+    python3 tools/sharp_vehicles.py [--look out.png]      (then bump VEH_V in public/atlaspics.js)
 
 No list of which picture belongs to which vehicle: each atlas sprite is compared with every piece of every sheet (both ways round) and takes the
 one that looks the same. A sprite nobody matches is printed and keeps its atlas picture. Every piece then gets the town's dark-brown line (all_edge.py)

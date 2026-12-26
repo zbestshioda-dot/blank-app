@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const NBM = require('../server/newbie');
 const hud = fs.readFileSync('public/hud.js', 'utf8');
-const gang = fs.readFileSync('public/gang.js', 'utf8');
+const gang = require('./client_src').src();
 const me = { nb: { v: 2, p: [1,1] }, inv: { rare: 3, gift: 1, bass: 2, crop: 1 } };
 const items = { rare: {kind:'fish',base:500}, gift:{kind:'fish',nosell:true,base:100},
   bass:{kind:'fish',base:50,name:'Bass'}, crop:{kind:'crop'} };

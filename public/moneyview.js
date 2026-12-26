@@ -1,6 +1,6 @@
 'use strict';
 /* 🎫🏦💸🏆 windows about money (24 Dec, user ask: pretty and fun to use): the lottery stall, the bank (account book, loan, company cards), the money log as a pass book, the weekly auction on its pedestal.
-   (part of game.js: the server puts this file back at its `//#part moneyview.js` line, inside game.js's wrapper) Look = public/css/sixteen_windows.css */
+   (part of game.js: the server puts this file back at its `//#part moneyview.js` line, inside game.js's wrapper) Look = public/css/moneyview.css */
 // ------------------------------------------------------------------ 🎫 lottery: one real ticket to fill in or shuffle, your tickets below
 const LT_MO = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'], ltDay = k => { const [y, m, d] = k.split('-').map(Number); return window.LT_LANG === 'en' ? `${'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[m - 1]} ${d}` : `${d} ${LT_MO[m - 1]} ${y < 2400 ? y + 543 : y}`; };
 function lottoPanel() {

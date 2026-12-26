@@ -1,6 +1,6 @@
 'use strict';
 /* 🏴 the gang window (24 Dec, user ask: pretty and fun to use): the gang's pennant with its people under it, what the week still owes them, the vault, who holds which district, the base, the members, the ranking.
-   (part of game.js: the server puts this file back at its `//#part gangview.js` line, inside game.js's wrapper) The base's house + lot = gHqBox in bigsign.js. Look = public/css/sixteen_windows.css */
+   (part of game.js: the server puts this file back at its `//#part gangview.js` line, inside game.js's wrapper) The base's house + lot = gHqBox in bigsign.js. Look = public/css/gangview.css */
 const GG_ROLE = { boss: 'หัวหน้า', vice: 'รองหัวหน้า', mem: 'สมาชิก' };
 const ggFlag = (icon, color, c = '') => `<span class="ggF ${c}" style="--g:${esc(color)}"><i>${esc(icon)}</i></span>`;   // a pennant in the gang's colour
 const ggFace = l => window.__gangs?.fc?.[l];   // members' faces come with the gang list, never with the state sent every few seconds

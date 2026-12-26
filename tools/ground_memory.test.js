@@ -1,6 +1,6 @@
 'use strict';
 const assert = require('node:assert/strict');
-const src = require('node:fs').readFileSync(require.resolve('../public/maptiles.js'), 'utf8');
+const src = require('./client_src').src();
 // Exercise the game's cache and preload logic with inert canvas objects instead of rasterizing tiles.
 const code = src.slice(src.indexOf('const GCH ='), src.indexOf('let bakeBuf ='))
   .replace(/  const GD = DPR_LOW[^]*?  if \(oc\) \{ gCache.delete/, '  c = { width: 512, height: 512 }; if (oc) { gCache.delete');

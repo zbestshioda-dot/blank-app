@@ -63,7 +63,7 @@
 | คำสั่งจากหน้าเกม | 207 คำสั่งแยกตามเรื่อง: เดิน/รถ หน้าตา สังคม บ้าน เงิน งาน เนื้อเรื่อง กิจกรรม ผู้เล่นใหม่ แอดมิน | `cmd.js` `cmd_move.js` `cmd_looks.js` `cmd_social.js` `cmd_home.js` `cmd_money.js` `cmd_jobs.js` `cmd_story.js` `cmd_events.js` `cmd_start.js` `cmd_admin.js` | – |
 | กดตึกหรือจุดในเมือง | 157 ปุ่มแยกตามเรื่อง: ตลาด ร้านค้า อาหาร/ครัว โรงพยาบาล ตกปลา ที่เที่ยว วัด/แต่งงาน บ้าน งาน/เรียน | `act.js` `act_market.js` `act_shop.js` `act_food.js` `act_health.js` `act_fish.js` `act_fun.js` `act_temple.js` `act_home.js` `act_work.js` | – |
 | เดินและตำแหน่ง | ก้าวเดิน แตะเพื่อเดิน ใครเห็นใคร | `steps.js` `posnet.js` `town_rooms.js` `town_ride.js` | `input.js` `tapwalk.js` `interaction.js` |
-| หน้าต่างและแจ้งเตือน | เปิดหน้าต่าง กล่องคุย ป้ายเด้งไม่ทับกัน | – | `panels.js` `dialogbox.js` `toasts.js` `popstage.js` `gainfeed.js` `people.js` |
+| หน้าต่างและแจ้งเตือน | เปิดหน้าต่าง กล่องคุย ป้ายเด้งไม่ทับกัน | – | `panels.js` `dialogbox.js` `toasts.js` `popstage.js` `gainfeed.js` `people.js` `portraits.js` `dialogrun.js` `guidetalk.js` `renderpanel.js` |
 | ปุ่มบนจอ | แถบบน ปุ่มกลม ช่องของ ปรับตามขนาดจอ | – | `hud.js` `hudpins.js` `farmhud.js` `uifit.js` |
 | ภาษา เสียง ข่าวอัปเดต | ไทย/อังกฤษ เพลง เอฟเฟกต์ เสียงพูด | `tts.js` | `lang.js` `lang_en.js` `noemoji.js` `news.js` `news_old.js` `fx.js` `music.js` `sfxglue.js` |
 | แจ้งเตือนนอกเกม | ส่งถึงมือถือ และเตือนเมื่อเซิร์ฟเวอร์มีปัญหา | `push.js` `alert.js` `town_ideas.js` | – |
@@ -80,7 +80,7 @@
 | ระบบ | ทำอะไร | เซิร์ฟเวอร์ | หน้าเกม |
 |---|---|---|---|
 | ข้อมูลแผนที่ | เมือง หมู่บ้าน ต้นไม้ ห้อง สวนสนุก วัด ถนน เรียงทับกันตามลำดับใน `data.js` | `data_town.js` `data_green.js` `data_rooms.js` `data_park.js` `data_temple.js` `data_streets.js` `data_south.js` `data_fair.js` `data_areas.js` `data_finish.js` | – |
-| ผังแผนที่ | เมือง หมู่บ้าน วัด ป่าพิษ | `townplan.js` `villageplan.js` `templeplan.js` `toxicplan.js` `plankit.js` | `maptiles.js` `ground.js` `interiors.js` `watgate.js` `statues.js` |
+| ผังแผนที่ | เมือง หมู่บ้าน วัด ป่าพิษ | `townplan.js` `villageplan.js` `templeplan.js` `toxicplan.js` `plankit.js` | `maptiles.js` `ground.js` `interiors.js` `watgate.js` `statues.js` `atlaspics.js` `groundbake.js` `drawtile.js` `nametag.js` `minimap.js` |
 | วาดโลก | ลำดับการวาด เงา แสง น้ำ ของเล็กในเมือง | – | `drawing.js` `shadows.js` `atmosphere.js` `waterlife.js` `townart.js` `bigsign.js` |
 | ฤดูและเทศกาล | ร้อน ฝน ใบไม้ร่วง หิมะ ปีใหม่ ลอยกระทง ปฏิทิน | `fest.js` `calendar.js` `lk.js` | `season.js` `newyear.js` `fireworks.js` `loykrathong.js` `calendar.js` |
 | นำทาง | แผนที่ใหญ่ ลูกศร ชื่อย่าน ค่ารถ | – | `navmaps.js` `bigmap.js` `placesign.js` `transitview.js` `rounds.js` |
@@ -91,7 +91,7 @@
 | ระบบ | ทำอะไร | เซิร์ฟเวอร์ | หน้าเกม |
 |---|---|---|---|
 | ตัวละคร | วาดตัว ท่านั่ง ท่านอน ถือของ | `looks.js` `hold.js` | `pchar.js` `sitpose.js` `handheld.js` `toolgrip.js` |
-| ชุดและเอฟเฟกต์ | ตู้เสื้อผ้า ชุดตามฤดู ออร่า ปีก | `outfitsea.js` `aura.js` `fxplace.js` `fly.js` `data_outfits.js` | `wardrobe.js` `fxplace.js` `maskfx.js` `wings.js` |
+| ชุดและเอฟเฟกต์ | ตู้เสื้อผ้า ชุดตามฤดู ออร่า ปีก | `outfitsea.js` `aura.js` `fxplace.js` `fly.js` `data_outfits.js` | `wardrobe.js` `fxplace.js` `maskfx.js` `wings.js` `auraview.js` `drawplayer.js` |
 | หน้าผู้เล่น | การ์ด ฉากโชว์ หัวใจ ตราผู้เล่นรุ่นแรก | `show.js` `plike.js` `avpick.js` `seal.js` | `profile.js` `profcard.js` `scenes.js` `founder.js` |
 | อุปกรณ์และคราฟต์ | อัปเกรดอุปกรณ์ (เงินออกจากเมืองทางหลัก) โรงช่าง | `gear.js` `craft.js` | `craftview.js` |
 | พลังงานและสุขภาพ | บัฟอาหาร โรค ความหิว (ปิดไว้) | `buffs.js` `disease.js` `vitals.js` | – |
@@ -99,9 +99,9 @@
 ### อาชีพ (21 อาชีพ)
 | ระบบ | ทำอะไร | เซิร์ฟเวอร์ | หน้าเกม |
 |---|---|---|---|
-| เลเวลและค่าจ้าง | EXP งาน ตำแหน่ง เงินเดือน ค่างานของแต่ละอาชีพ | `jobxp.js` `rank.js` `workpay.js` `town_levels.js` `town_jobs.js` `data_careers.js` `data_gear.js` | `jobview.js` `staffview.js` `jobstaff.js` |
+| เลเวลและค่าจ้าง | EXP งาน ตำแหน่ง เงินเดือน ค่างานของแต่ละอาชีพ | `jobxp.js` `rank.js` `workpay.js` `town_levels.js` `town_jobs.js` `data_careers.js` `data_gear.js` | `jobview.js` `staffview.js` `jobstaff.js` `gearview.js` |
 | เข้ากะ | เกมสั้น 90 วินาที ได้เกรด S–C ทุกอาชีพ | `shift.js` `town_shift.js` | `shift.js` `shiftpolice.js` `shiftchef.js` `shiftmech.js` `shiftdoctor.js` `shiftcashier.js` `shiftbartender.js` `shiftteacher.js` `shiftmerchant.js` `shiftshaman.js` `shiftdetective.js` `shiftrider.js` `shiftrancher.js` `shiftphotographer.js` `shiftundertaker.js` `shiftcourier.js` `shiftoffice.js` `shiftbeggar.js` `shiftthug.js` `shifttempleboy.js` `shiftmonk.js` `shiftbrahmin.js` |
-| ภารกิจอาชีพ | เลือก 1 จาก 3 งาน เดิน คุย ไล่จับ ส่งของ | `missions.js` `misoffer.js` `misplay.js` `misfun.js` `misboost.js` `misstory.js` `chase.js` `town_missions.js` | `missions.js` `misplay.js` `chaseview.js` |
+| ภารกิจอาชีพ | เลือก 1 จาก 3 งาน เดิน คุย ไล่จับ ส่งของ | `missions.js` `misoffer.js` `misplay.js` `misfun.js` `misboost.js` `misstory.js` `chase.js` `town_missions.js` `missions_jobs.js` `missions_more.js` `missions_detective.js` `missions_monk.js` `missions_cashier.js` `missions_games.js` | `missions.js` `misplay.js` `chaseview.js` |
 | เกมในภารกิจ | มินิเกมของแต่ละขั้น | – | `misgames.js` `jobminis.js` `careergames.js` `careergames2.js` `careergames3.js` `ranchgames.js` `armgame.js` `workgames.js` `jobgames.js` |
 | ตำรวจ นักสืบ โจร | คดี ผู้ต้องสงสัย คุก หมายจับ | `detective.js` `sherlock.js` `crime.js` `town_detective.js` `town_crime.js` | `policeview.js` `policegames.js` `detnote.js` |
 | หมอ | ตรวจ ค่ารักษา ICU | `doc.js` `docfee.js` `icugame.js` `town_health.js` | `hospitalview.js` `icu.js` `icuview.js` |
@@ -118,7 +118,7 @@
 |---|---|---|---|
 | เงินและสถิติ | จ่ายเงิน สมุดบัญชี เงินเกิดใหม่/หายไป ทรัพย์สิน | `money.js` `ledger.js` `econ.js` `ecostat.js` `worth.js` `worthach.js` `town_money.js` `town_stats.js` | `moneyview.js` |
 | การ์ดบริษัท (หุ้น) | ราคาสุ่ม ภาษีกำไรขั้นบันได จำลองด้วย `tools/stock_sim.js` | `stocks.js` `town_bank.js` | `stockpanel.js` |
-| ร้านค้า | ทุกร้านใช้หน้าต่างเดียวกัน | – | `shopview.js` |
+| ร้านค้า | ทุกร้านใช้หน้าต่างเดียวกัน | – | `shopview.js` `shoppics.js` |
 | ซื้อขายระหว่างผู้เล่น | ตลาดกลาง แผงลอย รับซื้อ แลกของ | `market.js` `stalls.js` `bids.js` `town_market.js` `town_stalls.js` `town_people.js` | `market.js` `stallview.js` `trade.js` |
 | ประมูลและเสี่ยงโชค | ประมูลสัปดาห์ หวย คาสิโน ตู้คีบ กาชา | `auction.js` `lotto.js` `casino.js` `arcade.js` `gacha.js` `town_casino.js` `town_gacha.js` `town_arcade.js` | `couple.js` (ชื่อไม่ตรง: ข้างในคือประมูลสัปดาห์ ตรวจคน พักหน้าจอ) `gacha.js` |
 | เติมเงินจริง | PromptPay บัตร VIP พาสเมือง คืนของ **ห้ามแก้โดยไม่รัน `npm run test:pay`** | `pay.js` `beam.js` `paddle.js` `vip.js` `refund.js` `town_pay.js` `town_pass.js` | `topup.js` `passview.js` |
@@ -126,7 +126,7 @@
 ### เนื้อเรื่องและชาวเมือง
 | ระบบ | ทำอะไร | เซิร์ฟเวอร์ | หน้าเกม |
 |---|---|---|---|
-| เรื่องหลักสาย 99 | ภาค 1–3 ฉาก ตอนจบ เกมในเรื่อง | `mainstory.js` `season3.js` `storyscene.js` `memlock.js` `town_story.js` | `route99.js` `storyscene.js` `storygames.js` `memlock.js` |
+| เรื่องหลักสาย 99 | ภาค 1–3 ฉาก ตอนจบ เกมในเรื่อง | `mainstory.js` `season3.js` `storyscene.js` `memlock.js` `town_story.js` `mainstory_season1.js` `mainstory_rules.js` `mainstory_epilogue.js` `mainstory_season2.js` `mainstory_pictures.js` | `route99.js` `storyscene.js` `storygames.js` `memlock.js` `bus99.js` `storyhud.js` `projart.js` |
 | เรื่องของชาวเมือง | เรื่องละ 10 บท ปลดล็อกด้วยความสนิท | `stories.js` `stories_more.js` `stories_desk1.js` `stories_desk2.js` `stories_desk3.js` `stories_desk4.js` `stories_desk5.js` `folkstory.js` | `folks.js` |
 | ความสนิท | ของขวัญ คำขอ ความสัมพันธ์ จดหมาย | `befriend.js` `deskfolk.js` `folkreq.js` `relations.js` `moments.js` `town_folk.js` `data_folk.js` | `journal.js` |
 | ชีวิตประจำวันของชาวเมือง | เดินเอง ไปหากัน คนพิเศษ | `folklife.js` `npclook.js` `quiet.js` `klun.js` `town_npcs.js` | `npclooks.js` `stranger.js` |
@@ -155,12 +155,12 @@
 | ระบบ | ทำอะไร | เซิร์ฟเวอร์ | หน้าเกม |
 |---|---|---|---|
 | เควสต์และความสำเร็จ | เควสต์รายวัน พาสปอร์ตเมือง ฉายา | `quests.js` `passport.js` `town_titles.js` `town_mood.js` | `questbook.js` `medals.js` |
-| ของประจำวัน | 3 วันแรก หนังสือพิมพ์เช้า ตลาดนัดกลางคืน รถเมล์ผี | `town_guide.js` | `daily.js` |
+| ของประจำวัน | 3 วันแรก หนังสือพิมพ์เช้า ตลาดนัดกลางคืน รถเมล์ผี | `town_guide.js` | `daily.js` `townfolk.js` `eggpage.js` `folktalk.js` `casinoview.js` `barview.js` `merit.js` `showcase.js` `sharecard.js` `persona.js` `townscene.js` `baginfo.js` |
 | สมุดสะสม | สมุดชีวิต สมุดเที่ยวเมือง | `lbook.js` `tour.js` | `lbook.js` `tour.js` |
 | มหาวิทยาลัย | 13 คาบเรียนเป็นเกม | `uni.js` `study.js` | `schoolview.js` `classroom.js` `classgames.js` `classgames2.js` `classgames3.js` |
 | สวนสนุกและกีฬา | เครื่องเล่น งานวัด ฟุตบอล ยิม สระน้ำ | `keeper.js` `gymbeat.js` `pool.js` `town_football.js` `town_bar.js` | `amusement.js` `fair.js` `football.js` `gymgame.js` |
 | ผจญภัย | ถ้ำสมบัติ ป่าพิษ บ้านผีสิง | `dungeon.js` `toxic.js` `haunt.js` `town_haunt.js` | `cave.js` `haunted.js` |
-| คืนพิเศษ | คืนปล่อยผี หมาป่า ใครคือคนร้าย | `ghostnight.js` `zombie.js` `wwride.js` `culprit.js` `town_zombie.js` `town_werewolf.js` `town_culprit.js` `town_lk.js` | `zombie.js` `werewolf.js` |
+| คืนพิเศษ | คืนปล่อยผี หมาป่า ใครคือคนร้าย | `ghostnight.js` `zombie.js` `wwride.js` `culprit.js` `town_zombie.js` `town_werewolf.js` `town_culprit.js` `town_lk.js` | `zombie.js` `werewolf.js` `culpritview.js` `nighthud.js` |
 
 ### แอดมินและความปลอดภัย
 | ระบบ | ทำอะไร | เซิร์ฟเวอร์ | หน้าเกม |
@@ -226,10 +226,28 @@
 | `hudpins.css` | HUD pins, what is in your hand (toolbtn.js) |
 | `folks.css` | townsfolk, their stories, the main story (route99.js), favours (journal.js), presents |
 | `profcard.css` | name of the place you walk into (placesign.js), player page |
-| `phone_windows.css` | people.js + quests, medals, election, friends, chat, market, stalls, calendar, couple, lifebook |
+| `phone_windows.css` | what every phone window shares (people.js) |
+| `questbook.css` | notice board |
+| `medals.css` | medal cabinet, life goals |
+| `election.css` | election posters |
+| `friends.css` | friends |
+| `chatroom.css` | chat |
+| `market.css` | central market |
+| `stalls.css` | stalls |
+| `calendar.css` | calendar |
+| `couple.css` | couple |
+| `social.css` | lifebook |
 | `storyscene.css` | story scenes, season 3 games (storygames.js), inside bus 99 |
 | `bars.css` | bars that stay on for a while (popstage.js POP_BARS) |
-| `sixteen_windows.css` | mail, gang, pets, bag + wardrobe, jobs, ranks, lottery, bank, auction, homes, settings |
+| `sixteen_windows.css` | letters |
+| `gangview.css` | gang |
+| `petview.css` | rarity colours, pets |
+| `wardrobe.css` | bag, wardrobe, switch rows |
+| `jobview.css` | jobs, job board |
+| `rankview.css` | ranks |
+| `moneyview.css` | lottery, bank, pass book, auction |
+| `homesview.css` | pretty homes, bus 99 tickets |
+| `setview.css` | invitation, updates, report, settings |
 | `season_family.css` | season on the clock, family, words under the login box |
 | `intro.css` | login bonus |
 | `small_windows.css` | invitation, fish tank, rider app, garage, trips on the map, three shortcuts |

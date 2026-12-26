@@ -41,7 +41,7 @@ assert.equal(Q.view(c).fishing.p, 0);
 console.log('Daily fishing, rewards, streak, rollover and legacy saves passed');
 
 // Exercise the actual catch card with a minimal DOM and no timers.
-const source = require('node:fs').readFileSync(__dirname + '/../public/daily.js', 'utf8');
+const source = require('../tools/client_src').src();
 const card = source.match(/function catchPop\([\s\S]*?\n}/)[0];
 const vm = require('node:vm');
 const cards = []; let shapes;

@@ -1,0 +1,220 @@
+// 🖼️ icons on the canvas: the page's own pixel icons (assets/icons.webp, game.js PXI) in place of the phone's emoji, on name boards and place markers
+const PXC = lateImg(new Image(), 'assets/icons.webp?v=6');
+const PXA = { '📖': '📚', '💺': '🪑', '🏟': '🪑', '🏃': '👟', '🚴': '🏋', '🧘': '🙏', '⛲': '🪙', '🕵': '🔍' };   // place markers without a picture of their own: the nearest one
+const pxAt = ic => { if (!PXI.map || !PXC.naturalWidth) return; const e = ic.replace(/\uFE0F/g, ''); return PXI.map[e] ?? PXI.map[PXA[e]]; };
+const pxDraw = (g, i, x, y, s) => g.drawImage(PXC, i % PXI.cols * 64, Math.floor(i / PXI.cols) * 64, 64, 64, x - s / 2, y - s / 2, s, s);
+function sign(text, x, y, o = {}) {
+  text = tr(text);   // 🌐 the whole sign at once: icon and words are drawn apart below
+  const fs = Math.max(10, Math.round(o.size || TS * .36)), h = o.h || fs * (o.hang ? 2.25 : 1.55), capW = o.hang ? h * .55 : 0;
+  const key = `${text}|${fs}|${h}|${o.bg || ''}|${o.border || ''}|${o.color || ''}|${o.vl || ''}${o.vg ? '*' : ''}|${o.hang ? 'H' + (SIGNB.naturalWidth ? 'i' : '') : ''}|${PXI.map && PXC.naturalWidth ? 'p' : ''}|${DPR}`;
+  let c = signCache.get(key);
+  if (!c) {
+    const font = `700 ${fs}px 'Kodchasan','Noto Sans Thai',sans-serif`, em = /^(\p{Extended_Pictographic}\uFE0F?) (.+)$/su.exec(text), pi = em ? pxAt(em[1]) : undefined, IW = pi === undefined ? 0 : fs * 1.5, parts = (IW ? em[2] : text).split('\u0001'), CW = fs * 1.5, pad = 2;   // \u0001 = 💳 VIP card
+    const bx = parts.map(t => textBox(t, font)), w = bx.reduce((s, b) => s + b.w, 0) + (parts.length - 1) * (CW + 4) + fs * .9 + capW * .9 + IW;
+    c = document.createElement('canvas'); c.width = Math.ceil((w + pad * 2) * DPR); c.height = Math.ceil((h + pad * 2) * DPR); c.w = w + pad * 2; c.h = h + pad * 2;
+    const g = c.getContext('2d'); g.scale(DPR, DPR); g.translate(pad + w / 2, pad + h / 2);
+    g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle';
+    if (o.hang && SIGNB.naturalWidth) {   // 🪵 the painted board, 3 slices: left end · stretched middle · right end
+      const iw = SIGNB.naturalWidth, ih = SIGNB.naturalHeight, ic = ih * .55, cw = Math.min(capW, w / 2);
+      g.drawImage(SIGNB, 0, 0, ic, ih, -w / 2, -h / 2, cw, h); g.drawImage(SIGNB, ic, 0, iw - ic * 2, ih, -w / 2 + cw, -h / 2, w - cw * 2, h); g.drawImage(SIGNB, iw - ic, 0, ic, ih, w / 2 - cw, -h / 2, cw, h);
+      if (o.bg) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = o.bg; g.globalAlpha = .45; g.fillRect(-w / 2, -h / 2, w, h); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
+    } else if (o.hang) {   // 🪵 wooden board like a shop sign: notched corners, wood grain, brass-tan rim, no chains (user ref 17 Dec)
+      const W2 = w / 2, H2 = h / 2, n = h * .2, path = (i) => { const x0 = -W2 + i, x1 = W2 - i, y0 = -H2 + i, y1 = H2 - i, m = Math.max(1, n - i * .6);
+        g.beginPath(); g.moveTo(x0 + m, y0); g.lineTo(x1 - m, y0); g.arc(x1, y0, m, Math.PI, Math.PI / 2, true); g.lineTo(x1, y1 - m); g.arc(x1, y1, m, -Math.PI / 2, Math.PI, true);
+        g.lineTo(x0 + m, y1); g.arc(x0, y1, m, 0, -Math.PI / 2, true); g.lineTo(x0, y0 + m); g.arc(x0, y0, m, Math.PI / 2, 0, true); g.closePath(); };
+      path(0); g.fillStyle = '#3a2414'; g.fill();
+      path(1.2); g.fillStyle = '#C9A15A'; g.fill();
+      path(2.6); g.fillStyle = '#4E3629'; g.fill();
+      path(3.4); const wg = g.createLinearGradient(0, -H2, 0, H2); wg.addColorStop(0, o.bg ? o.bg : '#8a5a36'); wg.addColorStop(1, o.bg ? o.bg : '#6a4128'); g.fillStyle = wg; g.fill();
+      g.save(); g.clip(); g.strokeStyle = 'rgba(40,22,10,.28)'; g.lineWidth = .8;
+      for (let k = 1; k < 4; k++) { const yy = -H2 + h * k / 4; g.beginPath(); g.moveTo(-W2, yy); g.bezierCurveTo(-W2 / 2, yy - 1.5, W2 / 2, yy + 1.5, W2, yy); g.stroke(); }
+      g.fillStyle = 'rgba(255,230,190,.12)'; g.fillRect(-W2, -H2, w, h * .28); g.restore();
+    } else {
+      g.fillStyle = o.bg || 'rgba(38,27,20,.85)'; g.beginPath(); g.roundRect(-w / 2, -h / 2, w, h, h / 2); g.fill();
+      if (o.border) { g.strokeStyle = o.border; g.lineWidth = 2; g.stroke(); }
+    }
+    g.fillStyle = o.color || '#FAF3E6';
+    if (o.hang) { g.shadowColor = 'rgba(30,15,5,.85)'; g.shadowOffsetY = 1.2; g.shadowBlur = 1.5; }
+    let x = -w / 2 + fs * .45 + capW * .45;   // each part centred in its own measured slot
+    if (IW) { g.imageSmoothingQuality = 'high'; pxDraw(g, pi, x + fs * .6, 0, fs * 1.25); x += IW; }
+    parts.forEach((t, i) => { g.fillStyle = o.color || '#FAF3E6'; g.fillText(t, x + bx[i].w / 2 + bx[i].dx, fs * .04); x += bx[i].w; if (i < parts.length - 1) { vipCard(g, x + 2, 0, CW, fs, o.vl, o.vg); x += CW + 4; } });
+    if (signCache.size > 400) signCache.delete(signCache.keys().next().value);
+    signCache.set(key, c);
+  }
+  ctx.drawImage(c, Math.round((x - c.w / 2) * DPR) / DPR, Math.round((y - c.h / 2) * DPR) / DPR, c.w, c.h);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';   // callers draw text after a sign with these (setting the font every time is slow)
+}
+const PAX = new Map();
+let STN_M = null;   // id -> station (a find over ~1,000 stations was run several times a frame)
+const STN = id => { if (id === 'water') return waterNear; if (STN_M?.src !== G.stations) { STN_M = new Map(G.stations.map(s => [s.id, s])); STN_M.src = G.stations; } return STN_M.get(id); };
+let atlas = null, atlasImg = null;
+let PET_AT = null, petImg = null;
+// 🐾 the sheet is 6976 px tall: past a phone GPU's 4096 px limit every pet draw took the slow path (≈40% CPU near the market reindeer).
+// It is cut into pieces of PET_RW rows once loaded; petDraw picks the piece (rows never cross a cut)
+let PET_RW = 48;
+function petDraw(g, sx, sy, sw, sh, dx, dy, dw, dh) { const H = PET_RW * PET_AT.cell, i = Math.floor(sy / H); g.drawImage(petImg[i], sx, sy - i * H, sw, sh, dx, dy, dw, dh); }
+fetch('assets/pets.json?v=8').then(r => r.json()).then(j => { PET_AT = j; }).catch(() => { });
+// 🐾 pets.webp is big (≈21 MB once decoded): fetched the first time a pet is actually drawn, not for everyone at login.
+// Unpacked from the file itself (off the main thread): cut straight from an <img>, every piece decoded the whole sheet again and froze the game (2 s on a slow phone, right at the end of loading)
+const unpack = async url => createImageBitmap(await (await fetch(url)).blob());
+let petAsked = false; const petGet = () => {
+  if (petImg || petAsked) return petImg; petAsked = true; const url = 'assets/pets.webp?v=11', cut = s => { const H = PET_RW * (PET_AT?.cell || 64); return Promise.all([...Array(Math.ceil(s.height / H))].map((_, i) => createImageBitmap(s, 0, i * H, s.width, Math.min(H, s.height - i * H)))); };
+  unpack(url).then(b => cut(b).then(c => { petImg = c; b.close(); })).catch(() => { const im = new Image(); im.onload = () => { PET_RW = 1e9; petImg = [im]; }; im.onerror = () => { petAsked = false; }; im.src = url; });
+  return petImg;
+};
+// 📱 phones get the half-size atlas (~25 MB decoded instead of ~100 MB: iPhones were reloading to a white screen, and it draws faster);
+// halving every sprite rectangle and the tile size keeps every draw call the same
+const HALF_ATLAS = TOUCH_UI || IOS || LITE;
+fetch(`assets/atlas.json?v=${AV}f`).then(r => r.json()).then(j => {
+  if (HALF_ATLAS) { j.tile /= 2; for (const k in j.sprites) j.sprites[k] = j.sprites[k].map(v => v / 2); }
+  HDN = new Set(j.hd); atlas = j; const url = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + (HALF_ATLAS ? '_half' : '') + '.webp?v=' + AV, plain = () => { const im = new Image(); im.onload = () => { atlasImg = im; }; im.src = url; };
+  late(() => { if (HALF_ATLAS) plain(); else unpack(url).then(b => { atlasImg = b; }).catch(plain); });   // PC: decoded once and kept (a plain image of this size was re-decoded on first use / after the browser dropped it: 100+ ms freezes)
+});
+// 📱 phones: buildings, trees, props and cars are drawn from their own full-size file (assets/bld/), loaded when near and dropped when far,
+// so they stay sharp (the half atlas made shops blurry) without the memory of the full atlas; until one arrives the half atlas stands in
+// 🪑🌳 furniture, trees, fences and garden pieces have 2.5x pictures of its own (tools/sharp_furniture.py; names in atlas.json `hd`), like the ridden vehicles below: every screen draws those
+let HDN = new Set(); const isHD = name => HDN.has(name) || RIDEN.test(name);
+const SHARP_OK = (name, s) => HDN.has(name) || s[2] * s[3] >= 250 && !name.startsWith('g_') && !name.startsWith('fl_');   // half-atlas size; tools/build_half_atlas.py exports the same set (1000+ px full size)
+const BLDI = new Map(), BLDQ = []; let bldBusy = 0, bldT = 0;   // name -> { img, ok, used } · waiting names · loads in flight · seconds tick
+// 🚗 what players ride has 3x pictures of its own (tools/sharp_vehicles.py), the fish statues too (tools/cut_fish_statues.py): used on every screen, computers too. Bump VEH_V after a new cut
+const VEH_V = 's1', RIDEN = /^(w_[a-z0-9]+_[sfb]|st_[a-z]{4,})$/;
+const sharpImg = (name, s) => SEA_HAS[SEA.k]?.has(name) ? bldImg(name) : (HALF_ATLAS || isHD(name)) && SHARP_OK(name, s) ? bldImg(name) : null;
+setInterval(() => bldT++, 1000);
+function bldPump() {
+  while (bldBusy < 4 && BLDQ.length) {
+    const e = BLDI.get(BLDQ.shift()); if (!e || e.img.src) continue;
+    // A fast ride can leave a backlog of sprites no longer in view.
+    if (bldT - e.used > 1) { BLDI.delete(e.n); continue; }
+    bldBusy++;
+    const done = ok => {
+      e.img.onload = e.img.onerror = null;   // eviction clears src and can fire another error
+      bldBusy--;
+      if (ok) e.ok = true; else e.bad = true;
+      bldPump();
+    };
+    e.img.onload = () => (e.img.decode ? e.img.decode() : Promise.resolve()).then(() => done(1), () => done(1));   // decode before the first draw: no hitch mid-frame
+    e.img.onerror = () => done(0); const veh = RIDEN.test(e.n); e.img.src = seaSrc(e.n) || `assets/bld/${e.n}${SNOW && !isHD(e.n) ? '_s' : ''}.webp?v=${veh ? VEH_V : AV}`;
+  }
+}
+function bldImg(name) {
+  let e = BLDI.get(name);
+  if (!e) { e = { n: name, img: new Image(), ok: false, used: bldT }; BLDI.set(name, e); BLDQ.push(name); bldPump(); }
+  e.used = bldT; if (!e.ok) return null;
+  if (!e.shown) { const n = performance.now(); if (n - bldShowT < 90) return null; bldShowT = n; e.shown = true; }   // first draw uploads the big picture to the GPU: one new one per ~90 ms (riding fast brought several in one frame: 400 ms hitches on old phones), the half atlas stands in meanwhile
+  return e.img;
+}
+let bldShowT = 0;
+setInterval(() => { for (const [k, e] of BLDI) if (!e.keep && bldT - e.used > 30 && (e.ok || e.bad)) { e.img.src = ''; BLDI.delete(k); } }, 10e3);   // not drawn for 30 s = far away: let it go
+// draw atlas sprite `name` (rect s) at dx,dy,dw,dh: the sharp single file on phones once it is in, else the atlas
+function aDraw(name, s, dx, dy, dw, dh) {
+  const bi = sharpImg(name, s); ctx.imageSmoothingEnabled = true;   // (some pixel-art drawers leave it off: cars came out blocky)
+  if (bi) { const q = bi.naturalWidth > dw * DPR * 1.7; if (q) ctx.imageSmoothingQuality = 'medium'; ctx.drawImage(bi, dx, dy, dw, dh); if (q) ctx.imageSmoothingQuality = 'low'; } else ctx.drawImage(atlasImg, s[0], s[1], s[2], s[3], dx, dy, dw, dh);
+}
+let TEXA = null;   // the ground/floor textures come from a small full-size sheet (sharp on phones; on every screen since 20 Dec, so new ground art only touches atlas_tex.webp: tools/ground_tex.py)
+fetch(`assets/atlas_tex.json?v=${AV}`).then(r => r.json()).then(j => { const im = new Image(); im.onload = () => { TEXA = { ...j, img: im }; seaGround(); clearGroundCache(); }; lateImg(im, 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + '_tex.webp?v=' + AV + 'g3'); /* g1: ground art 20 Dec, bump after tools/ground_tex.py (the big atlas keeps AV) */ }).catch(() => { });   // ❄️ the snowy atlas is baked ahead (tools/build_snow_atlas.js): building it on the phone ran iPhones out of memory
+// ❄️ winter: the lawns are snow and trees / bushes carry snow on top. Done once on a copy of the atlas when it loads,
+// so every place that draws grass or a tree (ground chunks, the map edge, shop thumbnails) gets the snowy look for free.
+// Not run in the game any more: tools/build_snow_atlas.js runs it once and saves assets/atlas_snow.webp
+const SNOW = false && [12, 1, 2].includes(new Date(Date.now() + 7 * 3600e3).getUTCMonth() + 1);   // off (user 12 Dec: show the painted grass); was the Thai cool season   // real Thai cool season (Dec–Feb, Bangkok time)
+function snowAtlas(im, j) {
+  try {
+    const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+    const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0);
+    const GROUND = /^(g_grass|g_grass3|g_grass_dots|g_grass_flowers|o_grass)$/, PLANT = /^(tree|tree\d|tree_\w+|pine\d?|bush\d?|hedge|hedge_flower|palm|palm_small|x_tree|o_topiary|o_hedgering|o_hedgecube|o_pottree)$/;
+    for (const [name, r] of Object.entries(j.sprites)) {
+      const ground = GROUND.test(name); if (!ground && !PLANT.test(name)) continue;
+      const [x, y, w, h] = r, im2 = g.getImageData(x, y, w, h), d = im2.data;
+      if (ground) {                       // lawn -> snow: keep the texture's light and shade, cool white-blue
+        for (let i = 0; i < d.length; i += 4) { const l = d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11, v = Math.max(200, Math.min(246, 226 + (l - 110) * .45)); d[i] = v - 8; d[i + 1] = v - 2; d[i + 2] = Math.min(255, v + 8); }
+      } else {                            // leaves facing up get a snow cap (2-3 px thick), plus a few flakes caught inside
+        const op = (px, py) => px >= 0 && py >= 0 && px < w && py < h && d[(py * w + px) * 4 + 3] > 40;
+        const leaf = i => { const r0 = d[i], g0 = d[i + 1], b0 = d[i + 2]; return g0 >= r0 - 6 && g0 + 30 > b0; };   // green-ish (not the brown trunk)
+        const cap = new Uint8Array(w * h), th = Math.max(3, Math.round(h / 13));
+        const air = new Uint8Array(w * h), st = [];   // transparent pixels connected to the sprite's border = open sky (holes inside the crown are not)
+        for (let px = 0; px < w; px++) st.push(px, (h - 1) * w + px); for (let py = 0; py < h; py++) st.push(py * w, py * w + w - 1);
+        while (st.length) { const q = st.pop(); if (air[q] || d[q * 4 + 3] > 40) continue; air[q] = 1; const qx = q % w; if (qx > 0) st.push(q - 1); if (qx < w - 1) st.push(q + 1); if (q >= w) st.push(q - w); if (q < w * (h - 1)) st.push(q + w); }
+        for (let py = 0; py < h; py++) for (let px = 0; px < w; px++) {
+          const i = (py * w + px) * 4; if (d[i + 3] < 200 || (d[i] > d[i + 1] + 10 && d[i + 1] >= d[i + 2])) continue;   // not the brown trunk; soft ground shadows stay as they are
+          let top = py < th; for (let k = 1; k <= th && !top; k++) if (py - k >= 0 && air[(py - k) * w + px]) top = true;   // open sky just above
+          // the top of each leaf clump inside the crown: a darker shadow line just above it
+          const lum = q => d[q] * .3 + d[q + 1] * .59 + d[q + 2] * .11;
+          let clump = false; if (py > 2 && py < h * .75) for (let k = 1; k <= 2; k++) { const q = ((py - k) * w + px) * 4; if (d[q + 3] > 200 && leaf(i) && lum(q) < lum(i) - 28) { clump = true; break; } }
+          const hsh = (px * 73856093 ^ py * 19349663) >>> 0;
+          if (top || clump || hsh % 97 === 0) cap[py * w + px] = 1;
+        }
+        for (let p = 0; p < cap.length; p++) if (cap[p]) { const i = p * 4, sh = (d[i] + d[i + 1] + d[i + 2]) / 3 < 70 ? 222 : 246; d[i] = sh - 6; d[i + 1] = sh; d[i + 2] = 255; }
+      }
+      g.putImageData(im2, x, y);
+    }
+    return c;
+  } catch { return im; }
+}
+function spr(name, cx, by, X, Y, scale = 1) {
+  if (name[0] === 'b' && name[1] === 'n' && name[2] === '_') return benchSpr(name, cx, by, X, Y);
+  if (SEA.k === 'h' && SEA_ALT[name]) { const al = seaAlt(name, cx, by); if (al && seaPut(al, cx, by, X, Y, scale)) return true; }   // 🌸 in flower (season.js)
+  const s = atlas && atlasImg && atlas.sprites[name]; if (!s) return false;
+  const w = s[2] / atlas.tile * TS * scale, h = s[3] / atlas.tile * TS * scale;
+  aDraw(name, s, Math.round(cx * TS + X - w / 2), Math.round(by * TS + Y - h), Math.round(w), Math.round(h));
+  return true;
+}
+// 🪑 the benches (assets/benches.webp): wood / stone, seen from the front, the back and both sides
+let BNJ = null, BNIMG = null, bnAsked = false;
+function benchSpr(name, cx, by, X, Y) {
+  if (!bnAsked) { bnAsked = true; fetch('assets/benches.json?v=1').then(r => r.json()).then(j => { const im = new Image(); im.onload = () => { BNJ = j; BNIMG = im; }; im.src = seaFile('benches'); }).catch(() => { }); }
+  const s = BNJ?.s[name]; if (!s) return false;
+  const w = s[2] / BNJ.tile * TS, h = s[3] / BNJ.tile * TS;
+  ctx.drawImage(BNIMG, s[0], s[1], s[2], s[3], Math.round(cx * TS + X - w / 2), Math.round(by * TS + Y - h), Math.round(w), Math.round(h));
+  return true;
+}
+// which way someone on a bench faces: the seat station under them says (worked out once per spot)
+const SEATF = new Map();
+function seatFace(p) {
+  const key = Math.round(p.x * 20) + ':' + Math.round(p.y * 20);
+  if (!SEATF.has(key)) { const st = G?.stations?.find(q => q.type === 'seat' && q.face && Math.abs(q.x - p.x) < .2 && Math.abs(q.y - p.y) < .2); SEATF.set(key, st?.face || ''); }
+  return SEATF.get(key);
+}
+function sprF(name, cx, by, X, Y, flip) {   // a sprite, mirrored left-right when flip is set (turned furniture)
+  if (!flip) return spr(name, cx, by, X, Y);
+  const px = Math.round(cx * TS + X); ctx.save(); ctx.translate(px, 0); ctx.scale(-1, 1); const r = spr(name, 0, by, 0, Y); ctx.restore(); return r;
+}
+function tex(name, tx, ty, px, py) {
+  const T = TEXA?.sprites[name], s = T || atlas && atlasImg && atlas.sprites[name]; if (!s) return false;
+  const q = T ? TEXA.tile : atlas.tile, img = T ? TEXA.img : atlasImg;
+  // sample 1px inside each quarter: the lossy atlas bleeds a little at sprite edges, which showed as lines between tiles
+  // (only the outer rim of the 2x2 block is skipped, so the pattern runs on unbroken across the middle of the block: no grid on cobbles)
+  const ix = tx & 1, iy = ty & 1;
+  ctx.drawImage(img, s[0] + (ix ? q : 1), s[1] + (iy ? q : 1), q - 1, q - 1, Math.floor(px), Math.floor(py), Math.ceil(TS) + 1, Math.ceil(TS) + 1);
+  return true;
+}
+// your own house: the floor / wallpaper picked for this storey (wd.houses[i][14] = { storey: [floor, wall] })
+// shop / home-menu preview of a floor (the real floor texture) or a wallpaper (its colour and pattern)
+function styleThumb(isFloor, id) {
+  if (isFloor) return `<canvas class="fspr" data-spr="${id}" width="96" height="80"></canvas>`;
+  const w = G.shop.hwalls[id]; return `<div class="wallSw ${w.pat || ''}" style="--c:${w.c};--d:${shade(w.c, -.3)};--e:${shade(w.c, -.18)}"></div>`;
+}
+const ghqSt = (rm, i) => HQS.find(h => h.sl === rm.gs)?.st?.[i];   // 🎨 the gang's chosen floor (0) / wallpaper (1) for its HQ room
+const houseStyle = rm => wd?.houses?.[rm.house]?.[14]?.[rm.floor || 1] || ['fl_wood', 'cream'];
+function wallPat(w, px, py, S, tx) {          // brick / wood plank / damask texture over the wallpaper (upper band + wall, above the wainscot)
+  const top = py - TS, h = TS * 1.58; ctx.save(); ctx.beginPath(); ctx.rect(px, top + TS * .1, S, h - TS * .1); ctx.clip();
+  if (w.pat === 'brick') { const bh = TS / 5; ctx.fillStyle = shade(w.c, -.3);
+    for (let r = 0; r * bh < h; r++) { const y = top + r * bh; ctx.fillRect(px, y, S, Math.max(1, TS * .03)); const off = (r % 2) * TS / 4 + (tx % 2) * TS / 2; for (let x = -off; x < S; x += TS / 2) ctx.fillRect(px + x, y, Math.max(1, TS * .03), bh); } }
+  else if (w.pat === 'plank') { ctx.fillStyle = shade(w.c, -.28); for (let i = 0; i <= 4; i++) ctx.fillRect(px + i * TS / 4, top, Math.max(1, TS * .03), h); ctx.fillStyle = 'rgba(255,255,255,.08)'; ctx.fillRect(px + TS * .06, top, TS * .05, h); }
+  else if (w.pat === 'damask') { ctx.fillStyle = shade(w.c, .25); for (let r = 0; r < 4; r++) for (let c = 0; c < 2; c++) { const cx = px + (c + .5 + (r % 2) * .5) * TS / 2, cy = top + (r + .5) * TS * .4; ctx.beginPath(); ctx.moveTo(cx, cy - TS * .1); ctx.lineTo(cx + TS * .07, cy); ctx.lineTo(cx, cy + TS * .1); ctx.lineTo(cx - TS * .07, cy); ctx.fill(); } }
+  ctx.restore();
+}
+const FLOOR = { mayorhome: 'fl_mhmarble', condo: 'fl_marble', condounit: 'fl_wood', fashion: 'fl_marble', police: 'fl_walnut', office: 'fl_herring', market: 'fl_beige', warehouse: 'fl_concrete', rider: 'fl_stone', dealer: 'fl_oak', toolshop: 'fl_concrete',
+  restaurant: 'fl_checker', kitchen: 'fl_terracotta', hospital: 'fl_beige', school: 'fl_tatami', bank: 'fl_marble', house: 'fl_wood', cstore: 'fl_beige', petshop: 'fl_yellow',
+  bar: 'fl_walnut', casino: 'fl_casino', arcade: 'fl_neon', adminroom: 'fl_neon', inn: 'fl_herring', bakery: 'fl_pinkcheck', barber: 'fl_diamond', furnshop: 'fl_oak', plantshop: 'fl_terracotta', gym: 'fl_gym', jail: 'fl_slate', garage: 'fl_concrete' };
+const WALL = { mayorhome: '#f3ead6', condo: '#e4e9ec', condounit: '#efe7dc', fashion: '#f6d6e4', police: '#c7d3e6', office: '#c9d3dc', market: '#f1e3c4', warehouse: '#8d7a5e', rider: '#3f6b63', dealer: '#dfe6ec', toolshop: '#b9a17f',
+  restaurant: '#e9cfa4', kitchen: '#f3f3f3', hospital: '#e6f1f6', school: '#cfe0c4', bank: '#efe2bb', house: '#ecd2b2', cstore: '#e4efe9', petshop: '#f6e6c8',
+  furnshop: '#d9c2a0', barber: '#d7ebef', plantshop: '#cfe3bf', casino: '#6a2233', arcade: '#2f2a5c', adminroom: '#2f2a5c', inn: '#e8d4b0', bar: '#7a4630', bakery: '#fbe1dc', gym: '#a3acb4', jail: '#8c9096' };
+// ☕ indoor theme (user 17 Dec): every shop wall is pulled toward the town's parchment / weathered wood, its own hue kept as a hint
+const warmWall = (() => { const C = {}, P = [231, 216, 190], D = [78, 54, 41]; return c => C[c] || (C[c] = (() => { const n = parseInt(c.slice(1), 16), r = n >> 16, g = n >> 8 & 255, b = n & 255, to = (r * .3 + g * .59 + b * .11) < 120 ? D : P, k = .5;
+  return '#' + [r, g, b].map((v, i) => Math.round(v + (to[i] - v) * k).toString(16).padStart(2, '0')).join(''); })()); })();
+// every shop its own wall texture too (they all looked like the same plain grey wall)
+const WALL_PAT = { furnshop: 'plank', plantshop: 'plank', inn: 'plank', toolshop: 'plank', bar: 'brick', gym: 'brick', jail: 'brick', warehouse: 'brick', restaurant: 'brick', casino: 'damask', bank: 'damask', fashion: 'damask', barber: 'damask', condo: 'damask' };
+function under(tx, ty) {
+  for (const [dx, dy] of [[-1, 0], [1, 0], [0, 1], [0, -1]]) { const c = tileAt(tx + dx, ty + dy); if (',=kmspc'.includes(c)) return c; }
+  return '.';
+}
+const depthCache = new Map(); let drawArea = null;

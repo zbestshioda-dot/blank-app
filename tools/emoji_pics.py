@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """🖼️ Every emoji the game writes becomes one of the game's own pictures (user 25 Dec: "no emoji").
    python3 tools/emoji_pics.py          adds the pictures of MAP (+ items, pets and fish by their emoji) below the 240 drawn icons of
-                                        assets/icons.webp and writes their places in assets/icons.json. Then bump the ?v= of both (game.js, maptiles.js, public/css/).
+                                        assets/icons.webp and writes their places in assets/icons.json. Then bump the ?v= of both (game.js, atlaspics.js, public/css/).
    python3 tools/emoji_pics.py --left   which emoji have no picture yet, most used first (exit 1 when one is used 3 times or more)
    A new emoji = one entry here: a picture under public/assets/ · pet:<id> · emo:<n> zic:<n> hnt:<n> (cells of those sheets) · ic:<emoji> (an icon we have) · sft:<name> (a thing of the work shifts, shift.json)
    · ic:<emoji>#rrggbb (in another colour) · no:<emoji> (with a red bar across)."""

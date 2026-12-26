@@ -1,7 +1,7 @@
 """Cut the four sheets of tools/sheets/town_prompts_5.md, with the town's edge, the way tools/cut_town5.py does.
     python3 tools/cut_town6.py            koi, ducks, turtle, reeds, beach pieces -> the world atlas   (then bump AV in public/game.js)
     python3 tools/cut_town6.py look DIR   (only writes the pieces to DIR/pieces.png)
-    python3 tools/cut_town6.py icons      place icons -> assets/icons.webp + .json   (then bump ?v= in public/css/, maptiles.js, game.js)
+    python3 tools/cut_town6.py icons      place icons -> assets/icons.webp + .json   (then bump ?v= in public/css/, atlaspics.js, game.js)
 The pool, the bumper arena and the football goal belong to their own sheets: `cut_town3.py rides` and `cut_town3.py football` take them from here.
 """
 import json, os, sys

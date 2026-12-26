@@ -1,6 +1,6 @@
 'use strict';
 /* 🏡🚌 the pretty homes contest and the tickets of bus 99 (24 Dec, user ask: pretty and fun to use).
-   (part of game.js: the server puts this file back at its `//#part homesview.js` line, inside game.js's wrapper) Look = public/css/sixteen_windows.css */
+   (part of game.js: the server puts this file back at its `//#part homesview.js` line, inside game.js's wrapper) Look = public/css/homesview.css */
 // ------------------------------------------------------------------ 🏡 the street: who leads the week, whose door is open now (HOMES, couple.js)
 const hmPic = lv => mhPic(Math.max(1, Math.min(G.homeLv.length, lv || 1)));
 function homesPanel() {

@@ -24,7 +24,7 @@ function crowd() {
 }
 
 async function ride() {
-  const src = read('maptiles');
+  const src = require('./client_src').src();
   const timers = [], images = [];
   class Image {
     constructor() { images.push(this); }

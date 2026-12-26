@@ -1,6 +1,6 @@
 'use strict';
 // 💬 talking to people at a desk: pressing again within 90 s must never swallow the quest that waits there (bug 23 Dec: only the job form came up)
-const fs = require('fs'), path = require('path'), src = fs.readFileSync(path.join(__dirname, '../public/dialogbox.js'), 'utf8');
+const fs = require('fs'), path = require('path'), src = require('./client_src').src();
 const from = src.indexOf('const goalsOf ='), to = src.indexOf('// 💘 dating a townsperson', from); if (from < 0 || to < 0) throw new Error('talkTo has moved');
 let bad = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) bad++; };
 function town({ career = 'doctor', story = [], n, klun = false }) {
