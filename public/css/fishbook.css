@@ -1,0 +1,28 @@
+/* 📖 the phone's fish book (public/fishbook.js) */
+.fbk{display:flex;flex-direction:column;gap:11px;color:var(--ink)}
+.fbk p{margin:0;font-size:14px;line-height:1.45}.fbk .fbNo{padding:26px 0;text-align:center;font-size:15px}
+.fbTop{padding:3px 5px 0}.fbTop b{display:block;margin-bottom:7px;font-size:16px}
+.fbBar{display:block;height:7px;border-radius:4px;background:#e3d3b4;overflow:hidden}.fbBar i{display:block;height:100%;border-radius:4px;background:#4c9a49}
+html body #panel#panel#panel#panel .fbk button{min-width:0;margin:0;border:0!important;border-image:none!important;box-shadow:0 2px 0 #dcc49a!important;background:#fffdf6!important;color:#47290f!important;font:500 14px/1.3 var(--ui);border-radius:13px!important}
+html body #panel#panel#panel#panel .fbk button:active{transform:translateY(2px);box-shadow:none!important}
+html body #panel#panel#panel#panel .fbk .fbGoal{display:flex;align-items:center;gap:12px;width:100%;padding:10px 14px!important;text-align:left}
+.fbGoal i{font-size:25px;line-height:1}.fbGoal b,.fbGoal small{display:block}.fbGoal b{font-size:15px}.fbGoal small{font-size:13px;color:#75563a}
+html body #panel#panel#panel#panel .fbk .fbGoal.on{background:#ffe3a1!important}.fbGoal.on small{color:#6b3a12}
+.fbK{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+html body #panel#panel#panel#panel .fbK button{display:block;padding:9px 11px 11px!important;text-align:left}
+.fbK img{display:block;width:62px;height:44px;margin:0 auto 5px;object-fit:contain;filter:brightness(0) opacity(.28)}.fbK .got img{filter:none}
+.fbK b{display:block;font-size:14.5px;line-height:1.3}.fbK small{display:block;margin:1px 0 5px;font-size:13px;color:#75563a}
+.fbHd{position:sticky;top:-9px;z-index:3;display:flex;align-items:center;gap:9px;margin:-9px -9px 0;padding:8px 11px;background:var(--phbg,#fbf1dc)}
+html body #panel#panel#panel#panel .fbHd button{flex:none;min-height:40px;padding:0 12px!important}
+.fbHd b{flex:1;min-width:0;font-size:15.5px;line-height:1.25}.fbHd small{font-size:14px;color:#75563a}
+.fbSw{display:flex;gap:8px}html body #panel#panel#panel#panel .fbSw button{flex:1;min-height:42px;padding:4px 6px!important}
+html body #panel#panel#panel#panel .fbk .fbSw button.on{background:#6f4323!important;color:#fff!important}
+.fbG{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+html body #panel#panel#panel#panel .fbG .fbF{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-height:98px;padding:8px 3px 6px!important;text-align:center}
+.fbF img{width:62px;height:42px;object-fit:contain;filter:brightness(0) opacity(.25)}.fbF.got img{filter:none}
+.fbF b{margin-top:4px;font-size:13.5px;line-height:1.25;font-weight:500;overflow-wrap:anywhere}.fbF small{font-size:13px;line-height:1.3;color:#75563a}.fbF u{text-decoration:none;color:#2b6a29}
+html body #panel#panel#panel#panel .fbG .fbF.got.r2{background:#dff1d9!important}html body #panel#panel#panel#panel .fbG .fbF.got.r3{background:#d8eafb!important}html body #panel#panel#panel#panel .fbG .fbF.got.r4{background:#ecdcfa!important}html body #panel#panel#panel#panel .fbG .fbF.got.r5{background:#ffe6ab!important}html body #panel#panel#panel#panel .fbG .fbF.got.r6{background:#ffd3c4!important}
+html body #panel#panel#panel#panel .fbk .fbNx{width:100%;min-height:46px;padding:6px 12px!important}
+.fbSee{padding:8px 4px 6px;text-align:center}.fbSee img{display:block;width:150px;height:104px;margin:0 auto 6px;object-fit:contain;filter:brightness(0) opacity(.25)}.fbSee.got img{filter:none}
+.fbSee h3{margin:0 0 6px;font-size:19px}.fbSee p{margin:9px 0 0;font-size:15px;line-height:1.5}
+@media(orientation:landscape) and (max-height:620px),(min-width:900px){.fbG{grid-template-columns:repeat(auto-fill,minmax(94px,1fr))}.fbK{grid-template-columns:repeat(auto-fill,minmax(136px,1fr))}}

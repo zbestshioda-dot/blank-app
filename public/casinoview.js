@@ -1,14 +1,4 @@
 // 📖 fish book: every species with its sprite; ones you have not caught yet are dark silhouettes
-function fishBook() {
-  const all = Object.entries(G.items).filter(([, it]) => it.kind === 'fish' && it.rar && it.spr).sort((a, b) => a[1].rar - b[1].rar || a[1].base - b[1].base);
-  const dex = me.fishdex || {}, got = all.filter(([id]) => dex[id]).length;
-  const cell = ([id, it]) => `<div class="fbook ${dex[id] ? 'got' : ''} r${it.rar}" title="${dex[id] ? esc(it.name) : ''}"><img class="fspr" src="${lbFishSrc(id)}" alt="" loading="lazy"><small>${it.set ? (fcKnown(id) ? fcWhen(it) + ' ' : '') : it.hr ? `🌙${String(it.hr[0]).padStart(2, '0')}–${String(it.hr[1]).padStart(2, '0')} ` : it.tod ? (it.tod === 'n' ? '🌙' : '☀️') : ''}${dex[id] ? esc(it.name) : '???'}</small>${dex[id] ? `<em>x${dex[id]}</em>` : ''}${me.frec?.[id] ? `<em class="kg">⚖️${me.frec[id].toFixed(2)}</em>` : ''}</div>`;
-  const part = (g, head) => `<div class="fbookH">${head} <small>${g.filter(([id]) => dex[id]).length}/${g.length}</small></div><div class="fbookGrid">${g.map(cell).join('')}</div>`, day = all.filter(([, it]) => !it.set);
-  const cells = Object.entries(G.fishSets).map(([k, S]) => part(all.filter(([, it]) => it.set === k), `<b>${S.icon} ${S.name}</b>`)).join('') + [...new Set(day.map(([, it]) => it.rar))].map(r => { const g = day.filter(([, it]) => it.rar === r); return `<div class="fbookH"><span class="rtag r${r}">${G.fishRarity[r] || RAR[r]}</span> <small>${g.filter(([id]) => dex[id]).length}/${g.length}</small></div><div class="fbookGrid">${g.map(cell).join('')}</div>`; }).join('');
-  return `<div class="secT" style="margin-top:14px">📖 สมุดภาพปลา ${got}/${all.length}</div>
-    <div class="sub">${[1, 2, 3, 4, 5, 6].map(r => `<span class="rtag r${r}">${G.fishRarity[r]}</span>`).join('')} · ยิ่งหายากยิ่งราคาดี · เบ็ดที่ดีขึ้นทำให้ปลาหายากกินเบ็ดบ่อยขึ้น</div>
-    <div class="grid2" style="margin-top:8px">${B('📜 สถิติปลาของเมือง', { fn: 'fishRecs' })}${B('🏆 แข่งตกปลา', { fn: 'open', kind: 'fishcomp' })}${B('ตู้ปลาที่บ้าน', { fn: 'open', kind: 'phone', set: { tab: 'aq' } })}</div><div class="secT" style="margin-top:10px">🏆 เป้าสะสมปลา (ได้เพชร)</div><div class="list">${fishGoals(all, dex)}</div>${cells}`;
-}
 // 🎰 casino panels: the cashier (rules + today's tally) and four games. Results come from the server; the client only animates.
 let czBetV = 100, czLast = {}, czAnim = 0;
 const CZ_ICON = { cherry: 'ci_cherry', lemon: 'ci_lemon', bell: 'ci_bell', bar: 'ci_bar', seven: 'ci_seven', diamond: 'ci_diamond', star: 'ci_star' };

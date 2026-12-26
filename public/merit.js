@@ -9,9 +9,11 @@ function storyOpen() {
   addEventListener('message', close);
 }
 // 📖 collection goals under the fish book: tick off species counts and full sets for gems
+const fbDone = (g, all, dex) => { const L = g.n ? all : all.filter(([, it]) => g.set ? it.set === g.set : g.temple ? it.temple : it.rar === g.rar && !it.set), n = L.filter(([id]) => dex[id]).length; return n >= (g.n || L.length); };
 function fishGoals(all, dex) {
   const got = all.filter(([id]) => dex[id]).length, claimed = me.fcol || [];
-  return (G.fishCol || []).map(g => {
+  const w = g => claimed.includes(g.id) ? 2 : fbDone(g, all, dex) ? 0 : 1;   // what waits for you first, what you have last
+  return [...(G.fishCol || [])].sort((a, b) => w(a) - w(b)).map(g => {
     const set = g.n ? null : all.filter(([, it]) => g.set ? it.set === g.set : g.temple ? it.temple : it.rar === g.rar && !it.set), have = g.n ? got : set.filter(([id]) => dex[id]).length, need = g.n || set.length, done = have >= need, own = claimed.includes(g.id);
     return itemRowRaw(own ? '✅' : done ? '🎁' : '📖', esc(g.name), `${Math.min(have, need)}/${need} · รางวัล 💎${g.gems}`, own ? '<span class="tag">รับแล้ว</span>' : B(done ? `รับ 💎${g.gems}` : 'ยังไม่ครบ', { t: 'fishcol', id: g.id }, done ? 'primary' : '', !done));
   }).join('');

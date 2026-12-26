@@ -42,7 +42,10 @@ setInterval(() => {
 }, 2000);
 function send(o) { if (o.item && LOCKS.has(o.item) && (o.t === 'toss' || o.a === 'sell' || o.a === 'list')) return toast('ของนี้ล็อกอยู่ ปลดล็อกในกระเป๋าก่อน', '🔒', false);   // 🔒 locked items can't be thrown away or sold
   if (o.t === 'act' && panel?.kind === 'market') { if (!o.st) o.st = panel.st || 'market'; if (panel.ph || o.st === 'market') o.ph = 1; } else if (o.t === 'act' && panel?.ph) o.ph = 1;
-  if (o.t === 'yfarm' && o.op === 'plant' && o.crop) { farmLast = o.crop; try { localStorage.setItem('lt_fcrop', o.crop); } catch { } } if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); else if (G && o.t === 'act' && !send.warn) { send.warn = 1; setTimeout(() => send.warn = 0, 3000); toast('ยังไม่เชื่อมต่อ ลองอีกครั้ง', '📡', false); } }
+  if (o.t === 'yfarm' && o.op === 'plant' && o.crop) { farmLast = o.crop; try { localStorage.setItem('lt_fcrop', o.crop); } catch { } } if (ws && ws.readyState === 1) { ws.send(JSON.stringify(o)); return true; }
+  if (G && (o.t === 'act' || o.t !== 'p' && Date.now() - pressT < 700) && !send.warn) { send.warn = 1; setTimeout(() => send.warn = 0, 3000); toast('เน็ตหลุดอยู่ คำสั่งนี้ยังไม่ถูกส่ง รอต่อได้แล้วลองอีกครั้ง', '📡', false); }   // 📡 what the player just pressed never disappears without a word; what the game asks by itself does
+  return false; }
+let pressT = 0; for (const k of ['pointerup', 'keydown', 'submit']) addEventListener(k, e => { if (k !== 'keydown' || e.key === 'Enter') pressT = Date.now(); }, true);
 let fixId = 0;                          // the server's last position correction we have applied
 const doAct = (st, a, extra = {}) => send({ t: 'act', st, a, ...extra });
 
@@ -57,7 +60,7 @@ function handle(m) {
       loginBusy(false); wantLogin = false; $('#loginForm').classList.add('hidden');
       $('#createName').textContent = m.quick ? 'เล่นได้เลย ผูกบัญชีทีหลังในตั้งค่า' : 'ID: ' + m.name; $('#inCname').value = ''; introPlay(); break;
     case 'kicked': wantLogin = false; toast(m.msg, '⚠️', false); if (G) setTimeout(() => location.reload(), 2500); break;
-    case 'init': lateGo();
+    case 'init': lateGo(); setTimeout(choSend, 1200, 1);
       try { localStorage.setItem('lt_been', 1); } catch { }   // (played on this device before: the login page shows the ID fields first, index.html)
       if (!G) { OBX.egg = false; OBX.rewardAt = 0; }
       if (m.relog) {
@@ -267,6 +270,7 @@ function handle(m) {
     case 'shabu': window.SHB = m; if (panel?.kind === 'shabu') refreshPanel(true); break;   // 🍲 the pot in the home you are in
     case 'info': infoCache.set(m.id, m); if (panel?.kind === 'player' && panel.pid === m.id) refreshPanel(true); break;
     case 'tchat': tradeChat.push(m); if (tradeChat.length > 30) tradeChat.shift(); paintTradeChat(); if (!m.mine) FX.play('notice'); break;
+    case 'cgot': choGot(m.cid); break;   // 📮 chatbox.js
     case 'chat': {
       if (blkd(m)) break;
       m = eerChat(m);   // 🌙 eerie.js

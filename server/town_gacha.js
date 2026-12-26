@@ -33,6 +33,7 @@ function gachaOp(a, m) {
     res = GACHA.pull(g, n, has, x => crypto.randomInt(x), now());
   } else if (m.op === 'swap') { const r = GACHA.swap(g, String(m.k || ''), has, now()); if (r.err) return toast(a, r.err, '⭐', false); res = [r]; }
   else return;
+  town.noteAt = 0;   // 📓 what came out is written down within a second
   for (const r of res) {
     const [k, id] = r.k.split(':'), f = GC_F[k]; if (r.d || k === 's') continue;   // ⭐ are already counted
     if (k === 'm') { a.money += r.n; ledAdd(a, r.n, '🎱 ตู้กาชา'); } else if (k === 'i') town.addItem(a, id, r.n);

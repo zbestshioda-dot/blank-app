@@ -915,7 +915,18 @@ function tick() {
   if (t > wdAt) { wdAt = t + 1000; part('world', () => wdDelta(t)); }
 }
 // 💾 saving has a clock of its own: whatever goes wrong in the town, everybody's progress is still written down (rules + alarm: savewatch.js)
+let noteAt = 0;
+// 📓 between two saves: everybody in town (and whoever they just dealt with) noted at once every 5 s, so a sudden death costs seconds (journal.js)
+async function noteTick(t) {
+  if (!loaded || saving || closing || !dirty || t < noteAt) return;
+  saving = true; noteAt = t + 5000;   // (the same turn as save(): the two never write at the same time)
+  try { const L = [...accounts.values()].filter(a => a.ws || a.sd).map(recOf); if (bugsDirty) L.push(metaRec()); await store.note(L); }
+  catch (e) { console.error('note failed:', e.message); ALERT.note(errGroups, ['[note]', e], now()); }
+  saving = false;
+}
 function saveTick(t) {
+  if (t > saveAt && saving) return;   // a note is being written: the save comes a second later
+  if (t <= saveAt) return void noteTick(t);
   if (t > saveAt) { saveAt = t + 60000; save(); for (const o of [...online.values()]) if (o.guest && t - (o.lastPosT || o.loginAt || 0) > 10 * 60e3) try { o.ws?.close(); } catch {} }   // save every 60 s (was 15 s: whole town file rewritten 4×/min = disk load + hitches); paid orders save at once (saveAt = 0)
 }
 
@@ -1155,7 +1166,7 @@ const TOWN = {
   get rift() { return rift; }, set rift(v) { rift = v; }, get riftLastKey() { return riftLastKey; }, set riftLastKey(v) { riftLastKey = v; },
   get rsUndo() { return rsUndo; }, get saveAt() { return saveAt; }, set saveAt(v) { saveAt = v; }, get sealN() { return sealN; }, set sealN(v) { sealN = v; },
   get spon() { return spon; }, get stockI() { return stockI; }, set stockI(v) { stockI = v; }, get tomeAnn() { return tomeAnn; }, set tomeAnn(v) { tomeAnn = v; },
-  get tomeFirst() { return tomeFirst; }, get useLog() { return useLog; }, get turned() { return turned; }, get wdAt() { return wdAt; }, set wdAt(v) { wdAt = v; },
+  get tomeFirst() { return tomeFirst; }, get useLog() { return useLog; }, get turned() { return turned; }, get noteAt() { return noteAt; }, set noteAt(v) { noteAt = v; }, get wdAt() { return wdAt; }, set wdAt(v) { wdAt = v; },
   get wed() { return wed; }, set wed(v) { wed = v; }, get ww() { return ww; }, set ww(v) { ww = v; }, get wwDone() { return wwDone; }, set wwDone(v) { wwDone = v; },
   get xmasPush() { return xmasPush; }, get zn() { return zn; }, set zn(v) { zn = v; }, get znDone() { return znDone; }, set znDone(v) { znDone = v; },
 };

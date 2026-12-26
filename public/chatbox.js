@@ -10,7 +10,7 @@ function paintChatBox(added) {
   const box = $('#cbMsgs'); if (!box) return;
   if (added && cbFolded) { if (!added.sys) { cbUnread++; $('#cbNew').textContent = cbUnread; } return; }   // folded: just count (unfolding repaints)
   box.innerHTML = chatLog.filter(cbShow).slice(-40).map(m => m.sys ? `<div class="sys">• ${esc(m.text)}</div>`
-    : `<div class="${m.call ? 'call' : m.g ? 'g' : m.w ? 'w' : ''}">${m.call ? '📞 ' : m.g ? '🏴 ' : m.w ? '🌐 ' : ''}${m.vl ? `<span class="vipC v${Math.min(5, m.vl)}${m.vg ? ' vg' : ''}">${m.vl | 0}</span>` : ''}${m.ac ? admChat(m) : `<b${m.adm ? ' class="admN"' : m.vl ? ` class="vipN v${Math.min(5, m.vl)}"` : ''}>${m.adm ? '👑 ' : ''}${esc(m.name)}</b>`}: ${esc(m.text)}</div>`).join('') || '<div class="sys">ยังไม่มีข้อความ</div>';
+    : `<div class="${m.call ? 'call' : m.g ? 'g' : m.w ? 'w' : ''}">${m.call ? '📞 ' : m.g ? '🏴 ' : m.w ? '🌐 ' : ''}${m.vl ? `<span class="vipC v${Math.min(5, m.vl)}${m.vg ? ' vg' : ''}">${m.vl | 0}</span>` : ''}${m.ac ? admChat(m) : `<b${m.adm ? ' class="admN"' : m.vl ? ` class="vipN v${Math.min(5, m.vl)}"` : ''}>${m.adm ? '👑 ' : ''}${esc(m.name)}</b>`}: ${esc(m.text)}</div>`).join('') + CHOUT.map(q => `<div class="wt">⏳ ${esc(q.o.text)}</div>`).join('') || '<div class="sys">ยังไม่มีข้อความ</div>';
   box.scrollTop = box.scrollHeight;
   if (added && cbFolded && !added.sys) { cbUnread++; $('#cbNew').textContent = cbUnread; }
 }
@@ -63,7 +63,25 @@ document.querySelectorAll('#chatBox [data-ct]').forEach(b => b.onclick = () => {
   $('#cbIn').placeholder = cbTab === 'gang' ? (me?.gang ? 'แตะเพื่อพิมพ์ · แชทแก๊ง (เห็นแค่สมาชิก)' : 'ยังไม่มีแก๊ง · เข้าร่วมได้ในแอป 🏴') : cbTab === 'world' || cbTab === 'all' ? 'แตะเพื่อพิมพ์ · แชทโลก (ทุกคนในเมืองเห็น)' : 'แตะเพื่อพิมพ์ · คุยกับคนใกล้ๆ';
   paintChatBox();
 });
-$('#cbForm').onsubmit = e => { e.preventDefault(); const i = $('#cbIn'); if (!i.value.trim()) return; const ch = cbTab === 'gang' ? 'gang' : cbTab === 'world' || cbTab === 'all' ? 'world' : 'near'; if (ch !== 'gang' && !worldOk(ch)) return; send({ t: 'chat', text: i.value, ch }); i.value = ''; i.blur(); };
+$('#cbForm').onsubmit = e => { e.preventDefault(); const i = $('#cbIn'); if (!i.value.trim()) return; const ch = cbTab === 'gang' ? 'gang' : cbTab === 'world' || cbTab === 'all' ? 'world' : 'near'; if (ch !== 'gang' && !worldOk(ch)) return; chatSay({ t: 'chat', text: i.value, ch }); i.value = ''; i.blur(); };
+// 📮 a chat line is kept until the server says it has it: written while the connection is down, it goes out by itself on coming back
+// (the server knows its number `cid`, so it is never said twice). After two minutes it is no longer news: back into the box it goes.
+const CHOUT = []; let choN = 0;
+const CHO_ID = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+function chatSay(o) {
+  const q = { o: { ...o, cid: CHO_ID + choN++ }, t: Date.now(), at: Date.now() }; CHOUT.push(q); if (CHOUT.length > 5) choBack(CHOUT.shift());
+  if (!netUp()) toast('เน็ตหลุดอยู่ ข้อความจะส่งให้เองเมื่อต่อได้', '📡', false); else ws.send(JSON.stringify(q.o));
+  choPaint();
+}
+const netUp = () => !!ws && ws.readyState === 1 && !!G && !!me;
+function choBack(q) { for (const id of ['cbIn', 'chatIn']) { const i = $('#' + id); if (i && !i.value) i.value = q.o.text; } toast('ข้อความยังไม่ได้ส่ง ใส่กลับไว้ในช่องพิมพ์แล้ว', '📡', false); }
+function choGot(cid) { const i = CHOUT.findIndex(q => q.o.cid === cid); if (i >= 0) { CHOUT.splice(i, 1); choPaint(); } }
+function choSend(all) {
+  const t = Date.now(); for (const q of [...CHOUT]) if (t - q.t > 120e3) { CHOUT.splice(CHOUT.indexOf(q), 1); choBack(q); choPaint(); }
+    else if (netUp() && (all || t - q.at > 6000)) { q.at = t; ws.send(JSON.stringify(q.o)); }
+}
+const choPaint = () => { paintChatBox(); crLive(); };
+setInterval(choSend, 2000);
 foldChat(cbFolded);
 // the chat window can be dragged anywhere (by its ⠿ grip, or the folded 💬 button); one spot per screen orientation
 {

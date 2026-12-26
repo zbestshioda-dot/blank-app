@@ -10,8 +10,9 @@ const crName = m => `${m.vl ? `<span class="vipC v${Math.min(5, m.vl)}${m.vg ? '
 // a room's lines: one face for a run of lines by the same person
 function crHtml(r) {
   let who = null; const L = chatLog.filter(m => crIn(m, r)).slice(-50);
+  const wait = CHOUT.filter(q => q.o.ch === r).map(q => `<div class="crL me wt"><div><p data-raw>⏳ ${esc(q.o.text)}</p></div></div>`).join('');   // 📮 not with the server yet
   return L.map(m => { if (m.sys) return `<div class="crS">${esc(m.text)}</div>`; const mine = crMe(m), k = mine ? 'me' : m.name, first = k !== who, big = /^[\p{Extended_Pictographic}️‍\s]{1,12}$/u.test(m.text); who = k;
-    return `<div class="crL${mine ? ' me' : ''}${first ? ' f' : ''}">${mine ? '' : first ? `<button class="crF" data-m="${svJ({ fn: 'crWho', n: m.name })}" aria-label="${esc(m.name)}">${pplFace(pplIn(m.name), m.name)}</button>` : '<i></i>'}<div>${first && !mine ? `<small>${crName(m)}</small>` : ''}<p class="${big ? 'big' : ''}" data-raw>${esc(m.text)}</p></div></div>`; }).join('')
+    return `<div class="crL${mine ? ' me' : ''}${first ? ' f' : ''}">${mine ? '' : first ? `<button class="crF" data-m="${svJ({ fn: 'crWho', n: m.name })}" aria-label="${esc(m.name)}">${pplFace(pplIn(m.name), m.name)}</button>` : '<i></i>'}<div>${first && !mine ? `<small>${crName(m)}</small>` : ''}<p class="${big ? 'big' : ''}" data-raw>${esc(m.text)}</p></div></div>`; }).join('') + wait
     || `<div class="crNo">${r === 'sys' ? 'ยังไม่มีข่าววันนี้' : '<b>ยังไม่มีใครพูดอะไร</b>ทักคนแรกเลยไหม'}</div>`;
 }
 const chatHtml = () => crHtml(chatTab);
