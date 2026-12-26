@@ -175,3 +175,6 @@ public/assets/pchar.json
 
 # promo videos in the repo root are not part of the game (public/*.mp4 still ships)
 /*.mp4
+
+# game 2 is not part of the Lifetown server
+ghostco/
