@@ -32,7 +32,7 @@ GROUND = {'.': 'g_grass', 'g': 'g_grass', 'o': 'g_grass', 'T': 'g_grass', 'B': '
           'c': 'g_cobble', 'm': 'g_dirt', 's': 'g_sand', 'w': 'g_water', 'p': 'g_planks'}
 TOX = {'.': 'tx_g1', 'm': 'tx_g2', 'c': 'tx_g2', 'w': 'tx_g1'}
 U = d['und']   # the real ground under posts, trees and buildings (server/townplan.js, villageplan.js, templeplan.js, toxicplan.js)
-def ground(tx, ty):   # like groundCh in public/maptiles.js
+def ground(tx, ty):   # like groundCh in public/groundbake.js
     ch = T[ty][tx]
     if ch in 'ogBT.' and ty < len(U) and tx < len(U[ty]) and U[ty][tx] != ' ': return U[ty][tx]
     if ch not in 'oBT': return ch

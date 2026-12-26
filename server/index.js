@@ -292,6 +292,7 @@ let gachaOn = 0, godGoals = {};   // godGoals = the weekly goals of God → ว�
 // 🏪 buy orders and unsold listings → server/town_market.js
 // 📈 who plays when and what they use (admin numbers) → server/town_stats.js
 let onLog = [];
+const NET = require('./netlimit'); let turned = {};   // 🚪 day → how many were turned away at the door (sums, no addresses)
 let useLog = {};   // dayNum -> { key: [uses, [logins]] }
 // 🏗️ building the town, weekly auction, co-op goal, named benches, bus 99 → server/town_square.js
 let lotto = { cur: '', last: null };
@@ -351,7 +352,7 @@ let brdFirst = {};   // who found each secret mix first (login, saved with the t
 // 📈 energy, sleep, items, job EXP, licences, prices → server/town_levels.js
 // ------------------------------------------------------------------ persistence
 const PET_LEASH = 800;
-const SAVE_KEYS = ['shift', 'stkP', 'yg', 'hireR', 'gymB', 'fam', 'rf', 'brd', 'tour', 'nx', 'fxp', 'gc', 'wgs', 'wgo', 'ut', 'freeD', 'monkAt', 'monkFull', 'tid', 'ob', 'hoe', 'fseed', 'ftk', 'bb', 'aucS', 'aucD', 'sbC', 'sbT', 'plk', 'plkd', 'kord', 'kst', 'cfKing', 'alb', 'albDone', 'phd', 'pph', 'phst', 'phKing', 'avp', 'cul', 'sh', 'tg', 'lastOn', 'paidM', 'freeRn', 'rnCard', 'alms', 'dogNext', 'thiefNext', 'icuNext', 'box', 'salD', 'rkOk', 'misFan', 'arcEp', 'gup', 'gfree', 'gall', 'down1129', 'admEggs', 'admRm', 'kpick', 'lastDid', 'ranch', 'gymPass', 'eB', 'eBd', 'gymT', 'n3', 'ghostGot', 'bus99', 'condo', 'nmBag', 'pushBack', 'npcLove', 'nanFix', 'nanGem', 'devs', 'ips', 'ban', 'susL', 'docLog', 'mis', 'case', 'misNext', 'detNext', 'cases', 'docjob', 'dogq', 'ev7', 'lk', 'paidG', 'vipT', 'tpass', 'tpassP', 'tpassN', 'stBuy', 'offT', 'offN', 'paidN', 'paidThb', 'vipGot', 'remind', 'ledger', 'ledBal', 'lastOff', 'hfl', 'hwl', 'hdeco', 'koDay', 'luxT', 'useDay', 'tax', 'fuelDay', 'fuelDue', 'lotto', 'lottoRes', 'jgDay', 'santa', 'rcode', 'refBy', 'refN', 'refPend', 'refPaid', 'actMin', 'pnames', 'leash', 'leashOn', 'gang', 'gpd', 'mpd', 'idd', 'v', 'login', 'name', 'salt', 'hash', 'avatar', 'money', 'energy', 'hunger', 'health', 'career', 'licenses', 'xp', 'inv', 'x', 'y', 'earned',
+const SAVE_KEYS = ['shift', 'farmKit', 'stkP', 'yg', 'hireR', 'gymB', 'fam', 'rf', 'brd', 'tour', 'nx', 'fxp', 'gc', 'wgs', 'wgo', 'ut', 'freeD', 'monkAt', 'monkFull', 'tid', 'ob', 'hoe', 'fseed', 'ftk', 'bb', 'aucS', 'aucD', 'sbC', 'sbT', 'plk', 'plkd', 'kord', 'kst', 'cfKing', 'alb', 'albDone', 'phd', 'pph', 'phst', 'phKing', 'avp', 'cul', 'sh', 'tg', 'lastOn', 'paidM', 'freeRn', 'rnCard', 'alms', 'dogNext', 'thiefNext', 'icuNext', 'box', 'salD', 'rkOk', 'misFan', 'arcEp', 'gup', 'gfree', 'gall', 'down1129', 'admEggs', 'admRm', 'kpick', 'lastDid', 'ranch', 'gymPass', 'eB', 'eBd', 'gymT', 'n3', 'ghostGot', 'bus99', 'condo', 'nmBag', 'pushBack', 'npcLove', 'nanFix', 'nanGem', 'devs', 'ips', 'ban', 'susL', 'docLog', 'mis', 'case', 'misNext', 'detNext', 'cases', 'docjob', 'dogq', 'ev7', 'lk', 'paidG', 'vipT', 'tpass', 'tpassP', 'tpassN', 'stBuy', 'offT', 'offN', 'paidN', 'paidThb', 'vipGot', 'remind', 'ledger', 'ledBal', 'lastOff', 'hfl', 'hwl', 'hdeco', 'koDay', 'luxT', 'useDay', 'tax', 'fuelDay', 'fuelDue', 'lotto', 'lottoRes', 'jgDay', 'santa', 'rcode', 'refBy', 'refN', 'refPend', 'refPaid', 'actMin', 'pnames', 'leash', 'leashOn', 'gang', 'gpd', 'mpd', 'idd', 'v', 'login', 'name', 'salt', 'hash', 'avatar', 'money', 'energy', 'hunger', 'health', 'career', 'licenses', 'xp', 'inv', 'x', 'y', 'earned',
   'created', 'prayDay', 'prayDays', 'folk', 'ms', 'endings', 'playMin', 'projUse', 'gsw', 'festGot', 'quests', 'qStreak', 'lastLogin', 'loginStreak', 'loginDays', 'seal', 'wquests', 'keep', 'homeBook', 'passport', 'lifeGoal', 'achGot', 'tools', 'vehicles', 'ride', 'gems', 'house', 'furniture', 'hlv', 'fpos', 'yz', 'ycrops', 'yfree', 'wst', 'msat', 'stocks', 'bank', 'bankT', 'loan', 'dz', 'awake', 'listings',
   'phone', 'contacts', 'stats', 'ach', 'title', 'jobChanges', 'enrolled', 'classes', 'office', 'garden', 'rent', 'houseSale', 'houseRent', 'down', 'happy', 'bills', 'billMonth', 'usage', 'utilOff', 'wanted', 'crimes', 'craving', 'gender', 'look', 'wardrobe',
   'balloons', 'balloon', 'auras', 'aura', 'stallTheme', 'stallThemes', 'hwD', 'hwN', 'hdD', 'hdL', 'eggs', 'mlN', 'blk', 'pwa', 'apology1204', 'fortune', 'god', 'rod', 'rods', 'rodEq', 'fairGD', 'hqgd', 'fairGN', 'yfreeEver', 'hideJob', 'hideSp', 'outfit', 'ofg', 'outfits', 'licExp', 'uniX', 'uniOk', 'phoneAsk', 'school', 'pic', 'spic', 'umbc', 'crook', 'redeem', 'rbin', 'loot', 'mail', 'fishdex', 'fcol', 'merit', 'lbn', 'lbnSeen', 'aq', 'seen', 'push', 'pushDay', 'nb', 'nbw', 'cz', 'tix', 'pyd', 'pydSet', 'card', 'pets', 'pet', 'show', 'frames', 'frame', 'egg', 'tome', 'tomeC', 'tomeMail', 'moments', 'riderBike', 'policeCar', 'gsub', 'pinLock', 'pinBad', 'gmail', 'stok', 'hown', 'bless', 'almsDay', 'adDay', 'adN',
@@ -365,7 +366,7 @@ async function load() {
   const meta = rows.find(r => r && r.login === '__meta'); if (meta) { if (meta.mayor !== undefined) mayor = meta.mayor; if (meta.reviews) reviews = meta.reviews; if (Array.isArray(meta.gameReviews)) gameReviews = meta.gameReviews; loadGrevDisk(); if (meta.mods) mods = meta.mods; if (meta.ghosts) ghosts = meta.ghosts; if (meta.richWk) richWk = meta.richWk; if (meta.lotto) lotto = meta.lotto; if (meta.econLog) econLog = meta.econLog; if (meta.auc) auc = meta.auc; if (meta.coop) coop = meta.coop; if (meta.paperLogs) paperLogs = meta.paperLogs; if (meta.paperWho) paperWho = meta.paperWho; if (Array.isArray(meta.paperAds)) paperAds = meta.paperAds; if (meta.spon) spon = meta.spon; if (meta.nm) nm = meta.nm; if (meta.proj) { proj = meta.proj; for (const d of proj.done) projPlace(d.id); } if (meta.znDone) znDone = meta.znDone; if (meta.riftLastKey) riftLastKey = meta.riftLastKey; if (meta.wwDone) wwDone = meta.wwDone; /* a restart must not re-open today's rift / werewolf night */ if (meta.payOrders) payOrders = meta.payOrders; if (Array.isArray(meta.paidSlips)) paidSlips = meta.paidSlips; if (meta.ideas) { ideas = meta.ideas; ideaSeq = Math.max(+meta.ideaSeq || 0, 1 + Math.max(0, ...ideas.map(x => x.id))); } if (meta.elect) elect = meta.elect; if (Array.isArray(meta.gangsGone)) gangsGone = meta.gangsGone; for (const g of meta.gangs || []) { gangs.set(g.id, g); gangSeq = Math.max(gangSeq, (+String(g.id).slice(1) || 0) + 1); } if (meta.dst?.pts) dst = meta.dst; hqRefit(); if (!dst.back) { dst.back = 1; for (const g of gangs.values()) if (GHQ.lost(g, GDC.WH)) { g.hqf = 1; hqBack.push(g); } } for (const g of gangs.values()) if (g.hq) { hqTiles(g.hq, true); if (g.hq.sl == null) g.hq.sl = hqSlot(); GDC.migrate(g); GDC.ensureWh(g); ghqFit(g); } bugs = meta.bugs || []; if (meta.botCap != null) botCap = meta.botCap; if (meta.ann != null) announceText = meta.ann; if (meta.fishRecs) fishRecs = meta.fishRecs; if (meta.fc && meta.fc.end > now()) fc = meta.fc; if (meta.fcDay) fcDay = meta.fcDay; if (meta.tomeFirst) tomeFirst = meta.tomeFirst; if (meta.eggCounts) eggCounts = meta.eggCounts; if (meta.tomeAnn != null) tomeAnn = meta.tomeAnn; }
   vapidKeys = PUSH.init(meta?.vapid); if (!meta?.vapid && vapidKeys) gdirty();   // 🔔 push keys live with the town data (they must survive deploys)
   if (Array.isArray(meta?.possBook)) possBook = meta.possBook;
-  if (Array.isArray(meta?.onLog)) onLog = meta.onLog; if (meta?.useLog) useLog = meta.useLog; if (meta?.rsUndo) rsUndo = meta.rsUndo;
+  if (Array.isArray(meta?.onLog)) onLog = meta.onLog; if (meta?.useLog) useLog = meta.useLog; if (meta?.turned) turned = meta.turned; if (meta?.rsUndo) rsUndo = meta.rsUndo;
   if (Array.isArray(meta?.plazaStatues?.top)) plazaStatues = meta.plazaStatues;
   if (meta?.xmasPush) xmasPush = meta.xmasPush; if (meta?.gachaOn) gachaOn = 1; if (meta?.godGoals) godGoals = meta.godGoals; if (meta?.shiftPaid) shiftPaid = 1; if (meta?.brdFirst) brdFirst = meta.brdFirst; sealN = +meta?.sealN || 0;
   clockSw = meta?.clockSw || D.clockSwitchAt(now()); D.setClockSwitch(clockSw); if (!meta?.clockSw) gdirty();   // 🌙 the 42-minute day starts at this dawn (kept forever)
@@ -487,7 +488,7 @@ function hydrate(r) {
 let saving = false;
 const recOf = a => Object.fromEntries(SAVE_KEYS.map(k => [k, a[k]]));
 function metaRec() {
-  return { login: '__meta', savedAt: now(), clockSw, gachaOn, shiftPaid, brdFirst, sealN, rsUndo, vapid: vapidKeys, onLog, useLog, xmasPush, bugs, mods, botCap, ann: announceText, gangs: [...gangs.values()], gangsGone, dst, mayor, elect, ghosts, richWk, plazaStatues, ideas, ideaSeq, reviews, godGoals, gameReviews, lotto, znDone, riftLastKey, wwDone, payOrders, paidSlips, fishRecs, fc, fcDay, tomeFirst, tomeAnn, eggCounts, auc, proj, coop, paperLogs, paperWho, paperAds, spon, nm, econLog, possBook };
+  return { login: '__meta', savedAt: now(), clockSw, gachaOn, shiftPaid, brdFirst, sealN, rsUndo, vapid: vapidKeys, onLog, useLog, turned, xmasPush, bugs, mods, botCap, ann: announceText, gangs: [...gangs.values()], gangsGone, dst, mayor, elect, ghosts, richWk, plazaStatues, ideas, ideaSeq, reviews, godGoals, gameReviews, lotto, znDone, riftLastKey, wwDone, payOrders, paidSlips, fishRecs, fc, fcDay, tomeFirst, tomeAnn, eggCounts, auc, proj, coop, paperLogs, paperWho, paperAds, spon, nm, econLog, possBook };
 }
 let loaded = false;   // nothing is ever saved until the players were read in (a failed boot must never write an empty town)
 async function save(force) {
@@ -495,14 +496,30 @@ async function save(force) {
   if (force && saving) { for (let i = 0; i < 40 && saving; i++) await new Promise(r => setTimeout(r, 50)); }
   if ((!dirty && !force) || saving) return;
   saving = true; dirty = false;
-  const rec = recOf;
-  const changed = [...accounts.values()].filter(a => a.ws || a.sd); changed.forEach(fixMoney);
-  const meta = metaRec(), wroteBugs = bugsDirty; bugsDirty = false;
-  const off = changed.filter(a => !a.ws); off.forEach(a => { a.sd = false; });   // cleared BEFORE the write: a change made while it runs marks them again
+  const rec = recOf, wroteBugs = bugsDirty; let off = [], ok = false; bugsDirty = false;
   try {
+    const changed = [...accounts.values()].filter(a => a.ws || a.sd), meta = metaRec();
+    for (const a of changed) try { fixMoney(a); } catch (e) { logErr('save · ' + (a.login || a.name), e); }
+    off = changed.filter(a => !a.ws); off.forEach(a => { a.sd = false; });   // cleared BEFORE the write: a change made while it runs marks them again
     await store.save(changed.map(rec).concat((wroteBugs || force) ? [meta] : []), function* () { for (const a of [...accounts.values()]) yield rec(a); yield meta; }, false);   // lazy: the store encodes a few at a time
-  } catch (e) { off.forEach(a => { a.sd = true; }); dirty = true; if (wroteBugs) bugsDirty = true; console.error('save failed:', e.message); }
-  saving = false;
+    ok = true;
+  } catch (e) { off.forEach(a => { a.sd = true; }); dirty = true; if (wroteBugs) bugsDirty = true; saveAt = now() + SW.RETRY; console.error('save failed:', e.message); ALERT.note(errGroups, ['[save]', e], now()); saveErr = e.message; }
+  saving = false; saveSay(SW.result(saveSt, ok, now()));
+  return ok;
+}
+// 🚨 the town cannot write its save file (disk full, broken volume): admins hear it at once: on screen, on their phones, on Discord; /healthz/save says it to the watcher
+const SW = require('./savewatch'), saveSt = SW.make(now()); let saveErr = '';
+function adminAlarm(text) {
+  console.error('[alarm] ' + text);
+  for (const o of accounts.values()) if (isAdmin(o)) { if (o.ws) toast(o, text, '🚨', false); else if (o.push?.length) PUSH.send(o, '🚨 Lifetown', text, { tag: 'save' }); }
+  if (DISCORD) fetch(DISCORD, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ content: '🚨 ' + text }) }).catch(() => {});
+}
+function saveSay(what) { if (what) adminAlarm(what === 'back' ? 'ระบบบันทึกกลับมาใช้ได้แล้ว ข้อมูลถูกบันทึกครบ' : `บันทึกข้อมูลผู้เล่นไม่ได้! อย่าเพิ่งรีสตาร์ตหรืออัปเดตเกม ของที่ได้หลังจากนี้จะหาย (${String(saveErr || 'การบันทึกค้าง').slice(0, 120)})`); }
+function diskCheck() {
+  try {
+    const s = require('fs').statfsSync(store.DATA_DIR), free = s.bavail * s.bsize, r = SW.disk(saveSt, free, s.blocks * s.bsize, store.fileSize());
+    if (r) adminAlarm(`ที่เก็บข้อมูลเกมใกล้เต็ม เหลือ ${Math.round(free / 1e6)} MB ถ้าเต็มจะบันทึกไม่ได้ ขยายพื้นที่ที่ fly.io ก่อน`);
+  } catch (e) { console.warn('disk check:', e.message); }
 }
 
 // 🏦 company cards and the bank → server/town_bank.js
@@ -704,14 +721,18 @@ let bugs = [], bugsDirty = false;
 // ------------------------------------------------------------------ simulation
 let lastTick = now(), wdAt = 0, saveAt = 0, slowAt = 0, marketAt = 0, lastHour = hourNow();
 // ⚽ the football ground: one shared ball → server/town_football.js
+// 🧯 one player's broken data (or one broken part) must never stop the town for everybody: each part and each player fails alone, and an admin hears who it was
+const part = (k, f) => { try { f(); } catch (e) { logErr('tick ' + k, e); } };
+const each = (k, f) => { for (const a of online.values()) try { f(a); } catch (e) { logErr(`tick ${k} · ${a.login || a.name}`, e); } };
 function tick() {
-  stockTick(); passTick(); jailTick(now()); ghostTick(now());
-  for (const a of online.values()) ledSweep(a, 'อื่นๆ');
-  { let ch = false; for (const a of online.values()) { const v = castPub(a); if (v !== (a._fc || 0)) { a._fc = v; ch = true; } } if (ch) sendRoster(); }
+  part('stock', stockTick); part('ride', passTick); part('jail', () => jailTick(now())); part('ghosts', () => ghostTick(now()));
+  each('ledger', a => ledSweep(a, 'อื่นๆ'));
+  { let ch = false; each('cast', a => { const v = castPub(a); if (v !== (a._fc || 0)) { a._fc = v; ch = true; } }); if (ch) sendRoster(); }
   const t = now(), dt = Math.min(1, (t - lastTick) / 1000); lastTick = t;
   const h = hourNow();
 
   // events
+  part('events', () => {
   if (event && t > event.until) { event = null; feed('🌤️ เหตุการณ์พิเศษจบลงแล้ว'); wdAt = 0; }
   if (!event && t > nextEventAt) {
     const e = D.EVENTS[rint(0, D.EVENTS.length - 1)];
@@ -727,22 +748,25 @@ function tick() {
     if (it.wholesale && stock[k] < it.stock) stock[k] = Math.min(it.stock, stock[k] + dt / it.refill);
   }
   if (t > marketAt) { marketAt = t + 45000; for (const k in market) market[k].target = clamp(market[k].target + rnd(-0.08, 0.08) + (1 - market[k].target) * 0.2, 0.8, 1.25); }
+  });
 
   // closing time: buildings throw everybody out (houses and the hospital never close)
   const crossed = (x) => lastHour < x && h >= x || (lastHour > h && (x > lastHour || x <= h));
+  part('hours', () => {
   for (const [kind, [open, close]] of Object.entries(D.HOURS)) if (close < 24 && crossed(close)) {
     for (const room of D.ROOMS.filter(r => r.rk === kind)) for (const a of online.values()) if (D.roomAt(a.x, a.y) === room && !nightPass(a) && !a.shf && !a.cook && !(isAdmin(a) && a.god?.doors)) { teleport(a, room.outside.x, room.outside.y); toast(a, `${room.label}ปิดทำการแล้ว (${hhmm(close)}) เปิดอีกครั้ง ${hhmm(open)}`, '🔒'); }
   }
   if (crossed(D.SHIFT.end)) feed('🏢 17:00 หมดเวลางานปกติ พนักงานที่ยังส่งเอกสารต่อได้ค่าโอที x1.25 ถึง 21:00');
   if (crossed(D.SHIFT.start - 0.5)) for (const a of online.values()) if (a.career === 'office') toast(a, 'อีก 30 นาทีเข้างาน (08:00) ไปรับงานส่งเอกสารที่บริษัทให้ทัน', '⏰');
+  });
   lastHour = h;
 
   const slow = t > slowAt; if (slow) slowAt = t + 1000;
-  if (slow && possSt.by.size) for (const o of online.values()) if (possSt.by.has(o.login)) possSend(o);
-  if (slow) { plotTick(); try { bigTick(t); } catch (e) { console.error('bigTick', e); } }
-  if (slow && ev('rain')) for (const a of online.values()) ySprinkle(a, true);   // rain waters every garden
+  if (slow && possSt.by.size) each('possess', o => { if (possSt.by.has(o.login)) possSend(o); });
+  if (slow) { part('plots', plotTick); part('big', () => bigTick(t)); }
+  if (slow && ev('rain')) each('rain', a => ySprinkle(a, true));   // rain waters every garden
   const flu = ev('flu');
-  for (const a of online.values()) {
+  each('player', a => {
     const indoors = !!D.roomAt(a.x, a.y);
     if (a.dogq) dogTick(a, t, dt);
     if (a.mis) misTick(a, t, dt);
@@ -854,8 +878,8 @@ function tick() {
     VITALS.pin(a);   // 🍗😊 hunger + happiness stay full (switched off)
     if (godLock(a)) { a.hunger = a.happy = 100; a.energy = eCap(a); a.health = hCap(a); }
     if (a.meDirty) { a.meDirty = false; a.meQ = 0; meSend(a); } else if ((t + a.id * 137) % 2000 < TICK) meSend(a, false, (a.meQ = ((a.meQ || 0) + 1) % 5) !== 0);   // the 2 s refresh is spread over the 2 s instead of everyone at once
-  }
-  if (slow) {
+  });
+  if (slow) part('slow', () => {
     // rentals expire
     tenants.forEach((a, i) => { if (a && a.rent && a.rent.until < t) { tenants[i] = null; a.rent = null; a.sd = true; if (a.ws) { toast(a, 'สัญญาเช่าบ้านหมดแล้ว ต่อสัญญาได้ที่หน้าบ้าน', '🔑', false); markMe(a); } wdAt = 0; } });
     // NPC patients
@@ -872,23 +896,37 @@ function tick() {
       npcOrderAt = t + D.RIDER.npcEvery * 1000 / (ev('hungry') ? 1.5 : 1);
       if (rs && buildingOpen('restaurant') && [...orders.values()].filter(o => o.npc && o.state === 'open').length < 2 + rs) { npcOrderLast = t; spawnNpcOrder(); }
     }
-    for (const a of online.values()) if (a.stats) { const w = Math.round(worth(a)); if (WA.shouldTrack(a, w, D.ACHIEVEMENTS)) stat(a, 'worth', w, true); }
-  }
-  for (const [id, r] of reqs) if (t > r.exp) { reqs.delete(id); toast(r.from, r.kind === 'call' ? `${r.to.name} ไม่รับสาย` : `${r.to.name} ไม่ตอบรับ`, '⌛', false); }
+    each('worth', a => { if (a.stats) { const w = Math.round(worth(a)); if (WA.shouldTrack(a, w, D.ACHIEVEMENTS)) stat(a, 'worth', w, true); } });
+  });
+  part('asks', () => { for (const [id, r] of reqs) if (t > r.exp) { reqs.delete(id); toast(r.from, r.kind === 'call' ? `${r.to.name} ไม่รับสาย` : `${r.to.name} ไม่ตอบรับ`, '⌛', false); } });
   // bank interest
-  if (slow && t % 30000 < 1000) for (const a of online.values()) if (a.bank > 0 || a.loan > 0) { accrue(a); markMe(a); }
+  if (slow && t % 30000 < 1000) each('bank', a => { if (a.bank > 0 || a.loan > 0) { accrue(a); markMe(a); } });
 
   try { fbTick(t, dt); } catch (e) { console.error('fbTick', e); }
   // positions
   const ps = [];
-  for (const a of online.values()) if (a.moved) { a.moved = false; ps.push([a.id, +a.x.toFixed(2), +a.y.toFixed(2), a.f]); }
-    if (online.size) { botTick(t); npcTick(dt, ps); }
-  {   // 📡 nearby moves every tick, far ones batched every 2 s (server/posnet.js)
+  each('moves', a => { if (a.moved) { a.moved = false; ps.push([a.id, +a.x.toFixed(2), +a.y.toFixed(2), a.f]); } });
+    if (online.size) { part('bots', () => botTick(t)); part('townsfolk', () => npcTick(dt, ps)); }
+  part('positions', () => {   // 📡 nearby moves every tick, far ones batched every 2 s (server/posnet.js)
     const hid = new Set([...online.values()].filter(hidden).map(a => a.id)), view = POSNET.frame(posSt, ps, t, hid), str = new Map();
     for (const o of online.values()) if (o.ws?.readyState === 1) { const sp = o.specOn && online.get(o.specOn), p = view(isAdmin(o) ? { id: o.id, all: 1 } : sp ? { id: o.id, x: sp.x, y: sp.y } : o); if (!p.length) continue; let j = str.get(p); if (!j) str.set(p, j = JSON.stringify({ t: 'ps', p })); o.ws.send(j); }
-  }
+  });
 
-  if (t > wdAt) { wdAt = t + 1000; wdDelta(t); }
+  if (t > wdAt) { wdAt = t + 1000; part('world', () => wdDelta(t)); }
+}
+// 💾 saving has a clock of its own: whatever goes wrong in the town, everybody's progress is still written down (rules + alarm: savewatch.js)
+let noteAt = 0;
+// 📓 between two saves: everybody in town (and whoever they just dealt with) noted at once every 5 s, so a sudden death costs seconds (journal.js)
+async function noteTick(t) {
+  if (!loaded || saving || closing || !dirty || t < noteAt) return;
+  saving = true; noteAt = t + 5000;   // (the same turn as save(): the two never write at the same time)
+  try { const L = [...accounts.values()].filter(a => a.ws || a.sd).map(recOf); if (bugsDirty) L.push(metaRec()); await store.note(L); }
+  catch (e) { console.error('note failed:', e.message); ALERT.note(errGroups, ['[note]', e], now()); }
+  saving = false;
+}
+function saveTick(t) {
+  if (t > saveAt && saving) return;   // a note is being written: the save comes a second later
+  if (t <= saveAt) return void noteTick(t);
   if (t > saveAt) { saveAt = t + 60000; save(); for (const o of [...online.values()]) if (o.guest && t - (o.lastPosT || o.loginAt || 0) > 10 * 60e3) try { o.ws?.close(); } catch {} }   // save every 60 s (was 15 s: whole town file rewritten 4×/min = disk load + hitches); paid orders save at once (saveAt = 0)
 }
 
@@ -906,7 +944,8 @@ const okHost = u => { if (!u) return true; try { return OK_HOSTS.has(new URL(u).
 const server = http.createServer((req, res) => {
   let url; try { url = decodeURIComponent((req.url || '/').split('?')[0]); } catch { res.writeHead(400); return res.end('bad url'); }
   if (/^\/(assets\/|game\.js|style\.css)/.test(url) && !okHost(req.headers.referer)) { res.writeHead(403); return res.end(); }
-  if (url === '/healthz') { res.writeHead(200); return res.end('ok'); }
+  if (url === '/healthz') { res.writeHead(200); return res.end('ok'); }   // fly asks this one: it stays 'ok' while players can play (a bad answer would shut the door on them)
+  if (url === '/healthz/save') { const bad = SW.bad(saveSt); res.writeHead(bad ? 503 : 200); return res.end(bad ? 'saving fails' : 'ok'); }   // 💾 .github/workflows/watch.yml asks this
   if (url === '/paddle/hook' && req.method === 'POST') {   // 💳 Paddle webhook: only a nudge — cardVerify asks Paddle itself
     let body = '';
     req.on('data', c => { body += c; if (body.length > 65536) req.destroy(); });
@@ -1014,7 +1053,7 @@ const wsPerIp = new Map();
 wss.on('connection', (ws, req) => {
   ws.ip = String(req.headers['fly-client-ip'] || req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
   const _cn = (wsPerIp.get(ws.ip) || 0) + 1;
-  if (_cn > 10 && !/^(::ffff:)?(127\.0\.0\.1|::1)$/.test(ws.ip)) { try { ws.close(1008, 'too many connections'); } catch {} return; }   // (not for this machine itself: the load-test bots)
+  if (_cn > NET.MAX.conn && !NET.local(ws.ip)) { NET.turned(turned, dayKey(), 'conn'); gdirty(); try { ws.close(1008, 'too many connections'); } catch {} return; }   // (not for this machine itself: the load-test bots)
   wsPerIp.set(ws.ip, _cn);
   ws.on('close', () => { const n = (wsPerIp.get(ws.ip) || 1) - 1; if (n <= 0) wsPerIp.delete(ws.ip); else wsPerIp.set(ws.ip, n); });
   let count = 0, winStart = now();
@@ -1046,9 +1085,10 @@ async function shutdown() {
   if (closing) return; closing = true;
   setTimeout(() => process.exit(0), 25000).unref();   // fly waits kill_timeout (30 s, fly.toml) before it kills us: the last save must finish (5 s cut it mid-write = items picked up just before an update were lost)
   try { broadcast({ t: 'restart' }); } catch { }   // 🔧 tell players it's an update, not a crash: the game reconnects by itself
-  for (const a of accounts.values()) { stallClose(a, true); shiftEnd(a); }   // (a shift cut short by an update is still paid)
-  for (const a of accounts.values()) if (a.cook) { const r = D.RECIPES.find(x => x.id === a.cook.rid); if (r) for (const [k, q] of Object.entries(r.in)) addItem(a, k, q * (a.cook.n || 1)); a.cook = null; a.sd = true; }
-  await save(true); await store.close(); process.exit(0);
+  for (const a of accounts.values()) try { stallClose(a, true); shiftEnd(a); } catch (e) { logErr('closing · ' + (a.login || a.name), e); }   // (a shift cut short by an update is still paid)
+  for (const a of accounts.values()) if (a.cook) try { const r = D.RECIPES.find(x => x.id === a.cook.rid); if (r) for (const [k, q] of Object.entries(r.in)) addItem(a, k, q * (a.cook.n || 1)); a.cook = null; a.sd = true; } catch (e) { logErr('closing · ' + (a.login || a.name), e); }   // save-ok: the ingredients go back into the bag first (as before)
+  for (let i = 0; loaded && i < 8 && !await save(true); i++) await new Promise(r => setTimeout(r, 1500));   // the last save failed or another one was still running: try again, never leave with it undone
+  await store.close(); process.exit(0);
 }
 process.on('SIGINT', shutdown); process.on('SIGTERM', shutdown);
 // 🛟 anything else that throws: log it and keep the town running (Fly logs show the line to fix)
@@ -1081,6 +1121,8 @@ async function main() {
     setInterval(() => { const p = h.percentile(99) / 1e6, mx = h.max / 1e6; if (mx > 250) console.warn(`event loop stall: p99 ${p.toFixed(0)}ms max ${mx.toFixed(0)}ms · online ${online.size}`); h.reset(); }, 60e3).unref?.(); } catch { }
   let slowLog = 0;   // ⏱️ lag hunting: say in the Fly logs when one tick takes too long (at most once a minute)
   setInterval(() => { const t0 = Date.now(); try { tick(); } catch (e) { logErr('tick', e); } const ms = Date.now() - t0; if (ms > 60 && t0 > slowLog) { slowLog = t0 + 60e3; console.warn(`slow tick ${ms}ms · online ${online.size}`); } }, TICK);
+  setInterval(() => { const t = now(); part('save', () => { saveTick(t); saveSay(SW.beat(saveSt, dirty || saving, t)); }); }, 1000);
+  diskCheck(); setInterval(diskCheck, 10 * 60e3).unref?.();
   server.listen(PORT, () => console.log(`Lifetown running on http://localhost:${PORT}`));
 }
 // 🚧 the player database refused us (quota used up, down): show a maintenance page instead of a blank screen, nothing is
@@ -1124,7 +1166,7 @@ const TOWN = {
   get rift() { return rift; }, set rift(v) { rift = v; }, get riftLastKey() { return riftLastKey; }, set riftLastKey(v) { riftLastKey = v; },
   get rsUndo() { return rsUndo; }, get saveAt() { return saveAt; }, set saveAt(v) { saveAt = v; }, get sealN() { return sealN; }, set sealN(v) { sealN = v; },
   get spon() { return spon; }, get stockI() { return stockI; }, set stockI(v) { stockI = v; }, get tomeAnn() { return tomeAnn; }, set tomeAnn(v) { tomeAnn = v; },
-  get tomeFirst() { return tomeFirst; }, get useLog() { return useLog; }, get wdAt() { return wdAt; }, set wdAt(v) { wdAt = v; },
+  get tomeFirst() { return tomeFirst; }, get useLog() { return useLog; }, get turned() { return turned; }, get noteAt() { return noteAt; }, set noteAt(v) { noteAt = v; }, get wdAt() { return wdAt; }, set wdAt(v) { wdAt = v; },
   get wed() { return wed; }, set wed(v) { wed = v; }, get ww() { return ww; }, set ww(v) { ww = v; }, get wwDone() { return wwDone; }, set wwDone(v) { wwDone = v; },
   get xmasPush() { return xmasPush; }, get zn() { return zn; }, set zn(v) { zn = v; }, get znDone() { return znDone; }, set znDone(v) { znDone = v; },
 };

@@ -50,7 +50,7 @@ async function loadAll() {
     catch (e) { console.error('seed unreadable:', e.message); }
   }
   if (!fs.existsSync(FILE)) return [];
-  return JSON.parse(fs.readFileSync(FILE, 'utf8'));   // a broken file throws: never open (and then save) an empty town over it
+  const rows = JSON.parse(fs.readFileSync(FILE, 'utf8')), n = JR.replay(rows); if (n) console.log(`storage: ${n} records from the notes since the last save`); return rows;   // a broken file throws: never open (and then save) an empty town over it
 }
 
 // records: array of plain objects with .name. In file mode `all` (every player) is written instead.
@@ -70,12 +70,14 @@ async function save(records, all, full) {
   // Everything is re-encoded from scratch every few minutes in case something changed an offline player quietly.
   // The full re-encode and the write both go in small pieces with a pause between them (one big block of 1,400+ players
   // stalled every game loop for a moment = everyone felt a hitch every 5 minutes / every save).
+  // 🧯 a record that can't be turned into text keeps its last saved copy: the other players are still written
+  const enc = r => { try { return JSON.stringify(r); } catch (e) { console.error('[save] one record skipped · ' + key(r), e); return cache.get(key(r)); } }, put = (m, r) => { const s = enc(r); if (s) m.set(key(r), s); };
   const t = Date.now(), key = r => String(r.login || r.name).toLowerCase(), yieldNow = () => new Promise(r => setImmediate(r));
   if (full || !cache.size || t - fullAt > 5 * 60e3) {
-    const fresh = new Map(); let n = 0; fullAt = t;
-    for (const r of (typeof all === 'function' ? all() : all)) { fresh.set(key(r), JSON.stringify(r)); if (++n % 100 === 0) await yieldNow(); }
-    cache.clear(); for (const [k, v] of fresh) cache.set(k, v);
-  } else for (const r of records) cache.set(key(r), JSON.stringify(r));
+    const fresh = new Map(); let n = 0;
+    for (const r of (typeof all === 'function' ? all() : all)) { put(fresh, r); if (++n % 100 === 0) await yieldNow(); }
+    cache.clear(); for (const [k, v] of fresh) cache.set(k, v); fullAt = t;
+  } else for (const r of records) put(cache, r);
   await fs.promises.mkdir(DATA_DIR, { recursive: true });
   const fh = await fs.promises.open(FILE + '.tmp', 'w'), vals = [...cache.values()];
   try {
@@ -83,8 +85,14 @@ async function save(records, all, full) {
     await fh.write(vals.length ? ']' : '[]'); await fh.sync?.();
   } finally { await fh.close(); }
   await fs.promises.rename(FILE + '.tmp', FILE);
+  await JR.fresh(cache).catch(e => console.error('[journal] ' + e.message));   // (players.json is whole: that is what counts)
 }
-const cache = new Map(); let fullAt = 0;
+const cache = new Map(), JR = require('./journal')(path.join(DATA_DIR, 'players.journal'), FILE); let fullAt = 0;
+// 📓 between two saves: the players in town, in one short line (journal.js); → how many were written. Nothing here marks anybody as saved.
+async function note(records) {
+  if (pool || !fs.existsSync(FILE)) return 0;
+  return JR.note(records, r => { try { return JSON.stringify(r); } catch { return ''; } });
+}
 
 // 🗄️ daily backups: one gzipped copy of every record per Thai day, the newest BK_KEEP kept (Postgres table `backups`, or DATA_DIR/backups/)
 const BK_KEEP = 7, BK_DIR = path.join(DATA_DIR, 'backups'), bkFile = day => path.join(BK_DIR, `players-${day}.json.gz`);
@@ -126,4 +134,5 @@ async function readBackup(day) {   // every record of that day's copy, or null
 }
 
 async function close() { if (pool) await pool.end().catch(() => {}); }
-module.exports = { init, loadAll, save, close, backup, hasBackup, listBackups, readBackup };
+const fileSize = () => { try { return pool ? 0 : fs.statSync(FILE).size; } catch { return 0; } };
+module.exports = { DATA_DIR, fileSize, init, loadAll, save, note, close, backup, hasBackup, listBackups, readBackup };

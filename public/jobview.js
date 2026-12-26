@@ -1,6 +1,6 @@
 'use strict';
 /* 💼 the jobs window (24 Dec, user ask: pretty and fun to use): your own job as a staff card (you in uniform, level, rank, pay, the job at hand), and the job board where every poster shows YOU in that job's uniform; tap = what the work is, what you need, the way there.
-   (part of game.js: the server puts this file back at its `//#part jobview.js` line, inside game.js's wrapper) Look = public/css/sixteen_windows.css */
+   (part of game.js: the server puts this file back at its `//#part jobview.js` line, inside game.js's wrapper) Look = public/css/jobview.css */
 const JB_BG = { office: 0, merchant: 4, doctor: 10, police: 0, beggar: 1, monk: 4, cashier: 10, templeboy: 1, undertaker: 5, mechanic: 8, thug: 4, photographer: 1, detective: 5, courier: 0, chef: 4, bartender: 5, teacher: 10, rancher: 7, rider: 0, brahmin: 11, shaman: 5 };
 const jbWho = c => STAFF.find(x => x.career === c && !x.keeper), jbMiss = c => (G.careers[c]?.need || []).filter(l => !lic(l)), jbMe = c => ({ ...pplMe(), of: c }), jbAt = c => jbWho(c)?.st || G.careers[c].where, jbPl = c => /^gate_temple|^wat_/.test(G.careers[c].where) ? 'วัด' : String(STN(G.careers[c].where)?.label || AREA[STN(jbAt(c))?.area]?.name || '').replace(/\s*(\(.*|·.*)$/, '');
 function jobPanel(p) {

@@ -9,10 +9,14 @@ if (!/^(newlifetownth\.fly\.dev|(www\.)?lifetown\.asia|localhost|127\.0\.0\.1)$/
 }
 const $ = s => document.querySelector(s);
 // 🐢 the town's big pictures and the music wait until somebody touches the login page (a visitor who only looks loads ~2 MB, not 8); a phone that played before starts at once
-const LATE = { on: false, q: [] }, late = f => { if (LATE.on) f(); else LATE.q.push(f); }, lateImg = (im, src) => (late(() => { im.src = src; }), im);
+const LATE = { on: false, q: [] }, late = f => { if (LATE.on) f(); else LATE.q.push(f); }, lateImg = (im, src) => { let n = 0; im.addEventListener?.('error', () => { if (n++ < 8) setTimeout(() => { im.src = src; }, 1500 * n); }); late(() => { im.src = src; }); return im; };
 const lateGo = () => { if (LATE.on) return; LATE.on = true; for (const f of LATE.q.splice(0)) f(); };
 try { if (localStorage.getItem('lt_creds') || /gcred=/.test(location.hash)) LATE.on = true; } catch { }
 for (const e of ['pointerdown', 'touchstart', 'keydown', 'focusin']) addEventListener(e, lateGo, { capture: true, passive: true, once: true });
+// 📡 files the town can't open without: a dropped line must not leave the loading bar standing for good, so ask again (1.5 s, 3 s, … 10 s apart) until they come
+const again = (f, n = 1) => f(n).catch(() => new Promise(ok => setTimeout(ok, Math.min(10000, 1500 * n))).then(() => again(f, n + 1)));
+const getJson = url => again(n => { const c = new AbortController(), t = setTimeout(() => c.abort(), 20000 * n); return fetch(url, { signal: c.signal }).then(r => { if (!r.ok) throw new Error('http ' + r.status); return r.json(); }).finally(() => clearTimeout(t)); });
+const bootImg = url => again(() => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = url; }));
 // Read only known channel names before removing the invitation code from the URL.
 const campaignChannels = ['facebook', 'tiktok', 'youtube', 'line', 'discord'];
 const campaignClips = ['fish', 'home', 'chef'];
@@ -90,7 +94,7 @@ function pxIconize(root) {
   for (let n = w.nextNode(); n; n = w.nextNode()) list.push(n);
   list.forEach(doNode);
 }
-fetch('assets/icons.json?v=7').then(r => r.json()).then(j => {
+getJson('assets/icons.json?v=8').then(j => {
   PXI.map = {}; for (const [k, v] of Object.entries(j.map)) PXI.map[k.replace(/️/g, '')] = v;
   PXI.cols = j.cols; PXI.rows = j.rows;
   document.documentElement.style.setProperty('--pxrows', j.rows); document.documentElement.style.setProperty('--pxcols', j.cols);
@@ -198,7 +202,7 @@ function glowGet(key, w, h, pad, paint) {
 //#part bigsign.js
 //#part placesign.js
 // ---- loading screen: shown from the moment you press "enter the city" until the town and the characters are ready to draw
-const LD = { on: false, t0: 0, shown: 0, tip: 0, msg: '', drew: 0, all: 0, due: 0 };   // drew = frames of the town drawn, all = since when everything has arrived, due = when this tick should have come
+const LD = { on: false, t0: 0, step: '', stepT: 0, note: '', shown: 0, tip: 0, msg: '', drew: 0, all: 0, due: 0 };   // drew = frames of the town drawn, all = since when everything has arrived, due = when this tick should have come
 const LD_TIPS = ['มือใหม่มีเบ็ดในตัวแล้ว ตกปลาไปขายน้าเล็ก หาเงินง่ายที่สุด', 'ไหว้พระที่วัดก่อนทำงาน รายได้ทุกอย่าง +5% นาน 20 นาที', 'พลังหมดแวะสวนสนุก เครื่องเล่นฟรี นั่งแล้วพลังงานคืน', 'ระหว่างรอ ลองแตะชาวเมืองดูสิ', 'ที่ครัวใหญ่มีเกมหั่นผักผลไม้ ใครก็เล่นหาเงินได้',
   'ทุกคนได้บ้านฟรี ไปที่หมู่บ้านจัดสรร แล้วชวนเพื่อนมาเที่ยวบ้าน', 'ฝนตกเมื่อไหร่ พืชโตเร็วขึ้นเท่าตัว', 'ไม่ชอบงานที่ทำ เปลี่ยนอาชีพได้ ลองจนเจองานที่ใช่', 'เครื่องร้อน? เปิดโหมดประหยัดแบตในหน้าตั้งค่า', 'กดค้างปุ่มใช้งาน = วิ่ง'];   // (shown 3 apart: keep the count off multiples of 3)
 function ldTip(t) {   // Thai lines break at the spaces only (each phrase its own span); English goes in whole, that is how lang.js finds it
@@ -208,7 +212,7 @@ function ldTip(t) {   // Thai lines break at the spaces only (each phrase its ow
 function loadScr(on) {
   if (on) lateGo();
   const el = $('#loadScr'); if (!el) return;
-  if (on) { if (LD.on) return; LD.on = true; LD.t0 = performance.now(); LD.shown = 0; el.classList.remove('hidden', 'out'); ldTip(eerTip(LD_TIPS)); loadTick(); }
+  if (on) { if (LD.on) return; LD.on = true; LD.t0 = LD.stepT = performance.now(); LD.shown = 0; LD.step = ''; el.classList.remove('hidden', 'out'); ldTip(eerTip(LD_TIPS)); loadTick(); }
   else if (LD.on) { LD.on = false; el.classList.add('out'); setTimeout(() => { if (!LD.on) el.classList.add('hidden'); }, 380); }
 }
 function loadTick() {   // (the people walking along the bar and the headline: loadscr.js)
@@ -219,7 +223,10 @@ function loadTick() {   // (the people walking along the bar and the headline: l
   const steps = [['กำลังเรียกรถเมล์สาย 99...', ws && ws.readyState === 1, 1], ['น้องแมวกำลังหาทางกลับบ้าน...', !!G, 2], ['กำลังเปิดไฟทั้งเมือง...', !!atlasImg, 4], ['ชาวเมืองกำลังแต่งตัว...', !!chImg, 2], ['กำลังจัดของเข้าร้าน...', !!PXI.map, 1], ['กำลังปูถนนกลับบ้าน...', ready, 3]];
   const tot = steps.reduce((a, s) => a + s[2], 0), done = steps.reduce((a, s) => a + (s[1] ? s[2] : 0), 0), cur = steps.find(s => !s[1]), creep = cur ? Math.min(.9 * cur[2] / tot, el * .03) : 0;   // creep forward while waiting so it never looks stuck
   LD.shown = cur ? Math.max(LD.shown, LD.shown + (Math.min(.99, done / tot + creep) - LD.shown) * .45) : 1;   // the number counts up instead of jumping
-  const msg = cur ? cur[0] : 'ถึงบ้านแล้ว!', q = Math.floor(LD.shown * 100); $('#loadScr').style.setProperty('--p', LD.shown.toFixed(3)); $('#ldPct').textContent = q + '%'; $('#ldBar').setAttribute('aria-valuenow', q);
+  const msg = cur ? LD.note || cur[0] : 'ถึงบ้านแล้ว!', q = Math.floor(LD.shown * 100); $('#loadScr').style.setProperty('--p', LD.shown.toFixed(3)); $('#ldPct').textContent = q + '%'; $('#ldBar').setAttribute('aria-valuenow', q);
+  // 📡 the same step for 20 s: slow or broken line. It keeps trying by itself (getJson, bootImg); the button is for those who don't want to wait
+  const had = steps.map(s => s[1] ? 1 : 0).join(''); if (had !== LD.step || document.hidden || !cur) { LD.step = had; LD.stepT = now; }
+  const rb = $('#ldRetry'), rt = LD.note ? 'แตะเพื่อลองใหม่' : 'เน็ตสะดุด แตะเพื่อลองใหม่'; rb.hidden = !LD.note && now - LD.stepT < 20000; if (rb.textContent !== rt) rb.textContent = rt;
   if (msg !== LD.msg) $('#ldMsg').textContent = LD.msg = msg;
   if (el > 4 && Math.floor(el / 4) !== LD.tip) { LD.tip = Math.floor(el / 4); ldTip(LD_TIPS[(LD.tip * 3) % LD_TIPS.length]); }
   if (!cur) return setTimeout(() => loadScr(false), 450);   // long enough to see everybody cheer
@@ -281,6 +288,10 @@ const blockedAt = (x, y) => { const r = G.radius; return yardLocked(x, y) || hou
 //#part chaseview.js
 //#part zombie.js
 //#part werewolf.js
+//#part culpritview.js
+//#part nighthud.js
+//#part auraview.js
+//#part drawplayer.js
 //#part wings.js
 //#part maskfx.js
 //#part amusement.js
@@ -295,6 +306,8 @@ const blockedAt = (x, y) => { const r = G.radius; return yardLocked(x, y) || hou
 //#part ranch.js
 //#part watgate.js
 //#part jobstaff.js
+//#part nametag.js
+//#part minimap.js
 //#part panels.js
 //#part fair.js
 //#part loykrathong.js
@@ -302,7 +315,24 @@ const blockedAt = (x, y) => { const r = G.radius; return yardLocked(x, y) || hou
 //#part loginscreen.js
 //#part icu.js
 //#part dialogbox.js
+//#part portraits.js
+//#part dialogrun.js
+//#part guidetalk.js
 //#part daily.js
+//#part bus99.js
+//#part townfolk.js
+//#part eggpage.js
+//#part folktalk.js
+//#part casinoview.js
+//#part barview.js
+//#part merit.js
+//#part showcase.js
+//#part sharecard.js
+//#part projart.js
+//#part persona.js
+//#part storyhud.js
+//#part townscene.js
+//#part baginfo.js
 //#part storyscene.js
 //#part storygames.js
 //#part people.js
@@ -345,6 +375,7 @@ const blockedAt = (x, y) => { const r = G.radius; return yardLocked(x, y) || hou
 //#part route99.js
 //#part scenes.js
 //#part lbook.js
+//#part fishbook.js
 //#part paper.js
 //#part journal.js
 //#part questbook.js
@@ -374,17 +405,27 @@ const blockedAt = (x, y) => { const r = G.radius; return yardLocked(x, y) || hou
 //#part profile.js
 //#part topup.js
 //#part shopview.js
+//#part shoppics.js
 //#part fxplace.js
 //#part stockpanel.js
 //#part profcard.js
 //#part founder.js
 //#part shadowletters.js
 //#part gang.js
+//#part gearview.js
+//#part renderpanel.js
+//#part panelhome.js
+//#part paneltown.js
+//#part panelwork.js
+//#part panelhelp.js
 //#part contacts.js
 //#part wallpaper.js
 //#part phone.js
-const AV = 'v137';   // atlas version: bump after any atlas rebuild (the texture atlas below uses it too, so phones never mix an old picture with a new map)
+const AV = 'v143';   // atlas version: bump after any atlas rebuild (the texture atlas below uses it too, so phones never mix an old picture with a new map)
 //#part maptiles.js
+//#part atlaspics.js
+//#part groundbake.js
+//#part drawtile.js
 //#part ground.js
 //#part season.js
 //#part shadows.js
@@ -462,6 +503,6 @@ window.__lt = { mini: g => miniOpen(g), mq: m => misAsk(m), gym: gymPlay, jgPlay
     Object.assign(c.style, { position: 'fixed', left: 0, top: 0, zIndex: 99999 }); document.body.appendChild(c); return c.width + 'x' + c.height;
   }, charFrameT: (f, lk) => charFrame(f, { ...DEFAULT_LOOK, ...lk }), hqTest(fn) {   // 🧪 one built frame (tools: speck check)
    fn({ m: P.get(myId), me, set(h, d, p) { HQS = h; DIST = d; HQP = p; layoutFurniture(); } }); }, tryXToggle, s3Mg, msEnd: () => msClose(), get jg() { return JG.cur; }, get sft() { return SFT.cur; }, sftOpen: k => sftOpen(k), folkFace, dialog, dlgTap, get folks() { return FOLKS; }, get staff() { return STAFF; }, tradeTest(m) { trade = m; renderTrade(); }, nbFirstFish, nsPlay, nsLife, nsHow, NS_A, hoodTalk, HOOD, PF, FN, openPanel, btnTour, openMap, busRide, doAct, drawCharTo, get hg() { return { real: hgReal, v: HGV }; }, msShow, kBanner, placeSign, get place() { return { PB, TURF, art: turfArt, paint: turfPaint, at: distAt, me: () => P.get(myId) }; }, get eco() { return ECO; }, get fxLow() { return FX_LOW; }, get dpr() { return DPR; }, get zn() { return ZN; }, get TS() { return TS; }, get picking() { return picking; }, get placing() { return placing; }, send, mgStart, mgMenu, get traffic() { return traffic; }, get ambs() { return ambs; }, ambStart, P, camera, walkTo, get wd() { return wd; }, get me() { return me; }, get myId() { return myId; }, get running() { return running; }, get apath() { return autoPath ? 1 : 0; }, get TRYON() { return TRYON; }, tryOnToggle, get TS() { return TS; }, openPanel, drawCharTo, get G() { return G; }, talkTo, spicCrop, get STAFF() { return STAFF; }, get tox() { return TOX; }, gearHtml, nbGo, miniOpen, starPop };   // read-only hooks for automated UI tests
-$('#tchatForm').onsubmit = e => { e.preventDefault(); const i = $('#tchatIn'); if (i.value.trim()) send({ t: 'trade_chat', text: i.value }); i.value = ''; };
+$('#tchatForm').onsubmit = e => { e.preventDefault(); const i = $('#tchatIn'); if (i.value.trim() && !send({ t: 'trade_chat', text: i.value })) return; i.value = ''; };
 window.__lt && (window.__lt.closePanel = () => closePanel(), window.__lt.fg = () => FG && { mode: FG.mode, ten: FG.ten, dist: FG.dist, run: FG.run, surf: performance.now() >= FG.surf && performance.now() <= FG.surfEnd }, window.__lt.walk = (x, y) => walkTo(x, y), window.__lt.act = (st, op, ex) => doAct(st, op, ex), window.__lt.guide = k => setGuide(k, false, true), window.__lt.toast = toast, window.__lt.panel = () => panel, window.__lt.msEnd = () => msClose(), window.__lt.popReset = () => { stgEnd(); STG.q.length = 0; toast.q = []; toast.busyUntil = 0; recentToasts.clear(); $('#reqs').replaceChildren(); $('#reqTop').replaceChildren(); gainClear(); }, window.__lt.gain = gain, window.__lt.gains = () => GF.q.length + GF.on.length, window.__lt.stg = () => STG.q.length, window.__lt.pop = { questPop, shareOffer, showReq, showRing, handle, nbStepCard, ngBox, ngShow, paintDogChip, paintCallChip, setCall: v => { call = v; paintCallChip(); } }, window.__lt.meXY = () => { const c = camera(), m = P.get(myId); return m && [m.rx * TS - c.x, (m.ry - .35) * TS - c.y, TS]; }, window.__lt.popup = popup, window.__lt.dialogClose = dialogClose, window.__lt.dialog = dialog, window.__lt.gmap = () => G, window.__lt.gcBake = gcBake, window.__lt.gbench = (rad = 0, at = null) => { const A = drawArea, r = []; if (!A) return null; const mx = (at?.[0] ?? me?.x ?? 0) / GCH | 0, my = (at?.[1] ?? me?.y ?? 0) / GCH | 0; for (let cy = Math.floor(A.y / GCH); cy < Math.ceil((A.y + A.h) / GCH); cy++) for (let cx = Math.floor(A.x / GCH); cx < Math.ceil((A.x + A.w) / GCH); cx++) { if (rad && (Math.abs(cx - mx) > rad || Math.abs(cy - my) > rad)) continue; clearGroundCache(); PCACHE.clear(); gBuilt = 0; const t = performance.now(); groundChunk(A, cx, cy); r.push(performance.now() - t); } r.sort((a, b) => b - a); return { n: r.length, max: Math.round(r[0]), p90: Math.round(r[Math.floor(r.length * .1)]), avg: Math.round(r.reduce((a, b) => a + b, 0) / r.length) }; });   // 🧪 how long baking each ground chunk takes   // 🧪 tools/play.js
 })();

@@ -23,7 +23,8 @@ for (const [ride, nm] of [['', 'on foot'], ['cub', 'motorbike'], [car, 'car']]) 
 }
 { const r = run(47, 72, 37, 67.2, car); ok(!r.gone && Math.hypot(r.x - 37, r.y - 64.5) < 1.6, 'a car stops where the pier begins'); }
 // one window's look must not fall on another's (26 Dec: the job poster's .sfP squeezed the ranking, the job board and the lifebook posts)
-const cls = f => new Set((fs.readFileSync(path.join(__dirname, '../public/css', f), 'utf8').match(/\.sf[A-Z]\w*/g) || [])), a = cls('staffview.css'), b = cls('phone_windows.css');
-ok(![...a].some(c => b.has(c)), 'the job poster and the lifebook share no class name' + [...a].filter(c => b.has(c)).map(c => ' ' + c).join(''));
+const dir = path.join(__dirname, '../public/css'), cls = f => new Set((fs.readFileSync(path.join(dir, f), 'utf8').match(/\.sf[A-Z]\w*/g) || [])), mine = cls('staffview.css');
+const both = fs.readdirSync(dir).filter(f => /\.css$/.test(f) && f !== 'staffview.css').flatMap(f => [...cls(f)].filter(c => mine.has(c)).map(c => ` ${c} (${f})`));
+ok(mine.size && !both.length, 'the job poster shares no class name with another window' + both.join(''));
 ok(/ssE\('\.ssOp'\)\.classList\.remove\('done'\)/.test(fs.readFileSync(path.join(__dirname, '../public/storyscene.js'), 'utf8')), 'a new story scene: its choices can be tapped again');
 process.exit(bad ? 1 : 0);

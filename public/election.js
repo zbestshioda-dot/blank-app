@@ -1,6 +1,6 @@
 'use strict';
 /* 🏛️ the town election (23 Dec, user-set: pretty and fun to use; was mayorPanel in gang.js): the mayor in front of the residence, then a wall of campaign posters with the candidates' own characters, and one empty poster with yours on it.
-   Tap a poster = the closer look, the vote is given there. The mayor's desk and a candidate's campaign only show for them. Rules: server/mayor.js, server/vote.js; look = public/css/phone_windows.css
+   Tap a poster = the closer look, the vote is given there. The mayor's desk and a candidate's campaign only show for them. Rules: server/mayor.js, server/vote.js; look = public/css/election.css
    (part of game.js: the server puts this file back at its `//#part election.js` line, inside game.js's wrapper) */
 const elC = no => 'c' + ((no - 1) % 6 + 1), elPic = (f, c = '') => pplPic({ c: 'elI ' + c, h: 1.06, d: .26, L: [{ f, x: 50 }] });
 const elVote = (M, r) => M.voted ? '' : r.l === M.my ? '' : M.lv < M.K.voteLv ? `<small class="elNo2">เลเวล ${M.K.voteLv} โหวตได้</small>` : B('โหวต', { fn: 'fkPop', k: 'cand', l: r.l }, 'primary');

@@ -1,6 +1,6 @@
 'use strict';
 const fs = require('node:fs'), vm = require('node:vm'), assert = require('node:assert/strict');
-const src = fs.readFileSync(require.resolve('../public/daily.js'), 'utf8');
+const src = require('./client_src').src();
 const document = { title: 'Lifetown', hidden: false, addEventListener() {} };
 let roll = .1, timer, calls = 0, cancelled = false;
 const ctx = { document, console: { info: s => assert.match(s, /year_1996\.dat/) },

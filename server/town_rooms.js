@@ -112,7 +112,7 @@ function yardFarm(a, m) {
     a.fpos = { ...(a.fpos || {}) };
     if (Object.entries(a.fpos).some(([o, p]) => p[0] === town.YARD_FL && (D.FURNITURE[town.fbase(o)]?.tile || D.FURNITURE[town.fbase(o)]?.sprk) && Math.floor(p[1]) === cx && Math.round(p[2]) - 1 === cy)) return toast(a, 'ช่องนี้เป็นดินแล้ว', '🟫', false);
     if (FARM.dugCount(furnOf(a)) >= FARM.DIG_MAX) return toast(a, `ขุดได้สูงสุด ${FARM.DIG_MAX} ช่อง`, '⛏️', false);
-    if (!town.spend(a, FARM.DIG_EN)) return;
+    if (!town.spend(a, D.ITEMS.hoe.farmLevels[a.farmKit?.hoe - 1]?.energy ?? FARM.DIG_EN)) return;
     const k = FARM.digKey(a.furniture || []); a.furniture = [...(a.furniture || []), k]; a.fpos[k] = [town.YARD_FL, cx + .5, cy + 1];
     ftool(a, 0); soilStat(a); markMe(a); town.wdAt = 0; return;
   }
@@ -144,10 +144,23 @@ function yardFarm(a, m) {
 }
 // soil tiles: each cell grows one plant and is sown, watered and picked one at a time
 function soilFarm(a, k, m) {
+  const current = a.ycrops[k];
+  const installed = id => a.fpos?.[id]?.[0] === town.YARD_FL && furnOf(a).includes(id);
+  if (m.op === 'fertilize') {
+    const t = now();
+    if (!current || current[1] <= t || current[4]) return;
+    if (!town.pay(a, 5)) return;
+    current[4] = 1;
+    current[1] = t + (current[1] - t) * .85;
+    current[5] = Math.random() < (installed('ycrow') ? .08 : .04) ? 1 : 0;
+    markMe(a); town.wdAt = 0;
+    return toast(a, current[5] ? 'ผักยักษ์! เก็บได้เพิ่ม 2 ชิ้น' : 'ใส่ปุ๋ยแล้ว ลดเวลาที่เหลือ 15%', '🌱');
+  }
+
   if (m.op === 'fill') {                      // ⛏️ the hoe again on a soil cell: grass again. What grows there is lost, so the page asks first (ok)
     if (!(a.inv?.hoe > 0)) return toast(a, 'ต้องมีจอบก่อน · ซื้อได้ที่ร้านต้นไม้ 🌳', '⛏️', false);
     if (a.ycrops[k] && !m.ok) return toast(a, 'ช่องนี้มีผักปลูกอยู่', '🌱', false);
-    if (!town.spend(a, FARM.DIG_EN)) return;
+    if (!town.spend(a, D.ITEMS.hoe.farmLevels[a.farmKit?.hoe - 1]?.energy ?? FARM.DIG_EN)) return;
     const own = FARM.fillIn(a, k); ftool(a, 0); soilStat(a); markMe(a); town.wdAt = 0;
     return own && toast(a, 'เก็บแปลงดินที่ซื้อไว้เข้าคลังบ้านแล้ว วางใหม่ได้ที่ 🛋️ จัดบ้าน', '📦');
   }
@@ -159,7 +172,10 @@ function soilFarm(a, k, m) {
     if (!town.spend(a, FARM.SOW_EN)) return;
     FARM.useFree(a, m.crop, free); town.addItem(a, FARM.seedId(m.crop), -bag);
     const g = FARM.growMul(ev('rain'), ev('drought'), tier(a, 'farmer')), w = ev('rain') || wetCells(a).has(soilCell(a, k)) ? 1 : 0;
-    a.ycrops[k] = [m.crop, now() + c.grow * 1000 * g * (w ? 1 : DRY), w];
+    const t = now(), inSeason = c.season === FARM.gardenSeason(D.dateAt(t).month);
+    const duration = c.grow * 1000 * g * (w ? 1 : DRY) * (installed('ymill') ? .9 : 1);
+    // [crop, ready, wet] remains compatible with existing saves.
+    a.ycrops[k] = [m.crop, t + duration, w, inSeason || installed('yglass') ? 1 : 0, 0, 0, t];
     markMe(a); town.wdAt = 0; ftool(a, 2); town.nxEv(a, 'plant');
     return;   // no pop-up after planting: the bed's sign shows 💧 for dry cells
   }
@@ -167,19 +183,36 @@ function soilFarm(a, k, m) {
     if (!(a.inv?.wcan > 0)) return toast(a, 'ต้องมีบัวรดน้ำก่อน · ซื้อได้ที่ร้านต้นไม้ 🌳', '🚿', false);
     const t = now(), pl = a.ycrops[k]; if (pl?.[2] !== 0 || pl[1] <= t) return toast(a, 'ช่องนี้ไม่ต้องรดน้ำ', '💧', false);
     if (!town.spend(a, FARM.WATER_EN)) return;
-    waterCrop(pl, t); markMe(a); town.wdAt = 0; ftool(a, 1);
+    waterCrop(pl, t);
+    const can = D.ITEMS.wcan.farmLevels[a.farmKit?.wcan - 1];
+    if (can) pl[1] = t + (pl[1] - t) * (100 - can.reduction) / 100;
+    markMe(a); town.wdAt = 0; ftool(a, 1);
     if (a._wtold) return; a._wtold = 1;   // 🚿 cell after cell: the splash and the wet soil say it, the words only the first time
     return toast(a, 'รดน้ำแล้ว ผักช่องนี้โตเร็วขึ้นเท่าตัว 💧', '💧');
   }
-  if (m.op === 'harvest') {
+  const ship = m.op === 'ship';
+  if (ship || m.op === 'harvest') {
+    if (ship && !installed('yship')) return toast(a, 'วางกล่องส่งขายในสวนก่อน', '📦', false);
     const pl = a.ycrops[k]; if (!pl || pl[1] > now()) return toast(a, 'ยังไม่มีอะไรสุก', '🌱', false);
     if (!town.spend(a, FARM.PICK_EN)) return;
-    const id = pl[0], n = rint(1, 2) + (Math.random() < .15 * tier(a, 'farmer') ? 1 : 0), p = a.fpos[k], yd = D.YARDS[a.house]; delete a.ycrops[k];   // save-ok (harvested)
+    const id = pl[0], n = rint(1, 2) + FARM.yieldBonus(pl) + (Math.random() < .15 * tier(a, 'farmer') ? 1 : 0), p = a.fpos[k], yd = D.YARDS[a.house]; delete a.ycrops[k];   // save-ok (harvested)
     send(a, { t: 'hvst', c: [[yd.x + p[1], yd.y + p[2] - 1, id, n]] });   // 🧺 "+n" floats over the cell
-    town.addItem(a, id, n); if (id === 'durian') stat(a, 'durian'); markMe(a); town.wdAt = 0; ftool(a, 3);
+    if (ship) {
+      const grade = FARM.grade(pl);
+      let total = 0;
+      for (let j = 0; j < n; j++) {
+        total += town.npcBuyPrice(a, id, FARM.CROP_RATE);
+        const marketItem = town.market[id];
+        marketItem.mult = Math.max(.4, marketItem.mult * .985);
+      }
+      const paid = town.earn(a, Math.round(total * FARM.gradeRate[grade]));
+      town.quest(a, 'sell', n); stat(a, 'sold', n);
+      toast(a, 'ส่งขาย ' + D.ITEMS[id].name + ' ' + ('⭐'.repeat(grade) || 'ธรรมดา') + ' × ' + n + ' ได้ ' + town.money(paid), '📦');
+    } else town.addItem(a, id, n);
+    if (id === 'durian') stat(a, 'durian'); markMe(a); town.wdAt = 0; ftool(a, 3);
     if (!FARM.pickCounts(a, now())) return;
     town.addXp(a); town.quest(a, 'harvest'); stat(a, 'harvest');
-    if ((a.stats?.harvest || 0) <= 5) toast(a, `เก็บเกี่ยว ${D.ITEMS[id].icon}${D.ITEMS[id].name} ${n} · ขายได้ที่ตลาดกลาง หรือเก็บไว้ให้ชาวเมืองที่ขอ`, '🧺');
+    if (!ship && (a.stats?.harvest || 0) <= 5) toast(a, `เก็บเกี่ยว ${D.ITEMS[id].icon}${D.ITEMS[id].name} ${n} · ขายได้ที่ตลาดกลาง หรือเก็บไว้ให้ชาวเมืองที่ขอ`, '🧺');
   }
 }
 function exitRoom(a) {

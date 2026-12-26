@@ -46,8 +46,28 @@ const bonus = lv => lv <= 0 ? 0 : [0, 0, .04, .08, .14, .2, .26, .34, .42, .5, .
 const extra = lv => [0, 0, 0, 0, .1, .2, .3, .38, .46, .54, .63, .72, .82][Math.max(0, Math.min(MAX, lv | 0))];
 const speed = lv => lv >= 10 ? 1.6 : lv >= 7 ? 1.4 : lv >= 4 ? 1.2 : 1;
 
+// Garden tools stay usable at their current level while the shared shop queue runs.
+const farmLevels = {
+  hoe: [
+    { name: 'จอบเหล็ก', art: 'iron', energy: 3 },
+    { name: 'จอบทอง', art: 'goldhoe', energy: 2 },
+    { name: 'จอบเพชร', art: 'gemhoe', energy: 1 },
+  ],
+  wcan: [
+    { name: 'บัวทองแดง', art: 'copper', reduction: 20 },
+    { name: 'บัวทอง', art: 'goldcan', reduction: 30 },
+    { name: 'บัวเพชร', art: 'gemcan', reduction: 40 },
+  ],
+};
+const farmRecipes = [
+  { price: 1000, need: { in_cu: 2 } },
+  { price: 2000, need: { in_ag: 2, in_au: 1 } },
+  { price: 4000, need: { in_au: 2, in_di: 1 } },
+];
+for (const steps of Object.values(farmLevels)) steps.forEach((step, i) => Object.assign(step, farmRecipes[i], { hours: hours(i + 2) }));
 // add the generated items to the game's ITEMS table
 function addItems(ITEMS, SHOP = {}, CAREERS = {}) {   // SHOP: the tool shop's own names/icons (and art in public/assets/tools/)
+  for (const [k, levels] of Object.entries(farmLevels)) if (ITEMS[k]) ITEMS[k].farmLevels = levels;
   for (const [c, d] of Object.entries(SHOP)) if (TYPES[c]) Object.assign(TYPES[c], { name: d.name, icon: d.icon, img: 1 });
   for (const [t, T] of Object.entries(TYPES)) for (let lv = 1; lv <= MAX; lv++) {
     let worth = T.price; for (let k = 2; k <= lv; k++) worth += WORTH[k];
@@ -80,28 +100,41 @@ function buy(a, t) {
 }
 // send one piece to the workshop: everything is paid now, it comes back a level higher after the wait
 function send(a, k, t0 = Date.now()) {
-  const p = parse(k); if (!p || inv(a, k) < 1) return { ok: false, msg: 'ไม่มีอุปกรณ์ชิ้นนี้' };
+  const farm = /^farm_(hoe|wcan)_([1-3])$/.exec(k);
+  const p = farm ? { t: farm[1], lv: +farm[2] - 1 } : parse(k);
+  if (!p || inv(a, farm ? p.t : k) < 1) return { ok: false, msg: 'ไม่มีอุปกรณ์ชิ้นนี้' };
+  if (farm && (p.lv !== (a.farmKit?.[p.t] || 0) || a.gup?.some(u => u.t === p.t))) return { ok: false, msg: 'ขั้นไม่ตรงหรือกำลังอัปเกรดอยู่' };
   if (p.lv >= MAX) return { ok: false, msg: 'อัปเกรดเต็มแล้ว' };
   if ((a.gup || []).length >= 3) return { ok: false, msg: 'ส่งอัปเกรดพร้อมกันได้ไม่เกิน 3 ชิ้น' };
-  const to = p.lv + 1, cost = money(to), need = mats(p.t, to);
+  const to = p.lv + 1, step = farm && farmLevels[p.t][p.lv];
+  const cost = step ? step.price : money(to), need = step ? step.need : mats(p.t, to);
   const miss = Object.entries(need).filter(([m, q]) => inv(a, m) < q);
   if ((a.money || 0) < cost || miss.length) return { ok: false, msg: 'ของไม่พอ', cost, need };
-  a.money -= cost; add(a, k, -1); for (const [m, q] of Object.entries(need)) add(a, m, -q);
-  a.gup = [...(a.gup || []), { t: p.t, to, done: t0 + hours(to) * 36e5, paid: cost }];
-  return { ok: true, msg: `ส่ง ${TYPES[p.t].name} ไปอัปเกรดเป็น +${to} แล้ว รอ ${hours(to)} ชม.`, cost };
+  a.money -= cost; if (!step) add(a, k, -1); for (const [m, q] of Object.entries(need)) add(a, m, -q);
+  const wait = step ? step.hours : hours(to);
+  const job = { t: p.t, to, done: t0 + wait * 36e5, paid: cost };
+  if (step) job.farmMats = { ...need };
+  a.gup = [...(a.gup || []), job];
+  const name = step ? step.name : TYPES[p.t].name + ' +' + to;
+  return { ok: true, msg: `ส่งอัปเกรดเป็น ${name} แล้ว รอ ${wait} ชม.`, cost };
 }
 // changed your mind (wrong tap): the piece, money and materials all come back
 function cancel(a, i, t0 = Date.now()) {
   const u = (a.gup || [])[i]; if (!u || u.done <= t0) return { ok: false, msg: 'ไม่มีงานอัปเกรดนี้' };
   a.gup = a.gup.filter((_, j) => j !== i);
   const back = u.paid ?? WORTH[u.to];   // sent before the 22 Dec price cut: the old price comes back
-  a.money = (a.money || 0) + back; add(a, id(u.t, u.to - 1), 1); for (const [m, q] of Object.entries(mats(u.t, u.to))) add(a, m, q);
-  return { ok: true, msg: `ยกเลิกอัปเกรด ${TYPES[u.t].name} แล้ว คืนของและเงินครบ`, cost: back };
+  a.money = (a.money || 0) + back;
+  if (!u.farmMats) add(a, id(u.t, u.to - 1), 1);
+  for (const [m, q] of Object.entries(u.farmMats || mats(u.t, u.to))) add(a, m, q);
+  return { ok: true, msg: `ยกเลิกอัปเกรด ${u.farmMats ? farmLevels[u.t][u.to - 1].name : TYPES[u.t].name} แล้ว คืนของและเงินครบ`, cost: back };
 }
 function claim(a, t0 = Date.now()) {
   const done = (a.gup || []).filter(u => u.done <= t0); if (!done.length) return [];
   a.gup = a.gup.filter(u => u.done > t0);
-  for (const u of done) add(a, id(u.t, u.to), 1);
+  for (const u of done) {
+    if (u.farmMats) a.farmKit = { ...a.farmKit, [u.t]: u.to };
+    else add(a, id(u.t, u.to), 1);
+  }
   return done;
 }
 function smelt(a, o, rnd = Math.random) {

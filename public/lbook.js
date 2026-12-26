@@ -116,17 +116,23 @@ function lbViews() {
   const at = s => Math.max(0, views.findIndex(v => (v.L + (v.R || '')).includes(s))); start.toy = at('data-lb="t:'); start.mix = at(`data-lb="p:${lbMixIds()[0]}:`); for (const k of [...Object.keys(G.fishSets), 'day']) start['s_' + k] = at(`data-fs="${k}"`);
   return { g, views, start };
 }
+// 🐟 what is known about one fish: lines of text (also in the phone's fish book, fishbook.js)
+function fishFacts(id) {
+  const it = G.items[id], n = +me.fishdex?.[id] || 0, at = Object.keys(G.fish || {}).filter(p => G.fish[p].some(f => (Array.isArray(f) ? f[0] : f?.id) === id)), hr = it.hr && it.hr.map(h => `${String(h).padStart(2, '0')}:00`);
+  const on = !!me.fishdex?.[id], r = it.rar, F = [];
+  if (on) F.push(`🎣 จับได้ ${n.toLocaleString()} ตัว`, me.frec?.[id] ? `⚖️ ตัวใหญ่สุด ${me.frec[id].toFixed(2)} กก.` : '');
+  if (it.set) {
+    const k = fcKnown(id), done = me.rf?.m?.[id] === fcSeKey();
+    if (!k) F.push(`“${it.tip}”`, '🌀 ยืนถูกที่ ถูกเวลา แล้วเหวี่ยงเบ็ด น้ำจะบอกเอง');
+    else F.push(it.se !== undefined ? `${G.fishSea[it.se][1]} ${G.fishSea[it.se][0]} (${G.fishSea[it.se][2]})` : '', it.hr ? `⏰ ${fcHr(it.hr[0])}:00–${fcHr(it.hr[1])}:00` : it.tod === 'd' ? '☀️ กลางวัน' : it.tod === 'n' ? '🌙 กลางคืน' : '⏰ ออกมาทั้งวัน', `📍 ${it.at ? G.fishAt[it.at] : { ss: 'ทุกบ่อ ยกเว้นวัดกับป่าพิษ', tx: 'บ่อพิษ 3 บ่อ ในป่าพิษ', vl: 'บ่อในหมู่บ้านจัดสรร' }[it.set]}`, it.rain ? '☔ เฉพาะตอนฝนตก' : '', it.ppe ? '🦺 ต้องใส่ชุด PPE' : '', it.duo ? '👫 ต้องมีเพื่อนตกปลาอยู่ข้างๆ' : '', r === 6 ? '🎣 ต้องเบ็ดทองคำขึ้นไปกับรอกดีๆ' : '', done ? '✓ ฤดูนี้ตกได้แล้ว ปีหน้าเจอกันใหม่' : fcNow(it) ? '<b class="lbNow">ออกมาตอนนี้!</b>' : '');
+  } else F.push(at.length ? at.map(p => POOL_NAME[p]).filter(Boolean).join('<br>') : '', hr ? `🌙 ออกมาช่วง ${hr[0]}–${hr[1]}` : it.tod === 'n' ? '🌙 ออกมาตอนกลางคืน' : it.tod === 'd' ? '☀️ ออกมาตอนกลางวัน' : '');
+  return F.filter(Boolean);
+}
 // 🔍 one thing up close: a big sticker and what the book knows about it
 function lbSeeHtml(key) {
   const i = key.indexOf(':'), k = key.slice(0, i), id = key.slice(i + 1), F = []; let nm = '', r = 1, on = false, rt = '';
   if (k === 'f') {
-    const it = G.items[id], n = +me.fishdex?.[id] || 0, at = Object.keys(G.fish || {}).filter(p => G.fish[p].some(f => (Array.isArray(f) ? f[0] : f?.id) === id)), hr = it.hr && it.hr.map(h => `${String(h).padStart(2, '0')}:00`); on = !!me.fishdex?.[id]; nm = it.name; r = it.rar; rt = G.fishRarity[r];
-    if (on) F.push(`🎣 จับได้ ${n.toLocaleString()} ตัว`, me.frec?.[id] ? `⚖️ ตัวใหญ่สุด ${me.frec[id].toFixed(2)} กก.` : '');
-    if (it.set) {
-      const k = fcKnown(id), done = me.rf?.m?.[id] === fcSeKey();
-      if (!k) F.push(`“${it.tip}”`, '🌀 ยืนถูกที่ ถูกเวลา แล้วเหวี่ยงเบ็ด น้ำจะบอกเอง');
-      else F.push(it.se !== undefined ? `${G.fishSea[it.se][1]} ${G.fishSea[it.se][0]} (${G.fishSea[it.se][2]})` : '', it.hr ? `⏰ ${fcHr(it.hr[0])}:00–${fcHr(it.hr[1])}:00` : it.tod === 'd' ? '☀️ กลางวัน' : it.tod === 'n' ? '🌙 กลางคืน' : '⏰ ออกมาทั้งวัน', `📍 ${it.at ? G.fishAt[it.at] : { ss: 'ทุกบ่อ ยกเว้นวัดกับป่าพิษ', tx: 'บ่อพิษ 3 บ่อ ในป่าพิษ', vl: 'บ่อในหมู่บ้านจัดสรร' }[it.set]}`, it.rain ? '☔ เฉพาะตอนฝนตก' : '', it.ppe ? '🦺 ต้องใส่ชุด PPE' : '', it.duo ? '👫 ต้องมีเพื่อนตกปลาอยู่ข้างๆ' : '', r === 6 ? '🎣 ต้องเบ็ดทองคำขึ้นไปกับรอกดีๆ' : '', done ? '✓ ฤดูนี้ตกได้แล้ว ปีหน้าเจอกันใหม่' : fcNow(it) ? '<b class="lbNow">ออกมาตอนนี้!</b>' : '');
-    } else F.push(at.length ? at.map(p => POOL_NAME[p]).filter(Boolean).join('<br>') : '', hr ? `🌙 ออกมาช่วง ${hr[0]}–${hr[1]}` : it.tod === 'n' ? '🌙 ออกมาตอนกลางคืน' : it.tod === 'd' ? '☀️ ออกมาตอนกลางวัน' : '');
+    const it = G.items[id]; on = !!me.fishdex?.[id]; nm = it.name; r = it.rar; rt = G.fishRarity[r]; F.push(...fishFacts(id));
   } else if (k === 'p') {
     const p = G.pets[id], s = petSkill(id); on = lbOwn(me.pets, id); nm = p.name; r = p.rar || 1; rt = G.fishRarity[r];
     if (p.bred) { const [, q, w] = lbMix(id) || []; F.push(on ? esc(p.desc) : `“${q}”`, on ? `💖 สนิทกัน Lv.${s.lv}` : '🥚 เดาพ่อแม่ให้ถูก สนิทเต็มทั้งคู่ แล้วพาไปหาลุงทุ่ง', w ? `👑 คนแรกของเมือง: <span data-raw>${esc(w)}</span>` : on ? '' : '👑 ยังไม่มีใครในเมืองเจอ', on ? `💰 รายได้จากงาน +${s.pay}%` : ''); }

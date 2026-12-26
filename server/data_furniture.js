@@ -95,6 +95,10 @@ const FURNITURE = {
   xpatio: { name: 'โต๊ะร่มสนาม', icon: '⛱️', price: 5000, comfort: 1, cat: 'deco', spr: 'x_patio' },
   xpbench: { name: 'ม้านั่งสวน', icon: '🪑', price: 3500, comfort: 0, cat: 'deco', spr: 'x_pbench' },
   // home-yard garden pieces: buy as many as you like and lay them out in your yard. nosale = not in any shop since 24 Dec (soil is dug with the hoe, seeds come from the nursery); the ones players own keep working
+  ycrow: { name: 'หุ่นไล่กา (ผักยักษ์ 8% เมื่อใส่ปุ๋ย)', icon: '👒', price: 1800, comfort: 0, cat: 'garden', spr: 'yg_crow' },
+  ymill: { name: 'กังหันลม (ลดเวลาปลูก 10%)', icon: '🌬️', price: 4500, comfort: 0, cat: 'garden', spr: 'yg_mill' },
+  yglass: { name: 'โรงเรือน (โบนัสทุกฤดู)', icon: '🏡', price: 8500, comfort: 0, cat: 'garden', spr: 'yg_house' },
+  yship: { name: 'กล่องส่งขายผลผลิต', icon: '📦', price: 1000, comfort: 0, cat: 'garden', spr: 'yg_box' },
   gsoil: { name: 'แปลงดินปลูกผัก (1 ช่อง · วางต่อกันได้)', icon: '🟫', price: 300, comfort: 0, cat: 'garden', spr: 'y_soil15', multi: 1, max: 200, field: 1, tile: 1, nosale: 1 },
   gsprk: { name: 'สปริงเกลอร์ทองแดง (รดน้ำรอบตัว 3×3)', icon: '💦', price: 2500, comfort: 0, cat: 'garden', spr: 'y_sprk1', multi: 1, sprk: 1 },
   gsprk2: { name: 'สปริงเกลอร์อิริเดียม (รดน้ำรอบตัว 5×5)', icon: '💦', price: 9000, comfort: 0, cat: 'garden', spr: 'y_sprk2', multi: 1, sprk: 2 },

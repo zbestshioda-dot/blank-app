@@ -12,8 +12,8 @@ const ITEMS = {
   sunflower: { name: 'ทานตะวัน', icon: '🌻', kind: 'crop', base: 75 },
   pumpkin: { name: 'ฟักทอง', icon: '🎃', kind: 'crop', base: 140, eat: { hunger: 15 } },
   watermelon: { name: 'แตงโม', icon: '🍉', kind: 'crop', base: 190, eat: { hunger: 12, energy: 3 } },
-  hoe: { name: 'จอบ', icon: '⛏️', kind: 'goods', base: 0, hold: 1, nosell: 1, desc: 'ซื้อที่ร้านต้นไม้ · ถือไว้ แล้วกดปุ่มใหญ่ = ขุดหญ้าช่องข้างหน้าเป็นดิน ทีละ 1 ช่อง (⚡5)' },
-  wcan: { name: 'บัวรดน้ำ', icon: '🚿', kind: 'goods', base: 0, hold: 1, nosell: 1, desc: 'ซื้อที่ร้านต้นไม้ · ถือไว้ แล้วกดปุ่มใหญ่ข้างช่องที่ยังไม่ได้รดน้ำ = รดน้ำทีละ 1 ช่อง (⚡5)' },
+  hoe: { name: 'จอบ', icon: '⛏️', kind: 'goods', base: 0, hold: 1, nosell: 1, desc: 'ซื้อที่ร้านต้นไม้ · ถือไว้ แล้วกดปุ่มใหญ่ = ขุดหญ้าช่องข้างหน้าเป็นดิน ทีละ 1 ช่อง' },
+  wcan: { name: 'บัวรดน้ำ', icon: '🚿', kind: 'goods', base: 0, hold: 1, nosell: 1, desc: 'ซื้อที่ร้านต้นไม้ · ถือไว้ แล้วกดปุ่มใหญ่ข้างช่องที่ยังไม่ได้รดน้ำ = รดน้ำทีละ 1 ช่อง (⚡1)' },
   carrot: { name: 'แครอท', icon: '🥕', kind: 'crop', base: 18, eat: { hunger: 5 } },
   // ⚱️ undertaker night finds (lantern on in the cemetery) + what they make
   n_jasmine: { name: 'ดอกมะลิราตรี', icon: '🌼', kind: 'goods', base: 45, desc: 'ดอกไม้หอมที่บานเฉพาะกลางคืนในลานสุสาน' },
@@ -27,8 +27,8 @@ const ITEMS = {
   // 🐄 ranch goods (rancher work at the barns; sold at the central market, cooked at the kitchen)
   r_egg:  { name: 'ไข่ไก่สด', icon: '🥚', kind: 'crop', base: 25, ranch: 1 },
   r_milk: { name: 'นมวัวสด', icon: '🥛', kind: 'crop', base: 60, ranch: 1, eat: { hunger: 6, energy: 4 } },
-  r_pork: { name: 'เนื้อหมู', icon: '🥓', kind: 'crop', base: 140, ranch: 1 },
-  r_beef: { name: 'เนื้อวัว', icon: '🥩', kind: 'crop', base: 160, ranch: 1 },
+  r_pork: { name: 'เนื้อหมู', icon: '🥓', kind: 'crop', base: 140, ranch: 1, img: 'it/r_pork' },
+  r_beef: { name: 'เนื้อวัว', icon: '🥩', kind: 'crop', base: 160, ranch: 1, img: 'it/r_beef' },
 
   // fish (rar = rarity 1 ทั่วไป · 2 ไม่ธรรมดา · 3 หายาก · 4 มหากาพย์ · 5 ตำนาน; spr = sprite in the atlas)
   sfish:     { name: 'ปลาซิว', icon: '🐟', kind: 'fish', base: 25, rar: 1 },
@@ -436,7 +436,29 @@ const CROPS = {
   carrot: { seed: 9, grow: 150, min: 3, max: 5 },          // 🥕 quick and cheap
   strawberry: { seed: 120, grow: 1080, min: 3, max: 5 },   // 🍓 slow and dear
 };
-for (const id of Object.keys(CROPS)) ITEMS['sd_' + id] = { name: 'เมล็ด' + ITEMS[id].name, icon: '🌱', kind: 'goods', base: 0, nosell: 1, seed: id, desc: 'ซื้อที่ร้านต้นไม้ · 1 เมล็ด ปลูกแปลงดินที่บ้านได้ 1 ช่อง' };   // 🌱 seed packets (the nursery)
+// The garden calendar uses the game's zero-based month. Each crop keeps its season at sowing.
+const gardenSeasons = ['🌷 ใบไม้ผลิ', '☀️ ร้อน', '🍂 ใบไม้ร่วง', '❄️ หนาว'];
+const varieties = [
+  ['pea','ถั่วลันเตา','🫛'], ['lettuce','ผักกาดหอม','🥬'], ['radish','หัวไชเท้า','🌱'], ['onion','หอมหัวใหญ่','🧅'],
+  ['cucumber','แตงกวา','🥒'], ['lime','มะนาว','🍋'], ['peach','พีช','🍑'], ['cherry','เชอร์รี','🍒'],
+  ['okra','กระเจี๊ยบเขียว','🌿'], ['pepper','พริกหวาน','🫑'], ['eggplant','มะเขือม่วง','🍆'], ['melon','เมลอน','🍈'],
+  ['banana','กล้วย','🍌'], ['pineapple','สับปะรด','🍍'], ['mango','มะม่วง','🥭'], ['coconut','มะพร้าว','🥥'],
+  ['potato','มันฝรั่ง','🥔'], ['yam','มันเทศ','🍠'], ['peanut','ถั่วลิสง','🥜'], ['ginger','ขิง','🫚'],
+  ['pear','ลูกแพร์','🍐'], ['apple','แอปเปิล','🍎'], ['grape','องุ่น','🍇'],
+  ['garlic','กระเทียม','🧄'], ['cabbage','กะหล่ำปลี','🥬'], ['broccoli','บรอกโคลี','🥦'], ['leek','ต้นหอม','🌿'],
+  ['kiwi','กีวี','🥝'], ['orange','ส้ม','🍊'], ['blueberry','บลูเบอร์รี','🫐'],
+];
+for (const [id, crop] of Object.entries(CROPS)) {
+  crop.season = ({ carrot: 0, strawberry: 3, rice: 2, pumpkin: 2, tomato: 0, sunflower: 0 })[id] ?? 1;
+}
+varieties.forEach(([key, name, icon], i) => {
+  const id = 'veg_' + key, season = i < 8 ? 0 : i < 16 ? 1 : i < 23 ? 2 : 3;
+  const step = i - [0, 8, 16, 23][season];
+  ITEMS[id] = { name, icon, kind: 'crop', base: 20 + step * 14, eat: { hunger: 5 } };
+  CROPS[id] = { seed: 12 + step * 12, grow: 180 + step * 100, min: 3, max: 5, season };
+});
+for (const c of Object.values(CROPS)) c.seasonName = gardenSeasons[c.season];
+for (const id of Object.keys(CROPS)) ITEMS['sd_' + id] = { name: 'เมล็ด' + ITEMS[id].name, icon: '🌱', kind: 'goods', base: 0, nosell: 1, img: 'farmtool/seeds', seed: id, desc: 'ซื้อที่ร้านต้นไม้ · 1 เมล็ด ปลูกแปลงดินที่บ้านได้ 1 ช่อง' };   // 🌱 seed packets (the nursery)
 
 return { CATEGORIES, CROPS, ITEMS };
 };

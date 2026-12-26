@@ -1,6 +1,6 @@
 """The six หิมพานต์ fish as statues for the home (23 Dec): the fish itself on a turned wooden plinth with a gold plate.
     python3 tools/cut_fish_statues.py [look folder]
-Writes public/assets/bld/st_<name>.webp (3x, like the ridden vehicles: used on every screen, OWN_PIC in public/maptiles.js) and
+Writes public/assets/bld/st_<name>.webp (3x, like the ridden vehicles: used on every screen, OWN_PIC in public/atlaspics.js) and
 puts their size in atlas.json. The rectangles there point at an empty corner of the sheet: the sheet itself never changes."""
 import json, os, sys
 import numpy as np

@@ -1,5 +1,5 @@
 """🚗 Dealer shop cards show the warm front-view pictures (user sheet furn_warm5, 18 Dec); in town the cars keep their side/front atlas sprites.
-    python3 tools/vshop_front.py   -> public/assets/vshop/<key>.webp (list VSHOP_F in public/gang.js)
+    python3 tools/vshop_front.py   -> public/assets/vshop/<key>.webp (list VSHOP_F in public/panelhome.js)
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(__file__))

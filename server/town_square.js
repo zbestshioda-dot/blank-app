@@ -17,7 +17,13 @@ function gearTick() {
       a.tools = {};
       if (GR.TYPES[a.career] && !GR.hasTool(a, a.career)) { town.addItem(a, GR.id(a.career, 1), 1); toast(a, `🎁 อัปเดตใหม่: ทุกอาชีพต้องมีอุปกรณ์ · รับ ${GR.TYPES[a.career].icon}${GR.TYPES[a.career].name} +1 ฟรี อัปเกรดได้ที่ 🔨 โรงช่างคราฟ`, '🛠️'); markMe(a); } }
     if (!a.gall) { a.gall = 1; a.sd = true; const n = GR.giveAll(a); if (n) { markMe(a); toast(a, `🎁 ของขวัญ: รับอุปกรณ์เริ่มต้น +1 ครบทุกอาชีพ (${n} ชิ้น) อยู่ในกระเป๋า เปลี่ยนอาชีพได้ทันที!`, '🛠️'); } }
-    for (const u of GR.claim(a)) { a.sd = true; markMe(a); toast(a, `🛠️ ${GR.TYPES[u.t].icon}${GR.TYPES[u.t].name} อัปเกรดเป็น +${u.to} เสร็จแล้ว! อยู่ในกระเป๋า`, '🎉'); eqSweep(a); }
+    const finished = GR.claim(a);
+    for (const u of finished) {
+      a.sd = true; markMe(a);
+      const name = u.farmMats ? D.ITEMS[u.t].farmLevels[u.to - 1].name : GR.TYPES[u.t].icon + GR.TYPES[u.t].name + ' +' + u.to;
+      toast(a, '🛠️ ' + name + ' อัปเกรดเสร็จแล้ว! อยู่ในกระเป๋า', '🎉'); eqSweep(a);
+    }
+    if (finished.some(u => u.farmMats)) town.sendRoster();
   }
 }
 setInterval(() => { try { gearTick(); } catch (e) { console.error('gearTick', e); } }, 30e3).unref?.();

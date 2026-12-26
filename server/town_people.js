@@ -78,7 +78,7 @@ function tradeConfirm(a) {
   const move = (from, to, o) => { from.money -= o.money; to.money += o.money; for (const [k, q] of Object.entries(o.items)) { addItem(from, k, -q); addItem(to, k, q); } };
   move(tr.a, tr.b, tr.oa); move(tr.b, tr.a, tr.ob);
   quest(tr.a, 'trade'); quest(tr.b, 'trade'); stat(tr.a, 'trades'); stat(tr.b, 'trades');
-  tr.a.sd = tr.b.sd = true; town.dirty = true; markMe(tr.a); markMe(tr.b);
+  tr.a.sd = tr.b.sd = true; town.dirty = true; town.noteAt = 0; markMe(tr.a); markMe(tr.b);
   tradeClose(tr, '✅ แลกเปลี่ยนสำเร็จ!');
 }
 

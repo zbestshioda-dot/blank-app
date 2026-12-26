@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const read = file => require('node:fs').readFileSync(require.resolve('../public/' + file + '.js'), 'utf8');
 function part(file, start, end) {
-  const src = read(file), a = src.indexOf(start), b = src.indexOf(end, a + 1);
+  const src = file ? read(file) : require('./client_src').src(), a = src.indexOf(start), b = src.indexOf(end, a + 1);
   assert(a >= 0 && b > a, file);
   return src.slice(a, b);
 }
@@ -19,7 +19,7 @@ for (const [weather, today, roll] of [['rain', false, 0], ['', true, 0], ['', fa
     const state = { me: { date: { year: 2569, month: 1, day: 1 } }, hourNow: () => hour,
       wd: { ev: { id: weather } }, Math: { floor: Math.floor, random: () => roll },
       dialog: d => { current = d; }, tr };
-    vm.runInNewContext(part('daily', 'const townNotes =', 'function talkToTown'), state);
+    vm.runInNewContext(part('', 'const townNotes =', 'function talkToTown'), state);
     const visit = fid => state.townNote({ fid }, { today, lv: 3, rel: [
       { w: false, n: 'secret', d: 'hidden' }, { w: true, n: 'known', d: 'friend' }] });
     visit('a');

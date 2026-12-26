@@ -21,3 +21,4 @@ html body #panel#panel#panel#panel .fk.gv .fkBt button.bad{background:#fffdf7!im
 .gvRv{margin:12px 14px 0}
 @media(min-width:640px){.fk.gv>*:not(.fkTabs,.fkTop),.fk.gv>:is(#gvR,#gvN)>*{max-width:584px;margin-inline:auto!important;box-sizing:border-box}html body #panel#panel#panel#panel .fk.gv button.gvBk{text-align:left}.gv>#gvN>.gvO{padding-left:0}html body #panel#panel#panel#panel .fk.gv button:is(.fkRow,.fkSw,.gvBk){width:100%;max-width:584px;margin-inline:auto!important}}
 
+.gvNo{margin:10px 12px 0;padding:9px 13px;border-radius:14px;background:#f6dfc0;color:#6b3a12;font-size:13px;line-height:1.45}

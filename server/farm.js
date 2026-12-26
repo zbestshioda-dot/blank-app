@@ -36,3 +36,10 @@ const shopPrice = (id, CROPS) => TOOL_PRICE[id] || (/^sd_/.test(id) && Object.ha
 const plantFrom = (a, crop, n) => { const f = Math.min(n, freeLeft(a)[crop] || 0), b = Math.min(n - f, a.inv?.[seedId(crop)] || 0); return { free: f, bag: b, n: f + b }; };
 const FIELD_SEEDS = 3;   // 🌱 the old big vegetable bed (gfield) takes 3 seeds a planting (same as its old seed price)
 module.exports = { SOW_EN, PICK_EN, PICK_ROUND, seedsOf, pickCounts, fillIn, CROP_RATE, npcRate, FIELD_SEEDS, TOOL_PRICE, seedId, seedPrice, shopPrice, plantFrom, growMul, soilCost, HOE_PRICE, DIG_EN, WATER_EN, DIG_MAX, isDug, digKey, dugCount, FREE_SEEDS, freeLeft, plantCost, useFree };
+
+// Mar–May, Jun–Aug, Sep–Nov, Dec–Feb. The fishing calendar is independent.
+const gardenSeason = month => Math.floor(((month + 10) % 12) / 3);
+const grade = pl => Number(pl[2] === 1) + Number(!!pl[4]) + Number(!!pl[3]);
+const gradeRate = [1, 1.5, 2, 3];
+const yieldBonus = pl => Number(!!pl[3]) + (pl[5] ? 2 : 0);
+Object.assign(module.exports, { gardenSeason, grade, gradeRate, yieldBonus });

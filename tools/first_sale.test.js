@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const NBM = require('../server/newbie');
 const hud = fs.readFileSync('public/hud.js', 'utf8');
-const gang = fs.readFileSync('public/gang.js', 'utf8');
+const gang = require('./client_src').src();
 const me = { nb: { v: 2, p: [1,1] }, inv: { rare: 3, gift: 1, bass: 2, crop: 1 } };
 const items = { rare: {kind:'fish',base:500}, gift:{kind:'fish',nosell:true,base:100},
   bass:{kind:'fish',base:50,name:'Bass'}, crop:{kind:'crop'} };
@@ -13,9 +13,8 @@ const ctx = { me, G:{items}, LOCKS:new Set(['rare']), wd:{mk:{bass:{farm:20}}}, 
 vm.runInNewContext([
   hud.slice(hud.indexOf('function nbActive'), hud.indexOf('function nextThaiMidnight')),
   hud.slice(hud.indexOf('function nbSalePending'), hud.indexOf('// 🥚 the newcomer')),
-  "function shop(p={}) {const st='club'; switch('fishclub'){",
-  gang.slice(gang.indexOf("case 'fishclub':"), gang.indexOf("case 'staff':", gang.indexOf("case 'fishclub':"))),
-  '}}'
+  gang.slice(gang.indexOf('function panFishclub('), gang.indexOf('\nfunction ', gang.indexOf('function panFishclub(') + 9)),
+  "function shop(p={}) { return panFishclub(p, 'club'); }"
 ].join('\n'),ctx);
 // 🙈 starter path taken off (19 Dec, nbDay1() is false): the first-sale offer no longer shows
 assert.doesNotMatch(ctx.shop(), /nbSaleOffer/);

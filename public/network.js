@@ -10,12 +10,14 @@ function connect() {
   connT = Date.now();
   const s = ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
   ws.onopen = () => { if (s === ws && wantLogin) sendLogin(); };
-  ws.onmessage = e => { if (s !== ws) return; lastMsgT = Date.now(); try { handle(JSON.parse(e.data)); } catch (err) { console.error('ws handle', err); } };
+  ws.onmessage = e => { if (s !== ws) return; lastMsgT = Date.now(); LD.note = ''; try { handle(JSON.parse(e.data)); } catch (err) { console.error('ws handle', err); } };
   ws.onclose = e => {
     if (s !== ws) return;
     $('.nbFishPop')?.remove();
-    const many = e?.code === 1008;   // the server allows 10 game connections per internet address: too many tabs open
-    if (many) toast('เปิดเกมไว้หลายแท็บเกินไป ปิดแท็บเกมอื่นก่อนนะ แล้วจะเชื่อมต่อให้เอง', '📑', false);
+    const many = e?.code === 1008;   // this internet address has as many players as the server allows (server/netlimit.js)
+    const why = 'มีคนเล่นจากเน็ตนี้เต็มแล้ว ปิดแท็บเกมที่เปิดซ้ำ หรือสลับไปใช้เน็ตมือถือ เกมจะลองเข้าให้เองเรื่อยๆ';
+    if (many && LD.on) LD.note = why;   // (the loading screen lies over the toasts: it says so itself)
+    else if (many) toast(why, '📶', false);
     else if (G && !restartAt) toast('การเชื่อมต่อหลุด กำลังเชื่อมต่อใหม่...', '📡', false);
     setTimeout(() => { if (wantLogin) connect(); }, many ? 10000 : 2000);
   };
@@ -40,7 +42,10 @@ setInterval(() => {
 }, 2000);
 function send(o) { if (o.item && LOCKS.has(o.item) && (o.t === 'toss' || o.a === 'sell' || o.a === 'list')) return toast('ของนี้ล็อกอยู่ ปลดล็อกในกระเป๋าก่อน', '🔒', false);   // 🔒 locked items can't be thrown away or sold
   if (o.t === 'act' && panel?.kind === 'market') { if (!o.st) o.st = panel.st || 'market'; if (panel.ph || o.st === 'market') o.ph = 1; } else if (o.t === 'act' && panel?.ph) o.ph = 1;
-  if (o.t === 'yfarm' && o.op === 'plant' && o.crop) { farmLast = o.crop; try { localStorage.setItem('lt_fcrop', o.crop); } catch { } } if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); else if (G && o.t === 'act' && !send.warn) { send.warn = 1; setTimeout(() => send.warn = 0, 3000); toast('ยังไม่เชื่อมต่อ ลองอีกครั้ง', '📡', false); } }
+  if (o.t === 'yfarm' && o.op === 'plant' && o.crop) { farmLast = o.crop; try { localStorage.setItem('lt_fcrop', o.crop); } catch { } } if (ws && ws.readyState === 1) { ws.send(JSON.stringify(o)); return true; }
+  if (G && (o.t === 'act' || o.t !== 'p' && Date.now() - pressT < 700) && !send.warn) { send.warn = 1; setTimeout(() => send.warn = 0, 3000); toast('เน็ตหลุดอยู่ คำสั่งนี้ยังไม่ถูกส่ง รอต่อได้แล้วลองอีกครั้ง', '📡', false); }   // 📡 what the player just pressed never disappears without a word; what the game asks by itself does
+  return false; }
+let pressT = 0; for (const k of ['pointerup', 'keydown', 'submit']) addEventListener(k, e => { if (k !== 'keydown' || e.key === 'Enter') pressT = Date.now(); }, true);
 let fixId = 0;                          // the server's last position correction we have applied
 const doAct = (st, a, extra = {}) => send({ t: 'act', st, a, ...extra });
 
@@ -55,7 +60,7 @@ function handle(m) {
       loginBusy(false); wantLogin = false; $('#loginForm').classList.add('hidden');
       $('#createName').textContent = m.quick ? 'เล่นได้เลย ผูกบัญชีทีหลังในตั้งค่า' : 'ID: ' + m.name; $('#inCname').value = ''; introPlay(); break;
     case 'kicked': wantLogin = false; toast(m.msg, '⚠️', false); if (G) setTimeout(() => location.reload(), 2500); break;
-    case 'init': lateGo();
+    case 'init': lateGo(); setTimeout(choSend, 1200, 1);
       try { localStorage.setItem('lt_been', 1); } catch { }   // (played on this device before: the login page shows the ID fields first, index.html)
       if (!G) { OBX.egg = false; OBX.rewardAt = 0; }
       if (m.relog) {
@@ -95,7 +100,7 @@ function handle(m) {
         let s = P.get(p.id);
         if (!s) { s = { x: p.x, y: p.y, rx: p.x, ry: p.y, ox: 0, oy: 0, f: p.f, bubble: '', bt: 0 }; P.set(p.id, s); }
         if (p.fn && p.fn !== s.fn && String(p.fn).startsWith('pool:') && s.name) setTimeout(() => { const q = s.fn && funPos(s); if (!q) return; FX.burst(q.x, q.y - .5, '#d8f2ff', 22); FX.ring(q.x, q.y - .4, '#ffffff', 900, 1.4); FX.play('splash'); }, 60);   // jumping into the pool: a big splash
-        Object.assign(s, { dk: p.dk || 0, gk: p.gk || '', mc: p.mc || 0, vl: p.vl || 0, vg: p.vg || 0, um: p.um || 0, hd: p.hd || '', hh: p.hh || 0, og: p.og || '', umb: p.umb || 0, kl: p.kl || 0, id: p.id, name: p.name, av: p.av, c: p.c, utR: p.utR || 0, lv: p.lv, dz: p.dz || [], pose: p.pose, title: p.title, tr: p.tr, g: p.g, lk: p.lk, npc: p.npc, zb: p.zb || '', hg: p.hg || '', ap: p.ap || 0, nn: p.nn || 0, np: p.np || 0, adm: p.adm, w: p.w, sad: p.sad, of: p.of || '', face: p.face || '', th: p.th, afk: p.afk, wk: p.wk, desc: p.desc, tf: p.tf, fn: p.fn || '', veh: p.veh || '', vc: p.vc || 0, ps: p.ps || 0, fl: p.fl || 0, wg: p.wg || 0, pt: p.pt || '', pn: p.pn || '', plv: p.plv || 0, pl: p.pl || 0, gg: p.gg || 0, bl: p.bl || '', au: p.au || '', wwm: p.wwm || 0, fid: p.fid || '', mayo: p.mayo || 0, fx: p.fx || '' });
+        Object.assign(s, { dk: p.dk || 0, gk: p.gk || '', mc: p.mc || 0, vl: p.vl || 0, vg: p.vg || 0, um: p.um || 0, farmKit: p.farmKit, hd: p.hd || '', hh: p.hh || 0, og: p.og || '', umb: p.umb || 0, kl: p.kl || 0, id: p.id, name: p.name, av: p.av, c: p.c, utR: p.utR || 0, lv: p.lv, dz: p.dz || [], pose: p.pose, title: p.title, tr: p.tr, g: p.g, lk: p.lk, npc: p.npc, zb: p.zb || '', hg: p.hg || '', ap: p.ap || 0, nn: p.nn || 0, np: p.np || 0, adm: p.adm, w: p.w, sad: p.sad, of: p.of || '', face: p.face || '', th: p.th, afk: p.afk, wk: p.wk, desc: p.desc, tf: p.tf, fn: p.fn || '', veh: p.veh || '', vc: p.vc || 0, ps: p.ps || 0, fl: p.fl || 0, wg: p.wg || 0, pt: p.pt || '', pn: p.pn || '', plv: p.plv || 0, pl: p.pl || 0, gg: p.gg || 0, bl: p.bl || '', au: p.au || '', wwm: p.wwm || 0, fid: p.fid || '', mayo: p.mayo || 0, fx: p.fx || '' });
         if (p.id !== myId) { if (p.fc && !s.fc) { s.fcB = findWater(p.x, p.y); s.fcT = performance.now(); } s.fc = p.fc || 0; if (!s.fc) s.fcB = null; }
         if (p.id === myId && !s.init) { s.init = true; s.x = s.rx = p.x; s.y = s.ry = p.y; }
       }
@@ -265,6 +270,7 @@ function handle(m) {
     case 'shabu': window.SHB = m; if (panel?.kind === 'shabu') refreshPanel(true); break;   // 🍲 the pot in the home you are in
     case 'info': infoCache.set(m.id, m); if (panel?.kind === 'player' && panel.pid === m.id) refreshPanel(true); break;
     case 'tchat': tradeChat.push(m); if (tradeChat.length > 30) tradeChat.shift(); paintTradeChat(); if (!m.mine) FX.play('notice'); break;
+    case 'cgot': choGot(m.cid); break;   // 📮 chatbox.js
     case 'chat': {
       if (blkd(m)) break;
       m = eerChat(m);   // 🌙 eerie.js

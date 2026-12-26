@@ -1,6 +1,6 @@
 'use strict';
 // 🧰 what the map plans (townplan.js, villageplan.js, templeplan.js) build with. `rows` gives the ground as it lies under everything that
-// stands on it (posts, trees, buildings), one string a row: the client draws that under solid squares (groundCh in public/maptiles.js).
+// stands on it (posts, trees, buildings), one string a row: the client draws that under solid squares (groundCh in public/groundbake.js).
 // It used to guess from the neighbours, which bit notches out of every edge.
 const SOLID_CH = 'ogBT', inR = (r, x, y) => x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3];
 const each = (x0, y0, x1, y1, f) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) f(x, y); };

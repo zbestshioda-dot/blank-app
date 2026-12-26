@@ -17,6 +17,7 @@ T += X.DIG_MS; assert(!X.digBusy()); assert(X.DIG_MS <= 650, 'a swing never hold
 X.toolGo(1, X.waterCell()); assert(X.digBusy()); T += X.DIG_CFG.can.busy + 1; assert(!X.digBusy()); assert(X.DIG_CFG.can.hit * 1100 < X.DIG_CFG.can.busy, 'you see the water land');
 c.FTOOL.set(1, [1, T]); assert(!X.digBusy(), 'watering a whole bed from its card does not hold you');
 // ✊ toolgrip.js: arms never pull out of the shoulder, both fists lie on the hoe's handle, the hit cell is reached, poses are few (each one is a stored picture)
+c.G.items = require('../server/data').ITEMS; vm.runInContext(cut(src('baginfo.js'), 'const farmLevel =', 'const farmIcon ='), c);
 c.CH_REF = 96; c.heldTool = 'hoe'; vm.runInContext(src('toolgrip.js') + ';this.G2 = { TG, TG_SH, tgMix, tgPose };', c); const G2 = c.G2;
 for (const [t, V] of Object.entries(G2.TG)) for (const v of ['side', 'front', 'back']) for (const k of ['rest', 'act', 'hit']) { const q = V[v][k]; if (!q) continue;
   for (const [h, s] of [['a', 0], ['b', 1]]) { const d = Math.hypot(q[h][0] - G2.TG_SH[v][s][0], q[h][1] - G2.TG_SH[v][s][1]); assert(d < 26, `${t} ${v} ${k}: arm ${h} is ${d.toFixed(0)} px long`); }
@@ -32,7 +33,7 @@ assert.deepStrictEqual(['hoe', 'sd_carrot', 'wcan', '', 'rose'].map(k => N(k, al
 // 🎒 garden tools go back into the bag only after leaving your own place, not when they were taken out elsewhere, nor in a doorway; other things never by themselves
 { const L = vm.runInNewContext(cut(tb, 'const toolIs', 'const toolYard') + cut(tb, 'const toolLeft', 'const toolAt') + ';toolLeft'), run = (id, w) => { const S = { in: 0, out: 0 }; return [...w].map(h => L(S, id, h === 'h') ? 1 : 0).join(''); };
   assert.strictEqual(run('hoe', 'oooo'), '0000', 'taken out in town: it stays'); assert.strictEqual(run('hoe', 'oohhoohoooo'), '00000000010', 'home, a door, then really gone: once'); assert.strictEqual(run('sd_carrot', 'hooo'), '0001'); assert.strictEqual(run('rose', 'hoooo'), '00000'); assert.strictEqual(run('', 'hooo'), '0000'); }
-assert(!/yfarm[^}]*all: 1/.test(g + src('gang.js')), 'sowing, watering and picking are cell by cell (user-set 24 Dec)');
+assert(!/yfarm[^}]*all: 1/.test(g + src('panelhome.js')), 'sowing, watering and picking are cell by cell (user-set 24 Dec)');
 // 🌱🧺 the cell a seed goes into / a plant is picked from: in front, else under the feet
 Object.assign(c, { panel: null, placing: null, picking: null }); c.wd.houses[3][2] = Object.keys(c.wd.houses[3].pos); delete c.wd.houses[3][10]['gsoil#1'];
 vm.runInContext('this.S2 = { soilAt, fillCell, isRipe };', c); const S2 = c.S2; me.view = 'left';

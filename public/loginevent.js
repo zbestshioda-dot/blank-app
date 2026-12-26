@@ -169,7 +169,7 @@ const FN = {
     if (m.op === 'cat') { panel.cat = m.cat; return refreshPanel(true); }
     const gi = panel.kind === 'gidea';
     const text = m.op === 'post' ? root.querySelector('#ideaIn')?.value : m.op === 'cm' ? root.querySelector('#ideaCm' + m.id)?.value : '';
-    send({ t: 'idea', op: m.op, id: m.id, st: m.st, text, sort: panel.sort, ...(m.op === 'post' && fbImg && !gi ? { img: fbImg } : {}), ...(m.op === 'post' && gi ? { k: 'idea', cat: panel.cat || 'other' } : {}) });
+    if (!send({ t: 'idea', op: m.op, id: m.id, st: m.st, text, sort: panel.sort, ...(m.op === 'post' && fbImg && !gi ? { img: fbImg } : {}), ...(m.op === 'post' && gi ? { k: 'idea', cat: panel.cat || 'other' } : {}) })) return;
     if (m.op === 'post') { const e = root.querySelector('#ideaIn'); if (e) e.value = ''; fbImg = ''; refreshPanel(true); }
   },
   fbSnap: () => fbSnap(), fbAlbum: () => fbAlbum(), fbClr() { fbImg = ''; refreshPanel(true); },
@@ -211,7 +211,7 @@ const FN = {
   },
   fishSellAll(m) { popup(`💰 ยืนยันขายปลาทั้งหมดที่ไม่ได้ล็อก <b>${m.cnt} ตัว</b> (~${money(m.val)})?`, [['💰 ขายทั้งหมด', 'warn', () => send({ t: 'act', st: m.st, a: 'sellall', skip: [...LOCKS] })], ['ยกเลิก', '', () => { }]], 10000); },
   grevStar(m) { if (panel?.kind === 'grev') { const el = $('#grevTxt'); if (el) panel.draft = el.value; panel.stars = m.s; refreshPanel(true); } },
-  grevPost(m, root) { const txt = (root.querySelector('#grevTxt')?.value || '').trim(); if (txt.length < 2) return toast('พิมพ์ข้อความรีวิวอย่างน้อย 2 ตัวอักษรนะ', '⭐', false); if (panel) delete panel.draft; send({ t: 'grev', op: 'post', stars: panel?.stars || window.GREV?.mine?.stars || 5, text: txt }); },
+  grevPost(m, root) { const txt = (root.querySelector('#grevTxt')?.value || '').trim(); if (txt.length < 2) return toast('พิมพ์ข้อความรีวิวอย่างน้อย 2 ตัวอักษรนะ', '⭐', false); if (send({ t: 'grev', op: 'post', stars: panel?.stars || window.GREV?.mine?.stars || 5, text: txt }) && panel) delete panel.draft; },
   phMap() { closePanel(); mapZoom = 1; openMap(); },
   phClose() { phQ = ''; closePanel(); },
   bugReply(m) { const t = prompt('ข้อความที่จะส่งถึงกล่องจดหมายผู้เล่น (เว้นว่าง = ข้อความมาตรฐาน "แก้ไขเรียบร้อยแล้ว")', ''); if (t === null) return; send({ t: 'god', op: 'bugreply', bt: m.bt, login: m.login, text: t.trim() }); },
@@ -280,7 +280,7 @@ const FN = {
   reel() { strike(); },
   bugPic: () => fbAlbum(d => { bugImg = d; setBugPrev(); }),
   bugClr() { bugImg = ''; setBugPrev(); },
-  bug(m, root) { const v = root.querySelector('#bugIn').value.trim(); if (v.length < 5) return toast('เขียนรายละเอียดอีกนิด', '🐞', false); send({ t: 'bug', text: v, ...(bugImg ? { img: bugImg } : {}), ua: navigator.userAgent.slice(0, 160) + ` ${innerWidth}x${innerHeight}`, st: JSON.stringify({ old: +(window._pgB !== G.build) /* 1 = this page is from before the last update */, cast: me.cast?.state || 0, FG: !!FG, joy: !!joy, hat: holdAfterTp, pose: me.pose || 0, down: me.down?.kind || 0, panel: panel?.kind || 0, dlg: !!dlgQ, run: !!RUN, rb: !!RB, mis: me.mis?.title || 0, cook: !!me.cook }).slice(0, 300) }); root.querySelector('#bugIn').value = ''; bugImg = ''; setBugPrev(); },
+  bug(m, root) { const v = root.querySelector('#bugIn').value.trim(); if (v.length < 5) return toast('เขียนรายละเอียดอีกนิด', '🐞', false); if (!send({ t: 'bug', text: v, ...(bugImg ? { img: bugImg } : {}), ua: navigator.userAgent.slice(0, 160) + ` ${innerWidth}x${innerHeight}`, st: JSON.stringify({ old: +(window._pgB !== G.build) /* 1 = this page is from before the last update */, cast: me.cast?.state || 0, FG: !!FG, joy: !!joy, hat: holdAfterTp, pose: me.pose || 0, down: me.down?.kind || 0, panel: panel?.kind || 0, dlg: !!dlgQ, run: !!RUN, rb: !!RB, mis: me.mis?.title || 0, cook: !!me.cook }).slice(0, 300) })) return; root.querySelector('#bugIn').value = ''; bugImg = ''; setBugPrev(); },
   reset(m, root) {
     const pin = root.querySelector('#resetPin').value, ok = root.querySelector('#resetOk').value.trim();
     if (ok !== 'รีเซ็ต') return toast('พิมพ์คำว่า "รีเซ็ต" ในช่องยืนยันก่อน', '⚠️', false);

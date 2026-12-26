@@ -1,7 +1,7 @@
 'use strict';
 /* 📅 the calendar of the town (23 Dec, user-set: pretty and fun to use): a wall calendar with the month's picture (you stand in it), festivals in colour, Sundays with a cup because the week closes that night.
    Tap a day = what happens on it, hour by hour; today also says what is on now and how long until the next. Below: what the town is racing for this week and who leads.
-   (part of game.js: the server puts this file back at its `//#part calendar.js` line, inside game.js's wrapper) Look = public/css/phone_windows.css · festivals = server/calendar.js */
+   (part of game.js: the server puts this file back at its `//#part calendar.js` line, inside game.js's wrapper) Look = public/css/calendar.css · festivals = server/calendar.js */
 let CAL = null;
 const CAL_M = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'], CAL_D = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'], CAL_DF = ['วันอาทิตย์', 'วันจันทร์', 'วันอังคาร', 'วันพุธ', 'วันพฤหัสบดี', 'วันศุกร์', 'วันเสาร์'];
 const CAL_BG = [3, 10, 1, 2, 0, 7, 4, 1, 7, 4, 5, 3];   // the month's picture: a backdrop of scenes.js

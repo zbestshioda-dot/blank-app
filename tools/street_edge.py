@@ -1,7 +1,7 @@
 """Street props in the new buildings' style (21 Dec) get the buildings' and trees' edge: the picture's own dark outline is
 peeled off and a 2 px dark-brown line (42,29,20) at 48 px a tile goes round it. Pictures: tools/sheets/street_bld/<sprite>.png
 (cut by tools/add_props_hud.py S1 S2 with PROP_DUMP). Writes the atlas slots (+ snow, + both half atlases) and benches.webp.
-    python3 tools/street_edge.py   (then bump AV in public/game.js and benches.webp ?v= in public/maptiles.js)
+    python3 tools/street_edge.py   (then bump AV in public/game.js and benches.webp ?v= in public/atlaspics.js)
 """
 import json, os, subprocess, sys
 import numpy as np

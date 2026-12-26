@@ -11,6 +11,7 @@ module.exports = town => {
   } = town;
   return {
     chat: (a, m) => {                          // local chat: only people near you see it (bubble over your head)
+      if (m.cid) { const c = String(m.cid).slice(0, 24), L = a.chIds || (a.chIds = []); send(a, { t: 'cgot', cid: c }); if (L.includes(c)) return; L.push(c); if (L.length > 20) L.shift(); }   // 📮 said once, however often it is sent
       const raw = cleanText(m.text, 120), text = clean(m.text, 120); if (!text) return;
       if (isAdmin(a) && /^\/restoregang\b/.test(raw)) return adminGangRestore(a, raw);
       if (isAdmin(a) && /^\/(backup|restore)\b/.test(raw)) return adminBackupCmd(a, raw);

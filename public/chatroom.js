@@ -1,6 +1,6 @@
 'use strict';
 /* 💬 the chat in the phone (23 Dec, user ask "แชทด้วย"): the inbox with the last line of every room and who wrote it, and a real chat room: the talkers' own faces, yours on the right, ready words to tap.
-   The small chat box on the map (chatbox.js) shows the same lines. Lines live in chatLog; they carry a name only, so a face shows while that player is in town. Look = public/css/phone_windows.css
+   The small chat box on the map (chatbox.js) shows the same lines. Lines live in chatLog; they carry a name only, so a face shows while that player is in town. Look = public/css/chatroom.css
    (part of game.js: the server puts this file back at its `//#part chatroom.js` line, inside game.js's wrapper) */
 const CR_ROOM = { world: ['แชทโลก', 'ทุกคนในเมืองอ่านได้', 'พิมพ์ถึงทุกคน'], near: ['คนใกล้ๆ', 'ลอยเป็นคำพูดบนหัว เห็นเฉพาะคนรอบตัว', 'พิมพ์ถึงคนรอบตัว'], gang: ['แก๊ง', 'อ่านได้เฉพาะคนในแก๊ง', 'พิมพ์ถึงคนในแก๊ง'], sys: ['ข่าวเมือง', 'เรื่องที่เกิดขึ้นในเมือง', ''] };
 const CR_SAY = { world: ['สวัสดีครับ', 'สวัสดีค่ะ', 'ใครว่างบ้าง', 'ไปตกปลากันไหม', 'ขอบคุณนะ'], near: ['สวัสดี', 'ชุดสวยจัง', 'ไปด้วยกันไหม', 'ขอเบอร์ได้ไหม', 'บ๊ายบาย'], gang: ['ใครอยู่บ้าง', 'ไปทำภารกิจแก๊งกัน', 'รอแป๊บนะ', 'สู้ๆ'] };
@@ -10,8 +10,9 @@ const crName = m => `${m.vl ? `<span class="vipC v${Math.min(5, m.vl)}${m.vg ? '
 // a room's lines: one face for a run of lines by the same person
 function crHtml(r) {
   let who = null; const L = chatLog.filter(m => crIn(m, r)).slice(-50);
+  const wait = CHOUT.filter(q => q.o.ch === r).map(q => `<div class="crL me wt"><div><p data-raw>⏳ ${esc(q.o.text)}</p></div></div>`).join('');   // 📮 not with the server yet
   return L.map(m => { if (m.sys) return `<div class="crS">${esc(m.text)}</div>`; const mine = crMe(m), k = mine ? 'me' : m.name, first = k !== who, big = /^[\p{Extended_Pictographic}️‍\s]{1,12}$/u.test(m.text); who = k;
-    return `<div class="crL${mine ? ' me' : ''}${first ? ' f' : ''}">${mine ? '' : first ? `<button class="crF" data-m="${svJ({ fn: 'crWho', n: m.name })}" aria-label="${esc(m.name)}">${pplFace(pplIn(m.name), m.name)}</button>` : '<i></i>'}<div>${first && !mine ? `<small>${crName(m)}</small>` : ''}<p class="${big ? 'big' : ''}" data-raw>${esc(m.text)}</p></div></div>`; }).join('')
+    return `<div class="crL${mine ? ' me' : ''}${first ? ' f' : ''}">${mine ? '' : first ? `<button class="crF" data-m="${svJ({ fn: 'crWho', n: m.name })}" aria-label="${esc(m.name)}">${pplFace(pplIn(m.name), m.name)}</button>` : '<i></i>'}<div>${first && !mine ? `<small>${crName(m)}</small>` : ''}<p class="${big ? 'big' : ''}" data-raw>${esc(m.text)}</p></div></div>`; }).join('') + wait
     || `<div class="crNo">${r === 'sys' ? 'ยังไม่มีข่าววันนี้' : '<b>ยังไม่มีใครพูดอะไร</b>ทักคนแรกเลยไหม'}</div>`;
 }
 const chatHtml = () => crHtml(chatTab);

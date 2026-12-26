@@ -1,6 +1,6 @@
 'use strict';
 /* 🏆 the ranks window (24 Dec, user ask): the top three stand on marble pedestals as they look in town, everyone else in rows below.
-   (part of game.js: the server puts this file back at its `//#part rankview.js` line, inside game.js's wrapper) Look = public/css/sixteen_windows.css */
+   (part of game.js: the server puts this file back at its `//#part rankview.js` line, inside game.js's wrapper) Look = public/css/rankview.css */
 function rankPanel(p) {
   const rt = p.rt || 'rich', T = (k, t) => [k, '', t, { fn: 'qtab', set: { rt: k } }];
   return `<h2>อันดับ</h2><div class="fk rk">${fkTabBar([T('rich', 'เศรษฐี'), T('fish', 'นักตกปลา'), T('job', 'แต่ละอาชีพ')], rt)}${rt === 'job' ? rkJobs() : rkTop(rt)}

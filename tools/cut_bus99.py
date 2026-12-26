@@ -1,5 +1,5 @@
-"""🚌 the ghost bus of line 99 (tools/sheets/bus99/, prompts in docs/design/bus99_prompts.md) for busRide in public/daily.js and the ticket window in public/homesview.js:
-    python3 tools/cut_bus99.py     (then bump PAX_V in public/daily.js)
+"""🚌 the ghost bus of line 99 (tools/sheets/bus99/, prompts in docs/design/bus99_prompts.md) for busRide in public/bus99.js and the ticket window in public/homesview.js:
+    python3 tools/cut_bus99.py     (then bump PAX_V in public/bus99.js)
   bus99_door / _inside / _gone.jpg   the three scenes -> assets/ms/
   bus99_people1 / _people2.jpg       3 x 2 people each, in seat order -> assets/ms/pax99_<0-11>.webp: all on one canvas (CW x CH), cut at the hips by its lower edge
 """

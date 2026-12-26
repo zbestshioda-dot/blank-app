@@ -25,8 +25,8 @@ function toolBtnPlace(el) {
 function toolBtnTick() {
   const el = $('#toolBtn'); if (!el || !G || !me) return;
   el.classList.toggle('hidden', !toolBtnOn()); if (el.classList.contains('hidden')) return;
-  const crop = heldTool.startsWith('sd_') ? heldTool.slice(3) : '', t = TOOLS.find(q => q[0] === (crop ? 'seed' : heldTool)), k = toolPuts() ? 'put' : t ? t[0] : 'hand', sig = k + heldTool + (crop && seedOf(crop));
-  if (el.dataset.sig !== sig) { el.dataset.sig = sig; el.dataset.k = k === 'put' && t && !crop ? t[0] : k; const ic = el.querySelector('span'); ic.innerHTML = crop || k === 'put' ? itemIco(crop || heldTool, 36, 28) : t ? G.items[k].icon : '✋'; bindSpr(ic); el.querySelector('small').textContent = (k === 'put' ? document.documentElement.lang === 'en' ? 'Put away' : 'เก็บ' : tr(t ? t[1] : 'มือเปล่า')) + (crop && k !== 'put' ? ' ' + seedOf(crop) : ''); }
+  const crop = heldTool.startsWith('sd_') ? heldTool.slice(3) : '', t = TOOLS.find(q => q[0] === (crop ? 'seed' : heldTool)), k = toolPuts() ? 'put' : t ? t[0] : 'hand', upgrade = me?.farmKit?.[heldTool] && farmUpgradeArt(heldTool), sig = k + (upgrade || '') + heldTool + (crop && seedOf(crop));
+  if (el.dataset.sig !== sig) { el.dataset.sig = sig; el.dataset.k = upgrade ? 'upgraded' : k === 'put' && t && !crop ? t[0] : k; const ic = el.querySelector('span'); ic.innerHTML = upgrade || crop || k === 'put' ? itemIco(heldTool, 36, 28) : t ? G.items[k].icon : '✋'; bindSpr(ic); el.querySelector('small').textContent = (k === 'put' ? document.documentElement.lang === 'en' ? 'Put away' : 'เก็บ' : tr(upgrade ? farmLevel(heldTool).name : t ? t[1] : 'มือเปล่า')) + (crop && k !== 'put' ? ' ' + seedOf(crop) : ''); }
   toolBtnPlace(el);
 }
 $('#toolBtn').onclick = () => { FX.play('click'); if (toolPuts()) { toolHold(''); return toast('เก็บเข้ากระเป๋าแล้ว', '🎒'); } const k = toolNext(heldTool, toolOwn); k === 'seed' ? seedHold(seedMine()[0]) : toolHold(k); };

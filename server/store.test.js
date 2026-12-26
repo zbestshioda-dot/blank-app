@@ -11,6 +11,10 @@ const T = async (name, fn) => { try { await fn(); console.log('ok  ', name); } c
     await S.save(all, all, true); assert.deepEqual(await S.loadAll(), all);
     all[0].money = 9; await S.save([all[0]], all); assert.equal((await S.loadAll())[0].money, 9);
   });
+  await T('a record that cannot be written keeps its last copy, the others are saved', async () => {
+    const x = { login: 'a', name: 'A', money: 9 }, y = { login: 'b', name: 'B', money: 7 }; await S.save([x, y], [x, y], true); x.me = x; x.money = 4; y.money = 8; const ce = console.error; let said = 0; console.error = () => said++;
+    await S.save([x, y], [x, y], true); console.error = ce; const r = await S.loadAll(); assert.equal(r.find(p => p.login === 'a').money, 9); assert.equal(r.find(p => p.login === 'b').money, 8); assert.ok(said);
+  });
   await T('a broken file throws (the server must not open an empty town and save it over everyone)', async () => {
     fs.writeFileSync(FILE, '[{"login":"a"'); await assert.rejects(S.loadAll());
   });
