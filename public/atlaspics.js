@@ -67,7 +67,32 @@ let petAsked = false; const petGet = () => {
 const HALF_ATLAS = TOUCH_UI || IOS || LITE;
 getJson(`assets/atlas.json?v=${AV}f`).then(j => {
   if (HALF_ATLAS) { j.tile /= 2; for (const k in j.sprites) j.sprites[k] = j.sprites[k].map(v => v / 2); }
-  HDN = new Set(j.hd); atlas = j; const url = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + (HALF_ATLAS ? '_half' : '') + '.webp?v=' + AV, plain = () => bootImg(url).then(im => { atlasImg = im; });
+  HDN = new Set(j.hd); atlas = j;
+  const base = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas');
+  const url = base + (HALF_ATLAS ? '_half' : '') + '.webp?v=' + AV;
+  const plain = () => {
+    if (!HALF_ATLAS) return bootImg(url).then(im => { atlasImg = im; });
+    // An image request can stall without firing onerror. Keep the original
+    // running and use the small sheet until the sharper image arrives.
+    const im = new Image();
+    let started = false;
+    const rescue = () => {
+      if (started || atlasImg) return;
+      started = true;
+      bootImg(base + '_lite.webp?v=' + AV, 15000).then(small => {
+        if (atlasImg) return;
+        const c = document.createElement('canvas');
+        c.width = j.size[0] / 2; c.height = j.size[1] / 2;
+        c.getContext('2d').drawImage(small, 0, 0, c.width, c.height);
+        atlasImg = c;
+      });
+    };
+    const timer = setTimeout(rescue, 6500);
+    im.onload = () => { clearTimeout(timer); atlasImg = im; };
+    im.onerror = () => { clearTimeout(timer); rescue(); };
+    im.fetchPriority = 'high';
+    im.src = url;
+  };
   late(() => { if (HALF_ATLAS) plain(); else unpack(url).then(b => { atlasImg = b; }).catch(plain); });   // PC: decoded once and kept (a plain image of this size was re-decoded on first use / after the browser dropped it: 100+ ms freezes)
 });
 // 📱 phones: buildings, trees, props and cars are drawn from their own full-size file (assets/bld/), loaded when near and dropped when far,
