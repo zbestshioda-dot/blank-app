@@ -13,9 +13,8 @@ const ctx = { me, G:{items}, LOCKS:new Set(['rare']), wd:{mk:{bass:{farm:20}}}, 
 vm.runInNewContext([
   hud.slice(hud.indexOf('function nbActive'), hud.indexOf('function nextThaiMidnight')),
   hud.slice(hud.indexOf('function nbSalePending'), hud.indexOf('// 🥚 the newcomer')),
-  "function shop(p={}) {const st='club'; switch('fishclub'){",
-  gang.slice(gang.indexOf("case 'fishclub':"), gang.indexOf("case 'staff':", gang.indexOf("case 'fishclub':"))),
-  '}}'
+  gang.slice(gang.indexOf('function panFishclub('), gang.indexOf('\nfunction ', gang.indexOf('function panFishclub(') + 9)),
+  "function shop(p={}) { return panFishclub(p, 'club'); }"
 ].join('\n'),ctx);
 // 🙈 starter path taken off (19 Dec, nbDay1() is false): the first-sale offer no longer shows
 assert.doesNotMatch(ctx.shop(), /nbSaleOffer/);

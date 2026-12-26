@@ -1,0 +1,34 @@
+'use strict';
+// 💼 windows at work: ranch, warehouse, rider, shaman (part of game.js: the server puts it back in place, see server/static.js;
+// renderPanel in renderpanel.js calls these by the window's kind)
+function panRanch() {   // 🐄 the ranch office board: what the job is and what the barns give
+  const R = G.ranch, rows = R.barns.map(b => { const W = R.work[b.k], it = G.items[W.item]; return `<div class="item"><div><b>${b.icon} ${b.label}</b><small>${W.feed} → รอ ${W.sec} วิ → ${W.got} ${it.icon}${it.name} x${W.n}+${W.extra ? ` + ${G.items[W.extra[0]].icon}${G.items[W.extra[0]].name} x${W.extra[1]}` : ''}</small></div></div>`; }).join('');
+  return `<h2>🐄 ฟาร์มปศุสัตว์</h2><div class="sub">อาชีพคนเลี้ยงสัตว์ ใช้พลังงาน 5 ต่อการให้อาหาร 1 ครั้ง · เลเวลยิ่งสูงยิ่งเก็บได้มากขึ้น · ของขายที่ตลาดกลาง (วางขายให้ผู้เล่นได้ราคาดีกว่า) เชฟเอาไปทำ 🍳ไข่เจียว 🍛กะเพราหมูไข่ดาว 🍚ข้าวผัดหมู 🥩สเต็กเนื้อ 🥗น้ำตกเนื้อ 🍮พุดดิ้งนม</div>
+        ${me.career === 'rancher' ? '<div class="jobbox ok">✅ คุณเป็นคนเลี้ยงสัตว์แล้ว ไปที่หน้าโรงเรือนแล้วกดปุ่มเพื่อให้อาหาร</div>' : '<div class="jobbox">✍️ อยากทำงานนี้? คุยกับ <b>ลุงทุ่ง</b> ข้างป้ายนี้เพื่อสมัคร</div>'}<div class="list">${rows}</div>${B(brReady() ? '🐣 รับลูกสัตว์ ไข่ฟักแล้ว!' : '🥚 ผสมพันธุ์สัตว์เลี้ยง', { fn: 'brOpen' }, brReady() ? 'primary' : '')}`;
+}
+function panWarehouse(k, st) {
+  const c = me.auc, head = `<h2>🔨 โรงประมูล</h2><div class="sub">${hoursTxt('warehouse')} · ล็อตละ 20 วินาที ยื่นซองประมูลได้ครั้งเดียว (แก้ราคาได้ก่อนหมดเวลา) แข่งกับคู่แข่ง 3 คน · ใครเสนอสูงสุดชนะและจ่ายตามที่เสนอ · ได้ของมาแล้วโรงประมูลรับซื้อคืนในราคาจริงทันที: <b>ต่ำกว่าราคาจริง = กำไร</b> สูงกว่า = ขาดทุน</div>`;
+  if (!job('merchant')) return `${head}<div class="jobbox">เฉพาะ<b>พ่อค้า</b> · สมัครได้ที่นี่</div>`;
+  const vend = jgBox('vend', 'ขนเครื่องดื่มขึ้นรถไปเติมตู้กดน้ำทั่วเมือง ใส่ให้ตรงช่อง เติมเต็มตู้ได้โบนัส');
+  const lot = c ? `<div class="aucLot"><div class="aucIco">${c.icon}</div><div><b>${esc(c.name)}</b><div class="aucItems">${Object.entries(c.items).map(([id, q]) => `<span>${G.items[id].icon} ${esc(G.items[id].name)} ×${q}</span>`).join('')}</div><small>สภาพ: <b>${c.cond}</b> · 🧐 ผู้ประเมินว่าราวๆ <b>${money(c.lo)} – ${money(c.hi)}</b></small></div></div>` : '';
+  const secretB = me.aucS ? '' : B('🎯 ล็อตลับวันนี้ · ของเยอะ ผู้ประเมินแม่น ±5% (วันละครั้ง)', { t: 'act', st, a: 'auction', secret: 1 }, 'warn');
+  if (!c || c.stage === 'done' && !c.result) return `${head}<div class="jobbox">ยังไม่มีล็อตบนเวที · ถ้ามีพ่อค้าคนอื่นเปิดล็อตอยู่ กดเปิดล็อตจะได้แข่งล็อตเดียวกัน 👥</div>${B('🔨 เปิดล็อตถัดไป (⚡4)', { t: 'act', st, a: 'auction' }, 'primary big')}${secretB}${vend}`;
+  if (c.stage === 'bid') {
+    const bots = c.bots.map(b => `<div class="aucBot">${b.sent ? '✉️' : '🤔'} <b>${esc(b.name)}</b> <small>${esc(b.style)} · ${b.sent ? 'ยื่นซองแล้ว' : 'กำลังคิด...'}</small></div>`).join('');
+    const top = Math.round((c.lo + c.hi) / 20) * 10, qv = [['🛡️ ไม่ขาดทุน', c.safe, 'good'], ['⚖️ ลุ้น', Math.round((c.safe + top) / 20) * 10, ''], ['🔥 เสี่ยงมาก', top, 'warn']];
+    return `${head}${lot}<div class="aucTimer">⏱ เหลือเวลา <b class="auccd" data-t="${c.until}"></b></div><div class="aucBots">${bots}<div class="aucBot me">${c.my ? '✉️' : '✍️'} <b>คุณ</b> <small>${c.my ? `ยื่นแล้ว ${money(c.my)} (แก้ได้)` : 'ยังไม่ได้ยื่น'}</small></div></div>
+          <div class="rowf" style="margin-top:8px"><input id="aucAmt" type="number" min="10" step="10" inputmode="numeric" placeholder="ราคาที่จะเสนอ (LC)" value="${c.my || ''}">${B(c.my ? '✉️ แก้ซอง' : '✉️ ยื่นซอง', { fn: 'aucBid', st }, 'primary')}</div>
+          <div class="grid3" style="margin-top:6px">${qv.map(([l, v, k]) => B(`${c.my === v ? '✓ ' : ''}${l}<br><small>${money(v)}</small>`, { t: 'act', st, a: 'bid', amt: v }, k, v > me.money)).join('')}</div>
+          <div class="sub"><b>เสนอไม่เกิน ${money(c.safe)} = ไม่มีทางขาดทุน</b> เกินกว่านี้ยิ่งชนะง่าย แต่เริ่มเสี่ยงจ่ายแพงกว่าของจริง</div>
+          <div class="sub">เงินสดที่มี ${money(me.money)} · กำไรวันนี้ ${money(me.aucP || 0)} / ${money(me.aucCap || 30000)}</div>${vend}`;
+  }
+  const rows = c.result.map(([n, b, mine], i) => `<div class="aucRes ${i === 0 ? 'win' : ''} ${mine ? 'me' : ''}">${i === 0 ? '🏆' : `${i + 1}.`} <b>${esc(mine ? 'คุณ' : n)}</b><span>${money(b)}</span>${b <= c.real ? '<i class="up">ต่ำกว่าจริง</i>' : '<i class="dn">เกินราคาจริง</i>'}</div>`).join('');
+  const iWon = c.result[0]?.[2], verdict = c.pend ? (c.paid > c.real ? `<div class="aucVerdict bad">😬 ชนะ แต่จ่ายเกินราคาจริง <b>${money(c.paid)}</b> · ขายคืนจะขาดทุน ${money(c.paid - c.real)} · ลองรับของไปตั้งราคาขายเองที่แผงลอย</div>` : `<div class="aucVerdict good">🎉 คุณชนะ! จ่ายไป <b>${money(c.paid)}</b> · ขายคืนได้กำไร ${money(c.real - c.paid)}</div>`) + `<div class="grid2">${B(`💰 ขายคืนโรงประมูล<br><small>${money(c.real)} · ได้เงินทันที</small>`, { t: 'act', st, a: 'claim', how: 'cash' }, 'good')}${B('📦 รับของไปขายเอง<br><small>วางขายให้ผู้เล่นที่แผงลอย/ตลาด</small>', { t: 'act', st, a: 'claim', how: 'items' }, 'primary')}</div>` : c.took ? '<div class="aucVerdict good">📦 รับของเข้ากระเป๋าแล้ว · ไปวางขายที่แผงลอยหน้าน้ำพุได้เลย</div>' : iWon ? (c.net >= 0 ? `<div class="aucVerdict good">🎉 คุณชนะ! กำไร <b>${money(c.net)}</b></div>` : `<div class="aucVerdict bad">😵 ชนะแต่จ่ายแพงไป ขาดทุน <b>${money(-c.net)}</b></div>`) : `<div class="aucVerdict">${esc(c.win)} ได้ไป${c.my ? ' · คุณไม่ได้เสียเงิน' : ''}</div>`;
+  return `${head}${lot}<div class="aucReal">💎 มูลค่าจริง <b>${money(c.real)}</b></div><div class="aucResList">${rows}</div>${verdict}${B(c.pend ? '🔨 ล็อตถัดไป (ขายคืนให้อัตโนมัติ · ⚡4)' : '🔨 ล็อตถัดไป (⚡4)', { t: 'act', st, a: 'auction' }, 'primary big')}${secretB}<div class="sub">💰 กำไรวันนี้ ${money(me.aucP || 0)} / ${money(me.aucCap || 30000)}</div>${vend}`;
+}
+function panRider() {
+  return `<h2>🛵 ศูนย์ไรเดอร์ส่งอาหาร</h2><div class="sub">${hoursTxt('rider')} · เข้าทำงานแล้วได้มอเตอร์ไซค์ขับฟรี · รับออเดอร์ผ่านแอพในมือถือ 📱</div>${staffHint('rider')}${job('rider') ? `<div class="jobbox">🧡 <b>แย่งลูกค้า!</b> ไรเดอร์ส้มคู่แข่งจะโผล่มาแย่งลูกค้าเป็นพักๆ (จุดสีส้มบนมินิแมพ) วิ่งไปชนแล้วสู้กันแบบผลัดกันเลือกท่า ชนะได้ค่าส่ง+ทิป · ${me.rival ? `ตอนนี้ ${esc(me.rival.name)} อยู่ในเมือง!` : B('🔎 ออกตามหาไรเดอร์ส้ม', { t: 'rbseek' }, 'primary')}</div>` + riderJobs() : ''}`;
+}
+function panShamanjoin() {
+  return `<h2>🧿 หมอผีสายดำ</h2><img src="${tcSrc('shaman', 'h')}" alt="" draggable="false" style="display:block;height:min(190px,28dvh);margin:0 auto -4px"><div class="sub">"ฮึ... ความดีเจ้าติดลบถึงก้นบึ้งแล้ว ข้าเห็นแววเจ้า มาเป็นศิษย์ข้าไหม?"</div><div class="jobbox"><b>อาชีพลับ: หมอผี</b><div class="sub">${G.careers.shaman.desc}</div>${B('🧿 ยอมเป็นศิษย์', { t: 'shamanjoin' }, 'primary big', me.jobWait > 0)}</div>${me.career !== 'none' ? `<div class="sub">สมัคร = ลาออกจากงาน${G.careers[me.career]?.name || ''}</div>` : ''}`;
+}
