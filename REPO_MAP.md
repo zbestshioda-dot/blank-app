@@ -59,7 +59,7 @@
 ### แกนเกม
 | ระบบ | ทำอะไร | เซิร์ฟเวอร์ | หน้าเกม |
 |---|---|---|---|
-| ตัวหลัก | รับคำสั่ง ข้อมูลเกม บันทึก ส่งไฟล์ | `index.js` `data.js` `store.js` `savewatch.js` `static.js` `join_parts.js` `data_items.js` `data_time.js` `data_hours.js` `data_titles.js` | `game.js` `network.js` `mainloop.js` `sw.js` |
+| ตัวหลัก | รับคำสั่ง ข้อมูลเกม บันทึก ส่งไฟล์ | `index.js` `data.js` `store.js` `savewatch.js` `netlimit.js` `static.js` `join_parts.js` `data_items.js` `data_time.js` `data_hours.js` `data_titles.js` | `game.js` `network.js` `mainloop.js` `sw.js` |
 | คำสั่งจากหน้าเกม | 207 คำสั่งแยกตามเรื่อง: เดิน/รถ หน้าตา สังคม บ้าน เงิน งาน เนื้อเรื่อง กิจกรรม ผู้เล่นใหม่ แอดมิน | `cmd.js` `cmd_move.js` `cmd_looks.js` `cmd_social.js` `cmd_home.js` `cmd_money.js` `cmd_jobs.js` `cmd_story.js` `cmd_events.js` `cmd_start.js` `cmd_admin.js` | – |
 | กดตึกหรือจุดในเมือง | 157 ปุ่มแยกตามเรื่อง: ตลาด ร้านค้า อาหาร/ครัว โรงพยาบาล ตกปลา ที่เที่ยว วัด/แต่งงาน บ้าน งาน/เรียน | `act.js` `act_market.js` `act_shop.js` `act_food.js` `act_health.js` `act_fish.js` `act_fun.js` `act_temple.js` `act_home.js` `act_work.js` | – |
 | เดินและตำแหน่ง | ก้าวเดิน แตะเพื่อเดิน ใครเห็นใคร | `steps.js` `posnet.js` `town_rooms.js` `town_ride.js` | `input.js` `tapwalk.js` `interaction.js` |

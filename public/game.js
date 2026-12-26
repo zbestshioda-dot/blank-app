@@ -202,7 +202,7 @@ function glowGet(key, w, h, pad, paint) {
 //#part bigsign.js
 //#part placesign.js
 // ---- loading screen: shown from the moment you press "enter the city" until the town and the characters are ready to draw
-const LD = { on: false, t0: 0, step: '', stepT: 0, shown: 0, tip: 0, msg: '', drew: 0, all: 0, due: 0 };   // drew = frames of the town drawn, all = since when everything has arrived, due = when this tick should have come
+const LD = { on: false, t0: 0, step: '', stepT: 0, note: '', shown: 0, tip: 0, msg: '', drew: 0, all: 0, due: 0 };   // drew = frames of the town drawn, all = since when everything has arrived, due = when this tick should have come
 const LD_TIPS = ['มือใหม่มีเบ็ดในตัวแล้ว ตกปลาไปขายน้าเล็ก หาเงินง่ายที่สุด', 'ไหว้พระที่วัดก่อนทำงาน รายได้ทุกอย่าง +5% นาน 20 นาที', 'พลังหมดแวะสวนสนุก เครื่องเล่นฟรี นั่งแล้วพลังงานคืน', 'ระหว่างรอ ลองแตะชาวเมืองดูสิ', 'ที่ครัวใหญ่มีเกมหั่นผักผลไม้ ใครก็เล่นหาเงินได้',
   'ทุกคนได้บ้านฟรี ไปที่หมู่บ้านจัดสรร แล้วชวนเพื่อนมาเที่ยวบ้าน', 'ฝนตกเมื่อไหร่ พืชโตเร็วขึ้นเท่าตัว', 'ไม่ชอบงานที่ทำ เปลี่ยนอาชีพได้ ลองจนเจองานที่ใช่', 'เครื่องร้อน? เปิดโหมดประหยัดแบตในหน้าตั้งค่า', 'กดค้างปุ่มใช้งาน = วิ่ง'];   // (shown 3 apart: keep the count off multiples of 3)
 function ldTip(t) {   // Thai lines break at the spaces only (each phrase its own span); English goes in whole, that is how lang.js finds it
@@ -223,10 +223,10 @@ function loadTick() {   // (the people walking along the bar and the headline: l
   const steps = [['กำลังเรียกรถเมล์สาย 99...', ws && ws.readyState === 1, 1], ['น้องแมวกำลังหาทางกลับบ้าน...', !!G, 2], ['กำลังเปิดไฟทั้งเมือง...', !!atlasImg, 4], ['ชาวเมืองกำลังแต่งตัว...', !!chImg, 2], ['กำลังจัดของเข้าร้าน...', !!PXI.map, 1], ['กำลังปูถนนกลับบ้าน...', ready, 3]];
   const tot = steps.reduce((a, s) => a + s[2], 0), done = steps.reduce((a, s) => a + (s[1] ? s[2] : 0), 0), cur = steps.find(s => !s[1]), creep = cur ? Math.min(.9 * cur[2] / tot, el * .03) : 0;   // creep forward while waiting so it never looks stuck
   LD.shown = cur ? Math.max(LD.shown, LD.shown + (Math.min(.99, done / tot + creep) - LD.shown) * .45) : 1;   // the number counts up instead of jumping
-  const msg = cur ? cur[0] : 'ถึงบ้านแล้ว!', q = Math.floor(LD.shown * 100); $('#loadScr').style.setProperty('--p', LD.shown.toFixed(3)); $('#ldPct').textContent = q + '%'; $('#ldBar').setAttribute('aria-valuenow', q);
+  const msg = cur ? LD.note || cur[0] : 'ถึงบ้านแล้ว!', q = Math.floor(LD.shown * 100); $('#loadScr').style.setProperty('--p', LD.shown.toFixed(3)); $('#ldPct').textContent = q + '%'; $('#ldBar').setAttribute('aria-valuenow', q);
   // 📡 the same step for 20 s: slow or broken line. It keeps trying by itself (getJson, bootImg); the button is for those who don't want to wait
   const had = steps.map(s => s[1] ? 1 : 0).join(''); if (had !== LD.step || document.hidden || !cur) { LD.step = had; LD.stepT = now; }
-  $('#ldRetry').hidden = now - LD.stepT < 20000;
+  const rb = $('#ldRetry'), rt = LD.note ? 'แตะเพื่อลองใหม่' : 'เน็ตสะดุด แตะเพื่อลองใหม่'; rb.hidden = !LD.note && now - LD.stepT < 20000; if (rb.textContent !== rt) rb.textContent = rt;
   if (msg !== LD.msg) $('#ldMsg').textContent = LD.msg = msg;
   if (el > 4 && Math.floor(el / 4) !== LD.tip) { LD.tip = Math.floor(el / 4); ldTip(LD_TIPS[(LD.tip * 3) % LD_TIPS.length]); }
   if (!cur) return setTimeout(() => loadScr(false), 450);   // long enough to see everybody cheer

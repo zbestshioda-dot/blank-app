@@ -53,6 +53,7 @@ The town is **Lifetown**, Thai name **ชีวิตนี้ปั้นได
 - Tests: `npm test` runs every `server/*.test.js` + `tools/*.test.js` except the slow payment test (user-set 11 Dec: it hung deploys). `npm run test:pay` runs `server/pay.test.js` by hand (boots the real server against a fake Slip2Go; gives up after 4 min).
   Run it before pushing anything that touches money, saves or a moved part.
 - **A fault stays small (26 Dec):** in `tick()` every part runs in `part(name, fn)`, every player in `each(name, a => …)`: new tick code goes in one of them (`server/onebad.test.js`). Saving has its own clock (`saveTick`); its alarm = `savewatch.js` + `/healthz/save` (`/healthz` stays ok on purpose: fly would shut players out). Files the loading screen waits for go through `getJson` / `bootImg` (top of game.js: they ask again).
+- Limits per internet address (shared by homes, schools, phone networks) = `server/netlimit.js` (26 Dec); second accounts are stopped per device, never by address.
 - **Never wipe or reset player progress (user-set 9 Dec):** every update runs skill `save-guard` / `node tools/savekeys.test.js` (in `npm test`).
 - **Hide / merge systems only from numbers**, never by guess: God mode → 📊 วัดผล → 🧭 (🔻 = under 5% of the week's players, 💤 = nobody in 7 days).
   Hiding a button/app must never strand a screen: `node tools/reach.test.js` (in `npm test`) fails if a hidden app or phone tab has no other way in.

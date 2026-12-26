@@ -24943,4 +24943,9 @@ Object.assign(window.LT_EN, { "ตั้งฐานตรงนี้": "Build 
 "เน็ตสะดุด แตะเพื่อลองใหม่": "Connection trouble. Tap to try again",
 "บันทึกข้อมูลผู้เล่นไม่ได้! อย่าเพิ่งรีสตาร์ตหรืออัปเดตเกม ของที่ได้หลังจากนี้จะหาย ({})": "Player data is not being saved! Do not restart or update the game yet, or everything earned from now on is lost ({0})",
 "ที่เก็บข้อมูลเกมใกล้เต็ม เหลือ {} MB ถ้าเต็มจะบันทึกไม่ได้ ขยายพื้นที่ที่ fly.io ก่อน": "Game storage is almost full, {0} MB left. Nothing can be saved once it is full: add space on fly.io first",
+"วันนี้มีคนสมัครจากเน็ตนี้เยอะมากแล้ว ลองสลับไปใช้เน็ตมือถือหรือ Wi-Fi อื่น หรือสมัครพรุ่งนี้": "Many people signed up from this network today. Try mobile data or another Wi-Fi, or sign up tomorrow",
+"มีผู้เยี่ยมชมจากเน็ตนี้หลายคนแล้ว กด \"เล่นเลย ไม่ต้องสมัคร\" แทนได้": "There are already several visitors from this network. Use \"Play now, no sign-up\" instead",
+"มีคนเล่นจากเน็ตนี้เต็มแล้ว ปิดแท็บเกมที่เปิดซ้ำ หรือสลับไปใช้เน็ตมือถือ เกมจะลองเข้าให้เองเรื่อยๆ": "This network is full of players. Close extra game tabs or switch to mobile data; the game keeps trying by itself",
+"🚪 วันนี้เข้าไม่ได้เพราะเน็ตเดียวกันเต็ม: สมัคร {} · เล่น {} · เยี่ยมชม {} ครั้ง": "🚪 Turned away today, network full: sign-up {0} · play {1} · visit {2}",
+"แตะเพื่อลองใหม่": "Tap to try again",
 });

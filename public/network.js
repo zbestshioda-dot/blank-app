@@ -10,12 +10,14 @@ function connect() {
   connT = Date.now();
   const s = ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
   ws.onopen = () => { if (s === ws && wantLogin) sendLogin(); };
-  ws.onmessage = e => { if (s !== ws) return; lastMsgT = Date.now(); try { handle(JSON.parse(e.data)); } catch (err) { console.error('ws handle', err); } };
+  ws.onmessage = e => { if (s !== ws) return; lastMsgT = Date.now(); LD.note = ''; try { handle(JSON.parse(e.data)); } catch (err) { console.error('ws handle', err); } };
   ws.onclose = e => {
     if (s !== ws) return;
     $('.nbFishPop')?.remove();
-    const many = e?.code === 1008;   // the server allows 10 game connections per internet address: too many tabs open
-    if (many) toast('เปิดเกมไว้หลายแท็บเกินไป ปิดแท็บเกมอื่นก่อนนะ แล้วจะเชื่อมต่อให้เอง', '📑', false);
+    const many = e?.code === 1008;   // this internet address has as many players as the server allows (server/netlimit.js)
+    const why = 'มีคนเล่นจากเน็ตนี้เต็มแล้ว ปิดแท็บเกมที่เปิดซ้ำ หรือสลับไปใช้เน็ตมือถือ เกมจะลองเข้าให้เองเรื่อยๆ';
+    if (many && LD.on) LD.note = why;   // (the loading screen lies over the toasts: it says so itself)
+    else if (many) toast(why, '📶', false);
     else if (G && !restartAt) toast('การเชื่อมต่อหลุด กำลังเชื่อมต่อใหม่...', '📡', false);
     setTimeout(() => { if (wantLogin) connect(); }, many ? 10000 : 2000);
   };

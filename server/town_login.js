@@ -7,6 +7,7 @@ const ACQ = require('./acquisition'), BF = require('./buffs'), COACH = require('
   PUSH = require('./push'), Q = require('./quests'), RF = require('./refund'), RV = require('./review'), S3 = require('./season3'), SF = require('./safety'),
   SHIFT = require('./shift'), SK = require('./stocks'), STUDY = require('./study'), TGD = require('./tguide'), TR = require('./tour'), VITALS = require('./vitals'),
   VP = require('./vpaint'), YGIFT = require('./yeargift'), crypto = require('crypto');
+const NET = require('./netlimit');
 module.exports = town => {
 const {
   ADMINS, ADMIN_NAME, ADMIN_TITLE, AURA_FX, BUILD, GUIDES_OFF, NB, NB_END, RAR, RESTO_OUT, RICH, ROOM, S3_OPEN, SPEED, TAXI, TAXI_DEST, VERSION, accounts, achSweep,
@@ -49,7 +50,7 @@ async function googleLogin(ws, m) {
   const a = byGsub(g.sub);
   if (!a) {   // 🆕 a new player signing up with Google: make a character, linked to this Google account (an unused random PIN)
     const id = gLoginId(g.email);
-    if (!m.create) return ws.send(JSON.stringify({ t: 'newchar', name: id }));
+    if (!m.create) return netFull(ws) || ws.send(JSON.stringify({ t: 'newchar', name: id }));
     return login(ws, { ...m, google: undefined, tok: undefined, name: id, pin: String(crypto.randomInt(1e7, 1e8)) }, null, g);
   }
   if (!a.stok) a.stok = crypto.randomBytes(16).toString('hex');
@@ -76,7 +77,7 @@ function quickPin(a, m) {
 function login(ws, m, pre, gNew) {
   if (m.google && !pre) { googleLogin(ws, m); return; }
   if (m.quick && !pre) {
-    if (!m.create) return ws.send(JSON.stringify({ t: 'newchar', name: '', quick: 1 }));
+    if (!m.create) return netFull(ws) || ws.send(JSON.stringify({ t: 'newchar', name: '', quick: 1 }));
     return login(ws, { ...m, quick: undefined, tok: undefined, mode: 'register', name: quickId(), pin: String(crypto.randomInt(1e7, 1e8)), qk: 1 });
   }
   if (!pre && m.tok && typeof m.tok === 'string') {          // the session key left on this device
@@ -114,7 +115,7 @@ function login(ws, m, pre, gNew) {
     if (!gNew && !ws.dev && !_localIp) return fail(ws, 'ไม่สามารถยืนยันอุปกรณ์ได้ กรุณารีเฟรชหน้าแล้วลองใหม่');
     let _admDev = false;
     if (ws.dev && !gNew) { let _dc = 0; for (const _x of accounts.values()) if (_x.login && _x.login !== '__meta' && (_x.devs || []).includes(ws.dev)) { _dc++; if (isAdmin(_x)) _admDev = true; } if (!_admDev && _dc >= 2) return fail(ws, 'เครื่องนี้สมัครครบสูงสุด 2 บัญชีแล้ว (ป้องกันปั๊มไอดีรอง)'); }
-    if (!_admDev && !_localIp && ws.ip) { const _rk = dayKey(), _re = regPerIp.get(ws.ip); if (_re && _re.d === _rk && _re.n >= 4) return fail(ws, 'เครือข่ายนี้สมัครบัญชีใหม่ครบโควตาวันนี้แล้ว ลองใหม่พรุ่งนี้'); }
+    if (!_admDev && netFull(ws)) return;
     if (!m.create) return ws.send(JSON.stringify({ t: 'newchar', name }));
     const cname = String(m.cname ?? '').replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim();
     if (!/^[\p{L}\p{M}\p{N}_. -]{2,16}$/u.test(cname)) return send({ ws }, { t: 'loginfail', msg: 'ชื่อตัวละครต้องยาว 2-16 ตัว (ไทย/อังกฤษ/ตัวเลข)', create: 1 });
@@ -127,7 +128,7 @@ function login(ws, m, pre, gNew) {
       look: { hair: 'brown', shirt: sh, pants: 'gray', face: LOOKS.startFace(m.face), skin: D.LOOKS.skin[m.skin] ? String(m.skin) : 'warm', ...(LOOKS.startHs(m.hs) ? { hs: m.hs } : {}) }, wardrobe: { hair: ['brown'], shirt: [sh], pants: ['gray'] } });
     if (m.qk) a.quick = 1;   // 🎮 play-now character: reminded to bind it
     if (gNew) { a.gsub = gNew.sub; a.gmail = gNew.email; a.stok = crypto.randomBytes(16).toString('hex'); }
-    if (ws.ip) { const _rk = dayKey(), _re = regPerIp.get(ws.ip); regPerIp.set(ws.ip, _re && _re.d === _rk ? { d: _rk, n: _re.n + 1 } : { d: _rk, n: 1 }); }
+    NET.count(regPerIp, ws.ip, dayKey()); ws.may = 0;
     accounts.set(lname, a); isNew = true; a.nb = NBM.start(now()); a.nb.trackFish = 2;
     a.nb.source = ACQ.source(m.source);
     a.nb.clip = ACQ.clip(a.nb.source, m.clip);
@@ -199,7 +200,8 @@ function login(ws, m, pre, gNew) {
 function guestLogin(ws) {
   let gTot = 0, gIp = 0;
   for (const o of online.values()) if (o.guest) { gTot++; if (o.ws?.ip === ws.ip) gIp++; }
-  if (gTot >= 50 || gIp >= 2) return fail(ws, 'ขณะนี้ผู้เยี่ยมชมเต็มชั่วคราว กรุณาลองใหม่หรือสมัครเข้าเล่นจริง');
+  const no = NET.local(ws.ip) ? NET.guestNo(gTot, 0) : NET.guestNo(gTot, gIp);
+  if (no) { turnedAway('guest'); return fail(ws, no === 'net' ? 'มีผู้เยี่ยมชมจากเน็ตนี้หลายคนแล้ว กด "เล่นเลย ไม่ต้องสมัคร" แทนได้' : 'ขณะนี้ผู้เยี่ยมชมเต็มชั่วคราว กรุณาลองใหม่หรือสมัครเข้าเล่นจริง'); }
   const a = hydrate({ v: VERSION, created: now(), login: '', name: 'ผู้เยี่ยมชม#' + rint(100, 999), avatar: 2, gender: 'm',
     look: { hair: 'brown', shirt: 'sky', pants: 'gray' }, wardrobe: { hair: ['brown'], shirt: ['sky'], pants: ['gray'] } });
   a.guest = 1; a.x = D.SPAWN.x; a.y = D.SPAWN.y; a.afk = false; a.fixId = 0; a.mvb = moveCap(a);
@@ -263,6 +265,12 @@ async function pinUpgradeAll() {
 function fail(ws, msg, why) { try { if (ws.readyState === 1) ws.send(JSON.stringify({ t: 'loginfail', msg, why })); } catch { } }   // why: noid / taken / pin = the login page adds one button that puts it right (public/loginform.js)
 
 const loginFails = new Map(), regPerIp = new Map();
+// 🚪 too many new accounts from this address today: said BEFORE the character maker; once let in there, this connection may finish (rules: netlimit.js)
+function netFull(ws) {
+  if (ws.may || !NET.full(regPerIp, ws.ip, dayKey())) { ws.may = 1; return false; }
+  turnedAway('signup'); fail(ws, 'วันนี้มีคนสมัครจากเน็ตนี้เยอะมากแล้ว ลองสลับไปใช้เน็ตมือถือหรือ Wi-Fi อื่น หรือสมัครพรุ่งนี้'); return true;
+}
+const turnedAway = k => { NET.turned(town.turned, dayKey(), k); town.gdirty(); };
 function loginFail(key, max, ms) {
   const t = now(), r = loginFails.get(key);
   const e = r && r.reset > t ? r : { n: 0, reset: t + ms, until: 0 };
