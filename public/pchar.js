@@ -14,7 +14,8 @@ const whenChars = fn => { if (chImg) fn(); else chWait.push(fn); };
 // the old single atlas decoded to ~135 MB and iPhones reloaded the page
 function chSheet(g) {
   let e = chSheets[g]; if (e) return e.ok ? e.im : null;
-  e = chSheets[g] = { im: new Image(), ok: false }; e.im.onload = () => { e.ok = true; if (g === '_base' || g === 'f') chBoot(); }; e.im.onerror = () => setTimeout(() => { delete chSheets[g]; }, 5000);
+  e = chSheets[g] = { im: new Image(), ok: false }; e.im.onload = () => { e.ok = true; if (g === '_base' || g === 'f') chBoot(); }; e.im.onerror = () => setTimeout(() => { delete chSheets[g]; if (!chImg && (g === '_base' || g === 'f')) chSheet(g); }, chImg ? 5000 : 2000);   // (the first two are what the loading screen waits for: asked again at once)
+ 
   e.im.src = `assets/pchar/${g}.webp?v=${CH_V}`; return null;
 }
 // where a frame lives: { img, y } once its sheet is loaded, else null (and the sheet starts loading)
@@ -26,7 +27,7 @@ function chSrc(frame) { const a = CH_ATLAS?.at[frame]; if (!a) return null;
   const im = chSheet(a[0]); return im ? { img: im, y: a[1] * CH_ATLAS.h } : null; }
 function chBoot() { if (chImg || !chSheets._base?.ok || !chSheets.f?.ok) return; chImg = chSheets._base.im; chWait.splice(0).forEach(f => f()); }
 const CH_FR = ['down0','down1','down2','up0','up1','left0','left1','left2']; CH_FR.push(...CH_FR.map(f => 'r' + f));   // 🙌 r… = arms raised (carrying on the head)
-fetch(`assets/pchar/index.json?v=${CH_V}`).then(r => r.json()).then(j => { ['barista','sharkhood','cyber317','vampire','sakurasam','dragonemp','skater','denim','bball','kstreet','rockstar','harajuku','elf','viking','witch','starmage','windgod','darkknight','mchef','fireman','flightatt','captain','idol','astronaut','duckhood','froghood','capyhood','penghood','foxhood','unihood','hanbok','autumnkim','pirate','pharaoh','gala','royalking'].forEach(id => ['', 'f'].forEach(pf => CH_FR.forEach((fn, ri) => { j.at[`${pf}${id}:${fn}`] = [pf + id, ri]; }))); for (const [k, v] of Object.entries(j.at)) if (v[0] === 'ssummer') j.at[k.replace('ssummer', 'klun')] = ['klun', v[1]]; if (j.fp) j.fp.klun = j.fp.ssummer; if (j.nw) j.nw.push('klun');   /* 🌊 พี่คลื่น's own clothes (tools/klun_outfit.py): the summer shirt's frames */ CH_ATLAS = { ...j, rows: j.at, canvas: [j.w, j.h], nwS: new Set(j.nw || []) }; late(() => { chSheet('_base'); chSheet('f'); }); });
+getJson(`assets/pchar/index.json?v=${CH_V}`).then(j => { ['barista','sharkhood','cyber317','vampire','sakurasam','dragonemp','skater','denim','bball','kstreet','rockstar','harajuku','elf','viking','witch','starmage','windgod','darkknight','mchef','fireman','flightatt','captain','idol','astronaut','duckhood','froghood','capyhood','penghood','foxhood','unihood','hanbok','autumnkim','pirate','pharaoh','gala','royalking'].forEach(id => ['', 'f'].forEach(pf => CH_FR.forEach((fn, ri) => { j.at[`${pf}${id}:${fn}`] = [pf + id, ri]; }))); for (const [k, v] of Object.entries(j.at)) if (v[0] === 'ssummer') j.at[k.replace('ssummer', 'klun')] = ['klun', v[1]]; if (j.fp) j.fp.klun = j.fp.ssummer; if (j.nw) j.nw.push('klun');   /* 🌊 พี่คลื่น's own clothes (tools/klun_outfit.py): the summer shirt's frames */ CH_ATLAS = { ...j, rows: j.at, canvas: [j.w, j.h], nwS: new Set(j.nw || []) }; late(() => { chSheet('_base'); chSheet('f'); }); });
 const DEFAULT_LOOK = { hair: 'brown', shirt: 'white', pants: 'gray' };
 // starter colours are known before login (the creator screen); everything else comes from the server
 const STARTER_COLORS = { shirt: { white: '#ffffff', blue: '#5aa0e0', green: '#7cc06a', red: '#e0645a' }, hair: { brown: '#6e4528' }, pants: { gray: '#bdbdbd' } };
@@ -85,7 +86,7 @@ function skinRamp(g, src, sy, tone) {
 }
 // 💇 hair styles (tools/build_hairs.py → assets/pchar/hairs.webp: one column per style, 8 frames, drawn on the plain body)
 let HAIRS = null; const hairsImg = new Image();
-fetch(`assets/pchar/hairs.json?v=${CH_V}`).then(r => r.json()).then(j => { hairsImg.onload = () => { HAIRS = j; }; lateImg(hairsImg, `assets/pchar/hairs.webp?v=${CH_V}`); }).catch(() => { });
+getJson(`assets/pchar/hairs.json?v=${CH_V}`).then(j => { hairsImg.onload = () => { HAIRS = j; }; lateImg(hairsImg, `assets/pchar/hairs.webp?v=${CH_V}`); }).catch(() => { });
 function hairLayer(src, sy, fa, hs) {   // a canvas with this frame's grey hair, or null while the styles are loading
   const { w, h } = CH_ATLAS, own = fa && CH_ATLAS.hs?.[fa[0]];
   const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');

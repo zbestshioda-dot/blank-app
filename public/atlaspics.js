@@ -65,9 +65,9 @@ let petAsked = false; const petGet = () => {
 // 📱 phones get the half-size atlas (~25 MB decoded instead of ~100 MB: iPhones were reloading to a white screen, and it draws faster);
 // halving every sprite rectangle and the tile size keeps every draw call the same
 const HALF_ATLAS = TOUCH_UI || IOS || LITE;
-fetch(`assets/atlas.json?v=${AV}f`).then(r => r.json()).then(j => {
+getJson(`assets/atlas.json?v=${AV}f`).then(j => {
   if (HALF_ATLAS) { j.tile /= 2; for (const k in j.sprites) j.sprites[k] = j.sprites[k].map(v => v / 2); }
-  HDN = new Set(j.hd); atlas = j; const url = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + (HALF_ATLAS ? '_half' : '') + '.webp?v=' + AV, plain = () => { const im = new Image(); im.onload = () => { atlasImg = im; }; im.src = url; };
+  HDN = new Set(j.hd); atlas = j; const url = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + (HALF_ATLAS ? '_half' : '') + '.webp?v=' + AV, plain = () => bootImg(url).then(im => { atlasImg = im; });
   late(() => { if (HALF_ATLAS) plain(); else unpack(url).then(b => { atlasImg = b; }).catch(plain); });   // PC: decoded once and kept (a plain image of this size was re-decoded on first use / after the browser dropped it: 100+ ms freezes)
 });
 // 📱 phones: buildings, trees, props and cars are drawn from their own full-size file (assets/bld/), loaded when near and dropped when far,
@@ -111,7 +111,7 @@ function aDraw(name, s, dx, dy, dw, dh) {
   if (bi) { const q = bi.naturalWidth > dw * DPR * 1.7; if (q) ctx.imageSmoothingQuality = 'medium'; ctx.drawImage(bi, dx, dy, dw, dh); if (q) ctx.imageSmoothingQuality = 'low'; } else ctx.drawImage(atlasImg, s[0], s[1], s[2], s[3], dx, dy, dw, dh);
 }
 let TEXA = null;   // the ground/floor textures come from a small full-size sheet (sharp on phones; on every screen since 20 Dec, so new ground art only touches atlas_tex.webp: tools/ground_tex.py)
-fetch(`assets/atlas_tex.json?v=${AV}`).then(r => r.json()).then(j => { const im = new Image(); im.onload = () => { TEXA = { ...j, img: im }; seaGround(); clearGroundCache(); }; lateImg(im, 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + '_tex.webp?v=' + AV + 'g3'); /* g1: ground art 20 Dec, bump after tools/ground_tex.py (the big atlas keeps AV) */ }).catch(() => { });   // ❄️ the snowy atlas is baked ahead (tools/build_snow_atlas.js): building it on the phone ran iPhones out of memory
+getJson(`assets/atlas_tex.json?v=${AV}`).then(j => { const im = new Image(); im.onload = () => { TEXA = { ...j, img: im }; seaGround(); clearGroundCache(); }; lateImg(im, 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + '_tex.webp?v=' + AV + 'g3'); /* g1: ground art 20 Dec, bump after tools/ground_tex.py (the big atlas keeps AV) */ }).catch(() => { });   // ❄️ the snowy atlas is baked ahead (tools/build_snow_atlas.js): building it on the phone ran iPhones out of memory
 // ❄️ winter: the lawns are snow and trees / bushes carry snow on top. Done once on a copy of the atlas when it loads,
 // so every place that draws grass or a tree (ground chunks, the map edge, shop thumbnails) gets the snowy look for free.
 // Not run in the game any more: tools/build_snow_atlas.js runs it once and saves assets/atlas_snow.webp

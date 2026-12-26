@@ -1,0 +1,12 @@
+'use strict';
+const assert = require('assert'), W = require('./savewatch'), S = 1000, M = 60 * S;
+let s = W.make(0);
+assert.strictEqual(W.result(s, false, 1 * S), null, 'one failure = a hiccup'); assert.ok(!W.bad(s));
+assert.strictEqual(W.result(s, false, 16 * S), 'bad', 'two in a row: the admins hear it'); assert.ok(W.bad(s));
+assert.strictEqual(W.result(s, false, 31 * S), null, 'not every 15 s'); assert.strictEqual(W.result(s, false, 11 * M), 'bad', 'still failing: again after 10 min');
+assert.strictEqual(W.result(s, true, 12 * M), 'back'); assert.ok(!W.bad(s)); assert.strictEqual(W.result(s, true, 13 * M), null);
+s = W.make(0); assert.strictEqual(W.beat(s, true, 4 * M), null); assert.strictEqual(W.beat(s, true, 6 * M), 'bad', 'a save that hangs'); assert.ok(W.bad(s));
+s = W.make(0); W.beat(s, false, 60 * M); assert.strictEqual(W.beat(s, true, 61 * M), null, 'an empty town at night has nothing to save: no alarm');
+const G = 1e9; s = W.make(0);
+assert.ok(!W.disk(s, .5 * G, G, 70e6)); assert.ok(W.disk(s, .09 * G, G, 20e6), 'nearly full'); assert.ok(!W.disk(s, .08 * G, G, 20e6), 'said once'); W.disk(s, .5 * G, G, 20e6); assert.ok(W.disk(s, .15 * G, G, 70e6), 'no room for the copies');
+console.log('savewatch ok');

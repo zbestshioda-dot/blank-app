@@ -24940,4 +24940,7 @@ Object.assign(window.LT_EN, { "ตั้งฐานตรงนี้": "Build 
 "วันนี้ว่างไหม มาเดทกันหน่อยสิ 💕": "Are you free today? Let's go on a date 💕",
 "คุณคือ VIP สูงสุดของเมือง 🏆": "You are the town's top VIP 🏆",
 "ไม่มีหมอออนไลน์ เจ้าหน้าที่จะช่วยให้ฟื้นใน 1 นาที (ค่ารักษาแพง)": "No doctor is online, the staff will bring you round in 1 minute (expensive)",
+"เน็ตสะดุด แตะเพื่อลองใหม่": "Connection trouble. Tap to try again",
+"บันทึกข้อมูลผู้เล่นไม่ได้! อย่าเพิ่งรีสตาร์ตหรืออัปเดตเกม ของที่ได้หลังจากนี้จะหาย ({})": "Player data is not being saved! Do not restart or update the game yet, or everything earned from now on is lost ({0})",
+"ที่เก็บข้อมูลเกมใกล้เต็ม เหลือ {} MB ถ้าเต็มจะบันทึกไม่ได้ ขยายพื้นที่ที่ fly.io ก่อน": "Game storage is almost full, {0} MB left. Nothing can be saved once it is full: add space on fly.io first",
 });

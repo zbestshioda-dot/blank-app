@@ -70,12 +70,14 @@ async function save(records, all, full) {
   // Everything is re-encoded from scratch every few minutes in case something changed an offline player quietly.
   // The full re-encode and the write both go in small pieces with a pause between them (one big block of 1,400+ players
   // stalled every game loop for a moment = everyone felt a hitch every 5 minutes / every save).
+  // 🧯 a record that can't be turned into text keeps its last saved copy: the other players are still written
+  const enc = r => { try { return JSON.stringify(r); } catch (e) { console.error('[save] one record skipped · ' + key(r), e); return cache.get(key(r)); } }, put = (m, r) => { const s = enc(r); if (s) m.set(key(r), s); };
   const t = Date.now(), key = r => String(r.login || r.name).toLowerCase(), yieldNow = () => new Promise(r => setImmediate(r));
   if (full || !cache.size || t - fullAt > 5 * 60e3) {
     const fresh = new Map(); let n = 0; fullAt = t;
-    for (const r of (typeof all === 'function' ? all() : all)) { fresh.set(key(r), JSON.stringify(r)); if (++n % 100 === 0) await yieldNow(); }
+    for (const r of (typeof all === 'function' ? all() : all)) { put(fresh, r); if (++n % 100 === 0) await yieldNow(); }
     cache.clear(); for (const [k, v] of fresh) cache.set(k, v);
-  } else for (const r of records) cache.set(key(r), JSON.stringify(r));
+  } else for (const r of records) put(cache, r);
   await fs.promises.mkdir(DATA_DIR, { recursive: true });
   const fh = await fs.promises.open(FILE + '.tmp', 'w'), vals = [...cache.values()];
   try {
@@ -126,4 +128,5 @@ async function readBackup(day) {   // every record of that day's copy, or null
 }
 
 async function close() { if (pool) await pool.end().catch(() => {}); }
-module.exports = { init, loadAll, save, close, backup, hasBackup, listBackups, readBackup };
+const fileSize = () => { try { return pool ? 0 : fs.statSync(FILE).size; } catch { return 0; } };
+module.exports = { DATA_DIR, fileSize, init, loadAll, save, close, backup, hasBackup, listBackups, readBackup };

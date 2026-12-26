@@ -9,10 +9,14 @@ if (!/^(newlifetownth\.fly\.dev|(www\.)?lifetown\.asia|localhost|127\.0\.0\.1)$/
 }
 const $ = s => document.querySelector(s);
 // 🐢 the town's big pictures and the music wait until somebody touches the login page (a visitor who only looks loads ~2 MB, not 8); a phone that played before starts at once
-const LATE = { on: false, q: [] }, late = f => { if (LATE.on) f(); else LATE.q.push(f); }, lateImg = (im, src) => (late(() => { im.src = src; }), im);
+const LATE = { on: false, q: [] }, late = f => { if (LATE.on) f(); else LATE.q.push(f); }, lateImg = (im, src) => { let n = 0; im.addEventListener?.('error', () => { if (n++ < 8) setTimeout(() => { im.src = src; }, 1500 * n); }); late(() => { im.src = src; }); return im; };
 const lateGo = () => { if (LATE.on) return; LATE.on = true; for (const f of LATE.q.splice(0)) f(); };
 try { if (localStorage.getItem('lt_creds') || /gcred=/.test(location.hash)) LATE.on = true; } catch { }
 for (const e of ['pointerdown', 'touchstart', 'keydown', 'focusin']) addEventListener(e, lateGo, { capture: true, passive: true, once: true });
+// 📡 files the town can't open without: a dropped line must not leave the loading bar standing for good, so ask again (1.5 s, 3 s, … 10 s apart) until they come
+const again = (f, n = 1) => f(n).catch(() => new Promise(ok => setTimeout(ok, Math.min(10000, 1500 * n))).then(() => again(f, n + 1)));
+const getJson = url => again(n => { const c = new AbortController(), t = setTimeout(() => c.abort(), 20000 * n); return fetch(url, { signal: c.signal }).then(r => { if (!r.ok) throw new Error('http ' + r.status); return r.json(); }).finally(() => clearTimeout(t)); });
+const bootImg = url => again(() => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = url; }));
 // Read only known channel names before removing the invitation code from the URL.
 const campaignChannels = ['facebook', 'tiktok', 'youtube', 'line', 'discord'];
 const campaignClips = ['fish', 'home', 'chef'];
@@ -90,7 +94,7 @@ function pxIconize(root) {
   for (let n = w.nextNode(); n; n = w.nextNode()) list.push(n);
   list.forEach(doNode);
 }
-fetch('assets/icons.json?v=7').then(r => r.json()).then(j => {
+getJson('assets/icons.json?v=7').then(j => {
   PXI.map = {}; for (const [k, v] of Object.entries(j.map)) PXI.map[k.replace(/️/g, '')] = v;
   PXI.cols = j.cols; PXI.rows = j.rows;
   document.documentElement.style.setProperty('--pxrows', j.rows); document.documentElement.style.setProperty('--pxcols', j.cols);
@@ -198,7 +202,7 @@ function glowGet(key, w, h, pad, paint) {
 //#part bigsign.js
 //#part placesign.js
 // ---- loading screen: shown from the moment you press "enter the city" until the town and the characters are ready to draw
-const LD = { on: false, t0: 0, shown: 0, tip: 0, msg: '', drew: 0, all: 0, due: 0 };   // drew = frames of the town drawn, all = since when everything has arrived, due = when this tick should have come
+const LD = { on: false, t0: 0, step: '', stepT: 0, shown: 0, tip: 0, msg: '', drew: 0, all: 0, due: 0 };   // drew = frames of the town drawn, all = since when everything has arrived, due = when this tick should have come
 const LD_TIPS = ['มือใหม่มีเบ็ดในตัวแล้ว ตกปลาไปขายน้าเล็ก หาเงินง่ายที่สุด', 'ไหว้พระที่วัดก่อนทำงาน รายได้ทุกอย่าง +5% นาน 20 นาที', 'พลังหมดแวะสวนสนุก เครื่องเล่นฟรี นั่งแล้วพลังงานคืน', 'ระหว่างรอ ลองแตะชาวเมืองดูสิ', 'ที่ครัวใหญ่มีเกมหั่นผักผลไม้ ใครก็เล่นหาเงินได้',
   'ทุกคนได้บ้านฟรี ไปที่หมู่บ้านจัดสรร แล้วชวนเพื่อนมาเที่ยวบ้าน', 'ฝนตกเมื่อไหร่ พืชโตเร็วขึ้นเท่าตัว', 'ไม่ชอบงานที่ทำ เปลี่ยนอาชีพได้ ลองจนเจองานที่ใช่', 'เครื่องร้อน? เปิดโหมดประหยัดแบตในหน้าตั้งค่า', 'กดค้างปุ่มใช้งาน = วิ่ง'];   // (shown 3 apart: keep the count off multiples of 3)
 function ldTip(t) {   // Thai lines break at the spaces only (each phrase its own span); English goes in whole, that is how lang.js finds it
@@ -208,7 +212,7 @@ function ldTip(t) {   // Thai lines break at the spaces only (each phrase its ow
 function loadScr(on) {
   if (on) lateGo();
   const el = $('#loadScr'); if (!el) return;
-  if (on) { if (LD.on) return; LD.on = true; LD.t0 = performance.now(); LD.shown = 0; el.classList.remove('hidden', 'out'); ldTip(eerTip(LD_TIPS)); loadTick(); }
+  if (on) { if (LD.on) return; LD.on = true; LD.t0 = LD.stepT = performance.now(); LD.shown = 0; LD.step = ''; el.classList.remove('hidden', 'out'); ldTip(eerTip(LD_TIPS)); loadTick(); }
   else if (LD.on) { LD.on = false; el.classList.add('out'); setTimeout(() => { if (!LD.on) el.classList.add('hidden'); }, 380); }
 }
 function loadTick() {   // (the people walking along the bar and the headline: loadscr.js)
@@ -220,6 +224,9 @@ function loadTick() {   // (the people walking along the bar and the headline: l
   const tot = steps.reduce((a, s) => a + s[2], 0), done = steps.reduce((a, s) => a + (s[1] ? s[2] : 0), 0), cur = steps.find(s => !s[1]), creep = cur ? Math.min(.9 * cur[2] / tot, el * .03) : 0;   // creep forward while waiting so it never looks stuck
   LD.shown = cur ? Math.max(LD.shown, LD.shown + (Math.min(.99, done / tot + creep) - LD.shown) * .45) : 1;   // the number counts up instead of jumping
   const msg = cur ? cur[0] : 'ถึงบ้านแล้ว!', q = Math.floor(LD.shown * 100); $('#loadScr').style.setProperty('--p', LD.shown.toFixed(3)); $('#ldPct').textContent = q + '%'; $('#ldBar').setAttribute('aria-valuenow', q);
+  // 📡 the same step for 20 s: slow or broken line. It keeps trying by itself (getJson, bootImg); the button is for those who don't want to wait
+  const had = steps.map(s => s[1] ? 1 : 0).join(''); if (had !== LD.step || document.hidden || !cur) { LD.step = had; LD.stepT = now; }
+  $('#ldRetry').hidden = now - LD.stepT < 20000;
   if (msg !== LD.msg) $('#ldMsg').textContent = LD.msg = msg;
   if (el > 4 && Math.floor(el / 4) !== LD.tip) { LD.tip = Math.floor(el / 4); ldTip(LD_TIPS[(LD.tip * 3) % LD_TIPS.length]); }
   if (!cur) return setTimeout(() => loadScr(false), 450);   // long enough to see everybody cheer

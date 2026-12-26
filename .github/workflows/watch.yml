@@ -15,8 +15,9 @@ jobs:
         run: |
           for i in 1 2 3; do
             body=$(curl -s --max-time 20 https://newlifetownth.fly.dev/healthz || true)
-            [ "$body" = "ok" ] && { echo "game is up"; exit 0; }
-            echo "try $i: got '${body:-no answer}'"; sleep 50
+            save=$(curl -s --max-time 20 https://newlifetownth.fly.dev/healthz/save || true)   # 💾 can the town still write its players down?
+            [ "$body" = "ok" ] && [ "$save" != "saving fails" ] && { echo "game is up"; exit 0; }
+            echo "try $i: got '${body:-no answer}' · save '${save:0:40}'"; sleep 50
           done
-          echo "::error::the game is DOWN or in maintenance (players file / database missing). Check fly.io logs."
+          echo "::error::the game is DOWN, in maintenance (players file / database missing) or cannot SAVE its players (then do not restart or deploy: free disk space first). Check fly.io logs."
           exit 1

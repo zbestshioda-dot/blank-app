@@ -174,6 +174,8 @@ html body #loadScr #ldPct{position:absolute;right:calc(9*var(--b));bottom:calc(1
 html body #loadScr .ldwNote{grid-row:6;width:min(92vw,40em);margin-top:clamp(4px,1.4vh,18px);color:var(--ldInk);text-align:center;text-shadow:var(--ldOut);animation:ldRise .45s .06s ease-out both}
 html body #loadScr #ldMsg{min-height:1.4em;font-size:clamp(16px,min(4.8vw,2.9vh),40px);font-weight:700;line-height:1.4}
 html body #loadScr .ldTip{min-height:1.5em;font-size:clamp(14px,min(3.9vw,2.4vh),32px);font-weight:600;line-height:1.5;text-wrap:balance}
+html body #loadScr #ldRetry{position:relative;z-index:3;margin-top:12px;min-height:48px;padding:0 22px;border:2px solid #6e4220;border-radius:14px;background:#ffe9b8;color:#4a2a10;font-family:var(--f-head);font-size:17px;font-weight:700;box-shadow:0 3px 0 #6e4220;cursor:pointer;touch-action:manipulation}
+html body #loadScr #ldRetry[hidden]{display:none}html body #loadScr #ldRetry:active{transform:translateY(2px);box-shadow:0 1px 0 #6e4220}
 @media(max-width:560px){html body #loadScr .ldTip{min-height:3em}}   /* two lines there: always, so nothing moves when the tip changes */
 .ldTip span{display:inline-block}.ldTip.in{animation:ldTipIn .5s ease-out}
 @keyframes ldTipIn{from{opacity:0;transform:translateY(6px)}}

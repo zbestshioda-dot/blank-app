@@ -91,7 +91,7 @@ let rosterQ = null;
 function sendRoster() { if (!rosterQ) rosterQ = setTimeout(sendRosterNow, 1000); }   // the whole online list to everyone: at most once a second (it was 4×/s in a busy town: big data + a hitch on phones)
 function sendRosterNow() {
   rosterQ = null;
-  const all = [...online.values()].map(a => ({ ...pubInfo(a), x: a.x, y: a.y, f: a.f, _h: hidden(a) })), npc = npcs.filter(npcVisible).map(npcInfo);
+  const all = [...online.values()].flatMap(a => { try { return [{ ...pubInfo(a), x: a.x, y: a.y, f: a.f, _h: hidden(a) }]; } catch (e) { town.logErr('roster · ' + (a.login || a.name), e); return []; } }), npc = npcs.filter(npcVisible).map(npcInfo);
   const pub = JSON.stringify({ t: 'roster', players: all.filter(p => !p._h).concat(npc) });
   for (const o of online.values()) {
     if (o.ws?.readyState !== 1) continue;
