@@ -3,7 +3,7 @@
 
     python3 tools/dye_masks.py [preview.png]
 
-Run after tools/add_fashion.py. Outfits to mask = the bases in server/data.js DYE_SETS (and their 'f' sheets).
+Run after tools/add_fashion.py. Outfits to mask = the bases in server/data_outfits.js DYE_SETS (and their 'f' sheets).
 """
 import json, re, sys, colorsys
 import numpy as np
@@ -11,7 +11,7 @@ from PIL import Image
 from scipy import ndimage as ndi
 
 OUT = 'public/assets/pchar'
-src = open('server/data.js', encoding='utf-8').read()
+src = open('server/data_outfits.js', encoding='utf-8').read()
 sets = re.search(r'const DYE_SETS = \{(.*?)\};', src, re.S).group(1)
 DY = {k: v.split(',') for k, v in re.findall(r"(\w+): \[([^\]]*)\]", sets)}
 DY = {k: [x.strip(" '") for x in v] for k, v in DY.items()}

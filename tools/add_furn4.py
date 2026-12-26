@@ -1,7 +1,7 @@
 """Cut the 20 four-view furniture sheets (tools/sheets/f4/f4_NN.jpg: 4 rows x 4 cols on magenta; cols = front, side, back, side)
-into the atlas as xf_<id>, xf_<id>_s, xf_<id>_b (front / side / back, one scale per item) and print the server/data.js lines.
+into the atlas as xf_<id>, xf_<id>_s, xf_<id>_b (front / side / back, one scale per item) and print the server/data_furniture.js lines.
 
-    python3 tools/add_furn4.py a|b    (all steps: cut, atlases, shop lines in server/data.js; then bump atlas ?v= + NEWS in news.js)
+    python3 tools/add_furn4.py a|b    (all steps: cut, atlases, shop lines in server/data_furniture.js; then bump atlas ?v= + NEWS in news.js)
 """
 import json, os, sys
 import numpy as np
@@ -170,7 +170,7 @@ def lines(items, idp, pre):
     return ''.join(f"  {idp}{i[0]}: {{ name: '{i[1]} 🔄', icon: '{i[2]}', price: {i[3]}, comfort: {i[4]}, cat: '{i[5]}', spr: '{pre}{i[0]}', "
                    f"rot: [{', '.join(repr(pre + i[0] + v) for v in VIEWS[:i[7]])}]{garden(i)} }},\n" for i in items)
 
-if __name__ == '__main__':   # one command: python3 tools/add_furn4.py b   (cuts, builds all atlases, adds the shop lines to server/data.js)
+if __name__ == '__main__':   # one command: python3 tools/add_furn4.py b   (cuts, builds all atlases, adds the shop lines to server/data_furniture.js)
     import subprocess
     items, idp, pre, sh = SETS[sys.argv[1]]
     main(items, pre, sh)
@@ -178,6 +178,6 @@ if __name__ == '__main__':   # one command: python3 tools/add_furn4.py b   (cuts
     R_ = os.path.join(os.path.dirname(__file__), '..')
     subprocess.run(['node', 'tools/build_snow_atlas.js'], cwd=R_, check=True); subprocess.run(['python3', 'tools/build_half_atlas.py'], cwd=R_, check=True)
     subprocess.run('git checkout -- public/assets/atlas_tex.webp public/assets/atlas_snow_tex.webp $(git ls-files -m public/assets/bld)', shell=True, cwd=R_)   # re-encoded copies of old sprites: keep the old files
-    p = os.path.join(R_, 'server', 'data.js'); t = open(p).read(); a = "  // 🛋️ shop sets 2026-11-23 (2): Thai house"
+    p = os.path.join(R_, 'server', 'data_furniture.js'); t = open(p).read(); a = "  // 🛋️ shop sets 2026-11-23 (2): Thai house"
     assert a in t and idp + items[0][0] + ':' not in t
     open(p, 'w').write(t.replace(a, f"  // 🛋️ 4-view set {sys.argv[1]} 2026-12-04 (tools/add_furn4.py {sys.argv[1]})\n" + lines(items, idp, pre) + a, 1))

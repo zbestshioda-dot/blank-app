@@ -21,3 +21,6 @@ for (const n of names) {
 }
 assert.ok(!/#part /.test(require('../tools/client_src.js').css()));
 console.log(`ok   game.js parts: put back in place, all present, whole page code parses; style.css = ${names.length} files, each one whole`);
+// server/data.js runs every server/data_*.js once
+const dj = fs.readFileSync(R('server/data.js'), 'utf8'), calls = [...dj.matchAll(/require\('\.\/(data_\w+)'\)\(/g)].map(m => m[1] + '.js');
+assert.deepStrictEqual([...calls].sort(), fs.readdirSync(R('server')).filter(f => /^data_\w+\.js$/.test(f)).sort(), 'server/data.js runs every server/data_*.js once');
