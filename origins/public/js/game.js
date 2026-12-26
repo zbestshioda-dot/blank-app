@@ -7,10 +7,10 @@ const Game = (() => {
   const act = (o, a, keep) => { if (o.act !== a || !keep) { o.act = a; o.t = 0; } };
 
   // the bag stays in this browser until the game has a server
-  const KEY = 'ltoField1', kept = () => { try { return JSON.parse(localStorage[KEY]) || {}; } catch { return {}; } }, keep = () => { try { localStorage[KEY] = JSON.stringify({ lv: p.lv, exp: p.exp, coins: p.coins, got: p.got, box: p.box, own: p.own, bar: p.bar, bag: p.bag, buff: p.buff, best: p.best, pin: p.pin, won: p.won, plots: p.plots, seed: p.seed, care: p.care, heart: p.heart, dry: p.dry, sword: p.sword, who: p.who, pet: pet.k }); } catch { } };
-  const atk = () => Rules.attack(D.SWORDS[p.sword].atk, p.lv);
+  const KEY = 'ltoField1', kept = () => { try { return JSON.parse(localStorage[KEY]) || {}; } catch { return {}; } }, keep = () => { try { localStorage[KEY] = JSON.stringify({ lv: p.lv, exp: p.exp, coins: p.coins, got: p.got, box: p.box, own: p.own, bar: p.bar, bag: p.bag, buff: p.buff, best: p.best, pin: p.pin, won: p.won, plots: p.plots, seed: p.seed, care: p.care, house: p.house, baby: p.baby, plus: p.plus, fails: p.fails, heart: p.heart, dry: p.dry, sword: p.sword, who: p.who, pet: pet.k }); } catch { } };
+  const atk = () => Rules.attack(D.SWORDS[p.sword].atk, p.lv, p.plus[D.SWORDS[p.sword].name]) * (ate('ข้าวผัดไข่') ? D.FOOD.atk : 1);
   function begin() {
-    const K = kept(); p = { who: p?.who || K.who, x: 200, z: 312, dir: 1, act: 'stand', t: 0, lv: K.lv || 1, exp: K.exp || 0, sta: H.sta, cd: {}, got: K.got || {}, box: K.box || {}, own: K.own || Object.keys(D.THINGS).filter(k => Rules.thing(k).kind === 'weapon').slice(0, (K.sword || 0) + 1), bar: K.bar || ['ดาบไม้', PILL], bag: K.bag || 0, buff: K.buff || {}, best: K.best || {}, pin: K.pin || 'ดาบทุ่งนา', won: K.won || 0, plots: K.plots, seed: K.seed, care: K.care, heart: K.heart, dry: K.dry || 0, coins: K.coins || 0, sword: K.sword || 0, hold: null, want: null, double: 0 };
+    const K = kept(); p = { who: p?.who || K.who, x: 200, z: 312, dir: 1, act: 'stand', t: 0, lv: K.lv || 1, exp: K.exp || 0, sta: H.sta, cd: {}, got: K.got || {}, box: K.box || {}, own: K.own || Object.keys(D.THINGS).filter(k => Rules.thing(k).kind === 'weapon').slice(0, (K.sword || 0) + 1), bar: K.bar || ['ดาบไม้', PILL], bag: K.bag || 0, buff: K.buff || {}, best: K.best || {}, pin: K.pin || 'ดาบทุ่งนา', won: K.won || 0, plots: K.plots, seed: K.seed, care: K.care, house: K.house || {}, baby: K.baby, plus: K.plus || {}, fails: K.fails || {}, heart: K.heart, dry: K.dry || 0, coins: K.coins || 0, sword: K.sword || 0, hold: null, want: null, double: 0 };
     for (const k of [...p.own, ...Object.keys(p.got)]) if (!p.bar.includes(k) && Rules.usable(k)) shelve(k);
     if (p.own.includes(p.pin)) p.pin = Object.keys(D.MAKE).find(k => !p.own.includes(k)) || p.pin;
     p.got[PILL] = Math.max(p.got[PILL] || 0, D.PILL.n); p.hp = life(); p.had = { coins: p.coins };
@@ -20,7 +20,7 @@ const Game = (() => {
   }
   // life with what you wear and what you ate
   const PILL = 'ยาลูกกลอน', ate = k => Object.values(p.buff).some(b => b && Rules.base(b.k) === k);
-  const life = () => Math.round((Rules.life(p.lv) + p.own.reduce((n, k) => n + (Rules.thing(k).hp || 0), 0)) * (ate('กล้วยบวชชี') ? D.FOOD.hp : 1));
+  const life = () => Math.round((Rules.life(p.lv) + p.own.reduce((n, k) => n + (Rules.thing(k).hp || 0), ate('พักผ่อน') ? D.REST.life : 0)) * (ate('กล้วยบวชชี') ? D.FOOD.hp : 1));
   // a new thing you can use looks for an empty place on the bar by itself
   const shelve = k => { if (p.bar.includes(k)) return; for (let i = 0; i < D.BAR[0] * D.BAR[1]; i++) if (!p.bar[i]) { p.bar[i] = k; return; } };
   const size = () => D.BAGS[p.bag].n;
@@ -55,7 +55,7 @@ const Game = (() => {
   function strike(k) {
     const m = D.MOVES[k], f = near(p, 190); if (Math.abs(In.x) > .3) p.dir = Math.sign(In.x); else if (f) p.dir = Math.sign(f.x - p.x) || p.dir;
     if (f) p.z += clamp(f.z - p.z, -14, 14);            // lines you up: no aiming
-    p.done = new Set; p.move = m; p.chain = 0; act(p, k); Sound.play('swing'); if (m.cd) p.cd[k] = m.cd;
+    p.done = new Set; p.move = m; p.chain = 0; act(p, k); Sound.play('swing'); if (m.cd) p.cd[k] = m.cd * (ate('น้ำตะไคร้') ? D.FOOD.cd : 1);
   }
   function hero(dt) {
     p.t += dt; p.sta = Math.min(H.sta, p.sta + H.staBack * (ate('ข้าวเหนียวหมูปิ้ง') ? D.FOOD.sta : 1) * dt / 1000); for (const k in p.cd) p.cd[k] = Math.max(0, p.cd[k] - dt); p.safe = Math.max(0, (p.safe || 0) - dt);
@@ -198,7 +198,7 @@ const Game = (() => {
   const puff = (x, z) => fx.push({ k: 'puff', x, y: z, age: 0, ms: 420 });
 
   function step(dt) {
-    if (state === 'yard') { Yard.step(dt); if (state !== 'yard') return; if (pet.care > 0) pet.t += dt; else { if (D.CARE.some(c => c.k === pet.act)) act(pet, 'stand'); kitty(dt); } cam += (clamp(p.x - W * .5, 0, Math.max(0, Yard.M.length - W)) - cam) * Math.min(1, dt / 220); return; }
+    if (state === 'yard') { Yard.step(dt); if (state !== 'yard') return; if (pet.care > 0) pet.t += dt; else { if (D.CARE.some(c => c.k === pet.act)) act(pet, 'stand'); kitty(dt); } cam += (clamp(p.x - W * .5, -130, Math.max(-130, Yard.M.length + 60 - W)) - cam) * Math.min(1, dt / 220); return; }
     now += dt; for (const k in p.buff) if ((p.buff[k].left -= dt) <= 0) { delete p.buff[k]; p.hp = Math.min(p.hp, life()); } hero(dt); for (const f of foes) foe(f, dt); foes = foes.filter(f => f.act !== 'dead' || f.t < (f.king ? D.KING.end[3] : 900)); kitty(dt);
     // near = flies to you, a bit away = the pet brings it, left far behind = simply yours: nothing is lost, nobody waits for it
     loot = loot.filter(l => { l.age += dt; if (l.y > 0 || l.vy > 0) { l.vy -= 520 * dt / 1000; l.y = Math.max(0, l.y + l.vy * dt / 1000); l.x = clamp(l.x + l.vx * dt / 1000, cam + 20, cam + W - 20); if (!l.y) l.vy = 0; return 1; } const dx = p.x - l.x, dz = p.z - l.z, d = Math.hypot(dx, dz); if (d > 520 && l.age > 900) { take(l); return 0; } if (l.age > 450 && d < 150 && p.hp > 0) { const v = 420 * dt / 1000 / d; l.x += dx * v; l.z += dz * v; if (d < 24) { take(l); return 0; } } return 1; });
@@ -227,7 +227,7 @@ const Game = (() => {
     const L = [...(yard ? Yard.list(g) : []), ...foes.filter(f => f.king).map(f => [f.z, () => { shade(f.x, f.z, 66 - (f.up || 0) * .2); const a = kingAct(f); if (f.act === 'dead') g.globalAlpha = clamp((D.KING.end[3] - f.t) / 300, 0, 1); Art.draw(g, 'king', a, a === 'hurt' ? 230 - f.ow : f.t * (f.mad && a === 'walk' ? 1.6 : 1), f.x + (['crouch', 'wind', 'ready'].includes(f.act) ? Math.sin(f.t / 16) * 1.5 : 0), f.z - (f.up || 0) - (f.act === 'dash' ? Math.abs(Math.sin(f.t / 70)) * 7 : 0), f.dir, { lit: f.flash > 0 }); g.globalAlpha = 1; if (['flat', 'tired', 'dizzy'].includes(a) && f.act !== 'dead') Art.pic(g, 'fx', 29, f.x + f.dir * 20, f.z - (a === 'flat' ? 84 : a === 'tired' ? 150 : 158), 40); }]),
       ...foes.filter(f => !f.king).map(f => [f.z, () => { shade(f.x, f.z, 26 * f.size); if (f.act === 'dead') g.globalAlpha = clamp((900 - f.t) / 350, 0, 1); Art.draw(g, f.k, f.stun > 0 ? 'dizzy' : f.act, f.act === 'hit' ? f.t * (f.d.round ? .5 : 1) : f.t, f.x + (f.act === 'warn' && f.t > f.d.warn * f.late * .6 ? Math.sin(f.t / 14) * 1.5 : 0), f.z, f.d.round && f.act === 'hit' && f.t % 130 < 65 ? -f.dir : f.dir, { size: f.size, lit: f.flash > 0 || f.act === 'warn' && f.t % 220 < 70 }); if (f.act === 'warn') Art.pic(g, 'fx', 30, f.x - f.dir * 20 * f.size, f.z - f.d.h * f.size - 4, 26); g.globalAlpha = 1;
       if (f.hp > 0 && (f.hp < f.max || f.boss)) { const w = 44 * f.size, y = f.z - f.d.h * f.size - 14; g.fillStyle = Art.INK; g.fillRect(f.x - w / 2 - 2, y - 2, w + 4, 8); g.fillStyle = '#f6d7a0'; g.fillRect(f.x - w / 2, y, w, 4); g.fillStyle = '#d3261b'; g.fillRect(f.x - w / 2, y, w * f.hp / f.max, 4); if (f.boss) text('ตัวหัวหน้า', f.x, y - 7, 13, '#ffd23f'); } }]),
-      [p.z, () => { shade(p.x, p.z, 28); if (p.safe > 0 && p.act !== 'roll' && now % 160 < 70) g.globalAlpha = .45; const hop = p.act === 'win' ? Math.max(0, Math.sin((p.t - 170) / 340 * Math.PI)) * 18 * (p.t > 170 && p.t < 510) : 0; Art.draw(g, p.who, p.act, p.act === 'roll' ? p.t * 340 / H.rollMs : p.t, p.x, p.z - hop, p.dir, { sword: ['drink', 'eat', 'pick'].includes(p.act) || yard ? -1 : D.SWORDS[p.sword].pic, tool: yard && { dig: 36, water: 37 }[p.act] }); g.globalAlpha = 1; slash(); }],
+      [p.z, () => { shade(p.x, p.z, 28); if (p.safe > 0 && p.act !== 'roll' && now % 160 < 70) g.globalAlpha = .45; const hop = p.act === 'win' ? Math.max(0, Math.sin((p.t - 170) / 340 * Math.PI)) * 18 * (p.t > 170 && p.t < 510) : 0; Art.draw(g, p.who, p.act, p.act === 'roll' ? p.t * 340 / H.rollMs : p.t, p.x, p.z - hop, p.dir, { sword: ['drink', 'eat', 'pick'].includes(p.act) || yard ? -1 : D.SWORDS[p.sword].pic, tool: yard && { dig: 36, water: 37, hammer: 38 }[p.act] }); g.globalAlpha = 1; slash(); }],
       [pet.z, () => { shade(pet.x, pet.z, 18); Art.draw(g, pet.k, pet.act, pet.t, pet.x, pet.z, pet.dir); }],
       ...pots.filter(o => o.x > c - 60 && o.x < c + W + 60).map(o => [o.z, () => { if (!o.open) shade(o.x, o.z - 3, 26); Art.prop(g, o.pic + o.open, o.x, o.z, o.k); }]),
       ...(chest ? [[chest.z, () => { shade(chest.x, chest.z - 6, 40); Art.pic(g, 'items', chest.open ? 31 : 30, chest.x, chest.z - 34, 82, 0, -1); if (!chest.open) Art.pic(g, 'fx', 20 + Math.floor(now / 160) % 4, chest.x + 26, chest.z - 66, 34); }]] : []),
@@ -303,6 +303,7 @@ const Game = (() => {
   }
   const tapAt = (x, y) => { if (state === 'yard' && !Home.open && !Bag.open) { const k = scale / (cv.width / cv.clientWidth); Yard.tap(x / k + cam, y / k); } };
   const picHtml = i => `<i class="ic" style="${Art.css(i)}"></i>`;
-  return { start, begin, home, say, act, text, tapAt, pic: picHtml, keep, life, put, hold, use, icon, needHtml, ready, swap, hud, get s() { return { p, pet, foes, loot, chest, state, at, cam, W, now, tally }; } };
+  const boom = (x, y) => { fx.push({ k: 'burst', x, y, age: 0, ms: 320, r: 130, a: 0 }); for (const s of [-60, 0, 60]) puff(x + s, 290); shake = 150; };
+  return { start, begin, home, say, act, puff, boom, text, tapAt, pic: picHtml, keep, life, put, hold, use, icon, needHtml, ready, swap, hud, get s() { return { p, pet, foes, loot, chest, state, at, cam, W, now, tally }; } };
 })();
 Game.start();

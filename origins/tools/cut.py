@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Cuts the 4x4 magenta sheets of origins/art/src/ into game sheets: every frame 200x200, feet on y=188.
-Run: python3 origins/tools/cut.py [cat rat fx items swords field props]  -> origins/public/art/<who>.webp (rows = animations) + <who>.json
+Run: python3 origins/tools/cut.py [cat rat fx items swords field props build crops]  -> origins/public/art/<who>.webp (rows = animations) + <who>.json
 A new character = one entry in WHO: sheet -> 4 rows of (name, order to play, ms a frame, options).
 Options: air = frames off the ground (keep their height), base = foot line when a tail or bowl hangs lower,
 lock = slide the frames so the head stays put (index of the frame to follow), once = plays once,
@@ -187,6 +187,18 @@ def props():      # 16 things of the field, 250 px a cell, their feet on the bot
         if i in (5, 6, 7, 10, 11, 12, 13, 15): c[y-9:] = 0; y -= 10            # the drawn ground line
         z = np.zeros_like(c); z[IN-1-y:] = c[:y+1]; out[i//4*250:i//4*250+250, i % 4*250:i % 4*250+250] = small(z, 250, 250)
     print('props', save('props', out, 128), 'KB')
+def build():      # home_1: 4 buildings x 4 steps, 300 px a cell. One shift for the whole row, so the steps stay exactly on top of each other
+    im = clean('home_1_build.jpg'); out = np.zeros((1200, 1200, 4), 'uint8')
+    for r in range(4):
+        row = im[r*IN:(r+1)*IN]; y = np.nonzero((row[..., 3] > 128).sum(1) > 6)[0].max(); z = np.zeros_like(row); z[IN-1-y:] = row[:y+1]
+        for c in range(4): out[r*300:r*300+300, c*300:c*300+300] = small(z[:, c*IN:(c+1)*IN], 300, 300)
+    print('build', save('build', out, 128), 'KB')
+def crops():      # crop_1: 4 vegetables x 4 ages, 128 px a cell, roots on the bottom line
+    im = clean('crop_1.jpg'); out = np.zeros((512, 512, 4), 'uint8')
+    for i in range(16):
+        c = im[i//4*IN:(i//4+1)*IN, i % 4*IN:(i % 4+1)*IN]; y = np.nonzero((c[..., 3] > 128).sum(1) > 2)[0].max(); z = np.zeros_like(c); z[IN-1-y:] = c[:y+1]
+        out[i//4*128:i//4*128+128, i % 4*128:i % 4*128+128] = small(z, 128, 128)
+    print('crops', save('crops', out, 128), 'KB')
 def pick():       # the page where you choose: standing and winning, hero then heroine, 250 px a cell (after hero + girl)
     import json; out = []
     for w in ('hero', 'girl'):
@@ -197,4 +209,4 @@ def pick():       # the page where you choose: standing and winning, hero then h
     print('pets', save('pets', np.vstack(pets)), 'KB')
     print('pick', save('pick', np.vstack(out), 128), 'KB')
 if __name__ == '__main__':
-    for w in sys.argv[1:] or [*WHO, *ICONS, 'swords', 'field', 'props', 'pick']: cut(w) if w in WHO else icons(w) if w in ICONS else globals()[w]()
+    for w in sys.argv[1:] or [*WHO, *ICONS, 'swords', 'field', 'props', 'build', 'crops', 'pick']: cut(w) if w in WHO else icons(w) if w in ICONS else globals()[w]()

@@ -2,7 +2,7 @@
 const Rules = (D => ({
   expFor: lv => Math.round(40 * lv ** 2.1),
   life: lv => D.HERO.hp + D.HERO.hpLv * lv,
-  attack: (sword, lv) => sword * (1 + D.HERO.atkLv * lv),
+  attack: (sword, lv, plus = 0) => sword * (1 + D.HERO.atkLv * lv) * (1 + D.PLUS.atk * plus),
   damage: (atk, move, double) => Math.max(1, Math.round(atk * move * (double ? 2 : 1))),
   foeLife: (blows, atk, boss) => Math.round(blows * atk * (boss ? D.DROP.boss : 1)),
   coins: map => Math.round(5 + .55 * (map - 1)),
@@ -36,6 +36,13 @@ const Rules = (D => ({
   growLeft: (q, now) => Math.max(0, D.CROPS[q.c].min * 60000 - Rules.grown(q, now)) * (q.wet ? 1 : 2),
   plotJob: (q, now) => !q ? 'dig' : !q.c ? 'sow' : !Rules.growLeft(q, now) ? 'pick' : q.wet ? '' : 'water',
   water(q, now) { q.g = Rules.grown(q, now); q.at = now; q.wet = 1; },
+  // ---- the house: { room: 0..4, kitchen, work, pet } = pieces standing
+  built: (h, k) => (h?.[k] || 0) >= 4,
+  rooms: h => D.YARD.lots.filter(l => l.room && Rules.built(h, l.k)).length,
+  chest: h => D.CHEST + 20 * Rules.rooms(h), plots: h => D.YARD.plots.n + D.YARD.plots.more * Rules.rooms(h),
+  // the forge: n = steps done, fails = tries lost in a row on this step
+  chance: (n, fails) => Math.min(100, D.PLUS.chance[n] + D.PLUS.luck * fails),
+  forge(n, fails, rnd = Math.random) { return rnd() * 100 < Rules.chance(n, fails) ? [n + 1, 0] : [n, fails + 1]; },
   // is somebody at (dx, dz) from the striker inside the blow? dx is measured along the way they face
   inReach: (m, dx, dz) => Math.abs(dz) < 27 && dx < m.reach && dx > (m.back || m.round ? -m.reach : -14),
   // is (x, z) on the red ground of a blow?
