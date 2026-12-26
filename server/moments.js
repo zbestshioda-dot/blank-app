@@ -83,7 +83,7 @@ const FEST = [
     '@d_market:...โธ่ ถ้าหิวก็มาขอดี ๆ สิ (เจ๊แอบหยิบให้อีกพวง)', '@d_market:เอ้า อันนี้ของเธอ ค่าวิ่งไล่แมว'] },
 ];
 function festDue(a, today, fest, outdoors, rnd = Math.random) { const m = st(a); return fest && outdoors && m.fD !== today && rnd() < 0.1; }
-function festPick(a, rnd = Math.random) { const m = st(a), left = FEST.filter(f => !(m.fs || []).includes(f.id)), pool = left.length ? left : FEST; return pool[Math.floor(rnd() * pool.length)]; }
+function festPick(a, rnd = Math.random, sees = () => true) { const m = st(a), ALL = FEST.filter(f => sees(f.who)), left = ALL.filter(f => !(m.fs || []).includes(f.id)), pool = left.length ? left : ALL; return pool[Math.floor(rnd() * pool.length)]; }
 function festSent(a, today, f) { const m = st(a); m.fD = today; m.fs = [...new Set([...(m.fs || []), f.id])]; }
 const festLines = (f, player) => f.lines.map(l => { const r = /^@([a-z_0-9]+):(.*)$/.exec(l); return r ? { s: r[1], x: r[2].replaceAll('{n}', player) } : { x: l.replaceAll('{n}', player) }; });
 

@@ -53,7 +53,7 @@ function r9S2() {
 }
 // 🎫 season 3 «คนที่คุณยังไม่ได้บอก»: one chapter a day; the answers to its questions stay in this browser
 function r9S3() {
-  const s = me.s3 || { ch: 0, st: 0, f: {}, cday: -1, dead: {}, lt: {} }, A = G.s3.ch, c = A[s.ch], f = s.f || {}, today = Math.floor((Date.now() + 7 * 3600e3) / 864e5), ok = x => !x || (x[0] === '!' ? !f[x.slice(1)] : !!f[x]);
+  const s = me.s3 || { ch: 0, st: 0, f: {}, cday: -1, dead: {}, lt: {} }, A = G.s3.ch, c = A[s.ch], f = s.f || {}, today = Math.floor((Date.now() + 7 * 3600e3) / 864e5), ok = x => !x || x.split('&').every(k => k[0] === '!' ? !f[k.slice(1)] : !!f[k]);
   let i = s.st || 0; while (c && c.steps[i] && !ok(c.steps[i].if)) i++;
   const st = c?.steps[i], shut = c && !me.admin && !s.st && s.ch > 0 && today <= s.cday, n = x => Number.isInteger(x.ch) ? x.ch : '★', adv = { t: 's3', op: 'adv' }, on = st?.k === 'stat' && s.sb != null, got = on ? Math.max(0, (me.stats?.[st.stat] || 0) - s.sb) : 0;
   const hero = !c ? fkHero({ c: 'cine', bg: fkMs(A[A.length - 1].bg), k: 'ภาค 3', t: 'อ่านถึงบทล่าสุดแล้ว', p: 'บทต่อไปกำลังมา' })

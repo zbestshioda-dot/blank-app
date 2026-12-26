@@ -1,8 +1,8 @@
 'use strict';
-/* 🎫 season 3's seven questions and eight small games, played on the stage of storyscene.js: the last picture stays behind them, darker (23 Dec; before: a flat dark box).
+/* 🎫 season 3's seven questions and ten small games, played on the stage of storyscene.js: the last picture stays behind them, darker (23 Dec; before: a flat dark box).
    (part of game.js: the server puts this file back at its `//#part storygames.js` line, inside game.js's wrapper)
    The rules did not change: 0–3 stars only open extra lines and never stop the story; the answers stay in this browser (localStorage lt_s3q), the server only hears "done".
-   Pictures are drawn here as SVG. Look = public/css/storyscene.css. Try one: __lt.s3Mg('heart' | 'dough' | 'star' | 'match' | 'pull' | 'breath' | 'wet' | 'awake') */
+   Pictures are drawn here as SVG. Look = public/css/storyscene.css. Try one: __lt.s3Mg('heart' | 'dough' | 'star' | 'match' | 'pull' | 'breath' | 'wet' | 'awake' | 'smoke' | 'candle') */
 const S3Q_FB = { 1: 'ใครสักคน', 2: 'ใครสักคน', 3: '(ซองเปล่า... ไม่มีคำไหนเขียนไว้)', 5: 'ใครสักคน', 7: 'พรุ่งนี้' };
 function s3ans() { try { return JSON.parse(localStorage.getItem('lt_s3q') || '{}') || {}; } catch { return {}; } }
 function s3q(i) { return String(s3ans()[i] || '').trim() || S3Q_FB[i] || ''; }
@@ -63,6 +63,8 @@ const SG = {
   breath: { t: 'กดค้างไว้ = หายใจเข้า ปล่อย = หายใจออก', f: sgBreath, quiet: 1 },   // quiet: nothing to win, no stars
   wet: { t: 'แตะคำตามลำดับ ต่อจดหมายให้อ่านได้ใน 30 วินาที', f: sgWet },
   awake: { t: 'แตะเรื่อย ๆ อย่าให้ตาปิด', f: sgAwake, quiet: 1 },
+  smoke: { t: 'เสียงมาจากทางไหน ไปทางนั้น', f: sgSmoke, quick: 1 },
+  candle: { t: 'แตะเทียนที่ดับ จุดใหม่ให้ทันลม', f: sgCandle },
 };
 const sgStars = n => `<div class="sgStars">${[1, 2, 3].map(i => `<i class="${i <= n ? 'on' : ''}" style="--d:${i}">${SG_ART.star}</i>`).join('')}</div>`;
 // each ends with 0–3 stars sent to the server
@@ -167,4 +169,27 @@ function sgAwake(g) {
     const y = `scaleY(${shut.toFixed(3)})`; A.style.transform = B.style.transform = y; R.style.filter = shut > .3 ? `blur(${((shut - .3) * 5).toFixed(1)}px)` : '';
     L.innerHTML = [0, 1, 2, 3, 4].map(i => { const z = ((i / 5 + s * .5) % 1) ** 2.4, y0 = 52 + z * 48, w = .5 + z * 3; return `<path d="M${50 - w / 2} ${y0.toFixed(1)}h${w.toFixed(2)}v${(.8 + z * 9).toFixed(1)}h-${w.toFixed(2)}Z"/>`; }).join('');
   });
+}
+// 🔥 through the smoke: a voice from the left, straight ahead or the right; go that way, faster each time (9 times). 8 / 6 / 3 right = 3 / 2 / 1 stars
+function sgSmoke(g) {
+  const N = 9, CRY = ['ทางนี้!', 'พี่!', 'ลูก!', 'อยู่ตรงนี้!']; g.el.innerHTML = `<div class="sgSm"><i></i><i></i><i></i><b></b></div><div class="sgLR sg3">${['ซ้าย', 'ตรงไป', 'ขวา'].map((t, i) => `<button type="button" class="${['', 'u', 'r'][i]}" aria-label="${t}">${SG_ART.arrow}</button>`).join('')}</div>`; g.dots(N);
+  const R = g.el.firstElementChild, V = R.lastElementChild, B = [...g.el.querySelectorAll('.sgLR button')]; let k = 0, hits = 0, want = 0, t0 = 0, shut = 1; const ms = () => 1900 - k * 90;
+  const show = () => { if (g.over) return; if (k >= N) return g.end(hits >= 8 ? 3 : hits >= 6 ? 2 : hits >= 3 ? 1 : 0); want = Math.floor(Math.random() * 3); V.textContent = tr(CRY[Math.floor(Math.random() * CRY.length)]); V.className = ''; void V.offsetWidth; V.className = 'v' + want; FX.play('click'); t0 = performance.now(); shut = 0; };
+  const res = ok => { shut = 1; g.dot(k, ok); k++; V.className = ''; if (ok) { hits++; FX.play('ding'); } else navigator.vibrate?.(30); R.classList.remove('ok', 'no'); void R.offsetWidth; R.classList.add(ok ? 'ok' : 'no'); setTimeout(show, 330); };
+  const press = d => { if (!shut && !g.over) res(d === want); };
+  B.forEach((b, d) => b.onpointerdown = () => press(d)); g.key = e => { const d = ['ArrowLeft', 'ArrowUp', 'ArrowRight'].indexOf(e.key); if (d >= 0) { e.preventDefault(); press(d); } };
+  setTimeout(show, 600); g.loop(() => { if (!shut && performance.now() - t0 > ms()) res(false); });
+}
+// 🕯️ candles in the wind for 18 s: tap the ones that went out. More of them when the town came to listen. Lit 85 / 65 / 40% of the time = 3 / 2 / 1 stars
+function sgCandle(g) {
+  const N = me.s3?.f?.eulogy ? 12 : 6, T = 18, lit = Array(N).fill(false);
+  g.el.innerHTML = Array.from({ length: N }, (_, i) => `<button type="button" class="sgCn" aria-label="เทียนเล่มที่ ${i + 1}">${sgSvg('<ellipse cx="30" cy="92" rx="20" ry="6" fill="#7a5a2a"/><path d="M20 44h20v46H20Z" fill="#fff3d6" stroke="#c9a96a" stroke-width="2"/><path d="M30 44v-8" stroke="#4a3520" stroke-width="3"/><path class="fl" d="M30 6c9 12 11 18 11 23a11 11 0 0 1-22 0c0-5 2-11 11-23Z" fill="#ffb52e"/><path class="fl" d="M30 18c4 6 5 9 5 12a5 5 0 0 1-10 0c0-3 1-6 5-12Z" fill="#fff6c9"/>', '0 0 60 100')}</button>`).join('');
+  const B = [...g.el.querySelectorAll('.sgCn')], t0 = performance.now(); let last = t0, sum = 0, all = 0, gust = 2200;
+  const tap = i => { if (g.over || !B[i] || lit[i]) return; lit[i] = true; B[i].classList.add('on'); FX.play('ding'); };
+  B.forEach((b, i) => b.onpointerdown = () => tap(i));
+  g.loop(() => {
+    const now = performance.now(), t = now - t0, dt = Math.min(200, now - last); last = now; if (t > 3500) { sum += dt * lit.filter(Boolean).length / N; all += dt; }   // the first seconds are for lighting them all
+    if (t > gust && t < T * 1000 - 2500) { gust = t + 1500 - t / 40; const on = lit.map((v, i) => v ? i : -1).filter(i => i >= 0).sort(() => Math.random() - .5).slice(0, N > 6 ? 2 : 1); on.forEach(i => { lit[i] = false; B[i].classList.remove('on'); }); if (on.length) { FX.play('whoosh'); g.el.classList.remove('wd'); void g.el.offsetWidth; g.el.classList.add('wd'); } }
+  });
+  g.clock(T, () => { const p = sum / (all || 1); g.end(p >= .85 ? 3 : p >= .65 ? 2 : p >= .4 ? 1 : 0); });
 }

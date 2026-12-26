@@ -37,6 +37,7 @@ console.log('ok   moments 2');
 { const a = {};
   assert.ok(M.festDue(a, 5, true, true, () => 0)); assert.ok(!M.festDue(a, 5, false, true, () => 0));
   const f1 = M.festPick(a, () => 0); M.festSent(a, 5, f1); assert.ok(!M.festDue(a, 5, true, true, () => 0)); assert.ok(M.festDue(a, 6, true, true, () => 0));
+  assert.ok([0, .5, .99].every(r => M.festPick({}, () => r, id => id !== 'mprang').who !== 'mprang' && M.festPick({ moments: { fs: M.FEST.map(f => f.id) } }, () => r, id => id !== 'mprang').who !== 'mprang'), 'who has gone never comes');
   const f2 = M.festPick(a, () => 0); assert.notStrictEqual(f2.id, f1.id);
   const L = M.festLines(M.FEST[0], 'โอ๊ต'); assert.ok(L.some(l => l.s === 'mprang')); }
 console.log('ok   moments 3');

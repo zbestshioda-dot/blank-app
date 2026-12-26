@@ -38,6 +38,16 @@ T('the death scene records the day; the last letter comes 7 days later, once', (
   assert.equal(S.letterReady(s, 'dam', 56), false); assert.equal(S.letterReady(s, 'dam', 57), true);
   s.lt.dam = 1; assert.equal(S.letterReady(s, 'dam', 80), false);
 });
+T('the fire: one of the two, never both; later chapters follow what was chosen', () => {
+  const i = S.CH.findIndex(c => c.ch === 25), run = pick => { const s = S.fresh(); s.ch = i; walk(s, 9, { save: pick }); return s; }, a = run('mp'), b = run('sj');
+  assert.deepEqual([a.dead, b.dead], [{ somjai: 9 }, { mprang: 9 }]);
+  const st = S.CH[i].steps.find(x => x.sec); assert.ok(st.opts.some(o => o.id === st.auto), 'time runs out = a real answer');
+  for (const s of [a, b]) for (const e of ['tell', 'alone']) {   // nobody who has gone speaks again in chapters 26 and 27
+    const z = structuredClone(s), who = Object.keys(z.dead)[0], said = []; while (S.CH[z.ch] && S.CH[z.ch].ch < 28) { const q = S.step(z); if (q.k === 'choice') S.pick(z, (q.opts.find(o => o.id === e) || q.opts[0]).id); said.push(...q.lines, ...(q.win || []), ...(q.lose || [])); S.advance(z, 10); }
+    assert.ok(said.length > 30 && !said.some(l => l.startsWith('@' + who) || l.startsWith('@dam')), `${who} speaks after the fire`);
+  }
+  assert.ok(S.ok('a&!b', { a: 1 }) && !S.ok('a&!b', { a: 1, b: 1 }) && !S.ok('a&b', { a: 1 }));
+});
 T('stars are 0–3 whole numbers', () => { assert.equal(S.stars(9), 3); assert.equal(S.stars(-1), 0); assert.equal(S.stars('x'), 0); assert.equal(S.stars(2.7), 2); });
 T('whoever died is gone from the town, except for the one who loves them', () => {
   const a = { s3: { dead: { dam: 5 } }, folk: { dam: { p: 9 }, may: { p: 1 } } };

@@ -47,7 +47,7 @@ function momentsTick() {
     if (!a.ws || a.pose || a.call || !a.created) continue;
     const home = inOwnHome(a) && D.areaAt(a.x, a.y)?.rk === 'house', out = areaId(a) === 'town' && !D.roomAt(a.x, a.y);
     if (MOM.festDue(a, today, fest, out)) {   // 🎪 a festival surprise: help out, a little reward, closer with the one you helped
-      const f = MOM.festPick(a); MOM.festSent(a, today, f); const def = town.FOLK_DEF[f.who], it = f.item && D.ITEMS[f.item];
+      const f = MOM.festPick(a, Math.random, id => !S3.gone(a, id)); MOM.festSent(a, today, f); const def = town.FOLK_DEF[f.who], it = f.item && D.ITEMS[f.item];
       credit(a, f.money); if (it) addItem(a, f.item, 1); if (def) folkAdd(a, def, 2, 'fest'); town.joy(a, 10); a.sd = true;
       send(a, { t: 'moment', title: f.title, lines: [...MOM.festLines(f, a.name), { x: `🎁 ได้ ${money(f.money)}${it ? ` + ${it.icon}${it.name}` : ''}${def ? ` · 💞 สนิทกับ${MOM.shortName(def.name)}มากขึ้น` : ''}`, sys: 1 }] });
       continue;

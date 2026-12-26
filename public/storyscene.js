@@ -24,6 +24,7 @@ const SS_PIC = {
   s3_choei_sunset: 'gold _44 choei38 me54', s3_forget: 'fog _46 may35 tonkla42 me57', s3_match: 'dust _38-65 me37 tonkla65', s3_party: 'gold _40 dam15,50 choei29,48 somjai41 mprang59,52 tonkla67,48 me82', s3_walk_night: 'fly _31-64 dam31 me64',
   s3_rain_pier: 'rain _36-66 dam34 me66', s3_envelope: 'rain _35-66 me35 dam66', s3_push: 'rain _62 dam53 me73', s3_water: 'rain _52,40 dam40 me81', s3_spirit: '_38 dam34 me70', s3_letter: 'rain _44 me40', epilogue: 'leaf _62 joe40,55 somjai53,60 dam65,55 mprang79,80 choei88,58',
   t_may_2: 'gold _30-72 may30 me72', t_may_19: 'dust _34-62 may34 me61', t_may_43: 'gold _38-66 may38 me65', t_somjai_50: 'gold _40-80 joe40 somjai82 me20', t_joe_13: 'dust _40-76 joe41 me77', n_ticket_somjai: 'gold _37-64 somjai37 me64',
+  s3_fire_in: 'ember _48', s3_fire_out: 'ember _40', s2_joe_coffee: 'dust _56',
   bus99_door: 'rain _46,42', bus99_inside: 'dust _50,36 pax50,42', bus99_gone: 'mag _50,58',   // daily.js busRide
   fam_propose: 'gold _48,45', fam_wedding: 'gold _50,60', fam_stork: 'dust _48,62',   // family.js
   'end/happy': 'dust _48,60', 'end/true': '_70,60', 'end/love': 'gold _58,60', 'end/friendship': 'leaf _48,50', 'end/tragic': 'fog _33,45', 'end/secret': 'star _48,55',
@@ -165,6 +166,10 @@ function ssTail() {
   const L = ssOpts(msQ), op = ssE('.ssOp'); if (!L.length) return;
   op.innerHTML = L.map(([t], i) => `<button type="button" class="ssO" style="--d:${i}" data-raw>${ssWord({ x: t })}</button>`).join('') + '<button type="button" class="ssNo">ยังไม่ตัดสินใจ</button>'; $('#msCut').classList.add('ask');
   op.querySelectorAll('.ssO').forEach((b, i) => b.onclick = () => { if (op.classList.contains('done')) return; op.classList.add('done'); b.classList.add('on'); FX.play('snap'); navigator.vibrate?.(18); setTimeout(() => ssGo(L[i][1]), 520); });   // the ticket is punched, then it goes
+  if (msQ.s3sec) {   // ⏳ no time to think it over: the bar runs out, then the story decides (onclick, not click(): couple.js stops clicks no finger made)
+    const q = msQ; op.querySelector('.ssNo').remove(); op.insertAdjacentHTML('afterbegin', `<div class="ssSec"><i style="animation-duration:${q.s3sec}s"></i></div>`); FX.play('heart');
+    setTimeout(() => { if (msQ === q && !op.classList.contains('done')) op.querySelectorAll('.ssO')[q.s3auto]?.onclick(); }, q.s3sec * 1000); return;
+  }
   op.querySelector('.ssNo').onclick = () => { if (!msQ) return; const ss = msQ.ss; FX.play('click'); msClose(); if (ss > 1) FN.openMain({ ss }); };   // nobody is trapped: the story window asks again
 }
 // send a story step and keep the picture until the next scene comes (1.4 s: nothing came, a toast said why)

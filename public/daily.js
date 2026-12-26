@@ -1129,7 +1129,7 @@ const nevSeen = k => { try { return localStorage.getItem('nev_' + k); } catch { 
 const nevHourOk = h => { if (!h) return true; const x = hourNow(); return h[0] < h[1] ? x >= h[0] && x < h[1] : x >= h[0] || x < h[1]; };
 function nevParty(rk, dt) {   // 🎂 a townsperson's birthday today: the place throws them a party
   const b = FOLKS?.find(f => f.bday && f.bday[0] === dt.month + 1 && f.bday[1] === dt.day && f.id !== NEV_HOST[rk] && !f.gone); if (!b) return null;
-  const nm = msNm(b.id), h = NEV_HOST[rk], g = ['dam', 'may', 'joe', 'mprang', 'tonkla'].filter(x => x !== b.id).slice(0, 2);
+  const nm = msNm(b.id), h = NEV_HOST[rk], g = ['dam', 'may', 'joe', 'mprang', 'tonkla', 'james'].filter(x => x !== b.id && !me.gone?.includes(x)).slice(0, 2);
   return { id: 'bd_' + b.id, t: `🎂 วันเกิด${nm}`, L: [[0, 'ไฟในร้านดับวูบ... แล้วเทียนบนเค้กก็ค่อยๆ สว่างขึ้น'], [g[0], '♪ แฮปปี้เบิร์ธเดย์ ทู ยู~ ♪'], [g[1], `♪ สุขสันต์วันเกิด${nm}~ ♪`], [b.id, 'ทุกคน... นี่เตรียมเซอร์ไพรส์กันตั้งแต่เมื่อไหร่!'], [h, `ตั้งแต่เมื่อวานแล้วจ้ะ อธิษฐานแล้วเป่าเทียนเลย!`], [b.id, `{n} มาพอดีเลย! มากินเค้กด้วยกันสิ วันนี้ฉลองกันยาวๆ`]] };
 }
 function nevTick() {

@@ -44,7 +44,7 @@ async function press(c, m) { c.play = null; c.toasts = []; await sleep(95); c.se
   const L = await press(c, { op: 'letter', who: 'dam' }); assert(L.letter === 'dam' && L.lines.length > 3, 'the last letter comes a week later');
   // 🕯️ พี่ดำ has left the town for this player only; his own story is read on from anywhere, as a memory
   const damOf = async p => { p.folks = null; p.send({ t: 'folks' }); await until('the townsfolk', () => p.folks); return p.folks.list.find(f => f.id === 'dam'); };
-  assert.deepEqual(c.me.gone, ['dam']); assert.deepEqual(b.me.gone, []);
+  assert.deepEqual(c.me.gone, ['dam', 'somjai']); assert.deepEqual(b.me.gone, []);
   const d = await damOf(c), e = await damOf(b); assert(d.gone && d.npc == null && d.x == null && !d.req, 'only the album remembers him'); assert(!e.gone && e.npc != null && e.req, 'others still meet him');
   const s0 = c.folks.stories.find(s => s.o === 'dam'); assert.equal(s0.state, 'on'); assert.equal(s0.step.npc, 'dam');
   c.send({ t: 'story', o: 'dam' }); await until('his story goes on', () => c.say); assert.equal((await damOf(c), c.folks.stories.find(s => s.o === 'dam').si), 1);

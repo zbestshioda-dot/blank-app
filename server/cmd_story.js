@@ -232,7 +232,7 @@ module.exports = town => {
         const x = finish(c); return x.fin || x.more ? out(c, st, [], x) : null;   // nothing to say: straight on to what comes next
       }
       const L = fmt(st.lines, st.bg || c.bg);
-      if (st.k === 'choice') return out(c, st, [...L, ...fmt([st.q || ''], st.bg || c.bg)], { s3opts: st.opts.map(o => ({ id: o.id, t: o.t })) });
+      if (st.k === 'choice') return out(c, st, [...L, ...fmt([st.q || ''], st.bg || c.bg)], { s3opts: st.opts.map(o => ({ id: o.id, t: o.t })), s3sec: st.sec, s3auto: st.sec && st.opts.findIndex(o => o.id === st.auto) });
       if (st.k === 'quiz') return out(c, st, L, { s3quiz: 1 });
       if (st.k === 'mg') return out(c, st, L, { s3mg: st.mg });
       return out(c, st, L, finish(c));

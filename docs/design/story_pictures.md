@@ -1,4 +1,4 @@
-# 🎬 ภาพประกอบเนื้อเรื่องหลักที่ยังไม่มี (20 ฉาก)
+# 🎬 ภาพประกอบเนื้อเรื่องหลักที่ยังไม่มี (22 ฉาก)
 
 ตอนนี้ฉากเหล่านี้ใช้ภาพใกล้เคียงแทนไว้ก่อน ได้ภาพเมื่อไหร่ใส่แทนได้ทันที (โค้ดรอชื่อไฟล์ไว้แล้ว: `or('x_…', ภาพที่ใช้แทน)` ใน `server/storyscene.js`)
 
@@ -8,6 +8,17 @@
 ## สไตล์ (วางนำหน้าทุก prompt)
 ```
 Painted anime / webtoon illustration, clean dark ink lines, soft cel shading, cinematic light, a small Thai seaside town. Use exactly the same characters, clothes and drawing style as in the attached reference sheet (names are written under the faces). Wide 16:9 picture, full bleed, no frame. Heads and faces stay in the upper half of the picture, each person fits into one third of the width; the bottom quarter is calm and dark because a text box covers it. No text, no letters, no numbers, no logo, no watermark.
+```
+
+## สำคัญสุด: ฉากไฟไหม้ ภาค 3 บท 25 (2 ฉาก · ตอนนี้ใช้ภาพย้อมแสงจาก `tools/fire_scenes.py`)
+
+**A. `x_fire_in` ในบ้านที่เต็มไปด้วยควัน**
+```
+Inside a small Thai wooden house at night, thick dark smoke under the ceiling, warm orange light from behind two doors: one half open door on the left, one closed door on the right. PLAYER stands in the middle seen from behind, a wet cloth over his nose, looking from one door to the other. A purple paper star lies on the floor. No flames on people, nobody hurt, no blood. Tense, quiet.
+```
+**B. `x_fire_out` หน้าบ้านตอนตีสอง**
+```
+Night street in front of a small Thai wooden house with a potted plant shop beside it. Orange glow behind the windows, a column of dark smoke against the stars. JOE, white shirt with a torn sleeve, is held back by two neighbours and reaches out toward the door. Nobody hurt, no blood. Sad and dramatic.
 ```
 
 ## ต้องมี (14 ฉาก)
