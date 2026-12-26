@@ -20,5 +20,5 @@ function rkTop(rt) {
 }
 function rkJobs() {
   const C = wd?.lbc || {}, ks = Object.keys(G.careers).filter(c => C[c]?.length);
-  return ks.length ? `<div class="rkJ sfP">${ks.map(c => `<section>${pplPic({ bg: JB_BG[c] ?? 0, L: [{ f: { ...(C[c][0].name === me.name ? pplMe() : pplIn(C[c][0].name) || {}), of: c }, x: 50 }], h: .9, d: .04 })}<div><b>${esc(G.careers[c].name)}</b>${C[c].map((r, i) => `<p class="${r.name === me.name ? 'me' : ''}"><i class="m${i + 1}">${i + 1}</i><span data-raw>${esc(r.name)}</span><em>Lv.${r.lv}</em></p>`).join('')}</div></section>`).join('')}</div>` : '<p class="fkNo">ยังไม่มีใครติดอันดับ</p>';
+  return ks.length ? `<div class="rkJ lzP">${ks.map(c => `<section>${pplPic({ bg: JB_BG[c] ?? 0, L: [{ f: { ...(C[c][0].name === me.name ? pplMe() : pplIn(C[c][0].name) || C[c][0].ch || {}), of: c }, x: 50 }], h: .9, d: .04 })}<div><b>${esc(G.careers[c].name)}</b>${C[c].map((r, i) => `<p class="${r.name === me.name ? 'me' : ''}"><i class="m${i + 1}">${i + 1}</i><span data-raw>${esc(r.name)}</span><em>Lv.${r.lv}</em></p>`).join('')}</div></section>`).join('')}</div>` : '<p class="fkNo">ยังไม่มีใครติดอันดับ</p>';
 }

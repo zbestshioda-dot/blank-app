@@ -54,7 +54,7 @@ const bigBed = () => { const n = near, h = n?.type === 'yfield' && !n.tile && n.
 let handLast = { t: -1e9 };
 const handAct = (ico, lbl, kind, c, msg) => ({ ico, lbl, run: () => { if (digBusy()) return; if (me.energy >= 1) { toolGo(kind, c); handLast = { ico, lbl, t: performance.now() }; if (kind === 3 && c) digLast = { x: c.x, y: c.y, t: performance.now() }; } send({ t: 'yfarm', ...msg }); } });
 function fillGo(c, ok) {
-  if (digBusy()) return; if (me.energy < 5) return send({ t: 'yfarm', k: c.k, op: 'fill', ok });   // (the server says why)
+  if (digBusy()) return; if (me.energy < (farmLevel('hoe')?.energy ?? 5)) return send({ t: 'yfarm', k: c.k, op: 'fill', ok });   // (the server says why)
   toolGo(0, c); setTimeout(() => send({ t: 'yfarm', k: c.k, op: 'fill', ok }), DIG_CFG.wind);   // the soil closes when the blade is down
 }
 function fillAct(c) {
@@ -74,18 +74,37 @@ function bedMiss() {
   const now = Date.now() + clockOff; if (!soilBedOf(h, n.k).some(k => { const c = h[10]?.[k]; return sow ? !c : c?.[2] === 0 && c[1] > now; })) return null;
   return { ico: sow ? '🌱' : '🚿', lbl: sow ? 'หว่านเมล็ด' : 'รดน้ำ', run: () => toast(sow ? 'หันหาช่องดินว่างก่อน' : 'หันหาช่องที่ดินแห้งก่อน', sow ? '🌱' : '💧', false) };
 }
+function pickSoil(cell) {
+  const pick = handAct('🧺', 'เก็บเกี่ยว', 3, cell, { k: cell.k, op: 'harvest' });
+  const house = wd.houses[me.house];
+  if (furnPos(house, 'yship')?.[0] !== 9) return pick;
+  const pl = house[10][cell.k];
+  const ship = handAct('📦', 'ส่งขาย', 3, cell, { k: cell.k, op: 'ship' });
+  return { ico: '🧺', lbl: 'เก็บ / ขาย', run: () => {
+    if (digBusy()) return;
+    popup(G.items[pl[0]].icon + ' ' + esc(G.items[pl[0]].name) + ' · ' + gardenGrade(pl),
+      [['🧺 เก็บใส่กระเป๋า', 'good', pick.run], ['📦 ส่งขายตามดาว', 'primary', ship.run], ['ยกเลิก', '', () => {}]]);
+  } };
+}
+function gardenGrade(pl) {
+  const grade = Number(pl[2] === 1) + Number(!!pl[3]) + Number(!!pl[4]);
+  return ('⭐'.repeat(grade) || 'ธรรมดา') + ' ×' + [1, 1.5, 2, 3][grade];
+}
 function heldNow() {
   WATC = FILC = SOWC = RIPC = DIGC = null;
   if (heldTool && !toolOwn(heldTool)) holdSet('');
   const bb = bigBed();
-  if (RIPC = soilAt(isRipe)) return handAct('🧺', 'เก็บเกี่ยว', 3, RIPC, { k: RIPC.k, op: 'harvest' });   // 🧺 ripe comes first, whatever is in your hand
+  if (RIPC = soilAt(isRipe)) return pickSoil(RIPC);   // 🧺 ripe comes first, whatever is in your hand
   if (bb && isRipe(bb.c)) return handAct('🧺', 'เก็บเกี่ยว', 3, null, { k: bb.k, op: 'harvest' });
   if (heldTool.startsWith('sd_')) { const crop = heldTool.slice(3);
     if (SOWC = soilAt(c => !c)) return handAct('🌱', 'หว่านเมล็ด', 2, SOWC, { k: SOWC.k, op: 'plant', crop });
     if (bb && !bb.c) return handAct('🌱', 'หว่าน 3 เมล็ด', 2, null, { k: bb.k, op: 'plant', crop }); }
-  if (heldTool === 'hoe') { if (!FARMT.hoe_down) ['down', 'up', 'left', 'right'].forEach(d => ftImg('hoe_' + d));   // 🪓 load the hoe art once a hoe is in hand
-    const c = DIGC = digCell(); if (!c) { FILC = fillCell(); return FILC && fillAct(FILC); } return { ico: '⛏️', lbl: 'ขุดดิน', run: () => { if (digBusy()) return; if (me.energy >= 5) { toolGo(0, c); digLast = { x: c.x, y: c.y, t: performance.now() }; } send({ t: 'yfarm', op: 'dig', dir: P.get(myId)?.view || 'down' }); } }; }
-  if (heldTool === 'wcan' && !FARMT.can_down) ['down', 'up', 'left', 'right'].forEach(d => ftImg('can_' + d)), [0, 1, 2, 3].forEach(i => ftImg('can_pour_' + i));   // 🚿 load the can art once in hand
+  if (heldTool === 'hoe') { const base = farmSpriteBase('hoe'); if (!FARMT[base + 'down']) ['down', 'left'].forEach(d => ftImg(base + d));   // 🪓 load the hoe art once a hoe is in hand
+    const c = DIGC = digCell(); if (!c) { FILC = fillCell(); return FILC && fillAct(FILC); } return { ico: '⛏️', lbl: 'ขุดดิน', run: () => { if (digBusy()) return; if (me.energy >= (farmLevel('hoe')?.energy ?? 5)) { toolGo(0, c); digLast = { x: c.x, y: c.y, t: performance.now() }; } send({ t: 'yfarm', op: 'dig', dir: P.get(myId)?.view || 'down' }); } }; }
+  if (heldTool === 'wcan') {
+    const base = farmSpriteBase('wcan');
+    if (!FARMT[base + 'down']) ['down', 'up', 'pour_0', 'pour_1', 'pour_2', 'pour_3'].forEach(d => ftImg(base + d));
+  }   // 🚿 load the can art once in hand
   if (heldTool === 'wcan' && (WATC = waterCell())) return handAct('🚿', 'รดน้ำ', 1, WATC, { k: WATC.k, op: 'water' });
   return bedMiss();
 }
@@ -139,7 +158,7 @@ function soilBedOf(h, k) {
 function soilSprite(set, x, y) {
   const n = set.has(`${x},${y - 1}`), s = set.has(`${x},${y + 1}`), w = set.has(`${x - 1},${y}`), e = set.has(`${x + 1},${y}`);
   const open = (!n) + (!s) + (!w) + (!e);
-  const i = open === 0 ? 0 : open >= 3 ? 15 : open === 1 ? (!n ? 1 : !s ? 2 : !w ? 3 : 4)
+  const i = open === 0 ? 0 : open === 4 ? 15 : open === 3 ? (n ? 9 : s ? 10 : w ? 11 : 12) : open === 1 ? (!n ? 1 : !s ? 2 : !w ? 3 : 4)
     : !n && !w ? 5 : !n && !e ? 6 : !s && !w ? 7 : !s && !e ? 8 : !n && !s ? 13 : 14;
   return 'y_soil' + i;
 }

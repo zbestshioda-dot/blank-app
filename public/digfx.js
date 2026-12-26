@@ -8,7 +8,7 @@ const DIG_CFG = {
   pose: { wind: [.94, 1.06, -2], impact: [1.08, .92, 2] },          // [scaleX, scaleY, offsetY px]; recovery eases back to [1, 1, 0]
   arc: 130,                                                       // the white sweep behind the blade (ms)
   shake: 2, shakeMs: 110,                                         // screen shake (px, ms): my own digs only
-  dirt: ['#7a5230', '#5c3b20', '#a07a4a'], dirtN: 10,
+  dirt: ['#a74e27', '#592316', '#e48b4b'], dirtN: 10,
   art: { dir: 'assets/farmtool/', v: 2 },   // the tool pictures: hoe_<dir>, can_<dir>, can_pour_0..3 (cut by tools/cut_farmtools.py, 32 px a tile)
   // 🚿 the watering can art: can_<dir>.png in the hand, can_pour_0..3 (drawn facing right, flipped for left) while watering
   can: {

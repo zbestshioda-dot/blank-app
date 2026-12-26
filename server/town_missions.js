@@ -326,6 +326,7 @@ function misAct(a, m) {
   if (!a.mis) return;
   if (m.op === 'quit') ecoMis(a, a.mis, 'quit');
   if (m.op === 'quit') { if (a.mis.kind === 'icu') a.icuNext = now() + D.ICU.next / 2; else a.misNext = now() + 30000; if (a.mis.car === 'doctor') { a.icuNext = Math.max(a.icuNext || 0, now() + 22500); a.misNext = Math.max(a.misNext || 0, now() + 22500); } a.mis = null; markMe(a); return toast(a, 'ยกเลิกภารกิจแล้ว', 'ℹ️', false); }   // save-ok: a quit case clears itself
+  if (m.op === 'ask') { const c = a.mis.steps[a.mis.i]; if (c?.k !== 'talk' || a.down || Math.hypot(a.x - c.x, a.y - c.y) > 2.8 || !cd(a, 'misask', 700, true)) return; c.asked = true; return misSay(a, c); }   // 💬 the big button beside them: their window again, whenever it was closed or lost
   if (m.op === 'unask') { const c = a.mis.steps[a.mis.i]; if (c?.k === 'talk' && c.asked) { c.asked = false; c.askAt = now() + 2500; } return; }
   if (m.op === 'care') { const c = a.mis.steps[a.mis.i]; if (c?.k === 'escort' && !a.down && cd(a, 'miscare', 90, true)) MP.care(c, a); return; }   // 👫 the hand you give on the way
   if (m.op === 'feel') {   // 🎭 how you speak to them

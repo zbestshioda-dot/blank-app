@@ -77,9 +77,7 @@ function frame(t) {
       const swim = swimming(), inPool0 = nearPoolW(m.x, m.y), ar0 = rv?.fly || me.admin && me.god?.fly ? areaOf(m.x, m.y) : null, stuck = !ar0 && !swim && blockedAt(m.x, m.y), free0 = (x, y) => stuck && (!solid(x, y) || Math.floor(x) === Math.floor(m.x) && Math.floor(y) === Math.floor(m.y)) ? true : ar0 ? x > ar0.x + .6 && y > ar0.y + .8 && x < ar0.x + ar0.w - .6 && y < ar0.y + ar0.h - .4 : !blockedAt(x, y);   // helicopters fly over everything, but stay on this map
       let free = (x, y) => ar0 && !rv?.fly ? free0(x, y) : swim ? inPoolW(x, y) : nearPoolW(x, y) && (!inPool0 || poolDeep(x, y) > poolDeep(m.x, m.y) + .001) ? false : free0(x, y);   // swimmers stay in the water; nobody walks or drives into it
       // 🚗 no driving into water: the whole car / bike body (not just the rider's feet) keeps off lakes, the sea and fish ponds
-      const wr = rv && !rv.fly ? (rv.kind === 'car' ? .85 : .55) : 0, ponds = wr ? (G.props || []).filter(p => p.s === 'pond' && Math.abs(p.x - m.x) < 6 && Math.abs(p.y - m.y) < 6) : null;
-      const wet = (x, y) => [[-wr, 0], [wr, 0], [0, -.25], [0, .3]].some(([ox, oy]) => tileAt(Math.floor(x + ox), Math.floor(y + oy)) === 'w') || ponds.some(p => Math.abs(p.x - x) < 1.1 + wr * .5 && Math.abs(p.y - .45 - y) < .75);
-      if (wr && !wet(m.x, m.y)) { const f1 = free; free = (x, y) => f1(x, y) && !wet(x, y); }
+      { const wet = rideWet(m, rv); if (wet && !wet(m.x, m.y)) { const f1 = free; free = (x, y) => f1(x, y) && !wet(x, y); } }
       const bx = m.x, by = m.y;
       for (let i = 0, n = Math.max(1, Math.ceil(sp / .3)), ss = sp / n; i < n; i++) {   // long steps (fast car, slow phone) in small pieces: never jump through a wall
         const nx = r2(m.x + dx * ss); if (free(nx, m.y)) m.x = nx;
@@ -149,8 +147,12 @@ function frame(t) {
     ACT_LBL.v = fishCue()[1];
   }
   else if (!near && projNear()) { ab.classList.remove('idle', 'closed'); actIco('📜'); ACT_LBL.v = 'อ่านป้าย'; }
-  else if (TT.p = near?.type === 'spirit' ? null : talkTarget()) { ab.classList.remove('idle', 'closed'); actIco('💬'); ACT_LBL.v = 'คุยกับ' + String(TT.p.name || '').replace(/\s*\(.*$/, ''); }
-  else if (HA.v = heldAct()) { ab.classList.remove('idle', 'closed'); actIco(HA.v.ico); ACT_LBL.v = HA.v.lbl; }   // ⛏️🚿 a farm tool in hand
+  else if (TT.p = near?.type === 'spirit' || near?.type === 'mistalk' ? null : talkTarget()) { ab.classList.remove('idle', 'closed'); actIco('💬'); ACT_LBL.v = 'คุยกับ' + String(TT.p.name || '').replace(/\s*\(.*$/, ''); }
+  else if (HA.v = heldAct()) { ab.classList.remove('idle', 'closed');
+    const art = HA.v.ico === '🌱' ? 'seeds' : HA.v.ico === '⛏️' ? farmUpgradeArt('hoe') : HA.v.ico === '🚿' ? farmUpgradeArt('wcan') : '';
+    if (art) actIco('farm-' + art, `<img class="actPic" src="assets/farmtool/${art}.webp" alt="">`);
+    else actIco(HA.v.ico);
+    ACT_LBL.v = HA.v.lbl; }   // ⛏️🚿 a farm tool in hand
   else if (nmNear()) { ab.classList.remove('idle', 'closed'); actIco('🏮'); ACT_LBL.v = 'ตลาดนัด'; }
   else if (!near && ltsNear()) { ab.classList.remove('idle', 'closed'); actIco('🎫'); ACT_LBL.v = 'ซื้อลอตเตอรี่'; }
   else if (near) {

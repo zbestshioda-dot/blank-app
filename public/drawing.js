@@ -199,7 +199,7 @@ function draw(t) {
     else if (k === 2) { const tr = e, gu = wind, sw = (Math.sin(t / 1300 + tr[0] * .7 + tr[1] * .4) * .022 + Math.sin(t / 470 + tr[0]) * .006) * (1 + gu * 2.2) - gu * .05 * (1 + .3 * Math.sin(t / 260 + tr[0])), bx = (tr[0] + .5) * TS + X, byy = (tr[1] + 1.05) * TS + Y; ctx.save(); ctx.translate(bx, byy); ctx.transform(1, 0, -sw, 1, 0, 0); ctx.translate(-bx, -byy); spr(tr[2], tr[0] + .5, tr[1] + 1.05, X, Y); ctx.restore(); }   // trees sway in the breeze
     else if (k === 3) {
       if (e[0][0] === '~') drawStairs(e[1], e[2], e[0] === '~stairs_d', X, Y);
-      else if (e[3] === 'ghost') { const bad = !!placeBad(); decoGrid(e[1], e[2], X, Y, bad); ctx.globalAlpha = placing?.set ? .95 : .72 + Math.sin(t / 260) * .16; { const a = atlas?.sprites?.[e[0]]; decoBtnsAt(e[1] * TS + X, e[2] * TS + Y - (a ? a[3] / atlas.tile * TS : TS) - 6, bad); } if (bad) ctx.filter = 'sepia(1) saturate(6) hue-rotate(-50deg)'; sprF(e[0], e[1], e[2], X, Y, e[5]); ctx.filter = 'none'; ctx.globalAlpha = 1; ctx.strokeStyle = bad ? '#ff4a4a' : '#ffd770'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.ellipse(e[1] * TS + X, e[2] * TS + Y, TS * .55, TS * .2, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]); if (e[4]?.spk) drawSprinkler(e, X, Y, t); }
+      else if (e[3] === 'ghost') { const bad = !!placeBad(); decoGrid(e[1], e[2], X, Y, bad); ctx.globalAlpha = placing?.set ? .95 : .72 + Math.sin(t / 260) * .16; { const a = atlas?.sprites?.[e[0]]; decoBtnsAt(e[1] * TS + X, e[2] * TS + Y - (a ? a[3] / atlas.tile * TS : TS) - 6, bad); } if (bad) ctx.filter = 'sepia(1) saturate(6) hue-rotate(-50deg)'; if (!(e[0].startsWith('y_soil') && drawSoil(e, X, Y))) sprF(e[0], e[1], e[2], X, Y, e[5]); ctx.filter = 'none'; ctx.globalAlpha = 1; ctx.strokeStyle = bad ? '#ff4a4a' : '#ffd770'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.ellipse(e[1] * TS + X, e[2] * TS + Y, TS * .55, TS * .2, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]); if (e[4]?.spk) drawSprinkler(e, X, Y, t); }
       else { if (e[3]) { ctx.save(); if (!TOUCH_UI && !ECO && !FX_LOW) { ctx.shadowColor = e[3]; ctx.shadowBlur = TS * (.35 + Math.sin(t / 300) * .15); } }   // ✨ legend crafted pieces glow
         if (!(e[4]?.tile && drawSoil(e, X, Y))) sprF(e[0] === 'n_door' && ndOpen(e) ? 'n_door1' : e[0], e[1], e[2], X, Y, e[5]); if (e[0] === 'n_door') ndZz(e, X, Y, t); if (e[3]) ctx.restore(); if (e[4]?.aq) drawAqFish(e, X, Y, t); else if (e[4]) drawYardCrop(e, X, Y, t); }
     }
@@ -397,13 +397,12 @@ function drawYardCrop(e, X, Y, t) {
   if (near?.id === 'yf:' + e[4].k && !aimCell()) { ctx.strokeStyle = '#ffc94d'; ctx.lineWidth = 3; ctx.strokeRect(px - TS - 2, py - TS - 2, TS * 2 + 4, TS * 2 + 4); }
   if (!pl) { ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.font = `700 ${Math.round(TS * .6)}px sans-serif`; ctx.fillText('+', px, py); return; }
   const [crop, readyAt] = pl, it = G.items[crop], total = G.crops[crop].grow * 1000, left = readyAt - (Date.now() + clockOff), prog = clamp(1 - left / total, 0, 1);
-  const cr = CROP_ROW[crop];
-  if (CROP_IMG.naturalWidth && cr !== undefined) {   // 🌱 four painted plants (seed -> sprout -> half -> ripe), back row first
-    const col = left <= 0 ? 3 : Math.min(2, Math.floor(prog * 3)), w = TS * .95, h = w * 112 / 96;
+  if (CROP_IMG.complete && CROP_ART[crop]) {
+    const stage = left <= 0 ? 4 : Math.min(3, Math.floor(prog * 4));
     for (const [dx, dy] of [[-.45, -.2], [.45, -.2], [-.45, .75], [.45, .75]]) {
-      const sway = Math.sin(t / 600 + dx * 3 + dy) * TS * .03, bob = col === 3 ? Math.sin(t / 420 + dx * 4) : 0;
-      ctx.save(); ctx.translate(Math.round(px + dx * TS), Math.round(py + dy * TS)); ctx.transform(1, 0, -sway / TS * .6, 1, 0, 0);
-      ctx.drawImage(CROP_IMG, col * 96, cr * 112, 96, 112, Math.round(-w / 2), Math.round(-h + bob), Math.round(w), Math.round(h)); ctx.restore();
+      const sway = Math.sin(t / 600 + dx * 3 + dy) * TS * .03;
+      const bob = stage === 4 ? Math.sin(t / 420 + dx * 4) : 0;
+      paintGardenPlant(crop, stage, px + dx * TS, py + dy * TS + bob, TS * .95, sway);
     }
   } else
   for (const [dx, dy] of [[-.5, -.4], [0, -.4], [.5, -.4], [-.5, .4], [0, .4], [.5, .4]]) {
@@ -469,7 +468,63 @@ function keptSheet(src) {
   const c = document.createElement('canvas'), im = new Image(); c.naturalWidth = 0; c.complete = false;
   im.onload = () => { c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); c.naturalWidth = c.width; c.complete = true; }; late(() => { im.src = src; }); return c;
 }
-const CROP_TINT = {}, CROP_IMG = keptSheet('assets/crops.webp?v=3'), CROP_ROW = { rice: 0, corn: 1, chili: 2, durian: 3, tomato: 4, sunflower: 5, pumpkin: 6, watermelon: 7, carrot: 8, strawberry: 9 };
+const CROP_TINT = {};
+const CROP_IMG = keptSheet('assets/garden-crops.webp?v=1');
+// Rows 0–3 hold seeds, shoots, foliage and buds by plant type. Rows 4–11 hold the 40 ripe crops.
+const CROP_ART = {
+  rice: [1, 0],
+  corn: [1, 1],
+  chili: [0, 2],
+  durian: [3, 3],
+  tomato: [0, 4],
+  sunflower: [0, 5],
+  pumpkin: [2, 6],
+  watermelon: [2, 7],
+  carrot: [4, 8],
+  strawberry: [0, 9],
+  veg_pea: [2, 10],
+  veg_lettuce: [0, 11],
+  veg_radish: [4, 12],
+  veg_onion: [4, 13],
+  veg_cucumber: [2, 14],
+  veg_lime: [3, 15],
+  veg_peach: [3, 16],
+  veg_cherry: [3, 17],
+  veg_okra: [0, 18],
+  veg_pepper: [0, 19],
+  veg_eggplant: [0, 20],
+  veg_melon: [2, 21],
+  veg_banana: [3, 22],
+  veg_pineapple: [1, 23],
+  veg_mango: [3, 24],
+  veg_coconut: [3, 25],
+  veg_potato: [4, 26],
+  veg_yam: [4, 27],
+  veg_peanut: [4, 28],
+  veg_ginger: [4, 29],
+  veg_pear: [3, 30],
+  veg_apple: [3, 31],
+  veg_grape: [2, 32],
+  veg_garlic: [4, 33],
+  veg_cabbage: [0, 34],
+  veg_broccoli: [0, 35],
+  veg_leek: [1, 36],
+  veg_kiwi: [2, 37],
+  veg_orange: [3, 38],
+  veg_blueberry: [0, 39],
+};
+function paintGardenPlant(crop, stage, x, y, width, sway) {
+  const art = CROP_ART[crop];
+  if (!art || !CROP_IMG.complete) return false;
+  const cell = stage === 4 ? 20 + art[1] : stage * 5 + art[0];
+  const height = width * 112 / 96;
+  ctx.save();
+  ctx.translate(Math.round(x), Math.round(y));
+  ctx.transform(1, 0, -sway / TS * .6, 1, 0, 0);
+  ctx.drawImage(CROP_IMG, cell % 5 * 96, Math.floor(cell / 5) * 112, 96, 112,
+    Math.round(-width / 2), -Math.round(height), Math.round(width), Math.round(height));
+  ctx.restore();
+}
 function cropTint(id) {                         // the ripe crop's colour, for the buds (sampled once from its emoji)
   if (CROP_TINT[id]) return CROP_TINT[id];
   try { const c = document.createElement('canvas'); c.width = c.height = 16; const g = c.getContext('2d'); g.font = '14px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(G.items[id].icon, 8, 9);
@@ -492,12 +547,13 @@ function cropTags() {
   }
 }
 // 🟫 hoed soil from assets/soil.webp (row 0 dry, row 1 wet; 16 joins = soilSprite's y_soil<i>); wet fades in over 0.6 s after watering
-const SOIL_IMG = keptSheet('assets/soil.webp?v=1'), SOIL_WET = new Map();
+const SOIL_IMG = keptSheet('assets/soil.webp?v=2'), SOIL_WET = new Map();
 function drawSoil(e, X, Y) {
   if (!SOIL_IMG.naturalWidth) return false; if (digSoon(Math.floor(e[1]), Math.round(e[2]) - 1)) return true;
   const i = +e[0].slice(6) || 0, x = Math.round((e[1] - .5) * TS + X), y = Math.round((e[2] - 1) * TS + Y), s = Math.ceil(TS);
+  if (e[3] === 'ghost') { ctx.drawImage(SOIL_IMG, i * 64, 0, 64, 64, x, y, s, s); return true; }
   const pl = wd?.houses?.[e[4].house]?.[10]?.[e[4].k], now = performance.now(), fw = FTOOL.get(myId), wet = !!pl && pl[2] !== 0 && pl[1] > Date.now() + clockOff && !(fw?.[0] === 1 && fw[2]?.k === e[4].k && now - fw[1] < DIG_CFG.can.hit * 1100);   // (my own pour: wet when the water lands)
-  let w = SOIL_WET.get(e[4].k); if (!w || w[0] !== wet) SOIL_WET.set(e[4].k, w = [wet, w ? now : 0]);
+  const key = e[4].house + ':' + e[4].k; let w = SOIL_WET.get(key); if (!w || w[0] !== wet) SOIL_WET.set(key, w = [wet, w ? now : now - 600]);
   const a = Math.min(1, (now - w[1]) / 600), wa = wet ? a : 1 - a;
   ctx.drawImage(SOIL_IMG, i * 64, 0, 64, 64, x, y, s, s);
   if (wa > 0) { ctx.globalAlpha = wa; ctx.drawImage(SOIL_IMG, i * 64, 64, 64, 64, x, y, s, s); ctx.globalAlpha = 1; }
@@ -508,18 +564,12 @@ function drawSoilCrop(e, X, Y, t) {
   if (pl && FARM_TAGS) TAGQ.push([pl, px, py]);
   if (near?.id === 'yf:' + e[4].k && !aimCell()) { ctx.strokeStyle = '#ffc94d'; ctx.lineWidth = 2; ctx.strokeRect(px - TS / 2 + 1, py - TS / 2 + 1, TS - 2, TS - 2); }
   if (!pl) return;
-  const [crop, readyAt, w] = pl, it = G.items[crop], left = readyAt - (Date.now() + clockOff), total = G.crops[crop].grow * 1000 * (w === 0 ? 2 : 1), prog = clamp(1 - left / total, 0, 1);
+  const [crop, readyAt, w] = pl, it = G.items[crop], left = readyAt - (Date.now() + clockOff), total = pl[6] ? Math.max(1, readyAt - pl[6]) : G.crops[crop].grow * 1000 * (w === 0 ? 2 : 1), prog = clamp(1 - left / total, 0, 1);
   if (left > 0 && w !== 0 && !SOIL_IMG.naturalWidth) { ctx.fillStyle = 'rgba(40,20,5,.32)'; ctx.fillRect(px - TS * .42, py - TS * .42, TS * .84, TS * .84); }   // watered: dark damp soil
   const sway = Math.sin(t / 600 + e[1] * 3) * TS * .03, by = py + TS * .22, st = left <= 0 ? 4 : Math.min(3, Math.floor(prog * 4));
-  const cs = atlas?.sprites?.[`cr_${crop}_${st}`], cr = CROP_ROW[crop];
-  if (CROP_IMG.complete && CROP_IMG.naturalWidth && cr !== undefined) {   // 🌱 painted growth sheet (seed, sprout, half, ripe), feet on the tile
-    const w = TS * 1.1, h = w * 112 / 96, bob = st === 4 ? Math.sin(t / 420 + e[1] * 3) * 1 : 0;
-    ctx.save(); ctx.translate(Math.round(px), Math.round(py + TS * .44)); ctx.transform(1, 0, -sway / TS * .6, 1, 0, 0);
-    ctx.drawImage(CROP_IMG, [0, 1, 2, 2, 3][st] * 96, cr * 112, 96, 112, Math.round(-w / 2), Math.round(-h + bob), Math.round(w), Math.round(h)); ctx.restore();
-  } else if (cs && atlasImg) {                          // the painted plant (anchored at its feet, sways a touch, ripe ones bob)
-    const w = cs[2] / atlas.tile * TS, h = cs[3] / atlas.tile * TS, bob = st === 4 ? Math.sin(t / 420 + e[1] * 3) * 1 : 0;
-    ctx.save(); ctx.translate(Math.round(px), Math.round(py + TS * .46)); ctx.transform(1, 0, -sway / TS * .6, 1, 0, 0);
-    aDraw(`cr_${crop}_${st}`, cs, Math.round(-w / 2), Math.round(-h + bob), Math.round(w), Math.round(h)); ctx.restore();
+  if (CROP_IMG.complete && CROP_ART[crop]) {
+    const bob = st === 4 ? Math.sin(t / 420 + e[1] * 3) : 0;
+    paintGardenPlant(crop, st, px, py + TS * .44 + bob, TS * (pl[5] && st === 4 ? 1.32 : 1), sway);
   } else {
   const leaf = (ang, len, wid, col) => { ctx.save(); ctx.translate(px + sway * .5, by - TS * .04); ctx.rotate(ang + sway / TS); ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(0, -len / 2, wid, len / 2, 0, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(20,60,20,.5)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -len * .8); ctx.stroke(); ctx.restore(); };
   if (st === 0) {                               // seeds just sown
@@ -535,6 +585,14 @@ function drawSoilCrop(e, X, Y, t) {
     if (st === 3) { ctx.fillStyle = cropTint(crop); for (const [dx, dy] of [[-.12, -.3], [.13, -.27], [0, -.4]]) { ctx.beginPath(); ctx.arc(px + dx * TS + sway, by + dy * TS, TS * .055, 0, 7); ctx.fill(); } }
     if (st === 4) { ctx.font = `${Math.round(TS * .5)}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.textAlign = 'center'; ctx.fillText(it.icon, px + sway, by - TS * .32 + Math.sin(t / 260 + e[1] * 4) * 1.5); }
   }
+  }
+  if (pl[4]) {
+    ctx.save();
+    if (FERT_IMG.naturalWidth) ctx.drawImage(FERT_IMG, px - TS * .46, py + TS * .04, TS * .32, TS * .32);
+    ctx.fillStyle = '#f9d678';
+    for (let j = 0; j < 5; j++) ctx.fillRect(px + TS * (j * .14 - .3), py + TS * (.24 + j % 2 * .08), 2, 2);
+
+    ctx.restore();
   }
   if (st === 4 && !FX_LOW) cropSparkle(px, py - TS * .2, t, e[1] * 7 + e[2] * 3);   // ✨ ripe: little stars twinkle round the plant
   {                                             // countdown under the crop: time left (or ready) with a thin progress bar
@@ -552,14 +610,15 @@ function drawSoilCrop(e, X, Y, t) {
   }
 }
 // 🧰 the garden tool in the hand for a moment after planting / watering / harvesting (0 hoe chops, 1 can tips and drips, 2 seed bag shakes)
-const FTOOL = new Map(), FTOOL_IMG = new Image(); FTOOL_IMG.src = 'assets/ftools.webp?v=1';
+const FERT_IMG = keptSheet('assets/farmtool/fertilizer.webp');
+const FTOOL = new Map(), FTOOL_IMG = new Image(); FTOOL_IMG.src = 'assets/farmtool/seeds.webp';
 function drawFTool(p, px, py, H, dir) {
   const f = FTOOL.get(p.id), u = f ? (performance.now() - f[1]) / 1100 : 2;
   if (dir !== 'up' && p._tp) { tgDraw(p, px, py, H); const g = digPhase(p); if (g) digArc(px, py, dir, performance.now() - f[1] - DIG_CFG.wind); }   // ✊ hoe + can in the fists (toolgrip.js; facing up: before the body, digPre)
   if (f && f[0] === 1 && u <= 1.15 && dir !== 'up') canSplash(p, px, py, dir);
   if (u > 1 || f[0] !== 2 || !FTOOL_IMG.naturalWidth) return;
   const s = dir === 'left' ? -1 : 1, sz = TS * .62; ctx.save(); ctx.globalAlpha = Math.min(1, u * 8, (1 - u) * 6); ctx.translate(px + s * TS * .24, py - H * .36); ctx.scale(s, 1); ctx.rotate(Math.sin(u * Math.PI * 6) * .25 * (1 - u));   // 🌱 seed bag shake
-  ctx.drawImage(FTOOL_IMG, 128, 0, 64, 64, -sz * .15, -sz * .85, sz, sz); ctx.restore();
+  ctx.drawImage(FTOOL_IMG, -sz * .15, -sz * .85, sz, sz); ctx.restore();
 }
 // ✋ any bag item in the hand (roster hd): its picture (own image / town art / sprite atlas) or its icon, held out front
 const HELD_IMG = new Map();
@@ -570,13 +629,13 @@ function heldPic(id) {
   HELD_IMG.set(id, e); return e;
 }
 function drawHeld(p, px, py, H, dir, view) {
-  const id = p.hd; if (!id || (p.id === myId && (id === 'hoe' || id === 'wcan'))) return;   // (the farm tools: drawFTool)
+  const id = p.hd; if (!id || (!p.hh && (id === 'hoe' || id === 'wcan'))) return;   // (the farm tools: drawFTool)
   if (FTOOL.has(p.id) && performance.now() - FTOOL.get(p.id)[1] < 1100) return;
   const e = heldPic(id), s = dir === 'left' ? -1 : 1, bob = Math.sin(performance.now() / 380 + (+p.id || 0)) * TS * .015;
   const hh = p.hh && CH_ATLAS?.nwS, sz = hh ? TS * 1.25 : TS * .42;   // 🙌 on the head: bigger, sitting on top of the head (new body, arms raised)
   const x = hh ? px : px + (view === 'side' ? s * TS * .36 : view === 'back' ? -TS * .28 : TS * .3), y = hh ? py - H * .9 + bob : py - H * .19 + bob;
   ctx.save(); if (view === 'back' && !hh) ctx.globalAlpha = .85;
-  if (id.startsWith('sd_') && !hh && FTOOL_IMG.naturalWidth) ctx.drawImage(FTOOL_IMG, 128, 0, 64, 64, x - sz * .6, y - sz * 1.15, sz * 1.25, sz * 1.25);   // 🌱 the seed bag
+  if (id.startsWith('sd_') && !hh && FTOOL_IMG.naturalWidth) ctx.drawImage(FTOOL_IMG, x - sz * .6, y - sz * 1.15, sz * 1.25, sz * 1.25);   // 🌱 the seed bag
   else if (e.im) { if (e.im.naturalWidth) { const k = sz / Math.max(e.im.naturalWidth, e.im.naturalHeight); ctx.drawImage(e.im, x - e.im.naturalWidth * k / 2, y - e.im.naturalHeight * k, e.im.naturalWidth * k, e.im.naturalHeight * k); } }
   else if (e.spr && atlasImg && atlas?.sprites?.[e.spr]) { const r = atlas.sprites[e.spr], k = sz / Math.max(r[2], r[3]); ctx.drawImage(atlasImg, r[0], r[1], r[2], r[3], x - r[2] * k / 2, y - r[3] * k, r[2] * k, r[3] * k); }
   else { ctx.font = `${Math.round(sz * .85)}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillText(e.icon, x, y); ctx.textBaseline = 'alphabetic'; }

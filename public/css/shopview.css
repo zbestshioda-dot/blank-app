@@ -48,7 +48,9 @@ html body #panel#panel#panel#panel .svLk{position:relative;display:flex;flex-dir
 .svPic{position:relative;display:block;flex:none;width:100%;height:calc(var(--ph) + 2px);background:radial-gradient(ellipse 58% 52% at 50% 60%,rgba(255,255,255,.85),rgba(255,255,255,0));transition:transform .12s}
 .svPic canvas.svP{display:block;width:100%!important;height:100%!important;margin:0;background:none;border:0;border-radius:0}
 .svPic .svIm{position:absolute;left:50%;bottom:1px;width:78px;height:78px;margin-left:-39px;object-fit:contain;filter:drop-shadow(0 4px 2px rgba(60,30,5,.32))}
-.svSd{position:absolute;left:50%;bottom:4px;width:62px;height:84px;margin-left:-31px;border-radius:5px 5px 8px 8px;background:linear-gradient(90deg,rgba(255,255,255,.4),rgba(255,255,255,0) 26% 74%,rgba(90,50,10,.16)),linear-gradient(#5E9437 0 13px,#3F6B22 13px 15px,#FFF6DE 15px);box-shadow:0 0 0 1.5px #6B4A24,0 4px 4px rgba(60,30,5,.35)}.svSd .svIm{width:54px;height:54px;margin-left:-27px;bottom:7px;filter:none}.svBg .svSd{position:relative;left:auto;bottom:auto;margin:0;transform:scale(1.9)}.svBg .svSd .svIm{width:54px;height:54px;animation:none;filter:none}
+.svSd{position:absolute;left:50%;bottom:4px;width:84px;height:84px;margin-left:-42px;background:url(assets/farmtool/seeds.webp) center/contain no-repeat}
+.svSd i{position:absolute;left:31%;top:44%;width:36%;height:42%;border-radius:45%;background:#ffe5ac url(assets/garden-crops.webp?v=1) no-repeat;background-size:500% 1200%}
+.svBg .svSd{position:relative;left:auto;bottom:auto;margin:0;transform:scale(1.9)}
 .svEm{position:absolute;inset:auto 0 6px;font-size:54px;line-height:1.1}.svBg .svEm{position:static;font-size:104px}
 .svLk:active .svPic{transform:translateY(2px) scale(.95)}
 .svLk>b{flex:none;margin:12px 1px 0;padding-top:3px;max-width:100%;font-size:13.5px;line-height:1.26;font-weight:600;color:#3F2612;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}

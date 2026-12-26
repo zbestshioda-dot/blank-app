@@ -16,7 +16,14 @@ for (const e of ['pointerdown', 'touchstart', 'keydown', 'focusin']) addEventLis
 // 📡 files the town can't open without: a dropped line must not leave the loading bar standing for good, so ask again (1.5 s, 3 s, … 10 s apart) until they come
 const again = (f, n = 1) => f(n).catch(() => new Promise(ok => setTimeout(ok, Math.min(10000, 1500 * n))).then(() => again(f, n + 1)));
 const getJson = url => again(n => { const c = new AbortController(), t = setTimeout(() => c.abort(), 20000 * n); return fetch(url, { signal: c.signal }).then(r => { if (!r.ok) throw new Error('http ' + r.status); return r.json(); }).finally(() => clearTimeout(t)); });
-const bootImg = url => again(() => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = url; }));
+const bootImg = (url, timeout = 0) => again(n => new Promise((ok, no) => {
+  const im = new Image();
+  const timer = timeout && setTimeout(() => { im.src = ''; no(); }, timeout * Math.min(n, 3));
+  im.onload = () => { clearTimeout(timer); ok(im); };
+  im.onerror = () => { clearTimeout(timer); no(); };
+  if (timeout) im.fetchPriority = 'high';
+  im.src = n === 1 ? url : url + (url.includes('?') ? '&' : '?') + 'retry=' + n;
+}));
 // Read only known channel names before removing the invitation code from the URL.
 const campaignChannels = ['facebook', 'tiktok', 'youtube', 'line', 'discord'];
 const campaignClips = ['fish', 'home', 'chef'];
@@ -421,7 +428,7 @@ const blockedAt = (x, y) => { const r = G.radius; return yardLocked(x, y) || hou
 //#part contacts.js
 //#part wallpaper.js
 //#part phone.js
-const AV = 'v137';   // atlas version: bump after any atlas rebuild (the texture atlas below uses it too, so phones never mix an old picture with a new map)
+const AV = 'v143';   // atlas version: bump after any atlas rebuild (the texture atlas below uses it too, so phones never mix an old picture with a new map)
 //#part maptiles.js
 //#part atlaspics.js
 //#part groundbake.js

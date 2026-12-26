@@ -23,7 +23,7 @@ const PPL_IO = window.IntersectionObserver ? new IntersectionObserver(L => { for
 const qcdTxt = t => { const s = Math.max(0, Math.floor((t - (Date.now() + clockOff)) / 1000)); return s >= 86400 ? `${Math.floor(s / 86400)} วัน ${Math.floor(s % 86400 / 3600)} ชม.` : s >= 3600 ? `${Math.floor(s / 3600)} ชม. ${Math.floor(s % 3600 / 60)} นาที` : `${Math.max(1, Math.floor(s / 60))} นาที`; };   // (music.js keeps it going)
 function pplBind(root) {   // (called by bindPanel)
   dgBind(root); aqBind(root); gxBind(root);   // 🗝️ cave.js · 🐠 aquarium.js
-  root.querySelectorAll('canvas[data-ppl]').forEach(c => { if (PPL_IO && c.closest('.sfP')) PPL_IO.observe(c); else pplDraw(c); });
+  root.querySelectorAll('canvas[data-ppl]').forEach(c => { if (PPL_IO && c.closest('.lzP,.sfP')) PPL_IO.observe(c); else pplDraw(c); });
   root.querySelectorAll('.qcd:empty').forEach(e => { e.textContent = qcdTxt(+e.dataset.t); });
 }
 // the bar on top of a window that has no tabs

@@ -23,6 +23,8 @@ const SS_PIC = {
   s3_bus_fog: 'fog _68 me65 choei77', s3_tickets: 'dust _40-72 me37 choei72', s3_coffee: 'gold _30-59 dam27 me59', t_somjai_5: 'gold _52,40 me56', s3_dough: 'dust _50 somjai40 me59', s3_stars: 'gold _54 me46 mprang62,48',
   s3_choei_sunset: 'gold _44 choei38 me54', s3_forget: 'fog _46 may35 tonkla42 me57', s3_match: 'dust _38-65 me37 tonkla65', s3_party: 'gold _40 dam15,50 choei29,48 somjai41 mprang59,52 tonkla67,48 me82', s3_walk_night: 'fly _31-64 dam31 me64',
   s3_rain_pier: 'rain _36-66 dam34 me66', s3_envelope: 'rain _35-66 me35 dam66', s3_push: 'rain _62 dam53 me73', s3_water: 'rain _52,40 dam40 me81', s3_spirit: '_38 dam34 me70', s3_letter: 'rain _44 me40', epilogue: 'leaf _62 joe40,55 somjai53,60 dam65,55 mprang79,80 choei88,58',
+  t_may_2: 'gold _30-72 may30 me72', t_may_19: 'dust _34-62 may34 me61', t_may_43: 'gold _38-66 may38 me65', t_somjai_50: 'gold _40-80 joe40 somjai82 me20', t_joe_13: 'dust _40-76 joe41 me77', n_ticket_somjai: 'gold _37-64 somjai37 me64',
+  s3_fire_in: 'ember _48', s3_fire_out: 'ember _40', s2_joe_coffee: 'dust _56',
   bus99_door: 'rain _46,42', bus99_inside: 'dust _50,36 pax50,42', bus99_gone: 'mag _50,58',   // daily.js busRide
   fam_propose: 'gold _48,45', fam_wedding: 'gold _50,60', fam_stork: 'dust _48,62',   // family.js
   'end/happy': 'dust _48,60', 'end/true': '_70,60', 'end/love': 'gold _58,60', 'end/friendship': 'leaf _48,50', 'end/tragic': 'fog _33,45', 'end/secret': 'star _48,55',
@@ -35,7 +37,9 @@ const MS_VID = new Set(['n_porch_cry', 'n_shadow_hug', 's3_spirit', 'end/true'])
 const SS_INK = { somjai: '#ad4a30', choei: '#467186', dam: '#a32d2a', joe: '#3d4a70', mprang: '#bd3a74', may: '#86508f', tonkla: '#2f7a55', nuan: '#94621a', james: '#3a6bb0', d_doctor: '#1f7d86', d_detective: '#7a5a35', d_fortune: '#6b41a4', d_guide: '#3577a8', pax: '#35656a', me: '#46752f' };
 const SS = { w: 1, h: 1, seen: new Set(), hue: new Map(), glow: {}, t: 0 }, ssStill = matchMedia('(prefers-reduced-motion: reduce)');
 const ssE = s => $('#msCut ' + s), ssPg = () => ssE('.ssSt')?.lastElementChild;
-const msHtml = x => esc(x).replace(/&lt;(\/?)(b|i|br)&gt;/g, '<$1$2>').replace(/\{n\}/g, () => `<b>${esc(me?.name || 'คุณ')}</b>`).replace(/\{q([1-7])\}/g, (_, i) => esc(s3q(i)));   // {qN}: season 3 answers, from this browser only
+const msHtml = x => esc(x).replace(/&lt;(\/?)(b|i|br)&gt;/g, '<$1$2>').replace(/\{n\}/g, () => `<b>${esc(me?.name || 'คุณ')}</b>`).replace(/\{q([1-7])\}/g, (_, i) => esc(s3q(i))).replace(/\{(lv|tk)\}/g, (_, k) => esc(s3Who(k)));
+// {lv} = who waited in chapter 28 · {tk} = the three names on the tickets
+const s3Who = k => k === 'lv' ? tr(msNm(msQ?.lv || me?.s3?.love || 'may')) : (msQ?.tk || me?.s3?.tk || []).map(id => tr(msNm(id))).join(' · ') || tr('ทุกคน')   // {qN}: season 3 answers, from this browser only
 // the English of a line comes before the typing. The word list keeps who speaks in front of it ("@choei:…") and {love} for the one you chose
 function ssTr(l) {
   const x = String(l.x ?? ''); if (window.LT_LANG !== 'en') return x;
@@ -62,7 +66,7 @@ function msShow(q) {
   msQ = { ...q, i: 0, lines: [...L, ...(q.end?.lines || [])], endAt: q.end ? L.length : -1, town, t0: performance.now() };
   ov.className = `${town ? 'town' : 'art'} s${q.ss || 0}${q.letter ? ' mail' : ''}`; document.body.classList.toggle('msw', town);
   if (!q.bg || !was) { ssStop(); ssE('.ssSt').innerHTML = ''; }   // (from one scene straight into the next: the pictures melt into each other)
-  ssE('.ssLn').innerHTML = ssE('.ssOp').innerHTML = ssE('.ssTk').innerHTML = ''; ssHead(q); ssWay(); ssFit();
+  ssE('.ssLn').innerHTML = ssE('.ssOp').innerHTML = ssE('.ssTk').innerHTML = ''; ssE('.ssOp').classList.remove('done'); ssHead(q); ssWay(); ssFit();
   const m = P.get(myId); msCam = town && m ? { cx: camS.x || m.rx, cy: camS.y || m.ry, x: m.rx, y: m.ry } : null;
   if (q.bg) { ssPage(q.bg); for (const k of new Set(msQ.lines.map(l => l.bg))) if (k && k !== q.bg) new Image().src = ssSrc(k); }
   if (q.letter) return ssMail();
@@ -164,6 +168,10 @@ function ssTail() {
   const L = ssOpts(msQ), op = ssE('.ssOp'); if (!L.length) return;
   op.innerHTML = L.map(([t], i) => `<button type="button" class="ssO" style="--d:${i}" data-raw>${ssWord({ x: t })}</button>`).join('') + '<button type="button" class="ssNo">ยังไม่ตัดสินใจ</button>'; $('#msCut').classList.add('ask');
   op.querySelectorAll('.ssO').forEach((b, i) => b.onclick = () => { if (op.classList.contains('done')) return; op.classList.add('done'); b.classList.add('on'); FX.play('snap'); navigator.vibrate?.(18); setTimeout(() => ssGo(L[i][1]), 520); });   // the ticket is punched, then it goes
+  if (msQ.s3sec) {   // ⏳ no time to think it over: the bar runs out, then the story decides (onclick, not click(): couple.js stops clicks no finger made)
+    const q = msQ; op.querySelector('.ssNo').remove(); op.insertAdjacentHTML('afterbegin', `<div class="ssSec"><i style="animation-duration:${q.s3sec}s"></i></div>`); FX.play('heart');
+    setTimeout(() => { if (msQ === q && !op.classList.contains('done')) op.querySelectorAll('.ssO')[q.s3auto]?.onclick(); }, q.s3sec * 1000); return;
+  }
   op.querySelector('.ssNo').onclick = () => { if (!msQ) return; const ss = msQ.ss; FX.play('click'); msClose(); if (ss > 1) FN.openMain({ ss }); };   // nobody is trapped: the story window asks again
 }
 // send a story step and keep the picture until the next scene comes (1.4 s: nothing came, a toast said why)
@@ -208,7 +216,14 @@ function ssFin() {
 function ssEnd() {
   const q = msQ, e = q.end; $('#msCut').classList.add('last');
   ssTicket('end', ssTic('pun big', `<small>ตั๋วปลายทาง</small><b>${esc(ssNm(e.name))}</b>${ssPay(e)}`, e.total ? `<small>ฉากจบ</small><strong>${e.n}/${e.total}</strong>` : '<small>ภาค</small><strong>จบ</strong>', e.isNew ? '<p class="ssNe new">ฉากจบใหม่ เก็บเข้าสมุดแล้ว</p>' : '')); FX.play('legend');
+  if (q.ss === 3) return ssBtn([['ส่งคำนี้ให้เขาจริง ๆ', 'pri'], ['เก็บตั๋ว']], [s3Send, ssNext]);
   ssBtn(q.ss === 1 ? [['ดูสมุดฉากจบ', 'pri'], ['กลับเข้าเมือง']] : [['เก็บตั๋ว', 'pri']], q.ss === 1 ? [() => { msClose(); FN.openMain({ ss: 1 }); FN.r9End(); }, () => msClose()] : [ssNext]);
+}
+// 💌 the words of question 3 leave the game: the phone's own share sheet, else copied. Nothing goes to the server
+async function s3Send() {
+  const x = String(s3ans()[3] || '').trim() || tr('คิดถึงนะ สบายดีไหม');
+  try { if (navigator.share) return await navigator.share({ text: x }); await navigator.clipboard.writeText(x); toast('คัดลอกคำของคุณแล้ว วางในแชตของเขาได้เลย', '💌'); }
+  catch (e) { if (e?.name !== 'AbortError') toast(x, '💌'); }
 }
 // 💌 a letter: the whole of it on one sheet, line after line; the sender's face is the stamp
 function ssMail() {

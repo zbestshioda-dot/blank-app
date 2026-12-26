@@ -1,18 +1,14 @@
 # 🟫 soil tiles for yard beds: public/assets/soil.webp = 2 rows (0 dry, 1 wet) x 16 joins (same index as soilSprite y_soil<i>), 64 px each
-#   python3 tools/build_soil.py   (source: tools/art_src/soil_dry_wet.jpg, two square tiles on beige)
+#   python3 tools/build_soil.py   (two 64 px furrow textures, dry then wet)
 import os
 import numpy as np
 from PIL import Image, ImageDraw
 R = os.path.join(os.path.dirname(__file__), '..')
-src = Image.open(os.path.join(R, 'tools/art_src/soil_dry_wet.jpg')).convert('RGB'); a = np.asarray(src).astype(int)
-bg = a[:6, :6].reshape(-1, 3).mean(0); fg = np.abs(a - bg).sum(2) > 60
+src = Image.open(os.path.join(R, 'tools/art_src/soil_furrows.png')).convert('RGBA')
 Q = 64
-def tile(x0, x1):
-    m = fg[:, x0:x1]; ys, xs = np.where(m); b = (x0 + xs.min() + 4, ys.min() + 4, x0 + xs.max() - 3, ys.max() - 3)
-    return src.crop(b).resize((Q, Q), Image.BOX).convert('RGBA')
-W = src.width; T = [tile(0, W // 2), tile(W // 2, W)]
+T = [src.crop((x, 0, x + Q, Q)) for x in (0, Q)]
 # which sides are open (no soil next door) for each join index, see soilSprite in public/garden.js
-OPEN = {0: '', 1: 'n', 2: 's', 3: 'w', 4: 'e', 5: 'nw', 6: 'ne', 7: 'sw', 8: 'se', 9: '', 10: '', 11: '', 12: '', 13: 'ns', 14: 'we', 15: 'nswe'}
+OPEN = {0: '', 1: 'n', 2: 's', 3: 'w', 4: 'e', 5: 'nw', 6: 'ne', 7: 'sw', 8: 'se', 9: 'swe', 10: 'nwe', 11: 'nse', 12: 'nsw', 13: 'ns', 14: 'we', 15: 'nswe'}
 I, RAD = 3, 14     # inset on an open side, corner radius where two open sides meet
 out = Image.new('RGBA', (Q * 16, Q * 2))
 for i, op in OPEN.items():

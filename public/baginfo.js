@@ -138,7 +138,17 @@ const buffTxt = id => (G.items[id]?.buff || []).map(k => G.buffs?.[k] ? G.buffs[
 const ITEM_ART = { carrot: 'bld/cr_carrot_4', strawberry: 'bld/cr_strawberry_4', tomato: 'bld/cr_tomato_4', sunflower: 'bld/cr_sunflower_4', pumpkin: 'bld/cr_pumpkin_4', watermelon: 'bld/cr_watermelon_4', r_egg: 'kit/i_egg', r_milk: 'bld/i_milk',
   n_jasmine: 'cem/n_jasmine', n_moonshroom: 'cem/n_moonshroom', n_firefly: 'cem/n_firefly', n_moonstone: 'cem/n_moonstone', n_spiritpearl: 'cem/n_spiritpearl', c_saisin: 'cem/c_saisin', c_lamp: 'cem/c_lamp',
   chest: 'phapp/rewards', wood: 'bld/firewood', crystal: 'kit/i_gem', gshard: 'kit/i_gem', hoe: 'bld/ic_hoe', wcan: 'bld/ic_wcan' };
-const itemIco = (id, w = 40, h = 30) => { if (ITEM_ART[id] && !G.items[id]?.img) return `<img class="rodI" src="assets/${ITEM_ART[id]}.webp" width="${h}" height="${h}" alt="" style="object-fit:contain">`;
+const farmEffect = step => step.energy ? 'ใช้แรง ' + step.energy + ' ต่อช่อง' : 'ลดเวลาที่เหลือ ' + step.reduction + '%';
+const farmLevel = (id, kit = me?.farmKit) => G.items[id]?.farmLevels?.[kit?.[id] - 1];
+const farmUpgradeArt = (id, kit) => farmLevel(id, kit)?.art || '';
+const farmSpriteBase = (id, kit) => {
+  const art = farmUpgradeArt(id, kit);
+  return (art ? art + '_' : '') + (id === 'hoe' ? 'hoe_' : 'can_');
+};
+const farmIcon = (name, h = 24) => `<img src="assets/farmtool/${name}.webp" width="${h}" height="${h}" style="vertical-align:middle" alt="">`;
+const itemIco = (id, w = 40, h = 30) => {
+  if (farmUpgradeArt(id)) return farmIcon(farmUpgradeArt(id), h);
+  if (ITEM_ART[id] && !G.items[id]?.img) return `<img class="rodI" src="assets/${ITEM_ART[id]}.webp" width="${h}" height="${h}" alt="" style="object-fit:contain">`;
   const it = G.items[id]; if (it?.pa !== undefined) return `<i class="ptA ptA-${id.slice(-1)}" style="width:${h}px;height:${h}px;background-size:${28 * h}px ${h}px;background-position:-${it.pa * h}px 0"></i>`;   // 🧩 the job's own part picture, glow = rarity colour
   if (it?.img) return `<img class="rodI" src="assets/${it.img}.webp" width="${h}" height="${h}" alt="">`; const c = it?.spr ? `<canvas class="fspr" data-spr="${it.spr}" width="${w}" height="${h}"></canvas>` : it?.icon ? `<span class="keepEmo">${it.icon}</span>` : ''; return it?.tic ? `<span class="ptI">${c}<b>${it.tic}</b></span>` : c; };
 // 🎒 item grade 1–5: its own rarity (fish, pets…), else by value
