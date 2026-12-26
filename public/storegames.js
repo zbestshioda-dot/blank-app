@@ -135,5 +135,5 @@ function jgStock(g) {
 function stGame(k, pics, note) {
   const J = G.jobGames?.[k]; if (!J) return ''; if (!SFT.at) sftLoad('sgoods').then(() => { if (panel) refreshPanel(true); });
   const s = poSecs(me.jgNext?.[k]), zz = deskSleeps(J.career);
-  return `<div class="stB"><span>${pics.map(([n, z]) => sftPic(n, z)).join('')}</span><div><b>${esc(J.name)}</b><small>${note}</small><small>ได้ราว <b>${money(J.per * J.max)}</b> ถ้าคะแนนเต็ม</small></div>${B(zz ? `เปิด ${hhmm(G.hours[G.deskOf[J.career]][0])} น.` : s > 0 ? `พัก ${s} วิ` : `เล่น ${poE(J.energy)}`, { fn: 'jgGo', k }, 'primary', zz || s > 0)}</div>`;
+  return `<div class="stgB"><span>${pics.map(([n, z]) => sftPic(n, z)).join('')}</span><div><b>${esc(J.name)}</b><small>${note}</small><small>ได้ราว <b>${money(J.per * J.max)}</b> ถ้าคะแนนเต็ม</small></div>${B(zz ? `เปิด ${hhmm(G.hours[G.deskOf[J.career]][0])} น.` : s > 0 ? `พัก ${s} วิ` : `เล่น ${poE(J.energy)}`, { fn: 'jgGo', k }, 'primary', zz || s > 0)}</div>`;
 }

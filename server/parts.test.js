@@ -24,3 +24,13 @@ console.log(`ok   game.js parts: put back in place, all present, whole page code
 // server/data.js runs every server/data_*.js once
 const dj = fs.readFileSync(R('server/data.js'), 'utf8'), calls = [...dj.matchAll(/require\('\.\/(data_\w+)'\)\(/g)].map(m => m[1] + '.js');
 assert.deepStrictEqual([...calls].sort(), fs.readdirSync(R('server')).filter(f => /^data_\w+\.js$/.test(f)).sort(), 'server/data.js runs every server/data_*.js once');
+{ // one window's style name must not be another window's too (26 Dec: the job board, the workshop): a short name laid out in two files of public/css/
+  const fs = require('fs'), dir = __dirname + '/../public/', by = {}, OK = new Set('ctcF ev7Cell fkChips good grid2 gvK item jgCan jobbox mgAns primary reqX rowf rtag secT sub tag'.split(' '));   // layers on purpose, or both the same window
+  for (const [, f] of fs.readFileSync(dir + 'style.css', 'utf8').matchAll(/#part (css\/[\w.]+)/g)) {
+    const s = fs.readFileSync(dir + f, 'utf8').replace(/\/\*[^]*?\*\//g, '').replace(/url\("[^"]*"\)/g, '').replace(/@keyframes[^{]*\{(?:[^{}]*\{[^}]*\})*[^}]*\}/g, '');
+    for (const [, sel, body] of s.matchAll(/([^{}]+)\{([^{}]*)\}/g)) if (body.length > 25) for (const q of sel.split(',')) { const m = q.trim().match(/^\.([A-Za-z][\w-]*)$/); if (m) (by[m[1]] ??= new Set()).add(f); }
+  }
+  const js = fs.readdirSync(dir).filter(f => f.endsWith('.js') && !/news|lang/.test(f)).map(f => fs.readFileSync(dir + f, 'utf8'));
+  const twice = Object.keys(by).filter(c => by[c].size > 1 && !OK.has(c) && js.filter(t => new RegExp('class(?:Name)?\\s*=\\s*["\'`][^"\'`>]{0,80}(?<![\\w-])' + c + '(?![\\w-])').test(t)).length > 1);
+  require('assert').deepStrictEqual(twice.map(c => c + ': ' + [...by[c]].join(' + ')), [], 'the same style name in two windows'); console.log('ok   no style name is shared by two windows');
+}
