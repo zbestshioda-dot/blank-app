@@ -1,8 +1,8 @@
 'use strict';
-/* 🎫 season 3's seven questions and six small games, played on the stage of storyscene.js: the last picture stays behind them, darker (23 Dec; before: a flat dark box).
+/* 🎫 season 3's seven questions and eight small games, played on the stage of storyscene.js: the last picture stays behind them, darker (23 Dec; before: a flat dark box).
    (part of game.js: the server puts this file back at its `//#part storygames.js` line, inside game.js's wrapper)
    The rules did not change: 0–3 stars only open extra lines and never stop the story; the answers stay in this browser (localStorage lt_s3q), the server only hears "done".
-   Pictures are drawn here as SVG. Look = public/css/storyscene.css. Try one: __lt.s3Mg('heart' | 'dough' | 'star' | 'match' | 'pull' | 'breath') */
+   Pictures are drawn here as SVG. Look = public/css/storyscene.css. Try one: __lt.s3Mg('heart' | 'dough' | 'star' | 'match' | 'pull' | 'breath' | 'wet' | 'awake') */
 const S3Q_FB = { 1: 'ใครสักคน', 2: 'ใครสักคน', 3: '(ซองเปล่า... ไม่มีคำไหนเขียนไว้)', 5: 'ใครสักคน', 7: 'พรุ่งนี้' };
 function s3ans() { try { return JSON.parse(localStorage.getItem('lt_s3q') || '{}') || {}; } catch { return {}; } }
 function s3q(i) { return String(s3ans()[i] || '').trim() || S3Q_FB[i] || ''; }
@@ -60,7 +60,9 @@ const SG = {
   star: { t: 'แตะจุดตามเลข พับดาวให้ทัน 12 วินาที', f: sgStar },
   match: { t: 'จับคู่ของที่ระลึกให้ครบใน 40 วินาที', f: sgMatch },
   pull: { t: 'กดลูกศรตามที่ขึ้นให้ทัน', f: sgPull, quick: 1 },          // in the middle of the storm: no card with stars afterwards, the scene runs on
-  breath: { t: 'กดค้างไว้ = หายใจเข้า ปล่อย = หายใจออก', f: sgBreath, quick: 1 },
+  breath: { t: 'กดค้างไว้ = หายใจเข้า ปล่อย = หายใจออก', f: sgBreath, quiet: 1 },   // quiet: nothing to win, no stars
+  wet: { t: 'แตะคำตามลำดับ ต่อจดหมายให้อ่านได้ใน 30 วินาที', f: sgWet },
+  awake: { t: 'แตะเรื่อย ๆ อย่าให้ตาปิด', f: sgAwake, quiet: 1 },
 };
 const sgStars = n => `<div class="sgStars">${[1, 2, 3].map(i => `<i class="${i <= n ? 'on' : ''}" style="--d:${i}">${SG_ART.star}</i>`).join('')}</div>`;
 // each ends with 0–3 stars sent to the server
@@ -77,8 +79,8 @@ function s3Mg(id) {
     loop(f) { const go = t => { if (off()) return; f(t); if (!off()) raf = requestAnimationFrame(go); }; raf = requestAnimationFrame(go); },
     clock(sec, out) { const D = T.querySelector('.sgDots'), t0 = performance.now(); D.innerHTML = '<s><u></u></s>'; D.querySelector('u').style.animation = `sgRun ${sec}s linear forwards`; tm = setInterval(() => { if (off()) clearInterval(tm); else if (performance.now() - t0 >= sec * 1000) out(); }, 200); },
     end(n) {
-      if (off()) return; stop(); FX.play(id === 'breath' ? 'sleep' : n >= 3 ? 'levelup' : n ? 'chime' : 'click');
-      if (id === 'breath') return send3(n);
+      if (off()) return; stop(); FX.play(M.quiet ? 'sleep' : n >= 3 ? 'levelup' : n ? 'chime' : 'click');
+      if (M.quiet) return send3(n);
       if (M.quick) { g.say(''); T.querySelector('.sgB').innerHTML = sgStars(n); g.skip = () => send3(n); return setTimeout(() => { if (msQ === sc && sc.game === g) send3(n); }, 1100); }
       T.innerHTML = `${sgStars(n)}<p class="ssNe">${n >= 3 ? 'ปลดบทพูดลับแล้ว' : 'ได้ 3 ดาว จะได้ฟังบทพูดลับ'}</p>`; g.skip = () => send3(n);
       ssBtn(n >= 3 ? [['ไปต่อ', 'pri']] : [['ไปต่อ', 'pri'], ['ลองอีกครั้ง']], [() => send3(n), () => s3Mg(id)]);
@@ -135,5 +137,34 @@ function sgBreath(g) {
     if (!ph && hold) { p += dt / 4; if (p >= 1) { ph = 1; p = 1; g.say(OUT); } }
     if (ph && !hold) { p -= dt / 6; if (p <= 0) { p = 0; ph = 0; g.dot(round, 1); round++; if (round >= 3) return g.end(3); g.say(IN); } }
     const s = .5 - Math.cos(p * Math.PI) / 2; C.style.transform = `scale(${(1 + s * 1.7).toFixed(3)})`; D.style.transform = `scale(${(1 + s * 2.3).toFixed(3)})`;
+  });
+}
+// the wet letter: tap its words in order, each one dries as you find it. No miss / up to 2 / more = 3 / 2 / 1 stars; out of time = 0
+const SG_WET = ['วันพุธนี้', 'ฉัน', 'จะไม่', 'ซ่อนชื่อ', 'อีกแล้ว', 'จากพี่ดำ'];
+function sgWet(g) {
+  const N = SG_WET.length, mix = SG_WET.map((_, i) => i); do mix.sort(() => Math.random() - .5); while (mix.every((v, i) => v === i)); let n = 0, miss = 0;
+  g.el.innerHTML = `<p class="sgPap">${SG_WET.map(() => '<span></span>').join('')}</p><div class="sgWds">${mix.map(k => `<button type="button" class="sgWd" style="--r:${((k * 37) % 7) - 3}deg">${esc(tr(SG_WET[k]))}</button>`).join('')}</div>`;
+  const P = g.el.querySelectorAll('.sgPap span'), B = [...g.el.querySelectorAll('.sgWd')];
+  const tap = i => {
+    const b = B[i]; if (g.over || !b || b.classList.contains('on')) return;
+    if (mix[i] !== n) { miss++; FX.play('click'); b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); return; }
+    FX.play('page'); b.classList.add('on'); P[n].textContent = tr(SG_WET[n]); P[n].className = 'on'; if (++n === N) setTimeout(() => g.end(!miss ? 3 : miss <= 2 ? 2 : 1), 700);
+  };
+  B.forEach((b, i) => b.onclick = () => tap(i)); g.key = e => { if (/^[1-6]$/.test(e.key)) tap(e.key - 1); }; g.clock(30, () => { if (n < N) g.end(0); });
+}
+// 🚌 ตาเฉย's two seconds: the road at night, his eyelids. Every tap lifts them, they come down faster and faster; after 20 s nobody can hold them (nothing to win: that is the story)
+function sgAwake(g) {
+  const T = 20, SAY = [[0, 'ฝนตกมาทั้งคืน'], [5, 'อีกนิดเดียวก็ถึงแล้ว'], [10, 'ทุกคนข้างหลังหลับกันหมด'], [15, 'อย่าหลับ...']];
+  g.el.innerHTML = `<div class="sgRd">${sgSvg('<path d="M0 0h100v52H0Z" fill="#141a33"/><path d="M0 52h100v48H0Z" fill="#10131f"/><path d="M47 52h6l37 48H10Z" fill="#2a2d3c"/><path d="M47 52 10 100M53 52l37 48" stroke="#8d92a8" stroke-width=".8"/><g class="sgLn" fill="#ffe9a8"></g><path d="M50 54 88 100H12Z" fill="#ffe9a8" opacity=".1"/>', '0 0 100 100').replace('<svg', '<svg preserveAspectRatio="none"')}<i class="sgRn"></i><i class="sgLid"></i><i class="sgLid b"></i></div>`;
+  const R = g.el.firstElementChild, L = R.querySelector('.sgLn'), [A, B] = R.querySelectorAll('.sgLid'); let shut = 0, t0 = performance.now(), last = t0, dark = 0, say = -1, thump = 0;
+  const tap = () => { if (dark) return; shut = Math.max(0, shut - .2); navigator.vibrate?.(8); }; g.pad.onpointerdown = tap; g.key = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!e.repeat) tap(); } };
+  g.loop(() => {
+    const now = performance.now(), dt = Math.min(.1, (now - last) / 1000), s = (now - t0) / 1000; last = now;
+    if (dark) { const d = (now - dark) / 1000; g.say(d < .6 ? '' : d < 1.7 ? 'หนึ่ง...' : 'สอง...'); if (d > 3) g.end(3); return; }
+    shut += dt * (s < T ? .16 + s * .045 : 3); const k = SAY.findLastIndex(x => s >= x[0]); if (k !== say) g.say(tr(SAY[say = k][1]));
+    if (s > thump) { thump = s + Math.max(.8, 1.6 - s * .04); FX.play('heart'); }
+    if (shut >= 1) { shut = 1; if (s < T && s < 6) shut = .8; else { dark = now; g.key = null; } }   // the first seconds forgive: you learn what to do
+    const y = `scaleY(${shut.toFixed(3)})`; A.style.transform = B.style.transform = y; R.style.filter = shut > .3 ? `blur(${((shut - .3) * 5).toFixed(1)}px)` : '';
+    L.innerHTML = [0, 1, 2, 3, 4].map(i => { const z = ((i / 5 + s * .5) % 1) ** 2.4, y0 = 52 + z * 48, w = .5 + z * 3; return `<path d="M${50 - w / 2} ${y0.toFixed(1)}h${w.toFixed(2)}v${(.8 + z * 9).toFixed(1)}h-${w.toFixed(2)}Z"/>`; }).join('');
   });
 }

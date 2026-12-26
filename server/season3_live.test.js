@@ -49,5 +49,5 @@ async function press(c, m) { c.play = null; c.toasts = []; await sleep(95); c.se
   const s0 = c.folks.stories.find(s => s.o === 'dam'); assert.equal(s0.state, 'on'); assert.equal(s0.step.npc, 'dam');
   c.send({ t: 'story', o: 'dam' }); await until('his story goes on', () => c.say); assert.equal((await damOf(c), c.folks.stories.find(s => s.o === 'dam').si), 1);
   assert((await press(c, { op: 'replay', i: 5 })).lines.length > 20, 'a finished chapter can be watched again');
-  console.log('ok   season 3 live: closed until season 2 is finished, six chapters to the end, one a day, paid once, the last letter, who has gone');
+  console.log('ok   season 3 live: closed until season 2 is finished, every chapter to the end, one a day, paid once, the last letter, who has gone');
 })().catch(e => { console.error(e); process.exitCode = 1; }).finally(async () => { await halt(); fs.rmSync(dir, { recursive: true, force: true }); });
