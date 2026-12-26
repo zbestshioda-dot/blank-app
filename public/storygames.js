@@ -1,8 +1,8 @@
 'use strict';
-/* 🎫 season 3's seven questions and ten small games, played on the stage of storyscene.js: the last picture stays behind them, darker (23 Dec; before: a flat dark box).
+/* 🎫 season 3's seven questions and thirteen small games, played on the stage of storyscene.js: the last picture stays behind them, darker (23 Dec; before: a flat dark box).
    (part of game.js: the server puts this file back at its `//#part storygames.js` line, inside game.js's wrapper)
    The rules did not change: 0–3 stars only open extra lines and never stop the story; the answers stay in this browser (localStorage lt_s3q), the server only hears "done".
-   Pictures are drawn here as SVG. Look = public/css/storyscene.css. Try one: __lt.s3Mg('heart' | 'dough' | 'star' | 'match' | 'pull' | 'breath' | 'wet' | 'awake' | 'smoke' | 'candle') */
+   Pictures are drawn here as SVG. Look = public/css/storyscene.css. Try one: __lt.s3Mg('heart' | 'dough' | 'star' | 'match' | 'pull' | 'breath' | 'wet' | 'awake' | 'smoke' | 'candle' | 'fog' | 'names' | 'wake') */
 const S3Q_FB = { 1: 'ใครสักคน', 2: 'ใครสักคน', 3: '(ซองเปล่า... ไม่มีคำไหนเขียนไว้)', 5: 'ใครสักคน', 7: 'พรุ่งนี้' };
 function s3ans() { try { return JSON.parse(localStorage.getItem('lt_s3q') || '{}') || {}; } catch { return {}; } }
 function s3q(i) { return String(s3ans()[i] || '').trim() || S3Q_FB[i] || ''; }
@@ -65,6 +65,9 @@ const SG = {
   awake: { t: 'แตะเรื่อย ๆ อย่าให้ตาปิด', f: sgAwake, quiet: 1 },
   smoke: { t: 'เสียงมาจากทางไหน ไปทางนั้น', f: sgSmoke, quick: 1 },
   candle: { t: 'แตะเทียนที่ดับ จุดใหม่ให้ทันลม', f: sgCandle },
+  fog: { t: 'ลากนิ้วตามแสงตะเกียง อย่าให้หลุด', f: sgFog },
+  names: { t: 'แตะชื่อคนที่จะให้ขึ้นรถ สามคน', f: sgNames, quiet: 1 },
+  wake: { t: 'แตะเรื่อย ๆ อย่าให้ตาปิด', f: g => sgAwake(g, 1), quiet: 1 },
 };
 const sgStars = n => `<div class="sgStars">${[1, 2, 3].map(i => `<i class="${i <= n ? 'on' : ''}" style="--d:${i}">${SG_ART.star}</i>`).join('')}</div>`;
 // each ends with 0–3 stars sent to the server
@@ -73,7 +76,7 @@ function s3Mg(id) {
   const sc = msQ, ov = $('#msCut'); let raf = 0, tm = 0, over = 0; const off = () => over || msQ !== sc || sc.game !== g;   // the scene moved on: a game never outlives it
   ssE('.ssLn').innerHTML = ssE('.ssOp').innerHTML = ''; ov.classList.remove('ask'); ov.classList.add('tick', 'play');
   const T = ssE('.ssTk'); T.className = 'ssTk play g-' + id; T.innerHTML = `<b class="sgT">${M.t}</b><div class="sgB"></div><div class="sgF"><div class="sgDots"></div><p></p></div>`;
-  const send3 = n => { ov.classList.remove('play'); sc.game = null; ssGo({ t: 's3', op: 'mg', n }); };
+  const send3 = n => { ov.classList.remove('play'); sc.game = null; ssGo({ t: 's3', op: 'mg', n, who: g.who }); };
   const stop = () => { over = 1; cancelAnimationFrame(raf); clearInterval(tm); g.key = g.tap = null; T.onpointerdown = T.onpointerup = T.onpointerleave = null; };
   const g = sc.game = {
     el: T.querySelector('.sgB'), pad: T, tap: null, key: null, get over() { return off(); }, quit: () => stop(), skip() { if (!over) { stop(); send3(0); } },
@@ -155,17 +158,18 @@ function sgWet(g) {
   B.forEach((b, i) => b.onclick = () => tap(i)); g.key = e => { if (/^[1-6]$/.test(e.key)) tap(e.key - 1); }; g.clock(30, () => { if (n < N) g.end(0); });
 }
 // 🚌 ตาเฉย's two seconds: the road at night, his eyelids. Every tap lifts them, they come down faster and faster; after 20 s nobody can hold them (nothing to win: that is the story)
-function sgAwake(g) {
-  const T = 20, SAY = [[0, 'ฝนตกมาทั้งคืน'], [5, 'อีกนิดเดียวก็ถึงแล้ว'], [10, 'ทุกคนข้างหลังหลับกันหมด'], [15, 'อย่าหลับ...']];
+function sgAwake(g, win) {   // win: the last ride, 14 s, this time the eyes never close for good
+  const T = win ? 14 : 20, SAY = win ? [[0, 'ฝนหยุดแล้ว'], [4, 'โค้งนั้นอยู่ข้างหน้า'], [9, 'อีกนิดเดียว...']] : [[0, 'ฝนตกมาทั้งคืน'], [5, 'อีกนิดเดียวก็ถึงแล้ว'], [10, 'ทุกคนข้างหลังหลับกันหมด'], [15, 'อย่าหลับ...']];
   g.el.innerHTML = `<div class="sgRd">${sgSvg('<path d="M0 0h100v52H0Z" fill="#141a33"/><path d="M0 52h100v48H0Z" fill="#10131f"/><path d="M47 52h6l37 48H10Z" fill="#2a2d3c"/><path d="M47 52 10 100M53 52l37 48" stroke="#8d92a8" stroke-width=".8"/><g class="sgLn" fill="#ffe9a8"></g><path d="M50 54 88 100H12Z" fill="#ffe9a8" opacity=".1"/>', '0 0 100 100').replace('<svg', '<svg preserveAspectRatio="none"')}<i class="sgRn"></i><i class="sgLid"></i><i class="sgLid b"></i></div>`;
   const R = g.el.firstElementChild, L = R.querySelector('.sgLn'), [A, B] = R.querySelectorAll('.sgLid'); let shut = 0, t0 = performance.now(), last = t0, dark = 0, say = -1, thump = 0;
   const tap = () => { if (dark) return; shut = Math.max(0, shut - .2); navigator.vibrate?.(8); }; g.pad.onpointerdown = tap; g.key = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!e.repeat) tap(); } };
   g.loop(() => {
     const now = performance.now(), dt = Math.min(.1, (now - last) / 1000), s = (now - t0) / 1000; last = now;
     if (dark) { const d = (now - dark) / 1000; g.say(d < .6 ? '' : d < 1.7 ? 'หนึ่ง...' : 'สอง...'); if (d > 3) g.end(3); return; }
+    if (win && s >= T) return g.end(3);
     shut += dt * (s < T ? .16 + s * .045 : 3); const k = SAY.findLastIndex(x => s >= x[0]); if (k !== say) g.say(tr(SAY[say = k][1]));
     if (s > thump) { thump = s + Math.max(.8, 1.6 - s * .04); FX.play('heart'); }
-    if (shut >= 1) { shut = 1; if (s < T && s < 6) shut = .8; else { dark = now; g.key = null; } }   // the first seconds forgive: you learn what to do
+    if (shut >= 1) { shut = 1; if (win || s < 6) shut = .8; else { dark = now; g.key = null; } }   // the first seconds forgive: you learn what to do
     const y = `scaleY(${shut.toFixed(3)})`; A.style.transform = B.style.transform = y; R.style.filter = shut > .3 ? `blur(${((shut - .3) * 5).toFixed(1)}px)` : '';
     L.innerHTML = [0, 1, 2, 3, 4].map(i => { const z = ((i / 5 + s * .5) % 1) ** 2.4, y0 = 52 + z * 48, w = .5 + z * 3; return `<path d="M${50 - w / 2} ${y0.toFixed(1)}h${w.toFixed(2)}v${(.8 + z * 9).toFixed(1)}h-${w.toFixed(2)}Z"/>`; }).join('');
   });
@@ -192,4 +196,25 @@ function sgCandle(g) {
     if (t > gust && t < T * 1000 - 2500) { gust = t + 1500 - t / 40; const on = lit.map((v, i) => v ? i : -1).filter(i => i >= 0).sort(() => Math.random() - .5).slice(0, N > 6 ? 2 : 1); on.forEach(i => { lit[i] = false; B[i].classList.remove('on'); }); if (on.length) { FX.play('whoosh'); g.el.classList.remove('wd'); void g.el.offsetWidth; g.el.classList.add('wd'); } }
   });
   g.clock(T, () => { const p = sum / (all || 1); g.end(p >= .85 ? 3 : p >= .65 ? 2 : p >= .4 ? 1 : 0); });
+}
+// 🌫️ a lantern swings in the fog for 16 s: keep your finger (mouse, ← →) on it. 75 / 55 / 30% of the time near it = 3 / 2 / 1 stars
+function sgFog(g) {
+  const T = 16; g.el.innerHTML = `<div class="sgFg"><b class="lt"></b><b class="me"></b><i></i><i></i></div>`;
+  const R = g.el.firstElementChild, [L, M] = R.querySelectorAll('b'), t0 = performance.now(), ph = Math.random() * 6; let x = .5, last = t0, near = 0, all = 0, key = 0;
+  const to = e => { const b = R.getBoundingClientRect(); x = clamp((e.clientX - b.left) / b.width, .04, .96); }; R.onpointerdown = e => { R.setPointerCapture?.(e.pointerId); to(e); }; R.onpointermove = e => { if (e.buttons || e.pointerType === 'mouse') to(e); };
+  g.key = e => { const d = ['ArrowLeft', 'ArrowRight'].indexOf(e.key); if (d >= 0) { e.preventDefault(); key = (d ? 1 : -1); clearTimeout(g.kt); g.kt = setTimeout(() => key = 0, 550); } };
+  g.loop(() => {
+    const now = performance.now(), dt = Math.min(.1, (now - last) / 1000), s = (now - t0) / 1000; last = now; x = clamp(x + key * dt * .8, .04, .96);
+    const l = .5 + .3 * Math.sin(s * (.8 + s * .02) + ph) + .13 * Math.sin(s * 2.1 + ph * 2), ok = Math.abs(l - x) < .12; if (s > 1.2) { all += dt; if (ok) near += dt; }
+    L.style.left = l * 100 + '%'; M.style.left = x * 100 + '%'; R.classList.toggle('ok', ok); R.style.setProperty('--f', Math.min(1, .45 + s / T * .5).toFixed(2));
+  });
+  g.clock(T, () => { const p = near / (all || 1); g.end(p >= .75 ? 3 : p >= .55 ? 2 : p >= .3 ? 1 : 0); });
+}
+// ✍️ three names for three tickets; tap again = take the name back
+function sgNames(g) {
+  const A = msQ.s3who || ['joe', 'may', 'tonkla', 'nuan', 'james', 'd_doctor'], W = [];
+  g.el.innerHTML = `<div class="sgNm">${A.map(id => { const f = folkById(id); return `<button type="button"><span>${f ? fkPic(f) : ''}</span><b>${esc(msNm(id))}</b></button>`; }).join('')}</div><button type="button" class="pri sgOk" disabled>เขียนลงตั๋ว</button>`;
+  const B = [...g.el.querySelectorAll('.sgNm button')], K = g.el.lastElementChild, say = () => { g.say(`${W.length}/3`); K.disabled = W.length < 3; B.forEach((b, i) => b.classList.toggle('on', W.includes(A[i]))); };
+  B.forEach((b, i) => b.onclick = () => { const k = W.indexOf(A[i]); if (k >= 0) W.splice(k, 1); else if (W.length < 3) W.push(A[i]); else return; FX.play('snap'); say(); });
+  K.onclick = () => { g.who = W; g.end(3); }; g.key = e => { const b = /^[1-9]$/.test(e.key) && B[e.key - 1]; if (b) b.onclick(); else if (e.key === 'Enter' && !K.disabled) { e.preventDefault(); K.onclick(); } }; say();
 }

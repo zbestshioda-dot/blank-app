@@ -21,6 +21,11 @@ Inside a small Thai wooden house at night, thick dark smoke under the ceiling, w
 Night street in front of a small Thai wooden house with a potted plant shop beside it. Orange glow behind the windows, a column of dark smoke against the stars. JOE, white shirt with a torn sleeve, is held back by two neighbours and reaches out toward the door. Nobody hurt, no blood. Sad and dramatic.
 ```
 
+**C. `x_love_fog` ท่าน้ำในหมอกตอน 03:17 (บท 28 · ตอนนี้ใช้ `n_stars`)**
+```
+A wooden pier at night in thick pale fog, one small warm lantern on the planks, a person's soft silhouette (no face, could be anyone) waiting at the far end. PLAYER seen from behind in front. Quiet, gentle, a little sad, not scary.
+```
+
 ## ต้องมี (14 ฉาก)
 
 **1. `x_ticket` ตั๋วเปล่าเริ่มมีแสง** (ภาค 1 จบบท 1 และ 4 · ภาค 3 บทเมืองที่เริ่มลืม)

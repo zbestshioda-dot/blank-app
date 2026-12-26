@@ -11,7 +11,7 @@ T('fresh save is sane, bad save is fixed', () => {
 });
 T('every step has a kind and a label; choices have options; minigames have both results', () => {
   for (const c of S.CH) for (const st of c.steps) {
-    assert.ok(['scene', 'go', 'choice', 'quiz', 'mg', 'stat'].includes(st.k), c.t); assert.ok(st.label, c.t);
+    assert.ok(['scene', 'go', 'choice', 'quiz', 'mg', 'stat', 'end'].includes(st.k), c.t); assert.ok(st.label, c.t);
     if (st.k === 'choice') assert.ok(st.id && st.opts.length, c.t);
     if (st.k === 'mg') assert.ok(st.mg && st.win && st.lose, c.t);
   }
@@ -47,6 +47,24 @@ T('the fire: one of the two, never both; later chapters follow what was chosen',
     assert.ok(said.length > 30 && !said.some(l => l.startsWith('@' + who) || l.startsWith('@dam')), `${who} speaks after the fire`);
   }
   assert.ok(S.ok('a&!b', { a: 1 }) && !S.ok('a&!b', { a: 1, b: 1 }) && !S.ok('a&b', { a: 1 }));
+});
+T('the fog: whoever you love stays; only the player lets go of someone, and only of those the end does not need', () => {
+  const i = S.CH.findIndex(c => c.ch === 28), at = (a, dead = {}) => { const s = S.fresh(); s.ch = i; s.dead = { dam: 1, ...dead }; S.meet(s, a); return s; };
+  assert.deepEqual([at({ npcLove: { id: 'may' } }), at({ ms: { f: { love: 'd_doctor' } } }), at({ folk: { joe: { p: 9 } } })].map(s => [s.love, s.f.love_stay]), [['may', 1], ['d_doctor', 1], ['joe', 1]]);
+  assert.equal(at({ npcLove: { id: 'somjai' } }, { somjai: 2 }).love, 'may', 'who died does not wait in the fog');
+  const s = at({ folk: { tonkla: { p: 9 } } }), s2 = structuredClone(s); assert.deepEqual([s.love, s.f.love_stay], ['tonkla', undefined]);
+  walk(s, 5, { fog: 'let' }); assert.equal(s.dead.tonkla, 5); walk(s2, 5, { fog: 'hold' }); assert.deepEqual(s2.dead, { dam: 1 }); assert(S.LETTER.may && S.LETTER.tonkla);
+});
+T('every ending can be reached, and each of the two fires has its own', () => {
+  const e = f => S.endOf(f); assert.deepEqual([e({ l_self: 1, eulogy: 1 }), e({ l_self: 1 }), e({ l_self: 1, eulogy: 1, love_gone: 1 }), e({ l_give: 1, save_mp: 1 }), e({ l_give: 1, save_sj: 1 }), e({ l_half: 1 }), e({ l_drive: 1 }), e({ l_tear: 1 })].sort(), Object.keys(S.ENDS).filter(k => k !== 'letter').sort());
+  const s = S.fresh(); s.ch = S.CH.findIndex(c => c.ch === 29); s.st = S.CH[s.ch].steps.findIndex(x => x.end); assert.equal(S.pick(s, 'half'), null, 'not told = no halves'); s.f.told = 1; assert(S.pick(s, 'half')); assert.equal(s.f.e_half, 1);
+});
+T('the album: one new ending a day, the ninth after the other eight, paid once', () => {
+  const s = S.fresh(); assert.equal(S.ride(s, 'seat', 10), 'first'); assert(S.reach(s, 'home', 10)); assert.equal(S.ride(s, 'seat', 10), 'day'); assert.equal(S.ride(s, 'home', 10), 'seen'); assert(!S.reach(s, 'home', 11)); assert.equal(s.rd, 10);
+  assert.equal(S.ride(s, 'letter', 11), 'eight'); assert.equal(S.ride(s, 'constructor', 11), ''); let d = 11; for (const k of Object.keys(S.ENDS)) if (k !== 'home') { assert.equal(S.ride(s, k, d), 'new', k); assert(S.reach(s, k, d++)); } assert.equal(Object.keys(s.end).length, 9);
+});
+T('three names on the tickets: only people who are still there, never more', () => {
+  const s = S.fresh(); s.dead = { dam: 1, somjai: 2 }; assert.deepEqual(S.write(s, ['nuan', 'dam', 'nuan', 'x', { a: 1 }]), ['nuan', 'joe', 'may']); assert.equal(S.write(s, 'zz').length, 3); assert.deepEqual(S.write(s, ['james', 'tonkla', 'mprang', 'joe']), ['james', 'tonkla', 'mprang']);
 });
 T('stars are 0–3 whole numbers', () => { assert.equal(S.stars(9), 3); assert.equal(S.stars(-1), 0); assert.equal(S.stars('x'), 0); assert.equal(S.stars(2.7), 2); });
 T('whoever died is gone from the town, except for the one who loves them', () => {

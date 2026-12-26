@@ -175,14 +175,14 @@ module.exports = town => {
       if (!a.s2?.done && !isAdmin(a)) return toast(a, 'ต้องจบซีซัน 2 ก่อนถึงจะเริ่มซีซัน 3 ได้', '🌌', false);
       if (!cd(a, 's3', 600, true)) return;
       const s = a.s3 = S3.norm(a.s3), today = S3.dayNum(now());
-      const fmt = (arr, bg) => SC.say(arr, bg, msName), no = c => Number.isInteger(c.ch) ? c.ch : 0;   // 0 = an ordinary day between the chapters
+      S3.meet(s, a); const fmt = (arr, bg) => SC.say((arr || []).map(l => l.replace(/^@\{love\}:/, `@${s.love || 'may'}:`)), bg, msName), no = c => Number.isInteger(c.ch) ? c.ch : 0;   // 0 = an ordinary day between the chapters
       const save = () => { a.sd = true; town.dirty = true; markMe(a); };
-      const at = s.st, out = (c, st, L, x) => send(a, { t: 'msplay', ss: 3, s3: 1, no: no(c), ti: c.t, si: at, sn: c.steps.length, bg: L[0]?.bg || st?.bg || c.bg, lines: L, ...x });
+      const at = s.st, out = (c, st, L, x) => send(a, { t: 'msplay', ss: 3, s3: 1, no: no(c), ti: c.t, si: at, sn: c.steps.length, bg: L[0]?.bg || st?.bg || c.bg, lines: L, lv: s.love, tk: s.tk, ...x });
       const finish = c => {   // after a step: pay a finished chapter (a silent one says nothing), say if the next step plays straight on
         const fin = S3.advance(s, today);
         if (fin) { earn(a, fin.reward.money); a.gems = (a.gems || 0) + fin.reward.gems; joy(a, 10); }
         save(); const nx = !fin && S3.step(s);
-        return { more: nx && ['scene', 'choice', 'mg', 'quiz'].includes(nx.k) ? 1 : 0, ...(fin && !fin.silent ? { fin: { ...SC.fin(no(fin), fin.t, fin.reward, S3.CH[s.ch]?.t), tmr: 1 } } : null) };
+        return { more: nx && ['scene', 'choice', 'mg', 'quiz', 'end'].includes(nx.k) ? 1 : 0, ...(fin && !fin.silent && st.k !== 'end' ? { fin: { ...SC.fin(no(fin), fin.t, fin.reward, S3.CH[s.ch]?.t), tmr: 1 } } : null) };
       };
       if (m.op === 'letter') {
         const who = String(m.who || ''), Lt = Object.prototype.hasOwnProperty.call(S3.LETTER, who) ? S3.LETTER[who] : null;
@@ -190,12 +190,21 @@ module.exports = town => {
         s.lt[who] = 1; save();
         return send(a, { t: 'msplay', ss: 3, s3: 1, letter: who, nm: msName(who), ti: Lt.t, bg: Lt.bg, lines: fmt(Lt.lines, Lt.bg) });
       }
+      const ending = (k, isNew, pay) => ({ k, tag: '', name: S3.ENDS[k].t, isNew, n: Object.keys(s.end || {}).length, total: Object.keys(S3.ENDS).length, pay: pay.money, gems: pay.gems, lines: [] });
+      if (m.op === 'ride') {   // 🌅 one more ride from the album of endings
+        const k = String(m.k || ''), w = S3.ride(s, k, today); if (!w) return;
+        const no = { first: 'ต้องอ่านภาค 3 ให้จบก่อน ถึงจะขึ้นเที่ยวอื่นได้', eight: 'เก็บตั๋วให้ครบแปดใบก่อน ใบสุดท้ายถึงจะมา', day: 'วันนี้ขึ้นเที่ยวใหม่ไปแล้ว พรุ่งนี้ค่อยมาใหม่นะ' }[w]; if (no) return toast(a, no, '🎫', false);
+        const isNew = S3.reach(s, k, today), E = S3.ENDS[k], pay = isNew ? S3.END_PAY : { money: 0, gems: 0 };
+        if (isNew) { earn(a, pay.money); a.gems = (a.gems || 0) + pay.gems; save(); }
+        return send(a, { t: 'msplay', ss: 3, s3: 1, no: 30, ti: E.t, bg: E.bg, lines: fmt(E.lines, E.bg), end: ending(k, isNew, pay) });
+      }
       if (m.op === 'replay') {   // replay a finished chapter: the choices you picked (by flag) or the first one
         const ci = Math.floor(+m.i), rc = S3.CH[ci];
         if (!rc || (ci >= s.ch && !isAdmin(a))) return toast(a, 'ต้องผ่านบทนี้ก่อนถึงจะดูย้อนหลังได้นะ', '🔒', false);
         const L = [];
         for (const st0 of rc.steps) {
           if (st0.if && !S3.ok(st0.if, s.f) && ci < s.ch) continue;
+          if (st0.k === 'end') { const E = S3.ENDS[S3.endOf(s.f)]; L.push(...fmt(E.lines, E.bg)); continue; }
           const bg = st0.bg || rc.bg; L.push(...fmt(st0.lines, bg));
           if (st0.k === 'choice') { const o = st0.opts.find(x => x.f && s.f[x.f]) || st0.opts[0]; L.push(...fmt([st0.q || '', '>' + o.t, ...o.lines], bg)); }
           if (st0.k === 'mg' && st0.mg !== 'breath') L.push(...fmt((s.mg[ci] || 0) >= 3 ? st0.win : st0.lose, bg));
@@ -203,7 +212,7 @@ module.exports = town => {
         return send(a, { t: 'msplay', ss: 3, s3: 1, no: no(rc), ti: rc.t, bg: L[0]?.bg || rc.bg, lines: L, replay: 1 });
       }
       const c = S3.CH[s.ch];
-      if (!c) return toast(a, 'อ่านถึงบทล่าสุดแล้ว บทต่อไปกำลังมา 🎫', '🎫');
+      if (!c) return toast(a, 'จบภาค 3 แล้ว ขึ้นเที่ยวอื่นได้วันละเที่ยว ในหน้าเรื่องหลัก', '🎫');
       if (S3.locked(s, today) && !isAdmin(a)) return toast(a, 'บทต่อไปเปิดพรุ่งนี้นะ วันละ 1 บท 🌙', '🌙', false);
       const st = S3.step(s); if (!st) return;
       if (m.op === 'pick') {
@@ -211,7 +220,7 @@ module.exports = town => {
         return out(c, st, fmt(o.lines, o.bg || st.bg || c.bg), finish(c));
       }
       if (m.op === 'mg') {
-        if (st.k !== 'mg') return;
+        if (st.k !== 'mg') return; if (st.mg === 'names') S3.write(s, m.who);
         const n = S3.stars(m.n); s.mg[s.ch] = Math.max(s.mg[s.ch] || 0, n);
         return out(c, st, fmt(n >= 3 ? st.win : st.lose, st.bg || c.bg), finish(c));   // (the page shows the stars at the end of its game)
       }
@@ -231,10 +240,14 @@ module.exports = town => {
         toast(a, `✅ ${st.label}`, '📋');
         const x = finish(c); return x.fin || x.more ? out(c, st, [], x) : null;   // nothing to say: straight on to what comes next
       }
+      if (st.k === 'end') {
+        const k = S3.endOf(s.f), E = S3.ENDS[k], isNew = S3.reach(s, k, today), x = finish(c);
+        return out(c, st, fmt(E.lines, E.bg), { ...x, end: ending(k, isNew, c.reward) });
+      }
       const L = fmt(st.lines, st.bg || c.bg);
-      if (st.k === 'choice') return out(c, st, [...L, ...fmt([st.q || ''], st.bg || c.bg)], { s3opts: st.opts.map(o => ({ id: o.id, t: o.t })), s3sec: st.sec, s3auto: st.sec && st.opts.findIndex(o => o.id === st.auto) });
+      if (st.k === 'choice') return out(c, st, [...L, ...fmt([st.q || ''], st.bg || c.bg)], { s3opts: S3.optsOf(st, s.f).map(o => ({ id: o.id, t: o.t })), s3sec: st.sec, s3auto: st.sec && st.opts.findIndex(o => o.id === st.auto) });
       if (st.k === 'quiz') return out(c, st, L, { s3quiz: 1 });
-      if (st.k === 'mg') return out(c, st, L, { s3mg: st.mg });
+      if (st.k === 'mg') return out(c, st, L, { s3mg: st.mg, s3who: st.mg === 'names' ? S3.seats(s) : undefined });
       return out(c, st, L, finish(c));
     },
   };

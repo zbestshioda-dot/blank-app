@@ -1,11 +1,13 @@
-// 🎫 Season 3 «คนที่คุณยังไม่ได้บอก» (chapters 19–27 + 3 ordinary days). Plain data + pure rules; server/index.js `case 's3'` is the glue.
-// Save: a.s3 = { ch, st, f: flags, cday (day number a chapter last ended), sb (stat baseline), mg: { [ch]: stars }, dead: { npc: day }, lt: { npc: 1 } }
+// 🎫 Season 3 «คนที่คุณยังไม่ได้บอก» (chapters 19–30 + 3 ordinary days). Plain data + pure rules; server/index.js `case 's3'` is the glue.
+// Save: a.s3 = { ch, st, f: flags, cday (day number a chapter last ended), sb (stat baseline), mg: { [ch]: stars }, dead: { npc: day }, lt: { npc: 1 }, love (who waits in chapter 28), tk (names on the tickets), end: { ending: day }, rd (day of the last new ending) }
 // {q1}…{q7} = the player's own answers: they live only in the player's browser (localStorage), the client fills them in. The server never sees them.
-// step k: scene (lines) · go (walk to `at`) · choice (opts → flag f) · quiz (client asks 7 questions) · mg (client minigame, sends 0–3 stars) · stat (do `n` more of stats[stat])
+// step k: scene (lines) · go (walk to `at`) · choice (opts → flag f) · quiz (client asks 7 questions) · mg (client minigame, sends 0–3 stars) · stat (do `n` more of stats[stat]) · end (the ending, ENDS)
+// '@{love}:' = the one of chapter 28 speaks (page: {lv} = their name, {tk} = the names on the tickets)
 // step `if`: 'flag' / '!flag' / 'a&!b' → step only plays when true. choice with `sec`: that many seconds to decide, then `auto` is taken. Chapter `silent`: the reward is paid with no pop-up (death scenes).
 
 const { or } = require('./storyscene');
 const FIRE_IN = or('x_fire_in', 's3_fire_in'), FIRE_OUT = or('x_fire_out', 's3_fire_out');   // 🔥 chapter 25
+const FOG_P = or('x_love_fog', 'n_stars');
 const Q = [   // asked on the bus by ตาเฉย; `r` = his reply, `opts` = buttons instead of a text box
   { q: 'ถ้าตีสามแล้วเอ็งไม่ไหว เอ็งจะโทรหาใครก่อน', ph: 'ชื่อคนนั้น', r: '{q1}... ชื่อดีนะ ตาจะจำไว้', none: 'อืม... งั้นตาจะเป็นคนนั้นให้ก่อนแล้วกัน' },
   { q: 'ใครที่เอ็งคิดถึง แต่ไม่ได้คุยกันนานแล้ว', ph: 'ชื่อคนนั้น', r: 'นานแค่ไหนแล้วล่ะ... ไม่ต้องตอบ ตาเห็นหน้าเอ็งแล้ว' },
@@ -554,8 +556,190 @@ const CH = [
       'คุณเดินลงจากรถ นาฬิกากลางเมืองบอกเวลา 03:17 กับอีก 59 วินาที',
       'คุณยืนรอให้มันขยับ',
       'มันไม่ขยับ'] }
+  ] },
+  { ch: 28, t: '03:18 ที่ไม่ยอมมา', icon: '🌫️', bg: 'n_stars', reward: { money: 8000, gems: 20 }, steps: [
+    { k: 'go', at: 'pier_s2', label: 'มีคนรอคุณอยู่ที่ท่าน้ำ', lines: [
+      'นาฬิกาเมืองยังค้างอยู่ที่ 03:17 กับอีก 59 วินาที',
+      'หมอกหนาขึ้นเรื่อย ๆ จนมองไม่เห็นน้ำ',
+      '@{love}:{n}... ทางนี้',
+      'เสียงของ {lv} ดังมาจากในหมอก'] },
+    { k: 'mg', mg: 'fog', label: '🌫️ ตามแสงตะเกียงในหมอก', lines: ['ข้างหน้ามีแสงตะเกียงดวงเล็ก ๆ แกว่งไปมา'],
+      win: ['คุณเดินตามแสงมาจนถึง ไม่หลงแม้แต่ก้าวเดียว', '@{love}:รู้อยู่แล้วว่าคุณต้องหาเจอ'],
+      lose: ['คุณหลงไปหลายรอบ แต่แสงดวงนั้นก็รออยู่ตลอด', '@{love}:ไม่ต้องรีบ รอได้'] },
+    { k: 'scene', label: 'คนที่รออยู่ริมน้ำ', lines: [
+      '@{love}:ได้ยินว่าคุณมีตั๋วอยู่ห้าใบ',
+      '@{love}:[a]ไม่ต้องเก็บไว้ให้กันก็ได้นะ',
+      '@{love}:[a]คนที่คุณจะโทรหาตอนตีสาม... {q1} ใช่ไหม',
+      '@{love}:อยากให้คุณได้กลับไปหาเขา'] },
+    { k: 'scene', if: 'love_stay', label: 'สองคนก็หาทางได้', lines: [
+      'คุณจับมือ {lv} ไว้ ไม่ปล่อย',
+      '>กลับไปหาเขาแน่ แต่ไม่ทิ้งใครไว้ตรงนี้',
+      '@{love}:[s]...พูดแบบนี้ แล้วจะให้ไปไหนได้ล่ะ',
+      '@{love}:งั้นเราไปหาทางกันสองคน'] },
+    { k: 'choice', id: 'fog', if: '!love_stay', label: 'หมอกกำลังจะกลืนทุกอย่าง', lines: ['{lv} ถอยหลังเข้าไปในหมอกหนึ่งก้าว แต่ยังยิ้มอยู่'],
+      q: 'คุณจะ...',
+      opts: [
+        { id: 'hold', t: '🤝 จับมือไว้ ไปหาทางกันสองคน', f: 'love_hold', lines: ['คุณก้าวตามเข้าไปแล้วคว้ามือไว้', '@{love}:[s]...มือเย็นเชียว', '@{love}:ก็ได้ งั้นไปด้วยกัน'] },
+        { id: 'let', t: '🌫️ ปล่อยมือ ตามที่เขาเลือก', f: 'love_gone', lines: ['คุณค่อย ๆ ปล่อยมือ ทั้งที่ไม่อยากปล่อย', '@{love}:ขอบคุณที่ฟังกันนะ'] }] },
+    { k: 'scene', if: 'love_gone', label: 'ในหมอกรุ่งเช้า', dead: '{love}', lines: [
+      '@{love}:[n]เราได้เจอกันแล้ว แค่นี้ก็ดีมากแล้ว',
+      '@{love}:[n]สัญญาอย่างหนึ่งได้ไหม',
+      '@{love}:[n]กลับไปแล้ว อย่าปล่อยให้ใครรอนาน',
+      '{lv} เดินถอยหลังเข้าไปในหมอก ยิ้มอยู่จนก้าวสุดท้าย',
+      'บนพื้นไม้เหลือแต่ตะเกียงดวงเล็ก ไฟยังไม่ดับ',
+      '<i>🕯️ {lv} จากไปแล้ว</i>'] },
+    { k: 'mg', mg: 'breath', if: 'love_gone', label: '🫁 หายใจ', lines: ['หายใจก่อนนะ ช้า ๆ'], win: ['...'], lose: ['...'] },
+    { k: 'scene', label: 'นาฬิกาเดินแล้ว', lines: [
+      '~n_pier_dawn',
+      'กริ๊ก',
+      'เข็มนาฬิกาเมืองขยับไปที่ <b>03:18</b>',
+      'ฟ้าเริ่มสว่าง เป็นเช้าแรกในรอบสามสิบปี',
+      'เสียงแตรสั้น ๆ สองทีดังมาจากป้ายรถเมล์'] }
+  ] },
+  { ch: 29, t: 'รายชื่อห้าคน', icon: '🎫', bg: 's3_tickets', reward: { money: 8000, gems: 20 }, steps: [
+    { k: 'go', at: 'bus_market', label: 'ตาเฉยจอดรถรออยู่ที่ป้ายตลาด', lines: [
+      'ฟ้ากำลังสว่าง ทุกคนที่เหลือยืนรออยู่ที่ป้าย ไม่มีใครพูดอะไร',
+      '@choei:ถึงเวลาแล้ว {n}',
+      '@choei:เขียนชื่อลงตั๋ว ใบละหนึ่งคน'] },
+    { k: 'mg', mg: 'names', label: '✍️ เขียนชื่อลงตั๋วสามใบ', lines: [
+      'ใบแรกมีชื่อ <b>{q1}</b> อยู่แล้ว',
+      'คุณหยิบปากกา มือสั่นนิดหน่อย'],
+      win: ['คุณเขียนเสร็จแล้ว: <b>{tk}</b>', 'ไม่มีใครถามว่าทำไมไม่มีชื่อตัวเอง'],
+      lose: ['คุณเขียนเสร็จแล้ว: <b>{tk}</b>', 'ไม่มีใครถามว่าทำไมไม่มีชื่อตัวเอง'] },
+    { k: 'scene', label: 'ตั๋วใบที่ห้า', lines: [
+      'คุณพลิกตั๋วใบสุดท้าย ช่องชื่อไม่ว่างแล้ว',
+      'ลายมือเอียง ๆ แบบเดียวกับใบแรก: <b>{q5}</b>',
+      '>ตา... ใบนี้ไม่ได้เขียนเองนะ',
+      '@choei:ตาเขียนเอง',
+      '@choei:ใบนี้ไม่ใช่ตั๋วของ {q5} หรอก',
+      '@choei:มันคือเหตุผลที่เอ็งต้องขึ้นรถ',
+      '@choei:มีคนรอเอ็งอยู่ ข้างนอกนั่น',
+      '~s3_envelope',
+      'ตาเฉยล้วงกระเป๋าเสื้อ หยิบกระดาษที่พับไว้ตั้งแต่วันแรกออกมา',
+      '@choei:อันนี้ของเอ็ง ตาเก็บไว้ให้ ไม่ได้อ่าน',
+      '@choei:เอากลับไปพูดเองนะ'] },
+    { k: 'choice', id: 'last', end: 1, label: 'ที่นั่งสุดท้ายบนรถสาย 99', lines: [
+      'รถติดเครื่องแล้ว เหลือที่ว่างอยู่ที่เดียว',
+      '@choei:ที่ของเอ็งน่ะ เอ็งเลือกเอง'],
+      q: 'ที่นั่งสุดท้าย คุณจะ...',
+      opts: [
+        { id: 'self', t: '✍️ เขียนชื่อตัวเอง แล้วกลับบ้าน', f: 'l_self', lines: ['คุณเขียนชื่อตัวเองลงไป ช้า ๆ ทีละตัว', '@choei:ชื่อนี้แหละ ที่ตารออยู่'] },
+        { id: 'give', t: '🎁 ให้คนอื่นไปก่อน แล้วรอเที่ยวหน้า', f: 'l_give', lines: ['คุณยื่นตั๋วให้คนข้างหลัง', '@choei:งั้นเที่ยวหน้าตามารับนะ อย่าหนีล่ะ'] },
+        { id: 'half', if: 'told', t: '✂️ ฉีกตั๋วแบ่งกันคนละครึ่ง', f: 'l_half', lines: ['คุณฉีกตั๋วออกเป็นสองซีก แล้วก็ฉีกใบต่อไป', 'คนที่คุณเคยบอกความจริงไว้ ยื่นมือออกมาทีละคน'] },
+        { id: 'drive', t: '🚌 ขอขับแทนตาเฉยหนึ่งเที่ยว', f: 'l_drive', lines: ['@choei:[s]เอ็งเนี่ยนะ', '@choei:...เอาสิ ตาอยากลองนั่งข้างหลังดูเหมือนกัน'] },
+        { id: 'tear', t: '🔁 ฉีกตั๋วทิ้ง แล้วย้อนไปคืนนั้น', f: 'l_tear', lines: ['กระดาษขาดดังแควก', 'แล้วฝนก็เริ่มตก'] }] }
+  ] },
+  { ch: 30, t: 'ป้ายรถเมล์ตอนรุ่งสาง', icon: '🌅', bg: 's3_bus_fog', reward: { money: 15000, gems: 40 }, steps: [
+    { k: 'go', at: 'bus_market', label: 'รถสาย 99 เที่ยวสุดท้ายรอคุณอยู่', lines: [
+      'หมอกจางแล้ว เห็นปลายถนนเป็นครั้งแรก',
+      'ตาเฉยเปิดประตูรถไว้ ไม่บีบแตรเร่ง',
+      '@choei:พร้อมหรือยัง'] },
+    { k: 'mg', mg: 'wake', if: 'e_home', label: '🚌 คราวนี้อย่าหลับ', lines: [
+      'รถแล่นออกจากเมือง บนรถมี {tk}',
+      '@choei:ช่วยตาดูถนนหน่อยนะ',
+      '@choei:สองวินาทีคราวนี้ เราไม่หลับกันแล้ว'],
+      win: ['โค้งนั้นผ่านไปแล้ว', 'ไม่มีใครตกน้ำ ไม่มีใครหาย', '@choei:...สามสิบปี ในที่สุดก็ผ่านโค้งนี้ได้'],
+      lose: ['ตาเฉยจับพวงมาลัยไว้แน่น โค้งนั้นผ่านไปแล้ว', '@choei:...ผ่านแล้ว ผ่านแล้วจริง ๆ'] },
+    { k: 'end', label: 'ปลายทาง', lines: [] }
   ] }
 ];
+
+// 🌅 the nine endings. Chapter 30 plays the one your story led to (endOf); after that one more ride a day from the album: every ticket can be collected without playing the season again.
+// Nobody is told that staying behind is a good way out: whoever gives the seat away still has one waiting. `no` = its number in the album, h = the hint before you have it
+const ENDS = {
+  home: { t: 'เที่ยวกลับถึงปลายทาง', h: 'เล่าเรื่องของทุกคนให้เมืองจำได้ แล้วเขียนชื่อตัวเอง', bg: 'n_choei_bus', lines: [
+    'พี่โจ้นั่งที่สิบสอง ยื่นห่อขนมมาให้คุณ',
+    '@joe:ห่อนี้แม่เก็บไว้ให้คุณครับ',
+    'แสงขาวค่อย ๆ เต็มกระจกหน้ารถ',
+    '~n_ticket_wake',
+    'คุณลืมตา แดดเช้าส่องเข้ามาทางหน้าต่าง',
+    'มีคนจับมือคุณไว้ แล้วหลับฟุบอยู่ข้างเตียง',
+    'บนโต๊ะมีขนมห่อเล็ก ๆ ไส้ถั่ว ไม่ใส่งา ไม่มีใครรู้ว่าใครเอามาวาง',
+    'คุณบีบมือข้างนั้นเบา ๆ',
+    '<b>กลับมาแล้วนะ</b>'] },
+  seat: { t: 'ที่นั่ง 13 ยังว่าง', h: 'ให้คนตัวเล็กที่สุดได้ไปก่อน', bg: 's3_bus_fog', lines: [
+    'คุณอุ้มมะปรางขึ้นรถ เธอเอาหน้าแนบกระจกหลัง โบกมือจนลับโค้ง',
+    '@mprang:พี่ต้องตามมานะ! สัญญาแล้ว!',
+    'ไกลออกไป เด็กผู้หญิงคนหนึ่งลืมตาตื่น ข้างหมอนมีดาวกระดาษสีม่วง',
+    'เธอไม่รู้ว่าใครให้มา แต่เก็บไว้ทั้งชีวิต',
+    '~bus99_gone',
+    'เช้าวันต่อมา เสียงแตรสั้น ๆ สองทีดังขึ้นที่ป้าย',
+    '@choei:มารับแล้ว ที่สิบสามยังว่าง ตาไม่ให้ใครนั่ง'] },
+  soup: { t: 'หม้อสุดท้ายของแม่', h: 'ให้แม่กับลูกได้กลับบ้านด้วยกัน', bg: 'n_somjai_hug', lines: [
+    'ป้าสมใจกับพี่โจ้ขึ้นรถด้วยกัน',
+    '@somjai:คราวนี้แม่นั่งริมหน้าต่างเอง ลูกหลับได้เลย',
+    '@joe:ผมไม่ง่วงครับแม่ ผมอยากนั่งคุยกับแม่',
+    '~bus99_gone',
+    'ไฟท้ายรถลับไปแล้ว บนม้านั่งมีหม้อต้มยำอุ่น ๆ กับกระดาษแผ่นหนึ่ง',
+    '<i>กินให้หมดนะลูก แล้วค่อยขึ้นคันต่อไป ป้าจองที่ไว้ให้แล้ว</i>'] },
+  wait: { t: 'จดหมายทุกวันพุธ', h: 'ปล่อยมือใครบางคนในหมอก', bg: 's3_letter', lines: [
+    'คุณได้กลับบ้าน',
+    'ทุกวันพุธ คุณเขียนจดหมายหนึ่งฉบับถึง {lv} แล้ววางไว้ที่ป้ายรถเมล์',
+    'เช้าวันต่อมา จดหมายหายไปทุกครั้ง',
+    'จนวันพุธหนึ่ง มีกระดาษแผ่นเล็กวางรออยู่ก่อนแล้ว',
+    '<i>อ่านครบทุกฉบับแล้วนะ วันพุธหน้า ลองเขียนถึงคนที่ตอบได้ดูบ้าง</i>'] },
+  blank: { t: 'เมืองที่ไม่มีใครจำ', h: 'กลับบ้านไป โดยไม่เคยเล่าเรื่องของใคร', bg: 's3_forget', lines: [
+    'ทุกคนขึ้นรถได้ ทุกคนได้กลับ',
+    'แต่พอลงจากรถ ไม่มีใครจำใครได้เลย',
+    'คุณเดินสวนกับผู้ชายคนหนึ่งที่ถือห่อขนม เขายิ้มให้แบบคนแปลกหน้า',
+    'คุณยิ้มตอบ แล้วเดินผ่านไป',
+    'สามก้าวต่อมา คุณหยุด แล้วหันกลับไป',
+    '>ขอโทษนะ... เราเคยเจอกันไหม'] },
+  half: { t: 'ไม่ทิ้งใครไว้ข้างหลัง', h: 'บอกความจริงกับทุกคน แล้วแบ่งทุกอย่างกัน', bg: 's2_pier_friends', lines: [
+    'ทุกคนถือตั๋วคนละครึ่งใบ',
+    '@choei:ครึ่งใบ ก็ได้แค่ครึ่งทางนะ',
+    '@joe:ครึ่งทางที่ไปกันครบ ดีกว่าสุดทางคนเดียวครับ',
+    'พอถึงครึ่งทาง ทุกคนก็ลงเดินด้วยกันต่อ',
+    'คุณโทรหา {q1} ตั้งแต่ก้าวแรกที่มีสัญญาณ'] },
+  drive: { t: 'คนขับคนใหม่', h: 'ให้คนที่ขับมาทั้งชีวิตได้นั่งพัก', bg: 'n_drive_bus', lines: [
+    'ตาเฉยถอดหมวกคนขับ สวมให้คุณ หลวมไปนิดหนึ่ง',
+    'คุณขับไปส่งทุกคนจนถึงบ้าน ตาเฉยลงเป็นคนสุดท้าย',
+    '@choei:ขอบใจ ตาได้นั่งเบาะผู้โดยสารสักที',
+    '@choei:ทีนี้ก็ขับกลับบ้านเอ็งบ้าง ทางนั้นน่ะ มีคนเปิดไฟรออยู่'] },
+  again: { t: '03:17 อีกครั้ง', h: 'ไม่เอาตั๋วสักใบ', bg: 'n_bus_night', lines: [
+    'ฝนตกหนัก รถสาย 99 คืนนั้น',
+    'คุณนั่งที่สิบสาม ข้าง ๆ เป็นเด็กเจ็ดขวบกอดห่อขนมไว้',
+    'ข้างหน้า คนขับเริ่มสัปหงก',
+    'คราวนี้คุณรู้ว่าจะเกิดอะไรขึ้น',
+    'คุณลุกขึ้น เดินไปข้างหน้า แล้วแตะไหล่เขาเบา ๆ',
+    '>ลุง จอดพักก่อนไหม',
+    'นาฬิกาหน้ารถเดินไปที่ <b>03:18</b>'] },
+  letter: { t: 'จดหมายถึงคนข้างนอก', h: 'เก็บตั๋วให้ครบแปดใบก่อน', bg: 'n_stars', lines: [
+    'ถึงคุณ ที่กำลังถือมือถืออยู่ตอนนี้',
+    'พี่ดำ ป้าสมใจ น้องมะปราง ไม่มีอยู่จริง',
+    'แต่ {q1} มีอยู่จริง {q2} ก็มีอยู่จริง',
+    'และคุณยังทัน',
+    'ไม่ต้องรอวันพุธ ไม่ต้องรอสามสิบปี',
+    'ขอบคุณที่ขึ้นรถมาด้วยกันจนสุดสาย',
+    '<b>ทุกคนใน Lifetown</b>'] }
+};
+Object.values(ENDS).forEach((e, i) => { e.no = i + 1; if (i < 8) e.lines.push('<i>{q7}... ยังรออยู่นะ</i>'); });
+const END_PAY = { money: 1500, gems: 5 };   // each new ticket after the first
+// which ending the last choice leads to
+function endOf(f) {
+  if (f.l_give) return f.save_sj ? 'soup' : 'seat';
+  if (f.l_half) return 'half'; if (f.l_drive) return 'drive'; if (f.l_tear) return 'again';
+  return f.love_gone ? 'wait' : f.eulogy ? 'home' : 'blank';
+}
+// one more ride from the album: 'seen' = free to watch again · 'new' · else why not ('first' the season first, 'eight' the other eight first, 'day' one new ride a day)
+function ride(s, k, today) {
+  const got = s.end || {}; if (!Object.hasOwn(ENDS, k)) return ''; if (!Object.keys(got).length) return 'first'; if (got[k] != null) return 'seen';
+  if (k === 'letter' && Object.keys(got).length < 8) return 'eight';
+  return today <= (s.rd ?? -1) ? 'day' : 'new';
+}
+const reach = (s, k, today) => { const isNew = !s.end || s.end[k] == null; if (isNew) { (s.end ||= {})[k] = today; s.rd = today; } return isNew; };
+
+// 🌫️ chapter 28: who waits in the fog. The one you love (they always stay), else the one the first story brought you to, else your closest friend of the three
+const FOG = ['may', 'tonkla', 'joe'], MAYGO = new Set(['may', 'tonkla']);   // (Joe has the last seat next to yours, the doctor her patients: they stay)
+function meet(s, a) {
+  if (s.love || CH[s.ch]?.ch !== 28) return false; const here = id => id && s.dead[id] == null, own = [a.fam?.id, a.npcLove?.id].find(here), p = id => a.folk?.[id]?.p || 0;
+  s.love = own || [a.ms?.f?.love].find(here) || FOG.filter(here).sort((x, y) => p(y) - p(x))[0] || 'joe';
+  if (own || !MAYGO.has(s.love)) s.f.love_stay = 1; return true;
+}
+// ✍️ chapter 29: whose names may go on the three tickets, and what the player wrote (a skipped page = the first three)
+const SEATS = ['joe', 'may', 'tonkla', 'mprang', 'somjai', 'nuan', 'james', 'd_doctor'];
+const seats = s => [...new Set([...(s.love ? [s.love] : []), ...SEATS])].filter(id => s.dead[id] == null);
+function write(s, who) { const A = seats(s), w = [...new Set(Array.isArray(who) ? who : [])].filter(id => A.includes(id)).slice(0, 3); return s.tk = [...w, ...A.filter(id => !w.includes(id))].slice(0, 3); }
 
 // the last letter, 7 days after someone dies ({q3} = the player's own words)
 const LETTER = {
@@ -579,7 +763,19 @@ const LETTER = {
     '@mprang:{q3}',
     '@mprang:แต่พี่ต้องพูดเองนะ หนูเขียนแทนได้แค่ในกระดาษ',
     '@mprang:เจอเขาแล้วกอดด้วยนะ กอดแน่น ๆ เลย',
-    '@mprang:ป.ล. ดาวสีม่วงห้ามทำหาย สัญญาแล้ว'] }
+    '@mprang:ป.ล. ดาวสีม่วงห้ามทำหาย สัญญาแล้ว'] },
+  may: { t: 'จดหมายฉบับสุดท้าย · คุณเมย์', bg: 's3_letter', lines: [
+    '@may:ถึงคุณ {n}',
+    '@may:รู้ว่าคำนี้ไม่ได้เขียนถึงฉัน',
+    '@may:{q3}',
+    '@may:แต่ดีใจที่ได้อ่านนะ',
+    '@may:ส่งให้เจ้าของเถอะ อย่ารอถึงวันพุธ'] },
+  tonkla: { t: 'จดหมายฉบับสุดท้าย · ต้นกล้า', bg: 's3_letter', lines: [
+    '@tonkla:ถึง {n}',
+    '@tonkla:รู้นะว่าคำนี้ไม่ได้เขียนถึงผม',
+    '@tonkla:{q3}',
+    '@tonkla:แต่ผมเซฟไว้แล้ว เผื่อคุณลืม',
+    '@tonkla:เกมนี้ไม่มีปุ่มย้อนนะ กดส่งไปเลย'] }
 };
 const LETTER_DAYS = 7;
 
@@ -600,16 +796,17 @@ const locked = (s, today) => s.st === 0 && s.ch > 0 && today <= s.cday;
 // step done: next step, or the chapter ends (returns the chapter)
 function advance(s, today) {
   const c = CH[s.ch]; if (!c) return null;
-  const st = c.steps[s.st]; if (st?.dead) s.dead[st.dead] = today;
+  const st = c.steps[s.st]; if (st?.dead) s.dead[st.dead === '{love}' ? s.love || 'may' : st.dead] = today;
   delete s.sb; s.st++; skip(s);
   if (s.st < c.steps.length) return null;
   s.ch++; s.st = 0; s.cday = today;
   return c;
 }
+const optsOf = (st, f) => st.opts.filter(o => ok(o.if, f));
 function pick(s, id) {
   const st = step(s); if (!st || st.k !== 'choice') return null;
-  const o = st.opts.find(x => x.id === id); if (!o) return null;
-  if (o.f) s.f[o.f] = 1;
+  const o = optsOf(st, s.f).find(x => x.id === id); if (!o) return null;
+  if (o.f) s.f[o.f] = 1; if (st.end) s.f['e_' + endOf(s.f)] = 1;
   return o;
 }
 const stars = x => Math.max(0, Math.min(3, Math.floor(+x) || 0));
@@ -625,7 +822,10 @@ const ART = { 19: ['s3_bus_fog', 's3_bus_fog', or('x_bridge', 's3_tickets'), 's3
   24: ['t_somjai_50', 't_somjai_5', 's3_dough', 't_joe_13', 's3_dough', 't_somjai_50', 't_joe_46', 'n_ticket_somjai', 's3_stars'],
   25: [FIRE_OUT, FIRE_OUT, FIRE_IN, FIRE_IN, FIRE_IN, FIRE_IN, 'bus99_gone', 'bus99_gone'],
   26: ['ch5_temple', 's2_joe_coffee', 's3_stars', 'n_somjai_hug', 'n_somjai_hug', 'ch5_temple', 'ch5_temple', 'ch5_temple', 'ch5_temple', 'ch5_temple', 'ch5_temple', 'ch5_temple', 'ch5_temple', 'ch5_temple', 'ch5_temple'],
-  27: ['bus99_inside', 'bus99_inside', 'bus99_inside', 'bus99_inside', 'bus99_inside', 'bus99_inside', 'n_joe_bench', 'n_joe_bench'] };
+  27: ['bus99_inside', 'bus99_inside', 'bus99_inside', 'bus99_inside', 'bus99_inside', 'bus99_inside', 'n_joe_bench', 'n_joe_bench'],
+  28: [FOG_P, FOG_P, FOG_P, FOG_P, FOG_P, FOG_P, FOG_P, 'n_pier_dawn', 'n_pier_dawn'],
+  29: ['s3_tickets', 'n_choei_bus', 's3_tickets', 's3_tickets', 'bus99_door'],
+  30: ['s3_bus_fog', 's3_bus_fog', 'bus99_inside', 'n_choei_bus'] };
 for (const c of CH) { const a = ART[c.ch]; if (!a) continue; c.bg = a[0]; c.steps.forEach((st, i) => { if (a[i + 1]) st.bg = a[i + 1]; }); }
 LETTER.dam.bg = 's3_letter';
 
@@ -635,4 +835,4 @@ const goneList = a => Object.keys(a.s3?.dead || {}).filter(id => gone(a, id));
 // your friendships without them: who writes, visits or misses you
 const alive = a => a.s3?.dead ? Object.fromEntries(Object.entries(a.folk || {}).filter(([id]) => !gone(a, id))) : a.folk;
 
-module.exports = { gone, goneList, alive, Q, SAMPLE, CARE, CH, LETTER, LETTER_DAYS, dayNum, fresh, norm, ok, step, locked, advance, pick, stars, letterReady };
+module.exports = { gone, goneList, alive, Q, SAMPLE, CARE, CH, LETTER, LETTER_DAYS, dayNum, fresh, norm, ok, step, optsOf, ENDS, END_PAY, endOf, ride, reach, meet, seats, write, locked, advance, pick, stars, letterReady };

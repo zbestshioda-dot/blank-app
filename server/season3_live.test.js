@@ -6,7 +6,7 @@ const S3 = require('./season3'), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'to
 const pre = path.join(dir, 'pre.js'), mod = f => JSON.stringify(path.join(__dirname, f)); fs.writeFileSync(dayF, '1000');
 fs.writeFileSync(pre, `if (/index\\.js$/.test(process.argv[1] || '')) { const S = require(${mod('season3.js')}), D = require(${mod('data.js')}); const r = Date.now, b = r(); Date.now = () => b + (r() - b) * 8; S.dayNum = () => +require('fs').readFileSync(${JSON.stringify(dayF)}, 'utf8');
   for (const c of S.CH) for (const s of c.steps) { if (s.k === 'stat') s.n = 0; if (s.at) D.STATIONS.find(x => x.id === s.at).r = 500; } }`);
-const OURS = /ซีซัน [23]|บทต่อไป|เดินไปก่อนนะ|^✅ |ต้องผ่านบทนี้/;   // only the story's own words count: the town's events (a fishing contest…) speak up at any hour
+const OURS = /ซีซัน [23]|จบภาค 3|เที่ยวใหม่|แปดใบ|บทต่อไป|เดินไปก่อนนะ|^✅ |ต้องผ่านบทนี้/;   // only the story's own words count: the town's events (a fishing contest…) speak up at any hour
 async function until(label, check, ms = 6000) { const end = Date.now() + ms; while (Date.now() < end) { if (check()) return; await sleep(25); } assert.fail('Timed out waiting for ' + label); }
 async function boot() {
   srv = spawn(process.execPath, ['server/index.js'], { cwd: path.resolve(__dirname, '..'), stdio: ['ignore', 'pipe', 'inherit'], env: { PATH: process.env.PATH, DATA_DIR: dir, PORT: port, WATCHDOG: '0', NODE_OPTIONS: '--require ' + pre } });
@@ -40,7 +40,10 @@ async function press(c, m) { c.play = null; c.toasts = []; await sleep(95); c.se
     }
     await until(`the pay of chapter ${C.ch}`, () => c.me.money > m0); assert.equal(c.me.gems - g0, C.reward.gems); assert.equal(sad, C.ch === 21 ? 1 : 0);
   }
-  fs.writeFileSync(dayF, '1099'); assert.match(await press(c, { op: 'adv' }), /บทต่อไปกำลังมา/);
+  fs.writeFileSync(dayF, '1099'); assert.match(await press(c, { op: 'adv' }), /จบภาค 3/);
+  // 🌅 the album of endings: the first came with chapter 30, one new ride a day, paid once, free to watch again
+  assert.deepEqual(Object.keys(c.me.s3.end), ['home']); assert.equal(c.me.s3.tk.length, 3); const g1 = c.me.gems, E = await press(c, { op: 'ride', k: 'drive' }); assert(E.end.isNew && E.end.n === 2 && E.lines.length > 3); await until('its pay', () => c.me.gems === g1 + S3.END_PAY.gems);
+  assert.match(await press(c, { op: 'ride', k: 'seat' }), /พรุ่งนี้/); assert.match(await press(c, { op: 'ride', k: 'letter' }), /แปดใบ/); const E2 = await press(c, { op: 'ride', k: 'drive' }); assert(!E2.end.isNew && !E2.end.pay); await sleep(100); assert.equal(c.me.gems, g1 + S3.END_PAY.gems);
   const L = await press(c, { op: 'letter', who: 'dam' }); assert(L.letter === 'dam' && L.lines.length > 3, 'the last letter comes a week later');
   // 🕯️ พี่ดำ has left the town for this player only; his own story is read on from anywhere, as a memory
   const damOf = async p => { p.folks = null; p.send({ t: 'folks' }); await until('the townsfolk', () => p.folks); return p.folks.list.find(f => f.id === 'dam'); };

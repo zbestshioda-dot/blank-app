@@ -18,6 +18,7 @@ for (const [k, e] of Object.entries(MS.ENDS)) { lines(e.lines, 'end/' + k, 'endi
 for (const c of MS.S2) { c.steps.forEach((s, k) => { const b = s.bg || c.bg, w = `part 2 ch ${c.ch} step ${k}`; lines(s.lines, b, w); for (const o of s.opts || []) lines(o.lines, o.bg || b, w); used.add(b); }); for (const o of c.choices || []) { lines(o.endLines, o.bg || c.bg, 'part 2 ' + o.id); used.add(o.bg || c.bg); } }
 for (const d of MS.S2_DAILY) { assert(d.bg, 'letter ' + d.t); lines(d.lines, d.bg, 'letter ' + d.t); }
 for (const c of S3.CH) c.steps.forEach((s, k) => { const b = s.bg || c.bg, w = `part 3 ch ${c.ch} step ${k}`; assert(b, w); used.add(b); lines(s.lines, b, w); lines(s.win, b, w); lines(s.lose, b, w); for (const o of s.opts || []) lines(o.lines, o.bg || b, w); });
+for (const [k, e] of Object.entries(S3.ENDS)) { used.add(e.bg); lines(e.lines, e.bg, 'part 3 ending ' + k); }
 for (const [k, l] of Object.entries(S3.LETTER)) lines(l.lines, l.bg, 'last letter of ' + k);
 for (const c of MS.EPILOGUE) { lines(c.lines, 'epilogue', 'epilogue'); for (const o of c.choices || []) lines([o.endLine], 'epilogue', 'epilogue'); }
 for (const k of used) assert(SC.has(k), 'no picture file: ' + SC.file(k));

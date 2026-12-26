@@ -37,7 +37,9 @@ const MS_VID = new Set(['n_porch_cry', 'n_shadow_hug', 's3_spirit', 'end/true'])
 const SS_INK = { somjai: '#ad4a30', choei: '#467186', dam: '#a32d2a', joe: '#3d4a70', mprang: '#bd3a74', may: '#86508f', tonkla: '#2f7a55', nuan: '#94621a', james: '#3a6bb0', d_doctor: '#1f7d86', d_detective: '#7a5a35', d_fortune: '#6b41a4', d_guide: '#3577a8', pax: '#35656a', me: '#46752f' };
 const SS = { w: 1, h: 1, seen: new Set(), hue: new Map(), glow: {}, t: 0 }, ssStill = matchMedia('(prefers-reduced-motion: reduce)');
 const ssE = s => $('#msCut ' + s), ssPg = () => ssE('.ssSt')?.lastElementChild;
-const msHtml = x => esc(x).replace(/&lt;(\/?)(b|i|br)&gt;/g, '<$1$2>').replace(/\{n\}/g, () => `<b>${esc(me?.name || 'คุณ')}</b>`).replace(/\{q([1-7])\}/g, (_, i) => esc(s3q(i)));   // {qN}: season 3 answers, from this browser only
+const msHtml = x => esc(x).replace(/&lt;(\/?)(b|i|br)&gt;/g, '<$1$2>').replace(/\{n\}/g, () => `<b>${esc(me?.name || 'คุณ')}</b>`).replace(/\{q([1-7])\}/g, (_, i) => esc(s3q(i))).replace(/\{(lv|tk)\}/g, (_, k) => esc(s3Who(k)));
+// {lv} = who waited in chapter 28 · {tk} = the three names on the tickets
+const s3Who = k => k === 'lv' ? tr(msNm(msQ?.lv || me?.s3?.love || 'may')) : (msQ?.tk || me?.s3?.tk || []).map(id => tr(msNm(id))).join(' · ') || tr('ทุกคน')   // {qN}: season 3 answers, from this browser only
 // the English of a line comes before the typing. The word list keeps who speaks in front of it ("@choei:…") and {love} for the one you chose
 function ssTr(l) {
   const x = String(l.x ?? ''); if (window.LT_LANG !== 'en') return x;
@@ -214,7 +216,14 @@ function ssFin() {
 function ssEnd() {
   const q = msQ, e = q.end; $('#msCut').classList.add('last');
   ssTicket('end', ssTic('pun big', `<small>ตั๋วปลายทาง</small><b>${esc(ssNm(e.name))}</b>${ssPay(e)}`, e.total ? `<small>ฉากจบ</small><strong>${e.n}/${e.total}</strong>` : '<small>ภาค</small><strong>จบ</strong>', e.isNew ? '<p class="ssNe new">ฉากจบใหม่ เก็บเข้าสมุดแล้ว</p>' : '')); FX.play('legend');
+  if (q.ss === 3) return ssBtn([['ส่งคำนี้ให้เขาจริง ๆ', 'pri'], ['เก็บตั๋ว']], [s3Send, ssNext]);
   ssBtn(q.ss === 1 ? [['ดูสมุดฉากจบ', 'pri'], ['กลับเข้าเมือง']] : [['เก็บตั๋ว', 'pri']], q.ss === 1 ? [() => { msClose(); FN.openMain({ ss: 1 }); FN.r9End(); }, () => msClose()] : [ssNext]);
+}
+// 💌 the words of question 3 leave the game: the phone's own share sheet, else copied. Nothing goes to the server
+async function s3Send() {
+  const x = String(s3ans()[3] || '').trim() || tr('คิดถึงนะ สบายดีไหม');
+  try { if (navigator.share) return await navigator.share({ text: x }); await navigator.clipboard.writeText(x); toast('คัดลอกคำของคุณแล้ว วางในแชตของเขาได้เลย', '💌'); }
+  catch (e) { if (e?.name !== 'AbortError') toast(x, '💌'); }
 }
 // 💌 a letter: the whole of it on one sheet, line after line; the sender's face is the stamp
 function ssMail() {
