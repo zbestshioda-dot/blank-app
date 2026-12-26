@@ -2,7 +2,7 @@
 
 The town is **Lifetown**, Thai name **ชีวิตนี้ปั้นได้** (use these names in anything players read).
 
-**One game in this repo: Lifetown.** The second one (LifeTown Origins) was dropped by the user on 26 Dec: do not bring it back; its files are in git history before that day.
+**Two games in this repo: ask yourself first which one is meant.** Game 1 = Lifetown, live, `server/` + `public/`, all of this file. Game 2 = **บริษัทปราบผี จำกัด** (user picked it 26 Dec), only a design so far, only in `ghostco/` (`ghostco/docs/GDD.md`); never share code or saves between them. LifeTown Origins was dropped by the user on 26 Dec: do not bring it back.
 
 **Every reply: short Thai, key point only (skill `short-reply`).**
 
