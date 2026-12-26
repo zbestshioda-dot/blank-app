@@ -2,7 +2,7 @@
    .bL long words · .bS short words · .bT only the time, in the smallest shape (.bN: not there) */
 .bS,.bT,[data-fit] .bL,[data-fit=t] .bN{display:none!important}
 [data-fit] .bS,[data-fit=t] .bT{display:inline!important}
-:is(#updBar,#jailBar,#riftHud,#specBar,#hgWait,#hgCallB,#hqHud,#homeSocBar):is(:not([data-put]),.noRoom),#znBar.noRoom{visibility:hidden}
+:is(#updBar,#jailBar,#riftHud,#specBar,#hgWait,#hgCallB,#hqHud,#homeSocBar):is(:not([data-put]),.noRoom),#znBar.noRoom,#znBar.warn:not([data-put]){visibility:hidden}
 :is(#updBar,#riftHud,#hgWait,#hgCallB,#homeSocBar){width:max-content;max-width:calc(100vw - 16px);box-sizing:border-box;white-space:nowrap}
 #riftHud{position:fixed;left:50%;transform:translateX(-50%);z-index:45;display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px 12px;padding:8px 12px;border:2px solid #f59e0b;border-radius:14px;background:linear-gradient(135deg,#2e1065,#4c1d95);color:#fff;font-size:13px;line-height:1.3;box-shadow:0 6px 20px rgba(0,0,0,.45)}
 #riftHud time{font-variant-numeric:tabular-nums;text-align:right}

@@ -116,5 +116,5 @@ for (const s of Object.keys(SMALL)) { place(s, s.startsWith('3') ? .48 : .5);
     const bar = Object.assign(card(sel, 404, 91, { s: [208, 50], t: [124, 76] }), { classList: cls() }); c.$ = q => q === sel ? bar : $0(q);
     assert(barSync(1), s + sel); clear(bar._box, s + ' ' + sel); assert(bar.dataset.fit && bar.dataset.put === '' && !hud.some(u => hits(u._box, bar._box) && !(s === '640x280' && u.matches('#card'))), `${s} ${sel} lies on a button`); assert(!barSync(1) && !barSync(), 'and stays there');
     const ask = btn([0, 0, c.innerWidth, c.innerHeight]); extra = q => q.includes('.catchPop') ? [ask] : []; barSync(); assert(bar.classList.contains('noRoom'), `${s} ${sel}: no room, it waits unseen`); extra = null; barSync(); assert(!bar.classList.contains('noRoom'), 'and comes back'); c.$ = $0; }
-  assert(/:not\(\[data-put\]\)/.test(css) && /noRoom\)[^{]*\{visibility:hidden\}/.test(css), 'unseen until it has a place'); }
+  assert(css.includes('#znBar.warn:not([data-put])'), 'the zombie countdown too'); assert(/:not\(\[data-put\]\)/.test(css) && /noRoom\)[^{]*\{visibility:hidden\}/.test(css), 'unseen until it has a place'); }
 console.log('ok   pop-ups: never on the player, the arrow that shows the way or a button; smaller shapes on small phones; what nobody asked for waits for room');
