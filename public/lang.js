@@ -96,7 +96,7 @@
     'ลูกศรสีเหลืองจะพาไปหาน้าเล็ก ซื้อเบ็ดแล้วตกปลาหาเงินก้อนแรก!': 'The yellow arrow leads you to Uncle Lek. Buy a rod and fish for your first money!',
     'เหวี่ยงแล้ว! รอทุ่นจม… แล้วกดปุ่มใหญ่': 'Cast! Wait for the float to sink… then press the big button', 'ไปต่อไม่ได้ มีอะไรขวางทางอยู่': 'Can\'t go on, something is in the way',
     'ไม่มีใครอยู่ใกล้ๆ เดินเข้าไปใกล้คนที่อยากคุยก่อน': 'Nobody is nearby. Walk up to the person you want to talk to',
-    'เดินเข้าไปใกล้สถานที่ต่างๆ (ไอคอนลอย) เพื่อใช้งาน': 'Walk up to places (floating icons) to use them', 'เดินไปเองไม่ได้ ลองเดินเองตามลูกศร': 'Can\'t walk there automatically, follow the arrow',
+    'รถเข้าไปไม่ถึง ลงรถแล้วเดินต่อนะ': 'Your ride can\'t get any closer. Get off and walk from here', 'เดินเข้าไปใกล้สถานที่ต่างๆ (ไอคอนลอย) เพื่อใช้งาน': 'Walk up to places (floating icons) to use them', 'เดินไปเองไม่ได้ ลองเดินเองตามลูกศร': 'Can\'t walk there automatically, follow the arrow',
     'เหนื่อยเกินไป วิ่งไม่ไหว พักหรือกินอะไรก่อน': 'Too tired to run. Rest or eat something first', 'ยกเลิกการนำทางแล้ว': 'Directions cancelled',
     'หิวมาก หิวนานๆ เลือดจะลด ถ้าหมดหลอดจะล้มนอนเป็นผัก รีบหาอะไรกิน': 'Very hungry! Staying hungry drains health, and at zero you collapse. Eat something soon',
     'ไม่ได้นอนนานแล้ว นั่งพักหลับตา (😌) หรือนอนที่บ้าน ไม่งั้นจะป่วยเป็นอดนอน': 'You haven\'t slept in a while. Rest (😌) or sleep at home, or you\'ll get sick from lack of sleep',

@@ -66,7 +66,7 @@ function msShow(q) {
   msQ = { ...q, i: 0, lines: [...L, ...(q.end?.lines || [])], endAt: q.end ? L.length : -1, town, t0: performance.now() };
   ov.className = `${town ? 'town' : 'art'} s${q.ss || 0}${q.letter ? ' mail' : ''}`; document.body.classList.toggle('msw', town);
   if (!q.bg || !was) { ssStop(); ssE('.ssSt').innerHTML = ''; }   // (from one scene straight into the next: the pictures melt into each other)
-  ssE('.ssLn').innerHTML = ssE('.ssOp').innerHTML = ssE('.ssTk').innerHTML = ''; ssHead(q); ssWay(); ssFit();
+  ssE('.ssLn').innerHTML = ssE('.ssOp').innerHTML = ssE('.ssTk').innerHTML = ''; ssE('.ssOp').classList.remove('done'); ssHead(q); ssWay(); ssFit();
   const m = P.get(myId); msCam = town && m ? { cx: camS.x || m.rx, cy: camS.y || m.ry, x: m.rx, y: m.ry } : null;
   if (q.bg) { ssPage(q.bg); for (const k of new Set(msQ.lines.map(l => l.bg))) if (k && k !== q.bg) new Image().src = ssSrc(k); }
   if (q.letter) return ssMail();

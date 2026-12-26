@@ -18,25 +18,30 @@ function autoGuide(m) {
     return;
   }
   if (t < autoT) return;
-  if (!autoPath || Math.hypot(autoPath.tx - tg.x, autoPath.ty - tg.y) > .5) { walkTo(tg.x, tg.y); if (!autoPath) { autoNav = false; toast('เดินไปเองไม่ได้ ลองเดินเองตามลูกศร', '📍', false); } }
+  if (!autoPath || Math.hypot(autoPath.tx - tg.x, autoPath.ty - tg.y) > .5) { walkTo(tg.x, tg.y); if (!autoPath) { autoNav = false; toast(rideWet(m, myRide(m)) ? 'รถเข้าไปไม่ถึง ลงรถแล้วเดินต่อนะ' : 'เดินไปเองไม่ได้ ลองเดินเองตามลูกศร', '📍', false); } }
 }
 // 🐄 the closed ranch gate: the way is planned through it, and it is opened when you get there
 const gateShut = (x, y) => { const R = G.ranch; return !!R && y === R.y1 && x >= R.gate[0] && x <= R.gate[1] && !ranchOpen(); };
+// 🚗 how near water a ride may come: its whole body stays off lakes, the sea and fish ponds. One rule for the driver (mainloop.js) and for the way planned here (bug 26 Dec: a car was led along the lake's edge and got stuck). null = on foot or flying
+const rideWet = (m, rv) => { const wr = rv && !rv.fly ? (rv.kind === 'car' ? .85 : .55) : 0; if (!wr) return null; const ponds = (G.props || []).filter(p => p.s === 'pond');
+  return (x, y) => [[-wr, 0], [wr, 0], [0, -.25], [0, .3]].some(([ox, oy]) => tileAt(Math.floor(x + ox), Math.floor(y + oy)) === 'w') || ponds.some(p => Math.abs(p.x - x) < 1.1 + wr * .5 && Math.abs(p.y - .45 - y) < .75); };
+const myRide = m => me.ride && !roomOf(m.x, m.y) && !me.pose ? G.shop.vehicles[me.ride] : null;
 // who = the townsperson you are walking up to (walkToTalk)
 function walkTo(wx, wy, who) {
   const m = P.get(myId), A = areaOf(m.x, m.y); if (!A || me.down) return;
   const W = G.map.w, free = (x, y) => x >= A.x && y >= A.y && x < A.x + A.w && y < A.y + A.h && (!blockedAt(x + .5, y + .5) || A.id === 'town' && gateShut(x, y));
+  const wet = rideWet(m, myRide(m)), at = (x, y) => !wet || !wet(x + .5, y + .5) ? .5 : [.04, .96].find(o => !wet(x + o, y + .5) && !blockedAt(x + o, y + .5)), dry = (x, y) => at(x, y) !== undefined, over = (x, y, X, Y) => { if (!wet) return true; const a = x + at(x, y), b = X + at(X, Y); for (let i = 1; i < 5; i++) { const px = a + (b - a) * i / 5, py = y + .5 + (Y - y) * i / 5; if (wet(px, py) || blockedAt(px, py)) return false; } return true; };   // (a ride fits on a pier only along its middle)
   const sx = Math.floor(m.x), sy = Math.floor(m.y), gx = Math.floor(wx), gy = Math.floor(wy);
   const prev = new Map([[sy * W + sx, -1]]), q = [[sx, sy]];
   let best = sy * W + sx, bd = Math.hypot(sx - gx, sy - gy);
   for (let qi = 0; qi < q.length && qi < 6000; qi++) {
     const [x, y] = q[qi]; const dd = Math.hypot(x - gx, y - gy); if (dd < bd) { bd = dd; best = y * W + x; } if (!dd) break;
-    for (const [ex, ey] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + ex, ny = y + ey, k = ny * W + nx; if (!prev.has(k) && free(nx, ny)) { prev.set(k, y * W + x); q.push([nx, ny]); } }
+    for (const [ex, ey] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + ex, ny = y + ey, k = ny * W + nx; if (!prev.has(k) && free(nx, ny) && (!dry(x, y) || dry(nx, ny) && over(x, y, nx, ny))) { prev.set(k, y * W + x); q.push([nx, ny]); } }
   }
-  const path = []; for (let k = best; k !== -1; k = prev.get(k)) path.push([k % W + .5, Math.floor(k / W) + .5]);
+  const path = []; for (let k = best; k !== -1; k = prev.get(k)) { const x = k % W, y = Math.floor(k / W); path.push([x + (at(x, y) ?? .5), y + .5]); }
   path.reverse(); path.shift();
   // the last step goes to the exact spot you tapped when it is walkable
-  if (bd === 0 && !blockedAt(wx, wy)) path.push([wx, wy]);
+  if (bd === 0 && !blockedAt(wx, wy) && !wet?.(wx, wy)) path.push([wx, wy]);
   if (!path.length) return;
   if (who == null || autoPath?.who !== who) FX.ring(wx, wy, '#ffc94d', 450, .5);
   autoPath = { pts: path, goal: path[path.length - 1], stuck: 0, tries: 0, tx: wx, ty: wy, who, reT: performance.now() + 600 };
@@ -63,10 +68,10 @@ function autoStep(m, dt) {
   const ap = autoPath; if (!ap) return null;
   // how far we move this frame: a fast car passes a waypoint in one frame, so "reached" must be at least one step
   // (it used to be .12 tiles: the car overshot, turned back, overshot again — the shaking while driving home)
-  const rv = me.ride && !roomOf(m.x, m.y) && !me.pose ? G.shop.vehicles[me.ride] : null, step = G.speed * (me.speedBase || me.speed || 1) * (rv ? rv.speed : running ? G.run.mul : 1) * dt;
+  const rv = myRide(m), wet0 = rideWet(m, rv), wet = wet0 && !wet0(m.x, m.y) ? wet0 : null, step = G.speed * (me.speedBase || me.speed || 1) * (rv ? rv.speed : running ? G.run.mul : 1) * dt;
   while (ap.pts.length && Math.hypot(ap.pts[0][0] - m.x, ap.pts[0][1] - m.y) < Math.max(.12, step * 1.1)) ap.pts.shift();
   // cut corners: head straight for a later waypoint when the way there is clear (smooth lines instead of tile zig-zags)
-  const clear = (x1, y1) => { const L = Math.hypot(x1 - m.x, y1 - m.y), n = Math.ceil(L / .2); for (let i = 1; i <= n; i++) { const x = m.x + (x1 - m.x) * i / n, y = m.y + (y1 - m.y) * i / n; if (blockedAt(x, y) || blockedAt(x + .3, y) || blockedAt(x - .3, y) || blockedAt(x, y + .3) || blockedAt(x, y - .3)) return false; } return true; };
+  const clear = (x1, y1) => { const L = Math.hypot(x1 - m.x, y1 - m.y), n = Math.ceil(L / .2); for (let i = 1; i <= n; i++) { const x = m.x + (x1 - m.x) * i / n, y = m.y + (y1 - m.y) * i / n; if (wet?.(x, y) || blockedAt(x, y) || blockedAt(x + .3, y) || blockedAt(x - .3, y) || blockedAt(x, y + .3) || blockedAt(x, y - .3)) return false; } return true; };
   for (let k = 0; k < 3 && ap.pts.length > 1 && clear(ap.pts[1][0], ap.pts[1][1]); k++) ap.pts.shift();
   if (ap.who != null && whoStep(ap, m)) return null;
   if (!ap.pts.length) { if (ap.who == null) autoPath = null; return null; }

@@ -173,7 +173,7 @@ function worldView() {
     const rows = [...accounts.values()].filter(a => !isAdmin(a)).map(a => { const g = gangOf(a);
       return { name: a.name, av: a.avatar, c: a.career, w: Math.round(worth(a)), lv: a.career && D.CAREERS[a.career] ? lvl(a) : 0, x: a.xp?.[a.career] || 0, on: !!a.ws && !hidden(a), ti: titleOf(a), g: g ? { n: g.name, i: g.icon, col: g.color } : null, fr: held[lk(a)] || 0, fk: Math.max(0, ...Object.values(a.fishRec || {}).filter(v => v > 0)), a }; });
     const pick = r => rows.find(x => x.name === r.name)?.a, look = L => L.forEach((r, i) => { const a = i < 3 && pick(r); if (a) r.ch = { g: a.gender, lk: a.look, of: outfitOf(a) }; });   // 🧍 top 3 get their look for the podium
-    lbCache = RANKS.rich(rows); lbfCache = RANKS.fish(rows); lbcCache = RANKS.careers(rows, c => !!D.CAREERS[c]); look(lbCache); look(lbfCache);
+    lbCache = RANKS.rich(rows); lbfCache = RANKS.fish(rows); lbcCache = RANKS.careers(rows, c => !!D.CAREERS[c]); look(lbCache); look(lbfCache); for (const L of Object.values(lbcCache)) look(L.slice(0, 1));   // (the best of each job too: their card showed an empty scene when they were away)
     const daily = RANKS.statues(town.plazaStatues, today, lbCache);
     if (daily !== town.plazaStatues) { town.plazaStatues = daily; gdirty(); }
   }
