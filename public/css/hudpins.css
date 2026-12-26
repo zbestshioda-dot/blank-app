@@ -26,8 +26,8 @@ html body.nlt:not(.farm):not(.x) #hud#hud#hud#hud#hud #thumbs #moreBtn{--ic:url(
 html body.nlt:not(.farm):not(.x) #hud#hud#hud#hud#hud #thumbs #toolBtn{--ic:url(assets/ui/pi_fling.webp?v=1);--e1:rgba(232,204,160,.88);--e2:rgba(128,84,44,.9)}
 html body.nlt:not(.farm):not(.x) #hud#hud#hud#hud#hud #thumbs #toolBtn[data-k=hoe]{--ic:url(assets/ui/pi_hoe.webp?v=1);--e1:rgba(206,232,132,.88);--e2:rgba(98,122,36,.9)}
 html body.nlt:not(.farm):not(.x) #hud#hud#hud#hud#hud #thumbs #toolBtn[data-k=wcan]{--ic:url(assets/ui/pi_can.webp?v=1);--e1:rgba(170,232,255,.9);--e2:rgba(36,122,184,.92)}
-html body.nlt:not(.farm):not(.x) #hud#hud#hud#hud#hud #thumbs #toolBtn:is([data-k=seed],[data-k=put]){--ic:none;--e1:rgba(255,232,176,.92);--e2:rgba(170,112,44,.92)}
-html body.nlt:not(.farm):not(.x) #hud#hud#hud#hud#hud#hud #thumbs #toolBtn:is([data-k=seed],[data-k=put]) > span:first-child{display:grid!important;place-items:center;position:absolute;left:0;right:0;top:0;height:82%;margin:0;font-size:25px;line-height:1;pointer-events:none}
+html body.nlt:not(.farm):not(.x) #hud#hud#hud#hud#hud #thumbs #toolBtn:is([data-k=seed],[data-k=put],[data-k=upgraded]){--ic:none;--e1:rgba(255,232,176,.92);--e2:rgba(170,112,44,.92)}
+html body.nlt:not(.farm):not(.x) #hud#hud#hud#hud#hud#hud #thumbs #toolBtn:is([data-k=seed],[data-k=put],[data-k=upgraded]) > span:first-child{display:grid!important;place-items:center;position:absolute;left:0;right:0;top:0;height:82%;margin:0;font-size:25px;line-height:1;pointer-events:none}
 /* arranging the home: only its tools stay */
 /* the big button: dark glass while nothing is in reach, gold as soon as there is something to do (one ring of light, the new picture hops in) */
 html body.nlt:not(.farm):not(.x) #hud#hud#hud#hud#hud #actBtn#actBtn#actBtn#actBtn{--e1:rgba(255,226,120,.95);--e2:rgba(232,128,28,.95);background:url(assets/ui/pinbig.webp?v=1) 0 0/200% 100% no-repeat,radial-gradient(closest-side at 50% 47%,var(--e1) 8%,var(--e2) 76%,#0000 78%)!important;opacity:1!important;filter:none;transition:none!important}

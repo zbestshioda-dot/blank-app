@@ -16,7 +16,11 @@ const svLack = (g, n = 1) => g.gem ? me.gemInf ? 0 : Math.max(0, g.gem * n - (me
 const svPct = (g, n = 1) => { const c = (g.gem || g.tix || g.lc || 1) * n; return Math.max(0, Math.min(100, Math.floor(100 * (c - svLack(g, n)) / c))); };
 const svCost = (g, n = 1) => g.gem ? `💎${(g.gem * n).toLocaleString('en-US')}` : g.tix ? `🎟️ ${g.tix * n}` : money((g.lc || 0) * n);
 const svIm = src => `<img class="svIm" src="assets/${src}.webp" alt="" loading="lazy">`;
-const svIco = id => { const it = G.items[id] || {}; return it.seed ? `<span class="svSd">${svIm(`bld/cr_${it.seed}_4`)}</span>` : it.img || ITEM_ART[id] ? svIm(it.img || ITEM_ART[id]) : it.spr ? svIm('bld/' + it.spr) : `<span class="svEm">${it.icon || '📦'}</span>`; };   // a seed = its packet with the grown plant on it
+const svIco = id => { const it = G.items[id] || {}; if (it.seed && CROP_ART[it.seed]) {
+    const cell = 20 + CROP_ART[it.seed][1];
+    return `<span class="svSd"><i style="background-position:${cell % 5 * 25}% ${Math.floor(cell / 5) * 100 / 11}%"></i></span>`;
+  }
+  return it.img || ITEM_ART[id] ? svIm(it.img || ITEM_ART[id]) : it.spr ? svIm('bld/' + it.spr) : `<span class="svEm">${it.icon || '📦'}</span>`; };   // a seed = its packet with the grown plant on it
 const svPetR = id => { const p = G.pets[id]; return p.gem || p.space ? 5 : p.rar || 1; };
 // 🐾 what a pet gives you, by its rarity and how close you two are (Lv. 1–10)
 function petSkill(id) {
@@ -42,8 +46,8 @@ const SV_MK = {
   },
   s(st, id) {   // seeds and garden tools
     const it = G.items[id]; if (!it) return null; const c = it.seed && G.crops[it.seed], cnt = me.inv?.[id] || 0, free = me.fseed?.[it.seed];
-    return { k: 's:' + id, nm: it.name, pic: svIco(id), sub: c ? `โต ~${Math.round(c.grow / 6) / 10} นาที` : 'ใช้ในสวน', lc: it.shop, own: !c && cnt > 0, cnt: c ? cnt : 0, max: c ? 50 : 1, buy: n => ({ t: 'act', st, a: 'seed', item: id, qty: n }),
-      facts: () => c ? ['🌱 1 เมล็ด ปลูกได้ 1 ช่อง', `⏱️ โตเต็มที่ใน ~${Math.round(c.grow / 6) / 10} นาที`, `🧺 เก็บได้ช่องละ ${c.min}–${c.max} ชิ้น`, free ? `🎁 มีเมล็ดฟรีอยู่ ${free}` : ''] : [esc(it.desc || '')] };
+    return { k: 's:' + id, nm: it.name, pic: svIco(id), sub: c ? `${c.seasonName} · โต ~${Math.round(c.grow / 6) / 10} นาที` : 'ใช้ในสวน', lc: it.shop, own: !c && cnt > 0, cnt: c ? cnt : 0, max: c ? 50 : 1, buy: n => ({ t: 'act', st, a: 'seed', item: id, qty: n }),
+      facts: () => c ? ['🌱 1 เมล็ด ปลูกได้ 1 ช่อง', `⏱️ โตเต็มที่ใน ~${Math.round(c.grow / 6) / 10} นาที`, `🧺 ช่องละ 1–2 ชิ้น · ปลูกช่วง ${c.seasonName} เพิ่ม 1 ชิ้น`, free ? `🎁 มีเมล็ดฟรีอยู่ ${free}` : ''] : [esc(it.desc || '')] };
   },
   p(st, id) {
     const p = G.pets[id]; if (!p) return null; const own = (me.pets || []).includes(id), on = me.pet === id, s = petSkill(id);

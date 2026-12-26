@@ -50,6 +50,19 @@ const ROWS = [
 const VEG = { d_monk: ['rice', 'pumpkin'], d_templeboy: ['watermelon'], d_undertaker: ['rice'], d_doctor: ['carrot', 'watermelon'], d_chef: ['carrot', 'chili'], d_restaurant: ['carrot', 'chili', 'rice'],
   d_plant: ['sunflower', 'strawberry'], d_cstore2: ['strawberry', 'carrot'], d_cstore4: ['rice', 'carrot'], d_market: ['watermelon', 'pumpkin', 'strawberry'], d_school: ['watermelon'], d_fortune: ['sunflower'],
   d_bank: ['strawberry'], d_fashion: ['strawberry', 'sunflower'], d_pet1: ['carrot', 'watermelon'], d_mechanic: ['watermelon'], d_barber: ['sunflower'], d_estate: ['sunflower', 'watermelon'] };
+// New garden produce in the daily requests of cooks, shops and neighbours.
+for (const [id, crops] of Object.entries({
+  d_chef: ['pea', 'onion', 'garlic', 'leek'],
+  d_restaurant: ['lime', 'pepper', 'eggplant', 'okra'],
+  d_market: ['cabbage', 'cucumber', 'pineapple', 'mango'],
+  d_plant: ['radish', 'yam', 'potato', 'peanut'],
+  d_doctor: ['ginger', 'broccoli', 'orange'],
+  d_school: ['apple', 'banana', 'grape'],
+  d_cstore2: ['peach', 'cherry', 'melon'],
+  d_cstore4: ['pear', 'kiwi', 'blueberry'],
+  d_pet1: ['lettuce'],
+  d_templeboy: ['coconut'],
+})) VEG[id].push(...crops.map(k => 'veg_' + k));
 let h = 7;
 module.exports = ROWS.map(([id, name, sts, love, likes, about, x]) => {
   for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0;   // a fixed birthday per person

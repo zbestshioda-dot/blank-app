@@ -21,9 +21,11 @@ function tgPose(p, dir) {
   const v = dir === 'up' ? 'back' : dir === 'down' ? 'front' : 'side', f = FTOOL.get(p.id), now = performance.now(), d = digPhase(p), C = DIG_CFG; let t, from = 'rest', to = 'rest', u = 0, im, sq = null;
   if (d) { t = 'hoe'; const ms = now - d.f[1]; sq = digPose(p);
     if (d.ph === 'wind') { to = 'act'; u = ms < 40 ? .4 : ms < 80 ? .8 : 1; } else if (d.ph === 'impact') { from = 'act'; to = 'hit'; u = ms - C.wind < 25 ? .5 : 1; } else { from = 'hit'; u = d.u < .5 ? .35 : .7; } }
-  else if (f && f[0] === 1 && now - f[1] < C.can.busy) { t = 'can'; to = 'act'; const q = (now - f[1]) / 1100, e = C.can.busy / 1100; u = q < .04 || q > e - .04 ? .35 : q < .08 || q > e - .08 ? .7 : 1; if (v === 'side') im = 'can_pour_' + C.can.pour.find(z => q <= z[0])[1]; }
-  else t = p.id === myId && !(f && f[0] === 2 && now - f[1] < 1100) ? { hoe: 'hoe', wcan: 'can' }[heldTool] : null;   // ✋ just carried
-  if (!t) return null; const S = TG[t][v], id = t + v + from + to + u, ps = tgMix(S[from], S[to], u); return { t, v, id, ps, im: im || S.im, flip: S.flip, k: TG[t].k, sq, left: dir === 'left' || v !== 'side' };
+  else if (f && f[0] === 1 && now - f[1] < C.can.busy) { t = 'can'; to = 'act'; const q = (now - f[1]) / 1100, e = C.can.busy / 1100; u = q < .04 || q > e - .04 ? .35 : q < .08 || q > e - .08 ? .7 : 1; if (v === 'side') im = 'can_pour_' + C.can.pour.find(z => q / e <= z[0])[1]; }
+  else t = !p.hh && !(f && f[0] === 2 && now - f[1] < 1100) ? { hoe: 'hoe', wcan: 'can' }[p.id === myId ? heldTool : p.hd] : null;   // ✋ just carried
+  if (!t) return null; const S = TG[t][v], id = t + v + from + to + u, ps = tgMix(S[from], S[to], u); const kit = p.id === myId ? me?.farmKit : p.farmKit;
+  const base = farmSpriteBase(t === 'hoe' ? 'hoe' : 'wcan', kit || {});
+  return { t, v, id, ps, im: base + (im || S.im).slice(4), flip: S.flip, k: TG[t].k, sq, left: dir === 'left' || v !== 'side' };
 }
 // the finished pictures: [body with its arms bent, the fists alone (they go over the handle)]
 let TG_GRAB = null, tgN = 0;
