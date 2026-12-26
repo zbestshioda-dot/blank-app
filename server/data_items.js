@@ -27,8 +27,8 @@ const ITEMS = {
   // 🐄 ranch goods (rancher work at the barns; sold at the central market, cooked at the kitchen)
   r_egg:  { name: 'ไข่ไก่สด', icon: '🥚', kind: 'crop', base: 25, ranch: 1 },
   r_milk: { name: 'นมวัวสด', icon: '🥛', kind: 'crop', base: 60, ranch: 1, eat: { hunger: 6, energy: 4 } },
-  r_pork: { name: 'เนื้อหมู', icon: '🥓', kind: 'crop', base: 140, ranch: 1 },
-  r_beef: { name: 'เนื้อวัว', icon: '🥩', kind: 'crop', base: 160, ranch: 1 },
+  r_pork: { name: 'เนื้อหมู', icon: '🥓', kind: 'crop', base: 140, ranch: 1, img: 'it/r_pork' },
+  r_beef: { name: 'เนื้อวัว', icon: '🥩', kind: 'crop', base: 160, ranch: 1, img: 'it/r_beef' },
 
   // fish (rar = rarity 1 ทั่วไป · 2 ไม่ธรรมดา · 3 หายาก · 4 มหากาพย์ · 5 ตำนาน; spr = sprite in the atlas)
   sfish:     { name: 'ปลาซิว', icon: '🐟', kind: 'fish', base: 25, rar: 1 },

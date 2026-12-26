@@ -14,3 +14,9 @@ for (const d of ['public', 'server']) for (const f of fs.readdirSync(path.join(R
 const bad = Object.entries(n).filter(([, s]) => s.size > 2);
 A(!bad.length, 'no picture yet (tools/emoji_pics.py): ' + bad.map(([e, s]) => e + ' ' + [...s][0]).join(' · '));
 console.log(`ok   ${have.size} emoji have a picture, ${Object.keys(n).length} rare ones still wait`);
+{ // the raw meats look different, and the opening scene's short class names stay inside the opening scene (26 Dec: a card in the workshop was squeezed by its `.gl`)
+  const D = require('../server/data'), fs = require('fs'), a = require('assert'), P = __dirname + '/../public/';
+  const [x, y] = ['r_pork', 'r_beef'].map(k => fs.readFileSync(P + 'assets/' + D.ITEMS[k].img + '.webp')); a(!x.equals(y), 'pork and beef have their own pictures');
+  const css = fs.readFileSync(P + 'css/newscene.css', 'utf8').replace(/url\("[^"]*"\)/g, ''), bare = css.match(/(?:^|[},]|\n)\s*\.[a-z]{2,5}(?=[{:,. ])/g) || [];
+  a.deepStrictEqual(bare.map(s => s.replace(/[},\s]/g, '')).filter(s => !/^\.(on|ns|nh)/.test(s)), [], 'bare short names in newscene.css'); console.log('ok   raw meats differ; no loose class names in newscene.css');
+}
