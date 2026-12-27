@@ -88,3 +88,5 @@ body.quiet #goal,body.quiet #tabs{display:none}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* มือถือแนวนอน: ภาพซ้าย ปุ่มขวา */
 @media(max-height:520px) and (min-width:600px){body{display:grid;grid-template:auto auto minmax(0,1fr) auto/44% minmax(0,1fr)}#hud{grid-area:1/1/2/3}#stage{grid-area:2/1/5/2;height:100%;min-height:0}#goal{grid-area:2/2}#panel{grid-area:3/2}#tabs{grid-area:4/2}body.quiet #stage{grid-area:1/1/5/2}body.quiet #panel{grid-area:1/2/5/3}#cap{font-size:20px}.g2{grid-template-columns:minmax(0,1fr)}.zones .ic{display:none}#tabs button{font-size:12px;gap:3px}#tabs .ic{width:16px;height:16px}.act .btn{flex-direction:column;gap:0}.act .btn .ic{width:16px;height:16px}}
+
+a.home{display:block;text-align:center;font-weight:700;color:var(--ink);text-decoration:none;padding:12px}
