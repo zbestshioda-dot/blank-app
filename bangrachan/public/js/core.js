@@ -157,12 +157,12 @@ C.petReady = (s, k = s.pet) => !!s.pets[k] && C.petStage(s.pets[k]) >= 2;
 C.BONDN = 8;
 
 // ---------- ป้ายบอกทาง ----------
-const g = (n, tab, v, r, z) => ({ n, tab, v, g: r, z });
+const g = (n, tab, v, r, z, go) => ({ n, tab, v, g: r, z, go }); // z = ย่านหรือหมวด, go = หน้าที่ต้องเปิดให้เลย (call หรือรหัสนักรบ)
 C.GUIDE = [
   g('เกี่ยวข้าว 8 ครั้ง', 'camp', s => [s.cnt.tap || 0, 8], { rice: 40 }, 'field'), g('สร้างนาข้าวให้เป็นขั้น 2', 'camp', s => [s.bld.field, 2], { coin: 40 }, 'field'), g('ชนะศึกด่านแรก', 'war', s => [s.stage, 1], { rice: 80 }),
-  g('ให้อ้ายขามถึงเลเวล 3', 'team', s => [s.heroes.kham ? s.heroes.kham.lv : 0, 3], { coin: 60 }), g('ชนะศึกด่าน 2', 'war', s => [s.stage, 2], { wood: 60 }), g('ตีกลองรวมพล 10 ครั้ง ครั้งแรกฟรี', 'camp', s => [s.pulls, 10], { coin: 60 }, 'sq'),
+  g('ให้อ้ายขามถึงเลเวล 3', 'team', s => [s.heroes.kham ? s.heroes.kham.lv : 0, 3], { coin: 60 }, 0, 'kham'), g('ชนะศึกด่าน 2', 'war', s => [s.stage, 2], { wood: 60 }), g('ตีกลองรวมพล 10 ครั้ง ครั้งแรกฟรี', 'camp', s => [s.pulls, 10], { coin: 60 }, 'sq', 'call'),
   g('จัดทีมให้ครบ 5 คน', 'team', s => [s.team.length, 5], { rice: 120 }), g('ตัดสินใจเรื่องในค่ายวันนี้', 'camp', s => [s.ev.seen.length, 1], { honor: 10 }, 'sq'), g('ดูแลไก่ชน 2 อย่าง', 'bag', s => [s.cnt.care || 0, 2], { rice: 120 }, 'pet'), g('ชนะศึกด่าน 3', 'war', s => [s.stage, 3], { iron: 80, wood: 60 }),
-  g('ตีของชิ้นแรก', 'bag', s => [s.cnt.craft || 0, 1], { iron: 50, coin: 60 }, 'craft'), g('ให้นักรบใส่ของ', 'team', s => [Object.values(s.heroes).some(h => Object.keys(h.eq).length) ? 1 : 0, 1], { rice: 120 }), g('ให้คนไปประจำอาคาร 1 หลัง', 'camp', s => [Object.keys(s.post).length, 1], { coin: 80 }, 'field'),
+  g('ตีของชิ้นแรก', 'bag', s => [s.cnt.craft || 0, 1], { iron: 50, coin: 60 }, 'craft'), g('ให้นักรบใส่ของ', 'team', s => [Object.values(s.heroes).some(h => Object.keys(h.eq).length) ? 1 : 0, 1], { rice: 120 }, 0, 'wear'), g('ให้คนไปประจำอาคาร 1 หลัง', 'camp', s => [Object.keys(s.post).length, 1], { coin: 80 }, 'field', 'post'),
   g('ล้มงาจุนหวุ่น จบบทที่ 1', 'war', s => [s.stage, 5], { honor: 30 }), g('ขยายศาลาเป็นขั้น 5 ค่ายจะเปลี่ยนร่าง', 'camp', s => [s.bld.hall, 5], { honor: 20 }, 'sq'), g('ชนะศึกด่าน 7', 'war', s => [s.stage, 7], { scrap: 20, cloth: 20 }), g('ตีของขั้น 3 ที่มีความสามารถพิเศษ', 'bag', s => [s.items.some(i => i.gift) ? 1 : 0, 1], { honor: 20 }, 'craft'),
   g('ล้มเยกิหวุ่น จบบทที่ 2', 'war', s => [s.stage, 10], { honor: 40 }), g('ขยายศาลาเป็นขั้น 10 ให้เป็นค่ายไม้', 'camp', s => [s.bld.hall, 10], { honor: 50 }, 'sq'),
 ];

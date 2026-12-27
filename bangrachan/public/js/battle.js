@@ -77,15 +77,17 @@ C.Battle = class {
   cond() { const c = D.STAGE[this.n].c, x = this.st; return c.k === 'time' ? this.t <= c.v : c.k === 'noitem' ? !x.items : c.k === 'folk' ? this.A.filter(u => D.H[u.id].r === 1).length >= c.v : c.k === 'drum' ? !!x.drum : x[c.k] >= c.v; }
   end(win) { if (this.over) return; this.over = win ? 'win' : 'lose'; const s = this.s, first = win && this.n === s.stage; for (const id of s.team) if (s.heroes[id]) s.heroes[id].bond++; C.count(s, 'fight');
     if (win) { const star = 1 | (this.st.down ? 0 : 2) | (this.cond() ? 4 : 0), old = s.star[this.n] || 0; s.star[this.n] = old | star; const left = C.winsLeft(s), r = first || left ? C.reward(s, this.n, first) : { g: {}, xp: 0 }; C.gain(s, r.g); if (first) s.stage++; else if (left) C.count(s, 'spoil'); C.addXp(s, r.xp); C.count(s, 'win'); this.res = { ...r, first, star, nw: star & ~old, pets: C.openPets(s) }; }
-    else { C.count(s, 'lose'); const c = C.fightCost(s, this.n); C.gain(s, { rice: Math.floor(c.rice / 2) }); this.why = this.reason(); } this.ev.push({ t: 'over', win }); }
+    else { C.count(s, 'lose'); s.miss = s.miss && s.miss.n === this.n ? { n: this.n, k: s.miss.k + 1 } : { n: this.n, k: 1 }; const c = C.fightCost(s, this.n); C.gain(s, { rice: Math.floor(c.rice / 2) }); this.why = this.reason(); } this.ev.push({ t: 'over', win }); }
   // แพ้เพราะอะไร 1 ข้อ + ปุ่มพาไปแก้
-  reason() { const s = this.s, t = s.team, r = x => t.filter(i => D.H[i].role === x).length, has = f => this.waves.flat().includes(f), low = C.power(s) < C.need(this.n) * .8, cap = t.find(i => s.heroes[i].lv < C.heroCap(s));
+  reason() { const s = this.s, t = s.team, r = x => t.filter(i => D.H[i].role === x).length, has = f => this.waves.flat().includes(f), low = C.power(s) < C.need(this.n) * .95, up = t.filter(i => s.heroes[i].lv < C.heroCap(s)).sort((x, y) => s.heroes[x].lv - s.heroes[y].lv)[0], pay = up && C.can(s, C.heroCost(s.heroes[up].lv));
+    if (s.free10 && s.stage >= 2) return { t: 'คนยังน้อย ตีกลองเรียกคนฟรีได้อีก 10 ครั้ง', b: 'ไปตีกลอง', a: 'call' };
     if (t.length < 5 && Object.keys(s.heroes).length > t.length) return { t: `ทีมมีแค่ ${t.length} คน ยังลงได้อีก`, b: 'จัดทีม', a: 'team' };
     if (!r('heal') && Object.keys(s.heroes).some(i => D.H[i].role === 'heal')) return { t: 'ไม่มีหมอไปด้วย เลือดเลยหมดก่อน', b: 'พาหมอไป', a: 'team' };
+    if (low && pay) return { t: `พลังยังน้อย ${D.H[up].n} อัปเลเวลได้เลย`, b: 'ไปอัปเลเวล', a: 'hero:' + up }; if (low && up) { const x = C.lack(s, C.heroCost(s.heroes[up].lv)), sell = /เบี้ย/.test(x) && C.sellLeft(s); return { t: `พลังยังน้อย อัปนักรบต้องมี${x}เพิ่ม${sell ? ' ขายของเหลือให้พ่อค้าเร่ได้' : ''}`, b: sell ? 'ไปหาพ่อค้าเร่' : 'ไปดูของในค่าย', a: sell ? 'gate' : 'field' }; } if (low) return { t: 'เลเวลเต็มเพดานแล้ว ต้องขยายศาลาหรือตีของเพิ่ม', b: 'ไปขยายศาลา', a: 'hall' };
+    if (!low && !s.opt.auto && s.miss.k >= 2) return { t: 'กดไม่ทันไม่เป็นไร เปิดสู้เองให้ทีมตั้งรับและใช้ท่าแทน ท่านยังกดเองแทรกได้', b: 'เปิดสู้เอง แล้วลองอีกครั้ง', a: 'auto' };
     if (this.st.hitOpen >= 2) return { t: `โดนท่าใหญ่เต็มๆ ${this.st.hitOpen} ครั้ง กดตั้งรับตอนมีคำว่า "ตั้งรับ!"`, b: 'ลองอีกครั้ง', a: 'war' };
     if (has('shield') && !r('shoot')) return { t: 'พลโล่กันดาบเราได้เกือบหมด ต้องมีสายยิง', b: 'พาสายยิงไป', a: 'team' };
     if (has('drum') && this.E.some(e => e.id === 'drum' && e.hp > 0)) return { t: 'มือกลองเร่งศัตรูทั้งกอง แตะชื่อมือกลองเพื่อรุมก่อน', b: 'ลองอีกครั้ง', a: 'war' };
-    if (low && cap) return { t: `พลังยังน้อย ${D.H[cap].n} อัปเลเวลได้อีก`, b: 'ไปอัปเลเวล', a: 'hero:' + cap }; if (low) return { t: 'เลเวลเต็มเพดานแล้ว ต้องขยายศาลาหรือตีของเพิ่ม', b: 'ไปขยายศาลา', a: 'hall' };
     return { t: 'สูสีมาก ลองใช้ท่าไม้ตายต่อกันภายใน 3 วินาที', b: 'ลองอีกครั้ง', a: 'war' }; }
 };
 })(typeof window !== 'undefined' ? window : globalThis);
