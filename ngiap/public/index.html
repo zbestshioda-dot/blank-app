@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>เมืองเงียบ ห้องเดียว</title>
+<meta name="claude:search" content="Thai top-down zombie survival game prototype played in one short round. The player leaves a shophouse at night, fetches a radio from a grocery store and returns alive, using a flashlight, sneaking, melee weapons and sound. Dark rainy small-town look, playable on a phone held sideways or with keyboard and mouse.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0b0f10">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="cv" aria-label="ฉากเกม"></canvas>
+<div id="hud" hidden>
+  <div id="goal"></div>
+  <div id="body"><div id="hp" hidden><svg viewBox="0 0 24 24"><path d="M12 21s-8-5.4-8-11.2A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 2.8C20 15.600 12 21 12 21z"/></svg><b id="hpT"></b></div><div id="sta" hidden><span>แรง</span><i><b id="staB"></b></i></div></div>
+  <div id="way"><svg viewBox="0 0 24 24"><path d="M7 4l10 8-10 8z"/></svg><span id="wayT"></span></div>
+  <div id="say" role="status"></div>
+  <div id="grab" hidden>ถูกจับ ผลักออก<kbd>Space</kbd></div>
+  <button id="bPause" data-a="pause" aria-label="พัก"><svg viewBox="0 0 24 24"><path d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z"/></svg></button>
+  <div id="left">
+    <button id="bLight" data-a="light" aria-label="ไฟฉาย"><svg viewBox="0 0 24 24"><path d="M8 3h8v3l-2 4v11h-4V10L8 6z"/></svg><span>ไฟฉาย</span><kbd>F</kbd></button>
+    <button id="bSneak" data-a="sneak" aria-label="ย่อง"><svg viewBox="0 0 24 24"><path d="M9 3.500c2 0 3 2 3 4.500 0 2-.6 3-.6 4.500H6.800C6.700 11 5.500 10 5.500 7.500 5.500 5 7 3.500 9 3.500zM7 14h4.300c0 2-.8 3-2.200 3S7 16 7 14zM16 8c1.800 0 3 1.500 3 3.800 0 2.400-1 3.400-1.200 4.700h-4.200c0-1.400-.6-2.300-.6-4.200C13 10 14.200 8 16 8zM13.700 18H18c0 1.900-.8 3-2.200 3s-2.100-1.100-2.100-3z"/></svg><span>ย่อง</span><kbd>C</kbd></button>
+  </div>
+  <div id="right">
+    <button id="wp" data-a="swap"><span id="wn"></span><i><b id="wb"></b></i><kbd>R</kbd></button>
+    <button id="bAid" data-a="aid" hidden aria-label="พันแผล"><svg viewBox="0 0 24 24"><path d="M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6z"/></svg><em id="nAid"></em><span>พันแผล</span><kbd>H</kbd></button>
+    <button id="bBot" data-a="bottle" hidden aria-label="ขว้างขวด"><svg viewBox="0 0 24 24"><path d="M10 2h4v5l2.500 4v9.500A1.500 1.500 0 0 1 15 22H9a1.500 1.500 0 0 1-1.500-1.500V11L10 7z"/></svg><em id="nBot"></em><span>ขว้าง</span><kbd>Q</kbd></button>
+    <button id="bPush" data-a="push"><svg viewBox="0 0 24 24"><path d="M4 8h9V4l7 8-7 8v-4H4z"/></svg><span>ผลัก</span><kbd>Space</kbd></button>
+  </div>
+  <button id="bUse" data-a="use" hidden><span id="useT"></span><kbd>E</kbd></button>
+  <div class="stick" id="stL"><i></i></div><div class="stick" id="stR"><i></i></div>
+</div>
+<main id="title" class="sheet">
+  <div class="poster">
+    <h1>เมืองเงียบ</h1>
+    <p class="lead"><span>คืนนี้ต้องไปเอาวิทยุที่ร้านชำ</span> <span>แล้วกลับถึงบ้านให้ได้</span></p>
+    <button id="go" class="big">ออกจากบ้าน</button>
+    <p id="best" class="dim"></p>
+  </div>
+  <dl class="keys pc"><div><dt>W A S D</dt><dd>เดิน (Shift วิ่ง)</dd></div><div><dt>เมาส์ซ้าย</dt><dd>กดค้างแล้วปล่อยเพื่อฟาด</dd></div><div><dt>เมาส์ขวา</dt><dd>ผลัก</dd></div><div><dt>E</dt><dd>ค้น เปิด หยิบ</dd></div><div><dt>F</dt><dd>ไฟฉาย</dd></div><div><dt>C</dt><dd>ย่อง</dd></div></dl>
+  <dl class="keys ph"><div><dt>นิ้วซ้าย</dt><dd>ลากเดิน ลากไกลวิ่ง</dd></div><div><dt>นิ้วขวา</dt><dd>ลากเล็งค้างไว้ ปล่อยเพื่อฟาด</dd></div><div><dt>แตะขวาเร็วๆ</dt><dd>ฟาดตัวที่ใกล้สุด</dd></div></dl>
+</main>
+<section id="pause" class="sheet" hidden>
+  <h2>พักก่อน</h2>
+  <button id="resume" class="big">เล่นต่อ</button>
+  <div class="sw"><button id="sMute">เสียง</button><button id="sBlood">รอยเลือด</button><button id="sCalm">ลดภาพสั่น</button></div>
+  <button id="restart" class="link">เริ่มรอบใหม่</button>
+</section>
+<section id="end" class="sheet" hidden>
+  <h2 id="endT"></h2><p id="endS" class="lead"></p>
+  <dl id="endR"></dl>
+  <div id="why"><p>คิดว่าตายเพราะอะไร</p><button data-w="mob">โดนรุม</button><button data-w="see">มองไม่ทัน</button><button data-w="ctl">คุมไม่ถนัด</button><button data-w="lost">ไม่รู้ต้องทำอะไร</button></div>
+  <button id="again" class="big">ลองอีกรอบ</button>
+  <p class="dim"><span id="count"></span> <button id="copy" class="link">คัดลอกผลลองเล่น</button></p><p id="copied" class="dim" role="status"></p>
+</section>
+<div id="turn"><svg viewBox="0 0 64 64"><rect x="8" y="20" width="48" height="26" rx="4"/><path d="M20 12a22 22 0 0 1 24 0M44 12l1-7M44 12l-7 0"/></svg><p>หมุนมือถือเป็นแนวนอน</p><button id="anyway" class="link">เล่นแนวตั้งไปก่อน</button></div>
+<script src="js/map.js"></script><script src="js/sim.js"></script><script src="js/art.js"></script><script src="js/snd.js"></script><script src="js/view.js"></script><script src="js/main.js"></script>
+</body>
+</html>
