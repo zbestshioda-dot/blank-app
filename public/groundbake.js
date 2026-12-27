@@ -5,8 +5,8 @@ let WCV = null; const WP = 24;   // WP: how many tiles of open sea the picture c
 function waterCv(A) {
   if (WCV?.id === A.id) return WCV.c;
   const c = document.createElement('canvas'); const W = c.width = A.w + 2 * WP, H = c.height = A.h + 2 * WP;
-  const g = c.getContext('2d'), d = g.createImageData(W, H), P = [[96, 190, 232], [74, 166, 222], [60, 146, 212], [50, 128, 198], [42, 112, 184]];
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const X = x - WP, Y = y - WP, x1 = clamp(X, 0, A.w - 1), y1 = clamp(Y, 0, A.h - 1), tx = x1 + A.x, ty = y1 + A.y, off = Math.max(Math.abs(X - x1), Math.abs(Y - y1)), col = G.map.tiles[ty]?.[tx] === 'w' || G.map.tiles[ty]?.[tx] === 'p' && projWalk(tx, ty) ? P[Math.min(4, waterDepth(tx, ty) + off)] : [128, 208, 238], i = (y * W + x) * 4; d.data[i] = col[0]; d.data[i + 1] = col[1]; d.data[i + 2] = col[2]; d.data[i + 3] = 255; }
+  const g = c.getContext('2d'), d = g.createImageData(W, H), P = [[84, 193, 187], [56, 169, 181], [45, 146, 174], [39, 123, 165], [36, 103, 151]];
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const X = x - WP, Y = y - WP, x1 = clamp(X, 0, A.w - 1), y1 = clamp(Y, 0, A.h - 1), tx = x1 + A.x, ty = y1 + A.y, off = Math.max(Math.abs(X - x1), Math.abs(Y - y1)), col = G.map.tiles[ty]?.[tx] === 'w' || G.map.tiles[ty]?.[tx] === 'p' && projWalk(tx, ty) ? P[Math.min(4, waterDepth(tx, ty) + off)] : [150, 223, 199], i = (y * W + x) * 4; d.data[i] = col[0]; d.data[i + 1] = col[1]; d.data[i + 2] = col[2]; d.data[i + 3] = 255; }
   g.putImageData(d, 0, 0); WCV = { id: A.id, c }; return c;
 }
 // paint the smooth water for tiles [tx0..tx1) x [ty0..ty1) at (px, py) (one tile of margin so the blend has no seams)

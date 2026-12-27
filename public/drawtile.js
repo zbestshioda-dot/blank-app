@@ -171,14 +171,12 @@ function drawTile(ch, tx, ty, px, py, tm) {
     case 'c': tex('g_cobble', tx, ty, px, py); return;
     case 'p': if (!pierTile(tx, ty, px, py, tm)) tex('g_planks', tx, ty, px, py); return;
     case ',': {
-      tex('g_sidewalk', tx, ty, px, py);
       const hz = tileAt(tx - 1, ty) === '=' && tileAt(tx + 1, ty) === '=', vt = tileAt(tx, ty - 1) === '=' && tileAt(tx, ty + 1) === '=';
-      if (hz || vt) { if (!tex('g_asphalt', tx, ty, px, py)) { ctx.fillStyle = '#41464e'; ctx.fillRect(px, py, S, S); } }   // a pavement square between two roads is plain road: no zebra stripes (user 17 Dec)
+      streetSurface(tx,ty,px,py,!(hz || vt));
       return;
     }
     case '=': {
-      if (!tex('g_asphalt', tx, ty, px, py)) { ctx.fillStyle = '#41464e'; ctx.fillRect(px, py, S, S); }
-      const v = hash(tx, ty); ctx.fillStyle = 'rgba(255,255,255,.05)'; ctx.fillRect(px + v * TS * .7, py + (1 - v) * TS * .7, 3, 3);
+      streetSurface(tx,ty,px,py,false);
       const zc = zebraAt(tx, ty);
       if (zc) { ctx.fillStyle = 'rgba(240,242,244,.92)'; for (let i = 0; i < 3; i++) zc === 'v' ? ctx.fillRect(px + (i + .2) * TS / 3, py + 1, TS / 6, TS - 2) : ctx.fillRect(px + 1, py + (i + .2) * TS / 3, TS - 2, TS / 6); return; }
       return;   // no yellow lane lines (user-set 17 Dec)
