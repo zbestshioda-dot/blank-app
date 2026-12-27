@@ -3,13 +3,14 @@
 const TAU = Math.PI * 2, hash = (x, y, s = 0) => { let n = Math.imul(x * 374761393 + y * 668265263 + s * 974711, 1274126177); n ^= n >>> 15; return ((Math.imul(n, 2246822519) ^ n >>> 13) >>> 0) / 4294967296; };
 const FLOOR = { water: '#33524f', grass: '#5c6b45', dirt: '#7a6d55', yard: '#8b8877', walk: '#9b9685', road: '#5f6466', alley: '#7c7b70', tileG: '#7f9a86', tileR: '#a87359', tileW: '#b3b5a8' };
 
-function bake(m, S) {
-  const { W, H } = m, cv = document.createElement('canvas'); cv.width = W * S; cv.height = H * S; const c = cv.getContext('2d'); c.scale(S, S); c.lineWidth = .04;
+// r = [x0,y0,x1,y1] อบเฉพาะส่วน (แมพใหญ่ของย่านแรก) · ART.more / ART.deco = ของเพิ่มจาก town/art.js
+function bake(m, S, r) {
+  const { W, H } = m, cv = document.createElement('canvas'); [bx0, by0, bx1, by1] = r || [0, 0, W, H]; cv.width = (bx1 - bx0) * S; cv.height = (by1 - by0) * S; const c = cv.getContext('2d'); c.scale(S, S); c.translate(-bx0, -by0); const X0 = Math.max(0, bx0 - 1), Y0 = Math.max(0, by0 - 1), X1 = Math.min(W, bx1 + 1), Y1 = Math.min(H, by1 + 1); c.lineWidth = .04;
   const R = (col, x, y, w, h) => { c.fillStyle = col; c.fillRect(x, y, w, h); }, L = (col, w, ...p) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]); c.stroke(); };
   const O = (col, x, y, r, ry = r) => { c.fillStyle = col; c.beginPath(); c.ellipse(x, y, r, ry, 0, 0, TAU); c.fill(); }, RR = (col, x, y, w, h, r) => { c.fillStyle = col; c.beginPath(); c.roundRect(x, y, w, h, r); c.fill(); };
   const txt = (t, x, y, s, col, a = 'center') => { c.save(); c.translate(x, y); c.scale(.02, .02); c.font = `700 ${s * 50}px "Chakra Petch",sans-serif`; c.textAlign = a; c.textBaseline = 'middle'; c.fillStyle = col; c.fillText(t, 0, 0); c.restore(); };
   // พื้น
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+  for (let y = Y0; y < Y1; y++) for (let x = X0; x < X1; x++) {
     const k = m.floor[y * W + x], h = hash(x, y); R(FLOOR[k], x, y, 1.02, 1.02); c.globalAlpha = (k[0] === 't' ? .1 : .035) * h; R(h > .5 ? '#fff' : '#000', x, y, 1, 1); c.globalAlpha = 1;
     if (k[0] === 't') { const n = k === 'tileW' ? 2 : 1; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { if ((x * n + i + y * n + j) % 2) { c.globalAlpha = .13; R('#2b2a22', x + i / n, y + j / n, 1 / n, 1 / n); c.globalAlpha = 1; } } L('rgba(30,30,24,.22)', .03, x, y, x + 1, y, x + 1, y + 1); }
     else if (k === 'water') { c.globalAlpha = .28; for (let i = 0; i < 2; i++) { const a = hash(x, y, i + 3), b = hash(x, y, i + 7); L('#a9c4b2', .03, x + a * .5, y + b, x + a * .5 + .4, y + b); } if (h > .9) O('#6f8b4c', x + .5, y + .5, .22, .15); c.globalAlpha = 1; }
@@ -18,18 +19,20 @@ function bake(m, S) {
       if ((k === 'yard' || k === 'alley' || k === 'road') && h > .86) { c.globalAlpha = .4; L('#2f2f2a', .03, x + .1, y + .2, x + .4, y + .45, x + .5, y + .8, x + .95, y + .9); c.globalAlpha = 1; }
     }
   }
-  for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const h = hash(x, y), k = m.floor[y * W + x]; if (h < .06 && 'yard road alley dirt'.includes(k)) { c.globalAlpha = .2; O('#1d2827', x + .5, y + .5, .5 + h * 8, .3 + h * 5); O('#1d2827', x + 1, y + .7, .4, .25); c.globalAlpha = 1; } }
+  for (let y = Math.max(1, Y0); y < Math.min(H - 1, Y1); y++) for (let x = Math.max(1, X0); x < Math.min(W - 1, X1); x++) { const h = hash(x, y), k = m.floor[y * W + x]; if (h < .06 && 'yard road alley dirt'.includes(k)) { c.globalAlpha = .2; O('#1d2827', x + .5, y + .5, .5 + h * 8, .3 + h * 5); O('#1d2827', x + 1, y + .7, .4, .25); c.globalAlpha = 1; } }
+  const K = { R, L, O, RR, txt, c, hash }; if (m.builds) ART.deco(K, m, X0, Y0, X1, Y1, 0); else {
   for (let x = 1; x < 59; x += 3) R('#c9b064', x, 33, 1.7, .12); R('#b8b19b', 1, 28.86, 58, .18); R('#b8b19b', 1, 38, 58, .18); for (let i = 0; i < 9; i++) R('rgba(214,208,188,.6)', 49.4 + i * .55, 29.3, .3, 8.4);
   R('#4a4b43', 1, 53.05, 58, .35); for (let x = 1; x < 59; x += 1) L('#2c2d28', .06, x + .5, 53.05, x + .5, 53.4);
+  }
   // กำแพงและตึก
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const v = m.solid[y * W + x]; if (v !== 1 && v !== 2) continue; const h = hash(x, y, 2), dn = y + 1 < H && m.solid[(y + 1) * W + x] !== 1;
-    if (v === 1) { R('#59605a', x, y, 1.01, 1.01); c.globalAlpha = .12 * h; R('#000', x, y, 1, 1); c.globalAlpha = 1; if (dn) { R('#a49a80', x, y + .5, 1.01, .5); R('rgba(56,64,50,.55)', x, y + .86, 1.01, .14); if (h > .55) { c.globalAlpha = .35; R('#5b5d49', x + h * .6, y + .5, .16, .3 + h * .15); c.globalAlpha = 1; } R('#c3bca4', x, y + .48, 1.01, .05); } if (y && m.solid[(y - 1) * W + x] !== 1) R('#757c73', x, y, 1.01, .08); }
+  for (let y = Y0; y < Y1; y++) for (let x = X0; x < X1; x++) { const v = m.solid[y * W + x]; if (v !== 1 && v !== 2) continue; const h = hash(x, y, 2), dn = y + 1 < H && m.solid[(y + 1) * W + x] !== 1;
+    if (v === 1) { R('#59605a', x, y, 1.01, 1.01); c.globalAlpha = .12 * h; R('#000', x, y, 1, 1); c.globalAlpha = 1; if (dn) { R(m.tint && ART.face[m.tint[y * W + x]] || '#a49a80', x, y + .5, 1.01, .5); R('rgba(56,64,50,.55)', x, y + .86, 1.01, .14); if (h > .55) { c.globalAlpha = .35; R('#5b5d49', x + h * .6, y + .5, .16, .3 + h * .15); c.globalAlpha = 1; } R('#c3bca4', x, y + .48, 1.01, .05); } if (y && m.solid[(y - 1) * W + x] !== 1) R('#757c73', x, y, 1.01, .08); }
     else if (m.floor[y * W + x] !== 'alley') { R('#6f7670', x, y + .3, 1.01, .4); R('#b9d3cf', x, y + .43, 1.01, .14); L('#4d534e', .05, x + .5, y + .3, x + .5, y + .7); } }
-  for (const r of m.roofs) { R('#6d675b', r.x, r.y, r.w, r.h - .5); for (let i = 0; i < r.w * 3; i++) R(i % 2 ? 'rgba(0,0,0,.13)' : 'rgba(255,255,255,.05)', r.x + i / 3, r.y, .17, r.h - .5); R('#8b3f33', r.x + 1.5 + r.i % 3, r.y + 3 + r.i, 2.2, 1.4); c.globalAlpha = .5; R('#8a5a3c', r.x + r.i * 1.1, r.y + 7, 1.2, 3); c.globalAlpha = 1; O('#3a3f3c', r.x + 6.5, r.y + 8, .8); O('#8f9a98', r.x + 6.5, r.y + 7.9, .68); O('#a9b3b0', r.x + 6.4, r.y + 7.8, .4); R('#a49a80', r.x, r.y + r.h - .5, r.w, .5); R('rgba(56,64,50,.55)', r.x, r.y + r.h - .14, r.w, .14); R('#4f7a6c', r.x + 1, r.y - .55, r.w - 2, .6); for (let i = 0; i < (r.w - 2) * 2; i += 2) R('#c9c1a4', r.x + 1 + i / 2, r.y - .55, .5, .6); }
+  if (!m.builds) for (const r of m.roofs) { R('#6d675b', r.x, r.y, r.w, r.h - .5); for (let i = 0; i < r.w * 3; i++) R(i % 2 ? 'rgba(0,0,0,.13)' : 'rgba(255,255,255,.05)', r.x + i / 3, r.y, .17, r.h - .5); R('#8b3f33', r.x + 1.5 + r.i % 3, r.y + 3 + r.i, 2.2, 1.4); c.globalAlpha = .5; R('#8a5a3c', r.x + r.i * 1.1, r.y + 7, 1.2, 3); c.globalAlpha = 1; O('#3a3f3c', r.x + 6.5, r.y + 8, .8); O('#8f9a98', r.x + 6.5, r.y + 7.9, .68); O('#a9b3b0', r.x + 6.4, r.y + 7.8, .4); R('#a49a80', r.x, r.y + r.h - .5, r.w, .5); R('rgba(56,64,50,.55)', r.x, r.y + r.h - .14, r.w, .14); R('#4f7a6c', r.x + 1, r.y - .55, r.w - 2, .6); for (let i = 0; i < (r.w - 2) * 2; i += 2) R('#c9c1a4', r.x + 1 + i / 2, r.y - .55, .5, .6); }
 
   const P = {
     shutter: p => { R('#8d9490', p.x, p.y + .2, p.w, .65); for (let i = 0; i < p.w * 6; i++) R('#626a66', p.x + i / 6, p.y + .2, .05, .65); },
-    sofa: p => { RR('#4d6b5d', p.x + .05, p.y, .9, p.h, .15); RR('#6a8b79', p.x + (p.x > 25 ? .1 : .3), p.y + .2, .6, p.h / 2 - .25, .1); RR('#6a8b79', p.x + (p.x > 25 ? .1 : .3), p.y + p.h / 2 + .05, .6, p.h / 2 - .25, .1); },
+    sofa: p => { RR('#4d6b5d', p.x + .05, p.y, .9, p.h, .15); RR('#6a8b79', p.x + ((p.fx ?? p.x > 25) ? .1 : .3), p.y + .2, .6, p.h / 2 - .25, .1); RR('#6a8b79', p.x + ((p.fx ?? p.x > 25) ? .1 : .3), p.y + p.h / 2 + .05, .6, p.h / 2 - .25, .1); },
     table: p => { RR('#3b2c20', p.x + .06, p.y + .1, p.w - .1, p.h - .05, .06); RR('#8a6440', p.x + .04, p.y + .04, p.w - .1, p.h - .14, .06); O('#d9d3bd', p.x + .5, p.y + .45, .18); O('#a9b8a5', p.x + .5, p.y + .45, .11); if (p.w > 1) R('#c8bfa2', p.x + 1.2, p.y + .3, .4, .28); },
     cab: p => { RR('#33251b', p.x + .04, p.y, .94, p.h, .05); R('#6f4d32', p.x + .1, p.y + .05, .8, p.h - .15); L('#33251b', .05, p.x + .1, p.y + p.h / 2, p.x + .9, p.y + p.h / 2); O('#d2b36a', p.x + .2, p.y + p.h / 2 - .15, .05); O('#d2b36a', p.x + .2, p.y + p.h / 2 + .15, .05); },
     stairs: p => { R('#4a3524', p.x, p.y, p.w, p.h); for (let i = 0; i < 6; i++) R(`hsl(28 34% ${24 + i * 6}%)`, p.x + .12, p.y + p.h - (i + 1) * .5, p.w - .24, .42); L('#2f2118', .08, p.x + p.w, p.y, p.x + p.w, p.y + p.h - 1); },
@@ -55,7 +58,8 @@ function bake(m, S) {
     pole: p => { O('#33342f', p.x + .55, p.y + .55, .22); O('#a8a493', p.x + .5, p.y + .5, .2); R('#6b5a44', p.x - .3, p.y + .42, 1.6, .14); },
     speaker: p => { const x = p.x + .5, y = p.y + .5; O('#33342f', x + .05, y + .05, .24); O('#a8a493', x, y, .2); for (const a of [.7, 2.44, 3.84, 5.58]) { c.save(); c.translate(x, y); c.rotate(a); c.fillStyle = '#5f7d74'; c.beginPath(); c.moveTo(.12, -.09); c.lineTo(.62, -.3); c.lineTo(.62, .3); c.lineTo(.12, .09); c.fill(); O('#c9c1a4', .62, 0, .08, .3); c.restore(); } },
   };
-  for (const p of m.props) P[p.k](p);
+  for (const p of m.props) if (!p.gone && p.x < bx1 + 3 && p.x + p.w > bx0 - 3 && p.y < by1 + 3 && p.y + p.h > by0 - 3) ART.more[p.k] ? ART.more[p.k](p, K) : P[p.k](p);
+  if (m.builds) { ART.deco(K, m, X0, Y0, X1, Y1, 1); return cv; }
   // ป้าย และสายไฟ
   R('#7a2c22', 36, 27.5, 11, 1.02); for (let i = 0; i < 22; i++) R(i % 2 ? '#c9c1a4' : '#8f3427', 36 + i * .5, 28.35, .5, .35); txt('ร้านชำ ป้าแดง', 41.5, 28.02, .74, '#f0dfb0');
   R('#33403c', 50.4, 44.6, 4.4, .75); txt('เสียงตามสาย', 52.6, 44.97, .46, '#e0b04e');
@@ -92,5 +96,5 @@ function player(c, p, w) {
   ell(c, 'rgba(0,0,0,.35)', -.03, 0, .27, .35); ell(c, '#c07a35', -.18, 0, .16, .22); ell(c, '#96592a', -.2, 0, .1, .15); ell(c, sh, .01, 0, .17, .31); if (p.radio) { c.fillStyle = '#2b2f30'; c.fillRect(-.3, -.14, .16, .28); limb(c, '#c9d2ce', .025, -.24, -.12, -.5, -.3); }
   ell(c, sk, .1, 0, .15, .15); ell(c, '#241d1a', .04, 0, .165, .165); ell(c, '#3a2f2a', .02, -.04, .08, .06); if (p.bit) ell(c, '#8a2c22', .02, .27, .06, .05);
 }
-window.ART = { bake, zombie, player, wires, hash };
+window.ART = { bake, zombie, player, wires, hash, FLOOR, HELD, limb, more: {}, deco: null, face: [] };
 })();

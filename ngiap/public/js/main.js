@@ -118,7 +118,7 @@ $('go').onclick = () => room ? joinRoom() : begin(); $('again').onclick = again;
 const link = () => location.origin + location.pathname + '#r-' + room;
 $('co').onclick = async () => { $('co').disabled = true; try { const r = await fetch('api/new', { method: 'POST' }), j = await r.json(); if (!j.id) throw 0; room = j.id; history.replaceState(null, '', '#r-' + room); $('lobL').textContent = link(); $('lobN').textContent = ''; mode = 'lobby'; show('lobby'); } catch { $('note').textContent = 'ตอนนี้เปิดเมืองใหม่ไม่ได้ ลองอีกครั้ง'; } $('co').disabled = false; };
 $('lobC').onclick = async () => { try { await navigator.clipboard.writeText(link()); $('lobN').textContent = 'คัดลอกแล้ว ส่งให้เพื่อนได้เลย'; } catch { $('lobN').textContent = 'กดค้างที่ลิงก์เพื่อคัดลอก'; } }; $('lobGo').onclick = joinRoom;
-if (LIVE) { room = ''; $('anon').hidden = false; tell(); }
+if (!LIVE) $('town').hidden = false; if (LIVE) { room = ''; $('anon').hidden = false; tell(); }
 // เมืองล่าสุดที่เคยเล่นบนเครื่องนี้
 let online = 0; const lastRoom = () => Object.entries(book.rooms || {}).sort((a, b) => b[1].t - a[1].t).map(x => x[0])[0], back = () => { $('old').hidden = !online || !!room || !lastRoom(); }; $('old').onclick = () => { room = lastRoom(); history.replaceState(null, '', '#r-' + room); joinRoom(); };
 if (room) $('go').textContent = 'เข้าไปหาเพื่อน'; else if (!LIVE && /^https?:$/.test(location.protocol) && !/claude/.test(location.hostname)) fetch('api/ok').then(r => r.ok && r.json()).then(j => { if (j && j.ok) $('co').hidden = false; online = 1; back(); }).catch(() => { }); $('resume').onclick = () => pause(false); $('restart').onclick = () => { SND.pause(false); room = ''; begin(); };
