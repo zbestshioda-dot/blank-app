@@ -20,5 +20,17 @@ const PUB = path.join(__dirname, '../public/'), OUT = path.join(__dirname, '../.
     text('ไฟหลังจอหนัง', 372, 124, '700 23px Niramit', '#fff3d6', 7);
     return cv.toDataURL('image/webp', .84);
   });
-  fs.writeFileSync(OUT, Buffer.from(url.split(',')[1], 'base64')); console.log(OUT, fs.statSync(OUT).size); await br.close();
+  fs.writeFileSync(OUT, Buffer.from(url.split(',')[1], 'base64')); console.log(OUT, fs.statSync(OUT).size);
+  // ภาพตอนแชร์ลิงก์ 1200x630 → public/share.jpg แล้วขยับ ?v= ใน index.html ของเกม
+  const share = await pg.evaluate(async () => {
+    const W = 1200, H = 630, k = 3.15, w = W / k, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d'); c.scale(k, k);
+    ART.scene(w, 'camp', 'dusk', { seed: 5, lv: 3, wall: 6 })(c);
+    const man = (x, y, s, id, o) => { c.save(); c.translate(x, y); c.scale(s, s); ART.man(c, D.H[id].look, o); c.restore(); };
+    man(168, 184, .98, 'chan', { atk: .5, mood: 'angry' }); man(32, 184, .98, 'taen', { mood: 'angry' }); man(98, 187, 1.05, 'thongmen', { atk: .35, mood: 'angry' });
+    const text = (s, x, y, font, fill, lw) => { c.font = font; c.textAlign = 'center'; c.lineJoin = 'round'; c.strokeStyle = '#1c0b07'; c.lineWidth = lw; c.strokeText(s, x, y); c.fillStyle = fill; c.fillText(s, x, y); };
+    const g = c.createLinearGradient(0, 40, 0, 104); g.addColorStop(0, '#fff0b8'); g.addColorStop(1, '#f0a92c');
+    text('บางระจัน', 301, 88, '700 50px Srisakdi', g, 11); text('ไฟหลังจอหนัง', 301, 116, '700 21px Niramit', '#fff3d6', 7); text('ทดลองเล่นฟรี', 301, 142, '700 15px Niramit', '#ffd873', 6);
+    return cv.toDataURL('image/jpeg', .86);
+  });
+  fs.writeFileSync(PUB + 'share.jpg', Buffer.from(share.split(',')[1], 'base64')); console.log('share.jpg', fs.statSync(PUB + 'share.jpg').size); await br.close();
 })().catch(e => { console.error(e.message); process.exit(1); });

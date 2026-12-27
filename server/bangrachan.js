@@ -2,7 +2,7 @@
 // 🎬 game 3 (บางระจัน ไฟหลังจอหนัง, folder bangrachan/) as a trial on this site: its page is served at /bangrachan/ and the page tells how far a
 // visitor got, without a name, a login or an address. Kept in its own small file `bangrachan.json`, never with the players of Lifetown.
 // Shown to admins in God → 📊 วัดผล → บางระจัน (public/goddata.js). What counts as "passed" = bangrachan/docs/GDD.md 10.3.
-const fs = require('fs'), path = require('path');
+const fs = require('fs'), path = require('path'), LH = require('./loginhelp');
 const DIR = path.join(__dirname, '..', 'bangrachan', 'public'), MAX = 4000, IP_MIN = 40, IP_NEW = 60;   // visitors kept · notes a minute / new visitors a day from one address
 const NEXT = ['อยากมาก', 'เฉยๆ', 'ไม่อยาก'], PART = ['ออกศึก', 'สร้างค่าย', 'รวมพล', 'ตีของ', 'เลี้ยงสัตว์', 'เนื้อเรื่อง', 'ไม่มี'], ASK = { next: NEXT, best: PART, dull: PART };
 const MARK = /^(d([1-9]|10)|form[23]|pull|craft|build|event|petgrow)$/;
@@ -22,6 +22,11 @@ function put(all, id, c, t) {
   Object.assign(e, c, { stage: best, sec, first: Math.max(e.first || 0, sec === c.sec ? c.first : 0), mark: { ...c.mark, ...e.mark }, ask: { ...e.ask, ...c.ask }, t });
   const ids = Object.keys(all); if (ids.length > MAX) delete all[ids.reduce((a, b) => all[a].t < all[b].t ? a : b)];
 }
+// a problem written in the game → one entry of the bug list admins already read (clean = the server's text cleaner); null = too short
+function bug(m, clean, ua, t) {
+  const text = clean(m?.text, 500), contact = clean(m?.contact, 80), err = clean(m?.err, 160), scr = /^\d{2,5}x\d{2,5}$/.test(m?.scr) ? m.scr : '-'; if (text.length < 5) return null;
+  return { t, by: '🎬 บางระจัน', login: '', text: `🎬 ${text} · ชนะแล้ว ${n(m.stage, 10)} ด่าน ศาลา ${n(m.hall, 30)} จอ ${scr}${contact ? ' · ติดต่อกลับ: ' + contact : ''}${err ? ' · error: ' + err : ''}`, where: 'เกมบางระจัน', ua: clean(ua, 160) };
+}
 const med = L => { if (!L.length) return null; const s = [...L].sort((a, b) => a - b); return s[s.length >> 1]; };
 // the four questions of GDD 10.3: k of m people, target in %; ok: 1 passed, 0 not, null = fewer than ten people whose answer is known
 function sum(all, t) {
@@ -35,7 +40,8 @@ function sum(all, t) {
 }
 
 // the live side: one file, read at the first need, written at most every 15 s
-module.exports = ({ dir, now, ok, ipOf }) => {
+module.exports = ({ dir, now, ok, ipOf, report }) => {
+  const bugLim = { ip: new Map(), all: [] };
   const file = path.join(dir, 'bangrachan.json'), lim = new Map(); let all = null, timer = null, busy = false;
   const load = () => { if (all) return all; try { all = JSON.parse(fs.readFileSync(file, 'utf8')) || {}; } catch (e) { all = {}; if (e.code !== 'ENOENT') { console.error('[bangrachan] file not read', e.message); try { fs.renameSync(file, file + '.bad'); } catch { } } } return all; };
   const flush = async () => { timer = null; if (busy) return later(); busy = true; try { await fs.promises.writeFile(file + '.tmp', JSON.stringify(all)); await fs.promises.rename(file + '.tmp', file); } catch (e) { console.error('[bangrachan] not saved', e.message); } busy = false; };
@@ -47,13 +53,15 @@ module.exports = ({ dir, now, ok, ipOf }) => {
     root: url => url.startsWith('/bangrachan/') ? { dir: DIR, rel: url.slice(11) === '/' ? 'index.html' : url.slice(11) } : null,
     handle: (req, res, url) => {
       if (url === '/bangrachan') { res.writeHead(301, { Location: '/bangrachan/' }); res.end(); return true; }
-      if (url !== '/bangrachan/stat') return false;
+      const isBug = url === '/bangrachan/bug'; if (!isBug && url !== '/bangrachan/stat') return false;
       const end = c => { res.writeHead(c, { 'Cache-Control': 'no-store' }); res.end(); };
       if (req.method !== 'POST' || !ok(req.headers.origin || req.headers.referer)) { end(403); return true; }
       let body = ''; req.on('data', c => { body += c; if (body.length > 4096) req.destroy(); });
-      req.on('end', () => { let m; try { m = JSON.parse(body); } catch { return end(400); } const c = clean(m); if (!c) return end(400); if (!allow(ipOf(req), !load()[m.id])) return end(429); put(all, m.id, c, now()); later(); end(204); });
+      req.on('end', () => { let m; try { m = JSON.parse(body); } catch { return end(400); }
+        if (isBug) { const e = bug(m, report.clean, req.headers['user-agent'], now()); if (!e) return end(400); if (!LH.allow(bugLim, ipOf(req), now())) return end(429); report.add(e); return end(204); }
+        const c = clean(m); if (!c) return end(400); if (!allow(ipOf(req), !load()[m.id])) return end(429); put(all, m.id, c, now()); later(); end(204); });
       return true;
     },
   };
 };
-Object.assign(module.exports, { clean, put, sum, day, MAX });
+Object.assign(module.exports, { clean, bug, put, sum, day, MAX });
