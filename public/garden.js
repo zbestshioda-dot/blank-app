@@ -171,6 +171,7 @@ function addWall(f, sp, x, y) {               // solid pieces block a strip alon
   if (!f?.solid) return; const a = atlas?.sprites?.[sp], hw = f.sw ? f.sw / 2 : (a ? a[2] / atlas.tile / 2 : 1.4) - .1;
   roomWalls.push([x - hw, x + hw, y - (f.vwall ? f.vwall + .1 : .45), y]);   // a vertical partition blocks along its whole length
 }
+const indoorProps = new WeakSet(); // Static public interiors only. Homes share the original sprite names.
 function layoutFurniture() {
   roomFurniture = []; roomWalls = []; myFurnHit = [];
   const hitAdd = (r, k, sp, pos) => { if (r.house !== me?.house) return; const a = atlas?.sprites?.[sp]; if (a) myFurnHit.push({ k, fl: pos[0], x: r.x + pos[1], y: r.y + pos[2], w: a[2] / atlas.tile, h: a[3] / atlas.tile }); };
@@ -204,6 +205,7 @@ function layoutFurniture() {
       continue;
     }
     if (r.kind !== 'room') continue;
+    if (r.rk !== 'house' && r.rk !== 'condounit') for (const f of r.furniture || []) if (!f[0].startsWith('w_')) indoorProps.add(f);
     const cu = r.rk === 'condounit' && wd?.condo?.[r.unit];   // 🏢 a condo room: the renter's style of bed, sofa and rug
     const wy0 = r.rk === 'house' && r.fx ? hRect(hLv(r.house)).y0 : 0;   // 🐞 bug report 21 Dec: a grown home's built-in windows stayed on the old back wall (mid-floor now): they move up with the wall
     for (const f of r.furniture || []) roomFurniture.push(cu && /^cs_\w+_min$/.test(f[0]) ? [f[0].replace(/_min$/, '_' + cu[1]), f[1], f[2]] : wy0 && /^f_window/.test(f[0]) ? [f[0], f[1], f[2] + wy0, ...f.slice(3)] : f);
