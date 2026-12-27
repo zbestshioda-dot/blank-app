@@ -16,6 +16,8 @@ function weapon(c, w, back) {
   if (w === 'sword' || w === 'twin') { pane(c, ['M', 5, -2, 'Q', 24, -4, 42, -12, 'Q', 34, 2, 5, 3, 'Z'], STEEL, 1.5); line(c, ['M', -8, 1, 'L', 5, 0], 4.5); line(c, ['M', 5, -5, 'L', 5, 6], 2.4); holes(c, [-5, .8, -1, .5], .8); }
   else if (w === 'sickle') { line(c, ['M', -7, 0, 'L', 9, 0], 4); pane(c, ['M', 9, 1, 'C', 34, 4, 34, -20, 14, -24, 'C', 27, -16, 26, -4, 9, -3, 'Z'], STEEL, 1.5); }
   else if (w === 'axe') { line(c, ['M', -14, 0, 'L', 36, 0], 4.2); pane(c, ['M', 24, -2, 'Q', 21, -15, 15, -19, 'Q', 32, -24, 43, -16, 'Q', 36, -10, 36, -2, 'Z'], STEEL, 1.6); holes(c, [30, -9], 1.3, INK); }
+  else if (w === 'hoe') { line(c, ['M', -14, 0, 'L', 38, 0], 3.8); pane(c, ['M', 33, -2, 'L', 41, -3, 'L', 39, 19, 'L', 29, 17, 'Z'], STEEL, 1.6); }
+  else if (w === 'hammer') { line(c, ['M', -10, 0, 'L', 30, 0], 4); pane(c, ['M', 24, -11, 'L', 37, -11, 'L', 37, 11, 'L', 24, 11, 'Z'], '#8b8f94', 1.7); }
   else if (w === 'club') { pane(c, ['M', -9, -2, 'L', 22, -4, 'Q', 40, -8, 41, 0, 'Q', 40, 8, 22, 4, 'L', -9, 2, 'Z'], '#6d3a1c', 1.6); holes(c, [27, 0, 33, -2.5, 33, 2.5], 1.1); }
   else if (w === 'spear' || w === 'halberd') { line(c, ['M', -34, 0, 'L', 44, 0], 3.2); if (w === 'spear') pane(c, ['M', 42, -4, 'Q', 50, -6, 62, 0, 'Q', 50, 6, 42, 4, 'Z'], STEEL, 1.5); else pane(c, ['M', 40, 3, 'Q', 58, 5, 68, -13, 'Q', 54, -8, 40, -5, 'Z'], STEEL, 1.5); pane(c, ['M', 36, -3, 'L', 42, 0, 'L', 36, 3, 'L', 31, 7, 'L', 32, 0, 'Z'], '#c8322b', 1); }
   else if (w === 'gun') { pane(c, ['M', -22, 1, 'Q', -14, -4, -2, -3, 'L', 46, -3.4, 'L', 46, 0, 'L', 4, 2, 'Q', -8, 3, -20, 10, 'Z'], '#6d3a1c', 1.5); line(c, ['M', 0, -3.6, 'L', 50, -3.6], 2.6); line(c, ['M', 0, 2, 'Q', 3, 7, 7, 2], 1.3); }
@@ -25,7 +27,7 @@ function weapon(c, w, back) {
 }
 
 // ---------- ศีรษะ: จุด 0 = ฐานคอ ----------
-function head(c, L) {
+function head(c, L, mood) {
   const f = L.f, hair = L.h === 'old' ? '#d9c39a' : INK, sk = L.skin || SKIN2;
   if (f && L.h === 'bob') pane(c, ['M', 2, -21, 'Q', -13, -20, -11, -4, 'L', -9, 2, 'L', -1, 0, 'Z'], hair);
   pane(c, ['M', -5, 2, 'L', -7, -7, 'Q', -10, -19, 1, -20, 'Q', 8, -20, 8.5, -14, 'L', 9, -11.5, 'L', 12, -8, 'L', 9, -7, 'L', 9.8, -5, 'L', 8.4, -3.8, 'L', 8.6, -1.6, 'Q', 6, 1.6, 2, 0, 'L', 3, 3, 'Z'], sk);
@@ -37,7 +39,8 @@ function head(c, L) {
   if (L.band) { pane(c, ['M', 8.6, -17, 'Q', 0, -18, -9.5, -13.5, 'L', -9, -10, 'Q', 0, -14, 9, -13, 'Z'], L.band, 1.2); pane(c, ['M', -9, -12, 'L', -18, -15, 'L', -15, -10, 'L', -19, -5, 'Z'], L.band, 1.2); }
   if (L.hat) pane(c, ['M', -20, -15, 'Q', -3, -20, 0, -33, 'Q', 5, -20, 21, -14, 'Q', 0, -10, -20, -15, 'Z'], '#d8a85a', 1.6);
   // ตาฉลุแบบหนังใหญ่
-  c.fillStyle = HOLE; path(c, ['M', 2.4, -10.5, 'Q', 5.5, -13.6, 8, -10.6, 'Q', 5.4, -9, 2.4, -10.5, 'Z']); c.fill(); holes(c, [6, -10.9], 1.1, INK); line(c, ['M', 2, -13.4, 'Q', 5.4, -15, 8, -12.8], 1.2);
+  c.fillStyle = HOLE; path(c, ['M', 2.4, -10.5, 'Q', 5.5, -13.6, 8, -10.6, 'Q', 5.4, -9, 2.4, -10.5, 'Z']); c.fill(); holes(c, [6, -10.9], 1.1, INK); line(c, mood === 'angry' ? ['M', 1.6, -15.2, 'L', 8.6, -12] : mood === 'sad' ? ['M', 1.6, -12.4, 'Q', 5, -15.4, 8.2, -15.2] : mood === 'smile' ? ['M', 1.8, -14, 'Q', 5.4, -17, 8.2, -14.2] : ['M', 2, -13.4, 'Q', 5.4, -15, 8, -12.8], mood === 'angry' ? 1.9 : 1.2);
+  if (mood && L.b !== 'full') line(c, mood === 'smile' ? ['M', 4.4, -5.4, 'Q', 6, -2.6, 9.6, -5] : mood === 'sad' ? ['M', 5.6, -3.2, 'Q', 7.4, -5.4, 9.6, -3.6] : ['M', 5.4, -4.2, 'L', 9.8, -4.4], 1.3, f ? '#c8322b' : INK); if (mood === 'sad') { c.fillStyle = '#d9ecf2'; c.beginPath(); c.ellipse(4, -7, 1, 1.9, 0, 0, 7); c.fill(); }
   if (f) { line(c, ['M', 7, -4.8, 'L', 9.6, -4.9], 1.6, '#c8322b'); holes(c, [-5, -4], 1.4, '#e3a92c'); }
   if (L.b === 'thin') line(c, ['M', 5.5, -6, 'Q', 9, -6.6, 11, -4.6], 1.8);
   if (L.b === 'horn') { line(c, ['M', 4, -5.6, 'Q', 11, -8, 15, -3, 'Q', 17.5, 0, 20.5, -5], 2.6); line(c, ['M', 4, -5.4, 'Q', 5, 0, 1, 2], 2); }
@@ -52,7 +55,8 @@ ART.man = (c, L, o = {}) => {
   c.save(); if (L.big) c.scale(1.13, 1.1); if (L.f) c.scale(.94, .96);
   const lean = (atk > 0 ? Math.sin(atk * P) * .16 : 0) + sw * .02; const hip = -44;
   if (L.monk) return monk(c, L), c.restore();
-  if (!o.ride) { limb(c, -4, hip, -15, -24, 6.5, 4.6, sk); limb(c, -15, -24, -17, -5, 4.4, 3, sk); pane(c, ['M', -21, -5, 'L', -14, -6, 'L', -5, -1.5, 'L', -5, 0, 'L', -21, 0, 'Z'], sk); }
+  const wk = o.walk ? Math.sin(o.walk) : 0, wl = o.walk ? Math.max(0, Math.cos(o.walk)) : 0;
+  if (!o.ride) { const q = wk * 9, u = -wl * 5; limb(c, -4, hip, -15 + q, -24 + u * .5, 6.5, 4.6, sk); limb(c, -15 + q, -24 + u * .5, -17 + q * 1.3, -5 + u, 4.4, 3, sk); c.save(); c.translate(q * 1.3, u); pane(c, ['M', -21, -5, 'L', -14, -6, 'L', -5, -1.5, 'L', -5, 0, 'L', -21, 0, 'Z'], sk); c.restore(); if (L.bk) backpack(c, L.bk); }
   // แขนหลัง
   const sx = -8, sy = -72; c.save(); c.translate(0, hip); c.rotate(lean); c.translate(0, -hip);
   if (aim) { limb(c, sx, sy, 2, -60, 4.6, 3.8, sk); } else if (w === 'twin') { const a = -.5 + atk * 1.4; limb(c, sx, sy, -17, -58, 4.6, 3.8, sk); const hx = -17 + Math.cos(a - .5) * 14, hy = -58 + Math.sin(a - .5) * 14; limb(c, -17, -58, hx, hy, 3.8, 3, sk); c.save(); c.translate(hx, hy); c.rotate(-2.1 + atk * 1.9); weapon(c, w); c.restore(); }
@@ -60,7 +64,7 @@ ART.man = (c, L, o = {}) => {
   c.restore();
   // โจงกระเบน
   if (o.ride) { pane(c, ['M', -10, -50, 'L', 9, -50, 'Q', 20, -42, 18, -26, 'L', 8, -24, 'Q', 3, -34, -10, -34, 'Z'], cloth); limb(c, 13, -27, 9, -13, 4, 3, sk); pane(c, ['M', 5, -13, 'L', 12, -13, 'L', 19, -9, 'L', 6, -8, 'Z'], sk); }
-  else { limb(c, 5, hip, 17, -25, 6.5, 4.8, sk); limb(c, 17, -25, 14, -5, 4.6, 3, sk); pane(c, ['M', 10, -5, 'L', 17, -6, 'L', 27, -1.5, 'L', 27, 0, 'L', 10, 0, 'Z'], sk);
+  else { const q = -wk * 9, u = o.walk ? -Math.max(0, -Math.cos(o.walk)) * 5 : 0; limb(c, 5, hip, 17 + q, -25 + u * .5, 6.5, 4.8, sk); limb(c, 17 + q, -25 + u * .5, 14 + q * 1.3, -5 + u, 4.6, 3, sk); c.save(); c.translate(q * 1.3, u); pane(c, ['M', 10, -5, 'L', 17, -6, 'L', 27, -1.5, 'L', 27, 0, 'L', 10, 0, 'Z'], sk); c.restore();
     pane(c, ['M', -10, -51, 'L', 10, -51, 'Q', 21, -42, 24, -27, 'Q', 17, -22, 10, -25, 'Q', 4, -34, 0, -34, 'Q', -6, -31, -10, -23, 'Q', -18, -21, -22, -27, 'Q', -18, -42, -10, -51, 'Z'], cloth); pane(c, ['M', -9, -50, 'Q', -20, -46, -23, -34, 'Q', -17, -38, -11, -40, 'Z'], lite(cloth, -.25), 1.4); }
   holes(c, o.ride ? [-3, -40, 4, -41, 10, -36, 14, -31] : [-13, -31, -8, -36, -14, -40, -4, -42, 4, -42, 11, -38, 15, -31, 19, -28, 8, -32], 1.15, lite(cloth, .72));
   c.translate(0, hip); c.rotate(lean); c.translate(0, -hip);
@@ -72,7 +76,7 @@ ART.man = (c, L, o = {}) => {
   if (L.f) { pane(c, ['M', -11.4, -66, 'Q', 0, -63, 11.6, -68, 'L', 10, -56, 'Q', 0, -54, -9.6, -56, 'Z'], L.sash || cloth); holes(c, [-6, -61, 0, -60, 6, -61.6], 1.1, lite(L.sash || cloth, .7)); }
   else if (L.sash) { pane(c, ['M', -13, -73, 'L', -5, -78, 'L', 9.6, -55, 'L', 9.4, -48, 'Z'], L.sash, 1.4); holes(c, [-7, -72, -2, -66, 3, -60], 1, lite(L.sash, .7)); }
   pane(c, ['M', -10, -52, 'L', 10, -52, 'L', 10.5, -47, 'L', -10.5, -47, 'Z'], lite(cloth, .3), 1.3); 
-  c.save(); c.translate(1, -78); c.rotate(-lean * .7 + (o.nod || 0)); head(c, L); c.restore();
+  c.save(); c.translate(1, -78); c.rotate(-lean * .7 + (o.nod || 0)); head(c, L, o.mood); c.restore();
   // แขนหน้า + อาวุธ
   const X = 9, Y = -72, wind = atk > 0 && atk < .35 ? atk / .35 : atk ? Math.max(0, 1 - (atk - .35) / .3) : 0, hitp = atk >= .35 ? Math.sin(Math.min(1, (atk - .35) / .65) * P) : 0;
   let a1 = .95 + sw * .05, a2 = -.55 + sw * .06, wa = -1.15 + sw * .05;
@@ -86,15 +90,24 @@ ART.man = (c, L, o = {}) => {
   limb(c, X, Y, ex, ey, 5, 3.9, col); limb(c, ex, ey, hx, hy, 3.9, 2.9, sk);
   if (L.band && !L.shirt) line(c, ['M', (X + ex) / 2 - 3.5, (Y + ey) / 2 + 2.6, 'L', (X + ex) / 2 + 3.5, (Y + ey) / 2 - 2.6], 3.4, L.band);
   if (!aim) { c.save(); c.translate(hx, hy); c.rotate(wa); weapon(c, w); c.restore(); } c.beginPath(); c.arc(hx, hy, 3.5, 0, 7); c.fillStyle = sk; c.fill(); c.strokeStyle = INK; c.lineWidth = 1.5; c.stroke();
+  if (L.shield) { pane(c, ['M', 13, -76, 'Q', 27, -80, 31, -58, 'Q', 32, -34, 20, -25, 'Q', 10, -38, 10, -58, 'Z'], '#8b5a2c', 2); line(c, ['M', 15, -70, 'Q', 24, -56, 20, -32], 1.3); holes(c, [18, -64, 24, -62, 17, -52, 25, -50, 18, -41, 23, -40], 1.3); }
+  if (L.drum) { pane(c, ['M', 8, -60, 'L', 28, -64, 'Q', 36, -52, 30, -40, 'L', 10, -42, 'Q', 4, -50, 8, -60, 'Z'], '#8f1f1b', 1.8); pane(c, ['M', 28, -64, 'Q', 36, -52, 30, -40, 'Q', 24, -52, 28, -64, 'Z'], '#f0d6a0', 1.4); holes(c, [13, -56, 19, -57, 13, -47, 20, -47], 1.2, '#e3a92c'); }
   c.restore();
 };
+function backpack(c, k) {
+  if (k === 'shield') { pane(c, ['M', -20, -82, 'Q', -4, -88, -4, -64, 'Q', -6, -48, -20, -42, 'Q', -32, -50, -32, -66, 'Q', -30, -80, -20, -82, 'Z'], '#8b5a2c', 1.8); holes(c, [-20, -72, -26, -64, -14, -64, -20, -54], 1.5); }
+  else if (k === 'quiver') { for (const i of [0, 1, 2]) { line(c, ['M', -16 - i * 3, -70, 'L', -24 - i * 4, -94 + i * 2], 1.3); pane(c, ['M', -23 - i * 4, -92 + i * 2, 'L', -29 - i * 4, -99 + i * 2, 'L', -22 - i * 4, -99 + i * 2, 'Z'], ['#c8322b', '#e9cf9c', '#2f6da3'][i], .9); } pane(c, ['M', -14, -78, 'L', -26, -74, 'L', -20, -46, 'L', -10, -50, 'Z'], '#6d3a1c', 1.6); holes(c, [-18, -68, -16, -58], 1.2); }
+  else if (k === 'basket') { pane(c, ['M', -10, -78, 'L', -32, -78, 'L', -28, -50, 'L', -11, -48, 'Z'], '#c98f45', 1.7); line(c, ['M', -31, -70, 'L', -11, -70], 1); line(c, ['M', -29.500, -60, 'L', -11, -60], 1); for (const i of [0, 1, 2]) { c.fillStyle = i % 2 ? '#6fa04a' : '#4d8a3c'; c.beginPath(); c.ellipse(-14 - i * 7, -82, 5, 4, .4, 0, 7); c.fill(); } }
+  else if (k === 'baby') { pane(c, ['M', -10, -74, 'Q', -28, -76, -27, -58, 'Q', -24, -46, -10, -50, 'Z'], '#e9cf9c', 1.7); c.beginPath(); c.arc(-20, -76, 7, 0, 7); c.fillStyle = '#b8683a'; c.fill(); c.strokeStyle = INK; c.lineWidth = 1.5; c.stroke(); line(c, ['M', -25, -80, 'Q', -20, -86, -15, -81], 2.6); line(c, ['M', -22, -75, 'L', -19, -75], 1); }
+  else pane(c, ['M', -11, -76, 'Q', -20, -88, -30, -76, 'Q', -36, -60, -24, -52, 'Q', -12, -52, -10, -60, 'Z'], '#8d3b6d', 1.7), holes(c, [-20, -70, -26, -64, -18, -60], 1.3, '#e9cf9c');
+}
 function monk(c) { const R = '#e08a1e'; pane(c, ['M', -14, 0, 'Q', -16, -40, -13, -72, 'Q', -6, -80, 2, -78, 'Q', 13, -78, 14, -68, 'Q', 15, -30, 17, 0, 'Z'], R); line(c, ['M', -9, -74, 'Q', -2, -40, -8, 0], 1.4); line(c, ['M', 5, -76, 'Q', 8, -40, 5, 0], 1.4); line(c, ['M', -13, -58, 'Q', 2, -50, 14, -60], 1.4); pane(c, ['M', 2, -78, 'Q', 13, -78, 14, -68, 'L', 13, -58, 'Q', 6, -64, 2, -78, 'Z'], SKIN); holes(c, [-11, -8, -5, -8, 1, -8, 7, -8, 12, -8, -11, -14, -5, -14, 1, -14, 7, -14, 12, -14], 1.2, '#ffe9b8');
   limb(c, 9, -68, 20, -56, 4.6, 3.6, SKIN); limb(c, 20, -56, 24, -68, 3.4, 2.6, SKIN); c.save(); c.translate(1, -78); head(c, { h: '', skin: SKIN2 }); c.restore(); }
 
 // ---------- สัตว์ · st 0 ลูก → 3 คู่ศึก ----------
 ART.beast = (c, k, o = {}) => {
   const st = o.st == null ? 2 : o.st, t = o.step || 0, S = [.52, .72, .92, 1.04][st], young = [1.35, 1.18, 1.03, 1][st], g = o.trait, trim = { pow: '#c8322b', spd: '#2f6da3', hrt: '#4d8a3c' }[g] || '#e3a92c';
-  c.save(); if (!o.fix) c.scale(S, S); const lg = i => Math.sin(t + i * 1.7) * 3;
+  c.save(); if (!o.fix) c.scale(S * (g === 'pow' ? 1.12 : g === 'spd' ? .92 : 1), S * (g === 'spd' ? 1.07 : 1)); const lg = i => Math.sin(t + i * 1.7) * 3;
   const leg = (x, y, h, w, col, i, hoof) => { limb(c, x, y, x + lg(i) * .4, y + h * .5, w, w * .68, col); limb(c, x + lg(i) * .4, y + h * .5, x + lg(i), -3, w * .68, w * .5, col); pane(c, ['M', x + lg(i) - w * .6, -5, 'L', x + lg(i) + w * .7, -5, 'L', x + lg(i) + w, 0, 'L', x + lg(i) - w * .8, 0, 'Z'], hoof || INK, 1); };
   const saddle = (d, dots) => { if (st < 2 && !o.tack) return; pane(c, d, o.tack === 1 ? '#7a3048' : st === 3 || o.tack ? '#c8322b' : trim); holes(c, dots, 1.3, '#ffe2a0'); };
   if (k === 'buffalo') { const B = '#b98a78', B2 = '#a07263'; leg(-24, -26, 24, 6.5, B2, 0); leg(14, -26, 24, 6.5, B2, 2); line(c, ['M', -39, -44, 'Q', -47, -30, -43, -16], 2.6); 
@@ -147,13 +160,15 @@ ART.scene = (W, kind, sky, o = {}) => (c) => {
   for (let x = 8; x < W; x += 14) holes(c, [x, G + 9, x + 7, G + 14], .9, '#a5552a');
   const e = c.createRadialGradient(W / 2, 110, W * .3, W / 2, 110, Math.max(170, W * .72)); e.addColorStop(0, 'rgba(28,11,7,0)'); e.addColorStop(1, 'rgba(28,11,7,.5)'); c.fillStyle = e; c.fillRect(0, 0, W, H); kanok(c, W, 0, 9); kanok(c, W, H, 11, 1);
 };
+ART.frame = (c, W) => { const e = c.createRadialGradient(W / 2, 110, W * .34, W / 2, 110, Math.max(180, W * .76)); e.addColorStop(0, 'rgba(28,11,7,0)'); e.addColorStop(1, 'rgba(28,11,7,.42)'); c.fillStyle = e; c.fillRect(0, 0, W, 200); kanok(c, W, 0, 9); kanok(c, W, 200, 11, 1); };
 ART.drum = (c, k) => { c.save(); c.scale(1 + k * .05, 1 + k * .05); pane(c, ['M', -30, -34, 'Q', 0, -44, 30, -34, 'Q', 42, 0, 30, 34, 'Q', 0, 44, -30, 34, 'Q', -42, 0, -30, -34, 'Z'], '#8f1f1b', 2.4); c.beginPath(); c.arc(0, 0, 31, 0, 7); c.fillStyle = '#f0d6a0'; c.fill(); c.strokeStyle = INK; c.lineWidth = 2.4; c.stroke(); c.beginPath(); c.arc(0, 0, 11, 0, 7); c.fillStyle = INK; c.fill(); const a = []; for (let i = 0; i < 22; i++) a.push(Math.cos(i * P / 11) * 35, Math.sin(i * P / 11) * 35.5); holes(c, a, 1.7, '#e3a92c'); c.restore(); };
 ART.anvil = (c, heat, id) => { pane(c, ['M', -30, 0, 'L', -22, -10, 'L', -12, -16, 'L', -14, -24, 'L', -40, -30, 'L', -36, -38, 'L', 34, -38, 'L', 34, -28, 'L', 14, -24, 'L', 12, -16, 'L', 22, -10, 'L', 30, 0, 'Z'], '#4a2a20', 2); holes(c, [-8, -8, 0, -8, 8, -8], 1.6); c.save(); c.translate(-20, -42); if (id === 'arm') pane(c, ['M', 0, 3, 'L', 4, -12, 'L', 14, -8, 'L', 26, -8, 'L', 36, -12, 'L', 40, 3, 'Z'], heat, 1.6); else if (id === 'amu') pane(c, ['M', 4, 3, 'L', 4, -5, 'L', 36, -5, 'L', 36, 3, 'Z'], heat, 1.6); else pane(c, ['M', -4, 2, 'L', -4, -4, 'Q', 30, -5, 50, -14, 'Q', 42, 3, -4, 3, 'Z'], heat, 1.6); c.restore(); };
-ART.weapon = weapon; ART.kanok = kanok; ART.INK = INK;
+ART.weapon = weapon; ART.pane = pane; ART.line = line; ART.holes = holes; ART.path = path; ART.lite = lite; ART.palm = palm; ART.chedi = chedi; ART.SKY = SKY; ART.rng = rng; ART.kanok = kanok; ART.INK = INK;
 ART.MONK = { monk: 1 };
 
 // ---------- ไอคอน 24×24 ----------
 const I = {
+  bag: '<path d="M7 7a5 5 0 0 1 10 0h4l1 15H2L3 7zm3 0h4a2 2 0 0 0-4 0z" fill-rule="evenodd"/>', gate: '<path d="M2 22V5l3-3 3 3v4h8V5l3-3 3 3v17h-6v-8H8v8z"/>', sq: '<path fill-rule="evenodd" d="M4 5c5-3 11-3 16 0 3 5 3 9 0 14-5 3-11 3-16 0-3-5-3-9 0-14zm8 1a6 6 0 1 0 .1 0z"/>', work: '<path d="M2 6l8-4 8 3v5h-5l-2-2-1 14H6L7 8z"/>', stable: '<path d="M12 1l3 6 7 3-3 2v9h-5v-6h-4v6H5v-9L2 10l7-3z"/>', clock: '<path fill-rule="evenodd" d="M12 1a11 11 0 1 0 .1 0zm-1 5h2v6l4 3-1 2-5-4z"/>', man: '<path d="M12 11a5 5 0 1 1 .1 0zM3 22c0-7 4-10 9-10s9 3 9 10z"/>',
   rice: '<path d="M12 22c0-7 0-10-1-15" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 7C8 6 8 3 10 1c2 2 3 4 1 6zM11 12c-4 0-5-3-5-5 3 0 5 2 5 5zM12 11c0-4 2-6 5-6 0 3-1 6-5 6zM12 17c-4 0-6-2-6-5 4 0 6 2 6 5zM12 16c0-4 3-6 6-6 0 4-2 6-6 6z"/>',
   wood: '<path fill-rule="evenodd" d="M2 9l13-5 7 5v6L9 21l-7-5zm5 4a3 3 0 1 0 0 .1zM11 10l8-3"/>', iron: '<path d="M6 8h12l4 10H2zM8 3h8l1 4H7z"/>', herb: '<path d="M11 22c0-6 0-8-1-11C4 11 2 7 2 3c6 0 9 3 9 7 1-5 5-7 11-7 0 7-4 11-9 11v8z"/>',
   coin: '<path fill-rule="evenodd" d="M12 2c6 0 9 4 9 9 0 6-4 11-9 11S3 17 3 11c0-5 3-9 9-9zm-1 5c-2 3-2 7 0 11h2c2-4 2-8 0-11z"/>', honor: '<path d="M4 2h2v20H4zM7 3h14l-4 5 4 5H7z"/>',
