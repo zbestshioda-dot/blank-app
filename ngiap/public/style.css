@@ -12,6 +12,7 @@ kbd{font:700 12px/1 "Chakra Petch",sans-serif;color:var(--dim)}.touch kbd,.touch
 /* ระหว่างเล่น */
 #hud{position:fixed;inset:0;pointer-events:none}#hud button{pointer-events:auto;touch-action:none}
 #goal{position:absolute;left:16px;top:12px;font-weight:700;text-shadow:0 1px 4px #000,0 0 12px #000}
+#dist{color:var(--lamp);margin-left:6px}
 #body{position:absolute;left:16px;top:42px;display:grid;gap:4px;text-shadow:0 1px 3px #000}#hp{display:flex;gap:6px;align-items:center;color:var(--red)}#hp svg{width:18px}
 #sta{display:flex;gap:8px;align-items:center;font-size:14px}#sta i,#wp i{display:block;height:5px;background:rgba(236,232,212,.22);border-radius:3px;overflow:hidden}#sta i{width:110px}#sta b,#wb{display:block;height:100%;background:var(--ink)}#sta.low b,#wp.low b{background:var(--red)}
 #way{position:absolute;left:0;top:0;display:flex;gap:4px;align-items:center;color:var(--lamp);font-weight:700;font-size:14px;white-space:nowrap;text-shadow:0 1px 3px #000,0 0 8px #000}#way svg{width:15px;filter:drop-shadow(0 1px 2px #000)}

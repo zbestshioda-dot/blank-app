@@ -1,7 +1,7 @@
 // หน้าเล่นขั้น A: ปุ่ม หน้าจอ วงจรเกม และสมุดผลลองเล่นในเครื่องนี้
 (() => {
 const $ = i => document.getElementById(i), { Game, WEAPON, ITEM } = SIM, touch = matchMedia('(pointer:coarse)').matches, KEY = 'ngiap_a1', STEP = 1 / 60;
-let g, mode = 'title', book = { runs: [], mute: 0, blood: 1, calm: matchMedia('(prefers-reduced-motion:reduce)').matches ? 1 : 0 }, acc = 0, last = 0, slow = 0, beat = 0, moan = 3, voiceT = 0, told = {}, sayT = 0, mapDone = 0;
+let g, mode = 'title', book = { runs: [], mute: 0, blood: 1, calm: matchMedia('(prefers-reduced-motion:reduce)').matches ? 1 : 0 }, acc = 0, last = 0, slow = 0, beat = 0, moan = 3, voiceT = 0, told = {}, sayT = 0, mapDone = 0, guide = null;
 try { Object.assign(book, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { /* เล่นได้แม้เก็บไม่ได้ */ } const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(book)); } catch { /* เล่นได้แม้เก็บไม่ได้ */ } };
 const v = new View($('cv')), K = {}, inp = { mx: 0, my: 0, run: 0, sneak: 0, aim: null, hold: false, assist: touch ? .4 : .16 }, mouse = { x: innerWidth / 2 + 80, y: innerHeight / 2, down: 0 }, st = { L: null, R: null }; let sneakOn = 0, aimThrow = 0;
 document.body.classList.toggle('touch', touch);
@@ -68,16 +68,18 @@ function event(e) {
 }
 // ---------- หน้าจอ ----------
 const txt = (id, s) => { const e = $(id); if (e.textContent !== s) e.textContent = s; }, vis = (id, on) => { const e = $(id); if (e.hidden === !!on) e.hidden = !on; };
+// จุดบนทางเดินจริงที่อยู่ข้างหน้า 9 ช่อง จะได้ไม่ชี้ทะลุกำแพง
+function route(t) { const p = g.p; if (g.los(p.x, p.y, t.x, t.y, 'opaque')) return null; let gx = Math.floor(t.x), gy = Math.floor(t.y); if (g.m.solid[gy * 60 + gx]) for (const [i, j] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) if (!g.m.solid[(gy + j) * 60 + gx + i]) { gx += i; gy += j; break; } const f = g.field(gx, gy, 2); let x = Math.floor(p.x), y = Math.floor(p.y); const m = f[y * 60 + x]; if (m >= 1e9) return null; for (let n = 0; n < 9 && f[y * 60 + x] > 0; n++) { let b = f[y * 60 + x], q = null; for (const [i, j] of [[0, -1], [1, 0], [-1, 0], [0, 1]]) { const w = f[(y + j) * 60 + x + i]; if (w < b) { b = w; q = [x + i, y + j]; } } if (!q) break; [x, y] = q; } return { x: x + .5, y: y + .5, m }; }
 function hud() {
-  const p = g.p, w = g.weapon, W = WEAPON[w.k], n = p.act || p.grabs.length ? null : g.near(); txt('goal', ['ออกจากบ้านทางประตูหลัง', 'หาวิทยุในห้องเก็บของร้านชำ', 'เอาวิทยุกลับขึ้นชั้นบน'][g.goal]);
+  const p = g.p, w = g.weapon, W = WEAPON[w.k], n = p.act || p.grabs.length ? null : g.near(); txt('goalT', ['ออกจากบ้านทางประตูหลัง', 'หาวิทยุในห้องเก็บของร้านชำ', 'เอาวิทยุกลับขึ้นชั้นบน'][g.goal]);
   txt('wn', W.n); $('wb').style.width = W.max ? w.hp / W.max * 100 + '%' : '0'; $('wp').classList.toggle('low', !!W.max && w.hp / W.max < .25); $('wp').classList.toggle('one', p.ws.length < 2); $('wb').parentNode.hidden = !W.max;
   vis('bBot', p.bottle); txt('nBot', String(p.bottle)); $('bBot').classList.toggle('on', !!aimThrow); vis('bAid', p.aid); txt('nAid', String(p.aid)); $('bAid').classList.toggle('need', p.hp < 70);
   vis('bUse', n || p.act); if (n) txt('useT', n.n); else if (p.act) txt('useT', { box: 'กำลังค้น', aid: 'กำลังพันแผล', radio: 'กำลังหยิบ', ctrl: 'กำลังเปิดเครื่อง', pry: 'กำลังงัด', stairs: 'กำลังขึ้น' }[p.act.k]);
   $('bLight').classList.toggle('on', !!p.light); $('bSneak').classList.toggle('on', !!inp.sneak); $('bPush').classList.toggle('now', p.grabs.length > 0); vis('grab', p.grabs.length);
   vis('sta', p.sta < 99); $('staB').style.width = p.sta + '%'; $('sta').classList.toggle('low', p.sta < 25); vis('hp', p.hp < 99); txt('hpT', p.hp > 60 ? 'บาดเจ็บ' : p.hp > 33 ? 'เจ็บหนัก' : 'ใกล้ตาย');
-  // ลูกศรบอกทาง
-  const t = g.goal === 0 ? { x: 23.5, y: 52.5, n: 'ประตูหลัง' } : g.goal === 1 ? { ...g.m.radio, n: 'วิทยุ' } : { ...g.m.stairs, n: 'บ้าน' }, sx = (t.x - v.cam.x) * v.Z + v.w / 2, sy = (t.y - v.cam.y) * v.Z + v.h / 2, a = Math.atan2(sy - v.h / 2, sx - v.w / 2), mx = v.w / 2 - 74, my = v.h / 2 - 58, off = Math.abs(sx - v.w / 2) > mx || Math.abs(sy - v.h / 2) > my, k = Math.min(mx / Math.abs(Math.cos(a) || 1e-6), my / Math.abs(Math.sin(a) || 1e-6)), el = $('way');
-  const X = off ? v.w / 2 + Math.cos(a) * k : sx, Y = off ? v.h / 2 + Math.sin(a) * k : sy - v.Z * .9; el.style.transform = `translate(${X}px,${Y}px) translate(-50%,-50%)`; el.firstElementChild.style.transform = `rotate(${off ? a : Math.PI / 2}rad)`; txt('wayT', off ? t.n + ' ' + Math.round(Math.hypot(t.x - g.p.x, t.y - g.p.y)) + ' ม.' : t.n);
+  // บอกทาง: ลูกศรหมุนรอบตัว (view.js) ระยะต่อท้ายภารกิจ และป้ายเหนือเป้าเมื่อมองเห็น
+  const t = g.goal === 0 ? { x: 23.5, y: 52.5, n: 'ประตูหลัง' } : g.goal === 1 ? { ...g.m.radio, n: 'วิทยุ' } : { ...g.m.stairs, n: 'บ้าน' }, r = route(t); guide = r ? Math.atan2(r.y - p.y, r.x - p.x) : null; txt('dist', r ? Math.round(r.m) + ' ม.' : ''); vis('way', !r);
+  if (!r) { const lim = (v, a, b) => Math.max(a, Math.min(b, v)), X = lim((t.x - v.cam.x) * v.Z + v.w / 2, 60, v.w - 60), Y = lim((t.y - v.cam.y) * v.Z + v.h / 2 - v.Z * .9, 60, v.h - 40); $('way').style.transform = `translate(${X}px,${Y}px) translate(-50%,-50%)`; txt('wayT', t.n); }
 }
 
 function frame(ts) {
@@ -94,7 +96,7 @@ function frame(ts) {
     if (near[1] && near[0] < 7 && v.cam && near[1].va > .6 && g.t > 8 && g.p.y > 52) tip('sneak', touch ? 'กดปุ่มย่องเพื่อเดินเงียบ มันมองเห็นข้างหน้าเท่านั้น' : 'กด C เพื่อย่อง มันมองเห็นข้างหน้าเท่านั้น'); if (g.rain > .6) tip('rain', 'ฝนตก เสียงเดินเบาลง และมันมองไม่ไกล');
     if (g.over) finish();
   } else SND.rain(0);
-  v.draw(g, dt, { aimThrow: aimThrow || 0, mouse: !touch, calm: book.calm }); if (mode === 'play') hud();
+  v.draw(g, dt, { guide, aimThrow: aimThrow || 0, mouse: !touch, calm: book.calm }); if (mode === 'play') hud();
 }
 // ---------- ปุ่มในหน้าต่าง ----------
 $('go').onclick = $('again').onclick = begin; $('resume').onclick = () => pause(false); $('restart').onclick = () => { SND.pause(false); begin(); };

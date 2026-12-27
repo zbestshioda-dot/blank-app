@@ -1,10 +1,10 @@
 // กติกาทั้งหมดของขั้น A ไม่มีภาพ ไม่มี DOM: ขั้น B ย้ายไปรันบนเซิร์ฟเวอร์ได้ · ตัวเลขมาจาก docs/GDD.md ข้อ 6–7
 (root => {
 const MAP = typeof module !== 'undefined' ? require('./map.js') : root.MAP, W = MAP.W, H = MAP.H, TAU = Math.PI * 2;
-const R = { sneak: 1.5, walk: 3, run: 5, slow: 2.2, inv: 1.6, wander: .6, steps: { sneak: 1, walk: 4, run: 10 }, grab: 1.2, grab2: .7, bite: 34, cone: Math.PI / 3, night: 6, lit: 14, lamp: 9, door: 7, bash: 18, voice: 10, bottle: 20, speaker: 60, alarm: 45, pry: 18, rainN: .5, rainS: .7, wall: .6, charge: 1.1 };
+const R = { sneak: 1.5, walk: 3, run: 5, slow: 2.2, inv: 1.6, wander: .6, steps: { sneak: 1, walk: 4, run: 10 }, grab: 1.2, grab2: .7, bite: 34, cone: Math.PI / 3, night: 5.5, lit: 12, lamp: 8, door: 7, bash: 18, voice: 8, bottle: 20, speaker: 60, alarm: 45, pry: 13, rainN: .5, rainS: .7, wall: .6, charge: .85 };
 const WEAPON = {
-  fist: { n: 'มือเปล่า', d: 12, reach: 1.25, noise: 3, max: 0 },
-  broom: { n: 'ไม้กวาด', d: 20, reach: 2.2, noise: 6, max: 15 },
+  fist: { n: 'มือเปล่า', d: 20, reach: 1.35, noise: 3, max: 0 },
+  broom: { n: 'ไม้กวาด', d: 26, reach: 2.2, noise: 6, max: 26 },
   bat: { n: 'ไม้เบสบอล', d: 35, reach: 1.9, noise: 8, max: 50 },
   cleaver: { n: 'อีโต้', d: 50, reach: 1.45, noise: 5, max: 60 },
 };
@@ -38,13 +38,13 @@ class Game {
   los(x0, y0, x1, y1, test) { const d = hyp(x1 - x0, y1 - y0); return d < .01 || this.ray(x0, y0, Math.atan2(y1 - y0, x1 - x0), d, test) >= d - .01; }
   clear(x0, y0, x1, y1) { const d = hyp(x1 - x0, y1 - y0) || 1, nx = -(y1 - y0) / d * .3, ny = (x1 - x0) / d * .3; return this.los(x0 + nx, y0 + ny, x1 + nx, y1 + ny, 'block') && this.los(x0 - nx, y0 - ny, x1 - nx, y1 - ny, 'block'); }
   // ระยะเดินจากทุกช่องไปหาเป้า · ประตูปิดเดินผ่านได้แต่แพง · เก็บไว้ใช้ซ้ำ
-  field(tx, ty) {
-    tx = cl(Math.floor(tx), 0, W - 1); ty = cl(Math.floor(ty), 0, H - 1); const key = ty * W + tx, old = this.fields.get(key); if (old) return old;
+  field(tx, ty, door = 14) {
+    tx = cl(Math.floor(tx), 0, W - 1); ty = cl(Math.floor(ty), 0, H - 1); const key = ty * W + tx, id = key + door * 1e5, old = this.fields.get(id); if (old) return old;
     const f = new Float32Array(W * H).fill(1e9), q = [[], []]; f[key] = 0; let cur = [key], late = new Map(), d = 0;
     while (cur.length || late.size) { const nx = []; const wait = late.get(d); if (wait) { late.delete(d); for (const i of wait) if (f[i] === d) cur.push(i); }
-      for (const i of cur) { if (f[i] < d) continue; const x = i % W, y = (i - x) / W; for (const [ax, ay] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + ax, Y = y + ay; if (X < 0 || Y < 0 || X >= W || Y >= H || this.m.solid[Y * W + X]) continue; const c = this.shut(X, Y) ? 14 : 1, j = Y * W + X; if (f[j] > d + c) { f[j] = d + c; if (c === 1) nx.push(j); else { const l = late.get(d + c); l ? l.push(j) : late.set(d + c, [j]); } } } }
+      for (const i of cur) { if (f[i] < d) continue; const x = i % W, y = (i - x) / W; for (const [ax, ay] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + ax, Y = y + ay; if (X < 0 || Y < 0 || X >= W || Y >= H || this.m.solid[Y * W + X]) continue; const c = this.shut(X, Y) ? door : 1, j = Y * W + X; if (f[j] > d + c) { f[j] = d + c; if (c === 1) nx.push(j); else { const l = late.get(d + c); l ? l.push(j) : late.set(d + c, [j]); } } } }
       cur = nx; d++; if (d > 9000) break; }
-    if (this.fields.size > 40) this.fields.delete(this.fields.keys().next().value); this.fields.set(key, f); return f;
+    if (this.fields.size > 40) this.fields.delete(this.fields.keys().next().value); this.fields.set(id, f); return f;
   }
   // ก้าวถัดไปจาก o ไปหา (tx,ty)
   way(o, tx, ty) { if (this.clear(o.x, o.y, tx, ty)) return [tx, ty]; const f = this.field(tx, ty), x = Math.floor(o.x), y = Math.floor(o.y); let b = f[y * W + x], r = null; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { if (!i && !j) continue; const X = x + i, Y = y + j, k = Y * W + X; if (X < 0 || Y < 0 || X >= W || Y >= H || f[k] >= 1e9) continue; if (i && j && (this.block(x + i, y) || this.block(x, y + j) || this.block(X, Y))) continue; const v = f[k] + (i && j ? .41 : 0); if (v < b) { b = v; r = [X + .5, Y + .5]; } } return r; }
@@ -63,7 +63,7 @@ class Game {
   // เป้าที่จะโดนถ้าฟาดตอนนี้
   target(assist = .14) { const p = this.p, w = WEAPON[this.weapon.k]; let best = null, bs = 1e9; for (const z of this.z) { if (z.st === 'dead') continue; const d = hyp(z.x - p.x, z.y - p.y); if (d > w.reach) continue; const a = Math.abs(adiff(Math.atan2(z.y - p.y, z.x - p.x), p.a)); if (a > .6 + assist && d > .7) continue; if (!this.los(p.x, p.y, z.x, z.y, 'opaque')) continue; const s = d + a * 1.2 + (z.down > 0 ? .8 : 0); if (s < bs) { bs = s; best = z; } } return best; }
   near() {
-    const p = this.p, c = [], add = (k, x, y, n, r, o) => { const d = hyp(x - p.x, y - p.y); if (d < r) c.push({ k, x, y, n, d, o }); };
+    const p = this.p, c = [], add = (k, x, y, n, r, o) => { const d = hyp(x - p.x, y - p.y); if (d < r) c.push({ k, x, y, n, d: k === 'door' ? d + .9 : d, o }); };
     if (p.radio) add('stairs', this.m.stairs.x, this.m.stairs.y, 'ขึ้นชั้นบน', 1.8); else add('radio', this.m.radio.x, this.m.radio.y, 'หยิบวิทยุ', 1.7);
     for (const b of this.m.boxes) if (!b.done) add('box', b.x + .5, b.y + .5, 'ค้น' + b.name, 1.65, b);
     for (const d of this.m.doors) if (!d.broken) add('door', d.x + .5, d.y + .5, (d.lock ? 'งัด' : d.open ? 'ปิด' : 'เปิด') + d.name, 1.5, d);
@@ -71,11 +71,11 @@ class Game {
     return c.sort((a, b) => a.d - b.d)[0] || null;
   }
   use() { const p = this.p, n = this.near(); if (!n || p.act || p.grabs.length) return;
-    if (n.k === 'door' && n.o.lock) p.act = { k: 'pry', t: 0, d: 3.5, o: n.o, tick: 0 };
+    if (n.k === 'door' && n.o.lock) p.act = { k: 'pry', t: 0, d: 2.6, o: n.o, tick: 0 };
     else if (n.k === 'door') { const d = n.o; if (d.open && (hyp(d.x + .5 - p.x, d.y + .5 - p.y) < .75 || this.z.some(z => z.st !== 'dead' && hyp(d.x + .5 - z.x, d.y + .5 - z.y) < .75))) return this.ev.push({ k: 'no' }); d.open ^= 1; this.fields.clear(); this.gen++; this.noise(d.x + .5, d.y + .5, 3, 'p'); this.ev.push({ k: 'door', open: d.open, x: d.x, y: d.y }); }
     else if (n.k === 'stairs') p.act = { k: 'stairs', t: 0, d: 1.5 };
     else if (n.k === 'ctrl') { if (this.spk.on > 0 || this.spk.cd > 0) return this.ev.push({ k: 'no' }); p.act = { k: 'ctrl', t: 0, d: 3 }; }
-    else if (n.k === 'radio') p.act = { k: 'radio', t: 0, d: 1.5 };
+    else if (n.k === 'radio') p.act = { k: 'radio', t: 0, d: .8 };
     else p.act = { k: 'box', t: 0, d: .9, o: n.o }; }
   give(k) { const p = this.p; if (WEAPON[k]) { p.ws.push({ k, hp: WEAPON[k].max }); if (WEAPON[k].d > WEAPON[this.weapon.k].d) p.w = p.ws.length - 1; } else if (k === 'bottle') p.bottle++; else if (k === 'aid') p.aid++; else if (k === 'drink') { p.sta = 100; p.tired = 0; p.boost = 30; } this.ev.push({ k: 'get', i: k, n: ITEM[k] }); }
   actDone() { const p = this.p, c = p.act; p.act = null;
@@ -87,7 +87,7 @@ class Game {
     if (c.k === 'box') { const b = c.o, i = b.items.shift(); if (i) this.give(i); if (b.items.length) p.act = { k: 'box', t: 0, d: .9, o: b }; else { b.done = 1; this.st.boxes++; } } }
   swing(q) {
     const p = this.p, w = WEAPON[this.weapon.k], cost = 4 + 5 * q; if (p.cd > 0 || p.grabs.length) return; if (p.sta < cost) { p.tired = 1.2; return this.ev.push({ k: 'tired' }); }
-    const z = this.target(this.assist); p.sta -= cost; p.rest = 1.5; p.cd = .34 + .2 * q; p.swing = .22; p.act = null; this.ev.push({ k: 'swing', q });
+    const z = this.target(this.assist); p.sta -= cost; p.rest = 1; p.cd = .34 + .2 * q; p.swing = .22; p.act = null; this.ev.push({ k: 'swing', q });
     if (!z) return; p.a = Math.atan2(z.y - p.y, z.x - p.x);
     if (z.down > 0) { p.cd = .8; this.kill(z, 'stomp'); return; }
     const back = this.weapon.k === 'cleaver' && p.sneak && z.st !== 'chase' && z.st !== 'grab' && Math.abs(adiff(Math.atan2(p.y - z.y, p.x - z.x), z.a)) > 1.6;
@@ -96,9 +96,9 @@ class Game {
   }
   kill(z, how) { z.st = 'dead'; z.hp = 0; z.dt = 0; this.st.kills++; this.p.grabs = this.p.grabs.filter(x => x !== z); this.ev.push({ k: 'kill', x: z.x, y: z.y, how }); }
   push() {
-    const p = this.p; if (p.pushT > 0 && !p.grabs.length) return; if (p.sta < 6) { p.tired = 1.2; return this.ev.push({ k: 'tired' }); } p.sta -= 6; p.rest = 1.5; p.pushT = .4; p.charge = -1; p.act = null; this.ev.push({ k: 'push' });
-    const held = p.grabs.slice(), L = held.length ? held : this.z.filter(z => z.st !== 'dead' && !z.down && hyp(z.x - p.x, z.y - p.y) < 1.45 && Math.abs(adiff(Math.atan2(z.y - p.y, z.x - p.x), p.a)) < 1.05 && this.los(p.x, p.y, z.x, z.y)).sort((a, b) => hyp(a.x - p.x, a.y - p.y) - hyp(b.x - p.x, b.y - p.y)).slice(0, 2);
-    for (const z of L) { const a = Math.atan2(z.y - p.y, z.x - p.x); z.kx = Math.cos(a) * 7; z.ky = Math.sin(a) * 7; z.kt = .22; z.stag = 1; z.grab = 0; z.st = 'chase'; z.lx = p.x; z.ly = p.y; z.lost = 0; if (this.rnd() < .3) z.down = 2.4; this.ev.push({ k: 'shove', x: z.x, y: z.y }); } if (held.length) p.safe = .5; p.grabs = [];
+    const p = this.p; if (p.pushT > 0 && !p.grabs.length) return; const cost = 6 + 9 * Math.max(0, p.grabs.length - 1); if (p.sta < cost) { p.tired = 1.2; return this.ev.push({ k: 'tired' }); } p.sta -= cost; p.rest = 1; p.pushT = .4; p.charge = -1; p.act = null; this.ev.push({ k: 'push' });
+    const held = p.grabs.slice(), L = held.length ? this.z.filter(z => z.st !== 'dead' && !z.down && hyp(z.x - p.x, z.y - p.y) < 1.7) : this.z.filter(z => z.st !== 'dead' && !z.down && hyp(z.x - p.x, z.y - p.y) < 1.45 && Math.abs(adiff(Math.atan2(z.y - p.y, z.x - p.x), p.a)) < 1.05 && this.los(p.x, p.y, z.x, z.y)).sort((a, b) => hyp(a.x - p.x, a.y - p.y) - hyp(b.x - p.x, b.y - p.y)).slice(0, 2);
+    for (const z of L) { const a = Math.atan2(z.y - p.y, z.x - p.x); z.kx = Math.cos(a) * 7; z.ky = Math.sin(a) * 7; z.kt = held.length ? .3 : .22; z.stag = held.length ? 1.7 : 1.1; z.grab = 0; z.st = 'chase'; z.lx = p.x; z.ly = p.y; z.lost = 0; if (this.rnd() < (held.includes(z) ? .65 : .3)) z.down = 2.8; this.ev.push({ k: 'shove', x: z.x, y: z.y }); } if (held.length) p.safe = 1.4; p.grabs = [];
   }
   throwTo(dist) { const p = this.p; if (!p.bottle || p.grabs.length) return; const d = Math.max(1, Math.min(cl(dist, 2, 11), this.ray(p.x, p.y, p.a, 12) - .35)); p.bottle--; p.act = null; this.st.bottles++; this.fly.push({ x0: p.x, y0: p.y, x: p.x + Math.cos(p.a) * d, y: p.y + Math.sin(p.a) * d, t: 0, d: .25 + d * .045 }); this.ev.push({ k: 'throw' }); }
   bandage() { const p = this.p; if (p.aid && p.hp < 100 && !p.act && !p.grabs.length) p.act = { k: 'aid', t: 0, d: 2 }; }
@@ -116,7 +116,7 @@ class Game {
     p.sneak = i.sneak ? 1 : 0; let l = hyp(i.mx, i.my); if (l > 1) { i.mx /= l; i.my /= l; l = 1; } const held = p.grabs.length > 0; if (p.act && (l > .3 || held)) { p.act = null; }
     if (l > .1 && !p.act) { let run = i.run && !p.sneak && p.sta > 0 && !p.wind && p.charge < 0; if (p.sta <= 0) p.wind = 1; let v = p.sneak ? R.sneak : run ? R.run : R.walk * (l < .5 ? .6 : 1); if (p.charge >= 0) v *= .6; if (held) v *= .12; if (p.hp < 40) v *= .88; if (p.cd > 0) v *= .6; const n = v / l; this.move(p, i.mx * n * dt, i.my * n * dt, .3); p.walk += v * dt; p.mv = p.sneak ? 'sneak' : run ? 'run' : 'walk'; if (run) { p.sta = Math.max(0, p.sta - 5 * dt * (p.boost > 0 ? .5 : 1)); p.rest = Math.max(p.rest, .8); }
       p.stepT -= dt; if (p.stepT <= 0) { p.stepT = p.mv === 'run' ? .3 : p.mv === 'walk' ? .45 : .7; const r = R.steps[p.mv]; this.noise(p.x, p.y, r, 'p'); this.ev.push({ k: 'step', m: p.mv }); } } else { p.mv = 'still'; p.stepT = Math.min(p.stepT, .15); }
-    if (p.wind && p.sta > 25) p.wind = 0; if (p.rest > 0) p.rest -= dt; else p.sta = Math.min(100, p.sta + 12 * dt);
+    if (p.wind && p.sta > 25) p.wind = 0; if (p.rest > 0) p.rest -= dt; else p.sta = Math.min(100, p.sta + 16 * dt);
     if (i.aim != null) p.a = i.aim; else if (l > .1) p.a += adiff(Math.atan2(i.my, i.mx), p.a) * Math.min(1, dt * 14);
     if (i.hold && !held && p.cd <= 0) { p.charge = p.charge < 0 ? 0 : Math.min(1, p.charge + dt / R.charge); } else if (!i.hold && p.charge >= 0) { const q = p.charge; p.charge = -1; this.swing(q); } if (held) p.charge = -1;
     if (p.act) { p.act.t += dt; if (p.act.k === 'pry' && (p.act.tick -= dt) <= 0) { p.act.tick = 1.1; this.noise(p.act.o.x + .5, p.act.o.y + .5, R.pry, 'p'); this.ev.push({ k: 'pry' }); } if (p.act.t >= p.act.d) this.actDone(); }
@@ -139,7 +139,7 @@ class Game {
     if (z.st === 'grab') { z.a = da; if (!p.grabs.includes(z)) z.st = 'chase'; return; }
     if (z.see && z.st !== 'chase') { z.aware += dt * (d < 2.5 ? 6 : 1 + 2.2 * (1 - d / rg)); if (z.aware >= .7) { z.st = 'chase'; z.lost = 0; z.lure = 0; z.bang = 0; this.st.seen++; if (z.voice <= 0) { z.voice = 9; this.ev.push({ k: 'cry', x: z.x, y: z.y }); this.noise(z.x, z.y, R.voice, z.id); } } else if (z.st === 'idle') z.a += adiff(da, z.a) * dt * 3; } else if (!z.see) z.aware = Math.max(0, z.aware - dt * .5);
     if (z.st === 'chase') {
-      if (z.see) { z.lx = p.x; z.ly = p.y; z.lost = 0; } else { z.lost += dt; if (z.lost < .5) { z.lx = p.x; z.ly = p.y; } if (hyp(z.lx - z.x, z.ly - z.y) < .7 || z.lost > 9) { z.st = 'inv'; z.tx = z.lx; z.ty = z.ly; z.t = 0; z.aware = 0; return; } }
+      if (z.see) { z.lx = p.x; z.ly = p.y; z.lost = 0; } else { z.lost += dt; if (z.lost < .5) { z.lx = p.x; z.ly = p.y; } if (hyp(z.lx - z.x, z.ly - z.y) < .7 || z.lost > 6) { z.st = 'inv'; z.tx = z.lx; z.ty = z.ly; z.t = 0; z.aware = 0; return; } }
       if (d < .85 && p.safe <= 0 && this.clear(z.x, z.y, p.x, p.y)) { z.st = 'grab'; z.grab = 0; p.grabs.push(z); this.ev.push({ k: 'grab' }); return; }
       return this.go(z, z.lx, z.ly, R.slow * z.spd, dt);
     }

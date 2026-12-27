@@ -11,9 +11,9 @@
 <body>
 <canvas id="cv" aria-label="ฉากเกม"></canvas>
 <div id="hud" hidden>
-  <div id="goal"></div>
+  <div id="goal"><span id="goalT"></span> <b id="dist"></b></div>
   <div id="body"><div id="hp" hidden><svg viewBox="0 0 24 24"><path d="M12 21s-8-5.4-8-11.2A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 2.8C20 15.600 12 21 12 21z"/></svg><b id="hpT"></b></div><div id="sta" hidden><span>แรง</span><i><b id="staB"></b></i></div></div>
-  <div id="way"><svg viewBox="0 0 24 24"><path d="M7 4l10 8-10 8z"/></svg><span id="wayT"></span></div>
+  <div id="way"><svg viewBox="0 0 24 24"><path d="M4 7h16l-8 10z"/></svg><span id="wayT"></span></div>
   <div id="say" role="status"></div>
   <div id="grab" hidden>ถูกจับ ผลักออก<kbd>Space</kbd></div>
   <button id="bPause" data-a="pause" aria-label="พัก"><svg viewBox="0 0 24 24"><path d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z"/></svg></button>
