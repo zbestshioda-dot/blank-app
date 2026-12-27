@@ -1,9 +1,9 @@
 // เก็บโลกลงไฟล์ data/<รหัส>.json · ทุก 30 วิ ทันทีเมื่อมีคนล้มหรือได้วิทยุ ตอนคนออกหมด และตอนปิดเครื่อง · สำรองวันละไฟล์ เก็บ 14 วัน
-const fs = require('fs'), path = require('path'), { World, DT } = require('./world.js');
+const fs = require('fs'), path = require('path'), { World, DT } = require('./world.js'), { TownWorld } = require('./town.js');
 const ID = /^[a-z0-9]{7}$/, EVERY = 30, REST = 20, NEW = 900, KEEP = 14;
 module.exports = (dir, now = Date.now) => {
   const back = path.join(dir, 'back'), worlds = new Map(), F = id => path.join(dir, id + '.json'); fs.mkdirSync(back, { recursive: true });
-  const day = () => new Date(now() + 7 * 36e5).toISOString().slice(0, 10), days = new Map(), read = f => World.unpack(JSON.parse(fs.readFileSync(f, 'utf8'))), olds = id => fs.readdirSync(back).filter(f => f.startsWith(id + '.')).sort().reverse();
+  const day = () => new Date(now() + 7 * 36e5).toISOString().slice(0, 10), days = new Map(), read = f => { const o = JSON.parse(fs.readFileSync(f, 'utf8')); return (o && o.kind === 'town' ? TownWorld : World).unpack(o); }, olds = id => fs.readdirSync(back).filter(f => f.startsWith(id + '.')).sort().reverse();
   const S = {
     worlds, bad: 0, has: id => worlds.has(id) || fs.existsSync(F(id)) || olds(id).length > 0,
     // โลกที่เปิดอยู่ หรืออ่านจากไฟล์ · ไฟล์เสีย = เก็บไว้ดู แล้วใช้ไฟล์สำรองล่าสุดที่อ่านได้ · null = ไม่เคยมี

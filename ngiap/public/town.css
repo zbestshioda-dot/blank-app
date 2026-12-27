@@ -26,3 +26,10 @@
 @media(orientation:portrait){#panel{width:100vw;top:38vh}.pan #mid{left:50%;bottom:64vh}.pan #left{display:none}.pan #say{left:50%;max-width:90vw}.town #goal{max-width:46vw}.touch.town #mid{bottom:84px}.touch.town.pan #mid{bottom:64vh}}
 @media(prefers-reduced-motion:reduce){.find{animation:none}}
 .touch.pan #mid{bottom:78px}
+
+/* เล่นกับเพื่อน */
+.town #mate{right:112px;top:36px}#fell,#talk{position:absolute;left:50%;transform:translateX(-50%)}#fell{bottom:24px;display:grid;justify-items:center;gap:6px;font-size:20px;font-weight:700;color:var(--red);text-shadow:0 1px 3px #000}#talk{bottom:112px;display:grid;grid-template-columns:repeat(4,auto);gap:6px;z-index:2}#talk button{position:relative;min-width:84px;min-height:46px;padding:6px 12px;border-radius:8px;background:rgba(13,18,18,.92);font-weight:700}#hud #talk kbd{position:static;transform:none;margin-left:8px;opacity:.7}.touch #talk kbd{display:none}#fell[hidden],#talk[hidden]{display:none}
+.nm{display:grid;gap:4px;justify-items:center;font-size:14px;color:var(--dim)}.nm input{font:inherit;font-size:18px;font-weight:700;color:var(--ink);background:rgba(236,232,212,.1);border:1px solid rgba(236,232,212,.35);border-radius:8px;padding:8px 14px;min-height:46px;width:min(70vw,260px);text-align:center}.nm input:focus{outline:2px solid var(--lamp)}
+.log{list-style:none;padding:0;font-size:15px;line-height:1.35}.log li{padding:6px 0;border-bottom:1px solid rgba(236,232,212,.1)}.log span{display:inline-block;min-width:64px;color:var(--dim);font-size:13px}.log .bad{color:var(--red)}.pan #mate{display:none}
+@media(max-height:430px){#lobby{gap:6px}#lobby .lead{font-size:15px}}
+#mid[hidden]{display:none}@media(orientation:landscape){.pan #mid{bottom:78px}}

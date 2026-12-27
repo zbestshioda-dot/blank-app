@@ -1,13 +1,14 @@
 // หนึ่งโลก = หนึ่งกลุ่มเพื่อน · รับก้าวจากแต่ละคน เดินโลก 20 ครั้งต่อวินาที ส่งให้แต่ละคน 10 ครั้ง เฉพาะสิ่งที่เขาควรรู้
 const { Game, WEAPON, adiff } = require('../public/js/sim.js'), { NUM, ST, PS, WK, pack } = require('../public/js/net.js');
 const DT = .05, MAX = 8, CREW = 24, hyp = Math.hypot, r2 = v => Math.round(v * 100) / 100, r32 = v => Math.round(v * 32), num = (v, lo, hi) => typeof v === 'number' && Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : 0, rid = () => require('crypto').randomBytes(9).toString('base64url');
-const HOLD = { mx: 0, my: 0, run: 0, sneak: 0, aim: null, hold: false, assist: .3 }, FAR = 24, CLOSE = 24, NOW = { downed: 1, dead: 1, win: 1, radio: 1, up: 1 }, OWN = { step: 1, swing: 1, push: 1 }, ALL = { radio: 1, alarm: 1, speaker: 1, win: 1, dead: 1, up: 1, downed: 1, helped: 1 };
+const HOLD = { mx: 0, my: 0, run: 0, sneak: 0, aim: null, hold: false, assist: .3 }, FAR = 24, CLOSE = 24, NOW = { downed: 1, dead: 1, win: 1, radio: 1, up: 1 }, OWN = { step: 1, swing: 1, push: 1 }, HUSH = { tired: 1, no: 1, get: 1, heal: 1, swap: 1 }, ALL = { radio: 1, alarm: 1, speaker: 1, win: 1, dead: 1, up: 1, downed: 1, helped: 1 };
 class World {
   constructor(id, seed) { this.id = id; this.seats = []; this.n = 0; this.empty = 0; this.fresh(seed); }
-  fresh(seed) { this.g = new Game(seed == null ? require('crypto').randomInt(4e9) : seed, 1); this.g.ps = []; this.overAt = 0; for (const s of this.seats) this.sit(s); }
+  fresh(seed) { this.g = this.make(seed == null ? require('crypto').randomInt(4e9) : seed); this.g.ps = []; this.overAt = 0; for (const s of this.seats) this.sit(s); }
+  make(seed) { return new Game(seed, 1); } static read(o) { return Game.unpack(o); }
   // เซฟและเปิดเซฟ: ทุกคนกลับมาที่เดิมด้วยกุญแจ (token) เดิม
   pack() { return { v: 1, id: this.id, at: Date.now(), g: this.g.pack(), seats: this.seats.map(s => ({ id: s.id, token: s.token })) }; }
-  static unpack(o) { if (!o || o.v !== 1) throw new Error('เซฟอ่านไม่ได้'); const w = new World(o.id, 1); w.g = Game.unpack(o.g); w.seats = o.seats.map(s => ({ ...s, send: null, ack: 0, q: [], inp: { ...HOLD }, told: new Set(), w: '', i: '', miss: 0, p: w.g.ps.find(p => p.id === s.id) })).filter(s => s.p); w.g.ps = w.seats.map(s => s.p); return w; }
+  static unpack(o) { if (!o || o.v !== 1) throw new Error('เซฟอ่านไม่ได้'); const w = new this(o.id, 1); w.g = this.read(o.g); w.seats = o.seats.map(s => ({ ...s, send: null, ack: 0, q: [], inp: { ...HOLD }, told: new Set(), w: '', i: '', miss: 0, p: w.g.ps.find(p => p.id === s.id) })).filter(s => s.p); w.g.ps = w.seats.map(s => s.p); return w; }
   sit(s) { const p = this.g.newP(s.id); p.x += (s.id % 3) * .7 - .5; p.y -= s.id % 2 * .5; if (!this.g.free(p.x, p.y, .3)) { p.x = this.g.m.start.x; p.y = this.g.m.start.y; } p.tol = .3; p.away = s.send ? 0 : 1; s.p = p; s.inp = { ...HOLD }; s.q = []; s.ack = s.ack || 0; s.told = new Set(); s.w = s.i = ''; s.miss = 0; this.g.ps.push(p); }
   // เล่นพร้อมกัน 8 คน ทั้งโลกมีได้ 24 ตัวละคร · ไม่ลบของใครเพื่อให้คนใหม่เข้า
   // คนใหม่ หรือคนเดิมที่หลุดแล้วกลับมา
@@ -32,13 +33,22 @@ class World {
   view(s, ev, w) {
     const g = this.g, p = s.p, all = p.st === 'dead' || p.st === 'safe', eye = all ? g.ps.find(q => g.on(q)) || p : p, sees = z => { const d = hyp(z.x - eye.x, z.y - eye.y); return d < FAR && g.los(eye.x, eye.y, z.x, z.y); };
     const m = { t: r2(g.t), n: s.ack, p: NUM.map(k => r2(+p[k] || 0)), s: PS.indexOf(p.st), z: '', o: [], e: [] }; if (all && eye !== p) { m.p[0] = r2(eye.x); m.p[1] = r2(eye.y); } if (p.act) m.a = [p.act.k, r2(p.act.t), p.act.d]; if (p.grabs.length) m.g = [p.grabs.length, r2(Math.max(...p.grabs.map(z => z.grab)))];
-    const i = JSON.stringify(p.ws.map(x => [WK.indexOf(x.k), x.hp])); if (i !== s.i) { s.i = i; m.i = JSON.parse(i); } if (w !== s.w) { s.w = w; m.w = JSON.parse(w); }
+    this.mine(s, m); this.glob(s, m, w); const c = this.org(eye); if (c) m.c = c; const [cx, cy] = c || [0, 0];
     // ใกล้สุด 24 ตัวส่งทุกครั้ง ไกลกว่านั้นผลัดกันส่งทุก 5 ครั้ง · ตายหรือกำลังจับคนส่งทันที
     const L = []; for (const z of g.z) if (!(z.st === 'dead' && s.told.has(z.id)) && sees(z)) L.push([z.st === 'dead' || z.st === 'grab' ? -1 : hyp(z.x - eye.x, z.y - eye.y), z]); L.sort((a, b) => a[0] - b[0]);
-    L.forEach(([d, z], k) => { if (d >= 0 && k >= CLOSE && (z.id + (this.n >> 1)) % 5) return; m.z += pack(z.id, z.x, z.y, z.a, ST.indexOf(z.st) | z.look << 3 | (z.down > 0 ? 64 : 0) | (z.hit > 0 ? 128 : 0), z.st === 'chase' ? 0 : z.aware); if (z.st === 'dead') s.told.add(z.id); });
-    for (const q of g.ps) { if (q === p || q.away || q.st === 'safe' || !(sees(q))) continue; const r = [q.id, r32(q.x), r32(q.y), Math.round(adiff(q.a, 0) * 32), PS.indexOf(q.st) | (q.light ? 4 : 0) | (q.sneak ? 8 : 0) | (q.radio ? 16 : 0) | (q.swing > 0 ? 32 : 0) | (q.pushT > .1 ? 64 : 0) | (q.grabs.length ? 128 : 0) | WK.indexOf(q.ws[q.w].k) << 8 | (q.bit ? 1024 : 0)]; if (q.st === 'down') r.push(Math.ceil(q.dn)); m.o.push(r); }
-    for (const e of ev) { const me = e.pid === s.id; if (me && (OWN[e.k] || e.foot)) continue; if (!me && !ALL[e.k]) { if (e.x == null) { const q = g.ps.find(q => q.id === e.pid); if (!q || e.k === 'tired' || e.k === 'no' || e.k === 'get' || e.k === 'heal' || e.k === 'swap' || hyp(q.x - eye.x, q.y - eye.y) > 16) continue; } else if (hyp(e.x - eye.x, e.y - eye.y) > (e.k === 'noise' ? Math.min(FAR, e.r + 9) : FAR)) continue; } const o = {}; for (const k in e) o[k] = typeof e[k] === 'number' ? r2(e[k]) : e[k]; if (!me) { o.far = 1; if (o.src === 'p') o.src = 'pal'; if (e.x == null) { const q = g.ps.find(q => q.id === e.pid); if (q) { o.px = r2(q.x); o.py = r2(q.y); } } } m.e.push(o); }
+    L.forEach(([d, z], k) => { if (d >= 0 && k >= CLOSE && (z.id + (this.n >> 1)) % 5) return; m.z += pack(z.id & 4095, z.x - cx, z.y - cy, z.a, ST.indexOf(z.st) | z.look << 3 | (z.down > 0 ? 64 : 0) | (z.hit > 0 ? 128 : 0), z.st === 'chase' ? 0 : z.aware); if (z.st === 'dead') s.told.add(z.id); });
+    for (const q of g.ps) if (!(q === p || q.away || q.st === 'safe' || !sees(q))) m.o.push(this.row(q));
+    for (const e of ev) this.pass(s, e, eye, m);
     if (g.over) { m.over = g.over; m.k = g.st; } s.send(m);
   }
+  // ช่องที่ฉากอื่นเขียนทับ (server/town.js): ของในตัวเรา สภาพเมือง มุมเทียบพิกัด แถวของเพื่อน
+  mine(s, m) { const i = JSON.stringify(s.p.ws.map(x => [WK.indexOf(x.k), x.hp])); if (i !== s.i) { s.i = i; m.i = JSON.parse(i); } }
+  glob(s, m, w) { if (w !== s.w) { s.w = w; m.w = JSON.parse(w); } }
+  org() { return null; } all(e) { return ALL[e.k]; } own(e) { return HUSH[e.k]; }
+  row(q) { const r = [q.id, r32(q.x), r32(q.y), Math.round(adiff(q.a, 0) * 32), PS.indexOf(q.st) | (q.light ? 4 : 0) | (q.sneak ? 8 : 0) | (q.radio ? 16 : 0) | (q.swing > 0 ? 32 : 0) | (q.pushT > .1 ? 64 : 0) | (q.grabs.length ? 128 : 0) | WK.indexOf(q.ws[q.w].k) << 8 | (q.bit ? 1024 : 0)]; if (q.st === 'down') r.push(Math.ceil(q.dn)); return r; }
+  // เหตุการณ์หนึ่งอย่างถึงใครบ้าง: ของตัวเอง ของทั้งเมือง หรือที่อยู่ใกล้พอจะได้ยิน
+  pass(s, e, eye, m) {
+    const g = this.g; { const me = e.pid === s.id; if (me && (OWN[e.k] || e.foot)) return; if (!me && !this.all(e)) { if (e.x == null) { const q = g.ps.find(q => q.id === e.pid); if (!q || this.own(e) || hyp(q.x - eye.x, q.y - eye.y) > 16) return; } else if (hyp(e.x - eye.x, e.y - eye.y) > (e.k === 'noise' ? Math.min(FAR, e.r + 9) : FAR)) return; } const o = {}; for (const k in e) o[k] = typeof e[k] === 'number' ? r2(e[k]) : e[k]; if (!me) { o.far = 1; if (o.src === 'p') o.src = 'pal'; if (e.x == null) { const q = g.ps.find(q => q.id === e.pid); if (q) { o.px = r2(q.x); o.py = r2(q.y); } } } m.e.push(o); }
+  }
 }
-module.exports = { World, MAX, DT };
+module.exports = { World, MAX, DT, HOLD, r2, r32, num };
