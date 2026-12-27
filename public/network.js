@@ -41,7 +41,7 @@ setInterval(() => {
   else if (ws.readyState === 0 && Date.now() - connT > 8000 || ws.readyState === 3 && Date.now() - connT > 5000) connect();   // stuck dialling, or closed and the retry timer was lost while asleep
 }, 2000);
 function send(o) { if (o.item && LOCKS.has(o.item) && (o.t === 'toss' || o.a === 'sell' || o.a === 'list')) return toast('ของนี้ล็อกอยู่ ปลดล็อกในกระเป๋าก่อน', '🔒', false);   // 🔒 locked items can't be thrown away or sold
-  if (o.t === 'act' && panel?.kind === 'market') { if (!o.st) o.st = panel.st || 'market'; if (panel.ph || o.st === 'market') o.ph = 1; } else if (o.t === 'act' && panel?.ph) o.ph = 1;
+  if (o.t === 'act' && panel?.kind === 'market') { if (!o.st) o.st = panel.st || 'market'; if (panel.ph || o.st === 'market') o.ph = 1; } else if (o.t === 'act' && (panel?.ph || o.st === 'market')) o.ph = 1;
   if (o.t === 'yfarm' && o.op === 'plant' && o.crop) { farmLast = o.crop; try { localStorage.setItem('lt_fcrop', o.crop); } catch { } } if (ws && ws.readyState === 1) { ws.send(JSON.stringify(o)); return true; }
   if (G && (o.t === 'act' || o.t !== 'p' && Date.now() - pressT < 700) && !send.warn) { send.warn = 1; setTimeout(() => send.warn = 0, 3000); toast('เน็ตหลุดอยู่ คำสั่งนี้ยังไม่ถูกส่ง รอต่อได้แล้วลองอีกครั้ง', '📡', false); }   // 📡 what the player just pressed never disappears without a word; what the game asks by itself does
   return false; }
@@ -83,11 +83,11 @@ function handle(m) {
       break;
     case 'me': {
       const prev = me; me = m.d && prev ? { ...prev, ...m } : m; if ('bbLeft' in m) me._bbAt = Date.now(); if (!prev || prev.frame !== me.frame) setTimeout(paintPortrait, 0); $('#meName').textContent = me.name; $('#meName').dataset.len = String(me.name || '').length > 8 ? 'l' : ''; paintHud(); refreshPanel(); if (prev && (me.sh && (!prev.sh || !prev.sh.ev.length && me.sh.ev.length))) openPanel({ kind: 'shadow' }); if (prev && me.case && !prev.case) openPanel({ kind: 'detcase' });   /* 🔐 a new letter / the evidence / a new case opens by itself */
-      if (prev && prev.pose !== 'bed' && me.pose === 'bed') sleepFade(); if (m.inv && MSV?.step?.k === 'give') { try { msHud(); } catch { } } if (me.gone?.length) for (const [id, p] of P) if (p.fid && me.gone.includes(p.fid)) P.delete(id); if (prev && prev.id === me.id) onMeDiff(prev, me); if (!prev || prev.misAt !== me.misAt) misReadyWatch(); break; }   // d: only the fields that changed
+      if (prev && prev.pose !== 'bed' && me.pose === 'bed') sleepFade(); if (m.inv && MSV?.step?.k === 'give') { try { msHud(); } catch { } } if (me.gone?.length) for (const [id, p] of P) if (p.fid && me.gone.includes(p.fid)) P.delete(id); if (prev && prev.id === me.id) onMeDiff(prev, me); if (!prev || prev.misAt !== me.misAt) misReadyWatch(); if (m.inv) mkWant(); break; }   // d: only the fields that changed
     case 'announce': setTicker(m.text); showTicker(); break;
     case 'wd': {   // the full snapshot on login, then only the parts that changed (d: 1)
       if ('ann' in m && (m.ann || '') !== tickerAnn) setTicker(m.ann);
-      wd = m.d && wd ? { ...wd, ...m } : m; if (m.mkd) wd.mk = { ...wd.mk, ...m.mkd }; clockOff = m.now - Date.now(); if (m.dayMs) G.dayMs = m.dayMs; paintEvent(); if (wd.fest) festCardSoon();
+      wd = m.d && wd ? { ...wd, ...m } : m; if (m.mkd) wd.mk = { ...wd.mk, ...m.mkd }; if (G) mkWant(); clockOff = m.now - Date.now(); if (m.dayMs) G.dayMs = m.dayMs; paintEvent(); if (wd.fest) festCardSoon();
       if (!m.d || Object.keys(m).some(k => k !== 't' && k !== 'd' && k !== 'now' && k !== 'on')) refreshPanel();
       if (m.houses) { const hs = JSON.stringify(m.houses.map(h => [h[2], h[7], h[8], h[9], h[15]])); if (G && hs !== lastHouses) { lastHouses = hs; layoutFurniture(); } }
       if (m.condo) { const cs = JSON.stringify(m.condo); if (G && cs !== lastCondo) { lastCondo = cs; layoutFurniture(); } }   // 🏢 who is in which condo room, in what style

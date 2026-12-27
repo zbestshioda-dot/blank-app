@@ -152,13 +152,13 @@ function meView(a) {
 }
 // the world snapshot goes out whole only on login; after that everyone gets just the parts that changed
 // (it used to be the whole thing, houses and furniture included, every second: lots of data and a hitch on phones)
-// market prices drift a baht at a time every second: those go out every 15 s; new or sold listings (best price / count) at once
+// market prices drift a baht at a time every second: those go out every 15 s; new or sold listings and buy orders (best price / count) at once
 const wdSent = {}; let wdBeat = 0, lbCache = null, lbAt = 0, lbcCache = {}, lbfCache = [], mkAt = 0;
 function wdDelta(t) {
   const v = worldView(), out = { t: 'wd', d: 1, now: v.now }; let n = 0;
   for (const k in v) {
     if (k === 't' || k === 'now') continue;
-    if (k === 'mk') { const L = JSON.stringify(Object.entries(v.mk).map(([i, x]) => x.n ? [i, x.best, x.n] : 0).filter(Boolean)); if (t > mkAt || L !== wdSent.mkL) { mkAt = t + 15000; wdSent.mkL = L; const I = wdSent.mkI || (wdSent.mkI = {}), ch = {}; let c = 0; for (const i in v.mk) { const j = JSON.stringify(v.mk[i]); if (I[i] !== j) { I[i] = j; ch[i] = v.mk[i]; c++; } } if (c) { out.mkd = ch; n++; } } continue; }   // only the items whose prices changed (the whole table was ~55 KB to every player)
+    if (k === 'mk') { const L = JSON.stringify(Object.entries(v.mk).map(([i, x]) => x.n || x.bn ? [i, x.best, x.n, x.bp, x.bn] : 0).filter(Boolean)); if (t > mkAt || L !== wdSent.mkL) { mkAt = t + 15000; wdSent.mkL = L; const I = wdSent.mkI || (wdSent.mkI = {}), ch = {}; let c = 0; for (const i in v.mk) { const j = JSON.stringify(v.mk[i]); if (I[i] !== j) { I[i] = j; ch[i] = v.mk[i]; c++; } } if (c) { out.mkd = ch; n++; } } continue; }   // only the items whose prices changed (the whole table was ~55 KB to every player)
     const s = JSON.stringify(v[k]);
     if (s !== wdSent[k]) { wdSent[k] = s; out[k] = v[k]; if (k !== 'on') n++; }
   }
@@ -194,9 +194,9 @@ function marketView() {
     const b = best[L.item] || (best[L.item] = { p: Infinity, n: 0 });
     b.p = Math.min(b.p, L.price); b.n += L.qty;
   }
-  const bid = {}; for (const o of accounts.values()) for (const b of o.bids || []) { const x = bid[b.item] || (bid[b.item] = { p: 0, n: 0 }); x.p = Math.max(x.p, b.price); x.n += b.qty; }   // 📢 open buy orders
+  const bid = {}; for (const o of accounts.values()) for (const b of o.bids || []) { const x = bid[b.item] || (bid[b.item] = { p: 0, n: 0, t: 0 }); if (b.price > x.p) { x.p = b.price; x.t = 0; } if (b.price === x.p) x.t += b.qty; x.n += b.qty; }   // 📢 open buy orders
   const out = {};
-  for (const k in D.ITEMS) out[k] = { npc: Math.round(npcBuyPrice({ career: '' }, k)), farm: Math.round(npcBuyPrice({ career: '' }, k, D.ITEMS[k].kind === 'fish' ? FISH_RATE : 0.5)), sell: npcSellPrice(k), ref: Math.round(marketPrice(k)), best: best[k] ? best[k].p : 0, n: best[k] ? best[k].n : 0, ...(bid[k] ? { bp: bid[k].p, bn: bid[k].n } : {}) };
+  for (const k in D.ITEMS) out[k] = { npc: Math.round(npcBuyPrice({ career: '' }, k)), farm: Math.round(npcBuyPrice({ career: '' }, k, D.ITEMS[k].kind === 'fish' ? FISH_RATE : 0.5)), sell: npcSellPrice(k), ref: Math.round(marketPrice(k)), best: best[k] ? best[k].p : 0, n: best[k] ? best[k].n : 0, ...(bid[k] ? { bp: bid[k].p, bn: bid[k].n, bt: bid[k].t } : {}) };
   return out;
 }
 
