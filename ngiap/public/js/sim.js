@@ -11,6 +11,7 @@ const WEAPON = {
 const ITEM = { broom: 'ไม้กวาด', bat: 'ไม้เบสบอล', cleaver: 'อีโต้', bottle: 'ขวดเปล่า', aid: 'ผ้าพันแผล', drink: 'น้ำหวาน' };
 const adiff = (a, b) => { let d = (a - b) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return d; }, hyp = Math.hypot, cl = (v, a, b) => v < a ? a : v > b ? b : v;
 
+const KEEP = ['co', 'sd', 't', 'over', 'got', 'home', 'rung', 'st', 'spk', 'alarm', 'alarmT', 'rain', 'rainAt', 'rainEnd', 'fly'];
 const NOBODY = { id: -1, x: -99, y: -99, st: 'none', grabs: [], light: 0, sneak: 0, safe: 0 };
 class Game {
   constructor(seed = 1, co = 0) {
@@ -26,6 +27,17 @@ class Game {
     for (const x of [23.5, 25.2]) { const z = this.addZ(x, 39.4); z.a = Math.PI / 2; z.bang = 40; }
   }
   newP(id) { return { id, st: '', dn: 0, away: 0, goal: 0, tol: 0, x: this.m.start.x, y: this.m.start.y, a: Math.PI / 2, hp: 100, sta: 100, rest: 0, light: 0, sneak: 0, ws: [{ k: 'fist', hp: 0 }], w: 0, bottle: 0, aid: 0, radio: 0, bit: 0, charge: -1, cd: 0, grabs: [], safe: 0, act: null, stepT: 0, mv: 'still', walk: 0, tired: 0, swing: 0, pushT: 0 }; }
+  // เซฟโลก: เก็บเฉพาะสิ่งที่เปลี่ยน ประตูกับตู้จำด้วยตำแหน่ง แก้ฉากทีหลังของเดิมจึงไม่หาย · คนที่ถูกจับหรือทำอะไรค้างอยู่ = ปล่อย
+  pack() {
+    const o = { v: 1 }; for (const k of KEEP) o[k] = this[k]; const { solid, floor, ...m } = this.m; o.radio = m.radio;
+    o.doors = m.doors.map(d => [d.x, d.y, d.open, d.broken, d.lock, d.hp]); o.boxes = m.boxes.map(b => [b.x, b.y, b.done, b.items]);
+    o.z = this.z.map(({ by, ...z }) => z.st === 'grab' ? { ...z, st: 'chase', grab: 0 } : z); o.ps = this.ps.map(p => ({ ...p, grabs: [], act: null, charge: -1 })); return o;
+  }
+  static unpack(o) {
+    if (!o || o.v !== 1 || !Array.isArray(o.z) || !Array.isArray(o.ps)) throw new Error('เซฟอ่านไม่ได้'); o = JSON.parse(JSON.stringify(o)); const g = new Game(1, o.co); for (const k of KEEP) if (o[k] != null) g[k] = typeof g[k] === 'object' && !Array.isArray(g[k]) ? { ...g[k], ...o[k] } : o[k];
+    if (o.radio) g.m.radio = o.radio; for (const [x, y, open, broken, lock, hp] of o.doors) { const d = g.doorAt(x, y); if (d) Object.assign(d, { open, broken, lock, hp }); } for (const [x, y, done, items] of o.boxes) { const b = g.m.boxes.find(b => b.x === x && b.y === y); if (b) Object.assign(b, { done, items }); }
+    g.z = o.z; g.ps = o.ps.map(p => ({ ...g.newP(p.id), ...p, away: 1 })); g.p = g.ps[0] || g.newP(0); g.fields.clear(); g.gen++; return g;
+  }
   emit(e) { e.pid = this.p.id; this.ev.push(e); }
   on(p) { return !p.st && !p.away; }
   rnd() { let t = this.sd = this.sd + 0x6D2B79F5 | 0; t = Math.imul(t ^ t >>> 15, 1 | t); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
@@ -94,7 +106,7 @@ class Game {
     if (c.k === 'ctrl') { this.spk.on = 30; this.spk.tick = 0; this.st.speaker++; this.emit({ k: 'speaker' }); }
     if (c.k === 'box') { const b = c.o, i = b.items.shift(); if (i) this.give(i); if (b.items.length) p.act = { k: 'box', t: 0, d: .9, o: b }; else { b.done = 1; this.st.boxes++; } } }
   // หมดคนที่ยังเล่นอยู่ = จบ · ชนะเมื่อวิทยุถึงบ้าน
-  ended() { if (this.over || this.ps.some(p => this.on(p)) || this.home && this.ps.some(p => p.st === 'down')) return; this.over = this.home ? 'win' : 'dead'; this.emit({ k: this.over }); }
+  ended() { if (this.over || this.ps.every(p => p.away) || this.ps.some(p => this.on(p)) || this.home && this.ps.some(p => p.st === 'down')) return; this.over = this.home ? 'win' : 'dead'; this.emit({ k: this.over }); }
   fallen(p) { p.hp = 0; p.act = null; p.charge = -1; if (p.radio) { p.radio = 0; this.got = 0; this.m.radio = { x: p.x, y: p.y }; } if (this.co) { p.st = 'down'; p.dn = 45; this.emit({ k: 'downed' }); } else p.st = 'dead'; this.ended(); }
   swing(q) {
     const p = this.p, w = WEAPON[this.weapon.k], cost = 4 + 5 * q; if (p.cd > 0 || p.grabs.length) return; if (p.sta < cost) { p.tired = 1.2; return this.emit({ k: 'tired' }); }

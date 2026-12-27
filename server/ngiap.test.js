@@ -14,6 +14,6 @@ a.equal(NG.clean(null), null); a.equal(NG.clean({ id: 'x' }), null); a.equal(NG.
   const s = http.createServer((q, r) => { if (!ng.handle(q, r, q.url)) { r.writeHead(404); r.end(); } }); await new Promise(f => s.listen(0, f)); const u = `http://localhost:${s.address().port}/ngiap`, post = (b, h) => fetch(u + '/stat', { method: 'POST', body: typeof b === 'string' ? b : JSON.stringify(b), headers: h }).then(r => r.status);
   a.equal((await fetch(u, { redirect: 'manual' })).status, 301); a.equal((await fetch(u + '/stat')).status, 403); a.equal(await post({ id: id(1) }, { origin: 'http://evil.test' }), 403); a.equal(await post('{'), 400); a.equal(await post({ id: id(1), go: 1, n: 1 }), 204); a.equal(ng.sum().played, 1);
   await ng.flush(); a.equal(mk().sum().played, 1, 'kept over a restart'); let last; for (let i = 0; i < 45; i++) last = await post({ id: id(1), n: 1 }); a.equal(last, 429); s.close();
-  for (const f of ['world.test.js', 'sim.test.js']) require('child_process').execFileSync(process.execPath, [path.join(__dirname, '../ngiap/test', f)]);   // the game's own rules, before anything goes live
+  for (const f of ['world.test.js', 'store.test.js', 'sim.test.js']) require('child_process').execFileSync(process.execPath, [path.join(__dirname, '../ngiap/test', f)]);   // the game's own rules, before anything goes live
   console.log('ok');
 })().catch(e => { console.error(e); process.exit(1); });

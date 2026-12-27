@@ -8,11 +8,11 @@ const AZ = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_', I
 const pack = (id, x, y, a, f, aw) => two(id) + two(Math.round(x * 32)) + two(Math.round(y * 32)) + AZ[Math.round((a % TURN + TURN) / TURN * 64) & 63] + two(f | Math.min(15, Math.round(aw * 15)) << 8);
 const unpack = s => { const L = []; for (let i = 0; i + 9 <= s.length; i += 9) { const n = k => IX[s[i + k]] << 6 | IX[s[i + k + 1]], f = n(7); L.push([n(0), n(2) / 32, n(4) / 32, IX[s[i + 6]] / 64 * TURN, f & 255, (f >> 8) / 15]); } return L; };
 class Net extends SIM.Game {
-  constructor(url, done, WS = root.WebSocket) {
+  constructor(url, done, WS = root.WebSocket, token = '') {
     super(1, 1); this.z = []; this.zm = new Map(); this.q = []; this.un = []; this.seq = 0; this.acc = 0; this.clock = null; this.err = [0, 0]; this.c = this.p; this.p = { ...this.c, grabs: [] }; this.old = [this.c.x, this.c.y]; this.key = {}; this.state = 'join'; this.bytes = 0; this.lagMax = 0;
-    this.url = url; this.done = done; this.WS = WS; this.open();
+    this.url = url; this.done = done; this.WS = WS; this.token = token; this.open();
   }
-  open() { const w = this.ws = new this.WS(this.url + (this.token ? '&t=' + this.token : '')); w.onmessage = e => { this.bytes += e.data.length; this.got1(JSON.parse(e.data)); }; w.onclose = e => { if (this.shutdown) return; if (e.code === 4001 || e.code === 4002 || !this.token) { this.state = 'gone'; this.done && this.done(e.code); return; } this.state = 'lost'; if ((this.tries = (this.tries || 0) + 1) > 12) { this.state = 'gone'; this.done && this.done(4000); return; } setTimeout(() => this.open(), Math.min(3000, 400 * this.tries)); }; }
+  open() { const w = this.ws = new this.WS(this.url + (this.token ? '&t=' + this.token : '')); w.onmessage = e => { this.bytes += e.data.length; this.got1(JSON.parse(e.data)); }; w.onclose = e => { if (this.shutdown) return; if (e.code === 4001 || e.code === 4002 || e.code === 4003 || e.code === 4004 || !this.token) { this.state = 'gone'; this.done && this.done(e.code); return; } this.state = 'lost'; if ((this.tries = (this.tries || 0) + 1) > 12) { this.state = 'gone'; this.done && this.done(4000); return; } setTimeout(() => this.open(), Math.min(3000, 400 * this.tries)); }; }
   close() { this.shutdown = 1; this.ws.close(); }
   send(o) { if (this.ws.readyState === 1) this.ws.send(JSON.stringify(o)); }
 
