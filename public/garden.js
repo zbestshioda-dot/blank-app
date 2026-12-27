@@ -163,6 +163,11 @@ function soilSprite(set, x, y) {
   return 'y_soil' + i;
 }
 function addWall(f, sp, x, y) {               // solid pieces block a strip along their base (sw: a narrower trunk for trees, lamps...)
+  if (f?.span) {
+    const depth = dividerDepth(f, sp), half = depth ? .2 : f.span / 2;
+    roomWalls.push([x - half, x + half, y - (depth || .45), y]);
+    return;
+  }
   if (!f?.solid) return; const a = atlas?.sprites?.[sp], hw = f.sw ? f.sw / 2 : (a ? a[2] / atlas.tile / 2 : 1.4) - .1;
   roomWalls.push([x - hw, x + hw, y - (f.vwall ? f.vwall + .1 : .45), y]);   // a vertical partition blocks along its whole length
 }
