@@ -222,8 +222,8 @@ function godAct(a, m) {
   else if (m.op === 'plain') { a.god.plain = !a.god.plain; toast(a, a.god.plain ? 'ป้ายชื่อบนหัวเป็นแบบธรรมดาแล้ว (ไม่มีสีแอดมิน)' : 'ป้ายชื่อแอดมินบนหัวกลับมาแล้ว', '👑'); }
   else if (m.op === 'invis') { a.god.invis = !a.god.invis; toast(a, a.god.invis ? 'God mode: ล่องหน คนอื่นมองไม่เห็นคุณ' : 'ปิดล่องหน คนอื่นเห็นคุณแล้ว', '👻'); }
   else if (m.op === 'bugs') return send(a, { t: 'bugs', list: town.bugs.slice(-60).reverse(), errs: ALERT.list(errGroups) });
-  else if (m.op === 'stats') return send(a, { t: 'astats', s: { ...adminStats(), goals: town.godGoals, br: town.BANGR.sum() } });
-  else if (m.op === 'goal') { if (!GHOME.goal(town.godGoals, m.k, m.v)) return; gdirty(); toast(a, +m.v ? 'บันทึกเป้าหมายแล้ว' : 'กลับไปใช้เป้าแนะนำแล้ว', '🎯'); return send(a, { t: 'astats', s: { ...adminStats(), goals: town.godGoals, br: town.BANGR.sum() } }); }
+  else if (m.op === 'stats') return send(a, { t: 'astats', s: { ...adminStats(), goals: town.godGoals, br: town.BANGR.sum(), ng: town.NGIAP.sum() } });
+  else if (m.op === 'goal') { if (!GHOME.goal(town.godGoals, m.k, m.v)) return; gdirty(); toast(a, +m.v ? 'บันทึกเป้าหมายแล้ว' : 'กลับไปใช้เป้าแนะนำแล้ว', '🎯'); return send(a, { t: 'astats', s: { ...adminStats(), goals: town.godGoals, br: town.BANGR.sum(), ng: town.NGIAP.sum() } }); }
   else if (m.op === 'bugreply') {   // tell the player who reported a bug that it is fixed (a letter in their mailbox)
     const b = town.bugs.find(x => x.t === +m.bt && (x.login || '') === (m.login || '')); if (!b) return toast(a, 'ไม่พบรายงานนี้แล้ว', '🐞', false);
     const o = bugFixed(b, m.text); if (!o) return toast(a, `ไม่พบผู้เล่น ${b.by}`, '🐞', false);

@@ -16,17 +16,21 @@ function joinRoom() {
   n.onAgain = () => { v.marks = []; v.rings = []; v.cam = null; ready(); };
 }
 const again = () => { if (net) { if (net.over) net.send({ again: 1 }); else ready(); } else begin(); };
-function begin() { SND.start(); SND.mute(!!book.mute); fresh(); ready(); }
+function begin() { book.go = (book.go || 0) + 1; keep(); tell(); SND.start(); SND.mute(!!book.mute); fresh(); ready(); }
 function ready() { mode = 'play'; show(''); told = {}; sneakOn = 0; aimThrow = 0; st.L = st.R = null; inp.hold = false; inp.aim = null; mouse.down = 0; last = 0; tip('go', 'ค้นบ้านก่อน แล้วออกประตูหลัง', 5); }
 function pause(on) { if (mode !== 'play' && mode !== 'pause') return; mode = on ? 'pause' : 'play'; show(on ? 'pause' : ''); $('pauseN').hidden = !net; if (!net) SND.pause(on); last = 0; for (const k in K) K[k] = 0; st.L = st.R = null; mouse.down = 0; stick(); }
 const mmss = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
 function finish() {
-  const s = g.st, win = g.over === 'win', bit = net ? g.p.bit : s.bites > 0; mode = 'end'; book.runs.push({ c: net ? 1 : 0, o: g.over, t: Math.round(g.t), b: s.bottles, s: s.speaker, n: s.bites, k: s.kills, r: g.rung ? 1 : 0 }); if (book.runs.length > 200) book.runs.shift(); keep();
+  const s = g.st, win = g.over === 'win', bit = net ? g.p.bit : s.bites > 0; mode = 'end'; book.runs.push({ c: net ? 1 : 0, o: g.over, t: Math.round(g.t), b: s.bottles, s: s.speaker, n: s.bites, k: s.kills, r: g.rung ? 1 : 0 }); if (book.runs.length > 200) book.runs.shift(); keep(); tell();
   $('endT').textContent = win ? bit ? 'กลับถึงบ้าน แต่ไม่ปลอดภัย' : 'รอดแล้ว' : 'คืนนี้ไม่รอด'; $('end').className = 'sheet ' + (win ? bit ? 'bit' : 'win' : 'dead');
   $('endS').textContent = win ? bit ? 'ได้วิทยุกลับมา แต่แผลที่ถูกกัดจะไม่หายเอง เหลือเวลาอีก 3 วัน' : 'วิทยุดังซ่าอยู่ข้างเตียง มีคนอื่นอยู่ในคลื่นนี้ไหมนะ' : g.rung ? 'วิทยุยังดังอยู่ข้างตัว ไม่มีใครตอบกลับ' : 'วิทยุยังอยู่ในร้านชำ';
   $('endR').innerHTML = [['เวลา', mmss(g.t)], ['ถูกเห็น', s.seen + ' ครั้ง'], ['ถูกกัด', s.bites + ' ครั้ง'], ['ล้มได้', s.kills + ' ตัว']].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
   $('why').hidden = win || !!net; $('again').textContent = net ? 'เล่นกับเพื่อนอีกรอบ' : 'ลองอีกรอบ'; for (const b of $('why').querySelectorAll('button')) b.classList.remove('on'); $('copied').textContent = ''; count(); setTimeout(() => { show('end'); $('again').focus({ preventScroll: true }); }, win ? 500 : 1300);
 }
+// บนเว็บจริง (/ngiap/) ส่งผลลองเล่นเป็นตัวเลขล้วน ไม่มีชื่อ · เปิดจากที่อื่นไม่ส่งอะไรเลย
+const LIVE = /^https?:$/.test(location.protocol) && location.pathname.startsWith('/ngiap/');
+function tell() { if (!LIVE) return; if (!/^[a-f0-9]{16}$/.test(book.id)) { book.id = [...crypto.getRandomValues(new Uint8Array(8))].map(x => x.toString(16).padStart(2, '0')).join(''); keep(); } const R = book.runs.filter(r => !r.c), f = k => R.filter(k).length;
+  fetch('stat', { method: 'POST', keepalive: true, body: JSON.stringify({ id: book.id, go: book.go || 0, n: R.length, sec: R.reduce((a, r) => a + r.t, 0), win: f(r => r.o === 'win'), clean: f(r => r.o === 'win' && !r.n), radio: f(r => r.r), lure: f(r => r.b || r.s), mob: f(r => r.w === 'mob'), see: f(r => r.w === 'see'), ctl: f(r => r.w === 'ctl'), lost: f(r => r.w === 'lost'), touch: touch ? 1 : 0 }) }).catch(() => { }); }
 const count = () => { const n = book.runs.length, w = book.runs.filter(r => r.o === 'win').length; $('count').textContent = n ? `เล่นแล้ว ${n} รอบ รอด ${w} รอบ` : ''; $('best').textContent = $('count').textContent; };
 const report = () => { const R = book.runs.filter(r => !r.c), f = k => R.filter(k).length; return `เมืองเงียบ ห้องเดียว | เล่น ${R.length} รอบ รอด ${f(r => r.o === 'win')} (ไม่ถูกกัด ${f(r => r.o === 'win' && !r.n)}) | ถึงวิทยุ ${f(r => r.r)} | รอบที่ใช้ขวด ${f(r => r.b)} ใช้เสียงตามสาย ${f(r => r.s)} | ตายเพราะ: โดนรุม ${f(r => r.w === 'mob')} มองไม่ทัน ${f(r => r.w === 'see')} คุมไม่ถนัด ${f(r => r.w === 'ctl')} ไม่รู้ต้องทำอะไร ${f(r => r.w === 'lost')} | ${touch ? 'มือถือ' : 'คอม'} | รอบละ ${mmss(R.reduce((a, r) => a + r.t, 0) / (R.length || 1))}`; };
 
@@ -114,9 +118,10 @@ $('go').onclick = () => room ? joinRoom() : begin(); $('again').onclick = again;
 const link = () => location.origin + location.pathname + '#r-' + room;
 $('co').onclick = async () => { $('co').disabled = true; try { const r = await fetch('api/new', { method: 'POST' }), j = await r.json(); if (!j.id) throw 0; room = j.id; history.replaceState(null, '', '#r-' + room); $('lobL').textContent = link(); $('lobN').textContent = ''; mode = 'lobby'; show('lobby'); } catch { $('note').textContent = 'ตอนนี้เปิดเมืองใหม่ไม่ได้ ลองอีกครั้ง'; } $('co').disabled = false; };
 $('lobC').onclick = async () => { try { await navigator.clipboard.writeText(link()); $('lobN').textContent = 'คัดลอกแล้ว ส่งให้เพื่อนได้เลย'; } catch { $('lobN').textContent = 'กดค้างที่ลิงก์เพื่อคัดลอก'; } }; $('lobGo').onclick = joinRoom;
-if (room) $('go').textContent = 'เข้าไปหาเพื่อน'; else if (/^https?:$/.test(location.protocol) && !/claude/.test(location.hostname)) fetch('api/ok').then(r => r.ok && r.json()).then(j => { if (j && j.ok) $('co').hidden = false; }).catch(() => { }); $('resume').onclick = () => pause(false); $('restart').onclick = () => { SND.pause(false); room = ''; begin(); };
+if (LIVE) { room = ''; $('anon').hidden = false; tell(); }
+if (room) $('go').textContent = 'เข้าไปหาเพื่อน'; else if (!LIVE && /^https?:$/.test(location.protocol) && !/claude/.test(location.hostname)) fetch('api/ok').then(r => r.ok && r.json()).then(j => { if (j && j.ok) $('co').hidden = false; }).catch(() => { }); $('resume').onclick = () => pause(false); $('restart').onclick = () => { SND.pause(false); room = ''; begin(); };
 const sw = () => { for (const [id, k, inv] of [['sMute', 'mute', 1], ['sBlood', 'blood', 0], ['sCalm', 'calm', 0]]) $(id).setAttribute('aria-pressed', String(inv ? !book[k] : !!book[k])); v.blood = !!book.blood; }; for (const [id, k] of [['sMute', 'mute'], ['sBlood', 'blood'], ['sCalm', 'calm']]) $(id).onclick = () => { book[k] = book[k] ? 0 : 1; SND.mute(!!book.mute); sw(); keep(); }; sw();
-for (const b of $('why').querySelectorAll('button')) b.onclick = () => { for (const x of $('why').querySelectorAll('button')) x.classList.toggle('on', x === b); book.runs[book.runs.length - 1].w = b.dataset.w; keep(); };
+for (const b of $('why').querySelectorAll('button')) b.onclick = () => { for (const x of $('why').querySelectorAll('button')) x.classList.toggle('on', x === b); book.runs[book.runs.length - 1].w = b.dataset.w; keep(); tell(); };
 $('copy').onclick = async () => { const s = report(); try { await navigator.clipboard.writeText(s); $('copied').textContent = 'คัดลอกแล้ว วางส่งให้คนทำเกมได้เลย'; } catch { $('copied').textContent = s; } };
 $('anyway').onclick = () => document.body.classList.add('anyway');
 addEventListener('resize', () => { v.resize(); }); count();
