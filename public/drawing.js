@@ -1,6 +1,60 @@
 'use strict';
 // 🎨 drawing the world (part of game.js, split out 12 Dec: the server puts it back in place, see server/static.js)
 // ------------------------------------------------------------------ drawing
+// Scenery only. Coordinates are ground anchors and never enter the collision grid.
+const outdoorBoatScale = 2.45;
+const outdoorArt = Object.assign(new Image(), { src: 'assets/props/outdoor.webp?v=1' });
+const outdoorGroups = {
+  town: [
+    ['sacks',70.6,64.6,1.45], ['hay',71.6,64.7,1.2], ['grass',68.95,68,.75], ['grass',73.2,71.55,.72],
+    ['grass',82.6,71.5,.9], ['hay',84,64,1.1], ['grass',90.8,70.6,1],
+    ['net',98.65,90.85,1.45], ['ring',101.2,90.5,1.1], ['shells',101,92,.65],
+    ['chair',98.85,52.1,1.65], ['shells',100,53,.7], ['ring',101.45,48.4,1.1],
+    ['bench',64.65,118.65,2.15], ['bucket',68.7,120,.85], ['bucket',60,119,.7],
+    ['pot',54,48.7,.94], ['arrow',46,44.9,1.3], ['pot',56.5,48.7,.94]
+  ],
+  housing: [134.5,143.5,152.5,161.5,170.5].flatMap(x => [['daisy',x+.68,26.95,.68],['grass',x-.54,26.94,.5]]),
+  temple: [['lotus',201.6,65,1.5], ['lotus',210.4,65,1.5], ['incense',204.4,65.4,1.1], ['incense',207.6,65.4,1.1]],
+  toxic: [['tx_tree',129.5,68.6,3], ['vine',129,70.2,1.3], ['glow',131.1,70.85,1.1],
+    ['vine',138,71,1.55], ['glow',139.2,75,1.25], ['tx_tree',142,74.9,3], ['vine',133,76,1.4]]
+};
+const outdoorCells = 'sacks hay grass pot ring net shells chair glow vine incense lotus bench bucket arrow daisy'.split(' ');
+function outdoorDraw([id,x,y,size], X,Y) {
+  if (id === 'tx_tree') return spr(id,x,y,X,Y,size / 2.6);
+  if (!outdoorArt.naturalWidth) return;
+  const i = outdoorCells.indexOf(id), px = x*TS+X, py = y*TS+Y, w = size*TS;
+  ctx.save();
+  ctx.fillStyle = 'rgba(59,35,22,.22)';
+  ctx.beginPath(); ctx.ellipse(px,py-w*.09,w*.36,w*.085,0,0,7); ctx.fill();
+  if (id === 'glow' && !ECO && !FX_LOW) {
+    const aura = ctx.createRadialGradient(px,py-w*.42,0,px,py-w*.42,w);
+    aura.addColorStop(0,'rgba(84,255,243,.48)'); aura.addColorStop(1,'rgba(87,220,204,0)');
+    ctx.fillStyle = aura; ctx.fillRect(px-w,py-w*1.42,2*w,2*w);
+  }
+  ctx.drawImage(outdoorArt,192*(i%4),192*Math.floor(i/4),192,192,px-w/2,py-w,w,w);
+  ctx.restore();
+}
+function outdoorGround(area, X,Y,vis) {
+  if (area === 'town' && vis(68,119,16)) {
+    ctx.save();
+    for (let i=0;i<210;i++) {
+      const x=56.2+hash(i,17)*20.5, y=117.1+hash(i,18)*3.8;
+      ctx.fillStyle=i%3 ? '#8d613435' : '#fff0bb88';
+      ctx.fillRect(x*TS+X,y*TS+Y,TS*.07,TS*.035);
+    }
+    ctx.restore();
+  }
+  if (area === 'toxic' && !ECO && !FX_LOW) {
+    ctx.save();
+    for (const [x,y] of [[129,69],[139.2,75],[152,67]]) if (vis(x,y,7)) {
+      ctx.save(); ctx.translate(x*TS+X,y*TS+Y); ctx.scale(1,.38);
+      const r=6*TS, mist=ctx.createRadialGradient(0,0,0,0,0,r);
+      mist.addColorStop(0,'rgba(197,218,153,.29)'); mist.addColorStop(1,'rgba(193,196,159,0)');
+      ctx.fillStyle=mist; ctx.fillRect(-r,-r,2*r,2*r); ctx.restore();
+    }
+    ctx.restore();
+  }
+}
 const hash = (x, y) => { let h = x * 374761393 + y * 668265263; h = (h ^ (h >> 13)) * 1274126177; return ((h ^ (h >> 16)) >>> 0) / 4294967296; };
 // 📏 renderer profiler (tools/play.js --bench): off unless a bench turns it on. pfm('x') charges the time since the last
 // mark to 'x'; with PF.flush the canvas is read back first, so the drawing really happens inside the step it belongs to.
@@ -105,6 +159,11 @@ function draw(t) {
   }
   const ents = doorCols;
   const vis = (x, y, r = 8) => inside(x, y) && x * TS + X > -r * TS && x * TS + X < VW + r * TS && y * TS + Y > -2 * TS && y * TS + Y < VH + r * TS;
+  outdoorGround(A?.id, X,Y,vis);
+  for (const piece of outdoorGroups[A?.id] || []) {
+    const [,x,y] = piece;
+    if (vis(x,y,4) && !hqHides(x,y)) ents.push([y, "outdoor", piece]);
+  }
   for (const b of G.map.buildings) if (vis(b.x + b.w / 2, b.y + b.h)) ents.push([b.y + b.h, 0, b]);
   for (const p of G.props) if (vis(p.x, p.y, tallOf(p.s)) && !(p.until && Date.now() + clockOff >= p.until) && !projHides(p) && !(p.s === 'l_petals' && SEA.k !== 'h' && SEA.k !== 'r')) !hqHides(p.x, p.y - .3) && ents.push([GROUND_PROP.test(p.s) ? -1e9 : p.sy ?? p.y, 1, p]);
   if (PROJ?.done?.length && PART.m && (A?.id === 'town')) for (const d of PROJ.done) { const L = G.projPlace?.[d.id]; if (!L || !vis(L.cx, L.by - 3, 10) || !projArt(d.id)) continue;   // 🏗️ what the town built
@@ -188,11 +247,26 @@ function draw(t) {
   try {
   for (const [, k, e] of ents) {
     if (ctx.globalAlpha !== 1) ctx.globalAlpha = 1;
-    if (k === 0) { const sp = homeSprite(e); if (sp) fadeIf(e, sp, e.x + e.w / 2, e.y + e.h + .02); } else if (k === 1 && e.s) fadeIf(e, e.s, e.x, e.y - (e.z || 0), e.sc || 1); else if (k === 2) fadeIf(e, e[2], e[0] + .5, e[1] + 1.05);
-    if (k === 'statue') drawPlazaStatue(e, X, Y, t);
+    if (k === 0) { const sp = homeSprite(e); if (sp) fadeIf(e, sp, e.x + e.w / 2, e.y + e.h + .02); } else if (k === 1 && e.s) fadeIf(e, e.s, e.x, e.y - (e.z || 0), e.s === 'd_beachboat' ? outdoorBoatScale : e.sc || 1); else if (k === 2) fadeIf(e, e[2], e[0] + .5, e[1] + 1.05);
+    if (k === 'outdoor') {
+      if (e[0] === 'tx_tree') fadeIf(e,e[0],e[1],e[2],e[3] / 2.6);
+      outdoorDraw(e,X,Y);
+    } else if (k === 1 && e.s === 'd_beachboat') spr(e.s,e.x,e.y,X,Y,outdoorBoatScale);
+    else if (k === 'statue') drawPlazaStatue(e, X, Y, t);
     else if (k === 0) drawBuildingSprite(e, X, Y);
     else if (k === 1 && e.s === 'trafficlight') drawTL(e, X, Y);
     else if (k === 1 && e.s === 'manhole') { const py = e.y * TS + Y; ctx.save(); ctx.translate(0, py); ctx.scale(1, .55); ctx.translate(0, -py); spr(e.s, e.x, e.y, X, Y, e.sc || 1); ctx.restore(); }   // seen from an angle: an oval, not a flat circle
+    else if (k === 1 && e.s === 'rf_post') {
+      const x = Math.round(e.x*TS+X), y = Math.round(e.y*TS+Y);
+      ctx.save();
+      ctx.fillStyle = '#53311e'; ctx.fillRect(x-TS*.068,y-TS-2,TS*.136,TS+4);
+      ctx.fillStyle = '#b76a37'; ctx.fillRect(x-TS*.04,y-TS-2,TS*.07,TS+4);
+      ctx.restore(); spr(e.s,e.x,e.y,X,Y);
+    }
+    else if (k === 1 && A?.id === 'housing' && e.s === 'tree_pink') {
+      const species = ['tree_pink','tree_white','tree_pink2','tree_oak'];
+      spr(species[Math.floor(e.x/9)%4],e.x,e.y,X,Y,e.sc || 1);
+    }
     else if (k === 1 && BOATS[e.s]) drawBoat(e, X, Y, t);
     else if (k === 1) { if ((!e.open || isOpen(e.open)) && !(e.rg === 3 && ranchOpen()) && !(e.rg === 4 && !ranchOpen())) spr(e.s[0] === 'r' ? riteSpr(e.s, t) : e.s, e.x + (e.rg < 3 && ranchOpen() ? (e.rg === 1 ? -1.55 : 1.55) : 0), e.y - (e.z || 0) + (BOB.has(e.s) ? Math.sin(t / 900 + e.x * 3) * .045 : 0), X, Y, e.sc || 1);if (e.txt) { const ls = e.txt.split('|'), f = ls.length > 2 ? .21 : .26; ctx.save(); ctx.font = `bold ${Math.round(TS * f)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#4a2a12';   // words written on a sign board
       ls.forEach((l, i) => ctx.fillText(l, e.x * TS + X + (e.tx || 0) * TS, (e.y - (e.ty || 1.2) + (i - (ls.length - 1) / 2) * f * 1.24) * TS + Y)); ctx.restore(); } if (e.s === 'd_clock') clockHands(e, X, Y); }   // rg: the ranch gate (1/2 old leaves slide aside; 3 closed, 4 open pictures)   // rg: the ranch gate's two leaves slide aside when it is open   // z: hung on a wall; open: only while that shop is open
