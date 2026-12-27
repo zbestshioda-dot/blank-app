@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>เปรตแบกบ้าน: จอจำลอง</title>
+<style>
+/*FONTS*/
+:root{--ink:#2b1a16;--sky:#1b2747;--plaster:#f1e2c0;--red:#b23a2a;--gold:#dba63c;--green:#3f7f6b;--skin:#a9c0a0}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:#121a30;color:var(--ink);font:500 15px/1.4 K2D,sans-serif;display:grid;place-items:center;overflow:hidden}
+#app{width:min(100vw,480px,62dvh);min-width:min(100vw,320px);height:100dvh;max-height:900px;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto auto;background:var(--sky);overflow:hidden;position:relative}
+#top{display:flex;align-items:center;gap:10px;padding:max(8px,env(safe-area-inset-top)) 12px 8px;color:var(--plaster)}
+#dots{display:flex;gap:5px;flex:1;align-items:center}
+#dots i{width:11px;height:11px;border-radius:50%;border:2px solid var(--plaster);opacity:.45}
+#dots i.on{background:var(--gold);border-color:var(--gold);opacity:1}
+#dots i.now{opacity:1;box-shadow:0 0 0 3px #dba63c55}
+#bag{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+#stage{position:relative;min-height:0;overflow:hidden}
+#stage svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
+#say{min-height:58px;padding:8px 14px;background:var(--plaster);border-top:3px solid var(--gold);display:grid;place-items:center;text-align:center;text-wrap:balance;font-size:16px}
+#cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px;background:var(--plaster)}
+.c{font:inherit;color:inherit;text-align:center;border:3px solid var(--k);background:#fff8e6;border-radius:14px;padding:6px 5px 0;min-height:196px;display:flex;flex-direction:column;align-items:center;gap:4px;position:relative;overflow:hidden;cursor:pointer;touch-action:manipulation;transition:transform .12s,opacity .2s}
+.c:active{transform:scale(.96)}.c:focus-visible,#home:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.c svg{width:62px;height:54px;flex:none;margin-top:16px}
+.c b{font-weight:700;line-height:1.25;min-height:2.5em;display:grid;place-items:center;font-size:15px}
+.c .g{font-weight:700;font-size:19px;line-height:1.1;font-variant-numeric:tabular-nums}
+.c .r{margin:auto -5px 0;align-self:stretch;background:var(--k);color:#fff;font-size:13px;line-height:1.3;padding:5px 2px;min-height:45px;display:grid;place-items:center}
+.c.hot{background:#ffe9ae}.c.hot::before{content:"หอม ×2";position:absolute;top:0;left:0;right:0;background:var(--gold);font-weight:700;font-size:13px;line-height:19px}
+.c[disabled]{opacity:.45;cursor:default}.c.me{opacity:1!important;transform:translateY(-5px)}
+#foot{padding:0 10px max(10px,env(safe-area-inset-bottom));background:var(--plaster)}
+#home{width:100%;min-height:50px;border:0;border-radius:12px;background:var(--sky);color:var(--plaster);font:700 17px K2D;cursor:pointer}
+#home[disabled]{opacity:.5}
+.boom{font:700 62px Srisakdi;fill:var(--gold);stroke:var(--ink);stroke-width:7px;paint-order:stroke;opacity:0}
+@media (max-height:700px){.c{min-height:158px}.c svg{height:34px}.c .r{font-size:12px}#say{min-height:50px;font-size:15px}}
+#sheet{display:none}
+body.faces{overflow:auto;display:block;background:var(--plaster)}body.faces #app{display:none}
+body.faces #sheet{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:20px;max-width:1100px;margin:auto;text-align:center;font-weight:700;font-size:19px}
+#sheet svg{width:100%;background:var(--sky);border-radius:14px;display:block;margin-bottom:6px}
+</style></head><body>
+<main id="app">
+ <div id="top"><div id="dots" role="img" aria-label="จุดที่แวะ"></div><div id="bag"></div></div>
+ <div id="stage"></div>
+ <div id="say" aria-live="polite"></div>
+ <div id="cards"></div>
+ <div id="foot"><button id="home"></button></div>
+</main>
+<div id="sheet"></div>
+<script>
+'use strict';
+const INK = '#2b1a16', S = `stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`, $ = q => document.querySelector(q);
+// ---------- ลุงยืด: one face per mood. The mouth never grows (a needle's eye): eyes, brows, nose and hand do the acting
+const MOOD = {
+  calm:  { n: 'สบายใจ', eye: 1, brow: 0, nose: 0, look: [0, 0] },
+  pink:  { n: 'จมูกชมพู', eye: 1, brow: -3, nose: 1, look: [0, 5] },
+  sniff: { n: 'ฟุดฟิด', eye: .8, brow: -7, nose: 2, look: [0, 6] },
+  tear:  { n: 'น้ำตาคลอ', eye: .7, brow: -11, nose: 3, look: [0, -4], tear: 1 },
+  twist: { n: 'หน้าเบี้ยว', eye: .45, brow: 9, nose: 4, look: [4, -4], tear: 1, hand: 1 },
+  hold:  { n: 'กลั้นจนพอง', eye: 1.25, brow: -15, nose: 5, look: [0, 0], puff: 1, hand: 1, dot: 1 },
+  boom:  { n: 'ฮัดเช้ย!', eye: 0, brow: 13, nose: 6, look: [0, 0], shut: 1 },
+  sorry: { n: 'ขอโทษครับ', eye: .85, brow: -13, nose: 1, look: [-7, 5], blush: 1 },
+};
+const moodOf = n => n <= 3 ? 'calm' : n <= 5 ? 'pink' : n === 6 ? 'sniff' : n <= 8 ? 'tear' : n <= 10 ? 'twist' : 'hold';
+function face(k) {
+  const m = MOOD[k], nr = 15 + m.nose * 2.3, nc = ['#a9c0a0', '#d9a59a', '#dd8a7c', '#d96a58', '#cf4b39', '#c5301f', '#e0402c'][m.nose], rx = m.puff ? 92 : 80;
+  const eye = (x, s) => m.shut ? `<path d="M${x - 15 * s} 236 L${x + 9 * s} 246 L${x - 15 * s} 256" fill="none" ${S} stroke-width="5"/>`
+    : `<g><ellipse cx="${x}" cy="246" rx="21" ry="${22 * Math.min(1.15, m.eye)}" fill="#fffaf0" ${S}/><circle cx="${x + m.look[0]}" cy="${246 + m.look[1] * m.eye}" r="${m.dot ? 5 : 10 * Math.min(1, m.eye + .15)}" fill="${INK}"/>${m.dot ? '' : `<circle cx="${x + m.look[0] + 3}" cy="${242 + m.look[1] * m.eye}" r="3" fill="#fff"/>`}
+       ${m.tear ? `<path d="M${x - 13} ${246 + 16 * m.eye} q13 9 26 0 l0 5 q-13 9 -26 0z" fill="#8fd0e6" stroke="${INK}" stroke-width="2"/>` : ''}</g>`;
+  const brow = (x, s) => `<path d="M${x - 19 * s} ${217 - m.brow * .5} Q${x} ${210} ${x + 17 * s} ${217 + m.brow * .8}" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>`;
+  return `<g class="ears" fill="#a9c0a0" ${S}><path d="M${198 - rx} 232 q-28 -16 -27 16 q2 40 8 62 q9 12 14 -5 q3 -22 15 -34z"/><path d="M${192 + rx} 232 q28 -16 27 16 q-2 40 -8 62 q-9 12 -14 -5 q-3 -22 -15 -34z"/>
+    <circle cx="${182 - rx}" cy="300" r="5" fill="#dba63c"/><circle cx="${208 + rx}" cy="300" r="5" fill="#dba63c"/></g>
+  <path d="M${195 - rx} 250 Q${195 - rx} 192 195 192 Q${195 + rx} 192 ${195 + rx} 250 Q${195 + rx - 4} 326 195 330 Q${199 - rx} 326 ${195 - rx} 250z" fill="#a9c0a0" ${S}/>
+  <path d="M${200 - rx} 262 Q${206 - rx} 320 195 326 Q152 306 ${200 - rx} 262z" fill="#8ba88a" opacity=".55"/>
+  ${m.blush || m.puff ? `<ellipse cx="${224 - rx}" cy="282" rx="15" ry="9" fill="#d9756a" opacity=".6"/><ellipse cx="${166 + rx}" cy="282" rx="15" ry="9" fill="#d9756a" opacity=".6"/>` : ''}
+  ${eye(158, 1)}${eye(232, -1)}${brow(158, 1)}${brow(232, -1)}
+  <g class="nose"><path d="M${195 - nr} 280 Q${195 - nr * .55} ${268 - nr * .5} 195 ${268 - nr * .5} Q${195 + nr * .55} ${268 - nr * .5} ${195 + nr} 280 Q${195 + nr} ${283 + nr * .55} 195 ${281 + nr * .5} Q${195 - nr} ${283 + nr * .55} ${195 - nr} 280z" fill="${nc}" ${S}/><ellipse cx="${195 - nr * .42}" cy="283" rx="${2.5 + m.nose * .7}" ry="${2 + m.nose * .5}" fill="${INK}"/><ellipse cx="${195 + nr * .42}" cy="283" rx="${2.5 + m.nose * .7}" ry="${2 + m.nose * .5}" fill="${INK}"/></g>
+  <circle cx="195" cy="312" r="${m.shut ? 5 : 3.5}" fill="${INK}"/>
+  ${m.hand ? `<g fill="#a9c0a0" ${S}><path d="M282 430 Q300 372 272 338 L250 322 Q238 314 244 306 L160 303 Q148 298 156 291 L246 288 Q270 292 292 318 Q330 352 326 430z"/><path d="M246 306 q14 6 22 18 M160 292 q-6 5 0 10" fill="none"/></g>` : ''}`;
+}
+// ---------- the house: one storey on another on a rolled phakhaoma
+const win = (x, y, c = '#ffd26b') => `<rect x="${x}" y="${y}" width="17" height="20" rx="2" fill="${c}" ${S} stroke-width="2.5"/><path d="M${x + 8.5} ${y}v20" ${S} stroke-width="2"/>`;
+const floor = (y, w, c, inside) => `<g><rect x="${195 - w / 2}" y="${y}" width="${w}" height="42" fill="${c}" ${S}/><path d="M${195 - w / 2 + 3} ${y + 14}h${w - 6}M${195 - w / 2 + 3} ${y + 28}h${w - 6}" stroke="${INK}" opacity=".18" stroke-width="2"/>${inside}<rect x="${195 - w / 2 - 7}" y="${y + 38}" width="${w + 14}" height="7" rx="2" fill="#7b4a2c" ${S} stroke-width="2.5"/></g>`;
+const roof = (x, y, w, h, c) => `<path d="M${x - w / 2 - 12} ${y} Q${x - w / 4} ${y - h * .45} ${x} ${y - h} Q${x + w / 4} ${y - h * .45} ${x + w / 2 + 12} ${y}z" fill="${c}" ${S}/><path d="M${x - w / 2 - 12} ${y} q-9 -3 -8 -13 M${x + w / 2 + 12} ${y} q9 -3 8 -13 M${x} ${y - h} q-3 -9 4 -15" fill="none" stroke="#dba63c" stroke-width="5" stroke-linecap="round"/><path d="M${x - w / 3} ${y - 7}h${w / 1.5}" stroke="#f1e2c0" stroke-width="2.5" opacity=".7"/>`;
+const PAL = [['แตงโม', '#d9503c', 143, 150], ['ฝ้าย', '#e8b43f', 246, 150], ['ต้น', '#4d86b8', 166, 65], ['เรา', '#4b9b78', 222, 65]];
+const pal = ([n, c], i) => `<g fill="none"><path d="M-10 0 q0 -17 10 -17 q10 0 10 17z" fill="${c}" ${S} stroke-width="2.5"/><circle cy="-25" r="13" fill="#eebf94" ${S} stroke-width="2.5"/><path d="${['M-13 -25 q0 -15 13 -15 q13 0 13 15 q-6 -7 -13 -7 q-7 0 -13 7z', 'M-13 -23 q-3 -17 13 -17 q16 0 13 17 l0 9 l-4 -1 l0 -13 q-9 -2 -18 0 l0 13 l-4 1z', 'M-13 -27 l2 -10 l5 3 l3 -7 l5 6 l6 -5 l1 7 l5 1 l-2 6z', 'M-13 -27 q0 -13 13 -13 q13 0 13 13 l6 1 l-32 0z'][i]}" fill="${INK}"/><circle cx="-4.5" cy="-23" r="1.9" fill="${INK}"/><circle cx="4.5" cy="-23" r="1.9" fill="${INK}"/><path d="M-3 -17.5 q3 3 6 0" stroke="${INK}" stroke-width="1.8" stroke-linecap="round"/></g>`;
+const cloud = (x, y, s, o = 1) => `<g transform="translate(${x} ${y}) scale(${s})" opacity="${o}"><path d="M0 0 q-14 -2 -13 -13 q2 -12 15 -9 q4 -15 20 -12 q13 3 12 15 q13 -5 19 5 q4 12 -8 14z" fill="#33456e" stroke="#dba63c" stroke-width="2.5"/><path d="M6 -8 q-6 0 -5 -6 q4 -5 8 0 M24 -9 q-7 -2 -4 -10 q7 -6 12 1 M42 -7 q-5 -1 -3 -6" fill="none" stroke="#dba63c" stroke-width="2"/></g>`;
+const stall = (x, c, h) => `<g transform="translate(${x} ${h})"><rect x="-23" y="0" width="46" height="60" fill="#5a3526" ${S}/><path d="M-32 2 L-24 -20 H24 L32 2z" fill="${c}" ${S}/><path d="M-13 -20 L-16 2 M0 -20V2 M13 -20 L16 2" stroke="#f1e2c0" stroke-width="5"/><circle cx="0" cy="17" r="8" fill="#ffd26b" ${S} stroke-width="2.5"/></g>`;
+const scene = (k = 'calm') => `<svg viewBox="0 0 390 430" preserveAspectRatio="xMidYMax meet" role="img" aria-label="ลุงยืดแบกบ้านเดินผ่านตลาดผี">
+ <defs><pattern id="pk" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#f1e2c0"/><path d="M0 0h7v14h-7z" fill="#b23a2a" opacity=".75"/><path d="M0 0h14v7h-14z" fill="#b23a2a" opacity=".6"/></pattern></defs>
+ <rect x="-200" y="-400" width="800" height="900" fill="#1b2747"/>
+ <circle cx="322" cy="66" r="31" fill="#f1e2c0" stroke="#dba63c" stroke-width="4"/><path d="M313 57 q8 -8 15 1 M322 75 q9 5 13 -3" stroke="#d9c08c" stroke-width="3" fill="none"/>
+ <g fill="#f1e2c0">${[[30, 40], [92, 22], [64, 128], [350, 150], [270, 24], [22, 210], [372, 232], [104, 78]].map(([x, y], i) => `<path d="M${x} ${y - 4}l1.3 2.7l2.7 1.3l-2.7 1.3l-1.3 2.7l-1.3 -2.7l-2.7 -1.3l2.7 -1.3z"/>`).join('')}</g>
+ <g class="far">${cloud(18, 104, 1)}${cloud(298, 190, .95)}${cloud(-6, 268, .85, .8)}${cloud(330, 320, .8, .8)}</g>
+ <path d="M-200 400 Q-60 330 40 372 T230 366 T400 352 T600 400 V460 H-200z" fill="#24405a"/>
+ <g class="near">${stall(28, '#b23a2a', 392)}${stall(94, '#3f7f6b', 402)}${stall(306, '#dba63c', 402)}${stall(368, '#b23a2a', 392)}</g>
+ <g id="body"><path d="M62 470 Q58 388 128 378 Q170 374 172 330 L172 312 H218 L218 330 Q220 374 262 378 Q332 388 328 470z" fill="#a9c0a0" ${S}/><path d="M176 346 q19 9 38 0 M178 360 q17 8 34 0" fill="none" stroke="${INK}" opacity=".35" stroke-width="2.5" stroke-linecap="round"/>
+  <g><path d="M84 390 q26 -16 58 -11" fill="none" stroke="#6b4128" stroke-width="9" stroke-linecap="round"/>${[92, 108, 124, 138].map((x, i) => `<path d="M${x} ${384 - i * 2.4} q-9 -7 -5 -17 q7 5 5 17 q0 -13 8 -16 q2 11 -8 16" fill="#5fae5a" ${S} stroke-width="2"/>`).join('')}</g>
+  <path d="M286 384 L352 326 V398" fill="none" stroke="#f1e2c0" stroke-width="2.5"/><path d="M286 384 L352 326" stroke="#dba63c" stroke-width="4.5" stroke-linecap="round"/>
+  <g id="head">
+   <g transform="translate(0 -13)"><g id="house">
+    <g id="tower">${floor(158, 132, '#c98a4b', win(150, 164) + win(224, 164) + `<path d="M184 196v-28h22v28z" fill="#6b3a24" ${S} stroke-width="2.5"/>`)}
+    ${floor(115, 114, '#3f7f6b', `<path d="M178 151 q-3 -14 11 -14 q3 -9 9 -6 q5 3 1 9 q4 11 -8 11z" fill="#fffaf0" ${S} stroke-width="2.5"/><path d="M200 135 l6 2 l-6 3z" fill="#dba63c"/><path d="M193 130 q2 -7 6 -1" stroke="#b23a2a" stroke-width="4" fill="none"/>`)}
+    ${floor(72, 96, '#b23a2a', win(152, 78) + win(222, 78, '#8fd0e6') + `<rect x="177" y="80" width="37" height="17" rx="3" fill="#2b1a16"/><text x="195.500" y="93" font-size="12" text-anchor="middle" fill="#ffd26b" font-family="Srisakdi" font-weight="700">โอเกะ</text>`)}
+    ${roof(195, 72, 96, 38, '#8c2f24')}<path class="smoke" d="M262 158 q8 -9 0 -17 q-7 -8 2 -16" fill="none" stroke="#f1e2c0" stroke-width="4" stroke-linecap="round" opacity=".6"/></g>
+    <g id="pals">${PAL.map((p, i) => `<g class="p" transform="translate(${[121, 269, 137, 253][i]} ${[200, 200, 157, 157][i]})">${pal(p, i)}<g class="q"></g></g>`).join('')}</g>
+   </g></g>
+   <g id="face">${face(k)}</g>
+   <path transform="translate(0 -13)" d="M116 206 Q195 184 274 206 Q282 214 272 221 Q195 199 118 221 Q108 214 116 206z" fill="url(#pk)" ${S}/>
+  </g></g>
+ <text id="bang" class="boom" x="195" y="150" text-anchor="middle">ฮัดเช้ย!</text></svg>`;
+// ---------- pictures on the cards
+const ART = [
+ `<path d="M32 52 q-24 -4 -21 -24 q12 -3 21 13 q9 -16 21 -13 q3 20 -21 24z" fill="#5fae5a" ${S}/><path d="M32 50 q-8 -22 0 -40 q8 18 0 40z" fill="#8fce7c" ${S}/>`,
+ `<circle cx="25" cy="33" r="17" fill="#dba63c" ${S}/><circle cx="25" cy="33" r="9" fill="none" ${S} stroke-width="2.5"/><circle cx="44" cy="24" r="13" fill="#ffd26b" ${S}/><path d="M44 18v12" ${S}/>`,
+ `<path d="M14 26 h36 q9 24 -18 27 q-27 -3 -18 -27z" fill="#dba63c" ${S}/><rect x="11" y="19" width="42" height="9" rx="4" fill="#ffd26b" ${S}/><path d="M22 34 q-2 9 5 13" stroke="#fff8e6" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M52 8l2 5l5 2l-5 2l-2 5l-2 -5l-5 -2l5 -2z" fill="#b23a2a"/>`];
+const STOPS = [
+ ['ป้าหัวขาดขายผัก หัววางอยู่บนตาชั่ง', 'ซื้อผักดีๆ', 'ต่อราคากับหัว', 'หยิบหม้อทอง'],
+ ['ผีขี้งกเปิดแผงของเก่า ห้ามถ่ายรูป', 'ยกมือไหว้', 'แลกถุงเท้า', 'เปลี่ยนป้ายราคา'],
+ ['แม่นาคต่อคิวชานม แขนยาวถึงหน้าร้าน', 'ต่อท้ายคิว', 'ฝากซื้อด้วย', 'แซงใต้แขน'],
+ ['ลิเกผีเลิกแล้ว พระเอกหาหัวไม่เจอ', 'ช่วยหาหัว', 'ขอลายเซ็น', 'ใส่ชฎาทองกลับ'],
+ ['มืดแล้ว กระสือมาซื้อไส้ย่าง', 'หลบทางให้', 'ชวนหารค่าไส้', 'หยิบทั้งเตา'],
+ ['ตู้คีบตุ๊กตา ในตู้มีคนโบกมือ', 'โบกมือกลับ', 'หยอดเหรียญ', 'งัดหลังตู้'],
+ ['หมอผีต๋องไลฟ์สดอยู่หน้าตลาด', 'ก้มหน้าเดิน', 'กดหัวใจให้', 'ขโมยไฟไลฟ์'],
+ ['ประตูตลาดใกล้ปิด เจ้าของหาวแล้ว', 'ช่วยเก็บโต๊ะ', 'เหมาของเหลือ', 'ขนทั้งแผง']];
+const LAND = ['ทุกคนลงกลางวงหมอลำ ต้องเต้นจนจบเพลง', 'ตกหม้อก๋วยเตี๋ยวป้าหัวขาด ป้าคิดเงิน', 'ค้างบนสายไฟ เรียงกันเหมือนนก', 'ลงรถหมอผีต๋องพอดี เขากรี๊ดก่อนเรา'];
+const V = [4, 10, 20], K = ['#2f6f5c', '#8a5a10', '#a83224'], R = n => Math.floor(Math.random() * n), wait = ms => new Promise(r => setTimeout(r, ms));
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+let G, busy = false, fling = 0, shake = 0;
+const risk = up => { const to = G.n + up, left = Math.max(7, G.n + 1); return to < left ? 0 : Math.min(1, (Math.min(to, 12) - left + 1) / (12 - left + 1)); };   // same rule as pret/tools/gang.js
+const night = () => G.s + 1 >= 5 ? 1 : 0, pc = x => Math.round(x * 100) + '%';
+const worth = c => Math.round(V[c] * (1 + .12 * G.s) * (c === G.hot ? 2 : 1) * 1.3);
+const mood = k => { $('#face').innerHTML = face(k); };
+function start() { G = { s: 0, n: 0, bag: 0, T: 7 + R(6), hot: R(3) }; fling = 0; draw(); }
+function draw(over) {
+  const st = STOPS[G.s];
+  $('#dots').innerHTML = STOPS.map((_, i) => `<i class="${i < G.s ? 'on' : i === G.s ? 'now' : ''}"></i>`).join(''); $('#bag').textContent = `ในย่าม ${Math.round(G.bag)}`;
+  document.querySelectorAll('.q').forEach(q => q.innerHTML = ''); $('#bang').style.opacity = 0;
+  if (!over) { mood(moodOf(G.n)); $('#say').textContent = st[0]; }
+  const lone = c => pc(risk((c ? 1 : 0) + night())), all = pc(risk(3 + night()));
+  $('#cards').innerHTML = over ? '' : [0, 1, 2].map(c => `<button class="c ${c === G.hot ? 'hot' : ''}" style="--k:${K[c]}" data-c="${c}"><svg viewBox="0 0 64 58" aria-hidden="true">${ART[c]}</svg><b>${st[c + 1]}</b><span class="g">+${worth(c)}</span><span class="r">${c === 2 ? `คนเดียว จาม ${lone(2)}<br>ยกแก๊ง จาม ${all}` : `โอกาสจาม<br>${lone(c)}`}</span></button>`).join('');
+  $('#home').textContent = over ? 'เดินทางอีกรอบ' : G.s ? `กลับบ้าน เก็บของ ${Math.round(G.bag)}` : 'เลือกการ์ดใบแรก'; $('#home').disabled = !over && !G.s; G.over = over;
+}
+async function pick(c) {
+  if (busy || G.over) return; busy = true;
+  document.querySelectorAll('.c').forEach((b, i) => { b.disabled = true; if (i === c) b.classList.add('me'); }); $('#home').disabled = true;
+  const p = [0, 1, 2].map(() => Math.random() < .5 ? G.hot : R(3)).concat(c), k = [0, 0, 0]; p.forEach(x => k[x]++);
+  $('#say').textContent = 'เพื่อนกำลังเลือก...'; await wait(600);
+  document.querySelectorAll('.q').forEach((q, i) => q.innerHTML = `<circle cy="-54" r="13" fill="${K[p[i]]}" stroke="#fff8e6" stroke-width="3"/><text y="-49" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${['ป', 'ก', 'ล'][p[i]]}</text>`);
+  const up = (k[2] === 4 ? 3 : k[2] > 1 ? 2 : k[1] || k[2] ? 1 : 0) + night(), trio = k.every(x => x);
+  $('#say').textContent = k[2] === 4 ? 'ปล้นยกตลาด! ได้ของเพิ่ม แต่ผีวิ่งไล่ทั้งตลาด' : k[0] === 4 ? 'แก๊งคนดี ลุงยืดซึ้งจนน้ำตาซึม' : k[2] === 1 ? (p[3] === 2 ? 'เราโลภคนเดียว เพื่อนหันมามองพร้อมกัน' : `${PAL[p.indexOf(2)][0]}โลภคนเดียว เนียนมาก`) : k[2] > 1 ? `โลภกัน ${k[2]} คน ลุงยืดเริ่มรู้ตัว` : trio ? 'แผนมันต้องงี้' : 'ค่อยๆ เก็บ ไม่มีใครสังเกต';
+  G.bag += worth(c) * (k[2] === 4 ? 1.5 : 1) + (trio ? 6 * (1 + .12 * G.s) * 1.3 : 0); G.n += up; $('#bag').textContent = `ในย่าม ${Math.round(G.bag)}`; await wait(1500);
+  if (G.n >= G.T) { await sneeze(); } else if (++G.s === 8) { G.s = 7; G.bag += 26; mood('calm'); draw(1); $('#say').textContent = `ครบ 8 จุด! ได้ของกลับบ้าน ${Math.round(G.bag)}`; } else { G.hot = R(3); draw(); }
+  busy = false;
+}
+async function sneeze() {
+  mood('hold'); $('#say').textContent = 'ฮะ... ฮะ...'; shake = 1; await wait(1100); shake = 0; await wait(350);
+  document.querySelectorAll('.q').forEach(q => q.innerHTML = ''); mood('boom'); $('#bang').style.opacity = 1; $('#say').textContent = 'ปลิวทั้งแก๊ง!'; fling = performance.now(); await wait(1900);
+  G.bag /= 2; draw(1); mood('sorry'); $('#say').textContent = `${LAND[R(LAND.length)]} ลุงยืด: "ขอโทษครับ"`; await wait(700);
+}
+function tick(t) {
+  const w = calm ? 0 : t / 1000, f = fling ? Math.min(1.6, (t - fling) / 1000) : 0, st = Math.sin(w * 2.6);
+  const set = (q, v) => { const e = $(q); if (e) e.setAttribute('transform', v); };
+  set('#body', `translate(${shake ? Math.sin(t / 22) * 3 : 0} ${st * 3})`); set('#head', `rotate(${f && f < .5 ? 9 * Math.sin(f * 6.3) : st * 1.1} 195 360)`);
+  set('#tower', `rotate(${f ? 13 * Math.exp(-f * 2) * Math.sin(f * 14) : Math.sin(w * 2.6 - .7) * (1.6 + (G ? G.n : 0) * .16)} 195 200)`);
+  set('.far', `translate(${-((w * 5) % 60)} 0)`); set('.near', `translate(${Math.sin(w * .5) * 10} 0)`);
+  document.querySelectorAll('.p').forEach((e, i) => { const b = [[121, 200], [269, 200], [137, 157], [253, 157]][i], d = i % 2 ? 1 : -1, h = f * f * 260;
+    e.setAttribute('transform', `translate(${b[0] + d * f * (90 + i * 26)} ${b[1] - f * (330 + i * 30) + h + (f ? 0 : Math.abs(Math.sin(w * 2.6 + i)) * -2)}) rotate(${d * f * 460})`); e.style.opacity = G && G.over && fling ? 0 : 1; });
+  requestAnimationFrame(tick);
+}
+if (location.hash === '#faces') { document.body.className = 'faces'; $('#sheet').innerHTML = Object.entries(MOOD).map(([k, m]) => `<div><svg viewBox="70 176 250 176">${face(k)}</svg>${m.n}</div>`).join(''); }
+else {
+  $('#stage').innerHTML = scene(); start(); requestAnimationFrame(tick);
+  $('#cards').onclick = e => { const b = e.target.closest('.c'); if (b) pick(+b.dataset.c); };
+  $('#home').onclick = () => { if (busy) return; if (G.over) start(); else if (G.s) { draw(1); mood('calm'); $('#say').textContent = `กลับถึงบ้านปลอดภัย ได้ของครบ ${Math.round(G.bag)}`; } };
+  window.__t = { set: o => { Object.assign(G, o); draw(); }, pick, sneeze };
+}
+</script></body></html>
