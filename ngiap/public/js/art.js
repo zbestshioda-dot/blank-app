@@ -85,7 +85,7 @@ function zombie(c, z, blood) {
 }
 const HELD = { bat: c => { limb(c, '#5d4126', .07, 0, 0, .3, 0); limb(c, '#b58a55', .11, .3, 0, .85, 0); }, broom: c => { limb(c, '#b08c4a', .06, -.3, 0, .95, 0); limb(c, '#8a7a3c', .2, .98, 0, 1.2, 0); }, cleaver: c => { limb(c, '#4a3220', .08, 0, 0, .16, 0); c.fillStyle = '#c9d2ce'; c.fillRect(.18, -.05, .36, .19); c.fillStyle = '#eef2ec'; c.fillRect(.18, .11, .36, .035); }, fist() { } };
 function player(c, p, w) {
-  const run = p.mv === 'run' ? 1.3 : p.mv === 'sneak' ? .6 : 1, sk = '#c99a72', sh = '#3f7a6c', cr = p.sneak ? .93 : 1; c.scale(cr, cr); legs(c, '#3a3a44', p.mv === 'still' ? 0 : p.walk, run);
+  const run = p.mv === 'run' ? 1.3 : p.mv === 'sneak' ? .6 : 1, sk = '#c99a72', sh = p.col || '#3f7a6c', cr = p.sneak ? .93 : 1; c.scale(cr, cr); legs(c, '#3a3a44', p.mv === 'still' ? 0 : p.walk, run);
   let sw = p.swing > 0 ? 1 - p.swing / .22 : -1, ang = sw >= 0 ? -1.25 + sw * 2.4 : p.charge >= 0 ? -.35 - p.charge * 1.1 : .25, hx = .4, hy = .2;
   if (p.pushT > .15) { limb(c, sh, .15, .02, -.24, .3, -.17); limb(c, sh, .15, .02, .24, .3, .17); limb(c, sk, .1, .3, -.17, .62, -.13); limb(c, sk, .1, .3, .17, .62, .13); }
   else { hx = Math.cos(ang * .7) * .46; hy = Math.sin(ang * .7) * .46 + .12; limb(c, sh, .15, .02, .24, hx * .6, hy * .6 + .1); limb(c, sk, .1, hx * .6, hy * .6 + .1, hx, hy); c.save(); c.translate(hx, hy); c.rotate(ang); HELD[w](c); c.restore(); ell(c, sk, hx, hy, .075, .075); limb(c, sh, .15, .02, -.24, .24, -.24); if (p.light) { limb(c, '#26282a', .1, .3, -.2, .5, -.18); ell(c, '#fff3c9', .52, -.18, .05, .07); } limb(c, sk, .1, .24, -.24, .34, -.2); }

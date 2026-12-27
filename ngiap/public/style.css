@@ -41,3 +41,6 @@ h1{font-size:clamp(56px,15vh,128px);line-height:1.25;font-weight:700;letter-spac
 #turn{display:none}
 @media(orientation:portrait) and (pointer:coarse){body:not(.anyway) #turn{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;background:var(--ground);font-size:20px;font-weight:700}#turn svg{width:92px;fill:none;stroke:var(--lamp);stroke-width:3;stroke-linecap:round}#title{background:rgba(9,13,14,.72)}}
 @media(prefers-reduced-motion:reduce){#bPush.now{animation:none}#cv{transition:none}}
+.row{display:flex;flex-wrap:wrap;gap:12px}.two{background:rgba(236,232,212,.16);color:var(--ink)}.two:hover{background:rgba(236,232,212,.26)}#note{color:var(--red);min-height:0}#note:empty{display:none}
+#lobL{user-select:text;-webkit-user-select:text;padding:10px 16px;border-radius:8px;background:rgba(236,232,212,.1);overflow-wrap:anywhere;max-width:min(90vw,34em)}
+#mate{position:absolute;right:62px;top:16px;font-size:14px;font-weight:700;text-shadow:0 1px 3px #000}#mate.bad{color:var(--red)}
