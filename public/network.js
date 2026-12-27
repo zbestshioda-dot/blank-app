@@ -144,7 +144,7 @@ function handle(m) {
       if (m.tp) { setTimeout(() => { const s1 = P.get(myId), id = s1 && areaOf(s1.x, s1.y)?.id; if (id === 'temple' || id === 'park') adFull('enter_' + id); }, 1500); closePanel(); const dest = areaOf(m.x, m.y); FX.play(dest?.kind === 'room' ? 'door' : 'arrive', dest?.id); holdAfterTp = true; fadeT = performance.now(); }
       break;
     }
-    case 'toast': toast(m.msg, m.icon, m.ok); toastSfx(m); if (m.ok !== false && /ตำนาน|สวมออร่าเดิน|ระดับ 5 ดาว|อวกาศ/.test(m.msg || '')) { FX.play('legend'); const p0 = P.get(myId); if (p0) { FX.burst(p0.x, p0.y - .6, '#ffd34d', 22); FX.sparkle(p0.x, p0.y - .8, '#fff3c4', 14); } } break;
+    case 'toast': if (m.sfx === 'auc' && panel?.kind === 'warehouse') { toastSfx(m); break; } toast(m.msg, m.icon, m.ok); toastSfx(m); if (m.ok !== false && /ตำนาน|สวมออร่าเดิน|ระดับ 5 ดาว|อวกาศ/.test(m.msg || '')) { FX.play('legend'); const p0 = P.get(myId); if (p0) { FX.burst(p0.x, p0.y - .6, '#ffd34d', 22); FX.sparkle(p0.x, p0.y - .8, '#fff3c4', 14); } } break;
     case 'recap': {
       const parts = [];
       if (m.earned > 0) parts.push(`💰 รายได้ตอนไม่อยู่ <b>+${money(m.earned)}</b>`);
@@ -260,6 +260,7 @@ function handle(m) {
     case 'picked': pgDone(m.outfit); break;
     case 'mail': mailList = m.list || []; if (panel?.kind === 'mail') refreshPanel(true); break;
     case 'hatch': { if (m.egg && !m.anim && atlas?.sprites?.egg_h1) { eggCrack(m.brd ? 'brd' : m.egg, () => handle({ ...m, anim: 1 })); break; } const pt = G.pets[m.id], q = P.get(myId); FX.play(m.rar >= 5 ? 'legend' : 'prize', m.rar); if (q) { FX.burst(q.x, q.y - .6, '#fff3c4', 24); FX.sparkle(q.x, q.y - .8, '#ffe27a', 18); FX.column(q.x, q.y, m.rar >= 4 ? '#ffd34d' : '#bfe8ff'); } flashScreen(m.rar >= 4 ? '255,220,120' : '255,255,255', .3); if (pt) { const d = document.createElement('div'); d.className = 'hatchPop' + (m.brd ? ' brBorn' : ''); d.innerHTML = `<div><small>🐣 ไข่ฟักแล้ว!</small><canvas data-pet="${m.id}" width="${m.brd ? 300 : 120}" height="${m.brd ? 300 : 120}"></canvas><b>${pt.icon} ${esc(pt.name)}</b><span class="rtag r${pt.rar}">${G.fishRarity[pt.rar]}</span>${m.mix ? '<small>ลูกผสมลับ! หาซื้อที่ไหนไม่ได้</small>' : m.near ? '<small>ลุงทุ่งว่าคู่นี้ยังมีความลับอยู่ ลองอีกครั้งนะ</small>' : m.brd ? '<small>เกิดมาก็สนิทกับคุณเลเวล 3 แล้ว</small>' : ''}<small>ตั้งชื่อได้ในแอพ 🐾 สัตว์เลี้ยง · แตะเพื่อปิด</small></div>`; d.onclick = () => d.remove(); document.body.appendChild(d); try { drawPetIcon(d.querySelector('canvas'), m.id); } catch { } setTimeout(() => d.remove(), 7000); } break; }
+    case 'mentor': mtoMsg(m); break;   // 🤝
     case 'gacha': gachaMsg(m); break;   // 🎱
     case 'restart': restartAt = Date.now(); restartBar(true); break;
     case 'refcode': window.__ref = m; applyInvite(m); if (panel?.kind === 'invite') refreshPanel(true); break;

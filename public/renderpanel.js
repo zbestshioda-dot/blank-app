@@ -140,6 +140,7 @@ function renderPanel(p) {
     case 'grev': return grevPanel(p);
     case 'lotto': return lottoPanel();
     case 'invite': return invitePanel();
+    case 'mentor': return mentorPanel(p);   // 🤝 mentorview.js
     case 'friends': return friendsPanel(p);   // 👥 friends.js
     case 'bug': return bugPanel();   // 🐞 setview.js
     case 'god': return godPanel();   // 👑 godview.js

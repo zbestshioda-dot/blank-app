@@ -154,8 +154,11 @@ function asExtra(S, part) {
     <div class="secT">⏱️ เวลาเล่น</div><div class="sub">เข้าเล่นเฉลี่ย (ค่ากลาง) <b>${S.daysMed}</b> วันต่อคน · เวลาเล่นสะสม (ค่ากลาง) <b>${S.playMed}</b> นาที${S.playN ? ` จาก ${S.playN} คน` : ''} (เริ่มนับตั้งแต่อัปเดตนี้)</div>`;
   return `<div class="secT">🌱 ผู้เล่นใหม่ติดอยู่ตรงไหน (คนที่ได้ภารกิจมือใหม่: ${S.nbN} คน)</div><div class="sub">แต่ละข้อทำข้ามลำดับได้ · สมัครใน 30 วันทั้งหมด ${S.allN ?? S.nbN} คน พบการเล่นวันเดียว <b>${S.once}</b> คน (${(S.allN ?? S.nbN) ? Math.round(S.once / (S.allN ?? S.nbN) * 100) : 0}%)</div>${nb}
     ${S.ftue?.n ? `<div class="secT">🧭 มือใหม่รุ่นใหม่ (v2) ทีละขั้น: ${S.ftue.n} คน</div><div class="sub">กลับมาวันที่ 2 ขึ้นไป <b>${S.ftue.back}</b> คน (${Math.round(S.ftue.back / S.ftue.n * 100)}%)</div>${S.ftue.rows.map(([l, n]) => bar(l, n, S.ftue.n, '#9b86e0')).join('')}` : ''}
-    ${S.next?.n ? asNext(S.next, bar) : ''}${S.tour?.n ? asTour(S.tour, bar) : ''}${fishing}${S.seal ? `<div class="secT">🏅 ตราผู้เล่นรุ่นแรก</div><div class="sub">ได้แล้ว <b>${S.seal.n}</b> คน (ทอง ${S.seal.gold}) · ยังทันได้ก่อนสิ้นปี ${S.seal.near} คน</div>` : ''}`;
+    ${S.next?.n ? asNext(S.next, bar) : ''}${S.ment?.n ? asMent(S.ment, bar) : ''}${S.tour?.n ? asTour(S.tour, bar) : ''}${fishing}${S.seal ? `<div class="secT">🏅 ตราผู้เล่นรุ่นแรก</div><div class="sub">ได้แล้ว <b>${S.seal.n}</b> คน (ทอง ${S.seal.gold}) · ยังทันได้ก่อนสิ้นปี ${S.seal.near} คน</div>` : ''}`;
 }
+// 🤝 the pair book (server/mentor.js stats)
+const asMent = (N, bar) => { const pc = ([a, b]) => b ? `<b>${Math.round(a / b * 100)}%</b> (${a}/${b})` : 'ยังไม่มีคนครบ 7 วัน'; return `<div class="secT">🤝 สมุดคู่พี่เลี้ยง: ${N.n} คู่</div>${bar('กำลังทำอยู่', N.on, N.n, '#8fb3ff')}${bar('ทำจนจบ', N.ok, N.n, '#ffd34d')}${N.s.map((n, i) => bar(['ทักทาย', 'งานแรก', 'แต่งบ้าน', 'เยี่ยมบ้าน', 'ตกปลา', 'สวนสนุก', 'ไหว้พระ'][i], n, N.n, '#7fd38a')).join('')}
+    <div class="sub">ยังกลับมาหลัง 7 วัน: มีพี่เลี้ยง ${pc(N.d7)} · มาด้วยโค้ดแต่ไม่มีพี่เลี้ยง ${pc(N.d70)}</div>`; };
 // 📔 the town book + the hints (server/tour.js stats)
 const asTour = (T, bar) => `<div class="secT">📔 สมุดเที่ยวเมือง: ${T.n} คน</div>${bar('เปิดสมุดแล้ว', T.op, T.n, '#4bb8a8')}${bar('ครบอย่างน้อย 1 แถวและรับเพชร', T.row, T.n, '#ffd34d')}${bar('ครบทั้งเล่ม', T.all, T.n, '#7fd38a')}${bar('ปิดคำใบ้', T.off, T.n, '#e58a7a')}
     <div class="sub">กด "พาไป" <b>${T.go}</b> ครั้ง ได้ลองจริง <b>${T.w}</b> · คำใบ้ขึ้น <b>${T.hs}</b> ครั้ง กดตาม <b>${T.ht}</b></div>

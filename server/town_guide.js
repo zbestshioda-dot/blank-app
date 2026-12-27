@@ -40,7 +40,7 @@ function refUse(a, code) {
   sysMail(a, `🎉 ยินดีต้อนรับ! คุณใส่โค้ดของ ${o.name} รับไข่สัตว์เลี้ยงปริศนา 1 ใบ แล้วเปิดในกระเป๋าเพื่อฟักเลย`, { eggs: 1 });
   a.refPend = 1;
   sysMail(o, `🎟️ ${a.name} ใช้โค้ดชวนเพื่อนของคุณแล้ว! เมื่อเพื่อนเล่นครบ ${REF.needMin} นาที คุณจะได้ไข่สัตว์เลี้ยงสุ่ม 1 ใบ และ 💎${REF.gems}`);
-  markMe(a); toast(a, `ใช้โค้ดของ ${o.name} แล้ว! ไปรับไข่ที่จดหมาย ✉️`, '🎟️');
+  markMe(a); toast(a, `ใช้โค้ดของ ${o.name} แล้ว! ไปรับไข่ที่จดหมาย ✉️`, '🎟️'); town.mtJoin(a, o);   // 🤝 the friend becomes their helper, if they can
 }
 
 // 🌱 a new player's first three (Thai) days: come back each day for a bigger gift
@@ -151,17 +151,22 @@ function nxCtx(a) {
 }
 function nxStart(a, quiet) { if (NX.start(a, nxCtx(a), quiet)) { markMe(a); if (NX.auto(a, nxStop())) send(a, { t: 'next', pop: 1 }); } }
 function nxEv(a, key, n = 1) {
+  town.mtEv(a, key);   // 🤝 the pair book of a newcomer and a helper (town_mentor.js): the helper has no signs
   if (!a.nx) return;
   const r = NX.ev(a, key, n, () => nxCtx(a), town.dayKey()); if (!r) return;
   markMe(a); if (!r.done) return;
   if (r.pay) { ledSweep(a); credit(a, r.pay); ledSweep(a, '🪧 ป้าย 3 ทาง'); }
   const quiet = nxStop(); send(a, { t: 'next', done: NX.GOALS[r.id].t, pay: r.pay, pop: !r.box && NX.auto(a, quiet) ? 1 : 0, b: r.b, box: !r.box ? 0 : NX.boxAuto(a, quiet) ? 2 : 1 });   // box 2: opens by itself
 }
+function furnGive(a, id) {   // a piece as a present: into the home, or into storage for the next one
+  const f = D.FURNITURE[id], home = a.hown ? 'furniture' : 'keep'; if (!f) return; let k = id; for (let n = 2; furnOf(a).includes(k); n++) k = id + '#' + n;
+  a[home] = [...(a[home] || []), k]; a.sd = true; town.wdAt = 0; toast(a, `ได้ ${f.icon}${f.name} ฟรี 1 ชิ้น อยู่ในคลังบ้านแล้ว`, '🎁');
+}
 function nxOpen(a, i) {   // 🎁 the box of five goals: one of the three gifts
-  const r = NX.open(a, i); if (!r) return; const f = D.FURNITURE[r.furn], home = a.hown ? 'furniture' : 'keep';
+  const r = NX.open(a, i); if (!r) return;
   if (r.lc) { ledSweep(a); credit(a, r.lc); ledSweep(a, '🎁 กล่องครบ 5 ทาง'); }
   if (r.gem) a.gems = (a.gems || 0) + r.gem;
-  if (f) { let k = r.furn; for (let n = 2; furnOf(a).includes(k); n++) k = r.furn + '#' + n; a[home] = [...(a[home] || []), k]; town.wdAt = 0; toast(a, `ได้ ${f.icon}${f.name} ฟรี 1 ชิ้น อยู่ในคลังบ้านแล้ว`, '🎁'); }
+  furnGive(a, r.furn);
   markMe(a);
 }
 
@@ -229,7 +234,7 @@ function tradePrices(a) {
 }
 
 return {
-  GUIDES_OFF, NB, NB_END, REF, msat, n3Claim, n3View, nbDaily, nbEv, nbWelcomeChat, nxAt, nxEv, nxMsg, nxStart, obEv, quest, refSend, refUse, tgRun, tourHint,
+  GUIDES_OFF, NB, NB_END, REF, furnGive, msat, n3Claim, n3View, nbDaily, nbEv, nbWelcomeChat, nxAt, nxEv, nxMsg, nxStart, obEv, quest, refSend, refUse, tgRun, tourHint,
   tourMsg, tourSee, tradePrices, wstock, wstockView,
 };
 };

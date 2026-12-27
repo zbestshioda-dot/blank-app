@@ -40,6 +40,7 @@ function blockOp(a, m) {
   if (isAdmin(o)) return toast(a, 'บล็อกแอดมินไม่ได้ ถ้ามีปัญหากด 🚩 รายงาน', '🚫', false);
   if (!SF.toggleBlock(a, o)) toast(a, `เลิกบล็อก ${o.name} แล้ว`, '🔓');
   else {
+    town.mtBlock(a, o);   // 🤝 a pair book between them ends
     if (a.trade && (a.trade.a === o || a.trade.b === o)) tradeClose(a.trade, 'ยกเลิกการแลกเปลี่ยน');
     toast(a, `🔇 บล็อก ${o.name} แล้ว · ไม่เห็นแชท ไม่ได้รับจดหมาย สาย หรือคำขอจากเขา และเขาล้วงกระเป๋า/ทำร้ายคุณไม่ได้ (เลิกบล็อกได้ที่ ⚙️ ตั้งค่า)`, '🔇');
   }
