@@ -297,12 +297,84 @@ function drawWallPlaque(r, X, Y) {
     Math.round(X + (r.x + anchor) * TS - size / 2), Math.round(Y + (r.y - .88) * TS), size, size);
 }
 
+const floorTextiles = /rug|carpet|welcome|^hf_mat$/;
+function paintMount(sprite, key, x, y, w, h) {
+  // These two racks also have freestanding variants. End at the shelf lip.
+  const fraction = key === 'x_tools' ? .85 : key === 'x_helmets' ? .73 : 1;
+  ctx.drawImage(sprite, 0, 0, sprite.naturalWidth, Math.round(sprite.naturalHeight * fraction),
+    x, y, w, h * fraction);
+}
+const mountLayout = new WeakMap();
+function drawMounts(r) {
+  const cached = mountLayout.get(r);
+  if (cached) {
+    for (const [key, x, y, w, h] of cached) {
+      const sprite = bldImg('indoor/' + key);
+      if (sprite) paintMount(sprite, key, x, y, w, h);
+    }
+    return;
+  }
+  const layout = [];
+  let ready = true;
+  const plaque = r.rk === 'haunt' ? hauntedPlaques[r.hk] : wallPlaques[r.id];
+  const taken = plaque ? [[plaque[1], .56]] : [];
+  for (const [key, x, y] of r.furniture) {
+    if (/door|elev/.test(key) && y - r.y < 1.3) taken.push([x - r.x, .64]);
+  }
+  for (const [key, x, , mount] of r.furniture) {
+    if (mount !== 'wall') continue;
+    const sprite = bldImg('indoor/' + key);
+    if (!sprite) { ready = false; continue; }
+    const small = /clock|cctv|cuffs|alarm|keys/.test(key);
+    const wide = /board|neon|sign|shelf|hood|aircon|map|photos/.test(key);
+    const scale = Math.min((small ? .68 : wide ? 1.88 : 1.22) / sprite.naturalWidth,
+      (small ? .68 : 1.32) / sprite.naturalHeight);
+    let w = sprite.naturalWidth * scale, h = sprite.naturalHeight * scale;
+    let best, score = Infinity;
+    // Prefer the designed anchor, shrink only when the wall is crowded.
+    for (let factor = 1; factor > .45; factor -= .1) {
+      const radius = w * factor / 2;
+      for (let cx = 1.32 + radius; cx < r.w - 1.32 - radius; cx += .05) {
+        const cost = Math.abs(cx - (x - r.x)) + (1 - factor) * 4;
+        if (cost >= score || taken.some(([p, a]) => Math.abs(cx - p) < radius + a + .06)) continue;
+        score = cost;
+        best = [cx, factor];
+      }
+    }
+    const [cx, factor] = best || [r.w / 2, .45];
+    w *= factor; h *= factor;
+    taken.push([cx, w / 2]);
+    const top = /lantern|hanging/.test(key) ? -.94 : (small ? -.32 : -.1) - h / 2;
+    layout.push([key, cx - w / 2, top, w, h]);
+    paintMount(sprite, key, cx - w / 2, top, w, h);
+  }
+  if (ready) mountLayout.set(r, layout);
+}
+
+function drawTextiles(r, mat) {
+  for (const [key, wx, wy] of r.furniture) {
+    if (!floorTextiles.test(key)) continue;
+    const x = wx - r.x, y = wy - r.y;
+    if (/welcome|c_rug/.test(key)) mat(x - 1, r.h - 2.12, 2, .92, key === 'c_rug2' ? 2 : 3);
+    else if (/carpet/.test(key)) mat(x - 1.56, 3.6, 3.12, r.h - 5, 4);
+    else if (key === 'hf_mat') mat(x - 2, y - 1.85, 4, 2.18, 6);
+    else if (r.rk === 'bar') mat(x - 1.68, 6.56, 3.36, 2.18, 0);
+    else if (r.rk === 'condo') mat(x - 2.1, 6.96, 4.2, 3.48, x < 8 ? 1 : 2);
+    else if (r.rk === 'furnshop') mat(x < 7 ? 1.45 : 9, 4.24, 3.94, 2.48, x < 7 ? 1 : 2);
+    else if (key === 'l_rug') mat(3.25, 7.1, 3.45, 2.6, 7);
+    else {
+      const cell = key === 'f_rug_round' ? 8 : key === 'f_rug_blue' ? 2 : 1;
+      mat(x - 1.48, Math.min(y - 1.62, r.h - 3.18), 2.96, 1.94, cell);
+    }
+  }
+}
+
 // Textiles, inlaid borders and safety markings under the furniture, in room coordinates.
 function interiorDetails(r, X, Y) {
   const style = roomFinishes.get(r.rk);
   if (!style) return;
   drawWallPlaque(r, X, Y);
-  if (r.rk === 'haunt') return;
+
   ctx.save();
   ctx.translate(X + r.x * TS, Y + r.y * TS);
   ctx.scale(TS, TS);
@@ -310,16 +382,29 @@ function interiorDetails(r, X, Y) {
   const line = (color, x, y, w, h, thickness) => {
     ctx.strokeStyle = color; ctx.lineWidth = thickness; ctx.strokeRect(x, y, w, h);
   };
-  const mat = (x, y, w, h, color) => {
-    paint('#32182150', x - .04, y, w + .08, h + .09);
-    paint(color, x, y, w, h);
-    line('#ffdda6', x + .09, y + .09, w - .18, h - .18, .04);
-    line('#2916254d', x + .18, y + .18, w - .36, h - .36, .06);
-    for (const dx of [.2, w - .2]) for (const dy of [.2, h - .2]) {
-      paint('#ffda93', x + dx - .1, y + dy - .04, .2, .08);
-      paint('#ffda93', x + dx - .04, y + dy - .1, .08, .2);
+  const cloth = bldImg('indoor/textiles');
+  const mat = (x, y, w, h, cell) => {
+    if (!cloth) return;
+    const sx = cell % 3 * 192, sy = Math.floor(cell / 3) * 192;
+    if (h <= w) {
+      ctx.drawImage(cloth, sx, sy, 192, 192, x, y, w, h);
+      return;
     }
+    // Keep the woven ends in proportion and repeat only the centre of a runner.
+    const cap = w * .23, length = h - 2 * cap, repeats = Math.ceil(length / (w * .25));
+    ctx.drawImage(cloth, sx, sy, 192, 64, x, y, w, cap);
+    for (let i = 0; i < repeats; i++) {
+      ctx.drawImage(cloth, sx, sy + 64, 192, 64, x, y + cap + i * length / repeats, w, length / repeats);
+    }
+    ctx.drawImage(cloth, sx, sy + 128, 192, 64, x, y + h - cap, w, cap);
+
   };
+  drawMounts(r);
+  if (r.rk === 'haunt') {
+    drawTextiles(r, mat);
+    ctx.restore();
+    return;
+  }
   const mid = r.w / 2;
   const side = r.w - 1;
   // Shadowed wall posts with brass collars and a continuous floor border.
@@ -333,7 +418,7 @@ function interiorDetails(r, X, Y) {
   line('#ffe2a958', 1.26, 1.26, r.w - 2.52, r.h - 2.52, .035);
   switch (r.rk) {
     case 'casino':
-      for (const x of [2, 10]) for (const y of [5, 8.25]) mat(x, y, 4, 2.3, '#643248');
+      for (const x of [2, 10]) for (const y of [5, 8.25]) mat(x, y, 4, 2.3, 1);
       break;
     case 'cstore': {
       const accent = { cstore: '#50877a', cstore3: '#b06544', cstore4: '#577da0' }[r.bld] || '#50877a';
@@ -344,7 +429,7 @@ function interiorDetails(r, X, Y) {
       break;
     }
     case 'kitchen':
-      for (const x of [1.4, 8.6]) mat(x, 3.1, 4, .92, '#6a8480');
+      for (const x of [1.4, 8.6]) mat(x, 3.1, 4, .92, 3);
       break;
     case 'gym':
       for (const x of [1.55, 9.15]) {
@@ -372,7 +457,7 @@ function interiorDetails(r, X, Y) {
       paint('#499e95', 7.4, 8.45, 1.2, .4); paint('#499e95', 7.8, 8.05, .4, 1.2);
       break;
     case 'toolshop':
-      mat(5.85, 3.1, 2.3, 5.65, '#3d7270');
+      mat(5.85, 3.1, 2.3, 5.65, 3);
       for (const x of [1.35, 8.7]) {
         paint('#5c342235', x, 4.2, 3.95, 1.8);
         line('#f6d295', x, 4.2, 3.95, 1.8, .04);
@@ -383,7 +468,7 @@ function interiorDetails(r, X, Y) {
       for (const x of [1.5, 8.6]) line('#fff2b9ce', x, 3.5, 3.9, 4.95, .085);
       break;
     case 'restaurant': case 'bakery':
-      for (const x of [2.05, 9.25]) for (const y of [4.35, 7.08]) mat(x, y, 2.7, 1.78, r.rk === 'restaurant' ? '#668176' : '#b9634e');
+      for (const x of [2.05, 9.25]) for (const y of [4.35, 7.08]) mat(x, y, 2.7, 1.78, r.rk === 'restaurant' ? 7 : 6);
       break;
     case 'office': case 'school': case 'police': case 'bank':
       for (const x of [1.4, mid + 1.45]) line('#6b443775', x, 3.45, mid - 2.85, r.h - 5, .085);
@@ -395,8 +480,9 @@ function interiorDetails(r, X, Y) {
       }
       break;
     case 'inn': case 'condo': case 'bar': case 'arcade':
-      mat(mid - 1, 3.5, 2, r.h - 5.1, r.rk === 'arcade' ? '#544978' : '#90444a');
+      mat(mid - 1, 3.5, 2, r.h - 5.1, r.rk === 'arcade' ? 5 : 4);
       break;
   }
+  drawTextiles(r, mat);
   ctx.restore();
 }

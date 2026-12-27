@@ -133,6 +133,11 @@ setInterval(() => { for (const [k, e] of BLDI) if (!e.keep && bldT - e.used > 30
 // draw atlas sprite `name` (rect s) at dx,dy,dw,dh: the sharp single file on phones once it is in, else the atlas
 function aDraw(name, s, dx, dy, dw, dh, indoor = false) {
   const bi = indoor ? bldImg('indoor/' + name) : sharpImg(name, s); ctx.imageSmoothingEnabled = true;   // (some pixel-art drawers leave it off: cars came out blocky)
+  // Indoor art uses 96 pixels per tile even on HALF_ATLAS, anchored on its bottom centre. Atlas rectangles only describe the fallback.
+  if (bi && indoor) {
+    const w = Math.round(bi.naturalWidth * TS / 96), h = Math.round(bi.naturalHeight * TS / 96);
+    dx += Math.round((dw - w) / 2); dy += dh - h; dw = w; dh = h;
+  }
   if (bi) { const q = bi.naturalWidth > dw * DPR * 1.7; if (q) ctx.imageSmoothingQuality = 'medium'; ctx.drawImage(bi, dx, dy, dw, dh); if (q) ctx.imageSmoothingQuality = 'low'; } else ctx.drawImage(atlasImg, s[0], s[1], s[2], s[3], dx, dy, dw, dh);
 }
 let TEXA = null;   // the ground/floor textures come from a small full-size sheet (sharp on phones; on every screen since 20 Dec, so new ground art only touches atlas_tex.webp: tools/ground_tex.py)

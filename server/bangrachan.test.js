@@ -10,12 +10,14 @@ a.equal(BR.clean({ id: 'x' }), null); a.equal(BR.clean(null), null);
   r = BR.sum(all, T + 6e4); a.equal(r.rules[1].ok, null, 'nobody is judged before the day is over'); }
 { const all = {}; for (let i = 0; i < BR.MAX + 5; i++) all[id(i)] = { t: i, days: [1] }; BR.put(all, id(9e6), BR.clean({ id: id(9e6) }), T); a.equal(all[id(0)], undefined); }
 (async () => {   // over http: the page, the notes, strangers, too many
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'br-')), br = BR({ dir, now: Date.now, ok: u => !u || /localhost/.test(u), ipOf: () => 'ip' });
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'br-')), got = [], br = BR({ report: { clean: (s, k) => String(s ?? '').trim().slice(0, k), add: e => got.push(e) }, dir, now: Date.now, ok: u => !u || /localhost/.test(u), ipOf: () => 'ip' });
   a.equal(br.root('/assets/x'), null); a.equal(br.root('/bangrachan/').rel, 'index.html'); a.ok(fs.existsSync(path.join(br.root('/bangrachan/').dir, 'js/stat.js')));
   const s = http.createServer((q, r) => { if (!br.handle(q, r, q.url)) { r.writeHead(404); r.end(); } }); await new Promise(f => s.listen(0, f)); const u = `http://localhost:${s.address().port}/bangrachan`;
   const post = (b, h) => fetch(u + '/stat', { method: 'POST', body: typeof b === 'string' ? b : JSON.stringify(b), headers: h }).then(r => r.status);
   a.equal((await fetch(u, { redirect: 'manual' })).status, 301); a.equal((await fetch(u + '/stat')).status, 403); a.equal(await post({ id: id(1), sec: 60 }, { origin: 'http://evil.test' }), 403);
-  a.equal(await post('{'), 400); a.equal(await post({ id: id(1), sec: 60, stage: 2 }), 204); a.equal(br.sum().played, 1); let last; for (let i = 0; i < 45; i++) last = await post({ id: id(1), sec: 60 }); a.equal(last, 429); s.close();
+  a.equal(await post('{'), 400); a.equal(await post({ id: id(1), sec: 60, stage: 2 }), 204); a.equal(br.sum().played, 1); let last; for (let i = 0; i < 45; i++) last = await post({ id: id(1), sec: 60 }); a.equal(last, 429);
+  const bug = (b, h) => fetch(u + '/bug', { method: 'POST', body: JSON.stringify(b), headers: h }).then(r => r.status), B = { text: 'กดแล้วค้าง', stage: 3, scr: '<b>', contact: 'line' };
+  a.equal(await bug({ text: 'ก' }), 400); a.equal(await bug(null), 400); a.equal(await bug(B, { origin: 'http://evil.test' }), 403); a.equal(await bug(B), 204); a.ok(got[0].text.includes('กดแล้วค้าง') && !got[0].text.includes('<b>') && got[0].login === ''); await bug(B); await bug(B); a.equal(await bug(B), 429); a.equal(got.length, 3); s.close();
   require('child_process').execFileSync(process.execPath, [path.join(__dirname, '../bangrachan/test/core.test.js')]);   // the game's own rules, before anything goes live
   console.log('ok');
 })().catch(e => { console.error(e); process.exit(1); });
