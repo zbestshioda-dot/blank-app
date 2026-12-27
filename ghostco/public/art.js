@@ -24,6 +24,10 @@
     nok: { skin: '#f6cba6', top: '#59b9e8', leg: '#28406e', back: p('M22 50q0-37 38-37t38 37v52h-76z', '#2f2036'), hair: p('M25 52q2-33 35-33t35 33q-7-17-24-22q-23 14-46 22z', '#2f2036'), more: p('M46 86l14 14 14-14', '#fff') },
     chok: { skin: '#dda06f', top: '#ff7ab0', leg: '#fff3d1', back: '', hair: p('M24 44q-2-31 36-31t36 31q-12-15-36-15t-36 15z', '#1d1a2c'), more: r(32, 46, 25, 17, '#1d1a2c', 6) + r(63, 46, 25, 17, '#1d1a2c', 6) + p('M57 52h6M37 51l7 0M68 51l7 0', 'none', 'stroke="#fff" stroke-width="2.5"') + p('M42 86q18 34 36 0', 'none', 'stroke="#20122e" stroke-width="9"') + p('M42 86q18 34 36 0', 'none', 'stroke="#ffc21a" stroke-width="4.5"') + c(60, 107, 8, '#ffc21a') },
     dech: { skin: '#c98a5e', top: '#7fa65a', leg: '#7a4a33', back: '', hair: p('M25 44q0-28 35-28t35 28l-9-12-52 0z', '#d6d2dc'), more: p('M36 120h48v12h-48z', '#d9413c') + p('M46 120v12M58 120v12M70 120v12M36 126h48', 'none', 'stroke="#fff" stroke-width="2"') + p('M36 44l13-2M84 44l-13-2', 'none', 'stroke="#d6d2dc" stroke-width="6"') + p('M33 68l6 3M87 68l-6 3', 'none', T) },
+    chai: { skin: '#d8c3a5', top: '#8fc7e8', leg: '#5b6b8a', back: '', hair: p('M25 45q0-10 6-14h58q6 4 6 14z', '#dcd8e2') + p('M25 34q2-24 35-24t35 24z', '#28406e') + p('M22 34h58q14 0 20 8h-78z', '#1b2c50') + c(60, 23, 6, '#ffc21a', T), more: p('M44 67q8-7 16-1q8-6 16 1q-8 6-16 1q-8 5-16-1z', '#dcd8e2', T) + p('M48 86l12 10 12-10', '#fff', T) },
+    yak: { skin: '#b9784c', top: '#28406e', leg: '#1b2c50', back: p('M22 92q38-18 76 0l8 32h-92z', '#28406e'), hair: p('M23 40q0-24 37-24t37 24z', '#1b2c50') + p('M18 40h84q-10 9-42 9t-42-9z', '#101b36') + c(60, 29, 6, '#ffc21a', T), more: p('M53 85l7 9 7-9M60 94v30', 'none', T) + r(66, 101, 18, 15, '#1b2c50', 2, T) + p('M70 101q-4-14 1-15q4 2 3 15M77 101q0-14 5-13q3 3 0 13', '#fff', T) + c(40, 102, 5, '#ffc21a', T) },
+    jaem: { skin: '#e0b08a', top: '#c2467f', leg: '#6b3f9c', back: c(60, 10, 12, '#eceaf2') + p('M104 60v106', 'none', 'stroke="#20122e" stroke-width="8"') + p('M104 60v106', 'none', 'stroke="#c08a4e" stroke-width="3.500"') + p('M94 140h20l5 28h-30z', '#e8c268'), hair: p('M24 48q-2-32 36-32t36 32q-10-14-36-16q-26 2-36 16z', '#eceaf2') + p('M26 34q34-14 68 0', 'none', 'stroke="#38b6a7" stroke-width="7"'), more: p('M42 96h36l5 38h-46z', '#fff6df') + p('M46 96l2-10M74 96l-2-10', 'none', T) + p('M34 64l6 2M86 64l-6 2M36 70l5 0M84 70l-5 0', 'none', 'stroke-width="2"') },
+    muay: { skin: '#fbd9bb', top: '#e8313f', leg: '#20122e', back: p('M22 48q0-36 38-36t38 36v38h-76z', '#241a33'), hair: p('M23 54q-2-40 37-40t37 40q-5-6-7-14h-60q-2 8-7 14z', '#241a33') + p('M25 42q0-34 35-34t35 34', 'none', 'stroke="#ffc21a" stroke-width="4"') + r(18, 48, 11, 18, '#ffc21a', 5), more: p('M24 66q4 14 20 13', 'none', 'stroke-width="3"') + c(46, 78, 3.5, '#ffc21a', T) + p('M60 84v12l12 8', 'none', 'stroke="#ffc21a" stroke-width="3"') + p('M48 83q12 8 24 0', 'none', 'stroke="#ffc21a" stroke-width="4"') },
     may: { skin: '#f8cfab', top: '#24b39b', leg: '#2b2b48', back: p('M21 48q0-35 39-35t39 35v32h-78z', '#4a2433'), hair: p('M24 53v-10q4-26 36-26t36 26v10q-10-14-12-20q-24 6-60 20z', '#4a2433'), more: p('M46 85l14 30 14-30', 'none', 'stroke="#ff4f64" stroke-width="4"') + r(50, 112, 20, 16, '#fff', 3) + r(54, 116, 6, 7, '#ff7ab0', 1, N) },
   };
   function person(id, mood = 'calm', cls = '') {
@@ -44,14 +48,27 @@
     pret: e => p('M84 118q16-7 32 0l12 92q-4 54-12 66l-10-2-4-60-6 60-11 2q-13-20-13-66z', '#8b86b8') + p('M88 142q12 7 25 0M86 156q14 8 29 0M85 170q15 8 31 0', 'none', T) + p('M76 194q24 10 50 0l4 26q-29 10-58 0z', '#7a4a33') + p('M84 124q-36 26-40 100M116 124q34 28 38 98', 'none', 'stroke="#20122e" stroke-width="17"') + p('M84 124q-36 26-40 100M116 124q34 28 38 98', 'none', 'stroke="#8b86b8" stroke-width="9"')
       + p('M44 220q-19 6-18 32l8-10 2 21 9-17 6 19 5-19 8 11q0-29-20-37zM154 218q19 6 18 32l-8-10-2 21-9-17-6 19-5-19-8 11q0-29 20-37z', '#8b86b8') + p('M100 122q3-26-14-44', 'none', 'stroke="#20122e" stroke-width="20"') + p('M100 126q3-28-14-48', 'none', 'stroke="#8b86b8" stroke-width="12"')
       + `<g transform="rotate(-20 76 52)">${p('M36 44q-2-34 40-34t40 34q0 26-18 38q-22 14-44 0q-18-12-18-38z', '#8b86b8')}${p('M44 20q-7-8-15-7M60 12q-3-9-11-12M92 12q4-8 12-10M106 20q8-6 14-4', 'none')}<g class="eyes">${c(58, 46, 14, '#fff')}${c(94, 46, 14, '#fff')}${c(60, 48, 4.5, '#e23c4a', N)}${c(92, 48, 4.5, '#e23c4a', N)}</g>${p('M42 64q8 5 14 1M110 64q-8 5-14 1', 'none', T)}<g class="m0">${c(76, 74, 3.5, K)}</g><g class="m1">${el(76, 74, 6, 8, K)}</g></g>` + e,
+    krasue: e => p('M36 92q-10-84 64-84t64 84q4 60 18 96q-24-4-30-26q-2 24-14 34q-12-14-12-34h-52q0 20-12 34q-12-10-14-34q-6 22-30 26q14-36 18-96z', '#2b1a3a') + p('M92 140h16l-4 122q-4 10-8 0z', '#ffe9d8') + p('M89 166h22M90 184h20M91 202h18M92 220h16', 'none', T)
+      + p('M100 172q-40-2-36 24q4 20 32 14q30-6 34 14q2 22-28 20q-26-2-24 18', 'none', 'stroke="#20122e" stroke-width="20"') + p('M100 172q-40-2-36 24q4 20 32 14q30-6 34 14q2 22-28 20q-26-2-24 18', 'none', 'stroke="#ff8fae" stroke-width="12"') + p('M118 172q14-14 24 0q8 14-20 32q-20-24-4-32z', '#e8313f') + c(136, 178, 3, '#fff', N)
+      + p('M52 84q0-52 48-52t48 52q0 60-48 60t-48-60z', '#c9f5b8') + p('M50 88q-2-60 50-60t50 60q-10-30-34-40q-22 26-66 40z', '#2b1a3a')
+      + `<g class="eyes">${el(80, 92, 11, 13, '#fff')}${el(122, 92, 11, 13, '#fff')}${c(82, 95, 5, '#e23c4a', N)}${c(120, 95, 5, '#e23c4a', N)}</g>` + el(66, 112, 7, 4, '#ff9fae', N) + el(136, 112, 7, 4, '#ff9fae', N) + `<g class="m0">${p('M88 118q13 11 26 0', 'none')}${p('M92 121l3 6 3-5', '#fff', T)}</g><g class="m1">${p('M78 114h46q-2 24-23 24t-23-24z', '#5b1030')}${p('M82 114l5 9 5-9M110 114l5 9 5-9', '#fff', T)}</g>` + e,
+    am: e => p('M30 236q-26-20-14-70q10-46 34-60q-4-62 50-62t50 62q24 14 34 60q12 50-14 70z', '#3a2d63') + p('M44 218q56 26 112 0', 'none', 'stroke-opacity=".5"') + p('M100 44q-14-22 4-34q-2 14 12 16q-10 4-8 18z', '#3a2d63')
+      + p('M40 150q-24 30 4 52q18 8 26-8M160 150q24 30-4 52q-18 8-26-8', '#4b3b7d') + el(62, 246, 32, 15, '#4b3b7d') + el(138, 246, 32, 15, '#4b3b7d') + p('M44 250v-8M54 254v-8M146 254v-8M156 250v-8', 'none', T)
+      + `<g class="eyes">${el(80, 92, 17, 20, '#fff')}${el(122, 92, 17, 20, '#fff')}${c(84, 98, 6, K, N)}${c(118, 98, 6, K, N)}</g>` + el(100, 176, 42, 30, '#54448c', N) + p('M97 184q4 5 8 0', 'none', T) + `<g class="m0">${p('M88 128q13-9 26 0', 'none')}</g><g class="m1">${p('M72 122h58q-4 28-29 28t-29-28z', '#5b1030')}${r(80, 122, 12, 10, '#fff', 1, T)}${r(110, 122, 12, 10, '#fff', 1, T)}</g>` + e,
   };
   const EXTRA = {
     soda: '<g transform="translate(152 160)">' + p('M4 0h12v12q8 5 8 15v30h-28v-30q0-10 8-15z', '#ff2f4a') + r(-4, 30, 28, 14, '#fff', 0, T) + '</g>',
     seek: p('M46 198l12 4M142 202l12-4', 'none'), last: '', vow: '<g transform="translate(150 60) rotate(12)">' + r(0, 0, 40, 54, '#fff', 3) + p('M7 12h26M7 22h26M7 32h18M7 43h26', 'none', T) + '</g>',
     rice: '<g transform="rotate(-20 76 52)">' + p('M12 22q64-22 128 0q-20 9-34 6l-14-28h-32l-14 28q-14 3-34-6z', '#e8c268') + p('M50 12h52', 'none', T) + '</g>',
     ceil: '<g transform="rotate(-20 76 52)">' + p('M34 28q2-30 42-30t42 30l8 5q-50 9-100 0z', '#ffc21a') + p('M60 3q16 8 32 0', 'none') + '</g>',
+    body: r(118, 38, 30, 22, '#ffd23c', 8, 'transform="rotate(24 133 49)"') + c(130, 48, 2.5, K, N) + c(139, 53, 2.5, K, N),
+    light: p('M50 72q4-46 50-46t50 46q-22-22-50-22t-50 22z', '#fff6df') + p('M66 78q8-6 18-2M134 78q-8-6-18-2M62 124l8 3M138 124l-8 3', 'none', T) + c(148, 60, 9, '#fff6df'),
   };
-  const ghost = (kind, id = '', cls = '') => `<svg class="o gh ${cls}" viewBox="0 0 200 280">${GHOST[kind](EXTRA[id] || '')}</svg>`;
+  // งานด่วน: ของติดมือบอกว่าเคยเป็นใคร (เรียงตาม D.WHO)
+  const PROP = [r(0, 8, 44, 36, '#d99a55') + p('M0 22h44M22 8v14', 'none', T), c(12, 26, 13, '#8fd3df') + c(36, 26, 13, '#8fd3df') + r(18, 8, 12, 14, '#2a2338', 3), r(4, 2, 36, 46, '#2a2338', 5) + r(10, 8, 24, 10, '#6ff0a8', 1, T) + [0, 1, 2, 3, 4, 5].map(i => c(14 + i % 3 * 8, 27 + (i / 3 | 0) * 10, 2.5, '#fff', N)).join(''),
+    p('M16 22h14l-3 28h-8z', '#2a2338') + c(23, 13, 13, '#dfe9ff') + p('M12 10h22M13 17h20', 'none', T), p('M8 46L28 20q-6-14 6-20l2 12 10 2q0 14-12 12L14 50z', '#c9c6d6'), r(-4, 16, 54, 14, '#ffd23c', 1) + p('M4 16v7M14 16v7M24 16v7M34 16v7M44 16v7', 'none', T), p('M6 24q2-20 24-18q20 6 14 24q-10 22-28 14q-12-6-10-20z', '#ffc21a') + p('M30 6q2-10 14-8q-2 10-14 8z', '#4fae4d', T), p('M2 18l30-14v40l-30-14z', '#e8313f') + p('M32 12h8v24h-8z', '#fff6df') + p('M8 32l4 16h8l-3-13', '#2a2338', T)].map(x => `<g transform="translate(148 196)">${x}</g>`);
+  const extra = id => EXTRA[id] || (String(id).startsWith('q-') ? PROP[id.split('-')[2]] : '') || '';
+  const ghost = (kind, id = '', cls = '') => `<svg class="o gh ${cls}" viewBox="0 0 200 280">${GHOST[kind](extra(id))}</svg>`;
 
   // ---------- ห้อง (300 × 340 · พื้นอยู่ที่ 280) ----------
   const base = (wall, stripe, floor, line) => r(-10, -400, 320, 690, wall, 0, N) + stripe + TOP + p('M-10 280h320v300h-320z', floor) + p(line, 'none', 'stroke-opacity=".45" stroke-width="3"');
@@ -91,16 +108,6 @@
   const roof = `<svg class="o" viewBox="0 0 390 74" preserveAspectRatio="none">${p('M-6 74L70 14h250l76 60z', '#d6433c')}${p('M36 42h318M10 60h370M100 15l-24 58M160 15l-10 58M230 15l10 58M290 15l24 58', 'none', 'stroke="#a62a30" stroke-width="4"')}${p('M60 16l-14-14M330 16l14-14', 'none', 'stroke-width="7"')}</svg>`;
   const room = (id, cls = '', fit = 'xMidYMax slice') => `<svg class="o rm ${cls}" viewBox="0 0 300 340" preserveAspectRatio="${fit}">${ROOM[id]()}</svg>`;
 
-  // ---------- หน้าออฟฟิศ (390 × 470) ----------
-  function office(hired) {
-    const w = (x, y, i) => `<g>${r(x, y, 70, 66, hired[i] ? '#ffe27a' : '#24345f', 3)}${hired[i] ? `<svg x="${x + 6}" y="${y + 4}" width="58" height="62" viewBox="${hired[i].kind === 'pret' ? '0 0 160 170' : '10 0 180 192'}">${GHOST[hired[i].kind](EXTRA[hired[i].id] || '')}</svg>` : ''}${p(`M${x + 35} ${y}v66`, 'none', 'stroke-opacity=".35"')}${r(x - 5, y + 64, 80, 9, '#f3d9a4', 2)}</g>`;
-    return `<svg class="o ofc" viewBox="0 0 390 470" preserveAspectRatio="xMidYMax slice">${r(-200, -200, 800, 700, '#10275a', 0, N)}${c(322, 62, 34, '#fff6c4', N)}${[[30, 40], [80, 92], [140, 26], [215, 44], [262, 20], [372, 130], [18, 150], [250, 88]].map(b => c(b[0], b[1], 2.5, '#fff', N)).join('')}
-    ${p('M-60 200h100v240h-100zM352 176h140v260h-140z', '#0b1b42', N)}${[[0, 230], [14, 280], [366, 210], [368, 262]].map(b => r(b[0], b[1], 14, 20, '#ffcf5a', 1, N)).join('')}
-    ${r(46, 84, 300, 340, '#1fa596', 3)}${r(36, 72, 320, 18, '#f3d9a4', 3)}${p('M46 256h300', 'none')}${w(64, 106, 0)}${w(161, 106, 1)}${w(258, 106, 2)}${w(64, 184, 3)}${w(161, 184, 4)}${w(258, 184, 5)}
-    ${r(28, 264, 336, 60, '#e8313f', 6)}${r(36, 272, 320, 44, '#ffd23c', 4, T)}<text x="196" y="304" text-anchor="middle" class="sign">บริษัทปราบผี จำกัด</text>
-    ${r(62, 330, 268, 96, '#152a52', 0)}${r(70, 338, 120, 88, '#ffe9a8', 0)}${r(200, 338, 122, 88, '#ffe9a8', 0)}${p('M130 338v88M261 338v88', 'none')}${r(80, 350, 40, 26, '#fff', 1, T)}<text x="100" y="367" text-anchor="middle" class="tiny">เปิดดึก</text>
-    ${r(-200, 424, 800, 100, '#3a3148', 0)}${p('M0 452h40M80 452h40M160 452h40M240 452h40M320 452h40', 'none', 'stroke="#ffd23c" stroke-width="5"')}</svg>`;
-  }
   const van = `<svg class="o van" viewBox="0 0 170 100">${p('M8 30q0-16 16-16h86q14 0 22 14l12 20 16 6v28h-152z', '#fff6df')}${p('M8 56h152v26h-152z', '#e8313f')}${p('M106 24h6q8 0 13 9l8 15h-27zM22 24h34v24h-34zM64 24h34v24h-34z', '#8fd3df')}${c(40, 82, 15, K)}${c(40, 82, 6, '#c9c6d6')}${c(128, 82, 15, K)}${c(128, 82, 6, '#c9c6d6')}${p('M50 14v-8h26v8', '#ff4f64')}${c(154, 66, 5, '#ffe066')}</svg>`;
   const phone = `<svg class="o ic" viewBox="0 0 60 60">${p('M10 34q0-14 20-14t20 14l4 16h-48z', '#e8313f')}${c(30, 38, 9, '#fff6df')}${c(30, 38, 3, K)}${p('M4 22q0-14 26-14t26 14v6h-15v-7q-11-4-22 0v7h-15z', '#ff5a5a')}</svg>`;
   const GEAR = {
@@ -111,5 +118,5 @@
   };
   const gear = id => `<svg class="o ic" viewBox="0 0 60 60">${GEAR[id]}</svg>`;
   const eyes = `<svg class="o" viewBox="0 0 200 180">${r(4, 4, 192, 172, K, 18)}<g class="eyes">${el(72, 88, 17, 22, '#fff')}${el(128, 88, 17, 22, '#fff')}${c(74, 92, 6, '#e23c4a', N)}${c(126, 92, 6, '#e23c4a', N)}</g></svg>`;   // (ไม่บอกว่าเป็นผีชนิดไหน)
-  window.ART = { eyes, person, ghost, room, roof, office, van, phone, gear, svg: { p, r, c, el } };
+  window.ART = { eyes, person, ghost, room, roof, van, phone, gear, svg: { p, r, c, el } };
 })();

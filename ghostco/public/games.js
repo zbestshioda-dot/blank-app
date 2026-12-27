@@ -55,6 +55,22 @@
       J.forEach((j, i) => j.onpointerdown = () => { if (i === at) { b.querySelectorAll('.pips i')[got].className = 'y'; got++; SND.play('ok'); j.classList.remove('up'); at = -1; left = .3; if (got === need) done(true); } else { SND.play('empty'); j.classList.remove('no'); void j.offsetWidth; j.classList.add('no'); } });
       return { time: 13, tick: dt => { left -= dt; if (left > 0) return; if (at >= 0) { J[at].classList.remove('up'); at = -1; left = .25; } else { let k; do k = Math.random() * 6 | 0; while (k === b._l); b._l = at = k; J[k].classList.add('up'); left = up; } } };
     },
+    // ส่องไฟตามกระสือให้ค้างบนตัว
+    light(b, o, done) {
+      let t = Math.random() * 9, v = 0, x = -99, y = -99, on = false; const Q = 52 + (o.more || 0) * 2;
+      b.innerHTML = `<div class="lamp"><span>${ART.ghost('krasue')}</span><div class="dk1"></div></div><div class="bar"><i></i></div><p class="tip">ลากไฟฉายตามหน้ากระสือ อย่าให้หลุดแสง</p>`;
+      const f = $(b, '.lamp'), g = $(b, 'span'), i = $(b, '.bar i'), at = e => { const q = f.getBoundingClientRect(); x = e.clientX - q.left; y = e.clientY - q.top; f.style.setProperty('--x', x + 'px'); f.style.setProperty('--y', y + 'px'); }; f.style.setProperty('--q', Q + 'px');
+      f.onpointerdown = e => { try { f.setPointerCapture(e.pointerId); } catch { } at(e); }; f.onpointermove = at;
+      return { time: 14, tick: dt => { t += dt; const W = f.clientWidth, H = f.clientHeight, gx = W / 2 + Math.sin(t * 1.15) * W * .34, gy = H / 2 + Math.sin(t * 1.9) * H * .24; g.style.transform = `translate(${gx}px,${gy}px)`; const h = Math.hypot(gx - x, gy - y) < Q; if (h !== on) { on = h; f.classList.toggle('on', h); if (h) SND.play('tap'); } v = Math.max(0, v + (h ? dt : -dt * .3)); i.style.width = v / 3.2 * 100 + '%'; if (v >= 3.2) done(true); } };
+    },
+    // ผีอำทับอก: แตะข้างที่ไฟติดเพื่อดิ้นหลุด
+    sway(b, o, done) {
+      let v = 0, s = 0; const need = Math.max(8, 14 - Math.round((o.more || 0) / 3));
+      b.innerHTML = `<div class="mash"><div class="shake amz">${ART.ghost('am')}</div><div class="bar"><i></i></div><div class="lr"><button class="big" data-i="0">ดิ้นซ้าย</button><button class="big" data-i="1">ดิ้นขวา</button></div></div>`;
+      const i = $(b, '.bar i'), k = $(b, '.shake'), B = [...b.querySelectorAll('.big')], lit = () => B.forEach((e, n) => e.classList.toggle('lit', n === s)); lit();
+      B.forEach((e, n) => e.onpointerdown = () => { if (n === s) { v++; SND.play('hit'); if (Math.random() < .7) s = 1 - s; } else { v = Math.max(0, v - 2); SND.play('empty'); } i.style.width = v / need * 100 + '%'; k.style.transform = `translateX(${n ? 16 : -16}px) rotate(${n ? 7 : -7}deg)`; lit(); if (v >= need) done(true); });
+      return 9 + (o.more || 0) / 8;
+    },
   };
   // หน้าต่างเกม: หัวข้อ เวลา แล้วปิดเองเมื่อจบ
   function play(name, o = {}) {
