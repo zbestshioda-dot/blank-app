@@ -1,9 +1,9 @@
 // ศึก: ตัวละครตีเอง ผู้เล่นกดจังหวะสำคัญ (GDD 6.1) · ไม่แตะหน้าจอ ส่งเหตุการณ์ผ่าน ev[]
 (root => {
 const N = typeof module !== 'undefined', D = N ? require('./data.js') : root.D, C = N ? require('./core.js') : root.C, pick = C.pick;
-const T = C.TUNE = { foe: 1.25, lin: .1, hp: 1.9, atk: 1.35, beat: .7, ok: .17, boss1: .85, ease: { 6: .92, 7: .85 }, coin1: 1.5 }; // เพลเทส 27 ธ.ค.: boss1 = แม่ทัพบทที่ 1, ease = ทุกตัวในด่าน 7 และ 8 อ่อนลง, coin1 = เบี้ยจากศึกด่าน 1–8
+const T = C.TUNE = { foe: 1.25, lin: .1, hp: 1.9, atk: 1.35, beat: .7, ok: .17, boss1: .85, ease: { 6: .92, 7: .85, 8: .85 }, coin1: 1.5 }; // เพลเทส 27 ธ.ค.: boss1 = แม่ทัพบทที่ 1, ease = ทุกตัวในด่าน 7–9 อ่อนลง, coin1 = เบี้ยจากศึกด่าน 1–8
 C.foePow = n => Math.pow(T.foe, n) * (1 + n * T.lin);
-C.NEED = [340,690,700,1010,1580,1560,1760,2600,4370,6810]; // พลังที่ 'สู้เอง' ชนะราว 8/10 วัดจาก test/power.js
+C.NEED = [340,690,700,1010,1580,1560,1760,2600,3570,6810]; // พลังที่ 'สู้เอง' ชนะราว 8/10 วัดจาก test/power.js
 C.need = n => C.NEED[n];
 C.stageInfo = n => ({ ch: Math.floor(n / 5), no: n % 5, boss: n % 5 === 4, name: `บทที่ ${Math.floor(n / 5) + 1} ด่าน ${n % 5 + 1}` });
 C.foe = (id, ch) => id === 'BOSS' ? { hp: 1050, atk: 42, iv: 2, boss: 1, ...D.CH[ch].boss } : D.FOE[id];
