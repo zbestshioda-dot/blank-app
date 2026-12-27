@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>จิ๋วบ้านยาย: จอจำลอง</title>
+<style>
+/*FONTS*/
+:root{--ink:#17302c;--deep:#1f4a43;--mint:#8cc5b0;--white:#f8f9f4;--blue:#2b4fa0;--gold:#e9b53b;--red:#cf3d2c}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}html,body{height:100%}
+body{background:#16332e;color:var(--ink);font:500 15px/1.4 K2D,sans-serif;display:grid;place-items:center;overflow:hidden}
+#app{width:min(100vw,480px,62dvh);height:100dvh;max-height:900px;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto auto;overflow:hidden;background:var(--deep)}
+#top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:max(8px,env(safe-area-inset-top)) 12px 8px;color:var(--white);font-weight:700}
+#eyes{display:flex;gap:4px;align-items:center}#eyes i{width:19px;height:12px;border:2px solid var(--white);border-radius:50%;opacity:.4;position:relative}#eyes i.on{opacity:1;background:var(--white)}#eyes i.on::after{content:"";position:absolute;inset:1px 5px;border-radius:50%;background:var(--ink)}
+#bag{font-variant-numeric:tabular-nums}
+#stage{position:relative;min-height:0;overflow:hidden}#stage svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;display:block}
+.pan{background-color:var(--white);background-image:repeating-linear-gradient(0deg,#2b4fa012 0 14px,transparent 14px 28px),repeating-linear-gradient(90deg,#2b4fa012 0 14px,transparent 14px 28px)}
+#say{min-height:56px;padding:8px 14px;border-top:4px solid var(--blue);display:grid;place-items:center;text-align:center;text-wrap:balance;font:700 17px/1.35 Mali}
+#say.hot{background:var(--red);color:#fff}
+#cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:8px 10px}
+.c{font:inherit;color:inherit;border:3px solid var(--blue);border-radius:20px;background:#fff;padding:6px 4px 9px;min-height:166px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;position:relative;overflow:hidden;cursor:pointer;touch-action:manipulation;transition:transform .1s}
+.c>*{position:relative}.c::before{content:"";position:absolute;inset:0;background:#ffdf85;transform:scaleX(var(--p,0));transform-origin:0 0}
+.c:active{transform:scale(.96)}.c.go{border-color:var(--gold)}button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.c svg{width:72px;height:60px}.c b{font:700 16px/1.2 Mali}.c .g{font-weight:700;font-size:23px;line-height:1}.c .t{font-size:14px;font-variant-numeric:tabular-nums}
+#foot{display:flex;gap:8px;padding:0 10px max(10px,env(safe-area-inset-bottom))}
+#foot button{flex:1;min-height:52px;border:0;border-radius:16px;background:var(--deep);color:#fff;font:700 17px Mali;cursor:pointer;padding:4px}
+#foot #help{background:var(--gold);color:var(--ink)}#foot [hidden]{display:none}#foot button[disabled]{opacity:.45}
+.pop{font:700 34px Mali;fill:#fff;stroke:var(--ink);stroke-width:7px;paint-order:stroke;stroke-linejoin:round}
+@media (max-height:700px){.c{min-height:134px}.c svg{height:42px}#say{min-height:48px;font-size:15px}#foot button{min-height:46px}}
+</style></head><body>
+<main id="app"><div id="top"><div id="eyes" role="img" aria-label="ยายหันมาแล้วกี่ครั้ง"></div><div id="bag"></div></div><div id="stage"></div>
+<div id="say" class="pan" aria-live="polite"></div><div id="cards" class="pan"></div><div id="foot" class="pan"><button id="home"></button><button id="help" hidden></button></div></main>
+<script>
+'use strict';
+const INK = '#17302c', S = `stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`, $ = q => document.querySelector(q), $$ = q => [...document.querySelectorAll(q)];
+// rules = jiw/tools/round.js
+const R = { val: [1, 4, 12], sec: [.6, 1.3, 2.6], heavy: 150, away: [.8, 6], warn: [1.5, .6], look: [1.4, 2.6], cat: .25, looks: 8, help: 1.6 };
+const btw = ([a, b]) => a + (b - a) * Math.random(), pick1 = a => a[Math.floor(Math.random() * a.length)];
+const NAME = ['ข้าวสุก', 'น้ำตาลก้อน', 'ทองหยอด'];
+const ART = [
+ `<ellipse cx="36" cy="38" rx="22" ry="11" fill="#fff" ${S}/><ellipse cx="29" cy="28" rx="14" ry="7" fill="#fff" ${S} transform="rotate(-24 29 28)"/><path d="M27 36 q8 -3 16 0" stroke="#b9c7c0" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+ `<path d="M14 24 L36 13 L58 24 L36 35z" fill="#fff" ${S}/><path d="M14 24V44L36 55V35z" fill="#e3ebe6" ${S}/><path d="M58 24V44L36 55V35z" fill="#cbd9d2" ${S}/><path d="M30 21l4 -2M38 26l5 -2" stroke="#b9c7c0" stroke-width="3" stroke-linecap="round"/>`,
+ `<path d="M36 5 Q40 18 52 28 Q62 39 53 49 Q36 60 19 49 Q10 39 20 28 Q32 18 36 5z" fill="#f2a71b" ${S}/><path d="M24 36 q-3 7 4 11" stroke="#fff3c4" stroke-width="5" fill="none" stroke-linecap="round"/>`];
+// ---------- grandma: kind face, but at this size every look is a searchlight
+function granny(m) {
+  const wide = m === 'got', lx = wide ? 0 : 'L';
+  return `<g ${S}><path d="M70 330 Q74 262 134 250 H256 Q316 262 320 330z" fill="#e98d9f"/><g fill="#fff" stroke="none" opacity=".85">${[[100, 292], [140, 276], [250, 276], [292, 296], [120, 316], [270, 318]].map(([x, y]) => `<circle cx="${x - 5}" cy="${y}" r="4"/><circle cx="${x + 5}" cy="${y}" r="4"/><circle cx="${x}" cy="${y - 5}" r="4"/><circle cx="${x}" cy="${y + 5}" r="4"/>`).join('')}</g><path d="M160 246 Q195 282 230 246z" fill="#e0a97e"/>
+  <circle cx="195" cy="52" r="25" fill="#d5dbd8"/><path d="M98 160 Q86 66 195 62 Q304 66 292 160z" fill="#d5dbd8"/>
+  <path d="M94 166 q-17 -6 -14 14 q3 20 20 20z M296 166 q17 -6 14 14 q-3 20 -20 20z" fill="#e0a97e"/><path d="M98 160 Q100 96 195 94 Q290 96 292 160 Q292 256 195 262 Q98 256 98 160z" fill="#edbb91"/>
+  <path d="M98 150 Q108 88 195 86 Q282 88 292 150 Q262 112 195 116 Q128 112 98 150z" fill="#eef1ef"/>
+  <path d="M128 ${wide ? 126 : 138} q20 -12 40 -1 M222 ${wide ? 125 : 137} q20 -11 40 1" fill="none" stroke="#9aa5a1" stroke-width="6"/>
+  <circle cx="150" cy="172" r="33" fill="#fff"/><circle cx="240" cy="172" r="33" fill="#fff"/><g id="pup"><circle cx="150" cy="174" r="${wide ? 8 : 13}" fill="${INK}"/><circle cx="240" cy="174" r="${wide ? 8 : 13}" fill="${INK}"/><circle cx="154" cy="169" r="3.500" fill="#fff" stroke="none"/><circle cx="244" cy="169" r="3.500" fill="#fff" stroke="none"/></g>
+  ${wide ? '' : `<path d="M117 172 a33 33 0 0 1 66 0 q-33 -17 -66 0z M207 172 a33 33 0 0 1 66 0 q-33 -17 -66 0z" fill="#edbb91" stroke="none"/><path d="M117 172 q33 -17 66 0 M207 172 q33 -17 66 0" fill="none"/>`}
+  <g fill="none" stroke="#b07a1c" stroke-width="5"><circle cx="150" cy="172" r="35"/><circle cx="240" cy="172" r="35"/><path d="M185 168 q10 -8 20 0 M115 168 l-18 -6 M275 168 l18 -6"/></g>
+  <path d="M187 190 q-9 18 0 20 q8 4 16 0 q9 -2 0 -20" fill="none"/>
+  ${wide ? `<ellipse cx="195" cy="234" rx="16" ry="14" fill="#8d2420"/>` : `<path d="M168 228 Q195 243 222 228 Q195 254 168 228z" fill="#c23a35"/>`}
+  <path d="M122 214 q8 7 17 5 M268 214 q-8 7 -17 5 M134 232 q6 7 14 6 M256 232 q-6 7 -14 6" fill="none" stroke="#c48a5e"/></g>`;
+}
+const cat = `<g ${S} transform="translate(195 236)"><path d="M-52 60 Q-60 -6 -44 -44 L-22 -24 H22 L44 -44 Q60 -6 52 60z" fill="#e8963a"/><path d="M-10 -24 v14 M0 -24 v18 M10 -24 v14" stroke-width="4"/><ellipse cx="-21" cy="4" rx="9" ry="11" fill="#f6e36c"/><ellipse cx="21" cy="4" rx="9" ry="11" fill="#f6e36c"/><path d="M-21 -4v16M21 -4v16" stroke-width="4"/><path d="M-5 17h10l-5 6z" fill="#d86a74"/><path d="M0 23q-7 9 -13 2M0 23q7 9 13 2M-30 18l-26 -4M-30 25l-26 4M30 18l26 -4M30 25l26 4" fill="none" stroke-width="2.500"/></g>`;
+// ---------- the gang: running with the loot / standing still dressed as something from the kitchen
+const PAL = [['แตงโม', '#d9503c', 62], ['ฝ้าย', '#7a5fb0', 128], ['ต้น', '#2f7cc0', 318], ['เรา', '#e9b53b', 224]];
+const hair = ['M-14 -31 q0 -15 14 -15 q14 0 14 15 q-7 -8 -14 -8 q-7 0 -14 8z', 'M-14 -29 q-3 -18 14 -18 q17 0 14 18 l0 11 l-5 -1 l0 -14 q-9 -3 -18 0 l0 14 l-5 1z', 'M-14 -33 l2 -10 l6 3 l3 -8 l5 6 l7 -5 l1 8 l5 1 l-2 6z', 'M-14 -32 q0 -15 14 -15 q14 0 14 15 l7 1 l-35 0z'];
+const eyesAt = y => `<circle cx="-5" cy="${y}" r="4.500" fill="#fff" stroke="${INK}" stroke-width="1.500"/><circle cx="5" cy="${y}" r="4.500" fill="#fff" stroke="${INK}" stroke-width="1.500"/><circle cx="-5" cy="${y - 1}" r="2" fill="${INK}"/><circle cx="5" cy="${y - 1}" r="2" fill="${INK}"/>`;
+const HIDE = [
+ `<path d="M-12 -34 Q-15 -2 7 6 Q-2 -8 13 -34 Q0 -43 -12 -34z" fill="#cf3d2c" ${S}/><path d="M-13 -33 q13 -10 26 0 M0 -39 q-2 -11 8 -14" fill="none" stroke="#3f8f4e" stroke-width="6" stroke-linecap="round"/>${eyesAt(-24)}`,
+ `<path d="M-13 2 V-28 Q-13 -36 -6 -38 V-52 H6 V-38 Q13 -36 13 -28 V2z" fill="#7b4a22" ${S}/><rect x="-7" y="-59" width="14" height="9" rx="2" fill="#cf3d2c" ${S}/><rect x="-13" y="-18" width="26" height="14" fill="#f4d35e" ${S}/>${eyesAt(-28)}`,
+ `<path d="M-17 2 Q-21 -20 -14 -26 H14 Q21 -20 17 2z" fill="#d9a55b" ${S}/><path d="M-16 -26 Q0 -50 16 -26z" fill="#c78d42" ${S}/><path d="M-17 -8h34M-9 -26l3 28M9 -26l-3 28" stroke="${INK}" stroke-width="1.500" opacity=".5"/>${eyesAt(-18)}`,
+ `<path d="M-16 -14 Q-16 -46 0 -46 Q16 -46 16 -14 Q16 3 0 3 Q-16 3 -16 -14z" fill="#fdf3df" ${S}/>${eyesAt(-24)}<path d="M-7 -13 q3 3 6 0" stroke="${INK}" stroke-width="2" fill="none"/>`];
+const kid = i => `<path d="M-11 1 q0 -20 11 -20 q11 0 11 20z" fill="${PAL[i][1]}" ${S} stroke-width="2.500"/><circle cy="-29" r="14" fill="#eebf94" ${S} stroke-width="2.500"/><path d="${hair[i]}" fill="${INK}"/><circle cx="-5" cy="-27" r="2" fill="${INK}"/><circle cx="5" cy="-27" r="2" fill="${INK}"/><path d="M-3 -21 q3 3 6 0" stroke="${INK}" stroke-width="2" fill="none"/>`;
+const bowl = `<path d="M-30 4 Q-28 -46 0 -46 Q28 -46 30 4z" fill="#dfe7ea" ${S}/><path d="M-34 4h68" stroke="#2b4fa0" stroke-width="6" stroke-linecap="round"/><path d="M-17 -12 q2 -18 11 -23" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+const stack = n => { let o = '', k = Math.min(9, Math.ceil(n / 9)); for (let i = 0; i < k; i++) o += `<g transform="translate(${Math.sin(i * 2.1) * 3} ${-50 - i * 11})"><rect x="-8" y="-6" width="16" height="12" rx="3" fill="${['#fff', '#f2a71b', '#e3ebe6'][i % 3]}" ${S} stroke-width="2.500"/></g>`; return o; };
+$('#stage').innerHTML = `<svg viewBox="0 0 390 430" preserveAspectRatio="xMidYMax meet" role="img" aria-label="โต๊ะในครัวยาย">
+ <rect x="-300" y="-500" width="1000" height="1000" fill="#8cc5b0"/><path d="${[-120, -60, 0, 60, 330, 390, 450].map(x => `M${x} -500V330`).join('')}" stroke="#6fae98" stroke-width="4"/>
+ <g ${S}><rect x="8" y="70" width="66" height="106" fill="#5d9c88"/><path d="M8 122h66"/><rect x="17" y="88" width="14" height="33" rx="3" fill="#cf3d2c"/><rect x="37" y="95" width="26" height="26" rx="4" fill="#f8f9f4"/><path d="M14 172v-22q0 -9 11 -9t11 9v22z" fill="#e9b53b"/><path d="M42 172v-30h20v30z" fill="#f8f9f4"/><path d="M42 153h20" stroke="#2b4fa0" stroke-width="5"/>
+ <circle cx="352" cy="100" r="27" fill="#f8f9f4"/><path d="M352 100V82M352 100l13 7" stroke-width="4"/><rect x="326" y="160" width="52" height="62" fill="#f8f9f4"/><rect x="326" y="160" width="52" height="16" fill="#cf3d2c"/><text x="352" y="211" text-anchor="middle" font-size="29" font-weight="700" fill="${INK}" stroke="none">๑๓</text></g>
+ <rect x="92" y="14" width="206" height="330" fill="#7b4a22" ${S}/><rect x="104" y="26" width="182" height="320" fill="#ffd98a"/><g id="shade" opacity="0"><path d="M130 360 Q126 210 160 190 Q142 150 160 122 Q176 98 195 100 Q214 98 230 122 Q248 150 230 190 Q264 210 260 360z" fill="#7a4d1c" opacity=".75"/><circle cx="195" cy="92" r="17" fill="#7a4d1c" opacity=".75"/></g>
+ <g id="cur"><g id="cl"><path d="M104 26h92v300q-12 8 -23 0t-23 0t-23 0t-23 0z" fill="#ef9fac" ${S}/>${[[125, 80], [165, 130], [125, 190], [168, 240], [130, 290]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="8" fill="#fff"/><circle cx="${x}" cy="${y}" r="3.500" fill="#e9b53b"/>`).join('')}</g><g id="cr"><path d="M194 26h92v300q-12 8 -23 0t-23 0t-23 0t-23 0z" fill="#ef9fac" ${S}/>${[[260, 60], [218, 110], [262, 160], [220, 210], [260, 270]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="8" fill="#fff"/><circle cx="${x}" cy="${y}" r="3.500" fill="#e9b53b"/>`).join('')}</g></g>
+ <g id="gran" style="display:none"></g><g id="cat" style="display:none">${cat}</g><text id="step" class="pop" x="195" y="250" text-anchor="middle"></text>
+ <path d="M-300 304 H700 V500 H-300z" fill="#f8f9f4"/><path d="${Array.from({ length: 30 }, (_, i) => `M${-200 + i * 28} 304l${(i - 14) * 10} 130`).join('')}M-300 330H700M-300 364H700M-300 406H700" stroke="#2b4fa0" stroke-width="7" opacity=".16"/><path d="M-300 304H700" ${S} stroke-width="5"/>
+ <g transform="translate(20 338)" ${S}><path d="M-34 4 V-40 L2 -62 L38 -40 V4z" fill="#e9b53b"/><path d="M-42 -36 L2 -66 L46 -36" fill="none" stroke="#cf3d2c" stroke-width="8"/><path d="M-9 4v-22q11 -14 22 0v22z" fill="${INK}"/></g>
+ <g ${S}><g transform="translate(96 334)"><path d="M-30 -8 Q-26 18 0 18 Q26 18 30 -8z" fill="#f8f9f4"/><path d="M-30 -8 Q-16 -31 0 -29 Q17 -31 30 -8z" fill="#fff"/><path d="M-32 -8h64" stroke="#2b4fa0" stroke-width="6"/></g>
+ <g transform="translate(190 324)"><path d="M-24 22V-26Q-24 -34 -16 -34H16Q24 -34 24 -26V22z" fill="#d8eef0" fill-opacity=".85"/><path d="M-20 18V-10H20V18z" fill="#fff"/><rect x="-19" y="-43" width="38" height="11" rx="3" fill="#cf3d2c"/></g>
+ <g transform="translate(300 334)"><ellipse cy="8" rx="46" ry="11" fill="#f8f9f4"/><path d="M-46 8q46 20 92 0" fill="none" stroke="#2b4fa0" stroke-width="4"/>${[[-20, 0], [0, 2], [20, 0], [-10, -15], [10, -15], [0, -29]].map(([x, y]) => `<path d="M${x} ${y - 15}q3 8 9 12q4 9 -9 9q-13 0 -9 -9q6 -4 9 -12z" fill="#f2a71b"/>`).join('')}</g></g>
+ <g id="gang">${PAL.map((p, i) => `<g class="k"><ellipse cy="3" rx="17" ry="5" fill="#17302c" opacity=".2"/><g class="b"></g><text class="n" y="21" text-anchor="middle" font-size="12.500" font-weight="700" fill="${INK}">${p[0]}</text></g>`).join('')}</g>
+ <text id="pop" class="pop" x="195" y="66" text-anchor="middle"></text></svg>`;
+let G; const now = () => performance.now() / 1000;
+const need = (c, load) => R.sec[c] * (1 + load / R.heavy);
+function reset() { G = { ph: 'idle', k: 0, over: 0, me: [0, 1, 2, 3].map(() => ({ load: 0, act: null, out: '' })), n: 0 }; $('#gran').style.display = $('#cat').style.display = 'none'; $('#pop').textContent = $('#step').textContent = ''; say('หยิบได้เลย ตอนยายไม่มอง'); cards(); hud(); }
+function say(t, hot) { $('#say').textContent = t; $('#say').classList.toggle('hot', !!hot); }
+function cards() { $('#cards').innerHTML = [0, 1, 2].map(c => `<button class="c" data-c="${c}"><svg viewBox="0 0 72 60" aria-hidden="true">${ART[c]}</svg><b>${NAME[c]}</b><span class="g">+${R.val[c]}</span><span class="t"></span></button>`).join(''); }
+function hud() { const m = G.me[3]; $('#eyes').innerHTML = Array.from({ length: R.looks }, (_, i) => `<i class="${i < G.k ? 'on' : ''}"></i>`).join(''); $('#bag').textContent = `แบกอยู่ ${m.load}`;
+  $$('.c .t').forEach((e, c) => e.textContent = `ขยับ ${need(c, m.load).toFixed(1)} วิ`); $('#home').textContent = G.over ? 'เล่นอีกรอบ' : m.load ? `กลับรัง เก็บ ${m.load}` : 'ยังไม่มีของ'; $('#home').disabled = !G.over && !m.load;
+  const t = G.me.findIndex((x, i) => i < 3 && x.out === 'bowl'); $('#help').hidden = G.over || t < 0; if (t >= 0) { $('#help').textContent = `ช่วย${PAL[t][0]} +6`; $('#help').dataset.i = t; } }
+function phase(p) { const T = now(); G.ph = p; G.t0 = T; $('#step').textContent = '';
+  if (p === 'away') { G.isCat = Math.random() < R.cat; G.t1 = T + btw(R.away); $('#gran').style.display = $('#cat').style.display = 'none'; say(pick1(['ยายไปหลังบ้านแล้ว เร็ว!', 'ทางสะดวก หยิบเลย', 'ได้ยินเสียงละครจากทีวี'])); }
+  if (p === 'warn') { G.t1 = T + Math.max(R.warn[1], R.warn[0] + (R.warn[1] - R.warn[0]) * G.k / (R.looks - 1)); say('มีเสียงเดิน... นิ่งไว้!', 1); }
+  if (p === 'look') { if (G.isCat) { G.t1 = T + .9; $('#cat').style.display = ''; say('แมวเหรอ... ตกใจหมด'); return; }
+    G.t1 = T + btw(R.look); G.k++; $('#gran').innerHTML = granny('scan'); $('#gran').style.display = ''; say(pick1(['"ใครวางพริกไว้ตรงนี้"', '"เอ๊ะ... ของบนโต๊ะมันเยอะขึ้นไหม"', '"แว่นยายอยู่ไหนนะ"', '"ได้ยินเสียงอะไรแว่วๆ"']));
+    G.me.forEach((m, i) => { if (m.act && !m.out) caught(i); }); hud(); } }
+function caught(i) { const m = G.me[i]; m.act = null; if (i < 3) { m.out = 'bowl'; G.k = Math.min(R.looks - 1, G.k + 1); say(`ยายเอาขันครอบ${PAL[i][0]}!`, 1); return; }
+  m.load = Math.floor(m.load / 2); m.out = 'bowl'; $('#gran').innerHTML = granny('got'); $('#pop').textContent = 'มดขึ้น!'; finish(`โดนขันครอบ ของหล่นครึ่งหนึ่ง เหลือ ${m.load}`); }
+function finish(t) { G.over = 1; G.ph = 'end'; $('#step').textContent = ''; say(t); hud(); $$('.c').forEach(b => b.style.setProperty('--p', 0)); }
+function act(i, c, help) { const m = G.me[i], T = now(); if (G.over || m.act || m.out) return; if (G.ph === 'idle') phase('away'); m.act = { c, help, t0: T, t1: T + (help != null ? R.help : need(c, m.load)) }; if (G.ph === 'look' && !G.isCat) caught(i); }
+function done(i) { const m = G.me[i], a = m.act; m.act = null; m.next = now() + .15 + Math.random() * .5; if (a.help != null) { G.me[a.help].out = ''; m.load += 6; if (i === 3) say(`${PAL[a.help][0]}: "ขอบใจ เอานี่ไป"`); } else m.load += R.val[a.c]; hud(); }
+function bots(T) { for (let i = 0; i < 3; i++) { const m = G.me[i]; if (m.act || m.out || T < (m.next || 0)) continue; const g = [2.2, .4, 1.1][i], room = G.ph === 'away' ? R.away[0] + 1 - (T - G.t0) + g : G.ph === 'look' && G.isCat ? .7 : 0, c = [2, 1, 0].find(c => need(c, m.load) < room); if (c != null) act(i, c); if (m.load > [90, 40, 60][i]) { m.out = 'home'; } } }
+function frame() {
+  const T = now(), w = T;
+  if (!G.over && G.ph !== 'idle') { if (!G.hold) bots(T); G.me.forEach((m, i) => { if (m.act && T >= m.act.t1) done(i); });
+    if (T >= G.t1) { if (G.ph === 'away') phase('warn'); else if (G.ph === 'warn') phase('look'); else if (G.k >= R.looks) finish(`ยายปิดไฟนอนแล้ว ได้ของครบ ${G.me[3].load}`); else phase('away'); } }
+  const age = T - (G.t0 || T), warn = G.ph === 'warn', look = G.ph === 'look' || (G.over && $('#gran').style.display === ''), still = warn || G.ph === 'look';
+  $('#shade').setAttribute('opacity', warn ? .9 : 0); $('#shade').setAttribute('transform', `translate(${warn ? (1 - Math.min(1, age / (G.t1 - G.t0))) * 90 : 0} ${warn ? Math.abs(Math.sin(age * 9)) * -5 : 0})`);
+  if (warn) { $('#step').textContent = Math.sin(age * 9) > 0 ? 'แต๊ะ' : 'แต๊ะ แต๊ะ'; }
+  const op = look ? Math.min(1, age * 7) : 0; $('#cl').setAttribute('transform', `translate(${104 * (1 - op)} 0) scale(${1 - op * .8} 1) translate(${-104 * (1 - op) + 24 * op * 4.2 * 0} 0)`); $('#cl').setAttribute('transform', `translate(104 0) scale(${1 - op * .82} 1) translate(-104 0)`); $('#cr').setAttribute('transform', `translate(286 0) scale(${1 - op * .82} 1) translate(-286 0)`); $('#cl').style.opacity = $('#cr').style.opacity = warn ? .72 : 1;
+  if (look) { const s = .7 + .42 * Math.min(1, age * 6); $('#gran').setAttribute('transform', `translate(195 ${330 - 8 * Math.sin(w * 2)}) scale(${s}) translate(-195 -330)`); const p = $('#pup'); if (p) p.setAttribute('transform', G.over ? '' : `translate(${Math.sin(age * 3.2) * 13} 6)`); }
+  $$('.k').forEach((e, i) => { const m = G.me[i], a = m.act, b = e.querySelector('.b'), base = PAL[i][2], to = a ? a.help != null ? PAL[a.help][2] : [96, 190, 300][a.c] : base, q = a ? (T - a.t0) / (a.t1 - a.t0) : 0, x = base + (to - base) * Math.sin(Math.min(1, q) * Math.PI), key = m.out === 'bowl' ? 'o' : a ? 'r' + (m.load / 9 | 0) : (still ? 'h' : 's') + (m.load / 9 | 0);
+    if (e.dataset.k !== key) { e.dataset.k = key; b.innerHTML = m.out === 'bowl' ? bowl : (key[0] === 'h' ? HIDE[i] : kid(i)) + stack(m.load); }
+    const shake = warn && !a ? Math.sin(T * 60) * .8 : 0; e.setAttribute('transform', `translate(${x + shake} ${398 - (a ? Math.abs(Math.sin(T * 17)) * 7 : 0)}) scale(1.12)`); b.setAttribute('transform', a ? `rotate(${Math.sin(T * 17) * 9 + (m.load > 40 ? Math.sin(T * 5) * 5 : 0)})` : `rotate(${still ? 0 : Math.sin(T * 2 + i) * 2})`); e.style.opacity = m.out === 'home' ? 0 : 1; });
+  const a = G.me[3].act; $$('.c').forEach((b, c) => { const on = a && a.help == null && a.c === c; b.style.setProperty('--p', on ? Math.min(1, (T - a.t0) / (a.t1 - a.t0)) : 0); b.classList.toggle('go', !!on); });
+  requestAnimationFrame(frame);
+}
+$('#cards').addEventListener('pointerdown', e => { const b = e.target.closest('.c'); if (b) act(3, +b.dataset.c); });
+$('#cards').addEventListener('click', e => { const b = e.target.closest('.c'); if (b && !e.detail) act(3, +b.dataset.c); });   // keyboard
+$('#home').onclick = () => { if (G.over) return reset(); const m = G.me[3]; if (m.act || G.ph === 'look' && !G.isCat) return say('ขยับตอนนี้ไม่ได้!', 1); m.out = 'home'; finish(`กลับรังปลอดภัย ได้ของครบ ${m.load}`); };
+$('#help').onclick = e => act(3, 0, +e.currentTarget.dataset.i);
+document.addEventListener('visibilitychange', () => { if (document.hidden) G.hid = now(); else if (G.hid) { const d = now() - G.hid; G.t0 += d; G.t1 += d; G.me.forEach(m => { if (m.act) { m.act.t0 += d; m.act.t1 += d; } }); G.hid = 0; } });
+reset(); requestAnimationFrame(frame);
+window.__t = { G: () => G, phase, act, hud, R };
+</script></body></html>

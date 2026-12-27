@@ -1,0 +1,8 @@
+# จิ๋วบ้านยาย
+
+> เกมใหม่ คนละเกมกับ Lifetown, Origins และเปรตแบกบ้าน ทุกอย่างอยู่ใน `jiw/` เท่านั้น ห้ามใช้โค้ดหรือเซฟร่วมกัน
+
+- แบบเกม: `docs/GDD.md` (ลำดับการเหลา = ข้อ 7) · งานล่าสุด: `STATUS.md`
+- จอจำลอง: `mock/screen.html` (แก้ที่ `screen.src.html` แล้ว `node jiw/mock/build.js <node_modules ที่มี @fontsource/k2d และ mali>`)
+- จำลองกติกา: `node jiw/tools/round.js` ตัวเลข `R` ต้องตรงกับ `R` ในจอจำลองและแบบเกมข้อ 2
+- จบงาน: `node tools/done.js --game jiw --by <ใคร> "ทำอะไรไป" "ต่อไปทำอะไร"`
