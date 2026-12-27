@@ -1,4 +1,71 @@
 // 🌉 piers (user 20 Dec): each run of plank tiles over water is drawn as one wooden pier from tools/cut_pier.py pieces
+// Public interiors. Draw on a 32-pixel grid so the joinery stays aligned across cached tiles.
+const roomFinishes = new Map();
+function finishGroup(rooms, floor, wall, trim, pattern) {
+  for (const key of rooms.split(' ')) roomFinishes.set(key, { floor, wall, trim, pattern });
+}
+finishGroup('toolshop warehouse garage rider', '#ba9069', '#c28461', '#76452d', 'brick');
+finishGroup('restaurant bakery inn', '#d3a16b', '#ffe1af', '#965333', 'wood');
+finishGroup('plantshop petshop furnshop school', '#d5ae80', '#aed1ab', '#76503a', 'wood');
+finishGroup('hospital kitchen cstore', '#d4e1da', '#a3cecd', '#467d80', 'tile');
+finishGroup('office police dealer gym jail', '#b5bbc0', '#a1b5c6', '#46576a', 'tile');
+finishGroup('bank mayorhome condo', '#ddc9ab', '#628887', '#624134', 'stone');
+finishGroup('barber fashion', '#e8cbb6', '#dfa7aa', '#774338', 'stone');
+finishGroup('casino bar arcade adminroom', '#97614c', '#634563', '#472c37', 'club');
+finishGroup('haunt', '#634533', '#705343', '#382623', 'aged');
+
+function roomFinish(style, tx, ty, px, py, size, back) {
+  const { floor, wall, trim, pattern } = style;
+  const box = (x, y, w, h, color) => {
+    ctx.fillStyle = color;
+    const at = n => Math.round(n * TS / 32);
+    ctx.fillRect(px + at(x), py + at(y), w === 32 ? size : at(x + w) - at(x), at(y + h) - at(y));
+  };
+  const tiled = pattern === 'tile' || pattern === 'stone';
+  if (!back) {
+    box(0, 0, 32, 32, shade(floor, (hash(tx, ty) - .5) * .065));
+    if (tiled) {
+      box(0, 0, 32, 1, '#44293238'); box(0, 0, 1, 32, '#44293238');
+      box(1, 1, 31, 1, '#ffffff55'); box(1, 2, 1, 30, '#ffffff33');
+      if (pattern === 'stone') for (const x of [0, 30]) for (const y of [0, 30]) box(x, y, 2, 2, trim);
+    } else {
+      for (let y = 0; y < 32; y += 8) {
+        const row = ty * 4 + y / 8;
+        box(0, y, 32, 1, '#32180e42'); box(0, y + 1, 32, 1, '#ffdfad38');
+        if ((tx + row) % 2 === 0) box((row * 11) % 29, y, 1, 8, '#30142155');
+        for (let i = 0; i < 3; i++) box(Math.floor(hash(tx + i, row) * 21), y + 3 + i, 3 + i * 3, 1, '#38180710');
+      }
+    }
+    if (tileAt(tx, ty - 1) === '#') { box(0, 0, 32, 5, '#27112318'); box(0, 0, 32, 2, '#27112322'); }
+    return;
+  }
+  box(0, -32, 32, 64, wall);
+  if (pattern === 'brick' || pattern === 'tile') {
+    for (let y = -27; y < 13; y += 8) {
+      box(0, y, 32, 1, '#fff2d956');
+      for (let x = (y + 27) % 16; x < 32; x += 16) {
+        box(x, y, 1, 8, '#fff2d956'); box(x + 1, y + 1, 15, 1, '#321b221c');
+      }
+    }
+  } else {
+    for (let x = 0; x < 32; x += 8) {
+      box(x, -27, 1, 40, '#27132420'); box(x + 1, -27, 1, 40, '#fff5d627');
+      if (pattern !== 'aged') for (let y = -22; y < 11; y += 12) {
+        box(x + 4, y, 1, 5, '#fff2cc66'); box(x + 3, y + 2, 3, 1, '#fff2cc66');
+      }
+    }
+  }
+  const dark = shade(trim, -.35), light = shade(trim, .22);
+  box(0, 13, 32, 19, trim);
+  for (const x of [2, 18]) {
+    box(x, 17, 12, 10, light); box(x, 17, 12, 9, dark); box(x + 1, 18, 10, 8, trim);
+  }
+  for (const y of [-32, 12, 28]) {
+    box(0, y, 32, 4, dark); box(0, y + 1, 32, 1, pattern === 'club' || pattern === 'stone' ? '#dfb567' : light);
+    box(0, y + 2, 32, 1, trim);
+  }
+  box(0, -28, 32, 3, '#30182028');
+}
 const PIER_IMG = new Image(), PIER_C = new Map(); let PIER_M = null;
 fetch('assets/pier.json?v=2').then(r => r.json()).then(m => { PIER_M = m; PIER_IMG.onload = () => { PIER_IMG.ok = 1; PIER_C.clear(); clearGroundCache(); PCACHE.clear(); };   /* phones keep shore tiles in PCACHE too: a pier baked before its art arrived stayed blank (user 21 Dec) */ PIER_IMG.src = 'assets/pier.webp?v=4'; }).catch(() => {});
 // a built town project's walkway (the Soi 13 bridge) is drawn by its own art: piers see water there
@@ -104,14 +171,12 @@ function drawTile(ch, tx, ty, px, py, tm) {
     case 'c': tex('g_cobble', tx, ty, px, py); return;
     case 'p': if (!pierTile(tx, ty, px, py, tm)) tex('g_planks', tx, ty, px, py); return;
     case ',': {
-      tex('g_sidewalk', tx, ty, px, py);
       const hz = tileAt(tx - 1, ty) === '=' && tileAt(tx + 1, ty) === '=', vt = tileAt(tx, ty - 1) === '=' && tileAt(tx, ty + 1) === '=';
-      if (hz || vt) { if (!tex('g_asphalt', tx, ty, px, py)) { ctx.fillStyle = '#41464e'; ctx.fillRect(px, py, S, S); } }   // a pavement square between two roads is plain road: no zebra stripes (user 17 Dec)
+      streetSurface(tx,ty,px,py,!(hz || vt));
       return;
     }
     case '=': {
-      if (!tex('g_asphalt', tx, ty, px, py)) { ctx.fillStyle = '#41464e'; ctx.fillRect(px, py, S, S); }
-      const v = hash(tx, ty); ctx.fillStyle = 'rgba(255,255,255,.05)'; ctx.fillRect(px + v * TS * .7, py + (1 - v) * TS * .7, 3, 3);
+      streetSurface(tx,ty,px,py,false);
       const zc = zebraAt(tx, ty);
       if (zc) { ctx.fillStyle = 'rgba(240,242,244,.92)'; for (let i = 0; i < 3; i++) zc === 'v' ? ctx.fillRect(px + (i + .2) * TS / 3, py + 1, TS / 6, TS - 2) : ctx.fillRect(px + 1, py + (i + .2) * TS / 3, TS - 2, TS / 6); return; }
       return;   // no yellow lane lines (user-set 17 Dec)
@@ -128,16 +193,17 @@ function drawTile(ch, tx, ty, px, py, tm) {
       if (',.sk'.includes(tileAt(tx, ty - 1))) { ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.fillRect(px, py, S, Math.max(2, TS / 12)); }
       return;
     }
-    case 'i': { const rm = roomGrid[ty * G.map.w + tx]; if (rm?.rk === 'haunt' && HG_FLOOR.naturalWidth) { ctx.imageSmoothingEnabled = false; ctx.drawImage(HG_FLOOR, (tx % 2) * 48, (ty % 2) * 48, 48, 48, px, py, S, S); return; }
+    case 'i': { const rm = roomGrid[ty * G.map.w + tx]; const finish = roomFinishes.get(rm?.rk); if (finish) return roomFinish(finish, tx, ty, px, py, S, false);
       if (!tex((rm?.rk === 'house' && houseStyle(rm)[0]) || (rm?.rk === 'ghq' && ghqSt(rm, 0)) || FLOOR[rm?.rk] || 'fl_wood', tx, ty, px, py)) { ctx.fillStyle = '#b89a78'; ctx.fillRect(px, py, S, S); }
       if (!(rm?.rk === 'house' && houseStyle(rm)[0]) && !(rm?.rk === 'ghq' && ghqSt(rm, 0))) { ctx.fillStyle = 'rgba(112,80,59,.22)'; ctx.fillRect(px, py, S, S); }   // ☕ warm wash over shop floors (players' own floors stay as chosen)
       return; }
     case 'D': { tex('fl_wood', tx, ty, px, py); ctx.fillStyle = 'rgba(160,40,40,.55)'; ctx.fillRect(px + 2, py + TS * .2, TS - 4, TS * .6); return; }
     case '#': {
+      const finish = roomFinishes.get(roomGrid[ty * G.map.w + tx]?.rk);
       const rm = roomGrid[ty * G.map.w + tx];
       if (rm && (hk === 'back' || !hk && ty === rm.y && tx > rm.x && tx < rm.x + rm.w - 1 || rm.rk === 'ghq' && ghqSt(rm, 1) && tileAt(tx, ty + 1) === 'i')) {   // 🎨 a gang HQ's wall sits inside its slot: the row above the floor
+        if (finish) return roomFinish(finish, tx, ty, px, py, S, true);
         // back wall: wallpaper with a faint pattern, a chair rail, a darker wainscot and a skirting board
-        if (rm.rk === 'haunt' && HG_WALL.naturalWidth) { ctx.imageSmoothingEnabled = false; ctx.drawImage(HG_WALL, (tx % 4) * 24, 0, 24, 96, px, py - TS, S, TS * 2); ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.fillRect(px, py + TS * .9, S, TS * .1); return; }   // 🏚️ painted teak planks
         const hw = rm.rk === 'house' ? G.shop.hwalls?.[houseStyle(rm)[1]] : rm.rk === 'ghq' && ghqSt(rm, 1) ? G.shop.hwalls?.[ghqSt(rm, 1)] : rm.rk === 'haunt' ? { c: '#5b3f2c', pat: 'plank' } : null, c = hw?.c || warmWall(WALL[rm.rk] || '#dddddd');   // 🏚️ the haunted house: old dark teak planks
         // the back wall stands taller than one tile: an upper band (with a cornice) above the room
         ctx.fillStyle = shade(c, .05); ctx.fillRect(px, py - TS, S, S);
@@ -154,7 +220,7 @@ function drawTile(ch, tx, ty, px, py, tm) {
         // side and front walls: one solid wall with a wooden trim where it meets the floor
         ctx.fillStyle = '#2F2119'; ctx.fillRect(px, py, S, S);
         const fl = (dx, dy) => 'ioD'.includes(tileAt(tx + dx, ty + dy));
-        ctx.fillStyle = '#70503B';
+        ctx.fillStyle = finish?.trim || '#70503B';
         if (fl(1, 0)) ctx.fillRect(px + TS - TS * .14, py, TS * .14 + 1, S);
         if (fl(-1, 0)) ctx.fillRect(px, py, TS * .14, S);
         if (fl(0, -1)) ctx.fillRect(px, py, S, TS * .14);
@@ -209,4 +275,214 @@ function drawBuildingSign(b, X, Y) {
   const open = isOpen(b.id);
   sign(`${b.icon} ${b.label}${open ? '' : ' · ปิด'}`, cx, top - TS * .15, { size: TS * .34, bg: open ? undefined : 'rgba(110,40,32,.9)', hang: 1 });
   const o = G.hours[b.id]; if (o && o[1] - o[0] < 24) sign(`${hhmm(o[0])}–${hhmm(o[1])}`, cx, top + TS * .32, { size: TS * .22, bg: 'rgba(38,27,20,.7)' });
+}
+
+// Sheet cell and horizontal anchor, in tiles from the left wall.
+const wallPlaques = {
+  r_toolshop: [0, 10.36], r_dealer: [1, 5.65], r_school: [2, 11.98], r_bank: [3, 11.85], r_hospital: [4, 10.75], r_office: [5, 10.65],
+  r_police: [6, 11.73], r_warehouse: [7, 9.8], r_restaurant: [8, 9.8], r_kitchen: [9, 5.75], r_rider: [10, 11.95], r_fashion: [11, 10.72],
+  r_cstore: [12, 10.55], r_cstore3: [13, 10.8], r_cstore4: [14, 11.85], r_furnshop: [15, 8.75], r_barber: [16, 11], r_pet1: [17, 5.55],
+  r_pet2: [18, 9.02], r_flower: [19, 9.02], r_casino: [20, 11.2], r_arcade: [21, 9.65], r_inn: [22, 11], r_bar: [23, 9.4],
+  r_bakery: [24, 5.2], r_condo: [25, 13.85], r_gym1: [26, 11.1], r_jail: [27, 9.75], r_garage: [28, 8.85], r_mayorhome: [29, 9.75],
+  r_admin: [21, 13.8]
+};
+const hauntedPlaques = [[30, 8.1], [31, 8.85], [32, 10.6], [33, 11.2], [34, 11.15], [35, 10]];
+function drawWallPlaque(r, X, Y) {
+  const slot = r.rk === 'haunt' ? hauntedPlaques[r.hk] : wallPlaques[r.id];
+  if (!slot) return;
+  const sheet = bldImg('indoor/plaques');
+  if (!sheet) return;
+  const [cell, anchor] = slot, size = Math.round(TS * 1.12);
+  ctx.drawImage(sheet, cell % 6 * 96, Math.floor(cell / 6) * 96, 96, 96,
+    Math.round(X + (r.x + anchor) * TS - size / 2), Math.round(Y + (r.y - .88) * TS), size, size);
+}
+
+const floorTextiles = /rug|carpet|welcome|^hf_mat$/;
+function paintMount(sprite, key, x, y, w, h) {
+  // These two racks also have freestanding variants. End at the shelf lip.
+  const fraction = key === 'x_tools' ? .85 : key === 'x_helmets' ? .73 : 1;
+  ctx.drawImage(sprite, 0, 0, sprite.naturalWidth, Math.round(sprite.naturalHeight * fraction),
+    x, y, w, h * fraction);
+}
+const mountLayout = new WeakMap();
+function drawMounts(r) {
+  const cached = mountLayout.get(r);
+  if (cached) {
+    for (const [key, x, y, w, h] of cached) {
+      const sprite = bldImg('indoor/' + key);
+      if (sprite) paintMount(sprite, key, x, y, w, h);
+    }
+    return;
+  }
+  const layout = [];
+  let ready = true;
+  const plaque = r.rk === 'haunt' ? hauntedPlaques[r.hk] : wallPlaques[r.id];
+  const taken = plaque ? [[plaque[1], .56]] : [];
+  for (const [key, x, y] of r.furniture) {
+    if (/door|elev/.test(key) && y - r.y < 1.3) taken.push([x - r.x, .64]);
+  }
+  for (const [key, x, , mount] of r.furniture) {
+    if (mount !== 'wall') continue;
+    const sprite = bldImg('indoor/' + key);
+    if (!sprite) { ready = false; continue; }
+    const small = /clock|cctv|cuffs|alarm|keys/.test(key);
+    const wide = /board|neon|sign|shelf|hood|aircon|map|photos/.test(key);
+    const scale = Math.min((small ? .68 : wide ? 1.88 : 1.22) / sprite.naturalWidth,
+      (small ? .68 : 1.32) / sprite.naturalHeight);
+    let w = sprite.naturalWidth * scale, h = sprite.naturalHeight * scale;
+    let best, score = Infinity;
+    // Prefer the designed anchor, shrink only when the wall is crowded.
+    for (let factor = 1; factor > .45; factor -= .1) {
+      const radius = w * factor / 2;
+      for (let cx = 1.32 + radius; cx < r.w - 1.32 - radius; cx += .05) {
+        const cost = Math.abs(cx - (x - r.x)) + (1 - factor) * 4;
+        if (cost >= score || taken.some(([p, a]) => Math.abs(cx - p) < radius + a + .06)) continue;
+        score = cost;
+        best = [cx, factor];
+      }
+    }
+    const [cx, factor] = best || [r.w / 2, .45];
+    w *= factor; h *= factor;
+    taken.push([cx, w / 2]);
+    const top = /lantern|hanging/.test(key) ? -.94 : (small ? -.32 : -.1) - h / 2;
+    layout.push([key, cx - w / 2, top, w, h]);
+    paintMount(sprite, key, cx - w / 2, top, w, h);
+  }
+  if (ready) mountLayout.set(r, layout);
+}
+
+function drawTextiles(r, mat) {
+  for (const [key, wx, wy] of r.furniture) {
+    if (!floorTextiles.test(key)) continue;
+    const x = wx - r.x, y = wy - r.y;
+    if (/welcome|c_rug/.test(key)) mat(x - 1, r.h - 2.12, 2, .92, key === 'c_rug2' ? 2 : 3);
+    else if (/carpet/.test(key)) mat(x - 1.56, 3.6, 3.12, r.h - 5, 4);
+    else if (key === 'hf_mat') mat(x - 2, y - 1.85, 4, 2.18, 6);
+    else if (r.rk === 'bar') mat(x - 1.68, 6.56, 3.36, 2.18, 0);
+    else if (r.rk === 'condo') mat(x - 2.1, 6.96, 4.2, 3.48, x < 8 ? 1 : 2);
+    else if (r.rk === 'furnshop') mat(x < 7 ? 1.45 : 9, 4.24, 3.94, 2.48, x < 7 ? 1 : 2);
+    else if (key === 'l_rug') mat(3.25, 7.1, 3.45, 2.6, 7);
+    else {
+      const cell = key === 'f_rug_round' ? 8 : key === 'f_rug_blue' ? 2 : 1;
+      mat(x - 1.48, Math.min(y - 1.62, r.h - 3.18), 2.96, 1.94, cell);
+    }
+  }
+}
+
+// Textiles, inlaid borders and safety markings under the furniture, in room coordinates.
+function interiorDetails(r, X, Y) {
+  const style = roomFinishes.get(r.rk);
+  if (!style) return;
+  drawWallPlaque(r, X, Y);
+
+  ctx.save();
+  ctx.translate(X + r.x * TS, Y + r.y * TS);
+  ctx.scale(TS, TS);
+  const paint = (color, x, y, w, h) => { ctx.fillStyle = color; ctx.fillRect(x, y, w, h); };
+  const line = (color, x, y, w, h, thickness) => {
+    ctx.strokeStyle = color; ctx.lineWidth = thickness; ctx.strokeRect(x, y, w, h);
+  };
+  const cloth = bldImg('indoor/textiles');
+  const mat = (x, y, w, h, cell) => {
+    if (!cloth) return;
+    const sx = cell % 3 * 192, sy = Math.floor(cell / 3) * 192;
+    if (h <= w) {
+      ctx.drawImage(cloth, sx, sy, 192, 192, x, y, w, h);
+      return;
+    }
+    // Keep the woven ends in proportion and repeat only the centre of a runner.
+    const cap = w * .23, length = h - 2 * cap, repeats = Math.ceil(length / (w * .25));
+    ctx.drawImage(cloth, sx, sy, 192, 64, x, y, w, cap);
+    for (let i = 0; i < repeats; i++) {
+      ctx.drawImage(cloth, sx, sy + 64, 192, 64, x, y + cap + i * length / repeats, w, length / repeats);
+    }
+    ctx.drawImage(cloth, sx, sy + 128, 192, 64, x, y + h - cap, w, cap);
+
+  };
+  drawMounts(r);
+  if (r.rk === 'haunt') {
+    drawTextiles(r, mat);
+    ctx.restore();
+    return;
+  }
+  const mid = r.w / 2;
+  const side = r.w - 1;
+  // Shadowed wall posts with brass collars and a continuous floor border.
+  for (const x of [1, side - .28]) {
+    paint('#352028', x, -1, .28, 2);
+    paint(style.trim, x + .045, -.94, .19, 1.9);
+    paint('#ffffff38', x + .05, -.94, .04, 1.9);
+    for (const y of [-.85, .7]) paint('#e7b269', x, y, .28, .085);
+  }
+  line('#40243145', 1.18, 1.18, r.w - 2.36, r.h - 2.36, .08);
+  line('#ffe2a958', 1.26, 1.26, r.w - 2.52, r.h - 2.52, .035);
+  switch (r.rk) {
+    case 'casino':
+      for (const x of [2, 10]) for (const y of [5, 8.25]) mat(x, y, 4, 2.3, 1);
+      break;
+    case 'cstore': {
+      const accent = { cstore: '#50877a', cstore3: '#b06544', cstore4: '#577da0' }[r.bld] || '#50877a';
+      for (const x of [1.4, 8.4]) for (const y of [5.65, 8.35]) {
+        paint(accent, x, y, 4.2, .12);
+        paint('#fff5da', x, y + .12, 4.2, .045);
+      }
+      break;
+    }
+    case 'kitchen':
+      for (const x of [1.4, 8.6]) mat(x, 3.1, 4, .92, 3);
+      break;
+    case 'gym':
+      for (const x of [1.55, 9.15]) {
+        paint('#2b415939', x, 3.35, 5.3, 6.35);
+        line('#fff2d7a8', x, 3.35, 5.3, 6.35, .07);
+      }
+      break;
+    case 'jail':
+      paint('#3d536329', 1.3, 1.3, 11.4, 2.15);
+      line('#4c596579', 1.3, 1.3, 11.4, 2.15, .06);
+      break;
+    case 'mayorhome':
+      for (const x of [5.8, 10.2]) {
+        paint('#67312075', x, 4.3, .12, 4.6);
+        paint('#ffe295', x + .04, 4.3, .04, 4.6);
+      }
+      break;
+    case 'adminroom':
+      for (const x of [1.45, 9.65]) line('#96e9eeac', x, 2, 4.9, 7.75, .075);
+      break;
+    case 'hospital':
+      paint('#73b9ba42', 1.3, 3.7, 4.7, 5.1);
+      line('#408f97', 6.35, 1.5, .8, 7.55, .07);
+      paint('#67ac9e50', 7.6, 4.75, 7, 2.85);
+      paint('#499e95', 7.4, 8.45, 1.2, .4); paint('#499e95', 7.8, 8.05, .4, 1.2);
+      break;
+    case 'toolshop':
+      mat(5.85, 3.1, 2.3, 5.65, 3);
+      for (const x of [1.35, 8.7]) {
+        paint('#5c342235', x, 4.2, 3.95, 1.8);
+        line('#f6d295', x, 4.2, 3.95, 1.8, .04);
+      }
+      break;
+    case 'garage': case 'warehouse': case 'dealer': case 'rider':
+      ctx.setLineDash([.38, .22]);
+      for (const x of [1.5, 8.6]) line('#fff2b9ce', x, 3.5, 3.9, 4.95, .085);
+      break;
+    case 'restaurant': case 'bakery':
+      for (const x of [2.05, 9.25]) for (const y of [4.35, 7.08]) mat(x, y, 2.7, 1.78, r.rk === 'restaurant' ? 7 : 6);
+      break;
+    case 'office': case 'school': case 'police': case 'bank':
+      for (const x of [1.4, mid + 1.45]) line('#6b443775', x, 3.45, mid - 2.85, r.h - 5, .085);
+      break;
+    case 'plantshop': case 'petshop': case 'furnshop': case 'fashion': case 'barber':
+      for (const x of [1.4, 8.6]) {
+        paint('#61372920', x, 3.65, 4, 4.95);
+        line('#ffedbbac', x, 3.65, 4, 4.95, .065);
+      }
+      break;
+    case 'inn': case 'condo': case 'bar': case 'arcade':
+      mat(mid - 1, 3.5, 2, r.h - 5.1, r.rk === 'arcade' ? 5 : 4);
+      break;
+  }
+  drawTextiles(r, mat);
+  ctx.restore();
 }

@@ -118,7 +118,7 @@ function bldPump() {
       bldPump();
     };
     e.img.onload = () => (e.img.decode ? e.img.decode() : Promise.resolve()).then(() => done(1), () => done(1));   // decode before the first draw: no hitch mid-frame
-    e.img.onerror = () => done(0); const veh = RIDEN.test(e.n); e.img.src = seaSrc(e.n) || `assets/bld/${e.n}${SNOW && !isHD(e.n) ? '_s' : ''}.webp?v=${veh ? VEH_V : AV}`;
+    e.img.onerror = () => done(0); const veh = RIDEN.test(e.n); e.img.src = e.n.startsWith('indoor/') ? 'assets/' + e.n + '.webp?v=3' : seaSrc(e.n) || `assets/bld/${e.n}${SNOW && !isHD(e.n) ? '_s' : ''}.webp?v=${veh ? VEH_V : AV}`;
   }
 }
 function bldImg(name) {
@@ -131,8 +131,13 @@ function bldImg(name) {
 let bldShowT = 0;
 setInterval(() => { for (const [k, e] of BLDI) if (!e.keep && bldT - e.used > 30 && (e.ok || e.bad)) { e.img.src = ''; BLDI.delete(k); } }, 10e3);   // not drawn for 30 s = far away: let it go
 // draw atlas sprite `name` (rect s) at dx,dy,dw,dh: the sharp single file on phones once it is in, else the atlas
-function aDraw(name, s, dx, dy, dw, dh) {
-  const bi = sharpImg(name, s); ctx.imageSmoothingEnabled = true;   // (some pixel-art drawers leave it off: cars came out blocky)
+function aDraw(name, s, dx, dy, dw, dh, indoor = false) {
+  const bi = indoor ? bldImg('indoor/' + name) : sharpImg(name, s); ctx.imageSmoothingEnabled = true;   // (some pixel-art drawers leave it off: cars came out blocky)
+  // Indoor art uses 96 pixels per tile even on HALF_ATLAS, anchored on its bottom centre. Atlas rectangles only describe the fallback.
+  if (bi && indoor) {
+    const w = Math.round(bi.naturalWidth * TS / 96), h = Math.round(bi.naturalHeight * TS / 96);
+    dx += Math.round((dw - w) / 2); dy += dh - h; dw = w; dh = h;
+  }
   if (bi) { const q = bi.naturalWidth > dw * DPR * 1.7; if (q) ctx.imageSmoothingQuality = 'medium'; ctx.drawImage(bi, dx, dy, dw, dh); if (q) ctx.imageSmoothingQuality = 'low'; } else ctx.drawImage(atlasImg, s[0], s[1], s[2], s[3], dx, dy, dw, dh);
 }
 let TEXA = null;   // the ground/floor textures come from a small full-size sheet (sharp on phones; on every screen since 20 Dec, so new ground art only touches atlas_tex.webp: tools/ground_tex.py)
@@ -174,12 +179,12 @@ function snowAtlas(im, j) {
     return c;
   } catch { return im; }
 }
-function spr(name, cx, by, X, Y, scale = 1) {
+function spr(name, cx, by, X, Y, scale = 1, indoor = false) {
   if (name[0] === 'b' && name[1] === 'n' && name[2] === '_') return benchSpr(name, cx, by, X, Y);
-  if (SEA.k === 'h' && SEA_ALT[name]) { const al = seaAlt(name, cx, by); if (al && seaPut(al, cx, by, X, Y, scale)) return true; }   // 🌸 in flower (season.js)
+  if (!indoor && SEA.k === 'h' && SEA_ALT[name]) { const al = seaAlt(name, cx, by); if (al && seaPut(al, cx, by, X, Y, scale)) return true; }   // 🌸 in flower (season.js)
   const s = atlas && atlasImg && atlas.sprites[name]; if (!s) return false;
   const w = s[2] / atlas.tile * TS * scale, h = s[3] / atlas.tile * TS * scale;
-  aDraw(name, s, Math.round(cx * TS + X - w / 2), Math.round(by * TS + Y - h), Math.round(w), Math.round(h));
+  aDraw(name, s, Math.round(cx * TS + X - w / 2), Math.round(by * TS + Y - h), Math.round(w), Math.round(h), indoor);
   return true;
 }
 // 🪑 the benches (assets/benches.webp): wood / stone, seen from the front, the back and both sides
@@ -198,9 +203,9 @@ function seatFace(p) {
   if (!SEATF.has(key)) { const st = G?.stations?.find(q => q.type === 'seat' && q.face && Math.abs(q.x - p.x) < .2 && Math.abs(q.y - p.y) < .2); SEATF.set(key, st?.face || ''); }
   return SEATF.get(key);
 }
-function sprF(name, cx, by, X, Y, flip) {   // a sprite, mirrored left-right when flip is set (turned furniture)
-  if (!flip) return spr(name, cx, by, X, Y);
-  const px = Math.round(cx * TS + X); ctx.save(); ctx.translate(px, 0); ctx.scale(-1, 1); const r = spr(name, 0, by, 0, Y); ctx.restore(); return r;
+function sprF(name, cx, by, X, Y, flip, indoor = false) {   // a sprite, mirrored left-right when flip is set (turned furniture)
+  if (!flip) return spr(name, cx, by, X, Y, 1, indoor);
+  const px = Math.round(cx * TS + X); ctx.save(); ctx.translate(px, 0); ctx.scale(-1, 1); const r = spr(name, 0, by, 0, Y, 1, indoor); ctx.restore(); return r;
 }
 function tex(name, tx, ty, px, py) {
   const T = TEXA?.sprites[name], s = T || atlas && atlasImg && atlas.sprites[name]; if (!s) return false;

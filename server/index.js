@@ -21,6 +21,8 @@ const TTS_POOL = {   // ElevenLabs ready-made voices, handed out in turn so each
   f: ['21m00Tcm4TlvDq8ikWAM', 'cgSgspJ2msm6clMCkdW9', 'FGY2WhTYpPnrIDTdsKH5', 'XB0fDUnXU5powFXDhCwa', 'Xb7hH8MSUJpSbSDYk0k2', 'XrExE9yKIg1WjnnlVkGX', 'pFZP5JQG7iQjIQuC4Bku', '9BWtsMINqrJLrRacOk9x'],
   fo: ['XrExE9yKIg1WjnnlVkGX'], mo: ['pqHfZKP75CvOlQylNhV4', '2EiwWnXFnvU5JabPnv8n', 'D38z5RcWu1voky8WS1ja', 'JBFqnCBsd6RMkjVDRZzb'], my: ['TX3LPaxmHKxFdv7VOQHJ', 'bIHbv24MWmeRgasZH58o'],
 };
+const BANGR = require('./bangrachan')({ dir: process.env.DATA_DIR || path.join(__dirname, '..', 'data'), now: () => Date.now(), ok: u => okHost(u), ipOf: q => String(q.headers['fly-client-ip'] || q.headers['x-forwarded-for'] || q.socket.remoteAddress || '').split(',')[0].trim(),
+  report: { clean: (...x) => cleanText(...x), add: e => { bugs.push({ ...e, build: BUILD }); bugCap(); console.log('[bangrachan] bug report'); for (const o of online.values()) if (isAdmin(o)) toast(o, '🎬 มีคนแจ้งปัญหาในเกมบางระจัน', '🎬'); } } });   // 🎬 game 3, a trial at /bangrachan/
 const LOGINHELP = require('./loginhelp'), lhLim = { ip: new Map(), all: [] };
 const HOP = require('./hop');
 const MONEY = require('./money');   // 💸 pay: whole-number check
@@ -717,6 +719,7 @@ const EMOJIS = ['😊', '😂', '😜', '😍', '😘', '☺️', '😢', '😭'
 
 // 🐞 bug reports, block and report, helpers → server/town_reports.js
 let bugs = [], bugsDirty = false;
+const bugCap = () => { if (bugs.length > 300) { const i = bugs.findIndex(b => !b.rep); bugs.splice(i < 0 ? 0 : i, bugs.length - 300); } bugsDirty = true; dirty = true; };   // a report from outside the town: at most 300 kept
 // 👑 God mode orders → server/town_god.js
 // ------------------------------------------------------------------ simulation
 let lastTick = now(), wdAt = 0, saveAt = 0, slowAt = 0, marketAt = 0, lastHour = hourNow();
@@ -1006,8 +1009,7 @@ const server = http.createServer((req, res) => {
       if (!LOGINHELP.allow(lhLim, ip, now())) return out(429, { err: 'ส่งไปแล้วหลายครั้ง รอทีมงานติดต่อกลับก่อนนะ' });
       const acc = r.id ? accounts.get(r.id) : null;
       bugs.push(LOGINHELP.entry(r, cleanText(req.headers['user-agent'], 160), BUILD, now(), !!acc, LOGINHELP.seen(acc, r.dev, ip)));
-      if (bugs.length > 300) { const i = bugs.findIndex(b => !b.rep); bugs.splice(i < 0 ? 0 : i, bugs.length - 300); }
-      bugsDirty = true; dirty = true; console.log('[loginhelp]', r.kind, r.id || '-');
+      bugCap(); console.log('[loginhelp]', r.kind, r.id || '-');
       for (const o of online.values()) if (isAdmin(o)) toast(o, '🆘 มีคนขอความช่วยเหลือจากหน้าล็อกอิน', '🆘');
       out(200, { ok: 1 });
     });
@@ -1015,8 +1017,9 @@ const server = http.createServer((req, res) => {
   }
   if (url === '/api/gcfg') { res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); return res.end(JSON.stringify({ gid: GOOGLE_ID, tts: process.env.ELEVENLABS_API_KEY ? 1 : 0 })); }
   if (url === '/api/status') { res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); return res.end(JSON.stringify({ online: [...online.values()].filter(o => !isAdmin(o)).length })); }   // login screen: how many real players are in town
-  const file = path.normalize(path.join(PUBLIC, url === '/' ? 'index.html' : url));
-  if (file !== PUBLIC && !file.startsWith(PUBLIC + path.sep)) { res.writeHead(403); return res.end(); }
+  if (BANGR.handle(req, res, url)) return;
+  const g3 = BANGR.root(url), base = g3 ? g3.dir : PUBLIC, file = path.normalize(path.join(base, g3 ? g3.rel : url === '/' ? 'index.html' : url));
+  if (file !== base && !file.startsWith(base + path.sep)) { res.writeHead(403); return res.end(); }
   if (path.extname(file) === '.mp4') {            // video: streamed with Range support (Safari/iOS refuse to play video without it)
     return fs.stat(file, (err, st) => {
       if (err || !st.isFile()) { res.writeHead(404); return res.end('not found'); }
@@ -1044,7 +1047,7 @@ const server = http.createServer((req, res) => {
   fs.readFile(file, (err, buf) => {
     if (err) { res.writeHead(404); return res.end('not found'); }
     buf = STA.parts(file, buf, n => fs.readFileSync(path.join(path.dirname(file), n), 'utf8'));   // 🧩 parts of game.js and style.css put back in place (server/static.js)
-    if (ADS_HEAD && ADS_PAGES.test(path.basename(file))) buf = Buffer.from(buf.toString('utf8').replace('</head>', ADS_HEAD + '</head>'));   // AdSense code in the page head (site check)
+    if (ADS_HEAD && !g3 && ADS_PAGES.test(path.basename(file))) buf = Buffer.from(buf.toString('utf8').replace('</head>', ADS_HEAD + '</head>'));   // AdSense code in the page head (site check)
     STA.entry(file, buf, f => { if (!STATIC.has(file) && STA.keep(buf, STATIC.bytes)) { STATIC.set(file, f); STATIC.bytes += buf.length + 2 * (f.gz?.length || 0); } send1(f); });   // gzip off the main thread; big files not kept in RAM (server/static.js)
   });
 });
@@ -1136,7 +1139,7 @@ function maintenance(e, until = 0) {
 }
 // 📨 what the commands of server/cmd_*.js and the buildings of server/act_*.js may use from this file; a value replaced here (let) goes in as get / set
 const TOWN = {
-  ADMINS, ADMIN_NAME, ADMIN_TITLE, BUILD, EMOJIS, INF_MONEY, JOB_MAX, PET_LEASH, SAVE_KEYS, SPEED, ST, VERSION, accounts, accrue, addVirtue, areaId, bailCost, blocks,
+  ADMINS, ADMIN_NAME, ADMIN_TITLE, BANGR, BUILD, EMOJIS, INF_MONEY, JOB_MAX, PET_LEASH, SAVE_KEYS, SPEED, ST, VERSION, accounts, accrue, addVirtue, areaId, bailCost, blocks,
   boost, broadcast, byPhone, chatLog, clamp, clean, cleanText, coachSpd, delUpload, detach, dist, docFlag, errGroups, ev, feed, foodSound, furnOf, godInf, godLock,
   godNoCd, godSpeed, godTop, grevView, hcSend, hhmm, hidden, hourNow, hydrate, impersonates, inJail, inOwnHome, isAdmin, isMod, isShut, jailRoom, jobPay, jobXp,
   logErr, lvXp, lvl, markMe, market, mayorMod, metaRec, money, moveCap, muted, nameKey, now, online, payOn, payPv, petBondLv, petBuff, pick, possSt, recOf,

@@ -351,11 +351,67 @@ function paveEdges(tx, ty, px, py, at) {
 // sides: 0 top, 1 right, 2 bottom, 3 left (rotation of the top-edge canvas)
 const SIDES = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 const EDGE_SOFT = false;   // true = the old curved/soft edges back
+// World-aligned details, drawn only when a ground chunk is baked.
+function streetSurface(tx, ty, px, py, walk) {
+  const seed = hash(tx, ty), snow = SEA.k === 'w';
+  ctx.save();
+  ctx.translate(px,py);
+  ctx.scale(TS/48,TS/48);
+  const fill = (color,x,y,w,h) => { ctx.fillStyle=color; ctx.fillRect(x,y,w,h); };
+  if (walk) {
+    // Staggered sandstone flags with a narrow sunlit bevel.
+    fill(snow ? '#999591' : '#927f70',0,0,49,49);
+    for (let j=0;j<2;j++) {
+      const y=j*24;
+      for (const x of j ? [-24,24] : [0]) {
+        const v=hash(tx*2+x/24,ty*2+j);
+        const stone = snow ? ['#d5d3cb','#dbd9d4','#cfcfce'] : ['#cfbda4','#d6c5ae','#cbb9a2'];
+        const left=Math.max(0,x), width=x===0?48:24;
+        fill(stone[Math.floor(v*3)],left,y,width+.6,23);
+        fill('#fff5dc99',left,y,width,1.3);
+        if(x>=0) fill('#ffefcf80',x,y,1.2,22);
+        if(x<=0) fill('#69533f55',x+46,y+1,1.8,22);
+        fill('#70492d38',left,y+21,width,2);
+        if (v<.24) fill('#81644866',left+7,y+20,3,2);
+      }
+    }
+  } else {
+    fill(snow?'#64686b':'#57585c',0,0,49,49);
+    const horizontal = tileAt(tx-1,ty)==='=' && tileAt(tx+1,ty)==='=';
+    const vertical = tileAt(tx,ty-1)==='=' && tileAt(tx,ty+1)==='=';
+    if (horizontal !== vertical) for (const d of [8,32])
+      fill('#25232a14',horizontal?0:d,horizontal?d:0,horizontal?48:7,horizontal?7:48);
+    if(seed<.075) {
+      ctx.strokeStyle='#29262977';ctx.lineWidth=1.1;
+      ctx.beginPath();ctx.moveTo(9,14);ctx.lineTo(16,18);ctx.lineTo(15,22);
+      ctx.lineTo(24,26);ctx.lineTo(27,33);ctx.moveTo(24,26);ctx.lineTo(31,25);ctx.stroke();
+    }
+  }
+  for(let i=0;i<(walk?16:56);i++) {
+    const x=hash(tx*59+i,ty)*46,y=hash(ty*61+i,tx+3)*46;
+    fill(i%2?'#fff3d822':'#291d191e',x,y,1+i%3,.8+i%2*.5);
+  }
+  ctx.restore();
+}
+
+function waterRipples(tx,ty,px,py) {
+  ctx.save(); ctx.translate(px,py); ctx.scale(TS/48,TS/48);
+  const fill=(color,x,y,w,h)=>{ctx.fillStyle=color;ctx.fillRect(x,y,w,h);};
+  const dep=waterDepth(tx,ty);
+  for(let i=0;i<3;i++) {
+    const v=hash(tx*3+i,ty+1), x=3+v*26, y=i*14+4+hash(ty*3+i,tx)*8;
+    fill('#11456025',x,y+1,6+v*9,1.6);
+    fill(dep<2?'#c0fff47a':'#ace6f34d',x+2,y,5+v*8,1.3);
+    if(v>.6) fill('#e5ffff96',x-2,y+2,3,1);
+  }
+  ctx.restore();
+}
+
 function drawEdges(tx, ty, px, py) {
   const me = MAT(gAt(tx, ty)); if (!me) return;
   if (!EDGE_SOFT) {   // 17 Dec (user): hard tile edges, no rounded corners or grass fringes; only the kerb stays
     const at = (a, b) => MAT(gAt(tx + a, ty + b));
-    if (me === 'water') { if (inTXA(tx, ty)) return; if (!SNOW) { bankDraw(tx, ty, px, py); if (at(-1, 0) === 'sand' && gArea(tx, ty)?.id === 'town') kerbPut(9 + (ty & 3), 1, px, py); } pierWater(tx, ty, px, py); return; }   // 🌊 grassy bank round a pond (user 20 Dec) · foam along the beach
+    if (me === 'water') { if (inTXA(tx, ty)) return; waterRipples(tx,ty,px,py); if (!SNOW) { bankDraw(tx, ty, px, py); if (at(-1, 0) === 'sand' && gArea(tx, ty)?.id === 'town') kerbPut(9 + (ty & 3), 1, px, py); } pierWater(tx, ty, px, py); return; }   // 🌊 grassy bank round a pond (user 20 Dec) · foam along the beach
     if (me === 'sand') { if (!SNOW && at(1, 0) === 'water' && gArea(tx, ty)?.id === 'town') kerbPut(9 + (ty & 3), 0, px, py); return; }   // the last sand is wet
     if (me !== 'road' && me !== 'pave') return;
     if (me === 'road') { for (let d = 0; d < 4; d++) { const nb = at(...SIDES[d]); if (nb && nb !== 'road') edgeDraw('curbShadow', d, px, py); } return; }

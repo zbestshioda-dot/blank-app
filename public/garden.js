@@ -163,9 +163,15 @@ function soilSprite(set, x, y) {
   return 'y_soil' + i;
 }
 function addWall(f, sp, x, y) {               // solid pieces block a strip along their base (sw: a narrower trunk for trees, lamps...)
+  if (f?.span) {
+    const depth = dividerDepth(f, sp), half = depth ? .2 : f.span / 2;
+    roomWalls.push([x - half, x + half, y - (depth || .45), y]);
+    return;
+  }
   if (!f?.solid) return; const a = atlas?.sprites?.[sp], hw = f.sw ? f.sw / 2 : (a ? a[2] / atlas.tile / 2 : 1.4) - .1;
   roomWalls.push([x - hw, x + hw, y - (f.vwall ? f.vwall + .1 : .45), y]);   // a vertical partition blocks along its whole length
 }
+const indoorProps = new WeakSet(); // Static public interiors only. Homes share the original sprite names.
 function layoutFurniture() {
   roomFurniture = []; roomWalls = []; myFurnHit = [];
   const hitAdd = (r, k, sp, pos) => { if (r.house !== me?.house) return; const a = atlas?.sprites?.[sp]; if (a) myFurnHit.push({ k, fl: pos[0], x: r.x + pos[1], y: r.y + pos[2], w: a[2] / atlas.tile, h: a[3] / atlas.tile }); };
@@ -185,16 +191,21 @@ function layoutFurniture() {
       const soil = new Set(); for (const k of h[2]) { const p = furnPos(h, k); if (p && p[0] === 9 && G.shop.furniture[fbase(k)]?.tile) soil.add(`${Math.floor(p[1])},${Math.round(p[2]) - 1}`); }
       for (const k of h[2]) {
         if (placing && placing.house === r.house && placing.k === k) continue;
-        const pos = furnPos(h, k); let sp = furnSpr(k); if (!(pos && pos[0] === 9 && sp)) continue;
+        const pos = furnPos(h, k); if (pos?.[0] !== 9) continue;
+        let [sp, mirror] = furnView(k, pos[3]); if (!sp) continue;
         const f = G.shop.furniture[fbase(k)];
         if (f?.tile) sp = soilSprite(soil, Math.floor(pos[1]), Math.round(pos[2]) - 1);   // joins up with the soil next to it
-        roomFurniture.push([sp, r.x + pos[1], r.y + pos[2], f?.glow || null, f?.field ? { k, house: r.house, tile: !!f.tile } : f?.sprk ? { k, house: r.house, spk: f.sprk } : null, pos[3]]); hitAdd(r, k, sp, pos);
+        roomFurniture.push([sp, r.x + pos[1], r.y + pos[2], f?.glow || null, f?.field ? { k, house: r.house, tile: !!f.tile } : f?.sprk ? { k, house: r.house, spk: f.sprk } : null, mirror]); hitAdd(r, k, sp, pos);
         addWall(f, sp, r.x + pos[1], r.y + pos[2]);
       }
-      if (placing && placing.house === r.house && placing.fl === 9) roomFurniture.push([furnSpr(placing.k), r.x + placing.x, r.y + placing.y, 'ghost', G.shop.furniture[fbase(placing.k)]?.sprk ? { spk: G.shop.furniture[fbase(placing.k)].sprk, ghost: 1 } : null, placing.flip]);
+      if (placing && placing.house === r.house && placing.fl === 9) {
+        const [sp, mirror] = furnView(placing.k, placing.flip), sprk = G.shop.furniture[fbase(placing.k)]?.sprk;
+        roomFurniture.push([sp, r.x + placing.x, r.y + placing.y, 'ghost', sprk ? { spk: sprk, ghost: 1 } : null, mirror]);
+      }
       continue;
     }
     if (r.kind !== 'room') continue;
+    if (r.rk !== 'house' && r.rk !== 'condounit') for (const f of r.furniture || []) if (!f[0].startsWith('w_')) indoorProps.add(f);
     const cu = r.rk === 'condounit' && wd?.condo?.[r.unit];   // 🏢 a condo room: the renter's style of bed, sofa and rug
     const wy0 = r.rk === 'house' && r.fx ? hRect(hLv(r.house)).y0 : 0;   // 🐞 bug report 21 Dec: a grown home's built-in windows stayed on the old back wall (mid-floor now): they move up with the wall
     for (const f of r.furniture || []) roomFurniture.push(cu && /^cs_\w+_min$/.test(f[0]) ? [f[0].replace(/_min$/, '_' + cu[1]), f[1], f[2]] : wy0 && /^f_window/.test(f[0]) ? [f[0], f[1], f[2] + wy0, ...f.slice(3)] : f);
