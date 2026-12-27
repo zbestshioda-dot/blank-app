@@ -1,16 +1,16 @@
 // ศึก: ตัวละครตีเอง ผู้เล่นกดจังหวะสำคัญ (GDD 6.1) · ไม่แตะหน้าจอ ส่งเหตุการณ์ผ่าน ev[]
 (root => {
 const N = typeof module !== 'undefined', D = N ? require('./data.js') : root.D, C = N ? require('./core.js') : root.C, pick = C.pick;
-const T = C.TUNE = { foe: 1.25, lin: .1, hp: 1.9, atk: 1.35, beat: .7, ok: .17, boss1: .85, coin1: 1.5 }; // boss1 = แม่ทัพบทที่ 1 อ่อนลง, coin1 = เบี้ยจากศึกบทที่ 1 (เพลเทส 27 ธ.ค.)
+const T = C.TUNE = { foe: 1.25, lin: .1, hp: 1.9, atk: 1.35, beat: .7, ok: .17, boss1: .85, ease: { 6: .92, 7: .85 }, coin1: 1.5 }; // เพลเทส 27 ธ.ค.: boss1 = แม่ทัพบทที่ 1, ease = ทุกตัวในด่าน 7 และ 8 อ่อนลง, coin1 = เบี้ยจากศึกด่าน 1–8
 C.foePow = n => Math.pow(T.foe, n) * (1 + n * T.lin);
-C.NEED = [340,690,700,1010,1580,1560,1940,3030,4370,6810]; // พลังที่ 'สู้เอง' ชนะราว 8/10 วัดจาก test/power.js
+C.NEED = [340,690,700,1010,1580,1560,1760,2600,4370,6810]; // พลังที่ 'สู้เอง' ชนะราว 8/10 วัดจาก test/power.js
 C.need = n => C.NEED[n];
 C.stageInfo = n => ({ ch: Math.floor(n / 5), no: n % 5, boss: n % 5 === 4, name: `บทที่ ${Math.floor(n / 5) + 1} ด่าน ${n % 5 + 1}` });
 C.foe = (id, ch) => id === 'BOSS' ? { hp: 1050, atk: 42, iv: 2, boss: 1, ...D.CH[ch].boss } : D.FOE[id];
 C.fightCost = (s, n) => ({ rice: Math.round(12 + C.rate(s, 'field') * 90) });
 C.winsLeft = s => Math.max(0, D.WINS - (s.did.spoil || 0));
 // ของที่ได้ผูกกับกำลังผลิตของค่าย: ด่านใหม่ = 30 นาที ชนะซ้ำ = 4 นาที
-C.reward = (s, n, first) => { const m = first ? 30 : 4, g = C.scale(s, { rice: m, wood: m, iron: m, herb: m, coin: m * (n < 5 ? T.coin1 : 1) }); g.scrap = Math.round((3 + n * .9) * (first ? 2 : 1)); g.cloth = Math.round((2 + n * .8) * (first ? 2 : 1)); if (first) g.honor = C.stageInfo(n).boss ? 40 : 12; return { g, xp: Math.round((12 + n * 6) * (first ? 2 : 1)) }; };
+C.reward = (s, n, first) => { const m = first ? 30 : 4, g = C.scale(s, { rice: m, wood: m, iron: m, herb: m, coin: m * (n < 8 ? T.coin1 : 1) }); g.scrap = Math.round((3 + n * .9) * (first ? 2 : 1)); g.cloth = Math.round((2 + n * .8) * (first ? 2 : 1)); if (first) g.honor = C.stageInfo(n).boss ? 40 : 12; return { g, xp: Math.round((12 + n * 6) * (first ? 2 : 1)) }; };
 C.canSweep = (s, n) => (s.star[n] || 0) === 7;
 C.sweep = (s, n) => { if (!C.canSweep(s, n)) return C.no('ได้ 3 ดาวก่อน จึงข้ามศึกได้'); if (!C.winsLeft(s)) return C.no('วันนี้เก็บของจากศึกครบแล้ว'); const c = C.fightCost(s, n); if (!C.can(s, c)) return C.no('ข้าวไม่พอออกศึก'); C.pay(s, c); const r = C.reward(s, n, false); C.gain(s, r.g); C.addXp(s, r.xp); C.count(s, 'win'); C.count(s, 'spoil'); return C.yes('', { r }); };
 // ก่อนเข้าศึก: เจออะไร และควรพาใครไป
@@ -25,7 +25,7 @@ C.Battle = class {
     this.A = [...s.team].sort((a, b) => line[D.H[a].role] - line[D.H[b].role]).map(id => { const x = C.stat(s, id), d = D.H[id], gf = C.gifts(s, id), hp = Math.round(x.hp * bh); return { u: this.uid++, side: 0, id, n: d.n, role: d.role, look: d.look, sk: d.sk, gf, hp, max: hp, atk: x.atk * ba, def: x.def, iv: x.iv, cd: C.rnd() * x.iv, en: 25 + (gf.includes('first') ? 45 : 0), sh: 0, stun: 0, taunt: 0, back: d.role === 'shoot' || d.role === 'heal' }; });
     this.next();
   }
-  spawn(id) { const f = C.foe(id, this.info.ch), k = C.foePow(this.n) * (f.boss && this.n === 4 ? T.boss1 : 1), hp = Math.round(f.hp * k * T.hp); return { u: this.uid++, side: 1, id, n: f.n, look: f.look, f, boss: !!f.boss, hp, max: hp, atk: f.atk * k * T.atk, def: 10 + this.n * 1.4, iv: f.iv, cd: .8 + C.rnd() * f.iv, sh: 0, stun: 0, back: f.back, wind: 0, big: f.boss ? 7 : 0, aimT: 0, aim: null }; }
+  spawn(id) { const f = C.foe(id, this.info.ch), k = C.foePow(this.n) * (f.boss && this.n === 4 ? T.boss1 : T.ease[this.n] || 1), hp = Math.round(f.hp * k * T.hp); return { u: this.uid++, side: 1, id, n: f.n, look: f.look, f, boss: !!f.boss, hp, max: hp, atk: f.atk * k * T.atk, def: 10 + this.n * 1.4, iv: f.iv, cd: .8 + C.rnd() * f.iv, sh: 0, stun: 0, back: f.back, wind: 0, big: f.boss ? 7 : 0, aimT: 0, aim: null }; }
   next() { this.w++; this.E = this.waves[this.w].map(id => this.spawn(id)); this.focus = null; this.fell = 0; this.ev.push({ t: 'wave', w: this.w }); }
   live(a) { return a.filter(u => u.hp > 0); }
   hit(f, to, mul, o = {}) { if (!to || to.hp <= 0) return 0; const crit = !o.flat && C.rnd() < .1; let d = f.atk * mul * (100 / (100 + to.def)) * (.9 + C.rnd() * .2) * (crit ? 1.7 : 1) * (this.t > 90 ? 1 + (this.t - 90) / 45 : 1), sh = 0;
@@ -83,7 +83,9 @@ C.Battle = class {
     if (s.free10 && s.stage >= 2) return { t: 'คนยังน้อย ตีกลองเรียกคนฟรีได้อีก 10 ครั้ง', b: 'ไปตีกลอง', a: 'call' };
     if (t.length < 5 && Object.keys(s.heroes).length > t.length) return { t: `ทีมมีแค่ ${t.length} คน ยังลงได้อีก`, b: 'จัดทีม', a: 'team' };
     if (!r('heal') && Object.keys(s.heroes).some(i => D.H[i].role === 'heal')) return { t: 'ไม่มีหมอไปด้วย เลือดเลยหมดก่อน', b: 'พาหมอไป', a: 'team' };
-    if (low && pay) return { t: `พลังยังน้อย ${D.H[up].n} อัปเลเวลได้เลย`, b: 'ไปอัปเลเวล', a: 'hero:' + up }; if (low && up) { const x = C.lack(s, C.heroCost(s.heroes[up].lv)), sell = /เบี้ย/.test(x) && C.sellLeft(s); return { t: `พลังยังน้อย อัปนักรบต้องมี${x}เพิ่ม${sell ? ' ขายของเหลือให้พ่อค้าเร่ได้' : ''}`, b: sell ? 'ไปหาพ่อค้าเร่' : 'ไปดูของในค่าย', a: sell ? 'gate' : 'field' }; } if (low) return { t: 'เลเวลเต็มเพดานแล้ว ต้องขยายศาลาหรือตีของเพิ่ม', b: 'ไปขยายศาลา', a: 'hall' };
+    if (low && pay) return { t: `พลังยังน้อย ${D.H[up].n} อัปเลเวลได้เลย`, b: 'ไปอัปเลเวล', a: 'hero:' + up };
+    const gap = low && C.gearGap(s); if (gap) return { t: `พลังยังน้อย ตี${D.I[gap.item].n}ให้${D.H[gap.id].n}ได้เลย ของครบแล้ว`, b: 'ไปตีของ', a: `forge:${gap.item}:${gap.id}` };
+    if (low && up) { const x = C.lack(s, C.heroCost(s.heroes[up].lv)), sell = /เบี้ย/.test(x) && C.sellLeft(s); return { t: `พลังยังน้อย อัปนักรบต้องมี${x}เพิ่ม${sell ? ' ขายของเหลือให้พ่อค้าเร่ได้' : ''}`, b: sell ? 'ไปหาพ่อค้าเร่' : 'ไปดูของในค่าย', a: sell ? 'gate' : 'field' }; } if (low) return { t: 'เลเวลเต็มเพดานแล้ว ต้องขยายศาลาหรือตีของเพิ่ม', b: 'ไปขยายศาลา', a: 'hall' };
     if (!low && !s.opt.auto && s.miss.k >= 2) return { t: 'กดไม่ทันไม่เป็นไร เปิดสู้เองให้ทีมตั้งรับและใช้ท่าแทน ท่านยังกดเองแทรกได้', b: 'เปิดสู้เอง แล้วลองอีกครั้ง', a: 'auto' };
     if (this.st.hitOpen >= 2) return { t: `โดนท่าใหญ่เต็มๆ ${this.st.hitOpen} ครั้ง กดตั้งรับตอนมีคำว่า "ตั้งรับ!"`, b: 'ลองอีกครั้ง', a: 'war' };
     if (has('shield') && !r('shoot')) return { t: 'พลโล่กันดาบเราได้เกือบหมด ต้องมีสายยิง', b: 'พาสายยิงไป', a: 'team' };

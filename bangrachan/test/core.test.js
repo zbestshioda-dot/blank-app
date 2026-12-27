@@ -30,7 +30,7 @@ for (let n = 0; n < D.STAGES; n++) { const s = full(n), b = run(new C.Battle(s, 
 { const s = full(0), cheer = f => { const b = new C.Battle(s, 0); b.A.forEach(u => { u.atk = 0; }); b.E.forEach(u => { u.atk = 0; }); b.cheerCd = 0; b.cheer(); for (let i = 1; i <= 320; i++) { b.step(.01); if (f(i)) b.cheer(); if (!b.beat) break; } return b; }; let b = cheer(i => i % 70 === 0 && i < 290); a.equal(b.st.roar, 1); a(b.buffV > .3); b = cheer(i => i % 4 === 0); a.equal(b.st.roar, 0); a.equal(b.buff, 0); }
 { const s = full(4), b = new C.Battle(s, 4); b.w = 0; b.next(); const x = b.E.find(e => e.boss); x.wind = .3; a.equal(b.brace(), 'perfect'); for (let i = 0; i < 10; i++) b.step(.05); a(x.stun > 0); a.equal(b.st.perf, 1); a.equal(b.brace(), ''); }
 // แพ้: ได้ข้าวคืนครึ่ง มีเหตุผล 1 ข้อที่กดไปแก้ได้
-{ const s = C.fresh(T); s.stage = 9; const c = C.fightCost(s, 9), r = s.res.rice, b = run(new C.Battle(s, 9)); a.equal(b.over, 'lose'); a.equal(s.res.rice, r + Math.floor(c.rice / 2)); a(b.why.t && b.why.b && /^(team|war|hall|call|field|gate|auto|hero:\w+)$/.test(b.why.a)); }
+{ const s = C.fresh(T); s.stage = 9; const c = C.fightCost(s, 9), r = s.res.rice, b = run(new C.Battle(s, 9)); a.equal(b.over, 'lose'); a.equal(s.res.rice, r + Math.floor(c.rice / 2)); a(b.why.t && b.why.b && /^(team|war|hall|call|field|gate|auto|forge:\w+:\w+|hero:\w+)$/.test(b.why.a)); }
 // เซฟ: ไปกลับได้ เซฟขาดช่องไม่หาย เซฟเสียหรือรุ่นอื่นไม่พัง
 { const s = full(6); a.deepEqual(C.load(JSON.parse(JSON.stringify(s))), JSON.parse(JSON.stringify(s))); const o = JSON.parse(JSON.stringify(s)); delete o.fx; delete o.ev; delete o.jobs; o.heroes.zzz = {}; o.res.rice = null; o.team = ['zzz']; const l = C.load(o, T); a(l.fx && l.ev && l.jobs && !l.heroes.zzz && l.res.rice === 0 && l.team.length === 1); for (const x of [null, 5, {}, { v: 1, res: {}, heroes: {} }]) a.equal(C.load(x), null); }
 // เนื้อเรื่อง: คนพูดมีจริง ฉากละไม่เกิน 7 บรรทัด ทางเลือกให้ของที่มีจริง
@@ -38,4 +38,5 @@ for (let n = 0; n < D.STAGES; n++) { const s = full(n), b = run(new C.Battle(s, 
 // ป้ายบอกทาง: เซฟใหม่ไม่ข้ามขั้น และทุกป้ายพาไปหน้าที่มีจริง
 { const s = C.fresh(T); a(!C.guideNow(s).done); for (const g of C.GUIDE) { a(D.TAB[g.tab]); a(!g.z || D.ZONE[g.z] || ['pet', 'craft'].includes(g.z)); a(g.v(s).every(Number.isFinite)); } }
 { const s = C.fresh(T); C.logPlay(s, 90, T); C.logMark(s, 'd1'); s.log.ask.next = 'อยากมาก'; const r = C.report(s); a(r.includes('d1=') && r.includes('อยากมาก') && !r.includes('undefined') && !r.includes('NaN')); }
+{ const s = C.fresh(T); s.stage = 7; for (const k in s.res) s.res[k] = 1e6; const g = C.gearGap(s); a(g && s.team.includes(g.id) && C.fits(g.id, { id: g.item })); for (let i = 0; i < 60; i++) { const q = C.gearGap(s); if (!q) break; const r = C.craft(s, q.item, 3); a(r.ok); a(C.equip(s, q.id, r.it.u).ok); } a.equal(C.gearGap(s), null); s.res.iron = 0; s.stage = 2; a.equal(C.gearGap(s), null); }
 console.log('ok');

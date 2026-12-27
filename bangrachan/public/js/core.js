@@ -132,6 +132,8 @@ C.fits = (id, it) => !D.I[it.id].role || D.I[it.id].role === D.H[id].role;
 C.equip = (s, id, u) => { const it = C.itemOf(s, u), h = s.heroes[id]; if (!it || !h) return no(''); if (!C.fits(id, it)) return no('อาวุธนี้ของสาย' + D.ROLE[D.I[it.id].role]); const sl = D.I[it.id].slot, w = C.wearer(s, u); if (w) delete s.heroes[w].eq[sl]; h.eq[sl] = u; return yes('ใส่' + D.I[it.id].n + 'แล้ว'); };
 C.unequip = (s, id, sl) => { delete s.heroes[id].eq[sl]; return yes('ถอดแล้ว'); };
 C.melt = (s, u) => { const it = C.itemOf(s, u); if (!it) return no(''); if (C.wearer(s, u)) return no('มีคนใส่อยู่ ถอดก่อน'); const c = D.I[it.id].cost, g = {}; for (const k in c) g[k] = Math.floor(c[k] * .4); gain(s, g); s.items = s.items.filter(x => x !== it); return yes('หลอมคืนได้ 40%'); };
+// ช่องที่ยังว่าง (หรือของต่ำขั้นกว่า) ของคนในทีม ซึ่งตีของให้ได้ทันที
+C.gearGap = s => { for (const empty of [1, 0]) for (const id of s.team) for (const i of [...D.ITEM].sort((a, b) => b.t - a.t)) { const cur = C.itemOf(s, s.heroes[id].eq[i.slot]); if (s.stage >= 3 && s.stage >= D.TIER_OPEN[i.t] && C.fits(id, i) && C.can(s, i.cost) && (empty ? !cur : cur && D.I[cur.id].t < i.t)) return { id, item: i.id }; } return null; };
 C.autoEquip = s => { for (const h in s.heroes) s.heroes[h].eq = {}; const val = i => { const x = C.itemStat(i); return x.atk * 4 + x.hp + x.def * 8; };
   for (const sl in D.SLOT) { const a = s.items.filter(i => D.I[i.id].slot === sl).sort((a, b) => val(b) - val(a)); for (const h of s.team) { const i = a.findIndex(x => C.fits(h, x)); if (i >= 0) s.heroes[h].eq[sl] = a.splice(i, 1)[0].u; } } return yes('แจกของให้ทีมแล้ว'); };
 
