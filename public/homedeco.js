@@ -131,8 +131,10 @@ function placeBad() {
   if (!placing || placing.brush) return '';
   const f = G.shop.furniture[fbase(placing.k)], sp = furnView(placing.k, placing.flip)[0], a = atlas?.sprites?.[sp]; if (!f || !a) return '';
   const hw = a[2] / atlas.tile / 2 - .12, isWall = f.cat === 'wall', h = wd?.houses?.[placing.house]; if (!h) return '';
+  const depth = dividerDepth(f, sp);
   if (placing.fl === 9) { const z = v => clamp(Math.floor(v), 0, 2), id = z((placing.x - 1) / G.yard.zw) + 3 * z((placing.y - 1) / G.yard.zh); if (![...G.yard.start, ...(me.yz || [])].includes(id)) return 'พื้นที่นี้ยังไม่ได้ปลดล็อก'; }   // (the server says the same)
   if (placing.fl !== 9) { const r = AREA[`r_house${placing.house}` + (placing.fl > 1 ? `_f${placing.fl}` : '')], E = r?.fx ? hRect(hLv(placing.house)) : null;   // big rooms: x counts from the open floor (r.fx), its walls are the floor's edges (was 1 / r.w-1 from the room: a strip by the left wall was refused)
+    if (depth && placing.y < (E?.y0 || 0) + depth + 1) return "ขยับฉากกั้นออกจากผนังด้านหลังอีกนิด";
     if (r && (E ? placing.x - hw < E.x0 - .05 || placing.x + hw > E.x1 + .05 : placing.x - hw < 1 - .05 || placing.x + hw > r.w - 1 + .05)) return 'วางทะลุกำแพงไม่ได้ ขยับเข้ามาในห้องอีกนิด'; }
   if (FLATF(sp)) return '';
   if (placing.cell) { const cx = Math.floor(placing.x), cy = Math.round(placing.y) - 1;
@@ -141,7 +143,7 @@ function placeBad() {
     if (k === placing.k) continue; const g = G.shop.furniture[fbase(k)], p = furnPos(h, k); if (!g || !p || p[0] !== placing.fl) continue;
     const gs = furnView(k, p[3])[0]; if ((g.cat === 'wall') === isWall || FLATF(gs)) continue;          // walls may meet walls; rugs lie under anything
     const b = atlas?.sprites?.[gs]; if (!b) continue; const ow = b[2] / atlas.tile / 2 - .12;
-    if (Math.abs(p[1] - placing.x) < hw + ow && Math.abs(placing.y - p[2]) < .6) return isWall ? `ผนังทะลุ${g.name}ไม่ได้ ย้ายของออกก่อนหรือวางที่อื่น` : 'วางทะลุกำแพงไม่ได้ ขยับออกจากผนังกั้นห้องก่อน';
+    if (Math.abs(p[1] - placing.x) < hw + ow && placing.y - p[2] < Math.max(.6, depth) && p[2] - placing.y < Math.max(.6, dividerDepth(g, gs))) return isWall ? `ผนังทะลุ${g.name}ไม่ได้ ย้ายของออกก่อนหรือวางที่อื่น` : 'วางทะลุกำแพงไม่ได้ ขยับออกจากผนังกั้นห้องก่อน';
   }
   return '';
 }

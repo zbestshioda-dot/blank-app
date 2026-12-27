@@ -52,10 +52,10 @@ const LAYOUT = {
   fashion: [['x_shoes', 2.4, 2.7], ['x_bags', 4.6, 2.7], ['x_cashdesk', 7, 2.5], ['x_mirror', 9.4, 2.6], ['x_curtain', 11.6, 2.7], ['x_clothes', 3, 5.8], ['x_clothes', 11, 5.8], ['f_rug_round', 7, 6.6], ['x_mannequin2', 5.0, 6.6], ['x_mannequin3', 9.0, 6.6], ['x_hats', 1.6, 8.8], ['x_jewelcase', 3.6, 8.7], ['x_hats2', 12.4, 8.8], ['x_fabric', 10.6, 8.8], ['i_poster', 5, 1.05, false], ['x_wclock', 9.4, 0.95, false], ['x_pos', 7.6, 1.75, false]],
   rider: [['f_window', 10.5, 1.1], ['x_pcdesk2', 7, 2.5], ['x_lockers', 2.4, 2.6], ['x_water', 4.5, 2.6], ['f_coffee', 10.4, 2.6], ['x_vending', 12.2, 2.8], ['x_helmets', 4.4, 1.0, false], ['x_moto', 3.2, 6.2], ['f_rug_round', 7, 6.4], ['x_tirerack2', 11.6, 6.0], ['f_bench_back', 9.4, 8.95, false], ['f_plant', 1.6, 8.7], ['i_bike', 4, 8.6, false], ['x_airpump', 12.4, 8.8], ['x_wclock', 7, 0.95, false]],
   dealer: [['x_cardesk', 7, 2.4], ['w_sports_s', 3.2, 5.6], ['w_suv_s', 10.8, 5.6], ['w_cruiser_s', 2.6, 8.7], ['w_sport_s', 11.4, 8.7], ['x_plant', 1.5, 2.7], ['x_keys', 9.6, 1.1, false], ['x_tirerack2', 12.0, 2.7], ['x_tools', 11.4, 8.7], ['x_aboard2', 9.0, 8.8, false], ['x_wclock', 4.6, 1.0, false]],
-  toolshop: [['x_toolbox', 2.2, 2.6], ['x_mshelf', 4.3, 2.7], ['x_cashdesk', 7, 2.5], ['x_workbench', 9.6, 2.6], ['f_shelf_c', 11.9, 2.8], ['x_storage', 2.4, 6.4], ['x_seeds', 4.8, 6.0, false], ['x_barrow', 10.8, 6.4], ['x_bucket2', 1.8, 8.7], ['x_jack', 4.0, 8.6], ['x_ghose', 10.4, 8.7], ['x_ladder2', 12.5, 8.7], ['i_lantern', 5, 1.15, false], ['i_clock', 9.4, 1.0, false]],
+  toolshop: [['x_toolbox', 2.2, 2.6], ['x_mshelf', 4.3, 2.7], ['x_cashdesk', 7, 2.5], ['x_workbench', 9.6, 2.6], ['f_shelf_c', 11.9, 2.8], ['x_storage', 2.4, 5.7], ['x_ladder2', 4.5, 5.7], ['x_barrow', 11.6, 5.7], ['x_seeds', 9.6, 5.7, false], ['x_bucket2', 12.2, 8.45], ['x_jack', 3.6, 8.4], ['x_ghose', 10.5, 8.45], ['x_tools', 1.9, 8.4], ['i_lantern', 5, 1.15, false], ['i_clock', 9.4, 1.0, false]],
   restaurant: [['x_coffeebar', 3.9, 2.5], ['x_counter', 7, 2.4], ['x_cakecase', 9.9, 2.5], ['x_drinkfridge', 12.1, 2.7], ['x_wclock', 5.4, 0.95, false], ['i_hanging', 12.6, 1.25, false], ['x_cafeset', 3.4, 5.7], ['x_cafeset', 10.6, 5.7], ['x_cafeset', 3.4, 8.6], ['x_cafeset', 10.6, 8.6], ['x_menu', 5.4, 9.15, false], ['x_bell', 7.9, 1.75, false]],
   kitchen: [['x_oven', 1.9, 2.6], ['x_hood', 3.5, 1.45, false], ['x_souppot', 3.5, 2.6], ['f_stove', 5.0, 2.6], ['x_prep', 7.0, 2.5], ['i_clock', 7.0, 1.0, false], ['x_sink', 10.2, 2.5], ['x_dishrack', 9.7, 1.95, false], ['f_fridge', 12.4, 2.6], ['x_breadrack', 1.8, 5.6], ['f_bench', 12.0, 5.8], ['x_tray', 12.0, 4.95, false], ['x_freezer', 2.0, 8.7], ['x_ice', 3.6, 8.8], ['i_rice_sack', 4.7, 8.7], ['x_ext', 12.6, 8.7]],   // everything along the walls, the middle stays free to run through
-  hospital: [['f_reception2', 3.5, 2.5], ['x_medcab', 1.6, 2.7], ['f_window', 6.4, 1.1], ['f_firstaid', 9.2, 1.1, false], ['x_medfridge', 5.6, 2.8], ['x_waitseats', 2.6, 6.2], ['x_waitseats', 2.6, 8.4], ['x_plant', 5.2, 9.8], ['x_wheelchair2', 14.3, 9.85], ['x_iv', 14.5, 6.3], ['x_monitor', 9.75, 3.0], ['x_monitor', 12.25, 3.0], ['x_stretcher', 5.4, 6.8, false], ['x_xray', 14.4, 2.7], ['x_clock', 4.0, 1.0, false], ['i_bin_blue', 1.6, 9.85, false], ['x_magrack', 1.6, 4.6]],
+  hospital: [['f_reception2', 3.5, 2.5], ['x_medcab', 1.6, 2.7], ['f_window', 6.4, 1.1], ['f_firstaid', 9.2, 1.1, false], ['x_medfridge', 5.6, 2.8], ['x_waitseats', 2.75, 6.15], ['x_waitseats', 2.75, 8.35], ['x_plant', 5.2, 9.8], ['x_wheelchair2', 14.3, 9.85], ['x_iv', 14.5, 6.3], ['x_monitor', 9.75, 3.0], ['x_monitor', 12.25, 3.0], ['x_stretcher', 5.35, 5.85, false], ['f_water', 5.25, 8.35, false], ['x_xray', 14.4, 2.7], ['x_clock', 4.0, 1.0, false], ['i_bin_blue', 1.6, 9.85, false], ['x_magrack', 1.6, 4.6]],
   school: [['x_board', 7, 1.75, false], ['x_tdesk', 7, 2.6], ['f_books', 1.8, 2.6], ['f_bookshelf_wide', 3.8, 2.6], ['x_globe', 12.6, 5.0], ['x_cubby', 12.0, 2.7], ['x_locker', 1.6, 5.4], ['x_locker', 1.6, 7.6], ['x_clock', 11.0, 1.0, false], ['i_calendar', 4.8, 1.05, false], ['x_plant', 12.6, 8.8]],
   police: [['x_pdesk', 7, 2.4], ['x_lockers', 2.2, 2.6], ['f_filing_grey', 4.2, 2.6], ['x_radio', 9.4, 2.7], ['f_corkboard', 10.4, 1.15, false], ['x_cuffs', 5.4, 1.15, false], ['x_alarm', 12.4, 1.2, false], ['x_pcdesk2', 3.0, 5.6], ['f_bunk', 11.5, 7.4], ['f_bunk2', 9.5, 7.4], ['x_metaldoor', 12.2, 4.6], ['x_cones', 2.2, 8.8], ['x_barricade', 4.4, 8.8], ['f_plant', 12.6, 8.7], ['x_wclock', 7, 0.95, false]],
   bank: [['x_safe', 1.6, 2.7], ['x_bankcounter', 4.5, 2.4], ['x_bankcounter', 7, 2.4], ['x_bankcounter', 9.5, 2.4], ['x_vault', 12.0, 2.6], ['x_clock', 7, 0.95, false], ['f_rug_blue', 7, 6.6], ['x_waitseats', 2.6, 6.2], ['x_waitseats', 11.4, 6.2], ['x_atm', 1.6, 8.8], ['x_atm', 2.8, 8.8], ['x_plant', 12.4, 8.8], ['x_magrack', 10.6, 8.8], ['f_pictures', 4.7, 1.05], ['f_pictures', 10, 1.05]],
@@ -125,14 +125,35 @@ const LAYOUT = {
 };
 // 🪴 extra decor so rooms feel lived-in (all walk-through: never blocks a path or a job spot)
 const DECO = {
-  school: [['f_window', 9.0, 1.1, false], ['f_rug_red', 7, 6.4, false], ['f_plant2', 1.6, 9.0, false]],
-  hospital: [['f_window', 12.6, 1.1, false], ['f_vase', 3.8, 9.85, false], ['f_plant2', 14.4, 8.5, false]],
-  police: [['f_window', 3.4, 1.1, false], ['f_rug_red', 7, 6.2, false], ['f_plant2', 6.0, 9.0, false]],
-  toolshop: [['f_rug_round', 7, 6.2, false], ['f_plant2', 6.4, 9.0, false]],
-  dealer: [['f_rug_red', 7, 6.9, false], ['f_window', 2.8, 1.1, false], ['f_plant2', 12.5, 6.0, false]],
-  restaurant: [['f_rug_red', 7, 7.2, false], ['f_plant2', 12.6, 9.0, false], ['f_vase', 1.5, 9.0, false]],
-  warehouse: [['f_window', 7, 0.9, false]],
-  bank: [['f_plant2', 6.0, 9.0, false], ['f_vase', 8.0, 9.0, false]],
+  school: [['f_window', 9.0, 1.1, false], ['f_rug_red', 7, 6.4, false], ['f_plant2', 1.6, 9.0, false], ['x_bonsai', 12.45, 7.05, false], ['x_fern', 9.05, 2.8, false]],
+  hospital: [['f_window', 12.6, 1.1, false], ['x_fern', 3.5, 4.45, false], ['f_plant2', 14.4, 8.5, false]],
+  police: [['f_window', 3.4, 1.1, false], ['f_rug_red', 7, 6.2, false], ['f_plant2', 5.35, 8.9, false], ['f_plant2', 8.65, 8.9, false]],
+  toolshop: [['f_plant2', 5.25, 8.85, false], ['f_plant2', 8.75, 8.85, false], ['f_window', 3, 1.04, false], ['f_window', 7.95, 1.04, false]],
+  dealer: [['f_rug_red', 7, 6.9, false], ['f_window', 2.8, 1.1, false], ['f_plant2', 12.5, 6.0, false], ['x_aboard2', 5.1, 5.65, false], ['x_bonsai', 9.25, 2.65, false], ['i_poster', 11.25, 1.02, false]],
+  restaurant: [['f_rug_red', 7, 7.2, false], ['o_potpalm', 12.35, 8.85, false], ['o_potpalm', 1.65, 8.85, false], ['bk_plant', 1.6, 5.65, false], ['bk_plant', 12.4, 5.65, false]],
+  warehouse: [['f_window', 7, 0.9, false], ['x_ladder2', 11.05, 2.95, false], ['x_clock', 5.85, 0.98, false], ['i_rice_sack', 4.75, 5.6, false], ['x_eggs', 12.35, 3.55, false]],
+  bank: [['o_potpalm', 5.1, 8.8, false], ['o_potpalm', 8.9, 8.8, false], ['x_bonsai', 2.5, 4.15, false], ['x_bonsai', 11.5, 4.15, false]],
+  bakery: [['f_window', 3.35, 1.05, false], ['f_window', 10.65, 1.05, false], ['x_flowers', 1.65, 5.9, false], ['x_flowers', 12.35, 5.9, false]],
+  barber: [['f_rug_round', 7, 7.3, false], ['x_fern', 5.15, 6.8, false], ['x_fern', 8.85, 6.8, false]],
+  fashion: [['x_flowers', 1.45, 5.8, false], ['x_flowers', 12.55, 5.8, false]],
+  kitchen: [['f_window', 4.2, 1.05, false], ['f_window', 11.1, 1.05, false]],
+  gym: [['f_window', 3.2, 1.05, false], ['f_window', 12.8, 1.05, false]],
+  office: [['x_fern', 5.85, 2.7, false], ['x_fern', 10.15, 2.7, false], ['f_filing_grey', 4.25, 3.32, false], ['f_rug_blue', 8, 10.85, false]],
+  rider: [['i_poster', 2.3, 1.05, false], ['x_helmets', 9.4, 5.9, false], ['x_tools', 5.25, 6.1, false], ['x_fern', 11.05, 8.8, false]],
+  cstore: [['c_notice', 5.3, 1.25, false], ['c_cups', 8.85, 2.85, false], ['x_fruit', 4.75, 5.85, false], ['x_eggs', 9.25, 5.85, false]],
+  cstore3: [['c_cctv', 1.55, 1.15, false], ['c_giftcards', 4.9, 5.8, false], ['c_coffee', 9.05, 5.8, false], ['c_cups', 9.1, 8.6, false]],
+  cstore4: [['c_cctv', 10.65, 0.87, false], ['c_shelfred', 4.75, 5.85, false], ['c_bags', 9.45, 5.85, false], ['c_fan', 2.15, 1.05, false]],
+  furnshop: [['f_rug_blue', 11.05, 6.5, false], ['x_bonsai', 4.35, 2.7, false], ['f_vase', 9.6, 2.7, false]],
+  petshop: [['o_catstatue', 4.35, 2.65, false], ['x_fern', 9.65, 2.65, false], ['f_welcome', 7, 8.95, false]],
+  petshop2: [['i_poster', 1.8, 1.05, false], ['i_poster', 12, 1.05, false], ['f_welcome', 7, 8.95, false]],
+  plantshop: [['x_bonsai', 4.2, 4.7, false], ['x_flowers', 9.8, 4.7, false], ['i_hanging', 2.05, 1.1, false], ['i_hanging', 11.95, 1.1, false]],
+  casino: [['cz_palm', 5.85, 4.25, false], ['cz_palm', 10.15, 4.25, false], ['i_lantern', 2.45, 1.05, false], ['i_lantern', 13.55, 1.05, false]],
+  arcade: [['x_wclock', 8, 0.8, false], ['i_poster', 2.95, 1.1, false], ['i_poster', 10.8, 0.95, false], ['ad_token', 6.1, 3.25, false]],
+  library: [['l_books', 4.5, 5.35, false], ['x_alamp', 5.95, 5.35, false], ['x_fern', 10.15, 5.35, false]],
+  bar: [['br_lamp', 3.25, 0.85, false], ['br_lamp', 7.3, 1.1, false], ['f_rug_round', 3.35, 8.15, false], ['f_rug_round', 12.65, 8.15, false], ['x_fern', 8.95, 3.4, false]],
+  condo: [['f_window', 3.65, 1.05, false], ['x_bonsai', 5.9, 5.2, false], ['cl_table', 3.55, 5.25, false], ['cl_lamp', 1.8, 5.25, false], ['cl_sofa', 12.55, 9.85, false], ['f_rug_blue', 12.55, 10.4, false]],
+  garage: [['x_tools', 4, 1.05, false], ['x_wclock', 10.35, 1.05, false], ['x_tires2', 12.55, 8.85, false], ['x_toolbox', 9.35, 6.95, false]],
+  mayorhome: [['mh_lamp', 1.45, 7.15, false], ['mh_lamp', 5.1, 6.6, false], ['mh_palm', 14.4, 6.6, false], ['f_rug_red', 3.45, 9.5, false], ['f_rug_red', 12.55, 8.25, false]],
 };
 for (const k in DECO) LAYOUT[k].push(...DECO[k]);
 const BRS = { br_neon: 'ad_neon', br_shelf: 'f_wine_rack', br_counter: 'cz_bar', br_fridge: 'x_drinkfridge', br_tap: 'i_bottles', br_stool: 'x_barstool', br_stage: 'cz_carpet', br_speaker: 'x_flamp',
@@ -304,6 +325,7 @@ for (const b of BUILDINGS.filter(b => +b.late === 11)) mkRoom(b);   // 🏋️ t
     spawn: { x: rx + mx, y: ry + RH - 2.3 }, exit: { x: -99, y: -99 }, outside: pol ? pol.outside : { x: 50, y: 20 }, doorPt: null, hours: null };
   ROOMS.push(room);
   const items = [['x_cot', 2.6, 3], ['f_toilet', 11.8, 2.2], ['x_laundry', 7, 2.4], ['x_basket', 8.8, 2.8, false], ['x_iron', 5.2, 2.8, false],
+    ['x_metaldoor', 2.6, 1.1, false], ['x_wclock', 7, 1.04, false], ['i_bin_blue', 10.25, 2.65, false], ['x_bucket2', 12.2, 5.45, false], ['x_basket', 1.8, 5.45, false],
     ...[3.06, 7, 10.94].map(x => ['fence_iron', x, 9.1, false])];
   room.furniture = items.map(([s, x, y]) => [s, rx + x, ry + y]);
   for (const [s, x, y, solid] of items) {
@@ -337,12 +359,12 @@ for (const b of BUILDINGS.filter(b => +b.late === 13)) mkRoom(b);   // 🏛️ t
 const HAUNT = { n: 3, y0: 173, rooms: [], entry: { x: TEMPLE.x + 8.3, y: TEMPLE.y + 26.5 } };
 { const HR = require('./haunt');
   const FURN = [
-    [['f_mirror', 2.2, 2.4], ['hf_photos', 4.6, 1.5, false], ['hf_clock', 9.5, 1.3, false], ['xt_jar', 11.8, 2.4], ['f_rug_red', 7, 6, false], ['hf_wreath', 10.2, 2.6], ['hy_jar', 1.8, 7.9], ['hy_lantern', 12.2, 7.9, false]],
-    [['xt_daybed', 2.5, 5.6], ['xt_cabinet', 10.5, 2.4], ['f_pictures', 7, 1.2, false], ['f_rug_round', 7.5, 5.8, false], ['xt_cushion', 5.5, 5.2, false], ['hf_wreath', 12.1, 7.9, false], ['hf_lotus', 12.1, 2.3], ['xt_jar', 1.8, 7.9]],
-    [['f_shelf_jars', 2.5, 2.2], ['f_stove', 6.5, 2.4], ['f_stove_pot', 7.9, 2.4], ['o_woodtable', 9.2, 5.6], ['xt_jar', 2, 7.6], ['hy_jar', 12.3, 5.7], ['x_souppot', 9.2, 5.1, false]],
-    [['cs_bed_thai', 3, 3], ['xt_cabinet', 8.5, 2.4], ['xt_jar', 12, 5.4], ['f_rug_blue', 7.5, 6.4, false], ['f_mirror', 12.2, 2.4], ['hf_wreath', 12.3, 8.2, false], ['hf_photos', 6, 1.4, false]],
-    [['barrel', 5, 2.4], ['crate', 9, 2.4], ['hy_jar2', 12.2, 5.4], ['x_crate', 5, 6.2], ['hb_leaves', 9.5, 6.3, false], ['firewood', 2.2, 5.6], ['hy_puddle', 5, 7.9, false]],
-    [['hf_coffin', 7, 2.9], ['hf_altar', 3.2, 3], ['hf_portrait', 10.6, 2.8], ['hf_lotus', 12.2, 2.5], ['hf_lotus', 1.7, 6.5], ['hf_incense', 5.2, 3.8, false], ['hf_rice', 8.9, 3.8, false], ['hf_mat', 7, 6.5, false], ['hf_bench', 11.4, 7.6], ['hf_wreath', 12.4, 5.7], ['hf_candle', 1.7, 3.1, false]]];
+    [['hy_lantern', 3.45, 1.1, false], ['hb_leaves', 4.85, 7.95, false], ['hf_candle', 9, 2.5, false], ['f_mirror', 2.2, 2.4], ['hf_photos', 4.6, 1.5, false], ['hf_clock', 9.5, 1.3, false], ['xt_jar', 11.8, 2.4], ['f_rug_red', 7, 6, false], ['hf_wreath', 10.2, 2.6], ['hy_jar', 1.8, 7.9], ['hy_lantern', 12.2, 7.9, false]],
+    [['xt_cushion', 4.45, 5.75, false], ['hf_photos', 2.1, 1.25, false], ['hy_lantern', 8.95, 2.35, false], ['xt_daybed', 2.5, 5.6], ['xt_cabinet', 10.5, 2.4], ['f_pictures', 7, 1.2, false], ['f_rug_round', 7.5, 5.8, false], ['xt_cushion', 5.5, 5.2, false], ['hf_wreath', 12.1, 7.9, false], ['hf_lotus', 12.1, 2.3], ['xt_jar', 1.8, 7.9]],
+    [['firewood', 4.65, 2.5, false], ['i_rice_sack', 3.5, 7.65, false], ['hy_jar2', 11.95, 7.85, false], ['f_shelf_jars', 2.5, 2.2], ['f_stove', 6.5, 2.4], ['f_stove_pot', 7.9, 2.4], ['o_woodtable', 9.2, 5.6], ['xt_jar', 2, 7.6], ['hy_jar', 12.3, 5.7], ['x_souppot', 9.2, 5.1, false]],
+    [['hf_candle', 4.55, 2.8, false], ['xt_cushion', 3.85, 7.65, false], ['hf_portrait', 9.7, 1.2, false], ['cs_bed_thai', 3, 3], ['xt_cabinet', 8.5, 2.4], ['xt_jar', 12, 5.4], ['f_rug_blue', 7.5, 6.4, false], ['f_mirror', 12.2, 2.4], ['hf_wreath', 12.3, 8.2, false], ['hf_photos', 6, 1.4, false]],
+    [['hb_leaves', 4.4, 4.05, false], ['hy_lantern', 7, 1.1, false], ['firewood', 10.75, 5.65, false], ['barrel', 5, 2.4], ['crate', 9, 2.4], ['hy_jar2', 12.2, 5.4], ['x_crate', 5, 6.2], ['hb_leaves', 9.5, 6.3, false], ['firewood', 2.2, 5.6], ['hy_puddle', 5, 7.9, false]],
+    [['hf_candle', 9.85, 3.85, false], ['hf_candle', 4.2, 3.85, false], ['hf_photos', 7, 1.05, false], ['hf_coffin', 7, 2.9], ['hf_altar', 3.2, 3], ['hf_portrait', 10.6, 2.8], ['hf_lotus', 12.2, 2.5], ['hf_lotus', 1.7, 6.5], ['hf_incense', 5.2, 3.8, false], ['hf_rice', 8.9, 3.8, false], ['hf_mat', 7, 6.5, false], ['hf_bench', 11.4, 7.6], ['hf_wreath', 12.4, 5.7], ['hf_candle', 1.7, 3.1, false]]];
   for (let h = 0; h < HAUNT.n; h++) {
     const set6 = [];
     for (let k = 0; k < 6; k++) {
@@ -372,7 +394,8 @@ const ADMINROOM = { id: 'r_admin', desk: null };
   ROOMS.push(room);
   const items = [['br_neon', 8, 1.2, false], ['x_wclock', 12.5, 0.95, false], ['x_pcdesk', 8, 3.0], ['x_monitor', 6.1, 2.8], ['cl_lamp', 10.3, 2.8], ['x_gchair', 8, 4.3, false],
     ['ad_race', 1.9, 3.6], ['ad_claw', 3.7, 3.2], ['ad_pinball', 12.6, 3.4], ['ad_claw', 14.1, 3.2], ['f_rug_round', 8, 7.4, false], ['ad_neon', 8, 7.0, false],
-    ['xl_sofab', 3.2, 8.4], ['x_beanbag', 5.4, 7.4, false], ['ad_hockey', 12.4, 7.8], ['ad_dance', 2.0, 6.0], ['x_plant', 1.6, 10.4], ['x_plant', 14.4, 10.4]];
+    ['xl_sofab', 3.2, 8.4], ['x_beanbag', 5.4, 7.4, false], ['ad_hockey', 12.4, 7.8], ['ad_dance', 2.0, 6.0], ['x_plant', 1.6, 10.4], ['x_plant', 14.4, 10.4],
+    ['br_speaker', 5.05, 3.1, false], ['br_speaker', 11.15, 3.1, false], ['x_beanbag', 4.85, 9.95, false], ['f_rug_blue', 3.45, 9.2, false], ['ad_token', 14.1, 5.75, false]];
   room.furniture = items.map(([s, x, y]) => [s, rx + x, ry + y]);
   for (const [s, x, y, solid] of items) {
     if (solid === false || SOFT.test(s) || y < 1.3 || !ATLAS.sprites[s]) continue;

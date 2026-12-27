@@ -37,8 +37,6 @@ function hgSnd(k, vol = .7) {
   const b = HG_SFX[k]; if (!b) { if (b === undefined) { HG_SFX[k] = 0; fetch(`assets/sfx/haunt_${k}.mp3?v=1`).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(x => ac.decodeAudioData(x)).then(d => { HG_SFX[k] = d; }).catch(() => { }); } return false; }
   const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; g.gain.value = vol; s.connect(g); g.connect(ac.destination); s.start(); return true;
 }
-const HG_FLOOR = new Image(); HG_FLOOR.src = 'assets/haunt_floor.webp?v=1';
-const HG_WALL = new Image(); HG_WALL.src = 'assets/haunt_wall.webp?v=1';
 // 👤 the "real" ghost: some rounds (3 in 10), once, a pale grainy figure stands in a far corner of your room — only you see it,
 // it shows in the static and the lightning, and it is gone if you walk up to it. No rules, no reward: just something to talk about.
 const HG_REAL = new Image(); HG_REAL.src = 'assets/haunt_real.webp?v=1';
