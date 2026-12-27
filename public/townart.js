@@ -26,7 +26,7 @@ function drawBoat(e, X, Y, t) {
 }
 // 🕰️ the street clock on the square shows the town's own time
 function clockHands(e, X, Y) {
-  const x = e.x * TS + X, y = (e.y - 2.34) * TS + Y, r = .34 * TS, h = hourNow();
+  const x = e.x * TS + X, y = (e.y - 2.06) * TS + Y, r = .36 * TS, h = hourNow();
   ctx.save(); ctx.strokeStyle = '#2a1d14'; ctx.lineCap = 'round';
   for (const [a, l, w] of [[h / 12, .5, .06], [h % 1, .78, .04]]) { ctx.lineWidth = Math.max(1.5, w * TS); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.sin(a * Math.PI * 2) * r * l, y - Math.cos(a * Math.PI * 2) * r * l); ctx.stroke(); }
   ctx.restore();

@@ -67,7 +67,7 @@ let petAsked = false; const petGet = () => {
 const HALF_ATLAS = TOUCH_UI || IOS || LITE;
 getJson(`assets/atlas.json?v=${AV}f`).then(j => {
   if (HALF_ATLAS) { j.tile /= 2; for (const k in j.sprites) j.sprites[k] = j.sprites[k].map(v => v / 2); }
-  HDN = new Set(j.hd); atlas = j;
+  HDN = new Set([...(j.hd || []), ...'rb_coop rb_sty rb_barn postbox kiosk w_lotus w_lotus2 w_reeds w_turtle s_buoy s_rocks s_island s_sail s_boat s_raft tx_puddle tx_big tx_arch tx_bones tx_skull v_clothes v_booth v_gate i_bin_yellow i_bin_blue tuft signpost i_gift1 i_gift2 i_ball w_sleigh_s w_krathong w_lantern manhole l_pebbles l_steps l_petals v_fence'.split(' ')]); atlas = j;
   const base = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas');
   const url = base + (HALF_ATLAS ? '_half' : '') + '.webp?v=' + AV;
   const plain = () => {
