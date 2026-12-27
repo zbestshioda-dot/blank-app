@@ -190,13 +190,17 @@ function layoutFurniture() {
       const soil = new Set(); for (const k of h[2]) { const p = furnPos(h, k); if (p && p[0] === 9 && G.shop.furniture[fbase(k)]?.tile) soil.add(`${Math.floor(p[1])},${Math.round(p[2]) - 1}`); }
       for (const k of h[2]) {
         if (placing && placing.house === r.house && placing.k === k) continue;
-        const pos = furnPos(h, k); let sp = furnSpr(k); if (!(pos && pos[0] === 9 && sp)) continue;
+        const pos = furnPos(h, k); if (pos?.[0] !== 9) continue;
+        let [sp, mirror] = furnView(k, pos[3]); if (!sp) continue;
         const f = G.shop.furniture[fbase(k)];
         if (f?.tile) sp = soilSprite(soil, Math.floor(pos[1]), Math.round(pos[2]) - 1);   // joins up with the soil next to it
-        roomFurniture.push([sp, r.x + pos[1], r.y + pos[2], f?.glow || null, f?.field ? { k, house: r.house, tile: !!f.tile } : f?.sprk ? { k, house: r.house, spk: f.sprk } : null, pos[3]]); hitAdd(r, k, sp, pos);
+        roomFurniture.push([sp, r.x + pos[1], r.y + pos[2], f?.glow || null, f?.field ? { k, house: r.house, tile: !!f.tile } : f?.sprk ? { k, house: r.house, spk: f.sprk } : null, mirror]); hitAdd(r, k, sp, pos);
         addWall(f, sp, r.x + pos[1], r.y + pos[2]);
       }
-      if (placing && placing.house === r.house && placing.fl === 9) roomFurniture.push([furnSpr(placing.k), r.x + placing.x, r.y + placing.y, 'ghost', G.shop.furniture[fbase(placing.k)]?.sprk ? { spk: G.shop.furniture[fbase(placing.k)].sprk, ghost: 1 } : null, placing.flip]);
+      if (placing && placing.house === r.house && placing.fl === 9) {
+        const [sp, mirror] = furnView(placing.k, placing.flip), sprk = G.shop.furniture[fbase(placing.k)]?.sprk;
+        roomFurniture.push([sp, r.x + placing.x, r.y + placing.y, 'ghost', sprk ? { spk: sprk, ghost: 1 } : null, mirror]);
+      }
       continue;
     }
     if (r.kind !== 'room') continue;

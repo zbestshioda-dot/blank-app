@@ -36,3 +36,25 @@ T('Room dividers: repeatable solid walls with four views', () => {
     assert.ok(f.multi && f.solid && f.span === 2);
   }
 });
+T('Yard preview and saved position use the same four views for new furniture', () => {
+  const read = file => require('node:fs').readFileSync(require.resolve('../public/' + file), 'utf8');
+  const furniture = require('./data_furniture')().FURNITURE;
+  const helpers = read('interiors.js').split('\n').filter(line => /^const (fbase|furnView|furnPos|dividerDepth) =/.test(line)).join('\n');
+  const layout = read('garden.js').match(/function addWall[\s\S]*?function layoutFurniture[\s\S]*?\n}/)[0];
+  const h = { 2: [], 7: {} }, G = { shop: { furniture }, areas: [{ yard: true, house: 0, x: 0, y: 0 }] };
+  const render = new Function('G', 'wd', 'placing', 'atlas', `let roomFurniture, roomWalls, myFurnHit; const me = {house:0};
+    ${helpers}
+    ${layout}
+    layoutFurniture(); return [roomFurniture[0][0],roomFurniture[0][5]];`);
+  const atlas = require('../public/assets/atlas.json');
+  for (const [id, f] of Object.entries(furniture)) {
+    if (!/^x(lu|ed|div)_/.test(f.spr)) continue;
+    const k = f.multi ? id + '#2' : id;
+    h[2] = [k];
+    for (const [flip, view] of [[0,[f.rot[0],false]], [1,[f.rot[1],false]], [2,[f.rot[2],false]], [3,[f.rot[1],true]]]) {
+      h[7][k] = [9, 13, 15, turnOf(f, flip)];
+      for (const placing of [null, { k, house: 0, fl: 9, x: 13, y: 15, flip }])
+        assert.deepEqual(render(G, { houses: [h] }, placing, atlas), view, k + ' turn ' + flip);
+    }
+  }
+});

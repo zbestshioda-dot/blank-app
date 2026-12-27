@@ -2,6 +2,7 @@
 // 🆕 the update list (split out of game.js, 12 Dec). Newest entry on top: new `v` id + date + one line per change, biggest first;
 // the pop-up shows the top 3 lines once per player (check: node tools/news.test.js). Loaded before game.js, which uses NEWS.
 const NEWS = [
+  { v: '2026-12-27yardrot', d: '27 ธ.ค.', items: ['🔄 แก้เฟอร์นิเจอร์ในสวนให้แสดงครบ 4 ทิศทั้งตอนหมุนและหลังวาง สำหรับชิ้นที่มีภาพรอบด้าน'] },
   { v: '2026-12-27furn74', d: '27 ธ.ค.', items: ['🛋️ ร้านเฟอร์นิเจอร์เพิ่มของใช้ทั่วไป 20 ชิ้น และชุดราคาสูง 24 ชิ้น', '🪵 ฉากกั้นห้องใหม่ 30 แบบ ซื้อซ้ำได้ ของใหม่ทั้ง 74 ชิ้นหมุนได้ 4 ทิศ'] },
   { v: '2026-12-27jobs', d: '27 ธ.ค.', items: ['💼 กระดานหางาน: ชื่ออาชีพอ่านออกแล้ว รูปไม่ล้นขอบ'] },
   { v: '2026-12-27maplite', d: '27 ธ.ค.', items: ['📱 มือถือใช้ภาพเมืองสำรองได้เมื่อโหลดภาพหลักช้า แก้อาการค้างที่ 73%'] },
