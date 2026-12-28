@@ -1,5 +1,7 @@
 # Notes for Claude
 
+**ภาพอาคารบนแผนที่ LifeTown ทุกครั้ง** ใช้ [มุมสูง 3/4 top-down หน้าตรงแบบชุดวัด](.claude/ART_STYLE.md) ไม่หมุนเฉียงซ้ายขวา ใช้มุมเดียวกันทุกฤดู
+
 The town is **Lifetown**, Thai name **ชีวิตนี้ปั้นได้** (use these names in anything players read).
 
 **Three games in this repo (user-set 25 + 27 Dec): ask yourself first which one is meant.** Game 3 = **บางระจัน ไฟหลังจอหนัง** (click only, 27 Dec), only in `bangrachan/` (read `bangrachan/README.md`); "บางระจัน / เกมคลิก / เกมที่ 3" = game 3. Game 1 = Lifetown, live, `server/` + `public/`, all of this file. Game 2 = **LifeTown Origins ตำนานบ้านไทรทอง**, being designed, only in `origins/` (read `origins/README.md`, design `origins/docs/GDD.md`; `done.js --game origins`). "เกมใหม่ / Origins / บ้านไทรทอง / เกมล่าง" = game 2, anything else = game 1. Never share code or saves between them. The banners on the login page = `#lgPick` + `public/gamepick.js` (Lifetown, บางระจัน, Origins; the บางระจัน one is drawn by `bangrachan/tools/bake_banner.js`); บางระจัน is open as a trial since 27 Dec (`/bangrachan/`, served by `server/bangrachan.js`, numbers in God → 📊 → บางระจัน); Origins stays "เร็วๆ นี้" until the user says so.
