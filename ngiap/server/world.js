@@ -16,6 +16,8 @@ class World {
   // คนใหม่ หรือคนเดิมที่หลุดแล้วกลับมา
   join(token, send) { let s = token && this.seats.find(q => q.token === token); if (!s) { if (this.seats.filter(q => q.send).length >= MAX) return null; if (this.seats.length >= CREW) return null; let id = 1; while (this.seats.some(q => q.id === id)) id++; s = { id, token: rid() }; this.seats.push(s); this.sit(s); } const old = s.send; s.send = send; if (old && old.close) old.close(4004); s.last = Date.now(); s.ack = 0; s.q = []; s.told = new Set(); s.w = s.i = ''; s.p.away = 0; this.overAt = 0; send({ hi: s.token, id: s.id }); this.g.ended(); return s; }
   leave(s, send) { if (s.send !== send) return; s.send = null; s.inp = { ...HOLD }; s.p.away = 1; s.p.act = null; s.p.charge = -1; for (const z of s.p.grabs) z.st = 'chase'; s.p.grabs = []; this.g.ended(); }
+  // หลุดไป: ตัวละครหายทันที (ย่านแรกยืนต่อถ้ากำลังถูกไล่ ดู town.js)
+  idle(s) { s.p.away = 1; } stay() { return 0; }
   say(s, m) {
     if (!m || typeof m !== 'object') return; s.last = Date.now(); if (s.p.away && s.send) s.p.away = 0; if (m.again) { if (this.g.over) { this.fresh(); for (const q of this.seats) q.send && q.send({ again: 1 }); } return; }
     if (!Number.isInteger(m.n) || !Array.isArray(m.i) || m.n <= s.ack) return; const f = m.i[3] | 0, u = { n: m.n, c: Array.isArray(m.c) ? m.c.slice(0, 4) : [], i: { mx: num(m.i[0], -100, 100) / 100, my: num(m.i[1], -100, 100) / 100, aim: m.i[2] == null ? null : num(m.i[2], -1000, 1000) / 100, run: f & 1, sneak: f >> 1 & 1, hold: !!(f & 4), assist: .3 } };
@@ -27,8 +29,8 @@ class World {
     else if (k === 'throw' && Array.isArray(v)) { p.a = num(v[1], -10, 10); const n = g.fly.length; g.throwTo(num(v[0], 1, 11)); const f = g.fly[n]; if (f) Object.assign(g.ev[g.ev.length - 1], { x0: r2(f.x0), y0: r2(f.y0), x: r2(f.x), y: r2(f.y), d: r2(f.d) }); }
   }
   tick() {
-    const g = this.g, live = this.seats.filter(s => s.send); if (!live.length) { this.empty += DT; return; } this.empty = 0; const now = Date.now();
-    if (!g.over) { const I = g.ps.map(p => { const s = this.seats.find(q => q.p === p); if (!s || !s.send) return HOLD; if (now - s.last > 5000) { p.away = 1; return HOLD; } const u = s.q.shift(); if (u) { s.inp = u.i; s.ack = u.n; s.miss = 0; for (const c of u.c) this.act(s, c); } else if (++s.miss > 6) s.inp = { ...HOLD }; return { ...s.inp }; }); g.stepAll(DT, I); }
+    const g = this.g, live = this.seats.filter(s => s.send); if (!live.length && !this.stay()) { this.empty += DT; return; } this.empty = 0; const now = Date.now();
+    if (!g.over) { const I = g.ps.map(p => { const s = this.seats.find(q => q.p === p); if (!s || !s.send) return HOLD; if (now - s.last > 5000) { this.idle(s); return HOLD; } const u = s.q.shift(); if (u) { s.inp = u.i; s.ack = u.n; s.miss = 0; for (const c of u.c) this.act(s, c); } else if (++s.miss > 6) s.inp = { ...HOLD }; return { ...s.inp }; }); g.stepAll(DT, I); }
     if (++this.n % 2 && !g.over) return; const ev = g.ev; g.ev = []; if (ev.some(e => NOW[e.k])) this.hot = 1; if (g.over) { if (this.overAt) return; this.overAt = 1; } const w = JSON.stringify(this.world()); for (const s of live) if (s.send) this.view(s, ev, w);
   }
   world() { const g = this.g; return { d: g.m.doors.map(d => (d.open ? 1 : 0) | (d.broken ? 2 : 0) | (d.lock ? 4 : 0) | (d.hp < d.max ? 8 : 0)), b: g.m.boxes.reduce((a, b, i) => a | (b.done ? 1 << i : 0), 0), s: g.spk.on > 0 ? 30 : 0, c: g.spk.cd > 0 && g.spk.on <= 0 ? 75 : 0, g: g.got, h: g.home, r: g.got ? null : [r2(g.m.radio.x), r2(g.m.radio.y)], f: g.t > g.rainAt && g.t < g.rainEnd ? 1 : 0, n: this.seats.filter(s => s.send).length }; }

@@ -1,9 +1,9 @@
-// คนเล่นจำลองในย่านแรก: ค้นบ้าน กิน ดื่ม สู้ทีละตัว กลับมานอน · node ngiap/test/townbot.js [seed แรก] [จำนวน] [วัน] [new|care]
+// คนเล่นจำลองในย่านแรก: ค้นบ้าน กิน ดื่ม สู้ทีละตัว กลับมานอน · node ngiap/test/townbot.js [seed แรก] [จำนวน] [วัน] [new|care] [0 เดินเล่น 1 ปกติ 2 โหด]
 const { Town, TEAR } = require('../public/js/town/sim.js'), { I, DAY } = require('../public/js/town/items.js'), { WEAPON, adiff } = require('../public/js/sim.js'), hyp = Math.hypot; void TEAR;
-const [s0 = 1, cnt = 4, days = 4, kind = 'care'] = process.argv.slice(2).map((v, i) => i < 3 ? +v : v), care = kind === 'care', dt = 1 / 30;
+const [s0 = 1, cnt = 4, days = 4, kind = 'care', hard = 1] = process.argv.slice(2).map((v, i) => i < 3 ? +v : v), care = kind === 'care', dt = 1 / 30;
 const GOOD = k => care ? !['glass', 'broom', 'tyre', 'bucket'].includes(k) : true;
 function play(seed) {
-  const g = new Town(seed), W = 256, fs = new Map(); let gen = -1, tgt = null, aim = null, hold = 0, bad = new Set(), why = '', log = { box: 0, sleep: 0, fight: 0, day: [] }, pd = 0, stuck = 0, last = [0, 0], think = 0, mv = [0, 0], run = 0, sneak = 0, flee = 0, rest = 0, gr = 0, fa = 0, na = 0;
+  const g = new Town(seed, 0, +hard), W = 256, fs = new Map(); let gen = -1, tgt = null, aim = null, hold = 0, bad = new Set(), why = '', log = { box: 0, sleep: 0, fight: 0, day: [] }, pd = 0, stuck = 0, last = [0, 0], think = 0, mv = [0, 0], run = 0, sneak = 0, flee = 0, rest = 0, gr = 0, fa = 0, na = 0;
   const fld = (tx, ty) => { if (gen !== g.gen) { fs.clear(); gen = g.gen; } const k = ty * W + tx; if (fs.has(k)) return fs.get(k); const f = new Float32Array(W * W).fill(1e9), B = [[k]]; f[k] = 0; for (let d = 0; d < 900; d++) { const L = B[d]; if (!L) continue; for (const i of L) { if (f[i] < d) continue; const x = i % W; for (const j of [i + 1, i - 1, i + W, i - W]) { if (j < 0 || j >= W * W || Math.abs(j % W - x) > 1 || g.m.solid[j]) continue; const o = g.dg.get(j); if (o && o.win) continue; const c = d + (o && g.shut(o.x, o.y) ? o.lock ? 25 : 3 : 1); if (c < f[j]) { f[j] = c; (B[c] = B[c] || []).push(j); } } } B[d] = null; } if (fs.size > 30) fs.clear(); fs.set(k, f); return f; };
   const cell = b => { for (let r = 1; r < 3; r++) for (let y = b.y - r; y <= b.y + (b.h || 1) - 1 + r; y++) for (let x = b.x - r; x <= b.x + (b.w || 1) - 1 + r; x++) if (!g.block(x, y) && (y >= b.y && y < b.y + (b.h || 1) || x >= b.x && x < b.x + (b.w || 1))) return [x, y]; return null; };
   const bed = g.m.beds.find(b => b.b === g.m.home), bc = cell({ x: bed.x - 1, y: bed.y - 1, w: 2, h: 2 });
