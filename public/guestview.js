@@ -5,9 +5,9 @@
 let GSV = null; const GVA = { act: [], key: '' };
 const gstJoin = L => L.length < 2 ? L[0] || '' : L.slice(0, -1).join(' ') + ' และ' + L[L.length - 1], gstNames = () => gstJoin(GSV.L.map(g => g.n));
 const gstYard = () => { const m = P.get(myId), A = m && areaOf(m.x, m.y); return A?.yard && A.house === me?.house ? A : null; };
-// where a guest stands: next to the piece they like (never in it, never on closed ground), else on the lawn inside the gate
+// where a guest stands: next to the piece they like (never in it, never on closed ground nor in a zone not opened yet), else on the lawn inside the gate
 function gstSpot(A, g, i, L) {
-  const h = wd?.houses?.[A.house], free = (x, y) => !blockedAt(x, y) && !L.some(q => Math.hypot(q.x - x, q.y - y) < 1.4), T = [];
+  const h = wd?.houses?.[A.house], free = (x, y) => yzOpen(A.house, yZone(x - yX(A), y - yY(A))) && !blockedAt(x, y) && !L.some(q => Math.hypot(q.x - x, q.y - y) < 1.4), T = [];
   if (g.p && h) for (const k of h[2]) if (fbase(k) === g.p) { const p = furnPos(h, k); if (p && p[0] === 9) { const x = yX(A) + p[1], y = yY(A) + p[2]; for (const [dx, dy] of [[0, .75], [1.5, .2], [-1.5, .2], [2.4, .2], [-2.4, .2], [0, 1.6]]) T.push([x + dx, y + dy]); } }
   const s = A.spawn || STN('ygate' + A.house); for (const [dx, dy] of [[-2.2, -2.5], [2.2, -2.5], [-3.4, -4], [3.4, -4], [0, -5], [-1, -3.4], [1, -3.4]]) T.push([s.x + dx, s.y + dy]);
   return T.find(p => free(p[0], p[1])) || [s.x + i - 1, s.y - 2];
