@@ -6,7 +6,7 @@ const G = { careers: D.CAREERS, tour: TR.book(), s2: [{ ch: 11, t: 'S2', bg: 's2
 let near = false, auto = 1, folk = [], goal = null; const sent = [];
 const ctx = vm.createContext({ G, me: null, panel: {}, FOLKS: null, MSV: null, COOPV: null, FN: {}, Date, Math, Object, Number, esc: String, tr: x => x, svJ: JSON.stringify, send: m => sent.push(m), B: (l, m, c) => `[${l}|${JSON.stringify(m)}|${c}]`,
   sftKind: c => c === 'police' ? 'police' : '', sftUrl: f => f, sftHere: () => near, workTarget: c => 'at_' + c, fkCoin: n => n + 'LC', fkGem: n => n + 'gem', fkToday: () => folk, fkPic: () => 'pic', fkNm: f => f.name, fkMeet: f => `[ไปหา${f.name}]`, fkMs: k => `ms/${k}`, msHint: () => 'hint', msGo() { },
-  fkRow: (i, t, s, m) => `<row ${t} ${JSON.stringify(m)}>`, r9Auto: () => auto, achTodo: () => [], tbOwed: () => [], tbKeys: () => TR.KEYS, tbHas: k => ctx.me.tour.s[k] !== undefined, tbPic: k => k, tbNext: () => TR.KEYS.find(k => !ctx.tbHas(k)), qbTabs: t => `<tabs ${t}>`, ngOn: () => !!goal, ngCur: () => goal, ngHint: () => 'h', ngDo() { }, closePanel() { } });
+  fkRow: (i, t, s, m) => `<row ${t} ${JSON.stringify(m)}>`, r9Auto: () => auto, achTodo: () => [], tbOwed: () => [], tbKeys: () => TR.KEYS, tbHas: k => ctx.me.tour.s[k] !== undefined, tbPic: k => k, tbNext: () => TR.KEYS.find(k => !ctx.tbHas(k)), qbTabs: t => `<tabs ${t}>`, ngOn: () => !!goal, ngCur: () => goal, ngHint: () => 'h', ngDo() { }, closePanel() { }, $: () => ({ addEventListener() { } }) });
 vm.runInContext(fs.readFileSync(pub('today.js'), 'utf8') + ';this.X={tdWork,tdFolk,tdStory,todayPanel}', ctx); const X = ctx.X;
 const q = (type, p, n, done) => ({ type, p, n, done, reward: 100, text: Q.view({ career: 'none' }) && 'ทำงาน (ก/ข) 4 ครั้ง', career: 'police' });
 const me = o => ctx.me = { career: 'police', money: 5000, stats: {}, tour: { s: {}, r: [] }, quests: { list: [q('job_police', 1, 4)], bonusAmount: 600, streak: 0 }, ...o };
@@ -29,7 +29,11 @@ me({ s3: { ch: S3.CH.length, st: 0, cday: day } }); assert(X.tdStory().t, 'after
 // every chapter's small picture is there
 for (const b of [...S3.CH.map(x => x.bg), ...Array.from({ length: 8 }, (_, i) => 'ch' + (i + 1)), 'n_pier_dawn']) assert(fs.existsSync(pub(`assets/ms/s/${b}.webp`)), b);
 // the page: asks for the townsfolk once, a newcomer's goal first, the town's goal
-ctx.COOPV = { name: 'ตกปลา', me: 1, min: 5, unit: 'ตัว', gems: 3, got: 10, n: 600 }; goal = { t: 'ขายปลา' }; ctx.panel = {}; sent.length = 0; let h = X.todayPanel(); X.todayPanel(); assert.strictEqual(sent.filter(m => m.t === 'folks').length, 1);
+ctx.COOPV = { name: 'ตกปลา', me: 1, min: 5, unit: 'ตัว', gems: 3, got: 10, n: 600 }; goal = { t: 'ขายปลา' }; ctx.panel = {}; sent.length = 0; let h = X.todayPanel(); X.todayPanel(); assert.strictEqual(sent.filter(m => m.t === 'folks' && m.td).length, 1);
 assert(h.indexOf('เป้าหมายตอนนี้') < h.indexOf('tdL') && (h.match(/class="tdC/g) || []).length === 3 && /10\/600/.test(h)); goal = null; assert(!/เป้าหมายตอนนี้/.test(X.todayPanel()));
 const all = require('./client_src').src(); for (const f of new Set([...fs.readFileSync(pub('today.js'), 'utf8').matchAll(/fn: '(\w+)'/g)].map(m => m[1]))) assert(new RegExp(`\\b${f}\\s*(\\(|:)|FN\\.${f} =`).test(all), 'no command ' + f);
 console.log('ok   today tab: work, person, story for every kind of player; asks once');
+// the page loading its lists is nobody using them: God → 🧭 counts the page and its cards instead
+{ const src = require('./server_src').src(), a = src.indexOf('const TD_K'), b = src.indexOf('const USE_N', a), T = { useLog: {} }, X2 = vm.createContext({ useLog: T.useLog, isAdmin: () => false, ST: {}, stKey: () => '', USE_SKIP: new Set(), dayNum: () => 5, lk: x => x.login });
+  vm.runInContext(src.slice(a, b) + ';this.U=useMark', X2); const p = { login: 'x' }; for (const m of [{ t: 'td' }, { t: 'folks', td: 1 }, { t: 'ms', a: 'view', td: 1 }, { t: 'td', k: 'work' }, { t: 'td', k: '__proto__' }, { t: 'folks' }]) X2.U(p, m);
+  assert.deepStrictEqual(Object.fromEntries(Object.entries(T.useLog[5]).filter(([k]) => k !== '__t').map(([k, e]) => [k, e[0]])), { td_open: 2, td_work: 1, folks: 1 }); console.log('ok   today tab: counted by itself, not as the systems it shows'); }
