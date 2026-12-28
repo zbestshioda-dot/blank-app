@@ -26,7 +26,7 @@ const TEMPLE = { id: 'temple', kind: 'map', name: 'วัด Lifetown', x: 184, 
 // 🎄 limited Christmas items (reindeer, sleigh) and their showcase in the square: until the end of 31 Dec 2569 (Bangkok)
 const XMAS_END = Date.parse('2027-01-01T00:00:00+07:00');
 const RX0 = 256;                                         // interiors start here
-const YX0 = RX0 + 10 * 18 + 4;                           // home yards (one per house) start here: 4 per row
+const YX0 = RX0 + 10 * 18 + 4;                           // (the home yards stood here until 28 Dec; now data_yards.js yardAt)
 const W = YX0 + 4 * 34, H = 215 + 19 * 18;   // (215 -> 557: big house rooms, 3 per home, 6 per row: 38 homes)   // (215 -> 287: four rows of big house ground floors that grow with the home level)   // (172 -> 215: three rows for the haunted house's copies)
 //   // (125 -> 172: room for the floors and yards of houses 13-24)   // rows 90+ : the town's south district (amusement park + football ground)                          // 6 columns of interiors + 4 columns of upstairs floors (house expansions) + the yards
 
@@ -77,7 +77,7 @@ const { TREES, TREE_KINDS } = require('./data_green')({ ATLAS, B, BUILDINGS, H, 
 const {
   ADMINROOM, FLOOR_PRICE, GYM, GYM_FADE, GYM_GRACE, GYM_PASS, HAUNT, HOUSE_FLOORS, HOUSE_LV_SIZE, HROOM, NORTH_FRONT, PASS, ROOMS, VX, houseRect,
 } = require('./data_rooms')({ ATLAS, B, BUILDINGS, HOUSE_PRICES, HOUSE_RENT, HOUSE_SPRITES, RX0, SPR, STATIONS, TEMPLE, get, rect, set });   // 🚪 every room inside the buildings, laid out in slots
-const { GHQ_MAX, GHQ_ROOMS, GHQ_YARDS, YARD, YARDS, floorRoom, yardZone } = require('./data_yards')({ B, BUILDINGS, GATES, ROOMS, SPR, STATIONS, TREES, TREE_KINDS, YX0, grid, pathDown, rect, set });   // 🏡 home yards, gang HQ rooms
+const { GHQ_MAX, GHQ_ROOMS, GHQ_YARDS, YARD, YARDS, floorRoom, yardZone, zoneNext } = require('./data_yards')({ B, BUILDINGS, GATES, ROOMS, SPR, STATIONS, TREES, TREE_KINDS, grid, pathDown, rect, set });   // 🏡 home yards, gang HQ rooms
 const { ENERGY_MUL, JOB_PAY_MUL, POOL, RIDES } = require('./data_park')({ PARK, PROPS, STATIONS, TREES, TREE_KINDS, grid, prop, rect, set });   // 🎡 the amusement park
 require('./data_temple')({ GATES, PROPS, STATIONS, TEMPLE, TREES, get, prop, rect, set });   // 🛕 the temple grounds
 require('./data_streets')({ B, BUILDINGS, HOUSING, NORTH_FRONT, PARK, PROPS, STATIONS, TREES, TREE_KINDS, VX, fenceRow, get, prop, rect, set });   // 🚶 pavements, lakeside, round after round of dressing up
@@ -92,7 +92,7 @@ const {
   THIEFQ, TSHOP, UTIL, YEAR0, dateAt, isOpen, monthIdx,
 } = require('./data_hours')({ BUILDINGS, ROOMS, dayAt });   // ⏰ stocks, small shops, opening hours, job games, crimes, bills
 const { CATEGORIES, CROPS, ITEMS } = require('./data_items')();   // 🎒 every item and crop
-const { CRAFTS, DUNGEON, MAT_DROPS, RECIPES, SHARD_GEMS } = require('./data_craft')();   // 🍳 recipes, workshop, treasure cave
+const { ANY, CRAFTS, DUNGEON, MAT_DROPS, RECIPES, SHARD_GEMS } = require('./data_craft')();   // 🍳 recipes, workshop, treasure cave
 const { AUC_LOTS, COOK, FIREWORKS, PROJECTS, PROJ_PLACE, RINGS, TREATS } = require('./data_projects')({ ATLAS, BUILDINGS, PROPS, RANCH, STATIONS, TOWN, TREES, areaAt, get, set });   // 🏗️ rings, build-the-town projects, the look of bare lawns
 const { FISH, RODS, ROD_ORDER } = require('./data_fish')({ ITEMS });   // 🎣 fish and rods
 const { FRAMES, PETS } = require('./data_pets')({ XMAS_END });   // 🐾 picture frames and pets
@@ -102,16 +102,18 @@ const {
 } = require('./data_careers')();   // 💼 jobs, quizzes, licences, happiness, events
 const { TOOLS, TOOL_PRICES, VEHICLES } = require('./data_gear')({ CAREERS, ITEMS, XMAS_END });   // 🛵 vehicles and job tools
 const { BANK, FURNITURE } = require('./data_furniture')();   // 🛋️ furniture
+require('./data_plush')({ CRAFTS, FURNITURE, ITEMS });   // 🧸 claw-machine toys at home + the giants
 const { DISEASES, FOLK, FOLK_LV, FOLK_LVN, FOLK_REWARD, NPC_NAMES, TREATMENTS } = require('./data_folk')();   // 💞 illnesses, the townsfolk
 const { ANGPAO, EV7, FESTS, LOOKS, NPC_LINES, OUTFITS, SHIRTS } = require('./data_outfits')();   // 👕 looks, outfits, dyes, festivals
 const { ACHIEVEMENTS, LUX_TITLES, PAY_TITLE, RARITY } = require('./data_titles')({ CAREERS });   // 🏅 titles and achievements
 const { EGG, FORTUNE, FORTUNES, PLANT_INDOOR, TAROT, UND } = require('./data_finish')({ BUILDINGS, CAREERS, GATES, HAUNT, ITEMS, LK, PROPS, RANCH, ROOMS, SPR, STATIONS, TREES, areaAt, blocked, get, set });   // 🧹 the town plans laid over the map, job staff, fortunes, last clean-up
+const { ROOM_SIZE } = require('./data_sizes')({ PROPS, STATIONS });   // 📏 sizes next to a person
 TILES.splice(0, TILES.length, ...grid.map(r => r.join('')));   // tiles changed after the first snapshot (benches, clean-ups) reach the client too
-module.exports = { ADMINROOM, TOXIC, blocked, HAUNT, PASS, CRIMES, JAIL, GHOST, RANCH, GYM, GYM_PASS, GYM_GRACE, GYM_FADE, PROJECTS, PROJ_PLACE, setTile, FESTS, ANGPAO, DUNGEON, RINGS, AUC_LOTS, FIREWORKS, TREATS, CRAFTS, MAT_DROPS, SHARD_GEMS, FAIR, LK, EV7, FIELD, FOOTBALL, PARK_ARCH, ZONES, zoneAt, TAROT, FORTUNE, BALLOONS, QUIZ, PLANT_INDOOR, POOL, PSHOP, SWEETS, TSHOP, TEMPLEQ, EGG, FORTUNES, RIDES, ENERGY_MUL, JOB_PAY_MUL,
+module.exports = { ROOM_SIZE, ADMINROOM, TOXIC, blocked, HAUNT, PASS, CRIMES, JAIL, GHOST, RANCH, GYM, GYM_PASS, GYM_GRACE, GYM_FADE, PROJECTS, PROJ_PLACE, setTile, FESTS, ANGPAO, DUNGEON, RINGS, AUC_LOTS, FIREWORKS, TREATS, CRAFTS, MAT_DROPS, SHARD_GEMS, FAIR, LK, EV7, FIELD, FOOTBALL, PARK_ARCH, ZONES, zoneAt, TAROT, FORTUNE, BALLOONS, QUIZ, PLANT_INDOOR, POOL, PSHOP, SWEETS, TSHOP, TEMPLEQ, EGG, FORTUNES, RIDES, ENERGY_MUL, JOB_PAY_MUL,
   RUN, CLOCK, gameRate, DOCTOR, ICU, FISHING, OUTFITS, LUX_TITLES, PAY_TITLE,
   LOOKS, SHIRTS, NPC_LINES, FOLK, MONTH_DAYS, MONTHS, monthIdx, dateAt, YEAR0, UTIL, POLICE_TEST, POLICE, HAPPY,
-  W, H, TILES, UND, DIRT, AREAS, ROOMS, BUILDINGS, STATIONS, PROPS, TREES, GATES, CSTORE, STOCKS, STOCK, YARD, YARDS, yardZone, GHQ_ROOMS, GHQ_YARDS, GHQ_MAX, SPAWN, NB_SPAWN, LAKE_EDGE, RADIUS, SOLID,
+  W, H, TILES, UND, DIRT, AREAS, ROOMS, BUILDINGS, STATIONS, PROPS, TREES, GATES, CSTORE, STOCKS, STOCK, YARD, YARDS, yardZone, zoneNext, GHQ_ROOMS, GHQ_YARDS, GHQ_MAX, SPAWN, NB_SPAWN, LAKE_EDGE, RADIUS, SOLID,
   areaAt, roomAt, blocked, get DAY_MS() { return clkAt(Date.now())[0].ms; }, get TIME_OFF() { const [, x] = clkAt(Date.now()); return x - Date.now(); }, clockSwitchAt, setClockSwitch, CLK, hourAt, minsTo, dayAt, HOURS, DESK_OF, isOpen, SHIFT,
-  RARITY, FISH_RARITY, RAREFISH, FOLK_LV, FOLK_LVN, FOLK_REWARD, FISH_COL, CASINO, ARCADE, BAR, XMAS_END, RODS, ROD_ORDER, PETS, DOGQ, JOBGAMES, THIEFQ, COOK, FRAMES, waterPool, ITEMS, CATEGORIES, CROPS, RECIPES, FISH, BIG_FISH, CAREERS, LICENSES, DRIVING_TEST, JOB_COOLDOWN_MIN, OFFICE_TITLES, OFFICE_WAGE, RIDER, EVENTS,
+  RARITY, FISH_RARITY, RAREFISH, FOLK_LV, FOLK_LVN, FOLK_REWARD, FISH_COL, CASINO, ARCADE, BAR, XMAS_END, RODS, ROD_ORDER, PETS, DOGQ, JOBGAMES, THIEFQ, COOK, FRAMES, waterPool, ITEMS, CATEGORIES, CROPS, RECIPES, ANY, FISH, BIG_FISH, CAREERS, LICENSES, DRIVING_TEST, JOB_COOLDOWN_MIN, OFFICE_TITLES, OFFICE_WAGE, RIDER, EVENTS,
   VEHICLES, TOOLS, TOOL_PRICES, HOUSE_PRICES, HOUSE_RENT, HOME_TIERS, HOME_STYLES, HOME_LV, HOME_FLOORS, HOME_WALLS, FURNITURE, HOUSE_FLOORS, FLOOR_PRICE, HROOM, HOUSE_LV_SIZE, houseRect, floorRoom, BANK, DISEASES, TREATMENTS, NPC_NAMES, ACHIEVEMENTS,
 };

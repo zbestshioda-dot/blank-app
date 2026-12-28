@@ -80,7 +80,7 @@
 ### โลกและภาพ
 | ระบบ | ทำอะไร | เซิร์ฟเวอร์ | หน้าเกม |
 |---|---|---|---|
-| ข้อมูลแผนที่ | เมือง หมู่บ้าน ต้นไม้ ห้อง สวนสนุก วัด ถนน เรียงทับกันตามลำดับใน `data.js` | `data_town.js` `data_green.js` `data_rooms.js` `data_park.js` `data_temple.js` `data_streets.js` `data_south.js` `data_fair.js` `data_areas.js` `data_finish.js` | – |
+| ข้อมูลแผนที่ | เมือง หมู่บ้าน ต้นไม้ ห้อง สวนสนุก วัด ถนน เรียงทับกันตามลำดับใน `data.js` | `data_town.js` `data_green.js` `data_rooms.js` `data_park.js` `data_temple.js` `data_streets.js` `data_south.js` `data_fair.js` `data_areas.js` `data_finish.js` `data_sizes.js` (ขนาดของเทียบกับคน) | – |
 | ผังแผนที่ | เมือง หมู่บ้าน วัด ป่าพิษ | `townplan.js` `villageplan.js` `templeplan.js` `toxicplan.js` `plankit.js` | `maptiles.js` `ground.js` `interiors.js` `watgate.js` `statues.js` `atlaspics.js` `groundbake.js` `drawtile.js` `nametag.js` `minimap.js` |
 | วาดโลก | ลำดับการวาด เงา แสง น้ำ ของเล็กในเมือง | – | `drawing.js` `shadows.js` `atmosphere.js` `waterlife.js` `townart.js` `bigsign.js` |
 | ฤดูและเทศกาล | ร้อน ฝน ใบไม้ร่วง หิมะ ปีใหม่ ลอยกระทง ปฏิทิน | `fest.js` `calendar.js` `lk.js` | `season.js` `newyear.js` `fireworks.js` `loykrathong.js` `calendar.js` |
@@ -94,7 +94,7 @@
 | ตัวละคร | วาดตัว ท่านั่ง ท่านอน ถือของ | `looks.js` `hold.js` | `pchar.js` `sitpose.js` `handheld.js` `toolgrip.js` |
 | ชุดและเอฟเฟกต์ | ตู้เสื้อผ้า ชุดตามฤดู ออร่า ปีก | `outfitsea.js` `aura.js` `fxplace.js` `fly.js` `data_outfits.js` | `wardrobe.js` `fxplace.js` `maskfx.js` `wings.js` `auraview.js` `drawplayer.js` |
 | หน้าผู้เล่น | การ์ด ฉากโชว์ หัวใจ ตราผู้เล่นรุ่นแรก | `show.js` `plike.js` `avpick.js` `seal.js` | `profile.js` `profcard.js` `scenes.js` `founder.js` |
-| อุปกรณ์และคราฟต์ | อัปเกรดอุปกรณ์ (เงินออกจากเมืองทางหลัก) โรงช่าง | `gear.js` `craft.js` | `craftview.js` |
+| อุปกรณ์และคราฟต์ | อัปเกรดอุปกรณ์ (เงินออกจากเมืองทางหลัก) โรงช่าง | `gear.js` `craft.js` | `craftview.js` `partswap.js` (แลกชิ้นส่วน) |
 | พลังงานและสุขภาพ | บัฟอาหาร โรค ความหิว (ปิดไว้) | `buffs.js` `disease.js` `vitals.js` | – |
 
 ### อาชีพ (21 อาชีพ)
@@ -106,7 +106,7 @@
 | เกมในภารกิจ | มินิเกมของแต่ละขั้น | – | `misgames.js` `jobminis.js` `careergames.js` `careergames2.js` `careergames3.js` `ranchgames.js` `armgame.js` `workgames.js` `jobgames.js` |
 | ตำรวจ นักสืบ โจร | คดี ผู้ต้องสงสัย คุก หมายจับ | `detective.js` `sherlock.js` `crime.js` `town_detective.js` `town_crime.js` | `policeview.js` `policegames.js` `detnote.js` |
 | หมอ | ตรวจ ค่ารักษา ICU | `doc.js` `docfee.js` `icugame.js` `town_health.js` | `hospitalview.js` `icu.js` `icuview.js` |
-| เชฟ | ทำอาหาร ออเดอร์ ศึกทำอาหาร | `chef.js` `kitchen.js` `town_kitchen.js` `data_craft.js` | `cookview.js` `petscook.js` |
+| เชฟ | ทำอาหาร ออเดอร์ ศึกทำอาหาร | `chef.js` `kitchen.js` `anyfish.js` `town_kitchen.js` `data_craft.js` | `cookview.js` `petscook.js` |
 | ไรเดอร์ | ส่งอาหาร แข่งแย่งลูกค้า | `delivery.js` `rbattle.js` `town_delivery.js` | `riderview.js` `riders.js` |
 | ออฟฟิศ | เอกสาร พิมพ์งาน | `docrun.js` `town_office.js` | `officeview.js` `officegames.js` `typegame.js` |
 | พ่อค้าและแคชเชียร์ | ประมูลโกดัง ร้านสะดวกซื้อ | `wauc.js` `town_auction.js` | `auctionview.js` `storegames.js` |
@@ -117,11 +117,12 @@
 ### เงินและร้านค้า
 | ระบบ | ทำอะไร | เซิร์ฟเวอร์ | หน้าเกม |
 |---|---|---|---|
-| เงินและสถิติ | จ่ายเงิน สมุดบัญชี เงินเกิดใหม่/หายไป ทรัพย์สิน | `money.js` `ledger.js` `econ.js` `ecostat.js` `worth.js` `worthach.js` `town_money.js` `town_stats.js` | `moneyview.js` |
+| เงินและสถิติ | จ่ายเงิน สมุดบัญชี เงินเกิดใหม่/หายไป ทรัพย์สิน | `money.js` `ledger.js` `econ.js` `ecostat.js` `goodscount.js` (ของในเมือง) `usage.js` (ระบบไหนมีคนใช้) `worth.js` `worthach.js` `town_money.js` `town_stats.js` | `moneyview.js` |
 | การ์ดบริษัท (หุ้น) | ราคาสุ่ม ภาษีกำไรขั้นบันได จำลองด้วย `tools/stock_sim.js` | `stocks.js` `town_bank.js` | `stockpanel.js` |
 | ร้านค้า | ทุกร้านใช้หน้าต่างเดียวกัน | – | `shopview.js` `shoppics.js` |
-| ซื้อขายระหว่างผู้เล่น | ตลาดกลาง แผงลอย รับซื้อ แลกของ | `market.js` `stalls.js` `bids.js` `town_market.js` `town_stalls.js` `town_people.js` | `market.js` `stallview.js` `trade.js` |
+| ซื้อขายระหว่างผู้เล่น | ตลาดกลาง แผงลอย รับซื้อ แลกของ | `market.js` `stalls.js` `bids.js` `town_market.js` `town_stalls.js` `town_people.js` | `market.js` `marketlink.js` `stallview.js` `trade.js` |
 | ประมูลและเสี่ยงโชค | ประมูลสัปดาห์ หวย คาสิโน ตู้คีบ กาชา | `auction.js` `lotto.js` `casino.js` `arcade.js` `gacha.js` `town_casino.js` `town_gacha.js` `town_arcade.js` | `couple.js` (ชื่อไม่ตรง: ข้างในคือประมูลสัปดาห์ ตรวจคน พักหน้าจอ) `gacha.js` |
+| ตุ๊กตาตู้คีบที่บ้าน | วางโชว์ในบ้าน เก็บเข้ากระเป๋า 3 ตัวเย็บเป็นตุ๊กตายักษ์ | `plush.js` `data_plush.js` | `plushview.js` |
 | เติมเงินจริง | PromptPay บัตร VIP พาสเมือง คืนของ **ห้ามแก้โดยไม่รัน `npm run test:pay`** | `pay.js` `beam.js` `paddle.js` `vip.js` `refund.js` `town_pay.js` `town_pass.js` | `topup.js` `passview.js` |
 
 ### เนื้อเรื่องและชาวเมือง
@@ -138,7 +139,7 @@
 | ระบบ | ทำอะไร | เซิร์ฟเวอร์ | หน้าเกม |
 |---|---|---|---|
 | บ้าน | ขยายบ้าน จัดของ คลัง ประกวดบ้าน ชาบู | `homeup.js` `furnrot.js` `box.js` `homes.js` `shabu.js` `town_home.js` `data_homes.js` `data_yards.js` `data_furniture.js` | `myhome.js` `homedeco.js` `decoview.js` `homesview.js` `aquarium.js` |
-| สวน | ขุด หว่าน รดน้ำ เก็บทีละช่อง | `farm.js` `dig.js` | `garden.js` `digfx.js` `toolbtn.js` |
+| สวน | ขุด หว่าน รดน้ำ เก็บทีละช่อง | `farm.js` `dig.js` | `garden.js` `digfx.js` `toolbtn.js` `soilview.js` (หน้าต่างแปลงดิน 3 แท็บ) |
 | สัตว์เลี้ยง | ดูแล ผสมพันธุ์ที่ลุงทุ่ง | `breed.js` `town_breed.js` `data_pets.js` | `petview.js` `breedview.js` |
 | ตกปลา | จังหวะตวัด สู้ปลา ปลาหายาก 54 ชนิด | `fishfight.js` `rarefish.js` `town_fishing.js` `data_fish.js` `data_play.js` | `fishing.js` `fishart.js` |
 
@@ -155,7 +156,8 @@
 ### กิจกรรมและของสะสม
 | ระบบ | ทำอะไร | เซิร์ฟเวอร์ | หน้าเกม |
 |---|---|---|---|
-| เควสต์และความสำเร็จ | เควสต์รายวัน พาสปอร์ตเมือง ฉายา | `quests.js` `passport.js` `town_titles.js` `town_mood.js` | `questbook.js` `medals.js` |
+| เควสต์และความสำเร็จ | เควสต์รายวัน พาสปอร์ตเมือง ฉายา | `quests.js` `passport.js` `town_titles.js` `town_mood.js` | `today.js` (แท็บ วันนี้) `questbook.js` `medals.js` |
+| เรื่องของเมืองสัปดาห์นี้ | บทของฉัน ของที่เมืองช่วยกัน โหวต งานวันเสาร์ รถเข็นป้าแดง | `weekstories.js` (เนื้อเรื่อง) `townweek.js` (กฎ) `town_week.js` | `weekview.js` |
 | ของประจำวัน | 3 วันแรก หนังสือพิมพ์เช้า ตลาดนัดกลางคืน รถเมล์ผี | `town_guide.js` | `daily.js` `townfolk.js` `eggpage.js` `folktalk.js` `casinoview.js` `barview.js` `merit.js` `showcase.js` `sharecard.js` `persona.js` `townscene.js` `baginfo.js` |
 | พี่เลี้ยงมือใหม่ | สมุดคู่ของคนที่มาด้วยโค้ดเพื่อน | `mentor.js` `town_mentor.js` | `mentorview.js` |
 | สมุดสะสม | สมุดชีวิต สมุดเที่ยวเมือง | `lbook.js` `tour.js` | `lbook.js` `fishbook.js` `tour.js` |
@@ -202,7 +204,7 @@
 - **ลำดับสำคัญ** ไฟล์หลังทับไฟล์ก่อน กฎใหม่ของหน้าต่างไหนใส่ในไฟล์ของหน้าต่างนั้น ห้ามใส่ใน `style.css`
 - ไฟล์ใหม่ = สร้างใน `public/css/` แล้วเพิ่มหนึ่งบรรทัด `/*#part css/ชื่อ.css*/` ท้าย `style.css` และใส่ชื่อที่นี่
 - ใน `url()` เขียนเส้นทางเหมือนอยู่ใน `public/` เช่น `url(assets/…)`
-- ชื่อเดียวกับไฟล์ `.js` ของมัน: `gacha.css` `auctionview.css` `mentorview.css` `fishbook.css` `newscene.css` `loginform.css` `nextgoal.css` `shopview.css` `paper.css` `lbook.css` `contacts.css` `phone.css` `gangbase.css` `tour.css` `breedview.css` `founder.css` `shift.css` `bboard.css` `possess.css` `godview.css` `cave.css` `memlock.css` `passview.css` `libraryview.css` `projview.css` `craftview.css` `cookview.css` `decoview.css` `goddata.css` `hospitalview.css` `policegames.css` `typegame.css` `officeview.css` `schoolview.css` `icu.css` `staffview.css` `gymgame.css` `albumview.css` `storegames.css` `pickgift.css` `gamepick.css`
+- ชื่อเดียวกับไฟล์ `.js` ของมัน: `gacha.css` `auctionview.css` `mentorview.css` `fishbook.css` `newscene.css` `loginform.css` `nextgoal.css` `shopview.css` `paper.css` `lbook.css` `contacts.css` `phone.css` `gangbase.css` `tour.css` `breedview.css` `founder.css` `shift.css` `bboard.css` `possess.css` `godview.css` `cave.css` `memlock.css` `passview.css` `libraryview.css` `projview.css` `craftview.css` `cookview.css` `soilview.css` `decoview.css` `goddata.css` `hospitalview.css` `policegames.css` `typegame.css` `officeview.css` `schoolview.css` `icu.css` `staffview.css` `gymgame.css` `albumview.css` `storegames.css` `pickgift.css` `gamepick.css`
 
 ไฟล์ตั้งแต่ `base.css` ถึง `popups.css` คือชั้นเก่าไล่ตามเวลา เรื่องเดียวกันอาจอยู่หลายชั้น ชั้นหลังชนะ
 
@@ -230,6 +232,8 @@
 | `profcard.css` | name of the place you walk into (placesign.js), player page |
 | `phone_windows.css` | what every phone window shares (people.js) |
 | `questbook.css` | notice board |
+| `today.css` | แท็บ วันนี้ ในหน้าต่างเควสต์ |
+| `weekview.css` | เรื่องของเมืองสัปดาห์นี้: การ์ดในแท็บ วันนี้ และหน้าต่าง |
 | `medals.css` | medal cabinet, life goals |
 | `election.css` | election posters |
 | `friends.css` | friends |

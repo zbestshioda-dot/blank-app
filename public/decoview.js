@@ -38,7 +38,7 @@ const hdSoil = h => hdOwn().filter(k => G.shop.furniture[fbase(k)].tile && furnP
 function dtHand() {
   const k = placing.k, g = placing.g, h = !g && wd.houses[me.house], f = !g && G.shop.furniture[fbase(k)], out = g ? me.gang?.gp?.[k] : furnPos(h, k), crop = h && h[10]?.[k]?.[0];
   if (placing.brush) return `<div class="dcoH"><span><b>แตะพื้นทีละช่อง</b><small>เหลือดินอีก ${hdOwn().filter(o => G.shop.furniture[fbase(o)].tile && !furnPos(h, o)).length} ช่อง</small></span><button class="dtO" data-a="plOk">เสร็จ</button></div>`;
-  return `<div class="dcoH"><span><b>${esc(g ? gdName(k) : f.name)}</b><small>${crop ? 'ถ้าเก็บดินช่องนี้ ผักที่ปลูกไว้จะหายไป' : out ? 'ลากไปที่ใหม่ หรือลากมาตรงนี้เพื่อเก็บ' : 'ลากหรือแตะพื้นตรงที่อยากวาง'}</small></span>${out && f?.tile && hdSoil(h).length > 1 ? '<button data-a="soil">เก็บหมด</button>' : ''}${out ? '<button class="dtSt" data-a="plStore">เก็บ</button>' : f?.multi ? '<button data-a="sell">ขายคืน</button>' : ''}</div>`;
+  return `<div class="dcoH"><span><b>${esc(g ? gdName(k) : f.name)}</b><small>${crop ? 'ถ้าเก็บดินช่องนี้ ผักที่ปลูกไว้จะหายไป' : out ? 'ลากไปที่ใหม่ หรือลากมาตรงนี้เพื่อเก็บ' : 'ลากหรือแตะพื้นตรงที่อยากวาง'}</small></span>${out && f?.tile && hdSoil(h).length > 1 ? '<button data-a="soil">เก็บหมด</button>' : ''}${f?.py && !f.big ? '<button data-a="bag">ใส่กระเป๋า</button>' : ''}${out ? '<button class="dtSt" data-a="plStore">เก็บ</button>' : f?.multi ? '<button data-a="sell">ขายคืน</button>' : ''}</div>`;
 }
 function decoTray() {
   let el = $('#decoTray');
@@ -81,6 +81,7 @@ function dtBind(el) {
     if (d.a === 'done') return endPick();
     if (d.a === 'shop') { endPick(); return FN.guide({ key: 'furnshop' }); }
     if (d.a === 'soil') { const L = hdSoil(wd.houses[me.house]); for (const k of L) hdPut(k, [0]); toast(`เก็บดินแล้ว ${L.length} ช่อง ช่องที่มีผักยังอยู่`, '🟫'); return endPlace(); }
+    if (d.a === 'bag') { const k = placing.k; send({ t: 'plush', op: 'bag', k }); me.furniture = (me.furniture || []).filter(x => x !== k); return endPlace(); }
     if (d.a === 'sell') { const k = placing.k, f = G.shop.furniture[fbase(k)]; return popup(`ขาย <b>${esc(f.name)}</b> คืนไหม?<br><small>ได้คืนครึ่งหนึ่งของราคาที่ซื้อ</small>`, [['ขายคืน 1 ชิ้น', 'warn', () => { send({ t: 'hplace', k, del: 1 }); me.furniture = me.furniture.filter(x => x !== k); if (placing?.k === k) endPlace(); }], ['ไม่ขาย', '', () => { }]]); }
     $('#' + d.a)?.click(); });
 }

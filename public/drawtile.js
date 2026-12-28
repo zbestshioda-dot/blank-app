@@ -78,6 +78,43 @@ function pierRect(tx, ty) {
   return { x0, y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
 }
 const PU = 64;   // pier canvas: 64 px a tile, one tile of margin round it (shadow, piles in the water)
+// Across the full span so plank joints stay continuous between cached tiles.
+function timberBoards(g, width, length, seed) {
+  const rows = Math.max(1, Math.round(length / 14)), pitch = length / rows;
+  g.fillStyle = '#633e30';
+  g.fillRect(0, 0, width, length);
+  for (let i = 0; i < rows; i++) {
+    const y = i * pitch, v = hash(seed, i + 9) * 2;
+    g.fillStyle = v < .3 ? '#bd7b49' : v < .67 ? '#ce8c54' : '#da9c62';
+    g.beginPath();
+    g.roundRect(0, y, width, pitch - 1.4, 1.5);
+    g.fill();
+    g.fillStyle = '#ffdc94ac';
+    g.fillRect(1, y + .5, width - 2, 1.4);
+    g.fillStyle = '#81462e66';
+    g.fillRect(1, y + pitch - 3, width - 2, 1.5);
+    const mid = y + pitch * .46;
+    g.strokeStyle = '#83442368';
+    g.lineWidth = 1;
+    g.beginPath();
+    g.moveTo(width * .14, mid);
+    g.bezierCurveTo(width * .38, mid - 4, width * .6, mid + 4, width * .84, mid - v);
+    g.stroke();
+    if (v > .63) {
+      g.beginPath();
+      g.ellipse(width * (.32 + hash(seed + 2, i) * .7), mid + 1, 4, 1.6, 0, 0, 7);
+      g.stroke();
+    }
+    for (const x of [4, width - 4]) {
+      g.fillStyle = '#583b30';
+      g.beginPath();
+      g.arc(x, mid, 1.45, 0, 7);
+      g.fill();
+      g.fillStyle = '#ffe1a0';
+      g.fillRect(x - .7, mid - 1, 1, 1);
+    }
+  }
+}
 function pierCanvas(R) {
   const k = G.map.w + ':' + R.x0 + ',' + R.y0; if (PIER_C.has(k)) return PIER_C.get(k);
   let wet = false; for (let y = R.y0 - 1; y <= R.y0 + R.h && !wet; y++) for (let x = R.x0 - 1; x <= R.x0 + R.w; x++) if (pT(x, y) === 'w') { wet = true; break; }
@@ -102,12 +139,25 @@ function pierCanvas(R) {
       g.globalAlpha = .8; for (const fx of [.16, .87]) pc('ripple', W * fx - U * .45, yEnd + hEnd * .9, U * .9, U * .46); g.globalAlpha = 1;
       g.save(); g.beginPath(); g.rect(-U, -U, W + 2 * U, yEnd + hEnd * .5 + U); g.clip();
       for (let y = M.head[3] * sc * .85, i = 0; y < yEnd + hEnd * .5; i++) { const n = i % 3 === 1 ? 'post' : 'deck', h = M[n][3] * sc; pc(n, 0, y, W, h); y += h * .92; }
-      g.restore(); pc('end', 0, yEnd, W, hEnd); pc('head', 0, 0, W, M.head[3] * sc);
+      g.restore();
+      // Keep the original posts, approach and raised end over the boards.
+      g.save();
+      g.globalCompositeOperation = 'source-atop';
+      g.translate(W * .18, 0);
+      timberBoards(g, W * .64, Math.max(U, yEnd + hEnd * .4), R.x0 + R.y0);
+      g.restore();
+      pc('end', 0, yEnd, W, hEnd); pc('head', 0, 0, W, M.head[3] * sc);
     } else {   // runs left-right: planks across, piles along the front edge
       const sc = H / M.hdeck[3], w = M.hdeck[2] * sc;
       shade(0, H * .4, W + U * .1, H * .6 + U * .5);
       for (let x = U * .5; x < W; x += U * 1.5) if (pT(R.x0 + Math.floor(x / U), R.y0 + R.h) === 'w') pile(x, H - U * .45, U * .9);
       for (let x = 0; x < W; x += w - 2) pc('hdeck', x, 0, w, H);
+      g.save();
+      g.globalCompositeOperation = 'source-atop';
+      g.translate(W, H * .16);
+      g.rotate(Math.PI / 2);
+      timberBoards(g, H * .63, W, R.x0 + R.y0);
+      g.restore();
     }
     c = c2;
   }
@@ -151,6 +201,111 @@ function pondRim(tx, ty) {   // sand one tile wide between a lawn (or the walk b
   for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (tileAt(tx + a, ty + b) === 'w' && tileAt(tx - a, ty - b) === 's' && !wetBy(tx - a, ty - b)) return false;
   return true;
 }
+// Static outdoor details baked into the existing ground chunks. Neutral glazes
+// let the seasonal texture underneath set the hue.
+function fieldDetail(kind, tx, ty, px, py) {
+  const seed = 2 * hash(tx + 51, ty - 73);
+  if (seed > (kind === '.' ? .62 : .38)) return;
+  ctx.save();
+  ctx.translate(px + TS * (.2 + .6 * 2 * hash(tx - 19, ty)), py + TS * (.25 + .55 * 2 * hash(tx, ty + 41)));
+  ctx.scale(TS / 48, TS / 48);
+  const lawn = kind === '.' && SEA.k !== 'w';
+  ctx.fillStyle = lawn ? 'rgba(36,70,34,.21)' : 'rgba(74,50,48,.16)';
+  ctx.beginPath();
+  ctx.ellipse(0, 1, 5, 1.4, 0, 0, 7);
+  ctx.fill();
+  if (lawn) {
+    const lean = seed * 5 - 1;
+    for (const i of [-1, 1, 0]) {
+      const tip = i * 5 + lean, top = i ? -4 : -6 - seed * 4;
+      ctx.fillStyle = 'rgba(32,74,29,.42)';
+      ctx.beginPath();
+      ctx.moveTo(i - 2, 1);
+      ctx.quadraticCurveTo(i * 2 - 1, -3, tip, top);
+      ctx.quadraticCurveTo(i * 2 + 2, -3, i + 2, 1);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,250,160,.62)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(i, -1);
+      ctx.lineTo(tip, top + 1);
+      ctx.stroke();
+    }
+  } else {
+    // Wind marks in sand and snow, paired pebbles on the dirt paths.
+    const stone = kind === 'm' && SEA.k !== 'w';
+    for (const i of [0, 1]) {
+      ctx.fillStyle = stone ? 'rgba(100,65,44,.39)' : 'rgba(255,255,255,.55)';
+      ctx.beginPath();
+      ctx.ellipse(i * 6 - 1, i * 3, (stone ? 3 : 5) - i * 1.5, stone ? 1.9 - i : .7, -.14, 0, 7);
+      ctx.fill();
+      if (stone) {
+        ctx.fillStyle = '#ffe4ad';
+        ctx.fillRect(i * 6 - 2, i * 3 - 1, 2 - i, 1);
+      }
+    }
+  }
+  ctx.restore();
+}
+// Preserve the atlas grain and seasonal colours beneath the bevels.
+function plazaFinish(kind, tx, ty, px, py) {
+  const clay = kind === 'k', cols = clay ? 2 : 3, w = 48 / cols, h = clay ? 24 : 12;
+  ctx.save();
+  ctx.translate(px, py);
+  ctx.scale(TS / 48, TS / 48);
+  ctx.beginPath();
+  ctx.rect(0, 0, 48, 48);
+  ctx.clip();
+  for (let row = 0; row < 48 / h; row++) {
+    const offset = !clay && row % 2 ? w / 2 : 0;
+    for (let col = 0; col * w - offset < 48; col++) {
+      const x = col * w - offset, y = row * h;
+      const tone = 2 * hash(tx * cols + col, ty * (48 / h) + row);
+      ctx.fillStyle = 'rgba(68,48,44,.28)';
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, clay ? 2 : 4);
+      ctx.fill();
+      ctx.fillStyle = SEA.k === 'w' ? '#e1ebf0b0' : clay
+        ? (tone < .45 ? '#d98d62bb' : '#edac79bb')
+        : (tone < .55 ? '#b6aba1bc' : '#d6cbb6bc');
+      ctx.beginPath();
+      ctx.roundRect(x + .6, y + .5, w - 1.2, h - 2, clay ? 1.5 : 3.5);
+      ctx.fill();
+      ctx.fillStyle = '#fff6dc80';
+      ctx.fillRect(x + 3, y + 1, w - 6, 1);
+      ctx.fillStyle = '#65463530';
+      ctx.fillRect(x + 3 + tone * (w - 8), y + h * .62, 2, 1);
+    }
+  }
+  ctx.restore();
+}
+
+function meadowLeaves(tx, ty, px, py, flowers) {
+  if (SEA.k === 'w') return;
+  ctx.save();
+  ctx.translate(px + TS * (.3 + .8 * hash(tx + 17, ty)), py + TS * (.3 + .8 * hash(tx, ty + 27)));
+  ctx.scale(TS / 48, TS / 48);
+  ctx.rotate(4 * hash(tx + 6, ty));
+  const petals = flowers ? 5 : 3;
+  for (let i = 0; i < petals; i++) {
+    ctx.rotate(2 * Math.PI / petals);
+    ctx.fillStyle = flowers ? '#fff8da' : '#528b49';
+    ctx.beginPath();
+    ctx.ellipse(0, -2.4, flowers ? 1.35 : 2.4, 2.3, 0, 0, Math.PI * 2);
+    ctx.fill();
+    if (!flowers) {
+      ctx.fillStyle = '#a4cd69';
+      ctx.fillRect(-.4, -4, .8, 3);
+    }
+  }
+  if (flowers) {
+    ctx.fillStyle = '#edab38';
+    ctx.beginPath();
+    ctx.arc(0, 0, 1.6, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
 function drawTile(ch, tx, ty, px, py, tm) {
   ch = groundCh(ch, tx, ty);
   if (TXA === undefined) TXA = G.areas?.find(a => a.id === 'toxic') || null;
@@ -160,16 +315,29 @@ function drawTile(ch, tx, ty, px, py, tm) {
   if (hk === 'void') { ctx.fillStyle = '#1d1a22'; ctx.fillRect(px, py, S, S); return; }
   if (hk) ch = '#';
   switch (ch) {
-    case 'm': if (tex('g_dirt', tx, ty, px, py)) return;   // 🟫 dirt: the winding park paths + the ranch's pig yard (falls back to the lawn until the atlas has it)
+    case 'm': if (tex('g_dirt', tx, ty, px, py)) return fieldDetail(ch, tx, ty, px, py);   // 🟫 dirt: the winding park paths + the ranch's pig yard (falls back to the lawn until the atlas has it)
     case '.': {   // one lawn under everything; clover / dots / flowers sit on it as soft patches (no tile squares)
       tex('g_grass', tx, ty, px, py); const v = hash(tx, ty);
       const o = ch === 'm' ? (v < .7 ? 'g_grass3' : v < .85 ? 'g_grass_dots' : '') : v < .1 ? 'g_grass_dots' : v < .16 ? 'g_grass_flowers' : v < .3 ? 'g_grass3' : '';
-      if (o) blendTex(o, 'blob', tx, ty, px, py); return;
+      if (o) {
+        blendTex(o, "blob", tx, ty, px, py);
+        if (ch === ".") meadowLeaves(tx, ty, px, py, o === "g_grass_flowers");
+      }
+      else fieldDetail(ch, tx, ty, px, py);
+      return;
     }
-    case 's': tex('g_sand', tx, ty, px, py); return;
-    case 'k': tex('g_terracotta', tx, ty, px, py); return;
-    case 'c': tex('g_cobble', tx, ty, px, py); return;
-    case 'p': if (!pierTile(tx, ty, px, py, tm)) tex('g_planks', tx, ty, px, py); return;
+    case 's': tex('g_sand', tx, ty, px, py); return fieldDetail(ch, tx, ty, px, py);
+    case 'k': tex('g_terracotta', tx, ty, px, py); return plazaFinish(ch, tx, ty, px, py);
+    case 'c': tex('g_cobble', tx, ty, px, py); return plazaFinish(ch, tx, ty, px, py);
+    case 'p':
+      if (!pierTile(tx, ty, px, py, tm)) {
+        ctx.save();
+        ctx.translate(Math.floor(px), Math.floor(py));
+        ctx.scale(S / PU, S / PU);
+        timberBoards(ctx, PU, PU, tx * 31 + ty);
+        ctx.restore();
+      }
+      return;
     case ',': {
       const hz = tileAt(tx - 1, ty) === '=' && tileAt(tx + 1, ty) === '=', vt = tileAt(tx, ty - 1) === '=' && tileAt(tx, ty + 1) === '=';
       streetSurface(tx,ty,px,py,!(hz || vt));
@@ -329,7 +497,7 @@ function drawMounts(r) {
     const wide = /board|neon|sign|shelf|hood|aircon|map|photos/.test(key);
     const scale = Math.min((small ? .68 : wide ? 1.88 : 1.22) / sprite.naturalWidth,
       (small ? .68 : 1.32) / sprite.naturalHeight);
-    let w = sprite.naturalWidth * scale, h = sprite.naturalHeight * scale;
+    const k = G.roomSize?.[key] || 1; let w = sprite.naturalWidth * scale * k, h = sprite.naturalHeight * scale * k;   // 📏 data_sizes.js
     let best, score = Infinity;
     // Prefer the designed anchor, shrink only when the wall is crowded.
     for (let factor = 1; factor > .45; factor -= .1) {

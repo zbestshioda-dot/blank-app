@@ -67,7 +67,7 @@ let petAsked = false; const petGet = () => {
 const HALF_ATLAS = TOUCH_UI || IOS || LITE;
 getJson(`assets/atlas.json?v=${AV}f`).then(j => {
   if (HALF_ATLAS) { j.tile /= 2; for (const k in j.sprites) j.sprites[k] = j.sprites[k].map(v => v / 2); }
-  HDN = new Set([...(j.hd || []), ...'rb_coop rb_sty rb_barn postbox kiosk w_lotus w_lotus2 w_reeds w_turtle s_buoy s_rocks s_island s_sail s_boat s_raft tx_puddle tx_big tx_arch tx_bones tx_skull v_clothes v_booth v_gate i_bin_yellow i_bin_blue tuft signpost i_gift1 i_gift2 i_ball w_sleigh_s w_krathong w_lantern manhole l_pebbles l_steps l_petals v_fence b_cs1_f v_side'.split(' ')]); atlas = j;
+  HDN = new Set([...(j.hd || []), ...'hu_1 hu_2 hu_3 hu_4 hu_5 hu_6 hu_7 hu_8 hu_9 hu_10 b_market h_cottage1_f h_cottage2_f h_cottage3_f h_cottage4_f h_gable_blue_f h_gable_red_f yg_house yg_mill tx_arch v_gate v_booth rb_coop rb_sty rb_barn postbox kiosk w_lotus w_lotus2 w_reeds w_turtle s_buoy s_rocks s_island s_sail s_boat s_raft tx_puddle tx_big tx_arch tx_bones tx_skull v_clothes v_booth v_gate i_bin_yellow i_bin_blue tuft signpost i_gift1 i_gift2 i_ball w_sleigh_s w_krathong w_lantern manhole l_pebbles l_steps l_petals v_fence b_cs1_f v_side'.split(' ')]); atlas = j;
   const base = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas');
   const url = base + (HALF_ATLAS ? '_half' : '') + '.webp?v=' + AV;
   const plain = () => {
@@ -83,8 +83,8 @@ getJson(`assets/atlas.json?v=${AV}f`).then(j => {
         if (atlasImg) return;
         const c = document.createElement('canvas');
         c.width = j.size[0] / 2; c.height = j.size[1] / 2;
-        c.getContext('2d').drawImage(small, 0, 0, c.width, c.height);
-        atlasImg = c;
+        const put = m => c.getContext('2d').drawImage(m, 0, 0, c.width, c.height); put(small);
+        atlasImg = c; KEPT.push(() => { if (atlasImg === c) bootImg(base + '_lite.webp?v=' + AV, 15000).then(put); });
       });
     };
     const timer = setTimeout(rescue, 6500);
@@ -100,6 +100,13 @@ getJson(`assets/atlas.json?v=${AV}f`).then(j => {
 // 🪑🌳 furniture, trees, fences and garden pieces have 2.5x pictures of its own (tools/sharp_furniture.py; names in atlas.json `hd`), like the ridden vehicles below: every screen draws those
 let HDN = new Set(); const isHD = name => HDN.has(name) || RIDEN.test(name);
 const SHARP_OK = (name, s) => HDN.has(name) || s[2] * s[3] >= 250 && !name.startsWith('g_') && !name.startsWith('fl_');   // half-atlas size; tools/build_half_atlas.py exports the same set (1000+ px full size)
+// Current art while individual HD files decode. Rebuild with tools/town_previews.js.
+const townPreviewIndex = new Map();
+getJson('assets/props/town_previews.json?v=' + AV).then(names => {
+  names.forEach((name, i) => townPreviewIndex.set(name, i));
+}).catch(() => {}); // the standard atlas remains available offline
+const townPreview = new Image();
+townPreview.src = 'assets/props/town_previews.webp?v=' + AV;
 const BLDI = new Map(), BLDQ = []; let bldBusy = 0, bldT = 0;   // name -> { img, ok, used } · waiting names · loads in flight · seconds tick
 // 🚗 what players ride has 3x pictures of its own (tools/sharp_vehicles.py), the fish statues too (tools/cut_fish_statues.py): used on every screen, computers too. Bump VEH_V after a new cut
 const VEH_V = 's1', RIDEN = /^(w_[a-z0-9]+_[sfb]|st_[a-z]{4,})$/;
@@ -144,9 +151,17 @@ setInterval(() => {
 // draw atlas sprite `name` (rect s) at dx,dy,dw,dh: the sharp single file on phones once it is in, else the atlas
 function aDraw(name, s, dx, dy, dw, dh, indoor = false) {
   const bi = indoor ? bldImg('indoor/' + name) : sharpImg(name, s); ctx.imageSmoothingEnabled = true;   // (some pixel-art drawers leave it off: cars came out blocky)
-  // Indoor art uses 96 pixels per tile even on HALF_ATLAS, anchored on its bottom centre. Atlas rectangles only describe the fallback.
+  if (!bi && !indoor && townPreviewIndex.has(name)) {
+    if (townPreview.naturalWidth) {
+      const i = (SEA.k === 'w' ? townPreviewIndex.get('w/' + name) : undefined) ?? townPreviewIndex.get(name);
+      ctx.drawImage(townPreview, i % 16 * 64 + 1, Math.floor(i / 16) * 64 + 1, 62, 62, dx, dy, dw, dh);
+      return;
+    }
+    if (!townPreview.complete) return;
+  }
+  // Indoor art uses 96 pixels per tile even on HALF_ATLAS, anchored on its bottom centre.
   if (bi && indoor) {
-    const w = Math.round(bi.naturalWidth * TS / 96), h = Math.round(bi.naturalHeight * TS / 96);
+    const k = indoor === true ? 1 : indoor, w = Math.round(bi.naturalWidth * TS / 96 * k), h = Math.round(bi.naturalHeight * TS / 96 * k);   // (indoor = its size, 📏 data_sizes.js)
     dx += Math.round((dw - w) / 2); dy += dh - h; dw = w; dh = h;
   }
   if (!bi && indoor && !BLDI.get('indoor/' + name)?.bad) return;   // on its way: nothing, never last month's picture
@@ -192,19 +207,19 @@ function snowAtlas(im, j) {
   } catch { return im; }
 }
 function spr(name, cx, by, X, Y, scale = 1, indoor = false) {
-  if (name[0] === 'b' && name[1] === 'n' && name[2] === '_') return benchSpr(name, cx, by, X, Y);
+  if (name[0] === 'b' && name[1] === 'n' && name[2] === '_') return benchSpr(name, cx, by, X, Y, scale);
   if (!indoor && SEA.k === 'h' && SEA_ALT[name]) { const al = seaAlt(name, cx, by); if (al && seaPut(al, cx, by, X, Y, scale)) return true; }   // 🌸 in flower (season.js)
   const s = atlas && atlasImg && atlas.sprites[name]; if (!s) return false;
   const w = s[2] / atlas.tile * TS * scale, h = s[3] / atlas.tile * TS * scale;
-  aDraw(name, s, Math.round(cx * TS + X - w / 2), Math.round(by * TS + Y - h), Math.round(w), Math.round(h), indoor);
+  aDraw(name, s, Math.round(cx * TS + X - w / 2), Math.round(by * TS + Y - h), Math.round(w), Math.round(h), indoor && scale);
   return true;
 }
 // 🪑 the benches (assets/benches.webp): wood / stone, seen from the front, the back and both sides
 let BNJ = null, BNIMG = null, bnAsked = false;
-function benchSpr(name, cx, by, X, Y) {
+function benchSpr(name, cx, by, X, Y, scale = 1) {
   if (!bnAsked) { bnAsked = true; fetch('assets/benches.json?v=1').then(r => r.json()).then(j => { const im = new Image(); im.onload = () => { BNJ = j; BNIMG = im; }; im.src = seaFile('benches'); }).catch(() => { }); }
   const s = BNJ?.s[name]; if (!s) return false;
-  const w = s[2] / BNJ.tile * TS, h = s[3] / BNJ.tile * TS;
+  const w = s[2] / BNJ.tile * TS * scale, h = s[3] / BNJ.tile * TS * scale;
   ctx.drawImage(BNIMG, s[0], s[1], s[2], s[3], Math.round(cx * TS + X - w / 2), Math.round(by * TS + Y - h), Math.round(w), Math.round(h));
   return true;
 }
@@ -215,9 +230,59 @@ function seatFace(p) {
   if (!SEATF.has(key)) { const st = G?.stations?.find(q => q.type === 'seat' && q.face && Math.abs(q.x - p.x) < .2 && Math.abs(q.y - p.y) < .2); SEATF.set(key, st?.face || ''); }
   return SEATF.get(key);
 }
-function sprF(name, cx, by, X, Y, flip, indoor = false) {   // a sprite, mirrored left-right when flip is set (turned furniture)
-  if (!flip) return spr(name, cx, by, X, Y, 1, indoor);
-  const px = Math.round(cx * TS + X); ctx.save(); ctx.translate(px, 0); ctx.scale(-1, 1); const r = spr(name, 0, by, 0, Y, 1, indoor); ctx.restore(); return r;
+function sprF(name, cx, by, X, Y, flip, indoor = false, scale = 1) {   // a sprite, mirrored left-right when flip is set (turned furniture)
+  if (!flip) return spr(name, cx, by, X, Y, scale, indoor);
+  const px = Math.round(cx * TS + X); ctx.save(); ctx.translate(px, 0); ctx.scale(-1, 1); const r = spr(name, 0, by, 0, Y, scale, indoor); ctx.restore(); return r;
+}
+// Small outcrops on the outer cliffs and mineral seams in the poisoned woods.
+function rockDetail(name, tx, ty, px, py) {
+  const cliff = name === 'g_cliff', trail = name === 'tx_g2';
+  const t = hash(tx - 12, ty + 8) * 2;
+  if (!cliff && t > (trail ? .48 : .72)) return;
+  ctx.save();
+  ctx.translate(px + TS * (.38 + .48 * hash(tx, ty + 9)), py + TS * (.38 + .48 * hash(tx + 7, ty)));
+  ctx.scale(TS / 48, TS / 48);
+  if (cliff) {
+    ctx.scale(t > .5 ? -1 : 1, .7 + .5 * t);
+    ctx.fillStyle = '#56444294';
+    ctx.beginPath();
+    ctx.moveTo(-14, -2);
+    ctx.lineTo(-7, -8);
+    ctx.lineTo(9, -6);
+    ctx.lineTo(14, 2);
+    ctx.lineTo(6, 10);
+    ctx.lineTo(-10, 6);
+    ctx.fill();
+    ctx.fillStyle = SEA.k === 'w' ? '#e0edf5' : '#d8b991';
+    ctx.beginPath();
+    ctx.moveTo(-14, -2);
+    ctx.lineTo(-7, -8);
+    ctx.lineTo(9, -6);
+    ctx.lineTo(4, 0);
+    ctx.fill();
+    ctx.strokeStyle = '#f3dbbb99';
+    ctx.beginPath();
+    ctx.moveTo(4, 0);
+    ctx.lineTo(6, 8);
+    ctx.stroke();
+  } else {
+    ctx.strokeStyle = '#342c43ab';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(-10, 4);
+    ctx.lineTo(-2, 1);
+    ctx.lineTo(-4, -3);
+    ctx.lineTo(7, -6);
+    ctx.stroke();
+    ctx.strokeStyle = trail ? '#ccb784' : '#bcdc52';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.fillStyle = trail ? '#97795f' : '#c1e969';
+    ctx.beginPath();
+    ctx.ellipse(5, 3, 2 + t, 1.6, 0, 0, 7);
+    ctx.fill();
+  }
+  ctx.restore();
 }
 function tex(name, tx, ty, px, py) {
   const T = TEXA?.sprites[name], s = T || atlas && atlasImg && atlas.sprites[name]; if (!s) return false;
@@ -226,6 +291,7 @@ function tex(name, tx, ty, px, py) {
   // (only the outer rim of the 2x2 block is skipped, so the pattern runs on unbroken across the middle of the block: no grid on cobbles)
   const ix = tx & 1, iy = ty & 1;
   ctx.drawImage(img, s[0] + (ix ? q : 1), s[1] + (iy ? q : 1), q - 1, q - 1, Math.floor(px), Math.floor(py), Math.ceil(TS) + 1, Math.ceil(TS) + 1);
+  if (name === 'g_cliff' || name === 'tx_g1' || name === 'tx_g2') rockDetail(name, tx, ty, px, py);
   return true;
 }
 // your own house: the floor / wallpaper picked for this storey (wd.houses[i][14] = { storey: [floor, wall] })

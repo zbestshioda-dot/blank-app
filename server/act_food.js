@@ -1,6 +1,6 @@
 'use strict';
 // 🍳 eating out, take-away, the kitchens. A building or spot pressed ('type.action') → who does it (how it works: server/act.js).
-const CHEF = require('./chef'), D = require('./data'), VITALS = require('./vitals'), WPAY = require('./workpay');
+const CHEF = require('./chef'), D = require('./data'), ANYF = require('./anyfish')(D.ANY), VITALS = require('./vitals'), WPAY = require('./workpay');
 module.exports = town => {
   const {
     CHEF_MARGIN, accounts, addItem, addXp, allJobs, ate, cd, chefM, clamp, cookUse, eCap, earn, eatFeed, foodSound, infect, isAdmin, jobPay, joy, markMe, money,
@@ -39,13 +39,14 @@ module.exports = town => {
       if (a.cook) return toast(a, 'กำลังทำออเดอร์อยู่ ทำให้เสร็จก่อนนะ', '🍳', false);
       const r = D.RECIPES.find(x => x.id === m.rid); if (!r) return;
       const n = clamp(Math.floor(+m.qty) || 1, 1, 5);   // 🍳 cook several plates in one go
-      for (const [k, q] of Object.entries(r.in)) if ((a.inv[k] || 0) < q * n) return toast(a, 'วัตถุดิบไม่พอ', '🥬', false);
+      const no = ANYF.no(m.no), T = ANYF.take(r, a.inv, n, D.ITEMS, no);   // 🐟 `any fish` dishes: which ones go into the pot
+      if (!T) return toast(a, 'วัตถุดิบไม่พอ', '🥬', false);
       if (!cd(a, 'cook', 1500) || !spend(a, 12 + 6 * (n - 1))) return;
-      for (const [k, q] of Object.entries(r.in)) addItem(a, k, -q * n);
-      const comps = Object.keys(r.in).map(ing => ({ ing, ops: r.ops[ing] || [], k: 0, at: 'pantry', t: 0, prog: 0, ready: false, burnt: false }));
+      for (const [k, q] of Object.entries(T.used)) addItem(a, k, -q);
+      const comps = T.comps.map(([ing, ops, any]) => ({ ing, ops, ...(any ? { any } : {}), k: 0, at: 'pantry', t: 0, prog: 0, ready: false, burnt: false }));
       const sec = 40 + comps.reduce((s0, c) => s0 + 14 + c.ops.reduce((x, o) => x + D.COOK[o] + 10, 0), 0);   // roomy timer
       const limit = Math.round(sec * 1.35 * 1000), t = now();
-      a.cook = { rid: r.id, n, comps, hand: -1, plated: false, t0: t, limit, until: t + limit, ckAt: 0 };
+      a.cook = { rid: r.id, n, used: T.used, ...(no.length && T.comps.some(c => c[2]) ? { no } : {}), comps, hand: -1, plated: false, t0: t, limit, until: t + limit, ckAt: 0 };
       markMe(a); return toast(a, `🔥 ออเดอร์เข้า! ${D.ITEMS[r.id].icon}${D.ITEMS[r.id].name}${n > 1 ? ` x${n}` : ''} ภายใน ${Math.round(limit / 1000)} วินาที — เริ่มที่ 🧺 ตู้วัตถุดิบ`, '🍳');
     },
     'kitchen.serve': (a, m, s) => {

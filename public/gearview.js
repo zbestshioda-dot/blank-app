@@ -18,7 +18,7 @@ function gearHtml(st) {   // the tool shop: career tools, reel (its other career
     const ns = chip(`💰 ${cost.toLocaleString()} LC`, me.money >= cost) + need.map(([m, q]) => chip(`${nm(m)} ${inv[m] || 0}/${q}`, (inv[m] || 0) >= q)).join('');
     const btn = B(`ส่งอัปเกรด +${to}`, { t: 'act', st, a: 'gsend', k }, ok ? 'primary' : '', !ok);
     return `<div class="item gearRow ${big ? 'big' : ''}"><div class="em">${itemIco(k)}</div><div class="nm"><b style="color:${c}">${esc(it.name)}</b>${inv[k] > 1 ? ` x${inv[k]}` : ''}
-      <span class="gBon">${what(it.gt)} <b>+${bon(it.gt, it.glv)}%</b> → <b class="up">+${bon(it.gt, to)}%</b></span>${perk(it.gt, to)}<span class="gNeeds">${ns}<span class="gNeed">⏳ รอ ${g.hours?.[to] || 0} ชม.</span></span></div>${btn}</div>`;
+      <span class="gBon">${what(it.gt)} <b>+${bon(it.gt, it.glv)}%</b> → <b class="up">+${bon(it.gt, to)}%</b></span>${perk(it.gt, to)}<span class="gNeeds">${ns}<span class="gNeed">⏳ รอ ${g.hours?.[to] || 0} ชม.</span></span></div>${btn}${mkLack(need)}</div>`;
   };
   const garden = ['hoe', 'wcan'].map(tool => {
     if (!inv[tool]) return '';
@@ -35,7 +35,7 @@ function gearHtml(st) {   // the tool shop: career tools, reel (its other career
     const ok = !full && me.money >= step.price && need.every(([m, q]) => inv[m] >= q);
     const chips = need.map(([m, q]) => `<span class="gNeed ${inv[m] >= q ? 'ok' : 'no'}">${nm(m)} ${inv[m] || 0}/${q}</span>`).join('');
     return row(`<span class="gNeeds"><span class="gNeed ${me.money >= step.price ? 'ok' : 'no'}">${money(step.price)}</span>${chips}<span class="gNeed">⏳ ${step.hours} ชม.</span></span>`,
-      B(full ? 'คิวเต็ม' : 'ส่งอัปเกรด', { t: 'act', st, a: 'gsend', k: 'farm_' + tool + '_' + (level + 1) }, ok ? 'primary' : '', !ok));
+      B(full ? 'คิวเต็ม' : 'ส่งอัปเกรด', { t: 'act', st, a: 'gsend', k: 'farm_' + tool + '_' + (level + 1) }, ok ? 'primary' : '', !ok) + mkLack(need));
   }).join('');
   const wait = (me.gup || []).map((u, i) => u && T[u.t] && inScope(u.t) ? `<div class="item"><div class="em">⏳</div><div class="nm"><b>${T[u.t].icon}${esc(T[u.t].name)} → +${u.to}</b><small>เสร็จใน ${Math.max(0, Math.ceil((u.done - Date.now()) / 3600e3))} ชม. · ระหว่างนี้ร้านให้ยืมขั้น +${u.to - 1} ใช้ โบนัสไม่หาย</small></div>${B('↩️ ยกเลิก', { t: 'act', st, a: 'gcancel', i }, 'warn')}</div>` : '').join('');   // ↩️ wrong tap: get everything back
   const hasGear = k => mine.some(ik => G.items[ik].gt === k) || (me.gup || []).some(u => u && u.t === k);
@@ -44,5 +44,5 @@ function gearHtml(st) {   // the tool shop: career tools, reel (its other career
     <div class="list" style="margin-top:8px">${top.map(up).join('')}${wait}${buy}</div>
     ${garden ? '<div class="secT">🌱 เครื่องมือสวน</div><div class="sub">ใช้แร่ถลุงจากโรงช่างคราฟ · คิวรวม 3 ชิ้น · รับอัตโนมัติเมื่อเสร็จ</div><div class="list">' + garden + '</div>' : ''}
     ${rest.length ? `<details style="margin-top:8px"><summary>🎒 อุปกรณ์ชิ้นอื่น (${rest.length})</summary><div class="list">${rest.map(up).join('')}</div></details>` : ''}
-    <details style="margin-top:8px"><summary>❔ อัปเกรดยังไง</summary><div class="sub">อุปกรณ์อาชีพ +2 กับ +3 ใช้แค่เงิน · ⭐ +4–6, 🌟 +7–9 และ 🔥 +10–12 ใช้แร่ถลุงแล้วกับชิ้นส่วนด้วย · ชิ้นส่วนได้จากการทำงาน ว่างงานได้จากการตกปลา · แร่ตีได้ที่ป่าพิษแล้วถลุงที่โรงช่างคราฟ · ขาดชิ้นไหนซื้อจากผู้เล่นอื่นได้ที่ตลาดกลาง</div></details></div>`;
+    <details style="margin-top:8px"><summary>❔ อัปเกรดยังไง</summary><div class="sub">อุปกรณ์อาชีพ +2 กับ +3 ใช้แค่เงิน · ⭐ +4–6, 🌟 +7–9 และ 🔥 +10–12 ใช้แร่ถลุงแล้วกับชิ้นส่วนด้วย · ชิ้นส่วนได้จากการทำงาน ว่างงานได้จากการตกปลา · ชิ้นส่วนอาชีพอื่นที่เหลือ แลกเป็นของอาชีพเราได้ที่โรงช่างคราฟ · แร่ตีได้ที่ป่าพิษแล้วถลุงที่โรงช่างคราฟ · ขาดชิ้นไหนกดซื้อจากผู้เล่นได้ที่ใต้อุปกรณ์</div></details></div>`;
 }

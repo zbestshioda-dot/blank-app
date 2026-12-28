@@ -67,7 +67,7 @@ FKPOP.stTheme = q => {
 // ------------------------------------------------------------------ drawing the stall: assets/stalls.webp (one frame a theme, 144 × 156), taken apart so it fits any width: both ends stay, the awning's stripes repeat, posts and planks grow
 let ST_IMG = null; const ST_L = 49, ST_R = 79, ST_ROWS = [[0, 100, 0], [90, 91, 1], [100, 126, 0], [128, 141, 2], [141, 156, 0]];   // rows of the picture: from, to, 0 = as it is, 1 = post (as tall as needed), 2 = planks (× 1.9)
 function stDraw(c) {
-  if (!c.isConnected) return; const w = c.clientWidth, h = c.clientHeight, im = ST_IMG ||= Object.assign(new Image(), { src: 'assets/stalls.webp?v=1' });
+  if (!c.isConnected) return; const w = c.clientWidth, h = c.clientHeight, im = ST_IMG ||= Object.assign(new Image(), { src: 'assets/stalls.webp?v=2' });
   if (!im.naturalWidth || !w) return void ((c._n = (c._n || 0) + 1) < 160 && setTimeout(() => stDraw(c), 90));
   const z = parseFloat(getComputedStyle(c).getPropertyValue('--z')) || 1.15, W = c.width = Math.round(w / z), H = c.height = Math.round(h / z), g = c.getContext('2d'), f = Math.max(0, STALL_TH.indexOf(c.dataset.stl)) * 144, mid = W - ST_L - (144 - ST_R), n = Math.max(1, Math.round(mid / (ST_R - ST_L))), grow = [0, H - 100 - 26 - 25 - 15, 25];
   g.imageSmoothingEnabled = false; let y = 0;

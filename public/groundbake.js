@@ -106,7 +106,12 @@ function groundChunk(A, cx, cy) {
     if (A.kind !== 'room' && (tx0 < A.x || ty0 < A.y || tx0 + GCH > A.x + A.w || ty0 + GCH > A.y + A.h))   // past the map's edge: the edge's land carries on (its sea stays live, drawn under the piece)
       for (let ty = ty0; ty < ty0 + GCH; ty++) for (let tx = tx0; tx < tx0 + GCH; tx++) {
         if (tx >= A.x && tx < A.x + A.w && ty >= A.y && (ty < A.y + A.h || A.gateS)) continue;
-        if (WOOD[A.id]) { tex(A.toxic ? 'tx_g1' : 'g_grass', tx, ty, (tx - tx0) * TS, (ty - ty0) * TS); continue; }   // (woods stand on it)
+        if (WOOD[A.id]) {
+          const x = (tx - tx0) * TS, y = (ty - ty0) * TS;
+          tex(A.toxic ? 'tx_g1' : 'g_grass', tx, ty, x, y);
+          if (!A.toxic) fieldDetail('.', tx, ty, x, y);
+          continue;
+        }
         let ch = G.map.tiles[clamp(ty, A.y, A.y + A.h - 1)][clamp(tx, A.x, A.x + A.w - 1)] === 'w' ? 'w' : G.map.tiles[clamp(ty, A.y + 1, A.y + A.h - 2)][clamp(tx, A.x + 1, A.x + A.w - 2)];
         if (ch === 's' && A.id !== 'town') ch = '.';   // (only the town has a beach at its edge)
         if (ch !== 'w' && !(ch !== 's' && A.kind === 'map' && !A.yard && !A.gyard && tex('g_cliff', tx, ty, (tx - tx0) * TS, (ty - ty0) * TS))) drawTile(ch === 's' ? 's' : '.', tx, ty, (tx - tx0) * TS, (ty - ty0) * TS, 0);   // 🪨 past the map's edge: rock cliffs (12 Dec)

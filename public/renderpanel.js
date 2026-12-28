@@ -72,6 +72,7 @@ function renderPanel(p) {
     case 'estate': return panEstate(p, k, st);
     case 'door': return houseDoor(STN(st), st);
     case 'fishcomp': return fishCompPanel();
+    case 'week': return weekPanel();   // 🎬 weekview.js
     case 'cal': return calHtml(p);
     case 'dg': return dgHtml(st);
     case 'wed': return wedHtml(st, false);

@@ -5,7 +5,7 @@ const PLAZA_BASES = [
   { rank: 1, x: 52.75, y: 27.8, height: 1.75, stone: .5, metal: ['#283348','#52627a','#8498ad','#bdcfdf','#e1edf7','#ffffff'] },
   { rank: 2, x: 56.95, y: 27.8, height: 1.6, stone: .5, metal: ['#3a1a10','#6a2f18','#9a4a24','#c06a32','#e39a5a','#ffd9a8'] }
 ];
-const statueArt = new WeakMap();
+let statueArt = new WeakMap();
 // 🏛️ pedestal art (tools/cut_podium.py): marble + gold/silver/bronze trim, crown/wreath, sparkle. Loaded on first sight.
 const PODI = new Image(); let PODM = null, podAsk = false;
 const POD = [   // per rank: sheet piece, width in tiles, where the top face and the plaque sit (fraction of height)

@@ -3,9 +3,10 @@
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
 const D = require('../server/data'), folk = [...D.FOLK.town, ...D.FOLK.housing, ...require('../server/deskfolk')];
 const me = { inv: {} }, G = { items: D.ITEMS, cstore: D.CSTORE, pshop: D.PSHOP, tshop: D.TSHOP };
-const ctx = vm.createContext({ G, me, myId: 1, P: new Map([[1, { x: 10, y: 10 }]]), areaOf: () => ({ id: 'town' }), esc: String, money: n => n + ' LC', folkFace: () => "", fkNm: f => f.name, fkPic: () => "", fkTop: () => "", svJ: o => JSON.stringify(o), B: (l, m, c) => `<button class="${c || ''}" data-m='${JSON.stringify(m)}'>${l}</button>`, FOLKS: null });
+const ctx = vm.createContext({ G, me, myId: 1, P: new Map([[1, { x: 10, y: 10 }]]), areaOf: () => ({ id: 'town' }), esc: String, money: n => n + ' LC', folkFace: () => "", itemIco: () => "", mkLack: () => "", fkNm: f => f.name, fkPic: () => "", fkTop: () => "", svJ: o => JSON.stringify(o), B: (l, m, c) => `<button class="${c || ''}" data-m='${JSON.stringify(m)}'>${l}</button>`, FOLKS: null });
 vm.runInContext(fs.readFileSync(path.join(__dirname, '../public/journal.js'), 'utf8') + ';this.X={reqShop,reqGo,whereGet,reqSort,reqBuy,journalPanel,RQ_TABS}', ctx);
 const { reqShop, reqGo, whereGet, reqSort, reqBuy, journalPanel, RQ_TABS } = ctx.X, st = new Set(D.STATIONS.map(s => s.id)); st.add('pier_l1');
+for (const w of Object.values(require('../server/folkreq').WANT)) for (const id of [...(w.fish || []), ...(w.part ? [`pt_${w.part}_g`] : [])]) { const it = D.ITEMS[id]; assert.strictEqual(reqShop(id), it.kind, id); assert.strictEqual(reqGo(id), it.kind === 'part' ? 'market' : it.sea ? 'pier_s1' : 'pier_l1', id); }
 assert(journalPanel({}).includes('กำลังโหลด'), 'waits for the list');
 for (const f of folk) for (const id of [...(f.asks || f.likes), f.love]) if (D.ITEMS[id]) { assert(st.has(reqGo(id)), `${id}: no such place ${reqGo(id)}`); assert(RQ_TABS.some(t => t[0] === reqShop(id)), id); }
 for (const [id, k, w] of [['water', 'cs', 'สะดวกซื้อ'], ['malai', 'wat', 'วัด'], ['khaotom', 'wat', 'วัด'], ['popcorn', 'park', 'สวนสนุก'], ['corn', 'farm', 'สวน'], ['kaprao', 'food', 'ร้านอาหาร'], ['py_duck', 'food', 'ตู้คีบ']]) { assert.strictEqual(reqShop(id), k, id); assert(whereGet(id).includes(w), id + ': ' + whereGet(id)); }

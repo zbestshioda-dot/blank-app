@@ -4,7 +4,7 @@
 // ------------------------------------------------------------------ 🛕 the temple: painted sprites (assets/temple.webp), shapes as a fallback
 let WJ = null, WIMG = null;
 let watAsked = false;   // loaded the first time the temple (or its front in town) comes into view
-function loadWat() { if (watAsked) return; watAsked = true; fetch('assets/temple.json?v=7').then(r => r.json()).then(j => { const im = new Image(); im.onload = () => { WJ = j; WIMG = im; }; im.src = seaFile('temple'); }).catch(() => { watAsked = false; }); }
+function loadWat() { if (watAsked) return; watAsked = true; fetch('assets/temple.json?v=8').then(r => r.json()).then(j => { const im = new Image(); im.onload = () => { WJ = j; WIMG = im; }; im.src = seaFile('temple'); }).catch(() => { watAsked = false; }); }
 function wdraw(n, cx, by, wT, alpha = 1) { const r = WJ?.s[n]; if (!r) return false; const w = wT * TS, h = w * r[3] / r[2]; ctx.globalAlpha = alpha; ctx.drawImage(WIMG, r[0], r[1], r[2], r[3], cx - w / 2, by - h, w, h); ctx.globalAlpha = 1; return true; }
 const monkFr = {};
 const MONK_N = ['down0', 'down1', 'down2', 'up0', 'up1', 'left0', 'left1', 'left2'];   // frames in assets/monk.webp (cut from temple.webp so a monk in town doesn't load the whole 23 MB temple sheet)
@@ -16,7 +16,7 @@ function monkFrame(name) {   // the monk's own walk frames (same cell and feet p
   c = document.createElement('canvas'); c.width = 126; c.height = CH_ATLAS.h; c.getContext('2d').drawImage(MONK_IMG, i * 126, 0, 126, 96, 0, CH_ATLAS.h - 96, 126, 96);   // (old 96-high frame, feet at the bottom of the taller cell)
   return monkFr[name] = c;
 }
-const WAT_SPR = { bot: [10.4, .15], chedi: [5.6, .3], sala: [11.6, 1.1], shop: [5.6, .3], bell: [3.3, .3] };   // 🛕 chedi / shop / bell: the new front-view art (chedi2 …)   // drawn width (tiles), bottom below the footprint
+const WAT_SPR = { bot: [10.4, .15], chedi: [5.6, .3], sala: [5.8, .25], shop: [5.6, .3], bell: [3.3, .3] };   // 🛕 chedi / shop / bell: the new front-view art (chedi2 …)   // drawn width (tiles), bottom below the footprint
 // life in the temple: monks walking their rounds, lotus on the pond, incense smoke before the hall, bodhi leaves drifting down
 const WATM = [];
 function watMonks(A, dt) {

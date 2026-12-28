@@ -35,5 +35,11 @@ function atKey(a, stn) {
   const s = stn(st.ev.slice(3)); if (!s) return null;
   return Math.hypot(a.x - s.x, a.y - s.y) <= s.r + .4 ? st.ev : null;
 }
+// the 'eat' goal with nothing left to eat (given away, sold, thrown away): one more bread, after that the goal passes by itself. '' = nothing to do
+function noFood(a, has) {
+  if (!on(a) || STEPS[a.ob.s]?.id !== 'eat' || has) return '';
+  if (a.ob.b) return 'pass';
+  a.ob.b = 1; return 'bread';
+}
 function skip(a, t) { if (!on(a)) return false; a.ob.done = t; return true; }
-module.exports = { STEPS, LAST, END, HUD_AT, START_ITEM, fresh, on, hud, view, ev, atKey, skip };
+module.exports = { STEPS, LAST, END, HUD_AT, START_ITEM, fresh, on, hud, view, ev, atKey, noFood, skip };

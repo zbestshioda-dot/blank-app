@@ -21,6 +21,7 @@ function mkNeeds() {
 }
 // a piece on the shelf: the picture opens the closer look, the button does the obvious thing
 const mkCard = (id, k, o) => { const g = itemGrade(id); return `<div class="svK${g > 1 ? ' r' + g : ''}"><button class="svLk" data-m="${svJ({ fn: 'fkPop', k, id })}"><span class="svPic">${mkPic(id)}</span>${o.tag ? `<i class="svNw ${o.tc || 'ok'}">${o.tag}</i>` : ''}${o.n ? `<i class="svCt">×${o.n > 999 ? '999+' : o.n}</i>` : ''}<b>${esc(G.items[id].name)}</b><span class="svS">${o.sub || ''}</span></button>${o.btn}</div>`; };
+const mkSt = () => panel?.kind === 'market' && panel.st || 'market';   // the closer looks open in other windows too (marketlink.js): the market itself does the work
 function mkBuyBtn(id) {
   const c = mkOf(id).best, m = svJ({ fn: 'fkPop', k: 'mkBuy', id }); if (!mkN(id)) return `<button class="svB alt" data-m="${svJ({ fn: 'fkPop', k: 'mkBid', id })}">ประกาศหา</button>`;
   return me.money < c ? `<button class="svB no" style="--p:${Math.floor(100 * me.money / c)}%" data-m="${m}">${money(c)}</button>` : c < SV_BIG ? `<button class="svB" data-m="${svJ({ t: 'act', st: panel?.st || 'market', a: 'buy', item: id, qty: 1 })}">${money(c)}</button>` : `<button class="svB" data-m="${m}">${money(c)}</button>`;
@@ -66,10 +67,10 @@ const mkHead = (id, s = '') => { const g = itemGrade(id); return `<div class="mk
 const mkFx = id => { const it = G.items[id], t = [it.eat && eatText(it.eat), it.buff && buffTxt(id)].filter(Boolean).join(' · '); return t ? `<p>กินแล้ว ${t}</p>` : it.desc ? `<p>${esc(it.desc)}</p>` : ''; };
 const mkStep = (id, v, top, ask) => `<div class="mkSt"><button data-m="${svJ({ fn: 'mkAdj', f: 'lq_' + id, d: -1, top })}" aria-label="ลด">−</button><input id="lq_${id}" type="number" inputmode="numeric" min="1" max="${top}" value="${v}"><button data-m="${svJ({ fn: 'mkAdj', f: 'lq_' + id, d: 1, top })}" aria-label="เพิ่ม">+</button>${top > 1 ? `<button class="w" data-m="${svJ({ fn: 'mkAdj', f: 'lq_' + id, set: ask ? 10 : top, top })}">${ask ? '×10' : 'ทั้งหมด'}</button>` : ''}</div>`;
 FKPOP.mkBuy = q => {
-  const id = q.id, it = G.items[id]; if (!it) return ''; const n = mkN(id), sig = mkSig(id), B0 = MKB?.id === id ? MKB : null, st = panel?.st || 'market', need = mkNeeds().get(id), have = me.inv?.[id] || 0;
+  const id = q.id, it = G.items[id]; if (!it) return ''; const n = mkN(id), sig = mkSig(id), B0 = MKB?.id === id ? MKB : null, st = mkSt(), need = mkNeeds().get(id), have = me.inv?.[id] || 0;
   if (n && (!B0 || B0.sig !== sig) && MKB_ASK !== sig) { MKB_ASK = sig; send({ t: 'mkbook', id }); }
   const head = mkHead(id, `${need ? `<span class="nd">ใช้ใน${need}</span>` : ''}${have ? `<span>มีแล้ว ${have} ชิ้น</span>` : ''}`) + mkFx(id);
-  if (!n) return `${head}<p class="mkLa">ตอนนี้ยังไม่มีผู้เล่นขายของชิ้นนี้</p>${mkCan(id) ? `<div class="fkBt">${B('ประกาศหา', { fn: 'fkPop', k: 'mkBid', id }, 'primary')}</div>` : ''}</div>`;
+  if (!n) return `${head}<p class="mkLa">ตอนนี้ยังไม่มีผู้เล่นขายของชิ้นนี้</p>${mkCan(id) ? `<div class="fkBt">${B('ประกาศหา', { fn: 'fkPop', k: 'mkBid', id, n: q.n }, 'primary')}</div>` : ''}</div>`;
   const b = B0?.b || [], top = Math.min(50, B0?.n || 1), k = clamp(q.n || 1, 1, top), ppl = new Map(); for (const r of b) { const x = ppl.get(r.n) || { ...r, q: 0 }; x.q += r.q; ppl.set(r.n, x); }
   const sum = (() => { let t = 0, m = k; for (const r of b) { const c = Math.min(m, r.q); t += c * r.p; m -= c; } return t || mkOf(id).best * k; })(), lack = sum - me.money;
   return `${head}</div>${ppl.size ? `<div class="mkWho">${[...ppl.values()].slice(0, 3).map(r => `<div>${pplFace(r.f, r.n)}<span><b data-raw>${esc(r.n)}</b><small>มี ${r.q} ชิ้น</small></span><em>${money(r.p)}</em></div>`).join('')}${ppl.size > 3 ? `<p>และอีก ${ppl.size - 3} คน</p>` : ''}</div>` : ''}
@@ -77,7 +78,7 @@ FKPOP.mkBuy = q => {
       ${lack > 0 ? `<p class="mkLa">เงินสดยังขาดอีก ${money(lack)}</p>` : ''}<div class="fkBt">${`<button class="primary" data-sure="1" data-m="${svJ({ t: 'act', st, a: 'buy', item: id, qty: k })}" ${lack > 0 && me.money < mkOf(id).best ? 'disabled' : ''}>ซื้อ ${k > 1 ? `${k} ชิ้น ` : ''}${money(sum)}</button>`}</div></div>`;
 };
 FKPOP.mkSell = q => {
-  const id = q.id, n = me.inv?.[id] || 0, m = mkOf(id), st = panel?.st || 'market'; if (!n || !mkCan(id)) return '';
+  const id = q.id, n = me.inv?.[id] || 0, m = mkOf(id), st = mkSt(); if (!n || !mkCan(id)) return '';
   const sug = mkN(id) ? Math.max(1, m.best - 1) : mkRef(id), pr = q.pr || sug, k = clamp(q.n || n, 1, n), full = (me.listings || []).length >= MK_MAX;
   if (LOCKS.has(id)) return `${mkHead(id, `<span>มี ${n} ชิ้น</span>`)}<p class="mkLa">คุณล็อกของชิ้นนี้ไว้ ปลดล็อกในกระเป๋าก่อนถึงจะขายได้</p></div>`;
   return `${mkHead(id, `<span>มี ${n} ชิ้น</span>${mkN(id) ? `<span>คนอื่นขายถูกสุด ${money(m.best)}</span>` : '<span>ยังไม่มีใครขาย</span>'}`)}</div><div class="mkBox"><label>ขายกี่ชิ้น</label>${mkStep(id, k, n)}</div>
@@ -86,7 +87,7 @@ FKPOP.mkSell = q => {
     <div class="mkWay"><span><b>ขายให้เจ๊ศรี ชิ้นละ ${money(mkNpcSum(id, 1))}</b><small>ได้ทันทีราว <em data-mk="npc"></em></small></span><button data-m="${svJ({ fn: 'npcSell', st, item: id, max: n })}">ขายเลย</button></div>`;
 };
 FKPOP.mkBid = q => {
-  const id = G.items[q.id] ? q.id : '', st = panel?.st || 'market', s = (q.q || '').trim();
+  const id = G.items[q.id] ? q.id : '', st = mkSt(), s = (q.q || '').trim();
   if (!id) return `<div class="mdX"><b>อยากได้อะไร</b><p>พิมพ์ชื่อของ แล้วแตะเลือก</p></div><div class="mkBox"><input id="mkQ" type="search" placeholder="เช่น ข้าว ไข่ แซลมอน" value="${esc(q.q || '')}" autocomplete="off"></div><div class="mkPk" id="mkPk">${mkPicks(s)}</div>`;
   const pr = q.pr || mkRef(id), n = q.n || 1, m = mkOf(id);
   return `${mkHead(id, `<span>ราคาตลาดราว ${money(mkRef(id))}</span>${mkN(id) ? `<span>มีคนขายอยู่ ${money(m.best)}</span>` : ''}`)}</div><div class="mkBox"><label>อยากได้กี่ชิ้น</label>${mkStep(id, n, 500, 1)}<label>ให้ชิ้นละ</label><div class="mkSt"><button data-m="${svJ({ fn: 'mkAdj', f: 'lp_' + id, k: .9 })}" aria-label="ลด 10%">−</button><input id="lp_${id}" type="number" inputmode="numeric" min="1" value="${pr}"><button data-m="${svJ({ fn: 'mkAdj', f: 'lp_' + id, k: 1.1 })}" aria-label="เพิ่ม 10%">+</button><button class="w" data-m="${svJ({ fn: 'mkAdj', f: 'lp_' + id, set: mkRef(id) })}">ราคาตลาด</button></div>
