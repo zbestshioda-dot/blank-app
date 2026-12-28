@@ -34,4 +34,5 @@ A.match(N({ lastLogin: day(8), bk: { d: B.dayN(at(8)), n: 1 } }, 9).b, /1,500 LC
 const run = { ...week, id: 'late', goal: { fish: 1, dish: 1, wood: 1 }, got: { fish: 1, dish: 1, wood: 1 }, vote: {} }, w = { wkS: { id: 'late', r: 'fish' } };
 A.match(N({ lastLogin: day(5), ...w }, 6, { week: run }).t, /ครัวดึก.*เสียง/); A.equal(N({ lastLogin: day(5), ...w }, 6, { week: { ...run, vote: { me: 1 } } }), null); A.match(N({ lastLogin: day(8) }, 9, { week: run }).t, /คืนนี้งานเปิด/);
 A.deepEqual(B.stats([{ bk: { d: 1, n: 2 }, push: [1] }, { bk: { d: 1, n: 1 }, gr: B.dayN(at(5)) }, {}], at(6)), { gift: [2, 1, 0], saved: 1, push: 1 });
+{ const n3 = { day: 1, got: [0], rw: [{}, { money: 1500, gems: 10 }] }; A.match(N({ lastLogin: day(4) }, 5, { n3 }).b, /1,500 LC กับ 10 เพชร/); A.equal(N({ lastLogin: day(4) }, 5, { n3: { ...n3, got: [0, 1] } }), null); }   // 🌱 the newcomer's gift of today
 console.log('ok   the phone says the real thing that waits');

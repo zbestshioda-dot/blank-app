@@ -42,6 +42,7 @@ function nudge(a, o) {
   const t = o.t, g = gap(a, t), lc = n => n.toLocaleString('en-US'), c = o.week; if (!(g >= 1)) return null;
   if (g === 2 && canKeep(a, t)) return { t: `🔥 ${a.loginStreak} วันติดกันยังไม่หาย`, b: 'เข้าเมืองก่อนเที่ยงคืนนี้ นับต่อให้เลย' };
   if (g === 7 || g === 14 || g === 30) return giftDue(a, t) ? { t: '🎁 ของต้อนรับกลับเมืองรออยู่', b: `เข้ามารับ ${lc(GIFT[0][0])} LC กับ ${GIFT[0][1]} เพชร แล้วรับต่ออีก 2 วัน` } : null;
+  if (o.n3 && !o.n3.got.includes(o.n3.day)) { const r = o.n3.rw[o.n3.day]; return { t: `🎁 ของขวัญวันที่ ${o.n3.day + 1} รออยู่`, b: `เข้าเมืองก่อนเที่ยงคืนนี้ รับ ${lc(r.money)} LC กับ ${r.gems} เพชร` }; }   // 🌱 a newcomer's first three days
   if (g > 3) return null;
   if (giftOn(a, t)) return { t: `🎁 ของต้อนรับวันที่ ${a.bk.n + 1} รออยู่`, b: `เข้าเมืองวันนี้รับ ${lc(GIFT[a.bk.n][0])} LC กับ ${GIFT[a.bk.n][1]} เพชร` };
   if (c?.goal) {

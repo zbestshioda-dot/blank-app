@@ -38,7 +38,7 @@ function n3Panel() {
     return `<div class="n3c ${got ? 'got' : now ? 'now' : past ? 'miss' : 'lock'}"><b>วันที่ ${i + 1}</b><i>${got ? '✅' : now ? '🎁' : past ? '💨' : '🔒'}</i><span>💎${r.gems}<br>${money(r.money)}</span></div>`; }).join('');
   const todayGot = v.got.includes(v.day), nx = v.rw[v.day + 1];
   return `<h2>🌱 ของขวัญ 3 วันแรก</h2><div class="sub">เข้าเกม 3 วันติดกัน รับของขวัญทุกวัน วันที่ 3 ใหญ่ที่สุด!</div><div class="n3row">${cards}</div>
-    ${todayGot ? `<div class="jobbox ok">✅ รับของวันนี้แล้ว${nx ? ` · <b>พรุ่งนี้กลับมารับ 💎${nx.gems} + ${money(nx.money)}</b>` : ' · ครบ 3 วันแล้ว เก่งมาก!'}</div>` : B(`🎁 รับของขวัญวันที่ ${v.day + 1}`, { t: 'n3' }, 'primary big')}`;
+    ${todayGot ? `<div class="jobbox ok">✅ รับของวันนี้แล้ว${nx ? ` · <b>พรุ่งนี้กลับมารับ 💎${nx.gems} + ${money(nx.money)}</b>` : ' · ครบ 3 วันแล้ว เก่งมาก!'}</div>${newDay() ? B('เล่นต่อ', { fn: 'phClose' }, 'primary big') + (me.quick ? `<div class="sub">ตัวละครอยู่แค่ในเครื่องนี้ ตั้ง PIN ไว้จะได้ไม่หาย</div>${B('ไปตั้ง PIN', { fn: 'n3Pin' })}` : '') : ''}` : B(`🎁 รับของขวัญวันที่ ${v.day + 1}`, { t: 'n3' }, 'primary big')}`;
 }
 function nmPanel() {
   const v = NMV; if (!v) return '<h2>🏮 ตลาดนัดกลางคืน</h2>';
@@ -55,6 +55,7 @@ function sponPanel() {
 }
 Object.assign(FN, {
   openSpon() { send({ t: 'spon' }); openPanel({ kind: 'spon' }); },
+  n3Pin() { openPanel({ kind: 'settings', stt: 'acc' }); },
   nbShowAll() { try { localStorage.setItem('lt_allapps', '1'); } catch {} refreshPanel(true); },
   shareProf() { shareCur = { k: 'profile' }; if (!window.__ref) send({ t: 'refcode' }); shareOpen(); }
 });

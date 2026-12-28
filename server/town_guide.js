@@ -2,7 +2,7 @@
 // 🌱 newcomers: first days, starter goals, signs, inviting friends, the town book: what runs in town. Rules = the files required here. Moved out of index.js (how it is joined: server/cmd.js `join`);
 // a value index.js replaces is read and written as `town.name`, so is what a part further down the list in index.js gives.
 const CHEF = require('./chef'), CTC = require('./contacts'), D = require('./data'), ANYF = require('./anyfish')(D.ANY), FARM = require('./farm'), NBM = require('./newbie'), NX = require('./nextgoal'),
-  OB = require('./onboard'), Q = require('./quests'), TGD = require('./tguide'), TR = require('./tour');
+  OB = require('./onboard'), PUSH = require('./push'), Q = require('./quests'), TGD = require('./tguide'), TR = require('./tour');
 module.exports = town => {
 const {
   ST, accounts, areaId, credit, earn, feed, furnOf, givePet, inOwnHome, isAdmin, jobPay, ledSweep, lk, lvl, markMe, money, now, send, stat, sysMail, toast,
@@ -15,6 +15,8 @@ function nbDaily(a) {
   if (NBM.eggReady(a, day)) { a.nb.egg.h = day; a.sd = true; const id = givePet(a), n = a.nb.egg.n; if (id && n) { a.pnames = { ...(a.pnames || {}), [id]: n }; markMe(a); town.sendRoster(); } }
   if (NBM.giftDue(a, day, town.dayKeyAt(a.nb.t0))) { a.nb.g2 = day; NBM.mark(a, 'day2', now()); sysMail(a, '🎁 ยินดีต้อนรับกลับมาวันที่ 2!\n\nดีใจที่กลับมาเล่นนะ นี่ของขวัญจากเมือง: 🛴 สกู๊ตเตอร์ไฟฟ้าฟรี! เปิดรับได้เลย', NBM.GIFT2); }
 }
+// 🔔 the newcomer's egg hatched while they are away: the phone says so once
+setInterval(() => { try { const t = now(), day = town.dayKey(); for (const o of accounts.values()) if (NBM.eggCall(o, day, t)) { const e = o.nb.egg; e.s = 1; o.sd = true; town.dirty = true; PUSH.send(o, '🐣 ไข่ของคุณฟักแล้ว!', `${e.n ? 'เจ้า' + e.n : 'ลูกสัตว์ตัวแรก'}ออกจากไข่แล้ว เข้ามาดูว่าเป็นตัวอะไร`, { tag: 'nbegg' }); } } catch (e) { console.error('nbEggTick', e.message); } }, 60e3).unref?.();
 // ------------------------------------------------------------------ invite friends: a code to share; the new player gets an egg, the inviter an egg + 10 gems (in the mailbox)
 const REF = { gems: 10, max: 20, newHours: 72, needMin: 30 };   // the inviter is paid once the friend has really played 30 minutes
 function refCode(a) {

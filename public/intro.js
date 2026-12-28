@@ -24,6 +24,7 @@ function endTut(full) {   // the opening is over (or there was none) · full: "h
 }
 function showDaily(d, force) {
   if (!force && (dailyWait() || obBusy() || (guide && autoNav))) { pendingDaily = d; return; }
+  if (!force && newDay() && N3V && !N3V.got.includes(N3V.day)) { autoPop = 1; return openPanel({ kind: 'n3' }); }   // 🌱 the first day: one gift window, not two (today's login pay is already in the purse)
   const box = $('#daily');
   if (d.streak > 1) FX.play('dawn');
   // the seven days shown: the first week, later the days around today; what a day brings = loginReward / gems / BIG_EVERY in server/index.js

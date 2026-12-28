@@ -69,7 +69,7 @@ function obSpot(sp) {
 // Hints never consume movement, map or fishing input.
 addEventListener('pointerdown', e => {
   const sp = OBX.spot;
-  if (sp && $(sp.sel)?.contains(e.target)) { obSeen(sp.id + ':' + me.ob.s); obSpot(null); }
+  if (sp && $(sp.sel)?.contains(e.target)) { if (!sp.inP) obSeen(sp.id + ':' + me.ob.s); obSpot(null); }
 }, true);
 const OB_LABELS = {
   talk: 'ไปคุยกับลุงจุก',

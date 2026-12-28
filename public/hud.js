@@ -43,6 +43,8 @@ function nbDay1() { return false; }   // (was: me?.nb?.v === 2)
 function nextThaiMidnight() { const t = Date.now() + clockOff, D = 864e5, B = 7 * 3600e3; return (Math.floor((t + B) / D) + 1) * D - B; }   // server time, not the phone's clock
 const thaiDay = t => new Date(t + 7 * 3600e3).toISOString().slice(0, 10);
 function nbFirstDay() { return nbDay1() && thaiDay(me.nb.t0) === thaiDay(Date.now() + clockOff); }
+// 🌱 somebody's very first day in town (28 Dec): no town news, no ticker, one gift window, the egg asks to call them back
+const newDay = () => me?.nb?.v === 2 && thaiDay(me.nb.t0) === thaiDay(Date.now() + clockOff);
 function nbQuiet() { return nbFirstDay() && nbActive(); }   // the newcomer's first day, starter path still running: one thing at a time
 // show / hide the HUD buttons for a v2 newcomer (tools/hud.test.js covers hudVisible); a button that appears glows once and is named
 const nbTapped = new Set();   // starter steps the player tapped: their buttons show at once (the list points at them)
@@ -133,19 +135,20 @@ function nbEggCard() {
   const d = document.createElement('div'); d.className = 'hatchPop nbCard nbEgg';
   const left = () => e.at ? Math.max(1, Math.ceil((e.at - Date.now() - clockOff) / 60e3)) + ' นาที' : 'พรุ่งนี้';
   const nameUi = e.n
-    ? `<div class="nbEggLocked" style="padding:6px 10px;border-radius:10px;background:#e6f9e6;color:#1b6b28;font-weight:700;margin:4px 0">✅ ตั้งชื่อแล้ว: เจ้า${esc(e.n)}</div>`
-    : `<div class="nbEggForm"><input class="nbEggName" maxlength="12" placeholder="ตั้งชื่อไข่..."><button type="button" class="primary nbEggOk">✏️ ตั้งชื่อ</button></div>`;
+    ? `<div class="nbEggLocked" style="padding:6px 10px;border-radius:10px;background:#e6f9e6;color:#1b6b28;font-weight:700;margin:4px 0">ตั้งชื่อแล้ว: เจ้า${esc(e.n)}</div>`
+    : `<div class="nbEggForm"><input class="nbEggName" maxlength="12" placeholder="ตั้งชื่อไข่..."><button type="button" class="primary nbEggOk">ตั้งชื่อ</button></div>`;
   d.innerHTML = `<div>${nbImg('egg', 96, 'nbEggPic')}<b>${e.n ? 'เจ้า' + esc(e.n) : 'ไข่สัตว์เลี้ยงของคุณ!'}</b><span class="nbEggLeft">ฟักใน ${left()}</span>
     <div class="nbEggMsg" style="min-height:18px;font-size:12.5px;color:#8a4f16;font-weight:600;margin:2px 0"></div>
     ${nameUi}
-    <button type="button" class="good nbEggPat">🤚 ลูบไข่</button><button type="button" class="nbEggX">ปิด</button></div>`;
+    <button type="button" class="good nbEggPat">ลูบไข่</button>${e.at && pushOK() && Notification.permission === 'default' ? '<button type="button" class="nbEggBell">เตือนฉันตอนไข่ฟัก</button>' : ''}<button type="button" class="nbEggX">ปิด</button></div>`;
   d.onclick = ev => { if (ev.target === d || ev.target.closest('.nbEggX')) d.remove(); };
+  const bell = d.querySelector('.nbEggBell'); if (bell) bell.onclick = () => { bell.remove(); pushOn(true); };   // 🔔 the phone says when it hatches (eggCall in server/town_guide.js)
   const okBtn = d.querySelector('.nbEggOk');
   if (okBtn) okBtn.onclick = () => {
     const n = d.querySelector('.nbEggName').value.trim(); if (!n) return toast('พิมพ์ชื่อก่อนนะ', '✏️');
     e.n = n; send({ t: 'nb.eggname', name: n }); d.querySelector('b').textContent = 'เจ้า' + n;
-    d.querySelector('.nbEggForm').outerHTML = `<div class="nbEggLocked" style="padding:6px 10px;border-radius:10px;background:#e6f9e6;color:#1b6b28;font-weight:700;margin:4px 0">✅ ตั้งชื่อแล้ว: เจ้า${esc(n)}</div>`;
-    FX.play('chime'); const pb = d.querySelector('.nbEggPat'); pb.textContent = `🤚 ลูบเจ้า${n}หน่อย!`; pb.classList.add('go');
+    d.querySelector('.nbEggForm').outerHTML = `<div class="nbEggLocked" style="padding:6px 10px;border-radius:10px;background:#e6f9e6;color:#1b6b28;font-weight:700;margin:4px 0">ตั้งชื่อแล้ว: เจ้า${esc(n)}</div>`;
+    FX.play('chime'); const pb = d.querySelector('.nbEggPat'); pb.textContent = `ลูบเจ้า${n}หน่อย!`; pb.classList.add('go');
   };
   const patLines = ['💕 ไข่สั่นดุ๊กดิ๊ก! เหมือนจะชอบใจนะ', '✨ ไข่อุ่นขึ้นนิดนึง! ฟักไวขึ้นด้วย', '🎵 มีเสียงตึกตักเบาๆ ข้างในไข่!', '💛 เจ้าไข่ดีใจใหญ่เลย! (ความสุข +2)'];
   d.querySelector('.nbEggPat').onclick = () => {
