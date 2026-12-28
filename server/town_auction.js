@@ -115,8 +115,8 @@ function aucTick(a, t) {
   } else if (win.me) {
     a.money -= win.bid; c.paid = win.bid; c.pend = 1;
     addXp(a, .6); quest(a, 'buy', 1); stat(a, 'wholesale', Object.values(c.items).reduce((x, y) => x + y, 0));
-    toast(a, `🔨 ชนะประมูล! จ่าย ${money(win.bid)} · เลือก: ขายคืนโรงประมูล หรือรับของไปขายเอง`, '🔨');
-  } else { if (c.my) addXp(a, .2); toast(a, `🔨 ${win.name} ชนะไปที่ ${money(win.bid)} (มูลค่าจริง ${money(c.real)})${c.my ? ' · ได้ EXP อาชีพจากการลงสนาม' : ''}`, '🔨', false); }   // 📈 a bid that lost still teaches a little
+    toast(a, `🔨 ชนะประมูล! จ่าย ${money(win.bid)} · เลือก: ขายคืนโรงประมูล หรือรับของไปขายเอง`, '🔨', true, 'auc');
+  } else { if (c.my) addXp(a, .2); toast(a, `🔨 ${win.name} ชนะไปที่ ${money(win.bid)} (มูลค่าจริง ${money(c.real)})${c.my ? ' · ได้ EXP อาชีพจากการลงสนาม' : ''}`, '🔨', false, 'auc'); }   // 📈 a bid that lost still teaches a little
   send(a, { t: 'afx', kind: win.me ? 'win' : 'other' }); markMe(a);
 }
 

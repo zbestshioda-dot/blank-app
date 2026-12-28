@@ -25,6 +25,12 @@ module.exports = town => {
       if (r.cost) ledSweep(a, '🛠️ โรงช่างอุปกรณ์');
       markMe(a); town.wdAt = 0; return toast(a, r.msg, r.fail ? '🔥' : '🛠️', !r.fail);
     },
+    'craft.swap': (a, m, s) => {                  // 🔁 parts of other jobs → parts of your own
+      if (!cd(a, 'craft', 600)) return;
+      const r = GR.swap(a, m.give); if (!r.ok) return toast(a, r.msg, '🛠️', false);
+      ledSweep(a, '🛠️ โรงช่างอุปกรณ์'); markMe(a); town.wdAt = 0;
+      return toast(a, `แลกแล้ว ได้${D.ITEMS[r.id].name} x${r.n}`, '🛠️');
+    },
     'craft.shard': (a, m, s) => {                 // 💎 gem shards for the legend recipes
       if (!cd(a, 'craft', 800)) return;
       const r = CR.buyShard(a, m.n, D); if (!r.ok) return toast(a, r.msg, '💎', false);

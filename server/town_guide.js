@@ -1,7 +1,7 @@
 'use strict';
 // 🌱 newcomers: first days, starter goals, signs, inviting friends, the town book: what runs in town. Rules = the files required here. Moved out of index.js (how it is joined: server/cmd.js `join`);
 // a value index.js replaces is read and written as `town.name`, so is what a part further down the list in index.js gives.
-const CHEF = require('./chef'), CTC = require('./contacts'), D = require('./data'), FARM = require('./farm'), NBM = require('./newbie'), NX = require('./nextgoal'),
+const CHEF = require('./chef'), CTC = require('./contacts'), D = require('./data'), ANYF = require('./anyfish')(D.ANY), FARM = require('./farm'), NBM = require('./newbie'), NX = require('./nextgoal'),
   OB = require('./onboard'), Q = require('./quests'), TGD = require('./tguide'), TR = require('./tour');
 module.exports = town => {
 const {
@@ -40,7 +40,7 @@ function refUse(a, code) {
   sysMail(a, `🎉 ยินดีต้อนรับ! คุณใส่โค้ดของ ${o.name} รับไข่สัตว์เลี้ยงปริศนา 1 ใบ แล้วเปิดในกระเป๋าเพื่อฟักเลย`, { eggs: 1 });
   a.refPend = 1;
   sysMail(o, `🎟️ ${a.name} ใช้โค้ดชวนเพื่อนของคุณแล้ว! เมื่อเพื่อนเล่นครบ ${REF.needMin} นาที คุณจะได้ไข่สัตว์เลี้ยงสุ่ม 1 ใบ และ 💎${REF.gems}`);
-  markMe(a); toast(a, `ใช้โค้ดของ ${o.name} แล้ว! ไปรับไข่ที่จดหมาย ✉️`, '🎟️');
+  markMe(a); toast(a, `ใช้โค้ดของ ${o.name} แล้ว! ไปรับไข่ที่จดหมาย ✉️`, '🎟️'); town.mtJoin(a, o);   // 🤝 the friend becomes their helper, if they can
 }
 
 // 🌱 a new player's first three (Thai) days: come back each day for a bigger gift
@@ -143,25 +143,41 @@ function nxCtx(a) {
   const near = L => { const d = L.filter(Boolean).map(s => far(s.x, s.y)).filter(v => v != null); return d.length ? Math.min(...d) : null; }, yard = D.YARDS[a.house], free = FARM.freeLeft(a), d = town.dayKey();
   return {
     fish: Object.entries(a.inv || {}).reduce((n, [id, q]) => n + (q > 0 && D.ITEMS[id]?.kind === 'fish' && !D.ITEMS[id].nosell ? q : 0), 0),
-    had: id => TR.has(a, NX.GOALS[id].st), cook: D.RECIPES.some(R => Object.entries(R.in).every(([k, n]) => (a.inv?.[k] || 0) >= n)),   // 📔 has its stamp already · 🍳 the bag holds what a dish needs
+    had: id => TR.has(a, NX.GOALS[id].st), cook: D.RECIPES.some(R => ANYF.can(R, a.inv || {}, D.ITEMS)),   // 📔 has its stamp already · 🍳 the bag holds what a dish needs
     favour: D.FOLK.town.some(f => a.folk?.[f.id]?.req !== d), story: !town.msOf(a).end, home: inOwnHome(a),
     veg: a.house >= 0 && Math.max(free.carrot || 0, free.strawberry || 0) >= FARM.FIELD_SEEDS && (a.furniture || []).some(k => town.fbase(k) === 'gfield' && a.fpos?.[k]?.[0] === town.YARD_FL && !a.ycrops?.[k]),
     dist: id => near(id === 'chat' ? town.npcs.filter(n => town.FOLK_DEF[n.fid]) : id === 'veg' ? [yard] : (NX.GOALS[id].at || []).map(k => ST[k])),
   };
 }
 function nxStart(a, quiet) { if (NX.start(a, nxCtx(a), quiet)) { markMe(a); if (NX.auto(a, nxStop())) send(a, { t: 'next', pop: 1 }); } }
+const nxGift = (a, id) => { const k = id === 'furn' && NX.gift(a), f = k && D.FURNITURE[k]; if (f) { a.furniture = [...(a.furniture || []), k]; town.wdAt = 0; toast(a, `ได้ ${f.icon}${f.name} ฟรี 1 ชิ้น อยู่ในคลังบ้านแล้ว`, '🎁'); } };
+// 🌱 the life a newcomer picked: fish = the calm first steps (OB), the others = their goals one by one in the signs' bar
+function wayPick(a, k) {
+  k = OB.way(a, k, now()); if (!k) return; a.sd = true;
+  if (k === 'pet' && a.nb && !a.nb.egg) { a.nb.egg = { d: town.dayKey(), at: NBM.eggAt(now()) }; NBM.mark(a, 'egg', now()); }   // 🥚 the same first egg everybody gets, just now instead of after the first fish sale
+  if (OB.AT_HOME.includes(k)) { town.goHome(a); const y = k === 'veg' && inOwnHome(a) && D.YARDS[a.house]; if (y) town.teleport(a, y.x + y.fx + 16, y.y + y.fy + 11.6); }
+  const go = OB.WAYS[k] ? NX.way(a, nxCtx(a), OB.WAYS[k], OB.WAY_PAY) : ''; nxGift(a, go);
+  markMe(a); send(a, { t: 'way', k, go }); if (OB.WAYS[k] && !go) send(a, { t: 'next', pop: 1 });
+}
+function wayEnd(a) { earn(a, OB.END.money, true); a.gems = (a.gems || 0) + OB.END.gems; toast(a, `🎉 เริ่มชีวิตใหม่ได้แล้ว! ได้อีก ${money(OB.END.money)} + 💎${OB.END.gems}`, '🎉'); }
 function nxEv(a, key, n = 1) {
+  town.mtEv(a, key);   // 🤝 the pair book of a newcomer and a helper (town_mentor.js): the helper has no signs
   if (!a.nx) return;
   const r = NX.ev(a, key, n, () => nxCtx(a), town.dayKey()); if (!r) return;
   markMe(a); if (!r.done) return;
   if (r.pay) { ledSweep(a); credit(a, r.pay); ledSweep(a, '🪧 ป้าย 3 ทาง'); }
-  const quiet = nxStop(); send(a, { t: 'next', done: NX.GOALS[r.id].t, pay: r.pay, pop: !r.box && NX.auto(a, quiet) ? 1 : 0, b: r.b, box: !r.box ? 0 : NX.boxAuto(a, quiet) ? 2 : 1 });   // box 2: opens by itself
+  if (r.go) nxGift(a, r.go); if (r.fin) wayEnd(a);
+  const quiet = nxStop(); send(a, { t: 'next', w: r.go || '', fin: r.fin || 0, done: NX.GOALS[r.id].t, pay: r.pay, pop: !r.box && !r.go && NX.auto(a, quiet) ? 1 : 0, b: r.b, box: !r.box ? 0 : NX.boxAuto(a, quiet) ? 2 : 1 });   // box 2: opens by itself
+}
+function furnGive(a, id) {   // a piece as a present: into the home, or into storage for the next one
+  const f = D.FURNITURE[id], home = a.hown ? 'furniture' : 'keep'; if (!f) return; let k = id; for (let n = 2; furnOf(a).includes(k); n++) k = id + '#' + n;
+  a[home] = [...(a[home] || []), k]; a.sd = true; town.wdAt = 0; toast(a, `ได้ ${f.icon}${f.name} ฟรี 1 ชิ้น อยู่ในคลังบ้านแล้ว`, '🎁');
 }
 function nxOpen(a, i) {   // 🎁 the box of five goals: one of the three gifts
-  const r = NX.open(a, i); if (!r) return; const f = D.FURNITURE[r.furn], home = a.hown ? 'furniture' : 'keep';
+  const r = NX.open(a, i); if (!r) return;
   if (r.lc) { ledSweep(a); credit(a, r.lc); ledSweep(a, '🎁 กล่องครบ 5 ทาง'); }
   if (r.gem) a.gems = (a.gems || 0) + r.gem;
-  if (f) { let k = r.furn; for (let n = 2; furnOf(a).includes(k); n++) k = r.furn + '#' + n; a[home] = [...(a[home] || []), k]; town.wdAt = 0; toast(a, `ได้ ${f.icon}${f.name} ฟรี 1 ชิ้น อยู่ในคลังบ้านแล้ว`, '🎁'); }
+  furnGive(a, r.furn);
   markMe(a);
 }
 
@@ -187,10 +203,10 @@ function nxMsg(a, m) {
   if (!a.nx || !town.cd(a, 'nx' + String(m.op).slice(0, 5), 120, true)) return;
   if (m.op === 'pick') {
     const id = NX.pick(a, Math.trunc(+m.i), nxCtx(a)); markMe(a);
-    const k = id === 'furn' && NX.gift(a), f = k && D.FURNITURE[k];
-    if (f) { a.furniture = [...(a.furniture || []), k]; town.wdAt = 0; toast(a, `ได้ ${f.icon}${f.name} ฟรี 1 ชิ้น อยู่ในคลังบ้านแล้ว`, '🎁'); }
+    nxGift(a, id);
     return send(a, { t: 'next', go: id });
   }
+  if (m.op === 'free') { if (!NX.free(a, nxCtx(a))) return; markMe(a); return send(a, { t: 'next', pop: 1 }); }   // another way than the one picked at the start
   if (m.op === 'box') return nxOpen(a, Math.trunc(+m.i));
   if (m.op === 'shown') NX.shown(a, nxStop()); else if (m.op === 'x' || m.op === 'idle') NX.closed(a, m.op); else if (m.op === 'off') NX.setOff(a, m.on ? 0 : 1); else return;
   markMe(a);
@@ -198,7 +214,7 @@ function nxMsg(a, m) {
 function quest(a, type, n = 1, catchInfo = null) {
   ledSweep(a);
   if ((type === 'work' || type === 'deliver' || type === 'treat' || type.startsWith('job_') || type === 'sell' && a.career === 'merchant') && now() - (a._jd || 0) > 1500) { a._jd = now(); stat(a, 'jobDone'); tgRun(a, 'job'); nxEv(a, 'task'); }   // 📕 any career task (one per action, even if it fires two quest types)
-  nbEv(a, type === 'eat' ? 'buy' : type, n); obEv(a, type); town.coopEv(a, type, n); tgRun(a, 'q.' + type); nxEv(a, 'q.' + type, n);
+  nbEv(a, type === 'eat' ? 'buy' : type, n); obEv(a, type); town.coopEv(a, type, n); town.wkEv(a, 'q', type, n); tgRun(a, 'q.' + type); nxEv(a, 'q.' + type, n);
   const evs = Q.progress(a, type, n); ledSweep(a, '📜 รางวัลเควสต์');
   for (const e of evs) {
     if (catchInfo) catchInfo.quests.push(e);
@@ -229,7 +245,7 @@ function tradePrices(a) {
 }
 
 return {
-  GUIDES_OFF, NB, NB_END, REF, msat, n3Claim, n3View, nbDaily, nbEv, nbWelcomeChat, nxAt, nxEv, nxMsg, nxStart, obEv, quest, refSend, refUse, tgRun, tourHint,
+  GUIDES_OFF, NB, NB_END, REF, furnGive, msat, n3Claim, n3View, nbDaily, nbEv, nbWelcomeChat, nxAt, nxEv, nxMsg, nxStart, obEv, quest, refSend, refUse, tgRun, tourHint, wayPick,
   tourMsg, tourSee, tradePrices, wstock, wstockView,
 };
 };

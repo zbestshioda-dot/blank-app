@@ -104,9 +104,10 @@ function nsStart(s, st) {   // the picture is there: things that belong to the s
 // ---- in and out
 let introSeen = false;
 $('#guestBtn')?.addEventListener('pointerdown', () => nsPre(1), { once: true });
-function introDone() { nsClose(); $('#createBox').classList.remove('hidden'); $('#login').scrollTop = 0; paintSw(); if (!TOUCH_UI) setTimeout(() => $('#inCname').focus(), 50); }
+const folkOff = () => { const f = $('#lgFolk'); if (f) f.style.display = 'none'; };   // the townsfolk strip along the bottom (phone held sideways) lay on top of "เริ่มชีวิตใหม่!": nobody could press it
+function introDone() { nsClose(); folkOff(); $('#createBox').classList.remove('hidden'); $('#login').scrollTop = 0; paintSw(); if (!TOUCH_UI) setTimeout(() => $('#inCname').focus(), 50); }
 function introPlay() {
-  if (introSeen) { $('#createBox').classList.remove('hidden'); paintSw(); return; } introSeen = true;
+  if (introSeen) { folkOff(); $('#createBox').classList.remove('hidden'); paintSw(); return; } introSeen = true;
   nsPlay(NS_A(), introDone);
 }
 const nsLife = () => nsPlay(NS_B(), () => nsHow());
@@ -123,24 +124,53 @@ function nsHow(full) {
   NS.L = null;
   const o = nsOpen('ns how', `${nsBack(5)}<div class="nhBox"><b class="nsName">วิธีเล่น</b><div class="nhTop">${dlgFace('pic:fah', null, 58)}<p>${esc(tr(full ? '4 อย่างหลัก กับทางลัดอีก 3 อย่าง' : 'จำแค่ 4 อย่าง ก็เล่นได้แล้วจ้า'))}</p></div>
     <div class="nhGrid">${NH_C(full).map(([h, t], i) => `<div class="nhC"><canvas data-k="${i}"></canvas><b>${esc(tr(h))}</b><span>${tr(t).split(' ').map(w => `<i>${esc(w)}</i>`).join(' ')}</span></div>`).join('')}${full ? `<div class="nhX">${NH_X().map(([h, t], i) => `<div class="nhC"><canvas data-k="${i + 4}"></canvas><p><b>${esc(tr(h))}</b><span>${esc(tr(t))}</span></p></div>`).join('')}</div>` : ''}</div>
-    <div class="nhBtn">${full ? nsBtn('nhAgain', 'nhB', esc(tr('ดูฉากเปิดเรื่อง'))) : ''}${nsBtn('tutNext', 'nhB go', esc(tr(full ? 'เข้าใจแล้ว' : 'ไปจัตุรัสกันเลย!')))}</div></div>`, () => nsClose(() => nsWorld(full)), null);
+    <div class="nhBtn">${full ? nsBtn('nhAgain', 'nhB', esc(tr('ดูฉากเปิดเรื่อง'))) : ''}${nsBtn('tutNext', 'nhB go', esc(tr('เข้าใจแล้ว')))}</div></div>`, () => full ? nsClose(() => nsWorld(full)) : nsWays(), null);
   o.querySelector('#tutNext').onclick = () => { FX.play('click'); nsEnd(); };
   const again = o.querySelector('#nhAgain'); if (again) again.onclick = () => { FX.play('click'); nsPlay([...NS_A().map(s => ({ ...s, go: '' })), ...NS_B()], () => nsHow(true)); };
   nhPlay(o, full);
+}
+// 🌱 the last page: what is there to do in this town? Six lives, tap one and you are on your way (rules: WAYS in server/onboard.js). later = opened again from พี่ฟ้า
+const NW = [['fish', 'คนริมน้ำ', 'ตกปลาแปลกๆ เอาไปขาย'], ['veg', 'ชาวสวน', 'ปลูกผักหน้าบ้าน เก็บไปขาย'], ['job', 'คนทำงาน', 'ตำรวจ เชฟ หมอ และอีกเพียบ'],
+  ['home', 'นักแต่งบ้าน', 'มีบ้านฟรี จัดเองทุกมุม'], ['pet', 'คนรักสัตว์', 'รับไข่ฟรี ลุ้นว่าเป็นตัวอะไร'], ['folk', 'เพื่อนบ้าน', 'รู้จักผู้คน กับความลับรถสาย 99']];
+function nsWays(later) {
+  NS.L = null; const shut = () => nsClose(() => { if (!later) nsWorld(); });
+  const o = nsOpen('ns how ways', `${nsBack(5)}<div class="nhBox"><b class="nsName">ชีวิตนี้ปั้นได้</b><div class="nhTop">${dlgFace('pic:fah', null, 58)}<p>${esc(tr('อยากลองใช้ชีวิตแบบไหนก่อนดี?'))}</p></div>
+    <div class="nhGrid">${NW.map(([k, h, t], i) => `<div class="nhC nwC" role="button" tabindex="0" data-w="${k}"><canvas data-k="${i}"></canvas><b>${esc(tr(h))}</b><span>${tr(t).split(' ').map(w => `<i>${esc(w)}</i>`).join(' ')}</span></div>`).join('')}</div>
+    <p class="nwTip">${esc(tr('แตะเลือก 1 อย่าง ที่เหลือลองทีหลังได้'))}</p>${later ? `<div class="nhBtn">${nsBtn('tutNext', 'nhB', esc(tr('ไว้ก่อน')))}</div>` : ''}</div>`, shut, null);
+  if (later) o.querySelector('#tutNext').onclick = () => { FX.play('click'); nsEnd(); };
+  for (const c of o.querySelectorAll('.nwC')) c.onclick = () => {
+    if (o.querySelector('.nwC.on') || performance.now() - NS.t0 < 350) return; const k = c.dataset.w; c.classList.add('on'); FX.play('chime');   // (a finger still coming down from the page before picks nothing)
+    const mine = me?.ob && !me.ob.done && me.ob.v === 2 && !me.ob.s && (!me.ob.w || me.ob.w === 'fish'); NS.end = null;
+    setTimeout(() => { shut(); if (mine) send({ t: 'way', k }); else setTimeout(() => wayGo(k), 400); }, 260);
+  };
+  nhPlay(o, 0, nwDraw);
+}
+// one card, 156 × 104: you in that life
+function nwDraw(k, g, t, q) {
+  const im = nhIm('tour', `assets/tour.webp?v=${TB_V}`), T = (i, x, y, s) => { if (im.naturalWidth) { const c = im.naturalWidth / 6; g.drawImage(im, i % 6 * c, Math.floor(i / 6) * c, c, c, x - s / 2, y - s, s, s); } }, B = NH.im['h' + [3, 2, 1, 2, 2, 1][k]];
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.fillStyle = '#b9a58a'; g.fillRect(0, 0, 156, 104); if (B?.naturalWidth) g.drawImage(B, 0, 0, 156, 104);
+  const man = (x, y, who = q, view = 'front', left = false, walk = 0, h = 58) => { if (!chImg || !who) return; g.fillStyle = 'rgba(30,18,8,.28)'; g.beginPath(); g.ellipse(x, y - 1, 11, 3.6, 0, 0, 7); g.fill(); drawCharTo(g, who, x, y, h / CH_REF, view, walk ? Math.floor(t / 130) % 4 : 0, left); };
+  const hop = (p, a) => Math.abs(Math.sin(t / 420 + p)) * a, at = c => STAFF.find(n => n.career === c && !n.keeper);
+  if (k === 0) { man(38, 92, q, 'side'); T(0, 108, 84 - hop(0, 12), 66); }
+  else if (k === 1) { T(5, 84, 92, 38); T(5, 116, 92, 38); T(5, 146, 92, 38); man(38, 92, q, 'side'); }
+  else if (k === 2) { man(30, 92 - hop(0, 3), at('police')); man(78, 95 - hop(1, 3), at('chef')); man(126, 92 - hop(2, 3), at('doctor')); }
+  else if (k === 3) { T(4, 104, 96, 88); man(34, 96); }
+  else if (k === 4) { T(7, 106, 94 - hop(0, 5), 70); man(38, 92, q, 'side'); }
+  else { man(118, 92, STAFF.find(n => n.guide), 'side', true); man(80, 88, at('beggar')); man(34, 92, q, 'side'); }
 }
 function nsWorld(full) {   // the town at last: where the thumb goes, and พี่ฟ้า beside you
   endTut(full); if (full) return;
   if (TOUCH_UI) nbStickHint();
   const n = STAFF.find(x => x.guide); if (n) { n.greetT = performance.now(); n.bubble = GUIDE_NEW; n.bt = n.greetT + 8000; }
 }
-function nhPlay(o, full) {
+function nhPlay(o, full, draw = nhDraw) {
   cancelAnimationFrame(NH.raf); const cs = [...o.querySelectorAll('canvas[data-k]')], K = Math.min(3, Math.max(1, devicePixelRatio || 1)), q = nsMe(); let at = 0, fit = 0;
   for (let i = 1; i < 5; i++) nhIm('h' + i, `assets/intro/h${i}.webp?v=${NS_V}`);
   for (const [k, s] of Object.entries({ tap: 'nlt/act/tap', talk: 'nlt/act/talk', map: 'nlt/act/map', walk: 'nlt/act/walk', btn: 'ui/hk_big', tile: 'ui/hk_tile', job: 'hud/work', home: 'hud/home', bag: 'hud/bag', run: 'hud/run', coin: 'hud/coin', fish: 'fish/tilapia' })) nhIm(k, `assets/${s}.webp?v=2`);
   const loop = t => {
     if (!o.isConnected || !o.classList.contains('how')) return; NH.raf = requestAnimationFrame(loop); if (t - at < 30) return; at = t;
     if (t > fit) { fit = t + 700; for (const c of cs) { const w = Math.round(c.clientWidth * K); if (w && c.width !== w) { c.width = w; c.height = Math.round(w * 2 / 3); } } }   // (sharp at its real size, also after the phone is turned)
-    for (const c of cs) { const g = c.getContext('2d'); g.setTransform(c.width / 156, 0, 0, c.width / 156, 0, 0); nhDraw(+c.dataset.k, g, t, q, full); }
+    for (const c of cs) { const g = c.getContext('2d'); g.setTransform(c.width / 156, 0, 0, c.width / 156, 0, 0); draw(+c.dataset.k, g, t, q, full); }
   };
   NH.raf = requestAnimationFrame(loop);
 }
@@ -179,7 +209,7 @@ function nhDraw(k, g, t, q, full) {
   } else {   // touch the line on top (or the map): the arrow leads
     const p = t % 4200 / 1000, dn = p > .8 && p < 1.1 ? 1 : 0, go = p > 1.3, x = 48 + 66 * sm((p - 1.5) / 2);
     man(x, 80, go && p < 3.6 && p > 1.5 ? 'side' : 'front', false, p > 1.5 && p < 3.5);
-    if (full) pic('map', 128, 24, 34 - dn * 3); else pill(78, 18, tr('1/5 ไปหาลุงจุก'), 10, dn ? '#ffe9a8' : '#fff4dc');
+    if (full) pic('map', 128, 24, 34 - dn * 3); else pill(78, 18, tr('ไปท่าตกปลา'), 10, dn ? '#ffe9a8' : '#fff4dc');
     if (go && p < 3.7) { const b = Math.sin(t / 130) * 2; g.fillStyle = '#ffd23f'; g.strokeStyle = '#3a2614'; g.lineWidth = 2; g.beginPath(); g.moveTo(x + 22 + b, 45); g.lineTo(x + 36 + b, 53); g.lineTo(x + 22 + b, 61); g.lineTo(x + 26 + b, 53); g.closePath(); g.stroke(); g.fill(); }
     if (p < 1.3) press(full ? 126 : 92, full ? 28 : 24, dn);
   }

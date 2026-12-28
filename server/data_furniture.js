@@ -267,6 +267,7 @@ const FURNITURE = {
   cr_cabinet: { name: 'ตู้ไม้ลายวงกลม', icon: '🗄️', price: 0, comfort: 3, cat: 'fun', spr: 'xl_cabinet', craft: 1 },
   cr_redarm:  { name: 'โซฟาเบาะลายแดง', icon: '🛋️', price: 0, comfort: 4, cat: 'fun', spr: 'xl_redarm', craft: 1 },
   cr_arch:    { name: 'ซุ้มประตูเพชรเรืองแสง', icon: '✨', price: 0, comfort: 6, cat: 'garden', spr: 'xc_arch', craft: 1, glow: '#7ff5ff' },
+  latecart:   { name: 'รถเข็นครัวดึกจำลอง', icon: '🏮', price: 0, comfort: 4, cat: 'garden', spr: 'cartstall', craft: 1, glow: '#ffcf7a' },   // 🎬 only for those who played their part in ครัวดึกของป้าแดง (weekstories.js)
   // 👑 one-of-a-kind pieces sold only in the weekly auction (one owner in the whole town); craft: 1 keeps them out of every shop
   // 🗝️ treasure-cave coin shop (🪙 ancient coins, not baht): one of each
   dg_trophy:  { name: 'รูปปั้นมังกรทองคำ', icon: '🐉', price: 0, comfort: 7, cat: 'basic', spr: 'xd_trophy', craft: 1, dgc: 12, glow: '#ffd23f' },
@@ -275,6 +276,8 @@ const FURNITURE = {
   dg_sword:   { name: 'ดาบในศิลา', icon: '🗡️', price: 0, comfort: 6, cat: 'garden', spr: 'xd_sword', craft: 1, dgc: 10 },
   dg_map:     { name: 'แผนที่สมบัติใส่กรอบ', icon: '🗺️', price: 0, comfort: 4, cat: 'basic', spr: 'xd_map', craft: 1, dgc: 5 },
   dg_lantern: { name: 'ตะเกียงเหล็กในถ้ำ', icon: '🏮', price: 0, comfort: 4, cat: 'basic', spr: 'xd_lantern', craft: 1, dgc: 5, glow: '#ffb347' },
+  // 🤝 only from a finished pair book (server/mentor.js), one each
+  mtlamp: { name: 'โคมไฟคู่พี่น้อง', icon: '💡', price: 0, comfort: 1, cat: 'bed', spr: 'x_dlamp', craft: 1, glow: '#ffd98a' },
   // 🔱 with the first catch of each หิมพานต์ fish (server/rarefish.js): the fish itself on a pedestal. Art: tools/cut_fish_statues.py
   st_elephant: { name: 'รูปปั้นกุญชรวารี', icon: '🐘', price: 0, comfort: 7, cat: 'basic', spr: 'st_elephant', craft: 1, him: 1, glow: '#8fd0ff' },
   st_horse:    { name: 'รูปปั้นสินธพนที', icon: '🐴', price: 0, comfort: 7, cat: 'basic', spr: 'st_horse', craft: 1, him: 1, glow: '#8ff0ff' },

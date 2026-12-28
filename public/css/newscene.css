@@ -91,3 +91,11 @@ body:has(#createBox:not(.hidden)) #lgTop #lhBtn{display:none}   /* (already in: 
 }
 @keyframes cbShake{20%,60%{left:-6px}40%,80%{left:6px}}
 .cbEnd{position:sticky;bottom:0;z-index:2;padding:8px 0 5px;background:linear-gradient(rgba(252,240,217,0),#fcf0d9 10px calc(100% - 14px),rgba(252,240,217,0))}   /* a low screen: the options scroll, "start" stays in reach (and why a name was refused stays in sight) */
+
+/* 🌱 the last page of the opening: six lives to choose from */
+#tut.ways .nhGrid{gap:9px 10px;padding:3px 3px 5px}.nwC canvas{aspect-ratio:2/1;object-fit:cover;object-position:50% 85%}.nwC{padding:4px 4px 7px;border-radius:12px;background:#fbf0d4;box-shadow:inset 0 0 0 2px #b98a4e,0 3px 0 #8B5A2B;cursor:pointer;text-align:center;align-items:center}.nwC b{margin-top:4px}.nwC span{padding:0 2px}
+.nwC:active,.nwC.on{transform:translateY(3px);background:#ffe7a0;box-shadow:inset 0 0 0 3px #e8835a}.nwC:focus-visible{outline:3px solid #e8835a;outline-offset:1px}
+.nwTip{margin:0;text-align:center;font-size:13px;line-height:1.4;color:#6b4a2a}
+@media(min-aspect-ratio:6/5){#tut.ways .nhGrid{grid-template-columns:repeat(3,1fr)}#tut.ways .nhBox{width:min(700px,100vw - 28px)}}
+@media(min-aspect-ratio:6/5) and (max-height:470px){#tut.ways .nhGrid{gap:6px}#tut.ways .nwC{flex-direction:row;flex-wrap:wrap;text-align:left;column-gap:8px;padding:3px 6px 4px}#tut.ways .nwC canvas{width:40%;grid-row:1/3}#tut.ways .nwC b{flex:1;margin:0}#tut.ways .nwC span{width:100%;text-align:center}}
+@media(max-aspect-ratio:6/5) and (max-height:620px){#tut.ways .nhBox{gap:6px}#tut.ways .nhTop .dlgPic{zoom:.72}#tut.ways .nhTop p{font-size:15px}#tut.ways .nhGrid{gap:6px 9px}.nwC{padding:3px 3px 5px}.nwC canvas{aspect-ratio:5/2}.nwC b{margin-top:2px;font-size:14px}#tut.ways .nwC span{font-size:11.5px;line-height:1.3}.nwTip{font-size:12px}}

@@ -16,11 +16,7 @@ const svLack = (g, n = 1) => g.gem ? me.gemInf ? 0 : Math.max(0, g.gem * n - (me
 const svPct = (g, n = 1) => { const c = (g.gem || g.tix || g.lc || 1) * n; return Math.max(0, Math.min(100, Math.floor(100 * (c - svLack(g, n)) / c))); };
 const svCost = (g, n = 1) => g.gem ? `💎${(g.gem * n).toLocaleString('en-US')}` : g.tix ? `🎟️ ${g.tix * n}` : money((g.lc || 0) * n);
 const svIm = src => `<img class="svIm" src="assets/${src}.webp" alt="" loading="lazy">`;
-const svIco = id => { const it = G.items[id] || {}; if (it.seed && CROP_ART[it.seed]) {
-    const cell = 20 + CROP_ART[it.seed][1];
-    return `<span class="svSd"><i style="background-position:${cell % 5 * 25}% ${Math.floor(cell / 5) * 100 / 11}%"></i></span>`;
-  }
-  return it.img || ITEM_ART[id] ? svIm(it.img || ITEM_ART[id]) : it.spr ? svIm('bld/' + it.spr) : `<span class="svEm">${it.icon || '📦'}</span>`; };   // a seed = its packet with the grown plant on it
+const svIco = id => G.items[id] ? svIm("items2/" + id) : "";
 const svPetR = id => { const p = G.pets[id]; return p.gem || p.space ? 5 : p.rar || 1; };
 // 🐾 what a pet gives you, by its rarity and how close you two are (Lv. 1–10)
 function petSkill(id) {
@@ -31,6 +27,7 @@ const petSkillTxt = (id, s = petSkill(id)) => `${s.lv >= 2 ? `${s.lv >= 10 ? '�
 // ------------------------------------------------------------------ one piece of goods, by its key "<kind letter>:<id>"
 // { k, nm, pic, r, rt, sub, lc | gem | tix, own, on, do: [label, msg], cnt, max, buy: n => msg, lock, facts: [], acts: [[label, msg, class]] }
 const svHomeLock = () => me.hown ? '' : 'home';
+const OF_TWO = ['wedding', 'chinese', 'student', 'hanbok', 'vampire', 'thai', 'idol', 'sharkhood', 'lukthung', 'swim'];   // outfits whose men's and women's cuts are really drawn differently; every other one is a single cut for everybody, no ♂ / ♀ switch
 const SV_MK = {
   f(st, k) {   // furniture, garden pieces
     const f = G.shop.furniture[k]; if (!f) return null;
@@ -63,10 +60,10 @@ const SV_MK = {
   },
   o(st, id, p) {
     const o = G.outfitDefs[id]; if (!o) return null; const own = (me.outfits || []).includes(id), on = me.outfit === id, r = ofGrade(o), sh = OUTFIT_SHEET[o.base || id];
-    const vs = o.g ? [o.g] : ['m', 'f'].filter(v => CH_ATLAS?.rows[`${v === 'f' ? 'f' : ''}${sh}:down0`] !== undefined), vv = vs.length ? vs : [me.gender], pf = me.ofg || me.gender;   // ♂ / ♀ cuts that have a sheet: anyone may wear either
+    const vs = o.g ? [o.g] : ['m', 'f'].filter(v => CH_ATLAS?.rows[`${v === 'f' ? 'f' : ''}${sh}:down0`] !== undefined), pf = me.ofg || me.gender, one = vs.length > 1 && !OF_TWO.includes(sh), vv = one ? [pf] : vs.length ? vs : [me.gender];   // ♂ / ♀ cuts that have a sheet: anyone may wear either
     const v = p?.sv === 'o:' + id && vv.includes(p.svv) ? p.svv : vv.includes(pf) ? pf : vv.includes(me.gender) ? me.gender : vv[0], worn = on && (me.ofg || me.gender) === v, wt = seaWait(o.sea), m = { t: 'act', st, a: 'outfit', id, v };
-    return { k: 'o:' + id, v, vv, nm: v === 'f' && o.nf ? o.nf : ofName(o), pic: svC(`o:${id}|${v}`), r, rt: RAR[r], sub: vv.map(x => `<i class="svSx ${x}">${x === 'f' ? '♀ หญิง' : '♂ ชาย'}</i>`).join(''), lc: o.price, gem: o.gems ? ofGems(o) : 0, old: o.gems && ofSale(o) ? o.full : 0, nw: !own && o.nw > Date.now() + clockOff, own, on, onT: 'ใส่อยู่', soon: !own && wt > 0, wait: wt && `ขายใน ${wt >= 24 ? `${Math.ceil(wt / 24)} วัน` : seaHrs(wt)}`, wait2: wt && `ขายเฉพาะ${SEA_ON[o.sea]} · อีก ${seaHrs(wt)}`, do: own ? [on ? worn ? 'ถอด' : 'เปลี่ยนแบบ' : 'ใส่', m] : null, buy: () => m,
-      facts: () => [o.sea && !own && !wt ? `${SEA_EM[o.sea]} ขายเฉพาะ${SEA_ON[o.sea]} เหลืออีก ${seaHrs(seaLeft())}` : '', '👕 ใส่ทับทั้งตัว แทนชุดอาชีพได้', '♻️ ซื้อครั้งเดียว ถอดและใส่ได้ฟรีตลอด', vv.length > 1 ? '⚥ มีทั้งแบบชายและหญิง ใส่แบบไหนก็ได้' : '', id === MASK_OF ? MASK_TX : auraOf({ of: id, g: v }) !== undefined ? '✨ มีออร่ารอบตัวตอนใส่' : '', o.gems && ofSale(o) ? `🏷️ ราคาเปิดตัว เหลืออีก ${Math.max(1, Math.ceil((o.sale - Date.now() - clockOff) / 864e5))} วัน` : ''] };
+    return { k: 'o:' + id, v, vv, nm: v === 'f' && o.nf ? o.nf : ofName(o), pic: svC(`o:${id}|${v}`), r, rt: RAR[r], sub: one ? 'ใส่ได้ทุกคน' : vv.map(x => `<i class="svSx ${x}">${x === 'f' ? '♀ หญิง' : '♂ ชาย'}</i>`).join(''), lc: o.price, gem: o.gems ? ofGems(o) : 0, old: o.gems && ofSale(o) ? o.full : 0, nw: !own && o.nw > Date.now() + clockOff, own, on, onT: 'ใส่อยู่', soon: !own && wt > 0, wait: wt && `ขายใน ${wt >= 24 ? `${Math.ceil(wt / 24)} วัน` : seaHrs(wt)}`, wait2: wt && `ขายเฉพาะ${SEA_ON[o.sea]} · อีก ${seaHrs(wt)}`, do: own ? [on ? worn ? 'ถอด' : 'เปลี่ยนแบบ' : 'ใส่', m] : null, buy: () => m,
+      facts: () => [o.sea && !own && !wt ? `${SEA_EM[o.sea]} ขายเฉพาะ${SEA_ON[o.sea]} เหลืออีก ${seaHrs(seaLeft())}` : '', '👕 ใส่ทับทั้งตัว แทนชุดอาชีพได้', '♻️ ซื้อครั้งเดียว ถอดและใส่ได้ฟรีตลอด', vv.length > 1 ? '⚥ มีทั้งแบบชายและหญิง ใส่แบบไหนก็ได้' : one ? '👫 ทรงเดียวกัน ใส่ได้ทั้งชายและหญิง' : '', id === MASK_OF ? MASK_TX : auraOf({ of: id, g: v }) !== undefined ? '✨ มีออร่ารอบตัวตอนใส่' : '', o.gems && ofSale(o) ? `🏷️ ราคาเปิดตัว เหลืออีก ${Math.max(1, Math.ceil((o.sale - Date.now() - clockOff) / 864e5))} วัน` : ''] };
   },
   l(st, id) {   // hair style / face / hair colour / skin: "l:hs|m_spiky"
     const [cat, i] = id.split('|'), it = G.looks[cat]?.[i]; if (!it) return null;
@@ -88,7 +85,7 @@ const SV_MK = {
   },
   g(st, k) {   // 🛠️ a career's tool
     const T = G.gear.types[k]; if (!T) return null; const c = G.careers[k], own = Object.keys(me.inv || {}).some(i => me.inv[i] > 0 && G.items[i]?.gt === k) || (me.gup || []).some(u => u && u.t === k);
-    return { k: 'g:' + k, nm: T.name, pic: svIm(`tools/${k}1`), sub: c ? `${c.icon} ${c.name}` : 'ดึงปลาง่ายขึ้น', lc: T.price, cash: 1, own, mine: k === me.career, buy: () => ({ t: 'act', st, a: 'gbuy', g: k }), facts: () => [c ? `${c.icon} ต้องมีก่อนทำงานอาชีพ${esc(c.name)}` : '🎣 ดึงปลาขึ้นง่ายกว่าเดิม', '⬆️ อัปเกรดได้ถึง +12 ค่าจ้างต่องานยิ่งมาก'] };
+    return { k: 'g:' + k, nm: T.name, pic: svIco(`gr_${k}_1`), sub: c ? `${c.icon} ${c.name}` : 'ดึงปลาง่ายขึ้น', lc: T.price, cash: 1, own, mine: k === me.career, buy: () => ({ t: 'act', st, a: 'gbuy', g: k }), facts: () => [c ? `${c.icon} ต้องมีก่อนทำงานอาชีพ${esc(c.name)}` : '🎣 ดึงปลาขึ้นง่ายกว่าเดิม', '⬆️ อัปเกรดได้ถึง +12 ค่าจ้างต่องานยิ่งมาก'] };
   },
   b(st, k) {
     const b = G.balloons?.[k]; if (!b) return null; const own = (me.balloons || []).includes(k), on = me.balloon === k;
@@ -96,7 +93,7 @@ const SV_MK = {
   },
   r(st, k) {
     const r = G.rods[k]; if (!r) return null; const own = (me.rods || []).includes(k), on = me.rodEq === k;
-    return { k: 'r:' + k, nm: r.name, pic: svIm('rods/' + k), sub: `โชคปลา ×${r.luck}`, lc: r.price, own, on, onT: 'ถืออยู่', do: own && !on ? ['ถือเบ็ดนี้', { t: 'rod', id: k }] : null, buy: () => ({ t: 'act', st, a: 'rod', rod: k }),
+    return { k: 'r:' + k, nm: r.name, pic: svIm('items2/rod_' + k), sub: `โชคปลา ×${r.luck}`, lc: r.price, own, on, onT: 'ถืออยู่', do: own && !on ? ['ถือเบ็ดนี้', { t: 'rod', id: k }] : null, buy: () => ({ t: 'act', st, a: 'rod', rod: k }),
       facts: () => [esc(r.desc), `🟩 กรอบเขียวกว้าง <b>${Math.round((r.bar || .25) * 100)}%</b>`, `🍀 โชคปลาหายาก <b>×${r.luck}</b>`, `🗑️ โอกาสได้ขยะ <b>${Math.round(r.junk * 100)}%</b>`] };
   },
 };

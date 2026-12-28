@@ -4,7 +4,7 @@ const BB = require('./board'), COACH = require('./coach'), D = require('./data')
   PUSH = require('./push'), Q = require('./quests'), TGD = require('./tguide');
 module.exports = town => {
   const {
-    ST, achClaim, achSweep, addItem, addXp, areaId, cd, dayKey, dist, earn, lbClaim, mailClaim, markMe, n3Claim, now, nxMsg, nxStart, obEv, refSend,
+    ST, achClaim, achSweep, addItem, addXp, areaId, cd, dayKey, dist, earn, lbClaim, mailClaim, markMe, n3Claim, now, nxMsg, nxStart, obEv, refSend, wayPick,
     refUse, selectLifeGoal, send, toast, tourMsg, xtraSend,
   } = town;
   return {
@@ -13,12 +13,14 @@ module.exports = town => {
     refuse: (a, m) => { if (!cd(a, 'refuse', 2000, true)) return; refUse(a, m.code); return refSend(a); },
     tg: (a, m) => { if (m.op === 'skip' && TGD.skip(a, now())) { markMe(a); toast(a, 'ปิดคู่มือเมืองแล้ว', '📘'); } return; },
     xtra: (a, m) => xtraSend(a),
+    td: () => { },   // ☀️ "วันนี้" page opened / a card pressed: only counted (useMark in town_stats.js)
     n3: (a, m) => n3Claim(a),
     lifeGoal: (a, m) => selectLifeGoal(a, m.id),
     achclaim: (a, m) => achClaim(a, String(m.id || 'all')),
     achsync: (a, m) => achSweep(a),
     nbev: (a, m) => { if (NBM.CLIENT_EV.includes(m.k)) NBM.mark(a, m.k, now()); return; },
     'ob.talk': (a, m) => { const p = ST[String(m.st || '')]; if (p && areaId(a) === p.area && dist(a, p) <= 5) obEv(a, 'talk:' + m.st); return; },   // 🎓 goal 1: talked to the staff member, standing at their desk
+    way: (a, m) => { if (cd(a, 'way', 300, true)) wayPick(a, String(m.k || '')); return; },   // 🌱 the life picked on the page after "how to play"
     'ob.skip': (a, m) => { if (OB.skip(a, now())) { markMe(a); send(a, { t: 'ob', s: a.ob.s, skip: 1 }); nxStart(a, 1); } return; },   // 🎓 the small ข้าม button
     tour: (a, m) => tourMsg(a, m),   // 📔 the town book
     next: (a, m) => nxMsg(a, m),   // 🪧 the three signs

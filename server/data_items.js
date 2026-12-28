@@ -323,6 +323,11 @@ const ITEMS = {
   homok: { name: 'ห่อหมกปลากราย', icon: '🍃', kind: 'meal', base: 480, eat: { hunger: 48, energy: 13, health: 3 } },
   silverbarb_sweet: { name: 'ปลาตะเพียนต้มเค็ม', icon: '🍲', kind: 'meal', base: 230, eat: { hunger: 42, energy: 9 } },
   herring_grill: { name: 'ปลาหลังเขียวย่าง', icon: '🐟', kind: 'meal', base: 220, eat: { hunger: 36, energy: 8 } },
+  fish_congee: { name: 'ข้าวต้มปลา', icon: '🥣', kind: 'meal', base: 230, eat: { hunger: 40, energy: 8, health: 2 } },   // 🐟 any common fish
+  fish_garlic: { name: 'ข้าวปลาทอดกระเทียม', icon: '🍛', kind: 'meal', base: 270, eat: { hunger: 46, energy: 9 } },
+  fish_ball: { name: 'ลูกชิ้นปลาทอด', icon: '🍢', kind: 'meal', base: 330, eat: { hunger: 40, energy: 9, happy: 2 } },
+  fish_yum: { name: 'ยำปลาทอดไข่ดาว', icon: '🥗', kind: 'meal', base: 440, eat: { hunger: 50, energy: 11 } },
+  sea_grill: { name: 'ทะเลเผารวม', icon: '🦀', kind: 'meal', base: 440, eat: { hunger: 48, energy: 11, happy: 2 } },
   moo_ping: { name: 'หมูปิ้งข้าวเหนียว', icon: '🍢', kind: 'meal', base: 340, eat: { hunger: 48, energy: 10 } },
   pork_garlic: { name: 'หมูกระเทียมราดข้าว', icon: '🍛', kind: 'meal', base: 380, eat: { hunger: 50, energy: 11 } },
   tomjued: { name: 'ต้มจืดหมูสับวุ้นเส้น', icon: '🍲', kind: 'meal', base: 400, eat: { hunger: 42, energy: 11, health: 3 } },

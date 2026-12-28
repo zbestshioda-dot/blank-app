@@ -36,6 +36,7 @@ for (const f of Object.keys(S.SHAPE)) assert(src.brahmin.includes(`    ${f}: `),
 { const C = ev(src.shaman, 'SM_CO'), I = ev(src.shaman, 'SM_IN'); for (const b of S.BREW) assert(C[b]?.length === 2 && b.split('+').every(i => at[I[i][0]]), b); assert.strictEqual(new Set(Object.values(C).map(c => c[1])).size, Object.keys(C).length); for (const s of S.SPOOK) assert(at[s], s); }
 assert(['bhand', 'point', 'gust', 'conch', 'thread', 'hwater', 'baisri', 'spb', 'spo', 'spg', 'spw', 'cauld', 'ladle', 'puffg', 'vial'].every(n => at[n]));
 for (const k of Object.keys(file)) assert(all.includes(`SFTK.${k} = {`), k + ' is not joined into game.js');
+for (const k of Object.keys(file)) assert.equal(all.split(`SFTK.${k} = {`)[1].split('\nSFTK.')[0].split('\n};')[0].match(/(?:^|[ ,{])say(?=: '|\([a-z, ]*\) \{)/gm)?.length, 1, k + ': one say, the words on its card (a function of that name showed its code there, 28 Dec)');
 assert(!/idx\[ph\] < \d/.test(frame), 'the queue ends when the server says so, not at a number of its own');
 for (const i of S.ILLEGAL) assert(at[i] && src.police.includes(`'${i}'`), i);
 for (const k of Object.keys(S.CAR)) { const n = src[k].match(/^ {2}up: \[(.*)\],$/m)[1].match(/\['/g).length; assert.strictEqual(n, S.UP.length, k + ' needs a name for every helper'); }

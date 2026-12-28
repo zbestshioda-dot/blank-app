@@ -35,8 +35,9 @@ function posDraw() {
 Object.assign(FN, { posGo(m) { POS.want = m.id || m.login; send({ t: 'god', op: 'poss', login: m.login, id: m.id }); } });
 // every player: the name of the window that is open (never what is in it), only when it changes
 let posPn = '';
+const posKind = p => { const t = p.kind === 'phone' ? p.tab || 'home' : p.kind === 'bank' ? p.btab : p.kind === 'bag' ? p.gtab : ''; return String(p.kind || '') + (t ? ':' + t : ''); };   // (which page of the phone, bank or bag: God → 🧭 counts them apart)
 setInterval(() => {
   if (POS.on && (Date.now() - POS.at > 9000 || !me)) { posEnd(1); toast('หลุดจากการสิงแล้ว', '👻', false); }   // the line dropped
   if (!me || ws?.readyState !== 1) { posPn = ''; return; }
-  const k = SFT.cur ? 'shift' : msQ ? 'story' : dlgQ ? 'talk' : panel ? String(panel.kind || '') : ''; if (k !== posPn) { posPn = k; send({ t: 'pn', k }); }
+  const k = SFT.cur ? 'shift' : msQ ? 'story' : dlgQ ? 'talk' : panel ? posKind(panel) : ''; if (k !== posPn) { posPn = k; send({ t: 'pn', k }); }
 }, 1000);

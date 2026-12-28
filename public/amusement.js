@@ -15,7 +15,66 @@ const rideBottom = s => s.cy + s.h / 2;
 // ---- painted ride pieces (public/assets/rides.*): the moving parts are separate images, turned and moved in code
 let RIMG = null, RJ = null;
 let ridesAsked = false;   // the rides picture loads the first time something needs it (the park, or its gate in town), not at start
-function loadRides() { if (ridesAsked) return; ridesAsked = true; fetch('assets/rides.json?v=6').then(r => r.json()).then(j => { const im = new Image(); im.onload = () => { RJ = j; RIMG = im; }; im.src = 'assets/rides.webp?v=6'; }).catch(() => { ridesAsked = false; }); }
+// Paint once in sheet coordinates so the trim moves with the wheel and never
+// changes the traced rail, seat anchors or foreground masks.
+function parkTrim(im, sheet) {
+  const c = document.createElement('canvas');
+  c.width = im.naturalWidth; c.height = im.naturalHeight;
+  const g = c.getContext('2d');
+  if (!g) return im;
+  g.drawImage(im, 0, 0);
+  g.globalCompositeOperation = 'source-atop';
+  const colors = ['#df5042', '#f7bc46', '#209e9c', '#4275b6'];
+  function stud(x, y, r, color) {
+    g.fillStyle = color;
+    g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+    g.lineWidth = 1.5; g.strokeStyle = '#733c27'; g.stroke();
+    g.fillStyle = '#fff6ce';
+    g.beginPath(); g.arc(x - r * .22, y - r * .26, r * .35, 0, Math.PI * 2); g.fill();
+  }
+  for (const key of ['fer_wheel', 'car_base', 'coaster', 'pool', 'bumper']) {
+    const [x, y, w, h] = sheet.s[key];
+    g.save(); g.translate(x, y);
+    g.beginPath(); g.rect(0, 0, w, h); g.clip();
+    if (key === 'fer_wheel') {
+      g.translate(w / 2, h / 2);
+      for (let i = 0; i < 32; i++) {
+        stud(0, -w * .47, 5, colors[i % 4]);
+        g.rotate(Math.PI / 16);
+      }
+      stud(0, 0, 14, '#ecac38');
+    } else if (key === 'car_base') {
+      for (let i = -5; i <= 5; i++) {
+        const a = i * .24;
+        stud(w / 2 + 149 * Math.sin(a), 228 + 68 * Math.cos(a), 5, colors[(i + 5) % 4]);
+      }
+    } else if (key === 'coaster') {
+      COASTER_PATH.forEach(([u, v], i) => stud(u * w, v * h + 15, 4, colors[i % 4]));
+    } else if (key === 'pool') {
+      g.strokeStyle = '#e4ffff80'; g.lineWidth = 2;
+      for (let i = 0; i < 32; i++) {
+        const u = 64 + i * 89 % 420, v = 49 + 53 * (i % 4) + 8 * Math.sin(i);
+        g.beginPath(); g.moveTo(u, v); g.quadraticCurveTo(u + 6, v - 4, u + 13, v); g.stroke();
+      }
+    } else {
+      g.translate(w / 2, h * .54);
+      g.scale(1, .68);
+      for (let i = 0; i < 24; i++) {
+        g.fillStyle = i % 2 ? '#fff4ce70' : '#26456166';
+        g.beginPath(); g.arc(0, 0, 87, 0, Math.PI / 12);
+        g.arc(0, 0, 70, Math.PI / 12, 0, true); g.fill();
+        g.rotate(Math.PI / 12);
+      }
+      for (const x of [-46, -12, 22]) {
+        g.beginPath(); g.moveTo(x - 11, -24); g.lineTo(x + 7, -24); g.lineTo(x + 27, 0);
+        g.lineTo(x + 7, 24); g.lineTo(x - 11, 24); g.lineTo(x + 9, 0); g.fill();
+      }
+    }
+    g.restore();
+  }
+  return c;
+}
+function loadRides() { if (ridesAsked) return; ridesAsked = true; fetch('assets/rides.json?v=6').then(r => r.json()).then(j => { const im = new Image(); im.onload = () => { RJ = j; RIMG = parkTrim(im, j); }; im.src = 'assets/rides.webp?v=6'; }).catch(() => { ridesAsked = false; }); }
 const RIDE_IMG = () => { if (!RIMG) loadRides(); return !!RIMG; };
 // draw piece n with its anchor (ax, ay: 0..1 of the piece) at screen x, y, wT tiles wide; part: [y0, y1] slice (0..1) of the piece only
 function rdraw(n, x, y, wT, ax = .5, ay = 1, flip = false, rot = 0, part = null, src = null) {

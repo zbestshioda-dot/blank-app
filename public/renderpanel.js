@@ -72,6 +72,7 @@ function renderPanel(p) {
     case 'estate': return panEstate(p, k, st);
     case 'door': return houseDoor(STN(st), st);
     case 'fishcomp': return fishCompPanel();
+    case 'week': return weekPanel();   // 🎬 weekview.js
     case 'cal': return calHtml(p);
     case 'dg': return dgHtml(st);
     case 'wed': return wedHtml(st, false);
@@ -140,6 +141,7 @@ function renderPanel(p) {
     case 'grev': return grevPanel(p);
     case 'lotto': return lottoPanel();
     case 'invite': return invitePanel();
+    case 'mentor': return mentorPanel(p);   // 🤝 mentorview.js
     case 'friends': return friendsPanel(p);   // 👥 friends.js
     case 'bug': return bugPanel();   // 🐞 setview.js
     case 'god': return godPanel();   // 👑 godview.js

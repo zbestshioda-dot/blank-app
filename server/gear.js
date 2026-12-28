@@ -163,7 +163,29 @@ function fishDrop(a, rnd = Math.random) {
   const fams = Object.keys(TOOLS), f = !a.career || a.career === 'none' ? fams[Math.floor(rnd() * fams.length) % fams.length] : 'fish';
   const k = `pt_${f}_${color(rnd())}`; add(a, k, 1); return k;
 }
+// 🔁 parts of other jobs → parts of your own job, same colour, SWAP_N for one + a fee twice the part's price (dearer than buying from a player on purpose).
+// give = { part id: how many }, 4–40 pieces in fours
+const SWAP_N = 4, SWAP_MAX = 40, SWAP_FEE = { g: 80, y: 300, p: 1000, r: 3000 };
+const swapTo = a => TOOLS[a.career] ? a.career : 'fish';   // no job: reel parts
+function swap(a, give) {
+  const L = give && typeof give === 'object' ? Object.entries(give) : [], t = swapTo(a), no = msg => ({ ok: false, msg });
+  let c = '', sum = 0;
+  for (const [k, n] of L) {
+    const m = /^pt_([a-z]+)_([gypr])$/.exec(k);
+    if (!m || !FAMS.includes(m[1]) || !Number.isInteger(n) || n < 1) return no('เลือกชิ้นส่วนใหม่อีกครั้ง');
+    if (m[1] === t) return no('ชิ้นนี้เป็นของอาชีพคุณอยู่แล้ว');
+    if (c && c !== m[2]) return no('ต้องเป็นชิ้นส่วนสีเดียวกัน');
+    if (inv(a, k) < n) return no('ชิ้นส่วนในกระเป๋าไม่พอ');
+    c = m[2]; sum += n;
+  }
+  if (!sum || sum % SWAP_N || sum > SWAP_MAX) return no(`ใส่ชิ้นส่วนให้ครบทีละ ${SWAP_N} ชิ้น`);
+  const n = sum / SWAP_N, cost = n * SWAP_FEE[c];
+  if ((a.money || 0) < cost) return no(`เงินไม่พอ ค่าแลก ${cost} LC`);
+  a.money -= cost; for (const [k, q] of L) add(a, k, -q);
+  const id = `pt_${t}_${c}`; add(a, id, n);
+  return { ok: true, id, n, cost };
+}
 const view = a => ({ gup: a.gup || [] });
 // 🎁 the starter tool of every career (+1) the player does not have yet; returns how many were given
 function giveAll(a) { let n = 0; for (const [t, T] of Object.entries(TYPES)) if (T.career && !hasTool(a, t)) { add(a, id(t, 1), 1); n++; } return n; }
-module.exports = { extra, speed, level, MAX, TYPES, TOOLS, FAMS, COLORS, ORES, SMELT_N, STAR, star, id, parse, hours, money, mats, bonus, addItems, best, hasTool, giveAll, buy, send, cancel, claim, smelt, workDrop, fishDrop, color, view };
+module.exports = { extra, speed, level, MAX, TYPES, TOOLS, FAMS, COLORS, ORES, SMELT_N, STAR, star, id, parse, hours, money, mats, bonus, addItems, best, hasTool, giveAll, buy, send, cancel, claim, smelt, SWAP_N, SWAP_MAX, SWAP_FEE, swapTo, swap, workDrop, fishDrop, color, view };

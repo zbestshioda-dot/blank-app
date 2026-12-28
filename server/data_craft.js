@@ -45,6 +45,12 @@ const RECIPES = [
   { id: 'homok', catch: 1, in: { featherback: 1, chili: 1, r_egg: 1 }, ops: { featherback: ['chop', 'boil'], chili: ['chop'], r_egg: ['boil'] } },
   { id: 'silverbarb_sweet', catch: 1, in: { rudd: 3, carrot: 1 }, ops: { rudd: ['boil'], carrot: ['chop'] } },
   { id: 'herring_grill', catch: 1, in: { herring: 3 }, ops: { herring: ['grill'] } },
+  // 🐟 any common fish will do (server/anyfish.js): `any_…` = a group of ANY below; pictures tools/cut_anyfish.py
+  { id: 'fish_congee', catch: 1, in: { any_fish: 1, rice: 2 }, ops: { any_fish: ['chop', 'boil'], rice: ['boil'] } },
+  { id: 'fish_garlic', catch: 1, in: { any_fish: 2, rice: 1 }, ops: { any_fish: ['chop', 'fry'], rice: ['boil'] } },
+  { id: 'fish_ball', catch: 1, in: { any_fish: 3, r_egg: 1 }, ops: { any_fish: ['chop', 'fry'], r_egg: ['fry'] } },
+  { id: 'fish_yum', catch: 1, in: { any_fish: 2, r_egg: 1, tomato: 1, chili: 1 }, ops: { any_fish: ['fry'], r_egg: ['fry'], tomato: ['chop'], chili: ['chop'] } },
+  { id: 'sea_grill', catch: 1, in: { any_sea: 3, chili: 1 }, ops: { any_sea: ['chop', 'grill'], chili: ['chop'] } },
   { id: 'moo_ping', in: { r_pork: 1, rice: 2 }, ops: { r_pork: ['chop', 'grill'], rice: ['boil'] } },
   { id: 'pork_garlic', in: { r_pork: 1, rice: 1, carrot: 1 }, ops: { r_pork: ['chop', 'fry'], rice: ['boil'], carrot: ['chop'] } },
   { id: 'tomjued', in: { r_pork: 1, carrot: 3 }, ops: { r_pork: ['chop', 'boil'], carrot: ['chop', 'boil'] } },
@@ -94,5 +100,10 @@ const DUNGEON = { ticket: 300, perDay: 4, prize: [30, 20, 10],
           potion: { name: 'ยาติดตัว', icon: '🧪', coin: 2, desc: 'รอบหน้าเริ่มด้วยยาเพิ่ม 1 ขวด (สะสมได้ 3)' },
           charm: { name: 'เครื่องรางนักสำรวจ', icon: '🧿', coin: 5, desc: 'รอบหน้าเริ่มพร้อมของวิเศษ 1 ชิ้น' } } };
 
-return { CRAFTS, DUNGEON, MAT_DROPS, RECIPES, SHARD_GEMS };
+// 🐟 what counts as "any fish" / "any seafood": common ones people eat (never aquarium, temple, toxic, season or record fish); base = the one price the kitchen counts
+const ANY = {
+  any_fish: { name: 'ปลาอะไรก็ได้', icon: '🐟', base: 40, ids: 'anchovy sfish dace sardine goby roach herring bluegill rudd shad morkor mudskipper carp bream mullet slid catfish mackerel perch chub whiting pomfret n_dusk_goby needlefish n_pearl_barb tilapia n_night_catfish sunfish whitefish threadfin snakehead saithe tench haddock n_indigo_perch seabass pangasius hake seabream eel barbel flounder spinyeel n_moon_snakehead grayling gourami trout sole tunny flyfish yisok n_silver_feather btrout cod pike featherback n_crimson_snapper snapper bonito'.split(' ') },
+  any_sea: { name: 'ของทะเลอะไรก็ได้', icon: '🦐', base: 60, ids: 'ricecrab seacuke bluecrab shrimp urchin fiddler crab squid redurchin redcrab cuttlefish mantis prawn'.split(' ') },
+};
+return { ANY, CRAFTS, DUNGEON, MAT_DROPS, RECIPES, SHARD_GEMS };
 };

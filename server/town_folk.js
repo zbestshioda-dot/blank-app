@@ -43,12 +43,12 @@ function folkNear(a, def, npcId) {
 function folkTalkDesk(a, m) {
   const def = town.FOLK_DEF[String(m.fid || '')]; if (!def || !def.desk && !(FAM.married(a) && a.fam.id === def.id) || !folkNear(a, def)) return;
   nbEv(a, 'chat'); tgRun(a, 'folktalk'); nxEv(a, 'folktalk'); tourHint(a, 'folktalk');   // A validated greeting counts even after today's friendship bonus.
-  const f = folkOf(a, def.id), d = dayKey(); if (f.talk === d) return; f.talk = d; folkAdd(a, def, 1, `คุยกับ${def.name}`); quest(a, 'folk');
+  town.wkEv(a, 'ask', def.id); const f = folkOf(a, def.id), d = dayKey(); if (f.talk === d) return; f.talk = d; folkAdd(a, def, 1, `คุยกับ${def.name}`); quest(a, 'folk');
 }
 function folkTalk(a, n) {
   const def = town.FOLK_DEF[n.fid]; if (!def || S3.gone(a, def.id) || areaId(a) !== n.area || dist(a, n) > 3.5) return;
   nbEv(a, 'chat'); tgRun(a, 'folktalk'); nxEv(a, 'folktalk'); tourHint(a, 'folktalk');   // A validated greeting counts even after today's friendship bonus.
-  const f = folkOf(a, def.id), d = dayKey();
+  town.wkEv(a, 'ask', def.id); const f = folkOf(a, def.id), d = dayKey();
   if (f.talk === d) return; f.talk = d; folkAdd(a, def, 1, `คุยกับ${def.name}`); quest(a, 'folk');
 }
 // 💘 dating a townsperson: at "เหมือนครอบครัว" (lv 4+) you may confess; one partner at a time, not while married to a player;
@@ -139,7 +139,7 @@ function folkGift(a, m) {
   if (!(a.inv[id] > 0) || !D.ITEMS[id]) return toast(a, 'ไม่มีของชิ้นนี้ในกระเป๋า', '🎁', false);
   if (D.ITEMS[id].kind === 'gear') return toast(a, 'อุปกรณ์ให้เป็นของขวัญไม่ได้', '🎁', false);   // 🛠️ tools/rods stay yours (user ask 18 Dec)
   const f = folkOf(a, def.id), d = dayKey(); if (f.gift === d) return toast(a, `วันนี้ให้ของ${def.name}ไปแล้ว พรุ่งนี้ค่อยมาใหม่นะ`, '🎁', false);
-  addItem(a, id, -1); f.gift = d; f.mg = [id, now()];   // 💭 the townsperson remembers your last gift
+  addItem(a, id, -1); f.gift = d; town.wkEv(a, 'gift', id); f.mg = [id, now()];   // 💭 the townsperson remembers your last gift
   const bd = folkBday(def), { love, like, pts } = BEF.gift(def, id, bd), it = D.ITEMS[id];
   if (love || like) f.known = [...new Set([...(f.known || []), id])];
   const say = love ? `ว้าว! ${it.name} ของโปรดเลย ขอบคุณมากๆ` : like ? `${it.name}! ชอบมากเลย ขอบคุณนะ` : `ขอบคุณนะ (${it.name})`;

@@ -4,18 +4,19 @@
    hhHold = which hand holds what · umbUnder (behind the body: inside of the canopy + shaft) · umbTop (over the head)
    (part of game.js: the server puts this file back at its `//#part handheld.js` line) */
 const UMB_COL = [['#e8505b', '#ffd2d5', '#9c2f3b'], ['#3d7be0', '#cfe0ff', '#234f99'], ['#f2b705', '#fff1b8', '#a67a00'], ['#2fb36a', '#c9f5da', '#1b7543'], ['#8a5cf0', '#e3d6ff', '#5636a3'], ['#ff8a3d', '#ffe0c7', '#b05519']];
-function hhHold(p, umb, bl, view, left, sit, t) {
+function hhHold(p, umb, bl, view, left, sit, t, lean = false) {   // lean = both hands are busy with a garden tool: the umbrella stands on the shoulder by itself (28 Dec: it used to fold away)
   const S = p._hs || (p._hs = { x: p.rx, y: p.ry, t, l: 0, v: 0 }), dt = Math.min(.05, (t - S.t) / 1000);
   if (dt > .004) {   // a soft spring: the string lags behind the hand
     const vx = Math.max(-9, Math.min(9, (p.rx - S.x) / ((t - S.t) / 1000))); S.x = p.rx; S.y = p.ry; S.t = t;
     S.v += ((-vx * .1 - S.l) * 46 - S.v * 5) * dt; S.l = Math.max(-1, Math.min(1, S.l + S.v * dt));
   }
   const side = view === 'side', f = left ? -1 : 1;   // the hand, in body heights from the middle and from the feet up
+  if (lean) return { umb, bl, lean, sit, l: S.l, ux: side ? f * -.14 : view === 'back' ? -.12 : .12, bx: 0, y: .34 };
   return { umb, bl, sit, l: S.l, ux: sit ? .16 : side ? f * -.1 : .35, bx: sit ? (umb ? -.16 : .16) : side ? f * -.1 : umb ? -.35 : .35, y: sit ? .3 : .5 };
 }
 // the body with one arm up (both when each hand holds something): the two halves come from two frames that differ only in the arms
 function hhChar(p, o, px, py, k, view, frame, left) {
-  if (!o || o.sit || p.armsUp || p.hh && p.hd) return drawCharTo(ctx, p, px, py, k, view, frame, left);
+  if (!o || o.sit || o.lean || p.armsUp || p.hh && p.hd) return drawCharTo(ctx, p, px, py, k, view, frame, left);
   const up = v => { const was = p.armsUp; p.armsUp = v; const r = drawCharTo(ctx, p, px, py, k, view, frame, left); p.armsUp = was; return r; };
   if (view === 'side' || o.umb && o.bl) return up(true);
   const R = TS * 2; let r;

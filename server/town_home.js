@@ -2,6 +2,7 @@
 // 🏠 beds, comfort, aquarium, the village homes, condo, upgrades, bills: what runs in town. Rules = the files required here. Moved out of index.js (how it is joined: server/cmd.js `join`);
 // a value index.js replaces is read and written as `town.name`, so is what a part further down the list in index.js gives.
 const CTC = require('./contacts'), D = require('./data'), EER = require('./eerie'), HU = require('./homeup');
+const PLUSH = require('./plush');
 module.exports = town => {
 const {
   ST, areaId, blocks, byPhone, eCap, feed, friendAct, furnOf, hCap, hidden, hourNow, inJail, inOwnHome, isAdmin, ledSweep, lk, markMe, money, now, online, paperAdd,
@@ -39,7 +40,7 @@ const AQ = { slots: { aqua: 4, xaquarium: 6 }, max: 10, comfort: [0, 0, 1, 2, 3,
 const aqSlots = a => a.hown ? Math.min(AQ.max, furnOf(a).reduce((t, k) => t + (AQ.slots[fbase(k)] || 0), 0)) : 0;
 const aqShown = a => (a.aq || []).slice(0, aqSlots(a));
 const aqComfort = a => Math.min(AQ.cmax, aqShown(a).reduce((t, id) => t + (AQ.comfort[D.ITEMS[id]?.rar || 1] || 0), 0));
-const comfort = a => a.hown ? Math.min(COMFORT_MAX, furnOf(a).reduce((s, k) => s + (D.FURNITURE[fbase(k)]?.comfort || 0), 0)) + aqComfort(a) : 0;
+const comfort = a => a.hown ? Math.min(COMFORT_MAX, PLUSH.nice(furnOf(a), D).reduce((s, k) => s + (D.FURNITURE[fbase(k)]?.comfort || 0), 0)) + aqComfort(a) : 0;
 function aqAct(a, m) {
   if (!town.cd(a, 'aq', 400, true)) return;
   a.aq = a.aq || [];
@@ -159,11 +160,12 @@ function homeUp(a, op, z, here = false) {
   const q = HU.quote(a, op, z, D); if (q.no) return toast(a, q.no, '🏡', false);
   if (!town.pay(a, q.price)) return;
   const g = HU.grow(a, op, z, D); markMe(a); town.wdAt = 0; town.joy(a, 15);
-  feed(op === 'lv' ? `🏡 ${a.name} อัปเกรดบ้านเป็น "${g.name}" (ขั้น ${g.to}/${D.HOME_LV.length})` : op === 'floor' ? `🏗️ ${a.name} ต่อเติมบ้านเป็น ${g.to} ชั้นแล้ว!` : `🌳 ${a.name} ขยายสวนรอบบ้านเป็น ${g.to}/9 ส่วน`);
+  feed(op === 'lv' ? `🏡 ${a.name} อัปเกรดบ้านเป็น "${g.name}" (ขั้น ${g.to}/${D.HOME_LV.length})` : op === 'floor' ? `🏗️ ${a.name} ต่อเติมบ้านเป็น ${g.to} ชั้นแล้ว!` : `🌳 ${a.name} ขยายสวนรอบบ้านเป็น ${g.to}/${D.YARD.n} ส่วน`);
   return send(a, { t: 'homeup', ...g });   // the "your home grew" card with before / after
 }
 function goHome(a, o = a) {
   if (a.down || inJail(a) || a.hgI != null || wwIn(a) || znIn(a)) return toast(a, wwIn(a) || znIn(a) ? 'คุณเข้าร่วมกิจกรรมอยู่ วาร์ปกลับบ้านไม่ได้จนกว่าจะจบ!' : 'ตอนนี้วาร์ปไปบ้านไม่ได้', '🔒', false);
+  if (o !== a && o.ws && o.house < 0 && !blocks(o, a)) plotGive(o, true);   // 🏡 a friend at the door: the home gets its plot now
   if (o !== a && (blocks(o, a) || !canVisit(a, o.house))) return toast(a, `${o.name} ยังไม่ได้บันทึกเบอร์คุณเป็นเพื่อน เข้าบ้านไม่ได้`, '🔒', false);
   const i = o === a ? plotGive(a, true) : o.house;
   if (i < 0) return toast(a, o === a ? 'หมู่บ้านเต็มชั่วคราว รอสักครู่จะมีที่ว่าง' : `${o.name} ยังไม่มีบ้านตั้งในหมู่บ้านตอนนี้`, '🏘️', false);

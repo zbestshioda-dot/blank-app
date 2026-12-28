@@ -3,7 +3,7 @@
 const assert = require('assert'), fs = require('fs'), path = require('path'), vm = require('vm');
 const src = f => fs.readFileSync(path.join(__dirname, '../public', f), 'utf8'), g = src('garden.js'), cut = (s, a, b) => s.slice(s.indexOf(a), s.indexOf(b, s.indexOf(a)));
 let T = 5000; const me = { x: 104.5, y: 56.6, view: 'left' };
-const c = vm.createContext({ performance: { now: () => T }, Date: { now: () => 1e6 }, clockOff: 0, myId: 1, me: { house: 3 }, P: new Map([[1, me]]), FTOOL: new Map(), drawArea: { yard: 1, house: 3, x: 100, y: 50 }, panel: null, placing: null, picking: null, Image: function () { }, FX: {}, navigator: {},
+const c = vm.createContext({ yX: A => A.x, yY: A => A.y, performance: { now: () => T }, Date: { now: () => 1e6 }, clockOff: 0, myId: 1, me: { house: 3 }, P: new Map([[1, me]]), FTOOL: new Map(), drawArea: { yard: 1, house: 3, x: 100, y: 50 }, panel: null, placing: null, picking: null, Image: function () { }, FX: {}, navigator: {},
   fbase: k => k.split('#')[0], G: { shop: { furniture: { gsoil: { tile: 1 }, gfield: {} } } }, furnPos: (h, k) => h.pos[k], wd: { houses: [] } });
 c.wd.houses[3] = { 10: { 'gsoil#1': ['carrot', 2e6, 0], 'gsoil#2': ['carrot', 2e6, 0], 'gsoil#3': ['carrot', 2e6, 1], 'gsoil#4': ['carrot', 5e5, 0], 'gfield#1': ['carrot', 2e6, 0] }, pos: { 'gsoil#1': [9, 3.5, 7], 'gsoil#2': [9, 4.5, 7], 'gsoil#3': [9, 5.5, 7], 'gsoil#4': [9, 4.5, 8], 'gfield#1': [9, 4.5, 6] } };
 vm.runInContext(src('digfx.js') + cut(g, 'function waterCell()', 'function heldAct()') + ';this.X = { waterCell, toolGo, toolEcho, digBusy, digPhase, digSoon, DIG_CFG, DIG_MS };', c);

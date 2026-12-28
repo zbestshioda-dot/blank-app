@@ -190,7 +190,7 @@ function phDay() {
     : ach ? ['รางวัล', `รางวัลรอรับ ${ach}`, { fn: 'open', kind: 'achv' }]
     : chatNew() ? ['แชท', 'ข้อความใหม่', { fn: 'qtab', set: { tab: 'chat' } }]
     : (me.bills || []).length ? ['การเงิน', 'บิลค้างจ่าย', { fn: 'qtab', set: { tab: 'bills' } }]
-    : q ? ['เควสต์', `เควสต์เหลือ ${q}`, { fn: 'open', kind: 'quests' }]
+    : q ? ['เควสต์', `เควสต์เหลือ ${q}`, { fn: 'open', kind: 'quests', set: { tab: 'day' } }]
     : ['กิจกรรม', 'แข่งตกปลา 20:00', { fn: 'openCal' }];
   return `<div class="phDay"><button class="phWxB" data-m='{"fn":"qtab","set":{"tab":"wx"}}' aria-label="อากาศ">${sky[0]}</button><button class="phDn" data-m='${JSON.stringify(m)}'><small>${me.date ? `<span>${dtTxt(me.date)}</span> · ` : ''}<span>${sky[1]}</span></small><b>${phIco(app)}<span>${text}</span></b></button></div>`;
 }

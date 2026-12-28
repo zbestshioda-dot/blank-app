@@ -64,6 +64,11 @@ const ACHIEVEMENTS = [
   { id: 'gen10', r: 2, c: null, stat: 'calls', n: 50, title: 'คนช่างคุย', desc: 'โทรคุยกับเพื่อน 50 ครั้ง' },
   { id: 'gen11', r: 3, c: null, stat: 'cravings', n: 50, title: 'นักชิมระดับมิชลิน', desc: 'กินของที่อยากกินได้ทันเวลา 50 ครั้ง' },
   { id: 'gen12', r: 2, c: null, stat: 'mails', n: 10, title: 'นักเขียนจดหมาย', desc: 'ส่งจดหมายถึงผู้เล่นอื่น 10 ฉบับ' },
+  // 🤝 the pair book (server/mentor.js): can't be bought
+  { id: 'mtee1', r: 2, stat: 'mentee', n: 1, title: 'น้องใหม่ใจกล้า', desc: 'ทำสมุดคู่กับพี่เลี้ยงสำเร็จ' },
+  { id: 'mtor1', r: 3, stat: 'mentored', n: 1, title: 'พี่ใจดี', desc: 'ดูแลน้องใหม่จนสมุดคู่สำเร็จ 1 คน' },
+  { id: 'mtor3', r: 4, stat: 'mentored', n: 3, title: 'พี่เลี้ยงประจำเมือง', desc: 'ดูแลน้องใหม่จนสมุดคู่สำเร็จ 3 คน' },
+  { id: 'mtor10', r: 5, stat: 'mentored', n: 10, title: 'ครูของเมือง', desc: 'ดูแลน้องใหม่จนสมุดคู่สำเร็จ 10 คน' },
   // loyalty and long-term goals
   { id: 'log7', r: 1, stat: 'loginDays', n: 7, title: 'ขาประจำ', desc: 'เข้าเกมรวม 7 วัน' },
   { id: 'log30', r: 3, stat: 'loginDays', n: 30, title: 'ชาวเมืองตัวจริง', desc: 'เข้าเกมรวม 30 วัน' },

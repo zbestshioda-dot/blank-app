@@ -28,7 +28,7 @@ function pickHit(wx, wy) {
   const fl = r.yard || r.gyard ? 9 : r.floor || 1;
   // garden plots count their crop too (it grows above the soil: tapping the plant used to miss a 1-tile soil cell), and a near miss on a phone picks the closest piece
   const tall = o => G.shop.furniture[fbase(o.k)]?.field ? o.h + 1.2 : o.h;
-  return myFurnHit.filter(o => o.fl === fl && wx >= o.x - o.w / 2 - .1 && wx <= o.x + o.w / 2 + .1 && wy <= o.y + .25 && wy >= o.y - tall(o)).sort((a, b) => b.y - a.y)[0]
+  return myFurnHit.filter(o => o.fl === fl && wx >= o.x - o.w / 2 - .1 && wx <= o.x + o.w / 2 + .1 && wy <= o.y + .25 && wy >= o.y - tall(o)).sort((a, b) => (b.s || b.y) - (a.s || a.y))[0]
     || myFurnHit.filter(o => o.fl === fl).map(o => [o, Math.hypot(o.x - wx, o.y - o.h / 2 - wy)]).filter(([, d]) => d < .7).sort((a, b) => a[1] - b[1])[0]?.[0];
 }
 // where a piece from storage first shows: one step in front of you, or behind you when a wall is there (it used to sit faint behind your own back)
@@ -45,20 +45,20 @@ function startPlace(k) {
   closePanel(); picking = false; decoBack = true;
   if (r.yard && G.shop.furniture[fbase(k)]?.tile && furnPos(wd.houses[r.house], k)) {   // a soil tile already in the yard: pick it up and move it to another cell (or 📦 put it away)
     const p0 = furnPos(wd.houses[r.house], k);
-    placing = { k, house: r.house, fl: 9, cell: true, bx: [.5, r.w - .5, 1, r.h - .5], x: Math.floor(p0[1]) + .5, y: Math.round(p0[2]) };
+    placing = { k, house: r.house, fl: 9, cell: true, bx: [.5 - r.fx, r.w - r.fx - .5, 1 - r.fy, r.h - r.fy - .5], x: Math.floor(p0[1]) + .5, y: Math.round(p0[2]) };
     return placeBar(k);
   }
   if (r.yard && G.shop.furniture[fbase(k)]?.tile) {   // soil from storage: a brush - every tap lays the next tile from storage on that cell
-    placing = { k, house: r.house, fl: 9, brush: true, bx: [.5, r.w - .5, 1, r.h - .5], x: Math.floor(m.x - r.x) + .5, y: Math.floor(m.y - r.y) + 1 };
+    placing = { k, house: r.house, fl: 9, brush: true, bx: [.5 - r.fx, r.w - r.fx - .5, 1 - r.fy, r.h - r.fy - .5], x: Math.floor(m.x - yX(r)) + .5, y: Math.floor(m.y - yY(r)) + 1 };
     return placeBar(k);
   }
   if (r.yard && G.shop.furniture[fbase(k)]?.sprk) {   // sprinklers sit on a grid cell
-    placing = { k, house: r.house, fl: 9, cell: true, bx: [.5, r.w - .5, 1, r.h - .5], x: Math.floor(m.x - r.x) + .5, y: Math.floor(m.y - r.y) + 1 };
+    placing = { k, house: r.house, fl: 9, cell: true, bx: [.5 - r.fx, r.w - r.fx - .5, 1 - r.fy, r.h - r.fy - .5], x: Math.floor(m.x - yX(r)) + .5, y: Math.floor(m.y - yY(r)) + 1 };
     return placeBar(k);
   }
   if (r.yard) {                                  // out in the yard
     const p0 = furnPos(wd.houses[r.house], k), here = p0 && p0[0] === 9;
-    placing = { flip: +p0?.[3] || 0, k, house: r.house, fl: 9, bx: [.7, r.w - .7, 1.5, r.h - .8], x: here ? p0[1] : clamp(Math.round((m.x - r.x) * 2) / 2, .7, r.w - .7), y: here ? p0[2] : inFront(m.y - r.y, 1.5, r.h - .8) };
+    placing = { flip: +p0?.[3] || 0, k, house: r.house, fl: 9, bx: [.7 - r.fx, r.w - r.fx - .7, 1.5 - r.fy, r.h - r.fy - .8], x: here ? p0[1] : clamp(Math.round((m.x - yX(r)) * 2) / 2, .7 - r.fx, r.w - r.fx - .7), y: here ? p0[2] : inFront(m.y - yY(r), 1.5 - r.fy, r.h - r.fy - .8) };
     return placeBar(k);
   }
   const vw = G.shop.furniture[fbase(k)]?.vwall || 0, y0 = vw ? vw + 1 : 1.2;   /* counted from the room's back wall */   // a vertical wall's top must stay inside the room
@@ -111,17 +111,17 @@ function nextSoil(skip) {                       // the next soil tile still in s
 }
 const holdArea = () => placing.g ? ghqHere() : AREA[placing.fl === 9 ? `yard${placing.house}` : `r_house${placing.house}` + (placing.fl > 1 ? `_f${placing.fl}` : '')];
 const holdSpot = () => { const r = placing && holdArea(); return r ? { x: r.x + (r.fx || 0) + placing.x, y: r.y + (r.fy || 0) + placing.y } : null; };   // where the piece in hand stands on the map
-const onHeld = (wx, wy) => { const c = holdSpot(), a = c && atlas?.sprites?.[placing.g ? gdSpr(placing.k) : furnView(placing.k, placing.flip)[0]], T = atlas?.tile; return !!a && Math.abs(wx - c.x) < Math.max(.7, a[2] / T / 2 + .25) && wy < c.y + .5 && wy > c.y - Math.max(1.2, a[3] / T + .3); };
+const onHeld = (wx, wy) => { const c = holdSpot(), a = c && atlas?.sprites?.[placing.g ? gdSpr(placing.k) : furnView(placing.k, placing.flip)[0]], T = atlas?.tile / (placing.g ? 1 : plSc(placing.k)); return !!a && Math.abs(wx - c.x) < Math.max(.7, a[2] / T / 2 + .25) && wy < c.y + .5 && wy > c.y - Math.max(1.2, a[3] / T + .3); };
 function placeTap(wx, wy) {
   const r = holdArea(); if (!r) return;
   if (placing.brush) {
-    const cx = Math.floor(wx - r.x), cy = Math.floor(wy - r.y);
+    const cx = Math.floor(wx - yX(r)), cy = Math.floor(wy - yY(r));
     hdPut(placing.k, [9, cx + .5, cy + 1, 0]); FX.play('click'); layoutFurniture();
     const nk = nextSoil(placing.k); if (!nk) { toast('วางแปลงดินครบแล้ว อยากได้เพิ่มใช้จอบขุดหญ้าได้เลย', '🟫'); return endPlace(); }
     placing.k = nk; placing.x = cx + 1.5; placing.y = cy + 1; placeBar(nk); return;
   }
   placing.set = true; decoBtns();
-  if (placing.cell) { placing.x = clamp(Math.floor(wx - r.x) + .5, placing.bx[0], placing.bx[1]); placing.y = clamp(Math.floor(wy - r.y) + 1, placing.bx[2], placing.bx[3]); return layoutFurniture(); }
+  if (placing.cell) { placing.x = clamp(Math.floor(wx - yX(r)) + .5, placing.bx[0], placing.bx[1]); placing.y = clamp(Math.floor(wy - yY(r)) + 1, placing.bx[2], placing.bx[3]); return layoutFurniture(); }
   const fx = r.x + (r.fx || 0), fy = r.y + (r.fy || 0);
   placing.x = clamp(Math.round((wx - fx) * 4) / 4, placing.bx[0], placing.bx[1]); placing.y = clamp(Math.round((wy - fy + .3) * 4) / 4, placing.bx[2], placing.bx[3]); layoutFurniture();
 }
@@ -130,9 +130,9 @@ const FLATF = sp => /rug|mat|carpet/.test(sp || '');
 function placeBad() {
   if (!placing || placing.brush) return '';
   const f = G.shop.furniture[fbase(placing.k)], sp = furnView(placing.k, placing.flip)[0], a = atlas?.sprites?.[sp]; if (!f || !a) return '';
-  const hw = a[2] / atlas.tile / 2 - .12, isWall = f.cat === 'wall', h = wd?.houses?.[placing.house]; if (!h) return '';
+  const hw = a[2] * plSc(placing.k) / atlas.tile / 2 - .12, isWall = f.cat === 'wall', h = wd?.houses?.[placing.house]; if (!h) return '';
   const depth = dividerDepth(f, sp);
-  if (placing.fl === 9) { const z = v => clamp(Math.floor(v), 0, 2), id = z((placing.x - 1) / G.yard.zw) + 3 * z((placing.y - 1) / G.yard.zh); if (![...G.yard.start, ...(me.yz || [])].includes(id)) return 'พื้นที่นี้ยังไม่ได้ปลดล็อก'; }   // (the server says the same)
+  if (placing.fl === 9) { const id = yZone(placing.x, placing.y); if (![...G.yard.start, ...(me.yz || [])].includes(id)) return 'พื้นที่นี้ยังไม่ได้ปลดล็อก'; }   // (the server says the same)
   if (placing.fl !== 9) { const r = AREA[`r_house${placing.house}` + (placing.fl > 1 ? `_f${placing.fl}` : '')], E = r?.fx ? hRect(hLv(placing.house)) : null;   // big rooms: x counts from the open floor (r.fx), its walls are the floor's edges (was 1 / r.w-1 from the room: a strip by the left wall was refused)
     if (depth && placing.y < (E?.y0 || 0) + depth + 1) return "ขยับฉากกั้นออกจากผนังด้านหลังอีกนิด";
     if (r && (E ? placing.x - hw < E.x0 - .05 || placing.x + hw > E.x1 + .05 : placing.x - hw < 1 - .05 || placing.x + hw > r.w - 1 + .05)) return 'วางทะลุกำแพงไม่ได้ ขยับเข้ามาในห้องอีกนิด'; }

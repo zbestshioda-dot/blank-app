@@ -2,14 +2,16 @@
 // 🎨 drawing the world (part of game.js, split out 12 Dec: the server puts it back in place, see server/static.js)
 // ------------------------------------------------------------------ drawing
 // Scenery only. Coordinates are ground anchors and never enter the collision grid.
-const outdoorBoatScale = 2.45;
+const outdoorBoatScale = 3.7;   // the trawler on the beach
+// 📏 furniture of the shops sized to people (server/data_sizes.js); a home's own things keep their size
+const roomSz = (f, r) => r && !/^(house|condounit|ghq)$/.test(r.rk) && G.roomSize?.[f[0]] || 1;
 const outdoorArt = Object.assign(new Image(), { src: 'assets/props/outdoor.webp?v=1' });
 const outdoorGroups = {
   town: [
     ['sacks',70.6,64.6,1.45], ['hay',71.6,64.7,1.2], ['grass',68.95,68,.75], ['grass',73.2,71.55,.72],
     ['grass',82.6,71.5,.9], ['hay',84,64,1.1], ['grass',90.8,70.6,1],
-    ['net',98.65,90.85,1.45], ['ring',101.2,90.5,1.1], ['shells',101,92,.65],
-    ['chair',98.85,52.1,1.65], ['shells',100,53,.7], ['ring',101.45,48.4,1.1],
+    ['net',98.65,90.85,1.45], ['ring',101.2,90.5,.8], ['shells',101,92,.65],
+    ['chair',98.85,52.1,1.65], ['shells',100,53,.7], ['ring',101.45,48.4,.8],
     ['bench',64.65,118.65,2.15], ['bucket',68.7,120,.85], ['bucket',60,119,.7],
     ['pot',54,48.7,.94], ['arrow',46,44.9,1.3], ['pot',56.5,48.7,.94]
   ],
@@ -165,22 +167,23 @@ function draw(t) {
     if (vis(x,y,4) && !hqHides(x,y)) ents.push([y, "outdoor", piece]);
   }
   for (const b of G.map.buildings) if (vis(b.x + b.w / 2, b.y + b.h)) ents.push([b.y + b.h, 0, b]);
+  if (A?.id === "town") townDetails(ents, vis);
   for (const p of G.props) if (vis(p.x, p.y, tallOf(p.s)) && !(p.until && Date.now() + clockOff >= p.until) && !projHides(p) && !(p.s === 'l_petals' && SEA.k !== 'h' && SEA.k !== 'r')) !hqHides(p.x, p.y - .3) && ents.push([GROUND_PROP.test(p.s) ? -1e9 : p.sy ?? p.y, 1, p]);
   if (PROJ?.done?.length && PART.m && (A?.id === 'town')) for (const d of PROJ.done) { const L = G.projPlace?.[d.id]; if (!L || !vis(L.cx, L.by - 3, 10) || !projArt(d.id)) continue;   // 🏗️ what the town built
     if (d.id === 'bridge13') { ents.push([L.by - 3.2, 31, { id: d.id, part: 'deck', L }]); ents.push([L.by - .7, 31, { id: d.id, part: 'rail', L }]); }
     else ents.push([L.by, 31, { id: d.id, L }]); }
   if (A?.id === 'town' || A?.id === 'housing') {
-    window._trImg ||= { win: Object.assign(new Image(), { src: 'assets/props/win_moto.webp?v=4' }), bus: Object.assign(new Image(), { src: 'assets/props/bus_stop.webp?v=4' }) };
+    window._trImg ||= { win: Object.assign(new Image(), { src: seaFile('win_moto') }), bus: Object.assign(new Image(), { src: seaFile('bus_stop') }) };
     eerBus(ents, vis);   // 🌙 eerie.js: Friday the 13th, 03:17
     for (const s of G.stations) if (s.type === 'transit' && vis(s.x, s.y, 6)) ents.push([s.y - .1, 41, { draw(X, Y) {
       const im = window._trImg[s.kind === 'win' ? 'win' : 'bus'];
-      if (im && im.complete && im.naturalWidth) { const w = TS * (s.kind === 'win' ? 4.2 : 3.8), h = w * im.naturalHeight / im.naturalWidth; const x = s.x * TS + X - w / 2, y = s.y * TS + Y - h + TS * .22, [t, a, b, f] = s.kind === 'win' ? ['วินมอไซค์', .41, .258, .27] : ['ป้ายรถเมล์', .443, .115, .27];
+      if (im && im.complete && im.naturalWidth) { const w = TS * (s.kind === 'win' ? 4.2 : 3.8), h = w * im.naturalHeight / im.naturalWidth; const x = s.x * TS + X - w / 2, y = s.y * TS + Y - h + TS * .22, [t, a, b, f] = s.kind === 'win' ? ['วินมอไซค์', .44, SEA.k === 'w' ? .445 : .423, .19] : ['ป้ายรถเมล์', .44, SEA.k === 'w' ? .428 : .389, .21];
         ctx.drawImage(im, x, y, w, h); const ft = k => ctx.font = `700 ${(TS * f * k).toFixed(1)}px 'Kodchasan','Noto Sans Thai',sans-serif`; ft(1); ft(Math.min(1, w * (s.kind === 'win' ? .25 : .3) / ctx.measureText(t).width));   // (shrunk to fit its board)
          ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#7a2f22'; ctx.fillText(t, x + w * a, y + h * b); }
     } }]);
     for (const st of wd?.stalls || []) if (vis(st.x, st.y, 4)) ents.push([st.y + .3, 41, { draw(X, Y) { drawStall(st, X, Y); } }]);
   }
-  if (A?.id === 'town') { xtraEnts(ents, vis); cuEnts(ents, vis); nyEnts(ents, vis); }
+  if (A?.id === 'town') { xtraEnts(ents, vis); wkEnts(ents, vis); cuEnts(ents, vis); nyEnts(ents, vis); }
   if (TOX && A?.id === 'toxic') for (const n of TOX) if ((n.hp > 0 || n.k === 'tree') && vis(n.x, n.y, 3)) ents.push([n.y + .3, 77, n]);
   if (Date.now() + clockOff < (G.xmasEnd || 0) && vis(XMAS_DEER.x, XMAS_DEER.y, 3)) ents.push([XMAS_DEER.y + .3, 6, XMAS_DEER]);   // 🎄 the showcase reindeer pulling the sleigh   // manholes, puddles, grass tufts lie flat
   if (myRoom?.rk === 'house') fmEnts(ents, vis); else FM.act = [];   // 💍 family.js
@@ -188,7 +191,7 @@ function draw(t) {
   for (const tr of G.trees) if (vis(tr[0] + .5, tr[1] + 1, 4) && !hqHides(tr[0] + .5, tr[1] + .5)) ents.push([tr[1] + .95, 2, tr]);
   for (const h of HQS) if (h.area === A?.id && vis(h.tx + 3, h.ty + 3, 8)) ents.push([h.ty + 3, 14, { fx: 'ghq', h }]);
   if (HQP && A?.id) ents.push([-1e9 + 1, 14, { fx: 'hqzone' }]);
-  for (const f of roomFurniture) if (vis(f[1], f[2], 4) && !(indoorProps.has(f) && (f[3] === 'wall' || floorTextiles.test(f[0])))) ents.push([/rug|carpet|welcome|f_mat|k_mat|ad_mat|ad_neon|br_stage|^~|^y_soil/.test(f[0]) ? -1e9 : f[2] + (indoorProps.has(f) && /^(br_tap|x_bell|x_pos|x_dishrack|x_souppot)$/.test(f[0]) ? 1.2 : 0), 3, f]);   // rugs and mats lie on the floor: always under people
+  for (const f of roomFurniture) if (vis(f[1], f[2], 4) && !(indoorProps.has(f) && (f[3] === 'wall' || floorTextiles.test(f[0])))) ents.push([/rug|carpet|welcome|f_mat|k_mat|ad_mat|ad_neon|br_stage|^~|^y_soil/.test(f[0]) ? -1e9 : (f[6]?.s || f[2]) + (indoorProps.has(f) && /^(br_tap|x_bell|x_pos|x_dishrack|x_souppot)$/.test(f[0]) ? 1.2 : 0), 3, f]);   // rugs and mats lie on the floor: always under people
   if (A?.id === 'town') for (const s of G.stations) if (s.type === 'ride' && vis(s.cx, rideBottom(s), 10)) ents.push([s.k === 'pool' || s.k === 'bumper' ? -1e8 : rideBottom(s), 8, s]);
   { const c = A?.id === 'town' && STN('ride_bumper'); if (c && vis(c.cx, rideBottom(c), 10)) ents.push([rideBottom(c), 41, { draw(X, Y) { arenaFront(c, X, Y); } }]); }   // the arena's near wall, before the cars
   if (A?.id === 'temple' || A?.id === 'town') { crowdEnts(A, ents, vis); wlEnts(A, ents, vis); }
@@ -274,9 +277,9 @@ function draw(t) {
     else if (k === 2) { const tr = e, gu = wind, sw = (Math.sin(t / 1300 + tr[0] * .7 + tr[1] * .4) * .022 + Math.sin(t / 470 + tr[0]) * .006) * (1 + gu * 2.2) - gu * .05 * (1 + .3 * Math.sin(t / 260 + tr[0])), bx = (tr[0] + .5) * TS + X, byy = (tr[1] + 1.05) * TS + Y; ctx.save(); ctx.translate(bx, byy); ctx.transform(1, 0, -sw, 1, 0, 0); ctx.translate(-bx, -byy); spr(tr[2], tr[0] + .5, tr[1] + 1.05, X, Y); ctx.restore(); }   // trees sway in the breeze
     else if (k === 3) {
       if (e[0][0] === '~') drawStairs(e[1], e[2], e[0] === '~stairs_d', X, Y);
-      else if (e[3] === 'ghost') { const bad = !!placeBad(); decoGrid(e[1], e[2], X, Y, bad); ctx.globalAlpha = placing?.set ? .95 : .72 + Math.sin(t / 260) * .16; { const a = atlas?.sprites?.[e[0]]; decoBtnsAt(e[1] * TS + X, e[2] * TS + Y - (a ? a[3] / atlas.tile * TS : TS) - 6, bad); } if (bad) ctx.filter = 'sepia(1) saturate(6) hue-rotate(-50deg)'; if (!(e[0].startsWith('y_soil') && drawSoil(e, X, Y))) sprF(e[0], e[1], e[2], X, Y, e[5]); ctx.filter = 'none'; ctx.globalAlpha = 1; ctx.strokeStyle = bad ? '#ff4a4a' : '#ffd770'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.ellipse(e[1] * TS + X, e[2] * TS + Y, TS * .55, TS * .2, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]); if (e[4]?.spk) drawSprinkler(e, X, Y, t); }
+      else if (e[3] === 'ghost') { const bad = !!placeBad(); decoGrid(e[1], e[2], X, Y, bad); ctx.globalAlpha = placing?.set ? .95 : .72 + Math.sin(t / 260) * .16; { const a = atlas?.sprites?.[e[0]]; decoBtnsAt(e[1] * TS + X, e[2] * TS + Y - (a ? a[3] / atlas.tile * TS * (e[6]?.sc || 1) : TS) - 6, bad); } if (bad) ctx.filter = 'sepia(1) saturate(6) hue-rotate(-50deg)'; if (!(e[0].startsWith('y_soil') && drawSoil(e, X, Y))) sprF(e[0], e[1], e[2], X, Y, e[5], false, e[6]?.sc || 1); ctx.filter = 'none'; ctx.globalAlpha = 1; ctx.strokeStyle = bad ? '#ff4a4a' : '#ffd770'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.ellipse(e[1] * TS + X, e[2] * TS + Y, TS * .55, TS * .2, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]); if (e[4]?.spk) drawSprinkler(e, X, Y, t); }
       else { if (e[3]) { ctx.save(); if (!TOUCH_UI && !ECO && !FX_LOW) { ctx.shadowColor = e[3]; ctx.shadowBlur = TS * (.35 + Math.sin(t / 300) * .15); } }   // ✨ legend crafted pieces glow
-        if (!(e[4]?.tile && drawSoil(e, X, Y))) sprF(e[0] === 'n_door' && ndOpen(e) ? 'n_door1' : e[0], e[1], e[2], X, Y, e[5], indoorProps.has(e)); if (e[0] === 'n_door') ndZz(e, X, Y, t); if (e[3]) ctx.restore(); if (e[4]?.aq) drawAqFish(e, X, Y, t); else if (e[4]) drawYardCrop(e, X, Y, t); }
+        if (!(e[4]?.tile && drawSoil(e, X, Y))) sprF(e[0] === 'n_door' && ndOpen(e) ? 'n_door1' : e[0], e[1], e[2], X, Y, e[5], indoorProps.has(e), e[6]?.sc || roomSz(e, myRoom)); if (e[0] === 'n_door') ndZz(e, X, Y, t); if (e[3]) ctx.restore(); if (e[4]?.aq) drawAqFish(e, X, Y, t); else if (e[4]) drawYardCrop(e, X, Y, t); }
     }
     else if (k === 5) drawCar(e, X, Y);
     else if (k === 6) { drawPet(e, X, Y, t); if (e === XMAS_DEER) xmasSign(X, Y, t); }
@@ -382,6 +385,7 @@ function draw(t) {
   }
   if (dark > .01) meGlow(X, Y, dark);   // 👤 werewolf.js: your own warm glow in the dark
   if (!myRoom) { const violet = sky317(Date.now() + clockOff); if (violet) tint317(violet); }
+  if (!myRoom) wkGlow(X, Y, t);
   drawFw(X, Y, dark, myRoom);   // 🎆 fireworks.js
   pfm('lights');
   if (!myRoom) drawZTint(t);
@@ -390,6 +394,7 @@ function draw(t) {
   if (!hgIn() && !ECO) { const _h3 = hourNow(); if (_h3 >= 3 + 17 / 60 && _h3 < 3 + 20 / 60) hgStatic(t); }
   if (myRoom && myRoom.rk === 'office' && dark > 0) sign(`💡 ไฟปิดแล้ว (เลิกงาน ${hhmm(G.shift.ot)})`, VW / 2, VH * .2, { size: 14 });
   // short fade through black when you go through a door or a gate
+  if (fadeAt !== fadeT) { fadeAt = fadeT; fadeTo = fadeT + 1500; } if (myRoom && fadeT < fadeTo && !roomReady(myRoom)) fadeAt = fadeT = Math.min(fadeTo, performance.now());   // 🏪 dark until the shop's pictures are in (atlaspics.js)
   const fp = (performance.now() - fadeT) / 350;
   if (fp < 1) { ctx.fillStyle = `rgba(0,0,0,${1 - fp})`; ctx.fillRect(0, 0, VW, VH); }
   pfm('heads');
@@ -440,15 +445,15 @@ function drawBarFx(r, X, Y, t) {
 }
 // home yard: locked zones lie under a hazy overgrown fog with a lock and the price of the next unlock
 function drawYardLocks(A, X, Y, t) {
-  const yz = wd?.houses?.[A.house]?.[9] || [], price = G.yard.price[yz.length];
-  for (let z = 0; z < 9; z++) {
+  const yz = wd?.houses?.[A.house]?.[9] || [], price = G.yard.price[yz.length], open = [...G.yard.start, ...yz];
+  for (let z = 0; z < G.yard.n; z++) {
     if (yzOpen(A.house, z)) continue;
-    const c = z % 3, r = Math.floor(z / 3), x0 = (A.x + 1 + c * G.yard.zw) * TS + X, y0 = (A.y + 1 + r * G.yard.zh) * TS + Y, w = G.yard.zw * TS, h = G.yard.zh * TS;
+    const [c, r] = yzAt(z), x0 = (A.x + 1 + c * G.yard.zw) * TS + X, y0 = (A.y + 1 + r * G.yard.zh) * TS + Y, w = G.yard.zw * TS, h = G.yard.zh * TS;
     if (x0 > VW || y0 > VH || x0 + w < 0 || y0 + h < 0) continue;
     ctx.fillStyle = 'rgba(28,46,24,.62)'; ctx.fillRect(x0, y0, w, h);
     ctx.strokeStyle = 'rgba(255,230,160,.55)'; ctx.lineWidth = 2; ctx.setLineDash([8, 6]); ctx.strokeRect(x0 + 3, y0 + 3, w - 6, h - 6); ctx.setLineDash([]);
     ctx.fillStyle = '#fff'; ctx.font = `${Math.round(TS * .9)}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.fillText('🔒', x0 + w / 2, y0 + h / 2 - TS * .4 + Math.sin(t / 500 + z) * 2);
-    if (A.house === me.house && price) sign(`ปลดล็อก ${money(price)}`, x0 + w / 2, y0 + h / 2 + TS * .55, { size: TS * .3 });
+    if (A.house === me.house && price && yzCan(open, z)) sign(`ปลดล็อก ${money(price)}`, x0 + w / 2, y0 + h / 2 + TS * .55, { size: TS * .3 });
   }
 }
 // 🐠 fish swimming to and fro behind the glass of a home tank
@@ -514,7 +519,7 @@ function doorRing(px, py, rx, ry, a, t) {
   ctx.strokeStyle = `rgba(201,161,90,${Math.min(1, a) * .9})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(px, py, rx, ry, 0, 0, 7); ctx.stroke();
   ctx.strokeStyle = `rgba(250,236,200,${.55 + Math.sin(t / 420) * .35})`; ctx.lineWidth = 1.6; ctx.setLineDash([6, 5]); ctx.lineDashOffset = -t / 90; ctx.beginPath(); ctx.ellipse(px, py, rx * .9, ry * .9, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]); ctx.lineDashOffset = 0;
 }
-let TL_IMG = Object.assign(new Image(), { src: 'assets/props/traffic_light.webp?v=2' }); const TL_LAMP = [[.495, .144], [.498, .275], [.494, .408]];
+let TL_IMG = Object.assign(new Image(), { src: 'assets/props/traffic_light.webp?v=3' }); const TL_LAMP = [[.50, .134], [.50, .263], [.50, .396]];
 function drawTL(e, X, Y) {
   const u = TS / 16, x = Math.round(e.x * TS + X), y = Math.round(e.y * TS + Y);
   ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(x - 3 * u, y - u, 6 * u, 1.5 * u);   // foot shadow
@@ -539,9 +544,11 @@ function drawSprinkler(e, X, Y, t) {
 }
 // a crop on a soil tile: wet soil darkens, a dry one asks for water; the plant goes seed -> sprout -> leafy -> budding -> ripe
 // a sheet copied onto a canvas of our own once it is in: some phones mix up the memory of pictures they let go and draw another one in its place (25 Dec: beds covered in snowy leaves)
+const KEPT = [];   // paints each one again (gfxRecover: a phone empties canvases while the game is in the background)
 function keptSheet(src) {
-  const c = document.createElement('canvas'), im = new Image(); c.naturalWidth = 0; c.complete = false;
-  im.onload = () => { c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); c.naturalWidth = c.width; c.complete = true; }; late(() => { im.src = src; }); return c;
+  const c = document.createElement('canvas'); c.naturalWidth = 0; c.complete = false;
+  const go = () => { const im = new Image(); im.onload = () => { c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); c.naturalWidth = c.width; c.complete = true; }; im.src = src; };
+  KEPT.push(() => { if (c.complete) go(); }); late(go); return c;
 }
 const CROP_TINT = {};
 const CROP_IMG = keptSheet('assets/garden-crops.webp?v=1');
@@ -685,8 +692,8 @@ function drawSoilCrop(e, X, Y, t) {
   }
 }
 // 🧰 the garden tool in the hand for a moment after planting / watering / harvesting (0 hoe chops, 1 can tips and drips, 2 seed bag shakes)
-const FERT_IMG = keptSheet('assets/farmtool/fertilizer.webp');
-const FTOOL = new Map(), FTOOL_IMG = new Image(); FTOOL_IMG.src = 'assets/farmtool/seeds.webp';
+const FERT_IMG = keptSheet('assets/items2/fertilizer.webp');
+const FTOOL = new Map(), FTOOL_IMG = new Image(); FTOOL_IMG.src = 'assets/items2/seeds.webp';
 function drawFTool(p, px, py, H, dir) {
   const f = FTOOL.get(p.id), u = f ? (performance.now() - f[1]) / 1100 : 2;
   if (dir !== 'up' && p._tp) { tgDraw(p, px, py, H); const g = digPhase(p); if (g) digArc(px, py, dir, performance.now() - f[1] - DIG_CFG.wind); }   // ✊ hoe + can in the fists (toolgrip.js; facing up: before the body, digPre)
@@ -699,7 +706,7 @@ function drawFTool(p, px, py, H, dir) {
 const HELD_IMG = new Map();
 function heldPic(id) {
   let e = HELD_IMG.get(id); if (e) return e;
-  const it = G.items?.[id] || {}, src = ITEM_ART[id] && !it.img ? ITEM_ART[id] : it.img;
+  const it = G.items?.[id] || {}, src = G.items?.[id] ? 'items2/' + id : '';
   e = src ? { im: Object.assign(new Image(), { src: `assets/${src}.webp` }) } : { spr: it.spr, icon: it.icon || '📦' };
   HELD_IMG.set(id, e); return e;
 }
@@ -710,8 +717,7 @@ function drawHeld(p, px, py, H, dir, view) {
   const hh = p.hh && CH_ATLAS?.nwS, sz = hh ? TS * 1.25 : TS * .42;   // 🙌 on the head: bigger, sitting on top of the head (new body, arms raised)
   const x = hh ? px : px + (view === 'side' ? s * TS * .36 : view === 'back' ? -TS * .28 : TS * .3), y = hh ? py - H * .9 + bob : py - H * .19 + bob;
   ctx.save(); if (view === 'back' && !hh) ctx.globalAlpha = .85;
-  if (id.startsWith('sd_') && !hh && FTOOL_IMG.naturalWidth) ctx.drawImage(FTOOL_IMG, x - sz * .6, y - sz * 1.15, sz * 1.25, sz * 1.25);   // 🌱 the seed bag
-  else if (e.im) { if (e.im.naturalWidth) { const k = sz / Math.max(e.im.naturalWidth, e.im.naturalHeight); ctx.drawImage(e.im, x - e.im.naturalWidth * k / 2, y - e.im.naturalHeight * k, e.im.naturalWidth * k, e.im.naturalHeight * k); } }
+  if (e.im) { if (e.im.naturalWidth) { const k = sz / Math.max(e.im.naturalWidth, e.im.naturalHeight); ctx.drawImage(e.im, x - e.im.naturalWidth * k / 2, y - e.im.naturalHeight * k, e.im.naturalWidth * k, e.im.naturalHeight * k); } }
   else if (e.spr && atlasImg && atlas?.sprites?.[e.spr]) { const r = atlas.sprites[e.spr], k = sz / Math.max(r[2], r[3]); ctx.drawImage(atlasImg, r[0], r[1], r[2], r[3], x - r[2] * k / 2, y - r[3] * k, r[2] * k, r[3] * k); }
   else { ctx.font = `${Math.round(sz * .85)}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillText(e.icon, x, y); ctx.textBaseline = 'alphabetic'; }
   ctx.restore();

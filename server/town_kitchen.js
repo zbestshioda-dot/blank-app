@@ -8,10 +8,10 @@ const {
 } = town;
 
 // ---- the cooking battle: carry each ingredient around the kitchen (pantry -> board / pan / pot / grill -> plate -> serve)
-const KITCHEN = require('./kitchen');
+const KITCHEN = require('./kitchen'), ANYF = require('./anyfish')(D.ANY);
 function cookUse(a, s) {
   const c = a.cook; if (!c) return toast(a, 'ยังไม่มีออเดอร์ · รับออเดอร์ที่เคาน์เตอร์ครัว (ปรุงอาหาร)', '🍳', false);
-  const r = KITCHEN.use(c, s.type.slice(1), { t: now(), item: id => D.ITEMS[id], has: id => (a.inv[id] || 0) >= 1, grillMax: D.COOK.grillMax });
+  const r = KITCHEN.use(c, s.type.slice(1), { t: now(), item: id => D.ITEMS[id], has: id => (a.inv[id] || 0) >= 1, other: k => ANYF.spare(k, a.inv, c.no || [], D.ITEMS), grillMax: D.COOK.grillMax });
   if (r.fail) a.cook = null;
   if (r.use) addItem(a, r.use, -1);
   if (r.mark) markMe(a);

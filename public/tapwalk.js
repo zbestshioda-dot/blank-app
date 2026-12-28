@@ -18,7 +18,7 @@ function autoGuide(m) {
     return;
   }
   if (t < autoT) return;
-  if (!autoPath || Math.hypot(autoPath.tx - tg.x, autoPath.ty - tg.y) > .5) { walkTo(tg.x, tg.y); if (!autoPath) { autoNav = false; toast(rideWet(m, myRide(m)) ? 'รถเข้าไปไม่ถึง ลงรถแล้วเดินต่อนะ' : 'เดินไปเองไม่ได้ ลองเดินเองตามลูกศร', '📍', false); } }
+  if (!autoPath || Math.hypot(autoPath.tx - tg.x, autoPath.ty - tg.y) > .5) { walkTo(tg.x, tg.y); if (!autoPath) { autoNav = false; if (!(tg.final && d < 2)) toast(rideWet(m, myRide(m)) ? 'รถเข้าไปไม่ถึง ลงรถแล้วเดินต่อนะ' : 'เดินไปเองไม่ได้ ลองเดินเองตามลูกศร', '📍', false); } }
 }
 // 🐄 the closed ranch gate: the way is planned through it, and it is opened when you get there
 const gateShut = (x, y) => { const R = G.ranch; return !!R && y === R.y1 && x >= R.gate[0] && x <= R.gate[1] && !ranchOpen(); };

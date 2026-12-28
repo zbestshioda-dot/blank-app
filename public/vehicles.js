@@ -2,7 +2,8 @@
 // 🚗 vehicle sprites and drawing (part of game.js, split out 12 Dec: the server puts it back in place, see server/static.js)
 // ---- vehicles: atlas sprites w_<key>_s (side, faces left) / _f (front) / _b (back)
 const vehSpr = (key, view) => atlas?.sprites?.[`w_${key}_${view === 'side' ? 's' : view === 'front' ? 'f' : 'b'}`];
-const VEH_SCALE = { tuktuk: 1.3, golf: 1.3, msaucer: 1.5 };   // 🛺 roofed rides drawn bigger so the driver's head fits under the roof
+const VEH_SCALE = { tuktuk: 1.3, golf: 1.3, msaucer: 1.5, mini: 1.3, sedan: 1.35, taxi: 1.35, police: 1.4, pickup: 1.25, van: 1.3, suv: 1.35, kei: 1.3, etaen: 1.25, songthaew: 1.3, foodtruck: 1.2,
+  sports: 1.35, lambo: 1.35, mclaren: 1.3, phantom: 1.35, porsche: 1.35, jag: 1.35, limo: 1.4, mlimo: 1.4, spider: 1.35 };   // 📏 28 Dec: a car's roof only came up to a person's belt · 🛺 roofed rides drawn bigger so the driver's head fits under the roof
 const vehH = (key, view) => { const s = vehSpr(key, view); return s ? s[3] / atlas.tile * TS * (VEH_SCALE[key] || 1) : TS; };
 const VEH_FACE_R = new Set([]);   // side sprites drawn facing right (the rest face left)
 // some top views only have one picture for both directions: flip it so the nose points the way you drive
