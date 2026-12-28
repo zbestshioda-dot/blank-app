@@ -138,7 +138,7 @@
 | ระบบ | ทำอะไร | เซิร์ฟเวอร์ | หน้าเกม |
 |---|---|---|---|
 | บ้าน | ขยายบ้าน จัดของ คลัง ประกวดบ้าน ชาบู | `homeup.js` `furnrot.js` `box.js` `homes.js` `shabu.js` `town_home.js` `data_homes.js` `data_yards.js` `data_furniture.js` | `myhome.js` `homedeco.js` `decoview.js` `homesview.js` `aquarium.js` |
-| สวน | ขุด หว่าน รดน้ำ เก็บทีละช่อง | `farm.js` `dig.js` | `garden.js` `digfx.js` `toolbtn.js` |
+| สวน | ขุด หว่าน รดน้ำ เก็บทีละช่อง | `farm.js` `dig.js` | `garden.js` `digfx.js` `toolbtn.js` `soilview.js` (หน้าต่างแปลงดิน 3 แท็บ) |
 | สัตว์เลี้ยง | ดูแล ผสมพันธุ์ที่ลุงทุ่ง | `breed.js` `town_breed.js` `data_pets.js` | `petview.js` `breedview.js` |
 | ตกปลา | จังหวะตวัด สู้ปลา ปลาหายาก 54 ชนิด | `fishfight.js` `rarefish.js` `town_fishing.js` `data_fish.js` `data_play.js` | `fishing.js` `fishart.js` |
 
@@ -202,7 +202,7 @@
 - **ลำดับสำคัญ** ไฟล์หลังทับไฟล์ก่อน กฎใหม่ของหน้าต่างไหนใส่ในไฟล์ของหน้าต่างนั้น ห้ามใส่ใน `style.css`
 - ไฟล์ใหม่ = สร้างใน `public/css/` แล้วเพิ่มหนึ่งบรรทัด `/*#part css/ชื่อ.css*/` ท้าย `style.css` และใส่ชื่อที่นี่
 - ใน `url()` เขียนเส้นทางเหมือนอยู่ใน `public/` เช่น `url(assets/…)`
-- ชื่อเดียวกับไฟล์ `.js` ของมัน: `gacha.css` `auctionview.css` `mentorview.css` `fishbook.css` `newscene.css` `loginform.css` `nextgoal.css` `shopview.css` `paper.css` `lbook.css` `contacts.css` `phone.css` `gangbase.css` `tour.css` `breedview.css` `founder.css` `shift.css` `bboard.css` `possess.css` `godview.css` `cave.css` `memlock.css` `passview.css` `libraryview.css` `projview.css` `craftview.css` `cookview.css` `decoview.css` `goddata.css` `hospitalview.css` `policegames.css` `typegame.css` `officeview.css` `schoolview.css` `icu.css` `staffview.css` `gymgame.css` `albumview.css` `storegames.css` `pickgift.css` `gamepick.css`
+- ชื่อเดียวกับไฟล์ `.js` ของมัน: `gacha.css` `auctionview.css` `mentorview.css` `fishbook.css` `newscene.css` `loginform.css` `nextgoal.css` `shopview.css` `paper.css` `lbook.css` `contacts.css` `phone.css` `gangbase.css` `tour.css` `breedview.css` `founder.css` `shift.css` `bboard.css` `possess.css` `godview.css` `cave.css` `memlock.css` `passview.css` `libraryview.css` `projview.css` `craftview.css` `cookview.css` `soilview.css` `decoview.css` `goddata.css` `hospitalview.css` `policegames.css` `typegame.css` `officeview.css` `schoolview.css` `icu.css` `staffview.css` `gymgame.css` `albumview.css` `storegames.css` `pickgift.css` `gamepick.css`
 
 ไฟล์ตั้งแต่ `base.css` ถึง `popups.css` คือชั้นเก่าไล่ตามเวลา เรื่องเดียวกันอาจอยู่หลายชั้น ชั้นหลังชนะ
 
