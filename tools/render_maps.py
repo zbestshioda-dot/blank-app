@@ -18,7 +18,7 @@ for i in range(0, len(d['dirt']), 2): dirt.add((d['dirt'][i], d['dirt'][i + 1]))
 def crop(name):
     if name in BJ: x, y, w, h = BJ[name][:4]; return BI.crop((x, y, x + w, y + h))
     if name[:2] in ('g_', 'tx') and name in TJ['sprites']: x, y, w, h = TJ['sprites'][name][:4]; return TI.crop((x + 1, y + 1, x + w - 1, y + h - 1))   # the ground of every screen (the big atlas still holds the old one)
-    if name.startswith(('hu_', 'rb_', 'h_cottage', 'h_gable')) or name in ('b_market', 'o_tunnel', 'tx_way', 'tx_arch', 'd_guard', 'd_lighthouse', 'd_windpump', 'hy_tent', 'kiosk', 'o_phonebooth', 'o_wedarch', 'v_gate', 'v_booth', 'rf_gate', 'o_cave', 'o_fountain', 'o_noticeboard') or SP[name][:2] == SP['hh_house'][:2]: return Image.open(os.path.join(A, 'bld', name + '.webp')).convert('RGBA').resize(SP[name][2:4], Image.LANCZOS)   # has no picture in the atlas (tools/cut_season.py)
+    if name.startswith(('hu_', 'rb_', 'h_cottage', 'h_gable')) or name in ('d_slide', 'd_seesaw', 'd_springer', 'd_swing', 'd_volley', 'd_longtail', 'd_ferry0', 's_sail', 's_boat', 's_raft', 'd_swan', 'tx_cart', 'wheelbarrow', 'd_clock', 'postbox', 'd_dome', 'b_market', 'o_tunnel', 'tx_way', 'tx_arch', 'd_guard', 'd_lighthouse', 'd_windpump', 'hy_tent', 'kiosk', 'o_phonebooth', 'o_wedarch', 'v_gate', 'v_booth', 'rf_gate', 'o_cave', 'o_fountain', 'o_noticeboard') or SP[name][:2] == SP['hh_house'][:2]: return Image.open(os.path.join(A, 'bld', name + '.webp')).convert('RGBA').resize(SP[name][2:4], Image.LANCZOS)   # has no picture in the atlas (tools/cut_season.py)
     if name in SP: x, y, w, h = SP[name][:4]; return AT.crop((x, y, x + w, y + h))
     if name in TJ['sprites']: x, y, w, h = TJ['sprites'][name][:4]; return TI.crop((x, y, x + w, y + h))
     return None

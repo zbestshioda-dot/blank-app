@@ -19,15 +19,24 @@ const RITE_GLOW = { rt_fire0: t => 'rt_fire' + (1 + Math.floor(t / 260) % 2), rt
 const riteSpr = (n, t) => { const f = RITE_GLOW[n], h = hourNow(); return f && h < 4 ? f(t) : n; };
 function drawBoat(e, X, Y, t) {
   const s = atlas?.sprites[e.s]; if (!s) return;
-  const k0 = e.sc || 1, w = s[2] / atlas.tile * TS * k0, b = ECO || FX_LOW || townMotion.matches ? 0 : Math.sin(t / 900 + e.x);
+  // The front-facing hulls use transparent padding to keep the original moorings.
+  const hull = e.s === 'd_longtail' ? .25 : e.s === 'd_ferry0' ? .47 : e.s === 'd_swan' ? .69 : 1;
+  const k0 = e.sc || 1, w = s[2] / atlas.tile * TS * k0 * hull, b = ECO || FX_LOW || townMotion.matches ? 0 : Math.sin(t / 900 + e.x);
   ctx.lineWidth = Math.max(1, TS / 28);
   for (const [k, a] of [[.47, .5], [.56, .22]]) { ctx.strokeStyle = `rgba(255,255,255,${a})`; ctx.beginPath(); ctx.ellipse(e.x * TS + X, (e.y - .22) * TS + Y, w * k + b, TS * (k - .13) * k0, 0, .15, Math.PI - .15); ctx.stroke(); }
   spr(e.s === 'd_ferry0' && b ? 'd_ferry' + [0, 1, 0, 2][Math.floor(t / 420) % 4] : e.s, e.x, e.y + b * .03, X, Y, k0);
 }
 // 🕰️ the street clock on the square shows the town's own time
 function clockHands(e, X, Y) {
-  const x = e.x * TS + X, y = (e.y - 2.06) * TS + Y, r = .36 * TS, h = hourNow();
+  const x = e.x * TS + X, y = (e.y - 2.07) * TS + Y, r = .32 * TS, h = hourNow();
   ctx.save(); ctx.strokeStyle = '#2a1d14'; ctx.lineCap = 'round';
+  // Cover the illustration's static hands but retain the brass rim.
+  ctx.fillStyle = '#fff1cd'; ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); ctx.fill();
+  ctx.fillStyle = '#5c3926';
+  for (let i = 0; i < 12; i++) {
+    const a = i * Math.PI / 6;
+    ctx.beginPath(); ctx.arc(x + Math.cos(a) * r * .88, y + Math.sin(a) * r * .88, r * (i % 3 ? .035 : .065), 0, 2 * Math.PI); ctx.fill();
+  }
   for (const [a, l, w] of [[h / 12, .5, .06], [h % 1, .78, .04]]) { ctx.lineWidth = Math.max(1.5, w * TS); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.sin(a * Math.PI * 2) * r * l, y - Math.cos(a * Math.PI * 2) * r * l); ctx.stroke(); }
   ctx.restore();
 }

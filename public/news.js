@@ -2,6 +2,7 @@
 // 🆕 the update list (split out of game.js, 12 Dec). Newest entry on top: new `v` id + date + one line per change, biggest first;
 // the pop-up shows the top 3 lines once per player (check: node tools/news.test.js). Loaded before game.js, which uses NEWS.
 const NEWS = [
+  { v: '2026-12-28playground', d: '28 ธ.ค.', items: ['🛝 ปรับภาพสนามเด็กเล่น เรือ และของตกแต่งกลางแจ้งให้หันหน้าตรง ทั้งฤดูปกติและหิมะ'] },
   { v: '2026-12-28parkart', d: '28 ธ.ค.', items: ['🎡 ปรับภาพสำนักงานแก๊ง 6 แบบ แผงลอย 4 แบบ และเพิ่มรายละเอียดเครื่องเล่นสวนสนุก 5 ชนิด'] },
   { v: '2026-12-28outdoors', d: '28 ธ.ค.', items: ['🏞️ ปรับภาพทางเข้าเหมือง ป่าพิษ ประภาคาร และสิ่งปลูกสร้างกลางแจ้ง 16 แบบ ทั้งปกติและหิมะ'] },
   { v: '2026-12-28farmart', d: '28 ธ.ค.', items: ['🌾 ปรับภาพบ้านกระท่อม อาคารฟาร์ม เรือนกระจก กังหันลม และซุ้มตลาดกลางคืน พร้อมภาพหิมะ'] },
