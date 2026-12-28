@@ -14,6 +14,7 @@ const FISH = {
 {
   const RW = [0, 9, 3.5, 1.1, 0.22, 0.02], TARGET = { lake: 56, sea: 72, temple: 60 };
   for (const [k, it] of Object.entries(ITEMS)) if (it.w) FISH[it.w === 'f' ? 'lake' : 'sea'].push([k, RW[it.rar] * (it.dr || 1)]);
+  for (const [k] of FISH.sea) if (!FISH.lake.some(q => q[0] === k)) ITEMS[k].sea = 1;   // bites in the sea only (the page sends you to the right pier)
   for (const pool in FISH) {
     const wsum = FISH[pool].reduce((t, [, w]) => t + w, 0), vsum = FISH[pool].reduce((t, [id, w]) => t + w * ITEMS[id].base, 0);
     FISH[pool].unshift([null, Math.max(10, vsum / TARGET[pool] - wsum)]);

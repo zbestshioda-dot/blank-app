@@ -60,7 +60,7 @@ function riftFinish(won) {
 // 📅 big town events never overlap: one waits (up to its 30-min window) while another runs or the 20:00 fishing cup is about to start
 function evBusy(me) {
   const th = new Date(now() + 7 * 3600e3), mins = th.getUTCHours() * 60 + th.getUTCMinutes(), cup = town.FC.hour * 60;
-  return !!(town.fc || town.rift?.on && me !== 'rift' || town.zn && me !== 'zn' || town.ww && me !== 'ww' || town.cu && me !== 'cu' || me !== 'rift' && mins >= cup - 8 && mins < cup);
+  return !!(town.wkBusy() || town.fc || town.rift?.on && me !== 'rift' || town.zn && me !== 'zn' || town.ww && me !== 'ww' || town.cu && me !== 'cu' || me !== 'rift' && mins >= cup - 8 && mins < cup);
 }
 function riftTick() {
   if (town.rift && town.rift.on && now() >= town.rift.endAt) return riftFinish(false);

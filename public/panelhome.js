@@ -32,64 +32,6 @@ function panHstair(p, st) {
         ${built ? B(`⬆️ ขึ้นไปชั้น ${to}`, { t: 'act', st, a: 'go' }, 'primary big') : mine ? mhGrow(p) : `<div class="sub">🔒 ยังไม่มีชั้น ${to}</div>`}
         ${mine ? B('🛋️ จัดบ้าน', { fn: 'open', kind: 'homedeco' }) : ''}`;
 }
-function gardenCare(h, k, pl) {
-  const season = ['🌷 ใบไม้ผลิ', '☀️ ร้อน', '🍂 ใบไม้ร่วง', '❄️ หนาว'][me.gardenSeason];
-  const box = furnPos(h, 'yship')?.[0] === 9;
-  let html = '<div class="jobbox"><b>ฤดูปลูก ' + season + '</b> · หว่านตรงฤดูได้เพิ่ม 1 ชิ้น';
-  if (pl) {
-    const ripe = pl[1] <= Date.now() + clockOff;
-    html += '<br>' + (pl[2] ? '💧 ชุ่มน้ำ' : 'ดินแห้ง') + (pl[3] ? ' · 🌱 โบนัสฤดู' : '') + (pl[4] ? ' · ' + farmIcon('fertilizer', 18) + ' ใส่ปุ๋ยแล้ว' : '') + (pl[5] ? ' · ผักยักษ์ +2' : '');
-    html += '<br>ส่งขาย ' + gardenGrade(pl) + ' · น้ำ ปุ๋ย และฤดู อย่างละ 1 ดาว';
-    if (!ripe && !pl[4]) html += B(farmIcon('fertilizer', 30) + ' ใส่ปุ๋ย 5 LC · เร็วขึ้น 15% ลุ้นผักยักษ์', { t: 'yfarm', op: 'fertilize', k }, 'good big');
-    if (ripe && box) html += B('📦 เก็บและส่งขายช่องนี้', { t: 'yfarm', op: 'ship', k }, 'good big');
-  }
-  html += box ? '<br>เก็บเข้ากระเป๋าเองจะได้ผักปกติ' : '<br>📦 วางกล่องส่งขายจากร้านต้นไม้ในสวนเพื่อขายตามดาว';
-  html += '</div>';
-  for (const tool of ['hoe', 'wcan']) {
-    if (!me.inv?.[tool]) continue;
-    const current = me.farmKit?.[tool] || 0;
-    G.items[tool].farmLevels.forEach((step, i) => {
-      const title = farmIcon(step.art, 30) + ' ' + step.name + ' · ' + farmEffect(step);
-      const queued = i === current && me.gup?.some(u => u.t === tool);
-      const need = Object.entries(step.need).map(([id, n]) => G.items[id].name + ' ×' + n).join(' · ');
-      html += '<div>' + (i < current ? '✓ ' : queued ? '⏳ ' : '🔒 ') + title +
-        (i < current ? '' : queued ? ' · กำลังอัปเกรด' : '<small> · ' + money(step.price) + ' · ' + need + ' · ' + step.hours + ' ชม.</small>') + '</div>';
-    });
-  }
-  if (me.inv?.hoe || me.inv?.wcan) html += B('🛠️ ไปร้านอุปกรณ์ · ส่งอัปเกรด', { fn: 'guide', key: 'toolshop' }, 'primary');
-  return html;
-}
-// 👨‍🌾 the hired gardener (GARD in server/farm.js)
-function gardenHand() {
-  const g = G.gard, left = (me.gdn || 0) - Date.now() - clockOff, h = Math.ceil(left / 36e5), full = left > (g.max - 1) * 864e5;
-  return `<div class="jobbox"><b>คนสวน</b> · ${left > 0 ? `ดูแลอยู่ เหลือ ${h >= 48 ? Math.floor(h / 24) + ' วัน' : h + ' ชม.'}` : 'หว่านเมล็ดแล้วรดน้ำให้ทันที ผักโตไวขึ้นอีก 15%'}${full ? '' : B(left > 0 ? `จ้างต่ออีก 1 วัน ${money(g.price)}` : `จ้าง 1 วัน ${money(g.price)}`, { t: 'yfarm', op: 'gard' }, 'good big', me.money < g.price)}</div>`;
-}
-function panYfield(st) {
-  const k = st.slice(3), h = wd?.houses?.[me.house];
-  if (near?.house !== me.house || !h) return '<h2>🌱 แปลงผัก</h2><div class="sub">แปลงผักของเจ้าของบ้าน</div>';
-  const pl = (h[10] || {})[k], slow = false;
-  if (G.shop.furniture[fbase(k)]?.tile) {
-    const bed = soilBedOf(h, k), cr = h[10] || {}, empty = bed.filter(o => !cr[o]).length, ripe = bed.filter(o => cr[o] && cr[o][1] <= Date.now() + clockOff).length, dry = bed.filter(o => cr[o] && cr[o][2] === 0 && cr[o][1] > Date.now() + clockOff).length;
-    const haveOf = id => (me.inv?.['sd_' + id] || 0) + (me.fseed?.[id] || 0), npc = id => wd?.mk?.[id]?.npc || Math.round(G.items[id].base * .5);   // 🎁 free seeds + 🌱 packets in the bag
-    const info = (id, c, have) => `${c.seasonName} · โต ~${Math.round(c.grow * (slow ? 1.25 : 1) / 60 * 10) / 10} นาที · ช่องละ 1-2 หน่วย · ขายได้ ~${money(npc(id))}/หน่วย${have ? ` · มีเมล็ด ${have}` : ''}`;
-    const seeds = Object.entries(G.crops).map(([id, c]) => [id, c, haveOf(id)]), mine = seeds.filter(q => q[2]).sort((x, y) => npc(y[0]) - npc(x[0])), none = seeds.filter(q => !q[2]);
-    const rows = mine.map(([id, c, have]) => itemRow(id, B(heldTool === 'sd_' + id ? 'ถืออยู่' : farmIcon('seeds') + ' ถือไปหว่าน', { fn: 'holdSeed', crop: id }, 'good', heldTool === 'sd_' + id), info(id, c, have))).join('');   // the seeds you have come first
-    const crops = Object.entries(me.inv || {}).filter(([id, q]) => q > 0 && G.crops[id]), nCrop = crops.reduce((t, x) => t + x[1], 0);
-    return `<h2>🟫 แปลงดิน ${bed.length} ช่อง</h2><div class="sub">ว่าง ${empty} · กำลังโต ${bed.length - empty - ripe} · สุกแล้ว ${ripe}${pl ? ` · ช่องนี้: ${G.items[pl[0]].icon} <span class="cd" data-t="${pl[1]}"></span>` : ''}</div>
-          ${gardenHand()}${gardenCare(h, k, pl)}<div class="jobbox">🌱 ถือเมล็ดแล้วหันหาช่องว่าง กดปุ่มใหญ่เพื่อหว่านทีละช่อง · 🧺 ผักสุกแล้วหันหา กดปุ่มใหญ่เพื่อเก็บ</div>${dry ? me.inv?.wcan > 0 ? `<div class="jobbox">🚿 แห้ง ${dry} ช่อง · ถือบัวแล้วหันหาทีละช่อง กดปุ่มใหญ่ ผักโตเร็วขึ้นเท่าตัว</div>${heldTool === 'wcan' ? '' : B('🚿 ถือบัวรดน้ำ', { fn: 'holdTool', item: 'wcan' }, 'good big')}` : B(`📍 แห้ง ${dry} ช่อง · ไปซื้อบัวรดน้ำที่ร้านต้นไม้`, { fn: 'guide', key: 'plantshop' }, 'good big') : ''}
-          ${rows ? `<div class="secT">🌱 เมล็ดที่มี</div><div class="list">${rows}</div>` : `<div class="jobbox">🌱 ยังไม่มีเมล็ดในกระเป๋า</div>${B('📍 ไปซื้อที่ร้านต้นไม้', { fn: 'guide', key: 'plantshop' }, 'primary big')}`}
-          ${nCrop ? `<div class="secT">💰 ผักในกระเป๋า ${nCrop} ชิ้น</div>${B(`📍 ไปขายที่ตลาดกลาง (ได้ราว ${money(crops.reduce((t, [id, q]) => t + npc(id) * q, 0))})`, { fn: 'guide', key: 'market' }, 'big')}` : ''}
-          <div class="sub">💡 ผักที่ไม่ได้รดน้ำโตช้าลงครึ่งหนึ่ง · วาง💦 สปริงเกลอร์ (ร้านเฟอร์นิเจอร์ › สวน) ไว้กลางแปลงแล้วจะรดน้ำรอบตัวให้เองทุกครั้งที่ปลูก · ฝนตกก็รดให้ · ชาวเมืองขอผักบ่อย ให้ราคาดีกว่าตลาด</div>
-          ${B(FARM_TAGS ? '🏷️ ซ่อนป้ายเวลาเหนือผัก' : '🏷️ แสดงป้ายเวลาเหนือผัก', { fn: 'farmTags' })}${none.length ? `<div class="secT">🌳 เมล็ดอื่น ซื้อได้ที่ร้านต้นไม้</div><div class="list">${none.map(([id, c]) => itemRow(id, '', info(id, c, 0))).join('')}</div>` : ''}`;
-  }
-  if (!pl) {
-    const haveOf3 = id => (me.inv?.['sd_' + id] || 0) + (me.fseed?.[id] || 0) >= 3 ? 1 : 0;
-    const rows = Object.entries(G.crops).sort((x, y) => haveOf3(y[0]) - haveOf3(x[0])).map(([id, c]) => itemRow(id, B(heldTool === 'sd_' + id ? 'ถืออยู่' : farmIcon('seeds') + ' ถือไปหว่าน', { fn: 'holdSeed', crop: id }, 'good', heldTool === 'sd_' + id || (me.inv?.['sd_' + id] || 0) + (me.fseed?.[id] || 0) < 3), `โต ~${Math.round(c.grow * (slow ? 1.25 : 1) / 60 * 10) / 10} นาที · ได้ ${c.min}-${c.max} · ราคาตลาด ~${money(wd?.mk?.[id]?.ref || G.items[id].base)}`)).join('');
-    return `<h2>🌱 แปลงผักในสวน</h2><div class="sub">เลือกเมล็ดมาถือ แล้วกดปุ่มใหญ่ข้างแปลงเพื่อหว่าน · ใช้ 3 เมล็ด (⚡5) · ซื้อเมล็ดที่ร้านต้นไม้ · เก็บแล้วขายที่ตลาดกลาง</div><div class="list">${rows}</div>`;
-  }
-  const it = G.items[pl[0]];
-  return `<h2>${it.icon} ${esc(it.name)}</h2><div class="sub"><span class="cd" data-t="${pl[1]}"></span> · สุกแล้วยืนข้างแปลง กดปุ่มใหญ่เพื่อเก็บเกี่ยว (⚡6)</div>`;
-}
 function panHbox() {   // 📦 the home storage box: take things back into the bag
   const bx = Object.entries(me.box || {}).filter(([id, q]) => G.items[id] && q > 0), used = bx.reduce((s0, [, q]) => s0 + q, 0);
   const rows = bx.sort((a, b) => itemGrade(b[0]) - itemGrade(a[0]) || G.items[b[0]].base * b[1] - G.items[a[0]].base * a[1]).map(([id, q]) => itemRow(id, `<div class="col2">${B('หยิบ 1', { t: 'box', a: 'take', item: id, n: 1 })}${B(`หยิบหมด ${q}`, { t: 'box', a: 'take', item: id, n: q }, 'good')}</div>`, `ในกล่อง ${q}`).replace('class="item"', `class="item ig${itemGrade(id)}"`)).join('');

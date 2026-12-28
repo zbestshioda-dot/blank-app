@@ -68,7 +68,7 @@ const RIDES = {   // energy per second halved (8 Dec balance: 120+/min made beds
   for (let i = TREES.length - 1; i >= 0; i--) if (TREES[i][0] >= 50 && TREES[i][0] <= 58 && TREES[i][1] >= 52 && TREES[i][1] <= 61) { set(TREES[i][0], TREES[i][1], '.'); TREES.splice(i, 1); }   // clear the ground in front of the arch
   for (let i = PROPS.length - 1; i >= 0; i--) if (PROPS[i].s === 'o_topiary' && PROPS[i].x === 56.4 && PROPS[i].y === 54) { set(56, 53, '.'); PROPS.splice(i, 1); }
   rect(51, 55, 6, 2, 'c');                                                            // cobblestone from the avenue to the arch
-  rect(49, 76, 2, 14, '='); for (let i = TREES.length - 1; i >= 0; i--) if (TREES[i][1] >= 88 && TREES[i][0] >= 47 && TREES[i][0] <= 52) TREES.splice(i, 1);   // a gap in the tree line for the road
+  rect(49, 76, 2, 14, '='); for (let i = TREES.length - 1; i >= 0; i--) if (TREES[i][1] >= 88 && TREES[i][1] < 132 && TREES[i][0] >= 47 && TREES[i][0] <= 52) TREES.splice(i, 1);   // a gap in the tree line for the road
   for (let i = TREES.length - 1; i >= 0; i--) if (TREES[i][1] >= Y - 4 && TREES[i][1] <= Y + 1 && TREES[i][0] >= X + 21 && TREES[i][0] <= X + 26) { set(TREES[i][0], TREES[i][1], '.'); TREES.splice(i, 1); }   // clear trees for park top entrance
 }
 

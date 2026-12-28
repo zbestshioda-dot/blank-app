@@ -28,7 +28,8 @@ function ledLabel(a, m) {
 // 💰 town money flow per real day (admin 📊): every ledger line, summed by label; job pay summed by career.
 // Trades between players show on both sides and cancel out in the net; the real change in money is `sup` (cash + bank) day to day.
 const ECO = require('./ecostat'), ecoDay = () => ECO.day(town.econLog, town.dayKey());   // rules: server/ecostat.js
-const ecoSup = () => { let n = 0; for (const x of accounts.values()) if (x.login && x.login !== '__meta' && !isAdmin(x)) n += (+x.money || 0) + (+x.bank || 0); ecoDay().sup = Math.round(n); };   // the last one of a day stands for that day
+const GOODS = require('./goodscount'), stallOf = a => town.stalls.get(town.lk(a));   // 📦 the goods in hand, noted with the money
+const ecoSup = () => { let n = 0; const L = [...accounts.values()].filter(x => x.login && x.login !== '__meta' && !isAdmin(x)), E = ecoDay(); for (const x of L) n += (+x.money || 0) + (+x.bank || 0); E.sup = Math.round(n); E.st = GOODS.stock(L, stallOf); };   // the last one of a day stands for that day
 function ecoNote(a, d, what) {
   if (!a?.login || a.login === '__meta' || isAdmin(a)) return;
   ECO.note(ecoDay(), d, what);

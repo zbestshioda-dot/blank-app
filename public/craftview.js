@@ -5,7 +5,7 @@
 const CV = { f: 'can' }, CV_FROM = { wood: 'ทำภารกิจอาชีพ เก็บผัก', cloth: 'ทำภารกิจอาชีพ', shell: 'ตกปลา', crystal: 'ตกปลา เก็บผัก ทำงาน (หายาก)', snow: 'ทำอะไรก็ได้ในเดือนธันวาคม', gshard: 'ซื้อด้วยเพชร หรือติดอันดับ 1–3 แข่งตกปลา' };
 const CV_NM = { wood: 'ไม้', cloth: 'ผ้า', shell: 'หอย', crystal: 'คริสตัล', gshard: 'เพชร', snow: 'หิมะ' };
 const cvOwn = id => (me.furniture || []).includes(id) || (me.keep || []).includes(id), cvOff = r => r.season && r.season !== new Date(Date.now() + 7 * 3600e3).getUTCMonth() + 1, cvHas = k => me.inv?.[k] || 0;
-const cvCan = r => !cvOff(r) && !cvOwn(r.id) && Object.entries(r.in).every(([k, q]) => cvHas(k) >= q), cvPic = (id, w, h) => `<canvas data-spr="${furnSpr(id)}" width="${w}" height="${h}"></canvas>`;
+const cvCan = r => !cvOff(r) && !cvOwn(r.id) && Object.entries(r.in).every(([k, q]) => cvHas(k) >= q), cvPic = (id, w, h) => plF(id)?.big ? itemIco(plF(id).py, w * .8, h * .9) : `<canvas data-spr="${furnSpr(id)}" width="${w}" height="${h}"></canvas>`;
 function craftHtml(st) {
   const gear = panel.workshop === 'gear', wait = (me.gup || []).some(u => u && (u.t === 'pick' || u.t === 'ppe'));
   const tabs = fkTabBar([['decor', '', 'ของแต่งบ้าน', { fn: 'qtab', set: { workshop: 'decor', pop: null } }], ['gear', '', 'อุปกรณ์เหมือง', { fn: 'qtab', set: { workshop: 'gear', pop: null } }], ['swap', '', 'แลกชิ้นส่วน', { fn: 'qtab', set: { workshop: 'swap', pop: null } }]], gear ? 'gear' : panel.workshop === 'swap' ? 'swap' : 'decor');

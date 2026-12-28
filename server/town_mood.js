@@ -22,6 +22,7 @@ function joy(a, n) {
 // things you can be craving: everything edible
 const CRAVE = Object.keys(D.ITEMS).filter(k => D.ITEMS[k].eat && D.ITEMS[k].kind !== 'goods' || k === 'snack');
 function ate(a, id) {
+  town.wkEv(a, 'eat', id);
   joy(a, D.ITEMS[id].kind === 'meal' ? 3 : 1);
   if (a.craving && a.craving.item === id) {
     joy(a, D.HAPPY.crave); stat(a, 'cravings');

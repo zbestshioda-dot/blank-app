@@ -1,7 +1,7 @@
 'use strict';
 // 🌱 newcomers: first days, starter goals, signs, inviting friends, the town book: what runs in town. Rules = the files required here. Moved out of index.js (how it is joined: server/cmd.js `join`);
 // a value index.js replaces is read and written as `town.name`, so is what a part further down the list in index.js gives.
-const CHEF = require('./chef'), CTC = require('./contacts'), D = require('./data'), FARM = require('./farm'), NBM = require('./newbie'), NX = require('./nextgoal'),
+const CHEF = require('./chef'), CTC = require('./contacts'), D = require('./data'), ANYF = require('./anyfish')(D.ANY), FARM = require('./farm'), NBM = require('./newbie'), NX = require('./nextgoal'),
   OB = require('./onboard'), Q = require('./quests'), TGD = require('./tguide'), TR = require('./tour');
 module.exports = town => {
 const {
@@ -143,7 +143,7 @@ function nxCtx(a) {
   const near = L => { const d = L.filter(Boolean).map(s => far(s.x, s.y)).filter(v => v != null); return d.length ? Math.min(...d) : null; }, yard = D.YARDS[a.house], free = FARM.freeLeft(a), d = town.dayKey();
   return {
     fish: Object.entries(a.inv || {}).reduce((n, [id, q]) => n + (q > 0 && D.ITEMS[id]?.kind === 'fish' && !D.ITEMS[id].nosell ? q : 0), 0),
-    had: id => TR.has(a, NX.GOALS[id].st), cook: D.RECIPES.some(R => Object.entries(R.in).every(([k, n]) => (a.inv?.[k] || 0) >= n)),   // 📔 has its stamp already · 🍳 the bag holds what a dish needs
+    had: id => TR.has(a, NX.GOALS[id].st), cook: D.RECIPES.some(R => ANYF.can(R, a.inv || {}, D.ITEMS)),   // 📔 has its stamp already · 🍳 the bag holds what a dish needs
     favour: D.FOLK.town.some(f => a.folk?.[f.id]?.req !== d), story: !town.msOf(a).end, home: inOwnHome(a),
     veg: a.house >= 0 && Math.max(free.carrot || 0, free.strawberry || 0) >= FARM.FIELD_SEEDS && (a.furniture || []).some(k => town.fbase(k) === 'gfield' && a.fpos?.[k]?.[0] === town.YARD_FL && !a.ycrops?.[k]),
     dist: id => near(id === 'chat' ? town.npcs.filter(n => town.FOLK_DEF[n.fid]) : id === 'veg' ? [yard] : (NX.GOALS[id].at || []).map(k => ST[k])),
@@ -203,7 +203,7 @@ function nxMsg(a, m) {
 function quest(a, type, n = 1, catchInfo = null) {
   ledSweep(a);
   if ((type === 'work' || type === 'deliver' || type === 'treat' || type.startsWith('job_') || type === 'sell' && a.career === 'merchant') && now() - (a._jd || 0) > 1500) { a._jd = now(); stat(a, 'jobDone'); tgRun(a, 'job'); nxEv(a, 'task'); }   // 📕 any career task (one per action, even if it fires two quest types)
-  nbEv(a, type === 'eat' ? 'buy' : type, n); obEv(a, type); town.coopEv(a, type, n); tgRun(a, 'q.' + type); nxEv(a, 'q.' + type, n);
+  nbEv(a, type === 'eat' ? 'buy' : type, n); obEv(a, type); town.coopEv(a, type, n); town.wkEv(a, 'q', type, n); tgRun(a, 'q.' + type); nxEv(a, 'q.' + type, n);
   const evs = Q.progress(a, type, n); ledSweep(a, '📜 รางวัลเควสต์');
   for (const e of evs) {
     if (catchInfo) catchInfo.quests.push(e);

@@ -96,7 +96,7 @@ const FISH_RATE = 0.45;
 // (12 energy a dish, ~0.75 dishes a minute on natural energy => ~55 LC/min at Lv.1, on par with police; cheaper ingredients bought from players are extra profit)
 const CHEF_MARGIN = 72;   // the old flat fee; dishes now pay by steps: chefM(id) (server/chef.js)
 const R_BY = Object.fromEntries(D.RECIPES.map(r => [r.id, r])), chefM = id => R_BY[id] ? CHEF.margin(R_BY[id]) : CHEF_MARGIN;
-const CHEF_COST = Object.fromEntries(D.RECIPES.map(r => [r.id, Object.entries(r.in).reduce((s, [k, q]) => s + Math.ceil(D.ITEMS[k].base * 1.3) * q, 0)]));                       // the fish club pays this share of the market price (fishing sits just above begging on the pay ladder)                         // ...and sell at a big markup
+const CHEF_COST = Object.fromEntries(D.RECIPES.map(r => [r.id, require('./anyfish')(D.ANY).cost(r, D.ITEMS)]));                       // the fish club pays this share of the market price (fishing sits just above begging on the pay ladder)                         // ...and sell at a big markup
 function marketPrice(id) {
   const it = D.ITEMS[id];
   let p = it.base * market[id].mult;

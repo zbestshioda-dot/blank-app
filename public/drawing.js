@@ -183,7 +183,7 @@ function draw(t) {
     } }]);
     for (const st of wd?.stalls || []) if (vis(st.x, st.y, 4)) ents.push([st.y + .3, 41, { draw(X, Y) { drawStall(st, X, Y); } }]);
   }
-  if (A?.id === 'town') { xtraEnts(ents, vis); cuEnts(ents, vis); nyEnts(ents, vis); }
+  if (A?.id === 'town') { xtraEnts(ents, vis); wkEnts(ents, vis); cuEnts(ents, vis); nyEnts(ents, vis); }
   if (TOX && A?.id === 'toxic') for (const n of TOX) if ((n.hp > 0 || n.k === 'tree') && vis(n.x, n.y, 3)) ents.push([n.y + .3, 77, n]);
   if (Date.now() + clockOff < (G.xmasEnd || 0) && vis(XMAS_DEER.x, XMAS_DEER.y, 3)) ents.push([XMAS_DEER.y + .3, 6, XMAS_DEER]);   // 🎄 the showcase reindeer pulling the sleigh   // manholes, puddles, grass tufts lie flat
   if (myRoom?.rk === 'house') fmEnts(ents, vis); else FM.act = [];   // 💍 family.js
@@ -191,7 +191,7 @@ function draw(t) {
   for (const tr of G.trees) if (vis(tr[0] + .5, tr[1] + 1, 4) && !hqHides(tr[0] + .5, tr[1] + .5)) ents.push([tr[1] + .95, 2, tr]);
   for (const h of HQS) if (h.area === A?.id && vis(h.tx + 3, h.ty + 3, 8)) ents.push([h.ty + 3, 14, { fx: 'ghq', h }]);
   if (HQP && A?.id) ents.push([-1e9 + 1, 14, { fx: 'hqzone' }]);
-  for (const f of roomFurniture) if (vis(f[1], f[2], 4) && !(indoorProps.has(f) && (f[3] === 'wall' || floorTextiles.test(f[0])))) ents.push([/rug|carpet|welcome|f_mat|k_mat|ad_mat|ad_neon|br_stage|^~|^y_soil/.test(f[0]) ? -1e9 : f[2] + (indoorProps.has(f) && /^(br_tap|x_bell|x_pos|x_dishrack|x_souppot)$/.test(f[0]) ? 1.2 : 0), 3, f]);   // rugs and mats lie on the floor: always under people
+  for (const f of roomFurniture) if (vis(f[1], f[2], 4) && !(indoorProps.has(f) && (f[3] === 'wall' || floorTextiles.test(f[0])))) ents.push([/rug|carpet|welcome|f_mat|k_mat|ad_mat|ad_neon|br_stage|^~|^y_soil/.test(f[0]) ? -1e9 : (f[6]?.s || f[2]) + (indoorProps.has(f) && /^(br_tap|x_bell|x_pos|x_dishrack|x_souppot)$/.test(f[0]) ? 1.2 : 0), 3, f]);   // rugs and mats lie on the floor: always under people
   if (A?.id === 'town') for (const s of G.stations) if (s.type === 'ride' && vis(s.cx, rideBottom(s), 10)) ents.push([s.k === 'pool' || s.k === 'bumper' ? -1e8 : rideBottom(s), 8, s]);
   { const c = A?.id === 'town' && STN('ride_bumper'); if (c && vis(c.cx, rideBottom(c), 10)) ents.push([rideBottom(c), 41, { draw(X, Y) { arenaFront(c, X, Y); } }]); }   // the arena's near wall, before the cars
   if (A?.id === 'temple' || A?.id === 'town') { crowdEnts(A, ents, vis); wlEnts(A, ents, vis); }
@@ -277,9 +277,9 @@ function draw(t) {
     else if (k === 2) { const tr = e, gu = wind, sw = (Math.sin(t / 1300 + tr[0] * .7 + tr[1] * .4) * .022 + Math.sin(t / 470 + tr[0]) * .006) * (1 + gu * 2.2) - gu * .05 * (1 + .3 * Math.sin(t / 260 + tr[0])), bx = (tr[0] + .5) * TS + X, byy = (tr[1] + 1.05) * TS + Y; ctx.save(); ctx.translate(bx, byy); ctx.transform(1, 0, -sw, 1, 0, 0); ctx.translate(-bx, -byy); spr(tr[2], tr[0] + .5, tr[1] + 1.05, X, Y); ctx.restore(); }   // trees sway in the breeze
     else if (k === 3) {
       if (e[0][0] === '~') drawStairs(e[1], e[2], e[0] === '~stairs_d', X, Y);
-      else if (e[3] === 'ghost') { const bad = !!placeBad(); decoGrid(e[1], e[2], X, Y, bad); ctx.globalAlpha = placing?.set ? .95 : .72 + Math.sin(t / 260) * .16; { const a = atlas?.sprites?.[e[0]]; decoBtnsAt(e[1] * TS + X, e[2] * TS + Y - (a ? a[3] / atlas.tile * TS : TS) - 6, bad); } if (bad) ctx.filter = 'sepia(1) saturate(6) hue-rotate(-50deg)'; if (!(e[0].startsWith('y_soil') && drawSoil(e, X, Y))) sprF(e[0], e[1], e[2], X, Y, e[5]); ctx.filter = 'none'; ctx.globalAlpha = 1; ctx.strokeStyle = bad ? '#ff4a4a' : '#ffd770'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.ellipse(e[1] * TS + X, e[2] * TS + Y, TS * .55, TS * .2, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]); if (e[4]?.spk) drawSprinkler(e, X, Y, t); }
+      else if (e[3] === 'ghost') { const bad = !!placeBad(); decoGrid(e[1], e[2], X, Y, bad); ctx.globalAlpha = placing?.set ? .95 : .72 + Math.sin(t / 260) * .16; { const a = atlas?.sprites?.[e[0]]; decoBtnsAt(e[1] * TS + X, e[2] * TS + Y - (a ? a[3] / atlas.tile * TS * (e[6]?.sc || 1) : TS) - 6, bad); } if (bad) ctx.filter = 'sepia(1) saturate(6) hue-rotate(-50deg)'; if (!(e[0].startsWith('y_soil') && drawSoil(e, X, Y))) sprF(e[0], e[1], e[2], X, Y, e[5], false, e[6]?.sc || 1); ctx.filter = 'none'; ctx.globalAlpha = 1; ctx.strokeStyle = bad ? '#ff4a4a' : '#ffd770'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.ellipse(e[1] * TS + X, e[2] * TS + Y, TS * .55, TS * .2, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]); if (e[4]?.spk) drawSprinkler(e, X, Y, t); }
       else { if (e[3]) { ctx.save(); if (!TOUCH_UI && !ECO && !FX_LOW) { ctx.shadowColor = e[3]; ctx.shadowBlur = TS * (.35 + Math.sin(t / 300) * .15); } }   // ✨ legend crafted pieces glow
-        if (!(e[4]?.tile && drawSoil(e, X, Y))) sprF(e[0] === 'n_door' && ndOpen(e) ? 'n_door1' : e[0], e[1], e[2], X, Y, e[5], indoorProps.has(e), roomSz(e, myRoom)); if (e[0] === 'n_door') ndZz(e, X, Y, t); if (e[3]) ctx.restore(); if (e[4]?.aq) drawAqFish(e, X, Y, t); else if (e[4]) drawYardCrop(e, X, Y, t); }
+        if (!(e[4]?.tile && drawSoil(e, X, Y))) sprF(e[0] === 'n_door' && ndOpen(e) ? 'n_door1' : e[0], e[1], e[2], X, Y, e[5], indoorProps.has(e), e[6]?.sc || roomSz(e, myRoom)); if (e[0] === 'n_door') ndZz(e, X, Y, t); if (e[3]) ctx.restore(); if (e[4]?.aq) drawAqFish(e, X, Y, t); else if (e[4]) drawYardCrop(e, X, Y, t); }
     }
     else if (k === 5) drawCar(e, X, Y);
     else if (k === 6) { drawPet(e, X, Y, t); if (e === XMAS_DEER) xmasSign(X, Y, t); }
@@ -385,6 +385,7 @@ function draw(t) {
   }
   if (dark > .01) meGlow(X, Y, dark);   // 👤 werewolf.js: your own warm glow in the dark
   if (!myRoom) { const violet = sky317(Date.now() + clockOff); if (violet) tint317(violet); }
+  if (!myRoom) wkGlow(X, Y, t);
   drawFw(X, Y, dark, myRoom);   // 🎆 fireworks.js
   pfm('lights');
   if (!myRoom) drawZTint(t);
@@ -444,15 +445,15 @@ function drawBarFx(r, X, Y, t) {
 }
 // home yard: locked zones lie under a hazy overgrown fog with a lock and the price of the next unlock
 function drawYardLocks(A, X, Y, t) {
-  const yz = wd?.houses?.[A.house]?.[9] || [], price = G.yard.price[yz.length];
-  for (let z = 0; z < 9; z++) {
+  const yz = wd?.houses?.[A.house]?.[9] || [], price = G.yard.price[yz.length], open = [...G.yard.start, ...yz];
+  for (let z = 0; z < G.yard.n; z++) {
     if (yzOpen(A.house, z)) continue;
-    const c = z % 3, r = Math.floor(z / 3), x0 = (A.x + 1 + c * G.yard.zw) * TS + X, y0 = (A.y + 1 + r * G.yard.zh) * TS + Y, w = G.yard.zw * TS, h = G.yard.zh * TS;
+    const [c, r] = yzAt(z), x0 = (A.x + 1 + c * G.yard.zw) * TS + X, y0 = (A.y + 1 + r * G.yard.zh) * TS + Y, w = G.yard.zw * TS, h = G.yard.zh * TS;
     if (x0 > VW || y0 > VH || x0 + w < 0 || y0 + h < 0) continue;
     ctx.fillStyle = 'rgba(28,46,24,.62)'; ctx.fillRect(x0, y0, w, h);
     ctx.strokeStyle = 'rgba(255,230,160,.55)'; ctx.lineWidth = 2; ctx.setLineDash([8, 6]); ctx.strokeRect(x0 + 3, y0 + 3, w - 6, h - 6); ctx.setLineDash([]);
     ctx.fillStyle = '#fff'; ctx.font = `${Math.round(TS * .9)}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.fillText('🔒', x0 + w / 2, y0 + h / 2 - TS * .4 + Math.sin(t / 500 + z) * 2);
-    if (A.house === me.house && price) sign(`ปลดล็อก ${money(price)}`, x0 + w / 2, y0 + h / 2 + TS * .55, { size: TS * .3 });
+    if (A.house === me.house && price && yzCan(open, z)) sign(`ปลดล็อก ${money(price)}`, x0 + w / 2, y0 + h / 2 + TS * .55, { size: TS * .3 });
   }
 }
 // 🐠 fish swimming to and fro behind the glass of a home tank

@@ -260,7 +260,11 @@ const tileAt = (x, y) => (x < 0 || y < 0 || x >= G.map.w || y >= G.map.h) ? ' ' 
 const solid = (x, y) => G.solid.includes(tileAt(Math.floor(x), Math.floor(y)));
 // the client checks with the full radius; the server allows a hair less, so rounding never causes a rejection
 // home yards: which zone a spot is in, and whether the owner has opened it up yet
-const yZone = (x, y) => clamp(Math.floor((x - 1) / G.yard.zw), 0, 2) + 3 * clamp(Math.floor((y - 1) / G.yard.zh), 0, 2);
+const yzNo = (c, r) => !r ? 21 + c : c < 2 ? 17 - 3 * c + r : c > 4 ? 3 * c + r - 7 : c + 3 * r - 5;   // column, row -> zone number (as in server/data_yards.js)
+const yzAt = z => { for (let r = 0; r < G.yard.rows; r++) for (let c = 0; c < G.yard.cols; c++) if (yzNo(c, r) === z) return [c, r]; };
+const yX = A => A.x + (A.fx || 0), yY = A => A.y + (A.fy || 0);   // the corner garden pieces are counted from: the old yard's, inside the wider one of 28 Dec
+const yZone = (x, y) => yzNo(clamp(Math.floor((x + G.yard.fx - 1) / G.yard.zw), 0, G.yard.cols - 1), clamp(Math.floor((y + G.yard.fy - 1) / G.yard.zh), 0, G.yard.rows - 1));
+const yzCan = (open, z) => { const [c, r] = yzAt(z); return z < 9 || open.includes(!r ? yzNo(c, 1) : yzNo(c < 3 ? c + 1 : c - 1, r)); };   // a new zone opens after the one between it and the house
 const yzOpen = (house, z) => G.yard.start.includes(z) || (wd?.houses?.[house]?.[9] || []).includes(z);
 // 🏡 house ground floors grow with the home level: the part not open yet is shut off (same sizes as server/data.js HOUSE_LV_SIZE)
 const HLV_SIZE = [[14, 10], [16, 10], [16, 11], [18, 11], [18, 12], [20, 12], [20, 13], [22, 14], [24, 15], [26, 16]];
@@ -276,7 +280,7 @@ function hTile(rm, tx, ty) {
   return '';
 }
 const houseLocked = (x, y) => { const rm = roomGrid[Math.floor(y) * G.map.w + Math.floor(x)]; const k = hTile(rm, Math.floor(x), Math.floor(y)); return k === 'void' || k === 'back' || k === 'side'; };
-const yardLocked = (x, y) => { if (x < G.yard.x0) return false; const a = areaOf(x, y); return !!a?.yard && !yzOpen(a.house, yZone(x - a.x, y - a.y)); };
+const yardLocked = (x, y) => { if (y < 130) return false; const a = areaOf(x, y); return !!a?.yard && !yzOpen(a.house, yZone(x - yX(a), y - yY(a))); };
 const blockedAt = (x, y) => { const r = G.radius; return yardLocked(x, y) || houseLocked(x - r, y - r) || houseLocked(x + r, y - r) || houseLocked(x - r, y + r) || houseLocked(x + r, y + r) || solid(x - r, y - r) || solid(x + r, y - r) || solid(x - r, y + r) || solid(x + r, y + r) || roomWalls.some(b => x + r > b[0] && x - r < b[1] && y + r > b[2] && y - r < b[3]); };
 
 //#part input.js
@@ -377,6 +381,7 @@ const blockedAt = (x, y) => { const r = G.radius; return yardLocked(x, y) || hou
 //#part albumview.js
 //#part cookview.js
 //#part decoview.js
+//#part plushview.js
 //#part goddata.js
 //#part transitview.js
 //#part folks.js
@@ -426,6 +431,8 @@ const blockedAt = (x, y) => { const r = G.radius; return yardLocked(x, y) || hou
 //#part gearview.js
 //#part renderpanel.js
 //#part panelhome.js
+//#part soilview.js
+//#part weekview.js
 //#part paneltown.js
 //#part panelwork.js
 //#part auctionview.js
@@ -433,7 +440,7 @@ const blockedAt = (x, y) => { const r = G.radius; return yardLocked(x, y) || hou
 //#part contacts.js
 //#part wallpaper.js
 //#part phone.js
-const AV = 'v153';   // atlas version: bump after any atlas rebuild (the texture atlas below uses it too, so phones never mix an old picture with a new map)
+const AV = 'v154';   // atlas version: bump after any atlas rebuild (the texture atlas below uses it too, so phones never mix an old picture with a new map)
 //#part maptiles.js
 //#part atlaspics.js
 //#part groundbake.js

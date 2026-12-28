@@ -223,6 +223,8 @@ function apply(ctx) {
     ['tree', .4, 46.5], ['tree_oak', 1.8, 46.9], ['tree', .3, 47.8, 46.9], ['bush', 2.65, 49.35], ['bush2', 2.1, 50.1], ['tree', .4, 51.6], ['tree_oak', 1.6, 52], ['bush', 2.3, 51.3], ['tree', .5, 54]]) P(k, x, y, sy ? { w: 0, sy } : { w: 0 });
   // the lighthouse pier: a ferry with its hooded boatman (user 25 Dec: the way to another island one day; he says nothing yet)
   P('d_ferry0', 104.7, 64.8, { w: 0 });
+  // 🎬 ครัวดึกของป้าแดง (28 Dec, docs/design/town_week.md): the cart the town builds together stands right of the fountain; drawn by public/weekview.js (being built → lit at night)
+  STATIONS.push({ id: 'latecart', type: 'week', label: 'ครัวดึกของป้าแดง', icon: '🏮', x: 55, y: 33.4, r: 2, area: 'town' }); lay(54, 32, 55, 32, 'o');
   // a closed tile must show why: the row in front of the pines kept 'T' (a tree) after its trees were gone, an unseen wall (bug 25 Dec)
   { const has = new Set(TREES.map(t => t[0] + ',' + t[1])); each(0, 0, 109, 124, (x, y) => { if (get(x, y) === 'T' && !has.has(x + ',' + y)) set(x, y, '.'); }); }
   return K.rows();

@@ -13,7 +13,7 @@ const ST = Object.fromEntries(D.STATIONS.map(s => [s.id, s]));
 const FOLK_DEF = Object.fromEntries([...D.FOLK.town, ...D.FOLK.housing].map(f => [f.id, f]));
 const FLIFE = require('./folklife');
 let hour = 0, day = 0;
-const clock = { D: { ...D, dayAt: () => day }, ST, FOLK_DEF, FLIFE, now: () => 0, folkNm: d => d.name.replace(/\s*\(.*$/, ''), hourNow: () => hour };
+const clock = { wkGuest: () => null, D: { ...D, dayAt: () => day }, ST, FOLK_DEF, FLIFE, now: () => 0, folkNm: d => d.name.replace(/\s*\(.*$/, ''), hourNow: () => hour };
 for (const x of require('./deskfolk')) FOLK_DEF[x.id] ||= x;
 vm.runInNewContext(section('const hhmm =', '\n') + '\n' + section('const folkSched =', 'function folkGoAway('), clock);
 const en = { window: { LT_EN: {} } };

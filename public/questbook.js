@@ -8,7 +8,7 @@ const qbPic = x => { const k = picOf(qbWho(x).name); return k ? `<img class="fkI
 const qbNm = g => tr(g.name).replace(/\s*\(.*$/, '');
 function qbTabs(on) {
   const d = me.quests, w = me.wquests, n = q => q ? ` ${q.list.filter(x => x.done).length}/3` : '';
-  return fkTabBar([['now', '', 'วันนี้', { fn: 'open', kind: 'quests' }], ['day', '', `เควสต์<em>${n(d)}</em>`, { fn: 'open', kind: 'quests', set: { tab: 'day' } }], ['week', '', `สัปดาห์<em>${n(w)}</em>`, { fn: 'open', kind: 'quests', set: { tab: 'week' } }], ['prize', '', 'รางวัล', { fn: 'open', kind: 'rewards' }]], on);
+  return fkTabBar([['now', '', 'วันนี้', { fn: 'open', kind: 'quests' }], ['day', '', `ประจำวัน<em>${n(d)}</em>`, { fn: 'open', kind: 'quests', set: { tab: 'day' } }], ['week', '', `สัปดาห์<em>${n(w)}</em>`, { fn: 'open', kind: 'quests', set: { tab: 'week' } }], ['prize', '', 'รางวัล', { fn: 'open', kind: 'rewards' }]], on);
 }
 // the board: three stamps and the chest
 function qbBoard(q, wk) {
@@ -21,10 +21,11 @@ function qbBoard(q, wk) {
 function qbNote(x, i, o = {}) {
   const g = qbWho(x), c = x.career ? G.careers[x.career] : null, wrong = c && me.career !== x.career, tgt = x.type === 'earn' ? workTarget(me.career) : x.type === 'dailyall' ? '' : questTgt(x.type), swap = !o.wk && !o.extra && !x.done && !me.quests.rerolled;
   const go = o.go || (tgt ? { fn: 'guide', key: tgt } : null), [, t1, sub, t2] = o.text ? [0, o.text] : tr(x.text).match(/^([^(]*)\(([^)]*)\)\s*(.*)$/) || [0, tr(x.text)], text = esc(t2 ? `${t1.trim()} ${t2}` : t1);
+  const all = x.type === 'dailyall' && !x.done ? me.quests : null, dn = all?.list.filter(y => y.done).length;   // days of all three daily quests: say what today still needs, or that it is counted and the next one is tomorrow
   return `<div class="qbN n${i % 3}${x.done ? ' done' : ''}"><button class="qbP" data-m="${svJ({ fn: 'qtalk', type: x.type })}" aria-label="${esc(qbNm(g))}">${qbPic(x)}</button>
-    <div class="qbT"><small><b>${esc(qbNm(g))}</b>${o.extra ? '<em>งานเสริม</em>' : ''}</small><p>“${esc(x.done ? g.thx : g.ask)}”</p><strong>${text}</strong>${sub ? `<small class="sb">${esc(sub)}</small>` : ''}${wrong && !x.done ? `<small class="no">ต้องเป็น${c.name}</small>` : ''}</div>
+    <div class="qbT"><small><b>${esc(qbNm(g))}</b>${o.extra ? '<em>งานเสริม</em>' : ''}</small><p>“${esc(x.done ? g.thx : g.ask)}”</p><strong>${text}</strong>${sub ? `<small class="sb">${esc(sub)}</small>` : ''}${all ? `<small class="sb">${all.bonus ? 'นับวันนี้ให้แล้ว พรุ่งนี้มาทำต่อ' : `วันนี้ทำแล้ว ${dn}/3 ข้อ ครบ 3 นับเป็น 1 วัน`}</small>` : ''}${wrong && !x.done ? `<small class="no">ต้องเป็น${c.name}</small>` : ''}</div>
     <div class="qbD"><span class="fkBar"><s style="width:${Math.min(100, x.p / x.n * 100)}%"></s><b>${x.p.toLocaleString()}/${x.n.toLocaleString()}</b></span>${fkCoin(x.reward)}</div>
-    ${x.done ? '<i class="qbS">สำเร็จ</i>' : go || swap ? `<div class="fkBt">${go ? B('ไปเลย', go, 'primary') : ''}${swap ? B('ขอเปลี่ยน', { t: 'quest_reroll', i }, 'flat') : ''}</div>` : ''}</div>`;
+    ${x.done ? '<i class="qbS">สำเร็จ</i>' : all && !all.bonus ? `<div class="fkBt">${B('ดูเควสต์ประจำวัน', { fn: 'open', kind: 'quests', set: { tab: 'day' } }, 'primary')}</div>` : go || swap ? `<div class="fkBt">${go ? B('ไปเลย', go, 'primary') : ''}${swap ? B('ขอเปลี่ยน', { t: 'quest_reroll', i }, 'flat') : ''}</div>` : ''}</div>`;
 }
 function questsPanel(p) {
   const q = me.quests; if (!q) return '';
