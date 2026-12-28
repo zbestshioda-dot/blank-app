@@ -303,6 +303,49 @@ function edgeDraw(kind, side, px, py) {
 // T0 T1 cliff under a lawn · L/R lawn beside · (B: lawnOver draws the lawn below) · CUL/CUR lawn only on the upper diagonal · KUR/KUL lawn above and beside
 const BANK_IMG = new Image(), BANK_K = ['T0', 'T1', 'T2', 'L', 'R', 'B', 'CUL', 'CUR', 'KUR', 'KUL'];
 BANK_IMG.onload = () => { seaGround(); clearGroundCache(); }; BANK_IMG.src = 'assets/bank.webp?v=1';
+// Keep the accents inside the middle of each side, clear of corner masks.
+function vergeDetail(tx, ty, px, py, side, pond, toxic) {
+  const t = hash(tx + side * 13, ty - 7) * 2;
+  const winter = SEA.k === 'w' && !toxic;
+  ctx.save();
+  ctx.translate(px + TS / 2, py + TS / 2);
+  ctx.rotate(side * Math.PI / 2);
+  ctx.scale(TS / 48, TS / 48);
+  ctx.translate(t * 16 - 8, -24);
+  if (pond) {
+    for (let i = 0; i < 3; i++) {
+      const x = i * 6 - 6, y = 5 + (i === 1 ? 2 : 0);
+      ctx.fillStyle = '#20434d77';
+      ctx.beginPath();
+      ctx.ellipse(x, y + 1, 4, 2.6, 0, 0, 7);
+      ctx.fill();
+      ctx.fillStyle = winter ? '#ecf7ff' : i === 1 ? '#d6bb8f' : '#ae9d7d';
+      ctx.beginPath();
+      ctx.ellipse(x, y, 3.6, 2.2, 0, 0, 7);
+      ctx.fill();
+    }
+    ctx.strokeStyle = '#dcfff8b0';
+    ctx.beginPath();
+    ctx.moveTo(-8, 11);
+    ctx.quadraticCurveTo(0, 14, 7, 11);
+    ctx.stroke();
+  }
+  const light = winter ? '#ffffff' : toxic ? '#c2df52' : SEA.k === 'a' ? '#ffd073' : '#bfdd72';
+  ctx.fillStyle = winter ? '#adc6d8' : toxic ? '#485131' : SEA.k === 'a' ? '#aa6638' : '#527b39';
+  ctx.beginPath();
+  ctx.moveTo(-6, 0);
+  ctx.lineTo(-4, 4);
+  ctx.lineTo(-2, 2);
+  ctx.lineTo(0, 5 + t);
+  ctx.lineTo(2, 2);
+  ctx.lineTo(5, 4);
+  ctx.lineTo(6, 0);
+  ctx.fill();
+  ctx.fillStyle = light;
+  ctx.fillRect(-5, 0, 9, 1.4);
+  ctx.fillRect(-1, 1, 1.5, 2);
+  ctx.restore();
+}
 function bankDraw(tx, ty, px, py) {
   if (!BANK_IMG.naturalWidth) return;
   const gr = (a, b) => MAT(gAt(tx + a, ty + b)) === 'grass', u = gr(0, -1), l = gr(-1, 0), r = gr(1, 0), S = Math.ceil(TS) + 1, P = BANK_IMG.naturalHeight;
@@ -316,6 +359,9 @@ function bankDraw(tx, ty, px, py) {
   if (!u && !l && gr(-1, -1)) put('CUL');
   if (!u && !r && gr(1, -1)) put('CUR');
   if (gr(0, 1) && l) lawnOver('Q', 0, tx, ty, px, py); if (gr(0, 1) && r) lawnOver('Q', 4, tx, ty, px, py);   // the lower corners are round too
+  for (let d = 0; d < 4; d++) {
+    if (gr(...SIDES[d])) vergeDetail(tx, ty, px, py, d, true, false);
+  }
 }
 // 🧱 kerb stones from the user's ground sheet, and the wet sand + foam of the beach (22 Dec, tools/cut_kerb.py): one frame a tile, all edges straight
 const KERB_IMG = new Image(), KERB_K = ['S', 'E', 'W', 'N', 'R', 'dSE', 'dSW', 'dNE', 'dNW'];
@@ -415,7 +461,11 @@ function drawEdges(tx, ty, px, py) {
     if (me === 'sand') { if (!SNOW && at(1, 0) === 'water' && gArea(tx, ty)?.id === 'town') kerbPut(9 + (ty & 3), 0, px, py); return; }   // the last sand is wet
     if (me !== 'road' && me !== 'pave') return;
     if (me === 'road') { for (let d = 0; d < 4; d++) { const nb = at(...SIDES[d]); if (nb && nb !== 'road') edgeDraw('curbShadow', d, px, py); } return; }
-    paveEdges(tx, ty, px, py, at); return;
+    paveEdges(tx, ty, px, py, at);
+    for (let d = 0; d < 4; d++) {
+      if (at(...SIDES[d]) === 'grass') vergeDetail(tx, ty, px, py, d, false, inTXA(tx, ty));
+    }
+    return;
   }
   if (me === 'water') return;   // the shore is drawn as one smooth curve by coastPass
   if (me === 'sand' && !SNOW) return;   // beach beside a lawn: sandPass blends it along a curve

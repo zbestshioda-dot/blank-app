@@ -219,6 +219,56 @@ function sprF(name, cx, by, X, Y, flip, indoor = false, scale = 1) {   // a spri
   if (!flip) return spr(name, cx, by, X, Y, scale, indoor);
   const px = Math.round(cx * TS + X); ctx.save(); ctx.translate(px, 0); ctx.scale(-1, 1); const r = spr(name, 0, by, 0, Y, scale, indoor); ctx.restore(); return r;
 }
+// Small outcrops on the outer cliffs and mineral seams in the poisoned woods.
+function rockDetail(name, tx, ty, px, py) {
+  const cliff = name === 'g_cliff', trail = name === 'tx_g2';
+  const t = hash(tx - 12, ty + 8) * 2;
+  if (!cliff && t > (trail ? .48 : .72)) return;
+  ctx.save();
+  ctx.translate(px + TS * (.38 + .48 * hash(tx, ty + 9)), py + TS * (.38 + .48 * hash(tx + 7, ty)));
+  ctx.scale(TS / 48, TS / 48);
+  if (cliff) {
+    ctx.scale(t > .5 ? -1 : 1, .7 + .5 * t);
+    ctx.fillStyle = '#56444294';
+    ctx.beginPath();
+    ctx.moveTo(-14, -2);
+    ctx.lineTo(-7, -8);
+    ctx.lineTo(9, -6);
+    ctx.lineTo(14, 2);
+    ctx.lineTo(6, 10);
+    ctx.lineTo(-10, 6);
+    ctx.fill();
+    ctx.fillStyle = SEA.k === 'w' ? '#e0edf5' : '#d8b991';
+    ctx.beginPath();
+    ctx.moveTo(-14, -2);
+    ctx.lineTo(-7, -8);
+    ctx.lineTo(9, -6);
+    ctx.lineTo(4, 0);
+    ctx.fill();
+    ctx.strokeStyle = '#f3dbbb99';
+    ctx.beginPath();
+    ctx.moveTo(4, 0);
+    ctx.lineTo(6, 8);
+    ctx.stroke();
+  } else {
+    ctx.strokeStyle = '#342c43ab';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(-10, 4);
+    ctx.lineTo(-2, 1);
+    ctx.lineTo(-4, -3);
+    ctx.lineTo(7, -6);
+    ctx.stroke();
+    ctx.strokeStyle = trail ? '#ccb784' : '#bcdc52';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.fillStyle = trail ? '#97795f' : '#c1e969';
+    ctx.beginPath();
+    ctx.ellipse(5, 3, 2 + t, 1.6, 0, 0, 7);
+    ctx.fill();
+  }
+  ctx.restore();
+}
 function tex(name, tx, ty, px, py) {
   const T = TEXA?.sprites[name], s = T || atlas && atlasImg && atlas.sprites[name]; if (!s) return false;
   const q = T ? TEXA.tile : atlas.tile, img = T ? TEXA.img : atlasImg;
@@ -226,6 +276,7 @@ function tex(name, tx, ty, px, py) {
   // (only the outer rim of the 2x2 block is skipped, so the pattern runs on unbroken across the middle of the block: no grid on cobbles)
   const ix = tx & 1, iy = ty & 1;
   ctx.drawImage(img, s[0] + (ix ? q : 1), s[1] + (iy ? q : 1), q - 1, q - 1, Math.floor(px), Math.floor(py), Math.ceil(TS) + 1, Math.ceil(TS) + 1);
+  if (name === 'g_cliff' || name === 'tx_g1' || name === 'tx_g2') rockDetail(name, tx, ty, px, py);
   return true;
 }
 // your own house: the floor / wallpaper picked for this storey (wd.houses[i][14] = { storey: [floor, wall] })
