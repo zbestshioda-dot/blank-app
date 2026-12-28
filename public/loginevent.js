@@ -223,6 +223,7 @@ const FN = {
   price(m, root) { send({ t: 'act', st: m.st, a: m.op, price: m.zero ? 0 : +root.querySelector('#' + m.inp).value || 0 }); },
   guide(m) { closePanel(); setGuide(m.key, false, true); },
   resignAsk() { resignAsk(); },
+  nextJob(m) { closePanel(); send({ t: 'mission', op: 'start', car: m.car, st: m.st, idx: m.idx }); },   // ⏭️ the next mission from the jobs window: picked = on the way
   guidePt(m) { closePanel(); guide = { x: m.x, y: m.y, area: m.area, label: m.label }; toast(`นำทางไป ${m.label}`, '📍'); paintNav(); placeLog(); },
   tut() { closePanel(); nsHow(true); },
   map() { closePanel(); openMap(); },

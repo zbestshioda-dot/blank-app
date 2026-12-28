@@ -17,7 +17,7 @@ const pay = (E, c, L, v) => { add(E.car, c, v); lvAt(E, c, L)[0] += v; };
 const minute = (E, c, L) => { add(E.cmin ||= {}, c, 1); lvAt(E, c, L)[1]++; };
 const shift = (E, c, g, v, min) => { const r = (E.sh ||= {})[c] ||= { S: 0, A: 0, B: 0, C: 0, x: 0, pay: 0, min: 0 }; r[r[g] === undefined || !g ? 'x' : g]++; r.pay += v; r.min = +(r.min + min).toFixed(2); };
 // how: 'ok' done, 'late' ran out of time, 'quit' given up; min = minutes it took, part = share of the time allowed
-const mission = (E, c, how, min = 0, part = 0, v = 0, stars = 0) => { const r = (E.ms ||= {})[c] ||= { ok: 0, late: 0, quit: 0, min: 0, part: 0, pay: 0, star: 0 }; r[how]++; if (how === 'ok') { r.min = +(r.min + min).toFixed(2); r.part = +(r.part + part).toFixed(3); r.pay += v; r.star += stars; } };
+const mission = (E, c, how, min = 0, part = 0, v = 0, stars = 0, games = 0, skips = 0) => { const r = (E.ms ||= {})[c] ||= { ok: 0, late: 0, quit: 0, min: 0, part: 0, pay: 0, star: 0 }; r[how]++; if (how === 'ok') { r.min = +(r.min + min).toFixed(2); r.part = +(r.part + part).toFixed(3); r.pay += v; r.star += stars; r.gm = (r.gm || 0) + games; r.sk = (r.sk || 0) + skips; } };
 // one day's labels -> [new money, gone, changed hands] as { label: LC }
 function split(E) {
   const I = { ...E.in }, O = { ...E.out }, mv = {}; let p2p = E.p2p || 0;
