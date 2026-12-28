@@ -1,0 +1,15 @@
+/* 📅 appointments and 🃏 แผนซ้อนแผน (public/meetview.js, plotview.js) */
+.mtF{flex:none;width:52px;height:56px;border-radius:13px;object-fit:cover;object-position:top;background:#efdfbd}
+.tdP .mtF{position:absolute;left:50%;bottom:0;width:auto;height:116px;border-radius:0;background:none;transform:translateX(-50%)}
+.bkT.gstT>.mtF{width:50px;height:54px;object-fit:cover}
+.mtQ{display:flex;align-items:center;gap:10px;text-align:left}.mtQ span{flex:1;min-width:0;line-height:1.45}.mtQ b{display:block}
+.mtG{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:7px 0 11px;padding-bottom:9px;border-bottom:1px dashed #c79a5c;font-size:13.5px}
+.plL{display:grid;gap:8px;margin:0 12px}.plR{display:flex;align-items:center;gap:11px;min-height:54px;padding:6px 12px;border-radius:15px;background:#f0e2c2;box-shadow:0 0 0 1.5px var(--line);color:#7a5a30}
+.plR.ok,.plR.now{background:var(--paper);color:var(--ink)}.plR.now{box-shadow:0 0 0 2.5px #b4552d}
+.plR>i{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:2px dashed #b98d52;box-sizing:border-box;font-style:normal;font-weight:700;font-size:14px}.plR.ok>i{border:0;background:#4c8a42;color:#fff}.plR.now>i{border:0;background:#b4552d;color:#fff}
+.plR>span{flex:1;min-width:0}.plR b{display:block;font-size:16px;line-height:1.3}.plR small{display:block;font-size:13px;line-height:1.35}
+.plX{display:flex;flex-wrap:wrap;gap:8px;margin:0 12px}.plX span{padding:7px 14px;border-radius:12px;border:1.5px dashed #b98d52;color:#7a5a30;font-size:14px}.plX .on{border-style:solid;border-color:#b4552d;background:#fff0dd;color:#8a3a18;font-weight:700}
+.plY{margin:14px 12px 0}
+@media(min-width:640px){.tdL:has(>:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}}
+.plH{margin-right:56px}.plR>.fkBt{flex:none;margin:0;padding:0}
+@media(min-width:640px){.tdL.tdL1{grid-template-columns:1fr}.tdL.tdL2{grid-template-columns:repeat(2,minmax(0,1fr))}}

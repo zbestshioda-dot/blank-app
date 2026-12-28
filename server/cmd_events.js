@@ -17,6 +17,8 @@ module.exports = town => {
     haunt: (a, m) => hgOp(a, m),
     week: (a, m) => weekOp(a, m),   // 🎬 the story of the week
     cap: (a, m) => town.capOp(a, m),   // 📮 the time capsule
+    meet: (a, m) => town.meetOp(a, m),   // 📅 an appointment with a townsperson
+    plot: (a, m) => town.plotOp(a, m),   // 🃏 แผนซ้อนแผน
     fair: (a, m) => {                       // the end of a fair mini-game: the score is checked against how long the game took
       const g = a.fairG;
       if (g && m.op === 'grab' && g.k === 'claw' && m.id === g.id && g.grab == null) {   // 🧸 the claw closes: tell only now whether that toy holds

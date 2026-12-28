@@ -133,7 +133,7 @@ function obEv(a, key) {
   earn(a, r.money, true); if (r.gems) a.gems = (a.gems || 0) + r.gems;
   toast(a, r.fin ? `🎉 จบช่วงเริ่มต้นแล้ว! ได้ ${money(r.money)} + 💎${r.gems} · ปุ่มทั้งหมดเปิดแล้ว` : `✅ ${r.step.text} · ได้ ${money(r.money)}`, r.fin ? '🎉' : '✅');
   send(a, { t: 'ob', s: a.ob.s, fin: r.fin ? 1 : 0 }); markMe(a);
-  if (r.fin) nxStart(a);
+  if (r.fin) { nxStart(a); town.meetAsk(a, 'dam', 1); }
 }
 // 🪧 three signs after the starter goals (rules: server/nextgoal.js). Every nxEv call sits where the thing really worked, never on the tap alone
 let nxQuiet = false, nxSeen = 0;   // too many ✕ across the town: the signs stop coming up by themselves (looked at once an hour)
@@ -161,9 +161,9 @@ function wayPick(a, k) {
   const go = OB.WAYS[k] ? NX.way(a, nxCtx(a), OB.WAYS[k], OB.WAY_PAY) : ''; nxGift(a, go);
   markMe(a); send(a, { t: 'way', k, go }); if (OB.WAYS[k] && !go) send(a, { t: 'next', pop: 1 });
 }
-function wayEnd(a) { earn(a, OB.END.money, true); a.gems = (a.gems || 0) + OB.END.gems; toast(a, `🎉 เริ่มชีวิตใหม่ได้แล้ว! ได้อีก ${money(OB.END.money)} + 💎${OB.END.gems}`, '🎉'); }
+function wayEnd(a) { earn(a, OB.END.money, true); a.gems = (a.gems || 0) + OB.END.gems; toast(a, `🎉 เริ่มชีวิตใหม่ได้แล้ว! ได้อีก ${money(OB.END.money)} + 💎${OB.END.gems}`, '🎉'); town.meetAsk(a, 'dam', 1); }   // 📅 the first life ends with something for tomorrow
 function nxEv(a, key, n = 1) {
-  town.mtEv(a, key);   // 🤝 the pair book of a newcomer and a helper (town_mentor.js): the helper has no signs
+  town.meetEv(a, key); town.mtEv(a, key);   // 📅 an appointment (town_meet.js) · 🤝 the pair book of a newcomer and a helper (town_mentor.js): the helper has no signs
   if (!a.nx) return;
   const r = NX.ev(a, key, n, () => nxCtx(a), town.dayKey()); if (!r) return;
   markMe(a); if (!r.done) return;

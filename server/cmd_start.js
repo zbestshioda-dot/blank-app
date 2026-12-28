@@ -13,7 +13,7 @@ module.exports = town => {
     refuse: (a, m) => { if (!cd(a, 'refuse', 2000, true)) return; refUse(a, m.code); return refSend(a); },
     tg: (a, m) => { if (m.op === 'skip' && TGD.skip(a, now())) { markMe(a); toast(a, 'ปิดคู่มือเมืองแล้ว', '📘'); } return; },
     xtra: (a, m) => xtraSend(a),
-    td: (a, m) => { if (!m.k || m.k === 'auto') { town.soonSend(a); send(a, town.capView(a)); town.gvSend(a); } },   // ☀️ "วันนี้" page opened / a card pressed: only counted (useMark in town_stats.js)
+    td: (a, m) => { if (!m.k || m.k === 'auto') { town.soonSend(a); send(a, town.capView(a)); town.gvSend(a); town.meetSend(a); town.plotSend(a); } },   // ☀️ "วันนี้" page opened / a card pressed: only counted (useMark in town_stats.js)
     n3: (a, m) => n3Claim(a),
     lifeGoal: (a, m) => selectLifeGoal(a, m.id),
     achclaim: (a, m) => achClaim(a, String(m.id || 'all')),

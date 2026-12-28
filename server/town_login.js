@@ -372,7 +372,7 @@ function achClaim(a, id) {
 
 // 🌅 "วันนี้" asks what waits next (public/backview.js)
 function soonSend(a) {
-  const v = loginView(a), n = v.streak + 1; send(a, { t: 'soon', L: BACK.soon(a, { t: now(), s3: S3_OPEN, week: town.week.cur, pay: { n: v.tomorrow, g: n % 7 ? 2 : 10, big: v.toBig === 1 } }) });
+  const v = loginView(a), n = v.streak + 1; send(a, { t: 'soon', L: BACK.soon(a, { t: now(), s3: S3_OPEN, week: town.week.cur, nm: f => String(town.FOLK_DEF[f]?.name || '').replace(/\s*\(.*$/, ''), pay: { n: v.tomorrow, g: n % 7 ? 2 : 10, big: v.toBig === 1 } }) });
 }
 
 return {

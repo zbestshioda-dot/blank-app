@@ -37,7 +37,7 @@ function onlineStats() {
 // a.lastDid = the last thing someone did, so the stats can show what quitters were doing just before they stopped coming.
 const USE_SKIP = new Set(['pn', 'act', 'p', 'ping', 'look', 'info', 'sealsee', 'fbinfo', 'mailread', 'mailget', 'ledger', 'achsync', 'lbnseen', 'afk', 'hc', 'pushsub', 'storylog', 'stockhist', 'refcode', 'lkv', 'homes', 'show', 'frecs', 'god', 'nbev', 'run', 'cal', 'glink', 'login', 'xtra', 'ev7', 'nb.pwa', 'unstick', 'exit', 'enter', 'pic']);
 const stKey = st => { if (st.type === 'exit') return null; const sl = String(st.label || st.type).replace(/\s*#?\d+$/, ''); return st.type === 'door' ? '🚪 เข้า' + sl : `${st.icon || '📍'} ${sl}`; };
-const TD_K = ['work', 'folk', 'story', 'new', 'try', 'news', 'goal', 'auto', 'soon'];   // ☀️ the cards of the "วันนี้" page (public/today.js)
+const TD_K = ['work', 'folk', 'story', 'new', 'try', 'news', 'goal', 'auto', 'soon', 'meet', 'plot'];   // ☀️ the cards of the "วันนี้" page (public/today.js)
 function useMark(a, m) {
   if (!a.login || isAdmin(a) || typeof m.t !== 'string') return;
   const st = (m.t === 'act' || m.t === 'enter') && ST[m.st];

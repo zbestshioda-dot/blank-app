@@ -252,6 +252,7 @@ function onTap(sx, sy) {
     return petPlay(q, true);
   }
   if (GVA.act.length && gstTap(wx, wy)) return;   // 🌼 guestview.js
+  if (WT.act.length && wtTap(wx, wy)) return;   // 📅🃏 meetview.js
   if (GZ.a && gzTap(wx, wy)) return;   // 🧟 gardzombie.js
   if (FM.act.length && fmTap(wx, wy)) return;   // 💍 family.js
   let hit = null, hd = .8;

@@ -133,7 +133,7 @@ module.exports = town => {
       if (!pay(a, E.wishCost)) return;
       e.wn++; const win = !e.ww && Math.random() < 1 / E.wishOdds, f = pick(D.FORTUNES);
       if (win) { e.ww = 1; a.money += E.wishWin; a.earned += E.wishWin; stat(a, 'wishwin'); joy(a, 8); feed(`⛲✨ ${a.name} โยนเหรียญที่น้ำพุแล้วได้ ${money(E.wishWin)}!`); }
-      markMe(a); send(a, { t: 'egg', k: 'wish', win: win ? E.wishWin : 0, f });
+      markMe(a); send(a, { t: 'egg', k: 'wish', win: win ? E.wishWin : 0, f }); nxEv(a, 'wish');
       if (ev('rain')) setTimeout(() => a.ws && funEgg(a, 'wish_rain'), 600);
       if (e.wn >= Math.min(10, E.wishDay)) setTimeout(() => a.ws && funEgg(a, 'wish_10'), 1100);
       return;

@@ -21,7 +21,7 @@ function pushTick() {
   }
   const wk = town.week.cur, story = WEEKS.find(s => s.id === wk?.id)?.name || '';
   for (const o of accounts.values()) if (o.push?.length && !o.ws && o.lastLogin && o.lastLogin < today) {   // one line each: the real thing that waits, else somebody misses them, else their row of days
-    const w = town.capNudge(o) || BACK.nudge(o, { t: now(), s3: town.S3_OPEN, week: wk, story, login: lk(o), n3: town.n3View(o) }); if (w) { PUSH.send(o, w.t, w.b, { tag: 'back', ttl: 4 * 3600 }); continue; }
+    const w = town.capNudge(o) || BACK.nudge(o, { t: now(), s3: town.S3_OPEN, week: wk, story, login: lk(o), nm: f => String(town.FOLK_DEF[f]?.name || '').replace(/\s*\(.*$/, ''), n3: town.n3View(o) }); if (w) { PUSH.send(o, w.t, w.b, { tag: 'back', ttl: 4 * 3600 }); continue; }
     const gap = Math.round((Date.parse(today) - Date.parse(o.lastLogin)) / 864e5);
     if (gap <= 5 && o.pushBack !== o.lastLogin && !(gap === 1 && (o.loginStreak || 0) >= 2 && !o.npcLove)) {   // 💌 away 1-5 days: their sweetheart (or closest townsperson) misses them, once per absence
       const lv = o.npcLove && town.FOLK_DEF[o.npcLove.id], best = lv ? null : Object.entries(S3.alive(o) || {}).filter(([id, f]) => town.FOLK_DEF[id] && f.p >= 3).sort((x, y2) => y2[1].p - x[1].p)[0], def = lv || (best && town.FOLK_DEF[best[0]]);

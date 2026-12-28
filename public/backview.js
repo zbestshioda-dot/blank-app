@@ -10,8 +10,8 @@ function bkWhen(at, now = Date.now() + clockOff) {
   return tr(n <= 0 ? 'วันนี้' : n === 1 ? 'พรุ่งนี้' : n < 7 ? BK_D[d.getUTCDay()] : cpDay(at)) + c;
 }
 const BK_T = { egg: ['nb/egg', 'ไข่ฟัก'], story: ['hud/story', 'บทใหม่ของรถสาย 99'], letter: ['hud/mail', 'จดหมายฉบับใหม่จากชาวเมือง'], ride: ['hud/bus', 'รถสาย 99 เที่ยวใหม่'], week: ['hud/news', 'เรื่องใหม่ของเมือง'], vote: ['hud/news', 'เปิดโหวตเรื่องของเมือง'], party: ['nb/firework', 'งานเปิดที่ลานน้ำพุ'],
-  cap: ['capsule/cap_shut', 'จดหมายในแคปซูลเปิดได้'], pay: ['nb/coin', 'โบนัสเข้าเมือง'], gift: ['nb/gift', 'ของต้อนรับกลับเมือง'] };
-const bkRow = x => { const [p, t] = BK_T[x.k]; return `<div class="bkR"><img src="assets/${p}.webp?v=d1" alt=""><span><b>${x.big ? 'รางวัลใหญ่เข้าเมือง' : x.n && x.k === 'egg' ? `ไข่ของ${esc(x.n)}ฟัก` : t}</b>${x.g ? `<small>${fkCoin(x.n)} ${fkGem(x.g)}</small>` : ''}</span><em>${bkWhen(x.at)}</em></div>`; };
+  cap: ['capsule/cap_shut', 'จดหมายในแคปซูลเปิดได้'], pay: ['nb/coin', 'โบนัสเข้าเมือง'], gift: ['nb/gift', 'ของต้อนรับกลับเมือง'], meet: ['hud/heart', 'นัดกับชาวเมือง'], plot: ['hud/mail', 'แผนซ้อนแผน ตอนต่อไป'] };
+const bkRow = x => { const [p, t] = BK_T[x.k]; return `<div class="bkR"><img src="assets/${p}.webp?v=d1" alt=""><span><b>${x.big ? 'รางวัลใหญ่เข้าเมือง' : x.n && x.k === 'egg' ? `ไข่ของ${esc(x.n)}ฟัก` : x.n && x.k === 'meet' ? `นัด${esc(x.w)}กับ${esc(x.n)}` : t}</b>${x.g ? `<small>${fkCoin(x.n)} ${fkGem(x.g)}</small>` : ''}</span><em>${bkWhen(x.at)}</em></div>`; };
 function bkNext() {
   const L = [...(BKS || []), ...cpNext()].filter(x => BK_T[x.k] && x.at > Date.now() + clockOff); if (!L.length) return '';
   const s = pushState(), can = G.vapid && (s === 'off' || s === 'no' && /iP(hone|ad|od)/.test(navigator.userAgent));

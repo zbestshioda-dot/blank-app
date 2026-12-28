@@ -43,13 +43,13 @@ function folkNear(a, def, npcId) {
 function folkTalkDesk(a, m) {
   const def = town.FOLK_DEF[String(m.fid || '')]; if (!def || !def.desk && !(FAM.married(a) && a.fam.id === def.id) || !folkNear(a, def)) return;
   nbEv(a, 'chat'); tgRun(a, 'folktalk'); nxEv(a, 'folktalk'); tourHint(a, 'folktalk');   // A validated greeting counts even after today's friendship bonus.
-  town.wkEv(a, 'ask', def.id); const f = folkOf(a, def.id), d = dayKey(); if (f.talk === d) return; f.talk = d; folkAdd(a, def, 1, `คุยกับ${def.name}`); quest(a, 'folk');
+  town.wkEv(a, 'ask', def.id); const f = folkOf(a, def.id), d = dayKey(); if (f.talk === d) return; f.talk = d; folkAdd(a, def, 1, `คุยกับ${def.name}`); quest(a, 'folk'); town.meetAsk(a, def.id);
 }
 function folkTalk(a, n) {
   const def = town.FOLK_DEF[n.fid]; if (!def || S3.gone(a, def.id) || areaId(a) !== n.area || dist(a, n) > 3.5) return;
   nbEv(a, 'chat'); tgRun(a, 'folktalk'); nxEv(a, 'folktalk'); tourHint(a, 'folktalk');   // A validated greeting counts even after today's friendship bonus.
   town.wkEv(a, 'ask', def.id); const f = folkOf(a, def.id), d = dayKey();
-  if (f.talk === d) return; f.talk = d; folkAdd(a, def, 1, `คุยกับ${def.name}`); quest(a, 'folk');
+  if (f.talk === d) return; f.talk = d; folkAdd(a, def, 1, `คุยกับ${def.name}`); quest(a, 'folk'); town.meetAsk(a, def.id);
 }
 // 💘 dating a townsperson: at "เหมือนครอบครัว" (lv 4+) you may confess; one partner at a time, not while married to a player;
 // a date once a (Thai) day = happiness + friendship. Kids, monks and elders are never datable.

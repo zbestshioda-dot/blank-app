@@ -35,4 +35,8 @@ const run = { ...week, id: 'late', goal: { fish: 1, dish: 1, wood: 1 }, got: { f
 A.match(N({ lastLogin: day(5), ...w }, 6, { week: run }).t, /ครัวดึก.*เสียง/); A.equal(N({ lastLogin: day(5), ...w }, 6, { week: { ...run, vote: { me: 1 } } }), null); A.match(N({ lastLogin: day(8) }, 9, { week: run }).t, /คืนนี้งานเปิด/);
 A.deepEqual(B.stats([{ bk: { d: 1, n: 2 }, push: [1] }, { bk: { d: 1, n: 1 }, gr: B.dayN(at(5)) }, {}], at(6)), { gift: [2, 1, 0], saved: 1, push: 1 });
 { const n3 = { day: 1, got: [0], rw: [{}, { money: 1500, gems: 10 }] }; A.match(N({ lastLogin: day(4) }, 5, { n3 }).b, /1,500 LC กับ 10 เพชร/); A.equal(N({ lastLogin: day(4) }, 5, { n3: { ...n3, got: [0, 1] } }), null); }   // 🌱 the newcomer's gift of today
+// 📅🃏 an appointment and the next part of แผนซ้อนแผน: among the things that wait, said on the phone on their day only
+{ const M = require('./meet').MEETS, today = B.dayN(at(5)), nm = () => 'พี่ดำ', who = d => ({ lastLogin: day(4), apm: { f: 'dam', d, st: 0, n: {}, k: 0 } });
+  A(B.soon(who(today + 1), { t: at(5), pay: { n: 1, g: 0 }, nm }).some(x => x.k === 'meet' && x.n === 'พี่ดำ' && x.w === M.dam.w)); A(!B.soon(who(today), { t: at(5), pay: { n: 1, g: 0 }, nm }).some(x => x.k === 'meet')); A.match(N(who(today), 5, { nm }).t, /พี่ดำรออยู่/); A.equal(N(who(today + 1), 5, { nm }), null);
+  A(B.soon({ pl: { d: 1, st: 0, f: {}, c: today } }, { t: at(5), pay: { n: 1, g: 0 } }).some(x => x.k === 'plot')); A(!B.soon({}, { t: at(5), pay: { n: 1, g: 0 } }).some(x => x.k === 'plot')); A.match(N({ lastLogin: day(4), pl: { d: 1, st: 0, f: {}, c: today - 1 } }, 5).t, /แผนซ้อนแผน ตอนที่ 2/); }
 console.log('ok   the phone says the real thing that waits');

@@ -64,6 +64,7 @@ function findNear() {
     if (d < rr && d < bd) { bd = d; best = { id: 'yf:' + k, type: 'yfield', k, house: ya.house, x, y, r: rr, icon: '🌱', label: tile ? 'แปลงดิน' : 'แปลงผัก', tile }; }
   } }
   { const q = GVA.act.length && gstNear(m, bd); if (q) { bd = q.d; best = q.b; } }   // 🌼 a guest in the garden
+  { const q = WT.act.length && wtNear(m, bd); if (q) { bd = q.d; best = q.b; } }   // 📅🃏 somebody who waits for you
   { const q = GZ.a && gzNear(m, best, bd); if (q) { bd = q.d; best = q.b; } }   // 🧟 the hired gardener
   { const q = FM.act.length && fmNear(m, best, bd); if (q) { bd = q.d; best = q.b; } }   // 💍 the family at home
   // the water's edge (with a rod): fish right here; keeps the spot while a cast is out
@@ -177,6 +178,7 @@ function onAction() {
   if (near.type === 'som') return somTalk(near.npc);
   if (near.type === 'fam') return fmTalk(near.fa);
   if (near.type === 'guest') return gstTalk(near.f);
+  if (near.type === 'wait') { if (t < actCd) return; actCd = t + 800; return wtGo(near.k); }
   if (near.type === 'gardz') return gzTalk();
   if (near.type === 'dets') { if (t < actCd) return; actCd = t + 800; return send({ t: 'det', op: 'ask', i: near.i }); }
   if (near.type === 'ut') { if (t < actCd) return; actCd = t + 600; return utTap(near); }

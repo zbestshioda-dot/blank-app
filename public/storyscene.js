@@ -28,13 +28,14 @@ const SS_PIC = {
   bus99_door: 'rain _46,42', bus99_inside: 'dust _50,36 pax50,42', bus99_gone: 'mag _50,58',   // daily.js busRide
   fam_propose: 'gold _48,45', fam_wedding: 'gold _50,60', fam_stork: 'dust _48,62',   // family.js
   'end/happy': 'dust _48,60', 'end/true': '_70,60', 'end/love': 'gold _58,60', 'end/friendship': 'leaf _48,50', 'end/tragic': 'fog _33,45', 'end/secret': 'star _48,55',
+  'shift/bartender_bg': 'ember _50', 'shift/chef_bg': 'dust _50', 'shift/shaman_bg': 'fly _50', 'shift/undertaker_bg': 'fog _50', 'shift/thug_bg': 'ember _50', t_detective_15: 'dust _50 d_bank36 me77', t_joe_28: 'gold _45 joe36 me56', t_may_31: 'gold _45 may27 me62', t_tonkla_71: 'dust _55 tonkla48 me74', t_james_12: 'dust _50 james36 me72',   // plotview.js, meetview.js
   // the letters' pictures
   t_somjai_81: 'dust _55 somjai73 me36', t_fortune_5: 'ember _48 d_fortune27 me72', t_mprang_66: 'gold _52 me38 mprang51 choei64', t_joe_46: 'dust _60 joe74 somjai60 me47', t_tonkla_15: '_55 tonkla47 me68', t_mprang_4: 'gold _56 mprang52,56 me66',
   t_choei_16: 'dust _50 choei36 me64', t_joe_35: 'gold _52 joe43 me65', t_doctor_40: 'dust _58 d_doctor64 me81', t_tonkla_38: 'dust _52 tonkla45,48 me60,48', t_fortune_39: 'gold _50 d_fortune30 me73',
 };
 const MS_VID = new Set(['n_porch_cry', 'n_shadow_hug', 's3_spirit', 'end/true']);   // these move: <key>.mp4 plays once over its still picture (muted), then rests on its last frame
 // the band with the name, one colour per person (white letters on it: contrast 4.5 or more)
-const SS_INK = { somjai: '#ad4a30', choei: '#467186', dam: '#a32d2a', joe: '#3d4a70', mprang: '#bd3a74', may: '#86508f', tonkla: '#2f7a55', nuan: '#94621a', james: '#3a6bb0', d_doctor: '#1f7d86', d_detective: '#7a5a35', d_fortune: '#6b41a4', d_guide: '#3577a8', pax: '#35656a', me: '#46752f' };
+const SS_INK = { somjai: '#ad4a30', choei: '#467186', dam: '#a32d2a', joe: '#3d4a70', mprang: '#bd3a74', may: '#86508f', tonkla: '#2f7a55', nuan: '#94621a', james: '#3a6bb0', d_doctor: '#1f7d86', d_detective: '#7a5a35', d_fortune: '#6b41a4', d_guide: '#3577a8', d_merchant: '#3f4664', d_bartender: '#92274a', d_restaurant: '#a8432c', d_thug: '#50602c', d_bank: '#2f6b74', pax: '#35656a', me: '#46752f' };
 const SS = { w: 1, h: 1, seen: new Set(), hue: new Map(), glow: {}, t: 0 }, ssStill = matchMedia('(prefers-reduced-motion: reduce)');
 const ssE = s => $('#msCut ' + s), ssPg = () => ssE('.ssSt')?.lastElementChild;
 const msHtml = x => esc(x).replace(/&lt;(\/?)(b|i|br)&gt;/g, '<$1$2>').replace(/\{n\}/g, () => `<b>${esc(me?.name || 'คุณ')}</b>`).replace(/\{q([1-7])\}/g, (_, i) => esc(s3q(i))).replace(/\{(lv|tk)\}/g, (_, k) => esc(s3Who(k)));
@@ -75,7 +76,7 @@ function msShow(q) {
   FX.play(q.end && !L.length ? 'levelup' : 'click'); msLine();
 }
 function ssHead(q) {
-  const a = q.letter ? 'จดหมาย' : q.ev ? 'อีเวนต์ทั้งเมือง' : q.ss ? `ภาค ${q.ss} · ${q.no ? `บทที่ ${q.no}` : 'บทพิเศษ'}` : '';
+  const a = q.letter ? 'จดหมาย' : q.kick ? q.kick : q.mt ? 'วันนี้มีนัด' : q.ev ? 'อีเวนต์ทั้งเมือง' : q.ss ? `ภาค ${q.ss} · ${q.no ? `บทที่ ${q.no}` : 'บทพิเศษ'}` : '';
   ssE('.ssHd span').textContent = a; ssE('.ssHd b').textContent = q.ti || q.title || ''; ssE('.ssSkip').textContent = q.replay ? 'ออก' : 'ข้าม';
 }
 // ---- the picture: every picture is a page of its own that can slide and grow; a new one melts over the old
@@ -163,7 +164,7 @@ function ssWay(stops, at) {
   [...w.firstElementChild.children].forEach((e, i, A) => e.classList.toggle('on', x >= i / (A.length - 1) - .001));
 }
 // ---- after the last line: a decision, the ticket at the end of a chapter, an ending
-const ssOpts = q => q.opts ? q.opts.map(o => [o.t, { t: 'ms', a: 'adv', c: o.i }]) : (q.s2opts || q.s3opts || q.epopts || []).map(o => [o.t, q.epopts ? { t: 'epilogue', op: 'choose', id: o.id } : { t: q.s2opts ? 's2' : 's3', op: 'pick', id: o.id }]);
+const ssOpts = q => q.plopts ? q.plopts.map(o => [o.t, { t: 'plot', op: 'next', id: o.id }]) : q.opts ? q.opts.map(o => [o.t, { t: 'ms', a: 'adv', c: o.i }]) : (q.s2opts || q.s3opts || q.epopts || []).map(o => [o.t, q.epopts ? { t: 'epilogue', op: 'choose', id: o.id } : { t: q.s2opts ? 's2' : 's3', op: 'pick', id: o.id }]);
 function ssTail() {
   const L = ssOpts(msQ), op = ssE('.ssOp'); if (!L.length) return;
   op.innerHTML = L.map(([t], i) => `<button type="button" class="ssO" style="--d:${i}" data-raw>${ssWord({ x: t })}</button>`).join('') + '<button type="button" class="ssNo">ยังไม่ตัดสินใจ</button>'; $('#msCut').classList.add('ask');
@@ -190,7 +191,7 @@ function msSkip() {   // = the whole last line at once, then it goes on like any
 }
 function ssAfter() { const q = msQ; if (ssOpts(q).length) return; if (q.replay) return ssNext(); q.end ? ssEnd() : q.fin ? ssFin() : ssNext(); }
 function ssNext() {   // the scene is over: what now
-  const q = msQ, ss = q.ss; if (q.ss === 3 && !q.replay && !q.letter) { if (q.s3quiz) return s3Quiz(); if (q.s3mg) return s3Mg(q.s3mg); if (q.more) return ssGo({ t: 's3', op: 'adv' }); }
+  const q = msQ, ss = q.ss; if (q.pl || q.mt) return plNext(q); if (q.ss === 3 && !q.replay && !q.letter) { if (q.s3quiz) return s3Quiz(); if (q.s3mg) return s3Mg(q.s3mg); if (q.more) return ssGo({ t: 's3', op: 'adv' }); }
   const st = MSV?.step, on = ss === 1 && !q.ep && !q.replay && !q.end; if (on && st?.k === 'scene') return ssGo({ t: 'ms', a: 'adv' });   // scenes play on by themselves
   msClose(); if (q.lock) return FN.openMemLock(); if (!ss) return;
   if (on) { if (st) toast(st.k === 'choice' ? 'มีเรื่องให้ตัดสินใจ แตะ 📖 ได้เลย' : msHint(st), '📕'); return; }   // what is next, no window to close
