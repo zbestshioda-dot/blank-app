@@ -203,7 +203,7 @@ function nxMsg(a, m) {
 function quest(a, type, n = 1, catchInfo = null) {
   ledSweep(a);
   if ((type === 'work' || type === 'deliver' || type === 'treat' || type.startsWith('job_') || type === 'sell' && a.career === 'merchant') && now() - (a._jd || 0) > 1500) { a._jd = now(); stat(a, 'jobDone'); tgRun(a, 'job'); nxEv(a, 'task'); }   // 📕 any career task (one per action, even if it fires two quest types)
-  nbEv(a, type === 'eat' ? 'buy' : type, n); obEv(a, type); town.coopEv(a, type, n); tgRun(a, 'q.' + type); nxEv(a, 'q.' + type, n);
+  nbEv(a, type === 'eat' ? 'buy' : type, n); obEv(a, type); town.coopEv(a, type, n); town.wkEv(a, 'q', type, n); tgRun(a, 'q.' + type); nxEv(a, 'q.' + type, n);
   const evs = Q.progress(a, type, n); ledSweep(a, '📜 รางวัลเควสต์');
   for (const e of evs) {
     if (catchInfo) catchInfo.quests.push(e);

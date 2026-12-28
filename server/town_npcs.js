@@ -95,7 +95,7 @@ const PUBLIC_DOORS = D.STATIONS.filter(s => s.type === 'door' && s.area === 'tow
 // 🕐 the townsfolk's day: which part of their schedule is now (game hours)
 const FOLK_DEF = Object.fromEntries([...D.FOLK.town, ...D.FOLK.housing, ...require('./deskfolk')].map(p => [p.id, p]));   // + staff and shopkeepers (desk: they stay at their counter)
 const folkSched = n => FLIFE.plan(n.fid, D.dayAt(now())) || n.sched;   // 🚶 their own two days, by turns (server/folklife.js)
-function folkSlot(n) { if (!n.sched) return null; const S = folkSched(n); const h = hourNow(); let cur = S[S.length - 1]; for (const sl of S) if (h >= sl[0]) cur = sl; return cur; }
+function folkSlot(n) { if (!n.sched) return null; if (town.wkGuest?.(n.fid)) return [0, 'party']; const S = folkSched(n); const h = hourNow(); let cur = S[S.length - 1]; for (const sl of S) if (h >= sl[0]) cur = sl; return cur; }
 function folkPlan(n) {
   const current = folkSlot(n);
   if (!current) return null;
@@ -110,6 +110,7 @@ function folkPlan(n) {
 }
 function folkDoing(n, sl = folkSlot(n)) {
   if (!sl) return '';
+  if (sl[1] === 'party') return 'ไปงานที่ลานน้ำพุ';
   if (sl[1] === 'visit') return `ไปหา${folkNm(FOLK_DEF[sl[2]])}`;
   if (sl[1] === 'bench') return 'พักที่ม้านั่งในสวน';
   if (n.home0 === 'housing' && sl[1] === 'stroll') return 'เดินเล่นในหมู่บ้าน';
@@ -127,6 +128,10 @@ function folkGate(n) { const s = ST[n.area === 'housing' ? 'gate_town_h' : 'gate
 function folkTrip(n) {
   const sl = folkSlot(n); if (n.fid === 'choei') return undefined;
   const back = n.inside && n.home0 === 'housing' ? () => { n.leaving = true; return [n.inside.room.exit.x, n.inside.room.exit.y]; } : null;   // (village people have nothing else to do in a shop: out again)
+  if (sl?.[1] === 'party') {   // 🎬 asked to the party of the week: out of the shop, over to the square, stand round the cart
+    const p = town.wkGuest(n.fid); if (n.inside) { n.leaving = true; return [n.inside.room.exit.x, n.inside.room.exit.y]; } if (n.area !== 'town') return folkGate(n) || undefined;
+    if (dist(n, p) < 1.3) { faceTo(n, ST.latecart); return null; } return standNear('town', p.x, p.y) || undefined;
+  }
   if (sl?.[1] !== 'visit') return back ? back() : !n.inside && n.area !== n.home0 && /^(town|housing)$/.test(n.area) ? folkGate(n) || undefined : undefined;
   const T = folkAt(sl[2]); if (!T) return back ? back() : n.area === n.home0 || n.inside ? undefined : folkGate(n) || undefined;
   const room = ROOM[T.area], way = FLIFE.way({ area: n.area, room: !!n.inside }, { area: T.area, room: !!room, outArea: 'town' });

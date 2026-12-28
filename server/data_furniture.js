@@ -267,6 +267,7 @@ const FURNITURE = {
   cr_cabinet: { name: 'ตู้ไม้ลายวงกลม', icon: '🗄️', price: 0, comfort: 3, cat: 'fun', spr: 'xl_cabinet', craft: 1 },
   cr_redarm:  { name: 'โซฟาเบาะลายแดง', icon: '🛋️', price: 0, comfort: 4, cat: 'fun', spr: 'xl_redarm', craft: 1 },
   cr_arch:    { name: 'ซุ้มประตูเพชรเรืองแสง', icon: '✨', price: 0, comfort: 6, cat: 'garden', spr: 'xc_arch', craft: 1, glow: '#7ff5ff' },
+  latecart:   { name: 'รถเข็นครัวดึกจำลอง', icon: '🏮', price: 0, comfort: 4, cat: 'garden', spr: 'cartstall', craft: 1, glow: '#ffcf7a' },   // 🎬 only for those who played their part in ครัวดึกของป้าแดง (weekstories.js)
   // 👑 one-of-a-kind pieces sold only in the weekly auction (one owner in the whole town); craft: 1 keeps them out of every shop
   // 🗝️ treasure-cave coin shop (🪙 ancient coins, not baht): one of each
   dg_trophy:  { name: 'รูปปั้นมังกรทองคำ', icon: '🐉', price: 0, comfort: 7, cat: 'basic', spr: 'xd_trophy', craft: 1, dgc: 12, glow: '#ffd23f' },
