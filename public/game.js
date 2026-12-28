@@ -260,7 +260,9 @@ const tileAt = (x, y) => (x < 0 || y < 0 || x >= G.map.w || y >= G.map.h) ? ' ' 
 const solid = (x, y) => G.solid.includes(tileAt(Math.floor(x), Math.floor(y)));
 // the client checks with the full radius; the server allows a hair less, so rounding never causes a rejection
 // home yards: which zone a spot is in, and whether the owner has opened it up yet
-const yZone = (x, y) => clamp(Math.floor((x - 1) / G.yard.zw), 0, 2) + 3 * clamp(Math.floor((y - 1) / G.yard.zh), 0, 2);
+const yzNo = (c, r) => c < 3 ? c + 3 * r : 3 * c + r, yzAt = z => z < 9 ? [z % 3, Math.floor(z / 3)] : [Math.floor(z / 3), z % 3];   // zone number ⇄ column, row (as in server/data_yards.js)
+const yZone = (x, y) => yzNo(clamp(Math.floor((x - 1) / G.yard.zw), 0, G.yard.cols - 1), clamp(Math.floor((y - 1) / G.yard.zh), 0, G.yard.rows - 1));
+const yzCan = (open, z) => { const [c, r] = yzAt(z); return c < 3 || open.includes(yzNo(c - 1, r)); };   // a far zone opens after the one on its left
 const yzOpen = (house, z) => G.yard.start.includes(z) || (wd?.houses?.[house]?.[9] || []).includes(z);
 // 🏡 house ground floors grow with the home level: the part not open yet is shut off (same sizes as server/data.js HOUSE_LV_SIZE)
 const HLV_SIZE = [[14, 10], [16, 10], [16, 11], [18, 11], [18, 12], [20, 12], [20, 13], [22, 14], [24, 15], [26, 16]];
@@ -276,7 +278,7 @@ function hTile(rm, tx, ty) {
   return '';
 }
 const houseLocked = (x, y) => { const rm = roomGrid[Math.floor(y) * G.map.w + Math.floor(x)]; const k = hTile(rm, Math.floor(x), Math.floor(y)); return k === 'void' || k === 'back' || k === 'side'; };
-const yardLocked = (x, y) => { if (x < G.yard.x0) return false; const a = areaOf(x, y); return !!a?.yard && !yzOpen(a.house, yZone(x - a.x, y - a.y)); };
+const yardLocked = (x, y) => { if (x < G.yard.x0 || x >= G.yard.x1 || y < G.yard.y0 || y >= G.yard.y1) return false; const a = areaOf(x, y); return !!a?.yard && !yzOpen(a.house, yZone(x - a.x, y - a.y)); };
 const blockedAt = (x, y) => { const r = G.radius; return yardLocked(x, y) || houseLocked(x - r, y - r) || houseLocked(x + r, y - r) || houseLocked(x - r, y + r) || houseLocked(x + r, y + r) || solid(x - r, y - r) || solid(x + r, y - r) || solid(x - r, y + r) || solid(x + r, y + r) || roomWalls.some(b => x + r > b[0] && x - r < b[1] && y + r > b[2] && y - r < b[3]); };
 
 //#part input.js

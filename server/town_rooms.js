@@ -123,7 +123,7 @@ function yardFarm(a, m) {
     if (D.TILES[yard.y + cy]?.[yard.x + cx] !== '.') return toast(a, 'ขุดได้เฉพาะบนพื้นหญ้า', '⛏️', false);   // not the path, the house or the hedge
     a.fpos = { ...(a.fpos || {}) };
     if (Object.entries(a.fpos).some(([o, p]) => p[0] === town.YARD_FL && (D.FURNITURE[town.fbase(o)]?.tile || D.FURNITURE[town.fbase(o)]?.sprk) && Math.floor(p[1]) === cx && Math.round(p[2]) - 1 === cy)) return toast(a, 'ช่องนี้เป็นดินแล้ว', '🟫', false);
-    if (FARM.dugCount(furnOf(a)) >= FARM.DIG_MAX) return toast(a, `ขุดได้สูงสุด ${FARM.DIG_MAX} ช่อง`, '⛏️', false);
+    if (FARM.dugCount(furnOf(a)) >= FARM.digMax(a)) return toast(a, `ขุดได้สูงสุด ${FARM.digMax(a)} ช่อง${(a.yz || []).length < D.YARD.price.length ? ' ขยายสวนฝั่งขวาแล้วขุดได้เพิ่ม' : ''}`, '⛏️', false);
     if (!town.spend(a, D.ITEMS.hoe.farmLevels[a.farmKit?.hoe - 1]?.energy ?? FARM.DIG_EN)) return;
     const k = FARM.digKey(a.furniture || []); a.furniture = [...(a.furniture || []), k]; a.fpos[k] = [town.YARD_FL, cx + .5, cy + 1];
     ftool(a, 0); soilStat(a); markMe(a); town.wdAt = 0; return;

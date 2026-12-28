@@ -1,15 +1,18 @@
 'use strict';
 // 🏡 home yards, gang HQ rooms. A part of server/data.js: runs once, at its place in the list there (the order matters: maps are laid out on top of each other).
-module.exports = ({ B, BUILDINGS, GATES, ROOMS, SPR, STATIONS, TREES, TREE_KINDS, YX0, grid, pathDown, rect, set }) => {
+module.exports = ({ B, BUILDINGS, GATES, ROOMS, SPR, STATIONS, TREES, TREE_KINDS, grid, pathDown, rect, set }) => {
 // ================================================================= home yards
+// 28 Dec (user-set): six more zones east of them (15 in all, 5 x 3); the yards moved to the empty south-west of the map for it. What stands in a yard is
+// saved from the yard's own corner, so house, gate and every piece keep their place. Zone numbers: 0-8 as before, 9-11 = the fourth column, 12-14 = the fifth.
 // Every house stands in its own big private yard (Hay Day style): the door on the estate street leads into the yard,
 // the house's own door in the yard leads inside. The yard is 3x3 zones; the middle column (house, lawn, gate) is open
 // from the start and the six side zones are unlocked one by one for a rising price. Owners plant vegetable fields and
 // lay out their garden with the same placement tool as the furniture indoors (floor 9 = the yard).
-const YARD = { x0: YX0, w: 32, h: 26, zw: 10, zh: 8, start: [1, 4, 7], price: [25000, 40000, 60000, 85000, 115000, 150000] };
+const YARD = { x0: 2, y0: 134, x1: 218, y1: 414, w: 52, h: 26, zw: 10, zh: 8, cols: 5, rows: 3, n: 15, start: [1, 4, 7], price: [25000, 40000, 60000, 85000, 115000, 150000, 190000, 235000, 290000, 350000, 420000, 500000] };
+const zoneNo = (c, r) => c < 3 ? c + 3 * r : 3 * c + r, zoneAt = z => z < 9 ? [z % 3, Math.floor(z / 3)] : [Math.floor(z / 3), z % 3];   // column, row
 const YARDS = [];
 for (const room of ROOMS.filter(r => r.rk === 'house' && !r.floor)) {
-  const i = room.house, x = YX0 + (i % 4) * 34, y = 1 + Math.floor(i / 4) * 28, ox = x + 1, oy = y + 1;
+  const i = room.house, x = YARD.x0 + (i % 4) * (YARD.w + 2), y = YARD.y0 + Math.floor(i / 4) * (YARD.h + 2), ox = x + 1, oy = y + 1;
   const yard = { id: 'yard' + i, kind: 'map', yard: 1, house: i, name: `สวนบ้านเลขที่ ${i + 1}`, x, y, w: YARD.w, h: YARD.h, ox, oy };
   rect(x, y, YARD.w, YARD.h, '.');
   for (let k = 0; k < YARD.w; k++) { set(x + k, y, 'T'); set(x + k, y + YARD.h - 1, 'T'); }
@@ -28,15 +31,16 @@ for (const room of ROOMS.filter(r => r.rk === 'house' && !r.floor)) {
   street.yspawn = yard.spawn;                                          // the estate-street door opens onto the yard
   GATES['yardout' + i] = { x: street.x, y: street.y + .6 };
   STATIONS.push({ id: 'ygate' + i, type: 'gate', to: 'yardout' + i, label: 'ออกไปถนนหมู่บ้าน', icon: '🏘️', x: cx, y: y + YARD.h - 1.7, r: 1.4, area: yard.id });
-  for (const z of [0, 2, 3, 5, 6, 8]) {
-    const c = z % 3, r = Math.floor(z / 3);
-    STATIONS.push({ id: `yzone${i}_${z}`, type: 'yzone', idx: i, z, label: 'ขยายพื้นที่สวน', icon: '🔓', x: c === 0 ? ox + 10.9 : ox + 19.1, y: oy + r * YARD.zh + (r === 0 ? 7.2 : 4), r: 1.2, area: yard.id });
+  for (let z = 0; z < YARD.n; z++) {
+    if (YARD.start.includes(z)) continue; const [c, r] = zoneAt(z);
+    STATIONS.push({ id: `yzone${i}_${z}`, type: 'yzone', idx: i, z, label: 'ขยายพื้นที่สวน', icon: '🔓', x: c === 0 ? ox + 10.9 : ox + c * YARD.zw - .9, y: oy + r * YARD.zh + (r === 0 ? 7.2 : 4), r: 1.2, area: yard.id });
   }
   for (let ty = y; ty < y + YARD.h; ty++) for (let tx = x; tx < x + YARD.w; tx++) if (grid[ty][tx] === 'T') TREES.push([tx, ty, TREE_KINDS[(tx * 7 + ty * 13) % TREE_KINDS.length]]);
   YARDS.push(yard);
 }
 // which zone of a yard a spot (in yard-relative tiles) falls in
-const yardZone = (x, y) => Math.max(0, Math.min(2, Math.floor((x - 1) / YARD.zw))) + 3 * Math.max(0, Math.min(2, Math.floor((y - 1) / YARD.zh)));
+const yardZone = (x, y) => zoneNo(Math.max(0, Math.min(YARD.cols - 1, Math.floor((x - 1) / YARD.zw))), Math.max(0, Math.min(YARD.rows - 1, Math.floor((y - 1) / YARD.zh))));
+const zoneNext = z => { const [c, r] = zoneAt(z); return c < 3 ? -1 : zoneNo(c - 1, r); };   // a far zone opens after the one on its left (-1 = any time)
 // 🏴 gang HQ insides (server/gdecor.js): one room + one garden per HQ slot, east of the home rooms (x 424+).
 // Each slot is built at the Lv.10 size; the server walls off what the gang's house level hasn't opened yet
 // (bottom-centred, so the door and the gates stay put). The gang's decor is stored on the gang (gang bank only).
@@ -62,5 +66,5 @@ for (let k = 0; k < GHQ_N; k++) {
 // the room a house floor lives in, and where you arrive on it
 const floorRoom = (house, fl) => ROOMS.find(r => r.rk === 'house' && r.house === house && (r.floor || 1) === fl);
 
-return { GHQ_MAX, GHQ_ROOMS, GHQ_YARDS, YARD, YARDS, floorRoom, yardZone };
+return { GHQ_MAX, GHQ_ROOMS, GHQ_YARDS, YARD, YARDS, floorRoom, yardZone, zoneNext };
 };

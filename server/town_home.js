@@ -160,7 +160,7 @@ function homeUp(a, op, z, here = false) {
   const q = HU.quote(a, op, z, D); if (q.no) return toast(a, q.no, '🏡', false);
   if (!town.pay(a, q.price)) return;
   const g = HU.grow(a, op, z, D); markMe(a); town.wdAt = 0; town.joy(a, 15);
-  feed(op === 'lv' ? `🏡 ${a.name} อัปเกรดบ้านเป็น "${g.name}" (ขั้น ${g.to}/${D.HOME_LV.length})` : op === 'floor' ? `🏗️ ${a.name} ต่อเติมบ้านเป็น ${g.to} ชั้นแล้ว!` : `🌳 ${a.name} ขยายสวนรอบบ้านเป็น ${g.to}/9 ส่วน`);
+  feed(op === 'lv' ? `🏡 ${a.name} อัปเกรดบ้านเป็น "${g.name}" (ขั้น ${g.to}/${D.HOME_LV.length})` : op === 'floor' ? `🏗️ ${a.name} ต่อเติมบ้านเป็น ${g.to} ชั้นแล้ว!` : `🌳 ${a.name} ขยายสวนรอบบ้านเป็น ${g.to}/${D.YARD.n} ส่วน`);
   return send(a, { t: 'homeup', ...g });   // the "your home grew" card with before / after
 }
 function goHome(a, o = a) {

@@ -152,6 +152,7 @@ function login(ws, m, pre, gNew) {
   const _ripe = Object.values(a.ycrops || {}).filter(c => Array.isArray(c) && c[1] > 0 && now() >= c[1]).length;
   const _unread = (a.mail || []).filter(m => !m.read).length;
   ledSweep(a, '📬 ตอนออฟไลน์ (เช่น ของในตลาดขายได้)'); a.ws = ws; ws.acct = a; a.id = town.nextId++; a.lastPosT = now(); a.moved = true; a.loginAt = now();
+  if (a.x >= 440 && a.y < 281 && !D.areaAt(a.x, a.y)) { const g = D.GATES.housing_in; a.x = g.x; a.y = g.y; a.wakeHome = 1; }   // left the game in a yard before the yards moved (28 Dec): wakes at home
   if (!D.areaAt(a.x, a.y) || D.blocked(a.x, a.y)) { a.x = D.SPAWN.x; a.y = D.SPAWN.y; }
   { const ar = D.areaAt(a.x, a.y); if (ar?.yard || ar?.rk === 'house') { const g = D.GATES.housing_in; a.x = g.x; a.y = g.y; a.wakeHome = 1; } }
   if (ghqStray(a)) { a.x = D.SPAWN.x; a.y = D.SPAWN.y; }   // 🏴 woke up in an HQ that is no longer my gang's   // homes move between plots: wake up on the village street

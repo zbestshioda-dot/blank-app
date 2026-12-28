@@ -445,15 +445,15 @@ function drawBarFx(r, X, Y, t) {
 }
 // home yard: locked zones lie under a hazy overgrown fog with a lock and the price of the next unlock
 function drawYardLocks(A, X, Y, t) {
-  const yz = wd?.houses?.[A.house]?.[9] || [], price = G.yard.price[yz.length];
-  for (let z = 0; z < 9; z++) {
+  const yz = wd?.houses?.[A.house]?.[9] || [], price = G.yard.price[yz.length], open = [...G.yard.start, ...yz];
+  for (let z = 0; z < G.yard.n; z++) {
     if (yzOpen(A.house, z)) continue;
-    const c = z % 3, r = Math.floor(z / 3), x0 = (A.x + 1 + c * G.yard.zw) * TS + X, y0 = (A.y + 1 + r * G.yard.zh) * TS + Y, w = G.yard.zw * TS, h = G.yard.zh * TS;
+    const [c, r] = yzAt(z), x0 = (A.x + 1 + c * G.yard.zw) * TS + X, y0 = (A.y + 1 + r * G.yard.zh) * TS + Y, w = G.yard.zw * TS, h = G.yard.zh * TS;
     if (x0 > VW || y0 > VH || x0 + w < 0 || y0 + h < 0) continue;
     ctx.fillStyle = 'rgba(28,46,24,.62)'; ctx.fillRect(x0, y0, w, h);
     ctx.strokeStyle = 'rgba(255,230,160,.55)'; ctx.lineWidth = 2; ctx.setLineDash([8, 6]); ctx.strokeRect(x0 + 3, y0 + 3, w - 6, h - 6); ctx.setLineDash([]);
     ctx.fillStyle = '#fff'; ctx.font = `${Math.round(TS * .9)}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.fillText('🔒', x0 + w / 2, y0 + h / 2 - TS * .4 + Math.sin(t / 500 + z) * 2);
-    if (A.house === me.house && price) sign(`ปลดล็อก ${money(price)}`, x0 + w / 2, y0 + h / 2 + TS * .55, { size: TS * .3 });
+    if (A.house === me.house && price && yzCan(open, z)) sign(`ปลดล็อก ${money(price)}`, x0 + w / 2, y0 + h / 2 + TS * .55, { size: TS * .3 });
   }
 }
 // 🐠 fish swimming to and fro behind the glass of a home tank
