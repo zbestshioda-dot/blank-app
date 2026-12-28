@@ -5,12 +5,12 @@ const TALL = {}, tallOf = s => TALL[s] || (atlas ? TALL[s] = Math.max(4, Math.ce
 const BOB = new Set(['s_sail', 's_boat', 's_buoy', 'd_swan', 'd_rowboat', 'd_longtail', 'w_turtle']);   // afloat: they rise and fall a little
 let STALL_IMG = null; const STALL_TH = ['classic', 'gold', 'sakura', 'neon'];
 function drawStall(st, X, Y) {
-  if (!STALL_IMG) { STALL_IMG = new Image(); STALL_IMG.src = 'assets/stalls.webp?v=1'; }
+  if (!STALL_IMG) { STALL_IMG = new Image(); STALL_IMG.src = 'assets/stalls.webp?v=2'; }
   const im = STALL_IMG; if (!im.naturalWidth) return;
   const fw = im.naturalWidth / 4, w = TS * 3, h = w * im.naturalHeight / fw, x = st.x * TS + X, y = (st.y + .5) * TS + Y;
   ctx.drawImage(im, Math.max(0, STALL_TH.indexOf(st.th)) * fw, 0, fw, im.naturalHeight, Math.round(x - w / 2), Math.round(y - h), Math.round(w), Math.round(h));
   const t = `${st.sign} (${st.c})`, max = TS * 1.86, f = k => ctx.font = `700 ${Math.round(TS * k)}px Kodchasan,sans-serif`; ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#2f1a0c';
-  f(.27); f(Math.max(.17, Math.min(.27, .27 * max / ctx.measureText(t).width))); ctx.fillText(t, x, y - TS * 2.8, max); ctx.restore();
+  f(.27); f(Math.max(.17, Math.min(.27, .27 * max / ctx.measureText(t).width))); ctx.fillText(t, x, y - TS * 2.91, max); ctx.restore();
 }
 // ⛵ a boat tied up at a pier rocks a little, with a ripple round its hull
 const BOATS = { d_swan: 1, d_rowboat: 1, d_longtail: 1, d_ferry0: 1 };
