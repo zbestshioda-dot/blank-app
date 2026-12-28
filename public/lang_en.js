@@ -13490,7 +13490,7 @@ Object.assign(window.LT_EN, {
 "{}ดื่มได้วันละ {} ขวด พรุ่งนี้ค่อยดื่มใหม่":"{0} can be drunk {1} bottles a day, try again tomorrow",
 "หายจาก{}แล้ว":"Recovered from {0}",
 "· ได้บัพ {} 20 นาที":"· Got buff {0} for 20 min",
-"ใช้ {}{}{}":"Used {0}{1}{2}",
+"ใช้ {}{}{}":"Used {0}{1}{2}","กิน {}{}{}":"Ate {0}{1}{2}",
 "{} ลงจากรถแล้ว":"{0} got off the vehicle",
 "เกมนี้สำหรับ{}":"This game is for {0}",
 "พักก่อน อีก {} วินาทีค่อยเล่นรอบใหม่":"Rest first, play again in {0} sec",
@@ -25930,4 +25930,5 @@ Object.assign(window.LT_EN, { "ตั้งฐานตรงนี้": "Build 
   "จ้าง 1 วัน {}": "Hire for 1 day {0}",
   "จ้างล่วงหน้าได้ไม่เกิน {} วัน": "You can hire up to {0} days ahead",
   "จ้างคนสวนแล้ว รดน้ำให้ {} ช่อง": "Gardener hired: {0} cells watered",
+  "ลุงจุกแบ่งขนมปังให้อีกชิ้น เปิดกระเป๋ากินได้เลย": "Uncle Juk gives you another bread. Open your bag and eat it",
 });

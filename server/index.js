@@ -818,7 +818,7 @@ function tick() {
     if (a.health > hCap(a)) a.health = hCap(a);   // left the gang: back to the normal bar
     if (a.pose !== 'chair' && a.pose !== 'study' && a.pose !== 'gym') { const e0 = a.energy; a.energy = Math.min(eCap(a), a.energy + 0.15 * (depressed(a) ? 0.6 : 1) * restMul * (1 + 0.03 * comfort(a)) * dzProd(a, 'regen') * dt); enLog(a, a.energy - e0, a.pose === 'bed' || a.pose === 'hosp' ? 'นอนพัก' : 'ฟื้นเองตามเวลา'); }
     a.hunger = Math.max(0, a.hunger - 0.045 * MONK.hungerMul(a, hourNow(), dayKey()) * dzProd(a, 'hunger') * (flu ? 1.3 : 1) * (a.down ? 0.2 : 1) * dt);
-    if (OB.on(a)) { a.hunger = Math.max(a.hunger, 80); const k = OB.atKey(a, id => D.STATIONS.find(s => s.id === id)); if (k) obEv(a, k); }   // 🎓 no hunger drain while learning; 'reach the place' goals
+    if (OB.on(a)) { a.hunger = Math.max(a.hunger, 80); const k = OB.atKey(a, id => D.STATIONS.find(s => s.id === id)); if (k) obEv(a, k); const nf = OB.noFood(a, Object.keys(a.inv || {}).some(i => a.inv[i] > 0 && D.ITEMS[i]?.eat?.hunger)); if (nf === 'pass') obEv(a, 'eat'); else if (nf) { addItem(a, OB.START_ITEM, 1); toast(a, 'ลุงจุกแบ่งขนมปังให้อีกชิ้น เปิดกระเป๋ากินได้เลย', '🥐'); } }   // 🎓 no hunger drain while learning; 'reach the place' goals
     if (a.nx && !a.nx.dn.home && inOwnHome(a)) nxEv(a, 'home');   // 🪧 came home (yard or house)
     if (a.mtor?.of) mtVisit(a);   // 🤝 a helper in the newcomer's home
     if (!a.down && !COACH.on(a)) {   // 🧭 no starving in the starter coach (it starts at 0 fullness on purpose)

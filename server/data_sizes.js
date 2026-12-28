@@ -12,6 +12,7 @@ const MAP = {
 const ROOM = {
   w_sedan_s: 1.35, w_suv_s: 1.25, w_sports_s: 1.3, w_sport_s: 1.15, w_cruiser_s: 1.15,
   x_wbench: 1.7, x_yoga: 1.35, gr_lift: 1.8, cz_slot1: 1.2, cz_slot2: 1.2, cz_slot3: 1.2, x_ladder2: 1.3, x_flamp: .65, c_mop: .8,
+  hy_lantern: .75, fence_iron: 1.25,   // (the bars of the cell: one row, no gaps)
   f_extinguisher: .6, x_ext: .6, f_firstaid: .7, i_lantern: .75, w_lantern: .75,   // (these hang on the wall)
 };
 module.exports = ({ PROPS, STATIONS }) => {

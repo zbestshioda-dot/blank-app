@@ -744,3 +744,5 @@ body.hasEvent #topBar{top:146px!important}
 .icuMsg{text-align:center;margin:8px 0;font-weight:600}
 .icuBtns{display:flex;gap:8px}.icuBtns .big{flex:1;font-size:22px;padding:16px}
 
+/* buttons with words in a window: never lower than a thumb needs (28 Dec) */
+#panelBody button:is(.primary,.good,.bad){min-height:36px}
