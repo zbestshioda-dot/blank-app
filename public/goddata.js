@@ -187,6 +187,7 @@ const asMent = (N, bar) => { const pc = ([a, b]) => b ? `<b>${Math.round(a / b *
 // 📔 the town book + the hints (server/tour.js stats)
 const asTour = (T, bar) => `<div class="secT">📔 สมุดเที่ยวเมือง: ${T.n} คน</div>${bar('เปิดสมุดแล้ว', T.op, T.n, '#4bb8a8')}${bar('ครบอย่างน้อย 1 แถวและรับเพชร', T.row, T.n, '#ffd34d')}${bar('ครบทั้งเล่ม', T.all, T.n, '#7fd38a')}${bar('ปิดคำใบ้', T.off, T.n, '#e58a7a')}
     <div class="sub">กด "พาไป" <b>${T.go}</b> ครั้ง ได้ลองจริง <b>${T.w}</b> · คำใบ้ขึ้น <b>${T.hs}</b> ครั้ง กดตาม <b>${T.ht}</b></div>
+    <div class="sub">วันนี้ลองอันนี้ ขึ้น <b>${T.nn}</b> วัน ลองจริงในวันนั้น <b>${T.nw}</b></div>
     <div class="sub">ช่องที่คนลองน้อยสุด: ${T.low.map(([t, n]) => `${esc(t)} <b>${n}</b>`).join(' · ')}</div>`;
 // 🪧 the three signs for newcomers (server/nextgoal.js stats)
 const asBack = (B, n, bar) => `<div class="secT">🌅 คนที่หายไปแล้วกลับมา (ห่าง 7 วันขึ้นไป): ${B.gift[0]} คน</div>${bar('มาวันที่ 2', B.gift[1], B.gift[0], '#7fd38a')}${bar('มาวันที่ 3', B.gift[2], B.gift[0], '#7fd38a')}<div class="sub">ขาด 1 วันแล้วนับต่อให้ ใน 30 วัน: <b>${B.saved}</b> คน · เปิดแจ้งเตือนไว้ <b>${B.push}</b> คน จาก ${n}</div>`;

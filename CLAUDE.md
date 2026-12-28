@@ -11,6 +11,7 @@ The town is **Lifetown**, Thai name **ชีวิตนี้ปั้นได
 - Every time you ship an update to the game, add a short Thai summary entry at the top of `NEWS` in `public/news.js`
   (new `v` id + date + one line per change, biggest first: the update pop-up shows only the top 3). Players see it once after the update, and under ⚙️ → 🆕 อัปเดต.
   The `v` id must be NEW (never reused anywhere in NEWS, or the pop-up never shows): check with `node tools/news.test.js`.
+  Something to do or see = a "ลองเลย" button (28 Dec): `go: ['s:capsule', '', 'w:guests']` beside `items`, one word a line in order (`t:` stamp of the town book, `s:` station, `w:` window, `p:x,y` place; `goTo` in public/tour.js). A new thing in town also goes into `STAMPS` or `MORE` of `server/tour.js`: the card "วันนี้ลองอันนี้" (`daily()`, `tdTry` in today.js) then invites everybody who never tried it.
 - **English mode (user-set 5 Dec):** players can switch ไทย/English (login page button, ⚙️ → 🌐). Keep writing new text in Thai; then run
   `node tools/lang_missing.js` and add English for every new text it lists to `public/lang_en.js` (Thai → English; short UI text can go in `EN` in `public/lang.js`),
   so it prints `ok`. Texts with values glued in (`${...}`) are listed as templates: key `"ได้ {} LC"` → English `"Got {0} LC"` ({0} {1}… = the values in order). NEWS lines stay Thai.

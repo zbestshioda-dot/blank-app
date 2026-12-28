@@ -17,8 +17,18 @@ function tdFolk() {
   if (!h) return { ...o, done: 1, pic: fkPic(FOLKS.find(f => !f.gone), true), t: 'ทักทายครบแล้ว', p: 'พรุ่งนี้มีเรื่องใหม่', b: more };
   return { ...o, done: met && h.sc < 3, pic: fkPic(h.f, true), t: esc(fkNm(h.f)), p: h.p, b: fkMeet(h.f) + more };
 }
+// 🌟 one big card a day: something this player never tried (the server picks it and keeps it until midnight: daily() in server/tour.js). Newcomers have their own signs
+function tdTry() {
+  const n = me.tour?.n; if (!n || !G.tour || ngOn() || nbQuiet()) return ''; const [k, ok] = n, s = G.tour.st[k], x = s || G.tour.more[k]; if (!x) return '';
+  const i = G.tour.rows.findIndex(r => r[1].includes(k)), left = s ? G.tour.rows[i][1].filter(q => !tbHas(q)).length : 0, pic = s ? tbPic(k) : `<img src="assets/${x.pic}.webp" alt="">`;
+  const at = STN(s ? s.at : x.go.split(':')[1]), shut = at && [String(at.room || '').slice(2), at.type].find(h => G.hours[h] && !isOpen(h));   // (closed right now: say when it opens, before anybody walks there)
+  if (ok) return `<div class="tdN ok" data-k="try"><span class="tdNp">${pic}</span><div class="tdNt"><small>วันนี้ลองอันนี้</small><b>ลอง${esc(x.t)}แล้ว</b><p>พรุ่งนี้มีอย่างใหม่มาชวนอีก</p></div></div>`;
+  return `<div class="tdN" data-k="try"><span class="tdNp">${pic}</span><div class="tdNt"><small>วันนี้ลองอันนี้</small><b>${esc(x.t)}</b><p>${esc(x.h)}</p><p class="tdNg">${x.c ? `<span>${esc(x.c)}</span>` : ''}${shut ? `<span class="no">ตอนนี้ปิด ${hoursTxt(shut)}</span>` : ''}${s && !me.tour.r.includes(i) ? `<span>${left > 1 ? `อีก ${left} อย่างครบแถว` : 'ครบแถวพอดี'} ${fkGem(G.tour.pay)}</span>` : ''}</p></div>
+    <div class="fkBt">${B('พาไปลอง', s ? { fn: 'tbGo', k } : { fn: 'goTo', g: x.go }, 'primary')}${B('ดูทั้งหมดในเมือง', { fn: 'openTour' }, 'flat')}</div></div>`;
+}
 // the story is read for today: something in town never tried yet (town book), but not what the other two cards are about
 function tdNew() {
+  if (tdTry()) return null;   // (the big card on top says it already)
   const no = ['gift', 'job', 'story'], L = me.tour && G.tour ? tbKeys().filter(q => !tbHas(q) && !no.includes(q)) : [], k = L.includes(tbNext()) ? tbNext() : L.find(q => (me.money || 0) >= G.tour.st[q].min) || L[0]; if (!k) return null; const s = G.tour.st[k];
   return { k: 'new', tag: 'ลองของใหม่', pic: tbPic(k), t: esc(s.t), p: esc(s.h), b: B('พาไป', { fn: 'tbGo', k }, 'primary') + B(`ลองแล้ว ${tbKeys().filter(tbHas).length}/24`, { fn: 'openTour' }, 'flat') };
 }
@@ -36,11 +46,11 @@ const tdGoal = () => { const c = ngOn() && ngCur(); return c ? fkRow('<img class
 function todayPanel() {
   if (!panel.td) { panel.td = 1; send(panel.auto ? { t: 'td', k: 'auto' } : { t: 'td' }); send({ t: 'folks', td: 1 }); } if (!MSV && !panel.tm) { panel.tm = 1; send({ t: 'ms', a: 'view', td: 1 }); }
   const q = me.quests, n = q.list.filter(x => x.done).length, C = COOPV, got = [me.mailN && ['จดหมาย', me.mailN, { fn: 'open', kind: 'mail' }], achTodo().length && ['เหรียญ', achTodo().length, { fn: 'open', kind: 'achv' }], tbOwed().length && ['สมุดเที่ยว', tbOwed().length, { fn: 'openTour' }]].filter(Boolean);
-  return `<h2>วันนี้</h2><div class="fk qb td">${qbTabs('now')}${bkTop()}${gstTop()}${tdGoal()}${wkCard()}${cpCard()}<div class="tdL">${[tdWork(), tdFolk(), tdStory()].map(tdCard).join('')}</div>
+  return `<h2>วันนี้</h2><div class="fk qb td">${qbTabs('now')}${bkTop()}${gstTop()}${tdGoal()}${tdTry()}${wkCard()}${cpCard()}<div class="tdL">${[tdWork(), tdFolk(), tdStory()].map(tdCard).join('')}</div>
     <button class="fkRow tdQ" data-m="${svJ({ fn: 'open', kind: 'quests', set: { tab: 'day' } })}"><span class="tdS">${q.list.map((x, i) => `<i class="${x.done ? 'ok' : ''}">${x.done ? '✓' : i + 1}</i>`).join('')}</span><span><b>${q.bonus ? 'ได้โบนัสวันนี้แล้ว' : `ครบ 3 เควสต์ รับเพิ่ม ${q.bonusAmount.toLocaleString()} LC`}</b><small>${q.streak ? `ครบติดกัน ${q.streak} วัน` : `ทำแล้ว ${n}/3`}</small></span><u></u></button>
     ${C ? `<div class="tdTown"><b>ทั้งเมืองช่วยกัน</b><small><span>${esc(tr(C.name))}</span> · <span>${C.done ? 'สำเร็จแล้ว' : `คุณช่วย ${C.me}/${C.min} ${esc(tr(C.unit))}`}</span> ${fkGem(C.gems)}</small><span class="fkBar"><s style="width:${Math.min(100, C.got / C.n * 100)}%"></s><b>${C.got.toLocaleString()}/${C.n.toLocaleString()}</b></span></div>` : ''}
     ${got.length ? `<div class="fkHd"><b>รอรับอยู่</b></div><div class="fkChips">${got.map(([t, k, m]) => `<button data-m="${svJ(m)}">${t} <i>${k}</i></button>`).join('')}</div>` : ''}${bkNext()}</div>`;
 }
 Object.assign(FN, { tdMs() { closePanel(); msGo(); }, tdGo() { const c = ngOn() && ngCur(); if (c) { send({ t: 'td', k: 'goal' }); ngDo(c); } } });
 // which card leads people on: counted for God → 📊 → 🧭 (nothing else)
-$('#panelBody').addEventListener('click', e => { const c = e.target.closest('.tdC'); if (c && e.target.closest('button')) send({ t: 'td', k: c.dataset.k }); }, true);
+$('#panelBody').addEventListener('click', e => { const c = e.target.closest('.tdC, .tdN'); if (c && e.target.closest('button')) send({ t: 'td', k: c.dataset.k }); }, true);

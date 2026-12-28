@@ -183,7 +183,7 @@ function nxOpen(a, i) {   // 🎁 the box of five goals: one of the three gifts
 
 // 📔 the town book (rules: server/tour.js). Every change of a player ends in meView: that is where a new stamp is noticed, whatever way it was earned
 function tourSync(a) {
-  const r = TR.sync(a, town.dayNum()); if (!r.first && !r.got.length) return; a.sd = true; town.dirty = true;
+  const r = TR.sync(a, town.dayNum()), n = (!a.ob || a.ob.done) && TR.daily(a, town.dayNum()); if (!r.first && !r.got.length && !n) return; a.sd = true; town.dirty = true;   // (n: today's "ลองอันนี้", not before the first lessons are over)
   if (r.got.length && a.ws) setImmediate(() => { if (!a.ws) return; send(a, { t: 'tour', got: r.got }); for (const k of r.got) nxEv(a, 't.' + k); });
 }
 const tourSee = a => { if (a.guest) return null; tourSync(a); return TR.view(a); };

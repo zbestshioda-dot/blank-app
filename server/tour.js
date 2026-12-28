@@ -3,7 +3,7 @@
 // + บอกถูกจังหวะ: right after you did something, one short line about the thing that goes with it. One a day.
 // Pure rules (no sockets): index.js looks after every change of a player, pays and sends; public/tour.js draws. Design: docs/design/town_book.md
 // a.tour = { s: { key: day of the stamp, 0 = from before the book }, r: rows paid (6 = the whole book), hd day of the last hint, hn: { key: times told },
-//   op opened the book, go: { key: 1 } "take me there" tapped, w how many of those got their stamp, hs / ht hints shown / tapped, off no hints, ev: { key: 1 } things no saved field tells }
+//   n / l / nn / nw the thing of the day (daily), op opened the book, go: { key: 1 } "take me there" tapped, w how many of those got their stamp, hs / ht hints shown / tapped, off no hints, ev: { key: 1 } things no saved field tells }
 const PAY = 5, PAY_ALL = 20;            // gems: a full row / the whole book, once each
 const HINT_MAX = 2;                     // the same thing is told twice at most, ever
 const num = (a, k) => +(a.stats?.[k] || 0) > 0, any = o => !!o && Object.keys(o).length > 0;
@@ -42,10 +42,19 @@ const STAMPS = {
   gang: { t: 'แก๊ง', h: 'เข้าแก๊งเพื่อน หรือตั้งเอง ช่วยกันยึดย่าน', c: '', at: '', done: a => !!a.gang },
   uni: { t: 'มหาลัย', h: 'เรียนเป็นเกมสั้นๆ จบคาบได้ EXP อาชีพ', c: 'เริ่ม 1,500 LC', min: 1500, at: 'school', done: a => (a.classes || 0) > 0 || num(a, 'degree') || num(a, 'taught') },
   gym: { t: 'ฟิตเนส', h: 'วิ่งหรือปั่นจักรยาน แรงเต็มได้เกิน 100', c: 'วันละ 150 LC', min: 150, at: 'gym', done: a => (a.gymT || 0) > 0 || (a.gymPass || 0) > 0 },
-  dress: { t: 'ชุดใหม่', h: 'ซื้อชุดที่ร้านแฟชั่น หรือเปลี่ยนทรงผม', c: '', at: 'fashion', done: a => (a.outfits || []).length > 0 || Object.values(a.wardrobe || {}).reduce((n, L) => n + (L?.length || 0), 0) > 3 },
+  dress: { t: 'ชุดใหม่', h: 'ซื้อชุดที่ร้านแฟชั่น หรือเปลี่ยนทรงผม', c: 'เริ่ม 300 LC', min: 300, at: 'fashion', done: a => (a.outfits || []).length > 0 || Object.values(a.wardrobe || {}).reduce((n, L) => n + (L?.length || 0), 0) > 3 },
   car: { t: 'รถคันแรก', h: 'มีรถแล้วไปไหนก็เร็วขึ้น เริ่มที่จักรยานได้', c: 'เริ่ม 4,000 LC', min: 4000, at: 'dealer', done: a => (a.vehicles || []).length > 0 },
 };
 const KEYS = ROWS.flatMap(r => r[1]);
+// ☀️ "วันนี้ลองอันนี้" also knows these, for who has most stamps already: no stamp of their own. go = where the button leads (goTo in public/tour.js) · pic = public/assets/ · can(a) = only for them
+const MORE = {
+  craft: { t: 'โรงช่างคราฟ', h: 'เอาแร่กับของในกระเป๋ามาทำเฟอร์นิเจอร์และเครื่องมือใช้เอง', c: '', go: 's:workshop', pic: 'bld/xed_craft', done: a => num(a, 'crafted') },
+  goal: { t: 'เตะบอล', h: 'ลงสนามแล้ววิ่งชนลูกได้เลย ยิงให้เข้าสักลูก', c: '', go: 'p:67,107', pic: 'bld/i_ball', done: a => num(a, 'goals') },
+  tome: { t: 'ตำราลับ 10 เล่ม', h: 'หนังสือซ่อนอยู่ทั่วเมือง ไปอ่านคำใบ้ที่หอสมุด เจอเล่มแรกได้เพชร', c: '', go: 's:library', pic: 'bld/i_books', done: a => (a.tome || []).length > 0 },
+  toy: { t: 'ตุ๊กตาที่บ้าน', h: 'ตุ๊กตาจากตู้คีบวางบนเตียงหรือโซฟาได้ กดที่ตุ๊กตาในกระเป๋า', c: '', go: 'w:bag', pic: 'bld/pg_bear', can: a => !!a.hown && Object.keys(a.inv || {}).some(k => /^py_/.test(k) && a.inv[k] > 0), done: a => (a.furniture || []).some(k => /^p[lg]_/.test(k)) },
+  paint: { t: 'ทำสีรถ', h: 'ช่างเปี๊ยกพ่นสีใหม่ให้ เลือกได้ 7 สี เพื่อนเห็นด้วย', c: 'คันละ 1,500 LC', min: 3000, go: 's:paintshop', pic: 'vshop/vespa', can: a => (a.vehicles || []).length > 0, done: a => any(a.vpaint) },
+  tank: { t: 'ตู้ปลาที่บ้าน', h: 'ซื้อตู้ไปวาง แล้วเอาปลาที่ตกได้มาเลี้ยงโชว์', c: 'ตู้เริ่ม 12,000 LC', min: 20000, go: 's:furnshop', pic: 'bld/x_aquarium', can: a => !!a.hown, done: a => (a.aq || []).length > 0 },
+};
 
 // 💡 what just happened → what goes with it (the first one without a stamp is told)
 const HINTS = {
@@ -74,6 +83,18 @@ function sync(a, day) {
   for (const k of KEYS) if (T.s[k] === undefined && tried(a, k)) { T.s[k] = first ? 0 : day; if (!first) { got.push(k); if (T.go?.[k]) T.w = (T.w || 0) + 1; } }
   return { first, got };
 }
+// ☀️ one thing a day never tried yet, the same one until midnight: T.n = { d day, k key, ok tried }, T.l = { key: day it was last put forward }, T.nn / T.nw = put forward / really tried that day
+// First what was never put forward, then the row nearest to full, then the cheap ones. NOT = the page's other cards are about these. true = something changed
+const NOT = ['gift', 'job', 'story'], thing = k => STAMPS[k] || MORE[k], knows = (a, k) => STAMPS[k] ? has(a, k) : (() => { try { return !!MORE[k].done(a); } catch { return false; } })();
+function daily(a, day) {
+  const T = a.tour; if (!T) return false;
+  if (T.n?.d === day && thing(T.n.k)) { if (T.n.ok || !knows(a, T.n.k)) return false; T.n.ok = 1; T.nw = (T.nw || 0) + 1; return true; }
+  const left = k => { const r = ROWS.find(r => r[1].includes(k)); return r ? r[1].filter(q => !has(a, q)).length : 5; }, min = k => thing(k).min || 0;
+  const L = [...KEYS, ...Object.keys(MORE)].filter(k => !NOT.includes(k) && !knows(a, k) && (a.money || 0) >= min(k) && (!MORE[k]?.can || MORE[k].can(a)));
+  if (!L.length) { if (!T.n) return false; delete T.n; return true; }
+  const k = L.map((k, i) => [T.l?.[k] || 0, left(k), min(k), i, k]).sort((p, q) => p[0] - q[0] || p[1] - q[1] || p[2] - q[2] || p[3] - q[3])[0][4];
+  T.n = { d: day, k }; T.l = { ...(T.l || {}), [k]: day }; T.nn = (T.nn || 0) + 1; return true;
+}
 const mark = (a, k) => { const T = make(a); if (!STAMPS[k] || T.ev?.[k]) return false; T.ev = { ...(T.ev || {}), [k]: 1 }; return true; };   // something no saved field tells
 const full = (a, i) => i === ROWS.length ? KEYS.every(k => has(a, k)) : !!ROWS[i] && ROWS[i][1].every(k => has(a, k));
 // a full row (0-5) or the whole book (6): gems, once. 0 = not full, or taken before
@@ -90,16 +111,16 @@ function hint(a, ev, today, calm = true) {
 function op(a, m) {   // small things the page tells: opened · "take me there" (h: from the hint) · hints on / off
   const T = make(a);
   if (m.op === 'open') { if (T.op) return false; T.op = 1; return true; }
-  if (m.op === 'go' && STAMPS[m.k]) { if (m.h) T.ht = (T.ht || 0) + 1; T.go = { ...(T.go || {}), [m.k]: 1 }; return true; }
+  if (m.op === 'go' && Object.hasOwn(STAMPS, String(m.k))) { if (m.h) T.ht = (T.ht || 0) + 1; T.go = { ...(T.go || {}), [m.k]: 1 }; return true; }
   if (m.op === 'off') { if (m.on) delete T.off; else T.off = 1; return true; }
   return false;
 }
-const view = a => { const T = a.tour; return T ? { s: T.s, r: T.r, off: T.off ? 1 : 0, op: T.op ? 1 : 0 } : null; };
-const book = () => ({ rows: ROWS, pay: PAY, all: PAY_ALL, st: Object.fromEntries(KEYS.map(k => { const { t, h, c, at, min } = STAMPS[k]; return [k, { t, h, c, at, min: min || 0 }]; })) });   // sent once at login
+const view = a => { const T = a.tour; return T ? { s: T.s, r: T.r, off: T.off ? 1 : 0, op: T.op ? 1 : 0, n: T.n ? [T.n.k, T.n.ok || 0] : null } : null; };
+const book = () => ({ rows: ROWS, pay: PAY, all: PAY_ALL, st: Object.fromEntries(KEYS.map(k => { const { t, h, c, at, min } = STAMPS[k]; return [k, { t, h, c, at, min: min || 0 }]; })), more: Object.fromEntries(Object.entries(MORE).map(([k, { t, h, c, go, pic }]) => [k, { t, h, c, go, pic }])) });   // sent once at login
 // 📊 God page: who opened it, who was taken somewhere and really tried it, the hints, the stamps fewest people have
 function stats(list) {
   const L = list.filter(a => a.tour), sum = f => L.reduce((s, a) => s + (f(a.tour) || 0), 0), has1 = f => L.filter(a => f(a.tour)).length;
-  return { n: L.length, op: has1(T => T.op), go: sum(T => Object.keys(T.go || {}).length), w: sum(T => T.w), hs: sum(T => T.hs), ht: sum(T => T.ht), off: has1(T => T.off), row: has1(T => T.r.length), all: has1(T => T.r.includes(ROWS.length)),
+  return { n: L.length, op: has1(T => T.op), go: sum(T => Object.keys(T.go || {}).length), w: sum(T => T.w), hs: sum(T => T.hs), ht: sum(T => T.ht), nn: sum(T => T.nn), nw: sum(T => T.nw), off: has1(T => T.off), row: has1(T => T.r.length), all: has1(T => T.r.includes(ROWS.length)),
     low: KEYS.map(k => [STAMPS[k].t, L.filter(a => has(a, k)).length]).sort((p, q) => p[1] - q[1]).slice(0, 8) };
 }
-module.exports = { PAY, PAY_ALL, HINT_MAX, ROWS, STAMPS, KEYS, HINTS, sync, mark, has, full, claim, hint, op, view, book, stats };
+module.exports = { PAY, PAY_ALL, HINT_MAX, ROWS, STAMPS, KEYS, MORE, NOT, HINTS, sync, daily, mark, has, full, claim, hint, op, view, book, stats };

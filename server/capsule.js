@@ -7,7 +7,7 @@ const phase = t => t < T.shut ? 'write' : t < T.open ? 'shut' : 'open';
 // put a letter in, change it, or take it out again (no text). to = '' for yourself, else { l: login, n: name } → { ok } or { err: what to tell them }
 function put(a, to, text, t, snap) {
   if (phase(t) !== 'write') return { err: 'ฝังแคปซูลไปแล้ว เปิดไม่ได้จนกว่าจะถึงวัน' };
-  const c = a.cap || (a.cap = {});
+  const c = a.cap || (a.cap = {});   // save-ok (made only when there is none yet)
   if (!to) { if (text) c.me = { x: text, t, s: snap }; else delete c.me; return { ok: 1 }; }
   const L = c.fr || [], i = L.findIndex(x => x.to === to.l);
   if (!text) { if (i >= 0) L.splice(i, 1); } else if (i >= 0) L[i] = { ...L[i], x: text, t }; else if (L.length >= FRIENDS) return { err: `ฝากถึงเพื่อนได้ ${FRIENDS} คน` }; else L.push({ to: to.l, n: to.n, x: text, t });

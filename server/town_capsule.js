@@ -26,7 +26,7 @@ function capOp(a, m) {
     B = null; save(a); markMe(a); toast(a, x ? o ? `หย่อนจดหมายถึง ${o.name} แล้ว เปิดได้ 31 ม.ค.` : 'หย่อนจดหมายถึงตัวเองแล้ว เจอกัน 31 ม.ค.' : 'หยิบจดหมายออกแล้ว', '📮'); if (o) show(o);
   } else if (m.op === 'open') {
     if (CAP.phase(t) !== 'open' || !waits(a)) return; if (!near(a)) return toast(a, 'ต้องมาเปิดที่หีบข้างลานน้ำพุ', '📮', false);
-    if (!a.cap?.op) { (a.cap || (a.cap = {})).op = t; save(a); town.joy(a, 15); }
+    if (!a.cap?.op) { (a.cap || (a.cap = {})).op = t; save(a); town.joy(a, 15); }   // save-ok (made only when there is none yet)
   }
   show(a);
 }
