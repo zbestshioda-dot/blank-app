@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm'), assert = r
 const R = path.join(__dirname, '..'), src = fs.readFileSync(path.join(R, 'public/season.js'), 'utf8'), V = 'SEA, SEA_HAS, SEA_NAME, SEA_SAY, SEA_IC, SEA_RAMP, SEA_DECO, SEA_FALL, SEA_ALT, SEA_TREES, SEA_SNOW, SEA_SHEET, seaFile, seaOf, seaFest, seaTick, SEA_FEST, seaSrc, seaLeft, seaAlt, seaWet, seaStand, seaTick, seaSky';
 let shown = [], cleared = 0, said = [], store = {};
 const lawn = (x, y) => x > 5 && x < 95 && y > 5 && y < 95;
-const box = { HQ_IMG: { src: 'x' }, HQ_TINT: new Map(), GATE_IMG: null, WIMG: null, BNIMG: null, TL_IMG: {}, Image: function () { shown.push(this); }, me: { date: { day: 1, month: 0, year: 1 } }, Set, Map, Math, Date: class extends Date { static now() { return 0; } }, clockOff: 0, wd: null, BLDI: new Map(), bldBusy: 0, fallOf: 1, TEXA: null, BANK_IMG: {}, KERB_IMG: {}, G: { areas: [{ id: 'town', x: 0, y: 0, w: 100, h: 100 }, { id: 'toxic', x: 100, y: 0, w: 50, h: 50 }], trees: [[30, 30, 'tree']] }, lawnOpen: lawn,
+const box = { NM_IMG: { src: 'stall' }, HQ_IMG: { src: 'x' }, HQ_TINT: new Map(), GATE_IMG: null, WIMG: null, BNIMG: null, TL_IMG: {}, Image: function () { shown.push(this); }, me: { date: { day: 1, month: 0, year: 1 } }, Set, Map, Math, Date: class extends Date { static now() { return 0; } }, clockOff: 0, wd: null, BLDI: new Map(), bldBusy: 0, fallOf: 1, TEXA: null, BANK_IMG: {}, KERB_IMG: {}, G: { areas: [{ id: 'town', x: 0, y: 0, w: 100, h: 100 }, { id: 'toxic', x: 100, y: 0, w: 50, h: 50 }], trees: [[30, 30, 'tree']] }, lawnOpen: lawn,
   hash: (a, b) => { const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return n - Math.floor(n); }, hqHides: () => false, clearGroundCache: () => cleared++, placeSign: t => said.push(t), lsGet: k => store[k] ?? null, lsSet: (k, v) => { store[k] = v; }, setTimeout: f => f(), $: () => null, FX: { opts: {} }, FX_LOW: false, TOUCH_UI: true, VW: 390, VH: 844, TS: 40, DPR: 1, toast() { } };
 vm.createContext(box); vm.runInContext(src + `\nglobalThis.T = { ${V} };`, box); const T = box.T; let n = 0; const ok = (name, f) => { f(); n++; console.log('ok', name); };
 
@@ -23,13 +23,15 @@ ok('every picture a look names is there, and none lies unused', () => {
   assert(fs.existsSync(path.join(R, 'public/assets/season/icons.webp'))); for (const m of ['town', 'housing', 'temple']) for (const k of 'hraw') assert(fs.existsSync(path.join(R, 'public/assets/maps', `${m}_${k}.webp`)), m + k);
 });
 ok('snowy sheets (gang bases, traffic lights) come up only once loaded, the everyday ones come back after', () => {
-  const go = m => { box.me.date.month = m; shown = []; T.seaTick(); return shown; }; go(9); assert.equal(go(10).length, 2); const old = box.HQ_IMG, im = shown.find(q => /gang_hq/.test(q.src)); assert(/season\/w\/gang_hq/.test(im.src)); assert.equal(box.HQ_IMG, old); im.onload();
-  const late = im, back = go(1).find(q => /gang_hq/.test(q.src)); assert(/^assets\/gang_hq/.test(back.src)); late.onload(); back.onload(); assert.equal(go(3).length, 0);
+  const go = m => { box.me.date.month = m; shown = []; T.seaTick(); return shown; }; go(9); assert.equal(go(10).length, 3); const old = box.HQ_IMG, im = shown.find(q => /gang_hq/.test(q.src)); assert(/season\/w\/gang_hq/.test(im.src)); assert.equal(box.HQ_IMG, old); im.onload();
+  const stall = shown.find(q => q.src.includes('season/w/nightmarket_stall')); stall.onload(); assert.equal(box.NM_IMG, stall);
+  const late = im, back = go(1).find(q => /gang_hq/.test(q.src)); assert(/^assets\/gang_hq/.test(back.src)); late.onload(); back.onload();
+  const normal = shown.find(q => q.src.startsWith('assets/nightmarket_stall')); normal.onload(); stall.onload(); assert.equal(box.NM_IMG, normal); assert.equal(go(3).length, 0);
 });
 ok('a snowy building has the shape of the everyday one, so doors and signs stay put', () => {
   const at = JSON.parse(fs.readFileSync(path.join(R, 'public/assets/atlas.json'))).sprites, size = f => { const b = fs.readFileSync(f), i = b.indexOf('VP8X'); if (i > 0) return [b.readUIntLE(i + 12, 3) + 1, b.readUIntLE(i + 15, 3) + 1]; const l = b.indexOf('VP8L'), v = b.readUInt32LE(l + 9); return [(v & 16383) + 1, (v >> 14 & 16383) + 1]; };
   for (const n of T.SEA_SNOW) { assert(at[n], n); const [w, h] = size(path.join(R, 'public/assets/season/w', n + '.webp')); assert(Math.abs(w / h / (at[n][2] / at[n][3]) - 1) < .035, n + ' ' + w + 'x' + h + ' ' + at[n].slice(2)); }
-  const G = n => size(path.join(R, 'public/assets', n + '.webp')).join(); for (const n of ['gang_hq', 'benches', 'watgate', 'temple']) assert.equal(G('season/w/' + n), G(n)); assert.equal(G('season/w/traffic_light'), G('props/traffic_light'));
+  const G = n => size(path.join(R, 'public/assets', n + '.webp')).join(); for (const n of ['gang_hq', 'benches', 'watgate', 'temple', 'nightmarket_stall']) assert.equal(G('season/w/' + n), G(n)); assert.equal(G('season/w/traffic_light'), G('props/traffic_light'));
 });
 ok('ground pieces come from the season or from the everyday atlas', () => {
   const at = JSON.parse(fs.readFileSync(path.join(R, 'public/assets/atlas.json'))).sprites, has = (k, x) => T.SEA_HAS[k].has(x) || at[x] || x === 'tuft';
