@@ -25590,6 +25590,7 @@ Object.assign(window.LT_EN, { "ตั้งฐานตรงนี้": "Build 
 "ให้ชิ้นละ {}": "Pays {0} each",
 "ขาย {} ชิ้น ได้ {}": "Sell {0} for {1}",
 "ขายเลย ได้ {}": "Sell now for {0}",
+ "ดูก่อน": "Look first",
 "ใช้แรง": "Uses",
 "ต่อช่อง": "per plot",
 "ลดเวลาที่เหลือ": "Cuts the time left",
