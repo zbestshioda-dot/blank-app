@@ -1,27 +1,24 @@
-"""พี่เปื่อย, the hired gardener (28 Dec, user ask: a zombie): the first zombie of public/assets/zombie.webp with a straw hat, a flower in the band and soft yellow eyes.
--> public/assets/gardz.webp (9 frames of 120 x 124: down, up, side x 3, feet at 60, 121) + public/assets/gardz_h.webp (face for windows and the talk). After a new cut bump GZ_V in public/gardzombie.js."""
-from PIL import Image, ImageDraw
+"""พี่เปื่อย, the hired gardener (28 Dec): the owner's own sheet tools/sheets/gardz.webp (4 x 4 on magenta: walk down, up, right, then the watering can lifted and poured)
+-> public/assets/gardz.webp (5 x 4 frames of 180 x 254, feet at 85, 250; the 5th of each row = standing still, put together from the planted legs; the drawn drops are taken out, the page pours its own)
+ + public/assets/gardz_h.webp (face for windows and the talk). After a new cut bump GZ_V in public/gardzombie.js."""
+import os, sys; sys.path.insert(0, os.path.dirname(__file__))
+from PIL import Image
 import numpy as np
-W, H = 120, 124; src = Image.open('public/assets/zombie.webp').convert('RGBA'); out = Image.new('RGBA', (W * 9, H))
-INK, STRAW, LIGHT, DARK, BAND = (52, 32, 22, 255), (226, 180, 92, 255), (247, 214, 134, 255), (178, 124, 56, 255), (74, 122, 78, 255)
-def hat(d, cx, top, view):
-    r, by = 31, top + 13                                                       # brim: half width, its middle line
-    d.ellipse((cx - r, by - 7, cx + r, by + 7), INK); d.ellipse((cx - r + 2, by - 5, cx + r - 2, by + 5), STRAW)
-    d.arc((cx - r + 2, by - 5, cx + r - 2, by + 5), 15, 165, DARK, 2); d.arc((cx - r + 5, by - 4, cx + r - 5, by + 4), 185, 260, LIGHT, 1)
-    c = 17; d.rounded_rectangle((cx - c, by - 21, cx + c, by + 1), 9, INK); d.rounded_rectangle((cx - c + 2, by - 19, cx + c - 2, by), 7, STRAW)
-    d.rounded_rectangle((cx - c + 4, by - 18, cx - c + 13, by - 12), 3, LIGHT); d.rectangle((cx + c - 6, by - 14, cx + c - 3, by - 6), DARK)
-    for x in range(cx - c + 5, cx + c - 4, 6): d.line((x, by - 11, x + 2, by - 9), DARK)       # the weave
-    for x in range(cx - r + 7, cx + r - 6, 7): d.point((x, by + 2), DARK); d.point((x + 1, by + 2), DARK)
-    d.rectangle((cx - c + 2, by - 6, cx + c - 2, by - 2), BAND); d.line((cx - c + 2, by - 6, cx + c - 2, by - 6), (118, 168, 112, 255))
-    if view != 'up':                                                           # a flower stuck in the band
-        fx, fy = cx + (11 if view == 'down' else -9), by - 7
-        for dx, dy in ((-4, 0), (4, 0), (0, -4), (0, 4)): d.ellipse((fx + dx - 3, fy + dy - 3, fx + dx + 3, fy + dy + 3), INK)
-        for dx, dy in ((-4, 0), (4, 0), (0, -4), (0, 4)): d.ellipse((fx + dx - 2, fy + dy - 2, fx + dx + 2, fy + dy + 2), (246, 148, 172, 255))
-        d.ellipse((fx - 2, fy - 2, fx + 2, fy + 2), (255, 226, 110, 255))
-for i in range(9):
-    f = src.crop((i * 150 + 15, 0, i * 150 + 135, H)); a = np.array(f).astype(int); R, G, B, A = (a[..., k] for k in range(4)); yy = np.mgrid[:H, :W][0]
-    eye = (A > 100) & (yy > 50) & (yy < 70) & (R - G > 45) & (R > 110); v = np.clip(R[eye] / 225, .5, 1.05)[:, None]; a[eye, :3] = np.clip(np.array([255, 224, 118]) * v, 0, 255)
-    f = Image.fromarray(a.astype('uint8'), 'RGBA'); hair = np.nonzero((np.array(f)[34:60, :, 3] > 100).any(0))[0]; cx = int(hair.min() + min(hair.max(), hair.min() + 42)) // 2 + (2 if i > 5 else 0); top = f.getbbox()[1]
-    d = ImageDraw.Draw(f); hat(d, cx, top + 1, ('down', 'up', 'side')[i // 3]); out.paste(f, (i * W, 0))
-out.save('public/assets/gardz.webp', lossless=True)
-h = out.crop((22, 6, 98, 82)); h.resize((228, 228), 0).save('public/assets/gardz_h.webp', lossless=True)
+from scipy import ndimage
+from matte import matte
+W, H, C = 180, 254, 313.5; rgb = np.asarray(Image.open('tools/sheets/gardz.webp').convert('RGB')); F = {}
+for r in range(4):
+    for k in range(4):
+        x, y = round(k * C), round(r * C); im = matte(rgb[y:y + 313, x:x + 313], bg=(255, 0, 255), lo=20, hi=150, holes=900)
+        l, n = ndimage.label(im[..., 3] > 100); big = 1 + int(np.argmax(ndimage.sum(np.ones_like(l), l, range(1, n + 1)))); near = ndimage.binary_dilation(l == big, iterations=2); im[~near] = 0
+        a = im.astype(int); rim = (a[..., 3] > 0) & (np.minimum(a[..., 0], a[..., 2]) - a[..., 1] > 40) & (a[..., 2] > a[..., 0] - 25) & (ndimage.binary_dilation(im[..., 3] < 60, iterations=3) | (np.arange(313)[:, None] > 120))   # magenta left on the outline
+        im[rim, :3] = (34, 24, 34); foot = np.nonzero((im[..., 3] > 100).any(1))[0].max()
+        F[r, k] = im[max(0, foot - 249):foot + 5, 72:72 + W]; F[r, k] = np.pad(F[r, k], ((max(0, 249 - foot), 0), (0, 0), (0, 0)))[:H]
+F[3, 3][186:, 138:] = 0; F[3, 3][178:, 151:] = 0   # the drops that touch the spout
+CX = 84
+def still(a, b, leg=186): s = a.copy(); s[leg:, CX:] = b[leg:, CX:]; return s
+F[0, 4] = still(F[0, 1], F[0, 3], 150); m = F[1, 1][:, ::-1]; m = np.roll(m, 2 * CX - (W - 1), axis=1); F[1, 4] = still(F[1, 1], m); F[2, 4] = F[3, 0]; F[3, 4] = F[3, 0]
+out = Image.new('RGBA', (W * 5, H * 4))
+for (r, k), f in F.items(): out.paste(Image.fromarray(f, 'RGBA'), (k * W, r * H))
+out.save('public/assets/gardz.webp', quality=92, method=6)
+Image.fromarray(F[0, 4], 'RGBA').crop((4, 6, 166, 168)).save('public/assets/gardz_h.webp', quality=92, method=6)

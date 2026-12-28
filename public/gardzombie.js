@@ -1,9 +1,9 @@
 'use strict';
 /* 🧟 พี่เปื่อย, the hired gardener (28 Dec, user ask: a zombie). Hired at the garden bed (GARD in server/farm.js, gardHire in town_rooms.js); until his time is up he lives in that yard:
    shuffles from cell to cell with the can, sinks into the ground where the way is closed, says silly things, can be spoken to. Everybody in the yard sees him at the same spot (worked out from the clock).
-   He never says that something is ripe (user-set). Pictures: tools/gard_zombie.py → bump GZ_V. Test tools/gardzombie.test.js
+   He never says that something is ripe (user-set). Pictures: the owner's sheet, tools/gard_zombie.py → bump GZ_V. Test tools/gardzombie.test.js
    (part of game.js: the server puts this file back at its `//#part gardzombie.js` line) */
-const GZ_V = 1, GZ_T = 15000, GZ_SPEED = 1.15, GZ_POUR = 2600, GZ_SINK = 700, GZ = { a: null, way: null, key: '', img: null, list: null, lk: '', bub: { id: -77, bubble: '', bt: 0 }, said: 0 };
+const GZ_V = 2, GZ_T = 15000, GZ_SPEED = 1.15, GZ_POUR = 2600, GZ_SINK = 700, GZ = { a: null, way: null, key: '', img: null, list: null, lk: '', bub: { id: -77, bubble: '', bt: 0 }, said: 0 };
 const GZ_BUB = ['หมอง... เอ๊ย น้ำ', 'น้ำ... น้ำ... น้ำ...', 'แดดดี ผิวเปื่อยกำลังสวย', 'ใครเห็นนิ้วก้อยผมบ้าง', 'ผักไม่หนีเวลาผมเดินไปหา', 'ฮือออ... หญ้าจั๊กจี้เท้า', 'ผมกินมังฯ แล้วนะ', 'ดินนุ่มดี น่านอน'];
 const GZ_LINES = ['เมื่อก่อนผมไล่กัดคน ตอนนี้ผมไล่รดน้ำ เหนื่อยเท่ากันแต่มีคนยิ้มให้', 'ผมเดินช้า แต่ผักโตช้ากว่าผมอีก เลยเข้ากันได้ดี', 'หมวกใบนี้ป้าแถวนี้ให้มา แกบอกว่าแดดแรงแล้วผมจะเหม็น', 'ดอกไม้บนหมวกปลูกเอง รากอยู่ข้างในหัวผมนี่แหละ', 'กลางคืนผมไม่นอนนะ นอนไปแล้วรอบนึง พอแล้ว', 'ผมเคยอยากกินสมอง ตอนนี้ชอบกะหล่ำ หน้าตาคล้ายกันดี'];
 const GZ_FIVE = ['แปะ! ...อ้าว มือหลุด ขอคืนด้วยครับ', 'แปะ! ...เบาๆ หน่อย ไหล่ผมเพิ่งเย็บ', 'แปะ! ...มือคุณอุ่นจัง ลืมไปแล้วว่ามันเป็นแบบนี้'];
@@ -46,17 +46,16 @@ function gzEnts(ents, vis) {
   ents.push([a.y + .02, 41, { draw(X, Y) { gzDraw(a, X, Y); } }]);
 }
 function gzDraw(a, X, Y) {
-  const im = GZ.img; if (!im?.complete || !im.naturalWidth) return; const px = a.x * TS + X, k = TS * 1.7 / 96, w = 120 * k, h = 124 * k, now = performance.now(), hop = a.hop > now ? Math.abs(Math.sin((a.hop - now) / 110)) * TS * .16 : 0, py = a.y * TS + Y - hop;
-  const row = { down: 0, up: 1, left: 2, right: 2 }[a.dir], f = a.mv ? [0, 1, 0, 2][Math.floor(now / 230) % 4] : 0, s = Math.min(1, a.sink), vis = 121 * (1 - s), sm = ctx.imageSmoothingEnabled;
+  const im = GZ.img; if (!im?.complete || !im.naturalWidth) return; const px = a.x * TS + X, k = TS * .0074, w = 180 * k, now = performance.now(), hop = a.hop > now ? Math.abs(Math.sin((a.hop - now) / 110)) * TS * .16 : 0, py = a.y * TS + Y - hop;
+  const side = a.dir === 'left' || a.dir === 'right', row = side ? a.mv ? 2 : 3 : a.dir === 'up' ? 1 : 0, q = a.pour, f = a.mv ? Math.floor(now / 190) % 4 : row < 3 ? 4 : q < .06 || q > .97 ? 0 : q < .14 ? 1 : q < .24 || q > .9 ? 2 : 3;   // (rows: down, up, side, the can)
+  const s = Math.min(1, a.sink), vis = 250 * (1 - s), sm = ctx.imageSmoothingEnabled;
   if (s < .8) { ctx.fillStyle = 'rgba(20,14,40,.24)'; ctx.beginPath(); ctx.ellipse(px, a.y * TS + Y, TS * .34, TS * .12, 0, 0, 7); ctx.fill(); }
-  ctx.save(); ctx.imageSmoothingEnabled = false; ctx.translate(px, py); if (a.dir === 'left') ctx.scale(-1, 1); if (a.mv) ctx.rotate(Math.sin(now / 230) * .035);
-  if (vis > 1) ctx.drawImage(im, (row * 3 + f) * 120, 0, 120, vis, -60 * k, -vis * k, w, vis * k);
-  const can = row === 2 && !s && ftOk('can_pour_' + (a.pour < 0 ? 0 : a.pour < .12 || a.pour > .92 ? 1 : 2));   // the can in his two hands
-  if (can) { ctx.save(); ctx.translate(25 * k, -41 * k); ctx.rotate(a.pour < 0 ? -.1 : .12); const z = TS / 32 * .82; ctx.drawImage(can, -3 * z, -5 * z, can.naturalWidth * z, can.naturalHeight * z); ctx.restore(); }
+  ctx.save(); ctx.imageSmoothingEnabled = true; ctx.translate(px, py); if (a.dir === 'left') ctx.scale(-1, 1);
+  if (vis > 1) ctx.drawImage(im, f * 180, row * 254, 180, vis, -85 * k, -vis * k, w, vis * k);
   if (s > 0) for (let i = 0; i < 9; i++) { const q = i / 9 * 6.28; ctx.fillStyle = i % 2 ? '#8a4b2a' : '#b9713f'; ctx.fillRect(Math.cos(q) * TS * .36 - TS * .05, Math.sin(q) * TS * .12 - (i * 37 % 5) * TS * .03 - TS * .04, TS * .11, TS * .09); }   // the hole he goes through
   ctx.restore(); ctx.imageSmoothingEnabled = sm;
-  if (a.pour > .1 && a.pour < .95) {   // the water, from the spout onto the cell
-    const v = a.dir === 'left' ? -1 : 1, sx = px + v * TS * .86, sy = py - TS * .56, ex = a.w.c[0] * TS + X, ey = (a.w.c[1] + .15) * TS + Y, z = Math.max(2, Math.round(TS / 16));
+  if (q > .17 && q < .95) {   // the water, from the spout onto the cell
+    const v = a.dir === 'left' ? -1 : 1, sx = px + v * 66 * k, sy = py - 74 * k, ex = a.w.c[0] * TS + X, ey = (a.w.c[1] + .15) * TS + Y, z = Math.max(2, Math.round(TS / 16));
     for (let i = 0; i < 7; i++) { const e = (now / 520 + i / 7) % 1; ctx.fillStyle = i % 3 ? '#8fd8ff' : '#e6f9ff'; ctx.fillRect(Math.round(sx + (ex - sx) * e + ((i * 29) % 7 - 3) * TS * .045 * e), Math.round(sy + (ey - sy) * e * e), z, z * 1.4 | 0); }
     for (let i = 0; i < 6; i++) { const e = (now / 600 + i / 6) % 1, q = i * 2.4; ctx.globalAlpha = 1 - e; ctx.fillStyle = '#bfeaff'; ctx.fillRect(Math.round(ex + Math.cos(q) * TS * .34 * e), Math.round(ey + Math.sin(q) * TS * .15 * e - Math.sin(e * 3.14) * TS * .12), z, z); } ctx.globalAlpha = 1;
   }
@@ -64,7 +63,7 @@ function gzDraw(a, X, Y) {
 const gzHides = (x, y) => !!GZ.a && !GZ.a.sink && Math.abs(x / TS - GZ.a.x) < 1.7 && y / TS > GZ.a.y - 2.2 && y / TS < GZ.a.y - .2;
 // his name and what he says: over the time signs of the crops
 function gzTag(X, Y) {
-  const a = GZ.a, m = P.get(myId); if (!a || a.sink || !m) return; const d = Math.hypot(m.x - a.x, m.y - a.y), px = a.x * TS + X, y = a.y * TS + Y - TS * 1.98; let top = y;
+  const a = GZ.a, m = P.get(myId); if (!a || a.sink || !m) return; const d = Math.hypot(m.x - a.x, m.y - a.y), px = a.x * TS + X, y = a.y * TS + Y - TS * 2.02; let top = y;
   if (d < 3.4) { sign('พี่เปื่อย · คนสวน', px, y, { size: TS * .23, bg: 'rgba(48,74,44,.88)', color: '#eaffd8' }); top = y - TS * .24; }
   if (GZ.bub.bubble && performance.now() < GZ.bub.bt) chatOnly(GZ.bub, px, top, performance.now());
 }
@@ -77,7 +76,7 @@ function gzTap(wx, wy) {
   const a = GZ.a, m = P.get(myId); if (!a || a.sink || !m || heldTool || Math.abs(a.x - wx) > .5 || wy > a.y + .1 || wy < a.y - 1.6) return false; FX.play('click');
   if (Math.hypot(a.x - m.x, a.y - m.y) > 3) { autoNav = false; walkTo(a.x, a.y + .9); return true; } gzTalk(); return true;
 }
-const gzDlg = c => { if (c.dataset.dlg !== 'gardz') return false; const im = GZ.img, g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, 84, 84); if (im?.naturalWidth) g.drawImage(im, 18, 2, 84, 84, 0, 0, 84, 84); return true; };
+const gzDlg = c => { if (c.dataset.dlg !== 'gardz') return false; const im = GZ.img, g = c.getContext('2d'); g.clearRect(0, 0, 84, 84); if (im?.naturalWidth) g.drawImage(im, 724, 6, 162, 162, 0, 0, 84, 84); return true; };
 // what he has to report: only what he can see to himself (what is empty, what grows), never what is ready
 function gzReport(h) {
   const cr = h[10] || {}, bed = h[2].filter(k => G.shop.furniture[fbase(k)]?.tile), grow = bed.filter(k => cr[k]?.[1] > gzNow()).length, no = bed.filter(k => !cr[k]).length;
