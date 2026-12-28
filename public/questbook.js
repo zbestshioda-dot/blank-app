@@ -8,7 +8,7 @@ const qbPic = x => { const k = picOf(qbWho(x).name); return k ? `<img class="fkI
 const qbNm = g => tr(g.name).replace(/\s*\(.*$/, '');
 function qbTabs(on) {
   const d = me.quests, w = me.wquests, n = q => q ? ` ${q.list.filter(x => x.done).length}/3` : '';
-  return fkTabBar([['day', '', `วันนี้<em>${n(d)}</em>`, { fn: 'open', kind: 'quests', set: { tab: 'day' } }], ['week', '', `สัปดาห์นี้<em>${n(w)}</em>`, { fn: 'open', kind: 'quests', set: { tab: 'week' } }], ['prize', '', 'รางวัล', { fn: 'open', kind: 'rewards' }]], on);
+  return fkTabBar([['now', '', 'วันนี้', { fn: 'open', kind: 'quests' }], ['day', '', `เควสต์<em>${n(d)}</em>`, { fn: 'open', kind: 'quests', set: { tab: 'day' } }], ['week', '', `สัปดาห์<em>${n(w)}</em>`, { fn: 'open', kind: 'quests', set: { tab: 'week' } }], ['prize', '', 'รางวัล', { fn: 'open', kind: 'rewards' }]], on);
 }
 // the board: three stamps and the chest
 function qbBoard(q, wk) {
@@ -28,6 +28,7 @@ function qbNote(x, i, o = {}) {
 }
 function questsPanel(p) {
   const q = me.quests; if (!q) return '';
+  if (!p.tab || p.tab === 'now') return todayPanel();
   if (p.tab === 'week' && me.wquests) return `<h2>เควสต์รายสัปดาห์</h2><div class="fk qb">${qbTabs('week')}${qbBoard(me.wquests, 1)}<div class="qbL">${me.wquests.list.map((x, i) => qbNote(x, i, { wk: 1 })).join('')}</div>
     <p class="fkTip">นับจากสิ่งที่ทำทุกวัน รวมเควสต์รายวันด้วย ครบทั้ง 3 ข้อได้ฉายา “นักล่าเควสต์”</p></div>`;
   const f = q.fishing, all = q.list.every(x => x.done), rq = (FOLKS || []).filter(f => f.req && !f.req.done).length;
