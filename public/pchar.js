@@ -87,16 +87,24 @@ function skinRamp(g, src, sy, tone) {
 // 💇 hair styles (tools/build_hairs.py → assets/pchar/hairs.webp: one column per style, 8 frames, drawn on the plain body)
 let HAIRS = null; const hairsImg = new Image();
 getJson(`assets/pchar/hairs.json?v=${CH_V}`).then(j => { hairsImg.onload = () => { HAIRS = j; }; lateImg(hairsImg, `assets/pchar/hairs.webp?v=${CH_V}`); }).catch(() => { });
+// 🙌 arms up: the sheets cut the hair away under the arms and under the neck between them, so long hair lost a piece of the back (player report, 28 Dec):
+// between the shoulders (from behind) and below the shoulder (from the side) the hair is let through as in the same frame with the arms down. [x, y, w, h] in cell pixels
+const HAIR_UP = r => r > 10 && r < 13 ? [49, 0, 29, 120] : r > 12 && r < 16 ? [0, 87, 126, 33] : null;
+function hairCol(g, src, sy, r, col) {   // one column of the sheet for this frame, its hole filled from the arms-down frame
+  const { w, h } = CH_ATLAS, u = HAIR_UP(r); g.drawImage(src, col * w, sy, w, h, 0, 0, w, h);
+  if (u) { const y0 = sy - 8 * h; g.clearRect(...u); g.drawImage(src, col * w + u[0], y0 + u[1], u[2], u[3], ...u); }
+}
 function hairLayer(src, sy, fa, hs) {   // a canvas with this frame's grey hair, or null while the styles are loading
-  const { w, h } = CH_ATLAS, own = fa && CH_ATLAS.hs?.[fa[0]];
+  const { w, h } = CH_ATLAS, own = fa && CH_ATLAS.hs?.[fa[0]], r = own ? fa[1] : 0;
   const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
   if (hs === 'bald' && src.width >= w * 8) return c;   // 🛍️ shop previews: the outfit on a bald head
-  if (!hs || !own || hs === own || src.width < w * 8) { g.drawImage(src, 3 * w, sy, w, h, 0, 0, w, h); return c; }   // (old sheets have no col 7: their own hair)
-  if (!HAIRS) return null; const i = HAIRS.styles.indexOf(hs); if (i < 0) { g.drawImage(src, 3 * w, sy, w, h, 0, 0, w, h); return c; }
-  const r = fa[1], ref = r % 8 === 3 || r % 8 === 4 ? r - 3 : r, a = CH_ATLAS.fp?.[fa[0]]?.[ref], b = HAIRS.fp[hs]?.[ref];   // (back frames have no face box: the front's)
+  if (!hs || !own || hs === own || src.width < w * 8) { hairCol(g, src, sy, r, 3); return c; }   // (old sheets have no col 7: their own hair)
+  if (!HAIRS) return null; const i = HAIRS.styles.indexOf(hs); if (i < 0) { hairCol(g, src, sy, r, 3); return c; }
+  const ref = r % 8 === 3 || r % 8 === 4 ? r - 3 : r, a = CH_ATLAS.fp?.[fa[0]]?.[ref], b = HAIRS.fp[hs]?.[ref];   // (back frames have no face box: the front's)
   const dx = a && b ? Math.round(a[0] - b[0]) : 0, dy = a && b ? Math.round(a[1] - b[1]) : 0;
   g.drawImage(hairsImg, i * w, r * h, w, h, dx, dy, w, h);
-  g.globalCompositeOperation = 'destination-in'; g.drawImage(src, 7 * w, sy, w, h, 0, 0, w, h);   // only where hair may show (not under a hat, hood, glasses)
+  const m = document.createElement('canvas'); m.width = w; m.height = h; hairCol(m.getContext('2d'), src, sy, r, 7);
+  g.globalCompositeOperation = 'destination-in'; g.drawImage(m, 0, 0);   // only where hair may show (not under a hat, hood, glasses)
   return c;
 }
 function dropSpecks(g, w, h, max) {   // clear loose solid bits under max pixels (8 neighbours; faint pixels don't join them)
