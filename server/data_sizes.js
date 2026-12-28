@@ -6,7 +6,7 @@ const MAP = {
   bn_wood_f: .78, bn_wood_b: .78, bn_wood_l: .85, bn_wood_r: .85, bn_stone_f: .78, bn_stone_b: .78, bn_stone_l: .85, bn_stone_r: .85,   // a bench's back reached over people's heads
   signpost: 1.6, o_noticeboard: 1.2, postbox: 1.25, o_phonebooth: 1.25, o_bin: .85,
   d_lighthouse: 1.5, rb_barn: 1.25, d_windpump: 1.3,
-  d_swan: 1.5, d_rowboat: 1.35, d_longtail: 1.4, w_lotus: .65, w_lotus2: .7, w_turtle: .7, w_krathong: .65, w_lantern: .8,
+  d_swan: 1.5, d_rowboat: 1.35, d_longtail: 1.88, d_springer: 1.52, w_lotus: .65, w_lotus2: .7, w_turtle: .7, w_krathong: .65, w_lantern: .8,
   d_volley: 1.25, d_surf: 1.5, i_ball: .6, d_shells: .75, d_coconut: .8, d_sandcastle: .8, tx_skull: .55,
 };
 const ROOM = {
