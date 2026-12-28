@@ -31,7 +31,7 @@ const petSkillTxt = (id, s = petSkill(id)) => `${s.lv >= 2 ? `${s.lv >= 10 ? '�
 // ------------------------------------------------------------------ one piece of goods, by its key "<kind letter>:<id>"
 // { k, nm, pic, r, rt, sub, lc | gem | tix, own, on, do: [label, msg], cnt, max, buy: n => msg, lock, facts: [], acts: [[label, msg, class]] }
 const svHomeLock = () => me.hown ? '' : 'home';
-const OF_TWO = ['wedding', 'chinese', 'student', 'hanbok', 'vampire', 'thai', 'idol', 'sharkhood', 'lukthung'];   // outfits whose men's and women's cuts are really drawn differently; every other one is a single cut for everybody, no ♂ / ♀ switch
+const OF_TWO = ['wedding', 'chinese', 'student', 'hanbok', 'vampire', 'thai', 'idol', 'sharkhood', 'lukthung', 'swim'];   // outfits whose men's and women's cuts are really drawn differently; every other one is a single cut for everybody, no ♂ / ♀ switch
 const SV_MK = {
   f(st, k) {   // furniture, garden pieces
     const f = G.shop.furniture[k]; if (!f) return null;

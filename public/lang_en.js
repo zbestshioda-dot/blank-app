@@ -18170,6 +18170,7 @@ Object.assign(window.LT_EN, {
 "ชุดจอมยุทธ์หญิงมังกรแดง (สีน้ำเงิน)":"Red Dragon Swordswoman (blue)",
 "ชุดจอมยุทธ์หญิงมังกรแดง (สีม่วง)":"Red Dragon Swordswoman (purple)",
 "ชุดบิกินี่":"Bikini",
+"ชุดว่ายน้ำกระโปรงระบาย":"Frilled swimsuit",
 "ชุดสก๊อยสายซิ่ง":"Racer Girl Outfit",
 "ชุดไทยลอยกระทงสาว":"Loy Krathong Thai Dress",
 "ชุดเทศกาลหิมะสาว":"Snow Festival Dress",

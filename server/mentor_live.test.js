@@ -24,7 +24,7 @@ async function join(name) {
   for (const p of [moon, sun]) p.send({ t: 'act', st: ride, a: 'play' }); await until('the ride', () => moon.got.includes('ride') && sun.got.includes('ride'));
   for (const p of [moon, sun]) p.send({ t: 'act', st: altar, a: 'pray' }); await until('the prayer', () => sun.got.includes('pray'));
   // to the newcomer's home
-  const i = () => moon.me.house; sun.send({ t: 'visit', p: moon.me.phone }); await until('the visit', () => sun.got.includes('visit')); assert(i() >= 0); assert.equal(Object.keys(sun.mt.s).length, 4); assert(!sun.fin);
+  const i = () => moon.me.house; sun.send({ t: 'visit', p: moon.me.phone }); await until('the visit', () => sun.got.includes('visit')); await until('the plot reaches the newcomer', () => i() >= 0); assert.equal(Object.keys(sun.mt.s).length, 4); assert(!sun.fin);
   sun.send({ t: 'mentor', op: 'go' }); await until('the warp', () => sun.toasts.some(x => /วาร์ปมาหา moonkid/.test(x)));
   moon.send({ t: 'mentor', op: 'see' }); await sleep(80); assert.equal(moon.mt.o.on, 1);
   // the fifth: a piece in the home

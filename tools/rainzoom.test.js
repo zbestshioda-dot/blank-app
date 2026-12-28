@@ -17,6 +17,6 @@ const a = run(1), z = run(2.5); assert.deepStrictEqual([a.two, a.one, a.g, a.d],
 assert(/html\{touch-action:pan-x pan-y\}html\.zoomed/.test(src('css/base.css')), 'the page itself never zooms');
 // 👗 two cuts = both sheets are there, and the women's singer dress is not the men's suit again (it was, 19-28 Dec)
 const two = vm.runInNewContext(src('shopview.js').match(/const OF_TWO = (\[[^\]]*\])/)[1]), at = JSON.parse(src('assets/pchar/index.json')).at;
-for (const k of two) assert(at[k + ':down0'] && at['f' + k + ':down0'], k + ' needs both sheets'); assert(two.includes('lukthung'));
-assert(/'lukthung'/.test(fs.readFileSync(path.join(__dirname, 'build_newchar.py'), 'utf8').match(/OWN_F = .*/)[0]), 'a rebuild of the characters must not bring the white suit back');
+for (const k of two) assert(at[k + ':down0'] && at['f' + k + ':down0'], k + ' needs both sheets'); const own = fs.readFileSync(path.join(__dirname, 'build_newchar.py'), 'utf8').match(/OWN_F = .*/)[0], bin = f => fs.readFileSync(path.join(__dirname, '../public/assets/pchar', f));
+for (const k of ['lukthung', 'swim']) { assert(two.includes(k)); assert(own.includes(`'${k}'`), 'a rebuild of the characters must not bring the men\'s drawing back: ' + k); assert(!bin(`f${k}.webp`).equals(bin(k + '.webp'))); }
 console.log('ok   umbrella with a tool, no page zoom, outfits with two cuts');
