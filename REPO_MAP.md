@@ -117,7 +117,7 @@
 ### เงินและร้านค้า
 | ระบบ | ทำอะไร | เซิร์ฟเวอร์ | หน้าเกม |
 |---|---|---|---|
-| เงินและสถิติ | จ่ายเงิน สมุดบัญชี เงินเกิดใหม่/หายไป ทรัพย์สิน | `money.js` `ledger.js` `econ.js` `ecostat.js` `worth.js` `worthach.js` `town_money.js` `town_stats.js` | `moneyview.js` |
+| เงินและสถิติ | จ่ายเงิน สมุดบัญชี เงินเกิดใหม่/หายไป ทรัพย์สิน | `money.js` `ledger.js` `econ.js` `ecostat.js` `goodscount.js` (ของในเมือง) `worth.js` `worthach.js` `town_money.js` `town_stats.js` | `moneyview.js` |
 | การ์ดบริษัท (หุ้น) | ราคาสุ่ม ภาษีกำไรขั้นบันได จำลองด้วย `tools/stock_sim.js` | `stocks.js` `town_bank.js` | `stockpanel.js` |
 | ร้านค้า | ทุกร้านใช้หน้าต่างเดียวกัน | – | `shopview.js` `shoppics.js` |
 | ซื้อขายระหว่างผู้เล่น | ตลาดกลาง แผงลอย รับซื้อ แลกของ | `market.js` `stalls.js` `bids.js` `town_market.js` `town_stalls.js` `town_people.js` | `market.js` `marketlink.js` `stallview.js` `trade.js` |

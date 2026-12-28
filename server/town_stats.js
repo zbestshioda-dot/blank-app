@@ -1,7 +1,7 @@
 'use strict';
 // 📈 who plays when and what they use (admin numbers): what runs in town. Rules = the files required here. Moved out of index.js (how it is joined: server/cmd.js `join`);
 // a value index.js replaces is read and written as `town.name`, so is what a part further down the list in index.js gives.
-const ACQ = require('./acquisition'), D = require('./data'), ECO = require('./ecostat'), MT = require('./mentor'), NBM = require('./newbie'), NX = require('./nextgoal'), SEAL = require('./seal'),
+const ACQ = require('./acquisition'), D = require('./data'), ECO = require('./ecostat'), GOODS = require('./goodscount'), MT = require('./mentor'), NBM = require('./newbie'), NX = require('./nextgoal'), SEAL = require('./seal'),
   TR = require('./tour');
 module.exports = town => {
 const {
@@ -113,6 +113,7 @@ function adminStats() {
   S.ftue = NBM.funnel(players, dayNum);   // 🧭 v2 newcomers step by step
   { ecoSup(); const nC = {}, of = [0, 0, 0]; for (const x of players) if ((x.seen || []).some(d => d >= today - 6)) { nC[x.career || 'none'] = (nC[x.career || 'none'] || 0) + 1; if (x.career === 'office') { of[0]++; of[1] += lvl(x); of[2] += jobXp(x.xp?.office || 0).L; } }
     S.eco = ECO.view(town.econLog, nC, c => D.CAREERS[c]?.name || c, of[0] ? of.map((v, i) => i ? +(v / of[0]).toFixed(1) : v) : null); }
+  S.goods = GOODS.view(players, x => (x.seen || []).some(d => d >= today - 6), x => town.stalls.get(lk(x)), town.econLog);   // 📦
   S.on = onlineStats(); S.use = useStats(); S.total = total; S.online = [...online.values()].filter(o => !hidden(o) && !isAdmin(o)).length;
   return S;
 }

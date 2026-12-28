@@ -25962,4 +25962,8 @@ Object.assign(window.LT_EN, { "ตั้งฐานตรงนี้": "Build 
   "ครบติดกัน {} วัน": "{0} days in a row",
   "ทำแล้ว {}/3": "{0}/3 done",
   "คุณช่วย {}/{} {}": "You: {0}/{1} {2}",
+  "ศาลาตลาดริมน้ำ": "Lakeside Market Pavilion",
+  "โรงเพาะชำเมือง": "Town Nursery",
+  "โคมประภาคาร": "Lighthouse Lamp",
+  "อาหารปรุงเอง": "Home-cooked food",
 });

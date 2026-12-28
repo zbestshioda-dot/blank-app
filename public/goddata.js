@@ -75,7 +75,7 @@ FKPOP.gdGoal = q => { const g = GD_G[q.g], S = aStats; if (!g || !S) return ''; 
 FN.gdGadd = m => { const e = $('#gdGv'); if (e) e.value = m.v; };
 FN.gdGset = m => { const v = m.clr ? 0 : +String($('#gdGv')?.value || '').replace(/[^\d.]/g, ''); if (!m.clr && !(v > 0)) return toast('ใส่ตัวเลขเป้าหมาย', '🎯', false); if (panel) panel.pop = null; send({ t: 'god', op: 'goal', k: m.g, v }); };
 const GD_M = { active: ['คนเข้าเล่น', v => v + ' คน'], newN: ['คนใหม่', v => v + ' คน'], thb: ['รายได้', gdBaht], d1: ['กลับมาวันถัดไป', v => v + '%', 100], d7: ['กลับมาวันที่ 7', v => v + '%', 100] };
-const GD_T = [['', 'ภาพรวม'], ['new', 'คนใหม่'], ['use', 'การเล่น'], ['eco', 'เงินในเมือง'], ['br', 'บางระจัน']];
+const GD_T = [['', 'ภาพรวม'], ['new', 'คนใหม่'], ['use', 'การเล่น'], ['eco', 'เงินในเมือง'], ['gs', 'ของในเมือง'], ['br', 'บางระจัน']];
 function aStatsHtml(p = {}) {
   const S = aStats, top = fkTop('กลับ', { fn: 'gdBack' }, 'วัดผล'); if (!S) return `<h2>วัดผล</h2><div class="fk gv gd">${top}<p class="fkNo">กำลังโหลด…</p></div>`;
   const N = S.newN.length, last = a => a[N - 1] || 0, st = (v, l) => `<span><b>${v}</b><small>${l}</small></span>`, t = GD_T.some(x => x[0] === p.gt) ? p.gt : '', k = GD_M[p.gm] ? p.gm : 'active', M = GD_M[k];
@@ -88,9 +88,19 @@ function aStatsHtml(p = {}) {
     new: () => `<div class="gvS gdS2">${ret('กลับมาวันถัดไป', S.retention?.d1)}${ret('กลับมาวันที่ 7', S.retention?.d7)}</div>${gdFold(asExtra(S, 'new'))}${acquisitionHtml(S.acquisition, S.clipStats)}`,
     use: () => `${onlineBlock(S, p)}${gdFold(asExtra(S, 'use') + asUse(S.use, S.wN))}`,
     br: () => gdBang(S.br),
+    gs: () => gdGoods(S.goods),
     eco: () => gdFold(asEco(S.eco)) || '<p class="fkNo">ยังไม่มีข้อมูล</p>',
   }[t]();
   return `<h2>วัดผล</h2><div class="fk gv gd">${top}<div class="gvK gdK">${GD_T.map(([x, n]) => `<button class="${x === t ? 'on' : ''}" data-m="${svJ({ fn: 'qtab', set: { gt: x } })}">${n}</button>`).join('')}</div>${body}<div class="fkBt gvM">${B('โหลดใหม่', { fn: 'god', op: 'stats' })}</div></div>`;
+}
+// 📦 goods in hand of those who played this week, beside what the first building asks for (server/goodscount.js: sums only)
+const GD_B = ['ยังไม่มีที่ใช้ในแผน', 'ศาลาตลาดริมน้ำ', 'โรงเพาะชำเมือง', 'โคมประภาคาร'];
+function gdGoods(V) {
+  if (!V) return '<p class="fkNo">ยังไม่มีข้อมูล</p>';
+  const N = v => Math.round(v).toLocaleString('en-US'), row = r => { const p = r.want ? Math.round(r.act / r.want * 100) : 0, ch = r.d.length > 1 ? r.d[r.d.length - 1] - r.d[0] : null;
+    return `<div class="gdGs"><div><b>${esc(r.name)}</b><b>${N(r.act)}${r.want ? ` / ${N(r.want)}` : ''}</b></div>${r.want ? `<span class="fkBar"><s style="width:${Math.min(100, p)}%"></s><b>${N(p)}%</b></span>` : ''}
+      <p>${r.act ? `มีอยู่ ${N(r.n)} คน · คนที่มีมากสุดถือ ${Math.round(r.top / r.act * 100)}%${r.want ? `<br>วันแรกส่งได้สูงสุด ${N(r.cap)}` : ''}` : 'ยังไม่มีใครมี'}<br>ทั้งเมือง รวมคนที่หายไป ${N(r.all)}${ch == null ? '' : ` · ${r.d.length - 1} วันที่ผ่านมา ${ch >= 0 ? '+' : ''}${N(ch)}`}</p></div>`; };
+  return `<p class="fkTip">ของในมือคนที่เข้าเล่นใน 7 วัน (${N(V.wN)} คน) รวมที่ลงขายอยู่ ไม่นับแอดมิน · ตัวเลขหลัง / คือเป้าที่ร่างไว้ · ส่งได้วันละ ${V.give} ชิ้นต่อคนต่ออย่าง</p>${[1, 2, 3, 0].map(b => gvHd(GD_B[b], '') + `<div class="gvX gdBx">${V.rows.filter(r => r.b === b).map(row).join('')}</div>`).join('')}`;
 }
 // 🎬 the trial of game 3: is it fun? the four questions of its GDD 10.3, where people stop, what they said (numbers: server/bangrachan.js)
 function gdBang(R) {
