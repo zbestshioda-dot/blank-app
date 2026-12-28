@@ -162,7 +162,7 @@
 | แขกที่มาสวน | ชาวเมืองแวะมาตอนไม่อยู่ ทิ้งของไว้ สมุดแขก | `guests.js` (กฎ คำพูด) `town_guests.js` | `guestview.js` |
 | ของประจำวัน | 3 วันแรก หนังสือพิมพ์เช้า ตลาดนัดกลางคืน รถเมล์ผี | `town_guide.js` | `daily.js` `townfolk.js` `eggpage.js` `folktalk.js` `casinoview.js` `barview.js` `merit.js` `showcase.js` `sharecard.js` `persona.js` `townscene.js` `baginfo.js` |
 | พี่เลี้ยงมือใหม่ | สมุดคู่ของคนที่มาด้วยโค้ดเพื่อน | `mentor.js` `town_mentor.js` | `mentorview.js` |
-| สมุดสะสม | สมุดชีวิต สมุดเที่ยวเมือง | `lbook.js` `tour.js` | `lbook.js` `fishbook.js` `tour.js` |
+| สมุดสะสม | สมุดชีวิต สมุดเที่ยวเมือง | `lbook.js` `tour.js` | `lbook.js` `fishbook.js` `fishcompview.js` `tour.js` |
 | มหาวิทยาลัย | 13 คาบเรียนเป็นเกม | `uni.js` `study.js` | `schoolview.js` `classroom.js` `classgames.js` `classgames2.js` `classgames3.js` |
 | สวนสนุกและกีฬา | เครื่องเล่น งานวัด ฟุตบอล ยิม สระน้ำ | `keeper.js` `gymbeat.js` `pool.js` `town_football.js` `town_bar.js` | `amusement.js` `fair.js` `football.js` `gymgame.js` |
 | ผจญภัย | ถ้ำสมบัติ ป่าพิษ บ้านผีสิง | `dungeon.js` `toxic.js` `haunt.js` `town_haunt.js` | `cave.js` `haunted.js` |
@@ -238,6 +238,8 @@
 | `weekview.css` | เรื่องของเมืองสัปดาห์นี้: การ์ดในแท็บ วันนี้ และหน้าต่าง |
 | `capsuleview.css` | แคปซูลเวลา: หน้าต่างหีบ กระดาษเขียน จดหมาย |
 | `guestview.css` | แขกที่มาสวน: แถวในหน้า วันนี้ และสมุดแขก |
+| `fishcomp.css` | แข่งตกปลา และสถิติปลาของเมือง |
+| `plainwin.css` | หน้าต่างที่ไม่มีหน้าของตัวเอง: แถบไม้ รูปกลม การ์ดกระดาษ ปุ่ม (`owDress` ใน panels.js) |
 | `medals.css` | medal cabinet, life goals |
 | `election.css` | election posters |
 | `friends.css` | friends |

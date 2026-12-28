@@ -65,11 +65,6 @@ function eggBookPanel() {
   }).join('');
   return `<h2>🕵️ สมุดล่าความลับเมือง (${found.size}/${book.length})</h2><div class="sub">สำรวจเมือง ทดลองโทรเบอร์แปลก ๆ พิมพ์รหัสลับ หรือมาตามเวลาพิเศษเพื่อปลดล็อกให้ครบทั้ง 18 ความลับ!</div><div class="list">${rows}</div>`;
 }
-function fishRecsPanel() {
-  if (!FRECS) return `<h2>📜 สถิติปลาของเมือง</h2><div class="sub">กำลังโหลด...</div>`;
-  const rows = FRECS.map((r, i) => `<div class="item"><div class="em">${itemIco(r.f)}</div><div class="nm">${esc(G.items[r.f]?.name || r.f)}${rarTag(r.f)}<small>${i < 3 ? ['🥇', '🥈', '🥉'][i] + ' ' : ''}${esc(r.n)}</small></div><b>${r.kg.toFixed(2)} กก.</b></div>`).join('') || '<div class="sub">ยังไม่มีใครทำสถิติ ตกตัวแรกเลย!</div>';
-  return `<h2>📜 สถิติปลาของเมือง</h2><div class="sub">ปลาตัวที่หนักที่สุดของแต่ละชนิดตลอดกาล ใครตกได้หนักกว่าจะขึ้นชื่อแทนและประกาศทั้งเมือง</div><div class="list">${rows}</div>`;
-}
 function fcMsg(m) {
   const was = FCS.on; FCS = m;
   if (m.last && !m.on) toast(`🏆 แข่งตกปลาจบแล้ว ผู้ชนะ ${m.last.n} ${G.items[m.last.f]?.icon || '🐟'} ${m.last.kg.toFixed(2)} กก.`, '🏆');
@@ -80,23 +75,12 @@ function fcChip() {
   let c = $('#fcChip');
   if (!c) { c = document.createElement('button'); c.id = 'fcChip'; c.onclick = () => openPanel({ kind: 'fishcomp' }); document.body.appendChild(c); makeDrag(c, 'lt_fcchip'); }
   if (!FCS.on) { c.classList.add('hidden'); return; }
+  document.querySelectorAll('.fcoT').forEach(e => { e.textContent = fcoLeft(); });
   const left = Math.max(0, FCS.end - (Date.now() + clockOff) - (G?.toff || 0)), mm = Math.floor(left / 60000), ss = Math.floor(left / 1000) % 60;
   const t = FCS.me ? `· อันดับ ${FCS.me.rank} (${FCS.me.kg.toFixed(2)} กก.)` : '· ไปตกปลาเลย!', off = c.classList.contains('hidden') || !c.firstChild;
   if (c._t !== t) { c._t = t; c.innerHTML = `🏆🎣 <span>แข่งตกปลา</span> <b></b> <i>${t}</i>`; } c.querySelector('b').textContent = `${mm}:${String(ss).padStart(2, '0')}`; c.classList.remove('hidden'); c._fit?.(); if (off) popMoved();
 }
 setInterval(() => { if (FCS.on) fcChip(); }, 1000);
-function fishCompPanel() {
-  if (!FCS.on) return `<h2>🏆 แข่งตกปลา</h2><div class="sub">จัดทุกวัน 20:00–20:15 · ปลาตัวที่หนักที่สุดตัวเดียวของคุณคือคะแนน · รางวัล 🥇 ${money(5000)} + ฉายา 🎣 ราชาตกปลา 1 วัน 🥈 ${money(3000)} 🥉 ${money(1500)} · ร่วมสนุก ${money(200)} (ส่งทางจดหมาย) · เหยื่อแข่ง 🪱 ขายเฉพาะช่วงแข่ง</div>${B('📜 สถิติปลาของเมือง', { fn: 'fishRecs' })}`;
-  const left = Math.max(0, FCS.end - (Date.now() + clockOff) - (G?.toff || 0)), medal = ['🥇', '🥈', '🥉'];
-  const rows = (FCS.top || []).map((e, i) => `<div class="item"><div class="em">${medal[i] || `<b>${i + 1}</b>`}</div><div class="nm">${esc(e.n)}<small>${G.items[e.f]?.icon || '🐟'} ${esc(G.items[e.f]?.name || '')}</small></div><b>${e.kg.toFixed(2)} กก.</b></div>`).join('') || '<div class="sub">ยังไม่มีใครตกได้ ตัวแรกของคุณขึ้นอันดับ 1 ทันที!</div>';
-  return `<h2>🏆 แข่งตกปลา</h2><div class="sub">เหลือ ${Math.ceil(left / 60000)} นาที · ผู้ร่วมแข่ง ${FCS.n || 0} คน · ปลาตัวที่หนักที่สุดตัวเดียวของคุณคือคะแนน</div>
-    ${FCS.me ? `<div class="sub" style="font-weight:700">ของคุณ: อันดับ ${FCS.me.rank} · ${G.items[FCS.me.f]?.icon || '🐟'} ${FCS.me.kg.toFixed(2)} กก.</div>` : ''}
-    <div class="list">${rows}</div>
-    <div class="sub">รางวัล 🥇 ${money(FCS.prizes?.[0] || 5000)} 🥈 ${money(FCS.prizes?.[1] || 3000)} 🥉 ${money(FCS.prizes?.[2] || 1500)} · คนอื่นที่ตกได้ ${money(FCS.join || 200)} · ส่งทางจดหมาย ✉️ หลังจบ</div>
-    <div class="grid2">${B(`🪱 เหยื่อแข่ง x5 ${money(250)}`, { fn: 'fcBait' }, 'good', (me.money || 0) < 250)}${B('📍 ไปท่าตกปลา', { fn: 'guidePt', x: 26, y: 67, area: 'town', label: 'ท่าตกปลา' }, 'primary')}</div>
-    <div class="sub">🪱 มีเหยื่อแข่ง ${me.inv?.fcbait || 0} ชิ้น · ใช้อัตโนมัติตอนแข่ง ปลาที่ตกได้หนักขึ้น 20–50%</div>
-    ${B('📜 สถิติปลาของเมือง', { fn: 'fishRecs' })}`;
-}
 function catchPop({ item: id, first, kg, clubPrice, pb, daily, achievements = [], quests = [], bonuses = [], note }) {
   const it = G.items[id]; if (!it) return;
   const old = $('.catchPop'); if (old) stgEnd(); $('#fishCue')?.classList.add('hidden');   // the fight is over: its box gives its place to the card

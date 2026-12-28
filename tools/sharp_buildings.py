@@ -25,19 +25,22 @@ def prep(U):
             a = np.pad(np.array(im), ((PAD, PAD), (PAD, PAD), (0, 0))); i = edt(a[..., 3] < 200, return_indices=True)[1]   # the nearest solid colour spread outwards: no halo
             Image.fromarray(a[..., :3][i[0], i[1]]).save(f'{U}/in/{k}.png')
     json.dump(J, open(U + '/jobs.json', 'w')); print(len(J), 'pictures')
-def finish(U):
-    J = json.load(open(U + '/jobs.json')); n = b0 = b1 = 0
-    for k, (f, w, h, W, H) in J.items():
-        if not os.path.exists(f'{U}/out/{k}.png'): print('missing', k); continue
-        old = Image.open(A + f).convert('RGBA')
-        if old.size != (w, h): print('done before', k); continue
-        rgb = Image.open(f'{U}/out/{k}.png').convert('RGB').filter(ImageFilter.UnsharpMask(1.2, 60, 0)); al = old.getchannel('A'); soft = np.array(al)
-        big = Image.new('L', (w + 2 * PAD, h + 2 * PAD)); big.paste(al, (PAD, PAD)); big = big.resize(rgb.size, 3)
-        if ((soft > 25) & (soft < 230)).sum() < .06 * (soft > 0).sum():   # a cut-out: its stair-step edge becomes a smooth line (puddles, petals and shadows keep their soft one)
-            big = Image.fromarray(((np.array(big.filter(ImageFilter.GaussianBlur(1.6))).astype(float) - 128) * 2.6 + 128).clip(0, 255).astype(np.uint8))
-        rgb = rgb.convert('RGBA'); rgb.putalpha(big); im = rgb.crop((2 * PAD, 2 * PAD, 2 * PAD + 2 * w, 2 * PAD + 2 * h))
-        if (W, H) != im.size: im = im.resize((W, H), 1)
-        b0 += os.path.getsize(A + f); im.save(A + f, quality=86, method=6); b1 += os.path.getsize(A + f); n += 1
+def one(a):
+    U, k, (f, w, h, W, H) = a
+    if not os.path.exists(f'{U}/out/{k}.png'): print('missing', k); return 0
+    old = Image.open(R + f).convert('RGBA')
+    if old.size != (w, h): return 0   # done before
+    rgb = Image.open(f'{U}/out/{k}.png').convert('RGB').filter(ImageFilter.UnsharpMask(1.2, 60, 0)); al = old.getchannel('A'); soft = np.array(al)
+    big = Image.new('L', (w + 2 * PAD, h + 2 * PAD)); big.paste(al, (PAD, PAD)); big = big.resize(rgb.size, 3)
+    if ((soft > 25) & (soft < 230)).sum() < .06 * (soft > 0).sum():   # a cut-out: its stair-step edge becomes a smooth line (puddles, petals and shadows keep their soft one)
+        big = Image.fromarray(((np.array(big.filter(ImageFilter.GaussianBlur(1.6))).astype(float) - 128) * 2.6 + 128).clip(0, 255).astype(np.uint8))
+    rgb = rgb.convert('RGBA'); rgb.putalpha(big); im = rgb.crop((2 * PAD, 2 * PAD, 2 * PAD + 2 * w, 2 * PAD + 2 * h))
+    if (W, H) != im.size: im = im.resize((W, H), 1)
+    im.save(R + f + '.new', 'WEBP', quality=86, method=5); os.replace(R + f + '.new', R + f); return 1
+def finish(U):   # it can be stopped and run again: what is done is skipped
+    from multiprocessing import Pool
+    J = json.load(open(U + '/jobs.json'))
+    with Pool(4) as P: n = sum(P.map(one, [(U, k, v) for k, v in J.items()], 1))
     j = json.load(open(A + 'atlas.json')); j['hd'] = sorted({*j['hd'], *(k.split('@')[-1] for k in J)}); json.dump(j, open(A + 'atlas.json', 'w'), separators=(',', ':'), ensure_ascii=False)
-    print(n, 'pictures', b0 // 1024, '->', b1 // 1024, 'KB')
-{'prep': prep, 'finish': finish}[sys.argv[1]](sys.argv[2].rstrip('/'))
+    print(n, 'pictures')
+if __name__ == '__main__': {'prep': prep, 'finish': finish}[sys.argv[1]](sys.argv[2].rstrip('/'))

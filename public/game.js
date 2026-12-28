@@ -344,6 +344,7 @@ const blockedAt = (x, y) => { const r = G.radius; return yardLocked(x, y) || hou
 //#part storyhud.js
 //#part townscene.js
 //#part baginfo.js
+//#part fishcompview.js
 //#part storyscene.js
 //#part storygames.js
 //#part people.js
@@ -443,7 +444,7 @@ const blockedAt = (x, y) => { const r = G.radius; return yardLocked(x, y) || hou
 //#part contacts.js
 //#part wallpaper.js
 //#part phone.js
-const AV = 'v156';   // atlas version: bump after any atlas rebuild (the texture atlas below uses it too, so phones never mix an old picture with a new map)
+const AV = 'v157';   // atlas version: bump after any atlas rebuild (the texture atlas below uses it too, so phones never mix an old picture with a new map)
 //#part maptiles.js
 //#part atlaspics.js
 //#part groundbake.js
