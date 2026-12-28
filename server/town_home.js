@@ -2,6 +2,7 @@
 // 🏠 beds, comfort, aquarium, the village homes, condo, upgrades, bills: what runs in town. Rules = the files required here. Moved out of index.js (how it is joined: server/cmd.js `join`);
 // a value index.js replaces is read and written as `town.name`, so is what a part further down the list in index.js gives.
 const CTC = require('./contacts'), D = require('./data'), EER = require('./eerie'), HU = require('./homeup');
+const PLUSH = require('./plush');
 module.exports = town => {
 const {
   ST, areaId, blocks, byPhone, eCap, feed, friendAct, furnOf, hCap, hidden, hourNow, inJail, inOwnHome, isAdmin, ledSweep, lk, markMe, money, now, online, paperAdd,
@@ -39,7 +40,7 @@ const AQ = { slots: { aqua: 4, xaquarium: 6 }, max: 10, comfort: [0, 0, 1, 2, 3,
 const aqSlots = a => a.hown ? Math.min(AQ.max, furnOf(a).reduce((t, k) => t + (AQ.slots[fbase(k)] || 0), 0)) : 0;
 const aqShown = a => (a.aq || []).slice(0, aqSlots(a));
 const aqComfort = a => Math.min(AQ.cmax, aqShown(a).reduce((t, id) => t + (AQ.comfort[D.ITEMS[id]?.rar || 1] || 0), 0));
-const comfort = a => a.hown ? Math.min(COMFORT_MAX, furnOf(a).reduce((s, k) => s + (D.FURNITURE[fbase(k)]?.comfort || 0), 0)) + aqComfort(a) : 0;
+const comfort = a => a.hown ? Math.min(COMFORT_MAX, PLUSH.nice(furnOf(a), D).reduce((s, k) => s + (D.FURNITURE[fbase(k)]?.comfort || 0), 0)) + aqComfort(a) : 0;
 function aqAct(a, m) {
   if (!town.cd(a, 'aq', 400, true)) return;
   a.aq = a.aq || [];

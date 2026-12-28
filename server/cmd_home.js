@@ -2,6 +2,7 @@
 // 🏡 home, yard and pets. What the page asks → who does it (how it works: server/cmd.js).
 const BOX = require('./box'), BR = require('./breed'), COACH = require('./coach'), D = require('./data'), FARM = require('./farm'),
   HM = require('./homes'), HU = require('./homeup'), MR = require('./marry'), NBM = require('./newbie'), SHABU = require('./shabu');
+const PLUSH = require('./plush');
 module.exports = town => {
   const {
     FX0, PLOT_AREAS, YARD_FL, accounts, addItem, aqAct, areaId, blocks, brdMsg, canVisit, cd, clean, comfort, credit, dayKey, eCap, eatFeed, faceOf,
@@ -136,6 +137,12 @@ module.exports = town => {
       return toast(a, `${act.icon} ${act.nm}ให้ ${pnm} สำเร็จ! ความสนิท +${act.xp} (Lv.${newLv})`, '🐾');
     },
     aq: (a, m) => aqAct(a, m),
+    plush: (a, m) => {                         // 🧸 a claw-machine toy: bag → home, home → bag
+      if (!cd(a, 'plush', 250)) return;
+      if (m.op === 'bag') { const id = PLUSH.bag(a, String(m.k || ''), D); if (!id) return; markMe(a); town.wdAt = 0; return toast(a, `${D.ITEMS[id].name}กลับเข้ากระเป๋าแล้ว`, '🧸'); }
+      const r = PLUSH.home(a, String(m.id || ''), D); if (r.no === 'home') return toast(a, 'ต้องมีบ้านของตัวเองก่อน', '🏡', false); if (r.no === 'full') return toast(a, `วางตุ๊กตาไว้ที่บ้านได้ ${PLUSH.MAX} ตัว`, '🧸', false); if (!r.k) return;
+      markMe(a); town.wdAt = 0; return toast(a, `ส่ง${D.ITEMS[m.id].name}ไปที่บ้านแล้ว วางบนเตียง โซฟา หรือโต๊ะได้`, '🧸');
+    },
     decor: (a, m) => { a.decor = m.on && inOwnHome(a) ? 1 : 0; return; },
     homeup: (a, m) => { if (m.op !== 'go') return homeUp(a, String(m.op), m.z); if (!homeNear(a) || !a.hown) return; goHome(a); const y = inOwnHome(a) && D.YARDS[a.house]; return y && teleport(a, y.x + 16, y.y + 11.6); },   // 🏡 'go' = stand before your own front door and look at it
     yfarm: (a, m) => yardFarm(a, m),

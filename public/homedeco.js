@@ -28,7 +28,7 @@ function pickHit(wx, wy) {
   const fl = r.yard || r.gyard ? 9 : r.floor || 1;
   // garden plots count their crop too (it grows above the soil: tapping the plant used to miss a 1-tile soil cell), and a near miss on a phone picks the closest piece
   const tall = o => G.shop.furniture[fbase(o.k)]?.field ? o.h + 1.2 : o.h;
-  return myFurnHit.filter(o => o.fl === fl && wx >= o.x - o.w / 2 - .1 && wx <= o.x + o.w / 2 + .1 && wy <= o.y + .25 && wy >= o.y - tall(o)).sort((a, b) => b.y - a.y)[0]
+  return myFurnHit.filter(o => o.fl === fl && wx >= o.x - o.w / 2 - .1 && wx <= o.x + o.w / 2 + .1 && wy <= o.y + .25 && wy >= o.y - tall(o)).sort((a, b) => (b.s || b.y) - (a.s || a.y))[0]
     || myFurnHit.filter(o => o.fl === fl).map(o => [o, Math.hypot(o.x - wx, o.y - o.h / 2 - wy)]).filter(([, d]) => d < .7).sort((a, b) => a[1] - b[1])[0]?.[0];
 }
 // where a piece from storage first shows: one step in front of you, or behind you when a wall is there (it used to sit faint behind your own back)

@@ -314,7 +314,7 @@ function botJoin(quiet) {
     c: Math.random() < .5 ? 'none' : pick(BOT_JOBS) };
   if (n.c === 'none') n.bot.lv = 1;
   n.bot.sp = n.speed;
-  const fk = Object.keys(D.FURNITURE).filter(k => k !== 'sbed' && (D.FURNITURE[k].price || 0) <= 8000);
+  const fk = Object.keys(D.FURNITURE).filter(k => k !== 'sbed' && !D.FURNITURE[k].py && (D.FURNITURE[k].price || 0) <= 8000);
   n.bot.home = { bh: 1, id: n.id, name, house: -1, hown: { style: 0, tier: 0, lv: rint(1, 6) }, furniture: [...new Set(Array.from({ length: rint(4, 9) }, () => pick(fk)))], fpos: {}, hlv: 0, yz: [], ycrops: {}, hdeco: {} };
   n.next = () => botNext(n); n.stay = () => botArrive(n);
   npcs.push(n); town.npcRosterDirty = true;

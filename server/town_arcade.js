@@ -11,6 +11,7 @@ const {
 const ARC = require('./arcade');   // 🕹️ rules: server/arcade.js
 function plushGot(a, id) {
   addItem(a, id, 1); a.pyd = a.pyd || [];
+  if (a.inv[id] === 3 && ![...(a.furniture || []), ...(a.keep || [])].includes('pg_' + id.slice(3))) toast(a, `${D.ITEMS[id].name}ครบ 3 ตัวแล้ว เย็บเป็นตุ๊กตายักษ์ได้ที่โรงช่าง`, '🧸');
   if (a.pyd.includes(id)) return;
   a.pyd.push(id);
   if (ARC.setDone(a.pyd, D.ARCADE.prizes) && !a.pydSet) {

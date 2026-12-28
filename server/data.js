@@ -102,6 +102,7 @@ const {
 } = require('./data_careers')();   // 💼 jobs, quizzes, licences, happiness, events
 const { TOOLS, TOOL_PRICES, VEHICLES } = require('./data_gear')({ CAREERS, ITEMS, XMAS_END });   // 🛵 vehicles and job tools
 const { BANK, FURNITURE } = require('./data_furniture')();   // 🛋️ furniture
+require('./data_plush')({ CRAFTS, FURNITURE, ITEMS });   // 🧸 claw-machine toys at home + the giants
 const { DISEASES, FOLK, FOLK_LV, FOLK_LVN, FOLK_REWARD, NPC_NAMES, TREATMENTS } = require('./data_folk')();   // 💞 illnesses, the townsfolk
 const { ANGPAO, EV7, FESTS, LOOKS, NPC_LINES, OUTFITS, SHIRTS } = require('./data_outfits')();   // 👕 looks, outfits, dyes, festivals
 const { ACHIEVEMENTS, LUX_TITLES, PAY_TITLE, RARITY } = require('./data_titles')({ CAREERS });   // 🏅 titles and achievements
