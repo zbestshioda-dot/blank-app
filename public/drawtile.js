@@ -159,7 +159,7 @@ function fieldDetail(kind, tx, ty, px, py) {
   ctx.save();
   ctx.translate(px + TS * (.2 + .6 * 2 * hash(tx - 19, ty)), py + TS * (.25 + .55 * 2 * hash(tx, ty + 41)));
   ctx.scale(TS / 48, TS / 48);
-  const lawn = kind === '.' && !SNOW;
+  const lawn = kind === '.' && SEA.k !== 'w';
   ctx.fillStyle = lawn ? 'rgba(36,70,34,.21)' : 'rgba(74,50,48,.16)';
   ctx.beginPath();
   ctx.ellipse(0, 1, 5, 1.4, 0, 0, 7);
@@ -183,7 +183,7 @@ function fieldDetail(kind, tx, ty, px, py) {
     }
   } else {
     // Wind marks in sand and snow, paired pebbles on the dirt paths.
-    const stone = kind === 'm' && !SNOW;
+    const stone = kind === 'm' && SEA.k !== 'w';
     for (const i of [0, 1]) {
       ctx.fillStyle = stone ? 'rgba(100,65,44,.39)' : 'rgba(255,255,255,.55)';
       ctx.beginPath();
