@@ -4,7 +4,7 @@
 // a.nx = { g goal picked ('' = none yet), p its progress, o [near, cash, new] ids on the signs, l goal done last, k goals done,
 //   sh / dn times each goal was offered / done, d + n today's paid goals, ln picks per lane,
 //   pop / x / idle = signs that came up by themselves / closed with ✕ / left to fold, up = up right now,
-//   q came in through ข้าม or was here before the update (signs never pop), off switched off in ⚙️, gf free piece given,
+//   w goals still to come of the life picked at the start, wp LC of each (28 Dec) · q came in through ข้าม or was here before the update (signs never pop), off switched off in ⚙️, gf free piece given,
 //   b lamps lit (0-4, they stay lit overnight), bd day of the last gift box, bx boxes not opened yet, bk the home piece in it, bp opened: [LC, piece, gems] }
 const LANES = ['near', 'cash', 'new'];
 const PAY = [50, 100, 75];                     // LC per lane: about 25 a minute (2, 4, 3 minutes), on top of what the thing itself pays
@@ -58,6 +58,15 @@ const start = (a, c, quiet) => {
   if (quiet) a.nx.q = 1;
   offer(a, c); return true;
 };
+// 🌱 the life picked at the very start (server/onboard.js WAYS): its goals one after the other, one sign only, before the three ways begin. a.nx.w = goals still to come, wp = LC of each
+function way(a, c, ids, pay) {
+  if (a.nx) return ''; start(a, c); const x = a.nx; x.sh = {}; x.w = [...ids]; x.wp = Math.round(pay / ids.length); return wayNext(a, c);   // save-ok: a record made just now, nothing to lose
+}
+function wayNext(a, c) {   // the next one that can be done now; '' = it is over: the three signs
+  const x = a.nx; while (x.w?.length) { const id = x.w.shift(); if (doable(a, c, id)) { x.o = [id, '', '']; x.g = id; x.p = 0; return id; } }
+  delete x.w; delete x.wp; offer(a, c); return '';
+}
+const free = (a, c) => { const x = a.nx; if (!x?.w) return false; delete x.w; delete x.wp; x.l = ''; offer(a, c); return true; };   // "something else": straight to the three signs
 const doable = (a, c, id) => { try { return !!GOALS[id].can(a, { ...c, done: k => !!a.nx.dn[k] }); } catch { return false; } };
 // three new signs, never more of what was just done. A goal offered or done before waits its turn, so the ones not picked come round again
 function offer(a, c) {
@@ -72,7 +81,7 @@ function offer(a, c) {
 }
 // the player tapped sign i. A sign that can no longer be done (did it meanwhile) is swapped for a fresh set: returns ''
 function pick(a, i, c) {
-  const x = a.nx, id = x?.o?.[i]; if (!id) return '';
+  const x = a.nx, id = x?.o?.[i]; if (!id) return ''; if (x.w && id === x.g) return id;
   delete x.up;
   if (id === x.g) return id;
   if (!doable(a, c, id)) { offer(a, c); return ''; }
@@ -89,6 +98,7 @@ function ev(a, key, n, c, day) {
   if (x.p < need(x.g)) return { id: x.g };
   const id = x.g, lane = Math.max(0, x.o.indexOf(id));
   if (x.d !== day) { x.d = day; x.n = 0; }
+  if (x.w) { const pay = x.wp; x.dn[id] = (x.dn[id] || 0) + 1; x.k++; x.l = id; const b = lamp(a, day) ? BOX.need : x.b, go = wayNext(a, c()); return { id, done: 1, pay, k: x.k, box: 0, b, go, fin: go ? 0 : 1 }; }
   const pay = x.n < PAID_A_DAY ? PAY[lane] : 0; x.n++;
   x.dn[id] = (x.dn[id] || 0) + 1; x.k++; x.l = id;
   const box = lamp(a, day); offer(a, c());
@@ -124,8 +134,8 @@ const setOff = (a, on) => { const x = a.nx; if (!x) return false; if (on) x.off 
 function view(a, day, place = k => k) {
   const x = a.nx; if (!x) return null;
   const paid = x.d === day ? x.n : 0;
-  const card = (id, i) => { const g = GOALS[id]; return g ? { id, i, t: g.t, h: g.h, ic: g.ic, n: need(id), m: g.m, r: paid < PAID_A_DAY ? PAY[i] : 0, at: (g.at || []).map(place), old: i === 2 && x.dn[id] ? 1 : 0 } : null; };
-  return { g: x.g, p: x.p, k: x.k, off: x.off ? 1 : 0, q: x.q ? 1 : 0, o: x.o.map(card).filter(Boolean), b: x.bd === day ? -1 : x.b || 0, bn: BOX.need, bx: x.bx ? [BOX.lc, x.bk, BOX.gem] : 0 };   // b: -1 = today's box is out
+  const card = (id, i) => { const g = GOALS[id]; return g ? { id, i, t: g.t, h: g.h, ic: g.ic, n: need(id), m: g.m, r: x.w ? x.wp : paid < PAID_A_DAY ? PAY[i] : 0, at: (g.at || []).map(place), old: i === 2 && x.dn[id] ? 1 : 0 } : null; };
+  return { g: x.g, p: x.p, k: x.k, off: x.off ? 1 : 0, q: x.q ? 1 : 0, w: x.w ? 1 : 0, o: x.o.map(card).filter(Boolean), b: x.bd === day ? -1 : x.b || 0, bn: BOX.need, bx: x.bx ? [BOX.lc, x.bk, BOX.gem] : 0 };   // b: -1 = today's box is out
 }
 // 📊 God page + the town-wide stop
 function stats(list) {
@@ -136,4 +146,4 @@ function stats(list) {
     top: Object.entries(done).filter(([k]) => GOALS[k]).sort((p, q) => q[1] - p[1]).slice(0, 6).map(([k, v]) => [GOALS[k].t, v]) };
 }
 const tooMany = s => s.pop >= TOWN.pops && s.x / s.pop > TOWN.share;
-module.exports = { LANES, PAY, PAID_A_DAY, POPS, MAX_X, TOWN, GIFTS, BOX, DECO, AGAIN, GOALS, CASH, NEW, NEAR, need, start, offer, pick, ev, piece, open, boxAuto, auto, shown, closed, gift, setOff, view, stats, tooMany };
+module.exports = { LANES, PAY, PAID_A_DAY, POPS, MAX_X, TOWN, GIFTS, BOX, DECO, AGAIN, GOALS, CASH, NEW, NEAR, need, start, way, free, offer, pick, ev, piece, open, boxAuto, auto, shown, closed, gift, setOff, view, stats, tooMany };

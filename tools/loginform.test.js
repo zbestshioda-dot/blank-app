@@ -8,3 +8,8 @@ const x = b.indexOf('VP8X'), l = b.indexOf('VP8L'), tall = 1 + (x > 0 ? b.readUI
 assert.equal(tall, folk.length * h, 'folk.webp: one row per person');
 const en = rd('public/lang.js'); for (const t of [...folk, 'ชีวิตนี้', 'ก็ได้', 'ปั้นได้!', 'พิมพ์ PIN ได้เลย', 'พวกเราไม่แอบดู', 'บ้านฟรี', 'เครื่องมือครบ', 'เล่นเลย', 'ไม่ต้องสมัคร', 'หรือ มี ID อยู่แล้ว']) assert.ok(en.includes(`'${t}': `), 'no English for ' + t);
 console.log('ok   login page: fixes, townsfolk, English');
+{   // 28 Dec: held sideways, the strip of townsfolk lay over "เริ่มชีวิตใหม่!" and nobody could make a character: it goes before the page shows
+  const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '../public/newscene.js'), 'utf8'), L = src.split('\n').filter(l => l.includes("$('#createBox').classList.remove('hidden')"));
+  if (!L.length || L.some(l => !(l.indexOf('folkOff()') >= 0 && l.indexOf('folkOff()') < l.indexOf('#createBox')))) { console.error('FAIL the create page opens with the townsfolk strip on top'); process.exit(1); }
+  console.log('ok   the create page: nothing lies on its buttons');
+}

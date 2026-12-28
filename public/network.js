@@ -171,6 +171,7 @@ function handle(m) {
     case 'ob': obMsg(m); break;   // 🎓 onboarding goal done (public/onboard.js)
     case 'brd': brMsg(m); break;   // 🥚 the nest at the ranch (public/breedview.js)
     case 'tour': tbMsg(m); break;   // 📔 the town book (public/tour.js)
+    case 'way': wayMsg(m); break;   // 🌱 the life picked at the start
     case 'next': ngMsg(m); break;   // 🪧 the three signs (public/nextgoal.js)
     case 'fishReceipt':
       if (panel?.kind === 'fishclub') { panel.receipt = m; refreshPanel(true); }
