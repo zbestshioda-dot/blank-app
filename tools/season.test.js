@@ -28,10 +28,29 @@ ok('snowy sheets (gang bases, traffic lights) come up only once loaded, the ever
   const late = im, back = go(1).find(q => /gang_hq/.test(q.src)); assert(/^assets\/gang_hq/.test(back.src)); late.onload(); back.onload();
   const normal = shown.find(q => q.src.startsWith('assets/nightmarket_stall')); normal.onload(); stall.onload(); assert.equal(box.NM_IMG, normal); assert.equal(go(3).length, 0);
 });
+ok('transit shelters and player stalls switch both ways on the map', () => {
+  box._trImg = { bus: {}, win: {} };
+  box.STALL_IMG = {};
+  for (const month of [10, 1]) {
+    shown = [];
+    box.me.date.month = month;
+    T.seaTick();
+    for (const [name, current] of [['bus_stop', () => box._trImg.bus], ['win_moto', () => box._trImg.win], ['stalls_map', () => box.STALL_IMG]]) {
+      const src = T.seaFile(name);
+      assert.equal(src.includes('season/w/'), month === 10);
+      const next = shown.find(q => q.src === src);
+      assert(next, src);
+      next.onload();
+      assert.equal(current(), next);
+    }
+  }
+  delete box._trImg;
+  delete box.STALL_IMG;
+});
 ok('a snowy building has the shape of the everyday one, so doors and signs stay put', () => {
   const at = JSON.parse(fs.readFileSync(path.join(R, 'public/assets/atlas.json'))).sprites, size = f => { const b = fs.readFileSync(f), i = b.indexOf('VP8X'); if (i > 0) return [b.readUIntLE(i + 12, 3) + 1, b.readUIntLE(i + 15, 3) + 1]; const l = b.indexOf('VP8L'), v = b.readUInt32LE(l + 9); return [(v & 16383) + 1, (v >> 14 & 16383) + 1]; };
   for (const n of T.SEA_SNOW) { assert(at[n], n); const [w, h] = size(path.join(R, 'public/assets/season/w', n + '.webp')); assert(Math.abs(w / h / (at[n][2] / at[n][3]) - 1) < .035, n + ' ' + w + 'x' + h + ' ' + at[n].slice(2)); }
-  const G = n => size(path.join(R, 'public/assets', n + '.webp')).join(); for (const n of ['gang_hq', 'benches', 'watgate', 'temple', 'nightmarket_stall']) assert.equal(G('season/w/' + n), G(n)); assert.equal(G('season/w/traffic_light'), G('props/traffic_light'));
+  const G = n => size(path.join(R, 'public/assets', n + '.webp')).join(); for (const n of ['gang_hq', 'benches', 'watgate', 'temple', 'nightmarket_stall', 'stalls_map']) assert.equal(G('season/w/' + n), G(n)); for (const n of ['traffic_light', 'bus_stop', 'win_moto']) assert.equal(G('season/w/' + n), G('props/' + n));
 });
 ok('ground pieces come from the season or from the everyday atlas', () => {
   const at = JSON.parse(fs.readFileSync(path.join(R, 'public/assets/atlas.json'))).sprites, has = (k, x) => T.SEA_HAS[k].has(x) || at[x] || x === 'tuft';
