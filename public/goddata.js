@@ -86,7 +86,7 @@ function aStatsHtml(p = {}) {
       <details class="gvD"><summary>ดูเป็นตาราง</summary><table class="asTbl"><tr><th>วัน</th><th>ใหม่</th><th>เข้าเล่น</th><th>วันถัดไป</th><th>วันที่ 7</th><th>รายได้</th></tr>${S.newN.map((_, i) => N - 1 - i).map(i => `<tr><td>${asDay(S.d0 + i)}</td><td>${S.newN[i]}</td><td>${S.active[i]}</td><td>${S.d1[i] ?? '–'}${S.d1[i] != null ? '%' : ''}</td><td>${S.d7[i] ?? '–'}${S.d7[i] != null ? '%' : ''}</td><td>${gdBaht(S.thb[i])}</td></tr>`).join('')}</table></details>
       <p class="fkTip">ผู้เล่นทั้งหมด ${S.total.toLocaleString('en-US')} คน ไม่นับแอดมิน</p>`,
     new: () => `<div class="gvS gdS2">${ret('กลับมาวันถัดไป', S.retention?.d1)}${ret('กลับมาวันที่ 7', S.retention?.d7)}</div>${gdFold(asExtra(S, 'new'))}${acquisitionHtml(S.acquisition, S.clipStats)}`,
-    use: () => `${onlineBlock(S, p)}${gdFold(asExtra(S, 'use') + asUse(S.use, S.wN))}`,
+    use: () => `${onlineBlock(S, p)}${gdSys(S.use?.sys)}${gdFold(asExtra(S, 'use') + asUse(S.use, S.wN))}`,
     br: () => gdBang(S.br),
     gs: () => gdGoods(S.goods),
     eco: () => gdFold(asEco(S.eco)) || '<p class="fkNo">ยังไม่มีข้อมูล</p>',
@@ -100,8 +100,23 @@ function gdGoods(V) {
   const N = v => Math.round(v).toLocaleString('en-US'), row = r => { const p = r.want ? Math.round(r.act / r.want * 100) : 0, ch = r.d.length > 1 ? r.d[r.d.length - 1] - r.d[0] : null;
     return `<div class="gdGs"><div><b>${esc(r.name)}</b><b>${N(r.act)}${r.want ? ` / ${N(r.want)}` : ''}</b></div>${r.want ? `<span class="fkBar"><s style="width:${Math.min(100, p)}%"></s><b>${N(p)}%</b></span>` : ''}
       <p>${r.act ? `มีอยู่ ${N(r.n)} คน · คนที่มีมากสุดถือ ${Math.round(r.top / r.act * 100)}%${r.want ? `<br>วันแรกส่งได้สูงสุด ${N(r.cap)}` : ''}` : 'ยังไม่มีใครมี'}<br>ทั้งเมือง รวมคนที่หายไป ${N(r.all)}${ch == null ? '' : ` · ${r.d.length - 1} วันที่ผ่านมา ${ch >= 0 ? '+' : ''}${N(ch)}`}</p></div>`; };
-  return `<p class="fkTip">ของในมือคนที่เข้าเล่นใน 7 วัน (${N(V.wN)} คน) รวมที่ลงขายอยู่ ไม่นับแอดมิน · ตัวเลขหลัง / คือเป้าที่ร่างไว้ · ส่งได้วันละ ${V.give} ชิ้นต่อคนต่ออย่าง</p>${[1, 2, 3, 0].map(b => gvHd(GD_B[b], '') + `<div class="gvX gdBx">${V.rows.filter(r => r.b === b).map(row).join('')}</div>`).join('')}`;
+  return `<p class="fkTip">ของในมือคนที่เข้าเล่นใน 7 วัน (${N(V.wN)} คน) รวมที่ลงขายอยู่ ไม่นับแอดมิน · ตัวเลขหลัง / คือเป้าที่ร่างไว้ · ส่งได้วันละ ${V.give} ชิ้นต่อคนต่ออย่าง</p><div class="fkBt gdCp">${B('คัดลอกตัวเลข', { fn: 'gdCopy' }, 'flat')}</div>${[1, 2, 3, 0].map(b => gvHd(GD_B[b], '') + `<div class="gvX gdBx">${V.rows.filter(r => r.b === b).map(row).join('')}</div>`).join('')}`;
 }
+// 🧭 every system as one row, all its doors together, the least used first (server/usage.js); nothing is called unused before seven whole days are counted
+function gdSys(V) {
+  if (!V) return '';
+  const row = r => `<div class="asBar"><span>${esc(r.n)}</span><i><u style="width:${Math.min(100, r.pct)}%;background:${r.low ? '#f2a35c' : r.keep ? '#c9b48a' : '#8fb3ff'}"></u></i><b>${r.u} คน · ${r.pct}%</b></div>`, box = L => `<div class="gvX gdBx">${L.map(row).join('')}</div>`;
+  const ok = V.days >= V.need && V.wN >= V.min, low = V.sys.filter(r => r.low), rest = V.sys.filter(r => !r.low && !r.keep), keep = V.sys.filter(r => r.keep);
+  return `${gvHd('ระบบที่คนใช้น้อย', `จากคนเล่น ${V.wN} คนใน 7 วัน`)}<p class="fkTip">${ok ? 'สีส้ม = คนใช้ไม่ถึง 5% ควรซ่อนหรือรวมกับอย่างอื่น' : V.wN < V.min ? `ต้องมีคนเล่นอย่างน้อย ${V.min} คนถึงจะตัดสินได้` : `นับการเปิดหน้าต่างครบ ${V.days}/${V.need} วัน ระบบที่ดูจากหน้าต่างยังตัดสินไม่ได้`} · รวมทุกทางเข้าของระบบเดียวกันแล้ว</p>
+    ${low.length ? box(low) : ''}<details class="gvD"><summary>ระบบอื่น ${rest.length} อย่าง น้อยไปมาก</summary>${box(rest)}</details><details class="gvD"><summary>ห้ามซ่อน ${keep.length} อย่าง</summary>${box(keep)}</details>
+    <div class="fkBt gdCp">${B('คัดลอกตัวเลข', { fn: 'gdCopy' }, 'flat')}</div>`;
+}
+// all of it as plain text, to paste to whoever plans the next step: sums only
+const gdText = S => [`คนเล่นใน 7 วัน ${S.wN} · นับหน้าต่าง ${S.use?.sys?.days ?? 0}/7 วัน`, 'ระบบ | คน | % | ครั้ง | นับมากี่วัน', ...(S.use?.sys?.sys || []).map(r => `${r.n}${r.keep ? ' (ห้ามซ่อน)' : ''} | ${r.u} | ${r.pct} | ${r.c} | ${r.days}`), '', 'ของ | คนเล่น 7 วันมี | เป้า | กี่คน | คนมากสุดถือ | วันแรกส่งได้ | ทั้งเมือง | รายวัน', ...(S.goods?.rows || []).map(r => `${r.name} | ${r.act} | ${r.want} | ${r.n} | ${r.top} | ${r.cap} | ${r.all} | ${r.d.join(' ')}`)].join('\n');
+FN.gdCopy = () => {
+  const t = gdText(aStats), ok = () => toast('คัดลอกแล้ว วางในแชทได้เลย', '📋'), old = () => { const a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;opacity:0'; document.body.append(a); a.select(); const y = document.execCommand('copy'); a.remove(); y ? ok() : toast('คัดลอกไม่ได้ ลองถ่ายภาพหน้าจอแทน', '📋', false); };
+  navigator.clipboard?.writeText ? navigator.clipboard.writeText(t).then(ok, old) : old();
+};
 // 🎬 the trial of game 3: is it fun? the four questions of its GDD 10.3, where people stop, what they said (numbers: server/bangrachan.js)
 function gdBang(R) {
   if (!R?.seen) return '<p class="fkNo">ยังไม่มีใครเปิดเกมบางระจัน</p>';

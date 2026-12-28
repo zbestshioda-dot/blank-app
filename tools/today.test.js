@@ -34,6 +34,6 @@ assert(h.indexOf('เป้าหมายตอนนี้') < h.indexOf('tdL'
 const all = require('./client_src').src(); for (const f of new Set([...fs.readFileSync(pub('today.js'), 'utf8').matchAll(/fn: '(\w+)'/g)].map(m => m[1]))) assert(new RegExp(`\\b${f}\\s*(\\(|:)|FN\\.${f} =`).test(all), 'no command ' + f);
 console.log('ok   today tab: work, person, story for every kind of player; asks once');
 // the page loading its lists is nobody using them: God → 🧭 counts the page and its cards instead
-{ const src = require('./server_src').src(), a = src.indexOf('const TD_K'), b = src.indexOf('const USE_N', a), T = { useLog: {} }, X2 = vm.createContext({ useLog: T.useLog, isAdmin: () => false, ST: {}, stKey: () => '', USE_SKIP: new Set(), dayNum: () => 5, lk: x => x.login });
+{ const src = require('./server_src').src(), a = src.indexOf('const TD_K'), b = src.indexOf('const USE_N', a), T = { useLog: {} }, X2 = vm.createContext({ UG: require('../server/usage'), useLog: T.useLog, isAdmin: () => false, ST: {}, stKey: () => '', USE_SKIP: new Set(), dayNum: () => 5, lk: x => x.login });
   vm.runInContext(src.slice(a, b) + ';this.U=useMark', X2); const p = { login: 'x' }; for (const m of [{ t: 'td' }, { t: 'folks', td: 1 }, { t: 'ms', a: 'view', td: 1 }, { t: 'td', k: 'work' }, { t: 'td', k: '__proto__' }, { t: 'folks' }]) X2.U(p, m);
   assert.deepStrictEqual(Object.fromEntries(Object.entries(T.useLog[5]).filter(([k]) => k !== '__t').map(([k, e]) => [k, e[0]])), { td_open: 2, td_work: 1, folks: 1 }); console.log('ok   today tab: counted by itself, not as the systems it shows'); }
