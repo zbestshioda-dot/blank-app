@@ -25,5 +25,9 @@ assert.strictEqual(F.seedsOf({ inv: { sd_carrot: 2 } }, 'carrot'), 7); assert.st
 for (const k of ['gsoil', 'gfield']) { const f = require('./data').FURNITURE[k]; assert(f.nosale && f.field && f.price > 0, k + ' is out of the shops, the ones players own still grow and sell back'); }
 assert.strictEqual(F.npcRate({ kind: 'crop' }, .3), .5); assert.strictEqual(F.npcRate({ kind: 'goods' }, .3), .3);   // 🧺 the market pays half for home-grown produce
 for (const [id, c] of Object.entries(require('./data').CROPS)) { const it = require('./data').ITEMS[id]; assert(1.5 * it.base * F.CROP_RATE > 1.6 * F.seedPrice(c.seed), id + ' must be worth growing'); }
+{ // 👨‍🌾 the hired gardener: a day a press, a week at most, faster but never dearer crops
+  const a = {}, t = 1e12, D1 = 864e5; assert(!F.gardOn(a, t)); for (let i = 1; i <= 7; i++) { a.gdn = F.gardMore(a, t); assert.strictEqual(a.gdn, t + i * D1); } assert.strictEqual(F.gardMore(a, t), 0); assert(F.gardOn(a, t) && !F.gardOn(a, a.gdn));
+  a.gdn = t - 5; assert.strictEqual(F.gardMore(a, t), t + D1, 'an old hire does not eat the new day');
+  const pl = ['rice', t + 1000, 1, 0, 0, 0, t]; F.gardTend(pl, t, 40); assert.strictEqual(pl[1], t + 510); assert.strictEqual(F.grade(pl), 1, 'only the water star'); F.gardTend(pl, t + 9999, 0); assert.strictEqual(pl[1], t + 510); }
 console.log('ok   farm: nursery prices, plant from free seeds then the bag');
 console.log('ok   farm: soil cost, dug soil keys, free seeds used before paying');

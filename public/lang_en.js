@@ -25922,4 +25922,12 @@ Object.assign(window.LT_EN, { "ตั้งฐานตรงนี้": "Build 
 "{} · มีแล้ว {}": "{0} \u00b7 you have {1}",
 "แลกแล้ว ได้{} x{}": "Swapped: {0} x{1}",
 "ใส่ชิ้นส่วนให้ครบทีละ {} ชิ้น": "Put the parts in by {0}",
+  "หว่านเมล็ดแล้วรดน้ำให้ทันที ผักโตไวขึ้นอีก 15%": "Waters each seed as you sow it; crops grow 15% faster",
+  "ต้องมีแปลงดินในสวนก่อน": "You need a soil bed in your garden first",
+  "จ้างคนสวนแล้ว หว่านปุ๊บรดน้ำให้ปั๊บ": "Gardener hired: every seed you sow is watered at once",
+  "ดูแลอยู่ เหลือ {}": "Working, {0} left",
+  "จ้างต่ออีก 1 วัน {}": "Hire 1 more day {0}",
+  "จ้าง 1 วัน {}": "Hire for 1 day {0}",
+  "จ้างล่วงหน้าได้ไม่เกิน {} วัน": "You can hire up to {0} days ahead",
+  "จ้างคนสวนแล้ว รดน้ำให้ {} ช่อง": "Gardener hired: {0} cells watered",
 });

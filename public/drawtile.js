@@ -377,7 +377,7 @@ function drawMounts(r) {
     const wide = /board|neon|sign|shelf|hood|aircon|map|photos/.test(key);
     const scale = Math.min((small ? .68 : wide ? 1.88 : 1.22) / sprite.naturalWidth,
       (small ? .68 : 1.32) / sprite.naturalHeight);
-    let w = sprite.naturalWidth * scale, h = sprite.naturalHeight * scale;
+    const k = G.roomSize?.[key] || 1; let w = sprite.naturalWidth * scale * k, h = sprite.naturalHeight * scale * k;   // 📏 data_sizes.js
     let best, score = Infinity;
     // Prefer the designed anchor, shrink only when the wall is crowded.
     for (let factor = 1; factor > .45; factor -= .1) {

@@ -46,6 +46,8 @@ function cornerAhead(c) {                    // the next turning point on my rou
   for (const k of CORNERS[ROUTES.indexOf(c.r)]) { const ahead = ((k.d - d) % L + L) % L; if (!best || ahead < best.ahead) best = { ...k, ahead }; }
   return best;
 }
+// 📏 28 Dec: bigger next to a person; seen from the front they stay narrow, a lane is one tile wide. (only the picture: with longer cars the big loop jams, tried)
+for (const k in VEH) { const V = VEH[k], bus = k === 'bus'; V.sx = bus ? 1.3 : 1.45; V.sy = bus ? 1.1 : 1.2; }
 const halfX = c => c.dx ? VEH[c.k].len / 2 : .45, halfY = c => c.dx ? .4 : (VEH[c.k].deep || 1.1) / 2;
 function stepTraffic() {
   const t = performance.now(), dt = Math.min(.1, (t - (trafT || t)) / 1000); trafT = t;
@@ -135,9 +137,9 @@ function stepAmbs(dt) {
 }
 function carSprite(c) {
   const V = VEH[c.k];
-  if (c.dx) return [V.side, 1, V.faceR ? c.dx < 0 : c.dx > 0];
+  if (c.dx) return [V.side, V.sx, V.faceR ? c.dx < 0 : c.dx > 0];
   const f = c.dy > 0 ? V.front : V.back;
-  return Array.isArray(f) ? [f[0], f[1], false] : [f, 1, false];
+  return Array.isArray(f) ? [f[0], f[1] * V.sy, false] : [f, V.sy, false];
 }
 function drawCar(c, X, Y) {
   const [name, sc, flip] = carSprite(c), s = atlas && atlasImg && atlas.sprites[name]; if (!s) return;

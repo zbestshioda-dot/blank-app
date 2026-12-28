@@ -37,6 +37,14 @@ const plantFrom = (a, crop, n) => { const f = Math.min(n, freeLeft(a)[crop] || 0
 const FIELD_SEEDS = 3;   // 🌱 the old big vegetable bed (gfield) takes 3 seeds a planting (same as its old seed price)
 module.exports = { SOW_EN, PICK_EN, PICK_ROUND, seedsOf, pickCounts, fillIn, CROP_RATE, npcRate, FIELD_SEEDS, TOOL_PRICE, seedId, seedPrice, shopPrice, plantFrom, growMul, soilCost, HOE_PRICE, DIG_EN, WATER_EN, DIG_MAX, isDug, digKey, dugCount, FREE_SEEDS, freeLeft, plantCost, useFree };
 
+// 👨‍🌾 a hired gardener: every cell you sow is watered at once (as well as your own can does it) and grows 15% faster. No star and no giant for his work:
+// those raise what a crop sells for, and he must take money out of the town, never bring more in. One press = one real day more, GARD.max days ahead at most.
+const GARD = { price: 3000, max: 7, fast: .85 }, DAY = 864e5;
+const gardOn = (a, t) => (a.gdn || 0) > t;
+const gardMore = (a, t) => { const to = Math.max(a.gdn || 0, t) + DAY; return to > t + GARD.max * DAY ? 0 : to; };   // hired until when after one more day; 0 = full
+const gardTend = (pl, t, canCut) => { if (pl[1] > t) pl[1] = t + (pl[1] - t) * (100 - canCut) / 100 * GARD.fast; };
+Object.assign(module.exports, { GARD, gardOn, gardMore, gardTend });
+
 // Mar–May, Jun–Aug, Sep–Nov, Dec–Feb. The fishing calendar is independent.
 const gardenSeason = month => Math.floor(((month + 10) % 12) / 3);
 const grade = pl => Number(pl[2] === 1) + Number(!!pl[4]) + Number(!!pl[3]);

@@ -146,7 +146,7 @@ function aDraw(name, s, dx, dy, dw, dh, indoor = false) {
   const bi = indoor ? bldImg('indoor/' + name) : sharpImg(name, s); ctx.imageSmoothingEnabled = true;   // (some pixel-art drawers leave it off: cars came out blocky)
   // Indoor art uses 96 pixels per tile even on HALF_ATLAS, anchored on its bottom centre. Atlas rectangles only describe the fallback.
   if (bi && indoor) {
-    const w = Math.round(bi.naturalWidth * TS / 96), h = Math.round(bi.naturalHeight * TS / 96);
+    const k = indoor === true ? 1 : indoor, w = Math.round(bi.naturalWidth * TS / 96 * k), h = Math.round(bi.naturalHeight * TS / 96 * k);   // (indoor = its size, 📏 data_sizes.js)
     dx += Math.round((dw - w) / 2); dy += dh - h; dw = w; dh = h;
   }
   if (!bi && indoor && !BLDI.get('indoor/' + name)?.bad) return;   // on its way: nothing, never last month's picture
@@ -192,19 +192,19 @@ function snowAtlas(im, j) {
   } catch { return im; }
 }
 function spr(name, cx, by, X, Y, scale = 1, indoor = false) {
-  if (name[0] === 'b' && name[1] === 'n' && name[2] === '_') return benchSpr(name, cx, by, X, Y);
+  if (name[0] === 'b' && name[1] === 'n' && name[2] === '_') return benchSpr(name, cx, by, X, Y, scale);
   if (!indoor && SEA.k === 'h' && SEA_ALT[name]) { const al = seaAlt(name, cx, by); if (al && seaPut(al, cx, by, X, Y, scale)) return true; }   // 🌸 in flower (season.js)
   const s = atlas && atlasImg && atlas.sprites[name]; if (!s) return false;
   const w = s[2] / atlas.tile * TS * scale, h = s[3] / atlas.tile * TS * scale;
-  aDraw(name, s, Math.round(cx * TS + X - w / 2), Math.round(by * TS + Y - h), Math.round(w), Math.round(h), indoor);
+  aDraw(name, s, Math.round(cx * TS + X - w / 2), Math.round(by * TS + Y - h), Math.round(w), Math.round(h), indoor && scale);
   return true;
 }
 // 🪑 the benches (assets/benches.webp): wood / stone, seen from the front, the back and both sides
 let BNJ = null, BNIMG = null, bnAsked = false;
-function benchSpr(name, cx, by, X, Y) {
+function benchSpr(name, cx, by, X, Y, scale = 1) {
   if (!bnAsked) { bnAsked = true; fetch('assets/benches.json?v=1').then(r => r.json()).then(j => { const im = new Image(); im.onload = () => { BNJ = j; BNIMG = im; }; im.src = seaFile('benches'); }).catch(() => { }); }
   const s = BNJ?.s[name]; if (!s) return false;
-  const w = s[2] / BNJ.tile * TS, h = s[3] / BNJ.tile * TS;
+  const w = s[2] / BNJ.tile * TS * scale, h = s[3] / BNJ.tile * TS * scale;
   ctx.drawImage(BNIMG, s[0], s[1], s[2], s[3], Math.round(cx * TS + X - w / 2), Math.round(by * TS + Y - h), Math.round(w), Math.round(h));
   return true;
 }
@@ -215,9 +215,9 @@ function seatFace(p) {
   if (!SEATF.has(key)) { const st = G?.stations?.find(q => q.type === 'seat' && q.face && Math.abs(q.x - p.x) < .2 && Math.abs(q.y - p.y) < .2); SEATF.set(key, st?.face || ''); }
   return SEATF.get(key);
 }
-function sprF(name, cx, by, X, Y, flip, indoor = false) {   // a sprite, mirrored left-right when flip is set (turned furniture)
-  if (!flip) return spr(name, cx, by, X, Y, 1, indoor);
-  const px = Math.round(cx * TS + X); ctx.save(); ctx.translate(px, 0); ctx.scale(-1, 1); const r = spr(name, 0, by, 0, Y, 1, indoor); ctx.restore(); return r;
+function sprF(name, cx, by, X, Y, flip, indoor = false, scale = 1) {   // a sprite, mirrored left-right when flip is set (turned furniture)
+  if (!flip) return spr(name, cx, by, X, Y, scale, indoor);
+  const px = Math.round(cx * TS + X); ctx.save(); ctx.translate(px, 0); ctx.scale(-1, 1); const r = spr(name, 0, by, 0, Y, scale, indoor); ctx.restore(); return r;
 }
 function tex(name, tx, ty, px, py) {
   const T = TEXA?.sprites[name], s = T || atlas && atlasImg && atlas.sprites[name]; if (!s) return false;
