@@ -12,7 +12,7 @@ const over = Base => class extends Base {
     super(1, 1); this.WK = WK; this.z = []; this.zm = new Map(); this.q = []; this.un = []; this.seq = 0; this.acc = 0; this.clock = null; this.err = [0, 0]; this.c = this.p; this.p = { ...this.c, grabs: [] }; this.old = [this.c.x, this.c.y]; this.key = {}; this.state = 'join'; this.bytes = 0; this.lagMax = 0;
     this.url = url; this.done = done; this.WS = WS; this.token = token; this.open();
   }
-  open() { const w = this.ws = new this.WS(this.url + (this.token ? '&t=' + this.token : '')); w.onmessage = e => { this.bytes += e.data.length; this.got1(JSON.parse(e.data)); }; w.onclose = e => { if (this.shutdown) return; if (e.code === 4001 || e.code === 4002 || e.code === 4003 || e.code === 4004 || !this.token) { this.state = 'gone'; this.done && this.done(e.code); return; } this.state = 'lost'; if ((this.tries = (this.tries || 0) + 1) > 12) { this.state = 'gone'; this.done && this.done(4000); return; } setTimeout(() => this.open(), Math.min(3000, 400 * this.tries)); }; }
+  open() { const w = this.ws = new this.WS(this.url + (this.token ? '&t=' + this.token : '')); w.onmessage = e => { this.bytes += e.data.length; this.got1(JSON.parse(e.data)); }; w.onclose = e => { if (this.shutdown) return; if (e.code === 4001 || e.code === 4002 || e.code === 4003 || e.code === 4004 || e.code === 4005 || e.code === 4006 || !this.token) { this.state = 'gone'; this.done && this.done(e.code); return; } this.state = 'lost'; if ((this.tries = (this.tries || 0) + 1) > 12) { this.state = 'gone'; this.done && this.done(4000); return; } setTimeout(() => this.open(), Math.min(3000, 400 * this.tries)); }; }
   close() { this.shutdown = 1; this.ws.close(); }
   send(o) { if (this.ws.readyState === 1) this.ws.send(JSON.stringify(o)); }
 
@@ -45,8 +45,8 @@ const over = Base => class extends Base {
   use() { if (this.near() && !this.c.act) this.cmd('use'); } bandage() { this.cmd('aid'); } nextWeapon() { this.cmd('swap'); } torch() { this.c.light ^= 1; this.p.light = this.c.light; this.cmd('light'); }
   push() { if (this.c.pushT > 0 && !this.c.grabs.length) return; this.c.pushT = .4; this.cmd('push'); this.emit({ k: 'push' }); } tap(a) { this.cmd('tap', Math.round(a * 100) / 100); } throwTo(d) { this.cmd('throw', [Math.round(d * 10) / 10, Math.round(this.p.a * 100) / 100]); }
   noise(x, y, r, src, lure, foot) { if (foot && !this.hush) this.emit({ k: 'noise', x, y, r, src: 'p', foot }); return 0; } emit(e) { if (!this.hush) { e.pid = this.id; this.ev.push(e); } } actDone() { this.c.act = null; }
-  swing(q) { const p = this.c, c = 4 + 5 * q; if (p.cd > 0 || p.grabs.length || p.sta < c) return; p.sta -= c; p.rest = 1; p.cd = .34 + .2 * q; p.swing = .22; this.emit({ k: 'swing', q }); }
-  run(u) { const keep = this.p, i = { mx: u.i[0] / 100, my: u.i[1] / 100, aim: u.i[2] == null ? null : u.i[2] / 100, run: u.i[3] & 1, sneak: u.i[3] >> 1 & 1, hold: !!(u.i[3] & 4), assist: .3 }; this.p = this.c; if (!this.c.st) this.pstep(DT, i); this.p = keep; }
+  swing(q) { const p = this.c, c = 4 + 5 * q; if (p.cd > 0 || p.grabs.length || p.drag || p.sta < c) return; p.sta -= c; p.rest = 1; p.cd = .34 + .2 * q; p.swing = .22; this.emit({ k: 'swing', q }); }
+  run(u) { const keep = this.p, i = { mx: u.i[0] / 100, my: u.i[1] / 100, aim: u.i[2] == null ? null : u.i[2] / 100, run: u.i[3] & 1, sneak: u.i[3] >> 1 & 1, hold: !!(u.i[3] & 4), assist: .3 }; this.p = this.c; if (!this.c.st) this.pstep(DT, i); else if (this.c.st === 'down') this.crawl(DT, i); this.p = keep; }
 
   step(dt, i) {
     this.t += dt; if (this.clock !== null) this.clock += dt; this.acc += dt; this.last = i; const c = this.c, p = this.p;
