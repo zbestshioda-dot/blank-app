@@ -67,7 +67,7 @@ let petAsked = false; const petGet = () => {
 const HALF_ATLAS = TOUCH_UI || IOS || LITE;
 getJson(`assets/atlas.json?v=${AV}f`).then(j => {
   if (HALF_ATLAS) { j.tile /= 2; for (const k in j.sprites) j.sprites[k] = j.sprites[k].map(v => v / 2); }
-  HDN = new Set([...(j.hd || []), ...'hu_1 hu_2 hu_3 hu_4 hu_5 hu_6 hu_7 hu_8 hu_9 hu_10 b_market h_cottage1_f h_cottage2_f h_cottage3_f h_cottage4_f h_gable_blue_f h_gable_red_f yg_house yg_mill tx_arch v_gate v_booth rb_coop rb_sty rb_barn postbox kiosk w_lotus w_lotus2 w_reeds w_turtle s_buoy s_rocks s_island s_sail s_boat s_raft tx_puddle tx_big tx_arch tx_bones tx_skull v_clothes v_booth v_gate i_bin_yellow i_bin_blue tuft signpost i_gift1 i_gift2 i_ball w_sleigh_s w_krathong w_lantern manhole l_pebbles l_steps l_petals v_fence b_cs1_f v_side'.split(' ')]); atlas = j;
+  HDN = new Set([...(j.hd || []), ...'b_gym2_f busstop foodtruck icecream tx_gate hu_1 hu_2 hu_3 hu_4 hu_5 hu_6 hu_7 hu_8 hu_9 hu_10 b_market h_cottage1_f h_cottage2_f h_cottage3_f h_cottage4_f h_gable_blue_f h_gable_red_f yg_house yg_mill tx_arch v_gate v_booth rb_coop rb_sty rb_barn postbox kiosk w_lotus w_lotus2 w_reeds w_turtle s_buoy s_rocks s_island s_sail s_boat s_raft tx_puddle tx_big tx_arch tx_bones tx_skull v_clothes v_booth v_gate i_bin_yellow i_bin_blue tuft signpost i_gift1 i_gift2 i_ball w_sleigh_s w_krathong w_lantern manhole l_pebbles l_steps l_petals v_fence b_cs1_f v_side'.split(' ')]); atlas = j;
   const base = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas');
   const url = base + (HALF_ATLAS ? '_half' : '') + '.webp?v=' + AV;
   const plain = () => {

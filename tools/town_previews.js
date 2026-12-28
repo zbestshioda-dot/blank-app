@@ -4,7 +4,8 @@
 const fs = require('node:fs'), path = require('node:path'), { execFileSync } = require('node:child_process');
 const root = path.join(__dirname, '../public/assets'), D = require('../server/data');
 const names = new Set([...D.PROPS.map(p => p.s), ...D.BUILDINGS.map(b => b.sprite),
-  ...D.HOME_LV.map(h => h.spr), 'd_ferry1', 'd_ferry2', 'yg_house', 'yg_mill', 'b_market']);
+  ...D.HOME_LV.map(h => h.spr), 'd_ferry1', 'd_ferry2', 'yg_house', 'yg_mill', 'b_market',
+  'b_gym2_f', 'busstop', 'cartstall', 'foodtruck', 'icecream', 'tx_gate']);
 const files = [];
 for (const dir of ['bld', 'season/w']) for (const n of [...names].sort()) {
   const file = dir + '/' + n + '.webp';
