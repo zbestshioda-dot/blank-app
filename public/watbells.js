@@ -82,7 +82,7 @@ function drawWat(s, X, Y, t) {
     ctx.fillStyle = WAT.gold; ctx.fillRect(cx - u * 1.5, by - u * 4.1, u * 3, u * .6); ctx.fillStyle = WAT.red2; ctx.font = `700 ${Math.round(u * .38)}px 'Kodchasan','Noto Sans Thai',sans-serif`; ctx.textBaseline = 'middle'; ctx.fillText('ร้านของวัด', cx, by - u * 3.8);
   } else if (s.k === 'sala') {               // the open sala: red posts and a Thai roof over a wooden floor (see-through when you are under it)
     const m = P.get(myId), under = m && m.rx > s.cx - s.w / 2 && m.rx < s.cx + s.w / 2 && m.ry > s.cy - s.h / 2 - .5 && m.ry < s.cy + s.h / 2;
-    for (const [px, py] of [[0, 0], [9, 0], [0, 5], [9, 5]]) { ctx.fillStyle = WAT.red; ctx.fillRect(x0 + px * u + u * .3, y0 + py * u - u * 2.4, u * .4, u * 3.1); }
+    for (const [px, py] of [[0, 0], [s.w - 1, 0], [0, s.h - 1], [s.w - 1, s.h - 1]]) { ctx.fillStyle = WAT.red; ctx.fillRect(x0 + px * u + u * .3, y0 + py * u - u * 2.4, u * .4, u * 3.1); }
     ctx.globalAlpha = under ? .35 : 1;
     const rt = y0 - u * 2.6;
     poly([[x0 - u * .6, rt + u * 1.2], [x0 + u * 1.2, rt - u * 1.4], [x0 + W - u * 1.2, rt - u * 1.4], [x0 + W + u * .6, rt + u * 1.2]], WAT.red, WAT.gold, Math.max(2, u * .1));

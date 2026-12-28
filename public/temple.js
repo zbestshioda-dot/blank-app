@@ -16,7 +16,7 @@ function monkFrame(name) {   // the monk's own walk frames (same cell and feet p
   c = document.createElement('canvas'); c.width = 126; c.height = CH_ATLAS.h; c.getContext('2d').drawImage(MONK_IMG, i * 126, 0, 126, 96, 0, CH_ATLAS.h - 96, 126, 96);   // (old 96-high frame, feet at the bottom of the taller cell)
   return monkFr[name] = c;
 }
-const WAT_SPR = { bot: [10.4, .15], chedi: [5.6, .3], sala: [11.6, 1.1], shop: [5.6, .3], bell: [3.3, .3] };   // 🛕 chedi / shop / bell: the new front-view art (chedi2 …)   // drawn width (tiles), bottom below the footprint
+const WAT_SPR = { bot: [10.4, .15], chedi: [5.6, .3], sala: [5.8, .25], shop: [5.6, .3], bell: [3.3, .3] };   // 🛕 chedi / shop / bell: the new front-view art (chedi2 …)   // drawn width (tiles), bottom below the footprint
 // life in the temple: monks walking their rounds, lotus on the pond, incense smoke before the hall, bodhi leaves drifting down
 const WATM = [];
 function watMonks(A, dt) {

@@ -11,7 +11,7 @@ BJ = json.load(open(os.path.join(A, 'benches.json')))['s']; BI = Image.open(os.p
 RJ = json.load(open(os.path.join(A, 'rides.json')))['s']; RI = Image.open(os.path.join(A, 'rides.webp')).convert('RGBA')
 FJ = json.load(open(os.path.join(A, 'football.json')))['sprites']; FI = Image.open(os.path.join(A, 'football.webp')).convert('RGBA')
 WJ = json.load(open(os.path.join(A, 'temple.json')))['s']; WI = Image.open(os.path.join(A, 'temple.webp')).convert('RGBA')
-WAT_SPR = {'bot': (10.4, .15), 'chedi': (5.6, .3), 'sala': (11.6, 1.1), 'shop': (5.6, .3), 'bell': (3.3, .3)}
+WAT_SPR = {'bot': (10.4, .15), 'chedi': (5.6, .3), 'sala': (5.8, .25), 'shop': (5.6, .3), 'bell': (3.3, .3)}
 PITCH = Image.open(os.path.join(A, 'pitch.webp')).convert('RGBA')
 T, dirt = d['tiles'], set()
 for i in range(0, len(d['dirt']), 2): dirt.add((d['dirt'][i], d['dirt'][i + 1]))

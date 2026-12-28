@@ -25,6 +25,8 @@ function apply(ctx) {
   // ---------------------------------------------------------------- the buildings (the client paints them: drawWat in public/watbells.js)
   const wat = (k, cx, front, w, h) => { lay(cx - w / 2, front - h, cx + w / 2 - 1, front - 1, 'o'); Object.assign(st('wat_' + k), { cx, cy: front - h / 2, w, h }); };
   wat('bot', CX, 64, 10, 6); wat('chedi', EAST, 62, 6, 5); wat('shop', 216, 76, 6, 3); wat('bell', 224.5, 76, 3, 3); go('tshop', 216, 76.7); go('wat_ring', 224.5, 76.7);
+  // Open pavilion north of the bodhi court. Keep every tile walkable.
+  STATIONS.push({ ...st('wat_bot'), id: 'wat_sala', k: 'sala', label: 'ศาลาวัด', cx: 194, cy: 58.5, w: 5, h: 3 });
 
   // the hall: naga either side of the steps, a little chedi and a frangipani at each corner; the abbot and the fortune sticks in front, alms bowls to one side
   P('wt_naga_l', 203.2, 64.95, { w: 2 }); P('wt_naga', 208.8, 64.95, { w: 2 }); for (const x of mir([198.6])) { P('wt_chedi', x, 62.8, { w: 2 }); P('tree_white', x, 58.6); }
