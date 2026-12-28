@@ -40,3 +40,27 @@ function clockHands(e, X, Y) {
   for (const [a, l, w] of [[h / 12, .5, .06], [h % 1, .78, .04]]) { ctx.lineWidth = Math.max(1.5, w * TS); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.sin(a * Math.PI * 2) * r * l, y - Math.cos(a * Math.PI * 2) * r * l); ctx.stroke(); }
   ctx.restore();
 }
+// Decorative only. Anchor at the bottom of the visible art, not its padded cell.
+const TOWN_DETAILS = [
+  [0, 58.1, 117.04, 2.7], [0, 75.3, 117.04, 2.7],
+  [1, 60.1, 120.4, .88], [1, 69.25, 118.65, .72],
+  [2, 48.95, 27.05, 1.2],
+  [2, 23.05, 64.75, 1.12], [2, 32.75, 64.85, 1.22],
+  [3, 100.55, 56.75, .88], [3, 99.2, 65.1, .8],
+  [4, 101.9, 60.65, 1.14],
+  [5, 23.8, 68.9, 1.45], [5, 31.7, 69.1, 1.25], [5, 32.55, 68.6, .78]
+];
+const detailSheet = new Image();
+detailSheet.src = 'assets/props/town_details.webp?v=1';
+function townDetails(ents, vis) {
+  if (!detailSheet.naturalWidth) return;
+  for (const [i, x, y, size] of TOWN_DETAILS) {
+    if (!vis(x, y, 3)) continue;
+    ents.push([y, 41, { draw(X, Y) {
+      const w = TS * size, h = i === 5 ? w * .67 : w;
+      const bottom = [.79, .91, .87, .95, .99, .90][i];
+      ctx.drawImage(detailSheet, i % 3 * 192, Math.floor(i / 3) * 192, 192, 192,
+        Math.round(x * TS + X - w / 2), Math.round(y * TS + Y - h * bottom), w, h);
+    } }]);
+  }
+}

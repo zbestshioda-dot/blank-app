@@ -100,6 +100,13 @@ getJson(`assets/atlas.json?v=${AV}f`).then(j => {
 // 🪑🌳 furniture, trees, fences and garden pieces have 2.5x pictures of its own (tools/sharp_furniture.py; names in atlas.json `hd`), like the ridden vehicles below: every screen draws those
 let HDN = new Set(); const isHD = name => HDN.has(name) || RIDEN.test(name);
 const SHARP_OK = (name, s) => HDN.has(name) || s[2] * s[3] >= 250 && !name.startsWith('g_') && !name.startsWith('fl_');   // half-atlas size; tools/build_half_atlas.py exports the same set (1000+ px full size)
+// Current art while individual HD files decode. Rebuild with tools/town_previews.js.
+const townPreviewIndex = new Map();
+getJson('assets/props/town_previews.json?v=' + AV).then(names => {
+  names.forEach((name, i) => townPreviewIndex.set(name, i));
+}).catch(() => {}); // the standard atlas remains available offline
+const townPreview = new Image();
+townPreview.src = 'assets/props/town_previews.webp?v=' + AV;
 const BLDI = new Map(), BLDQ = []; let bldBusy = 0, bldT = 0;   // name -> { img, ok, used } · waiting names · loads in flight · seconds tick
 // 🚗 what players ride has 3x pictures of its own (tools/sharp_vehicles.py), the fish statues too (tools/cut_fish_statues.py): used on every screen, computers too. Bump VEH_V after a new cut
 const VEH_V = 's1', RIDEN = /^(w_[a-z0-9]+_[sfb]|st_[a-z]{4,})$/;
@@ -144,7 +151,15 @@ setInterval(() => {
 // draw atlas sprite `name` (rect s) at dx,dy,dw,dh: the sharp single file on phones once it is in, else the atlas
 function aDraw(name, s, dx, dy, dw, dh, indoor = false) {
   const bi = indoor ? bldImg('indoor/' + name) : sharpImg(name, s); ctx.imageSmoothingEnabled = true;   // (some pixel-art drawers leave it off: cars came out blocky)
-  // Indoor art uses 96 pixels per tile even on HALF_ATLAS, anchored on its bottom centre. Atlas rectangles only describe the fallback.
+  if (!bi && !indoor && townPreviewIndex.has(name)) {
+    if (townPreview.naturalWidth) {
+      const i = (SEA.k === 'w' ? townPreviewIndex.get('w/' + name) : undefined) ?? townPreviewIndex.get(name);
+      ctx.drawImage(townPreview, i % 16 * 64 + 1, Math.floor(i / 16) * 64 + 1, 62, 62, dx, dy, dw, dh);
+      return;
+    }
+    if (!townPreview.complete) return;
+  }
+  // Indoor art uses 96 pixels per tile even on HALF_ATLAS, anchored on its bottom centre.
   if (bi && indoor) {
     const k = indoor === true ? 1 : indoor, w = Math.round(bi.naturalWidth * TS / 96 * k), h = Math.round(bi.naturalHeight * TS / 96 * k);   // (indoor = its size, 📏 data_sizes.js)
     dx += Math.round((dw - w) / 2); dy += dh - h; dw = w; dh = h;

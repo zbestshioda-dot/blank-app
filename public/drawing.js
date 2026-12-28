@@ -167,6 +167,7 @@ function draw(t) {
     if (vis(x,y,4) && !hqHides(x,y)) ents.push([y, "outdoor", piece]);
   }
   for (const b of G.map.buildings) if (vis(b.x + b.w / 2, b.y + b.h)) ents.push([b.y + b.h, 0, b]);
+  if (A?.id === "town") townDetails(ents, vis);
   for (const p of G.props) if (vis(p.x, p.y, tallOf(p.s)) && !(p.until && Date.now() + clockOff >= p.until) && !projHides(p) && !(p.s === 'l_petals' && SEA.k !== 'h' && SEA.k !== 'r')) !hqHides(p.x, p.y - .3) && ents.push([GROUND_PROP.test(p.s) ? -1e9 : p.sy ?? p.y, 1, p]);
   if (PROJ?.done?.length && PART.m && (A?.id === 'town')) for (const d of PROJ.done) { const L = G.projPlace?.[d.id]; if (!L || !vis(L.cx, L.by - 3, 10) || !projArt(d.id)) continue;   // 🏗️ what the town built
     if (d.id === 'bridge13') { ents.push([L.by - 3.2, 31, { id: d.id, part: 'deck', L }]); ents.push([L.by - .7, 31, { id: d.id, part: 'rail', L }]); }
