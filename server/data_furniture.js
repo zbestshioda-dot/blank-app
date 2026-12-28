@@ -275,6 +275,8 @@ const FURNITURE = {
   dg_sword:   { name: 'ดาบในศิลา', icon: '🗡️', price: 0, comfort: 6, cat: 'garden', spr: 'xd_sword', craft: 1, dgc: 10 },
   dg_map:     { name: 'แผนที่สมบัติใส่กรอบ', icon: '🗺️', price: 0, comfort: 4, cat: 'basic', spr: 'xd_map', craft: 1, dgc: 5 },
   dg_lantern: { name: 'ตะเกียงเหล็กในถ้ำ', icon: '🏮', price: 0, comfort: 4, cat: 'basic', spr: 'xd_lantern', craft: 1, dgc: 5, glow: '#ffb347' },
+  // 🤝 only from a finished pair book (server/mentor.js), one each
+  mtlamp: { name: 'โคมไฟคู่พี่น้อง', icon: '💡', price: 0, comfort: 1, cat: 'bed', spr: 'x_dlamp', craft: 1, glow: '#ffd98a' },
   // 🔱 with the first catch of each หิมพานต์ fish (server/rarefish.js): the fish itself on a pedestal. Art: tools/cut_fish_statues.py
   st_elephant: { name: 'รูปปั้นกุญชรวารี', icon: '🐘', price: 0, comfort: 7, cat: 'basic', spr: 'st_elephant', craft: 1, him: 1, glow: '#8fd0ff' },
   st_horse:    { name: 'รูปปั้นสินธพนที', icon: '🐴', price: 0, comfort: 7, cat: 'basic', spr: 'st_horse', craft: 1, him: 1, glow: '#8ff0ff' },

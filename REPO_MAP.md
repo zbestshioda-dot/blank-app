@@ -109,7 +109,7 @@
 | เชฟ | ทำอาหาร ออเดอร์ ศึกทำอาหาร | `chef.js` `kitchen.js` `town_kitchen.js` `data_craft.js` | `cookview.js` `petscook.js` |
 | ไรเดอร์ | ส่งอาหาร แข่งแย่งลูกค้า | `delivery.js` `rbattle.js` `town_delivery.js` | `riderview.js` `riders.js` |
 | ออฟฟิศ | เอกสาร พิมพ์งาน | `docrun.js` `town_office.js` | `officeview.js` `officegames.js` `typegame.js` |
-| พ่อค้าและแคชเชียร์ | ประมูลโกดัง ร้านสะดวกซื้อ | `wauc.js` `town_auction.js` | `storegames.js` |
+| พ่อค้าและแคชเชียร์ | ประมูลโกดัง ร้านสะดวกซื้อ | `wauc.js` `town_auction.js` | `auctionview.js` `storegames.js` |
 | ช่างภาพ | ถ่ายรูป อัลบั้มเมือง รับจ้าง | `photo.js` | `photogame.js` `albumview.js` |
 | วัดและพิธี | พระ เด็กวัด สัปเหร่อ พ่อหมอแม่หมอ | `monk.js` `templeboy.js` `undertaker.js` `fortune.js` | `temple.js` `watbells.js` `undertaker.js` `wanderers.js` |
 | คนเลี้ยงสัตว์ ขอทาน | ฟาร์ม วิ่งเก็บขยะ | `trashrun.js` | `ranch.js` `trashrun.js` |
@@ -157,6 +157,7 @@
 |---|---|---|---|
 | เควสต์และความสำเร็จ | เควสต์รายวัน พาสปอร์ตเมือง ฉายา | `quests.js` `passport.js` `town_titles.js` `town_mood.js` | `questbook.js` `medals.js` |
 | ของประจำวัน | 3 วันแรก หนังสือพิมพ์เช้า ตลาดนัดกลางคืน รถเมล์ผี | `town_guide.js` | `daily.js` `townfolk.js` `eggpage.js` `folktalk.js` `casinoview.js` `barview.js` `merit.js` `showcase.js` `sharecard.js` `persona.js` `townscene.js` `baginfo.js` |
+| พี่เลี้ยงมือใหม่ | สมุดคู่ของคนที่มาด้วยโค้ดเพื่อน | `mentor.js` `town_mentor.js` | `mentorview.js` |
 | สมุดสะสม | สมุดชีวิต สมุดเที่ยวเมือง | `lbook.js` `tour.js` | `lbook.js` `fishbook.js` `tour.js` |
 | มหาวิทยาลัย | 13 คาบเรียนเป็นเกม | `uni.js` `study.js` | `schoolview.js` `classroom.js` `classgames.js` `classgames2.js` `classgames3.js` |
 | สวนสนุกและกีฬา | เครื่องเล่น งานวัด ฟุตบอล ยิม สระน้ำ | `keeper.js` `gymbeat.js` `pool.js` `town_football.js` `town_bar.js` | `amusement.js` `fair.js` `football.js` `gymgame.js` |
@@ -201,7 +202,7 @@
 - **ลำดับสำคัญ** ไฟล์หลังทับไฟล์ก่อน กฎใหม่ของหน้าต่างไหนใส่ในไฟล์ของหน้าต่างนั้น ห้ามใส่ใน `style.css`
 - ไฟล์ใหม่ = สร้างใน `public/css/` แล้วเพิ่มหนึ่งบรรทัด `/*#part css/ชื่อ.css*/` ท้าย `style.css` และใส่ชื่อที่นี่
 - ใน `url()` เขียนเส้นทางเหมือนอยู่ใน `public/` เช่น `url(assets/…)`
-- ชื่อเดียวกับไฟล์ `.js` ของมัน: `gacha.css` `fishbook.css` `newscene.css` `loginform.css` `nextgoal.css` `shopview.css` `paper.css` `lbook.css` `contacts.css` `phone.css` `gangbase.css` `tour.css` `breedview.css` `founder.css` `shift.css` `bboard.css` `possess.css` `godview.css` `cave.css` `memlock.css` `passview.css` `libraryview.css` `projview.css` `craftview.css` `cookview.css` `decoview.css` `goddata.css` `hospitalview.css` `policegames.css` `typegame.css` `officeview.css` `schoolview.css` `icu.css` `staffview.css` `gymgame.css` `albumview.css` `storegames.css` `pickgift.css` `gamepick.css`
+- ชื่อเดียวกับไฟล์ `.js` ของมัน: `gacha.css` `auctionview.css` `mentorview.css` `fishbook.css` `newscene.css` `loginform.css` `nextgoal.css` `shopview.css` `paper.css` `lbook.css` `contacts.css` `phone.css` `gangbase.css` `tour.css` `breedview.css` `founder.css` `shift.css` `bboard.css` `possess.css` `godview.css` `cave.css` `memlock.css` `passview.css` `libraryview.css` `projview.css` `craftview.css` `cookview.css` `decoview.css` `goddata.css` `hospitalview.css` `policegames.css` `typegame.css` `officeview.css` `schoolview.css` `icu.css` `staffview.css` `gymgame.css` `albumview.css` `storegames.css` `pickgift.css` `gamepick.css`
 
 ไฟล์ตั้งแต่ `base.css` ถึง `popups.css` คือชั้นเก่าไล่ตามเวลา เรื่องเดียวกันอาจอยู่หลายชั้น ชั้นหลังชนะ
 

@@ -30,6 +30,8 @@ ART = 'autumnkim barista bball bear beggar bus99 captain capyhood sharkhood cath
 FEM_ART = {'wedding': 'bride', 'chinese': 'qipao', 'student': 'student_f', 'hanbok': 'fhanbok', 'sharkhood': 'sharkhood_f', 'vampire': 'fvampire', 'thai': 'fthai', 'idol': 'fidol'}   # women's own drawing
 SHEETS = {}
 for a in ART: SHEETS[a] = (a, 'm'); SHEETS['f' + a] = (FEM_ART.get(a, a), 'f')
+OWN_F = ['lukthung', 'swim']   # the women's sheet is made by its own script (tools/lukthung_dress.py, tools/swim_dress.py: run them after this one): never the men's drawing again
+for a in OWN_F: SHEETS.pop('f' + a, None)
 for a in ('fbunny', 'fchakri', 'fphasin'): SHEETS[a] = (a, 'f')   # women-only outfits
 for a in ('monk', 'lotto', 'hooded', 'shamanb'): SHEETS[a] = (a, 'm')   # NPCs only: no women's version (lotto: hat taken off, X; after a rebuild delete the brim specks <40 px in cols 0-3 of every row again)
 SHEETS['_base'] = ('plain', 'm'); SHEETS['f'] = ('plain', 'f')   # everyday clothes: shirt + shorts tinted per player

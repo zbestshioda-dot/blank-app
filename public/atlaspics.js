@@ -106,7 +106,7 @@ const VEH_V = 's1', RIDEN = /^(w_[a-z0-9]+_[sfb]|st_[a-z]{4,})$/;
 const sharpImg = (name, s) => SEA_HAS[SEA.k]?.has(name) ? bldImg(name) : (HALF_ATLAS || isHD(name)) && SHARP_OK(name, s) ? bldImg(name) : null;
 setInterval(() => bldT++, 1000);
 function bldPump() {
-  while (bldBusy < 4 && BLDQ.length) {
+  while (bldBusy < (performance.now() < roomRush ? 12 : 4) && BLDQ.length) {
     const e = BLDI.get(BLDQ.shift()); if (!e || e.img.src) continue;
     // A fast ride can leave a backlog of sprites no longer in view.
     if (bldT - e.used > 1) { BLDI.delete(e.n); continue; }
@@ -125,11 +125,22 @@ function bldImg(name) {
   let e = BLDI.get(name);
   if (!e) { e = { n: name, img: new Image(), ok: false, used: bldT }; BLDI.set(name, e); BLDQ.push(name); bldPump(); }
   e.used = bldT; if (!e.ok) return null;
-  if (!e.shown) { const n = performance.now(); if (n - bldShowT < 90) return null; bldShowT = n; e.shown = true; }   // first draw uploads the big picture to the GPU: one new one per ~90 ms (riding fast brought several in one frame: 400 ms hitches on old phones), the half atlas stands in meanwhile
+  if (!e.shown && !name.startsWith('indoor/')) { const n = performance.now(); if (n - bldShowT < 90) return null; bldShowT = n; e.shown = true; }   // first draw uploads the big picture to the GPU: one new one per ~90 ms (riding fast brought several in one frame: 400 ms hitches on old phones), the half atlas stands in meanwhile
   return e.img;
 }
 let bldShowT = 0;
+// 🏪 a shop's own pictures (assets/indoor/) are ready before the room is seen (user 27 Dec: the old furniture showed first and changed piece by piece):
+// they start loading when you stand by its door, the black moment of walking in waits for them (1.5 s at most), a piece that is later still stays away until it is here
+let roomRush = 0; const roomAsk = new Map();   // roomRush: until when twelve load at a time · room id -> names of its pictures
+const roomNames = r => { let L = roomAsk.get(r.id); if (!L) roomAsk.set(r.id, L = r.kind !== 'room' || /^(house|condounit|ghq)$/.test(r.rk) ? [] : [...new Set(['plaques', 'textiles', ...(r.furniture || []).map(f => f[0]).filter(k => !k.startsWith('w_') && !floorTextiles.test(k))])].map(k => 'indoor/' + k)); return L; };
+function roomReady(r) { let ok = true; for (const n of roomNames(r)) { if (!BLDI.has(n)) roomRush = performance.now() + 3000; bldImg(n); const e = BLDI.get(n); if (!e.ok && !e.bad) ok = false; } return ok; }
 setInterval(() => { for (const [k, e] of BLDI) if (!e.keep && bldT - e.used > 30 && (e.ok || e.bad)) { e.img.src = ''; BLDI.delete(k); } }, 10e3);   // not drawn for 30 s = far away: let it go
+setInterval(() => {
+  const m = typeof P !== 'undefined' && P.get(myId); if (!m || !atlas) return; const r = roomOf(m.x, m.y); if (r) return void roomReady(r);   // (a piece out of sight is kept too)
+  if (m.veh) return;   // riding past a row of shops loads nothing extra
+  let d = 4, to = ''; for (const s of G.stations) if (s.type === 'door' && s.house === undefined) { const q = Math.hypot(s.x - m.x, s.y - m.y); if (q < d) { d = q; to = s.to; } }
+  const n = to && G.areas.find(a => a.id === to); if (n) roomReady(n);
+}, 500);
 // draw atlas sprite `name` (rect s) at dx,dy,dw,dh: the sharp single file on phones once it is in, else the atlas
 function aDraw(name, s, dx, dy, dw, dh, indoor = false) {
   const bi = indoor ? bldImg('indoor/' + name) : sharpImg(name, s); ctx.imageSmoothingEnabled = true;   // (some pixel-art drawers leave it off: cars came out blocky)
@@ -138,6 +149,7 @@ function aDraw(name, s, dx, dy, dw, dh, indoor = false) {
     const w = Math.round(bi.naturalWidth * TS / 96), h = Math.round(bi.naturalHeight * TS / 96);
     dx += Math.round((dw - w) / 2); dy += dh - h; dw = w; dh = h;
   }
+  if (!bi && indoor && !BLDI.get('indoor/' + name)?.bad) return;   // on its way: nothing, never last month's picture
   if (bi) { const q = bi.naturalWidth > dw * DPR * 1.7; if (q) ctx.imageSmoothingQuality = 'medium'; ctx.drawImage(bi, dx, dy, dw, dh); if (q) ctx.imageSmoothingQuality = 'low'; } else ctx.drawImage(atlasImg, s[0], s[1], s[2], s[3], dx, dy, dw, dh);
 }
 let TEXA = null;   // the ground/floor textures come from a small full-size sheet (sharp on phones; on every screen since 20 Dec, so new ground art only touches atlas_tex.webp: tools/ground_tex.py)

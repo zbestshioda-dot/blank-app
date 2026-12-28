@@ -2,7 +2,7 @@
 // 🔁 main loop (part of game.js, split out 12 Dec: the server puts it back in place, see server/static.js)
 // ------------------------------------------------------------------ main loop
 let stuckT = 0, unstickAt = 0, downHintAt = 0;
-let last = performance.now(), sendT = 0, lastSent = '', holdAfterTp = false, meMoving = false, fadeT = 0;
+let last = performance.now(), sendT = 0, lastSent = '', holdAfterTp = false, meMoving = false, fadeT = 0, fadeAt = 0, fadeTo = 0;
 let homeBtnT = 0;
 let frameT = 0, FDT = 1 / 60, liveT = 0, mdtS = 1 / 60;
 let nextFrameAt = 0, frameStep = 0;

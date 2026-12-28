@@ -14,7 +14,7 @@ SFTK.teacher = {
   from(g, c) { const L = g.kids.filter(k => !k.c && !(k.at > sftNow() - 900)), k = (L.length ? L : g.kids.filter(k => !k.c))[c.i * 7 % (L.length || g.kids.filter(k => !k.c).length)]; k.c = c; c.kid = k; c.sx = k.x; c.by = k.y - 12 - k.h - 1; return k.x; },
   desk(g) {
     g.kids = CR_S.map(([x, y, h, w], i) => ({ i, x, y, h, w, p: { ...sftFolk('kid' + i + g.seed, i % 2 ? 'f' : 'm'), of: 'student' }, own: ['note', 'book', 'books'][i % 3], at: 0 }));
-    g.dk.onpointerdown = e => { const b = e.target.closest('button'); if (!b) return; e.preventDefault(); this.say(g, b.dataset.v, b); }; this.card(g);
+    g.dk.onpointerdown = e => { const b = e.target.closest('button'); if (!b) return; e.preventDefault(); this.answer(g, b.dataset.v, b); }; this.card(g);
   },
   phase(g, ph) { sftBig(g, ['', 'มีการบ้านให้ตรวจ', 'ห้องเริ่มซน', 'ใกล้เลิกเรียนแล้ว'][ph]); },
   enter(g, c) { c.p = c.kid.p; if (c.vip) c.n = 'ผอ.มาดู'; },
@@ -33,7 +33,7 @@ SFTK.teacher = {
     else if (c.k === 'hand') { let L = c.op.map(o => [o, Q ? Q[o + 1] : o]); if (g.up > 1) { const w = L.find(([v]) => String(v) !== c.a); L = L.filter(o => o !== w); } g.dk.innerHTML = `<div class="czC"><small>นักเรียนถามว่า</small><b>${Q ? Q[0] : `${c.m} = ?`}</b></div><div class="czA">${L.map(([v, t], i) => `<button data-v="${v}" data-key="${i + 1}" class="${c.bad?.includes(String(v)) ? 'out' : ''}">${t}</button>`).join('')}</div>`; }
     else { let L = c.ln; if (g.up > 1) { const w = L.findIndex(l => !l[2]); L = L.filter((_, i) => i !== w); } g.dk.innerHTML = `<div class="czP"><small>การบ้านถูกทุกข้อไหม</small>${L.map(([t, v, b]) => `<b class="${b && c.bad ? 'bad' : ''}">${t} = ${v}</b>`).join('')}</div><div class="spSt"><button class="go" data-v="ok" data-key="1">${sftPic('stampok', 4.4)}<b>ถูกหมด</b></button><button class="no" data-v="no" data-key="2">${sftPic('stampno', 4.4)}<b>มีข้อผิด</b></button></div>`; }
   },
-  say(g, v, b) {
+  answer(g, v, b) {
     const c = g.sel; if (!c || c.st !== 'wait' || g.over || c.bad?.includes(v)) return; if (v !== c.a) { (c.bad = c.bad || []).push(v); sftSlip(g, c, c.k === 'home' ? v === 'ok' ? 'มีข้อผิดอยู่นะ' : 'ถูกหมดแล้วนะ' : 'ยังไม่ใช่'); return this.card(g); }
     if (c.k === 'home') FX.play('bang'); c.kid.joy = sftNow(); sftDone(g, c, v);
   },

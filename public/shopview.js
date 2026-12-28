@@ -31,6 +31,7 @@ const petSkillTxt = (id, s = petSkill(id)) => `${s.lv >= 2 ? `${s.lv >= 10 ? '�
 // ------------------------------------------------------------------ one piece of goods, by its key "<kind letter>:<id>"
 // { k, nm, pic, r, rt, sub, lc | gem | tix, own, on, do: [label, msg], cnt, max, buy: n => msg, lock, facts: [], acts: [[label, msg, class]] }
 const svHomeLock = () => me.hown ? '' : 'home';
+const OF_TWO = ['wedding', 'chinese', 'student', 'hanbok', 'vampire', 'thai', 'idol', 'sharkhood', 'lukthung', 'swim'];   // outfits whose men's and women's cuts are really drawn differently; every other one is a single cut for everybody, no ♂ / ♀ switch
 const SV_MK = {
   f(st, k) {   // furniture, garden pieces
     const f = G.shop.furniture[k]; if (!f) return null;
@@ -63,10 +64,10 @@ const SV_MK = {
   },
   o(st, id, p) {
     const o = G.outfitDefs[id]; if (!o) return null; const own = (me.outfits || []).includes(id), on = me.outfit === id, r = ofGrade(o), sh = OUTFIT_SHEET[o.base || id];
-    const vs = o.g ? [o.g] : ['m', 'f'].filter(v => CH_ATLAS?.rows[`${v === 'f' ? 'f' : ''}${sh}:down0`] !== undefined), vv = vs.length ? vs : [me.gender], pf = me.ofg || me.gender;   // ♂ / ♀ cuts that have a sheet: anyone may wear either
+    const vs = o.g ? [o.g] : ['m', 'f'].filter(v => CH_ATLAS?.rows[`${v === 'f' ? 'f' : ''}${sh}:down0`] !== undefined), pf = me.ofg || me.gender, one = vs.length > 1 && !OF_TWO.includes(sh), vv = one ? [pf] : vs.length ? vs : [me.gender];   // ♂ / ♀ cuts that have a sheet: anyone may wear either
     const v = p?.sv === 'o:' + id && vv.includes(p.svv) ? p.svv : vv.includes(pf) ? pf : vv.includes(me.gender) ? me.gender : vv[0], worn = on && (me.ofg || me.gender) === v, wt = seaWait(o.sea), m = { t: 'act', st, a: 'outfit', id, v };
-    return { k: 'o:' + id, v, vv, nm: v === 'f' && o.nf ? o.nf : ofName(o), pic: svC(`o:${id}|${v}`), r, rt: RAR[r], sub: vv.map(x => `<i class="svSx ${x}">${x === 'f' ? '♀ หญิง' : '♂ ชาย'}</i>`).join(''), lc: o.price, gem: o.gems ? ofGems(o) : 0, old: o.gems && ofSale(o) ? o.full : 0, nw: !own && o.nw > Date.now() + clockOff, own, on, onT: 'ใส่อยู่', soon: !own && wt > 0, wait: wt && `ขายใน ${wt >= 24 ? `${Math.ceil(wt / 24)} วัน` : seaHrs(wt)}`, wait2: wt && `ขายเฉพาะ${SEA_ON[o.sea]} · อีก ${seaHrs(wt)}`, do: own ? [on ? worn ? 'ถอด' : 'เปลี่ยนแบบ' : 'ใส่', m] : null, buy: () => m,
-      facts: () => [o.sea && !own && !wt ? `${SEA_EM[o.sea]} ขายเฉพาะ${SEA_ON[o.sea]} เหลืออีก ${seaHrs(seaLeft())}` : '', '👕 ใส่ทับทั้งตัว แทนชุดอาชีพได้', '♻️ ซื้อครั้งเดียว ถอดและใส่ได้ฟรีตลอด', vv.length > 1 ? '⚥ มีทั้งแบบชายและหญิง ใส่แบบไหนก็ได้' : '', id === MASK_OF ? MASK_TX : auraOf({ of: id, g: v }) !== undefined ? '✨ มีออร่ารอบตัวตอนใส่' : '', o.gems && ofSale(o) ? `🏷️ ราคาเปิดตัว เหลืออีก ${Math.max(1, Math.ceil((o.sale - Date.now() - clockOff) / 864e5))} วัน` : ''] };
+    return { k: 'o:' + id, v, vv, nm: v === 'f' && o.nf ? o.nf : ofName(o), pic: svC(`o:${id}|${v}`), r, rt: RAR[r], sub: one ? 'ใส่ได้ทุกคน' : vv.map(x => `<i class="svSx ${x}">${x === 'f' ? '♀ หญิง' : '♂ ชาย'}</i>`).join(''), lc: o.price, gem: o.gems ? ofGems(o) : 0, old: o.gems && ofSale(o) ? o.full : 0, nw: !own && o.nw > Date.now() + clockOff, own, on, onT: 'ใส่อยู่', soon: !own && wt > 0, wait: wt && `ขายใน ${wt >= 24 ? `${Math.ceil(wt / 24)} วัน` : seaHrs(wt)}`, wait2: wt && `ขายเฉพาะ${SEA_ON[o.sea]} · อีก ${seaHrs(wt)}`, do: own ? [on ? worn ? 'ถอด' : 'เปลี่ยนแบบ' : 'ใส่', m] : null, buy: () => m,
+      facts: () => [o.sea && !own && !wt ? `${SEA_EM[o.sea]} ขายเฉพาะ${SEA_ON[o.sea]} เหลืออีก ${seaHrs(seaLeft())}` : '', '👕 ใส่ทับทั้งตัว แทนชุดอาชีพได้', '♻️ ซื้อครั้งเดียว ถอดและใส่ได้ฟรีตลอด', vv.length > 1 ? '⚥ มีทั้งแบบชายและหญิง ใส่แบบไหนก็ได้' : one ? '👫 ทรงเดียวกัน ใส่ได้ทั้งชายและหญิง' : '', id === MASK_OF ? MASK_TX : auraOf({ of: id, g: v }) !== undefined ? '✨ มีออร่ารอบตัวตอนใส่' : '', o.gems && ofSale(o) ? `🏷️ ราคาเปิดตัว เหลืออีก ${Math.max(1, Math.ceil((o.sale - Date.now() - clockOff) / 864e5))} วัน` : ''] };
   },
   l(st, id) {   // hair style / face / hair colour / skin: "l:hs|m_spiky"
     const [cat, i] = id.split('|'), it = G.looks[cat]?.[i]; if (!it) return null;

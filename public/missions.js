@@ -71,7 +71,7 @@ function misBox0(m, cd) {
 function paintMisChip() { const c = $('#misChip'), was = c.classList.contains('hidden'); misChipTxt(); if (was && !c.classList.contains('hidden')) { c._put = 0; popMoved(); } }   // a job just came: its chip takes its place at once (it lay on the map for a second)
 function misChipTxt() {
   { const g = $('#miniG'); if (g?._mi && g._mi !== (me?.mis ? me.mis.t0 + ':' + me.mis.i : '')) g.remove(); }   // that work step is over: its mini-game goes too
-  document.querySelectorAll('.auccd').forEach(el => { const l = Math.max(0, Math.ceil((+el.dataset.t - Date.now() - clockOff) / 1000)); el.textContent = l ? `${l} วินาที` : 'ปิดรับซอง!'; });
+  document.querySelectorAll('.auccd').forEach(el => { const l = Math.max(0, Math.ceil((+el.dataset.t - Date.now() - clockOff) / 1000)); el.textContent = l; el.parentNode.classList.toggle('hot', l <= 5); });
   const c = $('#misChip'), m = me?.mis; c.classList.remove('keepEmo', 'ck', 'mq');   // only the cooking chip keeps its emoji (cookChip adds it back)
   if (!m && !me?.case && me?.sh) {   // 🔐 a Shadow letter: tapping opens it
     const k = me.sh, l = Math.max(0, Math.ceil((k.until - Date.now() - clockOff) / 1000)), tm = `${Math.floor(l / 60)}:${String(l % 60).padStart(2, '0')}`;

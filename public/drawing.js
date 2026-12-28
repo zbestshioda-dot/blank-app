@@ -390,6 +390,7 @@ function draw(t) {
   if (!hgIn() && !ECO) { const _h3 = hourNow(); if (_h3 >= 3 + 17 / 60 && _h3 < 3 + 20 / 60) hgStatic(t); }
   if (myRoom && myRoom.rk === 'office' && dark > 0) sign(`💡 ไฟปิดแล้ว (เลิกงาน ${hhmm(G.shift.ot)})`, VW / 2, VH * .2, { size: 14 });
   // short fade through black when you go through a door or a gate
+  if (fadeAt !== fadeT) { fadeAt = fadeT; fadeTo = fadeT + 1500; } if (myRoom && fadeT < fadeTo && !roomReady(myRoom)) fadeAt = fadeT = Math.min(fadeTo, performance.now());   // 🏪 dark until the shop's pictures are in (atlaspics.js)
   const fp = (performance.now() - fadeT) / 350;
   if (fp < 1) { ctx.fillStyle = `rgba(0,0,0,${1 - fp})`; ctx.fillRect(0, 0, VW, VH); }
   pfm('heads');
