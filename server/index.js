@@ -7,6 +7,7 @@ const crypto = require('crypto');
 const zlib = require('zlib');
 const { WebSocketServer } = require('ws');
 const D = require('./data');
+const ANYF = require('./anyfish')(D.ANY);   // 🐟 dishes that take any common fish
 const { turnOf } = require('./furnrot');
 const store = require('./store');
 const Q = require('./quests');
@@ -376,7 +377,7 @@ async function load() {
   const gap = meta?.savedAt ? Math.max(0, now() - meta.savedAt) : 0;   // how long the server was down (deploy): police cases get that time back
   for (const r of rows) if (r && r.name) { const a = hydrate(r); if (a.dogq?.until) a.dogq.until += gap;
     for (const k of ['mis', 'case']) if (a[k]?.until) { a[k].until += gap; if (a[k].t0) a[k].t0 += gap; } if (a.sh?.cur) a.sh.until += gap;
-    if (a.cook) { const _r = D.RECIPES.find(x => x.id === a.cook.rid); if (_r) for (const [_k, _q] of Object.entries(_r.in)) addItem(a, _k, _q * (a.cook.n || 1)); a.cook = null; a.sd = true; dirty = true; }
+    if (a.cook) { const _r = D.RECIPES.find(x => x.id === a.cook.rid); for (const [_k, _q] of Object.entries(ANYF.back(a.cook, _r))) addItem(a, _k, _q); a.cook = null; a.sd = true; dirty = true; }   // save-ok: the ingredients go back into the bag first (as before)
     if (a.fishRec && a.login && a.login !== '__meta') { for (const [_fid, _kg] of Object.entries(a.fishRec)) if (_kg > 0 && (!fishRecs[_fid] || _kg > fishRecs[_fid].kg)) { fishRecs[_fid] = { n: a.name, l: lk(a), kg: _kg, t: now() }; bugsDirty = true; dirty = true; } }
     accounts.set(a.login.toLowerCase(), a); }   // (a job mission / detective case in progress survives a deploy, its clock paused while the server was down)
   for (const a of accounts.values()) {
@@ -1091,7 +1092,7 @@ async function shutdown() {
   setTimeout(() => process.exit(0), 25000).unref();   // fly waits kill_timeout (30 s, fly.toml) before it kills us: the last save must finish (5 s cut it mid-write = items picked up just before an update were lost)
   try { broadcast({ t: 'restart' }); } catch { }   // 🔧 tell players it's an update, not a crash: the game reconnects by itself
   for (const a of accounts.values()) try { stallClose(a, true); shiftEnd(a); } catch (e) { logErr('closing · ' + (a.login || a.name), e); }   // (a shift cut short by an update is still paid)
-  for (const a of accounts.values()) if (a.cook) try { const r = D.RECIPES.find(x => x.id === a.cook.rid); if (r) for (const [k, q] of Object.entries(r.in)) addItem(a, k, q * (a.cook.n || 1)); a.cook = null; a.sd = true; } catch (e) { logErr('closing · ' + (a.login || a.name), e); }   // save-ok: the ingredients go back into the bag first (as before)
+  for (const a of accounts.values()) if (a.cook) try { const r = D.RECIPES.find(x => x.id === a.cook.rid); for (const [k, q] of Object.entries(ANYF.back(a.cook, r))) addItem(a, k, q); a.cook = null; a.sd = true; } catch (e) { logErr('closing · ' + (a.login || a.name), e); }   // save-ok: the ingredients go back into the bag first (as before)
   for (let i = 0; loaded && i < 8 && !await save(true); i++) await new Promise(r => setTimeout(r, 1500));   // the last save failed or another one was still running: try again, never leave with it undone
   await store.close(); process.exit(0);
 }

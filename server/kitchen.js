@@ -6,7 +6,7 @@ const AT_NAME = { board: 'เขียง', pan: 'กระทะ', pot: 'หม
 const OP_NAME = { chop: 'สับ', fry: 'ผัด', boil: 'ต้ม', grill: 'ย่าง' };
 const no = (say, icon) => ({ say, icon, ok: false });
 // tap a kitchen station. c = the order (a.cook), where = 'pantry'|'plate'|'board'|'pan'|'pot'|'grill'
-// o = { t: now, item: id => D.ITEMS[id], has: ing => a spare in the bag, grillMax }
+// o = { t: now, item: id => D.ITEMS[id], has: ing => a spare in the bag, other: group => another fish that will do (server/anyfish.js), grillMax }
 // returns { mark (save), fx (sound/anim), say/icon/ok (toast), use (take one ing from the bag), fail (order lost) }
 function use(c, where, o) {
   const held = typeof c.hand === 'number' && c.hand >= 0 ? c.comps[c.hand] : null, I = o.item;
@@ -40,9 +40,10 @@ function use(c, where, o) {
   if (!here.length) return no(`${AT_NAME[where]}ว่างอยู่`, 'ℹ️');
   const [cp, i] = here.find(([x]) => x.ready || x.burnt) || here[0], bad = where === 'grill' ? 'ไหม้' : 'เละ';
   if (cp.burnt) {                                       // ruined: throw it out and start that ingredient again (if you still have one)
+    const was = I(cp.ing).name; if (!o.has(cp.ing) && cp.any && o.other?.(cp.any)) cp.ing = o.other(cp.any);
     if (!o.has(cp.ing)) return { fail: 1, mark: 1, fx: 'fail', ...no(`💀 ${I(cp.ing).name}${bad} และไม่มีวัตถุดิบสำรอง ออเดอร์ล้มเหลว!`, '🍳') };
     Object.assign(cp, { k: 0, at: 'pantry', t: 0, prog: 0, ready: false, burnt: false });
-    return { use: cp.ing, mark: 1, ...no(`🗑️ ทิ้ง${I(cp.ing).name}ที่${bad} ใช้วัตถุดิบสำรองจากกระเป๋าเริ่มใหม่ (หยิบที่ตู้วัตถุดิบ)`, '🍳') };
+    return { use: cp.ing, mark: 1, ...no(`🗑️ ทิ้ง${was}ที่${bad} ใช้วัตถุดิบสำรองจากกระเป๋าเริ่มใหม่ (หยิบที่ตู้วัตถุดิบ)`, '🍳') };
   }
   if (!cp.ready) return no(where === 'board' || where === 'pan' ? `ยืนอยู่ตรงนี้เพื่อ${where === 'board' ? 'สับ' : 'ผัด'}ให้เสร็จก่อน` : `${I(cp.ing).name}ยังไม่สุก รออีกนิด`, '⏳');
   cp.k++; cp.ready = false; cp.at = 'hand'; c.hand = i; return { mark: 1, fx: 'pick' };

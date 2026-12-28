@@ -92,7 +92,7 @@ const {
   THIEFQ, TSHOP, UTIL, YEAR0, dateAt, isOpen, monthIdx,
 } = require('./data_hours')({ BUILDINGS, ROOMS, dayAt });   // ⏰ stocks, small shops, opening hours, job games, crimes, bills
 const { CATEGORIES, CROPS, ITEMS } = require('./data_items')();   // 🎒 every item and crop
-const { CRAFTS, DUNGEON, MAT_DROPS, RECIPES, SHARD_GEMS } = require('./data_craft')();   // 🍳 recipes, workshop, treasure cave
+const { ANY, CRAFTS, DUNGEON, MAT_DROPS, RECIPES, SHARD_GEMS } = require('./data_craft')();   // 🍳 recipes, workshop, treasure cave
 const { AUC_LOTS, COOK, FIREWORKS, PROJECTS, PROJ_PLACE, RINGS, TREATS } = require('./data_projects')({ ATLAS, BUILDINGS, PROPS, RANCH, STATIONS, TOWN, TREES, areaAt, get, set });   // 🏗️ rings, build-the-town projects, the look of bare lawns
 const { FISH, RODS, ROD_ORDER } = require('./data_fish')({ ITEMS });   // 🎣 fish and rods
 const { FRAMES, PETS } = require('./data_pets')({ XMAS_END });   // 🐾 picture frames and pets
@@ -113,6 +113,6 @@ module.exports = { ROOM_SIZE, ADMINROOM, TOXIC, blocked, HAUNT, PASS, CRIMES, JA
   LOOKS, SHIRTS, NPC_LINES, FOLK, MONTH_DAYS, MONTHS, monthIdx, dateAt, YEAR0, UTIL, POLICE_TEST, POLICE, HAPPY,
   W, H, TILES, UND, DIRT, AREAS, ROOMS, BUILDINGS, STATIONS, PROPS, TREES, GATES, CSTORE, STOCKS, STOCK, YARD, YARDS, yardZone, GHQ_ROOMS, GHQ_YARDS, GHQ_MAX, SPAWN, NB_SPAWN, LAKE_EDGE, RADIUS, SOLID,
   areaAt, roomAt, blocked, get DAY_MS() { return clkAt(Date.now())[0].ms; }, get TIME_OFF() { const [, x] = clkAt(Date.now()); return x - Date.now(); }, clockSwitchAt, setClockSwitch, CLK, hourAt, minsTo, dayAt, HOURS, DESK_OF, isOpen, SHIFT,
-  RARITY, FISH_RARITY, RAREFISH, FOLK_LV, FOLK_LVN, FOLK_REWARD, FISH_COL, CASINO, ARCADE, BAR, XMAS_END, RODS, ROD_ORDER, PETS, DOGQ, JOBGAMES, THIEFQ, COOK, FRAMES, waterPool, ITEMS, CATEGORIES, CROPS, RECIPES, FISH, BIG_FISH, CAREERS, LICENSES, DRIVING_TEST, JOB_COOLDOWN_MIN, OFFICE_TITLES, OFFICE_WAGE, RIDER, EVENTS,
+  RARITY, FISH_RARITY, RAREFISH, FOLK_LV, FOLK_LVN, FOLK_REWARD, FISH_COL, CASINO, ARCADE, BAR, XMAS_END, RODS, ROD_ORDER, PETS, DOGQ, JOBGAMES, THIEFQ, COOK, FRAMES, waterPool, ITEMS, CATEGORIES, CROPS, RECIPES, ANY, FISH, BIG_FISH, CAREERS, LICENSES, DRIVING_TEST, JOB_COOLDOWN_MIN, OFFICE_TITLES, OFFICE_WAGE, RIDER, EVENTS,
   VEHICLES, TOOLS, TOOL_PRICES, HOUSE_PRICES, HOUSE_RENT, HOME_TIERS, HOME_STYLES, HOME_LV, HOME_FLOORS, HOME_WALLS, FURNITURE, HOUSE_FLOORS, FLOOR_PRICE, HROOM, HOUSE_LV_SIZE, houseRect, floorRoom, BANK, DISEASES, TREATMENTS, NPC_NAMES, ACHIEVEMENTS,
 };
