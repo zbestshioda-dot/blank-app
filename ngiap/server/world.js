@@ -27,7 +27,7 @@ class World {
   tick() {
     const g = this.g, live = this.seats.filter(s => s.send); if (!live.length) { this.empty += DT; return; } this.empty = 0; const now = Date.now();
     if (!g.over) { const I = g.ps.map(p => { const s = this.seats.find(q => q.p === p); if (!s || !s.send) return HOLD; if (now - s.last > 5000) { p.away = 1; return HOLD; } const u = s.q.shift(); if (u) { s.inp = u.i; s.ack = u.n; s.miss = 0; for (const c of u.c) this.act(s, c); } else if (++s.miss > 6) s.inp = { ...HOLD }; return { ...s.inp }; }); g.stepAll(DT, I); }
-    if (++this.n % 2 && !g.over) return; const ev = g.ev; g.ev = []; if (ev.some(e => NOW[e.k])) this.hot = 1; if (g.over) { if (this.overAt) return; this.overAt = 1; } const w = JSON.stringify(this.world()); for (const s of live) this.view(s, ev, w);
+    if (++this.n % 2 && !g.over) return; const ev = g.ev; g.ev = []; if (ev.some(e => NOW[e.k])) this.hot = 1; if (g.over) { if (this.overAt) return; this.overAt = 1; } const w = JSON.stringify(this.world()); for (const s of live) if (s.send) this.view(s, ev, w); // ถูกเชิญออกระหว่างก้าวนี้ได้
   }
   world() { const g = this.g; return { d: g.m.doors.map(d => (d.open ? 1 : 0) | (d.broken ? 2 : 0) | (d.lock ? 4 : 0) | (d.hp < d.max ? 8 : 0)), b: g.m.boxes.reduce((a, b, i) => a | (b.done ? 1 << i : 0), 0), s: g.spk.on > 0 ? 30 : 0, c: g.spk.cd > 0 && g.spk.on <= 0 ? 75 : 0, g: g.got, h: g.home, r: g.got ? null : [r2(g.m.radio.x), r2(g.m.radio.y)], f: g.t > g.rainAt && g.t < g.rainEnd ? 1 : 0, n: this.seats.filter(s => s.send).length }; }
   view(s, ev, w) {
