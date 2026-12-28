@@ -187,6 +187,7 @@ function draw(t) {
   if (TOX && A?.id === 'toxic') for (const n of TOX) if ((n.hp > 0 || n.k === 'tree') && vis(n.x, n.y, 3)) ents.push([n.y + .3, 77, n]);
   if (Date.now() + clockOff < (G.xmasEnd || 0) && vis(XMAS_DEER.x, XMAS_DEER.y, 3)) ents.push([XMAS_DEER.y + .3, 6, XMAS_DEER]);   // 🎄 the showcase reindeer pulling the sleigh   // manholes, puddles, grass tufts lie flat
   gstEnts(ents, vis);   // 🌼 guestview.js
+  gzEnts(ents, vis);   // 🧟 gardzombie.js
   if (myRoom?.rk === 'house') fmEnts(ents, vis); else FM.act = [];   // 💍 family.js
   seaEnts(ents, vis);   // ⛄ season.js
   for (const tr of G.trees) if (vis(tr[0] + .5, tr[1] + 1, 4) && !hqHides(tr[0] + .5, tr[1] + .5)) ents.push([tr[1] + .95, 2, tr]);
@@ -332,7 +333,7 @@ function draw(t) {
   drawOtherCasts(X, Y, t); drawNbFish(X, Y, t); drawBobber(X, Y, t); drawMisGuide(X, Y, t);
   drawSirens(X, Y);
   FX.draw(ctx, X, Y, TS); drawFishBar(X, Y);
-  drawGuide(X, Y, t); drawSniff(X, Y, t); cropTags();
+  drawGuide(X, Y, t); drawSniff(X, Y, t); cropTags(X, Y); gzTag(X, Y);
   if (autoPath) {                          // tap-to-walk route: dotted line and a marker where you tapped
     const m = P.get(myId);
     wayTrail(m, autoPath.pts, X, Y, t); ctx.save();
@@ -618,7 +619,7 @@ function cropTint(id) {                         // the ripe crop's colour, for t
 }
 // 🏷️ floating tags over the beds (like an MMO field): neighbouring cells of the same crop share one tag
 // ✅ ripe (how many) · 💧 needs water · ⏳ growing (time left on the soonest)
-function cropTags() {
+function cropTags(X, Y) {
   const q = TAGQ.splice(0), now = Date.now() + clockOff, seen = new Array(q.length).fill(false);
   for (let i = 0; i < q.length; i++) {
     if (seen[i]) continue; const grp = [i]; seen[i] = true;
@@ -627,6 +628,7 @@ function cropTags() {
     const soon = Math.min(...cells.map(c => c[0][1] - now)), mm = soon > 0 ? `${Math.floor(soon / 60e3)}:${String(Math.ceil(soon % 60e3 / 1000) % 60).padStart(2, '0')}` : '';
     const x = cells.reduce((s, c) => s + c[1], 0) / cells.length, y = Math.min(...cells.map(c => c[2])), nm = G.items[cells[0][0][0]]?.name || '';
     const txt = ripe ? `✅ ${nm} เก็บได้ ${ripe}` : dry ? `💧 ${nm} รดน้ำ ${dry}` : `⏳ ${nm} ${mm}`;
+    if (!ripe && gzHides(x - X, y - Y - TS * .95)) continue;   // 🧟 not over the gardener's face
     sign(txt, x, y - TS * .95, { size: TS * .24, bg: ripe ? 'rgba(40,120,40,.92)' : dry ? 'rgba(30,90,170,.92)' : 'rgba(30,24,18,.8)' });
   }
 }

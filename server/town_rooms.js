@@ -106,7 +106,7 @@ function gardHire(a) {
   a.gdn = to; let n = 0;
   for (const o of beds) { const pl = a.ycrops?.[o]; if (pl?.[2] === 0 && pl[1] > t) { gardCrop(a, pl, t); n++; } }
   a.sd = true; markMe(a); town.wdAt = 0;
-  return toast(a, n ? `จ้างคนสวนแล้ว รดน้ำให้ ${n} ช่อง` : 'จ้างคนสวนแล้ว หว่านปุ๊บรดน้ำให้ปั๊บ', '🌱');
+  return toast(a, n ? `พี่เปื่อยมาแล้ว รดน้ำให้ ${n} ช่อง` : 'พี่เปื่อยมาแล้ว หว่านปุ๊บรดน้ำให้ปั๊บ', '🧟');
 }
 // 🧰 the tool swung in the garden (0 hoe, 1 watering can, 2 seed bag, 3 picking by hand): everyone in the same area sees it in the hand
 function ftool(a, k) { const s = JSON.stringify({ t: 'ftool', id: a.id, k }), ar = areaId(a); for (const b of online.values()) if (b.ws?.readyState === 1 && areaId(b) === ar) b.ws.send(s); }
