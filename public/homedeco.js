@@ -111,7 +111,7 @@ function nextSoil(skip) {                       // the next soil tile still in s
 }
 const holdArea = () => placing.g ? ghqHere() : AREA[placing.fl === 9 ? `yard${placing.house}` : `r_house${placing.house}` + (placing.fl > 1 ? `_f${placing.fl}` : '')];
 const holdSpot = () => { const r = placing && holdArea(); return r ? { x: r.x + (r.fx || 0) + placing.x, y: r.y + (r.fy || 0) + placing.y } : null; };   // where the piece in hand stands on the map
-const onHeld = (wx, wy) => { const c = holdSpot(), a = c && atlas?.sprites?.[placing.g ? gdSpr(placing.k) : furnView(placing.k, placing.flip)[0]], T = atlas?.tile; return !!a && Math.abs(wx - c.x) < Math.max(.7, a[2] / T / 2 + .25) && wy < c.y + .5 && wy > c.y - Math.max(1.2, a[3] / T + .3); };
+const onHeld = (wx, wy) => { const c = holdSpot(), a = c && atlas?.sprites?.[placing.g ? gdSpr(placing.k) : furnView(placing.k, placing.flip)[0]], T = atlas?.tile / (placing.g ? 1 : plSc(placing.k)); return !!a && Math.abs(wx - c.x) < Math.max(.7, a[2] / T / 2 + .25) && wy < c.y + .5 && wy > c.y - Math.max(1.2, a[3] / T + .3); };
 function placeTap(wx, wy) {
   const r = holdArea(); if (!r) return;
   if (placing.brush) {
@@ -130,7 +130,7 @@ const FLATF = sp => /rug|mat|carpet/.test(sp || '');
 function placeBad() {
   if (!placing || placing.brush) return '';
   const f = G.shop.furniture[fbase(placing.k)], sp = furnView(placing.k, placing.flip)[0], a = atlas?.sprites?.[sp]; if (!f || !a) return '';
-  const hw = a[2] / atlas.tile / 2 - .12, isWall = f.cat === 'wall', h = wd?.houses?.[placing.house]; if (!h) return '';
+  const hw = a[2] * plSc(placing.k) / atlas.tile / 2 - .12, isWall = f.cat === 'wall', h = wd?.houses?.[placing.house]; if (!h) return '';
   const depth = dividerDepth(f, sp);
   if (placing.fl === 9) { const z = v => clamp(Math.floor(v), 0, 2), id = z((placing.x - 1) / G.yard.zw) + 3 * z((placing.y - 1) / G.yard.zh); if (![...G.yard.start, ...(me.yz || [])].includes(id)) return 'พื้นที่นี้ยังไม่ได้ปลดล็อก'; }   // (the server says the same)
   if (placing.fl !== 9) { const r = AREA[`r_house${placing.house}` + (placing.fl > 1 ? `_f${placing.fl}` : '')], E = r?.fx ? hRect(hLv(placing.house)) : null;   // big rooms: x counts from the open floor (r.fx), its walls are the floor's edges (was 1 / r.w-1 from the room: a strip by the left wall was refused)

@@ -2,7 +2,7 @@
 /* 🧸 claw-machine toys at home (28 Dec, user-set): how big they are drawn, how they sit ON a bed, sofa, table or shelf, and what the bag says about them.
    Rules: server/plush.js, the pieces: server/data_plush.js (part of game.js: the server puts this file back at its `//#part plushview.js` line) */
 const plF = k => G?.shop?.furniture?.[fbase(k)];
-const plSc = k => { const f = plF(k), a = f?.py && atlas?.sprites?.[f.spr]; return a ? (f.big ? 2.1 : .9) * atlas.tile / Math.max(a[2], a[3]) : 1; };   // a toy = 0.9 of a floor tile, a giant = as tall as its owner
+const plSc = k => { const f = plF(k), a = f?.py && atlas?.sprites?.[f.spr]; return a ? (f.big ? 3.2 / a[3] : .9 / Math.max(a[2], a[3])) * atlas.tile : 1; };   // a toy = 0.9 of a floor tile, a giant = 3.2 tiles tall, nearly twice its owner (user-set 28 Dec: really giant)
 // the line a toy is sorted by: put down inside the picture of another piece it sits on it, so it is drawn after that piece
 function plY(h, k, fl, x, y) {
   let s = y; if (!atlas || plF(k)?.big) return s;
