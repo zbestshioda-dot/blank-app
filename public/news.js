@@ -2,6 +2,7 @@
 // 🆕 the update list (split out of game.js, 12 Dec). Newest entry on top: new `v` id + date + one line per change, biggest first;
 // the pop-up shows the top 3 lines once per player (check: node tools/news.test.js). Loaded before game.js, which uses NEWS.
 const NEWS = [
+  { v: '2026-12-28timber', d: '28 ธ.ค.', items: ['🪵 ปรับพื้นไม้และสะพานปลา เพิ่มลายไม้ ตาไม้ และหัวตะปู'] },
   { v: '2026-12-28verge', d: '28 ธ.ค.', items: ['🌿 เพิ่มกอหญ้าขอบทางและชายป่า หินริมบ่อ ชั้นหินหน้าผา และรอยแร่ในป่าพิษ'] },
   { v: '2026-12-28plaza', d: '28 ธ.ค.', items: ['🍀 ปรับลานหินและกระเบื้องดินเผา เพิ่มดอกไม้กับโคลเวอร์บนสนามหญ้า'] },
   { v: '2026-12-28field', d: '28 ธ.ค.', items: ['🌱 เพิ่มกอหญ้า กรวดบนทางดิน และริ้วบนทรายกับหิมะ'] },

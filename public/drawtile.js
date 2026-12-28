@@ -78,6 +78,43 @@ function pierRect(tx, ty) {
   return { x0, y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
 }
 const PU = 64;   // pier canvas: 64 px a tile, one tile of margin round it (shadow, piles in the water)
+// Across the full span so plank joints stay continuous between cached tiles.
+function timberBoards(g, width, length, seed) {
+  const rows = Math.max(1, Math.round(length / 14)), pitch = length / rows;
+  g.fillStyle = '#633e30';
+  g.fillRect(0, 0, width, length);
+  for (let i = 0; i < rows; i++) {
+    const y = i * pitch, v = hash(seed, i + 9) * 2;
+    g.fillStyle = v < .3 ? '#bd7b49' : v < .67 ? '#ce8c54' : '#da9c62';
+    g.beginPath();
+    g.roundRect(0, y, width, pitch - 1.4, 1.5);
+    g.fill();
+    g.fillStyle = '#ffdc94ac';
+    g.fillRect(1, y + .5, width - 2, 1.4);
+    g.fillStyle = '#81462e66';
+    g.fillRect(1, y + pitch - 3, width - 2, 1.5);
+    const mid = y + pitch * .46;
+    g.strokeStyle = '#83442368';
+    g.lineWidth = 1;
+    g.beginPath();
+    g.moveTo(width * .14, mid);
+    g.bezierCurveTo(width * .38, mid - 4, width * .6, mid + 4, width * .84, mid - v);
+    g.stroke();
+    if (v > .63) {
+      g.beginPath();
+      g.ellipse(width * (.32 + hash(seed + 2, i) * .7), mid + 1, 4, 1.6, 0, 0, 7);
+      g.stroke();
+    }
+    for (const x of [4, width - 4]) {
+      g.fillStyle = '#583b30';
+      g.beginPath();
+      g.arc(x, mid, 1.45, 0, 7);
+      g.fill();
+      g.fillStyle = '#ffe1a0';
+      g.fillRect(x - .7, mid - 1, 1, 1);
+    }
+  }
+}
 function pierCanvas(R) {
   const k = G.map.w + ':' + R.x0 + ',' + R.y0; if (PIER_C.has(k)) return PIER_C.get(k);
   let wet = false; for (let y = R.y0 - 1; y <= R.y0 + R.h && !wet; y++) for (let x = R.x0 - 1; x <= R.x0 + R.w; x++) if (pT(x, y) === 'w') { wet = true; break; }
@@ -102,12 +139,25 @@ function pierCanvas(R) {
       g.globalAlpha = .8; for (const fx of [.16, .87]) pc('ripple', W * fx - U * .45, yEnd + hEnd * .9, U * .9, U * .46); g.globalAlpha = 1;
       g.save(); g.beginPath(); g.rect(-U, -U, W + 2 * U, yEnd + hEnd * .5 + U); g.clip();
       for (let y = M.head[3] * sc * .85, i = 0; y < yEnd + hEnd * .5; i++) { const n = i % 3 === 1 ? 'post' : 'deck', h = M[n][3] * sc; pc(n, 0, y, W, h); y += h * .92; }
-      g.restore(); pc('end', 0, yEnd, W, hEnd); pc('head', 0, 0, W, M.head[3] * sc);
+      g.restore();
+      // Keep the original posts, approach and raised end over the boards.
+      g.save();
+      g.globalCompositeOperation = 'source-atop';
+      g.translate(W * .18, 0);
+      timberBoards(g, W * .64, Math.max(U, yEnd + hEnd * .4), R.x0 + R.y0);
+      g.restore();
+      pc('end', 0, yEnd, W, hEnd); pc('head', 0, 0, W, M.head[3] * sc);
     } else {   // runs left-right: planks across, piles along the front edge
       const sc = H / M.hdeck[3], w = M.hdeck[2] * sc;
       shade(0, H * .4, W + U * .1, H * .6 + U * .5);
       for (let x = U * .5; x < W; x += U * 1.5) if (pT(R.x0 + Math.floor(x / U), R.y0 + R.h) === 'w') pile(x, H - U * .45, U * .9);
       for (let x = 0; x < W; x += w - 2) pc('hdeck', x, 0, w, H);
+      g.save();
+      g.globalCompositeOperation = 'source-atop';
+      g.translate(W, H * .16);
+      g.rotate(Math.PI / 2);
+      timberBoards(g, H * .63, W, R.x0 + R.y0);
+      g.restore();
     }
     c = c2;
   }
@@ -279,7 +329,15 @@ function drawTile(ch, tx, ty, px, py, tm) {
     case 's': tex('g_sand', tx, ty, px, py); return fieldDetail(ch, tx, ty, px, py);
     case 'k': tex('g_terracotta', tx, ty, px, py); return plazaFinish(ch, tx, ty, px, py);
     case 'c': tex('g_cobble', tx, ty, px, py); return plazaFinish(ch, tx, ty, px, py);
-    case 'p': if (!pierTile(tx, ty, px, py, tm)) tex('g_planks', tx, ty, px, py); return;
+    case 'p':
+      if (!pierTile(tx, ty, px, py, tm)) {
+        ctx.save();
+        ctx.translate(Math.floor(px), Math.floor(py));
+        ctx.scale(S / PU, S / PU);
+        timberBoards(ctx, PU, PU, tx * 31 + ty);
+        ctx.restore();
+      }
+      return;
     case ',': {
       const hz = tileAt(tx - 1, ty) === '=' && tileAt(tx + 1, ty) === '=', vt = tileAt(tx, ty - 1) === '=' && tileAt(tx, ty + 1) === '=';
       streetSurface(tx,ty,px,py,!(hz || vt));
