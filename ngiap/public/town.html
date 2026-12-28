@@ -12,9 +12,9 @@
 <body class="town">
 <canvas id="cv" aria-label="ฉากเกม"></canvas>
 <div id="hud" hidden>
-  <div id="goal"><span id="goalT"></span></div>
-  <div id="body"><div id="sta" hidden><span>แรง</span><i><b id="staB"></b></i></div><ul id="mood"></ul></div>
+  <div id="tl"><div id="goal"><span id="goalT"></span></div><div id="sta" hidden><span>แรง</span><i><b id="staB"></b></i></div><div id="mood"></div></div>
   <div id="clock"><b id="ckD"></b> <span id="ckT"></span></div>
+  <button id="bHome" data-a="map" hidden aria-label="ทางกลับที่พัก"><svg viewBox="0 0 24 24"><path d="M12 2l8 18-8-4-8 4z"/></svg><span id="hmT"></span></button>
   <div id="mate" hidden></div>
   <div id="say" role="status"></div>
   <div id="grab" hidden>ถูกจับ ผลักออก<kbd>Space</kbd></div>
@@ -27,18 +27,19 @@
     <button id="bBag" data-a="bag" aria-label="กระเป๋า"><svg viewBox="0 0 24 24"><path d="M8 7V5.500a4 4 0 0 1 8 0V7h1.500A2.500 2.500 0 0 1 20 9.500V19a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V9.500A2.500 2.500 0 0 1 6.500 7zm2 0h4V5.500a2 2 0 0 0-4 0zM8 13v4h8v-4z" fill-rule="evenodd"/></svg><span>ของ</span><kbd>Tab</kbd></button>
   </div>
   <div id="right">
-    <button id="wp" data-a="swap"><span id="wn"></span><i><b id="wb"></b></i><kbd>R</kbd></button>
+    <button id="wp" data-a="swap" aria-label="เปลี่ยนอาวุธ"><img id="wi" alt=""><span id="wn"></span><i><b id="wb"></b></i><kbd>R</kbd></button>
     <button id="bBot" data-a="bottle" hidden aria-label="ขว้างขวด"><svg viewBox="0 0 24 24"><path d="M10 2h4v5l2.500 4v9.500A1.500 1.500 0 0 1 15 22H9a1.500 1.500 0 0 1-1.500-1.500V11L10 7z"/></svg><em id="nBot"></em><span>ขว้าง</span><kbd>Q</kbd></button>
     <button id="bPush" data-a="push"><svg viewBox="0 0 24 24"><path d="M4 8h9V4l7 8-7 8v-4H4z"/></svg><span>ผลัก</span><kbd>Space</kbd></button>
+    <button id="bHit" aria-label="ฟาด"><img id="hi" alt=""><svg id="hf" viewBox="0 0 24 24"><path d="M6 9a2 2 0 0 1 3-1.700V6a2 2 0 0 1 3.700-1A2 2 0 0 1 16 6.300a2 2 0 0 1 3 1.700v6c0 4-2.500 7-6.500 7C8 21 5 18 5 14v-2.500C5 10 5.300 9.300 6 9z"/></svg><span id="hT">ฟาด</span><i><b id="hb"></b></i></button>
   </div>
-  <div id="mid"><div id="acts"><button id="bUse" data-a="use" hidden><span id="useT"></span><kbd>E</kbd></button><button id="bUse2" data-a="use2" hidden><span id="use2T"></span><kbd>G</kbd></button></div><div id="belt"></div></div>
+  <div id="acts"><button id="bUse" data-a="use" hidden><span id="useT"></span><kbd>E</kbd></button><button id="bUse2" data-a="use2" hidden><span id="use2T"></span><kbd>G</kbd></button></div><div id="belt"></div>
   <div id="fell" hidden><p id="fellT"></p><button id="fellX" class="link">ไม่รอแล้ว</button></div>
   <div id="talk" hidden></div>
   <div id="sleep" hidden><p id="slpT">กำลังนอน</p><button data-a="wake" class="big two">ตื่น</button></div>
   <div class="stick" id="stL"><i></i></div><div class="stick" id="stR"><i></i></div>
 </div>
 <section id="panel" hidden aria-label="กระเป๋า">
-  <nav id="tabs"><button data-t="bag">ของ</button><button data-t="craft">คราฟ</button><button data-t="me">ตัวเรา</button><button data-t="map">แผนที่</button><button id="pClose" aria-label="ปิด"><svg viewBox="0 0 24 24"><path d="M6 4l6 6 6-6 2 2-6 6 6 6-2 2-6-6-6 6-2-2 6-6-6-6z"/></svg></button></nav>
+  <nav id="tabs"><button data-t="bag"><svg viewBox="0 0 24 24"><path d="M8 7V5.500a4 4 0 0 1 8 0V7h1.500A2.500 2.500 0 0 1 20 9.500V19a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V9.500A2.500 2.500 0 0 1 6.500 7zm2 0h4V5.500a2 2 0 0 0-4 0zM8 13v4h8v-4z" fill-rule="evenodd"/></svg>ของ</button><button data-t="craft"><svg viewBox="0 0 24 24"><path d="M13 3l8 5-2.500 4-2.500-1.600L8 21l-3.500-2.300 7.800-10.500L11 7z"/></svg>คราฟ</button><button data-t="me"><svg viewBox="0 0 24 24"><path d="M12 3a4.500 4.500 0 1 1 0 9 4.500 4.500 0 0 1 0-9zM4 21c0-4.500 3.500-7 8-7s8 2.500 8 7z"/></svg>ตัวเรา</button><button data-t="map"><svg viewBox="0 0 24 24"><path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zm6 .2v12l6 2v-12z" fill-rule="evenodd"/></svg>แผนที่</button><button id="pClose" aria-label="ปิด"><svg viewBox="0 0 24 24"><path d="M6 4l6 6 6-6 2 2-6 6 6 6-2 2-6-6-6 6-2-2 6-6-6-6z"/></svg></button></nav>
   <div id="pBody"></div>
 </section>
 <main id="title" class="sheet">
@@ -47,10 +48,11 @@
     <p class="lead"><span>บางเงียบไม่มีเสียงคนมา 3 วันแล้ว</span> <span>หาของ หาที่พัก แล้วอยู่ให้ถึงพรุ่งนี้</span></p>
     <div class="row"><button id="cont" class="big" hidden></button><button id="go" class="big">เริ่มเมืองใหม่</button></div>
     <div class="row"><button id="co" class="big two" hidden>เล่นกับเพื่อน</button><button id="old" class="link" hidden>กลับไปเมืองที่เล่นกับเพื่อน</button></div>
+    <button id="how1" class="link">วิธีเล่น</button>
     <p id="note" role="status"></p>
   </div>
   <dl class="keys pc"><div><dt>W A S D</dt><dd>เดิน (Shift วิ่ง)</dd></div><div><dt>เมาส์ซ้าย</dt><dd>กดค้างแล้วปล่อยเพื่อฟาด</dd></div><div><dt>เมาส์ขวา</dt><dd>ผลัก</dd></div><div><dt>E</dt><dd>ค้น เปิด หยิบ</dd></div><div><dt>Tab</dt><dd>ของและคราฟ</dd></div><div><dt>1-4</dt><dd>ใช้ของติดตัว</dd></div><div><dt>C</dt><dd>ย่อง</dd></div></dl>
-  <dl class="keys ph"><div><dt>นิ้วซ้าย</dt><dd>ลากเดิน ลากไกลวิ่ง</dd></div><div><dt>นิ้วขวา</dt><dd>ลากเล็งค้างไว้ ปล่อยเพื่อฟาด</dd></div><div><dt>แตะขวาเร็วๆ</dt><dd>ฟาดตัวที่ใกล้สุด</dd></div></dl>
+  <dl class="keys ph"><div><dt>นิ้วซ้าย</dt><dd>ลากเดิน ลากไกลวิ่ง</dd></div><div><dt>ปุ่มฟาด</dt><dd>แตะฟาดตัวใกล้สุด กดค้างแรงขึ้น</dd></div><div><dt>ปุ่มสีส้ม</dt><dd>ค้น เปิด หยิบ</dd></div></dl>
 </main>
 <section id="lobby" class="sheet" hidden>
   <h2 id="lobT">ชวนเพื่อนเข้าเมือง</h2><p class="lead" id="lobS"></p>
@@ -59,12 +61,18 @@
   <button id="lobGo" class="big">เข้าเมือง</button><button id="lobX" class="link">กลับ</button><p id="lobN" class="dim" role="status"></p>
 </section>
 <section id="read" class="sheet" hidden><h2 id="rdT"></h2><div id="rdP"></div><button id="rdX" class="big">วางไว้ที่เดิม</button></section>
+<section id="help" class="sheet" hidden>
+  <h2>วิธีเล่น</h2>
+  <dl class="pc"><div><dt>เดิน</dt><dd>W A S D ค้าง Shift เพื่อวิ่ง</dd></div><div><dt>ค้น เปิด หยิบ</dt><dd>E เมื่ออยู่ใกล้</dd></div><div><dt>ฟาด</dt><dd>เมาส์ซ้าย กดค้างแรงขึ้น</dd></div><div><dt>ผลัก หรือดิ้นหลุด</dt><dd>Space หรือเมาส์ขวา</dd></div><div><dt>แก้อาการ</dt><dd>H หรือคลิกข้อความทางซ้ายบน</dd></div><div><dt>ของ</dt><dd>Tab ปุ่มด่วน 1 ถึง 4</dd></div><div><dt>ย่อง</dt><dd>C เดินเงียบ</dd></div><div><dt>ไฟฉาย</dt><dd>F เห็นไกล และถูกเห็นไกล</dd></div></dl>
+  <dl class="ph"><div><dt>เดิน</dt><dd>ลากนิ้วซ้าย ลากไกลเพื่อวิ่ง</dd></div><div><dt>ค้น เปิด หยิบ</dt><dd>ปุ่มสีส้มเมื่ออยู่ใกล้</dd></div><div><dt>ฟาด</dt><dd>แตะ กดค้างแรงขึ้น ลากจากปุ่มเพื่อเล็ง</dd></div><div><dt>ผลัก หรือดิ้นหลุด</dt><dd>ปุ่มผลัก</dd></div><div><dt>แก้อาการ</dt><dd>แตะข้อความทางซ้ายบน</dd></div><div><dt>ใช้ของเร็ว</dt><dd>4 ช่องล่างจอ</dd></div><div><dt>ย่อง</dt><dd>เดินเงียบ มันได้ยินยากขึ้น</dd></div><div><dt>ไฟฉาย</dt><dd>เห็นไกล และถูกเห็นไกล</dd></div></dl>
+  <button id="helpX" class="big">เข้าใจแล้ว</button>
+</section>
 <section id="pause" class="sheet" hidden>
   <h2>พักก่อน</h2><p class="lead" id="pauseN"></p>
   <button id="resume" class="big">เล่นต่อ</button>
   <ul id="who" hidden></ul>
   <div class="sw"><button id="sMute">เสียง</button><button id="sBlood">รอยเลือด</button><button id="sCalm">ลดภาพสั่น</button></div>
-  <button id="inv" class="link" hidden>คัดลอกลิงก์ชวนเพื่อน</button><button id="quit" class="link">เก็บเกมแล้วออก</button>
+  <div class="row"><button id="how2" class="link">วิธีเล่น</button><button id="inv" class="link" hidden>คัดลอกลิงก์ชวนเพื่อน</button><button id="quit" class="link">เก็บเกมแล้วออก</button></div>
 </section>
 <section id="end" class="sheet dead" hidden>
   <h2 id="endT"></h2><p id="endS" class="lead"></p><dl id="endR"></dl>

@@ -84,6 +84,7 @@ class Town extends Game {
       case 'take': { const b = this.bx(p.open), q = b && b.items && b.items[m.n]; if (!q || m.n >= b.n) return 0; this.grab1(p, b, m.n); return 1; }
       case 'all': { const b = this.bx(p.open); if (!b || !b.items) return 0; for (let i = Math.min(b.n, b.items.length) - 1; i >= 0; i--) this.grab1(p, b, i); return 1; }
       case 'put': { const b = this.bx(p.open); if (!e || !b || !b.items) return 0; const n = m.one ? 1 : e.n; const q = { ...e, n }; e.n -= n; p.inv = p.inv.filter(x => x.n > 0); if (b.loot === 'f' && q.t != null) q.fr = this.ck; b.n = Math.max(b.n, b.items.length) + 1; this.put(b.items, q); this.tidy(p); return 1; }
+      case 'stash': { const b = this.bx(p.open), L = p.inv.filter(x => I[x.k].g === 'mat'); if (!b || !b.items || !L.length) return 0; p.inv = p.inv.filter(x => !L.includes(x)); b.n = Math.max(b.n, b.items.length) + L.length; for (const x of L) this.put(b.items, x); this.tidy(p); return 1; }
       case 'drop': if (!e) return 0; p.inv.splice(m.i, 1); this.drop(p, e); this.tidy(p); return 1;
       case 'dropw': { const w = p.ws[m.i]; if (!w || !I[w.k]) return 0; p.ws.splice(m.i, 1); p.w = 0; const b = this.bx(p.open), q = { k: w.k, n: 1, hp: w.hp, cap: w.cap }; if (b && b.items) { b.n = Math.max(b.n, b.items.length) + 1; b.items.push(q); } else this.drop(p, q); this.tidy(p); return 1; }
       case 'arm': if (p.ws[m.i]) p.w = m.i; return 1;
@@ -118,8 +119,9 @@ class Town extends Game {
   // ของที่หยิบใช้ได้: ในตัว ตู้ที่เปิดแล้วและกองของในรัศมี 6 ช่อง
   pool() { const p = this.p, P = [p.inv]; for (const b of this.m.boxes) if (b.items && Math.abs(b.x - p.x) < 7 && Math.abs(b.y - p.y) < 7 && hyp(b.x + b.w / 2 - p.x, b.y + b.h / 2 - p.y) < 6.5) P.push(b.items.slice(0, b.n)); for (const q of this.piles) if (hyp(q.x - p.x, q.y - p.y) < 6) P.push(q.items); return P; }
   stove() { const p = this.p; return this.m.taps.find(t => t.k === 'tap' && t.gas > 0 && hyp(t.x - p.x, t.y - p.y) < 3.2); }
+  count(k, P = this.pool()) { return (KIND[k] ? KIND[k].of : [k]).reduce((a, i) => a + P.reduce((b, L) => b + L.reduce((c, e) => c + (e.k === i && this.rot(e) < 2 ? e.n : 0), 0), 0) + this.p.ws.filter(w => w.k === i).length, 0); }
   can(r, P = this.pool()) {
-    const p = this.p, of = k => KIND[k] ? KIND[k].of : [k], cnt = k => of(k).reduce((a, i) => a + P.reduce((b, L) => b + L.reduce((c, e) => c + (e.k === i && this.rot(e) < 2 ? e.n : 0), 0), 0) + p.ws.filter(w => w.k === i).length, 0), miss = [], nm = k => (KIND[k] || I[k]).n;
+    const p = this.p, cnt = k => this.count(k, P), miss = [], nm = k => (KIND[k] || I[k]).n;
     for (const k in r.in) { const h = cnt(k); if (h < r.in[k]) miss.push(nm(k) + (r.in[k] - h > 1 ? ' ' + (r.in[k] - h) : '')); } for (const k of r.has) if (!cnt(k)) miss.push(nm(k)); if (r.fire && !this.stove() && !(cnt('lighter') && cnt('plank') > (r.in.plank || 0))) miss.push('เตา');
     if (r.k === 'fix') { const w = this.weapon, M = WEAPON[w.k].max; if (!M || w.hp > (w.cap || M) * .7) miss.push('อาวุธที่ใกล้พัง'); } if (p.arm && wx(r.k).two) miss.push('แขนสองข้าง'); return { ok: !miss.length, miss, n: miss.length };
   }

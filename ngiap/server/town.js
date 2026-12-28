@@ -1,7 +1,7 @@
 // โลกย่านแรกของเพื่อนกลุ่มหนึ่ง (ขั้น C ออนไลน์) ต่อจาก world.js · ทุกคนได้สภาพเมืองทั้งหมดตอนเข้า แล้วได้เฉพาะที่เปลี่ยน
 // ของในตัว ท้อง และเชื้อ ส่งให้เจ้าตัวคนเดียว · ของในตู้ที่ยังค้นไม่ถึงส่งแค่จำนวน
 const { World, HOLD, r2, r32, num } = require('./world.js'), { Town, isW } = require('../public/js/town/sim.js'), { I, RCP, DAY } = require('../public/js/town/items.js'), { adiff } = require('../public/js/sim.js'), { WK, BODY } = require('../public/js/town/net.js'), { PS } = require('../public/js/net.js'), hyp = Math.hypot;
-const ALL = { day: 1, power: 1, tapoff: 1, omen: 1, goal: 1, sign: 1, speaker: 1, dead: 1, downed: 1, helped: 1 }, HUSH = ['tired', 'no', 'get', 'heal', 'swap', 'open', 'found', 'made', 'ate', 'place', 'ditch', 'break', 'cutself', 'guard', 'sprain', 'sleep', 'woke', 'up1', 'note', 'stage', 'scratch', 'bite'], CMD = new Set(['close', 'take', 'all', 'put', 'drop', 'dropw', 'arm', 'ditch', 'belt', 'use', 'quick', 'craft', 'use2', 'sign', 'cut', 'wake']);
+const ALL = { day: 1, power: 1, tapoff: 1, omen: 1, goal: 1, sign: 1, speaker: 1, dead: 1, downed: 1, helped: 1 }, HUSH = ['tired', 'no', 'get', 'heal', 'swap', 'open', 'found', 'made', 'ate', 'place', 'ditch', 'break', 'cutself', 'guard', 'sprain', 'sleep', 'woke', 'up1', 'note', 'stage', 'scratch', 'bite'], CMD = new Set(['close', 'take', 'all', 'stash', 'put', 'drop', 'dropw', 'arm', 'ditch', 'belt', 'use', 'quick', 'craft', 'use2', 'sign', 'cut', 'wake']);
 const cry = 12, clean = s => String(s || '').replace(/[^\p{L}\p{M}\p{N} ]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 14);
 class TownWorld extends World {
   make(seed) { return new Town(seed, 1); } static read(o) { return Town.unpack(o); }
