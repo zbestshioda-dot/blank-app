@@ -151,6 +151,52 @@ function pondRim(tx, ty) {   // sand one tile wide between a lawn (or the walk b
   for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (tileAt(tx + a, ty + b) === 'w' && tileAt(tx - a, ty - b) === 's' && !wetBy(tx - a, ty - b)) return false;
   return true;
 }
+// Static outdoor details baked into the existing ground chunks. Neutral glazes
+// let the seasonal texture underneath set the hue.
+function fieldDetail(kind, tx, ty, px, py) {
+  const seed = 2 * hash(tx + 51, ty - 73);
+  if (seed > (kind === '.' ? .62 : .38)) return;
+  ctx.save();
+  ctx.translate(px + TS * (.2 + .6 * 2 * hash(tx - 19, ty)), py + TS * (.25 + .55 * 2 * hash(tx, ty + 41)));
+  ctx.scale(TS / 48, TS / 48);
+  const lawn = kind === '.' && !SNOW;
+  ctx.fillStyle = lawn ? 'rgba(36,70,34,.21)' : 'rgba(74,50,48,.16)';
+  ctx.beginPath();
+  ctx.ellipse(0, 1, 5, 1.4, 0, 0, 7);
+  ctx.fill();
+  if (lawn) {
+    const lean = seed * 5 - 1;
+    for (const i of [-1, 1, 0]) {
+      const tip = i * 5 + lean, top = i ? -4 : -6 - seed * 4;
+      ctx.fillStyle = 'rgba(32,74,29,.42)';
+      ctx.beginPath();
+      ctx.moveTo(i - 2, 1);
+      ctx.quadraticCurveTo(i * 2 - 1, -3, tip, top);
+      ctx.quadraticCurveTo(i * 2 + 2, -3, i + 2, 1);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,250,160,.62)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(i, -1);
+      ctx.lineTo(tip, top + 1);
+      ctx.stroke();
+    }
+  } else {
+    // Wind marks in sand and snow, paired pebbles on the dirt paths.
+    const stone = kind === 'm' && !SNOW;
+    for (const i of [0, 1]) {
+      ctx.fillStyle = stone ? 'rgba(100,65,44,.39)' : 'rgba(255,255,255,.55)';
+      ctx.beginPath();
+      ctx.ellipse(i * 6 - 1, i * 3, (stone ? 3 : 5) - i * 1.5, stone ? 1.9 - i : .7, -.14, 0, 7);
+      ctx.fill();
+      if (stone) {
+        ctx.fillStyle = '#ffe4ad';
+        ctx.fillRect(i * 6 - 2, i * 3 - 1, 2 - i, 1);
+      }
+    }
+  }
+  ctx.restore();
+}
 function drawTile(ch, tx, ty, px, py, tm) {
   ch = groundCh(ch, tx, ty);
   if (TXA === undefined) TXA = G.areas?.find(a => a.id === 'toxic') || null;
@@ -160,13 +206,15 @@ function drawTile(ch, tx, ty, px, py, tm) {
   if (hk === 'void') { ctx.fillStyle = '#1d1a22'; ctx.fillRect(px, py, S, S); return; }
   if (hk) ch = '#';
   switch (ch) {
-    case 'm': if (tex('g_dirt', tx, ty, px, py)) return;   // 🟫 dirt: the winding park paths + the ranch's pig yard (falls back to the lawn until the atlas has it)
+    case 'm': if (tex('g_dirt', tx, ty, px, py)) return fieldDetail(ch, tx, ty, px, py);   // 🟫 dirt: the winding park paths + the ranch's pig yard (falls back to the lawn until the atlas has it)
     case '.': {   // one lawn under everything; clover / dots / flowers sit on it as soft patches (no tile squares)
       tex('g_grass', tx, ty, px, py); const v = hash(tx, ty);
       const o = ch === 'm' ? (v < .7 ? 'g_grass3' : v < .85 ? 'g_grass_dots' : '') : v < .1 ? 'g_grass_dots' : v < .16 ? 'g_grass_flowers' : v < .3 ? 'g_grass3' : '';
-      if (o) blendTex(o, 'blob', tx, ty, px, py); return;
+      if (o) blendTex(o, 'blob', tx, ty, px, py);
+      else fieldDetail(ch, tx, ty, px, py);
+      return;
     }
-    case 's': tex('g_sand', tx, ty, px, py); return;
+    case 's': tex('g_sand', tx, ty, px, py); return fieldDetail(ch, tx, ty, px, py);
     case 'k': tex('g_terracotta', tx, ty, px, py); return;
     case 'c': tex('g_cobble', tx, ty, px, py); return;
     case 'p': if (!pierTile(tx, ty, px, py, tm)) tex('g_planks', tx, ty, px, py); return;
