@@ -16,7 +16,7 @@
   <div id="clock"><b id="ckD"></b> <span id="ckT"></span></div>
   <button id="bHome" data-a="map" hidden aria-label="ทางกลับที่พัก"><svg viewBox="0 0 24 24"><path d="M12 2l8 18-8-4-8 4z"/></svg><span id="hmT"></span></button>
   <div id="mate" hidden></div>
-  <div id="say" role="status"></div>
+  <div id="say" role="status"></div><div id="cap" role="status"></div>
   <div id="grab" hidden>ถูกจับ ผลักออก<kbd>Space</kbd></div>
   <button id="bPause" data-a="pause" aria-label="พัก"><svg viewBox="0 0 24 24"><path d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z"/></svg></button>
   <button id="bMap" data-a="map" aria-label="แผนที่"><svg viewBox="0 0 24 24"><path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zm6 .2v12l6 2v-12z" fill-rule="evenodd"/></svg><kbd>M</kbd></button>
@@ -75,10 +75,10 @@
   <div class="row"><button id="how2" class="link">วิธีเล่น</button><button id="inv" class="link" hidden>คัดลอกลิงก์ชวนเพื่อน</button><button id="quit" class="link">เก็บเกมแล้วออก</button></div>
 </section>
 <section id="end" class="sheet dead" hidden>
-  <h2 id="endT"></h2><p id="endS" class="lead"></p><dl id="endR"></dl>
+  <h2 id="endT"></h2><p id="endS" class="lead"></p><ol id="endD" class="log"></ol><dl id="endR"></dl>
   <button id="again" class="big">เป็นคนใหม่ในเมืองเดิม</button><button id="fresh" class="link">เริ่มเมืองใหม่ทั้งหมด</button>
 </section>
 <div id="turn"><svg viewBox="0 0 64 64"><rect x="8" y="20" width="48" height="26" rx="4"/><path d="M20 12a22 22 0 0 1 24 0M44 12l1-7M44 12l-7 0"/></svg><p>หมุนมือถือเป็นแนวนอน</p><button id="anyway" class="link">เล่นแนวตั้งไปก่อน</button></div>
-<script src="js/map.js"></script><script src="js/sim.js"></script><script src="js/town/items.js"></script><script src="js/town/map.js"></script><script src="js/town/sim.js"></script><script src="js/net.js"></script><script src="js/town/net.js"></script><script src="js/art.js"></script><script src="js/town/art.js"></script><script src="js/town/icons.js"></script><script src="js/snd.js"></script><script src="js/view.js"></script><script src="js/town/view.js"></script><script src="js/town/panel.js"></script><script src="js/town/main.js"></script>
+<script src="js/map.js"></script><script src="js/sim.js"></script><script src="js/town/items.js"></script><script src="js/town/map.js"></script><script src="js/town/life.js"></script><script src="js/town/sim.js"></script><script src="js/net.js"></script><script src="js/town/net.js"></script><script src="js/art.js"></script><script src="js/town/art.js"></script><script src="js/town/icons.js"></script><script src="js/snd.js"></script><script src="js/view.js"></script><script src="js/town/view.js"></script><script src="js/town/panel.js"></script><script src="js/town/main.js"></script>
 </body>
 </html>
