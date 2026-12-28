@@ -30,6 +30,7 @@ async function town() {
   await wait(1700); assert.strictEqual(fs.statSync(f).mtimeMs, t0, 'the big save did not run in between'); await kill(s);   // 💥 no goodbye
   const old = JSON.parse(fs.readFileSync(f)); assert.strictEqual(old.find(r => r.login === 'Bert').money, 100, 'the file on disk still has the old numbers');
   s = await boot(); assert(/records from the notes/.test(s.log()), s.log().slice(-400)); s.kill('SIGTERM'); await new Promise(r => s.on('exit', r));
-  const N = JSON.parse(fs.readFileSync(f)), m = l => N.find(r => r.login === l).money; assert(m('Bert') >= 800 && m('Anna') <= 4400 && m('Anna') >= 4300, `after: ${m('Anna')} / ${m('Bert')}`); assert.strictEqual(N.filter(r => r.name).length, 2 + EXTRA, 'nobody lost, nobody twice');
+  const N = JSON.parse(fs.readFileSync(f)), m = l => N.find(r => r.login === l).money; const quest = l => N.find(r => r.login === l).ledger.filter(e => /เควสต์/.test(e[2])).reduce((n, e) => n + e[1], 0);   // (a day's quest may be "trade with somebody": its reward is no fault)
+  assert(m('Bert') >= 800 && m('Anna') - quest('Anna') <= 4400 && m('Anna') - quest('Anna') >= 4300, `after: ${m('Anna')} / ${m('Bert')}`); assert.strictEqual(N.filter(r => r.name).length, 2 + EXTRA, 'nobody lost, nobody twice');
 }
 if (require.main === module) (async () => { await unit(); await town(); console.log('ok   notebook, and a trade survives a sudden death'); })().catch(e => { console.error(e); process.exitCode = 1; }).finally(() => { for (const s of all) s.kill('SIGKILL'); fs.rmSync(DIR, { recursive: true, force: true }); });

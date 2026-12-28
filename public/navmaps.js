@@ -49,7 +49,7 @@ function setGuide(key, quiet, auto) {
   const g = targetOf(key); if (!g) return;
   guide = g; autoNav = !!auto; autoPath = null;
   if ((g.label === 'เจ้าหน้าที่' || g.label === window.tr?.('เจ้าหน้าที่')) && STAFF_AT[key]) g.label = STAFF_AT[key].short;
-  { const m0 = P.get(myId); if (m0 && !g.player && g.x != null && Math.hypot(m0.x - g.x, m0.y - g.y) < 1.6) { quiet = true; autoNav = false; g.here = 1; } }   // already there: no walking notice
+  { const m0 = P.get(myId); if (m0 && !g.player && g.x != null && Math.hypot(m0.x - g.x, m0.y - g.y) < Math.min(1.6, typeof key === 'string' && STN(key)?.r || 1.6)) { quiet = true; autoNav = false; g.here = 1; } }   // already there: no walking notice
   if (!quiet) { toast(auto ? `กำลังเดินไป ${g.label} (ขยับจอยเพื่อหยุดเดินเอง)` : `นำทางไป ${g.label} — เดินตามลูกศรสีเหลือง (แตะป้ายบนหัวเพื่อยกเลิก)`, '📍'); FX.play('notice'); }
   paintNav(); placeLog();
 }
@@ -75,7 +75,8 @@ function drawGuide(X, Y, t) {
   const m = P.get(myId); if (!m) return;
   const tg = nextHop(m, guide); if (!tg) { guide = null; paintNav(); return; }
   const d = Math.hypot(tg.x - m.x, tg.y - m.y);
-  if (tg.final && d < 2) { const here = guide.here || guide.onboarding; guide = null; paintNav(); placeLog(); if (!here) { FX.play('ding'); toast('ถึงแล้ว! กดปุ่มใหญ่ได้เลย', '📍'); } return; }   // already standing there: the glowing button says it, no extra notice
+  if (tg.final && d < 2 && !(autoNav && !autoPath)) {   // (a walk just asked for is planned first: else a tap from 1.3–2 tiles away did nothing · 28 Dec)
+    const here = guide.here || guide.onboarding; guide = null; paintNav(); placeLog(); if (!here) { FX.play('ding'); toast('ถึงแล้ว! กดปุ่มใหญ่ได้เลย', '📍'); } return; }   // already standing there: the glowing button says it, no extra notice
   wayArrow(m, tg, X, Y, t, !guide.alms); navTell(tg, d);
 }
 // the big yellow arrow round the player + a pulsing ring on the spot (also used by drawMisGuide indoors)
