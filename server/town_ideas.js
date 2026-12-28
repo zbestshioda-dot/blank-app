@@ -1,7 +1,7 @@
 'use strict';
 // 🔔 notifications and push, idea board, leaderboard rivals: what runs in town. Rules = the files required here. Moved out of index.js (how it is joined: server/cmd.js `join`);
 // a value index.js replaces is read and written as `town.name`, so is what a part further down the list in index.js gives.
-const D = require('./data'), PUSH = require('./push'), Q = require('./quests'), RIV = require('./rivals'), S3 = require('./season3'), VIP = require('./vip');
+const D = require('./data'), PUSH = require('./push'), Q = require('./quests'), RIV = require('./rivals'), BACK = require('./back'), WEEKS = require('./weekstories'), S3 = require('./season3'), VIP = require('./vip');
 module.exports = town => {
 const {
   MCARD, accounts, cardOn, cleanText, delUpload, feed, gdirty, isAdmin, lk, markMe, now, online, saveUpload, send, sysMail, toast,
@@ -19,15 +19,17 @@ function pushTick() {
     if (!town.xmasPush.a) { town.xmasPush.a = 1; gdirty(); pushAll('🎄 ของรุ่นจำกัดคริสต์มาสมาแล้ว!', '🦌 เรนเดียร์จมูกแดง + 🛷 รถเลื่อนซานต้า ขายถึง 31 ธ.ค. เท่านั้น ใส่คู่กับชุดซานต้าเท่สุด', 'xmas'); }
     else if (!town.xmasPush.b && D.XMAS_END - now() < 3 * 864e5) { town.xmasPush.b = 1; gdirty(); pushAll('⏰ เหลืออีก 3 วัน! ของคริสต์มาสรุ่นจำกัด', 'เรนเดียร์กับรถเลื่อนซานต้าจะเลิกขายหลัง 31 ธ.ค. แล้วจะไม่กลับมาอีก', 'xmas'); }
   }
-  const y = new Date(now() + 7 * 3600e3 - 864e5).toISOString().slice(0, 10);
-  for (const o of accounts.values()) if (o.push?.length && !o.ws && o.lastLogin && o.lastLogin < today && o.pushBack !== o.lastLogin) {   // 💌 away 1-5 days: their sweetheart (or closest townsperson) misses them, once per absence
-    const gap = Math.round((Date.parse(today) - Date.parse(o.lastLogin)) / 864e5); if (gap < 1 || gap > 5 || (gap === 1 && (o.loginStreak || 0) >= 2 && !o.npcLove)) continue;
-    const lv = o.npcLove && town.FOLK_DEF[o.npcLove.id], best = lv ? null : Object.entries(S3.alive(o) || {}).filter(([id, f]) => town.FOLK_DEF[id] && f.p >= 3).sort((x, y2) => y2[1].p - x[1].p)[0], def = lv || (best && town.FOLK_DEF[best[0]]); if (!def) continue;
-    const nm = def.name.replace(/\s*\(.*$/, ''); o.pushBack = o.lastLogin; o.sd = true; town.dirty = true;
-    PUSH.send(o, lv ? `💌 ${nm}: คิดถึงนะ...` : `💬 ${nm}: ช่วงนี้ไม่เห็นหน้าเลย`, lv ? 'วันนี้ว่างไหม มาเดทกันหน่อยสิ 💕' : gap > 1 ? `หายไป ${gap} วันแล้ว คนในเมืองถามถึงอยู่นะ` : 'วันนี้แวะมาคุยกันหน่อยไหม', { tag: 'miss' });
+  const wk = town.week.cur, story = WEEKS.find(s => s.id === wk?.id)?.name || '';
+  for (const o of accounts.values()) if (o.push?.length && !o.ws && o.lastLogin && o.lastLogin < today) {   // one line each: the real thing that waits, else somebody misses them, else their row of days
+    const w = BACK.nudge(o, { t: now(), s3: town.S3_OPEN, week: wk, story, login: lk(o) }); if (w) { PUSH.send(o, w.t, w.b, { tag: 'back', ttl: 4 * 3600 }); continue; }
+    const gap = Math.round((Date.parse(today) - Date.parse(o.lastLogin)) / 864e5);
+    if (gap <= 5 && o.pushBack !== o.lastLogin && !(gap === 1 && (o.loginStreak || 0) >= 2 && !o.npcLove)) {   // 💌 away 1-5 days: their sweetheart (or closest townsperson) misses them, once per absence
+      const lv = o.npcLove && town.FOLK_DEF[o.npcLove.id], best = lv ? null : Object.entries(S3.alive(o) || {}).filter(([id, f]) => town.FOLK_DEF[id] && f.p >= 3).sort((x, y2) => y2[1].p - x[1].p)[0], def = lv || (best && town.FOLK_DEF[best[0]]);
+      if (def) { const nm = def.name.replace(/\s*\(.*$/, ''); o.pushBack = o.lastLogin; o.sd = true; town.dirty = true;
+        PUSH.send(o, lv ? `💌 ${nm}: คิดถึงนะ...` : `💬 ${nm}: ช่วงนี้ไม่เห็นหน้าเลย`, lv ? 'วันนี้ว่างไหม มาเดทกันหน่อยสิ 💕' : gap > 1 ? `หายไป ${gap} วันแล้ว คนในเมืองถามถึงอยู่นะ` : 'วันนี้แวะมาคุยกันหน่อยไหม', { tag: 'miss', ttl: 4 * 3600 }); continue; }
+    }
+    if (gap === 1 && (o.loginStreak || 0) >= 2) PUSH.send(o, `🔥 วันนี้เข้าเมืองครบ ${o.loginStreak + 1} วันติดกัน`, 'แวะมารับโบนัสก่อนเที่ยงคืนนะ', { tag: 'streak', ttl: 4 * 3600 });
   }
-  for (const o of accounts.values()) if (o.push?.length && !o.ws && o.lastLogin === y && (o.loginStreak || 0) >= 2 && !o.npcLove)
-    PUSH.send(o, `🔥 ต่อสตรีควันที่ ${o.loginStreak + 1} กันเถอะ!`, 'เข้าเมืองวันนี้รับโบนัสเข้าเกม ก่อนสตรีคหาย', { tag: 'streak' });
   for (const o of accounts.values()) for (const r of VIP.remind(o, now())) {   // ⏰ card / supporter title ends within 3 days
     const nm = r.k === 'card' ? '💳 บัตรรายเดือน' : '💖 ฉายาผู้สนับสนุน', d = Math.max(1, Math.ceil((r.until - now()) / 864e5));
     o.sd = true; town.dirty = true; sysMail(o, `⏰ ${nm} จะหมดในอีก ${d} วัน\n\nต่ออายุตอนนี้ (ก่อนหมด) รับโบนัส 💎${VIP.RENEW_GEMS} ทันที · วันที่เหลือไม่หาย ต่อจากของเดิม\nกดที่ 💎 เติมเพชร`);

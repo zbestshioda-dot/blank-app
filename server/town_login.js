@@ -7,7 +7,7 @@ const ACQ = require('./acquisition'), BF = require('./buffs'), COACH = require('
   PUSH = require('./push'), Q = require('./quests'), RF = require('./refund'), RV = require('./review'), S3 = require('./season3'), SF = require('./safety'),
   SHIFT = require('./shift'), SK = require('./stocks'), STUDY = require('./study'), TGD = require('./tguide'), TR = require('./tour'), VITALS = require('./vitals'),
   VP = require('./vpaint'), YGIFT = require('./yeargift'), crypto = require('crypto');
-const NET = require('./netlimit');
+const NET = require('./netlimit'), BACK = require('./back');   // 🌅 a missed day, the welcome gift
 const WEEKS = require('./weekstories');   // 🎬 the stories of the week
 module.exports = town => {
 const {
@@ -146,9 +146,10 @@ function login(ws, m, pre, gNew) {
     const back = RF.gardenBack(a.garden); a.garden = null; a.money += back; a.sd = true;   // save-ok: paid back in full
     setTimeout(() => a.ws === ws && toast(a, `ไร่ชานเมืองปิดแล้ว คืนค่าสวนของคุณเต็มจำนวน ${money(back)} 💰`, '🌾'), 6000);
   }
-  const daily = dailyLogin(a); sealLogin(a); ev7Mark(a); pinWarn(a, ws); tomeMail(a); momentsMail(a);
   const _offMin = a.lastOff ? Math.floor((now() - a.lastOff) / 60000) : 0;
-  const _offEarn = (a.led || []).reduce((s, r) => s + (r[1] > 0 ? r[1] : 0), 0);
+  const _offEarn = a.lastOff ? (a.ledger || []).reduce((s, r) => s + (r[0] >= a.lastOff && r[1] > 0 ? r[1] : 0), 0) + Math.max(0, Math.round((a.money - (a.ledBal ?? a.money)) || 0)) : 0;   // sold in the market while away (read a field that never was until 28 Dec: always 0)
+  ledSweep(a, '📬 ตอนออฟไลน์ (เช่น ของในตลาดขายได้)');
+  const daily = dailyLogin(a); ledSweep(a, '🎁 โบนัสเข้าเมือง'); sealLogin(a); ev7Mark(a); pinWarn(a, ws); tomeMail(a); momentsMail(a);
   const _ripe = Object.values(a.ycrops || {}).filter(c => Array.isArray(c) && c[1] > 0 && now() >= c[1]).length;
   const _unread = (a.mail || []).filter(m => !m.read).length;
   ledSweep(a, '📬 ตอนออฟไลน์ (เช่น ของในตลาดขายได้)'); a.ws = ws; ws.acct = a; a.id = town.nextId++; a.lastPosT = now(); a.moved = true; a.loginAt = now();
@@ -330,14 +331,15 @@ function ev7Claim(a) {
 }
 
 function dailyLogin(a) {
-  const today = Q.dayKey(), yesterday = Q.dayKey(now() - 86400e3);
+  const today = Q.dayKey();
   markSeen(a); town.vipGive(a, false);
   if (a.loginDays == null) a.loginDays = a.loginStreak || 0;     // older saves: start the total from the streak
   if (a.lastLogin === today) return null;
-  a.loginStreak = a.lastLogin === yesterday ? (a.loginStreak || 0) + 1 : 1;
+  const back = BACK.gift(a, now()), row = BACK.streak(a, now()); a.loginStreak = row.n;   // (both read lastLogin: before it is written)
   a.lastLogin = today; a.loginDays = (a.loginDays || 0) + 1;
   const reward = loginReward(a.loginStreak), gems = a.loginStreak % 7 === 0 ? 10 : 2;
   a.money += reward; a.earned += reward; a.gems = (a.gems || 0) + gems; town.dirty = true;
+  if (back) { a.money += back.lc; a.earned += back.lc; a.gems += back.gems; }   // 🌅 away for a week or more: a gift on each of the first three days back
   let big = null;
   if (a.loginDays % BIG_EVERY === 0) {
     big = bigReward(a, a.loginDays / BIG_EVERY); a.gems += 50; big.gems = 50;
@@ -346,7 +348,7 @@ function dailyLogin(a) {
     if (!isAdmin(a)) setTimeout(() => feed(`🎉 ${a.name} เข้าเกมครบ ${a.loginDays} วัน ได้รางวัลใหญ่${big.item ? ` ${D.FURNITURE[big.item].icon}${D.FURNITURE[big.item].name}` : ''}!`), 2000);
   }
   setTimeout(() => a.ws && stat(a, 'loginDays', a.loginDays, true), 2500);
-  return { streak: a.loginStreak, reward, gems, table: LOGIN_BONUS, days: a.loginDays, big, login: loginView(a) };
+  return { streak: a.loginStreak, reward, gems, table: LOGIN_BONUS, days: a.loginDays, big, login: loginView(a), ...(back ? { back } : {}), ...(row.saved ? { saved: 1 } : {}) };
 }
 // achievements: each one has a cash reward by rarity, collected from the achievements page
 const GEM_RATE = 500, GEM_DAY = 100;   // 💎 → ฿ exchange
@@ -367,8 +369,13 @@ function achClaim(a, id) {
   toast(a, `รับรางวัลความสำเร็จ ${todo.length} รายการ ได้ 💎${gem}`, '💎');
 }
 
+// 🌅 "วันนี้" asks what waits next (public/backview.js)
+function soonSend(a) {
+  const v = loginView(a), n = v.streak + 1; send(a, { t: 'soon', L: BACK.soon(a, { t: now(), s3: S3_OPEN, week: town.week.cur, pay: { n: v.tomorrow, g: n % 7 ? 2 : 10, big: v.toBig === 1 } }) });
+}
+
 return {
   ACH_GEMS, ADS, ADS_CLIENT, ADS_GAME, ADS_HEAD, ADS_PAGES, GEM_DAY, GEM_RATE, GOOGLE_ID, achClaim, byName, ev7Claim, ev7Mark, ev7View, googleLink, guestLogin, login,
-  loginView, pinUpgradeAll, quickPin, selectLifeGoal,
+  loginView, pinUpgradeAll, quickPin, selectLifeGoal, soonSend,
 };
 };

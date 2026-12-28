@@ -1,7 +1,7 @@
 'use strict';
 // 📈 who plays when and what they use (admin numbers): what runs in town. Rules = the files required here. Moved out of index.js (how it is joined: server/cmd.js `join`);
 // a value index.js replaces is read and written as `town.name`, so is what a part further down the list in index.js gives.
-const ACQ = require('./acquisition'), D = require('./data'), ECO = require('./ecostat'), GOODS = require('./goodscount'), UG = require('./usage'), MT = require('./mentor'), NBM = require('./newbie'), NX = require('./nextgoal'), OB = require('./onboard'), SEAL = require('./seal'),
+const ACQ = require('./acquisition'), BACK = require('./back'), D = require('./data'), ECO = require('./ecostat'), GOODS = require('./goodscount'), UG = require('./usage'), MT = require('./mentor'), NBM = require('./newbie'), NX = require('./nextgoal'), OB = require('./onboard'), SEAL = require('./seal'),
   TR = require('./tour');
 module.exports = town => {
 const {
@@ -37,7 +37,7 @@ function onlineStats() {
 // a.lastDid = the last thing someone did, so the stats can show what quitters were doing just before they stopped coming.
 const USE_SKIP = new Set(['pn', 'act', 'p', 'ping', 'look', 'info', 'sealsee', 'fbinfo', 'mailread', 'mailget', 'ledger', 'achsync', 'lbnseen', 'afk', 'hc', 'pushsub', 'storylog', 'stockhist', 'refcode', 'lkv', 'homes', 'show', 'frecs', 'god', 'nbev', 'run', 'cal', 'glink', 'login', 'xtra', 'ev7', 'nb.pwa', 'unstick', 'exit', 'enter', 'pic']);
 const stKey = st => { if (st.type === 'exit') return null; const sl = String(st.label || st.type).replace(/\s*#?\d+$/, ''); return st.type === 'door' ? '🚪 เข้า' + sl : `${st.icon || '📍'} ${sl}`; };
-const TD_K = ['work', 'folk', 'story', 'new', 'goal'];   // ☀️ the cards of the "วันนี้" page (public/today.js)
+const TD_K = ['work', 'folk', 'story', 'new', 'goal', 'auto', 'soon'];   // ☀️ the cards of the "วันนี้" page (public/today.js)
 function useMark(a, m) {
   if (!a.login || isAdmin(a) || typeof m.t !== 'string') return;
   const st = (m.t === 'act' || m.t === 'enter') && ST[m.st];
@@ -47,7 +47,7 @@ function useMark(a, m) {
   e[0]++; if (!e[1].includes(l)) e[1].push(l);
   if (!w && a.lastDid !== k) { a.lastDid = k; a.sd = true; }
 }
-const USE_N = { gacha: '🎱 ตู้กาชา', chat: '💬 แชท', mail: '✉️ จดหมาย', trade_offer: '🤝 แลกของ', req: '🙋 ขอ/ชวนผู้เล่น', ride: '🛵 ขี่รถ', gang: '🏴 แก๊ง', td_open: '☀️ เปิดหน้า วันนี้', td_work: '☀️ วันนี้ → งาน', td_folk: '☀️ วันนี้ → ชาวเมือง', td_story: '☀️ วันนี้ → เรื่องราว', td_new: '☀️ วันนี้ → ลองของใหม่', td_goal: '☀️ วันนี้ → เป้าหมายผู้เล่นใหม่', folks: '🏘️ ชาวเมือง', folktalk: '🏘️ คุยชาวเมือง', folkdo: '🏘️ ทำกิจกรรมชาวเมือง', folkgift: '🎁 ให้ของชาวเมือง', folklove: '💘 จีบชาวเมือง', pay: '💎 เติมเงิน', mission: '📜 ภารกิจ', story: '📖 เนื้อเรื่อง', mayor: '🏛️ นายกเมือง', lotto: '🎟️ หวย', idea: '📘 โพสต์ไลฟ์บุ๊ก', hplace: '🛋️ จัดบ้าน', decor: '🛋️ แต่งบ้าน', yfarm: '🌱 สวนหลังบ้าน', minigame: '🎮 มินิเกม', fair: '🎡 งานวัด', pet: '🐶 สัตว์เลี้ยง', order: '🍱 สั่งอาหาร', taxi: '🚕 เรียกแท็กซี่', call: '📞 โทร', crime: '😈 ล้วง/ทำร้าย', auc: '🔨 ประมูล', donate: '🙏 บริจาค', block: '🔇 บล็อก', report: '🚩 รายงาน', homevisit: '🏡 ไปบ้านเพื่อน', coop: '🤝 เควสต์ร่วม', rb: '🏍️ แข่งรถ', quizans: '❓ ตอบควิซ', resign: '👋 ลาออก', ms: '🎬 ฉากเรื่องราว' };
+const USE_N = { gacha: '🎱 ตู้กาชา', chat: '💬 แชท', mail: '✉️ จดหมาย', trade_offer: '🤝 แลกของ', req: '🙋 ขอ/ชวนผู้เล่น', ride: '🛵 ขี่รถ', gang: '🏴 แก๊ง', td_open: '☀️ เปิดหน้า วันนี้', td_auto: '☀️ วันนี้ เปิดเองหลังรับโบนัส', td_soon: '☀️ วันนี้ → เปิดแจ้งเตือน', td_work: '☀️ วันนี้ → งาน', td_folk: '☀️ วันนี้ → ชาวเมือง', td_story: '☀️ วันนี้ → เรื่องราว', td_new: '☀️ วันนี้ → ลองของใหม่', td_goal: '☀️ วันนี้ → เป้าหมายผู้เล่นใหม่', folks: '🏘️ ชาวเมือง', folktalk: '🏘️ คุยชาวเมือง', folkdo: '🏘️ ทำกิจกรรมชาวเมือง', folkgift: '🎁 ให้ของชาวเมือง', folklove: '💘 จีบชาวเมือง', pay: '💎 เติมเงิน', mission: '📜 ภารกิจ', story: '📖 เนื้อเรื่อง', mayor: '🏛️ นายกเมือง', lotto: '🎟️ หวย', idea: '📘 โพสต์ไลฟ์บุ๊ก', hplace: '🛋️ จัดบ้าน', decor: '🛋️ แต่งบ้าน', yfarm: '🌱 สวนหลังบ้าน', minigame: '🎮 มินิเกม', fair: '🎡 งานวัด', pet: '🐶 สัตว์เลี้ยง', order: '🍱 สั่งอาหาร', taxi: '🚕 เรียกแท็กซี่', call: '📞 โทร', crime: '😈 ล้วง/ทำร้าย', auc: '🔨 ประมูล', donate: '🙏 บริจาค', block: '🔇 บล็อก', report: '🚩 รายงาน', homevisit: '🏡 ไปบ้านเพื่อน', coop: '🤝 เควสต์ร่วม', rb: '🏍️ แข่งรถ', quizans: '❓ ตอบควิซ', resign: '👋 ลาออก', ms: '🎬 ฉากเรื่องราว' };
 const USE_NAME = k => USE_N[k] || k;
 // every system that could show up, so the ones nobody touched are listed too (houses' own doors are left out: too many)
 const USE_ALL = () => [...new Set([...Object.keys(USE_N), ...D.STATIONS.filter(x => x.house === undefined).map(stKey).filter(Boolean)])];
@@ -111,6 +111,7 @@ function adminStats() {
   S.firstTen = NBM.firstTen(players, now());
   S.tour = TR.stats(players);   // 📔
   S.next = NX.stats(players); S.next.ways = OB.picked(players);   // 🪧 🌱
+  S.back = BACK.stats(players, now());   // 🌅
   S.ment = MT.stats(players, now());   // 🤝
   S.ftue = NBM.funnel(players, dayNum);   // 🧭 v2 newcomers step by step
   { ecoSup(); const nC = {}, of = [0, 0, 0]; for (const x of players) if ((x.seen || []).some(d => d >= today - 6)) { nC[x.career || 'none'] = (nC[x.career || 'none'] || 0) + 1; if (x.career === 'office') { of[0]++; of[1] += lvl(x); of[2] += jobXp(x.xp?.office || 0).L; } }

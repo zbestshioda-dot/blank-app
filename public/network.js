@@ -145,18 +145,8 @@ function handle(m) {
       break;
     }
     case 'toast': if (m.sfx === 'auc' && panel?.kind === 'warehouse') { toastSfx(m); break; } toast(m.msg, m.icon, m.ok); toastSfx(m); if (m.ok !== false && /ตำนาน|สวมออร่าเดิน|ระดับ 5 ดาว|อวกาศ/.test(m.msg || '')) { FX.play('legend'); const p0 = P.get(myId); if (p0) { FX.burst(p0.x, p0.y - .6, '#ffd34d', 22); FX.sparkle(p0.x, p0.y - .8, '#fff3c4', 14); } } break;
-    case 'recap': {
-      const parts = [];
-      if (m.earned > 0) parts.push(`💰 รายได้ตอนไม่อยู่ <b>+${money(m.earned)}</b>`);
-      // 🌾 ripe crops are not announced (user-set 17 Dec): no pop-up about the garden
-      if (m.unread > 0) parts.push(`📬 จดหมายยังไม่อ่าน <b>${m.unread} ฉบับ</b>`);
-      if (parts.length) {
-        const hrs = m.offMin >= 60 ? `${Math.floor(m.offMin / 60)} ชม.` : `${Math.max(1, m.offMin)} นาที`;
-        const btns = [['รับทราบ', 'primary', () => { }]];
-        popup(`🌅 <b>${esc(eerWelcome(m.offMin))}</b> <small>(ไม่อยู่ ${hrs})</small><br><div style="margin-top:3px;line-height:1.35">${parts.join('<br>')}</div>`, btns, 14000, 'soft');
-      }
-      break;
-    }
+    case 'recap': bkRecap(m); break;
+    case 'soon': BKS = m.L; if (panel?.kind === 'quests') refreshPanel(); break;
     case 'tfx':   // temple effects
       if (m.kind === 'bell') { bellT = performance.now(); FX.play('bell'); FX.ring(m.x, m.y, '#ffd34d', 1400, 1.6); if (navigator.vibrate) navigator.vibrate(30); }
       else if (m.kind === 'pray') { FX.play('pray'); const p0 = P.get(myId); if (p0) { FX.float(p0.x, p0.y - 1.6, '✨', '#ffe9a0', .6); FX.burst(p0.x, p0.y - 1, '#ffd34d', 14); } }
@@ -362,7 +352,7 @@ function handle(m) {
     case 'crave': FX.play('ding'); break;
     case 'ach': FX.play('medal'); { const a = G.ach?.find(x => x.id === m.id); if (a) kBanner('🏅 ' + a.title, 'ปลดล็อกความสำเร็จ', 'gold'); }
     { const s = P.get(myId); if (s) { FX.burst(s.x, s.y, '#ffd34d', 24); FX.ring(s.x, s.y, '#ffd34d', 900, 1.6); } } break;
-    case 'daily': if (dailyWait()) pendingDaily = m; else setTimeout(() => showDaily(m), 700); break;
+    case 'daily': BKD = bkOn() ? 1 : 0; if (dailyWait()) pendingDaily = m; else setTimeout(() => showDaily(m), 700); break;
     case 'quest': {
       const s = P.get(myId);
       if ((m.kind === 'done' || m.kind === 'wdone') && !(QUEST_GIVER[m.type] && questPop(m.type, m.text, QUEST_GIVER[m.type].thx, m.reward))) kBanner('เควสต์สำเร็จ!', `${m.text} · +${money(m.reward)}`, 'gold');

@@ -10,3 +10,8 @@
 .tdTown{margin:12px 12px 0;padding:11px 14px 13px;border-radius:15px;background:#e4f1f7;box-shadow:0 0 0 1.5px #a8cbdc}.tdTown b{font-size:14.5px}.tdTown small{display:block;margin:1px 0 7px;font-size:12.5px;line-height:1.45}
 @media(min-width:640px){.tdL{grid-template-columns:repeat(3,minmax(0,1fr))}.tdC{grid-template-columns:86px minmax(0,1fr);grid-template-rows:1fr auto}}
 @media(max-width:359px){.tdC{grid-template-columns:84px minmax(0,1fr)}.tdP{min-height:88px}.tdP .fkI{height:100px}.tdT{padding:8px 10px 0}.tdT>b{font-size:16px}.tdT>p{font-size:13px}.tdC>.fkBt{margin:8px 10px 10px}}
+/* 🌅 what came in while you were away, what waits next (public/backview.js) */
+.bkT{display:flex;align-items:center;gap:11px;margin:12px 12px 0;padding:10px 14px;border-radius:15px;background:#fff0c4;box-shadow:0 0 0 1.5px #e2bd6b}.bkT img{width:34px;height:34px;object-fit:contain}.bkT small{display:block;font-size:12.5px;color:var(--ink2)}.bkT b{font-size:17px}
+.bkL{margin:0 12px;padding:4px 14px 6px;border-radius:15px;background:#2f3a5c;color:#f6edd8}.bkR{display:flex;align-items:center;gap:11px;min-height:50px;padding:5px 0;border-bottom:1px solid #4b5880}.bkR:last-child{border:0}.bkR>img{flex:none;width:30px;height:30px;object-fit:contain}
+.bkR>span{flex:1;min-width:0}.bkR b{display:block;font-size:15px;line-height:1.3}.bkR small{display:block;margin-top:1px;font-size:13px}.bkR em{flex:none;font-style:normal;font-size:13.5px;font-weight:600;color:#ffd98a}.bkL .fkBt{margin:8px 0}.bkOn{display:block;padding:8px 0 6px;font-size:12.5px;color:#c9d2ea;text-align:center}
+body:not(.photo):has(:is(#reqs,#reqTop) .req) #eyeBtn{visibility:hidden!important}   /* the eye lay on the button of a question; with everything hidden (photo) it always stays */

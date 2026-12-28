@@ -34,12 +34,12 @@ function tdStory() {
 // 🪧 a newcomer's own goal (nextgoal.js) stays the first thing
 const tdGoal = () => { const c = ngOn() && ngCur(); return c ? fkRow('<img class="tdG" src="assets/hud/where.webp?v=d1" alt="">', `เป้าหมายตอนนี้: ${esc(c.t)}`, esc(ngHint(c)), { fn: 'tdGo' }) : ''; };
 function todayPanel() {
-  if (!panel.td) { panel.td = 1; send({ t: 'td' }); send({ t: 'folks', td: 1 }); } if (!MSV && !panel.tm) { panel.tm = 1; send({ t: 'ms', a: 'view', td: 1 }); }
+  if (!panel.td) { panel.td = 1; send(panel.auto ? { t: 'td', k: 'auto' } : { t: 'td' }); send({ t: 'folks', td: 1 }); } if (!MSV && !panel.tm) { panel.tm = 1; send({ t: 'ms', a: 'view', td: 1 }); }
   const q = me.quests, n = q.list.filter(x => x.done).length, C = COOPV, got = [me.mailN && ['จดหมาย', me.mailN, { fn: 'open', kind: 'mail' }], achTodo().length && ['เหรียญ', achTodo().length, { fn: 'open', kind: 'achv' }], tbOwed().length && ['สมุดเที่ยว', tbOwed().length, { fn: 'openTour' }]].filter(Boolean);
-  return `<h2>วันนี้</h2><div class="fk qb td">${qbTabs('now')}${tdGoal()}${wkCard()}<div class="tdL">${[tdWork(), tdFolk(), tdStory()].map(tdCard).join('')}</div>
+  return `<h2>วันนี้</h2><div class="fk qb td">${qbTabs('now')}${bkTop()}${tdGoal()}${wkCard()}<div class="tdL">${[tdWork(), tdFolk(), tdStory()].map(tdCard).join('')}</div>
     <button class="fkRow tdQ" data-m="${svJ({ fn: 'open', kind: 'quests', set: { tab: 'day' } })}"><span class="tdS">${q.list.map((x, i) => `<i class="${x.done ? 'ok' : ''}">${x.done ? '✓' : i + 1}</i>`).join('')}</span><span><b>${q.bonus ? 'ได้โบนัสวันนี้แล้ว' : `ครบ 3 เควสต์ รับเพิ่ม ${q.bonusAmount.toLocaleString()} LC`}</b><small>${q.streak ? `ครบติดกัน ${q.streak} วัน` : `ทำแล้ว ${n}/3`}</small></span><u></u></button>
     ${C ? `<div class="tdTown"><b>ทั้งเมืองช่วยกัน</b><small><span>${esc(tr(C.name))}</span> · <span>${C.done ? 'สำเร็จแล้ว' : `คุณช่วย ${C.me}/${C.min} ${esc(tr(C.unit))}`}</span> ${fkGem(C.gems)}</small><span class="fkBar"><s style="width:${Math.min(100, C.got / C.n * 100)}%"></s><b>${C.got.toLocaleString()}/${C.n.toLocaleString()}</b></span></div>` : ''}
-    ${got.length ? `<div class="fkHd"><b>รอรับอยู่</b></div><div class="fkChips">${got.map(([t, k, m]) => `<button data-m="${svJ(m)}">${t} <i>${k}</i></button>`).join('')}</div>` : ''}</div>`;
+    ${got.length ? `<div class="fkHd"><b>รอรับอยู่</b></div><div class="fkChips">${got.map(([t, k, m]) => `<button data-m="${svJ(m)}">${t} <i>${k}</i></button>`).join('')}</div>` : ''}${bkNext()}</div>`;
 }
 Object.assign(FN, { tdMs() { closePanel(); msGo(); }, tdGo() { const c = ngOn() && ngCur(); if (c) { send({ t: 'td', k: 'goal' }); ngDo(c); } } });
 // which card leads people on: counted for God → 📊 → 🧭 (nothing else)
