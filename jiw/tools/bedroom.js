@@ -15,4 +15,4 @@ if (require.main === module) { const N = +process.env.N || 20000, sum = f => { l
   const show = (n, f) => { const [a, b, c] = sum(f); console.log(`${n} | ${a.toFixed(0)} | ${b.toFixed(0)}% | ${c.toFixed(0)}`); };
   let best = [0]; for (let g = 0; g <= 2.5; g += 0.25) for (let h = 3; h <= 11; h++) { let a = 0; for (let i = 0; i < 1500; i++) a += play(wise(g, h))[0]; if (a > best[0]) best = [a, g, h]; }
   console.log('วิธีเล่น | ของเฉลี่ย | ยายตื่น | วินาที'); show('หยิบแต่ของเล็ก', () => 0); show('หยิบแต่ของใหญ่', () => 2); show('ฟังจังหวะ ไม่เสี่ยง', wise(0, 99)); show(`ฟังจังหวะ เสี่ยงพอดี (${best[1]}, ${best[2]})`, wise(best[1], best[2])); show('ฟังจังหวะ แต่โลภ', wise(2.5, 99)); }
-module.exports = { B };
+module.exports = { B, play, wise };

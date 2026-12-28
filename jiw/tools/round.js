@@ -28,4 +28,4 @@ if (require.main === module) {
   let best = [0]; for (let g = 0; g <= 3; g += 0.5) for (let h = 30; h <= 240; h += 15) { const f = wise(g, h); let a = 0; for (let i = 0; i < 1500; i++) a += play(f, 0.3)[0]; if (a / 1500 > best[0]) best = [a / 1500, g, h]; }
   show('จับจังหวะเป็น ไม่เสี่ยงเลย', wise(0, 1e9)); show(`จับจังหวะเป็น เสี่ยงพอดี (${best[1]}, กลับที่ ${best[2]})`, wise(best[1], best[2])); show('จับจังหวะเป็น แต่โลภ', wise(3, 1e9));
 }
-module.exports = { R, need, play };
+module.exports = { R, need, play, wise };
