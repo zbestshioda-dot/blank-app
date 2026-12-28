@@ -25966,4 +25966,7 @@ Object.assign(window.LT_EN, { "ตั้งฐานตรงนี้": "Build 
   "โรงเพาะชำเมือง": "Town Nursery",
   "โคมประภาคาร": "Lighthouse Lamp",
   "อาหารปรุงเอง": "Home-cooked food",
+  "นับวันนี้ให้แล้ว พรุ่งนี้มาทำต่อ": "Today is counted. Come back tomorrow",
+  "วันนี้ทำแล้ว {}/3 ข้อ ครบ 3 นับเป็น 1 วัน": "{0}/3 done today. All 3 count as 1 day",
+  "ดูเควสต์ประจำวัน": "See daily quests",
 });
