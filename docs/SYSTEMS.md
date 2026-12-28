@@ -1,0 +1,302 @@
+# Systems of Lifetown, one line each (moved out of CLAUDE.md on 28 Dec)
+
+Never read this file whole. Before changing a system: `grep -n "<file or word>" docs/SYSTEMS.md` and keep to what its line says.
+A new system, or a rule the user sets for one = a line here (not in CLAUDE.md). Which file belongs to which system: `REPO_MAP.md`.
+Where a line names one of the big files that were cut again on 26 Dec, find the place with `grep -n "const NAME\|function NAME" public/*.js`.
+
+## Server (`server/`)
+- `shift.js` (🕒 work shifts of police / chef / mechanic / doctor / cashier / bartender / teacher / detective / rider / rancher / photographer / merchant / undertaker / courier / office / beggar / thug / templeboy / monk / brahmin / shaman (these two have no desk: `PLACE`): who comes and what is right, points, grade (`PAR` = an A), pay, three helpers, records; the page only sends answers; set `PAR` again with `tools/shift_bot.js` when a game's speed changes)
+- `safety.js` (word filter, block, report)
+- `furnrot.js` (turning furniture)
+- `review.js` (admin reviews, vote 1–4 + typed answers `x`: never in what players get)
+- `rbattle.js` + `undertaker.js` + `photo.js` = rules of the games of 24 Dec (the page works out the same photo walk in `photogame.js`: change both)
+- `misplay.js` (🎭 what happens inside a mission: moods in talks, warm/cold finds, small events while escorting, cargo that breaks / cools / must not be seen, who you hired at the office; at most +24% / −10% a mission; page = `public/misplay.js`; `node tools/mission_bot.js --only police --sec 80` walks whole missions to the end)
+- `townweek.js` + `town_week.js` (🎬 the story of the week, 28 Dec: Mon–Wed start, part of 3 steps, goods from the whole town, vote Wed–Fri, party Saturday 19:00 Thai time, then the thing stays; stories = `weekstories.js`, one entry each, in order; page `public/weekview.js`; design `docs/design/town_week.md`; tests `townweek.test.js`, `week_live.test.js`)
+- `capsule.js` + `town_capsule.js` (📮 28 Dec: the time capsule at x 45 left of the fountain: one letter to yourself, three to friends in the contacts, shut at midnight 31 Dec, open 31 Jan 19:00 = `T`; the words and names never leave the server before that; no money; page `public/capsuleview.js`, design `docs/design/capsule.md`)
+- `guests.js` + `town_guests.js` (🌼 28 Dec: townsfolk who came by the garden while you were away: `FOLK` = who likes which pieces, words, gift, the piece on the 5th visit; once a day, they wait until spoken to; gives things, never LC; never says that crops are ripe; the page's message is `gst` (`guest` = login without an account); page `public/guestview.js`, design `docs/design/garden_guests.md`; both: `visit_live.test.js`)
+- `data_yards.js` (🌳 28 Dec: a yard = 28 zones, 7 x 4, the house in the middle column; 0–8 the old nine, 9–14 right, 15–20 left, 21–27 behind the house, each after the zone between it and the house, `zoneNext`; +5 soil cells each = `digMax(a)` in farm.js; the page's side = `yzNo` / `yzAt` / `yzCan` in game.js; pieces are saved from the OLD yard's corner = `fx, fy` inside the new one (`yX(A)`, `yY(A)` in game.js), may be below zero: never move that corner)
+- `plush.js` + `data_plush.js` (🧸 28 Dec: claw-machine toys stand at home as pieces `pl_…` and go back into the bag, three of a kind + cloth = a giant `pg_…` at the workshop; page `public/plushview.js`: size, sitting on a bed / sofa / table)
+- `gardzombie.js` in public/ (🧟 28 Dec, user ask: the hired gardener is พี่เปื่อย, a zombie in a straw hat: while `a.gdn` runs (`houses[i][17]`, so visitors see him too) he walks the soil cells by the clock, sinks into the ground where the way is closed, waters, talks; speaking with the big button never while the bed needs that button; he never says that something is ripe; pictures `tools/gard_zombie.py` → `GZ_V`; test `tools/gardzombie.test.js`)
+- `misboost.js` (tap to speed up a mission work step; the job waits while its mini-game is open)
+- `gymbeat.js` (gym games: a good move = one hit, ten in a row = double, best row kept in `a.gymB`)
+- `misoffer.js` (📋 three missions on offer at the desk; `onward` = 3 min after a job the next one is taken from anywhere in town, via the mission plate; every mini-game of a mission step can be skipped, `skipGame` in misfun.js: same pay, no third star; user-set 28 Dec; `misskip.test.js`)
+- `docrun.js` (📄 the office's envelopes: near / urgent / far, pay)
+- `keeper.js` (football NPC goalkeepers)
+- `haunt.js` (haunted house rules)
+- `crime.js` (crooks: red name, fines, refunds, police rubbish quest)
+- `refund.js` (admin refund of outfit/pet bought by mistake)
+- `hop.js` (ride pillion with no asking, driver flings passengers off)
+- `loginhelp.js` (🆘 can't get in / forgot PIN form on the login page → bug list).
+- `vip.js` (VIP tiers from total paid, renewal reminder + bonus)
+- `money.js` (pay: whole-number check)
+- `fly.js` (admin flying + 🕊️ wings players can own and wear, never fly with)
+- `gacha.js` (🎱 gacha machine: prizes, chances, the sure 60th, ⭐ for doubles; no admin outfits, nothing that flies; `gachaOn` = open for everyone, else admins only; that switch also starts the launch: letter with 1 free ticket once per account, tag + card in the 💎 shop, big prizes told to the town)
+- `fest.js` (🎉 festival calendar, New Year's midnight on the second)
+- `pool.js` (🏊 park pool: who may be where)
+- `bots.js` (AI players: names, lines, replies, energy/xp, what others see)
+- `lk.js` (🏮 Loy Krathong: rewards, float together)
+- `rbattle.js` (🛵 rider battle turns)
+- `wauc.js` (🔨 warehouse auction lots + winner)
+- `kitchen.js` (🍳 cooking battle stations + timers)
+- `anyfish.js` (🐟 a recipe may ask for a group, `any_fish` / `any_sea` = `ANY` in data_craft.js: cheapest first, what is kept back never; code that walks through `r.in` must know groups; dish pictures `tools/cut_anyfish.py`)
+- `district.js` (🗺️ gang districts: influence, nightly holders; `at` = the borders on each map, follow the town plan when it changes; a gang base keeps its own district in `g.hq.did`)
+- `ghq.js` (🏠 gang HQ on the map: where it may stand, which district it counts for, the free rebuild; the seven ready lots = `GHQ_LOTS` in `townplan.js`: keep them free when the map changes, `ghq.test.js` tells)
+- `docfee.js` (🩺 hospital bed: doctor offers a fee, patient accepts first)
+- `wwride.js` (🐺 werewolf night: nobody in the hunt rides)
+- `mayorperk.js` (🏛️ elected mayor's limousine lent for the term)
+- `plike.js` (❤️ profile hearts: once a day per person, no total cap)
+- `show.js` (🌅 the show scene on the player page: outfit, pet, car, backdrop, 3 medals; nothing picked = what is worn now)
+- `fxplace.js` (✨ which effect shows where: the player's pick)
+- `shabu.js` (🍲 shabu pot at home: owner sets, one ingredient each, eat together).
+- `lbook.js` (📖 Life Book: what counts per section, 💎 for a full section; ลุงทุ่ง's 24 secret mixes = their own section `mix`)
+- `gstyle.js` (🎨 gang HQ floor/wallpaper)
+- `gdisband.js` (💥 disband: bank back to members by donations, 30-day copy)
+- `jobxp.js` (📈 job level curve, office ladder speed, mission XP)
+- `mayor.js` (🏛️ election: reputation, winner, who may run)
+- `stocks.js` (📈 trade fee, tax in steps by the day's profit `STEPS`, price model v4 = random + kept in `data/stock_state.json`, so never replayed; how much a clever player earns = `node tools/stock_sim.js`: keep it far under a day's work)
+- `usage.js` (🧭 God → 📊 → การเล่น: 100 systems, each with ALL its doors (window, buttons, building) as one row; judged after 7 whole days only, `keep` = never hide; a new window, app or building = its door in `SYS`; windows are counted from the page's `pn`)
+- `goodscount.js` (📦 God → 📊 → ของในเมือง: goods in hand (bag + market + stall) beside what the planned buildings ask for, noted daily in the money book as `st`; sums only)
+- `ecostat.js` (💰 God → 📊 → เงินในเมือง: new money / gone / only moved, LC a minute by job and level, shift grades, mission times; sums only; `credit(o, n, from)` = a player paid a player)
+- `sherlock.js` (🔍 detective look: suspect traces, no-CCTV bonus)
+- `shadow.js` (🔐 Shadow letters: per-player cipher case, mind palace judge)
+- `culprit.js` (🕵️ ใครคือคนร้าย: roles, clues, vote, winner, prizes)
+- `worthach.js` (💰 wealth titles keep counting worth)
+- `worth.js` (💰 what a player owns in LC; things given free are not counted)
+- `workpay.js` (💼 pay of a job's own games/errands, 🔥 back-to-back bonus)
+- `uni.js` (🎓 classes give job EXP, kept until hired)
+- `study.js` (🎓 a class = one short game, user-set 25 Dec: no more sitting and waiting; which class is which game, stars, studying with friends, the question at the end; `study_live.test.js` = two players at the desks)
+- `homeup.js` (🏡 house level, floors, yard: price + what changed)
+- `econ.js` (⛽ day's fuel price + boom/slow mood)
+- `casino.js` (🎰 slot/hi-lo/roulette/blackjack payouts)
+- `coop.js` (🤝 town daily co-op goal)
+- `lotto.js` (🎫 lottery tickets, prizes, draw dates)
+- `arcade.js` (🕹️ claw, tickets, plush set)
+- `disease.js` (🤒 who catches what, cures + immunity, doctor symptom list)
+- `ranks.js` (🏆 rich / fish records / per-career lists)
+- `vitals.js` (🍗😊 hunger + happiness switched off: kept full)
+- `rivals.js` (👻 leaderboard rivals: chase, lead, rest)
+- `paper.js` (📰 town paper: which of yesterday's news leads, who stands in its picture, no login leaves the server)
+- `farm.js` (🌱 crop grow speed, soil seed cost)
+- `trashrun.js` (🗑️ beggar trash run pay + personal best bonus)
+- `icugame.js` (🏥 ICU cases + fitting patients, CPR/surgery game: which step, difficulty, judge)
+- `aura.js` (✨ walking auras: list, luxury draw data, buy + wear)
+- `chef.js` (👨‍🍳 cook fee by dish steps, customer orders, ⭐ chef of the week)
+- `photo.js` (📸 viewfinder judge, town album, hire a photographer, ⭐ photographer of the week)
+- `looks.js` (💇 barber vs fashion shop, free faces)
+- `hold.js` (✋ hand / 🙌 head carry)
+- `fishfight.js` (🎣 bite window + fight numbers)
+- `rarefish.js` (🔱 the 54 fish that ask for more than a rod: a season = 4 in-game months = 2 real days, one place, one hour, a riddle in place of the name; ★6 หิมพานต์ = each once a season, its statue for the home; the spots on the maps are `AT`: they follow the town plan, `rarefish.test.js` tells)
+- `dig.js` (⛏️ yard dig: the cell in front)
+- `folkreq.js` (📋 townsfolk's favour of the day + where desk people stand; `WANT` = who also asks for common fish and tool parts, with their own words)
+- `befriend.js` (💞 friendship: what a present is worth, how near you must stand, how long a person waits while your window with them is open: the page asks `npchold` every 5 s)
+- `folkstory.js` (📖 townsfolk stories: where a player stands in each one, one chapter a day, a cover that never shows a later scene)
+- `market.js` (🏪 central market: what a sale really pays, whose goods are shown)
+- `stalls.js` (🧺 players' stalls: spots, prices, what comes home)
+- `calendar.js` (📅 festivals of a month, when the election closes)
+- `delivery.js` (🛵 what a delivery ride costs; the phone shows the same sum before you order)
+- `season3.js` (🎫 season 3, open since 25 Dec for those who finished season 2: `S3_OPEN` in index.js; chapters 19–30, one a day; `ENDS` = its nine endings, the first by `endOf(flags)`, then one new `ride` a day from the album (route99.js), `{lv}` `{tk}` = who waited in chapter 28 / the three names; `x_…` pictures still wanted (what the next ones must respect: the notes on top of `docs/season3_script.md`); `season3_live.test.js` plays them all as an ordinary player; `gone(a, id)` = who died in it: off the streets for that player only, never the one they love; the album keeps them and their own story is read on as a memory; never say who in NEWS; `sec` + `auto` on a choice = a countdown; `[a]` `[s]` `[n]` in front of a sad line picks the face, else people smile)
+- `storyscene.js` (🎬 main story scenes: authored lines → lines with a picture, `or(wanted, now)` = the drawing we still wait for; prompts `docs/design/story_pictures.md`)
+- `contacts.js` (📇 phone contacts: save, star, delete, swap; the list with who is online, friends' faces and who may not be seen)
+- `back.js` (🌅 28 Dec: coming back: one missed day a week forgiven, a gift on the first 3 days after 7+ days away, what waits next with its time, the one line the phone says at 19:00: always the real thing; page `public/backview.js`, design `docs/design/come_back.md`)
+- `onboard.js` (🌱 28 Dec: a newcomer picks one of six lives after "how to play": `WAYS`; fish = its own three steps, the others = `NX.way` in nextgoal.js; page `nsWays` in newscene.js, the pointing finger = `handTick` in public/onboard.js)
+- `nextgoal.js` (🪧 three signs for newcomers: goals, which three, pay, when they may come up by themselves, 🎁 five goals = a gift box a day (pick 1 of 3), numbers for God → 📊)
+- `tour.js` (📔 town book: 24 things to try, a stamp each (a saved field tells, else `mark()`), a full row = 💎 once, 💡 one hint a day after `HINTS[event]`, numbers for God → 📊; a new thing to do in town = one entry in `ROWS` + `STAMPS`)
+- `outfitsea.js` (🍂 outfits sold in one season only: `sea: 'h|r|a|w'` in OUTFITS; the page counts down with `seaWait()` in public/season.js)
+- `breed.js` (🥚 pet breeding at ลุงทุ่ง's: both parents at bond level 10 (user-set), only there; the secret mixes `MIX`: one wakes up when its picture is cut and its line stands in `D.PETS` with `bred: 1`)
+- `family.js` (💍 marriage with a townsperson + children: what it takes, the wish, a girl or a boy by luck, care once a day, growing only on cared-for days, children always stay with the player; `a.fam`)
+- `yeargift.js` (🎁 year-end letter until 31 Dec 2026: pick ONE of three characters `mnew` / `ajdang` / `jhong`, whole people with their own face; their closed eyes when asleep = `OWN_SHUT` in pchar.js, see all sitting / lying poses of an outfit: `__lt.sit(['mnew'], 3)`; a letter with `gift.pick` needs `m.pick` to be claimed, "take all" skips it)
+- `seal.js` (🏅 first-generation seal: town number by join date, 3 days in the game before 1 Jan 2027, gold = no. 1–100, admins = "ผู้สร้างเมือง" without a number; never given after that)
+- `klun.js` (🌊 พี่คลื่น from another town: strolls, likes the bar, runs off when spoken to, the bar's owner says one line about him; clothes `tools/klun_outfit.py` → `CH_V`; his story comes later)
+- `possess.js` (👻 an admin follows a player, look only: who may be watched, ⏭️ `queue` / `next` = on to the next player online, what is noted (names of actions, never chat / phone / PIN), the book of who watched whom; page = `public/possess.js`, `POS`)
+- `godhome.js` (👑 first page of God mode: what waits for an admin + today in numbers)
+- `quiet.js` (🤐 ตาเฉย: gestures only, per player, until his voice chapter)
+- `folklife.js` (🚶 the townsfolk's own two days by turns + who visits whom, what they say; walking = `folkTrip` in index.js, `folktrip.test.js` runs two days; opening hours = `HOURS` in data.js, who gets in after closing = `nightPass`)
+- `chase.js` (🏃 running quests: the thief and runaway animals sprint, pant and slip away once; a lost dog comes to those who stand still; stars on the way of every job's long walk, +3% pay each, 15% a mission at most; `chase.test.js` plays 60 chases on foot; drawn by `public/chaseview.js`)
+- `steps.js` (🚶 one step of a walk: may it pass, getting off a seat that stands on closed ground)
+- `memlock.js` (🔐 memory box: marks per dial, five tries, the code never leaves the server while you play)
+- `dungeon.js` (🗝️ treasure cave: the monster's next blow is shown, a press on time hits harder, a boss offers 3 relics)
+- `townplan.js` / `villageplan.js` / `templeplan.js` / `toxicplan.js` (🗺️ where everything stands on each outdoor map, laid out with `plankit.js`; tests `townplan.test.js`, `outerplans.test.js`: every spot reachable, nothing overlaps).
+
+## Page (`public/`)
+- `news.js` (NEWS list, own script)
+- `shift.js` (🕒 a work shift: window before it, clock, stage, end card; its own box `#sftBox` inside `#mg`) + `shiftpolice.js`
+- `shiftchef.js`
+- `shiftmech.js`
+- `shiftdoctor.js`
+- `shiftcashier.js`
+- `shiftbartender.js`
+- `shiftteacher.js`
+- `shiftmerchant.js` (💰 marks under the glass, then the price)
+- `shiftshaman.js` (🧿 mix the colour a ghost asks for, stir on the beat)
+- and twelve that are games of their own (`own: 1` = no queue, `sftNext(g)` brings the next one): `shiftdetective.js` (🔍 evidence against words)
+- `shiftrider.js` (🛵 the road runs towards you)
+- `shiftrancher.js` (🐄 dog drives the herd)
+- `shiftphotographer.js` (📷 the right moment for a group)
+- `shiftundertaker.js` (⚱️ torch in the dark)
+- `shiftcourier.js` (📦 pack the van)
+- `shiftoffice.js` (💼 work, and rest unseen)
+- `shiftbeggar.js` (🎸 play what passers-by like)
+- `shiftthug.js` (😎 arm wrestling: read the tell, answer it)
+- `shifttempleboy.js` (🧹 sweep leaves into the basket; its CSS = `.tw…`, `.tb…` is the town book's)
+- `shiftmonk.js` (🙏 rhythm: lotus to the bowl; one beat = 620 ms, `shift.test.js` counts with it)
+- `shiftbrahmin.js` (🔱 trace the figure of light, shelter the candle) (one job each = one entry in `SFTK`: `slots` where people stand, `desk()` what lies on the desk, `tick`, `draw`; the desk is laid out in em, `em: [w, h]` must hold all of it); pictures cut by `tools/cut_shift.py` → `SFT_V`; look = public/css/shift.css, test `tools/shift_ui.test.js`, play one: `BOT=ok KIND=chef OUT=<path> SHOTS=lobby,9,end node tools/play.js --set career=chef,x=336.5,y=21.5,energy=100 --hook $PWD/tools/shift_bot.js --phone`, design `docs/design/shift.md`
+- `ground.js` (ground edges, beach/coast curves, ground decorations)
+- `season.js` (🍂 the four looks of the town by the game's calendar: h hot, r rains, a orange leaves in October, w snow; `seaOf(month)`; pictures `assets/season/<look>/` + the coloured maps `assets/maps/<map>_<look>.webp` cut by `tools/cut_season.py` (`maps` = again after a new town picture; a new picture = its name in `SEA_HAS`, then `SEA_V`; snow on buildings, homes, temple, street = `SEA_SNOW`, cut from `tools/sheets/season/snow_*.jpg` onto the outline of the everyday picture; whole sheets such as gang bases, benches and the temple buildings (`wat()` in the cutter) = `SEA_SHEET`); a name without a season picture shows the everyday one; no haze, few flakes, ⚙️ switch; try a look: God → 🎉 → 🍂; test `tools/season.test.js`, design `docs/design/seasons.md`)
+- `cave.js` (🗝️ treasure cave panel)
+- `fair.js` (🎪 fair stalls + stall/arcade mini-games)
+- `photogame.js` (📸 viewfinder: follow the animal, call it, shoot at a pose; prints)
+- `undertaker.js` (⚱️ spirit talk, looking for a lost thing warmer/colder, the lantern flight `UTR`)
+- `loykrathong.js`
+- `icu.js` (🏥 CPR/surgery)
+- `jobgames.js` (👮 police/cashier/chef games)
+- `officegames.js` (💼 desk games)
+- `football.js`
+- `amusement.js`
+- `temple.js`
+- `wanderers.js`
+- `haunted.js`
+- `stranger.js`
+- `ranch.js`
+- `bigmap.js`
+- `intro.js` (🎁 login bonus: look = public/css/intro.css, `__lt.daily({…})` shows it; button tour)
+- `contacts.js` (📇 the phone's contact list + call page: friends' own faces, tap a row = number / star / visit / delete; look = public/css/contacts.css)
+- `lbook.js` (📖 the Life Book: a scrapbook with stickers; one tap on a sticker = closer look; sizes come from `lbGeom()` and must match public/css/lbook.css; light pictures of every fish `assets/fish/s/` and outfit `assets/pchar/s/` cut by `tools/cut_book.py`: run it after adding a fish or an outfit, `server/lbook.test.js` tells when one is missing; the fish pages go set by set, `fcNow` / `fcWhen` / `fcHere` say what bites now)
+- `newscene.js` (🎬 a new player's opening: 7 scenes, the mirror = character maker, one how-to-play page; again from ⚙️ → 🎬 สอนเล่น or พี่ฟ้า; pictures cut by `tools/cut_intro.py`; everything lives inside `#tut`)
+- `homedeco.js`
+- `garden.js`
+- `atmosphere.js`
+- `fishing.js`
+- `trashrun.js`
+- `riders.js`
+- `missions.js` (also pets: behind the owner, clear of cars, up in the air with them; test `tools/petfollow.test.js`)
+- `zombie.js`
+- `werewolf.js`
+- `jobstaff.js`
+- `loginevent.js`
+- `loginform.js` (🔑 login + sign-up form, help form: two tabs, one line of help/error with a one-tap fix; `why` codes come from `fail()` in server/index.js, test `tools/loginform.test.js`; look = public/css/loginform.css; the townsfolk strolling there are their own script `loginfolk.js`, art `assets/login/folk.webp` drawn by `tools/bake_loginfolk.js`, cream frame + fields + gifts + the soft street behind the loading screen by `tools/login_art.py`)
+- `loadscr.js` + `loadwalk.js` (🐈 loading screen, own scripts: the townsfolk walk home behind the cat; loadwalk.js draws them in a worker so they never freeze, on the page in old browsers; `LTFOLK` = who they are, shared with `loginfolk.js`; tips, messages and 100% = the town is really drawn: `loadTick` in game.js)
+- `daily.js` (also the ghost bus: `busRide`, `bus99Set`; pictures of the bus and its 12 passengers cut by `tools/cut_bus99.py` → `PAX_V`)
+- `profile.js`
+- `profcard.js` (🪪 the player page, yours and other people's: card, gear, jobs, round back button `pcBack`; look = public/css/profcard.css + ".pf / .po" at its end; job cards = small workplace pictures `assets/shift/s/` cut by `tools/cut_shift_small.py`)
+- `scenes.js` (🌅 its 12 pixel backdrops, drawn in code)
+- `placesign.js` (🗺️ name of the district / place you walk into: small, top edge, 2 s, not again for a while; gang turf name painted on the road; user-set 23 Dec: never in the way. Emblems cut by `tools/cut_emblems.py`, font 'LT Spray')
+- `shopview.js` (🛍️ every shop's window: awning + keeper, kinds as chips, goods on shelves, the closer look with its moving stage; a price from 10,000 LC up or in 💎 never goes in one tap; tap the keeper = talk (`svTalk`); new shop = one entry in `SV_SHOP` + `SV_LOOK`, look = public/css/shopview.css, test `tools/shopview.test.js`)
+- `topup.js` (💎 gem shop + paying page: offers, QR + slip, VIP box, the +50% tag on the HUD button; pack pictures cut by `tools/cut_gempacks.py`)
+- `paper.js` (📰 the town paper as a front page: photo + people of the story, podium, players' ads with a live preview; photos cut by `tools/cut_paper.py`)
+- `bboard.js` (📌 the two boards of the square as cork boards: requests + town news; look = public/css/bboard.css)
+- `stockpanel.js`
+- `shadowletters.js`
+- `gang.js`
+- `phone.js` (📱 the in-game phone: today's card, apps in groups on two pages, search, four apps in the bottom bar; hold or จัดแอป = arrange; look = public/css/phone.css, test `tools/phone_ui.test.js`)
+- `wallpaper.js` (its wallpaper, the ☰ menu, the bag's search)
+- `folks.js` (💞 the townsfolk window: who to visit today + the album, a person's page, their stories as books on a shelf, reading back, giving a present) + `people.js` (👥 what every phone window shares: `pplFace` / `pplMe` / `pplPic` = players drawn in a scene, tab bar, coins, countdowns `class="qcd" data-t`, the closer look `FKPOP[k]` opened with `{fn:'fkPop', k}`: a redraw keeps what is being typed and the cursor, test `tools/popinput.test.js`)
+- the phone's windows built with it: `today.js` (☀️ first tab of the quest window: a card each for work, a person, the story, from systems that are already there; pays nothing itself; design `docs/design/today.md`)
+- `questbook.js` (📜)
+- `medals.js` (🏅 + dream)
+- `election.js` (🗳️)
+- `friends.js` (👥)
+- `chatroom.js` (💬)
+- `market.js` (🏪)
+- `stallview.js` (🧺)
+- `calendar.js` (📅)
+- `coupleview.js` (💞)
+- `social.js` (📘 lifebook: blue + white, user-set; a post without a picture = its writer on a small stage); look = public/css/phone_windows.css
+- the sixteen windows of 24 Dec, same pieces: `mailview.js` (✉️)
+- `gangview.js` (🏴 gang: tabs, bank, party, members)
+- `petview.js` (🐾)
+- `wardrobe.js` (🎒 bag + 👕 wardrobe, `fkSw` = switch row)
+- `jobview.js` (💼 my job + job board)
+- `rankview.js` (🏆)
+- `moneyview.js` (🎫 lottery, 🏦 bank + company cards, 📒 money log, 🔨 weekly auction)
+- `homesview.js` (🏡 pretty homes, 🚌 bus 99 tickets)
+- `setview.js` (⚙️ settings in 4 tabs, 🎟️ invite, 🆕 updates, 🐞 bug form; `stPk` = a row whose value goes round); look = public/css/sixteen_windows.css; a new kind of money entry needs its Thai name in `LED_T` (server/index.js)
+- + `route99.js` (🚌 the main story: what to do now + the bus of line 99, a window per chapter, endings = tickets); both: look = public/css/folks.css, faces + small scenes `assets/folk/` `assets/ms/s/` `assets/end/s/` cut by `tools/cut_folks.py` (run it after adding a townsperson, a chapter or an ending), test `tools/folks.test.js`
+- `traffic.js`
+- `sitpose.js` (🪑 how a sitting / resting / sleeping person looks, made from the standing frame so every outfit has it; `SIT` = the rows of hip, knee, foot; `drawInBed` = the hospital bed)
+- `vehicles.js`
+- `bigsign.js`
+- `ads.js`
+- `storyscene.js` (🎬 every story scene: picture stage, camera, tickets, letters; `SS_PIC` = where people stand in each picture: add a line for every new picture; look = public/css/storyscene.css, test `tools/storyscene.test.js`) + `storygames.js` (its questions and small games)
+- `promovideo.js`
+- `chatbox.js`
+- `music.js`
+- `petscook.js`
+- `dialogbox.js` (talk windows; at the desk of a job that isn't yours the quest waiting there comes first, test `tools/desktalk.test.js`)
+- `sfxglue.js`
+- `trade.js`
+- `network.js`
+- `popstage.js` (🎬 pop-ups take turns + find an empty place, never on the player nor on the arrow that shows the way (chips, notices, cards; they step aside when you walk under them); small phones have room for one thing at a time: give a new card smaller shapes, `stage(el, ms, { shapes: ['', 'low'] })` = `[data-fit=low]` in style.css, what nobody asked for waits for an empty place; after showing or moving anything call `popMoved()`; bars that stay on for a while (the rift, a queue, jail, new version) are one line in `POP_BARS`: unseen until they have a place (`visibility` in public/css/bars.css), on phones short words: `.bL` long · `.bS` short · `.bN` title · `.bT` only the time (`.bL` + `.bS` work inside a `popup('…')` text too: long questions need them); what is being read stays where it is; `stage(…, { low: true })` = town news near the bottom; test `tools/popstage.test.js`, `tools/notices.test.js`)
+- `gainfeed.js` (🎁 EXP / items / money you got: lines on the left; test `tools/gainfeed.test.js`)
+- `journal.js` (📋 today's favours: best now + one tab per shop; test `tools/journal.test.js`)
+- `nextgoal.js` (🪧 newcomers' goal bar in the place of the story line (lamps, 🎁 gift box) + the signpost with three ways; design + rules `docs/design/next_choice.md`)
+- `tour.js` (📔 the town book as a stamp album + the one-line hint; `tbWalk` = where "พาไป" leads; pictures cut by `tools/cut_tour.py`: run it after adding a stamp and bump `TB_V`; look = public/css/tour.css, test `tools/tour_ui.test.js`, design `docs/design/town_book.md`)
+- `breedview.js` (🥚 ลุงทุ่ง's nest window + the row in the pet window; nest, incubator and egg cut by `tools/cut_breed.py` → `BR_V`, the mixes themselves by `tools/add_pets.py` (sheets s–x: 4 pets each on magenta) → bump `pets.json?v=` and `pets.webp?v=` in atlaspics.js; look = public/css/breedview.css, test `tools/breed_ui.test.js`)
+- `family.js` (💍 the partner and the children at home: places and ways worked out from the clock, so everyone in the house sees the same; talk, care, the basket window, wedding card; art `assets/family/` + `assets/bld/k_*` + `assets/ms/fam_*` cut by `tools/cut_family.py`; look = public/css/season_family.css, design `docs/design/family.md`)
+- `godview.js` (👑 God mode: overview, one box finds players and orders alike, a page per player; a new order = one line in `gvCmds()`; admin texts need no English: `lang_missing.js --skip`; look = public/css/godview.css, test `tools/godview.test.js`)
+- `goddata.js` (📊 God → วัดผล in four tabs with charts you tap `gdChart` and drag sideways to older days (`win` = bars that fit, place kept by `gdAt`; 14 / 30 / all days; numbers = `server/dayrows.js`, up to 120 days), weekly goals `gdWk` (kept in `__meta.godGoals`, rules `goal()` in server/godhome.js; none set = a suggested one) with % up or down, 💎 the top-up orders with a search + closer look `FKPOP.poOne`, 📝 asking the players: vote 1–4 and / or typed words, which only admins read; look = public/css/goddata.css)
+- `famtalk.js` (💬 what the partner at home says: everyone's own lines `FT_WHO`, two confessions after 3 and 7 days `FT_DEEP`, lines that know the hour, season, rain, children and your answers `FT_MEM` (`a.fam.mem`), a word over their head; a new townsperson one can marry = a row in both, test `tools/famtalk.test.js`)
+- `pickgift.js` (🎁 the select window of a pick-one letter, like an old arcade: shutters, lamp, P1; pictures cut by `tools/cut_pickgift.py` → `PG_V`; look = public/css/pickgift.css)
+- `founder.js` (🏅 that seal at the top right of the player page, the hand stamp once, the closer look; pictures cut by `tools/cut_seal.py` → `SEAL_V`; look = public/css/founder.css, test `tools/seal_ui.test.js`, design `docs/design/founder_seal.md`)
+- `memlock.js` (🔐 the fogged photograph over four dials; look = "🔐 Memory box" block; its symbols are SVG in the file)
+- `garage.js` (🚗 `carBody` = the bag's third tab, `paintPanel` = only at ช่างเปี๊ยก's workshop, the server checks; no long press on the ride button any more)
+- `knowhow.js` (💡 three hidden shortcuts told once each by พี่ฟ้า, `KH_TIP`, and the sign over your head; a new one = one line there + one in `NH_X` of newscene.js)
+- `handheld.js` (☂️🎈 one arm up from half of the raised-arms frame; umbrella and balloon are drawn behind the fist)
+- `aquarium.js` (🐠 the tank at home + the phone page)
+- `riderview.js` (🛵 the rider app: map, my order, best paid first)
+- the way signs in `navmaps.js` (`wayHead`, `wayArrow`, `wayTrail`, `navTell` = the plate over the head; look = public/css/navmaps.css, never bigger: user-set 25 Dec) + `goWork` / `goHome` there (the two buttons on top of the map and the board over your head)
+- `keptSheet` in `drawing.js` (crop + soil sheets kept on own canvases: some phones reuse the memory of released pictures)
+- `passview.js` (🎟️ town pass as a night road, 💱 `gemx` diamonds → LC, 👑 `vip` = VIP by total top-up; never call the premium pass "VIP")
+- `libraryview.js` (📚 the library's bookcase of secret tomes, `FKPOP.tome`)
+- `projview.js` (🏗️ build-the-town window: the building fills with colour as money comes in)
+- `soilview.js` (🌱 the garden bed's window: the real bed as a map of cells `slvMap`, one cell's card, seeds, tool steps; plants and soil = the garden's own sheets as CSS backgrounds)
+- `craftview.js` (🔨 the workshop: bench, pieces as cards, mining gear, smelter)
+- `policeview.js` (👮 the police station's counter: wanted poster, lost dog notice, badge stars by cases closed (`me.cop`), drills; `deskSleeps(career)` = its job giver is in bed, the page's side of `deskShut`; look = "👮 Police station" block, test `tools/policeview.test.js`)
+- `cookview.js` (🍳 the big kitchen: customers' orders on a rail, dishes as picture cards, the closer look with ingredients + steps `FKPOP.dish`, ingredient shop)
+- `decoview.js` (🛋️ จัดบ้าน = the room itself + ONE row of things along the bottom `#decoTray` (user-set 25 Dec: no window over the room; home, yard and gang base alike): swipe sideways, tap or drag up = in hand, tap / drag what stands = move it, drag the floor = look around (`DT.cam`, `decoPan`; the finger's side = input.js), with a piece in hand the row folds into one line; ขยายบ้าน = `myhome.js`; look = public/css/decoview.css)
+- `transitview.js` (🚌 motorbike stand + bus stop: places as pictures cut from the town map; a new stop = one line in `TV`)
+- `hospitalview.js` (🏥)
+- `schoolview.js` (🎓)
+- `classroom.js` (🎓 the desk's window: blackboard, classmates, inviting a friend, what a class gave; look = "🎓 Classroom" block) + `classgames.js` / `classgames2.js` / `classgames3.js` (the 13 class games, one entry in `CGS` each, engine = `cgMini`; play them all: `tools/class_bot.js`)
+- `officeview.js` (💼 the office counter: three envelopes)
+- `staffview.js` (🧑‍💼 every job's desk: hiring poster, three missions to choose from; cook + stew games)
+- `icuview.js` (🚑 the emergency window)
+- `gymgame.js` (🏋️ the gym's window + a game per machine; try one: `__lt.gym('bike')`)
+- `albumview.js` (📸 camera window + 📔 album) (each look = its own file in `public/css/`)
+- `policegames.js` (🔍 spot the thief, 🎯 target range)
+- `typegame.js` (⌨️ company letters)
+- `storegames.js` (🏪 convenience store: scan + change from the real drawer, fill the shelves; `stGame` = their cards in the store window; one canvas, tall or wide; pictures `sgoods` / `sthings` of `tools/cut_shift.py`)
+- `armgame.js` (💪 arm wrestling + the stare-down)
+- `misgames.js` (song, wipe, carry) + `jobminis.js` (ride, haggle, sort, torch, tap, mash, pick) + `ranchgames.js` (🐄 milk, 🥚 eggs, 🌾 feed; washing the pig = `wipe`) + `careergames.js` / `careergames2.js` / `careergames3.js` (🎮 28 games of mechanic, monk, undertaker, temple boy, bartender, teacher, doctor, no two played alike: one entry in `CGM` each, which step gets which = `CG` (`CGX` = the other jobs, by icon) in server/misfun.js; every mission has a game or a chase: `PLUS` / `PLAY` in server/missions.js, pictures `cga` / `cgb` of `tools/cut_shift.py`; `tools/career_bot.js` plays them all, test `tools/careergames.test.js`) = the games of mission work steps, opened by `miniOpen` in missions.js (try one: `__lt.mini({ g: 'ride', car: 'rider', icon: '🛵', ms: 10000 })`; which step gets which + the score = `server/misfun.js`)
+- `toasts.js`
+- `hud.js` (NB_HUD, NB_ART_V)
+- `hudpins.js` (📌 the round HUD buttons: a small buzz + the icon hops; look = public/css/hudpins.css, one enamel colour per button in `--e1/--e2`, brass rims + icons drawn by `tools/bake_hudpins.py`)
+- `input.js`
+- `tapwalk.js`
+- `interaction.js`
+- `mainloop.js`
+- `drawing.js`
+- `watbells.js`
+- `watgate.js`
+- `panels.js`
+- `loginscreen.js`
+- `shadows.js`
+- `navmaps.js`
+- `interiors.js`
+- `pchar.js`
+- `couple.js`
+- `maptiles.js`
+- `fishart.js` (🎣 rod/float/❗/catch-held-up art; sheet cut by `tools/cut_fishart.py`; one fish shown LARGE = `fishBig(id)`, sharp pictures in `assets/fish/` cut by `tools/cut_fishbig.py`: run it after adding a fish; the 54 of 23 Dec are not in the atlas: `tools/cut_fish5.py` cuts them, `fishPic(id)` finds either kind for the canvas, their six statues come from `tools/cut_fish_statues.py`)
+- `digfx.js` (⛏️ hoe swing + dirt splash, 🚿 the pour + water splash; my own swing starts at the press (`toolGo`), the server's echo is skipped; the can waters the cell in front (`waterCell` in garden.js); test `tools/farmtool.test.js`; `toolgrip.js` = ✊ the arms of the outfit you wear, bent so the fists hold the tool: poses `TG` in character-cell pixels, works for every outfit from its own sheet; see all poses: `__lt.grip(['farmer','santa'], 100)` gives a PNG data URL; art in `assets/farmtool/`, cut by `tools/cut_farmtools.py`)
+- `toolbtn.js` (🧰 the button in your own yard that swaps hoe → seeds → can → empty hand; anywhere else, or with another thing in hand, it is the "เก็บ" button with that thing's picture (`toolPuts`), one tap = back in the bag; garden tools go back by themselves after leaving home (`toolLeft`; user-set 25 Dec: must never cover another button); it looks for the empty place nearest to the big button by itself, never on another button; after the last seed / empty cell the can comes into the hand; soil is dug, never sold (`nosale` in FURNITURE), sowing (hold the seed, big button), watering and picking are one cell at a time (`heldAct` in garden.js; EXP and drops by the round: `pickCounts` in server/farm.js), the hoe on a soil cell fills it in and asks first when something grows there (`fillCell` in garden.js, `fillIn` in server/farm.js): user-set 24 Dec)
+- `waterlife.js` (🐟 koi, ducks, crabs: same place for everyone, by the clock)
+- `newyear.js` (🎄 the square dressed up 20 Dec–5 Jan every year: arch, tree, countdown board, lamp wreaths; sheet cut by `tools/cut_newyear.py`, loaded only then)
+- `fireworks.js` (🎆 rockets, bursts, digits in the sky; tests `tools/newyear.test.js`; try it: God mode → festival → ปีใหม่ = 13 s countdown + show)
+- `wings.js` (🕊️ angel wings + their light and feathers, `<canvas data-wing="me">` = you wearing them; sheets cut by `tools/cut_wings.py`)
+- `fxplace.js` (✨ one effect per place: ring at the feet / round the body / trail; the game picks, the player can change it in the wardrobe)
+- `maskfx.js` (🎭 the smiling-mask cloak's violet effect; `drawWorn` / `<canvas data-wear="outfit id">` = you in an outfit with its light and effect, alive)
+- `gacha.js` (🎱 gacha window + capsule show; art in `assets/gacha/`, cut by `tools/cut_gacha.py`)
+- `townart.js` (🏘️ players' stalls, boats at the piers, the square's clock; art cut by `tools/cut_town4.py`, homes / temple / forest / sea pieces by `tools/cut_town5.py`, pool / arena / goal / water life / beach / place icons by `tools/cut_town6.py`)
+- `myhome.js` (🏡 บ้านของฉัน: every home upgrade on one page + before/after card)
+- `workgames.js` (🧹 own games of teacher, temple boy, mechanic, tough guy, courier)
+- `rounds.js` (🙏👻🕰️ arrows for the alms round / ghosts, real minutes until a story hour; must stay after `workgames.js`, it needs `FN`)
+- `farmhud.js` (🌾 wood hotbar + button row + hanging money sign; look = public/css/hud_farm.css, on with `<body class="hw farm">`).
