@@ -25892,4 +25892,6 @@ Object.assign(window.LT_EN, { "ตั้งฐานตรงนี้": "Build 
 "ฉากกั้นคลื่นทะเล 🔄": "Ocean wave screen 🔄",
 "ฉากกั้นคืนดาว 🔄": "Starry night screen 🔄",
 "ฉากกั้นพระจันทร์ 🔄": "Moon screen 🔄",
+"👫 ทรงเดียวกัน ใส่ได้ทั้งชายและหญิง": "👫 One cut for everybody, men and women alike",
+"ใส่ได้ทุกคน": "For everybody",
 });

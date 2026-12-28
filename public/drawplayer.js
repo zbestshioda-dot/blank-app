@@ -86,9 +86,9 @@ function drawPlayer(p, X, Y, t) {
   const gold = auraOf(p), aura = fxO && gold !== undefined, now0 = performance.now(), mask = fxO && p.of === MASK_OF;
   if (aura) drawAura(px, py, H, now0, false, gold, fxO); if (mask) maskFx(p, px, py - bob, H, now0, false, view, dir === 'left', frame, moving, X, Y, fxO);
   const faR = !lying && !sitting && !fo ? faPre(p, px, py, H) : (p.armsUp = p.fUp = false, p._tip = null); if (!lying && !sitting && !fo) digPre(p, px, py, H, dir);   // ⛏️ dig swing: arms up, hoe behind when facing up   // 🎣 rod behind the body when facing up
-  const work = (p.bl || wd?.ev?.id === 'rain') && !!tgPose(p, dir);   // both hands on the hoe or the can: umbrella and balloon wait
-  const umb = !lying && !fo && !work && wd?.ev?.id === 'rain' && (p.id === myId ? (me?.inv?.umbrella || 0) > 0 : p.um) && !roomOf(p.x, p.y), topY = py - H * .97 - bob + (sitting ? H * .19 : 0);
-  const hold = umb || p.bl && !work && !lying && !fo?.swim ? hhHold(p, umb, !!p.bl && !fo?.swim, view, dir === 'left', sitting || !!fo, now0) : null;   // ☂️🎈 which hand holds what (handheld.js)
+  const work = (p.bl || wd?.ev?.id === 'rain') && !!tgPose(p, dir);   // both hands on the hoe or the can: the balloon waits, the umbrella leans on the shoulder
+  const umb = !lying && !fo && wd?.ev?.id === 'rain' && (p.id === myId ? (me?.inv?.umbrella || 0) > 0 : p.um) && !roomOf(p.x, p.y), topY = py - H * .97 - bob + (sitting ? H * .19 : 0);
+  const hold = umb || p.bl && !work && !lying && !fo?.swim ? hhHold(p, umb, !!p.bl && !work && !fo?.swim, view, dir === 'left', sitting || !!fo, now0, umb && work) : null;   // ☂️🎈 which hand holds what (handheld.js)
   const wings = winged && wingAt(p, px, py, H, view, dir, moving, t); if (wings) { wingGlow(p, wings, t); if (view !== 'back') drawWings(p, wings, t); }   // behind the body, over it when it faces away
   if (hold) { if (umb) umbUnder(p, hold, px, topY, H, now0); if (hold.bl) drawBalloon(p.bl, px, topY + (umb ? -TS * .3 : 0), H, p.id, now0, p.crowd || NAME_MODE === 'none' ? 0 : TS * (p.title && NAME_MODE === 'all' ? .9 : .55), hold, umb ? TS * .3 : 0); }   // behind the body, so the fist closes over the string and the shaft
   ctx.save(); rideTilt(fo, px, py);
