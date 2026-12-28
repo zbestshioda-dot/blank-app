@@ -26,7 +26,7 @@ const TEMPLE = { id: 'temple', kind: 'map', name: 'วัด Lifetown', x: 184, 
 // 🎄 limited Christmas items (reindeer, sleigh) and their showcase in the square: until the end of 31 Dec 2569 (Bangkok)
 const XMAS_END = Date.parse('2027-01-01T00:00:00+07:00');
 const RX0 = 256;                                         // interiors start here
-const YX0 = RX0 + 10 * 18 + 4;                           // (the home yards stood here until 28 Dec; now data_yards.js YARD.x0 / y0)
+const YX0 = RX0 + 10 * 18 + 4;                           // (the home yards stood here until 28 Dec; now data_yards.js yardAt)
 const W = YX0 + 4 * 34, H = 215 + 19 * 18;   // (215 -> 557: big house rooms, 3 per home, 6 per row: 38 homes)   // (215 -> 287: four rows of big house ground floors that grow with the home level)   // (172 -> 215: three rows for the haunted house's copies)
 //   // (125 -> 172: room for the floors and yards of houses 13-24)   // rows 90+ : the town's south district (amusement park + football ground)                          // 6 columns of interiors + 4 columns of upstairs floors (house expansions) + the yards
 

@@ -14,12 +14,12 @@ FN.farmTags = () => { FARM_TAGS = !FARM_TAGS; try { localStorage.setItem('lt_fta
 // ⛏️ dig: standing on grass in your own unlocked yard, a button by your feet turns that cell into soil (needs the hoe, bought once)
 function digCell() {
   const A = drawArea, m = P.get(myId); if (!A?.yard || A.house !== me?.house || !m || panel || placing || picking) return null;
-  const v = DIG_DIR[m.view] || DIG_DIR.down, cx = Math.floor(m.x - A.x) + v[0], cy = Math.floor(m.y - A.y) + v[1];   // ⛏️ the cell in front of you
-  if (!(cx + .5 >= .7 && cx + .5 <= G.yard.w - .7 && cy + 1 >= 1.5 && cy + 1 <= G.yard.h - .8)) return null;
+  const v = DIG_DIR[m.view] || DIG_DIR.down, cx = Math.floor(m.x - yX(A)) + v[0], cy = Math.floor(m.y - yY(A)) + v[1];   // ⛏️ the cell in front of you
+  const ax = cx + .5 + G.yard.fx, ay = cy + 1 + G.yard.fy; if (!(ax >= .7 && ax <= G.yard.w - .7 && ay >= 1.5 && ay <= G.yard.h - .8)) return null;
   const z = yZone(cx + .5, cy + .5);
-  if (!yzOpen(A.house, z) || tileAt(A.x + cx, A.y + cy) !== '.') return null;   // grass only
+  if (!yzOpen(A.house, z) || tileAt(yX(A) + cx, yY(A) + cy) !== '.') return null;   // grass only
   const h = wd?.houses?.[A.house]; if (h) for (const k of h[2]) { const p = furnPos(h, k), f = G.shop.furniture[fbase(k)]; if (p && p[0] === 9 && (f?.tile || f?.sprk) && Math.floor(p[1]) === cx && Math.round(p[2]) - 1 === cy) return null; }
-  return { x: A.x + cx, y: A.y + cy };
+  return { x: yX(A) + cx, y: yY(A) + cy };
 }
 // ✋ the farm tool in your hand (from the bag): the big action button digs (hoe) or waters (can)
 let heldTool = '', heldHead = 0; try { heldTool = localStorage.getItem('lt_held') || ''; heldHead = +localStorage.getItem('lt_heldH') || 0; } catch { }   // 🙌 heldHead: carried on the head
@@ -31,9 +31,9 @@ let DIGC = null, WATC = null, FILC = null, SOWC = null, RIPC = null;
 // 🚿 the thirsty cell the can waters: the one in front of you, else the one under your feet
 function waterCell() {
   const A = drawArea, m = P.get(myId), h = A?.yard && A.house === me?.house && wd?.houses?.[A.house]; if (!h || !m || panel || placing || picking) return null;
-  const v = DIG_DIR[m.view] || DIG_DIR.down, x0 = Math.floor(m.x - A.x), y0 = Math.floor(m.y - A.y), now = Date.now() + clockOff; let under = null;
+  const v = DIG_DIR[m.view] || DIG_DIR.down, x0 = Math.floor(m.x - yX(A)), y0 = Math.floor(m.y - yY(A)), now = Date.now() + clockOff; let under = null;
   for (const [k, c] of Object.entries(h[10] || {})) { if (c?.[2] !== 0 || c[1] <= now || !G.shop.furniture[fbase(k)]?.tile) continue; const q = furnPos(h, k); if (!q || q[0] !== 9) continue;
-    const cx = Math.floor(q[1]), cy = Math.round(q[2]) - 1, r = { k, x: A.x + cx, y: A.y + cy }; if (cx === x0 + v[0] && cy === y0 + v[1]) return r; if (cx === x0 && cy === y0) under = r; }
+    const cx = Math.floor(q[1]), cy = Math.round(q[2]) - 1, r = { k, x: yX(A) + cx, y: yY(A) + cy }; if (cx === x0 + v[0] && cy === y0 + v[1]) return r; if (cx === x0 && cy === y0) under = r; }
   return under;
 }
 // ⛏️ the soil cell in front of you: another swing there fills it in again (user-set 24 Dec), after a question when something grows in it
@@ -41,9 +41,9 @@ let digLast = { t: -1e9 }; const FILL_WAIT = 1500;   // the cell you have just d
 // your soil cell in front of you that fits (ok gets [crop, ripe at, watered] or undefined), else the one under your feet
 function soilAt(ok, frontOnly) {
   const A = drawArea, m = P.get(myId), h = A?.yard && A.house === me?.house && wd?.houses?.[A.house]; if (!h || !m || panel || placing || picking) return null;
-  const v = DIG_DIR[m.view] || DIG_DIR.down, x0 = Math.floor(m.x - A.x), y0 = Math.floor(m.y - A.y); let under = null;
+  const v = DIG_DIR[m.view] || DIG_DIR.down, x0 = Math.floor(m.x - yX(A)), y0 = Math.floor(m.y - yY(A)); let under = null;
   for (const k of h[2]) { const p = G.shop.furniture[fbase(k)]?.tile && furnPos(h, k); if (!p || p[0] !== 9 || !ok(h[10]?.[k])) continue;
-    const cx = Math.floor(p[1]), cy = Math.round(p[2]) - 1, r = { k, x: A.x + cx, y: A.y + cy, crop: h[10]?.[k]?.[0] || '' }; if (cx === x0 + v[0] && cy === y0 + v[1]) return r; if (cx === x0 && cy === y0) under = r; }
+    const cx = Math.floor(p[1]), cy = Math.round(p[2]) - 1, r = { k, x: yX(A) + cx, y: yY(A) + cy, crop: h[10]?.[k]?.[0] || '' }; if (cx === x0 + v[0] && cy === y0 + v[1]) return r; if (cx === x0 && cy === y0) under = r; }
   return frontOnly ? null : under;
 }
 const fillCell = () => { const c = soilAt(() => true, true); return c && { ...c, fill: 1 }; };
@@ -187,6 +187,7 @@ function layoutFurniture() {
       continue;
     }
     if (r.yard) {                              // the owner's garden pieces out in the yard (floor 9)
+      r = { ...r, x: yX(r), y: yY(r) };
       const h = wd?.houses?.[r.house]; if (!h) continue;
       const soil = new Set(); for (const k of h[2]) { const p = furnPos(h, k); if (p && p[0] === 9 && G.shop.furniture[fbase(k)]?.tile) soil.add(`${Math.floor(p[1])},${Math.round(p[2]) - 1}`); }
       for (const k of h[2]) {

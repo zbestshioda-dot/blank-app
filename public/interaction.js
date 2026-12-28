@@ -60,7 +60,7 @@ function findNear() {
   const ya = AREA[here];
   if (ya?.yard) { const h = wd?.houses?.[ya.house]; if (h) for (const k of h[2]) {
     const pos = furnPos(h, k); if (!pos || pos[0] !== 9 || !G.shop.furniture[fbase(k)]?.field) continue;
-    const tile = G.shop.furniture[fbase(k)].tile, x = ya.x + pos[1], y = ya.y + pos[2] - (tile ? .5 : .9), d = Math.hypot(x - m.x, y - m.y), rr = tile ? 1.0 : 1.6;
+    const tile = G.shop.furniture[fbase(k)].tile, x = yX(ya) + pos[1], y = yY(ya) + pos[2] - (tile ? .5 : .9), d = Math.hypot(x - m.x, y - m.y), rr = tile ? 1.0 : 1.6;
     if (d < rr && d < bd) { bd = d; best = { id: 'yf:' + k, type: 'yfield', k, house: ya.house, x, y, r: rr, icon: '🌱', label: tile ? 'แปลงดิน' : 'แปลงผัก', tile }; }
   } }
   { const q = FM.act.length && fmNear(m, best, bd); if (q) { bd = q.d; best = q.b; } }   // 💍 the family at home

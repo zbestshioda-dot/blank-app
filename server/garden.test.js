@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict');
 const D = require('./data'), farm = require('./farm');
 const yard = D.YARDS[0], id = 'veg_pea';
-const a = { house: 0, x: yard.x + 4, y: yard.y + 4, money: 5000, inv: { sd_veg_pea: 2, hoe: 1, wcan: 1 },
+const a = { house: 0, x: yard.x + yard.fx + 4, y: yard.y + yard.fy + 4, money: 5000, inv: { sd_veg_pea: 2, hoe: 1, wcan: 1 },
   fpos: { gsoil: [9, 4, 4], yglass: [9, 6, 5], yship: [0] } };
 let t = Date.now(), rain = false, paid = 0;
 const noop = () => {};

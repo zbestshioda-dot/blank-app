@@ -26211,11 +26211,11 @@ Object.assign(window.LT_EN, { "ตั้งฐานตรงนี้": "Build 
   "ตู้คีบและเคาน์เตอร์แลกตั๋วที่เกมเซ็นเตอร์": "the claw machine and the ticket counter at the game centre",
   // 🌳 bigger yard
   "เปิดแปลงที่อยู่ติดกันก่อน": "Open the plot next to it first",
-  "แตะช่อง 🔒 ที่อยากเปิด (ช่องละ {}×{} ไว้ปลูกผักและจัดสวน) · แปลงใหม่ฝั่งขวา ขุดดินปลูกผักได้เพิ่มแปลงละ 5 ช่อง": "Tap the 🔒 plot you want to open ({0}×{1} each, for vegetables and decor) · each new plot on the right lets you dig 5 more soil cells",
+  "แตะช่อง 🔒 ที่อยากเปิด (ช่องละ {}×{} ไว้ปลูกผักและจัดสวน) · แปลงซ้ายสุด ขวาสุด และหลังบ้าน ขุดดินปลูกผักได้เพิ่มแปลงละ 5 ช่อง": "Tap the 🔒 plot you want to open ({0}×{1} each, for vegetables and decor) · each plot on the far left, far right and behind the house lets you dig 5 more soil cells",
   "🌳 สวนรอบบ้าน · {}/{} ส่วน": "🌳 Garden · {0}/{1} plots",
   "สวน {}/{} ส่วน": "garden {0}/{1} plots",
   "🌳 {} ขยายสวนรอบบ้านเป็น {}/{} ส่วน": "🌳 {0} expanded the house garden to {1}/{2} plots",
-  " ขยายสวนฝั่งขวาแล้วขุดได้เพิ่ม": " Open plots on the right to dig more",
-  "ขยายสวนฝั่งขวาแล้วขุดได้เพิ่ม": "Open plots on the right to dig more",
+  " ขยายสวนแล้วขุดได้เพิ่ม": " Open more plots to dig more",
+  "ขยายสวนแล้วขุดได้เพิ่ม": "Open more plots to dig more",
   "ขุดได้สูงสุด {} ช่อง{}": "You can dig up to {0} cells{1}",
 });

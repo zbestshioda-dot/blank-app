@@ -29,7 +29,7 @@ const ngSpot = k => { const g = k && targetOf(k); return g ? { ...g } : null; };
 function ngBed() {
   const h = wd?.houses?.[me.house], A = AREA['yard' + me.house]; if (!h || !A) return null;
   const L = h[2].map(k => [k, furnPos(h, k)]).filter(([k, p]) => p?.[0] === 9 && G.shop.furniture[fbase(k)]?.field), b = L.find(([k]) => !h[10]?.[k]) || L[0];
-  return b && { x: A.x + b[1][1], y: A.y + b[1][2] + .5, label: 'แปลงผัก', area: A.id };
+  return b && { x: yX(A) + b[1][1], y: yY(A) + b[1][2] + .5, label: 'แปลงผัก', area: A.id };
 }
 function ngTgt(c) {
   const m = P.get(myId), A = m && areaOf(m.x, m.y), home = () => ngSpot('door_house' + me.house);

@@ -144,7 +144,7 @@ module.exports = town => {
       markMe(a); town.wdAt = 0; return toast(a, `ส่ง${D.ITEMS[m.id].name}ไปที่บ้านแล้ว วางบนเตียง โซฟา หรือโต๊ะได้`, '🧸');
     },
     decor: (a, m) => { a.decor = m.on && inOwnHome(a) ? 1 : 0; return; },
-    homeup: (a, m) => { if (m.op !== 'go') return homeUp(a, String(m.op), m.z); if (!homeNear(a) || !a.hown) return; goHome(a); const y = inOwnHome(a) && D.YARDS[a.house]; return y && teleport(a, y.x + 16, y.y + 11.6); },   // 🏡 'go' = stand before your own front door and look at it
+    homeup: (a, m) => { if (m.op !== 'go') return homeUp(a, String(m.op), m.z); if (!homeNear(a) || !a.hown) return; goHome(a); const y = inOwnHome(a) && D.YARDS[a.house]; return y && teleport(a, y.x + y.fx + 16, y.y + y.fy + 11.6); },   // 🏡 'go' = stand before your own front door and look at it
     yfarm: (a, m) => yardFarm(a, m),
     hstyle: (a, m) => {                        // put a floor / wallpaper you own on one storey of your house
       if (!a.hown) return toast(a, 'ต้องมีบ้านของตัวเองก่อน', '🏡', false);
@@ -168,7 +168,7 @@ module.exports = town => {
       else {
         const fl = Math.round(+m.fl) || 1, x = +m.x, y = +m.y;
         if (fl === YARD_FL) {                 // out in the yard: only on ground that has been unlocked
-          if (!(x >= .7 && x <= D.YARD.w - .7 && y >= 1.5 && y <= D.YARD.h - .8)) return toast(a, 'วางตรงนี้ไม่ได้', '⚠️', false);
+          if (!require('./dig').onYard(x, y, D.YARD)) return toast(a, 'วางตรงนี้ไม่ได้', '⚠️', false);
           if (fd?.tile) {                     // soil tiles sit on the grid, one per cell, and join up with their neighbours
             const cx = Math.floor(x), cy = Math.round(y) - 1;
             if (!yardOpen(a, D.yardZone(cx + .5, cy + .5))) return toast(a, 'พื้นที่นี้ยังไม่ได้ปลดล็อก', '🔒', false);

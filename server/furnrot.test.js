@@ -42,7 +42,7 @@ T('Yard preview and saved position use the same four views for new furniture', (
   const helpers = read('interiors.js').split('\n').filter(line => /^const (fbase|furnView|furnPos|dividerDepth) =/.test(line)).join('\n');
   const layout = read('garden.js').match(/function addWall[\s\S]*?function layoutFurniture[\s\S]*?\n}/)[0];
   const h = { 2: [], 7: {} }, G = { shop: { furniture }, areas: [{ yard: true, house: 0, x: 0, y: 0 }] };
-  const render = new Function('G', 'wd', 'placing', 'atlas', `let roomFurniture, roomWalls, myFurnHit; const plOpt = () => null; const me = {house:0};
+  const render = new Function('G', 'wd', 'placing', 'atlas', `let roomFurniture, roomWalls, myFurnHit; const plOpt = () => null, yX = A => A.x, yY = A => A.y; const me = {house:0};
     ${helpers}
     ${layout}
     layoutFurniture(); return [roomFurniture[0][0],roomFurniture[0][5]];`);
