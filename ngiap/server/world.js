@@ -11,6 +11,8 @@ class World {
   static unpack(o) { if (!o || o.v !== 1) throw new Error('เซฟอ่านไม่ได้'); const w = new this(o.id, 1); w.g = this.read(o.g); w.seats = o.seats.map(s => ({ ...s, send: null, ack: 0, q: [], inp: { ...HOLD }, told: new Set(), w: '', i: '', miss: 0, p: w.g.ps.find(p => p.id === s.id) })).filter(s => s.p); w.g.ps = w.seats.map(s => s.p); return w; }
   sit(s) { const p = this.g.newP(s.id); p.x += (s.id % 3) * .7 - .5; p.y -= s.id % 2 * .5; if (!this.g.free(p.x, p.y, .3)) { p.x = this.g.m.start.x; p.y = this.g.m.start.y; } p.tol = .3; p.away = s.send ? 0 : 1; s.p = p; s.inp = { ...HOLD }; s.q = []; s.ack = s.ack || 0; s.told = new Set(); s.w = s.i = ''; s.miss = 0; this.g.ps.push(p); }
   // เล่นพร้อมกัน 8 คน ทั้งโลกมีได้ 24 ตัวละคร · ไม่ลบของใครเพื่อให้คนใหม่เข้า
+  // เข้าได้ไหม: 0 หรือรหัสที่ใช้ปิดสาย
+  door() { return 0; }
   // คนใหม่ หรือคนเดิมที่หลุดแล้วกลับมา
   join(token, send) { let s = token && this.seats.find(q => q.token === token); if (!s) { if (this.seats.filter(q => q.send).length >= MAX) return null; if (this.seats.length >= CREW) return null; let id = 1; while (this.seats.some(q => q.id === id)) id++; s = { id, token: rid() }; this.seats.push(s); this.sit(s); } const old = s.send; s.send = send; if (old && old.close) old.close(4004); s.last = Date.now(); s.ack = 0; s.q = []; s.told = new Set(); s.w = s.i = ''; s.p.away = 0; this.overAt = 0; send({ hi: s.token, id: s.id }); this.g.ended(); return s; }
   leave(s, send) { if (s.send !== send) return; s.send = null; s.inp = { ...HOLD }; s.p.away = 1; s.p.act = null; s.p.charge = -1; for (const z of s.p.grabs) z.st = 'chase'; s.p.grabs = []; this.g.ended(); }
@@ -27,7 +29,7 @@ class World {
   tick() {
     const g = this.g, live = this.seats.filter(s => s.send); if (!live.length) { this.empty += DT; return; } this.empty = 0; const now = Date.now();
     if (!g.over) { const I = g.ps.map(p => { const s = this.seats.find(q => q.p === p); if (!s || !s.send) return HOLD; if (now - s.last > 5000) { p.away = 1; return HOLD; } const u = s.q.shift(); if (u) { s.inp = u.i; s.ack = u.n; s.miss = 0; for (const c of u.c) this.act(s, c); } else if (++s.miss > 6) s.inp = { ...HOLD }; return { ...s.inp }; }); g.stepAll(DT, I); }
-    if (++this.n % 2 && !g.over) return; const ev = g.ev; g.ev = []; if (ev.some(e => NOW[e.k])) this.hot = 1; if (g.over) { if (this.overAt) return; this.overAt = 1; } const w = JSON.stringify(this.world()); for (const s of live) this.view(s, ev, w);
+    if (++this.n % 2 && !g.over) return; const ev = g.ev; g.ev = []; if (ev.some(e => NOW[e.k])) this.hot = 1; if (g.over) { if (this.overAt) return; this.overAt = 1; } const w = JSON.stringify(this.world()); for (const s of live) if (s.send) this.view(s, ev, w);
   }
   world() { const g = this.g; return { d: g.m.doors.map(d => (d.open ? 1 : 0) | (d.broken ? 2 : 0) | (d.lock ? 4 : 0) | (d.hp < d.max ? 8 : 0)), b: g.m.boxes.reduce((a, b, i) => a | (b.done ? 1 << i : 0), 0), s: g.spk.on > 0 ? 30 : 0, c: g.spk.cd > 0 && g.spk.on <= 0 ? 75 : 0, g: g.got, h: g.home, r: g.got ? null : [r2(g.m.radio.x), r2(g.m.radio.y)], f: g.t > g.rainAt && g.t < g.rainEnd ? 1 : 0, n: this.seats.filter(s => s.send).length }; }
   view(s, ev, w) {

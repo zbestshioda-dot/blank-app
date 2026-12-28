@@ -2,18 +2,27 @@
 // ของในตัว ท้อง และเชื้อ ส่งให้เจ้าตัวคนเดียว · ของในตู้ที่ยังค้นไม่ถึงส่งแค่จำนวน
 const { World, HOLD, r2, r32, num } = require('./world.js'), { Town, isW } = require('../public/js/town/sim.js'), { I, RCP, DAY } = require('../public/js/town/items.js'), { adiff } = require('../public/js/sim.js'), { WK, BODY } = require('../public/js/town/net.js'), { PS } = require('../public/js/net.js'), hyp = Math.hypot;
 const ALL = { day: 1, power: 1, tapoff: 1, omen: 1, goal: 1, sign: 1, speaker: 1, dead: 1, downed: 1, helped: 1 }, HUSH = ['tired', 'no', 'get', 'heal', 'swap', 'open', 'found', 'made', 'ate', 'place', 'ditch', 'break', 'cutself', 'guard', 'sprain', 'sleep', 'woke', 'up1', 'note', 'stage', 'scratch', 'bite'], CMD = new Set(['close', 'take', 'all', 'put', 'drop', 'dropw', 'arm', 'ditch', 'belt', 'use', 'quick', 'craft', 'use2', 'sign', 'cut', 'wake']);
-const cry = 12, clean = s => String(s || '').replace(/[^\p{L}\p{M}\p{N} ]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 14);
+const cry = 12, line = v => typeof v !== 'string' ? '' : v.replace(/[\p{C}\s]+/gu, ' ').trim().slice(0, 60), clean = s => String(s || '').replace(/[^\p{L}\p{M}\p{N} ]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 14);
 class TownWorld extends World {
   make(seed) { return new Town(seed, 1); } static read(o) { return Town.unpack(o); }
-  pack() { return { ...super.pack(), kind: 'town', seats: this.seats.map(s => ({ id: s.id, token: s.token, name: s.name })) }; }
+  pack() { return { ...super.pack(), kind: 'town', owner: this.owner, lock: this.lock, seats: this.seats.map(s => ({ id: s.id, token: s.token, name: s.name, out: s.out })) }; }
+  static unpack(o) { const w = super.unpack(o); w.owner = o.owner || Math.min(...w.seats.map(s => s.id)); w.lock = o.lock ? 1 : 0; return w; }
+  // คนที่ถูกให้ออกเข้าไม่ได้จนกว่าเจ้าของเมืองจะให้กลับ · ล็อกแล้วคนใหม่เข้าไม่ได้ คนเดิมเข้าได้
+  door(token) { const s = token && this.seats.find(s => s.token === token); return s ? s.out ? 4005 : 0 : this.lock ? 4006 : 0; }
   sit(s) { const n = this.g.ps.length; super.sit(s); if (!n) return; const g = this.g, o = g.p; g.p = s.p; for (const [k, c] of [['school', 1], ['broom', 1], ['water', 1], ['can', 1]]) g.gain(s.p, g.mk(k, c)); g.p = o; }
-  join(token, send, name) { const had = this.seats.some(s => s.token === token), s = super.join(token, send); if (!s) return null; name = clean(name); if (name) s.name = name; s.full = 1; s.bs = s.vs = ''; s.talk = 0; this.g.crewUp(); if (!had) this.g.jot(s.id, 'in'); return s; }
+  join(token, send, name) { if (this.door(token)) return null; const had = this.seats.some(s => s.token === token), s = super.join(token, send); if (!s) return null; name = clean(name); if (name) s.name = name; if (!this.owner) this.owner = s.id; s.full = 1; s.bs = s.vs = ''; s.talk = 0; this.g.crewUp(); if (!had) this.g.jot(s.id, 'in'); return s; }
   leave(s, send) { const was = s.send === send; super.leave(s, send); if (was) { s.p.slp = 0; s.p.open = null; } }
+  // คำสั่งของเจ้าของเมือง · ให้ใครออกแล้วล็อกเมืองด้วย ไม่งั้นเขาเข้าใหม่ด้วยลิงก์เดิมได้ทันที · ตัวละครและของเขายังเก็บไว้
+  host(s, v) {
+    if (s.id !== this.owner || !v || typeof v !== 'object') return; if (v.c === 'lock') { this.lock = v.on ? 1 : 0; this.hot = 1; return; } const q = this.seats.find(q => q.id === v.id); if (!q || q === s) return;
+    if (v.c === 'kick' && !q.out) { q.out = 1; this.lock = 1; this.g.jot(q.id, 'kick'); const f = q.send; if (f) { this.leave(q, f); if (f.close) f.close(4005); } } else if (v.c === 'back') q.out = 0; else if (v.c === 'give' && !q.out) { this.owner = q.id; this.g.jot(q.id, 'host'); } else return; this.hot = 1;
+  }
   act(s, k) {
     const g = this.g, p = s.p, c = Array.isArray(k) ? k[0] : k, v = Array.isArray(k) ? k[1] : null; g.p = p;
+    if (c === 'host') return this.host(s, v); if (c === 'memo') { const t = line(v); if (!t || g.t < (s.memo || 0)) return; s.memo = g.t + 5; g.jot(s.id, 'memo', t); return; }
     if (c === 'reborn') { if (p.st !== 'dead') return; s.p = g.reborn(p); g.jot(s.id, 'new'); s.p.tol = .3; s.p.away = 0; s.bs = s.vs = ''; return; }
     if (c === 'yield') { if (p.st === 'down') g.die(p); return; }
-    if (c === 'word') { if (p.st === 'dead' || !Number.isInteger(v) || v < 0 || v > 7 || g.t < s.talk) return; s.talk = g.t + 1.5; g.emit({ k: 'word', w: v }); if (!p.st) { g.noise(p.x, p.y, 4, 'p'); g.ev[g.ev.length - 1].mute = 1; } return; }
+    if (c === 'word') { if (p.st === 'dead' || !Number.isInteger(v) || v < 0 || v > 7 || g.t < s.talk) return; s.talk = g.t + 1.5; g.emit({ k: 'word', w: v }); { g.noise(p.x, p.y, p.st ? 10 : 4, 'p'); g.ev[g.ev.length - 1].mute = 1; } return; }
     if (!g.on(p)) return; if (c === 'do') { const m = this.fix(p, v); if (m) g.do(m); return; }
     if (p.slp) p.slp = 0; if (c === 'light' && !p.light && p.batt <= 0) return; super.act(s, k);
   }
@@ -29,7 +38,7 @@ class TownWorld extends World {
   // ---------- สภาพเมือง: เทียบกับที่ส่งไปแล้ว ----------
   dv(d) { return (d.open ? 1 : 0) | (d.broken ? 2 : 0) | (d.lock ? 4 : 0) | (d.br ? 8 : 0) | (d.cur ? 16 : 0) | d.bd << 5 | Math.ceil(d.hp / 25) << 8 | Math.ceil(d.max / 25) << 16; }
   bv(b) { return b.items ? [b.n, b.items.length, b.items.slice(0, b.n)] : 0; }
-  misc() { const g = this.g, L = this.seats.filter(s => s.send); return { on: g.on1 ? 1 : 0, tap: g.ck < g.tap ? 1 : 0, base: g.base, goal: g.step1, lives: g.lives, spk: g.spk.on > 0 ? 30 : 0, cd: g.spk.cd > 0 && g.spk.on <= 0 ? 75 : 0, rain: g.ck > g.rainAt && g.ck < g.rainEnd ? 1 : 0, bx: g.st.boxes, made: g.st.made, crew: L.length, bed: L.filter(s => s.p.slp).length, names: Object.fromEntries(this.seats.filter(s => s.name).map(s => [s.id, s.name])) }; }
+  misc() { const g = this.g, L = this.seats.filter(s => s.send); return { on: g.on1 ? 1 : 0, tap: g.ck < g.tap ? 1 : 0, base: g.base, goal: g.step1, lives: g.lives, spk: g.spk.on > 0 ? 30 : 0, cd: g.spk.cd > 0 && g.spk.on <= 0 ? 75 : 0, rain: g.ck > g.rainAt && g.ck < g.rainEnd ? 1 : 0, bx: g.st.boxes, made: g.st.made, crew: L.length, bed: L.filter(s => s.p.slp).length, host: this.owner, lock: this.lock || 0, here: L.map(s => s.id), out: this.seats.filter(s => s.out).map(s => s.id), names: Object.fromEntries(this.seats.filter(s => s.name).map(s => [s.id, s.name])) }; }
   world() {
     const g = this.g, m = g.m, P = this.sn || (this.sn = { of: g, d: [], b: [], q: new Map(), t: new Map(), g: 0, l: 0, w: [], map: new Uint8Array(4096), s: '' }), w = {}; let any = 0; const add = (k, v) => { (w[k] = w[k] || []).push(v); any = 1; };
     m.doors.forEach((d, i) => { const v = this.dv(d); if (P.d[i] !== v) { P.d[i] = v; add('d', [i, v]); } }); const L = g.ps.filter(p => !p.away), all = !P.b.length, turn = this.n >> 1;
@@ -46,7 +55,7 @@ class TownWorld extends World {
     const B = JSON.stringify(b), v = JSON.stringify([p.inv, p.ws, p.belt, p.read]); if (B !== s.bs) { s.bs = B; m.b = b; } if (v !== s.vs) { s.vs = v; m.v = JSON.parse(v); }
   }
   org(e) { return [Math.floor(e.x) - 60, Math.floor(e.y) - 60]; } all(e) { return ALL[e.k]; } own(e) { return HUSH.includes(e.k); }
-  row(q) { const w = q.ws[q.w] || q.ws[0], r = [q.id, r32(q.x), r32(q.y), Math.round(adiff(q.a, 0) * 32), PS.indexOf(q.st) | (q.light ? 4 : 0) | (q.sneak ? 8 : 0) | (q.slp ? 16 : 0) | (q.swing > 0 ? 32 : 0) | (q.pushT > .1 ? 64 : 0) | (q.grabs.length ? 128 : 0) | (q.torch > 0 ? 256 : 0) | (q.bag ? 512 : 0) | (q.arm ? 1024 : 0), WK.indexOf(w.k)]; if (q.st === 'down') r.push(Math.ceil(q.dn)); return r; }
+  row(q) { const w = q.ws[q.w] || q.ws[0], r = [q.id, r32(q.x), r32(q.y), Math.round(adiff(q.a, 0) * 32), PS.indexOf(q.st) | (q.light ? 4 : 0) | (q.sneak ? 8 : 0) | (q.slp ? 16 : 0) | (q.swing > 0 ? 32 : 0) | (q.pushT > .1 ? 64 : 0) | (q.grabs.length ? 128 : 0) | (q.torch > 0 ? 256 : 0) | (q.bag ? 512 : 0) | (q.arm ? 1024 : 0) | (this.g.works(q) ? 2048 : 0) | (q.haul ? 4096 : 0) | (q.by ? 8192 : 0), WK.indexOf(w.k)]; if (q.st === 'down') r.push(Math.ceil(q.dn)); return r; }
   pass(s, e, eye, m) { if (e.k === 'word' && e.pid !== s.id) { const q = this.g.ps.find(q => q.id === e.pid); if (!q || hyp(q.x - eye.x, q.y - eye.y) > cry) return; } super.pass(s, e.k === 'stage' || e.k === 'note' || !e.where || e.pid === s.id ? e : { ...e, where: undefined }, eye, m); }
 }
 void HOLD; void num; void isW;

@@ -3,9 +3,9 @@
 const N = typeof module !== 'undefined', NET = N ? require('../net.js') : root.NET, SIM = N ? require('../sim.js') : root.SIM, { Town } = N ? require('./sim.js') : root.TSIM, G = SIM.Game.prototype;
 const WK = ['fist', 'knife', 'pan', 'hammer', 'crowbar', 'nailbat', 'spear', 'maul', 'broom', 'bat', 'cleaver'];
 // [ช่องของร่างกาย, ส่งละเอียดแค่ไหน]
-const BODY = [['food', 2], ['water', 2], ['wake', 2], ['batt', 2], ['torch', 5], ['wound', 60], ['ill', 200], ['since', 10], ['guard', 1], ['arm', 1], ['w8', .1], ['cap', 1], ['kills', 1], ['slp', 1], ['norun', 1], ['str', .1], ['where'], ['bag'], ['open']], WORD = ['มานี่', 'หยุด', 'เงียบ', 'หนี', 'ช่วยด้วย', 'เจอของ', 'ของหมด', 'ตกลง'], PAD = { k: '?', n: 0 };
+const BODY = [['food', 2], ['water', 2], ['wake', 2], ['batt', 2], ['torch', 5], ['wound', 60], ['ill', 200], ['since', 10], ['guard', 1], ['arm', 1], ['w8', .1], ['cap', 1], ['kills', 1], ['slp', 1], ['norun', 1], ['str', .1], ['where'], ['bag'], ['open'], ['haul'], ['by']], WORD = ['มานี่', 'หยุด', 'เงียบ', 'หนี', 'ช่วยด้วย', 'เจอของ', 'ของหมด', 'ตกลง'], PAD = { k: '?', n: 0 };
 class TNet extends NET.over(Town) {
-  constructor(url, done, WS, token) { super(url, done, WS, token); this.co = 1; this.WK = WK; this.wipe(); this.words = []; this.names = {}; }
+  constructor(url, done, WS, token) { super(url, done, WS, token); this.co = 1; this.WK = WK; this.wipe(); this.words = []; this.names = {}; this.owner = 0; this.locked = 0; this.here = []; this.outs = []; }
   wordOf(id) { const w = this.words.find(w => w.id === id); return w ? WORD[w.n] : ''; } tagOf(q) { return this.wordOf(q.id) || (q.slp ? 'หลับอยู่' : q.st === 'dead' ? '' : this.names[q.id] || ''); }
   nm(id) { return id === this.id ? 'เรา' : this.names[id] || 'คนที่ ' + (id + 1); }
   wipe() { const m = this.m; for (const b of m.boxes) { b.items = null; b.n = 0; b.key = undefined; } this.piles = []; this.things = []; this.map = new Uint8Array(4096); this.power = this.tap = 1e12; this.crew1 = 1; this.beds1 = 0; this.log = []; this.fields.clear(); this.gen++; }
@@ -22,10 +22,10 @@ class TNet extends NET.over(Town) {
     if (w.q) for (const [id, x, y, mine, items] of w.q) { const q = this.piles.find(q => q.id === id); if (x == null) this.piles = this.piles.filter(o => o !== q); else if (q) Object.assign(q, { items, mine }); else this.piles.push({ id, x, y, mine, items, n: 999 }); }
     if (w.t) { for (const [id, k, x, y, n, on] of w.t) { const t = this.things.find(t => t.id === id); if (k == null) this.things = this.things.filter(o => o !== t); else if (t) Object.assign(t, { n, on }); else this.things.push({ id, k, x, y, n, on, left: 999 }); } this.gen++; }
     if (w.w) { const T = m.taps.concat(m.fish); for (const [i, v] of w.w) { const t = T[i]; if (t.n != null) t.n = v; else if (t.k === 'tap') t.gas = v; else t.left = v; } } if (w.m) for (const i of w.m) this.map[i] = 1;
-    const s = w.s; if (s) { this.power = s.on ? 1e12 : 0; this.tap = s.tap ? 1e12 : 0; this.base = s.base; this.step1 = s.goal; this.lives = s.lives; if (!s.spk !== !(this.spk.on > 0)) this.spk.on = s.spk; if (!s.cd !== !(this.spk.cd > 0)) this.spk.cd = s.cd; this.rainTo = s.rain; this.st.boxes = s.bx; this.st.made = s.made; this.crew1 = s.crew; this.beds1 = s.bed; this.names = s.names; }
+    const s = w.s; if (s) { this.power = s.on ? 1e12 : 0; this.tap = s.tap ? 1e12 : 0; this.base = s.base; this.step1 = s.goal; this.lives = s.lives; if (!s.spk !== !(this.spk.on > 0)) this.spk.on = s.spk; if (!s.cd !== !(this.spk.cd > 0)) this.spk.cd = s.cd; this.rainTo = s.rain; this.st.boxes = s.bx; this.st.made = s.made; this.crew1 = s.crew; this.beds1 = s.bed; this.names = s.names; this.owner = s.host; this.locked = s.lock; this.here = s.here; this.outs = s.out; }
   }
   pals(m) {
-    const c = this.c, L = [c]; for (const r of m.o) { let q = this.ps.find(p => p !== c && p.id === r[0]); if (!q) { q = this.newP(r[0]); q.q = []; q.x = r[1] / 32; q.y = r[2] / 32; } if (q.q.length && Math.hypot(q.q[q.q.length - 1][1] - r[1] / 32, q.q[q.q.length - 1][2] - r[2] / 32) > 4) q.q = []; q.q.push([m.t, r[1] / 32, r[2] / 32, r[3] / 32]); if (q.q.length > 5) q.q.shift(); const f = r[4]; q.st = NET.PS[f & 3]; q.light = f >> 2 & 1; q.sneak = f >> 3 & 1; q.slp = f >> 4 & 1; if (f & 32 && !(q.swing > 0)) q.swing = .22; q.pushT = f & 64 ? .4 : 0; q.held = f >> 7 & 1; q.torch = f >> 8 & 1; q.bag = f >> 9 & 1 ? 'school' : ''; q.arm = f >> 10 & 1; q.ws = [{ k: WK[r[5]] || 'fist', hp: 1 }]; q.dn = r[6] || 0; L.push(q); } this.ps = L;
+    const c = this.c, L = [c]; for (const r of m.o) { let q = this.ps.find(p => p !== c && p.id === r[0]); if (!q) { q = this.newP(r[0]); q.q = []; q.x = r[1] / 32; q.y = r[2] / 32; } if (q.q.length && Math.hypot(q.q[q.q.length - 1][1] - r[1] / 32, q.q[q.q.length - 1][2] - r[2] / 32) > 4) q.q = []; q.q.push([m.t, r[1] / 32, r[2] / 32, r[3] / 32]); if (q.q.length > 5) q.q.shift(); const f = r[4]; q.st = NET.PS[f & 3]; q.light = f >> 2 & 1; q.sneak = f >> 3 & 1; q.slp = f >> 4 & 1; if (f & 32 && !(q.swing > 0)) q.swing = .22; q.pushT = f & 64 ? .4 : 0; q.held = f >> 7 & 1; q.torch = f >> 8 & 1; q.bag = f >> 9 & 1 ? 'school' : ''; q.arm = f >> 10 & 1; q.work = f >> 11 & 1; q.haul = f >> 12 & 1; q.by = f >> 13 & 1; q.ws = [{ k: WK[r[5]] || 'fist', hp: 1 }]; q.dn = r[6] || 0; L.push(q); } this.ps = L;
     for (const e of m.e) if (e.k === 'word') { this.words = this.words.filter(w => w.id !== e.pid); this.words.push({ id: e.pid, n: e.w, t: 3 }); }
   }
   // ---------- คำสั่ง ----------
@@ -36,6 +36,11 @@ class TNet extends NET.over(Town) {
   static rcp(id) { return (N ? require('./items.js') : root.ITEMS).RCP.find(r => r.id === id); }
   use() { const p = this.p; if (p.slp) return this.do({ c: 'wake' }); super.use(); }
   torch() { if (!this.c.light && this.c.batt <= 0) return; super.torch(); } tap1(a) { this.cmd('tap', Math.round(a * 100) / 100); } word(n) { this.cmd('word', n); } reborn() { this.cmd('reborn'); } yield1() { this.cmd('yield'); }
+  // ล้มอยู่ก็คลานได้ เดาล่วงหน้าเหมือนการเดิน · เพื่อนทำงานอยู่ไหมรู้จากแถวข้อมูล
+  run(u) { if (this.c.st !== 'down') return super.run(u); const keep = this.p; this.p = this.c; this.crawl(this.c, .05, { mx: u.i[0] / 100, my: u.i[1] / 100 }); this.p = keep; }
+  works(q) { return !!q.work; } swing(q) { if (!this.c.haul) super.swing(q); }
+  // เจ้าของเมือง: { c: 'lock', on } { c: 'kick' | 'back' | 'give', id } · โน้ตในสมุด
+  boss(m) { this.cmd('host', m); } memo(t) { this.cmd('memo', t); }
   bitten() { } fallen() { } ended() { } pack() { return null; }
   step(dt, i) { super.step(dt, i); for (const w of this.words) w.t -= dt; this.words = this.words.filter(w => w.t > 0); }
 }

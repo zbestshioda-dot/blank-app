@@ -137,7 +137,7 @@ class Game {
   stepAll(dt, I) {
     if (this.over) return; this.t += dt;
     this.world(dt);
-    this.ps.forEach((p, n) => { this.p = p; if (p.st === 'down') { if (!p.away && (p.dn -= dt) <= 0) { p.st = 'dead'; this.ended(); } } else if (this.on(p)) this.pstep(dt, I[n] || { mx: 0, my: 0 }); });
+    this.ps.forEach((p, n) => { this.p = p; if (p.st === 'down') { if (!p.away && (p.dn -= dt) <= 0) { p.st = 'dead'; this.ended(); } else if (!p.away && this.crawl) this.crawl(p, dt, I[n] || { mx: 0, my: 0 }); } else if (this.on(p)) this.pstep(dt, I[n] || { mx: 0, my: 0 }); });
     this.mob(dt); this.held(dt);
     this.p = this.ps[0];
   }
