@@ -156,13 +156,13 @@ function lbookPanel(p) {
     <button class="lbX" title="ปิด" aria-label="ปิด" data-m="${lbJ({ fn: 'lbClose' })}"><img src="assets/ui/book/close.webp" alt=""></button>${p.pg > 0 ? `<button class="lbNav prev" aria-label="หน้าก่อน" data-m="${go(p.pg - 1)}"><img src="assets/ui/book/prev.webp" alt=""></button>` : ''}${p.pg < views.length - 1 ? `<button class="lbNav next" aria-label="หน้าถัดไป" data-m="${go(p.pg + 1)}"><img src="assets/ui/book/next.webp" alt=""></button>` : ''}${p.see ? lbSeeHtml(p.see) : ''}</div></div>`;
 }
 // ---------- stickers: every picture is painted once on its own canvas, with the white rim of a die-cut sticker (gold for rare ones); what you don't have yet = its shadow on the paper
-const LB_IM = new Map(), LB_CV = new Map(), lbFishSrc = id => `assets/fish/s/${G.items[id].spr.slice(5)}.webp?v=1`;
+const LB_IM = new Map(), LB_CV = new Map(), lbFishSrc = id => `assets/items2/${id}.webp`;
 const lbIm = src => { let e = LB_IM.get(src); if (!e) { e = new Image(); e.src = src; LB_IM.set(src, e); if (LB_IM.size > 140) LB_IM.delete(LB_IM.keys().next().value); } return e.complete && e.naturalWidth ? e : null; };
 const lbCv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const lbFit = (im, W, H, m, up) => g => { const k = Math.min((W - 2 * m) / im.width, (H - 2 * m) / im.height, up), w = im.width * k, h = im.height * k; g.imageSmoothingQuality = 'high'; g.drawImage(im, (W - w) / 2, (H - h) / 2, w, h); };
 const LB_PIC = {   // (id, W, H, m = margin for the rim, R = screen pixels per CSS px, big) → a painter once the picture is in
   f: (id, W, H, m, R, big) => { const im = lbIm(big && fishBig(id) || lbFishSrc(id)); return im && lbFit(im, W, H, m, 3); },
-  t: (id, W, H, m) => { const it = G.items[id], im = lbIm(`assets/${it.img || 'bld/' + it.spr}.webp`); return im && lbFit(im, W, H, m, 3); },
+  t: (id, W, H, m) => { const im = lbIm(`assets/items2/${id}.webp`); return im && lbFit(im, W, H, m, 3); },
   p: (id, W, H, m) => { const a = PET_AT?.pets[id]; if (!a || !petGet()) return null; const [bx, by, bw, bh] = petBox(a.row), k = Math.min((W - 2 * m) / bw, (H - 2 * m) / bh), n = Math.max(1, Math.ceil(k)); return g => { const t = lbCv(bw * n, bh * n), q = t.getContext('2d'); q.imageSmoothingEnabled = false; petDraw(q, bx, a.row * PET_AT.cell + by, bw, bh, 0, 0, bw * n, bh * n); g.imageSmoothingQuality = 'high'; g.drawImage(t, (W - bw * k) / 2, (H - bh * k) / 2, bw * k, bh * k); t.width = 0; }; },
   o: (id, W, H, m, R, big, on) => { const sh = OUTFIT_SHEET[G.outfitDefs[id]?.base || id]; if (!chImg || !CH_ATLAS || !sh || !chStill(() => svChar(sh, me.gender))) return null; return g => chStill(() => drawCharTo(g, { g: me.gender, lk: on || big ? me.look || {} : { hs: 'bald' }, of: id }, W / 2, H - m, (H - 2 * m) / 1.04 / CH_REF, 'front', 0)); },
 };

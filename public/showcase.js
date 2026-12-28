@@ -50,7 +50,7 @@ function eggCrack(tier, done) {
     const d = document.createElement('div'); d.className = 'hatchPop brHat'; d.innerHTML = `<div><small>กำลังฟัก...</small><span>${[1, 2, 3, 4].map(n => brImg('egg' + n)).join('')}</span></div>`; document.body.appendChild(d); const L = [...d.querySelectorAll('img')], show = n => { L.forEach((e, i) => e.classList.toggle('on', i === n)); FX.play(n === 3 ? 'chime' : 'pop'); };
     show(0); [900, 1700, 2500].forEach((t, i) => setTimeout(() => show(i + 1), t)); return void setTimeout(() => { d.remove(); done(); }, 3000);
   }
-  const d = document.createElement('div'); d.className = 'hatchPop'; d.innerHTML = `<div><small>🐣 กำลังฟัก...</small><img src="assets/it/petegg${tier > 1 ? tier : ''}.webp" width="120" height="120" alt="" style="image-rendering:pixelated"><canvas class="fspr" data-spr="egg_h1" width="120" height="120" style="display:none"></canvas></div>`;   // the egg from the bag (the old drawing of the epic one had a hole in it)
+  const d = document.createElement('div'); d.className = 'hatchPop'; d.innerHTML = `<div><small>🐣 กำลังฟัก...</small><img src="assets/items2/petegg${tier > 1 ? tier : ''}.webp" width="120" height="120" alt="" style="image-rendering:pixelated"><canvas class="fspr" data-spr="egg_h1" width="120" height="120" style="display:none"></canvas></div>`;   // the egg from the bag (the old drawing of the epic one had a hole in it)
   document.body.appendChild(d); const c = d.querySelector('canvas'); FX.play('pop');
   [1, 2, 3, 4].forEach((n, i) => setTimeout(() => { d.querySelector('img')?.remove(); c.style.display = ''; c.dataset.spr = 'egg_h' + n; bindSpr(d); FX.play(n === 4 ? 'chime' : 'pop'); }, 450 + i * 450));
   setTimeout(() => { d.remove(); done(); }, 2500);
