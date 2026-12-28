@@ -83,8 +83,8 @@ getJson(`assets/atlas.json?v=${AV}f`).then(j => {
         if (atlasImg) return;
         const c = document.createElement('canvas');
         c.width = j.size[0] / 2; c.height = j.size[1] / 2;
-        c.getContext('2d').drawImage(small, 0, 0, c.width, c.height);
-        atlasImg = c;
+        const put = m => c.getContext('2d').drawImage(m, 0, 0, c.width, c.height); put(small);
+        atlasImg = c; KEPT.push(() => { if (atlasImg === c) bootImg(base + '_lite.webp?v=' + AV, 15000).then(put); });
       });
     };
     const timer = setTimeout(rescue, 6500);

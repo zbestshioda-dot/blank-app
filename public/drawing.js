@@ -540,9 +540,11 @@ function drawSprinkler(e, X, Y, t) {
 }
 // a crop on a soil tile: wet soil darkens, a dry one asks for water; the plant goes seed -> sprout -> leafy -> budding -> ripe
 // a sheet copied onto a canvas of our own once it is in: some phones mix up the memory of pictures they let go and draw another one in its place (25 Dec: beds covered in snowy leaves)
+const KEPT = [];   // paints each one again (gfxRecover: a phone empties canvases while the game is in the background)
 function keptSheet(src) {
-  const c = document.createElement('canvas'), im = new Image(); c.naturalWidth = 0; c.complete = false;
-  im.onload = () => { c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); c.naturalWidth = c.width; c.complete = true; }; late(() => { im.src = src; }); return c;
+  const c = document.createElement('canvas'); c.naturalWidth = 0; c.complete = false;
+  const go = () => { const im = new Image(); im.onload = () => { c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); c.naturalWidth = c.width; c.complete = true; }; im.src = src; };
+  KEPT.push(() => { if (c.complete) go(); }); late(go); return c;
 }
 const CROP_TINT = {};
 const CROP_IMG = keptSheet('assets/garden-crops.webp?v=1');
