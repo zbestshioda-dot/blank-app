@@ -183,9 +183,10 @@ function draw(t) {
     } }]);
     for (const st of wd?.stalls || []) if (vis(st.x, st.y, 4)) ents.push([st.y + .3, 41, { draw(X, Y) { drawStall(st, X, Y); } }]);
   }
-  if (A?.id === 'town') { xtraEnts(ents, vis); wkEnts(ents, vis); cuEnts(ents, vis); nyEnts(ents, vis); }
+  if (A?.id === 'town') { xtraEnts(ents, vis); wkEnts(ents, vis); cpEnts(ents, vis); cuEnts(ents, vis); nyEnts(ents, vis); }
   if (TOX && A?.id === 'toxic') for (const n of TOX) if ((n.hp > 0 || n.k === 'tree') && vis(n.x, n.y, 3)) ents.push([n.y + .3, 77, n]);
   if (Date.now() + clockOff < (G.xmasEnd || 0) && vis(XMAS_DEER.x, XMAS_DEER.y, 3)) ents.push([XMAS_DEER.y + .3, 6, XMAS_DEER]);   // 🎄 the showcase reindeer pulling the sleigh   // manholes, puddles, grass tufts lie flat
+  gstEnts(ents, vis);   // 🌼 guestview.js
   if (myRoom?.rk === 'house') fmEnts(ents, vis); else FM.act = [];   // 💍 family.js
   seaEnts(ents, vis);   // ⛄ season.js
   for (const tr of G.trees) if (vis(tr[0] + .5, tr[1] + 1, 4) && !hqHides(tr[0] + .5, tr[1] + .5)) ents.push([tr[1] + .95, 2, tr]);
@@ -317,9 +318,10 @@ function draw(t) {
     if (s.type === 'door' && s.house !== undefined || s.type === 'apin') continue;
     if (s.type === 'hdoor' && !hgDoor(s)) continue;
     if (s.type === 'yzone' && yzOpen(s.idx, s.z)) continue;
-    const under = (s.type === 'proj' || s.type === 'craft') && (() => { const o = P.get(myId); return o && Math.abs(o.rx - s.x) < 2.6 && o.ry < s.y - .4 && o.ry > s.y - 3.6; })();   // you stand behind it: the sign steps aside
+    const under = (s.type === 'proj' || s.type === 'craft' || s.type === 'capsule') && (() => { const o = P.get(myId); return o && Math.abs(o.rx - s.x) < 2.6 && o.ry < s.y - .4 && o.ry > s.y - 3.6; })();   // you stand behind it: the sign steps aside
     if (s.type === 'proj' && !under) { const pc = PROJ?.cur ? Math.floor(PROJ.cur.got / PROJ.cur.goal * 100) : 0; sign(`🏗️ สร้างเมืองด้วยกัน${pc ? ` · ${pc}%` : ''}`, px, py - TS * 2.3, { size: TS * .3, bg: 'rgba(200,110,30,.95)', border: '#ffd77a' }); }   // the donation box's name
     if (s.type === 'craft' && !under) sign('🔨 โรงช่างคราฟ', px + TS * .5, py - TS * 2.7, { size: TS * .34, bg: 'rgba(170,95,25,.95)', border: '#ffd77a' });   // floating sign over the workshop
+    if (s.type === 'capsule') { if (!under) sign('📮 แคปซูลเวลา', px, py - TS * 2.35, { size: TS * .3, bg: 'rgba(40,58,120,.95)', border: '#ffd77a' }); continue; }   // the chest stands there itself (capsuleview.js)
     if (s.type === 'square' || s.type === 'bboard') { drawBoardSign(s, px, py, t); continue; }   // the two boards: a wooden name (bboard.js)
     if (STAFF_AT[s.id]) continue;   // a shopkeeper / guide stands here: no floating sticker over their head
     const ic = s.type === 'door' ? '🚪' : s.type === 'hdoor' ? (hgDoor(s)?.[2] >= 0 && !hgDoor(s)[3] ? '🔒' : '🚪') : s.icon || '', iy = py - TS * (s.type === 'gate' ? 1.1 : 1.7) + Math.sin(t / 380 + s.x) * 3, pi = pxAt(ic);

@@ -16,6 +16,7 @@ module.exports = town => {
     wwjoin: (a, m) => { if (!town.ww || town.ww.ph !== 'warn') return; if (m.ok) { town.ww.joined.add(a.id); toast(a, '✅ ลงทะเบียนร่วมคืนหมาป่าแล้ว! เตรียมวิ่งหนีได้เลย', '🐺'); } else { town.ww.joined.delete(a.id); toast(a, '🛡️ ข้ามคืนหมาป่ารอบนี้แล้ว ใช้ชีวิตและเข้าบ้านได้ตามปกติ', '🛡️'); } return wwSendAll(); },
     haunt: (a, m) => hgOp(a, m),
     week: (a, m) => weekOp(a, m),   // 🎬 the story of the week
+    cap: (a, m) => town.capOp(a, m),   // 📮 the time capsule
     fair: (a, m) => {                       // the end of a fair mini-game: the score is checked against how long the game took
       const g = a.fairG;
       if (g && m.op === 'grab' && g.k === 'claw' && m.id === g.id && g.grab == null) {   // 🧸 the claw closes: tell only now whether that toy holds

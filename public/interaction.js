@@ -63,6 +63,7 @@ function findNear() {
     const tile = G.shop.furniture[fbase(k)].tile, x = yX(ya) + pos[1], y = yY(ya) + pos[2] - (tile ? .5 : .9), d = Math.hypot(x - m.x, y - m.y), rr = tile ? 1.0 : 1.6;
     if (d < rr && d < bd) { bd = d; best = { id: 'yf:' + k, type: 'yfield', k, house: ya.house, x, y, r: rr, icon: '🌱', label: tile ? 'แปลงดิน' : 'แปลงผัก', tile }; }
   } }
+  { const q = GVA.act.length && gstNear(m, bd); if (q) { bd = q.d; best = q.b; } }   // 🌼 a guest in the garden
   { const q = FM.act.length && fmNear(m, best, bd); if (q) { bd = q.d; best = q.b; } }   // 💍 the family at home
   // the water's edge (with a rod): fish right here; keeps the spot while a cast is out
   if (!best && (me?.rods || []).length) {
@@ -174,6 +175,7 @@ function onAction() {
   if (near.type === 'umb') return talkToTown(near.npc);
   if (near.type === 'som') return somTalk(near.npc);
   if (near.type === 'fam') return fmTalk(near.fa);
+  if (near.type === 'guest') return gstTalk(near.f);
   if (near.type === 'dets') { if (t < actCd) return; actCd = t + 800; return send({ t: 'det', op: 'ask', i: near.i }); }
   if (near.type === 'ut') { if (t < actCd) return; actCd = t + 600; return utTap(near); }
   if (near.type === 'shlook') { if (t < actCd) return; actCd = t + 800; return send({ t: 'shadow', op: 'look' }); }

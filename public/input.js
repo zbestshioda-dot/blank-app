@@ -251,6 +251,7 @@ function onTap(sx, sy) {
     if (areaOf(q.x, q.y)?.id !== here || Math.hypot(q.x - wx, (q.y - .35 - (q.up || 0)) - wy) > .6) continue;
     return petPlay(q, true);
   }
+  if (GVA.act.length && gstTap(wx, wy)) return;   // 🌼 guestview.js
   if (FM.act.length && fmTap(wx, wy)) return;   // 💍 family.js
   let hit = null, hd = .8;
   for (const p of P.values()) {

@@ -190,6 +190,8 @@ function handle(m) {
     case 'folks': FOLKS = m.list || []; LOVEV = { id: m.mylove || '', dated: m.dated || 0 }; if (m.stories) STORIES = m.stories; if (panel?.kind === 'folks' || ['folkgift', 'journal', 'achv', 'quests'].includes(panel?.kind)) refreshPanel(true); break;
     case 'storysay': storySay(m); break;
     case 'coop': coopHud(m); break;
+    case 'cap': cpNew(m); break;   // 📮 capsuleview.js
+    case 'gst': gstNew(m); break;   // 🌼 guestview.js
     case 'week': wkNew(m); break;   // 🎬 weekview.js
     case 'weekgive': FX.play('coin'); break;
     case 'n3': N3V = m; xtraQueue(); if (panel?.kind === 'n3') refreshPanel(true); break;

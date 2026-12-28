@@ -7,13 +7,13 @@ const bkDay = t => Math.floor((t + 7 * 36e5) / 864e5), BK_D = ['วันอา�
 // "วันนี้ 22:40", "พรุ่งนี้", "วันเสาร์ 19:00": Thai time, a midnight has no clock
 function bkWhen(at, now = Date.now() + clockOff) {
   const n = bkDay(at) - bkDay(now), d = new Date(at + 7 * 36e5), h = d.getUTCHours(), m = d.getUTCMinutes(), c = h || m ? ` ${h}:${String(m).padStart(2, '0')}` : '';
-  return tr(n <= 0 ? 'วันนี้' : n === 1 ? 'พรุ่งนี้' : BK_D[d.getUTCDay()]) + c;
+  return tr(n <= 0 ? 'วันนี้' : n === 1 ? 'พรุ่งนี้' : n < 7 ? BK_D[d.getUTCDay()] : cpDay(at)) + c;
 }
 const BK_T = { egg: ['nb/egg', 'ไข่ฟัก'], story: ['hud/story', 'บทใหม่ของรถสาย 99'], letter: ['hud/mail', 'จดหมายฉบับใหม่จากชาวเมือง'], ride: ['hud/bus', 'รถสาย 99 เที่ยวใหม่'], week: ['hud/news', 'เรื่องใหม่ของเมือง'], vote: ['hud/news', 'เปิดโหวตเรื่องของเมือง'], party: ['nb/firework', 'งานเปิดที่ลานน้ำพุ'],
-  pay: ['nb/coin', 'โบนัสเข้าเมือง'], gift: ['nb/gift', 'ของต้อนรับกลับเมือง'] };
+  cap: ['capsule/cap_shut', 'จดหมายในแคปซูลเปิดได้'], pay: ['nb/coin', 'โบนัสเข้าเมือง'], gift: ['nb/gift', 'ของต้อนรับกลับเมือง'] };
 const bkRow = x => { const [p, t] = BK_T[x.k]; return `<div class="bkR"><img src="assets/${p}.webp?v=d1" alt=""><span><b>${x.big ? 'รางวัลใหญ่เข้าเมือง' : x.n && x.k === 'egg' ? `ไข่ของ${esc(x.n)}ฟัก` : t}</b>${x.g ? `<small>${fkCoin(x.n)} ${fkGem(x.g)}</small>` : ''}</span><em>${bkWhen(x.at)}</em></div>`; };
 function bkNext() {
-  const L = (BKS || []).filter(x => BK_T[x.k] && x.at > Date.now() + clockOff); if (!L.length) return '';
+  const L = [...(BKS || []), ...cpNext()].filter(x => BK_T[x.k] && x.at > Date.now() + clockOff); if (!L.length) return '';
   const s = pushState(), can = G.vapid && (s === 'off' || s === 'no' && /iP(hone|ad|od)/.test(navigator.userAgent));
   return `<div class="fkHd"><b>กลับมาแล้วเจออะไร</b></div><div class="bkL">${L.map(bkRow).join('')}${can ? `<div class="fkBt">${B('ให้มือถือเตือนฉัน', { fn: 'bkBell' }, 'flat')}</div>` : s === 'on' ? '<small class="bkOn">ถึงเวลาแล้วจะเตือนในมือถือ</small>' : ''}</div>`;
 }
@@ -25,7 +25,7 @@ function bkRecap(m) {
   BKR = m; if (BKD) return void (panel?.kind === 'quests' && refreshPanel()); bkSay();
 }
 function bkSay() {
-  const m = BKR, L = []; if (!m) return; if (m.earned > 0) L.push(`💰 รายได้ตอนไม่อยู่ <b>+${money(m.earned)}</b>`); if (m.unread > 0) L.push(`📬 จดหมายยังไม่อ่าน <b>${m.unread} ฉบับ</b>`);   // 🌾 ripe crops are not announced (user-set 17 Dec)
+  const m = BKR, L = []; if (!m) return; if (m.earned > 0) L.push(`💰 รายได้ตอนไม่อยู่ <b>+${money(m.earned)}</b>`); if (GSV?.L.length) L.push(`🌼 <b>${esc(gstNames())}</b>แวะมา รออยู่ที่สวน`); if (m.unread > 0) L.push(`📬 จดหมายยังไม่อ่าน <b>${m.unread} ฉบับ</b>`);   // 🌾 ripe crops are not announced (user-set 17 Dec)
   if (L.length) popup(`🌅 <b>${esc(eerWelcome(m.offMin))}</b> <small>(ไม่อยู่ ${bkAway(m.offMin)})</small><br><div style="margin-top:3px;line-height:1.35">${L.join('<br>')}</div>`, [['รับทราบ', 'primary', () => { }]], 14000, 'soft');
 }
 const bkOn = () => !ngOn() && !obOn() && !!me?.quests;   // newcomers have their own signs
