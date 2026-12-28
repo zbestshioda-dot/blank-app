@@ -20,3 +20,4 @@ html body #panel#panel#panel#panel .fk :is(.gvC,.rva) textarea,html body #panel#
 /* 📦 goods in town */
 .gdGs{padding:9px 0;border-bottom:1px solid var(--line)}.gdGs:last-child{border:0}.gdGs>div{display:flex;justify-content:space-between;gap:10px;margin-bottom:5px;font-size:15px}.gdGs p{margin:5px 0 0;font-size:13px;line-height:1.5;color:var(--ink2)}
 .gdCp{margin:10px 12px 0}
+.gdS{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;touch-action:pan-x pan-y;scrollbar-width:thin;scrollbar-color:#c9ae78 #0000;cursor:grab;-webkit-user-select:none;user-select:none}.gdS.drag{cursor:grabbing}.gdS.drag *{pointer-events:none}.gdS .gdB{touch-action:pan-x pan-y}.gdS .gdX{padding-bottom:4px}.gdS .gdX span{flex:1 1 0;min-width:0;display:flex;justify-content:center;white-space:nowrap}.gdS .gdX span:last-child{justify-content:flex-end}.gdZ{justify-content:center;padding-top:8px}

@@ -2,7 +2,7 @@
 // 📈 who plays when and what they use (admin numbers): what runs in town. Rules = the files required here. Moved out of index.js (how it is joined: server/cmd.js `join`);
 // a value index.js replaces is read and written as `town.name`, so is what a part further down the list in index.js gives.
 const ACQ = require('./acquisition'), BACK = require('./back'), D = require('./data'), ECO = require('./ecostat'), GOODS = require('./goodscount'), UG = require('./usage'), MT = require('./mentor'), NBM = require('./newbie'), NX = require('./nextgoal'), OB = require('./onboard'), SEAL = require('./seal'),
-  TR = require('./tour');
+  TR = require('./tour'), DR = require('./dayrows');
 module.exports = town => {
 const {
   NB, REF, ST, accounts, ecoDay, ecoSup, gcLetter, gdirty, hidden, isAdmin, jobXp, listingsTick, lk, lvl, nbDaily, now, online, sysMail,
@@ -68,30 +68,8 @@ function useStats(W) {
     quitLv: bucket(x => lvl(x), [[1, 2, 'Lv.1–2'], [3, 5, 'Lv.3–5'], [6, 10, 'Lv.6–10'], [11, 1e9, 'Lv.11+']]) };
 }
 function adminStats() {
-  const today = dayNum(), N = 30, d0 = today - N + 1, idx = d => d - d0;
-  const S = { d0, today, newN: Array(N).fill(0), active: Array(N).fill(0), d1: Array(N).fill(null), d7: Array(N).fill(null), thb: Array(N).fill(0), payers: Array(N).fill(0) };
-  const r1 = Array(N).fill(0), r7 = Array(N).fill(0);
-  let total = 0;
-  for (const a of accounts.values()) {
-    if (!a.login || a.login === '__meta' || isAdmin(a)) continue;
-    total++;
-    const cd = dayNum(a.created || 0), seen = new Set(a.seen?.length ? a.seen : [cd]);
-    if (!a.seen?.length && a.lastLogin) seen.add(dayNum(Date.parse(a.lastLogin + 'T12:00:00+07:00')));   // players from before tracking: their first and last day only
-    for (const d of seen) if (d >= d0 && d <= today) S.active[idx(d)]++;
-    if (cd < d0 || cd > today) continue;
-    S.newN[idx(cd)]++;
-    if (seen.has(cd + 1)) r1[idx(cd)]++;
-    if (seen.has(cd + 7)) r7[idx(cd)]++;
-  }
-  S.retention = {};
-  for (const [delay, returns] of [[1, r1], [7, r7]]) {
-    const { daily, ...summary } = NBM.retention(S.newN, returns, delay);
-    S['d' + delay] = daily;
-    S.retention['d' + delay] = summary;
-  }
-  const payDays = Array.from({ length: N }, () => new Set());
-  for (const o of Object.values(town.payOrders)) if (o.st === 'paid' && o.paidT) { const d = dayNum(o.paidT); if (d >= d0 && d <= today) { S.thb[idx(d)] += o.thb || 0; payDays[idx(d)].add(o.l); } }
-  S.payers = payDays.map(x => x.size);
+  const today = dayNum(), all = [...accounts.values()].filter(a => a.login && a.login !== '__meta' && !isAdmin(a)), total = all.length, orders = Object.values(town.payOrders);
+  const S = DR.rows(all, orders, dayNum, today, 30), d0 = S.d0; { const { retention, ...far } = DR.rows(all, orders, dayNum, today, DR.far(all, today)); S.hist = far; }   // hist: the same numbers as far back as they are known, for the chart one drags
   // 🌱 where newcomers stop: players who joined in the last 30 days, how many finished each starter step; and who never came back
   { const C = [...accounts.values()].filter(x => x.login && x.login !== '__meta' && !isAdmin(x) && dayNum(x.created || 0) >= d0 && dayNum(x.created || 0) <= today - 1);
     { const Z = [...accounts.values()].filter(town.sealWho); S.seal = { n: Z.filter(x => x.seal?.t).length, gold: Z.filter(x => x.seal?.t && x.seal.no <= SEAL.GOLD).length, near: Z.filter(x => SEAL.left(x, now())).length }; }

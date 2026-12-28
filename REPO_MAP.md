@@ -171,7 +171,7 @@
 ### แอดมินและความปลอดภัย
 | ระบบ | ทำอะไร | เซิร์ฟเวอร์ | หน้าเกม |
 |---|---|---|---|
-| God mode | สิ่งที่รอแอดมิน หาผู้เล่น วัดผล สิงดูผู้เล่น | `godhome.js` `possess.js` `town_god.js` `town_view.js` `town_backup.js` | `godview.js` `goddata.js` `possess.js` |
+| God mode | สิ่งที่รอแอดมิน หาผู้เล่น วัดผล สิงดูผู้เล่น | `godhome.js` `dayrows.js` `possess.js` `town_god.js` `town_view.js` `town_backup.js` | `godview.js` `goddata.js` `possess.js` |
 | ความเห็นและบั๊ก | ถามผู้เล่น รายงานบั๊ก ตั้งค่า | `review.js` `bugapi.js` `town_reports.js` | `setview.js` |
 | กันโกง | ตรวจบอทเล่นแทนคน | `guard.js` `town_guard.js` | – |
 

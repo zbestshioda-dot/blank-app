@@ -26442,4 +26442,6 @@ Object.assign(window.LT_EN, { "ตั้งฐานตรงนี้": "Build 
 "อีก {} อย่างครบแถว":"{0} more fill the row",
 "เริ่ม 300 LC":"From 300 LC",
 "ตอนนี้ปิด {}":"Closed now, {0}",
+"ลากกราฟดูวันเก่า แตะแท่งดูวันนั้น":"Drag the chart for older days, tap a bar for that day",
+"ย้อนหลัง {} วัน":"The last {0} days",
 });

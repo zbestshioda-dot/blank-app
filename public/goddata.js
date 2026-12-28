@@ -7,12 +7,22 @@ function asDay(d) { const t = new Date(d * 864e5); return `${t.getUTCDate()}/${t
 // day: 1 = also how much up or down from the day before; goal = a dashed line
 const gdPct = (a, b) => a == null || b == null ? null : b ? Math.round((a - b) / b * 100) : a ? 100 : 0;
 const gdUp = d => `<em class="gdU ${d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${d == null ? 'รอข้อมูล' : d ? `${d > 0 ? '▲ ขึ้น' : '▼ ลง'} ${Math.abs(d)}%` : 'เท่าเดิม'}</em>`;
+// win: so many bars fit, the rest is reached by dragging the chart sideways (it opens at the newest day; gdAt keeps the place over a redraw)
 function gdChart(v, o) {
-  const N = v.length, g = o.goal || 0, max = o.max || Math.max(1, g * 1.05, ...v.filter(x => x != null)), s = Math.min(N - 1, Math.max(0, o.sel ?? N - 1)), f = o.fmt || (x => x.toLocaleString('en-US'));
-  const cmp = !o.day || v[s] == null ? '' : s === N - 1 ? '<small>วันนี้ยังไม่จบ</small>' : s && v[s - 1] != null ? `<small>${gdUp(gdPct(v[s], v[s - 1]))} จากวันก่อน</small>` : '';
+  const N = v.length, w = Math.min(N, o.win || N), g = o.goal || 0, max = o.max || Math.max(1, g * 1.05, ...v.filter(x => x != null)), s = Math.min(N - 1, Math.max(0, o.sel ?? N - 1)), f = o.fmt || (x => x.toLocaleString('en-US'));
+  const cmp = !o.day || v[s] == null ? '' : s === N - 1 ? '<small>วันนี้ยังไม่จบ</small>' : s && v[s - 1] != null ? `<small>${gdUp(gdPct(v[s], v[s - 1]))} จากวันก่อน</small>` : '', st = Math.ceil(w / 5);
+  const bars = `<div class="gdB">${g ? `<s style="bottom:${Math.min(100, g / max * 100).toFixed(1)}%"></s>` : ''}${v.map((x, k) => `<button class="${k === s ? 'on' : ''}${x == null ? ' no' : ''}" aria-label="${o.xl(k)}" data-m="${svJ({ fn: 'qtab', set: { [o.key]: k } })}"><i style="height:${x ? Math.max(3, Math.round(x / max * 100)) : 0}%"></i></button>`).join('')}</div>`;
   return `<div class="gdC"><div class="gdCt"><span><small>${o.xl(s)}${o.tip ? o.tip(s) : ''}</small><b>${v[s] == null ? 'ยังไม่ครบวัน' : f(v[s])}</b></span><span>${cmp}<small>${g ? `เส้นประ = เป้า ${f(g)}` : `สูงสุด ${f(Math.max(0, ...v.map(x => x || 0)))}`}</small></span></div>
-    <div class="gdB">${g ? `<s style="bottom:${Math.min(100, g / max * 100).toFixed(1)}%"></s>` : ''}${v.map((x, k) => `<button class="${k === s ? 'on' : ''}${x == null ? ' no' : ''}" aria-label="${o.xl(k)}" data-m="${svJ({ fn: 'qtab', set: { [o.key]: k } })}"><i style="height:${x ? Math.max(3, Math.round(x / max * 100)) : 0}%"></i></button>`).join('')}</div><div class="gdX">${[0, Math.floor((N - 1) / 2), N - 1].map(k => `<span>${o.xl(k)}</span>`).join('')}</div></div>`;
+    ${o.win ? `<div class="gdS" data-s="${o.key}${w}"><div style="width:${(N / w * 100).toFixed(2)}%">${bars}<div class="gdX">${v.map((_, k) => `<span>${(N - 1 - k) % st ? '' : o.xl(k)}</span>`).join('')}</div></div></div>` : `${bars}<div class="gdX">${[0, Math.floor((N - 1) / 2), N - 1].map(k => `<span>${o.xl(k)}</span>`).join('')}</div>`}</div>`;
 }
+// ↔️ dragging: a finger scrolls the row by itself, a mouse is helped here; a drag never counts as a tap on a bar
+const GDS = { d: null, end: 0 }, gdFar = e => e.scrollWidth - e.clientWidth - e.scrollLeft;
+function gdAt(body) { for (const e of body.querySelectorAll('.gdS')) e.scrollLeft = e.scrollWidth - e.clientWidth - (panel?.gs?.[e.dataset.s] || 0); }
+$('#panelBody').addEventListener('scroll', e => { if (panel && e.target.classList?.contains('gdS')) (panel.gs ||= {})[e.target.dataset.s] = Math.max(0, gdFar(e.target)); }, true);
+$('#panelBody').addEventListener('pointerdown', e => { const s = e.pointerType === 'mouse' && !e.button && e.target.closest('.gdS'); GDS.end = 0; if (s) GDS.d = { s, x: e.clientX, l: s.scrollLeft, on: 0 }; });
+addEventListener('pointermove', e => { const d = GDS.d; if (!d) return; const x = e.clientX - d.x; if (!d.on && Math.abs(x) < 5) return; d.on = 1; d.s.classList.add('drag'); d.s.scrollLeft = d.l - x; });
+for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, () => { const d = GDS.d; if (!d) return; GDS.d = null; d.s.classList.remove('drag'); if (d.on) GDS.end = performance.now(); });
+$('#panelBody').addEventListener('click', e => { if (GDS.end && performance.now() - GDS.end < 300 && e.target.closest('.gdS')) { e.stopPropagation(); e.preventDefault(); } GDS.end = 0; }, true);
 // 🕗 when the town is busiest: average players online per hour of day (last 7 days), the best hour and each day's peak
 function onlineBlock(S, p) {
   const O = S.on; if (!O || !O.since) return '<div class="gvX"><b>ช่วงเวลาที่คนออนไลน์เยอะสุด</b><small>เริ่มเก็บข้อมูลแล้ว (ทุก 5 นาที) · กลับมาดูอีกสักวันจะเห็นกราฟ</small></div>';
@@ -78,11 +88,11 @@ const GD_M = { active: ['คนเข้าเล่น', v => v + ' คน'], n
 const GD_T = [['', 'ภาพรวม'], ['new', 'คนใหม่'], ['use', 'การเล่น'], ['eco', 'เงินในเมือง'], ['gs', 'ของในเมือง'], ['br', 'บางระจัน']];
 function aStatsHtml(p = {}) {
   const S = aStats, top = fkTop('กลับ', { fn: 'gdBack' }, 'วัดผล'); if (!S) return `<h2>วัดผล</h2><div class="fk gv gd">${top}<p class="fkNo">กำลังโหลด…</p></div>`;
-  const N = S.newN.length, last = a => a[N - 1] || 0, st = (v, l) => `<span><b>${v}</b><small>${l}</small></span>`, t = GD_T.some(x => x[0] === p.gt) ? p.gt : '', k = GD_M[p.gm] ? p.gm : 'active', M = GD_M[k];
+  const N = S.newN.length, last = a => a[N - 1] || 0, st = (v, l) => `<span><b>${v}</b><small>${l}</small></span>`, t = GD_T.some(x => x[0] === p.gt) ? p.gt : '', k = GD_M[p.gm] ? p.gm : 'active', M = GD_M[k], H = S.hist || S, HN = H[k].length, z = [14, 30, HN].includes(p.gz) ? p.gz : 14;
   const ret = (l, r) => `<span><b>${r?.eligible ? r.pct + '%' : '–'}</b><small>${l}<br>${r?.eligible ? `${r.returned} จาก ${r.eligible} คน` : 'รอข้อมูลครบวัน'}</small></span>`;
   const body = {
     '': () => `<div class="gvS">${st(S.online, 'ออนไลน์')}${st(last(S.active), 'เข้าวันนี้')}${st(last(S.newN), 'คนใหม่วันนี้')}${st(gdBaht(last(S.thb)), 'รายได้วันนี้')}</div>${gdWeek(S)}
-      ${gvHd('30 วันล่าสุด', 'แตะแท่งเพื่อดูวันนั้น')}<div class="fkChips">${Object.keys(GD_M).map(x => `<button class="${x === k ? 'on' : ''}" data-m="${svJ({ fn: 'qtab', set: { gm: x } })}">${GD_M[x][0]}</button>`).join('')}</div>${gdChart(S[k], { key: 'sd', sel: p.sd, xl: i => asDay(S.d0 + i), fmt: M[1], max: M[2], day: 1, goal: (g => k === 'newN' || k === 'thb' ? Math.round(g / 7) : g)(gdWk(S, k).goal), tip: k === 'thb' ? i => ` · ${S.payers?.[i] || 0} คนเติม` : 0 })}
+      ${gvHd(`ย้อนหลัง ${HN} วัน`, 'ลากกราฟดูวันเก่า แตะแท่งดูวันนั้น')}<div class="fkChips">${Object.keys(GD_M).map(x => `<button class="${x === k ? 'on' : ''}" data-m="${svJ({ fn: 'qtab', set: { gm: x } })}">${GD_M[x][0]}</button>`).join('')}</div>${gdChart(H[k], { key: 'sd', win: z, sel: p.sd, xl: i => asDay(H.d0 + i), fmt: M[1], max: M[2], day: 1, goal: (g => k === 'newN' || k === 'thb' ? Math.round(g / 7) : g)(gdWk(S, k).goal), tip: k === 'thb' ? i => ` · ${H.payers?.[i] || 0} คนเติม` : 0 })}<div class="fkChips gdZ">${[14, 30, ...(HN > 30 ? [HN] : [])].map(n => `<button class="${n === z ? 'on' : ''}" data-m="${svJ({ fn: 'qtab', set: { gz: n } })}">${n === HN && n > 30 ? 'ทั้งหมด' : n + ' วัน'}</button>`).join('')}</div>
       <details class="gvD"><summary>ดูเป็นตาราง</summary><table class="asTbl"><tr><th>วัน</th><th>ใหม่</th><th>เข้าเล่น</th><th>วันถัดไป</th><th>วันที่ 7</th><th>รายได้</th></tr>${S.newN.map((_, i) => N - 1 - i).map(i => `<tr><td>${asDay(S.d0 + i)}</td><td>${S.newN[i]}</td><td>${S.active[i]}</td><td>${S.d1[i] ?? '–'}${S.d1[i] != null ? '%' : ''}</td><td>${S.d7[i] ?? '–'}${S.d7[i] != null ? '%' : ''}</td><td>${gdBaht(S.thb[i])}</td></tr>`).join('')}</table></details>
       <p class="fkTip">ผู้เล่นทั้งหมด ${S.total.toLocaleString('en-US')} คน ไม่นับแอดมิน</p>`,
     new: () => `<div class="gvS gdS2">${ret('กลับมาวันถัดไป', S.retention?.d1)}${ret('กลับมาวันที่ 7', S.retention?.d7)}</div>${gdFold(asExtra(S, 'new'))}${acquisitionHtml(S.acquisition, S.clipStats)}`,
@@ -205,7 +215,7 @@ function payAdminHtml(p = {}) {
   const cnt = k => R.list.filter(o => o.st === k).length, f = p.pf && (p.pf === 'all' || PO_ST[p.pf]) ? p.pf : R.review ? 'review' : 'all', st = (v, l) => `<span><b>${v}</b><small>${l}</small></span>`, bad = [!R.on && 'ปิดรับเงินอยู่', !R.beam && 'ยังไม่ได้ตั้งค่า Paddle', !R.pp && 'ยังไม่ได้ตั้งเบอร์พร้อมเพย์', !R.sk && 'ยังไม่ได้ตั้งค่าตัวตรวจสลิป', !R.recv && 'ยังไม่ได้ตั้งชื่อผู้รับ ทุกสลิปต้องรอคุณกดยืนยัน', !R.to && 'ยังไม่ได้ตั้งชื่อบัญชี'].filter(Boolean);
   const D = R.days || [];
   return `<h2>รายการเติมเงิน</h2><div class="fk gv gd">${top}<div class="gvS gdS3">${st(gdBaht(R.today), `วันนี้ ${R.todayN} รายการ`)}${st(gdBaht(R.month), 'เดือนนี้')}${st(gdBaht(R.total), `ทั้งหมด ${R.n.toLocaleString('en-US')} รายการ`)}</div>
-    ${D.length ? gdChart(D, { key: 'sp', sel: p.sp, xl: i => asDay(R.d0 + i), fmt: gdBaht, day: 1 }) : ''}
+    ${D.length ? gdChart(D, { key: 'sp', win: 14, sel: p.sp, xl: i => asDay(R.d0 + i), fmt: gdBaht, day: 1 }) : ''}
     ${R.review && f !== 'review' ? `<div class="gvT gdT"><button data-m="${svJ({ fn: 'qtab', set: { pf: 'review' } })}"><i>🔎</i><span>สลิปรอคุณตรวจ</span><b>${R.review}</b></button></div>` : ''}
     <div class="gvQ"><input id="poQ" type="search" maxlength="30" autocomplete="off" placeholder="หาชื่อ ไอดี หรือเลขรายการ" aria-label="หารายการ" value="${esc(poQ)}"></div>
     <div class="fkChips">${[['all', 'ทั้งหมด', R.list.length], ...Object.keys(PO_ST).map(k => [k, PO_ST[k][0], cnt(k)])].filter(([k, , n]) => n || k === 'all' || k === f).map(([k, n, c]) => `<button class="${f === k ? 'on' : ''}" data-m="${svJ({ fn: 'qtab', set: { pf: k } })}">${n} ${c}</button>`).join('')}</div>
