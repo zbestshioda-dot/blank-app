@@ -80,7 +80,7 @@
 ### โลกและภาพ
 | ระบบ | ทำอะไร | เซิร์ฟเวอร์ | หน้าเกม |
 |---|---|---|---|
-| ข้อมูลแผนที่ | เมือง หมู่บ้าน ต้นไม้ ห้อง สวนสนุก วัด ถนน เรียงทับกันตามลำดับใน `data.js` | `data_town.js` `data_green.js` `data_rooms.js` `data_park.js` `data_temple.js` `data_streets.js` `data_south.js` `data_fair.js` `data_areas.js` `data_finish.js` | – |
+| ข้อมูลแผนที่ | เมือง หมู่บ้าน ต้นไม้ ห้อง สวนสนุก วัด ถนน เรียงทับกันตามลำดับใน `data.js` | `data_town.js` `data_green.js` `data_rooms.js` `data_park.js` `data_temple.js` `data_streets.js` `data_south.js` `data_fair.js` `data_areas.js` `data_finish.js` `data_sizes.js` (ขนาดของเทียบกับคน) | – |
 | ผังแผนที่ | เมือง หมู่บ้าน วัด ป่าพิษ | `townplan.js` `villageplan.js` `templeplan.js` `toxicplan.js` `plankit.js` | `maptiles.js` `ground.js` `interiors.js` `watgate.js` `statues.js` `atlaspics.js` `groundbake.js` `drawtile.js` `nametag.js` `minimap.js` |
 | วาดโลก | ลำดับการวาด เงา แสง น้ำ ของเล็กในเมือง | – | `drawing.js` `shadows.js` `atmosphere.js` `waterlife.js` `townart.js` `bigsign.js` |
 | ฤดูและเทศกาล | ร้อน ฝน ใบไม้ร่วง หิมะ ปีใหม่ ลอยกระทง ปฏิทิน | `fest.js` `calendar.js` `lk.js` | `season.js` `newyear.js` `fireworks.js` `loykrathong.js` `calendar.js` |
@@ -94,7 +94,7 @@
 | ตัวละคร | วาดตัว ท่านั่ง ท่านอน ถือของ | `looks.js` `hold.js` | `pchar.js` `sitpose.js` `handheld.js` `toolgrip.js` |
 | ชุดและเอฟเฟกต์ | ตู้เสื้อผ้า ชุดตามฤดู ออร่า ปีก | `outfitsea.js` `aura.js` `fxplace.js` `fly.js` `data_outfits.js` | `wardrobe.js` `fxplace.js` `maskfx.js` `wings.js` `auraview.js` `drawplayer.js` |
 | หน้าผู้เล่น | การ์ด ฉากโชว์ หัวใจ ตราผู้เล่นรุ่นแรก | `show.js` `plike.js` `avpick.js` `seal.js` | `profile.js` `profcard.js` `scenes.js` `founder.js` |
-| อุปกรณ์และคราฟต์ | อัปเกรดอุปกรณ์ (เงินออกจากเมืองทางหลัก) โรงช่าง | `gear.js` `craft.js` | `craftview.js` |
+| อุปกรณ์และคราฟต์ | อัปเกรดอุปกรณ์ (เงินออกจากเมืองทางหลัก) โรงช่าง | `gear.js` `craft.js` | `craftview.js` `partswap.js` (แลกชิ้นส่วน) |
 | พลังงานและสุขภาพ | บัฟอาหาร โรค ความหิว (ปิดไว้) | `buffs.js` `disease.js` `vitals.js` | – |
 
 ### อาชีพ (21 อาชีพ)
@@ -155,7 +155,7 @@
 ### กิจกรรมและของสะสม
 | ระบบ | ทำอะไร | เซิร์ฟเวอร์ | หน้าเกม |
 |---|---|---|---|
-| เควสต์และความสำเร็จ | เควสต์รายวัน พาสปอร์ตเมือง ฉายา | `quests.js` `passport.js` `town_titles.js` `town_mood.js` | `questbook.js` `medals.js` |
+| เควสต์และความสำเร็จ | เควสต์รายวัน พาสปอร์ตเมือง ฉายา | `quests.js` `passport.js` `town_titles.js` `town_mood.js` | `today.js` (แท็บ วันนี้) `questbook.js` `medals.js` |
 | ของประจำวัน | 3 วันแรก หนังสือพิมพ์เช้า ตลาดนัดกลางคืน รถเมล์ผี | `town_guide.js` | `daily.js` `townfolk.js` `eggpage.js` `folktalk.js` `casinoview.js` `barview.js` `merit.js` `showcase.js` `sharecard.js` `persona.js` `townscene.js` `baginfo.js` |
 | พี่เลี้ยงมือใหม่ | สมุดคู่ของคนที่มาด้วยโค้ดเพื่อน | `mentor.js` `town_mentor.js` | `mentorview.js` |
 | สมุดสะสม | สมุดชีวิต สมุดเที่ยวเมือง | `lbook.js` `tour.js` | `lbook.js` `fishbook.js` `tour.js` |
@@ -230,6 +230,7 @@
 | `profcard.css` | name of the place you walk into (placesign.js), player page |
 | `phone_windows.css` | what every phone window shares (people.js) |
 | `questbook.css` | notice board |
+| `today.css` | แท็บ วันนี้ ในหน้าต่างเควสต์ |
 | `medals.css` | medal cabinet, life goals |
 | `election.css` | election posters |
 | `friends.css` | friends |

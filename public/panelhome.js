@@ -59,6 +59,11 @@ function gardenCare(h, k, pl) {
   if (me.inv?.hoe || me.inv?.wcan) html += B('🛠️ ไปร้านอุปกรณ์ · ส่งอัปเกรด', { fn: 'guide', key: 'toolshop' }, 'primary');
   return html;
 }
+// 👨‍🌾 the hired gardener (GARD in server/farm.js)
+function gardenHand() {
+  const g = G.gard, left = (me.gdn || 0) - Date.now() - clockOff, h = Math.ceil(left / 36e5), full = left > (g.max - 1) * 864e5;
+  return `<div class="jobbox"><b>คนสวน</b> · ${left > 0 ? `ดูแลอยู่ เหลือ ${h >= 48 ? Math.floor(h / 24) + ' วัน' : h + ' ชม.'}` : 'หว่านเมล็ดแล้วรดน้ำให้ทันที ผักโตไวขึ้นอีก 15%'}${full ? '' : B(left > 0 ? `จ้างต่ออีก 1 วัน ${money(g.price)}` : `จ้าง 1 วัน ${money(g.price)}`, { t: 'yfarm', op: 'gard' }, 'good big', me.money < g.price)}</div>`;
+}
 function panYfield(st) {
   const k = st.slice(3), h = wd?.houses?.[me.house];
   if (near?.house !== me.house || !h) return '<h2>🌱 แปลงผัก</h2><div class="sub">แปลงผักของเจ้าของบ้าน</div>';
@@ -71,7 +76,7 @@ function panYfield(st) {
     const rows = mine.map(([id, c, have]) => itemRow(id, B(heldTool === 'sd_' + id ? 'ถืออยู่' : farmIcon('seeds') + ' ถือไปหว่าน', { fn: 'holdSeed', crop: id }, 'good', heldTool === 'sd_' + id), info(id, c, have))).join('');   // the seeds you have come first
     const crops = Object.entries(me.inv || {}).filter(([id, q]) => q > 0 && G.crops[id]), nCrop = crops.reduce((t, x) => t + x[1], 0);
     return `<h2>🟫 แปลงดิน ${bed.length} ช่อง</h2><div class="sub">ว่าง ${empty} · กำลังโต ${bed.length - empty - ripe} · สุกแล้ว ${ripe}${pl ? ` · ช่องนี้: ${G.items[pl[0]].icon} <span class="cd" data-t="${pl[1]}"></span>` : ''}</div>
-          ${gardenCare(h, k, pl)}<div class="jobbox">🌱 ถือเมล็ดแล้วหันหาช่องว่าง กดปุ่มใหญ่เพื่อหว่านทีละช่อง · 🧺 ผักสุกแล้วหันหา กดปุ่มใหญ่เพื่อเก็บ</div>${dry ? me.inv?.wcan > 0 ? `<div class="jobbox">🚿 แห้ง ${dry} ช่อง · ถือบัวแล้วหันหาทีละช่อง กดปุ่มใหญ่ ผักโตเร็วขึ้นเท่าตัว</div>${heldTool === 'wcan' ? '' : B('🚿 ถือบัวรดน้ำ', { fn: 'holdTool', item: 'wcan' }, 'good big')}` : B(`📍 แห้ง ${dry} ช่อง · ไปซื้อบัวรดน้ำที่ร้านต้นไม้`, { fn: 'guide', key: 'plantshop' }, 'good big') : ''}
+          ${gardenHand()}${gardenCare(h, k, pl)}<div class="jobbox">🌱 ถือเมล็ดแล้วหันหาช่องว่าง กดปุ่มใหญ่เพื่อหว่านทีละช่อง · 🧺 ผักสุกแล้วหันหา กดปุ่มใหญ่เพื่อเก็บ</div>${dry ? me.inv?.wcan > 0 ? `<div class="jobbox">🚿 แห้ง ${dry} ช่อง · ถือบัวแล้วหันหาทีละช่อง กดปุ่มใหญ่ ผักโตเร็วขึ้นเท่าตัว</div>${heldTool === 'wcan' ? '' : B('🚿 ถือบัวรดน้ำ', { fn: 'holdTool', item: 'wcan' }, 'good big')}` : B(`📍 แห้ง ${dry} ช่อง · ไปซื้อบัวรดน้ำที่ร้านต้นไม้`, { fn: 'guide', key: 'plantshop' }, 'good big') : ''}
           ${rows ? `<div class="secT">🌱 เมล็ดที่มี</div><div class="list">${rows}</div>` : `<div class="jobbox">🌱 ยังไม่มีเมล็ดในกระเป๋า</div>${B('📍 ไปซื้อที่ร้านต้นไม้', { fn: 'guide', key: 'plantshop' }, 'primary big')}`}
           ${nCrop ? `<div class="secT">💰 ผักในกระเป๋า ${nCrop} ชิ้น</div>${B(`📍 ไปขายที่ตลาดกลาง (ได้ราว ${money(crops.reduce((t, [id, q]) => t + npc(id) * q, 0))})`, { fn: 'guide', key: 'market' }, 'big')}` : ''}
           <div class="sub">💡 ผักที่ไม่ได้รดน้ำโตช้าลงครึ่งหนึ่ง · วาง💦 สปริงเกลอร์ (ร้านเฟอร์นิเจอร์ › สวน) ไว้กลางแปลงแล้วจะรดน้ำรอบตัวให้เองทุกครั้งที่ปลูก · ฝนตกก็รดให้ · ชาวเมืองขอผักบ่อย ให้ราคาดีกว่าตลาด</div>

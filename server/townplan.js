@@ -19,7 +19,7 @@ const LOTS = {
   warehouse: [10, 46, 1.86], toolshop: [22.5, 46, 1.9], rider: [35, 46, 1.86],
   pet1: [58.5, 46, 1.62], gym1: [77.5, 46, 1.42], fishstall2: [88.5, 46, 2.1],
   // the lake front
-  mayorhome: [10, 61, 1.45], bakery: [23.5, 61, 1.82], fishstall: [35.5, 61, 2.1], sweets: [43.5, 61, .95], flower: [9.5, 76, 1.9],
+  mayorhome: [10, 61, 1.45], bakery: [23.5, 61, 1.82], fishstall: [35.5, 61, 2.1], sweets: [44, 61, 1.25], flower: [9.5, 76, 1.9],
   fortune: [67, 57, 1.35],
   // south avenue: night street west, cars and the corner store east
   casino: [10, 89, 1.35], bar: [21.5, 89, 1.65], cstore3: [32, 89, 1.3], pet2: [42, 89, 1.5],
@@ -146,7 +146,7 @@ function apply(ctx) {
   // the avenue: trees and lamps in turn on both verges
   col('tree_twin', 47.5, [55, 66, 76, 83.4], 1.1); col('tree_twin', 52.5, [55.4, 82.5], 1.1); col('o_lamp', 47.5, [59.5, 70, 79.8]); col('o_lamp', 52.5, [50, 61, 86]);
   // the lake: globe lamps along the promenade, blossom trees on the south bank, lotus in its corners · the flower shop's beds and garden fence
-  row('o_lampball', [20, 31.5, 45], 64.7); row('o_lampball', [20.5, 31, 41.5], 78.6); col('o_lampball', 17.5, [67.6, 73]); row('tree_pink', [18, 22.9, 39.1, 44], 79.4, 1.1);   // (44, 56.4 = the memorial's lawn, PROJ_PLACE in data.js: keep it free)
+  row('o_lampball', [20, 31.5, 45], 64.7); row('o_lampball', [20.5, 31, 41.5], 78.6); col('o_lampball', 17.5, [67.6, 73]); row('tree_pink', [18, 22.9, 39.1, 44], 79.4, 1.1);   // (44, 54.4 = the memorial's lawn, PROJ_PLACE in data.js: keep it free)
   for (const [s, x, y] of [['w_lotus', 19.4, 68], ['w_lotus2', 21, 66.4], ['w_lotus', 42, 66.8], ['w_lotus2', 43.6, 69.2], ['w_lotus2', 19.6, 74], ['w_lotus', 42.6, 74.4], ['w_lotus', 75.4, 54.8], ['w_lotus2', 85.4, 53.2]]) P(s, x, y, { w: 0 });
   row('o_flowerbed', [6.6, 9.6, 12.6], 78.9); row('o_tulips', [5.6, 13.4], 76.8);
   // the park: fountain court, pond, the cave's rocks · frangipani and lamps before the temple and the ranch
@@ -173,7 +173,7 @@ function apply(ctx) {
   // one paved plaza from the rides down to the shops, the walk from the park's gate, straight bands along the pitch for the stands and the team benches
   for (const r of [[45, 93, 47, 107], [48, 101, 55, 103], [53, 103, 80, 103], [53, 114, 80, 114]]) each(...r, (x, y) => { if ('ck'.includes(UND[y][x])) UND[y][x] = '.'; if ('ck'.includes(get(x, y))) put(x, y, '.'); });
   each(5, 93, 43, 118, (x, y) => { if ('kc'.includes(UND[y][x])) UND[y][x] = '.'; if ('kc'.includes(get(x, y))) put(x, y, '.'); });
-  { const b = BUILDINGS.find(q => q.id === 'photobooth'); lay(b.x, b.y, b.x + b.w - 1, b.y + b.h - 1, '.'); Object.assign(b, { x: 15, y: 100, w: 3, h: 3, sc: 1.15 }); lay(15, 100, 17, 102, 'B'); }   // the photo booth stood in the gate walk
+  { const b = BUILDINGS.find(q => q.id === 'photobooth'); lay(b.x, b.y, b.x + b.w - 1, b.y + b.h - 1, '.'); Object.assign(b, { x: 15, y: 100, w: 3, h: 3, sc: 1.4 }); lay(15, 100, 17, 102, 'B'); }   // the photo booth stood in the gate walk
   // user 25 Dec "easy to walk": the claw machine closed the way between the plaza and the shops together with the minimart and the arcade; it stands by the gate now, open 3-wide lanes run between everything
   { const b = BUILDINGS.find(q => q.id === 'clawbooth'); lay(b.x, b.y, b.x + b.w - 1, b.y + b.h - 1, '.'); Object.assign(b, { x: 49, y: 98, w: 3, h: 3 }); lay(49, 98, 51, 100, 'B'); go('clawst', 50.5, 101.45); }
   drop(/^signpost$/, 7, 104, 9, 105); drop(/^o_lampball$/, 33, 109, 34, 110);

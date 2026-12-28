@@ -1,6 +1,6 @@
 'use strict';
 /* 🔨 the workshop: what lies on your bench, the pieces you can make as cards (what you can make now comes first), the closer look with every material and where it comes from;
-   second tab = mining gear and the smelter. Rules: server/craft.js, server/gear.js. (part of game.js: the server puts this file back at its `//#part craftview.js` line)
+   second tab = mining gear and the smelter, third = swapping parts (partswap.js). Rules: server/craft.js, server/gear.js. (part of game.js: the server puts this file back at its `//#part craftview.js` line)
    Look = public/css/craftview.css */
 const CV = { f: 'can' }, CV_FROM = { wood: 'ทำภารกิจอาชีพ เก็บผัก', cloth: 'ทำภารกิจอาชีพ', shell: 'ตกปลา', crystal: 'ตกปลา เก็บผัก ทำงาน (หายาก)', snow: 'ทำอะไรก็ได้ในเดือนธันวาคม', gshard: 'ซื้อด้วยเพชร หรือติดอันดับ 1–3 แข่งตกปลา' };
 const CV_NM = { wood: 'ไม้', cloth: 'ผ้า', shell: 'หอย', crystal: 'คริสตัล', gshard: 'เพชร', snow: 'หิมะ' };
@@ -8,7 +8,8 @@ const cvOwn = id => (me.furniture || []).includes(id) || (me.keep || []).include
 const cvCan = r => !cvOff(r) && !cvOwn(r.id) && Object.entries(r.in).every(([k, q]) => cvHas(k) >= q), cvPic = (id, w, h) => `<canvas data-spr="${furnSpr(id)}" width="${w}" height="${h}"></canvas>`;
 function craftHtml(st) {
   const gear = panel.workshop === 'gear', wait = (me.gup || []).some(u => u && (u.t === 'pick' || u.t === 'ppe'));
-  const tabs = fkTabBar([['decor', '', 'ของแต่งบ้าน', { fn: 'qtab', set: { workshop: 'decor', pop: null } }], ['gear', '', 'อุปกรณ์เหมือง', { fn: 'qtab', set: { workshop: 'gear', pop: null } }]], gear ? 'gear' : 'decor');
+  const tabs = fkTabBar([['decor', '', 'ของแต่งบ้าน', { fn: 'qtab', set: { workshop: 'decor', pop: null } }], ['gear', '', 'อุปกรณ์เหมือง', { fn: 'qtab', set: { workshop: 'gear', pop: null } }], ['swap', '', 'แลกชิ้นส่วน', { fn: 'qtab', set: { workshop: 'swap', pop: null } }]], gear ? 'gear' : panel.workshop === 'swap' ? 'swap' : 'decor');
+  if (panel.workshop === 'swap') return `<div class="fk cvv">${tabs}${swapHtml(st)}</div>`;
   if (gear) return `<div class="fk cvv">${tabs}${cvGear(st, wait)}</div>`;
   const L = (G.crafts || []).filter(r => G.shop.furniture[r.id]), can = L.filter(cvCan), own = L.filter(r => cvOwn(r.id)), todo = L.filter(r => !cvOwn(r.id));
   const f = CV.f === 'can' && !can.length ? 'todo' : CV.f, show = f === 'can' ? can : f === 'own' ? own : [...todo].sort((a, b) => cvCan(b) - cvCan(a) || !!cvOff(a) - !!cvOff(b));

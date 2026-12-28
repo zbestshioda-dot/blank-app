@@ -96,6 +96,18 @@ function ySprinkle(a, all) {               // sprinklers (or rain: all) water ev
   if (n) { a.sd = true; markMe(a); town.wdAt = 0; }
   return n;
 }
+// 👨‍🌾 the hired gardener sees to one crop (rules: server/farm.js)
+const gardCrop = (a, pl, t) => { waterCrop(pl, t); FARM.gardTend(pl, t, D.ITEMS.wcan.farmLevels[(a.farmKit?.wcan || 0) - 1]?.reduction || 0); };
+function gardHire(a) {
+  const t = now(), beds = furnOf(a).filter(o => soilCell(a, o) && D.FURNITURE[town.fbase(o)].field);
+  if (!beds.length) return toast(a, 'ต้องมีแปลงดินในสวนก่อน', '🌱', false);
+  const to = FARM.gardMore(a, t); if (!to) return toast(a, `จ้างล่วงหน้าได้ไม่เกิน ${FARM.GARD.max} วัน`, '🌱', false);
+  if (!town.pay(a, FARM.GARD.price)) return;
+  a.gdn = to; let n = 0;
+  for (const o of beds) { const pl = a.ycrops?.[o]; if (pl?.[2] === 0 && pl[1] > t) { gardCrop(a, pl, t); n++; } }
+  a.sd = true; markMe(a); town.wdAt = 0;
+  return toast(a, n ? `จ้างคนสวนแล้ว รดน้ำให้ ${n} ช่อง` : 'จ้างคนสวนแล้ว หว่านปุ๊บรดน้ำให้ปั๊บ', '🌱');
+}
 // 🧰 the tool swung in the garden (0 hoe, 1 watering can, 2 seed bag, 3 picking by hand): everyone in the same area sees it in the hand
 function ftool(a, k) { const s = JSON.stringify({ t: 'ftool', id: a.id, k }), ar = areaId(a); for (const b of online.values()) if (b.ws?.readyState === 1 && areaId(b) === ar) b.ws.send(s); }
 const soilStat = a => stat(a, 'plots', FARM.dugCount(furnOf(a)), true);   // 🏅 เจ้าของไร่: how many cells are dug at home
@@ -116,6 +128,7 @@ function yardFarm(a, m) {
     const k = FARM.digKey(a.furniture || []); a.furniture = [...(a.furniture || []), k]; a.fpos[k] = [town.YARD_FL, cx + .5, cy + 1];
     ftool(a, 0); soilStat(a); markMe(a); town.wdAt = 0; return;
   }
+  if (m.op === 'gard') return gardHire(a);
   soilStat(a);
   const k = String(m.k || ''), f = D.FURNITURE[town.fbase(k)], pos = a.fpos?.[k], yard = D.YARDS[i];
   if (!f?.field || !furnOf(a).includes(k) || !pos || pos[0] !== town.YARD_FL) return;
@@ -176,6 +189,7 @@ function soilFarm(a, k, m) {
     const duration = c.grow * 1000 * g * (w ? 1 : DRY) * (installed('ymill') ? .9 : 1);
     // [crop, ready, wet] remains compatible with existing saves.
     a.ycrops[k] = [m.crop, t + duration, w, inSeason || installed('yglass') ? 1 : 0, 0, 0, t];
+    if (FARM.gardOn(a, t)) gardCrop(a, a.ycrops[k], t);
     markMe(a); town.wdAt = 0; ftool(a, 2); town.nxEv(a, 'plant');
     return;   // no pop-up after planting: the bed's sign shows 💧 for dry cells
   }

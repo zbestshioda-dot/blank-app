@@ -35,7 +35,7 @@ function drawAnimal(q, X, Y) {
   if (sp && atlasImg) {   // the painted frames (tools/add_ranch.py): walk cycle while moving; peck / doze / graze while still
     const t = performance.now(), idle = !q.moving && (q.k === 'chicken' ? q.peck : Math.sin(t / 2600 + q.id * 1.7) > .2);
     const name = q.moving ? `an_${q.k}${Math.floor(t / 150 + q.id) % AN_N[q.k]}` : idle ? AN_IDLE[q.k] : `an_${q.k}0`, s = atlas.sprites[name] || sp;
-    const w = s[2] / atlas.tile * TS, h = s[3] / atlas.tile * TS, x = q.x * TS + X, y = q.y * TS + Y; if (x < -90 || y < -90 || x > VW + 90 || y > VH + 90) return;
+    const k = q.k === 'chicken' ? .75 : 1, w = s[2] / atlas.tile * TS * k, h = s[3] / atlas.tile * TS * k, x = q.x * TS + X, y = q.y * TS + Y; if (x < -90 || y < -90 || x > VW + 90 || y > VH + 90) return;
     ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(x, y, w * .38, TS * .09, 0, 0, 7); ctx.fill();
     ctx.save(); ctx.translate(Math.round(x), Math.round(y)); if (q.left) ctx.scale(-1, 1); aDraw(atlas.sprites[name] ? name : 'an_' + q.k + '0', s, -w / 2, -h, w, h); ctx.restore(); return;
   }

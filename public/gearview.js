@@ -44,5 +44,5 @@ function gearHtml(st) {   // the tool shop: career tools, reel (its other career
     <div class="list" style="margin-top:8px">${top.map(up).join('')}${wait}${buy}</div>
     ${garden ? '<div class="secT">🌱 เครื่องมือสวน</div><div class="sub">ใช้แร่ถลุงจากโรงช่างคราฟ · คิวรวม 3 ชิ้น · รับอัตโนมัติเมื่อเสร็จ</div><div class="list">' + garden + '</div>' : ''}
     ${rest.length ? `<details style="margin-top:8px"><summary>🎒 อุปกรณ์ชิ้นอื่น (${rest.length})</summary><div class="list">${rest.map(up).join('')}</div></details>` : ''}
-    <details style="margin-top:8px"><summary>❔ อัปเกรดยังไง</summary><div class="sub">อุปกรณ์อาชีพ +2 กับ +3 ใช้แค่เงิน · ⭐ +4–6, 🌟 +7–9 และ 🔥 +10–12 ใช้แร่ถลุงแล้วกับชิ้นส่วนด้วย · ชิ้นส่วนได้จากการทำงาน ว่างงานได้จากการตกปลา · แร่ตีได้ที่ป่าพิษแล้วถลุงที่โรงช่างคราฟ · ขาดชิ้นไหนกดซื้อจากผู้เล่นได้ที่ใต้อุปกรณ์</div></details></div>`;
+    <details style="margin-top:8px"><summary>❔ อัปเกรดยังไง</summary><div class="sub">อุปกรณ์อาชีพ +2 กับ +3 ใช้แค่เงิน · ⭐ +4–6, 🌟 +7–9 และ 🔥 +10–12 ใช้แร่ถลุงแล้วกับชิ้นส่วนด้วย · ชิ้นส่วนได้จากการทำงาน ว่างงานได้จากการตกปลา · ชิ้นส่วนอาชีพอื่นที่เหลือ แลกเป็นของอาชีพเราได้ที่โรงช่างคราฟ · แร่ตีได้ที่ป่าพิษแล้วถลุงที่โรงช่างคราฟ · ขาดชิ้นไหนกดซื้อจากผู้เล่นได้ที่ใต้อุปกรณ์</div></details></div>`;
 }

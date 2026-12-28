@@ -62,7 +62,7 @@ const FB_KEEPER = [{ g: 'm', of: '', lk: { hair: 'black', shirt: '#2f6fd6', pant
 function drawFb(e, X, Y, t) {
   if (e.k === 'keeper') { const k = TS * 1.55 / CH_REF, px = e.x * TS + X, py = (e.y + .3) * TS + Y; drawCharTo(ctx, FB_KEEPER[e.sd], px, py, k, 'side', Math.floor(t / 160) % 4, !!e.sd); ctx.font = `${Math.round(TS * .34)}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.textAlign = 'center'; ctx.fillText('🧤', px, py - TS * 1.6); return; }
   if (e.k === 'deco') {
-    const r = fbSpr(e.s, e.x, e.y, X, Y); if (!r || e.s !== 'score') return;
+    const r = fbSpr(e.s, e.x, e.y, X, Y, e.s === 'trophy' ? .6 : e.s === 'cooler' ? .75 : 1); if (!r || e.s !== 'score') return;
     const sc = FBALL?.sc || [0, 0], cx = r.px + r.w / 2, cy = r.py + r.h * .355;   // the middle of the board's dark panel
     ctx.font = `bold ${Math.round(TS * .62)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillStyle = '#7cc4ff'; ctx.fillText(sc[0], cx - r.w * .22, cy); ctx.fillStyle = '#ff8fc4'; ctx.fillText(sc[1], cx + r.w * .22, cy);

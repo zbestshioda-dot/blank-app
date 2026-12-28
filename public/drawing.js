@@ -2,14 +2,16 @@
 // 🎨 drawing the world (part of game.js, split out 12 Dec: the server puts it back in place, see server/static.js)
 // ------------------------------------------------------------------ drawing
 // Scenery only. Coordinates are ground anchors and never enter the collision grid.
-const outdoorBoatScale = 2.45;
+const outdoorBoatScale = 3.7;   // the trawler on the beach
+// 📏 furniture of the shops sized to people (server/data_sizes.js); a home's own things keep their size
+const roomSz = (f, r) => r && !/^(house|condounit|ghq)$/.test(r.rk) && G.roomSize?.[f[0]] || 1;
 const outdoorArt = Object.assign(new Image(), { src: 'assets/props/outdoor.webp?v=1' });
 const outdoorGroups = {
   town: [
     ['sacks',70.6,64.6,1.45], ['hay',71.6,64.7,1.2], ['grass',68.95,68,.75], ['grass',73.2,71.55,.72],
     ['grass',82.6,71.5,.9], ['hay',84,64,1.1], ['grass',90.8,70.6,1],
-    ['net',98.65,90.85,1.45], ['ring',101.2,90.5,1.1], ['shells',101,92,.65],
-    ['chair',98.85,52.1,1.65], ['shells',100,53,.7], ['ring',101.45,48.4,1.1],
+    ['net',98.65,90.85,1.45], ['ring',101.2,90.5,.8], ['shells',101,92,.65],
+    ['chair',98.85,52.1,1.65], ['shells',100,53,.7], ['ring',101.45,48.4,.8],
     ['bench',64.65,118.65,2.15], ['bucket',68.7,120,.85], ['bucket',60,119,.7],
     ['pot',54,48.7,.94], ['arrow',46,44.9,1.3], ['pot',56.5,48.7,.94]
   ],
@@ -276,7 +278,7 @@ function draw(t) {
       if (e[0][0] === '~') drawStairs(e[1], e[2], e[0] === '~stairs_d', X, Y);
       else if (e[3] === 'ghost') { const bad = !!placeBad(); decoGrid(e[1], e[2], X, Y, bad); ctx.globalAlpha = placing?.set ? .95 : .72 + Math.sin(t / 260) * .16; { const a = atlas?.sprites?.[e[0]]; decoBtnsAt(e[1] * TS + X, e[2] * TS + Y - (a ? a[3] / atlas.tile * TS : TS) - 6, bad); } if (bad) ctx.filter = 'sepia(1) saturate(6) hue-rotate(-50deg)'; if (!(e[0].startsWith('y_soil') && drawSoil(e, X, Y))) sprF(e[0], e[1], e[2], X, Y, e[5]); ctx.filter = 'none'; ctx.globalAlpha = 1; ctx.strokeStyle = bad ? '#ff4a4a' : '#ffd770'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.ellipse(e[1] * TS + X, e[2] * TS + Y, TS * .55, TS * .2, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]); if (e[4]?.spk) drawSprinkler(e, X, Y, t); }
       else { if (e[3]) { ctx.save(); if (!TOUCH_UI && !ECO && !FX_LOW) { ctx.shadowColor = e[3]; ctx.shadowBlur = TS * (.35 + Math.sin(t / 300) * .15); } }   // ✨ legend crafted pieces glow
-        if (!(e[4]?.tile && drawSoil(e, X, Y))) sprF(e[0] === 'n_door' && ndOpen(e) ? 'n_door1' : e[0], e[1], e[2], X, Y, e[5], indoorProps.has(e)); if (e[0] === 'n_door') ndZz(e, X, Y, t); if (e[3]) ctx.restore(); if (e[4]?.aq) drawAqFish(e, X, Y, t); else if (e[4]) drawYardCrop(e, X, Y, t); }
+        if (!(e[4]?.tile && drawSoil(e, X, Y))) sprF(e[0] === 'n_door' && ndOpen(e) ? 'n_door1' : e[0], e[1], e[2], X, Y, e[5], indoorProps.has(e), roomSz(e, myRoom)); if (e[0] === 'n_door') ndZz(e, X, Y, t); if (e[3]) ctx.restore(); if (e[4]?.aq) drawAqFish(e, X, Y, t); else if (e[4]) drawYardCrop(e, X, Y, t); }
     }
     else if (k === 5) drawCar(e, X, Y);
     else if (k === 6) { drawPet(e, X, Y, t); if (e === XMAS_DEER) xmasSign(X, Y, t); }

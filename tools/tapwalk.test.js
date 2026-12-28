@@ -27,4 +27,9 @@ const dir = path.join(__dirname, '../public/css'), cls = f => new Set((fs.readFi
 const both = fs.readdirSync(dir).filter(f => /\.css$/.test(f) && f !== 'staffview.css').flatMap(f => [...cls(f)].filter(c => mine.has(c)).map(c => ` ${c} (${f})`));
 ok(mine.size && !both.length, 'the job poster shares no class name with another window' + both.join(''));
 ok(/ssE\('\.ssOp'\)\.classList\.remove\('done'\)/.test(fs.readFileSync(path.join(__dirname, '../public/storyscene.js'), 'utf8')), 'a new story scene: its choices can be tapped again');
+// a goal tapped again from 1.3-2 tiles away: "you are there" came before the walk was planned and nobody moved (28 Dec, a newcomer in front of ลุงจุก)
+{ const nav = fs.readFileSync(root + 'navmaps.js', 'utf8'), cut = nav.slice(nav.indexOf('function setGuide('), nav.indexOf('// the next point to walk to')) + nav.slice(nav.indexOf('function drawGuide('), nav.indexOf('\n}', nav.indexOf('function drawGuide(')) + 2);
+  const at = d => { const none = () => {}, E = { guide: null, autoNav: false, autoPath: null, P: new Map([[1, { x: 10, y: 10 + d }]]), myId: 1, STN: () => ({ r: 1.3 }), targetOf: () => ({ x: 10, y: 10, label: '' }), nextHop: (m, g) => ({ ...g, final: true }), STAFF_AT: {}, window: {}, FX: { play: none }, toast: none, paintNav: none, placeLog: none, wayArrow: none, navTell: none };
+    const F = new Function('E', `with(E){${cut};return { setGuide, drawGuide }}`)(E); F.setGuide('k', true, true); F.drawGuide(0, 0, 0); const walks = !!(E.guide && E.autoNav); E.autoPath = {}; F.drawGuide(0, 0, 0); return [walks, !E.guide]; };
+  ok(at(1.5)[0] && at(1.9)[0], 'a goal tapped from 1.5 and 1.9 tiles away: the walk is planned'); ok(at(1.9)[1], 'and the arrow goes once the way is known'); ok(!at(1)[0], 'standing there already: no walk'); }
 process.exit(bad ? 1 : 0);
