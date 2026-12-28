@@ -11,6 +11,13 @@ class TownView extends View {
     // อบแผ่นข้างหน้าไว้ก่อน ทีละแผ่นต่อเฟรม
     for (let j = b - 1; j <= b1 + 1; j++) for (let i = a - 1; i <= a1 + 1; i++) if (i >= 0 && j >= 0 && i < m.W / N && j < m.H / N && !this.ch.has(j * 100 + i)) { this.chunk(i, j); return; }
   }
+  // จุดที่เพื่อนชี้: อยู่นอกจอก็มีลูกศรที่ขอบจอ
+  draw(g, dt, ui) {
+    super.draw(g, dt, ui); if (!g.points || !g.points.length || !this.cam) return; const c = this.c, now = performance.now() / 1000; c.save(); c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); c.lineJoin = c.lineCap = 'round';
+    for (const q of g.points) { const col = q.id === g.id ? '#f0b04e' : this.palOf(q.id), x = (q.x - this.cam.x) * this.Z + this.w / 2, y = (q.y - this.cam.y) * this.Z + this.h / 2, m = 46, X = Math.max(m, Math.min(this.w - m, x)), Y = Math.max(m + 20, Math.min(this.h - m, y)), out = X !== x || Y !== y, b = ui && ui.calm ? 0 : Math.sin(now * 5) * 3; c.globalAlpha = Math.min(1, q.t); const go = f => { for (const [s, w] of [['rgba(8,12,12,.75)', 8], [col, 4]]) { c.strokeStyle = s; c.lineWidth = w; c.beginPath(); f(); c.stroke(); } };
+      if (out) { const a = Math.atan2(y - Y, x - X); c.save(); c.translate(X, Y); c.rotate(a); go(() => { c.moveTo(-6 + b, -11); c.lineTo(6 + b, 0); c.lineTo(-6 + b, 11); }); c.restore(); } else { go(() => c.ellipse(x, y, 17, 11, 0, 0, TAU)); go(() => { c.moveTo(x - 9, y - 28 + b); c.lineTo(x, y - 17 + b); c.lineTo(x + 9, y - 28 + b); }); } }
+    c.restore();
+  }
   sees(x, y) { const v = this.vis; if (!v) return false; let r = false; for (let i = 0, j = v.length - 2; i < v.length; j = i, i += 2) if (v[i + 1] > y !== v[j + 1] > y && x < (v[j] - v[i]) * (y - v[i + 1]) / (v[j + 1] - v[i + 1]) + v[i]) r = !r; return r; }
   // ประตูในบ้านหลังอื่นอยู่ใต้หลังคา เห็นเฉพาะที่ส่องผ่านหน้าต่างได้
   doors(m, x0, y0, w, h) { return m.doors.filter(d => !d.win && (d.out || (this.fade.get(d.b) ?? 1) < .5 || this.sees(d.x + .5, d.y + .5)) && d.x > x0 - 2 && d.x < x0 + w + 1 && d.y > y0 - 2 && d.y < y0 + h + 1); }

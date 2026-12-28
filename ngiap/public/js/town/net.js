@@ -5,7 +5,7 @@ const WK = ['fist', 'knife', 'pan', 'hammer', 'crowbar', 'nailbat', 'spear', 'ma
 // [ช่องของร่างกาย, ส่งละเอียดแค่ไหน]
 const BODY = [['food', 2], ['water', 2], ['wake', 2], ['batt', 2], ['torch', 5], ['wound', 60], ['ill', 200], ['since', 10], ['guard', 1], ['arm', 1], ['w8', .1], ['cap', 1], ['kills', 1], ['slp', 1], ['norun', 1], ['str', .1], ['where'], ['bag'], ['open'], ['haul'], ['by'], ['rad', 5]], WORD = ['มานี่', 'หยุด', 'เงียบ', 'หนี', 'ช่วยด้วย', 'เจอของ', 'ของหมด', 'ตกลง'], PAD = { k: '?', n: 0 };
 class TNet extends NET.over(Town) {
-  constructor(url, done, WS, token) { super(url, done, WS, token); this.co = 1; this.WK = WK; this.wipe(); this.words = []; this.names = {}; this.owner = 0; this.locked = 0; this.here = []; this.outs = []; }
+  constructor(url, done, WS, token) { super(url, done, WS, token); this.co = 1; this.WK = WK; this.wipe(); this.words = []; this.names = {}; this.owner = 0; this.locked = 0; this.here = []; this.outs = []; this.points = []; }
   wordOf(id) { const w = this.words.find(w => w.id === id); return w ? w.s || WORD[w.n] : ''; } tagOf(q) { return this.wordOf(q.id) || (q.slp ? 'หลับอยู่' : q.st === 'dead' ? '' : this.names[q.id] || ''); }
   nm(id) { return id === this.id ? 'เรา' : this.names[id] || 'คนที่ ' + (id + 1); }
   wipe() { const m = this.m; for (const b of m.boxes) { b.items = null; b.n = 0; b.key = undefined; } this.piles = []; this.things = []; this.map = new Uint8Array(4096); this.power = this.tap = 1e12; this.crew1 = 1; this.beds1 = 0; this.log = []; this.fields.clear(); this.gen++; }
@@ -26,7 +26,7 @@ class TNet extends NET.over(Town) {
   }
   pals(m) {
     const c = this.c, L = [c]; for (const r of m.o) { let q = this.ps.find(p => p !== c && p.id === r[0]); if (!q) { q = this.newP(r[0]); q.q = []; q.x = r[1] / 32; q.y = r[2] / 32; } if (q.q.length && Math.hypot(q.q[q.q.length - 1][1] - r[1] / 32, q.q[q.q.length - 1][2] - r[2] / 32) > 4) q.q = []; q.q.push([m.t, r[1] / 32, r[2] / 32, r[3] / 32]); if (q.q.length > 5) q.q.shift(); const f = r[4]; q.st = NET.PS[f & 3]; q.light = f >> 2 & 1; q.sneak = f >> 3 & 1; q.slp = f >> 4 & 1; if (f & 32 && !(q.swing > 0)) q.swing = .22; q.pushT = f & 64 ? .4 : 0; q.held = f >> 7 & 1; q.torch = f >> 8 & 1; q.bag = f >> 9 & 1 ? 'school' : ''; q.arm = f >> 10 & 1; q.work = f >> 11 & 1; q.haul = f >> 12 & 1; q.by = f >> 13 & 1; q.ws = [{ k: WK[r[5]] || 'fist', hp: 1 }]; q.dn = r[6] || 0; L.push(q); } this.ps = L;
-    for (const e of m.e) if (e.k === 'word') { this.words = this.words.filter(w => w.id !== e.pid); this.words.push({ id: e.pid, n: e.w, t: 3 }); } else if (e.k === 'chat') { this.words = this.words.filter(w => w.id !== e.pid); const c = e.t.match(/\P{M}\p{M}*/gu) || []; this.words.push({ id: e.pid, s: c.length > 26 ? c.slice(0, 25).join('') + '…' : e.t, t: 3 + c.length * .06 }); }
+    for (const e of m.e) if (e.k === 'word') { this.words = this.words.filter(w => w.id !== e.pid); this.words.push({ id: e.pid, n: e.w, t: 3 }); } else if (e.k === 'chat') { this.words = this.words.filter(w => w.id !== e.pid); const c = e.t.match(/\P{M}\p{M}*/gu) || []; this.words.push({ id: e.pid, s: c.length > 26 ? c.slice(0, 25).join('') + '…' : e.t, t: 3 + c.length * .06 }); } else if (e.k === 'point') { this.points = this.points.filter(q => q.id !== e.pid); this.points.push({ id: e.pid, x: e.x, y: e.y, t: 5 }); }
   }
   // ---------- คำสั่ง ----------
   do(m) {
@@ -43,8 +43,9 @@ class TNet extends NET.over(Town) {
   boss(m) { this.cmd('host', m); } memo(t) { this.cmd('memo', t); }
   // พิมพ์คุย: v = 0 กระซิบ 1 พูด 2 ตะโกน 3 วิทยุ · คืน 0 = ยังไม่ได้ส่ง ให้เก็บข้อความไว้
   chat(v, t) { if (this.state === 'lost' || this.q.length >= 4 || this.c.st === 'dead' || v === 3 && !this.tuned(this.c)) return 0; this.cmd('chat', [v, t]); return 1; }
+  point(x, y) { const p = this.c, d = Math.hypot(x - p.x, y - p.y), k = Math.min(1, 17.5 / (d || 1)); this.cmd('point', [Math.round((p.x + (x - p.x) * k) * 10) / 10, Math.round((p.y + (y - p.y) * k) * 10) / 10]); }
   bitten() { } fallen() { } ended() { } pack() { return null; }
-  step(dt, i) { super.step(dt, i); for (const w of this.words) w.t -= dt; this.words = this.words.filter(w => w.t > 0); }
+  step(dt, i) { super.step(dt, i); for (const w of this.points) w.t -= dt; this.points = this.points.filter(w => w.t > 0); for (const w of this.words) w.t -= dt; this.words = this.words.filter(w => w.t > 0); }
 }
 const TNET = { TNet, WK, BODY, WORD }; if (N) module.exports = TNET; else root.TNET = TNET;
 })(typeof window !== 'undefined' ? window : globalThis);

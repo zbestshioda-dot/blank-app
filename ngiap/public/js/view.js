@@ -8,6 +8,7 @@ class View {
   bake(m) { const need = Math.min(innerWidth, innerHeight) / 13.2 * this.dpr; this.S = matchMedia('(pointer:coarse)').matches || need < 52 ? 48 : 64; this.map = ART.bake(m, this.S); }
   poly(g, x, y, max, a0 = 0, a1 = TAU, n = 300) { const p = []; for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n, d = g.ray(x, y, a, max), e = d < max ? d + .62 : d; p.push(x + Math.cos(a) * e, y + Math.sin(a) * e); } return p; }
   path(c, p, close) { c.beginPath(); if (close) c.moveTo(close[0], close[1]); for (let i = 0; i < p.length; i += 2) i || close ? c.lineTo(p[i], p[i + 1]) : c.moveTo(p[i], p[i + 1]); c.closePath(); }
+  palOf(id) { return PAL[id % PAL.length]; }
   toWorld(sx, sy) { return [this.cam.x + (sx - this.w / 2) / this.Z, this.cam.y + (sy - this.h / 2) / this.Z]; }
   event(e, g) {
     if (e.k === 'noise') { if (e.r > 1.5) this.rings.push({ ...e, t: 0 }); }

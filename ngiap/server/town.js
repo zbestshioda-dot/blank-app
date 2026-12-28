@@ -1,13 +1,13 @@
 // โลกย่านแรกของเพื่อนกลุ่มหนึ่ง (ขั้น C ออนไลน์) ต่อจาก world.js · ทุกคนได้สภาพเมืองทั้งหมดตอนเข้า แล้วได้เฉพาะที่เปลี่ยน
 // ของในตัว ท้อง และเชื้อ ส่งให้เจ้าตัวคนเดียว · ของในตู้ที่ยังค้นไม่ถึงส่งแค่จำนวน
-const { World, HOLD, DT, r2, r32, num } = require('./world.js'), { Town, isW, T } = require('../public/js/town/sim.js'), { I, RCP, DAY } = require('../public/js/town/items.js'), { adiff } = require('../public/js/sim.js'), { WK, BODY } = require('../public/js/town/net.js'), { PS } = require('../public/js/net.js'), hyp = Math.hypot;
+const { World, HOLD, DT, r2, r32, num } = require('./world.js'), { Town, isW, T } = require('../public/js/town/sim.js'), { I, RCP, DAY } = require('../public/js/town/items.js'), { adiff } = require('../public/js/sim.js'), { WK, BODY } = require('../public/js/town/net.js'), { PS } = require('../public/js/net.js'), { mask, rude } = require('./words.js'), hyp = Math.hypot;
 const ALL = { day: 1, power: 1, tapoff: 1, omen: 1, goal: 1, sign: 1, speaker: 1, dead: 1, downed: 1, helped: 1 }, HUSH = ['tired', 'no', 'get', 'heal', 'swap', 'open', 'found', 'made', 'ate', 'place', 'ditch', 'break', 'cutself', 'guard', 'sprain', 'sleep', 'woke', 'up1', 'note', 'stage', 'scratch', 'bite'], CMD = new Set(['close', 'take', 'all', 'put', 'drop', 'dropw', 'arm', 'ditch', 'belt', 'use', 'quick', 'craft', 'use2', 'sign', 'cut', 'wake']);
 // พิมพ์คุย: ได้ยินไกลกี่ช่อง และผู้ติดเชื้อได้ยินไกลแค่ไหน (กระซิบ พูด ตะโกน วิทยุ) · เจ้าของหายไปนานเท่านี้ คนที่เล่นมากสุดรับช่วงได้
-const cry = 12, HEAR = [3, 12, 30, 12], LOUD = [0, 4, 30, 4], AWAY = 30 * 864e5, line = (v, n = 60) => typeof v !== 'string' ? '' : v.replace(/[\p{C}\s]+/gu, ' ').trim().slice(0, n), clean = s => String(s || '').replace(/[^\p{L}\p{M}\p{N} ]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 14);
+const cry = 12, HEAR = [3, 12, 30, 12], LOUD = [0, 4, 30, 4], AWAY = 30 * 864e5, POINT = 18, line = (v, n = 60) => typeof v !== 'string' ? '' : v.replace(/[\p{C}\s]+/gu, ' ').trim().slice(0, n), clean = s => { const n = String(s || '').replace(/[^\p{L}\p{M}\p{N} ]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 14); return rude(n) ? '' : n; };
 class TownWorld extends World {
   make(seed) { return new Town(seed, 1); } static read(o) { return Town.unpack(o); }
-  pack() { return { ...super.pack(), kind: 'town', owner: this.owner, lock: this.lock, seats: this.seats.map(s => ({ id: s.id, token: s.token, name: s.name, out: s.out, seen: s.send ? Date.now() : s.seen, play: Math.round(s.play || 0) })) }; }
-  static unpack(o) { const w = super.unpack(o); w.owner = o.owner || Math.min(...w.seats.map(s => s.id)); w.lock = o.lock ? 1 : 0; for (const s of w.seats) { s.seen = s.seen || Date.now(); s.play = s.play || 0; } return w; }
+  pack() { return { ...super.pack(), kind: 'town', by: this.by, owner: this.owner, lock: this.lock, seats: this.seats.map(s => ({ id: s.id, token: s.token, name: s.name, out: s.out, seen: s.send ? Date.now() : s.seen, play: Math.round(s.play || 0) })) }; }
+  static unpack(o) { const w = super.unpack(o); w.by = o.by; w.owner = o.owner || Math.min(...w.seats.map(s => s.id)); w.lock = o.lock ? 1 : 0; for (const s of w.seats) { s.seen = s.seen || Date.now(); s.play = s.play || 0; } return w; }
   // คนที่ขอรับช่วงเมืองได้ตอนนี้ · 0 = เจ้าของยังมาอยู่
   heir() { const now = Date.now(), o = this.seats.find(s => s.id === this.owner); if (!o || o.send || now - (o.seen || now) < AWAY) return 0; const L = this.seats.filter(s => s !== o && !s.out && (s.send || now - (s.seen || 0) < AWAY)).sort((a, b) => (b.play || 0) - (a.play || 0)); return L.length ? L[0].id : 0; }
   // คนที่ถูกให้ออกเข้าไม่ได้จนกว่าเจ้าของเมืองจะให้กลับ · ล็อกแล้วคนใหม่เข้าไม่ได้ คนเดิมเข้าได้
@@ -17,17 +17,19 @@ class TownWorld extends World {
   leave(s, send) { const was = s.send === send; super.leave(s, send); if (was) { s.seen = Date.now(); s.p.slp = 0; s.p.open = null; } }
   // คำสั่งของเจ้าของเมือง · ให้ใครออกแล้วล็อกเมืองด้วย ไม่งั้นเขาเข้าใหม่ด้วยลิงก์เดิมได้ทันที · ตัวละครและของเขายังเก็บไว้
   host(s, v) {
-    if (v && v.c === 'claim') { if (this.heir() !== s.id) return; this.owner = s.id; this.g.jot(s.id, 'host'); this.hot = 1; return; }
+    if (v && v.c === 'claim') { if (this.heir() !== s.id) return; this.owner = s.id; this.by = ''; this.g.jot(s.id, 'host'); this.hot = 1; return; }
     if (s.id !== this.owner || !v || typeof v !== 'object') return; if (v.c === 'lock') { this.lock = v.on ? 1 : 0; this.hot = 1; return; } const q = this.seats.find(q => q.id === v.id); if (!q || q === s) return;
-    if (v.c === 'kick' && !q.out) { q.out = 1; this.lock = 1; this.g.jot(q.id, 'kick'); const f = q.send; if (f) { this.leave(q, f); if (f.close) f.close(4005); } } else if (v.c === 'back') q.out = 0; else if (v.c === 'give' && !q.out) { this.owner = q.id; this.g.jot(q.id, 'host'); } else return; this.hot = 1;
+    if (v.c === 'kick' && !q.out) { q.out = 1; this.lock = 1; this.g.jot(q.id, 'kick'); const f = q.send; if (f) { this.leave(q, f); if (f.close) f.close(4005); } } else if (v.c === 'back') q.out = 0; else if (v.c === 'give' && !q.out) { this.owner = q.id; this.by = ''; this.g.jot(q.id, 'host'); } else return; this.hot = 1;
   }
   act(s, k) {
     const g = this.g, p = s.p, c = Array.isArray(k) ? k[0] : k, v = Array.isArray(k) ? k[1] : null; g.p = p;
-    if (c === 'host') return this.host(s, v); if (c === 'memo') { const t = line(v); if (!t || g.t < (s.memo || 0)) return; s.memo = g.t + 5; g.jot(s.id, 'memo', t); return; }
+    if (c === 'host') return this.host(s, v); if (c === 'memo') { const t = mask(line(v)); if (!t || g.t < (s.memo || 0)) return; s.memo = g.t + 5; g.jot(s.id, 'memo', t); return; }
     if (c === 'reborn') { if (p.st !== 'dead') return; s.p = g.reborn(p); g.jot(s.id, 'new'); s.p.tol = .3; s.p.away = 0; s.bs = s.vs = ''; return; }
     if (c === 'yield') { if (p.st === 'down') g.die(p); return; }
     if (c === 'word') { if (p.st === 'dead' || !Number.isInteger(v) || v < 0 || v > 7 || g.t < s.talk) return; s.talk = g.t + 1.5; g.emit({ k: 'word', w: v }); { g.noise(p.x, p.y, p.st ? 10 : 4, 'p'); g.ev[g.ev.length - 1].mute = 1; } return; }
-    if (c === 'chat') { const [r, x] = Array.isArray(v) ? v : [], t = line(x, 80); if (!t || p.st === 'dead' || !Number.isInteger(r) || r < 0 || r > 3 || g.t < (s.chat || 0) || r === 3 && !g.tuned(p)) return; s.chat = g.t + 1; if (r === 3) p.rad = Math.max(.5, p.rad - T.call); g.emit({ k: 'chat', v: r, t }); if (LOUD[r]) { g.noise(p.x, p.y, LOUD[r], 'p'); g.ev[g.ev.length - 1].mute = 1; } return; }
+    if (c === 'chat') { const [r, x] = Array.isArray(v) ? v : [], t = mask(line(x, 80)); if (!t || p.st === 'dead' || !Number.isInteger(r) || r < 0 || r > 3 || g.t < (s.chat || 0) || r === 3 && !g.tuned(p)) return; s.chat = g.t + 1; if (r === 3) p.rad = Math.max(.5, p.rad - T.call); g.emit({ k: 'chat', v: r, t }); if (LOUD[r]) { g.noise(p.x, p.y, LOUD[r], 'p'); g.ev[g.ev.length - 1].mute = 1; } return; }
+    // ชี้จุดบนพื้น: เงียบ เห็นเฉพาะเพื่อนที่มองเห็นคนชี้
+    if (c === 'point') { const [x, y] = Array.isArray(v) ? v : []; if (p.st === 'dead' || p.slp || !Number.isFinite(x) || !Number.isFinite(y) || hyp(x - p.x, y - p.y) > POINT || g.t < (s.pt || 0)) return; s.pt = g.t + .8; g.emit({ k: 'point', x, y }); return; }
     if (!g.on(p)) return; if (c === 'do') { const m = this.fix(p, v); if (m) g.do(m); return; }
     if (p.slp) p.slp = 0; if (c === 'light' && !p.light && p.batt <= 0) return; super.act(s, k);
   }
@@ -63,7 +65,7 @@ class TownWorld extends World {
   row(q) { const w = q.ws[q.w] || q.ws[0], r = [q.id, r32(q.x), r32(q.y), Math.round(adiff(q.a, 0) * 32), PS.indexOf(q.st) | (q.light ? 4 : 0) | (q.sneak ? 8 : 0) | (q.slp ? 16 : 0) | (q.swing > 0 ? 32 : 0) | (q.pushT > .1 ? 64 : 0) | (q.grabs.length ? 128 : 0) | (q.torch > 0 ? 256 : 0) | (q.bag ? 512 : 0) | (q.arm ? 1024 : 0) | (this.g.works(q) ? 2048 : 0) | (q.haul ? 4096 : 0) | (q.by ? 8192 : 0), WK.indexOf(w.k)]; if (q.st === 'down') r.push(Math.ceil(q.dn)); return r; }
   // คำพูด: ใกล้พอก็ได้ยินจากตัวเขา ไกลกว่านั้นต้องมาทางวิทยุ ซึ่งไม่บอกว่าเขาอยู่ไหน
   heard(s, e, eye, m) { const g = this.g, q = g.ps.find(q => q.id === e.pid); if (!q) return; const o = { k: 'chat', pid: e.pid, v: e.v, t: e.t }; if (e.pid !== s.id) { o.far = 1; const d = hyp(q.x - eye.x, q.y - eye.y); if (d <= HEAR[e.v]) { o.px = r2(q.x); o.py = r2(q.y); } else if (e.v !== 3 || s.p.st === 'dead' || !g.tuned(s.p)) return; } m.e.push(o); }
-  pass(s, e, eye, m) { if (e.k === 'chat') return this.heard(s, e, eye, m); if (e.k === 'word' && e.pid !== s.id) { const q = this.g.ps.find(q => q.id === e.pid); if (!q || hyp(q.x - eye.x, q.y - eye.y) > cry) return; } super.pass(s, e.k === 'stage' || e.k === 'note' || !e.where || e.pid === s.id ? e : { ...e, where: undefined }, eye, m); }
+  pass(s, e, eye, m) { if (e.k === 'chat') return this.heard(s, e, eye, m); if (e.k === 'point') { const q = this.g.ps.find(q => q.id === e.pid); if (q && (q === s.p || hyp(q.x - eye.x, q.y - eye.y) < 24 && this.g.los(eye.x, eye.y, q.x, q.y))) m.e.push({ k: 'point', pid: e.pid, far: q === s.p ? 0 : 1, x: r2(e.x), y: r2(e.y) }); return; } if (e.k === 'word' && e.pid !== s.id) { const q = this.g.ps.find(q => q.id === e.pid); if (!q || hyp(q.x - eye.x, q.y - eye.y) > cry) return; } super.pass(s, e.k === 'stage' || e.k === 'note' || !e.where || e.pid === s.id ? e : { ...e, where: undefined }, eye, m); }
 }
 void HOLD; void num; void isW;
 module.exports = { TownWorld, clean };
