@@ -2,7 +2,7 @@
 /* 🎟️ the town pass (a night road of 30 stops: premium above, free below) · 💱 diamonds → LC · 👑 the VIP card. Rules: passOp / gemswap in server/index.js, tiers in server/vip.js.
    (part of game.js: the server puts this file back at its `//#part passview.js` line) Look = public/css/passview.css */
 let passRes = null; const GX = { n: 10, seen: -1 };
-const psImg = { c: '<img src="assets/hud/coin.webp?v=d1" alt="LC">', g: '<img src="assets/hud/gem.webp?v=d1" alt="เพชร">', e: '<img src="assets/it/petegg.webp" alt="ไข่สัตว์เลี้ยง">' }, psK = n => n >= 1000 ? n / 1000 + 'k' : n;
+const psImg = { c: '<img src="assets/hud/coin.webp?v=d1" alt="LC">', g: '<img src="assets/hud/gem.webp?v=d1" alt="เพชร">', e: '<img src="assets/items2/petegg.webp" alt="ไข่สัตว์เลี้ยง">' }, psK = n => n >= 1000 ? n / 1000 + 'k' : n;
 const psMan = (of, h) => `<canvas class="psMan" data-ppl="${esc(JSON.stringify({ h, L: [{ g: me.gender, lk: me.look || {}, of, x: 50 }] }))}"></canvas>`;
 const psGift = (r, of) => r.outfit ? (of ? psMan(of, .92) + `<small>+${r.gems} ${psImg.g}</small>` : `${psImg.g}<small>${r.gems + (passRes.ofG || 0)}</small>`)
   : r.eggs ? `${psImg.e}<small>${r.gems ? `+${r.gems} ${psImg.g}` : 'x' + r.eggs}</small>${r.gems ? `<s>x${r.eggs}</s>` : ''}` : r.gems ? `${psImg.g}<small>${r.gems}</small>` : `${psImg.c}<small>${psK(r.money)}</small>`;

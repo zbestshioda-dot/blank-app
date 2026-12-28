@@ -12,9 +12,10 @@ const FA_UP_MS = 1300;     // the catch is held up over the head this long
 const FA_IMG = new Image(); FA_IMG.src = '/assets/fishing/fishing.webp?v=2';
 const faOk = () => FA_IMG.complete && FA_IMG.naturalWidth > 0;
 // 🐟 ONE fish shown large (share card, catch pop-up): its own sharp picture, loaded when asked for (tools/cut_fishbig.py). The atlas holds it 64 px wide, 32 on phones
-const fishBig = id => G.items[id]?.spr?.startsWith('fish_') ? `assets/fish/${G.items[id].spr.slice(5)}.webp?v=1` : '';
+const fishBig = id => G.items[id]?.spr?.startsWith('fish_') ? `assets/items2/${id}.webp` : '';
 // 🐟 a fish as small as a hand, for drawing in town: its place on the sheet, or its own little file (the 54 of 23 Dec are not on the sheet): [picture, x, y, w, h] once it is here
-const fishPic = id => { const it = G?.items?.[id], f = it && atlas?.sprites?.[it.spr]; if (f) return atlasImg && [atlasImg, ...f]; const im = it?.img && heldPic(id).im; return im?.naturalWidth ? [im, 0, 0, im.naturalWidth, im.naturalHeight] : null; };
+const fishPic = id => { const im = heldPic(id).im; if (im?.naturalWidth) return [im, 0, 0, im.naturalWidth, im.naturalHeight];
+  const f = atlas?.sprites?.[G.items[id]?.spr]; return f && atlasImg && [atlasImg, ...f]; };
 let fishUp = null;         // { t0, id } — the fish I just landed, shown over my head
 // draw one cut piece with its own point (ax, ay in art pixels) at screen x, y; pixel-snapped, no smoothing
 function faPiece(n, x, y, ax, ay, s, alpha = 1) {
