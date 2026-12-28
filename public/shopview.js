@@ -16,11 +16,7 @@ const svLack = (g, n = 1) => g.gem ? me.gemInf ? 0 : Math.max(0, g.gem * n - (me
 const svPct = (g, n = 1) => { const c = (g.gem || g.tix || g.lc || 1) * n; return Math.max(0, Math.min(100, Math.floor(100 * (c - svLack(g, n)) / c))); };
 const svCost = (g, n = 1) => g.gem ? `💎${(g.gem * n).toLocaleString('en-US')}` : g.tix ? `🎟️ ${g.tix * n}` : money((g.lc || 0) * n);
 const svIm = src => `<img class="svIm" src="assets/${src}.webp" alt="" loading="lazy">`;
-const svIco = id => { const it = G.items[id] || {}; if (it.seed && CROP_ART[it.seed]) {
-    const cell = 20 + CROP_ART[it.seed][1];
-    return `<span class="svSd"><i style="background-position:${cell % 5 * 25}% ${Math.floor(cell / 5) * 100 / 11}%"></i></span>`;
-  }
-  return it.img || ITEM_ART[id] ? svIm(it.img || ITEM_ART[id]) : it.spr ? svIm('bld/' + it.spr) : `<span class="svEm">${it.icon || '📦'}</span>`; };   // a seed = its packet with the grown plant on it
+const svIco = id => G.items[id] ? svIm("items2/" + id) : "";
 const svPetR = id => { const p = G.pets[id]; return p.gem || p.space ? 5 : p.rar || 1; };
 // 🐾 what a pet gives you, by its rarity and how close you two are (Lv. 1–10)
 function petSkill(id) {
@@ -89,7 +85,7 @@ const SV_MK = {
   },
   g(st, k) {   // 🛠️ a career's tool
     const T = G.gear.types[k]; if (!T) return null; const c = G.careers[k], own = Object.keys(me.inv || {}).some(i => me.inv[i] > 0 && G.items[i]?.gt === k) || (me.gup || []).some(u => u && u.t === k);
-    return { k: 'g:' + k, nm: T.name, pic: svIm(`tools/${k}1`), sub: c ? `${c.icon} ${c.name}` : 'ดึงปลาง่ายขึ้น', lc: T.price, cash: 1, own, mine: k === me.career, buy: () => ({ t: 'act', st, a: 'gbuy', g: k }), facts: () => [c ? `${c.icon} ต้องมีก่อนทำงานอาชีพ${esc(c.name)}` : '🎣 ดึงปลาขึ้นง่ายกว่าเดิม', '⬆️ อัปเกรดได้ถึง +12 ค่าจ้างต่องานยิ่งมาก'] };
+    return { k: 'g:' + k, nm: T.name, pic: svIco(`gr_${k}_1`), sub: c ? `${c.icon} ${c.name}` : 'ดึงปลาง่ายขึ้น', lc: T.price, cash: 1, own, mine: k === me.career, buy: () => ({ t: 'act', st, a: 'gbuy', g: k }), facts: () => [c ? `${c.icon} ต้องมีก่อนทำงานอาชีพ${esc(c.name)}` : '🎣 ดึงปลาขึ้นง่ายกว่าเดิม', '⬆️ อัปเกรดได้ถึง +12 ค่าจ้างต่องานยิ่งมาก'] };
   },
   b(st, k) {
     const b = G.balloons?.[k]; if (!b) return null; const own = (me.balloons || []).includes(k), on = me.balloon === k;
@@ -97,7 +93,7 @@ const SV_MK = {
   },
   r(st, k) {
     const r = G.rods[k]; if (!r) return null; const own = (me.rods || []).includes(k), on = me.rodEq === k;
-    return { k: 'r:' + k, nm: r.name, pic: svIm('rods/' + k), sub: `โชคปลา ×${r.luck}`, lc: r.price, own, on, onT: 'ถืออยู่', do: own && !on ? ['ถือเบ็ดนี้', { t: 'rod', id: k }] : null, buy: () => ({ t: 'act', st, a: 'rod', rod: k }),
+    return { k: 'r:' + k, nm: r.name, pic: svIm('items2/rod_' + k), sub: `โชคปลา ×${r.luck}`, lc: r.price, own, on, onT: 'ถืออยู่', do: own && !on ? ['ถือเบ็ดนี้', { t: 'rod', id: k }] : null, buy: () => ({ t: 'act', st, a: 'rod', rod: k }),
       facts: () => [esc(r.desc), `🟩 กรอบเขียวกว้าง <b>${Math.round((r.bar || .25) * 100)}%</b>`, `🍀 โชคปลาหายาก <b>×${r.luck}</b>`, `🗑️ โอกาสได้ขยะ <b>${Math.round(r.junk * 100)}%</b>`] };
   },
 };

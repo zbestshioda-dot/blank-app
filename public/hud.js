@@ -86,7 +86,7 @@ function nbSalePending() {
 }
 function nbFirstFish(id) {
   const it = G.items[id]; if (!it) return;
-  const en = window.LT_LANG === 'en', starter = obOn() && [3, 4].includes(me.ob.s);
+  const en = window.LT_LANG === 'en', starter = obOn() && ['fish', 'sell'].includes(me.ob.id);
   const sell = (starter || nbSalePending()) && it.kind === 'fish' && !it.nosell;
   $('.nbFishPop')?.remove();
   const d = document.createElement('div'); d.className = 'hatchPop nbFishPop';
@@ -138,8 +138,8 @@ function nbEggCard() {
   d.innerHTML = `<div>${nbImg('egg', 96, 'nbEggPic')}<b>${e.n ? 'เจ้า' + esc(e.n) : 'ไข่สัตว์เลี้ยงของคุณ!'}</b><span class="nbEggLeft">ฟักใน ${left()}</span>
     <div class="nbEggMsg" style="min-height:18px;font-size:12.5px;color:#8a4f16;font-weight:600;margin:2px 0"></div>
     ${nameUi}
-    <button type="button" class="good nbEggPat">🤚 ลูบไข่</button><small>แตะพื้นหลังเพื่อปิด</small></div>`;
-  d.onclick = ev => { if (ev.target === d) d.remove(); };
+    <button type="button" class="good nbEggPat">🤚 ลูบไข่</button><button type="button" class="nbEggX">ปิด</button></div>`;
+  d.onclick = ev => { if (ev.target === d || ev.target.closest('.nbEggX')) d.remove(); };
   const okBtn = d.querySelector('.nbEggOk');
   if (okBtn) okBtn.onclick = () => {
     const n = d.querySelector('.nbEggName').value.trim(); if (!n) return toast('พิมพ์ชื่อก่อนนะ', '✏️');

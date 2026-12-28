@@ -50,6 +50,7 @@ function ngDo(c) {
   if (c.id === 'job') return ngHire() ? ngBlink() : jobPick();
   if (/^work/.test(c.id) && me.mis?.cur?.k === 'twist') return ngBlink();   // (a choice to make right here)
   if (c.id === 'egg') return nbEggCard();
+  if (c.id === 'chat') { const n = me.nx?.w && near?.id === 'guide' && STAFF.find(x => x.guide); if (n) return guideTalk(n); const g = ngTgt(c), o = g?.player && P.get(g.player); if (o) return walkToTalk(o); }   // พี่ฟ้า beside you first; people on their way somewhere are followed and spoken to
   if (c.id === 'favour') return FN.openJournal();
   if (c.id === 'story') return msGo();
   if (c.id === 'furn' && home && !A.yard) {   // in the house: the first piece from storage stands two steps further in (you came in by the door mat) with ✓ on it
@@ -60,6 +61,7 @@ function ngDo(c) {
     for (const d of [0, 1.5, -1.5, 3, -3]) { placing.x = clamp(x + d, x0, x1); if (!placeBad()) break; }
     decoBtns(); return layoutFurniture();
   }
+  if (c.id === 'veg' && home && !heldTool.startsWith('sd_') && toolOwn('seed')) toolHold('sd_' + seedMine()[0]);   // seeds in hand by themselves: nobody new finds the swap button
   const water = /^fish/.test(c.id) && near?.id === 'water', g = !water && ngTgt(c);
   if (g) {
     if (c.id === 'home' || c.id === 'furn' || c.id === 'veg' && !home) { NXT.go = c.id; NXT.ar = A?.id; }   // in through your own door and on from there: ngTick
@@ -78,21 +80,22 @@ function ngHint(c) {
   if (c.id === 'job' && ngHire()) return 'กดปุ่มใหญ่ คุยเพื่อสมัคร';
   if (/^work/.test(c.id) && me.mis) return 'ทำภารกิจให้จบ แล้วรับค่าจ้าง';
   if (/^work/.test(c.id) && near && near.id === ngBoss()) return sftKind(me.career) ? 'กดปุ่มใหญ่ คุยแล้วเลือก เข้ากะ' : 'กดปุ่มใหญ่ คุยรับภารกิจ';
-  if (c.id === 'veg' && inMyHome()) return heldTool.startsWith('sd_') ? 'ยืนข้างแปลงผัก กดปุ่มใหญ่หว่านเมล็ด' : 'แตะปุ่มสลับของในมือให้เป็นเมล็ด';
+  if (c.id === 'veg' && inMyHome()) return heldTool.startsWith('sd_') ? near?.type === 'yfield' ? 'กดปุ่มใหญ่ หว่านเมล็ด' : 'ยืนข้างแปลงผัก กดปุ่มใหญ่หว่านเมล็ด' : 'แตะปุ่มสลับของในมือให้เป็นเมล็ด';
   return me.nx.b === me.nx.bn - 1 ? 'เสร็จอันนี้ ได้กล่องของขวัญ!' : c.h;
 }
 const ngLamps = (b, lit) => `<em class="lm"><i class="ngL">${Array.from({ length: me.nx.bn }, (_, i) => `<u class="${i >= b ? '' : lit && i === b - 1 ? 'on new' : 'on'}"></u>`).join('')}</i><img src="assets/hud/gift.webp?v=d1" alt="">${b < me.nx.bn ? `อีก ${me.nx.bn - b} ทาง` : 'ครบแล้ว!'}</em>`;
 function ngPaint() {
   const el = $('#ngLine'), X = me.nx, w = NXT.won && performance.now() < NXT.won.until ? NXT.won : null, box = !w && !!X.bx, c = !w && !box && ngCur(), n = c && c.n > 1 ? `${X.p}/${c.n}` : '';
   const ti = w ? w.ti || 'เสร็จแล้ว!' : box ? 'เปิดกล่องของขวัญ' : c ? c.t : 'เลือกทางต่อไป', say = t => `<em>${esc(t)}</em>`;
-  const em = w ? w.b > 0 ? ngLamps(w.b, 1) : say(w.t) : box ? say(`ทำครบ ${X.bn} ทาง เลือกได้ 1 ชิ้น`) : c ? say(ngHint(c)) : X.b >= 0 ? ngLamps(X.b) : say('แตะดู 3 ทาง'), sig = [ti, em, n, w?.pay, !!c].join('|');
+  const em = w ? w.b > 0 ? ngLamps(w.b, 1) : say(w.t) : box ? say(`ทำครบ ${X.bn} ทาง เลือกได้ 1 ชิ้น`) : c ? say(ngHint(c)) : X.b >= 0 ? ngLamps(X.b) : say('แตะดู 3 ทาง'), go = c && !guide && X.k < 5 && !/^กดปุ่ม/.test(ngHint(c)), sig = [ti, em, n, w?.pay, !!c, go].join('|');
   if (sig === NXT.sig) return; NXT.sig = sig;
   el.classList.toggle('win', !!w); el.classList.toggle('ask', !w && !c && !box); el.classList.toggle('ngGift', box);
-  el.innerHTML = `<button type="button" class="ngGo">${box ? '<img src="assets/hud/gift.webp?v=d1" alt="">' : c ? '<img src="assets/hud/where.webp?v=d1" alt="">' : NG_ICON}<span><b><span>${esc(ti)}</span>${w ? ngCoin(w.pay) : ''}${n ? `<i>${n}</i>` : ''}</b>${em}</span></button>${c ? `<button type="button" class="ngAsk" aria-label="เปลี่ยนเป้าหมาย">${NG_ICON}</button>` : ''}`;
+  el.innerHTML = `<button type="button" class="ngGo">${box ? '<img src="assets/hud/gift.webp?v=d1" alt="">' : c ? '<img src="assets/hud/where.webp?v=d1" alt="">' : NG_ICON}<span><b><span>${esc(ti)}</span>${w ? ngCoin(w.pay) : ''}${n ? `<i>${n}</i>` : ''}</b>${em}</span>${go ? `<u>${esc(tr('พาไป'))}</u>` : ''}</button>${c ? `<button type="button" class="ngAsk" aria-label="เปลี่ยนเป้าหมาย">${NG_ICON}</button>` : ''}`;
 }
 $('#ngLine').onclick = e => {
   e.stopPropagation(); if (!ngOn() || dlgQ || msQ) return; FX.play('click'); const c = ngCur(), box = !!me.nx.bx;
   if (!box && c && !e.target.closest('.ngAsk')) return ngDo(c);
+  if (me.nx.w) return popup(tr('อยากลองอย่างอื่นแทนไหม?'), [[tr('ดูทางอื่น'), 'primary', () => { send({ t: 'next', op: 'free' }); if (pendingDaily) OBX.rewardAt = -1; }], [tr('ทำต่อ'), '', () => { }]]);   // 🌱
   if (NXT.el?.isConnected) return ngFold('x');
   if (NXT.el) ngDrop(NXT.el); if (panel) closePanel(); box ? ngBox(0) : ngShow(0);
 };
@@ -160,6 +163,7 @@ function ngPick(i) {
 }
 function ngMsg(m) {
   const t = performance.now(); if (!me) return;
+  if (m.fin && pendingDaily) OBX.rewardAt = -1;   // 🌱 the first life is under way: now the login gift, then the signs
   if (m.done) {
     if (me.nx) { me.nx.g = ''; me.nx.p = 0; }   // (the new signs come with the next state, a moment later)
     NXT.won = { t: m.done, pay: m.pay, b: m.b, until: t + 3500 }; FX.play('chime'); const s = P.get(myId); if (s) { FX.burst(s.x, s.y - .8, '#ffd34d', 16); FX.ring(s.x, s.y, '#ffd34d', 700, 1.2); }

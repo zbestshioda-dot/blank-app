@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const fs = require('node:fs');
 const OB = require('./onboard');
-const a = { ob: OB.fresh() };
+const a = { ob: { s: 0 } };   // the five steps of those who joined before 28 Dec (same bar)
 const nodes = new Map();
 const hidden = { classList: { contains: () => true } };
 const element = () => ({ style: {}, dataset: {}, remove() { nodes.delete(this.id); } });
@@ -14,7 +14,7 @@ const ctx = {
     getElementById: id => nodes.get(id), createElement: element },
   $: s => ['#mapView', '#tut'].includes(s) ? hidden : nodes.get(s.slice(1)),
   performance: { now: () => now }, addEventListener() {}, setInterval() {},
-  FX: { play() {} }, tr: s => s, esc: s => s, G: {}, me: { career: 'none' },
+  FX: { play() {} }, tr: s => s, esc: s => s, ngPic: s => s, ngCoin: n => ' +' + n, G: {}, me: { career: 'none' },
   panel: null, dlgQ: null, msQ: null, near: null, guide: null, waterNear: false,
   P: new Map(), myId: 1, targetOf: () => null, fishShop: () => 'fishclub', pendingDaily: {},
   nbEggCard() { eggs++; nodes.set('hatchPop', element()); },
@@ -30,6 +30,10 @@ for (const ev of ['talk:staff_beggar','eat','at:pier_l1','fish','sell']) {
   ctx.obMsg({ s: a.ob.s, fin: r.fin });
 }
 assert.deepEqual(paths, ['staff_beggar','pier_l1','pier_l1','fishclub'].map(k => [k,true,true]));
+// 28 Dec: the fish life, three steps, drawn by the same bar
+{ const f = { ob: OB.fresh() }; paths.length = 0; const seen = [];
+  for (const ev of ['at:pier_l1', 'fish', 'sell']) { ctx.me.ob = OB.view(f); ctx.obTick(); const t = nodes.get('obTrack'); seen.push(/<b>([^<]+)/.exec(t.innerHTML)[1] + (/<u>/.test(t.innerHTML) ? '>' : '')); t.onclick(); const r = OB.ev(f, ev, now++); ctx.obMsg({ s: f.ob.s, fin: r.fin }); }
+  assert.deepEqual(paths.map(p => p[0]), ['pier_l1', 'pier_l1', 'fishclub']); assert.deepEqual(seen, ['ไปท่าตกปลา>', 'ตกปลาตัวแรก>', 'เอาปลาไปขาย>']); ctx.me.ob = OB.view(a); ctx.obTick(); }
 // the goals are over: the goal line leaves (the signs' bar takes over, public/nextgoal.js) and nothing opens over the shop, however long it stays open
 const fin = egg => { ctx.obMsg({ s: a.ob.s, fin: true }); vm.runInContext(`OBX.egg = ${!!egg}`, ctx); };
 fin(1);

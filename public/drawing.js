@@ -692,8 +692,8 @@ function drawSoilCrop(e, X, Y, t) {
   }
 }
 // 🧰 the garden tool in the hand for a moment after planting / watering / harvesting (0 hoe chops, 1 can tips and drips, 2 seed bag shakes)
-const FERT_IMG = keptSheet('assets/farmtool/fertilizer.webp');
-const FTOOL = new Map(), FTOOL_IMG = new Image(); FTOOL_IMG.src = 'assets/farmtool/seeds.webp';
+const FERT_IMG = keptSheet('assets/items2/fertilizer.webp');
+const FTOOL = new Map(), FTOOL_IMG = new Image(); FTOOL_IMG.src = 'assets/items2/seeds.webp';
 function drawFTool(p, px, py, H, dir) {
   const f = FTOOL.get(p.id), u = f ? (performance.now() - f[1]) / 1100 : 2;
   if (dir !== 'up' && p._tp) { tgDraw(p, px, py, H); const g = digPhase(p); if (g) digArc(px, py, dir, performance.now() - f[1] - DIG_CFG.wind); }   // ✊ hoe + can in the fists (toolgrip.js; facing up: before the body, digPre)
@@ -706,7 +706,7 @@ function drawFTool(p, px, py, H, dir) {
 const HELD_IMG = new Map();
 function heldPic(id) {
   let e = HELD_IMG.get(id); if (e) return e;
-  const it = G.items?.[id] || {}, src = ITEM_ART[id] && !it.img ? ITEM_ART[id] : it.img;
+  const it = G.items?.[id] || {}, src = G.items?.[id] ? 'items2/' + id : '';
   e = src ? { im: Object.assign(new Image(), { src: `assets/${src}.webp` }) } : { spr: it.spr, icon: it.icon || '📦' };
   HELD_IMG.set(id, e); return e;
 }
@@ -717,8 +717,7 @@ function drawHeld(p, px, py, H, dir, view) {
   const hh = p.hh && CH_ATLAS?.nwS, sz = hh ? TS * 1.25 : TS * .42;   // 🙌 on the head: bigger, sitting on top of the head (new body, arms raised)
   const x = hh ? px : px + (view === 'side' ? s * TS * .36 : view === 'back' ? -TS * .28 : TS * .3), y = hh ? py - H * .9 + bob : py - H * .19 + bob;
   ctx.save(); if (view === 'back' && !hh) ctx.globalAlpha = .85;
-  if (id.startsWith('sd_') && !hh && FTOOL_IMG.naturalWidth) ctx.drawImage(FTOOL_IMG, x - sz * .6, y - sz * 1.15, sz * 1.25, sz * 1.25);   // 🌱 the seed bag
-  else if (e.im) { if (e.im.naturalWidth) { const k = sz / Math.max(e.im.naturalWidth, e.im.naturalHeight); ctx.drawImage(e.im, x - e.im.naturalWidth * k / 2, y - e.im.naturalHeight * k, e.im.naturalWidth * k, e.im.naturalHeight * k); } }
+  if (e.im) { if (e.im.naturalWidth) { const k = sz / Math.max(e.im.naturalWidth, e.im.naturalHeight); ctx.drawImage(e.im, x - e.im.naturalWidth * k / 2, y - e.im.naturalHeight * k, e.im.naturalWidth * k, e.im.naturalHeight * k); } }
   else if (e.spr && atlasImg && atlas?.sprites?.[e.spr]) { const r = atlas.sprites[e.spr], k = sz / Math.max(r[2], r[3]); ctx.drawImage(atlasImg, r[0], r[1], r[2], r[3], x - r[2] * k / 2, y - r[3] * k, r[2] * k, r[3] * k); }
   else { ctx.font = `${Math.round(sz * .85)}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillText(e.icon, x, y); ctx.textBaseline = 'alphabetic'; }
   ctx.restore();

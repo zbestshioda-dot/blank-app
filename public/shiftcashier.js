@@ -44,7 +44,7 @@ SFTK.cashier = {
     const T = sftNow(); [[128, 190, 60], [284, 197, 76]].forEach(([a, y, h], i) => { const p = (g.line = g.line || [0, 1].map(n => sftFolk('k' + n + g.seed, n ? 'm' : 'f')))[i]; if (chImg) drawCharTo(x, p, a, y + Math.sin(T / 600 + i * 2), h / CH_REF, 'front', 0); });
     x.save(); x.beginPath(); x.rect(0, 0, 400, 200.5); x.clip(); for (const c of g.q) sftMan(g, x, c, 236, 122); x.restore();
     const c = this.cur(g), on = g.beam && T - g.beam < 170; sftDraw(x, 'scanner', 104, 238, 34); if (on) { x.fillStyle = 'rgba(238,60,40,.55)'; x.beginPath(); x.moveTo(90, 212); x.lineTo(62, 206); x.lineTo(62, 226); x.closePath(); x.fill(); }
-    const w = c?.need?.find(y => y.on); sftDraw(x, 'scale', 290, 238 + (w ? 1 : 0), 42); const im = w && ITEM_ART[w.id] && wgImg(ITEM_ART[w.id]); if (im) x.drawImage(im, 279, 184, 22, 22 * im.naturalHeight / im.naturalWidth);
+    const w = c?.need?.find(y => y.on); sftDraw(x, 'scale', 290, 238 + (w ? 1 : 0), 42); const im = w && wgImg('items2/' + w.id); if (im) x.drawImage(im, 279, 184, 22, 22 * im.naturalHeight / im.naturalWidth);
     if (c) sftDraw(x, c.i % 2 ? 'pbag' : 'cbag', 200, 240 - (on ? 3 : 0), 40); if (g.fly) { const k = (T - g.fly.t) / 420; if (k < 1) sftDraw(x, 'receipt', 120 + (g.fly.x - 120) * k, 230 - Math.sin(k * Math.PI) * 40 - k * 30, 24); }
   },
 };

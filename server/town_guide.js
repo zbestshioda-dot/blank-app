@@ -150,13 +150,24 @@ function nxCtx(a) {
   };
 }
 function nxStart(a, quiet) { if (NX.start(a, nxCtx(a), quiet)) { markMe(a); if (NX.auto(a, nxStop())) send(a, { t: 'next', pop: 1 }); } }
+const nxGift = (a, id) => { const k = id === 'furn' && NX.gift(a), f = k && D.FURNITURE[k]; if (f) { a.furniture = [...(a.furniture || []), k]; town.wdAt = 0; toast(a, `ได้ ${f.icon}${f.name} ฟรี 1 ชิ้น อยู่ในคลังบ้านแล้ว`, '🎁'); } };
+// 🌱 the life a newcomer picked: fish = the calm first steps (OB), the others = their goals one by one in the signs' bar
+function wayPick(a, k) {
+  k = OB.way(a, k, now()); if (!k) return; a.sd = true;
+  if (k === 'pet' && a.nb && !a.nb.egg) { a.nb.egg = { d: town.dayKey(), at: NBM.eggAt(now()) }; NBM.mark(a, 'egg', now()); }   // 🥚 the same first egg everybody gets, just now instead of after the first fish sale
+  if (OB.AT_HOME.includes(k)) { town.goHome(a); const y = k === 'veg' && inOwnHome(a) && D.YARDS[a.house]; if (y) town.teleport(a, y.x + y.fx + 16, y.y + y.fy + 11.6); }
+  const go = OB.WAYS[k] ? NX.way(a, nxCtx(a), OB.WAYS[k], OB.WAY_PAY) : ''; nxGift(a, go);
+  markMe(a); send(a, { t: 'way', k, go }); if (OB.WAYS[k] && !go) send(a, { t: 'next', pop: 1 });
+}
+function wayEnd(a) { earn(a, OB.END.money, true); a.gems = (a.gems || 0) + OB.END.gems; toast(a, `🎉 เริ่มชีวิตใหม่ได้แล้ว! ได้อีก ${money(OB.END.money)} + 💎${OB.END.gems}`, '🎉'); }
 function nxEv(a, key, n = 1) {
   town.mtEv(a, key);   // 🤝 the pair book of a newcomer and a helper (town_mentor.js): the helper has no signs
   if (!a.nx) return;
   const r = NX.ev(a, key, n, () => nxCtx(a), town.dayKey()); if (!r) return;
   markMe(a); if (!r.done) return;
   if (r.pay) { ledSweep(a); credit(a, r.pay); ledSweep(a, '🪧 ป้าย 3 ทาง'); }
-  const quiet = nxStop(); send(a, { t: 'next', done: NX.GOALS[r.id].t, pay: r.pay, pop: !r.box && NX.auto(a, quiet) ? 1 : 0, b: r.b, box: !r.box ? 0 : NX.boxAuto(a, quiet) ? 2 : 1 });   // box 2: opens by itself
+  if (r.go) nxGift(a, r.go); if (r.fin) wayEnd(a);
+  const quiet = nxStop(); send(a, { t: 'next', w: r.go || '', fin: r.fin || 0, done: NX.GOALS[r.id].t, pay: r.pay, pop: !r.box && !r.go && NX.auto(a, quiet) ? 1 : 0, b: r.b, box: !r.box ? 0 : NX.boxAuto(a, quiet) ? 2 : 1 });   // box 2: opens by itself
 }
 function furnGive(a, id) {   // a piece as a present: into the home, or into storage for the next one
   const f = D.FURNITURE[id], home = a.hown ? 'furniture' : 'keep'; if (!f) return; let k = id; for (let n = 2; furnOf(a).includes(k); n++) k = id + '#' + n;
@@ -192,10 +203,10 @@ function nxMsg(a, m) {
   if (!a.nx || !town.cd(a, 'nx' + String(m.op).slice(0, 5), 120, true)) return;
   if (m.op === 'pick') {
     const id = NX.pick(a, Math.trunc(+m.i), nxCtx(a)); markMe(a);
-    const k = id === 'furn' && NX.gift(a), f = k && D.FURNITURE[k];
-    if (f) { a.furniture = [...(a.furniture || []), k]; town.wdAt = 0; toast(a, `ได้ ${f.icon}${f.name} ฟรี 1 ชิ้น อยู่ในคลังบ้านแล้ว`, '🎁'); }
+    nxGift(a, id);
     return send(a, { t: 'next', go: id });
   }
+  if (m.op === 'free') { if (!NX.free(a, nxCtx(a))) return; markMe(a); return send(a, { t: 'next', pop: 1 }); }   // another way than the one picked at the start
   if (m.op === 'box') return nxOpen(a, Math.trunc(+m.i));
   if (m.op === 'shown') NX.shown(a, nxStop()); else if (m.op === 'x' || m.op === 'idle') NX.closed(a, m.op); else if (m.op === 'off') NX.setOff(a, m.on ? 0 : 1); else return;
   markMe(a);
@@ -234,7 +245,7 @@ function tradePrices(a) {
 }
 
 return {
-  GUIDES_OFF, NB, NB_END, REF, furnGive, msat, n3Claim, n3View, nbDaily, nbEv, nbWelcomeChat, nxAt, nxEv, nxMsg, nxStart, obEv, quest, refSend, refUse, tgRun, tourHint,
+  GUIDES_OFF, NB, NB_END, REF, furnGive, msat, n3Claim, n3View, nbDaily, nbEv, nbWelcomeChat, nxAt, nxEv, nxMsg, nxStart, obEv, quest, refSend, refUse, tgRun, tourHint, wayPick,
   tourMsg, tourSee, tradePrices, wstock, wstockView,
 };
 };

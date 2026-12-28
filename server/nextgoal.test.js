@@ -127,4 +127,23 @@ T('saved and loaded again: same signs, same progress', () => {
   const a = P(); NX.start(a, C(a)); NX.pick(a, 0, C(a)); go(a, 'q.fish'); const b = P({ nx: JSON.parse(JSON.stringify(a.nx)) });
   assert.deepEqual(NX.view(b, 'd1'), NX.view(a, 'd1')); assert.equal(go(b, 'q.fish').done, 1);
 });
+T('🌱 the life picked at the start: its goals one by one, all of them pay the same, then the three signs', () => {
+  const OB = require('./onboard');
+  for (const [k, ids] of Object.entries(OB.WAYS)) {
+    if (!ids) continue; const a = P({ energy: 100, money: 1050 }), c = o => ({ ...C(a), ...o }); let lc = 0, n = 0;
+    assert.equal(NX.way(a, c(), ids, OB.WAY_PAY), ids[0], k); assert.equal(NX.way(a, c(), ids, 1), '', 'once');
+    for (const id of ids) {
+      const v = NX.view(a, 'd1'); assert.equal(v.g, id); assert.equal(v.w, 1); assert.equal(v.o.length, 1, 'one goal, nothing to choose'); assert.equal(NX.pick(a, 0, c()), id);
+      if (id === 'job') a.career = 'police';
+      const r = NX.ev(a, NX.GOALS[id].ev, 9, c, 'd1'); lc += r.pay; n++; assert.equal(r.fin, n === ids.length ? 1 : 0); assert.equal(r.go, ids[n] || '');
+    }
+    assert.equal(lc, OB.WAY_PAY, k); const v = NX.view(a, 'd1'); assert.equal(v.w, 0); assert.equal(v.g, ''); assert.ok(v.o.length >= 2, 'the signs'); assert.equal(NX.auto(a, false), true); assert.equal(a.nx.b, ids.length);
+  }
+});
+T('🌱 a step that cannot be done is passed over; "something else" goes straight to the signs and pays nothing more', () => {
+  const a = P({ nb: {} }); assert.equal(NX.way(a, C(a), ['egg', 'chat'], 650), 'chat');
+  const b = P(); NX.way(b, C(b), ['chat', 'story'], 650); assert.equal(NX.free(b, C(b)), true); assert.equal(NX.free(b, C(b)), false); assert.equal(b.nx.g, ''); assert.ok(b.nx.o.filter(Boolean).length >= 2);
+  assert.equal(NX.ev(b, 'folktalk', 1, () => C(b), 'd1')?.pay ?? 50, 50, 'the usual pay');
+  const s = P({ nx: undefined }); NX.way(s, C(s), ['chat', 'story'], 650); s.nx = JSON.parse(JSON.stringify(s.nx)); assert.equal(NX.ev(s, 'folktalk', 1, () => C(s), 'd1').go, 'story', 'kept over a restart');
+});
 console.log(`ok   nextgoal: ${n} checks`);
