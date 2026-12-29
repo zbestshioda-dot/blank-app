@@ -108,7 +108,7 @@ function ngbView(a) {
 }
 const ngbSend = a => { if (a.ws) send(a, ngbView(a)); };
 // what "วันนี้" and the map need, without the lists
-function ngbLite(a) { const { pin: P, pot } = N(), l = lk(a), T = POT.phase(now()); return { t: 'ngbl', hold: PT.held(P, l) ? 1 : 0, open: P.L.some(p => p.done && PT.at(p, l) >= 0 && !p.got.includes(l)) ? 1 : 0, bk: a.hen?.bk ? a.hen.bk.x.map(x => x[0]) : 0, ph: T, at: POT.start(pot.d), n: pot.L.length, has: POT.has(pot, l) ? 1 : 0, ate: pot.ate.includes(l) ? 1 : 0, bag: POT.bag(pot, l) ? 1 : 0, sit: T === 'eat' ? sit(a, pot).filter(x => x.k) : [] }; }
+function ngbLite(a) { const { pin: P, pot } = N(), l = lk(a), T = POT.phase(now()); return { t: 'ngbl', hold: PT.held(P, l) ? 1 : 0, open: P.L.some(p => p.done && PT.at(p, l) >= 0 && !p.got.includes(l)) ? 1 : 0, bk: a.hen?.bk ? a.hen.bk.x.map(x => x[0]) : 0, ph: T, at: POT.start(pot.d), n: pot.L.length, has: POT.has(pot, l) ? 1 : 0, ate: pot.ate.includes(l) ? 1 : 0, bag: POT.bag(pot, l) ? 1 : 0, card: town.pcdNew(a), sit: T === 'eat' ? sit(a, pot).filter(x => x.k) : [] }; }
 const ngbLiteSend = a => { if (a.ws) send(a, ngbLite(a)); };
 function ngbOp(a, m) {
   const op = String(m.op || ''); if (!op) { const p = bring(a, N().pin); if (p) toast(a, 'มีปิ่นโตเถาหนึ่งมาถึงคุณ', '🍱'); if (a.hen && H.wake(a, now())) save(a); return ngbSend(a); } if (!cd(a, 'ngb', 250, true)) return;

@@ -31,6 +31,9 @@ function signupLink(search) {
   const params = new URLSearchParams(search);
   const code = (params.get('ref') || '').toUpperCase();
   if (/^[A-Z0-9]{6}$/.test(code)) return { source: 'invite', code };
+  const pot = (params.get('pot') || '').toUpperCase(), card = params.get('card') || '';   // 🔗 a friend's shabu link or postcard (inviteview.js)
+  if (/^[A-Z0-9]{6}$/.test(pot)) return { source: 'pot', code: pot };
+  if (/^[\w-]{8}$/.test(card)) return { source: 'card', card };
   const key = (params.get('utm_source') || '').toLowerCase();
   if (key === 'share') return { source: key };
   if (!campaignChannels.includes(key)) return { source: 'unknown' };
@@ -55,9 +58,9 @@ try {
   pendingInvite ||= localStorage.getItem('lt_ref') || localStorage.getItem('ltRef');
   localStorage.removeItem('ltRef');
   if (pendingInvite) localStorage.setItem('lt_ref', pendingInvite);
-  if (signupEntry.code) {
+  if (signupEntry.code || signupEntry.card) {
     const url = new URL(location.href);
-    url.searchParams.delete('ref');
+    for (const k of ['ref', 'pot', 'card', 'openExternalBrowser']) url.searchParams.delete(k);
     history.replaceState(history.state, '', url.pathname + url.search + url.hash);
   }
 } catch {}
@@ -444,6 +447,7 @@ const blockedAt = (x, y) => { const r = G.radius; return yardLocked(x, y) || hou
 //#part gardzombie.js
 //#part henview.js
 //#part neighview.js
+//#part inviteview.js
 //#part paneltown.js
 //#part panelwork.js
 //#part auctionview.js

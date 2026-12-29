@@ -180,6 +180,7 @@ function login(ws, m, pre, gNew) {
   if (a.freeRn === 1) { a.freeRn = 2; a.sd = true; setTimeout(() => a.ws === ws && send(a, { t: 'nameReset' }), 3000); }   // 🤬 rude name was swapped on load: tell them once, the rename stays free
   online.set(a.id, a); seenOn(a, ws);
   town.dirty = true;
+  if (isNew && a.nb.source === 'pot') town.potGuest(a, String(m.code || '').toUpperCase()); if (!isNew) town.pcdHome(a);   // 🍲💌 town_card.js
   if (isNew) { town.nbArrivals.push({ id: a.id, name: a.name, t: now(), by: new Set() }); feed(`🎉 ${a.name} เพิ่งย้ายมาเมืองนี้ครั้งแรก! ทักทายในแชทโลกหน่อย 👋`); }
   setTimeout(() => a.ws === ws && billUp(a), 1500);
   setTimeout(() => { const p = a.ws === ws && RV.pending(town.reviews, lk(a)); if (p) send(a, { t: 'review', op: 'ask', p: RV.view(p, lk(a)) }); }, 9000);   // 📝 an open review you have not voted on

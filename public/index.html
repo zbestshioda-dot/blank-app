@@ -144,7 +144,11 @@
     <p role="status"><span>กำลังสร้างอยู่ เปิดเมื่อไหร่จะบอกที่นี่</span></p>
   </div>
   <script>/* 🎮 which game? before the first paint: not for who has a saved login, comes from Google / a payment, or was invited by a friend */
-  try { if (!localStorage.getItem('lt_creds') && !/gcred=/.test(location.hash) && !/[?&](ref|paid|paycancel)=/.test(location.search)) document.getElementById('login').classList.add('pick'); } catch { }</script>
+  try { if (!localStorage.getItem('lt_creds') && !/gcred=/.test(location.hash) && !/[?&](ref|pot|card|paid|paycancel)=/.test(location.search)) document.getElementById('login').classList.add('pick'); } catch { }</script>
+  <div id="lgInv"><div class="lvC"><div class="lvP"><canvas id="liPic"></canvas></div><div class="lvT"><b></b><p></p></div></div>
+    <button type="button" class="lvGo"><span></span></button><button type="button" class="lvNo"><span></span></button></div>
+  <script>/* 🔗 a friend's link (shabu / postcard): the invitation covers the login box; not for who has a saved login (they go straight in). Words and picture: inviteview.js */
+  try { const m = /[?&](pot|card)=[\w-]{6,8}(&|$)/.exec(location.search); if (m && !localStorage.getItem('lt_creds')) document.getElementById('login').classList.add('inv', 'inv-' + m[1]); } catch { }</script>
   <div id="loginHero">
     <h1 class="lgLogo"><img src="assets/login/logo.webp?v=7" width="1000" height="612" alt="Lifetown ชีวิตนี้ปั้นได้"><span>ชีวิตนี้ปั้นได้</span></h1>
     <p class="lgSay" aria-hidden="true"></p>

@@ -22,6 +22,7 @@ const TTS_POOL = {   // ElevenLabs ready-made voices, handed out in turn so each
   f: ['21m00Tcm4TlvDq8ikWAM', 'cgSgspJ2msm6clMCkdW9', 'FGY2WhTYpPnrIDTdsKH5', 'XB0fDUnXU5powFXDhCwa', 'Xb7hH8MSUJpSbSDYk0k2', 'XrExE9yKIg1WjnnlVkGX', 'pFZP5JQG7iQjIQuC4Bku', '9BWtsMINqrJLrRacOk9x'],
   fo: ['XrExE9yKIg1WjnnlVkGX'], mo: ['pqHfZKP75CvOlQylNhV4', '2EiwWnXFnvU5JabPnv8n', 'D38z5RcWu1voky8WS1ja', 'JBFqnCBsd6RMkjVDRZzb'], my: ['TX3LPaxmHKxFdv7VOQHJ', 'bIHbv24MWmeRgasZH58o'],
 };
+const INVITE = require('./invite');   // 🔗 links of friends: the preview picture and who sent it
 const BANGR = require('./bangrachan')({ dir: process.env.DATA_DIR || path.join(__dirname, '..', 'data'), now: () => Date.now(), ok: u => okHost(u), ipOf: q => String(q.headers['fly-client-ip'] || q.headers['x-forwarded-for'] || q.socket.remoteAddress || '').split(',')[0].trim(),
   report: { clean: (...x) => cleanText(...x), add: e => { bugs.push({ ...e, build: BUILD }); bugCap(); console.log('[bangrachan] bug report'); for (const o of online.values()) if (isAdmin(o)) toast(o, '🎬 มีคนแจ้งปัญหาในเกมบางระจัน', '🎬'); } } });   // 🎬 game 3, a trial at /bangrachan/
 const LOGINHELP = require('./loginhelp'), lhLim = { ip: new Map(), all: [] };
@@ -308,13 +309,14 @@ let paperLogs = {}, paperWho = {}, paperAds = [];
 let rift = null, riftLastKey = '';
 let nm = { d: '', left: {} };
 let week = { cur: null, done: [] };
-let neigh = { pin: null, pot: null };   // 🍱 the pintos on their way and tonight's pot (town_neigh.js)
+let neigh = { pin: null, pot: null };   // 🍱 the pintos on their way and tonight's pot (town_neigh.js), the postcards (town_card.js)
 // 🎬 the story of the week → server/town_week.js
 // 🕹️ the town's arcade machine → server/town_cab.js
 // 📮 the time capsule by the fountain → server/town_capsule.js
 // 🌼 townsfolk who drop by the garden → server/town_guests.js
 // 🐔 hens and pickling jars at home → server/town_hens.js
 // 🍱 the neighbours' square: pinto, two true one made up, a neighbour's hens, the evening pot (20:30) → server/town_neigh.js
+// 💌 postcards to friends who have been away, and the shabu link → server/town_card.js
 // 📅 appointments with the townsfolk → server/town_meet.js
 // 🃏 แผนซ้อนแผน, a part a day → server/town_plot.js
 let spon = {};   // slot index -> { n, login, until }
@@ -1030,6 +1032,7 @@ const server = http.createServer((req, res) => {
   }
   if (url === '/api/gcfg') { res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); return res.end(JSON.stringify({ gid: GOOGLE_ID, tts: process.env.ELEVENLABS_API_KEY ? 1 : 0 })); }
   if (url === '/api/status') { res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); return res.end(JSON.stringify({ online: [...online.values()].filter(o => !isAdmin(o)).length })); }   // login screen: how many real players are in town
+  if (url === '/api/invite') { const r = invPeek(INVITE.ask(req.url)); res.writeHead(r ? 200 : 404, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); return res.end(JSON.stringify(r || {})); }   // 🔗 who sent this link
   if (BANGR.handle(req, res, url)) return;
   const g3 = BANGR.root(url), base = g3 ? g3.dir : PUBLIC, file = path.normalize(path.join(base, g3 ? g3.rel : url === '/' ? 'index.html' : url));
   if (file !== base && !file.startsWith(base + path.sep)) { res.writeHead(403); return res.end(); }
@@ -1056,12 +1059,13 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, { ...h, ...(enc ? { 'Content-Encoding': enc } : {}), 'Content-Length': body.length });
     res.end(req.method === 'HEAD' ? undefined : body);
   };
-  const hit = STATIC.get(file); if (hit) return send1(hit);
+  const inv = url === '/' ? INVITE.kind(req.url) : '', key = file + (inv && '?' + inv), hit = STATIC.get(key); if (hit) return send1(hit);   // 🔗 a link of a friend has its own preview picture (invite.js)
   fs.readFile(file, (err, buf) => {
     if (err) { res.writeHead(404); return res.end('not found'); }
     buf = STA.parts(file, buf, n => fs.readFileSync(path.join(path.dirname(file), n), 'utf8'));   // 🧩 parts of game.js and style.css put back in place (server/static.js)
     if (ADS_HEAD && !g3 && ADS_PAGES.test(path.basename(file))) buf = Buffer.from(buf.toString('utf8').replace('</head>', ADS_HEAD + '</head>'));   // AdSense code in the page head (site check)
-    STA.entry(file, buf, f => { if (!STATIC.has(file) && STA.keep(buf, STATIC.bytes)) { STATIC.set(file, f); STATIC.bytes += buf.length + 2 * (f.gz?.length || 0); } send1(f); });   // gzip off the main thread; big files not kept in RAM (server/static.js)
+    if (inv) buf = Buffer.from(INVITE.page(buf.toString('utf8'), inv));
+    STA.entry(file, buf, f => { if (!STATIC.has(key) && STA.keep(buf, STATIC.bytes)) { STATIC.set(key, f); STATIC.bytes += buf.length + 2 * (f.gz?.length || 0); } send1(f); });   // gzip off the main thread; big files not kept in RAM (server/static.js)
   });
 });
 const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 131072, verifyClient: ({ origin, req }) => origin ? okHost(origin) : /^(::ffff:)?(127\.0\.0\.1|::1)$/.test(req?.socket?.remoteAddress || '') });
@@ -1337,6 +1341,7 @@ join(TOWN, require('./town_capsule'));
 join(TOWN, require('./town_guests'));
 join(TOWN, require('./town_hens'));
 join(TOWN, require('./town_neigh'));
+const { invPeek } = join(TOWN, require('./town_card'));
 join(TOWN, require('./town_meet'));
 join(TOWN, require('./town_plot'));
 const CMDS = require('./cmd')(TOWN), ACTS = require('./act')(TOWN);

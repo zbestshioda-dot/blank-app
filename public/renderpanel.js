@@ -74,6 +74,7 @@ function renderPanel(p) {
     case 'fishcomp': return fishCompPanel();
     case 'capsule': return capsulePanel();   // 📮 capsuleview.js
     case 'plot': return plotPanel();   // 🃏 plotview.js
+    case 'pcard': return pcdPanel(p);   // 💌 inviteview.js
     case 'neigh': return neighPanel(p);   // 🍱 neighview.js
     case 'hens': return hensPanel();   // 🐔 henview.js
     case 'guests': return guestsPanel();   // 🌼 guestview.js
