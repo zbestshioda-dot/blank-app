@@ -144,7 +144,8 @@ function resize() {
   TS = Math.round(clamp(Math.min(VW, VH) / 9.5, 34, 54) * zoomMul);   // whole pixels: tile seams stay put while scrolling
 }
 addEventListener('resize', () => { const fold = Math.abs(innerWidth - VW) > 80; if (joy && (Math.abs(innerWidth - VW) > 40 || Math.abs(innerHeight - VH) > 160)) joyEnd(); resize(); if (fold) gfxRecover(); }); resize();   // 📱 folding / unfolding a phone can wipe cached pictures (names, minimap): redraw them
-cv.addEventListener('wheel', e => { if (!G) return; e.preventDefault(); zoomMul = clamp(zoomMul * (e.deltaY < 0 ? 1.1 : 1 / 1.1), .7, 1.6); try { localStorage.setItem('lt_zoom', zoomMul.toFixed(2)); } catch { } resize(); }, { passive: false });
+function camZoom(v) { zoomMul = clamp(v, .7, 1.6); try { localStorage.setItem('lt_zoom', zoomMul.toFixed(2)); } catch { } resize(); }   // 🔍 how much of the town you see: wheel, two fingers, ⚙️ จอ
+cv.addEventListener('wheel', e => { if (!G) return; e.preventDefault(); camZoom(zoomMul * (e.deltaY < 0 ? 1.1 : 1 / 1.1)); }, { passive: false });
 
 let down = null, mouseHold = null, lastPtrMouse = false;
 cv.addEventListener('pointerdown', e => {
@@ -192,6 +193,22 @@ const fDragEnd = e => {
   placing.set = true; decoBtns();   // dragged or tapped: it stands there solid, ✓ ✕ 🔄 on it (user 14 Dec)
 };
 cv.addEventListener('pointerup', fDragEnd, true); cv.addEventListener('pointercancel', fDragEnd, true);
+// 🔍 two fingers on the picture = the town nearer or further (player ask 29 Dec). A thumb that is already walking never starts it, nor does the fixed stick; decorating has its own fingers (above)
+let pinch = null; const touches = new Map(), fingers = () => { const [a, b] = [...touches.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+cv.addEventListener('pointerdown', e => {
+  if (!G || !me || e.pointerType !== 'touch') return;
+  if (e.isPrimary) { touches.clear(); pinch = null; }
+  const [first] = touches.values(), t = performance.now(); touches.set(e.pointerId, { x: e.clientX, y: e.clientY, t });
+  if (touches.size === 2 && !joy?.fix && (t - first.t < 250 || !down?.moved)) pinch = { d: Math.max(40, fingers()), z: zoomMul, on: false, t: 0 };
+}, true);
+cv.addEventListener('pointermove', e => {
+  const p = touches.get(e.pointerId); if (!p) return; p.x = e.clientX; p.y = e.clientY;
+  if (!pinch || touches.size !== 2) return;
+  const k = fingers() / pinch.d; if (!pinch.on && Math.abs(k - 1) > .1) { pinch.on = true; down = mouseHold = null; joyEnd(); }   // (now it is a pinch, no walk and no tap)
+  if (!pinch.on) return; e.stopImmediatePropagation();
+  const t = performance.now(), z = clamp(pinch.z * k, .7, 1.6); if (t - pinch.t > 90 && Math.abs(z / zoomMul - 1) > .04) { pinch.t = t; camZoom(z); }   // in small steps: every new size paints the ground again
+}, true);
+for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (touches.delete(e.pointerId)) pinch = null; }, true);
 cv.addEventListener('pointermove', e => {
   if (mouseHold && mouseHold.id === e.pointerId) { mouseHold.x = e.clientX; mouseHold.y = e.clientY; }
   if (down && down.id === e.pointerId && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 10) down.moved = true;

@@ -164,7 +164,7 @@ Where a line names one of the big files that were cut again on 26 Dec, find the 
 - `haunted.js`
 - `stranger.js`
 - `ranch.js`
-- `bigmap.js`
+- `bigmap.js` (a building with a counter `st` is on the map even when `deco` = its house is only a picture; first tab = `MAP_DAILY`, 13 cards at most)
 - `intro.js` (🎁 login bonus: look = public/css/intro.css, `__lt.daily({…})` shows it; button tour)
 - `contacts.js` (📇 the phone's contact list + call page: friends' own faces, tap a row = number / star / visit / delete; look = public/css/contacts.css)
 - `lbook.js` (📖 the Life Book: a scrapbook with stickers; one tap on a sticker = closer look; sizes come from `lbGeom()` and must match public/css/lbook.css; light pictures of every fish `assets/fish/s/` and outfit `assets/pchar/s/` cut by `tools/cut_book.py`: run it after adding a fish or an outfit, `server/lbook.test.js` tells when one is missing; the fish pages go set by set, `fcNow` / `fcWhen` / `fcHere` say what bites now)
@@ -277,7 +277,7 @@ Where a line names one of the big files that were cut again on 26 Dec, find the 
 - `toasts.js`
 - `hud.js` (NB_HUD, NB_ART_V)
 - `hudpins.js` (📌 the round HUD buttons: a small buzz + the icon hops; look = public/css/hudpins.css, one enamel colour per button in `--e1/--e2`, brass rims + icons drawn by `tools/bake_hudpins.py`)
-- `input.js`
+- `input.js` (keys, walk stick, camera; `camZoom` = the one way to change how much of the town is seen, .7–1.6, kept in `lt_zoom`: wheel, two fingers on the picture, ⚙️ จอ → ระยะกล้อง. A finger that already walks or holds the fixed stick never starts a pinch)
 - `tapwalk.js`
 - `interaction.js`
 - `mainloop.js`

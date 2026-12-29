@@ -6,7 +6,7 @@
 const MAP_COL = { '=': '#5d636d', ',': '#c9c5b5', c: '#c4b494', w: '#5fb4e6', p: '#b48a5c', s: '#ecdcab', f: '#8a6040', B: '#9a8a7a', T: '#6fae5c', '.': '#8cc56f', o: '#8cc56f', m: '#a7d07a', k: '#e0b083', ' ': '#07090c' };
 let mapZoom = 1, mapCur = null, mapMode = 'places', mapCat = 'fav';
 // ⭐ the first tab is short (no scrolling): your home + workplace, today's quest places, where you went last, then the everyday places
-const MAP_DAILY = ['cstore', 'market', 'bank', 'hospital', 'restaurant', 'fishclub', 'toolshop', 'craft', 'cave'];
+const MAP_DAILY = ['cstore', 'market', 'bank', 'hospital', 'restaurant', 'sweets', 'fishclub', 'toolshop', 'craft', 'cave'];
 const mapRecent = () => { try { const v = JSON.parse(localStorage.getItem('lt_mrec') || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
 const mapWent = k => { try { localStorage.setItem('lt_mrec', JSON.stringify([k, ...mapRecent().filter(x => x !== k)].slice(0, 4))); } catch { } };
 // branches of one shop, bus stops, bike stands = one card that goes to the nearest one (the pins on the picture stay)
@@ -19,7 +19,7 @@ function mapGroup(places, x, y) {
   }
   return [...by.values()];
 }
-function mapFav(cards, mine, quests, recent, max = 12) {   // cards in order of use, no repeats
+function mapFav(cards, mine, quests, recent, max = 13) {   // cards in order of use, no repeats
   const out = [], add = (k, tag) => { const c = cards.find(c => c.keys.includes(k) || c.keys.includes('door_' + k)); if (c && !out.some(o => o.key === c.key)) out.push({ ...c, tag }); };
   for (const c of cards) if (c.hl) add(c.key, 'ของฉัน');
   for (const k of mine) add(k, 'งานของฉัน'); for (const k of quests) add(k, 'เควสต์'); for (const k of recent) add(k, 'เพิ่งไป');
@@ -118,7 +118,7 @@ function openMap(mapId, keepScroll) {
       g.strokeStyle = '#ffd43b'; g.lineWidth = 2.5;
       g.beginPath(); g.roundRect(bx, by, b.w * k, b.h * k, Math.min(6, k)); g.stroke();
     }
-    if (b.deco || !b.st) { if (b.label) { g.font = `${Math.max(9, k * .8)}px 'Apple Color Emoji','Noto Color Emoji',serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(b.icon, bx + b.w * k / 2, by + b.h * k / 2); } continue; }
+    if (!b.st) { if (b.label) { g.font = `${Math.max(9, k * .8)}px 'Apple Color Emoji','Noto Color Emoji',serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(b.icon, bx + b.w * k / 2, by + b.h * k / 2); } continue; }
     const h = b.house !== undefined ? houseInfo(b) : null;
     places.push({ key: STN('door_' + b.id) ? 'door_' + b.id : b.st, icon: b.house !== undefined ? '🏠' : b.icon, label: b.house !== undefined ? `บ้าน #${b.house + 1}` : b.label,
       sub: b.house !== undefined ? (mineHouse ? '⭐ บ้านของฉัน' : h.label.replace(/^\S+\s/, '')) : `${isOpen(b.id) ? '🟢 เปิด' : '🔴 ปิด'} ${hoursTxt(b.id).replace('เปิด ', '')}`,

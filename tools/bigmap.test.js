@@ -12,6 +12,7 @@ assert.equal(by('door_cstore').key, 'door_cstore3', 'the nearest branch is the o
 assert.equal(by('door_cstore').n2, 2); assert.equal(by('t1').key, 't2'); assert.equal(by('pet2').name, 'ร้านสัตว์เลี้ยง');
 assert.match(by('door_cstore').all, /ถนนเหนือ.*ซอยใต้/, 'search still finds every branch name');
 assert.notEqual(by('h1'), by('h2'), 'homes stay separate');
+{ const D = require('../server/data'), b = D.BUILDINGS.find(b => b.id === 'sweets'); assert.ok(b.st, 'the sweets shop has a counter'); assert.ok(!/if \(b\.deco[^)]*\) \{ if \(b\.label/.test(src), 'a shop you can use is on the map, even one whose building is only a picture (sweets, 29 Dec)'); }
 const f = ctx.mapFav(g, ['door_office'], ['door_bank', 'door_cstore3'], ['pet1'], 6);
 assert.deepEqual(Array.from(f, c => c.key), ['h1', 'door_office', 'door_bank', 'door_cstore3', 'pet1', 't2']);
 assert.deepEqual(Array.from(f, c => c.tag).slice(0, 5), ['ของฉัน', 'งานของฉัน', 'เควสต์', 'เควสต์', 'เพิ่งไป']);
