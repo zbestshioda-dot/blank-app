@@ -1,0 +1,28 @@
+# ฤกษ์ดี on fly.io: its own app, nothing shared with the game (newlifetownth)
+app = 'rerkdee'
+primary_region = 'sin'
+
+[env]
+  PORT = '8080'
+  DAY_ME = '10'
+  DAY_NET = '60'
+  DAY_ALL = '500'
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = 'suspend'   # sleeps when nobody is there; suspend keeps the memory, so today's question count survives
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [[http_service.checks]]
+    grace_period = '10s'
+    interval = '30s'
+    timeout = '5s'
+    method = 'GET'
+    path = '/healthz'
+
+[[vm]]
+  memory = '256mb'
+  cpu_kind = 'shared'
+  cpus = 1
