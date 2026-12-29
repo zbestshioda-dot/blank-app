@@ -1,34 +1,55 @@
 #!/usr/bin/env python3
 """🏡 login page pieces made from the art already in public/assets/login (22 Dec):
-  frame3.webp  tools/sheets/login_frame2.webp (wood + bougainvillea) with kraft paper instead of the salmon one
+  frame3.webp  tools/sheets/login_frame3.webp (wood + bougainvillea, cream paper) cut off its cyan ground
+  street_p.webp tools/sheets/login_street_p.jpg at 1080x1920
+  tab_on/off, i_pad/i_key/i_eye, field.webp, stage.webp: the sheets login_tabs / login_icons / login_stage (30 Dec)
   field2.webp  the wooden text field without its icon slot (PIN + PIN again share one row on the sign-up tab)
   gifts.webp   what a new player really gets, 3 icons in a row: log cabin, coin, tools (56 px each, shown at 24-28)
   street_l_soft.webp, street_p_soft.webp   the dusk street out of focus and a bit darker, small: the loading screen's background (no blur filter while the phone is busy loading)
 Run: python3 tools/login_art.py"""
-import os
-from collections import deque
+import os, sys
+import numpy as np
+from scipy import ndimage
 from PIL import Image, ImageEnhance, ImageFilter, ImageOps
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from matte import matte
 A = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public', 'assets')
 L = os.path.join(A, 'login')
-near = lambda p, q, t: all(abs(p[i] - q[i]) <= t for i in range(3))
+S = os.path.join(A, '..', '..', 'tools', 'sheets')
 
-def frame():
-    im = Image.open(os.path.join(A, '..', '..', 'tools', 'sheets', 'login_frame2.webp')).convert('RGBA'); px = im.load(); W, H = im.size
-    PAPER, RIM, CREAM, EDGE = (229, 181, 152), (207, 148, 115), (230, 201, 148), (203, 167, 109)   # (kraft, dull gold: user-set 24 Dec, was cream)
-    def flood(start, tp, tr, box=(0, 0, W, H)):   # the sheet itself, then its darker rim (the wood has a dark outline, so it stops there)
-        got = set(start); q = deque(got)
-        while q:
-            x, y = q.popleft()
-            for a, b in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
-                if box[0] <= a < box[2] and box[1] <= b < box[3] and (a, b) not in got and px[a, b][3] > 200 and (near(px[a, b], PAPER, tp) or near(px[a, b], RIM, tr)): got.add((a, b)); q.append((a, b))
-        return got
-    seen = flood([(400, 500)], 20, 24)
-    for bx in ((112, 132, 152, 166), (652, 132, 692, 166), (112, 950, 152, 986), (652, 950, 692, 986)):   # the little corners behind the braces
-        seen |= flood([(x, y) for x in range(bx[0], bx[2]) for y in range(bx[1], bx[3]) if near(px[x, y], PAPER, 9)], 10, 9, bx)
-    for x, y in seen:
-        t = max(0, min(1, (px[x, y][2] - RIM[2]) / (PAPER[2] - RIM[2] - 6)))
-        px[x, y] = tuple(round(EDGE[i] + (CREAM[i] - EDGE[i]) * t) for i in range(3)) + (255,)
-    im.save(f'{L}/frame3.webp', quality=88, alpha_quality=95, method=6); print('frame3', len(seen), os.path.getsize(f'{L}/frame3.webp') // 1024, 'KB')
+def frame():   # tools/sheets/login_frame3.webp: the user's picture on flat cyan (30 Dec); beams stay plain between the corner flowers, so 9-slice 230 all round
+    rgb = np.asarray(Image.open(os.path.join(S, 'login_frame3.webp')).convert('RGB'))
+    im = Image.fromarray(matte(rgb, choke=1, holes=4000)).resize((799, 1065), Image.LANCZOS)
+    im.save(f'{L}/frame3.webp', quality=88, alpha_quality=95, method=6); print('frame3', os.path.getsize(f'{L}/frame3.webp') // 1024, 'KB')
+
+def street():  # tools/sheets/login_street_p.jpg: the user's dusk street for tall screens (30 Dec)
+    Image.open(os.path.join(S, 'login_street_p.jpg')).convert('RGB').resize((1080, 1920), Image.LANCZOS).save(f'{L}/street_p.webp', quality=86, method=6)
+    print('street_p', os.path.getsize(f'{L}/street_p.webp') // 1024, 'KB')
+
+def cut(name):   # a sheet of pieces on flat cyan -> the pieces, top-left first
+    rgba = matte(np.asarray(Image.open(os.path.join(S, name)).convert('RGB')), choke=1)
+    lab, n = ndimage.label(rgba[..., 3] > 128); boxes = [b for b in ndimage.find_objects(lab) if (b[0].stop - b[0].start) > 100]
+    boxes.sort(key=lambda b: (b[0].start // 300, b[1].start))
+    return [Image.fromarray(rgba[b]) for b in boxes]
+
+def tabs():    # tools/sheets/login_tabs.webp: the chosen tab on top, the other below (30 Dec)
+    for n, im, size in zip(('tab_on', 'tab_off'), cut('login_tabs.webp'), ((243, 74), (245, 76))):
+        im.resize(size, Image.BOX).save(f'{L}/{n}.webp', quality=92, method=6); print(n, size)
+
+def icons():   # tools/sheets/login_icons.webp: pad, key, eye, empty box; the box also makes the text field with its icon slot (CSS cuts it 14 14 14 82)
+    pad, key, eye, box = cut('login_icons.webp')
+    for n, im in (('i_pad', pad), ('i_key', key), ('i_eye', eye)):
+        im.resize((76, 76), Image.BOX).save(f'{L}/{n}.webp', quality=92, method=6); print(n)
+    b = box.resize((97, 97), Image.BOX); o = Image.new('RGBA', (934, 97)); e = 24
+    o.paste(b.crop((0, 0, e, 97)), (80, 0)); o.paste(b.crop((e, 0, 97 - e, 97)).resize((934 - 80 - 2 * e, 97), Image.BOX), (80 + e, 0)); o.paste(b.crop((97 - e, 0, 97, 97)), (934 - e, 0))
+    wood = box.copy(); w, h = wood.size; face = pad.getpixel((pad.width // 2, pad.height * 9 // 10 - 20))
+    wood.paste(Image.new('RGBA', (w * 74 // 100, h * 74 // 100), face), (w * 13 // 100, h * 13 // 100))
+    o.paste(wood.resize((82, 97), Image.BOX), (0, 0))
+    o.save(f'{L}/field.webp', quality=92, method=6); print('field', o.size)
+
+def stage():   # tools/sheets/login_stage.jpg: the shop street behind the little people above the tabs (30 Dec)
+    im = Image.open(os.path.join(S, 'login_stage.jpg')).convert('RGB'); w, h = im.size
+    im.crop((0, round(h * .19), w, round(h * .87))).resize((1440, round(1440 * h * .68 / w)), Image.LANCZOS).save(f'{L}/stage.webp', quality=88, method=6)
+    print('stage', os.path.getsize(f'{L}/stage.webp') // 1024, 'KB')
 
 def field():
     im = Image.open(f'{L}/field.webp').convert('RGBA'); w, h = im.size; r = im.crop((w - 60, 0, w, h))
@@ -46,4 +67,4 @@ def soft():
     for n, blur, w in (('street_l', 4.5, 640), ('street_p', 6.5, 400)):
         im = Image.open(f'{L}/{n}.webp').convert('RGB').filter(ImageFilter.GaussianBlur(blur))
         ImageEnhance.Brightness(im).enhance(.85).resize((w, round(im.height * w / im.width)), Image.LANCZOS).save(f'{L}/{n}_soft.webp', quality=94, method=6); print(n + '_soft', os.path.getsize(f'{L}/{n}_soft.webp') // 1024, 'KB')
-if __name__ == '__main__': frame(); field(); gifts(); soft()
+if __name__ == '__main__': frame(); street(); tabs(); icons(); stage(); field(); gifts(); soft()

@@ -3,6 +3,7 @@
 // the pop-up shows the top 3 lines once per player (check: node tools/news.test.js). Loaded before game.js, which uses NEWS.
 // go: ['s:capsule', '', 'w:guests'] = the "ลองเลย" button of each line, in order ('' = none): 't:' stamp of the town book, 's:' station, 'w:' window, 'p:x,y' place in town. Every new entry about something to do gets one.
 const NEWS = [
+  { v: '2026-12-30login', d: '30 ธ.ค.', items: ['🌸 หน้าเข้าเกมแต่งใหม่: ฉากถนนยามเย็น กรอบไม้ดอกเฟื่องฟ้า และแถบร้านค้าหลังชาวเมือง'] },
   { v: '2026-12-30tidy', d: '30 ธ.ค.', items: ['🧹 เก็บของที่คนใช้น้อยออก: เอาปุ่มล้วงกระเป๋ากับปุ่มทำร้ายออกจากการ์ดผู้เล่น และพักเกม ใครคือคนร้าย คืนอังคารกับศุกร์'] },
   { v: '2026-12-29weeksend', d: '29 ธ.ค.', go: ['w:week'], items: ['🍲 เรื่องของเมืองสัปดาห์นี้: กด "ส่ง" อาหาร ปลา หรือชิ้นส่วน เกมจะบอกก่อนว่าหยิบอะไรบ้าง แล้วค่อยกดยืนยัน'] },
   { v: '2026-12-29duang', d: '29 ธ.ค.', go: ['s:fortune'], items: ['🔮 เต็นท์แม่หมอจันทราผูกดวงให้ได้แล้ว ฟรี ใส่วัน เวลา และจังหวัดที่เกิด อ่านเรื่องงาน เงิน ความรัก ครอบครัว รายได้เสริม และสุขภาพ เปิดไพ่รายวันได้เหมือนเดิม'] },

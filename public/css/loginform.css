@@ -6,14 +6,14 @@ html body #login{--vh:1vh;--fr:1;--lg-dark:#4a2a12;--lg-line:#8a5a2e;
 @supports(height:1dvh){html body #login{--vh:1dvh}}
 html body #login #lgCol{display:flex;flex-direction:column;align-items:center;flex:none}
 html body #login #lgCol:has(>#loginForm.hidden){display:none}
-html body #login #loginForm.box{width:min(332px,calc(100vw - 92px*var(--fr)))!important;margin:calc(50px*var(--fr)) calc(46px*var(--fr)) calc(27px*var(--fr))!important;padding:4px 14px 8px!important;gap:var(--gp) 8px!important;box-sizing:border-box;flex:none}
+html body #login #loginForm.box{width:min(332px,calc(100vw - 80px*var(--fr)))!important;margin:calc(39px*var(--fr)) calc(40px*var(--fr)) calc(36px*var(--fr))!important;padding:4px 14px 11px!important;gap:var(--gp) 8px!important;box-sizing:border-box;flex:none}
 html body #login #loginForm.box:not(.hidden){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:stretch}   /* (the shorter tab gives its spare height to its fields and buttons: bigger to tap) */
 html body #login #loginForm>*{grid-column:1/-1;margin:0;min-width:0}
 html body #login #lgHead{align-self:start;margin-inline:-8px!important;max-width:none!important;width:auto}
 html body #login #loginForm[data-mode=login] .regOnly,html body #login #loginForm[data-mode=register] .logOnly,html body #login:not(.fresh) #lgOr,html body #login:not(.fresh) #loginForm[data-mode=login] #lgGift,html body #login.fresh #loginForm[data-mode=login] #gWrap .gOr{display:none!important}
 /* 🧑‍⚕️ the stage: a window on the street, its people stand on the tab rail */
 html body #login #lgStage{position:relative;height:var(--stage);box-sizing:border-box;overflow:hidden;border:2px solid var(--lg-dark);border-bottom:0;border-radius:12px 12px 0 0;
-  background:linear-gradient(rgba(46,24,52,.5),rgba(46,24,52,0) 46%),url(assets/login/street_p.webp?v=2) 50% 77%/100% auto #6b4a5a}
+  background:linear-gradient(rgba(46,24,52,.5),rgba(46,24,52,0) 46%),url(assets/login/stage.webp?v=1) 50% 100%/cover #6b4a5a}
 html body #login #lgFolk{position:absolute;left:0;top:0;opacity:0;transition:opacity .5s;touch-action:manipulation;cursor:pointer}
 html body #login #lgFolk.in{opacity:1}
 html body #login #lgFolk.wide{position:fixed;top:auto;bottom:0;z-index:1}
@@ -40,7 +40,7 @@ html body #login #loginForm input{scroll-margin-block:64px}   /* (the keyboard i
 html body #login #loginForm .pinRow{display:flex;align-items:stretch;gap:8px;width:100%}
 html body #login #loginForm #pinEye{position:relative;box-shadow:none!important}html body #login #loginForm #pinEye::before{content:'';position:absolute;left:-4px;right:-8px;top:-8px;bottom:-8px}   /* (a finger's worth of room round the eye) */
 html body #login #loginForm .pinRow .fld{flex:1 1 0;min-width:0;width:auto!important}html body #login #loginForm[data-mode=register] .pinRow .fld:first-child{flex-grow:1.1}
-html body #login #loginForm[data-mode=register] .pinRow .fld{border-width:7px 8px!important;border-image:url(assets/login/field2.webp?v=1) 14 14 14 14 fill/7px 8px/0 stretch!important}
+html body #login #loginForm[data-mode=register] .pinRow .fld{border-width:7px 8px!important;border-image:url(assets/login/field2.webp?v=2) 14 14 14 14 fill/7px 8px/0 stretch!important}
 html body #login #loginForm[data-mode=register] .pinRow .fld>i,html body #login #loginForm #pin2Eye{display:none!important}
 html body #login #loginForm[data-mode=register] .pinRow .fld input::placeholder{font-size:14px}
 html body #login #loginForm[data-mode=register] .fld.ok::after{content:'';position:absolute;right:-13px;top:-13px;width:24px;height:24px;background:url(assets/login/i_ok.webp?v=2) center/contain no-repeat;pointer-events:none;animation:lgPop .3s ease-out}
@@ -135,7 +135,7 @@ html body #login #lgFoot .by{display:inline-block;font-size:inherit;opacity:1;wh
   html body #login#login.shy #loginHero .lgSay{font-size:min(17px,calc((100vw - var(--x0))*.062))}
 }
 @media(max-height:520px) and (min-width:540px) and (orientation:landscape) and (max-width:760px){   /* small phone on its side: no icon slots, the words need the room */
-  html body #login #loginForm[data-mode=login] .fld{border-width:7px 8px!important;border-image:url(assets/login/field2.webp?v=1) 14 14 14 14 fill/7px 8px/0 stretch!important}
+  html body #login #loginForm[data-mode=login] .fld{border-width:7px 8px!important;border-image:url(assets/login/field2.webp?v=2) 14 14 14 14 fill/7px 8px/0 stretch!important}
   html body #login #loginForm[data-mode=login] .fld>i{display:none!important}
   html body #login #loginForm[data-mode=register] #loginGo{font-size:16px!important}
 }

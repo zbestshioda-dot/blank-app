@@ -1,10 +1,9 @@
 /* new logo (21 Dec) has no wood sign: Thai name sits under it */
 html body #loginHero .lgLogo span{position:static!important;display:none!important;margin-top:2px;text-align:center;color:#fff3d6!important;text-shadow:0 2px 0 #5b3a1f,2px 0 0 #5b3a1f,-2px 0 0 #5b3a1f,0 -2px 0 #5b3a1f,0 4px 8px rgba(20,10,0,.5)!important}
-/* 🌸 login frame (21 Dec): one wood + bougainvillea frame with cream paper for every window of this page, 9-slice (799x1065: inner paper 123..678 x 140..997); --fr = how thick (thinner on small screens) */
-html body #login .box{background:none!important;box-shadow:none!important;margin:calc(52px*var(--fr)) calc(46px*var(--fr)) calc(30px*var(--fr))!important;width:min(330px,calc(100vw - 96px*var(--fr)))!important}
-html body #login .box::before{inset:calc(-50px*var(--fr)) calc(-44px*var(--fr)) calc(-26px*var(--fr)) calc(-45px*var(--fr))!important;filter:var(--ui-sh);background:none!important;
-  border-style:solid;border-width:calc(50px*var(--fr)) calc(44px*var(--fr)) calc(26px*var(--fr)) calc(45px*var(--fr));border-image:url(assets/login/frame3.webp?v=2) 140 121 68 123 fill/calc(50px*var(--fr)) calc(44px*var(--fr)) calc(26px*var(--fr)) calc(45px*var(--fr)) stretch}
-@media(max-height:520px) and (min-width:540px) and (orientation:landscape){html body #login .box::before{border-image:url(assets/login/frame3.webp?v=2) 140 304 68 390 fill/calc(50px*var(--fr)) calc(108.6px*var(--fr)) calc(26px*var(--fr)) calc(139.3px*var(--fr)) stretch}}   /* wide windows: cut further in, so only plain wood stretches and the flowers keep their shape */
+/* 🌸 login frame (30 Dec): one wood + bougainvillea frame with cream paper for every window of this page, 9-slice (799x1065, corners 230 = the flowers, plain beams between); drawn at .33, its inner wood edge on the box edge; --fr = how thick (thinner on small screens) */
+html body #login .box{background:none!important;box-shadow:none!important;margin:calc(41px*var(--fr)) calc(40px*var(--fr)) calc(38px*var(--fr))!important;width:min(330px,calc(100vw - 80px*var(--fr)))!important}
+html body #login .box::before{inset:calc(-39px*var(--fr)) calc(-35px*var(--fr)) calc(-36px*var(--fr))!important;filter:var(--ui-sh);background:none!important;
+  border-style:solid;border-width:calc(76px*var(--fr));border-image:url(assets/login/frame3.webp?v=3) 230 fill/calc(76px*var(--fr)) stretch}
 /* 🎬 pop-ups (22 Dec, public/popstage.js): one at a time, placed by script where nothing is touched. left/top come from the script */
 .kBan{max-width:min(440px,72vw)}
 .kBan b{font-size:clamp(24px,7vw,42px);text-wrap:balance}.kBan small{margin-top:4px;text-wrap:balance}
