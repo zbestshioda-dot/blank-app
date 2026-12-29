@@ -55,6 +55,7 @@ const MORE = {
   paint: { t: 'ทำสีรถ', h: 'ช่างเปี๊ยกพ่นสีใหม่ให้ เลือกได้ 7 สี เพื่อนเห็นด้วย', c: 'คันละ 1,500 LC', min: 3000, go: 's:paintshop', pic: 'vshop/vespa', can: a => (a.vehicles || []).length > 0, done: a => any(a.vpaint) },
   zgard: { t: 'จ้างซอมบี้คนสวน', h: 'พี่เปื่อยมาเดินรดน้ำในสวนให้ทั้งวัน กดที่แปลงดินแล้วจ้างได้เลย', c: 'วันละ 3,000 LC', min: 8000, go: 'w:myhome', pic: 'gardz_h', can: a => !!a.hown && (a.furniture || []).some(k => String(k).startsWith('gsoil')), done: a => (a.gdn || 0) > 0 },
   hens: { t: 'เลี้ยงไก่กับโอ่งดอง', h: 'เย็นให้อาหาร เช้ามาเก็บไข่ ของเหลือในกระเป๋าเอาลงโอ่งดองได้ มีสูตรลับ 6 สูตร', c: 'เริ่ม 2,500 LC', min: 5000, go: 'w:hens', pic: 'bld/hc_1', can: a => !!a.hown, done: a => !!a.hen },
+  neigh: { t: 'ลานเพื่อนบ้าน', h: 'ส่งปิ่นโตต่อให้คนแปลกหน้า ทายเรื่องหลอก ให้อาหารไก่แทนเพื่อน แล้วสามทุ่มมากินชาบูด้วยกัน', c: '', go: 'w:neigh', pic: 'bld/nbpot_3', done: a => num(a, 'pinto') || num(a, 'taleguess') || num(a, 'hencare') || num(a, 'potdrop') },
   tank: { t: 'ตู้ปลาที่บ้าน', h: 'ซื้อตู้ไปวาง แล้วเอาปลาที่ตกได้มาเลี้ยงโชว์', c: 'ตู้เริ่ม 12,000 LC', min: 20000, go: 's:furnshop', pic: 'bld/x_aquarium', can: a => !!a.hown, done: a => (a.aq || []).length > 0 },
 };
 

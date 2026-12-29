@@ -194,6 +194,10 @@ function handle(m) {
     case 'plot': plNew(m); break;   // 🃏 plotview.js
     case 'cap': cpNew(m); break;   // 📮 capsuleview.js
     case 'hen': henNew(m); break;   // 🐔 henview.js
+    case 'ngb': nghNew(m); break;   // 🍱 neighview.js
+    case 'ngbl': nghLite(m); break;
+    case 'ngbtale': nghAns(m); break;
+    case 'ngbplop': nghPlop(m); break;
     case 'henopen': henOpened(m); break;
     case 'gst': gstNew(m); break;   // 🌼 guestview.js
     case 'week': wkNew(m); break;   // 🎬 weekview.js

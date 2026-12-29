@@ -18,6 +18,7 @@ module.exports = town => {
     week: (a, m) => weekOp(a, m),   // 🎬 the story of the week
     cab: (a, m) => town.cabOp(a, m),   // 🕹️ the town's arcade machine
     cap: (a, m) => town.capOp(a, m),   // 📮 the time capsule
+    ngb: (a, m) => town.ngbOp(a, m),   // 🍱 the neighbours' square
     meet: (a, m) => town.meetOp(a, m),   // 📅 an appointment with a townsperson
     plot: (a, m) => town.plotOp(a, m),   // 🃏 แผนซ้อนแผน
     fair: (a, m) => {                       // the end of a fair mini-game: the score is checked against how long the game took

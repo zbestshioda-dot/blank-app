@@ -38,8 +38,14 @@ module.exports = (ITEMS, ANY) => {
   function brew(L) {
     for (const k in SECRET) if (!match(SECRET[k].in, L)) return k; const f = L.filter(id => FISH.has(id)).length, e = L.filter(egg).length; return f > 1 ? 'dong_fish' : e > 1 ? 'dong_egg' : 'dong_veg';
   }
+  // 🧺 a neighbour looks after the hens of somebody who is away: the eggs wait in a basket, the hens get their food. h.bk = { e: eggs, g: golden, d: days, x: [[name, words, when]] }, three days at most
+  const lonely = (h, t) => !!h && (!h.fed || hday(t) > h.fed) && (h.bk?.d || 0) < 3;
+  function care(a, n, x, t) {
+    wake(a, t); const h = a.hen; if (!lonely(h, t)) return false; const b = h.bk ||= { e: 0, g: 0, d: 0, x: [] };
+    if (h.eggs) for (const r of h.eggs) { b.e += r[0]; b.g += r[1]; } h.eggs = 0; h.fed = hday(t); b.d++; b.x.push([n, x, t]); return true;
+  }
   const near = (L, got) => Object.keys(SECRET).some(k => !got[k] && match(SECRET[k].in, L) === 1);   // one thing short of a secret not found yet
   const ready = (j, t) => !!j && hday(t) > j[1];
-  return { hday, dawn, COOPS, JARS, FEED, SURE, HENS, NAMES, PER, IN, GEM, ALL, SECRET, veg, fits, buy, start, wake, collect, feedOf, brew, near, ready };
+  return { hday, dawn, COOPS, JARS, FEED, SURE, HENS, NAMES, PER, IN, GEM, ALL, SECRET, veg, fits, buy, start, wake, collect, feedOf, brew, near, ready, lonely, care };
 };
 Object.assign(module.exports, { hday, dawn });
