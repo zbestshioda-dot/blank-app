@@ -23,7 +23,7 @@ Thai speakers who want a personal reading of work, money, love or timing (inferr
 
 ## Brand Commitments
 - Name: ฤกษ์ดี
-- Owner's binding reference: the black-and-gold style of horasard.com. Take the style; never its logo, text, video, reviews or layout.
+- Owner's binding reference: the black-and-gold style of horasard.com. Take the style; never its logo, text, video, reviews or layout. Later rule (29 Dec): it must not look like that site; black and gold is all they may share.
 
 ## Evidence on Hand
 One: 28 sign changes of 1970, 1997 and 2026 match published Thai almanacs to the minute (`suriya.test.js`). That is planet positions, not predictions. The sentences of the reading were written from the general meaning of houses and planets; no astrologer has checked them. No reviews, user counts or named experts. Do not invent any. Example answers are labelled as examples.

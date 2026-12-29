@@ -3,7 +3,7 @@
   const el = (p, t, a = {}, s) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (s != null) e.textContent = s; p.appendChild(e); return e; };
   const still = matchMedia('(prefers-reduced-motion: reduce)'), sign = l => Math.floor(l / 30) % 12, deg = l => Math.floor(l % 30), dm = l => { const m = Math.floor(l * 60 + 1e-6); return `${Math.floor(m / 60) % 30}°${String(m % 60).padStart(2, '0')}′`; };
   const place = i => ({ name: PROV[i][0], lat: +PROV[i][1], lon: +PROV[i][2] });
-  let birth = null, S, shown, topic = 0, raf = 0;   // birth = null: the sky right now over Bangkok
+  let birth = null, S, shown, topic = 0, spot = TOPIC[0][1], turning = false, raf = 0;   // birth = null: the sky right now over Bangkok
 
   // ---- ลายรดน้ำ: gold shapes with the lacquer showing through as lines. One petal and one flame, drawn once a page, used in rings
   const TONE = ['#d3a548', '#dfb35a', '#c69a3f', '#d9ad50', '#cda044'], LAI = {
@@ -12,7 +12,7 @@
   };
   function defs(svg, id) {
     const d = el(svg, 'defs');
-    for (const k in LAI) { const g = el(d, 'g', { id: id + k }); el(g, 'path', { d: LAI[k][0] }); el(g, 'path', { d: LAI[k][1], fill: 'none', stroke: '#0b0a0d', 'stroke-width': .07, 'stroke-linecap': 'round' }); }
+    for (const k in LAI) { const g = el(d, 'g', { id: id + k }); el(g, 'path', { d: LAI[k][0] }); el(g, 'path', { d: LAI[k][1], fill: 'none', stroke: '#0f0805', 'stroke-width': .07, 'stroke-linecap': 'round' }); }
     const p = el(d, 'pattern', { id: id + 'leaf', width: 800, height: 400, patternUnits: 'userSpaceOnUse' }); el(p, 'image', { href: 'leaf.webp', width: 800, height: 400, preserveAspectRatio: 'none' });
   }
   // n shapes round a circle from angle a to b; they lean towards the top, left and right alike
@@ -34,8 +34,8 @@
     N.wedge = el(dome, 'path', { fill: '#d3a548', 'fill-opacity': .15 });
     const n = Math.round(Math.PI * r / f / 2) * 2; ring(dome, 'd', 'plew', cx, cy, r + 5, n, f * .98, f * 1.02, 0, 180); ring(dome, 'd', 'bua', cx, cy, r + 5, n + 1, f * .6, f * .5, -90 / n, 180 + 90 / n);
     el(dome, 'circle', { cx, cy, r: r - band / 2, fill: 'none', stroke: 'url(#dleaf)', 'stroke-width': band });
-    N.here = el(dome, 'path', { fill: '#0b0a0d' });
-    el(dome, 'circle', { cx, cy, r: r + 2.5, fill: 'none', stroke: '#0b0a0d', 'stroke-width': 3 });
+    N.here = el(dome, 'path', { fill: '#0f0805' });
+    el(dome, 'circle', { cx, cy, r: r + 2.5, fill: 'none', stroke: '#0f0805', 'stroke-width': 3 });
     el(dome, 'circle', { cx, cy, r: r - band - 5, fill: 'none', stroke: '#ecc877', 'stroke-width': 2.4, 'stroke-dasharray': '0 7', 'stroke-linecap': 'round' });
     el(dome, 'circle', { cx, cy, r: G.ec, fill: 'none', stroke: '#d3a548', 'stroke-opacity': .28 });
     let ticks = '', cuts = '';
@@ -56,10 +56,10 @@
     el(N.lg, 'text', { x: cx - G.ec, y: cy - (small ? 8 : 11), 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': small ? 13 : 16 }, 'ล');
     N.pl = DAO.map((t, i) => {
       const g = el(dome, 'g'), q = small ? 10 : 13;
-      el(g, 'circle', { r: q + 5, fill: '#0b0a0d' }); el(g, 'circle', { r: q, fill: i < 2 ? '#f0cf85' : '#d9ad50' });
+      el(g, 'circle', { r: q + 5, fill: '#0f0805' }); el(g, 'circle', { r: q, fill: i < 2 ? '#f0cf85' : '#d9ad50' });
       el(g, 'circle', { r: q + 3, fill: 'none', stroke: '#ecc877', 'stroke-width': 1.8, 'stroke-dasharray': `0 ${2 * Math.PI * (q + 3) / 18}`, 'stroke-linecap': 'round' });
       el(g, 'text', { class: 'n', 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': small ? 13 : 16 }, DNUM[i]);
-      el(g, 'text', { x: q + 9, 'dominant-baseline': 'central', 'font-size': small ? 12 : 14, stroke: '#0b0a0d', 'stroke-width': 3, 'stroke-opacity': .6, 'paint-order': 'stroke' }, t);
+      el(g, 'text', { x: q + 9, 'dominant-baseline': 'central', 'font-size': small ? 12 : 14, stroke: '#0f0805', 'stroke-width': 3, 'stroke-opacity': .6, 'paint-order': 'stroke' }, t);
       return g;
     });
   }
@@ -83,9 +83,9 @@
   }
   const near = (a, b) => ((b - a + 540) % 360) - 180;
   function turnTo(v) {
-    cancelAnimationFrame(raf); if (!shown || still.matches) return draw(v);
+    cancelAnimationFrame(raf); turning = false; if (!shown || still.matches) return draw(v); turning = true;
     const f = shown, t0 = performance.now(), d = mod(v.asc - f.asc) - 360, D = d > -120 ? d - 360 : d, pl = f.pl.map((l, i) => near(l, v.pl[i]));   // back through the night, at least a third of a turn
-    const step = t => { const k = Math.min(1, Math.max(0, t - t0) / 2200), e = 1 - (1 - k) ** 4; if (k === 1) return draw(v); draw({ asc: mod(f.asc + D * e), pl: f.pl.map((l, i) => mod(l + pl[i] * e)), known: v.known }); raf = requestAnimationFrame(step); };
+    const step = t => { const k = Math.min(1, Math.max(0, t - t0) / 2200), e = 1 - (1 - k) ** 4; if (k === 1) { turning = false; return draw(v); } draw({ asc: mod(f.asc + D * e), pl: f.pl.map((l, i) => mod(l + pl[i] * e)), known: v.known }); raf = requestAnimationFrame(step); };
     raf = requestAnimationFrame(step);
   }
 
@@ -93,23 +93,25 @@
   const wheel = $('wheel');
   function chart() {
     wheel.textContent = ''; defs(wheel, 'w');
-    const c = 300, p = (q, a) => [c + q * Math.cos(a * R), c - q * Math.sin(a * R)], up = sign(S.asc), hot = S.known ? (up + TOPIC[topic][1]) % 12 : -1;
+    const c = 300, p = (q, a) => [c + q * Math.cos(a * R), c - q * Math.sin(a * R)], up = sign(S.asc), hot = S.known ? (up + spot) % 12 : -1;
     ring(wheel, 'w', 'plew', c, c, 301, 72, 25, 25, 0, 360); ring(wheel, 'w', 'bua', c, c, 301, 72, 15, 13, 2.5, 362.5);
     el(wheel, 'circle', { cx: c, cy: c, r: 272, fill: 'none', stroke: 'url(#wleaf)', 'stroke-width': 48 });
     el(wheel, 'circle', { cx: c, cy: c, r: 242, fill: 'none', stroke: '#ecc877', 'stroke-width': 2.4, 'stroke-dasharray': '0 7.04', 'stroke-linecap': 'round' });
     for (let i = 0; i < 12; i++) {
-      const a = 90 + i * 30, g = el(wheel, 'g', { class: (i === hot ? 'on' : '') + (S.known && i === up ? ' up' : '') }), A = p(237, a - 15), B = p(237, a + 15), C = p(124, a + 15), D = p(124, a - 15), e0 = p(296, a - 15), e1 = p(296, a + 15), f0 = p(248, a - 15), f1 = p(248, a + 15);
+      const a = 90 + i * 30, g = el(wheel, 'g', { class: (i === hot ? 'on' : '') + (S.known && i === up ? ' up' : ''), ...(S.known ? { role: 'button', tabindex: 0, 'aria-pressed': i === hot, 'aria-label': `ภพ${PHOP[(i - up + 12) % 12][0]} ราศี${RASI[i]}` } : {}) }), A = p(237, a - 15), B = p(237, a + 15), C = p(124, a + 15), D = p(124, a - 15), e0 = p(296, a - 15), e1 = p(296, a + 15), f0 = p(248, a - 15), f1 = p(248, a + 15);
       el(g, 'path', { class: 'bd', d: `M${e0}A296 296 0 0 0 ${e1}L${f1}A248 248 0 0 1 ${f0}Z` });
       el(g, 'path', { class: 'sec', d: `M${A}A237 237 0 0 0 ${B}L${C}A124 124 0 0 1 ${D}Z` });
+      if (S.known) { const go = () => { spot = (i - up + 12) % 12; const k = TOPIC.findIndex(t => t[1] === spot); if (k >= 0) topic = k; chart(); words(); }; g.onclick = go; g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); wheel.querySelectorAll('[role=button]')[i].focus({ preventScroll: true }); } }; }
       const [x, y] = p(272, a), flip = i > 3 && i < 9; el(g, 'text', { class: 'sn', transform: `translate(${x} ${y}) rotate(${90 - a + (flip ? 180 : 0)})` }, RASI[i]);
       if (S.known) { const [hx, hy] = p(142 + 17 * Math.abs(Math.cos(a * R)), a); el(g, 'text', { class: 'hn', x: hx, y: hy }, PHOP[(i - up + 12) % 12][0]); }
       const has = S.pl.map((l, n) => [l, n]).filter(([l]) => sign(l) === i).sort((m, n) => m[0] - n[0]).map(([, n]) => DNUM[n]); if (S.known && i === up) has.unshift('ล');
-      has.forEach((t, n) => { const row = Math.floor(n / 3), len = Math.min(3, has.length - row * 3), [px, py] = p(219 - row * 31 - (has.length < 4 ? 16 : 0), a + (n % 3 - (len - 1) / 2) * (9.3 + row * 1.6)); el(g, 'text', { class: 'pn', x: px, y: py }, t); });
+      const per = has.length === 4 ? 2 : 3;
+      has.forEach((t, n) => { const row = Math.floor(n / per), len = Math.min(per, has.length - row * per), [px, py] = p(218 - row * 32 - (has.length <= per ? 16 : 0), a + (n % per - (len - 1) / 2) * (9.3 + row * 1.6)); el(g, 'text', { class: 'pn', x: px, y: py }, t); });
     }
     ring(wheel, 'w', 'bua', c, c, 118, 36, 19, 15, 0, 360, true); el(wheel, 'circle', { cx: c, cy: c, r: 119, fill: 'none', stroke: '#d3a548', 'stroke-width': 1.5 });
     el(wheel, 'text', { class: 'mid2', x: c, y: c - 34 }, S.known ? 'ลัคนา' : 'ไม่มีเวลาเกิด'); el(wheel, 'text', { class: 'mid', x: c, y: c + 8 }, S.known ? RASI[up] : 'ดูดาว');
     if (S.known) el(wheel, 'text', { class: 'mid2', x: c, y: c + 48 }, dm(S.asc));
-    wheel.setAttribute('aria-label', S.known ? `ผังดวง ลัคนาราศี${RASI[up]}` : 'ผังตำแหน่งดาว ไม่มีลัคนา');
+    wheel.setAttribute('role', S.known ? 'group' : 'img'); wheel.setAttribute('aria-label', S.known ? `ผังดวง ลัคนาราศี${RASI[up]}` : 'ผังตำแหน่งดาว ไม่มีลัคนา');
   }
   const and = a => a.length < 2 ? a.join('') : `${a.slice(0, -1).join(' ')} และ${a[a.length - 1]}`;
   const node = (p, t, s, c) => { const e = document.createElement(t); if (s != null) e.textContent = s; if (c) e.className = c; p.appendChild(e); return e; };
@@ -138,12 +140,13 @@
   }
   function road() {
     const { d0, rows } = ahead(), box = $('road'), mine = birth && S.known, up = sign(S.asc), h = s => (s - up + 12) % 12, nm = s => mine ? PHOP[h(s)][0] : RASI[s], at = n => (d0 + n) * 864e5; box.textContent = '';
-    $('rl').textContent = mine ? `ดาวใหญ่ที่เดินช้าสามดวงกำลังผ่านภพไหนของคุณ ${rows.some(o => o.seg.some(g => h(g.s) === TOPIC[topic][1])) ? 'ช่องสีทองคือช่วงที่ผ่าน' : 'สองปีนี้ไม่มีดวงไหนผ่าน'}ภพ${PHOP[TOPIC[topic][1]][0]} ซึ่งดูเรื่อง${TOPIC[topic][0]}ที่คุณเลือกไว้` : 'ดาวใหญ่ที่เดินช้าสามดวงกำลังอยู่ราศีไหน ผูกดวงแล้วจะเห็นว่าผ่านภพไหนของคุณ';
+    const seat = (up + TOPIC[topic][1]) % 12, lord = LORD[seat], hit = s => mine && (s === seat || s === sign(S.pl[lord])), any = rows.some(o => o.seg.some(g => hit(g.s)));
+    $('rl').textContent = mine ? `ดาวใหญ่ที่เดินช้าสามดวงกำลังผ่านภพไหนของคุณ ${any ? `ช่องสีทองคือช่วงที่มีผลกับเรื่อง${TOPIC[topic][0]}` : `สองปีนี้ไม่มีช่วงที่กระทบเรื่อง${TOPIC[topic][0]}โดยตรง`}` : 'ดาวใหญ่ที่เดินช้าสามดวงกำลังอยู่ราศีไหน ผูกดวงแล้วจะเห็นว่าผ่านภพไหนของคุณ';
     for (const { p, seg } of rows) {
       const row = node(box, 'div', null, 'rd'), head = node(row, 'div', null, 'rh'), [a, b] = seg; md(head, p); const t = node(head, 'p'); node(t, 'b', DAO[p]);
       t.append(` ${mine ? 'ผ่านภพ' : 'อยู่ราศี'}${nm(a.s)}${mine ? ` เรื่อง${PHOP[h(a.s)][1]}` : ''} ${b ? `ถึง ${day(at(b.from - 1))} แล้วเข้า${mine ? 'ภพ' : 'ราศี'}${nm(b.s)}` : 'ตลอดสองปีนี้'}`);
       const bar = node(row, 'div', null, 'bar'); bar.setAttribute('aria-hidden', 'true');
-      for (const g of seg) { const w = (g.to - g.from) / SPAN * 100, e = node(bar, 'span', w > 9 ? nm(g.s) : '', mine && h(g.s) === TOPIC[topic][1] ? 'hit' : ''); e.style.flexGrow = g.to - g.from; e.title = `${nm(g.s)} ${day(at(g.from))} ถึง ${day(at(g.to - 1))}`; if (w <= 14) e.classList.add('thin'); }
+      for (const g of seg) { const w = (g.to - g.from) / SPAN * 100, e = node(bar, 'span', w > 9 ? nm(g.s) : '', hit(g.s) ? 'hit' : ''); e.style.flexGrow = g.to - g.from; e.title = `${nm(g.s)} ${day(at(g.from))} ถึง ${day(at(g.to - 1))}`; if (w <= 14) e.classList.add('thin'); }
     }
     const ax = node(box, 'div', null, 'ax'); ax.setAttribute('aria-hidden', 'true');
     for (let n = 0, m = -1; n < SPAN - 20; n++) { const d = new Date(at(n)), k = d.getUTCMonth(); if (d.getUTCDate() === 1 && k % 6 === 0 && k !== m) { m = k; const e = node(ax, 'span', `${k ? 'ก.ค.' : 'ม.ค.'} ${d.getUTCFullYear() + 543}`); e.style.left = `${n / SPAN * 100}%`; } }
@@ -172,26 +175,26 @@
     $('wcap').textContent = birth ? birth.label : 'กรุงเทพฯ ตอนนี้ ผูกดวงแล้วผังนี้จะเป็นของคุณ';
     const L = LORD[up];
     $('cl').textContent = S.known ? `ลัคนาอยู่ราศี${RASI[up]} มี${DAO[L]}เป็นดาวเจ้าเรือน ซึ่งให้เรื่อง${DAOK[L]} ดาวดวงนี้อยู่ภพ${PHOP[house(L)][0]} เรื่อง${PHOP[house(L)][1]}จึงเป็นแกนของดวงนี้${force(L)}` : 'ถ้าไม่มีเวลาเกิด จะเห็นแค่ว่าดาวแต่ละดวงอยู่ราศีไหน ตำแหน่งจันทร์อาจคลาดได้ราว 7 องศา เพราะคิดจากตอนเที่ยงวัน';
-    for (const id of ['topics', 'six']) [...$(id).children].forEach((b, i) => { b.setAttribute('aria-pressed', S.known && i === topic); b.disabled = !S.known; });
-    const box = $('ans'); box.textContent = '';
+    [...$('six').children].forEach((b, i) => { b.setAttribute('aria-pressed', S.known && i === topic); b.disabled = !S.known; });
+    const box = $('ans'); box.textContent = ''; $('tap').hidden = !S.known;
     if (S.known) {
-      const [name, h] = TOPIC[topic], r = (up + h) % 12, own = LORD[r], oh = house(own), inn = signs.map((s, n) => n).filter(n => signs[n] === r);
+      const h = spot, r = (up + h) % 12, k = TOPIC.findIndex(t => t[1] === h), own = LORD[r], oh = house(own), inn = signs.map((s, n) => n).filter(n => signs[n] === r);
       node(box, 'strong', `ภพ${PHOP[h][0]} ราศี${RASI[r]}`);
-      node(box, 'p', oh === h ? `${name}ดูจากช่องนี้ เจ้าเรือนคือ${DAO[own]} และยืนอยู่ในบ้านตัวเอง เรื่องนี้จึงพึ่งกำลังของตัวเองได้มาก` : `${name}ดูจากช่องนี้ เจ้าเรือนคือ${DAO[own]} ซึ่งไปอยู่ภพ${PHOP[oh][0]} จึงต้องอ่านคู่กับเรื่อง${PHOP[oh][1]}${force(own)}`);
+      node(box, 'p', oh === h ? `ช่องนี้ดูเรื่อง${PHOP[h][1]} เจ้าเรือนคือ${DAO[own]} และยืนอยู่ในบ้านตัวเอง เรื่องนี้จึงพึ่งกำลังของตัวเองได้มาก` : `ช่องนี้ดูเรื่อง${PHOP[h][1]} เจ้าเรือนคือ${DAO[own]} ซึ่งไปอยู่ภพ${PHOP[oh][0]} จึงต้องอ่านคู่กับเรื่อง${PHOP[oh][1]}${force(own)}`);
       node(box, 'p', inn.length ? `ในช่องนี้มี${and(inn.map(n => DAO[n]))} เข้ามาเติมเรื่อง${and(inn.map(n => DAOK[n]))}` : 'ในช่องนี้ไม่มีดาว จึงอ่านจากเจ้าเรือนเป็นหลัก');
+      if (k >= 0) { const a = node(box, 'a', `อ่านเรื่อง${TOPIC[k][0]}เต็มๆ`, 'more'); a.href = '#read'; }
     } else node(box, 'p', 'ต้องรู้เวลาเกิดก่อน จึงจะรู้ว่าแต่ละเรื่องดูจากช่องไหน');
-    if (S.known) { const a = node(box, 'a', `อ่านเรื่อง${TOPIC[topic][0]}เต็มๆ`, 'more'); a.href = '#read'; }
     full();
     // the ten planets
     const tn = S.known ? tanuset(up, signs) : -1, list = $('dao'); list.textContent = '';
     $('dl').textContent = wd == null ? 'ตำแหน่งตามคัมภีร์สุริยยาตร์ ละเอียดถึงลิปดา' : `เกิดวัน${WDAY[wd]} ตำแหน่งตามคัมภีร์สุริยยาตร์ ละเอียดถึงลิปดา ดาวที่เป็นศรีคือดาวหนุน กาลกิณีคือดาวที่ควรระวัง`;
     S.pl.forEach((l, i) => {
       const li = node(list, 'li'); md(li, i); const t = node(li, 'div'), k = rank(i, signs[i]), tk = taksa(wd, i), tags = [...k.map(x => [x, RANK[x]]), ...(tk ? [[tk, 'ทักษา']] : []), ...(i === tn ? [['ตนุเศษ', 'ดาวที่แทนความคิดและจิตใจ']] : [])];
-      node(t, 'b', DAO[i]); node(t, 'span', DAOK[i], 'k'); const w = node(li, 'div', null, 'w'); node(w, 'b', `${RASI[signs[i]]} ${dm(l)}`); if (S.known) node(w, 'span', `ภพ${PHOP[house(i)][0]}`);
-      if (tags.length) { const g = node(li, 'p', null, 'tg'); tags.forEach(([n, why]) => { node(g, 'span', n, /ศรี|เกษตร|อุจ|มนตรี/.test(n) ? 'good' : /กาลกิณี|นิจ|ประ/.test(n) ? 'low' : '').title = why; }); }
+      const nm = node(t, 'p', null, 'tg'); node(nm, 'b', DAO[i]); node(t, 'span', DAOK[i], 'k'); const w = node(li, 'div', null, 'w'); node(w, 'b', `${RASI[signs[i]]} ${dm(l)}`); if (S.known) node(w, 'span', `ภพ${PHOP[house(i)][0]}`);
+      { tags.forEach(([n, why]) => { node(nm, 'span', n, /ศรี|เกษตร|อุจ|มนตรี/.test(n) ? 'good' : /กาลกิณี|นิจ|ประ/.test(n) ? 'low' : '').title = why; }); }
     });
     const b = s => `<b>${s}</b>`;
-    $('now').innerHTML = !birth ? `ตอนนี้ที่กรุงเทพฯ ลัคนาอยู่ ${b(`ราศี${RASI[up]}`)}` : S.known ? `ลัคนาของคุณอยู่ ${b(`ราศี${RASI[up]} ${dm(S.asc)}`)} <a href="#chart">อ่านผังดวง</a>` : `ไม่มีเวลาเกิด จึงยังบอกลัคนาไม่ได้ <a href="#chart">ดูตำแหน่งดาวของคุณ</a>`;
+    $('now').innerHTML = !birth ? `ตอนนี้ที่กรุงเทพฯ ลัคนาอยู่ ${b(`ราศี${RASI[up]}`)}` : S.known ? `<span>ลัคนาของคุณอยู่ ${b(`ราศี${RASI[up]} ${dm(S.asc)}`)}</span><a class="go" href="#read">อ่านคำทำนาย</a><a class="see" href="#chart">ดูผังดวง</a>` : `<span>ไม่มีเวลาเกิด จึงยังบอกลัคนาไม่ได้</span><a class="go" href="#stars">ดูดาวของคุณ</a>`; $('now').classList.toggle('got', !!birth);
     road();
   }
   function show(turn) {
@@ -215,13 +218,13 @@
     if (known && no(['hh', 'mm']).length) return bad(no(['hh', 'mm']), 'เลือกเวลาเกิด หรือติ๊กว่าไม่รู้เวลาเกิด');
     const h = known ? +v('hh') : 12, mi = known ? +v('mm') : 0, t = Date.UTC(v('y') - 543, v('m') - 1, v('d'), h - 7, mi), p = place(+v('pv'));
     if (t > Date.now() + (known ? 0 : 432e5)) return bad(known ? ['d', 'm', 'y', 'hh', 'mm'] : ['d', 'm', 'y'], 'วันเวลานี้ยังมาไม่ถึง ลองตรวจอีกครั้ง');
-    bad([], ''); way = 0; birth = { ...p, t, known, label: `${v('d')} ${MONTH[v('m') - 1]} ${v('y')}${known ? ` เวลา ${two(h)}:${two(mi)} น.` : ''} ${p.name}` }; scrollTo({ top: 0 }); show(true); dispatchEvent(new Event('duang'));   // short screens: back up to see the sky turn
+    bad([], ''); way = 0; birth = { ...p, t, known, label: `${v('d')} ${MONTH[v('m') - 1]} ${v('y')}${known ? ` เวลา ${two(h)}:${two(mi)} น.` : ''} ${p.name}` }; scrollTo({ top: 0 }); show(true); dispatchEvent(new Event('duang'));   // short screens: back up to see the sky turn
   };
-  const pick = i => { topic = i; chart(); words(); };
-  for (const id of ['topics', 'six']) TOPIC.forEach(([t], i) => { const b = node($(id), 'button', t); b.type = 'button'; b.onclick = () => pick(i); });
+  const pick = i => { topic = i; spot = TOPIC[i][1]; chart(); words(); };
+  TOPIC.forEach(([t], i) => { const b = node($('six'), 'button', t); b.type = 'button'; b.onclick = () => pick(i); });
 
   window.DUANG = () => birth && { asc: S.known ? Math.floor(S.asc) : null, pl: S.pl.map(Math.floor), day: S.known ? birthDay(birth.t) : null, label: birth.label, rasi: S.known ? RASI[sign(S.asc)] : '' };   // what the chat may take
   build(); show(); $('home').hidden = !location.pathname.startsWith('/rerkdee/');   // served inside the town's site: a way back
-  new ResizeObserver(() => { build(); draw(S); }).observe($('sky'));
+  new ResizeObserver(() => { build(); draw(turning ? shown : S); }).observe($('sky'));
   setInterval(() => { if (!birth && !document.hidden) show(); }, 60000);
 })();
