@@ -37,7 +37,7 @@ function pinOp(a, m) {
     addItem(a, it, -1); joy(a, 4); stat(a, 'pinto'); save(a); toast(a, p.done ? 'ชั้นสุดท้ายแล้ว เปิดปิ่นโตกันเลย' : `ใส่แล้ว ปิ่นโตกำลังเดินทางต่อ เหลืออีก ${PT.LAY - p.lay.length} ชั้น`, '🍱'); pinDone(p);
   } else if (m.op === 'pass') { const p = PT.get(P, +m.id); if (p && PT.pass(p, l)) { town.dirty = true; toast(a, 'ส่งต่อให้คนอื่นแล้ว', '🍱'); } }
   else if (m.op === 'open') {
-    const p = PT.get(P, +m.id), it = p && PT.open(p, l); if (!it) return; addItem(a, it, 1); joy(a, 8); save(a); const w = who(a, ...p.lay[(PT.at(p, l) + 1) % p.lay.length]); toast(a, `ได้${D.ITEMS[it].name}ของ${w.me ? 'คุณ' : w.n}`, '🍱');
+    const p = PT.get(P, +m.id), it = p && PT.open(p, l); if (!it) return; addItem(a, it, 1); joy(a, 8); save(a); const w = who(a, ...p.lay[(PT.at(p, l) + 1) % p.lay.length]); toast(a, `เปิดปิ่นโต ได้${D.ITEMS[it].name}ของ${w.me ? 'คุณ' : w.n}`, '🍱');
   } else if (m.op === 'love') {
     const p = PT.get(P, +m.id), i = Math.floor(+m.i); if (!p || !p.got.includes(l) || !PT.heart(p, l, i)) return; town.dirty = true; const o = accounts.get(p.lay[i][0]); if (o) { G(o).hr = (o.ng.hr || 0) + 1; o.sd = true; if (o.ws && !off(a, o)) toast(o, `${a.name} ชอบกับข้าวที่คุณใส่ปิ่นโต`, '💗'); }
   } else if (m.op === 'rep') { const p = PT.get(P, +m.id), x = p?.got.includes(l) && p.lay[Math.floor(+m.i)], o = x && accounts.get(x[0]); if (o && o !== a) town.reportPlayer(a, { why: `ข้อความในปิ่นโต: ${x[3]}` }, o); }
@@ -130,6 +130,6 @@ function ngbTick(t = now()) {
 setInterval(() => { try { ngbTick(); } catch (e) { console.error('ngbTick', e); } }, 5000).unref?.();
 
 return {
-  ngbLite, ngbLiteSend, ngbOp, ngbPot, ngbTick, ngbView,
+  ngbLiteSend, ngbOp, ngbPot,
 };
 };

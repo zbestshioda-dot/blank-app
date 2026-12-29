@@ -29,7 +29,7 @@ const nghWay = L => L.length ? `<div class="fkHd"><b>กำลังเดิน
 const nghGrid = (L, fn, on) => L.length ? `<div class="lnG">${L.map(id => `<button class="${on === id ? 'on' : ''}" data-m="${svJ({ fn, it: id })}">${itemIco(id, 42, 42)}<b>${esc(G.items[id].name)}</b><small>${me.inv[id]}</small></button>`).join('')}</div>` : '';
 FKPOP.lnPut = q => {
   const L = Object.keys(me.inv || {}).filter(id => me.inv[id] > 0 && nghDish(id)).sort((a, b) => G.items[a].base - G.items[b].base), it = L.includes(q.it) ? q.it : '';
-  return `<div class="lnQ"><h3>${it ? `ใส่${esc(G.items[it].name)}` : 'ใส่อะไรดี'}</h3>${L.length ? nghGrid(L, 'lnIt', it) : `<p class="wkN">ยังไม่มีกับข้าวหรือขนมในกระเป๋า ทำที่ครัวใหญ่หรือซื้อที่ร้านสะดวกซื้อได้</p><div class="fkBt">${B('พาไปร้านสะดวกซื้อ', { fn: 'guide', key: 'cstore' }, 'primary')}</div>`}
+  return `<div class="lnQ"><h3>${it ? `จะใส่ ${esc(G.items[it].name)}` : 'ใส่อะไรดี'}</h3>${L.length ? nghGrid(L, 'lnIt', it) : `<p class="wkN">ยังไม่มีกับข้าวหรือขนมในกระเป๋า ทำที่ครัวใหญ่หรือซื้อที่ร้านสะดวกซื้อได้</p><div class="fkBt">${B('พาไปร้านสะดวกซื้อ', { fn: 'guide', key: 'cstore' }, 'primary')}</div>`}
     ${it ? `<textarea id="lnTxt" class="lnX" maxlength="${NGH.v.pin.len}" placeholder="ฝากข้อความถึงคนแปลกหน้า จะไม่เขียนก็ได้"></textarea><div class="fkBt">${B('ใส่ปิ่นโต', { fn: 'lnPut', id: q.id || 0, it }, 'primary')}</div>` : ''}</div>`;
 };
 // ---- 🦊
