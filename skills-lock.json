@@ -1,6 +1,13 @@
 {
   "version": 2,
   "skills": {
+    "nb3-pixel-character-craft": {
+      "source": "cayden970207/nb3-pixel-craft",
+      "commit": "4735224b41d8a8e888bca3c7c32e063b5e872add",
+      "sourceType": "github",
+      "skillPath": "SKILL.md",
+      "computedHash": "7cd26095509398193bff52e6c6b822a28b243c67f674364c951fc0d6b24f5e5f"
+    },
     "remotion-best-practices": {
       "source": "remotion-dev/skills",
       "commit": "a3f4098a2afd0e13f6a6f8c8760e275f75457ea9",
