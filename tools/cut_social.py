@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""The neighbours' square (29 Dec), from the owner's pictures tools/sheets/social/{soc_things,pinto_bg,pot_town,pot_bg}.webp (magenta; prompts docs/design/social_prompts.md)
+"""The neighbours' square (29 Dec), from the owner's pictures tools/sheets/social/{soc_things,pinto_bg,pot_bg}.webp (magenta; prompts docs/design/social_prompts.md)
+The three town pot frames are packed from pot_front.webp (RGBA, 400 x 495 per cell).
 -> public/assets/social/things.webp (4 x 3 cells of 200, foot at y 196: pinto, wrapped, with a note, letters | four open tiers | card, true, made up, back) + pinto_bg.webp + pot_bg.webp
  + bld/nbpot_1..3.webp (lid on, cooking, ready; sizes in atlas.json `hd`)
-Run: python3 tools/cut_social.py, then bump NG_V in public/neighview.js and AV in public/game.js"""
+Run: python3 tools/cut_social.py, then bump NGH_V for social art and the pot cache keys in public/neighview.js and public/backview.js"""
 import json, os, sys
 import numpy as np
 from PIL import Image
@@ -24,8 +25,9 @@ for r in range(3):
     for c, i in enumerate(R): i = fit(i, z); o.paste(i, (c * C + (C - i.width) // 2, r * C + C - 4 - i.height), i)
 o.save(O + 'things.webp', quality=92, method=6)
 for k in ('pinto_bg', 'pot_bg'): Image.fromarray(src(k)).save(O + k + '.webp', quality=86, method=6)
-J = A + 'atlas.json'; j = json.load(open(J)); hd = set(j['hd']); a = src('pot_town')
+J = A + 'atlas.json'; j = json.load(open(J)); hd = set(j['hd']); pots = Image.open('tools/sheets/social/pot_front.webp').convert('RGBA')
 for n in range(3):   # the same frame for all three, so the pot never jumps when it changes; only the steam makes the last one taller
-    im = cut(a[:, 34 + 433 * n:434 + 433 * n]); q = np.asarray(im).copy(); m = q[..., 2].astype(int) > q[..., 1].astype(int) + 4; q[..., 2] = np.where(m, np.minimum(q[..., 2], (q[..., 1] * .82).astype(np.uint8)), q[..., 2]); im = Image.fromarray(q, 'RGBA')   # the magenta in the glow and the steam: warm
-    y0 = im.getbbox()[1]; im = im.crop((0, y0, 400, 624)); k = f'nbpot_{n + 1}'; im.save(f'{BLD}/{k}.webp', 'WEBP', quality=92, method=6); w = 132; j['sprites'][k] = [*HH, w, round(w * im.height / im.width)]; hd.add(k); print(k, im.size, j['sprites'][k][2:])
+    x = 400 * n
+    im = pots.crop((x, 20 if n < 2 else 0, x + 400, 495))
+    k = f'nbpot_{n + 1}'; im.save(f'{BLD}/{k}.webp', 'WEBP', quality=92, method=6); w = 132; j['sprites'][k] = [*HH, w, round(w * im.height / im.width)]; hd.add(k); print(k, im.size, j['sprites'][k][2:])
 j['hd'] = sorted(hd); json.dump(j, open(J, 'w'), separators=(',', ':'), ensure_ascii=False)

@@ -3,7 +3,7 @@
    What is in a pinto and which line is the lie comes from the server only when it may be known (server/town_neigh.js, rules pinto.js tales.js townpot.js hens.js). Pictures: the owner's sheets, tools/cut_social.py → bump NGH_V.
    (part of game.js: the server puts this file back at its `//#part neighview.js` line) Look = public/css/neighview.css, design docs/design/neighbours.md */
 const NGH_V = 1, NGH = { v: null, s: null, im: {}, cv: null, g: null, raf: 0, last: 0, lay: null, sig: '', fx: [], ans: null };
-const nghUrl = k => `assets/social/${k}.webp?v=${NGH_V}`, nghImg = k => NGH.im[k] ||= Object.assign(new Image(), { src: k.startsWith('nbpot') ? `assets/bld/${k}.webp?v=${AV}` : nghUrl(k) }), nghOk = i => i.complete && i.naturalWidth;
+const nghUrl = k => `assets/social/${k}.webp?v=${NGH_V}`, nghImg = k => NGH.im[k] ||= Object.assign(new Image(), { src: k.startsWith('nbpot') ? `assets/bld/${k}.webp?v=${AV}-pot2` : nghUrl(k) }), nghOk = i => i.complete && i.naturalWidth;
 const nghPic = (c, r, cls = '') => `<i class="lnP ${cls}" style="background-position:${c * 100 / 3}% ${r * 50}%"></i>`;   // one picture of things.webp
 const nghNear = () => { const m = P.get(myId), s = STN('nbpot'); return !!(m && s && areaOf(m.x, m.y)?.id === s.area && Math.hypot(m.x - s.x, m.y - s.y) < 5); };
 const nghDish = id => { const it = G.items[id]; return !!it?.eat && (it.kind === 'meal' || it.kind === 'goods' && it.eat.hunger > 0 && !it.buff && (it.base || 0) >= 24); };   // = PT.dish in server/pinto.js
@@ -12,7 +12,7 @@ const nghKind = { pin: ['ปิ่นโต', [0, 0]], tale: ['ทายเร�
 // ---- the window
 function neighPanel(p) {
   if (!p.lnk) { p.lnk = 1; p.tab ||= p.st === 'nbpot' ? 'pot' : 'pin'; nghGo({}); } const v = NGH.v, s = NGH.s, dot = { pin: v ? v.pin.hold || v.pin.L.some(x => x.done && !x.got) : s?.hold || s?.open, hen: v ? v.hen.bk : s?.bk, pot: v ? v.pot.bag || v.pot.ph === 'eat' && !v.pot.ate : s?.bag, tale: 0 };
-  const ic = { pin: nghPic(0, 0), tale: nghPic(2, 2), hen: hnPic('w'), pot: `<img src="assets/bld/nbpot_3.webp?v=${AV}" alt="">` };
+  const ic = { pin: nghPic(0, 0), tale: nghPic(2, 2), hen: hnPic('w'), pot: `<img src="assets/bld/nbpot_3.webp?v=${AV}-pot2" alt="">` };
   return `<h2>ลานเพื่อนบ้าน</h2><div class="fk ln">${fkTabBar(Object.entries(nghKind).map(([k, x]) => [k, ic[k], x[0], { fn: 'lnTab', k }, dot[k]]), p.tab)}${!v ? '<p class="wkN">กำลังโหลด...</p>' : `<div class="lnB ln-${p.tab}">${{ pin: nghPin, tale: nghTale, hen: nghHen, pot: nghPot }[p.tab](v[p.tab], p)}</div>`}</div>`;
 }
 const nghSay = (t, s, b = '') => `<div class="lnSt"><p><b>${t}</b><small>${s}</small></p>${b ? `<div class="fkBt">${b}</div>` : ''}</div>`;
@@ -86,7 +86,7 @@ function nghLite(m) { const was = JSON.stringify(NGH.s); NGH.s = m; if (was !== 
 function nghPlop(m) { NGH.fx.push({ it: m.it, t: performance.now() }); FX.play('plop'); }
 // ---- on "วันนี้": the one thing that waits, else the way in
 function nghRow() {
-  const s = NGH.s; if (s?.card) return fkRow('💌', 'มีโปสการ์ดถึงคุณ', 'เพื่อนส่งมาตอนคุณไม่อยู่', { fn: 'pcdOpen' }); if (s?.snap) return fkRow('📸', 'รูปหมู่ข้ามปีได้แล้ว', 'เปิดดูว่าใครอยู่ในรูปบ้าง', { fn: 'nypOpen' }); if (!s || nbQuiet()) return ''; const go = (tab, p, t, d) => fkRow(p, t, d, { fn: 'open', kind: 'neigh', set: { tab } }), pot = `<img class="tdG" src="assets/bld/nbpot_${s.ph === 'eat' ? 3 : 1}.webp?v=${AV}" alt="">`;
+  const s = NGH.s; if (s?.card) return fkRow('💌', 'มีโปสการ์ดถึงคุณ', 'เพื่อนส่งมาตอนคุณไม่อยู่', { fn: 'pcdOpen' }); if (s?.snap) return fkRow('📸', 'รูปหมู่ข้ามปีได้แล้ว', 'เปิดดูว่าใครอยู่ในรูปบ้าง', { fn: 'nypOpen' }); if (!s || nbQuiet()) return ''; const go = (tab, p, t, d) => fkRow(p, t, d, { fn: 'open', kind: 'neigh', set: { tab } }), pot = `<img class="tdG" src="assets/bld/nbpot_${s.ph === 'eat' ? 3 : 1}.webp?v=${AV}-pot2" alt="">`;
   if (s.ny && s.ph !== 'shut' && !(s.ph === 'eat' && s.ate)) return go('pot', pot, s.ph === 'eat' ? 'หม้อข้ามปีเปิดอยู่' : 'หม้อข้ามปี ห้าทุ่มคืนนี้', 'เที่ยงคืนดูพลุ แล้วถ่ายรูปหมู่ที่ลานน้ำพุ'); if (s.eve && !s.ny && s.has && s.ph === 'drop') return go('pot', pot, 'คืนนี้คืนข้ามปี', 'สามทุ่มมีหม้อข้ามปีอีกใบ เที่ยงคืนถ่ายรูปหมู่');
   if (s.open) return go('pin', nghPic(1, 0, 'row'), 'ปิ่นโตครบ 4 ชั้นแล้ว', 'เปิดดูว่าใครใส่อะไร'); if (s.ph === 'eat' && !s.ate) return go('pot', pot, 'วงชาบูสองทุ่มครึ่งเปิดอยู่', 'ที่ลานน้ำพุ ถึงสามทุ่ม');
   if (s.bk) return go('hen', '<img class="tdG" src="assets/items2/r_egg.webp" alt="">', 'มีคนมาให้อาหารไก่แทนคุณ', 'ไข่อยู่ในตะกร้า'); if (s.hold) return go('pin', nghPic(2, 0, 'row'), 'มีปิ่นโตมาถึงคุณ', 'ใส่กับข้าว 1 อย่างแล้วส่งต่อ'); if (s.bag) return go('pot', pot, 'มีชาบูห่อกลับบ้านรออยู่', 'จากวงเมื่อคืน');
