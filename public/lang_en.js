@@ -26757,4 +26757,5 @@ Object.assign(window.LT_EN, {
   "{}สร้างเสร็จแล้ว เลี้ยงได้ {} ตัว": "{0} is built, it holds {1} hens",
   "สูตรลับ! {} ได้ 💎{}": "Secret recipe! {0}, you got 💎{1}",
   "🏺 {} เปิดโอ่งเจอสูตรลับ {}": "🏺 {0} opened a jar and found the secret recipe {1}",
+  "ซื้อเล้าไก่ไปเลี้ยงที่บ้าน": "Buy a hen coop for home",
 });
