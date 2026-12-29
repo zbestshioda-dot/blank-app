@@ -1,7 +1,7 @@
 // ย่านแรกกับเพื่อน: หน้าเว็บเดาแค่การเดินของตัวเอง เรื่องอื่นเซิร์ฟเวอร์ตัดสิน · หน้าตาเหมือน Town ทุกอย่าง · แถวข้อมูลต้องตรงกับ server/town.js
 (root => {
-const N = typeof module !== 'undefined', NET = N ? require('../net.js') : root.NET, SIM = N ? require('../sim.js') : root.SIM, { Town } = N ? require('./sim.js') : root.TSIM, FM = N ? require('./farm.js') : root.FARM, EL = N ? require('./elec.js') : root.ELEC, G = SIM.Game.prototype;
-const WK = ['fist', 'knife', 'pan', 'hammer', 'crowbar', 'nailbat', 'spear', 'maul', 'broom', 'bat', 'cleaver'];
+const N = typeof module !== 'undefined', NET = N ? require('../net.js') : root.NET, SIM = N ? require('../sim.js') : root.SIM, { Town } = N ? require('./sim.js') : root.TSIM, FM = N ? require('./farm.js') : root.FARM, EL = N ? require('./elec.js') : root.ELEC, GN = N ? require('./gun.js') : root.GUN, G = SIM.Game.prototype;
+const WK = ['fist', 'knife', 'pan', 'hammer', 'crowbar', 'nailbat', 'spear', 'maul', 'broom', 'bat', 'cleaver', 'pistol', 'shotgun', 'xbow'];
 // [ช่องของร่างกาย, ส่งละเอียดแค่ไหน]
 const BODY = [['food', 2], ['water', 2], ['wake', 2], ['batt', 2], ['torch', 5], ['wound', 60], ['ill', 200], ['since', 10], ['guard', 1], ['arm', 1], ['w8', .1], ['cap', 1], ['kills', 1], ['slp', 1], ['drag', 1], ['by', 1], ['norun', 1], ['str', .1], ['mind', 2], ['wet', 5], ['gore', 5], ['rt', 1], ['ec', .01], ['hc', .01], ['soft', .01], ['wx', 1], ['job'], ['bike'], ['crop'], ['see'], ['where'], ['bag'], ['open']], WORD = ['มานี่', 'หยุด', 'เงียบ', 'หนี', 'ช่วยด้วย', 'เจอของ', 'ของหมด', 'ตกลง'], PAD = { k: '?', n: 0 };
 class TNet extends NET.over(Town) {
@@ -37,7 +37,9 @@ class TNet extends NET.over(Town) {
   }
   static rcp(id) { return (N ? require('./items.js') : root.ITEMS).RCP.find(r => r.id === id); }
   use() { const p = this.p; if (p.slp) return this.do({ c: 'wake' }); super.use(); }
-  torch() { if (!this.c.light && this.c.batt <= 0) return; super.torch(); } tap1(a) { this.cmd('tap', Math.round(a * 100) / 100); } word(n) { this.cmd('word', n); } reborn() { this.cmd('reborn'); } chat(m, s) { if (this.state !== 'on' || this.q.length >= 4) return 0; this.cmd('chat', { m, s }); return 1; } room(k, v) { this.cmd(k, v); } yield1() { this.cmd('yield'); }
+  torch() { if (!this.c.light && this.c.batt <= 0) return; super.torch(); } tap1(a) { this.c.a = a; this.swing(.25); this.cmd('tap', Math.round(a * 100) / 100); } word(n) { this.cmd('word', n); } reborn() { this.cmd('reborn'); } chat(m, s) { if (this.state !== 'on' || this.q.length >= 4) return 0; this.cmd('chat', { m, s }); return 1; } room(k, v) { this.cmd(k, v); } yield1() { this.cmd('yield'); }
+  // ปืน: เสียงกับแสงขึ้นทันทีที่กด โดนหรือไม่โดนเซิร์ฟเวอร์เป็นคนบอก
+  swing(q) { const p = this.c, w = p.ws[p.w], W = SIM.WEAPON[w.k]; if (!W.gun) return super.swing(q); if (p.cd > 0 || p.grabs.length || p.drag || p.bike || w.hp <= 0) return; p.cd = W.cd; p.rest = 1; p.act = null; this.emit({ k: 'fire', x: p.x, y: p.y, a: p.a, d: this.ray(p.x, p.y, p.a, W.far), w: w.k }); }
   bitten() { } fallen() { } ended() { } pack() { return null; }
   step(dt, i) { super.step(dt, i); for (const w of this.words) w.t -= dt; this.words = this.words.filter(w => w.t > 0); }
 }

@@ -17,7 +17,7 @@ class View {
   }
   // ช่องต่อของแมพใหญ่ (town/view.js เขียนทับ)
   ground(c, m, x0, y0, w, h) { const S = this.S, sx = Math.max(0, x0), sy = Math.max(0, y0), sw = Math.min(m.W - sx, w), sh = Math.min(m.H - sy, h); c.drawImage(this.map, sx * S, sy * S, sw * S, sh * S, sx, sy, sw, sh); }
-  under() { } over() { } doors(m) { return m.doors; } lamps(g) { return g.m.lamps; }
+  under() { } over() { } bead() { return 0; } doors(m) { return m.doors; } lamps(g) { return g.m.lamps; }
   tone(ui) { return { off: ui.show ? '#4c6062' : '#1c262a', on: '#2f3e44', c0: 'rgba(92,114,116,.95)', c1: 'rgba(92,114,116,.5)', lamp: 1 }; }
   draw(g, dt, ui = {}) {
     const c = this.c, m = g.m, p = g.p, Z = this.Z, t = g.t, now = performance.now() / 1000;
@@ -58,7 +58,7 @@ class View {
     if (ui.guide != null && !p.act && !p.grabs.length) { this.ga = this.ga == null ? ui.guide : this.ga + adiff(ui.guide, this.ga) * .12; c.save(); c.translate(p.x, p.y); c.rotate(this.ga); c.translate(1.55 + Math.sin(now * 3) * .06, 0); c.lineCap = c.lineJoin = 'round'; for (const [s, w] of [['rgba(8,12,12,.7)', .24], ['#f0a84a', .12]]) { c.strokeStyle = s; c.lineWidth = w; c.beginPath(); c.moveTo(-.16, -.26); c.lineTo(.12, 0); c.lineTo(-.16, .26); c.stroke(); } c.restore(); c.lineCap = 'butt'; }
     if (p.act) { c.strokeStyle = 'rgba(10,14,14,.6)'; c.lineWidth = .16; c.beginPath(); c.arc(p.x, p.y, .8, 0, TAU); c.stroke(); c.strokeStyle = '#f0b04e'; c.lineWidth = .1; c.beginPath(); c.arc(p.x, p.y, .8, -Math.PI / 2, -Math.PI / 2 + TAU * p.act.t / p.act.d); c.stroke(); }
     const z = p.charge >= 0 || ui.mouse ? g.target(g.assist) : null; if (z) { c.strokeStyle = p.charge > .95 ? '#fff3c9' : 'rgba(236,232,212,.75)'; c.lineWidth = .05; c.beginPath(); c.arc(z.x, z.y, .55, 0, TAU); c.stroke(); }
-    if (p.charge >= 0) { const r = SIM.WEAPON[g.weapon.k].reach; c.fillStyle = `rgba(236,232,212,${.08 + p.charge * .14})`; c.beginPath(); c.moveTo(p.x, p.y); c.arc(p.x, p.y, r, p.a - .6, p.a + .6); c.fill(); c.strokeStyle = p.charge > .95 ? '#fff3c9' : '#c9c3ae'; c.lineWidth = .08; c.beginPath(); c.arc(p.x, p.y, r, p.a - .6 * p.charge, p.a + .6 * p.charge); c.stroke(); }
+    if (p.charge >= 0 && !this.bead(g, c, p)) { const r = SIM.WEAPON[g.weapon.k].reach; c.fillStyle = `rgba(236,232,212,${.08 + p.charge * .14})`; c.beginPath(); c.moveTo(p.x, p.y); c.arc(p.x, p.y, r, p.a - .6, p.a + .6); c.fill(); c.strokeStyle = p.charge > .95 ? '#fff3c9' : '#c9c3ae'; c.lineWidth = .08; c.beginPath(); c.arc(p.x, p.y, r, p.a - .6 * p.charge, p.a + .6 * p.charge); c.stroke(); }
     if (ui.aimThrow) { const d = Math.max(1, Math.min(ui.aimThrow, g.ray(p.x, p.y, p.a, 12) - .35)), x = p.x + Math.cos(p.a) * d, y = p.y + Math.sin(p.a) * d; c.setLineDash([.18, .16]); c.strokeStyle = '#ece8d4'; c.lineWidth = .05; c.beginPath(); c.moveTo(p.x, p.y); c.quadraticCurveTo((p.x + x) / 2, (p.y + y) / 2 - .9, x, y); c.stroke(); c.setLineDash([]); c.beginPath(); c.arc(x, y, .35, 0, TAU); c.stroke(); c.strokeStyle = 'rgba(236,232,212,.22)'; c.beginPath(); c.arc(x, y, SIM.R.bottle * (g.rain > .5 ? .5 : 1), 0, TAU); c.stroke(); }
     if (p.grabs.length) { const lim = p.grabs.length > 1 ? SIM.R.grab2 : SIM.R.grab, q = Math.max(...p.grabs.map(z => z.grab)) / lim; c.strokeStyle = '#ff5a3c'; c.lineWidth = .13; c.beginPath(); c.arc(p.x, p.y, 1, -Math.PI / 2, -Math.PI / 2 + TAU * (1 - q)); c.stroke(); }
   }

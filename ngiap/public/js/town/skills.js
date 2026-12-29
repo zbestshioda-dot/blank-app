@@ -1,5 +1,5 @@
 // ฝีมือและอาชีพของเมืองเงียบ (GDD 11): เก่งจากการทำ ทำซ้ำอย่างเดิมในวันเดียวได้น้อยลง · ไม่มี DOM
-// เหลืออีก 1 สาย (ยิง) รอระบบของมันก่อน อย่าโชว์สายที่ยังไม่มีอะไรให้ทำ · ลำดับใน LINE ห้ามสลับ (เซฟเก็บเป็นลำดับ)
+// ครบ 10 สายแล้ว · ลำดับใน LINE ห้ามสลับ (เซฟเก็บเป็นลำดับ)
 (root => {
 const LINE = [
   { id: 'str', n: 'แข็งแรง', how: 'วิ่ง แบกของหนัก ดิ้นหลุด', fx: v => `แบกเพิ่ม ${(v * .6).toFixed(1)} กก. วิ่งเหนื่อยช้าลง ${v * 4}%` },
@@ -11,6 +11,7 @@ const LINE = [
   { id: 'fish', n: 'ตกปลา', how: 'ช้อนปลาที่ท่าน้ำ', fx: v => `ช้อนเร็วขึ้น ${v * 5}% โอกาสได้ปลา ${Math.round(65 + v * 2.5)}%` },
   { id: 'farm', n: 'เกษตร', how: 'ปลูก รดน้ำ จับแมลง เก็บผัก', fx: v => `ทำแปลงเร็วขึ้น ${v * 5}% แมลงลงน้อยลง ${v * 6}% มีโอกาส ${v * 8}% เก็บได้เพิ่ม` },
   { id: 'elec', n: 'ไฟฟ้า', how: 'ทำหลอดไฟ ซ่อมและต่อเครื่องปั่นไฟ', fx: v => `งานไฟฟ้าเร็วขึ้น ${v * 5}% เครื่องที่เราสตาร์ทเสียงเบาลงและกินน้ำมันน้อยลง ${v * 3}%` },
+  { id: 'gun', n: 'ยิง', how: 'ยิงโดนผู้ติดเชื้อ ใช้หน้าไม้ก็ได้', fx: v => `ยิงแม่นขึ้น ${v * 3}% บรรจุเร็วขึ้น ${v * 5}%` },
 ], AT = Object.fromEntries(LINE.map((l, i) => [l.id, i]));
 const JOB = {
   nurse: { n: 'พยาบาล', s: { med: 3 }, d: 'ทำแผลเร็วขึ้นเท่าตัว และดูออกว่าเพื่อนเป็นไข้หรือติดเชื้อ' },
@@ -40,7 +41,7 @@ const kind = r => r.c === 'cook' || r.id === 'boil' ? 'cook' : r.c === 'body' ? 
 // งานนี้ใช้เวลากี่เท่าของปกติ
 function pace(p, a, r) {
   const v = id => 1 - lv(p, id) * .05; if (a.k === 'craft') return v(kind(r)); if (HAND.includes(a.k)) return v('craft') * (p.job === 'mech' && ['pry', 'tear'].includes(a.k) ? .5 : 1);
-  if (SOIL[a.k]) return v('farm'); if (VOLT[a.k]) return v('elec') * (a.k === 'ctrl' && p.job === 'spark' ? .5 : 1); if (a.k === 'help' || a.k === 'eat' && CARE.includes(a.i)) return v('med') * (p.job === 'nurse' ? .5 : 1); return a.k === 'fish' ? v('fish') : 1;
+  if (a.k === 'load') return v('gun'); if (SOIL[a.k]) return v('farm'); if (VOLT[a.k]) return v('elec') * (a.k === 'ctrl' && p.job === 'spark' ? .5 : 1); if (a.k === 'help' || a.k === 'eat' && CARE.includes(a.i)) return v('med') * (p.job === 'nurse' ? .5 : 1); return a.k === 'fish' ? v('fish') : 1;
 }
 function did(g, p, a) { if (VOLT[a.k]) learn(g, p, 'elec', VOLT[a.k], a.k); else if (SOIL[a.k]) learn(g, p, 'farm', SOIL[a.k], a.k); else if (HAND.includes(a.k)) learn(g, p, 'craft', .6, a.k); else if (a.k === 'help') learn(g, p, 'med', 2); else if (a.k === 'eat' && CARE.includes(a.i)) learn(g, p, 'med', .8); else if (a.k === 'fish' && g.has(p, 'net')) learn(g, p, 'fish', 1); }
 function made(g, p, r) { const id = kind(r), m = id === 'craft' || id === 'elec' ? 1 : 1.5; learn(g, p, id, m, r.id); for (const q of g.ps) if (q.act && q.act.k === 'assist' && q.act.o === p) learn(g, q, id, m / 2, r.id); }
