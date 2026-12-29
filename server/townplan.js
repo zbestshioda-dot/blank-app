@@ -229,6 +229,8 @@ function apply(ctx) {
   STATIONS.push({ id: 'towncab', type: 'week', label: 'ตู้เกมของต้นกล้า', icon: '🕹️', x: 44.6, y: 115.7, r: 1.5, area: 'town' });
   // 📮 the time capsule (28 Dec, docs/design/capsule.md): a chest left of the fountain, across from the cart; drawn by public/capsuleview.js (open for letters → grown over → open again)
   STATIONS.push({ id: 'capsule', type: 'capsule', label: 'แคปซูลเวลา', icon: '📮', x: 45, y: 33.4, r: 2, area: 'town' }); lay(44, 32, 45, 32, 'o');
+  // 🍲 the evening pot (20:30) (29 Dec, docs/design/neighbours.md): north of the fountain, beside the walkway; drawn by public/neighview.js (lid on → cooking → ready)
+  STATIONS.push({ id: 'nbpot', type: 'neigh', label: 'หม้อชาบูสองทุ่มครึ่ง', icon: '🍲', x: 53, y: 30, r: 2.2, area: 'town' }); lay(52, 28, 53, 29, 'o');
   // a closed tile must show why: the row in front of the pines kept 'T' (a tree) after its trees were gone, an unseen wall (bug 25 Dec)
   { const has = new Set(TREES.map(t => t[0] + ',' + t[1])); each(0, 0, 109, 124, (x, y) => { if (get(x, y) === 'T' && !has.has(x + ',' + y)) set(x, y, '.'); }); }
   return K.rows();

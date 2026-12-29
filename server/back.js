@@ -35,6 +35,7 @@ function soon(a, o) {
   if (st === 'wait') L.push({ k, at: mid });
   if (a.apm?.f && !MEET.due(a.apm, dayN(t))) L.push({ k: 'meet', at: a.apm.d * DAY - TH, n: o.nm?.(a.apm.f) || '', w: MEET.MEETS[a.apm.f]?.w || '' });
   if (a.hen) { const at = HENS.dawn(t); if (a.hen.fed && HENS.hday(t) <= a.hen.fed) L.push({ k: 'hen', at }); else if (a.hen.j.some(j => j && HENS.hday(t) <= j[1])) L.push({ k: 'jar', at }); }   // 🐔 five in the morning
+  if (o.pot > t) L.push({ k: 'pot', at: o.pot });   // 🍲 I put something into the pot of tonight
   if (a.pl && PLOT.locked(a.pl, dayN(t))) L.push({ k: 'plot', at: mid });
   if (c) { const T = W.times(c.from); if (t < c.from) L.push({ k: 'week', at: c.from }); else if (t < T.vote) L.push({ k: 'vote', at: T.vote }); else if (!c.open && t < T.party) L.push({ k: 'party', at: T.party, n: o.where || '' });
     const act = (o.acts || []).map(d => c.from + d * DAY).find(x => x > t); if (act && c.goal && !c.open) L.push({ k: 'act', at: act, n: o.story || '' }); }   // the next scene of the story

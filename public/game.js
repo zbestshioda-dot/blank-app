@@ -31,6 +31,9 @@ function signupLink(search) {
   const params = new URLSearchParams(search);
   const code = (params.get('ref') || '').toUpperCase();
   if (/^[A-Z0-9]{6}$/.test(code)) return { source: 'invite', code };
+  const pot = (params.get('pot') || '').toUpperCase(), card = params.get('card') || '';   // 🔗 a friend's shabu link or postcard (inviteview.js)
+  if (/^[A-Z0-9]{6}$/.test(pot)) return { source: 'pot', code: pot };
+  if (/^[\w-]{8}$/.test(card)) return { source: 'card', card };
   const key = (params.get('utm_source') || '').toLowerCase();
   if (key === 'share') return { source: key };
   if (!campaignChannels.includes(key)) return { source: 'unknown' };
@@ -55,9 +58,9 @@ try {
   pendingInvite ||= localStorage.getItem('lt_ref') || localStorage.getItem('ltRef');
   localStorage.removeItem('ltRef');
   if (pendingInvite) localStorage.setItem('lt_ref', pendingInvite);
-  if (signupEntry.code) {
+  if (signupEntry.code || signupEntry.card) {
     const url = new URL(location.href);
-    url.searchParams.delete('ref');
+    for (const k of ['ref', 'pot', 'card', 'openExternalBrowser']) url.searchParams.delete(k);
     history.replaceState(history.state, '', url.pathname + url.search + url.hash);
   }
 } catch {}
@@ -443,6 +446,8 @@ const blockedAt = (x, y) => { const r = G.radius; return yardLocked(x, y) || hou
 //#part plotview.js
 //#part gardzombie.js
 //#part henview.js
+//#part neighview.js
+//#part inviteview.js
 //#part paneltown.js
 //#part panelwork.js
 //#part auctionview.js
@@ -450,7 +455,7 @@ const blockedAt = (x, y) => { const r = G.radius; return yardLocked(x, y) || hou
 //#part contacts.js
 //#part wallpaper.js
 //#part phone.js
-const AV = 'v158';   // atlas version: bump after any atlas rebuild (the texture atlas below uses it too, so phones never mix an old picture with a new map)
+const AV = 'v159';   // atlas version: bump after any atlas rebuild (the texture atlas below uses it too, so phones never mix an old picture with a new map)
 //#part maptiles.js
 //#part atlaspics.js
 //#part groundbake.js

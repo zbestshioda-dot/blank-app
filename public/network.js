@@ -32,7 +32,7 @@ function restartBar(on) {
 setInterval(() => { if (restartAt && Date.now() - restartAt > 120000) { restartAt = 0; restartBar(false); } }, 5000);   // never stuck on screen
 // a random id for this phone/browser (kept in localStorage): lets admins see accounts played from the same device
 const DEVID = (() => { try { let d = localStorage.getItem('lt_dev'); if (!d) { d = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); localStorage.setItem('lt_dev', d); } return d; } catch { return ''; } })();
-function sendLogin() { if (creds?.guest) return send({ t: 'guest', dev: DEVID }); send({ t: 'login', ...creds, dev: DEVID, source: signupEntry.source, clip: signupEntry.clip }); }
+function sendLogin() { if (creds?.guest) return send({ t: 'guest', dev: DEVID }); send({ t: 'login', ...creds, dev: DEVID, source: signupEntry.source, clip: signupEntry.clip, code: signupEntry.code }); }
 // a socket that stopped talking while the game is on screen (the phone switched networks): the world froze for players. The server
 // sends the world every second, so 8 quiet seconds means the line is dead: drop it and reconnect.
 setInterval(() => {
@@ -194,6 +194,12 @@ function handle(m) {
     case 'plot': plNew(m); break;   // 🃏 plotview.js
     case 'cap': cpNew(m); break;   // 📮 capsuleview.js
     case 'hen': henNew(m); break;   // 🐔 henview.js
+    case 'pcd': pcdNew(m); break;   // 💌 inviteview.js
+    case 'pcdok': pcdSent(m); break;
+    case 'ngb': nghNew(m); break;   // 🍱 neighview.js
+    case 'ngbl': nghLite(m); break;
+    case 'ngbtale': nghAns(m); break;
+    case 'ngbplop': nghPlop(m); break;
     case 'henopen': henOpened(m); break;
     case 'gst': gstNew(m); break;   // 🌼 guestview.js
     case 'week': wkNew(m); break;   // 🎬 weekview.js
@@ -265,7 +271,7 @@ function handle(m) {
     case 'mentor': mtoMsg(m); break;   // 🤝
     case 'gacha': gachaMsg(m); break;   // 🎱
     case 'restart': restartAt = Date.now(); restartBar(true); break;
-    case 'refcode': window.__ref = m; applyInvite(m); if (panel?.kind === 'invite') refreshPanel(true); break;
+    case 'refcode': window.__ref = m; applyInvite(m); if (PCD.n) { PCD.n = ''; FN.potInv(); } if (panel?.kind === 'invite') refreshPanel(true); break;
     case 'fbinfo': if (m.shut) { if (panel?.kind === 'fbprof') FN.social({ k: 'ideas' }); break; } fbInfo.set(m.iid, m); if (panel?.kind === 'fbprof' && panel.iid === m.iid) refreshPanel(true); break;
     case 'phlook': window.PHL = m; if (panel?.kind === 'camera') refreshPanel(true); break;   // 📸 shots at this spot
     case 'phreq': phReq(m); break;

@@ -161,6 +161,7 @@ function nwDraw(k, g, t, q) {
 function nsWorld(full) {   // the town at last: where the thumb goes, and พี่ฟ้า beside you
   endTut(full); if (full) return;
   if (TOUCH_UI) nbStickHint();
+  if (INV?.k === 'pot') setTimeout(() => toast('ในกระเป๋ามีแครอท 1 หัว ใส่ลงหม้อข้างๆ นี้ได้เลย', '🥕'), 1500);   // came with a friend's shabu link (inviteview.js)
   const n = STAFF.find(x => x.guide); if (n) { n.greetT = performance.now(); n.bubble = GUIDE_NEW; n.bt = n.greetT + 8000; }
 }
 function nhPlay(o, full, draw = nhDraw) {

@@ -41,7 +41,7 @@ function acquisitionHtml(rows, clips = []) {
   if (!rows) return '';
   const en = window.LT_LANG === 'en';
   const names = { facebook: 'Facebook', tiktok: 'TikTok', youtube: 'YouTube', discord: 'Discord', line: 'LINE',
-    invite: en ? 'Invite link' : 'ลิงก์ชวนเพื่อน', share: en ? 'Shared link' : 'ลิงก์แชร์',
+    invite: en ? 'Invite link' : 'ลิงก์ชวนเพื่อน', share: en ? 'Shared link' : 'ลิงก์แชร์', pot: en ? 'Shabu link' : 'ลิงก์นัดกินชาบู', card: en ? 'Postcard' : 'โปสการ์ด',
     unknown: en ? 'Untagged' : 'ไม่ทราบช่องทาง', legacy: en ? 'Before tracking' : 'ก่อนเริ่มเก็บข้อมูล' };
   const rate = (n, total) => total ? `${n}/${total} (${Math.round(n * 100 / total)}%)` : '–';
   const titles = en ? {fish:'First catch', home:'Home visit', chef:'Chef'} : {fish:'ปลาตัวแรก', home:'เยี่ยมบ้าน', chef:'ชีวิตเชฟ'};
