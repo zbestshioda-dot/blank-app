@@ -19,6 +19,7 @@ module.exports = town => {
     cab: (a, m) => town.cabOp(a, m),   // 🕹️ the town's arcade machine
     cap: (a, m) => town.capOp(a, m),   // 📮 the time capsule
     pcd: (a, m) => town.pcdOp(a, m),   // 💌 postcards to friends who have been away
+    nyp: (a, m) => town.nypOp(a, m),   // 📸 the group picture of New Year's night
     ngb: (a, m) => town.ngbOp(a, m),   // 🍱 the neighbours' square
     meet: (a, m) => town.meetOp(a, m),   // 📅 an appointment with a townsperson
     plot: (a, m) => town.plotOp(a, m),   // 🃏 แผนซ้อนแผน

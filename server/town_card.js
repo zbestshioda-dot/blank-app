@@ -46,8 +46,8 @@ const plain = a => { const f = faceOf(a) || {}, lk = { ...f.lk }; for (const k o
 function invPeek(q) {
   const t = now(); if (!q) return null;
   if (q.k === 'card') { const c = L().find(x => x.id === q.v), a = c && of(c.a), o = c && of(c.to); return a && o ? { k: 'card', n: a.name, f: plain(a), to: o.name, m: PC.WORDS[c.m], p: c.p } : null; }
-  const a = [...accounts.values()].find(x => x.rcode === q.v && !x.ban); if (!a) return null; const P = town.neigh.pot, d = POT.hday(t), ph = POT.phase(t);
-  return { k: 'pot', n: a.name, f: plain(a), ph, at: POT.start(ph === 'shut' ? d + 1 : d), end: POT.start(d) + POT.LONG * 6e4, L: ph === 'shut' || P?.d !== d ? [] : P.L.slice(-6).map(x => x[2]) };
+  const a = [...accounts.values()].find(x => x.rcode === q.v && !x.ban); if (!a) return null; const P = town.neigh.pot, d = POT.key(t), ph = POT.phase(t), nx = ph === 'shut' ? Math.floor(d) + 1 : d;
+  return { k: 'pot', n: a.name, f: plain(a), ph, ny: POT.ny(nx) ? 1 : 0, at: POT.start(nx), end: POT.end(d), L: ph === 'shut' || P?.d !== d ? [] : P.L.slice(-6).map(x => x[2]) };
 }
 return {
   invPeek, pcdHome, pcdNew, pcdOp, potGuest,

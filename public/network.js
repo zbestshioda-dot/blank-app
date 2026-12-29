@@ -194,6 +194,8 @@ function handle(m) {
     case 'plot': plNew(m); break;   // 🃏 plotview.js
     case 'cap': cpNew(m); break;   // 📮 capsuleview.js
     case 'hen': henNew(m); break;   // 🐔 henview.js
+    case 'nyp': NYP.v = m; if (panel?.kind === 'nyphoto') refreshPanel(true); break;   // 📸 nyphoto.js
+    case 'nysnap': nypSnap(m); break;
     case 'pcd': pcdNew(m); break;   // 💌 inviteview.js
     case 'pcdok': pcdSent(m); break;
     case 'ngb': nghNew(m); break;   // 🍱 neighview.js
