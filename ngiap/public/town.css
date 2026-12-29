@@ -73,3 +73,4 @@ body.touch #help .ph,body:not(.touch) #help .pc{display:grid}#help dl{grid-templ
 @media(max-height:430px){#job{gap:6px;padding-top:10px;padding-bottom:10px}#job h2{font-size:22px}#job .lead{font-size:14px}#jobL{gap:6px}#jobL button{padding:6px 10px;font-size:14px;line-height:1.3}#jobL b{font-size:16px}}
 @media(orientation:portrait){#jobL{grid-template-columns:1fr 1fr}}
 .sk dd{min-width:88px}.sk dd i{display:block;height:4px;margin-top:5px;border-radius:2px;background:rgba(236,232,212,.18);overflow:hidden}.sk dd i b{display:block;height:100%;background:var(--lamp)}.was{padding:8px 0;color:var(--ink)}
+.riding #bHit,.riding #bPush,.riding #wp,.riding #bBot,.riding #bSneak{visibility:hidden}.mp .k6{background:#8fc3d0}

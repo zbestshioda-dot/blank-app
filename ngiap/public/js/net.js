@@ -45,7 +45,7 @@ const over = Base => class extends Base {
   use() { if (this.near() && !this.c.act) this.cmd('use'); } bandage() { this.cmd('aid'); } nextWeapon() { this.cmd('swap'); } torch() { this.c.light ^= 1; this.p.light = this.c.light; this.cmd('light'); }
   push() { if (this.c.pushT > 0 && !this.c.grabs.length) return; this.c.pushT = .4; this.cmd('push'); this.emit({ k: 'push' }); } tap(a) { this.cmd('tap', Math.round(a * 100) / 100); } throwTo(d) { this.cmd('throw', [Math.round(d * 10) / 10, Math.round(this.p.a * 100) / 100]); }
   noise(x, y, r, src, lure, foot) { if (foot && !this.hush) this.emit({ k: 'noise', x, y, r, src: 'p', foot }); return 0; } emit(e) { if (!this.hush) { e.pid = this.id; this.ev.push(e); } } actDone() { this.c.act = null; }
-  swing(q) { const p = this.c, c = (4 + 5 * q) * (p.hc || 1); if (p.cd > 0 || p.grabs.length || p.drag || p.sta < c) return; p.sta -= c; p.rest = 1; p.cd = .34 + .2 * q; p.swing = .22; this.emit({ k: 'swing', q }); }
+  swing(q) { const p = this.c, c = (4 + 5 * q) * (p.hc || 1); if (p.cd > 0 || p.grabs.length || p.drag || p.bike || p.sta < c) return; p.sta -= c; p.rest = 1; p.cd = .34 + .2 * q; p.swing = .22; this.emit({ k: 'swing', q }); }
   run(u) { const keep = this.p, i = { mx: u.i[0] / 100, my: u.i[1] / 100, aim: u.i[2] == null ? null : u.i[2] / 100, run: u.i[3] & 1, sneak: u.i[3] >> 1 & 1, hold: !!(u.i[3] & 4), assist: .3 }; this.p = this.c; if (!this.c.st) this.pstep(DT, i); else if (this.c.st === 'down') this.crawl(DT, i); this.p = keep; }
 
   step(dt, i) {

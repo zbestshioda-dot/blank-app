@@ -1,7 +1,7 @@
 // กติกาทั้งหมดของขั้น A ไม่มีภาพ ไม่มี DOM: ขั้น B ย้ายไปรันบนเซิร์ฟเวอร์ได้ · ตัวเลขมาจาก docs/GDD.md ข้อ 6–7
 (root => {
 const MAP = typeof module !== 'undefined' ? require('./map.js') : root.MAP, TAU = Math.PI * 2;
-const R = { sneak: 1.5, walk: 3, run: 5, slow: 2.2, inv: 1.6, wander: .6, steps: { sneak: 1, walk: 4, run: 10 }, grab: 1.2, grab2: .7, bite: 34, cone: Math.PI / 3, night: 5.5, lit: 12, lamp: 8, door: 7, bash: 18, voice: 8, bottle: 20, speaker: 60, alarm: 45, pry: 13, rainN: .5, rainS: .7, wall: .6, charge: .85 };
+const R = { sneak: 1.5, walk: 3, run: 5, slow: 2.2, inv: 1.6, wander: .6, bike: [4.5, 6], steps: { sneak: 1, walk: 4, run: 10, bike: 3 }, grab: 1.2, grab2: .7, bite: 34, cone: Math.PI / 3, night: 5.5, lit: 12, lamp: 8, door: 7, bash: 18, voice: 8, bottle: 20, speaker: 60, alarm: 45, pry: 13, rainN: .5, rainS: .7, wall: .6, charge: .85 };
 const WEAPON = {
   fist: { n: 'มือเปล่า', d: 20, reach: 1.35, noise: 3, max: 0 },
   broom: { n: 'ไม้กวาด', d: 26, reach: 2.2, noise: 6, max: 26 },
@@ -164,9 +164,9 @@ class Game {
     const p = this.p;
     for (const k of ['cd', 'safe', 'tired', 'swing', 'pushT', 'boost']) if (p[k] > 0) p[k] -= dt;
     // เดิน
-    p.sneak = i.sneak ? 1 : 0; let l = hyp(i.mx, i.my); if (l > 1) { i.mx /= l; i.my /= l; l = 1; } const held = p.grabs.length > 0; if (p.act && (l > .3 || held)) { p.act = null; }
-    if (l > .1 && !p.act) { let run = i.run && !p.norun && !p.drag && !p.sneak && p.sta > 0 && !p.wind && p.charge < 0; if (p.sta <= 0) p.wind = 1; let v = p.sneak ? R.sneak : run ? R.run : R.walk * (l < .5 ? .6 : 1); if (p.charge >= 0) v *= .6; if (held) v *= .12; if (p.drag) v *= .5; if (p.hp < 40) v *= .88; if (p.slow) v *= p.slow; if (p.cd > 0) v *= .6; const n = v / l; this.move(p, i.mx * n * dt, i.my * n * dt, .3); p.walk += v * dt; p.mv = p.sneak ? 'sneak' : run ? 'run' : 'walk'; if (run) { p.sta = Math.max(0, p.sta - 5 * dt * (p.boost > 0 ? .5 : 1) * (p.ec || 1)); p.rest = Math.max(p.rest, .8); }
-      p.stepT -= dt; if (p.stepT <= 0) { p.stepT = p.mv === 'run' ? .3 : p.mv === 'walk' ? .45 : .7; const r = R.steps[p.mv] * (p.soft || 1); this.noise(p.x, p.y, r, 'p', 0, 1); this.emit({ k: 'step', m: p.mv }); } } else { p.mv = 'still'; p.stepT = Math.min(p.stepT, .15); }
+    if (p.bike) { i.sneak = 0; i.hold = false; i.aim = null; } p.sneak = i.sneak ? 1 : 0; let l = hyp(i.mx, i.my); if (l > 1) { i.mx /= l; i.my /= l; l = 1; } const held = p.grabs.length > 0; if (p.act && (l > .3 || held)) { p.act = null; }
+    if (l > .1 && !p.act) { let run = i.run && !p.norun && !p.drag && !p.sneak && p.sta > 0 && !p.wind && p.charge < 0; if (p.sta <= 0) p.wind = 1; let v = p.sneak ? R.sneak : run ? R.run : R.walk * (l < .5 ? .6 : 1); if (p.bike) v = R.bike[run ? 1 : 0] * (l < .5 ? .6 : 1) * (this.m.floor[Math.floor(p.y) * this.m.W + Math.floor(p.x)] === 'grass' ? .75 : 1); if (p.charge >= 0) v *= .6; if (held) v *= .12; if (p.drag) v *= .5; if (p.hp < 40) v *= .88; if (p.slow) v *= p.slow; if (p.cd > 0) v *= .6; const n = v / l; this.move(p, i.mx * n * dt, i.my * n * dt, .3); p.walk += v * dt; p.mv = p.bike ? 'bike' : p.sneak ? 'sneak' : run ? 'run' : 'walk'; if (run) { p.sta = Math.max(0, p.sta - 5 * dt * (p.boost > 0 ? .5 : 1) * (p.ec || 1) * (p.bike ? .4 : 1)); p.rest = Math.max(p.rest, .8); }
+      p.stepT -= dt; if (p.stepT <= 0) { p.stepT = p.mv === 'run' ? .3 : p.mv === 'walk' ? .45 : p.mv === 'bike' ? .5 : .7; const r = R.steps[p.mv] * (p.bike ? 1 : p.soft || 1); this.noise(p.x, p.y, r, 'p', 0, 1); this.emit({ k: 'step', m: p.mv }); } } else { p.mv = 'still'; p.stepT = Math.min(p.stepT, .15); }
     if (p.wind && p.sta > 25) p.wind = 0; if (p.rest > 0) p.rest -= dt; else p.sta = Math.min(100, p.sta + 16 * (p.regen || 1) * dt);
     if (i.aim != null) p.a = i.aim; else if (l > .1) p.a += adiff(Math.atan2(i.my, i.mx), p.a) * Math.min(1, dt * 14);
     if (i.hold && !held && !p.drag && p.cd <= 0) { p.charge = p.charge < 0 ? 0 : Math.min(1, p.charge + dt / R.charge); } else if (!i.hold && p.charge >= 0) { const q = p.charge; p.charge = -1; this.swing(q); } if (held) p.charge = -1;
