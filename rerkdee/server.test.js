@@ -24,7 +24,7 @@ fake.listen(0, async () => {
   mode = 'ok'; [c, j] = await ask(); assert.equal(j.left, 0, 'faults cost the visitor nothing'); assert.equal((await ask())[0], 429);
   const many = await Promise.all(Array.from({ length: 12 }, (_, i) => ask({ me: `visitor-${i + 10}` }))); assert.equal(many.filter(x => x[0] === 200).length, 5, 'the ceiling of the day holds');   // 14 − 9 used
   for (const p of ['/server.js', '/package.json', '/../CLAUDE.md', '/%2e%2e/CLAUDE.md', '/README.md', '/art/leaf.py']) assert.equal((await fetch(U + p)).status, 404, p);
-  for (const p of ['/', '/style.css', '/chat.js', '/fonts/trirong-thai-200-normal.woff2', '/leaf.webp', '/suriya.js', '/healthz']) assert.equal((await fetch(U + p)).status, 200, p);
+  for (const p of ['/', '/style.css', '/chat.js', '/fonts/trirong-thai-300-normal.woff2', '/leaf.webp', '/suriya.js', '/healthz']) assert.equal((await fetch(U + p)).status, 200, p);
   assert((await (await fetch(U + '/')).text()).includes('id="ask"'));
   // as it runs today: no AI on the page, no way to ask, no key needed
   const off = require('child_process').spawn(process.execPath, [__dirname + '/server.js'], { env: { PATH: process.env.PATH, PORT: '0' } }), V = await new Promise(k => off.stdout.on('data', d => k(`${d}`.trim().replace('localhost', '127.0.0.1'))));

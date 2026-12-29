@@ -105,8 +105,9 @@
       const [x, y] = p(272, a), flip = i > 3 && i < 9; el(g, 'text', { class: 'sn', transform: `translate(${x} ${y}) rotate(${90 - a + (flip ? 180 : 0)})` }, RASI[i]);
       if (S.known) { const [hx, hy] = p(142 + 17 * Math.abs(Math.cos(a * R)), a); el(g, 'text', { class: 'hn', x: hx, y: hy }, PHOP[(i - up + 12) % 12][0]); }
       const has = S.pl.map((l, n) => [l, n]).filter(([l]) => sign(l) === i).sort((m, n) => m[0] - n[0]).map(([, n]) => DNUM[n]); if (S.known && i === up) has.unshift('ล');
-      const per = has.length === 4 ? 2 : 3;
-      has.forEach((t, n) => { const row = Math.floor(n / per), len = Math.min(per, has.length - row * per), [px, py] = p(218 - row * 32 - (has.length <= per ? 16 : 0), a + (n % per - (len - 1) / 2) * (9.3 + row * 1.6)); el(g, 'text', { class: 'pn', x: px, y: py }, t); });
+      // up to three stand along the arc; a crowd stands upright in rows, smaller the more there are
+      const m = has.length, side = Math.abs(Math.cos(a * R)), per = m < 4 ? 3 : m === 4 || side > .7 ? 2 : 3, rows = Math.ceil(m / per), gap = m > 6 ? 25 : m > 4 ? 28 : 31, [gx, gy] = p(202 + 10 * side, a);
+      has.forEach((t, n) => { const row = Math.floor(n / per), len = Math.min(per, m - row * per), k = n % per - (len - 1) / 2, [px, py] = m < 4 ? p(202 + 10 * side, a + k * 9.3) : [gx + k * gap, gy + (row - (rows - 1) / 2) * gap * 1.1]; el(g, 'text', { class: 'pn' + (m > 6 ? ' p3' : m > 3 ? ' p2' : ''), x: px, y: py }, t); });
     }
     ring(wheel, 'w', 'bua', c, c, 118, 36, 19, 15, 0, 360, true); el(wheel, 'circle', { cx: c, cy: c, r: 119, fill: 'none', stroke: '#d3a548', 'stroke-width': 1.5 });
     el(wheel, 'text', { class: 'mid2', x: c, y: c - 34 }, S.known ? 'ลัคนา' : 'ไม่มีเวลาเกิด'); el(wheel, 'text', { class: 'mid', x: c, y: c + 8 }, S.known ? RASI[up] : 'ดูดาว');
@@ -163,7 +164,7 @@
     const part = (title, list) => { node(box, 'h4', title); const ul = node(box, 'ul'); for (const x of list) { const li = node(ul, 'li'); md(li, x.p); const d = node(li, 'div'); if (x.spans) x.spans.forEach(([a, b]) => node(d, 'b', b >= SPAN ? (a ? `ตั้งแต่ ${on(a)} เป็นต้นไป` : 'ตลอดสองปีข้างหน้า') : a ? `${on(a)} ถึง ${on(b - 1)}` : `ตอนนี้ถึง ${on(b - 1)}`)); node(d, 'p', x.text); const s = node(d, 'p', null, 'ref'); node(s, 'b', DAO[x.p]); s.append(` ${x.why}`); } };
     part('จุดแข็ง', r.plus); part('ข้อควรระวัง', r.minus);
     if (r.when.length) part('ช่วงเวลาข้างหน้า', r.when); else { node(box, 'h4', 'ช่วงเวลาข้างหน้า'); node(box, 'p', `สองปีนี้พฤหัส เสาร์ และราหูไม่ผ่านภพ${PHOP[r.h][0]}และไม่ทับเจ้าเรือน เรื่องนี้จึงเดินตามพื้นดวงเป็นหลัก`); }
-    if (topic === 5) node(box, 'p', 'ดวงบอกโรคไม่ได้ ถ้ามีอาการผิดปกติให้พบแพทย์', 'ref');
+    if (topic === 5) node(box, 'p', 'ดวงบอกโรคไม่ได้ ถ้ามีอาการผิดปกติให้พบแพทย์', 'note');
     const end = node(box, 'div', null, 'next'); if (!birth) { const a = node(end, 'a', 'ผูกดวงของคุณ', 'go gold'); a.href = '#form'; }
     const to = (topic + 1) % TOPIC.length, b = node(end, 'button', `อ่านต่อเรื่อง${TOPIC[to][0]}`, 'more'); b.type = 'button'; b.onclick = () => { pick(to); $('read').scrollIntoView(); $('six').children[to].focus({ preventScroll: true }); };
   }
@@ -195,6 +196,9 @@
     });
     const b = s => `<b>${s}</b>`;
     $('now').innerHTML = !birth ? `ตอนนี้ที่กรุงเทพฯ ลัคนาอยู่ ${b(`ราศี${RASI[up]}`)}` : S.known ? `<span>ลัคนาของคุณอยู่ ${b(`ราศี${RASI[up]} ${dm(S.asc)}`)}</span><a class="go" href="#read">อ่านคำทำนาย</a><a class="see" href="#chart">ดูผังดวง</a>` : `<span>ไม่มีเวลาเกิด จึงยังบอกลัคนาไม่ได้</span><a class="go" href="#stars">ดูดาวของคุณ</a>`; $('now').classList.toggle('got', !!birth);
+    // once there is a chart, the form steps back and the last call is for somebody else
+    const sub = document.querySelector('form .go'); sub.textContent = birth ? 'ผูกใหม่' : 'ผูกดวง'; sub.classList.toggle('line', !!birth);
+    $('endh').textContent = birth ? 'ลองผูกดวงให้คนใกล้ตัวอีกคน' : 'รู้เวลาเกิด ก็รู้ว่าลัคนาของคุณอยู่ที่ไหน'; $('enda').textContent = birth ? 'ผูกดวงอีกคน' : 'ผูกดวงของคุณ';
     road();
   }
   function show(turn) {
@@ -218,7 +222,7 @@
     if (known && no(['hh', 'mm']).length) return bad(no(['hh', 'mm']), 'เลือกเวลาเกิด หรือติ๊กว่าไม่รู้เวลาเกิด');
     const h = known ? +v('hh') : 12, mi = known ? +v('mm') : 0, t = Date.UTC(v('y') - 543, v('m') - 1, v('d'), h - 7, mi), p = place(+v('pv'));
     if (t > Date.now() + (known ? 0 : 432e5)) return bad(known ? ['d', 'm', 'y', 'hh', 'mm'] : ['d', 'm', 'y'], 'วันเวลานี้ยังมาไม่ถึง ลองตรวจอีกครั้ง');
-    bad([], ''); way = 0; birth = { ...p, t, known, label: `${v('d')} ${MONTH[v('m') - 1]} ${v('y')}${known ? ` เวลา ${two(h)}:${two(mi)} น.` : ''} ${p.name}` }; scrollTo({ top: 0 }); show(true); dispatchEvent(new Event('duang'));   // short screens: back up to see the sky turn
+    bad([], ''); way = 0; birth = { ...p, t, known, label: `${v('d')} ${MONTH[v('m') - 1]} ${v('y')}${known ? ` เวลา ${two(h)}:${two(mi)} น.` : ''} ${p.name}` }; scrollTo({ top: 0 }); show(true); dispatchEvent(new Event('duang'));   // short screens: back up to see the sky turn
   };
   const pick = i => { topic = i; spot = TOPIC[i][1]; chart(); words(); };
   TOPIC.forEach(([t], i) => { const b = node($('six'), 'button', t); b.type = 'button'; b.onclick = () => pick(i); });

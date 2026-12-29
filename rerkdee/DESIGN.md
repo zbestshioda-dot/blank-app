@@ -34,5 +34,5 @@ rounded:
 - **Chat:** no bubbles. The question is a thin display heading, the answer is indented body text, then one soft line of where it was read from.
 - **Motion:** one moment, the sky turning back to the birth minute (2.2 s, ease-out). Reduced motion: it stands still.
 - **Never look like horasard.com** (owner's rule): warm brown-black lacquer, not blue-black; no centred logo hero, price cards, review rows or folding question list. Notes stand open in two columns. The gold sheet, the sky and the wheel lead.
-- **Wheel:** every house can be pressed; the six matters are chosen in the full reading only.
+- **Wheel:** every house can be pressed; the six matters are chosen in the full reading only. Up to three planets stand along the arc, more stand upright in rows and get smaller.
 - **Copy:** plain Thai, no claims of accuracy, users or reviews without evidence. Say what is not open yet.
