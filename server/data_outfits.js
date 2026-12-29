@@ -177,5 +177,11 @@ for (const [c, ids] of Object.entries(OUTFIT_CAT)) for (const id of ids) OUTFITS
 for (const [base, ds] of Object.entries(DYE_SETS)) for (const d of ds) { const o = OUTFITS[base], [cn, hue] = DYES[d];
   OUTFITS[`${base}_${d}`] = { ...o, name: `${o.name} (สี${cn})`, ...(o.nf ? { nf: `${o.nf} (สี${cn})` } : {}), base, hue, cat: 'dye', nosale: 1, ...(DYE_WHITE.includes(base) ? { wt: 1 } : {}) }; }
 
+// Keep the island collection off sale until release.
+require('./island.json').forEach((name, i) => {
+  const id = 'island' + String(i + 1).padStart(3, '0');
+  OUTFITS[id] = { name, cat: 'casual', how: 'ยังไม่เปิดขาย', nosale: 1 };
+});
+
 return { ANGPAO, EV7, FESTS, LOOKS, NPC_LINES, OUTFITS, SHIRTS };
 };
