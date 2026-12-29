@@ -319,6 +319,7 @@ let neigh = { pin: null, pot: null };   // 🍱 the pintos on their way and toni
 // 🍱 the neighbours' square: pinto, two true one made up, a neighbour's hens, the evening pot (20:30) → server/town_neigh.js
 // 💌 postcards to friends who have been away, and the shabu link → server/town_card.js
 // 📸 the group picture of New Year's night → server/town_nyphoto.js
+// 👗 new outfits every Friday 18:00 → server/town_drop.js
 // 📅 appointments with the townsfolk → server/town_meet.js
 // 🃏 แผนซ้อนแผน, a part a day → server/town_plot.js
 let spon = {};   // slot index -> { n, login, until }
@@ -1345,6 +1346,7 @@ join(TOWN, require('./town_hens'));
 join(TOWN, require('./town_neigh'));
 const { invPeek } = join(TOWN, require('./town_card'));
 join(TOWN, require('./town_nyphoto'));
+join(TOWN, require('./town_drop'));
 join(TOWN, require('./town_meet'));
 join(TOWN, require('./town_plot'));
 const CMDS = require('./cmd')(TOWN), ACTS = require('./act')(TOWN);

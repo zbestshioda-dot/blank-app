@@ -47,6 +47,7 @@ const STAMPS = {
 };
 const KEYS = ROWS.flatMap(r => r[1]);
 // ☀️ "วันนี้ลองอันนี้" also knows these, for who has most stamps already: no stamp of their own. go = where the button leads (goTo in public/tour.js) · pic = public/assets/ · can(a) = only for them
+const DROP = require('./outfitdrop');
 const MORE = {
   craft: { t: 'โรงช่างคราฟ', h: 'เอาแร่กับของในกระเป๋ามาทำเฟอร์นิเจอร์และเครื่องมือใช้เอง', c: '', go: 's:workshop', pic: 'bld/xed_craft', done: a => num(a, 'crafted') },
   goal: { t: 'เตะบอล', h: 'ลงสนามแล้ววิ่งชนลูกได้เลย ยิงให้เข้าสักลูก', c: '', go: 'p:67,107', pic: 'bld/i_ball', done: a => num(a, 'goals') },
@@ -56,6 +57,7 @@ const MORE = {
   zgard: { t: 'จ้างซอมบี้คนสวน', h: 'พี่เปื่อยมาเดินรดน้ำในสวนให้ทั้งวัน กดที่แปลงดินแล้วจ้างได้เลย', c: 'วันละ 3,000 LC', min: 8000, go: 'w:myhome', pic: 'gardz_h', can: a => !!a.hown && (a.furniture || []).some(k => String(k).startsWith('gsoil')), done: a => (a.gdn || 0) > 0 },
   hens: { t: 'เลี้ยงไก่กับโอ่งดอง', h: 'เย็นให้อาหาร เช้ามาเก็บไข่ ของเหลือในกระเป๋าเอาลงโอ่งดองได้ มีสูตรลับ 6 สูตร', c: 'เริ่ม 2,500 LC', min: 5000, go: 'w:hens', pic: 'bld/hc_1', can: a => !!a.hown, done: a => !!a.hen },
   neigh: { t: 'ลานเพื่อนบ้าน', h: 'ส่งปิ่นโตต่อให้คนแปลกหน้า ทายเรื่องหลอก ให้อาหารไก่แทนเพื่อน แล้วสองทุ่มครึ่งมากินชาบูด้วยกัน', c: '', go: 'w:neigh', pic: 'bld/nbpot_3', done: a => num(a, 'pinto') || num(a, 'taleguess') || num(a, 'hencare') || num(a, 'potdrop') },
+  drop: { t: 'ชุดใหม่ทุกศุกร์', h: 'ร้านแฟชั่นมีชุดใหม่ทุกวันศุกร์ 18:00 น. ลองใส่ดูก่อนซื้อได้', c: 'เริ่ม 79,000 LC', min: 79000, go: 's:fashion', pic: 'hud/wardrobe', can: () => DROP.last(DROP.clock.now()) >= 0, done: a => (a.outfits || []).some(k => /^island/.test(k)) },
   tank: { t: 'ตู้ปลาที่บ้าน', h: 'ซื้อตู้ไปวาง แล้วเอาปลาที่ตกได้มาเลี้ยงโชว์', c: 'ตู้เริ่ม 12,000 LC', min: 20000, go: 's:furnshop', pic: 'bld/x_aquarium', can: a => !!a.hown, done: a => (a.aq || []).length > 0 },
 };
 

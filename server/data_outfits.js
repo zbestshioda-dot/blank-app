@@ -1,5 +1,6 @@
 'use strict';
 // 👕 looks, outfits, dyes, festivals. A part of server/data.js: runs once, at its place in the list there (the order matters: maps are laid out on top of each other).
+const DROP = require('./outfitdrop');
 module.exports = () => {
 // ================================================================= achievements -> titles shown over your head
 // ================================================================= looks (pixel character in public/assets/pchar.*, recoloured per player)
@@ -178,10 +179,10 @@ for (const [base, ds] of Object.entries(DYE_SETS)) for (const d of ds) { const o
   OUTFITS[`${base}_${d}`] = { ...o, name: `${o.name} (สี${cn})`, ...(o.nf ? { nf: `${o.nf} (สี${cn})` } : {}), base, hue, cat: 'dye', nosale: 1, ...(DYE_WHITE.includes(base) ? { wt: 1 } : {}) }; }
 
 // 👗 the island collection: island.json = [name, price LC, shop tab], priced by how fine it looks (user, 29 Dec: players earn a lot, dear is fine).
-// Off sale until its number (1-120) is in ISLAND_OPEN.
-const ISLAND_OPEN = [];
+// When each goes on sale (12 every Friday) = server/outfitdrop.js; until then `nosale` is on, by the clock.
 require('./island.json').forEach(([name, price, cat], i) => {
-  OUTFITS['island' + String(i + 1).padStart(3, '0')] = { name, price, cat, ...(ISLAND_OPEN.includes(i + 1) ? {} : { how: 'ยังไม่เปิดขาย', nosale: 1 }) };
+  const on = DROP.at[i + 1];
+  OUTFITS['island' + String(i + 1).padStart(3, '0')] = { name, price, cat, how: 'ซื้อที่ร้านแฟชั่น', on, nw: on + 7 * 864e5, get nosale() { return DROP.clock.now() < on ? 1 : 0; } };
 });
 
 return { ANGPAO, EV7, FESTS, LOOKS, NPC_LINES, OUTFITS, SHIRTS };
