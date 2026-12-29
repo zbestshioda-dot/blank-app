@@ -28,5 +28,6 @@ rounded:
 - **Sky:** real star and planet positions only; never decorative stars. East is left. The rising sign is the one filled wedge.
 - **Chart:** เมษ on top, signs anticlockwise, planets as Thai numerals ๑–๘ ๐, ล for ลัคนา. The chosen house turns solid gold.
 - **Controls:** 48px high, outlined fields on gold, one ink pill for the action. Topic pills on black fill with gold when chosen.
-- **Motion:** one moment, the sky turning back to the birth minute (2.2 s, ease-out). Reduced motion: it jumps.
+- **Chat:** no bubbles. The question is a thin display heading, the answer is indented body text, then one soft line of where it was read from.
+- **Motion:** one moment, the sky turning back to the birth minute (2.2 s, ease-out). While the AI reads, a gold hairline draws itself. Reduced motion: both stand still.
 - **Copy:** plain Thai, no claims of accuracy, users or reviews without evidence. Say what is not open yet.

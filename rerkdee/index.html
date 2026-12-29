@@ -60,11 +60,22 @@
 
 <section class="ask" id="ask"><div class="wrap">
   <div class="a-head">
-    <h2>ถามต่อได้ เหมือนคุยกับคนที่เปิดผังดวงคุณค้างไว้</h2>
-    <p>AI จะตอบจากผังดวงของคุณ และบอกทุกครั้งว่าอ่านจากดาวดวงไหน ภพไหน</p>
-    <p class="soon">แชตยังไม่เปิดให้ใช้ ตอนนี้ผูกดวงและอ่านผังได้ก่อน</p>
+    <h2 id="ah">ถามต่อได้ เหมือนคุยกับคนที่เปิดผังดวงคุณค้างไว้</h2>
+    <p>AI ตอบจากผังดวงของคุณ และบอกว่าอ่านจากดาวดวงไหน ภพไหน</p>
+    <p class="who" id="aw"></p>
+    <a class="go gold" id="ago" href="#form">ผูกดวงก่อน แล้วถามได้เลย</a>
   </div>
-  <div class="talk">
+  <div class="talk" id="chat" hidden>
+    <div class="log" id="log" role="log" aria-labelledby="ah"></div>
+    <div class="topics" id="tips" role="group" aria-label="คำถามแนะนำ"></div>
+    <form id="qf" novalidate>
+      <label for="q">คำถามของคุณ</label>
+      <div class="qrow"><textarea id="q" rows="1" maxlength="300" enterkeyhint="send" placeholder="เช่น ช่วงนี้ควรเริ่มอะไรใหม่ไหม" aria-describedby="qe qn"></textarea><button class="go gold" id="qs" type="submit">ถาม</button></div>
+      <p class="qe" id="qe" role="alert"></p>
+      <p class="qn" id="qn">คำถามกับตำแหน่งดาวในผังจะส่งให้ AI ของ Google ตอบ ช่องวันเกิดและจังหวัดไม่ถูกส่งไป</p>
+    </form>
+  </div>
+  <div class="talk" id="demo">
     <p class="ex">ตัวอย่างบทสนทนา ใช้ดวงสมมติ ลัคนาราศีสิงห์</p>
     <dl>
       <dt>อยากย้ายงาน ควรรอหรือไปเลย</dt>
@@ -80,8 +91,8 @@
   <div>
     <details><summary>ไม่รู้เวลาเกิด ดูได้ไหม</summary><p>ดูตำแหน่งดาวได้ แต่ยังบอกลัคนาและ 12 ภพไม่ได้ เพราะราศีที่ขอบฟ้าเปลี่ยนทุกประมาณ 2 ชั่วโมง ลองดูในสูติบัตร หรือถามคนในครอบครัวก่อน</p></details>
     <details><summary>ทำไมลัคนาไม่ตรงกับที่เคยดูมา</summary><p>แต่ละตำราคำนวณไม่เหมือนกัน หน้านี้ใช้ตำแหน่งดาวจริงแบบนิรายนะ (อายนางศะลาหิรี) ถ้าคุณเกิดใกล้ช่วงเปลี่ยนราศี ตำราสุริยยาตร์อาจให้ราศีข้างเคียงได้</p></details>
-    <details><summary>วันเกิดที่กรอกถูกส่งไปไหน</summary><p>ไม่ได้ส่งไปไหน หน้านี้คำนวณในเครื่องของคุณ และไม่บันทึกไว้ ปิดหน้าแล้วข้อมูลก็หายไป</p></details>
-    <details><summary>เชื่อคำทำนายได้แค่ไหน</summary><p>ให้ใช้เป็นมุมมองประกอบ เรื่องสุขภาพ กฎหมาย และการลงทุน ควรถามผู้เชี่ยวชาญด้านนั้นโดยตรง</p></details>
+    <details><summary>วันเกิดที่กรอกถูกส่งไปไหน</summary><p>ตอนผูกดวง ไม่ได้ส่งไปไหน เพราะคำนวณในเครื่องของคุณ ตอนถาม AI หน้านี้จะส่งตำแหน่งดาวในผังกับข้อความแชตไปให้ Gemini ของ Google ตอบ ซึ่งจากตำแหน่งดาวอาจย้อนหาวันเกิดได้ จึงไม่ควรพิมพ์ชื่อจริงหรือข้อมูลลับลงในแชต เราไม่เก็บบทสนทนาไว้ ปิดหน้าแล้วก็หายไป</p></details>
+    <details><summary>เชื่อคำทำนายได้แค่ไหน</summary><p>AI อ่านผิดได้ ให้ใช้เป็นมุมมองประกอบ เรื่องสุขภาพ กฎหมาย และการลงทุน ควรถามผู้เชี่ยวชาญด้านนั้นโดยตรง</p></details>
   </div>
 </section>
 
@@ -95,5 +106,6 @@
 <script src="astro.js"></script>
 <script src="data.js"></script>
 <script src="app.js"></script>
+<script src="chat.js"></script>
 </body>
 </html>

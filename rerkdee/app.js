@@ -96,6 +96,7 @@
       add('p', oh === h ? `${name}ดูจากช่องนี้ เจ้าเรือนคือ${DAO[own]} และยืนอยู่ในบ้านตัวเอง เรื่องนี้จึงพึ่งกำลังของตัวเองได้มาก` : `${name}ดูจากช่องนี้ เจ้าเรือนคือ${DAO[own]} ซึ่งไปอยู่ภพ${PHOP[oh][0]} จึงต้องอ่านคู่กับเรื่อง${PHOP[oh][1]}`);
       add('p', inn.length ? `ในช่องนี้มี${and(inn.map(n => DAO[n]))} เข้ามาเติมเรื่อง${and(inn.map(n => DAOK[n]))}` : 'ในช่องนี้ไม่มีดาว จึงอ่านจากเจ้าเรือนเป็นหลัก');
     } else add('p', 'ต้องรู้เวลาเกิดก่อน จึงจะรู้ว่าแต่ละเรื่องดูจากช่องไหน');
+    if (birth && S.known) { const a = document.createElement('button'); a.type = 'button'; a.className = 'more'; a.textContent = `ถาม AI เรื่อง${TOPIC[topic][0]}`; a.onclick = () => dispatchEvent(new CustomEvent('thaam', { detail: TOPIC[topic][0] })); box.appendChild(a); }
     $('tbl').innerHTML = `<thead><tr><th scope="col">ดาว</th><th scope="col">ราศี</th><th scope="col">องศา</th>${S.known ? '<th scope="col">ภพ</th>' : ''}</tr></thead><tbody>${S.pl.map((l, i) => `<tr><th scope="row">${DNUM[i]} ${DAO[i]}</th><td>${RASI[sign(l)]}</td><td>${deg(l)}°</td>${S.known ? `<td>${PHOP[house(l)][0]}</td>` : ''}</tr>`).join('')}</tbody>`;
     const b = s => `<b>${s}</b>`;
     $('now').innerHTML = !birth ? `ตอนนี้ที่กรุงเทพฯ ${b(`ราศี${RASI[up]}`)} กำลังขึ้นขอบฟ้า` : S.known ? `ตอนคุณเกิด ${b(`ราศี${RASI[up]}`)} กำลังขึ้นขอบฟ้า ลัคนาของคุณอยู่ที่ ${deg(S.asc)}° <a href="#chart">อ่านผังดวง</a>` : `ไม่มีเวลาเกิด จึงยังบอกลัคนาไม่ได้ <a href="#chart">ดูตำแหน่งดาวของคุณ</a>`;
@@ -121,10 +122,11 @@
     if (known && no(['hh', 'mm']).length) return bad(no(['hh', 'mm']), 'เลือกเวลาเกิด หรือติ๊กว่าไม่รู้เวลาเกิด');
     const h = known ? +v('hh') : 12, mi = known ? +v('mm') : 0, t = Date.UTC(v('y') - 543, v('m') - 1, v('d'), h - 7, mi), p = place(+v('pv'));
     if (t > Date.now() + (known ? 0 : 432e5)) return bad(known ? ['d', 'm', 'y', 'hh', 'mm'] : ['d', 'm', 'y'], 'วันเวลานี้ยังมาไม่ถึง ลองตรวจอีกครั้ง');
-    bad([], ''); birth = { ...p, t, known, label: `${v('d')} ${MONTH[v('m') - 1]} ${v('y')}${known ? ` เวลา ${two(h)}:${two(mi)} น.` : ''} ${p.name}` }; scrollTo({ top: 0 }); show(true);   // short screens: back up to see the sky turn
+    bad([], ''); birth = { ...p, t, known, label: `${v('d')} ${MONTH[v('m') - 1]} ${v('y')}${known ? ` เวลา ${two(h)}:${two(mi)} น.` : ''} ${p.name}` }; scrollTo({ top: 0 }); show(true); dispatchEvent(new Event('duang'));   // short screens: back up to see the sky turn
   };
   TOPIC.forEach(([t], i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = () => { topic = i; chart(); words(); }; $('topics').appendChild(b); });
 
+  window.DUANG = () => birth && { asc: S.known ? Math.floor(S.asc) : null, pl: S.pl.map(Math.floor), label: birth.label, rasi: S.known ? RASI[sign(S.asc)] : '' };   // what the chat may take
   build(); show();
   new ResizeObserver(() => { build(); draw(S); }).observe($('sky'));
   setInterval(() => { if (!birth && !document.hidden) show(); }, 60000);

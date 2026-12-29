@@ -7,7 +7,7 @@
 web
 
 ## Stack
-delegated: static HTML/CSS/JS, no build step, so it can be hosted anywhere. Separate from the three games in this repo.
+delegated: static HTML/CSS/JS, no build step; one small Node server without packages for the AI chat (Gemini, the key the owner already had). Separate from the three games in this repo.
 
 ## Users
 Thai speakers who want a personal reading of work, money, love or timing (inferred from the reference site; not yet confirmed by the owner). Mostly on a phone (inferred).
@@ -17,7 +17,8 @@ Thai speakers who want a personal reading of work, money, love or timing (inferr
 
 ## Capabilities and Constraints
 - Confirmed: chart first, then AI chat. No prices on the home page yet.
-- Not built yet: chart calculation, AI chat, accounts. The home page must not pretend otherwise.
+- Built: chart calculation in the browser, AI chat about the chart (10 questions a day each). Not built: accounts, payment.
+- Asking sends planet positions and the chat text to Google; birth date and province fields are not sent. The page says so.
 - Undecided: calculation system, prices, sign-in, domain. The name has not been checked for prior use.
 
 ## Brand Commitments
