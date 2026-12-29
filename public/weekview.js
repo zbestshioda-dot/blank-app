@@ -69,10 +69,17 @@ function wkRole(S, w) {
   return `<div class="fkHd"><b>บทของฉัน: ${esc(R.name)}</b>${!w.i && !w.fin ? `<button class="wkC" data-m="${svJ({ fn: 'qtab', set: { swap: 1 } })}">เปลี่ยนบท</button>` : ''}</div>${R.steps.map((s, i) => { const done = w.fin || i < w.i, now = !w.fin && i === w.i, [a, b] = now ? wkGot(s, w) : [0, 0];
     return `<div class="wkS${done ? ' ok' : now ? ' on' : ''}"><i>${done ? '✓' : i + 1}</i><div><b>${esc(s.t)}</b>${now ? `<small>${esc(s.h)}</small>${wkBar(a, b)}` : ''}</div>${now ? wkBt(wkGo(S, s)) : ''}</div>`; }).join('')}${w.fin ? `<p class="wkN">ครบแล้ว ขอบคุณนะ ของรางวัลอยู่ในคลังบ้านของคุณ</p>` : ''}`;
 }
+// 🧺 what "send" would take: the same order as the server (the cheapest first, kept things stay)
+const wkSendWorth = i => G.items[i].base || G.items[i].pr || 0;
+function wkSendList(k, n) {
+  const out = [];
+  for (const id of wkIds(k).filter(i => me.inv?.[i] > 0 && !ckKept(i)).sort((a, b) => wkSendWorth(a) - wkSendWorth(b))) { const q = Math.min(n, me.inv[id]); if (q > 0) out.push([id, q]); n -= q; if (n <= 0) break; }
+  return out;
+}
 function wkGood(S, k, near) {
   const [nm, u] = WK_K[k], have = wkHave(k), n = Math.min(have, WKV.room?.[k] || 0), full = WKV.got[k] >= WKV.goal[k], role = !!WKV.me?.r;
   const why = full && !n ? 'ครบแล้ว' : !role ? `ในกระเป๋า ${have} ${u}` : !WKV.room?.[k] ? 'วันนี้ส่งครบแล้ว' : `ในกระเป๋า ${have} ${u}`;
-  const b = !role || full && !n || !WKV.room?.[k] ? '' : !have ? B('หาของ', { fn: 'wkFind', k }, '') : near ? B(`ส่ง ${n}`, { t: 'week', op: 'give', k, n, no: wkIds(k).filter(ckKept) }, 'primary') : B('ไปส่ง', { fn: 'guide', key: S.st }, 'primary');
+  const b = !role || full && !n || !WKV.room?.[k] ? '' : !have ? B('หาของ', { fn: 'wkFind', k }, '') : near ? B(`ส่ง ${n}`, k === 'wood' || k === 'ball' ? { t: 'week', op: 'give', k, n, no: wkIds(k).filter(ckKept) } : { fn: 'wkAsk', k, n }, 'primary') : B('ไปส่ง', { fn: 'guide', key: S.st }, 'primary');
   return `<div class="wkB${full ? ' ok' : ''}">${wkIco(k)}<div><b>${nm}</b><small>${why}</small>${wkBar(WKV.got[k], WKV.goal[k])}</div>${wkBt(b)}</div>`;
 }
 // 🧺 from Friday evening the townsfolk bring what is still missing (W.help): who came, with what, and because of which player
@@ -91,6 +98,11 @@ function wkShop(S, V, near) {
 Object.assign(FN, {
   wkBuy(m) { openPanel({ kind: 'market', st: 'market', ph: 1 }); if (mkN(m.id)) FN.fkPop({ k: 'mkBuy', id: m.id, n: 1 }); else FN.fkPop({ k: 'mkBid', id: m.id, n: 2 }); },
   wkTo() { $('#panel .wkQh')?.scrollIntoView({ block: 'center', behavior: 'smooth' }); },
+  wkAsk(m) {   // several kinds of dish / fish / part can go: say which before they leave the bag
+    const L = wkSendList(m.k, m.n), n = L.reduce((t, x) => t + x[1], 0); if (!n) return;
+    popup(`<b>จะส่งของเหล่านี้</b><div class="wkPk">${L.map(([id, q]) => `<span>${itemIco(id, 32, 26)}<b>${esc(G.items[id].name)}</b><i>x${q}</i></span>`).join('')}</div><small>อยากเก็บชิ้นไหน ให้ล็อกหรือติดดาวในกระเป๋าก่อน</small>`,
+      [['ส่งเลย', 'primary', () => send({ t: 'week', op: 'give', k: m.k, n, no: wkIds(m.k).filter(ckKept) })], ['ยกเลิก', '', () => { }]], 20000);
+  },
   wkFind(m) { m.k === 'fish' ? FN.guide({ key: 'pier_l1' }) : m.k === 'ball' ? FN.guide({ key: 'pshop' }) : m.k === 'part' ? FN.wkBuy({ id: wkIds('part').sort((a, b) => mkN(b) - mkN(a))[0] }) : FN.wkBuy({ id: m.k === 'wood' ? 'wood' : 'fish_congee' }); },
 });
 function wkNew(m) { const was = JSON.stringify(WKV); WKV = m; if (was !== JSON.stringify(m) && (panel?.kind === 'week' || panel?.kind === 'quests')) refreshPanel(true); }

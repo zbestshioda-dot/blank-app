@@ -27292,5 +27292,7 @@ Object.assign(window.LT_EN, {
 "ผ้าพลิ้วบุปผา":"Flowing Blossom Silk",
 "ไปดู":"Look",
 "ชุดใหม่กำลังมา":"New outfits are coming",
-"รอบหน้า":"Next round"
+"รอบหน้า":"Next round",
+"จะส่งของเหล่านี้":"These will be sent",
+"อยากเก็บชิ้นไหน ให้ล็อกหรือติดดาวในกระเป๋าก่อน":"To keep one, lock or star it in your bag first"
 });
