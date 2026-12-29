@@ -282,10 +282,14 @@ setInterval(function townBtn() {   // 🏙️ in the village / the temple ground
   const m = myId != null && P.get(myId), A = m && areaOf(m.x, m.y), g = A && A.id !== 'toxic' && !roomOf(m.x, m.y) && G.stations.find(s => s.type === 'gate' && s.area === A.id && /^town_from_/.test(s.to || ''));   // ☠️ toxic forest: walk out yourself
   let b = $('#townBtn'); if (!g) { b?.classList.add('hidden'); return; }
   if (!b) { b = document.createElement('button'); b.id = 'townBtn'; b.type = 'button'; b.innerHTML = '🏙️<i>กลับเข้าเมือง</i>'; document.body.appendChild(b); makeDrag(b, 'lt_townbtn'); b._auto = !lsGet('lt_townbtn'); }   // (_auto: keeps following the phone button until the player drags it; without it the first place stuck and later covered 💎 📱)
-  const r = !b.style.getPropertyPriority('left') && $('#phoneBtn')?.getBoundingClientRect(); if (r) {   // under the phone, and under the eye and the wings when they stand there too
-    const w = b.offsetWidth || 86, x = Math.min(r.left + r.width / 2, innerWidth - 4 - w / 2); let y = r.bottom + 8;
-    for (const e of [...document.querySelectorAll('#eyeBtn,#flyBtn')].map(o => o.getBoundingClientRect()).filter(o => o.width && o.right > x - w / 2 && o.left < x + w / 2).sort((p, q) => p.top - q.top)) if (e.bottom > y && e.top < y + 56) y = e.bottom + 6;
-    b.style.left = x + 'px'; b.style.top = y + 'px';
-  }
   b.onclick = () => { FX.play('click'); doAct(g.id, 'go'); }; if (b.classList.contains('hidden')) { b.classList.remove('hidden'); b._fit?.(); }
+  if (!b._moved && b._seen) townBtnPlace(b); b._seen = 1;   // (not while a finger drags it, nor before its kept place is back)
 }, 500);
+// under the phone, or at the empty place nearest to it: never on another button nor on you (user 28 Dec: it lay on 💎 📱). Where the player dragged it counts while that place is free, else under the phone again
+function townBtnPlace(b) {
+  const f = $('#phoneBtn')?.getBoundingClientRect(), r = b.getBoundingClientRect(); if (!r.width || !f?.width) return;
+  const z = b.currentCSSZoom || 1, W = innerWidth, H = innerHeight, me = popSelf(), scr = [W, H, f.left | 0, f.bottom | 0].join(), obs = [...popRects(POP_HUD + ',#toolBtn,#mapX', b), ...popSafe(W, H), ...me ? [me] : []];
+  if ((!b._auto || b._put === scr) && !obs.some(o => popHit(o, r))) return;
+  const at = freeSpot(r.width, r.height + 4, f.left + f.width / 2, f.bottom + 10 + r.height / 2, obs, W, H, 9, 3); if (!at) return;   // (+4: the shadow under it; 3: rather up or down than towards the middle)
+  for (const [k, v] of [['left', (at[0] - r.width / 2) / z + 'px'], ['top', (at[1] - r.height / 2) / z + 'px'], ['transform', 'none']]) b.style.setProperty(k, v, 'important'); b._put = scr; b._auto = true;
+}

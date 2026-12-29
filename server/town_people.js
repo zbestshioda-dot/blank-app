@@ -42,7 +42,8 @@ function useItem(a, id) {
   town.ate(a, id);
   const bs = BF.eat(a, id, now());
   markMe(a);
-  toast(a, `ใช้ ${it.icon}${it.name}${VITALS.eatTxt(e) ? ' · ' + VITALS.eatTxt(e) : ''}${bs.length ? ` · ได้บัพ ${bs.map(k => BF.BUFFS[k].icon + BF.BUFFS[k].name).join(' ')} 20 นาที` : ''}`, it.icon, true, foodSound(id, it));
+  const got = `${VITALS.eatTxt(e) ? ' · ' + VITALS.eatTxt(e) : ''}${bs.length ? ` · ได้บัพ ${bs.map(k => BF.BUFFS[k].icon + BF.BUFFS[k].name).join(' ')} 20 นาที` : ''}`;
+  toast(a, e.hunger || e.energy ? `กิน ${it.icon}${it.name}${got}` : `ใช้ ${it.icon}${it.name}${got}`, it.icon, true, foodSound(id, it));
 }
 
 // ------------------------------------------------------------------ player-to-player

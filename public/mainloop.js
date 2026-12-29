@@ -149,8 +149,8 @@ function frame(t) {
   else if (!near && projNear()) { ab.classList.remove('idle', 'closed'); actIco('📜'); ACT_LBL.v = 'อ่านป้าย'; }
   else if (TT.p = near?.type === 'spirit' || near?.type === 'mistalk' ? null : talkTarget()) { ab.classList.remove('idle', 'closed'); actIco('💬'); ACT_LBL.v = 'คุยกับ' + String(TT.p.name || '').replace(/\s*\(.*$/, ''); }
   else if (HA.v = heldAct()) { ab.classList.remove('idle', 'closed');
-    const art = HA.v.ico === '🌱' ? 'seeds' : HA.v.ico === '⛏️' ? farmUpgradeArt('hoe') : HA.v.ico === '🚿' ? farmUpgradeArt('wcan') : '';
-    if (art) actIco('farm-' + art, `<img class="actPic" src="assets/farmtool/${art}.webp" alt="">`);
+    const art = HA.v.ico === '🌱' ? 'seeds' : HA.v.ico === '⛏️' ? farmUpgradeArt('hoe') || 'hoe' : HA.v.ico === '🚿' ? farmUpgradeArt('wcan') || 'wcan' : '';
+    if (art) actIco('farm-' + art, `<img class="actPic" src="assets/items2/${art}.webp" alt="">`);
     else actIco(HA.v.ico);
     ACT_LBL.v = HA.v.lbl; }   // ⛏️🚿 a farm tool in hand
   else if (nmNear()) { ab.classList.remove('idle', 'closed'); actIco('🏮'); ACT_LBL.v = 'ตลาดนัด'; }

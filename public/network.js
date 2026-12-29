@@ -41,7 +41,7 @@ setInterval(() => {
   else if (ws.readyState === 0 && Date.now() - connT > 8000 || ws.readyState === 3 && Date.now() - connT > 5000) connect();   // stuck dialling, or closed and the retry timer was lost while asleep
 }, 2000);
 function send(o) { if (o.item && LOCKS.has(o.item) && (o.t === 'toss' || o.a === 'sell' || o.a === 'list')) return toast('ของนี้ล็อกอยู่ ปลดล็อกในกระเป๋าก่อน', '🔒', false);   // 🔒 locked items can't be thrown away or sold
-  if (o.t === 'act' && panel?.kind === 'market') { if (!o.st) o.st = panel.st || 'market'; if (panel.ph || o.st === 'market') o.ph = 1; } else if (o.t === 'act' && panel?.ph) o.ph = 1;
+  if (o.t === 'act' && panel?.kind === 'market') { if (!o.st) o.st = panel.st || 'market'; if (panel.ph || o.st === 'market') o.ph = 1; } else if (o.t === 'act' && (panel?.ph || o.st === 'market')) o.ph = 1;
   if (o.t === 'yfarm' && o.op === 'plant' && o.crop) { farmLast = o.crop; try { localStorage.setItem('lt_fcrop', o.crop); } catch { } } if (ws && ws.readyState === 1) { ws.send(JSON.stringify(o)); return true; }
   if (G && (o.t === 'act' || o.t !== 'p' && Date.now() - pressT < 700) && !send.warn) { send.warn = 1; setTimeout(() => send.warn = 0, 3000); toast('เน็ตหลุดอยู่ คำสั่งนี้ยังไม่ถูกส่ง รอต่อได้แล้วลองอีกครั้ง', '📡', false); }   // 📡 what the player just pressed never disappears without a word; what the game asks by itself does
   return false; }
@@ -83,11 +83,11 @@ function handle(m) {
       break;
     case 'me': {
       const prev = me; me = m.d && prev ? { ...prev, ...m } : m; if ('bbLeft' in m) me._bbAt = Date.now(); if (!prev || prev.frame !== me.frame) setTimeout(paintPortrait, 0); $('#meName').textContent = me.name; $('#meName').dataset.len = String(me.name || '').length > 8 ? 'l' : ''; paintHud(); refreshPanel(); if (prev && (me.sh && (!prev.sh || !prev.sh.ev.length && me.sh.ev.length))) openPanel({ kind: 'shadow' }); if (prev && me.case && !prev.case) openPanel({ kind: 'detcase' });   /* 🔐 a new letter / the evidence / a new case opens by itself */
-      if (prev && prev.pose !== 'bed' && me.pose === 'bed') sleepFade(); if (m.inv && MSV?.step?.k === 'give') { try { msHud(); } catch { } } if (me.gone?.length) for (const [id, p] of P) if (p.fid && me.gone.includes(p.fid)) P.delete(id); if (prev && prev.id === me.id) onMeDiff(prev, me); if (!prev || prev.misAt !== me.misAt) misReadyWatch(); break; }   // d: only the fields that changed
+      if (prev && prev.pose !== 'bed' && me.pose === 'bed') sleepFade(); if (m.inv && MSV?.step?.k === 'give') { try { msHud(); } catch { } } if (me.gone?.length) for (const [id, p] of P) if (p.fid && me.gone.includes(p.fid)) P.delete(id); if (prev && prev.id === me.id) onMeDiff(prev, me); if (!prev || prev.misAt !== me.misAt) misReadyWatch(); if (m.inv) mkWant(); break; }   // d: only the fields that changed
     case 'announce': setTicker(m.text); showTicker(); break;
     case 'wd': {   // the full snapshot on login, then only the parts that changed (d: 1)
       if ('ann' in m && (m.ann || '') !== tickerAnn) setTicker(m.ann);
-      wd = m.d && wd ? { ...wd, ...m } : m; if (m.mkd) wd.mk = { ...wd.mk, ...m.mkd }; clockOff = m.now - Date.now(); if (m.dayMs) G.dayMs = m.dayMs; paintEvent(); if (wd.fest) festCardSoon();
+      wd = m.d && wd ? { ...wd, ...m } : m; if (m.mkd) wd.mk = { ...wd.mk, ...m.mkd }; if (G) mkWant(); clockOff = m.now - Date.now(); if (m.dayMs) G.dayMs = m.dayMs; paintEvent(); if (wd.fest) festCardSoon();
       if (!m.d || Object.keys(m).some(k => k !== 't' && k !== 'd' && k !== 'now' && k !== 'on')) refreshPanel();
       if (m.houses) { const hs = JSON.stringify(m.houses.map(h => [h[2], h[7], h[8], h[9], h[15]])); if (G && hs !== lastHouses) { lastHouses = hs; layoutFurniture(); } }
       if (m.condo) { const cs = JSON.stringify(m.condo); if (G && cs !== lastCondo) { lastCondo = cs; layoutFurniture(); } }   // 🏢 who is in which condo room, in what style
@@ -145,18 +145,8 @@ function handle(m) {
       break;
     }
     case 'toast': if (m.sfx === 'auc' && panel?.kind === 'warehouse') { toastSfx(m); break; } toast(m.msg, m.icon, m.ok); toastSfx(m); if (m.ok !== false && /ตำนาน|สวมออร่าเดิน|ระดับ 5 ดาว|อวกาศ/.test(m.msg || '')) { FX.play('legend'); const p0 = P.get(myId); if (p0) { FX.burst(p0.x, p0.y - .6, '#ffd34d', 22); FX.sparkle(p0.x, p0.y - .8, '#fff3c4', 14); } } break;
-    case 'recap': {
-      const parts = [];
-      if (m.earned > 0) parts.push(`💰 รายได้ตอนไม่อยู่ <b>+${money(m.earned)}</b>`);
-      // 🌾 ripe crops are not announced (user-set 17 Dec): no pop-up about the garden
-      if (m.unread > 0) parts.push(`📬 จดหมายยังไม่อ่าน <b>${m.unread} ฉบับ</b>`);
-      if (parts.length) {
-        const hrs = m.offMin >= 60 ? `${Math.floor(m.offMin / 60)} ชม.` : `${Math.max(1, m.offMin)} นาที`;
-        const btns = [['รับทราบ', 'primary', () => { }]];
-        popup(`🌅 <b>${esc(eerWelcome(m.offMin))}</b> <small>(ไม่อยู่ ${hrs})</small><br><div style="margin-top:3px;line-height:1.35">${parts.join('<br>')}</div>`, btns, 14000, 'soft');
-      }
-      break;
-    }
+    case 'recap': bkRecap(m); break;
+    case 'soon': BKS = m.L; if (panel?.kind === 'quests') refreshPanel(); break;
     case 'tfx':   // temple effects
       if (m.kind === 'bell') { bellT = performance.now(); FX.play('bell'); FX.ring(m.x, m.y, '#ffd34d', 1400, 1.6); if (navigator.vibrate) navigator.vibrate(30); }
       else if (m.kind === 'pray') { FX.play('pray'); const p0 = P.get(myId); if (p0) { FX.float(p0.x, p0.y - 1.6, '✨', '#ffe9a0', .6); FX.burst(p0.x, p0.y - 1, '#ffd34d', 14); } }
@@ -171,6 +161,7 @@ function handle(m) {
     case 'ob': obMsg(m); break;   // 🎓 onboarding goal done (public/onboard.js)
     case 'brd': brMsg(m); break;   // 🥚 the nest at the ranch (public/breedview.js)
     case 'tour': tbMsg(m); break;   // 📔 the town book (public/tour.js)
+    case 'way': wayMsg(m); break;   // 🌱 the life picked at the start
     case 'next': ngMsg(m); break;   // 🪧 the three signs (public/nextgoal.js)
     case 'fishReceipt':
       if (panel?.kind === 'fishclub') { panel.receipt = m; refreshPanel(true); }
@@ -196,9 +187,20 @@ function handle(m) {
       if (panel?.kind === 'homes') refreshPanel(true);
       break;
     case 'homes': HOMES = m; if (panel?.kind === 'homes') refreshPanel(true); break;
-    case 'folks': FOLKS = m.list || []; LOVEV = { id: m.mylove || '', dated: m.dated || 0 }; if (m.stories) STORIES = m.stories; if (panel?.kind === 'folks' || ['folkgift', 'journal', 'achv'].includes(panel?.kind)) refreshPanel(true); break;
+    case 'folks': FOLKS = m.list || []; LOVEV = { id: m.mylove || '', dated: m.dated || 0 }; if (m.stories) STORIES = m.stories; if (panel?.kind === 'folks' || ['folkgift', 'journal', 'achv', 'quests'].includes(panel?.kind)) refreshPanel(true); break;
     case 'storysay': storySay(m); break;
     case 'coop': coopHud(m); break;
+    case 'meet': mtNew(m); break;   // 📅 meetview.js
+    case 'plot': plNew(m); break;   // 🃏 plotview.js
+    case 'cap': cpNew(m); break;   // 📮 capsuleview.js
+    case 'hen': henNew(m); break;   // 🐔 henview.js
+    case 'henopen': henOpened(m); break;
+    case 'gst': gstNew(m); break;   // 🌼 guestview.js
+    case 'week': wkNew(m); break;   // 🎬 weekview.js
+    case 'cab': cabNew(m); break;   // 🕹️ cabview.js
+    case 'cabgo': closePanel(); cabPlay(m); break;   // 🕹️ cabgames.js
+    case 'cabend': cabEnd(m); break;
+    case 'weekgive': FX.play('coin'); break;
     case 'n3': N3V = m; xtraQueue(); if (panel?.kind === 'n3') refreshPanel(true); break;
     case 'paper': PAPER = m; npPrinted(); xtraQueue(); if (panel?.kind === 'paper') refreshPanel(true); break;
     case 'rift': RIFT = m; riftHud(); break;
@@ -213,7 +215,7 @@ function handle(m) {
     case 'moment': msShow({ title: m.title, side: 1, lines: m.lines }); FX.play('chime'); break;   // ☔🌌 server/moments.js
     case 'folklove': loveScene(m); break;
     case 'fam': fmMsg(m); break;   // 💍 family.js
-    case 'ms': MSV = m; msHud(); if (panel?.kind === 'ms' || panel?.kind === 'lbook') refreshPanel(true); break;
+    case 'ms': MSV = m; msHud(); if (panel?.kind === 'ms' || panel?.kind === 'quests' || panel?.kind === 'lbook') refreshPanel(true); break;
     case 'mscut': case 'msplay': msShow(m); break;   // 🎬 a story scene (public/storyscene.js, shapes: server/storyscene.js)
     case 'proj': PROJ = m; if (panel?.kind === 'proj') refreshPanel(true); break;
     case 'tiles': for (const [x, y, c] of m.set || []) { const r = G.map.tiles[y]; if (r) G.map.tiles[y] = r.slice(0, x) + c + r.slice(x + 1); } clearGroundCache(); GAT.clear(); PCACHE.clear(); buildMini(); break;   // 🏗️ the map changed (a town project was built)
@@ -359,7 +361,7 @@ function handle(m) {
     case 'crave': FX.play('ding'); break;
     case 'ach': FX.play('medal'); { const a = G.ach?.find(x => x.id === m.id); if (a) kBanner('🏅 ' + a.title, 'ปลดล็อกความสำเร็จ', 'gold'); }
     { const s = P.get(myId); if (s) { FX.burst(s.x, s.y, '#ffd34d', 24); FX.ring(s.x, s.y, '#ffd34d', 900, 1.6); } } break;
-    case 'daily': if (dailyWait()) pendingDaily = m; else setTimeout(() => showDaily(m), 700); break;
+    case 'daily': BKD = bkOn() ? 1 : 0; if (dailyWait()) pendingDaily = m; else setTimeout(() => showDaily(m), 700); break;
     case 'quest': {
       const s = P.get(myId);
       if ((m.kind === 'done' || m.kind === 'wdone') && !(QUEST_GIVER[m.type] && questPop(m.type, m.text, QUEST_GIVER[m.type].thx, m.reward))) kBanner('เควสต์สำเร็จ!', `${m.text} · +${money(m.reward)}`, 'gold');

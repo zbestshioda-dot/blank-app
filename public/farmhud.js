@@ -183,7 +183,7 @@ $('#qList')?.addEventListener('click', e => { const r = e.target.closest('div.qR
   row.querySelector('#fmSI').onclick = e => { e.stopPropagation(); FX.play('click'); const on = !document.body.classList.contains('fmMsOpen'); $('#msLine')?.classList.remove('fold'); document.body.classList.toggle('fmMsOpen', on); row.querySelector('#fmSI').classList.toggle('on', on); };
   $('#msLine')?.addEventListener('click', e => { if (!document.body.classList.contains('farm')) return; const fold = e.target.closest('.msFold'); if (fold) { e.stopImmediatePropagation(); FX.play('click'); }
     document.body.classList.remove('fmMsOpen'); row.querySelector('#fmSI').classList.remove('on'); }, true);
-  setInterval(() => { row.querySelector('#fmPI').classList.toggle('has', !!$('#phoneBtn')?.classList.contains('has')); }, 1000);
+  row.querySelector('#fmPI').classList.toggle('has', !!$('#phoneBtn')?.classList.contains('has'));
   setInterval(() => { const c = $('#qCount')?.textContent || '', b = row.querySelector('#fmQI i'); if (b.textContent !== c) b.textContent = c; row.querySelector('#fmSI').hidden = !!$('#msLine')?.classList.contains('hidden');
     const ev = $('#ev7Btn'), ei = row.querySelector('#fmEI'); ei.hidden = !ev || ev.classList.contains('hidden') || ev.classList.contains('nbHide'); ei.classList.toggle('has', !!ev?.classList.contains('has')); const n = $('#ev7N')?.textContent || ''; if (ei.lastChild.textContent !== n) ei.lastChild.textContent = n; }, 1000);
 }

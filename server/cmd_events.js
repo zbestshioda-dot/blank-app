@@ -7,7 +7,7 @@ module.exports = town => {
     DSC, FC, MAYOR, NM, ST, accounts, addItem, arcEnd, areaId, aucEnds, cd, coopView, coupleTop, cuSendAll, cuState, dayKey, ev7Claim, ev7Mark,
     ev7View, faceOf, feed, fishCol, ghostBoard, hgOp, hqGameEnd, isAdmin, joy, lk, lkView, lottoNext, markMe, mayorOp, mayorRoll, money, now, online,
     pay, petBondLv, projGive, projUse, projView, recView, riftBcast, riftFinish, riftStart, send, stat, sus, thNow, toast, voteCount, weekKey,
-    wkAucTick, wwSendAll, wwSkill, znSendAll,
+    weekOp, wkAucTick, wwSendAll, wwSkill, znSendAll,
   } = town;
   return {
     znjoin: (a, m) => { if (!town.zn || town.zn.ph !== 'warn') return; if (m.ok) { town.zn.joined.add(a.id); toast(a, '✅ ลงทะเบียนร่วมคืนปล่อยผีแล้ว! ออกมารอนอกอาคารเลย', '🧟'); } else { town.zn.joined.delete(a.id); toast(a, '🛡️ ข้ามคืนปล่อยผีรอบนี้แล้ว ใช้ชีวิตและเข้าบ้านได้ตามปกติ', '🛡️'); } return znSendAll(); },
@@ -15,6 +15,11 @@ module.exports = town => {
     cuvote: (a, m) => { if (!town.cu || town.cu.ph !== 'vote' || !town.cu.alive.has(a.id)) return; const v = +m.id; if (town.cu.votes.has(a.id)) return toast(a, 'โหวตไปแล้วรอบนี้', '🗳️', false); if (v === a.id || !town.cu.alive.has(v)) return; town.cu.votes.set(a.id, v); toast(a, `🗳️ โหวต ${online.get(v)?.name || ''} แล้ว`, '🗳️'); send(a, cuState(a)); return; },
     wwjoin: (a, m) => { if (!town.ww || town.ww.ph !== 'warn') return; if (m.ok) { town.ww.joined.add(a.id); toast(a, '✅ ลงทะเบียนร่วมคืนหมาป่าแล้ว! เตรียมวิ่งหนีได้เลย', '🐺'); } else { town.ww.joined.delete(a.id); toast(a, '🛡️ ข้ามคืนหมาป่ารอบนี้แล้ว ใช้ชีวิตและเข้าบ้านได้ตามปกติ', '🛡️'); } return wwSendAll(); },
     haunt: (a, m) => hgOp(a, m),
+    week: (a, m) => weekOp(a, m),   // 🎬 the story of the week
+    cab: (a, m) => town.cabOp(a, m),   // 🕹️ the town's arcade machine
+    cap: (a, m) => town.capOp(a, m),   // 📮 the time capsule
+    meet: (a, m) => town.meetOp(a, m),   // 📅 an appointment with a townsperson
+    plot: (a, m) => town.plotOp(a, m),   // 🃏 แผนซ้อนแผน
     fair: (a, m) => {                       // the end of a fair mini-game: the score is checked against how long the game took
       const g = a.fairG;
       if (g && m.op === 'grab' && g.k === 'claw' && m.id === g.id && g.grab == null) {   // 🧸 the claw closes: tell only now whether that toy holds
@@ -23,6 +28,7 @@ module.exports = town => {
         g.grab = i; g.gx = x; return send(a, { t: 'clawgrab', i, hold: i >= 0 ? g.hold[i] : 0 });
       }
       if (!g || m.op !== 'end' || m.id !== g.id) return; a.fairG = null;
+      if (g.cab) return town.cabEnd(a, g, m);
       if (g.hq) return hqGameEnd(a, g, m);
       if (g.arc) return arcEnd(a, g, m);
       const G0 = D.FAIR.games[g.k], secs = (now() - g.t) / 1000;

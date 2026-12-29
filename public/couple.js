@@ -125,7 +125,7 @@ const TICKER_DEFAULT = '';
 let tickerAnn = '';
 function setTicker(text) { text = String(text || '').replace(/^\s*(?:📢|📣)\s*/u, ''); if (text !== tickerAnn) showTicker.n = 0; tickerAnn = text; const t = [...tickerAnn]; $('#ticker').firstElementChild.textContent = tickerAnn ? (t.length > 40 ? t.slice(0, 38).join('') + '… แตะอ่าน' : tickerAnn) : TICKER_DEFAULT; }   // short: a long line was cut mid-sentence
 $('#ticker').onclick = () => { if (tickerAnn) popup(`📢 ${esc(tickerAnn)}`, [['👌 โอเค', 'primary', () => { }]]); };
-function showTicker() { const t = $('#ticker'); if (!G || !tickerAnn || (showTicker.n = (showTicker.n || 0) + 1) > 2) return; /* each announcement runs twice, then stays quiet */ t.classList.remove('hidden'); const sp = t.firstElementChild; sp.style.animation = 'none'; void sp.offsetWidth; sp.style.animation = ''; setTimeout(() => t.classList.add('hidden'), 16500); }
+function showTicker() { const t = $('#ticker'); if (!G || !tickerAnn || newDay() || (showTicker.n = (showTicker.n || 0) + 1) > 2) return; /* each announcement runs twice, then stays quiet */ t.classList.remove('hidden'); const sp = t.firstElementChild; sp.style.animation = 'none'; void sp.offsetWidth; sp.style.animation = ''; setTimeout(() => t.classList.add('hidden'), 16500); }
 setTimeout(showTicker, 8000); setInterval(showTicker, 180000);
 // away from the keyboard: no touch / key for 2 minutes = "ไม่อยู่"
 let lastInput = performance.now(), afkSent = false;

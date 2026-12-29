@@ -6,7 +6,7 @@ let T = 0, day = 0, hour = 0, seed = 7; const met = new Set(), noop = () => {};
 const M = Object.create(null, Object.getOwnPropertyDescriptors(Math)); M.random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const c = { D: new Proxy(D, { get: (o, k) => k === 'dayAt' ? () => day : o[k] }), Math: M, ST: Object.fromEntries(D.STATIONS.map(s => [s.id, s])), ROOM: Object.fromEntries(D.ROOMS.map(r => [r.id, r])), REL: {}, console,
   FLIFE: require('./folklife'), QUIET: require('./quiet'), KLUN: require('./klun'), online: new Map(), hourNow: () => hour, now: () => T, rnd: (a, b) => a + M.random() * (b - a), pick: l => l[Math.floor(M.random() * l.length)], hhmm: String,
-  dist: (a, b) => Math.hypot(a.x - b.x, a.y - b.y), areaId: noop, send: noop, setTimeout: noop, require, folkNm: d => d.name, buildingOpen: k => D.isOpen(k, hour), met };
+  dist: (a, b) => Math.hypot(a.x - b.x, a.y - b.y), areaId: noop, send: noop, setTimeout: noop, wkGuest: noop, require, folkNm: d => d.name, buildingOpen: k => D.isOpen(k, hour), met };
 vm.runInNewContext(cut('const npcs = [];', '// ------------------------------------------------------------------ AI players') + cut('function standNear(', 'const stepAt =').replace('function', ';function') +
   ';const _m = folkMeet; folkMeet = (n, T, id) => { met.add(D.dayAt() + n.fid + ">" + id); return _m(n, T, id); }; this.npcs = npcs; this.routeTo = routeTo; this.folkArrive = folkArrive;', c);
 const F = c.npcs.filter(n => n.folk), dt = .5, HOUR = 42 * 60 / 24;

@@ -19,9 +19,11 @@ function staffHtml(p) {
   }
   const x = me.jx, r = me.rank, w = misWait(), O = me.misO || [];
   const lv = `<div class="sfL">${pplPic({ bg: JB_BG[k] ?? 0, L: [{ f: { ...pplMe() }, x: 50 }], h: .86, d: .02 })}<div><small>${esc(r?.t || c.name)}</small><b>เลเวล ${me.lv}</b>${x ? jbBar(x.cur, x.need) : ''}${x?.pay ? `<em>ค่าแรงเพิ่ม ${x.pay}%</em>` : ''}</div></div>`;
-  const mis = !MIS_CAREERS.includes(k) ? '' : me.mis ? `<h4>ภารกิจที่ทำอยู่</h4><div class="sfM">${jbMis(k)}</div>` : `<h4>เลือกภารกิจ <small>ใช้พลังงาน ${poE(5)}</small></h4>${zz ? `<p class="poH">พักผ่อนอยู่ มารับงานได้ตั้งแต่ ${hhmm(G.hours[G.deskOf[k]][0])} น.</p>` : w > 0 ? `<p class="poH">งานชุดใหม่มาในอีก ${w} วินาที</p>` : `<div class="sfO">${O.map(o => `<button data-m="${svJ({ t: 'mission', op: 'start', car: k, st, idx: o.i })}"><i>${o.icon}</i><span><b>${esc(o.t)}</b><small>${esc(o.s)}</small><u>${o.k.map(q => `<s class="${q}">${q === 'work' && k === 'chef' ? 'ทำอาหาร' : SF_K[q]}</s>`).join('')}</u></span></button>`).join('')}</div><p class="poH">ทำได้ 3 ดาว ลูกค้าให้ทิปเพิ่ม 25%</p>`}`;
+  const mis = !MIS_CAREERS.includes(k) ? '' : me.mis ? `<h4>ภารกิจที่ทำอยู่</h4><div class="sfM">${jbMis(k)}</div>` : `<h4>เลือกภารกิจ <small>ใช้พลังงาน ${poE(5)}</small></h4>${zz ? `<p class="poH">พักผ่อนอยู่ มารับงานได้ตั้งแต่ ${hhmm(G.hours[G.deskOf[k]][0])} น.</p>` : w > 0 ? `<p class="poH">งานชุดใหม่มาในอีก ${w} วินาที</p>` : `${sfPick(k, st, O)}<p class="poH">ทำได้ 3 ดาว ลูกค้าให้ทิปเพิ่ม 25%</p>`}`;
   return `<div class="fk pol stf">${fkName(esc(c.name))}${hero}${lv}${mis}${zz ? '' : `<div class="poI">${sftBox(k)}</div>`}${sfGame(k)}</div>`;
 }
+// 📋 the three missions to choose from (the desk, and the jobs window right after one is done: jobview.js)
+const sfPick = (k, st, O, go = { t: 'mission', op: 'start' }) => `<div class="sfO">${O.map(o => `<button data-m="${svJ({ ...go, car: k, st, idx: o.i })}"><i>${o.icon}</i><span><b>${esc(o.t)}</b><small>${esc(o.s)}</small><u>${o.k.map(q => `<s class="${q}">${q === 'work' && k === 'chef' ? 'ทำอาหาร' : SF_K[q]}</s>`).join('')}</u></span></button>`).join('')}</div>`;
 // 🍳 three pans at once: tap when the ring is in the green, once to turn it over, once more to put it on the plate. Black = lost
 function cookMini(el, g, head, done) {
   el.classList.add('mgCook'); el.innerHTML = `${head}<canvas width="800" height="440"></canvas><div class="mgQ"></div>`; const c = el.querySelector('canvas'), x = c.getContext('2d'), q = el.querySelector('.mgQ'), T0 = performance.now() + 700;

@@ -209,7 +209,8 @@ const FN = {
     const nm = esc(G.items[m.item].name), T = m.q === 'order' ? [`ส่ง <b>${nm}</b> ${m.n} ตัว ตามออเดอร์ ได้ ${money(m.sum)}?`, 'ส่งเลย'] : m.q === 'sell' ? [`ขาย <b>${nm}</b> ทั้งหมด ${m.n} ตัว (~${money(m.sum)})?`, 'ขายเลย'] : [`ปล่อย <b>${nm}</b> 1 ตัว คืนสระบัว?<br><small>ตัวต่อไปแตะแล้วปล่อยเลย จนกว่าจะปิดหน้านี้</small>`, 'ปล่อยเลย'];
     popup(T[0], [[T[1], 'primary', () => { if (m.q === 'free' && panel) panel.freeOk = 1; send(m.m); }], ['ยกเลิก', '', () => { }]], 10000);
   },
-  fishSellAll(m) { popup(`💰 ยืนยันขายปลาทั้งหมดที่ไม่ได้ล็อก <b>${m.cnt} ตัว</b> (~${money(m.val)})?`, [['💰 ขายทั้งหมด', 'warn', () => send({ t: 'act', st: m.st, a: 'sellall', skip: [...LOCKS] })], ['ยกเลิก', '', () => { }]], 10000); },
+  fishSellAll(m) { if (obOn() && me.ob.id === 'sell') return send({ t: 'act', st: m.st, a: 'sellall', skip: [...LOCKS] });   // 🎓 the first fish: sold on the first tap, no second question
+    popup(`💰 ยืนยันขายปลาทั้งหมดที่ไม่ได้ล็อก <b>${m.cnt} ตัว</b> (~${money(m.val)})?`, [['💰 ขายทั้งหมด', 'warn', () => send({ t: 'act', st: m.st, a: 'sellall', skip: [...LOCKS] })], ['ยกเลิก', '', () => { }]], 10000); },
   grevStar(m) { if (panel?.kind === 'grev') { const el = $('#grevTxt'); if (el) panel.draft = el.value; panel.stars = m.s; refreshPanel(true); } },
   grevPost(m, root) { const txt = (root.querySelector('#grevTxt')?.value || '').trim(); if (txt.length < 2) return toast('พิมพ์ข้อความรีวิวอย่างน้อย 2 ตัวอักษรนะ', '⭐', false); if (send({ t: 'grev', op: 'post', stars: panel?.stars || window.GREV?.mine?.stars || 5, text: txt }) && panel) delete panel.draft; },
   phMap() { closePanel(); mapZoom = 1; openMap(); },
@@ -223,6 +224,7 @@ const FN = {
   price(m, root) { send({ t: 'act', st: m.st, a: m.op, price: m.zero ? 0 : +root.querySelector('#' + m.inp).value || 0 }); },
   guide(m) { closePanel(); setGuide(m.key, false, true); },
   resignAsk() { resignAsk(); },
+  nextJob(m) { closePanel(); send({ t: 'mission', op: 'start', car: m.car, st: m.st, idx: m.idx }); },   // ⏭️ the next mission from the jobs window: picked = on the way
   guidePt(m) { closePanel(); guide = { x: m.x, y: m.y, area: m.area, label: m.label }; toast(`นำทางไป ${m.label}`, '📍'); paintNav(); placeLog(); },
   tut() { closePanel(); nsHow(true); },
   map() { closePanel(); openMap(); },

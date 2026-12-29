@@ -22,7 +22,7 @@ const GYM_SPR = { x_treadmill: 'tread', x_ebike: 'bike', x_wbench: 'bench', x_yo
 const GYM_GRACE = 2 * 3600e3, GYM_FADE = 20 * 60e3;   // the extra ceiling holds 2 hours after the last workout, then loses 1 every 20 minutes back to 100
 const ROOM_SIZE = { mayorhome: [16, 11], gym: [16, 12], condo: [16, 12], condounit: [16, 11], inn: [16, 12], office: [16, 12], hospital: [16, 11], house: [14, 10], casino: [16, 12], arcade: [16, 12], bar: [16, 12] };
 // Mount static decorations on the back wall. Reserve the door and plaque first.
-const wallItems = new Set(('i_lantern i_clock x_keys x_wclock f_window x_board x_clock i_calendar f_pictures f_firstaid f_corkboard x_aircon x_cuffs x_alarm i_hanging x_hood x_mirror x_curtain i_poster c_clock c_cctv c_fan c_notice f_mirror cz_sign ad_neon l_board br_neon br_shelf br_dart bk_sign cl_board gr_neon mh_portrait mh_map hf_photos hf_clock hf_wreath hy_lantern hf_portrait f_extinguisher x_ext').split(' '));
+const wallItems = new Set(('i_lantern i_clock x_keys x_wclock f_window x_board x_clock i_calendar f_pictures f_firstaid f_corkboard x_aircon x_cuffs x_alarm i_hanging x_hood x_mirror x_curtain i_poster c_clock c_cctv c_fan c_notice f_mirror cz_sign ad_neon l_board br_neon br_shelf br_dart bk_sign cl_board gr_neon mh_portrait mh_map hf_photos hf_clock hf_wreath hy_lantern hf_portrait f_extinguisher x_ext mh_clock').split(' '));
 function mountDecor(items, kind) {
   if (['house', 'ghq', 'condounit'].includes(kind)) return items;
   return items.map(item => {
@@ -45,7 +45,7 @@ const LAYOUT = {
   // 🎨 Piak's paint garage (14x10, art: tools/add_garage.py): spray-can shelf, tyre rack, the neon counter (paint here), tool chest and
   // compressor along the back; a car up on the two-post lift, the engine bench and paint tins in front
   // 🏛️ the mayor's residence: desk between the flags at the top, lounge on the right, reception + meeting table on the left, a red carpet from the door between two pillars
-  mayorhome: [['mh_portrait', 4.2, 1.85, false], ['mh_map', 12.0, 1.85, false], ['mh_clock', 1.6, 3.3], ['mh_podium', 3.0, 3.5], ['mh_flag', 5.7, 3.6], ['mh_chair', 8, 3.0],
+  mayorhome: [['mh_portrait', 4.2, 1.85, false], ['mh_map', 12.0, 1.85, false], ['mh_clock', 6.4, 1.85, false], ['mh_podium', 3.0, 3.5], ['mh_flag', 5.7, 3.6], ['mh_chair', 8, 3.0],
     ['mh_desk', 8, 4.1], ['mh_flag', 10.3, 3.6], ['mh_shelf', 12.2, 3.3], ['mh_safe', 14.2, 3.4], ['mh_reception', 3.3, 6.3], ['mh_sofa', 12.3, 6.4], ['mh_tea', 12.3, 7.7],
     ['mh_meet', 3.3, 8.9], ['mh_carpet', 8, 9.1, false], ['mh_pillar', 5.9, 9.7], ['mh_pillar', 10.1, 9.7], ['mh_box', 11.1, 9.6], ['mh_palm', 12.7, 9.8], ['mh_lamp', 14.4, 9.7]],
   garage: [['gr_spray', 1.7, 2.8], ['gr_tires', 3.5, 2.9], ['gr_neon', 7, 2.2], ['gr_chest', 10.2, 2.7], ['gr_compressor', 12.3, 3.3],
@@ -345,7 +345,7 @@ for (const b of BUILDINGS.filter(b => +b.late === 11)) mkRoom(b);   // 🏋️ t
   ROOMS.push(room);
   const items = mountDecor([['x_cot', 2.6, 3], ['f_toilet', 11.8, 2.2], ['x_laundry', 7, 2.4], ['x_basket', 8.8, 2.8, false], ['x_iron', 5.2, 2.8, false],
     ['x_metaldoor', 2.6, 1.1, false], ['x_wclock', 7, 1.04, false], ['i_bin_blue', 10.25, 2.65, false], ['x_bucket2', 12.2, 5.45, false], ['x_basket', 1.8, 5.45, false],
-    ...[3.06, 7, 10.94].map(x => ['fence_iron', x, 9.1, false])], 'jail');
+    ...[0, 1, 2, 3, 4, 5, 6, 7].map(i => ['fence_iron', 1.75 + i * 1.5, 9.1, false])], 'jail');
   room.furniture = items.map(item => roomProp(item, rx, ry));
   for (const [s, x, y, solid] of items) {
     if (solid === false || SOFT.test(s) || y < 1.3 || !ATLAS.sprites[s]) continue;

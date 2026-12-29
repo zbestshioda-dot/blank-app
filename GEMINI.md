@@ -1,5 +1,7 @@
 # Notes for Gemini
 
+**ภาพอาคารบนแผนที่ LifeTown ทุกครั้ง** ใช้ [มุมสูง 3/4 top-down หน้าตรงแบบชุดวัด](.claude/ART_STYLE.md) ไม่หมุนเฉียงซ้ายขวา ใช้มุมเดียวกันทุกฤดู
+
 > **repo นี้มี 2 เกม ดูก่อนว่าเจ้าของสั่งเกมไหน** · เกมที่ 1 **Lifetown** (เปิดเล่นจริง) = `server/` `public/` ใช้ไฟล์นี้ · เกมที่ 2 **LifeTown Origins ตำนานบ้านไทรทอง** (กำลังออกแบบ) = `origins/` อ่าน [origins/README.md](origins/README.md) · เจ้าของพูดว่า "เกมใหม่ / Origins / บ้านไทรทอง / เกมล่าง" = เกมที่ 2 นอกนั้น = เกมที่ 1
 
 Same rules as Claude: read and follow CLAUDE.md (imported below).

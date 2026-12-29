@@ -36,7 +36,7 @@ module.exports = town => {
     'market.fill': (a, m, s) => {                   // 📢 sell into the buy orders
       const id = m.item, q = Math.min(a.inv[id] || 0, Math.floor(+m.qty) || 0); if (!D.ITEMS[id] || q <= 0) return toast(a, 'ไม่มีของชิ้นนี้', '⚠️', false);
       if (!cd(a, 'sell', 300)) return;
-      if (!bidSell(a, id, q, 0)) return toast(a, 'ตอนนี้ไม่มีคนประกาศรับซื้อของชิ้นนี้แล้ว', '📢', false);
+      if (!bidSell(a, id, q, Math.max(0, Math.floor(+m.min) || 0))) return toast(a, 'ตอนนี้ไม่มีคนประกาศรับซื้อของชิ้นนี้แล้ว', '📢', false);
       return;
     },
     'market.unlist': (a, m, s) => {

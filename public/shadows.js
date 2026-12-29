@@ -13,6 +13,11 @@ function silOf(s) {
 function gfxRecover() {
   PCACHE.clear();   // (ground.js pass tiles: the phone may have dropped their pixels too)
   HQ_TINT.clear(); TINT.clear(); chCache.clear(); glowCache.clear(); signCache.clear(); TXT.clear(); if (G?.areas) buildMini(); DYE = new WeakMap(); clearGroundCache(); silMap = new WeakMap(); shadeMap = new WeakMap(); WCV = null; shadowBuf = null; bakeBuf = null; skyCv = null; skyKey = ''; lightImgs.clear();
+  // pictures painted once and copied from ever after: the lawn in the season's colours (28 Dec: black lawns after folding the phone), grass edges, piers, soil + crops, silhouettes, signs
+  seaGround(); bmTS = edgeTS = 0; bmTmp = null; PIER_C.clear(); for (const again of KEPT) again();
+  for (const m of [anCache, npcPlCache, TURF_ART, DG_ART, FM.tint, AQT.bg, MK_SIL]) m.clear();
+  for (const o of [monkFr, zSilC, wwSilC, _auC, fwMemo]) for (const k in o) delete o[k];
+  statueArt = new WeakMap(); stSignK = wgKey = ''; nySign = MK_CV = null;
   cv.width = 0; resize();
 }
 let hiddenAt = 0;

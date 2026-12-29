@@ -51,15 +51,16 @@ def cut(cell, gap=35):
     return im.crop(im.getbbox())
 
 
-n = 0
-for si, names in enumerate(SHEETS, 1):
-    sheet = Image.open(os.path.join(ROOT, f'tools/sheets/items_{si}.jpg')).convert('RGB')
-    W, H = sheet.size; cw, ch = W // 4, H // 2
-    for i, name in enumerate(names.split()):
-        r, c = divmod(i, 4)
-        ic = cut(sheet.crop((c * cw, r * ch, (c + 1) * cw, (r + 1) * ch)), 14 if si in (4, 7) else 35)   # labelled sheets: smaller gap
-        k = (SIZE - 2) / max(ic.size)
-        ic = ic.resize((max(1, round(ic.width * k)), max(1, round(ic.height * k))), Image.LANCZOS)
-        out = Image.new('RGBA', (SIZE, SIZE)); out.alpha_composite(ic, ((SIZE - ic.width) // 2, (SIZE - ic.height) // 2))
-        out.save(os.path.join(OUT, name + '.webp'), 'WEBP', quality=90, method=6); n += 1
-print(n, 'icons ->', OUT)
+if __name__ == '__main__':
+    n = 0
+    for si, names in enumerate(SHEETS, 1):
+        sheet = Image.open(os.path.join(ROOT, f'tools/sheets/items_{si}.jpg')).convert('RGB')
+        W, H = sheet.size; cw, ch = W // 4, H // 2
+        for i, name in enumerate(names.split()):
+            r, c = divmod(i, 4)
+            ic = cut(sheet.crop((c * cw, r * ch, (c + 1) * cw, (r + 1) * ch)), 14 if si in (4, 7) else 35)   # labelled sheets: smaller gap
+            k = (SIZE - 2) / max(ic.size)
+            ic = ic.resize((max(1, round(ic.width * k)), max(1, round(ic.height * k))), Image.LANCZOS)
+            out = Image.new('RGBA', (SIZE, SIZE)); out.alpha_composite(ic, ((SIZE - ic.width) // 2, (SIZE - ic.height) // 2))
+            out.save(os.path.join(OUT, name + '.webp'), 'WEBP', quality=90, method=6); n += 1
+    print(n, 'icons ->', OUT)

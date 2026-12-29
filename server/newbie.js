@@ -24,6 +24,8 @@ const eggDue = a => isV2(a) && !a.nb.egg && (a.nb.p?.[0] || 0) >= 1 && (a.nb.p?.
 const EGG_WAIT = [30 * 60e3, 120 * 60e3];
 const eggAt = t => t + EGG_WAIT[0] + Math.floor(Math.random() * (EGG_WAIT[1] - EGG_WAIT[0]));
 const eggReady = (a, day, t = Date.now()) => isV2(a) && !!a.nb.egg && !a.nb.egg.h && (a.nb.egg.at ? t >= a.nb.egg.at : day > a.nb.egg.d);
+// 🔔 hatched while its owner is away: said once (`s`); it comes out at the next login as always
+const eggCall = (a, day, t) => eggReady(a, day, t) && t - a.nb.egg.at < 864e5 && !a.nb.egg.s && !a.ws && !!a.push?.length;   // (not eggs from long ago)
 // 🎁 the day-2 gift: the first login on any Thai day after signing up (no gems: not worth farming accounts)
 const GIFT2 = { money: 500, items: { bento: 2 }, vehicle: 'escoot' };
 const giftDue = (a, day, signupDay) => isV2(a) && !a.nb.g2 && day > signupDay;
@@ -84,4 +86,4 @@ function firstTen(list, t) {
   return { n, counts, early };
 }
 
-module.exports = { retention, firstTen, NBV, CLIENT_EV, SERVER_EV, start, isV2, mark, funnel, realMove, eggDue, eggReady, eggAt, GIFT2, giftDue, view, firstFish, easyFish, pickFirst };
+module.exports = { retention, firstTen, NBV, CLIENT_EV, SERVER_EV, start, isV2, mark, funnel, realMove, eggDue, eggCall, eggReady, eggAt, GIFT2, giftDue, view, firstFish, easyFish, pickFirst };

@@ -2,14 +2,15 @@
 const chatCliff = () => !lsGet('lt_hoodMet') && (!!me?.nb?.egg && !me.nb.egg.h || hoodOn());   // day-1 cliffhanger (egg waiting) until you meet the stranger
 const chatKey = () => (MSV?.step && !MSV.end ? `${MSV.run}.${MSV.ch}.${MSV.si}` : '') + (chatCliff() ? hoodOn() ? 'h' : 'c' : '');
 const chatNew = () => { const k = chatKey(); try { return !!k && localStorage.getItem('lt_chatSeen') !== k; } catch { return false; } };
-function chatSeen() { if (chatCliff() && !lsGet('lt_hoodDue')) lsSet('lt_hoodDue', hoodDay()); try { localStorage.setItem('lt_chatSeen', chatKey()); } catch { } $('#phoneBtn')?.classList.toggle('has', false); }
+function chatSeen() { if (chatCliff() && !lsGet('lt_hoodDue')) lsSet('lt_hoodDue', hoodDay()); try { localStorage.setItem('lt_chatSeen', chatKey()); } catch { } paintPhoneBadge(); }
 // 📕 one line under today's quests: where the main story is at; tap opens it
 function msHud() {
   const el = $('#msLine'), v = MSV; if (!el) return;
   const qb = $('#qBox'); if (qb && el.parentElement === qb && qb.parentElement) qb.parentElement.insertBefore(el, qb.nextSibling);   // 📖 under today's quests
   el.classList.toggle('hidden', !v);
   if (v && (v.end || !v.step)) el.innerHTML = `<i>📕</i><span><b>สาย 99 · จบรอบที่ ${v.run || 1} แล้ว</b><em>แตะดูย้อนหลัง · สมุดฉากจบ · เล่นรอบใหม่</em></span><u class="msFold">‹</u>`;
-  if (chatNew()) { $('#phoneBtn')?.classList.add('has'); if (msHud.k !== chatKey()) { msHud.k = chatKey(); toast('💬 มีข้อความใหม่ในมือถือ', '💬', false); try { FX.play('chime'); navigator.vibrate?.(60); } catch { } } }
+  paintPhoneBadge();
+  if (chatNew() && !newDay()) { if (msHud.k !== chatKey()) { msHud.k = chatKey(); toast('💬 มีข้อความใหม่ในมือถือ', '💬', false); try { FX.play('chime'); navigator.vibrate?.(60); } catch { } } }
   if (v?.step && !v.end) {
     el.innerHTML = `<i>📖</i><span><b>บทที่ ${v.ch + 1}: ${esc(v.chs[v.ch] || '')}</b><em>${esc(msHint(v.step))}</em></span><u class="msFold">‹</u>`;
     if (v.ch === 0 && v.si === 0 && !nbActive() && !ngOn() && !obPopupBlocked()) {

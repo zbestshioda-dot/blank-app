@@ -43,6 +43,8 @@ function nbDay1() { return false; }   // (was: me?.nb?.v === 2)
 function nextThaiMidnight() { const t = Date.now() + clockOff, D = 864e5, B = 7 * 3600e3; return (Math.floor((t + B) / D) + 1) * D - B; }   // server time, not the phone's clock
 const thaiDay = t => new Date(t + 7 * 3600e3).toISOString().slice(0, 10);
 function nbFirstDay() { return nbDay1() && thaiDay(me.nb.t0) === thaiDay(Date.now() + clockOff); }
+// 🌱 somebody's very first day in town (28 Dec): no town news, no ticker, one gift window, the egg asks to call them back
+const newDay = () => me?.nb?.v === 2 && thaiDay(me.nb.t0) === thaiDay(Date.now() + clockOff);
 function nbQuiet() { return nbFirstDay() && nbActive(); }   // the newcomer's first day, starter path still running: one thing at a time
 // show / hide the HUD buttons for a v2 newcomer (tools/hud.test.js covers hudVisible); a button that appears glows once and is named
 const nbTapped = new Set();   // starter steps the player tapped: their buttons show at once (the list points at them)
@@ -86,7 +88,7 @@ function nbSalePending() {
 }
 function nbFirstFish(id) {
   const it = G.items[id]; if (!it) return;
-  const en = window.LT_LANG === 'en', starter = obOn() && [3, 4].includes(me.ob.s);
+  const en = window.LT_LANG === 'en', starter = obOn() && ['fish', 'sell'].includes(me.ob.id);
   const sell = (starter || nbSalePending()) && it.kind === 'fish' && !it.nosell;
   $('.nbFishPop')?.remove();
   const d = document.createElement('div'); d.className = 'hatchPop nbFishPop';
@@ -133,19 +135,20 @@ function nbEggCard() {
   const d = document.createElement('div'); d.className = 'hatchPop nbCard nbEgg';
   const left = () => e.at ? Math.max(1, Math.ceil((e.at - Date.now() - clockOff) / 60e3)) + ' นาที' : 'พรุ่งนี้';
   const nameUi = e.n
-    ? `<div class="nbEggLocked" style="padding:6px 10px;border-radius:10px;background:#e6f9e6;color:#1b6b28;font-weight:700;margin:4px 0">✅ ตั้งชื่อแล้ว: เจ้า${esc(e.n)}</div>`
-    : `<div class="nbEggForm"><input class="nbEggName" maxlength="12" placeholder="ตั้งชื่อไข่..."><button type="button" class="primary nbEggOk">✏️ ตั้งชื่อ</button></div>`;
+    ? `<div class="nbEggLocked" style="padding:6px 10px;border-radius:10px;background:#e6f9e6;color:#1b6b28;font-weight:700;margin:4px 0">ตั้งชื่อแล้ว: เจ้า${esc(e.n)}</div>`
+    : `<div class="nbEggForm"><input class="nbEggName" maxlength="12" placeholder="ตั้งชื่อไข่..."><button type="button" class="primary nbEggOk">ตั้งชื่อ</button></div>`;
   d.innerHTML = `<div>${nbImg('egg', 96, 'nbEggPic')}<b>${e.n ? 'เจ้า' + esc(e.n) : 'ไข่สัตว์เลี้ยงของคุณ!'}</b><span class="nbEggLeft">ฟักใน ${left()}</span>
     <div class="nbEggMsg" style="min-height:18px;font-size:12.5px;color:#8a4f16;font-weight:600;margin:2px 0"></div>
     ${nameUi}
-    <button type="button" class="good nbEggPat">🤚 ลูบไข่</button><small>แตะพื้นหลังเพื่อปิด</small></div>`;
-  d.onclick = ev => { if (ev.target === d) d.remove(); };
+    <button type="button" class="good nbEggPat">ลูบไข่</button>${e.at && pushOK() && Notification.permission === 'default' ? '<button type="button" class="nbEggBell">เตือนฉันตอนไข่ฟัก</button>' : ''}<button type="button" class="nbEggX">ปิด</button></div>`;
+  d.onclick = ev => { if (ev.target === d || ev.target.closest('.nbEggX')) d.remove(); };
+  const bell = d.querySelector('.nbEggBell'); if (bell) bell.onclick = () => { bell.remove(); pushOn(true); };   // 🔔 the phone says when it hatches (eggCall in server/town_guide.js)
   const okBtn = d.querySelector('.nbEggOk');
   if (okBtn) okBtn.onclick = () => {
     const n = d.querySelector('.nbEggName').value.trim(); if (!n) return toast('พิมพ์ชื่อก่อนนะ', '✏️');
     e.n = n; send({ t: 'nb.eggname', name: n }); d.querySelector('b').textContent = 'เจ้า' + n;
-    d.querySelector('.nbEggForm').outerHTML = `<div class="nbEggLocked" style="padding:6px 10px;border-radius:10px;background:#e6f9e6;color:#1b6b28;font-weight:700;margin:4px 0">✅ ตั้งชื่อแล้ว: เจ้า${esc(n)}</div>`;
-    FX.play('chime'); const pb = d.querySelector('.nbEggPat'); pb.textContent = `🤚 ลูบเจ้า${n}หน่อย!`; pb.classList.add('go');
+    d.querySelector('.nbEggForm').outerHTML = `<div class="nbEggLocked" style="padding:6px 10px;border-radius:10px;background:#e6f9e6;color:#1b6b28;font-weight:700;margin:4px 0">ตั้งชื่อแล้ว: เจ้า${esc(n)}</div>`;
+    FX.play('chime'); const pb = d.querySelector('.nbEggPat'); pb.textContent = `ลูบเจ้า${n}หน่อย!`; pb.classList.add('go');
   };
   const patLines = ['💕 ไข่สั่นดุ๊กดิ๊ก! เหมือนจะชอบใจนะ', '✨ ไข่อุ่นขึ้นนิดนึง! ฟักไวขึ้นด้วย', '🎵 มีเสียงตึกตักเบาๆ ข้างในไข่!', '💛 เจ้าไข่ดีใจใหญ่เลย! (ความสุข +2)'];
   d.querySelector('.nbEggPat').onclick = () => {
@@ -277,18 +280,26 @@ function paintQuestBox() {
     return `<button class="qRow ${x.done ? 'done' : ''} ${i === first ? 'cur' : ''}" data-q="${x.done ? '' : tgt || ''}"><i>${x.done ? '☑' : i === first ? '◆' : '☐'}</i><span>${esc(x.text)} <small>(${Math.min(x.p, x.n)}/${x.n})</small>${i === first && tgt ? '<em>› แตะเพื่อเดินไปอัตโนมัติ</em>' : ''}</span></button>`;
   }).join('') + `<button class="qRow rew" data-open-r="1"><i>🎁</i><span>รางวัลความคืบหน้า${achTodo().length ? ' <i class="dot"></i>' : ''} <small>เข้าเกม ${me.login?.streak || 0} วันติด</small></span></button><button class="qRow more" data-open-q="1"><span>ดูเควสต์ทั้งหมด ›</span></button>`;
   if (box.dataset.h === html) return; box.dataset.h = html; box.innerHTML = html;
-  box.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { FX.play('click'); if (b.dataset.q) setGuide(b.dataset.q, false, true); else openPanel({ kind: 'quests' }); });
-  box.querySelector('[data-open-q]').onclick = () => { FX.play('click'); openPanel({ kind: 'quests' }); };
+  box.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { FX.play('click'); if (b.dataset.q) setGuide(b.dataset.q, false, true); else openPanel({ kind: 'quests', tab: 'day' }); });
+  box.querySelector('[data-open-q]').onclick = () => { FX.play('click'); openPanel({ kind: 'quests', tab: 'day' }); };
   box.querySelectorAll('[data-tg]').forEach(b => b.onclick = () => { if (b.dataset.tg) tgTap(b.dataset.tg); });
   box.querySelector('[data-tgp]')?.addEventListener('click', () => { FX.play('click'); openPanel({ kind: 'tguide' }); });
   box.querySelector('[data-open-r]').onclick = () => { FX.play('click'); openPanel({ kind: 'rewards' }); };
 }
+function paintPhoneBadge() {
+  if (!me) return;
+  const pending = me.mailN > 0 || !!me.bills?.length || achTodo().length > 0 ||
+    chatNew() || tbOwed().length > 0 || (job('rider') && me.jobs?.some(j => j.state === 'open'));
+  $('#phoneBtn')?.classList.toggle('has', !!pending);
+  $('#fmPI')?.classList.toggle('has', !!pending);
+}
+
 function paintHud() {
   try { nbHudApply(); } catch { }
   if (pendingDaily && !dailyWait() && !panel && !$('.hatchPop')) { const d = pendingDaily; pendingDaily = null; setTimeout(() => showDaily(d), 1500); }
   if (!me) return;
   const c = G.careers[me.career];
-  if (window.__lastCar !== undefined && window.__lastCar === 'none' && me.career !== 'none' && CAREER_TARGET[me.career]) setGuide(me.career === 'rider' && !lic('driving') ? 'dealer' : CAREER_TARGET[me.career], true);   // just hired: arrow to the first workplace
+  if (window.__lastCar !== undefined && window.__lastCar === 'none' && me.career !== 'none' && CAREER_TARGET[me.career] && !obOn()) setGuide(me.career === 'rider' && !lic('driving') ? 'dealer' : CAREER_TARGET[me.career], true);   // just hired: arrow to the first workplace
   window.__lastCar = me.career;
   if ((me.docjob?.dest || '') !== (window.__docDest || '')) { const o = targetOf(window.__docDest); if (guide && o && guide.x === o.x && guide.y === o.y) { guide = null; paintNav(); } window.__docDest = me.docjob?.dest || ''; if (me.docjob) setGuide(me.docjob.dest, true); }   // a new envelope: point the way · none any more: its arrow goes too
   $('#card').classList.toggle('admin', !!me.admin); $('#godBtn').classList.toggle('hidden', !me.admin); { const fb = $('#flyBtn'); if (fb) { fb.classList.toggle('hidden', !me.admin); fb.classList.toggle('on', !!me.god?.fly); } }
@@ -327,7 +338,8 @@ function paintHud() {
   $('#statusBox').classList.toggle('hidden', !chips.length && !jobC); guestBar(!!me?.guest);
   { const n = me.mailN || 0, f = $('#mailFab'); if (f) { f.classList.toggle('hidden', !n); $('#mailFabN').textContent = n > 9 ? '9+' : n; if (!f.onclick) f.onclick = () => openPanel({ kind: 'mail' }); } }
   { const lv = 'Lv.' + (me.lv || 1), e = $('#meLv'); if (e && e.textContent !== lv) e.textContent = lv; }   // 🎀 Career Level ribbon: me.lv = the current career's level (same number as the job label), not an account level (body.nlt shows it; #lvRing stays the job EXP ring)
-  paintPortrait(); $('#phoneBtn').classList.toggle('has', (me.mailN || 0) > 0 || (me.bills || []).length > 0 || achTodo().length > 0 || chatNew() || tbOwed().length > 0);
+  paintPortrait();
+  paintPhoneBadge();
   const dzBox = $('#dzChips'), fold = lsGet('lt_stFold') === '1', html = jobC + (!chips.length ? '' : fold ? `<span class="chip ${chips.some(x => x.includes('chip bad')) ? 'bad' : 'study'}" data-dz="_fold">📋 สถานะ ${chips.length} ▸</span>` : (() => { const bad = c => /chip (bad|warnc)/.test(c), up = chips.filter(c => !bad(c)), dn = chips.filter(bad); return (up.length ? `<div class="bfRow"><b class="bfT">${tr('บัพ')}</b>${up.join('')}</div>` : '') + (dn.length ? `<div class="bfRow dn"><b class="bfT">${tr('ดีบัพ')}</b>${dn.join('')}</div>` : ''); })() + '<span class="chip" data-dz="_fold">◂ ซ่อน</span>');   // ✨ buffs row, 💢 debuffs row (user ask 13 Dec)   // 📋 tap to fold the status chips (they cover the map on phones)
   if (dzBox.dataset.h !== html) { dzBox.dataset.h = html; dzBox.innerHTML = html; dzBox.querySelectorAll('[data-dz]').forEach(c => c.onclick = () => dzInfo(c.dataset.dz)); bindSpr(dzBox); }
   if (me.money !== nbMoneyLast) { nbMoneyPrev = nbMoneyLast ?? me.money; nbMoneyLast = me.money; }
@@ -354,7 +366,6 @@ function paintHud() {
   $('#begBtn').innerHTML = me.pose === 'beg' ? '<span>🧍</span><small>ลุก</small>' : '<span>🥣</span><small>ขอทาน</small>';
 
   paintNav();
-  $('#phoneBtn').classList.toggle('has', job('rider') && (me.jobs || []).some(j => j.state === 'open'));
   const dn = $('#downView');
   if (me.down) {
     dn.classList.remove('hidden');

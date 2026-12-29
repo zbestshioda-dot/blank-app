@@ -5,7 +5,8 @@ const growMul = (rain, drought, tier) => (rain ? 0.5 : drought ? 1.6 : 1) * (1 -
 // soil tiles cost a third of the seed price each, rounded up per tile; energy: 0.8 a tile, at least 2
 const soilCost = (seed, n) => ({ seed: Math.ceil(seed / 3), cost: Math.ceil(seed / 3) * n, energy: Math.max(2, Math.ceil(n * .8)) });
 // ⛏️ digging your own soil with a hoe (bought once): 2 energy a cell, the dug cell is a free soil tile (worth nothing when thrown away)
-const HOE_PRICE = 500, DIG_EN = 5, WATER_EN = 1, DIG_MAX = 60;
+const HOE_PRICE = 500, DIG_EN = 5, WATER_EN = 1, DIG_MAX = 60, DIG_MORE = 5;   // DIG_MORE = cells more for every far zone of the yard (28 Dec)
+const digMax = a => DIG_MAX + DIG_MORE * (a.yz || []).filter(z => z >= 9).length;
 // 🚿 the can waters one cell at a time, never a whole bed (user-set 24 Dec): 1 energy a cell, so a bed costs what the old whole-bed button took (it was 5 a cell by hand)
 // 🧺 the town market pays half the market price for home-grown produce (the farm buyer's old rate: that map is gone), other goods 30%
 const CROP_RATE = .5;
@@ -35,7 +36,15 @@ const shopPrice = (id, CROPS) => TOOL_PRICE[id] || (/^sd_/.test(id) && Object.ha
 // plant up to n cells: free seeds first, then seed packets from the bag -> { free, bag, n (cells planted), energy }
 const plantFrom = (a, crop, n) => { const f = Math.min(n, freeLeft(a)[crop] || 0), b = Math.min(n - f, a.inv?.[seedId(crop)] || 0); return { free: f, bag: b, n: f + b }; };
 const FIELD_SEEDS = 3;   // 🌱 the old big vegetable bed (gfield) takes 3 seeds a planting (same as its old seed price)
-module.exports = { SOW_EN, PICK_EN, PICK_ROUND, seedsOf, pickCounts, fillIn, CROP_RATE, npcRate, FIELD_SEEDS, TOOL_PRICE, seedId, seedPrice, shopPrice, plantFrom, growMul, soilCost, HOE_PRICE, DIG_EN, WATER_EN, DIG_MAX, isDug, digKey, dugCount, FREE_SEEDS, freeLeft, plantCost, useFree };
+module.exports = { SOW_EN, PICK_EN, PICK_ROUND, seedsOf, pickCounts, fillIn, CROP_RATE, npcRate, FIELD_SEEDS, TOOL_PRICE, seedId, seedPrice, shopPrice, plantFrom, growMul, soilCost, HOE_PRICE, DIG_EN, WATER_EN, DIG_MAX, digMax, isDug, digKey, dugCount, FREE_SEEDS, freeLeft, plantCost, useFree };
+
+// 👨‍🌾 a hired gardener: every cell you sow is watered at once (as well as your own can does it) and grows 15% faster. No star and no giant for his work:
+// those raise what a crop sells for, and he must take money out of the town, never bring more in. One press = one real day more, GARD.max days ahead at most.
+const GARD = { price: 3000, max: 7, fast: .85 }, DAY = 864e5;
+const gardOn = (a, t) => (a.gdn || 0) > t;
+const gardMore = (a, t) => { const to = Math.max(a.gdn || 0, t) + DAY; return to > t + GARD.max * DAY ? 0 : to; };   // hired until when after one more day; 0 = full
+const gardTend = (pl, t, canCut) => { if (pl[1] > t) pl[1] = t + (pl[1] - t) * (100 - canCut) / 100 * GARD.fast; };
+Object.assign(module.exports, { GARD, gardOn, gardMore, gardTend });
 
 // Mar–May, Jun–Aug, Sep–Nov, Dec–Feb. The fishing calendar is independent.
 const gardenSeason = month => Math.floor(((month + 10) % 12) / 3);

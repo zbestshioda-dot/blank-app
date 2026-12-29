@@ -26,7 +26,7 @@ function guideTalk(n) {
   const back = { label: '↩️ กลับ', fn: () => menu(['มีอะไรอยากถามอีกไหมจ๊ะ']) };
   const menu = lines => dialog({ ...base, lines, instant: true, main: 1, choices: [
     { label: '🧭 พาไปที่...', cls: 'big primary', fn: () => dialog({ ...base, instant: true, lines: ['อยากไปไหนจ๊ะ เดี๋ยวพี่ชี้ทางให้ เดินตามลูกศรสีเหลืองไปได้เลย'], choices: [...GUIDE_GO.map(([l, k]) => ({ label: l, fn: () => { dialogClose(); setGuide(k); } })), back] }) },
-    ...goalsOf(sf).map(g => ({ ...g, cls: 'goal' })), { label: '📔 ในเมืองมีอะไรเล่นบ้าง', fn: () => { dialogClose(); FN.openTour(); } }, { label: '🎬 สอนเล่นหน่อย', fn: () => { dialogClose(); nsHow(true); } }, ...GUIDE_TOPICS.map(([l, ls]) => ({ label: l, fn: () => menu(ls) })),
+    ...goalsOf(sf).map(g => ({ ...g, cls: 'goal' })), { label: '🌱 อยากลองใช้ชีวิตแบบไหนดี', fn: () => { dialogClose(); nsWays(1); } }, { label: '📔 ในเมืองมีอะไรเล่นบ้าง', fn: () => { dialogClose(); FN.openTour(); } }, { label: '🎬 สอนเล่นหน่อย', fn: () => { dialogClose(); nsHow(true); } }, ...GUIDE_TOPICS.map(([l, ls]) => ({ label: l, fn: () => menu(ls) })),
     ...(chatOf(sf).length ? [{ label: '💞 คุยเล่นกับพี่ฟ้า', fn: () => dialog({ ...base, instant: true, lines: [GUIDE_HI[Math.floor(Math.random() * GUIDE_HI.length)]], choices: [...chatOf(sf), back] }) }] : []),
     { label: '👋 ขอบคุณนะ', fn: dialogClose }] });
   const tip = !me.vehicles?.length && (me.money || 0) < 2000 ? 'ยังไม่มีเงินใช่ไหม ลองไปตกปลาก่อนเลย พี่พาไปหาน้าเล็กได้นะ' : me.career === 'none' ? 'ยังไม่มีงานทำเหรอ ลองดูว่ามีอาชีพอะไรบ้างสิ' : 'วันนี้อยากรู้อะไรจ๊ะ';
@@ -37,7 +37,7 @@ const misWait = () => Math.max(0, Math.ceil(((me?.misAt || 0) - (Date.now() + cl
 let misReadyT = 0;
 function misReadyWatch() {
   clearTimeout(misReadyT); const w = misWait(); if (!w || me.mis) return;
-  misReadyT = setTimeout(() => { if (me && !me.mis && !misWait()) { FX.play('chime'); toast('มีภารกิจใหม่แล้ว! ไปรับได้ที่ NPC อาชีพของคุณ', '📋'); } }, w * 1000 + 300);
+  misReadyT = setTimeout(() => { if (me && !me.mis && !misWait()) { FX.play('chime'); if (!misOnward()) toast('มีภารกิจใหม่แล้ว! ไปรับได้ที่ NPC อาชีพของคุณ', '📋'); if (panel?.kind === 'career') refreshPanel(true); } }, w * 1000 + 300);
 }
 const MAYOR_HI = ['สวัสดีท่านนายก! 🙇', 'ท่านนายกมาแล้ว! ยินดีต้อนรับ 🏛️', 'ขอบคุณที่ดูแลเมืองนะท่านนายก 🙏', 'ท่านนายกแวะมาเยี่ยม ดีใจจัง ✨'];
 // 💁 a desk: ONE big button for what the place is for, the goals waiting here beside it, everything else under 💬 (it was 9–10 equal buttons, 2–3 taps deep)

@@ -29,7 +29,7 @@ const PET_VOICE = { shiba: 'dog', golden: 'bigdog', corgi: 'dog', pug: 'dog', hu
 let ckLive = null;
 const OPN = { chop: ['🔪', 'สับ'], fry: ['🍳', 'ผัด'], boil: ['🍲', 'ต้ม'], grill: ['🔥', 'ย่าง'] };
 const AT_ST = { board: 'k_board', pan: 'k_pan', pot: 'k_pot', grill: 'k_grill', plate: 'k_plate', pantry: 'k_pantry' };
-const cookSteps = r => '<span class="keepEmo">' + Object.keys(r.in).map(i => `${G.items[i].icon}${(r.ops?.[i] || []).map(o => OPN[o][0]).join('')}`).join(' + ') + ' → 🍽️</span>';   // keepEmo: the steps are pictures only (noemoji.js would blank them)
+const cookSteps = r => '<span class="keepEmo">' + Object.keys(r.in).map(i => `${(G.items[i] || G.any[i]).icon}${(r.ops?.[i] || []).map(o => OPN[o][0]).join('')}`).join(' + ') + ' → 🍽️</span>';   // keepEmo: the steps are pictures only (noemoji.js would blank them)
 function cookState(cp) {                      // 0..1 progress, and whether it is ready / ruined
   const c = me.cook; if (!c) return {};
   const op = cp.ops[cp.k], now0 = Date.now() + clockOff;

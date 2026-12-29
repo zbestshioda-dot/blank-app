@@ -27,10 +27,15 @@ function miniOpen(g) {
     const b = /^[123]$/.test(k) ? el.querySelectorAll('.mgOpts button')[k - 1] : /^(e| |Enter)$/.test(k) ? el.querySelector('.mgBig') : null; if (!b) return 0;
     b.dispatchEvent(new PointerEvent(up ? 'pointerup' : 'pointerdown', { cancelable: true })); return 1;
   };
-  if (g.g === 'photo') return phGame(el, g, head, r => { if (!g.own) return done(r); el.remove(); send({ t: 'photo', op: 'snap', ...r }); });   // 📸 photogame.js
-  if (g.g === 'cook') return cookMini(el, g, head, done);   // 🍳 staffview.js
+  if (g.g === 'photo') { phGame(el, g, head, r => { if (!g.own) return done(r); el.remove(); send({ t: 'photo', op: 'snap', ...r }); }); return mgSkip(el, g, done); }   // 📸 photogame.js
+  if (g.g === 'cook') { cookMini(el, g, head, done); return mgSkip(el, g, done); }   // 🍳 staffview.js
   const mk = { song: songMini, wipe: wipeMini, carry: carryMini, ride: rideMini, haggle: haggleMini, sort: sortMini, torch: torchMini, pick: pickMini, mash: mashMini, stew: stewMini, cool: coolMini, milk: milkMini, eggs: eggsMini, feed: feedMini }[g.g] || (CGM[g.g] || CGS[g.g] ? cgMini : tapMini);   // misgames.js, jobminis.js, staffview.js (chef), armgame.js (stare-down), careergames.js
-  mk(el, g, head, done);
+  mk(el, g, head, done); mgSkip(el, g, done);
+}
+// ⏩ the job's step without its game (user-set 28 Dec): the same pay, only the star of a well-played game is missing
+function mgSkip(el, g, done) {
+  if (g.own || g.study) return; const b = document.createElement('button'); b.className = 'mgSkip'; b.innerHTML = '<b>ทำเลย ไม่เล่นเกม</b><small>ค่าจ้างเท่าเดิม เล่นเกมได้ทิปเพิ่ม</small>'; el.appendChild(b);
+  let off = 0; b.addEventListener('click', e => { e.stopPropagation(); if (off || el.classList.contains('mgNew')) return; off = 1; FX.play('pop'); done({ skip: 2 }); });
 }
 // (a question card waiting in the corner doesn't hold it back: people leave those for minutes)
 // ⚡ standing still at the work spot brings the step's mini-game up by itself, once (it used to wait for the action button: whoever just stood there lost a star for a game they never saw)
@@ -49,7 +54,7 @@ function starPop(m) {
   const extra = [m.tip ? `💸 ทิป ${n(m.tip)}` : '', m.early ? '⚡ ทำเร็ว +25%' : '', m.fans ? `😍 ลูกค้าประจำ ${m.fans} คน` : ''].filter(Boolean);
   el.innerHTML = `<b class="spT">${m.icu ? '✅ ช่วยชีวิตสำเร็จ!' : `${m.icon || '✅'} ${esc(m.title || 'งานเสร็จแล้ว')}`}</b>${typeof m.icu === 'string' ? `<small>${esc(m.icu)} ปลอดภัยแล้ว</small>` : ''}
     <div class="spS">${[1, 2, 3].map(i => `<span class="${i <= m.n ? 'on' : ''}" style="animation-delay:${i * .18}s">⭐</span>`).join('')}</div>${m.pay ? `<b class="spLC">+${n(m.pay)} LC</b>` : ''}
-    ${extra.map(x => `<small>${x}</small>`).join('')}${m.ded ? `<small>หัก${esc(m.ded)} · เข้ากระเป๋า ${n(m.net)} LC</small>` : ''}${m.cap ? `<small>วันนี้ทำงานเกิน ${m.cap[0]} ชม. ได้ค่าจ้าง ${m.cap[1]}%</small>` : ''}${m.why ? `<small class="spW">เสียดาวเพราะ${esc(m.why)}</small>` : ''}`;
+    ${extra.map(x => `<small>${x}</small>`).join('')}${m.ded ? `<small>หัก${esc(m.ded)} · เข้ากระเป๋า ${n(m.net)} LC</small>` : ''}${m.cap ? `<small>วันนี้ทำงานเกิน ${m.cap[0]} ชม. ได้ค่าจ้าง ${m.cap[1]}%</small>` : ''}${m.why ? `<small class="spW">${m.why === 'ข้ามมินิเกม' ? 'เล่นมินิเกมเองได้ดาวและทิปเพิ่ม' : `เสียดาวเพราะ${esc(m.why)}`}</small>` : ''}`;
   stage(el, 3400, { shapes: ['', 'low', 'flat'], show: () => FX.play(m.n === 3 ? 'levelup' : 'ding') });
 }
 const MIS_K = { twist: '🔀', go: '🚶', find: '🔍', collect: '🧺', deliver: '🤝', work: '🛠️', chase: '🏃', escort: '👫', talk: '💬' };
@@ -68,6 +73,8 @@ function misBox0(m, cd) {
   const steps = m.steps.map((s, j) => `<li class="${s.done ? 'done' : j === m.i ? 'cur' : ''}">${s.done ? '✅' : j === m.i ? '👉' : '▫️'} ${MIS_K[s.k] || ''} ${esc(s.label)}</li>`).join('');
   return `<div class="jobbox">${m.exam ? '<b class="tag">🎖️ สอบ: ต้องได้ 2 ดาว</b> ' : ''}${m.icon} <b>${esc(m.title)}</b> · เหลือเวลา <b class="miscd"></b><br><small>${esc(m.story)}</small><ul class="misSteps">${steps}</ul>${B('ยกเลิกภารกิจ', { t: 'mission', op: 'quit' })}</div>`;
 }
+// ⏭️ seconds left to take the next mission without walking back to the desk (server/misoffer.js onward)
+const misOnward = () => { const l = Math.ceil(((me?.misOn || 0) - Date.now() - clockOff) / 1000), A = AREA[areaOf(P.get(myId)?.x, P.get(myId)?.y)?.id]; return l > 0 && !me.mis && me.career !== 'none' && MIS_CAREERS.includes(me.career) && !deskSleeps(me.career) && /^(town|temple)$/.test(A?.id) ? l : 0; };
 function paintMisChip() { const c = $('#misChip'), was = c.classList.contains('hidden'); misChipTxt(); if (was && !c.classList.contains('hidden')) { c._put = 0; popMoved(); } }   // a job just came: its chip takes its place at once (it lay on the map for a second)
 function misChipTxt() {
   { const g = $('#miniG'); if (g?._mi && g._mi !== (me?.mis ? me.mis.t0 + ':' + me.mis.i : '')) g.remove(); }   // that work step is over: its mini-game goes too
@@ -96,6 +103,10 @@ function misChipTxt() {
       if (c.innerHTML !== html) c.innerHTML = html;
       return;
     }
+    const on = misOnward(); if (on) {   // ⏭️ the next one from where you stand
+      const w = misWait(), html = `<i class="mqI">📋</i><span class="mqB"><b class="mcL">${w ? 'งานใหม่กำลังมา' : 'รับงานต่อได้เลย'}</b><span class="mqR"><b class="mcT">${w ? `อีก ${w} วินาที` : `${Math.floor(on / 60)}:${String(on % 60).padStart(2, '0')}`}</b></span></span><span class="chipX">▶</span>`;
+      c.classList.remove('hidden', 'late'); c.classList.add('mq'); if (c._h !== html || !c.querySelector('.mqB')) { c._h = html; c.innerHTML = html; } return;
+    }
     c.classList.add('hidden'); return;
   }
   const left = Math.max(0, Math.ceil((m.until - Date.now() - clockOff) / 1000)), tm = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
@@ -117,6 +128,7 @@ $('#misChip').onclick = () => {
   if (me?.cook && !me.mis) return toast('ทำทีละขั้น: 🧺 หยิบวัตถุดิบ → 🔪 สับ / 🍳 ผัด (ยืนทำ) → 🍲 ต้ม / 🔥 ย่าง (ทิ้งไว้ได้ ระวังไหม้) → 🍽️ โต๊ะจัดจาน → เสิร์ฟที่เคาน์เตอร์', '🍳');
   if (me?.mis) return openPanel({ kind: 'career' });
   if (me?.alms) return roundWalk();
+  if (!me?.mis && misOnward() && $('#misChip .mqB')) return openPanel({ kind: 'career' });
   const pk = me && job('rider') ? (me.jobs || []).filter(j => j.mine && j.state === 'picked') : [];
   if (pk.length) {
     const j = pk[0];

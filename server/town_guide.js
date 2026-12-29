@@ -1,8 +1,8 @@
 'use strict';
 // 🌱 newcomers: first days, starter goals, signs, inviting friends, the town book: what runs in town. Rules = the files required here. Moved out of index.js (how it is joined: server/cmd.js `join`);
 // a value index.js replaces is read and written as `town.name`, so is what a part further down the list in index.js gives.
-const CHEF = require('./chef'), CTC = require('./contacts'), D = require('./data'), FARM = require('./farm'), NBM = require('./newbie'), NX = require('./nextgoal'),
-  OB = require('./onboard'), Q = require('./quests'), TGD = require('./tguide'), TR = require('./tour');
+const CHEF = require('./chef'), CTC = require('./contacts'), D = require('./data'), ANYF = require('./anyfish')(D.ANY), FARM = require('./farm'), NBM = require('./newbie'), NX = require('./nextgoal'),
+  OB = require('./onboard'), PUSH = require('./push'), Q = require('./quests'), TGD = require('./tguide'), TR = require('./tour');
 module.exports = town => {
 const {
   ST, accounts, areaId, credit, earn, feed, furnOf, givePet, inOwnHome, isAdmin, jobPay, ledSweep, lk, lvl, markMe, money, now, send, stat, sysMail, toast,
@@ -15,6 +15,8 @@ function nbDaily(a) {
   if (NBM.eggReady(a, day)) { a.nb.egg.h = day; a.sd = true; const id = givePet(a), n = a.nb.egg.n; if (id && n) { a.pnames = { ...(a.pnames || {}), [id]: n }; markMe(a); town.sendRoster(); } }
   if (NBM.giftDue(a, day, town.dayKeyAt(a.nb.t0))) { a.nb.g2 = day; NBM.mark(a, 'day2', now()); sysMail(a, '🎁 ยินดีต้อนรับกลับมาวันที่ 2!\n\nดีใจที่กลับมาเล่นนะ นี่ของขวัญจากเมือง: 🛴 สกู๊ตเตอร์ไฟฟ้าฟรี! เปิดรับได้เลย', NBM.GIFT2); }
 }
+// 🔔 the newcomer's egg hatched while they are away: the phone says so once
+setInterval(() => { try { const t = now(), day = town.dayKey(); for (const o of accounts.values()) if (NBM.eggCall(o, day, t)) { const e = o.nb.egg; e.s = 1; o.sd = true; town.dirty = true; PUSH.send(o, '🐣 ไข่ของคุณฟักแล้ว!', `${e.n ? 'เจ้า' + e.n : 'ลูกสัตว์ตัวแรก'}ออกจากไข่แล้ว เข้ามาดูว่าเป็นตัวอะไร`, { tag: 'nbegg' }); } } catch (e) { console.error('nbEggTick', e.message); } }, 60e3).unref?.();
 // ------------------------------------------------------------------ invite friends: a code to share; the new player gets an egg, the inviter an egg + 10 gems (in the mailbox)
 const REF = { gems: 10, max: 20, newHours: 72, needMin: 30 };   // the inviter is paid once the friend has really played 30 minutes
 function refCode(a) {
@@ -131,7 +133,7 @@ function obEv(a, key) {
   earn(a, r.money, true); if (r.gems) a.gems = (a.gems || 0) + r.gems;
   toast(a, r.fin ? `🎉 จบช่วงเริ่มต้นแล้ว! ได้ ${money(r.money)} + 💎${r.gems} · ปุ่มทั้งหมดเปิดแล้ว` : `✅ ${r.step.text} · ได้ ${money(r.money)}`, r.fin ? '🎉' : '✅');
   send(a, { t: 'ob', s: a.ob.s, fin: r.fin ? 1 : 0 }); markMe(a);
-  if (r.fin) nxStart(a);
+  if (r.fin) { nxStart(a); town.meetAsk(a, 'dam', 1); }
 }
 // 🪧 three signs after the starter goals (rules: server/nextgoal.js). Every nxEv call sits where the thing really worked, never on the tap alone
 let nxQuiet = false, nxSeen = 0;   // too many ✕ across the town: the signs stop coming up by themselves (looked at once an hour)
@@ -143,20 +145,31 @@ function nxCtx(a) {
   const near = L => { const d = L.filter(Boolean).map(s => far(s.x, s.y)).filter(v => v != null); return d.length ? Math.min(...d) : null; }, yard = D.YARDS[a.house], free = FARM.freeLeft(a), d = town.dayKey();
   return {
     fish: Object.entries(a.inv || {}).reduce((n, [id, q]) => n + (q > 0 && D.ITEMS[id]?.kind === 'fish' && !D.ITEMS[id].nosell ? q : 0), 0),
-    had: id => TR.has(a, NX.GOALS[id].st), cook: D.RECIPES.some(R => Object.entries(R.in).every(([k, n]) => (a.inv?.[k] || 0) >= n)),   // 📔 has its stamp already · 🍳 the bag holds what a dish needs
+    had: id => TR.has(a, NX.GOALS[id].st), cook: D.RECIPES.some(R => ANYF.can(R, a.inv || {}, D.ITEMS)),   // 📔 has its stamp already · 🍳 the bag holds what a dish needs
     favour: D.FOLK.town.some(f => a.folk?.[f.id]?.req !== d), story: !town.msOf(a).end, home: inOwnHome(a),
     veg: a.house >= 0 && Math.max(free.carrot || 0, free.strawberry || 0) >= FARM.FIELD_SEEDS && (a.furniture || []).some(k => town.fbase(k) === 'gfield' && a.fpos?.[k]?.[0] === town.YARD_FL && !a.ycrops?.[k]),
     dist: id => near(id === 'chat' ? town.npcs.filter(n => town.FOLK_DEF[n.fid]) : id === 'veg' ? [yard] : (NX.GOALS[id].at || []).map(k => ST[k])),
   };
 }
 function nxStart(a, quiet) { if (NX.start(a, nxCtx(a), quiet)) { markMe(a); if (NX.auto(a, nxStop())) send(a, { t: 'next', pop: 1 }); } }
+const nxGift = (a, id) => { const k = id === 'furn' && NX.gift(a), f = k && D.FURNITURE[k]; if (f) { a.furniture = [...(a.furniture || []), k]; town.wdAt = 0; toast(a, `ได้ ${f.icon}${f.name} ฟรี 1 ชิ้น อยู่ในคลังบ้านแล้ว`, '🎁'); } };
+// 🌱 the life a newcomer picked: fish = the calm first steps (OB), the others = their goals one by one in the signs' bar
+function wayPick(a, k) {
+  k = OB.way(a, k, now()); if (!k) return; a.sd = true;
+  if (k === 'pet' && a.nb && !a.nb.egg) { a.nb.egg = { d: town.dayKey(), at: NBM.eggAt(now()) }; NBM.mark(a, 'egg', now()); }   // 🥚 the same first egg everybody gets, just now instead of after the first fish sale
+  if (OB.AT_HOME.includes(k)) { town.goHome(a); const y = k === 'veg' && inOwnHome(a) && D.YARDS[a.house]; if (y) town.teleport(a, y.x + y.fx + 16, y.y + y.fy + 11.6); }
+  const go = OB.WAYS[k] ? NX.way(a, nxCtx(a), OB.WAYS[k], OB.WAY_PAY) : ''; nxGift(a, go);
+  markMe(a); send(a, { t: 'way', k, go }); if (OB.WAYS[k] && !go) send(a, { t: 'next', pop: 1 });
+}
+function wayEnd(a) { earn(a, OB.END.money, true); a.gems = (a.gems || 0) + OB.END.gems; toast(a, `🎉 เริ่มชีวิตใหม่ได้แล้ว! ได้อีก ${money(OB.END.money)} + 💎${OB.END.gems}`, '🎉'); town.meetAsk(a, 'dam', 1); }   // 📅 the first life ends with something for tomorrow
 function nxEv(a, key, n = 1) {
-  town.mtEv(a, key);   // 🤝 the pair book of a newcomer and a helper (town_mentor.js): the helper has no signs
+  town.meetEv(a, key); town.mtEv(a, key);   // 📅 an appointment (town_meet.js) · 🤝 the pair book of a newcomer and a helper (town_mentor.js): the helper has no signs
   if (!a.nx) return;
   const r = NX.ev(a, key, n, () => nxCtx(a), town.dayKey()); if (!r) return;
   markMe(a); if (!r.done) return;
   if (r.pay) { ledSweep(a); credit(a, r.pay); ledSweep(a, '🪧 ป้าย 3 ทาง'); }
-  const quiet = nxStop(); send(a, { t: 'next', done: NX.GOALS[r.id].t, pay: r.pay, pop: !r.box && NX.auto(a, quiet) ? 1 : 0, b: r.b, box: !r.box ? 0 : NX.boxAuto(a, quiet) ? 2 : 1 });   // box 2: opens by itself
+  if (r.go) nxGift(a, r.go); if (r.fin) wayEnd(a);
+  const quiet = nxStop(); send(a, { t: 'next', w: r.go || '', fin: r.fin || 0, done: NX.GOALS[r.id].t, pay: r.pay, pop: !r.box && !r.go && NX.auto(a, quiet) ? 1 : 0, b: r.b, box: !r.box ? 0 : NX.boxAuto(a, quiet) ? 2 : 1 });   // box 2: opens by itself
 }
 function furnGive(a, id) {   // a piece as a present: into the home, or into storage for the next one
   const f = D.FURNITURE[id], home = a.hown ? 'furniture' : 'keep'; if (!f) return; let k = id; for (let n = 2; furnOf(a).includes(k); n++) k = id + '#' + n;
@@ -172,7 +185,7 @@ function nxOpen(a, i) {   // 🎁 the box of five goals: one of the three gifts
 
 // 📔 the town book (rules: server/tour.js). Every change of a player ends in meView: that is where a new stamp is noticed, whatever way it was earned
 function tourSync(a) {
-  const r = TR.sync(a, town.dayNum()); if (!r.first && !r.got.length) return; a.sd = true; town.dirty = true;
+  const r = TR.sync(a, town.dayNum()), n = (!a.ob || a.ob.done) && TR.daily(a, town.dayNum()); if (!r.first && !r.got.length && !n) return; a.sd = true; town.dirty = true;   // (n: today's "ลองอันนี้", not before the first lessons are over)
   if (r.got.length && a.ws) setImmediate(() => { if (!a.ws) return; send(a, { t: 'tour', got: r.got }); for (const k of r.got) nxEv(a, 't.' + k); });
 }
 const tourSee = a => { if (a.guest) return null; tourSync(a); return TR.view(a); };
@@ -192,10 +205,10 @@ function nxMsg(a, m) {
   if (!a.nx || !town.cd(a, 'nx' + String(m.op).slice(0, 5), 120, true)) return;
   if (m.op === 'pick') {
     const id = NX.pick(a, Math.trunc(+m.i), nxCtx(a)); markMe(a);
-    const k = id === 'furn' && NX.gift(a), f = k && D.FURNITURE[k];
-    if (f) { a.furniture = [...(a.furniture || []), k]; town.wdAt = 0; toast(a, `ได้ ${f.icon}${f.name} ฟรี 1 ชิ้น อยู่ในคลังบ้านแล้ว`, '🎁'); }
+    nxGift(a, id);
     return send(a, { t: 'next', go: id });
   }
+  if (m.op === 'free') { if (!NX.free(a, nxCtx(a))) return; markMe(a); return send(a, { t: 'next', pop: 1 }); }   // another way than the one picked at the start
   if (m.op === 'box') return nxOpen(a, Math.trunc(+m.i));
   if (m.op === 'shown') NX.shown(a, nxStop()); else if (m.op === 'x' || m.op === 'idle') NX.closed(a, m.op); else if (m.op === 'off') NX.setOff(a, m.on ? 0 : 1); else return;
   markMe(a);
@@ -203,7 +216,7 @@ function nxMsg(a, m) {
 function quest(a, type, n = 1, catchInfo = null) {
   ledSweep(a);
   if ((type === 'work' || type === 'deliver' || type === 'treat' || type.startsWith('job_') || type === 'sell' && a.career === 'merchant') && now() - (a._jd || 0) > 1500) { a._jd = now(); stat(a, 'jobDone'); tgRun(a, 'job'); nxEv(a, 'task'); }   // 📕 any career task (one per action, even if it fires two quest types)
-  nbEv(a, type === 'eat' ? 'buy' : type, n); obEv(a, type); town.coopEv(a, type, n); tgRun(a, 'q.' + type); nxEv(a, 'q.' + type, n);
+  nbEv(a, type === 'eat' ? 'buy' : type, n); obEv(a, type); town.coopEv(a, type, n); town.wkEv(a, 'q', type, n); tgRun(a, 'q.' + type); nxEv(a, 'q.' + type, n);
   const evs = Q.progress(a, type, n); ledSweep(a, '📜 รางวัลเควสต์');
   for (const e of evs) {
     if (catchInfo) catchInfo.quests.push(e);
@@ -234,7 +247,7 @@ function tradePrices(a) {
 }
 
 return {
-  GUIDES_OFF, NB, NB_END, REF, furnGive, msat, n3Claim, n3View, nbDaily, nbEv, nbWelcomeChat, nxAt, nxEv, nxMsg, nxStart, obEv, quest, refSend, refUse, tgRun, tourHint,
+  GUIDES_OFF, NB, NB_END, REF, furnGive, msat, n3Claim, n3View, nbDaily, nbEv, nbWelcomeChat, nxAt, nxEv, nxMsg, nxStart, obEv, quest, refSend, refUse, tgRun, tourHint, wayPick,
   tourMsg, tourSee, tradePrices, wstock, wstockView,
 };
 };

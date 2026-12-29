@@ -4,22 +4,22 @@
 // the HUD opening step by step (body.obL0..2), a spotlight that makes you press the real button, button labels,
 // long-press help (0.4 s) and the ❓ list of every button. Other players stay hidden until the social step.
 const obOn = () => !!me?.ob && !me.ob.done && (me.ob.s || 0) < (me.ob.n || 5);
-const obLvl = () => obOn() ? Math.min(me.ob.s || 0, 3) : 3;   // 0 walk + action · 1 + bag, stats · 2 + map, clock · 3 everything
+const obLvl = () => obOn() ? me.ob.lv ?? Math.min(me.ob.s || 0, 3) : 3;   // 0 walk + action · 1 + bag, stats · 2 + map, clock · 3 everything
 const obHideOther = p => obLvl() < 3 && !!me && p.id !== myId && !(p.npc && !p.bot);   // used by inMyDim (zombie.js): NPCs stay
 // spotlights: one at a time, each once (remembered on this phone); hints leave movement and other controls available
 const OB_SPOTS = [
-  { id: 'talk', sel: '#actBtn', t: 'กดปุ่มโต้ตอบ คุยกับลุงจุก', when: () => me.ob.s === 0 && near?.id === 'staff_beggar' },
-  { id: 'bag', sel: '#bagBtn', t: 'เปิดกระเป๋า แล้วกินขนมปัง', when: () => me.ob.s === 1 },
-  { id: 'cast', sel: '#actBtn', t: 'กดปุ่มใหญ่ เหวี่ยงเบ็ด', when: () => me.ob.s === 3 && near?.id === 'water' && !me.cast },
-  { id: 'shop', sel: '#actBtn', t: 'กดปุ่มใหญ่ เข้าร้านขายปลา', when: () => me.ob.s === 4 && near?.type === 'fishclub' },
-  { id: 'sellall', sel: '#panel [data-m*="fishSellAll"]', t: 'กดขายปลา รับเงิน', inP: 1, when: () => me.ob.s === 4 && panel?.kind === 'fishclub' },
+  { id: 'talk', sel: '#actBtn', t: 'กดปุ่มโต้ตอบ คุยกับลุงจุก', when: () => me.ob.id === 'talk' && near?.id === 'staff_beggar' },
+  { id: 'bag', sel: '#bagBtn', t: 'เปิดกระเป๋า แล้วกินขนมปัง', when: () => me.ob.id === 'eat' },
+  { id: 'cast', sel: '#actBtn', t: 'กดปุ่มใหญ่ เหวี่ยงเบ็ด', when: () => me.ob.id === 'fish' && near?.id === 'water' && !me.cast },
+  { id: 'shop', sel: '#actBtn', t: 'กดปุ่มใหญ่ เข้าร้านขายปลา', when: () => me.ob.id === 'sell' && near?.type === 'fishclub' },
+  { id: 'sellall', sel: '#panel [data-m*="fishSellAll"]', t: 'กดขายปลา รับเงิน', inP: 1, when: () => me.ob.id === 'sell' && panel?.kind === 'fishclub' },
 ];
 const OBX = { spot: null, egg: false, rewardAt: 0, seen: new Set() };
 try { JSON.parse(localStorage.getItem('lt_obspot') || '[]').forEach(k => OBX.seen.add(k)); } catch { }
 const obSeen = id => { OBX.seen.add(id); try { localStorage.setItem('lt_obspot', JSON.stringify([...OBX.seen])); } catch { } };
 function obNear(st, r) { const s = STN(st), m = P.get(myId); return !!s && !!m && Math.hypot(m.x - s.x, m.y - s.y) <= (s.r || 1.3) + r; }
 const obVis = el => { if (!el) return false; const r = el.getBoundingClientRect(); return r.width > 4 && r.height > 4 && r.bottom > 0 && r.top < innerHeight && getComputedStyle(el).visibility !== 'hidden'; };
-const obBusy = cards => !!(me?.cast || msQ || $('.nbFishPop, .catchPop, #hqHud, #dailyWrap:not(.hidden)') || panel || dlgQ || (!cards && $('#reqs .req, #reqTop .req')) || $('.hatchPop') || !$('#mapView')?.classList.contains('hidden') || !$('#tut')?.classList.contains('hidden'));
+const obBusy = cards => !!(me?.cast || msQ || $('.nbFishPop, .catchPop, #hqHud, #cabG, #fairG, #dailyWrap:not(.hidden), #mg:not(.hidden)') || panel || dlgQ || (!cards && $('#reqs .req, #reqTop .req')) || $('.hatchPop') || !$('#mapView')?.classList.contains('hidden') || !$('#tut')?.classList.contains('hidden'));
 const obWalking = () => !!(guide && autoNav);
 const obPopupBlocked = () => obOn() || OBX.egg || OBX.rewardAt || pendingDaily || obBusy() || obWalking();
 function obEl(id, tag = 'div') { let e = document.getElementById(id); if (!e) { e = document.createElement(tag); e.id = id; document.body.appendChild(e); } return e; }
@@ -42,9 +42,9 @@ function obTick() {
   if (!on) { tr0?.remove(); sk?.remove(); obSpot(null); $('#obArrow')?.remove(); return; }
   // the goal line: one line, top centre, below the stats card once that shows
   const label = me.ob.id === 'fish' && near?.id === 'water' ? 'กดปุ่มใหญ่ เหวี่ยงเบ็ด' : OB_LABELS[me.ob.id] || me.ob.text;
-  const t = obEl('obTrack', 'button'), txt = `${me.ob.s + 1}/${me.ob.n} ${tr(label || '')}`;
-  if (t.dataset.k !== txt) { t.dataset.k = txt; t.innerHTML = `<i>🎯</i><span>${esc(txt).replace(/(\d) (?=LC\b)/g, '$1&nbsp;').split(' ').map(w => `<span>${w}</span>`).join(' ')}</span>`; t.onclick = obPoint; }
-  const card = $('#card'), cr = L >= 1 && obVis(card) ? card.getBoundingClientRect() : null;
+  const t = obEl('obTrack', 'button'), go = me.ob.go && !guide && near?.id !== obGo() && !(me.ob.id === 'fish' && near?.id === 'water'), txt = [me.ob.s, label, me.ob.m, go ? 1 : 0].join('|');
+  if (t.dataset.k !== txt) { t.dataset.k = txt; t.innerHTML = `<i>${ngPic(OB_PIC[me.ob.id] || 'hud/where')}</i><span><b>${esc(tr(label || ''))}</b><small>${esc(tr('ขั้นที่'))} ${me.ob.s + 1}/${me.ob.n}${me.ob.m ? ngCoin(me.ob.m) : ''}</small></span>${go ? `<u>${esc(tr('พาไป'))}</u>` : ''}`; t.onclick = obPoint; }
+  const card = $('#card .sTop') || $('#card'), cr = L >= 1 && obVis(card) ? card.getBoundingClientRect() : null;
   let top = cr && cr.right > innerWidth * .3 ? Math.round(cr.bottom + 6) : 8;
   const busy = obBusy();
   t.style.top = top + 'px'; t.style.visibility = busy || top < 2 ? 'hidden' : '';
@@ -69,15 +69,16 @@ function obSpot(sp) {
 // Hints never consume movement, map or fishing input.
 addEventListener('pointerdown', e => {
   const sp = OBX.spot;
-  if (sp && $(sp.sel)?.contains(e.target)) { obSeen(sp.id + ':' + me.ob.s); obSpot(null); }
+  if (sp && $(sp.sel)?.contains(e.target)) { if (!sp.inP) obSeen(sp.id + ':' + me.ob.s); obSpot(null); }
 }, true);
 const OB_LABELS = {
-  talk: 'แตะไปหาลุงจุก คุยรับ 100 LC',
+  talk: 'ไปคุยกับลุงจุก',
   eat: 'เปิดกระเป๋า กินขนมปัง',
-  pier: 'แตะไปท่าตกปลา',
-  fish: 'แตะไปริมน้ำ ตกปลา 1 ตัว',
-  sell: 'แตะไปขายปลาที่สมาคมประมง',
+  pier: 'ไปท่าตกปลา',
+  fish: 'ตกปลาตัวแรก',
+  sell: 'เอาปลาไปขาย',
 };
+const OB_PIC = { talk: '💬', eat: '🍞', pier: '🎣', fish: '🐟', sell: 'hud/coin' };
 const obGo = () => me.ob.go === 'fishclub' ? fishShop() : me.ob.go;   // sell the fish at whichever shop is nearer
 function obWalk(key) {
   setGuide(key, true, true);
@@ -100,6 +101,30 @@ function obArrowDraw() {
   Object.assign(e.style, { left: Math.round(sx + Math.cos(ang) * R) + 'px', top: Math.round(sy + Math.sin(ang) * R) + 'px', transform: `translate(-50%,-50%) rotate(${ang}rad)` });
 }
 setInterval(obTick, 200);
+// 👆 a newcomer who stands still for a while: a finger on what to touch next, the goal bar or (already there) the big button. Gone at the first step
+const HND = { xy: '', at: 0 };
+function handTick() {
+  const m = me && G && P.get(myId), t = performance.now(), ng = m && ngOn() && (me.nx.w || me.nx.k < 5 && !me.nx.q), e = document.getElementById('nbHand'), ok = ng && placing && !placing.brush && $('#decoBtns:not(.ask) [data-a=ok]');   // ok: the first piece of the home is in hand, ✓ puts it down
+  const xy = m ? m.x.toFixed(1) + ',' + m.y.toFixed(1) : ''; if (xy !== HND.xy || !(obOn() || ng) || obBusy() || guide || STG.cur || NXT.want || NXT.won && t < NXT.won.until || OBX.spot || placing && !ok) { HND.xy = xy; HND.at = t; return e?.remove(); }
+  const c = ng && ngCur(), g = c && ngTgt(c), here = ng ? c && near && (g?.id === near.id || c.id === 'veg' && near.type === 'yfield' || /^fish/.test(c.id) && near.id === 'water' || c.id === 'job' && ngHire()) : near && (near.id === obGo() || me.ob.id === 'fish' && near.id === 'water');
+  if (t - HND.at < (ok || here ? 2500 : 7000)) return e?.remove();
+  const el = ok || (here ? $('#actBtn') : ng ? $('#ngLine') : me.ob.id === 'eat' ? $('#bagBtn') : $('#obTrack')); if (!obVis(el)) return e?.remove();
+  const r = el.getBoundingClientRect(), up = r.top > innerHeight / 2, d = obEl('nbHand'), k = ok ? 'วางตรงนี้เลย' : here ? 'กดปุ่มนี้' : !ng && me.ob.id === 'eat' ? 'แตะเปิดกระเป๋า' : ng && !c ? 'แตะดูว่าทำอะไรได้' : 'แตะตรงนี้ พาไปเลย';
+  if (d.dataset.k !== k + up) { d.dataset.k = k + up; d.className = up ? 'up' : ''; d.innerHTML = `<img src="assets/nlt/act/tap.webp?v=2" alt=""><b>${esc(tr(k))}</b>`; }
+  const w = d.offsetWidth; Object.assign(d.style, { left: Math.round(clamp(r.left + r.width * (up ? .5 : .62) - w / 2, 6, innerWidth - w - 6)) + 'px', top: Math.round(up ? r.top - d.offsetHeight + 10 : r.bottom - 14) + 'px' });
+}
+setInterval(handTick, 250);
+// 🌱 the server took the life I picked: off we go, as soon as the page is closed
+function wayMsg(m) {
+  if (!me?.ob) return; me.ob.w = m.k; if (m.k !== 'fish') me.ob.done = 1;
+  let n = 0; const go = () => { if (!me || n++ > 40) return; if (obBusy() || m.go && me.nx?.g !== m.go) return setTimeout(go, 150); if (m.k === 'fish') obPoint(); else if (ngCur()) ngDo(ngCur()); }; go();
+}
+// the same page opened later (พี่ฟ้า): nothing to pay, she only shows the way
+function wayGo(k) {
+  const home = me.house >= 0;
+  if (k === 'fish') return setGuide('pier_l1', true, true); if (k === 'job') return me.career === 'none' ? jobPick() : openPanel({ kind: 'job' }); if (k === 'pet') return setGuide('petshop1', true, true); if (k === 'folk') return FN.openFolks();
+  if (!home) return setGuide('estate', true, true); ngDo({ id: k === 'veg' ? 'veg' : 'furn', at: [] });
+}
 // 🎉 the server moved the goal on (real action done)
 function obMsg(m) {
   if (me?.ob) { me.ob.s = m.s; if (m.fin || m.skip) me.ob.done = 1; }

@@ -1,5 +1,13 @@
 # Art style guide (เมืองชีวิตนี้ปั้นได้)
 
+## มุมกล้องอาคาร LifeTown บนแผนที่
+
+ใช้ชุดวัดใน `public/assets/temple.webp` เป็นตัวอย่างทุกครั้ง ทั้งงานใหม่และงานวาดทับ ใช้ **3/4 top-down หน้าตรง** กล้องอยู่สูงด้านหน้า มองกดลงให้เห็นหลังคา พื้นชาน และขั้นบันได หันหน้าอาคารตรงไปทางขอบล่างของจอ ไม่หมุนเฉียงซ้ายหรือขวา รักษาตำแหน่งทางเข้าและฐานอาคารให้ตรงกับแผนที่ ภาพปกติและภาพตามฤดูกาลรวมถึงหิมะต้องใช้มุม ขนาด และจุดวางเดียวกัน ตรวจเทียบในเกมก่อนส่ง
+
+สำหรับภาพอาคารและร้านค้า ให้เก็บเส้นเข้มเดิมที่ซ้อนตรงขอบนอกออกก่อน แล้วตีขอบรอบรูปทรงด้วยสีน้ำตาลเข้ม `#2A1D14` หนา 2 พิกเซลที่ขนาดมาตรฐาน 48 พิกเซลต่อช่องตาม `tools/bld_edge.py` ใช้กติกาเดียวกันทั้งภาพปกติและหิมะ ตรวจขอบบนพื้นเข้มและสว่างหลังย่อภาพ
+
+Prompt: Elevated 3/4 top-down RPG view, camera centered above the front, zero yaw. Facade facing straight toward the bottom of the screen, horizontal eaves and steps, visible roof surfaces, porch floor and stair treads.
+
 Look: cozy top-down pixel art, warm and soft, chibi people (big head ≈ 40% of height), 1-px dark outline
 (dark brown for people/props, navy for ghosts/spirits), flat shading with 1 highlight + 1 shadow tone, no anti-aliasing,
 no text baked into pictures, no drop shadow (the game draws its own).

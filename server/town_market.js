@@ -4,7 +4,7 @@
 const BD = require('./bids'), D = require('./data');
 module.exports = town => {
 const {
-  accounts, earn, markMe, money, now, quest, stat, sysMail, toast,
+  accounts, credit, markMe, money, now, quest, stat, sysMail, toast,
 } = town;
 
 // 📢 buy orders (server/bids.js): every open order for an item, and the seller's side of a sale into them
@@ -12,7 +12,8 @@ const bidOffers = id => { const out = []; for (const o of accounts.values()) for
 const bidBest = (a, id) => bidOffers(id).reduce((m, [b, o]) => o === a ? m : Math.max(m, b.price), 0);
 function bidSell(a, id, q, min) {   // -> the fill (or null when nobody bought); takes the items from a, pays a, tells the buyers
   const it = D.ITEMS[id], r = BD.fill(bidOffers(id), a, Math.min(q, a.inv[id] || 0), min); if (!r.n) return null;
-  town.addItem(a, id, -r.n); const got = earn(a, r.pay); stat(a, 'psold', r.n); quest(a, 'sell', r.n); markMe(a); town.wdAt = 0;
+  town.addItem(a, id, -r.n); const got = r.pay; credit(a, got, [...r.by.keys()][0]);   // the buyer's own money, held since the order: exactly 92% of it, no work bonus on top and no daily cap (two friends could print money)
+  stat(a, 'psold', r.n); quest(a, 'sell', r.n); markMe(a); town.wdAt = 0;
   for (const [o, n] of r.by) { o.sd = true; town.dirty = true; town.lbNote(o, '📢', `${a.name} ขาย ${it.icon}${it.name} ${n} ชิ้นตามที่คุณประกาศรับซื้อ`); if (o.ws) { toast(o, `📢 ได้ ${it.icon}${it.name} x${n} จาก ${a.name} ตามที่ประกาศรับซื้อ`, '📦'); markMe(o); } }
   toast(a, `📢 ขาย ${it.icon}${it.name} x${r.n} ให้คนที่ประกาศรับซื้อ ได้ ${money(got)}`, '💰');
   return r;
