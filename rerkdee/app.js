@@ -12,7 +12,7 @@
   };
   function defs(svg, id) {
     const d = el(svg, 'defs');
-    for (const k in LAI) { const g = el(d, 'g', { id: id + k }); el(g, 'path', { d: LAI[k][0] }); el(g, 'path', { d: LAI[k][1], fill: 'none', stroke: '#0f0805', 'stroke-width': .07, 'stroke-linecap': 'round' }); }
+    for (const k in LAI) { const g = el(d, 'g', { id: id + k }); el(g, 'path', { d: LAI[k][0] }); el(g, 'path', { d: LAI[k][1], fill: 'none', stroke: '#2a0704', 'stroke-width': .07, 'stroke-linecap': 'round' }); }
     const p = el(d, 'pattern', { id: id + 'leaf', width: 800, height: 400, patternUnits: 'userSpaceOnUse' }); el(p, 'image', { href: 'leaf.webp', width: 800, height: 400, preserveAspectRatio: 'none' });
   }
   // n shapes round a circle from angle a to b; they lean towards the top, left and right alike
@@ -31,6 +31,7 @@
     G = { w, h, small, r, cx: small ? 22 + r : w / 2, cy: h, ring: small ? 28 : 40, ec: r * (small ? 0.77 : 0.8) };
     dome.setAttribute('viewBox', `0 0 ${w} ${h}`); dome.textContent = ''; N = {}; defs(dome, 'd');
     const { cx, cy, ring: band } = G, f = small ? 17 : 24;
+    el(dome, 'circle', { cx, cy, r: r + 3, fill: '#0f0805' });
     N.wedge = el(dome, 'path', { fill: '#d3a548', 'fill-opacity': .15 });
     const n = Math.round(Math.PI * r / f / 2) * 2; ring(dome, 'd', 'plew', cx, cy, r + 5, n, f * .98, f * 1.02, 0, 180); ring(dome, 'd', 'bua', cx, cy, r + 5, n + 1, f * .6, f * .5, -90 / n, 180 + 90 / n);
     el(dome, 'circle', { cx, cy, r: r - band / 2, fill: 'none', stroke: 'url(#dleaf)', 'stroke-width': band });
@@ -49,7 +50,7 @@
       el(N.turn, 'path', { d: c.l.map(([a, b]) => `M${p[a]}L${p[b]}`).join(''), stroke: '#ecc877', 'stroke-opacity': .42, fill: 'none' });
       p.forEach(([x, y], i) => el(N.turn, 'circle', { cx: x, cy: y, r: c.p[i][2] * (small ? .85 : 1.15), fill: '#fbe9bf' }));
     }
-    N.names = RASI.map(t => el(dome, 'text', { class: 'sg', 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': small ? 15 : 20 }, t));
+    N.names = RASI.map(t => el(dome, 'text', { class: 'sg', 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': small ? 19 : 26 }, t));
     N.lg = el(dome, 'g', { class: 'lg' });
     const sun = small ? 19 : 26; ring(N.lg, 'd', 'bua', cx - G.ec, cy, sun + 3, small ? 8 : 10, sun * .46, sun * .5, 0, 180);
     el(N.lg, 'circle', { cx: cx - G.ec, cy, r: sun, fill: '#f0cf85' });
@@ -95,6 +96,7 @@
     wheel.textContent = ''; defs(wheel, 'w');
     const c = 300, p = (q, a) => [c + q * Math.cos(a * R), c - q * Math.sin(a * R)], up = sign(S.asc), hot = S.known ? (up + spot) % 12 : -1;
     ring(wheel, 'w', 'plew', c, c, 301, 72, 25, 25, 0, 360); ring(wheel, 'w', 'bua', c, c, 301, 72, 15, 13, 2.5, 362.5);
+    el(wheel, 'circle', { cx: c, cy: c, r: 299, fill: '#0f0805' });
     el(wheel, 'circle', { cx: c, cy: c, r: 272, fill: 'none', stroke: 'url(#wleaf)', 'stroke-width': 48 });
     el(wheel, 'circle', { cx: c, cy: c, r: 242, fill: 'none', stroke: '#ecc877', 'stroke-width': 2.4, 'stroke-dasharray': '0 7.04', 'stroke-linecap': 'round' });
     for (let i = 0; i < 12; i++) {
@@ -110,8 +112,8 @@
       has.forEach((t, n) => { const row = Math.floor(n / per), len = Math.min(per, m - row * per), k = n % per - (len - 1) / 2, [px, py] = m < 4 ? p(202 + 10 * side, a + k * 9.3) : [gx + k * gap, gy + (row - (rows - 1) / 2) * gap * 1.1]; el(g, 'text', { class: 'pn' + (m > 6 ? ' p3' : m > 3 ? ' p2' : ''), x: px, y: py }, t); });
     }
     ring(wheel, 'w', 'bua', c, c, 118, 36, 19, 15, 0, 360, true); el(wheel, 'circle', { cx: c, cy: c, r: 119, fill: 'none', stroke: '#d3a548', 'stroke-width': 1.5 });
-    el(wheel, 'text', { class: 'mid2', x: c, y: c - 34 }, S.known ? 'ลัคนา' : 'ไม่มีเวลาเกิด'); el(wheel, 'text', { class: 'mid', x: c, y: c + 8 }, S.known ? RASI[up] : 'ดูดาว');
-    if (S.known) el(wheel, 'text', { class: 'mid2', x: c, y: c + 48 }, dm(S.asc));
+    el(wheel, 'text', { class: 'mid2', x: c, y: c - 44 }, S.known ? 'ลัคนา' : 'ไม่มีเวลาเกิด'); el(wheel, 'text', { class: 'mid', x: c, y: c + 3 }, S.known ? RASI[up] : 'ดูดาว');
+    if (S.known) el(wheel, 'text', { class: 'mid2', x: c, y: c + 58 }, dm(S.asc));
     wheel.setAttribute('role', S.known ? 'group' : 'img'); wheel.setAttribute('aria-label', S.known ? `ผังดวง ลัคนาราศี${RASI[up]}` : 'ผังตำแหน่งดาว ไม่มีลัคนา');
   }
   const and = a => a.length < 2 ? a.join('') : `${a.slice(0, -1).join(' ')} และ${a[a.length - 1]}`;
@@ -157,15 +159,16 @@
   function full() {
     const box = $('full'); box.textContent = '';
     $('rw').textContent = !birth ? 'นี่คือตัวอย่าง อ่านจากผังของนาทีนี้ที่กรุงเทพฯ' : S.known ? `ดวงลัคนาราศี${RASI[sign(S.asc)]} ${birth.label}` : `ดวงของ ${birth.label}`;
-    if (!S.known) { node(box, 'h3', 'ต้องรู้เวลาเกิดก่อน'); node(box, 'p', 'คำทำนายอ่านจากภพทั้ง 12 ซึ่งเริ่มนับจากลัคนา ถ้าไม่มีเวลาเกิดจะยังบอกไม่ได้ว่าเรื่องไหนอยู่ช่องไหน เวลาเกิดมักเขียนไว้ในสูติบัตร', 'big'); const a = node(box, 'a', 'ใส่เวลาเกิด', 'go gold'); a.href = '#form'; return; }
+    if (!S.known) { const leaf = node(box, 'section', null, 'fold'); node(leaf, 'h3', 'ต้องรู้เวลาเกิดก่อน'); node(leaf, 'p', 'คำทำนายอ่านจากภพทั้ง 12 ซึ่งเริ่มนับจากลัคนา ถ้าไม่มีเวลาเกิดจะยังบอกไม่ได้ว่าเรื่องไหนอยู่ช่องไหน เวลาเกิดมักเขียนไว้ในสูติบัตร', 'big'); const a = node(leaf, 'a', 'ใส่เวลาเกิด', 'go gold'); a.href = '#form'; return; }
     const { d0, rows } = ahead(), r = READING.read({ up: sign(S.asc), at: S.pl.map(sign), day: birthDay(birth ? birth.t : Date.now()) }, rows, topic), on = n => { const d = new Date((d0 + n) * 864e5); return `${d.getUTCDate()} ${MON[d.getUTCMonth()]} ${d.getUTCFullYear() + 543}`; };
-    node(box, 'h3', r.name); const ref = node(box, 'p', 'อ่านจาก ', 'ref'); node(ref, 'b', `ภพ${PHOP[r.h][0]}`); ref.append(` ราศี${RASI[r.sign]} เจ้าเรือนคือ `); node(ref, 'b', DAO[r.own]); ref.append(` อยู่ภพ${PHOP[r.oh][0]}`);
-    node(box, 'p', r.main, 'big'); if (r.force) node(box, 'p', r.force);
-    const part = (title, list) => { node(box, 'h4', title); const ul = node(box, 'ul'); for (const x of list) { const li = node(ul, 'li'); md(li, x.p); const d = node(li, 'div'); if (x.spans) x.spans.forEach(([a, b]) => node(d, 'b', b >= SPAN ? (a ? `ตั้งแต่ ${on(a)} เป็นต้นไป` : 'ตลอดสองปีข้างหน้า') : a ? `${on(a)} ถึง ${on(b - 1)}` : `ตอนนี้ถึง ${on(b - 1)}`)); node(d, 'p', x.text); const s = node(d, 'p', null, 'ref'); node(s, 'b', DAO[x.p]); s.append(` ${x.why}`); } };
+    let leaf = node(box, 'section', null, 'fold');
+    node(leaf, 'h3', r.name); const ref = node(leaf, 'p', 'อ่านจาก ', 'ref'); node(ref, 'b', `ภพ${PHOP[r.h][0]}`); ref.append(` ราศี${RASI[r.sign]} เจ้าเรือนคือ `); node(ref, 'b', DAO[r.own]); ref.append(` อยู่ภพ${PHOP[r.oh][0]}`);
+    node(leaf, 'p', r.main, 'big'); if (r.force) node(leaf, 'p', r.force);
+    const part = (title, list) => { leaf = node(box, 'section', null, 'fold'); node(leaf, 'h4', title); const ul = node(leaf, 'ul'); for (const x of list) { const li = node(ul, 'li'); md(li, x.p); const d = node(li, 'div'); if (x.spans) x.spans.forEach(([a, b]) => node(d, 'b', b >= SPAN ? (a ? `ตั้งแต่ ${on(a)} เป็นต้นไป` : 'ตลอดสองปีข้างหน้า') : a ? `${on(a)} ถึง ${on(b - 1)}` : `ตอนนี้ถึง ${on(b - 1)}`)); node(d, 'p', x.text); const s = node(d, 'p', null, 'ref'); node(s, 'b', DAO[x.p]); s.append(` ${x.why}`); } };
     part('จุดแข็ง', r.plus); part('ข้อควรระวัง', r.minus);
-    if (r.when.length) part('ช่วงเวลาข้างหน้า', r.when); else { node(box, 'h4', 'ช่วงเวลาข้างหน้า'); node(box, 'p', `สองปีนี้พฤหัส เสาร์ และราหูไม่ผ่านภพ${PHOP[r.h][0]}และไม่ทับเจ้าเรือน เรื่องนี้จึงเดินตามพื้นดวงเป็นหลัก`); }
-    if (topic === 5) node(box, 'p', 'ดวงบอกโรคไม่ได้ ถ้ามีอาการผิดปกติให้พบแพทย์', 'note');
-    const end = node(box, 'div', null, 'next'); if (!birth) { const a = node(end, 'a', 'ผูกดวงของคุณ', 'go gold'); a.href = '#form'; }
+    if (r.when.length) part('ช่วงเวลาข้างหน้า', r.when); else { leaf = node(box, 'section', null, 'fold'); node(leaf, 'h4', 'ช่วงเวลาข้างหน้า'); node(leaf, 'p', `สองปีนี้พฤหัส เสาร์ และราหูไม่ผ่านภพ${PHOP[r.h][0]}และไม่ทับเจ้าเรือน เรื่องนี้จึงเดินตามพื้นดวงเป็นหลัก`); }
+    if (topic === 5) node(leaf, 'p', 'ดวงบอกโรคไม่ได้ ถ้ามีอาการผิดปกติให้พบแพทย์', 'note');
+    const end = node(leaf, 'div', null, 'next'); if (!birth) { const a = node(end, 'a', 'ผูกดวงของคุณ', 'go gold'); a.href = '#form'; }
     const to = (topic + 1) % TOPIC.length, b = node(end, 'button', `อ่านต่อเรื่อง${TOPIC[to][0]}`, 'more'); b.type = 'button'; b.onclick = () => { pick(to); $('read').scrollIntoView(); $('six').children[to].focus({ preventScroll: true }); };
   }
   const md = (p, i) => { const e = node(p, 'span', DNUM[i], 'md'); e.setAttribute('aria-hidden', 'true'); return e; };
