@@ -140,7 +140,7 @@ function draw(t) {
   for (const s of G.stations) {
     if (!inside(s.x, s.y)) continue;
     const px = s.x * TS + X, py = s.y * TS + Y;
-    if (px < -80 || py < -80 || px > VW + 80 || py > VH + 80) continue;
+    if (px < -80 || py < -80 || px > VW + 80 || py > VH + 80 || wkHides(s)) continue;
     const isNear = near && near.id === s.id;
     if (s.type === 'door' || s.type === 'exit' || s.type === 'staff' || STAFF_AT[s.id] || s.type === 'square' || s.type === 'bboard' || s.type === 'pshop' || s.type === 'gate' && !/^ygate/.test(s.id)) {   // 🚪 (and 🗣️ spots to talk to a townsperson, map gates, the town hall) a way in: a soft red glow, always on (brighter when you stand in it) so you can see where to go in
       if (s.renov) continue;
@@ -324,6 +324,7 @@ function draw(t) {
     if (s.type === 'proj' && !under) { const pc = PROJ?.cur ? Math.floor(PROJ.cur.got / PROJ.cur.goal * 100) : 0; sign(`🏗️ สร้างเมืองด้วยกัน${pc ? ` · ${pc}%` : ''}`, px, py - TS * 2.3, { size: TS * .3, bg: 'rgba(200,110,30,.95)', border: '#ffd77a' }); }   // the donation box's name
     if (s.type === 'craft' && !under) sign('🔨 โรงช่างคราฟ', px + TS * .5, py - TS * 2.7, { size: TS * .34, bg: 'rgba(170,95,25,.95)', border: '#ffd77a' });   // floating sign over the workshop
     if (s.type === 'capsule') { if (!under) sign('📮 แคปซูลเวลา', px, py - TS * 2.35, { size: TS * .3, bg: 'rgba(40,58,120,.95)', border: '#ffd77a' }); continue; }   // the chest stands there itself (capsuleview.js)
+    if (s.type === 'week' && (wkHides(s) || s.id === 'towncab')) { if (isNear) sign(s.label, px, py - TS * 3.2, { size: TS * .3, bg: 'rgba(29,37,80,.95)', border: '#ffd77a' }); continue; }   // the machine stands there itself (cabview.js)
     if (s.type === 'square' || s.type === 'bboard') { drawBoardSign(s, px, py, t); continue; }   // the two boards: a wooden name (bboard.js)
     if (STAFF_AT[s.id]) continue;   // a shopkeeper / guide stands here: no floating sticker over their head
     const ic = s.type === 'door' ? '🚪' : s.type === 'hdoor' ? (hgDoor(s)?.[2] >= 0 && !hgDoor(s)[3] ? '🔒' : '🚪') : s.icon || '', iy = py - TS * (s.type === 'gate' ? 1.1 : 1.7) + Math.sin(t / 380 + s.x) * 3, pi = pxAt(ic);
@@ -509,7 +510,7 @@ function drawYardCrop(e, X, Y, t) {
 // Things there are many of (seats, beds, bins, desks) only show it when you are close; what is meant to be found by yourself never does.
 const RING_NO = /^(tome|secret|apin|yzone|cemst|hstair|exit|door|staff)$/, RING_CLOSE = /^(seat|bed|hbed|cbed|chair|sdesk|trash|gym|note|hdoor|hexit|gate|ranch|rgate)$/;
 function spotRing(s, px, py, isNear, t) {
-  if (isNear || RING_NO.test(s.type) || (s.type === 'lk' || s.type === 'lksky') && !lkOnC() || s.until && Date.now() + clockOff >= s.until || s.area === 'town' && projHides(s) || s.type === 'hdoor' && !hgDoor(s)) return;
+  if (isNear || RING_NO.test(s.type) || (s.type === 'lk' || s.type === 'lksky') && !lkOnC() || s.until && Date.now() + clockOff >= s.until || s.area === 'town' && projHides(s) || wkHides(s) || s.type === 'hdoor' && !hgDoor(s)) return;
   let a = .75 + Math.sin(t / 420 + s.x) * .15; const small = RING_CLOSE.test(s.type), o = small && P.get(myId);
   if (small) { const d = o ? Math.hypot(o.rx - s.x, o.ry - s.y) : 9; if (d > 3.5) return; a *= Math.min(1, 3.5 - d); }
   const rx = TS * (small ? .42 : .6), ry = rx * .48; ctx.save(); ctx.globalAlpha *= a;

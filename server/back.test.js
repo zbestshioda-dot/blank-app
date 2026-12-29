@@ -16,7 +16,7 @@ a = { lastLogin: key(at(1)) }; come(a, at(10)); A.equal(come(a, at(18)).back, nu
 A(B.GIFT.reduce((s, x) => s + x[0], 0) <= 5000, 'less than the daily pay of the days they missed plus an hour of work');
 console.log('ok   the welcome gift: three days, once in 30');
 // what waits next
-const pay = { n: 80, g: 2 }, from = W.startAt(at(4)), week = { ...W.fresh({}, from) }; A.equal(from, at(4, 0));   // Monday 4 January 2027
+const pay = { n: 80, g: 2 }, from = W.startAt(at(4)), week = { ...W.fresh({ need: { fish: 1 } }, from) }; A.equal(from, at(4, 0));   // Monday 4 January 2027
 let L = B.soon({}, { t: at(4), pay }); A.deepEqual(L, [{ k: 'pay', at: at(5, 0), n: 80, g: 2 }]);
 L = B.soon({ brd: { egg: { t: at(4, 20) } }, nb: { egg: { at: at(4, 13), n: 'ปุย' } }, s2: { done: 'x' }, s3: { ch: 2, st: 0, cday: B.dayN(at(4)) }, bk: { d: B.dayN(at(4)), n: 1 } }, { t: at(4), s3: true, week, pay });
 A.deepEqual(L.map(x => x.k), ['egg', 'egg', 'story', 'gift']); A.equal(L[0].n, 'ปุย'); A.equal(L[3].n, 1580);

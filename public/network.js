@@ -195,6 +195,9 @@ function handle(m) {
     case 'cap': cpNew(m); break;   // 📮 capsuleview.js
     case 'gst': gstNew(m); break;   // 🌼 guestview.js
     case 'week': wkNew(m); break;   // 🎬 weekview.js
+    case 'cab': cabNew(m); break;   // 🕹️ cabview.js
+    case 'cabgo': closePanel(); cabPlay(m); break;   // 🕹️ cabgames.js
+    case 'cabend': cabEnd(m); break;
     case 'weekgive': FX.play('coin'); break;
     case 'n3': N3V = m; xtraQueue(); if (panel?.kind === 'n3') refreshPanel(true); break;
     case 'paper': PAPER = m; npPrinted(); xtraQueue(); if (panel?.kind === 'paper') refreshPanel(true); break;

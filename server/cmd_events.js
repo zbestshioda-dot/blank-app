@@ -16,6 +16,7 @@ module.exports = town => {
     wwjoin: (a, m) => { if (!town.ww || town.ww.ph !== 'warn') return; if (m.ok) { town.ww.joined.add(a.id); toast(a, '✅ ลงทะเบียนร่วมคืนหมาป่าแล้ว! เตรียมวิ่งหนีได้เลย', '🐺'); } else { town.ww.joined.delete(a.id); toast(a, '🛡️ ข้ามคืนหมาป่ารอบนี้แล้ว ใช้ชีวิตและเข้าบ้านได้ตามปกติ', '🛡️'); } return wwSendAll(); },
     haunt: (a, m) => hgOp(a, m),
     week: (a, m) => weekOp(a, m),   // 🎬 the story of the week
+    cab: (a, m) => town.cabOp(a, m),   // 🕹️ the town's arcade machine
     cap: (a, m) => town.capOp(a, m),   // 📮 the time capsule
     meet: (a, m) => town.meetOp(a, m),   // 📅 an appointment with a townsperson
     plot: (a, m) => town.plotOp(a, m),   // 🃏 แผนซ้อนแผน
@@ -27,6 +28,7 @@ module.exports = town => {
         g.grab = i; g.gx = x; return send(a, { t: 'clawgrab', i, hold: i >= 0 ? g.hold[i] : 0 });
       }
       if (!g || m.op !== 'end' || m.id !== g.id) return; a.fairG = null;
+      if (g.cab) return town.cabEnd(a, g, m);
       if (g.hq) return hqGameEnd(a, g, m);
       if (g.arc) return arcEnd(a, g, m);
       const G0 = D.FAIR.games[g.k], secs = (now() - g.t) / 1000;

@@ -309,6 +309,7 @@ let rift = null, riftLastKey = '';
 let nm = { d: '', left: {} };
 let week = { cur: null, done: [] };
 // 🎬 the story of the week → server/town_week.js
+// 🕹️ the town's arcade machine → server/town_cab.js
 // 📮 the time capsule by the fountain → server/town_capsule.js
 // 🌼 townsfolk who drop by the garden → server/town_guests.js
 // 📅 appointments with the townsfolk → server/town_meet.js
@@ -1328,6 +1329,7 @@ const {
   dailyBackup,
 } = join(TOWN, require('./town_backup'));
 join(TOWN, require('./town_week'));
+join(TOWN, require('./town_cab'));
 join(TOWN, require('./town_capsule'));
 join(TOWN, require('./town_guests'));
 join(TOWN, require('./town_meet'));

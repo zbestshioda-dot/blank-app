@@ -191,7 +191,7 @@ function msSkip() {   // = the whole last line at once, then it goes on like any
 }
 function ssAfter() { const q = msQ; if (ssOpts(q).length) return; if (q.replay) return ssNext(); q.end ? ssEnd() : q.fin ? ssFin() : ssNext(); }
 function ssNext() {   // the scene is over: what now
-  const q = msQ, ss = q.ss; if (q.pl || q.mt) return plNext(q); if (q.ss === 3 && !q.replay && !q.letter) { if (q.s3quiz) return s3Quiz(); if (q.s3mg) return s3Mg(q.s3mg); if (q.more) return ssGo({ t: 's3', op: 'adv' }); }
+  const q = msQ, ss = q.ss; if (q.wk) { msClose(); return openPanel({ kind: 'week', st: q.wk }); } if (q.pl || q.mt) return plNext(q); if (q.ss === 3 && !q.replay && !q.letter) { if (q.s3quiz) return s3Quiz(); if (q.s3mg) return s3Mg(q.s3mg); if (q.more) return ssGo({ t: 's3', op: 'adv' }); }
   const st = MSV?.step, on = ss === 1 && !q.ep && !q.replay && !q.end; if (on && st?.k === 'scene') return ssGo({ t: 'ms', a: 'adv' });   // scenes play on by themselves
   msClose(); if (q.lock) return FN.openMemLock(); if (!ss) return;
   if (on) { if (st) toast(st.k === 'choice' ? 'มีเรื่องให้ตัดสินใจ แตะ 📖 ได้เลย' : msHint(st), '📕'); return; }   // what is next, no window to close

@@ -35,7 +35,8 @@ function soon(a, o) {
   if (st === 'wait') L.push({ k, at: mid });
   if (a.apm?.f && !MEET.due(a.apm, dayN(t))) L.push({ k: 'meet', at: a.apm.d * DAY - TH, n: o.nm?.(a.apm.f) || '', w: MEET.MEETS[a.apm.f]?.w || '' });
   if (a.pl && PLOT.locked(a.pl, dayN(t))) L.push({ k: 'plot', at: mid });
-  if (c) { const T = W.times(c.from); if (t < c.from) L.push({ k: 'week', at: c.from }); else if (t < T.vote) L.push({ k: 'vote', at: T.vote }); else if (!c.open && t < T.party) L.push({ k: 'party', at: T.party }); }
+  if (c) { const T = W.times(c.from); if (t < c.from) L.push({ k: 'week', at: c.from }); else if (t < T.vote) L.push({ k: 'vote', at: T.vote }); else if (!c.open && t < T.party) L.push({ k: 'party', at: T.party, n: o.where || '' });
+    const act = (o.acts || []).map(d => c.from + d * DAY).find(x => x > t); if (act && c.goal && !c.open) L.push({ k: 'act', at: act, n: o.story || '' }); }   // the next scene of the story
   const g = giftOn(a, t) ? GIFT[a.bk.n] : null, p = o.pay;
   return [...L.sort((x, y) => x.at - y.at || (y.k === 'meet') - (x.k === 'meet')).slice(0, 3), { k: g ? 'gift' : 'pay', at: mid, n: p.n + (g ? g[0] : 0), g: p.g + (g ? g[1] : 0), ...(p.big ? { big: 1 } : {}) }].sort((x, y) => x.at - y.at);
 }
@@ -50,7 +51,8 @@ function nudge(a, o) {
   if (a.pl && !a.pl.n && a.pl.d && !PLOT.over(a.pl) && !PLOT.locked(a.pl, dayN(t))) return { t: `🃏 แผนซ้อนแผน ตอนที่ ${a.pl.d + 1} เปิดแล้ว`, b: PLOT.PARTS[a.pl.d - 1].z };
   if (giftOn(a, t)) return { t: `🎁 ของต้อนรับวันที่ ${a.bk.n + 1} รออยู่`, b: `เข้าเมืองวันนี้รับ ${lc(GIFT[a.bk.n][0])} LC กับ ${GIFT[a.bk.n][1]} เพชร` };
   if (c?.goal) {
-    const T = W.times(c.from); if (dayN(t) === dayN(T.party) && !c.open && W.part(c) >= W.EASY || c.open && t < c.open + 40 * 6e4) return { t: `🏮 คืนนี้งานเปิด "${o.story}"`, b: 'มากินจานแรกด้วยกันที่ลานน้ำพุ' };
+    const T = W.times(c.from); if (dayN(t) === dayN(T.party) && !c.open && W.part(c) >= W.EASY || c.open && t < c.open + 40 * 6e4) return { t: `🏮 คืนนี้งานเปิด "${o.story}"`, b: `เจอกันที่${o.where || 'ลานน้ำพุ'} มีของแจกคนละชิ้น` };
+    const n = (o.acts || []).indexOf(dayN(t) - dayN(c.from)); if (n > 0 && a.wkS?.id === c.id) return { t: `🎬 "${o.story}" มีตอนใหม่`, b: 'อ่านไม่ถึงนาที แล้วทายกันว่าใคร' };
     if (t >= T.vote && t < T.shut && a.wkS?.id === c.id && a.wkS.r && c.vote[o.login] === undefined) return { t: `🗳️ "${o.story}" รอเสียงของคุณ`, b: 'โหวตได้ถึงวันศุกร์ เข้ามาเลือกก่อนปิดนะ' };
   }
   const [st, k, no] = story(a, t, o.s3);

@@ -34,7 +34,7 @@ function findNear() {
   let best = null, bd = 1e9;
   for (const s of G.stations) {
     if (s.until && Date.now() + clockOff >= s.until) continue;
-    if (s.area === 'town' && projHides(s)) continue;
+    if (s.area === 'town' && projHides(s) || wkHides(s)) continue;
     if (s.area !== here || s.type === 'yzone' && yzOpen(s.idx, s.z) || (s.type === 'lk' || s.type === 'lksky') && !lkOnC()) continue;
     const d = Math.hypot(s.x - m.x, s.y - m.y), w = d + (s.type === 'rgate' && ranchOpen() ? 2 : 0);   // 🐄 an open gate never takes the button from the person beside it
     if (d <= s.r && w < bd && (s.type !== 'hdoor' || hgDoor(s))) { bd = w; best = s; }
