@@ -1,7 +1,7 @@
 'use strict';
 // 🌅 coming back (28 Dec, user ask: old players should come in every day): what a missed day costs, the welcome gift after a long time away, what waits next and what the phone says at 19:00.
 // Plain functions, no names or logins leave them. Design: docs/design/come_back.md · page = public/backview.js · test: back.test.js
-const S3 = require('./season3'), W = require('./townweek'), MEET = require('./meet'), PLOT = require('./plot');
+const S3 = require('./season3'), W = require('./townweek'), MEET = require('./meet'), PLOT = require('./plot'), HENS = require('./hens');
 const DAY = 864e5, TH = 7 * 36e5, dayN = t => Math.floor((t + TH) / DAY), dayOf = k => k ? Math.round(Date.parse(k) / DAY) : null, midnight = t => (dayN(t) + 1) * DAY - TH;
 const KEEP = 7, AWAY = 7, AGAIN = 30, WITHIN = 7, GIFT = [[1000, 5], [1500, 5], [2500, 10]];   // [LC, diamonds] on the first three days back
 // days since the last login (0 = today, null = never)
@@ -34,6 +34,7 @@ function soon(a, o) {
   if (e && e.t > t) L.push({ k: 'egg', at: e.t }); if (n && !n.h && n.at > t) L.push({ k: 'egg', at: n.at, n: n.n || '' });
   if (st === 'wait') L.push({ k, at: mid });
   if (a.apm?.f && !MEET.due(a.apm, dayN(t))) L.push({ k: 'meet', at: a.apm.d * DAY - TH, n: o.nm?.(a.apm.f) || '', w: MEET.MEETS[a.apm.f]?.w || '' });
+  if (a.hen) { const at = HENS.dawn(t); if (a.hen.fed && HENS.hday(t) <= a.hen.fed) L.push({ k: 'hen', at }); else if (a.hen.j.some(j => j && HENS.hday(t) <= j[1])) L.push({ k: 'jar', at }); }   // 🐔 five in the morning
   if (a.pl && PLOT.locked(a.pl, dayN(t))) L.push({ k: 'plot', at: mid });
   if (c) { const T = W.times(c.from); if (t < c.from) L.push({ k: 'week', at: c.from }); else if (t < T.vote) L.push({ k: 'vote', at: T.vote }); else if (!c.open && t < T.party) L.push({ k: 'party', at: T.party, n: o.where || '' });
     const act = (o.acts || []).map(d => c.from + d * DAY).find(x => x > t); if (act && c.goal && !c.open) L.push({ k: 'act', at: act, n: o.story || '' }); }   // the next scene of the story

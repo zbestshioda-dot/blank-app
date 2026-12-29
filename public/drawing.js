@@ -188,6 +188,7 @@ function draw(t) {
   if (Date.now() + clockOff < (G.xmasEnd || 0) && vis(XMAS_DEER.x, XMAS_DEER.y, 3)) ents.push([XMAS_DEER.y + .3, 6, XMAS_DEER]);   // 🎄 the showcase reindeer pulling the sleigh   // manholes, puddles, grass tufts lie flat
   gstEnts(ents, vis);   // 🌼 guestview.js
   wtEnts(ents, vis);   // 📅🃏 meetview.js
+  hnEnts(ents, vis);   // 🐔 henview.js
   gzEnts(ents, vis);   // 🧟 gardzombie.js
   if (myRoom?.rk === 'house') fmEnts(ents, vis); else FM.act = [];   // 💍 family.js
   seaEnts(ents, vis);   // ⛄ season.js

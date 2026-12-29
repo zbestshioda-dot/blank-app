@@ -193,6 +193,8 @@ function handle(m) {
     case 'meet': mtNew(m); break;   // 📅 meetview.js
     case 'plot': plNew(m); break;   // 🃏 plotview.js
     case 'cap': cpNew(m); break;   // 📮 capsuleview.js
+    case 'hen': henNew(m); break;   // 🐔 henview.js
+    case 'henopen': henOpened(m); break;
     case 'gst': gstNew(m); break;   // 🌼 guestview.js
     case 'week': wkNew(m); break;   // 🎬 weekview.js
     case 'cab': cabNew(m); break;   // 🕹️ cabview.js

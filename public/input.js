@@ -254,6 +254,7 @@ function onTap(sx, sy) {
   if (GVA.act.length && gstTap(wx, wy)) return;   // 🌼 guestview.js
   if (WT.act.length && wtTap(wx, wy)) return;   // 📅🃏 meetview.js
   if (GZ.a && gzTap(wx, wy)) return;   // 🧟 gardzombie.js
+  if (HNY.near.length && hnTapY(wx, wy)) return;   // 🐔 henview.js
   if (FM.act.length && fmTap(wx, wy)) return;   // 💍 family.js
   let hit = null, hd = .8;
   for (const p of P.values()) {
