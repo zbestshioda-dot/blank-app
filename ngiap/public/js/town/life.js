@@ -28,6 +28,8 @@ const AIR = [
   [8, 12, ['ซ่า... ลุงเสริฐพูด อยู่ในเรือ อำเภอข้างล่าง ใครได้ยินไม่ต้องตอบก็ได้', 'วันนี้ลุงได้ปลาสามตัว แต่ไม่มีใครให้แบ่ง', 'ถ้าอยู่คนเดียว พูดออกเสียงบ้างนะ เดี๋ยวลืมเสียงตัวเอง', 'น้ำขึ้นทุกวันเลย ลุงขีดไว้ข้างเรือ']],
   [13, 99, ['ลุงเสริฐเอง ยังอยู่ เรือยังลอย', 'เมื่อคืนเห็นไฟดวงหนึ่งทางฝั่งเอ็ง ใช่บ้านเอ็งหรือเปล่า', 'น้ำขึ้นอีกแล้ว ถ้าเอ็งมีของหนัก ยกขึ้นที่สูงไว้', 'เย็นนี้ลุงจะกินข้าวพร้อมเอ็งนะ เริ่มกินได้เลย']],
 ];
+// วิทยุสื่อสาร: ลองเรียกหาคนอื่น เจอแต่คลื่นซ่า จนวันที่ 8 จึงมีลุงเสริฐ
+const tune = n => n < 4 ? ['ซ่า... ทุกหน่วยถอนกำลังไปจุดรวมพล...', 'ซ่า... ไม่มีใครตอบ'] : n < 8 ? ['ซ่า...', 'มีใครอยู่ไหม ไม่มีใครตอบ'] : ['ลุงเสริฐเอง ได้ยินแล้ว', ['พูดมาเถอะ ลุงฟังอยู่', 'วันนี้กินข้าวหรือยัง', 'ระวังตัวตอนค่ำนะ', 'น้ำขึ้นอีกคืบแล้ว จดไว้ด้วย'][n % 4]];
 const air = n => (AIR.find(a => n >= a[0] && n <= a[1]) || AIR[0])[2];
 // ความคิดในหัวตามที่เห็น: [ชื่อ, ตอนไหน, ประโยค] พูดประโยคละครั้งต่อหนึ่งตัวละคร · x = { b อาคาร, inn, home, rain, lit, td, near }
 const THINK = [
@@ -109,5 +111,5 @@ function world(g, dt, ct) {
   if ((g.habT = (g.habT ?? 4) - dt) <= 0) { g.habT = 4; const H = spots(g.m), n = H.map(() => 0); for (const z of g.z) if (z.st !== 'dead' && z.hb != null) n[z.hb]++; const day1 = g.lit > .6 && g.rain < .5; for (const z of g.z) { if (z.st !== 'idle' || g.inside(z.x, z.y) >= 0) continue; if (z.hb != null) { if (!day1 && g.rnd() < .06) z.hb = null; else if (hyp(z.x - H[z.hb].x, z.y - H[z.hb].y) > 4) z.hb = null; else { z.ta = H[z.hb].h + Math.sin(z.id) * .3; z.wx = null; z.t = 5; } } }
     if (day1 && day > 1) { const L = g.z.filter(z => z.st === 'idle' && z.hb == null && !z.me && !z.lure && g.inside(z.x, z.y) < 0), z = L[Math.floor(g.rnd() * L.length)]; if (z) { let b = -1, bd = 18; H.forEach((h, i) => { const d = hyp(h.x - z.x, h.y - z.y); if (d < bd && n[i] < 2) { bd = d; b = i; } }); if (b >= 0) { const h = H[b]; z.hb = b; z.st = 'inv'; z.t = 0; z.stuck = 0; z.lure = 0; z.sx = h.x; z.sy = h.y; z.tx = h.x + (n[b] - 1) * .9; z.ty = h.y; if (g.block(Math.floor(z.tx), Math.floor(z.ty))) z.tx = h.x; } } } }
 }
-const LIFE = { cast, air, THINK, page, today, spots, seat, radios, airing, hear, comfort, feel, body, ate, world, EVE }; if (typeof module !== 'undefined') module.exports = LIFE; else root.LIFE = LIFE;
+const LIFE = { cast, air, tune, THINK, page, today, spots, seat, radios, airing, hear, comfort, feel, body, ate, world, EVE }; if (typeof module !== 'undefined') module.exports = LIFE; else root.LIFE = LIFE;
 })(typeof window !== 'undefined' ? window : globalThis);
