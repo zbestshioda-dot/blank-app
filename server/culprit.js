@@ -1,6 +1,6 @@
 // 🕵️ ใครคือคนร้าย: hidden culprits steal 💎 by standing still; townsfolk pick up 🧩 clues and vote each round
 const CU = { warn: 3 * 60e3, round: 5 * 60e3, vote: 30e3, rounds: 3, min: 6, per: 10, max: 4, gems: 5, spots: 8, clues: 14,
-  still: 3000, reach: 1, see: 3, win: { town: 300, crook: 800, lose: 80, hit: 100 }, days: [2, 5], hour: 21 };   // Tue/Fri 21:00 (rift has Wed/Sat)
+  still: 3000, reach: 1, see: 3, win: { town: 300, crook: 800, lose: 80, hit: 100 }, days: [], hour: 21 };   // 29 Dec: never starts by itself (12 players in a week, God → 📊); was [2, 5] = Tue/Fri. God can still start it.
 
 // how many culprits for n players: 1 per 10 (at least 1), at most 4
 const crookCount = n => Math.max(1, Math.min(CU.max, Math.floor(n / CU.per)));

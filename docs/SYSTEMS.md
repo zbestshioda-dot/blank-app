@@ -30,7 +30,7 @@ Where a line names one of the big files that were cut again on 26 Dec, find the 
 - `docrun.js` (📄 the office's envelopes: near / urgent / far, pay)
 - `keeper.js` (football NPC goalkeepers)
 - `haunt.js` (haunted house rules)
-- `crime.js` (crooks: red name, fines, refunds, police rubbish quest)
+- `crime.js` (crooks: red name, fines, refunds, police rubbish quest; 29 Dec: the two profile-card buttons ล้วงกระเป๋า / ทำร้าย are hidden by numbers)
 - `refund.js` (admin refund of outfit/pet bought by mistake)
 - `hop.js` (ride pillion with no asking, driver flings passengers off)
 - `loginhelp.js` (🆘 can't get in / forgot PIN form on the login page → bug list).
@@ -66,7 +66,7 @@ Where a line names one of the big files that were cut again on 26 Dec, find the 
 - `ecostat.js` (💰 God → 📊 → เงินในเมือง: new money / gone / only moved, LC a minute by job and level, shift grades, mission times; sums only; `credit(o, n, from)` = a player paid a player)
 - `sherlock.js` (🔍 detective look: suspect traces, no-CCTV bonus)
 - `shadow.js` (🔐 Shadow letters: per-player cipher case, mind palace judge)
-- `culprit.js` (🕵️ ใครคือคนร้าย: roles, clues, vote, winner, prizes)
+- `culprit.js` (🕵️ ใครคือคนร้าย: roles, clues, vote, winner, prizes; 29 Dec: `CU.days` empty = only God starts it, hidden by numbers)
 - `worthach.js` (💰 wealth titles keep counting worth)
 - `worth.js` (💰 what a player owns in LC; things given free are not counted)
 - `workpay.js` (💼 pay of a job's own games/errands, 🔥 back-to-back bonus)
