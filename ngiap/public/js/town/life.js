@@ -79,7 +79,7 @@ const radios = m => m.radios || (m.radios = m.builds.filter(b => b.loot === 'hom
 const airing = (g, r) => !r.o.gone && g.rad.some(q => q[0] === r.i);
 const hear = (g, p, d = 7) => radios(g.m).find(r => airing(g, r) && hyp(r.x - p.x, r.y - p.y) < d);
 // ความสบายของบ้าน 0–4: ที่นั่ง แสงไฟ เสียงวิทยุ และปิดมิดชิด
-const comfort = (g, b) => { if (b < 0) return []; const B = g.m.builds[b], inB = o => o.x >= B.x && o.x < B.x + B.w && o.y >= B.y && o.y < B.y + B.h, L = []; if (g.m.props.some(o => ['sofa', 'chair', 'pew'].includes(o.k) && !o.gone && inB(o))) L.push('ที่นั่ง'); if (g.on1 || g.things.some(t => t.k === 'lamp' && t.on && inB(t))) L.push('แสงไฟ'); if (g.sealed(b)) L.push('ปิดมิดชิด'); if (radios(g.m).some(r => r.b === b && airing(g, r))) L.push('เสียงวิทยุ'); return L; };
+const comfort = (g, b) => { if (b < 0) return []; const B = g.m.builds[b], inB = o => o.x >= B.x && o.x < B.x + B.w && o.y >= B.y && o.y < B.y + B.h, L = []; if (g.m.props.some(o => ['sofa', 'chair', 'pew'].includes(o.k) && !o.gone && inB(o))) L.push('ที่นั่ง'); if (g.on1 || g.things.some(t => t.on && inB(t) && (t.k === 'lamp' || t.k === 'light' && g.hot(b)))) L.push('แสงไฟ'); if (g.sealed(b)) L.push('ปิดมิดชิด'); if (radios(g.m).some(r => r.b === b && airing(g, r))) L.push('เสียงวิทยุ'); return L; };
 const feel = (p, v) => { p.mind = cl(p.mind + v, 0, 100); if (p.mind < p.td.low) p.td.low = p.mind; };
 
 function body(g, p, dt, ct) {
@@ -102,7 +102,7 @@ function world(g, dt, ct) {
   // หกโมงเย็น เสียงตามสายดังเอง ใช้เทปกับแบตเตอรี่ จึงดังแม้ไฟดับ
   if (td >= EVE && td < EVE + 200 && g.eveD !== day) { g.eveD = day; if (cast(day)) { g.eve = 40; g.eveT = 0; g.emit({ k: 'eve', n: day }); } } if (g.eve > 0) { g.eve -= dt; if ((g.eveT -= dt) <= 0 && day > 1) { g.eveT = 2; g.noise(g.m.speaker.x, g.m.speaker.y, 34, 'spk', 1); g.ev[g.ev.length - 1].mute = 1; } }
   // วิทยุที่เปิดอยู่: ไฟบ้านหมดก็เงียบ เว้นแต่ใส่ถ่าน · ดัง 5 ช่อง
-  for (const q of g.rad) { if (q[1] ? (q[1] = Math.max(0, q[1] - ct)) <= 0 : !g.on1) q[2] = 1; } if (g.rad.some(q => q[2] || radios(g.m)[q[0]].o.gone)) g.rad = g.rad.filter(q => !q[2] && !radios(g.m)[q[0]].o.gone); if (g.rad.length && (g.radT -= dt) <= 0) { g.radT = 4; for (const q of g.rad) { const r = radios(g.m)[q[0]]; g.quiet(r.x, r.y, 5, 'radio'); } }
+  for (const q of g.rad) { if (q[1] ? (q[1] = Math.max(0, q[1] - ct)) <= 0 : !g.hot(radios(g.m)[q[0]].b)) q[2] = 1; } if (g.rad.some(q => q[2] || radios(g.m)[q[0]].o.gone)) g.rad = g.rad.filter(q => !q[2] && !radios(g.m)[q[0]].o.gone); if (g.rad.length && (g.radT -= dt) <= 0) { g.radT = 4; for (const q of g.rad) { const r = radios(g.m)[q[0]]; g.quiet(r.x, r.y, 5, 'radio'); } }
   // เมืองขยับเองแม้เราอยู่เฉยๆ
   if (g.siren && (g.siren.t -= dt, (g.siren.n -= dt) <= 0)) { g.siren.n = 1.1; g.emit({ k: 'far', s: 'car', x: g.siren.x, y: g.siren.y }); if (day > 1) { g.noise(g.siren.x, g.siren.y, EVT.car, 'car', 1); g.ev[g.ev.length - 1].mute = 1; } } if (g.siren && g.siren.t <= 0) g.siren = null;
   if (S.length && !S.every(p => p.slp) && (g.evt -= dt) <= 0) { g.evt = 80 + g.rnd() * 130; const p = S[Math.floor(g.rnd() * S.length)], r = g.rnd(), a = g.rnd() * 6.283, ring = (x, y) => S.every(q => hyp(q.x - x, q.y - y) > 26), far = (s, d) => { const x = cl(p.x + Math.cos(a) * d, 4, g.m.W - 5), y = cl(p.y + Math.sin(a) * d, 22, g.m.H - 5); if (!ring(x, y)) return; g.emit({ k: 'far', s, x, y }); if (EVT[s] && day > 1) { g.noise(x, y, EVT[s], s, s === 'shot' ? 2 : 0); g.ev[g.ev.length - 1].mute = 1; } };
