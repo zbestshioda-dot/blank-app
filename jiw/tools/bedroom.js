@@ -6,7 +6,7 @@ let seed = 9; const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 2
 // plan(load, x = seconds into this snore, noise) = card, null = wait for the next snore, -1 = go home
 function play(plan) { let load = 0, n = 0, t = 0, late = 0; const full = B.wake[0] + Math.floor(rnd() * (B.wake[1] - B.wake[0] + 1));
   for (let k = 0; k < B.snores; k++) { const s = btw([B.snore[0], B.snore[1] + (B.last - B.snore[1]) * k / (B.snores - 1)]), q = btw(B.quiet); let x = 0.3 + late; late = 0;
-    while (x < s) { const c = plan(load, x, n); if (c === -1) return [load, 0, t + x]; if (c === null) break; x += need(c, load); if (x > s) { n += B.noise[c]; if (n >= full) return [load * K.keep, 1, t + x]; } load += K.val[c]; x += K.tap; }
+    while (x < s) { const c = plan(load, x, n); if (c === -1) return [load, 0, t + x]; if (c === null) break; x += need(c, load); if (x > s + (B.grace || 0)) { n += B.noise[c]; if (n >= full) return [load * K.keep, 1, t + x]; } load += K.val[c]; x += K.tap; }
     t += s + q; late = Math.max(0, x - s - q); }
   return [load, 0, t]; }
 // g = how many seconds of luck it trusts, stop = the noise at which it goes home (one more careful snore is never worth it)
