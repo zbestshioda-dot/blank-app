@@ -1,5 +1,5 @@
 'use strict';
-/* 🍱 the neighbours' square (29 Dec, user ask): one window with four things to do with others: the pinto that goes round, two true and one made up, a neighbour's hens, the pot of nine o'clock; and the pot itself in the square.
+/* 🍱 the neighbours' square (29 Dec, user ask): one window with four things to do with others: the pinto that goes round, two true and one made up, a neighbour's hens, the evening pot (20:30); and the pot itself in the square.
    What is in a pinto and which line is the lie comes from the server only when it may be known (server/town_neigh.js, rules pinto.js tales.js townpot.js hens.js). Pictures: the owner's sheets, tools/cut_social.py → bump NGH_V.
    (part of game.js: the server puts this file back at its `//#part neighview.js` line) Look = public/css/neighview.css, design docs/design/neighbours.md */
 const NGH_V = 1, NGH = { v: null, s: null, im: {}, cv: null, g: null, raf: 0, last: 0, lay: null, sig: '', fx: [], ans: null };
@@ -59,7 +59,7 @@ function nghPot(v, p) {
   const by = nghNear(), eat = v.ph === 'eat', here = (t, m) => by ? B(t, m, 'primary') : B('พาไปที่หม้อ', { fn: 'guide', key: 'nbpot' }, 'primary'), all = v.c.reduce((s, n) => s + n, 0), drop = { fn: 'fkPop', k: 'lnDrop' };
   const st = v.bag ? ['มีชาบูห่อกลับบ้านจากเมื่อคืน', 'คุณใส่ของไว้แต่ไม่ได้มากิน เขาเก็บไว้ให้', B('รับห่อชาบู', { t: 'ngb', op: 's.bag' }, 'primary')]
     : eat ? v.ate ? ['อิ่มแล้ว นั่งคุยกันต่อได้', `วงเลิกใน <span class="qcd" data-t="${v.end}"></span>`, ''] : v.has ? ['ชาบูสุกแล้ว', `กินแล้วเพดานพลังงาน +${v.gain} นาน 30 นาที`, here('ตักกิน', { t: 'ngb', op: 's.eat' })] : ['หม้อเปิดแล้ว', 'ใส่ของ 1 อย่างแล้วกินด้วยกันได้เลย', here('ใส่ของ', drop)]
-      : v.ph === 'shut' ? ['ล้างหม้อแล้ว', 'ตีห้าเริ่มใส่ของสำหรับคืนพรุ่งนี้ได้', ''] : v.has ? ['ใส่ของแล้ว', `สามทุ่มมากินด้วยกัน อีก <span class="qcd" data-t="${v.at}"></span>`, ''] : ['ใส่ของลงหม้อ 1 อย่าง', `กินพร้อมกันสามทุ่ม อีก <span class="qcd" data-t="${v.at}"></span>`, here('ใส่ของ', drop)];
+      : v.ph === 'shut' ? ['ล้างหม้อแล้ว', 'ตีห้าเริ่มใส่ของสำหรับคืนพรุ่งนี้ได้', ''] : v.has ? ['ใส่ของแล้ว', `สองทุ่มครึ่งมากินด้วยกัน อีก <span class="qcd" data-t="${v.at}"></span>`, ''] : ['ใส่ของลงหม้อ 1 อย่าง', `กินพร้อมกันสองทุ่มครึ่ง อีก <span class="qcd" data-t="${v.at}"></span>`, here('ใส่ของ', drop)];
   return `<div class="lnS pot"></div><div class="lnR">${nghSay(...st)}<div class="lnM"><div><b>${v.nm}</b><small>ของในหม้อ ${v.n} อย่าง${eat || v.ph === 'shut' ? ` · กินแล้ว ${v.all} คน` : ''}</small></div><i><u style="width:${Math.min(100, v.nx ? v.n / v.nx[0] * 100 : 100)}%"></u></i><small>${v.nx ? `ครบ ${v.nx[0]} อย่างเป็น${v.nx[1]} พลังงาน +${v.nx[2]}` : `อร่อยสุดแล้ว พลังงาน +${v.gain}`}</small></div>
     <div class="fkHd"><b>คุยกันคืนนี้</b><small>${all ? `ตอบแล้ว ${all} คน` : ''}</small></div><div class="lnA"><p>${v.q}</p>${v.as.map((t, k) => `<button class="${v.my === k ? 'on' : ''}" data-m="${svJ({ t: 'ngb', op: 's.say', k })}"><u style="width:${v.my >= 0 && all ? v.c[k] / all * 100 : 0}%"></u><b>${t}</b>${v.my >= 0 ? `<small>${v.c[k]}</small>` : ''}</button>`).join('')}</div>
     <div class="fkHd"><b>ใครใส่อะไร</b></div>${v.L.length ? `<div class="lnWh">${[...v.L].reverse().map(([n, it]) => `<span>${itemIco(it, 30, 30)}<b data-raw>${esc(tr(n))}</b></span>`).join('')}</div>` : '<p class="wkN">หม้อยังว่าง เป็นคนแรกของวันนี้ได้เลย</p>'}<p class="wkN">ใครใส่ของไว้แต่มาไม่ทัน วันถัดไปมีชาบูห่อให้รับ</p></div>`;
@@ -82,9 +82,9 @@ function nghPlop(m) { NGH.fx.push({ it: m.it, t: performance.now() }); FX.play('
 // ---- on "วันนี้": the one thing that waits, else the way in
 function nghRow() {
   const s = NGH.s; if (!s || nbQuiet()) return ''; const go = (tab, p, t, d) => fkRow(p, t, d, { fn: 'open', kind: 'neigh', set: { tab } }), pot = `<img class="tdG" src="assets/bld/nbpot_${s.ph === 'eat' ? 3 : 1}.webp?v=${AV}" alt="">`;
-  if (s.open) return go('pin', nghPic(1, 0, 'row'), 'ปิ่นโตครบ 4 ชั้นแล้ว', 'เปิดดูว่าใครใส่อะไร'); if (s.ph === 'eat' && !s.ate) return go('pot', pot, 'วงชาบูสามทุ่มเปิดอยู่', 'ที่ลานน้ำพุ ถึงสามทุ่มครึ่ง');
+  if (s.open) return go('pin', nghPic(1, 0, 'row'), 'ปิ่นโตครบ 4 ชั้นแล้ว', 'เปิดดูว่าใครใส่อะไร'); if (s.ph === 'eat' && !s.ate) return go('pot', pot, 'วงชาบูสองทุ่มครึ่งเปิดอยู่', 'ที่ลานน้ำพุ ถึงสามทุ่ม');
   if (s.bk) return go('hen', '<img class="tdG" src="assets/items2/r_egg.webp" alt="">', 'มีคนมาให้อาหารไก่แทนคุณ', 'ไข่อยู่ในตะกร้า'); if (s.hold) return go('pin', nghPic(2, 0, 'row'), 'มีปิ่นโตมาถึงคุณ', 'ใส่กับข้าว 1 อย่างแล้วส่งต่อ'); if (s.bag) return go('pot', pot, 'มีชาบูห่อกลับบ้านรออยู่', 'จากวงเมื่อคืน');
-  return go(s.has || s.ph !== 'drop' ? 'pin' : 'pot', s.has || s.ph !== 'drop' ? nghPic(0, 0, 'row') : pot, 'ลานเพื่อนบ้าน', s.has ? 'ใส่ของในหม้อแล้ว สามทุ่มมากินด้วยกัน' : 'ปิ่นโต ทายเรื่อง ไก่เพื่อนบ้าน วงชาบูสามทุ่ม');
+  return go(s.has || s.ph !== 'drop' ? 'pin' : 'pot', s.has || s.ph !== 'drop' ? nghPic(0, 0, 'row') : pot, 'ลานเพื่อนบ้าน', s.has ? 'ใส่ของในหม้อแล้ว สองทุ่มครึ่งมากินด้วยกัน' : 'ปิ่นโต ทายเรื่อง ไก่เพื่อนบ้าน วงชาบูสองทุ่มครึ่ง');
 }
 // ---- the pot scene: 768 x 576, kept alive over every redraw of the window
 function nghRun() {
@@ -110,7 +110,7 @@ function nghDraw(t) {
   NGH.fx = NGH.fx.filter(f => t - f.t < 900); for (const f of NGH.fx) { const k = Math.min(1, (t - f.t) / 620); if (k < 1) pic(f.it, cx, 150 + (cy - 150) * k * k, 60); else { g.strokeStyle = `rgba(255,246,214,${1 - (t - f.t - 620) / 280})`; g.lineWidth = 4; g.beginPath(); g.ellipse(cx, cy, 30 + (t - f.t - 620) / 3, 10 + (t - f.t - 620) / 9, 0, 0, 7); g.stroke(); } }
   if (hot) for (let i = 0; i < 5; i++) { const k = (t / 3200 + i / 5) % 1, x = cx - 80 + i * 40 + Math.sin(t / 800 + i * 2) * 10, y = cy - 30 - k * 120, r = 14 + k * 20; const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(255,248,232,${.26 * Math.sin(k * Math.PI)})`); q.addColorStop(1, 'rgba(255,248,232,0)'); g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); }
 }
-// ---- the pot in the square: the lid by day, cooking from six in the evening, ready at nine; the townsfolk who brought something stand round it while it is open
+// ---- the pot in the square: the lid by day, cooking from six in the evening, ready at half past eight; the townsfolk who brought something stand round it while it is open
 const nghState = s => { const h = new Date(Date.now() + clockOff + 7 * 36e5).getUTCHours(); return s?.ph === 'eat' ? 3 : s?.ph === 'drop' && h >= 18 ? 2 : 1; }, NGH_AT = [[-2.3, .1], [2.4, .15], [-1.9, 1.5], [2, 1.6], [-3.1, -.9], [3.2, -.8]];
 function nghEnts(ents, vis) {
   const s = STN('nbpot'); if (!s || !vis(s.x, s.y, 6)) return; const y = s.y - .1, k = 'nbpot_' + nghState(NGH.s);

@@ -43,7 +43,7 @@ const DISH = ['kaprao', 'somtam', 'omelet', 'noodle'];
   // 🍲
   await op(a, { op: 's.drop', it: 'water' }); assert(!a.v.pot.has); await op(a, { op: 's.drop', it: 'carrot' }); assert(a.v.pot.has && a.v.pot.n >= 4, 'with what the townsfolk brought'); await op(a, { op: 's.drop', it: 'carrot' }); assert.equal(a.me.inv.carrot, 3); await op(b, { op: 's.drop', it: 'carrot' }); await op(a, { op: 's.eat' }); assert(!a.v.pot.ate && a.v.pot.ph === 'drop'); await op(a, { op: 's.say', k: 2 }); assert.deepEqual([a.v.pot.my, a.v.pot.c[2]], [2, 1]);
   for (const q of [a, b, c, d]) for (const n of NAMES) assert(!q.raw.includes(n), 'no login is ever sent'); await sleep(300); await halt();
-  await boot(21.1); a = await join(NAMES[0]); await op(a, { op: 's.eat' }); assert(a.v.pot.ph === 'eat' && a.v.pot.ate, 'nine o\'clock'); assert(a.v.pot.sit.length >= 4, 'not alone'); await op(a, { op: 's.bag' }); await sleep(300); await halt();
+  await boot(20.6); a = await join(NAMES[0]); await op(a, { op: 's.eat' }); assert(a.v.pot.ph === 'eat' && a.v.pot.ate, 'nine o\'clock'); assert(a.v.pot.sit.length >= 4, 'not alone'); await op(a, { op: 's.bag' }); await sleep(300); await halt();
   edit((M, of) => { M.neigh.pot.d--; }); await boot(12); a = await join(NAMES[0]); b = await join(NAMES[1]); await op(a, { op: 's.bag' }); assert(!a.me.inv.shabu, 'who ate gets no bag'); await op(b); assert.equal(b.v.pot.bag, 1); await op(b, { op: 's.bag' }); await op(b, { op: 's.bag' }); assert.equal(b.me.inv.shabu, 1);
   await halt(); fs.rmSync(dir, { recursive: true, force: true }); console.log('ok   the neighbours\' square on a real server');
 })().catch(async e => { console.error(e); await halt(); process.exit(1); });

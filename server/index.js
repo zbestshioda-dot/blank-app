@@ -314,7 +314,7 @@ let neigh = { pin: null, pot: null };   // 🍱 the pintos on their way and toni
 // 📮 the time capsule by the fountain → server/town_capsule.js
 // 🌼 townsfolk who drop by the garden → server/town_guests.js
 // 🐔 hens and pickling jars at home → server/town_hens.js
-// 🍱 the neighbours' square: pinto, two true one made up, a neighbour's hens, the pot of nine o'clock → server/town_neigh.js
+// 🍱 the neighbours' square: pinto, two true one made up, a neighbour's hens, the evening pot (20:30) → server/town_neigh.js
 // 📅 appointments with the townsfolk → server/town_meet.js
 // 🃏 แผนซ้อนแผน, a part a day → server/town_plot.js
 let spon = {};   // slot index -> { n, login, until }

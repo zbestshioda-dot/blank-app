@@ -325,7 +325,7 @@ function draw(t) {
     if (s.type === 'proj' && !under) { const pc = PROJ?.cur ? Math.floor(PROJ.cur.got / PROJ.cur.goal * 100) : 0; sign(`🏗️ สร้างเมืองด้วยกัน${pc ? ` · ${pc}%` : ''}`, px, py - TS * 2.3, { size: TS * .3, bg: 'rgba(200,110,30,.95)', border: '#ffd77a' }); }   // the donation box's name
     if (s.type === 'craft' && !under) sign('🔨 โรงช่างคราฟ', px + TS * .5, py - TS * 2.7, { size: TS * .34, bg: 'rgba(170,95,25,.95)', border: '#ffd77a' });   // floating sign over the workshop
     if (s.type === 'capsule') { if (!under) sign('📮 แคปซูลเวลา', px, py - TS * 2.35, { size: TS * .3, bg: 'rgba(40,58,120,.95)', border: '#ffd77a' }); continue; }   // the chest stands there itself (capsuleview.js)
-    if (s.type === 'neigh') { if (!under) sign('🍲 หม้อชาบูสามทุ่ม', px, py - TS * 3.75, { size: TS * .3, bg: 'rgba(150,50,30,.95)', border: '#ffd77a' }); continue; }   // the pot stands there itself (neighview.js)
+    if (s.type === 'neigh') { if (!under) sign('🍲 หม้อชาบูสองทุ่มครึ่ง', px, py - TS * 3.75, { size: TS * .3, bg: 'rgba(150,50,30,.95)', border: '#ffd77a' }); continue; }   // the pot stands there itself (neighview.js)
     if (s.type === 'week' && (wkHides(s) || s.id === 'towncab')) { if (isNear) sign(s.label, px, py - TS * 3.2, { size: TS * .3, bg: 'rgba(29,37,80,.95)', border: '#ffd77a' }); continue; }   // the machine stands there itself (cabview.js)
     if (s.type === 'square' || s.type === 'bboard') { drawBoardSign(s, px, py, t); continue; }   // the two boards: a wooden name (bboard.js)
     if (STAFF_AT[s.id]) continue;   // a shopkeeper / guide stands here: no floating sticker over their head

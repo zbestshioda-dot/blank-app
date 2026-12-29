@@ -1,5 +1,5 @@
 'use strict';
-// 🍱 the neighbours' square (a part, how it is joined: server/cmd.js `join`): the pinto that goes round, two true and one made up, looking after a neighbour's hens, the pot of nine o'clock. Rules = pinto.js tales.js hens.js townpot.js, page = public/neighview.js, design = docs/design/neighbours.md
+// 🍱 the neighbours' square (a part, how it is joined: server/cmd.js `join`): the pinto that goes round, two true and one made up, looking after a neighbour's hens, the evening pot (20:30). Rules = pinto.js tales.js hens.js townpot.js, page = public/neighview.js, design = docs/design/neighbours.md
 // Town: town.neigh = { pin, pot } (in __meta). Player: a.ng = { tl, tg (tales.js), pd: [day, pintos brought to me today], hc: [day, homes I looked after], hs: hens cared for, ev: [day, pintos begun] }
 const D = require('./data'), H = require('./hens')(D.ITEMS, D.ANY), PT = require('./pinto'), TL = require('./tales'), POT = require('./townpot'), CTC = require('./contacts'), PUSH = require('./push'), S3 = require('./season3'), SF = require('./safety'), SHABU = require('./shabu');
 const HOMES = 3, SEE = 5, BRING = 2, NEAR = 5, SNACK = ['kanomchan', 'tongyib', 'luukchup', 'popcorn', 'thaitea', 'kanomkrok'], KIND = new Set(['crop', 'fish', 'meal']);
@@ -83,7 +83,7 @@ function henCare(a, m) {
   PUSH.send(o, '🧺 มีคนมาดูไก่ให้', `${a.name} ให้อาหารไก่ที่บ้านคุณแล้ว เก็บไข่ใส่ตะกร้าไว้ให้ด้วย`, { tag: 'hencare' });
 }
 
-// ---- 🍲 the pot of nine o'clock
+// ---- 🍲 the evening pot (20:30)
 let potDirty = 0;
 function potOp(a, m) {
   const P = N().pot, l = lk(a), t = now();
@@ -92,7 +92,7 @@ function potOp(a, m) {
   if (!at(a)) return toast(a, 'ต้องมาที่หม้อกลางลานก่อน', '🍲', false);
   if (m.op === 'drop') {
     const it = String(m.it || ''), I = Object.hasOwn(D.ITEMS, it) && D.ITEMS[it]; if (!I || !KIND.has(I.kind) || !(a.inv?.[it] > 0)) return; const e = POT.put(P, l, a.name, it, t); if (e) return toast(a, e, '🍲', false);
-    addItem(a, it, -1); joy(a, 3); stat(a, 'potdrop'); save(a); potDirty = 1; send(a, { t: 'ngbplop', it }); toast(a, POT.phase(t) === 'eat' ? 'ใส่แล้ว ตักกินได้เลย' : 'ใส่แล้ว สามทุ่มมากินด้วยกัน', '🍲');
+    addItem(a, it, -1); joy(a, 3); stat(a, 'potdrop'); save(a); potDirty = 1; send(a, { t: 'ngbplop', it }); toast(a, POT.phase(t) === 'eat' ? 'ใส่แล้ว ตักกินได้เลย' : 'ใส่แล้ว สองทุ่มครึ่งมากินด้วยกัน', '🍲');
   } else if (m.op === 'eat') { const r = POT.eat(P, l, t); if (r.err) return toast(a, r.err, '🍲', false); const c = SHABU.boost(a, r.gain, t); joy(a, 8); stat(a, 'poteat'); save(a); potDirty = 1; toast(a, `อิ่มแล้ว เพดานพลังงาน +${c} นาน 30 นาที`, '🍲'); }
 }
 const sit = (a, P) => [...P.ate.map(l => accounts.get(l)).filter(o => o?.ws && !off(a, o)).slice(-5).map(o => ({ n: o.name, f: faceOf(o) })), ...P.L.filter(x => x[0][0] === '@').map(x => who(a, x[0])).filter(x => x.f).map(x => ({ n: x.n, f: x.f, k: x.k }))].slice(0, 6);
@@ -118,9 +118,9 @@ const ngbPot = a => { const P = N().pot; return POT.has(P, lk(a)) ? POT.start(P.
 let was = POT.phase(now()), wasD = day(), warn = 0;
 function ngbTick(t = now()) {
   const n = N(), P = n.pot, ph = POT.phase(t), s = POT.start(P.d); if (ph !== 'shut' && POT.folk(P, t)) { town.dirty = true; potDirty = 1; }
-  if (warn !== P.d && t >= s - 5 * 6e4 && t < s) { warn = P.d; feed('🍲 อีก 5 นาทีสามทุ่ม หม้อชาบูกลางลานน้ำพุจะเปิดแล้ว ใครยังไม่ได้ใส่ของรีบมา'); }
+  if (warn !== P.d && t >= s - 5 * 6e4 && t < s) { warn = P.d; feed('🍲 อีก 5 นาทีสองทุ่มครึ่ง หม้อชาบูกลางลานน้ำพุจะเปิดแล้ว ใครยังไม่ได้ใส่ของรีบมา'); }
   if (ph !== was || day() !== wasD) {
-    if (ph === 'eat' && was === 'drop') { feed(`🍲 วงชาบูสามทุ่มเปิดแล้ว ในหม้อมีของ ${P.L.length} อย่าง มากินด้วยกันที่ลานน้ำพุถึงสามทุ่มครึ่ง`); for (const [l] of P.L) { const o = accounts.get(l); if (o && !o.ws) PUSH.send(o, '🍲 หม้อชาบูเปิดแล้ว', 'ของที่คุณใส่สุกแล้ว มากินกันถึงสามทุ่มครึ่ง', { tag: 'pot', ttl: 1500 }); } }
+    if (ph === 'eat' && was === 'drop') { feed(`🍲 วงชาบูสองทุ่มครึ่งเปิดแล้ว ในหม้อมีของ ${P.L.length} อย่าง มากินด้วยกันที่ลานน้ำพุถึงสามทุ่ม`); for (const [l] of P.L) { const o = accounts.get(l); if (o && !o.ws) PUSH.send(o, '🍲 หม้อชาบูเปิดแล้ว', 'ของที่คุณใส่สุกแล้ว มากินกันถึงสามทุ่ม', { tag: 'pot', ttl: 1500 }); } }
     was = ph; wasD = day(); potDirty = 1;
   }
   const lone = PT.tick(n.pin, t); for (const p of lone) { const f = PT.FOLK.find(x => PT.at(p, '@' + x[0]) < 0 && (p.id + x[1].length) % 3 < 2) || PT.FOLK.find(x => PT.at(p, '@' + x[0]) < 0); if (f && PT.fill(p, '@' + f[0], f[0], f[1], f[2], t)) { town.dirty = true; pinDone(p); } }

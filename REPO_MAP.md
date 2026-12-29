@@ -162,7 +162,7 @@
 | แคปซูลเวลา | จดหมายถึงตัวเองหรือเพื่อน ฝัง 31 ธ.ค. เปิด 31 ม.ค. | `capsule.js` (กฎ) `town_capsule.js` | `capsuleview.js` |
 | แขกที่มาสวน | ชาวเมืองแวะมาตอนไม่อยู่ ทิ้งของไว้ สมุดแขก | `guests.js` (กฎ คำพูด) `town_guests.js` | `guestview.js` |
 | ไก่กับโอ่งดอง | เล้าไก่ในสวนบ้าน ไข่ตอนเช้า โอ่งดองกับสูตรลับ | `hens.js` (กฎ ราคา สูตร) `town_hens.js` | `henview.js` (หน้าต่างฉากไก่ + ไก่เดินในสวน) |
-| ลานเพื่อนบ้าน | ปิ่นโตส่งต่อ จริงสองหลอกหนึ่ง ให้อาหารไก่แทนเพื่อน วงชาบูสามทุ่ม (หม้อข้างลานน้ำพุ) | `pinto.js` `tales.js` `townpot.js` (กฎ) `town_neigh.js` | `neighview.js` |
+| ลานเพื่อนบ้าน | ปิ่นโตส่งต่อ จริงสองหลอกหนึ่ง ให้อาหารไก่แทนเพื่อน วงชาบูสองทุ่มครึ่ง (หม้อข้างลานน้ำพุ) | `pinto.js` `tales.js` `townpot.js` (กฎ) `town_neigh.js` | `neighview.js` |
 | พรุ่งนี้มีนัด | ชาวเมืองชวนไปทำอะไรด้วยกันวันพรุ่งนี้ ยืนรอที่จุดนัด | `meet.js` (กฎ คำพูด) `town_meet.js` | `meetview.js` |
 | แผนซ้อนแผน | เรื่องสั้น 7 ตอน วันละตอน 3 ฉากจบ | `plot.js` (กฎ) `plotstory.js` (คำพูด) `town_plot.js` | `plotview.js` |
 | ของประจำวัน | 3 วันแรก หนังสือพิมพ์เช้า ตลาดนัดกลางคืน รถเมล์ผี | `town_guide.js` | `daily.js` `townfolk.js` `eggpage.js` `folktalk.js` `casinoview.js` `barview.js` `merit.js` `showcase.js` `sharecard.js` `persona.js` `townscene.js` `baginfo.js` |
