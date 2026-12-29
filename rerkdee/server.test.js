@@ -5,7 +5,7 @@ const fake = http.createServer((q, r) => { let s = ''; q.on('data', d => s += d)
   if (mode === 'hang') return; if (mode === 'down' || (mode === 'first' && q.url.includes('one'))) return out(503, { error: { status: 'UNAVAILABLE' } });
   if (mode === 'block') return out(200, { promptFeedback: { blockReason: 'SAFETY' } }); if (mode === 'cut') return say('{"answer": "ครึ่ง'); if (mode === 'lie' || (mode === 'once' && !JSON.stringify(seen.at(-1)[1]).includes('ร่างก่อนหน้านี้'))) return say(JSON.stringify({ ...good, answer: 'พุธเป็นเจ้าเรือนปัตนิ' })); say(JSON.stringify(good)); }); });
 fake.listen(0, async () => {
-  Object.assign(process.env, { GEMINI_URL: `http://127.0.0.1:${fake.address().port}`, GEMINI_API_KEY: 'x', MODELS: 'one,two', WAIT_MS: '300', DAY_ME: '3', DAY_NET: '12', DAY_ALL: '14' }); console.error = () => {};
+  Object.assign(process.env, { ASK: 'on', GEMINI_URL: `http://127.0.0.1:${fake.address().port}`, GEMINI_API_KEY: 'x', MODELS: 'one,two', WAIT_MS: '300', DAY_ME: '3', DAY_NET: '12', DAY_ALL: '14' }); console.error = () => {};
   const { server, facts } = require('./server'); await new Promise(k => server.listen(0, k)); const U = `http://127.0.0.1:${server.address().port}`, chart = { asc: 149, pl: [118, 230, 190, 140, 290, 170, 355, 145, 100, 280], day: 4 };
   const ask = async (o = {}, h = { 'content-type': 'application/json' }) => { const r = await fetch(U + '/api/ask', { method: 'POST', headers: h, body: JSON.stringify({ me: 'visitor-01', q: 'ย้ายงานดีไหม', chart, ...o }) }); return [r.status, await r.json()]; };
   let [c, j] = await ask({ talk: [['ก่อนหน้า', 'ตอบแล้ว']] });
@@ -25,5 +25,11 @@ fake.listen(0, async () => {
   const many = await Promise.all(Array.from({ length: 12 }, (_, i) => ask({ me: `visitor-${i + 10}` }))); assert.equal(many.filter(x => x[0] === 200).length, 5, 'the ceiling of the day holds');   // 14 − 9 used
   for (const p of ['/server.js', '/package.json', '/../CLAUDE.md', '/%2e%2e/CLAUDE.md', '/README.md', '/art/leaf.py']) assert.equal((await fetch(U + p)).status, 404, p);
   for (const p of ['/', '/style.css', '/chat.js', '/fonts/trirong-thai-200-normal.woff2', '/leaf.webp', '/suriya.js', '/healthz']) assert.equal((await fetch(U + p)).status, 200, p);
+  assert((await (await fetch(U + '/')).text()).includes('id="ask"'));
+  // as it runs today: no AI on the page, no way to ask, no key needed
+  const off = require('child_process').spawn(process.execPath, [__dirname + '/server.js'], { env: { PATH: process.env.PATH, PORT: '0' } }), V = await new Promise(k => off.stdout.on('data', d => k(`${d}`.trim().replace('localhost', '127.0.0.1'))));
+  const page = await (await fetch(V + '/')).text(); assert(!page.includes('id="ask"') && !page.includes('chat.js') && !/AI|Gemini|Google/.test(page)); for (const m of ['GET', 'POST']) assert.equal((await fetch(V + '/api/ask', { method: m, headers: { 'content-type': 'application/json' } })).status, 404);
+  for (const [p, want] of [['/chat.js', 404], ['/ask.html', 404], ['/reading.js', 200], ['/healthz', 200]]) assert.equal((await fetch(V + p)).status, want, p);
+  for (const [, f] of page.matchAll(/(?:src|href)="([\w.\/-]+\.\w+)"/g)) assert.equal((await fetch(`${V}/${f}`)).status, 200, f); off.kill();
   console.log('ok'); process.exit(0);
 });

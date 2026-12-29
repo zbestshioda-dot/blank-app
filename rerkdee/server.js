@@ -1,13 +1,15 @@
 'use strict';
-// ฤกษ์ดี: serves the page and answers questions about a chart (Gemini). No packages, nothing is written to disk.
-//   GEMINI_API_KEY=… node server.js     PORT 8090 · MODELS (the first that answers) · DAY_ME 10 (a browser) · DAY_NET 60 (an address) · DAY_ALL 500 (the bill's ceiling; one question = up to 4 calls, mostly 1)
+// ฤกษ์ดี: serves the page. No packages, nothing is written to disk.     node server.js     PORT 8090
+// Questions to an AI (Gemini) are off; ASK=on GEMINI_API_KEY=… puts the part ask.html on the page and opens /api/ask:
+//   MODELS (the first that answers) · DAY_ME 10 (a browser) · DAY_NET 60 (an address) · DAY_ALL 500 (the bill's ceiling; one question = up to 4 calls, mostly 1)
 const http = require('http'), fs = require('fs'), path = require('path'), { stars } = require('./suriya'), D = require('./data');
-const E = process.env, num = (k, d) => Number(E[k] ?? d), MODELS = (E.MODELS || 'gemini-3-flash-preview,gemini-3.1-flash-lite').split(','), API = E.GEMINI_URL || 'https://generativelanguage.googleapis.com';
+const E = process.env, ASK = E.ASK === 'on', num = (k, d) => Number(E[k] ?? d), MODELS = (E.MODELS || 'gemini-3-flash-preview,gemini-3.1-flash-lite').split(','), API = E.GEMINI_URL || 'https://generativelanguage.googleapis.com';
 const MAX = { me: num('DAY_ME', 10), net: num('DAY_NET', 60), all: num('DAY_ALL', 500) }, WAIT = num('WAIT_MS', 11000), DAY = 864e5;
 
 // ---- the page: only these files exist for the outside
 const TYPE = { html: 'text/html; charset=utf-8', css: 'text/css; charset=utf-8', js: 'text/javascript; charset=utf-8', woff2: 'font/woff2', webp: 'image/webp' };
-const FILES = new Map(['index.html', 'style.css', 'leaf.webp', 'astro.js', 'suriya.js', 'data.js', 'app.js', 'chat.js', ...fs.readdirSync(path.join(__dirname, 'fonts')).filter(f => f.endsWith('.woff2')).map(f => 'fonts/' + f)].map(f => ['/' + f, { b: fs.readFileSync(path.join(__dirname, f)), t: TYPE[f.split('.').pop()] }]));
+const FILES = new Map(['index.html', 'style.css', 'leaf.webp', 'astro.js', 'suriya.js', 'data.js', 'reading.js', 'app.js', ...(ASK ? ['chat.js'] : []), ...fs.readdirSync(path.join(__dirname, 'fonts')).filter(f => f.endsWith('.woff2')).map(f => 'fonts/' + f)].map(f => ['/' + f, { b: fs.readFileSync(path.join(__dirname, f)), t: TYPE[f.split('.').pop()] }]));
+if (ASK) { const f = FILES.get('/index.html'); f.b = Buffer.from(f.b.toString().replace('<!--ask-->', () => fs.readFileSync(path.join(__dirname, 'ask.html'), 'utf8'))); }
 FILES.set('/', FILES.get('/index.html'));
 
 // ---- what the AI may know: worked out here, never by the AI
@@ -128,7 +130,7 @@ const server = http.createServer(async (req, res) => {
   const send = (code, o) => { res.writeHead(code, { ...HEAD, 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); res.end(JSON.stringify(o)); };
   const url = req.url.split('?')[0];
   if (url === '/healthz') return send(200, { ok: true });
-  if (url === '/api/ask') {
+  if (ASK && url === '/api/ask') {
     if (req.method !== 'POST' || !/^application\/json/.test(req.headers['content-type'] || '')) return send(405, { err: 'ส่งแบบนี้ไม่ได้' });   // JSON only: other sites can't post here
     let keys;
     try {
@@ -149,4 +151,4 @@ const server = http.createServer(async (req, res) => {
   res.writeHead(200, { ...HEAD, 'content-type': f.t, 'cache-control': url.startsWith('/fonts/') ? 'public, max-age=31536000' : 'no-cache' }); res.end(req.method === 'HEAD' ? '' : f.b);
 });
 module.exports = { facts, wrong, call, ask, server };
-if (require.main === module) { if (!E.GEMINI_API_KEY) console.warn('GEMINI_API_KEY is not set: the page works, asking does not'); server.listen(num('PORT', 8090), () => console.log(`http://localhost:${server.address().port}`)); }
+if (require.main === module) { if (ASK && !E.GEMINI_API_KEY) console.warn('GEMINI_API_KEY is not set: the page works, asking does not'); server.listen(num('PORT', 8090), () => console.log(`http://localhost:${server.address().port}`)); }

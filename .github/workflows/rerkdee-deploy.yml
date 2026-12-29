@@ -1,5 +1,5 @@
 # ฤกษ์ดี (rerkdee/): tests, then its own fly.io app. The game is not touched.
-# Needs two repo secrets: FLY_RERKDEE_TOKEN (fly.io → Tokens, organization token) and GEMINI_API_KEY. Without them nothing is deployed.
+# Needs one repo secret: FLY_RERKDEE_TOKEN (fly.io → Tokens, organization token). Without it nothing is deployed.
 name: Deploy rerkdee
 on:
   push:
@@ -20,6 +20,7 @@ jobs:
           node-version: '22.21.1'
       - run: node rerkdee/server.test.js
       - run: node rerkdee/suriya.test.js
+      - run: node rerkdee/reading.test.js
       - run: |
           npm install --prefix "$RUNNER_TEMP/a" --no-save astronomy-engine@2.1.19
           NODE_PATH="$RUNNER_TEMP/a/node_modules" node rerkdee/astro.test.js
@@ -29,7 +30,6 @@ jobs:
     timeout-minutes: 15
     env:
       FLY_API_TOKEN: ${{ secrets.FLY_RERKDEE_TOKEN }}
-      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
     defaults:
       run:
         working-directory: rerkdee
@@ -37,7 +37,7 @@ jobs:
       - name: Check secrets
         id: tok
         working-directory: .
-        run: if [ -n "$FLY_API_TOKEN" ] && [ -n "$GEMINI_API_KEY" ]; then echo "ok=1" >> "$GITHUB_OUTPUT"; else echo "::warning::FLY_RERKDEE_TOKEN or GEMINI_API_KEY not set - nothing deployed"; fi
+        run: if [ -n "$FLY_API_TOKEN" ]; then echo "ok=1" >> "$GITHUB_OUTPUT"; else echo "::warning::FLY_RERKDEE_TOKEN not set - nothing deployed"; fi
       - uses: actions/checkout@v4
         if: steps.tok.outputs.ok
       - uses: superfly/flyctl-actions/setup-flyctl@ed8efb33836e8b2096c7fd3ba1c8afe303ebbff1   # same pin as fly-deploy.yml
@@ -45,10 +45,9 @@ jobs:
       - name: Make the app the first time
         if: steps.tok.outputs.ok
         run: flyctl status --app rerkdee >/dev/null 2>&1 || flyctl apps create rerkdee --org personal
-      - name: Deploy (one machine, it counts the day's questions in memory)
+      - name: Deploy (one machine)
         if: steps.tok.outputs.ok
         run: |
           set -euo pipefail
-          flyctl secrets set GEMINI_API_KEY="$GEMINI_API_KEY" --app rerkdee --stage
           flyctl deploy --remote-only --yes --ha=false
           curl -fsS --retry 5 --retry-all-errors --retry-delay 5 --max-time 20 https://rerkdee.fly.dev/healthz | grep -F '"ok":true'

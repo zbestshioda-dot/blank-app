@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ฤกษ์ดี ผูกดวงไทยตามคัมภีร์สุริยยาตร์ แล้วถาม AI ต่อได้</title>
-<meta name="description" content="ใส่วัน เวลา และจังหวัดที่เกิด ดูว่าราศีไหนกำลังขึ้นขอบฟ้าในนาทีนั้น พร้อมผังดวง 12 ภพ และดาวทั้งสิบตามคัมภีร์สุริยยาตร์">
+<title>ฤกษ์ดี ผูกดวงไทยตามคัมภีร์สุริยยาตร์ พร้อมคำทำนาย 6 เรื่อง</title>
+<meta name="description" content="ใส่วัน เวลา และจังหวัดที่เกิด ดูว่าราศีไหนกำลังขึ้นขอบฟ้าในนาทีนั้น พร้อมคำทำนายเรื่องงาน เงิน ความรัก ครอบครัว รายได้เสริม และสุขภาพ จากผังดวงของคุณ">
 <meta name="theme-color" content="#0b0a0d">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0a0d'/%3E%3Cpath d='M7 20a9 9 0 0 1 18 0zM4 23h24v2H4z' fill='%23d3a548'/%3E%3C/svg%3E">
 <link rel="preload" href="leaf.webp" as="image">
@@ -14,7 +14,7 @@
 <a class="skip" href="#form">ข้ามไปกรอกวันเกิด</a>
 <header class="top">
   <a class="brand" href="#top"><svg viewBox="0 0 32 24" aria-hidden="true"><path d="M7 17a9 9 0 0 1 18 0zM2 20h28v1.6H2z"/></svg>ฤกษ์ดี</a>
-  <nav aria-label="เมนูหลัก"><a href="#chart">ผังดวง</a><a href="#way">จังหวะข้างหน้า</a><a href="#ask">ถาม AI</a><a href="#faq">คำถามที่พบบ่อย</a></nav>
+  <nav aria-label="เมนูหลัก"><a href="#chart">ผังดวง</a><a href="#read">คำทำนาย</a><a href="#way">จังหวะข้างหน้า</a><a href="#faq">คำถามที่พบบ่อย</a></nav>
 </header>
 
 <main>
@@ -59,6 +59,15 @@
   <div class="sure" id="sure" hidden></div>
 </section>
 
+<section class="read" id="read"><div class="wrap">
+  <div class="a-head">
+    <h2>คำทำนายเต็มจากผัง</h2>
+    <p class="who" id="rw"></p>
+    <div class="topics" id="six" role="group" aria-label="เลือกเรื่องที่จะอ่าน"></div>
+  </div>
+  <div class="full" id="full"></div>
+</div></section>
+
 <section class="stars wrap" id="stars">
   <div class="s-head"><h2>ดาวสิบดวงในผังนี้</h2><p id="dl"></p></div>
   <ol class="dao" id="dao"></ol>
@@ -69,33 +78,7 @@
   <div class="road" id="road"></div>
 </div></section>
 
-<section class="ask" id="ask"><div class="wrap">
-  <div class="a-head">
-    <h2 id="ah">ถามต่อได้ เหมือนคุยกับคนที่เปิดผังดวงคุณค้างไว้</h2>
-    <p>AI ตอบจากผังดวงของคุณ และบอกว่าอ่านจากดาวดวงไหน ภพไหน</p>
-    <p class="who" id="aw"></p>
-    <a class="go gold" id="ago" href="#form">ผูกดวงก่อน แล้วถามได้เลย</a>
-  </div>
-  <div class="talk" id="chat" hidden>
-    <div class="log" id="log" role="log" aria-labelledby="ah"></div>
-    <div class="topics" id="tips" role="group" aria-label="คำถามแนะนำ"></div>
-    <form id="qf" novalidate>
-      <label for="q">คำถามของคุณ</label>
-      <div class="qrow"><textarea id="q" rows="1" maxlength="300" enterkeyhint="send" placeholder="เช่น ช่วงนี้ควรเริ่มอะไรใหม่ไหม" aria-describedby="qe qn"></textarea><button class="go gold" id="qs" type="submit">ถาม</button></div>
-      <p class="qe" id="qe" role="alert"></p>
-      <p class="qn" id="qn">คำถาม ตำแหน่งดาวในผัง และวันในสัปดาห์ที่เกิด จะส่งให้ AI ของ Google ตอบ ช่องวันเกิดและจังหวัดไม่ถูกส่งไป</p>
-    </form>
-  </div>
-  <div class="talk" id="demo">
-    <p class="ex">ตัวอย่างบทสนทนา ใช้ดวงสมมติ ลัคนาราศีสิงห์</p>
-    <dl>
-      <dt>อยากย้ายงาน ควรรอหรือไปเลย</dt>
-      <dd><p>ภพการงานของคุณอยู่ราศีพฤษภ มีศุกร์เป็นเจ้าเรือน และศุกร์ไปอยู่ภพรายได้ งานกับเงินของคุณจึงโยงกันแน่น ถ้าที่ใหม่ให้รายได้ชัดกว่าเดิม ดวงข้อนี้หนุนให้ไป</p><p class="ref">อ่านจาก <b>กัมมะ</b> ราศีพฤษภ, <b>ศุกร์</b> ในภพลาภะ</p></dd>
-      <dt>แล้วถ้าที่ใหม่เงินเท่าเดิมล่ะ</dt>
-      <dd><p>เหตุผลจากดวงข้อนี้ก็อ่อนลง ลองเทียบเรื่องอื่นแทน เช่น เวลา หัวหน้า และสิ่งที่จะได้เรียนรู้ ดวงบอกแนวโน้มได้ แต่คนตัดสินใจคือคุณ</p><p class="ref">อ่านจาก <b>ศุกร์</b> ในภพลาภะ</p></dd>
-    </dl>
-  </div>
-</div></section>
+<!--ask-->
 
 <section class="faq wrap" id="faq">
   <h2>คำถามที่พบบ่อย</h2>
@@ -103,8 +86,9 @@
     <details><summary>ไม่รู้เวลาเกิด ดูได้ไหม</summary><p>ดูตำแหน่งดาวได้ แต่ยังบอกลัคนาและ 12 ภพไม่ได้ เพราะลัคนาเปลี่ยนราศีทุก 1 ถึง 3 ชั่วโมง ลองดูในสูติบัตร หรือถามคนในครอบครัวก่อน</p></details>
     <details><summary>ทำไมลัคนาไม่ตรงกับที่เคยดูมา</summary><p>แต่ละตำราคำนวณไม่เหมือนกัน หน้านี้ใช้คัมภีร์สุริยยาตร์กับเวลาอาทิตย์ขึ้นจริงของจังหวัดที่เกิด บางที่ให้อาทิตย์ขึ้น 06.00 น. ทุกวัน บางที่ใช้ตำแหน่งบนท้องฟ้าจริงแบบลาหิรี ถ้าผลต่างกัน ใต้ผังดวงจะมีให้เลือกตามที่คุณเคยดูมา</p></details>
     <details><summary>คำนวณดาวจากอะไร</summary><p>ใช้คัมภีร์สุริยยาตร์ ตำราคำนวณที่โหรไทยใช้ทำปฏิทิน เราเทียบเวลาที่ดาวย้ายราศี 28 ครั้งของปี 2513, 2540 และ 2569 กับปฏิทินที่เผยแพร่บนเว็บโหราศาสตร์ไทย ได้เวลาตรงกันระดับนาที ตรงนี้ยืนยันแค่ตำแหน่งดาว ไม่ได้แปลว่าคำทำนายจะตรง</p></details>
-    <details><summary>วันเกิดที่กรอกถูกส่งไปไหน</summary><p>ตอนผูกดวง ไม่ได้ส่งไปไหน เพราะคำนวณในเครื่องของคุณ ตอนถาม AI หน้านี้จะส่งตำแหน่งดาวในผัง วันในสัปดาห์ที่เกิด และข้อความแชตไปให้ Gemini ของ Google ตอบ ซึ่งจากตำแหน่งดาวอาจย้อนหาวันเกิดได้ จึงไม่ควรพิมพ์ชื่อจริงหรือข้อมูลลับลงในแชต เราไม่เก็บบทสนทนาไว้ ปิดหน้าแล้วก็หายไป</p></details>
-    <details><summary>เชื่อคำทำนายได้แค่ไหน</summary><p>AI อ่านผิดได้ ให้ใช้เป็นมุมมองประกอบ เรื่องสุขภาพ กฎหมาย และการลงทุน ควรถามผู้เชี่ยวชาญด้านนั้นโดยตรง</p></details>
+    <details><summary>คำทำนายมาจากไหน</summary><p>แต่ละเรื่องดูจากภพของเรื่องนั้น เจ้าเรือนที่ปกครอง ดาวที่อยู่ในภพ กำลังของดาว และทักษาจากวันเกิด แล้วเลือกข้อความที่เขียนไว้ล่วงหน้าให้ตรงกับตำแหน่งดาว ใต้ทุกข้อบอกไว้ว่าอ่านจากดาวดวงไหน คนที่ดาวอยู่ตำแหน่งคล้ายกันจึงได้คำอ่านคล้ายกัน</p></details>
+    <details><summary>วันเกิดที่กรอกถูกส่งไปไหน</summary><p>ตอนผูกดวงและอ่านคำทำนาย ไม่ได้ส่งไปไหน เพราะคำนวณในเครื่องของคุณ ปิดหน้าแล้วก็หายไป</p></details>
+    <details><summary>เชื่อคำทำนายได้แค่ไหน</summary><p>ให้ใช้เป็นมุมมองประกอบ คนตัดสินใจคือคุณ เรื่องสุขภาพ กฎหมาย และการลงทุน ควรถามผู้เชี่ยวชาญด้านนั้นโดยตรง</p></details>
   </div>
 </section>
 
@@ -118,7 +102,7 @@
 <script src="astro.js"></script>
 <script src="suriya.js"></script>
 <script src="data.js"></script>
+<script src="reading.js"></script>
 <script src="app.js"></script>
-<script src="chat.js"></script>
 </body>
 </html>

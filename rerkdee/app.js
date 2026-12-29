@@ -148,6 +148,22 @@
     const ax = node(box, 'div', null, 'ax'); ax.setAttribute('aria-hidden', 'true');
     for (let n = 0, m = -1; n < SPAN - 20; n++) { const d = new Date(at(n)), k = d.getUTCMonth(); if (d.getUTCDate() === 1 && k % 6 === 0 && k !== m) { m = k; const e = node(ax, 'span', `${k ? 'ก.ค.' : 'ม.ค.'} ${d.getUTCFullYear() + 543}`); e.style.left = `${n / SPAN * 100}%`; } }
   }
+  // the full reading of the chosen matter
+  const MON = 'ม.ค. ก.พ. มี.ค. เม.ย. พ.ค. มิ.ย. ก.ค. ส.ค. ก.ย. ต.ค. พ.ย. ธ.ค.'.split(' ');
+  function full() {
+    const box = $('full'); box.textContent = '';
+    $('rw').textContent = !birth ? 'นี่คือตัวอย่าง อ่านจากผังของนาทีนี้ที่กรุงเทพฯ' : S.known ? `ดวงลัคนาราศี${RASI[sign(S.asc)]} ${birth.label}` : `ดวงของ ${birth.label}`;
+    if (!S.known) { node(box, 'h3', 'ต้องรู้เวลาเกิดก่อน'); node(box, 'p', 'คำทำนายอ่านจากภพทั้ง 12 ซึ่งเริ่มนับจากลัคนา ถ้าไม่มีเวลาเกิดจะยังบอกไม่ได้ว่าเรื่องไหนอยู่ช่องไหน เวลาเกิดมักเขียนไว้ในสูติบัตร', 'big'); const a = node(box, 'a', 'ใส่เวลาเกิด', 'go gold'); a.href = '#form'; return; }
+    const { d0, rows } = ahead(), r = READING.read({ up: sign(S.asc), at: S.pl.map(sign), day: birthDay(birth ? birth.t : Date.now()) }, rows, topic), on = n => { const d = new Date((d0 + n) * 864e5); return `${d.getUTCDate()} ${MON[d.getUTCMonth()]} ${d.getUTCFullYear() + 543}`; };
+    node(box, 'h3', r.name); const ref = node(box, 'p', 'อ่านจาก ', 'ref'); node(ref, 'b', `ภพ${PHOP[r.h][0]}`); ref.append(` ราศี${RASI[r.sign]} เจ้าเรือนคือ `); node(ref, 'b', DAO[r.own]); ref.append(` อยู่ภพ${PHOP[r.oh][0]}`);
+    node(box, 'p', r.main, 'big'); if (r.force) node(box, 'p', r.force);
+    const part = (title, list) => { node(box, 'h4', title); const ul = node(box, 'ul'); for (const x of list) { const li = node(ul, 'li'); md(li, x.p); const d = node(li, 'div'); if (x.spans) x.spans.forEach(([a, b]) => node(d, 'b', b >= SPAN ? (a ? `ตั้งแต่ ${on(a)} เป็นต้นไป` : 'ตลอดสองปีข้างหน้า') : a ? `${on(a)} ถึง ${on(b - 1)}` : `ตอนนี้ถึง ${on(b - 1)}`)); node(d, 'p', x.text); const s = node(d, 'p', null, 'ref'); node(s, 'b', DAO[x.p]); s.append(` ${x.why}`); } };
+    part('จุดแข็ง', r.plus); part('ข้อควรระวัง', r.minus);
+    if (r.when.length) part('ช่วงเวลาข้างหน้า', r.when); else { node(box, 'h4', 'ช่วงเวลาข้างหน้า'); node(box, 'p', `สองปีนี้พฤหัส เสาร์ และราหูไม่ผ่านภพ${PHOP[r.h][0]}และไม่ทับเจ้าเรือน เรื่องนี้จึงเดินตามพื้นดวงเป็นหลัก`); }
+    if (topic === 5) node(box, 'p', 'ดวงบอกโรคไม่ได้ ถ้ามีอาการผิดปกติให้พบแพทย์', 'ref');
+    const end = node(box, 'div', null, 'next'); if (!birth) { const a = node(end, 'a', 'ผูกดวงของคุณ', 'go gold'); a.href = '#form'; }
+    const to = (topic + 1) % TOPIC.length, b = node(end, 'button', `อ่านต่อเรื่อง${TOPIC[to][0]}`, 'more'); b.type = 'button'; b.onclick = () => { pick(to); $('read').scrollIntoView(); $('six').children[to].focus({ preventScroll: true }); };
+  }
   const md = (p, i) => { const e = node(p, 'span', DNUM[i], 'md'); e.setAttribute('aria-hidden', 'true'); return e; };
   const POWER = { เกษตร: 'ยืนอยู่ในบ้านตัวเอง กำลังจึงเต็ม', อุจ: 'อยู่ในจุดที่เด่นที่สุด', ประ: 'อยู่ตรงข้ามบ้านตัวเอง แรงจึงลดลง', นิจ: 'อยู่ในจุดที่อ่อนกำลัง ต้องลงแรงเองมากกว่าปกติ' };
   function words() {
@@ -156,7 +172,7 @@
     $('wcap').textContent = birth ? birth.label : 'กรุงเทพฯ ตอนนี้ ผูกดวงแล้วผังนี้จะเป็นของคุณ';
     const L = LORD[up];
     $('cl').textContent = S.known ? `ลัคนาอยู่ราศี${RASI[up]} มี${DAO[L]}เป็นดาวเจ้าเรือน ซึ่งให้เรื่อง${DAOK[L]} ดาวดวงนี้อยู่ภพ${PHOP[house(L)][0]} เรื่อง${PHOP[house(L)][1]}จึงเป็นแกนของดวงนี้${force(L)}` : 'ถ้าไม่มีเวลาเกิด จะเห็นแค่ว่าดาวแต่ละดวงอยู่ราศีไหน ตำแหน่งจันทร์อาจคลาดได้ราว 7 องศา เพราะคิดจากตอนเที่ยงวัน';
-    [...$('topics').children].forEach((b, i) => { b.setAttribute('aria-pressed', S.known && i === topic); b.disabled = !S.known; });
+    for (const id of ['topics', 'six']) [...$(id).children].forEach((b, i) => { b.setAttribute('aria-pressed', S.known && i === topic); b.disabled = !S.known; });
     const box = $('ans'); box.textContent = '';
     if (S.known) {
       const [name, h] = TOPIC[topic], r = (up + h) % 12, own = LORD[r], oh = house(own), inn = signs.map((s, n) => n).filter(n => signs[n] === r);
@@ -164,7 +180,8 @@
       node(box, 'p', oh === h ? `${name}ดูจากช่องนี้ เจ้าเรือนคือ${DAO[own]} และยืนอยู่ในบ้านตัวเอง เรื่องนี้จึงพึ่งกำลังของตัวเองได้มาก` : `${name}ดูจากช่องนี้ เจ้าเรือนคือ${DAO[own]} ซึ่งไปอยู่ภพ${PHOP[oh][0]} จึงต้องอ่านคู่กับเรื่อง${PHOP[oh][1]}${force(own)}`);
       node(box, 'p', inn.length ? `ในช่องนี้มี${and(inn.map(n => DAO[n]))} เข้ามาเติมเรื่อง${and(inn.map(n => DAOK[n]))}` : 'ในช่องนี้ไม่มีดาว จึงอ่านจากเจ้าเรือนเป็นหลัก');
     } else node(box, 'p', 'ต้องรู้เวลาเกิดก่อน จึงจะรู้ว่าแต่ละเรื่องดูจากช่องไหน');
-    if (birth && S.known) { const a = node(box, 'button', `ถาม AI เรื่อง${TOPIC[topic][0]}`, 'more'); a.type = 'button'; a.onclick = () => dispatchEvent(new CustomEvent('thaam', { detail: TOPIC[topic][0] })); }
+    if (S.known) { const a = node(box, 'a', `อ่านเรื่อง${TOPIC[topic][0]}เต็มๆ`, 'more'); a.href = '#read'; }
+    full();
     // the ten planets
     const tn = S.known ? tanuset(up, signs) : -1, list = $('dao'); list.textContent = '';
     $('dl').textContent = wd == null ? 'ตำแหน่งตามคัมภีร์สุริยยาตร์ ละเอียดถึงลิปดา' : `เกิดวัน${WDAY[wd]} ตำแหน่งตามคัมภีร์สุริยยาตร์ ละเอียดถึงลิปดา ดาวที่เป็นศรีคือดาวหนุน กาลกิณีคือดาวที่ควรระวัง`;
@@ -200,7 +217,8 @@
     if (t > Date.now() + (known ? 0 : 432e5)) return bad(known ? ['d', 'm', 'y', 'hh', 'mm'] : ['d', 'm', 'y'], 'วันเวลานี้ยังมาไม่ถึง ลองตรวจอีกครั้ง');
     bad([], ''); way = 0; birth = { ...p, t, known, label: `${v('d')} ${MONTH[v('m') - 1]} ${v('y')}${known ? ` เวลา ${two(h)}:${two(mi)} น.` : ''} ${p.name}` }; scrollTo({ top: 0 }); show(true); dispatchEvent(new Event('duang'));   // short screens: back up to see the sky turn
   };
-  TOPIC.forEach(([t], i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = () => { topic = i; chart(); words(); }; $('topics').appendChild(b); });
+  const pick = i => { topic = i; chart(); words(); };
+  for (const id of ['topics', 'six']) TOPIC.forEach(([t], i) => { const b = node($(id), 'button', t); b.type = 'button'; b.onclick = () => pick(i); });
 
   window.DUANG = () => birth && { asc: S.known ? Math.floor(S.asc) : null, pl: S.pl.map(Math.floor), day: S.known ? birthDay(birth.t) : null, label: birth.label, rasi: S.known ? RASI[sign(S.asc)] : '' };   // what the chat may take
   build(); show();

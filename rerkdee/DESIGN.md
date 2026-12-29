@@ -24,13 +24,13 @@ rounded:
 
 **One idea:** a hard horizon, made the way Thai temple cabinets are: ลายรดน้ำ, gold leaf on black lacquer. Gold is a material laid in sheets (`leaf.webp`, drawn by `art/leaf.py`), never a glow: no gradients, halos or glass.
 
-- **Ornament:** three shapes only, all vector. เปลว (flames) round the two wheels, กลีบบัว (lotus petals) between and inside them, กรุยเชิง (`--fringe`) where lacquer hangs over gold. ประจำยาม (`--yam`) is the band above the chat. Beads (ไข่ปลา) ring every planet. Cut lines inside a gold shape are always the lacquer colour.
+- **Ornament:** three shapes only, all vector. เปลว (flames) round the two wheels, กลีบบัว (lotus petals) between and inside them, กรุยเชิง (`--fringe`) where lacquer hangs over gold. ประจำยาม (`--yam`) is the band above the full reading. Beads (ไข่ปลา) ring every planet. Cut lines inside a gold shape are always the lacquer colour.
 
-- **Colour:** gold fields carry actions (birth form, closing call). On black, gold leaf is the zodiac band, planets and whatever is chosen. The chat stands on red lacquer. Text on gold is always ink.
+- **Colour:** gold fields carry actions (birth form, closing call). On black, gold leaf is the zodiac band, planets and whatever is chosen. The full reading stands on red lacquer. Text on gold is always ink.
 - **Type:** Trirong 200/300 for headings, signs and Thai numerals. Anuphan for everything read or pressed. No small label above a heading.
 - **Sky:** real star and planet positions only; never decorative stars. East is left. The rising sign is the one filled wedge.
 - **Chart:** เมษ on top, signs anticlockwise, planets as Thai numerals ๑–๙ ๐, ล for ลัคนา. The rising sign's band is bare lacquer; the chosen house is gold leaf, and so are its months in the two-year bars.
 - **Controls:** 48px high, outlined fields on gold, one ink pill for the action. Topic pills on black fill with gold when chosen.
 - **Chat:** no bubbles. The question is a thin display heading, the answer is indented body text, then one soft line of where it was read from.
-- **Motion:** one moment, the sky turning back to the birth minute (2.2 s, ease-out). While the AI reads, a gold hairline draws itself. Reduced motion: both stand still.
+- **Motion:** one moment, the sky turning back to the birth minute (2.2 s, ease-out). Reduced motion: it stands still.
 - **Copy:** plain Thai, no claims of accuracy, users or reviews without evidence. Say what is not open yet.

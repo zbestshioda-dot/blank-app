@@ -1,4 +1,4 @@
-// Asking about the chart. Needs server.js; the chart itself works without it.
+// Asking an AI about the chart: only on the page when server.js runs with ASK=on (ask.html).
 (() => {
   const $ = id => document.getElementById(id), mk = (p, t, s, c) => { const e = document.createElement(t); if (s != null) e.textContent = s; if (c) e.className = c; p.appendChild(e); return e; };
   const FIRST = ['ปีนี้การงานควรขยับหรือรอ', 'เรื่องเงินต้องระวังอะไร', 'ความรักแบบไหนเข้ากับดวงนี้'], NOTIME = ['ช่วงนี้ดาวไหนเด่นกับดวงนี้', 'นิสัยเด่นจากดาวเกิดคืออะไร'];
@@ -33,7 +33,6 @@
     $('chat').hidden = false; $('demo').hidden = $('ago').hidden = true; tips(duang.asc == null ? NOTIME : FIRST); lock(false);
     $('aw').textContent = duang.asc == null ? `กำลังดูดวงของ ${duang.label} ไม่มีเวลาเกิด จึงตอบได้กว้างๆ` : `กำลังดูดวงลัคนาราศี${duang.rasi} ${duang.label}`;
   });
-  addEventListener('thaam', e => { const q = $('q'); q.value = `เรื่อง${e.detail}ของฉันเป็นยังไง`; grow(); $('qf').scrollIntoView({ block: 'center' }); q.focus({ preventScroll: true }); });
   $('q').oninput = () => { grow(); $('qe').textContent = ''; };
   $('q').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('qf').requestSubmit(); } };
   $('qf').onsubmit = e => { e.preventDefault(); send($('q').value); };
