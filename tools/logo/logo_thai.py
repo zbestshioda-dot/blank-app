@@ -23,8 +23,10 @@ def words(t, width, cell, rim=2, side=3):   # one line of Thai as a picture `wid
     for c, q in ((TOP, Y < k), (MID, (Y >= k) & (Y < k2)), (LOW, Y >= k2)): o[m & q] = (*c, 255)
     im = Image.fromarray(o, 'RGBA'); im = im.crop(im.getbbox()); return im.resize((im.width * cell, im.height * cell), Image.NEAREST)
 
-def logo():
-    a = Image.open(f'{S}/logo_base.webp').convert('RGBA'); t = words('ชีวิตนี้ปั้นได้', 720, 4); y = 448; o = Image.new('RGBA', (a.width, y + t.height)); o.paste(a, (0, 0)); o.alpha_composite(t, ((a.width - t.width) // 2, y)); return o
+def logo():   # logo_base.webp = the owner's wordmark (30 Dec: gold "Lifetown", post box, bus 99, an empty ribbon); the Thai name goes on the ribbon
+    a = Image.open(f'{S}/logo_base.webp').convert('RGBA'); t = words('ชีวิตนี้ปั้นได้', 880, 5); a.alpha_composite(t, ((a.width - t.width) // 2, 826 - round(t.height * .6)))
+    k = min(1000 / a.width, 612 / a.height); a = a.resize((round(a.width * k), round(a.height * k)), Image.LANCZOS)
+    o = Image.new('RGBA', (1000, 612)); o.alpha_composite(a, ((1000 - a.width) // 2, (612 - a.height) // 2)); return o
 
 if __name__ == '__main__':
     o = logo(); o.save(f'{R}/public/assets/login/logo.webp', quality=90, method=6, alpha_quality=100); print('logo', o.size, os.path.getsize(f'{R}/public/assets/login/logo.webp') // 1024, 'KB')

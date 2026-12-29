@@ -3,7 +3,7 @@
   frame3.webp  tools/sheets/login_frame3.webp (wood + bougainvillea, cream paper) cut off its cyan ground
   street_p.webp tools/sheets/login_street_p.jpg at 1080x1920
   tab_on/off, i_pad/i_key/i_eye, field.webp, stage.webp: the sheets login_tabs / login_icons / login_stage (30 Dec)
-  logo.webp, btn_go/btn_cream(_s).webp: the sheets login_logo + login_thai / login_buttons (30 Dec)
+  btn_go/btn_cream(_s).webp: the sheet login_buttons (30 Dec); the logo is tools/logo/logo_thai.py
   field2.webp  the wooden text field without its icon slot (PIN + PIN again share one row on the sign-up tab)
   gifts.webp   what a new player really gets, 3 icons in a row: log cabin, coin, tools (56 px each, shown at 24-28)
   street_l_soft.webp, street_p_soft.webp   the dusk street out of focus and a bit darker, small: the loading screen's background (no blur filter while the phone is busy loading)
@@ -52,14 +52,6 @@ def stage():   # tools/sheets/login_stage.jpg: the shop street behind the little
     im.crop((0, round(h * .19), w, round(h * .87))).resize((1440, round(1440 * h * .68 / w)), Image.LANCZOS).save(f'{L}/stage.webp', quality=88, method=6)
     print('stage', os.path.getsize(f'{L}/stage.webp') // 1024, 'KB')
 
-def logo():    # tools/sheets/login_logo.webp (the owner's wordmark, 30 Dec) + the Thai name from the logo before it (login_thai.webp, spelled right) on its empty ribbon
-    art = Image.fromarray(matte(np.asarray(Image.open(os.path.join(S, 'login_logo.webp')).convert('RGB')), choke=1, holes=10**7))
-    th = Image.open(os.path.join(S, 'login_thai.webp')).convert('RGBA'); th = th.resize((860, round(th.height * 860 / th.width)), Image.LANCZOS)
-    art.alpha_composite(th, ((art.width - th.width) // 2, 720))
-    art = art.crop(art.getchannel('A').point(lambda v: 255 if v > 24 else 0).getbbox()); k = min(1000 / art.width, 612 / art.height)
-    art = art.resize((round(art.width * k), round(art.height * k)), Image.LANCZOS); o = Image.new('RGBA', (1000, 612)); o.alpha_composite(art, ((1000 - art.width) // 2, (612 - art.height) // 2))
-    o.save(f'{L}/logo.webp', quality=90, alpha_quality=95, method=6); print('logo', art.size, os.path.getsize(f'{L}/logo.webp') // 1024, 'KB')
-
 def buttons(): # tools/sheets/login_buttons.webp: the main plank (orange) over the other (cream), a flower at each end; _s = the same without flowers (half width, small buttons)
     for n, im in zip(('btn_go', 'btn_cream'), cut('login_buttons.webp')):
         a = np.asarray(im).copy(); h, w = a.shape[:2]; clean = np.median(a[:, 300:w - 300], axis=1).astype(np.uint8)[:, None]
@@ -83,4 +75,4 @@ def soft():
     for n, blur, w in (('street_l', 4.5, 640), ('street_p', 6.5, 400)):
         im = Image.open(f'{L}/{n}.webp').convert('RGB').filter(ImageFilter.GaussianBlur(blur))
         ImageEnhance.Brightness(im).enhance(.85).resize((w, round(im.height * w / im.width)), Image.LANCZOS).save(f'{L}/{n}_soft.webp', quality=94, method=6); print(n + '_soft', os.path.getsize(f'{L}/{n}_soft.webp') // 1024, 'KB')
-if __name__ == '__main__': frame(); street(); tabs(); icons(); stage(); logo(); buttons(); field(); gifts(); soft()
+if __name__ == '__main__': frame(); street(); tabs(); icons(); stage(); buttons(); field(); gifts(); soft()
