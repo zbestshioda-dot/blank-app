@@ -2,5 +2,6 @@
 !*.html
 !*.css
 !*.js
+!leaf.webp
 !fonts
 *.test.js

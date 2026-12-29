@@ -16,7 +16,7 @@
     box.scrollIntoView({ block: 'nearest' });
     const late = setTimeout(() => run.abort('late'), 45000);
     try {
-      const r = await fetch('api/ask', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ me, q: text, talk: talk.slice(-4), chart: { asc: duang.asc, pl: duang.pl } }), signal: run.signal }), j = await r.json().catch(() => null);
+      const r = await fetch('api/ask', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ me, q: text, talk: talk.slice(-4), chart: { asc: duang.asc, pl: duang.pl, day: duang.day } }), signal: run.signal }), j = await r.json().catch(() => null);
       if (!r.ok || !j) throw { say: j?.err };
       a.textContent = ''; j.answer.split(/\n+/).forEach(p => p.trim() && mk(a, 'p', p.trim()));
       if (j.refs.length) { const p = mk(a, 'p', 'อ่านจาก ', 'ref'); j.refs.forEach(([n, w], i) => { if (i) p.append(', '); mk(p, 'b', n); p.append(' ' + w); }); }

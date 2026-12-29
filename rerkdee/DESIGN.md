@@ -1,10 +1,11 @@
 ---
 name: ฤกษ์ดี
-description: The eastern horizon at the minute you were born; black sky, gold earth.
+description: The eastern horizon at the minute you were born, done as ลายรดน้ำ; gold leaf on black lacquer.
 colors:
   night: "#0b0a0d"
   night-raised: "#15131a"
   line: "#37322b"
+  lacquer-red: "#210c08"
   gold: "#d3a548"
   gold-high: "#ecc877"
   gold-low: "#8d6e30"
@@ -21,12 +22,14 @@ rounded:
 
 # Design
 
-**One idea:** a hard horizon. Above it black sky, below it a solid gold field. Gold is ground, not glow: no gradients, halos or glass.
+**One idea:** a hard horizon, made the way Thai temple cabinets are: ลายรดน้ำ, gold leaf on black lacquer. Gold is a material laid in sheets (`leaf.webp`, drawn by `art/leaf.py`), never a glow: no gradients, halos or glass.
 
-- **Colour:** gold fields carry actions (birth form, closing call). On black, gold is line, headings and the chosen house. Text on gold is always ink.
+- **Ornament:** three shapes only, all vector. เปลว (flames) round the two wheels, กลีบบัว (lotus petals) between and inside them, กรุยเชิง (`--fringe`) where lacquer hangs over gold. ประจำยาม (`--yam`) is the band above the chat. Beads (ไข่ปลา) ring every planet. Cut lines inside a gold shape are always the lacquer colour.
+
+- **Colour:** gold fields carry actions (birth form, closing call). On black, gold leaf is the zodiac band, planets and whatever is chosen. The chat stands on red lacquer. Text on gold is always ink.
 - **Type:** Trirong 200/300 for headings, signs and Thai numerals. Anuphan for everything read or pressed. No small label above a heading.
 - **Sky:** real star and planet positions only; never decorative stars. East is left. The rising sign is the one filled wedge.
-- **Chart:** เมษ on top, signs anticlockwise, planets as Thai numerals ๑–๘ ๐, ล for ลัคนา. The chosen house turns solid gold.
+- **Chart:** เมษ on top, signs anticlockwise, planets as Thai numerals ๑–๙ ๐, ล for ลัคนา. The rising sign's band is bare lacquer; the chosen house is gold leaf, and so are its months in the two-year bars.
 - **Controls:** 48px high, outlined fields on gold, one ink pill for the action. Topic pills on black fill with gold when chosen.
 - **Chat:** no bubbles. The question is a thin display heading, the answer is indented body text, then one soft line of where it was read from.
 - **Motion:** one moment, the sky turning back to the birth minute (2.2 s, ease-out). While the AI reads, a gold hairline draws itself. Reduced motion: both stand still.

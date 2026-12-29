@@ -19,6 +19,7 @@ jobs:
         with:
           node-version: '22.21.1'
       - run: node rerkdee/server.test.js
+      - run: node rerkdee/suriya.test.js
       - run: |
           npm install --prefix "$RUNNER_TEMP/a" --no-save astronomy-engine@2.1.19
           NODE_PATH="$RUNNER_TEMP/a/node_modules" node rerkdee/astro.test.js

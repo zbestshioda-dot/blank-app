@@ -3,17 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ฤกษ์ดี ผูกดวงจากท้องฟ้าตอนคุณเกิด</title>
-<meta name="description" content="ใส่วัน เวลา และจังหวัดที่เกิด ดูว่าราศีไหนกำลังขึ้นขอบฟ้าในนาทีนั้น พร้อมผังดวง 12 ภพ">
+<title>ฤกษ์ดี ผูกดวงไทยตามคัมภีร์สุริยยาตร์ แล้วถาม AI ต่อได้</title>
+<meta name="description" content="ใส่วัน เวลา และจังหวัดที่เกิด ดูว่าราศีไหนกำลังขึ้นขอบฟ้าในนาทีนั้น พร้อมผังดวง 12 ภพ และดาวทั้งสิบตามคัมภีร์สุริยยาตร์">
 <meta name="theme-color" content="#0b0a0d">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0a0d'/%3E%3Cpath d='M7 20a9 9 0 0 1 18 0zM4 23h24v2H4z' fill='%23d3a548'/%3E%3C/svg%3E">
+<link rel="preload" href="leaf.webp" as="image">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <a class="skip" href="#form">ข้ามไปกรอกวันเกิด</a>
 <header class="top">
   <a class="brand" href="#top"><svg viewBox="0 0 32 24" aria-hidden="true"><path d="M7 17a9 9 0 0 1 18 0zM2 20h28v1.6H2z"/></svg>ฤกษ์ดี</a>
-  <nav aria-label="เมนูหลัก"><a href="#chart">ผังดวง</a><a href="#ask">ถาม AI</a><a href="#faq">คำถามที่พบบ่อย</a></nav>
+  <nav aria-label="เมนูหลัก"><a href="#chart">ผังดวง</a><a href="#way">จังหวะข้างหน้า</a><a href="#ask">ถาม AI</a><a href="#faq">คำถามที่พบบ่อย</a></nav>
 </header>
 
 <main>
@@ -45,7 +46,7 @@
 
 <section class="chart wrap" id="chart">
   <div class="c-fig">
-    <svg id="wheel" viewBox="0 0 600 600" role="img" aria-labelledby="wcap"></svg>
+    <svg id="wheel" viewBox="-48 -48 696 696" role="img" aria-labelledby="wcap"></svg>
     <p class="cap" id="wcap"></p>
   </div>
   <div class="c-txt">
@@ -55,8 +56,18 @@
     <div class="topics" id="topics" role="group" aria-labelledby="th"></div>
     <div class="ans" id="ans" aria-live="polite"></div>
   </div>
-  <details class="pos"><summary>ตำแหน่งดาวทั้งหมด</summary><div class="tw"><table id="tbl"></table></div></details>
+  <div class="sure" id="sure" hidden></div>
 </section>
+
+<section class="stars wrap" id="stars">
+  <div class="s-head"><h2>ดาวสิบดวงในผังนี้</h2><p id="dl"></p></div>
+  <ol class="dao" id="dao"></ol>
+</section>
+
+<section class="way" id="way"><div class="wrap">
+  <div class="s-head"><h2>จังหวะข้างหน้าสองปี</h2><p id="rl"></p></div>
+  <div class="road" id="road"></div>
+</div></section>
 
 <section class="ask" id="ask"><div class="wrap">
   <div class="a-head">
@@ -72,7 +83,7 @@
       <label for="q">คำถามของคุณ</label>
       <div class="qrow"><textarea id="q" rows="1" maxlength="300" enterkeyhint="send" placeholder="เช่น ช่วงนี้ควรเริ่มอะไรใหม่ไหม" aria-describedby="qe qn"></textarea><button class="go gold" id="qs" type="submit">ถาม</button></div>
       <p class="qe" id="qe" role="alert"></p>
-      <p class="qn" id="qn">คำถามกับตำแหน่งดาวในผังจะส่งให้ AI ของ Google ตอบ ช่องวันเกิดและจังหวัดไม่ถูกส่งไป</p>
+      <p class="qn" id="qn">คำถาม ตำแหน่งดาวในผัง และวันในสัปดาห์ที่เกิด จะส่งให้ AI ของ Google ตอบ ช่องวันเกิดและจังหวัดไม่ถูกส่งไป</p>
     </form>
   </div>
   <div class="talk" id="demo">
@@ -89,21 +100,23 @@
 <section class="faq wrap" id="faq">
   <h2>คำถามที่พบบ่อย</h2>
   <div>
-    <details><summary>ไม่รู้เวลาเกิด ดูได้ไหม</summary><p>ดูตำแหน่งดาวได้ แต่ยังบอกลัคนาและ 12 ภพไม่ได้ เพราะราศีที่ขอบฟ้าเปลี่ยนทุกประมาณ 2 ชั่วโมง ลองดูในสูติบัตร หรือถามคนในครอบครัวก่อน</p></details>
-    <details><summary>ทำไมลัคนาไม่ตรงกับที่เคยดูมา</summary><p>แต่ละตำราคำนวณไม่เหมือนกัน หน้านี้ใช้ตำแหน่งดาวจริงแบบนิรายนะ (อายนางศะลาหิรี) ถ้าคุณเกิดใกล้ช่วงเปลี่ยนราศี ตำราสุริยยาตร์อาจให้ราศีข้างเคียงได้</p></details>
-    <details><summary>วันเกิดที่กรอกถูกส่งไปไหน</summary><p>ตอนผูกดวง ไม่ได้ส่งไปไหน เพราะคำนวณในเครื่องของคุณ ตอนถาม AI หน้านี้จะส่งตำแหน่งดาวในผังกับข้อความแชตไปให้ Gemini ของ Google ตอบ ซึ่งจากตำแหน่งดาวอาจย้อนหาวันเกิดได้ จึงไม่ควรพิมพ์ชื่อจริงหรือข้อมูลลับลงในแชต เราไม่เก็บบทสนทนาไว้ ปิดหน้าแล้วก็หายไป</p></details>
+    <details><summary>ไม่รู้เวลาเกิด ดูได้ไหม</summary><p>ดูตำแหน่งดาวได้ แต่ยังบอกลัคนาและ 12 ภพไม่ได้ เพราะลัคนาเปลี่ยนราศีทุก 1 ถึง 3 ชั่วโมง ลองดูในสูติบัตร หรือถามคนในครอบครัวก่อน</p></details>
+    <details><summary>ทำไมลัคนาไม่ตรงกับที่เคยดูมา</summary><p>แต่ละตำราคำนวณไม่เหมือนกัน หน้านี้ใช้คัมภีร์สุริยยาตร์กับเวลาอาทิตย์ขึ้นจริงของจังหวัดที่เกิด บางที่ให้อาทิตย์ขึ้น 06.00 น. ทุกวัน บางที่ใช้ตำแหน่งบนท้องฟ้าจริงแบบลาหิรี ถ้าผลต่างกัน ใต้ผังดวงจะมีให้เลือกตามที่คุณเคยดูมา</p></details>
+    <details><summary>คำนวณดาวจากอะไร</summary><p>ใช้คัมภีร์สุริยยาตร์ ตำราคำนวณที่โหรไทยใช้ทำปฏิทิน เราเทียบเวลาที่ดาวย้ายราศี 28 ครั้งของปี 2513, 2540 และ 2569 กับปฏิทินที่เผยแพร่บนเว็บโหราศาสตร์ไทย ได้เวลาตรงกันระดับนาที ตรงนี้ยืนยันแค่ตำแหน่งดาว ไม่ได้แปลว่าคำทำนายจะตรง</p></details>
+    <details><summary>วันเกิดที่กรอกถูกส่งไปไหน</summary><p>ตอนผูกดวง ไม่ได้ส่งไปไหน เพราะคำนวณในเครื่องของคุณ ตอนถาม AI หน้านี้จะส่งตำแหน่งดาวในผัง วันในสัปดาห์ที่เกิด และข้อความแชตไปให้ Gemini ของ Google ตอบ ซึ่งจากตำแหน่งดาวอาจย้อนหาวันเกิดได้ จึงไม่ควรพิมพ์ชื่อจริงหรือข้อมูลลับลงในแชต เราไม่เก็บบทสนทนาไว้ ปิดหน้าแล้วก็หายไป</p></details>
     <details><summary>เชื่อคำทำนายได้แค่ไหน</summary><p>AI อ่านผิดได้ ให้ใช้เป็นมุมมองประกอบ เรื่องสุขภาพ กฎหมาย และการลงทุน ควรถามผู้เชี่ยวชาญด้านนั้นโดยตรง</p></details>
   </div>
 </section>
 
 <section class="end"><div class="wrap">
-  <h2>รู้เวลาเกิด ก็รู้ว่าขอบฟ้าตอนนั้นเป็นราศีอะไร</h2>
+  <h2>รู้เวลาเกิด ก็รู้ว่าลัคนาของคุณอยู่ที่ไหน</h2>
   <a class="go" href="#form">ผูกดวงของคุณ</a>
 </div></section>
 </main>
 
 <footer class="wrap"><p><b>ฤกษ์ดี</b> ผูกดวงไทยจากวัน เวลา และจังหวัดที่เกิด</p><p>คำทำนายเป็นความเชื่อส่วนบุคคล ไม่ใช่คำแนะนำทางการแพทย์ กฎหมาย หรือการเงิน</p></footer>
 <script src="astro.js"></script>
+<script src="suriya.js"></script>
 <script src="data.js"></script>
 <script src="app.js"></script>
 <script src="chat.js"></script>
