@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ฤกษ์ดี ผูกดวงจากท้องฟ้าตอนคุณเกิด</title>
+<meta name="description" content="ใส่วัน เวลา และจังหวัดที่เกิด ดูว่าราศีไหนกำลังขึ้นขอบฟ้าในนาทีนั้น พร้อมผังดวง 12 ภพ">
+<meta name="theme-color" content="#0b0a0d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0a0d'/%3E%3Cpath d='M7 20a9 9 0 0 1 18 0zM4 23h24v2H4z' fill='%23d3a548'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#form">ข้ามไปกรอกวันเกิด</a>
+<header class="top">
+  <a class="brand" href="#top"><svg viewBox="0 0 32 24" aria-hidden="true"><path d="M7 17a9 9 0 0 1 18 0zM2 20h28v1.6H2z"/></svg>ฤกษ์ดี</a>
+  <nav aria-label="เมนูหลัก"><a href="#chart">ผังดวง</a><a href="#ask">ถาม AI</a><a href="#faq">คำถามที่พบบ่อย</a></nav>
+</header>
+
+<main>
+<section class="hero" id="top">
+  <div class="sky" id="sky">
+    <svg id="dome" aria-hidden="true"></svg>
+    <div class="say">
+      <h1>ตอนคุณเกิด <span>ราศีไหนกำลังขึ้นขอบฟ้า</span></h1>
+      <p>ราศีนั้นคือลัคนา จุดเริ่มของดวงทั้งใบ</p>
+    </div>
+  </div>
+  <div class="earth">
+    <p class="now" id="now" aria-live="polite">กำลังดูท้องฟ้า</p>
+    <form id="form" novalidate>
+      <fieldset class="f-date"><legend>วันเกิด</legend>
+        <select id="d" aria-label="วันที่" aria-describedby="err"></select><select id="m" aria-label="เดือน" aria-describedby="err"></select><select id="y" aria-label="ปี พ.ศ." aria-describedby="err"></select>
+      </fieldset>
+      <fieldset class="f-time"><legend>เวลาเกิด</legend>
+        <select id="hh" aria-label="ชั่วโมง" aria-describedby="err"></select><select id="mm" aria-label="นาที" aria-describedby="err"></select>
+      </fieldset>
+      <div class="f-prov"><label for="pv">จังหวัดที่เกิด</label><select id="pv"></select></div>
+      <button class="go" type="submit">ผูกดวง</button>
+      <label class="nt"><input type="checkbox" id="nt"><span>ไม่รู้เวลาเกิด</span></label>
+      <p class="err" id="err" role="alert"></p>
+    </form>
+    <noscript><p>หน้านี้คำนวณดวงในเครื่องของคุณ จึงต้องเปิด JavaScript ก่อน</p></noscript>
+  </div>
+</section>
+
+<section class="chart wrap" id="chart">
+  <div class="c-fig">
+    <svg id="wheel" viewBox="0 0 600 600" role="img" aria-labelledby="wcap"></svg>
+    <p class="cap" id="wcap"></p>
+  </div>
+  <div class="c-txt">
+    <h2 id="ch">ผังดวง</h2>
+    <p class="lead" id="cl"></p>
+    <h3 id="th">อยากดูเรื่องไหน</h3>
+    <div class="topics" id="topics" role="group" aria-labelledby="th"></div>
+    <div class="ans" id="ans" aria-live="polite"></div>
+  </div>
+  <details class="pos"><summary>ตำแหน่งดาวทั้งหมด</summary><div class="tw"><table id="tbl"></table></div></details>
+</section>
+
+<section class="ask" id="ask"><div class="wrap">
+  <div class="a-head">
+    <h2>ถามต่อได้ เหมือนคุยกับคนที่เปิดผังดวงคุณค้างไว้</h2>
+    <p>AI จะตอบจากผังดวงของคุณ และบอกทุกครั้งว่าอ่านจากดาวดวงไหน ภพไหน</p>
+    <p class="soon">แชตยังไม่เปิดให้ใช้ ตอนนี้ผูกดวงและอ่านผังได้ก่อน</p>
+  </div>
+  <div class="talk">
+    <p class="ex">ตัวอย่างบทสนทนา ใช้ดวงสมมติ ลัคนาราศีสิงห์</p>
+    <dl>
+      <dt>อยากย้ายงาน ควรรอหรือไปเลย</dt>
+      <dd><p>ภพการงานของคุณอยู่ราศีพฤษภ มีศุกร์เป็นเจ้าเรือน และศุกร์ไปอยู่ภพรายได้ งานกับเงินของคุณจึงโยงกันแน่น ถ้าที่ใหม่ให้รายได้ชัดกว่าเดิม ดวงข้อนี้หนุนให้ไป</p><p class="ref">อ่านจาก <b>กัมมะ</b> ราศีพฤษภ, <b>ศุกร์</b> ในภพลาภะ</p></dd>
+      <dt>แล้วถ้าที่ใหม่เงินเท่าเดิมล่ะ</dt>
+      <dd><p>เหตุผลจากดวงข้อนี้ก็อ่อนลง ลองเทียบเรื่องอื่นแทน เช่น เวลา หัวหน้า และสิ่งที่จะได้เรียนรู้ ดวงบอกแนวโน้มได้ แต่คนตัดสินใจคือคุณ</p><p class="ref">อ่านจาก <b>ศุกร์</b> ในภพลาภะ</p></dd>
+    </dl>
+  </div>
+</div></section>
+
+<section class="faq wrap" id="faq">
+  <h2>คำถามที่พบบ่อย</h2>
+  <div>
+    <details><summary>ไม่รู้เวลาเกิด ดูได้ไหม</summary><p>ดูตำแหน่งดาวได้ แต่ยังบอกลัคนาและ 12 ภพไม่ได้ เพราะราศีที่ขอบฟ้าเปลี่ยนทุกประมาณ 2 ชั่วโมง ลองดูในสูติบัตร หรือถามคนในครอบครัวก่อน</p></details>
+    <details><summary>ทำไมลัคนาไม่ตรงกับที่เคยดูมา</summary><p>แต่ละตำราคำนวณไม่เหมือนกัน หน้านี้ใช้ตำแหน่งดาวจริงแบบนิรายนะ (อายนางศะลาหิรี) ถ้าคุณเกิดใกล้ช่วงเปลี่ยนราศี ตำราสุริยยาตร์อาจให้ราศีข้างเคียงได้</p></details>
+    <details><summary>วันเกิดที่กรอกถูกส่งไปไหน</summary><p>ไม่ได้ส่งไปไหน หน้านี้คำนวณในเครื่องของคุณ และไม่บันทึกไว้ ปิดหน้าแล้วข้อมูลก็หายไป</p></details>
+    <details><summary>เชื่อคำทำนายได้แค่ไหน</summary><p>ให้ใช้เป็นมุมมองประกอบ เรื่องสุขภาพ กฎหมาย และการลงทุน ควรถามผู้เชี่ยวชาญด้านนั้นโดยตรง</p></details>
+  </div>
+</section>
+
+<section class="end"><div class="wrap">
+  <h2>รู้เวลาเกิด ก็รู้ว่าขอบฟ้าตอนนั้นเป็นราศีอะไร</h2>
+  <a class="go" href="#form">ผูกดวงของคุณ</a>
+</div></section>
+</main>
+
+<footer class="wrap"><p><b>ฤกษ์ดี</b> ผูกดวงไทยจากวัน เวลา และจังหวัดที่เกิด</p><p>คำทำนายเป็นความเชื่อส่วนบุคคล ไม่ใช่คำแนะนำทางการแพทย์ กฎหมาย หรือการเงิน</p></footer>
+<script src="astro.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
