@@ -264,5 +264,6 @@ footer b { color: var(--gold); font-weight: 500; } footer a { display: inline-bl
   .ways button { padding-inline: 11px; font-size: .875rem; } .bar { height: 44px; } .bar span { padding-inline: 8px; }
   .full li { gap: 10px; } .dao li { column-gap: 12px; } .rh { align-items: flex-start; }
 }
+.guest :is(.top, footer) { display: none; } .guest .say { margin-top: -46px; } @media (min-width: 681px) { .guest .say { margin-top: 0; } }   /* in the game's window: no second menu */
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; animation: none !important; } }
 @media (max-width: 350px) { .brand { white-space: nowrap; } .top nav { gap: 14px; } .top nav a { font-size: .875rem; white-space: nowrap; } .top nav a:nth-child(3) { display: none; } #d, #m, #y { min-width: 0; } }

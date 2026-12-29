@@ -200,6 +200,7 @@ Where a line names one of the big files that were cut again on 26 Dec, find the 
 - `folks.js` (💞 the townsfolk window: who to visit today + the album, a person's page, their stories as books on a shelf, reading back, giving a present) + `people.js` (👥 what every phone window shares: `pplFace` / `pplMe` / `pplPic` = players drawn in a scene, tab bar, coins, countdowns `class="qcd" data-t`, the closer look `FKPOP[k]` opened with `{fn:'fkPop', k}`: a redraw keeps what is being typed and the cursor, test `tools/popinput.test.js`)
 - the phone's windows built with it: `today.js` (☀️ first tab of the quest window: a card each for work, a person, the story, from systems that are already there; pays nothing itself; design `docs/design/today.md`)
 - `questbook.js` (📜)
+- `duang.js` (🔮 ผูกดวง in แม่หมอจันทรา's tent, free: opens the owner's fortune website `rerkdee/` over the game as `/rerkdee/?game=1` (its own code, never copied into the game); the birth date never leaves that page, only the weekday comes back and picks the day of the tarot; `tools/duang.test.js`)
 - `medals.js` (🏅 + dream)
 - `election.js` (🗳️)
 - `friends.js` (👥)

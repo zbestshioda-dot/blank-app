@@ -210,6 +210,7 @@
   }
 
   // ---- the form
+  const guest = parent !== self && /[?&]game=1/.test(location.search);
   const fill = (id, first, list) => { $(id).innerHTML = (first ? `<option value="">${first}</option>` : '') + list.map(([v, t]) => `<option value="${v}">${t}</option>`).join(''); };
   const seq = (n, from = 0) => Array.from({ length: n }, (_, i) => i + from), two = n => String(n).padStart(2, '0'), thisY = new Date().getFullYear() + 543;
   fill('d', 'วัน', seq(31, 1).map(n => [n, n])); fill('m', 'เดือน', MONTH.map((t, i) => [i + 1, t])); fill('y', 'ปี พ.ศ.', seq(thisY - 2483, 2484).reverse().map(n => [n, n]));
@@ -225,12 +226,14 @@
     if (known && no(['hh', 'mm']).length) return bad(no(['hh', 'mm']), 'เลือกเวลาเกิด หรือติ๊กว่าไม่รู้เวลาเกิด');
     const h = known ? +v('hh') : 12, mi = known ? +v('mm') : 0, t = Date.UTC(v('y') - 543, v('m') - 1, v('d'), h - 7, mi), p = place(+v('pv'));
     if (t > Date.now() + (known ? 0 : 432e5)) return bad(known ? ['d', 'm', 'y', 'hh', 'mm'] : ['d', 'm', 'y'], 'วันเวลานี้ยังมาไม่ถึง ลองตรวจอีกครั้ง');
-    bad([], ''); way = 0; birth = { ...p, t, known, label: `${v('d')} ${MONTH[v('m') - 1]} ${v('y')}${known ? ` เวลา ${two(h)}:${two(mi)} น.` : ''} ${p.name}` }; scrollTo({ top: 0 }); show(true); dispatchEvent(new Event('duang'));   // short screens: back up to see the sky turn
+    bad([], ''); way = 0; birth = { ...p, t, known, label: `${v('d')} ${MONTH[v('m') - 1]} ${v('y')}${known ? ` เวลา ${two(h)}:${two(mi)} น.` : ''} ${p.name}` }; scrollTo({ top: 0 }); show(true); dispatchEvent(new Event('duang')); if (guest) parent.postMessage({ duang: { wd: [0, 1, 2, 3, 4, 5, 6, 3][birthDay(t)] } }, location.origin);   // short screens: back up to see the sky turn
   };
   const pick = i => { topic = i; spot = TOPIC[i][1]; chart(); words(); };
   TOPIC.forEach(([t], i) => { const b = node($('six'), 'button', t); b.type = 'button'; b.onclick = () => pick(i); });
 
   window.DUANG = () => birth && { asc: S.known ? Math.floor(S.asc) : null, pl: S.pl.map(Math.floor), day: S.known ? birthDay(birth.t) : null, label: birth.label, rasi: S.known ? RASI[sign(S.asc)] : '' };   // what the chat may take
+  // opened inside the town's fortune tent (?game=1): the game draws the bar with the way back, and hears the birth weekday only
+  if (guest) { document.documentElement.classList.add('guest'); addEventListener('keydown', e => { if (e.key === 'Escape') parent.postMessage({ duang: 'close' }, location.origin); }); }
   build(); show(); $('home').hidden = !location.pathname.startsWith('/rerkdee/');   // served inside the town's site: a way back
   new ResizeObserver(() => { build(); draw(turning ? shown : S); }).observe($('sky'));
   setInterval(() => { if (!birth && !document.hidden) show(); }, 60000);

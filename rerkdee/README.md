@@ -28,4 +28,6 @@ https://lifetown.asia/rerkdee/ ส่งโดยเซิร์ฟเวอร�
 
 ป้ายในหน้าล็อกอิน = `#lgPick` ใน `public/index.html` ภาพป้ายและภาพแชร์: `node rerkdee/art/bake_banner.js`
 
+เปิดในเกมได้ด้วย: เต็นท์แม่หมอจันทราใน Lifetown เปิดหน้านี้ซ้อนบนเกมเป็น `/rerkdee/?game=1` (ซ่อนเมนูกับท้ายหน้า และบอกเกมแค่วันในสัปดาห์ที่เกิด, `public/duang.js`)
+
 ถ้าวันหนึ่งอยากแยกออกไป: `.github/workflows/rerkdee-deploy.yml` กดรันเอง สร้างแอป fly `rerkdee` ให้ ต้องมี secret `FLY_RERKDEE_TOKEN` (org token)
