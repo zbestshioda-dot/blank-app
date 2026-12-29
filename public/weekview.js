@@ -44,7 +44,7 @@ function weekPanel() {
   if (V.open) h += S.vote.cab ? cabHtml(S, near) : wkShop(S, V, near);
   if (!old) h += w?.r ? wkRole(S, w) : `<div class="fkHd"><b>เลือกบทของคุณ</b></div><div class="wkR">${Object.entries(S.roles).map(([k, r]) => wkPick(k, r)).join('')}</div><p class="wkN">ทำครบ 3 ขั้นได้ ${fkGem(S.gems)} กับ${esc(G.shop.furniture[S.gift].name)} และชื่อบนป้าย ไม่มีใครขายของก็หาเองได้ เล่นคนเดียวก็จบ</p>`;
   if (!old && S.quiz) h += wkQuiz(S, w);
-  if (!old && !V.open) h += `<div class="fkHd"><b>ทั้งเมืองช่วยกัน</b><small>${WKV.n} คนช่วยแล้ว</small></div><div class="wkG">${Object.keys(S.need).map(k => wkGood(S, k, near)).join('')}</div>` + wkVote(S);
+  if (!old && !V.open) h += `<div class="fkHd"><b>ทั้งเมืองช่วยกัน</b><small>${WKV.n} คนช่วยแล้ว</small></div><div class="wkG">${Object.keys(S.need).map(k => wkGood(S, k, near)).join('')}</div>` + wkHelp() + wkVote(S);
   else if (!old && wkStep(S)?.k === 'give') h += `<div class="wkG">${Object.keys(wkStep(S).give).map(k => wkGood(S, k, near)).join('')}</div>`;
   if (V.top?.length) h += `<div class="fkHd"><b>${V.open ? `สร้างโดยคนในเมือง ${V.n} คน` : 'คนที่ช่วยมากสุด'}</b></div><p class="wkP" data-raw>${V.top.slice(0, V.open ? 40 : 8).map(n => `<span>${esc(n)}</span>`).join('')}</p>`;
   return `<h2>${esc(S.name)}</h2><div class="fk wk">${head}${days}${h}</div>`;
@@ -75,6 +75,9 @@ function wkGood(S, k, near) {
   const b = !role || full && !n || !WKV.room?.[k] ? '' : !have ? B('หาของ', { fn: 'wkFind', k }, '') : near ? B(`ส่ง ${n}`, { t: 'week', op: 'give', k, n, no: wkIds(k).filter(ckKept) }, 'primary') : B('ไปส่ง', { fn: 'guide', key: S.st }, 'primary');
   return `<div class="wkB${full ? ' ok' : ''}">${wkIco(k)}<div><b>${nm}</b><small>${why}</small>${wkBar(WKV.got[k], WKV.goal[k])}</div>${wkBt(b)}</div>`;
 }
+// 🧺 from Friday evening the townsfolk bring what is still missing (W.help): who came, with what, and because of which player
+const wkHelp = () => !WKV.hp?.length ? WKV.pct >= 100 ? '' : `<p class="wkN">ถ้าคืนวันศุกร์ยังขาด ชาวเมืองจะช่วยเติม คนที่สนิทกับคุณจะมาเพราะคุณ</p>`
+  : `<div class="fkHd"><b>ชาวเมืองมาช่วย</b><small>${WKV.hp.length} คน</small></div><div class="wkHp">${WKV.hp.map(([n, who, L, f]) => `<div><img src="assets/folk/${f}_h.webp?v=${FK_V}" alt=""><p><b>${esc(n)}</b>${who ? `<small>มาเพราะ <span data-raw>${esc(who)}</span></small>` : ''}</p>${Object.entries(L).map(([k, q]) => `<i>${wkIco(k, 26)}${q}</i>`).join('')}</div>`).join('')}</div>`;
 function wkVote(S) {
   const V = WKV.vote, cab = S.vote.cab, sum = V.n[0] + V.n[1], shut = wkNow() >= WKV.T.shut, cell = ([id, p], i) => { const body = `${cab ? cabPic(id) : `<img src="assets/dish/${id}.webp" alt="">`}<b>${esc(cab ? CAB_G[id] : G.items[id].name)}</b><small>${esc(p)}</small>${V.mine !== null || shut ? `<em>${sum ? Math.round(V.n[i] / sum * 100) : 0}%</em>` : ''}`, on = shut ? WKV.star === i : V.mine === i;
     return V.on && V.mine === null ? `<button data-m="${svJ({ t: 'week', op: 'vote', v: i })}">${body}</button>` : `<div class="${on ? 'on' : ''}">${body}</div>`; };

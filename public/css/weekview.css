@@ -29,3 +29,7 @@ html body #panel#panel#panel#panel .fk .wkC{margin-left:auto;width:auto;height:a
 .wkQ img{width:100%;max-width:74px;aspect-ratio:1;object-fit:cover;object-position:top;border-radius:11px;background:#efdfbd}.wkQ b{font-size:14px;line-height:1.25}html body #panel#panel#panel#panel .fk .wkQ>.on{box-shadow:0 0 0 3px #e0a021!important;background:#fff0c4!important}html body #panel#panel#panel#panel .fk .wkQ>.yes{box-shadow:0 0 0 3px #56a04c!important;background:#e3f2d6!important}.wkQ>.no img{filter:grayscale(1);opacity:.6}
 .wkV .tgmPw{margin:6px 0}
 html body #panel#panel#panel#panel .fk .wkQ+.fkBt{width:auto;margin:14px 12px 0;padding:0}
+/* townsfolk who brought what was missing */
+.wkHp{display:grid;gap:8px;margin:0 12px}.wkHp>div{display:flex;align-items:center;gap:9px;padding:7px 11px;border-radius:14px;background:var(--paper);box-shadow:0 0 0 1.5px var(--line)}.wkHp>div>img{flex:none;width:42px;height:42px;border-radius:11px;object-fit:cover;object-position:top;background:#efdfbd}
+.wkHp p{flex:1;min-width:0;margin:0}.wkHp b{display:block;font-size:15px;line-height:1.3}.wkHp small{display:block;font-size:13px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wkHp i{display:flex;align-items:center;gap:3px;font-style:normal;font-weight:700;font-size:14.5px}.wkHp i img{width:26px;height:26px;object-fit:contain}
+@media(min-width:640px){.wkHp{grid-template-columns:1fr 1fr}}

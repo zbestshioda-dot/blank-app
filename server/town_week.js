@@ -4,7 +4,7 @@
 const D = require('./data'), W = require('./townweek'), LIST = require('./weekstories'), CAB = require('./cab'), SC = require('./storyscene'), ANYF = require('./anyfish')(D.ANY);
 module.exports = town => {
 const {
-  ST, accounts, addItem, areaId, dayKey, dist, feed, hourNow, isAdmin, lk, markMe, now, online, pay, pick, send, stat, toast,
+  ST, accounts, addItem, areaId, dayKey, dist, feed, hourNow, isAdmin, lk, markMe, now, online, pay, pick, send, stat, sysMail, toast,
 } = town;
 const worth = i => D.ITEMS[i].base || D.ITEMS[i].pr || 0, DISH = new Set(D.RECIPES.map(r => r.id)), FISH = [...D.ANY.any_fish.ids, ...D.ANY.any_sea.ids];
 const PARTS = Object.keys(D.ITEMS).filter(k => D.ITEMS[k].kind === 'part' && D.ITEMS[k].pr <= 3), IDS = { fish: FISH, dish: [...DISH], wood: ['wood'], part: PARTS, ball: ['meatball'] }, ids = kind => IDS[kind];   // (parts: grey and yellow only, the rare ones stay)
@@ -16,7 +16,8 @@ const guests = () => { const c = cur(), inv = Object.entries(c.inv).sort((a, b) 
 let gst = null, gstAt = 0;
 // a townsperson who is asked to the party: where they stand, round the front of what was built (st). null = nothing on
 function wkGuest(fid) {
-  const t = now(); if (!gather(t)) { gst = null; return null; }
+  const t = now(), h = cur()?.hp?.at(-1); if (h?.[0] === fid && !cur().open && t < h[1] + 12 * 6e4) { const s = ST[S().st]; return { x: s.x + 1.6, y: s.y + .9, st: s }; }   // 🧺 has just brought something: stands by it a while
+  if (!gather(t)) { gst = null; return null; }
   if (!gst || t > gstAt) { gst = guests(); gstAt = t + 6e4; }
   const i = gst.indexOf(fid), s = ST[S().st]; if (i < 0) return null; const a = Math.PI * (.12 + .76 * i / Math.max(1, gst.length - 1));
   return { x: s.x + Math.cos(a) * 3, y: s.y + .4 + Math.sin(a) * 1.3, st: s };
@@ -29,7 +30,8 @@ function weekView(a) {
   return { t: 'week', id: c.id, ph: !c.goal ? 'wait' : c.open ? 'open' : 'run', from: c.from, T, goal: c.goal, got: c.got, pct: Math.floor(W.part(c) * 100), day: Math.floor((t - c.from) / 864e5),
     me: my ? { r: my.r, i: my.i, n: my.n, g: my.g, fin: my.fin, bowl: my.bowl, pts: c.by[lk(a)]?.[0] || 0 } : null, room: c.goal ? Object.fromEntries(W.kinds(s).map(k => [k, W.room(s, my || {}, c, k, day)])) : null, old, buy,
     acts: c.goal ? W.acts(s, c, t).map(x => x.t) : [], seen: my?.ac || 0, ...(s.quiz && c.goal ? { who: { mine: c.who?.[lk(a)] ?? null, ...(c.open ? { n: W.guess(s, c), a: s.quiz.o.indexOf(s.quiz.a), got: my?.wr ? 1 : 0 } : {}) } } : {}),
-    vote: { n: v, on: t >= T.vote && t < T.shut ? 1 : 0, mine: c.vote[lk(a)] ?? null }, open: c.open, star: c.star, party: partyOn(t) ? c.open + PARTY : 0, n: Object.keys(c.by).length, top: W.top(c), inv: Object.keys(c.inv).length };
+    vote: { n: v, on: t >= T.vote && t < T.shut ? 1 : 0, mine: c.vote[lk(a)] ?? null }, open: c.open, star: c.star, party: partyOn(t) ? c.open + PARTY : 0, n: Object.keys(c.by).length, top: W.top(c), inv: Object.keys(c.inv).length,
+    /* who of the townsfolk came with what was missing */ hp: (c.hp || []).map(h => [nm(h[0]), h[2], h[3], h[0]]) };
 }
 const show = a => { if (a.ws) send(a, weekView(a)); }, showAll = () => { for (const o of online.values()) show(o); };
 let sent = '', dirty = 0;
@@ -96,6 +98,16 @@ function weekOp(a, m) {
   }
   show(a);
 }
+// 🧺 a townsperson brings what is missing (W.help): the town reads who came and because of which player
+const HK = { fish: ['ปลา', 'ตัว'], dish: ['อาหาร', 'จาน'], wood: ['ไม้', 'ท่อน'], part: ['ชิ้นส่วน', 'ชิ้น'], ball: ['ลูกชิ้น', 'ไม้'] };
+function folkHelp(s, c, t) {
+  const r = W.help(s, c, t); if (!r) return; const day = Math.floor((t + 7 * 36e5) / 864e5), A = [...accounts.values()].filter(x => x.login && x.login !== '__meta' && !isAdmin(x) && x.folk?.[r.f] && (x.seen || []).some(d => d >= day - 6));
+  const who = W.friend(c, A.map(x => [x.name, x.folk[r.f].p || 0])), a = who && A.find(x => x.name === who), things = Object.entries(r.n).map(([k, n]) => `${HK[k][0]} ${n} ${HK[k][1]}`).join(' ');
+  W.helped(c, r.f, t, who, r.n); town.dirty = true;
+  feed(who ? `🏮 ${nm(r.f)}เอา${things}มาช่วย "${s.name}" บอกว่ามาเพราะ ${who}` : `🏮 ${nm(r.f)}เอา${things}มาช่วย "${s.name}"`);
+  if (a) sysMail(a, `${nm(r.f)}: เห็นเมืองกำลังทำ${s.thing} เลยเอา${things}ไปช่วย บอกทุกคนว่ามาเพราะคุณ งานเปิดคืนวันเสาร์ทุ่มนึง มาด้วยกันนะ`, null, nm(r.f), 'week');
+  showAll();
+}
 const fireworks = () => { for (const o of online.values()) send(o, { t: 'fw', k: 'm', n: S()?.host || '' }); };
 let fwAt = 0, sayAt = 0;
 function weekTick(t = now()) {
@@ -106,6 +118,7 @@ function weekTick(t = now()) {
   if (!c.goal) { const day = Math.floor((t + 7 * 36e5) / 864e5), n = [...accounts.values()].filter(x => x.login && x.login !== '__meta' && !isAdmin(x) && (x.seen || []).some(d => d >= day - 6)).length; c.goal = W.goal(s, n, c.from, t); town.paperAdd(`🎬 ${nm(s.who)}ขอแรงคนทั้งเมืองช่วยเปิด "${s.name}"`, ['npc:' + s.who]); say(1, `🎬 เรื่องของเมืองสัปดาห์นี้: ${s.name} เลือกบทของคุณได้ในหน้า "วันนี้"`); showAll(); }
   if (t >= T.vote && t < T.shut) say(2, `🗳️ โหวตได้แล้วถึงวันศุกร์: ${s.vote.t}`);
   if (t >= T.shut && c.told < 3) { c.star = W.winner(c); say(3, s.vote.cab ? `🗳️ ผลโหวตออกแล้ว เกมแรกของตู้คือ${voted(s, c.star)}` : `🗳️ ผลโหวตออกแล้ว จานเด่นของรถเข็นคือ${voted(s, c.star)}`); showAll(); }
+  folkHelp(s, c, t);
   if (t >= T.party - 10 * 6e4 && t < T.party) say(4, `🏮 อีก 10 นาที งานเปิด "${s.name}" ที่${s.where} มาด้วยกันนะ`);
   if (W.opens(c, t)) {
     c.open = t; c.told = 9; town.dirty = true; const top = Object.entries(c.by).sort((x, y) => y[1][0] - x[1][0]).slice(0, 2).map(x => x[0]);
