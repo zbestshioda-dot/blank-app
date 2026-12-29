@@ -92,13 +92,13 @@ function potOp(a, m) {
   if (!at(a)) return toast(a, 'ต้องมาที่หม้อกลางลานก่อน', '🍲', false);
   if (m.op === 'drop') {
     const it = String(m.it || ''), I = Object.hasOwn(D.ITEMS, it) && D.ITEMS[it]; if (!I || !KIND.has(I.kind) || !(a.inv?.[it] > 0)) return; const e = POT.put(P, l, a.name, it, t); if (e) return toast(a, e, '🍲', false);
-    addItem(a, it, -1); joy(a, 3); stat(a, 'potdrop'); save(a); potDirty = 1; send(a, { t: 'ngbplop', it }); toast(a, POT.phase(t) === 'eat' ? 'ใส่แล้ว ตักกินได้เลย' : 'ใส่แล้ว สองทุ่มครึ่งมากินด้วยกัน', '🍲');
+    addItem(a, it, -1); joy(a, 3); stat(a, 'potdrop'); save(a); potDirty = 1; send(a, { t: 'ngbplop', it }); toast(a, POT.phase(t) === 'eat' ? 'ใส่แล้ว ตักกินได้เลย' : POT.ny(P.d) ? 'ใส่แล้ว ห้าทุ่มมากินด้วยกัน' : 'ใส่แล้ว สองทุ่มครึ่งมากินด้วยกัน', '🍲');
   } else if (m.op === 'eat') { const r = POT.eat(P, l, t); if (r.err) return toast(a, r.err, '🍲', false); const c = SHABU.boost(a, r.gain, t); joy(a, 8); stat(a, 'poteat'); save(a); potDirty = 1; toast(a, `อิ่มแล้ว เพดานพลังงาน +${c} นาน 30 นาที`, '🍲'); }
 }
 const sit = (a, P) => [...P.ate.map(l => accounts.get(l)).filter(o => o?.ws && !off(a, o)).slice(-5).map(o => ({ n: o.name, f: faceOf(o) })), ...P.L.filter(x => x[0][0] === '@').map(x => who(a, x[0])).filter(x => x.f).map(x => ({ n: x.n, f: x.f, k: x.k }))].slice(0, 6);
 function potView(a, P, t) {
-  const l = lk(a), c = [0, 0, 0]; for (const k of Object.values(P.an)) c[k]++; const [q, as] = POT.ask(P.d), T = POT.tier(P), nx = POT.TIER.find(x => x.n > P.L.length);
-  return { ph: POT.phase(t), at: POT.start(P.d), end: POT.start(P.d) + POT.LONG * 6e4, n: P.L.length, L: P.L.slice(-14).map(x => [who(a, x[0], x[1]).n, x[2]]), nm: T.name, gain: T.gain, nx: nx ? [nx.n, nx.name, nx.gain] : 0, has: POT.has(P, l) ? 1 : 0, ate: P.ate.includes(l) ? 1 : 0, all: P.ate.length, bag: POT.bag(P, l) ? 1 : 0, q, as, c, my: P.an[l] ?? -1, sit: sit(a, P) };
+  const l = lk(a), c = [0, 0, 0]; for (const k of Object.values(P.an)) c[k]++; const [q, as] = POT.ask(P.d), T = POT.tier(P), nx = POT.next(P);
+  return { ph: POT.phase(t), at: POT.start(P.d), end: POT.end(P.d), ny: POT.ny(P.d) ? 1 : 0, snap: town.nypYear(), n: P.L.length, L: P.L.slice(-14).map(x => [who(a, x[0], x[1]).n, x[2]]), nm: T.name, gain: T.gain, nx: nx ? [nx.n, nx.name, nx.gain] : 0, has: POT.has(P, l) ? 1 : 0, ate: P.ate.includes(l) ? 1 : 0, all: P.ate.length, bag: POT.bag(P, l) ? 1 : 0, q, as, c, my: P.an[l] ?? -1, sit: sit(a, P) };
 }
 function ngbView(a) {
   const { pin: P, pot } = N(), g = G(a), t = now(), l = lk(a), h = PT.held(P, l), b = a.hen?.bk, tg = g.tg;
@@ -108,20 +108,22 @@ function ngbView(a) {
 }
 const ngbSend = a => { if (a.ws) send(a, ngbView(a)); };
 // what "วันนี้" and the map need, without the lists
-function ngbLite(a) { const { pin: P, pot } = N(), l = lk(a), T = POT.phase(now()); return { t: 'ngbl', hold: PT.held(P, l) ? 1 : 0, open: P.L.some(p => p.done && PT.at(p, l) >= 0 && !p.got.includes(l)) ? 1 : 0, bk: a.hen?.bk ? a.hen.bk.x.map(x => x[0]) : 0, ph: T, at: POT.start(pot.d), n: pot.L.length, has: POT.has(pot, l) ? 1 : 0, ate: pot.ate.includes(l) ? 1 : 0, bag: POT.bag(pot, l) ? 1 : 0, card: town.pcdNew(a), sit: T === 'eat' ? sit(a, pot).filter(x => x.k) : [] }; }
+function ngbLite(a) { const { pin: P, pot } = N(), l = lk(a), T = POT.phase(now()); return { t: 'ngbl', hold: PT.held(P, l) ? 1 : 0, open: P.L.some(p => p.done && PT.at(p, l) >= 0 && !p.got.includes(l)) ? 1 : 0, bk: a.hen?.bk ? a.hen.bk.x.map(x => x[0]) : 0, ph: T, at: POT.start(pot.d), n: pot.L.length, has: POT.has(pot, l) ? 1 : 0, ate: pot.ate.includes(l) ? 1 : 0, bag: POT.bag(pot, l) ? 1 : 0, card: town.pcdNew(a), eve: POT.eve(pot.d) ? 1 : 0, ny: POT.ny(pot.d) ? 1 : 0, snap: town.nypNew(), sit: T === 'eat' ? sit(a, pot).filter(x => x.k) : [] }; }
 const ngbLiteSend = a => { if (a.ws) send(a, ngbLite(a)); };
 function ngbOp(a, m) {
   const op = String(m.op || ''); if (!op) { const p = bring(a, N().pin); if (p) toast(a, 'มีปิ่นโตเถาหนึ่งมาถึงคุณ', '🍱'); if (a.hen && H.wake(a, now())) save(a); return ngbSend(a); } if (!cd(a, 'ngb', 250, true)) return;
   const k = op.slice(0, 1), q = { ...m, op: op.slice(2) }; (k === 'p' ? pinOp : k === 't' ? taleOp : k === 'h' ? henCare : k === 's' ? potOp : () => { })(a, q); ngbSend(a); ngbLiteSend(a);
 }
 const ngbPot = a => { const P = N().pot; return POT.has(P, lk(a)) ? POT.start(P.d) : 0; };   // for "กลับมาแล้วเจออะไร"
-let was = POT.phase(now()), wasD = day(), warn = 0;
+let was = POT.phase(now()), wasD = POT.key(now()), warn = 0;
 function ngbTick(t = now()) {
-  const n = N(), P = n.pot, ph = POT.phase(t), s = POT.start(P.d); if (ph !== 'shut' && POT.folk(P, t)) { town.dirty = true; potDirty = 1; }
-  if (warn !== P.d && t >= s - 5 * 6e4 && t < s) { warn = P.d; feed('🍲 อีก 5 นาทีสองทุ่มครึ่ง หม้อชาบูกลางลานน้ำพุจะเปิดแล้ว ใครยังไม่ได้ใส่ของรีบมา'); }
-  if (ph !== was || day() !== wasD) {
-    if (ph === 'eat' && was === 'drop') { feed(`🍲 วงชาบูสองทุ่มครึ่งเปิดแล้ว ในหม้อมีของ ${P.L.length} อย่าง มากินด้วยกันที่ลานน้ำพุถึงสามทุ่ม`); for (const [l] of P.L) { const o = accounts.get(l); if (o && !o.ws) PUSH.send(o, '🍲 หม้อชาบูเปิดแล้ว', 'ของที่คุณใส่สุกแล้ว มากินกันถึงสามทุ่ม', { tag: 'pot', ttl: 1500 }); } }
-    was = ph; wasD = day(); potDirty = 1;
+  const n = N(), P = n.pot, ph = POT.phase(t), s = POT.start(P.d), eve = POT.ny(P.d); if (ph !== 'shut' && POT.folk(P, t)) { town.dirty = true; potDirty = 1; }
+  if (warn !== P.d && t >= s - 5 * 6e4 && t < s) { warn = P.d; feed(eve ? '🍲 อีก 5 นาทีห้าทุ่ม หม้อข้ามปีกลางลานน้ำพุจะเปิดแล้ว กินเสร็จรอดูพลุแล้วถ่ายรูปหมู่ด้วยกัน' : '🍲 อีก 5 นาทีสองทุ่มครึ่ง หม้อชาบูกลางลานน้ำพุจะเปิดแล้ว ใครยังไม่ได้ใส่ของรีบมา'); }
+  if (ph !== was || POT.key(t) !== wasD) {
+    if (eve && ph === 'drop') feed('🍲 หม้อข้ามปีตั้งแล้วที่ลานน้ำพุ ใส่ของได้อีกคนละ 1 อย่าง ห้าทุ่มมากินด้วยกัน');
+    if (eve && ph === 'eat' && was === 'drop') { feed(`🍲 หม้อข้ามปีเปิดแล้ว ในหม้อมีของ ${P.L.length} อย่าง กินได้ถึงเที่ยงคืนครึ่ง เที่ยงคืนดูพลุแล้วถ่ายรูปหมู่`); town.nypCall(P); }
+    else if (ph === 'eat' && was === 'drop') { feed(`🍲 วงชาบูสองทุ่มครึ่งเปิดแล้ว ในหม้อมีของ ${P.L.length} อย่าง มากินด้วยกันที่ลานน้ำพุถึงสามทุ่ม`); for (const [l] of P.L) { const o = accounts.get(l); if (o && !o.ws) PUSH.send(o, '🍲 หม้อชาบูเปิดแล้ว', 'ของที่คุณใส่สุกแล้ว มากินกันถึงสามทุ่ม', { tag: 'pot', ttl: 1500 }); } }
+    was = ph; wasD = POT.key(t); potDirty = 1;
   }
   const lone = PT.tick(n.pin, t); for (const p of lone) { const f = PT.FOLK.find(x => PT.at(p, '@' + x[0]) < 0 && (p.id + x[1].length) % 3 < 2) || PT.FOLK.find(x => PT.at(p, '@' + x[0]) < 0); if (f && PT.fill(p, '@' + f[0], f[0], f[1], f[2], t)) { town.dirty = true; pinDone(p); } }
   if (n.pin.L.some(p => !p.done && !p.h)) for (const o of online.values()) if (o.ws && !o.afk && !o.guest && bring(o, n.pin)) { toast(o, 'มีปิ่นโตเถาหนึ่งมาถึงคุณ เปิดดูที่ลานเพื่อนบ้าน', '🍱'); ngbLiteSend(o); }
