@@ -216,7 +216,7 @@ dd + dt { margin-top: 52px; }
 .end .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 28px 48px; padding-block: 88px 76px; }
 .end h2 { color: var(--ink); font-weight: 300; max-width: 15em; }
 footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 40px; padding-block: 32px 40px; color: var(--soft); font-size: .95rem; }
-footer b { color: var(--gold); font-weight: 500; }
+footer b { color: var(--gold); font-weight: 500; } footer a { display: inline-block; padding: 10px 0 10px 12px; text-underline-offset: 4px; } footer a:hover { color: var(--gold-hi); }
 
 @media (max-width: 1080px) {
   form { grid-template-columns: auto auto 1fr; }

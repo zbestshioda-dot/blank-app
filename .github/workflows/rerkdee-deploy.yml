@@ -1,4 +1,5 @@
-# ฤกษ์ดี (rerkdee/): tests, then its own fly.io app. The game is not touched.
+# ฤกษ์ดี (rerkdee/): tests on every push. It is live at lifetown.asia/rerkdee/ through the game's server (server/rerkdee.js, fly-deploy.yml).
+# By hand only (Run workflow): its own fly.io app, should it move out one day.
 # Needs one repo secret: FLY_RERKDEE_TOKEN (fly.io → Tokens, organization token). Without it nothing is deployed.
 name: Deploy rerkdee
 on:
@@ -26,6 +27,7 @@ jobs:
           NODE_PATH="$RUNNER_TEMP/a/node_modules" node rerkdee/astro.test.js
   deploy:
     needs: test
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:

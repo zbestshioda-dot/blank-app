@@ -23,6 +23,7 @@ const TTS_POOL = {   // ElevenLabs ready-made voices, handed out in turn so each
   fo: ['XrExE9yKIg1WjnnlVkGX'], mo: ['pqHfZKP75CvOlQylNhV4', '2EiwWnXFnvU5JabPnv8n', 'D38z5RcWu1voky8WS1ja', 'JBFqnCBsd6RMkjVDRZzb'], my: ['TX3LPaxmHKxFdv7VOQHJ', 'bIHbv24MWmeRgasZH58o'],
 };
 const INVITE = require('./invite');   // 🔗 links of friends: the preview picture and who sent it
+const RERK = require('./rerkdee');   // ฤกษ์ดี, the fortune website at /rerkdee/
 const BANGR = require('./bangrachan')({ dir: process.env.DATA_DIR || path.join(__dirname, '..', 'data'), now: () => Date.now(), ok: u => okHost(u), ipOf: q => String(q.headers['fly-client-ip'] || q.headers['x-forwarded-for'] || q.socket.remoteAddress || '').split(',')[0].trim(),
   report: { clean: (...x) => cleanText(...x), add: e => { bugs.push({ ...e, build: BUILD }); bugCap(); console.log('[bangrachan] bug report'); for (const o of online.values()) if (isAdmin(o)) toast(o, '🎬 มีคนแจ้งปัญหาในเกมบางระจัน', '🎬'); } } });   // 🎬 game 3, a trial at /bangrachan/
 const LOGINHELP = require('./loginhelp'), lhLim = { ip: new Map(), all: [] };
@@ -1033,8 +1034,8 @@ const server = http.createServer((req, res) => {
   if (url === '/api/gcfg') { res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); return res.end(JSON.stringify({ gid: GOOGLE_ID, tts: process.env.ELEVENLABS_API_KEY ? 1 : 0 })); }
   if (url === '/api/status') { res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); return res.end(JSON.stringify({ online: [...online.values()].filter(o => !isAdmin(o)).length })); }   // login screen: how many real players are in town
   if (url === '/api/invite') { const r = invPeek(INVITE.ask(req.url)); res.writeHead(r ? 200 : 404, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); return res.end(JSON.stringify(r || {})); }   // 🔗 who sent this link
-  if (BANGR.handle(req, res, url)) return;
-  const g3 = BANGR.root(url), base = g3 ? g3.dir : PUBLIC, file = path.normalize(path.join(base, g3 ? g3.rel : url === '/' ? 'index.html' : url));
+  if (BANGR.handle(req, res, url) || RERK.handle(req, res, url)) return;
+  const g3 = BANGR.root(url) || RERK.root(url), base = g3 ? g3.dir : PUBLIC, file = path.normalize(path.join(base, g3 ? g3.rel : url === '/' ? 'index.html' : url));
   if (file !== base && !file.startsWith(base + path.sep)) { res.writeHead(403); return res.end(); }
   if (path.extname(file) === '.mp4') {            // video: streamed with Range support (Safari/iOS refuse to play video without it)
     return fs.stat(file, (err, st) => {

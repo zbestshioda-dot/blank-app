@@ -221,7 +221,7 @@
   for (const id of ['topics', 'six']) TOPIC.forEach(([t], i) => { const b = node($(id), 'button', t); b.type = 'button'; b.onclick = () => pick(i); });
 
   window.DUANG = () => birth && { asc: S.known ? Math.floor(S.asc) : null, pl: S.pl.map(Math.floor), day: S.known ? birthDay(birth.t) : null, label: birth.label, rasi: S.known ? RASI[sign(S.asc)] : '' };   // what the chat may take
-  build(); show();
+  build(); show(); $('home').hidden = !location.pathname.startsWith('/rerkdee/');   // served inside the town's site: a way back
   new ResizeObserver(() => { build(); draw(S); }).observe($('sky'));
   setInterval(() => { if (!birth && !document.hidden) show(); }, 60000);
 })();

@@ -18,7 +18,7 @@ The short rules, read every session. Details live elsewhere: open only what the 
   1. **Lifetown**, live = `server/` + `public/`, all of this file. Anything not named below = this one.
   2. **LifeTown Origins ตำนานบ้านไทรทอง**, being designed = only `origins/` (`origins/README.md`, `origins/docs/GDD.md`; `done.js --game origins`). Words: "เกมใหม่ / Origins / บ้านไทรทอง / เกมล่าง". Stays "เร็วๆ นี้" until the user says so.
   3. **บางระจัน ไฟหลังจอหนัง**, click only, open as a trial at `/bangrachan/` = only `bangrachan/` (`bangrachan/README.md`; served by `server/bangrachan.js`, numbers in God → 📊 → บางระจัน). Words: "บางระจัน / เกมคลิก / เกมที่ 3".
-- **Not a game:** `rerkdee/` = **ฤกษ์ดี**, the user's fortune-telling website with its own fly app (`rerkdee/README.md`). Words: "เว็บดูดวง / ฤกษ์ดี".
+- **Not a game:** `rerkdee/` = **ฤกษ์ดี**, the user's fortune-telling website, live at `/rerkdee/` of the game's site (`server/rerkdee.js`, `rerkdee/README.md`). Words: "เว็บดูดวง / ฤกษ์ดี".
   The banners on the login page = `#lgPick` + `public/gamepick.js` (the บางระจัน one: `bangrachan/tools/bake_banner.js`).
 
 ## Talking with the user

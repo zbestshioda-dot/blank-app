@@ -20,12 +20,12 @@
 
 - `PRODUCT.md` ความจริงของสินค้า · `DESIGN.md` กติกาหน้าตา
 
-ยังไม่มี: เว็บจริง (โดเมน/โฮสต์), สมาชิก, ราคา, คนรู้โหราศาสตร์ตรวจคำอ่าน
+ยังไม่มี: โดเมนของตัวเอง, สมาชิก, ราคา, คนรู้โหราศาสตร์ตรวจคำอ่าน
 
-## ขึ้นเว็บ (fly.io แอป `rerkdee` แยกจากเกม)
+## เว็บจริง
 
-`.github/workflows/rerkdee-deploy.yml` ทำเองทุกครั้งที่ `rerkdee/` บน `main` เปลี่ยน: เทสต์ → สร้างแอปครั้งแรก → ขึ้นเว็บ → เช็ก `/healthz` ถ้าไม่มี secret ตัวนี้จะข้ามไปเฉยๆ
+https://lifetown.asia/rerkdee/ ส่งโดยเซิร์ฟเวอร์ของเกม (`server/rerkdee.js`: รายชื่อไฟล์ที่เปิดให้คนนอก, `server/rerkdee.test.js`) ขึ้นพร้อมเกมทุกครั้งที่ push `main` ไม่ต้องมี secret เพิ่ม ไฟล์ใหม่ของหน้าเว็บต้องเติมใน `FILE` ของไฟล์นั้น
 
-- `FLY_RERKDEE_TOKEN` = org token ของ fly.io (ตัวของเกมอาจสร้างแอปใหม่ไม่ได้)
+ป้ายในหน้าล็อกอิน = `#lgPick` ใน `public/index.html` ภาพป้ายและภาพแชร์: `node rerkdee/art/bake_banner.js`
 
-ใช้เครื่องเดียว (`--ha=false`) ถ้าเปิดถาม AI ต้องเครื่องเดียวเท่านั้น เพราะนับจำนวนคำถามในหน่วยความจำ
+ถ้าวันหนึ่งอยากแยกออกไป: `.github/workflows/rerkdee-deploy.yml` กดรันเอง สร้างแอป fly `rerkdee` ให้ ต้องมี secret `FLY_RERKDEE_TOKEN` (org token)
