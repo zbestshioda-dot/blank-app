@@ -114,7 +114,7 @@ class Game {
   sight(p) { return p.light ? R.lit : this.lamp(p.x, p.y) ? R.lamp : R.night; }
   fallen(p) { p.hp = 0; p.act = null; p.charge = -1; if (p.radio) { p.radio = 0; this.got = 0; this.m.radio = { x: p.x, y: p.y }; } if (this.co) { p.st = 'down'; p.dn = 45; this.emit({ k: 'downed' }); } else p.st = 'dead'; this.ended(); }
   swing(q) {
-    const p = this.p, w = WEAPON[this.weapon.k], cost = 4 + 5 * q; if (p.cd > 0 || p.grabs.length || p.drag) return; if (p.sta < cost) { p.tired = 1.2; return this.emit({ k: 'tired' }); }
+    const p = this.p, w = WEAPON[this.weapon.k], cost = (4 + 5 * q) * (p.hc || 1); if (p.cd > 0 || p.grabs.length || p.drag) return; if (p.sta < cost) { p.tired = 1.2; return this.emit({ k: 'tired' }); }
     const z = this.target(this.assist); p.sta -= cost; p.rest = 1; p.cd = .34 + .2 * q; p.swing = .22; p.act = null; this.emit({ k: 'swing', q });
     if (!z) return; p.a = Math.atan2(z.y - p.y, z.x - p.x);
     if (z.down > 0) { p.cd = .8; this.kill(z, 'stomp'); return; }
@@ -165,8 +165,8 @@ class Game {
     for (const k of ['cd', 'safe', 'tired', 'swing', 'pushT', 'boost']) if (p[k] > 0) p[k] -= dt;
     // เดิน
     p.sneak = i.sneak ? 1 : 0; let l = hyp(i.mx, i.my); if (l > 1) { i.mx /= l; i.my /= l; l = 1; } const held = p.grabs.length > 0; if (p.act && (l > .3 || held)) { p.act = null; }
-    if (l > .1 && !p.act) { let run = i.run && !p.norun && !p.drag && !p.sneak && p.sta > 0 && !p.wind && p.charge < 0; if (p.sta <= 0) p.wind = 1; let v = p.sneak ? R.sneak : run ? R.run : R.walk * (l < .5 ? .6 : 1); if (p.charge >= 0) v *= .6; if (held) v *= .12; if (p.drag) v *= .5; if (p.hp < 40) v *= .88; if (p.slow) v *= p.slow; if (p.cd > 0) v *= .6; const n = v / l; this.move(p, i.mx * n * dt, i.my * n * dt, .3); p.walk += v * dt; p.mv = p.sneak ? 'sneak' : run ? 'run' : 'walk'; if (run) { p.sta = Math.max(0, p.sta - 5 * dt * (p.boost > 0 ? .5 : 1)); p.rest = Math.max(p.rest, .8); }
-      p.stepT -= dt; if (p.stepT <= 0) { p.stepT = p.mv === 'run' ? .3 : p.mv === 'walk' ? .45 : .7; const r = R.steps[p.mv]; this.noise(p.x, p.y, r, 'p', 0, 1); this.emit({ k: 'step', m: p.mv }); } } else { p.mv = 'still'; p.stepT = Math.min(p.stepT, .15); }
+    if (l > .1 && !p.act) { let run = i.run && !p.norun && !p.drag && !p.sneak && p.sta > 0 && !p.wind && p.charge < 0; if (p.sta <= 0) p.wind = 1; let v = p.sneak ? R.sneak : run ? R.run : R.walk * (l < .5 ? .6 : 1); if (p.charge >= 0) v *= .6; if (held) v *= .12; if (p.drag) v *= .5; if (p.hp < 40) v *= .88; if (p.slow) v *= p.slow; if (p.cd > 0) v *= .6; const n = v / l; this.move(p, i.mx * n * dt, i.my * n * dt, .3); p.walk += v * dt; p.mv = p.sneak ? 'sneak' : run ? 'run' : 'walk'; if (run) { p.sta = Math.max(0, p.sta - 5 * dt * (p.boost > 0 ? .5 : 1) * (p.ec || 1)); p.rest = Math.max(p.rest, .8); }
+      p.stepT -= dt; if (p.stepT <= 0) { p.stepT = p.mv === 'run' ? .3 : p.mv === 'walk' ? .45 : .7; const r = R.steps[p.mv] * (p.soft || 1); this.noise(p.x, p.y, r, 'p', 0, 1); this.emit({ k: 'step', m: p.mv }); } } else { p.mv = 'still'; p.stepT = Math.min(p.stepT, .15); }
     if (p.wind && p.sta > 25) p.wind = 0; if (p.rest > 0) p.rest -= dt; else p.sta = Math.min(100, p.sta + 16 * (p.regen || 1) * dt);
     if (i.aim != null) p.a = i.aim; else if (l > .1) p.a += adiff(Math.atan2(i.my, i.mx), p.a) * Math.min(1, dt * 14);
     if (i.hold && !held && !p.drag && p.cd <= 0) { p.charge = p.charge < 0 ? 0 : Math.min(1, p.charge + dt / R.charge); } else if (!i.hold && p.charge >= 0) { const q = p.charge; p.charge = -1; this.swing(q); } if (held) p.charge = -1;

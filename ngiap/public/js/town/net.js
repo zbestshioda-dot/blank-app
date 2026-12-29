@@ -3,10 +3,11 @@
 const N = typeof module !== 'undefined', NET = N ? require('../net.js') : root.NET, SIM = N ? require('../sim.js') : root.SIM, { Town } = N ? require('./sim.js') : root.TSIM, G = SIM.Game.prototype;
 const WK = ['fist', 'knife', 'pan', 'hammer', 'crowbar', 'nailbat', 'spear', 'maul', 'broom', 'bat', 'cleaver'];
 // [ช่องของร่างกาย, ส่งละเอียดแค่ไหน]
-const BODY = [['food', 2], ['water', 2], ['wake', 2], ['batt', 2], ['torch', 5], ['wound', 60], ['ill', 200], ['since', 10], ['guard', 1], ['arm', 1], ['w8', .1], ['cap', 1], ['kills', 1], ['slp', 1], ['drag', 1], ['by', 1], ['norun', 1], ['str', .1], ['mind', 2], ['wet', 5], ['gore', 5], ['rt', 1], ['where'], ['bag'], ['open']], WORD = ['มานี่', 'หยุด', 'เงียบ', 'หนี', 'ช่วยด้วย', 'เจอของ', 'ของหมด', 'ตกลง'], PAD = { k: '?', n: 0 };
+const BODY = [['food', 2], ['water', 2], ['wake', 2], ['batt', 2], ['torch', 5], ['wound', 60], ['ill', 200], ['since', 10], ['guard', 1], ['arm', 1], ['w8', .1], ['cap', 1], ['kills', 1], ['slp', 1], ['drag', 1], ['by', 1], ['norun', 1], ['str', .1], ['mind', 2], ['wet', 5], ['gore', 5], ['rt', 1], ['ec', .01], ['hc', .01], ['soft', .01], ['wx', 1], ['job'], ['see'], ['where'], ['bag'], ['open']], WORD = ['มานี่', 'หยุด', 'เงียบ', 'หนี', 'ช่วยด้วย', 'เจอของ', 'ของหมด', 'ตกลง'], PAD = { k: '?', n: 0 };
 class TNet extends NET.over(Town) {
   constructor(url, done, WS, token) { super(url, done, WS, token); this.co = 1; this.WK = WK; this.wipe(); this.words = []; this.pins = []; this.names = {}; this.who = []; this.own = this.lock = 0; }
   wordOf(id) { const w = this.words.find(w => w.id === id); return w ? w.s || WORD[w.n] : ''; } wordUp(id) { return 1.6 + .55 * Math.max(0, this.words.findIndex(w => w.id === id)); } tagOf(q) { return this.wordOf(q.id) || (q.slp ? 'หลับอยู่' : q.sat ? 'นั่งพัก' : q.busy ? 'กำลังทำของ' : q.st === 'dead' ? '' : this.names[q.id] || ''); }
+  skills(p) { return p.lv || []; } bookOf(p) { return p.bk || 0; }
   nm(id) { return id === this.id ? 'เรา' : this.names[id] || 'คนที่ ' + (id + 1); }
   wipe() { const m = this.m; for (const b of m.boxes) { b.items = null; b.n = 0; b.key = undefined; } this.piles = []; this.things = []; this.pins = []; this.map = new Uint8Array(4096); this.power = this.tap = 1e12; this.crew1 = 1; this.beds1 = 0; this.log = []; this.fields.clear(); this.gen++; }
   get crew() { return this.crew1; }
