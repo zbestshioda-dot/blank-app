@@ -161,4 +161,33 @@ ok('ผู้ติดเชื้อถึงเล้าไก่หายท�
 });
 ok('ไก่ในเมืองเหลือน้อยมีตัวใหม่เดินเข้ามา เซฟแล้วเล้ากับไก่อยู่ครบ', () => { const g = calm(); g.birds = []; for (let i = 0; i < 40; i++) HN.dawn(g); A.equal(g.birds.length, 4); const o = coop(g, { h: 2, c: 1, eg: 3, fd: 44, br: .4 }); HN.put(g, 'cock', 90, 104); const h = Town.unpack(JSON.parse(JSON.stringify(g.pack()))), q = h.things.find(t => t.k === 'coop'); A.deepEqual(q, { ...o }); A.equal(h.birds.length, 1); run(h, 2); });
 
+ok('เสื้อผ้า สลับ ถอด โหลดเซฟ และคืนของเมื่อเสียชีวิต', () => {
+  const g = calm(), p = g.p;
+  const shop = g.m.boxes.filter(b => g.m.builds[b.b]?.loot === 'cloth' && ['h','r'].includes(b.loot));
+  for (const b of shop) g.roll(b);
+  const all = X.WEAR.flat();
+  for (const k of all) {
+    A(shop.some(b => b.items.some(e => e.k === k)));
+    g.gain(p, g.mk(k));
+  }
+  const use = k => g.do({ c: 'use', i: p.inv.findIndex(e => e.k === k) });
+  const weight = p.w8;
+  for (const k of all) {
+    A(use(k)); A.equal(X.worn(p, X.I[k].slot), k);
+    A(Math.abs(p.w8 - weight) < 1e-6);
+  }
+  const old = JSON.parse(JSON.stringify(g.pack()));
+  A.equal(Town.unpack(old).p.outfit, 63);
+  delete old.ps[0].outfit; A.equal(Town.unpack(old).p.outfit, 0);
+  A(!g.do({ c: 'unwear', k: 'plaid' }));
+  A(g.do({ c: 'unwear', k: 'sport' }));
+  A(!g.do({ c: 'unwear', k: 'sport' }));
+  A.equal(g.has(p, 'sport'), 1);
+  A.equal(X.worn(p, 2), 'rubber');
+  g.gain(p, g.mk('coat')); A(use('coat')); A(g.do({ c: 'unwear', k: 'coat' }));
+  A.equal(p.coat, 0); A.equal(g.has(p,'coat'), 1);
+  g.die(p);
+  const loot = g.z.find(z => z.me).bag;
+  for (const k of all) A.equal(loot.filter(e => e.k === k).reduce((n,e) => n + e.n, 0), 1);
+});
 console.log('ผ่าน', n);

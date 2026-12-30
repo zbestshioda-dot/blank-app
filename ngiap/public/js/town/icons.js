@@ -25,5 +25,13 @@ const ART1 = {
 const paper = ({ R, L }) => { R('#e9dfc6', 5, 3, 14, 18, 1); R('#d3c6a4', 5, 3, 14, 2.400, 1); for (let i = 0; i < 4; i++) L('#8a8368', .9, 7.500, 8.500 + i * 3, i % 2 ? 14 : 16.500, 8.500 + i * 3); };
 for (const [k, a, b] of [['str', '#8a4a34', '#d8b48a'], ['sneak', '#5f6f3c', '#cfd3a0'], ['hit', '#7a2f2a', '#e0b04e'], ['craft', '#8a6440', '#e9dfc6'], ['cook', '#b5653a', '#ffe2b0'], ['med', '#d8d2bd', '#b8402e'], ['fish', '#34608a', '#a9c9d8'], ['farm', '#4f7f35', '#d9e6a8'], ['elec', '#c9a83f', '#33383a'], ['gun', '#3a4042', '#b9c2be']]) ART1['b_' + k] = ({ R, O }) => { R('#efe9d4', 6.500, 4, 13, 17, 1); R(a, 5, 3, 13.500, 17, 1.200); R('rgba(0,0,0,.25)', 5, 3, 2.200, 17, 1); R(b, 9, 6, 7.500, 1.600, .5); R(b, 9, 8.600, 5, 1.100, .5); O(b, 12.800, 14.500, 2.600); O(a, 12.800, 14.500, 1.300); };
 for (const k in ITEMS.PAPER) ART1['p_' + k] = paper;
-window.ICON = { has: k => !!ART1[k], url: k => { if (cache[k]) return cache[k]; const cv = document.createElement('canvas'); cv.width = cv.height = S; const c = cv.getContext('2d'); c.scale(S / 24, S / 24); (ART1[k] || pack('#8d9490', '#fff'))(D(c), c); return cache[k] = cv.toDataURL(); } };
+ITEMS.WEAR.forEach((row, slot) => row.forEach((k, i) => {
+  ART1[k] = (_, c) => {
+    const w = slot ? 10 : 22;
+    if (!slot) c.drawImage(ART.wardrobe, i * 128, 0, 128, 128, 1, 3, 22, 18);
+    else for (const x of [2, 12]) c.drawImage(ART.wardrobe, i * 128, slot * 128, 128, 128, x, 2, w, 20);
+  };
+}));
+window.ICON = { has: k => !!ART1[k], url: k => { if (ITEMS.I[k]?.g === 'wear' && !ART.wardrobe) return ICON.url('cloth');
+  if (cache[k]) return cache[k]; const cv = document.createElement('canvas'); cv.width = cv.height = S; const c = cv.getContext('2d'); c.scale(S / 24, S / 24); (ART1[k] || pack('#8d9490', '#fff'))(D(c), c); return cache[k] = cv.toDataURL(); } };
 })();

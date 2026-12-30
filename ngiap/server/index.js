@@ -1,6 +1,6 @@
 // เซิร์ฟเวอร์ของ Last life แยกจาก Lifetown: node ngiap/server/index.js [พอร์ต] · ขั้น B ยังรันแค่เครื่องทดสอบ โลกเซฟลงโฟลเดอร์ data (server/store.js)
 const http = require('http'), fs = require('fs'), path = require('path'), { WebSocketServer } = require('ws'), { World, DT } = require('./world.js'), { TownWorld } = require('./town.js'), store = require('./store.js');
-const ROOT = path.join(__dirname, '../public'), TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2' }, ROOMS = 60, stat = { ms: 0, ticks: 0, max: 0, late: 0, out: 0 };
+const ROOT = path.join(__dirname, '../public'), TYPE = { '.png': 'image/png', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2' }, ROOMS = 60, stat = { ms: 0, ticks: 0, max: 0, late: 0, out: 0 };
 function start(port = 8099, dir = process.env.NGIAP_DATA || path.join(__dirname, '../data')) {
   const S = store(dir), worlds = S.worlds, code = () => { const A = 'abcdefghjkmnpqrstuvwxyz23456789', b = require('crypto').randomBytes(7); return [...b].map(x => A[x % A.length]).join(''); };
   const web = http.createServer((q, r) => { const u = q.url.split('?')[0], js = (c, o) => { r.writeHead(c, { 'content-type': 'application/json' }); r.end(JSON.stringify(o)); };

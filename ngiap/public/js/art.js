@@ -11,7 +11,10 @@ function bake(m, S, r) {
   const txt = (t, x, y, s, col, a = 'center') => { c.save(); c.translate(x, y); c.scale(.02, .02); c.font = `700 ${s * 50}px "Chakra Petch",sans-serif`; c.textAlign = a; c.textBaseline = 'middle'; c.fillStyle = col; c.fillText(t, 0, 0); c.restore(); };
   // พื้น
   for (let y = Y0; y < Y1; y++) for (let x = X0; x < X1; x++) {
-    const k = m.floor[y * W + x], h = hash(x, y); R(FLOOR[k], x, y, 1.02, 1.02); c.globalAlpha = (k[0] === 't' ? .1 : .035) * h; R(h > .5 ? '#fff' : '#000', x, y, 1, 1); c.globalAlpha = 1;
+    const k = m.floor[y * W + x], h = hash(x, y);
+    if (m.builds && k === "water" && ART.river) { ART.river(c, x, y); continue; }
+    if (m.builds && ART.street?.floor(c, k, x, y)) continue;
+    R(FLOOR[k], x, y, 1.02, 1.02); c.globalAlpha = (k[0] === 't' ? .1 : .035) * h; R(h > .5 ? '#fff' : '#000', x, y, 1, 1); c.globalAlpha = 1;
     if (k[0] === 't') { const n = k === 'tileW' ? 2 : 1; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { if ((x * n + i + y * n + j) % 2) { c.globalAlpha = .13; R('#2b2a22', x + i / n, y + j / n, 1 / n, 1 / n); c.globalAlpha = 1; } } L('rgba(30,30,24,.22)', .03, x, y, x + 1, y, x + 1, y + 1); }
     else if (k === 'water') { c.globalAlpha = .28; for (let i = 0; i < 2; i++) { const a = hash(x, y, i + 3), b = hash(x, y, i + 7); L('#a9c4b2', .03, x + a * .5, y + b, x + a * .5 + .4, y + b); } if (h > .9) O('#6f8b4c', x + .5, y + .5, .22, .15); c.globalAlpha = 1; }
     else { for (let i = 0; i < (k === 'grass' ? 7 : 4); i++) { const a = hash(x, y, i + 1), b = hash(x, y, i + 11); c.globalAlpha = .3; if (k === 'grass') L(b > .5 ? '#8f9f5f' : '#3b472e', .035, x + a, y + b, x + a + .06, y + b - .16); else O(b > .5 ? '#d8d2bd' : '#2c2d28', x + a, y + b, .02 + b * .02); c.globalAlpha = 1; }
@@ -20,13 +23,15 @@ function bake(m, S, r) {
     }
   }
   for (let y = Math.max(1, Y0); y < Math.min(H - 1, Y1); y++) for (let x = Math.max(1, X0); x < Math.min(W - 1, X1); x++) { const h = hash(x, y), k = m.floor[y * W + x]; if (h < .06 && 'yard road alley dirt'.includes(k)) { c.globalAlpha = .2; O('#1d2827', x + .5, y + .5, .5 + h * 8, .3 + h * 5); O('#1d2827', x + 1, y + .7, .4, .25); c.globalAlpha = 1; } }
-  const K = { R, L, O, RR, txt, c, hash }; if (m.builds) ART.deco(K, m, X0, Y0, X1, Y1, 0); else {
+  const K = { R, L, O, RR, txt, c, hash, m }; if (m.builds) ART.deco(K, m, X0, Y0, X1, Y1, 0); else {
   for (let x = 1; x < 59; x += 3) R('#c9b064', x, 33, 1.7, .12); R('#b8b19b', 1, 28.86, 58, .18); R('#b8b19b', 1, 38, 58, .18); for (let i = 0; i < 9; i++) R('rgba(214,208,188,.6)', 49.4 + i * .55, 29.3, .3, 8.4);
   R('#4a4b43', 1, 53.05, 58, .35); for (let x = 1; x < 59; x += 1) L('#2c2d28', .06, x + .5, 53.05, x + .5, 53.4);
   }
   // กำแพงและตึก
   for (let y = Y0; y < Y1; y++) for (let x = X0; x < X1; x++) { const v = m.solid[y * W + x]; if (v !== 1 && v !== 2) continue; const h = hash(x, y, 2), dn = y + 1 < H && m.solid[(y + 1) * W + x] !== 1;
-    if (v === 1) { R('#59605a', x, y, 1.01, 1.01); c.globalAlpha = .12 * h; R('#000', x, y, 1, 1); c.globalAlpha = 1; if (dn) { R(m.tint && ART.face[m.tint[y * W + x]] || '#a49a80', x, y + .5, 1.01, .5); R('rgba(56,64,50,.55)', x, y + .86, 1.01, .14); if (h > .55) { c.globalAlpha = .35; R('#5b5d49', x + h * .6, y + .5, .16, .3 + h * .15); c.globalAlpha = 1; } R('#c3bca4', x, y + .48, 1.01, .05); } if (y && m.solid[(y - 1) * W + x] !== 1) R('#757c73', x, y, 1.01, .08); }
+    if (v === 1) { R('#59605a', x, y, 1.01, 1.01);
+      if (m.builds && ART.rooms) ART.rooms(c, m.tint[y * W + x] === 7 ? 15 : 14, x, y, 1, 1);
+      c.globalAlpha = .12 * h; R('#000', x, y, 1, 1); c.globalAlpha = 1; if (dn) { R(m.tint && ART.face[m.tint[y * W + x]] || '#a49a80', x, y + .5, 1.01, .5); R('rgba(56,64,50,.55)', x, y + .86, 1.01, .14); if (h > .55) { c.globalAlpha = .35; R('#5b5d49', x + h * .6, y + .5, .16, .3 + h * .15); c.globalAlpha = 1; } R('#c3bca4', x, y + .48, 1.01, .05); } if (y && m.solid[(y - 1) * W + x] !== 1) R('#757c73', x, y, 1.01, .08); }
     else if (m.floor[y * W + x] !== 'alley') { R('#6f7670', x, y + .3, 1.01, .4); R('#b9d3cf', x, y + .43, 1.01, .14); L('#4d534e', .05, x + .5, y + .3, x + .5, y + .7); } }
   if (!m.builds) for (const r of m.roofs) { R('#6d675b', r.x, r.y, r.w, r.h - .5); for (let i = 0; i < r.w * 3; i++) R(i % 2 ? 'rgba(0,0,0,.13)' : 'rgba(255,255,255,.05)', r.x + i / 3, r.y, .17, r.h - .5); R('#8b3f33', r.x + 1.5 + r.i % 3, r.y + 3 + r.i, 2.2, 1.4); c.globalAlpha = .5; R('#8a5a3c', r.x + r.i * 1.1, r.y + 7, 1.2, 3); c.globalAlpha = 1; O('#3a3f3c', r.x + 6.5, r.y + 8, .8); O('#8f9a98', r.x + 6.5, r.y + 7.9, .68); O('#a9b3b0', r.x + 6.4, r.y + 7.8, .4); R('#a49a80', r.x, r.y + r.h - .5, r.w, .5); R('rgba(56,64,50,.55)', r.x, r.y + r.h - .14, r.w, .14); R('#4f7a6c', r.x + 1, r.y - .55, r.w - 2, .6); for (let i = 0; i < (r.w - 2) * 2; i += 2) R('#c9c1a4', r.x + 1 + i / 2, r.y - .55, .5, .6); }
 
@@ -79,6 +84,7 @@ const limb = (c, col, w, ...p) => { c.strokeStyle = col; c.lineWidth = w; c.line
 function legs(c, col, walk, amp) { const s = Math.sin(walk * 3.4) * amp; ell(c, col, s * .3, -.15, .2, .11); ell(c, col, -s * .3, .15, .2, .11); ell(c, '#1d1a18', s * .3 + .14, -.15, .09, .08); ell(c, '#1d1a18', -s * .3 + .14, .15, .09, .08); }
 function zombie(c, z, blood) {
   const l = LOOK[z.look], sk = '#8f9b7e', dk = '#66705a', chase = z.st === 'chase' || z.st === 'grab', sway = Math.sin(z.walk * 3.4 + z.id) * .1;
+  if (ART.infected && l) return ART.infected(c, z, blood, l);
   if (z.st === 'dead' || z.down > 0) { c.rotate(z.id); limb(c, l.p, .15, -.1, -.1, -.6, -.2); limb(c, l.p, .15, -.1, .1, -.62, .14); limb(c, sk, .1, .25, -.2, .1, -.55); limb(c, sk, .1, .25, .2, .6, .5); ell(c, l.s, .15, 0, .34, .27); ell(c, dk, .58, .03, .16, .15); ell(c, l.h, .63, .03, .14, .14); return; }
   c.rotate(sway * .5); legs(c, l.p, z.walk, 1); const rc = chase ? .55 : .2, d = sway * .8;
   limb(c, l.s, .15, 0, -.27, .18 + rc * .2, -.27 + d * .3); limb(c, l.s, .15, 0, .27, .18 + rc * .2, .27 + d * .3); limb(c, sk, .1, .2 + rc * .2, -.27, .3 + rc, -.2 + d); limb(c, sk, .1, .2 + rc * .2, .27, .26 + rc, .2 + d); ell(c, sk, .33 + rc, -.2 + d, .07, .07); ell(c, sk, .29 + rc, .2 + d, .07, .07);
@@ -89,8 +95,10 @@ function zombie(c, z, blood) {
 }
 const HELD = { bat: c => { limb(c, '#5d4126', .07, 0, 0, .3, 0); limb(c, '#b58a55', .11, .3, 0, .85, 0); }, broom: c => { limb(c, '#b08c4a', .06, -.3, 0, .95, 0); limb(c, '#8a7a3c', .2, .98, 0, 1.2, 0); }, cleaver: c => { limb(c, '#4a3220', .08, 0, 0, .16, 0); c.fillStyle = '#c9d2ce'; c.fillRect(.18, -.05, .36, .19); c.fillStyle = '#eef2ec'; c.fillRect(.18, .11, .36, .035); }, fist() { } };
 function player(c, p, w) {
-  const run = p.mv === 'run' ? 1.3 : p.mv === 'sneak' ? .6 : 1, sk = '#c99a72', sh = p.col || '#3f7a6c', cr = p.sneak ? .93 : 1; c.scale(cr, cr); legs(c, '#3a3a44', p.mv === 'still' ? 0 : p.walk, run);
+  const run = p.mv === 'run' ? 1.3 : p.mv === 'sneak' ? .6 : 1, sk = '#c99a72', sh = p.col || '#3f7a6c', cr = p.sneak ? .93 : 1; c.scale(cr, cr);
   let sw = p.swing > 0 ? 1 - p.swing / .22 : -1, ang = sw >= 0 ? -1.25 + sw * 2.4 : p.charge >= 0 ? -.35 - p.charge * 1.1 : .25, hx = .4, hy = .2;
+  if (ART.survivor) return ART.survivor(c, p, w, run, ang);
+  legs(c, '#3a3a44', p.mv === 'still' ? 0 : p.walk, run);
   if (p.pushT > .15) { limb(c, sh, .15, .02, -.24, .3, -.17); limb(c, sh, .15, .02, .24, .3, .17); limb(c, sk, .1, .3, -.17, .62, -.13); limb(c, sk, .1, .3, .17, .62, .13); }
   else { hx = Math.cos(ang * .7) * .46; hy = Math.sin(ang * .7) * .46 + .12; limb(c, sh, .15, .02, .24, hx * .6, hy * .6 + .1); limb(c, sk, .1, hx * .6, hy * .6 + .1, hx, hy); c.save(); c.translate(hx, hy); c.rotate(ang); HELD[w](c); c.restore(); ell(c, sk, hx, hy, .075, .075); limb(c, sh, .15, .02, -.24, .24, -.24); if (p.light) { limb(c, '#26282a', .1, .3, -.2, .5, -.18); ell(c, '#fff3c9', .52, -.18, .05, .07); } limb(c, sk, .1, .24, -.24, .34, -.2); }
   ell(c, 'rgba(0,0,0,.35)', -.03, 0, .27, .35); ell(c, '#c07a35', -.18, 0, .16, .22); ell(c, '#96592a', -.2, 0, .1, .15); ell(c, sh, .01, 0, .17, .31); if (p.radio) { c.fillStyle = '#2b2f30'; c.fillRect(-.3, -.14, .16, .28); limb(c, '#c9d2ce', .025, -.24, -.12, -.5, -.3); }

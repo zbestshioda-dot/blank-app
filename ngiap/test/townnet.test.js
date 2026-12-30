@@ -79,4 +79,31 @@ ok('ไก่: เห็นตัวเดียวกันที่เดี�
   ready(); for (const q of g.piles) if (q.bike < 1) q.y = 170; g.birds = []; const k = HN.put(g, 'hen', 92, 70); run(.5); assert.equal(a.birds.length, 1); let sep = 0; B().x = 90.6; run(4, c => { const s = a.birds[0]; if (s) sep = Math.max(sep, hyp(s.x - k.x, s.y - k.y)); return Z; }); assert(sep < 1.2, 'คลาด ' + sep); assert(hyp(k.x - 92, k.y - 70) > 1, 'หนี'); g.birds = []; const h = HN.put(g, 'hen', 85.35, 70); h.w = 99; A().x = 84; A().y = h.y; B().x = 100; run(.5, () => ({ ...Z, sneak: 1 })); assert.equal(a.near().n, 'จับไก่'); let got = 0; for (let i = 0; i < 12 && !got; i++) { a.use(); run(1.2, () => ({ ...Z, sneak: 1 })); got = g.has(A(), 'hen'); if (!got) { h.x = h.tx = h.ox = A().x + .8; h.y = h.ty = h.oy = A().y; h.ti = 0; } } assert(got); assert.equal(b.birds.length, 0); assert.equal(a.has(a.p, 'hen'), 1);
   const o = { id: g.tid++, k: 'coop', x: 85.5, y: 70.5, n: 0, on: 1, cd: 0, left: 0, ...HN.fresh() }; g.things.push(o); g.power = 1e12; B().x = 86.8; B().y = 70.5; run(.5); assert(/ปล่อย/.test(a.near().n)); a.use(); run(1.5); assert.equal(o.h, 1); assert.equal(b.things.find(t => t.id === o.id).h, 1); g.p = B(); g.gain(B(), g.mk('rice')); run(.5); assert.equal(b.near().n, 'ให้ไก่กินข้าวสาร'); b.use(); run(2.5); assert(o.fd > 95); o.eg = 2; run(.5); assert.equal(a.near().n, 'เก็บไข่ 2 ฟอง'); a.use(); run(2); assert(a.has(a.p, 'egg') >= 2); g.things = g.things.filter(t => t !== o); run(.5); assert(!b.things.some(t => t.id === o.id));
 });
+ok('เพื่อนเห็นอุปกรณ์ที่สวมอยู่', () => {
+  ready();
+  const p = A(), saved = { bag: p.bag, coat: p.coat, guard: p.guard };
+  for (const bag of ['school', 'sewn', 'haver', 'hike', '']) {
+    Object.assign(p, { bag, coat: bag ? 1 : 0, guard: bag ? 3 : 0 });
+    run(.2);
+    const other = b.ps.find(q => q.id === p.id);
+    assert.deepEqual([other.bag, !!other.coat, !!other.guard], [bag, !!bag, !!bag]);
+  }
+  Object.assign(p, saved);
+});
+ok('เปลี่ยนเสื้อผ้าแล้วทั้งสองจอเห็นชุดตรงกัน', () => {
+  ready();
+  for (const k of ['sport','khaki','rubber']) g.gain(A(), g.mk(k));
+  run(.3);
+  const check = n => {
+    run(.3);
+    assert.equal(A().outfit, n);
+    assert.equal(a.p.outfit, n);
+    assert.equal(b.ps.find(p => p.id === A().id).outfit, n);
+  };
+  for (const [k, n] of [['sport', 3], ['khaki', 15], ['rubber', 63]]) {
+    a.do({ c: 'use', i: a.p.inv.findIndex(e => e.k === k) });
+    check(n);
+  }
+  a.do({ c: 'unwear', k: 'khaki' }); check(51);
+});
 console.log('ผ่าน', n);
