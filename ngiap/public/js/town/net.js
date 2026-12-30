@@ -1,9 +1,9 @@
 // ย่านแรกกับเพื่อน: หน้าเว็บเดาแค่การเดินของตัวเอง เรื่องอื่นเซิร์ฟเวอร์ตัดสิน · หน้าตาเหมือน Town ทุกอย่าง · แถวข้อมูลต้องตรงกับ server/town.js
 (root => {
 const N = typeof module !== 'undefined', NET = N ? require('../net.js') : root.NET, SIM = N ? require('../sim.js') : root.SIM, { Town } = N ? require('./sim.js') : root.TSIM, FM = N ? require('./farm.js') : root.FARM, EL = N ? require('./elec.js') : root.ELEC, GN = N ? require('./gun.js') : root.GUN, G = SIM.Game.prototype;
-const WK = ['fist', 'knife', 'pan', 'hammer', 'crowbar', 'nailbat', 'spear', 'maul', 'broom', 'bat', 'cleaver', 'pistol', 'shotgun', 'xbow'];
+const WK = ['fist', 'knife', 'pan', 'hammer', 'crowbar', 'nailbat', 'spear', 'maul', 'broom', 'bat', 'cleaver', 'pistol', 'shotgun', 'xbow', 'machete'];
 // [ช่องของร่างกาย, ส่งละเอียดแค่ไหน]
-const BODY = [['food', 2], ['water', 2], ['wake', 2], ['batt', 2], ['torch', 5], ['wound', 60], ['ill', 200], ['since', 10], ['guard', 1], ['arm', 1], ['w8', .1], ['cap', 1], ['kills', 1], ['slp', 1], ['drag', 1], ['by', 1], ['norun', 1], ['str', .1], ['mind', 2], ['wet', 5], ['gore', 5], ['rt', 1], ['ec', .01], ['hc', .01], ['soft', .01], ['wx', 1], ['job'], ['bike'], ['crop'], ['see'], ['where'], ['bag'], ['open']], WORD = ['มานี่', 'หยุด', 'เงียบ', 'หนี', 'ช่วยด้วย', 'เจอของ', 'ของหมด', 'ตกลง'], PAD = { k: '?', n: 0 };
+const BODY = [['food', 2], ['water', 2], ['wake', 2], ['batt', 2], ['torch', 5], ['wound', 60], ['ill', 200], ['since', 10], ['guard', 1], ['coat', 1], ['arm', 1], ['w8', .1], ['cap', 1], ['kills', 1], ['slp', 1], ['drag', 1], ['by', 1], ['norun', 1], ['str', .1], ['mind', 2], ['wet', 5], ['gore', 5], ['rt', 1], ['ec', .01], ['hc', .01], ['soft', .01], ['wx', 1], ['job'], ['bike'], ['crop'], ['see'], ['where'], ['bag'], ['open']], WORD = ['มานี่', 'หยุด', 'เงียบ', 'หนี', 'ช่วยด้วย', 'เจอของ', 'ของหมด', 'ตกลง'], PAD = { k: '?', n: 0 };
 class TNet extends NET.over(Town) {
   constructor(url, done, WS, token) { super(url, done, WS, token); this.co = 1; this.WK = WK; this.wipe(); this.words = []; this.pins = []; this.names = {}; this.who = []; this.own = this.lock = 0; }
   wordOf(id) { const w = this.words.find(w => w.id === id); return w ? w.s || WORD[w.n] : ''; } wordUp(id) { return 1.6 + .55 * Math.max(0, this.words.findIndex(w => w.id === id)); } tagOf(q) { return this.wordOf(q.id) || (q.slp ? 'หลับอยู่' : q.sat ? 'นั่งพัก' : q.busy ? 'กำลังทำของ' : q.st === 'dead' ? '' : this.names[q.id] || ''); }
@@ -13,7 +13,7 @@ class TNet extends NET.over(Town) {
   get crew() { return this.crew1; }
   // เดาเฉพาะการเดิน: หิว เชื้อ และการค้นเป็นเรื่องของเซิร์ฟเวอร์
   pstep(dt, i) { const p = this.p; if (p.slp) { p.mv = 'still'; return; } G.pstep.call(this, dt, i); }
-  mine(m) { const c = this.c; if (m.h) this.ck = m.h[0]; if (m.b) Object.assign(c, m.b); if (m.v) { [c.inv, c.ws, c.belt, c.read, c.diary, c.seen] = m.v; this.read = c.read; } if (m.p[NET.NUM.indexOf('x')] != null && c.st === 'dead' && !m.s) { this.un = []; c.x = m.p[0]; c.y = m.p[1]; this.old = [c.x, c.y]; } super.mine(m); if (m.b && m.b.slp) this.un = []; }
+  mine(m) { const c = this.c; if (m.h) this.ck = m.h[0]; if (m.b) Object.assign(c, m.b); if (m.v) { [c.inv, c.ws, c.belt, c.read, c.diary, c.seen, c.know, c.bks] = m.v; this.read = c.read; } if (m.p[NET.NUM.indexOf('x')] != null && c.st === 'dead' && !m.s) { this.un = []; c.x = m.p[0]; c.y = m.p[1]; this.old = [c.x, c.y]; } super.mine(m); if (m.b && m.b.slp) this.un = []; }
   world(w) {
     const m = this.m, D = m.doors; if (w.full) { this.wipe(); for (let i = 0; i < 512; i++) { const b = parseInt(w.map.substr(i * 2, 2), 16) || 0; for (let j = 0; j < 8; j++) this.map[i * 8 + j] = b >> j & 1; } }
     if (w.l) this.log = this.log.concat(w.l).slice(-60);

@@ -33,11 +33,11 @@ function able(g, p) { p.ec = 1 - lv(p, 'str') * .04; p.hc = 1 - lv(p, 'hit') * .
 const carry = p => lv(p, 'str') * .6 + (p.job === 'vendor' ? 5 : 0), hits = p => 1 + lv(p, 'hit') * .04;
 // rep = ชื่องาน: ทำอย่างเดิมซ้ำในวันเดียวได้น้อยลงเรื่อยๆ
 function learn(g, p, id, min, rep) {
-  const i = AT[id], M = p.td.m = p.td.m || {}; if (rep) { M[rep] = (M[rep] || 0) + 1; min /= 1 + (M[rep] - 1) / 4; }
+  const i = AT[id], M = p.td.m = p.td.m || {}; if (rep) { M[rep] = (M[rep] || 0) + 1; min /= 1 + (M[rep] - 1) / 4; } if (level(p.sk[i]) < (p.bks[id] || 0)) min *= 2;
   const near = p.job === 'teacher' || g.ps.some(q => q !== p && q.job === 'teacher' && !q.st && !q.away && Math.hypot(q.x - p.x, q.y - p.y) < 5), a = level(p.sk[i]); p.sk[i] = Math.min(TH[10], p.sk[i] + min * (near ? 1.15 : 1));
   const b = level(p.sk[i]); if (b > a) { able(g, p); const o = g.p; g.p = p; g.emit({ k: 'lvl', s: i, n: b }); g.p = o; }
 }
-const kind = r => r.c === 'cook' || r.id === 'boil' ? 'cook' : r.c === 'body' ? 'med' : r.id === 'light' ? 'elec' : 'craft', HAND = ['board', 'brace', 'curtain', 'mend', 'unboard', 'tear', 'pry', 'fixb'], CARE = ['aid', 'alcohol', 'splint'], SOIL = { sow: .8, water: .5, bugs: 1, reap: 1.5, muck: .6 }, VOLT = { genfix: 2.5, genwire: 1.5, genfill: .4, genon: .3, siphon: .5, ctrl: 1 };
+const kind = r => r.c === 'cook' || r.k === 'water' ? 'cook' : r.c === 'body' ? 'med' : r.id === 'light' ? 'elec' : 'craft', HAND = ['board', 'brace', 'curtain', 'mend', 'unboard', 'tear', 'pry', 'fixb'], CARE = ['aid', 'kit', 'alcohol', 'splint'], SOIL = { sow: .8, water: .5, bugs: 1, reap: 1.5, muck: .6 }, VOLT = { genfix: 2.5, genwire: 1.5, genfill: .4, genon: .3, siphon: .5, ctrl: 1 };
 // งานนี้ใช้เวลากี่เท่าของปกติ
 function pace(p, a, r) {
   const v = id => 1 - lv(p, id) * .05; if (a.k === 'craft') return v(kind(r)); if (HAND.includes(a.k)) return v('craft') * (p.job === 'mech' && ['pry', 'tear'].includes(a.k) ? .5 : 1);

@@ -6,8 +6,9 @@ const is = k => !!(WEAPON[k] && WEAPON[k].gun), h = (n, s) => { let v = Math.imu
 // ของทั้งเมือง: ปืนพก 1 ลูกซอง 1 กระสุนพก 24 ลูกซอง 14 (นัดที่อยู่ในปืนตอนเจอนับรวมแล้ว) · [ของ จำนวน อาคาร ตู้]
 const PUT = [['pistol', 5, 'home', 'c'], ['round', 8, 'home', 'c'], ['round', 6, 'home', 's'], ['round', 5, 'hall', 'c'], ['shotgun', 2, 'mill', 'xr'], ['shell', 4, 'mill', 'xr'], ['shell', 4, 'store', 'xr'], ['shell', 4, '', 'car']], FAR = 55;
 // g.arms = { เลขตู้: [[ของ จำนวน]] } ใส่ตอนเปิดตู้ครั้งแรก · เซฟเก่า: เลือกเฉพาะตู้ที่ยังไม่มีใครเปิด
-function seed(g, s) { const m = g.m; g.arms = {}; PUT.forEach(([k, n, loot, box], i) => { let L = m.boxes.filter(b => !b.items && box.includes(b.loot) && b.loot !== 'k' && (loot ? b.b >= 0 && m.builds[b.b].loot === loot : b.b < 0) && (loot !== 'home' || hyp(b.x - m.start.x, b.y - m.start.y) > FAR)); if (!L.length) L = m.boxes.filter(b => !b.items && b.b >= 0 && b.b !== m.home && 'cx'.includes(b.loot)); if (!L.length) return; const b = L[Math.floor(h(i + 3, s) * L.length)]; (g.arms[b.id] = g.arms[b.id] || []).push([k, n]); }); }
-function stock(g, b) { const L = g.arms && g.arms[b.id]; if (!L) return; delete g.arms[b.id]; for (const [k, n] of L) { const e = g.mk(k, n); if (is(k)) e.hp = n; b.items.push(e); } }
+function place(g, s, put, far) { const m = g.m, at = {}; put.forEach(([k, n, loot, box], i) => { let L = m.boxes.filter(b => !b.items && box.includes(b.loot) && (loot ? b.b >= 0 && m.builds[b.b].loot === loot : b.b < 0) && (loot !== 'home' || hyp(b.x - m.start.x, b.y - m.start.y) > far)); if (!L.length) L = m.boxes.filter(b => !b.items && b.b >= 0 && b.b !== m.home && 'cx'.includes(b.loot)); if (!L.length) return; const b = L[Math.floor(h(i + 3, s) * L.length)]; (at[b.id] = at[b.id] || []).push([k, n]); }); return at; }
+const seed = (g, s) => { g.arms = place(g, s, PUT, FAR); };
+function stock(g, b, at = g.arms) { const L = at && at[b.id]; if (!L) return; delete at[b.id]; for (const [k, n] of L) { const e = g.mk(k, n); if (is(k)) e.hp = n; b.items.push(e); } }
 // ยิงนัดนี้จะโดนไหม: ง้างเล็งนานแม่นขึ้น ไกล เดิน หรือมือสั่นแม่นน้อยลง
 const aim = (p, W, d, q) => cl(.5 + .4 * q + SK.lv(p, 'gun') * .03 - .35 * d / W.far - (p.mv && p.mv !== 'still' ? .2 : 0) - (p.mind < 20 ? .15 : 0) - (p.arm ? .1 : 0), .08, .98);
 const wide = W => W.hits > 1 ? .38 : .13;
@@ -33,5 +34,5 @@ function fire(g, q) {
   // เสียงปืน: ย่านนี้แน่นขึ้นทีหลัง ฝูงรอบหน้ามาเร็วขึ้นนัดละ 1 ชั่วโมงและมากขึ้น
   g.noise(p.x, p.y, W.noise, 'gun'); if (W.noise > 40) { g.heat = Math.min(12, (g.heat || 0) + (W.hits > 1 ? 1.5 : 1)); if (!g.omen) g.horde = Math.max(g.ck + DAY * .75, Math.min(g.horde, g.horde - DAY / 24)); LF.feel(p, -.5); }
 }
-const GUN = { PUT, is, seed, stock, aim, wide, line, ammo, can, load, loaded, fire }; if (N) module.exports = GUN; else root.GUN = GUN;
+const GUN = { PUT, is, place, seed, stock, aim, wide, line, ammo, can, load, loaded, fire }; if (N) module.exports = GUN; else root.GUN = GUN;
 })(typeof window !== 'undefined' ? window : globalThis);
