@@ -56,7 +56,7 @@ const cell = (t, up) => up ? t === 'row2' ? [2, 5] : [7, 1] : t === 'row1' ? [5,
 function build(K, steps) {
   const { fl, so, prop, box, put, builds, taps, lay } = K, over = {}, strips = [], ground = builds.slice(), add = o => steps.push({ ...o, i: steps.length });
   for (const [n, R] of ROWS.entries()) {
-    const L = ground.filter(b => b.y === R.y && b.x >= R.x && b.x < R.x + 57), W = L.length * 8 + 1, dx = R.X - R.x, dy = R.Y - R.y, ry = (r, h = 1) => R.up ? R.Y + DEEP - r - h : R.Y + r; strips.push({ x: R.X, y: R.Y, w: W, h: DEEP, n });
+    const L = ground.filter(b => b.y === R.y && b.x >= R.x && b.x < R.x + 57), W = L.length * 8 + 1, dx = R.X - R.x, dy = R.Y - R.y, ry = (r, h = 1) => R.up ? R.Y + DEEP - r - h : R.Y + r; strips.push({ x: R.X, y: R.Y, w: W, h: DEEP, n, dx, dy });
     fl(R.X, R.Y, R.X + W - 1, R.Y + DEEP - 1, 'slab'); so(R.X, R.Y, R.X + W - 1, R.Y + DEEP - 1, 0);
     L.forEach((b, i) => {
       let t = R.t[i], at = null; if (lay > 1) for (const k of [t, 'up1', 'up2', 'up3']) { const q = RM.ladder(b, R.up ? T[k].slice().reverse() : T[k], R.up ? 0 : 4); if (q && !at) { at = q; t = k; } }
@@ -107,5 +107,10 @@ function run(g, dt) {
   const l = g.loud; if (!l || (g.loftT = (g.loftT || 0) - dt) > 0) return; g.loftT = .5; if (g.t > l.t) { g.loud = null; return; }
   const s = g.m.steps[l.i], T = g.trail || (g.trail = []); if (T.length > 5) return; let k = 0; for (const z of g.z) if (z.st === 'inv' && !z.me && hyp(z.x - s.x, z.y - s.y) < 1.9 && !T.some(q => q.id === z.id)) T.push({ id: z.id, s: s.i, t: 1 + k++ * .8 });
 }
-const LOFT = { T, LOOT, STORY, ROWS, build, root: root1, strip, on, shut, seed, land, label, press, done, below, run }; if (typeof module !== 'undefined') module.exports = LOFT; else root.LOFT = LOFT;
+// ร่างเดิมของเราอยู่ตรงไหนในแผนที่: อยู่ชั้นบนแต่เรายืนข้างล่าง = ชี้ที่ตึกข้างล่าง · เล่นกับเพื่อนเซิร์ฟเวอร์บอกมาแค่ร่างของเราเอง (corpse)
+function bodies(g, p) {
+  const m = g.m, up = p.y >= m.town, L = p.corpse ? [p.corpse] : g.z.filter(z => z.me && z.st !== 'dead' && (z.pid == null || z.pid === p.id)).map(z => [z.x, z.y]);
+  return L.filter(q => !up || q[1] >= m.town).map(([x, y]) => { if (up || y < m.town) return [x, y]; const s = strip(m, y), b = g.inside(x, y), r = b < 0 ? -1 : root1(m, b), B = m.builds[r >= 0 && m.builds[r].y < m.town ? r : m.hosp]; return s ? [x - s.dx, y - s.dy] : [B.x + B.w / 2, B.y + B.h / 2]; });
+}
+const LOFT = { T, bodies, LOOT, STORY, ROWS, build, root: root1, strip, on, shut, seed, land, label, press, done, below, run }; if (typeof module !== 'undefined') module.exports = LOFT; else root.LOFT = LOFT;
 })(typeof window !== 'undefined' ? window : globalThis);

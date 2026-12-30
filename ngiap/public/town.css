@@ -268,6 +268,7 @@ body.town {
   .mp canvas {max-width:calc(100% - 126px)}
 }
 .mp li :is(.speaker,.hospital) {background:none;border-radius:0;color:var(--lamp);width:18px;height:18px;display:grid;place-items:center}
+.mp li .body {width:18px;height:18px;border-radius:50%;box-sizing:border-box;border:2px solid #ff8a6a;background:radial-gradient(circle at 50% 32%,#ff8a6a 2.2px,transparent 2.7px),radial-gradient(circle at 50% 98%,#ff8a6a 4.6px,#0b0f10 5.1px)}
 .mp .speaker::before {content:"";width:16px;height:16px;background:currentColor;clip-path:polygon(0 30%,35% 30%,90% 0,90% 100%,35% 70%,0 70%)}
 .mp .hospital::before {content:"+";font:bold 22px/18px sans-serif}
 
