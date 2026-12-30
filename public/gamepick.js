@@ -2,7 +2,7 @@
 // 🎮 which game? The banners on the login page (own script; the class `pick` on #login is set in index.html before the first paint).
 // Lifetown = the login box as always. Last life (ngiap/) = zombie survival played alone, its own page at /ngiap/town.html (server/ngiap.js); it took the place of บางระจัน on 30 Dec (that page stays at /bangrachan/). LifeTown Origins (origins/) is not open yet: a tap says so.
 // ฤกษ์ดี (rerkdee/) = not a game, the owner's fortune website, its own page at /rerkdee/ (server/rerkdee.js).
-// Nobody is asked who comes back with a saved login, from Google, from a payment or from a friend's invitation.
+// A shared /?pick=1 link opens the picker for returning players too.
 (() => {
   const login = document.getElementById('login'), box = document.getElementById('lgPick'), back = document.getElementById('pickBtn'); if (!box) return;
   const show = on => { login.classList.toggle('pick', on); login.scrollTop = 0; dispatchEvent(new Event('resize')); };   // (the box, the people and the cat find their places again)

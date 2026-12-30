@@ -48,7 +48,10 @@ function drawItem(c,k,size) {
   (ART1[k] || pack('#8d9490','#fff'))(D(c),c);
   c.restore();
 }
-window.ICON = { drawItem, has: k => !!ART1[k], url: k => { if (ITEMS.I[k]?.g === 'wear' && !ART.wardrobe) return ICON.url('cloth');
+const inventoryArt = new Set("plaid denim sport school cargo jeans khaki sewn sneaker combat rubber hike hammer plank rope tape haver coat guard vest cloth nail wire tyre herb needle".split(" "));
+window.ICON = { drawItem, has: k => !!ART1[k], url: k => {
+  if (inventoryArt.has(k)) return `art/inventory/${k}.webp`;
+  if (ITEMS.I[k]?.g === 'wear' && !ART.wardrobe) return ICON.url('cloth');
   const weapon = ART.weaponIcon?.(k);
   if (weapon && !cache["gear:"+k]) {
     const cv = document.createElement("canvas"); cv.width = cv.height = S;
