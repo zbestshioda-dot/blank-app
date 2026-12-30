@@ -19,19 +19,24 @@ function pad(g, c, now) {
   if (s.cut) { c.strokeStyle = `rgba(240,168,74,${.5 + Math.sin(now * 6) * .4})`; c.lineWidth = .09; c.beginPath(); c.arc(t.x, t.y - .9, 1.2, 0, TAU); c.stroke(); }
   if (s.on && s.left < 60) { c.strokeStyle = '#d8d2bd'; c.lineWidth = .05; const k = 1 - s.left / 60; for (let i = 0; i < 14; i++) { const f = (now * .9 + i / 14) % 1, a = i * 2.4; c.globalAlpha = k * .5 * (1 - f); c.beginPath(); c.arc(x, y, 1.5 + f * 5, a, a + .5); c.stroke(); } c.globalAlpha = 1; }
 }
+// ตัวเครื่องหันไปทางขวา (parcel.js ใช้ด้วย)
+function body(c, now, idle, rd, al = 1) {
+  const { R, O, L } = kit(c);
+  for (const b of [-1.25, 1.25]) { L('#26302e', .14, -1.7, b, 1.7, b); for (const a of [-.9, .9]) L('#59605a', .1, a, b, a, b * .5); }
+  c.fillStyle = '#a83a26'; c.beginPath(); c.moveTo(-1.4, -.42); c.lineTo(-5, -.14); c.lineTo(-5, .14); c.lineTo(-1.4, .42); c.fill(); R('#d9dcd2', -5.2, -.7, .4, 1.4); R('#a83a26', -5.12, -.7, .14, 1.4);
+  O('#8a2c1e', -.06, .06, 2.32, 1.12); O('#c0482e', 0, 0, 2.24, 1.04); O('#d9dcd2', -.2, 0, 1.5, .5); R('#b8402e', -.42, -.36, .22, .72); R('#b8402e', -.67, -.11, .72, .22); c.fillStyle = '#22343c'; c.beginPath(); c.ellipse(1.42, 0, .74, .78, 0, -1.35, 1.35); c.fill(); c.fillStyle = 'rgba(200,226,226,.4)'; c.beginPath(); c.ellipse(1.62, -.26, .3, .16, .5, 0, TAU); c.fill(); if (rd) { R('#1b2222', -.5, .86, 1.1, .2); O('#ffd88a', .05, .98, .12); }
+  c.save(); c.rotate(now * idle); c.globalAlpha *= .8; for (let i = 0; i < 4; i++) { c.rotate(TAU / 4); R('#1f2726', 0, -.12, 4.4, .24); R('#d9b23f', 3.9, -.12, .5, .24); } c.restore(); c.globalAlpha *= .16; O('#e4e8dc', 0, 0, 4.4); c.globalAlpha = al; O('#59605a', 0, 0, .3); c.save(); c.translate(-5.05, 0); c.rotate(now * 30); R('#1f2726', -.6, -.05, 1.2, .1); c.restore();
+  if (Math.sin(now * 7) > .4) { c.globalAlpha = .9; O('#ff5a3c', -4.9, 0, .13); O('#7fd08a', .2, -1.05, .1); }
+}
 // เครื่องกู้ภัย: เงามาก่อน แล้วลดระดับลงช่วงสิบวินาทีสุดท้าย · จอดอยู่จนเช้า
 let gone = 0; function craft(g, c, now) {
   const s = g.wd, { x, y } = g.m.pad, live = s.rd || s.on && s.left < 14; if (s.rd) gone = now; const out = !live && gone && now - gone < 5 ? (now - gone) / 5 : 0; if (!live && !out) return; const { R, O, L } = kit(c), up = s.rd ? 0 : out || Math.min(1, s.left / 14), X = x + (s.rd ? 0 : up * (out ? 26 : -14)), Y = y - up * 9, z = 1 + up * .55, idle = s.rd ? 6 : 22;
   c.save(); c.globalAlpha = .3 * (1 - up * .6); c.translate(X + .5 + up * 3, Y + .7 + up * 9); c.scale(z, z); c.rotate(-.12); O('#000', 0, 0, 2.6, 1.15); O('#000', 0, 0, 4.4); c.restore();
   c.save(); c.globalAlpha = out ? 1 - out : 1; c.translate(X, Y); c.scale(z, z); c.rotate(-.12);
-  for (const b of [-1.25, 1.25]) { L('#26302e', .14, -1.7, b, 1.7, b); for (const a of [-.9, .9]) L('#59605a', .1, a, b, a, b * .5); }
-  c.fillStyle = '#a83a26'; c.beginPath(); c.moveTo(-1.4, -.42); c.lineTo(-5, -.14); c.lineTo(-5, .14); c.lineTo(-1.4, .42); c.fill(); R('#d9dcd2', -5.2, -.7, .4, 1.4); R('#a83a26', -5.12, -.7, .14, 1.4);
-  O('#8a2c1e', -.06, .06, 2.32, 1.12); O('#c0482e', 0, 0, 2.24, 1.04); O('#d9dcd2', -.2, 0, 1.5, .5); R('#b8402e', -.42, -.36, .22, .72); R('#b8402e', -.67, -.11, .72, .22); c.fillStyle = '#22343c'; c.beginPath(); c.ellipse(1.42, 0, .74, .78, 0, -1.35, 1.35); c.fill(); c.fillStyle = 'rgba(200,226,226,.4)'; c.beginPath(); c.ellipse(1.62, -.26, .3, .16, .5, 0, TAU); c.fill(); if (s.rd) { R('#1b2222', -.5, .86, 1.1, .2); O('#ffd88a', .05, .98, .12); }
-  c.save(); c.rotate(now * idle); c.globalAlpha *= .8; for (let i = 0; i < 4; i++) { c.rotate(TAU / 4); R('#1f2726', 0, -.12, 4.4, .24); R('#d9b23f', 3.9, -.12, .5, .24); } c.restore(); c.globalAlpha *= .16; O('#e4e8dc', 0, 0, 4.4); c.globalAlpha = out ? 1 - out : 1; O('#59605a', 0, 0, .3); c.save(); c.translate(-5.05, 0); c.rotate(now * 30); R('#1f2726', -.6, -.05, 1.2, .1); c.restore();
-  if (Math.sin(now * 7) > .4) { c.globalAlpha = .9; O('#ff5a3c', -4.9, 0, .13); O('#7fd08a', .2, -1.05, .1); } c.restore(); c.globalAlpha = 1;
+  body(c, now, idle, s.rd, out ? 1 - out : 1); c.restore(); c.globalAlpha = 1;
 }
 const near = (g, x0, y0, w, h) => { const r = g.m.roof; return y0 + h > r.y - 2 && x0 < r.x + r.w && x0 + w > r.x; };
 const under = (g, c, x0, y0, w, h, now) => { if (near(g, x0, y0, w, h)) pad(g, c, now); }, over = (g, c, x0, y0, w, h, now) => { if (near(g, x0, y0, w, h)) craft(g, c, now); };
 const lamp = g => WD.lights(g).map(l => ({ ...l, st: 1 })).concat(g.wd.rd ? [{ x: g.m.pad.x + 1, y: g.m.pad.y + 1, r: 5, warm: 1 }] : []);
-window.HELI = { under, over, lamp };
+window.HELI = { under, over, lamp, body };
 })();
