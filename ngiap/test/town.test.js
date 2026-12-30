@@ -327,4 +327,6 @@ ok('ชั้น 2: น้ำถึงห้องแถว พายเรื�
   const s = stepOf(g, 'sill', 3); g.piles = g.piles.filter(q => !(q.bike > 3)); stand(g, s); A(!g.near() || g.near().k !== 'step');
 });
 ok('ชั้น 2: เซฟเก่าได้ผู้ติดเชื้อกับกลอนครั้งเดียว ของเดิมไม่หาย', () => { const g = new Town(9); give(g, { can: 3 }); g.base = g.m.home; const o = JSON.parse(JSON.stringify(g.pack())); delete o.loft; for (const k of ['z']) o[k] = o[k].filter(q => !LO.strip(g.m, q.y)); o.doors = o.doors.filter(d => d[0] < 198 || d[1] < 342); const h = Town.unpack(o); A.equal(h.loft.h.length, 2); A(h.z.length > o.z.length + 10); A.equal(h.base, g.base); A.equal(h.has(h.p, 'can'), g.has(g.p, 'can')); const k = Town.unpack(JSON.parse(JSON.stringify(h.pack()))); A.equal(k.z.length, h.z.length); });
+// กล่องเลื่อนซ้อนกล่องเลื่อน: ชั้นในที่ไม่ล้นแต่สั่ง contain จะกลืนการลากไปหมด (มือถือเลื่อนรายการของไม่ได้ 30 ธ.ค.)
+ok('หน้าต่างของ: คอลัมน์เลื่อนเองเฉพาะตอนเปิดตู้', () => { const c = require('fs').readFileSync(require('path').join(__dirname, '../public/town.css'), 'utf8'), L = c.match(/[^{}]*\{[^{}]*\}/g).filter(r => /\.col\s*\{/.test(r) && /overflow|overscroll/.test(r)); A(L.length > 0); for (const r of L) A(/\.two \.col\s*\{/.test(r), r); });
 console.log('ผ่าน', n);
