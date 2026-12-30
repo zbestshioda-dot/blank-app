@@ -38,7 +38,7 @@ function learn(g, p, id, min, rep) {
   const near = p.job === 'teacher' || g.ps.some(q => q !== p && q.job === 'teacher' && !q.st && !q.away && Math.hypot(q.x - p.x, q.y - p.y) < 5), a = level(p.sk[i]); p.sk[i] = Math.min(TH[10], p.sk[i] + min * (near ? 1.15 : 1));
   const b = level(p.sk[i]); if (b > a) { able(g, p); const o = g.p; g.p = p; g.emit({ k: 'lvl', s: i, n: b }); g.p = o; }
 }
-const kind = r => r.c === 'cook' || r.k === 'water' ? 'cook' : r.c === 'body' ? 'med' : r.id === 'light' ? 'elec' : 'craft', HAND = ['board', 'brace', 'curtain', 'mend', 'unboard', 'tear', 'pry', 'fixb', 'fixt', 'dent', 'patch', 'oar', 'cord'], CARE = ['aid', 'kit', 'alcohol', 'splint'], SOIL = { sow: .8, water: .5, bugs: 1, reap: 1.5, muck: .6 }, VOLT = { genfix: 2.5, genwire: 1.5, genfill: .4, genon: .3, siphon: .5, ctrl: 1, fixc: 1, fixe: 2.5, hotw: 1.5 };
+const kind = r => r.c === 'cook' || r.k === 'water' ? 'cook' : r.c === 'body' ? 'med' : r.id === 'light' ? 'elec' : 'craft', HAND = ['board', 'brace', 'curtain', 'mend', 'unboard', 'tear', 'pry', 'fixb', 'fixt', 'dent', 'patch', 'oar', 'cord'], CARE = ['aid', 'kit', 'alcohol', 'splint'], SOIL = { sow: .8, water: .5, bugs: 1, reap: 1.5, muck: .6, eggs: .8, pen: 1, feed: .5, hwater: .4, catch: .5 }, VOLT = { genfix: 2.5, genwire: 1.5, genfill: .4, genon: .3, siphon: .5, ctrl: 1, fixc: 1, fixe: 2.5, hotw: 1.5 };
 // งานนี้ใช้เวลากี่เท่าของปกติ
 function pace(p, a, r) {
   const v = id => 1 - lv(p, id) * .05; if (a.k === 'craft') return v(kind(r)); if (HAND.includes(a.k)) return v('craft') * (p.job === 'mech' && ['pry', 'tear'].includes(a.k) ? .5 : 1);
@@ -48,7 +48,7 @@ function did(g, p, a) { if (VOLT[a.k]) learn(g, p, 'elec', VOLT[a.k], a.k); else
 function made(g, p, r) { const id = kind(r), m = id === 'craft' || id === 'elec' ? 1 : 1.5; learn(g, p, id, m, r.id); for (const q of g.ps) if (q.act && q.act.k === 'assist' && q.act.o === p) learn(g, q, id, m / 2, r.id); }
 // ทุก .4 วินาที: ย่อง วิ่ง แบก และสิ่งที่บางอาชีพรู้
 function pulse(g, p, dt, day) {
-  const m = dt / 60; if (p.mv === 'run') learn(g, p, 'str', m * 1.5); else if (p.mv === 'bike') learn(g, p, 'str', m); else if (p.mv !== 'still' && !p.bike && p.w8 > p.cap * .7) learn(g, p, 'str', m);
+  const m = dt / 60; if (p.mv === 'run') learn(g, p, 'str', m * 1.5); else if (p.mv === 'bike' || p.mv === 'cart') learn(g, p, 'str', m); else if (p.mv !== 'still' && !p.bike && p.w8 > p.cap * .7) learn(g, p, 'str', m);
   if (p.mv === 'sneak' && g.z.some(z => z.st !== 'dead' && Math.abs(z.x - p.x) < 14 && Math.abs(z.y - p.y) < 14)) learn(g, p, 'sneak', m * 3);
   p.see = p.job === 'nurse' ? g.ps.filter(q => q !== p && !q.away && q.st !== 'dead' && Math.hypot(q.x - p.x, q.y - p.y) < 6).map(q => [q.id, g.stage(q) || (q.ill > 0 ? -1 : 0)]) : null;
   p.wx = p.job !== 'farmer' ? -1 : g.ck > g.rainAt ? 0 : g.rainAt - g.ck < day ? Math.max(1, Math.round((g.rainAt - g.ck) / (day / 24))) : -2;

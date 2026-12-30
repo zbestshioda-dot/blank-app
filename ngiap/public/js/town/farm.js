@@ -8,6 +8,7 @@ const TIME = { sow: 3, water: 2, bugs: 4, reap: 3, muck: 2 }, fresh = () => ({ c
 const kinds = (g, p) => ORD.filter(k => g.count(CROP[k].from, [p.inv]) > 0), pickOf = (g, p) => { const L = kinds(g, p); return L.includes(p.crop) ? p.crop : L[0]; };
 // น้ำรด: น้ำดิบในขวดก่อน แล้วถังรองฝน โอ่ง หรือก๊อกในระยะ 6 ช่อง · ไม่แตะน้ำดื่มในกระเป๋า
 function src(g, p) { if (g.has(p, 'dirty')) return { k: 'dirty' }; const near = t => hyp(t.x - p.x, t.y - p.y) < 6; return g.things.find(t => t.k === 'barrel' && t.n >= 1 && near(t)) || g.m.taps.find(t => (t.k === 'tap' ? g.ck < g.tap : t.left > 0) && near(t)); }
+const draw = (g, p, s) => { if (s.k === 'dirty') { g.lose(p, 'dirty'); g.gain(p, g.mk('bottle')); } else if (s.k === 'barrel') s.n--; else if (s.k !== 'tap') s.left--; };
 const rotten = (g, p) => p.inv.find(e => I[e.k].g === 'food' && g.rot(e) > 1);
 // ตอนนี้แปลงนี้ต้องการอะไร
 function need(g, p, o) { if (!o.cr) { const k = pickOf(g, p); return k ? { a: 'sow', n: 'ปลูก' + CROP[k].n } : { n: 'แปลงว่าง' }; } if (o.g >= 1) return { a: 'reap', n: 'เก็บ' + CROP[o.cr].n }; if (o.bug) return { a: 'bugs', n: 'จับแมลง' }; if (o.wt < DRY) return { a: 'water', n: 'รดน้ำ' + CROP[o.cr].n }; return { n: `${CROP[o.cr].n}โต ${Math.floor(o.g * 10) * 10}%` }; }
@@ -22,7 +23,7 @@ const next = (g, p) => { const L = kinds(g, p); return L[(L.indexOf(pickOf(g, p)
 function done(g, p, c) {
   const o = c.o, C = CROP[o.cr]; if (!g.things.includes(o)) return; const lv = SK.lv(p, 'farm'), say = (a, n = '') => g.emit({ k: 'farm', a, n });
   if (c.k === 'sow') { const k = pickOf(g, p); if (o.cr || !k) return; const e = p.inv.find(e => e.k === CROP[k].from && g.rot(e) < 2); if (!e) return; if (--e.n <= 0) p.inv.splice(p.inv.indexOf(e), 1); g.tidy(p); Object.assign(o, fresh(), { cr: k, lq: lv, wt: o.wt }); return say('sow', CROP[k].n); }
-  if (!C) return; if (c.k === 'water') { const s = src(g, p); if (!s) return; if (s.k === 'dirty') { g.lose(p, 'dirty'); g.gain(p, g.mk('bottle')); } else if (s.k === 'barrel') s.n--; else if (s.k !== 'tap') s.left--; o.wt = 100; return say('water'); }
+  if (!C) return; if (c.k === 'water') { const s = src(g, p); if (!s) return; draw(g, p, s); o.wt = 100; return say('water'); }
   if (c.k === 'bugs') { o.bug = 0; return say('bugs'); }
   if (c.k === 'muck') { const e = rotten(g, p); if (!e || o.fz) return; if (--e.n <= 0) p.inv.splice(p.inv.indexOf(e), 1); g.tidy(p); o.fz = 1; return say('muck'); }
   if (o.g < 1) return; const n = C.y + (o.fz ? 1 : 0) + (g.rnd() < Math.max(lv, o.lq) * .08 ? 1 : 0), k = o.cr; Object.assign(o, fresh(), { wt: o.wt }); g.gain(p, g.mk(k, n)); if (C.seed) g.gain(p, g.mk(C.from)); return say('reap', `${C.n} ${n}`);
@@ -35,5 +36,5 @@ function grow(g, o, ct) {
 }
 // แถวที่ส่งให้หน้าเว็บ: ปัดหยาบๆ จะได้ไม่ส่งทุกก้าว
 const row = o => [o.cr, o.g >= 1 ? 1 : Math.floor(o.g * 10) / 10, o.wt > 0 ? Math.ceil(o.wt / 25) * 25 - (o.wt < DRY ? 1 : 0) : 0, o.bug, o.fz], read = a => ({ cr: a[0], g: a[1], wt: a[2], bug: a[3], fz: a[4] });
-const FARM = { CROP, TIME, DRY, fresh, kinds, src, need, start, second, next, done, grow, row, read }; if (N) module.exports = FARM; else root.FARM = FARM;
+const FARM = { CROP, TIME, DRY, fresh, kinds, src, draw, need, start, second, next, done, grow, row, read }; if (N) module.exports = FARM; else root.FARM = FARM;
 })(typeof window !== 'undefined' ? window : globalThis);
