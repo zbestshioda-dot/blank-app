@@ -27,7 +27,7 @@ const over = Base => class extends Base {
   // ตัวเรา: ค่าจริงจากเซิร์ฟเวอร์ แล้วเดินซ้ำก้าวที่ยังไม่ถึง
   mine(m) {
     const c = this.c, bx = c.x, by = c.y; NUM.forEach((k, i) => { c[k] = m.p[i]; }); c.st = PS[m.s]; if (m.i) c.ws = m.i.map(([k, hp]) => ({ k: WK[k], hp })); if (c.w >= c.ws.length) c.w = 0; c.act = m.a ? { k: m.a[0], t: m.a[1], d: m.a[2] } : null; c.grabs = Array.from({ length: m.g ? m.g[0] : 0 }, () => ({ grab: m.g[1] }));
-    this.un = this.un.filter(u => u.n > m.n); this.hush = 1; const a = c.a, sw = c.swing; for (const u of this.un) this.run(u); c.a = a; c.swing = sw; this.hush = 0; const ex = bx - c.x, ey = by - c.y; if (Math.hypot(ex, ey) > 1.5) this.err = [0, 0]; else { this.err[0] += ex; this.err[1] += ey; } this.old[0] -= ex; this.old[1] -= ey; this.drift = Math.hypot(ex, ey);
+    this.un = this.un.filter(u => u.n > m.n); this.hush = 1; const a = c.a, sw = c.swing; for (const u of this.un) this.run(u); if (!m.vv) c.a = a; c.swing = sw; this.hush = 0; const ex = bx - c.x, ey = by - c.y; if (Math.hypot(ex, ey) > 1.5) this.err = [0, 0]; else { this.err[0] += ex; this.err[1] += ey; } this.old[0] -= ex; this.old[1] -= ey; this.drift = Math.hypot(ex, ey);
   }
   // ผู้ติดเชื้อที่เห็น · m.c = มุมที่ใช้เทียบพิกัด (ฉากใหญ่กว่า 128 ช่อง)
   zeds(m) {
@@ -45,7 +45,7 @@ const over = Base => class extends Base {
   use() { if (this.near() && !this.c.act) this.cmd('use'); } bandage() { this.cmd('aid'); } nextWeapon() { this.cmd('swap'); } torch() { this.c.light ^= 1; this.p.light = this.c.light; this.cmd('light'); }
   push() { if (this.c.pushT > 0 && !this.c.grabs.length) return; this.c.pushT = .4; this.cmd('push'); this.emit({ k: 'push' }); } tap(a) { this.cmd('tap', Math.round(a * 100) / 100); } throwTo(d) { this.cmd('throw', [Math.round(d * 10) / 10, Math.round(this.p.a * 100) / 100]); }
   noise(x, y, r, src, lure, foot) { if (foot && !this.hush) this.emit({ k: 'noise', x, y, r, src: 'p', foot }); return 0; } emit(e) { if (!this.hush) { e.pid = this.id; this.ev.push(e); } } actDone() { this.c.act = null; }
-  swing(q) { const p = this.c, c = (4 + 5 * q) * (p.hc || 1); if (p.cd > 0 || p.grabs.length || p.drag || p.bike || p.sta < c) return; p.sta -= c; p.rest = 1; p.cd = .34 + .2 * q; p.swing = .22; this.emit({ k: 'swing', q }); }
+  swing(q) { const p = this.c, c = (4 + 5 * q) * (p.hc || 1); if (p.cd > 0 || p.grabs.length || p.drag || p.bike && !(p.pas > 1) || p.sta < c) return; p.sta -= c; p.rest = 1; p.cd = .34 + .2 * q; p.swing = .22; this.emit({ k: 'swing', q }); }
   run(u) { const keep = this.p, i = { mx: u.i[0] / 100, my: u.i[1] / 100, aim: u.i[2] == null ? null : u.i[2] / 100, run: u.i[3] & 1, sneak: u.i[3] >> 1 & 1, hold: !!(u.i[3] & 4), assist: .3 }; this.p = this.c; if (!this.c.st) this.pstep(DT, i); else if (this.c.st === 'down') this.crawl(DT, i); this.p = keep; }
 
   step(dt, i) {

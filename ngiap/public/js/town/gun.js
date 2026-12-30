@@ -17,10 +17,10 @@ function line(g, assist = .14) { const p = g.p, W = WEAPON[g.weapon.k], L = []; 
 const ammo = (g, p) => { const W = WEAPON[p.ws[p.w].k]; return W && W.gun ? g.has(p, W.am) : 0; };
 // บรรจุได้ไหม
 const can = (g, p) => { const w = p.ws[p.w], W = WEAPON[w.k]; return !!W.gun && w.hp < W.max && ammo(g, p) > 0; };
-function load(g, p) { const w = p.ws[p.w], W = WEAPON[w.k]; if (!W.gun || w.hp >= W.max || p.grabs.length || p.bike || p.drag) return 0; if (!ammo(g, p)) { g.emit({ k: 'empty' }); return g.no('ไม่มี' + I[W.am].n); } p.act = { k: 'load', t: 0, d: W.load, i: w.k }; return 1; }
+function load(g, p) { const w = p.ws[p.w], W = WEAPON[w.k]; if (!W.gun || w.hp >= W.max || p.grabs.length || g.tied(p) || p.drag) return 0; if (!ammo(g, p)) { g.emit({ k: 'empty' }); return g.no('ไม่มี' + I[W.am].n); } p.act = { k: 'load', t: 0, d: W.load, i: w.k }; return 1; }
 function loaded(g, p, c) { const w = p.ws[p.w], W = WEAPON[w.k]; if (w.k !== c.i || !W.gun) return; const n = Math.min(W.max - w.hp, ammo(g, p), W.one ? 1 : 99); if (n <= 0) return; g.lose(p, W.am, n); w.hp += n; g.emit({ k: 'loaded', n: w.hp }); if (W.one && can(g, p)) p.act = { k: 'load', t: 0, d: W.load, i: w.k }; }
 function fire(g, q) {
-  const p = g.p, w = g.weapon, W = WEAPON[w.k]; if (p.cd > 0 || p.grabs.length || p.drag || p.bike) return; if (w.hp <= 0) { if (!(p.act && p.act.k === 'load')) load(g, p); return; }
+  const p = g.p, w = g.weapon, W = WEAPON[w.k]; if (p.cd > 0 || p.grabs.length || p.drag || g.tied(p)) return; if (w.hp <= 0) { if (!(p.act && p.act.k === 'load')) load(g, p); return; }
   const L = line(g, g.assist); w.hp--; p.act = null; p.cd = W.cd; p.rest = 1; let far = g.ray(p.x, p.y, p.a, W.far), hit = 0;
   if (L.length) p.a = W.hits > 1 ? p.a : Math.atan2(L[0][1].y - p.y, L[0][1].x - p.x);
   for (const [, z, d] of L) {
