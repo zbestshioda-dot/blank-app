@@ -20,7 +20,7 @@ class TNet extends NET.over(Town) {
   world(w) {
     const m = this.m, D = m.doors; if (w.full) { this.wipe(); for (let i = 0; i < w.map.length >> 1; i++) { const b = parseInt(w.map.substr(i * 2, 2), 16) || 0; for (let j = 0; j < 8; j++) this.map[i * 8 + j] = b >> j & 1; } }
     if (w.l) this.log = this.log.concat(w.l).slice(-60);
-    if (w.g) for (const [k, x, y] of w.g) { const p = m.props.find(p => p.k === k && p.x === x && p.y === y); if (p && !p.gone) { this.rid(p); this.onGone && this.onGone(x, y); } }
+    if (w.g) for (const [k, x, y] of w.g) { const p = m.props.find(p => p.k === k && (p.sx ?? p.x) === x && p.y === y); if (p && !p.gone) { this.rid(p); this.onGone && this.onGone(x, y); } }
     if (w.d) { for (const [i, v] of w.d) { const d = D[i]; d.open = v & 1; d.broken = v >> 1 & 1; d.lock = v >> 2 & 1; d.br = v >> 3 & 1; d.cur = v >> 4 & 1; d.bd = v >> 5 & 7; d.hp = (v >> 8 & 255) * 25; d.max = (v >> 16 & 255) * 25; d.pl = v >> 24 & 1; } this.fields.clear(); this.gen++; }
     if (w.b) for (const [i, n, len, items] of w.b) { const b = m.boxes[i]; if (n == null) { b.items = null; b.n = 0; continue; } b.n = n; b.items = items.concat(Array(Math.max(0, len - items.length)).fill(PAD)); }
     if (w.q) for (const [id, x, y, mine, items, by, fl, a, u, mt, sit] of w.q) { const q = this.piles.find(q => q.id === id); if (x == null) this.piles = this.piles.filter(o => o !== q); else { const v = { items, mine: mine === 1 ? 1 : 0, sup: mine === 2 ? 1 : 0, x, y, ...(by == null ? {} : { bike: 1, by, fl, a, u, sit, ...(mt === 1 ? { bike: BK.CART } : mt ? MT.read(mt) : {}) }) }; if (v.bike) v.name = BK.CLASS[v.bike].name; if (by >= 0 && q) { delete v.x; delete v.y; } if (q) Object.assign(q, v); else this.piles.push({ id, n: 999, ...v }); } }
