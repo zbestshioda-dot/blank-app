@@ -1,7 +1,7 @@
 // วาดย่านแรก: พื้นอบเป็นแผ่น 16 x 16 ช่อง หลังคา แสงตามเวลา ของที่วาง · ต่อจาก ../view.js
 (() => {
 const N = 16, TAU = Math.PI * 2, mix = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k)), css = (a, o = 1) => `rgba(${a[0]},${a[1]},${a[2]},${o})`;
-const KEYS = [[0, [28, 38, 42], [44, 58, 64], [88, 108, 112]], [.5, [70, 66, 72], [120, 104, 98], [80, 66, 52]], [1, [120, 128, 122], [196, 196, 182], [59, 59, 60]]]; // [แสง, มองไม่เห็น, เห็น, กรวยสายตา]
+const KEYS = [[0, [27, 37, 54], [48, 63, 83], [70, 87, 99]], [.5, [70, 66, 72], [120, 104, 98], [80, 66, 52]], [1, [120, 128, 122], [196, 196, 182], [59, 59, 60]]]; // [แสง, มองไม่เห็น, เห็น, กรวยสายตา]
 // คราบเลือดกับตัวเปียกติดอยู่บนตัวคนจนกว่าจะล้างหรือแห้ง
 // เครื่องปั่นไฟ: สั่นและมีควันเมื่อเดิน สายลากไปขอบอาคารที่ต่อไว้
 const gen = (R, O, c, t, x, y, now, g) => {
@@ -39,6 +39,7 @@ const wagon = (c, q, now, go) => {
 };
 ART.fowl = fowl; ART.coop = coop; ART.wagon = wagon;
 const riders = new WeakMap();
+const oarStroke = (time,moving) => moving ? Math.sin(time*5)*.45 : 0;
 const cycle = (c, fl, t = 0, load = 0) => {
   const L = (k, w, ...q) => { c.strokeStyle = k; c.lineWidth = w; c.lineCap = 'round'; c.beginPath(); c.moveTo(q[0], q[1]); for (let i = 2; i < q.length; i += 2) c.lineTo(q[i], q[i + 1]); c.stroke(); c.lineCap = 'butt'; };
   L('rgba(0,0,0,.35)', .16, -.75, .1, .8, .1); L('#15181a', .13, -.92, 0, -.4, 0); L('#15181a', .13, .42, 0, .94, 0); L('#8d9490', .03, -.86, 0, -.46, 0); L('#8d9490', .03, .48, 0, .88, 0); L('#a8402e', .09, -.6, 0, .5, 0); const s = Math.sin(t) * .12; L('#8d9490', .06, s, -.17, -s, .17); L('#26231f', .17, -.34, 0, -.2, 0); L('#b9c2be', .06, .42, -.32, .52, -.1, .52, .1, .42, .32);
@@ -67,7 +68,7 @@ const vessel = (c, q, now, go) => {
     L('#452e1b',.09,.16,.28,.37,.28);
   }
   if (long) { R('#26302e', a + .02, -.2, .5, .4, .06); R(q.fl & 4 ? '#6b4a3a' : '#7d8781', a + .1, -.14, .34, .28, .04); if (q.fl & 20) L('#d9b23f', .04, a + .2, .14, a + .32, .3, a + .46, .2); ['#c0394a', '#e9dfc6', '#d9b23f'].forEach((k, i) => L(k, .07, z - .62 + i * .09, -.13 + i * .02, z - .62 + i * .09, .13 - i * .02)); }
-  else if (!(q.fl & 16)) { const b = q.by < 0 && !go, s = go ? Math.sin(now * 5) * .45 : 0; for (const v of [-1, 1]) { const x1 = .1 + s, y1 = v * (b ? .3 : 1.15); L('#6b4a2e', .055, b ? -.9 : .31-s*.42, v * (b ? .18 : .28), x1, y1); O('#8a6440', x1 + (b ? .12 : s * .1), y1 + (b ? 0 : v * .12), b ? .2 : .1, b ? .07 : .2); } }
+  else if (!(q.fl & 16)) { const b = q.by < 0 && !go, s = oarStroke(now,go); for (const v of [-1, 1]) { const x1 = .1 + s, y1 = v * (b ? .3 : 1.15); L('#6b4a2e', .055, b ? -.9 : .31-s*.42, v * (b ? .18 : .28), x1, y1); O('#8a6440', x1 + (b ? .12 : s * .1), y1 + (b ? 0 : v * .12), b ? .2 : .1, b ? .07 : .2); } }
   if (q.fl & 8) { O('rgba(120,170,170,.55)', .1, .05, .5, .18); L('#1b1410', .05, -.3, -.1, -.05, .06, .15, -.02); } else if (q.hp < 40) { O('rgba(120,170,170,.4)', -.1, 0, .35, .13); }
 };
 const rig = (c, q, now) => {
@@ -254,14 +255,26 @@ function drawPerson(c,p,k) { if (SIM.WEAPON[k] && SIM.WEAPON[k].gun) p = { ...p,
   const riding = p.bike && !(p.pas > 1) && !p.st;
   if (riding) {
     const kind = p.rk || 1, moving = p.mv !== 'still';
-    const phase = moving ? performance.now()/90 : 0;
+    const frame = riders.get(p);
+    const now = frame?.time ?? performance.now()/1000;
+    const phase = moving ? now/.09 : 0;
     if (kind === 1) cycle(c,0,phase);
     const ride = {kind, pedal:Math.sin(phase), passenger:!!p.pas,
-      stroke:moving ? Math.sin(performance.now()/200)*.45 : 0,
-      broken:!!(riders.get(p)?.fl & 16)};
+      stroke:oarStroke(now,moving),
+      broken:!!(frame?.fl & 16)};
     person(c,{...p,ride,mv:'still',walk:0,swing:0},'fist');
   } else person(c,p,sit ? 'fist' : k);
-  if (p.gore > 20 && ART.gore !== 0) { c.fillStyle = 'rgba(110,30,22,.85)'; for (let i = 0; i < Math.min(6, p.gore / 14); i++) { c.beginPath(); c.ellipse(.12 - (i % 3) * .1, -.24 + i * .1, .05 + (i % 2) * .02, .04, i, 0, TAU); c.fill(); } } if (p.wet > 30) { c.fillStyle = `rgba(30,48,60,${Math.min(.32, p.wet / 260)})`; c.beginPath(); c.ellipse(0, 0, .2, .33, 0, 0, TAU); c.fill(); } };
+  if (p.gore > 20 && ART.gore !== 0) { c.fillStyle = 'rgba(110,30,22,.85)'; for (let i = 0; i < Math.min(6, p.gore / 14); i++) { c.beginPath(); c.ellipse(.12 - (i % 3) * .1, -.24 + i * .1, .05 + (i % 2) * .02, .04, i, 0, TAU); c.fill(); } } if (p.wet > 10) {
+    const wet = Math.min(1,(p.wet-10)/90);
+    c.save(); c.globalAlpha *= wet;
+    c.fillStyle = '#0d263c66'; c.beginPath(); c.ellipse(0,0,.20,.33,0,0,TAU); c.fill();
+    for (let i=0;i<8;i++) {
+      const x=.28*ART.hash(i,13)-.14, y=.53*ART.hash(i,21)-.265;
+      ART.limb(c,'#b6e2ff99',.013,x,y,x+.018,y-.009);
+    }
+    c.restore();
+  }
+}
 class TownView extends View {
   poseOffset(c,p) {
     const rest = resting.get(p);
@@ -286,12 +299,16 @@ class TownView extends View {
       if (p) pickups.set(p,{key:e.i,t:0,angle:e.pickAngle ?? searches.get(p)?.angle ?? p.a});
     }
     if (e.k === 'hit' && e.melee) (this.impacts ||= []).push({ ...e, age: 0 });
-    if (e.k === 'fire') { const W = SIM.WEAPON[e.w]; (this.shots = this.shots || []).push(ART.startShot(e, g.ps.find(p => p.id === e.pid) || (e.far ? {} : g.p))); if (!W.back) this.shake = Math.max(this.shake, (W.hits > 1 ? .3 : .16) * (e.far ? .3 : 1)); } if (e.k === 'far' && e.s === 'thunder') this.flash = 1; if (e.k === 'flick') this.dim = performance.now() / 1000 + 2.6; }
+    if (e.k === 'fire') { const W = SIM.WEAPON[e.w]; (this.shots = this.shots || []).push(ART.startShot(e, g.ps.find(p => p.id === e.pid) || (e.far ? {} : g.p))); if (!W.back) this.shake = Math.max(this.shake, (W.hits > 1 ? .3 : .16) * (e.far ? .3 : 1)); } if (e.k === 'far' && e.s === 'thunder') {
+      this.flash = 1;
+      this.stormAngle = Math.atan2(e.y-g.p.y,e.x-g.p.x);
+    } if (e.k === 'flick') this.dim = performance.now() / 1000 + 2.6; }
   // ขับรถเร็ว: จอถอยออกและมองไปข้างหน้า
   resize() { super.resize(); this.Z0 = this.Z; }
   get lead() { return this.ahead || 0; } hides(q) { return q.rk === 3 && q.pas < 2 || q.rk > 3 && BOAT.deck(this.m, q.x, q.y); }
   draw(g, dt, ui = {}) {
     if (!ui.show && this.cam && Math.hypot(this.cam.x - g.p.x, this.cam.y - g.p.y) > 45) this.cam = null;   // ขึ้นลงบันได: กล้องไปถึงทันที
+    this.rideTime = performance.now()/1000;
     dragFrame(g);
     for (const p of g.ps) {
       restFrame(p,g,dt);
@@ -321,8 +338,79 @@ class TownView extends View {
         searches.set(p,{search:true,t:(p.srch||0)/TSIM.T.find,angle:faceObject(p,box)});
       } else searches.delete(p);
     }
-    ART.gore = this.blood ? 1 : 0; this.g0 = g; let v = 0; for (const q of g.ps) { const m = g.motor(q); if (m) riders.set(q,m); else riders.delete(q); q.rk = m ? m.bike : g.cart(q) ? .5 : 0; q.beam = m && !q.pas && m.on && g.lit < .6 ? 1 : 0; } { const m = !ui.show && g.motor(g.p); if (m && m.by >= 0) { const d = m.by === g.p.id ? g.p : g.ps.find(q => q.id === m.by), s = d === g.p ? d.vel || 0 : d && this.lx != null ? Math.min(12, Math.hypot(d.x - this.lx, d.y - this.ly) / Math.max(dt, .004)) : 0; v = this.sp = (this.sp || 0) + (s - (this.sp || 0)) * Math.min(1, dt * 4); if (d) { this.lx = d.x; this.ly = d.y; } } else { this.lx = null; this.sp = 0; } }
-    const w = Math.min(1, v / 7); this.zk = (this.zk || 1) + (1 - .28 * w - (this.zk || 1)) * Math.min(1, dt * 2.2); this.Z = (this.Z0 || this.Z) * this.zk; this.ahead = (this.ahead || 0) + (w * 3.4 - (this.ahead || 0)) * Math.min(1, dt * 2.6); super.draw(g, dt, ui); if (this.flash > 0) { this.flash -= dt * 2.6; const a = ui.calm ? .06 : .3; if (this.flash > .72 || this.flash > .2 && this.flash < .5) { this.c.fillStyle = `rgba(214,226,235,${a})`; this.c.fillRect(0, 0, this.w, this.h); } } }
+    ART.gore = this.blood ? 1 : 0; this.g0 = g; let v = 0; for (const q of g.ps) { const m = g.motor(q); if (q.bike) riders.set(q,{time:this.rideTime,fl:m?.fl}); else riders.delete(q); q.rk = m ? m.bike : g.cart(q) ? .5 : 0; q.beam = m && !q.pas && m.on && g.lit < .6 ? 1 : 0; } { const m = !ui.show && g.motor(g.p); if (m && m.by >= 0) { const d = m.by === g.p.id ? g.p : g.ps.find(q => q.id === m.by), s = d === g.p ? d.vel || 0 : d && this.lx != null ? Math.min(12, Math.hypot(d.x - this.lx, d.y - this.ly) / Math.max(dt, .004)) : 0; v = this.sp = (this.sp || 0) + (s - (this.sp || 0)) * Math.min(1, dt * 4); if (d) { this.lx = d.x; this.ly = d.y; } } else { this.lx = null; this.sp = 0; } }
+    const w = Math.min(1, v / 7); this.zk = (this.zk || 1) + (1 - .28 * w - (this.zk || 1)) * Math.min(1, dt * 2.2); this.Z = (this.Z0 || this.Z) * this.zk; this.ahead = (this.ahead || 0) + (w * 3.4 - (this.ahead || 0)) * Math.min(1, dt * 2.6); this.reducedMotion ??= matchMedia('(prefers-reduced-motion: reduce)');
+    super.draw(g, dt, ui);
+    if (this.flash>0) this.flash=Math.max(0,this.flash-dt*2.2);
+  }
+  flashlight(g,l,p,local) {
+    const reach=14.5, width=p.beam ? .55 : .5;
+    const dx=Math.cos(p.a), dy=Math.sin(p.a);
+    // Keep the light on the near side when the hand is next to a wall.
+    const side=p.beam || p.arm ? 0 : -.21;
+    const offset=Math.min(.58,Math.max(0,g.ray(p.x,p.y,p.a,.7)-.12));
+    let x=p.x+dx*offset-dy*side, y=p.y+dy*offset+dx*side;
+    if (g.opaque(Math.floor(x),Math.floor(y))) { x=p.x; y=p.y; }
+    const mask=this.poly(g,x,y,reach,p.a-width,p.a+width,local?110:54);
+    l.save(); this.path(l,mask,[x,y]); l.clip();
+    l.translate(x,y); l.rotate(p.a);
+    const power=(local?1:.74)*(1-.14*g.rain);
+    for (const [span,strength] of [[1,.22],[.86,.18],[.7,.22],[.51,.24],[.31,.19]]) {
+      const r=reach-offset;
+      const gr=l.createRadialGradient(0,0,0,0,0,r);
+      gr.addColorStop(0,'#fff4dc'); gr.addColorStop(.4,'#ffe8b5');
+      gr.addColorStop(.78,'#b79e74'); gr.addColorStop(1,'#876e4500');
+      l.globalAlpha=power*strength;
+      l.fillStyle=gr; l.beginPath(); l.moveTo(0,0);
+      l.arc(0,0,r,-width*span,width*span); l.closePath(); l.fill();
+    }
+    l.restore();
+  }
+  weather(g,c,x0,y0,now,ui) {
+    const rain = Math.min(1,g.rain);
+    if (!(rain>.1 || this.flash>0)) return;
+    const calm = ui.calm || this.reducedMotion?.matches;
+    const w=this.w, h=this.h, Z=this.Z, m=g.m;
+    const upper = LOFT.on(m,g.p);
+    const outside = (x,y) => {
+      if (upper && (x<upper.x || x>=upper.x+upper.w || y<upper.y || y>=upper.y+upper.h)) return false;
+      if (x<0 || y<0 || x>=m.W || y>=m.H) return false;
+      const i=Math.floor(y)*m.W+Math.floor(x);
+      return m.solid[i]!==1 && g.inside(x,y)<0;
+    };
+    c.save(); c.setTransform(this.dpr,0,0,this.dpr,0,0);
+    if (rain>.1) {
+      const count=Math.min(215,Math.max(82,w*h/3800))*rain*(calm ? .32 : 1);
+      for (let layer=0;layer<2;layer++) {
+        const length=(layer?19:10)*(calm ? .55 : 1);
+        const wind=(.14+.19*rain+.07*Math.sin(now*.8))*length;
+        c.strokeStyle=layer?'#cce6f5':'#a3c6dc';
+        c.globalAlpha=(layer ? .36 : .25)*rain;
+        c.lineWidth=layer?1.2:.8; c.beginPath();
+        for(let i=layer;i<count;i+=2) {
+          const phase=now*(calm ? .55 : 1)*(1.1+layer*.55+ART.hash(i,7)*.4)+ART.hash(i,3);
+          const f=phase%1;
+          const y=f*(h+length)-length;
+          const x=ART.hash(i,Math.floor(phase),11)*(w+h*.4)-f*h*wind/length;
+          if(x<0 || x>w+wind || !outside(x0+x/Z,y0+y/Z) ||
+             !outside(x0+(x-wind)/Z,y0+(y+length)/Z)) continue;
+          c.moveTo(x,y); c.lineTo(x-wind,y+length);
+        }
+        c.stroke();
+      }
+    }
+    if(this.flash>0 && !calm && !upper) {
+      const a=this.stormAngle || 0;
+      const radius=Math.min(w/Math.abs(Math.cos(a)),h/Math.abs(Math.sin(a)))/2;
+      const x=w/2+radius*Math.cos(a), y=h/2+radius*Math.sin(a);
+      const glow=c.createRadialGradient(x,y,0,x,y,Math.hypot(w,h));
+      glow.addColorStop(0,'#edfaff'); glow.addColorStop(.42,'#99beec'); glow.addColorStop(1,'#6586bf00');
+      c.globalAlpha=this.flash**2*(g.inside(g.p.x,g.p.y)<0 ? .62 : .13);
+      c.fillStyle=glow; c.fillRect(0,0,w,h);
+    }
+    c.restore();
+  }
+
   // นกพิราบกลางวัน บินหนีเมื่อเราเข้าใกล้ · ใบไม้กับเศษกระดาษปลิว
   over(g, c, x0, y0, w, h, dt, ui) {
     { const s = LOFT.on(g.m, g.p); if (s) { c.fillStyle = '#0b0f10'; c.fillRect(x0, y0, w, s.y - y0); c.fillRect(x0, s.y + s.h, w, y0 + h - s.y - s.h); c.fillRect(x0, y0, s.x - x0, h); } }   // ชั้นบนแต่ละแถว: รอบนอกมืดเสมอ
@@ -376,7 +464,7 @@ class TownView extends View {
   doors(m, x0, y0, w, h) { return m.doors.filter(d => !d.win && (d.out || (this.fade.get(d.b) ?? 1) < .5 || this.sees(d.x + .5, d.y + .5)) && d.x > x0 - 2 && d.x < x0 + w + 1 && d.y > y0 - 2 && d.y < y0 + h + 1); }
   // เรือลอดใต้สะพาน: ส่วนที่อยู่ใต้พื้นเห็นแค่เงาจางๆ
   boat(g, c, q, V, now) {
-    const d = q.by >= 0 ? g.ps.find(p => p.id === q.by) : null, o = d || q; if (!V(o.x, o.y)) return; const D = g.m.decks.filter(e => Math.abs((e[0] + e[2]) / 2 - o.x) < 12 && Math.abs((e[1] + e[3]) / 2 - o.y) < 12), one = () => { c.save(); c.translate(o.x, o.y); c.rotate(o.a); vessel(c, q, now, !!d && d.mv !== 'still'); c.restore(); }, box = e => c.rect(e[0], e[1], e[2] - e[0] + 1, e[3] - e[1] + 1);
+    const d = q.by >= 0 ? g.ps.find(p => p.id === q.by) : null, o = d || q; if (!V(o.x, o.y)) return; const D = g.m.decks.filter(e => Math.abs((e[0] + e[2]) / 2 - o.x) < 12 && Math.abs((e[1] + e[3]) / 2 - o.y) < 12), one = () => { c.save(); c.translate(o.x, o.y); c.rotate(o.a); vessel(c, q, this.rideTime ?? now, !!d && d.mv !== 'still'); c.restore(); }, box = e => c.rect(e[0], e[1], e[2] - e[0] + 1, e[3] - e[1] + 1);
     if (!D.length) return one(); c.save(); c.beginPath(); c.rect(o.x - 9, o.y - 9, 18, 18); D.forEach(box); c.clip('evenodd'); one(); c.restore(); c.save(); c.beginPath(); D.forEach(box); c.clip(); c.globalAlpha = .28; one(); for (const p of g.ps) if (p.bike === q.id && this.hides(p)) { c.save(); c.globalAlpha = .4; c.translate(p.x, p.y); c.rotate(p.a); ART.player(c, p, 'fist'); c.restore(); } c.restore();
   }
   under(g, c, x0, y0, w, h, now) {
