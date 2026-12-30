@@ -95,3 +95,7 @@ body.touch #help .ph,body:not(.touch) #help .pc{display:grid}#help dl{grid-templ
 
 #slL{width:min(460px,90vw);margin:0 auto 14px;padding:0 0 0 20px;text-align:left;line-height:1.7}#sail .row{display:flex;flex-wrap:wrap;gap:10px 18px;justify-content:center;align-items:center}
 :is(#mkH,#mkT){grid-template-columns:1fr}#mkN:empty{display:none}.mp .k7{background:none;border-radius:0;position:relative}.mp .k7:before,.mp .k7:after{content:"";position:absolute;inset:4px -1px;background:var(--lamp);transform:rotate(45deg)}.mp .k7:after{transform:rotate(-45deg)}
+/* มีอะไรใหม่: เลื่อนเฉพาะรายการ ปุ่มอยู่กับที่ */
+#news{background:rgba(9,13,14,.94);grid-template-rows:auto minmax(0,1fr) auto;align-content:stretch}#nwL{overflow-y:auto;touch-action:pan-y;width:min(720px,100%);text-align:left;padding:0 6px}#nwL h3{font-size:15px;color:var(--dim);margin:6px 0 2px}#nwL ul{list-style:none;padding:0;margin:0}#nwL li{padding:9px 0;border-bottom:1px solid rgba(236,232,212,.12);font-size:17px;line-height:1.5}#nwL .nw::before{content:'ใหม่';margin-right:8px;padding:1px 7px;border-radius:5px;background:var(--lamp);color:#1c1408;font-size:13px;font-weight:700}
+@media(max-height:430px){#news{padding:8px 20px}#news h2{font-size:23px}#nwL li{padding:6px 0;font-size:16px}#news .big{min-height:44px;padding:4px 30px;font-size:17px}}
+#home:not([hidden]){display:inline-flex;align-items:center}
