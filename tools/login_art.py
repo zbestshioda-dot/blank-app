@@ -19,9 +19,9 @@ A = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public', 'as
 L = os.path.join(A, 'login')
 S = os.path.join(A, '..', '..', 'tools', 'sheets')
 
-def cut(name):   # a sheet of pieces on flat cyan -> the pieces, top-left first
-    rgba = matte(np.asarray(Image.open(os.path.join(S, name)).convert('RGB')), choke=1)
-    lab, n = ndimage.label(rgba[..., 3] > 128); boxes = [b for b in ndimage.find_objects(lab) if (b[0].stop - b[0].start) > 100]
+def cut(name, tall=100):   # a sheet of pieces on flat cyan -> the pieces, top-left first
+    im = Image.open(os.path.join(S, name)); rgba = np.asarray(im) if im.mode == 'RGBA' else matte(np.asarray(im.convert('RGB')), choke=1)   # (RGBA = its ground is cut off already)
+    lab, n = ndimage.label(rgba[..., 3] > 128); boxes = [b for b in ndimage.find_objects(lab) if (b[0].stop - b[0].start) > tall]
     boxes.sort(key=lambda b: (b[0].start // 300, b[1].start))
     return [Image.fromarray(rgba[b]) for b in boxes]
 
@@ -55,6 +55,8 @@ def pieces():   # name -> (source picture, size on the login page in css px)
         im = Image.open(f'{A}/{q}').convert('RGBA'); im = im.crop(im.getbbox()); k = 52 / max(im.size); im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
         o.alpha_composite(im, (i * 56 + (56 - im.width) // 2, 54 - im.height))
     p['gifts'] = o, (84, 28)
+    # tools/sheets/login_loadbar.webp (cut off its cyan by agent-sprite-forge's soft_matte): the loading screen's bar (CSS cuts 56 at each end) and its gold (3 at each end)
+    bar, gold = sorted(cut('login_loadbar.webp', 20), key=lambda i: -i.height); p['loadbar'] = slices(bar, 56, 160, 196), (160, 46); p['loadfill'] = slices(gold, 3, 40, 9), (40, 14)
     return p
 
 def street():  # tools/sheets/login_street_p.jpg: the user's dusk street for tall screens (30 Dec)

@@ -30,7 +30,7 @@ Cuts the sheet into 8 icons x_0.png … x_7.png, cleaned. Then pack them with th
 ## A set of pieces (buttons, frame, icons, logo, one window): `tools/pixel_set.py` (user-set 30 Dec)
 AI pictures only look like pixel art: soft edges, no grid, another pixel size in every sheet. Put side by side they look pasted together. So, **for every new picture shown on a page**:
 1. **Measure the size on the screen first** (css px at a 412 px wide phone, `getBoundingClientRect`). That is the size to reduce to: 1 art pixel = 1 css px. Never pick it from the file.
-2. Cut off the ground at full size (`tools/matte.py`, `choke` 1–3 until no rim of the ground colour is left), then
+2. Cut off the ground at full size with agent-sprite-forge when it is installed (user-set 30 Dec: `soft_matte(rgb, key=(0,255,255))` in its `generate2dsprite/scripts/forge_matte.py`; save the RGBA result in `tools/sheets/`), else `tools/matte.py` (`choke` 1–3 until no rim of the ground colour is left), then
    `python3 tools/pixel_set.py fit OUTDIR 48x48 PALETTE a.png b.png` (one size per call), or `reduce()` from a build script (example with 9-slice, wide fields, text: `tools/login_art.py`).
 3. **Palette:** a piece that joins a set uses that set's file (login page = `tools/palette_login.png`), never learnt again. A new set: give a new file name, it is learnt once from all its pictures together. Things standing in the town = `tools/palette.png`.
 4. Saved 3 times bigger, lossless (smaller than the soft picture was). A 9-slice in css = 3 x the css border. Bump `?v=`.

@@ -161,15 +161,13 @@ html body #loadScr .ldwLogo{grid-row:2;width:min(84vw,calc(26vh*2.1));filter:dro
 html body #loadScr .ldwLogo img{display:block;width:100%;height:auto}
 html body #loadScr#loadScr #ldSay{grid-row:3;margin-top:.25em;font-size:clamp(20px,min(6.4vw,4.4vh),64px)}
 html body #loadScr .ldwBar{grid-row:5;position:relative;width:calc(100vw - 2*var(--m));height:calc(46*var(--b));animation:ldRise .45s ease-out both}
-html body #loadScr .ldwTrack{position:absolute;inset:0;background:linear-gradient(#4a3420,#4a3420) calc(25*var(--b)) calc(16*var(--b))/calc(100% - 38*var(--b)) calc(15*var(--b)) no-repeat,linear-gradient(#8a6440,#8a6440) center 53%/calc(100% - 60*var(--b)) 56% no-repeat}   /* plain colours until its pictures have arrived */
-html body #loadScr .ldwTrack::before,html body #loadScr .ldwTrack::after{content:'';position:absolute;inset:0;filter:drop-shadow(0 3px 2px rgba(22,11,2,.6))}
-html body #loadScr .ldwTrack::before{inset:0 calc(95*var(--b)) 0 calc(88*var(--b));background:url(assets/login/lb_c.webp?v=2) left center/calc(329.5*var(--b)) calc(46*var(--b)) repeat-x}
-html body #loadScr .ldwTrack::after{background:url(assets/login/lb_l.webp?v=2) left center/calc(90*var(--b)) calc(46*var(--b)) no-repeat,url(assets/login/lb_r.webp?v=2) right center/calc(97.5*var(--b)) calc(46*var(--b)) no-repeat}
-html body #loadScr .ldwChan{position:absolute;left:calc(25*var(--b));right:calc(13*var(--b));top:calc(16*var(--b));height:calc(15*var(--b))}
-html body #loadScr .ldwFill{position:relative;height:100%;width:calc(16*var(--b) + (100% - 16*var(--b))*var(--p));opacity:clamp(0,calc(var(--p)*40),1);transition:width .5s cubic-bezier(.2,.8,.2,1),opacity .3s;overflow:hidden;
-  border-radius:calc(8*var(--b));background:url(assets/login/lf_c.webp?v=2) left center/calc(255*var(--b)) calc(15*var(--b)) repeat-x,linear-gradient(#dca749,#dca749) center/100% 80% no-repeat;box-shadow:inset 0 0 0 1px rgba(110,70,10,.45)}
+html body #loadScr .ldwTrack{position:absolute;inset:0;border:0 solid transparent;border-width:0 calc(56*var(--b));border-image:url(assets/login/loadbar.webp?v=1) 0 168 fill/0 calc(56*var(--b)) stretch;filter:drop-shadow(0 3px 2px rgba(22,11,2,.6));
+  background:linear-gradient(#250a00,#250a00) center/100% calc(18*var(--b)) no-repeat padding-box,linear-gradient(#c7661f,#c7661f) center/100% calc(36*var(--b)) no-repeat padding-box}   /* plain colours until its picture has arrived */
+html body #loadScr .ldwChan{position:absolute;left:calc(57*var(--b));right:calc(57*var(--b));top:calc(16*var(--b));height:calc(14*var(--b))}
+html body #loadScr .ldwFill{position:relative;height:100%;width:calc(8*var(--b) + (100% - 8*var(--b))*var(--p));opacity:clamp(0,calc(var(--p)*40),1);transition:width .5s cubic-bezier(.2,.8,.2,1),opacity .3s;overflow:hidden;
+  box-sizing:border-box;border:0 solid transparent;border-width:0 calc(3*var(--b));border-image:url(assets/login/loadfill.webp?v=1) 0 9 fill/0 calc(3*var(--b)) stretch;background:#fba400 padding-box}
 html body #loadScr .ldwFill::after{content:'';position:absolute;inset:0 auto 0 0;width:min(30%,180px);background:linear-gradient(100deg,transparent,rgba(255,255,255,.5) 50%,transparent);transform:translateX(-110%);animation:ldShine 2.6s ease-in infinite}
-html body #loadScr #ldCat{position:absolute;left:calc(-1*var(--m));bottom:calc(34*var(--b));width:100vw;height:calc(var(--pp)*1.6);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+html body #loadScr #ldCat{position:absolute;left:calc(-1*var(--m));bottom:calc(40*var(--b));width:100vw;height:calc(var(--pp)*1.6);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 html body #loadScr #ldPct{position:absolute;right:calc(9*var(--b));bottom:calc(100% + 1px);font-size:clamp(24px,min(7vw,3.8vh),56px);font-weight:700;line-height:1;color:#ffd978;text-shadow:var(--ldOut);font-variant-numeric:tabular-nums;pointer-events:none}
 html body #loadScr .ldwNote{grid-row:6;width:min(92vw,40em);margin-top:clamp(4px,1.4vh,18px);color:var(--ldInk);text-align:center;text-shadow:var(--ldOut);animation:ldRise .45s .06s ease-out both}
 html body #loadScr #ldMsg{min-height:1.4em;font-size:clamp(16px,min(4.8vw,2.9vh),40px);font-weight:700;line-height:1.4}
