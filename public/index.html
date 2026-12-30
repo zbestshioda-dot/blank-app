@@ -143,8 +143,19 @@
     <button type="button" class="lpG" data-game="rerkdee"><img src="assets/login/pick_rerkdee.webp?v=2" width="1100" height="450" alt="ฤกษ์ดี ผูกดวงไทย"><span class="lpT">ดูดวง</span></button>
     <p role="status"><span>กำลังสร้างอยู่ เปิดเมื่อไหร่จะบอกที่นี่</span></p>
   </div>
-  <script>/* 🎮 which game? before the first paint: not for who has a saved login, comes from Google / a payment, or was invited by a friend */
-  try { if (!localStorage.getItem('lt_creds') && !/gcred=/.test(location.hash) && !/[?&](ref|pot|card|paid|paycancel)=/.test(location.search)) document.getElementById('login').classList.add('pick'); } catch { }</script>
+  <script>
+  (() => {
+    // Show the picker before first paint. Google, invitation and payment links take precedence.
+    if (/(?:^#|[&#])(?:gcred|gerr)=/.test(location.hash) ||
+        /[?&](ref|pot|card|paid|paycancel)=/.test(location.search)) return;
+    const login = document.getElementById('login');
+    if (new URLSearchParams(location.search).get('pick') === '1') {
+      login.classList.add('pick');
+      return;
+    }
+    try { if (!localStorage.getItem('lt_creds')) login.classList.add('pick'); } catch { }
+  })();
+  </script>
   <div id="lgInv"><div class="lvC"><div class="lvP"><canvas id="liPic"></canvas></div><div class="lvT"><b></b><p></p></div></div>
     <button type="button" class="lvGo"><span></span></button><button type="button" class="lvNo"><span></span></button></div>
   <script>/* 🔗 a friend's link (shabu / postcard): the invitation covers the login box; not for who has a saved login (they go straight in). Words and picture: inviteview.js */
