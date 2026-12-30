@@ -86,3 +86,4 @@ body.touch #help .ph,body:not(.touch) #help .pc{display:grid}#help dl{grid-templ
 #gas{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:700}#gas[hidden],#gasH[hidden]{display:none}#gas i{display:block;width:90px;height:5px;background:rgba(236,232,212,.22);border-radius:3px;overflow:hidden}#gas b{display:block;height:100%;background:var(--ink)}#gas.low b{background:var(--lamp)}#gas span,#gas em{white-space:nowrap}#gas em{font-style:normal;color:var(--red)}
 .rig{padding:2px 8px 6px}.rig .bad{font-size:14px;margin:4px 0}.rig .ops{padding:6px 0 0}
 #gas i[hidden]{display:none}
+@media(max-aspect-ratio:4/5){body.town .poster h1{font-size:clamp(48px,17vw,96px);line-height:1.2;white-space:nowrap}}

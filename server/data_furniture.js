@@ -268,6 +268,11 @@ const FURNITURE = {
   cr_redarm:  { name: 'โซฟาเบาะลายแดง', icon: '🛋️', price: 0, comfort: 4, cat: 'fun', spr: 'xl_redarm', craft: 1 },
   cr_arch:    { name: 'ซุ้มประตูเพชรเรืองแสง', icon: '✨', price: 0, comfort: 6, cat: 'garden', spr: 'xc_arch', craft: 1, glow: '#7ff5ff' },
   latecart:   { name: 'รถเข็นครัวดึกจำลอง', icon: '🏮', price: 0, comfort: 4, cat: 'garden', spr: 'cartstall', craft: 1, glow: '#ffcf7a' },   // 🎬 only for those who played their part in ครัวดึกของป้าแดง (weekstories.js)
+  hcoop1: { name: 'เล้าไม้ไผ่', icon: '🐔', price: 0, comfort: 1, cat: 'garden', spr: 'hc_1', craft: 1, solid: 1, sw: 1.8 },   // 🐔 hens at home (hens.js): never sold, the coop grows in its own window
+  hcoop2: { name: 'เล้าหลังคากระเบื้อง', icon: '🐔', price: 0, comfort: 2, cat: 'garden', spr: 'hc_2', craft: 1, solid: 1, sw: 2.8 },
+  hcoop3: { name: 'เรือนไก่ทรงไทย', icon: '🐔', price: 0, comfort: 3, cat: 'garden', spr: 'hc_3', craft: 1, solid: 1, sw: 3.8 },
+  hjar: { name: 'โอ่งดอง', icon: '🏺', price: 0, comfort: 0, cat: 'garden', spr: 'hj_jar', craft: 1, solid: 1, sw: .7 },
+  townarc:    { name: 'ตู้เกม PLAYER 0', icon: '🕹️', price: 0, comfort: 4, cat: 'fun', spr: 'xg_sarc', rot: ['xg_sarc', 'xg_sarc_s', 'xg_sarc_b'], craft: 1, glow: '#7fd8ff' },   // 🎬 the same for ตู้เกมของต้นกล้า
   // 👑 one-of-a-kind pieces sold only in the weekly auction (one owner in the whole town); craft: 1 keeps them out of every shop
   // 🗝️ treasure-cave coin shop (🪙 ancient coins, not baht): one of each
   dg_trophy:  { name: 'รูปปั้นมังกรทองคำ', icon: '🐉', price: 0, comfort: 7, cat: 'basic', spr: 'xd_trophy', craft: 1, dgc: 12, glow: '#ffd23f' },

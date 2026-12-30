@@ -69,9 +69,7 @@ const JOBGAMES = {   // a job's own games: ~200–250 LC a minute at Lv1, the sh
   slice: { career: '', name: 'หั่นผักผลไม้', icon: '🔪', energy: 5, cd: 18, min: 10, max: 70, per: 1.3, rate: 2.5, dayCap: 3000 },   // (3 Dec: was 1.5, paid more per ⚡ than every career game) anyone, at the big kitchen; capped per day
 };
 // the police "find the thief" case: like the lost dog, but drive out to where the red-named thief was seen and catch him
-// 🚔 crimes, wanted stars and the jail (virtue: -1000..1000)
-const CRIMES = { pick: { name: 'ล้วงกระเป๋า', icon: '👛', virtue: -50, star: 1, cd: 60000, take: .05, max: 300, ok: .7 },
-  hit: { name: 'ทำร้ายร่างกาย', icon: '👊', virtue: -100, star: 2, cd: 60000, dmg: 10 } };
+// 🚔 wanted stars and the jail (virtue: -1000..1000)
 // 👻 wandering ghosts: only a brahmin or a shaman sees them; bring what the ghost longs for and it moves on
 const GHOST = { n: 6, pay: 300, shamanMul: 1.6, respawn: 45e3, cd: 1500,
   wishes: [['offering', 'ยายผีเฝ้าวัด', 'อยากไหว้พระครั้งสุดท้าย ขอธูปเทียนดอกไม้หน่อยลูก'], ['malai', 'ผีสาวรอคนรัก', 'เขาสัญญาจะเอามาลัยมาให้... ช่วยเอามาแทนเขาได้ไหม'],
@@ -97,7 +95,7 @@ for (const r of ROOMS) { r.hours = HOURS[r.rk] || null; const x = r.id === 'r_' 
 for (const b of BUILDINGS) b.hours = HOURS[b.house !== undefined ? 'house' : b.id] || null;
 
 return {
-  BALLOONS, CRIMES, CSTORE, DESK_OF, DOCTOR, DOGQ, GHOST, HOURS, ICU, JAIL, JOBGAMES, MONTHS, MONTH_DAYS, PSHOP, SHIFT, STOCK, STOCKS, SWEETS, TEMPLEQ,
+  BALLOONS, CSTORE, DESK_OF, DOCTOR, DOGQ, GHOST, HOURS, ICU, JAIL, JOBGAMES, MONTHS, MONTH_DAYS, PSHOP, SHIFT, STOCK, STOCKS, SWEETS, TEMPLEQ,
   THIEFQ, TSHOP, UTIL, YEAR0, dateAt, isOpen, monthIdx,
 };
 };

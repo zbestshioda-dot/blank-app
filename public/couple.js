@@ -99,7 +99,7 @@ $('#restBtn').onclick = () => { if (!me || me.down) return; FX.play('click'); se
 // running: toggle with the 🏃 button, or hold Shift on a keyboard
 let running = false, shiftRun = false, runSetT = 0;
 const canRun = () => !!me && me.energy > G.run.minEnergy && !me.down;
-function setRun(on) { if (on && wwIsWolf()) on = false; if (on && !canRun()) { if (me) toast('เหนื่อยเกินไป วิ่งไม่ไหว พักหรือกินอะไรก่อน', '🥵', false); on = false; } if (on === running) return; running = on; runSetT = performance.now(); send({ t: 'run', on }); $('#actBtn').classList.toggle('run', on); $('#runBtn').classList.toggle('on', on); }
+function setRun(on) { if (on && !canRun()) { if (me) toast('เหนื่อยเกินไป วิ่งไม่ไหว พักหรือกินอะไรก่อน', '🥵', false); on = false; } if (on === running) return; running = on; runSetT = performance.now(); send({ t: 'run', on }); $('#actBtn').classList.toggle('run', on); $('#runBtn').classList.toggle('on', on); }
 $('#runBtn').onclick = () => { FX.play('click'); setRun(!running); };
 $('#bagBtn').onclick = () => { FX.play('click'); panel?.kind === 'bag' ? closePanel() : openPanel({ kind: 'bag' }); };
 $('#begBtn').onclick = () => { if (!me || me.down) return; FX.play('click'); send({ t: 'beg', on: me.pose !== 'beg' }); };
@@ -125,7 +125,7 @@ const TICKER_DEFAULT = '';
 let tickerAnn = '';
 function setTicker(text) { text = String(text || '').replace(/^\s*(?:📢|📣)\s*/u, ''); if (text !== tickerAnn) showTicker.n = 0; tickerAnn = text; const t = [...tickerAnn]; $('#ticker').firstElementChild.textContent = tickerAnn ? (t.length > 40 ? t.slice(0, 38).join('') + '… แตะอ่าน' : tickerAnn) : TICKER_DEFAULT; }   // short: a long line was cut mid-sentence
 $('#ticker').onclick = () => { if (tickerAnn) popup(`📢 ${esc(tickerAnn)}`, [['👌 โอเค', 'primary', () => { }]]); };
-function showTicker() { const t = $('#ticker'); if (!G || !tickerAnn || (showTicker.n = (showTicker.n || 0) + 1) > 2) return; /* each announcement runs twice, then stays quiet */ t.classList.remove('hidden'); const sp = t.firstElementChild; sp.style.animation = 'none'; void sp.offsetWidth; sp.style.animation = ''; setTimeout(() => t.classList.add('hidden'), 16500); }
+function showTicker() { const t = $('#ticker'); if (!G || !tickerAnn || newDay() || (showTicker.n = (showTicker.n || 0) + 1) > 2) return; /* each announcement runs twice, then stays quiet */ t.classList.remove('hidden'); const sp = t.firstElementChild; sp.style.animation = 'none'; void sp.offsetWidth; sp.style.animation = ''; setTimeout(() => t.classList.add('hidden'), 16500); }
 setTimeout(showTicker, 8000); setInterval(showTicker, 180000);
 // away from the keyboard: no touch / key for 2 minutes = "ไม่อยู่"
 let lastInput = performance.now(), afkSent = false;

@@ -106,26 +106,14 @@ function drawMini() {
   // drawn at the screen's pixel density (max 2x) so it stays sharp on phones
   const R = ECO ? 1 : Math.min(2, Math.max(1, Math.round(devicePixelRatio || 1))), MW = 140, MH = 104, mini = $('#mini'); if (mini.width !== MW * R || mini.height !== MH * R) { mini.width = MW * R; mini.height = MH * R; }
   const g = mini.getContext('2d'); g.setTransform(R, 0, 0, R, 0, 0); g.imageSmoothingEnabled = false; g.fillStyle = '#1b2a1e'; g.fillRect(0, 0, MW, MH);
-  let mmK = 1;   // 🐺 a sniffing wolf sees the whole town shrunk into the minimap (dots stay big)
   const bw2 = A.w * 2, bh2 = A.h * 2;
-  if (WW.ph === 'on' && wwSniffing() && mapId === 'town') { mmK = Math.min(MW / bw2, MH / bh2); g.setTransform(mmK * R, 0, 0, mmK * R, (MW - bw2 * mmK) / 2 * R, (MH - bh2 * mmK) / 2 * R); }
-  else { const q = outPos(m.rx, m.ry), fit = (c, size, view) => size <= view ? (size - view) / 2 : clamp(c - view / 2, 0, size - view);
+  { const q = outPos(m.rx, m.ry), fit = (c, size, view) => size <= view ? (size - view) / 2 : clamp(c - view / 2, 0, size - view);
     const ox = Math.round(fit((q.x - A.x) * 2, bw2, MW)), oy = Math.round(fit((q.y - A.y) * 2, bh2, MH)); g.setTransform(R, 0, 0, R, -ox * R, -oy * R); }
   const _art = mapArt(mapId);
   g.imageSmoothingEnabled = true; g.drawImage(_art || base, 0, 0, bw2, bh2); g.imageSmoothingEnabled = false;
   const tNow = performance.now();
-  const wwOnMap = WW.ph === 'on' && (WW.me === 'wolf' || WW.me === 'alive'), sniff = wwSniffing(), wolfMe = wwIsWolf();
   for (const p of P.values()) {
     if (!inMyDim(p)) continue;
-    if (wwOnMap) {   // 🌕 werewolf night: humans see nobody; wolves see their pack (purple), and humans (red) while sniffing
-      if (p.id === myId || mapId !== 'town') continue;
-      const isW = p.wwm || WW.wolves?.includes(p.id), isH = WW.humans?.includes(p.id) && !wwHidden(p.id);
-      if (!(wolfMe && (isW || sniff && isH))) continue;
-      const mx = (p.rx - A.x) * 2, my = (p.ry - A.y) * 2, s = (isH ? 12 : 6) / mmK, blink = (tNow / 220 | 0) % 2;
-      if (isH) { const k = (tNow % 700) / 700; g.strokeStyle = `rgba(255,40,40,${1 - k})`; g.lineWidth = 2 / mmK; g.beginPath(); g.arc(mx, my, s * (.6 + k * 1.2), 0, 7); g.stroke(); }   // a red pulse round every human
-      g.fillStyle = '#fff'; g.fillRect(mx - s / 2 - 1 / mmK, my - s / 2 - 1 / mmK, s + 2 / mmK, s + 2 / mmK); g.fillStyle = isH ? (blink ? '#ff1a1a' : '#ff8080') : '#b44dff'; g.fillRect(mx - s / 2, my - s / 2, s, s);
-      continue;
-    }
     if (p.zb && areaOf(p.rx, p.ry)?.id === A?.id || p.zb && mapId === areaOf(p.rx, p.ry)?.id) { g.fillStyle = '#ff2b2b'; g.fillRect((p.rx - A.x) * 2 - 2, (p.ry - A.y) * 2 - 2, 4, 4); continue; }
     if (p.npc || p.id === myId) continue;
     const q = outPos(p.rx, p.ry); if (mapOf(areaOf(q.x, q.y)?.id) !== mapId) continue;
@@ -137,14 +125,10 @@ function drawMini() {
   }
   misMini(g, A, mapId);
   eerMini(g, A, mapId);   // 🌙 eerie.js
-  if (ZN.ph === 'on' && ZN.me === 'alive' && mapId === 'town') {   // 🧟 zombie night: the minimap goes dark, only a small circle around you is lit
-    const q = outPos(m.rx, m.ry), mx = (q.x - A.x) * 2, my = (q.y - A.y) * 2, d = g.createRadialGradient(mx, my, 10, mx, my, 34);
-    d.addColorStop(0, 'rgba(0,8,2,0)'); d.addColorStop(1, 'rgba(0,8,2,.93)'); g.fillStyle = d; g.fillRect(-2000, -2000, 6000, 6000);
-  }
   if (me?.alms && mapId === 'town') { const b = (performance.now() / 350 | 0) % 2; me.alms.pts.forEach((q, i) => { if (me.alms.got[i]) return; const x = (q[0] - A.x) * 2, y = (q[1] - A.y) * 2; g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y, 7, 0, 7); g.fill(); g.fillStyle = b ? '#ffb300' : '#ffd84d'; g.beginPath(); g.arc(x, y, 5, 0, 7); g.fill(); });
   }
   if (mapId === 'town') { const x = (74 - A.x) * 2, y = (67 - A.y) * 2, big = me?.alms?.got.every(Boolean); g.font = `${big ? 20 : 14}px 'Apple Color Emoji','Noto Color Emoji',serif`; g.textAlign = 'center'; g.fillText('🛕', x, y + 5); }
-  if (mapId === 'town' && mmK === 1) { const c = STN('cave'); if (c) { const x = (c.x - A.x) * 2, y = (c.y - A.y) * 2, R0 = 7;   // 🗝️ the treasure cave: a dark arch in a gold ring (players could not find it)
+  if (mapId === 'town') { const c = STN('cave'); if (c) { const x = (c.x - A.x) * 2, y = (c.y - A.y) * 2, R0 = 7;   // 🗝️ the treasure cave: a dark arch in a gold ring (players could not find it)
     g.fillStyle = '#ffd45c'; g.beginPath(); g.arc(x, y, R0, 0, 7); g.fill(); g.fillStyle = '#6d5a4a'; g.beginPath(); g.arc(x, y, R0 - 1.6, 0, 7); g.fill(); g.fillStyle = '#140c10'; g.beginPath(); g.arc(x, y, 3, Math.PI, 0); g.lineTo(x + 3, y + 4); g.lineTo(x - 3, y + 4); g.closePath(); g.fill(); g.fillStyle = '#ffd45c'; g.fillRect(x - 1, y + 1, 2, 2); } }
   if (me?.dogq?.kind === 'thief' && mapId === 'town') { const b = (performance.now() / 300 | 0) % 2, x0 = (me.dogq.x - A.x) * 2, y0 = (me.dogq.y - A.y) * 2; g.fillStyle = '#fff'; g.beginPath(); g.arc(x0, y0, 8, 0, 7); g.fill(); g.fillStyle = b ? '#ff2a2a' : '#a80000'; g.beginPath(); g.arc(x0, y0, 6, 0, 7); g.fill(); }
   if (me?.dogq?.hc && mapId === 'town') { const [hx, hy, hr] = me.dogq.hc; g.strokeStyle = (performance.now() / 400 | 0) % 2 ? '#ffd23a' : '#ff9f1a'; g.lineWidth = 3; g.setLineDash([6, 4]); g.beginPath(); g.arc((hx - A.x) * 2, (hy - A.y) * 2, hr * 2, 0, 7); g.stroke(); g.setLineDash([]); g.font = '16px serif'; g.textAlign = 'center'; g.fillText('🐕', (hx - A.x) * 2, (hy - A.y) * 2 + 6); }

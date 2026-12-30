@@ -64,6 +64,12 @@ T('eggReady: next Thai day only, once', () => {
   a.nb.egg.h = '2026-11-24';
   assert.equal(N.eggReady(a, '2026-11-25'), false);
 });
+T('eggCall: away, bell on, hatched within a day, once', () => {
+  const t = Date.UTC(2026, 11, 28), a = v2({ egg: { d: '2026-12-28', at: t } }); a.push = [1];
+  assert.equal(N.eggCall(a, '2026-12-28', t - 1), false); assert.equal(N.eggCall(a, '2026-12-28', t + 1), true);
+  assert.equal(N.eggCall({ ...a, ws: {} }, '2026-12-28', t + 1), false); assert.equal(N.eggCall({ ...a, push: [] }, '2026-12-28', t + 1), false);
+  assert.equal(N.eggCall(a, '2026-12-30', t + 2 * 864e5), false); a.nb.egg.s = 1; assert.equal(N.eggCall(a, '2026-12-28', t + 1), false);
+});
 T('gift2: once, on any later day', () => {
   const a = v2();
   assert.equal(N.giftDue(a, '2026-11-23', '2026-11-23'), false);

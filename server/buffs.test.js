@@ -11,7 +11,7 @@ T('regen, speed, spend, expiry', () => {
   assert.equal(B.speed(a, 1000), 1.2); assert.equal(B.spend(a, 1000), .7);
   assert.ok(B.tick(a, 1, B.DUR + 1, 100)); assert.equal(a.bf, undefined); assert.equal(B.speed(a, B.DUR + 2), 1);
 });
-T('every dish is a real chef recipe', () => { const D = require('./data'); for (const id in B.FOOD) assert.ok(D.RECIPES.some(r => r.id === id), id); });
+T('every dish is a real chef recipe or comes out of a pickling jar', () => { const D = require('./data'); for (const id in B.FOOD) assert.ok(D.RECIPES.some(r => r.id === id) || /^(dong|dk)_/.test(id) && D.ITEMS[id]?.eat, id); });
 { const B = require('./buffs'), assert = require('assert'), a = { health: 100, energy: 100 }, t = 1e6;
   assert.strictEqual(B.gang(a, 'sit', t), 'gEco'); assert.strictEqual(B.spend(a, t + 1), .9); assert.strictEqual(B.gang(a, 'plan', t), null);
   B.gang(a, 'drink', t); B.gang(a, 'game', t); assert.strictEqual(B.pay(a, t + 1), .05); assert.strictEqual(B.xp(a, t + 1), 1.1);

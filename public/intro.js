@@ -24,23 +24,26 @@ function endTut(full) {   // the opening is over (or there was none) · full: "h
 }
 function showDaily(d, force) {
   if (!force && (dailyWait() || obBusy() || (guide && autoNav))) { pendingDaily = d; return; }
+  if (!force && newDay() && N3V && !N3V.got.includes(N3V.day)) { autoPop = 1; return openPanel({ kind: 'n3' }); }   // 🌱 the first day: one gift window, not two (today's login pay is already in the purse)
   const box = $('#daily');
   if (d.streak > 1) FX.play('dawn');
   // the seven days shown: the first week, later the days around today; what a day brings = loginReward / gems / BIG_EVERY in server/index.js
   const L = d.login, S = d.streak, ev = L?.every || 30, from = S <= 7 ? 1 : S - 2, pay = n => n <= 7 ? d.table[n - 1] : Math.min(500, 300 + 10 * (n - 7)), it = k => k && G.shop.furniture[k], nx = L && it(L.big.item), won = d.big && it(d.big.item), into = L ? L.toBig === ev ? d.big ? ev : 0 : ev - L.toBig : 0;
   const day = n => { const big = (d.days + n - S) % ev === 0, g = n % 7 === 0; return `<span class="${n < S ? 'ok' : n === S ? 'on' : ''}${big ? ' big' : ''}"><small>${n === S ? 'วันนี้' : `วัน ${n}`}</small><i><img src="assets/${big ? 'nb/gift' : g ? 'gemshop/gem' : 'nb/coin'}.webp?v=1" alt=""></i><b>${big ? 'ใหญ่!' : g ? '+10' : pay(n)}</b></span>`; };
-  const pic = '<img src="assets/nb/gift.webp?v=1" alt="">';
+  const pic = '<img src="assets/nb/gift.webp?v=1" alt="">', go = !force && !!BKD && bkOn(), K = d.back;   // 🌅 go = the page of today comes next (backview.js)
   box.className = 'dbo';
   box.innerHTML = `<div class="dbS"><img class="dbF" src="${tcSrc('fah', 'h')}" alt=""><div><small>เข้าเมืองติดกัน</small><b>${S}<u>วัน</u></b></div></div>
     <div class="dbB"><div class="dbR"><span><img src="assets/nb/coin.webp?v=1" alt=""><b>+${money(d.reward)}</b></span><span><img src="assets/gemshop/gem.webp?v=1" alt=""><b>+${d.gems}</b></span></div>
+    ${K ? `<div class="dbW">${pic}<span><small>ดีใจที่กลับมา! ของต้อนรับวันที่ ${K.n}/${K.of}</small><b>+${money(K.lc)} · 💎${K.gems}</b>${K.next ? `<small>เข้ามาอีกวัน รับ ${money(K.next[0])} · 💎${K.next[1]}</small>` : ''}</span></div>` : ''}
+    ${d.saved ? '<p class="dbK">ขาดไป 1 วัน แต่นับต่อให้แล้ว ช่วยได้สัปดาห์ละครั้ง</p>' : ''}
     ${d.big ? `<div class="dbW">${pic}<span><small>รางวัลใหญ่ เข้าเกมครบ ${d.days} วัน</small><b>+${money(d.big.cash)} · 💎50</b>${won ? `<small>${esc(won.name)} ตั้งในบ้านให้แล้ว</small>` : ''}</span></div>` : ''}
     <div class="dbD">${Array.from({ length: 7 }, (_, i) => day(from + i)).join('')}</div>
     ${L && !d.big ? `<div class="dbG">${pic}<span><small>${L.toBig === 1 ? 'พรุ่งนี้ได้รางวัลใหญ่' : `อีก ${L.toBig} วันได้รางวัลใหญ่`}</small><b>${money(L.big.cash)}${nx ? ` + ${esc(nx.name)}` : ''}</b><u><s style="width:${into / ev * 100}%"></s></u></span></div>` : ''}
-    <button class="primary" id="dailyOk">รับเลย!</button><button id="dailyMore">ดูรางวัลทั้งหมด</button></div>`;
+    <button class="primary" id="dailyOk">${go ? 'รับแล้วดูว่าวันนี้มีอะไร' : 'รับเลย!'}</button><button id="dailyMore">${go ? 'รับแล้วเดินเล่นเอง' : 'ดูรางวัลทั้งหมด'}</button></div>`;
   $('#dailyWrap').classList.remove('hidden');
   const shut = then => { if (box.dataset.go) return; box.dataset.go = 1; FX.play('coin', true); navigator.vibrate?.(15); box.classList.add('go'); const r = box.querySelector('.dbR'); for (let i = 0; i < 12; i++) r.insertAdjacentHTML('beforeend', `<img class="dbC" src="assets/${i % 4 ? 'nb/coin' : 'gemshop/gem'}.webp?v=1" alt="" style="--x:${Math.round((Math.random() - .5) * 300)}px;--y:${-60 - Math.round(Math.random() * 130)}px;animation-delay:${i * 18}ms">`);
     setTimeout(() => { delete box.dataset.go; $('#dailyWrap').classList.add('hidden'); then?.(); }, matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 620); };
-  $('#dailyOk').onclick = () => shut(); $('#dailyMore').onclick = () => shut(() => openPanel({ kind: 'rewards' }));
+  $('#dailyOk').onclick = () => shut(go ? bkOpen : null); $('#dailyMore').onclick = () => shut(go ? bkWalk : () => openPanel({ kind: 'rewards' }));
 }
 // driving test
 function showDriveTest(m) {

@@ -53,7 +53,7 @@ function fbText(n) {
 let newsDone = false, lastTapT = 0;
 addEventListener('pointerdown', () => { lastTapT = Date.now(); }, true);
 function checkNews() {
-  if (newsDone || me && nbQuiet()) return;   // a newcomer sees the news from tomorrow on
+  if (newsDone || me && (nbQuiet() || newDay())) return;   // a newcomer sees the news from tomorrow on
   let seen = ''; try { seen = localStorage.getItem('lt_news') || ''; } catch { }
   if (seen === NEWS[0].v || !me) return;
   const dw = $('#dailyWrap'), busy = panel || $('#payBan') || (dw && dw.offsetParent) || $('#tut')?.offsetParent && !$('#tut').classList.contains('hidden') || !$('#mg')?.classList.contains('hidden');

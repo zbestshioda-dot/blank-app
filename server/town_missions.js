@@ -116,8 +116,8 @@ function misNext(a) {
   const sn = MISFUN.stars({ frac: (t - m.t0) / m.limit, acc: m.acc, wrong: m.wrong, pen: m.pen }), fans = a.misFan?.[m.car] || 0;   // ⭐ 1–3 stars, tips, regulars
   const pay1 = Math.round(pay0 * Math.max(.5, 1 + (m.bonus || 0)) * (m.arc ? 1.5 : m.exam ? 1.3 : 1)), tipv = MISFUN.tip(pay1, sn, fans), pay = pay1 + tipv;
   if (sn === 3 && !m.kind) { a.misFan = { ...a.misFan, [m.car]: fans + 1 }; const ft = MISFUN.fanTitle(fans + 1); if (ft && ft !== MISFUN.fanTitle(fans)) feed(`⭐ ${a.name} ${ft}แล้ว! (${G_CAR_NAME(m.car)})`); }
-  a.mis = null; if (m.kind === 'icu') { a.icuNext = t + D.ICU.next; a.misNext = Math.max(a.misNext || 0, t + 18000); quest(a, 'treat'); stat(a, 'treated'); feed(`🚑 หมอ${a.name} ช่วยชีวิตคนไข้ในเคส "${m.title}" สำเร็จ`); } else { a.misNext = t + 18000; if (m.car === 'doctor') a.icuNext = Math.max(a.icuNext || 0, t + 18000); quest(a, 'job_' + m.car); stat(a, 'jobmis'); if (m.car === 'detective') a.cases = [...(a.cases || []), { t: m.title, i: m.icon, d: t, c: m.steps.filter(s => s.k === 'talk' || s.k === 'find').map(s => s.label).slice(0, 4) }].slice(-40); }   /* 🕵️ the case notebook */ earn(a, pay); addXp(a, JX.misXp(m.car), m.car); stat(a, 'missions'); joy(a, 6); markMe(a);   // save-ok: the finished mission clears itself
-  ecoMis(a, m, 'ok', min, (t - m.t0) / m.limit, a.lastDed?.gross ?? pay, sn);   // 📊
+  a.mis = null; if (m.kind === 'icu') { a.icuNext = t + D.ICU.next; a.misNext = Math.max(a.misNext || 0, t + 18000); quest(a, 'treat'); stat(a, 'treated'); feed(`🚑 หมอ${a.name} ช่วยชีวิตคนไข้ในเคส "${m.title}" สำเร็จ`); } else { a.misNext = t + 18000; a.misOn = a.misNext + MISOFF.ON; if (m.car === 'doctor') a.icuNext = Math.max(a.icuNext || 0, t + 18000); quest(a, 'job_' + m.car); stat(a, 'jobmis'); if (m.car === 'detective') a.cases = [...(a.cases || []), { t: m.title, i: m.icon, d: t, c: m.steps.filter(s => s.k === 'talk' || s.k === 'find').map(s => s.label).slice(0, 4) }].slice(-40); }   /* 🕵️ the case notebook */ earn(a, pay); addXp(a, JX.misXp(m.car), m.car); stat(a, 'missions'); joy(a, 6); markMe(a);   // save-ok: the finished mission clears itself
+  ecoMis(a, m, 'ok', min, (t - m.t0) / m.limit, a.lastDed?.gross ?? pay, sn, m.acc?.length, m.skip);   // 📊
   const dd = a.lastDed || { tax: 0, loan: 0, net: pay }, ded = [dd.tax ? `ภาษี ${money(dd.tax)}` : '', dd.loan ? `ผ่อนกู้ ${money(dd.loan)}` : ''].filter(Boolean).join(' · ');
   send(a, { t: 'mstar', icu: m.kind === 'icu' ? m.who || 1 : 0, title: m.title, icon: m.icon, pay: dd.gross ?? pay, net: ded ? dd.net : 0, ded, cap: dd.cap < 1 ? [dd.cap < .5 ? 5 : 3, Math.round(dd.cap * 100)] : 0, early, n: sn, tip: tipv, fans: sn === 3 && !m.kind ? fans + 1 : 0,
     why: MISFUN.starWhy({ frac: (t - m.t0) / m.limit, acc: m.acc, wrong: m.wrong, pen: m.pen, skip: m.skip }) });   // 💰 everything about the pay is on this one card (it was a long notice beside a card with only stars)
@@ -278,6 +278,7 @@ function misAct(a, m) {
   }
   if (m.op === 'mini') {
     const mm = a.mis?.mini; if (!mm || mm.i !== a.mis.i) return;
+    if (m.skip === 2) { const c = a.mis.steps[a.mis.i]; a.mis.mini = null; if (c?.k !== 'work' || a.down) return; MISFUN.skipGame(a.mis, c); return misNext(a); }   // ⏩ done without playing
     if (m.skip) { a.mis.mini = null; return; }   // ✕: the bar goes on by itself
     const sc = MISFUN.miniScore(mm.spec, m, now() - mm.t0); a.mis.mini = null; if (sc == null) return;
     if (sc <= 0) return toast(a, '😅 พลาด! ลองใหม่อีกที (หรือยืนทำไปเรื่อยๆ ก็ได้)', '⚡', false);
@@ -297,7 +298,8 @@ function misAct(a, m) {
     const car = allJobs(a) && MIS.M[m.car] ? m.car : a.career;
     if (!car || car === 'none' || !MIS.M[car]) return toast(a, 'ต้องมีอาชีพก่อน ถึงจะรับภารกิจได้', 'ℹ️', false);
     if (a.mis) return toast(a, 'คุณมีภารกิจค้างอยู่แล้ว', 'ℹ️', false);
-    if (!isAdmin(a)) {                                    // missions are handed out by the job's NPC
+    if (MISOFF.onward(a, car, now(), m.mode)) { if (deskShut(a, car)) return; }   // ⏭️ straight after the last one
+    else if (!isAdmin(a)) {                                    // missions are handed out by the job's NPC
       const st = ST[m.st], ok = st && st.id === 'staff_' + car && areaId(a) === st.area && Math.hypot(a.x - st.x, a.y - st.y) < (st.r || 1.5) + 2.5;
       if (!ok) return toast(a, 'รับภารกิจได้ที่ NPC ของอาชีพคุณ', '📋', false);
       if (deskShut(a, car)) return;

@@ -81,7 +81,8 @@ const thNow = () => { const d = new Date(Date.now() + 7 * 3600e3); return { day:
 function fcView(a) {
   if (!town.fc) return { t: 'fc', on: 0 };
   const top = fcTop(), me = a && town.fc.best[lk(a)];
-  return { t: 'fc', on: 1, end: town.fc.end, top: top.slice(0, 10).map(e => ({ n: e.n, kg: e.kg, f: e.id })), n: top.length,
+  return { t: 'fc', on: 1, end: town.fc.end, top: top.slice(0, 10).map((e, i) => ({ n: e.n, kg: e.kg, f: e.id, ...(i < 3 && accounts.get(e.l) ? { p: town.faceOf(accounts.get(e.l)) } : {}) })),   // p = the three on the podium
+    n: top.length,
     me: me ? { kg: me.kg, f: me.id, rank: top.findIndex(e => e.l === lk(a)) + 1 } : null, prizes: FC.prizes, join: FC.join };
 }
 const fcTop = () => Object.entries(town.fc.best).map(([l, e]) => ({ l, ...e })).sort((x, y) => y.kg - x.kg || x.t - y.t);
@@ -124,7 +125,7 @@ function fcTick() {
     for (const o of online.values()) toast(o, `📣 อีก ${FC.warn} นาทีแข่งตกปลา (20:00) ไปรอที่ท่าตกปลาได้เลย`, '🎣');
     pushAll('🎣 อีก 10 นาทีแข่งตกปลา!', `20:00 ปลาตัวหนักที่สุดชนะ ${money(FC.prizes[0])} เข้าเกมไปรอที่ท่าตกปลาได้เลย`, 'fc');
   }
-  if (th.h === FC.hour && th.m < FC.min && town.fcDay !== th.day && !town.zn && !town.ww && !town.rift?.on) { town.fcDay = th.day; fcStart(FC.min - th.m); }
+  if (th.h === FC.hour && th.m < FC.min && town.fcDay !== th.day) { town.fcDay = th.day; fcStart(FC.min - th.m); }
 }
 setInterval(() => { try { fcTick(); } catch (e) { console.error('fcTick', e); } }, 1000).unref?.();
 

@@ -1,3 +1,6 @@
+# LifeTown · island001–120
+- ภาพวาด 120 ชุดจาก Agent Sprite Forge ปิดขายทั้งหมด ตัวสร้าง tools/island_collection.py ใช้ server/island.json ทดสอบ node server/island.test.js และ node tools/shopview.test.js ยังไม่ deploy
+
 # NewLifeTown 2026-12-17 UTC
 - Branch claude/gracious-goodall-9sn75v. Live = f777eca4e (17 Dec). Details: docs/CURRENT_STATUS.md (top section).
 - Phase 0 done on the branch, not on main: deploy waits for npm test (fly-deploy.yml job `test`), ws 8.23.3 (audit 0), CLAUDE.md/AGENTS.md agree on commit rules.

@@ -72,7 +72,7 @@
 ### เข้าเกมและผู้เล่นใหม่
 | ระบบ | ทำอะไร | เซิร์ฟเวอร์ | หน้าเกม |
 |---|---|---|---|
-| ล็อกอิน | สมัคร รหัส ลืมรหัส หน้าโหลด | `auth.js` `loginhelp.js` `town_login.js` `bangrachan.js` (เกมที่ 3 ที่ `/bangrachan/` + วัดผล) `ngiap.js` (เกมที่ 4 ตัวทดลองที่ `/ngiap/` + วัดผล) | `loginform.js` `loginscreen.js` `loginfolk.js` `logincat.js` `loadscr.js` `loadwalk.js` `promovideo.js` `gamepick.js` (เลือกเกมจากแบนเนอร์) |
+| ล็อกอิน | สมัคร รหัส ลืมรหัส หน้าโหลด | `auth.js` `loginhelp.js` `town_login.js` `bangrachan.js` (เกมที่ 3 ที่ `/bangrachan/` + วัดผล) `ngiap.js` (เกมที่ 4 Last life ที่ `/ngiap/` + วัดผล) `rerkdee.js` (เว็บดูดวง ฤกษ์ดี ที่ `/rerkdee/`) | `loginform.js` `loginscreen.js` `loginfolk.js` `logincat.js` `loadscr.js` `loadwalk.js` `promovideo.js` `gamepick.js` (เลือกเกมจากแบนเนอร์) |
 | โบนัสเข้าเกม | ล็อกอินรายวัน กิจกรรม 7 วัน จดหมายของขวัญสิ้นปี | `yeargift.js` | `intro.js` `loginevent.js` `pickgift.js` |
 | สอนผู้เล่นใหม่ | ฉากเปิด เป้าหมายแรก ป้าย 3 ทาง คำใบ้ | `newbie.js` `coach.js` `onboard.js` `nextgoal.js` `tguide.js` `freehome.js` | `newscene.js` `coach.js` `onboard.js` `nextgoal.js` `knowhow.js` |
 | ที่มาของผู้เล่น | วัดว่ามาจากลิงก์ไหน | `acquisition.js` | – |
@@ -92,7 +92,7 @@
 | ระบบ | ทำอะไร | เซิร์ฟเวอร์ | หน้าเกม |
 |---|---|---|---|
 | ตัวละคร | วาดตัว ท่านั่ง ท่านอน ถือของ | `looks.js` `hold.js` | `pchar.js` `sitpose.js` `handheld.js` `toolgrip.js` |
-| ชุดและเอฟเฟกต์ | ตู้เสื้อผ้า ชุดตามฤดู ออร่า ปีก | `outfitsea.js` `aura.js` `fxplace.js` `fly.js` `data_outfits.js` | `wardrobe.js` `fxplace.js` `maskfx.js` `wings.js` `auraview.js` `drawplayer.js` |
+| ชุดและเอฟเฟกต์ | ตู้เสื้อผ้า ชุดตามฤดู ออร่า ปีก | `outfitsea.js` `outfitdrop.js` (รอบขายทุกศุกร์) `town_drop.js` `aura.js` `fxplace.js` `fly.js` `data_outfits.js` | `dropview.js` `wardrobe.js` `fxplace.js` `maskfx.js` `wings.js` `auraview.js` `drawplayer.js` |
 | หน้าผู้เล่น | การ์ด ฉากโชว์ หัวใจ ตราผู้เล่นรุ่นแรก | `show.js` `plike.js` `avpick.js` `seal.js` | `profile.js` `profcard.js` `scenes.js` `founder.js` |
 | อุปกรณ์และคราฟต์ | อัปเกรดอุปกรณ์ (เงินออกจากเมืองทางหลัก) โรงช่าง | `gear.js` `craft.js` | `craftview.js` `partswap.js` (แลกชิ้นส่วน) |
 | พลังงานและสุขภาพ | บัฟอาหาร โรค ความหิว (ปิดไว้) | `buffs.js` `disease.js` `vitals.js` | – |
@@ -102,16 +102,16 @@
 |---|---|---|---|
 | เลเวลและค่าจ้าง | EXP งาน ตำแหน่ง เงินเดือน ค่างานของแต่ละอาชีพ | `jobxp.js` `rank.js` `workpay.js` `town_levels.js` `town_jobs.js` `data_careers.js` `data_gear.js` | `jobview.js` `staffview.js` `jobstaff.js` `gearview.js` |
 | เข้ากะ | เกมสั้น 90 วินาที ได้เกรด S–C ทุกอาชีพ | `shift.js` `town_shift.js` | `shift.js` `shiftpolice.js` `shiftchef.js` `shiftmech.js` `shiftdoctor.js` `shiftcashier.js` `shiftbartender.js` `shiftteacher.js` `shiftmerchant.js` `shiftshaman.js` `shiftdetective.js` `shiftrider.js` `shiftrancher.js` `shiftphotographer.js` `shiftundertaker.js` `shiftcourier.js` `shiftoffice.js` `shiftbeggar.js` `shiftthug.js` `shifttempleboy.js` `shiftmonk.js` `shiftbrahmin.js` |
-| ภารกิจอาชีพ | เลือก 1 จาก 3 งาน เดิน คุย ไล่จับ ส่งของ | `missions.js` `misoffer.js` `misplay.js` `misfun.js` `misboost.js` `misstory.js` `chase.js` `town_missions.js` `missions_jobs.js` `missions_more.js` `missions_detective.js` `missions_monk.js` `missions_cashier.js` `missions_games.js` | `missions.js` `misplay.js` `chaseview.js` |
+| ภารกิจอาชีพ | เลือก 1 จาก 3 งาน (จบงานแล้วรับงานต่อได้จากที่ยืนอยู่ 3 นาที, มินิเกมกดข้ามได้) เดิน คุย ไล่จับ ส่งของ | `missions.js` `misoffer.js` `misplay.js` `misfun.js` `misboost.js` `misstory.js` `chase.js` `town_missions.js` `missions_jobs.js` `missions_more.js` `missions_detective.js` `missions_monk.js` `missions_cashier.js` `missions_games.js` | `missions.js` `misplay.js` `chaseview.js` |
 | เกมในภารกิจ | มินิเกมของแต่ละขั้น | – | `misgames.js` `jobminis.js` `careergames.js` `careergames2.js` `careergames3.js` `ranchgames.js` `armgame.js` `workgames.js` `jobgames.js` |
 | ตำรวจ นักสืบ โจร | คดี ผู้ต้องสงสัย คุก หมายจับ | `detective.js` `sherlock.js` `crime.js` `town_detective.js` `town_crime.js` | `policeview.js` `policegames.js` `detnote.js` |
 | หมอ | ตรวจ ค่ารักษา ICU | `doc.js` `docfee.js` `icugame.js` `town_health.js` | `hospitalview.js` `icu.js` `icuview.js` |
 | เชฟ | ทำอาหาร ออเดอร์ ศึกทำอาหาร | `chef.js` `kitchen.js` `anyfish.js` `town_kitchen.js` `data_craft.js` | `cookview.js` `petscook.js` |
-| ไรเดอร์ | ส่งอาหาร แข่งแย่งลูกค้า | `delivery.js` `rbattle.js` `town_delivery.js` | `riderview.js` `riders.js` |
+| ไรเดอร์ | ส่งอาหาร | `delivery.js` `town_delivery.js` | `riderview.js` |
 | ออฟฟิศ | เอกสาร พิมพ์งาน | `docrun.js` `town_office.js` | `officeview.js` `officegames.js` `typegame.js` |
 | พ่อค้าและแคชเชียร์ | ประมูลโกดัง ร้านสะดวกซื้อ | `wauc.js` `town_auction.js` | `auctionview.js` `storegames.js` |
 | ช่างภาพ | ถ่ายรูป อัลบั้มเมือง รับจ้าง | `photo.js` | `photogame.js` `albumview.js` |
-| วัดและพิธี | พระ เด็กวัด สัปเหร่อ พ่อหมอแม่หมอ | `monk.js` `templeboy.js` `undertaker.js` `fortune.js` | `temple.js` `watbells.js` `undertaker.js` `wanderers.js` |
+| วัดและพิธี | พระ เด็กวัด สัปเหร่อ พ่อหมอแม่หมอ | `monk.js` `templeboy.js` `undertaker.js` `fortune.js` | `temple.js` `watbells.js` `undertaker.js` `wanderers.js` `duang.js` |
 | คนเลี้ยงสัตว์ ขอทาน | ฟาร์ม วิ่งเก็บขยะ | `trashrun.js` | `ranch.js` `trashrun.js` |
 
 ### เงินและร้านค้า
@@ -139,7 +139,7 @@
 | ระบบ | ทำอะไร | เซิร์ฟเวอร์ | หน้าเกม |
 |---|---|---|---|
 | บ้าน | ขยายบ้าน จัดของ คลัง ประกวดบ้าน ชาบู | `homeup.js` `furnrot.js` `box.js` `homes.js` `shabu.js` `town_home.js` `data_homes.js` `data_yards.js` `data_furniture.js` | `myhome.js` `homedeco.js` `decoview.js` `homesview.js` `aquarium.js` |
-| สวน | ขุด หว่าน รดน้ำ เก็บทีละช่อง | `farm.js` `dig.js` | `garden.js` `digfx.js` `toolbtn.js` `soilview.js` (หน้าต่างแปลงดิน 3 แท็บ) |
+| สวน | ขุด หว่าน รดน้ำ เก็บทีละช่อง | `farm.js` `dig.js` | `garden.js` `digfx.js` `toolbtn.js` `soilview.js` (หน้าต่างแปลงดิน 3 แท็บ) `gardzombie.js` (🧟 พี่เปื่อย คนสวนที่จ้างมา) |
 | สัตว์เลี้ยง | ดูแล ผสมพันธุ์ที่ลุงทุ่ง | `breed.js` `town_breed.js` `data_pets.js` | `petview.js` `breedview.js` |
 | ตกปลา | จังหวะตวัด สู้ปลา ปลาหายาก 54 ชนิด | `fishfight.js` `rarefish.js` `town_fishing.js` `data_fish.js` `data_play.js` | `fishing.js` `fishart.js` |
 
@@ -156,20 +156,29 @@
 ### กิจกรรมและของสะสม
 | ระบบ | ทำอะไร | เซิร์ฟเวอร์ | หน้าเกม |
 |---|---|---|---|
-| เควสต์และความสำเร็จ | เควสต์รายวัน พาสปอร์ตเมือง ฉายา | `quests.js` `passport.js` `town_titles.js` `town_mood.js` | `today.js` (แท็บ วันนี้) `questbook.js` `medals.js` |
+| เควสต์และความสำเร็จ | เควสต์รายวัน พาสปอร์ตเมือง ฉายา | `quests.js` `back.js` `passport.js` `town_titles.js` `town_mood.js` | `today.js` (แท็บ วันนี้) `backview.js` (มีอะไรรออยู่) `questbook.js` `medals.js` |
 | เรื่องของเมืองสัปดาห์นี้ | บทของฉัน ของที่เมืองช่วยกัน โหวต งานวันเสาร์ รถเข็นป้าแดง | `weekstories.js` (เนื้อเรื่อง) `townweek.js` (กฎ) `town_week.js` | `weekview.js` |
+| ตู้เกมของต้นกล้า | ตู้หน้าเกมเซ็นเตอร์ เกม 2 เกมสลับสัปดาห์ กระดานคะแนน PLAYER 0 | `cab.js` (กฎ) `town_cab.js` | `cabview.js` `cabgames.js` |
+| แคปซูลเวลา | จดหมายถึงตัวเองหรือเพื่อน ฝัง 31 ธ.ค. เปิด 31 ม.ค. | `capsule.js` (กฎ) `town_capsule.js` | `capsuleview.js` |
+| แขกที่มาสวน | ชาวเมืองแวะมาตอนไม่อยู่ ทิ้งของไว้ สมุดแขก | `guests.js` (กฎ คำพูด) `town_guests.js` | `guestview.js` |
+| ไก่กับโอ่งดอง | เล้าไก่ในสวนบ้าน ไข่ตอนเช้า โอ่งดองกับสูตรลับ | `hens.js` (กฎ ราคา สูตร) `town_hens.js` | `henview.js` (หน้าต่างฉากไก่ + ไก่เดินในสวน) |
+| ลานเพื่อนบ้าน | ปิ่นโตส่งต่อ จริงสองหลอกหนึ่ง ให้อาหารไก่แทนเพื่อน วงชาบูสองทุ่มครึ่ง (หม้อข้างลานน้ำพุ) | `pinto.js` `tales.js` `townpot.js` (กฎ) `town_neigh.js` | `neighview.js` |
+| ลิงก์ชวนเพื่อนนอกเกม | ลิงก์นัดกินชาบู โปสการ์ดหาเพื่อนที่หายไป หน้าคำเชิญบนหน้าล็อกอิน รูปตัวอย่างในแชท | `invite.js` `postcard.js` (กฎ) `town_card.js` | `inviteview.js` |
+| คืนข้ามปี รูปหมู่ | หม้อข้ามปี (กฎอยู่ใน townpot.js) ถ่ายรูปหมู่หลังพลุ หน้าต่างรูป แชร์รูป | `nyphoto.js` (กฎ) `town_nyphoto.js` | `nyphoto.js` |
+| พรุ่งนี้มีนัด | ชาวเมืองชวนไปทำอะไรด้วยกันวันพรุ่งนี้ ยืนรอที่จุดนัด | `meet.js` (กฎ คำพูด) `town_meet.js` | `meetview.js` |
+| แผนซ้อนแผน | เรื่องสั้น 7 ตอน วันละตอน 3 ฉากจบ | `plot.js` (กฎ) `plotstory.js` (คำพูด) `town_plot.js` | `plotview.js` |
 | ของประจำวัน | 3 วันแรก หนังสือพิมพ์เช้า ตลาดนัดกลางคืน รถเมล์ผี | `town_guide.js` | `daily.js` `townfolk.js` `eggpage.js` `folktalk.js` `casinoview.js` `barview.js` `merit.js` `showcase.js` `sharecard.js` `persona.js` `townscene.js` `baginfo.js` |
 | พี่เลี้ยงมือใหม่ | สมุดคู่ของคนที่มาด้วยโค้ดเพื่อน | `mentor.js` `town_mentor.js` | `mentorview.js` |
-| สมุดสะสม | สมุดชีวิต สมุดเที่ยวเมือง | `lbook.js` `tour.js` | `lbook.js` `fishbook.js` `tour.js` |
+| สมุดสะสม | สมุดชีวิต สมุดเที่ยวเมือง | `lbook.js` `tour.js` | `lbook.js` `fishbook.js` `fishcompview.js` `tour.js` |
 | มหาวิทยาลัย | 13 คาบเรียนเป็นเกม | `uni.js` `study.js` | `schoolview.js` `classroom.js` `classgames.js` `classgames2.js` `classgames3.js` |
 | สวนสนุกและกีฬา | เครื่องเล่น งานวัด ฟุตบอล ยิม สระน้ำ | `keeper.js` `gymbeat.js` `pool.js` `town_football.js` `town_bar.js` | `amusement.js` `fair.js` `football.js` `gymgame.js` |
-| ผจญภัย | ถ้ำสมบัติ ป่าพิษ บ้านผีสิง | `dungeon.js` `toxic.js` `haunt.js` `town_haunt.js` | `cave.js` `haunted.js` |
-| คืนพิเศษ | คืนปล่อยผี หมาป่า ใครคือคนร้าย | `ghostnight.js` `zombie.js` `wwride.js` `culprit.js` `town_zombie.js` `town_werewolf.js` `town_culprit.js` `town_lk.js` | `zombie.js` `werewolf.js` `culpritview.js` `nighthud.js` |
+| ผจญภัย | ถ้ำสมบัติ ป่าพิษ บ้านผีสิง | `dungeon.js` `toxic.js` `town_toxic.js` `haunt.js` `town_haunt.js` | `cave.js` `haunted.js` `zombie.js` (ซอมบี้ป่าพิษ การ์ดกลางจอ `znCard`) |
+| คืนพิเศษ | ลอยกระทง | `town_lk.js` | |
 
 ### แอดมินและความปลอดภัย
 | ระบบ | ทำอะไร | เซิร์ฟเวอร์ | หน้าเกม |
 |---|---|---|---|
-| God mode | สิ่งที่รอแอดมิน หาผู้เล่น วัดผล สิงดูผู้เล่น | `godhome.js` `possess.js` `town_god.js` `town_view.js` `town_backup.js` | `godview.js` `goddata.js` `possess.js` |
+| God mode | สิ่งที่รอแอดมิน หาผู้เล่น วัดผล สิงดูผู้เล่น | `godhome.js` `dayrows.js` `possess.js` `town_god.js` `town_view.js` `town_backup.js` | `godview.js` `goddata.js` `possess.js` |
 | ความเห็นและบั๊ก | ถามผู้เล่น รายงานบั๊ก ตั้งค่า | `review.js` `bugapi.js` `town_reports.js` | `setview.js` |
 | กันโกง | ตรวจบอทเล่นแทนคน | `guard.js` `town_guard.js` | – |
 
@@ -196,6 +205,7 @@
 **ห้ามเด็ดขาด:** ลบหรือรีเซ็ตข้อมูลผู้เล่น · ใส่รหัส ชื่อ หรือข้อมูลผู้เล่นใน repo (repo นี้เปิดสาธารณะ) · แก้ข้อมูลบนเว็บจริง
 
 กติกาของแต่ละโปรแกรม: `CLAUDE.md` (Claude และกติกากลาง) · `AGENTS.md` (Codex และตัวอื่น) · `GEMINI.md` (Gemini)
+รายละเอียดของแต่ละระบบ: `docs/SYSTEMS.md` · วิธีทำภาพ ทดสอบ ขึ้นเว็บ: `docs/HOWTO.md` · เจ้าของชอบ / ไม่เอาอะไร: `docs/TASTE.md` (อ่านก่อนออกแบบ)
 
 ## 6. หน้าตา (CSS)
 
@@ -212,7 +222,7 @@
 |---|---|
 | `base.css` | theme, buttons, the first HUD, sheets, dialogs, map, status card v1–v2 |
 | `base_login.css` | login v2–v4 of the early days, promo video |
-| `base_windows.css` | pets, small sheets, auction, profile frames, phone, bag, notices, zombie night, newcomer |
+| `base_windows.css` | pets, small sheets, auction, profile frames, phone, bag, notices, newcomer |
 | `toybox.css` | toy-box look: cream, ink outline, shop grids, portraits; the opening bus |
 | `hud_v3.css` | HUD v3, talk box, menus v3, town pass, settings, shop grids, story bar |
 | `royal.css` | royal navy + gold HUD, sideways phones |
@@ -234,6 +244,16 @@
 | `questbook.css` | notice board |
 | `today.css` | แท็บ วันนี้ ในหน้าต่างเควสต์ |
 | `weekview.css` | เรื่องของเมืองสัปดาห์นี้: การ์ดในแท็บ วันนี้ และหน้าต่าง |
+| `cabview.css` | ตู้เกมของเมือง: กระดานคะแนนในหน้าต่าง และจอเกม |
+| `capsuleview.css` | แคปซูลเวลา: หน้าต่างหีบ กระดาษเขียน จดหมาย |
+| `guestview.css` | แขกที่มาสวน: แถวในหน้า วันนี้ และสมุดแขก |
+| `henview.css` | ไก่กับโอ่งดอง: ฉาก ช่องเลือกของ สมุดสูตรลับ |
+| `neighview.css` | ลานเพื่อนบ้าน: ฉากปิ่นโต การ์ดทายเรื่อง บ้านไก่ ฉากหม้อชาบู |
+| `inviteview.css` | หน้าคำเชิญบนหน้าล็อกอิน หน้าต่างโปสการ์ด กล่องส่งลิงก์ |
+| `nyphoto.css` | รูปหมู่ข้ามปี แสงแฟลช กำหนดการคืนข้ามปี |
+| `meetview.css` | นัดกับชาวเมือง และหน้าต่างแผนซ้อนแผน |
+| `fishcomp.css` | แข่งตกปลา และสถิติปลาของเมือง |
+| `plainwin.css` | หน้าต่างที่ไม่มีหน้าของตัวเอง: แถบไม้ รูปกลม การ์ดกระดาษ ปุ่ม (`owDress` ใน panels.js) |
 | `medals.css` | medal cabinet, life goals |
 | `election.css` | election posters |
 | `friends.css` | friends |

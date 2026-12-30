@@ -139,6 +139,13 @@ const PANEL_CTX = new Set(['bed', 'cbed', 'hbed', 'hstair', 'door', 'fairgame', 
 // body.pnOn / dlgOn2 / mgOn mirror '#panel / #dlg / #mg is open' for CSS (was body:has(#panel:not(.hidden)) …: :has on <body> re-checked on every change)
 for (const [id, cl] of [['panel', 'pnOn'], ['dlg', 'dlgOn2'], ['mg', 'mgOn'], ['fishCue', 'fcOn'], ['hamMenu', 'hamOn'], ['login', 'loginOn'], ['ticker', 'tkOn'], ['runWin', 'runOn'], ['mapView', 'mapOn']]) { const watch = () => { const e = document.getElementById(id); if (!e) return setTimeout(watch, 400); const f = () => document.body.classList.toggle(cl, !e.classList.contains('hidden')); new MutationObserver(f).observe(e, { attributes: true, attributeFilter: ['class'] }); f(); }; watch(); }
 const PSCR = new Set(); addEventListener('scroll', e => { if (e.target.nodeType === 1 && e.target.closest?.('#panelBody')) PSCR.add(e.target); }, { capture: true, passive: true });
+// 🧥 windows written before the album look (a <h2>, then .sub / .list / .jobbox / .grid2) get its wood bar, a round picture beside the first words and paper cards here, so none is left behind (user 28 Dec); look = public/css/plainwin.css.
+// A window with a page of its own (.fk, shops, paper, book, phone, gacha) is left as it is
+const owDress = html => { if (!html || /class=.(?:fk|svShop|npPage|lbook|phone|gcHead)\b/.test(html)) return html;
+  const m = html.match(/<h2[^>]*>([\s\S]*?)<\/h2>/), w = m?.[1].match(/<small class="wal">[\s\S]*?<\/small>/)?.[0] || ''; let t = (m?.[1] || '').replace(w, '').trim(), b = m ? html.replace(m[0], '') : html;
+  const ic = t.match(/^(?:\p{Extended_Pictographic}[\uFE0F\u200D]*)+/u)?.[0], i = ic ? `<i class="owI">${ic}</i>` : ''; if (ic) t = t.slice(ic.length).trim();
+  if (i) b = /^\s*<div class="sub">(?:(?!<div)[\s\S])*?<\/div>/.test(b) ? b.replace(/^\s*(<div class="sub">[\s\S]*?<\/div>)/, `<div class="owHd">${i}$1</div>`) : /^\s*<button/.test(b) ? `<div class="owHd solo">${i}</div>${b}` : b;
+  return `${m ? `<h2>${t}</h2>` : ''}<div class="fk auto ow ow-${panel?.kind}"><div class="fkTop ttl"><b>${t}</b>${w}</div><div class="owB">${b}</div></div>`; };
 function refreshPanel(force) {
   if (!panel || !me) return;
   if (panel.kind === 'lbook' && performance.now() < lbHoldT) { clearTimeout(lbLate); lbLate = setTimeout(() => refreshPanel(), lbHoldT - performance.now() + 30); return; }   // 📖 don't redraw under a cover / page that is still moving
@@ -149,6 +156,7 @@ function refreshPanel(force) {
   if (panel.st && me && panel.kind !== 'bag' && panel.kind !== 'staff') html = html.replace('</h2>', `<small class="wal">🪙 ${money(me.money)}</small></h2>`);   // the HUD is covered on phones: show the wallet on the title
   const stf = panel.st && STAFF_AT[panel.st];
   if (stf) html = html.replace('</h2>', `</h2><div class="npcSay"><canvas class="npcFace" data-staff="${stf.id}" width="48" height="56"></canvas><div data-m="${svJ({ fn: 'svTalk', st: panel.st })}"><b>${esc(stf.name)}</b>${esc(stf.line(me))}<i class="npcTk">💬</i></div>${TTS_ON && FX.opts.voice ? `<button class="ttsBtn" data-tts="${esc(stf.line(me))}" data-who="${stf.id}" aria-label="ฟังเสียง">🔊</button>` : ''}</div>`);
+  html = owDress(html);
   if (!force && html === panelSig) return svPopDraw();
   const ae = document.activeElement;
   if (!force && ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.id === 'bagSort') && $('#panelBody').contains(ae)) { if (ae.id === 'svQ') { svFound($('#panelBody')); svPopDraw(); } return; }
@@ -168,6 +176,7 @@ function refreshPanel(force) {
   PSCR.clear();
   for (const [id, v, d0] of drafts) { const n = document.getElementById(id); if (n && (!n.value && (n.tagName === 'TEXTAREA' || n.type === 'text' || !n.type || n.type === 'search') || n.type === 'number' && v !== d0 && n.defaultValue === d0)) n.value = v; }   // a number the player changed (market qty/price) stays put while its default is the same
   for (const [k, i, t, l] of keepSc) { const e = body.querySelectorAll(k)[i]; if (e) { e.scrollTop = t; e.scrollLeft = l; } }
+  gdAt(body);   // 📊 charts one drags
   if (keep) { const n = document.getElementById(keep.id); if (n) { n.value = keep.v; n.focus(); try { n.setSelectionRange(keep.s, keep.s); } catch { } } }
   if (panel.kind === 'tpass' && !keepSc.length) { const sc = body.querySelector('.psR'), c = sc?.querySelector('.psC:not(.on)') || sc?.lastElementChild; if (c) sc.scrollLeft = c.offsetLeft - sc.offsetLeft - 90; }
   for (const id of ['chatMsgs', 'callMsgs']) { const cm = document.getElementById(id); if (cm) cm.scrollTop = cm.scrollHeight; }
@@ -176,7 +185,7 @@ function refreshPanel(force) {
 // 🔍 long lists (bag, shops, ranks…): a search box on top that hides what does not match (display only, nothing sent)
 const PF_SEL = '.bagSlots .bslot:not(.empty), .list > .item, .looks > .look';
 function panelFind(body) {
-  if (!panel || panel.kind === 'phone' || panel.kind === 'chat' || body.querySelector('#bagSrch,#mSearch,.noFind,.fk')) return;   // the bag has its own search box
+  if (!panel || panel.kind === 'phone' || panel.kind === 'chat' || body.querySelector('#bagSrch,#mSearch,.noFind,.fk:not(.ow)')) return;   // the bag has its own search box
   const pageSizes = { achv: 6, tguide: 4, merit: innerHeight < 500 ? 6 : 8, fishclub: innerHeight < 500 ? 18 : 20,
     auras: 4, eggbook: 10, spon: 6, kitchen: 4,
     craft: 4 };
@@ -184,7 +193,7 @@ function panelFind(body) {
   if (panel.kind === "tguide" && panel._page == null) panel._page = Math.floor((me.tg?.c || 0) / size);
   const all = [...body.querySelectorAll(PF_SEL)];
   if (all.length < 12 && (!size || all.length <= size)) return;
-  const top = [...body.children].find(c => c.contains(all[0])); if (!top) return;
+  const top = [...(body.querySelector('.owB') || body).children].find(c => c.contains(all[0])); if (!top) return;
   const w = document.createElement('div'); w.className = 'pFind';
   w.innerHTML = '<input id="pFindQ" type="search" placeholder="🔍 ค้นหาชื่อ..." autocomplete="off" enterkeyhint="search"><span class="pfN"></span>';
   top.before(w);
@@ -338,7 +347,7 @@ function bindPanel(root) {
   bindStocks(root); bindWall(root); bindPay(root); svBind(root); npBind(root); pplBind(root); fmBind(root); mkBind(root); stBind(root);
   { const vr = root.querySelector('#volRange'); if (vr) vr.oninput = () => { const p = Math.max(0, Math.min(100, +vr.value || 0)); FX.setOpt('vol', p / 100); const l = root.querySelector('#volLbl'); if (l) l.textContent = p + '%'; vr.style.setProperty('--v', p + '%'); }; }
   // 📜 a long description under a place's title folds to 2 lines; tap to read it all (stays open while this menu is open)
-  if (panel?.st) { const d = root.querySelector('h2 ~ .sub'); if (d && d.scrollHeight > parseFloat(getComputedStyle(d).lineHeight) * (innerWidth > innerHeight && innerHeight <= 520 ? 1.6 : 2.6)) {
+  if (panel?.st) { const d = root.querySelector('h2 ~ .sub,.owHd > .sub,.owB > .npcSay + .sub'); if (d && d.scrollHeight > parseFloat(getComputedStyle(d).lineHeight) * (d.closest('.ow') ? 5.6 : innerWidth > innerHeight && innerHeight <= 520 ? 1.6 : 2.6)) {
     const more = document.createElement('span'); more.className = 'subMore'; d.classList.add('fold'); d.after(more);
     const show = () => { d.classList.toggle('open', !!panel?.subOpen); more.textContent = panel?.subOpen ? 'ย่อ ▴' : 'อ่านต่อ ▾'; };
     d.onclick = more.onclick = () => { if (panel) { panel.subOpen = !panel.subOpen; show(); } }; show(); } }

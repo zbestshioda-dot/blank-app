@@ -42,12 +42,12 @@ function blockOp(a, m) {
   else {
     town.mtBlock(a, o);   // 🤝 a pair book between them ends
     if (a.trade && (a.trade.a === o || a.trade.b === o)) tradeClose(a.trade, 'ยกเลิกการแลกเปลี่ยน');
-    toast(a, `🔇 บล็อก ${o.name} แล้ว · ไม่เห็นแชท ไม่ได้รับจดหมาย สาย หรือคำขอจากเขา และเขาล้วงกระเป๋า/ทำร้ายคุณไม่ได้ (เลิกบล็อกได้ที่ ⚙️ ตั้งค่า)`, '🔇');
+    toast(a, `🔇 บล็อก ${o.name} แล้ว · ไม่เห็นแชท ไม่ได้รับจดหมาย สาย หรือคำขอจากเขา (เลิกบล็อกได้ที่ ⚙️ ตั้งค่า)`, '🔇');
   }
   markMe(a);
 }
-function reportPlayer(a, m) {
-  const o = playerById(+m.id); if (!o || o === a) return;
+function reportPlayer(a, m, who) {   // who = somebody who need not be here now (a line they left somewhere, town_neigh.js)
+  const o = who || playerById(+m.id); if (!o || o === a) return;
   const why = cleanText(m.why, 200); if (why.length < 2) return toast(a, 'บอกเหตุผลสั้นๆ ด้วยนะ', '🚩', false);
   if (o.reps?.some(r => r.l === lk(a) && now() - r.t < 3600e3)) return toast(a, `รายงาน ${o.name} ไปแล้ว แอดมินจะตรวจสอบให้`, '🚩', false);
   if (!cd(a, 'report', 30000)) return;

@@ -15,7 +15,7 @@ reviews from NGOHQ, Game8, Game Launch Hub, REVU, gamingonphone. Full notes: `do
    warm (not grey or neon) light.
 3. **It must run smooth on a mid-range phone.** Reviewers punish frame drops harder than plain graphics.
    → Any art change: keep atlas files the same size or smaller, no full-screen filters/blur, check with
-   `node tools/play.js --phone` and `__lt.gbench` (see CLAUDE.md).
+   `node tools/play.js --phone` and `__lt.gbench` (see `docs/HOWTO.md`).
 4. **Some adults find "too cute" childish.** Balance the cute with calmer tones and grown-up places (bank, office, stocks,
    night city) — don't push every screen sugary.
 

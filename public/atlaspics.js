@@ -98,8 +98,9 @@ getJson(`assets/atlas.json?v=${AV}f`).then(j => {
 // 📱 phones: buildings, trees, props and cars are drawn from their own full-size file (assets/bld/), loaded when near and dropped when far,
 // so they stay sharp (the half atlas made shops blurry) without the memory of the full atlas; until one arrives the half atlas stands in
 // 🪑🌳 furniture, trees, fences and garden pieces have 2.5x pictures of its own (tools/sharp_furniture.py; names in atlas.json `hd`), like the ridden vehicles below: every screen draws those
-let HDN = new Set(); const isHD = name => HDN.has(name) || RIDEN.test(name);
-const SHARP_OK = (name, s) => HDN.has(name) || s[2] * s[3] >= 250 && !name.startsWith('g_') && !name.startsWith('fl_');   // half-atlas size; tools/build_half_atlas.py exports the same set (1000+ px full size)
+// (a name with a small stand-in in town_previews.webp always loads its own file: with the battery saver off, computers kept the 62-px stand-in for ever and the buildings were a blur, user 28 Dec)
+let HDN = new Set(); const isHD = name => HDN.has(name) || RIDEN.test(name) || townPreviewIndex.has(name);
+const SHARP_OK = (name, s) => HDN.has(name) || townPreviewIndex.has(name) || s[2] * s[3] >= 250 && !name.startsWith('g_') && !name.startsWith('fl_');   // half-atlas size; tools/build_half_atlas.py exports the same set (1000+ px full size)
 // Current art while individual HD files decode. Rebuild with tools/town_previews.js.
 const townPreviewIndex = new Map();
 getJson('assets/props/town_previews.json?v=' + AV).then(names => {

@@ -34,7 +34,7 @@ function findNear() {
   let best = null, bd = 1e9;
   for (const s of G.stations) {
     if (s.until && Date.now() + clockOff >= s.until) continue;
-    if (s.area === 'town' && projHides(s)) continue;
+    if (s.area === 'town' && projHides(s) || wkHides(s)) continue;
     if (s.area !== here || s.type === 'yzone' && yzOpen(s.idx, s.z) || (s.type === 'lk' || s.type === 'lksky') && !lkOnC()) continue;
     const d = Math.hypot(s.x - m.x, s.y - m.y), w = d + (s.type === 'rgate' && ranchOpen() ? 2 : 0);   // 🐄 an open gate never takes the button from the person beside it
     if (d <= s.r && w < bd && (s.type !== 'hdoor' || hgDoor(s))) { bd = w; best = s; }
@@ -63,6 +63,10 @@ function findNear() {
     const tile = G.shop.furniture[fbase(k)].tile, x = yX(ya) + pos[1], y = yY(ya) + pos[2] - (tile ? .5 : .9), d = Math.hypot(x - m.x, y - m.y), rr = tile ? 1.0 : 1.6;
     if (d < rr && d < bd) { bd = d; best = { id: 'yf:' + k, type: 'yfield', k, house: ya.house, x, y, r: rr, icon: '🌱', label: tile ? 'แปลงดิน' : 'แปลงผัก', tile }; }
   } }
+  { const q = GVA.act.length && gstNear(m, bd); if (q) { bd = q.d; best = q.b; } }   // 🌼 a guest in the garden
+  { const q = WT.act.length && wtNear(m, bd); if (q) { bd = q.d; best = q.b; } }   // 📅🃏 somebody who waits for you
+  { const q = HNY.near.length && hnNear(m, bd); if (q) { bd = q.d; best = q.b; } }   // 🐔 my coop and jars
+  { const q = GZ.a && gzNear(m, best, bd); if (q) { bd = q.d; best = q.b; } }   // 🧟 the hired gardener
   { const q = FM.act.length && fmNear(m, best, bd); if (q) { bd = q.d; best = q.b; } }   // 💍 the family at home
   // the water's edge (with a rod): fish right here; keeps the spot while a cast is out
   if (!best && (me?.rods || []).length) {
@@ -174,6 +178,10 @@ function onAction() {
   if (near.type === 'umb') return talkToTown(near.npc);
   if (near.type === 'som') return somTalk(near.npc);
   if (near.type === 'fam') return fmTalk(near.fa);
+  if (near.type === 'guest') return gstTalk(near.f);
+  if (near.type === 'wait') { if (t < actCd) return; actCd = t + 800; return wtGo(near.k); }
+  if (near.type === 'gardz') return gzTalk();
+  if (near.type === 'hens') return openPanel({ kind: 'hens' });
   if (near.type === 'dets') { if (t < actCd) return; actCd = t + 800; return send({ t: 'det', op: 'ask', i: near.i }); }
   if (near.type === 'ut') { if (t < actCd) return; actCd = t + 600; return utTap(near); }
   if (near.type === 'shlook') { if (t < actCd) return; actCd = t + 800; return send({ t: 'shadow', op: 'look' }); }

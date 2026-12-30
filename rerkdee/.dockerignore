@@ -1,0 +1,8 @@
+*
+!*.html
+!*.css
+!*.js
+!leaf.webp
+!share.jpg
+!fonts
+*.test.js

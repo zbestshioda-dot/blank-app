@@ -12,6 +12,8 @@ function calDay(d) {   // everything with an hour on day d, in order: { at, end,
   const C = CAL, b = calAt(d), h = x => b + x * 36e5, L = [];
   C.nm.forEach(([x, y], i) => L.push({ at: h(x), end: h(y), ic: '🏮', t: i ? 'ตลาดนัดรอบค่ำ' : 'ตลาดนัดรอบเที่ยง', s: 'ไข่สัตว์เลี้ยงกับของหายาก มีจำกัดทั้งเมือง', m: { fn: 'guide', key: 'square' }, b: 'พาไป' }));
   L.push({ at: h(20), end: C.fc.end && d === calDn(calNow()) ? C.fc.end : h(20 + C.min / 60), ic: '🎣', t: 'แข่งตกปลา', s: `ปลาตัวหนักสุดได้ ${money(C.prize)} แค่ร่วมก็ได้ ${money(C.join)}`, m: { fn: 'guide', key: 'fishclub' }, b: 'พาไป' });
+  L.push({ at: h(20.5), end: h(21), ic: '🍲', t: 'วงชาบูที่ลานน้ำพุ', s: 'ใส่ของลงหม้อ 1 อย่าง แล้วกินด้วยกัน', m: { fn: 'guide', key: 'nbpot' }, b: 'พาไป' });
+  if (calDt(d).getUTCMonth() === 11 && calDt(d).getUTCDate() === 31) L.push({ at: h(23), end: h(24.5), ic: '🍲', t: 'หม้อข้ามปีที่ลานน้ำพุ', s: 'ใส่ของได้ตั้งแต่สามทุ่ม กินด้วยกันห้าทุ่ม', m: { fn: 'guide', key: 'nbpot' }, b: 'พาไป' }, { at: h(24), end: h(24) + 6e4, ic: '🎆', t: 'พลุข้ามปี แล้วถ่ายรูปหมู่', s: 'ใครยืนใกล้ลานน้ำพุได้อยู่ในรูป', m: { fn: 'guide', key: 'nbpot' }, b: 'พาไป' });   // 🎆 docs/design/newyear.md
   L.push({ at: h(C.dist), ic: '🚩', t: 'นับคะแนนย่านแก๊ง', s: 'แก๊งที่คะแนนสูงสุดได้เป็นเจ้าของย่าน', m: { fn: 'openDist' }, b: 'ดู' });
   for (let t = C.lotto + Math.ceil((b - C.lotto) / C.lottoP) * C.lottoP; t < b + 864e5; t += C.lottoP) L.push({ at: t, ic: '🎟️', t: 'หวยเมืองออก', s: 'รางวัลที่ 1 ได้ 3 ล้าน LC', m: { fn: 'openLotto' }, b: 'ดู' });
   if (calDt(d).getUTCDay() === 0) L.push({ at: h(24), ic: '🏆', t: 'ปิดรายการประจำสัปดาห์', s: 'ประมูล ประกวดบ้านสวย และคู่รักประจำสัปดาห์' });

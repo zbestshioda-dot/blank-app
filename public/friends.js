@@ -18,13 +18,13 @@ function friendsPanel(p) {
   return `<h2>เพื่อน</h2><div class="fk fr">${p.soc ? '' : fkName('เพื่อน')}${pic}<div class="frS"><b>${say}</b><small>${all.length ? `เพื่อนทั้งหมด ${all.length} คน` : 'เดินไปหาผู้เล่นในเมือง กด "คุย" แล้วกด "ขอเบอร์"'}</small></div>
     ${all.length ? `<div class="fkChips">${[['ทั้งหมด', 0], ['ว่างอยู่ตอนนี้', 1]].map(([t, v]) => `<button class="${!!p.availableOnly === !!v ? 'on' : ''}" data-m="${svJ({ fn: 'qtab', set: { availableOnly: !!v } })}">${t}</button>`).join('')}</div>` : ''}
     ${on.length ? `<div class="frL">${on.map(card).join('')}</div>` : ''}
-    <div class="frA">${fkRow('➕', 'เพิ่มเพื่อนด้วยเบอร์', '', { fn: 'open', kind: 'phone', set: { tab: 'contacts' } })}${fkRow('💌', 'ชวนเพื่อนนอกเกม', 'ได้รางวัลทั้งคู่', { fn: 'openInvite' })}${fkRow('🤝', 'สมุดคู่พี่เลี้ยง', me.mt ? 'ดูว่าเหลืออะไรให้ทำ' : 'ดูแลเพื่อนที่คุณชวนมา', { fn: 'mtoOpen' })}</div>${frGoal()}
+    <div class="frA">${fkRow('➕', 'เพิ่มเพื่อนด้วยเบอร์', '', { fn: 'open', kind: 'phone', set: { tab: 'contacts' } })}${fkRow('💌', 'ชวนเพื่อนนอกเกม', 'ได้รางวัลทั้งคู่', { fn: 'openInvite' })}${fkRow('💌', 'โปสการ์ดหาเพื่อนเก่า', 'เพื่อนที่หายไปเกิน 7 วัน', { fn: 'pcdOpen' })}${fkRow('🤝', 'สมุดคู่พี่เลี้ยง', me.mt ? 'ดูว่าเหลืออะไรให้ทำ' : 'ดูแลเพื่อนที่คุณชวนมา', { fn: 'mtoOpen' })}</div>${frGoal()}
     ${off.length ? `<div class="fkHd"><b>ไม่อยู่ตอนนี้</b><em>${off.length}</em></div><div class="frG">${off.map(row).join('')}</div>` : ''}
     <div class="fkHd"><span><b>คนอื่นในเมืองตอนนี้</b><small>แตะเพื่อดูหน้าของเขา</small></span><em>${others.length}</em></div>${others.length ? `<div class="frWs">${others.slice(0, more).map(who).join('')}</div>${others.length > more ? `<div class="fkBt frM">${B(`ดูอีก ${others.length - more} คน`, { fn: 'qtab', set: { frAll: 1 } })}</div>` : ''}` : '<p class="fkNo">ตอนนี้ยังไม่มีคนอื่นในเมือง</p>'}</div>`;
 }
 FKPOP.friend = q => {
   const f = (me.friends || []).find(f => f.p === q.p); if (!f) return ''; const o = f.on && [...P.values()].find(x => !x.npc && x.name === f.n);
   return `${pplPic({ c: 'frP one', bg: frBg(), h: .74, L: [{ f: frFace(f) || {}, x: 50 }] })}<div class="mdX"><b>${f.fav ? '⭐ ' : ''}<span data-raw>${esc(f.n)}</span></b><p>${f.on ? f.afk ? 'ไม่อยู่หน้าจอ' : `อยู่ที่ ${esc(f.where || 'ในเมือง')}` : friendSeenTxt(f.lastOff)}</p>
-    ${f.on ? `<div class="fkBt">${B('ไปหา', { t: 'friendgo', phone: f.p }, 'primary')}${B('โทร', { t: 'call', phone: f.p }, '', !!call)}</div>` : ''}
+    ${f.on ? `<div class="fkBt">${B('ไปหา', { t: 'friendgo', phone: f.p }, 'primary')}${B('โทร', { t: 'call', phone: f.p }, '', !!call)}</div>` : f.lastOff && Date.now() + clockOff - f.lastOff > 7 * 864e5 ? `<div class="fkBt">${B('ส่งโปสการ์ดหา', { fn: 'pcdOpen', p: f.p }, 'primary')}</div>` : ''}
     <div class="frK">${f.home === 1 ? fkRow('🏡', 'ไปเที่ยวบ้าน', '', { t: 'visit', p: f.p }) : ''}${o ? fkRow('🪪', 'ดูหน้าของเขา', '', { fn: 'modProf', pid: o.id }) : ''}${fkRow('⭐', f.fav ? 'เอาออกจากคนโปรด' : 'ตั้งเป็นคนโปรด', '', { t: 'contact_pin', phone: f.p })}${fkRow('📋', `เบอร์ ${ctcNo(f.p)}`, 'แตะเพื่อคัดลอก', { fn: 'ctcCopy', v: f.p })}</div></div>`;
 };

@@ -43,7 +43,15 @@ function tbWalk(k) {
   }
   go(ngSpot(G.tour.st[k].at));
 }
+// 🧭 one short word for a place or a window, for today's card and for the "ลองเลย" of the update list (NEWS go): 't:claw' a stamp of the book · 's:workshop' a building or spot · 'p:x,y' a place in town · 'w:guests', 'w:phone:fish' a window
+function goTo(g) {
+  const [k, v, w] = String(g).split(':'); if (panel) closePanel();
+  if (k === 't') return FN.tbGo({ k: v });
+  if (k === 'w') return openPanel({ kind: v, ...(w && { tab: w }) });
+  const [x, y] = v.split(',').map(Number), t = k === 'p' ? { x, y, area: 'town', label: 'ตรงนี้' } : ngSpot(v); if (!t) return; setGuide(t, false, true); if (guide?.here) ngBlink();
+}
 Object.assign(FN, {
+  goTo(m) { if (m.n) send({ t: 'td', k: 'news' }); goTo(m.g); },
   openTour() { openPanel({ kind: 'tour' }); },
   tbGo(m) { if (!G.tour?.st[m.k]) return; send({ t: 'tour', op: 'go', k: m.k, ...(m.h ? { h: 1 } : {}) }); if (panel) closePanel(); tbWalk(m.k); },
   tbOff() { if (!me.tour) return; me.tour.off = me.tour.off ? 0 : 1; send({ t: 'tour', op: 'off', on: me.tour.off ? 0 : 1 }); refreshPanel(true); },

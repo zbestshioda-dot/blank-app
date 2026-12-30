@@ -34,3 +34,12 @@ html body #panel#panel#panel#panel .phBody .rj button.rjGo{margin:11px 11px 0!im
 .khT.khT{grid-template-columns:50px minmax(0,1fr) 40px}.khT .dlgPic{position:static!important;width:46px;height:46px;border-radius:50%!important;box-shadow:0 0 0 2px #14685f!important}.khT small{display:block;font-size:12.5px;font-weight:600;color:#14685f}
 .nhX{grid-column:1/-1;display:grid;gap:9px;padding-top:10px;border-top:2px dashed #c9a46c}.nhX .nhC{flex-direction:row;align-items:center;gap:11px}.nhX .nhC canvas{flex:0 0 42%;width:42%}.nhX p{margin:0}.nhX b,.nhX span{display:block}.nhX .nhC b{margin:0}
 @media (min-aspect-ratio:6/5){.nhX{grid-template-columns:repeat(3,1fr)}}
+
+/* 🔮 ผูกดวง (public/duang.js): the card in the tent, and the fortune page over the game */
+.dgC.dgC.dgC{display:block!important;margin:14px 0 0;padding:0!important;border-radius:14px;overflow:hidden;background:#2a1420;color:#f7ead2;border:2px solid #d3a548}
+.dgC>img{display:block;width:100%;height:auto;max-width:none!important;aspect-ratio:2.5;object-fit:cover!important;object-position:50% 45%}.dgC>div{padding:10px 14px 14px}.dgC b{font-size:18px;color:#ecc877}.dgC p{margin:2px 0 10px;font-size:14px;line-height:1.5;color:#f0dcc4}
+#duangBox{position:fixed;inset:0;z-index:9000;display:flex;flex-direction:column;background:#5a0f08;visibility:hidden;pointer-events:none}#duangBox.on{visibility:visible;pointer-events:auto}
+#duangBox header{flex:none;display:flex;align-items:center;gap:10px;padding:calc(6px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 6px max(12px,env(safe-area-inset-left));background:#470a05;border-bottom:1px solid #8a3a1f;color:#f7ead2;font-size:16px}
+#duangBox header img{width:40px;height:40px;border-radius:50%;object-fit:cover;object-position:50% 12%;background:#8a3a1f}#duangBox header b{flex:1}
+#duangBox header button{min-height:44px;padding:0 18px;border:1px solid #d3a548;border-radius:99px;background:#15100a;color:#ecc877;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;touch-action:manipulation}
+#duangBox iframe{flex:1;min-height:0;width:100%;border:0;display:block}

@@ -140,7 +140,7 @@ function draw(t) {
   for (const s of G.stations) {
     if (!inside(s.x, s.y)) continue;
     const px = s.x * TS + X, py = s.y * TS + Y;
-    if (px < -80 || py < -80 || px > VW + 80 || py > VH + 80) continue;
+    if (px < -80 || py < -80 || px > VW + 80 || py > VH + 80 || wkHides(s)) continue;
     const isNear = near && near.id === s.id;
     if (s.type === 'door' || s.type === 'exit' || s.type === 'staff' || STAFF_AT[s.id] || s.type === 'square' || s.type === 'bboard' || s.type === 'pshop' || s.type === 'gate' && !/^ygate/.test(s.id)) {   // 🚪 (and 🗣️ spots to talk to a townsperson, map gates, the town hall) a way in: a soft red glow, always on (brighter when you stand in it) so you can see where to go in
       if (s.renov) continue;
@@ -183,9 +183,13 @@ function draw(t) {
     } }]);
     for (const st of wd?.stalls || []) if (vis(st.x, st.y, 4)) ents.push([st.y + .3, 41, { draw(X, Y) { drawStall(st, X, Y); } }]);
   }
-  if (A?.id === 'town') { xtraEnts(ents, vis); wkEnts(ents, vis); cuEnts(ents, vis); nyEnts(ents, vis); }
+  if (A?.id === 'town') { xtraEnts(ents, vis); wkEnts(ents, vis); cpEnts(ents, vis); nghEnts(ents, vis); nyEnts(ents, vis); }
   if (TOX && A?.id === 'toxic') for (const n of TOX) if ((n.hp > 0 || n.k === 'tree') && vis(n.x, n.y, 3)) ents.push([n.y + .3, 77, n]);
   if (Date.now() + clockOff < (G.xmasEnd || 0) && vis(XMAS_DEER.x, XMAS_DEER.y, 3)) ents.push([XMAS_DEER.y + .3, 6, XMAS_DEER]);   // 🎄 the showcase reindeer pulling the sleigh   // manholes, puddles, grass tufts lie flat
+  gstEnts(ents, vis);   // 🌼 guestview.js
+  wtEnts(ents, vis);   // 📅🃏 meetview.js
+  hnEnts(ents, vis);   // 🐔 henview.js
+  gzEnts(ents, vis);   // 🧟 gardzombie.js
   if (myRoom?.rk === 'house') fmEnts(ents, vis); else FM.act = [];   // 💍 family.js
   seaEnts(ents, vis);   // ⛄ season.js
   for (const tr of G.trees) if (vis(tr[0] + .5, tr[1] + 1, 4) && !hqHides(tr[0] + .5, tr[1] + .5)) ents.push([tr[1] + .95, 2, tr]);
@@ -218,7 +222,6 @@ function draw(t) {
   { const q = thiefNpc(); if (q && vis(q.rx, q.ry, 3)) ents.push([q.ry + .3, 4, q]); }
   misEnts(ents, vis); chaseEnts(ents, vis); detEnts(ents, vis);
   if (me?.alms) me.alms.pts.forEach((q, i) => { if (!me.alms.got[i] && vis(q[0], q[1], 4)) ents.push([q[1] + .2, 7, { k: 'beacon', x: q[0], y: q[1] }]); });   // 🙏 alms stops
-  rivalEnts(ents, vis);
   if (me?.cook && myRoom?.rk === 'kitchen') ents.push([1e8, 7, { k: 'cook' }]);
   if (myRoom?.rk === 'petshop') for (const q of shopPets(myRoom)) ents.push([q.y + .3, 6, q]);   // the shop's own animals
   for (const n of STAFF) if (vis(n.rx, n.ry, 3) && !npcStep(n)) ents.push([n.ry + .3, 4, n]);
@@ -235,7 +238,6 @@ function draw(t) {
   pfm('list');
   if (!myRoom && !ECO) drawCastShadows(ents, X, Y, night);
   pfm('shadows');
-  drawZDecals(X, Y, t, A);
   const stillTrees = ECO || FX_LOW || townMotion.matches;
   const wind = stillTrees || myRoom ? 0 : gust();
   NAMEQ = [];
@@ -317,9 +319,12 @@ function draw(t) {
     if (s.type === 'door' && s.house !== undefined || s.type === 'apin') continue;
     if (s.type === 'hdoor' && !hgDoor(s)) continue;
     if (s.type === 'yzone' && yzOpen(s.idx, s.z)) continue;
-    const under = (s.type === 'proj' || s.type === 'craft') && (() => { const o = P.get(myId); return o && Math.abs(o.rx - s.x) < 2.6 && o.ry < s.y - .4 && o.ry > s.y - 3.6; })();   // you stand behind it: the sign steps aside
+    const under = (s.type === 'proj' || s.type === 'craft' || s.type === 'capsule' || s.type === 'neigh') && (() => { const o = P.get(myId); return o && Math.abs(o.rx - s.x) < 2.6 && o.ry < s.y - .4 && o.ry > s.y - 3.6; })();   // you stand behind it: the sign steps aside
     if (s.type === 'proj' && !under) { const pc = PROJ?.cur ? Math.floor(PROJ.cur.got / PROJ.cur.goal * 100) : 0; sign(`🏗️ สร้างเมืองด้วยกัน${pc ? ` · ${pc}%` : ''}`, px, py - TS * 2.3, { size: TS * .3, bg: 'rgba(200,110,30,.95)', border: '#ffd77a' }); }   // the donation box's name
     if (s.type === 'craft' && !under) sign('🔨 โรงช่างคราฟ', px + TS * .5, py - TS * 2.7, { size: TS * .34, bg: 'rgba(170,95,25,.95)', border: '#ffd77a' });   // floating sign over the workshop
+    if (s.type === 'capsule') { if (!under) sign('📮 แคปซูลเวลา', px, py - TS * 2.35, { size: TS * .3, bg: 'rgba(40,58,120,.95)', border: '#ffd77a' }); continue; }   // the chest stands there itself (capsuleview.js)
+    if (s.type === 'neigh') { if (!under) sign('🍲 หม้อชาบูสองทุ่มครึ่ง', px, py - TS * 3.75, { size: TS * .3, bg: 'rgba(150,50,30,.95)', border: '#ffd77a' }); continue; }   // the pot stands there itself (neighview.js)
+    if (s.type === 'week' && (wkHides(s) || s.id === 'towncab')) { if (isNear) sign(s.label, px, py - TS * 3.2, { size: TS * .3, bg: 'rgba(29,37,80,.95)', border: '#ffd77a' }); continue; }   // the machine stands there itself (cabview.js)
     if (s.type === 'square' || s.type === 'bboard') { drawBoardSign(s, px, py, t); continue; }   // the two boards: a wooden name (bboard.js)
     if (STAFF_AT[s.id]) continue;   // a shopkeeper / guide stands here: no floating sticker over their head
     const ic = s.type === 'door' ? '🚪' : s.type === 'hdoor' ? (hgDoor(s)?.[2] >= 0 && !hgDoor(s)[3] ? '🔒' : '🚪') : s.icon || '', iy = py - TS * (s.type === 'gate' ? 1.1 : 1.7) + Math.sin(t / 380 + s.x) * 3, pi = pxAt(ic);
@@ -330,7 +335,7 @@ function draw(t) {
   drawOtherCasts(X, Y, t); drawNbFish(X, Y, t); drawBobber(X, Y, t); drawMisGuide(X, Y, t);
   drawSirens(X, Y);
   FX.draw(ctx, X, Y, TS); drawFishBar(X, Y);
-  drawGuide(X, Y, t); drawSniff(X, Y, t); cropTags();
+  drawGuide(X, Y, t); cropTags(X, Y); gzTag(X, Y);
   if (autoPath) {                          // tap-to-walk route: dotted line and a marker where you tapped
     const m = P.get(myId);
     wayTrail(m, autoPath.pts, X, Y, t); ctx.save();
@@ -388,7 +393,6 @@ function draw(t) {
   if (!myRoom) wkGlow(X, Y, t);
   drawFw(X, Y, dark, myRoom);   // 🎆 fireworks.js
   pfm('lights');
-  if (!myRoom) drawZTint(t);
   drawHeads(X, Y);
   if (myRoom?.rk === 'haunt') drawHaunt(myRoom, X, Y, t);
   if (!hgIn() && !ECO) { const _h3 = hourNow(); if (_h3 >= 3 + 17 / 60 && _h3 < 3 + 20 / 60) hgStatic(t); }
@@ -505,7 +509,7 @@ function drawYardCrop(e, X, Y, t) {
 // Things there are many of (seats, beds, bins, desks) only show it when you are close; what is meant to be found by yourself never does.
 const RING_NO = /^(tome|secret|apin|yzone|cemst|hstair|exit|door|staff)$/, RING_CLOSE = /^(seat|bed|hbed|cbed|chair|sdesk|trash|gym|note|hdoor|hexit|gate|ranch|rgate)$/;
 function spotRing(s, px, py, isNear, t) {
-  if (isNear || RING_NO.test(s.type) || (s.type === 'lk' || s.type === 'lksky') && !lkOnC() || s.until && Date.now() + clockOff >= s.until || s.area === 'town' && projHides(s) || s.type === 'hdoor' && !hgDoor(s)) return;
+  if (isNear || RING_NO.test(s.type) || (s.type === 'lk' || s.type === 'lksky') && !lkOnC() || s.until && Date.now() + clockOff >= s.until || s.area === 'town' && projHides(s) || wkHides(s) || s.type === 'hdoor' && !hgDoor(s)) return;
   let a = .75 + Math.sin(t / 420 + s.x) * .15; const small = RING_CLOSE.test(s.type), o = small && P.get(myId);
   if (small) { const d = o ? Math.hypot(o.rx - s.x, o.ry - s.y) : 9; if (d > 3.5) return; a *= Math.min(1, 3.5 - d); }
   const rx = TS * (small ? .42 : .6), ry = rx * .48; ctx.save(); ctx.globalAlpha *= a;
@@ -616,7 +620,7 @@ function cropTint(id) {                         // the ripe crop's colour, for t
 }
 // 🏷️ floating tags over the beds (like an MMO field): neighbouring cells of the same crop share one tag
 // ✅ ripe (how many) · 💧 needs water · ⏳ growing (time left on the soonest)
-function cropTags() {
+function cropTags(X, Y) {
   const q = TAGQ.splice(0), now = Date.now() + clockOff, seen = new Array(q.length).fill(false);
   for (let i = 0; i < q.length; i++) {
     if (seen[i]) continue; const grp = [i]; seen[i] = true;
@@ -625,6 +629,7 @@ function cropTags() {
     const soon = Math.min(...cells.map(c => c[0][1] - now)), mm = soon > 0 ? `${Math.floor(soon / 60e3)}:${String(Math.ceil(soon % 60e3 / 1000) % 60).padStart(2, '0')}` : '';
     const x = cells.reduce((s, c) => s + c[1], 0) / cells.length, y = Math.min(...cells.map(c => c[2])), nm = G.items[cells[0][0][0]]?.name || '';
     const txt = ripe ? `✅ ${nm} เก็บได้ ${ripe}` : dry ? `💧 ${nm} รดน้ำ ${dry}` : `⏳ ${nm} ${mm}`;
+    if (!ripe && gzHides(x - X, y - Y - TS * .95)) continue;   // 🧟 not over the gardener's face
     sign(txt, x, y - TS * .95, { size: TS * .24, bg: ripe ? 'rgba(40,120,40,.92)' : dry ? 'rgba(30,90,170,.92)' : 'rgba(30,24,18,.8)' });
   }
 }

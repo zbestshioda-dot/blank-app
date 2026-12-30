@@ -6,7 +6,7 @@
 const CH = [
   { id: 'work', icon: '💼', name: 'งานและเงิน', money: 300, steps: [
     { id: 'job', text: 'ทำงานตามอาชีพ 1 ครั้ง (ไปที่ทำงาน แล้วกดปุ่มใหญ่)', did: ['job'], go: '@job' },
-    { id: 'bank', text: 'ฝากเงินที่ 🏦 ธนาคาร (เงินในธนาคารได้ดอกเบี้ย ไม่โดนล้วง)', did: ['bank.deposit', 'bankop'], chk: a => (a.bank || 0) > 0, go: 'bank' }] },
+    { id: 'bank', text: 'ฝากเงินที่ 🏦 ธนาคาร (เงินในธนาคารได้ดอกเบี้ย)', did: ['bank.deposit', 'bankop'], chk: a => (a.bank || 0) > 0, go: 'bank' }] },
   { id: 'home', icon: '🏠', name: 'บ้านของฉัน', money: 300, gems: 2, steps: [
     { id: 'go', text: 'กลับบ้าน (นั่งวินมอไซค์/รถเมล์ หรือเดินไปเอง)', did: ['gohome', 'hbed', 'hplace', 'hstair', 'decor', 'hstyle'] },
     { id: 'furn', text: 'จัดวางเฟอร์นิเจอร์ 1 ชิ้น (ในบ้าน กดปุ่ม 🛋️ จัดบ้าน)', did: ['hplace', 'decor'] },

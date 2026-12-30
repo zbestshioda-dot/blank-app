@@ -20,7 +20,7 @@ const dtHome = (r, h) => { const own = hdOwn(); return { box: own.filter(k => !f
   sort: (x, y) => { const fits = b => (hdCat(b) === 'garden') === !!r.yard; return fits(y) - fits(x) || furnGrade(G.shop.furniture[y]) - furnGrade(G.shop.furniture[x]); } }; };   // what belongs where you stand comes first
 const dtGang = g => { const own = (me.gang.gd || []).filter(k => /^g[gw]/.test(k) === !!g.gyard), at = k => !!me.gang.gp?.[k]; return { box: own.filter(k => !at(k)), out: own.filter(at), base: k => k.split('#')[0], name: gdName, spr: gdSpr, here: () => true, sort: () => 0 }; };
 function dtRow(r, g) {
-  const D = g ? dtGang(g) : dtHome(r, wd.houses[me.house]), style = !g && r.rk === 'house', tabs = [['box', 'ของ', D.box.length], ...(style ? [['floor', 'พื้น'], ['wall', 'ผนัง']] : []), ['out', 'วางแล้ว', D.out.length], ...(g ? [] : [['grow', 'ขยายบ้าน']])];
+  const D = g ? dtGang(g) : dtHome(r, wd.houses[me.house]), style = !g && r.rk === 'house', tabs = [['box', 'ของ', D.box.length], ...(style ? [['floor', 'พื้น'], ['wall', 'ผนัง']] : []), ['out', 'วางแล้ว', D.out.length], ...(r.yard && !g ? [['hens', 'ไก่']] : []), ...(g ? [] : [['grow', 'ขยายบ้าน']])];
   if (!tabs.some(t => t[0] === DT.tab)) DT.tab = 'box';
   let chips = '', row;
   if (DT.tab === 'floor' || DT.tab === 'wall') { const isF = DT.tab === 'floor', fl = r.floor || 1, now = houseStyle({ house: me.house, floor: fl })[isF ? 0 : 1], defs = isF ? G.shop.hfloors : G.shop.hwalls, have = (isF ? me.hfl : me.hwl) || [];
@@ -74,6 +74,7 @@ function dtBind(el) {
   el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || el._mv) return; const d = b.dataset, tab = t => { DT.tab = t; decoTray(); };
     if (d.k) return dtTake(d.k);
     FX.play('click');
+    if (d.t === 'hens') { endPick(); return openPanel({ kind: 'hens' }); }   // 🐔 henview.js
     if (d.t === 'grow') { endPick(); return openPanel({ kind: 'myhome' }); }
     if (d.t) return tab(d.t);
     if (d.c) { DT.cat = d.c; return decoTray(); }

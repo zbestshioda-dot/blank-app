@@ -140,9 +140,9 @@ const SV_SHOP = {
     const ok = Object.entries(G.outfitDefs).filter(([, o]) => (o.price || o.gems) && !o.nosale && (!o.adm || me.admin)), w = G.outfitDefs[fsWant];
     if (w) { p.oc = w.cat; p.sv = 'o:' + fsWant; p.svn = 1; fsWant = ''; }   // 👗 tapped in the diamond shop: straight to it
     return { key: 'oc', nm: 'ร้านแฟชั่น', info: `${hoursTxt('fashion')} · ชุดใส่ทับทั้งตัว ซื้อครั้งเดียว ถอดและใส่ได้ฟรีตลอด · แต่งตัวใหม่แล้วมีความสุขเพิ่ม · ย้อมผมที่ร้านทำผม 💈`,
-      cats: [['casual', '👕', 'ลำลอง'], ['thai', '👘', 'ไทยและเทศกาล'], ['costume', '🎭', 'คอสตูม']],
-      list: c => ok.filter(([, o]) => o.cat === c).map(([id]) => SV_MK.o(p.st, id, p)).sort((a, b) => (a.own || 0) - (b.own || 0) || !!b.nw - !!a.nw || !!a.soon - !!b.soon || !!a.gem - !!b.gem || (a.gem || a.lc) - (b.gem || b.lc)),
-      top: p.svq === undefined ? foxBox() + maskBox() : '' };
+      cats: [...(dropNew() ? [['new', '✨', 'ชุดใหม่']] : []), ['casual', '👕', 'ลำลอง'], ['thai', '👘', 'ไทยและเทศกาล'], ['costume', '🎭', 'คอสตูม']],
+      list: c => ok.filter(([, o]) => c === 'new' ? o.on === dropNew()?.at : o.cat === c).map(([id]) => SV_MK.o(p.st, id, p)).sort((a, b) => (a.own || 0) - (b.own || 0) || !!b.nw - !!a.nw || !!a.soon - !!b.soon || !!a.gem - !!b.gem || (a.gem || a.lc) - (b.gem || b.lc)),
+      top: p.svq === undefined ? dropBox() + (dropNew() && (p.oc || 'new') === 'new' ? '' : foxBox() + maskBox()) : '' };
   },
   barber(p) {
     return { key: 'bt', nm: 'ร้านทำผม', info: `${hoursTxt('barber')} · ทำผมใหม่แล้วมีความสุขเพิ่ม · แบบที่เคยทำแล้วเปลี่ยนกลับมาได้ฟรี`,

@@ -4,8 +4,8 @@ const D = require('./data'), GR = require('./gear'), GYMBEAT = require('./gymbea
   WPAY = require('./workpay');
 module.exports = town => {
   const {
-    addItem, addXp, allJobs, apply, areaId, arrestAct, bailAct, begSpot, boost, cd, clamp, crimeAct, depressed, detAct, docAmb, earn, ghostGive, hCap,
-    jobGame, jobPay, joy, markMe, misAct, money, nearPlayer, need, now, placeOrder, quest, rbAct, resign, riderAct, rint, rivalSpawn, send, sendRoster,
+    addItem, addXp, allJobs, apply, areaId, arrestAct, bailAct, begSpot, boost, cd, clamp, depressed, detAct, docAmb, earn, ghostGive, hCap,
+    jobGame, jobPay, joy, markMe, misAct, money, nearPlayer, need, now, placeOrder, quest, resign, riderAct, rint, send, sendRoster,
     shadowAct, shiftAct, standUp, stat, studyAct, toast, utAct, utCraft, workRow,
   } = town;
   return {
@@ -42,7 +42,6 @@ module.exports = town => {
       const m2 = begSpot(a);
       return toast(a, `นั่งขอทานตรงนี้แล้ว ${m2 >= 1.1 ? '— ทำเลดี คนผ่านเยอะ 👍' : m2 >= 0.9 ? '— คนผ่านพอสมควร' : '— ที่นี่คนผ่านน้อย ลองไปหน้าร้านหรือจัตุรัส'} (เดินเพื่อลุก)`, '🥣');
     },
-    crime: (a, m) => crimeAct(a, m),
     arrest: (a, m) => arrestAct(a, m),
     bail: (a, m) => bailAct(a, m),
     shamanjoin: (a, m) => {   // 🧿 the black shaman walks the town pavements: at virtue -1000 he lets you become his apprentice
@@ -75,8 +74,6 @@ module.exports = town => {
     det: (a, m) => detAct(a, m),
     ut: (a, m) => m.op === 'craft' ? utCraft(a, m.id) : utAct(a, m),
     shadow: (a, m) => shadowAct(a, m),
-    rb: (a, m) => rbAct(a, m),
-    rbseek: (a, m) => { if (a.career !== 'rider' && !allJobs(a)) return; if (a.rival || a.rb) return toast(a, 'มีไรเดอร์ส้มอยู่แล้ว ตามจุดสีส้มบนมินิแมพ', '🧡', false); if (now() < (a.rbSeekAt || 0)) return toast(a, `ยังไม่มีข่าว รออีก ${Math.ceil((a.rbSeekAt - now()) / 1000)} วินาที`, '⏳', false); a.rbSeekAt = now() + 60000; if (!rivalSpawn(a, 1)) toast(a, 'ออกไปข้างนอกในตัวเมืองก่อนนะ', '🏙️', false); return; },
     resign: (a, m) => resign(a),
     jg: (a, m) => jobGame(a, m),
     sh: (a, m) => shiftAct(a, m),

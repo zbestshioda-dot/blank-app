@@ -333,6 +333,7 @@ button.x::before{content:'✕';color:#fff;font:700 18px/1 var(--ui);text-shadow:
 /* 🎬 newcomer intro: bus cutscene → hospital wake-up with พี่ฟ้า */
 
 @keyframes nbBounce{0%{transform:scale(.2) translateY(60px);opacity:0}60%{transform:scale(1.12)}80%{transform:scale(.95)}100%{transform:scale(1);opacity:1}}
+.nbEgg>div{min-width:min(300px,84vw);box-sizing:border-box}
 .nbEgg input{width:100%;box-sizing:border-box;margin-top:10px;padding:10px;border-radius:10px;border:2px solid #f0c96a;font-size:16px;text-align:center}
 .nbEggPic.wob{animation:nbWob .6s ease}@keyframes nbWob{25%{transform:rotate(-14deg) scale(1.05)}50%{transform:rotate(12deg)}75%{transform:rotate(-6deg)}}
 .nbPwa>div{animation:nbBounce .7s cubic-bezier(.3,1.6,.5,1) both}

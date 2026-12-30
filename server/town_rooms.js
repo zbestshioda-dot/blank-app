@@ -54,8 +54,6 @@ function enterRoom(a, m) {
   if (areaId(a) !== s.area || Math.hypot(a.x - s.x, a.y - s.y) > s.r + 1.2) return toast(a, 'เดินไปที่ประตูก่อน', '🚪', false);
   const master = isAdmin(a) && a.god?.doors;              // god mode: every door opens
   if (s.renov && !master) return toast(a, `${s.label} ปิดปรับปรุงชั่วคราว 🚧`, '🚧', false);
-  if (town.wwIn(a)) return toast(a, '🌕 คืนหมาป่า: ประตูทุกบานปิดตายสำหรับผู้เข้าร่วม! อยู่ข้างนอกแล้ววิ่งหนีให้รอด', '🐺', false);
-  if (town.znIn(a)) return toast(a, '🧟 คืนปล่อยผี: ประตูทุกบานปิดตายสำหรับผู้เข้าร่วม! อยู่นอกอาคารแล้วหนีให้รอด', '🧟', false);
   const riderIn = s.bld === 'restaurant' && [...town.orders.values()].some(o => o.rider === a && o.state === 'taken');   // a rider with food to collect may slip in the back door
   if (s.house === undefined && !buildingOpen(s.bld) && !master && !riderIn && !nightPass(a)) {
     const o = D.HOURS[s.bld];
@@ -106,7 +104,7 @@ function gardHire(a) {
   a.gdn = to; let n = 0;
   for (const o of beds) { const pl = a.ycrops?.[o]; if (pl?.[2] === 0 && pl[1] > t) { gardCrop(a, pl, t); n++; } }
   a.sd = true; markMe(a); town.wdAt = 0;
-  return toast(a, n ? `จ้างคนสวนแล้ว รดน้ำให้ ${n} ช่อง` : 'จ้างคนสวนแล้ว หว่านปุ๊บรดน้ำให้ปั๊บ', '🌱');
+  return toast(a, n ? `พี่เปื่อยมาแล้ว รดน้ำให้ ${n} ช่อง` : 'พี่เปื่อยมาแล้ว หว่านปุ๊บรดน้ำให้ปั๊บ', '🧟');
 }
 // 🧰 the tool swung in the garden (0 hoe, 1 watering can, 2 seed bag, 3 picking by hand): everyone in the same area sees it in the hand
 function ftool(a, k) { const s = JSON.stringify({ t: 'ftool', id: a.id, k }), ar = areaId(a); for (const b of online.values()) if (b.ws?.readyState === 1 && areaId(b) === ar) b.ws.send(s); }

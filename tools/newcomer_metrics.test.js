@@ -10,8 +10,8 @@ const players = Array.from({ length: 10 }, (_, i) => ({
   login: 'mock' + i, created: i ? 11 : 10, seen: i ? [11, 19] : [10, 11, 17]
 }));
 players.push({ login: 'pending', created: 19, seen: [19, 20] });
-const ctx = { NBM, dayNum: (d = 20) => d, accounts: players, isAdmin: () => false };
-vm.runInNewContext(server.slice(server.indexOf('function adminStats()'), server.indexOf('  const payDays =')) +
+const ctx = { NBM, DR: require('../server/dayrows'), payOrders: {}, town: { payOrders: {} }, dayNum: (d = 20) => d, accounts: players, isAdmin: () => false };
+vm.runInNewContext(server.slice(server.indexOf('function adminStats()'), server.indexOf('  // 🌱 where newcomers stop: players who joined')) +
   'return S; } result = adminStats()', ctx);
 const S = ctx.result;
 assert.equal(S.retention.d1.pct, 10);
@@ -31,14 +31,14 @@ Object.assign(S, { total: 11, nbStep: [], nbN: 0, wN: 0 });
 S.thb[1] = 1200;
 ctx.esc = String;
 ctx.B = label => label;
-Object.assign(ctx, { FKPOP: {}, FN: {}, svJ: JSON.stringify, fkTop: (a, m, t) => t, gvHd: (t, u = '') => t + u });
+Object.assign(ctx, { $: () => ({ addEventListener() {} }), addEventListener() {}, FKPOP: {}, FN: {}, svJ: JSON.stringify, fkTop: (a, m, t) => t, gvHd: (t, u = '') => t + u });
 vm.runInNewContext(page.slice(page.indexOf('let aStats ='), page.indexOf('// 💎 top-up orders')) +
   "aStats = result; html = ['', 'new', 'use', 'eco'].map(gt => aStatsHtml({ gt })).join('')", ctx);
 assert.match(ctx.html, /฿1,200/);
 assert.match(ctx.html, /เป้าแนะนำ 30%/); assert.match(ctx.html, /ถึงเป้า \d จาก 5/);
 assert.match(ctx.html, /1 จาก 10 คน/);
 assert.match(ctx.html, /10 นาทีแรกหลังสมัคร<small>4 คน/);
-assert.doesNotMatch(ctx.html, /NaN/);
+assert.doesNotMatch(ctx.html, /NaN/); assert.match(ctx.html, /class="gdS" data-s="sd14"/); assert.match(ctx.html, /30 วัน<\/button>/);   // the chart one drags
 ctx.W = { newN: Array(30).fill(10), active: [...Array(22).fill(100), ...Array(7).fill(120), 5], goals: { active: 150 } };
 vm.runInNewContext("wk = gdWk(W, 'active')", ctx); assert.deepEqual([ctx.wk.a, ctx.wk.b, ctx.wk.d, ctx.wk.goal, ctx.wk.at], [120, 100, 20, 150, 80]);   // today (5) is not over: left out
 console.log('ok   exact-day weighted retention, first ten minutes, admin summary');

@@ -35,7 +35,7 @@ function npcPlate(label) {
 function nameAndBubble(...a) { if (NAMEQ) NAMEQ.push([a, ctx.globalAlpha]); else nameAndBubble0(...a); }
 let MYTAG = 0;   // screen y of the top of your own name/title stack
 function nameAndBubble0(p, px, top, mine, t = performance.now()) {
-  if (p._disg || p._pv) return;   // 🎭 a disguised human shows no name and no chat (_pv: the small picture of your own effects, fxplace.js)
+  if (p._pv) return;   // (_pv: the small picture of your own effects, fxplace.js)
   if (dlgQ) return;   // 💬 talk box open: name tags step aside so the portrait stands clear
   if (p.crowd) return;   // passers-by in the park and the temple: no name tags
   if (p.nn) return chatOnly(p, px, top - TS * .22, t);   // an admin who hid their own name and title (God panel)
@@ -89,30 +89,6 @@ function nameAndBubble0(p, px, top, mine, t = performance.now()) {
     else if (p.adm || p.tr >= 5) { const c0 = p.adm ? '#ffd34d' : RAR_COL[5], w = tb.w, g = ctx.createLinearGradient(tx - w / 2, 0, tx + w / 2, 0), sh = (t / 1400) % 1; g.addColorStop(0, c0); g.addColorStop(Math.max(0, sh - .15), c0); g.addColorStop(sh, '#fffbe6'); g.addColorStop(Math.min(1, sh + .15), c0); g.addColorStop(1, p.adm ? '#ffb52e' : '#ff8a1e'); ctx.fillStyle = g; }
     else ctx.fillStyle = RAR_COL[p.tr] || '#ffd34d';
     ctx.fillText(`«${T1}»`, tx, ty); ctx.shadowBlur = 0;
-  }
-  if (!p.npc) {
-    let evTag = null;
-    if (WW.ph === 'on' && !(p.id !== myId && wwHidden(p.id))) {
-      if (WW.wolves?.includes(p.id)) evTag = [p.id === WW.wolf ? '👑🐺 โฮสหมาป่า' : '🐺 หมาป่า', 'rgba(124,42,232,.95)', '#fff'];
-      else if (WW.aliveIds?.includes(p.id)) evTag = ['🏃 ผู้เข้าร่วม', 'rgba(217,72,15,.94)', '#fff'];
-      else evTag = ['🛡️ ไม่ร่วมกิจ', 'rgba(45,52,64,.76)', '#cbd5e1'];
-    } else if (WW.ph === 'warn' && WW.joinedIds?.includes(p.id)) {
-      evTag = ['🐺 เข้าร่วมแล้ว', 'rgba(124,42,232,.92)', '#fff'];
-    } else if (ZN.ph === 'on') {
-      if (ZN.aliveIds?.includes(p.id)) evTag = ['🧟 ผู้รอดชีวิต', 'rgba(31,157,85,.95)', '#fff'];
-      else if (ZN.deadIds?.includes(p.id)) evTag = ['💀 โดนกัดแล้ว', 'rgba(140,28,28,.88)', '#ffd6d6'];
-      else evTag = ['🛡️ ไม่ร่วมกิจ', 'rgba(45,52,64,.76)', '#cbd5e1'];
-    } else if (ZN.ph === 'warn' && ZN.joinedIds?.includes(p.id)) {
-      evTag = ['🧟 เข้าร่วมแล้ว', 'rgba(31,157,85,.92)', '#fff'];
-    }
-    if (evTag) {
-      const eFs = Math.max(9.5, Math.round(TS * .21)), eh = eFs * 1.32, ey = yTop - GAP - eh / 2;
-      sign(evTag[0], px, ey, { size: eFs, h: eh, bg: evTag[1], color: evTag[2] }); yTop = ey - eh / 2;
-    }
-  }
-  if (ZWIN.ids.has(p.id) && t < ZWIN.until && !p.npc) {   // zombie-night survivors wear a gold tag for a while
-    const zFs = Math.max(10, Math.round(TS * .22)), zh = zFs * 1.3, zy = yTop - GAP - zh / 2 + Math.sin(t / 260) * 1.5;
-    sign('🏆 ผู้รอดชีวิต', px, zy, { size: zFs, h: zh, bg: 'rgba(255,196,40,.95)', color: '#3a2400' }); yTop = zy - zh / 2;
   }
   if (p.emo && performance.now() < p.emoT) {
     const k = 1 - (p.emoT - performance.now()) / 4200, by = yTop - TS * .42 - Math.sin(Math.min(1, k * 4) * Math.PI / 2) * TS * .25;

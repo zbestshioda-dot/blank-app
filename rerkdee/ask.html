@@ -1,0 +1,29 @@
+<!-- Asking an AI: off. server.js puts this back at the ask mark of index.html when ASK=on -->
+<section class="ask" id="ask"><div class="wrap">
+  <div class="a-head">
+    <h2 id="ah">ถามต่อได้ เหมือนคุยกับคนที่เปิดผังดวงคุณค้างไว้</h2>
+    <p>AI ตอบจากผังดวงของคุณ และบอกว่าอ่านจากดาวดวงไหน ภพไหน</p>
+    <p class="who" id="aw"></p>
+    <a class="go gold" id="ago" href="#form">ผูกดวงก่อน แล้วถามได้เลย</a>
+  </div>
+  <div class="talk" id="chat" hidden>
+    <div class="log" id="log" role="log" aria-labelledby="ah"></div>
+    <div class="topics" id="tips" role="group" aria-label="คำถามแนะนำ"></div>
+    <form id="qf" novalidate>
+      <label for="q">คำถามของคุณ</label>
+      <div class="qrow"><textarea id="q" rows="1" maxlength="300" enterkeyhint="send" placeholder="เช่น ช่วงนี้ควรเริ่มอะไรใหม่ไหม" aria-describedby="qe qn"></textarea><button class="go gold" id="qs" type="submit">ถาม</button></div>
+      <p class="qe" id="qe" role="alert"></p>
+      <p class="qn" id="qn">คำถาม ตำแหน่งดาวในผัง และวันในสัปดาห์ที่เกิด จะส่งให้ AI ของ Google ตอบ ช่องวันเกิดและจังหวัดไม่ถูกส่งไป</p>
+    </form>
+  </div>
+  <div class="talk" id="demo">
+    <p class="ex">ตัวอย่างบทสนทนา ใช้ดวงสมมติ ลัคนาราศีสิงห์</p>
+    <dl>
+      <dt>อยากย้ายงาน ควรรอหรือไปเลย</dt>
+      <dd><p>ภพการงานของคุณอยู่ราศีพฤษภ มีศุกร์เป็นเจ้าเรือน และศุกร์ไปอยู่ภพรายได้ งานกับเงินของคุณจึงโยงกันแน่น ถ้าที่ใหม่ให้รายได้ชัดกว่าเดิม ดวงข้อนี้หนุนให้ไป</p><p class="ref">อ่านจาก <b>กัมมะ</b> ราศีพฤษภ, <b>ศุกร์</b> ในภพลาภะ</p></dd>
+      <dt>แล้วถ้าที่ใหม่เงินเท่าเดิมล่ะ</dt>
+      <dd><p>เหตุผลจากดวงข้อนี้ก็อ่อนลง ลองเทียบเรื่องอื่นแทน เช่น เวลา หัวหน้า และสิ่งที่จะได้เรียนรู้ ดวงบอกแนวโน้มได้ แต่คนตัดสินใจคือคุณ</p><p class="ref">อ่านจาก <b>ศุกร์</b> ในภพลาภะ</p></dd>
+    </dl>
+  </div>
+</div></section>
+<script src="chat.js" defer></script>

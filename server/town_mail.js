@@ -30,7 +30,7 @@ function festTick() {
   const S = FEST.show(now(), 16e3); if (S && nyShown !== S.mid) { nyShown = S.mid; setTimeout(nyShow, S.wait, S.year); }
   for (const o of online.values()) festGive(o);
 }
-setInterval(() => { try { festTick(); town.riftTick(); } catch (e) { console.error('festTick', e); } }, 15e3).unref?.();
+setInterval(() => { try { festTick(); } catch (e) { console.error('festTick', e); } }, 15e3).unref?.();
 const mailTrim = L => { for (let i = L.length - 1; L.length > 50 && i >= 0; i--) if (!(L[i].gift && !L[i].got)) L.splice(i, 1); return L; };   // the newest 50, but an unclaimed gift is never pushed out
 function sysMail(o, text, gift, from = '🏙️ เมือง Lifetown', go) {   // go: the letter's button also opens that window (public/gang.js 'mail')
   mailTrim(o.mail = [{ id: now() + '' + (town.mailSeq = (town.mailSeq + 1) % 1000), from, text, t: now(), read: 0, ...(gift ? { gift, got: 0 } : {}), ...(go ? { go } : {}) }, ...(o.mail || [])]);

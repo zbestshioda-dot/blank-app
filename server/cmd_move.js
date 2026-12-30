@@ -1,12 +1,11 @@
 'use strict';
 // 🚶 moving about, vehicles, what is in your hand and bag. What the page asks → who does it (how it works: server/cmd.js).
-const CRIME = require('./crime'), D = require('./data'), HOLD = require('./hold'), NBM = require('./newbie'), VP = require('./vpaint'),
-  WWRIDE = require('./wwride');
+const CRIME = require('./crime'), D = require('./data'), HOLD = require('./hold'), NBM = require('./newbie'), VP = require('./vpaint');
 module.exports = town => {
   const {
     EMOJIS, ST, UMB, addItem, areaId, bots, cd, cleanText, dist, enterRoom, ev, exitRoom, fbKick, flingOff, goHome, hasLic, hasUmb, hatchEgg, hopOff,
-    inJail, joy, markMe, money, moveCap, nbEv, now, online, passengersOf, pay, place, presenceChanged, rideOff, riding, send, sendRoster, specChanged,
-    standNear, standUp, taxiCall, teleport, toast, umbNpc, useItem, wwIn, znIn,
+    inJail, joy, markMe, money, moveCap, nbEv, now, online, passengersOf, pay, place, presenceChanged, rideOff, riding, send, sendRoster,
+    standNear, standUp, taxiCall, teleport, toast, umbNpc, useItem,
   } = town;
   return {
     kick: (a, m) => fbKick(a, m),
@@ -31,7 +30,6 @@ module.exports = town => {
     },
     use: (a, m) => D.ITEMS[m.item]?.egg ? (cd(a, 'use', 600) && hatchEgg(a, m.item)) : useItem(a, m.item),
     pn: (a, m) => { a.pn = String(m.k || '').slice(0, 24); return; },   // the window that is open (its name only): for an admin who follows this player
-    spec: (a, m) => { const id = Math.trunc(+m.id) || 0; if (a.specOn !== id) { a.specOn = id; specChanged(); } return; },
     rest: (a, m) => {
       if (a.down) return;
       if (riding(a) && passengersOf(a).length) return flingOff(a);   // 🤸 the driver's rest button flings passengers off
@@ -77,7 +75,6 @@ module.exports = town => {
       if (!from || from.type !== 'transit' || !to || to.type !== 'transit' || (!home && from === to)) return;
       if (areaId(a) !== from.area || Math.hypot(a.x - from.x, a.y - from.y) > (from.r || 1.9) + 1.5) return toast(a, 'เดินเข้าไปใกล้จุดวิน/ป้ายรถเมล์ก่อน', '📍', false);
       if (home && !a.hown) return toast(a, 'คุณยังไม่มีบ้าน', '🏠', false);
-      if (home && (wwIn(a) || znIn(a))) return toast(a, 'คุณเข้าร่วมกิจกรรมอยู่ กลับบ้านไม่ได้จนกว่าจะจบ!', '🚫', false);
       const freeNb = NBM.isV2(a) && !a.nb?.done;
       const fee = freeNb ? 0 : (from.fee || 5);
       if (fee > 0 && !pay(a, fee)) return;
@@ -101,7 +98,6 @@ module.exports = town => {
         const v = D.VEHICLES[k]; if (!v || !(a.vehicles || []).includes(k)) return;
         if (a.cast) return toast(a, 'เก็บเบ็ดก่อนถึงจะขึ้นรถได้', '🎣', false);
         if (areaId(a) === 'toxic') return toast(a, '⛏️ ในเหมืองป่าพิษห้ามใช้พาหนะ เดินเท่านั้น', '⛏️', false);
-        { const w = WWRIDE.rideBlock(town.ww, a.id); if (w) return toast(a, w, '🐺', false); }
         if (a.pass) hopOff(a);
         if (v.license && !hasLic(a, v.license)) return send(a, { t: 'needlic', why: `ขับ${v.name}` });
         a.ride = k;

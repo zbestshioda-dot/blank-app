@@ -10,7 +10,7 @@ window.LTFOLK = { V: 1, CAT: 3, w: 126, h: 122, fx: 63, fy: 118, says: ['เป�
     if (m.say !== undefined && on) say.innerHTML = '<span>ชีวิตนี้ </span>' + (m.say < 0 ? '<b>ปั้นได้!</b>' : `<b>${still ? 'เป็นอะไร' : F.says[m.say]}</b><span>ก็ได้</span>`);
   };
   function boot() {   // once, when the login page is done loading: the worker and every picture are ready before the screen opens (a hidden screen fetches none of its own)
-    if (S) return; for (const f of ['street_' + (innerWidth > innerHeight ? 'l' : 'p') + '_soft.webp?v=1', 'lb_l.webp?v=2', 'lb_c.webp?v=2', 'lb_r.webp?v=2', 'lf_c.webp?v=2']) new Image().src = 'assets/login/' + f;
+    if (S) return; for (const f of [innerWidth > innerHeight ? 'street_l_soft.webp?v=1' : 'street_p_soft.webp?v=2', 'loadbar.webp?v=1', 'loadfill.webp?v=1']) new Image().src = 'assets/login/' + f;
     const cv = $('ldCat'), lv = $('ldLeaves'), here = (a, b) => { S = window.ldStage({ F, still, cv: a, lv: b }, out); };
     try {
       const w = new Worker('loadwalk.js'), a = cv.transferControlToOffscreen(), b = lv.transferControlToOffscreen(); w.onmessage = e => out(e.data); w.postMessage({ F, still, cv: a, lv: b }, [a, b]); S = m => w.postMessage(m);

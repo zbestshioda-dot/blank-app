@@ -16,7 +16,7 @@ function khSign(px, yTop, t) {
 function khTick() {
   const m = P.get(myId), t = performance.now(); if (!m || !me || !G) return;
   const d = Math.hypot(m.x - KH.x, m.y - KH.y); KH.x = m.x; KH.y = m.y; if (d > .05) { KH.still = t; if (d < 6) KH.walk += d; KH.sign = 0; }
-  if (obOn() || ngBusy() || $('#notices').firstChild || !$('#selfMenu')?.isConnected && $('#selfMenu')) return;
+  if (obOn() || NXT.want || ngBusy() || $('#notices').firstChild || !$('#selfMenu')?.isConnected && $('#selfMenu')) return;
   if (!khHas('self') && me.career !== 'none' && !roomOf(m.x, m.y) && !m.pose && t - KH.still > 9000 && t > KH.next) { KH.sign = t + 7000; KH.next = t + 150e3; return; }
   if (t < 60e3 || t - KH.at < 180e3 || t - KH.still < 1200 || KH.sign > t) return;
   const f = KH_TIP.find(([k, when]) => !khHas(k) && when()); if (!f) return;

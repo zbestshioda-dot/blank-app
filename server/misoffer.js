@@ -8,4 +8,7 @@ function offers(list, recent = [], rnd = Math.random) {
   return out;
 }
 const view = (list, L) => L.map(i => ({ i, t: list[i][0], icon: list[i][1], s: list[i][2], k: [...new Set(list[i][3].map(x => x[0]))] }));
-module.exports = { N, offers, view };
+// ⏭️ a job just finished: the next one can be taken from where you stand for ON ms, no walk back to the desk (user-set 28 Dec: players said missions took too long). Only ordinary missions of your own job; the exam and the job's story stay at the desk
+const ON = 180000;
+const onward = (a, car, t, mode) => !mode && !!car && car === a.career && (a.misOn || 0) > t;
+module.exports = { N, ON, offers, onward, view };

@@ -2,7 +2,7 @@
 // 🌱 newcomers: first days, starter goals, signs, inviting friends, the town book: what runs in town. Rules = the files required here. Moved out of index.js (how it is joined: server/cmd.js `join`);
 // a value index.js replaces is read and written as `town.name`, so is what a part further down the list in index.js gives.
 const CHEF = require('./chef'), CTC = require('./contacts'), D = require('./data'), ANYF = require('./anyfish')(D.ANY), FARM = require('./farm'), NBM = require('./newbie'), NX = require('./nextgoal'),
-  OB = require('./onboard'), Q = require('./quests'), TGD = require('./tguide'), TR = require('./tour');
+  OB = require('./onboard'), PUSH = require('./push'), Q = require('./quests'), TGD = require('./tguide'), TR = require('./tour');
 module.exports = town => {
 const {
   ST, accounts, areaId, credit, earn, feed, furnOf, givePet, inOwnHome, isAdmin, jobPay, ledSweep, lk, lvl, markMe, money, now, send, stat, sysMail, toast,
@@ -15,6 +15,8 @@ function nbDaily(a) {
   if (NBM.eggReady(a, day)) { a.nb.egg.h = day; a.sd = true; const id = givePet(a), n = a.nb.egg.n; if (id && n) { a.pnames = { ...(a.pnames || {}), [id]: n }; markMe(a); town.sendRoster(); } }
   if (NBM.giftDue(a, day, town.dayKeyAt(a.nb.t0))) { a.nb.g2 = day; NBM.mark(a, 'day2', now()); sysMail(a, '🎁 ยินดีต้อนรับกลับมาวันที่ 2!\n\nดีใจที่กลับมาเล่นนะ นี่ของขวัญจากเมือง: 🛴 สกู๊ตเตอร์ไฟฟ้าฟรี! เปิดรับได้เลย', NBM.GIFT2); }
 }
+// 🔔 the newcomer's egg hatched while they are away: the phone says so once
+setInterval(() => { try { const t = now(), day = town.dayKey(); for (const o of accounts.values()) if (NBM.eggCall(o, day, t)) { const e = o.nb.egg; e.s = 1; o.sd = true; town.dirty = true; PUSH.send(o, '🐣 ไข่ของคุณฟักแล้ว!', `${e.n ? 'เจ้า' + e.n : 'ลูกสัตว์ตัวแรก'}ออกจากไข่แล้ว เข้ามาดูว่าเป็นตัวอะไร`, { tag: 'nbegg' }); } } catch (e) { console.error('nbEggTick', e.message); } }, 60e3).unref?.();
 // ------------------------------------------------------------------ invite friends: a code to share; the new player gets an egg, the inviter an egg + 10 gems (in the mailbox)
 const REF = { gems: 10, max: 20, newHours: 72, needMin: 30 };   // the inviter is paid once the friend has really played 30 minutes
 function refCode(a) {
@@ -131,7 +133,7 @@ function obEv(a, key) {
   earn(a, r.money, true); if (r.gems) a.gems = (a.gems || 0) + r.gems;
   toast(a, r.fin ? `🎉 จบช่วงเริ่มต้นแล้ว! ได้ ${money(r.money)} + 💎${r.gems} · ปุ่มทั้งหมดเปิดแล้ว` : `✅ ${r.step.text} · ได้ ${money(r.money)}`, r.fin ? '🎉' : '✅');
   send(a, { t: 'ob', s: a.ob.s, fin: r.fin ? 1 : 0 }); markMe(a);
-  if (r.fin) nxStart(a);
+  if (r.fin) { nxStart(a); town.meetAsk(a, 'dam', 1); }
 }
 // 🪧 three signs after the starter goals (rules: server/nextgoal.js). Every nxEv call sits where the thing really worked, never on the tap alone
 let nxQuiet = false, nxSeen = 0;   // too many ✕ across the town: the signs stop coming up by themselves (looked at once an hour)
@@ -159,9 +161,9 @@ function wayPick(a, k) {
   const go = OB.WAYS[k] ? NX.way(a, nxCtx(a), OB.WAYS[k], OB.WAY_PAY) : ''; nxGift(a, go);
   markMe(a); send(a, { t: 'way', k, go }); if (OB.WAYS[k] && !go) send(a, { t: 'next', pop: 1 });
 }
-function wayEnd(a) { earn(a, OB.END.money, true); a.gems = (a.gems || 0) + OB.END.gems; toast(a, `🎉 เริ่มชีวิตใหม่ได้แล้ว! ได้อีก ${money(OB.END.money)} + 💎${OB.END.gems}`, '🎉'); }
+function wayEnd(a) { earn(a, OB.END.money, true); a.gems = (a.gems || 0) + OB.END.gems; toast(a, `🎉 เริ่มชีวิตใหม่ได้แล้ว! ได้อีก ${money(OB.END.money)} + 💎${OB.END.gems}`, '🎉'); town.meetAsk(a, 'dam', 1); }   // 📅 the first life ends with something for tomorrow
 function nxEv(a, key, n = 1) {
-  town.mtEv(a, key);   // 🤝 the pair book of a newcomer and a helper (town_mentor.js): the helper has no signs
+  town.meetEv(a, key); town.mtEv(a, key);   // 📅 an appointment (town_meet.js) · 🤝 the pair book of a newcomer and a helper (town_mentor.js): the helper has no signs
   if (!a.nx) return;
   const r = NX.ev(a, key, n, () => nxCtx(a), town.dayKey()); if (!r) return;
   markMe(a); if (!r.done) return;
@@ -183,7 +185,7 @@ function nxOpen(a, i) {   // 🎁 the box of five goals: one of the three gifts
 
 // 📔 the town book (rules: server/tour.js). Every change of a player ends in meView: that is where a new stamp is noticed, whatever way it was earned
 function tourSync(a) {
-  const r = TR.sync(a, town.dayNum()); if (!r.first && !r.got.length) return; a.sd = true; town.dirty = true;
+  const r = TR.sync(a, town.dayNum()), n = (!a.ob || a.ob.done) && TR.daily(a, town.dayNum()); if (!r.first && !r.got.length && !n) return; a.sd = true; town.dirty = true;   // (n: today's "ลองอันนี้", not before the first lessons are over)
   if (r.got.length && a.ws) setImmediate(() => { if (!a.ws) return; send(a, { t: 'tour', got: r.got }); for (const k of r.got) nxEv(a, 't.' + k); });
 }
 const tourSee = a => { if (a.guest) return null; tourSync(a); return TR.view(a); };

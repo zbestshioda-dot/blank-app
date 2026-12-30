@@ -209,7 +209,8 @@ const FN = {
     const nm = esc(G.items[m.item].name), T = m.q === 'order' ? [`ส่ง <b>${nm}</b> ${m.n} ตัว ตามออเดอร์ ได้ ${money(m.sum)}?`, 'ส่งเลย'] : m.q === 'sell' ? [`ขาย <b>${nm}</b> ทั้งหมด ${m.n} ตัว (~${money(m.sum)})?`, 'ขายเลย'] : [`ปล่อย <b>${nm}</b> 1 ตัว คืนสระบัว?<br><small>ตัวต่อไปแตะแล้วปล่อยเลย จนกว่าจะปิดหน้านี้</small>`, 'ปล่อยเลย'];
     popup(T[0], [[T[1], 'primary', () => { if (m.q === 'free' && panel) panel.freeOk = 1; send(m.m); }], ['ยกเลิก', '', () => { }]], 10000);
   },
-  fishSellAll(m) { popup(`💰 ยืนยันขายปลาทั้งหมดที่ไม่ได้ล็อก <b>${m.cnt} ตัว</b> (~${money(m.val)})?`, [['💰 ขายทั้งหมด', 'warn', () => send({ t: 'act', st: m.st, a: 'sellall', skip: [...LOCKS] })], ['ยกเลิก', '', () => { }]], 10000); },
+  fishSellAll(m) { if (obOn() && me.ob.id === 'sell') return send({ t: 'act', st: m.st, a: 'sellall', skip: [...LOCKS] });   // 🎓 the first fish: sold on the first tap, no second question
+    popup(`💰 ยืนยันขายปลาทั้งหมดที่ไม่ได้ล็อก <b>${m.cnt} ตัว</b> (~${money(m.val)})?`, [['💰 ขายทั้งหมด', 'warn', () => send({ t: 'act', st: m.st, a: 'sellall', skip: [...LOCKS] })], ['ยกเลิก', '', () => { }]], 10000); },
   grevStar(m) { if (panel?.kind === 'grev') { const el = $('#grevTxt'); if (el) panel.draft = el.value; panel.stars = m.s; refreshPanel(true); } },
   grevPost(m, root) { const txt = (root.querySelector('#grevTxt')?.value || '').trim(); if (txt.length < 2) return toast('พิมพ์ข้อความรีวิวอย่างน้อย 2 ตัวอักษรนะ', '⭐', false); if (send({ t: 'grev', op: 'post', stars: panel?.stars || window.GREV?.mine?.stars || 5, text: txt }) && panel) delete panel.draft; },
   phMap() { closePanel(); mapZoom = 1; openMap(); },
@@ -223,6 +224,7 @@ const FN = {
   price(m, root) { send({ t: 'act', st: m.st, a: m.op, price: m.zero ? 0 : +root.querySelector('#' + m.inp).value || 0 }); },
   guide(m) { closePanel(); setGuide(m.key, false, true); },
   resignAsk() { resignAsk(); },
+  nextJob(m) { closePanel(); send({ t: 'mission', op: 'start', car: m.car, st: m.st, idx: m.idx }); },   // ⏭️ the next mission from the jobs window: picked = on the way
   guidePt(m) { closePanel(); guide = { x: m.x, y: m.y, area: m.area, label: m.label }; toast(`นำทางไป ${m.label}`, '📍'); paintNav(); placeLog(); },
   tut() { closePanel(); nsHow(true); },
   map() { closePanel(); openMap(); },
@@ -237,7 +239,7 @@ const FN = {
   uis() { const L = ['s', 'm', 'l'], v = L[(L.indexOf(window.uiSize?.() || 'm') + 1) % 3]; window.uiSize?.(v); refreshPanel(true); toast('ขนาดปุ่มและหน้าต่าง: ' + { s: 'เล็ก', m: 'อัตโนมัติ', l: 'ใหญ่' }[v], '📐'); },
   joys() { const L = ['s', 'm', 'l'], v = L[(L.indexOf(window.uiJoy?.() || 'm') + 1) % 3]; window.uiJoy?.(v); joyFixShow(); refreshPanel(true); toast('ขนาดปุ่มเดิน: ' + { s: 'เล็ก', m: 'กลาง', l: 'ใหญ่' }[v], '🕹️'); },
   lefty() { const v = !window.uiLefty?.(); window.uiLefty?.(v); joyFixShow(); refreshPanel(true); toast(v ? 'ถนัดซ้าย: ปุ่มเดินอยู่ขวา' : 'ถนัดขวา: ปุ่มเดินอยู่ซ้าย', '✋'); },
-  uireset() { window.uiReset?.(); txScale(1); joyFixShow(); refreshPanel(true); toast('คืนค่าหน้าจอเป็นค่าเริ่มต้นแล้ว', '↺'); },
+  uireset() { window.uiReset?.(); txScale(1); camZoom(1); joyFixShow(); refreshPanel(true); toast('คืนค่าหน้าจอเป็นค่าเริ่มต้นแล้ว', '↺'); },
   fps() { const L = [0, 30, 60]; FPS_CAP = L[(L.indexOf(FPS_CAP) + 1) % 3]; try { localStorage.setItem('lt_fps', FPS_CAP); } catch { } refreshPanel(true); toast(FPS_CAP ? `ล็อก ${FPS_CAP} FPS` : 'เฟรมเรทอัตโนมัติ', '🎞️'); },
   perf() {   // 📊 วัดความลื่น (user 12 Dec: "still lags"): 8 s of real frame gaps while the player walks, then 4 s of per-part draw costs; the result can go to the bug list
     closePanel(); toast('📊 เดินไปมาเร็วๆ 12 วินาที แล้วรอผล', '📊');
@@ -263,8 +265,8 @@ const FN = {
   lite() { try { localStorage.setItem('lt_lite', LITE ? '0' : '1'); } catch { } location.reload(); },
   eco() { ECO = !ECO; DPR_LOW = false; FX_LOW = false; AUTO30 = false; try { localStorage.setItem('lt_eco', ECO ? '1' : '0'); localStorage.removeItem('lt_dprlow2'); localStorage.removeItem('lt_fxlow'); localStorage.removeItem('lt_auto30'); } catch { } resize(); refreshPanel(true); toast(ECO ? 'เปิดโหมดประหยัดแบต: เล่นยังลื่น ยืนเฉยๆ จะพักเครื่องให้เย็น' : 'ปิดโหมดประหยัดแบต: ภาพเต็ม 60 เฟรม', '🔋'); },
   tradeReq(m) { send({ t: 'req', kind: 'trade', to: m.to }); closePanel(); },
-  report(m) { const why = prompt(`🚩 รายงาน ${m.n} ให้แอดมิน\nเกิดอะไรขึ้น? (เช่น พูดหยาบ ก่อกวน ล้วงกระเป๋าซ้ำๆ โกง)`); if (why && why.trim()) send({ t: 'report', id: m.to, why: why.trim() }); },
-  block(m) { if ((me.blk || []).includes(m.n) || confirm(`🔇 บล็อก ${m.n}?\nจะไม่เห็นแชท ไม่ได้รับจดหมาย สาย หรือคำขอจากเขา และเขาล้วงกระเป๋า/ทำร้ายคุณไม่ได้`)) send({ t: 'block', id: m.to }); },
+  report(m) { const why = prompt(`🚩 รายงาน ${m.n} ให้แอดมิน\nเกิดอะไรขึ้น? (เช่น พูดหยาบ ก่อกวน โกง)`); if (why && why.trim()) send({ t: 'report', id: m.to, why: why.trim() }); },
+  block(m) { if ((me.blk || []).includes(m.n) || confirm(`🔇 บล็อก ${m.n}?\nจะไม่เห็นแชท ไม่ได้รับจดหมาย สาย หรือคำขอจากเขา`)) send({ t: 'block', id: m.to }); },
   docfee(m, root) { send({ t: 'req', kind: 'docfee', to: m.to, fee: +root.querySelector('#dfIn').value || 0 }); },
   heal(m, root) { send({ t: 'req', kind: 'heal', to: m.to, fee: +root.querySelector('#feeIn').value || 0 }); closePanel(); },
   addContact(m, root) { const ph = String(m.phone || root.querySelector('#phIn').value).replace(/\D/g, ''); if (G.taxi && ph === G.taxi.phone) { panel.tab = 'taxi'; return refreshPanel(true); } send({ t: 'contact_add', phone: ph }); },
@@ -280,7 +282,7 @@ const FN = {
   reel() { strike(); },
   bugPic: () => fbAlbum(d => { bugImg = d; setBugPrev(); }),
   bugClr() { bugImg = ''; setBugPrev(); },
-  bug(m, root) { const v = root.querySelector('#bugIn').value.trim(); if (v.length < 5) return toast('เขียนรายละเอียดอีกนิด', '🐞', false); if (!send({ t: 'bug', text: v, ...(bugImg ? { img: bugImg } : {}), ua: navigator.userAgent.slice(0, 160) + ` ${innerWidth}x${innerHeight}`, st: JSON.stringify({ old: +(window._pgB !== G.build) /* 1 = this page is from before the last update */, cast: me.cast?.state || 0, FG: !!FG, joy: !!joy, hat: holdAfterTp, pose: me.pose || 0, down: me.down?.kind || 0, panel: panel?.kind || 0, dlg: !!dlgQ, run: !!RUN, rb: !!RB, mis: me.mis?.title || 0, cook: !!me.cook }).slice(0, 300) })) return; root.querySelector('#bugIn').value = ''; bugImg = ''; setBugPrev(); },
+  bug(m, root) { const v = root.querySelector('#bugIn').value.trim(); if (v.length < 5) return toast('เขียนรายละเอียดอีกนิด', '🐞', false); if (!send({ t: 'bug', text: v, ...(bugImg ? { img: bugImg } : {}), ua: navigator.userAgent.slice(0, 160) + ` ${innerWidth}x${innerHeight}`, st: JSON.stringify({ old: +(window._pgB !== G.build) /* 1 = this page is from before the last update */, cast: me.cast?.state || 0, FG: !!FG, joy: !!joy, hat: holdAfterTp, pose: me.pose || 0, down: me.down?.kind || 0, panel: panel?.kind || 0, dlg: !!dlgQ, run: !!RUN, mis: me.mis?.title || 0, cook: !!me.cook }).slice(0, 300) })) return; root.querySelector('#bugIn').value = ''; bugImg = ''; setBugPrev(); },
   reset(m, root) {
     const pin = root.querySelector('#resetPin').value, ok = root.querySelector('#resetOk').value.trim();
     if (ok !== 'รีเซ็ต') return toast('พิมพ์คำว่า "รีเซ็ต" ในช่องยืนยันก่อน', '⚠️', false);

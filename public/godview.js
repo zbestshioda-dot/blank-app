@@ -24,9 +24,6 @@ const gvCmds = () => {
     gender: ['🚻', me.gender === 'f' ? 'เปลี่ยนเป็นผู้ชาย' : 'เปลี่ยนเป็นผู้หญิง', 'ชุดที่เพศใหม่ใส่ไม่ได้จะถูกถอด', G1('gender'), 0, { w: 'เพศ' }],
     fish: ev('🏆', 'แข่งตกปลา', 'รอบละ 15 นาที จบแล้วส่งรางวัล', 'fishcomp', FCS.on, 'ปลา'),
     rain: ev('🌧️', 'ฝนตก', '4 นาที', 'rain', wd?.ev?.id === 'rain', 'อากาศ'),
-    culprit: ev('🕵️', 'ใครคือคนร้าย', 'เตือน 20 วินาที 2 คนก็เล่นได้', 'culprit', CU.ph !== 'off'),
-    wolf: ev('🐺', 'คืนหมาป่า', 'เตือน 10 วินาที ยาว 2.5 นาที', 'werewolf', WW.ph !== 'off'),
-    zombie: ev('🧟', 'คืนปล่อยผี', 'เตือน 15 วินาที ยาว 2.5 นาที', 'zombie', ZN.ph !== 'off', 'ซอมบี้'),
     newyear: ev('🎆', 'ปีใหม่', 'ลองเทศกาล 10 นาที', 'fest', wd?.fest?.id === 'newyear', 'เทศกาล พลุ', 'newyear'),
     cny: ev('🧧', 'ตรุษจีน', 'ลองเทศกาล 10 นาที', 'fest', wd?.fest?.id === 'cny', 'เทศกาล', 'cny'),
     valentine: ev('💘', 'วาเลนไทน์', 'ลองเทศกาล 10 นาที', 'fest', wd?.fest?.id === 'valentine', 'เทศกาล', 'valentine'),
@@ -78,7 +75,7 @@ const GV_TAB = {
   },
   event() {
     const C = gvCmds(), R = L => L.map(k => gvRow(C, k)).join('');
-    return `${gvHd('เกมทั้งเมือง', 'ทุกคนเห็น')}${R(['fish', 'culprit', 'wolf', 'zombie'])}${gvHd('อากาศกับเทศกาล', 'ทุกคนเห็น')}${R(['rain', 'newyear', 'cny', 'valentine'])}
+    return `${gvHd('เกมทั้งเมือง', 'ทุกคนเห็น')}${R(['fish'])}${gvHd('อากาศกับเทศกาล', 'ทุกคนเห็น')}${R(['rain', 'newyear', 'cny', 'valentine'])}
       ${gvHd('ลองดูฤดู', 'เห็นคนเดียว แตะซ้ำเพื่อกลับ')}<div class="gvA">${[['h', '☀️', 'ร้อน'], ['r', '🌧️', 'ฝน'], ['a', '🍂', 'ใบไม้ร่วง'], ['w', '❄️', 'หนาว']].map(([k, i, n]) => `<button class="${SEA.try === k ? 'on' : ''}" data-m="${svJ({ fn: 'seaTry', k })}"><i>${i}</i><b>${n}</b></button>`).join('')}</div>${gvHd('ทดสอบระบบ')}${R(['gang'])}`;
   },
   bug() {

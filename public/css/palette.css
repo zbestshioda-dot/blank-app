@@ -211,12 +211,6 @@ html body.nlt #panel .sheet.shQ #panelX.x{background:url(assets/ui/k_close.webp?
 #panelBody .gearRow.big .em{flex:0 0 62px;width:62px;height:62px;display:grid;place-items:center}
 #panelBody .gearRow.big .em :is(img,canvas){width:58px;height:58px}
 #panelBody .gearRow.big>button{flex:1 1 100%;min-height:46px;font-size:17px}
-/* Role skills replace the theme's static bag and running shoes while playing. */
-html body #hud#hud #thumbs :is(#bagBtn,#runBtn).wwSk{--ic:none!important;overflow:visible!important}
-html body #hud#hud #thumbs :is(#bagBtn,#runBtn).wwSk::before,
-html body #hud#hud #thumbs :is(#bagBtn,#runBtn).wwSk::after{display:none!important}
-html body #hud#hud #thumbs :is(#bagBtn,#runBtn).wwSk>span:first-child{display:grid!important;place-items:center;position:absolute!important;inset:0!important;width:auto!important;height:auto!important;margin:0!important;background:none!important;opacity:1!important;font:24px/1 sans-serif!important;color:white!important;transform:none!important;pointer-events:none}
-html body #hud#hud #thumbs :is(#bagBtn,#runBtn).wwSk small{display:block!important;position:absolute;top:90%;left:50%;transform:translateX(-50%);padding:2px 5px;background:#302041;border-radius:7px;font:700 11px/1.25 sans-serif!important;white-space:nowrap;pointer-events:none}
 html body #panel#panel #panelBody .pQty button[data-pq]{display:inline-grid!important;place-items:center!important;padding:0!important;line-height:1!important;font-family:Arial,sans-serif!important;font-size:22px!important}
 html body #panel #panelBody[data-menu="god"] h2:first-child{position:static}
 /* 🪵 clock / online count / chat button frames (user art 18 Dec): clock = wood+brass frame (cream cut out) over dark glass, online = wood plate, chat = wood pill */

@@ -6,7 +6,7 @@ const PLUSH = require('./plush');
 module.exports = town => {
 const {
   ST, areaId, blocks, byPhone, eCap, feed, friendAct, furnOf, hCap, hidden, hourNow, inJail, inOwnHome, isAdmin, ledSweep, lk, markMe, money, now, online, paperAdd,
-  pick, send, sleepWell, teleport, toast, wwIn, znIn,
+  pick, send, sleepWell, teleport, toast,
 } = town;
 
 // 🛏️ every piece whose name starts with "เตียง" is a bed you can sleep in (bought beds too, 13 Dec)
@@ -164,7 +164,7 @@ function homeUp(a, op, z, here = false) {
   return send(a, { t: 'homeup', ...g });   // the "your home grew" card with before / after
 }
 function goHome(a, o = a) {
-  if (a.down || inJail(a) || a.hgI != null || wwIn(a) || znIn(a)) return toast(a, wwIn(a) || znIn(a) ? 'คุณเข้าร่วมกิจกรรมอยู่ วาร์ปกลับบ้านไม่ได้จนกว่าจะจบ!' : 'ตอนนี้วาร์ปไปบ้านไม่ได้', '🔒', false);
+  if (a.down || inJail(a) || a.hgI != null) return toast(a, 'ตอนนี้วาร์ปไปบ้านไม่ได้', '🔒', false);
   if (o !== a && o.ws && o.house < 0 && !blocks(o, a)) plotGive(o, true);   // 🏡 a friend at the door: the home gets its plot now
   if (o !== a && (blocks(o, a) || !canVisit(a, o.house))) return toast(a, `${o.name} ยังไม่ได้บันทึกเบอร์คุณเป็นเพื่อน เข้าบ้านไม่ได้`, '🔒', false);
   const i = o === a ? plotGive(a, true) : o.house;

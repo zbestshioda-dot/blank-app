@@ -8,7 +8,6 @@ html body #panel#panel#panel#panel .fkTabs em{font-weight:500;opacity:.85;font-s
 .fkCo{display:inline-flex;align-items:center;gap:4px;font-weight:700;white-space:nowrap;vertical-align:middle}.fkCo img{width:20px;height:20px;object-fit:contain}.fkCo.gem img{width:15px;height:22px}
 html body #panel#panel#panel#panel .fk button.fkRow.hot{background:#fff0c7!important;box-shadow:0 0 0 2px #e9ab3c,0 2px 0 2px #d9992a!important}.fkRow>img{flex:none;width:30px;height:30px;object-fit:contain}
 .fkHd>b+em{margin-left:auto}
-body:has(#panel:not(.hidden)) #riftHud{visibility:hidden}   /* 🌑 the event box lay over every open window */
 /* several characters in one picture */
 .ppl{position:relative;overflow:hidden}.ppl canvas{display:block;width:100%;height:100%}
 html body #panel#panel#panel#panel .ppl .pplN{position:absolute;bottom:5px;width:auto;max-width:var(--w);padding:0!important;background:none!important;box-shadow:none!important;transform:translateX(-50%)!important;line-height:1}.pplN b{display:block;padding:2px 8px 3px;border-radius:9px;background:#2b1a0dcc;color:#fff4dc;font-size:12px;font-weight:600;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

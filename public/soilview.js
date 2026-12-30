@@ -42,10 +42,10 @@ function slvCell(h, k) {
     <p>${box ? `ส่งขายช่องนี้ได้ราคา ×${[1, 1.5, 2, 3][n]}` : `วางกล่องส่งขายในสวน แล้วขายช่องนี้ได้ราคา ×${[1, 1.5, 2, 3][n]}`}${pl[5] ? ' · ผักยักษ์ เก็บได้เพิ่ม 2 ชิ้น' : ''}</p>
     ${ripe || !pl[4] ? `<div class="fkBt">${ripe ? B('เก็บใส่กระเป๋า', { t: 'yfarm', op: 'harvest', k }, 'primary') + (box ? B('ส่งขายตามดาว', { t: 'yfarm', op: 'ship', k }) : '') : B('ใส่ปุ๋ย 5 LC เร็วขึ้น 15%', { t: 'yfarm', op: 'fertilize', k }, '', me.money < 5)}</div>` : ''}</div>`;
 }
-// 👨‍🌾 the hired gardener (GARD in server/farm.js)
+// 🧟 the hired gardener, a zombie (GARD in server/farm.js; he himself = gardzombie.js)
 function slvHand() {
-  const g = G.gard, left = (me.gdn || 0) - slvNow(), h = Math.ceil(left / 36e5), on = left > 0, full = left > (g.max - 1) * 864e5;
-  return `<div class="ybH${on ? ' on' : ''}"><img src="assets/bld/ic_wcan.webp" alt=""><div><b>${on ? `คนสวนดูแลอยู่ อีก ${h >= 48 ? Math.floor(h / 24) + ' วัน' : h + ' ชม.'}` : 'จ้างคนสวน'}</b><small>หว่านแล้วรดน้ำให้ทันที ผักโตไวขึ้นอีก 15%</small></div>${full ? '' : `<div class="fkBt">${B(on ? `ต่อ 1 วัน ${money(g.price)}` : `จ้าง 1 วัน ${money(g.price)}`, { t: 'yfarm', op: 'gard' }, on ? '' : 'primary', me.money < g.price)}</div>`}</div>`;
+  const g = G.gard, left = (me.gdn || 0) - slvNow(), on = left > 0, full = left > (g.max - 1) * 864e5;
+  return `<div class="ybH${on ? ' on' : ''}">${gzFace()}<div><b>${on ? `พี่เปื่อยดูแลอยู่ อีก ${gzLeft(left)}` : 'จ้างพี่เปื่อย ซอมบี้คนสวน'}</b><small>${on ? 'เดินรดน้ำอยู่ในสวน แตะตัวเพื่อคุย' : 'มาเดินดูแลในสวน ไม่กัดคน'} หว่านแล้วรดน้ำให้ทันที โตไวขึ้นอีก 15%</small></div>${full ? '' : `<div class="fkBt">${B(on ? `ต่อ 1 วัน ${money(g.price)}` : `จ้าง 1 วัน ${money(g.price)}`, { t: 'yfarm', op: 'gard' }, on ? '' : 'primary', me.money < g.price)}</div>`}</div>`;
 }
 function slvBed(h, k, bed) {
   const cr = h[10] || {}, now = slvNow(), at = panel.cell && bed.includes(panel.cell) ? panel.cell : k, full = bed.filter(o => cr[o]), ripe = full.filter(o => cr[o][1] <= now).length, dry = full.filter(o => cr[o][2] === 0 && cr[o][1] > now).length;

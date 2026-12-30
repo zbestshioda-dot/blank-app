@@ -5,7 +5,7 @@ function clip(channel, value) {
   return channels.some(k => channel === k || channel === k + '_paid') && ['fish', 'home', 'chef'].includes(value) ? value : undefined;
 }
 function source(value) {
-  if (value === 'invite' || value === 'share') return value;
+  if (['invite', 'share', 'pot', 'card'].includes(value)) return value;   // pot = the shabu link, card = a postcard (invite.js)
   return channels.some(k => value === k || value === k + '_paid') ? value : 'unknown';
 }
 

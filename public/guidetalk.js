@@ -37,7 +37,7 @@ const misWait = () => Math.max(0, Math.ceil(((me?.misAt || 0) - (Date.now() + cl
 let misReadyT = 0;
 function misReadyWatch() {
   clearTimeout(misReadyT); const w = misWait(); if (!w || me.mis) return;
-  misReadyT = setTimeout(() => { if (me && !me.mis && !misWait()) { FX.play('chime'); toast('มีภารกิจใหม่แล้ว! ไปรับได้ที่ NPC อาชีพของคุณ', '📋'); } }, w * 1000 + 300);
+  misReadyT = setTimeout(() => { if (me && !me.mis && !misWait()) { FX.play('chime'); if (!misOnward()) toast('มีภารกิจใหม่แล้ว! ไปรับได้ที่ NPC อาชีพของคุณ', '📋'); if (panel?.kind === 'career') refreshPanel(true); } }, w * 1000 + 300);
 }
 const MAYOR_HI = ['สวัสดีท่านนายก! 🙇', 'ท่านนายกมาแล้ว! ยินดีต้อนรับ 🏛️', 'ขอบคุณที่ดูแลเมืองนะท่านนายก 🙏', 'ท่านนายกแวะมาเยี่ยม ดีใจจัง ✨'];
 // 💁 a desk: ONE big button for what the place is for, the goals waiting here beside it, everything else under 💬 (it was 9–10 equal buttons, 2–3 taps deep)

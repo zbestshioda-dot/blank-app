@@ -11,10 +11,11 @@ function invitePanel() {
     <div class="ivS"><span>${nbImg('egg', 58)}<b>เพื่อนได้</b><small>ไข่สัตว์เลี้ยง 1 ใบ ทันทีที่ใส่โค้ด</small></span><span><em>${nbImg('egg', 58)}${fkGem(R.gems)}</em><b>คุณได้</b><small>เมื่อเพื่อนเล่นครบ ${need} นาที</small></span></div>
     <div class="ivN"><b>${gap ? `รังไข่ของคุณ ${got}/${max}` : 'เก็บครบทุกใบแล้ว!'}</b><div class="ivE">${Array.from({ length: max }, (_, i) => `<i class="${i < got ? 'on' : i < got + W.length ? 'wait' : i === got + W.length ? 'nx' : ''}">${i < got + W.length ? nbImg('egg', 30) : ''}</i>`).join('')}</div><small>${W.length ? `อีก ${W.length} ใบรอเพื่อนเล่นครบ ${need} นาที` : gap ? 'ชวนเพื่อน 1 คน ได้ไข่เพิ่ม 1 ใบ' : 'ขอบคุณที่พาเพื่อนมาเยอะเลย'} · รางวัลส่งไปที่จดหมาย</small></div>
     ${L.length ? `<div class="fkHd"><b>เพื่อนที่มาแล้ว ${R.n} คน</b></div><div class="ivL">${[...W, ...L.filter(f => f.m >= need).reverse()].map(row).join('')}</div>` : ''}
-    ${R.canUse ? `<div class="fkHd"><b>มีโค้ดของเพื่อนไหม</b><small>ใช้ได้ใน 3 วันแรก</small></div><div class="ivU"><input id="refIn" maxlength="8" placeholder="โค้ด 6 ตัว" autocomplete="off" aria-label="โค้ดของเพื่อน">${B('ใช้โค้ด', { fn: 'refUse' }, 'primary')}</div>` : R.by ? '<p class="fkTip">คุณใช้โค้ดของเพื่อนไปแล้ว</p>' : ''}<div class="frA">${fkRow('🤝', 'สมุดคู่พี่เลี้ยง', 'ดูแลเพื่อนที่คุณชวนมา 7 วันแรก', { fn: 'mtoOpen' })}</div>`);
+    ${R.canUse ? `<div class="fkHd"><b>มีโค้ดของเพื่อนไหม</b><small>ใช้ได้ใน 3 วันแรก</small></div><div class="ivU"><input id="refIn" maxlength="8" placeholder="โค้ด 6 ตัว" autocomplete="off" aria-label="โค้ดของเพื่อน">${B('ใช้โค้ด', { fn: 'refUse' }, 'primary')}</div>` : R.by ? '<p class="fkTip">คุณใช้โค้ดของเพื่อนไปแล้ว</p>' : ''}<div class="frA">${fkRow('🍲', 'ลิงก์นัดกินชาบู', 'เพื่อนกดแล้วโผล่ข้างหม้อเลย', { fn: 'potInv' })}${fkRow('💌', 'โปสการ์ดหาเพื่อนเก่า', 'เพื่อนที่หายไปเกิน 7 วัน', { fn: 'pcdOpen' })}${fkRow('🤝', 'สมุดคู่พี่เลี้ยง', 'ดูแลเพื่อนที่คุณชวนมา 7 วันแรก', { fn: 'mtoOpen' })}</div>`);
 }
 // ------------------------------------------------------------------ 🆕 what is new: the newest one open, the older ones on a line of days
-const nwLi = t => { const m = /^((?:<b>)?)\s*(\p{Extended_Pictographic}[\u200d\ufe0f\p{Extended_Pictographic}]*)\s*(.*)$/su.exec(t); return `<li><i>${m ? m[2] : '•'}</i><span>${m ? m[1] + m[3] : t}</span></li>`; };
+const nwLi = (t, go) => { const m = /^((?:<b>)?)\s*(\p{Extended_Pictographic}[\u200d\ufe0f\p{Extended_Pictographic}]*)\s*(.*)$/su.exec(t); return `<li><i>${m ? m[2] : '•'}</i><span>${m ? m[1] + m[3] : t}${typeof go === 'string' && go ? `<button class="nwGo" data-m="${svJ({ fn: 'goTo', g: go, n: 1 })}">ลองเลย</button>` : ''}</span></li>`; };   // go = where the button "ลองเลย" leads (the entry's `go`, one word a line: goTo in tour.js)
+const nwAll = n => n.items.map((t, i) => nwLi(t, n.go?.[i])).join('');
 const nwHead = t => { const s = t.replace(/<[^>]*>/g, '').replace(/^\p{Extended_Pictographic}[\u200d\ufe0f\p{Extended_Pictographic}]*\s*/u, ''), m = /^(.{8,70}?):\s/.exec(s); return m ? m[1] : s; };   // (a long one is cut by the page after two lines)
 Object.assign(FN, {
   nwMore: m => {   // public/news_old.js (~80 KB, made by tools/news_split.js) comes only when somebody reads that far
@@ -25,12 +26,12 @@ Object.assign(FN, {
 });
 function newsHtml(p) {
   if (p?.brief) {   // the pop-up after an update: only the top 3 lines (put the big ones first in NEWS)
-    const i = NEWS.findIndex(n => n.v === p.since), L = NEWS.slice(0, i > 0 ? i : i < 0 && p.since ? NEWS.length : 1).flatMap(n => n.items), more = L.length - 3;
-    return `<h2>มีอะไรใหม่</h2><div class="fk nw auto">${fkName('มีอะไรใหม่')}<div class="nwT"><i></i><ul>${L.slice(0, 3).map(nwLi).join('')}</ul></div>${more > 0 ? `<p class="fkTip">และอีก ${more} อย่าง</p>` : ''}<div class="fkBt ptB">${B('ไปเล่นเลย', { fn: 'nwOk' }, 'primary')}${B('ดูทั้งหมด', { fn: 'open', kind: 'news' })}</div></div>`;
+    const i = NEWS.findIndex(n => n.v === p.since), L = NEWS.slice(0, i > 0 ? i : i < 0 && p.since ? NEWS.length : 1).flatMap(n => n.items.map((t, j) => [t, n.go?.[j]])), more = L.length - 3;
+    return `<h2>มีอะไรใหม่</h2><div class="fk nw auto">${fkName('มีอะไรใหม่')}<div class="nwT"><i></i><ul>${L.slice(0, 3).map(x => nwLi(...x)).join('')}</ul></div>${more > 0 ? `<p class="fkTip">และอีก ${more} อย่าง</p>` : ''}<div class="fkBt ptB">${B('ไปเล่นเลย', { fn: 'nwOk' }, 'primary')}${B('ดูทั้งหมด', { fn: 'open', kind: 'news' })}</div></div>`;
   }
   const n = p.n || 8, all = NEWS.concat(window.NEWS_OLD || []), [f, ...L] = all.slice(0, n), more = !window.NEWS_OLD || all.length > n;   // the older ones are their own file
-  return `<h2>อัปเดต</h2><div class="fk nw">${fkName('อัปเดต')}<div class="nwT"><i></i><header><u>ล่าสุด</u><b>${f.d}</b></header><ul>${f.items.map(nwLi).join('')}</ul></div>
-    <div class="fkHd"><b>ก่อนหน้านี้</b></div><div class="nwL">${L.map(x => `<details><summary><small>${x.d}</small><b>${esc(nwHead(x.items[0]))}</b>${x.items.length > 1 ? `<em>อีก ${x.items.length - 1} อย่าง</em>` : ''}</summary><ul>${x.items.map(nwLi).join('')}</ul></details>`).join('')}</div>
+  return `<h2>อัปเดต</h2><div class="fk nw">${fkName('อัปเดต')}<div class="nwT"><i></i><header><u>ล่าสุด</u><b>${f.d}</b></header><ul>${nwAll(f)}</ul></div>
+    <div class="fkHd"><b>ก่อนหน้านี้</b></div><div class="nwL">${L.map(x => `<details><summary><small>${x.d}</small><b>${esc(nwHead(x.items[0]))}</b>${x.items.length > 1 ? `<em>อีก ${x.items.length - 1} อย่าง</em>` : ''}</summary><ul>${nwAll(x)}</ul></details>`).join('')}</div>
     ${more ? `<div class="fkBt ptB">${B('ดูเก่ากว่านี้', { fn: 'nwMore', n: n + 10 })}</div>` : ''}</div>`;
 }
 // ------------------------------------------------------------------ 🐞 bug report
@@ -51,7 +52,7 @@ function setPanel(p) {
       ${stHd('แจ้งเตือน')}${fkSw('เตือนตอนไม่ได้เล่น', /iP(hone|ad|od)/.test(navigator.userAgent) ? 'iPhone ต้องเพิ่มเกมไปหน้าจอโฮมก่อน' : 'มีคนคอมเมนต์ หรือสตรีคใกล้หาย', pushState() === 'on', { fn: 'pushOn' })}
       ${stHd('ช่วยเหลือ')}${fkRow('🎬', 'สอนเล่น', 'ดูฉากเปิดกับวิธีเล่นอีกครั้ง', { fn: 'tut' })}${fkRow('❔', 'ปุ่มต่างๆ ทำอะไร', '', { fn: 'obHelp' })}${fkRow('🐞', 'แจ้งบั๊ก', '', { fn: 'open', kind: 'bug' })}`,
     view: () => { const on = !!document.fullscreenElement, can = !!document.documentElement.requestFullscreen; return `${can ? `${fkSw('เต็มจอ', '', on, { fn: 'fs', mode: on ? 'exit' : 'full' })}${fkRow('🔄', 'หมุนเป็นแนวนอน', '', { fn: 'fs', mode: 'landscape' })}` : '<p class="fkTip stTp">iPhone/iPad อยากเต็มจอ: กดปุ่มแชร์ของเบราว์เซอร์ เลือก “เพิ่มไปยังหน้าจอโฮม” แล้วเปิดเกมจากไอคอน</p>'}
-      ${stHd('ขนาด')}${stPk('ตัวหนังสือ', 'หน้าต่าง บทพูด และมือถือ', Math.round(txScale() * 100) + '%', { fn: 'txs' })}${stPk('ปุ่มและหน้าต่าง', 'ปรับตามจอให้อยู่แล้ว', { s: 'เล็ก', m: 'อัตโนมัติ', l: 'ใหญ่' }[window.uiSize?.() || 'm'], { fn: 'uis' })}
+      ${stHd('ขนาด')}${stPk('ตัวหนังสือ', 'หน้าต่าง บทพูด และมือถือ', Math.round(txScale() * 100) + '%', { fn: 'txs' })}${stPk('ปุ่มและหน้าต่าง', 'ปรับตามจอให้อยู่แล้ว', { s: 'เล็ก', m: 'อัตโนมัติ', l: 'ใหญ่' }[window.uiSize?.() || 'm'], { fn: 'uis' })}${stPk('ระยะกล้อง', TOUCH_UI ? 'หรือใช้สองนิ้วหุบ-กางบนจอเกม' : 'หรือหมุนลูกกลิ้งเมาส์', CAM_Z.find(z => zoomMul < z[0] + .08)?.[1] || 'ใกล้', { fn: 'camz' })}
       ${stHd('ฤดูกาล')}${T('sky', 'ฝน หิมะ และใบไม้ที่ตกจากฟ้า', 'ปิดแล้วเมืองยังเปลี่ยนตามฤดู')}
       ${stHd('ความลื่น')}${fkSw('ประหยัดแบต', ECO && FX_LOW ? 'ขั้นสูงสุด' : 'เครื่องเย็น แบตอยู่นาน', ECO, { fn: 'eco' })}${TOUCH_UI || IOS ? '' : fkSw('ภาพเบา', 'ลื่นขึ้น ปิดแล้วภาพคมเต็มแต่หนักเครื่อง (โหลดหน้าใหม่)', LITE, { fn: 'lite' })}${stPk('จำนวนภาพต่อวินาที', '30 เครื่องไม่ร้อน', FPS_CAP ? `${FPS_CAP} ภาพ` : 'อัตโนมัติ', { fn: 'fps' })}${fkRow('📊', 'วัดความลื่น', 'กดแล้วเดินไปมา 12 วินาที ส่งผลให้ทีมงานได้', { fn: 'perf' })}
       ${stHd('อื่นๆ')}${fkRow('🖼️', 'วอลเปเปอร์มือถือ', '', { fn: 'open', kind: 'phone', set: { tab: 'wall' } })}${fkRow('↩️', 'คืนค่าหน้าจอ', 'ขนาดและที่วางกลับเป็นค่าแรก ของในเกมไม่หาย', { fn: 'uireset' })}`; },
@@ -68,7 +69,9 @@ function setPanel(p) {
   };
   return `<h2>ตั้งค่า</h2><div class="fk stt">${fkTabBar(L.map(([k, n]) => [k, '', n, { fn: 'qtab', set: { stt: k } }, k === 'acc' && me.quick]), t)}${body[t]()}</div>`;
 }
+const CAM_Z = [[.7, 'ไกลสุด'], [.85, 'ไกล'], [1, 'ปกติ'], [1.3, 'ใกล้']];   // 🔍 one tap further each time, then round again
 Object.assign(FN, {
+  camz() { const i = CAM_Z.findIndex(z => zoomMul < z[0] + .08); FX.play('click'); camZoom(CAM_Z[i < 0 ? 2 : (i + 3) % 4][0]); refreshPanel(true); },
   nwOk() { closePanel(); },
   bzPut(m) { const e = $('#bugIn'); if (!e) return; const t = tr(m.v); e.value = e.value.trim() ? `${e.value.trim()} ${t}` : `${t}: `; e.focus(); FX.play('click'); },
 });

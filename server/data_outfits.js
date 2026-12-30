@@ -1,5 +1,6 @@
 'use strict';
 // 👕 looks, outfits, dyes, festivals. A part of server/data.js: runs once, at its place in the list there (the order matters: maps are laid out on top of each other).
+const DROP = require('./outfitdrop');
 module.exports = () => {
 // ================================================================= achievements -> titles shown over your head
 // ================================================================= looks (pixel character in public/assets/pchar.*, recoloured per player)
@@ -153,7 +154,7 @@ const OUTFITS = { fisher: { name: 'ชุดนักตกปลา', how: 'ต
 // 🎉 the festival calendar: every entry repeats each year by itself (Bangkok dates). from = fixed 'MM-DD'; lunar = the start date
 // for each year (the eve of Chinese New Year). days = how long it runs. Gifts: once per festival (gift) or once per day (daily).
 const FESTS = [
-  { id: 'newyear', name: 'ปีใหม่', icon: '🎆', from: '12-31', days: 3, text: 'สวัสดีปีใหม่! เที่ยงคืนมีพลุทั้งเมืองที่ลานน้ำพุ · รับของขวัญปีใหม่ในจดหมาย',
+  { id: 'newyear', name: 'ปีใหม่', icon: '🎆', from: '12-31', days: 3, text: 'สวัสดีปีใหม่! เที่ยงคืนวันที่ 31 มีพลุทั้งเมือง แล้วถ่ายรูปหมู่ที่ลานน้ำพุ · รับของขวัญปีใหม่ในจดหมาย',
     gift: { money: 2027, gems: 10 }, mail: '🎆 สวัสดีปีใหม่จากเมือง Lifetown!\n\nขอให้ปีนี้รวย สุขภาพดี และสนุกกับการใช้ชีวิตในเมืองนะ ของขวัญปีใหม่อยู่ในจดหมายนี้แล้ว' },
   { id: 'cny', name: 'ตรุษจีน', icon: '🧧', lunar: { 2027: '02-05', 2028: '01-25', 2029: '02-12', 2030: '02-02', 2031: '01-22', 2032: '02-10', 2033: '01-30' }, days: 4,
     text: 'ซินเจียยู่อี่ ซินนี้ฮวดไช้! รับอั่งเปาทุกวันช่วงตรุษจีน (ดูในจดหมาย)', daily: 'angpao' },
@@ -176,6 +177,13 @@ const OUTFIT_CAT = { casual: ['pajama', 'tracksuit', 'hoodie', 'student', 'scout
 for (const [c, ids] of Object.entries(OUTFIT_CAT)) for (const id of ids) OUTFITS[id].cat = c;
 for (const [base, ds] of Object.entries(DYE_SETS)) for (const d of ds) { const o = OUTFITS[base], [cn, hue] = DYES[d];
   OUTFITS[`${base}_${d}`] = { ...o, name: `${o.name} (สี${cn})`, ...(o.nf ? { nf: `${o.nf} (สี${cn})` } : {}), base, hue, cat: 'dye', nosale: 1, ...(DYE_WHITE.includes(base) ? { wt: 1 } : {}) }; }
+
+// 👗 the island collection: island.json = [name, price LC, shop tab], priced by how fine it looks (user, 29 Dec: players earn a lot, dear is fine).
+// When each goes on sale (12 every Friday) = server/outfitdrop.js; until then `nosale` is on, by the clock.
+require('./island.json').forEach(([name, price, cat], i) => {
+  const on = DROP.at[i + 1];
+  OUTFITS['island' + String(i + 1).padStart(3, '0')] = { name, price, cat, how: 'ซื้อที่ร้านแฟชั่น', on, nw: on + 7 * 864e5, get nosale() { return DROP.clock.now() < on ? 1 : 0; } };
+});
 
 return { ANGPAO, EV7, FESTS, LOOKS, NPC_LINES, OUTFITS, SHIRTS };
 };

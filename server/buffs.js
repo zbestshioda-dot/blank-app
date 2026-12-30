@@ -19,6 +19,7 @@ const FOOD = {   // the chef's dishes
   mackerel_fry: ['energy'], goong_tomyum: ['warm', 'heal'], squid_grill: ['run'], crab_rice: ['tough', 'energy'], kaengsom: ['warm', 'energy'],
   pumpkin_soup: ['warm', 'heal'], melon_smoothie: ['energy'], berry_pudding: ['heal', 'energy'], carrot_salad: ['run', 'heal'],
   eel_grill: ['heal', 'tough'], salmon_steak: ['heal', 'run'], tuna_yum: ['run', 'tough'],
+  dong_veg: ['run'], dong_fish: ['warm'], dong_egg: ['energy'], dk_fire: ['run', 'warm'], dk_sea: ['warm', 'tough'], dk_sun: ['heal', 'run'], dk_sweet: ['energy', 'heal'], dk_durian: ['tough', 'heal', 'energy'], dk_gold: ['energy', 'run', 'tough', 'heal'],
   fish_congee: ['warm', 'energy'], fish_garlic: ['energy'], fish_ball: ['run'], fish_yum: ['run', 'energy'], sea_grill: ['tough', 'energy'],
   tilapia_salt: ['energy'], catfish_grill: ['energy'], seabass_lime: ['heal'], snapper_sauce: ['tough', 'energy'], grouper_soy: ['heal', 'tough'], octopus_grill: ['run', 'energy'], ray_curry: ['tough', 'energy'], marlin_pepper: ['heal', 'tough'], trout_butter: ['run', 'energy'], suai_herb: ['heal', 'energy'], sardine_tomato: ['tough'], minnow_fry: ['run'], carp_soup: ['warm'], homok: ['heal', 'warm'], silverbarb_sweet: ['warm'], herring_grill: ['run'], moo_ping: ['tough'], pork_garlic: ['energy'], tomjued: ['heal', 'warm'], larb_moo: ['run'], green_curry: ['warm', 'energy'], beef_jerky: ['run', 'tough'], pumpkin_egg: ['heal', 'energy'], palo: ['tough'], corn_butter: ['energy'], egg_yum: ['run', 'energy'], durian_rice: ['energy'], berry_pancake: ['energy'],
 };

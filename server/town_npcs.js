@@ -130,7 +130,7 @@ function folkTrip(n) {
   const back = n.inside && n.home0 === 'housing' ? () => { n.leaving = true; return [n.inside.room.exit.x, n.inside.room.exit.y]; } : null;   // (village people have nothing else to do in a shop: out again)
   if (sl?.[1] === 'party') {   // 🎬 asked to the party of the week: out of the shop, over to the square, stand round the cart
     const p = town.wkGuest(n.fid); if (n.inside) { n.leaving = true; return [n.inside.room.exit.x, n.inside.room.exit.y]; } if (n.area !== 'town') return folkGate(n) || undefined;
-    if (dist(n, p) < 1.3) { faceTo(n, ST.latecart); return null; } return standNear('town', p.x, p.y) || undefined;
+    if (dist(n, p) < 1.3) { faceTo(n, p.st); return null; } return standNear('town', p.x, p.y) || undefined;
   }
   if (sl?.[1] !== 'visit') return back ? back() : !n.inside && n.area !== n.home0 && /^(town|housing)$/.test(n.area) ? folkGate(n) || undefined : undefined;
   const T = folkAt(sl[2]); if (!T) return back ? back() : n.area === n.home0 || n.inside ? undefined : folkGate(n) || undefined;

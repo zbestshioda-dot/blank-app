@@ -32,7 +32,7 @@ function restartBar(on) {
 setInterval(() => { if (restartAt && Date.now() - restartAt > 120000) { restartAt = 0; restartBar(false); } }, 5000);   // never stuck on screen
 // a random id for this phone/browser (kept in localStorage): lets admins see accounts played from the same device
 const DEVID = (() => { try { let d = localStorage.getItem('lt_dev'); if (!d) { d = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); localStorage.setItem('lt_dev', d); } return d; } catch { return ''; } })();
-function sendLogin() { if (creds?.guest) return send({ t: 'guest', dev: DEVID }); send({ t: 'login', ...creds, dev: DEVID, source: signupEntry.source, clip: signupEntry.clip }); }
+function sendLogin() { if (creds?.guest) return send({ t: 'guest', dev: DEVID }); send({ t: 'login', ...creds, dev: DEVID, source: signupEntry.source, clip: signupEntry.clip, code: signupEntry.code }); }
 // a socket that stopped talking while the game is on screen (the phone switched networks): the world froze for players. The server
 // sends the world every second, so 8 quiet seconds means the line is dead: drop it and reconnect.
 setInterval(() => {
@@ -70,7 +70,7 @@ function handle(m) {
       if (G && G.build && m.build !== G.build && !window._updLater) $('#updBar').classList.remove('hidden');   // 🔄 a new version is live: the player picks 'refresh now' or 'later' (user 17 Dec; it used to reload by itself)
       if (restartAt) { restartAt = 0; restartBar(false); toast('อัปเดตเสร็จแล้ว เล่นต่อได้เลย', '✨'); }     // a new version was deployed
       if (!G) setTimeout(() => FX.play('jingle', .8), 400);   // 🎵 town hook once per visit
-      window._pgB ??= m.build; window.trDeep?.(m); G = m; myId = m.id; { const T = G.map.tiles, d = G.map.dirt || []; for (let i = 0; i < d.length; i += 2) { const r = T[d[i + 1]]; if (r?.[d[i]] === 'c') T[d[i + 1]] = r.slice(0, d[i]) + 'm' + r.slice(d[i] + 1); } const L = G.map.look || []; for (let i = 0; i < L.length; i += 3) { const r = T[L[i + 1]]; if (r?.[L[i]] === '.') T[L[i + 1]] = r.slice(0, L[i]) + L[i + 2] + r.slice(L[i] + 1); } } /* 🟫 winding park paths: dirt ('m' draws as g_dirt); 🌷 look-only paving (server/decor.js) */ setTimeout(joyFixShow, 0); if (isPwa()) setTimeout(() => me?.nb?.done && send({ t: 'nb.pwa', on: 1 }), 5000); /* 📲 home-screen 💎50 */ setTimeout(pushRefresh, 4000); pushAskAt = Date.now() + 4 * 60e3; adsInit(); P.clear(); buildAreas(); chCache.clear(); buildStaff(); fixId = 0; afkSent = false; running = false; $('#actBtn').classList.remove('run'); $('#runBtn').classList.remove('on'); lastInput = performance.now();
+      window._pgB ??= m.build; window.trDeep?.(m); G = m; myId = m.id; dropInit(); { const T = G.map.tiles, d = G.map.dirt || []; for (let i = 0; i < d.length; i += 2) { const r = T[d[i + 1]]; if (r?.[d[i]] === 'c') T[d[i + 1]] = r.slice(0, d[i]) + 'm' + r.slice(d[i] + 1); } const L = G.map.look || []; for (let i = 0; i < L.length; i += 3) { const r = T[L[i + 1]]; if (r?.[L[i]] === '.') T[L[i + 1]] = r.slice(0, L[i]) + L[i + 2] + r.slice(L[i] + 1); } } /* 🟫 winding park paths: dirt ('m' draws as g_dirt); 🌷 look-only paving (server/decor.js) */ setTimeout(joyFixShow, 0); if (isPwa()) setTimeout(() => me?.nb?.done && send({ t: 'nb.pwa', on: 1 }), 5000); /* 📲 home-screen 💎50 */ setTimeout(pushRefresh, 4000); pushAskAt = Date.now() + 4 * 60e3; adsInit(); P.clear(); buildAreas(); chCache.clear(); buildStaff(); fixId = 0; afkSent = false; running = false; $('#actBtn').classList.remove('run'); $('#runBtn').classList.remove('on'); lastInput = performance.now();
       if (!creds?.guest) { creds = m.relog ? { name: m.relog.name, tok: m.relog.tok } : creds.tok ? { name: creds.name, tok: creds.tok } : { name: creds.name, pin: creds.pin }; if (creds.tok) localStorage.setItem('lt_creds', JSON.stringify({ name: creds.name, tok: creds.tok })); } if (gPendLink) { const gc = gPendLink; gPendLink = null; setTimeout(() => send({ t: 'glink', google: gc }), 500); } promo.stop(); gMode = 'link';
       $('#login').classList.add('hidden'); $('#hud').classList.remove('hidden'); document.body.classList.add('inGame');
       chatLog.length = 0; m.chat.forEach(c => chatLog.push(c)); setTimeout(() => paintChatBox(), 0);
@@ -145,18 +145,8 @@ function handle(m) {
       break;
     }
     case 'toast': if (m.sfx === 'auc' && panel?.kind === 'warehouse') { toastSfx(m); break; } toast(m.msg, m.icon, m.ok); toastSfx(m); if (m.ok !== false && /ตำนาน|สวมออร่าเดิน|ระดับ 5 ดาว|อวกาศ/.test(m.msg || '')) { FX.play('legend'); const p0 = P.get(myId); if (p0) { FX.burst(p0.x, p0.y - .6, '#ffd34d', 22); FX.sparkle(p0.x, p0.y - .8, '#fff3c4', 14); } } break;
-    case 'recap': {
-      const parts = [];
-      if (m.earned > 0) parts.push(`💰 รายได้ตอนไม่อยู่ <b>+${money(m.earned)}</b>`);
-      // 🌾 ripe crops are not announced (user-set 17 Dec): no pop-up about the garden
-      if (m.unread > 0) parts.push(`📬 จดหมายยังไม่อ่าน <b>${m.unread} ฉบับ</b>`);
-      if (parts.length) {
-        const hrs = m.offMin >= 60 ? `${Math.floor(m.offMin / 60)} ชม.` : `${Math.max(1, m.offMin)} นาที`;
-        const btns = [['รับทราบ', 'primary', () => { }]];
-        popup(`🌅 <b>${esc(eerWelcome(m.offMin))}</b> <small>(ไม่อยู่ ${hrs})</small><br><div style="margin-top:3px;line-height:1.35">${parts.join('<br>')}</div>`, btns, 14000, 'soft');
-      }
-      break;
-    }
+    case 'recap': bkRecap(m); break;
+    case 'soon': BKS = m.L; if (panel?.kind === 'quests') refreshPanel(); break;
     case 'tfx':   // temple effects
       if (m.kind === 'bell') { bellT = performance.now(); FX.play('bell'); FX.ring(m.x, m.y, '#ffd34d', 1400, 1.6); if (navigator.vibrate) navigator.vibrate(30); }
       else if (m.kind === 'pray') { FX.play('pray'); const p0 = P.get(myId); if (p0) { FX.float(p0.x, p0.y - 1.6, '✨', '#ffe9a0', .6); FX.burst(p0.x, p0.y - 1, '#ffd34d', 14); } }
@@ -200,11 +190,27 @@ function handle(m) {
     case 'folks': FOLKS = m.list || []; LOVEV = { id: m.mylove || '', dated: m.dated || 0 }; if (m.stories) STORIES = m.stories; if (panel?.kind === 'folks' || ['folkgift', 'journal', 'achv', 'quests'].includes(panel?.kind)) refreshPanel(true); break;
     case 'storysay': storySay(m); break;
     case 'coop': coopHud(m); break;
+    case 'meet': mtNew(m); break;   // 📅 meetview.js
+    case 'plot': plNew(m); break;   // 🃏 plotview.js
+    case 'cap': cpNew(m); break;   // 📮 capsuleview.js
+    case 'hen': henNew(m); break;   // 🐔 henview.js
+    case 'nyp': NYP.v = m; if (panel?.kind === 'nyphoto') refreshPanel(true); break;   // 📸 nyphoto.js
+    case 'nysnap': nypSnap(m); break;
+    case 'pcd': pcdNew(m); break;   // 💌 inviteview.js
+    case 'pcdok': pcdSent(m); break;
+    case 'ngb': nghNew(m); break;   // 🍱 neighview.js
+    case 'ngbl': nghLite(m); break;
+    case 'ngbtale': nghAns(m); break;
+    case 'ngbplop': nghPlop(m); break;
+    case 'henopen': henOpened(m); break;
+    case 'gst': gstNew(m); break;   // 🌼 guestview.js
     case 'week': wkNew(m); break;   // 🎬 weekview.js
+    case 'cab': cabNew(m); break;   // 🕹️ cabview.js
+    case 'cabgo': closePanel(); cabPlay(m); break;   // 🕹️ cabgames.js
+    case 'cabend': cabEnd(m); break;
     case 'weekgive': FX.play('coin'); break;
     case 'n3': N3V = m; xtraQueue(); if (panel?.kind === 'n3') refreshPanel(true); break;
     case 'paper': PAPER = m; npPrinted(); xtraQueue(); if (panel?.kind === 'paper') refreshPanel(true); break;
-    case 'rift': RIFT = m; riftHud(); break;
     case 'hqs': HQS = m.list || []; if (G) layoutFurniture(); break;
     case 'gdcat': window.__gdc = m; if (panel?.kind === 'gang') refreshPanel(true); break;
     case 'dist': DIST = m.list || []; PB.id = null; turfReady(); break;   // the next place check is silent
@@ -225,7 +231,6 @@ function handle(m) {
     case 'frecs': FRECS = m.list || []; if (panel?.kind === 'fishrecs') refreshPanel(true); break;
     case 'egg': eggFx(m); break;
     case 'amb': ambStart(m); break;
-    case 'zn': case 'zspawn': case 'zdie': znMsg(m); break;
     case 'tox': TOX = m.n; break;   // ☠️ this visit's rocks / ore / dead trees in the toxic forest
     case 'tnode': { const n = TOX?.[m.i]; if (n) { n.hp = m.hp; n.hitT = performance.now(); FX.play(m.hp > 0 ? 'chop' : 'bang'); } break; }
     case 'tbite': FX.play('zbite'); toast(`🧟 โดนซอมบี้กัด! สุขภาพ -${m.d}`, '🩸', false); break;
@@ -241,8 +246,6 @@ function handle(m) {
     case 'memlock': mlkMsg(m); break;
     case 'hginv': popup(`👻 <b>${esc(m.from)}</b> ชวนคุณเข้าตี้บ้านผีสิง (ห้อง ${esc(m.code)} · ${m.n}/3)`, [['✅ เข้าตี้เลย', 'primary', () => send({ t: 'haunt', op: 'pjoin', code: m.code })], ['ปฏิเสธ', '', () => {}]], 25000, true); FX.play('giggle'); break;
     case 'hgdash': if (Date.now() > hgDashT) { hgDashT = Date.now() + 1500; hgSnd('sting', .7) || FX.play('groan'); } if (navigator.vibrate) navigator.vibrate(70); hgStaticT = Date.now() + 220; hgStaticA = .25; break;   // 💨 a ghost lunges at you
-    case 'ww': case 'wwturn': case 'wwdie': wwMsg(m); break;
-    case 'cu': case 'curole': case 'cureveal': cuMsg(m); break;
     case 'mypic': myPic = m.pic || ''; myAvp = m.avp || ''; paintPortrait(); if (panel?.kind === 'profile') refreshPanel(true); break;
     case 'myspic': mySPic = m.pic || ''; if (panel?.kind === 'profile') refreshPanel(true); break;
     case 'lotto': window.__lotto = m; if (panel?.kind === 'lotto') refreshPanel(true); break;
@@ -266,7 +269,7 @@ function handle(m) {
     case 'mentor': mtoMsg(m); break;   // 🤝
     case 'gacha': gachaMsg(m); break;   // 🎱
     case 'restart': restartAt = Date.now(); restartBar(true); break;
-    case 'refcode': window.__ref = m; applyInvite(m); if (panel?.kind === 'invite') refreshPanel(true); break;
+    case 'refcode': window.__ref = m; applyInvite(m); if (PCD.n) { PCD.n = ''; FN.potInv(); } if (panel?.kind === 'invite') refreshPanel(true); break;
     case 'fbinfo': if (m.shut) { if (panel?.kind === 'fbprof') FN.social({ k: 'ideas' }); break; } fbInfo.set(m.iid, m); if (panel?.kind === 'fbprof' && panel.iid === m.iid) refreshPanel(true); break;
     case 'phlook': window.PHL = m; if (panel?.kind === 'camera') refreshPanel(true); break;   // 📸 shots at this spot
     case 'phreq': phReq(m); break;
@@ -315,9 +318,7 @@ function handle(m) {
     case 'bigj': BIGJ = m.bj; break;
     case 'ck': ckLive = { prog: m.prog, t: performance.now() }; break;
     case 'kfx': cookFx(m.kind); break;
-    case 'rb': rbResult(m); break;
     case 'trashrun': runStart(m.seed); break;
-    case 'rbfx': FX.play('notice'); if (navigator.vibrate) navigator.vibrate([40, 40, 40]); break;
     case 'afx': if (m.kind === 'gavel') { FX.play('ding'); } else if (m.kind === 'bid') FX.play('pop'); else if (m.kind === 'win') { FX.play('coin', true); FX.play('levelup'); } else if (m.kind === 'lose') FX.play('lose'); else FX.play('notice'); if (panel?.kind === 'warehouse') refreshPanel(true); break;
     case 'mq': misAsk(m); break;
     case 'exam': if (EXAM && EXAM.bed === m.bed) { EXAM.ready = m.ready; refreshPanel(); } break;
@@ -362,7 +363,7 @@ function handle(m) {
     case 'crave': FX.play('ding'); break;
     case 'ach': FX.play('medal'); { const a = G.ach?.find(x => x.id === m.id); if (a) kBanner('🏅 ' + a.title, 'ปลดล็อกความสำเร็จ', 'gold'); }
     { const s = P.get(myId); if (s) { FX.burst(s.x, s.y, '#ffd34d', 24); FX.ring(s.x, s.y, '#ffd34d', 900, 1.6); } } break;
-    case 'daily': if (dailyWait()) pendingDaily = m; else setTimeout(() => showDaily(m), 700); break;
+    case 'daily': BKD = bkOn() ? 1 : 0; if (dailyWait()) pendingDaily = m; else setTimeout(() => showDaily(m), 700); break;
     case 'quest': {
       const s = P.get(myId);
       if ((m.kind === 'done' || m.kind === 'wdone') && !(QUEST_GIVER[m.type] && questPop(m.type, m.text, QUEST_GIVER[m.type].thx, m.reward))) kBanner('เควสต์สำเร็จ!', `${m.text} · +${money(m.reward)}`, 'gold');
