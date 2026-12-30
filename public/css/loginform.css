@@ -43,7 +43,7 @@ html body #login #loginForm .pinRow .fld{flex:1 1 0;min-width:0;width:auto!impor
 html body #login #loginForm[data-mode=register] .pinRow .fld{border-width:7px 8px!important;border-image:url(assets/login/field2.webp?v=3) 21 21 21 21 fill/7px 8px/0 stretch!important}
 html body #login #loginForm[data-mode=register] .pinRow .fld>i,html body #login #loginForm #pin2Eye{display:none!important}
 html body #login #loginForm[data-mode=register] .pinRow .fld input::placeholder{font-size:14px}
-html body #login #loginForm[data-mode=register] .fld.ok::after{content:'';position:absolute;right:-13px;top:-13px;width:24px;height:24px;background:url(assets/login/i_ok.webp?v=2) center/contain no-repeat;pointer-events:none;animation:lgPop .3s ease-out}
+html body #login #loginForm[data-mode=register] .fld.ok::after{content:'';position:absolute;right:-13px;top:-13px;width:24px;height:24px;background:url(assets/login/i_ok.webp?v=3) center/contain no-repeat;pointer-events:none;animation:lgPop .3s ease-out}
 /* one line of help or trouble: it uses the gap between two rows, so nothing moves when it speaks */
 html body #login #loginForm #loginErr{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:18px!important;margin-block:-2px!important;font:600 13px/1.35 Kodchasan,sans-serif!important;text-align:center;color:#a8231a!important;text-wrap:balance}
 html body #login #loginForm #loginErr.tip{color:#6b4a26!important;font-weight:500!important}

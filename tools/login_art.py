@@ -12,7 +12,7 @@ Run: python3 tools/login_art.py"""
 import os, sys
 import numpy as np
 from scipy import ndimage
-from PIL import Image, ImageEnhance, ImageFilter, ImageOps
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageOps
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from matte import matte
 from pixel_set import learn, reduce, load_pal, save_pal
 A = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public', 'assets')
@@ -32,6 +32,24 @@ def slices(im, x, w, cap):   # a wide piece out of a small one: its two ends (ca
     o = Image.new('RGBA', (w * 8, im.height)); e = im.crop((0, 0, cap, im.height)).resize((x * 8, im.height), Image.BOX); r = im.crop((im.width - cap, 0, im.width, im.height)).resize((x * 8, im.height), Image.BOX)
     o.paste(im.crop((cap, 0, im.width - cap, im.height)).resize(((w - 2 * x) * 8, im.height), Image.BOX), (x * 8, 0)); o.paste(e, (0, 0)); o.paste(r, ((w - x) * 8, 0)); return o
 
+def sign(wood, n, kind):   # a sign drawn on the icons' own box, n css px wide: arrow (left / right), tick, life ring, or nothing
+    k = 16; im = wood.resize((n * k, n * k), Image.BOX); d = ImageDraw.Draw(im); N = n * k; face = wood.getpixel((wood.width // 2, wood.height // 2)); d.rectangle((N * .105, N * .105, N * .88, N * .865), fill=face); DARK, CREAM, RED, GREEN = '#401404', '#fff0d2', '#d8361c', '#7f9c26'
+    at = lambda pts: [(x * N, y * N) for x, y in pts]
+    if kind in ('left', 'right'):
+        p = [(.2, .5), (.48, .24), (.48, .4), (.78, .4), (.78, .6), (.48, .6), (.48, .76)]; p = at(p if kind == 'left' else [(1 - x, y) for x, y in p])
+        d.line(p + p[:2], fill=DARK, width=3 * k, joint='curve'); d.polygon(p, fill=CREAM)
+    elif kind == 'ok':
+        p = at([(.23, .52), (.42, .7), (.77, .3)])
+        for c, w in ((DARK, .27), (GREEN, .15)):
+            d.line(p, fill=c, width=round(N * w), joint='curve'); e = N * w / 2
+            for x, y in (p[0], p[2]): d.rectangle((x - e * .7, y - e * .7, x + e * .7, y + e * .7), fill=c)
+    elif kind == 'help':
+        R = lambda q, **o: d.ellipse((N * (.5 - q), N * (.5 - q), N * (.5 + q), N * (.5 + q)), **o)
+        R(.36, fill=DARK); R(.32, fill=CREAM)
+        for a in (0, 90, 180, 270): d.pieslice((N * .18, N * .18, N * .82, N * .82), a + 22, a + 68, fill=RED)
+        R(.165, fill=DARK); R(.125, fill=face)
+    return im, (n, n)
+
 def pieces():   # name -> (source picture, size on the login page in css px)
     p = {}
     # tools/sheets/login_frame3.webp: the user's picture on flat cyan (30 Dec); beams stay plain between the corner flowers, so 9-slice 76 (228 in the file) all round
@@ -41,6 +59,7 @@ def pieces():   # name -> (source picture, size on the login page in css px)
     # the text field: the empty box made wide, with a wooden slot for its icon on the left (CSS cuts it 7 7 7 44); field2 = the same without the slot (PIN + PIN again share one row)
     face = pad.getpixel((pad.width // 2, pad.height * 9 // 10 - 20)); wood = box.copy(); w, h = wood.size
     wood.paste(Image.new('RGBA', (w * 74 // 100, h * 74 // 100), face), (w * 13 // 100, h * 13 // 100))
+    for n, w in (('left', 40), ('right', 40), ('ok', 24), ('help', 26), ('plain', 46)): p['i_' + n] = sign(wood, w, n)
     f = slices(box, 12, 264, box.width // 4); o = Image.new('RGBA', (304 * 8, h)); o.paste(f, (40 * 8, 0)); o.paste(wood.resize((41 * 8, h), Image.BOX), (0, 0))
     p['field'] = o, (304, 42); p['field2'] = slices(box, 12, 60, box.width // 4), (60, 42)
     # tools/sheets/login_stage.jpg: the shop street behind the little people above the tabs
