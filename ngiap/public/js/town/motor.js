@@ -28,7 +28,7 @@ function lack(g, p, q, a) {
   if (a === 'dent') return q.hp >= 95 ? 'ตัวถังยังดีอยู่' : !g.tool('hit') ? 'ต้องมีค้อนหรือชะแลง' : g.has(p, 'tin') < 2 ? 'ต้องมีกระป๋องเปล่า 2 ใบไว้ปะ' : ''; if (a === 'gas') return q.gas > KIND[q.bike].tank - .5 ? 'น้ำมันเต็มแล้ว' : g.has(p, 'fuel') ? '' : 'ไม่มีน้ำมัน ดูดจากรถเสียด้วยขวดเปล่า';
   if (a === 'crank' && !keyed(g, p, q) && !able(g, p)) return 'ไม่มีกุญแจ น่าจะอยู่ในบ้านแถวนี้'; return '';
 }
-function start(g, p, q, a) { a = a || need(q).a; if (a === 'crank' && p.leg > 2 && q.bike < 3) return g.no('ขาแพลงอยู่ ขี่ไม่ไหว'); const w = lack(g, p, q, a); if (w) return g.no(w); if (a === 'crank' && !keyed(g, p, q)) a = 'hotw'; q.u = 1; p.act = { k: a, t: 0, d: TIME[a], o: q, tick: 0 }; return 1; }
+function start(g, p, q, a) { a = a || need(q).a; if (a === 'crank' && p.leg > 2 && q.bike < 3) return g.no('ขาแพลงอยู่ ขี่ไม่ไหว'); const w = lack(g, p, q, a); if (w) return g.no(w); if (a === 'crank' && !keyed(g, p, q)) a = 'hotw'; q.u = 1; p.act = { k: a, t: 0, d: TIME[a] * ('fd'.includes(a[0]) ? (N ? require('./fuel.js') : root.FUEL).bay(g, q) : 1), o: q, tick: 0 }; return 1; }
 function done(g, p, c) {
   const q = c.o, K = KIND[q.bike], say = (a, n = '') => g.emit({ k: 'car', a, n }); if (!g.piles.includes(q) || q.by >= 0 && q.by !== p.id || lack(g, p, q, c.k === 'hotw' ? 'crank' : c.k)) return;
   if (c.k === 'fixt' && q.fl & 1) { g.lose(p, 'tyre'); q.fl &= ~1; } else if (c.k === 'fixc' && q.fl & 2) { g.lose(p, 'cell'); q.fl &= ~2; } else if (c.k === 'fixe' && q.fl & 4) { for (const k of ['tube', 'wire', 'tape']) g.lose(p, k); q.fl &= ~4; } else if (c.k === 'dent') { g.lose(p, 'tin', 2); q.hp = Math.min(100, q.hp + 35); }
