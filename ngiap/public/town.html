@@ -20,19 +20,20 @@
   <div id="grab" hidden>ถูกจับ ผลักออก<kbd>Space</kbd></div>
   <button id="bPause" data-a="pause" aria-label="พัก"><svg viewBox="0 0 24 24"><path d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z"/></svg></button>
   <button id="bMap" data-a="map" aria-label="แผนที่"><svg viewBox="0 0 24 24"><path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zm6 .2v12l6 2v-12z" fill-rule="evenodd"/></svg><kbd>M</kbd></button>
-  <div id="left">
+  <div id="right">
     <button id="bLight" data-a="light" aria-label="ไฟฉาย"><svg viewBox="0 0 24 24"><path d="M8 3h8v3l-2 4v11h-4V10L8 6z"/></svg><span>ไฟฉาย</span><i class="bt"><b id="btB"></b></i><kbd>F</kbd></button>
     <button id="bSneak" data-a="sneak" aria-label="ย่อง"><svg viewBox="0 0 24 24"><path d="M9 3.500c2 0 3 2 3 4.500 0 2-.6 3-.6 4.500H6.800C6.700 11 5.500 10 5.500 7.500 5.500 5 7 3.500 9 3.500zM7 14h4.300c0 2-.8 3-2.200 3S7 16 7 14zM16 8c1.800 0 3 1.500 3 3.800 0 2.400-1 3.400-1.200 4.700h-4.200c0-1.400-.6-2.300-.6-4.200C13 10 14.200 8 16 8zM13.700 18H18c0 1.900-.8 3-2.200 3s-2.100-1.100-2.100-3z"/></svg><span>ย่อง</span><kbd>C</kbd></button>
-    <button id="bTalk" data-a="talk" hidden aria-label="คุยกับเพื่อน"><svg viewBox="0 0 24 24"><path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg><span>คุย</span><kbd>T</kbd></button>
-    <button id="bBag" data-a="bag" aria-label="กระเป๋า"><svg viewBox="0 0 24 24"><path d="M8 7V5.500a4 4 0 0 1 8 0V7h1.500A2.500 2.500 0 0 1 20 9.500V19a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V9.500A2.500 2.500 0 0 1 6.500 7zm2 0h4V5.500a2 2 0 0 0-4 0zM8 13v4h8v-4z" fill-rule="evenodd"/></svg><span>กระเป๋า</span><kbd>Tab</kbd></button>
-  </div>
-  <div id="right">
-    <button id="wp" data-a="swap" aria-label="เปลี่ยนอาวุธ"><img id="wi" alt=""><span id="wn"></span><i><b id="wb"></b></i><kbd>R</kbd></button>
+    <button id="wp" data-a="swap" aria-label="เปลี่ยนอาวุธ"><img id="wi" alt=""><svg class="ph" viewBox="0 0 24 24"><path d="M6 9a2 2 0 0 1 3-1.700V6a2 2 0 0 1 3.700-1A2 2 0 0 1 16 6.300a2 2 0 0 1 3 1.700v6c0 4-2.500 7-6.500 7C8 21 5 18 5 14v-2.500C5 10 5.300 9.300 6 9z"/></svg><span id="wn"></span><i><b id="wb"></b></i><kbd>R</kbd></button>
     <button id="bBot" data-a="bottle" hidden aria-label="ขว้างขวด"><svg viewBox="0 0 24 24"><path d="M10 2h4v5l2.500 4v9.500A1.500 1.500 0 0 1 15 22H9a1.500 1.500 0 0 1-1.500-1.500V11L10 7z"/></svg><em id="nBot"></em><span>ขว้าง</span><kbd>Q</kbd></button>
     <button id="bPush" data-a="push"><svg viewBox="0 0 24 24"><path d="M4 8h9V4l7 8-7 8v-4H4z"/></svg><span>ผลัก</span><kbd>Space</kbd></button>
     <button id="bHit" aria-label="ฟาด"><img id="hi" alt=""><svg id="hf" viewBox="0 0 24 24"><path d="M6 9a2 2 0 0 1 3-1.700V6a2 2 0 0 1 3.700-1A2 2 0 0 1 16 6.300a2 2 0 0 1 3 1.700v6c0 4-2.500 7-6.500 7C8 21 5 18 5 14v-2.500C5 10 5.300 9.300 6 9z"/></svg><span id="hT">ฟาด</span><i><b id="hb"></b></i></button>
   </div>
-  <div id="acts"><button id="bUse" data-a="use" hidden><span id="useT"></span><kbd>E</kbd></button><button id="bUse2" data-a="use2" hidden><span id="use2T"></span><kbd>G</kbd></button></div><div id="belt"></div>
+  <div id="acts"><button id="bUse" data-a="use" hidden><span id="useT"></span><kbd>E</kbd></button><button id="bUse2" data-a="use2" hidden><span id="use2T"></span><kbd>G</kbd></button></div>
+  <div id="dock">
+    <button id="bTalk" data-a="talk" hidden aria-label="คุยกับเพื่อน"><svg viewBox="0 0 24 24"><path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg><span>คุย</span><kbd>T</kbd></button>
+    <button id="bBag" data-a="bag" aria-label="กระเป๋า"><svg viewBox="0 0 24 24"><path d="M8 7V5.500a4 4 0 0 1 8 0V7h1.500A2.500 2.500 0 0 1 20 9.500V19a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V9.500A2.500 2.500 0 0 1 6.500 7zm2 0h4V5.500a2 2 0 0 0-4 0zM8 13v4h8v-4z" fill-rule="evenodd"/></svg><span>กระเป๋า</span><kbd>Tab</kbd></button>
+    <div id="belt"></div>
+  </div>
   <div id="fell" hidden><p id="fellT"></p><button id="fellX" class="link">ไม่รอแล้ว</button></div>
   <div id="talk" hidden><div id="tkP" role="group" aria-label="ชี้จุดบนพื้น"></div><div id="tkW"></div><div id="tkM" role="group" aria-label="พูดแบบไหน"></div><div class="tkF"><input id="tkI" maxlength="80" autocomplete="off" enterkeyhint="send" aria-label="ข้อความ"><button id="tkS">ส่ง</button><button id="tkX" aria-label="ปิด"><svg viewBox="0 0 24 24"><path d="M6 4l6 6 6-6 2 2-6 6 6 6-2 2-6-6-6 6-2-2 6-6-6-6z"/></svg></button></div><p id="tkN" role="status"></p></div>
   <div id="feed" role="log" aria-live="polite"></div>

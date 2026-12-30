@@ -1,7 +1,7 @@
 /* ย่านแรก: ต่อจาก style.css */
 #clock{position:absolute;right:112px;top:14px;font-size:15px;text-shadow:0 1px 3px #000}#clock b{font-weight:700}#bMap{position:absolute;right:58px;top:8px;width:44px;height:44px;padding:11px;opacity:.8}#hud #bMap kbd{top:44px}.town #goal{max-width:42vw}
 #belt{display:flex;gap:6px}#belt button{position:relative;width:46px;height:46px;border-radius:8px;background:var(--glass);display:grid;place-items:center}#belt img{width:34px;height:34px;display:block}#belt .out img{opacity:.3}#belt em{position:absolute;right:2px;bottom:0;font:700 13px/16px "Chakra Petch",sans-serif;text-shadow:0 1px 2px #000,0 0 3px #000}#hud #belt kbd{top:1px;left:5px;transform:none;font-size:11px}
-#left .low svg{color:var(--red)}#sleep{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;font-size:20px;font-weight:700;background:rgba(6,9,10,.55)}
+#bLight.low svg{color:var(--red)}#sleep{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;font-size:20px;font-weight:700;background:rgba(6,9,10,.55)}
 
 
 /* หน้าต่างของ: กินครึ่งขวา ครึ่งซ้ายยังเห็นตัวเรา */
@@ -40,18 +40,18 @@
 #mood{display:grid;justify-items:start;gap:5px}#mood button{white-space:nowrap;display:flex;align-items:center;min-height:38px;padding:0 12px;border-radius:8px;background:var(--glass);font-size:15px;font-weight:700;overflow:hidden}#mood .bad{color:#ff8a70}#mood b{align-self:stretch;display:grid;place-items:center;margin:0 -12px 0 12px;padding:0 14px;background:rgba(236,232,212,.9);color:#1c1408}#mood button:active{transform:scale(.95)}#hud #mood kbd{position:static;transform:none;margin-left:20px}
 #bHome{position:absolute;right:12px;top:58px;display:flex;align-items:center;gap:6px;min-height:36px;padding:0 10px;font-size:14px;font-weight:700;color:var(--lamp);text-shadow:0 1px 3px #000}#bHome svg{width:15px;height:15px}
 #acts{position:absolute;left:50%;bottom:66px;transform:translateX(-50%);display:flex;gap:8px;justify-content:center}#hud #acts button{position:static;transform:none;min-height:50px;padding:8px 18px;border-radius:8px;font-weight:700;font-size:17px;white-space:nowrap}#hud #bUse2{background:var(--glass)}#hud #acts kbd{position:static;transform:none;margin-left:10px;padding:3px 7px;border:1.5px solid;border-radius:4px;color:inherit;text-shadow:none}#hud #acts button:active{filter:brightness(1.2)}
-#belt{position:absolute;left:50%;bottom:10px;transform:translateX(-50%)}#belt[hidden]{display:none}
+#belt[hidden]{display:none}
 #wp img{width:30px;height:30px;display:block}#wp{display:grid;grid-template-columns:auto auto;align-items:center;gap:0 8px}#wp i{grid-column:1/-1;width:100%}#bHit{display:none}
-#hud #left button:active,#hud #right button:active,#belt button:active{transform:scale(.92)}#left button,#right button{font-size:13px!important}
+#hud :is(#right,#dock) button:active{transform:scale(.92)}#right button{font-size:13px!important}
 .touch #bHit{position:absolute;right:0;bottom:0;width:88px;height:88px;border-radius:50%;background:rgba(236,232,212,.92);color:#1c1408;display:grid;place-items:center;align-content:center;font-weight:700;line-height:1.1;font-size:15px!important}.touch #bHit img{width:42px;height:42px}#bHit #hf{width:34px;height:34px}#bHit i{display:block;width:46px;height:5px;margin-top:3px;border-radius:3px;background:rgba(28,20,8,.3);overflow:hidden}#bHit i[hidden]{display:none}#hb{display:block;height:100%;background:#1c1408}#bHit.low #hb{background:#b3341c}
-.touch.town #bPush{right:98px;bottom:0;width:62px;height:62px}.touch.town #bPush svg{width:24px;height:24px}.touch.town #wp{right:168px;bottom:0;width:54px;min-width:0;height:54px;padding:4px;border-radius:50%;display:grid;grid-template-columns:1fr;place-items:center;align-content:center;font-weight:500;line-height:1}.touch.town #wp i,.touch.town #wp.one{display:none}.touch.town #bBot{right:104px;bottom:72px;width:54px;height:54px}
-.touch.town #left{top:auto;bottom:14px;flex-direction:row}.touch.town #left button{width:56px;height:56px}
+.touch.town #bPush{right:100px;bottom:0;width:62px;height:62px}.touch.town #bPush svg{width:24px;height:24px}.touch.town #wp{right:104px;bottom:74px;width:54px;min-width:0;height:54px;padding:4px;border-radius:50%;display:grid;grid-template-columns:1fr;place-items:center;align-content:center;font-weight:500;line-height:1}.touch.town #wp i,.touch.town #wp.one{display:none}.touch.town #bBot{right:240px;bottom:74px;width:54px;height:54px}
+.touch.town :is(#bLight,#bSneak){position:absolute;right:172px;width:54px;height:54px}.touch.town #bSneak{bottom:4px}.touch.town #bLight{bottom:74px}
 .touch.town #acts{left:auto;right:14px;bottom:112px;transform:none;flex-direction:column-reverse;align-items:flex-end}.touch.town #acts #bUse{min-height:56px}
 .pan #right,.pan #bPause,.pan #bMap,.pan #clock,.pan #belt,.pan #bHome,.pan #mate,.pan #mood{display:none}
-@media(orientation:landscape) and (min-height:350px){.touch.town #acts{bottom:138px}}
+@media(orientation:landscape) and (min-height:350px){.touch.town #acts{bottom:158px}}
 @media(orientation:landscape){.town.pan #acts{left:calc((100vw - min(58vw,660px))/2);right:auto;bottom:84px;transform:translateX(-50%);flex-direction:column-reverse;align-items:center}.pan #say{left:calc((100vw - min(58vw,660px))/2);top:74px;max-width:36vw;font-size:16px}.pan #tl{max-width:38vw}}
-@media(max-width:760px){#tabs button{padding:0 9px;gap:5px}#tabs svg{width:17px}.touch #belt{left:14px;transform:none;bottom:82px}}
-@media(orientation:portrait){.town #say{top:33%}.touch.town #left button{width:48px;height:48px;font-size:11px!important}.touch.town #left svg{width:20px;height:20px}.touch.town #left{gap:5px}.touch.town #bPush{right:13px;bottom:98px}.touch.town #wp{right:17px;bottom:170px}.touch.town #bBot{right:83px;bottom:170px}.touch.town #acts{bottom:246px}.pan #left{display:none}.town.pan #say{top:70px;max-width:90vw}.town.pan #acts{left:50%;right:auto;bottom:calc(62vh + 12px);transform:translateX(-50%);flex-direction:row}.mp{flex-direction:column}.mp canvas{height:auto;width:100%;max-width:min(100%,46vh);flex:none}.mp>div{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center}.mp .soft{margin:0}.mp ul{display:flex;flex-wrap:wrap;gap:4px 14px}#tabs button{padding:0 9px;gap:5px}#tl{max-width:44vw}#bHome{top:52px}}
+@media(max-width:760px){#tabs button{padding:0 9px;gap:5px}#tabs svg{width:17px}}
+@media(orientation:portrait){.town #say{top:33%}.touch.town #bPush{right:13px;bottom:100px}.touch.town #wp{right:17px;bottom:174px}.touch.town #bSneak{right:87px;bottom:104px}.touch.town #bLight{right:87px;bottom:174px}.touch.town #bBot{right:153px;bottom:104px}.touch.town #acts{bottom:246px}.pan #dock{display:none}.town.pan #say{top:70px;max-width:90vw}.town.pan #acts{left:50%;right:auto;bottom:calc(62vh + 12px);transform:translateX(-50%);flex-direction:row}.mp{flex-direction:column}.mp canvas{height:auto;width:100%;max-width:min(100%,46vh);flex:none}.mp>div{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center}.mp .soft{margin:0}.mp ul{display:flex;flex-wrap:wrap;gap:4px 14px}#tabs button{padding:0 9px;gap:5px}#tl{max-width:44vw}#bHome{top:52px}}
 body.touch #help .ph,body:not(.touch) #help .pc{display:grid}#help dl{grid-template-columns:1fr 1fr;gap:4px 34px;text-align:left;width:min(92vw,820px)}#help dl div{padding:6px 0;border-bottom:1px solid rgba(236,232,212,.14)}#help dt{font-weight:700;color:var(--lamp)}#help dd{margin:0;font-size:15px;line-height:1.35}@media(orientation:portrait){#help dl{grid-template-columns:1fr}}@media(max-height:430px){#help dl{gap:0 30px}#help dl div{display:flex;gap:12px;padding:5px 0}#help dt{flex:0 0 108px}#help dd{font-size:14px}}
 @media(max-width:380px),(max-width:700px) and (orientation:landscape){#tabs [data-t] svg{display:none}}@media(max-height:350px){#mood{gap:4px}#mood button{min-height:32px;font-size:13px}.town:not(.pan) #say{left:56%;max-width:196px;font-size:16px}#tl{gap:4px}}
 @media(prefers-reduced-motion:reduce){#panel .do.run{animation:none}}
@@ -107,10 +107,6 @@ body.touch #help .ph,body:not(.touch) #help .pc{display:grid}#help dl{grid-templ
   }
 }
 @media (orientation:portrait) and (max-width:760px) {
-  .touch.town.riding:not(.pan) #belt {display:grid;grid-template-columns:repeat(2,46px)}
-  .touch.town.riding:not(.pan) #bSneak {display:none}
-  .touch.town.riding:not(.pan) #acts button {max-width:calc(100vw - 145px);white-space:normal}
-}
-@media (orientation:landscape) and (max-width:640px) {
-  .touch.town.riding:not(.pan) #belt {display:grid;grid-template-columns:repeat(2,46px)}
+  .touch.town.riding:not(.pan) #belt {display:grid;grid-template-columns:repeat(2,44px)}
+  .touch.town.riding:not(.pan) #acts button {max-width:calc(100vw - 196px);white-space:normal}
 }
