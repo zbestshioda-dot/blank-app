@@ -32,7 +32,7 @@ const deep = (g, x, y) => at(g.m, g.m.lv, x, y);
 const sail = (m, x, y) => m.lv > WAIST && !m.solid[y * m.W + x] && (m.floor[y * m.W + x] || 't')[0] !== 't' && at(m, m.lv, x, y) >= WAIST;
 const drag = d => d <= 0 ? 1 : d < WAIST ? .6 : .42;
 // ลุยน้ำ: ใช้ทั้งเซิร์ฟเวอร์และหน้าเว็บ จะได้เดาตรงกัน
-function wade(g, p, i, go) { const d = p.bike && g.motor(p) ? 0 : deep(g, p.x, p.y); if (!d) return go(i); p.wd = drag(d); go(d >= WAIST ? { ...i, run: 0 } : i); p.wd = 0; }
+function wade(g, p, i, go) { const d = p.bike && g.motor(p) ? 0 : deep(g, p.x, p.y); const k = (N ? require('./paddy.js') : root.PADDY).mud(g, p); if (!d && k === 1) return go(i); p.wd = drag(d) * k; go(d >= WAIST ? { ...i, run: 0 } : i); p.wd = 0; }
 
 // ---------- บอกล่วงหน้า ----------
 const SAY = { 15: 'ฝนเริ่มถี่ คลองปริ่มตลิ่ง ไปดูเสาวัดน้ำที่ท่าตลาดได้', 18: 'น้ำในคลองสูงขึ้นทุกวัน ของที่อยู่ในทุ่งควรย้ายขึ้นที่สูง', 21: 'น้ำล้นทุ่งนาแล้ว อีกสามวันถึงตลาด', 24: 'น้ำเข้าตลาด รถวิ่งไม่ได้แล้ว เรือไปได้ไกลขึ้น', 27: 'น้ำถึงห้องแถว ถนนกลายเป็นคลอง เรือเทียบหน้าต่างชั้น 2 ได้แล้ว', 29: 'น้ำเริ่มลด', 32: 'น้ำแห้งแล้ว ดินชุ่ม ปลูกอะไรก็งาม' };
