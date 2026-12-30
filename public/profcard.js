@@ -91,6 +91,8 @@ function pcJobs() {
 const pcOther = (inf, o) => ({ name: inf?.name || o?.name || '', src: facePic(inf?.pic, inf?.name || o?.name, o?.g ?? inf?.sh?.g, inf?.avp, o || inf?.sh), st: avSt(inf?.pic, inf?.name || o?.name, inf?.avp), fr: inf?.fr ?? -1, sh: inf?.sh || { of: o?.of || '', bg: 0, g: o?.g, lk: o?.lk || {} }, med: (inf?.ach || []).slice(0, 3), seal: inf?.seal,
   more: inf ? [`🎣 ตกปลา Lv.${inf.fishLv}`, `📅 อยู่ในเมือง ${inf.days} วัน`, inf.home ? '🏠 มีบ้าน' : '', inf.degree ? '🎓 จบปริญญา' : '', inf.phone ? `📱 ${esc(inf.phone)}` : ''].filter(Boolean).map(x => `<span>${x}</span>`).join('') + (inf.gear || []).map(([t, lv]) => `<span class="t${pcTier(lv)}">${G.gear?.types[t]?.icon || ''} ${esc(G.gear?.types[t]?.name || t)} +${lv}</span>`).join('') : '' });
 const pcMail = n => pcT('<img src="assets/nlt/ic_mail.webp?v=1" alt="">', 'จดหมาย', { fn: 'open', kind: 'mail', set: { to: n } });
+// 🏡 their home with its picture: one tap = at the gate (every home is open while its owner is online)
+const pcHome = (inf, on) => inf?.home && !(inf.me || inf.id === myId) ? `<button class="pcHm" ${pcM({ fn: 'homeVisit', id: inf.id })}${on ? '' : ' disabled'}>${hmPic(inf.hlv)}<span><b>เยี่ยมชมบ้าน</b><small>${on ? esc(G.homeLv[inf.hlv - 1]?.name || 'บ้าน') : 'ไปได้ตอนเจ้าของบ้านออนไลน์'}</small></span></button>` : '';
 function playerPage(p) {
   const o = P.get(p.pid); if (!o) return '';
   const m = P.get(myId), d = m ? Math.hypot(o.x - m.x, o.y - m.y) : Infinity, far = d > 5.5;
@@ -106,7 +108,7 @@ function playerPage(p) {
   return `<h2>ข้อมูลผู้เล่น</h2><div class="fk pf po">${p.from === 'friends' ? fkTop('', { fn: 'open', kind: 'friends' }, 'ข้อมูลผู้เล่น') : fkName('ข้อมูลผู้เล่น')}<div class="pcG">${hero}<div class="pcSide">
     <div class="pcTs n4">${like ? pcT('❤️', liked ? 'ส่งแล้ววันนี้' : 'กดหัวใจ', { t: 'plike', id: o.id }, '', liked) : ''}${pcT(known ? '✅' : '➕', known ? 'เพื่อนกันแล้ว' : 'เพิ่มเพื่อน', { t: 'req', kind: 'phone', to: o.id }, '', far || known)}${pcT('🤝', 'แลกเปลี่ยน', { fn: 'tradeReq', to: o.id }, '', far)}${pcMail(o.name)}</div>
     ${me.admin && !o.adm ? `<div style="margin:6px 0">${B('👻 สิง (ดูสดๆ ผู้เล่นไม่รู้)', { fn: 'posGo', id: o.id }, 'primary')}</div>` : ''}
-    ${far ? '<div class="pcFar">📍 อยู่ไกลเกินไป เดินเข้าไปใกล้ๆ ก่อน</div>' : ''}
+    ${far ? '<div class="pcFar">📍 อยู่ไกลเกินไป เดินเข้าไปใกล้ๆ ก่อน</div>' : ''}${pcHome(inf, 1)}
       ${o.c === 'photographer' ? `<div class="jobbox">📸 <b>จ้างถ่ายรูป</b> · ค่าจ้าง <input id="phFee" type="number" value="300" min="${G.photo?.fee[0] || 100}" max="${G.photo?.fee[1] || 5000}" style="width:90px"> ${B('📸 จ้าง', { fn: 'phHire', id: o.id }, 'good', far)}<br><small>ยืนใกล้กัน · เงินถูกหักเมื่อช่างภาพรับงาน · ภาพเบลอคืนเงิน · รูปไปอยู่ในโปรไฟล์คุณ</small></div>` : ''}
       ${o.jl ? `<div class="jobbox">🔒 ${esc(o.name)} ติดคุกอยู่${B('💸 ประกันตัวให้', { t: 'bail', id: o.id }, 'good', !!me.jail)}</div>` : o.wd && !me.crook ? `<div class="jobbox">🚨 ติดหมายจับ ${'⭐'.repeat(o.wd)}${B('🚔 จับกุม', { t: 'arrest', id: o.id }, 'primary', far)}</div>` : ''}
       ${me.mod && !o.adm ? `<div class="grid2" style="margin-bottom:6px">${B('🛡️🔇 ปิดเสียง', { fn: 'modMute', to: o.id, n: o.name }, 'warn')}${B('🛡️👢 เตะออก', { fn: 'modKick', to: o.id, n: o.name }, 'bad')}</div>` : ''}
@@ -121,7 +123,7 @@ function fbProfPage(p) {   // 📘 a post writer's page from the lifebook feed (
   if (!inf) return `${back}<p class="ckN">กำลังโหลด...</p></div>`;
   return `${back}<div class="pcG">${pcHero({ ...pcOther(inf), adm: inf.adm, c: inf.c, lv: inf.lv, title: titleHtml(inf.title, inf.tr), tag: `<span class="tag">${inf.on ? '🟢 ออนไลน์' : '⚪ ออฟไลน์'}</span>`,
     nums: [pcN('💰', pcNum(inf.worth), 'ทรัพย์สิน (LC)'), pcN('❤️', pcNum(inf.plk), 'ไลค์')] })}
-    <div class="pcSide"><div class="pcTs n4">${pcT(inf.known ? '✅' : '➕', inf.known ? 'เพื่อนกันแล้ว' : 'เพิ่มเพื่อน', { t: 'fbadd', id: p.iid }, '', inf.known || !inf.on)}${pcMail(inf.name)}</div>${inf.known || inf.on ? '' : '<div class="pcFar">เพิ่มเพื่อนได้ตอนเขาออนไลน์ (เขาต้องกดรับ) · ส่งจดหมายได้ตลอด</div>'}</div></div></div>`;
+    <div class="pcSide"><div class="pcTs n4">${pcT(inf.known ? '✅' : '➕', inf.known ? 'เพื่อนกันแล้ว' : 'เพิ่มเพื่อน', { t: 'fbadd', id: p.iid }, '', inf.known || !inf.on)}${pcMail(inf.name)}</div>${pcHome(inf, inf.on)}${inf.known || inf.on ? '' : '<div class="pcFar">เพิ่มเพื่อนได้ตอนเขาออนไลน์ (เขาต้องกดรับ) · ส่งจดหมายได้ตลอด</div>'}</div></div></div>`;
 }
 Object.assign(FN, {
   pcGo(m) { Object.assign(panel, { titles: false, frames: false, showEd: false, avPick: '', pfPh: 0 }, m.set); refreshPanel(true); const s = $('#panelBody')?.parentElement; if (s) s.scrollTop = 0; },   // another page of this window: always from its top

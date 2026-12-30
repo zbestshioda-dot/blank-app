@@ -27495,5 +27495,7 @@ Object.assign(window.LT_EN, {
 "ป้าอยู่ช่วยได้อีก {}": "I can help for {0} more",
 "{}ไม่ได้เดินเล่นในบ้านแล้ว": "{0} no longer lives in the house",
 "เลี้ยงในบ้านได้ {} ตัว": "Up to {0} pets can live in the house",
-"{}เข้าไปอยู่ในบ้านแล้ว": "{0} now lives in the house"
+"{}เข้าไปอยู่ในบ้านแล้ว": "{0} now lives in the house",
+"เยี่ยมชมบ้าน":"Visit home",
+"ไปได้ตอนเจ้าของบ้านออนไลน์":"Open while the owner is online"
 });
