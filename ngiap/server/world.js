@@ -36,7 +36,7 @@ class World {
     this.mine(s, m); this.glob(s, m, w); const c = this.org(eye); if (c) m.c = c; const [cx, cy] = c || [0, 0];
     // ใกล้สุด 24 ตัวส่งทุกครั้ง ไกลกว่านั้นผลัดกันส่งทุก 5 ครั้ง · ตายหรือกำลังจับคนส่งทันที
     const L = []; for (const z of g.z) if (!(z.st === 'dead' && s.told.has(z.id)) && sees(z)) L.push([z.st === 'dead' || z.st === 'grab' ? -1 : hyp(z.x - eye.x, z.y - eye.y), z]); L.sort((a, b) => a[0] - b[0]);
-    L.forEach(([d, z], k) => { if (d >= 0 && k >= CLOSE && (z.id + (this.n >> 1)) % 5) return; m.z += pack(z.id & 4095, z.x - cx, z.y - cy, z.a, ST.indexOf(z.st) | z.look << 3 | (z.down > 0 ? 64 : 0) | (z.hit > 0 ? 128 : 0), z.st === 'chase' ? 0 : z.aware); if (z.st === 'dead') s.told.add(z.id); });
+    L.forEach(([d, z], k) => { if (d >= 0 && k >= CLOSE && (z.id + (this.n >> 1)) % 5) return; m.z += pack(z.id & 4095, z.x - cx, z.y - cy, z.a, (z.sub ? 5 : ST.indexOf(z.st)) | z.look << 3 | (z.down > 0 ? 64 : 0) | (z.hit > 0 ? 128 : 0), z.st === 'chase' ? 0 : z.aware); if (z.st === 'dead') s.told.add(z.id); });
     for (const q of g.ps) if (!(q === p || q.away || q.st === 'safe' || !sees(q))) m.o.push(this.row(q));
     for (const e of ev) this.pass(s, e, eye, m);
     if (g.over) { m.over = g.over; m.k = g.st; } s.send(m);

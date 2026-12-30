@@ -5,7 +5,8 @@
 const N = typeof module !== 'undefined', { DAY } = N ? require('./items.js') : root.ITEMS, hyp = Math.hypot;
 const ROUND = 36, UP = 21, WARN = 15, DOWN = 31, KNEE = .08, WAIST = 1, IN = 1.35, STEP = [[21, 0], [21.4, 1], [24, 1], [24.4, 2], [27, 2], [27.4, 3], [29, 3], [31, 1], [32, 0]];
 const cyc = g => ((g.ck / DAY - (g.fd || 0)) % ROUND + ROUND) % ROUND + 1, day = g => Math.floor(cyc(g));   // วันที่เท่าไรของรอบน้ำ (1–36)
-function level(g) { const c = cyc(g); if (c <= UP || c >= STEP[8][0]) return 0; for (let i = 1; i < STEP.length; i++) if (c < STEP[i][0]) { const [a, u] = STEP[i - 1], [b, v] = STEP[i]; return u + (v - u) * (c - a) / (b - a); } return 0; }
+const level = g => g.tide === 2 ? 0 : g.tide === 1 ? Math.min(1, full(g)) : full(g);   // เมืองที่เลือกน้ำเบาท่วมแค่ที่ต่ำ เมืองที่ปิดไว้ไม่ท่วมเลย
+function full(g) { const c = cyc(g); if (c <= UP || c >= STEP[8][0]) return 0; for (let i = 1; i < STEP.length; i++) if (c < STEP[i][0]) { const [a, u] = STEP[i - 1], [b, v] = STEP[i]; return u + (v - u) * (c - a) / (b - a); } return 0; }
 const rainy = g => { const d = day(g); return d >= WARN && d < DOWN; };
 // ---------- พื้นสูงต่ำ ----------
 const h2 = (x, y) => { let v = Math.imul(x * 374761393 ^ y * 668265263, 1274126177); v ^= v >>> 15; return (Math.imul(v, 2246822519) >>> 0) / 4294967296; };
@@ -35,8 +36,9 @@ function wade(g, p, i, go) { const d = p.bike && g.motor(p) ? 0 : deep(g, p.x, p
 
 // ---------- บอกล่วงหน้า ----------
 const SAY = { 15: 'ฝนเริ่มถี่ คลองปริ่มตลิ่ง ไปดูเสาวัดน้ำที่ท่าตลาดได้', 18: 'น้ำในคลองสูงขึ้นทุกวัน ของที่อยู่ในทุ่งควรย้ายขึ้นที่สูง', 21: 'น้ำล้นทุ่งนาแล้ว อีกสามวันถึงตลาด', 24: 'น้ำเข้าตลาด รถวิ่งไม่ได้แล้ว เรือไปได้ไกลขึ้น', 27: 'น้ำถึงห้องแถว ถนนกลายเป็นคลอง', 29: 'น้ำเริ่มลด', 32: 'น้ำแห้งแล้ว ดินชุ่ม ปลูกอะไรก็งาม' };
+const LOW = { 15: SAY[15], 18: SAY[18], 21: 'น้ำล้นทุ่งนาแล้ว ปีนี้น่าจะไม่ถึงตลาด', 32: SAY[32] }, CALM = { 15: 'ฝนเริ่มถี่ แต่ปีนี้คลองรับน้ำไหว' }, said = g => [SAY, LOW, CALM][g.tide || 0];
 const NEXT = [[21, 'ทุ่งนา'], [24, 'ตลาดริมคลอง'], [27, 'ห้องแถวกลางเมือง']];
-function gauge(g) { const d = day(g), n = NEXT.find(q => d < q[0]); if (d < WARN) return 'น้ำยังต่ำกว่าขีดแรก อีก ' + (UP - d) + ' วันจะถึงหน้าน้ำ'; if (n) return `น้ำสูงขึ้นอีกคืบ อีก ${n[0] - d} วันถึง${n[1]}`; return d < 29 ? 'น้ำอยู่ขีดบนสุด อีก ' + (29 - d) + ' วันเริ่มลด' : d < 32 ? 'น้ำกำลังลด อีก ' + (32 - d) + ' วันแห้ง' : 'น้ำกลับลงคลองแล้ว'; }
+function gauge(g) { const d = day(g), n = NEXT.find(q => d < q[0]); if (g.tide === 2 || g.tide === 1 && d >= UP && d < DOWN) return g.tide === 2 ? 'น้ำนิ่งอยู่ใต้ขีดแรก ปีนี้ไม่น่าท่วม' : 'น้ำอยู่ขีดแรก ท่วมแค่ทุ่งนากับที่ต่ำ'; if (d < WARN) return 'น้ำยังต่ำกว่าขีดแรก อีก ' + (UP - d) + ' วันจะถึงหน้าน้ำ'; if (n) return `น้ำสูงขึ้นอีกคืบ อีก ${n[0] - d} วันถึง${n[1]}`; return d < 29 ? 'น้ำอยู่ขีดบนสุด อีก ' + (29 - d) + ' วันเริ่มลด' : d < 32 ? 'น้ำกำลังลด อีก ' + (32 - d) + ' วันแห้ง' : 'น้ำกลับลงคลองแล้ว'; }
 const POLE = { x: 81.5, y: 20.5 };
 
 // ---------- ทุกก้าว (เซิร์ฟเวอร์) ----------
@@ -45,12 +47,14 @@ const DRIFT = [['plank', 2], ['bottle', 3], ['can', 1], ['rope', 1], ['fuel', 1]
 function drift(g, lost) {
   const { W, H } = g.m, spot = far => { for (let k = 0; k < 90; k++) { const x = 5 + g.rnd() * (W - 10), y = 21 + g.rnd() * (H - 30); if (deep(g, x, y) && g.inside(x, y) < 0 && g.free(x, y, .35) && g.ps.every(p => hyp(p.x - x, p.y - y) > far)) return [x, y]; } return null; };
   for (const q of g.piles) if (q.fd && !g.ps.some(p => p.open === q.id)) q.gone = 1; g.piles = g.piles.filter(q => !q.gone);   // ของเมื่อวานลอยต่อไปแล้ว
-  for (let i = 0; i < 6; i++) { const s = spot(14); if (!s) break; const [k, n] = lost[i] || DRIFT[Math.floor(g.rnd() * DRIFT.length)], q = g.pile(s[0], s[1], []); g.put(q.items, g.mk(k, n)); q.fd = 1; }
-  if (g.z.filter(z => z.st !== 'dead').length < 260) for (let i = 0; i < 5; i++) { const s = spot(26); if (s) g.addZ(s[0], s[1]); }
+  for (let i = 0; i < 6; i++) { const s = spot(14) || lost[i] && pier(g); if (!s) break; const [k, n] = lost[i] || DRIFT[Math.floor(g.rnd() * DRIFT.length)], q = g.pile(s[0], s[1], []); g.put(q.items, g.mk(k, n)); q.fd = 1; }
+  if (g.z.filter(z => z.st !== 'dead').length < 260) for (let i = 0; i < 5; i++) { const s = spot(26); if (s) { const z = g.addZ(s[0], s[1]); z.kd = 2; z.spd = .85; } }
 }
+// เมืองที่น้ำไม่ท่วม: ของที่เรือใหญ่ยังขาดมาเกยที่ท่าตลาดแทน
+const pier = g => { for (let k = 0; k < 40; k++) { const x = 70 + g.rnd() * 22, y = 18.5 + g.rnd() * 3; if (g.free(x, y, .35) && g.ps.every(p => hyp(p.x - x, p.y - y) > 10)) return [x, y]; } return null; };
 // lost = ของที่เรือใหญ่ยังขาด ลอยมาให้วันละอย่างสองอย่าง จะได้ไม่มีเมืองไหนหาไม่ได้เลย
 function run(g, dt, ct, lost = () => []) {
-  const m = g.m, d = day(g); m.lv = level(g); if (g.fdd !== d) { if (g.fdd && SAY[d]) g.emit({ k: 'flood', d }); if (g.fdd && d >= UP && d < 30) drift(g, lost()); g.fdd = d; }
+  const m = g.m, d = day(g); m.lv = level(g); if (g.fdd !== d) { if (g.fdd && said(g)[d]) g.emit({ k: 'flood', d }); if (g.fdd && d >= UP && d < 30) drift(g, lost()); g.fdd = d; }
   if (!m.lv) return;
   for (const p of g.ps) if (g.on(p) && !(p.bike && g.motor(p))) { const w = deep(g, p.x, p.y), top = w >= WAIST ? 100 : 60; if (w && p.wet < top) p.wet = Math.min(top, p.wet + ct * 2.4); if (w && p.slp) { p.slp = 0; const o = g.p; g.p = p; g.emit({ k: 'woke' }); g.p = o; } }
   if ((g.fdt = (g.fdt || 0) - dt) > 0) return; g.fdt = 1;
@@ -60,5 +64,5 @@ function run(g, dt, ct, lost = () => []) {
 // เรือที่น้ำลดแล้วค้างบนบก: พอไม่มีใครอยู่ใกล้ กระแสน้ำพากลับไปที่ท่า
 function ebb(g, piers) { for (const q of g.piles) if (q.bike > 3 && q.by < 0 && g.m.floor[Math.floor(q.y) * g.m.W + Math.floor(q.x)] !== 'water' && !sail(g.m, Math.floor(q.x), Math.floor(q.y)) && !(g.m.decks || []).some(d => q.x >= d[0] && q.x < d[2] + 1 && q.y >= d[1] && q.y < d[3] + 1) && g.ps.every(p => p.bike !== q.id && hyp(p.x - q.x, p.y - q.y) > 25)) { const s = piers.find(([x]) => !g.piles.some(o => o !== q && o.bike > 3 && hyp(o.x - x - 4.7, o.y - 18.1) < 4)); if (s) { q.x = s[0] + 4.7; q.y = 18.1; q.a = -1.57; } } }
 const soil = g => { const d = day(g); return d >= DOWN ? 1.6 : 1; };   // น้ำลดแล้วดินดี
-const FLOOD = { soil, KNEE, ROUND, UP, WARN, DOWN, WAIST, SAY, POLE, cyc, day, level, rainy, hgt, at, deep, sail, drag, wade, gauge, run, ebb }; if (N) module.exports = FLOOD; else root.FLOOD = FLOOD;
+const FLOOD = { soil, said, KNEE, ROUND, UP, WARN, DOWN, WAIST, SAY, POLE, cyc, day, level, rainy, hgt, at, deep, sail, drag, wade, gauge, run, ebb }; if (N) module.exports = FLOOD; else root.FLOOD = FLOOD;
 })(typeof window !== 'undefined' ? window : globalThis);

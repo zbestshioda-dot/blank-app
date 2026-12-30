@@ -25,7 +25,7 @@ function fire(g, q) {
   if (L.length) p.a = W.hits > 1 ? p.a : Math.atan2(L[0][1].y - p.y, L[0][1].x - p.x);
   for (const [, z, d] of L) {
     if (W.hits < 2) { if (g.rnd() >= aim(p, W, d, q)) { p.a += (g.rnd() < .5 ? -1 : 1) * (.05 + .3 / Math.max(1, d)); far = g.ray(p.x, p.y, p.a, W.far); break; } far = d; }
-    hit++; z.hp -= W.hits > 1 ? W.dmg * (1 - d / W.far * .7) * (.7 + .3 * q) : W.dmg * (W.full ? 1 : .6 + .4 * q); z.hit = .2; z.stag = Math.max(z.stag, .7); g.emit({ k: 'hit', x: z.x, y: z.y, q: 1 }); g.move(z, Math.cos(p.a) * .35, Math.sin(p.a) * .35, .3);
+    hit++; z.hp -= (W.hits > 1 ? W.dmg * (1 - d / W.far * .7) * (.7 + .3 * q) : W.dmg * (W.full ? 1 : .6 + .4 * q)) * g.armor(z, 1); z.hit = .2; z.stag = Math.max(z.stag, .7); g.emit({ k: 'hit', x: z.x, y: z.y, q: 1 }); g.move(z, Math.cos(p.a) * .35, Math.sin(p.a) * .35, .3);
     if (z.hp <= 0) g.kill(z, 'shot'); else { if (W.hits > 1) z.down = 2.4; if (z.st !== 'chase') { z.st = 'chase'; z.lx = p.x; z.ly = p.y; z.lost = 0; } }
   }
   g.emit({ k: 'fire', x: p.x, y: p.y, a: p.a, d: far, w: w.k, hit }); if (hit) SK.learn(g, p, 'gun', 1.5 * hit);

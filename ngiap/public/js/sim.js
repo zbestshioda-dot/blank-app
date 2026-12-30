@@ -118,15 +118,15 @@ class Game {
     const z = this.target(this.assist); p.sta -= cost; p.rest = 1; p.cd = .34 + .2 * q; p.swing = .22; p.act = null; this.emit({ k: 'swing', q });
     if (!z) return; p.a = Math.atan2(z.y - p.y, z.x - p.x);
     if (z.down > 0) { p.cd = .8; this.kill(z, 'stomp'); return; }
-    const back = w.back && p.sneak && z.st !== 'chase' && z.st !== 'grab' && Math.abs(adiff(Math.atan2(p.y - z.y, p.x - z.x), z.a)) > 1.6;
-    if (back) { this.st.back++; this.noise(p.x, p.y, 2, 'p'); this.kill(z, 'back'); } else { z.hp -= w.d * (.4 + .6 * q) * (p.str || 1); z.hit = .18; z.stag = Math.max(z.stag, .3 + .35 * q); this.noise(p.x, p.y, w.noise, 'p'); this.emit({ k: 'hit', x: z.x, y: z.y, q }); this.move(z, Math.cos(p.a) * .25 * (1 + q), Math.sin(p.a) * .25 * (1 + q), .3); if (z.hp <= 0) this.kill(z, 'hit'); else { if (q > .95 && this.rnd() < .35) { z.down = 2.6; this.emit({ k: 'fall', x: z.x, y: z.y }); } if (z.st !== 'chase') { z.st = 'chase'; z.lx = p.x; z.ly = p.y; z.lost = 0; } } }
+    const back = w.back && p.sneak && this.armor(z) === 1 && z.st !== 'chase' && z.st !== 'grab' && Math.abs(adiff(Math.atan2(p.y - z.y, p.x - z.x), z.a)) > 1.6;
+    if (back) { this.st.back++; this.noise(p.x, p.y, 2, 'p'); this.kill(z, 'back'); } else { { const m = this.armor(z); z.hp -= w.d * (.4 + .6 * q) * (p.str || 1) * m; if (m < 1) this.emit({ k: 'clank', x: z.x, y: z.y }); } z.hit = .18; z.stag = Math.max(z.stag, .3 + .35 * q); this.noise(p.x, p.y, w.noise, 'p'); this.emit({ k: 'hit', x: z.x, y: z.y, q }); this.move(z, Math.cos(p.a) * .25 * (1 + q), Math.sin(p.a) * .25 * (1 + q), .3); if (z.hp <= 0) this.kill(z, 'hit'); else { if (q > .95 && this.rnd() < .35) { z.down = 2.6; this.emit({ k: 'fall', x: z.x, y: z.y }); } if (z.st !== 'chase') { z.st = 'chase'; z.lx = p.x; z.ly = p.y; z.lost = 0; } } }
     if (w.max && --this.weapon.hp <= 0) { this.emit({ k: 'break', n: w.n }); p.ws.splice(p.w, 1); p.w = p.ws.reduce((b, x, i) => WEAPON[x.k].d > WEAPON[p.ws[b].k].d ? i : b, 0); }
   }
   kill(z, how) { z.st = 'dead'; z.hp = 0; z.dt = 0; this.st.kills++; for (const p of this.ps) p.grabs = p.grabs.filter(x => x !== z); this.emit({ k: 'kill', x: z.x, y: z.y, how }); }
   push() {
     const p = this.p; if (p.pushT > 0 && !p.grabs.length) return; const cost = 6 + 9 * Math.max(0, p.grabs.length - 1); if (p.sta < cost) { p.tired = 1.2; return this.emit({ k: 'tired' }); } p.sta -= cost; p.rest = 1; p.pushT = .4; p.charge = -1; p.act = null; this.emit({ k: 'push' });
     const held = p.grabs.slice(), L = held.length ? this.z.filter(z => z.st !== 'dead' && !z.down && hyp(z.x - p.x, z.y - p.y) < 1.7) : this.z.filter(z => z.st !== 'dead' && !z.down && hyp(z.x - p.x, z.y - p.y) < 1.45 && Math.abs(adiff(Math.atan2(z.y - p.y, z.x - p.x), p.a)) < 1.05 && this.los(p.x, p.y, z.x, z.y)).sort((a, b) => hyp(a.x - p.x, a.y - p.y) - hyp(b.x - p.x, b.y - p.y)).slice(0, 2);
-    for (const z of L) { for (const q of this.ps) if (q !== p && q.grabs.includes(z)) q.grabs = q.grabs.filter(x => x !== z); const a = Math.atan2(z.y - p.y, z.x - p.x); z.kx = Math.cos(a) * 7; z.ky = Math.sin(a) * 7; z.kt = held.length ? .3 : .22; z.stag = held.length ? 1.7 : 1.1; z.grab = 0; z.st = 'chase'; z.lx = p.x; z.ly = p.y; z.lost = 0; if (this.rnd() < (held.includes(z) ? .65 : .3)) z.down = 2.8; this.emit({ k: 'shove', x: z.x, y: z.y }); } if (held.length) p.safe = 1.4; p.grabs = [];
+    for (const z of L) { for (const q of this.ps) if (q !== p && q.grabs.includes(z)) q.grabs = q.grabs.filter(x => x !== z); const a = Math.atan2(z.y - p.y, z.x - p.x); z.kx = Math.cos(a) * 7; z.ky = Math.sin(a) * 7; z.kt = held.length ? .3 : .22; z.stag = held.length ? 1.7 : 1.1; z.grab = 0; z.st = 'chase'; z.lx = p.x; z.ly = p.y; z.lost = 0; if (this.rnd() < (held.includes(z) ? .65 : .3) + (this.armor(z) < 1 ? .25 : 0)) z.down = 2.8; this.emit({ k: 'shove', x: z.x, y: z.y }); } if (held.length) p.safe = 1.4; p.grabs = [];
   }
   throwTo(dist) { const p = this.p; if (!p.bottle || p.grabs.length) return; const d = Math.max(1, Math.min(cl(dist, 2, 11), this.ray(p.x, p.y, p.a, 12) - .35)); p.bottle--; p.act = null; this.st.bottles++; this.fly.push({ x0: p.x, y0: p.y, x: p.x + Math.cos(p.a) * d, y: p.y + Math.sin(p.a) * d, t: 0, d: .25 + d * .045 }); this.emit({ k: 'throw' }); }
   bandage() { const p = this.p; if (p.aid && p.hp < 100 && !p.act && !p.grabs.length) p.act = { k: 'aid', t: 0, d: 2 }; }
@@ -149,7 +149,7 @@ class Game {
     if (this.alarm > 0) { this.alarm -= dt; if ((this.alarmT -= dt) <= 0) { this.alarmT = 1; this.emit({ k: 'alarm' }); this.noise(this.m.siren.x, this.m.siren.y, R.alarm, 'alarm', 2); } }
     for (const f of this.fly) { f.t += dt; if (f.t >= f.d) { f.done = 1; this.emit({ k: 'glass', x: f.x, y: f.y }); this.noise(f.x, f.y, R.bottle, 'bottle'); } } this.fly = this.fly.filter(f => !f.done);
   }
-  broke() { } crawl() { } motor() { return null; } cart() { return null; }
+  armor() { return 1; } broke() { } crawl() { } motor() { return null; } cart() { return null; }
   mob(dt) { for (const z of this.z) { this.p = this.pick(z); this.zstep(z, dt); } this.apart(this.z); }
   // ไม่ให้ยืนซ้อนกัน
   apart(L) {

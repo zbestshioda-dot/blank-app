@@ -15,7 +15,7 @@ function ground(g, c, x0, y0, w, h) {
 // คนในน้ำ: วงน้ำกระเพื่อม ตัวที่แช่อยู่นิ่งๆ เห็นแค่เงา
 function wake(g, c, x0, y0, w, h, ui) {
   if (!(g.m.lv > 0)) return; const now = performance.now() / 1000, one = (o, a, k) => { if (o.x < x0 - 1 || o.x > x0 + w + 1 || o.y < y0 - 1 || o.y > y0 + h + 1) return; const d = FL.deep(g, o.x, o.y); if (!d) return; c.globalAlpha = a * (d < 1 ? .22 : .42) * k; c.fillStyle = '#3d5650'; c.beginPath(); c.arc(o.x, o.y, .52, 0, TAU); c.fill(); c.strokeStyle = '#cfe0d3'; c.lineWidth = .04; for (let i = 0; i < 2; i++) { const f = (now * .7 + i / 2 + (o.id || 0) * .37) % 1; c.globalAlpha = a * .5 * (1 - f); c.beginPath(); c.ellipse(o.x, o.y, .4 + f * .5, .36 + f * .42, 0, 0, TAU); c.stroke(); } };
-  for (const z of g.z) if (z.st !== 'dead' && z.va > .04) one(z, z.va, z.st === 'idle' ? 1.9 : 1); if (!ui.show) for (const p of g.ps) if (!p.away && !(p.bike && g.motor(p)) && p.st !== 'dead') one(p, 1, 1); c.globalAlpha = 1;
+  for (const z of g.z) if (z.st !== 'dead' && !z.sub && z.va > .04) one(z, z.va, z.st === 'idle' ? 1.9 : 1); if (!ui.show) for (const p of g.ps) if (!p.away && !(p.bike && g.motor(p)) && p.st !== 'dead') one(p, 1, 1); c.globalAlpha = 1;
 }
 // ---------- เสาวัดน้ำ ----------
 function pole(g, c) {

@@ -2,7 +2,7 @@
 // ก้าวละ 50 มิลลิวินาที · แถวข้อมูลต้องตรงกับ server/world.js
 (root => {
 const SIM = typeof module !== 'undefined' ? require('./sim.js') : root.SIM, DT = .05, BACK = .13, { adiff } = SIM;
-const ST = ['idle', 'inv', 'chase', 'grab', 'dead'], PS = ['', 'down', 'dead', 'safe'], WK = ['fist', 'broom', 'bat', 'cleaver'], NUM = ['x', 'y', 'hp', 'sta', 'rest', 'charge', 'cd', 'safe', 'wind', 'boost', 'w', 'bottle', 'aid', 'radio', 'bit', 'light', 'tired', 'stepT', 'dn', 'pushT', 'goal'];
+const ST = ['idle', 'inv', 'chase', 'grab', 'dead', 'idle'], PS = ['', 'down', 'dead', 'safe'], WK = ['fist', 'broom', 'bat', 'cleaver'], NUM = ['x', 'y', 'hp', 'sta', 'rest', 'charge', 'cd', 'safe', 'wind', 'boost', 'w', 'bottle', 'aid', 'radio', 'bit', 'light', 'tired', 'stepT', 'dn', 'pushT', 'goal'];
 // ผู้ติดเชื้อหนึ่งตัว = 9 ตัวอักษร: เลขตัว 2 · x 2 · y 2 · ทิศ 1 · สภาพ + ความสงสัย 2 (พอสำหรับ 4,096 ตัว ฉาก 128 ช่อง ฉากใหญ่กว่านี้ส่งเทียบกับผู้เล่น: m.c)
 const AZ = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_', IX = Object.fromEntries([...AZ].map((c, i) => [c, i])), two = v => AZ[v >> 6 & 63] + AZ[v & 63], TURN = Math.PI * 2;
 const pack = (id, x, y, a, f, aw) => two(id) + two(Math.round(x * 32)) + two(Math.round(y * 32)) + AZ[Math.round((a % TURN + TURN) / TURN * 64) & 63] + two(f | Math.min(15, Math.round(aw * 15)) << 8);
@@ -31,7 +31,7 @@ const over = Base => class extends Base {
   }
   // ผู้ติดเชื้อที่เห็น · m.c = มุมที่ใช้เทียบพิกัด (ฉากใหญ่กว่า 128 ช่อง)
   zeds(m) {
-    const [cx, cy] = m.c || [0, 0]; for (const r of unpack(m.z)) { r[1] += cx; r[2] += cy; let z = this.zm.get(r[0]); const f = r[4]; if (!z) { z = { id: r[0], hp: 100, walk: r[0], see: 0, down: 0, hit: 0, aware: 0, look: f >> 3 & 7, q: [], x: r[1], y: r[2], a: r[3] }; this.zm.set(z.id, z); this.z.push(z); } z.st = ST[f & 7]; z.down = f & 64 ? 1 : 0; z.hit = f & 128 ? .1 : 0; z.aware = r[5]; if (m.t - z.seen > .2) z.soft = .5; z.seen = m.t; z.q.push([m.t, r[1], r[2], r[3]]); if (z.q.length > 5) z.q.shift(); }
+    const [cx, cy] = m.c || [0, 0]; for (const r of unpack(m.z)) { r[1] += cx; r[2] += cy; let z = this.zm.get(r[0]); const f = r[4]; if (!z) { z = { id: r[0], hp: 100, walk: r[0], see: 0, down: 0, hit: 0, aware: 0, look: f >> 3 & 7, q: [], x: r[1], y: r[2], a: r[3] }; this.zm.set(z.id, z); this.z.push(z); } z.st = ST[f & 7]; z.sub = (f & 7) === 5 ? 1 : 0; z.down = f & 64 ? 1 : 0; z.hit = f & 128 ? .1 : 0; z.aware = r[5]; if (m.t - z.seen > .2) z.soft = .5; z.seen = m.t; z.q.push([m.t, r[1], r[2], r[3]]); if (z.q.length > 5) z.q.shift(); }
     this.z = this.z.filter(z => { if (z.st === 'dead' || m.t - z.seen < (z.soft > 0 ? .75 : .45)) return true; this.zm.delete(z.id); return false; });
   }
   // เพื่อนที่เห็น

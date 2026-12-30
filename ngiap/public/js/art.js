@@ -72,20 +72,21 @@ const wires = [[6.5, 39.5, 22.5, 39.5], [22.5, 39.5, 42.5, 39.5], [42.5, 39.5, 5
 
 const LOOK = [ // เสื้อ กางเกง ผม ของเด่น
   { s: '#c9c6b4', p: '#2f4763', h: '#1f1c1a', x: 'school' }, { s: '#d0752c', p: '#4b4a42', h: '#22201e', x: 'vest' }, { s: '#8a4a5e', p: '#5d4636', h: '#55504a', x: 'apron' },
-  { s: '#3f6b8a', p: '#26282a', h: '#1d1b1a', x: 'num' }, { s: '#9aa27a', p: '#4a4436', h: '#8a8880' }, { s: '#b7a98a', p: '#6b5136', h: '#262220', x: 'check' } ];
+  { s: '#3f6b8a', p: '#26282a', h: '#1d1b1a', x: 'num' }, { s: '#9aa27a', p: '#4a4436', h: '#8a8880' }, { s: '#b7a98a', p: '#6b5136', h: '#262220', x: 'check' },
+  { s: '#d9d4c4', p: '#39424c', h: '#1b1715', x: 'cut', k: '#bf9c80', d: '#97755e' }, { s: '#e3e6de', p: '#cdd2c8', h: '#d9b23f', x: 'suit', k: '#cfd4ca', d: '#aeb5aa' } ];
 const ell = (c, col, x, y, rx, ry, a = 0) => { c.fillStyle = col; c.beginPath(); c.ellipse(x, y, rx, ry, a, 0, TAU); c.fill(); };
 const limb = (c, col, w, ...p) => { c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); c.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]); c.stroke(); };
 // c อยู่ที่ตำแหน่งตัวแล้ว หันไปทาง +x
 function legs(c, col, walk, amp) { const s = Math.sin(walk * 3.4) * amp; ell(c, col, s * .3, -.15, .2, .11); ell(c, col, -s * .3, .15, .2, .11); ell(c, '#1d1a18', s * .3 + .14, -.15, .09, .08); ell(c, '#1d1a18', -s * .3 + .14, .15, .09, .08); }
 function zombie(c, z, blood) {
-  const l = LOOK[z.look], sk = '#8f9b7e', dk = '#66705a', chase = z.st === 'chase' || z.st === 'grab', sway = Math.sin(z.walk * 3.4 + z.id) * .1;
+  const l = LOOK[z.look], sk = l.k || '#8f9b7e', dk = l.d || '#66705a', chase = z.st === 'chase' || z.st === 'grab', sway = Math.sin(z.walk * 3.4 + z.id) * .1;
   if (z.st === 'dead' || z.down > 0) { c.rotate(z.id); limb(c, l.p, .15, -.1, -.1, -.6, -.2); limb(c, l.p, .15, -.1, .1, -.62, .14); limb(c, sk, .1, .25, -.2, .1, -.55); limb(c, sk, .1, .25, .2, .6, .5); ell(c, l.s, .15, 0, .34, .27); ell(c, dk, .58, .03, .16, .15); ell(c, l.h, .63, .03, .14, .14); return; }
   c.rotate(sway * .5); legs(c, l.p, z.walk, 1); const rc = chase ? .55 : .2, d = sway * .8;
   limb(c, l.s, .15, 0, -.27, .18 + rc * .2, -.27 + d * .3); limb(c, l.s, .15, 0, .27, .18 + rc * .2, .27 + d * .3); limb(c, sk, .1, .2 + rc * .2, -.27, .3 + rc, -.2 + d); limb(c, sk, .1, .2 + rc * .2, .27, .26 + rc, .2 + d); ell(c, sk, .33 + rc, -.2 + d, .07, .07); ell(c, sk, .29 + rc, .2 + d, .07, .07);
   ell(c, 'rgba(0,0,0,.35)', -.02, 0, .24, .36); ell(c, l.s, 0, 0, .21, .33);
-  if (l.x === 'vest') { c.fillStyle = '#e9dfc6'; c.fillRect(-.17, -.04, .3, .08); } if (l.x === 'apron') ell(c, '#c9b48a', .1, 0, .1, .2); if (l.x === 'num') { c.fillStyle = '#e9dfc6'; c.fillRect(-.14, -.09, .05, .18); c.fillRect(-.05, -.09, .05, .18); } if (l.x === 'check') { c.fillStyle = 'rgba(90,40,30,.45)'; c.fillRect(-.12, -.3, .05, .6); c.fillRect(.04, -.3, .05, .6); } if (l.x === 'school') { c.fillStyle = '#2f4763'; c.fillRect(-.3, -.17, .17, .34); }
+  if (l.x === 'vest') { c.fillStyle = '#e9dfc6'; c.fillRect(-.17, -.04, .3, .08); } if (l.x === 'apron') ell(c, '#c9b48a', .1, 0, .1, .2); if (l.x === 'num') { c.fillStyle = '#e9dfc6'; c.fillRect(-.14, -.09, .05, .18); c.fillRect(-.05, -.09, .05, .18); } if (l.x === 'check') { c.fillStyle = 'rgba(90,40,30,.45)'; c.fillRect(-.12, -.3, .05, .6); c.fillRect(.04, -.3, .05, .6); } if (l.x === 'cut') { ell(c, '#6d2119', .05, .2, .1, .07); limb(c, '#e9dfc6', .06, -.06, -.3, .1, -.22); } if (l.x === 'suit') { c.fillStyle = '#e0852f'; c.fillRect(-.16, -.31, .06, .62); c.fillStyle = '#3f474a'; c.fillRect(-.27, -.12, .12, .24); } if (l.x === 'school') { c.fillStyle = '#2f4763'; c.fillRect(-.3, -.17, .17, .34); }
   if (blood) { ell(c, '#5d211b', .12, .14, .08, .07); ell(c, '#5d211b', .33 + rc, -.2 + d, .05, .04); }
-  ell(c, dk, .09, d * .3, .17, .16); ell(c, l.h, .03, d * .3, .17, .165); ell(c, sk, .2, d * .3, .07, .1); if (z.hit > 0) { c.globalAlpha = .55; ell(c, '#fff', .02, 0, .3, .38); c.globalAlpha = 1; }
+  ell(c, dk, .09, d * .3, .17, .16); ell(c, l.h, .03, d * .3, .17, .165); if (l.x === 'suit') { ell(c, '#f1d57a', .0, d * .3 - .05, .09, .05); ell(c, '#26343a', .19, d * .3, .06, .12); ell(c, '#7fa5ab', .21, d * .3 - .04, .025, .04); } else ell(c, sk, .2, d * .3, .07, .1); if (z.hit > 0) { c.globalAlpha = .55; ell(c, '#fff', .02, 0, .3, .38); c.globalAlpha = 1; }
 }
 const HELD = { bat: c => { limb(c, '#5d4126', .07, 0, 0, .3, 0); limb(c, '#b58a55', .11, .3, 0, .85, 0); }, broom: c => { limb(c, '#b08c4a', .06, -.3, 0, .95, 0); limb(c, '#8a7a3c', .2, .98, 0, 1.2, 0); }, cleaver: c => { limb(c, '#4a3220', .08, 0, 0, .16, 0); c.fillStyle = '#c9d2ce'; c.fillRect(.18, -.05, .36, .19); c.fillStyle = '#eef2ec'; c.fillRect(.18, .11, .36, .035); }, fist() { } };
 function player(c, p, w) {
