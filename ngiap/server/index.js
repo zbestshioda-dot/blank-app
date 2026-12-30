@@ -1,4 +1,4 @@
-// เซิร์ฟเวอร์ของเมืองเงียบ แยกจาก Lifetown: node ngiap/server/index.js [พอร์ต] · ขั้น B ยังรันแค่เครื่องทดสอบ โลกเซฟลงโฟลเดอร์ data (server/store.js)
+// เซิร์ฟเวอร์ของ Last life แยกจาก Lifetown: node ngiap/server/index.js [พอร์ต] · ขั้น B ยังรันแค่เครื่องทดสอบ โลกเซฟลงโฟลเดอร์ data (server/store.js)
 const http = require('http'), fs = require('fs'), path = require('path'), { WebSocketServer } = require('ws'), { World, DT } = require('./world.js'), { TownWorld } = require('./town.js'), store = require('./store.js');
 const ROOT = path.join(__dirname, '../public'), TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2' }, ROOMS = 60, stat = { ms: 0, ticks: 0, max: 0, late: 0, out: 0 };
 function start(port = 8099, dir = process.env.NGIAP_DATA || path.join(__dirname, '../data')) {
@@ -12,4 +12,4 @@ function start(port = 8099, dir = process.env.NGIAP_DATA || path.join(__dirname,
   let next = performance.now(); const timer = setInterval(() => { const now = performance.now(); if (now - next > 100) { stat.late++; next = now; } while (next <= now) { next += DT * 1000; for (const [id, w] of worlds) { const t0 = performance.now(); try { w.tick(); } catch (e) { console.error('world', id, e); S.drop(id); } const t = performance.now() - t0; stat.ms += t; stat.ticks++; if (t > stat.max) stat.max = t; S.care(w); } } }, 10);
   return new Promise(ok => web.listen(port, () => ok({ port: web.address().port, worlds, stat, close() { clearInterval(timer); S.flush(); for (const c of wss.clients) c.terminate(); web.close(); } })));
 }
-module.exports = { start }; if (require.main === module) start(+(process.argv[2] || process.env.PORT || 8099)).then(s => { console.log('เมืองเงียบ http://localhost:' + s.port); for (const k of ['SIGTERM', 'SIGINT']) process.once(k, () => { s.close(); process.exit(0); }); });
+module.exports = { start }; if (require.main === module) start(+(process.argv[2] || process.env.PORT || 8099)).then(s => { console.log('Last life http://localhost:' + s.port); for (const k of ['SIGTERM', 'SIGINT']) process.once(k, () => { s.close(); process.exit(0); }); });

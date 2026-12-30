@@ -67,6 +67,20 @@ class TownView extends View {
   // บ้านบางหลังยังมีไฟลอดหน้าต่าง จนกว่าไฟจะดับทั้งเมือง
   glow(m) { return m.glow || (m.glow = m.doors.filter(d => d.win && d.b !== m.home && ART.hash(d.b, 61) < .38 && ART.hash(d.x, d.y, 62) < .6).map(d => { const o = [[0, 1], [0, -1], [1, 0], [-1, 0]].find(([a, b]) => { const i = (d.y + b) * m.W + d.x + a; return !m.solid[i] && (m.floor[i] || 't')[0] !== 't'; }); return o && { x: d.x + .5 + o[0] * .8, y: d.y + .5 + o[1] * .8, r: 3.4, warm: 1 }; }).filter(Boolean)); }
   lamps(g) { const now = performance.now() / 1000, L = g.on1 && !(this.dim > now && ART.hash(Math.floor(now * 13), 7) > .45) ? g.m.lamps.concat(this.glow(g.m)) : []; for (const t of g.things) if (t.k === 'lamp' && t.on) { t.r = 6; t.warm = 1; L.push(t); } else if (t.k === 'light' && t.on && g.hot(g.inside(t.x, t.y))) { t.r = 8; t.warm = 1; L.push(t); } for (const s of this.shots || []) if (s.t < .09 && !SIM.WEAPON[s.w].back) L.push(s); return L; }
+  // จุดที่เพื่อนชี้: วงบนพื้นกับหมุด อยู่นอกจอเป็นลูกศรบอกทางกับระยะ · แดงเฉพาะระวัง
+  top(g, c, cx, cy, hw, hh, now) {
+    const put = []; for (const q of g.pts || []) {
+      const p = g.p, K = q.w === 2 ? '#ff5a3c' : q.w === 1 ? '#7fc4c0' : '#ece8d4', u = 1 / this.Z, dx = q.x - cx, dy = q.y - cy, e = Math.hypot(dx / (hw * .74), dy / (hh * .62)), off = e > 1 && (Math.abs(dx) > hw * .9 || Math.abs(dy) > hh * .8), x = off ? cx + dx / e : q.x, y0 = off ? cy + dy / e : q.y, y = off ? put.reduce((y, o) => Math.abs(o[0] - x) < 150 * u && Math.abs(o[1] - y) < 46 * u ? o[1] + 46 * u : y, y0) : y0, fresh = Math.max(0, q.t - 13.8) / 1.2, s = Math.max(.75, 34 * u), name = (q.id === p.id ? '' : g.nm(q.id) + ' ') + TNET.POINT[q.w]; if (off) put.push([x, y]);
+      c.save(); c.globalAlpha = Math.min(1, q.t); c.translate(x, y);
+      if (off) { c.save(); c.rotate(Math.atan2(dy, dx)); c.fillStyle = 'rgba(8,12,12,.8)'; c.beginPath(); c.moveTo(20 * u, 0); c.lineTo(-10 * u, 15 * u); c.lineTo(-10 * u, -15 * u); c.fill(); c.fillStyle = K; c.beginPath(); c.moveTo(15 * u, 0); c.lineTo(-7 * u, 10 * u); c.lineTo(-7 * u, -10 * u); c.fill(); c.restore(); }
+      else {
+        c.strokeStyle = K; c.lineWidth = .07; c.beginPath(); c.ellipse(0, 0, .5, .4, 0, 0, TAU); c.stroke(); if (fresh > 0) { c.globalAlpha = fresh; c.beginPath(); c.ellipse(0, 0, .5 + (1 - fresh) * 1.3, .4 + (1 - fresh) * 1.04, 0, 0, TAU); c.stroke(); c.globalAlpha = 1; }
+        c.translate(0, -.12 - Math.abs(Math.sin(now * 3)) * .1); c.scale(s, s); c.fillStyle = K; c.strokeStyle = 'rgba(8,12,12,.8)'; c.lineWidth = .07; c.beginPath(); c.moveTo(0, 0); c.lineTo(-.3, -.42); c.arc(0, -.68, .4, Math.PI * .8, Math.PI * .2); c.closePath(); c.stroke(); c.fill(); c.fillStyle = c.strokeStyle = '#10181a';
+        if (q.w === 2) { c.fillRect(-.06, -.93, .12, .3); c.fillRect(-.06, -.56, .12, .12); } else if (q.w === 1) { c.fillRect(-.22, -.84, .44, .1); c.fillRect(-.18, -.72, .36, .26); } else { c.lineWidth = .11; c.beginPath(); c.moveTo(-.18, -.76); c.lineTo(0, -.56); c.lineTo(.18, -.76); c.stroke(); }
+      }
+      c.restore(); c.save(); c.globalAlpha = Math.min(1, q.t); c.font = '700 15px "Chakra Petch",sans-serif'; const T = off ? `${name} ${Math.round(Math.hypot(q.x - p.x, q.y - p.y))} ก้าว` : name, m = hw - (c.measureText(T).width / 2 + 8) * u; c.translate(Math.max(cx - m, Math.min(cx + m, x)), off ? y + 32 * u : y + .5 + 16 * u); c.scale(u, u); c.textAlign = 'center'; c.lineWidth = 4; c.strokeStyle = 'rgba(8,12,12,.85)'; c.fillStyle = K; c.strokeText(T, 0, 0); c.fillText(T, 0, 0); c.restore();
+    }
+  }
   // สายตาสั้น: เห็นใกล้
   range(p) { return TRAIT.has(p, 'near') ? TRAIT.ALL.near.v : 26; }
   // แนวเล็งของปืน: ยิ่งค้างยิ่งแคบ

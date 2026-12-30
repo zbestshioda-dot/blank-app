@@ -1,7 +1,7 @@
 'use strict';
-// 🧟 game 4 (เมืองเงียบ, folder ngiap/): its one-room trial (step A, played alone in the page) served at /ngiap/, by link only, and the page tells how it went:
+// 🧟 game 4 (Last life, folder ngiap/): its one-room trial (step A, played alone in the page) served at /ngiap/, by link only, and the page tells how it went:
 // numbers only, no name, no login, no address kept. Own small file `ngiap.json`, never with the players of Lifetown.
-// Shown to admins in God → 📊 วัดผล → เมืองเงียบ (public/goddata.js). What counts as "passed" = ngiap/docs/GDD.md 21.1.
+// Shown to admins in God → 📊 วัดผล → Last life (public/goddata.js). What counts as "passed" = ngiap/docs/GDD.md 21.1.
 const fs = require('fs'), path = require('path');
 const DIR = path.join(__dirname, '..', 'ngiap', 'public'), MAX = 4000, IP_MIN = 40, IP_NEW = 60;   // visitors kept · notes a minute / new visitors a day from one address
 const KEYS = ['go', 'n', 'win', 'clean', 'radio', 'lure', 'mob', 'see', 'ctl', 'lost'];   // rounds begun / finished / survived / survived unbitten / reached the radio / with a sound to lure · why they think they died

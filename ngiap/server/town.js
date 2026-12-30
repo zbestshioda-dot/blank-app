@@ -1,6 +1,7 @@
 // โลกย่านแรกของเพื่อนกลุ่มหนึ่ง (ขั้น C ออนไลน์) ต่อจาก world.js · ทุกคนได้สภาพเมืองทั้งหมดตอนเข้า แล้วได้เฉพาะที่เปลี่ยน
 // ของในตัว ท้อง และเชื้อ ส่งให้เจ้าตัวคนเดียว · ของในตู้ที่ยังค้นไม่ถึงส่งแค่จำนวน
 const { World, HOLD, r2, r32, num } = require('./world.js'), { Town, isW } = require('../public/js/town/sim.js'), { I, RCP, DAY } = require('../public/js/town/items.js'), { adiff } = require('../public/js/sim.js'), { WK, BODY } = require('../public/js/town/net.js'), BK = require('../public/js/town/bike.js'), FM = require('../public/js/town/farm.js'), EL = require('../public/js/town/elec.js'), { PS } = require('../public/js/net.js'), hyp = Math.hypot;
+const TRAIT = require('../public/js/town/trait.js');
 const ALL = { day: 1, power: 1, tapoff: 1, omen: 1, goal: 1, sign: 1, speaker: 1, dead: 1, downed: 1, helped: 1, eve: 1, far: 1, flick: 1, fire: 1 }, HUSH = ['tired', 'no', 'get', 'heal', 'swap', 'open', 'found', 'made', 'ate', 'place', 'ditch', 'break', 'cutself', 'guard', 'sprain', 'sleep', 'woke', 'up1', 'note', 'stage', 'scratch', 'bite', 'chill', 'dry', 'rested', 'washed', 'pin', 'pinned', 'tune', 'lvl', 'job', 'book', 'ride', 'fell', 'fixed', 'farm', 'gen', 'empty', 'loaded', 'learnt', 'know', 'paper', 'trait', 'growl'], CMD = new Set(['close', 'take', 'all', 'stash', 'put', 'drop', 'dropw', 'arm', 'ditch', 'belt', 'use', 'quick', 'craft', 'use2', 'sign', 'cut', 'wake', 'pin', 'unpin', 'job', 'trait', 'bookw', 'bookr']);
 // ข้อความของผู้เล่น: ตัดตัวควบคุม อีโมจิ สระซ้อน เหลือ 80 ตัว และปิดคำหยาบแรงๆ
 const RUDE = /ควย|เหี้ย(?!ม)|เย็ด|แตด|(?<!เ)หี(?![บ่้๊๋])|(ไอ้|อี)สัตว์|สัส|ส้นตีน|\b(fuck|shit|bitch|cunt)\w*/gi, HEAR = [12, 3, 30], words = s => typeof s !== 'string' ? '' : [...s.slice(0, 400).replace(/[\p{C}\p{Zl}\p{Zp}\p{Extended_Pictographic}]/gu, m => /[\p{Cc}\p{Zl}\p{Zp}]/u.test(m) ? ' ' : '').replace(/(\p{M}{3})\p{M}+/gu, '$1').replace(/\s+/g, ' ').trim()].slice(0, 80).join('').replace(RUDE, m => '*'.repeat([...m].length));
@@ -20,6 +21,8 @@ class TownWorld extends World {
     if (c === 'kick' || c === 'lock' || c === 'own') return this.rule(s, c, v);
     if (c === 'yield') { if (p.st === 'down') g.die(p); return; }
     if (c === 'word') { if (p.st === 'dead' || !Number.isInteger(v) || v < 0 || v > 7 || g.t < s.talk) return; s.talk = g.t + 1.5; g.emit({ k: 'word', w: v }); if (!p.st) { g.noise(p.x, p.y, 4, 'p'); g.ev[g.ev.length - 1].mute = 1; } return; }
+    // ชี้จุดบนพื้น: เงียบ ไม่มีเสียง · ชี้ได้เท่าที่ตาเห็น เลยกำแพงไม่ได้
+    if (c === 'point') { if (p.st && p.st !== 'down' || p.slp || !Array.isArray(v) || ![0, 1, 2].includes(v[0]) || !Number.isFinite(v[1]) || !Number.isFinite(v[2]) || g.t < (s.pt || 0)) return; const a = Math.atan2(v[2] - p.y, v[1] - p.x), R = TRAIT.has(p, 'near') ? TRAIT.ALL.near.v : 24, d = Math.min(hyp(v[1] - p.x, v[2] - p.y), g.ray(p.x, p.y, a, R) + .7, R); s.pt = g.t + .8; g.emit({ k: 'point', w: v[0], x: p.x + Math.cos(a) * d, y: p.y + Math.sin(a) * d }); return; }
     // พูดเอง: 0 พูด 12 ช่อง · 1 กระซิบ 3 · 2 ตะโกน 30 (พวกมันก็ได้ยิน) · 3 วิทยุทั้งย่าน ต้องมีเครื่องและถ่านทั้งสองฝั่ง
     if (c === 'chat') { const m = v && v.m, t = words(v && v.s); if (!t || ![0, 1, 2, 3].includes(m) || p.st && p.st !== 'down' || g.t < s.talk) return; if (m === 3 && (p.st || !g.has(p, 'comm') || !g.juice(p))) return; s.talk = g.t + (m === 2 ? 3 : 1); g.emit({ k: 'say', m, s: t }); const loud = [5, 1, 30, 5][m]; g.noise(p.x, p.y, loud, 'p'); if (m !== 2) g.ev[g.ev.length - 1].mute = 1; if (m === 3) for (const q of g.ps) if (q !== p && this.radio(q)) { g.noise(q.x, q.y, 4, 'p'); g.ev[g.ev.length - 1].mute = 1; } return; }
     if (!g.on(p)) return; if (c === 'do') { const m = this.fix(p, v); if (m) g.do(m); return; }
@@ -64,6 +67,8 @@ class TownWorld extends World {
   pass(s, e, eye, m) {
     if (e.k === 'fire' && e.pid === s.id) return;
     if (e.k === 'say') { if (e.pid !== s.id) { const q = this.g.ps.find(q => q.id === e.pid); if (!q || (e.m === 3 ? !this.radio(s.p) : hyp(q.x - eye.x, q.y - eye.y) > HEAR[e.m])) return; } m.e.push({ k: 'say', pid: e.pid, m: e.m, s: e.s }); return; }
+    // ใครเห็นว่าชี้: คนที่อยู่ใกล้ 20 ช่อง หรือเปิดวิทยุสื่อสารทั้งสองฝั่ง
+    if (e.k === 'point') { if (e.pid !== s.id) { const q = this.g.ps.find(q => q.id === e.pid); if (!q || hyp(q.x - eye.x, q.y - eye.y) > 20 && !(this.radio(q) && this.radio(s.p))) return; } m.e.push({ k: 'point', pid: e.pid, w: e.w, x: r2(e.x), y: r2(e.y) }); return; }
     if (e.k === 'word' && e.pid !== s.id) { const q = this.g.ps.find(q => q.id === e.pid); if (!q || hyp(q.x - eye.x, q.y - eye.y) > cry) return; } super.pass(s, e.k === 'stage' || e.k === 'note' || !e.where || e.pid === s.id ? e : { ...e, where: undefined }, eye, m); }
 }
 void HOLD; void num; void isW;

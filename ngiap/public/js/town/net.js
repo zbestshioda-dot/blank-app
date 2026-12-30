@@ -3,9 +3,9 @@
 const N = typeof module !== 'undefined', NET = N ? require('../net.js') : root.NET, SIM = N ? require('../sim.js') : root.SIM, { Town } = N ? require('./sim.js') : root.TSIM, FM = N ? require('./farm.js') : root.FARM, EL = N ? require('./elec.js') : root.ELEC, GN = N ? require('./gun.js') : root.GUN, G = SIM.Game.prototype;
 const WK = ['fist', 'knife', 'pan', 'hammer', 'crowbar', 'nailbat', 'spear', 'maul', 'broom', 'bat', 'cleaver', 'pistol', 'shotgun', 'xbow', 'machete'];
 // [ช่องของร่างกาย, ส่งละเอียดแค่ไหน]
-const BODY = [['food', 2], ['water', 2], ['wake', 2], ['batt', 2], ['torch', 5], ['wound', 60], ['ill', 200], ['since', 10], ['guard', 1], ['coat', 1], ['arm', 1], ['w8', .1], ['cap', 1], ['kills', 1], ['slp', 1], ['drag', 1], ['by', 1], ['norun', 1], ['str', .1], ['mind', 2], ['wet', 5], ['gore', 5], ['rt', 1], ['ec', .01], ['hc', .01], ['soft', .01], ['wx', 1], ['job'], ['tr'], ['bike'], ['crop'], ['see'], ['where'], ['bag'], ['open']], WORD = ['มานี่', 'หยุด', 'เงียบ', 'หนี', 'ช่วยด้วย', 'เจอของ', 'ของหมด', 'ตกลง'], PAD = { k: '?', n: 0 };
+const BODY = [['food', 2], ['water', 2], ['wake', 2], ['batt', 2], ['torch', 5], ['wound', 60], ['ill', 200], ['since', 10], ['guard', 1], ['coat', 1], ['arm', 1], ['w8', .1], ['cap', 1], ['kills', 1], ['slp', 1], ['drag', 1], ['by', 1], ['norun', 1], ['str', .1], ['mind', 2], ['wet', 5], ['gore', 5], ['rt', 1], ['ec', .01], ['hc', .01], ['soft', .01], ['wx', 1], ['job'], ['tr'], ['bike'], ['crop'], ['see'], ['where'], ['bag'], ['open']], WORD = ['มานี่', 'หยุด', 'เงียบ', 'หนี', 'ช่วยด้วย', 'เจอของ', 'ของหมด', 'ตกลง'], PAD = { k: '?', n: 0 }, POINT = ['มาตรงนี้', 'มีของ', 'ระวัง'], KEEPP = 15;
 class TNet extends NET.over(Town) {
-  constructor(url, done, WS, token) { super(url, done, WS, token); this.co = 1; this.WK = WK; this.wipe(); this.words = []; this.pins = []; this.names = {}; this.who = []; this.own = this.lock = 0; }
+  constructor(url, done, WS, token) { super(url, done, WS, token); this.co = 1; this.WK = WK; this.wipe(); this.words = []; this.pts = []; this.pins = []; this.names = {}; this.who = []; this.own = this.lock = 0; }
   wordOf(id) { const w = this.words.find(w => w.id === id); return w ? w.s || WORD[w.n] : ''; } wordUp(id) { return 1.6 + .55 * Math.max(0, this.words.findIndex(w => w.id === id)); } tagOf(q) { return this.wordOf(q.id) || (q.slp ? 'หลับอยู่' : q.sat ? 'นั่งพัก' : q.busy ? 'กำลังทำของ' : q.st === 'dead' ? '' : this.names[q.id] || ''); }
   skills(p) { return p.lv || []; } bookOf(p) { return p.bk || 0; }
   nm(id) { return id === this.id ? 'เรา' : this.names[id] || 'คนที่ ' + (id + 1); }
@@ -28,12 +28,18 @@ class TNet extends NET.over(Town) {
   }
   pals(m) {
     const c = this.c, L = [c]; for (const r of m.o) { let q = this.ps.find(p => p !== c && p.id === r[0]); if (!q) { q = this.newP(r[0]); q.q = []; q.x = r[1] / 32; q.y = r[2] / 32; } if (q.q.length && Math.hypot(q.q[q.q.length - 1][1] - r[1] / 32, q.q[q.q.length - 1][2] - r[2] / 32) > 4) q.q = []; q.q.push([m.t, r[1] / 32, r[2] / 32, r[3] / 32]); if (q.q.length > 5) q.q.shift(); const f = r[4]; q.st = NET.PS[f & 3]; q.light = f >> 2 & 1; q.sneak = f >> 3 & 1; q.slp = f >> 4 & 1; if (f & 32 && !(q.swing > 0)) q.swing = .22; q.pushT = f & 64 ? .4 : 0; q.held = f >> 7 & 1; q.torch = f >> 8 & 1; q.bag = f >> 9 & 1 ? 'school' : ''; q.arm = f >> 10 & 1; q.busy = f >> 11 & 1; q.by = f >> 12 & 1; q.gore = f >> 13 & 1 ? 60 : 0; q.sat = f >> 14 & 1; q.bike = f >> 15 & 1 ? 'x' : ''; q.ws = [{ k: WK[r[5]] || 'fist', hp: 1 }]; q.dn = r[6] || 0; L.push(q); } this.ps = L;
-    for (const e of m.e) if (e.k === 'word') { this.words = this.words.filter(w => w.id !== e.pid); this.words.push({ id: e.pid, n: e.w, t: 3 }); } else if (e.k === 'say') { this.words = this.words.filter(w => w.id !== e.pid); const L = [...e.s]; this.words.push({ id: e.pid, s: (e.m === 1 ? '(กระซิบ) ' : '') + (L.length > 30 ? L.slice(0, 29).join('') + '…' : e.s), t: 4 + L.length / 20 }); }
+    for (const e of m.e) if (e.k === 'word') { this.words = this.words.filter(w => w.id !== e.pid); this.words.push({ id: e.pid, n: e.w, t: 3 }); } else if (e.k === 'say') { this.words = this.words.filter(w => w.id !== e.pid); const L = [...e.s]; this.words.push({ id: e.pid, s: (e.m === 1 ? '(กระซิบ) ' : '') + (L.length > 30 ? L.slice(0, 29).join('') + '…' : e.s), t: 4 + L.length / 20 }); } else if (e.k === 'point') { this.pts = this.pts.filter(q => q.id !== e.pid); this.pts.push({ id: e.pid, w: e.w, x: e.x, y: e.y, t: KEEPP }); this.ev.push({ k: 'point', pid: e.pid, w: e.w }); }
   }
   // ---------- คำสั่ง ----------
   do(m) {
     const p = this.c, L = { take: () => (this.bx(p.open) || {}).items, put: () => p.inv, drop: () => p.inv, use: () => p.inv, dropw: () => p.ws, arm: () => p.ws }[m.c]; if (p.st) return 0; if (L) { const e = (L() || [])[m.n ?? m.i]; if (!e) return 0; m = { ...m, k: e.k }; }
     if (m.c === 'quick' && !this.has(p, p.belt[m.s])) return 0; if (m.c === 'craft' && (p.act || !this.can(TNet.rcp(m.id)).ok)) return 0; if (m.c === 'close') this.p.open = p.open = null; if (m.c === 'use2' && !this.near2()) return 0; if (this.q.length >= 4) return 0; this.cmd('do', m); return 1;
+  }
+  // ชี้จุด: ไม่ได้เลือกชนิด ดูจากสิ่งที่ชี้ · ตู้หรือของที่พื้นนับที่ตัวมัน · เซิร์ฟเวอร์ตัดให้อยู่ในระยะที่ตาเห็น
+  point(x, y, w) {
+    if (this.state !== 'on' || this.p.st === 'dead' || this.p.slp || this.q.length >= 4) return 0; const near = (L, r) => L.map(o => { const X = o.w ? Math.max(o.x, Math.min(o.x + o.w, x)) : o.x, Y = o.h ? Math.max(o.y, Math.min(o.y + o.h, y)) : o.y; return [Math.hypot(X - x, Y - y), o]; }).filter(q => q[0] < r).sort((a, b) => a[0] - b[0])[0];
+    const z = near(this.z.filter(z => z.st !== 'dead' && z.va > .5), 1.3), b = near(this.m.boxes.filter(b => b.loot !== 'pots').concat(this.piles), .8); if (w == null) w = z ? 2 : b ? 1 : 0;
+    if (w === 1 && b) { const o = b[1]; x = o.x + (o.w || 0) / 2; y = o.y + (o.h || 0) / 2; } this.cmd('point', [w, Math.round(x * 100) / 100, Math.round(y * 100) / 100]); return 1;
   }
   static rcp(id) { return (N ? require('./items.js') : root.ITEMS).RCP.find(r => r.id === id); }
   use() { const p = this.p; if (p.slp) return this.do({ c: 'wake' }); super.use(); }
@@ -41,7 +47,7 @@ class TNet extends NET.over(Town) {
   // ปืน: เสียงกับแสงขึ้นทันทีที่กด โดนหรือไม่โดนเซิร์ฟเวอร์เป็นคนบอก
   swing(q) { const p = this.c, w = p.ws[p.w], W = SIM.WEAPON[w.k]; if (!W.gun) return super.swing(q); if (p.cd > 0 || p.grabs.length || p.drag || p.bike || w.hp <= 0) return; p.cd = W.cd; p.rest = 1; p.act = null; this.emit({ k: 'fire', x: p.x, y: p.y, a: p.a, d: this.ray(p.x, p.y, p.a, W.far), w: w.k }); }
   bitten() { } fallen() { } ended() { } pack() { return null; }
-  step(dt, i) { super.step(dt, i); for (const w of this.words) w.t -= dt; this.words = this.words.filter(w => w.t > 0); }
+  step(dt, i) { super.step(dt, i); for (const w of this.words) w.t -= dt; this.words = this.words.filter(w => w.t > 0); for (const q of this.pts) q.t -= dt; this.pts = this.pts.filter(q => q.t > 0); }
 }
-const TNET = { TNet, WK, BODY, WORD }; if (N) module.exports = TNET; else root.TNET = TNET;
+const TNET = { TNet, WK, BODY, WORD, POINT }; if (N) module.exports = TNET; else root.TNET = TNET;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<title>เมืองเงียบ ย่านแรก</title>
+<title>Last life ย่านแรก</title>
 <meta name="claude:search" content="Thai top-down zombie survival sandbox game prototype for one player. The player searches houses and shops, carries items in a bag, crafts, eats, sleeps, boards up windows and tries to live to the next day. Dark painted streets with light and shadow, touch and keyboard controls, inventory, crafting and map panels.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex">
@@ -34,7 +34,7 @@
   </div>
   <div id="acts"><button id="bUse" data-a="use" hidden><span id="useT"></span><kbd>E</kbd></button><button id="bUse2" data-a="use2" hidden><span id="use2T"></span><kbd>G</kbd></button></div><div id="belt"></div>
   <div id="fell" hidden><p id="fellT"></p><button id="fellX" class="link">ไม่รอแล้ว</button></div>
-  <div id="talk" hidden><div id="tkW"></div><div id="tkM" role="group" aria-label="พูดแบบไหน"></div><div class="tkF"><input id="tkI" maxlength="80" autocomplete="off" enterkeyhint="send" aria-label="ข้อความ"><button id="tkS">ส่ง</button><button id="tkX" aria-label="ปิด"><svg viewBox="0 0 24 24"><path d="M6 4l6 6 6-6 2 2-6 6 6 6-2 2-6-6-6 6-2-2 6-6-6-6z"/></svg></button></div><p id="tkN" role="status"></p></div>
+  <div id="talk" hidden><div id="tkP" role="group" aria-label="ชี้จุดบนพื้น"></div><div id="tkW"></div><div id="tkM" role="group" aria-label="พูดแบบไหน"></div><div class="tkF"><input id="tkI" maxlength="80" autocomplete="off" enterkeyhint="send" aria-label="ข้อความ"><button id="tkS">ส่ง</button><button id="tkX" aria-label="ปิด"><svg viewBox="0 0 24 24"><path d="M6 4l6 6 6-6 2 2-6 6 6 6-2 2-6-6-6 6-2-2 6-6-6-6z"/></svg></button></div><p id="tkN" role="status"></p></div>
   <div id="feed" role="log" aria-live="polite"></div>
   <div id="sleep" hidden><p id="slpT">กำลังนอน</p><button data-a="wake" class="big two">ตื่น</button></div>
   <div class="stick" id="stL"><i></i></div><div class="stick" id="stR"><i></i></div>
@@ -45,7 +45,7 @@
 </section>
 <main id="title" class="sheet">
   <div class="poster">
-    <h1>เมืองเงียบ</h1>
+    <h1>Last life</h1>
     <p class="lead"><span>บางเงียบไม่มีเสียงคนมา 3 วันแล้ว</span> <span>หาของ หาที่พัก แล้วอยู่ให้ถึงพรุ่งนี้</span></p>
     <div class="row"><button id="cont" class="big" hidden></button><button id="go" class="big">เริ่มเมืองใหม่</button></div>
     <div class="row"><button id="co" class="big two" hidden>เล่นกับเพื่อน</button><button id="old" class="link" hidden>กลับไปเมืองที่เล่นกับเพื่อน</button></div>
@@ -66,8 +66,8 @@
 <section id="trait" class="sheet" hidden><h2>แล้วเราเป็นคนแบบไหน</h2><p class="lead" id="trS"></p><div id="trL"><div><h3>ข้อเสีย</h3><div id="trB"></div></div><div><h3>ข้อดี</h3><div id="trG"></div></div></div><div class="row"><button id="trO" class="big">เอาแบบนี้</button><button id="trX" class="link">เป็นคนธรรมดา</button></div></section>
 <section id="help" class="sheet" hidden>
   <h2>วิธีเล่น</h2>
-  <dl class="pc"><div><dt>เดิน</dt><dd>W A S D ค้าง Shift เพื่อวิ่ง</dd></div><div><dt>ค้น เปิด หยิบ</dt><dd>E เมื่ออยู่ใกล้</dd></div><div><dt>ฟาด</dt><dd>เมาส์ซ้าย กดค้างแรงขึ้น</dd></div><div><dt>ผลัก หรือดิ้นหลุด</dt><dd>Space หรือเมาส์ขวา</dd></div><div><dt>แก้อาการ</dt><dd>H หรือคลิกข้อความทางซ้ายบน</dd></div><div><dt>ของ</dt><dd>Tab ปุ่มด่วน 1 ถึง 4</dd></div><div><dt>ย่อง</dt><dd>C เดินเงียบ</dd></div><div><dt>ไฟฉาย</dt><dd>F เห็นไกล และถูกเห็นไกล</dd></div><div><dt>คุยกับเพื่อน</dt><dd>Enter พิมพ์ หรือ T แล้วกด 1 ถึง 8</dd></div></dl>
-  <dl class="ph"><div><dt>เดิน</dt><dd>ลากนิ้วซ้าย ลากไกลเพื่อวิ่ง</dd></div><div><dt>ค้น เปิด หยิบ</dt><dd>ปุ่มสีส้มเมื่ออยู่ใกล้</dd></div><div><dt>ฟาด</dt><dd>แตะ กดค้างแรงขึ้น ลากจากปุ่มเพื่อเล็ง</dd></div><div><dt>ผลัก หรือดิ้นหลุด</dt><dd>ปุ่มผลัก</dd></div><div><dt>แก้อาการ</dt><dd>แตะข้อความทางซ้ายบน</dd></div><div><dt>ใช้ของเร็ว</dt><dd>4 ช่องล่างจอ</dd></div><div><dt>ย่อง</dt><dd>เดินเงียบ มันได้ยินยากขึ้น</dd></div><div><dt>ไฟฉาย</dt><dd>เห็นไกล และถูกเห็นไกล</dd></div></dl>
+  <dl class="pc"><div><dt>เดิน</dt><dd>W A S D ค้าง Shift เพื่อวิ่ง</dd></div><div><dt>ค้น เปิด หยิบ</dt><dd>E เมื่ออยู่ใกล้</dd></div><div><dt>ฟาด</dt><dd>เมาส์ซ้าย กดค้างแรงขึ้น</dd></div><div><dt>ผลัก หรือดิ้นหลุด</dt><dd>Space หรือเมาส์ขวา</dd></div><div><dt>แก้อาการ</dt><dd>H หรือคลิกข้อความทางซ้ายบน</dd></div><div><dt>ของ</dt><dd>Tab ปุ่มด่วน 1 ถึง 4</dd></div><div><dt>ย่อง</dt><dd>C เดินเงียบ</dd></div><div><dt>ไฟฉาย</dt><dd>F เห็นไกล และถูกเห็นไกล</dd></div><div><dt>คุยกับเพื่อน</dt><dd>Enter พิมพ์ หรือ T แล้วกด 1 ถึง 8</dd></div><div><dt>ชี้จุดให้เพื่อน</dt><dd>V หรือคลิกปุ่มกลางเมาส์</dd></div></dl>
+  <dl class="ph"><div><dt>เดิน</dt><dd>ลากนิ้วซ้าย ลากไกลเพื่อวิ่ง</dd></div><div><dt>ค้น เปิด หยิบ</dt><dd>ปุ่มสีส้มเมื่ออยู่ใกล้</dd></div><div><dt>ฟาด</dt><dd>แตะ กดค้างแรงขึ้น ลากจากปุ่มเพื่อเล็ง</dd></div><div><dt>ผลัก หรือดิ้นหลุด</dt><dd>ปุ่มผลัก</dd></div><div><dt>แก้อาการ</dt><dd>แตะข้อความทางซ้ายบน</dd></div><div><dt>ใช้ของเร็ว</dt><dd>4 ช่องล่างจอ</dd></div><div><dt>ย่อง</dt><dd>เดินเงียบ มันได้ยินยากขึ้น</dd></div><div><dt>ไฟฉาย</dt><dd>เห็นไกล และถูกเห็นไกล</dd></div><div><dt>ชี้จุดให้เพื่อน</dt><dd>กด คุย เลือกชนิด แล้วแตะพื้น</dd></div></dl>
   <button id="helpX" class="big">เข้าใจแล้ว</button>
 </section>
 <section id="pause" class="sheet" hidden>
