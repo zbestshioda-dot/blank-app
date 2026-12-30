@@ -106,11 +106,11 @@ function land(g) {
 }
 
 // ---------- ของกับคน ----------
-const fresh = () => ({ b: [], r: [], d: 0, x: [] }), mine = (g, b) => b.id >= g.m.ea.n0 && b.id < g.m.ea.n1;
+const fresh = () => ({ b: [], r: [], d: 0, x: [] }), mine = (g, b) => b.id !== g.m.home && b.id >= g.m.ea.n0 && b.id < g.m.ea.n1;
 // ครั้งเดียวต่อเมือง · old = เมืองที่เริ่มก่อนมีฝั่งตะวันออก
 function seed(g, s, old) {
   const sd = g.sd, m = g.m, c = m.ea, B = m.builds.filter(b => mine(g, b)), Q = m.boxes.filter(b => b.x >= X0), put = (b, L) => { if (b) g.arms[b.id] = (g.arms[b.id] || []).concat(L); }, any = (A, i) => A[Math.floor(h(i, s) * A.length)]; g.ea = fresh();
-  m.doors.forEach((d, i) => { if (!d.out || d.b < c.n0 || d.b >= c.n1) return; const shop = !m.builds[d.b].wood, q = h(i, s); d.lock = q < (d.win ? .6 : d.front ? shop ? .65 : .5 : .35) ? 1 : 0; d.open = !d.lock && !d.win && h(i + 7, s + 3) < .18 ? 1 : 0; }); for (const t of m.taps) if (t.x >= X0 && t.k === 'tap') t.gas = 5 + Math.floor(h(t.x * 7 + t.y, s) * 6); for (const b of Q) if (b.loot === 'pots' && h(b.id + 5, s) < .5) b.key = b.b;
+  m.doors.forEach((d, i) => { if (!d.out || d.b === m.home || d.b < c.n0 || d.b >= c.n1) return; const shop = !m.builds[d.b].wood, q = h(i, s); d.lock = q < (d.win ? .6 : d.front ? shop ? .65 : .5 : .35) ? 1 : 0; d.open = !d.lock && !d.win && h(i + 7, s + 3) < .18 ? 1 : 0; }); for (const t of m.taps) if (t.x >= X0 && t.k === 'tap') t.gas = 5 + Math.floor(h(t.x * 7 + t.y, s) * 6); for (const b of Q) if (b.loot === 'pots' && h(b.id + 5, s) < .5) b.key = b.b;
   // บ้านที่คนค้นไปก่อน: พ่นกากบาทไว้หน้าประตู ในตู้เหลือแต่เศษ
   g.ea.x = B.filter(b => b.id !== c.id && b.loot !== 'gov' && h(b.id + 61, s) < .3).map(b => b.id); for (const i of g.ea.x) { Q.filter(q => q.b === i && q.loot !== 'pots').forEach((q, j) => { q.items = j % 4 ? [] : [g.mk(['cloth', 'bottle', 'glass'][Math.floor(h(q.id, s) * 3)])]; q.n = 0; }); for (const d of m.doors) if (d.b === i && d.front && !d.win) d.lock = 0; }
   const home = Q.filter(q => q.b >= 0 && !q.items && m.builds[q.b].loot === 'home'), at = Q.filter(q => q.b === c.id); put(at.find(q => q.loot === 'x'), [['pistol', 4], ['round', 6]]); put(any(home.filter(q => q.loot === 'c' && q.y > 214), 3), [['shotgun', 1]]); put(any(Q.filter(q => q.loot === 'car'), 5), [['shell', 5]]); put(any(home.filter(q => 'cs'.includes(q.loot)), 7), [['round', 5]]);
