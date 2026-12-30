@@ -125,7 +125,7 @@ function fcTick() {
     for (const o of online.values()) toast(o, `📣 อีก ${FC.warn} นาทีแข่งตกปลา (20:00) ไปรอที่ท่าตกปลาได้เลย`, '🎣');
     pushAll('🎣 อีก 10 นาทีแข่งตกปลา!', `20:00 ปลาตัวหนักที่สุดชนะ ${money(FC.prizes[0])} เข้าเกมไปรอที่ท่าตกปลาได้เลย`, 'fc');
   }
-  if (th.h === FC.hour && th.m < FC.min && town.fcDay !== th.day && !town.zn && !town.ww && !town.rift?.on) { town.fcDay = th.day; fcStart(FC.min - th.m); }
+  if (th.h === FC.hour && th.m < FC.min && town.fcDay !== th.day) { town.fcDay = th.day; fcStart(FC.min - th.m); }
 }
 setInterval(() => { try { fcTick(); } catch (e) { console.error('fcTick', e); } }, 1000).unref?.();
 

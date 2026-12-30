@@ -222,7 +222,6 @@ function draw(t) {
   { const q = thiefNpc(); if (q && vis(q.rx, q.ry, 3)) ents.push([q.ry + .3, 4, q]); }
   misEnts(ents, vis); chaseEnts(ents, vis); detEnts(ents, vis);
   if (me?.alms) me.alms.pts.forEach((q, i) => { if (!me.alms.got[i] && vis(q[0], q[1], 4)) ents.push([q[1] + .2, 7, { k: 'beacon', x: q[0], y: q[1] }]); });   // 🙏 alms stops
-  rivalEnts(ents, vis);
   if (me?.cook && myRoom?.rk === 'kitchen') ents.push([1e8, 7, { k: 'cook' }]);
   if (myRoom?.rk === 'petshop') for (const q of shopPets(myRoom)) ents.push([q.y + .3, 6, q]);   // the shop's own animals
   for (const n of STAFF) if (vis(n.rx, n.ry, 3) && !npcStep(n)) ents.push([n.ry + .3, 4, n]);
@@ -239,7 +238,6 @@ function draw(t) {
   pfm('list');
   if (!myRoom && !ECO) drawCastShadows(ents, X, Y, night);
   pfm('shadows');
-  drawZDecals(X, Y, t, A);
   const stillTrees = ECO || FX_LOW || townMotion.matches;
   const wind = stillTrees || myRoom ? 0 : gust();
   NAMEQ = [];
@@ -337,7 +335,7 @@ function draw(t) {
   drawOtherCasts(X, Y, t); drawNbFish(X, Y, t); drawBobber(X, Y, t); drawMisGuide(X, Y, t);
   drawSirens(X, Y);
   FX.draw(ctx, X, Y, TS); drawFishBar(X, Y);
-  drawGuide(X, Y, t); drawSniff(X, Y, t); cropTags(X, Y); gzTag(X, Y);
+  drawGuide(X, Y, t); cropTags(X, Y); gzTag(X, Y);
   if (autoPath) {                          // tap-to-walk route: dotted line and a marker where you tapped
     const m = P.get(myId);
     wayTrail(m, autoPath.pts, X, Y, t); ctx.save();
@@ -395,7 +393,6 @@ function draw(t) {
   if (!myRoom) wkGlow(X, Y, t);
   drawFw(X, Y, dark, myRoom);   // 🎆 fireworks.js
   pfm('lights');
-  if (!myRoom) drawZTint(t);
   drawHeads(X, Y);
   if (myRoom?.rk === 'haunt') drawHaunt(myRoom, X, Y, t);
   if (!hgIn() && !ECO) { const _h3 = hourNow(); if (_h3 >= 3 + 17 / 60 && _h3 < 3 + 20 / 60) hgStatic(t); }

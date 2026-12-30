@@ -243,7 +243,7 @@ function camera() {
   if (m?.pose === 'fun' && m.fn) { const fo = funPos(m); if (fo) { camRide.x += (fo.x - camRide.x) * .08; camRide.y += (fo.y - 1 - camRide.y) * .08; x = camRide.x; y = camRide.y; } } else if (m) { camRide.x = x; camRide.y = y; }   // on a ride the view follows you, gently
   if (DT.cam && !DT.on || m && DT.cam && Math.hypot(m.rx - DT.cam.mx, m.ry - DT.cam.my) > .4) DT.cam = null;   // (you walked on: the view is with you again)
   if (DT.cam) { x = DT.cam.x; y = DT.cam.y; }   // 🛋️ decorating: where you dragged the view
-  const so = POS.on ? P.get(POS.id) : specId ? P.get(specId) : null; if (so) { x = so.rx; y = so.ry; }   // 👁 watching someone else
+  const so = POS.on ? P.get(POS.id) : null; if (so) { x = so.rx; y = so.ry; }   // 👁 watching someone else
   if (msCam) { msCam.cx += (msCam.x - msCam.cx) * .06; msCam.cy += (msCam.y - msCam.cy) * .06; x = msCam.cx; y = msCam.cy; }   // 🎬 in-world cutscene: the view glides to whoever speaks
   if (window.__camAt) { x = window.__camAt[0]; y = window.__camAt[1]; return { x: x * TS - VW / 2, y: y * TS - VH / 2 }; }   // automated screenshots only
   const target = POS.on ? VH > VW && VW < 900 ? VH * .2 : 0 : panel && !trade && !(VW > VH && VH <= 520) ? VH * 0.24 : DT.on ? DT.lift / 2 : 0;   // landscape popups sit in the middle, no lift

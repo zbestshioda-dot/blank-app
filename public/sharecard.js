@@ -23,7 +23,7 @@ setInterval(() => {
   if (Date.now() < pushAskAt || panel || !me || !pushOK() || Notification.permission !== 'default') return;
   try { if (localStorage.getItem('ltPushAsk')) return; localStorage.setItem('ltPushAsk', '1'); } catch { return; }
   pushAskAt = Infinity;
-  dialog({ name: '🔔 แจ้งเตือน', face: null, lines: ['อยากให้เกมเตือนไหม? ตอนซอมบี้/หมาป่ากำลังบุก เพื่อนคอมเมนต์โพสต์ หรือสตรีคโบนัสใกล้หาย (ไม่เกินวันละ 4 ครั้ง)'],
+  dialog({ name: '🔔 แจ้งเตือน', face: null, lines: ['อยากให้เกมเตือนไหม? ตอนเพื่อนคอมเมนต์โพสต์ หรือสตรีคโบนัสใกล้หาย (ไม่เกินวันละ 4 ครั้ง)'],
     choices: [{ label: '🔔 เปิดแจ้งเตือน', fn: () => { dialogClose(); pushOn(true); }, cls: 'primary' }, { label: 'ไว้ก่อน', fn: dialogClose }] });
 }, 5000);
 // 💳 monthly card: a chip on screen while today's 💎20 is waiting to be claimed
@@ -46,8 +46,6 @@ function shareOffer(o) {
 function shareText(o) {
   const it = o.item && G.items[o.item];
   return o.k === 'fish' ? { title: `ตกได้ ${it.name}!`, sub: `ปลาระดับ${G.fishRarity[it.rar] || ''}${it.temple ? ' · หาได้เฉพาะในวัด' : ''}${o.kg ? ` · ${o.kg.toFixed(2)} กก.` : ''} · ราคา ~${money(it.base)}`, bg: ['#0b4f7a', '#16a3c9'], pill: ['', '#6e6e6e', '#2e8a3a', '#1d6fc0', '#8a3cc4', '#c86a00', '#c22a3c'][it.rar], em: '🎣' }
-    : o.k === 'zn' ? { title: 'รอดชีวิตคืนปล่อยผี!', sub: 'หนีซอมบี้ทั้งเมืองจนฟ้าสาง', bg: ['#2a0f2e', '#6b1d3a'], em: '🧟' }
-    : o.k === 'ww' ? { title: 'รอดคืนจันทร์เต็มดวง!', sub: 'ไม่โดนหมาป่ากัดจนถึงเช้า', bg: ['#0e1636', '#3a3f8f'], em: '🐺' }
     : o.k === 'profile' ? { title: me?.name || 'ชาวเมือง Lifetown', sub: `${G.careers?.[me?.career]?.name || 'ชาวเมืองอิสระ'} · ทรัพย์สิน ${money(me?.worth || 0)}`, bg: ['#3b2412', '#c97b2e'], em: me?.pet && G.pets?.[me.pet]?.icon || '🏙️' }
     : { title: `ซื้อ${o.name || 'บ้าน'}หลังใหม่!`, sub: 'มีบ้านเป็นของตัวเองในเมืองแล้ว', bg: ['#6b3a12', '#e0a040'], em: '🏡' };
 }

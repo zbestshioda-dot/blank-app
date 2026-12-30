@@ -4,9 +4,9 @@
 // popup() asks       one at a time too: your own question first, then the ones that wait (small "+2" on the card)
 // freeSpot()         where a pop-up of that size fits without touching the HUD, your character or another pop-up
 // small phones (user-set 23 Dec: never on the buttons): there is room for one thing at a time, so a pop-up first tries its smaller shapes (data-fit, style.css), then what matters less makes way or waits:
-//   a question, a warning > a card about what you just did > a bar that stays on (the rift, a queue) > a notice > "you got" lines > the share chip > town news. How well it fits comes back from popPlace: { q, wait }
-const POP_HUD = '#card,#topRight,#cSea,#topupBtn,#passBtn,#cbOpen,#chatBox,#mailFab,#fmGem,#phoneBtn,#eyeBtn,#navX,#docBack,#stick,#thumbs button,#rideBtn,#moreBtn,#fmBar,#fmRow,#obTrack,#obSkip,#znBar:not(.warn),#cuBar,#townBtn,#godBtn,#flyBtn,#keyHint,#farmHud .fBed';
-const POP_BAR = '#updBar,#jailBar,#riftHud,#specBar,#znBar.warn,#hgWait,#hgCallB,#hqHud,#homeSocBar';   // bars that stay on for a while: barSync
+//   a question, a warning > a card about what you just did > a bar that stays on (a queue) > a notice > "you got" lines > the share chip > town news. How well it fits comes back from popPlace: { q, wait }
+const POP_HUD = '#card,#topRight,#cSea,#topupBtn,#passBtn,#cbOpen,#chatBox,#mailFab,#fmGem,#phoneBtn,#eyeBtn,#navX,#docBack,#stick,#thumbs button,#rideBtn,#moreBtn,#fmBar,#fmRow,#obTrack,#obSkip,#cuBar,#townBtn,#godBtn,#flyBtn,#keyHint,#farmHud .fBed';
+const POP_BAR = '#updBar,#jailBar,#hgWait,#hgCallB,#hqHud,#homeSocBar';   // bars that stay on for a while: barSync
 const POP_MAIN = '#reqs>.req:first-child,.kBan,.starPop,.questPop,.nbStepCard,.catchPop,.gcNews,#fishCue,#ngPost', POP_CARDS = POP_MAIN + ',.shareChip,.gf,#callChip,#dogChip,#misChip,#fcChip,' + POP_BAR;
 const STG = { q: [], cur: null, until: 0, tick: 0 };
 // centre of the w×h box nearest to (px,py) that touches none of the boxes; sideways costs a bit more than up / down so cards stay centred (side: how much). null = no room
@@ -137,9 +137,9 @@ function chipSync(side) {
     }
   }
 }
-// 📣 bars that stay on for a while (the rift, a queue, jail, "new version"…): off every button and off you. Notices, lines and chips keep off them; a card or a question may take their place: they find another, or are gone for that moment
+// 📣 bars that stay on for a while (a queue, jail, "new version"…): off every button and off you. Notices, lines and chips keep off them; a card or a question may take their place: they find another, or are gone for that moment
 // [bar, where it likes to be: px from the top edge, or − from the bottom, 1 = at the very top (user-set 10 Dec): there with fewer words on a phone held sideways, elsewhere style.css puts it]. Phones get the short words: .bL .bS .bN .bT in style.css
-const POP_BARS = [['#updBar', 30], ['#jailBar', 30], ['#riftHud', 64], ['#specBar', 112], ['#znBar:not(.warn)', 4, 1], ['#cuBar', 4, 1], ['#znBar.warn', -150], ['#hgWait', -124], ['#hgCallB', -124], ['#hqHud', -110], ['#homeSocBar', -84]];
+const POP_BARS = [['#updBar', 30], ['#jailBar', 30], ['#cuBar', 4, 1], ['#hgWait', -124], ['#hgCallB', -124], ['#hqHud', -110], ['#homeSocBar', -84]];
 function barSync(quick) {   // quick: only the ones that just came or changed size
   let moved = false; const W = innerWidth, H = innerHeight, phone = Math.min(W, H) < 480;
   for (const [sel, y, strip] of POP_BARS) {

@@ -54,8 +54,6 @@ function enterRoom(a, m) {
   if (areaId(a) !== s.area || Math.hypot(a.x - s.x, a.y - s.y) > s.r + 1.2) return toast(a, 'เดินไปที่ประตูก่อน', '🚪', false);
   const master = isAdmin(a) && a.god?.doors;              // god mode: every door opens
   if (s.renov && !master) return toast(a, `${s.label} ปิดปรับปรุงชั่วคราว 🚧`, '🚧', false);
-  if (town.wwIn(a)) return toast(a, '🌕 คืนหมาป่า: ประตูทุกบานปิดตายสำหรับผู้เข้าร่วม! อยู่ข้างนอกแล้ววิ่งหนีให้รอด', '🐺', false);
-  if (town.znIn(a)) return toast(a, '🧟 คืนปล่อยผี: ประตูทุกบานปิดตายสำหรับผู้เข้าร่วม! อยู่นอกอาคารแล้วหนีให้รอด', '🧟', false);
   const riderIn = s.bld === 'restaurant' && [...town.orders.values()].some(o => o.rider === a && o.state === 'taken');   // a rider with food to collect may slip in the back door
   if (s.house === undefined && !buildingOpen(s.bld) && !master && !riderIn && !nightPass(a)) {
     const o = D.HOURS[s.bld];

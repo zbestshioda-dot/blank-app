@@ -4,12 +4,19 @@
 const D = require('./data');
 module.exports = town => {
 const {
-  areaId, evBusy, feed, hidden, money, now, online, pick, send, sysMail, toast, wwBringOut,
+  areaId, evBusy, feed, hidden, money, now, online, pick, rideOff, rnd, send, sysMail, teleport, toast,
 } = town;
 
 // 🕵️ ใครคือคนร้าย: rules in server/culprit.js; here only timers, sends, toasts, mail
 const CUL = require('./culprit'), CUR = CUL.CU;
 let cuKey = '';
+const evDim = a => town.cu && town.cu.ph !== 'warn' && town.cu.all.has(a.id) ? 1 : 0, sameDim = (a, o) => evDim(a) === evDim(o);   // players of a round only see and hear each other
+function bringOut(a) {   // out of a building / back from another area, into town
+  if (a.fun) rideOff(a);
+  const r = D.roomAt(a.x, a.y);
+  if (r?.outside && D.areaAt(r.outside.x, r.outside.y)?.id === 'town') return teleport(a, r.outside.x, r.outside.y);
+  if (areaId(a) !== 'town') { const p = town.standNear('town', D.SPAWN.x + rnd(-2, 2), D.SPAWN.y + rnd(-1, 2)) || [D.SPAWN.x, D.SPAWN.y]; teleport(a, p[0], p[1]); }
+}
 function cuState(a) {
   if (!town.cu) return { t: 'cu', ph: 'off' };
   const me = town.cu.alive.has(a.id) ? (town.cu.crooks.has(a.id) ? 'crook' : 'town') : town.cu.out.has(a.id) ? 'out' : '';
@@ -34,7 +41,7 @@ function cuRound(t) {
   cuSendAll();
 }
 function cuBegin(t) {
-  for (const id of town.cu.joined) { const o = online.get(id); if (o?.ws && !o.down && !hidden(o)) { wwBringOut(o); town.cu.alive.add(id); } }
+  for (const id of town.cu.joined) { const o = online.get(id); if (o?.ws && !o.down && !hidden(o)) { bringOut(o); town.cu.alive.add(id); } }
   if (town.cu.alive.size < (town.cu.test ? 2 : CUR.min)) { feed(`🕵️ คนเข้าร่วมไม่ถึง ${CUR.min} คน ยกเลิกเกมคืนนี้`); return cuEnd(''); }
   for (const id of CUL.pickCrooks([...town.cu.alive])) { town.cu.crooks.add(id); town.cu.allCrooks.add(id); }
   town.cu.all = new Set(town.cu.alive);
@@ -95,7 +102,7 @@ function cuTick() {
   const w0 = CUL.winner(town.cu.crooks, town.cu.stolen, town.cu.round, false, town.cu.test ? 99 : town.cu.alive.size); if (w0) return cuEnd(w0);
   if (town.cu.ph === 'play') {
     for (const id of town.cu.alive) {
-      const o = online.get(id); if (areaId(o) !== 'town' || D.roomAt(o.x, o.y)) wwBringOut(o);
+      const o = online.get(id); if (areaId(o) !== 'town' || D.roomAt(o.x, o.y)) bringOut(o);
       for (const c of town.cu.clues) if (!c.got.has(id) && Math.hypot(o.x - c.x, o.y - c.y) < CUR.reach) cuClue(o, c);
       if (!town.cu.crooks.has(id)) continue;
       const s = town.cu.still.get(id);
@@ -109,6 +116,6 @@ function cuTick() {
 setInterval(() => { try { if (online.size || town.cu) cuTick(); } catch (e) { console.error('cuTick', e); } }, 500).unref?.();
 
 return {
-  cuEnd, cuSendAll, cuStart, cuState,
+  cuEnd, cuSendAll, cuStart, cuState, sameDim,
 };
 };

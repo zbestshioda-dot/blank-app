@@ -31,7 +31,7 @@ module.exports = town => {
       return toast(a, 'ขอบคุณที่เพิ่มเกมลงหน้าจอ! รับ 💎50 แล้ว', '📲');
     },
     lbclaim: (a, m) => lbClaim(a, m),
-    pushsub: (a, m) => { if (!cd(a, 'pushsub', 3000, true)) return; const ok = PUSH.subscribe(a, m.sub); markMe(a); if (ok && m.first) PUSH.send(a, '🔔 เปิดแจ้งเตือนแล้ว!', 'เราจะเตือนตอนซอมบี้/หมาป่าบุก มีคนคอมเมนต์ หรือสตรีคใกล้หาย (ไม่เกินวันละ 4 ครั้ง)', { force: true }); return; },
+    pushsub: (a, m) => { if (!cd(a, 'pushsub', 3000, true)) return; const ok = PUSH.subscribe(a, m.sub); markMe(a); if (ok && m.first) PUSH.send(a, '🔔 เปิดแจ้งเตือนแล้ว!', 'เราจะเตือนตอนมีคนคอมเมนต์ หรือสตรีคใกล้หาย (ไม่เกินวันละ 4 ครั้ง)', { force: true }); return; },
     pushoff: (a, m) => { PUSH.unsubscribe(a, String(m.endpoint || '')); markMe(a); return; },
     lbnseen: (a, m) => { a.lbnSeen = now(); a.sd = true; markMe(a); return; },
     bb: (a, m) => {                            // 📋 daily request board: take / swap / hand in / bonus box, standing at the board

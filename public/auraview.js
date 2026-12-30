@@ -1,5 +1,4 @@
 // ☂️🎈 the umbrella and the balloon in the hand: handheld.js
-const DISG_HAIR = ['black', 'brown', 'black', 'silver', 'brown'], DISG_SHIRT = ['white', 'blue', 'green', 'red', 'yellow', 'black'];
 // ☠️ in the toxic forest a player with a PPE suit is drawn in it (assets/ppe1-3.webp: 120x112 frames, rows front / back / side walk / pickaxe swing)
 const PPEI = [];
 function drawPPE(p, px, py, H, view, frame, left, t) {

@@ -305,9 +305,8 @@ let lotto = { cur: '', last: null };
 let auc = null;
 let proj = { i: 0, got: 0, by: {}, done: [] };
 let coop = null;
-// 📰 morning paper, the 03:17 shadow, night market → server/town_events.js
+// 📰 morning paper, night market → server/town_events.js
 let paperLogs = {}, paperWho = {}, paperAds = [];
-let rift = null, riftLastKey = '';
 let nm = { d: '', left: {} };
 let week = { cur: null, done: [] };
 let neigh = { pin: null, pot: null };   // 🍱 the pintos on their way and tonight's pot (town_neigh.js), the postcards (town_card.js)
@@ -326,11 +325,8 @@ let spon = {};   // slot index -> { n, login, until }
 // 🏆 weddings of players, treasure cave, contests, rich list, lottery, home prizes → server/town_weekly.js
 let wed = null;
 let richWk = '', plazaStatues = null;
-// 🧟 zombie night and the toxic forest's monsters → server/town_zombie.js
-let zn = null, znDone = '';
+// ☠️ the toxic forest and its zombies → server/town_toxic.js
 // 🏚️ the haunted house: parties, the hunt, escape → server/town_haunt.js
-// 🐺 werewolf night: the wolf, minions, skills → server/town_werewolf.js
-let ww = null, wwDone = '';
 // 🕵️ ใครคือคนร้าย: rounds, clues, vote → server/town_culprit.js
 let cu = null;
 // 🔔 notifications and push, idea board, leaderboard rivals → server/town_ideas.js
@@ -355,7 +351,7 @@ const godSpeed = a => isAdmin(a) && a.god?.speed > 1 ? Math.min(5, a.god.speed) 
 const hidden = a => isAdmin(a) && !!a.god?.invis;     // god mode: invisible to everyone else
 const riding = a => a.ride && (a.vehicles || []).includes(a.ride) && !a.pose && !a.down && D.areaAt(a.x, a.y)?.kind !== 'room' ? D.VEHICLES[a.ride] : null;
 const coachSpd = a => COACH.on(a) ? 1.5 : 1;   // 🧭 starter coach: walk 1.5x so the long trips feel short
-const speedOf = a => BF.speed(a, now()) * dzProd(a, 'speed') * godSpeed(a) * coachSpd(a) * (riding(a)?.speed || 1) * wwSpeed(a) * (a.hgI != null ? HGC.slow : 1);   // (🏚️ slower in the dark haunted house)   // (🐺 werewolves are faster)   // riding a vehicle outdoors
+const speedOf = a => BF.speed(a, now()) * dzProd(a, 'speed') * godSpeed(a) * coachSpd(a) * (riding(a)?.speed || 1) * (a.hgI != null ? HGC.slow : 1);   // (🏚️ slower in the dark haunted house)   // riding a vehicle outdoors
 const runMul = a => a.run && a.energy > D.RUN.minEnergy ? D.RUN.mul : 1;
 const moveCap = a => Math.max(2.5, SPEED * speedOf(a) * D.RUN.mul * 1.35 * 4);   // up to ~4 s of walking can arrive in one burst (mobile networks stall)
 function accrue(a) {
@@ -382,7 +378,7 @@ let shiftPaid = 0; const SHIFT_FIX = Date.parse('2026-12-24T09:59:00Z');   // �
 let nextListing = 1, botCap = 6;   // AI townsfolk still in town (counts down to 0, saved)
 async function load() {
   const rows = await store.loadAll();
-  const meta = rows.find(r => r && r.login === '__meta'); if (meta) { if (meta.mayor !== undefined) mayor = meta.mayor; if (meta.reviews) reviews = meta.reviews; if (Array.isArray(meta.gameReviews)) gameReviews = meta.gameReviews; loadGrevDisk(); if (meta.mods) mods = meta.mods; if (meta.ghosts) ghosts = meta.ghosts; if (meta.richWk) richWk = meta.richWk; if (meta.lotto) lotto = meta.lotto; if (meta.econLog) econLog = meta.econLog; if (meta.auc) auc = meta.auc; if (meta.coop) coop = meta.coop; if (meta.paperLogs) paperLogs = meta.paperLogs; if (meta.paperWho) paperWho = meta.paperWho; if (Array.isArray(meta.paperAds)) paperAds = meta.paperAds; if (meta.spon) spon = meta.spon; if (meta.nm) nm = meta.nm; if (Array.isArray(meta.week?.done)) week = meta.week; if (meta.neigh) neigh = meta.neigh; if (meta.proj) { proj = meta.proj; for (const d of proj.done) projPlace(d.id); } if (meta.znDone) znDone = meta.znDone; if (meta.riftLastKey) riftLastKey = meta.riftLastKey; if (meta.wwDone) wwDone = meta.wwDone; /* a restart must not re-open today's rift / werewolf night */ if (meta.payOrders) payOrders = meta.payOrders; if (Array.isArray(meta.paidSlips)) paidSlips = meta.paidSlips; if (meta.ideas) { ideas = meta.ideas; ideaSeq = Math.max(+meta.ideaSeq || 0, 1 + Math.max(0, ...ideas.map(x => x.id))); } if (meta.elect) elect = meta.elect; if (Array.isArray(meta.gangsGone)) gangsGone = meta.gangsGone; for (const g of meta.gangs || []) { gangs.set(g.id, g); gangSeq = Math.max(gangSeq, (+String(g.id).slice(1) || 0) + 1); } if (meta.dst?.pts) dst = meta.dst; hqRefit(); if (!dst.back) { dst.back = 1; for (const g of gangs.values()) if (GHQ.lost(g, GDC.WH)) { g.hqf = 1; hqBack.push(g); } } for (const g of gangs.values()) if (g.hq) { hqTiles(g.hq, true); if (g.hq.sl == null) g.hq.sl = hqSlot(); GDC.migrate(g); GDC.ensureWh(g); ghqFit(g); } bugs = meta.bugs || []; if (meta.botCap != null) botCap = meta.botCap; if (meta.ann != null) announceText = meta.ann; if (meta.fishRecs) fishRecs = meta.fishRecs; if (meta.fc && meta.fc.end > now()) fc = meta.fc; if (meta.fcDay) fcDay = meta.fcDay; if (meta.tomeFirst) tomeFirst = meta.tomeFirst; if (meta.eggCounts) eggCounts = meta.eggCounts; if (meta.tomeAnn != null) tomeAnn = meta.tomeAnn; }
+  const meta = rows.find(r => r && r.login === '__meta'); if (meta) { if (meta.mayor !== undefined) mayor = meta.mayor; if (meta.reviews) reviews = meta.reviews; if (Array.isArray(meta.gameReviews)) gameReviews = meta.gameReviews; loadGrevDisk(); if (meta.mods) mods = meta.mods; if (meta.ghosts) ghosts = meta.ghosts; if (meta.richWk) richWk = meta.richWk; if (meta.lotto) lotto = meta.lotto; if (meta.econLog) econLog = meta.econLog; if (meta.auc) auc = meta.auc; if (meta.coop) coop = meta.coop; if (meta.paperLogs) paperLogs = meta.paperLogs; if (meta.paperWho) paperWho = meta.paperWho; if (Array.isArray(meta.paperAds)) paperAds = meta.paperAds; if (meta.spon) spon = meta.spon; if (meta.nm) nm = meta.nm; if (Array.isArray(meta.week?.done)) week = meta.week; if (meta.neigh) neigh = meta.neigh; if (meta.proj) { proj = meta.proj; for (const d of proj.done) projPlace(d.id); } /* a restart must not re-open today's rift / werewolf night */ if (meta.payOrders) payOrders = meta.payOrders; if (Array.isArray(meta.paidSlips)) paidSlips = meta.paidSlips; if (meta.ideas) { ideas = meta.ideas; ideaSeq = Math.max(+meta.ideaSeq || 0, 1 + Math.max(0, ...ideas.map(x => x.id))); } if (meta.elect) elect = meta.elect; if (Array.isArray(meta.gangsGone)) gangsGone = meta.gangsGone; for (const g of meta.gangs || []) { gangs.set(g.id, g); gangSeq = Math.max(gangSeq, (+String(g.id).slice(1) || 0) + 1); } if (meta.dst?.pts) dst = meta.dst; hqRefit(); if (!dst.back) { dst.back = 1; for (const g of gangs.values()) if (GHQ.lost(g, GDC.WH)) { g.hqf = 1; hqBack.push(g); } } for (const g of gangs.values()) if (g.hq) { hqTiles(g.hq, true); if (g.hq.sl == null) g.hq.sl = hqSlot(); GDC.migrate(g); GDC.ensureWh(g); ghqFit(g); } bugs = meta.bugs || []; if (meta.botCap != null) botCap = meta.botCap; if (meta.ann != null) announceText = meta.ann; if (meta.fishRecs) fishRecs = meta.fishRecs; if (meta.fc && meta.fc.end > now()) fc = meta.fc; if (meta.fcDay) fcDay = meta.fcDay; if (meta.tomeFirst) tomeFirst = meta.tomeFirst; if (meta.eggCounts) eggCounts = meta.eggCounts; if (meta.tomeAnn != null) tomeAnn = meta.tomeAnn; }
   vapidKeys = PUSH.init(meta?.vapid); if (!meta?.vapid && vapidKeys) gdirty();   // 🔔 push keys live with the town data (they must survive deploys)
   if (Array.isArray(meta?.possBook)) possBook = meta.possBook;
   if (Array.isArray(meta?.onLog)) onLog = meta.onLog; if (meta?.useLog) useLog = meta.useLog; if (meta?.turned) turned = meta.turned; if (meta?.rsUndo) rsUndo = meta.rsUndo;
@@ -507,7 +503,7 @@ function hydrate(r) {
 let saving = false;
 const recOf = a => Object.fromEntries(SAVE_KEYS.map(k => [k, a[k]]));
 function metaRec() {
-  return { login: '__meta', savedAt: now(), clockSw, gachaOn, shiftPaid, brdFirst, sealN, rsUndo, vapid: vapidKeys, onLog, useLog, turned, xmasPush, bugs, mods, botCap, ann: announceText, gangs: [...gangs.values()], gangsGone, dst, mayor, elect, ghosts, richWk, plazaStatues, ideas, ideaSeq, reviews, godGoals, gameReviews, lotto, znDone, riftLastKey, wwDone, payOrders, paidSlips, fishRecs, fc, fcDay, tomeFirst, tomeAnn, eggCounts, auc, proj, coop, paperLogs, paperWho, paperAds, spon, nm, week, neigh, econLog, possBook };
+  return { login: '__meta', savedAt: now(), clockSw, gachaOn, shiftPaid, brdFirst, sealN, rsUndo, vapid: vapidKeys, onLog, useLog, turned, xmasPush, bugs, mods, botCap, ann: announceText, gangs: [...gangs.values()], gangsGone, dst, mayor, elect, ghosts, richWk, plazaStatues, ideas, ideaSeq, reviews, godGoals, gameReviews, lotto, payOrders, paidSlips, fishRecs, fc, fcDay, tomeFirst, tomeAnn, eggCounts, auc, proj, coop, paperLogs, paperWho, paperAds, spon, nm, week, neigh, econLog, possBook };
 }
 let loaded = false;   // nothing is ever saved until the players were read in (a failed boot must never write an empty town)
 async function save(force) {
@@ -650,10 +646,8 @@ function detach(a) {
   for (const [id, r] of reqs) if (r.from === a || r.to === a) reqs.delete(id);
   for (const o of [...orders.values()]) { if (o.cust === a && o.state === 'open') cancelOrder(o, 'ลูกค้าออฟไลน์'); else if (o.rider === a) { o.state = 'open'; o.rider = null; o.riderName = ''; } }
   standUp(a);
-  if (zn?.alive?.delete(a.id)) zn.dead.add(a.id);   // logging off mid-wave does not count as surviving
-  zn?.joined?.delete(a.id); ww?.joined?.delete(a.id); if (ww?.alive?.delete(a.id)) wwSendAll(); if (ww?.wolves?.has(a.id) && ww.wolf !== a.id) { ww.wolves.delete(a.id); wwSendAll(); }
   if (possSt.by.has(a.login)) { POSS.stop(possSt, a.login, possBook, now()); gdirty(); } a.pn = '';
-  online.delete(a.id); a.lastOff = now(); if (a.specOn) { a.specOn = 0; specChanged(); }
+  online.delete(a.id); a.lastOff = now();
   a.ws = null; a.cast = null; delete a._eveningCatch; a.sd = true; a.afk = false; dirty = true;
   presenceChanged(a);
 }
@@ -710,7 +704,7 @@ function onMessage0(ws, raw) {
     if (m.t === 'ping') return send(a, { t: 'pong', now: now() });
     if (m.t === 'act' && /^(door|exit|gate|haunt|hdoor|hexit|hpick|hrev)$/.test(ST[m.st]?.type || '')) return act(a, m);
     if (m.t === 'haunt') return hgOp(a, m);   // 🏚️ guests may play the haunted house too (free, no prize)
-    if (['pn', 'look', 'info', 'homes', 'frecs', 'cal', 'spec', 'afk'].includes(m.t)) return;
+    if (['pn', 'look', 'info', 'homes', 'frecs', 'cal', 'afk'].includes(m.t)) return;
     return toast(a, '👀 โหมดชมเมืองเดินดูได้อย่างเดียว กด "สมัคร / เข้าเล่นจริง" ด้านล่างเพื่อเริ่มเล่น!', '🚪', false);
   }
   godTop(a); useMark(a, m);
@@ -793,7 +787,6 @@ function tick() {
     if (a.case && t > a.case.until) { a.case = null; a.detNext = t + DET.cd; markMe(a); toast(a, '⏰ หมดเวลา! คนร้ายหนีไปได้ คดีนี้ปิดไม่สำเร็จ', '🕵️', false); }
     if (a.cook) cookTick(a, t, dt);
     if (a.auc) aucTick(a, t);
-    if (a.career === 'rider' || a.rival) rivalTick(a, t);
     if (godLock(a)) {   // god mode: locked stats
       a.hunger = a.happy = 100; a.energy = eCap(a); a.health = hCap(a); a.awake = 0; a.lowFood = a.starve = a.wet = 0;   // full bars (the gang house raises the caps above 100)
       if ((a.dz || []).length) { a.dz = []; sendRoster(); }
@@ -930,7 +923,7 @@ function tick() {
     if (online.size) { part('bots', () => botTick(t)); part('townsfolk', () => npcTick(dt, ps)); }
   part('positions', () => {   // 📡 nearby moves every tick, far ones batched every 2 s (server/posnet.js)
     const hid = new Set([...online.values()].filter(hidden).map(a => a.id)), view = POSNET.frame(posSt, ps, t, hid), str = new Map();
-    for (const o of online.values()) if (o.ws?.readyState === 1) { const sp = o.specOn && online.get(o.specOn), p = view(isAdmin(o) ? { id: o.id, all: 1 } : sp ? { id: o.id, x: sp.x, y: sp.y } : o); if (!p.length) continue; let j = str.get(p); if (!j) str.set(p, j = JSON.stringify({ t: 'ps', p })); o.ws.send(j); }
+    for (const o of online.values()) if (o.ws?.readyState === 1) { const p = view(isAdmin(o) ? { id: o.id, all: 1 } : o); if (!p.length) continue; let j = str.get(p); if (!j) str.set(p, j = JSON.stringify({ t: 'ps', p })); o.ws.send(j); }
   });
 
   if (t > wdAt) { wdAt = t + 1000; part('world', () => wdDelta(t)); }
@@ -1186,12 +1179,11 @@ const TOWN = {
   get paperLogs() { return paperLogs; }, get paperWho() { return paperWho; }, get payOrders() { return payOrders; },
   get plazaStatues() { return plazaStatues; }, set plazaStatues(v) { plazaStatues = v; }, get possBook() { return possBook; }, get proj() { return proj; },
   get reviews() { return reviews; }, set reviews(v) { reviews = v; }, get richWk() { return richWk; }, set richWk(v) { richWk = v; },
-  get rift() { return rift; }, set rift(v) { rift = v; }, get riftLastKey() { return riftLastKey; }, set riftLastKey(v) { riftLastKey = v; },
   get rsUndo() { return rsUndo; }, get saveAt() { return saveAt; }, set saveAt(v) { saveAt = v; }, get sealN() { return sealN; }, set sealN(v) { sealN = v; },
   get spon() { return spon; }, get stockI() { return stockI; }, set stockI(v) { stockI = v; }, get tomeAnn() { return tomeAnn; }, set tomeAnn(v) { tomeAnn = v; },
   get tomeFirst() { return tomeFirst; }, get useLog() { return useLog; }, get turned() { return turned; }, get noteAt() { return noteAt; }, set noteAt(v) { noteAt = v; }, get wdAt() { return wdAt; }, set wdAt(v) { wdAt = v; },
-  get wed() { return wed; }, set wed(v) { wed = v; }, get ww() { return ww; }, set ww(v) { ww = v; }, get wwDone() { return wwDone; }, set wwDone(v) { wwDone = v; },
-  get xmasPush() { return xmasPush; }, get zn() { return zn; }, set zn(v) { zn = v; }, get znDone() { return znDone; }, set znDone(v) { znDone = v; },
+  get wed() { return wed; }, set wed(v) { wed = v; },
+  get xmasPush() { return xmasPush; },
 };
 // 🧱 the parts of the town, in this order: each takes what it needs from TOWN and adds what it gives. index.js itself uses the names on the left.
 const { join } = require('./cmd');
@@ -1232,15 +1224,10 @@ const {
 } = join(TOWN, require('./town_square'));
 join(TOWN, require('./town_events'));
 join(TOWN, require('./town_weekly'));
-const {
-  specChanged,
-} = join(TOWN, require('./town_zombie'));
+join(TOWN, require('./town_toxic'));
 const {
   HGC, hgAct, hgFrozen, hgLobbyAct, hgOp, hgPartyLeave,
 } = join(TOWN, require('./town_haunt'));
-const {
-  wwSendAll, wwSpeed,
-} = join(TOWN, require('./town_werewolf'));
 join(TOWN, require('./town_culprit'));
 join(TOWN, require('./town_ideas'));
 const {
@@ -1301,7 +1288,7 @@ const {
   WORK, depressed, moodTick,
 } = join(TOWN, require('./town_mood'));
 const {
-  aucTick, rivalTick,
+  aucTick,
 } = join(TOWN, require('./town_auction'));
 const {
   cookTick,

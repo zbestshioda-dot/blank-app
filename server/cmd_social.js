@@ -7,15 +7,15 @@ module.exports = town => {
     byPhone, cd, chatLog, clean, cleanText, dayKey, dist, eggOf, ev, feed, folkAdd, folkBday, friendOf, funEgg, gangOf, gangOp, gdirty, goHome, hidden,
     hourNow, inJail, infoOf, isAdmin, isShut, joy, lk, mailTrim, markMe, mtMate, mtMsg, muted, nbWelcomeChat, now, npcs, online, phoneAct, photoAct, pick, quest,
     recentChat, reportPlayer, request, ritualLog, rnd, sameDim, sees, send, sendRoster, sig0337, standUp, stat, sysMail, teleport, toast, tradeClose,
-    tradeConfirm, tradeOffer, wedView, wwIn, znIn,
+    tradeConfirm, tradeOffer, wedView,
   } = town;
   // 📍 next to a friend (friendgo) or to the other one of a pair book (mentor): the same rules for both
   function warpTo(a, o, ok) {
-    if (a.down || inJail(a) || a.hgI != null || a.dg || wwIn(a) || znIn(a)) return toast(a, 'ตอนนี้วาร์ปหาเพื่อนไม่ได้', '🚫', false);
+    if (a.down || inJail(a) || a.hgI != null || a.dg) return toast(a, 'ตอนนี้วาร์ปหาเพื่อนไม่ได้', '🚫', false);
     if (!o || !o.ws || hidden(o) || isAdmin(o)) return toast(a, 'เพื่อนไม่ได้ออนไลน์อยู่ตอนนี้', '📍', false);
     if (!ok) return toast(a, 'ต้องบันทึกเบอร์กันทั้งสองฝ่ายก่อนถึงจะวาร์ปหาได้', '📍', false);
     if (blocks(o, a) || blocks(a, o)) return toast(a, 'ไม่สามารถวาร์ปไปหาผู้เล่นนี้ได้', '🚫', false);
-    if (inJail(o) || o.down || o.hgI != null || o.dg || wwIn(o) || znIn(o)) return toast(a, 'เพื่อนอยู่ในกิจกรรม/พื้นที่พิเศษ วาร์ปไปไม่ได้ตอนนี้', '📍', false);
+    if (inJail(o) || o.down || o.hgI != null || o.dg) return toast(a, 'เพื่อนอยู่ในกิจกรรม/พื้นที่พิเศษ วาร์ปไปไม่ได้ตอนนี้', '📍', false);
     const ar = D.areaAt(o.x, o.y); if (!ar) return toast(a, 'วาร์ปไปหาเพื่อนไม่ได้ตอนนี้', '📍', false);
     // 📍 friend inside: a shop / public building -> right next to them; their home, yard or another private room -> at its front door
     const pub = ar.kind === 'room' && ar.house === undefined && ['town', 'housing', 'park', 'temple', 'field'].includes(ar.area) && !/^(condounit|jail)$/.test(ar.rk || '') && !ar.haunt;

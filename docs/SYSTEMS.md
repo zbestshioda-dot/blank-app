@@ -9,7 +9,7 @@ Where a line names one of the big files that were cut again on 26 Dec, find the 
 - `safety.js` (word filter, block, report)
 - `furnrot.js` (turning furniture)
 - `review.js` (admin reviews, vote 1–4 + typed answers `x`: never in what players get)
-- `rbattle.js` + `undertaker.js` + `photo.js` = rules of the games of 24 Dec (the page works out the same photo walk in `photogame.js`: change both)
+- `undertaker.js` + `photo.js` = rules of the games of 24 Dec (the page works out the same photo walk in `photogame.js`: change both)
 - `misplay.js` (🎭 what happens inside a mission: moods in talks, warm/cold finds, small events while escorting, cargo that breaks / cools / must not be seen, who you hired at the office; at most +24% / −10% a mission; page = `public/misplay.js`; `node tools/mission_bot.js --only police --sec 80` walks whole missions to the end)
 - `townweek.js` + `town_week.js` (🎬 the story of the week, 28 Dec: Mon–Wed start, part of 3 steps, goods from the whole town, vote Wed–Fri, party Saturday 19:00 Thai time, then the thing stays; stories = `weekstories.js`, one entry each, in order; page `public/weekview.js`; design `docs/design/town_week.md`; tests `townweek.test.js`, `week_live.test.js`) A story that opened in its own week makes way for the next on Monday (`ends`); what it built stays (`old` in the message, `wkAll()` on the page) and its window opens by its station. `acts` (scenes by the day), `tell` (clues) and the answer of `quiz` are never sent to the page early: `W.pub` strips them, keep it so 🧺 Missing goods (29 Dec): Friday 18:00 to Saturday 15:00 six townsfolk bring them one by one (`HELP`, `help`, `c.hp`), each named after their best friend among the players (10 points or more, somebody new first), who also gets a letter: a party on Saturday never fails for lack of goods.
 - `cab.js` + `town_cab.js` (🕹️ 29 Dec: ตู้เกมของต้นกล้า, story 2, station `towncab` in front of the game centre: 20 LC a game through the `fair` 'end' message, two games in turn by the week (`gameOf`), score capped by the time played, one board in `town.week.cab`, admins never on it, PLAYER 0's score 3 gems once a week, 10/5/3 gems by letter on Monday; page `public/cabview.js` + the games `public/cabgames.js`; tests `cab.test.js`, `cab_live.test.js`)
@@ -42,14 +42,12 @@ Where a line names one of the big files that were cut again on 26 Dec, find the 
 - `pool.js` (🏊 park pool: who may be where)
 - `bots.js` (AI players: names, lines, replies, energy/xp, what others see)
 - `lk.js` (🏮 Loy Krathong: rewards, float together)
-- `rbattle.js` (🛵 rider battle turns)
 - `wauc.js` (🔨 warehouse auction lots + winner)
 - `kitchen.js` (🍳 cooking battle stations + timers)
 - `anyfish.js` (🐟 a recipe may ask for a group, `any_fish` / `any_sea` = `ANY` in data_craft.js: cheapest first, what is kept back never; code that walks through `r.in` must know groups; dish pictures `tools/cut_anyfish.py`)
 - `district.js` (🗺️ gang districts: influence, nightly holders; `at` = the borders on each map, follow the town plan when it changes; a gang base keeps its own district in `g.hq.did`)
 - `ghq.js` (🏠 gang HQ on the map: where it may stand, which district it counts for, the free rebuild; the seven ready lots = `GHQ_LOTS` in `townplan.js`: keep them free when the map changes, `ghq.test.js` tells)
 - `docfee.js` (🩺 hospital bed: doctor offers a fee, patient accepts first)
-- `wwride.js` (🐺 werewolf night: nobody in the hunt rides)
 - `mayorperk.js` (🏛️ elected mayor's limousine lent for the term)
 - `plike.js` (❤️ profile hearts: once a day per person, no total cap)
 - `show.js` (🌅 the show scene on the player page: outfit, pet, car, backdrop, 3 medals; nothing picked = what is worn now)
@@ -175,10 +173,8 @@ Where a line names one of the big files that were cut again on 26 Dec, find the 
 - `atmosphere.js`
 - `fishing.js`
 - `trashrun.js`
-- `riders.js`
 - `missions.js` (also pets: behind the owner, clear of cars, up in the air with them; test `tools/petfollow.test.js`)
-- `zombie.js`
-- `werewolf.js`
+- `zombie.js` (🧟 the toxic forest's zombies, who sees whom in "ใครคือคนร้าย", the card `znCard`; 30 Dec: zombie night, werewolf night, the 03:17 rift and the rider race were taken out, user-set: 0–12 of 741 players a week; the titles of zombie night stay with those who have them, `old: 1` in data_titles.js)
 - `jobstaff.js`
 - `loginevent.js`
 - `loginform.js` (🔑 login + sign-up form, help form: two tabs, one line of help/error with a one-tap fix; `why` codes come from `fail()` in server/index.js, test `tools/loginform.test.js`; look = public/css/loginform.css; the townsfolk strolling there are their own script `loginfolk.js`, art `assets/login/folk.webp` drawn by `tools/bake_loginfolk.js`, cream frame + fields + gifts + the soft street behind the loading screen by `tools/login_art.py`)

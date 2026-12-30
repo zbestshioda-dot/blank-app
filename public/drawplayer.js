@@ -18,15 +18,8 @@ function meGlow(X, Y, dark) {   // called after the night darkness: a faint warm
   ctx.restore();
 }
 function drawPlayer(p, X, Y, t) {
-  if (WW.ph === 'on' && p.id !== myId && wwHidden(p.id) && !p._disg) {   // 🎭 in disguise: drawn as a plain townsperson, no name, no balloon
-    const keep = { lk: p.lk, of: p.of, bl: p.bl, dye: p.dye, adm: p.adm, wg: p.wg }, id = Math.abs(+p.id || 0);
-    Object.assign(p, { lk: { hair: DISG_HAIR[id % 5], shirt: DISG_SHIRT[id % 6], pants: 'gray' }, of: '', bl: '', dye: 0, adm: false, wg: 0, _disg: 1 });
-    try { drawPlayer(p, X, Y, t); } finally { Object.assign(p, keep); p._disg = 0; }
-    return;
-  }
   if (p.zb) return drawZombie(p, X, Y, t);
   if (p.hg) return drawHGhost(p, X, Y, t);
-  if (p.wwm || WW.ph === 'on' && WW.wolves?.includes(p.id)) return drawWolf(p, X, Y, t, p.id === WW.wolf ? 1.05 : p.wwm ? .78 : .9);
   if (!chImg) return drawPlayerPixel(p, X, Y, t);
   const snap = v => Math.round(v * DPR) / DPR;
   const fo = p.pose === 'fun' && p.fn ? funPos(p) : null;   // on a park ride: drawn where the ride carries them
@@ -35,7 +28,7 @@ function drawPlayer(p, X, Y, t) {
   const RV = p.veh && !lying && !sitting && G.shop?.vehicles?.[p.veh] && !roomOf(p.x, p.y) ? G.shop.vehicles[p.veh] : null;
   const winged = wgOf(p) && wingsReady() && !lying && !fo && pose !== 'gym';
   // ✨ one effect in one place (fxplace.js): what is on right now → the places each one gets. In the air no ring, no walking aura, no mayor's (user-set 22 Dec); in a car or lying down no outfit light
-  const { m: fxM, o: fxO, a: fxA, w: fxW } = fxShare(fxTry(p) || p.fx, p.mayo && !p.fl && !fo && !lying && !p._disg ? 3 : 0, RV || lying || p.crowd || fo && p.of === MASK_OF ? 0 : fxOutfit(p) & (p.fl ? 6 : 7), auOf(p) && !p.fl && !fo && !p.npc && !p._disg ? 7 : 0, winged && !RV ? 4 : 0);
+  const { m: fxM, o: fxO, a: fxA, w: fxW } = fxShare(fxTry(p) || p.fx, p.mayo && !p.fl && !fo && !lying ? 3 : 0, RV || lying || p.crowd || fo && p.of === MASK_OF ? 0 : fxOutfit(p) & (p.fl ? 6 : 7), auOf(p) && !p.fl && !fo && !p.npc ? 7 : 0, winged && !RV ? 4 : 0);
   if (fxA) drawWalkAuraBack(p, px0, py0, X, Y, t, fxA);
   if (px0 < -80 || py0 < -140 || px0 > VW + 80 || py0 > VH + 140) return;
   const ang = (p.f / 8) * Math.PI * 2 - Math.PI, cx = Math.cos(ang), cy = Math.sin(ang);

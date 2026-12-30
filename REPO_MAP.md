@@ -107,7 +107,7 @@
 | ตำรวจ นักสืบ โจร | คดี ผู้ต้องสงสัย คุก หมายจับ | `detective.js` `sherlock.js` `crime.js` `town_detective.js` `town_crime.js` | `policeview.js` `policegames.js` `detnote.js` |
 | หมอ | ตรวจ ค่ารักษา ICU | `doc.js` `docfee.js` `icugame.js` `town_health.js` | `hospitalview.js` `icu.js` `icuview.js` |
 | เชฟ | ทำอาหาร ออเดอร์ ศึกทำอาหาร | `chef.js` `kitchen.js` `anyfish.js` `town_kitchen.js` `data_craft.js` | `cookview.js` `petscook.js` |
-| ไรเดอร์ | ส่งอาหาร แข่งแย่งลูกค้า | `delivery.js` `rbattle.js` `town_delivery.js` | `riderview.js` `riders.js` |
+| ไรเดอร์ | ส่งอาหาร | `delivery.js` `town_delivery.js` | `riderview.js` |
 | ออฟฟิศ | เอกสาร พิมพ์งาน | `docrun.js` `town_office.js` | `officeview.js` `officegames.js` `typegame.js` |
 | พ่อค้าและแคชเชียร์ | ประมูลโกดัง ร้านสะดวกซื้อ | `wauc.js` `town_auction.js` | `auctionview.js` `storegames.js` |
 | ช่างภาพ | ถ่ายรูป อัลบั้มเมือง รับจ้าง | `photo.js` | `photogame.js` `albumview.js` |
@@ -172,8 +172,8 @@
 | สมุดสะสม | สมุดชีวิต สมุดเที่ยวเมือง | `lbook.js` `tour.js` | `lbook.js` `fishbook.js` `fishcompview.js` `tour.js` |
 | มหาวิทยาลัย | 13 คาบเรียนเป็นเกม | `uni.js` `study.js` | `schoolview.js` `classroom.js` `classgames.js` `classgames2.js` `classgames3.js` |
 | สวนสนุกและกีฬา | เครื่องเล่น งานวัด ฟุตบอล ยิม สระน้ำ | `keeper.js` `gymbeat.js` `pool.js` `town_football.js` `town_bar.js` | `amusement.js` `fair.js` `football.js` `gymgame.js` |
-| ผจญภัย | ถ้ำสมบัติ ป่าพิษ บ้านผีสิง | `dungeon.js` `toxic.js` `haunt.js` `town_haunt.js` | `cave.js` `haunted.js` |
-| คืนพิเศษ | คืนปล่อยผี หมาป่า ใครคือคนร้าย | `ghostnight.js` `zombie.js` `wwride.js` `culprit.js` `town_zombie.js` `town_werewolf.js` `town_culprit.js` `town_lk.js` | `zombie.js` `werewolf.js` `culpritview.js` `nighthud.js` |
+| ผจญภัย | ถ้ำสมบัติ ป่าพิษ บ้านผีสิง | `dungeon.js` `toxic.js` `town_toxic.js` `haunt.js` `town_haunt.js` | `cave.js` `haunted.js` `zombie.js` (ซอมบี้ป่าพิษ การ์ดกลางจอ `znCard`) |
+| คืนพิเศษ | ใครคือคนร้าย ลอยกระทง | `culprit.js` `town_culprit.js` `town_lk.js` | `culpritview.js` |
 
 ### แอดมินและความปลอดภัย
 | ระบบ | ทำอะไร | เซิร์ฟเวอร์ | หน้าเกม |
@@ -222,7 +222,7 @@
 |---|---|
 | `base.css` | theme, buttons, the first HUD, sheets, dialogs, map, status card v1–v2 |
 | `base_login.css` | login v2–v4 of the early days, promo video |
-| `base_windows.css` | pets, small sheets, auction, profile frames, phone, bag, notices, zombie night, newcomer |
+| `base_windows.css` | pets, small sheets, auction, profile frames, phone, bag, notices, newcomer |
 | `toybox.css` | toy-box look: cream, ink outline, shop grids, portraits; the opening bus |
 | `hud_v3.css` | HUD v3, talk box, menus v3, town pass, settings, shop grids, story bar |
 | `royal.css` | royal navy + gold HUD, sideways phones |

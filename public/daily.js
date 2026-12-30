@@ -2,24 +2,6 @@
 // 🌱 first three days, morning paper, night market, named benches, bus 99 (part of game.js, split out 12 Dec: the server puts it back in place, see server/static.js)
 // ---- 🌱 first three days · 📰 morning paper · 🏮 night market · 🪑 named benches · 🚌 bus 99 (server: n3View / paperView / nmOp / sponOp / ghost*)
 let N3V = null, PAPER = null, NMV = null, SPONV = null, BUS = null, xtraT = 0;
-let RIFT = null;
-// 🌑 the rift over the fountain (Wed / Sat 21:00, 10 minutes): near it the button sends light (the server takes one every 4 s), elsewhere it shows the way. popstage.js finds the box its place, off the buttons
-function riftHud() {
-  let el = $('#riftHud'); if (!RIFT?.on) return void el?.remove();
-  if (!el) {
-    el = document.createElement('div'); el.id = 'riftHud';
-    el.innerHTML = '<b><span class="bL">🌑 รอยแยก 03:17 · น้ำพุกลางเมือง</span><span class="bS">🌑 รอยแยก</span></b><time></time><u><i></i></u><small class="bL"></small><button type="button" data-rf="go">📍 ไปน้ำพุ</button><button type="button" data-rf="hit"><span class="bL">✨ ส่งแสงปิดรอยแยก</span><span class="bS">✨ ส่งแสง</span></button>';
-    el.querySelector('[data-rf="go"]').onclick = () => { FN.storyGuide({ at: 'wish' }); };
-    el.querySelector('[data-rf="hit"]').onclick = e => { const b = e.currentTarget; FX.play('chime'); send({ t: 'rift', op: 'hit' }); b.disabled = true; setTimeout(() => { b.disabled = false; }, 4000); };
-    document.body.appendChild(el);
-  }
-  const sec = Math.max(0, Math.ceil((RIFT.endAt - (Date.now() + clockOff)) / 1000)), put = (s, t) => { const n = el.querySelector(s); if (n.textContent !== t) n.textContent = t; };
-  put('time', `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`); put('small', `HP ${RIFT.hp}/${RIFT.maxHp} · ผู้ร่วมช่วย ${RIFT.n || 0} คน`);
-  el.querySelector('u i').style.width = clamp(Math.round(RIFT.hp / Math.max(1, RIFT.maxHp) * 100), 0, 100) + '%';
-  const w = targetOf('wish'), m = P.get(myId); el.classList.toggle('near', !!(w && m && areaOf(m.x, m.y)?.id === (w.area || 'town') && Math.hypot(m.x - w.x, m.y - w.y) < 11.5));
-  if (!el._put) popMoved();
-}
-setInterval(() => { if (RIFT?.on) riftHud(); }, 1000);
 let NM_IMG = new Image();
 const BUS_IMG = new Image(), NM_SPOT = { x: 50.6, y: 28.2 }; BUS_IMG.src = 'assets/bus99_ghost.webp?v=1'; NM_IMG.src = 'assets/nightmarket_stall.webp?v=3';
 let autoPop = 0;   // 🪟 one pop-up per visit (paper, gift, update news, Christmas): returning players had 3 stacked on login

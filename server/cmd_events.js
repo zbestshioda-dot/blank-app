@@ -4,16 +4,14 @@ const CALN = require('./calendar'), CR = require('./craft'), D = require('./data
   MY = require('./mayor');
 module.exports = town => {
   const {
-    DSC, FC, MAYOR, NM, ST, accounts, addItem, arcEnd, areaId, aucEnds, cd, coopView, coupleTop, cuSendAll, cuState, dayKey, ev7Claim, ev7Mark,
-    ev7View, faceOf, feed, fishCol, ghostBoard, hgOp, hqGameEnd, isAdmin, joy, lk, lkView, lottoNext, markMe, mayorOp, mayorRoll, money, now, online,
-    pay, petBondLv, projGive, projUse, projView, recView, riftBcast, riftFinish, riftStart, send, stat, sus, thNow, toast, voteCount, weekKey,
-    weekOp, wkAucTick, wwSendAll, wwSkill, znSendAll,
+    DSC, FC, MAYOR, NM, accounts, addItem, arcEnd, aucEnds, cd, coopView, coupleTop, cuSendAll, cuState, dayKey, ev7Claim, ev7Mark,
+    ev7View, faceOf, feed, fishCol, ghostBoard, hgOp, hqGameEnd, isAdmin, joy, lkView, lottoNext, markMe, mayorOp, mayorRoll, money, now, online,
+    pay, projGive, projUse, projView, recView, send, stat, sus, thNow, toast, voteCount, weekKey,
+    weekOp, wkAucTick,
   } = town;
   return {
-    znjoin: (a, m) => { if (!town.zn || town.zn.ph !== 'warn') return; if (m.ok) { town.zn.joined.add(a.id); toast(a, '✅ ลงทะเบียนร่วมคืนปล่อยผีแล้ว! ออกมารอนอกอาคารเลย', '🧟'); } else { town.zn.joined.delete(a.id); toast(a, '🛡️ ข้ามคืนปล่อยผีรอบนี้แล้ว ใช้ชีวิตและเข้าบ้านได้ตามปกติ', '🛡️'); } return znSendAll(); },
     cujoin: (a, m) => { if (!town.cu || town.cu.ph !== 'warn' || a.guest) return; if (m.ok) { town.cu.joined.add(a.id); toast(a, '✅ เข้าร่วม "ใครคือคนร้าย" แล้ว! รอเริ่มเกม', '🕵️'); } else town.cu.joined.delete(a.id); cuSendAll(); return; },
     cuvote: (a, m) => { if (!town.cu || town.cu.ph !== 'vote' || !town.cu.alive.has(a.id)) return; const v = +m.id; if (town.cu.votes.has(a.id)) return toast(a, 'โหวตไปแล้วรอบนี้', '🗳️', false); if (v === a.id || !town.cu.alive.has(v)) return; town.cu.votes.set(a.id, v); toast(a, `🗳️ โหวต ${online.get(v)?.name || ''} แล้ว`, '🗳️'); send(a, cuState(a)); return; },
-    wwjoin: (a, m) => { if (!town.ww || town.ww.ph !== 'warn') return; if (m.ok) { town.ww.joined.add(a.id); toast(a, '✅ ลงทะเบียนร่วมคืนหมาป่าแล้ว! เตรียมวิ่งหนีได้เลย', '🐺'); } else { town.ww.joined.delete(a.id); toast(a, '🛡️ ข้ามคืนหมาป่ารอบนี้แล้ว ใช้ชีวิตและเข้าบ้านได้ตามปกติ', '🛡️'); } return wwSendAll(); },
     haunt: (a, m) => hgOp(a, m),
     week: (a, m) => weekOp(a, m),   // 🎬 the story of the week
     cab: (a, m) => town.cabOp(a, m),   // 🕹️ the town's arcade machine
@@ -67,41 +65,6 @@ module.exports = town => {
         auc: town.auc?.lot ? { name: D.FURNITURE[town.auc.lot].name, spr: D.FURNITURE[town.auc.lot].spr, bid: town.auc.bid, by: town.auc.name } : null, home: top || null, lotto: lottoNext()[1], lottoP: 15 * D.DAY_MS, xmas: CR.thMonth() === 12,
         fests: CALN.fests([...D.FESTS, { ...D.LK, icon: '🏮', name: 'ลอยกระทง' }], FEST.range, now()), nm: NM.wins, dist: DSC.hour, elect: { end: CALN.electEnd(wk, MAYOR.weeks), n: run.length, lead: run[0] ? { n: run[0].n, f: run[0].f } : null }, coup: coupleTop()[0] || null });
     },
-    rift: (a, m) => {                           // 🌑 Server-Wide Co-op Boss: «เงา 03:17 บุกน้ำพุ»
-      if (m.op === 'start') {
-        if (!isAdmin(a)) return toast(a, 'เฉพาะแอดมินที่เปิดอีเวนต์ด้วยมือได้', '🔒', false);
-        if (town.rift && town.rift.on) return toast(a, 'อีเวนต์รอยแยก 03:17 กำลังทำงานอยู่แล้ว!', '🌑', false);
-        riftStart(a.name);
-        for (const o of online.values()) {
-          send(o, { t: 'msplay', ev: 1, ti: 'เงา 03:17 บุกน้ำพุ!', bg: 's2_rift_boss',
-            lines: [
-              { x: 'ท้องฟ้าเหนือเมือง Lifetown มืดลงฉับพลัน! นาฬิกาเหนือลานน้ำพุกลางเมืองหยุดนิ่งที่ <b>03:17</b>...', bg: 's2_rift_boss' },
-              { x: 'รอยแยกมิติสีม่วงทองเปิดออกกลางน้ำพุ! ชาวเมืองทุกคนรีบเดินไปที่ <b>ลานน้ำพุกลางเมือง</b> แล้วกด <b>✨ ส่งแสงปิดรอยแยก</b> ร่วมแรงกันภายใน 10 นาที!', bg: 's2_rift_boss' }
-            ] });
-        }
-        return;
-      }
-      if (m.op === 'hit') {
-        if (a.guest) return toast(a, 'สมัครบัญชีจริงก่อนถึงจะร่วมปิดรอยแยกได้', '🌑', false);
-        if (!town.rift || !town.rift.on) return toast(a, 'ตอนนี้ยังไม่มีรอยแยก 03:17 เปิดอยู่', '🌑', false);
-        if (!cd(a, 'rifthit', 4000, true)) return;
-        const stWish = ST.wish || { area: 'town', x: 50, y: 34.7 };
-        if (!isAdmin(a) && (areaId(a) !== stWish.area || Math.hypot(a.x - stWish.x, a.y - stWish.y) > 12)) {
-          return toast(a, 'ต้องเดินไปใกล้ลานน้ำพุกลางเมืองก่อนถึงจะส่งแสงปิดรอยแยกได้!', '📍', false);
-        }
-        const pLv = a.pet ? petBondLv(a, a.pet) : 0;
-        const dmg = 25 + pLv * 3 + (a.s2?.done ? 15 : 0);
-        town.rift.hp = Math.max(0, town.rift.hp - dmg);
-        const key = lk(a);
-        const rec = town.rift.hits[key] || (town.rift.hits[key] = { l: key, name: a.name, dmg: 0, n: 0 });
-        rec.dmg += dmg; rec.n++;
-        toast(a, `✨ ส่งแสงปิดรอยแยก -${dmg} HP! (เหลือ ${town.rift.hp}/${town.rift.maxHp})`, '✨');
-        if (town.rift.hp <= 0) return riftFinish(true);
-        return riftBcast();
-      }
-      return;
-    },
     fishcol: (a, m) => fishCol(a, m),
-    wwskill: (a, m) => wwSkill(a, m),
   };
 };

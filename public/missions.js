@@ -236,7 +236,6 @@ function drawMisThing(e, X, Y, t) {
 // where to go now: escort -> the destination once picked up; find/collect -> the hint ring's centre until you are close
 function misTarget() {
   if (!me?.mis) {   // no job mission: the rival, the police case, or the rider's order in hand
-    if (me?.rival) return { x: me.rival.x, y: me.rival.y };
     const q = me?.dogq; if (q) return q.hc ? { x: q.hc[0], y: q.hc[1], vague: 1 } : { x: q.x, y: q.y };
     const mine = me && job('rider') ? (me.jobs || []).filter(j => j.mine) : [], j = mine.find(j => j.state === 'picked') || mine.find(j => j.state === 'taken'); if (!j) return roundGoal();   // 🙏👻 rounds.js
     if (j.state === 'taken') return STN(j.src === 'market' ? 'market' : 'restaurant');
@@ -262,7 +261,6 @@ function drawMisGuide(X, Y, t) {
   ctx.strokeText(txt, lx, ly); ctx.fillText(txt, lx, ly);
 }
 function misMini(g, A, mapId) {
-  if (me?.rival && mapId === 'town') { const x = (me.rival.x - A.x) * 2, y = (me.rival.y - A.y) * 2; g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y, 7.5, 0, 7); g.fill(); g.fillStyle = (performance.now() / 300 | 0) % 2 ? '#ff8a1a' : '#ffb85a'; g.beginPath(); g.arc(x, y, 5.5, 0, 7); g.fill(); }
   const c = me?.mis?.cur; if (!c || mapId !== 'town' || (c.area || 'town') !== 'town') return;
   const tg = misTarget(); if (!tg) return;
   const blink = (performance.now() / 350 | 0) % 2;

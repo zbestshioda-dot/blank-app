@@ -8,9 +8,8 @@ module.exports = town => {
 const {
   ADM_CHAT, DSC, FC, INF_MONEY, SAVE_KEYS, VERSION, accounts, adminStats, altsOf, broadcast, bugFixed, byPhone, cancelOrder, clamp, cleanText, comfort, cuEnd,
   cuStart, cure, detach, distName, distOf, distView, docFlag, eCap, enSum, endCall, errGroups, ev, fbase, fcEnd, fcStart, feed, gangOf, gangs, gdirty, godInf, godTop,
-  hCap, houses, hqDrop, hydrate, isAdmin, ledAdd, ledSweep, lvl, markMe, mayorMod, mayorPerk, money, moveCap, now, npcs, nyShow, online, orders, ordersChanged, place,
-  playerById, possSt, revive, send, sendRoster, stallClose, standUp, susSum, sysMail, teleport, tenants, toast, tradeClose, worldView, wwEnd, wwStart, znSendAll,
-  znStart, zombies,
+  hCap, houses, hqDrop, hydrate, isAdmin, ledAdd, ledSweep, lvl, markMe, mayorMod, mayorPerk, money, moveCap, now, nyShow, online, orders, ordersChanged, place,
+  playerById, possSt, revive, send, sendRoster, stallClose, standUp, susSum, sysMail, teleport, tenants, toast, tradeClose, worldView,
 } = town;
 
 // ------------------------------------------------------------------ god mode (admins only)
@@ -159,13 +158,11 @@ function godAct(a, m) {
     town.event = { ...e, until: now() + 240e3 }; town.nextEventAt = town.event.until + 150e3; feed(e.text); town.wdAt = 0; return toast(a, 'ฝนตก 4 นาที', '🌧️');
   }
   if (m.op === 'culprit') { if (town.cu) { cuEnd(''); return toast(a, 'หยุดเกมใครคือคนร้ายแล้ว', '🕵️'); } return cuStart(true); }
-  if (m.op === 'werewolf') { if (town.ww) { town.ww.n = 0; wwEnd(); return toast(a, 'หยุดคืนหมาป่าแล้ว', '🐺'); } town.wwDone = ''; return wwStart(now(), true); }
   if (m.op === 'fest') {                    // 🎉 preview a festival for 10 minutes (everyone sees it; gifts are marked as test gifts)
     const id = String(m.id || ''); if (!id || town.festForce?.id === id) { town.festForce = null; toast(a, 'ปิดเทศกาลทดสอบแล้ว', '🎉'); }
     else if (D.FESTS.some(f => f.id === id)) { town.festForce = { id, until: now() + 10 * 60e3 }; toast(a, `เปิดเทศกาลทดสอบ 10 นาที`, '🎉'); if (id === 'newyear') { town.festForce.ny = now() + 13e3; setTimeout(nyShow, 13e3, FEST.yearOf(now()) + 1, true); } }   // (a 13 s countdown, then the show)
     return send(a, worldView());
   }
-  if (m.op === 'zombie') { if (town.zn) { for (const z of zombies()) npcs.splice(npcs.indexOf(z), 1); town.zn = null; town.npcRosterDirty = true; znSendAll(); return toast(a, 'หยุดคืนปล่อยผีแล้ว', '🧟'); } town.znDone = ''; return znStart(now(), true); }
   if (m.op === 'gangtest') {   // 🏴 admin test: my gang takes (or lets go of) the free district I stand in + 200k in the bank, party again today
     const g = gangOf(a); if (!g) return toast(a, 'ตั้งหรือเข้าแก๊งก่อน แล้วค่อยกดทดสอบ', '🏴', false);
     const did = distOf(a); if (!did) return toast(a, 'ยืนในย่านก่อน (ในเมืองหรือวัด)', '🗺️', false);

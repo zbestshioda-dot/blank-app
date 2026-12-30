@@ -4,7 +4,7 @@
 const D = require('./data'), EER = require('./eerie'), TR = require('./tour');
 module.exports = town => {
 const {
-  ROOM, areaId, blocks, byPhone, earn, feed, hidden, inJail, markMe, money, now, online, pick, place, rint, send, teleport, toast, znId, znIn,
+  ROOM, areaId, blocks, byPhone, earn, feed, hidden, inJail, markMe, money, now, online, pick, place, rint, send, teleport, toast, znId,
 } = town;
 
 // ------------------------------------------------------------------ 🏚️ บ้านผีสิง: 1–3 players, 3 copies of the house (rules: server/haunt.js)
@@ -127,7 +127,6 @@ function hgEscape(a, run) {
 function hgLobbyAct(a, m) {
   if (m.a === 'view') return send(a, hgLobby(a));
   if (m.a === 'unq') { hgQ = hgQ.filter(id => id !== a.id); hgSolo.delete(a.id); if (hgQ.length < 2) hgQT = 0; hgLobbyAll(); return send(a, hgLobby(a)); }   // ❌ cancel before the countdown ends
-  if (town.wwIn(a) || znIn(a)) return toast(a, 'คุณกำลังเข้าร่วมกิจกรรมคืนนี้อยู่ เข้าบ้านผีสิงไม่ได้', '🏚️', false);
   if (a.hgI != null || hgSolo.has(a.id) || !town.cd(a, 'hgq', 800, true)) return;
   if (m.a === 'solo') { hgQ = hgQ.filter(id => id !== a.id); hgSolo.set(a.id, now() + HG.WAIT.solo); return send(a, hgLobby(a)); }   // ⏳ a short countdown first (can cancel)
   if (m.a === 'queue') {

@@ -286,7 +286,6 @@ function gdOp(a, g, role, m) {
   if (op === 'gdcat') return send(a, { t: 'gdcat', list: GDC.LIST, max: GDC.MAX });
   if (op === 'hqin') {
     if (a.down) return;
-    if (town.wwIn(a) || town.znIn(a)) return toast(a, '🌙 คืนนี้คุณร่วมกิจกรรมอยู่ ประตูทุกบานปิดตาย เข้าฐานไม่ได้', '🚪', false);
     if (g.hq?.sl == null || !D.GHQ_ROOMS[g.hq.sl]) return toast(a, 'แก๊งยังไม่มีฐาน', '🏴', false);
     if (Math.hypot(a.x - (g.hq.tx + HQC.w / 2), a.y - (g.hq.ty + HQC.h)) > 3.5) return toast(a, 'เดินไปที่ประตูฐานก่อน', '🚪', false);
     if (!town.cd(a, 'door', 1200, true)) return;

@@ -211,7 +211,6 @@ function handle(m) {
     case 'weekgive': FX.play('coin'); break;
     case 'n3': N3V = m; xtraQueue(); if (panel?.kind === 'n3') refreshPanel(true); break;
     case 'paper': PAPER = m; npPrinted(); xtraQueue(); if (panel?.kind === 'paper') refreshPanel(true); break;
-    case 'rift': RIFT = m; riftHud(); break;
     case 'hqs': HQS = m.list || []; if (G) layoutFurniture(); break;
     case 'gdcat': window.__gdc = m; if (panel?.kind === 'gang') refreshPanel(true); break;
     case 'dist': DIST = m.list || []; PB.id = null; turfReady(); break;   // the next place check is silent
@@ -232,7 +231,6 @@ function handle(m) {
     case 'frecs': FRECS = m.list || []; if (panel?.kind === 'fishrecs') refreshPanel(true); break;
     case 'egg': eggFx(m); break;
     case 'amb': ambStart(m); break;
-    case 'zn': case 'zspawn': case 'zdie': znMsg(m); break;
     case 'tox': TOX = m.n; break;   // ☠️ this visit's rocks / ore / dead trees in the toxic forest
     case 'tnode': { const n = TOX?.[m.i]; if (n) { n.hp = m.hp; n.hitT = performance.now(); FX.play(m.hp > 0 ? 'chop' : 'bang'); } break; }
     case 'tbite': FX.play('zbite'); toast(`🧟 โดนซอมบี้กัด! สุขภาพ -${m.d}`, '🩸', false); break;
@@ -248,7 +246,6 @@ function handle(m) {
     case 'memlock': mlkMsg(m); break;
     case 'hginv': popup(`👻 <b>${esc(m.from)}</b> ชวนคุณเข้าตี้บ้านผีสิง (ห้อง ${esc(m.code)} · ${m.n}/3)`, [['✅ เข้าตี้เลย', 'primary', () => send({ t: 'haunt', op: 'pjoin', code: m.code })], ['ปฏิเสธ', '', () => {}]], 25000, true); FX.play('giggle'); break;
     case 'hgdash': if (Date.now() > hgDashT) { hgDashT = Date.now() + 1500; hgSnd('sting', .7) || FX.play('groan'); } if (navigator.vibrate) navigator.vibrate(70); hgStaticT = Date.now() + 220; hgStaticA = .25; break;   // 💨 a ghost lunges at you
-    case 'ww': case 'wwturn': case 'wwdie': wwMsg(m); break;
     case 'cu': case 'curole': case 'cureveal': cuMsg(m); break;
     case 'mypic': myPic = m.pic || ''; myAvp = m.avp || ''; paintPortrait(); if (panel?.kind === 'profile') refreshPanel(true); break;
     case 'myspic': mySPic = m.pic || ''; if (panel?.kind === 'profile') refreshPanel(true); break;
@@ -322,9 +319,7 @@ function handle(m) {
     case 'bigj': BIGJ = m.bj; break;
     case 'ck': ckLive = { prog: m.prog, t: performance.now() }; break;
     case 'kfx': cookFx(m.kind); break;
-    case 'rb': rbResult(m); break;
     case 'trashrun': runStart(m.seed); break;
-    case 'rbfx': FX.play('notice'); if (navigator.vibrate) navigator.vibrate([40, 40, 40]); break;
     case 'afx': if (m.kind === 'gavel') { FX.play('ding'); } else if (m.kind === 'bid') FX.play('pop'); else if (m.kind === 'win') { FX.play('coin', true); FX.play('levelup'); } else if (m.kind === 'lose') FX.play('lose'); else FX.play('notice'); if (panel?.kind === 'warehouse') refreshPanel(true); break;
     case 'mq': misAsk(m); break;
     case 'exam': if (EXAM && EXAM.bed === m.bed) { EXAM.ready = m.ready; refreshPanel(); } break;

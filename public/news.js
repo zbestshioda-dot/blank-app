@@ -3,6 +3,7 @@
 // the pop-up shows the top 3 lines once per player (check: node tools/news.test.js). Loaded before game.js, which uses NEWS.
 // go: ['s:capsule', '', 'w:guests'] = the "ลองเลย" button of each line, in order ('' = none): 't:' stamp of the town book, 's:' station, 'w:' window, 'p:x,y' place in town. Every new entry about something to do gets one.
 const NEWS = [
+  { v: '2026-12-30clear4', d: '30 ธ.ค.', items: ['🧹 เก็บ 4 กิจกรรมที่แทบไม่มีคนเล่นออก: คืนหมาป่า คืนปล่อยผี รอยแยก 03:17 และการแข่งแย่งลูกค้ากับไรเดอร์ส้ม เงิน ของ และฉายาที่เคยได้ยังอยู่ครบ', '🛵 ไรเดอร์ส่งอาหารได้ต่อเนื่อง ไม่มีคู่แข่งโผล่มาขวางแล้ว'] },
   { v: '2026-12-30icons', d: '30 ธ.ค.', items: ['🎨 ไอคอนที่เหลือในหน้าเข้าเกมและหน้าแต่งตัวละครครั้งแรก วาดใหม่ให้เข้าชุดกันครบแล้ว'] },
   { v: '2026-12-30loadbar', d: '30 ธ.ค.', items: ['🌺 แถบโหลดเข้าเมืองอันใหม่ ไม้มัดเชือกติดดอกเฟื่องฟ้า เข้าชุดกับหน้าเข้าเกม'] },
   { v: '2026-12-30pixel', d: '30 ธ.ค.', items: ['🎨 โลโก้ กรอบ ปุ่ม และไอคอนหน้าเข้าเกมคมขึ้นและเข้าชุดกัน เปิดหน้าเร็วขึ้นด้วยเพราะรูปเล็กลง'] },

@@ -4,7 +4,7 @@ const D = require('./data'), DG = require('./dungeon'), FORT = require('./fortun
 module.exports = town => {
   const {
     DGC, FX0, bots, cd, dayKey, dgFinish, dgLeft, dgView, eggOf, ev, feed, funEgg, furnOf, gymUsers, hourNow, joy, ledSweep, lkFloat, lkSky, markMe, money, now, nxEv,
-    online, pay, pick, place, plushGot, quest, rideOff, send, sendRoster, standUp, stat, teleport, toast, txEnter, wwIn, znIn,
+    online, pay, pick, place, plushGot, quest, rideOff, send, sendRoster, standUp, stat, teleport, toast, txEnter,
   } = town;
   return {
     // ---------------- 🎈 balloon seller: buy a colour once, then hold whichever you like (or none)
@@ -87,8 +87,6 @@ module.exports = town => {
     // ---------------- getting around
     'gate.go': (a, m, s) => {
       const g = D.GATES[s.to]; if (!g) return;
-      if (wwIn(a) && D.areaAt(g.x, g.y)?.id !== 'town') return toast(a, '🌕 คืนหมาป่า: ผู้เข้าร่วมออกนอกเมืองไม่ได้จนกว่าจะฟ้าสาง!', '🐺', false);
-      if (znIn(a) && ['park_in', 'housing_in', 'temple_in', 'field_in', 'toxic_in'].includes(s.to)) return toast(a, '🧟 คืนปล่อยผี: ผู้เข้าร่วมออกนอกเมืองไม่ได้ เอาตัวรอดในเมืองให้ได้!', '🚧', false);
       if (!cd(a, 'door', 1200, true)) return;
       teleport(a, g.x, g.y); if (s.to === 'toxic_in') txEnter(a); return;
     },

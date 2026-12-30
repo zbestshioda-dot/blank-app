@@ -5,7 +5,7 @@
 const assert = require('node:assert/strict'), src = require('./client_src').src();
 const cut = (a, b) => { const i = src.indexOf(a), j = src.indexOf(b, i); assert(i >= 0 && j > i, a); return src.slice(i, j); };
 const back = cut('function gfxRecover()', '\nlet hiddenAt');
-for (const n of ['seaGround()', 'clearGroundCache()', 'PCACHE', 'PIER_C', 'KEPT', 'bmTS = edgeTS = 0', 'bmTmp = null', 'anCache', 'npcPlCache', 'TURF_ART', 'DG_ART', 'FM.tint', 'AQT.bg', 'MK_SIL', 'monkFr', 'zSilC', 'wwSilC', '_auC', 'fwMemo', 'statueArt', 'stSignK', 'wgKey', 'nySign', 'MK_CV'])
+for (const n of ['seaGround()', 'clearGroundCache()', 'PCACHE', 'PIER_C', 'KEPT', 'bmTS = edgeTS = 0', 'bmTmp = null', 'anCache', 'npcPlCache', 'TURF_ART', 'DG_ART', 'FM.tint', 'AQT.bg', 'MK_SIL', 'monkFr', 'zSilC', '_auC', 'fwMemo', 'statueArt', 'stSignK', 'wgKey', 'nySign', 'MK_CV'])
   assert(back.includes(n), n + ' is not painted again');
 assert(back.indexOf('seaGround()') < back.indexOf('resize()'));
 console.log('ok   everything painted once is painted again after the background');

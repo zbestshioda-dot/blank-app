@@ -114,6 +114,7 @@ html body.royal:has(#reqs .req) #godBtn#godBtn,html body.royal:has(#reqs .req) #
 
 #cuBar{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 222px);transform:translateX(-50%);max-width:calc(100vw - 24px);z-index:8;display:flex;align-items:center;gap:7px;padding:4px 11px 4px 6px;border-radius:11px;background:rgba(20,16,40,.9);border:2px solid #b48cff;color:#fff;cursor:pointer}
 #cuBar b{display:block;font-size:14px;text-shadow:0 2px 0 #000}#cuBar small{display:block;font-size:11px;opacity:.92}
+@keyframes znPulse{50%{transform:translateX(-50%) scale(1.05)}}
 #cuBar.warn{border-color:#ff4a3a;animation:znPulse 1s infinite}
 #cuSheet{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}
 #cuSheet .cuPaper{max-width:440px;width:100%;max-height:calc(100vh - 32px);overflow:auto;background:#fbf3dc;color:#3a2a14;border-radius:10px;padding:16px 18px;box-shadow:0 10px 30px rgba(0,0,0,.5);border:2px solid #c9a86a;font-size:14px;line-height:1.5}
@@ -238,8 +239,8 @@ html body #hud #thumbs #rideBtn{right:158px!important;bottom:10px!important;top:
 
 
 .cbHead #cbOn{position:static;margin:0 0 0 4px;padding:1px 4px;background:none}.cbHead #cbOn i{display:none}
-/* 📣 event banners (werewolf / zombies / culprit) sit at the very top of the screen (user-set 10 Dec) */
-#znBar,#cuBar{top:calc(env(safe-area-inset-top) + 4px)!important;bottom:auto!important;z-index:40}
+/* 📣 event banners (culprit) sit at the very top of the screen (user-set 10 Dec) */
+#cuBar{top:calc(env(safe-area-inset-top) + 4px)!important;bottom:auto!important;z-index:40}
 /* 🔵 quest chip: a long step name shrinks with "…", the % / time left / ✕ always stay visible (bug 10 Dec) */
 #misChip:not(.hidden){display:flex;align-items:center;gap:2px}#misChip.ck:not(.hidden){display:grid;grid-template-columns:auto auto;width:max-content;justify-content:center;gap:1px 8px;max-width:min(270px,72vw)!important;border-radius:14px}#misChip .ckS{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:center;gap:0 9px;font-size:14px;line-height:1.4}#misChip .ckS i{font-style:normal;white-space:nowrap}@media(orientation:landscape){#misChip.ck:not(.hidden){max-width:min(270px,27vw)!important}}#misChip .mcL{min-width:0;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;text-align:left}#misChip .mcT{flex:none;font-weight:700;white-space:nowrap}#misChip .chipX{flex:none;margin-left:4px}
 /* 💼 profile → อาชีพ tab: the job name is a button that walks you to where you apply */
