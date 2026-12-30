@@ -41,6 +41,19 @@ ITEMS.WEAR.forEach((row, slot) => row.forEach((k, i) => {
     else for (const x of [2, 12]) c.drawImage(ART.wardrobe, i * 128, slot * 128, 128, 128, x, 2, w, 20);
   };
 }));
-window.ICON = { has: k => !!ART1[k], url: k => { if (ITEMS.I[k]?.g === 'wear' && !ART.wardrobe) return ICON.url('cloth');
+function drawItem(c,k,size) {
+  if (ITEMS.I[k]?.g === 'wear' && !ART.wardrobe) k = 'cloth';
+  c.save();
+  c.scale(size/24,size/24); c.translate(-12,-12);
+  (ART1[k] || pack('#8d9490','#fff'))(D(c),c);
+  c.restore();
+}
+window.ICON = { drawItem, has: k => !!ART1[k], url: k => { if (ITEMS.I[k]?.g === 'wear' && !ART.wardrobe) return ICON.url('cloth');
+  const weapon = ART.weaponIcon?.(k);
+  if (weapon && !cache["gear:"+k]) {
+    const cv = document.createElement("canvas"); cv.width = cv.height = S;
+    const c = cv.getContext("2d"); c.scale(S/24,S/24); weapon(c); cache["gear:"+k] = cv.toDataURL();
+  }
+  if (weapon) return cache["gear:"+k];
   if (cache[k]) return cache[k]; const cv = document.createElement('canvas'); cv.width = cv.height = S; const c = cv.getContext('2d'); c.scale(S / 24, S / 24); (ART1[k] || pack('#8d9490', '#fff'))(D(c), c); return cache[k] = cv.toDataURL(); } };
 })();

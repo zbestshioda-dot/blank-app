@@ -176,7 +176,7 @@ class Town extends Game {
       case 'bookw': case 'bookr': if (p.act || p.grabs.length || this.base < 0 || this.root(this.inside(p.x, p.y)) !== this.base || !(this.bookOf(p) & (m.c === 'bookw' ? 1 : 2))) return 0; p.act = { k: m.c, t: 0, d: 5 }; return 1;
     } return 0;
   }
-  grab1(p, b, i) { const [e] = b.items.splice(i, 1); if (typeof b.id === 'number') b.n--; EL.thaw(this, e); this.gain(p, e); this.emit({ k: 'get', i: e.k, n: I[e.k].n }); if (typeof b.id !== 'number' && !b.bike && !b.items.length) { this.piles = this.piles.filter(q => q !== b); p.open = null; } }
+  grab1(p, b, i) { const [e] = b.items.splice(i, 1); if (typeof b.id === 'number') b.n--; EL.thaw(this, e); this.gain(p, e); this.emit({ k: 'get', i: e.k, n: I[e.k].n, pickAngle: Math.atan2(b.y + (b.h || 0) / 2 - p.y, b.x + (b.w || 0) / 2 - p.x) }); if (typeof b.id !== 'number' && !b.bike && !b.items.length) { this.piles = this.piles.filter(q => q !== b); p.open = null; } }
   van(p) { const b = this.bx(p.open); return !b || b.bike ? null : this.piles.filter(q => q.bike && q.by < 0 && BK.gap(q, p.x, p.y) < 2.6 && this.clear(p.x, p.y, ...BK.touch(q, p.x, p.y))).sort((a, b) => BK.CLASS[b.bike].load - BK.CLASS[a.bike].load)[0] || null; }
   shift(p, a, b) {
     let k = 0; for (let i = (a.bike ? a.items.length : Math.min(a.n, a.items.length)) - 1; i >= 0; i--) { const e = a.items[i], n = HN.live(e.k) && !b.bike ? 0 : Math.min(e.n, BK.fits(b, e.k, wt)); if (!n) continue; const q = { ...e, n }; k += n; if ((e.n -= n) <= 0) { a.items.splice(i, 1); if (typeof a.id === 'number') a.n--; } EL.thaw(this, q); if (b.loot === 'f' && q.t != null && this.hot(b.b, 3)) q.fr = this.ck; if (!b.bike) b.n = Math.max(b.n, b.items.length) + 1; this.put(b.items, q); } if (!b.bike) b.n = Math.min(b.n, b.items.length);
@@ -347,7 +347,15 @@ class Town extends Game {
   ended() { for (const p of this.ps) if (p.st === 'dead' && p.days == null) this.die(p); }
   reborn(p) { const S = this.m.starts, q = this.newP(p.id); let s = S[Math.floor(this.rnd() * S.length)]; for (let i = 0; i < 40; i++) { s = S[Math.floor(this.rnd() * S.length)]; if (this.z.every(z => z.st === 'dead' || hyp(z.x - s[0], z.y - s[1]) > 9)) break; } for (let r = 0, ok = 0; r < 8 && !ok; r++) for (let k = 0; k < 16 && !ok; k++) { const x = s[0] + Math.cos(k * .4) * r, y = s[1] + Math.sin(k * .4) * r; if (this.free(x, y, .35)) { q.x = x; q.y = y; ok = 1; } } this.ps[this.ps.indexOf(p)] = q; if (this.p === p) this.p = q; this.lives++; const o = this.p; this.p = q; for (const [k, n] of [['water', 1], ['can', 1], ['aid', 1], ['knife', 1]]) this.gain(q, this.mk(k, n)); this.p = o; return q; }
   target(a) { if (!GN.is(this.weapon.k)) return super.target(a); const L = this.weapon.hp > 0 ? GN.line(this, a) : []; return L.length ? L[0][1] : null; }
-  swing(q) { if (this.tied(this.p) || this.p.sw > 0) return; if (GN.is(this.weapon.k)) return GN.fire(this, q); const n = this.ev.length; super.swing(this.p.mind < 20 ? q * .8 : q); if (this.ev.slice(n).some(e => e.k === 'hit')) SK.learn(this, this.p, 'hit', .15); } // มือสั่น
+  swing(q) { if (this.tied(this.p) || this.p.sw > 0) return; if (GN.is(this.weapon.k)) return GN.fire(this, q); const n = this.ev.length, melee = this.weapon.k;
+    super.swing(this.p.mind < 20 ? q * .8 : q);
+    const hit = this.ev.slice(n).find(e => e.k === 'hit');
+    if (hit) {
+      hit.melee = melee;
+      hit.a = this.p.a;
+      SK.learn(this, this.p, 'hit', .15);
+    }
+  } // มือสั่น
   kill(z, how) { super.kill(z, how); const p = this.p; if (how !== 'trap') { LF.feel(p, (p.kills ? -1 : -8) * TR.val(p, 'blood')); if (how !== 'shot' && !this.cab(p) || hyp(z.x - p.x, z.y - p.y) < 2.5) p.gore = Math.min(100, (p.gore || 0) + 14); } p.td.k++; p.kills++; if (how !== 'trap' && how !== 'car') SK.learn(this, p, how === 'shot' ? 'gun' : 'hit', how === 'shot' ? 1.5 : .7); const L = z.bag || (KD.kind(z) === KD.GEAR && this.rnd() < .25 ? [this.mk('guard')] : null) || (this.rnd() < .12 ? [this.mk(['snack', 'batt', 'lighter', 'cloth', 'bottle'][Math.floor(this.rnd() * 5)])] : null); if (L && L.length) { this.pile(z.x, z.y, L).mine = z.me ? 1 : 0; z.bag = null; } }
 
   // ---------- ทุกก้าว ----------
