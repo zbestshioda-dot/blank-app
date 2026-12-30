@@ -4,18 +4,13 @@
 const D = require('./data'), NLOOK = require('./npclook');
 module.exports = town => {
 const {
-  ST, accounts, areaId, bkHour, dist, feed, isAdmin, ledSweep, lk, markMe, now, online, pick, send, toast,
+  ST, accounts, areaId, bkHour, dist, feed, isAdmin, ledSweep, lk, markMe, online, pick, send, toast,
 } = town;
 
 // 📰 the morning paper: yesterday's headlines (logged as they happen) + who is richest + today's birthdays
 const PAPER = require('./paper');   // rules: server/paper.js
 const paperAdd = (text, by, d) => { PAPER.add(town.paperLogs, town.paperWho, town.dayKey(), text, { d, by }); town.dirty = true; };   // by = the people of the story: they stand in its picture
 let paperRich = { d: '', top: [] };
-// 📅 big town events never overlap: one waits (up to its 30-min window) while another runs or the 20:00 fishing cup is about to start
-function evBusy(me) {
-  const th = new Date(now() + 7 * 3600e3), mins = th.getUTCHours() * 60 + th.getUTCMinutes(), cup = town.FC.hour * 60;
-  return !!(town.wkBusy() || town.fc || town.cu && me !== 'cu' || mins >= cup - 8 && mins < cup);
-}
 const paperSeen = l => { if (l.startsWith('npc:')) { const f = town.FOLK_DEF[l.slice(4)]; return f ? { n: f.name.replace(/\s*\(.*$/, ''), g: f.g, lk: NLOOK.vary({ ...f.look }, f.id + f.name, f.g, f.name), of: town.npcs.find(x => x.fid === f.id)?.of || '' } : null; } const o = accounts.get(l); return o && !o.ban ? { n: o.name, g: o.gender, lk: o.look, of: town.outfitOf(o) } : null; };
 function paperView() {
   const d = town.dayKey();
@@ -54,6 +49,6 @@ let nmWas = false;
 setInterval(() => { try { const o = nmOpen(); if (o && !nmWas) { nmNow(); feed(`🏮 ตลาดนัดเปิดแล้วที่หน้าศาลาประชาคม! ของมีจำกัด ถึง ${nmNext()[1]}:00 น.`); for (const p of online.values()) send(p, nmView(p)); } else if (!o && nmWas) for (const p of online.values()) send(p, nmView(p)); nmWas = o; } catch (e) { console.error('nm', e); } }, 20000).unref?.();
 
 return {
-  NM, evBusy, nmOp, nmView, paperAdd, paperView,
+  NM, nmOp, nmView, paperAdd, paperView,
 };
 };

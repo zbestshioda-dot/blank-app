@@ -327,8 +327,6 @@ let wed = null;
 let richWk = '', plazaStatues = null;
 // ☠️ the toxic forest and its zombies → server/town_toxic.js
 // 🏚️ the haunted house: parties, the hunt, escape → server/town_haunt.js
-// 🕵️ ใครคือคนร้าย: rounds, clues, vote → server/town_culprit.js
-let cu = null;
 // 🔔 notifications and push, idea board, leaderboard rivals → server/town_ideas.js
 let xmasPush = {};   // 🎄 which Christmas notices went out (once each)
 let ideas = [], ideaSeq = 1, reviews = [];
@@ -1162,7 +1160,7 @@ const TOWN = {
   get aucHall() { return aucHall; }, set aucHall(v) { aucHall = v; }, get barStage() { return barStage; }, set barStage(v) { barStage = v; },
   get brdFirst() { return brdFirst; }, get bugs() { return bugs; }, set bugs(v) { bugs = v; },
   get bugsDirty() { return bugsDirty; }, set bugsDirty(v) { bugsDirty = v; }, get coop() { return coop; }, set coop(v) { coop = v; },
-  get cu() { return cu; }, set cu(v) { cu = v; }, get dirty() { return dirty; }, set dirty(v) { dirty = v; }, get dst() { return dst; },
+  get dirty() { return dirty; }, set dirty(v) { dirty = v; }, get dst() { return dst; },
   get econLog() { return econLog; }, get eggCounts() { return eggCounts; }, get elect() { return elect; }, set elect(v) { elect = v; },
   get event() { return event; }, set event(v) { event = v; }, get fc() { return fc; }, set fc(v) { fc = v; },
   get fcDay() { return fcDay; }, set fcDay(v) { fcDay = v; }, get festForce() { return festForce; }, set festForce(v) { festForce = v; },
@@ -1228,7 +1226,6 @@ join(TOWN, require('./town_toxic'));
 const {
   HGC, hgAct, hgFrozen, hgLobbyAct, hgOp, hgPartyLeave,
 } = join(TOWN, require('./town_haunt'));
-join(TOWN, require('./town_culprit'));
 join(TOWN, require('./town_ideas'));
 const {
   isMayor,

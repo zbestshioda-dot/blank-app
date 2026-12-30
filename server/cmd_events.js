@@ -4,14 +4,12 @@ const CALN = require('./calendar'), CR = require('./craft'), D = require('./data
   MY = require('./mayor');
 module.exports = town => {
   const {
-    DSC, FC, MAYOR, NM, accounts, addItem, arcEnd, aucEnds, cd, coopView, coupleTop, cuSendAll, cuState, dayKey, ev7Claim, ev7Mark,
+    DSC, FC, MAYOR, NM, accounts, addItem, arcEnd, aucEnds, cd, coopView, coupleTop, dayKey, ev7Claim, ev7Mark,
     ev7View, faceOf, feed, fishCol, ghostBoard, hgOp, hqGameEnd, isAdmin, joy, lkView, lottoNext, markMe, mayorOp, mayorRoll, money, now, online,
     pay, projGive, projUse, projView, recView, send, stat, sus, thNow, toast, voteCount, weekKey,
     weekOp, wkAucTick,
   } = town;
   return {
-    cujoin: (a, m) => { if (!town.cu || town.cu.ph !== 'warn' || a.guest) return; if (m.ok) { town.cu.joined.add(a.id); toast(a, '✅ เข้าร่วม "ใครคือคนร้าย" แล้ว! รอเริ่มเกม', '🕵️'); } else town.cu.joined.delete(a.id); cuSendAll(); return; },
-    cuvote: (a, m) => { if (!town.cu || town.cu.ph !== 'vote' || !town.cu.alive.has(a.id)) return; const v = +m.id; if (town.cu.votes.has(a.id)) return toast(a, 'โหวตไปแล้วรอบนี้', '🗳️', false); if (v === a.id || !town.cu.alive.has(v)) return; town.cu.votes.set(a.id, v); toast(a, `🗳️ โหวต ${online.get(v)?.name || ''} แล้ว`, '🗳️'); send(a, cuState(a)); return; },
     haunt: (a, m) => hgOp(a, m),
     week: (a, m) => weekOp(a, m),   // 🎬 the story of the week
     cab: (a, m) => town.cabOp(a, m),   // 🕹️ the town's arcade machine

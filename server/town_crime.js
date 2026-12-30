@@ -1,5 +1,5 @@
 'use strict';
-// 🚔 crimes, arrest, jail; wandering ghosts: what runs in town. Rules = the files required here. Moved out of index.js (how it is joined: server/cmd.js `join`);
+// 🚔 arrest, jail; wandering ghosts: what runs in town. Rules = the files required here. Moved out of index.js (how it is joined: server/cmd.js `join`);
 // a value index.js replaces is read and written as `town.name`, so is what a part further down the list in index.js gives.
 const CRIME = require('./crime'), D = require('./data');
 module.exports = town => {
@@ -8,7 +8,7 @@ const {
   quest, rideOff, send, stat, sus, sysMail, teleport, toast, wantedOf,
 } = town;
 
-// 🚔 crimes: virtue down + wanted stars; police (or the NPC patrol) arrest; the jail; bail
+// 🚔 pickpocketing was taken out on 30 Dec (user-set, 2 players a week); whoever is still wanted or in jail finishes here: police (or the NPC patrol) arrest; the jail; bail
 function jailUp(a, stars, by) {
   const r = jailRoom(); if (!r || godLock(a)) return;
   stars = Math.max(1, Math.min(5, stars));
@@ -29,32 +29,6 @@ function jailFree(a, why) {
   town.sendRoster(); markMe(a); toast(a, why || '🔓 พ้นโทษแล้ว ออกจากคุก', '🔓');
 }
 const nearP = (a, o, d = 2.6) => areaId(a) === areaId(o) && Math.hypot(a.x - o.x, a.y - o.y) <= d;
-function crimeAct(a, m) {
-  const C = D.CRIMES[m.k], o = online.get(+m.id); if (!C || !o || o === a) return;
-  if (inJail(a) || a.down) return toast(a, 'ตอนนี้ทำไม่ได้', '🚫', false);
-  if (!nearP(a, o)) return toast(a, 'อยู่ไกลเกินไป เดินเข้าไปใกล้ๆ ก่อน', '⚠️', false);
-  if (godLock(o) || inJail(o) || o.down) return toast(a, 'ตอนนี้ทำกับคนนี้ไม่ได้', '🚫', false);
-  if (blocks(o, a)) return toast(a, `${o.name} บล็อกคุณไว้ ทำอะไรเขาไม่ได้`, '🚫', false);
-  if (now() - (o.created || 0) < 24 * 3600e3) return toast(a, 'คนนี้เพิ่งมาเมืองไม่ถึงวัน ทำร้ายมือใหม่ไม่ได้', '🛡️', false);
-  if (now() - (a.created || 0) < 24 * 3600e3) return toast(a, 'มาเมืองไม่ถึงวัน ยังทำผิดไม่ได้นะ 😇', '🛡️', false);
-  if (!cd(a, 'crime', C.cd)) return;
-  addVirtue(a, C.virtue); a.crook = 1; a.wanted = Math.min(5, wantedOf(a) + C.star); a.wantedT = now(); stat(a, 'crime');
-  if (m.k === 'pick') {
-    const amt = Math.random() < C.ok ? Math.floor(Math.min(C.max, Math.max(0, o.money) * C.take)) : 0;
-    if (amt > 0) { o.money -= amt; a.money += amt; a.loot = [...(a.loot || []), { to: String(o.name).toLowerCase(), n: o.name, amt }].slice(-30); }   // 👛 goes back to its owner when the crook is jailed
-    toast(a, amt ? `👛 ล้วงได้ ${money(amt)} · ความดี ${C.virtue} · ติดหมายจับ ⭐${a.wanted}` : `👛 พลาด! ถูกจับได้คาหนังคาเขา · ความดี ${C.virtue} · ติดหมายจับ ⭐${a.wanted}`, '🦹', false);
-    toast(o, amt ? `👛 ${a.name} ล้วงกระเป๋าคุณไป ${money(amt)}! ตำรวจกำลังตามจับ` : `👛 ${a.name} พยายามล้วงกระเป๋าคุณ แต่พลาด!`, '🚨', false);
-  } else {
-    o.health = Math.max(5, o.health - C.dmg); town.joy(o, -5);
-    toast(a, `👊 ทำร้าย ${o.name} · ความดี ${C.virtue} · ติดหมายจับ ⭐${a.wanted}`, '🦹', false);
-    toast(o, `👊 ${a.name} ทำร้ายคุณ! เลือด -${C.dmg} · ตำรวจกำลังตามจับ`, '🚨', false);
-  }
-  const cops = [...online.values()].filter(p => p !== a && p.career === 'police' && !inJail(p));
-  for (const p of cops) toast(p, `🚨 แจ้งเหตุ: ${a.name} ${C.name} (⭐${a.wanted}) · เดินไปแตะตัวแล้วกด "🚔 จับกุม"`, '🚓');
-  toast(a, '🦹 คุณกลายเป็นโจร: ใส่ชุดโจร ชื่อแดง ใครก็จับคุณได้ ร้านค้าไม่ขายให้ · หายเมื่อความดีกลับมาเป็น 0', '🦹', false);
-  if (!cops.length) toast(a, `🚓 ไม่มีตำรวจออนไลน์ สายตรวจ NPC จะตามจับคุณใน ${D.JAIL.npcAfter / 1000} วินาที`, '🚓', false);
-  markMe(a); markMe(o); town.sendRoster();
-}
 function arrestAct(a, m) {
   const o = online.get(+m.id); if (!o || o === a) return;
   const cop = a.career === 'police' || allJobs(a);   // 🦹 anyone may catch a wanted crook; the police also get their job's pay
@@ -133,6 +107,6 @@ function jailTick(t) {   // keep inmates in the cell, let them out on time; the 
 }
 
 return {
-  arrestAct, bailAct, crimeAct, ghostGive, ghostTick, jailFree, jailTick,
+  arrestAct, bailAct, ghostGive, ghostTick, jailFree, jailTick,
 };
 };

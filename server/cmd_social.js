@@ -6,7 +6,7 @@ module.exports = town => {
     FOLK_DEF, ST, WED, accounts, addVirtue, admCol, adminBackupCmd, adminGangRestore, answerReq, areaId, blockOp, blocks, botHear, bots, broadcast,
     byPhone, cd, chatLog, clean, cleanText, dayKey, dist, eggOf, ev, feed, folkAdd, folkBday, friendOf, funEgg, gangOf, gangOp, gdirty, goHome, hidden,
     hourNow, inJail, infoOf, isAdmin, isShut, joy, lk, mailTrim, markMe, mtMate, mtMsg, muted, nbWelcomeChat, now, npcs, online, phoneAct, photoAct, pick, quest,
-    recentChat, reportPlayer, request, ritualLog, rnd, sameDim, sees, send, sendRoster, sig0337, standUp, stat, sysMail, teleport, toast, tradeClose,
+    recentChat, reportPlayer, request, ritualLog, rnd, sees, send, sendRoster, sig0337, standUp, stat, sysMail, teleport, toast, tradeClose,
     tradeConfirm, tradeOffer, wedView,
   } = town;
   // 📍 next to a friend (friendgo) or to the other one of a pair book (mentor): the same rules for both
@@ -101,7 +101,7 @@ module.exports = town => {
       const here = areaId(a);
       runChatEgg(a, raw);
       let heard = 0;
-      for (const o of online.values()) if (areaId(o) === here && dist(o, a) <= 14 && sameDim(a, o) && !blocks(o, a)) { send(o, msg); if (o !== a) heard++; }
+      for (const o of online.values()) if (areaId(o) === here && dist(o, a) <= 14 && !blocks(o, a)) { send(o, msg); if (o !== a) heard++; }
       const nb = bots().filter(n => n.area === here && dist(n, a) <= 14).length; heard += nb; botHear(a, text, false);
       if (!heard) toast(a, 'ไม่มีใครอยู่ใกล้พอจะได้ยิน (โทรหาเพื่อนได้ใน 📱)', '💬', false);
       else if (cd(a, 'chatjoy', 20000, true)) joy(a, 2);

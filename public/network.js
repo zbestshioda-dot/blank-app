@@ -246,7 +246,6 @@ function handle(m) {
     case 'memlock': mlkMsg(m); break;
     case 'hginv': popup(`👻 <b>${esc(m.from)}</b> ชวนคุณเข้าตี้บ้านผีสิง (ห้อง ${esc(m.code)} · ${m.n}/3)`, [['✅ เข้าตี้เลย', 'primary', () => send({ t: 'haunt', op: 'pjoin', code: m.code })], ['ปฏิเสธ', '', () => {}]], 25000, true); FX.play('giggle'); break;
     case 'hgdash': if (Date.now() > hgDashT) { hgDashT = Date.now() + 1500; hgSnd('sting', .7) || FX.play('groan'); } if (navigator.vibrate) navigator.vibrate(70); hgStaticT = Date.now() + 220; hgStaticA = .25; break;   // 💨 a ghost lunges at you
-    case 'cu': case 'curole': case 'cureveal': cuMsg(m); break;
     case 'mypic': myPic = m.pic || ''; myAvp = m.avp || ''; paintPortrait(); if (panel?.kind === 'profile') refreshPanel(true); break;
     case 'myspic': mySPic = m.pic || ''; if (panel?.kind === 'profile') refreshPanel(true); break;
     case 'lotto': window.__lotto = m; if (panel?.kind === 'lotto') refreshPanel(true); break;

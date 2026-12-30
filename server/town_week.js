@@ -131,10 +131,9 @@ function weekTick(t = now()) {
   if (t >= dirty) { dirty = t + 4000; const k = JSON.stringify([c.got, Object.keys(c.vote).length, c.open, partyOn(t)]); if (k !== sent) { sent = k; showAll(); } }
 }
 setInterval(() => { try { weekTick(); } catch (e) { console.error('weekTick', e); } }, 2000).unref?.();
-const wkBusy = () => gather(now());   // big town events wait until the party is over
 const wkTell = () => { const s = S(); return s ? { story: s.name, where: s.where, acts: (s.acts || []).map(x => x.d).filter(d => d !== 'open') } : {}; };   // for the letters and "what waits next" (back.js)
 
 return {
-  weekOp, weekView, wkTell, wkBuilt, wkBusy, wkEv, wkGuest,
+  weekOp, weekView, wkTell, wkBuilt, wkEv, wkGuest,
 };
 };

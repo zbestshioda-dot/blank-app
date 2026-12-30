@@ -30,7 +30,7 @@ Where a line names one of the big files that were cut again on 26 Dec, find the 
 - `docrun.js` (📄 the office's envelopes: near / urgent / far, pay)
 - `keeper.js` (football NPC goalkeepers)
 - `haunt.js` (haunted house rules)
-- `crime.js` (crooks: red name, fines, refunds, police rubbish quest; 29 Dec: the two profile-card buttons ล้วงกระเป๋า / ทำร้าย are hidden by numbers)
+- `crime.js` (crooks: red name, fines, refunds, police rubbish quest; 30 Dec: ล้วงกระเป๋า / ทำร้าย taken out, user-set, 2 players a week; nobody new becomes wanted, whoever still is finishes through arrest, jail, bail and the rubbish quest)
 - `refund.js` (admin refund of outfit/pet bought by mistake)
 - `hop.js` (ride pillion with no asking, driver flings passengers off)
 - `loginhelp.js` (🆘 can't get in / forgot PIN form on the login page → bug list).
@@ -64,7 +64,6 @@ Where a line names one of the big files that were cut again on 26 Dec, find the 
 - `ecostat.js` (💰 God → 📊 → เงินในเมือง: new money / gone / only moved, LC a minute by job and level, shift grades, mission times; sums only; `credit(o, n, from)` = a player paid a player)
 - `sherlock.js` (🔍 detective look: suspect traces, no-CCTV bonus)
 - `shadow.js` (🔐 Shadow letters: per-player cipher case, mind palace judge)
-- `culprit.js` (🕵️ ใครคือคนร้าย: roles, clues, vote, winner, prizes; 29 Dec: `CU.days` empty = only God starts it, hidden by numbers)
 - `worthach.js` (💰 wealth titles keep counting worth)
 - `worth.js` (💰 what a player owns in LC; things given free are not counted)
 - `workpay.js` (💼 pay of a job's own games/errands, 🔥 back-to-back bonus)
@@ -174,7 +173,7 @@ Where a line names one of the big files that were cut again on 26 Dec, find the 
 - `fishing.js`
 - `trashrun.js`
 - `missions.js` (also pets: behind the owner, clear of cars, up in the air with them; test `tools/petfollow.test.js`)
-- `zombie.js` (🧟 the toxic forest's zombies, who sees whom in "ใครคือคนร้าย", the card `znCard`; 30 Dec: zombie night, werewolf night, the 03:17 rift and the rider race were taken out, user-set: 0–12 of 741 players a week; the titles of zombie night stay with those who have them, `old: 1` in data_titles.js)
+- `zombie.js` (🧟 the toxic forest's zombies, the card `znCard`; 30 Dec: zombie night, werewolf night, the 03:17 rift, the rider race and "ใครคือคนร้าย" were taken out, user-set: 0–12 of 741 players a week; the titles of zombie night stay with those who have them, `old: 1` in data_titles.js)
 - `jobstaff.js`
 - `loginevent.js`
 - `loginform.js` (🔑 login + sign-up form, help form: two tabs, one line of help/error with a one-tap fix; `why` codes come from `fail()` in server/index.js, test `tools/loginform.test.js`; look = public/css/loginform.css; the townsfolk strolling there are their own script `loginfolk.js`, art `assets/login/folk.webp` drawn by `tools/bake_loginfolk.js`, cream frame + fields + gifts + the soft street behind the loading screen by `tools/login_art.py`)

@@ -6,8 +6,7 @@ const ALERT = require('./alert'), D = require('./data'), FEST = require('./fest'
   Q = require('./quests'), RF = require('./refund'), SF = require('./safety');
 module.exports = town => {
 const {
-  ADM_CHAT, DSC, FC, INF_MONEY, SAVE_KEYS, VERSION, accounts, adminStats, altsOf, broadcast, bugFixed, byPhone, cancelOrder, clamp, cleanText, comfort, cuEnd,
-  cuStart, cure, detach, distName, distOf, distView, docFlag, eCap, enSum, endCall, errGroups, ev, fbase, fcEnd, fcStart, feed, gangOf, gangs, gdirty, godInf, godTop,
+  ADM_CHAT, DSC, FC, INF_MONEY, SAVE_KEYS, VERSION, accounts, adminStats, altsOf, broadcast, bugFixed, byPhone, cancelOrder, clamp, cleanText, comfort, cure, detach, distName, distOf, distView, docFlag, eCap, enSum, endCall, errGroups, ev, fbase, fcEnd, fcStart, feed, gangOf, gangs, gdirty, godInf, godTop,
   hCap, houses, hqDrop, hydrate, isAdmin, ledAdd, ledSweep, lvl, markMe, mayorMod, mayorPerk, money, moveCap, now, nyShow, online, orders, ordersChanged, place,
   playerById, possSt, revive, send, sendRoster, stallClose, standUp, susSum, sysMail, teleport, tenants, toast, tradeClose, worldView,
 } = town;
@@ -157,7 +156,6 @@ function godAct(a, m) {
     const e = D.EVENTS.find(x => x.id === 'rain'); if (!e) return;
     town.event = { ...e, until: now() + 240e3 }; town.nextEventAt = town.event.until + 150e3; feed(e.text); town.wdAt = 0; return toast(a, 'ฝนตก 4 นาที', '🌧️');
   }
-  if (m.op === 'culprit') { if (town.cu) { cuEnd(''); return toast(a, 'หยุดเกมใครคือคนร้ายแล้ว', '🕵️'); } return cuStart(true); }
   if (m.op === 'fest') {                    // 🎉 preview a festival for 10 minutes (everyone sees it; gifts are marked as test gifts)
     const id = String(m.id || ''); if (!id || town.festForce?.id === id) { town.festForce = null; toast(a, 'ปิดเทศกาลทดสอบแล้ว', '🎉'); }
     else if (D.FESTS.some(f => f.id === id)) { town.festForce = { id, until: now() + 10 * 60e3 }; toast(a, `เปิดเทศกาลทดสอบ 10 นาที`, '🎉'); if (id === 'newyear') { town.festForce.ny = now() + 13e3; setTimeout(nyShow, 13e3, FEST.yearOf(now()) + 1, true); } }   // (a 13 s countdown, then the show)

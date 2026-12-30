@@ -173,7 +173,7 @@
 | มหาวิทยาลัย | 13 คาบเรียนเป็นเกม | `uni.js` `study.js` | `schoolview.js` `classroom.js` `classgames.js` `classgames2.js` `classgames3.js` |
 | สวนสนุกและกีฬา | เครื่องเล่น งานวัด ฟุตบอล ยิม สระน้ำ | `keeper.js` `gymbeat.js` `pool.js` `town_football.js` `town_bar.js` | `amusement.js` `fair.js` `football.js` `gymgame.js` |
 | ผจญภัย | ถ้ำสมบัติ ป่าพิษ บ้านผีสิง | `dungeon.js` `toxic.js` `town_toxic.js` `haunt.js` `town_haunt.js` | `cave.js` `haunted.js` `zombie.js` (ซอมบี้ป่าพิษ การ์ดกลางจอ `znCard`) |
-| คืนพิเศษ | ใครคือคนร้าย ลอยกระทง | `culprit.js` `town_culprit.js` `town_lk.js` | `culpritview.js` |
+| คืนพิเศษ | ลอยกระทง | `town_lk.js` | |
 
 ### แอดมินและความปลอดภัย
 | ระบบ | ทำอะไร | เซิร์ฟเวอร์ | หน้าเกม |

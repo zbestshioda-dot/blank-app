@@ -4,7 +4,7 @@ const D = require('./data'), GR = require('./gear'), GYMBEAT = require('./gymbea
   WPAY = require('./workpay');
 module.exports = town => {
   const {
-    addItem, addXp, allJobs, apply, areaId, arrestAct, bailAct, begSpot, boost, cd, clamp, crimeAct, depressed, detAct, docAmb, earn, ghostGive, hCap,
+    addItem, addXp, allJobs, apply, areaId, arrestAct, bailAct, begSpot, boost, cd, clamp, depressed, detAct, docAmb, earn, ghostGive, hCap,
     jobGame, jobPay, joy, markMe, misAct, money, nearPlayer, need, now, placeOrder, quest, resign, riderAct, rint, send, sendRoster,
     shadowAct, shiftAct, standUp, stat, studyAct, toast, utAct, utCraft, workRow,
   } = town;
@@ -42,7 +42,6 @@ module.exports = town => {
       const m2 = begSpot(a);
       return toast(a, `นั่งขอทานตรงนี้แล้ว ${m2 >= 1.1 ? '— ทำเลดี คนผ่านเยอะ 👍' : m2 >= 0.9 ? '— คนผ่านพอสมควร' : '— ที่นี่คนผ่านน้อย ลองไปหน้าร้านหรือจัตุรัส'} (เดินเพื่อลุก)`, '🥣');
     },
-    crime: (a, m) => crimeAct(a, m),
     arrest: (a, m) => arrestAct(a, m),
     bail: (a, m) => bailAct(a, m),
     shamanjoin: (a, m) => {   // 🧿 the black shaman walks the town pavements: at virtue -1000 he lets you become his apprentice

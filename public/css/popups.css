@@ -224,12 +224,6 @@ html body.dlgOn2 #notices#notices{top:calc(env(safe-area-inset-top) + 8px)!impor
 /* 💼 no job yet: one gold chip under the status card, on every screen */
 html body #hud#hud #dzChips .chip.jobC.jobC{display:inline-flex;align-items:center;min-height:30px;padding:4px 12px!important;font-size:13px!important;font-weight:700;background:#ffd76a!important;color:#3b2410!important;border:2px solid #8a5a1c!important;border-radius:999px!important;box-shadow:0 2px 0 #5a3a10!important;cursor:pointer}
 
-/* 🕵️ the culprit event's bar: one line where the news line runs (on phones it covered money and energy); taps reach a little below it */
-@media (max-width:900px),(max-height:520px){
-  html body #cuBar#cuBar{top:env(safe-area-inset-top)!important;padding:1px 10px;gap:5px;border-width:1.5px;white-space:nowrap}
-  #cuBar#cuBar>span{font-size:13px!important}#cuBar#cuBar>div{display:flex;align-items:baseline;gap:6px;min-width:0}#cuBar#cuBar b{font-size:12px}#cuBar#cuBar small{font-size:11px;overflow:hidden;text-overflow:ellipsis}
-  #cuBar#cuBar::after{content:'';position:absolute;inset:0 -6px -10px}
-}
 /* 🛵 rider orders: a slim button leaves room for what, how much, where */
 /* 💼 phones on their side: the job chip takes the place of the empty job EXP bar and the small quest line (three more rows pushed ✉️ off the screen) */
 @media (orientation:landscape) and (max-height:520px){html body #hud#hud #card.v2:has(.jobC) :is(#jx#jx,#qline#qline){display:none!important}}

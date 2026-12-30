@@ -1,5 +1,5 @@
 'use strict';
-// 🧟 the zombies of the toxic forest, who sees whom in a round of "ใครคือคนร้าย", and the small card in the middle of the screen (znCard / wwCard) (part of game.js: the server puts it back in place, see server/static.js)
+// 🧟 the zombies of the toxic forest and the small card in the middle of the screen (znCard) (part of game.js: the server puts it back in place, see server/static.js)
 let ZB = null, zbImg = null;
 let zbAsked = false; const zbLoad = () => { if (zbAsked) return; zbAsked = true; fetch('assets/zombie.json?v=1').then(r => r.json()).then(j => { const im = new Image(); im.onload = () => { ZB = j; zbImg = im; }; im.src = 'assets/zombie.webp?v=1'; }).catch(() => {}); };   // only in the forest
 const zSilC = {};
@@ -31,12 +31,8 @@ function drawZombie(p, X, Y, t) {
   ctx.drawImage(zbImg, col * ZB.w, row * ZB.h, ZB.w, ZB.h, -ZB.feet[0] * k, -ZB.feet[1] * k, w, h);
   ctx.restore();
 }
-// 🕵️ culprit game: players and non-players don't see each other
-const cuDim = () => CU.ph === 'play' || CU.ph === 'vote';
-const pDim = p => p.id === myId ? (CU.me ? 1 : 0) : p.npc ? -1 : CU.ids?.includes(p.id) ? 1 : 0;
-function inMyDim(p) { if (obHideOther(p)) return false; if (!cuDim()) return true; const d = pDim(p); return d < 0 || d === (CU.me ? 1 : 0); }
+const inMyDim = p => !obHideOther(p);
 function znCard(html, cls, ms) {
   const d = document.createElement('div'); d.className = 'znCard ' + (cls || ''); d.innerHTML = html; document.body.appendChild(d);
   d.onclick = () => d.remove(); setTimeout(() => d.classList.add('out'), ms); setTimeout(() => d.remove(), ms + 600);
 }
-function wwCard(html, cls, ms) { if (joy) joyEnd(); keysUp(); znCard(html, cls, ms); }   // a card over the stick must not leave you walking

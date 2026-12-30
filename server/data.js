@@ -88,7 +88,7 @@ const { AREAS, LAKE_EDGE, NB_SPAWN, RADIUS, SOLID, SPAWN, TILES, ZONES, areaAt, 
 });   // 🗺️ which area / room / tile a spot is in, what blocks, street life
 const { CLK, CLOCK, clkAt, clockSwitchAt, dayAt, gameRate, hourAt, minsTo, setClockSwitch } = require('./data_time')();   // 🕐 the game's clock and calendar
 const {
-  BALLOONS, CRIMES, CSTORE, DESK_OF, DOCTOR, DOGQ, GHOST, HOURS, ICU, JAIL, JOBGAMES, MONTHS, MONTH_DAYS, PSHOP, SHIFT, STOCK, STOCKS, SWEETS, TEMPLEQ,
+  BALLOONS, CSTORE, DESK_OF, DOCTOR, DOGQ, GHOST, HOURS, ICU, JAIL, JOBGAMES, MONTHS, MONTH_DAYS, PSHOP, SHIFT, STOCK, STOCKS, SWEETS, TEMPLEQ,
   THIEFQ, TSHOP, UTIL, YEAR0, dateAt, isOpen, monthIdx,
 } = require('./data_hours')({ BUILDINGS, ROOMS, dayAt });   // ⏰ stocks, small shops, opening hours, job games, crimes, bills
 const { CATEGORIES, CROPS, ITEMS } = require('./data_items')();   // 🎒 every item and crop
@@ -109,7 +109,7 @@ const { ACHIEVEMENTS, LUX_TITLES, PAY_TITLE, RARITY } = require('./data_titles')
 const { EGG, FORTUNE, FORTUNES, PLANT_INDOOR, TAROT, UND } = require('./data_finish')({ BUILDINGS, CAREERS, GATES, HAUNT, ITEMS, LK, PROPS, RANCH, ROOMS, SPR, STATIONS, TREES, areaAt, blocked, get, set });   // 🧹 the town plans laid over the map, job staff, fortunes, last clean-up
 const { ROOM_SIZE } = require('./data_sizes')({ PROPS, STATIONS });   // 📏 sizes next to a person
 TILES.splice(0, TILES.length, ...grid.map(r => r.join('')));   // tiles changed after the first snapshot (benches, clean-ups) reach the client too
-module.exports = { ROOM_SIZE, ADMINROOM, TOXIC, blocked, HAUNT, PASS, CRIMES, JAIL, GHOST, RANCH, GYM, GYM_PASS, GYM_GRACE, GYM_FADE, PROJECTS, PROJ_PLACE, setTile, FESTS, ANGPAO, DUNGEON, RINGS, AUC_LOTS, FIREWORKS, TREATS, CRAFTS, MAT_DROPS, SHARD_GEMS, FAIR, LK, EV7, FIELD, FOOTBALL, PARK_ARCH, ZONES, zoneAt, TAROT, FORTUNE, BALLOONS, QUIZ, PLANT_INDOOR, POOL, PSHOP, SWEETS, TSHOP, TEMPLEQ, EGG, FORTUNES, RIDES, ENERGY_MUL, JOB_PAY_MUL,
+module.exports = { ROOM_SIZE, ADMINROOM, TOXIC, blocked, HAUNT, PASS, JAIL, GHOST, RANCH, GYM, GYM_PASS, GYM_GRACE, GYM_FADE, PROJECTS, PROJ_PLACE, setTile, FESTS, ANGPAO, DUNGEON, RINGS, AUC_LOTS, FIREWORKS, TREATS, CRAFTS, MAT_DROPS, SHARD_GEMS, FAIR, LK, EV7, FIELD, FOOTBALL, PARK_ARCH, ZONES, zoneAt, TAROT, FORTUNE, BALLOONS, QUIZ, PLANT_INDOOR, POOL, PSHOP, SWEETS, TSHOP, TEMPLEQ, EGG, FORTUNES, RIDES, ENERGY_MUL, JOB_PAY_MUL,
   RUN, CLOCK, gameRate, DOCTOR, ICU, FISHING, OUTFITS, LUX_TITLES, PAY_TITLE,
   LOOKS, SHIRTS, NPC_LINES, FOLK, MONTH_DAYS, MONTHS, monthIdx, dateAt, YEAR0, UTIL, POLICE_TEST, POLICE, HAPPY,
   W, H, TILES, UND, DIRT, AREAS, ROOMS, BUILDINGS, STATIONS, PROPS, TREES, GATES, CSTORE, STOCKS, STOCK, YARD, YARDS, yardZone, zoneNext, GHQ_ROOMS, GHQ_YARDS, GHQ_MAX, SPAWN, NB_SPAWN, LAKE_EDGE, RADIUS, SOLID,
