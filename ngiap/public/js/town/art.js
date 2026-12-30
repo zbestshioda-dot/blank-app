@@ -125,7 +125,7 @@ const roofs = new Image();
 const styles = {
   row1: [0, 1, 3], row2: [4, 3, 8], food: [1, 5, 0], shop: [3, 4, 1],
   wood1: [0, 2], wood2: [2, 1], kuti: [2, 0], store: [5, 8, 8],
-  big: [0], vihara: [6], clinic: [7], police: [7], mart: [7], garage: [8],
+  big: [0], vihara: [6], clinic: [7], police: [7], school: [0], mart: [7], garage: [8],
   hall: [0], pump: [5], barber: [4], raft: [1]
 };
 roofs.onload = () => {
