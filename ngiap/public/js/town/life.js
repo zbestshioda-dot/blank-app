@@ -2,7 +2,7 @@
 // กติกาเรียกจาก sim.js (คนเดียวและเซิร์ฟเวอร์) · บทพูดใช้ฝั่งหน้าเว็บ
 (root => {
 const VO = typeof module !== 'undefined' ? require('./voice.js') : root.VOICE;
-const TR = typeof module !== 'undefined' ? require('./trait.js') : root.TRAIT;
+const TR = typeof module !== 'undefined' ? require('./trait.js') : root.TRAIT, PL = typeof module !== 'undefined' ? require('./place.js') : root.PLACE;
 const DAY = 2880, hyp = Math.hypot, cl = (v, a, b) => v < a ? a : v > b ? b : v, EVE = 1800; // หกโมงเย็น
 // ---------- บท ----------
 // เสียงตามสายทุกเย็น วันที่ 1–40 (GDD 17) ห้ามเฉลยว่าใครพูดในข่าวหรือหน้าโปรโมต
@@ -78,20 +78,20 @@ const spots = m => {
 };
 const SEATS = ['sofa', 'chair', 'pew', 'bed'];
 const near = (p, o) => hyp(cl(p.x, o.x, o.x + o.w) - p.x, cl(p.y, o.y, o.y + o.h) - p.y);
-const seat = (g, p) => g.m.props.find(o => SEATS.includes(o.k) && !o.gone && Math.abs(o.x - p.x) < 5 && near(p, o) < 1.15);
+const seat = (g, p) => g.m.props.find(o => SEATS.includes(o.k) && !o.gone && Math.abs(o.x - p.x) < 5 && near(p, o) < 1.15) || g.things.find(t => t.k === 'stool' && hyp(t.x - p.x, t.y - p.y) < 1.15);
 // วิทยุตั้งอยู่บนโต๊ะตัวแรกของทุกบ้าน
 const radios = m => m.radios || (m.radios = m.builds.filter(b => b.loot === 'home').map(b => m.props.find(p => p.k === 'table' && p.b === b.id)).filter(Boolean).map((o, i) => ({ i, x: o.x + o.w / 2, y: o.y + o.h / 2, b: o.b, o })));
 const airing = (g, r) => !r.o.gone && g.rad.some(q => q[0] === r.i);
 const hear = (g, p, d = 7) => radios(g.m).find(r => airing(g, r) && hyp(r.x - p.x, r.y - p.y) < d);
-// ความสบายของบ้าน 0–4: ที่นั่ง แสงไฟ เสียงวิทยุ และปิดมิดชิด
-const comfort = (g, b) => { if (b < 0) return []; const B = g.m.builds[b], inB = o => o.x >= B.x && o.x < B.x + B.w && o.y >= B.y && o.y < B.y + B.h, L = []; if (g.m.props.some(o => ['sofa', 'chair', 'pew'].includes(o.k) && !o.gone && inB(o))) L.push('ที่นั่ง'); if (g.on1 || g.things.some(t => t.on && inB(t) && (t.k === 'lamp' || t.k === 'light' && g.hot(b)))) L.push('แสงไฟ'); if (g.sealed(b)) L.push('ปิดมิดชิด'); if (radios(g.m).some(r => r.b === b && airing(g, r))) L.push('เสียงวิทยุ'); return L; };
+// ความสบายของบ้าน 0–4: ที่นั่ง แสงไฟ เสียงวิทยุ และปิดมิดชิด · ของแต่งบ้านนับแยกใน place.js (deco 0–3)
+const comfort = (g, b) => { if (b < 0) return []; const B = g.m.builds[b], inB = o => o.x >= B.x && o.x < B.x + B.w && o.y >= B.y && o.y < B.y + B.h, L = []; if (g.m.props.some(o => ['sofa', 'chair', 'pew'].includes(o.k) && !o.gone && inB(o)) || g.things.some(t => t.k === 'stool' && inB(t))) L.push('ที่นั่ง'); if (g.on1 || g.things.some(t => t.on && inB(t) && (t.k === 'lamp' || t.k === 'light' && g.hot(b)))) L.push('แสงไฟ'); if (g.sealed(b)) L.push('ปิดมิดชิด'); if (radios(g.m).some(r => r.b === b && airing(g, r))) L.push('เสียงวิทยุ'); return L; };
 const feel = (p, v) => { p.mind = cl(p.mind + v, 0, 100); if (p.mind < p.td.low) p.td.low = p.mind; };
 
 function body(g, p, dt, ct) {
   const b = g.inside(p.x, p.y), chased = p.grabs.length || g.z.some(z => z.by === p && z.st === 'grab' || z.st === 'chase' && Math.abs(z.x - p.x) < 7 && Math.abs(z.y - p.y) < 7), rest = p.act && p.act.k === 'sit', td = p.td;
   // ใจ: เสียเพราะมืด ถูกไล่ หิว เปียก · คืนด้วยบ้าน เพื่อน วิทยุ ของร้อน การนั่งและนอน
   let v = -100 / (DAY * 4); if (chased) v -= 100 / 1200; else if (g.lit < .3 && !p.light && !(p.torch > 0) && b < 0) v -= 100 / 1500 * TR.val(p, 'dark'); if (p.food < 25 || p.water < 25) v -= 100 / 3000; if (p.wet > 60) v -= 100 / 3000; if (p.gore > 60 || p.gore > 25 && TR.has(p, 'blood')) v -= 100 / 5000 * TR.val(p, 'blood');
-  if (!chased) { if (g.co && g.ps.some(q => q !== p && !q.st && !q.away && hyp(q.x - p.x, q.y - p.y) < 6)) v += 100 / 1500; if (hear(g, p)) v += 100 / 1200; if (g.ours(b)) v += 100 / (b === g.base ? 1800 : 3000); if (p.slp) v += 100 / 700; if (rest) v += (1.6 + (b >= 0 ? .5 * comfort(g, b).length : 0)) * dt / Math.max(ct, 1e-6); } feel(p, v * ct);
+  if (!chased) { if (g.co && g.ps.some(q => q !== p && !q.st && !q.away && hyp(q.x - p.x, q.y - p.y) < 6)) v += 100 / 1500; if (hear(g, p)) v += 100 / 1200; if (g.ours(b)) v += 100 / (b === g.base ? 1800 : 3000) * (1 + .2 * PL.deco(g, b).length); if (p.slp) v += 100 / 700; if (rest) v += (1.6 + (b >= 0 ? .5 * comfort(g, b).length + .25 * PL.deco(g, b).length : 0)) * dt / Math.max(ct, 1e-6); } feel(p, v * ct);
   // เปียก: ตากฝนราวนาทีครึ่งก็ชุ่ม เข้าที่ร่มค่อยๆ แห้ง ใกล้เตาหรือตะเกียงแห้งเร็ว · เปียกนานแล้วเป็นไข้
   if (b < 0 && g.rain > .5 && !p.slp && !g.cab(p)) p.wet = Math.min(100, p.wet + ct * 100 / (p.coat ? 400 : 90)); else if (p.wet > 0) p.wet = Math.max(0, p.wet - ct * 100 / (g.things.some(t => t.k === 'lamp' && t.on && hyp(t.x - p.x, t.y - p.y) < 2.5) ? 90 : b >= 0 ? 420 : 260));
   if (p.wet > 70) { if ((p.chill += ct) > 700) { p.chill = 0; if (!(p.ill > 0)) { p.ill = DAY / 2; g.emit({ k: 'chill' }); } } } else if (p.chill > 0) p.chill = Math.max(0, p.chill - ct);
