@@ -510,7 +510,7 @@ class TownView extends View {
     }
   }
   // สายตาสั้น: เห็นใกล้
-  range(p) { const r = TRAIT.has(p, 'near') ? TRAIT.ALL.near.v : 26, f = this.g0 ? SKY.at(this.g0, p) : 0; return f ? r + (Math.min(r, 8.5) - r) * f : r; }
+  range(p) { const r = Math.min(TRAIT.has(p, 'near') ? TRAIT.ALL.near.v : 26, WOUND.sight(p)), f = this.g0 ? SKY.at(this.g0, p) : 0; return f ? r + (Math.min(r, 8.5) - r) * f : r; }
   // แนวเล็งของปืน: ยิ่งค้างยิ่งแคบ
   bead(g, c, p) { const W = SIM.WEAPON[g.weapon.k]; if (!W.gun) return 0; const a = GUN.wide(W) * (W.hits > 1 ? 1 : 1.6 - p.charge * 1.2); c.strokeStyle = p.charge > .95 ? '#fff3c9' : 'rgba(236,232,212,.6)'; c.lineWidth = .05; for (const s of [-1, 1]) { const A = p.a + a * s, d = Math.min(W.far, g.ray(p.x, p.y, A, W.far)); c.beginPath(); c.moveTo(p.x + Math.cos(A) * .9, p.y + Math.sin(A) * .9); c.lineTo(p.x + Math.cos(A) * d, p.y + Math.sin(A) * d); c.stroke(); } return 1; }
 }

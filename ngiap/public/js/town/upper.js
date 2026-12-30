@@ -92,7 +92,7 @@ function press(g, p, s) {
 }
 // deep = น้ำข้างล่างลึกเท่าไร · โดดลงน้ำไม่เจ็บ
 function done(g, p, s, climb, deep) {
-  if (s.k === 'jump') { [p.x, p.y] = land(g, s.to); p.open = null; g.emit({ k: 'stair', up: 0 }); g.noise(p.x, p.y, 9, 'p'); if (deep >= .6) return; p.hp = Math.max(1, p.hp - 4); if (g.rnd() < .3) { p.leg = 5; g.emit({ k: 'sprain' }); } return; }
+  if (s.k === 'jump') { [p.x, p.y] = land(g, s.to); p.open = null; g.emit({ k: 'stair', up: 0 }); g.noise(p.x, p.y, 9, 'p'); if (deep >= .6) return; p.hp = Math.max(1, p.hp - 4); if (g.rnd() < .3) { const WD = typeof module !== 'undefined' ? require('./wound.js') : root.WOUND, b = WD.luck(g, 4) < .3 ? 2 : 1, at = WD.hurt(g, p, WD.pick(g, p, WD.LEGS), 0, b); g.emit({ k: b > 1 ? 'broke' : 'sprain', at }); } return; }
   if (shut(g, s)) { if (s.up) return; g.loft.h.push(s.b); g.emit({ k: 'loft' }); } climb(g, p, { ...s, to: land(g, s.to) });
 }
 

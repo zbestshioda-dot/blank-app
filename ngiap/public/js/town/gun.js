@@ -1,7 +1,7 @@
 // ปืนและหน้าไม้ (GDD 7.2–7.3): ปืนคือปุ่มฉุกเฉิน แรงแต่ดังทั้งย่าน กระสุนมีจำกัดทั้งเมือง · ไม่มี DOM
 // อาวุธยิง = WEAPON ที่มี gun: 1 · hp ของมันคือจำนวนนัดในลำกล้อง (max = เต็ม) จึงไม่มีวันพังและซ่อมไม่ได้
 (root => {
-const N = typeof module !== 'undefined', S = N ? require('../sim.js') : root.SIM, { DAY, I } = N ? require('./items.js') : root.ITEMS, SK = N ? require('./skills.js') : root.SKILL, LF = N ? require('./life.js') : root.LIFE, { WEAPON, adiff, hyp, cl } = S;
+const N = typeof module !== 'undefined', S = N ? require('../sim.js') : root.SIM, { DAY, I } = N ? require('./items.js') : root.ITEMS, SK = N ? require('./skills.js') : root.SKILL, LF = N ? require('./life.js') : root.LIFE, WD = N ? require('./wound.js') : root.WOUND, { WEAPON, adiff, hyp, cl } = S;
 const is = k => !!(WEAPON[k] && WEAPON[k].gun), h = (n, s) => { let v = Math.imul(n * 7331 ^ s * 9973, 1274126177); v ^= v >>> 15; return (Math.imul(v, 2246822519) >>> 0) / 4294967296; };
 // ของทั้งเมือง: ปืนพก 1 ลูกซอง 1 กระสุนพก 24 ลูกซอง 14 (นัดที่อยู่ในปืนตอนเจอนับรวมแล้ว) · [ของ จำนวน อาคาร ตู้]
 const PUT = [['pistol', 5, 'home', 'c'], ['round', 8, 'home', 'c'], ['round', 6, 'home', 's'], ['round', 5, 'hall', 'c'], ['shotgun', 2, 'mill', 'xr'], ['shell', 4, 'mill', 'xr'], ['shell', 4, 'store', 'xr'], ['shell', 4, '', 'car']], FAR = 55;
@@ -10,7 +10,7 @@ function place(g, s, put, far) { const m = g.m, at = {}; put.forEach(([k, n, loo
 const seed = (g, s) => { g.arms = place(g, s, PUT, FAR); };
 function stock(g, b, at = g.arms) { const L = at && at[b.id]; if (!L) return; delete at[b.id]; for (const [k, n] of L) { const e = g.mk(k, n); if (is(k)) e.hp = n; b.items.push(e); } }
 // ยิงนัดนี้จะโดนไหม: ง้างเล็งนานแม่นขึ้น ไกล เดิน หรือมือสั่นแม่นน้อยลง
-const aim = (p, W, d, q) => cl(.5 + .4 * q + SK.lv(p, 'gun') * .03 - .35 * d / W.far - (p.mv && p.mv !== 'still' ? .2 : 0) - (p.mind < 20 ? .15 : 0) - (p.arm ? .1 : 0), .08, .98);
+const aim = (p, W, d, q) => cl(.5 + .4 * q + SK.lv(p, 'gun') * .03 - .35 * d / W.far - (p.mv && p.mv !== 'still' ? .2 : 0) - (p.mind < 20 ? .15 : 0) - (p.arm ? .1 : 0) - (1 - WD.arms(p)) * .4, .08, .98);
 const wide = W => W.hits > 1 ? .38 : .13;
 // ใครอยู่ในแนวยิง ใกล้แนวเล็งก่อน (ลูกซองใกล้ตัวก่อน)
 function line(g, assist = .14) { const p = g.p, W = WEAPON[g.weapon.k], L = []; for (const z of g.z) { if (z.st === 'dead') continue; const d = hyp(z.x - p.x, z.y - p.y); if (d > W.far) continue; const a = Math.abs(adiff(Math.atan2(z.y - p.y, z.x - p.x), p.a)); if (a > wide(W) + (W.hits > 1 ? 0 : assist * .5) + .25 / Math.max(d, .5)) continue; if (g.los(p.x, p.y, z.x, z.y)) L.push([W.hits > 1 ? d : d * .4 + a * d * 2, z, d]); } return L.sort((a, b) => a[0] - b[0]).slice(0, W.hits); }

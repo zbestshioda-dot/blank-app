@@ -657,7 +657,7 @@ survivor.onload = () => {
     const ride = p.ride;
     const fall = p.collapse || 0;
     const breath = rest ? .022*Math.sin(rest.time*2.6) : p.st === 'down' ? .026*Math.sin((p.dn || 0)*4) : 0;
-    const limp = p.leg > 0 || p.wound || p.hp < 35;
+    const limp = p.leg > 0 || p.hp < 35 || (p.wnds ? WOUND.legs(p) < 1 : p.wound);
     const step = p.mv === 'still' ? 0 : Math.sin((p.walk || 0) * 3.4) * run;
     const shirt = ART.wardrobe && (p.outfit & 3);
     const pants = ART.wardrobe && ((p.outfit >> 2) & 3);
