@@ -461,7 +461,7 @@ class TownView extends View {
   sees(x, y) { const v = this.vis; if (!v) return false; let r = false; for (let i = 0, j = v.length - 2; i < v.length; j = i, i += 2) if (v[i + 1] > y !== v[j + 1] > y && x < (v[j] - v[i]) * (y - v[i + 1]) / (v[j + 1] - v[i + 1]) + v[i]) r = !r; return r; }
   // ประตูในบ้านหลังอื่นอยู่ใต้หลังคา เห็นเฉพาะที่ส่องผ่านหน้าต่างได้
   nailed(c, d) { FORTA.nailed(c, d); }
-  doors(m, x0, y0, w, h) { return m.doors.filter(d => !d.win && (d.out || (this.fade.get(d.b) ?? 1) < .5 || this.sees(d.x + .5, d.y + .5)) && d.x > x0 - 2 && d.x < x0 + w + 1 && d.y > y0 - 2 && d.y < y0 + h + 1); }
+  doors(m, x0, y0, w, h) { return m.doors.filter(d => !d.win && d.x > x0 - 2 && d.x < x0 + w + 1 && d.y > y0 - 2 && d.y < y0 + h + 1 && (d.out || (this.fade.get(d.b) ?? 1) < .5 || this.sees(d.x + .5, d.y + .5))); }
   // เรือลอดใต้สะพาน: ส่วนที่อยู่ใต้พื้นเห็นแค่เงาจางๆ
   boat(g, c, q, V, now) {
     const d = q.by >= 0 ? g.ps.find(p => p.id === q.by) : null, o = d || q; if (!V(o.x, o.y)) return; const D = g.m.decks.filter(e => Math.abs((e[0] + e[2]) / 2 - o.x) < 12 && Math.abs((e[1] + e[3]) / 2 - o.y) < 12), one = () => { c.save(); c.translate(o.x, o.y); c.rotate(o.a); vessel(c, q, this.rideTime ?? now, !!d && d.mv !== 'still'); c.restore(); }, box = e => c.rect(e[0], e[1], e[2] - e[0] + 1, e[3] - e[1] + 1);
@@ -469,7 +469,7 @@ class TownView extends View {
   }
   under(g, c, x0, y0, w, h, now) {
     const m = g.m, R = (k, x, y, a, b) => { c.fillStyle = k; c.fillRect(x, y, a, b); }, O = (k, x, y, r, q = r) => { c.fillStyle = k; c.beginPath(); c.ellipse(x, y, r, q, 0, 0, TAU); c.fill(); }, V = (x, y) => x > x0 - 2 && x < x0 + w + 2 && y > y0 - 2 && y < y0 + h + 2;
-    PADDYART.under(g, c, x0, y0, w, h);
+    PADDYART.under(g, c, x0, y0, w, h); EASTART.under(g, c, x0, y0, w, h);
     for (const d of m.doors) { if (!V(d.x, d.y)) continue; c.save(); c.translate(d.x, d.y); if (d.side) { c.translate(.5, .5); c.rotate(Math.PI / 2); c.translate(-.5, -.5); }
       if (d.win) { R('#59605a', 0, .24, 1, .54); if (d.broken) { R('#a9b3a8', 0, .3, 1, .08); c.fillStyle = '#b9d3cf'; for (let i = 0; i < 4; i++) { c.beginPath(); c.moveTo(i * .27, .6); c.lineTo(i * .27 + .12, .42); c.lineTo(i * .27 + .2, .6); c.fill(); } } else if (ART.rooms) ART.rooms(c, 13, 0, .24, 1, .54); else { R('#c9c1a4', 0, .28, 1, .46); R('#a9cbc8', .07, .38, .4, .26); R('#a9cbc8', .53, .38, .4, .26); R('rgba(255,255,255,.4)', .12, .4, .1, .22); } if (d.cur) { for (let i = 0; i < 6; i++) R(i % 2 ? '#5a3d63' : '#6b4a75', i / 6, .3, .17, .4); } }
       if (d.win) FORTA.nailed(c, d); c.restore(); }

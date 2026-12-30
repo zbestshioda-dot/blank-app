@@ -9,12 +9,14 @@ const h = (n, s) => { let v = Math.imul(n * 5171 ^ s * 6151, 1274126177); v ^= v
 // [แบบ x y สี เสียอะไร น้ำมัน] · คันใกล้บ้านซ่อมง่ายสุด กระบะหน้าอู่คือเป้าหมายใหญ่
 const AT = [[2, 110, 63.5, 0, 2, 2], [2, 142, 161, 1, 1, 1.5], [3, 130, 137, 0, 3, 6], [3, 200, 52, 1, 4, 10]], CELL = 3;
 function spot(g, k, x0, y0) { const K = KIND[k], a = k > 2 ? 1.25 : .4; for (let r = 0; r < 14; r += .5) for (let i = 0; i < 16; i++) { const x = x0 + Math.cos(i * .3927) * r, y = y0 + Math.sin(i * .3927) * r; if ([-a, 0, a].every(d => g.free(x + d, y, K.r + .1) && g.inside(x + d, y) < 0) && !g.piles.some(q => q.bike && hyp(q.x - x, q.y - y) < 2.5)) return [x, y]; } return null; }
-function spawn(g, s) {
-  g.motors = 1; g.spare = {}; const m = g.m, put = (b, k) => { if (b) (g.spare[b.id] = g.spare[b.id] || []).push(k); }, L = f => m.boxes.filter(b => !b.items && b.b !== m.home && !(b.b >= 0 && (m.builds[b.b].raft || m.builds[b.b].top || m.builds[b.b].cop)) && f(b)), any = (A, i) => A[Math.floor(h(i, s) * A.length)];
-  AT.forEach(([k, x0, y0, c, fl, gas], i) => { const at = spot(g, k, x0, y0); if (!at) return; g.piles.push({ id: 'p' + g.tid++, x: at[0], y: at[1], items: [], n: 999, bike: k, by: -1, fl, gas: gas + Math.round(h(i + 5, s) * 3) / 2, hp: 55 + Math.floor(h(i + 9, s) * 35), key: 0, on: 0, c, a: h(i, s) < .5 ? 0 : 3.14, u: 0, name: BK.CLASS[k].name });
+function spawn(g, s) { g.motors = 1; g.spare = {}; park(g, s, AT, 0); }
+// n0 = ลำดับเริ่ม: ฝั่งตะวันออกเพิ่มทีหลัง (ไม่แถมเซลล์แบต)
+function park(g, s, list, n0) {
+  const m = g.m, put = (b, k) => { if (b) (g.spare[b.id] = g.spare[b.id] || []).push(k); }, L = f => m.boxes.filter(b => !b.items && b.b !== m.home && !(b.b >= 0 && (m.builds[b.b].raft || m.builds[b.b].top || m.builds[b.b].cop)) && f(b)), any = (A, i) => A[Math.floor(h(i, s) * A.length)];
+  list.forEach(([k, x0, y0, c, fl, gas], i) => { i += n0; const at = spot(g, k, x0, y0); if (!at) return; g.piles.push({ id: 'p' + g.tid++, x: at[0], y: at[1], items: [], n: 999, bike: k, by: -1, fl, gas: gas + Math.round(h(i + 5, s) * 3) / 2, hp: 55 + Math.floor(h(i + 9, s) * 35), key: 0, on: 0, c, a: h(i, s) < .5 ? 0 : 3.14, u: 0, name: BK.CLASS[k].name });
     // กุญแจอยู่ในบ้านแถวนั้น
     const near = d => L(b => b.b >= 0 && 'csk'.includes(b.loot) && hyp(b.x - at[0], b.y - at[1]) < d); let A = near(42); if (!A.length) A = near(70); if (!A.length) A = near(999); put(any(A, i + 21), KIND[k].key); });
-  const S = L(b => b.b >= 0 && m.builds[b.b].loot === 'garage'), C = L(b => b.loot === 'car'); for (let i = 0; i < CELL; i++) put(i ? any(C, i + 31) : any(S, 31) || any(C, 31), 'cell');
+  if (n0) return; const S = L(b => b.b >= 0 && m.builds[b.b].loot === 'garage'), C = L(b => b.loot === 'car'); for (let i = 0; i < CELL; i++) put(i ? any(C, i + 31) : any(S, 31) || any(C, 31), 'cell');
 }
 const stock = (g, b) => { const L = g.spare && g.spare[b.id]; if (!L) return; delete g.spare[b.id]; for (const k of L) b.items.push(g.mk(k)); };
 
@@ -72,5 +74,5 @@ function run(g, dt) {
   }
 }
 const row = q => [q.bike, q.c, q.by < 0 || q.bike > 3 ? Math.ceil(q.gas * 2) / 2 : 0, q.by < 0 || q.bike > 3 ? Math.ceil(q.hp / 5) * 5 : 0, q.on, q.key], read = a => ({ bike: a[0], c: a[1], gas: a[2], hp: a[3], on: a[4], key: a[5] });
-const MOTOR = { KIND, AT, TIME, spawn, stock, need, lack, start, done, drive, scar, run, row, read, dash }; if (N) module.exports = MOTOR; else root.MOTOR = MOTOR;
+const MOTOR = { KIND, AT, TIME, spawn, park, stock, need, lack, start, done, drive, scar, run, row, read, dash }; if (N) module.exports = MOTOR; else root.MOTOR = MOTOR;
 })(typeof window !== 'undefined' ? window : globalThis);

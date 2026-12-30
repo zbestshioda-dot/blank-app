@@ -2,16 +2,18 @@
 // เลขบ้าน เลขตู้ เลขประตูต่อท้ายเสมอ · ตึกใหม่กว่าต้องส่งตึกก่อนหน้ามาใน prev ให้เลขเรียงต่อกัน
 (root => {
 const hyp = Math.hypot;
+// ปูพื้นที่จำไว้ (ทีละแถว) กลับลงแมพ
+function lay(m, p) { p.f.forEach((r, j) => { const a = p.i + j * m.W; for (let x = 0; x < p.w; x++) m.floor[a + x] = r[x]; m.solid.set(p.s[j], a); m.tint.set(p.t[j], a); }); }
 // รัน f แล้วเก็บส่วนที่เพิ่มกับพื้นที่เปลี่ยน คืนแมพให้เหมือนเดิม · f คืนอาคาร
 function grab(K, rect, prev, f) {
-  const { at, floor, solid, tint, L } = K, [x0, y0, x1, y1] = rect, ground = []; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const i = at(x, y); ground.push([i, floor[i], solid[i], tint[i]]); }
+  const { at, floor, solid, tint, L } = K, [x0, y0, x1, y1] = rect, copy = () => { const p = { i: at(x0, y0), w: x1 - x0 + 1, f: [], s: [], t: [] }; for (let y = y0; y <= y1; y++) { const a = at(x0, y), b = a + p.w; p.f.push(floor.slice(a, b)); p.s.push(solid.slice(a, b)); p.t.push(tint.slice(a, b)); } return p; }, ground = copy();
   const was = Object.fromEntries(Object.keys(L).map(k => [k, L[k].length])); for (const s of prev) for (const k in L) L[k].push(...s.parts[k]); const n = Object.fromEntries(Object.keys(L).map(k => [k, L[k].length]));
-  const { b, ...more } = f(n), parts = {}; for (const k in L) { parts[k] = L[k].splice(n[k]); L[k].length = was[k]; } const plot = ground.map(([i]) => [i, floor[i], solid[i], tint[i]]); for (const [i, fl, s, t] of ground) { floor[i] = fl; solid[i] = s; tint[i] = t; }
+  const { b, ...more } = f(n), parts = {}; for (const k in L) { parts[k] = L[k].splice(n[k]); L[k].length = was[k]; } const plot = copy(); lay({ floor, solid, tint, W: K.W }, ground);
   return { id: b.id, x: b.x, y: b.y, w: b.w, h: b.h, rect, parts, plot, ...more };
 }
 // ลงดิน: เอาตึกมาวาง แล้วขยับของที่เคยอยู่ตรงนั้นออกมาข้างนอก · c.cut = ต้นไม้ที่ถูกตัด
 function land(g, c, note) {
-  const m = g.m; if (!c.parts) return; for (const p of c.cut || []) p.gone = 1; for (const k in c.parts) m[k].push(...c.parts[k]); for (const [i, f, s, t] of c.plot) { m.floor[i] = f; m.solid[i] = s; m.tint[i] = t; } for (const d of c.parts.doors) g.dg.set(d.y * m.W + d.x, d); c.parts = c.plot = null; m.hgt = null; g.fields.clear(); g.gen++;
+  const m = g.m; if (!c.parts) return; for (const p of c.cut || []) p.gone = 1; for (const k in c.parts) m[k].push(...c.parts[k]); lay(m, c.plot); for (const d of c.parts.doors) g.dg.set(d.y * m.W + d.x, d); c.parts = c.plot = null; m.hgt = null; g.fields.clear(); g.gen++;
   if (note) { let at = null; for (let r = 0; r < 9 && !at; r++) for (const x of [note.x, note.x - r, note.x + r]) if (!at && !m.solid[Math.floor(note.y) * m.W + Math.floor(x)]) at = x; g.notes.push({ ...note, x: at }); } clearOut(g, c);
 }
 const within = (c, o, r = .6) => (c.all || [c]).some(c => o.x > c.x - r && o.x < c.x + c.w + r && o.y > c.y - r && o.y < c.y + c.h + r);

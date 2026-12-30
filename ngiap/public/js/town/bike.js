@@ -13,10 +13,10 @@ const HALF = { [CART]: [.5, .3], 1: [.4, .2], 2: [.75, .3], 3: [1.75, .82], 4: [
 const h = (n, s) => { let v = Math.imul(n ^ s * 7919, 1274126177); v ^= v >>> 15; return (Math.imul(v, 2246822519) >>> 0) / 4294967296; };
 // หาที่ว่างกลางแจ้งใกล้จุดนั้น
 function spot(g, x0, y0, m) { for (let r = 0; r < 6; r += .5) for (let k = 0; k < 12; k++) { const x = x0 + Math.cos(k * .524) * r, y = y0 + Math.sin(k * .524) * r; if (g.free(x, y, m) && g.inside(x, y) < 0) return [x, y]; } return null; }
-function carts(g, seed) { g.carts = 1; WAGON.forEach(([x, y, f], i) => { const at = spot(g, x, y, .5); if (at) g.piles.push({ id: 'p' + g.tid++, x: at[0], y: at[1], items: [], n: 999, bike: CART, by: -1, fl: f ?? (h(i + 41, seed) < .5 ? 1 : 0), a: +(h(i + 7, seed) * 6.28).toFixed(2), u: 0, name: CLASS[CART].name }); }); }
-function spawn(g, seed) {
+function carts(g, seed, list = WAGON, n0 = 0) { g.carts = 1; list.forEach(([x, y, f], i) => { i += n0; const at = spot(g, x, y, .5); if (at) g.piles.push({ id: 'p' + g.tid++, x: at[0], y: at[1], items: [], n: 999, bike: CART, by: -1, fl: f ?? (h(i + 41, seed) < .5 ? 1 : 0), a: +(h(i + 7, seed) * 6.28).toFixed(2), u: 0, name: CLASS[CART].name }); }); }
+function spawn(g, seed, list = AT, n0 = 0) {
   g.wheels = 1; for (const o of g.m.props.filter(o => o.k === 'bike' && !o.gone)) g.rid(o);
-  AT.forEach(([x0, y0, f], i) => { const at = spot(g, x0, y0, .45); if (!at) return; const q = h(i + 11, seed); g.piles.push({ id: 'p' + g.tid++, x: at[0], y: at[1], items: [], n: 999, bike: 1, by: -1, fl: f ?? (q < .35 ? 0 : q < .7 ? 1 : q < .85 ? 2 : 3), a: +(h(i, seed) * 6.28).toFixed(2), u: 0, name: NAME }); });
+  list.forEach(([x0, y0, f], i) => { i += n0; const at = spot(g, x0, y0, .45); if (!at) return; const q = h(i + 11, seed); g.piles.push({ id: 'p' + g.tid++, x: at[0], y: at[1], items: [], n: 999, bike: 1, by: -1, fl: f ?? (q < .35 ? 0 : q < .7 ? 1 : q < .85 ? 2 : 3), a: +(h(i, seed) * 6.28).toFixed(2), u: 0, name: NAME }); });
 }
 const of = (g, p) => p.bike ? g.piles.find(q => q.id === p.bike) : null, free = q => q.bike && q.by < 0;
 const heavy = (q, w) => q.items.reduce((a, e) => a + w(e.k) * e.n, 0);

@@ -29,12 +29,13 @@ const lit = (g, x, y) => { const b = g.inside(x, y); return b >= 0 && g.m.ward.i
 const lights = g => g.hot(g.m.hosp) && !g.wd.cut ? [[-6, -5], [6, -5], [-6, 5], [6, 5]].map(([a, b]) => ({ x: g.m.pad.x + a, y: g.m.pad.y + b, r: 7 })).concat({ x: g.m.tx.x, y: g.m.tx.y, r: 4 }) : [];
 // ถนนหน้าที่พัก (ฝูงใหญ่เดินไปทางนั้น)
 const front = (g, b) => !b ? [80, 70] : b.y >= g.m.town ? [80, 273] : [b.x + b.w / 2, b.y > 300 ? 329 : b.y > 240 ? 273 : b.y > 100 ? 141 : 70];
-const horde = (g, b) => { const s = b && b.y > 240; return g.rnd() < .5 ? s ? [6, 270, 14, 277] : [6, 66, 14, 73] : s ? [240, 270, 249, 277] : [240, 138, 249, 145]; };
+// บ้านฝั่งตะวันออก: มาจากสองปลายถนนฝั่งนั้น · ปลายที่มีคนยืนอยู่ใกล้ไม่ใช้
+const horde = (g, b) => { const s = b && b.y > 240, e = b && b.x > 250 ? 256 : 0, L = [s ? [6 + e, 270, 14 + e, 277] : [6 + e, 66, 14 + e, 73], s ? [240 + e, 270, 249 + e, 277] : [240 + e, 138, 249 + e, 145]], i = g.rnd() < .5 ? 0 : 1, busy = ([x0, y0, x1, y1]) => g.ps.some(p => g.on(p) && Math.hypot(p.x - (x0 + x1) / 2, p.y - (y0 + y1) / 2) < 30); return busy(L[i]) && !busy(L[1 - i]) ? L[1 - i] : L[i]; };
 // ของที่แก้วหาไว้ เครื่องปั่นไฟหลังตึก และผู้ติดเชื้อของเมืองล่าง · old = เซฟที่เริ่มก่อนมีเมืองล่าง
 function seed(g, old) {
   const m = g.m, h = m.builds[m.hosp]; g.south = 1; for (const d of m.doors) if (m.ward.includes(d.b) && d.b !== m.hosp) { d.lock = 0; d.open = 1; } else if (d.b === m.hosp && d.front && !d.win) d.lock = 0;
   g.things.push({ id: g.tid++, k: 'gen', x: h.x + 4.5, y: h.y + 16.5, n: 0, on: 0, cd: 0, left: 0, b: m.hosp, fl: 1, lq: 0 }); const o = VO.notes(m).find(n => n.s === 'kaew3'), q = g.pile(o.x, o.y + 1, []); g.put(q.items, g.mk('wire', 3)); g.put(q.items, g.mk('tape', 2));
-  if (!old) return; const S = g.m.start; for (const [n, x0, y0, x1, y1] of m.zones) if (y0 >= 270) for (let i = 0; i < n; i++) g.drop1(x0, y0, x1, y1, S, 16);
+  if (!old) return; const S = g.m.start; for (const [n, x0, y0, x1, y1] of m.zones) if (y0 >= 270 && x0 < 250) for (let i = 0; i < n; i++) g.drop1(x0, y0, x1, y1, S, 16);
   for (const b of m.builds) if (b.id >= m.south && !b.top && !b.cop && !m.ward.includes(b.id) && g.rnd() < .5) g.drop1(b.x + 1, b.y + 1, b.x + b.w - 2, b.y + b.h - 2, S, 0);
 }
 const vial = g => { const L = g.m.boxes.filter(b => b.b === g.m.lab && 'cr'.includes(b.loot)); return L[(g.serum || 0) % L.length].id; };   // เซรุ่มหลอดที่สองของเมือง ชั้น 3
