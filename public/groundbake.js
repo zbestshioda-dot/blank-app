@@ -62,15 +62,16 @@ const gAhead = { x: 0, y: 0, dx: 0, dy: 0 };
 function groundAhead(A, cx0, cy0, cx1, cy1) {   // at most one piece per frame, and only on a frame that baked nothing else
   const g = gAhead, mx = cx0 + cx1 - g.x, my = cy0 + cy1 - g.y; g.x = cx0 + cx1; g.y = cy0 + cy1;
   if (mx || my) { g.dx = Math.sign(mx); g.dy = Math.sign(my); }   // which way the view last moved (in pieces)
-  gNeed = (cx1 - cx0 + 2) * (cy1 - cy0 + 2) + 2;
+  gNeed = IOS ? (cx1 - cx0 + 2) * (cy1 - cy0 + 2) + 2 : (cx1 - cx0 + 3) * (cy1 - cy0 + 3) + 2;   // (an iPhone has less room: only the side you walk to)
   trimGroundCache();   // retire one extra piece per frame after the viewport shrinks
-  if (gBuilt || (!g.dx && !g.dy)) return;
+  if (gBuilt) return; if (gJob && gJob.A !== A) gJob = null; if (gJob) { bakeRun(gJob, 2); return; } if (IOS && !g.dx && !g.dy) return;
   const tryAt = (cx, cy) => {   // (pieces past the map's edge too: they carry its land on)
    
-    if (gCache.has(A.id + ':' + cx + ',' + cy + '|' + gSun)) return false; groundChunk(A, cx, cy); return true; };
+    if (gCache.has(A.id + ':' + cx + ',' + cy + '|' + gSun)) return false; gJob = bakeStart(A, cx, cy, A.id + ':' + cx + ',' + cy + '|' + gSun); bakeRun(gJob, 2); return true; };
   const ax = g.dx > 0 ? cx1 + 1 : cx0 - 1, ay = g.dy > 0 ? cy1 + 1 : cy0 - 1;
   if (g.dx) for (let cy = cy0 - (g.dy < 0); cy <= cy1 + (g.dy > 0); cy++) if (tryAt(ax, cy)) return;
   if (g.dy) for (let cx = cx0; cx <= cx1; cx++) if (tryAt(cx, ay)) return;
+  if (!IOS) for (let cy = cy0 - 1; cy <= cy1 + 1; cy++) for (let cx = cx0 - 1; cx <= cx1 + 1; cx++) if ((cy < cy0 || cy > cy1 || cx < cx0 || cx > cx1) && tryAt(cx, cy)) return;   // then all round, for when you turn
 }
 const nightAt = h => clamp((0.2 - Math.cos((h / 24 - 0.5) * Math.PI * 2)) / 1.2, 0, 0.55);
 function sunKey(A) { if (NOFX || HALF_ATLAS) return '';   // 📱 phones (16 Dec): no baked sun shadows either: every game hour each piece on screen was baked again (stutter every minute)
@@ -81,7 +82,7 @@ const SOFTN = new Set(), SOFT = new Map();   // names missing in the piece being
 const gFree = o => { if (o.close) o.close(); else o.width = o.height = 0; };
 function clearGroundCache() {
   for (const image of gCache.values()) gFree(image);
-  gCache.clear();
+  gCache.clear(); gJob = null;
   gLast.clear(); SOFT.clear();
 }
 function trimGroundCache() {
@@ -92,47 +93,63 @@ function trimGroundCache() {
   gLast.delete(key.slice(0, key.lastIndexOf('|')));
 }
 function groundChunk(A, cx, cy) {
-  const cell = A.id + ':' + cx + ',' + cy, key = cell + '|' + gSun; let c = gCache.get(key);
+  const cell = A.id + ':' + cx + ',' + cy, key = cell + '|' + gSun; const c = gCache.get(key);
   if (c && !(gBuilt < 1 && SOFT.get(key)?.filter(n => !bldImg(n)).length === 0)) { gCache.delete(key); gCache.set(key, c); return c; }
   const old = gLast.get(cell), oc = old && gCache.get(old);
   if (oc && (gBuilt >= 1 || performance.now() - gRebakeT < 150)) return oc;   // the sun moved: keep the last piece a moment, one is redrawn per frame (phones hitched redrawing two)
   gBuilt++; if (oc) gRebakeT = performance.now();
-  const GD = DPR_LOW ? Math.min(DPR, 1) : DPR;   // 🐢 slow phone: the ground is baked at 1x (characters keep the full-sharp screen)
-  c = document.createElement('canvas'); c.width = c.height = Math.ceil(GCH * TS * GD);
-  const g = c.getContext('2d'); g.setTransform(GD, 0, 0, GD, 0, 0); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high"; SOFTN.clear();
-  const tx0 = cx * GCH, ty0 = cy * GCH, tx1 = Math.min(tx0 + GCH, A.x + A.w), ty1 = Math.min(ty0 + GCH, A.y + A.h);
-  ctx = g;
-  try {
-    if (A.kind !== 'room' && (tx0 < A.x || ty0 < A.y || tx0 + GCH > A.x + A.w || ty0 + GCH > A.y + A.h))   // past the map's edge: the edge's land carries on (its sea stays live, drawn under the piece)
-      for (let ty = ty0; ty < ty0 + GCH; ty++) for (let tx = tx0; tx < tx0 + GCH; tx++) {
-        if (tx >= A.x && tx < A.x + A.w && ty >= A.y && (ty < A.y + A.h || A.gateS)) continue;
-        if (WOOD[A.id]) {
-          const x = (tx - tx0) * TS, y = (ty - ty0) * TS;
-          tex(A.toxic ? 'tx_g1' : 'g_grass', tx, ty, x, y);
-          if (!A.toxic) fieldDetail('.', tx, ty, x, y);
-          continue;
-        }
-        let ch = G.map.tiles[clamp(ty, A.y, A.y + A.h - 1)][clamp(tx, A.x, A.x + A.w - 1)] === 'w' ? 'w' : G.map.tiles[clamp(ty, A.y + 1, A.y + A.h - 2)][clamp(tx, A.x + 1, A.x + A.w - 2)];
-        if (ch === 's' && A.id !== 'town') ch = '.';   // (only the town has a beach at its edge)
-        if (ch !== 'w' && !(ch !== 's' && A.kind === 'map' && !A.yard && !A.gyard && tex('g_cliff', tx, ty, (tx - tx0) * TS, (ty - ty0) * TS))) drawTile(ch === 's' ? 's' : '.', tx, ty, (tx - tx0) * TS, (ty - ty0) * TS, 0);   // 🪨 past the map's edge: rock cliffs (12 Dec)
+  if (!gJob || gJob.key !== key) { const j = bakeStart(A, cx, cy, key); while (!bakeRun(j, 1e9)); }   // on screen and not there yet: now, at once
+  else { const j = gJob; while (!bakeRun(j, 1e9)); }   // half done ahead of time: only the rest
+  return gCache.get(key);
+}
+// 🧩 a piece is painted row by row (31 Dec, "lags when walking or riding"): painted whole in one frame it held the picture 20–90 ms each time new ground came near.
+// The pieces ahead are painted a few ms a frame (groundAhead), long before they come into view; only a piece that is needed this very frame is finished at once.
+let gJob = null;
+function bakeStart(A, cx, cy, key) {
+  const GD = DPR_LOW ? Math.min(DPR, 1) : DPR, c = document.createElement('canvas'); c.width = c.height = Math.ceil(GCH * TS * GD);   // 🐢 slow phone: the ground is baked at 1x (characters keep the full-sharp screen)
+  const g = c.getContext('2d'); g.setTransform(GD, 0, 0, GD, 0, 0); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
+  return { A, cx, cy, key, c, g, soft: new Set(), it: bakeRows(A, cx * GCH, cy * GCH) };
+}
+function bakeRun(j, ms) {   // true = finished and kept
+  const t = performance.now(); let end = false; SOFTN.clear(); ctx = j.g;   // (its own context: what one row leaves set, the next one finds, as when it was painted in one go)
+  try { do end = j.it.next().done; while (!end && performance.now() - t < ms); } catch (e) { if (gJob === j) gJob = null; throw e; } finally { ctx = mainCtx; }
+  for (const n of SOFTN) j.soft.add(n);
+  if (end) { if (gJob === j) gJob = null; bakeKeep(j); }
+  return end;
+}
+function* bakeRows(A, tx0, ty0) {
+  const tx1 = Math.min(tx0 + GCH, A.x + A.w), ty1 = Math.min(ty0 + GCH, A.y + A.h);
+  if (A.kind !== 'room' && (tx0 < A.x || ty0 < A.y || tx0 + GCH > A.x + A.w || ty0 + GCH > A.y + A.h))   // past the map's edge: the edge's land carries on (its sea stays live, drawn under the piece)
+    for (let ty = ty0; ty < ty0 + GCH; ty++) for (let tx = tx0; tx < tx0 + GCH; tx++) {
+      if (tx >= A.x && tx < A.x + A.w && ty >= A.y && (ty < A.y + A.h || A.gateS)) continue;
+      if (WOOD[A.id]) {
+        const x = (tx - tx0) * TS, y = (ty - ty0) * TS;
+        tex(A.toxic ? 'tx_g1' : 'g_grass', tx, ty, x, y);
+        if (!A.toxic) fieldDetail('.', tx, ty, x, y);
+        continue;
       }
-    let wet = false; for (let ty = Math.max(ty0, A.y); ty < ty1 && !wet; ty++) for (let tx = Math.max(tx0, A.x); tx < tx1; tx++) if (G.map.tiles[ty][tx] === 'w') { wet = true; break; }
-    if (wet) waterPaint(A, tx0, ty0, tx0 + GCH, ty0 + GCH, 0, 0);
-    for (let ty = Math.max(ty0, A.y); ty < ty1; ty++) for (let tx = Math.max(tx0, A.x); tx < tx1; tx++) { const ch = G.map.tiles[ty][tx]; if (ch !== 'w' && !(ch === 'p' && projWalk(tx, ty)) || inTXA(tx, ty)) drawTile(ch, tx, ty, (tx - tx0) * TS, (ty - ty0) * TS, 0); }   // 🔋 battery saver: still water baked in, not redrawn every frame
-    if (A.gateS) for (const f of [drawTile, drawEdges]) for (let ty = Math.max(ty0, A.y + A.h); ty < ty0 + GCH; ty++) for (let tx = Math.max(tx0, A.x); tx < tx1; tx++) { const sy = A.y + A.h - 2 + (ty - A.y) % 2, px = (tx - tx0) * TS, py = (ty - ty0) * TS; f === drawTile ? f(G.map.tiles[sy][tx], tx, sy, px, py, 0) : f(tx, sy, px, py); }   // a map you enter from the south: its road and lawn carry on past the gate
-    for (let ty = Math.max(ty0, A.y); ty < ty1; ty++) for (let tx = Math.max(tx0, A.x); tx < tx1; tx++) groundDeco(tx, ty, (tx - tx0) * TS, (ty - ty0) * TS);
-    for (let ty = Math.max(ty0, A.y); ty < ty1; ty++) for (let tx = Math.max(tx0, A.x); tx < tx1; tx++) drawEdges(tx, ty, (tx - tx0) * TS, (ty - ty0) * TS);
-    if (A.kind !== 'room') fallen(A, tx0, ty0);
-    if (A.kind !== 'room') for (let ty = Math.max(ty0, A.y) - 1; ty <= ty1; ty++) for (let tx = Math.max(tx0, A.x) - 1; tx <= tx1; tx++) bigDeco(tx, ty, (tx - tx0) * TS, (ty - ty0) * TS);   // 🪵 (ground.js) one square past the piece: an item cut by its edge carries on
-    woods(A, tx0, ty0);
-  } finally { ctx = mainCtx; }   // no curved blending round ponds, beaches and paths (user-set 17 Dec): sandPass/coastPass in ground.js stay unused
-  if (gSun) bakeShadows(g, c.width, A, tx0, ty0, +gSun);
+      let ch = G.map.tiles[clamp(ty, A.y, A.y + A.h - 1)][clamp(tx, A.x, A.x + A.w - 1)] === 'w' ? 'w' : G.map.tiles[clamp(ty, A.y + 1, A.y + A.h - 2)][clamp(tx, A.x + 1, A.x + A.w - 2)];
+      if (ch === 's' && A.id !== 'town') ch = '.';   // (only the town has a beach at its edge)
+      if (ch !== 'w' && !(ch !== 's' && A.kind === 'map' && !A.yard && !A.gyard && tex('g_cliff', tx, ty, (tx - tx0) * TS, (ty - ty0) * TS))) drawTile(ch === 's' ? 's' : '.', tx, ty, (tx - tx0) * TS, (ty - ty0) * TS, 0);   // 🪨 past the map's edge: rock cliffs (12 Dec)
+    }
+  let wet = false; for (let ty = Math.max(ty0, A.y); ty < ty1 && !wet; ty++) for (let tx = Math.max(tx0, A.x); tx < tx1; tx++) if (G.map.tiles[ty][tx] === 'w') { wet = true; break; }
+  if (wet) waterPaint(A, tx0, ty0, tx0 + GCH, ty0 + GCH, 0, 0);
+  for (let ty = Math.max(ty0, A.y); ty < ty1; ty++) { for (let tx = Math.max(tx0, A.x); tx < tx1; tx++) { const ch = G.map.tiles[ty][tx]; if (ch !== 'w' && !(ch === 'p' && projWalk(tx, ty)) || inTXA(tx, ty)) drawTile(ch, tx, ty, (tx - tx0) * TS, (ty - ty0) * TS, 0); } yield; }   // 🔋 battery saver: still water baked in, not redrawn every frame
+  if (A.gateS) for (const f of [drawTile, drawEdges]) for (let ty = Math.max(ty0, A.y + A.h); ty < ty0 + GCH; ty++) for (let tx = Math.max(tx0, A.x); tx < tx1; tx++) { const sy = A.y + A.h - 2 + (ty - A.y) % 2, px = (tx - tx0) * TS, py = (ty - ty0) * TS; f === drawTile ? f(G.map.tiles[sy][tx], tx, sy, px, py, 0) : f(tx, sy, px, py); }   // a map you enter from the south: its road and lawn carry on past the gate
+  for (let ty = Math.max(ty0, A.y); ty < ty1; ty++) { for (let tx = Math.max(tx0, A.x); tx < tx1; tx++) groundDeco(tx, ty, (tx - tx0) * TS, (ty - ty0) * TS); yield; }
+  for (let ty = Math.max(ty0, A.y); ty < ty1; ty++) { for (let tx = Math.max(tx0, A.x); tx < tx1; tx++) drawEdges(tx, ty, (tx - tx0) * TS, (ty - ty0) * TS); yield; }
+  if (A.kind !== 'room') fallen(A, tx0, ty0);
+  if (A.kind !== 'room') for (let ty = Math.max(ty0, A.y) - 1; ty <= ty1; ty++) { for (let tx = Math.max(tx0, A.x) - 1; tx <= tx1; tx++) bigDeco(tx, ty, (tx - tx0) * TS, (ty - ty0) * TS); yield; }   // 🪵 (ground.js) one square past the piece: an item cut by its edge carries on
+  woods(A, tx0, ty0);
+}   // no curved blending round ponds, beaches and paths (user-set 17 Dec): sandPass/coastPass in ground.js stay unused
+function bakeKeep({ A, cx, cy, key, c, g, soft }) {
+  const cell = A.id + ':' + cx + ',' + cy, old = gLast.get(cell), oc = old && gCache.get(old);
+  if (gSun) bakeShadows(g, c.width, A, cx * GCH, cy * GCH, +gSun);
   if (oc) { gCache.delete(old); gFree(oc); }
-  gLast.set(cell, key); if (SOFTN.size) SOFT.set(key, [...SOFTN]); else SOFT.delete(key);
+  gLast.set(cell, key); if (soft.size) SOFT.set(key, [...soft]); else SOFT.delete(key);
   gCache.set(key, c); trimGroundCache();
   // ⚡ hand the finished piece to the GPU once (ImageBitmap): a phone kept many canvases in slow memory and re-sent them every frame (ground 19 ms, 13 Dec)
   if (window.createImageBitmap) createImageBitmap(c).then(b => { if (gCache.get(key) === c) { gCache.set(key, b); c.width = c.height = 0; } else b.close(); }).catch(() => { });
-  return c;
 }
 let bakeBuf = null;
 function bakeShadows(g, W, A, tx0, ty0, h) {
