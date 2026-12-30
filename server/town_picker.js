@@ -33,7 +33,7 @@ function petHome(a, m) {
   const L = (a.hpet || []).filter(k => (a.pets || []).includes(k)), nm = a.pnames?.[id] || D.PETS[id].name;
   if (!m.on) { a.hpet = L.filter(k => k !== id); save(a); return toast(a, `${nm}ไม่ได้เดินเล่นในบ้านแล้ว`, '🐾', false); }
   if (!L.includes(id)) { if (L.length >= HOME_PETS) return toast(a, `เลี้ยงในบ้านได้ ${HOME_PETS} ตัว`, '🐾', false); L.push(id); }
-  a.hpet = L; if (a.pet === id) { a.pet = ''; sendRoster(); } save(a);
+  a.hpet = L; if (a.pet === id) { a.pet = ''; sendRoster(); } save(a);   // save-ok: it stays in a.pets, it only stops following
   return toast(a, `${nm}เข้าไปอยู่ในบ้านแล้ว`, '🐾');
 }
 
