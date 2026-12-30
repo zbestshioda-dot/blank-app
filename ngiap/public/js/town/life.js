@@ -1,6 +1,7 @@
 // ใช้ชีวิตในเมือง: ใจ ตัวเปียก คราบเลือด นั่งพัก วิทยุ ประกาศตอนเย็น เรื่องที่เกิดเองในเมือง นิสัยเก่าของผู้ติดเชื้อ สมุดประจำวัน · ไม่มี DOM
 // กติกาเรียกจาก sim.js (คนเดียวและเซิร์ฟเวอร์) · บทพูดใช้ฝั่งหน้าเว็บ
 (root => {
+const TR = typeof module !== 'undefined' ? require('./trait.js') : root.TRAIT;
 const DAY = 2880, hyp = Math.hypot, cl = (v, a, b) => v < a ? a : v > b ? b : v, EVE = 1800; // หกโมงเย็น
 // ---------- บท ----------
 // เสียงตามสายทุกเย็น วันที่ 1–40 (GDD 17) ห้ามเฉลยว่าใครพูดในข่าวหรือหน้าโปรโมต
@@ -85,7 +86,7 @@ const feel = (p, v) => { p.mind = cl(p.mind + v, 0, 100); if (p.mind < p.td.low)
 function body(g, p, dt, ct) {
   const b = g.inside(p.x, p.y), chased = p.grabs.length || g.z.some(z => z.by === p && z.st === 'grab' || z.st === 'chase' && Math.abs(z.x - p.x) < 7 && Math.abs(z.y - p.y) < 7), rest = p.act && p.act.k === 'sit', td = p.td;
   // ใจ: เสียเพราะมืด ถูกไล่ หิว เปียก · คืนด้วยบ้าน เพื่อน วิทยุ ของร้อน การนั่งและนอน
-  let v = -100 / (DAY * 4); if (chased) v -= 100 / 1200; else if (g.lit < .3 && !p.light && !(p.torch > 0) && b < 0) v -= 100 / 1500; if (p.food < 25 || p.water < 25) v -= 100 / 3000; if (p.wet > 60) v -= 100 / 3000; if (p.gore > 60) v -= 100 / 5000;
+  let v = -100 / (DAY * 4); if (chased) v -= 100 / 1200; else if (g.lit < .3 && !p.light && !(p.torch > 0) && b < 0) v -= 100 / 1500 * TR.val(p, 'dark'); if (p.food < 25 || p.water < 25) v -= 100 / 3000; if (p.wet > 60) v -= 100 / 3000; if (p.gore > 60 || p.gore > 25 && TR.has(p, 'blood')) v -= 100 / 5000 * TR.val(p, 'blood');
   if (!chased) { if (g.co && g.ps.some(q => q !== p && !q.st && !q.away && hyp(q.x - p.x, q.y - p.y) < 6)) v += 100 / 1500; if (hear(g, p)) v += 100 / 1200; if (b >= 0 && b === g.base) v += 100 / 1800; if (p.slp) v += 100 / 700; if (rest) v += (1.6 + (b >= 0 ? .5 * comfort(g, b).length : 0)) * dt / Math.max(ct, 1e-6); } feel(p, v * ct);
   // เปียก: ตากฝนราวนาทีครึ่งก็ชุ่ม เข้าที่ร่มค่อยๆ แห้ง ใกล้เตาหรือตะเกียงแห้งเร็ว · เปียกนานแล้วเป็นไข้
   if (b < 0 && g.rain > .5 && !p.slp) p.wet = Math.min(100, p.wet + ct * 100 / (p.coat ? 400 : 90)); else if (p.wet > 0) p.wet = Math.max(0, p.wet - ct * 100 / (g.things.some(t => t.k === 'lamp' && t.on && hyp(t.x - p.x, t.y - p.y) < 2.5) ? 90 : b >= 0 ? 420 : 260));

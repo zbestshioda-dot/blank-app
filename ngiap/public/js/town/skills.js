@@ -1,6 +1,7 @@
 // ฝีมือและอาชีพของเมืองเงียบ (GDD 11): เก่งจากการทำ ทำซ้ำอย่างเดิมในวันเดียวได้น้อยลง · ไม่มี DOM
 // ครบ 10 สายแล้ว · ลำดับใน LINE ห้ามสลับ (เซฟเก็บเป็นลำดับ)
 (root => {
+const TR = typeof module !== 'undefined' ? require('./trait.js') : root.TRAIT;
 const LINE = [
   { id: 'str', n: 'แข็งแรง', how: 'วิ่ง แบกของหนัก ดิ้นหลุด', fx: v => `แบกเพิ่ม ${(v * .6).toFixed(1)} กก. วิ่งเหนื่อยช้าลง ${v * 4}%` },
   { id: 'sneak', n: 'ย่อง', how: 'ย่องใกล้ผู้ติดเชื้อ', fx: v => `เสียงเดินเบาลง ${v * 4}%` },
@@ -29,8 +30,8 @@ const level = x => { let v = 0; while (v < 10 && x >= TH[v + 1] - 1e-6) v++; ret
 const shown = x => { const v = level(x); return v > 9 ? 10 : v + Math.floor((x - TH[v]) / (TH[v + 1] - TH[v]) * 10 + 1e-6) / 10; }; // 2.4 = ขั้น 2 กับอีก 4 ใน 10
 const lv = (p, id) => level(p.sk[AT[id]] || 0);
 // ผลที่การเดินและการฟาดใช้ทุกก้าว (หน้าเว็บต้องรู้ด้วยถึงเดาตรง)
-function able(g, p) { p.ec = 1 - lv(p, 'str') * .04; p.hc = 1 - lv(p, 'hit') * .03; p.soft = (1 - lv(p, 'sneak') * .04) * (p.job === 'student' ? .8 : 1); g.tidy(p); }
-const carry = p => lv(p, 'str') * .6 + (p.job === 'vendor' ? 5 : 0), hits = p => 1 + lv(p, 'hit') * .04;
+function able(g, p) { p.ec = (1 - lv(p, 'str') * .04) * TR.val(p, 'lungs'); p.hc = 1 - lv(p, 'hit') * .03; p.soft = (1 - lv(p, 'sneak') * .04) * (p.job === 'student' ? .8 : 1) * TR.val(p, 'light'); g.tidy(p); }
+const carry = p => lv(p, 'str') * .6 + (p.job === 'vendor' ? 5 : 0) + (TR.has(p, 'strong') ? 3 : 0), hits = p => (1 + lv(p, 'hit') * .04) * TR.val(p, 'strong');
 // rep = ชื่องาน: ทำอย่างเดิมซ้ำในวันเดียวได้น้อยลงเรื่อยๆ
 function learn(g, p, id, min, rep) {
   const i = AT[id], M = p.td.m = p.td.m || {}; if (rep) { M[rep] = (M[rep] || 0) + 1; min /= 1 + (M[rep] - 1) / 4; } if (level(p.sk[i]) < (p.bks[id] || 0)) min *= 2;
@@ -53,11 +54,13 @@ function pulse(g, p, dt, day) {
   p.wx = p.job !== 'farmer' ? -1 : g.ck > g.rainAt ? 0 : g.rainAt - g.ck < day ? Math.max(1, Math.round((g.rainAt - g.ck) / (day / 24))) : -2;
 }
 function pick(g, p, id) { if (p.job || !Object.hasOwn(JOB, id)) return 0; p.job = id; for (const k in JOB[id].s) { const i = AT[k]; p.sk[i] = Math.max(p.sk[i], TH[JOB[id].s[k]]); } able(g, p); if (id === 'rider') for (let i = 0; i < g.m.floor.length; i++) if (g.m.floor[i] === 'road') { const x = i % g.m.W; g.map[((i - x) / g.m.W >> 2) * 64 + (x >> 2)] = 1; } g.emit({ k: 'job', j: id }); return 1; }
+// นิสัย: เลือกได้ครั้งเดียวต่อหนึ่งชีวิต
+function trait(g, p, L) { if (p.tr.length || !TR.ok(L)) return 0; p.tr = L.slice(); able(g, p); g.emit({ k: 'trait' }); return 1; }
 // สมุดวิชาที่ที่พัก: คนเก่งจดไว้ คนใหม่อ่านแล้วได้คืนครึ่งหนึ่งของที่จด
 const canWrite = (sk, book) => sk.some((x, i) => level(x) > 0 && x > (book[i] || 0) + 1), canRead = (sk, book) => sk.some((x, i) => (book[i] || 0) / 2 > x + 1);
 function write(g, p) { p.sk.forEach((x, i) => { if (level(x) > 0) g.book[i] = Math.max(g.book[i] || 0, x); }); g.emit({ k: 'book', w: 1 }); }
 function study(g, p) { p.sk.forEach((x, i) => { p.sk[i] = Math.max(x, (g.book[i] || 0) / 2); }); able(g, p); g.emit({ k: 'book', w: 0 }); }
 // เซฟที่มีสายน้อยกว่านี้: เติมให้ครบ และได้ฝีมือตั้งต้นของอาชีพในสายที่เพิ่งมี
 function pad(p) { const n = p.sk.length; while (p.sk.length < LINE.length) p.sk.push(0); const s = p.job ? JOB[p.job].s : {}; for (const k in s) if (AT[k] >= n) p.sk[AT[k]] = TH[s[k]]; }
-const SKILL = { pad, LINE, JOB, TH, level, shown, lv, able, carry, hits, learn, kind, pace, did, made, pulse, pick, canWrite, canRead, write, study }; if (typeof module !== 'undefined') module.exports = SKILL; else root.SKILL = SKILL;
+const SKILL = { pad, LINE, JOB, TH, level, shown, lv, able, carry, hits, learn, kind, pace, did, made, pulse, pick, trait, canWrite, canRead, write, study }; if (typeof module !== 'undefined') module.exports = SKILL; else root.SKILL = SKILL;
 })(typeof window !== 'undefined' ? window : globalThis);

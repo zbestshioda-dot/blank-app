@@ -67,6 +67,8 @@ class TownView extends View {
   // บ้านบางหลังยังมีไฟลอดหน้าต่าง จนกว่าไฟจะดับทั้งเมือง
   glow(m) { return m.glow || (m.glow = m.doors.filter(d => d.win && d.b !== m.home && ART.hash(d.b, 61) < .38 && ART.hash(d.x, d.y, 62) < .6).map(d => { const o = [[0, 1], [0, -1], [1, 0], [-1, 0]].find(([a, b]) => { const i = (d.y + b) * m.W + d.x + a; return !m.solid[i] && (m.floor[i] || 't')[0] !== 't'; }); return o && { x: d.x + .5 + o[0] * .8, y: d.y + .5 + o[1] * .8, r: 3.4, warm: 1 }; }).filter(Boolean)); }
   lamps(g) { const now = performance.now() / 1000, L = g.on1 && !(this.dim > now && ART.hash(Math.floor(now * 13), 7) > .45) ? g.m.lamps.concat(this.glow(g.m)) : []; for (const t of g.things) if (t.k === 'lamp' && t.on) { t.r = 6; t.warm = 1; L.push(t); } else if (t.k === 'light' && t.on && g.hot(g.inside(t.x, t.y))) { t.r = 8; t.warm = 1; L.push(t); } for (const s of this.shots || []) if (s.t < .09 && !SIM.WEAPON[s.w].back) L.push(s); return L; }
+  // สายตาสั้น: เห็นใกล้
+  range(p) { return TRAIT.has(p, 'near') ? TRAIT.ALL.near.v : 26; }
   // แนวเล็งของปืน: ยิ่งค้างยิ่งแคบ
   bead(g, c, p) { const W = SIM.WEAPON[g.weapon.k]; if (!W.gun) return 0; const a = GUN.wide(W) * (W.hits > 1 ? 1 : 1.6 - p.charge * 1.2); c.strokeStyle = p.charge > .95 ? '#fff3c9' : 'rgba(236,232,212,.6)'; c.lineWidth = .05; for (const s of [-1, 1]) { const A = p.a + a * s, d = Math.min(W.far, g.ray(p.x, p.y, A, W.far)); c.beginPath(); c.moveTo(p.x + Math.cos(A) * .9, p.y + Math.sin(A) * .9); c.lineTo(p.x + Math.cos(A) * d, p.y + Math.sin(A) * d); c.stroke(); } return 1; }
 }
