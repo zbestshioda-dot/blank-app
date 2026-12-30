@@ -13,7 +13,7 @@ const big = (g, b) => b === g.hall || g.m.ward && g.m.ward.includes(b) || b === 
 const able = (g, t) => t.k === 'sun' && t.on && t.cl && !t.dn && t.b >= 0 && !(FL.deep(g, t.x, t.y) > SUNK);
 // w = ของที่จะใช้กินกี่หน่วย: 1 หลอดไฟกับวิทยุ 3 ตู้เย็น
 const live = (g, b, w = 1) => { if (b < 0) return false; let n = 0; for (const t of g.things) if (t.k === 'sun' && t.b === b && able(g, t) && ++n > (w > 1 ? 1 : 0)) return true; return false; };
-function house(g, t) { let r = null, d = EL.REACH; for (const b of g.m.builds) { if (big(g, b.id)) continue; const q = hyp(cl(t.x, b.x, b.x + b.w) - t.x, cl(t.y, b.y, b.y + b.h) - t.y) + (b.id === g.base ? -4 : 0); if (q < d) { d = q; r = b; } } return r; }
+function house(g, t) { let r = null, d = EL.REACH; for (const b of g.m.builds) { if (big(g, b.id)) continue; const q = hyp(cl(t.x, b.x, b.x + b.w) - t.x, cl(t.y, b.y, b.y + b.h) - t.y) + (b.id === g.base ? -4 : 0); if (q < d) { d = q; r = b; } } return r && g.m.builds[g.root(r.id)]; }
 const name = (g, b) => b.id === g.base ? 'ที่พัก' : b.n;
 const need = (g, t) => { if (t.b < 0) { const b = house(g, t); return b ? { a: 'sunwire', n: 'ต่อสายเข้า' + name(g, b) } : { n: 'แผงโซลาร์' }; } return !t.cl ? { a: 'suncell', n: 'ใส่แบตเตอรี่รถ' } : { a: 'sunsw', n: t.on ? 'ปิดสวิตช์แผงโซลาร์' : 'เปิดสวิตช์แผงโซลาร์' }; };
 const TIME = { sunwire: 6, suncell: 3, sunsw: .5 };

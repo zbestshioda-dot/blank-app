@@ -68,19 +68,26 @@ function board(g, p, q) {
 // ปล่อยท้ายเรือแต่ยังอยู่บนเรือ
 function release(g, p, q) { p.vel = p.eng = 0; p.dash = null; if (q.by === p.id) { q.x = p.x; q.y = p.y; q.a = +p.a.toFixed(2); q.by = -1; q.on = 0; p.pas = 0; p.pas = seat(g, q) || 2; [p.x, p.y] = BK.seated(q, p.pas); } }
 function off(g, p, q) { const s = shore(g, q, p); if (!s) return 0; release(g, p, q); p.bike = ''; p.pas = 0; [p.x, p.y] = s; return 1; }
+// หน้าต่างชั้น 2 ของห้องแถว: น้ำถึงเอวแล้วเทียบเรือหน้าบ้านปีนเข้าไปได้ และลงกลับมาที่เรือลำเดิมได้ถ้ายังจอดอยู่
+const beside = (s, o, r) => hyp(o.x - s.to[0], o.y - s.to[1]) < r, skiff = (g, s) => g.piles.find(q => is(q) && need(q).a === 'board' && beside(s, q, 3.4) && (q.by < 0 || seat(g, q))) || null;
+function sill(g, p, s) {
+  if (!s.in) { const q = skiff(g, s); if (!q || !board(g, p, q)) return; g.emit({ k: 'stair', up: 0 }); return; }
+  const q = BK.of(g, p); if (!is(q) || !beside(s, p, 3.6)) return; release(g, p, q); p.bike = ''; p.pas = 0; p.x = s.x; p.y = s.y; p.open = null; g.emit({ k: 'stair', up: 1 }); g.noise(p.x, p.y, 4, 'p');
+}
 const leave = (g, p) => { const q = BK.of(g, p); if (!is(q)) return BK.off(g, p); if (!off(g, p, q)) release(g, p, q); };
 
 // ปุ่มบนเรือ เรียงตามความสำคัญ: อันแรก = ปุ่มหลัก อันที่สอง = ปุ่มรอง
 function menu(g, p, q) {
   const L = [], add = (k, n, o = q) => L.push({ k, n, o }), d = q.by >= 0 ? q.by === p.id ? p : g.ps.find(o => o.id === q.by) : null, still = !d || !((d.vel || 0) > .6), K = KIND[q.bike];
   const f = g.ps.find(o => o !== p && o.st === 'down' && !o.away && hyp(o.x - p.x, o.y - p.y) < 2.2); if (f) add('help', 'ช่วยเพื่อนลุก', f);
-  if (q.by < 0) add('helm', K.tank ? 'ถือท้ายเรือ' : 'พายเรือ'); if (K.tank && q.by === p.id && !q.on && !q.fl && q.gas > .05 && q.hp > 0) add('crank', 'ดึงเชือกสตาร์ท'); if (shore(g, q, p)) add('off', 'ขึ้นฝั่ง');
+  if (q.by < 0) add('helm', K.tank ? 'ถือท้ายเรือ' : 'พายเรือ'); { const s = still && g.m.steps.find(s => s.k === 'sill' && beside(s, p, 2.8)); if (s) add('sill', 'ปีนเข้าหน้าต่างชั้น 2', s); } if (K.tank && q.by === p.id && !q.on && !q.fl && q.gas > .05 && q.hp > 0) add('crank', 'ดึงเชือกสตาร์ท'); if (shore(g, q, p)) add('off', 'ขึ้นฝั่ง');
   if (still) { if (K.tank && !q.on && q.gas < 2 && g.has(p, 'fuel')) add('gas', 'เติมน้ำมันเรือ'); const s = g.m.fish.find(o => o.n > 0 && hyp(o.x - p.x, o.y - p.y) < 3); if (s) add('fish', g.has(p, 'net') ? 'ช้อนปลา' : 'ตักน้ำคลอง', s); }
   if (p.pas > 1 && GN.can(g, p)) add('load', 'บรรจุกระสุน', null); if (still && p.open !== q.id) add('hold', BK.CLASS[q.bike].box); if (still && q.on && q.by === p.id) add('stop', 'ดับเครื่อง'); return L;
 }
 function press(g, p, n) {
   const q = BK.of(g, p), o = n.o; if (!is(q)) return 0;
   if (n.k === 'helm') return q.by < 0 ? helm(g, p, q) : 0; if (n.k === 'off') { const d = g.ps.find(d => d.id === q.by); if (d && d.vel > 3) return g.no('ชะลอเรือก่อน'); return off(g, p, q); }
+  if (n.k === 'sill') { const d = g.ps.find(d => d.id === q.by); if (d && d.vel > .6) return g.no('จอดเรือก่อน'); p.act = { k: 'step', t: 0, d: 2.2, o: { ...o, in: 1 }, tick: 0 }; return 1; }
   if (n.k === 'crank' || n.k === 'gas') return start(g, p, q, n.k); if (n.k === 'stop') { q.on = 0; dash(p, q); g.emit({ k: 'car', a: 'off', n: '', b: 1 }); return 1; } if (n.k === 'load') return GN.load(g, p); if (n.k === 'hold') { p.open = q.id; p.srch = 0; g.emit({ k: 'open' }); return 1; }
   p.act = { k: n.k, t: 0, d: n.k === 'help' ? 5 : g.has(p, 'net') ? 6 : 2, o, tick: 0 }; return 1;
 }
@@ -115,5 +122,5 @@ function run(g, dt) {
     if (q.on) { q.gas -= v * dt * K.per / 1000 + dt * K.per / 6000; g.heat += dt * .02; if (q.gas <= 0) { q.gas = 0; q.on = 0; g.emit({ k: 'car', a: 'dry', n: '', b: 1 }); } if ((q.tick -= dt) <= 0) { q.tick = 1; const n = g.ev.length; g.noise(q.x, q.y, v > 2 ? K.loud : K.low, 'car', 2); for (const e of g.ev.slice(n)) if (e.k === 'noise') e.mute = 1; } } else if (v > .5) SK.learn(g, p, 'str', dt / 60); dash(p, q);
   } g.p = keep;
 }
-const BOAT = { AT, TIME, is, spawn, deck, wet, shores, bankAt, across, under, shore, need, lack, start, done, seat, helm, board, release, off, leave, menu, press, settle, drive, scar, follow, run }; if (N) module.exports = BOAT; else root.BOAT = BOAT;
+const BOAT = { AT, TIME, is, spawn, deck, wet, shores, bankAt, across, under, shore, need, lack, start, done, seat, helm, board, release, off, skiff, sill, leave, menu, press, settle, drive, scar, follow, run }; if (N) module.exports = BOAT; else root.BOAT = BOAT;
 })(typeof window !== 'undefined' ? window : globalThis);

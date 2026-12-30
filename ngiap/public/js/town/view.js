@@ -100,6 +100,7 @@ class TownView extends View {
     const w = Math.min(1, v / 7); this.zk = (this.zk || 1) + (1 - .28 * w - (this.zk || 1)) * Math.min(1, dt * 2.2); this.Z = (this.Z0 || this.Z) * this.zk; this.ahead = (this.ahead || 0) + (w * 3.4 - (this.ahead || 0)) * Math.min(1, dt * 2.6); super.draw(g, dt, ui); if (this.flash > 0) { this.flash -= dt * 2.6; const a = ui.calm ? .06 : .3; if (this.flash > .72 || this.flash > .2 && this.flash < .5) { this.c.fillStyle = `rgba(214,226,235,${a})`; this.c.fillRect(0, 0, this.w, this.h); } } }
   // นกพิราบกลางวัน บินหนีเมื่อเราเข้าใกล้ · ใบไม้กับเศษกระดาษปลิว
   over(g, c, x0, y0, w, h, dt, ui) {
+    { const s = LOFT.on(g.m, g.p); if (s) { c.fillStyle = '#0b0f10'; c.fillRect(x0, y0, w, s.y - y0); c.fillRect(x0, s.y + s.h, w, y0 + h - s.y - s.h); c.fillRect(x0, y0, s.x - x0, h); } }   // ชั้นบนแต่ละแถว: รอบนอกมืดเสมอ
     if (ui.put && ui.put[1]) FORTA.ghost(c, g, ui.put[0], ui.put[1], performance.now() / 1000);
     TIDE.wake(g, c, x0, y0, w, h, ui); PETS.sparks(g, c, x0, y0, w, h, performance.now() / 1000); if (!ui.show) for (const q of g.ps) if (!q.away && !q.st && !q.bike && SWIM.sea(g.m, q.x, q.y)) PETS.swim(c, q, performance.now() / 1000);
     HELI.over(g, c, x0, y0, w, h, performance.now() / 1000); if (g.p.y < g.m.town) PARCEL.over(g, c, performance.now() / 1000);
