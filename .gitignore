@@ -173,3 +173,7 @@ seed/
 .fluctlight/agents/
 .fluctlight/**/.brain.lock
 .fluctlight/.handoffs.lock
+
+# receipts of the design kit (.claude/uxkit)
+.ds-receipts/
+.claude/uxkit/design-systems/library/
