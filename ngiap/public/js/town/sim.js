@@ -105,7 +105,7 @@ class Town extends Game {
   put(L, e) { if (!isW(e.k)) for (const q of L) if (q.k === e.k && q.b === e.b && (e.t == null || Math.abs(q.t - e.t) < DAY / 3)) { q.n += e.n; return q; } L.push(e); return e; }
   has(p, k) { let n = 0; for (const e of p.inv) if (e.k === k) n += e.n; return n; }
   lose(p, k, n = 1) { for (const e of p.inv) if (e.k === k && n > 0) { const q = Math.min(n, e.n); e.n -= q; n -= q; } p.inv = p.inv.filter(e => e.n > 0); this.tidy(p); return n <= 0; }
-  gain(p, e) { if (isW(e.k) && p.ws.length < 4 && !(p.arm && wx(e.k).two)) { p.ws.push({ k: e.k, hp: e.hp, cap: e.cap }); if (!GN.is(p.ws[p.w].k) && WEAPON[e.k].d > WEAPON[p.ws[p.w].k].d) p.w = p.ws.length - 1; } else if (I[e.k].cap && I[e.k].cap > (p.bag ? I[p.bag].cap : 0)) { if (p.bag) this.put(p.inv, this.mk(p.bag)); p.bag = e.k; if (e.n > 1) this.put(p.inv, { ...e, n: e.n - 1 }); } else { this.put(p.inv, e); if (['aid', 'water', 'can'].includes(e.k)) { const s = p.belt.indexOf(null); if (s >= 0 && !p.belt.includes(e.k)) p.belt[s] = e.k; } } this.tidy(p); }
+  gain(p, e) { if (isW(e.k) && p.ws.length < 4 && !(p.arm && wx(e.k).two)) { p.ws.push({ k: e.k, hp: e.hp, cap: e.cap }); if (!GN.is(p.ws[p.w].k) && WEAPON[e.k].d > WEAPON[p.ws[p.w].k].d) p.w = p.ws.length - 1; } else if (I[e.k].cap && I[e.k].cap > (p.bag ? I[p.bag].cap : 0)) { if (p.bag) this.put(p.inv, this.mk(p.bag)); p.bag = e.k; if (e.n > 1) this.put(p.inv, { ...e, n: e.n - 1 }); } else this.put(p.inv, e); this.tidy(p); }
   tidy(p) { let w = 0; for (const e of p.inv) w += I[e.k].w * e.n; for (const e of p.ws) if (I[e.k]) w += I[e.k].w; for (let i = 0; i < X.WEAR.length; i++) {
       const k = X.worn(p, i);
       if (k) w += I[k].w;
