@@ -38,7 +38,7 @@ class TownWorld extends World {
   // คำสั่งจากหน้าเว็บ: รับเฉพาะที่รู้จัก · หน้าเว็บบอกชื่อของที่กดมาด้วย (k) เพราะลำดับอาจขยับไปแล้วระหว่างทาง
   fix(p, v) {
     if (!v || typeof v !== 'object' || !CMD.has(v.c)) return null; const m = { c: v.c }, k = typeof v.k === 'string' && Object.hasOwn(I, v.k) ? v.k : null, at = (L, i) => !L || !Number.isInteger(i) || i < 0 ? -1 : !k || L[i] && L[i].k === k ? L[i] ? i : -1 : L.findIndex(e => e.k === k);
-    if (v.c === 'unwear') return k && (I[k].g === 'wear' || k === 'coat' || k === 'vest') ? { c: v.c, k } : null;
+    if (v.c === 'unwear') return k && (I[k].g === 'wear' || k === 'coat' || k === 'vest' || k === 'tvest') ? { c: v.c, k } : null;
     if (v.c === 'take') { const b = this.g.bx(p.open); m.n = at(b && b.items && b.items.slice(0, b.n), v.n); return m.n < 0 ? null : m; }
     if (['put', 'drop', 'use'].includes(v.c)) { m.i = at(p.inv, v.i); if (v.one) m.one = 1; if (Number.isInteger(v.at) && v.at >= 0 && v.at < 6) m.at = v.at; return m.i < 0 ? null : m; } if (['dropw', 'arm'].includes(v.c)) { m.i = at(p.ws, v.i); return m.i < 0 ? null : m; }
     if (v.c === 'belt' || v.c === 'quick') { if (!Number.isInteger(v.s) || v.s < 0 || v.s > 3) return null; m.s = v.s; if (v.c === 'belt') m.k = k; return m; } if (v.c === 'craft') { if (!RCP.some(r => r.id === v.id)) return null; m.id = v.id; } if (v.c === 'pin') { m.s = words(v.s); return m.s ? m : null; } if (v.c === 'air') m.s = words(v.s); if (v.c === 'dial') { if (![0, 1, 2, 3, 4].includes(v.n)) return null; m.n = v.n; } if (v.c === 'job') { if (typeof v.id !== 'string') return null; m.id = v.id; } if (v.c === 'trait') { if (!Array.isArray(v.L) || v.L.length > 4 || !v.L.every(k => typeof k === 'string')) return null; m.L = v.L; } if (v.c === 'unpin') { if (!Number.isInteger(v.id)) return null; m.id = v.id; } return m;
@@ -67,7 +67,7 @@ class TownWorld extends World {
   }
   org(e) { return [Math.floor(e.x) - 60, Math.floor(e.y) - 60]; } all(e) { return ALL[e.k]; } own(e) { return HUSH.includes(e.k); }
   row(q) { const w = q.ws[q.w] || q.ws[0], r = [q.id, r32(q.x), r32(q.y), Math.round(adiff(q.a, 0) * 32), PS.indexOf(q.st) | (q.light ? 4 : 0) | (q.sneak ? 8 : 0) | (q.slp ? 16 : 0) | (q.swing > 0 ? 32 : 0) | (q.pushT > .1 ? 64 : 0) | (q.grabs.length ? 128 : 0) | (q.torch > 0 ? 256 : 0) | (q.bag ? 512 : 0) | (q.arm ? 1024 : 0) | (q.act && q.act.k === 'craft' ? 2048 : 0) | (q.by ? 4096 : 0) | (q.gore > 40 ? 8192 : 0) | (q.act && q.act.k === 'sit' ? 16384 : 0) | (q.bike ? 32768 : 0)
-    | (Math.max(0, BAGS.indexOf(q.bag)) << 16) | (q.coat ? 1 << 18 : 0) | (q.guard > 0 ? 1 << 19 : 0) | ((q.outfit & 63) << 20) | (q.vest ? 1 << 26 : 0), WK.indexOf(w.k)]; if (q.st === 'down') r.push(Math.ceil(q.dn)); return r; }
+    | ((Math.max(0, BAGS.indexOf(q.bag)) & 3) << 16) | (BAGS.indexOf(q.bag) > 3 ? 1 << 27 : 0) | (q.coat ? 1 << 18 : 0) | (q.guard > 0 ? 1 << 19 : 0) | ((q.outfit & 63) << 20) | (q.vest ? 1 << 26 : 0) | (q.vest > 1 ? 1 << 28 : 0), WK.indexOf(w.k)]; if (q.st === 'down') r.push(Math.ceil(q.dn)); return r; }
   pass(s, e, eye, m) {
     if (e.k === 'fire' && e.pid === s.id) return;
     if (e.k === 'say') { if (e.pid !== s.id) { const q = this.g.ps.find(q => q.id === e.pid); if (!q || (e.m === 3 ? !this.radio(s.p) : hyp(q.x - eye.x, q.y - eye.y) > HEAR[e.m])) return; } m.e.push({ k: 'say', pid: e.pid, m: e.m, s: e.s }); return; }

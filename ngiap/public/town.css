@@ -237,7 +237,7 @@ body.town {
 #panel :is(.it,.rc) img,#belt img {background:#07181f;border-radius:6px;box-shadow:0 0 0 1px #7ca49e55}
 #panel .load i {height:7px;background:#07181f}
 #panel .load:not(.over) b {background:linear-gradient(90deg,#5bbbaf,#b5e4b5)}
-#panel .cats {flex-wrap:wrap;gap:4px}
+#panel .cats {display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
 #panel .cats button {display:flex;align-items:center;justify-content:center;gap:4px;flex:1 0 auto;padding:4px 6px!important}
 #panel .cats img {border-radius:4px}
 #panel .cats [aria-pressed=true] {background:#ffbd68;color:#24160c}

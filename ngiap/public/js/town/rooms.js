@@ -65,5 +65,7 @@ const WHO = ['kid', 'old', 'sew', 'fix', 'rent', 'ran', 'green', 'band', 'pray',
 // บ้านคนอยู่ (ไม่ใช่ร้าน โกดัง ที่ทำการ)
 const lived = b => /^(row|wood[12]|big|villa|kuti|raft|up[123])/.test(b.t);
 const theme = (b, m) => { if (b.t === 'kuti') return WHO[b.loot === 'temple' ? 8 : 10]; const i = m && m.over && m.over[b.id] != null ? m.over[b.id] : b.id; return WHO[(i * 5 + Math.floor(i / 14) * 3) % 14]; };
-const ROOMS = { theme, lived, WHO, row, wood1, wood2, big, shop, grid, ladder }; if (typeof module !== 'undefined') module.exports = ROOMS; else root.ROOMS = ROOMS;
+// จักรเย็บผ้าที่มีอยู่แล้วในเมือง: โต๊ะตัวแรกของบ้านรับเย็บผ้า กับเคาน์เตอร์ร้านผ้า (roomart.js วาดตามรายการนี้)
+const sewing = m => m.sewL || (m.sewL = m.builds.flatMap(b => { const k = b.loot === 'cloth' ? 'counter' : lived(b) && b.g && theme(b, m).k === 'sew' ? 'table' : '', p = k && m.props.find(p => p.b === b.id && p.k === k); return p ? [p] : []; }));
+const ROOMS = { sewing, theme, lived, WHO, row, wood1, wood2, big, shop, grid, ladder }; if (typeof module !== 'undefined') module.exports = ROOMS; else root.ROOMS = ROOMS;
 })(typeof window !== 'undefined' ? window : globalThis);

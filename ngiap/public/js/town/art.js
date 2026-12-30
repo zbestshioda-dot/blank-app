@@ -648,7 +648,7 @@ function carePose(c,p,arm) {
 }
 const gripSpacing = { shotgun: .35, xbow: .23, spear: .36, maul: .28, bat: .18, nailbat: .18 };
 const survivor = new Image();
-const packs = { school: 5, sewn: 6, haver: 7, hike: 2 };
+const packs = { school: 5, sewn: 6, haver: 7, hike: 2, frame: 2 };
 survivor.onload = () => {
   if (survivor.naturalWidth !== 256 || survivor.naturalHeight !== 512) return;
   ART.survivor = (c, p, weapon, run, ang) => {
@@ -810,7 +810,7 @@ survivor.onload = () => {
     if (bag !== undefined) part(bag, -.215, -.025 * step, bag === 5 ? .40 : .5, .36, Math.PI);
     if (shirt && !p.coat) part(0, 0, 0, .76, .42, step * .075, shirt);
     else part(p.coat ? 4 : 1, p.coat ? .035 : 0, 0, .74, .38, step * .075);
-    if (p.vest) COPART.vest(c);
+    if (p.vest) p.vest > 1 ? WORKART.vest(c) : COPART.vest(c);
     if (p.radio) {
       c.fillStyle = '#2b2f30'; c.fillRect(-.31, -.14, .16, .28);
       limb(c, '#c9d2ce', .025, -.24, -.12, -.5, -.3);

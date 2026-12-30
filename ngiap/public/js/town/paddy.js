@@ -14,7 +14,7 @@ const LOOT = {
 };
 const STORY = { na: { n: 'บ้านนาตาผล', p: ['ลายมือตัวโตบนปฏิทิน: "สองแปลงสุกแล้ว ใครผ่านมาช่วยเกี่ยวที เคียวแขวนอยู่ในยุ้ง ตำที่ครกลานบ้านได้เลย ข้าวเปลือกเก็บไว้ทำพันธุ์ด้วย"', 'หน้าหลัง: "ไถแล้ววิดน้ำเข้า ค่อยดำ อย่าให้นาแห้ง ราวสี่วันก็ได้กิน ไอ้ทุยมันใจดี ให้ฟางมันหน่อยก็ไถให้ทั้งวัน"'] } };
 // ไถมือ / ไถด้วยควาย ดำนา เกี่ยวด้วยเคียว มีด มือเปล่า วิดน้ำ ตำข้าว (วินาที) · GROW กี่วันสุก · WET น้ำอยู่ได้กี่วัน
-const TIME = { hoe: 16, plow: 5, sow: 8, sick: 6, cut: 10, pull: 18, w: 6, krok: 3, rope: .8, feed: 1.4 }, GROW = 4, WET = 2.5, GET = 6, STRAW = 3, TALL = .7, HIDE = .4, BRUSH = .75, TIRED = 15, RAM = 1.5, CUT = ['knife', 'cleaver', 'machete', 'sword'];
+const TIME = { hoe: 16, plow: 5, sow: 8, sick: 6, cut: 10, pull: 18, w: 6, krok: 3, rope: .8, feed: 1.4 }, GROW = 4, WET = 2.5, GET = 6, STRAW = 3, TALL = .7, HIDE = .4, BRUSH = .75, TIRED = 15, RAM = 1.5, CUT = ['knife', 'cleaver', 'machete', 'sword', 'axe'];
 
 const build = (K, prev) => ({ pd: ST.grab(K, RECT, prev, n => {
   const { so, fl, prop, box, put, L } = K, late = k => L[k].slice(n[k]), cut = L.props.filter((p, i) => i < n.props && ['tree', 'palm'].includes(p.k) && p.x >= 5 && p.x <= 38 && p.y >= 215 && p.y <= 252); for (const p of cut) so(p.x, p.y, p.x, p.y, 0);

@@ -33,7 +33,7 @@ function spot(g, o, taken) {
 function settle(g) {
   const { W, firm } = g.m, at = (x, y) => firm.has(Math.floor(y) * W + Math.floor(x)), bad = (o, r) => at(o.x, o.y) || r && [[r, 0], [-r, 0], [0, r], [0, -r], [r, r], [-r, r], [r, -r], [-r, -r]].some(([a, b]) => at(o.x + a, o.y + b)) && !g.free(o.x, o.y, r), all = () => g.things.concat(g.piles), near = o => (x, y) => all().some(q => q !== o && Math.abs(q.x - x) < .8 && Math.abs(q.y - y) < .8);
   const go = (o, r, t) => { if (!bad(o, r)) return 0; const p = spot(g, o, t && near(o)) || spot(g, o); if (!p) return 0; [o.x, o.y] = p; return 1; }; let n = 0;
-  for (const t of g.things) if (!['fence', 'wood', 'gate', 'floor', 'roof'].includes(t.k)) n += go(t, 0, 1); for (const q of g.piles) if (!(q.bike > 3)) n += go(q, 0, 1);
+  for (const t of g.things) if (!['fence', 'wood', 'gate', 'steel', 'floor', 'roof'].includes(t.k)) n += go(t, 0, 1); for (const q of g.piles) if (!(q.bike > 3)) n += go(q, 0, 1);
   for (const z of g.z) if (z.st !== 'dead' && go(z, .25)) { z.tx = z.sx = z.x; z.ty = z.sy = z.y; if (z.wx != null) z.wx = null; n++; }
   for (const p of g.ps) if (!p.bike) n += go(p, .3); for (const o of g.pins.concat(g.notes, g.stash || [])) n += go(o, 0); for (const b of g.birds.concat(g.dog || [])) if (go(b, .2)) { b.tx = b.x; b.ty = b.y; n++; } return n;
 }

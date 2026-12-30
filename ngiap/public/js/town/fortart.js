@@ -4,6 +4,13 @@ const TAU = Math.PI * 2;
 // มุม: แผ่นที่วางแนวนอนแต่มีเพื่อนบนหรือล่าง ต่อแขนออกไปหากัน จะได้ไม่เห็นเป็นช่องว่าง
 function turn(c, t, g, a, b) { const X = Math.floor(t.x), Y = Math.floor(t.y), at = (x, y) => FORT.at(g, x, y) || g.block(x, y); if (!at(X - 1, Y) && !at(X + 1, Y)) return; for (const j of [-1, 1]) if (FORT.at(g, X, Y + j)) { const y = j < 0 ? t.y - .5 : t.y + .2; c.fillStyle = a; c.fillRect(t.x - .25, y, .5, .3); c.fillStyle = b; c.fillRect(t.x - .21, y, .42, .3); } }
 // ผนังไม้: คานบนล่างกับไม้ตั้งเรียงกัน ต่อกับผนังหรือชิ้นข้างๆ เองได้ · bad มากแล้วไม้แตกเป็นช่อง
+// ผนังเหล็ก: แผ่นลอนซ้อนสองชั้น คาดท่อ
+function steel(c, t, g) {
+  turn(c, t, g, '#33403c', '#7f8c88'); const X = Math.floor(t.x), Y = Math.floor(t.y), at = (x, y) => FORT.at(g, x, y) || g.block(x, y) || g.doorAt(x, y), v = !(at(X - 1, Y) || at(X + 1, Y)) && (at(X, Y - 1) || at(X, Y + 1)), bad = 1 - t.hp / t.max, R = (k, x, y, w, h) => { c.fillStyle = k; c.fillRect(x, y, w, h); };
+  c.save(); c.translate(t.x, t.y); if (v) c.rotate(Math.PI / 2); R('rgba(0,0,0,.38)', -.5, 0, 1.06, .42); R('#26302e', -.51, -.28, 1.02, .55); for (let i = 0; i < 7; i++) { const x = -.49 + i * .141; R('#84918d', x, -.25, .1, .49); R('#aebbb6', x + .015, -.25, .028, .49); R('#5f6d69', x + .1, -.25, .041, .49); }
+  for (const y of [-.17, .1]) { R('#33403c', -.51, y - .02, 1.02, .1); R('#a9b3b0', -.51, y - .02, 1.02, .035); for (const x of [-.42, 0, .42]) { c.fillStyle = '#dfe4e0'; c.beginPath(); c.arc(x, y + .03, .025, 0, TAU); c.fill(); } }
+  c.fillStyle = `rgba(142,74,40,${.18 + bad * .5})`; for (const [x, y, r] of [[-.3, .02, .06], [.22, -.02, .07], [.36, .19, .06]]) { c.beginPath(); c.ellipse(x, y, r * (1 + bad), r * .6, 0, 0, TAU); c.fill(); } if (bad > .5) { c.strokeStyle = '#1b2222'; c.lineWidth = .035; c.beginPath(); c.moveTo(-.16, -.24); c.lineTo(-.07, -.05); c.lineTo(-.15, .12); c.stroke(); } c.restore();
+}
 function wood(c, t, g) {
   turn(c, t, g, '#4a3220', '#987246');
   const X = Math.floor(t.x), Y = Math.floor(t.y), at = (x, y) => FORT.at(g, x, y) || g.block(x, y) || g.doorAt(x, y), v = !(at(X - 1, Y) || at(X + 1, Y)) && (at(X, Y - 1) || at(X, Y + 1)), bad = 1 - t.hp / t.max, R = (k, x, y, w, h) => { c.fillStyle = k; c.fillRect(x, y, w, h); };
@@ -26,7 +33,7 @@ function ghost(c, g, k, s, now) {
   if (!bad && (DRAWN.includes(k))) { c.save(); c.globalAlpha = .65; thing(R, O, c, { k, x, y, n: 0, on: 0, hp: 1, max: 1 }, x, y, now, g); if (k === 'roof') sheet(c, x, y, .7); c.restore(); } if (k === 'roof') { c.strokeStyle = bad ? '#ff6a4a' : '#8ff09a'; c.lineWidth = .05; c.setLineDash([.2, .14]); c.strokeRect(x - 1.5, y - 1.5, 3, 3); c.setLineDash([]); }
   c.strokeStyle = bad ? '#ff6a4a' : '#8ff09a'; c.lineWidth = q; c.lineCap = 'round'; for (const [i, j] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const X = s.x + i, Y = s.y + j, a = i ? -.28 : .28, b = j ? -.28 : .28; c.beginPath(); c.moveTo(X + a, Y); c.lineTo(X, Y); c.lineTo(X, Y + b); c.stroke(); } if (bad) { c.beginPath(); c.moveTo(x - .18, y - .18); c.lineTo(x + .18, y + .18); c.moveTo(x + .18, y - .18); c.lineTo(x - .18, y + .18); c.stroke(); } c.lineCap = 'butt';
 }
-const DRAWN = ['fence', 'wood', 'gate', 'floor', 'roof', 'jar', 'clock', 'ftrap', 'brazier', 'stool', 'rug', 'vase', 'pic'];
+const DRAWN = ['fence', 'wood', 'steel', 'gate', 'floor', 'roof', 'jar', 'clock', 'ftrap', 'brazier', 'stool', 'rug', 'vase', 'pic', ...Object.keys(WORKART.T)];
 // แผ่นลอนมองจากข้างบน: สันสว่างสลับร่องมืด · bad 0–1 ยิ่งบุบยิ่งเป็นสนิมและเบี้ยว
 function fence(c, t, g) {
   turn(c, t, g, '#4c5653', '#9aa8a4');
@@ -38,6 +45,7 @@ function fence(c, t, g) {
   if (bad > .35) { c.strokeStyle = '#26302e'; c.lineWidth = .035; c.beginPath(); c.moveTo(-.2, -.2); c.lineTo(-.1, -.06); c.lineTo(-.17, .08); if (bad > .65) { c.moveTo(.3, .19); c.lineTo(.22, .04); c.lineTo(.31, -.1); } c.stroke(); } c.restore();
 }
 function thing(R, O, c, t, x, y, now, g) {
+  if (t.k === 'steel') return steel(c, t, g); if (WORKART.T[t.k]) return WORKART.T[t.k](WORKART.kit(c), x, y, t, now);
   if (t.k === 'fence') return fence(c, t, g); if (t.k === 'gate') return gate(c, t, g); if (t.k === 'floor') return floor(R, c, x, y); if (t.k === 'roof') return posts(R, x, y); if (t.k === 'jar') return jar(R, O, t, x, y, now); if (t.k === 'wood') return wood(c, t, g); if (['stool', 'rug', 'vase', 'pic', 'cracker'].includes(t.k)) return deco(R, O, c, t, x, y, now, g);
   if (t.k === 'clock') { const r = t.on && t.n >= FORT.WAIT, s = r ? Math.sin(now * 60) * .035 : 0; O('rgba(0,0,0,.35)', x + .05, y + .08, .22, .16); O('#8a3428', x - .11 + s, y - .16, .08); O('#8a3428', x + .11 + s, y - .16, .08); O('#b8402e', x + s, y, .19); O('#f0ead8', x + s, y, .14); c.strokeStyle = '#26302e'; c.lineWidth = .025; const a = (t.on ? t.n / FORT.WAIT : 0) * TAU - Math.PI / 2; c.beginPath(); c.moveTo(x + s, y - .07); c.lineTo(x + s, y); c.lineTo(x + s + Math.cos(a) * .11, y + Math.sin(a) * .11); c.stroke(); if (r) { const f = now * 2 % 1; c.strokeStyle = `rgba(255,230,170,${.6 * (1 - f)})`; c.beginPath(); c.arc(x, y, .25 + f * .7, 0, TAU); c.stroke(); } }
   if (t.k === 'ftrap') {

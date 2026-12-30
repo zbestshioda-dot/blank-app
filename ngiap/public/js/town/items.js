@@ -1,6 +1,6 @@
 // ของ ตู้ สูตร ของย่านแรก · ตัวเลขจาก docs/GDD.md ข้อ 8–10 · g = หมวด: food drink med mat tool bag wpn put(วางได้) misc
 (root => {
-const DAY = 2880, MIN = 60;
+const DAY = 2880, MIN = 60, W2 = typeof module !== 'undefined' ? require('./works.js') : root.WORKS;
 // n ชื่อ · w กก. · food/water เติมกี่ส่วนร้อย · raw กินดิบไม่ได้ · fresh เสียในกี่วันนอกตู้ · t ใช้ได้กี่ครั้ง
 const I = {
   can: { n: 'ปลากระป๋อง', g: 'food', w: .4, food: 50, back: 'tin' }, curry: { n: 'แกงกระป๋อง', g: 'food', w: .4, food: 50, back: 'tin' }, noodle: { n: 'บะหมี่ซอง', g: 'food', w: .1, food: 22 }, snack: { n: 'ขนมถุง', g: 'food', w: .1, food: 14 }, banana: { n: 'กล้วย', g: 'food', w: .2, food: 18, water: 3, fresh: 2 },
@@ -18,9 +18,9 @@ const I = {
 // อาวุธ: ตัวเลขแบบเดียวกับ sim.js · two = สองมือ · gun = อาวุธยิง (gun.js): max กี่นัด am กระสุน far ไกลกี่ช่อง load บรรจุกี่วินาที one ทีละนัด hits โดนกี่ตัว full แรงเต็มเสมอ back เก็บลูกคืนได้ · d ของปืนต่ำไว้ เกมจะได้ไม่หยิบขึ้นมาถือเอง
 const WPN = { knife: { n: 'มีดทำครัว', d: 34, reach: 1.4, noise: 4, max: 40, w: .2, cut: 1, back: 1 }, pan: { n: 'กระทะ', d: 30, reach: 1.45, noise: 14, max: 80, w: 1 }, hammer: { n: 'ค้อน', d: 36, reach: 1.45, noise: 7, max: 90, w: 1, ham: 1 }, crowbar: { n: 'ชะแลง', d: 40, reach: 1.7, noise: 9, max: 140, w: 1.6, pry: 1, ham: 1 }, nailbat: { n: 'ไม้ตอกตะปู', d: 52, reach: 1.9, noise: 8, max: 40, w: 1.1, two: 1 }, spear: { n: 'หอกมีด', d: 50, reach: 2.7, noise: 4, max: 25, w: 1.3, two: 1, back: 1 }, baton: { n: 'กระบองตำรวจ', d: 38, reach: 1.5, noise: 4, max: 160, w: .8 }, maul: { n: 'ค้อนหัวท่อ', d: 60, reach: 1.9, noise: 12, max: 90, w: 2.2, two: 1, ham: 1 }, machete: { n: 'มีดถางหญ้า', d: 46, reach: 1.7, noise: 5, max: 90, w: .8, cut: 1, back: 1 }, sword: { n: 'ดาบตีเอง', d: 64, reach: 1.9, noise: 5, max: 120, w: 1.2, cut: 1, back: 1 },
   pistol: { n: 'ปืนพก', d: 1, reach: 12, noise: 55, max: 8, w: 1, gun: 1, am: 'round', far: 12, dmg: 100, hits: 1, cd: .45, load: 2 }, shotgun: { n: 'ปืนลูกซอง', d: 1, reach: 9, noise: 80, max: 4, w: 3.2, two: 1, gun: 1, am: 'shell', far: 9, dmg: 130, hits: 4, cd: .95, load: .9, one: 1 }, xbow: { n: 'หน้าไม้', d: 1, reach: 14, noise: 5, max: 1, w: 2.5, two: 1, gun: 1, am: 'bolt', far: 14, dmg: 100, hits: 1, cd: .5, load: 4, full: 1, back: .7 }, sling: { n: 'หนังสติ๊กเหล็ก', d: 1, reach: 10, noise: 3, max: 1, w: .4, two: 1, gun: 1, am: 'ball', far: 10, dmg: 42, hits: 1, cd: .4, load: 1.1, back: .25 } }, WX = { broom: { w: .6 }, bat: { w: 1, two: 1 }, cleaver: { w: .5, cut: 1, back: 1 } };
-for (const k in WPN) I[k] = { n: WPN[k].n, g: 'wpn', w: WPN[k].w }; for (const [k, n] of [['broom', 'ไม้กวาด'], ['bat', 'ไม้เบสบอล'], ['cleaver', 'อีโต้']]) I[k] = { n, g: 'wpn', w: WX[k].w };
+Object.assign(I, W2.I); Object.assign(WPN, W2.WPN); for (const k in WPN) I[k] = { n: WPN[k].n, g: 'wpn', w: WPN[k].w }; for (const [k, n] of [['broom', 'ไม้กวาด'], ['bat', 'ไม้เบสบอล'], ['cleaver', 'อีโต้']]) I[k] = { n, g: 'wpn', w: WX[k].w };
 // ใช้ชนิดของ ไม่ใช่ชื่อของ
-const KIND = { blade: { n: 'ของมีคม', of: ['knife', 'cleaver', 'sickle', 'glass'] }, hit: { n: 'ค้อนหรือชะแลง', of: ['hammer', 'crowbar', 'maul'] }, wet: { n: 'น้ำ', of: ['water', 'dirty'] }, proof: { n: 'ไข่ เนื้อ หรือผัก', of: ['egg', 'fish', 'veg', 'meat', 'can', 'kveg', 'segg'] }, bird: { n: 'ไก่', of: ['cock', 'hen'] }, food4: { n: 'ของกินอะไรก็ได้', of: ['veg', 'fish', 'egg', 'meat', 'can', 'curry', 'rice', 'noodle', 'dried', 'banana', 'yam', 'kveg', 'segg', 'sfish'] }, tie: { n: 'เชือกหรือเทป', of: ['rope', 'tape'] }, pole: { n: 'ไม้ยาว', of: ['broom', 'plank'] }, tins: { n: 'กระป๋องเปล่า', of: ['tin'] } };
+const KIND = { blade: { n: 'ของมีคม', of: ['knife', 'cleaver', 'sickle', 'glass', 'axe'] }, hit: { n: 'ค้อนหรือชะแลง', of: ['hammer', 'crowbar', 'maul', 'club'] }, wet: { n: 'น้ำ', of: ['water', 'dirty'] }, proof: { n: 'ไข่ เนื้อ หรือผัก', of: ['egg', 'fish', 'veg', 'meat', 'can', 'kveg', 'segg'] }, bird: { n: 'ไก่', of: ['cock', 'hen'] }, food4: { n: 'ของกินอะไรก็ได้', of: ['veg', 'fish', 'egg', 'meat', 'can', 'curry', 'rice', 'noodle', 'dried', 'banana', 'yam', 'kveg', 'segg', 'sfish'] }, tie: { n: 'เชือกหรือเทป', of: ['rope', 'tape'] }, pole: { n: 'ไม้ยาว', of: ['broom', 'plank'] }, tins: { n: 'กระป๋องเปล่า', of: ['tin'] }, ...W2.KIND };
 // by = ต้องหาก่อนถึงทำเป็น (know.js) · in = ใช้แล้วหมด · has = ต้องมีแต่ไม่หมด · fire = ต้องมีเตา · t วินาที · loud รัศมีเสียง
 const RCP = [
   { k: 'torch', c: 'live', in: { plank: 1, cloth: 1, oil: 1 }, t: 4 }, { k: 'barrel', c: 'live', in: { bucket: 1, cloth: 1 }, t: 6 }, { k: 'water', id: 'boil', name: 'น้ำต้ม', c: 'live', in: { dirty: 1 }, has: ['pot'], fire: 1, t: 6 }, { k: 'bedroll', c: 'live', in: { cloth: 4 }, has: ['needle'], t: 10 }, { k: 'lamp', c: 'live', in: { tin: 1, cloth: 1, oil: 1 }, t: 4 }, { k: 'sewn', c: 'live', in: { cloth: 5, rope: 1 }, has: ['needle'], t: 14 },
@@ -35,7 +35,7 @@ const RCP = [
   { k: 'ftrap', c: 'live', in: { plank: 2, rope: 1 }, has: ['blade'], t: 9 }, { k: 'brazier', c: 'live', in: { bucket: 1, tin: 2, nail: 2 }, has: ['hit'], t: 8, loud: 10 }, { k: 'fence', c: 'safe', in: { sheet: 1, plank: 1, nail: 4 }, has: ['hit'], t: 6, loud: 12 }, { k: 'plate', c: 'safe', in: { sheet: 2, nail: 6 }, has: ['hit'], t: 8, loud: 12, by: { lv: ['craft', 2], paper: 'garage' } },
   { k: 'sling', c: 'arm', in: { tube: 1, tyre: 1, tie: 1 }, t: 8, by: { lv: ['craft', 2], paper: 'home' } }, { k: 'ball', c: 'arm', in: { dirty: 1 }, t: 5, n: 10, as: 'sling' }, { k: 'sword', c: 'arm', in: { tube: 2, sheet: 1, cloth: 1 }, has: ['hit'], fire: 1, t: 20, loud: 14, by: { lv: ['craft', 6], paper: 'temple' } },
   { k: 'gate', c: 'safe', in: { plank: 4, nail: 8 }, has: ['hit'], t: 10, loud: 8 }, { k: 'wood', c: 'safe', in: { plank: 3, nail: 6 }, has: ['hit'], t: 8, loud: 12 }, { k: 'stool', c: 'live', in: { plank: 2, nail: 4 }, has: ['hit'], t: 6, loud: 8 }, { k: 'rug', c: 'live', in: { cloth: 3 }, has: ['needle'], t: 9 }, { k: 'vase', c: 'live', in: { tin: 1, seed: 1, wet: 1 }, t: 4 }, { k: 'pic', c: 'live', in: { plank: 1, glass: 1, nail: 2 }, has: ['hit'], t: 6, loud: 6 },
-]; for (const r of RCP) { r.id = r.id || r.k; r.n = r.n || 1; r.name = r.name || I[r.k].n; r.has = r.has || []; }
+]; RCP.push(...W2.RCP); for (const r of RCP) { r.id = r.id || r.k; r.n = r.n || 1; r.name = r.name || I[r.k].n; r.has = r.has || []; }
 const CAT = { live: 'อยู่รอด', safe: 'ป้องกัน', arm: 'อาวุธ', body: 'ร่างกาย', cook: 'อาหาร' };
 // ของในตู้: รายการ [ของ น้ำหนักสุ่ม จำนวนต่ำสุด-สูงสุด] · n = หยิบกี่ครั้ง · คีย์ 'ชนิดอาคาร.ตู้' ก่อน แล้วค่อย 'ตู้'
 const L = {
@@ -77,6 +77,7 @@ const PAPER = {
   plate: { n: 'ใบเสร็จอู่', p: ['"เสริมสังกะสีประตูหน้า 2 แผ่น คิดแค่ค่าตะปู บ้านอยู่คนเดียวกับแม่"', 'ด้านหลังมีคนวาดตำแหน่งตะปูไว้ 6 จุด'] },
   sling: { n: 'กระดาษในกล่องดินสอ', p: ['"พ่อบอกว่าโตแล้วใช้ท่อเหล็กได้ ของเก่าไม้หัก"', '"ห้ามยิงนก ยิงกระป๋องได้"'] },
   sword: { n: 'สมุดช่างของวัด', p: ['"ดาบรำงานบุญ ตีไว้ปีละเล่ม เผาให้แดงแล้วค่อยตี ไม่ต้องรีบ"', 'หน้าสุดท้าย: "ปีนี้ขอเล่มที่คมจริง"'] },
+  ...W2.PAPER,
 }; for (const k in PAPER) I['p_' + k] = { n: 'โน้ต ' + RCP.find(r => r.id === k).name, g: 'book', w: .01, rec: k };
 // Each slot uses two bits, zero is the default outfit. Keep order stable for saves.
 const WEAR = [

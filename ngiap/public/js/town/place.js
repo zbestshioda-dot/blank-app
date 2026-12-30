@@ -2,8 +2,8 @@
 // spot ไม่แก้อะไรในเกม เรียกได้ทุกเฟรม · no = เหตุผลที่วางไม่ได้
 (root => {
 const N = typeof module !== 'undefined', BU = N ? require('./build.js') : root.BUILD, hyp = Math.hypot, cl = (v, a, b) => v < a ? a : v > b ? b : v, HOLD = 300, APART = 8;
-const DECO = { rug: 'เสื่อ', vase: 'ต้นไม้', pic: 'รูป' }, OLD = ['barrel', 'bedroll', 'lamp', 'line', 'spikes', 'plot', 'light', 'gen', 'coop', 'sun', 'stool', 'rug', 'vase', 'pic'], NEW = ['fence', 'wood', 'clock', 'ftrap', 'brazier', 'cracker', 'gate', 'floor', 'roof', 'jar'], ALL = [...OLD, ...NEW];
-const OUT = ['barrel', 'plot', 'coop', 'sun', 'fence', 'floor', 'roof'], SOFT = ['plot', 'coop', 'sun'], INN = { light: 'ต้องติดในอาคาร', pic: 'ต้องแขวนในอาคาร' };
+const DECO = { rug: 'เสื่อ', vase: 'ต้นไม้', pic: 'รูป', desk: 'โต๊ะ', rack: 'ชั้นวางของ', lantern: 'โมบาย' }, OLD = ['barrel', 'bedroll', 'lamp', 'line', 'spikes', 'plot', 'light', 'gen', 'coop', 'sun', 'stool', 'rug', 'vase', 'pic', 'desk', 'rack', 'lantern', 'irons'], NEW = ['fence', 'wood', 'clock', 'ftrap', 'brazier', 'cracker', 'gate', 'floor', 'roof', 'jar', 'bench', 'forge', 'sewer', 'steel'], ALL = [...OLD, ...NEW];
+const OUT = ['barrel', 'plot', 'coop', 'sun', 'fence', 'floor', 'roof', 'forge'], SOFT = ['plot', 'coop', 'sun'], INN = { light: 'ต้องติดในอาคาร', pic: 'ต้องแขวนในอาคาร' };
 const gap = (o, x, y) => hyp(cl(o.x, x, x + 1) - o.x, cl(o.y, y, y + 1) - o.y);
 // ผนังข้างช่องนี้: [dx, dy] ใช้แขวนรูป
 const side = (g, x, y) => [[0, -1], [-1, 0], [1, 0], [0, 1]].find(([i, j]) => g.m.solid[(y + j) * g.m.W + x + i] === 1 && !g.doorAt(x + i, y + j));
@@ -17,7 +17,7 @@ function spot(g, p, k) {
   if (used || g.block(x, y) || NEW.includes(k) && g.doorAt(x, y)) return r('ตรงนี้วางไม่ได้');
   if (OUT.includes(k) && inn) return r('ต้องวางกลางแจ้ง'); if (SOFT.includes(k) && g.m.floor[i] === 'road' && !BU.floor(g, x, y)) return r('วางบนถนนไม่ได้'); if (INN[k] && !inn) return r(INN[k]);
   if (k === 'pic' && !side(g, x, y)) return r('ต้องอยู่ชิดผนัง');
-  if (k === 'fence' || k === 'wood' || k === 'gate') {
+  if (['fence', 'wood', 'gate', 'steel'].includes(k)) {
     if ((g.m.steps || []).some(s => gap(s, x, y) < 1.6)) return r('ใกล้บันไดเกินไป'); if (g.piles.some(q => q.bike && gap(q, x, y) < 1)) return r('มีรถขวางอยู่');
     if (g.ps.some(q => q !== p && !q.away && q.st !== 'dead' && gap(q, x, y) < .31) || g.z.some(z => z.st !== 'dead' && gap(z, x, y) < .29) || g.dog && gap(g.dog, x, y) < .3) return r('มีใครยืนขวางอยู่');
   }
