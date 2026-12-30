@@ -51,7 +51,7 @@ function done(g, p, c) {
 function read(g, p) { if (g.vo.k) return; g.vo.k = 1; const q = g.pile(93.5, 154.5, []); g.put(q.items, g.mk('wire', 4)); g.put(q.items, g.mk('tape', 2)); void p; }
 function dial(g, p, n) { if (!g.vo.k || !desk(g, p) || g.vo.on || g.spk.on > 0 || n && !g.vo.f[n - 1]) return 0; g.vo.at = n; g.emit({ k: 'air', a: 'dial', n }); return 1; }
 function open(g, p, s) {
-  if (!desk(g, p) || !ready(g) || g.sr.on) return 0; const v = g.vo; v.own = String(s || '').replace(/\s+/g, ' ').trim().slice(0, 80) || LINES[0]; begin(v, LONG); g.spk.on = 0; g.emit({ k: 'air', a: 'on' }); return 1;
+  if (!desk(g, p) || !ready(g) || g.sr.on || g.wd.on) return 0; const v = g.vo; v.own = String(s || '').replace(/\s+/g, ' ').trim().slice(0, 80) || LINES[0]; begin(v, LONG); g.spk.on = 0; g.emit({ k: 'air', a: 'on' }); return 1;
 }
 
 // ---------- คืนประกาศ ----------
@@ -86,12 +86,12 @@ function win(g) {
 // รายชื่อ: [เลขที่นั่ง, คนที่เท่าไร, อาชีพ, อยู่กี่วัน, เพราะอะไร, ตายวันที่]
 const WHY = ['ล้มลงกลางเมือง', 'ถูกกัดแล้วไข้ขึ้น', 'ไม่มีข้าวกิน', 'ไม่มีน้ำดื่ม'];
 function dead(g, p) { const w = p.inf >= DAY * 3 ? 1 : p.food <= 0 ? 2 : p.water <= 0 ? 3 : 0; g.vo.dead.push([p.id, g.lives, p.job, Math.floor((g.ck - p.born) / DAY), w, g.day]); if (g.vo.dead.length > 40) g.vo.dead.shift(); }
-const roll = g => [g.day, g.vo.own, g.vo.dead.map(d => [...d]), g.ps.filter(p => p.st !== 'dead').map(p => [p.id, g.lives, p.job, Math.floor((g.ck - p.born) / DAY)]), Math.max(0, g.lives - g.vo.dead.length - g.sr.go.length - g.ps.filter(p => p.st !== 'dead').length)];
+const roll = g => [g.day, g.vo.own, g.vo.dead.map(d => [...d]), g.ps.filter(p => p.st !== 'dead').map(p => [p.id, g.lives, p.job, Math.floor((g.ck - p.born) / DAY)]), Math.max(0, g.lives - g.vo.dead.length - g.sr.go.length - g.wd.go.length - g.ps.filter(p => p.st !== 'dead').length)];
 
 // ---------- หกโมงเย็นของทุกวัน ----------
 // เมื่อเทปหมดและยังไม่มีใครประกาศแทน: พวกมันไม่ได้เดินไปหาเสียง จึงเดินเข้ามาในที่ที่เคยเงียบ
 function hush(g) {
-  const S = g.ps.filter(p => g.on(p)); if (!S.length) return; g.emit({ k: 'hush' }); const b = g.base >= 0 ? g.m.builds[g.base] : null, t = b ? { x: b.x + b.w / 2, y: b.y > 100 ? b.y - 2 : b.y + b.h + 1 } : S[0];
+  const S = g.ps.filter(p => g.on(p)); if (!S.length) return; g.emit({ k: 'hush' }); const b = g.base >= 0 ? g.m.builds[g.m.ward.includes(g.base) ? g.m.hosp : g.base] : null, t = b ? { x: b.x + b.w / 2, y: b.y > 100 ? b.y - 2 : b.y + b.h + 1 } : S[0];
   const L = g.z.filter(z => z.st === 'idle' && !z.me && g.inside(z.x, z.y) < 0 && far(g, z.x, z.y) > 24).sort((a, b) => hyp(a.x - t.x, a.y - t.y) - hyp(b.x - t.x, b.y - t.y)).slice(0, 8); for (const z of L) { z.st = 'inv'; z.sx = z.tx = t.x + (z.id % 5 - 2); z.sy = z.ty = t.y; z.lure = 2; z.t = 0; }
 }
 const say = (g, d) => g.vo.win && d > g.vo.win ? [g.vo.own] : null;

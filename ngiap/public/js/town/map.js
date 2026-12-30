@@ -1,7 +1,7 @@
 // ย่านแรก (ขั้น C): 256 x 256 ช่อง ต่อจากแบบห้องสำเร็จ · มีแต่ข้อมูล ไม่มีภาพ · solid ใช้เลขเดียวกับ ../map.js
 // แบบห้องเขียนเป็นตัวอักษร แถวล่างสุด = หน้าบ้าน · ตัวอักษรเดียวกันที่ติดกัน = ของชิ้นเดียว
 (root => {
-const W = 256, H = 256;
+const SO = typeof module !== 'undefined' ? require('./south.js') : root.SOUTH, W = 256, H = 384;
 // ตัวอักษร: [ภาพ, solid, ชื่อตู้ (มี = ค้นได้)]
 const PIECE = { s: ['sofa', 3, 'ใต้โซฟา'], t: ['table', 3], c: ['cab', 4, 'ตู้'], b: ['bed', 3], k: ['sink', 3, 'ครัว'], f: ['fridge', 4, 'ตู้เย็น'], a: ['altar', 4], h: ['shelf', 4, 'ชั้นวางของ'], o: ['counter', 3, 'หลังเคาน์เตอร์'], r: ['rack', 4, 'ชั้นเหล็ก'], x: ['crate', 4, 'ลังไม้'], j: ['jar', 3], u: ['chair', 3], e: ['bench', 3, 'โต๊ะช่าง'], l: ['pew', 3], v: ['stairs', 3], g: ['ctrl', 3] };
 const T = {
@@ -28,6 +28,7 @@ const T = {
   pump: ['#######', '#r...x#', '#r...x#', '#oo...#', '##WDW##'],
   kuti: ['##W###D##', '#bb....j#', '#bb.....#', '#......k#', '#c.....k#', '#c......#', '###D##W##'],
 };
+Object.assign(T, SO.T);
 const make = () => {
   const solid = new Uint8Array(W * H), tint = new Uint8Array(W * H), floor = Array(W * H).fill('grass'), props = [], doors = [], boxes = [], roofs = [], signs = [], lamps = [], builds = [], beds = [], taps = [], wires = [], fish = [];
   const at = (x, y) => y * W + x, fill = (x0, y0, x1, y1, f) => { for (let y = Math.max(0, y0); y <= Math.min(H - 1, y1); y++) for (let x = Math.max(0, x0); x <= Math.min(W - 1, x1); x++) f(at(x, y), x, y); };
@@ -99,8 +100,8 @@ const make = () => {
   const near = (x, y) => { for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) if ((floor[at(x + i, y + j)] || '')[0] === 't') return true; return false; };
   const tree = (x, y, k = 'tree') => { if (clear(x, y, 1, 1) && !near(x, y) && !'road walk water'.includes(floor[at(x, y)]) && floor[at(x, y)][0] !== 't') prop(k, x, y, 1, 1, 4); };
   for (let y = 24; y < 250; y += 5) for (let x = 6; x < 250; x += 5) { const f = floor[at(x, y)]; if (f !== 'grass' && f !== 'dirt') continue; const q = h2(x, y, 9), X = x + Math.floor(h2(x, y, 3) * 4), Y = y + Math.floor(h2(x, y, 4) * 4); if (q < (f === 'grass' ? .3 : .1)) tree(X, Y, h2(x, y, 6) < .35 ? 'palm' : 'tree'); }
-  for (let i = 0; i < 256; i++) for (const [x, y] of [[i, 0], [i, 1], [i, 254], [i, 255], [0, i], [1, i], [254, i], [255, i]]) { if (floor[at(x, y)] !== 'water') { solid[at(x, y)] = 4; if ((x + y) % 3 === 0) props.push({ k: 'tree', x, y, w: 1, h: 1, v: 4 }); } }
-  for (const y of [66, 138, 206]) for (const x of [3, 252]) prop('block', x, y, 1, 8, 4); for (const x of [40, 112, 216]) prop('block', x, 252, 8, 1, 4);
+  for (let i = 0; i < 256; i++) for (const [x, y] of [[i, 0], [i, 1], ...((i > 38 && i < 49) || (i > 110 && i < 121) || (i > 214 && i < 225) ? [] : [[i, 254], [i, 255]]), [0, i], [1, i], [254, i], [255, i]]) { if (floor[at(x, y)] !== 'water') { solid[at(x, y)] = 4; if ((x + y) % 3 === 0) props.push({ k: 'tree', x, y, w: 1, h: 1, v: 4 }); } }
+  for (const y of [66, 138, 206]) for (const x of [3, 252]) prop('block', x, y, 1, 8, 4);
   so(0, 2, 3, 253, 4); so(252, 2, 253, 253, 4);
 
   // ---------- ที่ที่ไปได้ทางน้ำเท่านั้น (ต้องอยู่ท้ายสุด เลขตู้และเลขบ้านในเซฟเก่าจะได้ไม่เลื่อน) ----------
@@ -113,11 +114,14 @@ const make = () => {
   // กลางน้ำปลาชุม ต้องพายเรือไป
   for (const [x, y] of [[64.5, 12.5], [112.5, 11.5], [200.5, 12.5], [176, 104.5], [176, 178.5], [166.5, 244.5]]) fish.push({ x, y, n: 6, deep: 1 });
 
+  // เมืองล่าง
+  const south = SO.build({ W, H, floor, solid, at, fl, so, fill, prop, box, put, row, road, clear, tree, pole, signs, wires, lamps, h2, props, south: builds.length });
+
   const home = builds.find(b => b.n === 'บ้านเรา');
-  return { W, H, solid, tint, floor, props, doors, boxes, roofs, signs, lamps, builds, beds, taps, wires, fish, roads, decks, isles, home: home.id, siren: null, radio: { x: -9, y: -9 },
+  return { W, H, solid, tint, floor, props, doors, boxes, roofs, signs, lamps, builds, beds, taps, wires, fish, roads, decks, isles, home: home.id, ...south, siren: null, radio: { x: -9, y: -9 },
     start: { x: home.x + 4.5, y: home.y + 6.5 }, starts: [[214, 47], [15, 34], [237, 122], [66, 226], [193, 163]], stairs: { x: -9, y: -9 }, ctrl: { x: 91.5, y: 156 }, speaker: { x: 110.5, y: 138.5 },
     // ผู้ติดเชื้อกลางแจ้ง [จำนวน, x0, y0, x1, y1]
-    zones: [[26, 50, 23, 108, 48], [8, 120, 40, 168, 50], [12, 42, 65, 170, 74], [10, 50, 89, 110, 122], [6, 122, 90, 168, 122], [12, 42, 137, 170, 146], [5, 121, 160, 168, 200], [6, 50, 162, 110, 202], [3, 6, 22, 36, 62], [3, 6, 78, 36, 134], [3, 6, 150, 36, 203], [3, 182, 76, 214, 135], [3, 226, 76, 248, 136], [2, 182, 22, 250, 62], [3, 182, 148, 248, 203], [4, 6, 206, 250, 250]] };
+    zones: [[26, 50, 23, 108, 48], [8, 120, 40, 168, 50], [12, 42, 65, 170, 74], [10, 50, 89, 110, 122], [6, 122, 90, 168, 122], [12, 42, 137, 170, 146], [5, 121, 160, 168, 200], [6, 50, 162, 110, 202], [3, 6, 22, 36, 62], [3, 6, 78, 36, 134], [3, 6, 150, 36, 203], [3, 182, 76, 214, 135], [3, 226, 76, 248, 136], [2, 182, 22, 250, 62], [3, 182, 148, 248, 203], [4, 6, 206, 250, 250], ...south.zones] };
 };
 const TMAP = { make, W, H }; if (typeof module !== 'undefined') module.exports = TMAP; else root.TMAP = TMAP;
 })(typeof window !== 'undefined' ? window : globalThis);

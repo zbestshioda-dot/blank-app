@@ -1,7 +1,7 @@
 // ภาพเพิ่มของย่านแรก วาดด้วยโค้ดชุดเดียวกับ ../art.js · K = เครื่องมือวาด
 (() => {
 const { limb, HELD, FLOOR } = ART, WALL = ['#c9b48a', '#9fb0a0', '#b99a86', '#a9a3b5', '#c2b9a0', '#8fa9ac'], ROOF = [['#7d4a3c', '#6b3d32'], ['#5f6f72', '#526063'], ['#8a6a48', '#775a3c'], ['#6d675b', '#5d584d'], ['#4f6b60', '#445c53'], ['#7a5a62', '#694d54']];
-ART.face = [null, ...WALL, '#7d5c3e', '#d8cfae']; Object.assign(FLOOR, { tileP: '#8d6c4a', tileC: '#8f918a' });
+ART.face = [null, ...WALL, '#7d5c3e', '#d8cfae']; Object.assign(FLOOR, { tileP: '#8d6c4a', tileC: '#8f918a', slab: '#84867c', void: '#0b1011' });
 Object.assign(ART.more, {
   bed: (p, { RR, R }) => { RR('#4a3524', p.x + .05, p.y, p.w - .1, p.h, .08); RR('#d9d3bd', p.x + .12, p.y + .08, p.w - .24, p.h - .2, .12); RR('#8fa5a8', p.x + .12, p.y + .8, p.w - .24, p.h - .95, .1); R('rgba(0,0,0,.12)', p.x + .12, p.y + .8, p.w - .24, .08); for (let i = 0; i < p.w; i++) RR('#efe9d4', p.x + i + .2, p.y + .16, .62, .46, .12); },
   jar: (p, { O }) => { O('rgba(0,0,0,.3)', p.x + .56, p.y + .6, .46); O('#6b4630', p.x + .5, p.y + .5, .44); O('#8a5d40', p.x + .47, p.y + .46, .36); O('#3f6468', p.x + .5, p.y + .48, .25); O('#8fb3ae', p.x + .42, p.y + .42, .08, .04); },

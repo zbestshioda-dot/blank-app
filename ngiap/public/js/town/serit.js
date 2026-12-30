@@ -60,13 +60,15 @@ const step = g => { const s = g.sr, c = FL.cyc(g); return s.rd ? 'เครื�
 
 // ---------- ลงเรือไป ----------
 // คนนี้ไปจริงพร้อมของที่ถือ เมืองกับที่พักอยู่ต่อ เป็นคนใหม่ในเมืองเดิมได้ · ไม่ใช่การตาย จึงไม่มีร่างเดินต่อ
-function sail(g, p) {
-  const s = g.sr; if (!s.here || !s.rd || p.st || p.grabs.length || p.bike || hyp(p.x - SPOT.x, p.y - SPOT.y) > 4) return 0; const days = Math.floor((g.ck - p.born) / DAY), w = p.inf >= DAY * 2 ? 2 : p.inf >= 0 ? 1 : 0;
-  g.undrag(p); s.go.push([p.id, g.lives, p.job, days, g.day, w]); if (s.go.length > 40) s.go.shift(); p.days = (g.ck - p.born) / DAY; p.out = 1 + w; p.st = 'dead'; p.act = null; p.charge = -1; p.slp = p.light = 0; p.open = null; p.inv = []; p.bag = ''; p.ws = [{ k: 'fist', hp: 0 }]; p.w = 0; g.emit({ k: 'ship', a: 'left' }); return 1;
+// ใช้ร่วมกับเครื่องบนดาดฟ้า (ward.js) · go = รายชื่อคนที่ไป · out = หน้าจบแบบไหน
+function sail(g, p) { const s = g.sr; if (!s.here || !s.rd || hyp(p.x - SPOT.x, p.y - SPOT.y) > 4 || !depart(g, p, s.go, 1)) return 0; g.emit({ k: 'ship', a: 'left' }); return 1; }
+function depart(g, p, go, out) {
+  if (p.st || p.grabs.length || p.bike) return 0; const days = Math.floor((g.ck - p.born) / DAY), w = p.inf >= DAY * 2 ? 2 : p.inf >= 0 ? 1 : 0;
+  g.undrag(p); go.push([p.id, g.lives, p.job, days, g.day, w]); if (go.length > 40) go.shift(); p.days = (g.ck - p.born) / DAY; p.out = out + w; p.st = 'dead'; p.act = null; p.charge = -1; p.slp = p.light = 0; p.open = null; p.inv = []; p.bag = ''; p.ws = [{ k: 'fist', hp: 0 }]; p.w = 0; return 1;
 }
 const LAST = ['', 'ลุงมองแผลแล้วไม่ถามอะไร แค่ขยับที่นั่งข้างๆ ให้', 'ลุงรู้ตั้งแต่เห็นหน้า ลุงเอาผ้าห่มคลุมไหล่ให้ แล้วบอกว่า นั่งท้ายเรือนะ ลมเย็นดี'];
 // เรืออยู่ตรงไหน เลื่อนเข้าออกตามเวลา ไม่ต้องส่งให้เพื่อน
 function pose(g) { const c = (FL.cyc(g) - COME) * DAY, e = (FL.cyc(g) - BYE) * DAY; if (c < 0 || e > 40) return null; if (e > 0) return { x: SHIP.x + e * e * .02, a: 1 - e / 40, go: 1 }; const k = Math.min(1, c / 40); return { x: SHIP.x - (1 - k) * (1 - k) * 24, a: Math.min(1, k * 2), go: k < 1 ? 1 : 0 }; }
 const row = g => { const { wv, tk, pl, miss, left, cd, ...v } = g.sr; return { ...v, cd, left: v.on ? Math.ceil(left / 5) * 5 : 0 }; };
-const SERIT = { C, NEED, SHORT, CH, FACE, LAST, SHIP, SPOT, BOX, LONG, COME, BYE, fresh, talk, hear, miss, text, near, press, done, run, goal, step, sail, pose, row }; if (N) module.exports = SERIT; else root.SERIT = SERIT;
+const SERIT = { C, NEED, SHORT, CH, FACE, LAST, SHIP, SPOT, BOX, LONG, COME, BYE, fresh, talk, hear, miss, text, near, press, done, run, goal, step, sail, depart, cyc: FL.cyc, pose, row }; if (N) module.exports = SERIT; else root.SERIT = SERIT;
 })(typeof window !== 'undefined' ? window : globalThis);
