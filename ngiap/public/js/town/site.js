@@ -14,7 +14,7 @@ function land(g, c, note) {
   const m = g.m; if (!c.parts) return; for (const p of c.cut || []) p.gone = 1; for (const k in c.parts) m[k].push(...c.parts[k]); for (const [i, f, s, t] of c.plot) { m.floor[i] = f; m.solid[i] = s; m.tint[i] = t; } for (const d of c.parts.doors) g.dg.set(d.y * m.W + d.x, d); c.parts = c.plot = null; m.hgt = null; g.fields.clear(); g.gen++;
   if (note) { let at = null; for (let r = 0; r < 9 && !at; r++) for (const x of [note.x, note.x - r, note.x + r]) if (!at && !m.solid[Math.floor(note.y) * m.W + Math.floor(x)]) at = x; g.notes.push({ ...note, x: at }); } clearOut(g, c);
 }
-const within = (c, o, r = .6) => o.x > c.x - r && o.x < c.x + c.w + r && o.y > c.y - r && o.y < c.y + c.h + r;
+const within = (c, o, r = .6) => (c.all || [c]).some(c => o.x > c.x - r && o.x < c.x + c.w + r && o.y > c.y - r && o.y < c.y + c.h + r);
 // ที่ว่างนอกตึกที่ใกล้สุด
 function spot(g, c, o, r, used) { const m = g.m; for (let d = 0; d < 40; d += .5) for (let i = 0; i < 20; i++) { const x = o.x + Math.cos(i * .314) * d, y = o.y + Math.sin(i * .314) * d; if (within(c, { x, y }, r + .2) || !g.free(x, y, r) || g.inside(x, y) >= 0 || m.floor[Math.floor(y) * m.W + Math.floor(x)] === 'water' || used.some(q => hyp(q.x - x, q.y - y) < q.r + r)) continue; return [x, y]; } return null; }
 function clearOut(g, c) {
