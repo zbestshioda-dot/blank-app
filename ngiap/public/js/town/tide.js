@@ -1,11 +1,11 @@
 // วาดน้ำหลาก เสาวัดน้ำ เรือใหญ่ และลุงเสริฐ (view.js เรียก) · กติกาอยู่ใน flood.js กับ serit.js
 (() => {
 const TAU = Math.PI * 2, FL = FLOOD, SR = SERIT;
-let cv = null, was = -1, of = null;
+let cv = null, was = -1, of = null, ln = 0;
 // แผ่นน้ำ 1 จุดต่อ 1 ช่อง ขยายแบบนุ่ม ขอบน้ำจึงไม่เป็นเหลี่ยม · ทำใหม่เมื่อน้ำขึ้นลงพอเห็น
 function sheet(m) {
-  const q = Math.round(m.lv * 25); if (cv && q === was && of === m) return cv; was = q; of = m; cv = cv || Object.assign(document.createElement('canvas'), { width: m.W, height: m.H }); const c = cv.getContext('2d'), im = c.createImageData(m.W, m.H), H = FL.hgt(m);
-  for (let i = 0; i < m.W * m.H; i++) { const d = m.floor[i] === 'water' || m.solid[i] === 1 ? 0 : m.lv - H[i], k = d <= FL.KNEE ? 0 : Math.min(1, .5 + d * .4); im.data[i * 4] = 74 - 20 * k; im.data[i * 4 + 1] = 98 - 14 * k; im.data[i * 4 + 2] = 90 - 10 * k; im.data[i * 4 + 3] = 235 * k; } c.putImageData(im, 0, 0); return cv;
+  const q = Math.round(m.lv * 25); if (cv && q === was && of === m && ln === m.liftN) return cv; was = q; of = m; ln = m.liftN; cv = cv || Object.assign(document.createElement('canvas'), { width: m.W, height: m.H }); const c = cv.getContext('2d'), im = c.createImageData(m.W, m.H), H = FL.hgt(m);
+  for (let i = 0; i < m.W * m.H; i++) { const d = m.floor[i] === 'water' || m.solid[i] === 1 ? 0 : m.lv - H[i] - (m.lift && m.lift.has(i) ? 2 : 0), k = d <= FL.KNEE ? 0 : Math.min(1, .5 + d * .4); im.data[i * 4] = 74 - 20 * k; im.data[i * 4 + 1] = 98 - 14 * k; im.data[i * 4 + 2] = 90 - 10 * k; im.data[i * 4 + 3] = 235 * k; } c.putImageData(im, 0, 0); return cv;
 }
 function ground(g, c, x0, y0, w, h) {
   const m = g.m; if (!(m.lv > 0)) return; const x = Math.max(0, x0), y = Math.max(0, y0), W = Math.min(m.W - x, w), H = Math.min(m.H - y, h), now = performance.now() / 1000; c.imageSmoothingEnabled = true; c.drawImage(sheet(m), x, y, W, H, x, y, W, H);

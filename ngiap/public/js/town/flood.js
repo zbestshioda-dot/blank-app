@@ -26,7 +26,7 @@ function hgt(m) {
   return f;
 }
 // น้ำลึกเท่าไรตรงนี้ (0 = แห้ง) · ในคลองไม่นับ
-const at = (m, lv, x, y) => { if (!(lv > 0)) return 0; x = Math.floor(x); y = Math.floor(y); if (x < 0 || y < 0 || x >= m.W || y >= m.H) return 0; const i = y * m.W + x; if (m.floor[i] === 'water') return 0; const d = lv - hgt(m)[i]; return d > KNEE ? d : 0; };
+const at = (m, lv, x, y) => { if (!(lv > 0)) return 0; x = Math.floor(x); y = Math.floor(y); if (x < 0 || y < 0 || x >= m.W || y >= m.H) return 0; const i = y * m.W + x; if (m.floor[i] === 'water') return 0; const d = lv - hgt(m)[i] - (m.lift && m.lift.has(i) ? 2 : 0); return d > KNEE ? d : 0; };
 const deep = (g, x, y) => at(g.m, g.m.lv, x, y);
 // เรือผ่านได้: ถนนหรือลานที่ท่วมถึงเอว
 const sail = (m, x, y) => m.lv > WAIST && !m.solid[y * m.W + x] && (m.floor[y * m.W + x] || 't')[0] !== 't' && at(m, m.lv, x, y) >= WAIST;

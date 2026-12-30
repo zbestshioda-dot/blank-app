@@ -2,7 +2,7 @@
 // กติกาเรียกจาก sim.js (คนเดียวและเซิร์ฟเวอร์) · บทพูดใช้ฝั่งหน้าเว็บ
 (root => {
 const VO = typeof module !== 'undefined' ? require('./voice.js') : root.VOICE;
-const TR = typeof module !== 'undefined' ? require('./trait.js') : root.TRAIT, PL = typeof module !== 'undefined' ? require('./place.js') : root.PLACE;
+const TR = typeof module !== 'undefined' ? require('./trait.js') : root.TRAIT, PL = typeof module !== 'undefined' ? require('./place.js') : root.PLACE, BU = typeof module !== 'undefined' ? require('./build.js') : root.BUILD;
 const DAY = 2880, hyp = Math.hypot, cl = (v, a, b) => v < a ? a : v > b ? b : v, EVE = 1800; // หกโมงเย็น
 // ---------- บท ----------
 // เสียงตามสายทุกเย็น วันที่ 1–40 (GDD 17) ห้ามเฉลยว่าใครพูดในข่าวหรือหน้าโปรโมต
@@ -93,7 +93,7 @@ function body(g, p, dt, ct) {
   let v = -100 / (DAY * 4); if (chased) v -= 100 / 1200; else if (g.lit < .3 && !p.light && !(p.torch > 0) && b < 0) v -= 100 / 1500 * TR.val(p, 'dark'); if (p.food < 25 || p.water < 25) v -= 100 / 3000; if (p.wet > 60) v -= 100 / 3000; if (p.gore > 60 || p.gore > 25 && TR.has(p, 'blood')) v -= 100 / 5000 * TR.val(p, 'blood');
   if (!chased) { if (g.co && g.ps.some(q => q !== p && !q.st && !q.away && hyp(q.x - p.x, q.y - p.y) < 6)) v += 100 / 1500; if (hear(g, p)) v += 100 / 1200; if (g.ours(b)) v += 100 / (g.root(b) === g.base ? 1800 : 3000) * (1 + .2 * PL.deco(g, b).length); if (p.slp) v += 100 / 700; if (rest) v += (1.6 + (b >= 0 ? .5 * comfort(g, b).length + .25 * PL.deco(g, b).length : 0)) * dt / Math.max(ct, 1e-6); } feel(p, v * ct);
   // เปียก: ตากฝนราวนาทีครึ่งก็ชุ่ม เข้าที่ร่มค่อยๆ แห้ง ใกล้เตาหรือตะเกียงแห้งเร็ว · เปียกนานแล้วเป็นไข้
-  if (b < 0 && g.rain > .5 && !p.slp && !g.cab(p)) p.wet = Math.min(100, p.wet + ct * 100 / (p.coat ? 400 : 90)); else if (p.wet > 0) p.wet = Math.max(0, p.wet - ct * 100 / (g.things.some(t => t.k === 'lamp' && t.on && hyp(t.x - p.x, t.y - p.y) < 2.5) ? 90 : b >= 0 ? 420 : 260));
+  if (b < 0 && g.rain > .5 && !p.slp && !g.cab(p) && !BU.over(g, p.x, p.y)) p.wet = Math.min(100, p.wet + ct * 100 / (p.coat ? 400 : 90)); else if (p.wet > 0) p.wet = Math.max(0, p.wet - ct * 100 / (g.things.some(t => t.k === 'lamp' && t.on && hyp(t.x - p.x, t.y - p.y) < 2.5) ? 90 : b >= 0 ? 420 : 260));
   if (p.wet > 70) { if ((p.chill += ct) > 700) { p.chill = 0; if (!(p.ill > 0)) { p.ill = DAY / 2; g.emit({ k: 'chill' }); } } } else if (p.chill > 0) p.chill = Math.max(0, p.chill - ct);
   if (g.rain > .5) td.rain = 1; if (p.slp) td.slp = 1; if (p.day !== g.day) { if (p.day) { p.diary.push([p.day, td.k, td.b, g.placeOf(p), (td.rain ? 1 : 0) | (td.bit ? 2 : 0) | (td.hot ? 4 : 0) | (td.sit ? 8 : 0) | (td.low < 25 ? 16 : 0) | (td.slp ? 32 : 0)]); if (p.diary.length > 14) p.diary.shift(); } p.day = g.day; p.td = today(); }
 }
