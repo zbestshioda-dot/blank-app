@@ -126,7 +126,7 @@ const roofs = new Image();
 const styles = {
   row1: [0, 1, 3], row2: [4, 3, 8], food: [1, 5, 0], shop: [3, 4, 1],
   wood1: [0, 2], wood2: [2, 1], kuti: [2, 0], store: [5, 8, 8],
-  big: [0], vihara: [6], clinic: [7], police: [7], mart: [7], garage: [8],
+  big: [0], vihara: [6], clinic: [7], police: [7], school: [0], mart: [7], garage: [8],
   hall: [0], pump: [5], barber: [4], raft: [1]
 };
 roofs.onload = () => {
@@ -657,7 +657,7 @@ survivor.onload = () => {
     const ride = p.ride;
     const fall = p.collapse || 0;
     const breath = rest ? .022*Math.sin(rest.time*2.6) : p.st === 'down' ? .026*Math.sin((p.dn || 0)*4) : 0;
-    const limp = p.leg > 0 || p.wound || p.hp < 35;
+    const limp = p.leg > 0 || p.hp < 35 || (p.wnds ? WOUND.legs(p) < 1 : p.wound);
     const step = p.mv === 'still' ? 0 : Math.sin((p.walk || 0) * 3.4) * run;
     const shirt = ART.wardrobe && (p.outfit & 3);
     const pants = ART.wardrobe && ((p.outfit >> 2) & 3);
@@ -922,7 +922,7 @@ ART.deco = (K, m, X0, Y0, X1, Y1, top) => {
   for (const s of m.signs) { const y = s.free ? s.y : s.up ? s.y - .42 : s.y + .82; if (!hit(s.x, y, s.w, 2)) continue; const [bg, fg] = [['#7a2c22', '#f0dfb0'], ['#2f4a43', '#e9dfc6'], ['#34506b', '#e9e4d0'], ['#c9a83f', '#2b2418'], ['#5a3d63', '#f0e4c8']][s.i % 5]; R('rgba(0,0,0,.35)', s.x + .08, y + .12, s.w, .72); R(bg, s.x, y, s.w, .72); R('rgba(255,255,255,.18)', s.x, y, s.w, .06); txt(s.t, s.x + s.w / 2, y + .4, .52, fg); } void L; void O;
 };
 // หลังคาหนึ่งหลัง
-ART.roof = (b, S) => { const cv = document.createElement('canvas'); cv.width = b.w * S; cv.height = b.h * S; const c = cv.getContext('2d'); c.scale(S, S); const [a, d] = b.t === 'vihara' ? ['#a8532e', '#8d4426'] : b.wood ? [['#8a4a35', '#753e2c'], ['#6b7470', '#5b6460']][b.b % 2] : ROOF[b.col]; const v = b.wood || b.t === 'vihara', R = (k, x, y, w, h) => { c.fillStyle = k; c.fillRect(x, y, w, h); }; const x0 = .5, y0 = .5, w = b.w - 1, h = b.h - 1; R(a, x0, y0, w, h);
+ART.roof = (b, S) => { const cv = document.createElement('canvas'); cv.width = b.w * S; cv.height = b.h * S; const c = cv.getContext('2d'); c.scale(S, S); if (window.ESART && /^villa|^guard/.test(b.t)) { ESART.roof(b, c); return cv; } const [a, d] = b.t === 'vihara' ? ['#a8532e', '#8d4426'] : b.wood ? [['#8a4a35', '#753e2c'], ['#6b7470', '#5b6460']][b.b % 2] : ROOF[b.col]; const v = b.wood || b.t === 'vihara', R = (k, x, y, w, h) => { c.fillStyle = k; c.fillRect(x, y, w, h); }; const x0 = .5, y0 = .5, w = b.w - 1, h = b.h - 1; R(a, x0, y0, w, h);
   const choices = styles[b.t];
   if (ART.roofTiles && choices) {
     const i = choices[b.col % choices.length];

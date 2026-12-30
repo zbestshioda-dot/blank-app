@@ -30,7 +30,8 @@ class View {
     if (g.rain > .1) { c.strokeStyle = 'rgba(210,225,220,.45)'; c.lineWidth = Math.min(.03,1.5/Z); for (let i = 0; i < (ui.calm || this.reducedMotion?.matches ? 18 : 70) * g.rain; i++) { const f = (now * 1.8 + i * .137) % 1, s = Math.floor(now * 1.8 + i * .137), x = x0 + ART.hash(i, s) * hw * 2, y = y0 + ART.hash(i, s, 5) * hh * 2, q = (Math.floor(y) * m.W + Math.floor(x)); if (!m.floor[q] || (this.weather && g.inside(x,y)>=0) || m.floor[q][0] === 't' && m.floor[q] !== 't' || m.solid[q] === 1) continue; c.globalAlpha = 1 - f; c.beginPath(); c.ellipse(x, y, f * .22, f * .15, 0, 0, TAU); c.stroke(); } c.globalAlpha = 1; }
     this.under(g, c, x0, y0, hw * 2, hh * 2, now);
     for (const d of this.doors(m, x0, y0, hw * 2, hh * 2)) { c.save(); c.translate(d.x, d.y); const panel = m.builds && ART.rooms;
-      if (d.key && window.COPART) { COPART.door(c, d); if (d.bd || d.pl || d.br) this.nailed(c, d); c.restore(); continue; }
+      if (d.gate && window.ESART) { ESART.gate(c, d); if (d.bd || d.pl || d.br) this.nailed(c, d); c.restore(); continue; }
+      if (d.key && !d.wood && window.COPART) { COPART.door(c, d); if (d.bd || d.pl || d.br) this.nailed(c, d); c.restore(); continue; }
       if (panel && d.side) { c.translate(1, 0); c.rotate(Math.PI / 2); }
       if (d.broken) { c.fillStyle = '#6a4a2e'; for (let i = 0; i < 4; i++) { c.save(); c.translate(.2 + i * .2, .5 + (i % 2) * .4); c.rotate(i * 1.3); c.fillRect(-.3, -.05, .6, .12); c.restore(); } } else if (d.open && panel) {
         c.translate(.19, .5); c.rotate(Math.PI / 2); panel(c, 12, 0, 0, .9, .18);

@@ -2,7 +2,7 @@
 // fl = 1 ยางแตก 2 แบตหมด 4 เครื่องพัง · gas ลิตร · hp ตัวถัง · key มีกุญแจเสียบแล้ว · on เครื่องเดินอยู่ · hits ชนติดกันกี่ตัว
 // p.vel ความเร็ว p.eng เครื่องพร้อมไปไหม p.dash [น้ำมัน ตัวถัง] · drive() หน้าเว็บใช้ตัวเดียวกันเดาล่วงหน้า เรื่องพังและน้ำมันเซิร์ฟเวอร์ตัดสิน
 (root => {
-const N = typeof module !== 'undefined', { adiff } = N ? require('../sim.js') : root.SIM, SK = N ? require('./skills.js') : root.SKILL, BK = N ? require('./bike.js') : root.BIKE, hyp = Math.hypot, cl = (v, a, b) => v < a ? a : v > b ? b : v;
+const N = typeof module !== 'undefined', WD = N ? require('./wound.js') : root.WOUND, { adiff } = N ? require('../sim.js') : root.SIM, SK = N ? require('./skills.js') : root.SKILL, BK = N ? require('./bike.js') : root.BIKE, hyp = Math.hypot, cl = (v, a, b) => v < a ? a : v > b ? b : v;
 // v เดิน/เร่ง · off บนหญ้าหรือดินเหลือเท่าไร · per ลิตรต่อ 1,000 ช่อง · low เดินเบาดังกี่ช่อง · hard ชนกำแพงแรงแค่ไหนถึงพัง
 const KIND = { 2: { n: 'มอเตอร์ไซค์', key: 'mkey', v: [7, 10], acc: 6, brake: 15, drag: 6, turn: 4.6, r: .35, nose: .8, off: .75, tank: 5, per: 1.6, loud: 40, low: 16, hard: 6, dmg: 6, cost: 6 }, 3: { n: 'กระบะ', key: 'tkey', v: [6, 9], acc: 4.2, brake: 12, drag: 5, turn: 2.8, r: .85, nose: 1.6, off: .7, tank: 50, per: 5, loud: 35, low: 14, hard: 5, dmg: 9, cost: 2.2 } };
 const h = (n, s) => { let v = Math.imul(n * 5171 ^ s * 6151, 1274126177); v ^= v >>> 15; return (Math.imul(v, 2246822519) >>> 0) / 4294967296; };
@@ -52,7 +52,7 @@ function drive(g, p, q, dt, i, l) {
 }
 // ชนของแข็ง: ตัวถังยุบ เสียงดัง มอเตอร์ไซค์ชนแรงกระเด็น
 function scar(g, p, q, v) { q.hp = Math.max(0, q.hp - (v - 3) * (q.bike > 2 ? 3 : 5)); g.emit({ k: 'bump', x: p.x, y: p.y, q: Math.min(1, v / 9), w: 1 }); loud(g, q, 22); if (q.bike < 3 && v > 8) throwOff(g, p, q, 10); wreck(g, p, q); }
-function throwOff(g, p, q, d) { for (const r of BK.riders(g, q)) { BK.off(g, r); const o = g.p; g.p = r; r.hp -= d; g.emit({ k: 'fell', n: 'รถล้ม' }); if (r.hp <= 0) g.fallen(r); g.p = o; } }
+function throwOff(g, p, q, d) { for (const r of BK.riders(g, q)) { BK.off(g, r); const o = g.p; g.p = r; r.hp -= d; g.emit({ k: 'fell', n: 'รถล้ม' }); WD.hurt(g, r, WD.pick(g, r, WD.ANY, r.id + 3), 1); if (d > 5 && WD.luck(g, r.id + 9) < .3) g.emit({ k: 'broke', at: WD.hurt(g, r, WD.pick(g, r, [2, 3, 4, 5], r.id + 13), 0, 2) }); if (r.hp <= 0) g.fallen(r); g.p = o; } }
 const loud = (g, q, r) => { const n = g.ev.length; g.noise(q.x, q.y, r, 'car', 2); for (const e of g.ev.slice(n)) if (e.k === 'noise') e.mute = 1; };
 function wreck(g, p, q) { if (q.hp > 0 || !q.on) return; q.on = 0; g.emit({ k: 'car', a: 'dead', n: '' }); }
 // ทุกก้าว (เซิร์ฟเวอร์): น้ำมัน เสียงเครื่อง ชนผู้ติดเชื้อ ตัวที่รุมทุบรถ

@@ -1,7 +1,7 @@
 // ว่ายน้ำข้ามคลอง กับน้ำที่มีไฟรั่ว (GDD 15.1) · ไม่มี DOM
 // p.sw = ว่ายต่อได้อีกกี่ช่อง (0 = อยู่บนบก) · ลงน้ำด้วยปุ่มเท่านั้น ไม่มีใครเดินตกคลอง · หมดแรงแล้วน้ำพาไปเกยฝั่ง เจ็บแต่ไม่จมหาย
 (root => {
-const N = typeof module !== 'undefined', FL = N ? require('./flood.js') : root.FLOOD, BT = N ? require('./boat.js') : root.BOAT, hyp = Math.hypot;
+const N = typeof module !== 'undefined', WD = N ? require('./wound.js') : root.WOUND, FL = N ? require('./flood.js') : root.FLOOD, BT = N ? require('./boat.js') : root.BOAT, hyp = Math.hypot;
 const MAX = 15, V = 1.5, LOW = 5, HURT = 25, TREAD = .15;
 const sea = (m, x, y) => m.solid[Math.floor(y) * m.W + Math.floor(x)] === 5, light = p => p.w8 <= p.cap / 2;
 // ช่องน้ำตรงหน้าที่ลงได้
@@ -27,7 +27,7 @@ const ZAP = 14, BUZZ = 3, GAP = 1.2;
 const leak = (g, x, y) => { if (!(g.m.lv > 0) || !FL.deep(g, x, y)) return false; const b = g.inside(x, y); return b >= 0 && g.hot(b); };
 function shock(g, dt) {
   if (!(g.m.lv > 0) || (g.zpT = (g.zpT || 0) - dt) > 0) return; g.zpT = .3; const o = g.p;
-  for (const p of g.ps) { if (!g.on(p)) continue; if (p.bike || !leak(g, p.x, p.y)) { p.zp = 0; continue; } const f = !p.zp; p.zp = (p.zp || 0) + .3; if (!f && p.zp < GAP) continue; if (!f) p.zp = .01; g.p = p; p.slp = 0; p.act = null; p.charge = -1; p.hp -= f ? BUZZ : ZAP; g.emit({ k: 'zap', a: f ? 0 : 1 }); if (p.hp <= 0) g.fallen(p); }
+  for (const p of g.ps) { if (!g.on(p)) continue; if (p.bike || !leak(g, p.x, p.y)) { p.zp = 0; continue; } const f = !p.zp; p.zp = (p.zp || 0) + .3; if (!f && p.zp < GAP) continue; if (!f) p.zp = .01; g.p = p; p.slp = 0; p.act = null; p.charge = -1; p.hp -= f ? BUZZ : ZAP; if (!f && WD.luck(g, p.id + 7) < .4) WD.hurt(g, p, WD.pick(g, p, WD.LEGS), 3); g.emit({ k: 'zap', a: f ? 0 : 1 }); if (p.hp <= 0) g.fallen(p); }
   g.p = o; if ((g.zzT = (g.zzT || 0) - .3) > 0) return; g.zzT = GAP;
   for (const z of g.z) if (z.st !== 'dead' && leak(g, z.x, z.y)) { z.hp -= 30; z.stag = Math.max(z.stag, .9); z.hit = .18; if (z.hp <= 0) g.kill(z, 'trap'); }
 }
