@@ -956,6 +956,7 @@ const OK_HOSTS = new Set(['newlifetownth.fly.dev', 'lifetown.asia', 'www.lifetow
 const okHost = u => { if (!u) return true; try { return OK_HOSTS.has(new URL(u).hostname.toLowerCase()); } catch { return false; } };
 const server = http.createServer((req, res) => {
   let url; try { url = decodeURIComponent((req.url || '/').split('?')[0]); } catch { res.writeHead(400); return res.end('bad url'); }
+  if (require('./aibots').stop(req, res, url)) return;   // 🤖 AI readers get nothing
   if (/^\/(assets\/|game\.js|style\.css)/.test(url) && !okHost(req.headers.referer)) { res.writeHead(403); return res.end(); }
   if (url === '/healthz') { res.writeHead(200); return res.end('ok'); }   // fly asks this one: it stays 'ok' while players can play (a bad answer would shut the door on them)
   if (url === '/healthz/save') { const bad = SW.bad(saveSt); res.writeHead(bad ? 503 : 200); return res.end(bad ? 'saving fails' : 'ok'); }   // 💾 .github/workflows/watch.yml asks this
