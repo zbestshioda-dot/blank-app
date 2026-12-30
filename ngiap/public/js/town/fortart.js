@@ -45,7 +45,7 @@ function fence(c, t, g) {
   if (bad > .35) { c.strokeStyle = '#26302e'; c.lineWidth = .035; c.beginPath(); c.moveTo(-.2, -.2); c.lineTo(-.1, -.06); c.lineTo(-.17, .08); if (bad > .65) { c.moveTo(.3, .19); c.lineTo(.22, .04); c.lineTo(.31, -.1); } c.stroke(); } c.restore();
 }
 function thing(R, O, c, t, x, y, now, g) {
-  if (t.k === 'steel') return steel(c, t, g); if (WORKART.T[t.k]) return WORKART.T[t.k](WORKART.kit(c), x, y, t, now);
+  if (t.k === 'steel') return steel(c, t, g); if (WORKART.T[t.k]) return WORKART.T[t.k](WORKART.kit(c), x, y, t, now, g);
   if (t.k === 'fence') return fence(c, t, g); if (t.k === 'gate') return gate(c, t, g); if (t.k === 'floor') return floor(R, c, x, y); if (t.k === 'roof') return posts(R, x, y); if (t.k === 'jar') return jar(R, O, t, x, y, now); if (t.k === 'wood') return wood(c, t, g); if (['stool', 'rug', 'vase', 'pic', 'cracker'].includes(t.k)) return deco(R, O, c, t, x, y, now, g);
   if (t.k === 'clock') { const r = t.on && t.n >= FORT.WAIT, s = r ? Math.sin(now * 60) * .035 : 0; O('rgba(0,0,0,.35)', x + .05, y + .08, .22, .16); O('#8a3428', x - .11 + s, y - .16, .08); O('#8a3428', x + .11 + s, y - .16, .08); O('#b8402e', x + s, y, .19); O('#f0ead8', x + s, y, .14); c.strokeStyle = '#26302e'; c.lineWidth = .025; const a = (t.on ? t.n / FORT.WAIT : 0) * TAU - Math.PI / 2; c.beginPath(); c.moveTo(x + s, y - .07); c.lineTo(x + s, y); c.lineTo(x + s + Math.cos(a) * .11, y + Math.sin(a) * .11); c.stroke(); if (r) { const f = now * 2 % 1; c.strokeStyle = `rgba(255,230,170,${.6 * (1 - f)})`; c.beginPath(); c.arc(x, y, .25 + f * .7, 0, TAU); c.stroke(); } }
   if (t.k === 'ftrap') {

@@ -184,4 +184,11 @@ ok('กล่องยังชีพกับจุดพักย่อย: �
 ok('ของช่างในโหมดเพื่อน: เห็นเป้โครงกับเกราะยางของเพื่อน เห็นโต๊ะช่าง หน้าเว็บรู้ว่าอยู่ข้าง', () => {
   const p = A(), WK2 = require('../public/js/town/works.js'); B().x = p.x + .6; B().y = p.y; p.bag = 'frame'; p.vest = 2; g.tidy(p); g.things.push({ id: g.tid++, k: 'forge', x: p.x + .5, y: p.y + .5, n: 3, on: 1, cd: 0, left: 0 }); run(.6); const q = b.ps.find(q => q.id === a.seat.id); assert.deepEqual([q.bag, q.vest], ['frame', 2]); assert.equal(a.p.vest, 2); const t = b.things.find(t => t.k === 'forge'); assert.equal(t.n, 3); assert(WK2.by(a, 'forge')); p.bag = 'hike'; p.vest = 1; run(.6); const r = b.ps.find(q => q.id === a.seat.id); assert.deepEqual([r.bag, r.vest], ['hike', 1]); p.vest = 0; p.bag = ''; run(.4);
 });
+const X9 = require('../public/js/town/items.js');
+ok('ลังในโหมดเพื่อน: เห็นของข้างใน ล็อกเป็นของตัวเองแล้วเพื่อนเปิดไม่ได้และคราฟหยิบไม่ได้ คนละใบ ปลดล็อกได้', () => {
+  const p = A(), q = B(); g.piles = g.piles.filter(o => o.bike); q.x = p.x; q.y = p.y; p.open = q.open = null; p.act = q.act = null; const L = [0, 1].map(i => ({ id: 'ch' + i, x: p.x + .4 + i * .3, y: p.y, items: [g.mk('nail', 5)], n: 999, ch: i ? 'locker' : 'chest', keep: 1, name: X9.I[i ? 'locker' : 'chest'].n })); g.piles.push(...L); g.things.push({ id: g.tid++, k: 'pump', x: p.x + 5, y: p.y, n: 7.6, on: 1, cd: 9, left: 0, b: 0 }); run(.6);
+  const c = b.piles.find(o => o.id === 'ch0'); assert.deepEqual([c.ch, c.name, c.items[0].n, c.own], ['chest', 'ลังไม้', 5, undefined]); const w = b.things.find(t => t.k === 'pump'); assert.deepEqual([w.n, w.b], [7, 0]);
+  const ST9 = require('../public/js/town/store.js'); g.p = p; q.open = 'ch0'; assert(ST9.press(g, p, { c: 'mine', o: L[0] })); assert.equal(q.open, null); run(.4); assert.equal(b.piles.find(o => o.id === 'ch0').own, a.seat.id); g.p = q; const n0 = g.count('nail'); g.p = p; assert.equal(g.count('nail') - g.has(p, 'nail') - (n0 - g.has(q, 'nail')), 5);
+  ST9.press(g, p, { c: 'mine', o: L[1] }); assert(L[0].own == null && L[1].own === p.id); assert.equal(ST9.press(g, q, { c: 'mine', o: L[1] }), 0); ST9.free(g, p.id); assert(L[1].own == null); g.piles = g.piles.filter(o => !o.ch); run(.3); assert(!b.piles.some(o => o.ch));
+});
 console.log('ผ่าน', n);
