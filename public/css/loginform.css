@@ -13,7 +13,7 @@ html body #login #lgHead{align-self:start;margin-inline:-8px!important;max-width
 html body #login #loginForm[data-mode=login] .regOnly,html body #login #loginForm[data-mode=register] .logOnly,html body #login:not(.fresh) #lgOr,html body #login:not(.fresh) #loginForm[data-mode=login] #lgGift,html body #login.fresh #loginForm[data-mode=login] #gWrap .gOr{display:none!important}
 /* 🧑‍⚕️ the stage: a window on the street, its people stand on the tab rail */
 html body #login #lgStage{position:relative;height:var(--stage);box-sizing:border-box;overflow:hidden;border:2px solid var(--lg-dark);border-bottom:0;border-radius:12px 12px 0 0;
-  background:linear-gradient(rgba(46,24,52,.5),rgba(46,24,52,0) 46%),url(assets/login/stage.webp?v=1) 50% 100%/cover #6b4a5a}
+  background:linear-gradient(rgba(46,24,52,.5),rgba(46,24,52,0) 46%),url(assets/login/stage.webp?v=2) 50% 100%/cover #6b4a5a}
 html body #login #lgFolk{position:absolute;left:0;top:0;opacity:0;transition:opacity .5s;touch-action:manipulation;cursor:pointer}
 html body #login #lgFolk.in{opacity:1}
 html body #login #lgFolk.wide{position:fixed;top:auto;bottom:0;z-index:1}
@@ -30,7 +30,7 @@ html body #login #loginForm .authTabs button{height:clamp(39px,calc(var(--vh)*5)
 /* 🎁 what a new player really gets (server: newborn account) */
 html body #login #lgGift{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
 html body #login #lgGift span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:700 12px/1.25 Kodchasan,sans-serif;color:#5a3412;white-space:nowrap;text-align:center}
-html body #login #lgGift i{flex:none;width:clamp(26px,calc(var(--vh)*3.7),32px);aspect-ratio:1;background:url(assets/login/gifts.webp?v=1) 0 0/300% 100% no-repeat;filter:drop-shadow(0 1px 0 rgba(90,55,20,.35))}
+html body #login #lgGift i{flex:none;width:clamp(26px,calc(var(--vh)*3.7),32px);aspect-ratio:1;background:url(assets/login/gifts.webp?v=2) 0 0/300% 100% no-repeat;filter:drop-shadow(0 1px 0 rgba(90,55,20,.35))}
 html body #login #lgGift span:nth-child(2) i{background-position:50% 0}html body #login #lgGift span:nth-child(3) i{background-position:100% 0}
 /* fields */
 html body #login #loginForm .fld{min-height:var(--row)!important;width:100%;flex:none}
@@ -40,7 +40,7 @@ html body #login #loginForm input{scroll-margin-block:64px}   /* (the keyboard i
 html body #login #loginForm .pinRow{display:flex;align-items:stretch;gap:8px;width:100%}
 html body #login #loginForm #pinEye{position:relative;box-shadow:none!important}html body #login #loginForm #pinEye::before{content:'';position:absolute;left:-4px;right:-8px;top:-8px;bottom:-8px}   /* (a finger's worth of room round the eye) */
 html body #login #loginForm .pinRow .fld{flex:1 1 0;min-width:0;width:auto!important}html body #login #loginForm[data-mode=register] .pinRow .fld:first-child{flex-grow:1.1}
-html body #login #loginForm[data-mode=register] .pinRow .fld{border-width:7px 8px!important;border-image:url(assets/login/field2.webp?v=2) 14 14 14 14 fill/7px 8px/0 stretch!important}
+html body #login #loginForm[data-mode=register] .pinRow .fld{border-width:7px 8px!important;border-image:url(assets/login/field2.webp?v=3) 21 21 21 21 fill/7px 8px/0 stretch!important}
 html body #login #loginForm[data-mode=register] .pinRow .fld>i,html body #login #loginForm #pin2Eye{display:none!important}
 html body #login #loginForm[data-mode=register] .pinRow .fld input::placeholder{font-size:14px}
 html body #login #loginForm[data-mode=register] .fld.ok::after{content:'';position:absolute;right:-13px;top:-13px;width:24px;height:24px;background:url(assets/login/i_ok.webp?v=2) center/contain no-repeat;pointer-events:none;animation:lgPop .3s ease-out}
@@ -53,15 +53,15 @@ html body #login #loginForm .regAgree{display:flex;flex-direction:row;align-item
 html body #login #loginForm .regAgree a{color:#a03c08!important;text-shadow:none!important;text-underline-offset:2px}
 html body #login #loginForm .regAgree input{flex:none;width:24px!important;height:24px!important;min-height:0!important;margin:0!important;border:2px solid var(--lg-line)!important;border-radius:6px!important;background-color:#fffaf0!important;box-shadow:none!important}
 /* buttons: the owner's two wooden planks (30 Dec, tools/login_art.py buttons): orange = the one main button of a tab, cream = the other; _s = no flowers, where the button is half width or small */
-html body #login #loginForm :is(#loginGo,#guestBtn,#gFace){align-self:stretch;width:100%!important;margin:0!important;font-size:15px!important;color:#4a2c10!important;border:0 solid transparent!important;border-image:url(assets/login/btn_cream.webp?v=1) 22 92 fill/9px 38px stretch!important;border-radius:0!important;background:none!important;box-shadow:none!important;outline:0!important;text-shadow:none!important;padding:0 10px!important;min-height:var(--sub)!important;filter:drop-shadow(0 3px 0 rgba(90,50,16,.6))!important;transition:transform .08s}
+html body #login #loginForm :is(#loginGo,#guestBtn,#gFace){align-self:stretch;width:100%!important;margin:0!important;font-size:15px!important;color:#4a2c10!important;border:0 solid transparent!important;border-image:url(assets/login/btn_cream.webp?v=2) 27 114 fill/9px 38px stretch!important;border-radius:0!important;background:none!important;box-shadow:none!important;outline:0!important;text-shadow:none!important;padding:0 10px!important;min-height:var(--sub)!important;filter:drop-shadow(0 3px 0 rgba(90,50,16,.6))!important;transition:transform .08s}
 html body #login #loginForm :is(#loginGo,#guestBtn) span{color:inherit!important;text-shadow:none!important}
-html body #login #loginForm #loginGo,html body #login.fresh #loginForm[data-mode=login] #guestBtn{min-height:var(--main)!important;font-size:19px!important;font-weight:700!important;color:#4a1c04!important;border-image-source:url(assets/login/btn_go.webp?v=1)!important}
-html body #login.fresh #loginForm[data-mode=login] #loginGo{min-height:var(--sub)!important;font-size:16px!important;color:#4a2c10!important;border-image-source:url(assets/login/btn_cream.webp?v=1)!important}
+html body #login #loginForm #loginGo,html body #login.fresh #loginForm[data-mode=login] #guestBtn{min-height:var(--main)!important;font-size:19px!important;font-weight:700!important;color:#4a1c04!important;border-image-source:url(assets/login/btn_go.webp?v=2)!important}
+html body #login.fresh #loginForm[data-mode=login] #loginGo{min-height:var(--sub)!important;font-size:16px!important;color:#4a2c10!important;border-image-source:url(assets/login/btn_cream.webp?v=2)!important}
 @media(max-width:390px){html body #login #loginForm #loginGo,html body #login.fresh #loginForm[data-mode=login] #guestBtn{font-size:16px!important}}   /* (a narrow phone: the words stay between the two flowers) */
-html body #login#login #loginForm #gFace{border-image:url(assets/login/btn_cream_s.webp?v=1) 22 26 fill/9px 11px stretch!important}
+html body #login#login #loginForm #gFace{border-image:url(assets/login/btn_cream_s.webp?v=2) 27 33 fill/9px 11px stretch!important}
 /* (help, install and the character maker: the same two buttons) */
-html body #login#login :is(#createOk,#createBack,#lhX,#lhGo,#lhX2,.howCard button){min-height:46px!important;margin:0!important;padding:0 10px!important;font:700 15px/1.2 Kodchasan,sans-serif!important;color:#4a2c10!important;border:0 solid transparent!important;border-image:url(assets/login/btn_cream.webp?v=1) 22 92 fill/9px 38px stretch!important;border-radius:0!important;background:none!important;box-shadow:none!important;outline:0!important;border-image:url(assets/login/btn_cream_s.webp?v=1) 22 26 fill/9px 11px stretch!important;text-shadow:none!important;filter:drop-shadow(0 3px 0 rgba(90,50,16,.6))!important;transition:transform .08s}
-html body #login#login :is(#createOk,#lhGo,#lhX2,.howCard>.primary:last-child){font-size:18px!important;color:#4a1c04!important;border-image-source:url(assets/login/btn_go_s.webp?v=1)!important}
+html body #login#login :is(#createOk,#createBack,#lhX,#lhGo,#lhX2,.howCard button){min-height:46px!important;margin:0!important;padding:0 10px!important;font:700 15px/1.2 Kodchasan,sans-serif!important;color:#4a2c10!important;border:0 solid transparent!important;border-image:url(assets/login/btn_cream.webp?v=2) 27 114 fill/9px 38px stretch!important;border-radius:0!important;background:none!important;box-shadow:none!important;outline:0!important;border-image:url(assets/login/btn_cream_s.webp?v=2) 27 33 fill/9px 11px stretch!important;text-shadow:none!important;filter:drop-shadow(0 3px 0 rgba(90,50,16,.6))!important;transition:transform .08s}
+html body #login#login :is(#createOk,#lhGo,#lhX2,.howCard>.primary:last-child){font-size:18px!important;color:#4a1c04!important;border-image-source:url(assets/login/btn_go_s.webp?v=2)!important}
 html body #login#login :is(#createOk,#createBack,#lhX,#lhGo,#lhX2,.howCard button):active{transform:translateY(3px);filter:none!important}
 html body #login #loginForm :is(#loginGo,#guestBtn,#loginErr button):active,html body #login #loginForm .gHold:active #gFace{transform:translateY(3px);filter:none!important}
 html body #login #loginForm .gOr{display:flex;align-items:center;gap:10px;width:100%;font:500 12.5px/1 Kodchasan,sans-serif;color:#5a3a18}
@@ -106,7 +106,7 @@ html body #login #lgFoot .by{display:inline-block;font-size:inherit;opacity:1;wh
 @media(max-height:740px) and (max-width:860px),(max-height:520px) and (min-width:540px) and (orientation:landscape){
   html body #login #loginForm #gWrap .gOr{display:none!important}
   html body #login.fresh #loginForm[data-mode=login] #loginGo,html body #login:not(.fresh) #loginForm[data-mode=login] #guestBtn{grid-column:1;padding:0 6px!important;font-size:14px!important}
-  html body #login#login.fresh #loginForm[data-mode=login] #loginGo{border-image:url(assets/login/btn_cream_s.webp?v=1) 22 26 fill/9px 11px stretch!important}html body #login#login:not(.fresh) #loginForm[data-mode=login] #guestBtn{border-image:url(assets/login/btn_cream_s.webp?v=1) 22 26 fill/9px 11px stretch!important}
+  html body #login#login.fresh #loginForm[data-mode=login] #loginGo{border-image:url(assets/login/btn_cream_s.webp?v=2) 27 33 fill/9px 11px stretch!important}html body #login#login:not(.fresh) #loginForm[data-mode=login] #guestBtn{border-image:url(assets/login/btn_cream_s.webp?v=2) 27 33 fill/9px 11px stretch!important}
   html body #login #loginForm[data-mode=login] #gWrap{grid-column:2}html body #login #loginForm[data-mode=login] .gHold{width:100%}
   html body #login #loginForm[data-mode=login] #gFace{padding:0 6px!important;gap:6px!important;font-size:13px!important}
   html body #login #loginForm:has(#gWrap.hidden) :is(#loginGo,#guestBtn){grid-column:1/-1!important}
@@ -138,7 +138,7 @@ html body #login #lgFoot .by{display:inline-block;font-size:inherit;opacity:1;wh
   html body #login#login.shy #loginHero .lgSay{font-size:min(17px,calc((100vw - var(--x0))*.062))}
 }
 @media(max-height:520px) and (min-width:540px) and (orientation:landscape) and (max-width:760px){   /* small phone on its side: no icon slots, the words need the room */
-  html body #login #loginForm[data-mode=login] .fld{border-width:7px 8px!important;border-image:url(assets/login/field2.webp?v=2) 14 14 14 14 fill/7px 8px/0 stretch!important}
+  html body #login #loginForm[data-mode=login] .fld{border-width:7px 8px!important;border-image:url(assets/login/field2.webp?v=3) 21 21 21 21 fill/7px 8px/0 stretch!important}
   html body #login #loginForm[data-mode=login] .fld>i{display:none!important}
   html body #login #loginForm[data-mode=register] #loginGo{font-size:16px!important}
 }

@@ -3,7 +3,7 @@ html body #loginHero .lgLogo span{position:static!important;display:none!importa
 /* 🌸 login frame (30 Dec): one wood + bougainvillea frame with cream paper for every window of this page, 9-slice (799x1065, corners 230 = the flowers, plain beams between); drawn at .33, its inner wood edge on the box edge; --fr = how thick (thinner on small screens) */
 html body #login .box{background:none!important;box-shadow:none!important;margin:calc(41px*var(--fr)) calc(40px*var(--fr)) calc(38px*var(--fr))!important;width:min(330px,calc(100vw - 80px*var(--fr)))!important}
 html body #login .box::before{inset:calc(-39px*var(--fr)) calc(-35px*var(--fr)) calc(-36px*var(--fr))!important;filter:var(--ui-sh);background:none!important;
-  border-style:solid;border-width:calc(76px*var(--fr));border-image:url(assets/login/frame3.webp?v=3) 230 fill/calc(76px*var(--fr)) stretch}
+  border-style:solid;border-width:calc(76px*var(--fr));border-image:url(assets/login/frame3.webp?v=4) 228 fill/calc(76px*var(--fr)) stretch}
 /* 🎬 pop-ups (22 Dec, public/popstage.js): one at a time, placed by script where nothing is touched. left/top come from the script */
 .kBan{max-width:min(440px,72vw)}
 .kBan b{font-size:clamp(24px,7vw,42px);text-wrap:balance}.kBan small{margin-top:4px;text-wrap:balance}

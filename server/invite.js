@@ -2,8 +2,8 @@
 // 🔗 links that say who is asking (29 Dec, docs/design/invites.md): /?pot=CODE = come and eat with me, /?card=ID = a postcard. The page is the login page with its own preview picture and words for chat apps (no names in it: it is kept in memory for everybody);
 // who sent it is asked for by the page: GET /api/invite?pot=… / ?card=…
 const OG = {
-  pot: { t: 'เพื่อนชวนไปกินชาบูด้วยกัน', d: 'วงชาบูที่ลานน้ำพุ ทุกคืนสองทุ่มครึ่ง กดแล้วเข้าไปนั่งข้างหม้อได้เลย ไม่ต้องสมัคร ไม่ต้องโหลด', i: 'og_pot.jpg?v=2' },
-  card: { t: 'มีโปสการ์ดถึงคุณจากเพื่อนในเมือง', d: 'แตะเพื่อเปิดอ่าน ตัวละครกับบ้านของคุณยังอยู่ที่เดิม', i: 'og_card.jpg?v=2' },
+  pot: { t: 'เพื่อนชวนไปกินชาบูด้วยกัน', d: 'วงชาบูที่ลานน้ำพุ ทุกคืนสองทุ่มครึ่ง กดแล้วเข้าไปนั่งข้างหม้อได้เลย ไม่ต้องสมัคร ไม่ต้องโหลด', i: 'og_pot.jpg?v=3' },
+  card: { t: 'มีโปสการ์ดถึงคุณจากเพื่อนในเมือง', d: 'แตะเพื่อเปิดอ่าน ตัวละครกับบ้านของคุณยังอยู่ที่เดิม', i: 'og_card.jpg?v=3' },
 };
 const q = url => new URLSearchParams(String(url || '').split('?')[1] || '');
 const code = v => /^[A-Z0-9]{6}$/.test(v = String(v || '').toUpperCase()) ? v : '', id = v => /^[\w-]{8}$/.test(v = String(v || '')) ? v : '';

@@ -1,6 +1,6 @@
 ---
 name: pixel-art
-description: Style lock + cleanup pipeline for every AI picture going into เมืองชีวิตนี้ปั้นได้ (items, icons, props, buildings). Use when the user says "ล้างภาพ", "ภาพ AI", "pixel art", "ไอคอนใหม่", "ตัดภาพ", "ภาพเบลอ/ขอบฟุ้ง", or uploads a sheet to tools/sheets/.
+description: Same pixel size, clean edges and shared colours for every picture going into เมืองชีวิตนี้ปั้นได้. Use EVERY time a new picture goes in (items, icons, props, buildings, buttons, frames, logo), without being asked, and when the user says "ล้างภาพ", "ภาพ AI", "pixel art", "ไอคอนใหม่", "ตัดภาพ", "ภาพเบลอ/ขอบฟุ้ง", or uploads a sheet to tools/sheets/.
 ---
 
 # Pixel art: style lock, pipeline, QA
@@ -26,6 +26,18 @@ Cuts the sheet into 8 icons x_0.png … x_7.png, cleaned. Then pack them with th
 - Buildings already in the atlas: `python3 tools/clean_buildings.py` (palette + despeckle in place), then
   `node tools/build_snow_atlas.js && python3 tools/build_half_atlas.py` (~6 min) and bump `atlas ?v=` + `bld/…?v=` in `public/game.js`.
 - `--px 2` exists for chunkier art, but do NOT mix it with the 1 px art already in the game.
+
+## A set of pieces (buttons, frame, icons, logo, one window): `tools/pixel_set.py` (user-set 30 Dec)
+AI pictures only look like pixel art: soft edges, no grid, another pixel size in every sheet. Put side by side they look pasted together. So, **for every new picture shown on a page**:
+1. **Measure the size on the screen first** (css px at a 412 px wide phone, `getBoundingClientRect`). That is the size to reduce to: 1 art pixel = 1 css px. Never pick it from the file.
+2. Cut off the ground at full size (`tools/matte.py`, `choke` 1–3 until no rim of the ground colour is left), then
+   `python3 tools/pixel_set.py fit OUTDIR 48x48 PALETTE a.png b.png` (one size per call), or `reduce()` from a build script (example with 9-slice, wide fields, text: `tools/login_art.py`).
+3. **Palette:** a piece that joins a set uses that set's file (login page = `tools/palette_login.png`), never learnt again. A new set: give a new file name, it is learnt once from all its pictures together. Things standing in the town = `tools/palette.png`.
+4. Saved 3 times bigger, lossless (smaller than the soft picture was). A 9-slice in css = 3 x the css border. Bump `?v=`.
+5. `python3 tools/pixel_set.py check <files>` must say `ok` for all; then one before / after picture beside its neighbours for the user.
+- **Text is never reduced:** draw it on the small grid (`words()` in `tools/logo/logo_thai.py`, cell 1), then paste.
+- **Leave alone:** blurred or painted backgrounds, talking portraits, and characters / pets / town buildings: their own build scripts already set 1 art pixel = 1 game pixel.
+- It cannot mend a wrong drawing (odd hands, letters, mixed style): ask for a new picture instead. Too small to read after reducing = show it bigger or ask for a simpler one.
 
 ## QA gate (check before saying done; look at the result on a solid colour)
 - [ ] No AI text / fake letters (signs, menus) — if any, erase or ask for a new picture.
