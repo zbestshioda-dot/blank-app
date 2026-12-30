@@ -98,6 +98,13 @@
       "sourceType": "github",
       "skillPath": "skills/remotion-upgrade/SKILL.md",
       "computedHash": "ef70077c9c394e442e832f712cc919733220cd7e81fb1ab76052ead5a1aa65ca"
+    },
+    "ux-design": {
+      "commit": "abc0de79d6ceb0b5d7aa693945849b3937afbe6a",
+      "computedHash": "a7aa0ced015b9c686620aef2f56ac51b61be5b5a7b85d242f1d55eaf178756c7",
+      "skillPath": ".claude/skills/ux-design/SKILL.md",
+      "source": "donchitos/claude-code-game-studios",
+      "sourceType": "github"
     }
   }
 }
