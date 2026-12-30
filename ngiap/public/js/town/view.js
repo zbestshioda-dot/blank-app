@@ -38,6 +38,7 @@ const wagon = (c, q, now, go) => {
   R('#4d6d5a', -.42, -.33, 1, .66); R('#2f4438', -.37, -.28, .9, .56); for (let i = 0; i < 4; i++) R('#3a5446', -.35 + i * .225, -.27, .18, .54); const n = Math.min(6, q.items.length); for (let i = 0; i < n; i++) { const x = -.34 + (i >> 1) * .29, y = i % 2 ? .02 : -.26; R('#4a3220', x, y, .27, .25); R(['#a57e50', '#7f9a86', '#b9a06a'][i % 3], x + .02, y + .02, .23, .21); L('rgba(0,0,0,.3)', .025, x + .03, y + .125, x + .24, y + .125); } for (const e of q.items) if (HEN.live(e.k)) { c.save(); c.translate(.32, 0); fowl(c, e.k, now, 0, .85); c.restore(); break; }
 };
 ART.fowl = fowl; ART.coop = coop; ART.wagon = wagon;
+const riders = new WeakMap();
 const cycle = (c, fl, t = 0, load = 0) => {
   const L = (k, w, ...q) => { c.strokeStyle = k; c.lineWidth = w; c.lineCap = 'round'; c.beginPath(); c.moveTo(q[0], q[1]); for (let i = 2; i < q.length; i += 2) c.lineTo(q[i], q[i + 1]); c.stroke(); c.lineCap = 'butt'; };
   L('rgba(0,0,0,.35)', .16, -.75, .1, .8, .1); L('#15181a', .13, -.92, 0, -.4, 0); L('#15181a', .13, .42, 0, .94, 0); L('#8d9490', .03, -.86, 0, -.46, 0); L('#8d9490', .03, .48, 0, .88, 0); L('#a8402e', .09, -.6, 0, .5, 0); const s = Math.sin(t) * .12; L('#8d9490', .06, s, -.17, -s, .17); L('#26231f', .17, -.34, 0, -.2, 0); L('#b9c2be', .06, .42, -.32, .52, -.1, .52, .1, .42, .32);
@@ -60,8 +61,13 @@ const vessel = (c, q, now, go) => {
     for (const x of long ? [-.35, .5, 1.05, 1.6, 2.1] : [-.72, .05, .78]) { R('rgba(0,0,0,.3)', x - .08, -w * .74, .24, w * 1.48); R('#a57e50', x - .11, -w * .74, .22, w * 1.48); }
   }
   const n = Math.min(5, q.items.length); for (let i = 0; i < n; i++) { const x = (long ? .12 : -.42) + (i >> 1) * (long ? .58 : .42), y = i % 2 ? .02 : -.28; R('#4a3220', x, y, .26, .26); R(i % 3 ? '#b9a06a' : '#7f9a86', x + .02, y + .02, .22, .22); }
+  if (long && q.by>=0) {
+    L('#191e20',.08,-1.17,0,-.68,.28,.30,.28);
+    L('#9ea8a1',.035,-1.17,0,-.68,.28,.30,.28);
+    L('#452e1b',.09,.16,.28,.37,.28);
+  }
   if (long) { R('#26302e', a + .02, -.2, .5, .4, .06); R(q.fl & 4 ? '#6b4a3a' : '#7d8781', a + .1, -.14, .34, .28, .04); if (q.fl & 20) L('#d9b23f', .04, a + .2, .14, a + .32, .3, a + .46, .2); ['#c0394a', '#e9dfc6', '#d9b23f'].forEach((k, i) => L(k, .07, z - .62 + i * .09, -.13 + i * .02, z - .62 + i * .09, .13 - i * .02)); }
-  else if (!(q.fl & 16)) { const b = q.by < 0 && !go, s = go ? Math.sin(now * 5) * .45 : 0; for (const v of [-1, 1]) { const x1 = .1 + s, y1 = v * (b ? .3 : 1.15); L('#6b4a2e', .055, b ? -.9 : -.05, v * (b ? .18 : .3), x1, y1); O('#8a6440', x1 + (b ? .12 : s * .1), y1 + (b ? 0 : v * .12), b ? .2 : .1, b ? .07 : .2); } }
+  else if (!(q.fl & 16)) { const b = q.by < 0 && !go, s = go ? Math.sin(now * 5) * .45 : 0; for (const v of [-1, 1]) { const x1 = .1 + s, y1 = v * (b ? .3 : 1.15); L('#6b4a2e', .055, b ? -.9 : .31-s*.42, v * (b ? .18 : .28), x1, y1); O('#8a6440', x1 + (b ? .12 : s * .1), y1 + (b ? 0 : v * .12), b ? .2 : .1, b ? .07 : .2); } }
   if (q.fl & 8) { O('rgba(120,170,170,.55)', .1, .05, .5, .18); L('#1b1410', .05, -.3, -.1, -.05, .06, .15, -.02); } else if (q.hp < 40) { O('rgba(120,170,170,.4)', -.1, 0, .35, .13); }
 };
 const rig = (c, q, now) => {
@@ -88,15 +94,234 @@ const rig = (c, q, now) => {
 }; ART.rig = rig;
 // ตัวที่แช่น้ำอยู่: เห็นแค่ฟองผุดเป็นพักๆ
 const walker = ART.zombie; ART.zombie = (c, z, blood) => { if (!z.sub || z.st === 'dead' || z.down > 0) return walker(c, z, blood); const now = performance.now() / 1000; c.lineWidth = .03; for (let i = 0; i < 5; i++) { const f = (now * .55 + i / 5 + z.id * .37) % 1, a = z.id * 1.7 + i * 2.4, r = .06 + .22 * ART.hash(z.id, i, 81); c.strokeStyle = `rgba(228,240,234,${.95 * (1 - f)})`; c.fillStyle = `rgba(190,214,205,${.45 * (1 - f)})`; c.beginPath(); c.arc(Math.cos(a) * r, Math.sin(a) * r, .035 + f * .075, 0, TAU); c.fill(); c.stroke(); } };
-const person = ART.player; ART.player = (c, p, k) => { if (SIM.WEAPON[k] && SIM.WEAPON[k].gun) p = { ...p, charge: -1, swing: 0 }; const sit = p.act && p.act.k === 'sit' || p.sat; if (p.rk === .5) return person(c, { ...p, swing: 0, charge: -1, pushT: .4 }, 'fist'); if (p.bike && !p.rk) cycle(c, 0, p.mv === 'still' ? 0 : performance.now() / 90); person(c, p.bike && !(p.pas > 1) ? { ...p, mv: 'still', walk: 0, swing: 0 } : p, sit || p.bike && !(p.pas > 1) ? 'fist' : k); if (p.gore > 20 && ART.gore !== 0) { c.fillStyle = 'rgba(110,30,22,.85)'; for (let i = 0; i < Math.min(6, p.gore / 14); i++) { c.beginPath(); c.ellipse(.12 - (i % 3) * .1, -.24 + i * .1, .05 + (i % 2) * .02, .04, i, 0, TAU); c.fill(); } } if (p.wet > 30) { c.fillStyle = `rgba(30,48,60,${Math.min(.32, p.wet / 260)})`; c.beginPath(); c.ellipse(0, 0, .2, .33, 0, 0, TAU); c.fill(); } };
+// Keep the rendered escape facing the captor even after push() clears grabs.
+// Visual state only. Health, revival and invulnerability remain simulation-owned.
+// Only the rendered pose moves onto furniture. Collision stays at the interaction point.
+const resting = new WeakMap(), hauling = new WeakMap();
+function restFrame(p,g,dt) {
+  const sleep = !!p.slp;
+  const sit = p.sat || p.act?.k === 'sit';
+  if ((!sleep && !sit) || p.st || p.grabs?.length || p.drag) {
+    resting.delete(p);
+    return;
+  }
+  let r = resting.get(p);
+  if (!r || r.sleep !== sleep) {
+    let o = !sleep && p.act?.o;
+    let best = sleep ? 2 : 2.5;
+    if (!o) {
+      for (const b of sleep ? [...g.m.beds,...g.things.filter(t=>t.k==='bedroll')] : g.m.props) {
+        if (!sleep && (b.gone || !['chair','sofa','pew','bed'].includes(b.k))) continue;
+        const d = Math.hypot(b.x+(b.w||0)/2-p.x,b.y+(b.h||0)/2-p.y);
+        if (d < best) { o=b; best=d; }
+      }
+    }
+    const x = o ? o.x+(o.w||0)/2 : p.x, y = o ? o.y+(o.h||0)/2 : p.y;
+    const bed = sleep && g.m.props.find(b=>b.k==='bed' && !b.gone &&
+      Math.abs(b.x+b.w/2-x)<.1 && Math.abs(b.y+b.h/2-y)<.1);
+    const angle = sleep ? (bed && ART.facing ? ART.furnitureAngle(bed,g.m)-Math.PI : -Math.PI/2) :
+      o?.w && ART.facing && o.k!=='pew' ? ART.furnitureAngle(o,g.m) :
+      (o ? Math.atan2(p.y-y,p.x-x) : p.a);
+    r = {sleep,angle,x,y,time:0};
+    resting.set(p,r);
+  }
+  r.time += dt;
+  const u = Math.min(1,r.time/.42);
+  r.ease = u*u*(3-2*u);
+  r.dx = (r.x-p.x)*r.ease;
+  r.dy = (r.y-p.y)*r.ease;
+}
+function dragFrame(g) {
+  for (const p of g.ps) hauling.delete(p);
+  for (const p of g.ps) {
+    if (!p.drag || p.st || p.grabs?.length) continue;
+    const q = g.ps.find(q=>q.id===p.drag && q.st==='down' && !q.away);
+    if (!q) continue;
+    const angle = Math.atan2(q.y-p.y,q.x-p.x);
+    const distance = Math.hypot(q.x-p.x,q.y-p.y)/1.15;
+    const sway = p.mv==='still' ? 0 : Math.sin(p.walk*3.4);
+    const reach = Math.max(.28,Math.min(.64,distance*.55));
+    hauling.set(p,{angle,reach,sway});
+    hauling.set(q,{angle:angle+Math.PI,reach:Math.max(.21,Math.min(.65,distance-reach)),sway,passenger:true});
+  }
+}
+const injuries = new WeakMap();
+ART.fallPose = true;
+function injuryFrame(p,dt) {
+  const down = p.st === 'down' || p.st === 'dead';
+  let state = injuries.get(p);
+  if (!state && !down) return;
+  if (!state) {
+    state = {fall:0,hurt:0};
+    injuries.set(p,state);
+  }
+  state.hurt = Math.max(0,state.hurt-dt);
+  state.fall = down ? Math.min(1,state.fall+dt/.38) : Math.max(0,state.fall-dt/.48);
+  if (!state.fall && !state.hurt && !down) injuries.delete(p);
+}
+const struggles = new WeakMap();
+function strugglePose(p,g,dt) {
+  const last = struggles.get(p);
+  const count = p.grabs?.length || (p.held ? 1 : 0);
+  if (p.st || p.rk || (!count && !(p.pushT > 0))) {
+    struggles.delete(p);
+    return;
+  }
+  if (count) {
+    let z = p.grabs?.[0];
+    // Network snapshots can carry only the grab timer.
+    if (!Number.isFinite(z?.x)) {
+      let near = 1.1;
+      for (const q of g.z) if (q.st === 'grab') {
+        const d = Math.hypot(q.x-p.x,q.y-p.y);
+        if (d < near) { near = d; z = q; }
+      }
+    }
+    const age = p.grabs?.[0]?.grab ?? ((last?.age || 0)+dt);
+    const angle = Number.isFinite(z?.x) ? Math.atan2(z.y-p.y,z.x-p.x) : p.a;
+    const gap = Number.isFinite(z?.x) ? Math.hypot(z.x-p.x,z.y-p.y)/1.15 : .7;
+    const twist = Math.sin(age*(count>1 ? 26 : 18));
+    struggles.set(p,{angle,age,twist,gap,held:true});
+  } else {
+    const t = Math.max(0,1-p.pushT/.4);
+    const extend = t<.22 ? 1-(1-t/.22)**2 : Math.max(0,1-((t-.22)/.78)**2);
+    struggles.set(p,{angle:last?.angle ?? p.a,extend,held:false});
+  }
+}
+const windows = new WeakMap();
+const pickups = new WeakMap(), searches = new WeakMap();
+function faceObject(p,o) {
+  return Math.atan2(o.y+(o.h||0)/2-p.y,o.x+(o.w||0)/2-p.x);
+}
+const person = ART.player;
+ART.player = (c,p,k) => {
+  const rest = resting.get(p), drag = hauling.get(p);
+  if (drag || rest) {
+    c.save();
+    c.rotate(-p.a);
+    if (rest) c.translate(rest.dx/1.15,rest.dy/1.15);
+    c.rotate((drag || rest).angle);
+    drawPerson(c,{...p,restPose:rest,dragPose:drag,mv:drag && !drag.passenger ? p.mv : 'still',
+      collapse:drag?.passenger ? 1 : rest?.sleep ? rest.ease : undefined,pain:0},'fist');
+    c.restore(); return;
+  }
+  const injury = injuries.get(p);
+  const fall = injury?.fall || 0;
+  const prone = p.st === 'down' || p.st === 'dead';
+  const free = !p.act && !p.grabs?.length && !(p.pushT>0 || p.swing>0 || p.charge>=0 || p.rk || p.bike);
+  if (prone || (free && injury)) {
+    const collapse = fall*fall*(3-2*fall);
+    const pain = Math.sin((injury?.hurt || 0)*Math.PI/.52)*(1-collapse);
+    c.save();
+    c.rotate(.78*collapse-.28*pain);
+    c.translate(-.12*pain,0);
+    drawPerson(c,{...p,collapse,pain,hurtArm:injury?.arm,act:null,mv:'still'},'fist');
+    c.restore(); return;
+  }
+  if (p.act?.k === 'help' && p.act.o?.st === 'down') {
+    c.save(); c.rotate(faceObject(p,p.act.o)-p.a);
+    drawPerson(c,{...p,helping:p.act.t/p.act.d},'fist');
+    c.restore(); return;
+  }
+  const fight = struggles.get(p);
+  if (fight) {
+    c.save();
+    c.rotate(fight.angle-p.a+(fight.twist || 0)*.105);
+    drawPerson(c,{...p,fight},'fist');
+    c.restore(); return;
+  }
+  const move = windows.get(p);
+  if (move && move.act === p.act && !p.st && !p.grabs?.length) {
+    c.save(); c.rotate(move.angle-p.a);
+    c.translate(move.advance,0);
+    drawPerson(c,{...p,windowMove:move},k);
+    c.restore(); return;
+  }
+  const work = !p.act && (pickups.get(p) || searches.get(p));
+  const target = p.act?.k === 'pick' ? p.act.o : ART.buildTarget(p.act,p);
+  if ((work || target) && !(p.swing>0 || p.charge>=0 || p.pushT>0 || p.st || p.grabs?.length)) {
+    c.save();
+    c.rotate((target ? faceObject(p,target) : work.angle) - p.a);
+    const distance = target && Math.hypot(target.x-p.x,target.y-p.y);
+    const workEdge = Math.max(.62,Math.min(.81,distance/1.15));
+    drawPerson(c,{...p,handWork:work,workEdge},k);
+    c.restore();
+    return;
+  }
+  drawPerson(c,p,k);
+};
+function drawPerson(c,p,k) { if (SIM.WEAPON[k] && SIM.WEAPON[k].gun) p = { ...p, activeShot: ART.activeShot(p), charge: -1, swing: 0 }; const sit = p.act && p.act.k === 'sit' || p.sat; if (p.rk === .5) return person(c, { ...p, swing: 0, charge: -1, pushT: .4 }, 'fist');
+  const riding = p.bike && !(p.pas > 1) && !p.st;
+  if (riding) {
+    const kind = p.rk || 1, moving = p.mv !== 'still';
+    const phase = moving ? performance.now()/90 : 0;
+    if (kind === 1) cycle(c,0,phase);
+    const ride = {kind, pedal:Math.sin(phase), passenger:!!p.pas,
+      stroke:moving ? Math.sin(performance.now()/200)*.45 : 0,
+      broken:!!(riders.get(p)?.fl & 16)};
+    person(c,{...p,ride,mv:'still',walk:0,swing:0},'fist');
+  } else person(c,p,sit ? 'fist' : k);
+  if (p.gore > 20 && ART.gore !== 0) { c.fillStyle = 'rgba(110,30,22,.85)'; for (let i = 0; i < Math.min(6, p.gore / 14); i++) { c.beginPath(); c.ellipse(.12 - (i % 3) * .1, -.24 + i * .1, .05 + (i % 2) * .02, .04, i, 0, TAU); c.fill(); } } if (p.wet > 30) { c.fillStyle = `rgba(30,48,60,${Math.min(.32, p.wet / 260)})`; c.beginPath(); c.ellipse(0, 0, .2, .33, 0, 0, TAU); c.fill(); } };
 class TownView extends View {
-  event(e, g) { super.event(e, g); if (e.k === 'fire') { const W = SIM.WEAPON[e.w]; (this.shots = this.shots || []).push({ x: e.x, y: e.y, a: e.a, d: e.d, w: e.w, t: 0, r: 7, warm: 1 }); if (!W.back) this.shake = Math.max(this.shake, (W.hits > 1 ? .3 : .16) * (e.far ? .3 : 1)); } if (e.k === 'far' && e.s === 'thunder') this.flash = 1; if (e.k === 'flick') this.dim = performance.now() / 1000 + 2.6; }
+  poseOffset(c,p) {
+    const rest = resting.get(p);
+    if (rest) c.translate(rest.dx,rest.dy);
+    const move = windows.get(p);
+    if (move && move.act === p.act && !p.st && !p.grabs?.length) {
+      c.translate(1.15*move.advance*Math.cos(move.angle),1.15*move.advance*Math.sin(move.angle));
+    }
+  }
+  event(e, g) {
+    if (e.k === 'glass') {
+      (this.shards ||= []).push({x:e.x,y:e.y,age:0});
+      return;
+    }
+    super.event(e, g);
+    if (e.k === 'bite' || e.k === 'scratch' || e.k === 'cutself') {
+      const p = g.ps.find(q=>q.id===e.pid) || (!e.far && g.p);
+      if (p && !p.st) injuries.set(p,{fall:0,hurt:.52,arm:e.where==='arm'});
+    }
+    if (e.k === 'get' && e.i) {
+      const p = g.ps.find(q=>q.id===e.pid) || (!e.far && g.p);
+      if (p) pickups.set(p,{key:e.i,t:0,angle:e.pickAngle ?? searches.get(p)?.angle ?? p.a});
+    }
+    if (e.k === 'hit' && e.melee) (this.impacts ||= []).push({ ...e, age: 0 });
+    if (e.k === 'fire') { const W = SIM.WEAPON[e.w]; (this.shots = this.shots || []).push(ART.startShot(e, g.ps.find(p => p.id === e.pid) || (e.far ? {} : g.p))); if (!W.back) this.shake = Math.max(this.shake, (W.hits > 1 ? .3 : .16) * (e.far ? .3 : 1)); } if (e.k === 'far' && e.s === 'thunder') this.flash = 1; if (e.k === 'flick') this.dim = performance.now() / 1000 + 2.6; }
   // ขับรถเร็ว: จอถอยออกและมองไปข้างหน้า
   resize() { super.resize(); this.Z0 = this.Z; }
   get lead() { return this.ahead || 0; } hides(q) { return q.rk === 3 && q.pas < 2 || q.rk > 3 && BOAT.deck(this.m, q.x, q.y); }
   draw(g, dt, ui = {}) {
     if (!ui.show && this.cam && Math.hypot(this.cam.x - g.p.x, this.cam.y - g.p.y) > 45) this.cam = null;   // ขึ้นลงบันได: กล้องไปถึงทันที
-    ART.gore = this.blood ? 1 : 0; this.g0 = g; let v = 0; for (const q of g.ps) { const m = g.motor(q); q.rk = m ? m.bike : g.cart(q) ? .5 : 0; q.beam = m && !q.pas && m.on && g.lit < .6 ? 1 : 0; } { const m = !ui.show && g.motor(g.p); if (m && m.by >= 0) { const d = m.by === g.p.id ? g.p : g.ps.find(q => q.id === m.by), s = d === g.p ? d.vel || 0 : d && this.lx != null ? Math.min(12, Math.hypot(d.x - this.lx, d.y - this.ly) / Math.max(dt, .004)) : 0; v = this.sp = (this.sp || 0) + (s - (this.sp || 0)) * Math.min(1, dt * 4); if (d) { this.lx = d.x; this.ly = d.y; } } else { this.lx = null; this.sp = 0; } }
+    dragFrame(g);
+    for (const p of g.ps) {
+      restFrame(p,g,dt);
+      injuryFrame(p,dt);
+      strugglePose(p,g,dt);
+      const act = p.act;
+      if (act?.o && (act.k === 'climb' || act.k === 'smash')) {
+        const o = act.o, dx = o.x+.5-p.x, dy = o.y+.5-p.y;
+        const t = Math.min(1,act.t/act.d);
+        const distance = Math.hypot(dx,dy)/1.15;
+        let angle = Math.atan2(dy,dx), advance = 0;
+        if (act.k === 'climb') {
+          const x = o.x+.5+(o.side ? Math.sign(dx)||1 : 0);
+          const y = o.y+.5+(o.side ? 0 : Math.sign(dy)||1);
+          const u = Math.max(0,(t-.15)/.85);
+          if (g.free(x,y,.3)) {
+            angle = Math.atan2(y-p.y,x-p.x);
+            advance = Math.hypot(x-p.x,y-p.y)/1.15*u*u*(3-2*u);
+          } else advance = .18*Math.sin(Math.PI*t);
+        } else advance = Math.max(0,distance-.93)*t;
+        windows.set(p,{act,t,angle,advance,edge:distance-advance});
+      } else windows.delete(p);
+      const pickup = pickups.get(p);
+      if (pickup && (pickup.t += dt/.42) >= 1) pickups.delete(p);
+      const box = p.open != null && g.bx(p.open);
+      if (box?.items && box.n < box.items.length) {
+        searches.set(p,{search:true,t:(p.srch||0)/TSIM.T.find,angle:faceObject(p,box)});
+      } else searches.delete(p);
+    }
+    ART.gore = this.blood ? 1 : 0; this.g0 = g; let v = 0; for (const q of g.ps) { const m = g.motor(q); if (m) riders.set(q,m); else riders.delete(q); q.rk = m ? m.bike : g.cart(q) ? .5 : 0; q.beam = m && !q.pas && m.on && g.lit < .6 ? 1 : 0; } { const m = !ui.show && g.motor(g.p); if (m && m.by >= 0) { const d = m.by === g.p.id ? g.p : g.ps.find(q => q.id === m.by), s = d === g.p ? d.vel || 0 : d && this.lx != null ? Math.min(12, Math.hypot(d.x - this.lx, d.y - this.ly) / Math.max(dt, .004)) : 0; v = this.sp = (this.sp || 0) + (s - (this.sp || 0)) * Math.min(1, dt * 4); if (d) { this.lx = d.x; this.ly = d.y; } } else { this.lx = null; this.sp = 0; } }
     const w = Math.min(1, v / 7); this.zk = (this.zk || 1) + (1 - .28 * w - (this.zk || 1)) * Math.min(1, dt * 2.2); this.Z = (this.Z0 || this.Z) * this.zk; this.ahead = (this.ahead || 0) + (w * 3.4 - (this.ahead || 0)) * Math.min(1, dt * 2.6); super.draw(g, dt, ui); if (this.flash > 0) { this.flash -= dt * 2.6; const a = ui.calm ? .06 : .3; if (this.flash > .72 || this.flash > .2 && this.flash < .5) { this.c.fillStyle = `rgba(214,226,235,${a})`; this.c.fillRect(0, 0, this.w, this.h); } } }
   // นกพิราบกลางวัน บินหนีเมื่อเราเข้าใกล้ · ใบไม้กับเศษกระดาษปลิว
   over(g, c, x0, y0, w, h, dt, ui) {
@@ -109,8 +334,30 @@ class TownView extends View {
     if (g.lit > .6 && g.rain < .3) for (let j = Math.floor(y0 / 13); j <= (y0 + h) / 13; j++) for (let i = Math.floor(x0 / 13); i <= (x0 + w) / 13; i++) { if (ART.hash(i, j, 41) > .34) continue; const k = j * 100 + i, x = i * 13 + 2 + ART.hash(i, j, 42) * 9, y = j * 13 + 2 + ART.hash(i, j, 43) * 9; if (!out(x, y) || (F.get(k) || 0) > now) continue; const n = 3 + Math.floor(ART.hash(i, j, 44) * 4), d = Math.hypot(p.x - x, p.y - y), scare = !ui.show && !p.st && d < (p.mv === 'drive' ? 10 : p.mv === 'run' ? 7.5 : p.mv === 'walk' ? 4.2 : 1.8);
       if (scare) F.set(k, now + 100); for (let q = 0; q < n; q++) { const bx = x + (ART.hash(k, q) - .5) * 2, by = y + (ART.hash(k, q, 2) - .5) * 1.8, a = ART.hash(k, q, 3) * TAU + Math.floor(now * .5 + q) * 1.1; if (!out(bx, by)) continue; if (scare) { const f = Math.atan2(by - p.y, bx - p.x) + (q - n / 2) * .16; W.push({ x: bx, y: by, a: f, v: 5 + q * .6, t: 3 }); } else if (ui.show || this.sees(bx, by)) bird(bx, by + (Math.sin(now * 6 + q * 2) > .7 ? .03 : 0), a, 0); } if (scare && this.onBird) this.onBird(x, y); }
     for (const q of W) { q.t -= dt; q.x += Math.cos(q.a) * q.v * dt; q.y += Math.sin(q.a) * q.v * dt - dt; c.globalAlpha = Math.min(1, q.t); bird(q.x, q.y, q.a, 1); c.globalAlpha = 1; } if (W.length) this.wing = W.filter(q => q.t > 0);
+    if (this.shards?.length) {
+      this.shards = this.shards.filter(s => {
+        s.age += dt;
+        if (s.age >= .58) return false;
+        if (this.sees(s.x,s.y)) ART.glassBurst(c,s);
+        return true;
+      });
+    }
+    if (this.impacts?.length) {
+      this.impacts = this.impacts.filter(hit => {
+        hit.age += dt;
+        if (hit.age >= .22) return false;
+        if (this.sees(hit.x, hit.y)) ART.meleeImpact(c, hit);
+        return true;
+      });
+    }
     // ปืน: ประกายที่ปากกระบอกกับเส้นวิ่งของลูก
-    for (const s of this.shots || []) { s.t += dt; const W = SIM.WEAPON[s.w], q = 1 - s.t / .16; if (q <= 0) continue; const C = Math.cos(s.a), D = Math.sin(s.a), x = s.x + C * .95 - D * .12, y = s.y + D * .95 + C * .12; for (const o of W.hits > 1 ? [-.3, -.15, 0, .15, .3] : [0]) { c.strokeStyle = W.back ? `rgba(233,223,198,${q * .7})` : `rgba(255,226,150,${q * .75})`; c.lineWidth = W.hits > 1 ? .035 : .05; c.beginPath(); c.moveTo(x, y); c.lineTo(s.x + Math.cos(s.a + o) * s.d * (o ? .8 : 1), s.y + Math.sin(s.a + o) * s.d * (o ? .8 : 1)); c.stroke(); } if (!W.back) { c.fillStyle = `rgba(255,214,120,${q})`; c.beginPath(); c.ellipse(x + C * .16, y + D * .16, W.hits > 1 ? .34 : .22, .1, s.a, 0, TAU); c.fill(); } } if (this.shots) this.shots = this.shots.filter(s => s.t < .16);
+    if (this.shots?.length) {
+      this.shots = this.shots.filter(s => {
+        ART.drawShot(c,s);
+        s.t += dt;
+        return s.t < (s.w === 'xbow' ? .22 : .16);
+      });
+    }
     if (g.rain < .3) for (let i = 0; i < 9; i++) { const T = now * (.035 + ART.hash(i, 51) * .03) + ART.hash(i, 52), s = Math.floor(T), f = T - s, x = Math.floor(x0 / 40) * 40 + (ART.hash(i, s, 53) * 40 + f * 26) % 40, y = Math.floor(y0 / 30) * 30 + ART.hash(i, s, 54) * 30 + Math.sin(f * 21) * .5; if (!out(x, y)) continue; c.save(); c.translate(x, y); c.rotate(f * 26 + i); c.globalAlpha = .8 * Math.sin(f * Math.PI); c.fillStyle = i % 3 ? '#8d7a45' : '#d8d2bd'; c.fillRect(-.09, -.05, i % 3 ? .15 : .2, i % 3 ? .08 : .14); c.restore(); }
   }
   bake(m) { this.S = matchMedia('(pointer:coarse)').matches ? 40 : Math.min(innerWidth, innerHeight) / 13.2 * this.dpr < 52 ? 48 : 60; this.ch = new Map(); this.roofs = new Map(); this.m = m; this.nGone = 0; this.fade = new Map(); }
