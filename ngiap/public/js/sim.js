@@ -48,6 +48,8 @@ class Game {
 
   // ---------- พื้นที่ ----------
   doorAt(x, y) { return this.dg.get(y * this.m.W + x) || null; }
+  // สิ่งที่ขวางช่องนี้อยู่และทุบได้
+  wall(x, y) { return this.doorAt(x, y); }
   shut(x, y) { const d = this.doorAt(x, y); return d && !d.open && !d.broken; }
   block(x, y) { const { W, H } = this.m; return x < 0 || y < 0 || x >= W || y >= H || this.m.solid[y * W + x] > 0 && !(this.swm && this.m.solid[y * W + x] === 5) || !!this.shut(x, y); }
   opaque(x, y) { const { W, H } = this.m; if (x < 0 || y < 0 || x >= W || y >= H) return true; const s = this.m.solid[y * W + x]; return s === 1 || s === 4 || !!this.shut(x, y); }
@@ -71,8 +73,8 @@ class Game {
 
   // ---------- เสียง ----------
   noise(x, y, r, src, lure, foot) {
-    const er = r * (this.rain > .5 ? R.rainN : 1); this.emit({ k: 'noise', x, y, r: er, src, foot }); let n = 0;
-    for (const z of this.z) { if (z.st === 'dead' || z.id === src) continue; const d = hyp(z.x - x, z.y - y); if (d > er) continue; if (!lure && d > er * R.wall && !this.los(x, y, z.x, z.y)) continue; if (z.st === 'grab' || z.st === 'chase' && z.see > 0) continue; if (z.lure > 0 && !lure && d > 5) continue;
+    const er = r * (this.rain > .5 ? R.rainN : 1); this.emit({ k: 'noise', x, y, r: er, src, foot: foot === 2 ? 0 : foot }); let n = 0;
+    for (const z of this.z) { if (z.st === 'dead' || z.id === src) continue; const d = hyp(z.x - x, z.y - y); if (d > er) continue; if (!lure && d > er * R.wall && !this.los(x, y, z.x, z.y)) continue; if (z.st === 'grab' || z.st === 'chase' && z.see > 0) continue; if (z.lure > 0 && !lure && d > 5 || foot === 2 && z.st === 'inv' && !z.t) continue;
       const o = lure ? 1 + this.rnd() * 2.2 : Math.min(1.6, d * .15), a = this.rnd() * TAU; let X = x + Math.cos(a) * o, Y = y + Math.sin(a) * o; if (this.block(Math.floor(X), Math.floor(Y))) { X = x; Y = y; } if (z.st !== 'inv') n++; z.st = 'inv'; z.tx = X; z.ty = Y; z.t = 0; z.bang = 0; z.stuck = 0; z.sx = x; z.sy = y; z.lure = lure === 1 ? 15 : lure === 2 ? 4 : 0; }
     return n;
   }
@@ -201,9 +203,12 @@ class Game {
     z.t -= dt; if (z.t <= 0) { z.t = 2 + this.rnd() * 5; if (this.rnd() < .45) { const a = this.rnd() * TAU, r = 1 + this.rnd() * 2.5; z.wx = z.x + Math.cos(a) * r; z.wy = z.y + Math.sin(a) * r; if (!this.clear(z.x, z.y, z.wx, z.wy)) z.wx = null; } else { z.wx = null; z.ta = this.rnd() * TAU; } }
     if (z.wx != null) { if (hyp(z.wx - z.x, z.wy - z.y) < .2) z.wx = null; else this.go(z, z.wx, z.wy, R.wander, dt); } else if (z.ta != null) z.a += adiff(z.ta, z.a) * dt * 1.2;
   }
+  // ทุบพร้อมกันได้ 3 ตัว
+  strike(z, dr, X, Y, dt) { if ((dr.by = (dr.byT === this.t ? dr.by : 0) + 1) > 3) return; dr.byT = this.t; dr.hp -= R.door * dt; z.bash -= dt; if (z.bash <= 0) { z.bash = 1; this.emit({ k: 'bang', x: X, y: Y }); this.knock(X + .5, Y + .5, z.id); } if (dr.hp <= 0) { dr.broken = 1; this.broke(dr); this.fields.clear(); this.gen++; this.emit({ k: 'crash', x: X, y: Y }); } }
+  knock(x, y, id) { this.noise(x, y, R.bash, id); }
   go(z, tx, ty, v, dt) {
     const w = this.way(z, tx, ty); if (!w) return; const X = Math.floor(w[0]), Y = Math.floor(w[1]), a = Math.atan2(w[1] - z.y, w[0] - z.x); z.a += adiff(a, z.a) * Math.min(1, dt * 7);
-    if (this.shut(X, Y)) { const dr = this.doorAt(X, Y); if (hyp(X + .5 - z.x, Y + .5 - z.y) < 1.05) { if ((dr.by = (dr.byT === this.t ? dr.by : 0) + 1) > 3) return; dr.byT = this.t; dr.hp -= R.door * dt; z.bash -= dt; if (z.bash <= 0) { z.bash = 1; this.emit({ k: 'bang', x: X, y: Y }); this.noise(X + .5, Y + .5, R.bash, z.id); } if (dr.hp <= 0) { dr.broken = 1; this.broke(dr); this.fields.clear(); this.gen++; this.emit({ k: 'crash', x: X, y: Y }); } return; } }
+    if (this.shut(X, Y)) { const dr = this.wall(X, Y); if (hyp(X + .5 - z.x, Y + .5 - z.y) < 1.05) return this.strike(z, dr, X, Y, dt); }
     const l = hyp(w[0] - z.x, w[1] - z.y) || 1, s = Math.min(v * dt, l), ox = z.x, oy = z.y; this.move(z, (w[0] - z.x) / l * s, (w[1] - z.y) / l * s, .28); z.walk += hyp(z.x - ox, z.y - oy);
   }
 }

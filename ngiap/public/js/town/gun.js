@@ -29,8 +29,8 @@ function fire(g, q) {
     if (z.hp <= 0) g.kill(z, 'shot'); else { if (W.hits > 1) z.down = 2.4; if (z.st !== 'chase') { z.st = 'chase'; z.lx = p.x; z.ly = p.y; z.lost = 0; } }
   }
   g.emit({ k: 'fire', x: p.x, y: p.y, a: p.a, d: far, w: w.k, hit }); if (hit) SK.learn(g, p, 'gun', 1.5 * hit);
-  // ลูกหน้าไม้เก็บคืนได้ 7 ใน 10
-  if (W.back && g.rnd() < .7 && g.m.solid[Math.floor(p.y + Math.sin(p.a) * Math.max(.2, far - .4)) * g.m.W + Math.floor(p.x + Math.cos(p.a) * Math.max(.2, far - .4))] !== 5) { const x = p.x + Math.cos(p.a) * Math.max(.2, far - .4), y = p.y + Math.sin(p.a) * Math.max(.2, far - .4), o = g.piles.find(o => !o.bike && hyp(o.x - x, o.y - y) < 1.2); if (o) g.put(o.items, g.mk(W.am)); else g.pile(x, y, [g.mk(W.am)]); }
+  // back = โอกาสที่ลูกยังดี เก็บคืนได้ (หน้าไม้ 7 ใน 10 ลูกดิน 1 ใน 4)
+  if (W.back && g.rnd() < W.back && g.m.solid[Math.floor(p.y + Math.sin(p.a) * Math.max(.2, far - .4)) * g.m.W + Math.floor(p.x + Math.cos(p.a) * Math.max(.2, far - .4))] !== 5) { const x = p.x + Math.cos(p.a) * Math.max(.2, far - .4), y = p.y + Math.sin(p.a) * Math.max(.2, far - .4), o = g.piles.find(o => !o.bike && hyp(o.x - x, o.y - y) < 1.2); if (o) g.put(o.items, g.mk(W.am)); else g.pile(x, y, [g.mk(W.am)]); }
   // เสียงปืน: ย่านนี้แน่นขึ้นทีหลัง ฝูงรอบหน้ามาเร็วขึ้นนัดละ 1 ชั่วโมงและมากขึ้น
   g.noise(p.x, p.y, W.noise, 'gun'); if (W.noise > 40) { g.heat = Math.min(12, (g.heat || 0) + (W.hits > 1 ? 1.5 : 1)); if (!g.omen) g.horde = Math.max(g.ck + DAY * .75, Math.min(g.horde, g.horde - DAY / 24)); LF.feel(p, -.5); }
 }

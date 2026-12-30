@@ -17,7 +17,7 @@ class View {
   }
   // ช่องต่อของแมพใหญ่ (town/view.js เขียนทับ)
   ground(c, m, x0, y0, w, h) { const S = this.S, sx = Math.max(0, x0), sy = Math.max(0, y0), sw = Math.min(m.W - sx, w), sh = Math.min(m.H - sy, h); c.drawImage(this.map, sx * S, sy * S, sw * S, sh * S, sx, sy, sw, sh); }
-  get lead() { return 0; } hides() { return false; } range() { return 26; } top() { } under() { } over() { } bead() { return 0; } doors(m) { return m.doors; } lamps(g) { return g.m.lamps; }
+  get lead() { return 0; } hides() { return false; } range() { return 26; } top() { } under() { } over() { } bead() { return 0; } nailed() { } doors(m) { return m.doors; } lamps(g) { return g.m.lamps; }
   tone(ui) { return { off: ui.show ? '#4c6062' : '#1c262a', on: '#2f3e44', c0: 'rgba(92,114,116,.95)', c1: 'rgba(92,114,116,.5)', lamp: 1 }; }
   draw(g, dt, ui = {}) {
     const c = this.c, m = g.m, p = g.p, Z = this.Z, t = g.t, now = performance.now() / 1000;
@@ -36,7 +36,7 @@ class View {
       } else if (d.open) { c.fillStyle = '#3b2819'; c.fillRect(0, .5, .16, -1 * .9 + .9 + .9); c.fillStyle = '#8a6240'; c.fillRect(.02, .52, .11, .85); } else {
         if (panel) panel(c, 12, 0, .24, 1, .54);
         else { c.fillStyle = '#3b2819'; c.fillRect(0, .28, 1, .5); c.fillStyle = '#9a6d45'; c.fillRect(.04, .33, .92, .34); c.fillStyle = '#6f4b2e'; c.fillRect(.12, .4, .34, .2); c.fillRect(.54, .4, .34, .2); }
-        c.fillStyle = d.lock ? '#d0a53a' : '#d8d0b6'; c.fillRect(.86, .44, .07, .12); if (d.hp < d.max) { c.strokeStyle = '#2a1a10'; c.lineWidth = .05; c.beginPath(); c.moveTo(.2, .3); c.lineTo(.4, .55); c.lineTo(.35, .75); c.stroke(); } } c.restore(); }
+        c.fillStyle = d.lock ? '#d0a53a' : '#d8d0b6'; c.fillRect(.86, .44, .07, .12); if (d.hp < d.max) { c.strokeStyle = '#2a1a10'; c.lineWidth = .05; c.beginPath(); c.moveTo(.2, .3); c.lineTo(.4, .55); c.lineTo(.35, .75); c.stroke(); } } if (d.bd || d.pl || d.br) this.nailed(c, d); c.restore(); }
     if (!g.got && !g.home) { const r = m.radio; c.fillStyle = '#22262a'; c.fillRect(r.x - .3, r.y - .2, .6, .34); c.fillStyle = '#6d7b77'; c.fillRect(r.x - .25, r.y - .15, .28, .24); c.fillStyle = '#e0852f'; c.fillRect(r.x + .08, r.y - .13, .16, .07); c.strokeStyle = '#c9d2ce'; c.lineWidth = .03; c.beginPath(); c.moveTo(r.x + .2, r.y - .2); c.lineTo(r.x + .5, r.y - .5); c.stroke(); }
     // คน: ตัวตายก่อน
     const seen = z => { const d = hyp(z.x - p.x, z.y - p.y); if (ui.show) return 1; if (d > Math.min(24, this.range(p)) || !g.los(p.x, p.y, z.x, z.y)) return 0; return d < 3 || Math.abs(adiff(Math.atan2(z.y - p.y, z.x - p.x), p.a)) < 1.85 ? 1 : .3; };
