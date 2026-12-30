@@ -145,7 +145,7 @@ class Game {
   // ฝน เสียงตามสาย กันขโมย ขวดที่ลอยอยู่
   world(dt) {
     const wet = this.t > this.rainAt && this.t < this.rainEnd; this.rain = cl(this.rain + (wet ? dt : -dt) / 4, 0, 1);
-    if (this.spk.on > 0) { this.spk.on -= dt; this.spk.tick -= dt; if (this.spk.tick <= 0) { this.spk.tick = 1.5; this.st.lured += this.noise(this.m.speaker.x, this.m.speaker.y, R.speaker, 'spk', 1); } if (this.spk.on <= 0) this.spk.cd = 75; } else if (this.spk.cd > 0) this.spk.cd -= dt;
+    if (this.spk.on > 0) { this.spk.on -= dt; this.spk.tick -= dt; if (this.spk.tick <= 0) { this.spk.tick = 1.5; { const s = this.horn || this.m.speaker; this.st.lured += this.noise(s.x, s.y, R.speaker, 'spk', 1); } } if (this.spk.on <= 0) this.spk.cd = 75; } else if (this.spk.cd > 0) this.spk.cd -= dt;
     if (this.alarm > 0) { this.alarm -= dt; if ((this.alarmT -= dt) <= 0) { this.alarmT = 1; this.emit({ k: 'alarm' }); this.noise(this.m.siren.x, this.m.siren.y, R.alarm, 'alarm', 2); } }
     for (const f of this.fly) { f.t += dt; if (f.t >= f.d) { f.done = 1; this.emit({ k: 'glass', x: f.x, y: f.y }); this.noise(f.x, f.y, R.bottle, 'bottle'); } } this.fly = this.fly.filter(f => !f.done);
   }

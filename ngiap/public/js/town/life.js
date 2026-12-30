@@ -1,6 +1,7 @@
 // ใช้ชีวิตในเมือง: ใจ ตัวเปียก คราบเลือด นั่งพัก วิทยุ ประกาศตอนเย็น เรื่องที่เกิดเองในเมือง นิสัยเก่าของผู้ติดเชื้อ สมุดประจำวัน · ไม่มี DOM
 // กติกาเรียกจาก sim.js (คนเดียวและเซิร์ฟเวอร์) · บทพูดใช้ฝั่งหน้าเว็บ
 (root => {
+const VO = typeof module !== 'undefined' ? require('./voice.js') : root.VOICE;
 const TR = typeof module !== 'undefined' ? require('./trait.js') : root.TRAIT;
 const DAY = 2880, hyp = Math.hypot, cl = (v, a, b) => v < a ? a : v > b ? b : v, EVE = 1800; // หกโมงเย็น
 // ---------- บท ----------
@@ -57,6 +58,8 @@ const THINK = [
   ['market', (g, p, x) => !x.inn && p.x > 49 && p.x < 100 && p.y > 22 && p.y < 44, ['แผงปลายังมีตาชั่งวางอยู่', 'ป้าคนนั้นยังยืนอยู่หน้าแผงของป้า']],
   ['habit', (g, p, x) => x.near && x.near.hb != null && !x.near.lure, ['มันยืนเหมือนรอคิวอยู่', 'ร่างกายจำทางมาได้ แต่จำไม่ได้ว่ามาทำไม', 'มาที่เดิมทุกวัน เหมือนตอนยังอยู่']],
   ['off', g => !g.on1, ['ตู้เย็นหยุดเดินแล้ว บ้านเงียบกว่าเดิมอีก', 'มืดทั้งเมืองจริงๆ แล้ว']],
+  ['nuan', (g, p, x) => g.vo.k && !g.vo.win && g.day < 41 && x.td > EVE, ['ครูอัดเสียงไว้ทั้งที่รู้ว่าตัวเองจะไม่ได้ฟัง', 'สี่สิบเย็น ครูนั่งพูดคนเดียวในห้องนั้น']],
+  ['calm', (g, p, x) => g.vo.win && !x.inn, ['เดินกลางถนนได้แล้ว แปลกดีเหมือนกัน', 'เย็นนี้จะได้ยินเสียงตัวเองอีกแล้ว', 'เมืองเงียบแบบที่ควรจะเงียบ']],
   ['week', g => g.day >= 7, ['เริ่มลืมว่าวันนี้วันอะไร', 'ไม่ได้คุยกับใครมากี่วันแล้ว']],
   ['walk', (g, p, x) => !x.inn, ['ขวดน้ำกลิ้งเองตามลม ตกใจหมด', 'ใครพ่นสีไว้บนกำแพง ว่ายังอยู่', 'รถจักรยานเด็กล้มอยู่ข้างทาง ล้อยังหมุนได้']],
 ];
@@ -101,7 +104,7 @@ const EVT = { car: 24, dog: 12, shot: 45 };
 function world(g, dt, ct) {
   const day = g.day, td = g.ck % DAY, S = g.ps.filter(p => g.on(p));
   // หกโมงเย็น เสียงตามสายดังเอง ใช้เทปกับแบตเตอรี่ จึงดังแม้ไฟดับ
-  if (td >= EVE && td < EVE + 200 && g.eveD !== day) { g.eveD = day; if (cast(day)) { g.eve = 40; g.eveT = 0; g.emit({ k: 'eve', n: day }); } } if (g.eve > 0) { g.eve -= dt; if ((g.eveT -= dt) <= 0 && day > 1) { g.eveT = 2; g.noise(g.m.speaker.x, g.m.speaker.y, 34, 'spk', 1); g.ev[g.ev.length - 1].mute = 1; } }
+  if (td >= EVE && td < EVE + 200 && g.eveD !== day) { g.eveD = day; const own = VO.say(g, day); if (g.vo.on) { /* กำลังประกาศสดอยู่ */ } else if (own || cast(day)) { g.eve = 40; g.eveT = 0; g.emit(own ? { k: 'eve', n: day, s: own[0] } : { k: 'eve', n: day }); } else VO.hush(g); } if (g.eve > 0) { g.eve -= dt; if ((g.eveT -= dt) <= 0 && day > 1) { g.eveT = 2; g.noise(g.m.speaker.x, g.m.speaker.y, 34, 'spk', 1); g.ev[g.ev.length - 1].mute = 1; } }
   // วิทยุที่เปิดอยู่: ไฟบ้านหมดก็เงียบ เว้นแต่ใส่ถ่าน · ดัง 5 ช่อง
   for (const q of g.rad) { if (q[1] ? (q[1] = Math.max(0, q[1] - ct)) <= 0 : !g.hot(radios(g.m)[q[0]].b)) q[2] = 1; } if (g.rad.some(q => q[2] || radios(g.m)[q[0]].o.gone)) g.rad = g.rad.filter(q => !q[2] && !radios(g.m)[q[0]].o.gone); if (g.rad.length && (g.radT -= dt) <= 0) { g.radT = 4; for (const q of g.rad) { const r = radios(g.m)[q[0]]; g.quiet(r.x, r.y, 5, 'radio'); } }
   // เมืองขยับเองแม้เราอยู่เฉยๆ
