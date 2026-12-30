@@ -2,7 +2,7 @@
 // fl = 4 เครื่องพัง 8 ท้องเรือรั่ว 16 ไม่มีไม้พาย (เรือพาย) หรือเชือกสตาร์ทขาด (หางยาว) · ไม่มีกุญแจ
 // ที่นั่ง 0 คนถือท้าย 2 ขึ้นไปนั่งเฉยๆ มือว่าง (ฟาดและยิงได้) · ไม่มีคนถือท้ายก็ยังนั่งอยู่บนเรือได้ (q.by -1) · เครื่องดับยังพายช้าๆ ได้เสมอ จึงไม่มีวันค้างกลางน้ำ
 (root => {
-const N = typeof module !== 'undefined', { adiff } = N ? require('../sim.js') : root.SIM, SK = N ? require('./skills.js') : root.SKILL, BK = N ? require('./bike.js') : root.BIKE, MT = N ? require('./motor.js') : root.MOTOR, GN = N ? require('./gun.js') : root.GUN, hyp = Math.hypot, cl = (v, a, b) => v < a ? a : v > b ? b : v;
+const N = typeof module !== 'undefined', { adiff } = N ? require('../sim.js') : root.SIM, SK = N ? require('./skills.js') : root.SKILL, BK = N ? require('./bike.js') : root.BIKE, MT = N ? require('./motor.js') : root.MOTOR, GN = N ? require('./gun.js') : root.GUN, FL = N ? require('./flood.js') : root.FLOOD, hyp = Math.hypot, cl = (v, a, b) => v < a ? a : v > b ? b : v;
 // hand ความเร็วพายมือตอนไม่มีเครื่อง
 Object.assign(MT.KIND, { 4: { n: 'เรือพาย', v: [2.3, 3], hand: 1, acc: 2.4, drag: 1.2, turn: 2, r: .48, loud: 5, hard: 99 }, 5: { n: 'เรือหางยาว', v: [5, 9], hand: 1.2, acc: 3.6, drag: 1.8, turn: 1.9, r: .42, tank: 10, per: 3.2, loud: 60, low: 22, hard: 4.5 } });
 const KIND = MT.KIND, is = q => !!q && q.bike > 3;
@@ -16,7 +16,7 @@ function spawn(g, s) {
 
 // ---------- น้ำ ฝั่ง เกาะ ----------
 const deck = (m, x, y) => (m.decks || []).some(d => x >= d[0] && x < d[2] + 1 && y >= d[1] && y < d[3] + 1);
-const wet = (m, x, y) => x >= 0 && y >= 0 && x < m.W && y < m.H && (m.solid[y * m.W + x] === 5 || deck(m, x + .5, y + .5));
+const wet = (m, x, y) => x >= 0 && y >= 0 && x < m.W && y < m.H && !(m.big && x >= m.big[0] && x < m.big[2] && y >= m.big[1] && y < m.big[3]) && (m.solid[y * m.W + x] === 5 || deck(m, x + .5, y + .5) || FL.sail(m, x, y));   // big = เรือใหญ่ที่จอดขวางอยู่ · น้ำท่วมถึงเอวแล่นบนถนนได้
 // ช่องน้ำและช่องบนเกาะแต่ละช่องใกล้ฝั่งใหญ่ตรงไหนที่สุด: พวกที่ตามเรือไม่ได้มาออกันตรงนั้น
 function shores(m) {
   if (m.bank) return m; const { W, H } = m, land = new Uint8Array(W * H), bank = new Int32Array(W * H).fill(-1), isle = new Uint8Array(W * H), D = [1, -1, W, -W]; let q = [Math.floor(m.start.y) * W + Math.floor(m.start.x)]; land[q[0]] = 1;

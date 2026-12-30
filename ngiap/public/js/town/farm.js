@@ -1,7 +1,7 @@
 // ปลูกผักในแปลงไม้ (GDD 10): แปลง = แถวใน g.things ที่ k: 'plot' · ไม่มี DOM
 // cr = ปลูกอะไร ('' ว่าง) · g = โตแล้ว 0–1 · wt = ความชื้น 0–100 · bug = แมลงลง · fz = ใส่ปุ๋ยแล้ว · lq = ฝีมือคนปลูก (อยู่ที่เซิร์ฟเวอร์อย่างเดียว)
 (root => {
-const N = typeof module !== 'undefined', { DAY, I } = N ? require('./items.js') : root.ITEMS, SK = N ? require('./skills.js') : root.SKILL, hyp = Math.hypot;
+const N = typeof module !== 'undefined', { DAY, I } = N ? require('./items.js') : root.ITEMS, SK = N ? require('./skills.js') : root.SKILL, FL = N ? require('./flood.js') : root.FLOOD, hyp = Math.hypot;
 // from = ใช้อะไรปลูก · days โตเต็มที่ในกี่วัน · n ได้กี่ชิ้น · ผักบุ้งได้เมล็ดคืน 1 เสมอ อย่างอื่นแบ่งของที่เก็บมาปลูกต่อ
 const CROP = { veg: { n: 'ผักบุ้ง', from: 'seed', days: 2, y: 2, seed: 1 }, basil: { n: 'กะเพรา', from: 'basil', days: 2, y: 3 }, herb: { n: 'ฟ้าทะลายโจร', from: 'herb', days: 3, y: 4 }, yam: { n: 'มันเทศ', from: 'yam', days: 4, y: 5 } }, ORD = Object.keys(CROP), DRY = 50;
 const TIME = { sow: 3, water: 2, bugs: 4, reap: 3, muck: 2 }, fresh = () => ({ cr: '', g: 0, wt: 0, bug: 0, fz: 0, lq: 0 });
@@ -30,8 +30,8 @@ function done(g, p, c) {
 }
 // ทุกก้าว: ชื้นจึงโต แห้งแล้วหยุดรอ ไม่ตาย · ฝนรดให้ · ผู้ติดเชื้อเดินเหยียบแล้วเสียหาย
 function grow(g, o, ct) {
-  if (g.rain > .5) o.wt = 100; else if (o.wt > 0) o.wt = Math.max(0, o.wt - ct * 100 / DAY); if (!o.cr) return;
-  if (o.g < 1 && o.wt > 0) { o.g = Math.min(1, o.g + ct / (DAY * CROP[o.cr].days) * (o.fz ? 1.35 : 1) * (o.bug ? .4 : 1)); if (!o.bug && o.g > .2 && o.g < .9 && g.rnd() < ct / (DAY * 2.5) * (1 - o.lq * .06)) o.bug = 1; }
+  const so = FL.soil(g); if (g.rain > .5 || so > 1) o.wt = 100; else if (o.wt > 0) o.wt = Math.max(0, o.wt - ct * 100 / DAY); if (!o.cr) return;
+  if (o.g < 1 && o.wt > 0) { o.g = Math.min(1, o.g + ct / (DAY * CROP[o.cr].days) * (o.fz ? 1.35 : 1) * (o.bug ? .4 : 1) * so); if (!o.bug && o.g > .2 && o.g < .9 && g.rnd() < ct / (DAY * 2.5) * (1 - o.lq * .06)) o.bug = 1; }
   if (o.cd <= 0) for (const z of g.z) if (z.st !== 'dead' && Math.abs(z.x - o.x) < .6 && Math.abs(z.y - o.y) < .6) { o.cd = 4; o.g -= .3; if (o.g <= 0) Object.assign(o, fresh(), { wt: o.wt }); break; }
 }
 // แถวที่ส่งให้หน้าเว็บ: ปัดหยาบๆ จะได้ไม่ส่งทุกก้าว

@@ -13,6 +13,10 @@ const PAGES = {
   nuan1: { at: 'ร้านข้าวแกง', n: 'ร้านข้าวแกง', p: ['กระดานเมนู ลบไปครึ่งหนึ่งแล้วเขียนทับ: "ครูนวลบอกให้อยู่บ้าน เราก็อยู่บ้าน ใครหิวมาเคาะหลังร้าน"', 'ใต้ลงมาเป็นขีดนับ 9 ขีด ขีดสุดท้ายยาวกว่าขีดอื่น'] },
   nuan2: { at: 'คลินิกหมออ้อย', n: 'คลินิกหมออ้อย', p: ['สมุดคนไข้ คืนแรก: "ครูนวล แผลข่วนที่แขน เด็กที่เคยสอนทำ ครูไม่ยอมบอกชื่อเด็ก"', '"แนะนำให้นอนที่นี่ ครูบอกว่ามีงานต้องทำให้เสร็จก่อน ขอถ่านไปหมดลิ้นชัก"'] },
   nuan3: { at: 'กุฏิ', n: 'สมุดการบ้าน', p: ['ลายมือเด็ก: "ครูบอกพรุ่งนี้รถน้ำจะมาตอนสิบโมง หนูไปรอ ไม่มีรถน้ำ"', '"ครูบอกวันนี้อากาศดี แต่ฝนตกทั้งวัน หนูว่าครูไม่ได้มองออกไปข้างนอก"', '"แต่หนูชอบฟัง ตอนครูพูด ข้างนอกไม่มีใครเดินผ่านบ้านเลย"'] },
+  // ต้นเหตุ 3 ชิ้นที่ขัดกันเอง ไม่เฉลย (GDD 17.2)
+  why1: { at: 'โรงสีข้าว', n: 'สมุดชั่งข้าว', p: ['"ข้าวล็อตเมื่อวานซืนมีกลิ่นแปลก เม็ดชื้นทั้งที่ตากแล้ว คนแบกกระสอบสามคนไข้ขึ้นพร้อมกัน"', '"เถ้าแก่บอกให้ขายไปก่อน"'] },
+  why2: { at: 'โกดังตลาด', n: 'ใบส่งของ', p: ['"ยาพ่นไก่ 40 ลัง ส่งให้ฟาร์มก่อนข้าวจะเข้าโรงสีหนึ่งอาทิตย์ คนขับรถถูกไก่จิก แผลไม่ยอมแห้ง"', 'มีคนเขียนต่อท้ายด้วยปากกาคนละสี: "ข้าวไม่เกี่ยว เริ่มจากตรงนี้"'] },
+  why3: { at: 'วิหาร', n: 'สมุดหลวงพี่', p: ['"คนแรกมาขอน้ำมนต์ตั้งแต่ต้นเดือน มาจากในเมือง ไม่เคยแตะข้าว ไม่ได้เลี้ยงไก่ บอกแค่ว่านอนไม่หลับ ได้ยินเสียงอะไรก็ลุกเดินตาม"', '"อาตมาจดวันที่ไว้ เผื่อใครอยากรู้ว่าอะไรมาก่อน"'] },
   nuan: { x: 93.5, y: 155.5, n: 'จดหมายบนแผงควบคุม', p: ['"ถึงคนที่มาถึงห้องนี้ ครูชื่อนวล อ่านประกาศให้อำเภอมาสี่สิบปี ตอนนี้ครูไม่อยู่ในห้องแล้ว ที่ได้ยินทุกเย็นคือเทป ครูอัดไว้สี่สิบม้วน"', '"ในเทปไม่มีข่าวอะไรหรอก ครูแค่อยากให้มีเสียง พวกเขาเดินไปหาเสียง ระหว่างนั้นหนูจะได้ออกมาหาข้าวกิน"', '"หมดเทปแล้วจะไม่มีใครเรียกพวกเขาให้ ยังมีลำโพงอีก 4 ต้นที่สุดถนน สายขาดหมด ครูเดินไปไม่ไหว ถ้าซ่อมครบแล้วเปิดพร้อมกันสักคืน พวกเขาจะเดินออกไปจากเมืองเอง"', '"ใช้ไฟจากเครื่องปั่นนะ ไฟหลวงเชื่อไม่ได้ จะพูดอะไรก็ได้ พูดให้ชัด แล้วกินข้าวด้วย"', '"สายไฟขดนี้ครูหามาได้ 4 เส้น วางไว้ข้างๆ แล้ว"'] },
 };
 function notes(m) {
@@ -47,37 +51,42 @@ function done(g, p, c) {
 function read(g, p) { if (g.vo.k) return; g.vo.k = 1; const q = g.pile(93.5, 154.5, []); g.put(q.items, g.mk('wire', 4)); g.put(q.items, g.mk('tape', 2)); void p; }
 function dial(g, p, n) { if (!g.vo.k || !desk(g, p) || g.vo.on || g.spk.on > 0 || n && !g.vo.f[n - 1]) return 0; g.vo.at = n; g.emit({ k: 'air', a: 'dial', n }); return 1; }
 function open(g, p, s) {
-  if (!desk(g, p) || !ready(g)) return 0; const v = g.vo; v.own = String(s || '').replace(/\s+/g, ' ').trim().slice(0, 80) || LINES[0]; v.on = 1; v.left = LONG; v.cut = v.miss = v.wv = v.tk = 0; g.spk.on = 0; g.emit({ k: 'air', a: 'on' }); return 1;
+  if (!desk(g, p) || !ready(g) || g.sr.on) return 0; const v = g.vo; v.own = String(s || '').replace(/\s+/g, ' ').trim().slice(0, 80) || LINES[0]; begin(v, LONG); g.spk.on = 0; g.emit({ k: 'air', a: 'on' }); return 1;
 }
 
 // ---------- คืนประกาศ ----------
 const far = (g, x, y) => Math.min(...g.ps.filter(p => g.on(p)).map(p => hyp(p.x - x, p.y - y)), 999);
-// ส่วนน้อยหลงมาที่ศาลาแทน: เดินตามเสียงคนพูดสด (คนที่อยู่ใกล้แผงที่สุด)
-function come(g, n) {
-  const C = g.crew, k = Math.round(n * (C < 2 ? 1 : C < 3 ? 1.3 : C < 5 ? 1.6 : 2)), L = g.z.filter(z => z.st !== 'dead' && z.st !== 'grab' && z.st !== 'chase' && !z.me && !z.vh && far(g, z.x, z.y) > 18 && hyp(z.x - 96, z.y - 145) < 60).sort((a, b) => hyp(a.x - 96, a.y - 145) - hyp(b.x - 96, b.y - 145)).slice(0, k), s = g.ps.find(p => g.on(p)) || g.m.start;
-  for (let i = L.length; i < k; i++) { const z = g.drop1(...(g.rnd() < .5 ? [54, 138, 76, 145] : [116, 138, 138, 145]), s, 20); if (z) L.push(z); } for (const z of L) z.vh = 1; pull(g);
+// คืนที่ต้องยืนหยัด ใช้ทั้งคืนประกาศและคืนติดเครื่องเรือ (serit.js) · v = สถานะ (on left cut miss nt wv tk pl)
+// C = { ev ชื่อเหตุการณ์, c จุดที่ต้องเฝ้า, room ระยะ, cuts สะดุดตอนเหลือกี่วินาที, wave คลื่นละกี่ตัว, gap ห่างกันกี่วินาที, from ที่มา, ok พร้อมไหม, call ส่งเสียงล่อ, win }
+const guard = (g, C) => g.ps.filter(p => g.on(p) && hyp(p.x - C.c.x, p.y - C.c.y) < C.room).sort((a, b) => hyp(a.x - C.c.x, a.y - C.c.y) - hyp(b.x - C.c.x, b.y - C.c.y))[0];
+// ส่วนน้อยหลงมาหาเราแทน: เดินตามคนที่อยู่ใกล้จุดนั้นที่สุด
+function come(g, n, C) {
+  const c = g.crew, k = Math.round(n * (c < 2 ? 1 : c < 3 ? 1.3 : c < 5 ? 1.6 : 2)), X = C.c.x + 4, Y = C.c.y - 10, L = g.z.filter(z => z.st !== 'dead' && z.st !== 'grab' && z.st !== 'chase' && !z.me && !z.vh && far(g, z.x, z.y) > 18 && hyp(z.x - X, z.y - Y) < (C.reach || 60)).sort((a, b) => hyp(a.x - X, a.y - Y) - hyp(b.x - X, b.y - Y)).slice(0, k), s = g.ps.find(p => g.on(p)) || g.m.start;
+  for (let i = L.length; i < k; i++) { const z = g.drop1(...C.from[g.rnd() < .5 ? 0 : 1], s, 20); if (z) L.push(z); } for (const z of L) z.vh = 1; pull(g, C);
 }
-const pull = g => { const c = g.m.ctrl, q = g.ps.filter(p => g.on(p) && hyp(p.x - c.x, p.y - c.y) < ROOM).sort((a, b) => hyp(a.x - c.x, a.y - c.y) - hyp(b.x - c.x, b.y - c.y))[0], X = q ? q.x : c.x + 1, Y = q ? q.y : c.y + .5; for (const z of g.z) if (z.vh && z.st !== 'dead' && z.st !== 'chase' && z.st !== 'grab') { z.st = 'inv'; z.sx = z.tx = X; z.sy = z.ty = Y; z.lure = 7; z.t = 0; z.stuck = 0; } };
-function run(g, dt) {
-  const v = g.vo; if (!v.on) return; const ok = !v.cut && live(g) && manned(g);
-  if (!ok) { if ((v.miss += dt) > MISS) { v.on = v.cut = 0; v.nt = g.day; calm(g); g.emit({ k: 'air', a: 'fail' }); } } else {
-    const was = v.left; v.left -= dt; if (CUTS.some(c => was > c && v.left <= c)) { v.cut = 1; g.emit({ k: 'air', a: 'cut' }); }
-    if ((v.tk -= dt) <= 0) { v.tk = 6; for (const o of POST) { g.noise(o.x, o.y, 70, 'spk', 1); g.ev[g.ev.length - 1].mute = 1; } }
-    if (v.left <= 0) return win(g);
+const pull = (g, C) => { const q = guard(g, C), X = q ? q.x : C.c.x + 1, Y = q ? q.y : C.c.y + .5; for (const z of g.z) if (z.vh && z.st !== 'dead' && z.st !== 'chase' && z.st !== 'grab') { z.st = 'inv'; z.sx = z.tx = X; z.sy = z.ty = Y; z.lure = 7; z.t = 0; z.stuck = 0; } };
+const begin = (v, s) => { v.on = 1; v.left = s; v.cut = v.miss = v.wv = v.tk = v.pl = 0; };
+function siege(g, v, C, dt) {
+  if (!v.on) return; const ok = !v.cut && C.ok(g) && guard(g, C);
+  if (!ok) { if ((v.miss += dt) > MISS) { v.on = v.cut = 0; v.nt = g.day; calm(g); g.emit({ k: C.ev, a: 'fail' }); } } else {
+    const was = v.left; v.left -= dt; if (C.cuts.some(c => was > c && v.left <= c)) { v.cut = 1; g.emit({ k: C.ev, a: 'cut' }); }
+    if ((v.tk -= dt) <= 0) C.call(g, v); if (v.left <= 0) { v.on = 0; v.left = 0; calm(g); return C.win(g); }
   }
-  if (v.on && (v.pl = (v.pl || 0) - dt) <= 0) { v.pl = .5; pull(g); }   // เสียงเครื่องปั่นไฟเรียกให้วนอยู่กลางโถง ต้องพากลับมาที่ประตูห้องคุม
-  if (v.on && v.wv < WAVE.length && LONG - v.left >= 6 + v.wv * 22) come(g, WAVE[v.wv++]);
+  if (v.on && (v.pl = (v.pl || 0) - dt) <= 0) { v.pl = .5; pull(g, C); }   // เสียงเครื่องเรียกให้วนอยู่ที่เดิม ต้องพากลับมาหาเรา
+  if (v.on && v.wv < C.wave.length && C.long - v.left >= 6 + v.wv * C.gap) come(g, C.wave[v.wv++], C);
 }
+const AIRN = { ev: 'air', room: ROOM, cuts: CUTS, wave: WAVE, gap: 22, long: LONG, from: [[54, 138, 76, 145], [116, 138, 138, 145]], ok: live, call: (g, v) => { v.tk = 6; for (const o of POST) { g.noise(o.x, o.y, 70, 'spk', 1); g.ev[g.ev.length - 1].mute = 1; } }, win };
+const run = (g, dt) => siege(g, g.vo, { ...AIRN, c: g.m.ctrl }, dt);
 const calm = g => { for (const z of g.z) z.vh = 0; };
 function win(g) {
-  const v = g.vo; v.on = 0; v.left = 0; v.win = g.day; calm(g); v.fin = roll(g);
+  const v = g.vo; v.win = g.day; v.fin = roll(g);
   // ตัวที่ไม่มีใครเห็นเดินออกจากเมืองไปแล้วเกือบหมด ร่างเดิมของเรายังอยู่ เพราะสะพายของไว้
   g.z = g.z.filter(z => z.st === 'dead' || z.me || far(g, z.x, z.y) < 26 || g.rnd() > .7); g.emit({ k: 'finale', n: v.win });
 }
 // รายชื่อ: [เลขที่นั่ง, คนที่เท่าไร, อาชีพ, อยู่กี่วัน, เพราะอะไร, ตายวันที่]
 const WHY = ['ล้มลงกลางเมือง', 'ถูกกัดแล้วไข้ขึ้น', 'ไม่มีข้าวกิน', 'ไม่มีน้ำดื่ม'];
 function dead(g, p) { const w = p.inf >= DAY * 3 ? 1 : p.food <= 0 ? 2 : p.water <= 0 ? 3 : 0; g.vo.dead.push([p.id, g.lives, p.job, Math.floor((g.ck - p.born) / DAY), w, g.day]); if (g.vo.dead.length > 40) g.vo.dead.shift(); }
-const roll = g => [g.day, g.vo.own, g.vo.dead.map(d => [...d]), g.ps.filter(p => p.st !== 'dead').map(p => [p.id, g.lives, p.job, Math.floor((g.ck - p.born) / DAY)]), Math.max(0, g.lives - g.vo.dead.length - g.ps.filter(p => p.st !== 'dead').length)];
+const roll = g => [g.day, g.vo.own, g.vo.dead.map(d => [...d]), g.ps.filter(p => p.st !== 'dead').map(p => [p.id, g.lives, p.job, Math.floor((g.ck - p.born) / DAY)]), Math.max(0, g.lives - g.vo.dead.length - g.sr.go.length - g.ps.filter(p => p.st !== 'dead').length)];
 
 // ---------- หกโมงเย็นของทุกวัน ----------
 // เมื่อเทปหมดและยังไม่มีใครประกาศแทน: พวกมันไม่ได้เดินไปหาเสียง จึงเดินเข้ามาในที่ที่เคยเงียบ
@@ -87,5 +96,5 @@ function hush(g) {
 }
 const say = (g, d) => g.vo.win && d > g.vo.win ? [g.vo.own] : null;
 const row = g => { const { wv, tk, pl, miss, dead, left, ...v } = g.vo; return { ...v, left: v.on ? Math.ceil(left / 5) * 5 : 0 }; };
-const VOICE = { POST, PAGES, LINES, SOET, WHY, LONG, EVE, fresh, notes, nFix, live, night, desk, list, ready, horn, goal, step, near, fix, plug, done, read, dial, open, run, dead, roll, hush, say, row }; if (N) module.exports = VOICE; else root.VOICE = VOICE;
+const VOICE = { POST, PAGES, LINES, SOET, WHY, LONG, EVE, fresh, notes, nFix, live, night, desk, list, ready, horn, goal, step, near, fix, plug, done, read, dial, open, run, dead, roll, hush, say, row, siege, begin, far }; if (N) module.exports = VOICE; else root.VOICE = VOICE;
 })(typeof window !== 'undefined' ? window : globalThis);
