@@ -73,6 +73,7 @@ function renderPanel(p) {
     case 'door': return houseDoor(STN(st), st);
     case 'fishcomp': return fishCompPanel();
     case 'capsule': return capsulePanel();   // 📮 capsuleview.js
+    case 'lifework': return lwPanel(p);   // 🧰 lifework.js
     case 'plot': return plotPanel();   // 🃏 plotview.js
     case 'nyphoto': return nypPanel(p);   // 📸 nyphoto.js
     case 'pcard': return pcdPanel(p);   // 💌 inviteview.js

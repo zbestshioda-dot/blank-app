@@ -1,7 +1,7 @@
 'use strict';
 // 📈 energy, sleep, items, job EXP, licences, prices: what runs in town. Rules = the files required here. Moved out of index.js (how it is joined: server/cmd.js `join`);
 // a value index.js replaces is read and written as `town.name`, so is what a part further down the list in index.js gives.
-const BD = require('./bids'), BF = require('./buffs'), CHEF = require('./chef'), D = require('./data'), FARM = require('./farm'), GR = require('./gear'),
+const LW = require('./lifework'), BD = require('./bids'), BF = require('./buffs'), CHEF = require('./chef'), D = require('./data'), FARM = require('./farm'), GR = require('./gear'),
   JX = require('./jobxp'), MONEY = require('./money'), OB = require('./onboard'), RANK = require('./rank'), VITALS = require('./vitals'), WORTH = require('./worth');
 module.exports = town => {
 const {
@@ -117,7 +117,7 @@ function npcBuyPrice(a, id, rate = FARM.npcRate(D.ITEMS[id], NPC_BUY)) {
   return marketPrice(id) * rate * b;
 }
 const npcSellPrice = id => Math.ceil(D.ITEMS[id].base * NPC_SELL);
-const worth = a => WORTH.worth(a, D, { stocks: town.stockValue(a), held: BD.held(a) });   // server/worth.js
+const worth = a => WORTH.worth(a, D, { stocks: town.stockValue(a), held: BD.held(a) + LW.held(a) });   // server/worth.js
 
 return {
   CHEF_MARGIN, FISH_RATE, LICENSE_YEAR, NPC_BUY, addItem, addXp, cd, chefM, eatFeed, enLog, enSum, fishLv, hasLic, hasUmb, marketPrice, need, npcBuyPrice,

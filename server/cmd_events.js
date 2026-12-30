@@ -19,6 +19,7 @@ module.exports = town => {
     ngb: (a, m) => town.ngbOp(a, m),   // 🍱 the neighbours' square
     meet: (a, m) => town.meetOp(a, m),   // 📅 an appointment with a townsperson
     plot: (a, m) => town.plotOp(a, m),   // 🃏 แผนซ้อนแผน
+    lw: (a, m) => town.lwOp(a, m),   // 🧰 LifeWork: players hire each other
     fair: (a, m) => {                       // the end of a fair mini-game: the score is checked against how long the game took
       const g = a.fairG;
       if (g && m.op === 'grab' && g.k === 'claw' && m.id === g.id && g.grab == null) {   // 🧸 the claw closes: tell only now whether that toy holds

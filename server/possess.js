@@ -3,7 +3,7 @@
 // Rules only (plain functions): who may be watched, what is noted, what is shown, the book of who watched whom. index.js sends and saves; page = public/possess.js.
 // Never here: chat words, letters, phone numbers, PIN, e-mail. A note is only the NAME of what was done (LED_T), taken from the list below what may be named.
 const ACTS = 40, BOOK = 300, LEDGER = 40;
-const PRIVATE = new Set(['p', 'ping', 'pn', 'chat', 'gchat', 'dm', 'mail', 'mailread', 'call', 'call_msg', 'call_end', 'contact_add', 'contact_pin', 'contact_del', 'ctc', 'login', 'pin', 'god', 'look', 'afk']);
+const PRIVATE = new Set(['p', 'ping', 'pn', 'chat', 'gchat', 'dm', 'lw', 'mail', 'mailread', 'call', 'call_msg', 'call_end', 'contact_add', 'contact_pin', 'contact_del', 'ctc', 'login', 'pin', 'god', 'look', 'afk']);
 const make = () => ({ by: new Map(), acts: new Map() });   // by: admin login → { l: watched login, t0 } · acts: watched login → [[time, text, count]]
 
 const mayWatch = (admin, o, isAdmin) => !!o && o !== admin && !!o.login && !o.guest && !isAdmin(o);

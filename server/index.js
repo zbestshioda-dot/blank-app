@@ -321,6 +321,7 @@ let neigh = { pin: null, pot: null };   // 🍱 the pintos on their way and toni
 // 👗 new outfits every Friday 18:00 → server/town_drop.js
 // 📅 appointments with the townsfolk → server/town_meet.js
 // 🃏 แผนซ้อนแผน, a part a day → server/town_plot.js
+// 🧰 LifeWork: players hire each other (post, haggle, chat, locked pay) → server/town_lifework.js
 let spon = {};   // slot index -> { n, login, until }
 // 🏆 weddings of players, treasure cave, contests, rich list, lottery, home prizes → server/town_weekly.js
 let wed = null;
@@ -370,7 +371,7 @@ const SAVE_KEYS = ['shift', 'apm', 'pl', 'mtee', 'mtor', 'farmKit', 'gdn', 'hen'
   'phone', 'contacts', 'stats', 'ach', 'title', 'jobChanges', 'enrolled', 'classes', 'office', 'garden', 'rent', 'houseSale', 'houseRent', 'down', 'happy', 'bills', 'billMonth', 'usage', 'utilOff', 'wanted', 'crimes', 'craving', 'gender', 'look', 'wardrobe',
   'balloons', 'balloon', 'auras', 'aura', 'stallTheme', 'stallThemes', 'hwD', 'hwN', 'hdD', 'hdL', 'eggs', 'mlN', 'blk', 'pwa', 'apology1204', 'fortune', 'god', 'rod', 'rods', 'rodEq', 'fairGD', 'hqgd', 'fairGN', 'yfreeEver', 'hideJob', 'hideSp', 'outfit', 'ofg', 'outfits', 'licExp', 'uniX', 'uniOk', 'phoneAsk', 'school', 'pic', 'spic', 'umbc', 'crook', 'redeem', 'rbin', 'loot', 'mail', 'fishdex', 'fcol', 'merit', 'lbn', 'lbnSeen', 'aq', 'seen', 'push', 'pushDay', 'nb', 'nbw', 'cz', 'tix', 'pyd', 'pydSet', 'card', 'pets', 'pet', 'show', 'frames', 'frame', 'egg', 'tome', 'tomeC', 'tomeMail', 'moments', 'riderBike', 'policeCar', 'gsub', 'pinLock', 'pinBad', 'gmail', 'stok', 'hown', 'bless', 'almsDay', 'adDay', 'adN',
   // 💞 marriage, 🗝️ the treasure cave, 🏡 home likes, 🎣 fish records, weekly titles, work caps, 🍸 how drunk (these were never saved: lost on every restart)
-  'hfree', 'bf', 'bids', 'vpaint', 'lbc',   // 📢 buy orders hold real money · 🏠 free-home refund done (must survive restarts or the refund repeats) · 🍳 food buffs
+  'lw', 'hfree', 'bf', 'bids', 'vpaint', 'lbc',   // 🧰 LifeWork: posts, rooms, locked pay · 📢 buy orders hold real money · 🏠 free-home refund done (must survive restarts or the refund repeats) · 🍳 food buffs
   'cook', 'ep', 's2', 's3', 'gwc', 'petBond', 'mlDay', 'hgd', 'hgw', 'hgBest', 'spouse', 'bond', 'divAt', 'ring', 'dg', 'dgc', 'dgBest', 'dgw', 'dgd', 'dgTorch', 'dgPot', 'dgCharm', 'dgKing', 'cpKing', 'homeKing', 'fcKing', 'richKing', 'hl', 'hlp', 'fishRec', 'wk', 'mgDay', 'mgPaid', 'jgNext', 'dk', 'virtue', 'jail', 'wantedT', 'arrPaid', 'vRel', 'wkS'];
 let shiftPaid = 0; const SHIFT_FIX = Date.parse('2026-12-24T09:59:00Z');   // ↩️ shift helpers bought twice: paid back once, saved in __meta
 let nextListing = 1, botCap = 6;   // AI townsfolk still in town (counts down to 0, saved)
@@ -1333,6 +1334,7 @@ join(TOWN, require('./town_nyphoto'));
 join(TOWN, require('./town_drop'));
 join(TOWN, require('./town_meet'));
 join(TOWN, require('./town_plot'));
+join(TOWN, require('./town_lifework'));
 const CMDS = require('./cmd')(TOWN), ACTS = require('./act')(TOWN);
 const MAINT_UNTIL = Date.parse('2026-11-29T18:00:00+07:00');   // 🚧 planned: closed while the players move onto the volume
 if (require.main === module && Date.now() < MAINT_UNTIL) maintenance({ message: 'planned maintenance' }, MAINT_UNTIL);

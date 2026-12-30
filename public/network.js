@@ -191,6 +191,7 @@ function handle(m) {
     case 'storysay': storySay(m); break;
     case 'coop': coopHud(m); break;
     case 'meet': mtNew(m); break;   // 📅 meetview.js
+    case 'lw': case 'lwd': case 'lwn': lwNew(m); break;   // 🧰 lifework.js
     case 'plot': plNew(m); break;   // 🃏 plotview.js
     case 'cap': cpNew(m); break;   // 📮 capsuleview.js
     case 'hen': henNew(m); break;   // 🐔 henview.js

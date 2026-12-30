@@ -58,6 +58,7 @@ const MORE = {
   hens: { t: 'เลี้ยงไก่กับโอ่งดอง', h: 'เย็นให้อาหาร เช้ามาเก็บไข่ ของเหลือในกระเป๋าเอาลงโอ่งดองได้ มีสูตรลับ 6 สูตร', c: 'เริ่ม 2,500 LC', min: 5000, go: 'w:hens', pic: 'bld/hc_1', can: a => !!a.hown, done: a => !!a.hen },
   neigh: { t: 'ลานเพื่อนบ้าน', h: 'ส่งปิ่นโตต่อให้คนแปลกหน้า ทายเรื่องหลอก ให้อาหารไก่แทนเพื่อน แล้วสองทุ่มครึ่งมากินชาบูด้วยกัน', c: '', go: 'w:neigh', pic: 'bld/nbpot_3', done: a => num(a, 'pinto') || num(a, 'taleguess') || num(a, 'hencare') || num(a, 'potdrop') },
   drop: { t: 'ชุดใหม่ทุกศุกร์', h: 'ร้านแฟชั่นมีชุดใหม่ทุกวันศุกร์ 18:00 น. ลองใส่ดูก่อนซื้อได้', c: 'เริ่ม 79,000 LC', min: 79000, go: 's:fashion', pic: 'hud/wardrobe', can: () => DROP.last(DROP.clock.now()) >= 0, done: a => (a.outfits || []).some(k => /^island/.test(k)) },
+  lifework: { t: 'รับจ้างใน LifeWork', h: 'รับงานจากผู้เล่นคนอื่น หรือจ้างเขามารดน้ำ ตกปลาให้ ต่อราคากันในแชทได้', c: '', go: 'w:lifework', pic: 'phapp2/lifework', can: a => !a.guest, done: a => num(a, 'lifework') || !!a.lw },
   tank: { t: 'ตู้ปลาที่บ้าน', h: 'ซื้อตู้ไปวาง แล้วเอาปลาที่ตกได้มาเลี้ยงโชว์', c: 'ตู้เริ่ม 12,000 LC', min: 20000, go: 's:furnshop', pic: 'bld/x_aquarium', can: a => !!a.hown, done: a => (a.aq || []).length > 0 },
 };
 
