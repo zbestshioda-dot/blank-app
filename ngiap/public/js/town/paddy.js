@@ -17,12 +17,12 @@ const STORY = { na: { n: 'บ้านนาตาผล', p: ['ลายมื�
 const TIME = { hoe: 16, plow: 5, sow: 8, sick: 6, cut: 10, pull: 18, w: 6, krok: 3, rope: .8, feed: 1.4 }, GROW = 4, WET = 2.5, GET = 6, STRAW = 3, TALL = .7, HIDE = .4, BRUSH = .75, TIRED = 15, RAM = 1.5, CUT = ['knife', 'cleaver', 'machete', 'sword'];
 
 const build = (K, prev) => ({ pd: ST.grab(K, RECT, prev, n => {
-  const { so, fl, prop, put, L } = K, late = k => L[k].slice(n[k]), cut = L.props.filter((p, i) => i < n.props && ['tree', 'palm'].includes(p.k) && p.x >= 5 && p.x <= 38 && p.y >= 215 && p.y <= 252); for (const p of cut) so(p.x, p.y, p.x, p.y, 0);
+  const { so, fl, prop, box, put, L } = K, late = k => L[k].slice(n[k]), cut = L.props.filter((p, i) => i < n.props && ['tree', 'palm'].includes(p.k) && p.x >= 5 && p.x <= 38 && p.y >= 215 && p.y <= 252); for (const p of cut) so(p.x, p.y, p.x, p.y, 0);
   fl(6, 225, 38, 228, 'dirt'); fl(20, 217, 21, 224, 'dirt'); fl(22, 224, 31, 224, 'dirt'); for (const [x, y] of F) fl(x, y, x + S - 1, y + S - 1, 'dirt'); fl(32, 216, 37, 221, 'water'); so(32, 216, 37, 221, 5);
   const b = put('woodna', 7, 216, { n: 'บ้านนาตาผล', loot: 'nahouse', story: 'na' }), y = put('woodyu', 22, 217, { n: 'ยุ้งข้าว', loot: 'yung' }); for (const q of [b, y]) q.cop = 1;
   for (const p of late('props')) so(p.x, p.y, p.x + p.w - 1, p.y + p.h - 1, p.v);
-  prop('krok', 22, 225, 3, 1, 3); prop('whl', 33, 222, 3, 1, 3); prop('hay', 27, 225, 2, 2, 3); prop('hay', 30, 225, 2, 2, 3); prop('tether', 12, 227, 1, 1, 3); prop('palm', 5, 226, 1, 1, 4); const crow = [[15, 239], [26, 239]]; for (const [X, Y] of crow) so(X, Y, X, Y, 3);
-  return { b, cut, crow, f: F.map(([X, Y]) => ({ x: X + S / 2, y: Y + S / 2 })), all: [b, y].map(q => ({ x: q.x, y: q.y, w: q.w, h: q.h })), whl: { x: 34.5, y: 223.2 }, krok: { x: 23.5, y: 225.6 }, pen: { x: 14.2, y: 227.4 } };
+  prop('krok', 22, 225, 3, 1, 3); prop('whl', 33, 222, 3, 1, 3); prop('hay', 27, 225, 2, 2, 3); prop('hay', 30, 225, 2, 2, 3); prop('tether', 12, 227, 1, 1, 3); prop('palm', 5, 226, 1, 1, 4); prop('wedcar', 19, 251, 4, 2, 3, { c: '#d9d2c0', box: box('ท้ายรถผูกโบว์', 19, 251, 4, 2, 'car').id }); const crow = [[15, 239], [26, 239]]; for (const [X, Y] of crow) so(X, Y, X, Y, 3);
+  return { b, cut, crow, f: F.map(([X, Y]) => ({ x: X + S / 2, y: Y + S / 2 })), all: [b, y].map(q => ({ x: q.x, y: q.y, w: q.w, h: q.h })), whl: { x: 34.5, y: 223.2 }, krok: { x: 23.5, y: 225.6 }, pen: { x: 14.2, y: 227.4 }, car: { x: 21, y: 250.6 } };
 }) });
 const land = g => { ST.land(g, g.m.pd, { x: 13.5, y: 222.5, s: 'na' }); g.m.fish.push({ x: 32.5, y: 221.5, n: 4 }); };
 
