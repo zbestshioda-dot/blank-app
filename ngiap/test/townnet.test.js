@@ -126,4 +126,9 @@ ok('เปลี่ยนเสื้อผ้าแล้วทั้งสอ�
   }
   a.do({ c: 'unwear', k: 'khaki' }); check(51);
 });
+ok('หมา โซลาร์ ว่ายน้ำ: สองจอเห็นตรงกัน ว่ายเดาตรงกับเซิร์ฟเวอร์', () => {
+  ready(); g.power = 0; g.horde = g.evt = g.rainAt = 1e12; g.fd = Math.floor(g.ck / 2880) - 1; const d = g.dog; Object.assign(d, { x: 85, y: 70, ox: 85, oy: 70, tx: 85, ty: 70, v: 0, w: 9, tr: 1, ft: -1e9, hu: 50 }); g.gain(A(), g.mk('fish', 1)); run(.6); assert.equal(a.near().n, 'ให้ปลาสดหมา'); a.evs = []; b.evs = []; a.use(); run(2.2); assert.equal(d.tr, 2); assert.equal(b.dog.tr, 2); assert(a.evs.some(e => e.k === 'dog' && e.a === 'friend') && !b.evs.some(e => e.k === 'dog'), 'บอกเฉพาะคนที่ให้'); let far = 0; run(4, c => { far = Math.max(far, hyp(b.dog.x - d.x, b.dog.y - d.y)); return c === a ? { ...Z, mx: 1 } : Z; }); assert(far < 1.5, 'หมาคลาด ' + far); assert(hyp(d.x - A().x, d.y - A().y) < 4);
+  const t = g.things.find(t => t.k === 'sun'); t.b = 16; t.cl = 1; t.n = 9; t.dn = 0; t.on = 1; g.ck += (900 - g.ck % 2880 + 2880) % 2880; run(.5); const s = b.things.find(q => q.id === t.id); assert.deepEqual([s.b, s.cl, s.dn], [16, 1, 0]); assert(b.hot(16) && !b.hot(16, 3)); t.on = 0; run(.4); assert(!b.hot(16)); t.b = -1;
+  const m = g.m, X = []; for (let x = 0; x < 256; x++) if (m.solid[90 * 256 + x] === 5) X.push(x); A().inv = []; g.tidy(A()); A().x = X[0] - .6; A().y = 90.5; run(.6, c => c === a ? { ...Z, aim: 0 } : Z); assert.equal(a.near2().c, 'swim'); a.do({ c: 'use2' }); run(1.2); assert(A().sw > 13 && a.p.sw > 13); let off = 0; run(7, c => { if (c === a) off = Math.max(off, a.drift || 0); return c === a ? { ...Z, mx: 1 } : Z; }); assert(!A().sw && !a.p.sw && A().x > X[X.length - 1] + 1, 'ข้ามแล้ว ' + A().x); assert(off < .5, 'เดาพลาด ' + off); assert(hyp(a.p.x - A().x, a.p.y - A().y) < .2);
+});
 console.log('ผ่าน', n);

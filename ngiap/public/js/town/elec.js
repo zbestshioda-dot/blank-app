@@ -35,7 +35,7 @@ function run(g, t, dt, ct) {
 }
 const loud = (g, t) => { const b = g.inside(t.x, t.y); return Math.round((b >= 0 && !g.m.builds[b].wood ? 24 : LOUD) * (1 - (t.lq || 0) * .03)); };
 // ตู้เย็น: ของข้างในมี fr = เย็นอยู่ตั้งแต่เมื่อไร · ไฟมาหรือดับ คิดอายุที่ผ่านมาแล้วเริ่มนับใหม่
-function chill(g) { for (const b of g.m.boxes) if (b.loot === 'f' && b.items) { const c = g.hot(b.b) ? 1 : 0; if (b.cold === c) continue; b.cold = c; for (const e of b.items) if (e.t != null) { if (c && e.fr == null) e.fr = g.ck; else if (!c) thaw(g, e); } } }
+function chill(g) { for (const b of g.m.boxes) if (b.loot === 'f' && b.items) { const c = g.hot(b.b, 3) ? 1 : 0; if (b.cold === c) continue; b.cold = c; for (const e of b.items) if (e.t != null) { if (c && e.fr == null) e.fr = g.ck; else if (!c) thaw(g, e); } } }
 const thaw = (g, e) => { if (e.fr == null) return; e.t += (g.ck - e.fr) * .75; delete e.fr; };
 const row = t => [t.b, t.fl], read = a => ({ b: a[0], fl: a[1] });
 const ELEC = { TANK, PER, REACH, TIME, spawn, cars, live, house, need, start, second, car, done, run, loud, chill, thaw, row, read }; if (N) module.exports = ELEC; else root.ELEC = ELEC;

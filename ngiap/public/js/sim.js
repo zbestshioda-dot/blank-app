@@ -49,7 +49,7 @@ class Game {
   // ---------- พื้นที่ ----------
   doorAt(x, y) { return this.dg.get(y * this.m.W + x) || null; }
   shut(x, y) { const d = this.doorAt(x, y); return d && !d.open && !d.broken; }
-  block(x, y) { const { W, H } = this.m; return x < 0 || y < 0 || x >= W || y >= H || this.m.solid[y * W + x] > 0 || !!this.shut(x, y); }
+  block(x, y) { const { W, H } = this.m; return x < 0 || y < 0 || x >= W || y >= H || this.m.solid[y * W + x] > 0 && !(this.swm && this.m.solid[y * W + x] === 5) || !!this.shut(x, y); }
   opaque(x, y) { const { W, H } = this.m; if (x < 0 || y < 0 || x >= W || y >= H) return true; const s = this.m.solid[y * W + x]; return s === 1 || s === 4 || !!this.shut(x, y); }
   free(x, y, r) { for (let j = Math.floor(y - r); j <= Math.floor(y + r); j++) for (let i = Math.floor(x - r); i <= Math.floor(x + r); i++) if (this.block(i, j)) { const dx = x - cl(x, i, i + 1), dy = y - cl(y, j, j + 1); if (dx * dx + dy * dy < r * r) return false; } return true; }
   move(o, dx, dy, r) { let ok = 0; if (dx && this.free(o.x + dx, o.y, r)) { o.x += dx; ok = 1; } if (dy && this.free(o.x, o.y + dy, r)) { o.y += dy; ok = 1; } return ok; }
