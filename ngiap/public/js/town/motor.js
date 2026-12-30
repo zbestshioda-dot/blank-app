@@ -10,7 +10,7 @@ const h = (n, s) => { let v = Math.imul(n * 5171 ^ s * 6151, 1274126177); v ^= v
 const AT = [[2, 110, 63.5, 0, 2, 2], [2, 142, 161, 1, 1, 1.5], [3, 130, 137, 0, 3, 6], [3, 200, 52, 1, 4, 10]], CELL = 3;
 function spot(g, k, x0, y0) { const K = KIND[k], a = k > 2 ? 1.25 : .4; for (let r = 0; r < 14; r += .5) for (let i = 0; i < 16; i++) { const x = x0 + Math.cos(i * .3927) * r, y = y0 + Math.sin(i * .3927) * r; if ([-a, 0, a].every(d => g.free(x + d, y, K.r + .1) && g.inside(x + d, y) < 0) && !g.piles.some(q => q.bike && hyp(q.x - x, q.y - y) < 2.5)) return [x, y]; } return null; }
 function spawn(g, s) {
-  g.motors = 1; g.spare = {}; const m = g.m, put = (b, k) => { if (b) (g.spare[b.id] = g.spare[b.id] || []).push(k); }, L = f => m.boxes.filter(b => !b.items && b.b !== m.home && f(b)), any = (A, i) => A[Math.floor(h(i, s) * A.length)];
+  g.motors = 1; g.spare = {}; const m = g.m, put = (b, k) => { if (b) (g.spare[b.id] = g.spare[b.id] || []).push(k); }, L = f => m.boxes.filter(b => !b.items && b.b !== m.home && !(b.b >= 0 && m.builds[b.b].raft) && f(b)), any = (A, i) => A[Math.floor(h(i, s) * A.length)];
   AT.forEach(([k, x0, y0, c, fl, gas], i) => { const at = spot(g, k, x0, y0); if (!at) return; g.piles.push({ id: 'p' + g.tid++, x: at[0], y: at[1], items: [], n: 999, bike: k, by: -1, fl, gas: gas + Math.round(h(i + 5, s) * 3) / 2, hp: 55 + Math.floor(h(i + 9, s) * 35), key: 0, on: 0, c, a: h(i, s) < .5 ? 0 : 3.14, u: 0, name: BK.CLASS[k].name });
     // กุญแจอยู่ในบ้านแถวนั้น
     const near = d => L(b => b.b >= 0 && 'csk'.includes(b.loot) && hyp(b.x - at[0], b.y - at[1]) < d); let A = near(42); if (!A.length) A = near(70); if (!A.length) A = near(999); put(any(A, i + 21), KIND[k].key); });
@@ -58,7 +58,7 @@ function wreck(g, p, q) { if (q.hp > 0 || !q.on) return; q.on = 0; g.emit({ k: '
 // ทุกก้าว (เซิร์ฟเวอร์): น้ำมัน เสียงเครื่อง ชนผู้ติดเชื้อ ตัวที่รุมทุบรถ
 function run(g, dt) {
   for (const q of g.piles) {
-    if (!(q.bike > 1)) continue; const K = KIND[q.bike], R = BK.riders(g, q), p = R.find(p => p.id === q.by), v = p ? p.vel : 0, big = q.bike > 2, keep = g.p;
+    if (!(q.bike > 1) || q.bike > 3) continue; const K = KIND[q.bike], R = BK.riders(g, q), p = R.find(p => p.id === q.by), v = p ? p.vel : 0, big = q.bike > 2, keep = g.p;
     if (!p) q.on = 0; else { g.p = p; wreck(g, p, q); if (q.on) { q.gas -= v * dt * K.per / 1000 + dt * K.per / 6000; g.heat += dt * .015; if (q.gas <= 0) { q.gas = 0; q.on = 0; g.emit({ k: 'car', a: 'dry', n: '' }); } if ((q.tick -= dt) <= 0) { q.tick = 1; loud(g, q, v > 2 ? K.loud : K.low); } } dash(p, q); }
     for (const r of R) if (v > 2.5 || big && r.pas < 2 && q.hp > 0) r.safe = Math.max(r.safe, .3);
     if (q.hits && (q.hitT -= dt) <= 0) q.hits = 0; const C = Math.cos(q.a), S = Math.sin(q.a), [a, b] = BK.HALF[q.bike];
@@ -71,6 +71,6 @@ function run(g, dt) {
     } g.p = keep;
   }
 }
-const row = q => [q.bike, q.c, q.by < 0 ? Math.ceil(q.gas * 2) / 2 : 0, q.by < 0 ? Math.ceil(q.hp / 5) * 5 : 0, q.on, q.key], read = a => ({ bike: a[0], c: a[1], gas: a[2], hp: a[3], on: a[4], key: a[5] });
+const row = q => [q.bike, q.c, q.by < 0 || q.bike > 3 ? Math.ceil(q.gas * 2) / 2 : 0, q.by < 0 || q.bike > 3 ? Math.ceil(q.hp / 5) * 5 : 0, q.on, q.key], read = a => ({ bike: a[0], c: a[1], gas: a[2], hp: a[3], on: a[4], key: a[5] });
 const MOTOR = { KIND, AT, TIME, spawn, stock, need, lack, start, done, drive, scar, run, row, read, dash }; if (N) module.exports = MOTOR; else root.MOTOR = MOTOR;
 })(typeof window !== 'undefined' ? window : globalThis);
