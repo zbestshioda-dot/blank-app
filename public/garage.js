@@ -17,10 +17,11 @@ function carBody(p) {
 }
 function paintPanel(p) {
   const L = crMine(), box = h => `<h2>อู่ช่างเปี๊ยก</h2><div class="fk bg pnt">${fkName('อู่ช่างเปี๊ยก')}${h}</div>`, k = L.includes(p.paint) ? p.paint : L.includes(me.ride) ? me.ride : L[0]; if (!k || !G.vpaint) return box(`<p class="fkNo">ยังไม่มีรถให้ทำสี</p><div class="fkBt ptB">${B('พาไปโชว์รูมรถ', { fn: 'guide', key: 'dealer' }, 'primary')}</div>`);
-  const cur = me.vpaint?.[k] || 0, h = G.vpaint.hues.includes(p.hue) ? p.hue : cur, c = G.vpaint.cost;
-  return box(`<div class="gaS">${crPic(k, 246, 134, h)}<div><b>${esc(G.shop.vehicles[k].name)}</b><small>${h === cur ? 'สีที่ใช้อยู่' : 'ลองสีดูก่อนได้ ยังไม่คิดเงิน'}</small></div></div>
-    <div class="fkHd"><b>เลือกสี</b><small>คนอื่นเห็นสีใหม่ด้วย</small></div><div class="gaH">${G.vpaint.hues.map(q => `<button class="${q === h ? 'on' : ''}" data-m="${svJ({ fn: 'mtab', set: { paint: k, hue: q } })}" aria-pressed="${q === h}" aria-label="${q ? `สีที่ ${G.vpaint.hues.indexOf(q) + 1}` : 'สีเดิม'}">${crPic(k, 74, 46, q)}${q ? '' : '<small>สีเดิม</small>'}${q === cur ? '<u></u>' : ''}</button>`).join('')}</div>
+  const cur = me.vpaint?.[k] || 0, cols = G.vpaint.cols, h = G.vpaint.hues.includes(p.hue) || cols.some(q => q[0] === p.hue) ? p.hue : cur, c = G.vpaint.cost, nm = cols.find(q => q[0] === h)?.[1];
+  return box(`<div class="gaS">${crPic(k, 246, 134, h)}<div><b>${esc(G.shop.vehicles[k].name)}</b><small>${nm ? `สี${nm} · ` : ''}${h === cur ? 'สีที่ใช้อยู่' : 'ลองดูก่อนได้ ยังไม่คิดเงิน'}</small></div></div>
+    <div class="fkHd"><b>เลือกสี</b><small>คนอื่นเห็นสีใหม่ด้วย</small></div><div class="gaC">${cols.map(([q, n, x]) => `<button class="${q === h ? 'on' : ''}" style="--c:${x}" data-m="${svJ({ fn: 'mtab', set: { paint: k, hue: q } })}" aria-pressed="${q === h}" aria-label="สี${n}" title="สี${n}">${q === cur ? '<u></u>' : ''}</button>`).join('')}</div>
     <div class="fkBt ptB">${B(h === cur ? 'สีนี้อยู่แล้ว' : `ทำสีนี้ ${money(c)}`, { t: 'vpaint', v: k, h }, 'primary', h === cur || me.money < c)}</div>
+    <div class="fkHd"><b>สีโรงงานและเฉดเดิม</b></div><div class="gaH">${G.vpaint.hues.map(q => `<button class="${q === h ? 'on' : ''}" data-m="${svJ({ fn: 'mtab', set: { paint: k, hue: q } })}" aria-pressed="${q === h}" aria-label="${q ? `สีที่ ${G.vpaint.hues.indexOf(q) + 1}` : 'สีเดิม'}">${crPic(k, 74, 46, q)}${q ? '' : '<small>สีเดิม</small>'}${q === cur ? '<u></u>' : ''}</button>`).join('')}</div>
     ${L.length > 1 ? `<div class="fkHd"><b>ทำสีคันไหน</b></div><div class="gaG">${L.map(c => crOne(c, c === k, '', { fn: 'mtab', set: { paint: c, hue: me.vpaint?.[c] || 0 } })).join('')}</div>` : ''}`);
 }
 Object.assign(FN, { crRide(m) { FX.play('click'); send({ t: 'ride', v: m.v, on: m.on }); if (m.on) closePanel(); } });

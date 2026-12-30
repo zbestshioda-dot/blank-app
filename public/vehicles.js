@@ -8,14 +8,7 @@ const vehH = (key, view) => { const s = vehSpr(key, view); return s ? s[3] / atl
 const VEH_FACE_R = new Set([]);   // side sprites drawn facing right (the rest face left)
 // some top views only have one picture for both directions: flip it so the nose points the way you drive
 const VEH_FLIP_B = new Set([]), VEH_FLIP_F = new Set([]);   // _B: the picture has the nose down; _F: nose up
-let VEH_HUE = 0;   // 🎨 the paint (hue degrees) of the ride being drawn now
-function hueRot(g, deg) {   // rotate every pixel's hue (greys stay grey), like CSS hue-rotate; works on every phone
-  const c = g.canvas, d = g.getImageData(0, 0, c.width, c.height), px = d.data, r = deg * Math.PI / 180, cs = Math.cos(r), sn = Math.sin(r);
-  const m = [.213 + cs * .787 - sn * .213, .715 - cs * .715 - sn * .715, .072 - cs * .072 + sn * .928, .213 - cs * .213 + sn * .143, .715 + cs * .285 + sn * .14, .072 - cs * .072 - sn * .283, .213 - cs * .213 - sn * .787, .715 - cs * .715 + sn * .715, .072 + cs * .928 + sn * .072];
-  for (let i = 0; i < px.length; i += 4) { if (!px[i + 3]) continue; const R = px[i], G2 = px[i + 1], B2 = px[i + 2];
-    px[i] = m[0] * R + m[1] * G2 + m[2] * B2; px[i + 1] = m[3] * R + m[4] * G2 + m[5] * B2; px[i + 2] = m[6] * R + m[7] * G2 + m[8] * B2; }
-  g.putImageData(d, 0, 0);
-}
+let VEH_HUE = 0;   // 🎨 the paint of the ride being drawn now (server/vpaint.js; put on by carpaint.js)
 function drawVeh(key, view, faceLeft, px, py, glow) {
   const flipY = view === 'back' && VEH_FLIP_B.has(key) || view === 'front' && VEH_FLIP_F.has(key);
   const s = flipY || view === 'back' && VEH_FLIP_F.has(key) ? vehSpr(key, 'front') : vehSpr(key, view); if (!s || !atlasImg) return;
@@ -26,7 +19,7 @@ function drawVeh(key, view, faceLeft, px, py, glow) {
     const vk = `w_${key}_${s === vehSpr(key, 'side') ? 's' : s === vehSpr(key, 'front') ? 'f' : 'b'}`, pad = glow ? Math.ceil(TS * .6) : 0;
     const bi = sharpImg(vk, s), c = glowGet(`vpaint|${vk}|${VEH_HUE}|${glow || ''}|${bi ? 1 : 0}`, w, h, pad, g => {
       const t = document.createElement('canvas'); t.width = Math.ceil(w * DPR); t.height = Math.ceil(h * DPR); const tg = t.getContext('2d'); tg.imageSmoothingQuality = 'high';
-      bi ? tg.drawImage(bi, 0, 0, t.width, t.height) : tg.drawImage(atlasImg, s[0], s[1], s[2], s[3], 0, 0, t.width, t.height); hueRot(tg, VEH_HUE);   // the sharp picture when it is in
+      bi ? tg.drawImage(bi, 0, 0, t.width, t.height) : tg.drawImage(atlasImg, s[0], s[1], s[2], s[3], 0, 0, t.width, t.height); hueRot(tg, VEH_HUE, vk);   // the sharp picture when it is in
       if (glow) { g.shadowColor = glow; g.shadowBlur = TS * .4; g.drawImage(t, 0, 0, w, h); } g.drawImage(t, 0, 0, w, h);
     });
     ctx.drawImage(c, -w / 2 - pad, -h - pad, w + pad * 2, h + pad * 2);

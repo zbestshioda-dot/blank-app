@@ -364,7 +364,7 @@ function drawPet(q, X, Y, t) {
   const meta = PET_AT.pets[q.id]; if (!meta) return;
   const C = PET_AT.cell, now0 = performance.now();
   const ow0 = P.get(q.owner);
-  const plv = Math.max(1, Math.min(10, ow0?.plv || (q.owner === myId && me?.pet === q.id ? Math.min(10, Math.floor((me.petBond?.[q.id]?.xp || 0) / 100) + 1) : 1)));
+  const plv = Math.max(1, Math.min(10, q.plv || ow0?.plv || (q.owner === myId && me?.pet === q.id ? Math.min(10, Math.floor((me.petBond?.[q.id]?.xp || 0) / 100) + 1) : 1)));
   const grow = 0.78 + (plv - 1) * 0.044;   // 🐾 grows visibly from baby (0.78x Lv.1) to full adult (1.18x Lv.10)
   const size = TS * 1.08 * meta.sz * grow;
   let h = 0, sx = 1, sy = 1;
@@ -402,7 +402,8 @@ function drawPet(q, X, Y, t) {
   petDraw(ctx, (group * 4 + fr) * C, meta.row * C, C, C, -sw / 2, -sh + size * .03, sw, sh);
   ctx.restore();
   if (plv >= 10) { ctx.save(); ctx.font = `${Math.round(TS * .28)}px sans-serif`; ctx.textAlign = 'center'; ctx.fillText('👑', px, py - h - sh - TS * .04); ctx.restore(); }
-  if (ow?.pn || plv >= 2) sign(`${plv >= 10 ? '👑 ' : ''}${ow?.pn ? ow.pn + ' ' : ''}Lv.${plv}`, px, py - h - sh - TS * (plv >= 10 ? .28 : .08), { size: TS * .15, bg: plv >= 10 ? 'rgba(254,243,199,.95)' : 'rgba(255,248,230,.9)', color: plv >= 10 ? '#92400e' : '#6b3d1e' });
+  const pn = q.home ? q.pn : ow?.pn;
+  if (pn || plv >= 2) sign(`${plv >= 10 ? '👑 ' : ''}${pn ? pn + ' ' : ''}Lv.${plv}`, px, py - h - sh - TS * (plv >= 10 ? .28 : .08), { size: TS * .15, bg: plv >= 10 ? 'rgba(254,243,199,.95)' : 'rgba(255,248,230,.9)', color: plv >= 10 ? '#92400e' : '#6b3d1e' });
 }
 // legendary pets (rarity 5) shimmer: a soft halo and four-point stars drifting around them
 function petGlow(cx, cy, size, t) {

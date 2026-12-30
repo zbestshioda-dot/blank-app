@@ -270,7 +270,10 @@ function onTap(sx, sy) {
   }
   if (GVA.act.length && gstTap(wx, wy)) return;   // 🌼 guestview.js
   if (WT.act.length && wtTap(wx, wy)) return;   // 📅🃏 meetview.js
+  if (hpTap(wx, wy)) return;   // 🏠 homepets.js
+  if (pickTap(wx, wy)) return;   // 🧺 garden.js: a ripe plant of mine
   if (GZ.a && gzTap(wx, wy)) return;   // 🧟 gardzombie.js
+  if (PKR.a && pkTap(wx, wy)) return;   // 🧺 picker.js
   if (HNY.near.length && hnTapY(wx, wy)) return;   // 🐔 henview.js
   if (FM.act.length && fmTap(wx, wy)) return;   // 💍 family.js
   let hit = null, hd = .8;

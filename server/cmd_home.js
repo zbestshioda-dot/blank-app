@@ -41,6 +41,7 @@ module.exports = town => {
       a.pet = m.id || ''; markMe(a); sendRoster();
       return toast(a, a.pet ? `เรียก${D.PETS[a.pet].icon}${D.PETS[a.pet].name}ออกมาแล้ว` : 'เก็บสัตว์เลี้ยงแล้ว', '🐾', false);
     },
+    'pet.home': (a, m) => town.petHome(a, m),   // 🏠 a pet lives in the house (town_picker.js)
     homeact: (a, m) => {                        // 🏡 social housing: help water a friend's yard or dine together
       if (a.guest) return toast(a, 'สมัครบัญชีจริงก่อนถึงจะทำกิจกรรมบ้านเพื่อนได้นะ', '🏡', false);
       if (!cd(a, 'homeact', 3000)) return;
@@ -110,7 +111,7 @@ module.exports = town => {
     homevisit: (a, m) => { const o = online.get(+m.id); if (!o || !o.hown || hidden(o) || blocks(o, a)) return toast(a, 'ไม่พบบ้านของคนนี้ตอนนี้', '🏘️', false); return goHome(a, o); },
     petcare: (a, m) => {                        // 🐾 Companion Pet Bonding & Leveling (Lv.1-10)
       if (a.guest) return toast(a, 'สมัครบัญชีจริงก่อนถึงจะดูแลสัตว์เลี้ยงได้', '🐾', false);
-      const pid = a.pet;
+      const pid = m.id && (a.hpet || []).includes(m.id) ? m.id : a.pet;   // (or one that lives at home)
       if (!pid || !D.PETS[pid] || !(a.pets || []).includes(pid)) return toast(a, 'เรียกสัตว์เลี้ยงคู่หูออกมาเดินตามก่อนนะ', '🐾', false);
       if (!cd(a, 'petcare', 1000, true)) return;
       const CARE = { pat: { xp: 10, money: 0, gems: 0, nm: 'ลูบหัว', icon: '🖐️' }, feed: { xp: 25, money: 300, gems: 0, nm: 'ให้อาหารโปรด', icon: '🍖' }, play: { xp: 40, money: 0, gems: 2, nm: 'พาวิ่งเล่น', icon: '🎾' } };

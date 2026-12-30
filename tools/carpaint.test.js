@@ -1,0 +1,8 @@
+'use strict';
+// 🎨 node tools/carpaint.test.js: a paint lands on the body (coloured, white, black), glass and tyres stay; the old numbers still work, every number once
+const fs = require('fs'), path = require('path'), vm = require('vm'), A = require('assert'), V = require('../server/vpaint'), X = vm.createContext({ G: { vpaint: { cols: V.COLS } } });
+vm.runInContext(fs.readFileSync(path.join(__dirname, '../public/carpaint.js'), 'utf8').replace("'use strict';", '') + ';this.T={paintPx,cpHex,CP_MODE}', X); const { paintPx, cpHex, CP_MODE } = X.T;
+A.equal(new Set(V.COLS.map(c => c[0])).size, V.COLS.length); for (const [id, n, h] of V.COLS) A(id > 1000 && n && /^#[0-9a-f]{6}$/.test(h)); A.deepEqual(V.HUES, [0, 30, 60, 120, 180, 210, 270, 320]); for (const k in CP_MODE) A(require('../server/data').VEHICLES[k], k);
+const W = 40, Hh = 16, car = body => { const d = new Uint8ClampedArray(W * Hh * 4); for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) d.set([...(y > 12 ? [24, 24, 28] : y < 5 && x > 10 && x < 20 ? [70, 120, 200] : body), 255], (y * W + x) * 4); return d; }, px = (d, x, y) => [...d.slice((y * W + x) * 4, (y * W + x) * 4 + 3)], off = (a, b) => Math.max(...a.map((v, i) => Math.abs(v - b[i])));
+for (const [body, mode] of [[[200, 40, 40]], [[230, 230, 235]], [[60, 62, 70], 'dark']]) for (const [id, , h] of V.COLS) { const d = car(body); paintPx(d, cpHex(h), W, mode); A(off(px(d, 30, 8), cpHex(h)) < 24, `${id} on ${body}: ${px(d, 30, 8)}`); A(off(px(d, 15, 2), [70, 120, 200]) < 20, 'glass ' + id); A(off(px(d, 30, 15), [24, 24, 28]) < 12, 'tyres ' + id); }
+console.log(`ok   ${V.COLS.length} paints on coloured, white and black cars`);

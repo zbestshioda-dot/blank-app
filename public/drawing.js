@@ -190,6 +190,8 @@ function draw(t) {
   wtEnts(ents, vis);   // 📅🃏 meetview.js
   hnEnts(ents, vis);   // 🐔 henview.js
   gzEnts(ents, vis);   // 🧟 gardzombie.js
+  pkEnts(ents, vis);   // 🧺 picker.js
+  hpEnts(ents, vis);   // 🏠 homepets.js
   if (myRoom?.rk === 'house') fmEnts(ents, vis); else FM.act = [];   // 💍 family.js
   seaEnts(ents, vis);   // ⛄ season.js
   for (const tr of G.trees) if (vis(tr[0] + .5, tr[1] + 1, 4) && !hqHides(tr[0] + .5, tr[1] + .5)) ents.push([tr[1] + .95, 2, tr]);

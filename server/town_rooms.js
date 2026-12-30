@@ -127,10 +127,13 @@ function yardFarm(a, m) {
     ftool(a, 0); soilStat(a); markMe(a); town.wdAt = 0; return;
   }
   if (m.op === 'gard') return gardHire(a);
+  if (m.op === 'pick') return town.pickHire(a);   // 🧺 ป้าสอย (town_picker.js)
+  if (m.op === 'pickto') return town.pickTo(a);
   soilStat(a);
   const k = String(m.k || ''), f = D.FURNITURE[town.fbase(k)], pos = a.fpos?.[k], yard = D.YARDS[i];
   if (!f?.field || !furnOf(a).includes(k) || !pos || pos[0] !== town.YARD_FL) return;
-  if (Math.hypot(a.x - (yard.x + yard.fx + pos[1]), a.y - (yard.y + yard.fy + pos[2] - .5)) > 2.2) return toast(a, 'เดินเข้าไปใกล้แปลงผักก่อน', '⚠️', false);
+  if (m.op === 'harvest' || m.op === 'ship') { if (areaId(a) !== yard.id) return; }   // 🧺 picked by a tap on the plant, from anywhere in the yard (user-set 30 Dec)
+  else if (Math.hypot(a.x - (yard.x + yard.fx + pos[1]), a.y - (yard.y + yard.fy + pos[2] - .5)) > 2.2) return toast(a, 'เดินเข้าไปใกล้แปลงผักก่อน', '⚠️', false);
   a.ycrops = { ...(a.ycrops || {}) }; const pl = a.ycrops[k];
   if (f.tile) return soilFarm(a, k, m);
   if (m.op === 'plant') {
@@ -147,11 +150,23 @@ function yardFarm(a, m) {
     if (!pl) return toast(a, 'แปลงว่าง', '⚠️', false);
     if (pl[1] > now()) return toast(a, 'พืชยังไม่โต', '🌱', false);
     if (!town.spend(a, 6)) return;
-    const c = D.CROPS[pl[0]], n = rint(c.min, c.max) + Math.min(5, Math.floor(lvl(a, 'farmer') / 3)) + tier(a, 'farmer');
-    town.addItem(a, pl[0], n); delete a.ycrops[k]; town.addXp(a, 1, 'farmer'); markMe(a); town.quest(a, 'harvest'); stat(a, 'harvest'); town.wdAt = 0;
+    const { n } = pickCell(a, k);
+    town.addXp(a, 1, 'farmer'); markMe(a); town.quest(a, 'harvest'); stat(a, 'harvest'); town.wdAt = 0;
     if (pl[0] === 'durian') stat(a, 'durian');
     ftool(a, 3); return toast(a, `เก็บเกี่ยว ${D.ITEMS[pl[0]].icon}${D.ITEMS[pl[0]].name} ได้ ${n} หน่วย`, '🧺');
   }
+}
+// 🧺 one ripe plant out of its cell: into the bag, or (ship) sold by its stars. By hand (yardFarm, soilFarm) and by ป้าสอย (town_picker.js) alike
+function pickCell(a, k, ship) {
+  const pl = a.ycrops[k], id = pl[0], c = D.CROPS[id], p = a.fpos[k], yd = D.YARDS[a.house], grade = FARM.grade(pl); let paid = 0;
+  const n = D.FURNITURE[town.fbase(k)].tile ? rint(1, 2) + FARM.yieldBonus(pl) + (Math.random() < .15 * tier(a, 'farmer') ? 1 : 0) : rint(c.min, c.max) + Math.min(5, Math.floor(lvl(a, 'farmer') / 3)) + tier(a, 'farmer');
+  delete a.ycrops[k];   // save-ok (harvested)
+  if (ship) {
+    let total = 0;
+    for (let j = 0; j < n; j++) { total += town.npcBuyPrice(a, id, FARM.CROP_RATE); const mk = town.market[id]; mk.mult = Math.max(.4, mk.mult * .985); }
+    paid = town.earn(a, Math.round(total * FARM.gradeRate[grade]));
+  } else town.addItem(a, id, n);
+  return { id, n, grade, paid, at: [yd.x + yd.fx + p[1], yd.y + yd.fy + p[2] - 1, id, n] };
 }
 // soil tiles: each cell grows one plant and is sown, watered and picked one at a time
 function soilFarm(a, k, m) {
@@ -207,20 +222,12 @@ function soilFarm(a, k, m) {
     if (ship && !installed('yship')) return toast(a, 'วางกล่องส่งขายในสวนก่อน', '📦', false);
     const pl = a.ycrops[k]; if (!pl || pl[1] > now()) return toast(a, 'ยังไม่มีอะไรสุก', '🌱', false);
     if (!town.spend(a, FARM.PICK_EN)) return;
-    const id = pl[0], n = rint(1, 2) + FARM.yieldBonus(pl) + (Math.random() < .15 * tier(a, 'farmer') ? 1 : 0), p = a.fpos[k], yd = D.YARDS[a.house]; delete a.ycrops[k];   // save-ok (harvested)
-    send(a, { t: 'hvst', c: [[yd.x + yd.fx + p[1], yd.y + yd.fy + p[2] - 1, id, n]] });   // 🧺 "+n" floats over the cell
+    const { id, n, grade, paid, at } = pickCell(a, k, ship);
+    send(a, { t: 'hvst', c: [at] });   // 🧺 "+n" floats over the cell
     if (ship) {
-      const grade = FARM.grade(pl);
-      let total = 0;
-      for (let j = 0; j < n; j++) {
-        total += town.npcBuyPrice(a, id, FARM.CROP_RATE);
-        const marketItem = town.market[id];
-        marketItem.mult = Math.max(.4, marketItem.mult * .985);
-      }
-      const paid = town.earn(a, Math.round(total * FARM.gradeRate[grade]));
       town.quest(a, 'sell', n); stat(a, 'sold', n);
       toast(a, 'ส่งขาย ' + D.ITEMS[id].name + ' ' + ('⭐'.repeat(grade) || 'ธรรมดา') + ' × ' + n + ' ได้ ' + town.money(paid), '📦');
-    } else town.addItem(a, id, n);
+    }
     if (id === 'durian') stat(a, 'durian'); markMe(a); town.wdAt = 0; ftool(a, 3);
     if (!FARM.pickCounts(a, now())) return;
     town.addXp(a); town.quest(a, 'harvest'); stat(a, 'harvest');
@@ -237,7 +244,7 @@ function exitRoom(a) {
 }
 
 return {
-  ROOM, WATER_VISITS, beds, buildingOpen, chairs, deskShut, desks, eCap, enterRoom, exitRoom, gymDecay, gymUsers, hCap, inPoolWater, nearPool, nightPass, place,
+  ROOM, WATER_VISITS, beds, buildingOpen, chairs, deskShut, desks, eCap, enterRoom, exitRoom, gymDecay, gymUsers, hCap, inPoolWater, nearPool, nightPass, pickCell, place,
   poolDeep, rideOff, shopOf, standUp, teleport, waterCrop, waterLeft, ySprinkle, yardFarm,
 };
 };

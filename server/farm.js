@@ -42,9 +42,13 @@ module.exports = { SOW_EN, PICK_EN, PICK_ROUND, seedsOf, pickCounts, fillIn, CRO
 // those raise what a crop sells for, and he must take money out of the town, never bring more in. One press = one real day more, GARD.max days ahead at most.
 const GARD = { price: 3000, max: 7, fast: .85 }, DAY = 864e5;
 const gardOn = (a, t) => (a.gdn || 0) > t;
-const gardMore = (a, t) => { const to = Math.max(a.gdn || 0, t) + DAY; return to > t + GARD.max * DAY ? 0 : to; };   // hired until when after one more day; 0 = full
+const gardMore = (a, t) => hireMore(a.gdn, t, GARD.max);   // hired until when after one more day; 0 = full
+const hireMore = (to, t, max) => { const x = Math.max(to || 0, t) + DAY; return x > t + max * DAY ? 0 : x; };
+// 🧺 ป้าสอย, the hired picker (30 Dec, user ask): what got ripe before her time was up goes into the bag, or into the shipping box. No EXP, quests or medals for her work: those are for your own hands
+const PICKER = { price: 3000, max: 7 };
+const pickable = (a, t) => a.pk?.t ? Object.keys(a.ycrops || {}).filter(k => { const pl = a.ycrops[k]; return Array.isArray(pl) && pl[1] <= t && pl[1] <= a.pk.t && a.fpos?.[k]?.[0]; }) : [];
 const gardTend = (pl, t, canCut) => { if (pl[1] > t) pl[1] = t + (pl[1] - t) * (100 - canCut) / 100 * GARD.fast; };
-Object.assign(module.exports, { GARD, gardOn, gardMore, gardTend });
+Object.assign(module.exports, { GARD, gardOn, gardMore, gardTend, hireMore, PICKER, pickable });
 
 // Mar–May, Jun–Aug, Sep–Nov, Dec–Feb. The fishing calendar is independent.
 const gardenSeason = month => Math.floor(((month + 10) % 12) / 3);

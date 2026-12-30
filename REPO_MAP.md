@@ -85,7 +85,7 @@
 | วาดโลก | ลำดับการวาด เงา แสง น้ำ ของเล็กในเมือง | – | `drawing.js` `shadows.js` `atmosphere.js` `waterlife.js` `townart.js` `bigsign.js` |
 | ฤดูและเทศกาล | ร้อน ฝน ใบไม้ร่วง หิมะ ปีใหม่ ลอยกระทง ปฏิทิน | `fest.js` `calendar.js` `lk.js` | `season.js` `newyear.js` `fireworks.js` `loykrathong.js` `calendar.js` |
 | นำทาง | แผนที่ใหญ่ ลูกศร ชื่อย่าน ค่ารถ | – | `navmaps.js` `bigmap.js` `placesign.js` `transitview.js` `rounds.js` |
-| รถ | ขับ ซ้อนท้าย ทำสี การจราจร | `hop.js` `vpaint.js` | `vehicles.js` `traffic.js` `garage.js` |
+| รถ | ขับ ซ้อนท้าย ทำสี การจราจร | `hop.js` `vpaint.js` (24 สีใหม่ + เฉดเดิม) | `vehicles.js` `carpaint.js` (🎨 ลงสีตัวถัง) `traffic.js` `garage.js` |
 | โฆษณา | โฆษณาแลกรางวัล | – | `ads.js` |
 
 ### ตัวละครและของติดตัว
@@ -139,8 +139,8 @@
 | ระบบ | ทำอะไร | เซิร์ฟเวอร์ | หน้าเกม |
 |---|---|---|---|
 | บ้าน | ขยายบ้าน จัดของ คลัง ประกวดบ้าน ชาบู | `homeup.js` `furnrot.js` `box.js` `homes.js` `shabu.js` `town_home.js` `data_homes.js` `data_yards.js` `data_furniture.js` | `myhome.js` `homedeco.js` `decoview.js` `homesview.js` `aquarium.js` |
-| สวน | ขุด หว่าน รดน้ำ เก็บทีละช่อง | `farm.js` `dig.js` | `garden.js` `digfx.js` `toolbtn.js` `soilview.js` (หน้าต่างแปลงดิน 3 แท็บ) `gardzombie.js` (🧟 พี่เปื่อย คนสวนที่จ้างมา) |
-| สัตว์เลี้ยง | ดูแล ผสมพันธุ์ที่ลุงทุ่ง | `breed.js` `town_breed.js` `data_pets.js` | `petview.js` `breedview.js` |
+| สวน | ขุด หว่าน รดน้ำ เก็บทีละช่อง | `farm.js` `dig.js` `town_picker.js` | `garden.js` `digfx.js` `toolbtn.js` `soilview.js` (หน้าต่างแปลงดิน 3 แท็บ) `gardzombie.js` (🧟 พี่เปื่อย คนสวนที่จ้างมา) `picker.js` (🧺 ป้าสอย คนเก็บผัก) |
+| สัตว์เลี้ยง | ดูแล ผสมพันธุ์ที่ลุงทุ่ง | `breed.js` `town_breed.js` `data_pets.js` | `petview.js` `homepets.js` (🏠 เดินเล่นในบ้าน) `breedview.js` |
 | ตกปลา | จังหวะตวัด สู้ปลา ปลาหายาก 54 ชนิด | `fishfight.js` `rarefish.js` `town_fishing.js` `data_fish.js` `data_play.js` | `fishing.js` `fishart.js` |
 
 ### คนกับคน

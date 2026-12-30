@@ -22,14 +22,14 @@ function gzStops(A, h) {
 const gzStop = (L, n) => { const m = 2 * L.length - 2, i = ((n % m) + m) % m; return L[i < L.length ? i : m - i]; };
 // where he stands for a cell: one step to its left looking right, else to its right; and whether the way there is open
 function gzStand(A, c) { const ok = (x, y) => yzOpen(A.house, yZone(x - yX(A), y - yY(A))) && !blockedAt(x, y); return ok(c[0] - .95, c[1] + .3) || !ok(c[0] + .95, c[1] + .3) ? [c[0] - .95, c[1] + .3, 1] : [c[0] + .95, c[1] + .3, -1]; }
-function gzWay(A, L, n) {
-  const k = GZ.lk + '|' + n; if (GZ.key === k) return GZ.way; const c = gzStop(L, n), p = gzStand(A, gzStop(L, n - 1)), q = gzStand(A, c), d = Math.hypot(q[0] - p[0], q[1] - p[1]);
+function gzWay(A, L, n, S = GZ) {   // (S: whose walk it is, ป้าสอย in picker.js has her own)
+  const k = GZ.lk + '|' + n; if (S.key === k) return S.way; const c = gzStop(L, n), p = gzStand(A, gzStop(L, n - 1)), q = gzStand(A, c), d = Math.hypot(q[0] - p[0], q[1] - p[1]);
   let open = d / GZ_SPEED * 1000 < GZ_T - GZ_POUR - 2500; for (let i = 1, m = Math.ceil(d / .4); open && i < m; i++) if (blockedAt(p[0] + (q[0] - p[0]) * i / m, p[1] + (q[1] - p[1]) * i / m)) open = false;
-  GZ.key = k; return GZ.way = { p, q, c, d, open, walk: open ? d / GZ_SPEED * 1000 : GZ_SINK * 2 };
+  S.key = k; return S.way = { p, q, c, d, open, walk: open ? d / GZ_SPEED * 1000 : GZ_SINK * 2 };
 }
 // { x, y, dir, mv, sink 0–1, pour 0–1 or -1 } at time t
-function gzAt(A, L, t) {
-  const n = Math.floor(t / GZ_T), u = t - n * GZ_T, w = gzWay(A, L, n), { p, q } = w;
+function gzAt(A, L, t, S = GZ) {
+  const n = Math.floor(t / GZ_T), u = t - n * GZ_T, w = gzWay(A, L, n, S), { p, q } = w;
   if (u < w.walk) {
     if (!w.open) { const a = u < GZ_SINK, s = a ? p : q; return { x: s[0], y: s[1], dir: 'down', mv: 0, sink: a ? u / GZ_SINK : 2 - u / GZ_SINK, pour: -1, n, w }; }
     const f = u / w.walk, dx = q[0] - p[0], dy = q[1] - p[1]; return { x: p[0] + dx * f, y: p[1] + dy * f, dir: Math.abs(dx) > Math.abs(dy) * .8 ? dx > 0 ? 'right' : 'left' : dy > 0 ? 'down' : 'up', mv: 1, sink: 0, pour: -1, n, w };

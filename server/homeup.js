@@ -25,4 +25,5 @@ function grow(a, op, z, D) {
   if (op === 'floor') { a.hlv = (a.hlv || 0) + 1; return { op, from: a.hlv, to: a.hlv + 1, name: `ชั้น ${a.hlv + 1}` }; }
   a.yz = [...(a.yz || []), z]; return { op: 'zone', from: 2 + a.yz.length, to: 3 + a.yz.length, z, name: `สวน ${3 + a.yz.length}/${D.YARD.n} ส่วน` };
 }
-module.exports = { lvOf, next, apply, quote, grow };
+const HOME_PETS = 8;   // 🏠 how many pets can live in the house (town_picker.js)
+module.exports = { HOME_PETS, lvOf, next, apply, quote, grow };

@@ -3,7 +3,7 @@
 // (part of game.js, split out 12 Dec: the server puts this file back at its `//#part garden.js` line, inside game.js's wrapper)
 // soil autotile: grass shows on each side that has no soil next to it (see tools/add_soil.py for the piece order)
 // the connected bed of soil tiles a tile belongs to (same rule as the server)
-// (no card by the bed any more, user-set 25 Dec: the big button opens the bed's window, the swap button holds seeds; sowing, watering and picking are by hand, cell by cell: user-set 24 Dec)
+// (no card by the bed any more, user-set 25 Dec: the big button opens the bed's window, the swap button holds seeds; sowing and watering are by hand, cell by cell: user-set 24 Dec; picking = a finger on the plant itself, never the big button as you walk by: user-set 30 Dec)
 const TAGQ = []; let FARM_TAGS = true; try { FARM_TAGS = localStorage.getItem('lt_ftags') !== '0'; } catch { }
 let farmLast = ''; try { farmLast = localStorage.getItem('lt_fcrop') || ''; } catch { }
 const seedOf = id => (me.inv?.['sd_' + id] || 0) + (me.fseed?.[id] || 0);
@@ -27,7 +27,7 @@ const holdSet = (k, h = 0) => { heldTool = k; heldHead = k && h ? 1 : 0; try { l
 FN.holdTool = m => { const h = m.head ? 1 : 0, on = heldTool !== m.item || heldHead !== h, it = G.items[m.item]; holdSet(on ? m.item : '', h); send({ t: 'hold', item: on ? m.item : '', head: h }); closePanel(); toast(on ? (it?.hold ? tr(`ถือ${it?.name || ''}แล้ว · กดปุ่มใหญ่เพื่อใช้`) : h ? tr(`ทูน${it?.name || ''}ไว้บนหัวแล้ว · ทุกคนเห็น`) : tr(`ถือ${it?.name || ''}แล้ว · ทุกคนเห็นของในมือ`)) : tr('เก็บเข้ากระเป๋าแล้ว'), it?.icon || (h ? '🙌' : '✋')); };
 let heldSyncT = 0;   // ✋ the server forgets the hand on reconnect: tell it again (what's in the hand is kept on this device)
 setInterval(() => { const mp = typeof P !== 'undefined' && P.get(myId); if (!mp || !me) return; if (heldTool && !toolOwn(heldTool)) holdSet(''); if (((mp.hd || '') !== heldTool || (mp.hh || 0) !== (heldTool ? heldHead : 0)) && performance.now() - heldSyncT > 4000) { heldSyncT = performance.now(); send({ t: 'hold', item: heldTool, head: heldHead }); } }, 1500);
-let DIGC = null, WATC = null, FILC = null, SOWC = null, RIPC = null;
+let DIGC = null, WATC = null, FILC = null, SOWC = null;
 // 🚿 the thirsty cell the can waters: the one in front of you, else the one under your feet
 function waterCell() {
   const A = drawArea, m = P.get(myId), h = A?.yard && A.house === me?.house && wd?.houses?.[A.house]; if (!h || !m || panel || placing || picking) return null;
@@ -74,28 +74,28 @@ function bedMiss() {
   const now = Date.now() + clockOff; if (!soilBedOf(h, n.k).some(k => { const c = h[10]?.[k]; return sow ? !c : c?.[2] === 0 && c[1] > now; })) return null;
   return { ico: sow ? '🌱' : '🚿', lbl: sow ? 'หว่านเมล็ด' : 'รดน้ำ', run: () => toast(sow ? 'หันหาช่องดินว่างก่อน' : 'หันหาช่องที่ดินแห้งก่อน', sow ? '🌱' : '💧', false) };
 }
-function pickSoil(cell) {
-  const pick = handAct('🧺', 'เก็บเกี่ยว', 3, cell, { k: cell.k, op: 'harvest' });
-  const house = wd.houses[me.house];
-  if (furnPos(house, 'yship')?.[0] !== 9) return pick;
-  const pl = house[10][cell.k];
-  const ship = handAct('📦', 'ส่งขาย', 3, cell, { k: cell.k, op: 'ship' });
-  return { ico: '🧺', lbl: 'เก็บ / ขาย', run: () => {
-    if (digBusy()) return;
-    popup(G.items[pl[0]].icon + ' ' + esc(G.items[pl[0]].name) + ' · ' + gardenGrade(pl),
-      [['🧺 เก็บใส่กระเป๋า', 'good', pick.run], ['📦 ส่งขายตามดาว', 'primary', ship.run], ['ยกเลิก', '', () => {}]]);
-  } };
+// 🧺 a tap on a ripe plant of mine picks it, wherever I stand in the yard; with a shipping box out it asks bag or box
+const PICKT = new Map();   // cells just picked: a second tap before the answer does nothing
+function pickTap(wx, wy) {
+  const A = drawArea, h = A?.yard && A.house === me?.house && wd?.houses?.[A.house]; if (!h || me.down || panel || placing || picking) return false;
+  let hit = null, bd = 9;
+  for (const [k, c] of Object.entries(h[10] || {})) {
+    const p = isRipe(c) && furnPos(h, k), tile = G.shop.furniture[fbase(k)]?.tile; if (!p || p[0] !== 9) continue;
+    const x = yX(A) + (tile ? Math.floor(p[1]) + .5 : p[1]), y = yY(A) + (tile ? Math.round(p[2]) - .6 : p[2] - 1), d = Math.max(Math.abs(wx - x) / (tile ? .6 : 1.1), Math.abs(wy - y) / (tile ? .75 : 1.2)); if (d <= 1 && d < bd) { bd = d; hit = { k, c, x, y }; }
+  }
+  if (!hit) return false; const { k, c } = hit, go = op => { const t = performance.now(); if (t - (PICKT.get(k) || -1e9) < 1500) return; PICKT.clear(); PICKT.set(k, t); digLast = { x: Math.floor(hit.x), y: Math.floor(hit.y), t }; send({ t: 'yfarm', k, op }); };
+  if (furnPos(h, 'yship')?.[0] !== 9 || !G.shop.furniture[fbase(k)]?.tile) { go('harvest'); return true; }
+  popup(G.items[c[0]].icon + ' ' + esc(G.items[c[0]].name) + ' · ' + gardenGrade(c), [['🧺 เก็บใส่กระเป๋า', 'good', () => go('harvest')], ['📦 ส่งขายตามดาว', 'primary', () => go('ship')], ['ยกเลิก', '', () => { }]]);
+  return true;
 }
 function gardenGrade(pl) {
   const grade = Number(pl[2] === 1) + Number(!!pl[3]) + Number(!!pl[4]);
   return ('⭐'.repeat(grade) || 'ธรรมดา') + ' ×' + [1, 1.5, 2, 3][grade];
 }
 function heldNow() {
-  WATC = FILC = SOWC = RIPC = DIGC = null;
+  WATC = FILC = SOWC = DIGC = null;
   if (heldTool && !toolOwn(heldTool)) holdSet('');
   const bb = bigBed();
-  if (RIPC = soilAt(isRipe)) return pickSoil(RIPC);   // 🧺 ripe comes first, whatever is in your hand
-  if (bb && isRipe(bb.c)) return handAct('🧺', 'เก็บเกี่ยว', 3, null, { k: bb.k, op: 'harvest' });
   if (heldTool.startsWith('sd_')) { const crop = heldTool.slice(3);
     if (SOWC = soilAt(c => !c)) return handAct('🌱', 'หว่านเมล็ด', 2, SOWC, { k: SOWC.k, op: 'plant', crop });
     if (bb && !bb.c) return handAct('🌱', 'หว่าน 3 เมล็ด', 2, null, { k: bb.k, op: 'plant', crop }); }
@@ -135,12 +135,12 @@ function drawHarvestFx(X, Y) {
   }
   ctx.restore();
 }
-// 🎯 the cell your hand is aimed at: what the big button will dig, water, sow, pick or fill in
-const aimCell = () => RIPC || DIGC || WATC || SOWC || FILC;
+// 🎯 the cell your hand is aimed at: what the big button will dig, water, sow or fill in
+const aimCell = () => DIGC || WATC || SOWC || FILC;
 // a frame with a dark edge, so it shows on snow, grass, sand and soil alike (players' report 25 Dec: a thin yellow line was lost on the snow); the colour = what will happen
 function drawDigCell(X, Y, t) {
   const C = aimCell(); if (!C || digBusy()) return;
-  const c = RIPC || DIGC ? '255,190,30' : WATC ? '70,180,255' : SOWC ? '130,225,70' : '255,110,70', p = .5 + Math.sin(t / 220) * .5, w = Math.ceil(TS), x = Math.round(C.x * TS + X), y = Math.round(C.y * TS + Y), u = Math.max(1, TS / 32), o = p * 1.5 * u, a = x - o, b = y - o, z = w + o * 2, l = z * .3;
+  const c = DIGC ? '255,190,30' : WATC ? '70,180,255' : SOWC ? '130,225,70' : '255,110,70', p = .5 + Math.sin(t / 220) * .5, w = Math.ceil(TS), x = Math.round(C.x * TS + X), y = Math.round(C.y * TS + Y), u = Math.max(1, TS / 32), o = p * 1.5 * u, a = x - o, b = y - o, z = w + o * 2, l = z * .3;
   ctx.save(); ctx.lineJoin = ctx.lineCap = 'round';
   if (P.get(myId)?.view !== 'up') { ctx.fillStyle = `rgba(${c},${.2 + p * .16})`; ctx.fillRect(x, y, w, w); }   // (facing up the cell lies behind your own head: no tint over the face)
   const line = (col, lw) => { ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.stroke(); };

@@ -67,6 +67,7 @@ function findNear() {
   { const q = WT.act.length && wtNear(m, bd); if (q) { bd = q.d; best = q.b; } }   // 📅🃏 somebody who waits for you
   { const q = HNY.near.length && hnNear(m, bd); if (q) { bd = q.d; best = q.b; } }   // 🐔 my coop and jars
   { const q = GZ.a && gzNear(m, best, bd); if (q) { bd = q.d; best = q.b; } }   // 🧟 the hired gardener
+  { const q = PKR.a && pkNear(m, best, bd); if (q) { bd = q.d; best = q.b; } }   // 🧺 the hired picker
   { const q = FM.act.length && fmNear(m, best, bd); if (q) { bd = q.d; best = q.b; } }   // 💍 the family at home
   // the water's edge (with a rod): fish right here; keeps the spot while a cast is out
   if (!best && (me?.rods || []).length) {
@@ -181,6 +182,7 @@ function onAction() {
   if (near.type === 'guest') return gstTalk(near.f);
   if (near.type === 'wait') { if (t < actCd) return; actCd = t + 800; return wtGo(near.k); }
   if (near.type === 'gardz') return gzTalk();
+  if (near.type === 'picker') return pkTalk();
   if (near.type === 'hens') return openPanel({ kind: 'hens' });
   if (near.type === 'dets') { if (t < actCd) return; actCd = t + 800; return send({ t: 'det', op: 'ask', i: near.i }); }
   if (near.type === 'ut') { if (t < actCd) return; actCd = t + 600; return utTap(near); }

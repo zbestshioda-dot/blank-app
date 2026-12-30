@@ -47,13 +47,19 @@ function slvHand() {
   const g = G.gard, left = (me.gdn || 0) - slvNow(), on = left > 0, full = left > (g.max - 1) * 864e5;
   return `<div class="ybH${on ? ' on' : ''}">${gzFace()}<div><b>${on ? `พี่เปื่อยดูแลอยู่ อีก ${gzLeft(left)}` : 'จ้างพี่เปื่อย ซอมบี้คนสวน'}</b><small>${on ? 'เดินรดน้ำอยู่ในสวน แตะตัวเพื่อคุย' : 'มาเดินดูแลในสวน ไม่กัดคน'} หว่านแล้วรดน้ำให้ทันที โตไวขึ้นอีก 15%</small></div>${full ? '' : `<div class="fkBt">${B(on ? `ต่อ 1 วัน ${money(g.price)}` : `จ้าง 1 วัน ${money(g.price)}`, { t: 'yfarm', op: 'gard' }, on ? '' : 'primary', me.money < g.price)}</div>`}</div>`;
 }
+// 🧺 ป้าสอย, the hired picker (PICKER in server/farm.js; she herself = picker.js)
+function slvPick() {
+  const g = G.picker, k = me.pk || {}, left = (k.t || 0) - slvNow(), on = left > 0, full = left > (g.max - 1) * 864e5, box = furnPos(wd.houses[me.house], 'yship')?.[0] === 9;
+  return `<div class="ybH${on ? ' on' : ''}"><img src="${pkFace()}" alt=""><div><b>${on ? `ป้าสอยช่วยเก็บอยู่ อีก ${gzLeft(left)}` : 'จ้างป้าสอย มือเก็บผัก'}</b><small>${on ? pkSum(k) : 'เก็บผักที่โตแล้วใส่กระเป๋าให้ แม้ตอนคุณไม่อยู่ งานที่ป้าทำไม่ได้ EXP และไม่นับภารกิจ'}</small></div>${full ? '' : `<div class="fkBt">${B(on ? `ต่อ 1 วัน ${money(g.price)}` : `จ้าง 1 วัน ${money(g.price)}`, { t: 'yfarm', op: 'pick' }, on ? '' : 'primary', me.money < g.price)}</div>`}</div>
+    ${on && (box || k.s) ? fkSw('ให้ป้าส่งลงกล่องขาย', 'ได้เงินตามดาวแทนการใส่กระเป๋า', !!k.s, { t: 'yfarm', op: 'pickto' }) : ''}`;
+}
 function slvBed(h, k, bed) {
   const cr = h[10] || {}, now = slvNow(), at = panel.cell && bed.includes(panel.cell) ? panel.cell : k, full = bed.filter(o => cr[o]), ripe = full.filter(o => cr[o][1] <= now).length, dry = full.filter(o => cr[o][2] === 0 && cr[o][1] > now).length;
   const bag = Object.entries(me.inv || {}).filter(([id, q]) => q > 0 && G.crops[id]), n = bag.reduce((t, x) => t + x[1], 0), can = me.inv?.wcan > 0;
   return `<div class="ybW"><div class="ybT">${slvMap(h, bed, at)}<div class="ybN"><span><b>${bed.length - full.length}</b>ว่าง</span><span><b>${full.length - ripe}</b>กำลังโต</span><span class="${ripe ? 'ok' : ''}"><b>${ripe}</b>เก็บได้</span></div></div>
     ${slvCell(h, at)}</div>
     ${dry ? fkRow('<img class="ybI" src="assets/bld/ic_wcan.webp" alt="">', `ยังไม่ได้รดน้ำ ${dry} ช่อง`, can ? 'แตะเพื่อถือบัว รดแล้วโตเร็วขึ้นเท่าตัว' : 'ไปซื้อบัวรดน้ำที่ร้านต้นไม้', can ? { fn: 'holdTool', item: 'wcan' } : { fn: 'guide', key: 'plantshop' }, 'hot') : ''}
-    ${slvHand()}
+    ${slvHand()}${slvPick()}
     ${n ? fkRow(itemIco(bag.sort((x, y) => y[1] - x[1])[0][0], 34, 34), `ผักในกระเป๋า ${n} ชิ้น`, `ไปขายที่ตลาดกลาง ได้ราว ${money(bag.reduce((t, [id, q]) => t + slvNpc(id) * q, 0))}`, { fn: 'guide', key: 'market' }) : ''}
     ${fkSw('ป้ายเวลาเหนือผัก', 'โชว์เวลาที่เหลือในสวน', FARM_TAGS, { fn: 'farmTags' })}
     <p class="fkTip">สปริงเกลอร์กลางแปลงและฝนช่วยรดน้ำให้ ผักที่ไม่ได้รดโตช้าลงครึ่งหนึ่ง</p>`;
@@ -84,6 +90,6 @@ function panYfield(st) {
   if (near?.house !== me.house || !h) return '<h2>🌱 แปลงผัก</h2><div class="sub">แปลงผักของเจ้าของบ้าน</div>';
   const tile = !!G.shop.furniture[fbase(k)]?.tile, pl = (h[10] || {})[k], tab = panel.soil || 'bed', bed = tile ? soilBedOf(h, k) : [k];
   const tabs = fkTabBar([['bed', '', `แปลง<em>${tile ? ` ${bed.length} ช่อง` : ''}</em>`, slvGo({ soil: 'bed' })], ['seed', '', 'เมล็ด', slvGo({ soil: 'seed' })], ['tool', '', 'เครื่องมือ', slvGo({ soil: 'tool' })]], tab);
-  const old = () => pl ? `<div class="ybC"><span class="ybV">${slvPlant(pl[0], slvGrow(pl)[0])}</span><div><b>${esc(G.items[pl[0]].name)}</b><small><span class="cd" data-t="${pl[1]}"></span></small></div><p>สุกแล้วยืนข้างแปลง กดปุ่มใหญ่เพื่อเก็บ</p></div>` : slvCell(h, k);   // the old big field: one plant, three seeds
+  const old = () => pl ? `<div class="ybC"><span class="ybV">${slvPlant(pl[0], slvGrow(pl)[0])}</span><div><b>${esc(G.items[pl[0]].name)}</b><small><span class="cd" data-t="${pl[1]}"></span></small></div><p>ผักโตเต็มที่แล้ว แตะที่ผักในสวนเพื่อเก็บ</p></div>` : slvCell(h, k);   // the old big field: one plant, three seeds
   return `<h2>แปลงดิน</h2><div class="fk slv">${tabs}${tab === 'seed' ? slvSeeds(tile ? 1 : 3) : tab === 'tool' ? slvTools() : tile ? slvBed(h, k, bed) : old()}</div>`;
 }
