@@ -22,6 +22,7 @@ const TTS_POOL = {   // ElevenLabs ready-made voices, handed out in turn so each
   f: ['21m00Tcm4TlvDq8ikWAM', 'cgSgspJ2msm6clMCkdW9', 'FGY2WhTYpPnrIDTdsKH5', 'XB0fDUnXU5powFXDhCwa', 'Xb7hH8MSUJpSbSDYk0k2', 'XrExE9yKIg1WjnnlVkGX', 'pFZP5JQG7iQjIQuC4Bku', '9BWtsMINqrJLrRacOk9x'],
   fo: ['XrExE9yKIg1WjnnlVkGX'], mo: ['pqHfZKP75CvOlQylNhV4', '2EiwWnXFnvU5JabPnv8n', 'D38z5RcWu1voky8WS1ja', 'JBFqnCBsd6RMkjVDRZzb'], my: ['TX3LPaxmHKxFdv7VOQHJ', 'bIHbv24MWmeRgasZH58o'],
 };
+const NGIAP = require('./ngiap')({ dir: process.env.DATA_DIR || path.join(__dirname, '..', 'data'), now: () => Date.now(), ok: u => okHost(u), ipOf: q => String(q.headers['fly-client-ip'] || q.headers['x-forwarded-for'] || q.socket.remoteAddress || '').split(',')[0].trim() });   // 🧟 game 4: Last life at /ngiap/ (the quarter town.html, played alone)
 const INVITE = require('./invite');   // 🔗 links of friends: the preview picture and who sent it
 const RERK = require('./rerkdee');   // ฤกษ์ดี, the fortune website at /rerkdee/
 const BANGR = require('./bangrachan')({ dir: process.env.DATA_DIR || path.join(__dirname, '..', 'data'), now: () => Date.now(), ok: u => okHost(u), ipOf: q => String(q.headers['fly-client-ip'] || q.headers['x-forwarded-for'] || q.socket.remoteAddress || '').split(',')[0].trim(),
@@ -1028,8 +1029,8 @@ const server = http.createServer((req, res) => {
   if (url === '/api/gcfg') { res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); return res.end(JSON.stringify({ gid: GOOGLE_ID, tts: process.env.ELEVENLABS_API_KEY ? 1 : 0 })); }
   if (url === '/api/status') { res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); return res.end(JSON.stringify({ online: [...online.values()].filter(o => !isAdmin(o)).length })); }   // login screen: how many real players are in town
   if (url === '/api/invite') { const r = invPeek(INVITE.ask(req.url)); res.writeHead(r ? 200 : 404, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); return res.end(JSON.stringify(r || {})); }   // 🔗 who sent this link
-  if (BANGR.handle(req, res, url) || RERK.handle(req, res, url)) return;
-  const g3 = BANGR.root(url) || RERK.root(url), base = g3 ? g3.dir : PUBLIC, file = path.normalize(path.join(base, g3 ? g3.rel : url === '/' ? 'index.html' : url));
+  if (BANGR.handle(req, res, url) || NGIAP.handle(req, res, url) || RERK.handle(req, res, url)) return;
+  const g3 = BANGR.root(url) || NGIAP.root(url) || RERK.root(url), base = g3 ? g3.dir : PUBLIC, file = path.normalize(path.join(base, g3 ? g3.rel : url === '/' ? 'index.html' : url));
   if (file !== base && !file.startsWith(base + path.sep)) { res.writeHead(403); return res.end(); }
   if (path.extname(file) === '.mp4') {            // video: streamed with Range support (Safari/iOS refuse to play video without it)
     return fs.stat(file, (err, st) => {
@@ -1151,7 +1152,7 @@ function maintenance(e, until = 0) {
 }
 // 📨 what the commands of server/cmd_*.js and the buildings of server/act_*.js may use from this file; a value replaced here (let) goes in as get / set
 const TOWN = {
-  ADMINS, ADMIN_NAME, ADMIN_TITLE, BANGR, BUILD, EMOJIS, INF_MONEY, JOB_MAX, PET_LEASH, SAVE_KEYS, SPEED, ST, VERSION, accounts, accrue, addVirtue, areaId, bailCost, blocks,
+  ADMINS, ADMIN_NAME, ADMIN_TITLE, BANGR, BUILD, NGIAP, EMOJIS, INF_MONEY, JOB_MAX, PET_LEASH, SAVE_KEYS, SPEED, ST, VERSION, accounts, accrue, addVirtue, areaId, bailCost, blocks,
   boost, broadcast, byPhone, chatLog, clamp, clean, cleanText, coachSpd, delUpload, detach, dist, docFlag, errGroups, ev, feed, foodSound, furnOf, godInf, godLock,
   godNoCd, godSpeed, godTop, grevView, hcSend, hhmm, hidden, hourNow, hydrate, impersonates, inJail, inOwnHome, isAdmin, isMod, isShut, jailRoom, jobPay, jobXp,
   logErr, lvXp, lvl, markMe, market, mayorMod, metaRec, money, moveCap, muted, nameKey, now, online, payOn, payPv, petBondLv, petBuff, pick, possSt, recOf,

@@ -14,12 +14,13 @@ The short rules, read every session. Details live elsewhere: open only what the 
 
 ## Which game
 - The town is **Lifetown**, Thai name **ชีวิตนี้ปั้นได้** (use these names in anything players read).
-- **Three games in this repo: ask yourself first which one is meant.** Never share code or saves between them.
+- **Four games in this repo: ask yourself first which one is meant.** Never share code or saves between them.
   1. **Lifetown**, live = `server/` + `public/`, all of this file. Anything not named below = this one.
   2. **LifeTown Origins ตำนานบ้านไทรทอง**, being designed = only `origins/` (`origins/README.md`, `origins/docs/GDD.md`; `done.js --game origins`). Words: "เกมใหม่ / Origins / บ้านไทรทอง / เกมล่าง". Stays "เร็วๆ นี้" until the user says so.
-  3. **บางระจัน ไฟหลังจอหนัง**, click only, open as a trial at `/bangrachan/` = only `bangrachan/` (`bangrachan/README.md`; served by `server/bangrachan.js`, numbers in God → 📊 → บางระจัน). Words: "บางระจัน / เกมคลิก / เกมที่ 3".
+  3. **บางระจัน ไฟหลังจอหนัง**, click only, trial at `/bangrachan/`, no banner since 30 Dec (its place went to Last life; page, code and saves stay) = only `bangrachan/` (`bangrachan/README.md`; served by `server/bangrachan.js`, numbers in God → 📊 → บางระจัน). Words: "บางระจัน / เกมคลิก / เกมที่ 3".
+  4. **Last life** (before: เมืองเงียบ), zombie survival, live 30 Dec at `/ngiap/town.html`, played alone = only `ngiap/` (`ngiap/README.md`, `ngiap/docs/GDD.md`; served by `server/ngiap.js`). With friends = test machine only (needs its own server). **Its updates are told only inside it** (user-set 30 Dec): `ngiap/public/js/town/news.js` (no emoji, no spoilers) + `done.js --game lastlife`, never `public/news.js`. Words: "Last life / ซอมบี้ / เอาชีวิตรอด / เกมที่ 4".
 - **Not a game:** `rerkdee/` = **ฤกษ์ดี**, the user's fortune-telling website, live at `/rerkdee/` of the game's site (`server/rerkdee.js`, `rerkdee/README.md`). Words: "เว็บดูดวง / ฤกษ์ดี".
-  The banners on the login page = `#lgPick` + `public/gamepick.js` (the บางระจัน one: `bangrachan/tools/bake_banner.js`).
+  The banners on the login page = `#lgPick` + `public/gamepick.js` (the Last life one: `ngiap/tools/bake_banner.js`).
 
 ## Talking with the user
 - **Every reply: short, plain Thai, the answer first, at most 3–5 bullets.** No jargon. A command = one block + one line saying what it does.

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>Last life ย่านแรก</title>
+<meta name="claude:search" content="Thai top-down zombie survival sandbox game prototype for one player. The player searches houses and shops, carries items in a bag, crafts, eats, sleeps, boards up windows and tries to live to the next day. Dark painted streets with light and shadow, touch and keyboard controls, inventory, crafting and map panels.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0f10">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="town.css"><link rel="stylesheet" href="look.css">
+</head>
+<body class="town">
+<canvas id="cv" aria-label="ฉากเกม"></canvas>
+<div id="hud" hidden>
+  <div id="tl"><button id="vit" data-a="me" aria-label="ร่างกาย"></button><button id="goal" data-a="map" aria-label="เป้าหมายตอนนี้ แตะดูแผนที่"><span id="goalT"></span></button><div id="sta" hidden><span>แรง</span><i><b id="staB"></b></i></div><div id="gas" hidden><span id="gasT"></span><i><b id="gasB"></b></i><em id="gasH" hidden></em></div><div id="mood"></div></div>
+  <div id="clock"><b id="ckD"></b> <span id="ckT"></span></div>
+  <button id="bHome" data-a="map" hidden aria-label="ทางกลับที่พัก"><svg viewBox="0 0 24 24"><path d="M12 2l8 18-8-4-8 4z"/></svg><span id="hmT"></span></button>
+  <div id="mate" hidden></div>
+  <div id="say" role="status"></div><div id="cap" role="status"></div>
+  <div id="grab" hidden>ถูกจับ ผลักออก<kbd>Space</kbd></div>
+  <button id="bPause" data-a="pause" aria-label="พัก"><svg viewBox="0 0 24 24"><path d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z"/></svg></button>
+  <button id="bMap" data-a="map" aria-label="แผนที่"><svg viewBox="0 0 24 24"><path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zm6 .2v12l6 2v-12z" fill-rule="evenodd"/></svg><kbd>M</kbd></button>
+  <div id="right">
+    <button id="bLight" data-a="light" aria-label="ไฟฉาย"><svg viewBox="0 0 24 24"><path d="M8 3h8v3l-2 4v11h-4V10L8 6z"/></svg><span>ไฟฉาย</span><i class="bt"><b id="btB"></b></i><kbd>F</kbd></button>
+    <button id="bSneak" data-a="sneak" aria-label="ย่อง"><svg viewBox="0 0 24 24"><path d="M9 3.500c2 0 3 2 3 4.500 0 2-.6 3-.6 4.500H6.800C6.700 11 5.500 10 5.500 7.500 5.500 5 7 3.500 9 3.500zM7 14h4.300c0 2-.8 3-2.200 3S7 16 7 14zM16 8c1.800 0 3 1.500 3 3.800 0 2.400-1 3.400-1.200 4.700h-4.200c0-1.400-.6-2.300-.6-4.200C13 10 14.200 8 16 8zM13.700 18H18c0 1.900-.8 3-2.200 3s-2.100-1.100-2.100-3z"/></svg><span>ย่อง</span><kbd>C</kbd></button>
+    <button id="wp" data-a="swap" aria-label="เปลี่ยนอาวุธ"><img id="wi" alt=""><svg class="ph" viewBox="0 0 24 24"><path d="M6 9a2 2 0 0 1 3-1.700V6a2 2 0 0 1 3.700-1A2 2 0 0 1 16 6.300a2 2 0 0 1 3 1.700v6c0 4-2.500 7-6.500 7C8 21 5 18 5 14v-2.500C5 10 5.300 9.300 6 9z"/></svg><span id="wn"></span><i><b id="wb"></b></i><kbd>R</kbd></button>
+    <button id="bBot" data-a="bottle" hidden aria-label="ขว้างขวด"><svg viewBox="0 0 24 24"><path d="M10 2h4v5l2.500 4v9.500A1.500 1.500 0 0 1 15 22H9a1.500 1.500 0 0 1-1.500-1.500V11L10 7z"/></svg><em id="nBot"></em><span>ขว้าง</span><kbd>Q</kbd></button>
+    <button id="bPush" data-a="push"><svg viewBox="0 0 24 24"><path d="M4 8h9V4l7 8-7 8v-4H4z"/></svg><span>ผลัก</span><kbd>Space</kbd></button>
+    <button id="bHit" aria-label="ฟาด"><img id="hi" alt=""><svg id="hf" viewBox="0 0 24 24"><path d="M6 9a2 2 0 0 1 3-1.700V6a2 2 0 0 1 3.700-1A2 2 0 0 1 16 6.300a2 2 0 0 1 3 1.700v6c0 4-2.500 7-6.500 7C8 21 5 18 5 14v-2.500C5 10 5.300 9.300 6 9z"/></svg><span id="hT">ฟาด</span><i><b id="hb"></b></i></button>
+  </div>
+  <div id="acts"><button id="bUse" data-a="use" hidden><span id="useT"></span><kbd>E</kbd></button><button id="bUse2" data-a="use2" hidden><span id="use2T"></span><kbd>G</kbd></button></div>
+  <div id="dock">
+    <button id="bTalk" data-a="talk" hidden aria-label="คุยกับเพื่อน"><svg viewBox="0 0 24 24"><path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg><span>คุย</span><kbd>T</kbd></button>
+    <button id="bBag" data-a="bag" aria-label="กระเป๋า"><svg viewBox="0 0 24 24"><path d="M8 7V5.500a4 4 0 0 1 8 0V7h1.500A2.500 2.500 0 0 1 20 9.500V19a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V9.500A2.500 2.500 0 0 1 6.500 7zm2 0h4V5.500a2 2 0 0 0-4 0zM8 13v4h8v-4z" fill-rule="evenodd"/></svg><span>กระเป๋า</span><kbd>Tab</kbd></button>
+    <div id="belt"></div>
+  </div>
+  <div id="fell" hidden><p id="fellT"></p><button id="fellX" class="link">ไม่รอแล้ว</button></div>
+  <div id="talk" hidden><div id="tkP" role="group" aria-label="ชี้จุดบนพื้น"></div><div id="tkW"></div><div id="tkM" role="group" aria-label="พูดแบบไหน"></div><div class="tkF"><input id="tkI" maxlength="80" autocomplete="off" enterkeyhint="send" aria-label="ข้อความ"><button id="tkS">ส่ง</button><button id="tkX" aria-label="ปิด"><svg viewBox="0 0 24 24"><path d="M6 4l6 6 6-6 2 2-6 6 6 6-2 2-6-6-6 6-2-2 6-6-6-6z"/></svg></button></div><p id="tkN" role="status"></p></div>
+  <div id="feed" role="log" aria-live="polite"></div>
+  <div id="sleep" hidden><p id="slpT">กำลังนอน</p><button data-a="wake" class="big two">ตื่น</button></div>
+  <div class="stick" id="stL"><i></i></div><div class="stick" id="stR"><i></i></div>
+</div>
+<section id="panel" hidden aria-label="กระเป๋า">
+  <nav id="tabs"><button data-t="bag"><svg viewBox="0 0 24 24"><path d="M8 7V5.500a4 4 0 0 1 8 0V7h1.500A2.500 2.500 0 0 1 20 9.500V19a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V9.500A2.500 2.500 0 0 1 6.500 7zm2 0h4V5.500a2 2 0 0 0-4 0zM8 13v4h8v-4z" fill-rule="evenodd"/></svg>ของ</button><button data-t="craft"><svg viewBox="0 0 24 24"><path d="M13 3l8 5-2.500 4-2.500-1.600L8 21l-3.500-2.300 7.800-10.500L11 7z"/></svg>คราฟ</button><button data-t="me"><svg viewBox="0 0 24 24"><path d="M12 3a4.500 4.500 0 1 1 0 9 4.500 4.500 0 0 1 0-9zM4 21c0-4.500 3.500-7 8-7s8 2.500 8 7z"/></svg>ตัวเรา</button><button data-t="map"><svg viewBox="0 0 24 24"><path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zm6 .2v12l6 2v-12z" fill-rule="evenodd"/></svg>แผนที่</button><button id="pClose" aria-label="ปิด"><svg viewBox="0 0 24 24"><path d="M6 4l6 6 6-6 2 2-6 6 6 6-2 2-6-6-6 6-2-2 6-6-6-6z"/></svg></button></nav>
+  <div id="pBody"></div>
+</section>
+<main id="title" class="sheet">
+  <div class="poster">
+    <h1><img src="art/logo.webp" width="522" height="166" alt="Last life เอาชีวิตรอดในเมืองติดเชื้อ"></h1>
+    <p class="lead"><span>บางเงียบไม่มีเสียงคนมา 3 วันแล้ว</span> <span>หาของ หาที่พัก แล้วอยู่ให้ถึงพรุ่งนี้</span></p>
+    <div class="row"><button id="cont" class="big" hidden></button><button id="go" class="big">เริ่มเมืองใหม่</button></div>
+    <div class="row"><button id="co" class="big two" hidden>เล่นกับเพื่อน</button><button id="old" class="link" hidden>กลับไปเมืองที่เล่นกับเพื่อน</button></div>
+    <div class="row"><button id="how1" class="link">วิธีเล่น</button><button id="new1" class="link">มีอะไรใหม่</button><a id="home" class="link" href="/?pick=1" hidden>กลับไปเลือกเกม</a></div>
+    <p id="note" role="status"></p>
+  </div>
+  <dl class="keys pc"><div><dt>W A S D</dt><dd>เดิน (Shift วิ่ง)</dd></div><div><dt>เมาส์ซ้าย</dt><dd>กดค้างแล้วปล่อยเพื่อฟาด</dd></div><div><dt>เมาส์ขวา</dt><dd>ผลัก</dd></div><div><dt>E</dt><dd>ค้น เปิด หยิบ</dd></div><div><dt>Tab</dt><dd>ของและคราฟ</dd></div><div><dt>1-4</dt><dd>ใช้ของติดตัว</dd></div><div><dt>C</dt><dd>ย่อง</dd></div></dl>
+  <dl class="keys ph"><div><dt>นิ้วซ้าย</dt><dd>ลากเดิน ลากไกลวิ่ง</dd></div><div><dt>ปุ่มฟาด</dt><dd>แตะฟาดตัวใกล้สุด กดค้างแรงขึ้น</dd></div><div><dt>ปุ่มสีส้ม</dt><dd>ค้น เปิด หยิบ</dd></div></dl>
+</main>
+<section id="lobby" class="sheet" hidden>
+  <h2 id="lobT">ชวนเพื่อนเข้าเมือง</h2><p class="lead" id="lobS"></p>
+  <p id="lobL"></p><button id="lobC" class="big two">คัดลอกลิงก์</button>
+  <label class="nm">ชื่อที่เพื่อนเห็น<input id="lobM" maxlength="14" autocomplete="off" enterkeyhint="go"></label>
+  <button id="lobGo" class="big">เข้าเมือง</button><button id="lobX" class="link">กลับ</button><p id="lobN" class="dim" role="status"></p>
+</section>
+<section id="read" class="sheet" hidden><h2 id="rdT"></h2><div id="rdP"></div><button id="rdX" class="big">วางไว้ที่เดิม</button><button id="rdY" class="link" hidden>แกะโน้ตออก</button></section>
+<section id="job" class="sheet" hidden><h2>ก่อนวันนั้น เราทำงานอะไร</h2><p class="lead">เริ่มเก่งต่างกัน แต่ฝึกอย่างอื่นเพิ่มได้หมด</p><div id="jobL"></div><button id="jobX" class="link">ไว้เลือกทีหลัง</button></section>
+<section id="trait" class="sheet" hidden><h2>แล้วเราเป็นคนแบบไหน</h2><p class="lead" id="trS"></p><div id="trL"><div><h3>ข้อเสีย</h3><div id="trB"></div></div><div><h3>ข้อดี</h3><div id="trG"></div></div></div><div class="row"><button id="trO" class="big">เอาแบบนี้</button><button id="trX" class="link">เป็นคนธรรมดา</button></div></section>
+<section id="make" class="sheet" hidden><h2>เมืองนี้จะเป็นแบบไหน</h2><p class="lead">เลือกครั้งเดียว เปลี่ยนทีหลังไม่ได้</p><div id="mkL"><div><h3>ความยาก</h3><div id="mkH"></div></div><div><h3>หน้าน้ำหลาก</h3><div id="mkT"></div></div></div><p id="mkN" class="dim" role="status"></p><div class="row"><button id="mkO" class="big">เริ่ม</button><button id="mkX" class="link">กลับ</button></div></section>
+<section id="help" class="sheet" hidden>
+  <h2>วิธีเล่น</h2>
+  <dl class="pc"><div><dt data-guide="body">ร่างกาย</dt><dd>แถบซ้ายบน: เลือด อิ่ม น้ำ ตื่น ใจ คลิกดูละเอียด</dd></div><div><dt data-guide="walk">เดิน</dt><dd>W A S D ค้าง Shift เพื่อวิ่ง</dd></div><div><dt data-guide="search">ค้น เปิด หยิบ</dt><dd>E เมื่ออยู่ใกล้</dd></div><div><dt data-guide="hit">ฟาด</dt><dd>เมาส์ซ้าย กดค้างแรงขึ้น</dd></div><div><dt data-guide="push">ผลัก หรือดิ้นหลุด</dt><dd>Space หรือเมาส์ขวา</dd></div><div><dt data-guide="aid">แก้อาการ</dt><dd>H หรือคลิกข้อความทางซ้ายบน</dd></div><div><dt data-guide="bag">ของ</dt><dd>Tab ปุ่มด่วน 1 ถึง 4</dd></div><div><dt data-guide="sneak">ย่อง</dt><dd>C เดินเงียบ</dd></div><div><dt data-guide="light">ไฟฉาย</dt><dd>F เห็นไกล และถูกเห็นไกล</dd></div><div><dt data-guide="talk">คุยกับเพื่อน</dt><dd>Enter พิมพ์ หรือ T แล้วกด 1 ถึง 8</dd></div><div><dt data-guide="pin">ชี้จุดให้เพื่อน</dt><dd>V หรือคลิกปุ่มกลางเมาส์</dd></div></dl>
+  <dl class="ph"><div><dt data-guide="body">ร่างกาย</dt><dd>แถบซ้ายบน: เลือด อิ่ม น้ำ ตื่น ใจ แตะดูละเอียด</dd></div><div><dt data-guide="walk">เดิน</dt><dd>ลากนิ้วซ้าย ลากไกลเพื่อวิ่ง</dd></div><div><dt data-guide="search">ค้น เปิด หยิบ</dt><dd>ปุ่มสีส้มเมื่ออยู่ใกล้</dd></div><div><dt data-guide="hit">ฟาด</dt><dd>แตะ กดค้างแรงขึ้น ลากจากปุ่มเพื่อเล็ง</dd></div><div><dt data-guide="push">ผลัก หรือดิ้นหลุด</dt><dd>ปุ่มผลัก</dd></div><div><dt data-guide="aid">แก้อาการ</dt><dd>แตะข้อความทางซ้ายบน</dd></div><div><dt data-guide="bag">ใช้ของเร็ว</dt><dd>4 ช่องล่างจอ</dd></div><div><dt data-guide="sneak">ย่อง</dt><dd>เดินเงียบ มันได้ยินยากขึ้น</dd></div><div><dt data-guide="light">ไฟฉาย</dt><dd>เห็นไกล และถูกเห็นไกล</dd></div><div><dt data-guide="pin">ชี้จุดให้เพื่อน</dt><dd>กด คุย เลือกชนิด แล้วแตะพื้น</dd></div></dl>
+  <button id="helpX" class="big">เข้าใจแล้ว</button>
+</section>
+<section id="news" class="sheet" hidden><h2>มีอะไรใหม่</h2><div id="nwL"></div><button id="nwX" class="big">เข้าใจแล้ว</button></section>
+<section id="pause" class="sheet" hidden>
+  <h2>พักก่อน</h2><p class="lead" id="pauseN"></p>
+  <button id="resume" class="big">เล่นต่อ</button>
+  <ul id="who" hidden></ul>
+  <div class="sw"><button id="sMute">เสียง</button><button id="sBlood">รอยเลือด</button><button id="sCalm">ลดภาพสั่น</button><button id="sBig" class="ph">ปุ่มใหญ่</button></div>
+  <div class="row"><button id="how2" class="link">วิธีเล่น</button><button id="new2" class="link">มีอะไรใหม่</button><button id="inv" class="link" hidden>คัดลอกลิงก์ชวนเพื่อน</button><button id="quit" class="link">เก็บเกมแล้วออก</button></div>
+</section>
+<section id="desk" class="sheet" hidden><h2>แผงควบคุมเสียงตามสาย</h2><div id="dkB"><div><h3>เสียงออกที่ไหน</h3><div id="dkH" role="group" aria-label="เลือกลำโพง"></div></div><div id="dkA"><h3>ประกาศพร้อมกันทั้งเมือง</h3><ul id="dkL"></ul><div id="dkW"><label for="dkI">อยากบอกอะไรกับคนที่ยังอยู่</label><input id="dkI" maxlength="80" autocomplete="off" enterkeyhint="done"><div id="dkS"></div></div></div></div><div class="row"><button id="dkG" class="big">เริ่มประกาศ</button><button id="dkR" class="link" hidden>อ่านประกาศคืนนั้นอีกครั้ง</button><button id="dkX" class="link">ปิด</button></div></section>
+<section id="fin" class="sheet" hidden><p id="fnD" class="dim"></p><h2 id="fnT"></h2><p class="lead">เสียงดังพร้อมกันทั้งเมือง พวกเขาเดินตามเสียงออกไปทางสุดถนน แล้วไม่ได้กลับมา</p><ol id="fnL" class="log"></ol><p id="fnE" class="lead"></p><button id="fnX" class="big">อยู่ต่อในเมืองนี้</button><button id="fnS" class="link">เก็บเป็นรูปไว้แชร์</button></section>
+<section id="sail" class="sheet" hidden><h2 id="slH">ไปกับลุงเสริฐไหม</h2><p id="slW" class="lead"></p><ul id="slL"><li>คนนี้ออกจากเมืองไป พร้อมของที่ถืออยู่</li><li>ที่พัก ของในตู้ และทุกอย่างในเมืองยังอยู่</li><li>เริ่มเป็นคนใหม่ในเมืองเดิมได้ทันที</li></ul><div class="row"><button id="slG" class="big">ลงเรือไป</button><button id="slX" class="link">อยู่ต่อที่นี่</button></div></section>
+<section id="out" class="sheet" hidden><p id="otD" class="dim"></p><h2 id="otT"></h2><p id="otS" class="lead"></p><ol id="otL" class="log"></ol><button id="otX" class="big">เป็นคนใหม่ในเมืองเดิม</button><button id="otC" class="link">เก็บเป็นรูปไว้แชร์</button></section>
+<section id="end" class="sheet dead" hidden>
+  <h2 id="endT"></h2><p id="endS" class="lead"></p><ol id="endD" class="log"></ol><dl id="endR"></dl>
+  <button id="again" class="big">เป็นคนใหม่ในเมืองเดิม</button><button id="fresh" class="link">เริ่มเมืองใหม่ทั้งหมด</button>
+</section>
+<div id="turn"><img src="art/logo.webp" width="522" height="166" alt="Last life"><svg viewBox="0 0 64 64"><rect x="8" y="20" width="48" height="26" rx="4"/><path d="M20 12a22 22 0 0 1 24 0M44 12l1-7M44 12l-7 0"/></svg><p>หมุนมือถือเป็นแนวนอน</p><button id="anyway" class="link">เล่นแนวตั้งไปก่อน</button></div>
+<script src="js/map.js"></script><script src="js/sim.js"></script><script src="js/town/items.js"></script><script src="js/town/wound.js"></script><script src="js/town/south.js"></script><script src="js/town/upper.js"></script><script src="js/town/site.js"></script><script src="js/town/cop.js"></script><script src="js/town/school.js"></script><script src="js/town/estate.js"></script><script src="js/town/firm.js"></script><script src="js/town/map.js"></script><script src="js/town/trait.js"></script><script src="js/town/skills.js"></script><script src="js/town/bike.js"></script><script src="js/town/motor.js"></script><script src="js/town/flood.js"></script><script src="js/town/kinds.js"></script><script src="js/town/sky.js"></script><script src="js/town/stash.js"></script><script src="js/town/build.js"></script><script src="js/town/farm.js"></script><script src="js/town/elec.js"></script><script src="js/town/place.js"></script><script src="js/town/voice.js"></script><script src="js/town/life.js"></script><script src="js/town/solar.js"></script><script src="js/town/serit.js"></script><script src="js/town/ward.js"></script><script src="js/town/gun.js"></script><script src="js/town/boat.js"></script><script src="js/town/hen.js"></script><script src="js/town/swim.js"></script><script src="js/town/dog.js"></script><script src="js/town/relief.js"></script><script src="js/town/fort.js"></script><script src="js/town/know.js"></script><script src="js/town/sim.js"></script><script src="js/town/news.js"></script><script src="js/net.js"></script><script src="js/town/net.js"></script><script src="js/art.js"></script><script src="js/town/art.js"></script><script src="js/town/icons.js"></script><script src="js/snd.js"></script><script src="js/view.js"></script><script src="js/town/tide.js"></script><script src="js/town/heli.js"></script><script src="js/town/copart.js"></script><script src="js/town/schart.js"></script><script src="js/town/esart.js"></script><script src="js/town/parcel.js"></script><script src="js/card.js"></script><script src="js/town/fortart.js"></script><script src="js/town/pets.js"></script><script src="js/town/view.js"></script><script src="js/town/panel.js"></script><script src="js/town/hud.js"></script><script src="js/town/main.js"></script><script src="js/full.js"></script>
+</body>
+</html>

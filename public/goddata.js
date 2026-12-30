@@ -85,7 +85,7 @@ FKPOP.gdGoal = q => { const g = GD_G[q.g], S = aStats; if (!g || !S) return ''; 
 FN.gdGadd = m => { const e = $('#gdGv'); if (e) e.value = m.v; };
 FN.gdGset = m => { const v = m.clr ? 0 : +String($('#gdGv')?.value || '').replace(/[^\d.]/g, ''); if (!m.clr && !(v > 0)) return toast('ใส่ตัวเลขเป้าหมาย', '🎯', false); if (panel) panel.pop = null; send({ t: 'god', op: 'goal', k: m.g, v }); };
 const GD_M = { active: ['คนเข้าเล่น', v => v + ' คน'], newN: ['คนใหม่', v => v + ' คน'], thb: ['รายได้', gdBaht], d1: ['กลับมาวันถัดไป', v => v + '%', 100], d7: ['กลับมาวันที่ 7', v => v + '%', 100] };
-const GD_T = [['', 'ภาพรวม'], ['new', 'คนใหม่'], ['use', 'การเล่น'], ['eco', 'เงินในเมือง'], ['gs', 'ของในเมือง'], ['br', 'บางระจัน']];
+const GD_T = [['', 'ภาพรวม'], ['new', 'คนใหม่'], ['use', 'การเล่น'], ['eco', 'เงินในเมือง'], ['gs', 'ของในเมือง'], ['br', 'บางระจัน'], ['ng', 'Last life']];
 function aStatsHtml(p = {}) {
   const S = aStats, top = fkTop('กลับ', { fn: 'gdBack' }, 'วัดผล'); if (!S) return `<h2>วัดผล</h2><div class="fk gv gd">${top}<p class="fkNo">กำลังโหลด…</p></div>`;
   const N = S.newN.length, last = a => a[N - 1] || 0, st = (v, l) => `<span><b>${v}</b><small>${l}</small></span>`, t = GD_T.some(x => x[0] === p.gt) ? p.gt : '', k = GD_M[p.gm] ? p.gm : 'active', M = GD_M[k], H = S.hist || S, HN = H[k].length, z = [14, 30, HN].includes(p.gz) ? p.gz : 14;
@@ -98,6 +98,7 @@ function aStatsHtml(p = {}) {
     new: () => `<div class="gvS gdS2">${ret('กลับมาวันถัดไป', S.retention?.d1)}${ret('กลับมาวันที่ 7', S.retention?.d7)}</div>${gdFold(asExtra(S, 'new'))}${acquisitionHtml(S.acquisition, S.clipStats)}`,
     use: () => `${onlineBlock(S, p)}${gdSys(S.use?.sys)}${gdFold(asExtra(S, 'use') + asUse(S.use, S.wN))}`,
     br: () => gdBang(S.br),
+    ng: () => gdNgiap(S.ng),
     gs: () => gdGoods(S.goods),
     eco: () => gdFold(asEco(S.eco)) || '<p class="fkNo">ยังไม่มีข้อมูล</p>',
   }[t]();
@@ -136,6 +137,15 @@ function gdBang(R) {
     ${gvHd('ผ่านเกณฑ์ไหม', no ? `ไม่ผ่าน ${no} ข้อ ควรแก้ก่อนทำออนไลน์` : ok === 4 ? 'ผ่านครบ ไปขั้นต่อไปได้' : `ผ่าน ${ok} จาก 4 ข้อ ที่เหลือรอข้อมูล`)}<div class="gdW">${R.rules.map((r, i) => { const p = r.m ? Math.round(r.k / r.m * 100) : 0; return `<div class="gdBr${r.ok === 1 ? ' hit' : ''}"><span class="gdWa"><span><b>${esc(r.name)}</b><small>${r.k} จาก ${r.m} คน</small></span><strong>${r.m ? p + '%' : '–'}</strong><em class="gdU ${r.ok === 1 ? 'up' : r.ok === 0 ? 'dn' : ''}">${r.ok === 1 ? 'ผ่าน' : r.ok === 0 ? 'ไม่ผ่าน' : 'รอครบ 10 คน'}</em></span><span class="gdWb"><u><s style="width:${Math.min(100, p)}%"></s></u></span><span class="gdWc"><small>${i === 3 ? 'เกณฑ์ เกิน 50%' : `เกณฑ์ ${r.pc}% ขึ้นไป`}</small></span></div>`; }).join('')}</div>
     ${gvHd('ไปถึงด่านไหน', 'เทียบกับคนที่ได้เล่นจริง')}${box(R.reach.map(([v, t, g], i) => bar(`ชนะด่าน ${i + 1}${i === 4 || i === 9 ? ' แม่ทัพ' : ''}`, v, R.played, '#7fd38a', `${v} คน${t ? ` · นาที ${Math.round(t)}` : ''}`) + (g ? `<div class="sub">หยุดก่อนผ่านด่านนี้ ${g} คน (หายไปเกิน 2 วัน)</div>` : '')).join(''))}<p class="fkTip">แพ้คนละราว ${R.lose ?? 0} ครั้ง${R.auto == null ? '' : ` · เปิดสู้เอง ${R.auto}% ของศึก`}</p>
     ${gvHd('อะไรสนุกที่สุด', '')}${say(R.best)}${gvHd('อะไรน่าเบื่อที่สุด', '')}${say(R.dull)}<p class="fkTip">ไม่เก็บชื่อ 1 เบราว์เซอร์นับเป็น 1 คน ล้างแล้วเข้าใหม่จะนับเป็นคนใหม่ รวมเครื่องของแอดมินด้วย</p>`;
+}
+// 🧟 the one-room trial of game 4: the three questions of its GDD 21.1 (numbers: server/ngiap.js)
+function gdNgiap(R) {
+  if (!R?.seen) return '<p class="fkNo">ยังไม่มีใครเปิดห้องทดลองของ Last life (ย่านแรกที่เปิดให้เล่นยังไม่นับ)</p>';
+  const ok = R.rules.filter(r => r.ok === 1).length, no = R.rules.filter(r => r.ok === 0).length, bar = (l, v, of, x) => `<div class="asBar"><span>${esc(l)}</span><i><u style="width:${of ? Math.min(100, Math.round(v / of * 100)) : 0}%;background:#7fd38a"></u></i><b>${x}</b></div>`, box = h => `<div class="gvX gdBx">${h}</div>`;
+  return `<div class="gvS"><span><b>${R.seen}</b><small>เปิดหน้า</small></span><span><b>${R.begun}</b><small>กดเล่น</small></span><span><b>${R.played}</b><small>เล่นจบรอบ</small></span><span><b>${R.med ?? '–'}</b><small>รอบต่อคน</small></span></div>
+    ${gvHd('ผ่านเกณฑ์ไหม', no ? `ไม่ผ่าน ${no} ข้อ แก้จนผ่านหรือหยุด` : ok === 3 ? 'ผ่านครบ เปิดเล่นกับเพื่อนได้' : `เล่นจบรอบแล้ว ${R.played} จาก 10 คน`)}<div class="gdW">${R.rules.map(r => { const p = r.m ? Math.round(r.k / r.m * 100) : 0; return `<div class="gdBr${r.ok === 1 ? ' hit' : ''}"><span class="gdWa"><span><b>${esc(r.name)}</b><small>${r.k} จาก ${r.m} คน</small></span><strong>${r.m ? p + '%' : '–'}</strong><em class="gdU ${r.ok === 1 ? 'up' : r.ok === 0 ? 'dn' : ''}">${r.ok === 1 ? 'ผ่าน' : r.ok === 0 ? 'ไม่ผ่าน' : 'รอครบ 10 คน'}</em></span><span class="gdWb"><u><s style="width:${Math.min(100, p)}%"></s></u></span><span class="gdWc"><small>เป้า ${r.max ? 'ไม่เกิน' : 'อย่างน้อย'} ${r.pc}%</small></span></div>`; }).join('')}</div>
+    ${gvHd('แต่ละรอบเป็นยังไง', `${R.rounds} รอบ`)}${box(bar('ถึงวิทยุ', R.radio, R.rounds, R.radio + ' รอบ') + bar('รอดกลับบ้าน', R.win, R.rounds, R.win + ' รอบ') + bar('รอดและไม่ถูกกัด', R.clean, R.rounds, R.clean + ' รอบ'))}<p class="fkTip">รอบละราว ${R.sec ?? 0} วินาที · เล่นด้วยมือถือ ${R.touch} จาก ${R.played} คน</p>
+    ${gvHd('คิดว่าตายเพราะอะไร', '')}${box(R.why.length ? R.why.map(([l, v]) => bar(l, v, R.why[0][1], v + ' ครั้ง')).join('') : '<div class="sub">ยังไม่มีคนตอบ</div>')}<p class="fkTip">นับเฉพาะห้องทดลอง ย่านแรกที่เปิดให้เล่นยังไม่นับ ไม่เก็บชื่อ 1 เบราว์เซอร์นับเป็น 1 คน</p>`;
 }
 // 🧭 what people really did (last 7 days) and what quitters were doing just before they stopped
 function asUse(U, wN) {
