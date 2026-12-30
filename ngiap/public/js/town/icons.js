@@ -55,7 +55,19 @@ function drawItem(c,k,size) {
   (ART1[k] || pack('#8d9490','#fff'))(D(c),c);
   c.restore();
 }
-const inventoryArt = new Set("plaid denim sport school cargo jeans khaki sewn sneaker combat rubber hike hammer plank rope tape haver coat guard vest cloth nail wire tyre herb needle".split(" "));
+// Inventory and quick slots use opaque tiles. Held objects keep the transparent canvas artwork.
+const inventoryArt = new Set(`
+  can curry noodle snack banana rice egg veg basil yam roast fish porridge mat lieng meat chick begg omel jerk krapao stew grill dried kveg segg sfish frice mama bung tomyum kkai buat dbana ychip ffish hor tun dongkai
+  salt cell plank sheet ball nail cloth rope tape tube oil tin herb seed wire bulb fuel round shell bolt tyre bucket glass paddy straw iron char
+  water sweet coffee dirty tea ors gtea brew
+  mkey tkey needle pot lighter net batt comm key ckey akey skey hpump sickle ring mail vkey whistle bottle filter
+  aid kit alcohol fever herbmed splint serum paste balm soap
+  school sewn haver coat hike guard vest iguard tvest frame
+  torch rattle barrel bedroll lamp board brace line plate fence clock ftrap brazier wood gate floor roof jar cracker stool rug vase pic spikes curtain plot light gen sun coop hen cock bench forge sewer desk rack lantern irons steel chest locker pump
+  knife pan hammer crowbar nailbat spear baton maul machete sword pistol shotgun xbow sling stake wirebat axe glaive club broom bat cleaver
+  b_str b_sneak b_hit b_craft b_cook b_med b_fish b_farm b_elec b_gun p_filter p_haver p_coat p_machete p_tea p_mat p_jerk p_plate p_sling p_sword p_forge p_frame p_paste p_tvest p_hor p_tun
+  plaid denim sport cargo jeans khaki sneaker combat rubber
+`.trim().split(/\s+/));
 window.ICON = { add: f => Object.assign(ART1, f({ tin, bottle, pack, bowl, fish, leaf, box, bag, limb })), drawItem, has: k => !!ART1[k], url: k => {
   if (inventoryArt.has(k)) return `art/inventory/${k}.webp`;
   if (ITEMS.I[k]?.g === 'wear' && !ART.wardrobe) return ICON.url('cloth');
