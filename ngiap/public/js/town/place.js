@@ -1,7 +1,7 @@
 // วางของ (GDD 12.1, 12.3): ช่องไหนวางอะไรได้ กับของแต่งบ้าน · กติกาเดียวกันทั้งตอนวางจริงและเงาเขียวหรือแดงบนจอ · ไม่มี DOM
 // spot ไม่แก้อะไรในเกม เรียกได้ทุกเฟรม · no = เหตุผลที่วางไม่ได้
 (root => {
-const N = typeof module !== 'undefined', BU = N ? require('./build.js') : root.BUILD, EL = N ? require('./elec.js') : root.ELEC, hyp = Math.hypot, cl = (v, a, b) => v < a ? a : v > b ? b : v, HOLD = 300, APART = 8, CHESTS = 12;
+const N = typeof module !== 'undefined', WL = N ? require('./wall.js') : root.WALL, BU = N ? require('./build.js') : root.BUILD, EL = N ? require('./elec.js') : root.ELEC, hyp = Math.hypot, cl = (v, a, b) => v < a ? a : v > b ? b : v, HOLD = 300, APART = 8, CHESTS = 12;
 const DECO = { rug: 'เสื่อ', vase: 'ต้นไม้', pic: 'รูป', desk: 'โต๊ะ', rack: 'ชั้นวางของ', lantern: 'โมบาย' }, OLD = ['barrel', 'bedroll', 'lamp', 'line', 'spikes', 'plot', 'light', 'gen', 'coop', 'sun', 'stool', 'rug', 'vase', 'pic', 'desk', 'rack', 'lantern', 'irons'], NEW = ['fence', 'wood', 'clock', 'ftrap', 'brazier', 'cracker', 'gate', 'floor', 'roof', 'jar', 'bench', 'forge', 'sewer', 'steel', 'chest', 'locker', 'pump'], ALL = [...OLD, ...NEW];
 const OUT = ['barrel', 'plot', 'coop', 'sun', 'fence', 'floor', 'roof', 'forge', 'pump'], SOFT = ['plot', 'coop', 'sun', 'pump'], INN = { light: 'ต้องติดในอาคาร', pic: 'ต้องแขวนในอาคาร' };
 const gap = (o, x, y) => hyp(cl(o.x, x, x + 1) - o.x, cl(o.y, y, y + 1) - o.y);
@@ -25,6 +25,6 @@ function spot(g, p, k) {
   return r('');
 }
 // ของแต่งบ้านในอาคาร b นับชนิดละครั้ง: [ชื่อ, ...]
-function deco(g, b) { if (b < 0) return []; const B = g.m.builds[b], S = new Set(); for (const t of g.things) if (DECO[t.k] && t.x >= B.x && t.x < B.x + B.w && t.y >= B.y && t.y < B.y + B.h) S.add(t.k); return Object.keys(DECO).filter(k => S.has(k)).map(k => DECO[k]); }
+function deco(g, b) { if (b < 0) return []; const inB = WL.within(g.m, b), S = new Set(); for (const t of g.things) if (DECO[t.k] && inB(t)) S.add(t.k); return Object.keys(DECO).filter(k => S.has(k)).map(k => DECO[k]); }
 const PLACE = { CHESTS, ALL, OLD, DECO, HOLD, gap, side, spot, deco, is: k => ALL.includes(k) }; if (N) module.exports = PLACE; else root.PLACE = PLACE;
 })(typeof window !== 'undefined' ? window : globalThis);

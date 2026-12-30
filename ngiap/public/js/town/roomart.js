@@ -184,8 +184,17 @@ function wall(R, m, x, y) { const i = y + 1 < m.H ? local(m, x, y + 1) : -1; if 
 function cap(R, m, x, y) { const q = lip(m, x, y); if (q) R(plan(m, m.builds[q[0]]).cap, x, y, 1.01, 1.01); }
 const seen = (m, b, X0, Y0, X1, Y1) => b.g && SOME.test(b.t) && b.x < X1 + 1 && b.x + b.w > X0 - 1 && b.y < Y1 + 1 && b.y + b.h > Y0 - 1;
 function under(K, m, X0, Y0, X1, Y1) { for (const b of m.builds) if (seen(m, b, X0, Y0, X1, Y1)) for (const [k, x, y, w, t, s] of plan(m, b).rugs) { RUG[k](K, x, y, w, t, s); K.c.globalAlpha = .16; K.R('#2c241a', x + .1, y + .1, w - .2, t - .2); K.c.globalAlpha = 1; } }
+// ช่องที่ถูกทุบ: ขอบแตกสองข้างที่ยังมีกำแพง กับเศษบนพื้น
+function hole(K, m, x, y) {
+  const { R, O, c } = K, w = m.tint[y * m.W + x] === 7, [a, b, d] = w ? ['#8a6440', '#5d4129', '#b98c5c'] : ['#9a5b43', '#6f3f30', '#c3bca4'], at = (i, j) => m.solid[(y + j) * m.W + x + i] === 1, q = i => h(x * 5 + i, y, 61);
+  c.globalAlpha = .22; O('#1b1a16', x + .5, y + .55, .5, .42); c.globalAlpha = 1;
+  for (const s of [-1, 1]) if (at(s, 0)) for (let i = 0; i < 6; i++) { const l = .07 + q(i + s * 9) * .15, X = s < 0 ? x : x + 1 - l; R(b, X, y + i / 6, l, .17); R(i % 2 ? a : d, X, y + i / 6, l - .02, .13); }
+  for (const s of [-1, 1]) if (at(0, s)) for (let i = 0; i < 6; i++) { const l = .06 + q(i + s * 7) * .13, Y = s < 0 ? y : y + 1 - l; R(b, x + i / 6, Y, .17, l); R(i % 2 ? a : d, x + i / 6, Y, .14, l - .02); }
+  for (let i = 0; i < 9; i++) { const X = x + .1 + q(i + 20) * .75, Y = y + .15 + q(i + 40) * .7, r = .05 + q(i + 60) * .08; R(b, X, Y + .02, r * (w ? 2.6 : 1.5), r); R([a, d, a][i % 3], X, Y, r * (w ? 2.5 : 1.4), r * .8); }
+}
 function over(K, m, X0, Y0, X1, Y1) {
-  for (const b of m.builds) { if (!seen(m, b, X0, Y0, X1, Y1)) continue; const I = plan(m, b); for (const [k, x, y, s] of I.walls) IT[k](K, x, y, s); for (const [k, x, y, s] of I.items) IT[k](K, x, y, s); }
+  for (const [x, y] of m.holes || []) if (x > X0 - 2 && x < X1 + 1 && y > Y0 - 2 && y < Y1 + 1) hole(K, m, x, y);
+  for (const b of m.builds) { if (!seen(m, b, X0, Y0, X1, Y1)) continue; const I = plan(m, b); for (const [k, x, y, s] of I.walls) if (m.solid[Math.floor(y) * m.W + Math.floor(x + .3)] === 1) IT[k](K, x, y, s); for (const [k, x, y, s] of I.items) IT[k](K, x, y, s); }
   for (const p of ROOMS.sewing(m)) if (!p.gone && p.x < X1 + 1 && p.x + p.w > X0 - 1 && p.y < Y1 + 1 && p.y + p.h > Y0 - 1) { const c = K.c; c.save(); c.translate(p.x + (p.w > 1 ? .62 : .5), p.y + .56); c.scale(1.3, 1.3); K.RR('#d9c49a', -.4, -.3, .82, .5, .05); IT.sewing(K, 0, 0); c.restore(); }
   let i = 0; for (const p of m.props) { if (p.gone || p.b == null || p.k !== 'table' && p.k !== 'cab' || p.x > X1 + 1 || p.x + p.w < X0 - 1 || p.y > Y1 + 1 || p.y + p.h < Y0 - 1) continue; const b = m.builds[p.b]; if (!b || !b.g || !ROOMS.lived(b)) continue; if (ROOMS.sewing(m).includes(p)) continue; const I = plan(m, b), q = h(p.x, p.y, 30); if (q > .72) continue; i = Math.floor(q * 97); const k = I.top[i % I.top.length]; if (p.k === 'cab' && (k === 'sewing' || k === 'steamer')) continue; IT[k](K, p.k === 'cab' ? p.x + p.w / 2 : p.x + .5 + (p.w > 1 ? Math.round(h(p.y, p.x) * (p.w - 1)) : 0), p.y + (p.k === 'cab' ? .3 : .45 + (p.h > 1 ? Math.round(q) * (p.h - 1) : 0)), I.s); }
 }

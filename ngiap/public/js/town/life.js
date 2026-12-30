@@ -1,6 +1,7 @@
 // ใช้ชีวิตในเมือง: ใจ ตัวเปียก คราบเลือด นั่งพัก วิทยุ ประกาศตอนเย็น เรื่องที่เกิดเองในเมือง นิสัยเก่าของผู้ติดเชื้อ สมุดประจำวัน · ไม่มี DOM
 // กติกาเรียกจาก sim.js (คนเดียวและเซิร์ฟเวอร์) · บทพูดใช้ฝั่งหน้าเว็บ
 (root => {
+const WL = typeof module !== 'undefined' ? require('./wall.js') : root.WALL;
 const VO = typeof module !== 'undefined' ? require('./voice.js') : root.VOICE;
 const TR = typeof module !== 'undefined' ? require('./trait.js') : root.TRAIT, PL = typeof module !== 'undefined' ? require('./place.js') : root.PLACE, BU = typeof module !== 'undefined' ? require('./build.js') : root.BUILD;
 const RO = typeof module !== 'undefined' ? require('./rooms.js') : root.ROOMS;
@@ -95,7 +96,7 @@ const radios = m => m.radios || (m.radios = m.builds.filter(b => b.loot === 'hom
 const airing = (g, r) => !r.o.gone && g.rad.some(q => q[0] === r.i);
 const hear = (g, p, d = 7) => radios(g.m).find(r => airing(g, r) && hyp(r.x - p.x, r.y - p.y) < d);
 // ความสบายของบ้าน 0–4: ที่นั่ง แสงไฟ เสียงวิทยุ และปิดมิดชิด · ของแต่งบ้านนับแยกใน place.js (deco 0–3)
-const comfort = (g, b) => { if (b < 0) return []; const B = g.m.builds[b], inB = o => o.x >= B.x && o.x < B.x + B.w && o.y >= B.y && o.y < B.y + B.h, L = []; if (g.m.props.some(o => ['sofa', 'chair', 'pew'].includes(o.k) && !o.gone && inB(o)) || g.things.some(t => t.k === 'stool' && inB(t))) L.push('ที่นั่ง'); if (g.on1 || g.things.some(t => t.on && inB(t) && (t.k === 'lamp' || t.k === 'light' && g.hot(b)))) L.push('แสงไฟ'); if (g.sealed(b)) L.push('ปิดมิดชิด'); if (radios(g.m).some(r => r.b === b && airing(g, r))) L.push('เสียงวิทยุ'); return L; };
+const comfort = (g, b) => { if (b < 0) return []; const inB = WL.within(g.m, b), L = []; if (g.m.props.some(o => ['sofa', 'chair', 'pew'].includes(o.k) && !o.gone && inB(o)) || g.things.some(t => t.k === 'stool' && inB(t))) L.push('ที่นั่ง'); if (g.on1 || g.things.some(t => t.on && inB(t) && (t.k === 'lamp' || t.k === 'light' && g.hot(b)))) L.push('แสงไฟ'); if (g.sealed(b)) L.push('ปิดมิดชิด'); if (radios(g.m).some(r => r.b === b && airing(g, r))) L.push('เสียงวิทยุ'); return L; };
 const feel = (p, v) => { p.mind = cl(p.mind + v, 0, 100); if (p.mind < p.td.low) p.td.low = p.mind; };
 
 function body(g, p, dt, ct) {

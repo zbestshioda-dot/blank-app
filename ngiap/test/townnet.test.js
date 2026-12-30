@@ -191,4 +191,9 @@ ok('ลังในโหมดเพื่อน: เห็นของข้�
   const ST9 = require('../public/js/town/store.js'); g.p = p; q.open = 'ch0'; assert(ST9.press(g, p, { c: 'mine', o: L[0] })); assert.equal(q.open, null); run(.4); assert.equal(b.piles.find(o => o.id === 'ch0').own, a.seat.id); g.p = q; const n0 = g.count('nail'); g.p = p; assert.equal(g.count('nail') - g.has(p, 'nail') - (n0 - g.has(q, 'nail')), 5);
   ST9.press(g, p, { c: 'mine', o: L[1] }); assert(L[0].own == null && L[1].own === p.id); assert.equal(ST9.press(g, q, { c: 'mine', o: L[1] }), 0); ST9.free(g, p.id); assert(L[1].own == null); g.piles = g.piles.filter(o => !o.ch); run(.3); assert(!b.piles.some(o => o.ch));
 });
+ok('ทุบกำแพงกับสมุดของหายาก: เพื่อนเห็นรูเดียวกัน หยิบของหายากจากที่พักลงสมุด ลังที่ล็อกไม่ลง', () => {
+  const p = A(), W9 = require('../public/js/town/wall.js'), R = g.m.builds.filter(b => /^row/.test(b.t)); let s = null; for (const l of R) { const x = l.x + l.w - 1, r = R.find(q => q.x === x && q.y === l.y); if (r) for (let y = l.y + 1; y < l.y + l.h - 1 && !s; y++) if (g.m.solid[y * g.m.W + x] === 1 && !g.m.solid[y * g.m.W + x - 1] && !g.m.solid[y * g.m.W + x + 1]) s = { x, y, a: l.id, b: r.id }; if (s) break; }
+  g.base = g.root(s.a); assert(W9.open(g, s.x, s.y, g.base)); run(.4); assert.equal(b.m.solid[s.y * b.m.W + s.x], 0); assert.equal(b.root(s.b), g.root(s.a)); assert.equal(b.base, g.root(s.b));
+  g.p = p; const box = { id: 'c9', x: s.x + 1.5, y: s.y + .5, items: [g.mk('pistol'), g.mk('nail', 2), g.mk('vest')], n: 999, ch: 'chest', keep: 1 }; g.piles.push(box); const n = g.log.length; g.grab1(p, box, 1); assert.equal(g.log.length, n); g.grab1(p, box, 0); assert.deepEqual(g.log.at(-1).slice(2), [p.id, 'took', 'ปืนพก']); box.own = p.id; g.grab1(p, box, 0); assert.equal(g.log.length, n + 1); g.piles = g.piles.filter(o => o !== box); run(.4); assert(b.log.some(l => l[3] === 'took'));
+});
 console.log('ผ่าน', n);

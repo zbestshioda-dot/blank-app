@@ -2,14 +2,14 @@
 // n น้ำมันกี่ลิตร · on เดินอยู่ · b ต่อเข้าอาคารไหน (-1 ยังไม่ต่อ) · fl เสีย · lq ฝีมือคนสตาร์ท (อยู่ที่เซิร์ฟเวอร์อย่างเดียว)
 // อาคารไหนมีไฟถามที่ g.hot(b) ที่เดียว: ตู้เย็น วิทยุ หลอดไฟ และเครื่องเสียงตามสายใช้ร่วมกัน
 (root => {
-const N = typeof module !== 'undefined', { DAY } = N ? require('./items.js') : root.ITEMS, SK = N ? require('./skills.js') : root.SKILL, hyp = Math.hypot, cl = (v, a, b) => v < a ? a : v > b ? b : v;
+const N = typeof module !== 'undefined', WL = N ? require('./wall.js') : root.WALL, { DAY } = N ? require('./items.js') : root.ITEMS, SK = N ? require('./skills.js') : root.SKILL, hyp = Math.hypot, cl = (v, a, b) => v < a ? a : v > b ? b : v;
 const TANK = 10, PER = 5, LOUD = 40, REACH = 12, WIRE = 2; // ลิตร · ลิตรต่อวัน · ช่อง · สายยาวกี่ช่อง · สายไฟกี่เส้น
 const AT = ['อู่ช่างหมึก', 'โกดังตลาด', 'ศาลาประชาคม', 'โรงสีข้าว'], CAR = ['car', 'pickup', 'tuk'], h = (n, s) => { let v = Math.imul(n * 9176 ^ s * 7919, 1274126177); v ^= v >>> 15; return (Math.imul(v, 2246822519) >>> 0) / 4294967296; };
 // น้ำมันค้างในรถเสีย 2–7 ลิตร (คิดจากเลขโลก จะได้ไม่ขยับการสุ่มอย่างอื่น)
 const cars = (m, s) => { m.cars = m.props.filter(o => CAR.includes(o.k)).map((o, i) => ({ x: o.x, y: o.y, w: o.w, h: o.h, k: 'car', left: 2 + Math.floor(h(i + 31, s) * 6) })); };
 function spawn(g, s) { g.watts = 1; AT.forEach((name, i) => { const b = g.m.builds.find(b => b.n === name); if (!b) return; const L = []; for (let y = b.y + 1; y < b.y + b.h - 1; y++) for (let x = b.x + 1; x < b.x + b.w - 1; x++) if (g.free(x + .5, y + .5, .45) && !g.doorAt(x, y) && [[0, 1], [0, -1], [1, 0], [-1, 0]].every(([i, j]) => !g.doorAt(x + i, y + j))) L.push([x, y]); if (!L.length) return; const [x, y] = L[Math.floor(h(i + 3, s) * L.length)]; g.things.push({ id: g.tid++, k: 'gen', x: x + .5, y: y + .5, n: Math.floor(h(i + 7, s) * 4), on: 0, cd: 0, left: 0, b: -1, fl: i && h(i + 13, s) < .5 ? 1 : 0, lq: 0 }); }); }
 // โรงพยาบาลทุกชั้นใช้ไฟจากเครื่องเดียวที่ชั้นล่าง
-const live = (g, b) => { if (b < 0) return false; if (g.m.over && g.m.over[b] != null) b = g.m.over[b]; if (g.m.ward && g.m.ward.includes(b)) b = g.m.hosp; return g.things.some(t => t.k === 'gen' && t.on && t.b === b); };
+const live = (g, b) => { if (b < 0) return false; if (g.m.over && g.m.over[b] != null) b = g.m.over[b]; if (g.m.ward && g.m.ward.includes(b)) b = g.m.hosp; return g.things.some(t => t.k === 'gen' && t.on && WL.tip(g.m, t.b) === b); };
 // อาคารที่ใกล้สุดที่สายไฟยาวถึง
 function house(g, t) { let r = null, d = REACH; for (const b of g.m.builds) { const q = hyp(cl(t.x, b.x, b.x + b.w) - t.x, cl(t.y, b.y, b.y + b.h) - t.y) + (b.id === g.base ? -4 : 0); if (q < d) { d = q; r = b; } } return r && g.m.builds[g.root(r.id)]; }
 const name = (g, b) => b.id === g.base ? 'ที่พัก' : b.n;

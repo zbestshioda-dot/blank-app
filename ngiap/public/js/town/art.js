@@ -452,7 +452,7 @@ ART.drawShot = (c,s) => {
   }
   c.restore();
 };
-const building = new Set(['pry','board','brace','mend','unboard','tear']);
+const building = new Set(['pry','board','brace','mend','unboard','tear','breach']);
 ART.buildTarget = (a,p) => {
   if (!a?.o || !building.has(a.k)) return null;
   const o = a.o;
@@ -509,9 +509,9 @@ function buildPose(c,p,arm) {
   const a = p.act;
   if (!building.has(a?.k) || !(a.d>0)) return false;
   const t = Math.min(1,a.t/a.d);
-  const nail = a.k==='board' || a.k==='brace' || a.k==='mend';
+  const nail = a.k==='board' || a.k==='brace' || a.k==='mend' || a.k==='breach';
   const remove = a.k==='unboard' || a.k==='tear';
-  const cycle = nail ? t*Math.round(a.d*1.6) : a.t/(remove ? 1.2 : 1.1);
+  const cycle = nail && a.k!=='breach' ? t*Math.round(a.d*1.6) : a.t/(remove ? 1.2 : 1.1);
   const pull = .5-.5*Math.cos(cycle*Math.PI*2);
   const hasBar = p.ws?.some(w=>w.k==='crowbar') || p.inv?.some(e=>e.k==='crowbar');
   const edge = p.workEdge ?? .74;
@@ -530,6 +530,8 @@ function buildPose(c,p,arm) {
     }
     c.restore();
   }
+  // รอยร้าวยาวขึ้นตามจังหวะทุบ
+  if (a.k==='breach') for (let i=0;i<7;i++) { const r=(.1+.42*t)*(.6+.4*ART.hash(i,3)), q=-1.25+i*.42; limb(c,'#1d1a17',.025+.02*t,tip+.03,0,tip+.03+Math.cos(q)*r*.5,Math.sin(q)*r); limb(c,'#1d1a17',.02,tip+.03+Math.cos(q)*r*.5,Math.sin(q)*r,tip+.05+Math.cos(q+.5)*r*.8,Math.sin(q+.5)*r*1.35); }
   arm(-1,Math.min(.65,tip-.05),-.2,13);
   if (!nail && !hasBar) {
     arm(1,Math.min(.69,tip-.04)-pull*.16,.13+.075*pull,13);
@@ -541,7 +543,7 @@ function buildPose(c,p,arm) {
   const y = nail ? .245+.05*pull : .015-.38*Math.sin(angle);
   const grip = arm(1,x,y,null);
   c.save(); c.translate(x,y); c.rotate(angle); c.scale(.53,.53);
-  HELD[nail?'hammer':'crowbar'](c); c.restore();
+  HELD[a.k==='breach'&&HELD.maul?'maul':nail?'hammer':'crowbar'](c); c.restore();
   if (ART.arms) palm(c,13,1,x,y,grip);
   if (nail && cycle>.5 && pull<.08) {
     for (const angle of [-.95,.12,.93]) {
