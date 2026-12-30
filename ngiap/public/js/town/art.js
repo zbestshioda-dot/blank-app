@@ -90,9 +90,9 @@ facingSheet.onload = () => {
     ART.more[key] = (p, { c, m }) => {
       const col = facing(p, m);
       const count = key === 'shelf' && p.w >= 4 ? 2 : 1;
-      const width = p.w / count;
+      const width = p.w / count, own = window.ROOMART && ROOMART.furn(facingSheet, row, col, key, p, m);
       for (let i = 0; i < count; i++)
-        c.drawImage(facingSheet, col * 128, row * 128, 128, 128, p.x + i * width, p.y, width, p.h);
+        own ? c.drawImage(own, p.x + i * width, p.y, width, p.h) : c.drawImage(facingSheet, col * 128, row * 128, 128, 128, p.x + i * width, p.y, width, p.h);
     };
   });
 };

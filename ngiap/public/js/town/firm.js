@@ -14,7 +14,7 @@ function shift(m, p, dx, dw, dh) {
 function firm(g) {
   const m = g.m, { W, solid } = m; if (m.firm) return; const D = new Map(m.doors.filter(d => !d.win).map(d => [d.y * W + d.x, d])), P = long(m), own = new Map(), each = (p, f) => { for (let y = p.y; y < p.y + p.h; y++) for (let x = p.x; x < p.x + p.w; x++) f(y * W + x); };
   for (const p of P) each(p, i => own.set(i, p)); const change = (p, dx, dw, dh) => { each(p, i => { own.delete(i); if (solid[i]) p.was = (p.was || []).concat(i); }); shift(m, p, dx, dw, dh); each(p, i => own.set(i, p)); };
-  for (const [x, y, dx, dh] of EDGE) { const p = P.find(p => p.x === x && p.y === y); change(p, dx, 0, dh); }
+  for (const [x, y, dx, dh] of EDGE) { const p = P.find(p => p.x === x && p.y === y); if (p) change(p, dx, 0, dh); }
   const front = d => (d.side ? [1, -1] : [W, -W]).map(s => d.y * W + d.x + s), shut = d => front(d).some(i => own.has(i)), gates = new Set(); for (const d of D.values()) for (const i of front(d)) gates.add(i);
   for (const d of D.values()) for (const i of front(d)) {
     const p = own.get(i); if (!p) continue; const k = d.y * W + d.x, s = d.side ? W : 1; if ([D.get(k - s), D.get(k + s)].some(e => e && !shut(e))) continue;   // ประตูบานคู่ อีกบานยังโล่ง

@@ -17,7 +17,10 @@ class TNet extends NET.over(Town) {
   // เดาเฉพาะการเดิน: หิว เชื้อ และการค้นเป็นเรื่องของเซิร์ฟเวอร์
   pstep(dt, i) { BU.sync(this); const p = this.p; if (p.slp) { p.mv = 'still'; return; } this.m.lv = FL.level(this); this.m.big = this.sr.here ? SR.BOX : null; SW.step(this, p, dt, i, i => G.pstep.call(this, dt, i)); }
   mine(m) { const c = this.c; if (m.h) this.ck = m.h[0]; if (m.b) Object.assign(c, m.b); if (m.v) { [c.inv, c.ws, c.belt, c.read, c.diary, c.seen, c.know, c.bks] = m.v; this.read = c.read; } c.vel = m.vv ? m.vv[0] : 0; if (m.vv) c.a = m.vv[1]; if (m.p[NET.NUM.indexOf('x')] != null && c.st === 'dead' && !m.s) { this.un = []; c.x = m.p[0]; c.y = m.p[1]; this.old = [c.x, c.y]; } super.mine(m); if (m.b && m.b.slp) this.un = []; }
+  // เมืองนี้ใช้ผังในบ้านคนละชุดกับที่สร้างไว้ตอนเริ่มต่อสาย: สร้างแมพใหม่ (view อบภาพใหม่เองเมื่อแมพเปลี่ยน)
+  relay(lay) { const n = new Town(1, 1, { lay }); this.m = n.m; this.dg = n.dg; this.lay = lay; }
   world(w) {
+    if (w.full && w.s && (w.s.mk[4] || 1) !== this.m.lay) this.relay(w.s.mk[4] || 1);
     const m = this.m, D = m.doors; if (w.full) { this.wipe(); for (let i = 0; i < w.map.length >> 1; i++) { const b = parseInt(w.map.substr(i * 2, 2), 16) || 0; for (let j = 0; j < 8; j++) this.map[i * 8 + j] = b >> j & 1; } }
     if (w.l) this.log = this.log.concat(w.l).slice(-60);
     if (w.g) for (const [k, x, y] of w.g) { const p = m.props.find(p => p.k === k && (p.sx ?? p.x) === x && p.y === y); if (p && !p.gone) { this.rid(p); this.onGone && this.onGone(x, y); } }

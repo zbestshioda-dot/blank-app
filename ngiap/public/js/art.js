@@ -14,6 +14,7 @@ function bake(m, S, r) {
     const k = m.floor[y * W + x], h = hash(x, y);
     if (m.builds && k === "water" && ART.river) { ART.river(c, x, y); continue; }
     if (m.builds && ART.street?.floor(c, k, x, y)) continue;
+    if (m.builds && k[0] === 't' && window.ROOMART && ROOMART.floor(c, R, m, x, y)) continue;
     R(FLOOR[k], x, y, 1.02, 1.02); c.globalAlpha = (k[0] === 't' ? .1 : .035) * h; R(h > .5 ? '#fff' : '#000', x, y, 1, 1); c.globalAlpha = 1;
     if (k[0] === 't') { const n = k === 'tileW' ? 2 : 1; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { if ((x * n + i + y * n + j) % 2) { c.globalAlpha = .13; R('#2b2a22', x + i / n, y + j / n, 1 / n, 1 / n); c.globalAlpha = 1; } } L('rgba(30,30,24,.22)', .03, x, y, x + 1, y, x + 1, y + 1); }
     else if (k === 'water') { c.globalAlpha = .28; for (let i = 0; i < 2; i++) { const a = hash(x, y, i + 3), b = hash(x, y, i + 7); L('#a9c4b2', .03, x + a * .5, y + b, x + a * .5 + .4, y + b); } if (h > .9) O('#6f8b4c', x + .5, y + .5, .22, .15); c.globalAlpha = 1; }
@@ -27,11 +28,13 @@ function bake(m, S, r) {
   for (let x = 1; x < 59; x += 3) R('#c9b064', x, 33, 1.7, .12); R('#b8b19b', 1, 28.86, 58, .18); R('#b8b19b', 1, 38, 58, .18); for (let i = 0; i < 9; i++) R('rgba(214,208,188,.6)', 49.4 + i * .55, 29.3, .3, 8.4);
   R('#4a4b43', 1, 53.05, 58, .35); for (let x = 1; x < 59; x += 1) L('#2c2d28', .06, x + .5, 53.05, x + .5, 53.4);
   }
+  if (m.builds && window.ROOMART) ROOMART.under(K, m, X0, Y0, X1, Y1);
   // กำแพงและตึก
   for (let y = Y0; y < Y1; y++) for (let x = X0; x < X1; x++) { const v = m.solid[y * W + x]; if (v !== 1 && v !== 2) continue; const h = hash(x, y, 2), dn = y + 1 < H && m.solid[(y + 1) * W + x] !== 1;
     if (v === 1) { R('#59605a', x, y, 1.01, 1.01);
       if (m.builds && ART.rooms) ART.rooms(c, m.tint[y * W + x] === 7 ? 15 : 14, x, y, 1, 1);
-      c.globalAlpha = .12 * h; R('#000', x, y, 1, 1); c.globalAlpha = 1; if (dn) { R(m.tint && ART.face[m.tint[y * W + x]] || '#a49a80', x, y + .5, 1.01, .5); R('rgba(56,64,50,.55)', x, y + .86, 1.01, .14); if (h > .55) { c.globalAlpha = .35; R('#5b5d49', x + h * .6, y + .5, .16, .3 + h * .15); c.globalAlpha = 1; } R('#c3bca4', x, y + .48, 1.01, .05); } if (y && m.solid[(y - 1) * W + x] !== 1) R('#757c73', x, y, 1.01, .08); }
+      if (m.builds && window.ROOMART) ROOMART.cap(R, m, x, y);
+      c.globalAlpha = .12 * h; R('#000', x, y, 1, 1); c.globalAlpha = 1; if (dn) { if (!(m.builds && window.ROOMART && ROOMART.wall(R, m, x, y))) R(m.tint && ART.face[m.tint[y * W + x]] || '#a49a80', x, y + .5, 1.01, .5); R('rgba(56,64,50,.55)', x, y + .86, 1.01, .14); if (h > .55) { c.globalAlpha = .35; R('#5b5d49', x + h * .6, y + .5, .16, .3 + h * .15); c.globalAlpha = 1; } R('#c3bca4', x, y + .48, 1.01, .05); } if (y && m.solid[(y - 1) * W + x] !== 1) R('#757c73', x, y, 1.01, .08); }
     else if (m.floor[y * W + x] !== 'alley') { R('#6f7670', x, y + .3, 1.01, .4); R('#b9d3cf', x, y + .43, 1.01, .14); L('#4d534e', .05, x + .5, y + .3, x + .5, y + .7); } }
   if (!m.builds) for (const r of m.roofs) { R('#6d675b', r.x, r.y, r.w, r.h - .5); for (let i = 0; i < r.w * 3; i++) R(i % 2 ? 'rgba(0,0,0,.13)' : 'rgba(255,255,255,.05)', r.x + i / 3, r.y, .17, r.h - .5); R('#8b3f33', r.x + 1.5 + r.i % 3, r.y + 3 + r.i, 2.2, 1.4); c.globalAlpha = .5; R('#8a5a3c', r.x + r.i * 1.1, r.y + 7, 1.2, 3); c.globalAlpha = 1; O('#3a3f3c', r.x + 6.5, r.y + 8, .8); O('#8f9a98', r.x + 6.5, r.y + 7.9, .68); O('#a9b3b0', r.x + 6.4, r.y + 7.8, .4); R('#a49a80', r.x, r.y + r.h - .5, r.w, .5); R('rgba(56,64,50,.55)', r.x, r.y + r.h - .14, r.w, .14); R('#4f7a6c', r.x + 1, r.y - .55, r.w - 2, .6); for (let i = 0; i < (r.w - 2) * 2; i += 2) R('#c9c1a4', r.x + 1 + i / 2, r.y - .55, .5, .6); }
 
@@ -64,7 +67,7 @@ function bake(m, S, r) {
     speaker: p => { const x = p.x + .5, y = p.y + .5; O('#33342f', x + .05, y + .05, .24); O('#a8a493', x, y, .2); for (const a of [.7, 2.44, 3.84, 5.58]) { c.save(); c.translate(x, y); c.rotate(a); c.fillStyle = '#5f7d74'; c.beginPath(); c.moveTo(.12, -.09); c.lineTo(.62, -.3); c.lineTo(.62, .3); c.lineTo(.12, .09); c.fill(); O('#c9c1a4', .62, 0, .08, .3); c.restore(); } },
   };
   for (const p of m.props) if (!p.gone && p.x < bx1 + 3 && p.x + p.w > bx0 - 3 && p.y < by1 + 3 && p.y + p.h > by0 - 3) ART.more[p.k] ? ART.more[p.k](p, K) : P[p.k](p);
-  if (m.builds) { ART.deco(K, m, X0, Y0, X1, Y1, 1); return cv; }
+  if (m.builds) { if (window.ROOMART) ROOMART.over(K, m, X0, Y0, X1, Y1); ART.deco(K, m, X0, Y0, X1, Y1, 1); return cv; }
   // ป้าย และสายไฟ
   R('#7a2c22', 36, 27.5, 11, 1.02); for (let i = 0; i < 22; i++) R(i % 2 ? '#c9c1a4' : '#8f3427', 36 + i * .5, 28.35, .5, .35); txt('ร้านชำ ป้าแดง', 41.5, 28.02, .74, '#f0dfb0');
   R('#33403c', 50.4, 44.6, 4.4, .75); txt('เสียงตามสาย', 52.6, 44.97, .46, '#e0b04e');

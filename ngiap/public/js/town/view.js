@@ -454,6 +454,7 @@ class TownView extends View {
     const k = j * 100 + i; let e = this.ch.get(k); if (e) { this.ch.delete(k); this.ch.set(k, e); return e; } e = ART.bake(this.m, this.S, [i * N, j * N, i * N + N, j * N + N]); this.ch.set(k, e); if (this.ch.size > 36) { const o = this.ch.keys().next().value, d = this.ch.get(o); d.width = d.height = 0; this.ch.delete(o); } return e; }
   dirty(x, y) { for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) this.ch.delete((Math.floor(y / N) + j) * 100 + Math.floor(x / N) + i); }
   ground(c, m, x0, y0, w, h) {
+    if (m !== this.m) this.bake(m);
     const a = Math.max(0, Math.floor(x0 / N)), b = Math.max(0, Math.floor(y0 / N)), a1 = Math.min(m.W / N - 1, Math.floor((x0 + w) / N)), b1 = Math.min(m.H / N - 1, Math.floor((y0 + h) / N)); for (let j = b; j <= b1; j++) for (let i = a; i <= a1; i++) c.drawImage(this.chunk(i, j), i * N, j * N, N + .02, N + .02); if (this.g0) TIDE.ground(this.g0, c, x0, y0, w, h);
     // อบแผ่นข้างหน้าไว้ก่อน ทีละแผ่นต่อเฟรม
     for (let j = b - 1; j <= b1 + 1; j++) for (let i = a - 1; i <= a1 + 1; i++) if (i >= 0 && j >= 0 && i < m.W / N && j < m.H / N && !this.ch.has(j * 100 + i)) { this.chunk(i, j); return; }

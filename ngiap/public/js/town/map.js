@@ -1,7 +1,7 @@
 // เมืองเดิม 256 ช่องแรก (OW) + ฝั่งตะวันออก (east.js): ต่อจากแบบห้องสำเร็จ · มีแต่ข้อมูล ไม่มีภาพ · solid ใช้เลขเดียวกับ ../map.js
 // แบบห้องเขียนเป็นตัวอักษร แถวล่างสุด = หน้าบ้าน · ตัวอักษรเดียวกันที่ติดกัน = ของชิ้นเดียว
 (root => {
-const SO = typeof module !== 'undefined' ? require('./south.js') : root.SOUTH, LO = typeof module !== 'undefined' ? require('./upper.js') : root.LOFT, CP = typeof module !== 'undefined' ? require('./cop.js') : root.COP, SC = typeof module !== 'undefined' ? require('./school.js') : root.SCHOOL, ET = typeof module !== 'undefined' ? require('./estate.js') : root.ESTATE, FU = typeof module !== 'undefined' ? require('./fuel.js') : root.FUEL, PY = typeof module !== 'undefined' ? require('./paddy.js') : root.PADDY, EA = typeof module !== 'undefined' ? require('./east.js') : root.EAST, W = 512, H = 384, OW = 256;
+const RM = typeof module !== 'undefined' ? require('./rooms.js') : root.ROOMS, SO = typeof module !== 'undefined' ? require('./south.js') : root.SOUTH, LO = typeof module !== 'undefined' ? require('./upper.js') : root.LOFT, CP = typeof module !== 'undefined' ? require('./cop.js') : root.COP, SC = typeof module !== 'undefined' ? require('./school.js') : root.SCHOOL, ET = typeof module !== 'undefined' ? require('./estate.js') : root.ESTATE, FU = typeof module !== 'undefined' ? require('./fuel.js') : root.FUEL, PY = typeof module !== 'undefined' ? require('./paddy.js') : root.PADDY, EA = typeof module !== 'undefined' ? require('./east.js') : root.EAST, W = 512, H = 384, OW = 256;
 // ตัวอักษร: [ภาพ, solid, ชื่อตู้ (มี = ค้นได้)]
 const PIECE = { s: ['sofa', 3, 'ใต้โซฟา'], t: ['table', 3], c: ['cab', 4, 'ตู้'], b: ['bed', 3], k: ['sink', 3, 'ครัว'], f: ['fridge', 4, 'ตู้เย็น'], a: ['altar', 4], h: ['shelf', 4, 'ชั้นวางของ'], o: ['counter', 3, 'หลังเคาน์เตอร์'], r: ['rack', 4, 'ชั้นเหล็ก'], x: ['crate', 4, 'ลังไม้'], j: ['jar', 3], u: ['chair', 3], e: ['bench', 3, 'โต๊ะช่าง'], l: ['pew', 3], v: ['stairs', 3], g: ['ctrl', 3], i: ['bars', 3], n: ['sdesk', 3] };
 const T = {
@@ -29,7 +29,9 @@ const T = {
   kuti: ['##W###D##', '#bb....j#', '#bb.....#', '#......k#', '#c.....k#', '#c......#', '###D##W##'],
 };
 Object.assign(T, SO.T, LO.T, CP.T, SC.T, ET.T, FU.T, PY.T, EA.T);
-const make = () => {
+// lay = ชุดผังในบ้าน: 1 ชุดเดิม (เมืองที่เริ่มก่อน 30 ธ.ค.) · 2 หลายแบบ (rooms.js) · ฝั่งตะวันออกใช้หลายแบบเสมอ
+const make = (lay = 1) => {
+  const fam = {};
   const solid = new Uint8Array(W * H), tint = new Uint8Array(W * H), floor = Array(W * H).fill('grass'), props = [], doors = [], boxes = [], roofs = [], signs = [], lamps = [], builds = [], beds = [], taps = [], wires = [], fish = [];
   let edge = OW; const at = (x, y) => y * W + x, fill = (x0, y0, x1, y1, f) => { for (let y = Math.max(0, y0); y <= Math.min(H - 1, y1); y++) for (let x = Math.max(0, x0); x <= Math.min(edge - 1, x1); x++) f(at(x, y), x, y); };
   const fl = (x0, y0, x1, y1, k) => fill(x0, y0, x1, y1, i => { floor[i] = k; }), so = (x0, y0, x1, y1, v) => fill(x0, y0, x1, y1, i => { solid[i] = v; });
@@ -38,7 +40,7 @@ const make = () => {
   const h2 = (x, y, s = 0) => { let n = Math.imul(x * 374761393 + y * 668265263 + s * 974711, 1274126177); n ^= n >>> 15; return ((Math.imul(n, 2246822519) ^ n >>> 13) >>> 0) / 4294967296; };
   // วางอาคาร: t แบบ · n ชื่อ · loot ชนิดของ · up = หันหน้าขึ้นเหนือ
   const put = (t, x, y, o = {}) => {
-    let g = T[t]; if (o.up) g = g.slice().reverse(); if (o.fx) g = g.map(r => [...r].reverse().join('')); const w = g[0].length, h = g.length, id = builds.length, b = { id, t, n: o.n || 'บ้าน', loot: o.loot || 'home', x, y, w, h, col: o.col ?? id % 6, wood: /^wood|^big|^kuti/.test(t) ? 1 : 0, story: o.story || '' }; builds.push(b); const seen = new Set();
+    const fk = t === 'row2' ? 'row1' : t, nth = fam[fk] = (fam[fk] ?? -1) + 1; let g = (lay > 1 || x >= OW) && RM.grid(T, t, nth) || T[t]; if (o.up) g = g.slice().reverse(); if (o.fx) g = g.map(r => [...r].reverse().join('')); const w = g[0].length, h = g.length, id = builds.length, b = { id, t, n: o.n || 'บ้าน', loot: o.loot || 'home', x, y, w, h, col: o.col ?? id % 6, wood: /^wood|^big|^kuti/.test(t) ? 1 : 0, story: o.story || '' }; Object.defineProperty(b, 'g', { value: g }); builds.push(b); const seen = new Set();
     const F = o.fl || (b.wood ? 'tileP' : t === 'vihara' ? 'tileR' : t === 'store' || t === 'garage' ? 'tileC' : id % 3 === 1 ? 'tileR' : id % 3 ? 'tileW' : 'tileG');
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
       const c = g[j][i], X = x + i, Y = y + j, k = at(X, Y); floor[k] = F; solid[k] = 0; tint[k] = b.wood ? 7 : t === 'vihara' ? 8 : 1 + b.col; if (c === '#') { solid[k] = 1; continue; } if (c === '.') continue;
@@ -117,13 +119,13 @@ const make = () => {
   // เมืองล่าง
   const south = SO.build({ W: OW, H, floor, solid, at, fl, so, fill, prop, box, put, row, road, clear, tree, pole, signs, wires, lamps, h2, props, south: builds.length });
   // ชั้น 2 ของห้องแถว (ต่อท้ายสุดเสมอ)
-  const upper = builds.length, loft = LO.build({ fl, so, prop, box, put, builds, taps }, south.steps);
+  const upper = builds.length, loft = LO.build({ fl, so, prop, box, put, builds, taps, lay }, south.steps);
 
   // โรงพัก โรงเรียน: เตรียมไว้ก่อน วางลงจริงตอนท้ายของการสร้างเมือง (site.js land)
   edge = W; fl(OW, 342, W - 1, H - 1, 'void'); so(OW, 0, W - 1, H - 1, 4); const K = { W, at, floor, solid, tint, fl, so, prop, box, put, L: { props, doors, boxes, roofs, signs, lamps, builds, beds, taps, wires } }, cop = CP.build(K), school = SC.build(K, [cop.cop]), estate = ET.build(K, [cop.cop, school.sch]), fuel = FU.build(K, [cop.cop, school.sch, estate.est]), paddy = PY.build(K, [cop.cop, school.sch, estate.est, fuel.gs]), east = EA.build({ ...K, clear, h2 }, [cop.cop, school.sch, estate.est, fuel.gs, paddy.pd]);
 
   const home = builds.find(b => b.n === 'บ้านเรา');
-  return { W, H, solid, tint, floor, props, doors, boxes, roofs, signs, lamps, builds, beds, taps, wires, fish, roads, decks, isles, home: home.id, ...south, ...loft, ...cop, ...school, ...estate, ...fuel, ...paddy, ...east, upper, siren: null, radio: { x: -9, y: -9 },
+  return { W, H, lay, solid, tint, floor, props, doors, boxes, roofs, signs, lamps, builds, beds, taps, wires, fish, roads, decks, isles, home: home.id, ...south, ...loft, ...cop, ...school, ...estate, ...fuel, ...paddy, ...east, upper, siren: null, radio: { x: -9, y: -9 },
     start: { x: home.x + 4.5, y: home.y + 6.5 }, starts: [[214, 47], [15, 34], [237, 122], [66, 226], [193, 163]], stairs: { x: -9, y: -9 }, ctrl: { x: 91.5, y: 156 }, speaker: { x: 110.5, y: 138.5 },
     // ผู้ติดเชื้อกลางแจ้ง [จำนวน, x0, y0, x1, y1]
     zones: [[26, 50, 23, 108, 48], [8, 120, 40, 168, 50], [12, 42, 65, 170, 74], [10, 50, 89, 110, 122], [6, 122, 90, 168, 122], [12, 42, 137, 170, 146], [5, 121, 160, 168, 200], [6, 50, 162, 110, 202], [3, 6, 22, 36, 62], [3, 6, 78, 36, 134], [3, 6, 150, 36, 203], [3, 182, 76, 214, 135], [3, 226, 76, 248, 136], [2, 182, 22, 250, 62], [3, 182, 148, 248, 203], [4, 6, 206, 250, 250], ...south.zones] };

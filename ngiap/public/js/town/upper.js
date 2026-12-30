@@ -3,7 +3,7 @@
 // บันได (m.steps ที่มี k): lad บันไดลิงในบ้าน · jump โดดจากดาดฟ้าลงหลังบ้าน ขึ้นกลับไม่ได้ · sill หน้าต่างกับเรือที่จอดหน้าบ้าน
 // g.loft.h = เลขบ้านที่ถอดกลอนฝาบันไดแล้ว (ที่เหลือลงกลอนจากข้างบน ต้องขึ้นทางอื่นก่อน) · m.over = ห้องชั้นบน → บ้านชั้นล่าง
 (root => {
-const hyp = Math.hypot;
+const hyp = Math.hypot, RM = typeof module !== 'undefined' ? require('./rooms.js') : root.ROOMS;
 const F = s => s.trim().split('\n').map(r => r.trim());
 // แถวบน = ฝั่งดาดฟ้า แถวล่าง = ฝั่งถนน
 const T = {
@@ -54,13 +54,14 @@ const DEEP = 13, ROWS = [
 // ช่องที่ยืนปีนบันไดในบ้านชั้นล่าง ชิดผนังด้านเหนือเสมอ
 const cell = (t, up) => up ? t === 'row2' ? [2, 5] : [7, 1] : t === 'row1' ? [5, 6] : t === 'row2' ? [2, 9] : [5, 5];
 function build(K, steps) {
-  const { fl, so, prop, box, put, builds, taps } = K, over = {}, strips = [], ground = builds.slice(), add = o => steps.push({ ...o, i: steps.length });
+  const { fl, so, prop, box, put, builds, taps, lay } = K, over = {}, strips = [], ground = builds.slice(), add = o => steps.push({ ...o, i: steps.length });
   for (const [n, R] of ROWS.entries()) {
     const L = ground.filter(b => b.y === R.y && b.x >= R.x && b.x < R.x + 57), W = L.length * 8 + 1, dx = R.X - R.x, dy = R.Y - R.y, ry = (r, h = 1) => R.up ? R.Y + DEEP - r - h : R.Y + r; strips.push({ x: R.X, y: R.Y, w: W, h: DEEP, n });
     fl(R.X, R.Y, R.X + W - 1, R.Y + DEEP - 1, 'slab'); so(R.X, R.Y, R.X + W - 1, R.Y + DEEP - 1, 0);
     L.forEach((b, i) => {
-      const u = put(R.t[i], R.X + i * 8, R.up ? R.Y : R.Y + 4, { n: b.n + ' ชั้น 2', loot: R.loot, up: R.up, col: b.col, story: R.story === i ? 'loft' : '' }); u.top = 1; over[u.id] = b.id; const fy = R.up ? R.Y : R.Y + DEEP - 1; prop('pane', u.x + 3, fy, 3, 1, 0);
-      const [cx, cy] = cell(b.t, R.up), a = [b.x + cx + .5, b.y + cy + .5], c = [a[0] + dx, a[1] + dy]; prop('ladder', b.x + cx, b.y + cy - 1, 1, 2, 0); prop('hatch', u.x + cx, R.Y + cy, 1, 1, 0);
+      let t = R.t[i], at = null; if (lay > 1) for (const k of [t, 'up1', 'up2', 'up3']) { const q = RM.ladder(b, R.up ? T[k].slice().reverse() : T[k], R.up ? 0 : 4); if (q && !at) { at = q; t = k; } }
+      const u = put(t, R.X + i * 8, R.up ? R.Y : R.Y + 4, { n: b.n + ' ชั้น 2', loot: R.loot, up: R.up, col: b.col, story: R.story === i ? 'loft' : '' }); u.top = 1; over[u.id] = b.id; const fy = R.up ? R.Y : R.Y + DEEP - 1; prop('pane', u.x + 3, fy, 3, 1, 0);
+      const [cx, cy] = at || cell(b.t, R.up), a = [b.x + cx + .5, b.y + cy + .5], c = [a[0] + dx, a[1] + dy]; prop('ladder', b.x + cx, b.y + cy - 1, 1, 2, 0); prop('hatch', u.x + cx, R.Y + cy, 1, 1, 0);
       add({ k: 'lad', b: b.id, x: a[0], y: a[1], to: c, n: 'ปีนขึ้นชั้น 2', up: 1 }); add({ k: 'lad', b: b.id, x: c[0], y: c[1], to: a, n: 'ลงชั้นล่าง', up: 0 });
       add({ k: 'sill', b: b.id, x: u.x + 4.5, y: fy + (R.up ? 1.5 : -.5), to: [b.x + 4.5, R.up ? b.y - 1.5 : b.y + DEEP + 1.5], n: 'ลงเรือ', up: 0 });
     });

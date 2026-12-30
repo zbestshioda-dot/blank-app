@@ -170,7 +170,7 @@ ok('ฝั่งตะวันออก: สองจอเห็นบ้า�
 });
 ok('ห้องใหม่สุ่มบ้านเกิด: เพื่อนเริ่มบ้านเดียวกัน ทุกจอรู้ว่าบ้านไหน เซฟแล้วไม่เปลี่ยน', () => {
   const { TownWorld } = require('../server/town.js'), { TNet } = require('../public/js/town/net.js'), SP = require('../public/js/town/spawn.js'), sides = new Set(); for (let k = 0; k < 40 && sides.size < 2; k++) { const w = new TownWorld('R' + k); if (w.g.m.home === SP.OLD || sides.has(w.g.p.x > 256)) continue; const S = [], N = [0, 1].map(() => { let o; const n = new TNet('x?', null, class { constructor() { this.readyState = 1; o = this; } send() { } close() { } }); S.push(w.join(null, m => o.onmessage({ data: JSON.stringify(m) }))); return n; }); for (let i = 0; i < 6; i++) w.tick(); sides.add(w.g.m.start.x > 256);
-    for (const s of S) assert.equal(w.g.inside(s.p.x, s.p.y), w.g.m.home); for (const n of N) { assert.equal(n.m.home, w.g.m.home); assert.deepEqual(n.m.start, w.g.m.start); assert.equal(n.goalT, w.g.goalT); } const u = TownWorld.unpack(JSON.parse(JSON.stringify(w.pack()))); assert.equal(u.g.m.home, w.g.m.home); }
+    for (const s of S) assert.equal(w.g.inside(s.p.x, s.p.y), w.g.m.home); for (const n of N) { assert.equal(n.m.home, w.g.m.home); assert.equal(n.m.lay, 2); assert.deepEqual(n.m.boxes.map(b => [b.x, b.y, b.loot]), w.g.m.boxes.map(b => [b.x, b.y, b.loot])); assert.equal(n.doorAt(w.g.m.doors[90].x, w.g.m.doors[90].y), n.m.doors[90]); assert.deepEqual(n.m.start, w.g.m.start); assert.equal(n.goalT, w.g.goalT); } const u = TownWorld.unpack(JSON.parse(JSON.stringify(w.pack()))); assert.equal(u.g.m.home, w.g.m.home); }
   assert.equal(sides.size, 2);
 });
 ok('แผล 6 ส่วน: เจ้าของเห็นแผลตัวเอง เลือกพันได้ เพื่อนไม่รู้ ไม่ส่งทุกก้าว', () => {
