@@ -72,5 +72,16 @@ const PAPER = {
   mat: { n: 'ลายมือหลวงตา', p: ['"ข้าวต้มมัด เก็บได้หลายวัน ใครเดินทางไกลหยิบไปได้ ไม่ต้องบอก"', '"ถ้าหมดแล้วมีคนมาอีก ก็ทำเพิ่ม"'] },
   jerk: { n: 'ใบจดงานศาลา', p: ['"ข้าวเหลือจากงานบุญ ตากแห้งไว้แจก บ้านที่มีคนแก่ก่อน"', 'รายชื่อ 9 หลัง ขีดออกแล้ว 3 หลัง'] },
 }; for (const k in PAPER) I['p_' + k] = { n: 'โน้ต ' + RCP.find(r => r.id === k).name, g: 'book', w: .01, rec: k };
-const ITEMS = { PAPER, DAY, MIN, I, WPN, WX, KIND, RCP, CAT, L, STORY }; if (typeof module !== 'undefined') module.exports = ITEMS; else root.ITEMS = ITEMS;
+// Each slot uses two bits, zero is the default outfit. Keep order stable for saves.
+const WEAR = [
+  ['plaid', 'denim', 'sport'],
+  ['cargo', 'jeans', 'khaki'],
+  ['sneaker', 'combat', 'rubber']
+];
+const labels = ['เสื้อลายสก๊อต', 'เสื้อยีนส์', 'เสื้อกีฬา', 'กางเกงคาร์โก้', 'กางเกงยีนส์', 'กางเกงสีกากี', 'รองเท้าผ้าใบ', 'รองเท้าคอมแบต', 'รองเท้าบูตยาง'];
+WEAR.forEach((row, slot) => row.forEach((k, i) => {
+  I[k] = { n: labels[slot * 3 + i], g: 'wear', w: [.3, .5, .6][slot], slot, style: i + 1 };
+}));
+const worn = (p, slot) => WEAR[slot][((p.outfit >> (2 * slot)) & 3) - 1];
+const ITEMS = { WEAR, worn, PAPER, DAY, MIN, I, WPN, WX, KIND, RCP, CAT, L, STORY }; if (typeof module !== 'undefined') module.exports = ITEMS; else root.ITEMS = ITEMS;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -99,4 +99,31 @@ ok('แบบของเมือง หมอก ที่ซ่อน แล�
   const KD = require('../public/js/town/kinds.js'), SH = require('../public/js/town/stash.js'), SY = require('../public/js/town/sky.js'), { DAY } = require('../public/js/town/items.js'), q = new TownWorld('u', 7); q.tune({ hard: 2, tide: 1 }); assert.deepEqual([q.g.hard, q.g.tide], [2, 1]); assert.deepEqual([a.hard, a.tide, a.skyS], [g.hard, g.tide, g.skyS]); assert.deepEqual(SH.row(a), J(SH.row(g)));
   calm(); for (const p of [A(), B()]) { p.st = ''; p.hp = 100; p.food = p.water = p.wake = 95; p.act = null; p.open = null; p.inf = -1; } const s = g.stash[0], i = 'st0'; A().read = A().read.filter(k => k !== i); s.o = 0; A().x = s.x; A().y = s.y; run(.6); a.use(); run(2); assert.equal(g.stash[0].o, 1); assert.equal(a.stash[0].o, 1); assert.equal(b.stash[0].o, 1); assert(a.piles.some(o => o.id === g.stash[0].q)); assert(SH.page(a, i));
   A().x = 30; A().y = 230; B().x = 31; B().y = 230; const L = [[33, 226, 1], [34, 230, 3]].map(([x, y, k]) => { const z = KD.turn(g.addZ(x, y), k); z.st = 'inv'; z.tx = x; z.ty = y; z.sub = 0; return z; }), w2 = KD.turn(g.addZ(28, 233), 2); w2.st = 'idle'; run(.2); w2.sub = 1; const K = c => c.z.filter(z => z.st !== 'dead').map(KD.kind).sort().join(); assert.equal(K(a).replace('0', '2').split(',').length, 3); assert(K(a).includes('1') && K(a).includes('3')); let d = 2; while (!SY.foggy(g, d)) d++; const ck = g.ck; g.ck = (d - 1) * DAY + 60; run(.3); assert(Math.abs(SY.fog(a) - SY.fog(g)) < .1); g.ck = ck; void L; calm(); run(.3); });
+ok('เพื่อนเห็นอุปกรณ์ที่สวมอยู่', () => {
+  ready();
+  const p = A(), saved = { bag: p.bag, coat: p.coat, guard: p.guard };
+  for (const bag of ['school', 'sewn', 'haver', 'hike', '']) {
+    Object.assign(p, { bag, coat: bag ? 1 : 0, guard: bag ? 3 : 0 });
+    run(.2);
+    const other = b.ps.find(q => q.id === p.id);
+    assert.deepEqual([other.bag, !!other.coat, !!other.guard], [bag, !!bag, !!bag]);
+  }
+  Object.assign(p, saved);
+});
+ok('เปลี่ยนเสื้อผ้าแล้วทั้งสองจอเห็นชุดตรงกัน', () => {
+  ready();
+  for (const k of ['sport','khaki','rubber']) g.gain(A(), g.mk(k));
+  run(.3);
+  const check = n => {
+    run(.3);
+    assert.equal(A().outfit, n);
+    assert.equal(a.p.outfit, n);
+    assert.equal(b.ps.find(p => p.id === A().id).outfit, n);
+  };
+  for (const [k, n] of [['sport', 3], ['khaki', 15], ['rubber', 63]]) {
+    a.do({ c: 'use', i: a.p.inv.findIndex(e => e.k === k) });
+    check(n);
+  }
+  a.do({ c: 'unwear', k: 'khaki' }); check(51);
+});
 console.log('ผ่าน', n);

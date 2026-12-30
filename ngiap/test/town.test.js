@@ -217,4 +217,33 @@ ok('บ้านที่ถูกค้นแล้ว: ในตู้เห�
   for (let s = 1; s < 25; s++) { const g = new Town(s * 131); A.equal(g.stash.length, 3); const B = new Set(g.stash.map(q => q.b)); for (const id of [...Object.keys(g.arms), ...Object.keys(g.shelf), g.serum]) A(!B.has(g.m.boxes[+id].b), 'ของสำคัญอยู่ในบ้านที่ถูกค้น'); A(!B.has(g.m.home)); }
   const g = calm(), p = g.p, R = reach(g); for (let w = 0; w < SH.SPOT.length; w++) { const [x, y] = SH.spot(g, w); A(R(x, y), SH.SPOT[w]); A(g.inside(x, y) < 0); }
   const q = g.stash[0], B = g.m.boxes.filter(b => b.b === q.b && b.loot !== 'pots'); A(B.every(b => b.items && b.items.length < 2)); p.x = q.x; p.y = q.y; A(R(q.x, q.y)); const n0 = g.piles.length; let k = 0; while (!g.read.includes('st0') && k++ < 9) { p.act = null; const n = g.near(); if (n.k === 'note') g.use(); else p.x += .01; run(g, 1); } A(g.read.includes('st0'), 'อ่านโน้ตไม่ได้ ' + JSON.stringify(g.near())); A.equal(g.piles.length, n0 + 1); A(SH.page(g, 'st0').p[1].includes(SH.SPOT[q.w])); const o = g.piles.find(o => o.id === q.q); A.equal(o.items.length, SH.LOOT[q.k].length); const h = Town.unpack(JSON.parse(JSON.stringify(g.pack()))); A.equal(h.stash[0].o, 1); A(h.notes.some(n => n.s === 'st1')); h.p.x = o.x; h.p.y = o.y; h.z.length = 0; h.p.cap = 99; h.p.open = o.id; h.do({ c: 'all' }); run(h, .2); A.equal(h.stash[0].o, 2); });
+ok('เสื้อผ้า สลับ ถอด โหลดเซฟ และคืนของเมื่อเสียชีวิต', () => {
+  const g = calm(), p = g.p;
+  const shop = g.m.boxes.filter(b => g.m.builds[b.b]?.loot === 'cloth' && ['h','r'].includes(b.loot));
+  for (const b of shop) g.roll(b);
+  const all = X.WEAR.flat();
+  for (const k of all) {
+    A(shop.some(b => b.items.some(e => e.k === k)));
+    g.gain(p, g.mk(k));
+  }
+  const use = k => g.do({ c: 'use', i: p.inv.findIndex(e => e.k === k) });
+  const weight = p.w8;
+  for (const k of all) {
+    A(use(k)); A.equal(X.worn(p, X.I[k].slot), k);
+    A(Math.abs(p.w8 - weight) < 1e-6);
+  }
+  const old = JSON.parse(JSON.stringify(g.pack()));
+  A.equal(Town.unpack(old).p.outfit, 63);
+  delete old.ps[0].outfit; A.equal(Town.unpack(old).p.outfit, 0);
+  A(!g.do({ c: 'unwear', k: 'plaid' }));
+  A(g.do({ c: 'unwear', k: 'sport' }));
+  A(!g.do({ c: 'unwear', k: 'sport' }));
+  A.equal(g.has(p, 'sport'), 1);
+  A.equal(X.worn(p, 2), 'rubber');
+  g.gain(p, g.mk('coat')); A(use('coat')); A(g.do({ c: 'unwear', k: 'coat' }));
+  A.equal(p.coat, 0); A.equal(g.has(p,'coat'), 1);
+  g.die(p);
+  const loot = g.z.find(z => z.me).bag;
+  for (const k of all) A.equal(loot.filter(e => e.k === k).reduce((n,e) => n + e.n, 0), 1);
+});
 console.log('ผ่าน', n);

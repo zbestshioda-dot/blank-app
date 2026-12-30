@@ -28,10 +28,10 @@ class Town extends Game {
     // รอบบ้านเราเบาบางกว่า ไกลออกไปค่อยแน่น: คนใหม่มีที่หัดก่อน
     this.z = this.z.filter(z => { const d = hyp(z.x - s.x, z.y - s.y); return this.rnd() > Math.max(.1, .78 * cl(1 - (d - 20) / 80, 0, 1)); });
     // ของตั้งต้นในบ้านเรา: พอให้เริ่มได้ทุกคน
-    const H = m.boxes.filter(b => b.b === m.home), put = (l, a) => { const b = H.find(b => b.loot === l); b.items = a.map(([k, n = 1]) => this.mk(k, n)); }; put('c', [['school'], [this.rnd() < .5 ? 'bat' : 'broom'], ['cloth', 2]]); put('k', [['can'], ['lighter'], ['hammer']]); put('f', [['water', 2], ['banana', 2]]); put('s', [['batt'], ['aid']]); BK.spawn(this, this.sd || 1); EL.cars(m, this.sd || 1); EL.spawn(this, this.sd || 1); GN.seed(this, this.sd || 1); KN.seed(this, this.sd || 1); MT.spawn(this, this.sd || 1); BT.spawn(this, this.sd || 1); BK.carts(this, this.sd || 1); HN.spawn(this); WD.seed(this); KD.seed(this, this.sd || 1); SH.seed(this, this.sd || 1); this.heat = 0;
+    const H = m.boxes.filter(b => b.b === m.home), put = (l, a) => { const b = H.find(b => b.loot === l); b.items = a.map(([k, n = 1]) => this.mk(k, n)); }; put('c', [['school'], [this.rnd() < .5 ? 'bat' : 'broom'], ['cloth', 2], ['plaid'], ['cargo'], ['sneaker']]); put('k', [['can'], ['lighter'], ['hammer']]); put('f', [['water', 2], ['banana', 2]]); put('s', [['batt'], ['aid']]); BK.spawn(this, this.sd || 1); EL.cars(m, this.sd || 1); EL.spawn(this, this.sd || 1); GN.seed(this, this.sd || 1); KN.seed(this, this.sd || 1); MT.spawn(this, this.sd || 1); BT.spawn(this, this.sd || 1); BK.carts(this, this.sd || 1); HN.spawn(this); WD.seed(this); KD.seed(this, this.sd || 1); SH.seed(this, this.sd || 1); this.heat = 0;
   }
   drop1(x0, y0, x1, y1, s, far) { for (let k = 0; k < 60; k++) { const x = x0 + this.rnd() * (x1 - x0 + 1), y = y0 + this.rnd() * (y1 - y0 + 1); if (this.free(x, y, .32) && hyp(x - s.x, y - s.y) > far && !this.z.some(z => Math.abs(z.x - x) < 1.2 && Math.abs(z.y - y) < 1.2)) return this.addZ(x, y); } return null; }
-  newP(id) { return { ...super.newP(id), inv: [], bag: '', belt: [null, null, null, null], food: 80, water: 75, wake: 90, batt: 70, torch: 0, wound: 0, leg: 0, ill: 0, inf: -1, hold: 0, where: '', since: 0, arm: 0, guard: 0, open: null, srch: 0, slp: 0, cough: 20, born: this.ck, kills: 0, w8: 0, cap: 8, zip: 0, joy: 0, read: [], drag: 0, out: 0, by: 0, mind: 80, wet: 0, gore: 0, chill: 0, meal: [], day: 0, td: LF.today(), diary: [], rt: 0, tuned: -1e9, seen: [], job: '', sk: SK.LINE.map(() => 0), ec: 1, hc: 1, soft: 1, see: null, wx: -1, bike: '', pas: 0, vel: 0, eng: 0, dash: null, crop: '', know: [], bks: {}, tore: {}, coat: 0, tr: [], gut: 9 }; }
+  newP(id) { return { ...super.newP(id), inv: [], bag: '', outfit: 0, belt: [null, null, null, null], food: 80, water: 75, wake: 90, batt: 70, torch: 0, wound: 0, leg: 0, ill: 0, inf: -1, hold: 0, where: '', since: 0, arm: 0, guard: 0, open: null, srch: 0, slp: 0, cough: 20, born: this.ck, kills: 0, w8: 0, cap: 8, zip: 0, joy: 0, read: [], drag: 0, out: 0, by: 0, mind: 80, wet: 0, gore: 0, chill: 0, meal: [], day: 0, td: LF.today(), diary: [], rt: 0, tuned: -1e9, seen: [], job: '', sk: SK.LINE.map(() => 0), ec: 1, hc: 1, soft: 1, see: null, wx: -1, bike: '', pas: 0, vel: 0, eng: 0, dash: null, crop: '', know: [], bks: {}, tore: {}, coat: 0, tr: [], gut: 9 }; }
   knows(r) { return KN.known(this, this.p, r); }
   skills(p) { return p.sk.map(SK.shown); }
   // สมุดวิชา: 1 จดได้ 2 อ่านได้ (หน้าเว็บตอนออนไลน์ได้ค่านี้จากเซิร์ฟเวอร์)
@@ -95,7 +95,11 @@ class Town extends Game {
   has(p, k) { let n = 0; for (const e of p.inv) if (e.k === k) n += e.n; return n; }
   lose(p, k, n = 1) { for (const e of p.inv) if (e.k === k && n > 0) { const q = Math.min(n, e.n); e.n -= q; n -= q; } p.inv = p.inv.filter(e => e.n > 0); this.tidy(p); return n <= 0; }
   gain(p, e) { if (isW(e.k) && p.ws.length < 4 && !(p.arm && wx(e.k).two)) { p.ws.push({ k: e.k, hp: e.hp, cap: e.cap }); if (!GN.is(p.ws[p.w].k) && WEAPON[e.k].d > WEAPON[p.ws[p.w].k].d) p.w = p.ws.length - 1; } else if (I[e.k].cap && I[e.k].cap > (p.bag ? I[p.bag].cap : 0)) { if (p.bag) this.put(p.inv, this.mk(p.bag)); p.bag = e.k; if (e.n > 1) this.put(p.inv, { ...e, n: e.n - 1 }); } else { this.put(p.inv, e); if (['aid', 'water', 'can'].includes(e.k)) { const s = p.belt.indexOf(null); if (s >= 0 && !p.belt.includes(e.k)) p.belt[s] = e.k; } } this.tidy(p); }
-  tidy(p) { let w = 0; for (const e of p.inv) w += I[e.k].w * e.n; for (const e of p.ws) if (I[e.k]) w += I[e.k].w; p.w8 = w; p.cap = 8 + (p.bag ? I[p.bag].cap : 0) - (p.food < 25 ? 2 : 0) + SK.carry(p); const r = w / p.cap; p.slow = (r > 1 ? Math.max(.45, 1 - (r - 1) * 1.3) : 1) * (p.leg > 0 ? p.leg > 2 ? .7 : .9 : 1); p.norun = r > 1.3 || p.leg > 2 ? 1 : 0; p.bottle = this.has(p, 'bottle') + this.has(p, 'rattle'); p.aid = this.has(p, 'aid'); }
+  tidy(p) { let w = 0; for (const e of p.inv) w += I[e.k].w * e.n; for (const e of p.ws) if (I[e.k]) w += I[e.k].w; for (let i = 0; i < X.WEAR.length; i++) {
+      const k = X.worn(p, i);
+      if (k) w += I[k].w;
+    }
+    p.w8 = w; p.cap = 8 + (p.bag ? I[p.bag].cap : 0) - (p.food < 25 ? 2 : 0) + SK.carry(p); const r = w / p.cap; p.slow = (r > 1 ? Math.max(.45, 1 - (r - 1) * 1.3) : 1) * (p.leg > 0 ? p.leg > 2 ? .7 : .9 : 1); p.norun = r > 1.3 || p.leg > 2 ? 1 : 0; p.bottle = this.has(p, 'bottle') + this.has(p, 'rattle'); p.aid = this.has(p, 'aid'); }
   foods(p) { return p.inv.reduce((a, e) => a + (I[e.k].g === 'food' ? e.n : 0), 0); }
   stock(k) { let n = this.has(this.p, k); for (const b of this.m.boxes) if (b.b === this.base && b.items) for (const e of b.items) if (e.k === k) n += e.n; return n; }
   bx(id) { return typeof id === 'number' ? this.m.boxes[id] : this.piles.find(q => q.id === id); }
@@ -106,6 +110,11 @@ class Town extends Game {
     const s = b.b >= 0 ? this.m.builds[b.b].loot : '', q = L[s + '.' + b.loot] || L[b.loot], mul = (this.crew > 4 ? 1.5 : this.crew > 2 ? 1 : .8) * [1.3, 1, .7][this.hard]; b.items = []; let n = q.n[0] + Math.floor(this.rnd() * (q.n[1] - q.n[0] + 1)); n = Math.floor(n * mul + this.rnd()); if (n < q.n[0] && this.rnd() < .7) n = q.n[0]; const sum = q.of.reduce((a, e) => a + e[1], 0);
     const old = b.loot === 'f' ? Math.max(0, this.ck - this.power) + Math.min(this.ck, this.power) * .25 : b.grow ? 0 : this.ck;
     for (let i = 0; i < n; i++) { let r = this.rnd() * sum; for (const [k, w, a = 1, z = a] of q.of) if ((r -= w) <= 0) { this.put(b.items, this.mk(k, a + Math.floor(this.rnd() * (z - a + 1)), this.ck - old)); break; } } if (b.key != null) b.items.unshift({ k: 'key', n: 1, b: b.key }); if (b.id === this.serum || b.b === this.m.lab && b.id === WD.vial(this)) b.items.push(this.mk('serum')); if (b.loot === 'f') b.cold = undefined; GN.stock(this, b); KN.stock(this, b); MT.stock(this, b);
+    if (s === 'cloth' && ['h', 'r'].includes(b.loot)) {
+      const racks = this.m.boxes.filter(o => o.b === b.b && ['h', 'r'].includes(o.loot));
+      const slot = racks.findIndex(o => o.id === b.id);
+      for (const k of X.WEAR[slot] || []) this.put(b.items, this.mk(k));
+    }
   }
 
   // ---------- คำสั่ง ----------
@@ -125,6 +134,18 @@ class Town extends Game {
       case 'arm': if (p.ws[m.i]) p.w = m.i; return 1;
       case 'ditch': if (!p.inv.length && !p.bag) return 0; { const L = HN.loose(this, p.x, p.y, p.inv); if (p.bag) L.push(this.mk(p.bag)); if (L.length) this.pile(p.x, p.y, L).mine = 1; p.inv = []; p.bag = ''; this.tidy(p); this.emit({ k: 'ditch' }); } return 1;
       case 'belt': p.belt[m.s] = m.k || null; return 1;
+      case 'unwear': {
+        if (p.act || p.grabs.length) return 0;
+        if (m.k === 'coat' && p.coat) p.coat = 0;
+        else {
+          const d = I[m.k];
+          if (d?.g !== 'wear' || X.worn(p, d.slot) !== m.k) return 0;
+          p.outfit &= ~(3 << (2 * d.slot));
+        }
+        this.put(p.inv, this.mk(m.k));
+        this.tidy(p);
+        return 1;
+      }
       case 'use': return e ? this.eat(p, e) : 0;
       case 'quick': { const k = p.belt[m.s], q = k && p.inv.find(x => x.k === k); return q ? this.eat(p, q) : 0; }
       case 'craft': { const r = RCP.find(r => r.id === m.id); if (p.bike) return this.no('จอดรถก่อน'); if (!r || p.act || p.grabs.length || !this.can(r).ok) return 0; p.act = { k: 'craft', t: 0, d: r.t, r: r.id, tick: 0 }; return 1; }
@@ -149,12 +170,21 @@ class Town extends Game {
   // กิน ดื่ม ใช้ วาง
   eat(p, e) {
     const d = I[e.k], one = () => this.lose(p, e.k); if (p.act || p.grabs.length) return 0;
+    if (d.g === 'wear') {
+      const old = X.worn(p, d.slot), shift = 2 * d.slot;
+      if (old === e.k) return this.no('ใส่อยู่แล้ว');
+      one();
+      if (old) this.put(p.inv, this.mk(old));
+      p.outfit = (p.outfit & ~(3 << shift)) | (d.style << shift);
+      this.tidy(p);
+      return 1;
+    }
     if (isW(e.k)) { if (p.arm && wx(e.k).two) return this.no('แขนข้างเดียวใช้อาวุธสองมือไม่ได้'); p.inv.splice(p.inv.indexOf(e), 1); if (p.ws.length > 3) { const o = p.ws.splice(p.w || 1, 1)[0]; this.put(p.inv, { k: o.k, n: 1, hp: o.hp, cap: o.cap }); } p.ws.push({ k: e.k, hp: e.hp, cap: e.cap }); p.w = p.ws.length - 1; this.tidy(p); return 1; }
     if (d.raw) return this.no('ต้องปรุงก่อน'); if (d.g === 'food' || d.g === 'drink' || d.g === 'med') { if ((e.k === 'aid' || e.k === 'kit') && p.hp >= 100 && !p.wound) return this.no('ยังไม่มีแผล'); if (e.k === 'splint' && !p.leg) return this.no('ขายังดีอยู่'); if (e.k === 'alcohol' && !p.wound) return this.no('ยังไม่มีแผล'); p.act = { k: 'eat', t: 0, d: e.k === 'aid' || e.k === 'kit' ? 2 : e.k === 'splint' ? 4 : 1.5, i: e.k }; return 1; }
     if (e.k === 'cloth') { if (p.wet < 15) return this.no('ตัวแห้งอยู่ เก็บผ้าไว้ทำของ'); p.act = { k: 'eat', t: 0, d: 2, i: 'cloth' }; return 1; }
     // วิทยุสื่อสาร: กดใช้ = เปิดฟังว่ามีใครอยู่ไหม · ถ่าน 1 ก้อนใช้ได้ 20 ครั้ง
     if (e.k === 'comm') { if (!this.juice(p)) return 1; if (this.ck - p.tuned > DAY / 3) { p.tuned = this.ck; LF.feel(p, 8); } SR.hear(this); this.emit({ k: 'tune' }); return 1; }
-    if (e.k === 'batt') { p.batt = Math.min(100, p.batt + 70); one(); this.emit({ k: 'heal' }); return 1; } if (e.k === 'torch') { p.torch = T.torch; one(); return 1; } if (d.g === 'book') return KN.open(this, p, e); if (e.k === 'coat') { if (p.coat) return this.no('ใส่อยู่แล้ว'); p.coat = 1; one(); return 1; } if (e.k === 'guard') { p.guard = 3; one(); return 1; } if (d.cap) { const o = p.bag; one(); p.bag = e.k; if (o) this.put(p.inv, this.mk(o)); this.tidy(p); return 1; }
+    if (e.k === 'batt') { p.batt = Math.min(100, p.batt + 70); one(); this.emit({ k: 'heal' }); return 1; } if (e.k === 'torch') { p.torch = T.torch; one(); return 1; } if (d.g === 'book') return KN.open(this, p, e); if (e.k === 'coat') { if (p.coat) return this.no('ใส่อยู่แล้ว'); p.coat = 1; one(); this.tidy(p); return 1; } if (e.k === 'guard') { p.guard = 3; one(); return 1; } if (d.cap) { const o = p.bag; one(); p.bag = e.k; if (o) this.put(p.inv, this.mk(o)); this.tidy(p); return 1; }
     if (HN.live(e.k)) { if (this.inside(p.x, p.y) >= 0) return this.no('พาออกไปปล่อยข้างนอก หรือใส่เล้า'); HN.put(this, e.k, p.x + Math.cos(p.a), p.y + Math.sin(p.a)); one(); return 1; }
     if (['barrel', 'bedroll', 'lamp', 'line', 'spikes', 'plot', 'light', 'gen', 'coop'].includes(e.k)) { let x = Math.floor(p.x + Math.cos(p.a) * 1.1), y = Math.floor(p.y + Math.sin(p.a) * 1.1); if (this.block(x, y) || this.things.some(t => Math.floor(t.x) === x && Math.floor(t.y) === y)) return this.no('ตรงนี้วางไม่ได้'); if (['barrel', 'plot', 'coop'].includes(e.k) && this.inside(x, y) >= 0) return this.no('ต้องวางกลางแจ้ง'); if ((e.k === 'plot' || e.k === 'coop') && this.m.floor[y * this.m.W + x] === 'road') return this.no('วางบนถนนไม่ได้'); if (e.k === 'light' && this.inside(x, y) < 0) return this.no('ต้องติดในอาคาร'); if (this.things.length > 200) return 0; if (e.k === 'gen') { p.inv.splice(p.inv.indexOf(e), 1); this.tidy(p); } else one(); this.things.push({ id: this.tid++, k: e.k, x: x + .5, y: y + .5, n: e.k === 'spikes' ? 6 : 0, on: 1, cd: 0, left: e.k === 'lamp' ? DAY : 0, ...(e.k === 'plot' ? FM.fresh() : e.k === 'coop' ? HN.fresh() : e.k === 'gen' ? { n: e.fu || 0, on: 0, b: -1, fl: e.fl || 0, lq: 0 } : {}) }); this.emit({ k: 'place' }); return 1; }
     if (e.k === 'board' || e.k === 'brace' || e.k === 'curtain') return this.use2() || this.no('ไปยืนข้างประตูหรือหน้าต่าง'); if (e.k === 'net') return this.no('ใช้ที่ท่าน้ำ'); return this.no('เก็บไว้ทำอย่างอื่น');
@@ -284,7 +314,13 @@ class Town extends Game {
   }
   // ตาย: ร่างเดินต่อพร้อมของทั้งหมด โลกกับที่พักอยู่ต่อ
   fallen(p) { if (p.st) return; if (this.co && p.inf < DAY * 3 && p.food > 0 && p.water > 0 && this.ps.some(q => q !== p && this.on(q))) { p.hp = 0; p.act = null; p.charge = -1; p.slp = 0; p.st = 'down'; p.dn = 45; p.open = null; this.undrag(p); const o = this.p; this.p = p; this.noise(p.x, p.y, 9, 'p'); this.p = o; for (const z of p.grabs) z.st = 'idle'; p.grabs = []; this.emit({ k: 'downed' }); return; } this.die(p); }
-  die(p) { for (const q of this.ps) if (q !== p && this.on(q)) LF.feel(q, -15); this.undrag(p); p.by = 0; p.hp = 0; p.act = null; p.charge = -1; p.slp = 0; p.open = null; p.st = 'dead'; for (const z of p.grabs) z.st = 'idle'; p.grabs = []; const L = HN.loose(this, p.x, p.y, p.inv); if (p.bag) L.push(this.mk(p.bag)); for (const w of p.ws) if (I[w.k]) L.push({ k: w.k, n: 1, hp: w.hp, cap: w.cap }); p.inv = []; p.ws = [{ k: 'fist', hp: 0 }]; p.w = 0; const at = this.boat(p) && BT.bankAt(this.m, p.x, p.y) || [p.x, p.y], z = this.addZ(at[0], at[1]); z.bag = L; z.me = 1; z.pid = p.id; z.look = 5; z.down = 4; p.days = (this.ck - p.born) / DAY; VO.dead(this, p); this.emit({ k: 'dead', days: p.days }); }
+  die(p) { for (const q of this.ps) if (q !== p && this.on(q)) LF.feel(q, -15); this.undrag(p); p.by = 0; p.hp = 0; p.act = null; p.charge = -1; p.slp = 0; p.open = null; p.st = 'dead'; for (const z of p.grabs) z.st = 'idle'; p.grabs = []; const L = HN.loose(this, p.x, p.y, p.inv); if (p.bag) L.push(this.mk(p.bag)); for (let slot = 0; slot < X.WEAR.length; slot++) {
+      const k = X.worn(p, slot);
+      if (k) L.push(this.mk(k));
+    }
+    p.outfit = 0;
+    if (p.coat) { L.push(this.mk('coat')); p.coat = 0; }
+    for (const w of p.ws) if (I[w.k]) L.push({ k: w.k, n: 1, hp: w.hp, cap: w.cap }); p.inv = []; p.ws = [{ k: 'fist', hp: 0 }]; p.w = 0; const at = this.boat(p) && BT.bankAt(this.m, p.x, p.y) || [p.x, p.y], z = this.addZ(at[0], at[1]); z.bag = L; z.me = 1; z.pid = p.id; z.look = 5; z.down = 4; p.days = (this.ck - p.born) / DAY; VO.dead(this, p); this.emit({ k: 'dead', days: p.days }); }
   ended() { for (const p of this.ps) if (p.st === 'dead' && p.days == null) this.die(p); }
   reborn(p) { const S = this.m.starts, q = this.newP(p.id); let s = S[Math.floor(this.rnd() * S.length)]; for (let i = 0; i < 40; i++) { s = S[Math.floor(this.rnd() * S.length)]; if (this.z.every(z => z.st === 'dead' || hyp(z.x - s[0], z.y - s[1]) > 9)) break; } for (let r = 0, ok = 0; r < 8 && !ok; r++) for (let k = 0; k < 16 && !ok; k++) { const x = s[0] + Math.cos(k * .4) * r, y = s[1] + Math.sin(k * .4) * r; if (this.free(x, y, .35)) { q.x = x; q.y = y; ok = 1; } } this.ps[this.ps.indexOf(p)] = q; if (this.p === p) this.p = q; this.lives++; const o = this.p; this.p = q; for (const [k, n] of [['water', 1], ['can', 1], ['aid', 1], ['knife', 1]]) this.gain(q, this.mk(k, n)); this.p = o; return q; }
   target(a) { if (!GN.is(this.weapon.k)) return super.target(a); const L = this.weapon.hp > 0 ? GN.line(this, a) : []; return L.length ? L[0][1] : null; }
