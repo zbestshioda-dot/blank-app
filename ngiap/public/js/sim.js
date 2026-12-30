@@ -172,7 +172,7 @@ class Game {
     if (p.wind && p.sta > 25) p.wind = 0; if (p.rest > 0) p.rest -= dt; else p.sta = Math.min(100, p.sta + 16 * (p.regen || 1) * dt);
     if (i.aim != null) p.a = i.aim; else if (l > .1) p.a += adiff(Math.atan2(i.my, i.mx), p.a) * Math.min(1, dt * 14);
     if (i.hold && !held && !p.drag && p.cd <= 0) { p.charge = p.charge < 0 ? 0 : Math.min(1, p.charge + dt / R.charge); } else if (!i.hold && p.charge >= 0) { const q = p.charge; p.charge = -1; this.swing(q); } if (held) p.charge = -1;
-    if (p.act) { p.act.t += dt; if (p.act.k === 'pry' && (p.act.tick -= dt) <= 0) { p.act.tick = 1.1; this.noise(p.act.o.x + .5, p.act.o.y + .5, R.pry, 'p'); this.emit({ k: 'pry' }); } if (p.act.t >= p.act.d) this.actDone(); }
+    if (p.act) { p.act.t += dt; if (p.act.k === 'pry' && (p.act.tick -= dt) <= 0) { p.act.tick = 1.1; this.noise(p.act.o.x + .5, p.act.o.y + .5, p.act.r || R.pry, 'p'); this.emit({ k: 'pry' }); } if (p.act.t >= p.act.d) this.actDone(); }
     this.assist = i.assist || .14; p.goal = this.got || this.home ? 2 : p.y > 52.4 || p.y < 40 || p.x > 27.5 ? 1 : Math.min(1, p.goal);
   }
   // ผู้ติดเชื้อสนใจใคร: คนที่จับอยู่ หรือคนที่ใกล้สุด

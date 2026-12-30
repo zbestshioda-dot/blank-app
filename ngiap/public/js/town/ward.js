@@ -35,7 +35,7 @@ function seed(g, old) {
   const m = g.m, h = m.builds[m.hosp]; g.south = 1; for (const d of m.doors) if (m.ward.includes(d.b) && d.b !== m.hosp) { d.lock = 0; d.open = 1; } else if (d.b === m.hosp && d.front && !d.win) d.lock = 0;
   g.things.push({ id: g.tid++, k: 'gen', x: h.x + 4.5, y: h.y + 16.5, n: 0, on: 0, cd: 0, left: 0, b: m.hosp, fl: 1, lq: 0 }); const o = VO.notes(m).find(n => n.s === 'kaew3'), q = g.pile(o.x, o.y + 1, []); g.put(q.items, g.mk('wire', 3)); g.put(q.items, g.mk('tape', 2));
   if (!old) return; const S = g.m.start; for (const [n, x0, y0, x1, y1] of m.zones) if (y0 >= 270) for (let i = 0; i < n; i++) g.drop1(x0, y0, x1, y1, S, 16);
-  for (const b of m.builds) if (b.id >= m.south && !b.top && !m.ward.includes(b.id) && g.rnd() < .5) g.drop1(b.x + 1, b.y + 1, b.x + b.w - 2, b.y + b.h - 2, S, 0);
+  for (const b of m.builds) if (b.id >= m.south && !b.top && !b.cop && !m.ward.includes(b.id) && g.rnd() < .5) g.drop1(b.x + 1, b.y + 1, b.x + b.w - 2, b.y + b.h - 2, S, 0);
 }
 const vial = g => { const L = g.m.boxes.filter(b => b.b === g.m.lab && 'cr'.includes(b.loot)); return L[(g.serum || 0) % L.length].id; };   // เซรุ่มหลอดที่สองของเมือง ชั้น 3
 

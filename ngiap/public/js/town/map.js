@@ -1,9 +1,9 @@
 // ย่านแรก (ขั้น C): 256 x 256 ช่อง ต่อจากแบบห้องสำเร็จ · มีแต่ข้อมูล ไม่มีภาพ · solid ใช้เลขเดียวกับ ../map.js
 // แบบห้องเขียนเป็นตัวอักษร แถวล่างสุด = หน้าบ้าน · ตัวอักษรเดียวกันที่ติดกัน = ของชิ้นเดียว
 (root => {
-const SO = typeof module !== 'undefined' ? require('./south.js') : root.SOUTH, LO = typeof module !== 'undefined' ? require('./upper.js') : root.LOFT, W = 256, H = 384;
+const SO = typeof module !== 'undefined' ? require('./south.js') : root.SOUTH, LO = typeof module !== 'undefined' ? require('./upper.js') : root.LOFT, CP = typeof module !== 'undefined' ? require('./cop.js') : root.COP, W = 256, H = 384;
 // ตัวอักษร: [ภาพ, solid, ชื่อตู้ (มี = ค้นได้)]
-const PIECE = { s: ['sofa', 3, 'ใต้โซฟา'], t: ['table', 3], c: ['cab', 4, 'ตู้'], b: ['bed', 3], k: ['sink', 3, 'ครัว'], f: ['fridge', 4, 'ตู้เย็น'], a: ['altar', 4], h: ['shelf', 4, 'ชั้นวางของ'], o: ['counter', 3, 'หลังเคาน์เตอร์'], r: ['rack', 4, 'ชั้นเหล็ก'], x: ['crate', 4, 'ลังไม้'], j: ['jar', 3], u: ['chair', 3], e: ['bench', 3, 'โต๊ะช่าง'], l: ['pew', 3], v: ['stairs', 3], g: ['ctrl', 3] };
+const PIECE = { s: ['sofa', 3, 'ใต้โซฟา'], t: ['table', 3], c: ['cab', 4, 'ตู้'], b: ['bed', 3], k: ['sink', 3, 'ครัว'], f: ['fridge', 4, 'ตู้เย็น'], a: ['altar', 4], h: ['shelf', 4, 'ชั้นวางของ'], o: ['counter', 3, 'หลังเคาน์เตอร์'], r: ['rack', 4, 'ชั้นเหล็ก'], x: ['crate', 4, 'ลังไม้'], j: ['jar', 3], u: ['chair', 3], e: ['bench', 3, 'โต๊ะช่าง'], l: ['pew', 3], v: ['stairs', 3], g: ['ctrl', 3], i: ['bars', 3] };
 const T = {
   // ห้องแถว 9 x 13
   row1: ['####D####', '#k.....j#', '#k.....f#', '#......t#', '#.......#', '###d#####', '#bb....c#', '#bb....c#', '#.......#', '#s......#', '#s..tt..#', '#s......#', '##WWDWW##'],
@@ -28,7 +28,7 @@ const T = {
   pump: ['#######', '#r...x#', '#r...x#', '#oo...#', '##WDW##'],
   kuti: ['##W###D##', '#bb....j#', '#bb.....#', '#......k#', '#c.....k#', '#c......#', '###D##W##'],
 };
-Object.assign(T, SO.T, LO.T);
+Object.assign(T, SO.T, LO.T, CP.T);
 const make = () => {
   const solid = new Uint8Array(W * H), tint = new Uint8Array(W * H), floor = Array(W * H).fill('grass'), props = [], doors = [], boxes = [], roofs = [], signs = [], lamps = [], builds = [], beds = [], taps = [], wires = [], fish = [];
   const at = (x, y) => y * W + x, fill = (x0, y0, x1, y1, f) => { for (let y = Math.max(0, y0); y <= Math.min(H - 1, y1); y++) for (let x = Math.max(0, x0); x <= Math.min(W - 1, x1); x++) f(at(x, y), x, y); };
@@ -119,8 +119,11 @@ const make = () => {
   // ชั้น 2 ของห้องแถว (ต่อท้ายสุดเสมอ)
   const upper = builds.length, loft = LO.build({ fl, so, prop, box, put, builds, taps }, south.steps);
 
+  // โรงพัก: เตรียมไว้ก่อน วางลงจริงตอนท้ายของการสร้างเมือง (cop.js land)
+  const cop = CP.build({ W, at, floor, solid, tint, fl, so, prop, box, put, L: { props, doors, boxes, roofs, signs, lamps, builds, beds, taps, wires } });
+
   const home = builds.find(b => b.n === 'บ้านเรา');
-  return { W, H, solid, tint, floor, props, doors, boxes, roofs, signs, lamps, builds, beds, taps, wires, fish, roads, decks, isles, home: home.id, ...south, ...loft, upper, siren: null, radio: { x: -9, y: -9 },
+  return { W, H, solid, tint, floor, props, doors, boxes, roofs, signs, lamps, builds, beds, taps, wires, fish, roads, decks, isles, home: home.id, ...south, ...loft, ...cop, upper, siren: null, radio: { x: -9, y: -9 },
     start: { x: home.x + 4.5, y: home.y + 6.5 }, starts: [[214, 47], [15, 34], [237, 122], [66, 226], [193, 163]], stairs: { x: -9, y: -9 }, ctrl: { x: 91.5, y: 156 }, speaker: { x: 110.5, y: 138.5 },
     // ผู้ติดเชื้อกลางแจ้ง [จำนวน, x0, y0, x1, y1]
     zones: [[26, 50, 23, 108, 48], [8, 120, 40, 168, 50], [12, 42, 65, 170, 74], [10, 50, 89, 110, 122], [6, 122, 90, 168, 122], [12, 42, 137, 170, 146], [5, 121, 160, 168, 200], [6, 50, 162, 110, 202], [3, 6, 22, 36, 62], [3, 6, 78, 36, 134], [3, 6, 150, 36, 203], [3, 182, 76, 214, 135], [3, 226, 76, 248, 136], [2, 182, 22, 250, 62], [3, 182, 148, 248, 203], [4, 6, 206, 250, 250], ...south.zones] };
