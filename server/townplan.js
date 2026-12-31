@@ -184,8 +184,9 @@ function apply(ctx) {
   pave(48, 101, 79, 102); pave(43, 115, 79, 116); pave(43, 117, 50, 118);
   for (const q of PROPS) if (/^(o_lampball|o_tulips)$/.test(q.s) && q.y === 104.9 && q.x < 48) { const c = Math.floor(q.x); put(c, 104, 'k'); q.y = 103.9; q.x = { 10: 7.6, 18.5: 14.2, 24.5: 31.2, 42: 43.4 }[q.x] || q.x; put(Math.floor(q.x), 103, 'o'); }   // lamps and tulip pots along the plaza's top edge
   for (const q of PROPS) if (q.s === 'o_lampball' && q.y === 117.3 && q.x < 48) { const c = Math.floor(q.x); put(c, 116, 'k'); q.y = 119.9; if (q.x === 42) q.x = 39.4; set(Math.floor(q.x), 119, 'g'); } else if (q.s === 'o_lampball' && q.y === 109.2 && q.x === 18.4) { put(18, 108, 'k'); q.x = 20.5; put(20, 108, 'o'); }
-  // shops along the plaza, their fronts to it: snacks under the bumper cars, the minimart by the claw machine
-  P('x_cafeset', 23, 116.8); P('o_parasol', 23, 116.35, { w: 0 }); P('kiosk', 26, 116.9); P('i_bin_yellow', 27.8, 116.9, { w: 0 }); P('i_bin_blue', 28.6, 116.9, { w: 0 }); go('pshop', 26, 117.6);
+  // shops along the plaza, their fronts to it: a table under the bumper cars, the minimart by the claw machine
+  P('x_cafeset', 23, 116.8); P('o_parasol', 23, 116.35, { w: 0 }); P('i_bin_yellow', 27.8, 116.9, { w: 0 }); P('i_bin_blue', 28.6, 116.9, { w: 0 });
+  lay(30, 99, 32, 99, 'k'); P('kiosk', 31.4, 98.8); go('pshop', 31.4, 99.4);   // the snack kiosk beside the roller coaster, open to the gate walk (user-set 31 Dec; before: under the bumper cars)
   P('b_cs1_f', 36, 116.95, { sc: 1.36, w: 6 }); each(33, 109, 38, 116, (x, y) => { UND[y][x] = '.'; }); lay(33, 111, 38, 115, 'g'); go('pmart', 36, 117.6); go('balloon', 30.4, 117.6); P('i_bin_yellow', 50.5, 115.9, { w: 0 }); P('i_bin_blue', 51.3, 115.9, { w: 0 });
 
   // ---------------------------------------------------------------- the small scenes (user 22 Dec, pictures: tools/cut_town4.py): each where it belongs, in pairs, nothing in a walkway
