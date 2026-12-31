@@ -111,9 +111,9 @@ function folkHelp(s, c, t) {
 const fireworks = () => { for (const o of online.values()) send(o, { t: 'fw', k: 'm', n: S()?.host || '' }); };
 let fwAt = 0, sayAt = 0;
 function weekTick(t = now()) {
-  const wk = town.week; let c = wk.cur;
-  if (c && t >= W.ends(c)) { wk.done.push({ id: c.id, at: c.open || t, star: c.star, n: Object.keys(c.by).length, top: W.top(c) }); c = wk.cur = null; town.dirty = true; showAll(); }
-  if (!c) { const s = LIST.find(x => !wk.done.some(d => d.id === x.id)); if (!s) return; c = wk.cur = W.fresh(s, W.startAt(t)); town.dirty = true; }
+  const wk = town.week; let c = wk.cur, over = 0;
+  if (c && t >= W.ends(c)) { wk.done.push({ id: c.id, at: c.open || t, star: c.star, n: Object.keys(c.by).length, top: W.top(c) }); c = wk.cur = null; town.dirty = true; over = 1; }
+  if (!c) { const s = LIST.find(x => !wk.done.some(d => d.id === x.id)); if (s) { c = wk.cur = W.fresh(s, W.startAt(t)); town.dirty = true; } if (s || over) showAll(); if (!s) return; }   // (told at once: from Thursday the next story waits for Monday, and nothing else would tell them)
   if (t < c.from) return; const s = story(c.id), T = W.times(c.from), say = (n, text) => { if (c.told >= n) return; c.told = n; town.dirty = true; if (text) feed(text); };
   if (!c.goal) { const day = Math.floor((t + 7 * 36e5) / 864e5), n = [...accounts.values()].filter(x => x.login && x.login !== '__meta' && !isAdmin(x) && (x.seen || []).some(d => d >= day - 6)).length; c.goal = W.goal(s, n, c.from, t); town.paperAdd(`🎬 ${nm(s.who)}ขอแรงคนทั้งเมืองช่วยเปิด "${s.name}"`, ['npc:' + s.who]); say(1, `🎬 เรื่องของเมืองสัปดาห์นี้: ${s.name} เลือกบทของคุณได้ในหน้า "วันนี้"`); showAll(); }
   if (t >= T.vote && t < T.shut) say(2, `🗳️ โหวตได้แล้วถึงวันศุกร์: ${s.vote.t}`);
