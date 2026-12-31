@@ -627,6 +627,7 @@ function act(a, m) {
 let aucHall = null;   // { id, lot, until, ppl: Set(names), bids: { name: { bid, at } } }
 // 🍳 the cooking battle → server/town_kitchen.js
 // 📋 job missions, photographer, lost dogs, the thief → server/town_missions.js
+// 🕐 closing time → server/town_hours.js
 const POSNET = require('./posnet');
 // 🔍 detective cases, Shadow letters, undertaker, the big co-op job → server/town_detective.js
 const MONK = require('./monk');   // 🙏 monk rules
@@ -768,9 +769,7 @@ function tick() {
   // closing time: buildings throw everybody out (houses and the hospital never close)
   const crossed = (x) => lastHour < x && h >= x || (lastHour > h && (x > lastHour || x <= h));
   part('hours', () => {
-  for (const [kind, [open, close]] of Object.entries(D.HOURS)) if (close < 24 && crossed(close)) {
-    for (const room of D.ROOMS.filter(r => r.rk === kind)) for (const a of online.values()) if (D.roomAt(a.x, a.y) === room && !nightPass(a) && !a.shf && !a.cook && !(isAdmin(a) && a.god?.doors)) { teleport(a, room.outside.x, room.outside.y); toast(a, `${room.label}ปิดทำการแล้ว (${hhmm(close)}) เปิดอีกครั้ง ${hhmm(open)}`, '🔒'); }
-  }
+  hoursTick(h, crossed);
   if (crossed(D.SHIFT.end)) feed('🏢 17:00 หมดเวลางานปกติ พนักงานที่ยังส่งเอกสารต่อได้ค่าโอที x1.25 ถึง 21:00');
   if (crossed(D.SHIFT.start - 0.5)) for (const a of online.values()) if (a.career === 'office') toast(a, 'อีก 30 นาทีเข้างาน (08:00) ไปรับงานส่งเอกสารที่บริษัทให้ทัน', '⏰');
   });
@@ -1061,7 +1060,7 @@ const server = http.createServer((req, res) => {
   const inv = url === '/' ? INVITE.kind(req.url) : '', key = file + (inv && '?' + inv), hit = STATIC.get(key); if (hit) return send1(hit);   // 🔗 a link of a friend has its own preview picture (invite.js)
   fs.readFile(file, (err, buf) => {
     if (err) { res.writeHead(404); return res.end('not found'); }
-    buf = STA.parts(file, buf, n => fs.readFileSync(path.join(path.dirname(file), n), 'utf8'));   // 🧩 parts of game.js and style.css put back in place (server/static.js)
+    buf = STA.parts(file, buf, n => fs.readFileSync(path.join(path.dirname(file), n), 'utf8'), BUILD);   // 🧩 parts of game.js and style.css put back in place (server/static.js)
     if (ADS_HEAD && !g3 && ADS_PAGES.test(path.basename(file))) buf = Buffer.from(buf.toString('utf8').replace('</head>', ADS_HEAD + '</head>'));   // AdSense code in the page head (site check)
     if (inv) buf = Buffer.from(INVITE.page(buf.toString('utf8'), inv));
     STA.entry(file, buf, f => { if (!STATIC.has(key) && STA.keep(buf, STATIC.bytes)) { STATIC.set(key, f); STATIC.bytes += buf.length + 2 * (f.gz?.length || 0); } send1(f); });   // gzip off the main thread; big files not kept in RAM (server/static.js)
@@ -1295,6 +1294,9 @@ const {
 const {
   cookTick,
 } = join(TOWN, require('./town_kitchen'));
+const {   // before town_login: it needs wakeOut
+  hoursTick,
+} = join(TOWN, require('./town_hours'));
 const {
   dogTick, misTick, posSt,
 } = join(TOWN, require('./town_missions'));

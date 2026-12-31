@@ -5,7 +5,7 @@ const L = new Function('S', `
   let T0 = 0; const performance = { now: () => S.t }, Date = Object.assign(function (x) { return new globalThis.Date(x); }, { now: () => S.now, parse: globalThis.Date.parse });
   const clockOff = 0, wd = S.wd, window = { LT_LANG: 'th' }, FX_LOW = false, townMotion = { matches: false }, FX = { play: k => S.snd.push(k) }, toast = m => S.toast.push(m), G = { fireworks: { m: { n: 12, dur: 7, name: 'กลาง' } } };
   const P = new Map([[1, { rx: 50, ry: 30 }]]), myId = 1, hgIn = () => false, TS = 40, VW = 400, VH = 800, clamp = (n, a, b) => Math.max(a, Math.min(b, n)); let drawArea = { id: 'town' };
-  const document = { createElement: () => ({ getContext: () => new Proxy({}, { get: (o, k) => k in o ? o[k] : () => ({ addColorStop() {} }), set: (o, k, v) => (o[k] = v, true) }) }) };
+  const artSheet = () => {}, document = { createElement: () => ({ getContext: () => new Proxy({}, { get: (o, k) => k in o ? o[k] : () => ({ addColorStop() {} }), set: (o, k, v) => (o[k] = v, true) }) }) };
   const ctx = new Proxy({}, { get: (o, k) => k in o ? o[k] : k === 'fillText' ? s => S.text.push(s) : k === 'measureText' ? s => ({ width: s.length * 5 }) : () => {}, set: (o, k, v) => (o[k] = v, true) });
   ${read('newyear.js')}\n${read('fireworks.js')}
   return { year: nyYear, clock: () => nyClock(0, 0, 1), show: fwShow, draw: drawFw, text: fwText, left: () => FWQ.length + FWB.length, shape: k => fwShape(k), kinds: () => FW_MIX.map(m => m[0]), cols: () => FW_MIX.every(m => FW_COL[m[1]] && FW_COL[m[2]]) };`);

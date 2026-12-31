@@ -113,6 +113,7 @@ const BLDI = new Map(), BLDQ = []; let bldBusy = 0, bldT = 0;   // name -> { img
 const VEH_V = 's1', RIDEN = /^(w_[a-z0-9]+_[sfb]|st_[a-z]{4,})$/;
 const sharpImg = (name, s) => SEA_HAS[SEA.k]?.has(name) ? bldImg(name) : (HALF_ATLAS || isHD(name)) && SHARP_OK(name, s) ? bldImg(name) : null;
 setInterval(() => bldT++, 1000);
+const BLDBAD = {};
 function bldPump() {
   while (bldBusy < (performance.now() < roomRush ? 12 : 4) && BLDQ.length) {
     const e = BLDI.get(BLDQ.shift()); if (!e || e.img.src) continue;
@@ -122,11 +123,11 @@ function bldPump() {
     const done = ok => {
       e.img.onload = e.img.onerror = null;   // eviction clears src and can fire another error
       bldBusy--;
-      if (ok) e.ok = true; else e.bad = true;
+      if (ok) e.ok = true; else { e.bad = true; const n = BLDBAD[e.n] = (BLDBAD[e.n] || 0) + 1; if (n < 6) setTimeout(() => BLDI.get(e.n) === e && BLDI.delete(e.n), 3000 * n); }   // a dropped line: asked again while it is in view
       bldPump();
     };
     e.img.onload = () => (e.img.decode ? e.img.decode() : Promise.resolve()).then(() => done(1), () => done(1));   // decode before the first draw: no hitch mid-frame
-    e.img.onerror = () => done(0); const veh = RIDEN.test(e.n); e.img.src = e.n.startsWith('indoor/') ? 'assets/' + e.n + '.webp?v=3' : seaSrc(e.n) || `assets/bld/${e.n}${SNOW && !isHD(e.n) ? '_s' : ''}.webp?v=${veh ? VEH_V : AV}`;
+    e.img.onerror = () => done(0); const veh = RIDEN.test(e.n); e.img.src = e.n.startsWith('indoor/') ? 'assets/' + e.n + '.webp?v=3' : seaSrc(e.n) || `assets/bld/${e.n}${SNOW && !isHD(e.n) ? '_s' : ''}.webp?v=${veh ? VEH_V : AV}${e.n.startsWith('pg_') ? '-s1' : ''}`;   /* pg_ -s1: the giant toys redrawn sharp 1 Jan (tools/plush_sharp.py) */
   }
 }
 function bldImg(name) {
@@ -218,7 +219,7 @@ function spr(name, cx, by, X, Y, scale = 1, indoor = false) {
 // 🪑 the benches (assets/benches.webp): wood / stone, seen from the front, the back and both sides
 let BNJ = null, BNIMG = null, bnAsked = false;
 function benchSpr(name, cx, by, X, Y, scale = 1) {
-  if (!bnAsked) { bnAsked = true; fetch('assets/benches.json?v=1').then(r => r.json()).then(j => { const im = new Image(); im.onload = () => { BNJ = j; BNIMG = im; }; im.src = seaFile('benches'); }).catch(() => { }); }
+  if (!bnAsked) { bnAsked = true; artSheet('assets/benches.json?v=1', seaFile('benches'), (im, j) => { BNJ = j; BNIMG = im; }); }
   const s = BNJ?.s[name]; if (!s) return false;
   const w = s[2] / BNJ.tile * TS * scale, h = s[3] / BNJ.tile * TS * scale;
   ctx.drawImage(BNIMG, s[0], s[1], s[2], s[3], Math.round(cx * TS + X - w / 2), Math.round(by * TS + Y - h), Math.round(w), Math.round(h));

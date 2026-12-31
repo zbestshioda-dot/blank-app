@@ -1,7 +1,7 @@
 'use strict';
 // 🧟 the zombies of the toxic forest and the small card in the middle of the screen (znCard) (part of game.js: the server puts it back in place, see server/static.js)
 let ZB = null, zbImg = null;
-let zbAsked = false; const zbLoad = () => { if (zbAsked) return; zbAsked = true; fetch('assets/zombie.json?v=1').then(r => r.json()).then(j => { const im = new Image(); im.onload = () => { ZB = j; zbImg = im; }; im.src = 'assets/zombie.webp?v=1'; }).catch(() => {}); };   // only in the forest
+let zbAsked = false; const zbLoad = () => { if (zbAsked) return; zbAsked = true; artSheet('assets/zombie.json?v=1', 'assets/zombie.webp?v=1', (im, j) => { ZB = j; zbImg = im; }); };   // only in the forest
 const zSilC = {};
 function zSil(row, col) {   // a solid red copy of one zombie frame (cached) for the outline
   const key = row * 16 + col; if (zSilC[key]) return zSilC[key];

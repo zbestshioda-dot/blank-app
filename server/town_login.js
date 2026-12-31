@@ -160,6 +160,7 @@ function login(ws, m, pre, gNew) {
   if (!D.areaAt(a.x, a.y) || D.blocked(a.x, a.y)) { a.x = D.SPAWN.x; a.y = D.SPAWN.y; }
   { const ar = D.areaAt(a.x, a.y); if (ar?.yard || ar?.rk === 'house') { const g = D.GATES.housing_in; a.x = g.x; a.y = g.y; a.wakeHome = 1; } }
   if (ghqStray(a)) { a.x = D.SPAWN.x; a.y = D.SPAWN.y; }   // 🏴 woke up in an HQ that is no longer my gang's   // homes move between plots: wake up on the village street
+  town.wakeOut(a);   // 🕐 left the game in a shop that is closed now: wakes in front of it (town_hours.js)
   if (isNew) { a.x = D.NB_SPAWN.x; a.y = D.NB_SPAWN.y; if (!GUIDES_OFF) COACH.begin(a, D.STATIONS); }
   if (GUIDES_OFF && a.nb?.cs > 0) { a.nb.cs = -1; a.sd = true; }
   if (a.career === 'monk' && !a.monkAt) a.monkAt = now();   // 🙏 monks from before the ทิด update count from today

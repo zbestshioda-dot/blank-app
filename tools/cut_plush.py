@@ -10,6 +10,7 @@ from scipy import ndimage as nd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import add_item_icons as I
 from cut_season import HH, BLD
+from plush_sharp import sharp
 R = I.ROOT; J = os.path.join(R, 'public/assets/atlas.json')
 
 def gold():
@@ -24,7 +25,7 @@ def main():
     j = json.load(open(J)); hd = set(j['hd'])
     for k, im in P.items():
         for pre, size in (('pl_', 132), ('pg_', 384)):
-            z = min(1, size / max(im.size)); q = im.resize((round(im.width * z), round(im.height * z)), Image.LANCZOS); q.save(os.path.join(BLD, f'{pre}{k}.webp'), 'WEBP', quality=90, method=6)
+            z = min(1, size / max(im.size)); q = im.resize((round(im.width * z), round(im.height * z)), Image.LANCZOS); q = sharp(k, q) if pre == 'pg_' else q; q.save(os.path.join(BLD, f'{pre}{k}.webp'), 'WEBP', quality=90, method=6)
             j['sprites'][pre + k] = [*HH, round(q.width / 2.5), round(q.height / 2.5)]; hd.add(pre + k)
         print(k, im.size)
     j['hd'] = sorted(hd); json.dump(j, open(J, 'w'), separators=(',', ':'), ensure_ascii=False)

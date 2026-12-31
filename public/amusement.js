@@ -74,7 +74,7 @@ function parkTrim(im, sheet) {
   }
   return c;
 }
-function loadRides() { if (ridesAsked) return; ridesAsked = true; fetch('assets/rides.json?v=6').then(r => r.json()).then(j => { const im = new Image(); im.onload = () => { RJ = j; RIMG = parkTrim(im, j); }; im.src = 'assets/rides.webp?v=6'; }).catch(() => { ridesAsked = false; }); }
+function loadRides() { if (ridesAsked) return; ridesAsked = true; artSheet('assets/rides.json?v=6', 'assets/rides.webp?v=6', (im, j) => { RJ = j; RIMG = parkTrim(im, j); }); }
 const RIDE_IMG = () => { if (!RIMG) loadRides(); return !!RIMG; };
 // draw piece n with its anchor (ax, ay: 0..1 of the piece) at screen x, y, wT tiles wide; part: [y0, y1] slice (0..1) of the piece only
 function rdraw(n, x, y, wT, ax = .5, ay = 1, flip = false, rot = 0, part = null, src = null) {

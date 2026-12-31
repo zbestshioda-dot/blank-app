@@ -24,6 +24,11 @@ const bootImg = (url, timeout = 0) => again(n => new Promise((ok, no) => {
   if (timeout) im.fetchPriority = 'high';
   im.src = n === 1 ? url : url + (url.includes('?') ? '&' : '?') + 'retry=' + n;
 }));
+// 🔄 a phone may open a tab it had put to sleep from its own store: yesterday's page in today's town, buttons in old places. The page knows its own build (the server writes it here, static.js):
+// an old one loads itself again once, before the play starts; if that did not help, or for a guest, the update bar asks
+const PAGE_B = '@BUILD@'.replace(/^@.*/, '');
+const pageOld = b => { try { if (!creds?.guest && sessionStorage.getItem('lt_oldpg') !== b) { sessionStorage.setItem('lt_oldpg', b); location.reload(); return true; } } catch { } $('#updBar').classList.remove('hidden'); return false; };
+const artSheet = (json, img, put) => getJson(json).then(j => bootImg(img).then(im => put(im, j)));   // a picture sheet + where its pieces are: asked again until it comes (one dropped line left the whole park without its rides)
 // Read only known channel names before removing the invitation code from the URL.
 const campaignChannels = ['facebook', 'tiktok', 'youtube', 'line', 'discord'];
 const campaignClips = ['fish', 'home', 'chef'];

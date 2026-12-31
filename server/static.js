@@ -25,11 +25,11 @@ function pick(f, ae = '') {
 const PART = /^\/\/#part ([\w.-]+\.js)[ \t]*$/gm;
 // 🎨 the same for the look: style.css is a list of `/*#part css/shift.css*/` lines, the order counts
 const CSS = /^\/\*#part (css\/[\w-]+\.css)\*\/\n/gm;
-function parts(file, buf, read) {
+function parts(file, buf, read, build = '') {   // build: written into game.js as '@BUILD@', so a page knows how old it is itself
   if (/(^|[\\/])style\.css$/.test(file)) return Buffer.from(buf.toString('utf8').replace(CSS, (_, n) => read(n)));
   if (!/(^|[\\/])game\.js$/.test(file)) return buf;
   const s = buf.toString('utf8'); if (!s.includes('//#part ')) return buf;
-  return Buffer.from(s.replace(PART, (_, n) => read(n).replace(/^'use strict';\n/, '')));
+  return Buffer.from(s.replace(PART, (_, n) => read(n).replace(/^'use strict';\n/, '')).replace("'@BUILD@'", `'${build}'`));
 }
 const partNames = src => [...src.matchAll(PART), ...src.matchAll(CSS)].map(m => m[1]);
 module.exports = { entry, pick, keep, isText, parts, partNames, KEEP_MAX, BUDGET };

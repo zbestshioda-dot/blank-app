@@ -43,7 +43,7 @@
 
 | อยากแก้ | เริ่มที่ |
 |---|---|
-| ราคา ค่าจ้าง ของ อาชีพ เวลาเปิดร้าน | `server/data_items.js` `data_careers.js` `data_hours.js` (หาตาราง: `grep -n "const ชื่อ" server/data*.js`) |
+| ราคา ค่าจ้าง ของ อาชีพ เวลาเปิดร้าน | `server/data_items.js` `data_careers.js` `data_hours.js` `town_hours.js` (หาตาราง: `grep -n "const ชื่อ" server/data*.js`) |
 | ปุ่มกดแล้วเกิดอะไร | หา `t: '…'` ใน `public/` แล้วค้น `…: (a, m)` ใน `server/cmd_*.js` (เติมเงิน ล็อกอิน เดิน กดจุดในเมือง อยู่ที่ `onMessage0` ใน `server/index.js`) |
 | กดตึกหรือจุดในเมือง | ค้น `'ชนิดจุด.ปุ่ม'` เช่น `'bed.lie` ใน `server/act_*.js` · ตรวจระยะ เวลาเปิด คุก อยู่ที่ `function act(` ใน `server/index.js` · ชนิดจุดอยู่ใน `STATIONS` ของ `server/data.js` |
 | หน้าต่าง | `openPanel({ kind })` ใน `public/panels.js` แล้วไปไฟล์ `*view.js` ของเรื่องนั้น |
@@ -106,6 +106,7 @@
 | เกมในภารกิจ | มินิเกมของแต่ละขั้น | – | `misgames.js` `jobminis.js` `careergames.js` `careergames2.js` `careergames3.js` `ranchgames.js` `armgame.js` `workgames.js` `jobgames.js` |
 | ตำรวจ นักสืบ โจร | คดี ผู้ต้องสงสัย คุก หมายจับ | `detective.js` `sherlock.js` `crime.js` `town_detective.js` `town_crime.js` | `policeview.js` `policegames.js` `detnote.js` |
 | หมอ | ตรวจ ค่ารักษา ICU | `doc.js` `docfee.js` `icugame.js` `town_health.js` | `hospitalview.js` `icu.js` `icuview.js` |
+| เวลาปิดร้าน | ถึงเวลาปิด คนข้างในออกมาหน้าร้าน | `town_hours.js` | |
 | เชฟ | ทำอาหาร ออเดอร์ ศึกทำอาหาร | `chef.js` `kitchen.js` `anyfish.js` `town_kitchen.js` `data_craft.js` | `cookview.js` `petscook.js` |
 | ไรเดอร์ | ส่งอาหาร | `delivery.js` `town_delivery.js` | `riderview.js` |
 | ออฟฟิศ | เอกสาร พิมพ์งาน | `docrun.js` `town_office.js` | `officeview.js` `officegames.js` `typegame.js` |

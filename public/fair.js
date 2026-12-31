@@ -4,7 +4,7 @@
 // ------------------------------------------------------------------ 🎪 the temple fair: stalls and lights drawn from assets/fair.webp, and the
 // three stall games played in a small overlay (the server checks the time it took and pays by score)
 let FAJ = null, FAIMG = null, faAsked = false;
-function faLoad() { if (faAsked) return; faAsked = true; fetch('assets/fair.json?v=1').then(r => r.json()).then(j => { const im = new Image(); im.onload = () => { FAJ = j; FAIMG = im; }; im.src = 'assets/fair.webp?v=2'; }).catch(() => { faAsked = false; }); }
+function faLoad() { if (faAsked) return; faAsked = true; artSheet('assets/fair.json?v=1', 'assets/fair.webp?v=2', (im, j) => { FAJ = j; FAIMG = im; }); }
 function fairEnts(ents, vis) {
   faLoad(); if (!FAIMG) return;
   for (const d of G.fair.deco) if (vis(d[1], d[2], 6)) ents.push([d[3] ? d[2] + 3 : d[2], 18, { s: d[0], x: d[1], y: d[2], z: d[3] }]);   // light strings hang over everyone
@@ -20,8 +20,8 @@ function drawFair(e, X, Y, t) {
 let MGJ = null, MGI = null, MGR = null, mgAsked = false;
 function mgLoad() {
   if (mgAsked) return; mgAsked = true;
-  fetch('assets/mg.json?v=2').then(r => r.json()).then(j => { const im = new Image(); im.onload = () => { MGJ = j; MGI = im; }; im.src = 'assets/mg.webp?v=2'; }).catch(() => { mgAsked = false; });
-  const r = new Image(); r.onload = () => { MGR = r; }; r.src = 'assets/mg_road.webp?v=2';
+  artSheet('assets/mg.json?v=2', 'assets/mg.webp?v=2', (im, j) => { MGJ = j; MGI = im; });
+  bootImg('assets/mg_road.webp?v=2').then(r => { MGR = r; });
 }
 let clawHold = null;
 function fairPlay(m) {
