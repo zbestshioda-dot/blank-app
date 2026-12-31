@@ -56,6 +56,7 @@ NEW = dict(x.split('=') for x in '''🏦=nlt/act/bank 🧺=nlt/act/basket 🏀=n
  🎒=hud/bag 💼=hud/work 📱=hud/phone 🚌=hud/bus ⭐=hud/exp 🔍=prof/g_detective ✨=prof/i_aura 🔮=prof/i_persona ⚱=prof/g_undertaker 📤=prof/i_share 📘=prof/i_album 🏴=prof/i_gang 👮=prof/c_police
  🐄=prof/c_rancher 🩺=prof/g_doctor 🛠=prof/g_workshop 🌠=prof/i_dream 📝=prof/i_rename 🏅=prof/i_title 💰=prof/i_money 🛵=prof/c_rider 🕵=prof/c_detective 👨‍🍳=prof/c_chef 🧑‍🍳=prof/c_chef
  👩‍🏫=prof/g_teacher 👨‍🏫=prof/g_teacher 🧹=prof/g_templeboy 📸=prof/g_photographer 💻=prof/g_office'''.split())
+AFTER = {'⬇': 'rot:180', '⬅': 'rot:90', '➡': 'rot:270', '🟢': 'ic:🔴#4fbf4a', '⚫': 'ic:🔴#5a5560', '🟡': 'ic:🔴#f5c02c', '⚪': 'ic:🔴#e9e6e2', '🎶': 'cx:🎵', '🕐': 'cx:⏰', '❔': 'cx:❓', '🏵': 'prof/i_frame', '🍊': 'items2/veg_orange', '🍌': 'cx:🍊'}   # made from the new ones: turned arrows, dots in other colours; the sheet's 🍊 is a bowl of fruit
 OWN = {e: n for n, s in dict(sun='☀️', bell='🔔', lock='🔒', cycle='🔄', mappin='📍', chat='💬', shake='🤝', scroll='📜', key0='🔑', scissors='💈', shoe='👟', gift='🎁', camera='📷', e0='😊', e5='🙂', e1='😂', e7='😭', e11='😡', e12='😴', e8='😱', e3='😍', e17='😎', e14='🤔', e20='👋', e18='👍', e19='🙏',
   e23='👏', e21='✌️', e15='💡', rain='🌧️', snow='❄️', night='🌃', sunset='🌅', haunted='🏚️', skull='💀', skullblood='☠️', vaccine='💉', chair='🪑', chest='🧳').items() for e in s.split()}   # drawn over their old cells among the first 240
 EM = re.compile('(?:[\U0001F1E6-\U0001FAFF\u2600-\u27BF\u2B00-\u2BFF\u23E9-\u23FF\u231A\u231B]\ufe0f?[\U0001F3FB-\U0001F3FF]?(?:\u200d[\U0001F1E6-\U0001FAFF\u2600-\u27BF]\ufe0f?)*)')
@@ -82,7 +83,7 @@ def main():
     own = json.loads(subprocess.check_output(['node', '-e', "const D=require('./server/data'),o={};for(const[k,p]of Object.entries(D.PETS))o[p.icon]??='pet:'+k;for(const i of Object.values(D.ITEMS))if(i.img)o[i.icon]??=i.img;else if(i.spr)o[i.icon]??=i.spr.replace(/^fish_/,'fish:');console.log(JSON.stringify(o))"], cwd=ROOT))
     want = {bare(k): v for k, v in own.items() if k}; want.update({bare(k): v for k, v in MAP.items()}); mine = {bare(e) for e in OWN} | {e for e, v in want.items() if v.startswith('own:')}
     want = {e: 'items2/' + v[3:] if v.startswith('it/') and os.path.exists(f'{A}items2/{v[3:]}.webp') else v for e, v in want.items()}   # the bag's own pictures
-    codex = cut_icons.emoji(); new = {e: v for e, v in {**NEW, **{e: 'cx:' + e for e in codex}}.items() if e not in mine}; want.update({e: v for e, v in new.items() if e not in old})
+    codex = cut_icons.emoji(); new = {e: v for e, v in {**NEW, **{e: 'cx:' + e for e in codex}}.items() if e not in mine}; new = {**{e: v for e, v in new.items() if e not in AFTER}, **AFTER}; want.update({e: v for e, v in new.items() if e not in old})
     im = Image.open(ROOT + '/tools/sheets/icons_base.webp').convert('RGBA')   # the 240 drawn ones, as drawn
     for e, n in OWN.items(): i = old[bare(e)]; im.paste(own_ic(n, C, pad=1), (i % 16 * C, i // 16 * C))
     pets = Image.open(A + 'pets.webp').convert('RGBA'); pj = json.load(open(A + 'pets.json'))['pets']; sj = {**json.load(open(A + 'shift/shift.json')), 'mug': ['bartender', 708, 0, 190, 232]}
@@ -92,6 +93,7 @@ def main():
         k, _, v = s.partition(':')
         if k == 'own': return own_ic(v, 128)
         if k == 'cx': return codex[v]
+        if k == 'rot': return codex['⬆'].rotate(int(v), expand=True)
         if k == 'pet': return pets.crop((0, pj[v]['row'] * C, C, pj[v]['row'] * C + C))
         if k == 'baby': t = Image.open(A + 'family/baby.webp').convert('RGBA'); return t.crop((0, 0, t.width // 3, t.height // 4))
         if k == 'fish': return Image.open(f'{A}fish/{v}.webp').convert('RGBA')

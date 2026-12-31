@@ -116,7 +116,7 @@ function wkEnt(S, V, ents, vis) {
   const s = S && STN(S.st); if (!s || !vis(s.x, s.y, 5) || V.ph === 'wait') return; if (S.vote.cab) return void ents.push([s.y - .3, 41, { draw(X, Y) { cabDraw(s, s.y - .3, V, X, Y, performance.now()); } }]);
   const y = s.y - .55; ents.push([y, 41, { draw(X, Y) {
     if (V.open) return void spr('cartstall', s.x, y, X, Y, 1.3);
-    const a = ctx.globalAlpha; ctx.globalAlpha = a * (.28 + .6 * V.pct / 100); spr('cartstall', s.x, y, X, Y, 1.3); ctx.globalAlpha = a; spr('crate', s.x - 1.15, y + .1, X, Y); if (V.pct < 70) spr('firewood', s.x + 1.2, y + .12, X, Y);
+    const a = ctx.globalAlpha; ctx.globalAlpha = a * (.28 + .6 * V.pct / 100); spr('cartstall', s.x, y, X, Y, 1.3); ctx.globalAlpha = a; if (V.pct < 70) spr('firewood', s.x + 1.2, y + .12, X, Y);
   } }]);
   const n = wkLit(S, V) && STAFF_AT.restaurant; if (!n) return;   // ป้าแดง herself: her restaurant is shut at these hours
   if (!WK_CK || WK_CK.src !== n) WK_CK = { ...n, src: n, id: 'latecook', keeper: 0, x: s.x + 1.55, y: y + .2, rx: s.x + 1.55, ry: y + .2, line: () => ' ' + S.done[V.star] };
