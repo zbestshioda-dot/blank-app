@@ -5,6 +5,7 @@ The short rules, read every session. Details live elsewhere: open only what the 
 | Need | Where |
 |---|---|
 | What the user likes and never wants (**read before any idea, design, window or picture**) | `docs/TASTE.md` |
+| **Work the user kept for later** ("ทำงานที่เก็บไว้", "ทำที่จดไว้", or a new chat that only says "ทำต่อ"): start the top free one, no questions; "เก็บไว้ก่อน" = add a row | `docs/WAITING.md` |
 | Which file belongs to which system | `REPO_MAP.md` (`grep -n`) |
 | The rules of one system | `grep -n "<file or word>" docs/SYSTEMS.md` **before changing it** |
 | Browser checks, pictures and icons, code structure, saving, release, which skill | `docs/HOWTO.md` (one section) |
