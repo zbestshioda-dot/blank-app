@@ -8,7 +8,7 @@ const psGift = (r, of) => r.outfit ? (of ? psMan(of, .92) + `<small>+${r.gems} $
   : r.pet ? (me.pets || []).includes(r.pet) && !passRes.g.includes(20) ? `${psImg.g}<small>${r.gems + 100}</small>` : `<canvas class="psPt" data-pet="${r.pet}" width="84" height="84"></canvas><small>+${r.gems} ${psImg.g}</small>`
   : r.eggs ? `${psImg.e}<small>${r.gems ? `+${r.gems} ${psImg.g}` : 'x' + r.eggs}</small>${r.gems ? `<s>x${r.eggs}</s>` : ''}` : r.gems ? `${psImg.g}<small>${r.gems}</small>` : `${psImg.c}<small>${psK(r.money)}</small>`;
 function passHtml() {
-  const R = passRes, top = `<div class="fk psv">${fkName('พาสเมือง')}`; if (!R) return `${top}<p class="psN">กำลังโหลด…</p></div>`;
+  const R = passRes, top = `<div class="fk psv${R ? ' m' + R.s.slice(5) : ''}">${fkName('พาสเมือง')}`; if (!R) return `${top}<p class="psN">กำลังโหลด…</p></div>`;
   if (R.from) return `${top}<div class="psS"><div class="psI"><b>เริ่ม 1 ธ.ค.</b><small>เล่นสะสมแต้ม รับรางวัล 30 ขั้น</small></div>${psMan('', .8)}</div></div>`;
   const N = R.free.length, tier = Math.min(N, Math.floor(R.p / R.pts)), left = R.end - Date.now() - clockOff, days = Math.max(0, Math.ceil(left / 864e5)), back = tier - R.g.length, can = tier - R.f.length + (R.prem ? back : 0), done = tier >= N;
   const cell = (tr, t) => { const got = R[tr].includes(t), lock = tr === 'g' && !R.prem, h = psGift((tr === 'g' ? R.premR : R.free)[t - 1], R.of);

@@ -1,5 +1,10 @@
 # พาสเมือง ม.ค. 2570: งานวัดปีใหม่ (31 ธ.ค. 2569)
 
+## ออร่าชุด ม.ค. (`fair_fx.png`, `fair_ring.png`)
+1. พลุ: พื้นดำล้วน 8 ช่อง x 3 แถว (ทอง เขียวหัวเป็ด ชมพู) ใช้แทน `fairBurst` ใน `public/fairfx.js`
+2. พวงมาลัยกับโคมลอย: พื้นชมพู ใช้แทน `fairGold` `fairJas` `fairLamp`
+
+
 ชุด = ขั้น 30 พรีเมียม (`passjan`, หญิง `fpassjan` ผ่าน `FEM_ART`) · สัตว์ = แพะมงคลปีมะแม (`luckygoat`) เสนอไว้ขั้น 20 พรีเมียม รอเจ้าของยืนยัน (`PASS.prem` ยังให้สัตว์ไม่ได้ ต้องเพิ่มใน `server/town_pass.js`)
 
 ## 1) ชุดชาย: แนบ `tools/art_src/newchar/body.jpg` → ได้ภาพชื่อ `passjan.jpg`
