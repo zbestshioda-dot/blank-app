@@ -7,6 +7,12 @@ if (i < 0 || j < 0) { console.log('FAIL NB_HUD block not found'); process.exit(1
 const { NB_HUD, hudVisible } = new Function(src.slice(i, j) + '; return { NB_HUD, hudVisible };')();
 const T = (name, fn) => { try { fn(); console.log('ok  ', name); } catch (e) { console.log('FAIL', name, '\n', e.message); process.exitCode = 1; } };
 
+T('the clock in the event bar never starts the run anew, good points stay in sight', () => {
+  const k = src.indexOf('function paintEvent()'), els = { firstElementChild: { addEventListener() { } }, dataset: {}, n: 0, cd: { textContent: '' }, classList: { add() { }, remove() { } }, set innerHTML(h) { this.n++; this.h = h; }, querySelector() { return this.cd; } };
+  const wd = { fest: {} }; let t = 'A 1:00:09 B'; const f = new Function('$', 'wd', 'festText', 'tr', 'esc', 'document', 'placeLogSoon', src.slice(k, src.indexOf('\n}', k) + 2) + '; return paintEvent;')(() => els, wd, () => t, x => x, x => x, { body: { classList: { toggle() { } } } }, () => { });
+  f(); t = 'A 1:00:08 B'; f(); assert.equal(els.n, 1); assert.equal(els.cd.textContent, '1:00:08'); t = 'C'; f(); assert.equal(els.n, 2);
+  assert(!/#meVirtue[^{}]*\{display:none/.test(require('fs').readFileSync(__dirname + '/../public/css/hudclean.css', 'utf8')));
+});
 T('start: run hidden, act-only buttons are not in the table', () => {
   assert.equal(hudVisible('runBtn', [], false), false);
   assert.equal(NB_HUD.actBtn, undefined);

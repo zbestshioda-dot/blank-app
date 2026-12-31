@@ -3,7 +3,8 @@
 const CLN = { on: true };
 {
   const B = document.body, still = matchMedia('(prefers-reduced-motion:reduce)'); try { CLN.on = localStorage.getItem('lt_hudlook') !== 'old'; } catch { }
-  const live = () => B.classList.contains('cln'), put = () => { B.classList.toggle('cln', CLN.on && B.classList.contains('nlt') && !B.classList.contains('farm') && !B.classList.contains('x')); untight(); placeLog.full = 0; placeLog(); try { paintHud(); } catch { } };
+  const live = () => B.classList.contains('cln'), put = () => { B.classList.toggle('cln', CLN.on && B.classList.contains('nlt') && !B.classList.contains('farm') && !B.classList.contains('x')); { const v = $('#meVirtue'); if (live()) $('#card .pfp').append(v); else if (v.parentElement.classList.contains('pfp') && !B.classList.contains('farm')) $('#card .sInfo').prepend(v); }   /* good points sit on the face, the old look has them in its box */
+    untight(); placeLog.full = 0; placeLog(); try { paintHud(); } catch { } };
   CLN.set = on => { CLN.on = !!on; try { on ? localStorage.removeItem('lt_hudlook') : localStorage.setItem('lt_hudlook', 'old'); } catch { } CLN.was = null; put(); };
   // ⋯ what is used now and then: each line presses the real button, which is only out of sight (css), so every rule of that button stays its own
   const LIST = [['restBtn', 'พัก', 'ui/pi_sleep'], ['emoBtn', 'อิโมจิ', 'ui/pi_smile'], ['rideBtn', 'ขี่รถ', 'ui/pi_ride'], ['camBtn', 'ถ่ายรูป', 'ui/pi_camera'], ['eyeBtn', 'ซ่อนปุ่ม', 'ui/pi_eye']];

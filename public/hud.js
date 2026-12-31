@@ -347,7 +347,7 @@ function paintHud() {
   const qs = me.quests; if (qs) { const d = qs.list.filter(x => x.done).length; const ql = $('#qline'); ql.textContent = d === 3 ? '📜 เควสต์ครบแล้ว ✅' : `📜 เควสต์ ${d}/3 · กดดู`; ql.title = d === 3 ? 'เควสต์ครบแล้ว' : `เควสต์ ${d}/3`; ql.classList.toggle('done', d === 3); ql.classList.toggle('all', d === 3); ql.classList.toggle('hidden', d === 3); }
   $('#bJ').style.width = (me.happy ?? 80) + '%'; $('#vJ').textContent = Math.floor(me.happy ?? 80);
   jailBar();
-  { const v = me.virtue || 0, e = $('#meVirtue'), t = `😇 ${v > 0 ? '+' : ''}${v}`; if (e.textContent !== t) { e.textContent = t; e.style.background = v >= 500 ? '#e8b923' : v > 0 ? '#3a9a4a' : v <= -500 ? '#8a1c1c' : v < 0 ? '#c0482b' : '#6b6b6b'; e.dataset.tier = v >= 500 ? 'gold' : v > 0 ? 'good' : v < 0 ? 'bad' : 'zero'; } }
+  { const v = me.virtue || 0, e = $('#meVirtue'), t = `😇 ${v > 0 ? '+' : ''}${v}`; if (e.dataset.v !== t) { e.dataset.v = t; e.textContent = t; e.style.background = v >= 500 ? '#e8b923' : v > 0 ? '#3a9a4a' : v <= -500 ? '#8a1c1c' : v < 0 ? '#c0482b' : '#6b6b6b'; e.dataset.tier = v >= 500 ? 'gold' : v > 0 ? 'good' : v < 0 ? 'bad' : 'zero'; } }
   $('#bJ').style.background = me.happy < 20 ? '#7d7d9c' : me.happy < 45 ? '#d9a94a' : '#f08ad0';
   $('#bE').style.width = Math.min(100, me.energy / (me.eCap || 100) * 100) + '%'; $('#bH').style.width = me.hunger + '%'; $('#bL').style.width = Math.min(100, me.health / (me.hCap || 100) * 100) + '%';
   $('#vE').textContent = Math.floor(me.energy) + (me.eCap > 100 ? '/' + me.eCap : ''); $('#vH').textContent = Math.floor(me.hunger); $('#vL').textContent = Math.floor(me.health) + (me.hCap > 100 ? '/' + me.hCap : '');
@@ -404,7 +404,9 @@ function festCard() {   // 🎉 a festival's card with its banner, once a day (n
 function paintEvent() {
   const e = $('#eventBar'), ev = wd?.ev || (wd?.fest ? { text: festText() } : null);
   // 📢 a new event runs once along the top, then goes away (still in 📱 weather + 📅 events)
-  if (ev) { if (e.dataset.t !== ev.text) { e.dataset.t = ev.text; e.innerHTML = `<span>${esc(ev.text)}</span>`; e.classList.remove('hidden');
+  // a clock inside it (New Year's countdown) only changes its digits: painting the whole line again each second started the run anew (31 Dec)
+  const T = ev ? tr(ev.text) : '', CD = /\d+:\d\d:\d\d/, key = T.replace(CD, '#');
+  if (ev) { if (e.dataset.t === key) { const c = e.querySelector('.evCd'), n = T.match(CD)?.[0]; if (c && n && c.textContent !== n) c.textContent = n; } else { e.dataset.t = key; e.innerHTML = `<span>${esc(T).replace(CD, '<b class="evCd">$&</b>')}</span>`; e.classList.remove('hidden');
     e.firstElementChild.addEventListener('animationend', () => e.classList.add('hidden'), { once: true }); } } else { e.classList.add('hidden'); e.dataset.t = ''; }
   document.body.classList.toggle('hasEvent', false);
   placeLogSoon();   // once per frame at most (was a forced layout on every world message)
