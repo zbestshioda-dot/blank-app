@@ -1,14 +1,14 @@
-# ไอคอนในโปรไฟล์ผู้เล่น ไอคอนไรเดอร์ในมือถือ และของสวน 6 ชิ้นที่เหลือ (1 ม.ค. · เจ้าของสั่งให้ Codex วาด)
+# ไอคอนในโปรไฟล์ผู้เล่น ไอคอนไรเดอร์กับกาชาในมือถือ และของสวน 6 ชิ้นที่เหลือ (1 ม.ค. · เจ้าของสั่งให้ Codex วาด)
 
-**ทำไม:** ไอคอนในแท็บ ข้อมูล / อุปกรณ์ / อาชีพ ปนกัน 3 ลายมือ (พิกเซลหยาบ, การ์ตูนขอบหนา, ภาพวาดคน) และหลายอันไม่ตรงชื่อ: วิทยุสื่อสารเป็นโต๊ะ, รถเข็นพัสดุเป็นรถเก๋ง, บาตรพระเป็นชามซุป, ถังนมเป็นบัวรดน้ำ, พราหมณ์เป็นก้อนด้าย · ไอคอนไรเดอร์ในมือถือเป็นภาพเล็กบนพื้นไล่สี ไม่เหมือนแอปอื่น · ของสวน 6 ชิ้นยังหมองกว่าชุดใหม่
+**ทำไม:** ไอคอนในแท็บ ข้อมูล / อุปกรณ์ / อาชีพ ปนกัน 3 ลายมือ (พิกเซลหยาบ, การ์ตูนขอบหนา, ภาพวาดคน) และหลายอันไม่ตรงชื่อ: วิทยุสื่อสารเป็นโต๊ะ, รถเข็นพัสดุเป็นรถเก๋ง, บาตรพระเป็นชามซุป, ถังนมเป็นบัวรดน้ำ, พราหมณ์เป็นก้อนด้าย · ไอคอนไรเดอร์ในมือถือเป็นภาพเล็กบนพื้นไล่สี ไม่เหมือนแอปอื่น · ไอคอนกาชาตู้เล็ก ลูกบอลจิ๋วเยอะ เส้นบางกว่าแอปอื่น · ของสวน 6 ชิ้นยังหมองกว่าชุดใหม่
 **ผู้เล่นที่ซื้อของสวนไปแล้ว:** ของอยู่ครบ ชื่อ ราคา ขนาด ที่วาง ทิศที่หมุน เท่าเดิม เปลี่ยนแค่ภาพ (เจ้าของสั่งเอง 1 ม.ค.)
 
 ## Codex ทำอะไร
-1. ใช้สกิล **Agent Sprite Forge** (`generate2dsprite`) วาด 5 ภาพตามกล่องข้างล่าง แต่ละภาพแนบภาพอ้างอิงของตัวเอง เริ่ม `prof_a` ก่อน แล้วแนบ `prof_a` ที่เสร็จแล้วเพิ่มใน `prof_b` กับ `prof_c` ให้ลายมือเดียวกัน
+1. ใช้สกิล **Agent Sprite Forge** (`generate2dsprite`) วาด 6 ภาพตามกล่องข้างล่าง แต่ละภาพแนบภาพอ้างอิงของตัวเอง เริ่ม `prof_a` ก่อน แล้วแนบ `prof_a` ที่เสร็จแล้วเพิ่มใน `prof_b` กับ `prof_c` ให้ลายมือเดียวกัน
 2. ลบพื้นด้วย `soft_matte` ใน `generate2dsprite/scripts/forge_matte.py` `key=(0,255,255)` ทุกภาพ ดูผลบนพื้นครีมและพื้นเขียว ต้องไม่มีขอบฟ้า
 3. ช่องไหนไม่ผ่าน "ดูก่อนรับ" วาดช่องนั้นใหม่ ไม่ต้องวาดทั้งแผ่น
-4. บันทึกพื้นใส 5 ไฟล์ใน `tools/sheets/`: `prof_a.png` `prof_b.png` `prof_c.png` `app_rider.png` `garden_e.png` **ไม่แก้ไฟล์อื่นของเกม**
-5. commit 5 ไฟล์นี้ แล้ว push ไปที่ branch `codex/icons` เท่านั้น ห้าม push `main` · Claude จะใส่เกมต่อ
+4. บันทึกพื้นใส 6 ไฟล์ใน `tools/sheets/`: `prof_a.png` `prof_b.png` `prof_c.png` `app_rider.png` `app_gacha.png` `garden_e.png` **ไม่แก้ไฟล์อื่นของเกม**
+5. commit 6 ไฟล์นี้ แล้ว push ไปที่ branch `codex/icons` เท่านั้น ห้าม push `main` · Claude จะใส่เกมต่อ
 
 ## 1. แท็บข้อมูล 15 อัน → `prof_a.png` · แนบ `tools/sheets/ref_prof_a.png`
 ```
@@ -119,8 +119,17 @@ Clean crisp pixel art, hard edges, one pixel size in all cells, light from the t
 Flat solid cyan #00FFFF background in every cell. Nothing cyan or bright sky blue in the things. No shadow on the ground, no grass patch, no text, no letters, no people, no watermark.
 ```
 
+## 6. ไอคอนแอปกาชา 1 อัน → `app_gacha.png` (สี่เหลี่ยมจัตุรัส อย่างน้อย 512x512) · แนบ `tools/sheets/ref_app_gacha.png`
+```
+One phone app icon for a cozy 2D pixel art Thai town game: the capsule machine (gacha) app.
+The attached board: the TOP ROW shows the other apps of the same phone. Match them exactly: the same rounded square tile, the same corner size, the same dark outline, the same light rim and glossy top, the same thick outline round the picture and the same amount of empty space round it. It must look like the eighth tile of that row. The old picture below it is too small and too detailed: keep only its subject and its violet tile.
+THE TILE: bright royal violet. On it, centered and big, filling about 75 percent of the tile: a short chubby red capsule machine with a gold rim, a round clear glass dome holding only four big two-colour capsules (red, yellow, green, blue, each with a white half), one gold knob in the middle, and one opened capsule with a small gold star popping out at the bottom.
+One tile only, filling the picture except for a thin margin. Clear at 48 pixels wide: few big shapes, no tiny balls.
+Clean crisp pixel art, hard edges. Flat solid cyan #00FFFF background outside the tile. Nothing cyan in the tile. No shadow outside the tile, no text, no letters, no watermark.
+```
+
 ## ดูก่อนรับ
-ครบทุกช่องตรงเลข · ย่อเหลือ 32 จุดแล้วยังรู้ว่าเป็นอะไร (ของสวน 60 จุด) · ขอบหนาเท่ากันทุกอัน · วางข้างแถว STYLE แล้วเหมือนคนเดียวกันวาด · ไม่มีคน ไม่มีตัวหนังสือ · ของสวนชิ้นเดียวกัน 3 ทิศต้องเป็นชิ้นเดียวกันจริง · ไอคอนไรเดอร์วางต่อท้ายแถวแอปแล้วกลืน
+ครบทุกช่องตรงเลข · ย่อเหลือ 32 จุดแล้วยังรู้ว่าเป็นอะไร (ของสวน 60 จุด) · ขอบหนาเท่ากันทุกอัน · วางข้างแถว STYLE แล้วเหมือนคนเดียวกันวาด · ไม่มีคน ไม่มีตัวหนังสือ · ของสวนชิ้นเดียวกัน 3 ทิศต้องเป็นชิ้นเดียวกันจริง · ไอคอนไรเดอร์กับกาชาวางต่อท้ายแถวแอปแล้วกลืน
 
 ## ตอนใส่เกม (Claude)
 - ช่องเรียงตามเลข · `prof_a`: `money like gang rename title frame scene aura dream album photo share persona findjob nojob`
@@ -128,4 +137,5 @@ Flat solid cyan #00FFFF background in every cell. Nothing cyan or bright sky blu
 - `prof_c` = `G.careers`: `brahmin office police beggar monk cashier templeboy thug detective courier chef teacher rancher rider` · อีก 7 อาชีพใช้ภาพอุปกรณ์ของตัวเอง (`merchant doctor undertaker mechanic photographer bartender shaman`)
 - ใส่ผ่านชื่อของอาชีพ / อุปกรณ์ใน `public/profcard.js` ไม่ใช่ทับแผ่นอีโมจิ (อีโมจิตัวเดียวถูกใช้หลายเรื่อง เช่น 🥣 = บาตร ขอทาน และซุป)
 - `app_rider` → `public/assets/phapp2/rider.webp` 128x128 + `'ไรเดอร์': 'rider'` ใน `PH_T` (`public/phone.js`)
+- `app_gacha` → `public/assets/phapp2/gacha.webp` 128x128 ทับของเดิม + ขยับ `?v=` ใน `phIco` (และหยุดใช้ส่วนที่ `tools/cut_gacha.py` ทำไอคอนนี้)
 - `garden_e` → `tools/cut_garden.py` + `GARDEN_NEW`: `y_sprk1 xj_lantern xh_hmal xh_hmal_s xh_hmal_b xh_hlmp xh_hlmp_s xh_hlmp_b xh_hbar xh_hbar_s xh_hbar_b xh_gpln xh_gpln_s xh_gpln_b` กรอบเดิมทุกชิ้น (สปริงเกลอร์ไฟล์เดิมเล็ก 48x48 ต้องดูขนาดบนพื้นให้เท่าเดิม)
