@@ -24,7 +24,6 @@ const CLN = { on: true };
     dots.classList.toggle('hidden', !LIST.some(x => can(x[0])));
     if (w && me.money > w.money) nudge($('#meMoney')); CLN.was = { xp, money: me.money };
   };
-  $('#mClock').addEventListener('click', e => { if (live() && !e.target.closest('#cbOn') && me?.date) toastNow(`วันที่ ${dtTxt(me.date)}`, '📅'); }, true);   // (capture: the time stops its own click, hitClock99)
   $('#meMoney').addEventListener('click', e => { if (!live() || !me || me.monInf || me.money < 1e6) return; e.stopPropagation(); FX.play('click'); toastNow(`มีเงิน ${me.money.toLocaleString()} LC`, '🪙'); });   // from a million on it is said short (hud.js)
   put();
 }
