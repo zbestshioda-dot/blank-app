@@ -140,18 +140,18 @@ button.x::before{content:'✕';color:#fff;font:700 18px/1 var(--ui);text-shadow:
 #mailFab .hudI{width:30px;height:30px;display:block}
 #thumbs>button>span:first-child{background:center/contain no-repeat;image-rendering:pixelated}
 #thumbs #bagBtn>span:first-child,#thumbs #runBtn>span:first-child,#thumbs #restBtn>span:first-child,#thumbs #emoBtn>span:first-child,#thumbs #talkBtn>span:first-child{font-size:0!important;width:26px;height:26px;display:block;margin:0 auto 1px}
-#thumbs #bagBtn>span:first-child{background-image:url(assets/hud/bag.webp?v=d2)}
-#thumbs #runBtn>span:first-child{background-image:url(assets/hud/run.webp?v=d2)}
-#thumbs #restBtn>span:first-child{background-image:url(assets/hud/rest.webp?v=d2)}
-#thumbs #emoBtn>span:first-child{background-image:url(assets/hud/laugh.webp?v=d2)}
-#thumbs #talkBtn>span:first-child{background-image:url(assets/hud/chat.webp?v=d2)}
-#phoneBtn img{content:url(assets/hud/phone.webp?v=d2);object-fit:contain;image-rendering:pixelated}
+#thumbs #bagBtn>span:first-child{background-image:url(assets/hud/bag.webp?v=d3)}
+#thumbs #runBtn>span:first-child{background-image:url(assets/hud/run.webp?v=d3)}
+#thumbs #restBtn>span:first-child{background-image:url(assets/hud/rest.webp?v=d3)}
+#thumbs #emoBtn>span:first-child{background-image:url(assets/hud/laugh.webp?v=d3)}
+#thumbs #talkBtn>span:first-child{background-image:url(assets/hud/chat.webp?v=d3)}
+#phoneBtn img{content:url(assets/hud/phone.webp?v=d3);object-fit:contain;image-rendering:pixelated}
 #card.v2 .bar label::before{content:''!important;background:center/contain no-repeat!important;border:0!important;image-rendering:pixelated;width:15px!important;height:15px!important}
-#card.v2 .bar[data-bar=energy] label::before{background-image:url(assets/hud/energy.webp?v=d2)!important}
-#card.v2 .bar[data-bar=hunger] label::before{background-image:url(assets/hud/rice.webp?v=d2)!important}
-#card.v2 .bar[data-bar=health] label::before{background-image:url(assets/hud/heart.webp?v=d2)!important}
-#card.v2 .bar[data-bar=happy] label::before{background-image:url(assets/hud/smile.webp?v=d2)!important}
-#createBox .lfHead img{content:url(assets/hud/welcome.webp?v=d2);object-fit:contain;image-rendering:pixelated}
+#card.v2 .bar[data-bar=energy] label::before{background-image:url(assets/hud/energy.webp?v=d3)!important}
+#card.v2 .bar[data-bar=hunger] label::before{background-image:url(assets/hud/rice.webp?v=d3)!important}
+#card.v2 .bar[data-bar=health] label::before{background-image:url(assets/hud/heart.webp?v=d3)!important}
+#card.v2 .bar[data-bar=happy] label::before{background-image:url(assets/hud/smile.webp?v=d3)!important}
+#createBox .lfHead img{content:url(assets/hud/welcome.webp?v=d3);object-fit:contain;image-rendering:pixelated}
 /* 🏙️ login without an event: the town picture with the game's name on its sky */
 .townLogo{position:absolute;left:50%;top:calc(6% + env(safe-area-inset-top));transform:translateX(-50%);display:flex;align-items:center;gap:10px;z-index:2;pointer-events:none;width:max-content;max-width:92%}
 .townLogo img{width:58px;height:58px;border-radius:14px;border:3px solid var(--k-ink);box-shadow:0 4px 0 var(--k-ink)}

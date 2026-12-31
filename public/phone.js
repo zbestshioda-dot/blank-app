@@ -84,8 +84,8 @@ const PH_ICO = { 'เควสต์': 'quest', 'โทรศัพท์': 'cal
 // 📱 new app tiles (one sheet, tools/sheets/phone_apps.png, user 14 Dec): each picture is the whole tile
 const PH_T = { 'เควสต์': 'quest', 'โทรศัพท์': 'call', 'จดหมาย': 'mail', 'เพื่อน': 'friends', 'lifebook': 'lifebook', 'กิจกรรม': 'events', 'เลือกตั้ง': 'vote', 'ชาวเมือง': 'town', 'ตู้เสื้อผ้า': 'wardrobe', 'ตู้ปลา': 'aquarium', 'สัตว์เลี้ยง': 'pets', 'รางวัล': 'rewards',
   'ตั้งค่า': 'settings', 'แนวนอน': 'landscape', 'สมุดชีวิต': 'book', 'แชท': 'chat', 'ตลาดกลาง': 'market', 'เฟอร์นิเจอร์': 'furniture', 'อีเวนต์': 'evtiles', 'อัปเดต': 'update', 'เรื่องเล่า': 'tales', 'ชวนเพื่อน': 'invite', 'แจ้งบั๊ก': 'bug', 'การ์ดบริษัท': 'stock',
-  'แผงลอย': 'stall', 'คู่รัก': 'couple', 'การเงิน': 'money', 'ตั๋วสาย 99': 'bus99', 'แก๊ง': 'gang', 'กาชา': 'gacha', 'เที่ยวเมือง': 'tour', 'LifeWork': 'lifework' };
-const phIco = l => PH_T[l] ? `<i class="pt" style="background:url(assets/phapp2/${PH_T[l]}.webp?v=1) center/100% 100% no-repeat"></i>` : '';
+  'แผงลอย': 'stall', 'คู่รัก': 'couple', 'การเงิน': 'money', 'ตั๋วสาย 99': 'bus99', 'แก๊ง': 'gang', 'กาชา': 'gacha', 'เที่ยวเมือง': 'tour', 'LifeWork': 'lifework', 'ไรเดอร์': 'rider' };
+const phIco = l => PH_T[l] ? `<i class="pt" style="background:url(assets/phapp2/${PH_T[l]}.webp?v=2) center/100% 100% no-repeat"></i>` : '';
 // 🔴 red dot on an app with something new (user 14 Dec)
 const phNew = (l, m) => { try {
   if (l === 'lifebook') return lbUnread() > 0; if (l === 'แชท') return chatNew(); if (l === 'LifeWork') return LW.n > 0;
@@ -205,7 +205,7 @@ function phHome(p, status) {
   const add = (l, m, pic) => { const n = phBadge(l, m); all[l] = `<button class="phApp" data-n="${esc(l)}" data-m="${esc(JSON.stringify(m))}">${phIco(l) || pic}${n ? n === true ? '<em></em>' : `<em class="n">${n > 99 ? '99+' : n}</em>` : ''}<small>${esc(phoneLabel(l))}</small></button>`; };
   const emo = (e, bg) => `<i class="em" style="background:${bg}">${e}</i>`;
   for (const [l, m] of PH_APPS) if (!PH_OUT.has(l)) add(l, m);
-  if (job('rider')) add('ไรเดอร์', { fn: 'qtab', set: { tab: 'rider' } }, emo('🛵', 'linear-gradient(#ffe7a8,#f08a24)'));   // 🛵 riders could not find their job list (it hid as a tab in เดลิเวอรี)
+  if (job('rider')) add('ไรเดอร์', { fn: 'qtab', set: { tab: 'rider' } }, '');   // 🛵 riders could not find their job list (it hid as a tab in เดลิเวอรี)
   if (document.body.classList.contains('farm')) for (const t of document.querySelectorAll('#topBar > .tile')) {   // 🌾 the event tiles (7 days, news, bus 99, festival) the ☰ menu used to carry
     if (t.id === 'evBtn' || t.id === 'passBtn' || t.classList.contains('hidden') || t.classList.contains('nbHide')) continue;
     const l = t.querySelector('i')?.textContent || ''; if (!l) continue;

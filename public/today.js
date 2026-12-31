@@ -5,7 +5,7 @@
 const tdCard = c => `<article class="tdC${c.done ? ' ok' : ''}" data-k="${c.k}"><div class="tdP"${c.bg ? ` style="background-image:url(${c.bg})"` : ''}>${c.pic || ''}</div><div class="tdT"><small>${c.tag}</small><b>${c.t}</b><p>${c.p}</p>${c.bar || ''}</div>${c.done ? '<i class="qbS">วันนี้แล้ว</i>' : ''}<div class="fkBt">${c.b}</div></article>`;
 function tdWork() {
   const c = me.career, C = G.careers[c], x = me.quests?.list.find(q => q.career === c), k = sftKind(c), bg = k ? sftUrl(k + '_bg') : '', o = { k: 'work', bg, tag: 'งาน' }, all = B('งานของฉัน', { fn: 'open', kind: 'career' }, 'flat');
-  if (c === 'none') return { ...o, pic: '<img class="tdI" src="assets/hud/work.webp?v=d2" alt="">', t: 'เลือกงานแรก', p: `มีให้เลือก ${Object.entries(G.careers).filter(([i, q]) => i !== 'none' && !q.secret).length} งาน บางงานเริ่มได้เลย`, b: B('ดูงานที่รับสมัคร', { fn: 'open', kind: 'career' }, 'primary') };
+  if (c === 'none') return { ...o, pic: '<img class="tdI" src="assets/hud/work.webp?v=d3" alt="">', t: 'เลือกงานแรก', p: `มีให้เลือก ${Object.entries(G.careers).filter(([i, q]) => i !== 'none' && !q.secret).length} งาน บางงานเริ่มได้เลย`, b: B('ดูงานที่รับสมัคร', { fn: 'open', kind: 'career' }, 'primary') };
   if (me.mis) return { ...o, t: esc(me.mis.title || 'งานที่ทำค้างอยู่'), p: esc(tr(me.mis.steps?.[me.mis.i]?.text || 'ทำต่อให้จบ แล้วรับค่าจ้าง')), b: B('ทำต่อ', { fn: 'open', kind: 'career' }, 'primary') };
   const go = k ? B(sftHere(k) ? 'เข้ากะ 90 วินาที' : 'ไปเข้ากะ', { fn: 'sftOpen', k }, 'primary') : B('ไปทำงาน', { fn: 'guide', key: workTarget(c) }, 'primary');
   const bar = x ? `<div class="qbD"><span class="fkBar"><s style="width:${Math.min(100, x.p / x.n * 100)}%"></s><b>${x.p}/${x.n}</b></span>${fkCoin(x.reward)}</div>` : '';
@@ -42,7 +42,7 @@ function tdStory() {
   return tdNew() || { ...o, done: 1, bg: fkMs('n_pier_dawn', 1), t: 'อ่านของวันนี้ครบแล้ว', p: 'พรุ่งนี้มีบทใหม่ หรือย้อนดูบทเก่าได้', b: open };
 }
 // 🪧 a newcomer's own goal (nextgoal.js) stays the first thing
-const tdGoal = () => { const c = ngOn() && ngCur(); return c ? fkRow('<img class="tdG" src="assets/hud/where.webp?v=d2" alt="">', `เป้าหมายตอนนี้: ${esc(c.t)}`, esc(ngHint(c)), { fn: 'tdGo' }) : ''; };
+const tdGoal = () => { const c = ngOn() && ngCur(); return c ? fkRow('<img class="tdG" src="assets/hud/where.webp?v=d3" alt="">', `เป้าหมายตอนนี้: ${esc(c.t)}`, esc(ngHint(c)), { fn: 'tdGo' }) : ''; };
 // 📅🃏 what is for you alone and only today stands first: the one who waits, today's part of แผนซ้อนแผน (meetview.js, plotview.js)
 const tdTop = () => { const L = [mtCard(), plCard()].filter(c => c && !c.done); return L.length ? `<div class="tdL tdL${L.length}">${L.map(tdCard).join('')}</div>` : ''; };
 function todayPanel() {

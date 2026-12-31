@@ -13,8 +13,8 @@ const NG_ICON = '<svg class="ngIc" viewBox="0 0 28 28" aria-hidden="true"><g str
 const NG_WOOD = '<svg viewBox="0 0 326 60" width="100%" height="100%" preserveAspectRatio="none" aria-hidden="true"><defs><pattern id="ngWood" patternUnits="userSpaceOnUse" x="-44" y="-28" width="414" height="123"><image href="assets/ui/k_nameplate.webp?v=1" width="414" height="123" preserveAspectRatio="none"/></pattern></defs><path d="M6,2H296L324,30L296,58H6Q2,58 2,54V6Q2,2 6,2Z" fill="url(#ngWood)" stroke="#2a1608" stroke-width="3" stroke-linejoin="round"/><path d="M8,6H294L318,30L294,54H8Q6,54 6,52V8Q6,6 8,6Z" fill="none" stroke="#D9A85B" stroke-width="1.7" stroke-linejoin="round"/></svg>';
 const ngOn = () => !!me?.nx && !me.nx.off && !obOn() && (me.nx.o.length > 0 || !!me.nx.bx);
 const ngCur = () => me.nx.o.find(c => c.id === me.nx.g);
-const ngPic = ic => /\//.test(ic) ? `<img src="assets/${ic}.webp?v=d2" alt="">` : ic;   // an emoji turns into the game's own pixel icon by itself (pxIconize)
-const ngCoin = n => n ? ` +${n}<img src="assets/hud/coin.webp?v=d2" alt="LC">` : '';
+const ngPic = ic => /\//.test(ic) ? `<img src="assets/${ic}.webp?v=d3" alt="">` : ic;   // an emoji turns into the game's own pixel icon by itself (pxIconize)
+const ngCoin = n => n ? ` +${n}<img src="assets/hud/coin.webp?v=d3" alt="LC">` : '';
 
 // ---------------------------------------------------------------- where a goal is done
 // steps from you to a place: doors and gates on the way count, not the coordinates inside a room or on another map
@@ -85,14 +85,14 @@ function ngHint(c) {
   if (c.id === 'veg' && inMyHome()) return heldTool.startsWith('sd_') ? near?.type === 'yfield' ? 'กดปุ่มใหญ่ หว่านเมล็ด' : 'ยืนข้างแปลงผัก กดปุ่มใหญ่หว่านเมล็ด' : 'แตะปุ่มสลับของในมือให้เป็นเมล็ด';
   return me.nx.b === me.nx.bn - 1 ? 'เสร็จอันนี้ ได้กล่องของขวัญ!' : c.h;
 }
-const ngLamps = (b, lit) => `<em class="lm"><i class="ngL">${Array.from({ length: me.nx.bn }, (_, i) => `<u class="${i >= b ? '' : lit && i === b - 1 ? 'on new' : 'on'}"></u>`).join('')}</i><img src="assets/hud/gift.webp?v=d2" alt="">${b < me.nx.bn ? `อีก ${me.nx.bn - b} ทาง` : 'ครบแล้ว!'}</em>`;
+const ngLamps = (b, lit) => `<em class="lm"><i class="ngL">${Array.from({ length: me.nx.bn }, (_, i) => `<u class="${i >= b ? '' : lit && i === b - 1 ? 'on new' : 'on'}"></u>`).join('')}</i><img src="assets/hud/gift.webp?v=d3" alt="">${b < me.nx.bn ? `อีก ${me.nx.bn - b} ทาง` : 'ครบแล้ว!'}</em>`;
 function ngPaint() {
   const el = $('#ngLine'), X = me.nx, w = NXT.won && performance.now() < NXT.won.until ? NXT.won : null, box = !w && !!X.bx, c = !w && !box && ngCur(), n = c && c.n > 1 ? `${X.p}/${c.n}` : '';
   const ti = w ? w.ti || 'เสร็จแล้ว!' : box ? 'เปิดกล่องของขวัญ' : c ? c.t : 'เลือกทางต่อไป', say = t => `<em>${esc(t)}</em>`;
   const em = w ? w.b > 0 ? ngLamps(w.b, 1) : say(w.t) : box ? say(`ทำครบ ${X.bn} ทาง เลือกได้ 1 ชิ้น`) : c ? say(ngHint(c)) : X.b >= 0 ? ngLamps(X.b) : say('แตะดู 3 ทาง'), go = c && !guide && !HW.on && X.k < 5 && !/^กดปุ่ม/.test(ngHint(c)), sig = [ti, em, n, w?.pay, !!c, go].join('|');
   if (sig === NXT.sig) return; NXT.sig = sig;
   el.classList.toggle('win', !!w); el.classList.toggle('ask', !w && !c && !box); el.classList.toggle('ngGift', box);
-  el.innerHTML = `<button type="button" class="ngGo">${box ? '<img src="assets/hud/gift.webp?v=d2" alt="">' : c ? '<img src="assets/hud/where.webp?v=d2" alt="">' : NG_ICON}<span><b><span>${esc(ti)}</span>${w ? ngCoin(w.pay) : ''}${n ? `<i>${n}</i>` : ''}</b>${em}</span>${go ? `<u>${esc(tr('พาไป'))}</u>` : ''}</button>${c ? `<button type="button" class="ngAsk" aria-label="เปลี่ยนเป้าหมาย">${NG_ICON}</button>` : ''}`;
+  el.innerHTML = `<button type="button" class="ngGo">${box ? '<img src="assets/hud/gift.webp?v=d3" alt="">' : c ? '<img src="assets/hud/where.webp?v=d3" alt="">' : NG_ICON}<span><b><span>${esc(ti)}</span>${w ? ngCoin(w.pay) : ''}${n ? `<i>${n}</i>` : ''}</b>${em}</span>${go ? `<u>${esc(tr('พาไป'))}</u>` : ''}</button>${c ? `<button type="button" class="ngAsk" aria-label="เปลี่ยนเป้าหมาย">${NG_ICON}</button>` : ''}`;
 }
 $('#ngLine').onclick = e => {
   e.stopPropagation(); if (!ngOn() || dlgQ || msQ) return; FX.play('click'); const c = ngCur(), box = !!me.nx.bx;
@@ -118,7 +118,7 @@ function ngFit(d) {
 function ngShow(auto) {
   const m = P.get(myId), w = auto && NXT.won, d = document.createElement('div'); d.id = 'ngPost'; d.setAttribute('role', 'group'); d.setAttribute('aria-label', 'ไปทางไหนต่อดี?');
   const side = me.nx.o.map(c => { const g = ngTgt(c), h = g && m && nextHop(m, g); return h ? Math.sign(h.x - m.x) || 1 : 0; }), other = side.reduce((a, b) => a + b, 0) > 0 ? -1 : 1;   // they point to where it really is; one without a place takes the emptier side
-  d.innerHTML = `<div class="ngIn"><div class="ngHd${w ? ' won' : ''}${(side[0] || other) < 0 ? '' : ' xl'}">${w ? `<b class="w"><span>เสร็จแล้ว!</span>${ngCoin(w.pay)}</b>` : ''}<b class="q">ไปทางไหนต่อดี?</b><button type="button" class="ngX" aria-label="ปิดป้าย"><img src="assets/hud/x.webp?v=d2" alt=""></button></div>` + me.nx.o.map((c, j) => {
+  d.innerHTML = `<div class="ngIn"><div class="ngHd${w ? ' won' : ''}${(side[0] || other) < 0 ? '' : ' xl'}">${w ? `<b class="w"><span>เสร็จแล้ว!</span>${ngCoin(w.pay)}</b>` : ''}<b class="q">ไปทางไหนต่อดี?</b><button type="button" class="ngX" aria-label="ปิดป้าย"><img src="assets/hud/x.webp?v=d3" alt=""></button></div>` + me.nx.o.map((c, j) => {
     const left = (side[j] || other) < 0, cur = c.id === me.nx.g, [tag, k] = cur ? ['กำลังทำ', 'c'] : c.old ? ['เปลี่ยนบรรยากาศ', 'n'] : NG_TAG[c.i];
     return `<button type="button" class="ngW ${left ? 'l' : 'r'}" data-i="${c.i}" style="--d:${120 + j * 90}ms">${NG_WOOD}<i>${ngPic(c.ic)}${TOUCH_UI ? '' : `<kbd>${j + 1}</kbd>`}</i><span><b>${esc(c.t)}</b><small><em class="${k}">${tag}</em><span>${c.m} นาที</span></small></span>${c.r ? `<strong>${ngCoin(c.r)}</strong>` : ''}</button>`;
   }).join('') + '</div>';
@@ -135,9 +135,9 @@ function ngUp(d, auto, ms, show) {
 // 🎁 the box of five goals: it lands, the lid flies off, three gifts come out. Pick one
 function ngBox(auto) {
   const [lc, k, gem] = me.nx.bx, f = G.shop.furniture[fbase(k)], d = document.createElement('div'); d.id = 'ngPost'; d.className = 'ngGift'; d.setAttribute('role', 'group'); d.setAttribute('aria-label', 'เลือกของขวัญ 1 ชิ้น');
-  const gifts = [['<img src="assets/hud/money.webp?v=d2" alt="">', money(lc), 'ใช้ได้เลย'], [`<canvas data-spr="${furnSpr(k)}" width="76" height="57"></canvas>`, f?.name || '', f?.cat === 'garden' ? 'วางในสวน' : 'วางในบ้าน'], ['<img src="assets/hud/gem.webp?v=d2" alt="">', `เพชร ${gem} เม็ด`, 'ซื้อของพิเศษ']];
-  d.innerHTML = `<div class="ngIn"><div class="ngHd"><b class="q">เลือกของขวัญ 1 ชิ้น</b><button type="button" class="ngX" aria-label="ปิดกล่อง"><img src="assets/hud/x.webp?v=d2" alt=""></button></div><div class="ngGs">` + gifts.map(([pic, t, s], i) =>
-    `<button type="button" class="ngT" data-i="${i}"><i>${pic}</i>${TOUCH_UI ? '' : `<kbd>${i + 1}</kbd>`}<b${t.length > 22 ? ' class="s"' : ''}>${esc(t)}</b><small>${s}</small></button>`).join('') + '</div><div class="ngBx"><i></i><img class="bd" src="assets/hud/gift.webp?v=d2" alt=""><img class="ld" src="assets/hud/gift.webp?v=d2" alt=""></div></div>';
+  const gifts = [['<img src="assets/hud/money.webp?v=d3" alt="">', money(lc), 'ใช้ได้เลย'], [`<canvas data-spr="${furnSpr(k)}" width="76" height="57"></canvas>`, f?.name || '', f?.cat === 'garden' ? 'วางในสวน' : 'วางในบ้าน'], ['<img src="assets/hud/gem.webp?v=d3" alt="">', `เพชร ${gem} เม็ด`, 'ซื้อของพิเศษ']];
+  d.innerHTML = `<div class="ngIn"><div class="ngHd"><b class="q">เลือกของขวัญ 1 ชิ้น</b><button type="button" class="ngX" aria-label="ปิดกล่อง"><img src="assets/hud/x.webp?v=d3" alt=""></button></div><div class="ngGs">` + gifts.map(([pic, t, s], i) =>
+    `<button type="button" class="ngT" data-i="${i}"><i>${pic}</i>${TOUCH_UI ? '' : `<kbd>${i + 1}</kbd>`}<b${t.length > 22 ? ' class="s"' : ''}>${esc(t)}</b><small>${s}</small></button>`).join('') + '</div><div class="ngBx"><i></i><img class="bd" src="assets/hud/gift.webp?v=d3" alt=""><img class="ld" src="assets/hud/gift.webp?v=d3" alt=""></div></div>';
   d.onclick = e => { const b = e.target.closest('.ngX,.ngT'); if (!b) return; e.stopPropagation(); if (b.dataset.i) ngTake(+b.dataset.i); else { FX.play('click'); ngFold('x'); } };
   ngUp(d, auto, (auto ? NG_MS : NG_MS_ASKED) + 1200, () => { NXT.at = performance.now() + 1100; setTimeout(() => { if (d.isConnected) FX.play('legend'); }, 620); });
 }

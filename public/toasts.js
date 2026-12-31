@@ -139,5 +139,6 @@ $('#misChip').addEventListener('click', e => { if (!e.target.closest('.chipX')) 
 $('#dogChip').onclick = () => { const q = me?.dogq; if (q) popup(`🐕 ตามหา "น้อง${q.name}" ของ${q.owner}<br>📍 แถว ${q.hint} · ดูวงสีเหลืองบนมินิแมพ ฟังเสียงเห่า เจอแล้วยืนนิ่งๆ ให้มันเข้ามาหา`, [['ตกลง', 'good', () => { }]], 8000); };
 $('#topRight').appendChild($('#cbOn'));   /* 🟢 under the clock, top right (user-set 10 Dec) */ $('#cbOn').onclick = e => { e.stopPropagation(); openPanel({ kind: 'friends' }); };
 $('#callChip').onclick = () => openPanel({ kind: 'phone', tab: 'call' });
+const PF_C = new Set('brahmin office police beggar monk cashier templeboy thug detective courier chef teacher rancher rider'.split(' ')), pfIc = (k, n) => `<img class="pfi" src="assets/prof/${k === 'c' && !PF_C.has(n) ? 'g' : k}_${n}.webp?v=1" alt="">`;   // 🪪 the player page's own icons (tools/cut_icons.py): i_ = a thing of the page, g_ = a job's tool, c_ = a job (seven jobs show their tool)
 const CAREER_ICON = c => G?.careers[c]?.icon || '';
 

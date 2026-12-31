@@ -29,7 +29,7 @@ function pplBind(root) {   // (called by bindPanel)
 // the bar on top of a window that has no tabs
 const fkName = t => `<div class="fkTop ttl"><b>${t}</b></div>`;
 const fkTabBar = (L, on) => `<div class="fkTabs" role="tablist">${L.map(([k, ic, t, m, dot]) => `<button role="tab" aria-selected="${k === on}" class="${k === on ? 'on' : ''}" data-m="${svJ(m)}">${ic ? `<i>${ic}</i>` : ''}<span>${t}</span>${dot ? '<u></u>' : ''}</button>`).join('')}</div>`;
-const fkCoin = n => `<span class="fkCo"><img src="assets/hud/coin.webp?v=d2" alt="LC">${Number(n || 0).toLocaleString('en-US')}</span>`, fkGem = n => `<span class="fkCo gem"><img src="assets/hud/gem.webp?v=d2" alt="">${Number(n || 0).toLocaleString('en-US')}</span>`;
+const fkCoin = n => `<span class="fkCo"><img src="assets/hud/coin.webp?v=d3" alt="LC">${Number(n || 0).toLocaleString('en-US')}</span>`, fkGem = n => `<span class="fkCo gem"><img src="assets/hud/gem.webp?v=d3" alt="">${Number(n || 0).toLocaleString('en-US')}</span>`;
 const fkRow = (ic, t, s, m, c = '') => `<button class="fkRow ${c}" data-m="${svJ(m)}">${ic[0] === '<' ? ic : `<i>${ic}</i>`}<span><b>${t}</b>${s ? `<small>${s}</small>` : ''}</span><u></u></button>`;
 // ------------------------------------------------------------------ the closer look: panel.pop = { k: which one, … }; FKPOP[k](pop) draws it, nothing = shut
 const FKPOP = {}; let FKP_SIG = '';

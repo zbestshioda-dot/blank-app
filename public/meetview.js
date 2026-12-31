@@ -21,7 +21,7 @@ function wtEnts(ents, vis) {
   }
 }
 function wtMail(a, X, Y, t) {
-  const im = WT.im ||= Object.assign(new Image(), { src: 'assets/hud/mail.webp?v=d2' }), x = a.x * TS + X, y = a.y * TS + Y, w = TS * .95; softShadow(x, y, w * .4, TS * .13, .3); if (!im.complete || !im.naturalWidth) return;
+  const im = WT.im ||= Object.assign(new Image(), { src: 'assets/hud/mail.webp?v=d3' }), x = a.x * TS + X, y = a.y * TS + Y, w = TS * .95; softShadow(x, y, w * .4, TS * .13, .3); if (!im.complete || !im.naturalWidth) return;
   ctx.drawImage(im, Math.round(x - w / 2), Math.round(y - w * 1.25 + Math.sin((t || performance.now()) / 420) * TS * .07), Math.round(w), Math.round(w));
 }
 const wtOn = a => !(a.k === 'meet' && a.st);   // (met already: the big button is free for what the two of you came for)

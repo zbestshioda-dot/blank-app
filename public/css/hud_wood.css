@@ -107,8 +107,8 @@ html body.hw #hud #mClock#mClock *{color:#fff!important;-webkit-text-stroke:0!im
 img.emi{display:inline-block;height:1.15em;width:auto;max-width:1.6em;vertical-align:-.22em;object-fit:contain;margin:0 .08em;pointer-events:none;-webkit-user-drag:none}
 #hamBtn b.q img.emi{height:26px;max-width:28px;vertical-align:middle}
 #thumbs>button>span:first-child,#phoneBtn img,#card.v2 .bar label::before,#createBox .lfHead img{image-rendering:auto!important}
-.money::before{background-image:url(assets/hud/coin.webp?v=d2)!important}
-#meGems::before{content:''!important;display:inline-block;width:1.05em;height:1.05em;margin-right:3px;vertical-align:-.15em;background:url(assets/hud/gem.webp?v=d2) center/contain no-repeat}
+.money::before{background-image:url(assets/hud/coin.webp?v=d3)!important}
+#meGems::before{content:''!important;display:inline-block;width:1.05em;height:1.05em;margin-right:3px;vertical-align:-.15em;background:url(assets/hud/gem.webp?v=d3) center/contain no-repeat}
 /* bigger portrait ring + name plank (user 11 Dec) */
 html body.hw #hud #card.v2{width:min(274px,calc(100vw - 142px - env(safe-area-inset-right)))!important}
 html body.hw #hud #card.v2 .pfp{width:84px!important;height:84px!important;margin-bottom:16px}
@@ -157,7 +157,7 @@ html body.hw :not(.soc)>.sheet .bagBar>span{flex:none;margin:0 2px 0 0!important
 /* (7) round buttons: icon above, label below, no overlap; ride gets the car picture */
 html body.hw #hud #thumbs .round>span:first-child{width:22px!important;height:22px!important;margin:0 auto 2px!important}
 html body.hw #hud #thumbs .round small{font-size:9.5px!important;line-height:1!important;position:relative;z-index:1}
-html body.hw #hud #thumbs #rideBtn>span:first-child{font-size:0!important;display:block;background:url(assets/hud/taxi.webp?v=d2) center/contain no-repeat!important}
+html body.hw #hud #thumbs #rideBtn>span:first-child{font-size:0!important;display:block;background:url(assets/hud/taxi.webp?v=d3) center/contain no-repeat!important}
 /* ===== 11 Dec: Player Profile sheet pieces (tools/prof_wood.py → hudw/p_*) replace every remaining system-looking box/button in windows ===== */
 html body.hw :is(#panel:not(.soc) .sheet,#mapView,#reqs,#reqTop,#tut,#dailyWrap,#tradeWin,#mg,#dlg,#downView,#emoPick){--pw-txt:#fff3d6;--pw-sh:0 1px 0 #3a200a,0 0 2px #3a200a}
 /* tabs: wood plank, the active one gold */

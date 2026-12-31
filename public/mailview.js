@@ -14,7 +14,7 @@ function mlStamp(from) {
 }
 const mlGift = x => x.gift && !x.got, mlGo = x => x.go === 'gacha' && gcOn(), mlPk = x => mlGift(x) && x.gift.pick, mlLate = x => mlPk(x) && Date.now() + clockOff >= x.gift.end;   // mlPk: pick one of three (pickgift.js)
 // what is in the box: [picture or emoji, words]
-const mlIn = g => [g.pick && ['🎽', 'เลือก 1 จาก 3 ตัวละคร'], g.outfit && G.outfitDefs[g.outfit] && ['🎽', ofName(G.outfitDefs[g.outfit])], g.vehicle && G.shop?.vehicles?.[g.vehicle] && [G.shop.vehicles[g.vehicle].icon || '🚗', G.shop.vehicles[g.vehicle].name], g.gems && ['<img src="assets/hud/gem.webp?v=d2" alt="">', `${g.gems} เพชร`], g.money && ['<img src="assets/hud/coin.webp?v=d2" alt="">', money(g.money)], g.eggs && ['🥚', `ไข่สัตว์เลี้ยง x${g.eggs}`],
+const mlIn = g => [g.pick && ['🎽', 'เลือก 1 จาก 3 ตัวละคร'], g.outfit && G.outfitDefs[g.outfit] && ['🎽', ofName(G.outfitDefs[g.outfit])], g.vehicle && G.shop?.vehicles?.[g.vehicle] && [G.shop.vehicles[g.vehicle].icon || '🚗', G.shop.vehicles[g.vehicle].name], g.gems && ['<img src="assets/hud/gem.webp?v=d3" alt="">', `${g.gems} เพชร`], g.money && ['<img src="assets/hud/coin.webp?v=d3" alt="">', money(g.money)], g.eggs && ['🥚', `ไข่สัตว์เลี้ยง x${g.eggs}`],
   ...Object.entries(g.items || {}).map(([k, q]) => G.items[k] && [itemIco(k, 34, 30), `${esc(G.items[k].name)} x${q}`])].filter(Boolean);
 function mailPanel(p) {
   if (!p.read) { p.read = 1; p.nu = new Set(mailList.filter(x => !x.read).map(x => x.id)); if ((me.mailN || 0) > 0) send({ t: 'mailread' }); }   // sealed until you tap them, though the server already counts them as read
