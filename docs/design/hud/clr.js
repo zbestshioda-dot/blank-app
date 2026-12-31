@@ -1,0 +1,2 @@
+// clear pop-ups (new year, welcome back, robot check)
+module.exports=async p=>{for(let i=0;i<18;i++){await p.waitForTimeout(500);const r=await p.evaluate(()=>{const v=e=>e.getClientRects().length;const b=[...document.querySelectorAll('button')].find(b=>v(b)&&/คนจริง|^ข้าม(เลย)?$|^ปิด$|เย้|รับทราบ|human|Yay|Got it/i.test(b.textContent));if(b){const r=b.getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]}try{__lt.closePanel()}catch{}});if(r)await p.mouse.click(...r);else if(i>9)break}};
