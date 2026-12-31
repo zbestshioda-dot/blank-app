@@ -411,12 +411,8 @@ function homeSprite(b) {
   const h = wd?.houses?.[i]; if (!h || !h[0]) return b.house !== undefined ? 'v_plot' : b.sprite;
   return G.homeLv?.[(h[11] || 1) - 1]?.spr || b.sprite;
 }
-// the words on a building's blank sign board: [name, small line, board's height above the foot in the picture's own tiles]
-const BWORD = { b_police2_f: ['สถานีตำรวจ', 'POLICE', 2.24] };
 function drawBuildingSprite(b, X, Y) {
   drawHome(b, X, Y);
-  const w = BWORD[b.sprite]; if (w) { const cx = (b.x + b.w / 2) * TS + X, cy = (b.y + b.h - w[2] * (b.sc || 1)) * TS + Y, k = TS * (b.sc || 1); ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#6b2233';
-    ctx.font = `700 ${Math.round(k * .32)}px 'Kodchasan','Noto Sans Thai',sans-serif`; ctx.fillText(w[0], cx, cy - k * .06); ctx.fillStyle = '#4a3a2c'; ctx.font = `700 ${Math.round(k * .15)}px 'Kodchasan',sans-serif`; ctx.fillText(w[1], cx, cy + k * .22); ctx.restore(); }
   if (b.house !== undefined && wd?.houses?.[b.house]?.[0]) spr('o_mailbox', b.x + b.w / 2 + 2.9, b.y + b.h + .3, X, Y);   // 📮 a letterbox where somebody lives
 }
 function drawHome(b, X, Y) {
@@ -438,11 +434,13 @@ function drawBuildingSign(b, X, Y) {
     return;
   }
   if (b.deco && !b.label) return;
-  if (b.renov) { sign(`🚧 ${b.label} · ปิดปรับปรุง`, cx, top - TS * .15, { size: TS * .32, bg: 'rgba(150,90,10,.92)', border: '#ffc94d88' }); return; }
-  if (b.deco) { ctx.globalAlpha = .75; sign(`${b.icon} ${b.label}`, cx, top - TS * .1, { size: TS * .26, hang: 1 }); ctx.globalAlpha = 1; return; }
+  // 🪧 the name hangs over the door: on a phone the roof is off the screen (or under the bars) for whoever stands in front. Still on the roof: low buildings, and while the door itself is below the screen
+  const door = (b.y + b.h - 2.9) * TS + Y, at = hTiles > 5.2 && door < VH - TS ? door : top - TS * .15;
+  if (b.renov) { sign(`🚧 ${b.label} · ปิดปรับปรุง`, cx, at, { size: TS * .32, bg: 'rgba(150,90,10,.92)', border: '#ffc94d88' }); return; }
+  if (b.deco) { const f = at === door; ctx.globalAlpha = f ? 1 : .75; sign(`${b.icon} ${b.label}`, cx, at, { size: TS * (f ? .34 : .26), hang: 1 }); ctx.globalAlpha = 1; return; }
   const open = isOpen(b.id);
-  sign(`${b.icon} ${b.label}${open ? '' : ' · ปิด'}`, cx, top - TS * .15, { size: TS * .34, bg: open ? undefined : 'rgba(110,40,32,.9)', hang: 1 });
-  const o = G.hours[b.id]; if (o && o[1] - o[0] < 24) sign(`${hhmm(o[0])}–${hhmm(o[1])}`, cx, top + TS * .32, { size: TS * .22, bg: 'rgba(38,27,20,.7)' });
+  sign(`${b.icon} ${b.label}${open ? '' : ' · ปิด'}`, cx, at, { size: TS * .34, bg: open ? undefined : 'rgba(110,40,32,.9)', hang: 1 });
+  const o = G.hours[b.id]; if (o && o[1] - o[0] < 24) sign(`${hhmm(o[0])}–${hhmm(o[1])}`, cx, at + TS * .47, { size: TS * .22, bg: 'rgba(38,27,20,.7)' });
 }
 
 // Sheet cell and horizontal anchor, in tiles from the left wall.
