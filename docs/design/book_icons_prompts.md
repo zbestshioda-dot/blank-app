@@ -52,7 +52,7 @@ SHEET: square picture, 6 columns x 6 rows, 36 equal cells, left to right, top to
 26 a round wooden basket heaped with royal blue diamonds.
 27 an open treasure chest with gold bands, overflowing with royal blue diamonds.
 28 an open red gift box with a gold bow, royal blue diamonds jumping out.
-29 an open cream gift box with a red ribbon holding one big diamond, a gold coin and a pet egg.
+29 an open cream gift box with a red ribbon holding two dotted pet eggs and three royal blue diamonds.
 30 a gold ticket with cut corners and a star in the middle.
 31 a thick round gold token with a raised star.
 32 a green card with a gold rim, a small calendar page and a diamond on it, no numbers.
