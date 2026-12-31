@@ -7,6 +7,7 @@
 **กฎ:** พื้นหลังสีชมพูม่วงล้วน #FF00FF · มุมมองจากด้านบนเฉียงแบบเดียวกับตึกในเกม · ไม่มีตัวหนังสือ · ไม่มีเงาบนพื้นหลัง
 
 ## 1) อนุสรณ์รถเมล์สาย 99 → `proj_memorial.png`
+**ของใหม่ (31 ธ.ค.) ใช้ [memorial_prompts](design/memorial_prompts.md) แทนกล่องนี้**
 ```
 Pixel art game object, same top-down 3/4 view and cozy style as the attached building from my game.
 A small memorial bus stop made of white marble: a short roof on two pillars, a marble bench,
