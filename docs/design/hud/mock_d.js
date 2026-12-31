@@ -14,14 +14,14 @@ const M={
 D:p=>`<style>${base}
 .D{color:#4a2c18}.D .lb{position:absolute;transform:translateX(-50%);text-align:center;white-space:nowrap;color:#fff0cf;font-size:12px;font-weight:600;line-height:17px}.D .v{position:absolute;left:249px;width:31px;text-align:right;font:700 13px/13px var(--px)}</style>
 <img src="${p.png}" style="position:absolute;left:0;top:0;width:412px;height:839px">
-<div class="por" style="left:21px;top:49px;width:58px;height:58px;border-radius:50%"><img src="${p.src}"></div><div class="lb" style="left:50px;top:111px;font:700 13px/18px var(--px)">Lv.1</div>
-<b class="ab" style="left:116px;top:45px;font:700 15px/17px var(--px)">1,050</b><b class="ab" style="left:223px;top:45px;font:700 15px/17px var(--px)">2</b>
-<span class="v" style="top:63px">82</span><span class="v" style="top:81px">64</span><span class="v" style="top:99px">100</span>
-<div class="ab" style="left:98px;top:142px;font-size:14px;font-weight:600;line-height:18px">เลือกทางต่อไป</div><b class="ab" style="left:250px;top:143px;width:32px;text-align:right;font:700 13px/16px var(--px);color:#7a4a22">0/5</b>
-<div class="m" style="left:315px;top:43px;width:78px;height:78px;border-radius:50%"></div>
-<b class="ab" style="left:328px;top:146px;font:700 16px/16px var(--px)">10:48</b><div class="ab" style="left:304px;top:162px;width:100px;text-align:center;font-size:12px;line-height:16px;white-space:nowrap"><u style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#4f9a3c"></u> 15 มิ.ย. · 8 คน</div>
-<b class="n" style="left:42px;right:auto;top:178px">5</b>
-<div class="lb" style="left:298px;top:732px">พัก</div><div class="lb" style="left:368px;top:716px">อิโมจิ</div><div class="lb" style="left:276px;top:808px">กระเป๋า</div><div class="lb" style="left:358px;top:813px">ใช้งาน</div>`,
+<div class="por" style="left:21px;top:47px;width:58px;height:58px;border-radius:50%"><img src="${p.src}"></div><div class="lb" style="left:50px;top:110px;font:700 13px/18px var(--px)">Lv.${p.L}</div>
+<b class="ab" style="left:115px;top:42px;font:700 14px/16px var(--px)">${p.M}</b><b class="ab" style="right:132px;top:42px;font:700 14px/16px var(--px)">${p.G}</b>
+<span class="v" style="top:61px">82</span><span class="v" style="top:77px">64</span><span class="v" style="top:93px">100</span>
+<div class="ab" style="left:126px;top:128px;width:118px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:600;line-height:19px">${p.T}</div><b class="ab" style="left:250px;top:130px;width:32px;text-align:right;font:700 13px/15px var(--px);color:#7a4a22">0/5</b>
+<div class="m" style="left:313px;top:41px;width:78px;height:78px;border-radius:50%"></div>
+<b class="ab" style="left:326px;top:139px;font:700 16px/16px var(--px)">10:48</b><div class="ab" style="left:302px;top:155px;width:100px;text-align:center;font-size:12px;line-height:16px;white-space:nowrap">15 มิ.ย. <u style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#4f9a3c;margin-left:3px"></u> ${process.env.BIG?128:8}</div>
+<b class="n" style="left:42px;right:auto;top:168px">5</b>
+<div class="lb" style="left:300px;top:732px">พัก</div><div class="lb" style="left:376px;top:716px">อิโมจิ</div><div class="lb" style="left:278px;top:808px">กระเป๋า</div><div class="lb" style="left:361px;top:813px">ใช้งาน</div>`,
 
 // ---------------------------------------------------------------- A paper
 A:p=>`<style>${base}
@@ -67,8 +67,8 @@ ${btn('',im(N+'ic_phone_d',42),'','left:358px;top:182px;width:44px;height:44px')
 ${btn('',im(A+'bed',48),'พัก','left:268px;top:690px;width:50px;height:50px')}${btn('',im(N+'ic_emoji_c',58),'อิโมจิ','left:342px;top:674px;width:50px;height:50px')}${btn('',im(N+'ic_bag_c',68),'กระเป๋า','left:246px;top:762px;width:56px;height:56px')}
 ${btn('',im(A+'tap',62),'ใช้งาน','left:319px;top:742px;width:80px;height:80px;border-radius:50%;background:rgba(43,26,16,.45);box-shadow:0 0 0 3px #fff6e0,0 0 0 5px var(--o)')}`};
 module.exports=async p=>{await p.waitForTimeout(2000);await p.evaluate(()=>{try{__lt.closePanel()}catch{}});await p.waitForTimeout(1200);
- for(const k of 'D'){const v=await p.evaluate(()=>({src:document.querySelector('#mePortrait').src,n:'tester1'}));v.png='data:image/png;base64,'+require('fs').readFileSync(S+'D_3x.png').toString('base64');
+ for(const k of 'D'){const v=await p.evaluate(()=>({src:document.querySelector('#mePortrait').src,n:'tester1'}));const big=process.env.BIG;v.L=big?99:1;v.M=big?'1.23M':'1,050';v.G=big?'12,345':'2';v.T=big?'รดน้ำผักในสวน…':'เลือกทางต่อไป';v.png='data:image/png;base64,'+require('fs').readFileSync(S+'D_3x.png').toString('base64');
   await p.evaluate(([k,h])=>{document.querySelectorAll('.mk').forEach(e=>e.remove());if(!document.getElementById('mkS')){const s=document.createElement('style');s.id='mkS';s.textContent='body *{visibility:hidden!important}.gcv,.mk,.mk *{visibility:visible!important}';document.head.append(s);[...document.querySelectorAll('canvas')].filter(c=>c.getBoundingClientRect().width>innerWidth*.9).forEach(c=>c.classList.add('gcv'));}
-   const d=document.createElement('div');d.className='mk '+k;d.innerHTML=h;document.documentElement.append(d);const c=document.createElement('canvas'),m=document.querySelector('#mini');c.width=m.width;c.height=m.height;c.getContext('2d').drawImage(m,0,0);if(k!=='D')c.style.borderRadius=0;d.querySelector('.m').append(c);},[k,M[k](v)]);
-  await p.waitForTimeout(500);console.log(k,'overlap',JSON.stringify(await p.evaluate(()=>{const b=[...document.querySelectorAll('.mk .bt')].map(e=>e.getBoundingClientRect()),o=[];b.forEach((x,i)=>b.forEach((y,j)=>{if(i<j&&x.left<y.right&&y.left<x.right&&x.top<y.bottom&&y.top<x.bottom)o.push([i,j])}));return o})));await p.screenshot({path:S+k+'.png'});}
+   const d=document.createElement('div');d.className='mk '+k;d.innerHTML=h;d.style.cssText='inset:auto;left:0;top:0;width:412px;height:839px;zoom:'+innerWidth/412;document.documentElement.append(d);const c=document.createElement('canvas'),m=document.querySelector('#mini');c.width=m.width;c.height=m.height;c.getContext('2d').drawImage(m,0,0);if(k!=='D')c.style.borderRadius=0;d.querySelector('.m').append(c);},[k,M[k](v)]);
+  await p.waitForTimeout(500);console.log(k,'overlap',JSON.stringify(await p.evaluate(()=>{const b=[...document.querySelectorAll('.mk .bt')].map(e=>e.getBoundingClientRect()),o=[];b.forEach((x,i)=>b.forEach((y,j)=>{if(i<j&&x.left<y.right&&y.left<x.right&&x.top<y.bottom&&y.top<x.bottom)o.push([i,j])}));return o})));await p.screenshot({path:S+(process.env.OUTN||k)+'.png'});}
 };

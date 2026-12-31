@@ -24,32 +24,34 @@ function slab(ui,shape,box,o={}){const{rim=6,wood=WOOD,face=PAPER,dome=0,sh=3}=o
   ui.px(x,y,face[i])}}
 const stud=(ui,x,y)=>{ui.rect(x,y,4,4,INK);ui.rect(x+1,y,2,3,GOLD[2]);ui.rect(x,y+1,3,2,GOLD[2]);ui.px(x+1,y+1,GOLD[4])};
 const rope=(ui,x,y,n)=>{for(let i=0;i<n;i++){ui.rect(x-1,y+i,5,1,INK);ui.rect(x,y+i,3,1,0xc79a5c);ui.px(x+(i%3),y+i,0x8d5f30);ui.px(x+((i+1)%3),y+i,0xe9c78b)}};
-function tube(ui,x,y,w,f,r){const h=9;ui.rect(x+1,y,w-2,h,INK);ui.rect(x,y+1,w,h-2,INK);ui.rect(x+1,y+1,w-2,h-2,0x7a5a3a);ui.rect(x+1,y+1,w-2,2,0x583c24);
+function tube(ui,x,y,w,f,r){const h=9;ui.rect(x+1,y,w-2,h,INK);ui.rect(x,y+1,w,h-2,INK);ui.rect(x+1,y+1,w-2,h-2,0x432917);ui.rect(x+1,y+1,w-2,2,0x331d10);
  const n=Math.round((w-2)*f);ui.rect(x+1,y+1,n,h-2,r[1]);ui.rect(x+1,y+h-3,n,2,r[0]);ui.rect(x+2,y+2,n-2,1,r[2]);ui.rect(x+n-1,y+2,1,h-4,r[2]);for(let q=1;q<4;q++)ui.rect(x+1+Math.round((w-2)*q/4),y+h-3,1,2,INK,.45)}
-const btn=(ui,cx,cy,r,st='idle',gold=0)=>{const dy=st==='press'?3:0;slab(ui,ci(cx,cy+dy,r),[cx-r,cy-r+dy,2*r,2*r],{rim:gold?8:r<20?4:5,wood:st==='off'?DIM:gold?GOLD:WOOD,face:st==='off'?DIM:gold?[GOLD[2],0xf0bd4c,0xf9d674,0xffeeb0]:PAPER,dome:1,sh:st==='press'?1:4})};
+const btn=(ui,cx,cy,r,st='idle',gold=0)=>{const dy=st==='press'?3:0;slab(ui,ci(cx,cy+dy,r),[cx-r,cy-r+dy,2*r,2*r],{rim:gold?8:r<21?3:4,wood:st==='off'?DIM:gold?GOLD:WOOD,face:st==='off'?DIM:gold?[GOLD[2],0xf0bd4c,0xf9d674,0xffeeb0]:PAPER,dome:1,sh:st==='idle'?4:1})};
 const tag=(ui,cx,y,w)=>{const x=Math.round(cx-w/2);slab(ui,rr(x,y,w,17,4),[x,y,w,17],{rim:1,face:[WOOD[0],WOOD[0],WOOD[1],WOOD[2]],sh:1})};
 const I=(a,c)=>makeIcon(a,{'#':INK,...c});
-const bolt=I('.....####/....#oo#./...#oo#../..#oo#.../.#ooo###/#oyyyoo#/####oo#./..#oo#../.#oo#.../.#o#..../.##.....',{o:0xf0b32c,y:0xffe27a});
-const bowl=I('...####..../..#wwww##../.#wwwwwww#./#wwwwwwwww#/###########/#rrrrrrrro#/#rrrrrrroo#/.#rrrrroo#./..#######../...#ooo#...',{w:0xfffaf0,r:0xe0703a,o:0xa8451f});
-const heart=I('..###.###../.#ppr#rrr#./#pprrrrrrd#/#prrrrrrrd#/#rrrrrrrrd#/.#rrrrrrd#./..#rrrrd#../...#rrd#.../....#d#..../.....#.....',{p:0xffa49a,r:0xe0483f,d:0x9f2a2c});
+const bolt=I('......######/.....#ooood#/....#ooood#./...#yoood#../..#yooo###../.#yoooooood#/.#####ooood#/....#oood#../...#oood#.../...#ood#..../..#ood#...../..#od#....../..###.......',{o:0xf5b92f,y:0xffe98f,d:0xc07f1c});
+const bowl=I('..........##..#/.........#k#.##/...####.#k##k#./..#wwww##k##k#../.#wwsww#k##k#../#wwwwwwwwwsw##./#wswwwwswwwww#./###############/#prrrrrrrrrrd#./.#prrrrrrrrd#./..#prrrrrrd#../...#rrrrrd#.../....######..../....#rrrd#....',{w:0xfffaf0,s:0xd9cbb0,k:0xb97a3c,p:0xffb37e,r:0xe2683a,d:0xa3421f});
+const heart=I('..####..####../.#pprr##rrrr#./#ppwrrrrrrrrd#/#pwrrrrrrrrrd#/#prrrrrrrrrdd#/#rrrrrrrrrrdd#/.#rrrrrrrrdd#./..#rrrrrrdd#../...#rrrrdd#.../....#rrdd#..../.....#dd#...../......##......',{p:0xff9c92,w:0xffe3dc,r:0xe2463f,d:0xa5292c});
 const coin=I('...######.../..#yyyyoo#../.#yyoooooo#./#yyo####ooo#/#yoo#yyoood#/#yoo#oooood#/#yoo#oooood#/#yoo####ood#/#ooooooooodd/.#oooooodd#./..#ddddddd../...######...',{y:0xffe88f,o:0xf0b437,d:0xb0741c});
 const gem=I('..#######../.#wwccccb#./#wwccccbbb#/###########/#wcc#cc#bb#/.#wc#cc#b#./..#c#cc##../...#ccb#.../....#b#..../.....#.....',{w:0xeafcff,c:0x6fd0ee,b:0x2f86b8});
 const leaf=I('....###..../..##ggg#.##/.#gggGg##gG#/#gGGGg#ggG#./##gg###gG#../..###www##.../...#wwyww#../....#www#.../.....###....',{g:0x8fc04c,G:0x55862f,w:0xfff4ea,y:0xf3b53c});
 const sun=I('.....#...../.#...o...#./..#.###.#../...#yyy#.../..#yyooo#../#o#yoooo#o#/..#ooood#../...#odd#.../..#.###.#../.#...o...#./.....#.....',{y:0xffe88f,o:0xf5b838,d:0xd18a22});
 const W=412,H=839,ui=createUiBuffer(W,H);
-// status board, its goal sign on ropes
-slab(ui,rr(44,36,248,86,9),[44,36,248,86],{rim:7});stud(ui,286,38);stud(ui,286,116);
-rope(ui,112,120,16);rope(ui,268,120,16);slab(ui,rr(60,134,232,34,7),[60,134,232,34],{rim:4});
-drawIcon(ui,coin,98,47);drawIcon(ui,gem,206,48);drawIcon(ui,bolt,100,64);drawIcon(ui,bowl,98,82);drawIcon(ui,heart,98,100);
-tube(ui,114,65,132,.82,[0xb87a1a,0xeeb33a,0xffe487]);tube(ui,114,83,132,.64,[0xa8451f,0xe67c3c,0xffb676]);tube(ui,114,101,132,1,[0x9f2a2c,0xdc4a42,0xff9c90]);
-// portrait medallion: rim, exp channel, hole
-{const cx=50,cy=78,r=42;slab(ui,ci(cx,cy,r),[cx-r,cy-r,2*r,2*r],{rim:6,sh:3});for(let y=cy-r;y<cy+r;y++)for(let x=cx-r;x<cx+r;x++){const l=Math.hypot(x+.5-cx,y+.5-cy);if(l<=35&&l>30){const a=(Math.atan2(x+.5-cx,-(y+.5-cy))/6.2832+1)%1,on=a<.42;ui.px(x,y,on?GREEN[l>33?2:l>31.5?1:0]:l>33?0x583c24:0x7a5a3a)}else if(l<=30)ui.px(x,y,l>29?INK:0xbfe0e8)}}
-slab(ui,rr(23,110,54,20,6),[23,110,54,20],{rim:1,face:[WOOD[0],WOOD[1],WOOD[1],WOOD[2]],sh:2});drawIcon(ui,leaf,262,31);
-// map ring, clock sign on ropes
-rope(ui,328,122,20);rope(ui,377,122,20);slab(ui,ci(354,82,48),[306,34,96,96],{rim:8,sh:3});
-slab(ui,rr(302,140,104,44,8),[302,140,104,44],{rim:4});drawIcon(ui,sun,313,148);
-btn(ui,34,206,24);btn(ui,34,264,24);btn(ui,320,212,23);btn(ui,378,212,23);btn(ui,378,266,18);
-btn(ui,298,714,26);btn(ui,368,698,26);btn(ui,276,788,28);btn(ui,358,780,41,'idle',1);
-tag(ui,298,732,36);tag(ui,368,716,46);tag(ui,276,808,54);tag(ui,358,813,56);
+// status board, its goal sign on short ropes
+slab(ui,rr(44,36,248,78,9),[44,36,248,78],{rim:6});stud(ui,286,38);stud(ui,286,108);
+rope(ui,112,112,12);rope(ui,267,112,12);slab(ui,rr(90,122,202,30,7),[90,122,202,30],{rim:4});
+drawIcon(ui,coin,98,43);drawIcon(ui,gem,209,44);drawIcon(ui,bolt,98,61);drawIcon(ui,bowl,97,77);drawIcon(ui,heart,97,93);
+tube(ui,115,63,131,.82,[0xb87a1a,0xf0b83c,0xffe487]);tube(ui,115,79,131,.64,[0xb3501f,0xee8644,0xffbd80]);tube(ui,115,95,131,1,[0xa83030,0xe65a50,0xffa89c]);
+{const cx=50,cy=76,r=42;slab(ui,ci(cx,cy,r),[cx-r,cy-r,2*r,2*r],{rim:6,sh:3});for(let y=cy-r;y<cy+r;y++)for(let x=cx-r;x<cx+r;x++){const l=Math.hypot(x+.5-cx,y+.5-cy);if(l<=35&&l>30){const a=(Math.atan2(x+.5-cx,-(y+.5-cy))/6.2832+1)%1,on=a<.42;ui.px(x,y,on?GREEN[l>33?2:l>31.5?1:0]:l>33?0x2f1b10:0x432917)}else if(l<=30)ui.px(x,y,l>29?INK:0xbfe0e8)}}
+slab(ui,rr(23,109,54,20,6),[23,109,54,20],{rim:1,face:[WOOD[0],WOOD[1],WOOD[1],WOOD[2]],sh:2});
+rope(ui,328,120,16);rope(ui,373,120,16);slab(ui,ci(352,80,47),[305,33,94,94],{rim:7,sh:3});
+slab(ui,rr(302,134,100,42,8),[302,134,100,42],{rim:4});drawIcon(ui,sun,311,141);
+btn(ui,34,196,24);btn(ui,34,254,24);btn(ui,325,209,23);btn(ui,379,209,23);btn(ui,379,263,20);
+btn(ui,300,714,26);btn(ui,376,698,26);btn(ui,278,788,28);btn(ui,361,780,41,'idle',1);
+tag(ui,300,732,36);tag(ui,376,716,46);tag(ui,278,808,54);tag(ui,361,813,56);
+// the phone and the gem, drawn here: dark outline, flat facets, like the mailbox beside them
+{const x=370,y=195;ui.rect(x+2,y,14,27,INK);ui.rect(x,y+2,18,23,INK);ui.rect(x+1,y+1,16,25,INK);ui.rect(x+2,y+2,14,23,0x8a5a30);ui.rect(x+2,y+2,14,1,0xc6935a);ui.rect(x+2,y+2,1,22,0xc6935a);ui.rect(x+4,y+5,10,15,0x1f6f86);ui.rect(x+4,y+5,10,4,0x3fb0c4);ui.rect(x+4,y+5,4,2,0xb8eef2);
+ for(const[a,b,c]of[[5,11,0xffd75e],[9,11,0xf07a5a],[5,15,0x9ccb55],[9,15,0xfff3da]])ui.rect(x+a,y+b,3,3,c);ui.rect(x+7,y+22,4,1,0xf6e7c4)}
+{const cx=325,y0=197,w=y=>y<8?8+y*.72:13.5*(1-(y-8)/17);for(let y=0;y<25;y++){const h=w(y);for(let x=-14;x<14;x++){const u=(x+.5)/h;if(Math.abs(u)>1)continue;const o=Math.abs(x+.5)>h-1.5||y===0||y===8||y>=24;let c=y<8?(u<-.35?0xbff1fb:u<.4?0xeafcff:0x7fd6ee):(u<-.4?0x8fe0f2:u<.3?0x55bfe2:0x2b86b8);if(y<8&&y<3&&u<0)c=0xffffff;ui.px(cx+x,y0+y,o?(y===8&&Math.abs(x+.5)<h-1.5?0x2b86b8:INK):c)}}}
 fs.writeFileSync(OUT+'D.rgba',ui.data);
 const s=createUiBuffer(330,110);['idle','press','off'].forEach((st,i)=>{btn(s,52+i*110,50,41,st,1);});fs.writeFileSync(OUT+'st.rgba',s.data);

@@ -6,7 +6,7 @@ for n,z in(('D',(412,839)),('st',(330,110))):
     im=Image.frombytes('RGBA',z,open(o+n+'.rgba','rb').read())
     def put(i,cx,cy): im.alpha_composite(i,(round(cx-i.width/2),round(cy-i.height/2)))
     if n=='D':
-        for d,k,x,y in(('i28','mailbox',34,205),('i28','talk',34,264),('i28','ic_gem_d',320,212),('i28','ic_phone_d',378,212),('i28','bed',298,710),('i28','ic_emoji_c',368,693),('i32','ic_bag_c',276,784),('i20','ic_eye_c',378,266),('i50','tap',358,775),('i24','sign',80,151)): put(ic(d,k),x,y)
+        for d,k,x,y in(('i28','mailbox',34,195),('i28','talk',34,254),('i28','bed',300,710),('i28','ic_emoji_c',376,693),('i32','ic_bag_c',278,784),('i24','ic_eye_c',379,263),('i50','tap',361,775),('i24','sign',109,136)): put(ic(d,k),x,y)
     else:
         for i,d in enumerate((0,3,0)):
             t=ic('i50','tap')
