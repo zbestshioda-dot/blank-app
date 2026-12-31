@@ -6,8 +6,8 @@ let silMap = new WeakMap(), shadowBuf = null;
 function silOf(s) {
   let c = silMap.get(s); if (c || !atlasImg) return c || null;
   c = document.createElement('canvas'); c.width = Math.max(1, Math.round(s[2])); c.height = Math.max(1, Math.round(s[3]));
-  const g = c.getContext('2d'); g.drawImage(atlasImg, s[0], s[1], s[2], s[3], 0, 0, c.width, c.height); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#1e1650'; g.fillRect(0, 0, c.width, c.height);   // cool deep indigo, not black
-  silMap.set(s, c); return c;
+  const g = c.getContext('2d'), gp = gardenPic(s); if (gp) g.drawImage(gp, 0, 0, c.width, c.height); else g.drawImage(atlasImg, s[0], s[1], s[2], s[3], 0, 0, c.width, c.height); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#1e1650'; g.fillRect(0, 0, c.width, c.height);   // cool deep indigo, not black
+  if (gp || !gardenRects?.has(s)) silMap.set(s, c); return c;   // (its new picture is still on the way: asked again next time)
 }
 // back from another app: phones may have thrown away the canvases (black screen) or left a dead connection; rebuild both
 function gfxRecover() {

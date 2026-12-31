@@ -90,12 +90,13 @@ Flat solid cyan #00FFFF background in every cell. Nothing cyan or bright sky blu
 ## ดูก่อนรับ
 ครบทุกช่องตรงเลข · หน้าตรง (ยกเว้นสไลเดอร์) · ย่อเหลือกว้าง 60 จุดแล้วยังรู้ว่าเป็นอะไร · วางข้างแถว STYLE แล้วเหมือนคนเดียวกันวาด · รูในวงพุ่มไม้และซุ้มเป็นพื้นใส · รั้วต่อกันได้
 
-## ตอนใส่เกม (Claude)
+## ใส่เกมแล้ว (1 ม.ค.) · `python3 tools/cut_garden.py`
 ช่องเรียงตามเลข ชื่อไฟล์ใน `public/assets/bld/`:
 - a: `o_hedgecube o_topiary o_hedgering o_grass stump hay o_planter o_lplanter o_roses`
 - b: `o_potflower x_fern x_bonsai x_tree x_plant x_vases x_flowers o_potpalm o_pottree`
 - c: `o_fountain2 o_fountain3 pond o_birdstatue o_catstatue o_tap o_bowlpot o_cactus o_slide`
 - d: `o_gate fence_bamboo fence_iron o_bench o_woodtable o_rosearch o_pergola o_mailbox`
 
-- แต่ละชิ้นลงกรอบเดิมของตัวเอง (ขนาดไฟล์เดิม ชิดล่าง กลาง) ของที่วางไว้ในสวนจึงไม่ขยับ ขอบเมืองตาม `tools/bld_edge.py` ทำทั้ง `bld/` และช่องใน atlas (เต็ม ครึ่ง หิมะ) ตามวิธีใน `tools/street_edge.py` แล้วขยับ `AV`
-- หลายชิ้นวางอยู่ในเมือง วัด และห้องด้วย (ม้านั่ง น้ำพุ บ่อ ไม้ดัด ตู้จดหมาย): ดูทั้งในร้าน ในสวน และในเมือง ทั้งวันปกติและวันหิมะ · `pond` ถูกใช้ในสระวัดและโค้ดน้ำ ตรวจแยก
+- แต่ละชิ้นลงกรอบเดิมของตัวเอง ของที่วางไว้ในสวนจึงไม่ขยับ ใช้ขอบบางของภาพเอง (ลองขอบเมือง 5 จุดแล้วหนากว่าพุ่มไม้กับต้นไม้ข้างๆ)
+- แผ่นรวม atlas ไม่ถูกแตะ: `GARDEN_NEW` ใน `atlaspics.js` รอไฟล์ใหม่แทนการโชว์ภาพเก่า และเงาใช้ภาพใหม่ (`gardenPic`) · แก้ภาพอีก = ขยับ `GARDEN_V`
+- ในห้องของร้านค้าใช้ชุด `assets/indoor/` ของตัวเอง ไม่ได้เปลี่ยน · ตู้จดหมายหน้าบ้านมีภาพหิมะด้วย (`season/w/o_mailbox.webp`)

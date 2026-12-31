@@ -312,6 +312,7 @@ Where a line names one of the big files that were cut again on 26 Dec, find the 
 - `fxplace.js` (✨ one effect per place: ring at the feet / round the body / trail; the game picks, the player can change it in the wardrobe)
 - `maskfx.js` (🎭 the smiling-mask cloak's violet effect; `drawWorn` / `<canvas data-wear="outfit id">` = you in an outfit with its light and effect, alive)
 - `gacha.js` (🎱 gacha window + capsule show; art in `assets/gacha/`, cut by `tools/cut_gacha.py`)
+- `atlaspics.js` `GARDEN_NEW` (🌿 35 plant shop pieces redrawn, `tools/cut_garden.py`): drawn only from `assets/bld/`, never from the atlas (its small pictures are the old ones); new files = bump `GARDEN_V`; any other place that shows them by address needs `bldTag(name)`
 - `projart.js` (🏗️ finished town projects: art by `tools/add_projects.py`; the memorial of bus 99 by `tools/cut_memorial.py`, sharp like the shops, its snow = `season/w/memorial.webp` through `SEA_SHEET`, name over the spire = `projSign`; a new picture = bump `projFile`, `SEA_SHEET.memorial` and `proj.json?v=`)
 - `townart.js` (🏘️ players' stalls, boats at the piers, the square's clock; art cut by `tools/cut_town4.py`, homes / temple / forest / sea pieces by `tools/cut_town5.py`, pool / arena / goal / water life / beach / place icons by `tools/cut_town6.py`)
 - `myhome.js` (🏡 บ้านของฉัน: every home upgrade on one page + before/after card)

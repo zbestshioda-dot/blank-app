@@ -29,7 +29,7 @@ const SEA_NAME = { h: 'หน้าร้อน', r: 'หน้าฝน', a: '�
 const seaOf = m => m >= 1 && m <= 4 ? 'h' : m >= 5 && m <= 8 ? 'r' : m === 9 ? 'a' : 'w';   // month 0–11
 const SEA_TO = { h: 5, r: 9, a: 10, w: 13 };   // the month (counted on from the look's own year) that ends it
 const SEA = { k: '', m: -1, try: '', fest: '', ft: 0, img: new Map(), st: [], fl: null };
-const seaSrc = n => SEA_HAS[SEA.k]?.has(n) ? `assets/season/${SEA.k}/${n}.webp?v=${SEA_V}` : '';
+const seaSrc = n => SEA_HAS[SEA.k]?.has(n) ? `assets/season/${SEA.k}/${n}.webp?v=${SEA_V}${n === 'o_mailbox' ? 'b' : ''}` : '';
 const seaLeft = () => { const d = me?.date; if (!d) return 0; const k = seaOf(d.month); return ((SEA_TO[k] - (k === 'w' && d.month === 0 ? 12 : d.month)) * 30 - d.day + 1) * .4; };   // real hours (a game day = 24 real minutes)
 // 🎄 real days when it snows whatever the town's calendar says (Bangkok time): only the look, the fish and the outfits on sale keep to the calendar
 const SEA_FEST = { x: ['คริสต์มาส', 'หิมะตกรับคริสต์มาส'], n: ['ปีใหม่', 'หิมะตกรับปีใหม่'] };
