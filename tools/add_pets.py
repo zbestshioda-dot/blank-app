@@ -67,14 +67,14 @@ NEW = {'l': ['doberman', 'samoyed', 'frenchie', 'beagle', 'bangkaew', 'mainecoon
        'r': ['mechacat', 'cyberfox', 'ufo', 'golem', 'lavasala', 'thunderwolf', 'diamondham', 'shadowcat'],
        's': ['catbun', 'woolgi', 'bunturtle', 'capyduck'], 't': ['pengcat', 'pandafox', 'buffacorn', 'roodragon'],
        'u': ['hedgeshib', 'quackfrog', 'chickcroc', 'slothtle'], 'v': ['parrotpig', 'ottersquir', 'reddeer', 'owlcat'],
-       'w': ['sealphant', 'paintdal', 'tigerkaew', 'cloudlion'], 'x': ['dragoncat', 'pomcorn', 'liger', 'tanukoala']}   # 🥚 s..x = the mixes that only come from breeding (4 per sheet, magenta background)
+       'w': ['sealphant', 'paintdal', 'tigerkaew', 'cloudlion'], 'x': ['dragoncat', 'pomcorn', 'liger', 'tanukoala'], 'y': ['luckygoat']}   # 🥚 s..x = the mixes that only come from breeding (4 per sheet, magenta background)
 ODD = {('m', 5): (D, [5, 6, 7, 8], [9, 10, 11, 12]), ('m', 6): (D, [5, 6, 7, 8], [9, 10, 11, 12]), ('m', 7): (D, [5, 6, 7, 8], [9, 10, 11, 12]),
        ('o', 6): (D, U, [8, 9]), ('q', 2): (D, U, [9, 10]), **{('q', r): (D, [4, 5, 6], [8, 9, 10, 11]) for r in (4, 5, 6, 7)}}
 FACE_L = {'shadowcat', 'doberman', 'samoyed', 'frenchie', 'beagle', 'bangkaew', 'scotfold', 'buffalo', 'piglet', 'lamb', 'koala'}   # pets whose first side frame faces left
 SZ = dict(doberman=1, samoyed=1, frenchie=.85, beagle=.9, bangkaew=1, mainecoon=.95, scotfold=.85, babyele=1.1, buffalo=1.1, piglet=.8, goat=.95, lamb=.95,
           rooster=.85, sloth=.95, otter=.85, tigercub=1, lioncub=1, fawn=1, parrot=.75, snowowl=.8, flamingo=1, seal=.85, axolotl=.8, frog=.7, croc=1,
           chameleon=.75, phoenix=1, griffin=1.05, kitsune=1, slime=.75, cloudsheep=.95, ghostcat=.85, mushpup=.85, kirin=1.05, waterele=1.1, sakurabun=.85,
-          candycorn=1.05, catbun=.95, woolgi=.95, bunturtle=.85, capyduck=.95, pengcat=.85, pandafox=1, buffacorn=1.1, roodragon=.95, hedgeshib=.95, quackfrog=.8, chickcroc=.85, slothtle=.95, parrotpig=.85, ottersquir=.9, reddeer=1, owlcat=.95,
+          candycorn=1.05, catbun=.95, woolgi=.95, luckygoat=1, bunturtle=.85, capyduck=.95, pengcat=.85, pandafox=1, buffacorn=1.1, roodragon=.95, hedgeshib=.95, quackfrog=.8, chickcroc=.85, slothtle=.95, parrotpig=.85, ottersquir=.9, reddeer=1, owlcat=.95,
           sealphant=1.05, paintdal=1, tigerkaew=1, cloudlion=1.05, dragoncat=.95, pomcorn=.95, liger=1.05, tanukoala=.95, liondance=1.1, cyberfox=1, ufo=.95, golem=.95, lavasala=.95, thunderwolf=1.05, diamondham=.75, shadowcat=1)
 for k, ids in NEW.items():
     for r, pid in enumerate(ids):
@@ -108,7 +108,7 @@ def colboxes(sub):
         if xs.max() - xs.min() >= 25: out.append((xs.min(), xs.max() + 1))
     return out
 sheets = {}
-for k in 'abcdefghijklmnopqrstuvwx':
+for k in 'abcdefghijklmnopqrstuvwxy':
     im, bg, fg = load(os.path.join(SH, f'pets_{k}.jpg'), 'l' <= k <= 'r')
     bs = bands(fg)
     sheets[k] = (im, bg, fg, bs)

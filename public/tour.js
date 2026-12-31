@@ -47,6 +47,7 @@ function tbWalk(k) {
 function goTo(g) {
   const [k, v, w] = String(g).split(':'); if (panel) closePanel();
   if (k === 't') return FN.tbGo({ k: v });
+  if (k === 'w' && v === 'tpass') return FN.openPass();   // (the pass asks the server first)
   if (k === 'w') return openPanel({ kind: v, ...(w && { tab: w }) });
   const [x, y] = v.split(',').map(Number), t = k === 'p' ? { x, y, area: 'town', label: 'ตรงนี้' } : ngSpot(v); if (!t) return; setGuide(t, false, true); if (guide?.here) ngBlink();
 }

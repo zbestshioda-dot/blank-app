@@ -255,6 +255,7 @@ Where a line names one of the big files that were cut again on 26 Dec, find the 
 - `riderview.js` (🛵 the rider app: map, my order, best paid first)
 - the way signs in `navmaps.js` (`wayHead`, `wayArrow`, `wayTrail`, `navTell` = the plate over the head; look = public/css/navmaps.css, never bigger: user-set 25 Dec) + `goWork` / `goHome` there (the two buttons on top of the map and the board over your head)
 - `keptSheet` in `drawing.js` (crop + soil sheets kept on own canvases: some phones reuse the memory of released pictures)
+- **Town pass of a month:** outfit = `PASS.outfit['YYYY-MM']` (premium tier 30, else 200 diamonds), pet = `PASS.pet['YYYY-MM']` (added to premium tier `petT`; the pet has `adm: 1` so no shop, egg or capsule gives it; owned already = `ofPet` diamonds). The outfit's light = `OF_AURA` in `public/pchar.js` (`fair` = January: petals + small fireworks). Test: `tools/townpass.test.js`.
 - `passview.js` (🎟️ town pass as a night road, 💱 `gemx` diamonds → LC, 👑 `vip` = VIP by total top-up; never call the premium pass "VIP")
 - `libraryview.js` (📚 the library's bookcase of secret tomes, `FKPOP.tome`)
 - `projview.js` (🏗️ build-the-town window: the building fills with colour as money comes in)

@@ -5,6 +5,7 @@ let passRes = null; const GX = { n: 10, seen: -1 };
 const psImg = { c: '<img src="assets/hud/coin.webp?v=d1" alt="LC">', g: '<img src="assets/hud/gem.webp?v=d1" alt="เพชร">', e: '<img src="assets/items2/petegg.webp" alt="ไข่สัตว์เลี้ยง">' }, psK = n => n >= 1000 ? n / 1000 + 'k' : n;
 const psMan = (of, h) => `<canvas class="psMan" data-ppl="${esc(JSON.stringify({ h, L: [{ g: me.gender, lk: me.look || {}, of, x: 50 }] }))}"></canvas>`;
 const psGift = (r, of) => r.outfit ? (of ? psMan(of, .92) + `<small>+${r.gems} ${psImg.g}</small>` : `${psImg.g}<small>${r.gems + (passRes.ofG || 0)}</small>`)
+  : r.pet ? (me.pets || []).includes(r.pet) && !passRes.g.includes(20) ? `${psImg.g}<small>${r.gems + 100}</small>` : `<canvas class="psPt" data-pet="${r.pet}" width="84" height="84"></canvas><small>+${r.gems} ${psImg.g}</small>`
   : r.eggs ? `${psImg.e}<small>${r.gems ? `+${r.gems} ${psImg.g}` : 'x' + r.eggs}</small>${r.gems ? `<s>x${r.eggs}</s>` : ''}` : r.gems ? `${psImg.g}<small>${r.gems}</small>` : `${psImg.c}<small>${psK(r.money)}</small>`;
 function passHtml() {
   const R = passRes, top = `<div class="fk psv">${fkName('พาสเมือง')}`; if (!R) return `${top}<p class="psN">กำลังโหลด…</p></div>`;
@@ -13,12 +14,12 @@ function passHtml() {
   const cell = (tr, t) => { const got = R[tr].includes(t), lock = tr === 'g' && !R.prem, h = psGift((tr === 'g' ? R.premR : R.free)[t - 1], R.of);
     return !got && !lock && t <= tier ? `<button class="psG ok" data-m="${svJ({ t: 'tpass', op: 'claim', n: t, tr })}">${h}<em>รับ</em></button>` : `<div class="psG${got ? ' got' : lock ? ' lock' : ''}">${h}${got || lock ? '<u></u>' : ''}</div>`; };
   let cols = ''; for (let t = 1; t <= N; t++) cols += `<div class="psC${t <= tier ? ' on' : ''}${t === tier + 1 ? ' nx' : ''}${t % 10 ? '' : ' ms'}">${cell('g', t)}<b class="psD">${t}</b>${cell('f', t)}</div>`;
-  const sum = k => R.premR.reduce((s, r) => s + (r[k] || 0), 0), late = left < 3 * 864e5;
+  const sum = k => R.premR.reduce((s, r) => s + (r[k] || 0), 0), late = left < 3 * 864e5, pet = R.premR.find(r => r.pet)?.pet;
   return `${top}<div class="psS"><div class="psI"><small>เดือน${CAL_M[+R.s.slice(5) - 1]}</small><b>${R.of && G.outfitDefs?.[R.of] ? esc(ofName(G.outfitDefs[R.of])) : 'รางวัล 30 ขั้น'}</b><span>${R.of ? 'รางวัลพรีเมียมขั้น 30' : 'เล่นสะสมแต้ม'}</span><em>เหลือ ${days} วัน</em></div>${psMan(R.of || P.get(myId)?.of || '', .84)}</div>
     <div class="psB"><b class="psE">${tier}</b><div><b>${done ? 'ครบทุกขั้นแล้ว' : `อีก ${R.pts - R.p % R.pts} นาที ถึงขั้น ${tier + 1}`}</b><span class="psP"><s style="width:${done ? 100 : R.p % R.pts / R.pts * 100}%"></s></span><small>อยู่ในเมือง 1 นาที ได้ 1 แต้ม</small></div></div>
     ${can ? `<div class="fkBt psA">${B(`รับทั้งหมด ${can} ชิ้น`, { t: 'tpass', op: 'claim', n: 'all', tr: 'a' }, 'primary')}</div>` : ''}
     <div class="psT"><div class="psL"><span class="g">พรีเมียม</span><i></i><span>ฟรี</span></div><div class="psR">${cols}</div></div>
-    <div class="psX${R.prem ? ' own' : ''}"><h4>${R.prem ? 'พรีเมียมเดือนนี้เปิดแล้ว' : 'พาสพรีเมียมได้เพิ่ม'}</h4><div class="psW">${R.of ? `<span>${psMan(R.of, .95)}<b>ชุดพิเศษ</b></span>` : ''}<span>${psImg.g}<b>${sum('gems')}</b></span><span>${psImg.e}<b>${sum('eggs')} ใบ</b></span><span>${psImg.c}<b>${sum('money').toLocaleString('en-US')}</b></span></div>
+    <div class="psX${R.prem ? ' own' : ''}"><h4>${R.prem ? 'พรีเมียมเดือนนี้เปิดแล้ว' : 'พาสพรีเมียมได้เพิ่ม'}</h4><div class="psW">${R.of ? `<span>${psMan(R.of, .95)}<b>ชุดพิเศษ</b></span>` : ''}${pet ? `<span><canvas class="psPt" data-pet="${pet}" width="84" height="84"></canvas><b>${esc(G.pets[pet]?.name || '')}</b></span>` : ''}<span>${psImg.g}<b>${sum('gems')}</b></span><span>${psImg.e}<b>${sum('eggs')} ใบ</b></span><span>${psImg.c}<b>${sum('money').toLocaleString('en-US')}</b></span></div>
       ${R.prem ? '' : `<p>${back > 0 ? `ซื้อแล้วรับย้อนหลังได้ทันที ${back} ขั้น` : 'รับย้อนหลังได้ทุกขั้นที่ผ่านมา'}</p>`}${late && R.pay ? '<p>ซื้อช่วงนี้ได้พรีเมียมเดือนหน้าด้วย</p>' : ''}
       <div class="fkBt">${R.prem && !late ? '' : B(R.pay ? `ซื้อ ฿${R.thb}` : 'ยังไม่เปิดขาย', { fn: 'passBuy' }, 'psBuy', !R.pay)}${R.pay && (me.contacts || []).length ? B('ให้เพื่อน', { fn: 'passGift' }) : ''}</div></div></div>`;
 }

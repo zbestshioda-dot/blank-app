@@ -147,6 +147,8 @@ const PETS = {
   kirin:      { name: 'กิเลนหยก', icon: '🐉', gem: 850, aura: '#3dffa8', fx: '🍃', rar: 5, desc: 'สัตว์มงคล ใบไม้หยกปลิว' },
   phoenix:    { name: 'ฟีนิกซ์', icon: '🐦‍🔥', gem: 900, aura: '#ff6a00', fx: '🔥', rar: 5, desc: 'นกไฟอมตะ เปลวไฟตามหาง' },
   reindeer:    { name: 'เรนเดียร์จมูกแดง', icon: '🦌', gem: 400, aura: '#ff4d4d', rar: 5, desc: '🎄 จมูกแดงเรืองแสง กระดิ่งทองกรุ๊งกริ๊ง · ขายถึง 31 ธ.ค. เท่านั้น', until: XMAS_END },
+  // 🎟️ pet of a town pass month (adm = never in a shop, an egg or the capsule; given only by PASS.pet)
+  luckygoat:   { name: 'แพะมงคล', icon: '🐐', rar: 5, aura: '#ffcf4a', fx: '✨', adm: 1, desc: 'แพะประจำปีมะแม คล้องมาลัยดาวเรือง กระดิ่งทอง · พาสเมือง ม.ค. 2570' },
   // 👽 space pets: admin-only for now (adm: never in the shop or in normal eggs; only the space egg 🌌 hatches them)
   alienblob:   { name: 'เอเลี่ยนตาเดียว', icon: '👽', rar: 5, aura: '#7dff6a', adm: 1, space: 1, desc: 'ก้อนวุ้นเขียวตาโต เดินดุ๊กดิ๊ก' },
   spacecat:    { name: 'แมวกาแล็กซี', icon: '🐈', rar: 5, aura: '#b25cff', adm: 1, space: 1, desc: 'ขนเต็มไปด้วยดาว หางเรืองแสง' },

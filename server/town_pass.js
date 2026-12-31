@@ -18,7 +18,8 @@ const passPrem = a => a.tpassP === passSeason() || a.tpassN === passSeason();
 const passNext = () => { const [y, m] = passSeason().split('-').map(Number); return m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, '0')}`; };
 const passLate = () => passEnd() - now() < 3 * 864e5;
 const passCanBuy = a => !passPrem(a) || passLate() && a.tpassN !== passNext();
-const passView = a => { const P = passOf(a); return { t: 'tpass', s: P.s, p: P.p, f: P.f, g: P.g, prem: passPrem(a) ? 1 : 0, end: passEnd(), pts: D.PASS.pts, free: D.PASS.free, premR: D.PASS.prem, of: D.PASS.outfit[P.s] || '', ofG: D.PASS.ofGems, thb: D.PASS.thb, pay: payOn() ? 1 : 0, from: passOn() ? 0 : D.PASS.from }; };
+const passPrz = a => { const id = D.PASS.pet[passOf(a).s]; return id ? D.PASS.prem.map((r, i) => i === D.PASS.petT - 1 ? { ...r, pet: id } : r) : D.PASS.prem; };   // the premium row of this month
+const passView = a => { const P = passOf(a); return { t: 'tpass', s: P.s, p: P.p, f: P.f, g: P.g, prem: passPrem(a) ? 1 : 0, end: passEnd(), pts: D.PASS.pts, free: D.PASS.free, premR: passPrz(a), of: D.PASS.outfit[P.s] || '', ofG: D.PASS.ofGems, thb: D.PASS.thb, pay: payOn() ? 1 : 0, from: passOn() ? 0 : D.PASS.from }; };
 function passPt(a) {
   if (!passOn()) return;
   const before = passTier(a); passOf(a).p++;
@@ -36,6 +37,11 @@ function passGive(a, r) {
     if (of && D.OUTFITS[of] && !(a.outfits || []).includes(of)) { a.outfits = [...(a.outfits || []), of]; a.outfit = of; sendRoster(); got.push(`🎽 ${a.gender === 'f' && D.OUTFITS[of].nf || D.OUTFITS[of].name} (ใส่ให้แล้ว)`); }
     else { a.gems = (a.gems || 0) + D.PASS.ofGems; got.push(`💎${D.PASS.ofGems}`); }
   }
+  if (r.pet) {
+    const P = D.PETS[r.pet];
+    if (P && !(a.pets || []).includes(r.pet)) { a.pets = [...(a.pets || []), r.pet]; a.pet = r.pet; sendRoster(); got.push(`${P.icon} ${P.name} (เดินตามคุณแล้ว)`); }
+    else { a.gems = (a.gems || 0) + D.PASS.ofPet; got.push(`💎${D.PASS.ofPet}`); }
+  }
   return got.join(' ');
 }
 function passOp(a, m) {
@@ -46,7 +52,7 @@ function passOp(a, m) {
     const got = [];
     for (const tr1 of both ? passPrem(a) ? ['f', 'g'] : ['f'] : [tr]) for (const t of list) {   // 'a' = both rows at once
       if (!(t >= 1 && t <= passTier(a)) || P[tr1].includes(t)) continue;
-      P[tr1].push(t); got.push(passGive(a, (tr1 === 'g' ? D.PASS.prem : D.PASS.free)[t - 1]));
+      P[tr1].push(t); got.push(passGive(a, (tr1 === 'g' ? passPrz(a) : D.PASS.free)[t - 1]));
     }
     if (!got.length) return toast(a, 'ยังไม่มีรางวัลให้รับในช่องนี้', '🎟️', false);
     a.sd = true; markMe(a); toast(a, got.length > 4 ? `รับรางวัลพาสเมืองแล้ว ${got.length} ชิ้น` : `🎟️ รับรางวัลพาสแล้ว: ${got.join(' · ')}`, '🎁');
