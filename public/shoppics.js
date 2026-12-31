@@ -12,6 +12,8 @@ function svCut([im, sx, sy, sw, sh, W, H], k) {   // that picture k× its own si
   else { const n = Math.ceil(up), t = document.createElement('canvas'), q = t.getContext('2d'); t.width = sw * n; t.height = sh * n; q.imageSmoothingEnabled = false; q.drawImage(im, sx, sy, sw, sh, 0, 0, sw * n, sh * n); g.drawImage(t, 0, 0, w, h); t.width = 0; }
   return c;
 }
+// 🎆 the night fair behind the January pass prizes (their closer look, passview.js)
+const svFair = (g, W, H) => { const im = svImg(`assets/nb/ev_newyear.webp?v=${NB_ART_V}`); g.fillStyle = '#0b2430'; g.fillRect(0, 0, W, H); if (!im) return; const k = Math.max(W / im.naturalWidth, H / im.naturalHeight), w = im.naturalWidth * k; g.drawImage(im, (W - w) / 2, H - im.naturalHeight * k, w, im.naturalHeight * k); g.fillStyle = 'rgba(8,24,38,.38)'; g.fillRect(0, 0, W, H); };
 const svShade = (g, x, y, r) => { g.fillStyle = 'rgba(70,40,12,.24)'; g.beginPath(); g.ellipse(x, y, r, r * .2, 0, 0, 7); g.fill(); };
 const svChar = (sheet, v) => { const f = `${v === 'f' && CH_ATLAS.rows[`f${sheet}:down0`] !== undefined ? 'f' : ''}${sheet}:down0`; return CH_ATLAS.rows[f] === undefined || chSrc(f); };   // is that outfit's sheet in yet?
 const svHead = (g, W, H, lk, view, left, z = 96) => { const s = H / z; g.imageSmoothingEnabled = true; drawCharTo(g, { g: me.gender, lk: { ...(me.look || {}), ...lk } }, W / 2, (z + 28) * s, 114 * s / CH_REF, view, 0, left); };
@@ -103,7 +105,8 @@ const SV_SCENE = {
     const { W, H, id } = S, pt = G.pets[id], m = PET_AT?.pets[id]; if (!m || !petGet()) return; const C = PET_AT.cell, size = 118 * m.sz, gem = pt.gem || pt.adm, y0 = H * .62, py = H - 30;
     const cyc = (t / 4800) % 1, walk = cyc < .8, u = walk ? cyc / .8 : 0, back = u > .5, x = walk ? (back ? 1 - (u - .5) * 2 : u * 2) * (W - 170) + 85 : 85;
     const h = PET_FLOAT.has(id) ? 18 + Math.sin(t / 380) * 5 : PET_HOP.has(id) && walk ? Math.abs(Math.sin(t / 160)) * 16 : walk ? Math.abs(Math.sin(t / 160)) * 3 : 0, grp = walk ? 2 : 0, fr = walk ? Math.floor(t / 140) % Math.max(1, m.n[grp]) : 0;
-    if (gem) { const s = g.createLinearGradient(0, 0, 0, H); s.addColorStop(0, '#2a1d5c'); s.addColorStop(.7, '#6b4bb0'); g.fillStyle = s; g.fillRect(0, 0, W, H); for (let i = 0; i < 26; i++) { g.fillStyle = `rgba(255,255,255,${.35 + .6 * Math.abs(Math.sin(t / 600 + i))})`; g.fillRect((i * 137) % W, (i * 61) % (H - 80), 2, 2); } g.fillStyle = '#3e2a78'; g.fillRect(0, y0, W, H - y0); g.fillStyle = '#5a40a0'; for (let i = 0; i < W; i += 24) g.fillRect(i, y0, 12, 4); }
+    if (id === 'luckygoat') svFair(g, W, H);
+    else if (gem) { const s = g.createLinearGradient(0, 0, 0, H); s.addColorStop(0, '#2a1d5c'); s.addColorStop(.7, '#6b4bb0'); g.fillStyle = s; g.fillRect(0, 0, W, H); for (let i = 0; i < 26; i++) { g.fillStyle = `rgba(255,255,255,${.35 + .6 * Math.abs(Math.sin(t / 600 + i))})`; g.fillRect((i * 137) % W, (i * 61) % (H - 80), 2, 2); } g.fillStyle = '#3e2a78'; g.fillRect(0, y0, W, H - y0); g.fillStyle = '#5a40a0'; for (let i = 0; i < W; i += 24) g.fillRect(i, y0, 12, 4); }
     else if (TEXA) g.drawImage(svKeep(S, 'bg', W, H, q => svYard(q, W, H, 52, y0)), 0, 0, W, H);
     svShade(g, x, py, size * .3); const oc = ctx; ctx = g; try { if (pt.aura) petAura(x, py, h, size, size, t, pt.aura); else if (pt.rar >= 5) petGlow(x, py - h - size * .45, size, t); } finally { ctx = oc; }
     g.save(); g.imageSmoothingEnabled = false; g.translate(x, py - h); if (walk && back) g.scale(-1, 1); petDraw(g, (grp * 4 + fr) * C, m.row * C, C, C, -size / 2, -size + size * .03, size, size); g.restore();
@@ -111,9 +114,9 @@ const SV_SCENE = {
     g.textAlign = 'center'; for (let i = L.length - 1; i >= 0; i--) { const a = (t - L[i].t) / 1400; if (a >= 1) { L.splice(i, 1); continue; } g.globalAlpha = 1 - a; g.font = `${Math.round(20 + 6 * a)}px sans-serif`; g.fillText(pt.fx, L[i].x, L[i].y - a * 70); } g.globalAlpha = 1;
   },
   o(g, S, t) {   // the fitting room: you in it, turning round
-    const { W, H, id, v } = S; if (!chImg || !TEXA) return; g.drawImage(svKeep(S, 'bg', W, H, q => svRoom(q, W, H, 'fl_marble', { c: '#f3d9e4', pat: 'damask' }, 46, H * .68)), 0, 0, W, H);
-    const y = H - 24, h = Math.min(196, H - 52), x = W / 2, l = g.createRadialGradient(x, y - h * .5, 10, x, y - h * .5, h * .8); l.addColorStop(0, 'rgba(255,250,225,.75)'); l.addColorStop(1, 'rgba(255,250,225,0)'); g.fillStyle = l; g.fillRect(0, 0, W, H);
-    for (const [r, a, c] of [[74, 8, '#9c4a70'], [74, 3, '#f7dbe7'], [62, 1, '#fff2f7']]) { g.fillStyle = c; g.beginPath(); g.ellipse(x, y + a, r, r * .2, 0, 0, 7); g.fill(); }
+    const { W, H, id, v } = S, fair = OF_AURA[id] === 'fair'; if (!chImg || !TEXA) return; if (fair) svFair(g, W, H); else g.drawImage(svKeep(S, 'bg', W, H, q => svRoom(q, W, H, 'fl_marble', { c: '#f3d9e4', pat: 'damask' }, 46, H * .68)), 0, 0, W, H);
+    const y = H - (fair ? 40 : 24), h = Math.min(196, H - (fair ? 96 : 52)), x = W / 2, l = g.createRadialGradient(x, y - h * .5, 10, x, y - h * .5, h * .8); l.addColorStop(0, 'rgba(255,250,225,.75)'); l.addColorStop(1, 'rgba(255,250,225,0)'); g.fillStyle = l; if (!fair) g.fillRect(0, 0, W, H);
+    if (!fair) for (const [r, a, c] of [[74, 8, '#9c4a70'], [74, 3, '#f7dbe7'], [62, 1, '#fff2f7']]) { g.fillStyle = c; g.beginPath(); g.ellipse(x, y + a, r, r * .2, 0, 0, 7); g.fill(); }
     const q = { id: 3, g: v || me.gender, lk: me.look || {}, of: id }, [view, left] = svTurn(t), step = Math.floor(t / 170) % 4, au = auraOf(q), mk = id === MASK_OF, oc = ctx, ot = TS; ctx = g; TS = h / 1.55;
     try { if (au !== undefined) drawAura(x, y, h, t, false, au); if (mk) maskFx(q, x, y, h, t, false, view, left, step); drawCharTo(g, q, x, y, h / CH_REF, view, step, left); if (mk) maskFx(q, x, y, h, t, true, view, left, step); if (au !== undefined) drawAura(x, y, h, t, true, au); } finally { ctx = oc; TS = ot; }
   },

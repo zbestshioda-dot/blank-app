@@ -7,19 +7,27 @@ const psMan = (of, h) => `<canvas class="psMan" data-ppl="${esc(JSON.stringify({
 const psGift = (r, of) => r.outfit ? (of ? psMan(of, .92) + `<small>+${r.gems} ${psImg.g}</small>` : `${psImg.g}<small>${r.gems + (passRes.ofG || 0)}</small>`)
   : r.pet ? (me.pets || []).includes(r.pet) && !passRes.g.includes(20) ? `${psImg.g}<small>${r.gems + 100}</small>` : `<canvas class="psPt" data-pet="${r.pet}" width="84" height="84"></canvas><small>+${r.gems} ${psImg.g}</small>`
   : r.eggs ? `${psImg.e}<small>${r.gems ? `+${r.gems} ${psImg.g}` : 'x' + r.eggs}</small>${r.gems ? `<s>x${r.eggs}</s>` : ''}` : r.gems ? `${psImg.g}<small>${r.gems}</small>` : `${psImg.c}<small>${psK(r.money)}</small>`;
+// 👀 the closer look at this month's prizes, for everybody, bought or not: the outfit turning with its light (men's / women's), the pet walking
+const psPet = R => R.premR.find(r => r.pet)?.pet, psLook = (k, h, c) => `<button class="${c}" data-m="${svJ({ fn: 'fkPop', k: 'psLook', id: k })}">${h}</button>`;
+FKPOP.psLook = p => {
+  const R = passRes; if (!R) return ''; const pet = psPet(R), isP = p.id === 'p', v = p.v || (me.gender === 'f' ? 'f' : 'm'), o = isP ? G.pets[pet] : G.outfitDefs[R.of]; if (!o) return '';
+  const tab = (l, set, on) => B(l, { fn: 'fkPopSet', set }, on ? 'on' : '');
+  return `<div class="psK"><canvas id="psStage" data-k="${isP ? `p:${pet}|` : `o:${R.of}|${v}`}"></canvas><div class="psKt">${tab('ชุดชาย', { id: 'o', v: 'm' }, !isP && v === 'm')}${tab('ชุดหญิง', { id: 'o', v: 'f' }, !isP && v === 'f')}${pet ? tab(esc(G.pets[pet].name), { id: 'p' }, isP) : ''}</div>
+    <h3>${esc(isP ? o.name : v === 'f' && o.nf ? o.nf : o.name)}</h3><p>${isP ? 'รางวัลพรีเมียมขั้น 20 เดินตามคุณในเมือง' : 'รางวัลพรีเมียมขั้น 30 ใส่แล้วมีออร่าแบบนี้'}</p></div>`;
+};
 function passHtml() {
   const R = passRes, top = `<div class="fk psv${R ? ' m' + R.s.slice(5) : ''}">${fkName('พาสเมือง')}`; if (!R) return `${top}<p class="psN">กำลังโหลด…</p></div>`;
   if (R.from) return `${top}<div class="psS"><div class="psI"><b>เริ่ม 1 ธ.ค.</b><small>เล่นสะสมแต้ม รับรางวัล 30 ขั้น</small></div>${psMan('', .8)}</div></div>`;
   const N = R.free.length, tier = Math.min(N, Math.floor(R.p / R.pts)), left = R.end - Date.now() - clockOff, days = Math.max(0, Math.ceil(left / 864e5)), back = tier - R.g.length, can = tier - R.f.length + (R.prem ? back : 0), done = tier >= N;
   const cell = (tr, t) => { const got = R[tr].includes(t), lock = tr === 'g' && !R.prem, h = psGift((tr === 'g' ? R.premR : R.free)[t - 1], R.of);
-    return !got && !lock && t <= tier ? `<button class="psG ok" data-m="${svJ({ t: 'tpass', op: 'claim', n: t, tr })}">${h}<em>รับ</em></button>` : `<div class="psG${got ? ' got' : lock ? ' lock' : ''}">${h}${got || lock ? '<u></u>' : ''}</div>`; };
+    return !got && !lock && t <= tier ? `<button class="psG ok" data-m="${svJ({ t: 'tpass', op: 'claim', n: t, tr })}">${h}<em>รับ</em></button>` : (r => { const c = `psG${got ? ' got' : lock ? ' lock' : ''}`, q = h + (got || lock ? '<u></u>' : ''); return r.outfit && R.of || r.pet ? psLook(r.pet ? 'p' : 'o', q, c + ' see') : `<div class="${c}">${q}</div>`; })((tr === 'g' ? R.premR : R.free)[t - 1]); };
   let cols = ''; for (let t = 1; t <= N; t++) cols += `<div class="psC${t <= tier ? ' on' : ''}${t === tier + 1 ? ' nx' : ''}${t % 10 ? '' : ' ms'}">${cell('g', t)}<b class="psD">${t}</b>${cell('f', t)}</div>`;
-  const sum = k => R.premR.reduce((s, r) => s + (r[k] || 0), 0), late = left < 3 * 864e5, pet = R.premR.find(r => r.pet)?.pet;
-  return `${top}<div class="psS"><div class="psI"><small>เดือน${CAL_M[+R.s.slice(5) - 1]}</small><b>${R.of && G.outfitDefs?.[R.of] ? esc(ofName(G.outfitDefs[R.of])) : 'รางวัล 30 ขั้น'}</b><span>${R.of ? 'รางวัลพรีเมียมขั้น 30' : 'เล่นสะสมแต้ม'}</span><em>เหลือ ${days} วัน</em></div>${psMan(R.of || P.get(myId)?.of || '', .84)}</div>
+  const sum = k => R.premR.reduce((s, r) => s + (r[k] || 0), 0), late = left < 3 * 864e5, pet = psPet(R);
+  return `${top}<div class="psS"><div class="psI"><small>เดือน${CAL_M[+R.s.slice(5) - 1]}</small><b>${R.of && G.outfitDefs?.[R.of] ? esc(ofName(G.outfitDefs[R.of])) : 'รางวัล 30 ขั้น'}</b><span>${R.of ? 'รางวัลพรีเมียมขั้น 30' : 'เล่นสะสมแต้ม'}</span><em>เหลือ ${days} วัน</em>${R.of ? psLook('o', 'ดูตัวอย่าง', 'psLk') : ''}</div>${psMan(R.of || P.get(myId)?.of || '', .84)}</div>
     <div class="psB"><b class="psE">${tier}</b><div><b>${done ? 'ครบทุกขั้นแล้ว' : `อีก ${R.pts - R.p % R.pts} นาที ถึงขั้น ${tier + 1}`}</b><span class="psP"><s style="width:${done ? 100 : R.p % R.pts / R.pts * 100}%"></s></span><small>อยู่ในเมือง 1 นาที ได้ 1 แต้ม</small></div></div>
     ${can ? `<div class="fkBt psA">${B(`รับทั้งหมด ${can} ชิ้น`, { t: 'tpass', op: 'claim', n: 'all', tr: 'a' }, 'primary')}</div>` : ''}
     <div class="psT"><div class="psL"><span class="g">พรีเมียม</span><i></i><span>ฟรี</span></div><div class="psR">${cols}</div></div>
-    <div class="psX${R.prem ? ' own' : ''}"><h4>${R.prem ? 'พรีเมียมเดือนนี้เปิดแล้ว' : 'พาสพรีเมียมได้เพิ่ม'}</h4><div class="psW">${R.of ? `<span>${psMan(R.of, .95)}<b>ชุดพิเศษ</b></span>` : ''}${pet ? `<span><canvas class="psPt" data-pet="${pet}" width="84" height="84"></canvas><b>${esc(G.pets[pet]?.name || '')}</b></span>` : ''}<span>${psImg.g}<b>${sum('gems')}</b></span><span>${psImg.e}<b>${sum('eggs')} ใบ</b></span><span>${psImg.c}<b>${sum('money').toLocaleString('en-US')}</b></span></div>
+    <div class="psX${R.prem ? ' own' : ''}"><h4>${R.prem ? 'พรีเมียมเดือนนี้เปิดแล้ว' : 'พาสพรีเมียมได้เพิ่ม'}</h4><div class="psW">${R.of ? psLook('o', `${psMan(R.of, .95)}<b>ชุดพิเศษ</b>`, 'psLt') : ''}${pet ? psLook('p', `<canvas class="psPt" data-pet="${pet}" width="84" height="84"></canvas><b>${esc(G.pets[pet]?.name || '')}</b>`, 'psLt') : ''}<span>${psImg.g}<b>${sum('gems')}</b></span><span>${psImg.e}<b>${sum('eggs')} ใบ</b></span><span>${psImg.c}<b>${sum('money').toLocaleString('en-US')}</b></span></div>
       ${R.prem ? '' : `<p>${back > 0 ? `ซื้อแล้วรับย้อนหลังได้ทันที ${back} ขั้น` : 'รับย้อนหลังได้ทุกขั้นที่ผ่านมา'}</p>`}${late && R.pay ? '<p>ซื้อช่วงนี้ได้พรีเมียมเดือนหน้าด้วย</p>' : ''}
       <div class="fkBt">${R.prem && !late ? '' : B(R.pay ? `ซื้อ ฿${R.thb}` : 'ยังไม่เปิดขาย', { fn: 'passBuy' }, 'psBuy', !R.pay)}${R.pay && (me.contacts || []).length ? B('ให้เพื่อน', { fn: 'passGift' }) : ''}</div></div></div>`;
 }
@@ -37,6 +45,7 @@ function gemxHtml() {
 }
 const gxTxt = () => `แลก ${GX.n} เพชร ได้ ${(GX.n * GX_R).toLocaleString('en-US')} LC`;
 function gxBind(root) {   // (called by pplBind) the numbers follow the finger without drawing the window again
+  const s = root.querySelector('#psStage'); if (s) svStageRun(s);
   const r = root.querySelector('#gxN'); if (!r) return;
   r.oninput = () => { GX.n = +r.value; root.querySelector('#gxA').textContent = GX.n; root.querySelector('#gxB').textContent = (GX.n * GX_R).toLocaleString('en-US'); root.querySelector('.gxGo').textContent = window.tr?.(gxTxt()) || gxTxt(); root.querySelectorAll('.gxK button').forEach(b => b.classList.toggle('on', JSON.parse(b.dataset.m).n === GX.n)); };
 }
