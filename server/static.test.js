@@ -12,5 +12,6 @@ const ent = (file, buf) => new Promise(r => S.entry(file, buf, r));
   await new Promise((r, no) => require('fs').readFile(__filename, e => e ? no(e) : r())); assert.strictEqual(big.filter(f => f.br).length, 0); console.log('ok   packing big text files does not hold up reading a picture');
   assert.ok(S.keep(Buffer.alloc(1000), 0) && !S.keep(Buffer.alloc(S.KEEP_MAX + 1), 0) && !S.keep(Buffer.alloc(1000), S.BUDGET)); console.log('ok   RAM kept under the budget');
   const g = S.parts('/x/game.js', Buffer.from("const PAGE_B = '@BUILD@';\n//#part a.js\n"), () => 'let a;\n', 'abc123').toString(); assert.match(g, /PAGE_B = 'abc123'/); assert.match(g, /let a;/);
+  assert.match(S.parts('/x/game.js', Buffer.from('const P="@BUILD@".replace(/^@.*/,"");'), null, 'abc123').toString(), /P='abc123'/); assert.match(S.parts('/x/game.js', Buffer.from("const PAGE_B = '@BUILD@';\n//#part a.js\n"), () => '').toString(), /@BUILD@/);   // as on the live site: joined without a build, minified, then served
   assert.match(require('fs').readFileSync(require('path').join(__dirname, '../public/game.js'), 'utf8'), /'@BUILD@'/); console.log('ok   the page knows its own build');
 })().catch(e => { console.error('not ok', e.message); process.exit(1); });

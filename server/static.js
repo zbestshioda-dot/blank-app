@@ -28,8 +28,9 @@ const CSS = /^\/\*#part (css\/[\w-]+\.css)\*\/\n/gm;
 function parts(file, buf, read, build = '') {   // build: written into game.js as '@BUILD@', so a page knows how old it is itself
   if (/(^|[\\/])style\.css$/.test(file)) return Buffer.from(buf.toString('utf8').replace(CSS, (_, n) => read(n)));
   if (!/(^|[\\/])game\.js$/.test(file)) return buf;
-  const s = buf.toString('utf8'); if (!s.includes('//#part ')) return buf;
-  return Buffer.from(s.replace(PART, (_, n) => read(n).replace(/^'use strict';\n/, '')).replace("'@BUILD@'", `'${build}'`));
+  let s = buf.toString('utf8'); if (build) s = s.replace(/(['"`])@BUILD@\1/, `'${build}'`);   // (on the live site the parts are joined and minified before the server starts: join_parts.js leaves the mark in)
+  if (!s.includes('//#part ')) return Buffer.from(s);
+  return Buffer.from(s.replace(PART, (_, n) => read(n).replace(/^'use strict';\n/, '')));
 }
 const partNames = src => [...src.matchAll(PART), ...src.matchAll(CSS)].map(m => m[1]);
 module.exports = { entry, pick, keep, isText, parts, partNames, KEEP_MAX, BUDGET };
