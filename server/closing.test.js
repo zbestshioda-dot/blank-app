@@ -1,0 +1,14 @@
+'use strict';
+const assert = require('assert'), D = require('./data');
+const K = { rk: 'kitchen' }, B = { rk: 'bank' }, all = [], gone = [];
+const C = require('./closing')({ rooms: k => [K, B].filter(r => r.rk === k), here: a => a.in, stay: a => a.nw, busy: a => !!(a.shf || a.cook), isOpen: D.isOpen, out: (a, r) => { gone.push(a.n); a.in = null; }, online: () => all.filter(a => !a.off) });
+const P = (n, o) => (all.push(o = { n, in: K, ...o }), o);
+const cook = P('cook', { cook: {} }), shift = P('shift', { shf: {} }), quit = P('quit', { cook: {} }), walk = P('walk', { cook: {} }); P('idle'); P('new', { nw: 1 }); P('bank', { in: B });
+C.shut('kitchen'); assert.deepEqual(gone, ['idle'], 'only the idle one leaves at once');
+C.late(23.1); assert.deepEqual(gone, ['idle'], 'a running dish or shift is never cut');
+cook.cook = null; walk.in = null; walk.cook = null; quit.off = 1; quit.cook = null;
+C.late(23.2); assert.deepEqual(gone, ['idle', 'cook'], 'done = out');
+quit.off = 0; C.late(2); assert.deepEqual(gone, ['idle', 'cook', 'quit'], 'back in the game inside the shut shop = out');
+walk.in = K; C.late(3); assert.equal(gone.length, 3, 'who left by themselves is forgotten');
+C.late(6); shift.shf = null; C.late(6.1); assert.equal(gone.length, 3, 'open again: stays');
+console.log('ok   closing time: work is finished first, then everybody leaves');

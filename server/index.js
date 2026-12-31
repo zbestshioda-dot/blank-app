@@ -734,6 +734,10 @@ let bugs = [], bugsDirty = false;
 const bugCap = () => { if (bugs.length > 300) { const i = bugs.findIndex(b => !b.rep); bugs.splice(i < 0 ? 0 : i, bugs.length - 300); } bugsDirty = true; dirty = true; };   // a report from outside the town: at most 300 kept
 // 👑 God mode orders → server/town_god.js
 // ------------------------------------------------------------------ simulation
+const CLOSING = require('./closing')({   // 🔒 closing time
+  rooms: kind => D.ROOMS.filter(r => r.rk === kind), here: a => D.roomAt(a.x, a.y), stay: a => nightPass(a) || isAdmin(a) && a.god?.doors, busy: a => !!(a.shf || a.cook), isOpen: D.isOpen, online: () => online.values(),
+  out: (a, room) => { const [open, close] = D.HOURS[room.rk]; teleport(a, room.outside.x, room.outside.y); toast(a, `${room.label}ปิดทำการแล้ว (${hhmm(close)}) เปิดอีกครั้ง ${hhmm(open)}`, '🔒'); },
+});
 let lastTick = now(), wdAt = 0, saveAt = 0, slowAt = 0, marketAt = 0, lastHour = hourNow();
 // ⚽ the football ground: one shared ball → server/town_football.js
 // 🧯 one player's broken data (or one broken part) must never stop the town for everybody: each part and each player fails alone, and an admin hears who it was
@@ -768,9 +772,7 @@ function tick() {
   // closing time: buildings throw everybody out (houses and the hospital never close)
   const crossed = (x) => lastHour < x && h >= x || (lastHour > h && (x > lastHour || x <= h));
   part('hours', () => {
-  for (const [kind, [open, close]] of Object.entries(D.HOURS)) if (close < 24 && crossed(close)) {
-    for (const room of D.ROOMS.filter(r => r.rk === kind)) for (const a of online.values()) if (D.roomAt(a.x, a.y) === room && !nightPass(a) && !a.shf && !a.cook && !(isAdmin(a) && a.god?.doors)) { teleport(a, room.outside.x, room.outside.y); toast(a, `${room.label}ปิดทำการแล้ว (${hhmm(close)}) เปิดอีกครั้ง ${hhmm(open)}`, '🔒'); }
-  }
+  for (const [kind, [, close]] of Object.entries(D.HOURS)) if (close < 24 && crossed(close)) CLOSING.shut(kind);   // closing.js
   if (crossed(D.SHIFT.end)) feed('🏢 17:00 หมดเวลางานปกติ พนักงานที่ยังส่งเอกสารต่อได้ค่าโอที x1.25 ถึง 21:00');
   if (crossed(D.SHIFT.start - 0.5)) for (const a of online.values()) if (a.career === 'office') toast(a, 'อีก 30 นาทีเข้างาน (08:00) ไปรับงานส่งเอกสารที่บริษัทให้ทัน', '⏰');
   });
@@ -778,6 +780,7 @@ function tick() {
 
   const slow = t > slowAt; if (slow) slowAt = t + 1000;
   if (slow && possSt.by.size) each('possess', o => { if (possSt.by.has(o.login)) possSend(o); });
+  if (slow) part('late', () => CLOSING.late(h));   // 🔒 who was still working when the shop closed
   if (slow) { part('plots', plotTick); part('big', () => bigTick(t)); }
   if (slow) each('picker', a => pickTick(a, t));   // 🧺
   if (slow && ev('rain')) each('rain', a => ySprinkle(a, true));   // rain waters every garden

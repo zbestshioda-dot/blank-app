@@ -3,6 +3,7 @@
 // the pop-up shows the top 3 lines once per player (check: node tools/news.test.js). Updates of Last life are told in Last life, never here (user-set 30 Dec): ngiap/public/js/town/news.js. Loaded before game.js, which uses NEWS.
 // go: ['s:capsule', '', 'w:guests'] = the "ลองเลย" button of each line, in order ('' = none): 't:' stamp of the town book, 's:' station, 'w:' window, 'p:x,y' place in town. Every new entry about something to do gets one.
 const NEWS = [
+  { v: '2026-12-31closefix', d: '31 ธ.ค.', items: ['แก้บั๊กแปลงผักใหญ่ที่เปิดหน้าต่างแล้วไม่มีปุ่มเก็บ ตอนนี้ผักสุกแล้วกด “เก็บใส่กระเป๋า” ได้เลย', 'แก้บั๊กร้านปิดแล้วแต่คนที่ค้างอยู่ข้างในทำงานต่อได้ทั้งคืน ตอนนี้ทำจานหรือกะที่ค้างให้เสร็จก่อน แล้วออกจากร้าน (คนใหม่วันแรกยังเข้าได้ทุกเวลา)'] },
   { v: '2026-12-31kiosk', d: '31 ธ.ค.', go: ['s:pshop'], items: ['ร้านขนมและของฝากสวนสนุกย้ายมาอยู่ข้างรถไฟเหาะ ติดทางเดินจากป้ายรถเมล์'] },
   { v: '2026-12-31yardpets', d: '31 ธ.ค.', go: ['w:pets'], items: ['สัตว์เลี้ยงออกไปอยู่ในสวนได้แล้ว แตะตัวที่ชอบแล้วกด “ให้อยู่ในสวน” เพื่อนมาเยี่ยมก็เห็น ย้ายกลับเข้าบ้านได้ตลอด', 'สมุดเนื้อเรื่องมุมซ้ายกลับเป็นเล่มแดงแบบเดิม ใหญ่ขึ้น ไม่มีกรอบ'] },
   { v: '2026-12-31signs', d: '31 ธ.ค.', go: ['s:capsule', 's:latecart'], items: ['แคปซูลเวลากับรถเข็นครัวดึกของป้าแดงมีป้ายชื่อ บอกเลยว่าใช้ทำอะไร มีคนยืนบังก็ยังเห็น', 'ตอนขี่รถ ปุ่ม ลงรถ กับปุ่ม ... ไม่ทับกันแล้ว'] },
