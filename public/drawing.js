@@ -321,10 +321,11 @@ function draw(t) {
     if (s.type === 'door' && s.house !== undefined || s.type === 'apin') continue;
     if (s.type === 'hdoor' && !hgDoor(s)) continue;
     if (s.type === 'yzone' && yzOpen(s.idx, s.z)) continue;
-    const under = (s.type === 'proj' || s.type === 'craft' || s.type === 'capsule' || s.type === 'neigh') && (() => { const o = P.get(myId); return o && Math.abs(o.rx - s.x) < 2.6 && o.ry < s.y - .4 && o.ry > s.y - 3.6; })();   // you stand behind it: the sign steps aside
+    const under = (s.type === 'proj' || s.type === 'craft' || s.type === 'capsule' || s.type === 'neigh' || s.id === 'latecart') && (() => { const o = P.get(myId); return o && Math.abs(o.rx - s.x) < 2.6 && o.ry < s.y - .4 && o.ry > s.y - 3.6; })();   // you stand behind it: the sign steps aside
     if (s.type === 'proj' && !under) { const pc = PROJ?.cur ? Math.floor(PROJ.cur.got / PROJ.cur.goal * 100) : 0; sign(`🏗️ สร้างเมืองด้วยกัน${pc ? ` · ${pc}%` : ''}`, px, py - TS * 2.3, { size: TS * .3, bg: 'rgba(200,110,30,.95)', border: '#ffd77a' }); }   // the donation box's name
     if (s.type === 'craft' && !under) sign('🔨 โรงช่างคราฟ', px + TS * .5, py - TS * 2.7, { size: TS * .34, bg: 'rgba(170,95,25,.95)', border: '#ffd77a' });   // floating sign over the workshop
-    if (s.type === 'capsule') { if (!under) sign('📮 แคปซูลเวลา', px, py - TS * 2.35, { size: TS * .3, bg: 'rgba(40,58,120,.95)', border: '#ffd77a' }); continue; }   // the chest stands there itself (capsuleview.js)
+    if (s.type === 'capsule') { signWhat('📮 แคปซูลเวลา', cpWhat(), px, py - TS * (under ? .95 : 2.7), 'rgba(40,58,120,.95)'); continue; }   // the chest stands there itself (capsuleview.js); behind it = the sign comes to its front, never gone (31 Dec: nobody knew what it was)
+    if (s.id === 'latecart' && !wkHides(s)) { signWhat('🏮 ครัวดึกของป้าแดง', wkWhat(s), px, py - TS * (under ? 1.6 : 3.6), 'rgba(150,50,30,.95)'); continue; }
     if (s.type === 'neigh') { if (!under) sign('🍲 หม้อชาบูสองทุ่มครึ่ง', px, py - TS * 3.75, { size: TS * .3, bg: 'rgba(150,50,30,.95)', border: '#ffd77a' }); continue; }   // the pot stands there itself (neighview.js)
     if (s.type === 'week' && (wkHides(s) || s.id === 'towncab')) { if (isNear) sign(s.label, px, py - TS * 3.2, { size: TS * .3, bg: 'rgba(29,37,80,.95)', border: '#ffd77a' }); continue; }   // the machine stands there itself (cabview.js)
     if (s.type === 'square' || s.type === 'bboard') { drawBoardSign(s, px, py, t); continue; }   // the two boards: a wooden name (bboard.js)
@@ -699,6 +700,8 @@ function drawSoilCrop(e, X, Y, t) {
   }
 }
 // 🧰 the garden tool in the hand for a moment after planting / watering / harvesting (0 hoe chops, 1 can tips and drips, 2 seed bag shakes)
+// 🪧 a thing nobody can guess from its picture: its name, and under it what it is for
+function signWhat(name, what, x, y, bg) { sign(name, x, y, { size: TS * .3, bg, border: '#ffd77a' }); if (what) sign(what, x, y + TS * .46, { size: TS * .24, bg: 'rgba(30,20,12,.88)' }); }
 const FERT_IMG = keptSheet('assets/items2/fertilizer.webp');
 const FTOOL = new Map(), FTOOL_IMG = new Image(); FTOOL_IMG.src = 'assets/items2/seeds.webp';
 function drawFTool(p, px, py, H, dir) {

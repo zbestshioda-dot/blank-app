@@ -34,6 +34,7 @@ Object.assign(FN, {
   cpPut(m) { const x = m.del ? '' : $('#cpTxt')?.value.trim(); if (!m.del && !x) return toast('เขียนอะไรสักหน่อยก่อนนะ', '📮'); if (send({ t: 'cap', op: 'put', p: m.p, x }) === false) return; if (!m.del) FX.play('chime'); FN.fkPop({}); },
   cpBack(m) { openPanel({ kind: 'mail', mt: 'w', to: m.n }); const e = $('#mailTo'); if (e) e.value = m.n; },
 });
+const cpWhat = () => !CPV || CPV.ph === 'write' ? 'เขียนจดหมายถึงตัวเอง' : CPV.ph === 'open' ? 'มาเปิดจดหมาย' : 'เปิดอ่าน 31 ม.ค.';   // under its name in town (drawing.js)
 function cpNew(m) { const was = JSON.stringify(CPV); CPV = m; if (was !== JSON.stringify(m) && (panel?.kind === 'capsule' || panel?.kind === 'quests')) { refreshPanel(true); if (panel.pop) fkPopDraw(); } }
 // ---- on "วันนี้": while one can write and has not, and when it opens
 function cpCard() {

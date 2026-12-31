@@ -7,6 +7,7 @@ const wkSt = id => G.weeks?.find(s => s.id === id), wkAll = () => WKV?.id ? [WKV
 const wkVst = st => wkAll().find(v => wkSt(v.id)?.st === st), wkHides = s => s.type === 'week' && !(wkVst(s.id)?.ph.replace('wait', ''));   // a place whose story has not begun is not there yet
 const wkS = () => WKV?.id && wkSt(WKV.id), wkNow = () => Date.now() + clockOff, WK_D = ['จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.', 'อา.'], WK_K = { fish: ['ปลาทั่วไป', 'ตัว'], dish: ['อาหารจากครัวใหญ่', 'จาน'], wood: ['ไม้', 'ท่อน'], part: ['ชิ้นส่วนเทา/เหลือง', 'ชิ้น'], ball: ['ลูกชิ้นปิ้ง', 'ไม้'] };
 const wkHours = S => { const h = hourNow(); return h >= S.shop.from || h < S.shop.to; }, wkLit = (S, V) => !!(S && V.open && (!S.shop || wkHours(S) || V.party > wkNow()));
+const wkWhat = s => { const V = wkVst(s.id), S = V && wkSt(V.id); return !S ? '' : !V.open ? `ช่วยกันสร้าง ${WKV.pct || 0}%` : wkLit(S, V) ? 'เปิดอยู่ แวะกินได้' : `ร้านเปิด ${S.shop?.from || 0}:00`; };   // under its name in town (drawing.js)
 const wkNear = S => { const m = P.get(myId), s = STN(S.st); return !!(m && s && areaOf(m.x, m.y)?.id === s.area && Math.hypot(m.x - s.x, m.y - s.y) < 4); };
 const wkIds = k => k === 'part' ? Object.keys(G.items).filter(i => G.items[i].kind === 'part' && G.items[i].pr <= 3) : k === 'ball' ? ['meatball'] : k === 'wood' ? ['wood'] : k === 'dish' ? G.recipes.map(r => r.id) : [...G.any.any_fish.ids, ...G.any.any_sea.ids];
 const wkHave = k => wkIds(k).reduce((n, id) => n + (ckKept(id) ? 0 : me.inv?.[id] || 0), 0);   // locked and starred things stay in the bag
