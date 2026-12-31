@@ -408,8 +408,8 @@ function draw(t) {
   if (t - (window.__miniT || 0) > (ECO ? 400 : 100)) { window.__miniT = t; drawMini(); }
   pfm('minimap');
 }
-// 🍸 the night bar's show lights: the room is dimmed, coloured spotlights sweep the floor, a mirror ball throws sparkles and
-// laser fans shoot from the stage. Everything pulses faster while someone sings. Closed (daytime): just the dim room.
+// 🍸 the night bar's show lights: the room is dimmed, soft coloured spotlights sweep the floor and a mirror ball throws
+// a few faint, slow sparkles (no laser beams, no quick blinking: the user found them tiring to look at, 1 Jan). The spotlights pulse faster while someone sings. Closed (daytime): just the dim room.
 function drawBarFx(r, X, Y, t) {
   const x0 = r.x * TS + X, y0 = r.y * TS + Y, W = r.w * TS, H = r.h * TS, P = (dx, dy) => [(r.x + dx) * TS + X, (r.y + dy) * TS + Y];
   const sg = me?.bar?.sg && me.bar.sg.until > Date.now() + clockOff, on = isOpen('bar'), beat = sg ? .5 + .5 * Math.sin(t / 140) : .5 + .5 * Math.sin(t / 420);
@@ -425,17 +425,6 @@ function drawBarFx(r, X, Y, t) {
     const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R0); g.addColorStop(0, `rgba(${COL[i]},.32)`); g.addColorStop(1, `rgba(${COL[i]},0)`);
     ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(cx, cy, R0, R0 * .55, 0, 0, 7); ctx.fill();
   }
-  // lasers: two fans from the stage's top corners, sweeping across the room
-  const ci = Math.floor(t / 1800) % COL.length;
-  for (const [sx, sy, dir] of [[11.2, 1.4, -1], [14.2, 1.4, 1]]) {
-    const [ox, oy] = P(sx, sy), n = ECO ? 3 : 6, base = Math.PI / 2 + dir * .35 + Math.sin(t / 900 + sx) * .55;
-    for (let j = 0; j < n; j++) {
-      const a = base + (j - (n - 1) / 2) * .16 * (1 + .4 * Math.sin(t / 600)), L = TS * 13, ex = ox + Math.cos(a) * L, ey = oy + Math.sin(a) * L, c = COL[(ci + j) % COL.length];
-      if (!ECO) { ctx.strokeStyle = `rgba(${c},${.10 + beat * .08})`; ctx.lineWidth = TS * .22; ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ex, ey); ctx.stroke(); }
-      ctx.strokeStyle = `rgba(${c},${.55 + beat * .35})`; ctx.lineWidth = Math.max(1, TS * .04); ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ex, ey); ctx.stroke();
-    }
-    ctx.fillStyle = `rgba(255,255,255,${.6 + beat * .4})`; ctx.beginPath(); ctx.arc(ox, oy, TS * .1, 0, 7); ctx.fill();
-  }
   // the mirror ball over the dance floor, and the sparkles it throws
   const [bx, by] = P(8, 1.0), br = TS * .38;
   ctx.globalCompositeOperation = 'source-over';
@@ -444,9 +433,9 @@ function drawBarFx(r, X, Y, t) {
   ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(bx, by, br, 0, 7); ctx.fill();
   ctx.globalCompositeOperation = 'lighter';
   for (let i = 0; i < 6; i++) { const a = t / 500 + i, fx = bx + Math.cos(a) * br * .6, fy = by + Math.sin(a * 1.3) * br * .6; ctx.fillStyle = `rgba(${COL[i % 5]},.8)`; ctx.fillRect(fx - 1.5, fy - 1.5, 3, 3); }
-  for (let i = 0; i < (ECO ? 14 : 34); i++) {
-    const a = i * 2.399 + t / 2200, d = (i * 37 % 100) / 100, [sx, sy] = P(8 + Math.cos(a) * (1 + d * 6.5), 6.5 + Math.sin(a) * (1 + d * 4.2)), tw = .5 + .5 * Math.sin(t / 160 + i * 1.9);
-    ctx.fillStyle = `rgba(${COL[i % 5]},${.25 + tw * .55})`; const z = TS * (.05 + tw * .05); ctx.fillRect(sx - z, sy - z, z * 2, z * 2);
+  for (let i = 0; i < (ECO ? 8 : 16); i++) {
+    const a = i * 2.399 + t / 6000, d = (i * 37 % 100) / 100, [sx, sy] = P(8 + Math.cos(a) * (1 + d * 6.5), 6.5 + Math.sin(a) * (1 + d * 4.2)), tw = .5 + .5 * Math.sin(t / 1100 + i * 1.9);
+    ctx.fillStyle = `rgba(${COL[i % 5]},${.08 + tw * .17})`; const z = TS * .06; ctx.fillRect(sx - z, sy - z, z * 2, z * 2);
   }
   ctx.restore();
 }
