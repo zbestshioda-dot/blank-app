@@ -155,7 +155,7 @@ module.exports = ({ B, BUILDINGS, CS, DIRT, HOUSING, PROPS, STATIONS, TOWN, XMAS
   // where the gates and fishing spots are
   // 🗝️ the treasure cave on the lawn by the workshop (placeholder rocks + chest until the cave art comes)
   prop('o_cave', 39.5, 19.5, false); for (const x of [38, 39, 40]) for (const y of [17, 18]) set(x, y, 'o');   // the rocky hill is solid, the doorway's step is not
-  STATIONS.push({ id: 'cave', type: 'dg', label: 'ถ้ำสมบัติ', icon: '🗝️', x: 39.5, y: 20.1, r: 1.8, area: 'town' });
+  STATIONS.push({ id: 'cave', type: 'dg', label: 'ถ้ำสมบัติ', icon: '🕳️', x: 39.5, y: 20.1, r: 1.8, area: 'town' });
   // 💒 the wedding arch on the temple's east lawn (rings, proposals, the ceremony)
   prop('o_wedarch', 222.5, 75.2, false);
   STATIONS.push({ id: 'wedding', type: 'wed', label: 'ซุ้มแต่งงาน', icon: '💒', x: 222.5, y: 76.1, r: 2.6, area: 'temple' });

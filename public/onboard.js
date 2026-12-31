@@ -110,7 +110,7 @@ function handTick() {
   if (t - HND.at < (ok || here ? 2500 : 7000)) return e?.remove();
   const el = ok || (here ? $('#actBtn') : ng ? $('#ngLine') : me.ob.id === 'eat' ? $('#bagBtn') : $('#obTrack')); if (!obVis(el)) return e?.remove();
   const r = el.getBoundingClientRect(), up = r.top > innerHeight / 2, d = obEl('nbHand'), k = ok ? 'วางตรงนี้เลย' : here ? 'กดปุ่มนี้' : !ng && me.ob.id === 'eat' ? 'แตะเปิดกระเป๋า' : ng && !c ? 'แตะดูว่าทำอะไรได้' : 'แตะตรงนี้ พาไปเลย';
-  if (d.dataset.k !== k + up) { d.dataset.k = k + up; d.className = up ? 'up' : ''; d.innerHTML = `<img src="assets/nlt/act/tap.webp?v=2" alt=""><b>${esc(tr(k))}</b>`; }
+  if (d.dataset.k !== k + up) { d.dataset.k = k + up; d.className = up ? 'up' : ''; d.innerHTML = `<img src="assets/nlt/act/tap.webp?v=3" alt=""><b>${esc(tr(k))}</b>`; }
   const w = d.offsetWidth; Object.assign(d.style, { left: Math.round(clamp(r.left + r.width * (up ? .5 : .62) - w / 2, 6, innerWidth - w - 6)) + 'px', top: Math.round(up ? r.top - d.offsetHeight + 10 : r.bottom - 14) + 'px' });
 }
 setInterval(handTick, 250);

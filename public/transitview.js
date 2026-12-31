@@ -13,6 +13,6 @@ function transitHtml(st) {
   return `<div class="fk tvv">${fkName(win ? 'วินมอเตอร์ไซค์' : 'รถเมล์สาย 99')}
     <div class="tvS ${SEA.k === 'w' ? 'snow ' : ''}${win ? 'win' : 'bus'}"><span class="tvH"><img src="${seaFile(win ? 'win_moto' : 'bus_stop')}" alt=""><b>${win ? 'วินมอไซค์' : 'ป้ายรถเมล์'}</b></span>${win ? '' : '<img class="tvB" src="assets/bld/v_bus_side.webp" alt="">'}<p><small>คุณอยู่ที่</small><b>${esc(cur ? nm(cur) : '')}</b></p><em>${fee ? `ทุกที่ ${fee} LC` : 'มือใหม่นั่งฟรี'}</em></div>
     ${poor ? `<p class="tvN">เงินไม่พอค่ารถ ต้องมี ${fee} LC</p>` : ''}
-    ${me.guest ? '' : `<button class="tvG trHome" data-m="${go('home')}" ${!me.hown || poor ? 'disabled' : ''}><img src="assets/hud/home.webp?v=d1" alt=""><span><b>ส่งกลับบ้าน</b><small>${me.hown ? 'ถึงหน้าบ้านเลย' : 'ยังไม่มีบ้าน ซื้อหรือเช่าได้ในหมู่บ้าน'}</small></span></button>`}
+    ${me.guest ? '' : `<button class="tvG trHome" data-m="${go('home')}" ${!me.hown || poor ? 'disabled' : ''}><img src="assets/hud/home.webp?v=d2" alt=""><span><b>ส่งกลับบ้าน</b><small>${me.hown ? 'ถึงหน้าบ้านเลย' : 'ยังไม่มีบ้าน ซื้อหรือเช่าได้ในหมู่บ้าน'}</small></span></button>`}
     <h4>แตะที่ที่จะไป</h4><div class="tvL">${L.map(s => `<button data-m="${go(s.id)}" ${poor ? 'disabled' : ''}><i style="${tvPic(s)}"></i><b>${esc(nm(s))}</b></button>`).join('')}</div></div>`;
 }

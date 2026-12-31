@@ -107,11 +107,11 @@ $('#talkBtn').onclick = () => talk();
 $('#updBtn').onclick = () => location.reload();
 $('#updLater').onclick = () => { $('#updBar').classList.add('hidden'); window._updLater = 1; setTimeout(() => { window._updLater = 0; $('#updBar').classList.remove('hidden'); }, 15 * 60e3); };   // ⏰ later: ask again in 15 minutes
 // emoji over your head
-// 😊 painted emotes (tools/cut_emotes.py -> assets/emotes.webp, 6 x 4 cells of 96px); the key is still an emoji so old messages / AI players keep working
+// 😊 painted emotes (tools/own_icons.py -> assets/emotes.webp, 6 x 4 cells of 96px); the key is still an emoji so old messages / AI players keep working
 const EMO_KEYS = ['😊', '😂', '😜', '😍', '😘', '☺️', '😢', '😭', '😱', '😵', '😠', '😡', '😴', '🤩', '🤔', '💡', '😅', '😎', '👍', '🙏', '👋', '✌️', '🫰', '👏'];
 const EMO_ALIAS = { '😀': '😊', '💤': '😴', '❤️': '🫰', '🎉': '👏', '❓': '🤔', '🔥': '😡' };
 const EMOJIS = EMO_KEYS;
-const EMO_SHEET = new Image(); lateImg(EMO_SHEET, 'assets/emotes.webp?v=1');
+const EMO_SHEET = new Image(); lateImg(EMO_SHEET, 'assets/emotes.webp?v=2');
 function drawEmo(e, x, y, sz) {   // a painted emote centred on x, y (falls back to the emoji when it has no picture)
   const i = EMO_KEYS.indexOf(EMO_ALIAS[e] || e);
   if (i >= 0 && EMO_SHEET.complete && EMO_SHEET.naturalWidth) { ctx.drawImage(EMO_SHEET, (i % 6) * 96, (i / 6 | 0) * 96, 96, 96, x - sz / 2, y - sz / 2, sz, sz); return; }

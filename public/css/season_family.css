@@ -1,9 +1,9 @@
 /* 🍂 Seasons (public/season.js): the season's little picture sits on the clock's round window; pictures cut by tools/cut_season.py */
 #cSea{display:none}
-html body.farm #mClock#mClock #cSea#cSea{position:absolute;display:block;left:-10px;bottom:-9px;width:26px;height:26px;background:url(assets/season/icons.webp?v=1) 0 0/400% 100% no-repeat;pointer-events:auto;z-index:2}
-html body.nlt:not(.farm) #hud #topRight #mClock#mClock>#cSea#cSea{position:absolute!important;display:block;left:-17px;top:50%;margin:-14px 0 0!important;width:28px;height:28px;background:url(assets/season/icons.webp?v=1) 0 0/400% 100% no-repeat;pointer-events:auto;z-index:2;filter:drop-shadow(0 1px 1px rgba(40,20,5,.6))}
+html body.farm #mClock#mClock #cSea#cSea{position:absolute;display:block;left:-10px;bottom:-9px;width:26px;height:26px;background:url(assets/season/icons.webp?v=2) 0 0/400% 100% no-repeat;pointer-events:auto;z-index:2}
+html body.nlt:not(.farm) #hud #topRight #mClock#mClock>#cSea#cSea{position:absolute!important;display:block;left:-17px;top:50%;margin:-14px 0 0!important;width:28px;height:28px;background:url(assets/season/icons.webp?v=2) 0 0/400% 100% no-repeat;pointer-events:auto;z-index:2;filter:drop-shadow(0 1px 1px rgba(40,20,5,.6))}
 html body.nlt:not(.farm) #hud #topRight #mClock#mClock{position:relative!important}
-.plE.sea{background-image:url(assets/season/icons.webp?v=1);background-size:400% 100%}
+.plE.sea{background-image:url(assets/season/icons.webp?v=2);background-size:400% 100%}
 /* 💍 Family (public/family.js; user ask 24 Dec): the checklist before a proposal, the children's rows, the basket and the name */
 .fmQ{display:grid;gap:0;padding:3px 13px;border-radius:15px;background:var(--paper);box-shadow:0 0 0 1.5px var(--line)}.fmQ>div{display:flex;align-items:center;gap:11px;padding:9px 0}.fmQ>div+div{border-top:1.5px dashed var(--line)}
 .fmQ u{flex:none;box-sizing:border-box;width:24px;height:24px;border-radius:50%;border:2px solid #b98a3e;background:#fffdf7;text-decoration:none}.fmQ .ok u{border-color:#3f7d3a;background:#3f7d3a}.fmQ .ok u:after{content:"";display:block;width:6px;height:11px;margin:1px 0 0 6px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(42deg)}

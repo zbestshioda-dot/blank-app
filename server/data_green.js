@@ -73,7 +73,7 @@ for (let y = 0; y < H; y++) for (let x = 0; x < RX0; x++) if (grid[y][x] === 'T'
   }
   // 0b) 🔮 the fortune teller's tent: a street counter (no room), reads tarot for coins
   {
-    const b = B('fortune', 'b_fortune', 43, 58, { label: 'เต็นท์แม่หมอพยากรณ์', icon: '🔮', st: 'fortune', stype: 'fortune', noSlot: true });
+    const b = B('fortune', 'b_fortune', 43, 58, { label: 'เต็นท์แม่หมอพยากรณ์', icon: '🎴', st: 'fortune', stype: 'fortune', noSlot: true });
     for (let j = b.y; j < b.y + b.h; j++) for (let i = b.x; i < b.x + b.w; i++) { dropTree(i, j); if (get(i, j) === '.') set(i, j, 'B'); }
     for (let j = b.y + b.h; j < b.y + b.h + 5; j++) for (let i = b.x - 2; i < b.x + b.w + 2; i++) dropTree(i, j);   // keep the doorway clear of trees
     for (let k = PROPS.length - 1; k >= 0; k--) { const q = PROPS[k]; if (q.x >= b.x - 2 && q.x < b.x + b.w + 2 && q.y - .5 >= b.y && q.y - .5 < b.y + b.h + 5 && !/fence|hedge/.test(q.s || '')) PROPS.splice(k, 1); }
@@ -123,7 +123,7 @@ for (let y = 0; y < H; y++) for (let x = 0; x < RX0; x++) if (grid[y][x] === 'T'
   if (ATLAS.sprites.b_condo) B('condo', 'b_condo', 63, 56, { label: 'คอนโด Life Condo', icon: '🏢', st: 'condo', rk: 'condo', layout: 'condo', late: 10, clr: 1 });
   B('arcade', 'b_arcade', 44, 115, { label: 'เกมเซ็นเตอร์', icon: '🕹️', st: 'arcade', layout: 'arcade', late: 5, clr: 1 });
   B('playland', 'b_playland', 44, 122, { label: 'บ้านบอลเด็กเล่น', icon: '🧒', deco: true, clr: 1 });
-  B('clawbooth', 'b_clawbooth', 39, 111, { label: 'ตู้คีบตุ๊กตา', icon: '🧸', st: 'clawst', stype: 'claw', noSlot: true, clr: 1 });
+  B('clawbooth', 'b_clawbooth', 39, 111, { label: 'ตู้คีบตุ๊กตา', icon: '🪅', st: 'clawst', stype: 'claw', noSlot: true, clr: 1 });
   B('photobooth', 'b_photobooth', 26, 103, { label: 'ตู้ถ่ายรูป', icon: '📸', deco: true, clr: 1 });
   // 🍸 the night bar: east of the office tower on the east main road (door onto the sidewalk). Its footprint is fixed (the old cinema
   //    picture's size) so the lot never moves when its own painted picture (b_bar, tools/add_bar.py) arrives.

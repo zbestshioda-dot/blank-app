@@ -20,7 +20,7 @@ const edit = fn => { const all = JSON.parse(fs.readFileSync(file)); fs.rmSync(pa
 const DISH = ['kaprao', 'somtam', 'omelet', 'noodle'];
 (async () => {
   await boot(12); for (const n of NAMES) await join(n); await sleep(300); await halt();
-  edit((M, of) => NAMES.forEach((n, i) => Object.assign(of(n), { x: 53, y: 31.5, money: 5000, inv: { [DISH[i]]: 2, carrot: 5, water: 1 }, nb: null, created: 1, ...(i === 3 ? { hown: { style: 0, tier: 0, lv: 1, paid: 0 }, hen: { lv: 1, L: [['w', 0, 0], ['b', 1, 0]], fed: 0, eggs: [[2, 0], [3, 1]], j: [0], got: {} } } : {}) })));
+  edit((M, of) => NAMES.forEach((n, i) => Object.assign(of(n), { x: 45.7, y: 37.5, money: 5000, inv: { [DISH[i]]: 2, carrot: 5, water: 1 }, nb: null, created: 1, ...(i === 3 ? { hown: { style: 0, tier: 0, lv: 1, paid: 0 }, hen: { lv: 1, L: [['w', 0, 0], ['b', 1, 0]], fed: 0, eggs: [[2, 0], [3, 1]], j: [0], got: {} } } : {}) })));
   await boot(12); let [a, b, c] = [await join(NAMES[0]), await join(NAMES[1]), await join(NAMES[2])];
   // 🍱
   await op(a); assert.equal(a.v.pin.can, 1); await op(a, { op: 'p.put', it: 'water', x: 'x' }); await op(a, { op: 'p.put', it: 'steak', x: 'x' }); assert.equal(a.v.pin.L.length, 0, 'only a dish one has');

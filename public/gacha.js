@@ -13,7 +13,7 @@ const gcText = r => r.k === 'm' ? `${r.n.toLocaleString()} LC` : `${esc(tr(gcNam
 function gcPic(k, big) {   // drawn by bindPanel (wings, outfits on your own character, pets, cars). big = pixels: the outfit sharp, with its light and effect, alive
   const { t, id } = gcSplit(k);
   return t === 'w' ? '<canvas data-wing="pic" width="170" height="140"></canvas>' : t === 'o' ? big ? `<canvas data-wear="${id}" width="${big}" height="${big}"></canvas>` : `<canvas data-of="${id}" width="72" height="96"></canvas>` : t === 'p' ? `<canvas data-pet="${id}" width="168" height="168"></canvas>`
-    : t === 'v' ? `<canvas class="fspr" data-spr="w_${id}_s" width="150" height="150"></canvas>` : t === 'i' ? itemIco(id, 40, 40) : t === 's' ? gcImg('star') : '<img src="assets/hud/coin.webp?v=d1" alt="">';
+    : t === 'v' ? `<canvas class="fspr" data-spr="w_${id}_s" width="150" height="150"></canvas>` : t === 'i' ? itemIco(id, 40, 40) : t === 's' ? gcImg('star') : '<img src="assets/hud/coin.webp?v=d2" alt="">';
 }
 const gcPay = n => { const tk = me.inv?.gticket || 0; return tk >= n ? { tk } : { gem: n === 10 ? GC.tb.cost10 : GC.tb.cost }; };
 const gcGo = (n, again) => { const p = gcPay(n); return `<button class="gcGo n${n}" data-m='{"fn":"gcSpin","n":${n}}'><b>${again ? `หมุนอีก ${n} ครั้ง` : `หมุน ${n} ครั้ง`}</b><span>${p.tk ? gcImg('ticket') + `ใช้ตั๋ว ${n} ใบ (มี ${p.tk})` : `💎${p.gem}`}</span>${n === 10 && !p.tk ? '<i>ลด 10%</i>' : ''}</button>`; };

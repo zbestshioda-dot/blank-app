@@ -45,7 +45,7 @@ const HOT = {
   map: [() => openMap(), 'แผนที่', 'scroll'], ride: [() => $('#rideBtn')?.click(), 'ขี่รถ', 'taxi'], mail: [() => $('#mailFab')?.click(), 'จดหมาย', 'mail'], chat: [() => $('#cbOpen')?.click(), 'แชท', 'chat'], gem: [() => $('#fmGem')?.click(), 'เพชร', 'gem'],
 };
 // 📱 any phone app can sit on a hotbar slot too (user ask 12 Dec): same action as tapping it in the phone
-const phIc = l => { const p = PH_ICO[l]; return p ? (p.includes('/') ? `assets/${p}.webp?v=d1` : `assets/phapp/${p}.webp?v=1`) : ''; };
+const phIc = l => { const p = PH_ICO[l]; return p ? (p.includes('/') ? `assets/${p}.webp?v=d2` : `assets/phapp/${p}.webp?v=2`) : ''; };
 {
   const names = new Set(Object.values(HOT).map(h => h[1]));
   const add = (l, m, ok) => { if (PH_OUT.has(l) || names.has(l) || !phIc(l)) return; names.add(l);
@@ -53,7 +53,7 @@ const phIc = l => { const p = PH_ICO[l]; return p ? (p.includes('/') ? `assets/$
   for (const a of PH_APPS) add(a[0], a[1]);
   for (const a of PH_MORE) if (!a[3]) add(a[0], a[2], () => phOk(a));
 }
-const hotUrl = k => HOT[k][3] || `assets/hud/${HOT[k][2]}.webp?v=d1`;
+const hotUrl = k => HOT[k][3] || `assets/hud/${HOT[k][2]}.webp?v=d2`;
 const HOT0 = ['emo', 'rest', 'run', 'set', 'phone'];
 function farmHot(bar, mk) {
   const stash = document.createElement('div'); stash.id = 'fmStash'; stash.hidden = true; $('#hud').append(stash);
@@ -126,7 +126,7 @@ setInterval(() => {   // 👁️ photo-mode eye sits by the 📩 mail button in 
   g.addEventListener('pointerdown', e => {
     const k = e.target.closest?.('path.hit')?.dataset.k; if (!k || !me) return; e.preventDefault(); e.stopPropagation(); FX.play('click');
     const v = Math.floor(k === 'e' ? me.energy || 0 : k === 'f' ? me.hunger ?? 100 : me.health || 0);   // 🍗 middle arc = hunger (user ask 13 Dec)
-    tip.className = 'k' + k; tip.innerHTML = `<b>${v}</b><img src="assets/hud/${k === 'e' ? 'energy' : k === 'f' ? 'bowl' : 'heart'}.webp?v=d1" alt="">`;   // pictures, not emoji (the page strips emoji)
+    tip.className = 'k' + k; tip.innerHTML = `<b>${v}</b><img src="assets/hud/${k === 'e' ? 'energy' : k === 'f' ? 'bowl' : 'health'}.webp?v=d2" alt="">`;   // pictures, not emoji (the page strips emoji)
     const r = g.getBoundingClientRect(); tip.style.left = Math.round(e.clientX - r.left < r.width / 2 ? e.clientX : r.left) + 'px'; tip.style.top = Math.round(e.clientY) + 'px';
     tip.classList.add('on'); clearTimeout(tipT); tipT = setTimeout(() => tip.classList.remove('on'), 2200);
   });
@@ -145,8 +145,8 @@ setInterval(() => {   // 👁️ photo-mode eye sits by the 📩 mail button in 
     setInterval(() => { const w = $('#jxU')?.style.width || '0%', u = x.firstChild; if (u.style.height !== w) u.style.height = w; }, 500);
     // 📊 energy · fullness · health · EXP as four slim bars beside the portrait, each with its % (no panel behind them; user ask 13 Dec: replaces the arcs)
     const st = document.createElement('div'); st.id = 'fmStats';
-    const ROWS = [['e', 'energy', 'พลังงาน'], ['f', 'bowl', 'ความอิ่ม'], ['h', 'heart', 'เลือด'], ['x', 'exp', 'EXP อาชีพ']];
-    st.innerHTML = ROWS.map(([k, ic, t]) => `<div class="fs fs${k}" data-k="${k}" title="${t}"><img src="assets/hud/${ic}.webp?v=d1" alt=""><s><u></u></s><b>0%</b></div>`).join('');
+    const ROWS = [['e', 'energy', 'พลังงาน'], ['f', 'bowl', 'ความอิ่ม'], ['h', 'health', 'เลือด'], ['x', 'exp', 'EXP อาชีพ']];
+    st.innerHTML = ROWS.map(([k, ic, t]) => `<div class="fs fs${k}" data-k="${k}" title="${t}"><img src="assets/hud/${ic}.webp?v=d2" alt=""><s><u></u></s><b>0%</b></div>`).join('');
     pf.append(st);
     st.addEventListener('click', e => { const r = e.target.closest('.fs'); if (!r) return; e.stopPropagation(); if (r.dataset.k === 'x') x.click(); else { FX.play('click'); r.parentNode.querySelector('.fs' + r.dataset.k + ' b').classList.add('pop'); setTimeout(() => st.querySelectorAll('b.pop').forEach(q => q.classList.remove('pop')), 600); } });
     setInterval(() => { if (!me) return;
@@ -174,7 +174,7 @@ $('#qList')?.addEventListener('click', e => { const r = e.target.closest('div.qR
 // 📜📖 quest + main story as two small icons right under the clock (user ask 12 Dec): the boards stay hidden, the icons open them
 {
   const row = document.createElement('div'); row.id = 'fmQS';
-  row.innerHTML = `<button type="button" id="fmPI" title="มือถือ"><span style="--ic:url(assets/hud/phone.webp?v=d1)"></span><i></i></button><button type="button" id="fmQI" title="เควสต์"><span style="--ic:url(assets/phapp/quest.webp?v=1)"></span><i></i></button><button type="button" id="fmSI" title="เนื้อเรื่องหลัก"><span style="--ic:url(assets/hud/story.webp?v=d1)"></span></button><button type="button" id="fmEI" title="ล็อกอิน 7 วัน" hidden><span style="--ic:url(assets/hud/gift.webp?v=d1)"></span><i></i></button>`;
+  row.innerHTML = `<button type="button" id="fmPI" title="มือถือ"><span style="--ic:url(assets/hud/phone.webp?v=d2)"></span><i></i></button><button type="button" id="fmQI" title="เควสต์"><span style="--ic:url(assets/phapp/quest.webp?v=2)"></span><i></i></button><button type="button" id="fmSI" title="เนื้อเรื่องหลัก"><span style="--ic:url(assets/hud/story.webp?v=d2)"></span></button><button type="button" id="fmEI" title="ล็อกอิน 7 วัน" hidden><span style="--ic:url(assets/hud/gift.webp?v=d2)"></span><i></i></button>`;
   $('#mClock')?.after(row);
   row.querySelector('#fmPI').onclick = e => { e.stopPropagation(); FX.play('click'); panel?.kind === 'phone' ? closePanel() : openPanel({ kind: 'phone' }); };   // 📱 the old phone button back under the clock (user ask 13 Dec)
   row.querySelector('#fmQI').onclick = e => { e.stopPropagation(); FX.play('click'); panel?.kind === 'quests' ? closePanel() : openPanel({ kind: 'quests' }); };

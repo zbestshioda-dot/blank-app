@@ -7,7 +7,7 @@ const HG_IMG = {}; for (const k of ['krasue', 'pop', 'nang', 'kuman', 'pret']) {
 const HG_LOOK = { krasue: ['hue-rotate(-60deg) saturate(3)', 1], pop: ['grayscale(1) brightness(.7)', 1.05], nang: ['hue-rotate(160deg) saturate(1.6)', 1.1], kuman: ['sepia(1) saturate(5) brightness(1.1)', .75], pret: ['grayscale(.5) hue-rotate(70deg) brightness(.8)', 1.4] };
 const hgIn = () => { const m = P.get(myId); return !!(HGV?.on && m && roomOf(m.x, m.y)?.rk === 'haunt'); };
 const hgDown = id => !!HGV?.on && !!HGV.down?.includes(id);
-const HG_IT = new Image(); HG_IT.src = 'assets/haunt_items.webp?v=1';   // 9 icons, 64 px each: 3 keys, incense, thread, holy water, photo, candle, talisman
+const HG_IT = new Image(); HG_IT.src = 'assets/haunt_items.webp?v=2';   // 9 icons, 64 px each: 3 keys, incense, thread, holy water, photo, candle, talisman
 const HG_IT_I = { k0: 0, k1: 1, k2: 2, incense: 3, thread: 4, water: 5, photo: 6, yant: 8 };
 const hgIcon = (i, x, y, sz) => { if (!HG_IT.naturalWidth) return false; ctx.imageSmoothingEnabled = false; ctx.drawImage(HG_IT, i * 64, 0, 64, 64, x - sz / 2, y - sz / 2, sz, sz); return true; };
 // 👁️ where each painted ghost's eyes are, per frame (fractions of the frame; measured from public/assets/haunt_<kind>.png)

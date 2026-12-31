@@ -101,7 +101,7 @@ function apply(ctx) {
     const counter = { market: 'market', fortune: 'fortune', fishstall: 'fishclub', fishstall2: 'fishclub2', sweets: 'sweets' }[id]; if (counter) go(counter, fx, front + .45);
   }
   // everything people use that is not a door
-  go('square', 47.2, 27.8); go('bboard', 43.8, 27.8); go('win_square', 44.9, 23.4); go('guide', 55.6, 30.5); go('xmas_show', 46.3, 38.3);
+  go('square', 47.2, 27.8); go('bboard', 43.8, 27.8); go('win_square', 44.9, 23.4); go('guide', 55.6, 30.5); go('xmas_show', 60.6, 34.8);
   go('proj_box', 46.4, 41); go('workshop', 45, 44.6); go('cave', 90.2, 57.6); go('note_housing', 52.8, 7.55); go('secret0', 71, 22.9);
   go('bus_housing', 54.3, 12.7); go('bus_market', 60, 29.7); go('bus_temple', 73.2, 74.7); go('win_lake', 17, 60.9);
   go('pier_l1', 26, 67.2); go('pier_l2', 37, 67.2); go('pier_p', 81, 52.2); go('lk_float', 31.5, 62.6, { fy: 65.4 });
@@ -116,14 +116,14 @@ function apply(ctx) {
     const y = 9.1, L = STATIONS.filter(s => s.type === 'seat' && Math.abs(s.x - ox) < .8 && s.y < 30.1 && s.y > 27.6); Object.assign(bench(ox, 30.1, x, y), { s: 'bn_wood_' + f[0], sy: y - 3.6 });
     L.forEach((s, i) => Object.assign(s, { x: +(x + (f === 'right' ? .15 : -.15)).toFixed(2), y: +(y - 1.1 - i * 1.2).toFixed(2), face: f }));
   }
-  bench(44.6, 36.3, 45.3, 36.5); bench(55.4, 36.3, 54.7, 36.5);   // the lower two on its south edge
+  bench(44.6, 36.3, 11, 35.9); bench(55.4, 36.3, 23, 35.9);   // the lower two stand on the verge of the main street, each midway between two trees (user 31 Dec: the square was a mess)
   for (const m of [[52.4, 61.9, 54.6, 54.9], [60.8, 61.9, 61.4, 54.9], [62.6, 44.4, 64.2, 46.7], [73.8, 49.5, 76.5, 48.9], [80.5, 41.4, 85, 48.9], [86, 59.6, 77, 56.9],
     [8.2, 69.2, 15.6, 71.5], [43.8, 69.6, 46.4, 71.5], [21.5, 80.4, 26, 78.8], [30.5, 80.4, 36, 78.8], [84.5, 105.6, 86, 110.2], [84.5, 101.6, 86, 114.4], [88.5, 81.15, 84, 56.9], [16, 104.6, 9, 119.9], [90.5, 21.15, 60.3, 21.8], [10, 116.6, 14, 119.9], [28, 108.6, 36, 119.9]]) bench(...m);
   for (const s of STATIONS) delete s.mv;
   for (const p of PROPS) if (/^bn_stone_/.test(p.s) && ours(Math.floor(p.x), Math.floor(p.y))) p.s = p.s.replace('stone', 'wood');   // one kind of bench in town (the stone ones are the temple's)
 
-  // the Christmas corner (until 31 Dec) moves with its show: the pavement south of the square (until 25 Dec it stood where the statues' sign hangs now)
-  for (const p of PROPS) if (/^(i_gift|w_sleigh)/.test(p.s) && p.until) { p.x = +(p.x - 14.6).toFixed(2); p.y = +(p.y + 1.7).toFixed(2); }
+  // the Christmas corner (until 31 Dec) moves with its show: the verge right of the square (31 Dec; until 25 Dec it stood where the statues' sign hangs now)
+  for (const p of PROPS) if (/^(i_gift|w_sleigh)/.test(p.s) && p.until) { p.x = +(p.x - .3).toFixed(2); p.y = +(p.y + .3).toFixed(2); }
 
   // ---------------------------------------------------------------- 5 decorations: evenly spaced, one kind of tree a street, nothing in a walkway
   // the wall and the gate to the housing estate
@@ -160,10 +160,10 @@ function apply(ctx) {
   row('o_lampball', [83.5, 94.5], 106.9); 
   // the way round: traffic lights at the crossings, signs, the five little secret signs, bins beside the lamps (the beggars' rounds)
   for (const [x, y] of [[47.5, 11.9], [52.5, 17.9], [92.5, 28.9], [92.5, 34.9], [47.5, 51.9], [52.5, 45.9], [52.5, 79.9], [47.5, 88.9]]) P('trafficlight', x, y);
-  P('o_signboard', 52.6, 40.3, { w: 1, txt: 'ทะเลสาบ ↙|วัด ↓|สวนสนุก ↓', ty: 1.18 }); P('o_signboard', 52.7, 88.9, { sc: .8, w: 1, txt: 'สวนสนุก|↓', ty: .95 });
+  P('o_signboard', 52.6, 40.3, { w: 1, txt: 'ทะเลสาบ ↙|วัด สวนสนุก ↓', ty: .93, tf: .2 }); P('o_signboard', 52.7, 88.9, { sc: .8, w: 1, txt: 'สวนสนุก|↓', ty: .95 });
   for (const s of STATIONS) if (/^(secret|note_housing)/.test(s.id) && ours(Math.floor(s.x), Math.floor(s.y))) PROPS.push({ s: 'signpost', x: s.x, y: +(s.y - .25).toFixed(2) });
   for (const [x, y] of [[50, 52], [50, 66], [30, 49.2], [70, 15], [25, 15]]) P('manhole', x, y, { w: 0 });
-  for (const [x, y] of [[18.1, 17.8], [42.1, 17.8], [73.1, 17.8], [18.1, 34.8], [60.1, 34.8], [84.1, 34.8], [41.8, 45.9], [28.9, 60.9], [42.1, 78.7], [65.3, 74.7], [68.1, 48.8], [48.4, 87.9], [75.7, 74.7], [84.6, 106.8], [43.4, 36.6], [56.6, 36.6]]) P('o_bin', x, y);
+  for (const [x, y] of [[18.1, 17.8], [42.1, 17.8], [73.1, 17.8], [18.1, 34.8], [58.4, 34.8], [84.1, 34.8], [41.8, 45.9], [28.9, 60.9], [42.1, 78.7], [65.3, 74.7], [68.1, 48.8], [48.4, 87.9], [75.7, 74.7], [84.6, 106.8], [43.4, 36.6], [36.8, 35.8]]) P('o_bin', x, y);
 
   // ---------------------------------------------------------------- the fun park and the football ground
   const drop = (re, x0, y0, x1, y1) => { for (let i = PROPS.length - 1; i >= 0; i--) { const q = PROPS[i]; if (re.test(q.s) && inR([x0, y0, x1, y1], q.x, q.y)) PROPS.splice(i, 1); } };
@@ -223,14 +223,14 @@ function apply(ctx) {
     ['tree', .4, 46.5], ['tree_oak', 1.8, 46.9], ['tree', .3, 47.8, 46.9], ['bush', 2.65, 49.35], ['bush2', 2.1, 50.1], ['tree', .4, 51.6], ['tree_oak', 1.6, 52], ['bush', 2.3, 51.3], ['tree', .5, 54]]) P(k, x, y, sy ? { w: 0, sy } : { w: 0 });
   // the lighthouse pier: a ferry with its hooded boatman (user 25 Dec: the way to another island one day; he says nothing yet)
   P('d_ferry0', 104.7, 64.8, { w: 0 });
-  // 🎬 ครัวดึกของป้าแดง (28 Dec, docs/design/town_week.md): the cart the town builds together stands right of the fountain; drawn by public/weekview.js (being built → lit at night)
-  STATIONS.push({ id: 'latecart', type: 'week', label: 'ครัวดึกของป้าแดง', icon: '🏮', x: 55, y: 33.4, r: 2, area: 'town' }); lay(54, 32, 55, 32, 'o');
+  // 🎬 ครัวดึกของป้าแดง (28 Dec, docs/design/town_week.md): the cart the town builds together stands on the square's south edge, right of the chest (31 Dec: beside the fountain it was in everybody's way); drawn by public/weekview.js (being built → lit at night)
+  STATIONS.push({ id: 'latecart', type: 'week', label: 'ครัวดึกของป้าแดง', icon: '🏮', x: 56, y: 36.9, r: 2, area: 'town' }); lay(55, 35, 56, 35, 'o');
   // 🎬 ตู้เกมของต้นกล้า (29 Dec): the machine the town mends, against the front of the game centre (its foot is inside the building's own closed row); drawn by public/weekview.js once its week has begun
   STATIONS.push({ id: 'towncab', type: 'week', label: 'ตู้เกมของต้นกล้า', icon: '🕹️', x: 44.6, y: 115.7, r: 1.5, area: 'town' });
-  // 📮 the time capsule (28 Dec, docs/design/capsule.md): a chest left of the fountain, across from the cart; drawn by public/capsuleview.js (open for letters → grown over → open again)
-  STATIONS.push({ id: 'capsule', type: 'capsule', label: 'แคปซูลเวลา', icon: '📮', x: 45, y: 33.4, r: 2, area: 'town' }); lay(44, 32, 45, 32, 'o');
-  // 🍲 the evening pot (20:30) (29 Dec, docs/design/neighbours.md): north of the fountain, beside the walkway; drawn by public/neighview.js (lid on → cooking → ready)
-  STATIONS.push({ id: 'nbpot', type: 'neigh', label: 'หม้อชาบูสองทุ่มครึ่ง', icon: '🍲', x: 53, y: 30, r: 2.2, area: 'town' }); lay(52, 28, 53, 29, 'o');
+  // 📮 the time capsule (28 Dec, docs/design/capsule.md): a chest on the square's south edge, right of the avenue; drawn by public/capsuleview.js (open for letters → grown over → open again)
+  STATIONS.push({ id: 'capsule', type: 'capsule', label: 'แคปซูลเวลา', icon: '📮', x: 53.4, y: 36.9, r: 2, area: 'town' }); lay(52, 35, 53, 35, 'o');
+  // 🍲 the evening pot (20:30) (29 Dec, docs/design/neighbours.md): the square's south-west corner, room to stand all round it; drawn by public/neighview.js (lid on → cooking → ready)
+  STATIONS.push({ id: 'nbpot', type: 'neigh', label: 'หม้อชาบูสองทุ่มครึ่ง', icon: '🍲', x: 45.7, y: 36.4, r: 2.2, area: 'town' }); lay(44, 35, 46, 35, 'o'); lay(45, 34, 46, 34, 'o');
   // a closed tile must show why: the row in front of the pines kept 'T' (a tree) after its trees were gone, an unseen wall (bug 25 Dec)
   { const has = new Set(TREES.map(t => t[0] + ',' + t[1])); each(0, 0, 109, 124, (x, y) => { if (get(x, y) === 'T' && !has.has(x + ',' + y)) set(x, y, '.'); }); }
   return K.rows();

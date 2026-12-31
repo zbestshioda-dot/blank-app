@@ -136,7 +136,7 @@ function openMap(mapId, keepScroll) {
     const pa = AREA.park, P0 = G.football?.pitch;
     if (pa) pin('ride_carousel', '🎡', 'สวนสนุก', 'เครื่องเล่น ร้านขนม ลูกโป่ง', pa.x + pa.w / 2, pa.y + pa.h / 2);
     if (P0) pin('seat_fb8_0', '⚽', 'สนามฟุตบอล', 'เตะบอลกับเพื่อน นั่งดูบนอัฒจันทร์', P0.x + P0.w / 2, P0.y + P0.h / 2);
-    const cv = STN('cave'); if (cv) pin('cave', '🗝️', 'ถ้ำสมบัติ', 'ลงถ้ำหาสมบัติ สู้มอนสเตอร์', cv.x, cv.y);
+    const cv = STN('cave'); if (cv) pin('cave', '🕳️', 'ถ้ำสมบัติ', 'ลงถ้ำหาสมบัติ สู้มอนสเตอร์', cv.x, cv.y);
     if (STN('pshop_sq')) pin('pshop_sq', '⛲', 'ลานน้ำพุ', 'ม้านั่ง · รถไอติม & ขนม', 56.5, 58.5);
     if (G.ranch && STN('ranch')) pin('ranch', '🐄', 'ฟาร์มปศุสัตว์', 'ไก่ หมู วัว · งานคนเลี้ยงสัตว์', (G.ranch.x0 + G.ranch.x1) / 2, (G.ranch.y0 + G.ranch.y1) / 2);
   }

@@ -12,7 +12,7 @@ const own = a => { const s = a.apm; if (s?.f && (!M.MEETS[s.f] || !can(a)(s.f)))
 const card = f => { const q = M.MEETS[f], d = town.FOLK_DEF[f], s = ST[q.at]; return { f, n: bare(f), g: d.g, lk: d.look || {}, of: d.of || '', w: q.w, do: q.do, ask: q.ask, at: { x: s.x, y: s.y, area: s.area, label: `จุดนัดกับ${bare(f)}` }, pl: s.type === 'fishspot' ? 'ท่าตกปลาริมทะเลสาบ' : s.label }; };
 function meetView(a, x) {
   const s = own(a), nx = s.f ? '' : x?.nx || M.who(s, can(a), s.l);
-  return { t: 'meet', k: s.k || 0, of: M.EVERY, gems: M.GEMS, cur: s.f ? { ...card(s.f), st: s.st, on: s.d * 864e5 - 7 * 36e5 } : null, nx: nx ? card(nx) : null, no: s.no === day() ? 1 : 0, ...(x || {}) };
+  return { t: 'meet', k: s.k || 0, of: M.EVERY, gems: M.GEMS, ...(x || {}), cur: s.f ? { ...card(s.f), st: s.st, on: s.d * 864e5 - 7 * 36e5 } : null, nx: nx ? card(nx) : null, no: s.no === day() ? 1 : 0 };   // (nx after x: x.nx is only the id of who asks, the window needs the whole card, bug 31 Dec)
 }
 const meetSend = (a, x) => { if (a.ws && !a.guest) send(a, meetView(a, x)); };
 // somebody asks: right after today's first talk with them, and at the end of a newcomer's first steps. Once a day, only with nothing arranged yet

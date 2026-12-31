@@ -18,7 +18,7 @@ function plCard() {
   if (!PLV.d && !PLV.st) return { ...o, t: 'ซองที่ไม่มีชื่อ', p: 'มีซองอยู่ในกระเป๋าคุณ ไม่รู้ว่าใครใส่มาตอนไหน วันละตอน ตอนละ 3 นาที', b: plBt('เปิดซอง') + all };
   return { ...o, t: esc(PLV.ts[PLV.d] || `ตอนที่ ${n}`), p: esc(PLV.st ? PLV.go : PLV.z), b: plBt() + all };
 }
-const plRow = () => plOver() ? fkRow('<img class="tdG" src="assets/hud/mail.webp?v=d1" alt="">', 'แผนซ้อนแผน', `ฉากจบ ${PLV.e.length}/${PLV.ends} · ย้อนดูหรือเลือกทางใหม่ได้`, { fn: 'open', kind: 'plot' }) : '';
+const plRow = () => plOver() ? fkRow('<img class="tdG" src="assets/hud/mail.webp?v=d2" alt="">', 'แผนซ้อนแผน', `ฉากจบ ${PLV.e.length}/${PLV.ends} · ย้อนดูหรือเลือกทางใหม่ได้`, { fn: 'open', kind: 'plot' }) : '';
 function plotPanel() {
   const v = PLV; if (!v) return '<h2>แผนซ้อนแผน</h2><div class="fk"><p class="gstN">กำลังโหลด...</p></div>';
   const row = i => { const seen = i < v.d, now = i === v.d; return `<div class="plR${seen ? ' ok' : now ? ' now' : ''}"><i>${i + 1}</i><span><b>${v.ts[i] ? esc(v.ts[i]) : now ? 'ตอนต่อไป' : 'ยังไม่เปิด'}</b>${now ? `<small>${plLock() ? 'เปิดพรุ่งนี้' : esc(v.st ? v.go : 'พร้อมดูแล้ว')}</small>` : ''}</span>${seen || now && !plLock() ? `<div class="fkBt">${seen ? B('ย้อนดู', { fn: 'plRe', d: i }, 'flat') : plBt()}</div>` : ''}</div>`; };

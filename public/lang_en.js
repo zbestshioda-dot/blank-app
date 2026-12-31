@@ -1622,6 +1622,7 @@ Object.assign(window.LT_EN, {
 "ชุดงานวัดปีใหม่":"New Year Temple Fair Outfit",
 "ชุดงานวัดปีใหม่สาว":"New Year Temple Fair Dress",
 "แพะมงคล":"Lucky Goat",
+"ทะเลสาบ ↙|วัด สวนสนุก ↓":"Lake ↙|Temple, Park ↓",
 "ชุดชาย":"Men's",
 "ชุดหญิง":"Women's",
 "ดูตัวอย่าง":"Preview",

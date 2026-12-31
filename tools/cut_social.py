@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The neighbours' square (29 Dec), from the owner's pictures tools/sheets/social/{soc_things,pinto_bg,pot_bg}.webp (magenta; prompts docs/design/social_prompts.md)
-The three town pot frames are packed from pot_front.webp (RGBA, 400 x 495 per cell).
+The three town pot frames are packed from pot_front.webp (RGBA, the owner's set of 31 Dec, 400 x 424 per cell, all three the same frame).
 -> public/assets/social/things.webp (4 x 3 cells of 200, foot at y 196: pinto, wrapped, with a note, letters | four open tiers | card, true, made up, back) + pinto_bg.webp + pot_bg.webp
  + bld/nbpot_1..3.webp (lid on, cooking, ready; sizes in atlas.json `hd`)
 Run: python3 tools/cut_social.py, then bump NGH_V for social art and the pot cache keys in public/neighview.js and public/backview.js"""
@@ -26,8 +26,8 @@ for r in range(3):
 o.save(O + 'things.webp', quality=92, method=6)
 for k in ('pinto_bg', 'pot_bg'): Image.fromarray(src(k)).save(O + k + '.webp', quality=86, method=6)
 J = A + 'atlas.json'; j = json.load(open(J)); hd = set(j['hd']); pots = Image.open('tools/sheets/social/pot_front.webp').convert('RGBA')
-for n in range(3):   # the same frame for all three, so the pot never jumps when it changes; only the steam makes the last one taller
+for n in range(3):   # the same frame for all three, so the pot never jumps when it changes
     x = 400 * n
-    im = pots.crop((x, 20 if n < 2 else 0, x + 400, 495))
+    im = pots.crop((x, 0, x + 400, 424))
     k = f'nbpot_{n + 1}'; im.save(f'{BLD}/{k}.webp', 'WEBP', quality=92, method=6); w = 132; j['sprites'][k] = [*HH, w, round(w * im.height / im.width)]; hd.add(k); print(k, im.size, j['sprites'][k][2:])
 j['hd'] = sorted(hd); json.dump(j, open(J, 'w'), separators=(',', ':'), ensure_ascii=False)
