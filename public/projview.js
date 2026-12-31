@@ -3,7 +3,7 @@
    and what stands already with what you can do there. Rules: projGive / projUse in server/index.js. (part of game.js: the server puts this file back at its `//#part projview.js` line)
    Look = public/css/projview.css */
 const PV = { amt: 10000 }, PV_IDS = ['memorial', 'bridge13', 'wheel', 'clock'], PV_USE = { memorial: 'วางพวงมาลัย', bridge13: 'เดินเล่น', wheel: 'ขึ้นชิงช้า 500 LC', clock: 'ตีระฆัง' }, PV_T = [[1e5, 'ผู้ร่วมสร้างเมือง'], [1e6, 'เสาหลักของเมือง'], [1e7, 'ผู้สร้างตำนานเมือง']];
-const pvImg = n => `<img src="assets/proj/${n}.webp" alt="">`, pvLC = n => n >= 1e6 ? `${+(n / 1e6).toFixed(2)} ล้าน` : n.toLocaleString('en-US');
+const pvImg = n => `<img src="${projFile(n)}" alt="">`, pvLC = n => n >= 1e6 ? `${+(n / 1e6).toFixed(2)} ล้าน` : n.toLocaleString('en-US');
 const pvPic = id => `<span class="pvP ${id}">${id === 'wheel' ? pvImg('wheel_stand') + pvImg('wheel_ring') : pvImg({ memorial: 'memorial_main', bridge13: 'bridge13_deck', clock: 'clock_tower' }[id])}</span>`;
 function projPanel(p) {
   if (!p.asked) { p.asked = 1; send({ t: 'proj' }); }

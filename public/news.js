@@ -3,6 +3,7 @@
 // the pop-up shows the top 3 lines once per player (check: node tools/news.test.js). Updates of Last life are told in Last life, never here (user-set 30 Dec): ngiap/public/js/town/news.js. Loaded before game.js, which uses NEWS.
 // go: ['s:capsule', '', 'w:guests'] = the "ลองเลย" button of each line, in order ('' = none): 't:' stamp of the town book, 's:' station, 'w:' window, 'p:x,y' place in town. Every new entry about something to do gets one.
 const NEWS = [
+  { v: '2027-01-01memorial', d: '1 ม.ค.', go: ['p:47.5,55.5'], items: ['อนุสรณ์รถเมล์สาย 99 สร้างใหม่เป็นศาลาหลังคาเขียว มีหน้ารถเมล์ ป้ายผู้โดยสาร 12 คน นาฬิกาที่หยุดตอน 03:17 และมีหิมะเกาะช่วงหน้าหนาว'] },
   { v: '2027-01-01barlight', d: '1 ม.ค.', go: ['s:bar'], items: ['ในบาร์สบายตาขึ้น เอาลำแสงเลเซอร์ออก จุดแสงจากลูกบอลกระจกจางลงและไม่กะพริบถี่'] },
   { v: '2027-01-01frame', d: '1 ม.ค.', go: ['', 'w:profile'], items: ['แตะเก็บผักได้ทุกต้นแล้ว ถึงจะมีสัตว์เลี้ยงหรือแขกเดินทับอยู่', 'กรอบรูปพอดีกับหน้า ไม่บังเงิน แถบพลังงาน และบัพแล้ว ทั้งไอแพดและคอม'] },
   { v: '2027-01-01fixes', d: '1 ม.ค.', go: ['', 's:ride_coaster', ''], items: ['แปลงผักใหญ่ ผักสุกแล้วมีปุ่มเก็บใส่กระเป๋าในหน้าต่างแปลง', 'เน็ตสะดุดแล้วเครื่องเล่นสวนสนุกหาย ตอนนี้เกมโหลดภาพให้ใหม่เอง', 'ตุ๊กตายักษ์ที่บ้านภาพคมขึ้น ตัวเดิม ขนาดเดิม', 'เปิดเกมค้างไว้ข้ามวันแล้วปุ่มอยู่ผิดที่ เช่น ปุ่ม ลงรถ หาย เกมจะโหลดตัวล่าสุดให้เองตอนกลับเข้ามา', 'ร้านปิดแล้ว ทำจานหรือกะที่ค้างให้เสร็จ แล้วออกมารอหน้าร้านเหมือนกันทุกคน'] },

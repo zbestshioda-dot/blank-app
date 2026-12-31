@@ -32,7 +32,5 @@ Do not move, add or remove anything else. Flat solid cyan #00FFFF background, no
 ## ดูก่อนรับ
 หน้าตรง ฐานขนานขอบล่าง · ย่อเหลือกว้าง 216 จุดแล้วยังรู้ว่าเป็นรถเมล์ · มีแค่เลข 99 ไม่มีตัวหนังสือปลอม · สองภาพวางซ้อนกันแล้วตรงกัน · ไม่มีขอบฟ้า
 
-## ตอนใส่เกม (Claude)
-- `tools/add_projects.py` อ่าน `memorial99.png` + `_snow` → `public/assets/proj/memorial_main.webp` + `memorial_main_s.webp` กว้าง 216 จุด (ชุดสี `tools/palette.png` ขอบตาม `tools/bld_edge.py`) แล้วเปลี่ยน `?v=` ของ `proj` ใน `projart.js`
-- `drawProj` เลือกภาพหิมะตอนเมืองมีหิมะ · ฐานล่างโดนหลังคาร้านขนมบัง ให้ขยับ `by` ของ `PROJ_PLACE.memorial` ขึ้นเล็กน้อยแล้วรัน `server/townplan.test.js`
-- ติดป้ายชื่อ + บรรทัดเล็กว่าใช้ทำอะไร (`docs/TASTE.md`) · ตรวจหน้าต่าง "สร้างเมืองด้วยกัน" ที่ใช้ภาพเดียวกัน
+## ใส่เกมแล้ว (1 ม.ค.)
+`python3 tools/cut_memorial.py` ตัดทั้งสองภาพด้วยกรอบเดียวกัน → `public/assets/proj/memorial_main.webp` + `public/assets/season/w/memorial.webp` (หิมะสลับเองผ่าน `SEA_SHEET` ใน `season.js`) · ที่ตั้ง `PROJ_PLACE.memorial` กว้าง 4.2 ช่อง เลื่อนขึ้น 0.3 ช่องให้พ้นหลังคาร้านขนม · ป้ายชื่อ = `projSign` ใน `projart.js`

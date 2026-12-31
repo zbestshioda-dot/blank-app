@@ -9,6 +9,7 @@ Object.assign(window.LT_EN, {
 "×{} ครั้ง":"×{0} times",
 "🎨 ทำสีรถ":"🎨 Car paint",
   "เปิดจัดบ้านได้เฉพาะในบ้านหรือสวนของคุณ": "You can decorate only inside your own home or yard",
+  "วางพวงมาลัยได้ที่กล่องระดมทุน หน้าลานน้ำพุ": "Lay a garland at the donation box by the fountain",
   "แตะการ์ด = หยิบของ (โปร่งใส) → แตะพื้นตรงที่จะวาง → กด ✓ บนตัวของ · หรือกดปุ่มด้านล่างแล้ว": "Tap a card = pick it up (see-through) → tap the floor where it goes → press ✓ on the piece · or tap the button below, then",
   "ขยายสวนที่ไร่ชานเมืองจนครบ 6 แปลง (สวนที่บ้านไม่นับ)": "Expand your garden at the suburban farm to 6 plots (home gardens don't count)",
   "มีครบทุกตัวแล้ว 🎉": "You have them all 🎉",

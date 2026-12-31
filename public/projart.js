@@ -6,10 +6,11 @@ const projHides = p => PROJ?.done?.some(d => { const h = G.projPlace?.[d.id]?.hi
 // 🏗️ art for the finished town projects (tools/add_projects.py): parts + anchors measured from the art
 // 📦 only a project that is finished loads its pictures, the first time it is near (all of them cost ~1.5 MB at every start)
 const PART = { img: {}, m: null, ok: {} };
-fetch('assets/proj/proj.json?v=1').then(r => r.json()).then(m => { PART.m = m; }).catch(() => { });
+fetch('assets/proj/proj.json?v=2').then(r => r.json()).then(m => { PART.m = m; }).catch(() => { });
+const projFile = n => `assets/proj/${n}.webp?v=${n === 'memorial_main' ? 2 : 1}`;
 function projArt(id) {   // true once every piece of this project's art is in
   if (PART.ok[id] === true) return true; const parts = PART.m?.[id]; if (!parts) return false;
-  if (!PART.ok[id]) { PART.ok[id] = 1; const ks = Object.keys(parts); let n = 0; for (const k of ks) { const im = new Image(); im.onload = () => { if (++n === ks.length) PART.ok[id] = true; }; im.src = `assets/proj/${id}_${k}.webp?v=1`; PART.img[id + '_' + k] = im; } }
+  if (!PART.ok[id]) { PART.ok[id] = 1; const ks = Object.keys(parts); let n = 0; for (const k of ks) { const im = new Image(); im.onload = () => { if (++n === ks.length) PART.ok[id] = true; }; im.src = id === 'memorial' && seaSrc('memorial') || projFile(id + '_' + k); PART.img[id + '_' + k] = im; } }
   return false;
 }
 function drawProj(e, X, Y, t) {
@@ -17,6 +18,7 @@ function drawProj(e, X, Y, t) {
   const main = id === 'bridge13' ? 'deck' : id === 'clock' ? 'tower' : id === 'wheel' ? 'stand' : 'main', sc = L.w * TS / M[main].w;   // px per art pixel
   const draw = (k, x, y) => ctx.drawImage(I(k), x, y, M[k].w * sc, M[k].h * sc);
   const left = L.cx * TS + X - M[main].w * sc / 2, top = L.by * TS + Y - M[main].h * sc;
+  if (id === 'memorial') { draw('main', left, top); return; }   // stored sharp like the shops beside it (tools/cut_memorial.py); in the snow its picture is season/w/memorial.webp (SEA_SHEET)
   ctx.imageSmoothingEnabled = false;
   if (id === 'bridge13') { if (e.part === 'deck') draw('deck', left, top); else draw('rail', L.cx * TS + X - M.rail.w * sc / 2, L.by * TS + Y - M.rail.h * sc - TS * .35); return; }
   if (id === 'wheel') {   // the ring turns slowly; the cabins hang straight down from its hooks; the stand is drawn last (in front)
@@ -38,7 +40,10 @@ function drawProj(e, X, Y, t) {
     }
     ctx.restore(); return;
   }
-  draw('main', left, top);
+}
+function projSign(X, Y) {   // the memorial's name over its spire, always there: what it is, where the garland is given
+  const L = G.projPlace?.memorial, m = PART.m?.memorial?.main; if (!L || !m || PART.ok.memorial !== true || !PROJ?.done?.some(d => d.id === 'memorial')) return;
+  signWhat('อนุสรณ์รถเมล์สาย 99', 'วางพวงมาลัยได้ที่กล่องระดมทุน หน้าลานน้ำพุ', L.cx * TS + X, (L.by - L.w * m.h / m.w - .75) * TS + Y, 'rgba(24,84,74,.95)');
 }
 const PROJ_DOES = { memorial: 'วางพวงมาลัยวันละครั้ง ได้รับพร 30 นาที + ผู้โดยสารสาย 99 สนิทขึ้น', bridge13: 'ทั้งเมืองตกปลาหายากง่ายขึ้นตลอดไป + เดินเล่นวันละครั้ง พลังงาน +25',
   wheel: 'ขึ้นชิงช้าสวรรค์ได้ทุกเมื่อ (500 LC) ความสุข +30 ขึ้นกับเพื่อนได้เพิ่ม', clock: 'ตีระฆังวันละครั้ง ได้ 💎2 และทั้งเมืองอารมณ์ดีขึ้น' };

@@ -15,7 +15,6 @@ ROOT = os.path.join(os.path.dirname(__file__), '..')
 OUT = os.path.join(ROOT, 'public', 'assets', 'proj')
 # part name -> (x0, y0, x1, y1) as fractions of the sheet
 PARTS = {
-    'memorial': {'main': (0, 0, 1, 1)},
     'bridge13': {'deck': (0, 0, 1, .55), 'rail': (0, .62, 1, 1)},
     'clock': {'tower': (0, 0, .38, 1), 'hour': (.38, 0, .66, 1), 'min': (.66, 0, 1, 1)},
     'wheel': {'stand': (0, 0, .38, 1), 'ring': (.38, 0, .83, 1), 'cabin': (.83, 0, 1, 1)},
@@ -43,7 +42,7 @@ def trim(a):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    meta = {}
+    meta = json.load(open(os.path.join(OUT, 'proj.json')))   # (the memorial has its own: tools/cut_memorial.py)
     for pid, parts in PARTS.items():
         src = next(iter(sorted(glob.glob(os.path.join(ROOT, 'tools', 'sheets', f'proj_{pid}.*')))), None)
         if not src: print('missing', pid); continue
