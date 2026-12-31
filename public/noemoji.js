@@ -33,7 +33,7 @@
     '📖': 'book', '📕': 'book', '🙏': 'welcome', '💬': 'chat', '🪽': 'run', '📱': 'phone', '☰': 'menu', '👁': 'eye', '😂': 'laugh', '😆': 'laugh',
     '😄': 'laugh', '😌': 'rest', '🚕': 'taxi', '🎒': 'bag', '🗑': 'trash', '🪙': 'coin', '💰': 'coin',
     '🆕': 'update', '👗': 'wardrobe', '🐾': 'pet', '⚙': 'settings', '💸': 'money', '🐞': 'bug', '🤝': 'shake',
-    '🔄': 'update', '♻': 'update', '📞': 'phone', '📦': 'wardrobe', '✖': 'close', '📍': 'where', '🛵': 'taxi', '🚶': 'walk' };   // a value with '/' = any picture under assets/
+    '🔄': 'update', '♻': 'update', '📞': 'phone', '✖': 'close', '📍': 'where', '🛵': 'taxi', '🚶': 'walk' };   // a value with '/' = any picture under assets/
   const IRE = new RegExp('(' + Object.keys(ICO).join('|') + ')\uFE0F?', 'u'), ISPLIT = new RegExp('(' + Object.keys(ICO).join('|') + ')\uFE0F?', 'gu');
   const NOIMG = /^(OPTION|SELECT|TEXTAREA|TITLE)$/;
   const fixText = n => {

@@ -33,7 +33,7 @@ function showDaily(d, force) {
   const pic = '<img src="assets/nb/gift.webp?v=1" alt="">', go = !force && !!BKD && bkOn(), K = d.back;   // 🌅 go = the page of today comes next (backview.js)
   box.className = 'dbo';
   box.innerHTML = `<div class="dbS"><img class="dbF" src="${tcSrc('fah', 'h')}" alt=""><div><small>เข้าเมืองติดกัน</small><b>${S}<u>วัน</u></b></div></div>
-    <div class="dbB"><div class="dbR"><span><img src="assets/nb/coin.webp?v=1" alt=""><b>+${money(d.reward)}</b></span><span><img src="assets/gemshop/gem.webp?v=1" alt=""><b>+${d.gems}</b></span></div>
+    <div class="dbB"><div class="dbR"><span><img src="assets/nb/coin.webp?v=1" alt=""><b>+${money(d.reward)}</b></span><span><img src="assets/gemshop/gem.webp?v=2" alt=""><b>+${d.gems}</b></span></div>
     ${K ? `<div class="dbW">${pic}<span><small>ดีใจที่กลับมา! ของต้อนรับวันที่ ${K.n}/${K.of}</small><b>+${money(K.lc)} · 💎${K.gems}</b>${K.next ? `<small>เข้ามาอีกวัน รับ ${money(K.next[0])} · 💎${K.next[1]}</small>` : ''}</span></div>` : ''}
     ${d.saved ? '<p class="dbK">ขาดไป 1 วัน แต่นับต่อให้แล้ว ช่วยได้สัปดาห์ละครั้ง</p>' : ''}
     ${d.big ? `<div class="dbW">${pic}<span><small>รางวัลใหญ่ เข้าเกมครบ ${d.days} วัน</small><b>+${money(d.big.cash)} · 💎50</b>${won ? `<small>${esc(won.name)} ตั้งในบ้านให้แล้ว</small>` : ''}</span></div>` : ''}

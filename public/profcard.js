@@ -16,7 +16,7 @@ function pcHero(o) {
   return `<div class="pcC"><div class="pcCov"${o.mine ? ` ${pcM(pcGo({ showEd: 1 }))} title="แตะเพื่อแต่งฉาก"` : ''}>${showCv(o.seal && !o.seal.left ? { ...o.sh, sl: 1 } : o.sh, 640, innerWidth > innerHeight && innerHeight < 520 ? 176 : 254)}${sealBtn(o.seal, o.name, o.mine)}</div>
     <div class="pcId"><span class="phWrap pcAv${(o.fr ?? -1) >= 0 ? ' fr' : ''}"><img class="ph phZoom" title="แตะเพื่อดูรูปใหญ่" src="${o.src}"${o.st} alt="">${frameHtml(o.fr ?? -1, 124)}</span>
       <div class="pcWho"><div class="pcNm"><b>${o.adm ? '👑 ' : ''}${esc(o.name)}</b>${o.mine ? `<button class="pcRen" title="เปลี่ยนชื่อ" aria-label="เปลี่ยนชื่อ" data-m='{"fn":"rename"}'>${pfIc('i', 'rename')}</button>` : ''}</div>${o.title ? `<div class="pcTi">${o.title}</div>` : ''}</div></div>
-    <div class="pcLv"><div>${hasJob ? `<b>${pfIc('c', o.c)} ${c.name || ''}</b><strong>Lv.${o.lv || 1}</strong>` : `<b>${pfIc('i', 'nojob')} ยังไม่มีอาชีพ</b>`}${jx ? `<small>${jx.max ? 'เลเวลสูงสุดแล้ว' : o.c === 'office' ? `${Math.floor(jx.cur)}/${jx.need} กะ` : `EXP ${Math.floor(jx.cur * 10) / 10}/${jx.need}`}</small>` : o.tag || ''}</div>
+    <div class="pcLv"><div>${hasJob ? `<b>${pfIc('c', o.c)} ${c.name || ''}</b><strong>Lv.${o.lv || 1}</strong>` : `<b>${pfIc('i', 'nojob')} ${'ยังไม่มีอาชีพ'}</b>`}${jx ? `<small>${jx.max ? 'เลเวลสูงสุดแล้ว' : o.c === 'office' ? `${Math.floor(jx.cur)}/${jx.need} กะ` : `EXP ${Math.floor(jx.cur * 10) / 10}/${jx.need}`}</small>` : o.tag || ''}</div>
       ${jx ? `<span class="pcBar"><u style="width:${pct.toFixed(1)}%"></u></span>` : ''}${o.mine && !hasJob ? B(pfIc('i', 'findjob') + ' หางานทำ', pcGo({ ptab: 'jobs' }), 'good') : ''}</div>
     <div class="pcNs">${o.nums.join('')}</div>${o.more ? `<div class="pcMore">${o.more}</div>` : ''}${med ? `<${o.mine ? `button ${pcM(pcGo({ showEd: 1, shTab: 'ach' }))} title="แตะเพื่อเลือกเหรียญที่โชว์"` : 'div'} class="pcMed">${med}</${o.mine ? 'button' : 'div'}>` : o.mine && o.has ? `<button ${pcM(pcGo({ showEd: 1, shTab: 'ach' }))} class="pcMed no">เลือกเหรียญที่อยากโชว์</button>` : o.mine ? '<div class="pcMed no">🏅 ยังไม่มีเหรียญ ลองทำงาน ตกปลา หรือเข้าเกมทุกวัน</div>' : ''}${o.mine ? sealSoon(o.seal) : ''}</div>`;
 }
@@ -90,7 +90,7 @@ function pcJobs() {
 // ---- other people
 const pcOther = (inf, o) => ({ name: inf?.name || o?.name || '', src: facePic(inf?.pic, inf?.name || o?.name, o?.g ?? inf?.sh?.g, inf?.avp, o || inf?.sh), st: avSt(inf?.pic, inf?.name || o?.name, inf?.avp), fr: inf?.fr ?? -1, sh: inf?.sh || { of: o?.of || '', bg: 0, g: o?.g, lk: o?.lk || {} }, med: (inf?.ach || []).slice(0, 3), seal: inf?.seal,
   more: inf ? [`🎣 ตกปลา Lv.${inf.fishLv}`, `📅 อยู่ในเมือง ${inf.days} วัน`, inf.home ? '🏠 มีบ้าน' : '', inf.degree ? '🎓 จบปริญญา' : '', inf.phone ? `📱 ${esc(inf.phone)}` : ''].filter(Boolean).map(x => `<span>${x}</span>`).join('') + (inf.gear || []).map(([t, lv]) => `<span class="t${pcTier(lv)}">${G.gear?.types[t]?.icon || ''} ${esc(G.gear?.types[t]?.name || t)} +${lv}</span>`).join('') : '' });
-const pcMail = n => pcT('<img src="assets/nlt/ic_mail.webp?v=1" alt="">', 'จดหมาย', { fn: 'open', kind: 'mail', set: { to: n } });
+const pcMail = n => pcT('<img src="assets/hud/mail.webp?v=d3" alt="">', 'จดหมาย', { fn: 'open', kind: 'mail', set: { to: n } });
 // 🏡 their home with its picture: one tap = at the gate (every home is open while its owner is online)
 const pcHome = (inf, on) => inf?.home && !(inf.me || inf.id === myId) ? `<button class="pcHm" ${pcM({ fn: 'homeVisit', id: inf.id })}${on ? '' : ' disabled'}>${hmPic(inf.hlv)}<span><b>เยี่ยมชมบ้าน</b><small>${on ? esc(G.homeLv[inf.hlv - 1]?.name || 'บ้าน') : 'ไปได้ตอนเจ้าของบ้านออนไลน์'}</small></span></button>` : '';
 function playerPage(p) {
@@ -104,9 +104,9 @@ function playerPage(p) {
   const fee = `<input id="feeIn" type="number" value="200" min="0" max="1000" style="width:90px">`;
   const known = (me.contacts || []).some(c => c.n === o.name), inf = infoCache.get(o.id), like = inf && inf.plk != null, liked = !!inf?.plkT;
   const hero = pcHero({ ...pcOther(inf, o), name: o.name, adm: o.adm, c: o.c, lv: o.lv, title: eerTitle(titleHtml(o.title, o.tr), o), tag: o.afk ? '<span class="tag">💤 ไม่อยู่</span>' : '',
-    nums: [pcN('💰', inf ? pcNum(inf.worth) : '…', 'ทรัพย์สิน (LC)'), pcN('❤️', like ? pcNum(inf.plk) : '…', 'ไลค์'), pcGang(o.gg && { icon: o.gg[0], name: o.gg[1], color: o.gg[2] })] });
+    nums: [pcN(pfIc('i', 'money'), inf ? pcNum(inf.worth) : '…', 'ทรัพย์สิน (LC)'), pcN(pfIc('i', 'like'), like ? pcNum(inf.plk) : '…', 'ไลค์'), pcGang(o.gg && { icon: o.gg[0], name: o.gg[1], color: o.gg[2] })] });
   return `<h2>ข้อมูลผู้เล่น</h2><div class="fk pf po">${p.from === 'friends' ? fkTop('', { fn: 'open', kind: 'friends' }, 'ข้อมูลผู้เล่น') : fkName('ข้อมูลผู้เล่น')}<div class="pcG">${hero}<div class="pcSide">
-    <div class="pcTs n4">${like ? pcT('❤️', liked ? 'ส่งแล้ววันนี้' : 'กดหัวใจ', { t: 'plike', id: o.id }, '', liked) : ''}${pcT(known ? '✅' : '➕', known ? 'เพื่อนกันแล้ว' : 'เพิ่มเพื่อน', { t: 'req', kind: 'phone', to: o.id }, '', far || known)}${pcT('🤝', 'แลกเปลี่ยน', { fn: 'tradeReq', to: o.id }, '', far)}${pcMail(o.name)}</div>
+    <div class="pcTs n4">${like ? pcT(pfIc('i', 'like'), liked ? 'ส่งแล้ววันนี้' : 'กดหัวใจ', { t: 'plike', id: o.id }, '', liked) : ''}${pcT(known ? '✅' : '➕', known ? 'เพื่อนกันแล้ว' : 'เพิ่มเพื่อน', { t: 'req', kind: 'phone', to: o.id }, '', far || known)}${pcT('🤝', 'แลกเปลี่ยน', { fn: 'tradeReq', to: o.id }, '', far)}${pcMail(o.name)}</div>
     ${me.admin && !o.adm ? `<div style="margin:6px 0">${B('👻 สิง (ดูสดๆ ผู้เล่นไม่รู้)', { fn: 'posGo', id: o.id }, 'primary')}</div>` : ''}
     ${far ? '<div class="pcFar">📍 อยู่ไกลเกินไป เดินเข้าไปใกล้ๆ ก่อน</div>' : ''}${pcHome(inf, 1)}
       ${o.c === 'photographer' ? `<div class="jobbox">📸 <b>จ้างถ่ายรูป</b> · ค่าจ้าง <input id="phFee" type="number" value="300" min="${G.photo?.fee[0] || 100}" max="${G.photo?.fee[1] || 5000}" style="width:90px"> ${B('📸 จ้าง', { fn: 'phHire', id: o.id }, 'good', far)}<br><small>ยืนใกล้กัน · เงินถูกหักเมื่อช่างภาพรับงาน · ภาพเบลอคืนเงิน · รูปไปอยู่ในโปรไฟล์คุณ</small></div>` : ''}
@@ -122,7 +122,7 @@ function fbProfPage(p) {   // 📘 a post writer's page from the lifebook feed (
   const inf = fbInfo.get(p.iid), back = `<h2>ข้อมูลผู้เล่น</h2><div class="fk pf po">${fkTop('', { fn: 'social', k: 'ideas' }, 'ข้อมูลผู้เล่น')}`;
   if (!inf) return `${back}<p class="ckN">กำลังโหลด...</p></div>`;
   return `${back}<div class="pcG">${pcHero({ ...pcOther(inf), adm: inf.adm, c: inf.c, lv: inf.lv, title: titleHtml(inf.title, inf.tr), tag: `<span class="tag">${inf.on ? '🟢 ออนไลน์' : '⚪ ออฟไลน์'}</span>`,
-    nums: [pcN('💰', pcNum(inf.worth), 'ทรัพย์สิน (LC)'), pcN('❤️', pcNum(inf.plk), 'ไลค์')] })}
+    nums: [pcN(pfIc('i', 'money'), pcNum(inf.worth), 'ทรัพย์สิน (LC)'), pcN(pfIc('i', 'like'), pcNum(inf.plk), 'ไลค์')] })}
     <div class="pcSide"><div class="pcTs n4">${pcT(inf.known ? '✅' : '➕', inf.known ? 'เพื่อนกันแล้ว' : 'เพิ่มเพื่อน', { t: 'fbadd', id: p.iid }, '', inf.known || !inf.on)}${pcMail(inf.name)}</div>${pcHome(inf, inf.on)}${inf.known || inf.on ? '' : '<div class="pcFar">เพิ่มเพื่อนได้ตอนเขาออนไลน์ (เขาต้องกดรับ) · ส่งจดหมายได้ตลอด</div>'}</div></div></div>`;
 }
 Object.assign(FN, {

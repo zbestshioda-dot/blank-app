@@ -8,6 +8,7 @@ import os, sys
 import numpy as np
 from PIL import Image
 from scipy import ndimage as nd
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import own_icons
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); A = os.path.join(R, 'public/assets/')
 pre = lambda p, s: [p + n for n in s.split()]
 SHEETS = {   # sheet: (cells a side, files under public/assets/ in the order of the cells)
@@ -16,10 +17,22 @@ SHEETS = {   # sheet: (cells a side, files under public/assets/ in the order of 
  'prof_b': (5, pre('prof/g_', 'pick ppe reel office merchant doctor police beggar monk cashier templeboy undertaker mechanic thug photographer detective courier chef bartender teacher rancher rider brahmin shaman workshop')),
  'prof_c': (4, pre('prof/c_', 'brahmin office police beggar monk cashier templeboy thug detective courier chef teacher rancher rider')),
  'app_rider': (1, ['phapp2/rider']), 'app_gacha': (1, ['phapp2/gacha'])}
-ALSO = {'ui/pi_heart': 'hud/heart', 'ui/pi_bag': 'hud/bag', 'ui/pi_phone': 'hud/phone', 'ui/pi_eye': 'hud/eye', 'ui/pi_bowl': 'prof/g_monk', 'hud/bowl': 'prof/g_monk'}   # the same thing in another place
+EMO = {   # one emoji a cell: they go into the emoji sheet (tools/emoji_pics.py), not into files of their own
+ 'emo_a': '⭐ 👑 ⏰ ⏳ 📅 💤 🔊 🎵 ✅ ❌ ➕ ➖ ⬆ ♻ ℹ ❓ ⚠ 🚨 🗺 📞 🚫 📶 👤 👥 ❗ 🔥 🎉 💔 💧 ☁ ⛈ 🌈 📈 📉 🛡 🎯',
+ 'emo_b': '🪪 🧾 💳 💵 🏦 🏆 🥇 🥈 🥉 📋 🏠 🏡 🏪 🏥 🏢 🏙 🛕 💒 🚑 🚗 🚁 🚧 🚪 🩹 💊 🌳 🌊 🏝 🪜 🛗 ⛽ 🏗 🔨 💾 🎓 🧰',
+ 'emo_c': '🍗 🥕 🐟 🦈 🌱 🥬 🌾 🟫 🍜 🍛 🍱 🥡 🥤 🍳 🍽 🍞 🥐 🍰 🧁 🎂 🧺 🍺 🍾 🍸 🥛 🍋 🍊 🥚 🌿 💐 🪷 🍡 🍯 🧧 🌼 🎄',
+ 'emo_d': '🎣 📦 🛍 🏷 🪧 👕 🕶 🛋 🛏 🪔 🧸 🐾 🐶 🐱 🏋 🌹 🗡 🔴 🎰 🎡 🕹 🎲 🎤 🎈 🏮 🏎 🏀 🐔 🐷 🕯 💍 🪟 🪵 🖼 📮 🗄',
+ 'emo_e': '😁 😓 🤒 🤢 🤤 😞 😐 🚰 💪 👊 ✋ 👶 👻 ☂ 🧽 🌐 🕰 🚔 🪞 🧪 🎆 🚿 🧊 🏺 🛞 🎩 🚩 🎭 ⚽ 🎱 🍨 🍖 🛁 🍵 🎸 🍷'}
+def emoji():   # emoji -> its new picture, of the sheets that have arrived
+    out = {}
+    for k, names in EMO.items():
+        if os.path.exists(f'{R}/tools/sheets/{k}.png'): out.update({f[4:]: p for f, p in cells(k, (6, pre('emo/', names))).items()})
+    return out
+ALSO = {'ui/pi_heart': 'hud/heart', 'ui/pi_bag': 'hud/bag', 'ui/pi_phone': 'hud/phone', 'ui/pi_eye': 'hud/eye', 'ui/pi_bowl': 'prof/g_monk', 'hud/bowl': 'prof/g_monk', 'gemshop/gem': 'hud/gem', 'nlt/ic_gem_d': 'hud/gem', 'nlt/ic_phone_d': 'hud/phone'}
+OWNER = {'nlt/ic_camera_d': 'camera', 'nlt/ic_chat_d': 'chat', 'nlt/ic_emoji_d': 'e0', 'nlt/ic_mega_d': 'horn'}   # the owner's 100 icons in the last dull places of the HUD   # the same thing in another place
 
-def cells(name):
-    n, files = SHEETS[name]; a = np.asarray(Image.open(f'{R}/tools/sheets/{name}.png').convert('RGBA')); z = a.shape[0] / n; out = {}
+def cells(name, spec=None):
+    n, files = spec or SHEETS[name]; a = np.asarray(Image.open(f'{R}/tools/sheets/{name}.png').convert('RGBA')); z = a.shape[0] / n; out = {}
     lab, m = nd.label(a[..., 3] > 40, np.ones((3, 3))); idx = range(1, m + 1); cy, cx = np.array(nd.center_of_mass(a[..., 3] > 40, lab, idx)).T; size = nd.sum(a[..., 3] > 40, lab, idx)
     for i, f in enumerate(files):   # a piece belongs to the cell its middle is in
         keep = np.isin(lab, 1 + np.nonzero((cy // z == i // n) & (cx // z == i % n) & (size > 20))[0]); p = a.copy(); p[~keep] = 0; im = Image.fromarray(p); out[f] = im.crop(im.getbbox())
@@ -35,6 +48,7 @@ def main():
         o = Image.open(A + f + '.webp').convert('RGBA') if os.path.exists(A + f + '.webp') else None; old[f] = o; w, h = o.size if o else (128, 128); new[f] = fit(p, w, h, 0 if f.startswith('phapp2') else 1)
     q = Image.open(A + 'items2/hoe.webp').convert('RGBA')   # the hoe of the sheet reads as an axe: the farm's own one
     new['ui/pi_hoe'] = fit(q.crop(q.getbbox()), 120, 120)
+    for f, n in OWNER.items(): old[f] = Image.open(A + f + '.webp').convert('RGBA'); new[f] = own_icons.fit(n, *old[f].size)
     if 'look' in sys.argv:
         L = list(new); s = Image.new('RGB', (12 * 150, -(-len(L) // 12) * 84), (251, 241, 220))
         for i, f in enumerate(L):
