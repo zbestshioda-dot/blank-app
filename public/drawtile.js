@@ -411,12 +411,8 @@ function homeSprite(b) {
   const h = wd?.houses?.[i]; if (!h || !h[0]) return b.house !== undefined ? 'v_plot' : b.sprite;
   return G.homeLv?.[(h[11] || 1) - 1]?.spr || b.sprite;
 }
-// the words on a building's blank sign board: [name, small line, board's height above the foot in the picture's own tiles]
-const BWORD = { b_police2_f: ['สถานีตำรวจ', 'POLICE', 2.24] };
 function drawBuildingSprite(b, X, Y) {
   drawHome(b, X, Y);
-  const w = BWORD[b.sprite]; if (w) { const cx = (b.x + b.w / 2) * TS + X, cy = (b.y + b.h - w[2] * (b.sc || 1)) * TS + Y, k = TS * (b.sc || 1); ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#6b2233';
-    ctx.font = `700 ${Math.round(k * .32)}px 'Kodchasan','Noto Sans Thai',sans-serif`; ctx.fillText(w[0], cx, cy - k * .06); ctx.fillStyle = '#4a3a2c'; ctx.font = `700 ${Math.round(k * .15)}px 'Kodchasan',sans-serif`; ctx.fillText(w[1], cx, cy + k * .22); ctx.restore(); }
   if (b.house !== undefined && wd?.houses?.[b.house]?.[0]) spr('o_mailbox', b.x + b.w / 2 + 2.9, b.y + b.h + .3, X, Y);   // 📮 a letterbox where somebody lives
 }
 function drawHome(b, X, Y) {
