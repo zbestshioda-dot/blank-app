@@ -7401,7 +7401,7 @@ Object.assign(window.LT_EN, {
 "แบบโล่ง หรือแบบเดิมที่ทุกปุ่มอยู่บนจอ":"Clean, or classic with every button on screen",
 "แบบโล่ง":"Clean",
 "ซ่อนปุ่ม":"Hide buttons",
-"พัก อิโมจิ ขี่รถ ถ่ายรูป เติมเพชร และซ่อนปุ่ม อยู่ในนี้":"Rest, emoji, ride, photo, top up and hide buttons are in here",
+"พัก อิโมจิ ขี่รถ ถ่ายรูป และซ่อนปุ่ม อยู่ในนี้":"Rest, emoji, ride, photo and hide buttons are in here",
 "แบบเดิม":"Classic",
 "มีเงิน {} LC":"You have {0} LC",
 "สิงหาคม":"August",
