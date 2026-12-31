@@ -143,4 +143,4 @@ try { localStorage.removeItem('lt_evbar'); } catch { }   // 📢 event bar is a 
     if (hide) toast('ซ่อนปุ่มทั้งหมดแล้ว · แตะรูปตาอีกทีเพื่อแสดงกลับมา', '👁️');
   }; }
 // in-game date for the HUD and phone: «4 มกราคม»
-const dtTxt = dt => `${dt.day} ${SGN.on ? calMs(dt.month % 12) : G.months?.[dt.month % 12] || ''}`.trim();   // (the small clock sign has room for the short month)
+const dtTxt = dt => `${dt.day} ${G.months?.[dt.month % 12] || ''}`.trim();
