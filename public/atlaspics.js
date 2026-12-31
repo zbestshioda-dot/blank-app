@@ -108,11 +108,11 @@ getJson('assets/props/town_previews.json?v=' + AV).then(names => {
 }).catch(() => {}); // the standard atlas remains available offline
 const townPreview = new Image();
 townPreview.src = 'assets/props/town_previews.webp?v=' + AV;
+const BLDI = new Map(), BLDQ = []; let bldBusy = 0, bldT = 0;   // name -> { img, ok, used } · waiting names · loads in flight · seconds tick
 // 🌿 the plant shop's old pieces, redrawn (tools/cut_garden.py, 1 Jan): their files are new, the atlas still has the old small pictures, so nothing is shown until the file is in
 const GARDEN_V = '-g1', GARDEN_NEW = new Set('o_hedgecube o_topiary o_hedgering o_grass stump hay o_planter o_lplanter o_roses o_potflower x_fern x_bonsai x_tree x_plant x_vases x_flowers o_potpalm o_pottree o_fountain2 o_fountain3 pond o_birdstatue o_catstatue o_tap o_bowlpot o_cactus o_slide o_gate fence_bamboo fence_iron o_bench o_woodtable o_rosearch o_pergola o_mailbox'.split(' '));
 const bldTag = n => GARDEN_NEW.has(n) ? GARDEN_V : n.startsWith('pg_') ? '-s1' : '';   // pg_ -s1: the giant toys redrawn sharp 1 Jan (tools/plush_sharp.py)
 let gardenRects = null; const gardenPic = s => { if (!gardenRects) gardenRects = new Map([...GARDEN_NEW].map(n => [atlas.sprites[n], n])); const n = gardenRects.get(s); return n ? bldImg(n) : null; };   // the new picture for an atlas place (shadows)
-const BLDI = new Map(), BLDQ = []; let bldBusy = 0, bldT = 0;   // name -> { img, ok, used } · waiting names · loads in flight · seconds tick
 // 🚗 what players ride has 3x pictures of its own (tools/sharp_vehicles.py), the fish statues too (tools/cut_fish_statues.py): used on every screen, computers too. Bump VEH_V after a new cut
 const VEH_V = 's1', RIDEN = /^(w_[a-z0-9]+_[sfb]|st_[a-z]{4,})$/;
 const sharpImg = (name, s) => SEA_HAS[SEA.k]?.has(name) ? bldImg(name) : (HALF_ATLAS || isHD(name)) && SHARP_OK(name, s) ? bldImg(name) : null;
