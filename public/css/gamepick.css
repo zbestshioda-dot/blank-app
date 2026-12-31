@@ -16,7 +16,7 @@ html body #login #lgPick .lpG.no{animation:lpNo .36s}
 html body #login #lgPick p{margin:0;min-height:34px;visibility:hidden}html body #login #lgPick.soon p{visibility:visible}
 html body #login #lgPick p span{display:inline-block;text-wrap:balance;padding:5px 14px;border-radius:10px;background:#fff3d6;color:#4a2a12;font:600 15px/1.5 Kodchasan,sans-serif}
 html body #login.pick #pickBtn,html body:has(#createBox:not(.hidden)) #pickBtn{display:none!important}
-html body #lgTop #pickBtn{min-height:40px;padding:6px 12px!important;font-size:12.5px;background:#f6e6c6!important;color:#5a3620!important;-webkit-text-fill-color:#5a3620;text-shadow:none!important;border:0!important;border-radius:10px!important;box-shadow:0 2px 0 #9a6a3a!important;outline:2px solid #9a6a3a;outline-offset:-2px}
+html body #lgTop :is(#pickBtn,#rotBtn){min-height:40px;padding:6px 12px!important;font-size:12.5px;background:#f6e6c6!important;color:#5a3620!important;-webkit-text-fill-color:#5a3620;text-shadow:none!important;border:0!important;border-radius:10px!important;box-shadow:0 2px 0 #9a6a3a!important;outline:2px solid #9a6a3a;outline-offset:-2px}
 @media(max-height:520px) and (orientation:landscape){html body #login#login.pick #lgPick{display:grid;grid-template-columns:auto auto;gap:12px;margin:58px auto 0;--pw:min(calc((100vw - 250px)/2),calc((100dvh - 100px)*1.05))}html body #login#login.pick #lgFoot{display:none}
   html body #login#login.pick #lgPick p{position:absolute;left:0;right:0;bottom:10px;text-align:center;min-height:0;pointer-events:none}}
 
@@ -25,3 +25,8 @@ body #login #lgPick [data-game=lastlife] .lpT {
   color:#231609!important;text-shadow:none!important;border-radius:5px;
   box-shadow:inset 0 1px #ffe5a8,inset 0 -3px #a65125,0 0 0 2px #08151b;
 }
+
+html body #lgTop #rotBtn.hidden{display:none!important}
+html body #lgTop button{white-space:nowrap}
+@media(max-width:400px){html body #lgTop#lgTop{gap:4px;right:6px}html body #lgTop#lgTop button{padding:6px 8px!important;font-size:11.5px!important}}
+#rotSay{position:fixed;top:calc(62px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:61;width:max-content;max-width:calc(100vw - 32px);padding:8px 14px;border-radius:10px;background:#fff3d6;color:#4a2a12;font:600 15px/1.5 Kodchasan,sans-serif;text-align:center;text-wrap:balance;box-shadow:0 0 0 2px #6b4020,0 4px 12px rgba(20,8,0,.4)}

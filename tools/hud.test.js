@@ -13,6 +13,10 @@ T('the clock in the event bar never starts the run anew, good points stay in sig
   f(); t = 'A 1:00:08 B'; f(); assert.equal(els.n, 1); assert.equal(els.cd.textContent, '1:00:08'); t = 'C'; f(); assert.equal(els.n, 2);
   assert(!/#meVirtue[^{}]*\{display:none/.test(require('fs').readFileSync(__dirname + '/../public/css/hudclean.css', 'utf8')));
 });
+T('the way home is taught in order: myself, go home, walk, big button, ride home', () => {
+  const k = src.indexOf('function hwStep()'), run = o => new Function('panel', 'guide', 'near', '$', src.slice(k, src.indexOf('\n}', k) + 2) + '; return hwStep()[0];')(o.panel, o.guide, o.near, q => q.startsWith('#selfMenu') ? o.menu : {});
+  assert.deepEqual([{}, { menu: {} }, { guide: {} }, { near: { type: 'transit' } }, { panel: { kind: 'transit' } }, { panel: { kind: 'bag' } }].map(run), ['self', 'home', 'walk', 'act', 'ride', '']);
+});
 T('start: run hidden, act-only buttons are not in the table', () => {
   assert.equal(hudVisible('runBtn', [], false), false);
   assert.equal(NB_HUD.actBtn, undefined);

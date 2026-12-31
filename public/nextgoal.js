@@ -47,6 +47,7 @@ function ngTgt(c) {
 function ngDo(c) {
   if (panel) closePanel();
   const A = areaOf(P.get(myId)?.x, P.get(myId)?.y), home = inMyHome(); NXT.go = ''; NXT.walk = 0;
+  if (c.id === 'home' && hwCan()) return hwStart();   // 🏡 taught: yourself, go home, the motorbike
   if (c.id === 'job') return ngHire() ? ngBlink() : jobPick();
   if (/^work/.test(c.id) && me.mis?.cur?.k === 'twist') return ngBlink();   // (a choice to make right here)
   if (c.id === 'egg') return nbEggCard();
@@ -75,6 +76,7 @@ const ngBlink = () => { const b = $('#actBtn'); b?.classList.add('obBlink'); set
 
 // ---------------------------------------------------------------- the goal bar
 function ngHint(c) {
+  if (HW.on && c.id === 'home' && HW_SAY[HW.k]) return HW_SAY[HW.k];
   if (c.id === 'story' && MSV?.step && !MSV.end) return msHint(MSV.step);
   if (/^fish/.test(c.id) && near?.id === 'water') return 'กดปุ่มใหญ่ เหวี่ยงเบ็ด';
   if (c.id === 'job' && ngHire()) return 'กดปุ่มใหญ่ คุยเพื่อสมัคร';
@@ -87,7 +89,7 @@ const ngLamps = (b, lit) => `<em class="lm"><i class="ngL">${Array.from({ length
 function ngPaint() {
   const el = $('#ngLine'), X = me.nx, w = NXT.won && performance.now() < NXT.won.until ? NXT.won : null, box = !w && !!X.bx, c = !w && !box && ngCur(), n = c && c.n > 1 ? `${X.p}/${c.n}` : '';
   const ti = w ? w.ti || 'เสร็จแล้ว!' : box ? 'เปิดกล่องของขวัญ' : c ? c.t : 'เลือกทางต่อไป', say = t => `<em>${esc(t)}</em>`;
-  const em = w ? w.b > 0 ? ngLamps(w.b, 1) : say(w.t) : box ? say(`ทำครบ ${X.bn} ทาง เลือกได้ 1 ชิ้น`) : c ? say(ngHint(c)) : X.b >= 0 ? ngLamps(X.b) : say('แตะดู 3 ทาง'), go = c && !guide && X.k < 5 && !/^กดปุ่ม/.test(ngHint(c)), sig = [ti, em, n, w?.pay, !!c, go].join('|');
+  const em = w ? w.b > 0 ? ngLamps(w.b, 1) : say(w.t) : box ? say(`ทำครบ ${X.bn} ทาง เลือกได้ 1 ชิ้น`) : c ? say(ngHint(c)) : X.b >= 0 ? ngLamps(X.b) : say('แตะดู 3 ทาง'), go = c && !guide && !HW.on && X.k < 5 && !/^กดปุ่ม/.test(ngHint(c)), sig = [ti, em, n, w?.pay, !!c, go].join('|');
   if (sig === NXT.sig) return; NXT.sig = sig;
   el.classList.toggle('win', !!w); el.classList.toggle('ask', !w && !c && !box); el.classList.toggle('ngGift', box);
   el.innerHTML = `<button type="button" class="ngGo">${box ? '<img src="assets/hud/gift.webp?v=d2" alt="">' : c ? '<img src="assets/hud/where.webp?v=d2" alt="">' : NG_ICON}<span><b><span>${esc(ti)}</span>${w ? ngCoin(w.pay) : ''}${n ? `<i>${n}</i>` : ''}</b>${em}</span>${go ? `<u>${esc(tr('พาไป'))}</u>` : ''}</button>${c ? `<button type="button" class="ngAsk" aria-label="เปลี่ยนเป้าหมาย">${NG_ICON}</button>` : ''}`;

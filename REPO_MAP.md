@@ -74,7 +74,7 @@
 |---|---|---|---|
 | ล็อกอิน | สมัคร รหัส ลืมรหัส หน้าโหลด | `auth.js` `loginhelp.js` `town_login.js` `bangrachan.js` (เกมที่ 3 ที่ `/bangrachan/` + วัดผล) `ngiap.js` (เกมที่ 4 Last life ที่ `/ngiap/` + วัดผล) `rerkdee.js` (เว็บดูดวง ฤกษ์ดี ที่ `/rerkdee/`) | `loginform.js` `loginscreen.js` `loginfolk.js` `logincat.js` `loadscr.js` `loadwalk.js` `promovideo.js` `gamepick.js` (เลือกเกมจากแบนเนอร์) |
 | โบนัสเข้าเกม | ล็อกอินรายวัน กิจกรรม 7 วัน จดหมายของขวัญสิ้นปี | `yeargift.js` | `intro.js` `loginevent.js` `pickgift.js` |
-| สอนผู้เล่นใหม่ | ฉากเปิด เป้าหมายแรก ป้าย 3 ทาง คำใบ้ | `newbie.js` `coach.js` `onboard.js` `nextgoal.js` `tguide.js` `freehome.js` | `newscene.js` `coach.js` `onboard.js` `nextgoal.js` `knowhow.js` |
+| สอนผู้เล่นใหม่ | ฉากเปิด เป้าหมายแรก ป้าย 3 ทาง คำใบ้ | `newbie.js` `coach.js` `onboard.js` `nextgoal.js` `tguide.js` `freehome.js` | `newscene.js` `coach.js` `onboard.js` `nextgoal.js` `homeway.js` `knowhow.js` |
 | ที่มาของผู้เล่น | วัดว่ามาจากลิงก์ไหน | `acquisition.js` | – |
 
 ### โลกและภาพ

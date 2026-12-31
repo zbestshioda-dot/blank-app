@@ -49,9 +49,9 @@ html body.obOn :is(#fmBar,#fmPhone,#fmSet,#eyeBtn){visibility:hidden!important;p
 #nbHand b{padding:5px 11px;border-radius:10px;background:#fff7e3;border:2px solid #8B5A2B;color:#3a2412;font:700 14px/1.3 Kodchasan,sans-serif;white-space:nowrap;box-shadow:0 3px 8px rgba(0,0,0,.35)}
 @keyframes nbHand{50%{transform:translateY(5px)}}@media (prefers-reduced-motion:reduce){#obTrack,#nbHand{animation:none!important}}
 #obSkip{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:8px;z-index:10002;padding:4px 10px;min-height:28px;border-radius:10px;border:1px solid rgba(255,255,255,.5);background:rgba(0,0,0,.55);color:#fff;font-size:12px}
-#obRing{position:fixed;z-index:10000;pointer-events:none;border-radius:16px;box-shadow:0 0 0 9999px rgba(0,0,0,.65);outline:3px solid #ffd76a;animation:obBlink 1s ease-in-out infinite}
-#obRing.rnd{border-radius:50%}
-#obTip{position:fixed;z-index:10001;pointer-events:none;padding:8px 12px;border-radius:12px;background:#fff7e3;color:#3a2412;font:600 14px/1.3 inherit;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+#hwRing,#obRing{position:fixed;z-index:10000;pointer-events:none;border-radius:16px;box-shadow:0 0 0 9999px rgba(0,0,0,.65);outline:3px solid #ffd76a;animation:obBlink 1s ease-in-out infinite}
+#hwRing.rnd,#obRing.rnd{border-radius:50%}
+#hwTip,#obTip{position:fixed;z-index:10001;pointer-events:none;padding:8px 12px;border-radius:12px;background:#fff7e3;color:#3a2412;font:600 14px/1.3 inherit;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 4px 14px rgba(0,0,0,.4)}
 @keyframes obBlink{0%,100%{outline-color:#ffd76a;outline-offset:0}50%{outline-color:#fff;outline-offset:4px}}
 #obArrow{position:fixed;z-index:55;pointer-events:none;font-size:34px;color:#ffd23f;text-shadow:0 0 3px #000,0 2px 4px #000;animation:obPulse .6s ease-in-out infinite alternate}
 @keyframes obPulse{to{opacity:.55}}

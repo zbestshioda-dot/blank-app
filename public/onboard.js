@@ -105,7 +105,7 @@ setInterval(obTick, 200);
 const HND = { xy: '', at: 0 };
 function handTick() {
   const m = me && G && P.get(myId), t = performance.now(), ng = m && ngOn() && (me.nx.w || me.nx.k < 5 && !me.nx.q), e = document.getElementById('nbHand'), ok = ng && placing && !placing.brush && $('#decoBtns:not(.ask) [data-a=ok]');   // ok: the first piece of the home is in hand, ✓ puts it down
-  const xy = m ? m.x.toFixed(1) + ',' + m.y.toFixed(1) : ''; if (xy !== HND.xy || !(obOn() || ng) || obBusy() || guide || STG.cur || NXT.want || NXT.won && t < NXT.won.until || OBX.spot || placing && !ok) { HND.xy = xy; HND.at = t; return e?.remove(); }
+  const xy = m ? m.x.toFixed(1) + ',' + m.y.toFixed(1) : ''; if (xy !== HND.xy || !(obOn() || ng) || obBusy() || guide || STG.cur || NXT.want || NXT.won && t < NXT.won.until || OBX.spot || HW.on || placing && !ok) { HND.xy = xy; HND.at = t; return e?.remove(); }
   const c = ng && ngCur(), g = c && ngTgt(c), here = ng ? c && near && (g?.id === near.id || c.id === 'veg' && near.type === 'yfield' || /^fish/.test(c.id) && near.id === 'water' || c.id === 'job' && ngHire()) : near && (near.id === obGo() || me.ob.id === 'fish' && near.id === 'water');
   if (t - HND.at < (ok || here ? 2500 : 7000)) return e?.remove();
   const el = ok || (here ? $('#actBtn') : ng ? $('#ngLine') : me.ob.id === 'eat' ? $('#bagBtn') : $('#obTrack')); if (!obVis(el)) return e?.remove();

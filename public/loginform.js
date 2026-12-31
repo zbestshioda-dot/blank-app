@@ -50,6 +50,14 @@ lgForm.onsubmit = e => {
   creds = { name: nm, pin: pn, mode: authMode };
   lgErr(''); loginBusy(true); wantLogin = true; connect();
 };
+// 🔄 the game on its side, from the first page (31 Dec): full screen + landscape, the same as ⚙️. Phones only; there while the phone stands up, or to go back
+if ($('#rotBtn')) {
+  const b = $('#rotBtn'), flat = matchMedia('(orientation:landscape)'), paint = () => { const on = !!document.fullscreenElement; b.textContent = tr(on && flat.matches ? 'แนวตั้ง' : 'แนวนอน'); b.classList.toggle('hidden', !matchMedia('(pointer:coarse)').matches || flat.matches && !on); };
+  b.onclick = async () => {
+    if (document.fullscreenElement && flat.matches) return screenMode('exit');
+    await screenMode('landscape'); setTimeout(() => { if (flat.matches || $('#rotSay')) return; const s = document.createElement('div'); s.id = 'rotSay'; s.setAttribute('role', 'status'); s.textContent = tr('เครื่องนี้ต้องหมุนเอง ปิดล็อกการหมุนจอ แล้วหมุนเครื่องได้เลย'); $('#login').append(s); setTimeout(() => s.remove(), 6000); }, 700);   // (iPhone: no page may turn the screen; notices do not show on this page)
+  }; flat.addEventListener('change', paint); document.addEventListener('fullscreenchange', paint); paint();
+}
 // 🆘 can't get in / forgot PIN: a small form on the login page that reaches the admins' bug list (server/loginhelp.js)
 if ($('#lhBtn')) $('#lhBtn').onclick = () => {
   if ($('#lhBox')) return;

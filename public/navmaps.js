@@ -25,7 +25,7 @@ function goWork() { const wk = workTarget(me?.career); me?.career === 'none' ? j
 function goHome() {
   const m = P.get(myId); if (!m) return; const A = areaOf(m.x, m.y), here = A ? mapOf(A.id) : 'town', from = A?.kind === 'room' && A.doorPt ? A.doorPt : m;
   if (here === 'housing' && me.hown && STN('door_house' + me.house)) return setGuide('door_house' + me.house, false, true);   // already in the estate: to your own door
-  const all = (G.stations || []).filter(s => s.type === 'transit'), same = all.filter(s => mapOf(s.area) === here), L = same.length ? same : all.filter(s => s.area === 'town');
+  const all = (G.stations || []).filter(s => s.type === 'transit'), same = all.filter(s => mapOf(s.area) === here), L0 = same.length ? same : all.filter(s => s.area === 'town'), win = HW.on ? L0.filter(s => s.kind === 'win') : [], L = win.length ? win : L0;   // (taught just now: the motorbike, not the bus)
   const s = L.sort((a, b) => Math.hypot(a.x - from.x, a.y - from.y) - Math.hypot(b.x - from.x, b.y - from.y))[0];
   if (s) setGuide({ x: s.x, y: s.y, label: s.label, area: s.area }, false, true);
 }
