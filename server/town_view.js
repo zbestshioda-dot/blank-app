@@ -160,7 +160,7 @@ function wdDelta(t) {
     if (k === 't' || k === 'now') continue;
     if (k === 'mk') { const L = JSON.stringify(Object.entries(v.mk).map(([i, x]) => x.n || x.bn ? [i, x.best, x.n, x.bp, x.bn] : 0).filter(Boolean)); if (t > mkAt || L !== wdSent.mkL) { mkAt = t + 15000; wdSent.mkL = L; const I = wdSent.mkI || (wdSent.mkI = {}), ch = {}; let c = 0; for (const i in v.mk) { const j = JSON.stringify(v.mk[i]); if (I[i] !== j) { I[i] = j; ch[i] = v.mk[i]; c++; } } if (c) { out.mkd = ch; n++; } } continue; }   // only the items whose prices changed (the whole table was ~55 KB to every player)
     const s = JSON.stringify(v[k]);
-    if (s !== wdSent[k]) { wdSent[k] = s; out[k] = v[k]; if (k !== 'on') n++; }
+    if (s !== wdSent[k]) { wdSent[k] = s; out[k] = v[k]; n++; }   // 👥 `on` too: it was noted as sent but left out of the send, so the count on the screen stayed wrong
   }
   if (n || t > wdBeat) { wdBeat = t + 5000; broadcast(out); }
 }
