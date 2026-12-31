@@ -1,0 +1,16 @@
+/* 📔 the photos of สมุดบันทึกชีวิต inside the Life Book (public/lifediary.js); sizes come from ldBlocks(): --ph = the photo's height */
+.ldG{display:grid;margin:0 0 4px}
+.ldC{display:flex;flex-direction:column;min-width:0;padding:5px 5px 0;box-sizing:border-box;background:#fffdf7;border:1px solid #e3d1ae;border-radius:3px;box-shadow:0 2px 5px #4a2a1040;transform:rotate(-1deg);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ldC:nth-child(2n){transform:rotate(.9deg)}.ldC:nth-child(3n){transform:rotate(.4deg)}.ldC:active{transform:scale(.96)}
+.ldC canvas{display:block;flex:none;width:100%;height:calc(var(--ph) - 6px)}
+html body #panel#panel#panel#panel .ldC b{margin-top:3px;font-size:16px!important;line-height:20px;color:var(--ink);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #panel#panel#panel#panel .ldC small{font-size:13.5px!important;line-height:17px;color:var(--ink2);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ldC.nx{background:#fffdf780;border:1.5px dashed #b89463;box-shadow:none}
+html body #panel#panel#panel#panel .lbook.low .ldC b{margin-top:1px;font-size:14px!important;line-height:16px}html body #panel#panel#panel#panel .lbook.low .ldC small{font-size:12px!important;line-height:14px}
+.ldBk{display:flex;justify-content:center;padding-top:6px}
+html body #panel#panel#panel#panel :is(.ldBk,.ldBt) button{min-height:40px;margin:0;padding:0 16px!important;border:1.5px solid #b08a55!important;border-image:none!important;border-radius:10px!important;background:#fff6e0!important;box-shadow:0 2px 0 #c9a873!important;clip-path:none!important;font-size:16px!important;line-height:20px;color:#5b3a1c!important;white-space:nowrap}
+html body #panel#panel#panel#panel .ldBt .primary{border-color:#8a5a12!important;background:linear-gradient(#ffd976,#f0ab2e)!important;box-shadow:0 2.5px 0 #9a6414!important;color:#4a2a08!important}
+.ldBt{display:flex;gap:10px;margin-top:10px}
+html body #panel#panel#panel#panel .ldS{width:min(330px,90%);padding:14px 14px 14px;cursor:default}.lbSeeC.ldS canvas{width:100%;height:auto;aspect-ratio:100/72}
+html body #panel#panel#panel#panel .ldS>b{margin:8px 0 0;font-size:21px!important;line-height:26px}html body #panel#panel#panel#panel .ldS>small{font-size:15px!important;line-height:20px;color:var(--ink2)}
+html body #panel#panel#panel#panel .lbook.low .ldS{flex-direction:column;flex-wrap:nowrap;width:min(230px,80%);padding:8px 10px}.lbook.low .lbSeeC.ldS canvas{width:150px}.lbook.low .ldBt{margin-top:5px}

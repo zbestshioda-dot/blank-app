@@ -21,7 +21,7 @@ const fcDur = (m, short) => short && m >= 60 ? `${Math.round(m / 60)} ชม.` :
 const lbI = n => `<img class="lbI" src="assets/lbi/${n}.webp?v=1" alt="">`;   // the book's own icons (tools/cut_icons.py, sheet book_a)
 const LB_TABS = [['id', lbI('id'), 'บัตร'], ['fish', lbI('fish'), 'ปลา'], ['pet', lbI('pet'), 'สัตว์'], ['of', lbI('outfit'), 'ชุด'], ['story', lbI('story'), 'เรื่องราว'], ['stamp', lbI('stamp'), 'ตรา']];
 const LB_GEMS = { fish: 150, pet: 120, mix: 150, toy: 20, of: 120, tome: 40, egg: 50, end: 60 };   // = server/lbook.js REWARD
-const LB_AT = { fish: 'fish', pet: 'pet', mix: 'pet', toy: 'pet', of: 'of', tome: 'story', egg: 'story', end: 'story' };   // the tab each count belongs to
+const LB_AT = { fish: 'fish', pet: 'pet', mix: 'pet', toy: 'pet', of: 'of', tome: 'town', egg: 'town', end: 'town' };   // the tab each count belongs to
 function lbCats() {
   const toys = Object.keys(G.arcade?.prizes || {}), eb = EGGBOOK?.book || G.eggBook || [], found = new Set(EGGBOOK?.found || me.eggsFound || []), ends = MSV?.endings || [], pets = lbPetIds(), mix = lbMixIds(), ofs = lbOfIds(), fish = lbFish();
   return [['fish', lbI('fish'), 'ปลา', fish.filter(([id]) => me.fishdex?.[id]).length, fish.length], ['pet', lbI('pet'), 'สัตว์เลี้ยง', pets.filter(id => lbOwn(me.pets, id)).length, pets.length], ['mix', lbI('mix'), 'ลูกผสมลับ', mix.filter(id => lbOwn(me.pets, id)).length, mix.length],
@@ -89,7 +89,7 @@ function lbBlocks(t, cats, g) {
   }
   if (t === 'story') {
     const card = (k, im, nm, m, x = '') => { const c = cats.find(c => c[0] === k); return `<div class="lbCard" ${m ? `role="button" data-m="${lbJ(m)}"` : ''}><img src="assets/${im}.webp" alt="" draggable="false"><b>${nm}</b>${c ? `<span>${lbBar(c[3], c[4])}<em>${c[3]}/${c[4]}</em></span>` : ''}${x ? `<small>${x}</small>` : ''}</div>`; };
-    return [title(lbI('story'), 'เรื่องราวของเมือง'), { cells: [card('end', 'paper/bus', 'สาย 99 · ฉากจบ', { fn: 'openMain', ss: 1 }, 'แตะเปิดอ่าน'), card('egg', 'paper/rift', 'ความลับเมือง', { fn: 'openEggBook' }, 'แตะเปิดอ่าน'), card('tome', 'ui/book/ph_lib', 'ตำราลับ', 0, 'อ่านที่บอร์ดในหอสมุด'), card('', 'paper/mark', 'ชาวเมือง', { fn: 'openFolks' }, 'แตะดูว่าใครเป็นใคร')], cols: g.two ? 1 : 2, ch: Math.floor((g.ph - (L ? 38 : 54)) / 2) - (L ? 6 : 10) - (g.two ? 0 : 30), gap: L ? 6 : 10, cls: 'lbCards' }, ...(g.two ? [] : [note('ยิ่งสำรวจ ยิ่งเปิดหน้าใหม่')])];
+    return [...ldBlocks(g, title, note), { br: 1 }, lbT('<u data-town hidden></u>', 0), title(lbI('story'), 'เรื่องราวของเมือง'), { cells: [card('end', 'paper/bus', 'สาย 99 · ฉากจบ', { fn: 'openMain', ss: 1 }, 'แตะเปิดอ่าน'), card('egg', 'paper/rift', 'ความลับเมือง', { fn: 'openEggBook' }, 'แตะเปิดอ่าน'), card('tome', 'ui/book/ph_lib', 'ตำราลับ', 0, 'อ่านที่บอร์ดในหอสมุด'), card('', 'paper/mark', 'ชาวเมือง', { fn: 'openFolks' }, 'แตะดูว่าใครเป็นใคร')], cols: g.two ? 1 : 2, ch: Math.floor((g.ph - (L ? 38 : 54)) / 2) - (L ? 6 : 10) - (g.two ? 0 : 30), gap: L ? 6 : 10, cls: 'lbCards' }, ...(g.two ? [] : [note('ยิ่งสำรวจ ยิ่งเปิดหน้าใหม่')])];
   }
   if (t === 'stamp') {
     const got = me.lbc || {}, rowH = Math.floor((g.ph - (L ? 60 : 74)) / (g.two ? 4 : cats.length)) - 6, st = c => { const was = got[c[0]] || 0, on = c[3] >= c[4] || was, nw = was ? c[4] - was : 0, v = LB_GEMS[c[0]], v2 = Math.ceil(v * .3);   // a claimed stamp stays; new things → claim again for 30%
@@ -114,7 +114,7 @@ function lbViews() {
     if (g.two) { if (pages.length % 2) pages.push(''); for (let i = 0; i < pages.length; i += 2, num += 2) views.push({ t: k, L: pages[i], R: pages[i + 1], n: num }); }
     else for (const p of pages) views.push({ t: k, L: p, n: num++ });
   }
-  const at = s => Math.max(0, views.findIndex(v => (v.L + (v.R || '')).includes(s))); start.toy = at('data-lb="t:'); start.mix = at(`data-lb="p:${lbMixIds()[0]}:`); for (const k of [...Object.keys(G.fishSets), 'day']) start['s_' + k] = at(`data-fs="${k}"`);
+  const at = s => Math.max(0, views.findIndex(v => (v.L + (v.R || '')).includes(s))); start.toy = at('data-lb="t:'); start.town = at('data-town'); start.mix = at(`data-lb="p:${lbMixIds()[0]}:`); for (const k of [...Object.keys(G.fishSets), 'day']) start['s_' + k] = at(`data-fs="${k}"`);
   return { g, views, start };
 }
 // 🐟 what is known about one fish: lines of text (also in the phone's fish book, fishbook.js)
@@ -131,7 +131,7 @@ function fishFacts(id) {
 }
 // 🔍 one thing up close: a big sticker and what the book knows about it
 function lbSeeHtml(key) {
-  const i = key.indexOf(':'), k = key.slice(0, i), id = key.slice(i + 1), F = []; let nm = '', r = 1, on = false, rt = '';
+  const i = key.indexOf(':'), k = key.slice(0, i), id = key.slice(i + 1), F = []; if (k === 'd') return ldSee(id); let nm = '', r = 1, on = false, rt = '';
   if (k === 'f') {
     const it = G.items[id]; on = !!me.fishdex?.[id]; nm = it.name; r = it.rar; rt = G.fishRarity[r]; F.push(...fishFacts(id));
   } else if (k === 'p') {
@@ -148,6 +148,7 @@ function lbSeeHtml(key) {
 }
 function lbookPanel(p) {
   const { g, views, start } = lbViews(), cov = p.cov, vk = g.two + '|' + views.length, len = k => views.filter(v => v.t === k).length; p.cov = 0;
+  if (p.tab) { p.go = p.tab; p.tab = 0; }
   if (p.go) { p.pg = start[p.go] ?? start[LB_AT[p.go]] ?? 0; p.go = 0; } else if (p.vk && p.vk !== vk) p.pg = start[p.sec] + Math.min(len(p.sec) - 1, Math.floor(p.at * len(p.sec)));   // the phone was turned: other page numbers, same place in the book
   p.pg = Math.max(0, Math.min(views.length - 1, p.pg || 0)); const v = views[p.pg]; p.vk = vk; p.sec = v.t; p.at = (p.pg - start[v.t]) / len(v.t);
   const go = n => lbJ({ fn: 'lbTurn', pg: n }), num = (n, s) => `<span class="lbNum ${s}">${n}</span>`, due = lbCats().some(lbDue);

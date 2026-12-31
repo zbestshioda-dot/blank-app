@@ -61,6 +61,7 @@ Where a line names one of the big files that were cut again on 26 Dec, find the 
 - `fxplace.js` (✨ which effect shows where: the player's pick)
 - `shabu.js` (🍲 shabu pot at home: owner sets, one ingredient each, eat together).
 - `lbook.js` (📖 Life Book: what counts per section, 💎 for a full section; ลุงทุ่ง's 24 secret mixes = their own section `mix`)
+- `diary.js` + `town_diary.js` (📔 the life diary, saved `a.diary.p`: each moment once, found by looking at what the player has every 5 s (`facts`), so no other file calls it. A new kind of moment = one line in `facts` + one in `ldWhat` of public/lifediary.js. Nothing is taken out when a car is sold or a marriage ends; the player hides a photo (`x`). First look at an old player fills it quietly, unknown days = `t: 0`)
 - `gstyle.js` (🎨 gang HQ floor/wallpaper)
 - `gdisband.js` (💥 disband: bank back to members by donations, 30-day copy)
 - `jobxp.js` (📈 job level curve, office ladder speed, mission XP)
@@ -175,6 +176,7 @@ Where a line names one of the big files that were cut again on 26 Dec, find the 
 - `intro.js` (🎁 login bonus: look = public/css/intro.css, `__lt.daily({…})` shows it; button tour)
 - `contacts.js` (📇 the phone's contact list + call page: friends' own faces, tap a row = number / star / visit / delete; look = public/css/contacts.css)
 - `lbook.js` (📖 the Life Book: a scrapbook with stickers; one tap on a sticker = closer look; sizes come from `lbGeom()` and must match public/css/lbook.css; light pictures of every fish `assets/fish/s/` and outfit `assets/pchar/s/` cut by `tools/cut_book.py`: run it after adding a fish or an outfit, `server/lbook.test.js` tells when one is missing; the fish pages go set by set, `fcNow` / `fcWhen` / `fcHere` say what bites now)
+- `lifediary.js` (📔 เรื่องของฉัน: photos painted by `ldPaint` = background + player in the clothes of that day + pet / car / house / baby / partner; the same picture goes on the share card; the dashed frames at the end = `LD_NEXT`, the next two moments and the way there)
 - `newscene.js` (🎬 a new player's opening: 7 scenes, the mirror = character maker, one how-to-play page; again from ⚙️ → 🎬 สอนเล่น or พี่ฟ้า; pictures cut by `tools/cut_intro.py`; everything lives inside `#tut`)
 - `homedeco.js`
 - `garden.js`

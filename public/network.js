@@ -243,6 +243,7 @@ function handle(m) {
     case 'sleepfx': sleepFade(); break;
     case 'ctc': ctcFaces(m); break;
     case 'mkbook': MKB = { ...m, sig: mkSig(m.id) }; fkPopDraw(); break;   // 🏪 market.js
+    case 'diary': ldMsg(m); break;   // 📔 lifediary.js
     case 'eggbook': EGGBOOK = m; if (panel?.kind === 'eggbook' || panel?.kind === 'lbook') refreshPanel(true); break;
     case 'memlock': mlkMsg(m); break;
     case 'hginv': popup(`👻 <b>${esc(m.from)}</b> ชวนคุณเข้าตี้บ้านผีสิง (ห้อง ${esc(m.code)} · ${m.n}/3)`, [['✅ เข้าตี้เลย', 'primary', () => send({ t: 'haunt', op: 'pjoin', code: m.code })], ['ปฏิเสธ', '', () => {}]], 25000, true); FX.play('giggle'); break;

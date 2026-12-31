@@ -46,6 +46,7 @@ function shareOffer(o) {
 function shareText(o) {
   const it = o.item && G.items[o.item];
   return o.k === 'fish' ? { title: `ตกได้ ${it.name}!`, sub: `ปลาระดับ${G.fishRarity[it.rar] || ''}${it.temple ? ' · หาได้เฉพาะในวัด' : ''}${o.kg ? ` · ${o.kg.toFixed(2)} กก.` : ''} · ราคา ~${money(it.base)}`, bg: ['#0b4f7a', '#16a3c9'], pill: ['', '#6e6e6e', '#2e8a3a', '#1d6fc0', '#8a3cc4', '#c86a00', '#c22a3c'][it.rar], em: '🎣' }
+    : o.k === 'diary' ? ldShareText(o)
     : o.k === 'profile' ? { title: me?.name || 'ชาวเมือง Lifetown', sub: `${G.careers?.[me?.career]?.name || 'ชาวเมืองอิสระ'} · ทรัพย์สิน ${money(me?.worth || 0)}`, bg: ['#3b2412', '#c97b2e'], em: me?.pet && G.pets?.[me.pet]?.icon || '🏙️' }
     : { title: `ซื้อ${o.name || 'บ้าน'}หลังใหม่!`, sub: 'มีบ้านเป็นของตัวเองในเมืองแล้ว', bg: ['#6b3a12', '#e0a040'], em: '🏡' };
 }
@@ -65,6 +66,7 @@ async function shareCard(o) {
   if (T.pill) { const w = sw * sf + 56; g.fillStyle = T.pill; g.beginPath(); g.roundRect(540 - w / 2, 236, w, 58, 29); g.fill(); } g.fillStyle = T.pill ? '#fff' : '#ffeec2'; g.fillText(T.sub, 540, 276 - (1 - sf) * 12, 900);
   const sp = o.k === 'fish' && atlas?.sprites[G.items[o.item].spr], big = o.k === 'fish' && await new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = fishBig(o.item); });
   if (big) { const k = Math.min(860 / big.width, 490 / big.height), w = big.width * k, h = big.height * k; g.imageSmoothingQuality = 'high'; g.shadowColor = 'rgba(0,20,50,.45)'; g.shadowBlur = 24; g.shadowOffsetY = 18; g.drawImage(big, 540 - w / 2, 562 - h / 2, w, h); g.shadowColor = 'transparent'; }
+  else if (o.k === 'diary') await ldShareDraw(g, o);
   else if (sp && atlasImg) { const k = Math.min(760 / sp[2], 440 / sp[3]); g.imageSmoothingEnabled = false; g.drawImage(atlasImg, sp[0], sp[1], sp[2], sp[3], 540 - sp[2] * k / 2, 540 - sp[3] * k / 2, sp[2] * k, sp[3] * k); }
   else {
     const pi = pxAt(T.em); if (pi !== undefined) { g.imageSmoothingEnabled = false; pxDraw(g, pi, 735, 600, 320); } else { g.font = '260px serif'; g.fillText(T.em, 735, 690); }   // the game's own pixel picture, not the phone's emoji

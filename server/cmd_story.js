@@ -4,7 +4,7 @@ const BEF = require('./befriend'), D = require('./data'), EG = require('./eggs')
   S3 = require('./season3'), SC = require('./storyscene');
 module.exports = town => {
   const {
-    S3_OPEN, ST, addItem, areaId, cd, dayKey, earn, eggMayor, epScene, famOp, feed, folkDo, folkGift, folkLove, folkTalk, folkTalkDesk, folksView,
+    S3_OPEN, ST, addItem, areaId, cd, dayKey, diaryOp, earn, eggMayor, epScene, famOp, feed, folkDo, folkGift, folkLove, folkTalk, folkTalkDesk, folksView,
     isAdmin, joy, klunRun, markMe, money, msAct, msName, now, npcs, rint, send, storyAdv, storyLog, toast,
   } = town;
   return {
@@ -19,6 +19,7 @@ module.exports = town => {
     ms: (a, m) => msAct(a, m),
     storylog: (a, m) => storyLog(a, m),
     folks: (a, m) => send(a, folksView(a)),
+    diary: (a, m) => { if (cd(a, 'diary', 250, true)) diaryOp(a, m); return; },   // 📔 the life diary (server/town_diary.js)
     eggbook: (a, m) => send(a, { t: 'eggbook', book: EG.BOOK, found: [...new Set([...Object.keys(a.egg?.x || {}), ...Object.keys(a.eggs || {})])], counts: town.eggCounts }),
     memlock: (a, m) => {                       // 🔐 the memory box (rules: server/memlock.js)
       const box = () => send(a, { t: 'memlock', ...ML.view(a._ml), n: a.mlDay === dayKey() ? 3 - (a.mlN || 0) : -1 });
