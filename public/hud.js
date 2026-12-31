@@ -343,7 +343,7 @@ function paintHud() {
   const dzBox = $('#dzChips'), fold = lsGet('lt_stFold') === '1', html = jobC + (!chips.length ? '' : fold ? `<span class="chip ${chips.some(x => x.includes('chip bad')) ? 'bad' : 'study'}" data-dz="_fold">📋 สถานะ ${chips.length} ▸</span>` : (() => { const bad = c => /chip (bad|warnc)/.test(c), up = chips.filter(c => !bad(c)), dn = chips.filter(bad); return (up.length ? `<div class="bfRow"><b class="bfT">${tr('บัพ')}</b>${up.join('')}</div>` : '') + (dn.length ? `<div class="bfRow dn"><b class="bfT">${tr('ดีบัพ')}</b>${dn.join('')}</div>` : ''); })() + '<span class="chip" data-dz="_fold">◂ ซ่อน</span>');   // ✨ buffs row, 💢 debuffs row (user ask 13 Dec)   // 📋 tap to fold the status chips (they cover the map on phones)
   if (dzBox.dataset.h !== html) { dzBox.dataset.h = html; dzBox.innerHTML = html; dzBox.querySelectorAll('[data-dz]').forEach(c => c.onclick = () => dzInfo(c.dataset.dz)); bindSpr(dzBox); }
   if (me.money !== nbMoneyLast) { nbMoneyPrev = nbMoneyLast ?? me.money; nbMoneyLast = me.money; }
-  if (!nbCount) { const m = $('#meMoney'); m.textContent = me.monInf ? '∞' : Math.abs(me.money) >= 1e7 ? kNum(me.money) : Math.floor(me.money).toLocaleString('en-US'); /* full amount up to 7 digits, then 12.3M (user ask 14 Dec; tap title = full) */ m.title = Math.round(me.money).toLocaleString('en-US') + ' LC'; } { const g = $('#meGems'); g.textContent = me.gemInf ? '∞' : kNum(me.gems); g.title = (me.gems || 0).toLocaleString('en-US') + ' 💎'; }
+  if (!nbCount) { const m = $('#meMoney'); m.textContent = me.monInf ? '∞' : Math.abs(me.money) >= (SGN.on ? 1e6 : 1e7) ? kNum(me.money) : Math.floor(me.money).toLocaleString('en-US'); /* full amount up to 7 digits, then 12.3M (user ask 14 Dec; tap title = full) */ m.title = Math.round(me.money).toLocaleString('en-US') + ' LC'; } { const g = $('#meGems'); g.textContent = me.gemInf ? '∞' : kNum(me.gems); g.title = (me.gems || 0).toLocaleString('en-US') + ' 💎'; }
   const qs = me.quests; if (qs) { const d = qs.list.filter(x => x.done).length; const ql = $('#qline'); ql.textContent = d === 3 ? '📜 เควสต์ครบแล้ว ✅' : `📜 เควสต์ ${d}/3 · กดดู`; ql.title = d === 3 ? 'เควสต์ครบแล้ว' : `เควสต์ ${d}/3`; ql.classList.toggle('done', d === 3); ql.classList.toggle('all', d === 3); ql.classList.toggle('hidden', d === 3); }
   $('#bJ').style.width = (me.happy ?? 80) + '%'; $('#vJ').textContent = Math.floor(me.happy ?? 80);
   jailBar();
@@ -365,7 +365,7 @@ function paintHud() {
   $('#begBtn').classList.toggle('on', me.pose === 'beg');
   $('#begBtn').innerHTML = me.pose === 'beg' ? '<span>🧍</span><small>ลุก</small>' : '<span>🥣</span><small>ขอทาน</small>';
 
-  paintNav();
+  paintNav(); SGN.paint();
   const dn = $('#downView');
   if (me.down) {
     dn.classList.remove('hidden');

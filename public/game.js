@@ -513,6 +513,7 @@ const AV = 'v160';   // atlas version: bump after any atlas rebuild (the texture
 //#part shiftshaman.js
 //#part rounds.js
 //#part hudpins.js
+//#part hudsign.js
 //#part officegames.js
 //#part farmhud.js
 //#part eerie.js
