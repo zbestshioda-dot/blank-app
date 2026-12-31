@@ -1,10 +1,10 @@
-# 👀 Is the game up? Every 15 minutes GitHub asks /healthz. If the game is down or showing the maintenance page
+# 👀 Is the game up? Every hour GitHub asks /healthz (user-set 30 Dec: a private repo has few free minutes; GitHub skips many of these runs when busy). If the game is down or showing the maintenance page
 # (database / players file missing) for 3 checks in a row (~2 min, so a deploy restart does not count), this run fails
 # and GitHub e-mails the repo owner about the failed run.
 name: Watch the game
 on:
   schedule:
-    - cron: '*/15 * * * *'
+    - cron: '17 * * * *'
   workflow_dispatch:
 concurrency: watch
 jobs:

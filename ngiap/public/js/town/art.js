@@ -90,9 +90,9 @@ facingSheet.onload = () => {
     ART.more[key] = (p, { c, m }) => {
       const col = facing(p, m);
       const count = key === 'shelf' && p.w >= 4 ? 2 : 1;
-      const width = p.w / count;
+      const width = p.w / count, own = window.ROOMART && ROOMART.furn(facingSheet, row, col, key, p, m);
       for (let i = 0; i < count; i++)
-        c.drawImage(facingSheet, col * 128, row * 128, 128, 128, p.x + i * width, p.y, width, p.h);
+        own ? c.drawImage(own, p.x + i * width, p.y, width, p.h) : c.drawImage(facingSheet, col * 128, row * 128, 128, 128, p.x + i * width, p.y, width, p.h);
     };
   });
 };
@@ -452,7 +452,7 @@ ART.drawShot = (c,s) => {
   }
   c.restore();
 };
-const building = new Set(['pry','board','brace','mend','unboard','tear']);
+const building = new Set(['pry','board','brace','mend','unboard','tear','breach']);
 ART.buildTarget = (a,p) => {
   if (!a?.o || !building.has(a.k)) return null;
   const o = a.o;
@@ -509,9 +509,9 @@ function buildPose(c,p,arm) {
   const a = p.act;
   if (!building.has(a?.k) || !(a.d>0)) return false;
   const t = Math.min(1,a.t/a.d);
-  const nail = a.k==='board' || a.k==='brace' || a.k==='mend';
+  const nail = a.k==='board' || a.k==='brace' || a.k==='mend' || a.k==='breach';
   const remove = a.k==='unboard' || a.k==='tear';
-  const cycle = nail ? t*Math.round(a.d*1.6) : a.t/(remove ? 1.2 : 1.1);
+  const cycle = nail && a.k!=='breach' ? t*Math.round(a.d*1.6) : a.t/(remove ? 1.2 : 1.1);
   const pull = .5-.5*Math.cos(cycle*Math.PI*2);
   const hasBar = p.ws?.some(w=>w.k==='crowbar') || p.inv?.some(e=>e.k==='crowbar');
   const edge = p.workEdge ?? .74;
@@ -530,6 +530,8 @@ function buildPose(c,p,arm) {
     }
     c.restore();
   }
+  // รอยร้าวยาวขึ้นตามจังหวะทุบ
+  if (a.k==='breach') for (let i=0;i<7;i++) { const r=(.1+.42*t)*(.6+.4*ART.hash(i,3)), q=-1.25+i*.42; limb(c,'#1d1a17',.025+.02*t,tip+.03,0,tip+.03+Math.cos(q)*r*.5,Math.sin(q)*r); limb(c,'#1d1a17',.02,tip+.03+Math.cos(q)*r*.5,Math.sin(q)*r,tip+.05+Math.cos(q+.5)*r*.8,Math.sin(q+.5)*r*1.35); }
   arm(-1,Math.min(.65,tip-.05),-.2,13);
   if (!nail && !hasBar) {
     arm(1,Math.min(.69,tip-.04)-pull*.16,.13+.075*pull,13);
@@ -541,7 +543,7 @@ function buildPose(c,p,arm) {
   const y = nail ? .245+.05*pull : .015-.38*Math.sin(angle);
   const grip = arm(1,x,y,null);
   c.save(); c.translate(x,y); c.rotate(angle); c.scale(.53,.53);
-  HELD[nail?'hammer':'crowbar'](c); c.restore();
+  HELD[a.k==='breach'&&HELD.maul?'maul':nail?'hammer':'crowbar'](c); c.restore();
   if (ART.arms) palm(c,13,1,x,y,grip);
   if (nail && cycle>.5 && pull<.08) {
     for (const angle of [-.95,.12,.93]) {
@@ -648,7 +650,7 @@ function carePose(c,p,arm) {
 }
 const gripSpacing = { shotgun: .35, xbow: .23, spear: .36, maul: .28, bat: .18, nailbat: .18 };
 const survivor = new Image();
-const packs = { school: 5, sewn: 6, haver: 7, hike: 2 };
+const packs = { school: 5, sewn: 6, haver: 7, hike: 2, frame: 2 };
 survivor.onload = () => {
   if (survivor.naturalWidth !== 256 || survivor.naturalHeight !== 512) return;
   ART.survivor = (c, p, weapon, run, ang) => {
@@ -810,7 +812,7 @@ survivor.onload = () => {
     if (bag !== undefined) part(bag, -.215, -.025 * step, bag === 5 ? .40 : .5, .36, Math.PI);
     if (shirt && !p.coat) part(0, 0, 0, .76, .42, step * .075, shirt);
     else part(p.coat ? 4 : 1, p.coat ? .035 : 0, 0, .74, .38, step * .075);
-    if (p.vest) COPART.vest(c);
+    if (p.vest) p.vest > 1 ? WORKART.vest(c) : COPART.vest(c);
     if (p.radio) {
       c.fillStyle = '#2b2f30'; c.fillRect(-.31, -.14, .16, .28);
       limb(c, '#c9d2ce', .025, -.24, -.12, -.5, -.3);
@@ -922,7 +924,7 @@ ART.deco = (K, m, X0, Y0, X1, Y1, top) => {
   for (const s of m.signs) { const y = s.free ? s.y : s.up ? s.y - .42 : s.y + .82; if (!hit(s.x, y, s.w, 2)) continue; const [bg, fg] = [['#7a2c22', '#f0dfb0'], ['#2f4a43', '#e9dfc6'], ['#34506b', '#e9e4d0'], ['#c9a83f', '#2b2418'], ['#5a3d63', '#f0e4c8']][s.i % 5]; R('rgba(0,0,0,.35)', s.x + .08, y + .12, s.w, .72); R(bg, s.x, y, s.w, .72); R('rgba(255,255,255,.18)', s.x, y, s.w, .06); txt(s.t, s.x + s.w / 2, y + .4, .52, fg); } void L; void O;
 };
 // หลังคาหนึ่งหลัง
-ART.roof = (b, S) => { const cv = document.createElement('canvas'); cv.width = b.w * S; cv.height = b.h * S; const c = cv.getContext('2d'); c.scale(S, S); if (window.ESART && /^villa|^guard/.test(b.t)) { ESART.roof(b, c); return cv; } const [a, d] = b.t === 'vihara' ? ['#a8532e', '#8d4426'] : b.wood ? [['#8a4a35', '#753e2c'], ['#6b7470', '#5b6460']][b.b % 2] : ROOF[b.col]; const v = b.wood || b.t === 'vihara', R = (k, x, y, w, h) => { c.fillStyle = k; c.fillRect(x, y, w, h); }; const x0 = .5, y0 = .5, w = b.w - 1, h = b.h - 1; R(a, x0, y0, w, h);
+ART.roof = (b, S) => { const cv = document.createElement('canvas'); cv.width = b.w * S; cv.height = b.h * S; const c = cv.getContext('2d'); c.scale(S, S); if (window.FUELART && /^(station|bay|wc)$/.test(b.t)) { FUELART.roof(b, c); return cv; } if (window.EASTART && b.t === 'amphoe') { EASTART.roof(b, c); return cv; } if (window.ESART && /^villa|^guard/.test(b.t)) { ESART.roof(b, c); return cv; } const [a, d] = b.t === 'vihara' ? ['#a8532e', '#8d4426'] : b.wood ? [['#8a4a35', '#753e2c'], ['#6b7470', '#5b6460']][b.b % 2] : ROOF[b.col]; const v = b.wood || b.t === 'vihara', R = (k, x, y, w, h) => { c.fillStyle = k; c.fillRect(x, y, w, h); }; const x0 = .5, y0 = .5, w = b.w - 1, h = b.h - 1; R(a, x0, y0, w, h);
   const choices = styles[b.t];
   if (ART.roofTiles && choices) {
     const i = choices[b.col % choices.length];

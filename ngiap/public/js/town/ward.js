@@ -2,7 +2,7 @@
 // g.wd: f ของที่ใส่วิทยุแล้ว (ตาม NEED) · fx ซ่อมวิทยุแล้ว · tx ส่งสัญญาณสำเร็จกี่คืน · td ส่งล่าสุดวันไหน · rd เครื่องจอดอยู่ถึงเวลาไหน (0 = ไม่มี) · win วันที่เครื่องลงครั้งแรก · sm ให้เซรุ่มไปแล้ว
 //       on left cut miss nt wv tk pl = คืนเปิดไฟรับเครื่อง (กติกาเดียวกับ siege ใน voice.js) · go คนที่ขึ้นเครื่องไปแล้ว
 (root => {
-const N = typeof module !== 'undefined', { DAY } = N ? require('./items.js') : root.ITEMS, VO = N ? require('./voice.js') : root.VOICE, SR = N ? require('./serit.js') : root.SERIT, SO = N ? require('./south.js') : root.SOUTH, LO = N ? require('./upper.js') : root.LOFT, hyp = Math.hypot;
+const N = typeof module !== 'undefined', { DAY } = N ? require('./items.js') : root.ITEMS, VO = N ? require('./voice.js') : root.VOICE, SR = N ? require('./serit.js') : root.SERIT, SO = N ? require('./south.js') : root.SOUTH, LO = N ? require('./upper.js') : root.LOFT, SP = () => N ? require('./spawn.js') : root.SPAWN, hyp = Math.hypot;
 const LONG = 120, NIGHTS = 3, NEED = [['wire', 2], ['tube', 1], ['tape', 1], ['cell', 1]], SHORT = { wire: 'สายไฟ', tube: 'ท่อเหล็ก', tape: 'เทป', cell: 'แบตเตอรี่รถ' };
 const fresh = () => ({ f: [0, 0, 0, 0], fx: 0, tx: 0, td: 0, rd: 0, win: 0, sm: 0, on: 0, left: 0, cut: 0, miss: 0, nt: 0, wv: 0, tk: 0, pl: 0, go: [] });
 
@@ -29,12 +29,13 @@ const lit = (g, x, y) => { const b = g.inside(x, y); return b >= 0 && g.m.ward.i
 const lights = g => g.hot(g.m.hosp) && !g.wd.cut ? [[-6, -5], [6, -5], [-6, 5], [6, 5]].map(([a, b]) => ({ x: g.m.pad.x + a, y: g.m.pad.y + b, r: 7 })).concat({ x: g.m.tx.x, y: g.m.tx.y, r: 4 }) : [];
 // ถนนหน้าที่พัก (ฝูงใหญ่เดินไปทางนั้น)
 const front = (g, b) => !b ? [80, 70] : b.y >= g.m.town ? [80, 273] : [b.x + b.w / 2, b.y > 300 ? 329 : b.y > 240 ? 273 : b.y > 100 ? 141 : 70];
-const horde = (g, b) => { const s = b && b.y > 240; return g.rnd() < .5 ? s ? [6, 270, 14, 277] : [6, 66, 14, 73] : s ? [240, 270, 249, 277] : [240, 138, 249, 145]; };
+// บ้านฝั่งตะวันออก: มาจากสองปลายถนนฝั่งนั้น · ปลายที่มีคนยืนอยู่ใกล้ไม่ใช้
+const horde = (g, b) => { const s = b && b.y > 240, e = b && b.x > 250 ? 256 : 0, L = [s ? [6 + e, 270, 14 + e, 277] : [6 + e, 66, 14 + e, 73], s ? [240 + e, 270, 249 + e, 277] : [240 + e, 138, 249 + e, 145]], i = g.rnd() < .5 ? 0 : 1, busy = ([x0, y0, x1, y1]) => g.ps.some(p => g.on(p) && Math.hypot(p.x - (x0 + x1) / 2, p.y - (y0 + y1) / 2) < 30); return busy(L[i]) && !busy(L[1 - i]) ? L[1 - i] : L[i]; };
 // ของที่แก้วหาไว้ เครื่องปั่นไฟหลังตึก และผู้ติดเชื้อของเมืองล่าง · old = เซฟที่เริ่มก่อนมีเมืองล่าง
 function seed(g, old) {
   const m = g.m, h = m.builds[m.hosp]; g.south = 1; for (const d of m.doors) if (m.ward.includes(d.b) && d.b !== m.hosp) { d.lock = 0; d.open = 1; } else if (d.b === m.hosp && d.front && !d.win) d.lock = 0;
   g.things.push({ id: g.tid++, k: 'gen', x: h.x + 4.5, y: h.y + 16.5, n: 0, on: 0, cd: 0, left: 0, b: m.hosp, fl: 1, lq: 0 }); const o = VO.notes(m).find(n => n.s === 'kaew3'), q = g.pile(o.x, o.y + 1, []); g.put(q.items, g.mk('wire', 3)); g.put(q.items, g.mk('tape', 2));
-  if (!old) return; const S = g.m.start; for (const [n, x0, y0, x1, y1] of m.zones) if (y0 >= 270) for (let i = 0; i < n; i++) g.drop1(x0, y0, x1, y1, S, 16);
+  if (!old) return; const S = g.m.start; for (const [n, x0, y0, x1, y1] of m.zones) if (y0 >= 270 && x0 < 250) for (let i = 0; i < n; i++) g.drop1(x0, y0, x1, y1, S, 16);
   for (const b of m.builds) if (b.id >= m.south && !b.top && !b.cop && !m.ward.includes(b.id) && g.rnd() < .5) g.drop1(b.x + 1, b.y + 1, b.x + b.w - 2, b.y + b.h - 2, S, 0);
 }
 const vial = g => { const L = g.m.boxes.filter(b => b.b === g.m.lab && 'cr'.includes(b.loot)); return L[(g.serum || 0) % L.length].id; };   // เซรุ่มหลอดที่สองของเมือง ชั้น 3
@@ -82,7 +83,7 @@ function climbers(g, n) {
 }
 function run(g, dt) { const s = g.wd, w = s.wv; follow(g, dt); VO.siege(g, s, conf(g), dt); if (s.on && s.wv > w && s.wv >= C.climb) climbers(g, 1); if (s.rd && g.ck > s.rd) { s.rd = 0; s.tx = NIGHTS - 1; s.nt = 0; g.emit({ k: 'ward', a: 'bye' }); } }
 const goal = g => { const s = g.wd; return !s.on ? '' : !g.hot(g.m.hosp) ? 'เครื่องปั่นไฟดับ ลงไปสตาร์ทที่ชั้นล่าง' : s.cut ? 'ไฟดาดฟ้าดับ สับสวิตช์ที่ตู้วิทยุ' : !manned(g) ? 'กลับไปที่ตู้วิทยุบนดาดฟ้า' : 'อย่าให้ไฟดับ เครื่องจะถึงในอีก ' + Math.ceil(s.left) + ' วินาที'; };
-const step = g => { const s = g.wd, t = `(${s.tx} จาก ${NIGHTS} คืน)`; if (s.rd) return 'เครื่องจอดรอบนดาดฟ้า ไปด้วยหรืออยู่ต่อก็ได้ ก่อนเช้า'; if (!s.fx && !s.f.some(Boolean) && !['kaew2', 'kaew3'].some(k => g.read.includes(k))) return 'ลงใต้ไปโรงพยาบาล บนดาดฟ้ามีวิทยุ'; if (miss(g).length) return 'หาไปซ่อมวิทยุบนดาดฟ้าโรงพยาบาล: ' + text(g); if (!s.fx) return 'ขึ้นไปซ่อมวิทยุบนดาดฟ้าโรงพยาบาล'; if (!g.hot(g.m.hosp)) return 'ทำให้โรงพยาบาลมีไฟ เครื่องปั่นไฟอยู่ชั้นล่าง'; const w = s.td === g.day || s.nt === g.day ? 'รอคืนพรุ่งนี้ ' : VO.night(g) ? '' : 'รอหกโมงเย็น '; return s.tx < NIGHTS ? w + (w ? 'แล้ว' : 'ขึ้นไป') + 'ส่งสัญญาณจากดาดฟ้า ' + t : w + (w ? 'แล้ว' : 'ขึ้นไป') + 'เปิดไฟรับเครื่องบนดาดฟ้า'; };
+const step = g => { const s = g.wd, t = `(${s.tx} จาก ${NIGHTS} คืน)`; if (s.rd) return 'เครื่องจอดรอบนดาดฟ้า ไปด้วยหรืออยู่ต่อก็ได้ ก่อนเช้า'; if (!s.fx && !s.f.some(Boolean) && !['kaew2', 'kaew3'].some(k => g.read.includes(k))) return `ไปโรงพยาบาลทาง${SP().way(g, g.m.hosp)} บนดาดฟ้ามีวิทยุ`; if (miss(g).length) return 'หาไปซ่อมวิทยุบนดาดฟ้าโรงพยาบาล: ' + text(g); if (!s.fx) return 'ขึ้นไปซ่อมวิทยุบนดาดฟ้าโรงพยาบาล'; if (!g.hot(g.m.hosp)) return 'ทำให้โรงพยาบาลมีไฟ เครื่องปั่นไฟอยู่ชั้นล่าง'; const w = s.td === g.day || s.nt === g.day ? 'รอคืนพรุ่งนี้ ' : VO.night(g) ? '' : 'รอหกโมงเย็น '; return s.tx < NIGHTS ? w + (w ? 'แล้ว' : 'ขึ้นไป') + 'ส่งสัญญาณจากดาดฟ้า ' + t : w + (w ? 'แล้ว' : 'ขึ้นไป') + 'เปิดไฟรับเครื่องบนดาดฟ้า'; };
 // เป้าหมายหลังจบเรื่องเสียงตามสาย: เรือใหญ่เมื่อถึงหน้าน้ำ นอกนั้นคือโรงพยาบาล
 const both = g => { const c = SR.cyc(g); return !g.wd.rd && (g.sr.rd || !g.sr.win && (g.sr.here || c >= 19 && c < SR.BYE) || g.wd.win) ? SR.step(g) : step(g); }, over = g => g.sr.win && !g.sr.rd && g.wd.win && !g.wd.rd;
 // ขึ้นเครื่องไป: เหมือนลงเรือ คนนี้ออกจากเมืองจริง เมืองกับที่พักอยู่ต่อ

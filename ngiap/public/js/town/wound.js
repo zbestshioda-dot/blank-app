@@ -20,7 +20,7 @@ function hurt(g, p, i, skin, bone) {
 
 // ---------- รักษา ----------
 const open = w => w && w[0] && w[1] > 0, foul = w => w && w[0] && w[6] > 0, loose = (p, i) => { const w = at(p, i); return w && w[3] && !w[5] && (i < 4 || p.leg > 2); };
-const TODO = { aid: (p, i) => open(at(p, i)), alcohol: (p, i) => open(at(p, i)) || foul(at(p, i)), kit: (p, i) => open(at(p, i)) || foul(at(p, i)), splint: loose }, bad = w => (w[6] > 1 ? 9e4 : 0) + w[0] * 1e4 + Math.max(0, w[1]);
+const TODO = { aid: (p, i) => open(at(p, i)), alcohol: (p, i) => open(at(p, i)) || foul(at(p, i)), paste: (p, i) => open(at(p, i)) || foul(at(p, i)), kit: (p, i) => open(at(p, i)) || foul(at(p, i)), splint: loose }, bad = w => (w[6] > 1 ? 9e4 : 0) + w[0] * 1e4 + Math.max(0, w[1]);
 // ส่วนที่ควรทำก่อน: ที่เลือก ถ้าไม่ได้เลือกหรือตรงนั้นไม่ต้องทำแล้วก็แผลที่หนักที่สุด · -1 ไม่มี
 function first(p, k, i) { const f = TODO[k]; if (!f || !p.wnds) return -1; if (i >= 0 && i < 6 && f(p, i)) return i; return [0, 1, 2, 3, 4, 5].filter(j => f(p, j)).sort((a, b) => bad(at(p, b)) - bad(at(p, a)))[0] ?? -1; }
 function treat(g, p, k, i) {
@@ -60,7 +60,7 @@ const sight = p => { const w = at(p, 0); return !w || w[0] < 2 ? 99 : w[1] !== 0
 const SKIN = ['', 'ถลอก', 'แผลลึก', 'แผลไหม้'], FEEL = [w => w[0] > 1 && 'มองได้ไม่ไกล', w => w[0] > 1 && 'หอบง่าย แบกได้น้อยลง', w => (w[0] > 1 || w[3]) && 'ฟาดเบาลง', 0, w => (w[0] > 1 || w[3]) && 'เดินช้าลง']; FEEL[3] = FEEL[2]; FEEL[5] = FEEL[4];
 function list(p) {
   const L = []; for (let i = 0; i < 6; i++) { const w = at(p, i); if (!w) continue; const f = FEEL[i](w) || '';
-    if (w[0]) L.push({ i, n: PART[i], s: SKIN[w[0]], t: w[1] > 0 ? w[1] > 300 ? 'ยังไม่พัน เริ่มแดง' : 'ยังไม่พัน' : w[6] > 1 ? 'บวม ต้องล้าง' : w[6] ? 'พันแล้ว ยังไม่ได้ล้าง' : 'พันแล้ว', f, bad: w[1] > 0 || w[6] > 1 ? 1 : 0, use: w[1] > 0 ? ['aid', 'kit', 'alcohol'] : w[6] ? ['alcohol', 'kit'] : null, r: bad(w) });
+    if (w[0]) L.push({ i, n: PART[i], s: SKIN[w[0]], t: w[1] > 0 ? w[1] > 300 ? 'ยังไม่พัน เริ่มแดง' : 'ยังไม่พัน' : w[6] > 1 ? 'บวม ต้องล้าง' : w[6] ? 'พันแล้ว ยังไม่ได้ล้าง' : 'พันแล้ว', f, bad: w[1] > 0 || w[6] > 1 ? 1 : 0, use: w[1] > 0 ? ['aid', 'kit', 'alcohol', 'paste'] : w[6] ? ['alcohol', 'paste', 'kit'] : null, r: bad(w) });
     if (w[3]) { const fix = i > 3 ? p.leg > 0 && p.leg <= 2 : w[5]; L.push({ i, n: PART[i], s: w[3] > 1 ? 'กระดูกหัก' : 'แพลง', t: fix ? 'ใส่เฝือกแล้ว' : 'ต้องใส่เฝือก', f, bad: fix ? 0 : 1, use: fix ? null : ['splint'], bone: 1, r: 5e3 }); }
   } return L.sort((a, b) => b.bad - a.bad || b.r - a.r);
 }

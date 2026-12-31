@@ -27,8 +27,8 @@ RUN npm ci
 # Copy application code
 COPY . .
 
-# Shrink the game code players download (~914 KB -> ~700 KB, ~270 KB -> ~225 KB gzipped)
-RUN node server/join_parts.js && npx -y esbuild@0.24.0 public/game.js public/fx.js --minify --charset=utf8 --log-level=error --allow-overwrite --outdir=public
+# Shrink the code players download and leave the readable files out of the image (all four games and ฤกษ์ดี)
+RUN node server/pack_site.js .
 
 
 # Final stage for app image

@@ -1,8 +1,10 @@
 // ใช้ชีวิตในเมือง: ใจ ตัวเปียก คราบเลือด นั่งพัก วิทยุ ประกาศตอนเย็น เรื่องที่เกิดเองในเมือง นิสัยเก่าของผู้ติดเชื้อ สมุดประจำวัน · ไม่มี DOM
 // กติกาเรียกจาก sim.js (คนเดียวและเซิร์ฟเวอร์) · บทพูดใช้ฝั่งหน้าเว็บ
 (root => {
+const WL = typeof module !== 'undefined' ? require('./wall.js') : root.WALL;
 const VO = typeof module !== 'undefined' ? require('./voice.js') : root.VOICE;
 const TR = typeof module !== 'undefined' ? require('./trait.js') : root.TRAIT, PL = typeof module !== 'undefined' ? require('./place.js') : root.PLACE, BU = typeof module !== 'undefined' ? require('./build.js') : root.BUILD;
+const RO = typeof module !== 'undefined' ? require('./rooms.js') : root.ROOMS;
 const DAY = 2880, hyp = Math.hypot, cl = (v, a, b) => v < a ? a : v > b ? b : v, EVE = 1800; // หกโมงเย็น
 // ---------- บท ----------
 // เสียงตามสายทุกเย็น วันที่ 1–40 (GDD 17) ห้ามเฉลยว่าใครพูดในข่าวหรือหน้าโปรโมต
@@ -48,6 +50,16 @@ const THINK = [
   ['hall', (g, p, x) => x.b && x.b.t === 'hall', ['เก้าอี้ยังเรียงแถว คงมีประชุมที่ไม่ได้จบ']],
   ['temple', (g, p, x) => x.b && x.b.loot === 'temple', ['ที่นี่เงียบคนละแบบกับข้างนอก', 'ธูปดับไปนานแล้ว แต่ยังได้กลิ่น']],
   ['mill', (g, p, x) => x.b && x.b.loot === 'mill', ['แกลบหนาจนเดินไม่มีเสียง']],
+  // ใครเคยอยู่บ้านนี้ (ROOMS.theme) พูดตรงกับของที่เห็นในห้อง
+  ...Object.entries({
+    kid: ['ตัวต่อยังต่อไม่เสร็จ', 'รูปวาดติดไว้เต็มผนัง ทุกรูปมีบ้านหลังเดียวกัน'], old: ['ยาจัดไว้เป็นช่อง เช้า กลางวัน เย็น เหลือของเย็น', 'ไม้เท้ายังอยู่ แล้วคนเดินไปยังไง'],
+    sew: ['ชุดยังเนาไว้ มีชื่อลูกค้าปักหมุดอยู่', 'เข็มยังคาอยู่ในผ้า'], fix: ['พัดลมใครไม่รู้ ซ่อมค้างไว้ครึ่งตัว', 'ประแจเรียงตามเบอร์ ขาดไปตัวเดียว'],
+    rent: ['ห้องเช่ารายเดือน เสื้อโรงงานยังแขวนอยู่', 'ถ้วยบะหมี่วางเรียงไว้ คงกินคนเดียวทุกมื้อ'], ran: ['กระเป๋ายังเปิดอยู่ เลือกของไม่ทัน', 'บนผนังเหลือแต่รอยกรอบรูป เขาเอารูปไปก่อนอย่างอื่น'],
+    green: ['ต้นไม้ยังเขียวอยู่ ใครรดน้ำให้มัน', 'กระถางมีชื่อเขียนไว้ทุกใบ'], band: ['กีตาร์สายขาดหนึ่งเส้น ไม่กล้าดีด', 'เนื้อเพลงเขียนค้างไว้ท่อนเดียว'],
+    pray: ['พวงมาลัยแห้งคาตะปู', 'เทียนดับไปนานแล้ว'], cook: ['ถาดขนมยังตั้งอยู่ ป้ายบอกว่าเปิดตีห้า', 'กลิ่นกะทิยังติดผนัง'],
+    fish: ['แหตากไว้ แห้งสนิทแล้ว', 'รองเท้าบูตมีโคลนเก่า เขาเพิ่งกลับมาหรือกำลังจะไป'], fort: ['มีคนนับวันไว้บนผนัง แล้วก็เลิกนับ', 'ขวดน้ำเรียงไว้ครบ แต่คนไม่อยู่'],
+    cat: ['ชามข้าวแมวหมดเกลี้ยง หวังว่ามันหนีทัน', 'ขนแมวติดเต็มเบาะ'], book: ['คั่นหน้าไว้กลางเล่ม อีกไม่กี่หน้าก็จบ', 'สมุดการบ้านตรวจค้างไว้ มีแต่ดาว'],
+  }).map(([k, L]) => ['w_' + k, (g, p, x) => x.b && !x.home && x.b.loot === 'home' && RO.lived(x.b) && RO.theme(x.b, g.m).k === k, L]),
   ['wood', (g, p, x) => x.b && x.b.wood && x.b.loot === 'home', ['ปฏิทินยังเปิดค้างเดือนเดิม', 'รูปรับปริญญายังแขวนอยู่ คนในรูปยิ้มกว้าง', 'กับข้าวในตู้กับข้าว มีฝาชีครอบไว้อย่างดี']],
   ['shop', (g, p, x) => x.b && x.b.t === 'shop', ['สมุดลูกหนี้ยังเปิดอยู่ ไม่มีใครต้องจ่ายแล้ว', 'พัดลมหลังร้านหันมาทางเรา']],
   ['row', (g, p, x) => x.b && /^row/.test(x.b.t) && !x.home, ['รองเท้าหน้าประตูมีสี่คู่ ขนาดไล่กัน', 'โทรศัพท์บ้านวางหูไม่สนิท', 'เสื้อนักเรียนรีดแขวนไว้ พร้อมสำหรับวันจันทร์']],
@@ -84,7 +96,7 @@ const radios = m => m.radios || (m.radios = m.builds.filter(b => b.loot === 'hom
 const airing = (g, r) => !r.o.gone && g.rad.some(q => q[0] === r.i);
 const hear = (g, p, d = 7) => radios(g.m).find(r => airing(g, r) && hyp(r.x - p.x, r.y - p.y) < d);
 // ความสบายของบ้าน 0–4: ที่นั่ง แสงไฟ เสียงวิทยุ และปิดมิดชิด · ของแต่งบ้านนับแยกใน place.js (deco 0–3)
-const comfort = (g, b) => { if (b < 0) return []; const B = g.m.builds[b], inB = o => o.x >= B.x && o.x < B.x + B.w && o.y >= B.y && o.y < B.y + B.h, L = []; if (g.m.props.some(o => ['sofa', 'chair', 'pew'].includes(o.k) && !o.gone && inB(o)) || g.things.some(t => t.k === 'stool' && inB(t))) L.push('ที่นั่ง'); if (g.on1 || g.things.some(t => t.on && inB(t) && (t.k === 'lamp' || t.k === 'light' && g.hot(b)))) L.push('แสงไฟ'); if (g.sealed(b)) L.push('ปิดมิดชิด'); if (radios(g.m).some(r => r.b === b && airing(g, r))) L.push('เสียงวิทยุ'); return L; };
+const comfort = (g, b) => { if (b < 0) return []; const inB = WL.within(g.m, b), L = []; if (g.m.props.some(o => ['sofa', 'chair', 'pew'].includes(o.k) && !o.gone && inB(o)) || g.things.some(t => t.k === 'stool' && inB(t))) L.push('ที่นั่ง'); if (g.on1 || g.things.some(t => t.on && inB(t) && (t.k === 'lamp' || t.k === 'light' && g.hot(b)))) L.push('แสงไฟ'); if (g.sealed(b)) L.push('ปิดมิดชิด'); if (radios(g.m).some(r => r.b === b && airing(g, r))) L.push('เสียงวิทยุ'); return L; };
 const feel = (p, v) => { p.mind = cl(p.mind + v, 0, 100); if (p.mind < p.td.low) p.td.low = p.mind; };
 
 function body(g, p, dt, ct) {

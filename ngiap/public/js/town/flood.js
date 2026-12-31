@@ -12,7 +12,9 @@ const rainy = g => { const d = day(g); return d >= WARN && d < DOWN; };
 const h2 = (x, y) => { let v = Math.imul(x * 374761393 ^ y * 668265263, 1274126177); v ^= v >>> 15; return (Math.imul(v, 2246822519) >>> 0) / 4294967296; };
 const wave = (x, y, s) => { const X = Math.floor(x / s), Y = Math.floor(y / s), a = x / s - X, b = y / s - Y, u = a * a * (3 - 2 * a), v = b * b * (3 - 2 * b), m = (p, q, k) => p + (q - p) * k; return m(m(h2(X, Y), h2(X + 1, Y), u), m(h2(X, Y + 1), h2(X + 1, Y + 1), u), v); };
 // เมืองล่างเป็นที่สูงปานกลาง ลานโรงพยาบาลไม่เคยท่วม · ทุ่งนาต่ำสุด ตลาดริมคลองต่ำ ห้องแถวกับบ้านไม้กลาง (ถนนต่ำกว่าทางเท้า จึงกลายเป็นคลองก่อน) วัดกับศาลาสูง
-const zone = (x, y) => y >= 342 ? 9 : y > 253 ? x < 39 ? 1.9 : x > 224 ? 1.6 : y > 276 && x < 112 ? 4.2 : 2.6 : y > 216 ? .45 : x < 39 ? y > 170 ? 1.3 : 2.1 : x > 180 ? y < 64 ? 3.5 : y < 137 ? 2.5 : 1.45 : y < 47 ? 1.5 : y > 143 && y < 172 && x > 80 && x < 120 ? 3.6 : y > 172 ? 1.75 : y < 112 ? 2.5 : 3.3;
+// ฝั่งตะวันออก: ริมคลองกับรอบอ่างต่ำ ที่ว่าการสูง
+const east = (x, y) => y < 47 ? 1.5 : y < 76 ? 2.3 : y < 138 ? x > 303 && x < 372 ? 3.7 : 2.6 : y < 206 ? x > 303 && x < 372 ? 1.6 : 2.4 : y < 270 ? x > 379 && x < 450 ? .9 : x < 300 ? 1.7 : 2.1 : x > 450 ? 1.7 : 2.6;
+const zone = (x, y) => y >= 342 ? 9 : x > 253 ? east(x, y) : y > 253 ? x < 39 ? 1.9 : x > 224 ? 1.6 : y > 276 && x < 112 ? 4.2 : 2.6 : y > 216 ? .45 : x < 39 ? y > 170 ? 1.3 : 2.1 : x > 180 ? y < 64 ? 3.5 : y < 137 ? 2.5 : 1.45 : y < 47 ? 1.5 : y > 143 && y < 172 && x > 80 && x < 120 ? 3.6 : y > 172 ? 1.75 : y < 112 ? 2.5 : 3.3;
 function hgt(m) {
   if (m.hgt) return m.hgt; const { W, H } = m, f = m.hgt = new Float32Array(W * H), soft = new Float32Array(W * H), R = 6;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) f[y * W + x] = zone(x, y);
@@ -32,7 +34,7 @@ const deep = (g, x, y) => at(g.m, g.m.lv, x, y);
 const sail = (m, x, y) => m.lv > WAIST && !m.solid[y * m.W + x] && (m.floor[y * m.W + x] || 't')[0] !== 't' && at(m, m.lv, x, y) >= WAIST;
 const drag = d => d <= 0 ? 1 : d < WAIST ? .6 : .42;
 // ลุยน้ำ: ใช้ทั้งเซิร์ฟเวอร์และหน้าเว็บ จะได้เดาตรงกัน
-function wade(g, p, i, go) { const d = p.bike && g.motor(p) ? 0 : deep(g, p.x, p.y); if (!d) return go(i); p.wd = drag(d); go(d >= WAIST ? { ...i, run: 0 } : i); p.wd = 0; }
+function wade(g, p, i, go) { const d = p.bike && g.motor(p) ? 0 : deep(g, p.x, p.y); const k = (N ? require('./paddy.js') : root.PADDY).mud(g, p); if (!d && k === 1) return go(i); p.wd = drag(d) * k; go(d >= WAIST ? { ...i, run: 0 } : i); p.wd = 0; }
 
 // ---------- บอกล่วงหน้า ----------
 const SAY = { 15: 'ฝนเริ่มถี่ คลองปริ่มตลิ่ง ไปดูเสาวัดน้ำที่ท่าตลาดได้', 18: 'น้ำในคลองสูงขึ้นทุกวัน ของที่อยู่ในทุ่งควรย้ายขึ้นที่สูง', 21: 'น้ำล้นทุ่งนาแล้ว อีกสามวันถึงตลาด', 24: 'น้ำเข้าตลาด รถวิ่งไม่ได้แล้ว เรือไปได้ไกลขึ้น', 27: 'น้ำถึงห้องแถว ถนนกลายเป็นคลอง เรือเทียบหน้าต่างชั้น 2 ได้แล้ว', 29: 'น้ำเริ่มลด', 32: 'น้ำแห้งแล้ว ดินชุ่ม ปลูกอะไรก็งาม' };
@@ -45,10 +47,10 @@ const POLE = { x: 81.5, y: 20.5 };
 // ของลอยมากับน้ำ และผู้ติดเชื้อที่ถูกพัดมา วันละชุด ไกลตาทุกคน
 const DRIFT = [['plank', 2], ['bottle', 3], ['can', 1], ['rope', 1], ['fuel', 1], ['tyre', 1], ['water', 2], ['wire', 1], ['noodle', 2], ['cloth', 2], ['batt', 1]];
 function drift(g, lost) {
-  const { W, H } = g.m, spot = far => { for (let k = 0; k < 90; k++) { const x = 5 + g.rnd() * (W - 10), y = 21 + g.rnd() * (H - 30); if (deep(g, x, y) && g.inside(x, y) < 0 && g.free(x, y, .35) && g.ps.every(p => hyp(p.x - x, p.y - y) > far)) return [x, y]; } return null; };
+  const { W, H } = g.m, spot = far => { for (let k = 0; k < 90; k++) { const q = g.ps[Math.floor(k / 9) % g.ps.length], x0 = Math.max(5, Math.min(W - 261, q ? q.x - 128 : 5)), x = x0 + g.rnd() * 246, y = 21 + g.rnd() * (H - 30); if (deep(g, x, y) && g.inside(x, y) < 0 && g.free(x, y, .35) && g.ps.every(p => hyp(p.x - x, p.y - y) > far)) return [x, y]; } return null; };
   for (const q of g.piles) if (q.fd && !g.ps.some(p => p.open === q.id)) q.gone = 1; g.piles = g.piles.filter(q => !q.gone);   // ของเมื่อวานลอยต่อไปแล้ว
   for (let i = 0; i < 6; i++) { const s = spot(14) || lost[i] && pier(g); if (!s) break; const [k, n] = lost[i] || DRIFT[Math.floor(g.rnd() * DRIFT.length)], q = g.pile(s[0], s[1], []); g.put(q.items, g.mk(k, n)); q.fd = 1; }
-  if (g.z.filter(z => z.st !== 'dead').length < 260) for (let i = 0; i < 5; i++) { const s = spot(26); if (s) { const z = g.addZ(s[0], s[1]); z.kd = 2; z.spd = .85; } }
+  if (g.z.filter(z => z.st !== 'dead').length < 430) for (let i = 0; i < 5; i++) { const s = spot(26); if (s) { const z = g.addZ(s[0], s[1]); z.kd = 2; z.spd = .85; } }
 }
 // เมืองที่น้ำไม่ท่วม: ของที่เรือใหญ่ยังขาดมาเกยที่ท่าตลาดแทน
 const pier = g => { for (let k = 0; k < 40; k++) { const x = 70 + g.rnd() * 22, y = 18.5 + g.rnd() * 3; if (g.free(x, y, .35) && g.ps.every(p => hyp(p.x - x, p.y - y) > 10)) return [x, y]; } return null; };

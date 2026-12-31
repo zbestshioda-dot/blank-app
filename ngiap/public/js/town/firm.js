@@ -3,7 +3,7 @@
 (root => {
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 // ชิ้นที่ล้อมมุมห้องไว้จนเข้าไม่ถึง: เลื่อนชิดผนัง หรือตัดให้สั้น [x เดิม, y เดิม, เลื่อน x, ตัดสูง]
-const EDGE = [[133, 83, 1, 0], [153, 127, 0, 1], [183, 259, 1, 0], [147, 293, 1, 0], [181, 293, 1, 0]];
+const EDGE = [[133, 83, 1, 0], [153, 127, 0, 1], [183, 259, 1, 0], [147, 293, 1, 0], [181, 293, 1, 0], [365, 105, 0, 1], [483, 86, 1, 0], [483, 125, 1, 0]];
 const long = m => m.props.filter(p => p.v && p.b != null && p.w * p.h > 1);
 // เลื่อนหรือตัด โดยจำที่เดิมไว้ใน sx (เซฟใช้ที่เดิมเป็นกุญแจ)
 function shift(m, p, dx, dw, dh) {
@@ -14,7 +14,7 @@ function shift(m, p, dx, dw, dh) {
 function firm(g) {
   const m = g.m, { W, solid } = m; if (m.firm) return; const D = new Map(m.doors.filter(d => !d.win).map(d => [d.y * W + d.x, d])), P = long(m), own = new Map(), each = (p, f) => { for (let y = p.y; y < p.y + p.h; y++) for (let x = p.x; x < p.x + p.w; x++) f(y * W + x); };
   for (const p of P) each(p, i => own.set(i, p)); const change = (p, dx, dw, dh) => { each(p, i => { own.delete(i); if (solid[i]) p.was = (p.was || []).concat(i); }); shift(m, p, dx, dw, dh); each(p, i => own.set(i, p)); };
-  for (const [x, y, dx, dh] of EDGE) { const p = P.find(p => p.x === x && p.y === y); change(p, dx, 0, dh); }
+  for (const [x, y, dx, dh] of EDGE) { const p = P.find(p => p.x === x && p.y === y); if (p) change(p, dx, 0, dh); }
   const front = d => (d.side ? [1, -1] : [W, -W]).map(s => d.y * W + d.x + s), shut = d => front(d).some(i => own.has(i)), gates = new Set(); for (const d of D.values()) for (const i of front(d)) gates.add(i);
   for (const d of D.values()) for (const i of front(d)) {
     const p = own.get(i); if (!p) continue; const k = d.y * W + d.x, s = d.side ? W : 1; if ([D.get(k - s), D.get(k + s)].some(e => e && !shut(e))) continue;   // ประตูบานคู่ อีกบานยังโล่ง
@@ -33,7 +33,7 @@ function spot(g, o, taken) {
 function settle(g) {
   const { W, firm } = g.m, at = (x, y) => firm.has(Math.floor(y) * W + Math.floor(x)), bad = (o, r) => at(o.x, o.y) || r && [[r, 0], [-r, 0], [0, r], [0, -r], [r, r], [-r, r], [r, -r], [-r, -r]].some(([a, b]) => at(o.x + a, o.y + b)) && !g.free(o.x, o.y, r), all = () => g.things.concat(g.piles), near = o => (x, y) => all().some(q => q !== o && Math.abs(q.x - x) < .8 && Math.abs(q.y - y) < .8);
   const go = (o, r, t) => { if (!bad(o, r)) return 0; const p = spot(g, o, t && near(o)) || spot(g, o); if (!p) return 0; [o.x, o.y] = p; return 1; }; let n = 0;
-  for (const t of g.things) if (!['fence', 'wood', 'gate', 'floor', 'roof'].includes(t.k)) n += go(t, 0, 1); for (const q of g.piles) if (!(q.bike > 3)) n += go(q, 0, 1);
+  for (const t of g.things) if (!['fence', 'wood', 'gate', 'steel', 'floor', 'roof'].includes(t.k)) n += go(t, 0, 1); for (const q of g.piles) if (!(q.bike > 3)) n += go(q, 0, 1);
   for (const z of g.z) if (z.st !== 'dead' && go(z, .25)) { z.tx = z.sx = z.x; z.ty = z.sy = z.y; if (z.wx != null) z.wx = null; n++; }
   for (const p of g.ps) if (!p.bike) n += go(p, .3); for (const o of g.pins.concat(g.notes, g.stash || [])) n += go(o, 0); for (const b of g.birds.concat(g.dog || [])) if (go(b, .2)) { b.tx = b.x; b.ty = b.y; n++; } return n;
 }

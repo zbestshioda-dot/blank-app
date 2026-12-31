@@ -13,15 +13,17 @@ const HALF = { [CART]: [.5, .3], 1: [.4, .2], 2: [.75, .3], 3: [1.75, .82], 4: [
 const h = (n, s) => { let v = Math.imul(n ^ s * 7919, 1274126177); v ^= v >>> 15; return (Math.imul(v, 2246822519) >>> 0) / 4294967296; };
 // หาที่ว่างกลางแจ้งใกล้จุดนั้น
 function spot(g, x0, y0, m) { for (let r = 0; r < 6; r += .5) for (let k = 0; k < 12; k++) { const x = x0 + Math.cos(k * .524) * r, y = y0 + Math.sin(k * .524) * r; if (g.free(x, y, m) && g.inside(x, y) < 0) return [x, y]; } return null; }
-function carts(g, seed) { g.carts = 1; WAGON.forEach(([x, y, f], i) => { const at = spot(g, x, y, .5); if (at) g.piles.push({ id: 'p' + g.tid++, x: at[0], y: at[1], items: [], n: 999, bike: CART, by: -1, fl: f ?? (h(i + 41, seed) < .5 ? 1 : 0), a: +(h(i + 7, seed) * 6.28).toFixed(2), u: 0, name: CLASS[CART].name }); }); }
-function spawn(g, seed) {
+function carts(g, seed, list = WAGON, n0 = 0) { g.carts = 1; list.forEach(([x, y, f], i) => { i += n0; const at = spot(g, x, y, .5); if (at) g.piles.push({ id: 'p' + g.tid++, x: at[0], y: at[1], items: [], n: 999, bike: CART, by: -1, fl: f ?? (h(i + 41, seed) < .5 ? 1 : 0), a: +(h(i + 7, seed) * 6.28).toFixed(2), u: 0, name: CLASS[CART].name }); }); }
+function spawn(g, seed, list = AT, n0 = 0) {
   g.wheels = 1; for (const o of g.m.props.filter(o => o.k === 'bike' && !o.gone)) g.rid(o);
-  AT.forEach(([x0, y0, f], i) => { const at = spot(g, x0, y0, .45); if (!at) return; const q = h(i + 11, seed); g.piles.push({ id: 'p' + g.tid++, x: at[0], y: at[1], items: [], n: 999, bike: 1, by: -1, fl: f ?? (q < .35 ? 0 : q < .7 ? 1 : q < .85 ? 2 : 3), a: +(h(i, seed) * 6.28).toFixed(2), u: 0, name: NAME }); });
+  list.forEach(([x0, y0, f], i) => { i += n0; const at = spot(g, x0, y0, .45); if (!at) return; const q = h(i + 11, seed); g.piles.push({ id: 'p' + g.tid++, x: at[0], y: at[1], items: [], n: 999, bike: 1, by: -1, fl: f ?? (q < .35 ? 0 : q < .7 ? 1 : q < .85 ? 2 : 3), a: +(h(i, seed) * 6.28).toFixed(2), u: 0, name: NAME }); });
 }
 const of = (g, p) => p.bike ? g.piles.find(q => q.id === p.bike) : null, free = q => q.bike && q.by < 0;
 const heavy = (q, w) => q.items.reduce((a, e) => a + w(e.k) * e.n, 0);
 // ใส่ตะกร้าได้อีกกี่ชิ้น
-const fits = (q, k, w) => q.bike ? Math.max(0, Math.floor((CLASS[q.bike].load - heavy(q, w) + 1e-6) / w(k))) : 1e9;
+// ช่องเก็บที่จำกัดน้ำหนัก: รถทุกคัน กับลังและตู้ของที่พัก (store.js) · ตู้ในเมืองกับกองที่พื้น = null ไม่จำกัด
+const BOX = { chest: { name: 'ลังไม้', load: 60 }, locker: { name: 'ตู้เหล็ก', load: 140 } }, box = q => q.bike ? CLASS[q.bike] : q.ch ? BOX[q.ch] : null;
+const fits = (q, k, w) => box(q) ? Math.max(0, Math.floor((box(q).load - heavy(q, w) + 1e-6) / w(k))) : 1e9;
 const bad = q => q.fl & 1 ? 'ยางแบน ต้องใช้เทปปะ 1 ม้วน' : q.fl & 2 ? 'โซ่หลุด ต้องใช้ค้อนหรือชะแลง' : '';
 const ready = (g, p, q) => q.fl & 1 ? g.has(p, 'tape') > 0 : g.tool('hit');
 const riders = (g, q) => g.ps.filter(p => p.bike === q.id), out = (q, x, y) => { const C = Math.cos(q.a), S = Math.sin(q.a), a = x - q.x, b = y - q.y; return [Math.abs(a * C + b * S - (OFF[q.bike] || 0)) - HALF[q.bike][0], Math.abs(b * C - a * S) - HALF[q.bike][1]]; };
@@ -42,5 +44,5 @@ function ahead(g, p) { const C = Math.cos(p.a), S = Math.sin(p.a); for (const d 
 const pace = (q, w) => PUSH * (1 - .25 * Math.min(1, heavy(q, w) / CLASS[CART].load));
 // ทุกก้าว: รถตามคนขี่ ใครล้ม ถูกจับ หลับ หรือหลุดออกไป รถล้มอยู่ตรงนั้น
 function follow(g) { const boat = p => { const q = of(g, p); return !!q && q.bike > 3; }; for (const p of g.ps) if (p.bike && !boat(p) && (p.st || p.away || p.slp || p.grabs.length)) { off(g, p); if (p.grabs.length) { const o = g.p; g.p = p; g.emit({ k: 'fell', n: '' }); g.p = o; } } for (const q of g.piles) if (q.bike && q.by >= 0) { const p = g.ps.find(p => p.id === q.by); if (!p || p.bike !== q.id) q.by = -1; else { [q.x, q.y] = q.bike < 1 ? ahead(g, p) : [p.x, p.y]; q.a = p.a; } } for (const p of g.ps) if (p.bike && p.pas) { const q = of(g, p); if (q) { [p.x, p.y] = seated(q, p.pas); if (p.pas < 2) p.a = q.a; } else p.bike = ''; } }
-const BIKE = { CART, PUSH, WAGON, carts, ahead, pace, spawn, of, free, heavy, fits, bad, ready, on, off, follow, riders, room, gap, touch, seated, CLASS, HALF, SEAT, OFF, LOAD, NAME, AT }; if (typeof module !== 'undefined') module.exports = BIKE; else root.BIKE = BIKE;
+const BIKE = { box, spot, CART, PUSH, WAGON, carts, ahead, pace, spawn, of, free, heavy, fits, bad, ready, on, off, follow, riders, room, gap, touch, seated, CLASS, HALF, SEAT, OFF, LOAD, NAME, AT }; if (typeof module !== 'undefined') module.exports = BIKE; else root.BIKE = BIKE;
 })(typeof window !== 'undefined' ? window : globalThis);
