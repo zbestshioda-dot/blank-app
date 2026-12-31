@@ -318,8 +318,8 @@ function paintHud() {
   paintQuestBox();
   // status pills (icons from the UI sheet where we have one)
   const ic = (f, alt) => f ? `<img src="assets/ui/${f}.png" alt="">` : alt;
-  const DZ_IC = { cold: 'i_cold', flu: 'i_cold', poison: 'i_belly', insomnia: 'i_sleepy', exhaust: 'i_sad', malnut: 'i_meal' };
-  const chips = (me.dz || []).map(d => `<span class="chip bad" data-dz="${d}">${ic(DZ_IC[d], G.diseases[d].icon)} ${G.diseases[d].name}</span>`);
+  const DZ_IC = { cold: 'cold', flu: 'cold', poison: 'belly', insomnia: 'sleepless', exhaust: 'tired', malnut: 'hungry' };
+  const chips = (me.dz || []).map(d => `<span class="chip bad" data-dz="${d}">${DZ_IC[d] ? `<img src="assets/lbi/dz_${DZ_IC[d]}.webp?v=1" alt="">` : G.diseases[d].icon} ${G.diseases[d].name}</span>`);
   if (me.awake > 32 * 60 && !(me.dz || []).includes('insomnia')) chips.push(`<span class="chip warnc" data-dz="_sleepy">${ic('i_sleepy')} ง่วงนอน</span>`);
   if (me.happy < 20) chips.push(`<span class="chip bad" data-dz="_sad">${ic('i_sad')} ซึมเศร้า</span>`);
   if (me.craving) chips.push(`<span class="chip crave" data-dz="_crave">${ic('i_bulb')} อยากกิน${itemIco(me.craving.item, 24, 18)}${esc(G.items[me.craving.item].name)}</span>`);

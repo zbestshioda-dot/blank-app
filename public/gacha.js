@@ -1,7 +1,7 @@
 'use strict';
 // 🎱 the gacha machine (part of game.js: the server puts it back in place, see server/static.js). server/gacha.js decides and keeps everything; this only shows it.
 // Art: assets/gacha + phone tile, cut by tools/cut_gacha.py. FN.gacha() opens the window, gachaMsg(m) takes what the server says, gcShow(res) plays the capsules.
-const GC_V = 1, GC = { m: null, tb: null, tap: 0 };   // m = the last state from the server, tb = prizes + chances (sent once)
+const GC_V = 2, GC = { m: null, tb: null, tap: 0 };   // m = the last state from the server, tb = prizes + chances (sent once)
 const GC_CAP = [['แคปซูลเทา', '#aeb6bd'], ['แคปซูลน้ำเงิน', '#7fa8e6'], ['รางวัลรอง', '#cf9cea'], ['รางวัลใหญ่', '#ffd257']];
 const gcOn = () => !!(G?.gacha || me?.admin);   // admins only until one of them opens it for everyone
 const gcImg = (n, c = '') => `<img class="${c}" src="assets/gacha/${n}.webp?v=${GC_V}" alt="">`;

@@ -36,7 +36,7 @@ function paperPanel() {
       <div class="npSide">${p.rich.length ? sec('npRich', 'เศรษฐีประจำเมือง', `<ol>${pod(1)}${pod(0)}${pod(2)}</ol>`) : ''}
       ${p.bday.length ? sec('npBd', 'วันเกิดวันนี้', p.bday.map(b => `<div class="npBo">${folkFace({ name: b }, 58)}<div><b>${esc(b)}</b><p>ให้ของขวัญวันนี้ได้ความสนิท x2</p></div></div>`).join('')) : ''}</div>
     ${sec('npAds', 'ประกาศจากชาวเมือง', `<div class="npAg">${gold.slice(1).map(npAd).join('')}${ads.map(npAd).join('')}${panel?.npw ? '' : `<button class="npAd add" data-m="${esc(JSON.stringify({ fn: 'npWrite' }))}"><i>✏️</i><div><p>ลงประกาศของคุณ</p><b>เริ่มที่ 2,000 LC</b></div></button>`}</div>${panel?.npw ? npDesk() : ''}`)}
-    <div class="npCou"><div class="npCo"><img src="assets/bld/i_lantern.webp" alt=""><div><b>ตลาดนัดหน้าศาลาประชาคม</b><p>ทุกวัน 12:00–13:00 และ 21:00–22:00 ของมีจำกัด</p>${go('นำทาง', { fn: 'guide', key: 'square' })}</div></div>
+    <div class="npCou"><div class="npCo"><img src="assets/lbi/lantern.webp?v=1" alt=""><div><b>ตลาดนัดหน้าศาลาประชาคม</b><p>ทุกวัน 12:00–13:00 และ 21:00–22:00 ของมีจำกัด</p>${go('นำทาง', { fn: 'guide', key: 'square' })}</div></div>
       <div class="npCo"><img src="assets/bld/ad_bench.webp" alt=""><div><b>ม้านั่งที่มีชื่อคุณ</b><p>ทุกคนที่เดินผ่านจะเห็นชื่อคุณลอยอยู่บนม้านั่ง</p>${go('จองม้านั่ง', { fn: 'openSpon' })}</div></div></div></div></div>`;
 }
 function npDraw(c) {   // people of the paper, on their own small canvas (as sharp as the screen)

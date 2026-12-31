@@ -95,7 +95,7 @@ const dsNum = n => n.toLocaleString('en-US'), dsDays = u => Math.max(0, Math.cei
 const dsCan = (p, to) => !(p.kind === 'outfit' && payRes.hasAngel && !to) && !(p.kind === 'starter' && (payRes.stBuy || to)) && !(p.kind === 'pass' && (payRes.prem && !to || !payRes.tpOn));
 const dsBonus = (p, to) => !p.kind && payRes.first && !to ? Math.round(p.gems * payRes.bonus) : 0;
 const dsBase = () => payRes.packs.filter(p => !p.kind).reduce((a, p) => p.thb < a.thb ? p : a), dsMore = p => p.gems / p.thb / (dsBase().gems / dsBase().thb);   // diamonds per baht against the smallest pack: the only "better value" this shop ever claims
-const dsPic = (p, big) => p.kind === 'outfit' ? '<canvas data-wear="angel" width="220" height="220"></canvas>' : p.kind === 'title' ? big ? '<canvas class="dsMe" data-pp="title"></canvas>' : `<span class="dsTtl">${titleHtml(G.payTitle?.title || 'ผู้สนับสนุนเมือง', 8)}</span>` : `<img src="assets/${{ card: 'ui/c_month', pass: 'gemshop/pass', rename: 'ui/c_rename' }[p.kind] || 'gemshop/' + p.id}.webp?v=2" alt="">`;
+const dsPic = (p, big) => p.kind === 'outfit' ? '<canvas data-wear="angel" width="220" height="220"></canvas>' : p.kind === 'title' ? big ? '<canvas class="dsMe" data-pp="title"></canvas>' : `<span class="dsTtl">${titleHtml(G.payTitle?.title || 'ผู้สนับสนุนเมือง', 8)}</span>` : `<img src="assets/${{ card: 'ui/c_month', pass: 'gemshop/pass', rename: 'ui/c_rename' }[p.kind] || 'gemshop/' + p.id}.webp?v=3" alt="">`;
 function dsText(p) {   // [name, what you get, one more true line]
   const k = p.kind;
   return k === 'starter' ? ['แพ็กมือใหม่', `💎${p.gems} + ไข่สัตว์เลี้ยง ${p.eggs} ใบ`, `ได้เพชร ${dsMore(p).toFixed(1)} เท่าของแพ็กปกติ<br>ซื้อได้ครั้งเดียว`]
@@ -120,7 +120,7 @@ function shopHtml() {
   if (open) {
     const top = [dsPack('starter'), (!dsCard() || dsDays(me.card.until) <= R.rnD) && dsPack('month'), dsPack('tpass'), dsPack('angel'), dsPack('month')].find(p => p && dsCan(p)), gems = R.packs.filter(p => !p.kind), best = gems.reduce((a, p) => dsMore(p) > dsMore(a) ? p : a), [n, g, w] = dsText(top);   // on top: the best deal this player can still buy
     goods = `<button class="dsTop" data-m="${dsGo(top)}"><span class="dsPic">${dsPic(top, 1)}</span><span class="dsTx"><b>${n}</b><strong>${g}</strong><small>${dsOwn(top) || w}</small></span><span class="dsPz">฿${top.thb}</span></button>
-      <div class="dsH"><b>เติมเพชร</b>${bal}</div>${R.first ? `<div class="dsFirst"><img src="assets/gemshop/first.webp?v=2" alt=""><span><b>เติมครั้งแรก แถมเพิ่ม ${Math.round(R.bonus * 100)}%</b><small>จำนวนด้านล่างรวมของแถมแล้ว ใช้ได้ครั้งเดียว</small></span></div>` : ''}
+      <div class="dsH"><b>เติมเพชร</b>${bal}</div>${R.first ? `<div class="dsFirst"><img src="assets/gemshop/first.webp?v=3" alt=""><span><b>เติมครั้งแรก แถมเพิ่ม ${Math.round(R.bonus * 100)}%</b><small>จำนวนด้านล่างรวมของแถมแล้ว ใช้ได้ครั้งเดียว</small></span></div>` : ''}
       <div class="dsPacks">${gems.map(p => { const [a, b] = dsText(p), m = Math.round(dsMore(p) * 100 - 100); return `<button class="dsPack${p === best ? ' best' : ''}" data-m="${dsGo(p)}"><span class="dsPic">${dsPic(p)}</span>${m > 0 ? `<i>${p === best ? 'คุ้มสุด ' : ''}+${m}%</i>` : ''}<b>${a}</b><small>${b}</small><span class="dsPz">฿${p.thb}</span></button>`; }).join('')}</div>
       ${gems.length > 1 ? `<div class="dsNote">+% = ได้เพชรต่อบาทมากกว่าแพ็ก ฿${dsBase().thb}</div>` : ''}
       ${R.vip ? `<div class="dsList dsGoTo"><button class="dsRow" data-m="${esc(JSON.stringify({ fn: 'open', kind: 'vip' }))}"><span class="dsPic"><img src="assets/ui/pi_crown.webp?v=2" alt=""></span><span class="dsTx"><b>${lv ? 'VIP ' + lv : 'VIP สะสม'}</b><small>${nx ? `เติมสะสมอีก ฿${dsNum(nx.thb - (R.paid || 0))} ถึง VIP ${nx.lv} รับ 💎${nx.gems}` : 'ถึงขั้นสูงสุดแล้ว'}</small></span><span class="dsPz">ดู</span></button></div>` : ''}
@@ -183,7 +183,7 @@ Object.assign(FN, {
 function offerPop(m) {
   if ($('#payBan') || panel?.kind === 'topup') return;
   const pk = m.pk, el = document.createElement('div'); el.id = 'payBan'; el.className = 'dsOff';
-  el.innerHTML = `<div class="pbBox"><button class="pbX" title="ปิด">✕</button>${m.why === 'lv' ? '<small>เลเวลอัปแล้ว!</small>' : ''}<b>${esc(pk.name)}</b><img src="assets/gemshop/starter.webp?v=2" alt="">
+  el.innerHTML = `<div class="pbBox"><button class="pbX" title="ปิด">✕</button>${m.why === 'lv' ? '<small>เลเวลอัปแล้ว!</small>' : ''}<b>${esc(pk.name)}</b><img src="assets/gemshop/starter.webp?v=3" alt="">
     <strong>💎${pk.gems} + ไข่สัตว์เลี้ยง ${pk.eggs} ใบ</strong><small>ซื้อได้ครั้งเดียวต่อบัญชี</small><button class="pbGo">แค่ ฿${pk.thb} ดูเลย</button></div>`;
   const close = () => el.remove();
   el.querySelector('.pbX').onclick = close; el.onclick = e => { if (e.target === el) close(); };

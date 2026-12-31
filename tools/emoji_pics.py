@@ -45,7 +45,7 @@ MAP = {
 MAP.update({e: 'own:' + n for n, s in dict(cart='🛒', paper='📄', rename='✏ ✍', bike='🚲', extinguisher='🧯', chatlove='💌', mail='✉ 📨 📩', naga='🐉 🐲', stew='🍲', scissors='✂', hook='🪝', virus='🦠 🫁', pulse='💓 🫀', biohazard='☣', zombie='🧟', brain='🧠',
   run='🏃', thread='🧵 🧶', walk='🚶 👣', book='📔 📕', hall='🏛', horn='📢 📣 📯', film='🎬 🎞', angel='😇 👼', leaves='🍂 🍁', plant='🪴', ticket='🎟 🎫', durian='🍈', cave='🕳', tarot='🎴', claw='🪅', bus99='🚍', e2='😜', e4='😘', e5='☺', e6='😢 🥺 🥲 🥹', e9='😵', e10='😠', e13='🤩', e16='😅', e22='🫰').items() for e in s.split()})
 # 🎨 1 Jan: the game's bright pictures take the place of the older, duller ones (user: one set). Codex's emoji sheets (cut_icons.py) win over this list, the owner's 100 icons over both
-NEW = dict(x.split('=') for x in '''🏦=nlt/act/bank 🧺=nlt/act/basket 🏀=nlt/act/basketball 📚=nlt/act/books 🚗=nlt/act/car 🏙=nlt/act/city 📋=nlt/act/clipboard 🍸=nlt/act/cocktail 🧁=nlt/act/cupcake 🎲=nlt/act/dice 🚪=nlt/act/door
+NEW = dict(x.split('=') for x in '''👗=lbi/outfit 🏦=nlt/act/bank 🧺=nlt/act/basket 🏀=nlt/act/basketball 📚=nlt/act/books 🚗=nlt/act/car 🏙=nlt/act/city 📋=nlt/act/clipboard 🍸=nlt/act/cocktail 🧁=nlt/act/cupcake 🎲=nlt/act/dice 🚪=nlt/act/door
  🏡=nlt/act/estate 🎡=nlt/act/ferris 🎓=nlt/act/grad 🏋=nlt/act/gym 🔨=nlt/act/hammer 🏒=nlt/act/hockey 🏥=nlt/act/hospital 🏠=nlt/act/house 🕹=nlt/act/joystick 🪔=nlt/act/lamp 🏮=nlt/act/lantern
  🛗=nlt/act/lift 🪷=nlt/act/lotus 🎤=nlt/act/mic 🍜=nlt/act/noodle 🏢=nlt/act/office 🍳=nlt/act/pan 🐾=nlt/act/paw 🍽=nlt/act/plate 🐶=nlt/act/puppy 🏎=nlt/act/racecar 🎣=nlt/act/rod_idle 🏬=nlt/act/shop
  🪧=nlt/act/sign 🚨=nlt/act/siren 🎰=nlt/act/slot 🛋=nlt/act/sofa 🪜=nlt/act/stair 🧸=nlt/act/teddy 🛕=nlt/act/temple 🌳=nlt/act/tree 🏆=nlt/act/trophy 💒=nlt/act/wedding 🎄=nlt/act/xmas

@@ -133,3 +133,4 @@ html body #panel#panel#panel#panel .fcHere .r2{border-color:#2e9e3a!important}ht
 .fcHere img{width:40px;height:30px;object-fit:contain}.fcHere button:not(.on) img{filter:brightness(0) opacity(.3)}
 @media (prefers-reduced-motion:reduce){.lbGo,.lbSeeC{animation:none!important}.lbLeaf,.lbCast,.lbUnder,.lbFace::after{animation-duration:.01s!important}}
 /* 📖 end of Life Book */
+html body #panel#panel#panel#panel .lbI{position:static;display:block;width:30px;height:30px;object-fit:contain;filter:none}html body #panel#panel#panel#panel .lbook.low .lbTab .lbI{width:22px;height:22px}
