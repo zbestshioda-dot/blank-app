@@ -263,6 +263,7 @@ function onTap(sx, sy) {
   const c = camera(), wx = (sx + c.x) / TS, wy = (sy + c.y) / TS, m = P.get(myId); if (!m) return;
   const here = areaOf(m.x, m.y)?.id, myRoom = roomOf(m.x, m.y);
   if (here === 'town' && tapPlazaStatue(wx, wy)) return;
+  if (pickTap(wx, wy)) return;   // 🧺 garden.js: a ripe plant of mine, before the pets and guests who walk over it (1 Jan, bug report)
   for (const q of [...PETST.values(), ...(myRoom?.rk === 'petshop' ? shopPets(myRoom) : [])]) {   // petting a pet (yours, someone's or the shop's) makes it hop happily
     if (PETST.get(q.owner) === q && roomOf(q.x, q.y)) continue;   // (pets are hidden indoors)
     if (areaOf(q.x, q.y)?.id !== here || Math.hypot(q.x - wx, (q.y - .35 - (q.up || 0)) - wy) > .6) continue;
@@ -271,7 +272,6 @@ function onTap(sx, sy) {
   if (GVA.act.length && gstTap(wx, wy)) return;   // 🌼 guestview.js
   if (WT.act.length && wtTap(wx, wy)) return;   // 📅🃏 meetview.js
   if (hpTap(wx, wy)) return;   // 🏠 homepets.js
-  if (pickTap(wx, wy)) return;   // 🧺 garden.js: a ripe plant of mine
   if (GZ.a && gzTap(wx, wy)) return;   // 🧟 gardzombie.js
   if (PKR.a && pkTap(wx, wy)) return;   // 🧺 picker.js
   if (HNY.near.length && hnTapY(wx, wy)) return;   // 🐔 henview.js

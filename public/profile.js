@@ -32,7 +32,8 @@ function paintPortrait() {
   const box = im.parentElement, f = me?.frame ?? -1; let el = box.querySelector('.pfx');
   box.classList.toggle('hasFrame', f >= 0);
   if (f < 0) { el?.remove(); return; }
-  const sz = Math.round(im.getBoundingClientRect().width * 1.62) || 100, html = frameHtml(f, sz);
+  // offsetWidth = the photo as laid out: the size on the screen has the HUD's zoom and the photo's own shrinking in it, the frame grew over the bars on big screens (1 Jan, bug report)
+  const sz = Math.round(im.offsetWidth * 1.62) || 100, html = frameHtml(f, sz);
   if (!el || el.dataset.k !== f + ':' + sz) { el?.remove(); box.insertAdjacentHTML('beforeend', html); }
 }
 // a profile frame drawn over a photo of size ~ sz/1.6 centred in the same box (the frame's hole sits on the centre)
