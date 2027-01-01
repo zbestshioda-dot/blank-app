@@ -26,12 +26,13 @@ function placeBan(now) {   // walked or warped into another place -> its name fo
   if (now - PB.t < 300 || !G || !me) return; PB.t = now;
   const s = P.get(myId); if (!s) return;
   const A = G.areas.find(r => r.in && s.x >= r.x && s.x < r.x + r.w && s.y >= r.y && s.y < r.y + r.h) || areaOf(s.x, s.y);
+  const own = A?.yard && wd?.houses?.[A.house]?.[0]; if (A?.yard && !own && now - (PB.y ||= now) < 3000) return; PB.y = 0;   // the owner's name comes a moment after you
   const ds = A && distAt(A.id, s.x, s.y), key = A && A.id + (ds ? '|' + ds.id : '');
   if (!A || key === PB.id) return; const first = !PB.id; PB.id = key; if (first || !A.name) return;
   const k = ds ? ds.id : key, old = PB.seen[k] || -1e9; if (now - old < SIGN_GAP) return;   // back and forth over a border: quiet
   PB.seen[k] = now;
   if (ds) { const full = 'ย่าน' + ds.n, en = window.tr ? window.tr(full) : full; placeSign(en === full ? ds.n : en, { pre: en === full ? 'ย่าน' : '', e: ds.id }); if (ds.g && now - (PB.seen['g' + k] || -1e9) > TURF_GAP) { PB.seen['g' + k] = now; turfPaint(ds.g); } return; }
-  placeSign(A.yard && wd?.houses?.[A.house]?.[0] ? 'บ้าน' + wd.houses[A.house][0] : A.name, { e: A.yard ? 'housing' : A.id });
+  placeSign(own ? A.house === me.house ? 'บ้านของฉัน' : `บ้านของ ${own}` : A.name, { e: A.yard ? 'housing' : A.id });
 }
 // ---- 🎨 the gang's tag on the road
 const TURF = { c: null }, TURF_ART = new Map(), TURF_MS = 5200, TURF_U = 48;   // TURF_U: art pixels a tile, like the rest of the town

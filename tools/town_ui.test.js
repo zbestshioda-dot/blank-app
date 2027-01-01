@@ -73,8 +73,8 @@ console.log('ok   eight town endings, time slots, visible relationships, jobs, f
 
 // The global .hidden rule is !important, so inline display alone cannot show the controls.
 const bar = { classList: { toggle: (key, value) => { bar[key] = value; } } };
-const meal = { disabled: false }, water = {};
-const controls = { '#homeSocBar': bar, '#hWaterBtn': water, '#hDineBtn': meal };
+const meal = { disabled: false }, water = {}, who = {};
+const controls = { '#homeSocBar': bar, '#hWaterBtn': water, '#hDineBtn': meal, '#hWho': who };
 const home = { me: { house: 1 }, wd: { houses: [['Oak'], ['Pine'], ['']] },
   areaOf: () => ({ id: 'yard0' }), $: key => controls[key], tr };
 let tick;
@@ -109,7 +109,7 @@ tick();
 assert.equal(meal.disabled, false);
 home.me.guest = 1;
 tick();
-assert.equal(bar.hidden, true);
+assert.equal(bar.hidden, false); assert.equal(bar.gst, true); assert.match(who.textContent, /Oak/);   // a guest reads whose home it is, without the buttons
 home.me.guest = 0;
 home.me.house = 0;
 tick();

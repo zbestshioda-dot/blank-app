@@ -433,6 +433,11 @@ function drawBuildingSign(b, X, Y) {
     sign(h.label + (h.stars ? ` ⭐${h.stars}` : ''), cx, top - TS * .1, { size: TS * .26, bg: h.mine ? 'rgba(255,201,77,.95)' : h.forSale ? 'rgba(40,120,70,.95)' : undefined, color: h.mine ? '#2F2119' : undefined, hang: !h.mine && !h.forSale });
     return;
   }
+  if (b.yhouse !== undefined) {   // in the yard: whose home this is, over the roof (2 Jan, user: "อยากให้เข้าแล้วรู้ว่าอยู่บ้านใคร")
+    const o = wd?.houses?.[b.yhouse]?.[0], mine = me?.house === b.yhouse;
+    if (o) sign(mine ? '🏠 บ้านของฉัน' : `🏠 บ้านของ ${o}`, cx, top - TS * .1, { size: TS * .32, bg: mine ? 'rgba(255,201,77,.95)' : undefined, color: mine ? '#2F2119' : undefined, hang: !mine });
+    return;
+  }
   if (b.deco && !b.label) return;
   if (b.renov) { sign(`🚧 ${b.label} · ปิดปรับปรุง`, cx, top - TS * .15, { size: TS * .32, bg: 'rgba(150,90,10,.92)', border: '#ffc94d88' }); return; }
   if (b.deco) { ctx.globalAlpha = .75; sign(`${b.icon} ${b.label}`, cx, top - TS * .1, { size: TS * .26, hang: 1 }); ctx.globalAlpha = 1; return; }

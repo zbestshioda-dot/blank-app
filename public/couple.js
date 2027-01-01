@@ -78,8 +78,8 @@ setInterval(() => {
   let sb = $('#homeSocBar');
   if (!sb && $('#likeBtn')) {
     sb = document.createElement('div'); sb.id = 'homeSocBar'; sb.className = 'hidden';
-    sb.style.cssText = 'position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:25;display:flex;gap:6px;pointer-events:auto';
-    sb.innerHTML = '<button type="button" id="hWaterBtn" style="padding:6px 11px;border-radius:999px;border:2px solid #3a8ad8;background:#e8f4ff;color:#154a80;font:700 12px Kodchasan,sans-serif;box-shadow:0 3px 8px rgba(0,0,0,.25);cursor:pointer">💧 รดน้ำสวนเพื่อน</button><button type="button" id="hDineBtn" style="padding:6px 11px;border-radius:999px;border:2px solid #d4892a;background:#fff4df;color:#6b3c08;font:700 12px Kodchasan,sans-serif;box-shadow:0 3px 8px rgba(0,0,0,.25);cursor:pointer">🍽️ กินข้าวบ้านเพื่อน</button>';
+    sb.style.cssText = 'position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:25;gap:5px 6px;pointer-events:auto';
+    sb.innerHTML = '<b id="hWho"></b><button type="button" id="hWaterBtn" style="padding:6px 11px;border-radius:999px;border:2px solid #3a8ad8;background:#e8f4ff;color:#154a80;font:700 12px Kodchasan,sans-serif;box-shadow:0 3px 8px rgba(0,0,0,.25);cursor:pointer">💧 รดน้ำสวนเพื่อน</button><button type="button" id="hDineBtn" style="padding:6px 11px;border-radius:999px;border:2px solid #d4892a;background:#fff4df;color:#6b3c08;font:700 12px Kodchasan,sans-serif;box-shadow:0 3px 8px rgba(0,0,0,.25);cursor:pointer">🍽️ กินข้าวบ้านเพื่อน</button>';
     document.body.appendChild(sb);
     for (const [id, op] of [['#hWaterBtn', 'water'], ['#hDineBtn', 'dine']]) {
       $(id).onclick = () => {
@@ -91,7 +91,8 @@ setInterval(() => {
       };
     }
   }
-  sb?.classList.toggle('hidden', !vis || !!me?.guest);
+  sb?.classList.toggle('hidden', !vis); sb?.classList.toggle('gst', !!me?.guest);   // (a guest reads whose home it is, without the buttons)
+  const who = vis && $('#hWho'), name = who && tr(`🏠 บ้านของ ${host}`); if (who && who.textContent !== name) who.textContent = name;
   if (sb && vis && !me.guest) updateHomeActions(i);
 }, 1000);
 $('#likeBtn').onclick = () => { FX.play('click'); send({ t: 'homelike' }); };
