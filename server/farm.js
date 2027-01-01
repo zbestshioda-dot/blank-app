@@ -5,8 +5,8 @@ const growMul = (rain, drought, tier) => (rain ? 0.5 : drought ? 1.6 : 1) * (1 -
 // soil tiles cost a third of the seed price each, rounded up per tile; energy: 0.8 a tile, at least 2
 const soilCost = (seed, n) => ({ seed: Math.ceil(seed / 3), cost: Math.ceil(seed / 3) * n, energy: Math.max(2, Math.ceil(n * .8)) });
 // ⛏️ digging your own soil with a hoe (bought once): 2 energy a cell, the dug cell is a free soil tile (worth nothing when thrown away)
-const HOE_PRICE = 500, DIG_EN = 5, WATER_EN = 1, DIG_MAX = 60, DIG_MORE = 5;   // DIG_MORE = cells more for every far zone of the yard (28 Dec)
-const digMax = a => DIG_MAX + DIG_MORE * (a.yz || []).filter(z => z >= 9).length;
+const HOE_PRICE = 500, DIG_EN = 5, WATER_EN = 1, DIG_MAX = 60, DIG_MORE = 10;   // DIG_MORE = cells more for every zone of the yard that was bought (2 Jan, a player asked: it was 5, and nothing for the first six)
+const digMax = a => DIG_MAX + DIG_MORE * (a.yz || []).length;
 // 🚿 the can waters one cell at a time, never a whole bed (user-set 24 Dec): 1 energy a cell, so a bed costs what the old whole-bed button took (it was 5 a cell by hand)
 // 🧺 the town market pays half the market price for home-grown produce (the farm buyer's old rate: that map is gone), other goods 30%
 const CROP_RATE = .5;
