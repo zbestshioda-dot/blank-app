@@ -109,9 +109,10 @@ function drawPlayer(p, X, Y, t) {
   // little emote sprites from the sheet: dizzy when sick or knocked out, a light bulb over your head when you crave something
   const emote = pose === 'hosp' || pose === 'veg' || (p.dz || []).length ? '💫' : mine && me?.craving ? '💡' : pose === 'seat' ? '❤️' : null;
   if (emote) { ctx.font = `${Math.round(TS * .38)}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.fillText(emote, px + TS * .42, top + TS * .05 + Math.sin(t / 300) * 3); }
-  const badge = pose === 'jail' ? '⛓️' : pose === 'study' ? '📖' : pose === 'gym' ? '💪' : p.sg > Date.now() + clockOff ? '🎤' : dkLv(p) === 2 ? '🥴' : p.sad ? '😞' : '';
+  const badge = pose === 'jail' ? '⛓️' : pose === 'study' ? '📖' : pose === 'gym' ? '💪' : p.sg > Date.now() + clockOff ? '🎤' : p.sad ? '😞' : '';
   if (badge) { ctx.font = `${Math.round(TS * .42)}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.fillText(badge, px - TS * .42, top + Math.sin(t / 300) * 3); }
-  if (pose === 'rest') drawZzz(px + TS * .3, top + TS * .2, now0, (+p.id || 0) % 7); else if (bed) drawZzz(px - TS * .45, py0 - TS * .8, now0, (+p.id || 0) % 7);
+  if (pose === 'rest') PFX.loop('zzz', px + TS * .3, top + TS * .25, now0, (+p.id || 0) % 7); else if (bed) PFX.loop('zzz', px - TS * .45, py0 - TS * .8, now0, (+p.id || 0) % 7);
+  else if (dkLv(p) === 2) PFX.loop('dizzy', px, top + TS * .2, now0, (+p.id || 0) % 7);
   if (fxA) drawWalkAuraFront(p, px, py0, t, fxA);
   nameAndBubble(p, px, (umb ? top - TS * .42 : top) - ((p.hh && p.hd || p.fUp) && !lying && !sitting && !fo ? TS * 1.1 : 0), mine, t);   // (🙌 above what's carried on the head)
 }
