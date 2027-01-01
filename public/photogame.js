@@ -10,7 +10,7 @@ function pgAt(s, ms, L) {   // -> { x, go: which way it walks (0 = standing), po
 }
 function pgPet(g, id, x, y, h, o, t) {
   const m = PET_AT?.pets[id]; if (!m || !petGet()) return; const C = PET_AT.cell, grp = o.go ? 2 : 0, fr = o.go ? Math.floor(t / 110) % Math.max(1, m.n[grp]) : 0, up = o.pose ? Math.abs(Math.sin(t / 130)) * h * .14 : o.go ? Math.abs(Math.sin(t / 110)) * h * .03 : 0, sq = o.pose ? 1 + Math.sin(t / 65) * .03 : 1;
-  g.save(); g.translate(x, y - up); if (o.go && (o.go < 0) !== PET_FACE_L.has(id)) g.scale(-1, 1); g.imageSmoothingEnabled = true; petDraw(g, (grp * 4 + fr) * C, m.row * C, C, C, -h / 2 * sq, -h * .97 / sq, h * sq, h / sq); g.restore();
+  g.save(); g.translate(x, y - up); if (o.go && o.go < 0) g.scale(-1, 1); g.imageSmoothingEnabled = true; petDraw(g, (grp * 4 + fr) * C, m.row * C, C, C, -h / 2 * sq, -h * .97 / sq, h * sq, h / sq); g.restore();
 }
 function phGame(el, s, head, done) {
   runArt(); el.classList.add('mgPh'); const pet = PG_PET[s.subj], id = pet && pet[(s.K[0][1] * 1000 | 0) % pet.length], call = PG_CALL[s.subj] || ['👋', 'ยิ้มหน่อย!'], R = s.K[0][1] * 1e4 | 0;

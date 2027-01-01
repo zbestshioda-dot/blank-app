@@ -142,7 +142,7 @@
 |---|---|---|---|
 | บ้าน | ขยายบ้าน จัดของ คลัง ประกวดบ้าน ชาบู | `homeup.js` `furnrot.js` `box.js` `homes.js` `shabu.js` `town_home.js` `data_homes.js` `data_yards.js` `data_furniture.js` | `myhome.js` `homedeco.js` `decoview.js` `homesview.js` `aquarium.js` |
 | สวน | ขุด หว่าน รดน้ำ เก็บทีละช่อง | `farm.js` `dig.js` `town_picker.js` | `garden.js` `digfx.js` `toolbtn.js` `soilview.js` (หน้าต่างแปลงดิน 3 แท็บ) `gardzombie.js` (🧟 พี่เปื่อย คนสวนที่จ้างมา) `picker.js` (🧺 ป้าสอย คนเก็บผัก) |
-| สัตว์เลี้ยง | ดูแล ผสมพันธุ์ที่ลุงทุ่ง | `breed.js` `town_breed.js` `data_pets.js` | `petview.js` `homepets.js` (🏠 เดินเล่นในบ้าน) `breedview.js` |
+| สัตว์เลี้ยง | ดูแล ผสมพันธุ์ที่ลุงทุ่ง | `breed.js` `town_breed.js` `data_pets.js` | `petview.js` `petpic.js` (รูปในหน้าต่าง) `homepets.js` (🏠 เดินเล่นในบ้าน) `breedview.js` |
 | ตกปลา | จังหวะตวัด สู้ปลา ปลาหายาก 54 ชนิด | `fishfight.js` `rarefish.js` `town_fishing.js` `data_fish.js` `data_play.js` | `fishing.js` `fishart.js` |
 
 ### คนกับคน

@@ -3,6 +3,7 @@
 // the pop-up shows the top 3 lines once per player (check: node tools/news.test.js). Updates of Last life are told in Last life, never here (user-set 30 Dec): ngiap/public/js/town/news.js. Loaded before game.js, which uses NEWS.
 // go: ['s:capsule', '', 'w:guests'] = the "ลองเลย" button of each line, in order ('' = none): 't:' stamp of the town book, 's:' station, 'w:' window, 'p:x,y' place in town. Every new entry about something to do gets one.
 const NEWS = [
+  { v: '2027-01-02petpic', d: '2 ม.ค.', go: ['w:pets', ''], items: ['รูปสัตว์เลี้ยงในร้าน ในหน้าสัตว์เลี้ยง และในสมุดชีวิต คมชัดทั้ง 134 ตัว', 'กระต่ายขาว แฮมสเตอร์เพชร หมาป่าสายฟ้า คาปิบาร่าทอง และน้องลายจุดสี เดินหันหน้าถูกทางแล้ว'] },
   { v: '2027-01-02shelf', d: '2 ม.ค.', go: ['w:shelf', 'w:shelf'], items: ['สมุดสะสมทุกเล่มอยู่บนชั้นเดียวกันแล้ว กดสมุดชีวิตในมือถือ เจอสมุดชีวิต สมุดเที่ยวเมือง สมุดปลา และสมุดเหรียญ', 'ใต้ชั้นมีกระดาษบอกว่าชุดไหนขาดอีกนิดเดียวจะครบ แตะแล้วเปิดหน้านั้นเลย'] },
   { v: '2027-01-02uses', d: '2 ม.ค.', go: ['w:bag'], items: ['แตะของในกระเป๋าแล้วรู้เลยว่าเอาไปทำอะไรได้ ใครขออยู่วันนี้ ทำอาหารหรือคราฟอะไรได้ กดแล้วพาไปถึงที่'] },
   { v: '2027-01-02whose', d: '2 ม.ค.', items: ['เข้าบ้านใครก็รู้ทันที มีป้ายชื่อเจ้าของบนหลังคาบ้านในสวน และตอนไปบ้านเพื่อนมีชื่อเจ้าของบ้านบนจอตลอด'] },

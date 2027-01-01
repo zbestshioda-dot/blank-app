@@ -165,7 +165,7 @@ const lbFit = (im, W, H, m, up) => g => { const k = Math.min((W - 2 * m) / im.wi
 const LB_PIC = {   // (id, W, H, m = margin for the rim, R = screen pixels per CSS px, big) → a painter once the picture is in
   f: (id, W, H, m, R, big) => { const im = lbIm(big && fishBig(id) || lbFishSrc(id)); return im && lbFit(im, W, H, m, 3); },
   t: (id, W, H, m) => { const im = lbIm(`assets/items2/${id}.webp`); return im && lbFit(im, W, H, m, 3); },
-  p: (id, W, H, m) => { const a = PET_AT?.pets[id]; if (!a || !petGet()) return null; const [bx, by, bw, bh] = petBox(a.row), k = Math.min((W - 2 * m) / bw, (H - 2 * m) / bh), n = Math.max(1, Math.ceil(k)); return g => { const t = lbCv(bw * n, bh * n), q = t.getContext('2d'); q.imageSmoothingEnabled = false; petDraw(q, bx, a.row * PET_AT.cell + by, bw, bh, 0, 0, bw * n, bh * n); g.imageSmoothingQuality = 'high'; g.drawImage(t, (W - bw * k) / 2, (H - bh * k) / 2, bw * k, bh * k); t.width = 0; }; },
+  p: (id, W, H, m) => { const p = petPic(id); if (!p) return null; const k = Math.min((W - 2 * m) / p.w, (H - 2 * m) / p.h); return g => p.put(g, W / 2, (H + p.h * k) / 2, k); },
   o: (id, W, H, m, R, big, on) => { const sh = OUTFIT_SHEET[G.outfitDefs[id]?.base || id]; if (!chImg || !CH_ATLAS || !sh || !chStill(() => svChar(sh, me.gender))) return null; return g => chStill(() => drawCharTo(g, { g: me.gender, lk: on || big ? me.look || {} : { hs: 'bald' }, of: id }, W / 2, H - m, (H - 2 * m) / 1.04 / CH_REF, 'front', 0)); },
 };
 const lbTint = (t, c) => { const s = lbCv(t.width, t.height), q = s.getContext('2d'); q.drawImage(t, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = c; q.fillRect(0, 0, s.width, s.height); return s; };

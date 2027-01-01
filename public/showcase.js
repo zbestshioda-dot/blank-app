@@ -5,11 +5,11 @@ function drawShow(c) {
   const g = c.getContext('2d'), W = c.width, H = c.height; g.clearRect(0, 0, W, H);
   if (!d.spic) { const w = Math.min(SC_W, SC_H * W / H), h = w * H / W; g.imageSmoothingEnabled = false; g.drawImage(sceneArt(d.bg), (SC_W - w) / 2, SC_H - h, w, h, 0, 0, W, H); }   // the scene (scenes.js); your own picture is the box's background
   if (d.no) return;   // only the scene (its button in ✏️ แก้ไขหน้าโชว์)
-  if (!chImg || (cs && (!atlas || !atlasImg)) || (d.pet && (!PET_AT || !petGet()))) return setTimeout(() => drawShow(c), 300);
+  if (!chImg || (cs && (!atlas || !atlasImg)) || (d.pet && !petPic(d.pet))) return setTimeout(() => drawShow(c), 300);
   const sp = cs && atlas.sprites[cs];
   if (sp) { const k = Math.min(W * .78 / sp[2], H * .62 / sp[3]); g.imageSmoothingEnabled = k < 1; g.drawImage(atlasImg, sp[0], sp[1], sp[2], sp[3], (W - sp[2] * k) / 2 - (d.pet ? 10 : 0) - (d.sl ? W * .04 : 0), H - 8 - sp[3] * k, sp[2] * k, sp[3] * k); }
-  const meta = d.pet && PET_AT.pets[d.pet];
-  if (meta) { const C = PET_AT.cell, [bx, by, bw, bh] = petBox(meta.row), k = Math.min(H * .34 / bh, W * .2 / bw); g.imageSmoothingEnabled = true; petDraw(g, bx, meta.row * C + by, bw, bh, W * (d.sl ? .65 : .74) - bw * k / 2, H - 6 - bh * k, bw * k, bh * k); }
+  const meta = d.pet && petPic(d.pet);
+  if (meta) { meta.put(g, W * (d.sl ? .65 : .74), H - 6, Math.min(H * .34 / meta.h, W * .2 / meta.w)); }
   const x0 = sp || meta ? W * (d.sl ? .39 : .42) : W / 2;   // (sl: the first players' seal hangs at the top right: everyone a step to the left)
   if (d.wg) { if (!wingsReady()) return setTimeout(() => drawShow(c), 300); const oc = ctx, ot = TS; ctx = g; TS = H * .5; try { const w = wingAt({ id: 0 }, x0, H - 6, H * .78, 'front', 'down', true, 210); g.imageSmoothingEnabled = false; wingGlow({ id: 0 }, w, 900); drawWings({ id: 0 }, w, 1500); } finally { ctx = oc; TS = ot; } }   // 🕊️
   drawCharTo(g, { g: d.g, lk: d.lk || {}, of: d.of || '' }, x0, H - 6, H * .78 / CH_REF, 'front', 0);

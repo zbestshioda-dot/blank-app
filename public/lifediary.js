@@ -56,7 +56,7 @@ function ldPaint(g, e, W, H, big) {
   const spr = (n, x, y, mw, mh) => { const s = atlas?.sprites?.[n]; if (!s || !atlasImg) { ok = false; return; } let im = atlasImg, r = s; if ((HALF_ATLAS || isHD(n)) && SHARP_OK(n, s)) { const b = bldImg(n); if (b) { im = b; r = [0, 0, b.naturalWidth, b.naturalHeight]; } else if (!BLDI.get(n)?.bad) { ok = false; return; } } pic(im, ...r, x, y, mw, mh); };
   if (o.spr) { spr(o.spr, W * .6, H * .95, W * .72, H * .88); man(faces[0], W * .2, H * .46); return ok; }
   if (o.car) { spr(`w_${o.car}_s`, W * .64, H * .94, W * .62, H * .6); man(faces[0], W * .2, H * .68); return ok; }
-  if (o.pet) { const a = PET_AT?.pets[o.pet]; if (a && petGet()) { const [bx, by, bw, bh] = petBox(a.row), k = Math.min(W * .3 / bw, H * .42 / bh); petDraw(g, bx, a.row * PET_AT.cell + by, bw, bh, W * .68 - bw * k / 2, H * .95 - bh * k, bw * k, bh * k); } else ok = false; man(faces[0], W * .38, H * .7); return ok; }
+  if (o.pet) { const p = PET_AT?.pets[o.pet] && petPic(o.pet); if (p) p.put(g, W * .68, H * .95, Math.min(W * .3 / p.w, H * .42 / p.h)); else ok = false; man(faces[0], W * .38, H * .7); return ok; }
   if (o.fish) { const im = ldIm(fishBig(o.fish) || lbFishSrc(o.fish)); if (!im) ok = false; else if (im.naturalWidth) pic(im, 0, 0, im.naturalWidth, im.naturalHeight, W * .67, H * .8, W * .52, H * .56); man(faces[0], W * .24, H * .7); return ok; }
   if (o.baby) { man(faces[0], W * .38, H * .7); if (fmOk(fmPic('baby'))) fmBaby(g, o.baby, 2, 3, W * .68, H * .95, H * .46); else ok = false; return ok; }
   if (o.who) { man(faces[0], W * .36, H * .66); man(o.who, W * .62, H * .66); return ok; }

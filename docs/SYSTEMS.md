@@ -225,6 +225,7 @@ Where a line names one of the big files that were cut again on 26 Dec, find the 
 - the sixteen windows of 24 Dec, same pieces: `mailview.js` (✉️)
 - `gangview.js` (🏴 gang: tabs, bank, party, members)
 - `petview.js` (🐾)
+- `petpic.js` (🐾 a pet in any window = `petPic(id)` → `{ w, h, put(g, x, feetY, k, f) }`, or `<canvas data-pet>` / `drawPetIcon`): its own 96 px file `assets/petbig/<id>.webp` (`python3 tools/cut_new_art.py petbig` from Codex's sheets, size = `b` in pets.json, no `b` = the small picture). **Never blow up `pets.webp` (64 px, for walking in town) in a window.** All side steps face right; a step drawn to the left goes into `TURN` of that tool. New picture → `petbig/…?v=` in petpic.js; test `tools/petpic.test.js`
 - `wardrobe.js` (🎒 bag + 👕 wardrobe, `fkSw` = switch row)
 - `itemuse.js` (🧭 2 Jan: "เอาไปทำอะไรได้" under a thing of the bag = every place that wants it, read from recipes, crafts, townsfolk and the story of the week; 3 rows, the rest after a tap; a new system that eats things adds its line to `itUses`; test tools/itemuse.test.js)
 - `jobview.js` (💼 my job + job board)

@@ -357,7 +357,6 @@ function stepPets(dt) {
   for (const id of [...PETST.keys()]) if (!P.has(id)) PETST.delete(id);
 }
 const vis0 = q => areaOf(q.x, q.y)?.id === areaOf(P.get(myId)?.x, P.get(myId)?.y)?.id;
-const PET_FACE_L = new Set(['rabbit', 'diamondham', 'thunderwolf']);
 const PET_HOP = new Set(['rabbit', 'lop', 'chick', 'alienblob', 'frog', 'slime', 'sakurabun']), PET_FLOAT = new Set(['moonjelly', 'robodog', 'ghostcat', 'cloudsheep', 'ufo', 'phoenix']);   // side frames drawn facing left (the rest face right)
 function drawPet(q, X, Y, t) {
   if (!PET_AT || !petGet()) return;
@@ -398,7 +397,7 @@ function drawPet(q, X, Y, t) {
     ctx.fillStyle = '#e74c3c'; ctx.beginPath(); ctx.arc(nx, ny, Math.max(2, TS * .05), 0, 7); ctx.fill(); ctx.restore();
   }
   ctx.save(); ctx.translate(px, py - h);
-  if (q.view === 'side' && q.flip !== PET_FACE_L.has(q.id)) ctx.scale(-1, 1);
+  if (q.view === 'side' && q.flip) ctx.scale(-1, 1);
   petDraw(ctx, (group * 4 + fr) * C, meta.row * C, C, C, -sw / 2, -sh + size * .03, sw, sh);
   ctx.restore();
   if (plv >= 10) { ctx.save(); ctx.font = `${Math.round(TS * .28)}px sans-serif`; ctx.textAlign = 'center'; ctx.fillText('👑', px, py - h - sh - TS * .04); ctx.restore(); }
@@ -435,24 +434,4 @@ function petAura(px, py, h, sh, size, t, col, ring = 1) {   // ring: 0 = none (i
   ctx.restore();
 }
 // a pet's face for the shop / bag lists
-// the drawn part of a pet's first frame (cells have empty margins that differ per animal), so every icon comes out the same size
-const PET_BOX = new Map();
-function petBox(row) {
-  let b = PET_BOX.get(row); if (b) return b;
-  const C = PET_AT.cell; b = [0, 0, C, C];
-  try {
-    const t = document.createElement('canvas'); t.width = t.height = C; const g = t.getContext('2d'); petDraw(g, 0, row * C, C, C, 0, 0, C, C);
-    const d = g.getImageData(0, 0, C, C).data; let x0 = C, y0 = C, x1 = -1, y1 = -1;
-    for (let y = 0; y < C; y++) for (let x = 0; x < C; x++) if (d[(y * C + x) * 4 + 3] > 20) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
-    if (x1 >= x0) b = [x0, y0, x1 - x0 + 1, y1 - y0 + 1];
-  } catch { }
-  PET_BOX.set(row, b); return b;
-}
-function drawPetIcon(c, id) {
-  if (!PET_AT || !petGet()) return c.isConnected && setTimeout(() => drawPetIcon(c, id), 300);   // pets.webp loads on first use (hatch pop-up may come first)
-  const meta = PET_AT.pets[id]; if (!meta) return; const g = c.getContext('2d'), C = PET_AT.cell, [bx, by, bw, bh] = petBox(meta.row);
-  g.clearRect(0, 0, c.width, c.height); g.imageSmoothingEnabled = true;
-  const k = Math.min(c.width * .72 / bw, c.height * .72 / bh);
-  petDraw(g, bx, meta.row * C + by, bw, bh, (c.width - bw * k) / 2, c.height - bh * k - c.height * .08, bw * k, bh * k);
-}
 const SKIN = ['#f3cfa6', '#e2b084', '#c98f60', '#8f5c3c'], HAIR = ['#2b1d14', '#5a3a22', '#b8692a', '#e5c15a', '#1c1c30', '#6d3b8f', '#c9473f', '#ececec'];

@@ -426,7 +426,7 @@ function bindPanel(root) {
     else drawCharTo(g, { g: me.gender, lk }, 36, 92, 86 / CH_REF, 'front', 0);
   });
   bindSpr(root); lbBind(root); ldBind(root); ctcBind(root);
-  root.querySelectorAll('[data-pet]').forEach(c => { const draw = () => { if (!PET_AT || !petGet()) return setTimeout(draw, 300); drawPetIcon(c, c.dataset.pet); }; draw(); });
+  root.querySelectorAll('[data-pet]').forEach(c => { drawPetIcon(c, c.dataset.pet); });
   if (root.querySelector('canvas[data-pp]')) ppStart();
   root.querySelectorAll('[data-wing]').forEach(wingShow);
   root.querySelectorAll('[data-show]').forEach(c => drawShow(c));
