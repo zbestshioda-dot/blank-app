@@ -174,7 +174,7 @@ function nbPwaCard() {
 // ✨ a glowing fish shadow in the lake right in front of a newcomer's spawn, until the first fish is caught
 function drawNbFish(X, Y, t) {
   if (!me?.nb || me.nb.v !== 2 || me.nb.f1 || me.cast) return;
-  const s = Date.now() / 1000, x = (74.3 + Math.sin(s * .7) * .35) * TS + X, y = (52.7 + Math.cos(s * .5) * .2) * TS + Y, a = .55 + Math.sin(s * 3) * .25;
+  const s = Date.now() / 1000, x = (74.3 + Math.sin(s * .7) * .35) * TS + X, y = (52.7 + Math.cos(s * .5) * .2) * TS + Y; if (x < -TS || y < -TS || x > VW + TS || y > VH + TS) return; const a = .55 + Math.sin(s * 3) * .25;
   ctx.save(); const g = ctx.createRadialGradient(x, y, 0, x, y, TS * .9); g.addColorStop(0, `rgba(150,250,255,${a * .8})`); g.addColorStop(1, 'rgba(150,250,255,0)');
   ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, TS * .9, 0, 7); ctx.fill();
   ctx.globalAlpha = .85; ctx.shadowColor = '#bffcff'; ctx.shadowBlur = TS * .6; ctx.fillStyle = 'rgba(25,70,105,.85)';

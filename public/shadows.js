@@ -17,7 +17,7 @@ function gfxRecover() {
   seaGround(); bmTS = edgeTS = 0; bmTmp = null; PIER_C.clear(); for (const again of KEPT) again();
   for (const m of [anCache, npcPlCache, TURF_ART, DG_ART, FM.tint, AQT.bg, MK_SIL]) m.clear();
   for (const o of [monkFr, zSilC, _auC, fwMemo]) for (const k in o) delete o[k];
-  statueArt = new WeakMap(); stSignK = wgKey = ''; nySign = MK_CV = null;
+  statueArt = new Map(); stSignK = wgKey = ''; nySign = MK_CV = null;
   cv.width = 0; resize();
 }
 let hiddenAt = 0;
