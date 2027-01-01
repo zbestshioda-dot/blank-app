@@ -5,6 +5,7 @@ const SHOP = [
   { topic: 1, p: null, name: '', text: '', url: 'https://s.shopee.co.th/7AgLkodu7C' },
   { topic: 1, p: null, name: '', text: '', url: 'https://s.shopee.co.th/2Lb5zxr637' },
   { topic: 1, p: null, name: '', text: '', url: 'https://s.shopee.co.th/3Vn3O9tlHI' },
+  { topic: 1, p: null, name: '', text: '', url: 'https://s.shopee.co.th/8KsJ959PKa' },
 ];
 // up to three for this matter, those of the planets just read first
 const shopFor = (topic, planets, list = SHOP) => list.filter(x => x.topic === topic && x.name).sort((a, b) => planets.includes(b.p) - planets.includes(a.p)).slice(0, 3);
