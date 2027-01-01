@@ -164,6 +164,9 @@ cython_debug/
 #.idea/data/
 node_modules/
 data/
+# ...but a skill's own folders are part of it (ui-ux-pro-max lost its data this way and could not search)
+!/.claude/skills/**/data/
+!/.claude/skills/**/lib/
 
 # player-save backup used once to fill a fresh volume (holds PINs, never commit)
 seed/
