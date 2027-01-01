@@ -136,6 +136,7 @@ Where a line names one of the big files that were cut again on 26 Dec, find the 
 - `memlock.js` (🔐 memory box: marks per dial, five tries, the code never leaves the server while you play)
 - `dungeon.js` (🗝️ treasure cave: the monster's next blow is shown, a press on time hits harder, a boss offers 3 relics)
 - `townplan.js` / `villageplan.js` / `templeplan.js` / `toxicplan.js` (🗺️ where everything stands on each outdoor map, laid out with `plankit.js`; tests `townplan.test.js`, `outerplans.test.js`: every spot reachable, nothing overlaps).
+- `seaplan.js` + `public/seaview.js` (🛖 2 Jan: the village on the water, map `sea` at x 368, y 0; CLOSED: `SEA.open` 0 = `teleport` in town_rooms.js lets only admins in, God mode → หมู่บ้านกลางน้ำ; no gate in town leads there). Everything stands on decks over the sea: `DECKS` = the boards, `STAGES` = which deck each repair step gives back, `SPOTS` = where the later parts happen, `ART` = the new picture's name → the old one standing in until it is in the atlas. The deck is drawn tile by tile (`deckTile`, `deckWater`), not as one long picture like the town's piers. Plan: docs/design/sea_village.md, pictures for Codex: docs/design/sea_prompts.md.
 
 ## Page (`public/`)
 - `news.js` (NEWS list, own script)

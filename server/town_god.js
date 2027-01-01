@@ -209,6 +209,7 @@ function godAct(a, m) {
     const ar = D.areaAt(x, y); if (!ar || D.blocked(x, y)) return toast(a, 'วาร์ปไปตรงนั้นไม่ได้ (ติดสิ่งกีดขวาง)', '✨', false);
     if (a.down) return; teleport(a, x, y); sendRoster(); return;
   }
+  else if (m.op === 'sea') { if (!a.down) { const g = D.GATES.sea_in; teleport(a, g.x, g.y); sendRoster(); } return; }   // 🛖 the village on the water, before it opens
   else if (m.op === 'fly') { FLY.toggle(a); markMe(a); sendRoster(); }
   else if (m.op === 'wings') toast(a, FLY.wear(a) ? 'สวมปีกแล้ว เดินบนพื้นก็มีปีก' : 'เก็บปีกแล้ว (ตอนบินยังมีปีก)', '🕊️');
   else if (m.op === 'doors') { a.god.doors = !a.god.doors; toast(a, a.god.doors ? 'God mode: เข้าได้ทุกอาคาร แม้ปิดแล้ว' : 'ปิด: เข้าได้ทุกอาคาร', '🚪'); }

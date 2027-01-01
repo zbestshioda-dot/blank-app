@@ -27712,4 +27712,8 @@ Object.assign(window.LT_EN, {
 "ช้า {}%":"Slow {0}%","วัด {} ครั้งใน 7 วัน":"{0} checks in 7 days","· เน็ตตอบใน {} ms":"· answers in {0} ms","{} ภาพต่อวินาที{} · วัด {} ครั้ง":"{0} frames a second{1} · {2} checks","วัด {} ครั้ง":"{0} checks",
 "ลดภาพให้แล้วแต่ยังช้า {} จาก {} ครั้ง ·":"Still slow with lighter pictures {0} of {1} times ·","{}เซิร์ฟเวอร์ค้างนานสุด {} วินาที ใน {} ชม. · ไม่เก็บชื่อ ไม่นับแอดมิน":"{0}Longest server stop {1} seconds in {2} hours · no names kept, admins not counted","{} แถว {}":"{0} near {1}",
 "ลดภาพให้แล้ว คืนได้ที่ตั้งค่า แท็บจอ":"Pictures are lighter now. Undo it in Settings, Screen","คืนภาพเต็มแล้ว":"Full pictures are back","เครื่องเริ่มหน่วง เกมลดแสงเงาให้แล้ว":"Your computer was slowing down, so the game turned off some lights and shadows","เครื่องเริ่มหน่วง":"Running slow","ทำให้ลื่น":"Make it smooth","เน็ตหลุด กำลังต่อ":"Offline, reconnecting","สัญญาณช้า":"Slow signal","ทำให้ลื่นที่สุด":"Smoothest","ลดแสงเงา ความคม และคนเดินเมือง":"Fewer lights, less detail, fewer passers-by",
+"หมู่บ้านกลางน้ำ": "Village on the Water",
+"ไปดูแมพใหม่ที่ยังไม่เปิด ผู้เล่นยังเข้าไม่ได้": "See the new map before it opens. Players cannot enter yet",
+"เกาะ ทะเล แมพ": "island sea map",
+"ม้านั่งข้างกองไฟ": "Bench by the fire",
 });

@@ -8,7 +8,7 @@ const flood = (A, x0, y0) => {   // half-tile steps
   return (x, y, r) => { for (let Y = Math.ceil((y - r) * 2) / 2; Y <= y + r; Y += .5) for (let X = Math.ceil((x - r) * 2) / 2; X <= x + r; X += .5) if (Math.hypot(X - x, Y - y) <= r && seen.has(key(X, Y))) return true; return false; };
 };
 const G = D.GATES, half = v => Math.round(v * 2) / 2, area = id => D.AREAS.find(a => a.id === id);
-for (const [id, gate] of [['housing', 'housing_in'], ['temple', 'temple_in'], ['toxic', 'toxic_in']]) {
+for (const [id, gate] of [['housing', 'housing_in'], ['temple', 'temple_in'], ['toxic', 'toxic_in'], ['sea', 'sea_in']]) {
   const A = area(id), g = G[gate]; assert.ok(!D.blocked(g.x, g.y), gate + ' is free');
   const near = flood(A, half(g.x), half(g.y)), S = D.STATIONS.filter(s => s.area === id && s.x > 0);
   const far = S.filter(s => !near(s.x, s.y, Math.min(s.r || 1, 1.6) * .95)).map(s => s.id);
@@ -30,4 +30,13 @@ for (const [id, gate] of [['housing', 'housing_in'], ['temple', 'temple_in'], ['
   assert.ok(!area('farm') && !G.farm_in && !G.town_from_farm && !D.STATIONS.some(s => s.area === 'farm' || /^(coop|farmbuy|lot|gplot)$/.test(s.type)) && !D.FISH.river, 'farm');
   assert.ok(D.STATIONS.filter(s => s.type === 'gate').every(s => G[s.to]), 'every gate leads somewhere');
   const bites = new Set(Object.values(D.FISH).flat().map(r => r[0])); const lost = Object.keys(D.ITEMS).filter(id => D.ITEMS[id].kind === 'fish' && !D.ITEMS[id].set && !bites.has(id)); assert.deepStrictEqual(lost, []); ok(true, 'no farm left, every gate leads somewhere, every fish bites somewhere');
+}
+{ // 🛖 the village on the water: shut, every later stand can be reached, and a deck that is not mended yet closes only what lies behind it
+  const S = require('./seaplan'), A = area('sea'), g = G.sea_in, spots = Object.entries(S.SPOTS).flatMap(([k, v]) => (Array.isArray(v[0]) ? v : [v]).map(q => [k, q]));
+  assert.ok(!A.open && !D.STATIONS.some(s => s.area !== 'sea' && s.to === 'sea_in'), 'the village is shut: no way in from the town');
+  const near = flood(A, half(g.x), half(g.y)); for (const [k, [x, y]] of spots) assert.ok(near(x, y, .8), 'sea spot ' + k);
+  const shutOff = k => { const was = []; for (const [a, b, c, d] of S.DECKS[k]) for (let y = b; y <= d; y++) for (let x = a; x <= c; x++) { was.push([A.x + x, A.y + y, D.TILES[A.y + y][A.x + x]]); D.setTile(A.x + x, A.y + y, 'w'); }
+    const n = flood(A, half(g.x), half(g.y)), r = [...new Set(spots.filter(([, [x, y]]) => !n(x, y, .8)).map(q => q[0]))].sort().join(); for (const t of was) D.setTile(...t); return r; };
+  assert.deepStrictEqual(Object.fromEntries(S.STAGES.map(([k]) => [k, shutOff(k)])), { bridge: 'homes', market: 'boats,fish', west: 'homes', pens: '', shut: 'shut' });
+  ok(true, 'the village on the water: shut, all its stands reachable, each repair opens its own part');
 }
