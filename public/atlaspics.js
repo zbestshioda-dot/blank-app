@@ -93,8 +93,19 @@ getJson(`assets/atlas.json?v=${AV}h`).then(j => {
         atlasImg = c; KEPT.push(() => { if (atlasImg === c) bootImg(base + '_lite.webp?v=' + AV, 15000).then(put); });
       });
     };
+    // First visit: the small sheet (0.65 MB) opens the town, the sharper one (2.6 MB) comes quietly once the player is in it (2 Jan: everybody waited for it behind the loading bar).
+    // Whoever has it already takes it from the phone. Not on iPhones: both at once is too much memory for them.
+    const seen = put => { try { return put ? localStorage.setItem('lt_atl', url) : localStorage.getItem('lt_atl') === url; } catch { return true; } };
+    if (!IOS && !seen()) {
+      rescue(); const t0 = performance.now(), go = setInterval(() => {
+        if (!(atlasImg && me && !LD.on) && !(performance.now() - t0 > 6500 && !atlasImg)) return; clearInterval(go);
+        im.onload = () => { seen(1); const was = atlasImg; atlasImg = im; if (was?.getContext) was.width = was.height = 0; keepPix(url, b => { atlasImg = b; }); };
+        im.onerror = () => { }; im.fetchPriority = 'low'; im.src = url;
+      }, 1500);
+      return;
+    }
     const timer = setTimeout(rescue, 6500);
-    im.onload = () => { clearTimeout(timer); atlasImg = im; keepPix(url, b => { atlasImg = b; }); };
+    im.onload = () => { clearTimeout(timer); seen(1); atlasImg = im; keepPix(url, b => { atlasImg = b; }); };
     im.onerror = () => { clearTimeout(timer); rescue(); };
     im.fetchPriority = 'high';
     im.src = url;

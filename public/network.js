@@ -10,7 +10,14 @@ function connect() {
   connT = Date.now();
   const s = ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
   ws.onopen = () => { if (s === ws && wantLogin) sendLogin(); };
-  ws.onmessage = e => { if (s !== ws) return; lastMsgT = Date.now(); LD.note = ''; try { handle(JSON.parse(e.data)); } catch (err) { console.error('ws handle', err); } };
+  // 📦 the town itself (the first message) comes packed (server/bigsend.js); what arrives while it is being unpacked waits in line behind it
+  let line = null; const read = d => { try { handle(JSON.parse(d)); } catch (err) { console.error('ws handle', err); } };
+  s.binaryType = 'arraybuffer';
+  ws.onmessage = e => {
+    if (s !== ws) return; lastMsgT = Date.now(); LD.note = ''; if (line) return line.push(e.data); if (typeof e.data === 'string') return read(e.data);
+    line = []; (async () => new Response(new Blob([e.data]).stream().pipeThrough(new DecompressionStream('gzip'))).text())()
+      .then(t => { const q = line; line = null; if (s !== ws) return; read(t); for (const d of q) read(d); }, () => { UNZ = 0; s.close(); });   // (can't unpack after all: dial again and ask for it plain)
+  };
   ws.onclose = e => {
     if (s !== ws) return;
     $('.nbFishPop')?.remove();
@@ -32,7 +39,8 @@ function restartBar(on) {
 setInterval(() => { if (restartAt && Date.now() - restartAt > 120000) { restartAt = 0; restartBar(false); } }, 5000);   // never stuck on screen
 // a random id for this phone/browser (kept in localStorage): lets admins see accounts played from the same device
 const DEVID = (() => { try { let d = localStorage.getItem('lt_dev'); if (!d) { d = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); localStorage.setItem('lt_dev', d); } return d; } catch { return ''; } })();
-function sendLogin() { if (creds?.guest) return send({ t: 'guest', dev: DEVID }); send({ t: 'login', ...creds, dev: DEVID, source: signupEntry.source, clip: signupEntry.clip, code: signupEntry.code }); }
+let UNZ = typeof DecompressionStream === 'function' ? 1 : 0;
+function sendLogin() { if (creds?.guest) return send({ t: 'guest', dev: DEVID, z: UNZ }); send({ t: 'login', ...creds, dev: DEVID, z: UNZ, source: signupEntry.source, clip: signupEntry.clip, code: signupEntry.code }); }
 // a socket that stopped talking while the game is on screen (the phone switched networks): the world froze for players. The server
 // sends the world every second, so 8 quiet seconds means the line is dead: drop it and reconnect.
 setInterval(() => {

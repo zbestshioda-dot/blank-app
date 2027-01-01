@@ -8,7 +8,7 @@ const BGM = { vol: .42, buf: {}, src: {}, gain: {}, loading: {}, raw: {} };
 // All tracks are mono. Decode directly at playback resolution off the game thread.
 const audioDecoders = new Map();
 function bgmLoad(k, ac) {
-  if (BGM.loading[k] || !LATE.on) return;   // (no sound before the first touch anyway)
+  if (BGM.loading[k] || !LATE.on || !(atlasImg && chImg && PXI.map)) return;   // (no sound before the first touch anyway; and the town's own pictures first: 1.2 MB of music held them up on a phone, 2 Jan)
   BGM.loading[k] = 1;
   const rate = FX.opts.liteAudio ? 16000 : 24000;
   let decoder = ac;

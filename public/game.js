@@ -11,7 +11,7 @@ const $ = s => document.querySelector(s);
 // 🐢 the town's big pictures and the music wait until somebody touches the login page (a visitor who only looks loads ~2 MB, not 8); a phone that played before starts at once
 const LATE = { on: false, q: [] }, late = f => { if (LATE.on) f(); else LATE.q.push(f); }, lateImg = (im, src) => { let n = 0; im.addEventListener?.('error', () => { if (n++ < 8) setTimeout(() => { im.src = src; }, 1500 * n); }); late(() => { im.src = src; }); return im; };
 const lateGo = () => { if (LATE.on) return; LATE.on = true; for (const f of LATE.q.splice(0)) f(); };
-try { if (localStorage.getItem('lt_creds') || /gcred=/.test(location.hash)) LATE.on = true; } catch { }
+try { if (window.lgKept || localStorage.getItem('lt_creds') || /gcred=/.test(location.hash)) LATE.on = true; } catch { }
 for (const e of ['pointerdown', 'touchstart', 'keydown', 'focusin']) addEventListener(e, lateGo, { capture: true, passive: true, once: true });
 // 📡 files the town can't open without: a dropped line must not leave the loading bar standing for good, so ask again (1.5 s, 3 s, … 10 s apart) until they come
 const again = (f, n = 1) => f(n).catch(() => new Promise(ok => setTimeout(ok, Math.min(10000, 1500 * n))).then(() => again(f, n + 1)));
