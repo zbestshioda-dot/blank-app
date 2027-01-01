@@ -38,7 +38,7 @@ function paintPortrait() {
 }
 // a profile frame drawn over a photo of size ~ sz/1.6 centred in the same box (the frame's hole sits on the centre)
 let FRAMES_AT = null;
-fetch('assets/frames.json?v=3').then(r => r.json()).then(j => { FRAMES_AT = j; if (me) paintPortrait(); }).catch(() => { });
+fetch('assets/frames.json?v=4').then(r => r.json()).then(j => { FRAMES_AT = j; if (me) paintPortrait(); }).catch(() => { });
 function frameHtml(id, sz, fit = true) {
   if (!FRAMES_AT || id < 0) return '';
   const [hx, hy] = FRAMES_AT.holes[id] || [.5, .5], c = FRAMES_AT.cols, sp = id >= 24, sz0 = sz;

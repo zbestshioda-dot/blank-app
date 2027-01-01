@@ -37,6 +37,6 @@ for (const [ev, L] of Object.entries(T.HINTS)) for (const [k, t] of L) { assert(
   const seen = new Set([k]); for (let d = 6; d < 40; d++) { T.daily(a, d); const q = a.tour.n.k, s = T.STAMPS[q] || T.MORE[q]; assert(!s.min, 'too dear: ' + q); if (seen.size < 12) assert(!seen.has(q), 'again so soon: ' + q); seen.add(q); }
   assert(!seen.has('paint') && !seen.has('toy') && !seen.has('tank') && seen.has('craft'));
   a.money = 1e6; for (const q of T.KEYS) a.tour.s[q] = 0; a.hown = {}; a.inv = { py_bear: 1 }; a.vehicles = ['vespa']; const more = new Set(); for (let d = 50; d < 58; d++) { T.daily(a, d); more.add(a.tour.n.k); } assert.equal(more.size, 8);   // save-ok (a made-up player)
-  Object.assign(a, { stats: { crafted: 1, goals: 1, pinto: 1, works: 1 }, tome: [0], furniture: ['pl_bear'], vpaint: { vespa: 30 }, aq: ['x'], hen: { hp: { t: 1 } }, lw: {} }); T.daily(a, 58); assert.equal(T.view(a).n, null, 'nothing left: no card'); assert(!T.daily(a, 58)); }
+  Object.assign(a, { stats: { crafted: 1, goals: 1, pinto: 1 }, tome: [0], furniture: ['pl_bear'], vpaint: { vespa: 30 }, aq: ['x'], hen: { hp: { t: 1 } }, lw: {} }); T.daily(a, 58); assert.equal(T.view(a).n, null, 'nothing left: no card'); assert(!T.daily(a, 58)); }
 assert.equal(T.view({}), null); assert.equal(Object.keys(T.book().st).length, 24);
 console.log('ok tour: stamps, old players, gems once, one hint a day');

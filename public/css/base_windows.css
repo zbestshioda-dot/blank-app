@@ -48,7 +48,7 @@
 .pxi{display:inline-block;width:var(--pxs);height:var(--pxs);vertical-align:-.22em;background:url(assets/icons.webp?v=11) no-repeat;background-size:calc(var(--pxcols,16) * var(--pxs)) calc(var(--pxrows,40) * var(--pxs));font-style:normal;flex:none}
 
 /* profile frames over the profile photo; the special ones glow (each its own colours and motion) */
-.pfx{position:absolute;left:50%;top:50%;width:var(--fs);height:var(--fs);background:url(assets/frames.webp?v=3) no-repeat;background-size:calc(6 * var(--fs)) calc(7 * var(--fs));pointer-events:none;z-index:3}
+.pfx{position:absolute;left:50%;top:50%;width:var(--fs);height:var(--fs);background:url(assets/frames.webp?v=4) no-repeat;background-size:calc(6 * var(--fs)) calc(7 * var(--fs));pointer-events:none;z-index:3}
 .pfx.sp::before,.pfx.sp::after{content:'';position:absolute;inset:0;border-radius:50%;pointer-events:none}
 .pfx.sp::before{z-index:-1;background:conic-gradient(from 0deg,transparent 0 10%,var(--c1) 18%,transparent 30% 55%,var(--c2) 65%,transparent 78%);-webkit-mask:radial-gradient(circle,transparent 30%,#000 34% 46%,transparent 52%);mask:radial-gradient(circle,transparent 30%,#000 34% 46%,transparent 52%);filter:blur(3px);opacity:.9;animation:gSpin var(--sp,3s) linear infinite}
 .pfx.sp{animation:var(--an) var(--du,2s) ease-in-out infinite}

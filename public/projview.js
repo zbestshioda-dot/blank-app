@@ -6,8 +6,8 @@ const PV = { amt: 10000 }, PV_IDS = ['memorial', 'bridge13', 'wheel', 'clock'], 
 const pvImg = n => `<img src="${projFile(n)}" alt="">`, pvLC = n => n >= 1e6 ? `${+(n / 1e6).toFixed(2)} ล้าน` : n.toLocaleString('en-US');
 const pvPic = id => `<span class="pvP ${id}">${id === 'wheel' ? pvImg('wheel_stand') + pvImg('wheel_ring') : pvImg({ memorial: 'memorial_main', bridge13: 'bridge13_deck', clock: 'clock_tower' }[id])}</span>`;
 function projPanel(p) {
-  if (!p.asked) { p.asked = 1; send({ t: 'proj' }); send({ t: 'works' }); }
-  const P = PROJ, top = `<div class="fk pvv">${fkName('สร้างเมืองด้วยกัน')}${fkTabBar([['goods', '', 'ส่งของ', { fn: 'qtab', set: { rt: 'goods' } }], ['lc', '', 'ลงขันเงิน', { fn: 'qtab', set: { rt: 'lc' } }]], p.rt || 'goods')}`; if ((p.rt || 'goods') === 'goods') return `${top}${worksHtml()}</div>`; if (!P) return `${top}<p class="psN">กำลังโหลด…</p></div>`;
+  if (!p.asked) { p.asked = 1; send({ t: 'proj' }); }
+  const P = PROJ, top = `<div class="fk pvv">${fkName('สร้างเมืองด้วยกัน')}`; if (!P) return `${top}<p class="psN">กำลังโหลด…</p></div>`;
   const c = P.cur, pct = c ? Math.min(100, c.got / c.goal * 100) : 100, cut = c?.id === 'bridge13' ? `inset(0 ${100 - pct}% 0 0)` : `inset(${100 - pct}% 0 0 0)`, sum = P.sum || 0, nx = PV_T.find(t => sum < t[0]);
   if (me.money < PV.amt) PV.amt = 10000;
   const now = c ? `<div class="pvS"><div class="pvG">${pvPic(c.id)}</div><div class="pvG on" style="clip-path:${cut}">${pvPic(c.id)}</div><b class="pvN">${pct.toFixed(pct < 1 ? 2 : 1)}%</b></div>

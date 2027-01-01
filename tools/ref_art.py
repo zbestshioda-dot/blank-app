@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Reference boards for Codex's redraw of every pet, the town's own animals and the profile frames (docs/design/pets_frames_prompts.md), made from the pictures of the game.
-    python3 tools/ref_art.py        -> tools/sheets/ref_new/{pets_01..,animals,frames_1..5}.png (not in git) + prints which pet stands where
+    python3 tools/ref_art.py        -> tools/sheets/ref_new/{pets_01..,animals,hens,frames_1..5}.png (not in git) + prints which pet stands where
 Pets: 8 x 6 cells, four pets a board (A top left, B top right, C bottom left, D bottom right), each 4 steps x front / back / side (facing right). Background = the key colour to draw on."""
 import json, os
 from PIL import Image
@@ -23,7 +23,9 @@ def main():
         o.convert('RGB').save(f'{OUT}pets_{n:02}.png'); print(f'| {n:02} | {c} |', ' | '.join(ids + ['-'] * (4 - len(ids))), '|')
     o = Image.new('RGBA', (5 * 240, 4 * 180), KEYS['cyan'] + (255,))
     for i, k in enumerate(ANIMALS): im = Image.open(f'{A}bld/an_{k}.webp').convert('RGBA'); im = im.resize((im.width * 2, im.height * 2), 0); i = 11 if k == 'chicken_peck' else i + (i > 10) * 4; o.alpha_composite(im, (i % 5 * 240 + (240 - im.width) // 2, i // 5 * 180 + 165 - im.height))
-    o.convert('RGB').save(OUT + 'animals.png'); S = Image.open(A + 'frames.webp').convert('RGBA')
+    o.convert('RGB').save(OUT + 'animals.png')
+    im = Image.open(A + 'hens.webp').convert('RGBA'); o = Image.new('RGBA', im.size, KEYS['cyan'] + (255,)); o.alpha_composite(im); o.resize((im.width * 2, im.height * 2), 0).convert('RGB').save(OUT + 'hens.png')
+    S = Image.open(A + 'frames.webp').convert('RGBA')
     for n, (c, ids) in enumerate(FRAMES, 1):
         w = 3 if len(ids) > 1 else 1; o = Image.new('RGBA', (w * 384, w * 384), KEYS[c] + (255,))
         for i, f in enumerate(ids): o.alpha_composite(S.crop((f % 6 * 192, f // 6 * 192, f % 6 * 192 + 192, f // 6 * 192 + 192)).resize((384, 384), 0), (i % w * 384, i // w * 384))
