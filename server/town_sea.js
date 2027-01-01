@@ -31,7 +31,7 @@ function giveOp(a, m) {
   const no = ANYF.no(m.no), L = IDS[k].filter(i => (a.inv[i] || 0) > 0 && !no.includes(i)).sort((x, y) => worth(x) - worth(y)), have = L.reduce((t, i) => t + a.inv[i], 0), n = Math.min(max, have, m.n > 0 ? Math.floor(m.n) : max);
   if (!(n > 0)) return toast(a, 'ยังไม่มีของชนิดนี้ในกระเป๋า', '🔨', false);
   let left = n; for (const i of L) { const q = Math.min(left, a.inv[i]); if (q > 0) { addItem(a, i, -q); left -= q; } if (!left) break; }   // the cheapest first
-  const r = V.give(s, me, k, n, day, lk(a), a.name, now()); a.sd = true; town.dirty = true; markMe(a); stat(a, 'seaFix', n); send(a, { t: 'weekgive', k, n });
+  town.seaHelped(a, folk.filter(q => !q.away).map(q => q.sf)); const r = V.give(s, me, k, n, day, lk(a), a.name, now()); a.sd = true; town.dirty = true; markMe(a); stat(a, 'seaFix', n); send(a, { t: 'weekgive', k, n });
   if (r.lamp && !s.trial) keep(a, 'seashell');
   if (r.lamp) toast(a, s.trial ? 'ส่งครบ 60 ชิ้นแล้ว (ช่วงทดลอง ยังไม่แจกโคมเปลือกหอย)' : 'ส่งครบ 60 ชิ้นแล้ว ได้โคมเปลือกหอย อยู่ในคลังบ้านของคุณ', '🐚'); if (r.lamp && s.trial) me.lamp = 0;
   if (r.fin) done(r.fin); else { const n1 = folk.filter(q => !q.away && dist(q, a) < 9).sort((p, q) => dist(p, a) - dist(q, a))[0]; if (n1) say(n1, pick(F.THANKS[n1.sf])); }
@@ -53,7 +53,7 @@ function marketOp(a, m) {
   if (m.op === 'swap') {
     const L = (Array.isArray(m.L) ? m.L : []).slice(0, 60).filter(x => Array.isArray(x) && typeof x[0] === 'string' && Object.hasOwn(D.ITEMS, x[0])), r = M.swap(me, a.inv, D.ITEMS, boat, L, day);
     if (!r.pts) return toast(a, M.left(me, day) ? 'เลือกของก่อนนะ' : 'วันนี้ได้เบี้ยครบแล้ว พรุ่งนี้มาใหม่', '🐚', false);
-    for (const [id, n] of Object.entries(r.take)) addItem(a, id, -n); M.earn(me, r.pts, day); a.sd = true; markMe(a); stat(a, 'seaSwap', r.pts);
+    for (const [id, n] of Object.entries(r.take)) addItem(a, id, -n); M.earn(me, r.pts, day); a.sd = true; markMe(a); stat(a, 'seaSwap', r.pts); town.seaHelped(a, [M.seller(boat)]);
     const s1 = folk.find(n => n.sf === M.seller(boat) && !n.away && dist(n, a) < 12); if (s1) say(s1, pick(F.TRADE[s1.sf])); return send(a, market(a, boat, { got: r.pts }));
   }
   if (m.op === 'buy') {
@@ -106,11 +106,11 @@ function chat(n, o) {
   L.forEach(([who, text], i) => setTimeout(() => { if (!n.away && !o.away && dist(n, o) < 3) say(byId(who), text); }, i * 3200));
 }
 function seaOp(a, m) {
-  if (m.op === 'give') return giveOp(a, m); if (m.op === 'boat' || m.op === 'swap' || m.op === 'buy') return marketOp(a, m);
+  if (m.op === 'give') return giveOp(a, m); if (m.op === 'boat' || m.op === 'swap' || m.op === 'buy') return marketOp(a, m); if (['bond', 'present', 'tool', 'home', 'use'].includes(m.op)) return town.seaBond(a, m);
   if (m.op === 'talk') {
     const n = folk.find(q => q.id === m.id); if (!n || n.away || areaId(a) !== 'sea' || dist(a, n) > 5) return;
-    if (!n.path.length && n.pose !== 'seat') { faceTo(n, a); n.hf = 1; } n.hold = Math.max(n.hold || 0, now() + 9000); const s = V.now(st());
-    return send(a, { t: 'seatalk', id: n.id, name: n.name, who: n.desc, say: n.act === 'nap' ? 'หือ... ใครนะ ตาไม่ได้หลับ' : pick(F.HI[n.sf]), now: F.ACTS[n.doing]?.n || '', fix: s ? s.why : '', day: F.plan(n.sf, town.sea.step), h: hourNow() });
+    if (!n.path.length && n.pose !== 'seat') { faceTo(n, a); n.hf = 1; } n.hold = Math.max(n.hold || 0, now() + 9000); const s = V.now(st()); town.seaTalked(a, n.sf);
+    return send(a, { t: 'seatalk', id: n.id, sf: n.sf, name: n.name, who: n.desc, say: n.act === 'nap' ? 'หือ... ใครนะ ตาไม่ได้หลับ' : pick(F.HI[n.sf]), now: F.ACTS[n.doing]?.n || '', fix: s ? s.why : '', day: F.plan(n.sf, town.sea.step), h: hourNow() });
   }
   send(a, view(a));
 }
@@ -125,7 +125,8 @@ function tick() {
 st(); lay();   // (the save came in before this part is asked: seaLoad runs again after a load)
 const timer = setInterval(() => { try { tick(); } catch (e) { console.error('seaTick', e); } }, 1000); timer.unref?.();
 function seaLoad() { st(); lay(); }   // after a restart: the decks that are still missing, or back
+const seaFolk = folk, seaHas = has, seaKeep = keep, seaSay = say;   // for town_seabond.js
 return {
-  seaOp, seaStep, seaIdle, seaLoad,
+  seaFolk, seaHas, seaIdle, seaKeep, seaLoad, seaOp, seaSay, seaStep,
 };
 };

@@ -65,6 +65,7 @@ function findNear() {
   } }
   { const q = GVA.act.length && gstNear(m, bd); if (q) { bd = q.d; best = q.b; } }   // 🌼 a guest in the garden
   { const q = WT.act.length && wtNear(m, bd); if (q) { bd = q.d; best = q.b; } }   // 📅🃏 somebody who waits for you
+  { const q = sbNear(m, bd); if (q) { bd = q.d; best = q.b; } }   // 🐚 the sea folk's things at home
   { const q = HNY.near.length && hnNear(m, bd); if (q) { bd = q.d; best = q.b; } }   // 🐔 my coop and jars
   { const q = GZ.a && gzNear(m, best, bd); if (q) { bd = q.d; best = q.b; } }   // 🧟 the hired gardener
   { const q = PKR.a && pkNear(m, best, bd); if (q) { bd = q.d; best = q.b; } }   // 🧺 the hired picker

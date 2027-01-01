@@ -15,7 +15,7 @@ const GDUR = 30 * 60e3, GKIND = { sit: 'gEco', sleep: 'gEco', food: 'gEco', drin
 function gang(a, u, t) { const k = GKIND[u]; if (!k) return null; a.bf = a.bf || {}; a.bf[k] = t + GDUR; return k; }   // -> the buff given
 const FOOD = {   // the chef's dishes
   fried_rice: ['energy'], corn_soup: ['warm'], grilled_fish: ['run'], tomyum: ['warm', 'heal'], durian_sweet: ['energy', 'heal'],
-  omelet: ['tough'], kaprao_moo: ['tough', 'run'], milk_pudding: ['heal'], steak: ['heal', 'tough'], beef_salad: ['run', 'energy'], pork_rice: ['tough', 'energy'],
+  dryfish: ['tough'], omelet: ['tough'], kaprao_moo: ['tough', 'run'], milk_pudding: ['heal'], steak: ['heal', 'tough'], beef_salad: ['run', 'energy'], pork_rice: ['tough', 'energy'],
   mackerel_fry: ['energy'], goong_tomyum: ['warm', 'heal'], squid_grill: ['run'], crab_rice: ['tough', 'energy'], kaengsom: ['warm', 'energy'],
   pumpkin_soup: ['warm', 'heal'], melon_smoothie: ['energy'], berry_pudding: ['heal', 'energy'], carrot_salad: ['run', 'heal'],
   eel_grill: ['heal', 'tough'], salmon_steak: ['heal', 'run'], tuna_yum: ['run', 'tough'],

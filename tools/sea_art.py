@@ -267,6 +267,46 @@ def sides():   # the same piece seen from its end
     t = pic('d_haystack'); t = t.crop((0, int(t.height * .52), t.width, t.height)); t = fit(t, 84, 62).resize((84, 62), Image.NEAREST); put(im, t, 0, 12); rect(d, 34, 8, 17, 10, OUT); rect(d, 36, 10, 13, 6, W3); R['board'] = im
     return R
 
+def works():   # the four pieces that work for a home (part 3): a laid tray, a drying table, a tub of fish, what the tide brought
+    R = {}; F = lambda n, h: fit(Image.open(f'{A}fish/s/{n}.webp').convert('RGBA'), h); dish = lambda n, w: pic(n, w)
+    im = new(190, 130); d = ImageDraw.Draw(im)   # meal: a round tray on three feet
+    for x in (34, 95, 156): rect(d, x - 9, 88, 18, 38, OUT); rect(d, x - 6, 88, 12, 35, W2); rect(d, x - 6, 88, 4, 35, W4)
+    d.ellipse((4, 24, 186, 114), fill=OUT); d.ellipse((8, 34, 182, 110), fill=W1); d.ellipse((8, 26, 182, 102), fill=W3); d.ellipse((16, 31, 174, 96), fill=W4); d.ellipse((22, 35, 168, 92), fill=(206, 148, 92, 255))
+    for n, w, x, y in (('dish/fish_congee', 58, 66, 12), ('it/tomyum', 54, 18, 34), ('it/grilled_fish', 56, 116, 34), ('it/fried_rice', 54, 68, 48)): put(im, dish(n, w), x, y)
+    R['meal'] = im
+    im = new(210, 140); d = ImageDraw.Draw(im)   # dry: a slanted table of bamboo, fish laid out in the sun
+    for x in (22, 188): rect(d, x - 8, 60, 16, 76, OUT); rect(d, x - 5, 60, 10, 73, W2); rect(d, x - 5, 60, 3, 73, W4)
+    d.polygon([(22, 10), (188, 10), (206, 96), (4, 96)], fill=OUT); d.polygon([(26, 14), (184, 14), (200, 88), (10, 88)], fill=(214, 176, 112, 255))
+    for k in range(1, 9): y = 14 + k * 8.2; x = 16 * k / 9; d.line((26 - x, y, 184 + x, y), fill=(172, 128, 76, 255), width=2)
+    for x in (62, 105, 148): d.line((x, 14, x + (x - 105) * .16, 88), fill=(150, 104, 62, 255), width=4)
+    rect(d, 4, 88, 203, 12, OUT); rect(d, 7, 90, 197, 7, W3); rect(d, 7, 90, 197, 2, W4)
+    for i, (n, x, y) in enumerate((('mackerel', 30, 15), ('bream', 83, 13), ('cod', 133, 15), ('bream', 20, 48), ('mackerel', 80, 50), ('cod', 138, 50))): f = turn(F(n, 44), 0, 1, .085, .8, .95, 0); put(im, f, x, y)
+    R['dry'] = im
+    im = new(190, 142); d = ImageDraw.Draw(im)   # pen: half a barrel of sea water, fish going round, a net on floats
+    d.polygon([(6, 46), (184, 46), (168, 128), (22, 128)], fill=OUT); d.ellipse((22, 108, 168, 140), fill=OUT); d.polygon([(11, 48), (179, 48), (164, 126), (26, 126)], fill=W2); d.ellipse((26, 110, 164, 136), fill=W2)
+    for i, x in enumerate(range(20, 176, 20)): c = 95; d.line((x, 56, c + (x - c) * .84, 132), fill=W1, width=3); d.line((x + 3, 56, c + (x + 3 - c) * .84, 130), fill=W3, width=3)
+    for y in (82, 112): d.arc((10 + (y - 60) // 5, y - 26, 180 - (y - 60) // 5, y + 14), 8, 172, fill=OUT, width=11); d.arc((12 + (y - 60) // 5, y - 25, 178 - (y - 60) // 5, y + 12), 8, 172, fill=(150, 148, 150, 255), width=6)
+    d.ellipse((4, 12, 186, 78), fill=OUT); d.ellipse((8, 15, 182, 74), fill=W4); d.ellipse((18, 21, 172, 70), fill=OUT); d.ellipse((21, 24, 169, 68), fill=(38, 128, 150, 255)); d.ellipse((30, 28, 160, 58), fill=(70, 170, 184, 255))
+    for n, x, y, m in (('bream', 42, 26, 0), ('mackerel', 92, 24, 1), ('snapper', 84, 42, 0)): f = F(n, 24); put(im, f.transpose(Image.FLIP_LEFT_RIGHT) if m else f, x, y)
+    for x, y, w in ((40, 50, 22), (118, 34, 26), (74, 30, 14)): rect(d, x, y, w, 2, (200, 240, 238, 255))
+    for a in range(0, 360, 30): x, y = 95 + 84 * math.cos(math.radians(a)), 45 + 29 * math.sin(math.radians(a)); d.ellipse((x - 7, y - 6, x + 7, y + 6), fill=OUT); d.ellipse((x - 5, y - 4, x + 5, y + 4), fill=(226, 104, 84, 255) if a % 60 else (246, 239, 217, 255))
+    R['pen'] = im
+    im = new(150, 130); d = ImageDraw.Draw(im)   # tide: a wide basket with what the sea left in it
+    for p, w, x, y in (('firewood', 74, 8, 8), ('d_shells', 70, 62, 14)): put(im, pic(p, w), x, y)
+    d.rectangle((98, 2, 112, 20), fill=OUT); d.rectangle((94, 18, 116, 58), fill=OUT); d.rectangle((101, 8, 109, 20), fill=(146, 206, 190, 255)); d.rectangle((97, 21, 113, 58), fill=(112, 184, 170, 255)); d.rectangle((99, 23, 102, 52), fill=(214, 244, 234, 255)); d.rectangle((100, 0, 110, 6), fill=W3); d.rectangle((104, 30, 111, 50), fill=(246, 232, 196, 255))
+    d.polygon([(4, 54), (146, 54), (128, 126), (22, 126)], fill=OUT); d.polygon([(9, 58), (141, 58), (124, 122), (26, 122)], fill=(206, 160, 100, 255))
+    for k, y in enumerate(range(60, 120, 12)):
+        for i, x in enumerate(range(12 + k * 3, 138 - k * 3, 12)): rect(d, x, y, 10, 10, (222, 180, 118, 255) if (i + k) % 2 else (172, 124, 74, 255))
+    rect(d, 2, 50, 146, 11, OUT); rect(d, 5, 52, 140, 6, (236, 196, 134, 255))
+    d.line([(20, 52), (14, 70), (22, 84), (15, 100)], fill=(38, 84, 62, 255), width=9, joint='curve'); d.line([(20, 52), (14, 70), (22, 84), (15, 100)], fill=(82, 158, 98, 255), width=4, joint='curve')
+    R['tide'] = im
+    return R
+
+def dryfish(n):   # the thing in the bag: a fish dried in the sun, a twine round its tail
+    im = Image.open(f'{A}fish/s/bream.webp').convert('RGBA'); im = im.crop(im.getbbox()); im = turn(fit(im, 86), 0, 1, .075, 1.5, .98, 0).rotate(28, expand=True, resample=Image.NEAREST); o = new(n, n); im = im.crop(im.getbbox()); im = im if max(im.size) <= n - 8 else im.resize([round(v * (n - 8) / max(im.size)) for v in im.size], Image.NEAREST); foot(o, im, n / 2, n / 2 + im.height / 2); al = np.array(o)[..., 3] > 110; big = al.copy()
+    for dx, dy in ((2, 0), (-2, 0), (0, 2), (0, -2), (1, 1), (-1, 1), (1, -1), (-1, -1)): big |= np.roll(al, (dy, dx), (0, 1))
+    b = np.array(o); b[big & ~al] = OUT; b[~big] = 0; return Image.fromarray(b)
+
 def cowrie():   # เบี้ย: what the sea folk count with
     im = new(48, 48); d = ImageDraw.Draw(im); d.ellipse((6, 3, 41, 45), fill=OUT); d.ellipse((8, 5, 39, 43), fill=(232, 196, 150, 255)); d.ellipse((9, 5, 35, 40), fill=(250, 232, 200, 255)); d.ellipse((12, 8, 24, 24), fill=(255, 250, 236, 255))
     for x, y in ((31, 14), (34, 22), (32, 31), (13, 31), (17, 37)): rect(d, x - 2, y - 2, 4, 4, (206, 150, 100, 255))
@@ -302,11 +342,11 @@ def main():
         if not sn and len(sys.argv) > 1: bg = Image.new('RGBA', (W, H), (40, 112, 140, 255)); bg.alpha_composite(sh); bg.save(sys.argv[1])
         if sn and len(sys.argv) > 2: bg = Image.new('RGBA', (W, H), (40, 112, 140, 255)); bg.alpha_composite(sh); bg.save(sys.argv[2])
     # pieces for a player's home: own pictures, sizes in atlas.json `furn` (like the pieces of the shop). _s = seen from the side; those that look the same from all sides have one
-    t = open(A + 'atlas.json').read(); D = json.loads(t); G = {p[0]: p[1] for p in P}; G.update({k + '_s': im for k, im in sides().items()}); G['cowrie'] = cowrie()
-    for k, q in (('shell', .42), ('rack', .5), ('rack_s', .5), ('wash', .42), ('wash_s', .42), ('board', .46), ('board_s', .46), ('traps', .5), ('basket', .5), ('lamp', .5), ('pot', .46), ('rug', .36)):
+    t = open(A + 'atlas.json').read(); D = json.loads(t); G = {p[0]: p[1] for p in P}; G.update({k + '_s': im for k, im in sides().items()}); G['cowrie'] = cowrie(); G.update(works())
+    for k, q in (('shell', .42), ('rack', .5), ('rack_s', .5), ('wash', .42), ('wash_s', .42), ('board', .46), ('board_s', .46), ('traps', .5), ('basket', .5), ('lamp', .5), ('pot', .46), ('rug', .36), ('meal', .46), ('dry', .46), ('pen', .5), ('tide', .46)):
         im = G[k].crop(G[k].getbbox()); im.save(A + f'bld/sv_{k}.webp', lossless=True); D['furn']['sv_' + k] = [round(im.width * q), round(im.height * q)]
     u = json.dumps(D, separators=(',', ':') if '": ' not in t[:200] else None, ensure_ascii=False)
     if u != t: open(A + 'atlas.json', 'w').write(u)
-    G['cowrie'].save(A + 'bld/sv_cowrie.webp', lossless=True)
+    G['cowrie'].save(A + 'bld/sv_cowrie.webp', lossless=True); dryfish(96).save(A + 'items2/dryfish.webp', lossless=True)
     json.dump({'k': 2, 's': J}, open(A + 'sea.json', 'w'), separators=(',', ':')); print(len(J), 'pictures', W, H)
 if __name__ == '__main__': main()

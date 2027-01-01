@@ -214,6 +214,7 @@ function handle(m) {
     case 'ngbplop': nghPlop(m); break;
     case 'henopen': henOpened(m); break;
     case 'gst': gstNew(m); break;   // 🌼 guestview.js
+    case 'seabond': case 'seahome': sbNew(m); break;   // 🐚 seabond.js
     case 'seamk': sbtNew(m); break;   // 🐚 seaboat.js
     case 'sea': svNew(m); break;   // 🛖 seafix.js
     case 'seado': case 'seasay': case 'seatalk': sfMsg(m); break;   // 🐚 seafolk.js
