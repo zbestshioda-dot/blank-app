@@ -15,7 +15,7 @@ const PH_MORE = [['งาน', '💼', { fn: 'open', kind: 'career' }, 0, 'linea
   ['LifeWork', '💼', { fn: 'open', kind: 'lifework' }, 0, 'linear-gradient(#bfe0ff,#3f7fd6)'],   // 🧰 players hire each other (lifework.js)
   ['แนวนอน', '🔄', { fn: 'fs', mode: 'landscape' }, 0, 'linear-gradient(#d8e6ff,#5a7bd8)'],   // 🔄 full screen + landscape (same as ⚙️)
   ['เที่ยวเมือง', '📔', { fn: 'openTour' }, 0, 'linear-gradient(#6cd6c4,#16807a)'],   // 📔 tour.js: everything the town has, a stamp each
-  ['กาชา', '🎱', { fn: 'gacha' }, 0, 'linear-gradient(#d9c2ff,#7a4fc0)'],   // 🎱 gacha.js: shown when gcOn()
+  ['กาชา', '🎱', { fn: 'gacha', gk: 'w' }, 0, 'linear-gradient(#d9c2ff,#7a4fc0)'],   // 🎱 gacha.js: shown when gcOn()
   ['God', '👑', { fn: 'open', kind: 'god' }, 1, 'linear-gradient(#fff1a8,#f0b830)']];
 const phOk = a => (!a[3] || me.admin) && (a[2].fn !== 'adReward' || G.ads) && (a[2].fn !== 'openTopup' || G.pay) && (a[2].fn !== 'gacha' || gcOn());   // is this app there for me now?
 // the home screen: the apps people open every day come first; the cards are sized so everything fits on two pages
@@ -90,6 +90,7 @@ const phIco = l => PH_T[l] ? `<i class="pt" style="background:url(assets/phapp2/
 const phNew = (l, m) => { try {
   if (l === 'lifebook') return lbUnread() > 0; if (l === 'แชท') return chatNew(); if (l === 'LifeWork') return LW.n > 0;
   if (l === 'เที่ยวเมือง') return tbNew(); if (l === 'สัตว์เลี้ยง') return brReady();
+  if (l === 'กาชา') return !!me.gcf;
   if (l === 'อัปเดต') return localStorage.getItem('lt_news') !== NEWS[0]?.v;
   if (l === 'เรื่องหลัก') return !!(MSV?.step && !MSV.end && MSV.step.k === 'scene');
   if (l === 'ไรเดอร์') return (me.jobs || []).some(j => j.state === 'open');

@@ -141,7 +141,7 @@ for (const [id, cl] of [['panel', 'pnOn'], ['dlg', 'dlgOn2'], ['mg', 'mgOn'], ['
 const PSCR = new Set(); addEventListener('scroll', e => { if (e.target.nodeType === 1 && e.target.closest?.('#panelBody')) PSCR.add(e.target); }, { capture: true, passive: true });
 // 🧥 windows written before the album look (a <h2>, then .sub / .list / .jobbox / .grid2) get its wood bar, a round picture beside the first words and paper cards here, so none is left behind (user 28 Dec); look = public/css/plainwin.css.
 // A window with a page of its own (.fk, shops, paper, book, phone, gacha) is left as it is
-const owDress = html => { if (!html || /class=.(?:fk|svShop|npPage|lbook|phone|gcHead|pcBk)\b/.test(html)) return html;
+const owDress = html => { if (!html || /class=.(?:fk|svShop|npPage|lbook|phone|gcHead|gwBox|pcBk)\b/.test(html)) return html;
   const m = html.match(/<h2[^>]*>([\s\S]*?)<\/h2>/), w = m?.[1].match(/<small class="wal">[\s\S]*?<\/small>/)?.[0] || ''; let t = (m?.[1] || '').replace(w, '').trim(), b = m ? html.replace(m[0], '') : html;
   const ic = t.match(/^(?:\p{Extended_Pictographic}[\uFE0F\u200D]*)+/u)?.[0], i = ic ? `<i class="owI">${ic}</i>` : ''; if (ic) t = t.slice(ic.length).trim();
   if (i) b = /^\s*<div class="sub">(?:(?!<div)[\s\S])*?<\/div>/.test(b) ? b.replace(/^\s*(<div class="sub">[\s\S]*?<\/div>)/, `<div class="owHd">${i}$1</div>`) : /^\s*<button/.test(b) ? `<div class="owHd solo">${i}</div>${b}` : b;
@@ -343,7 +343,7 @@ function bindPanel(root) {
   { const sh = root.closest?.('.sheet'); if (sh && root.id === 'panelBody') {   // the window itself: what kind of content it holds (was .sheet:has(...))
     const q = s => !!root.querySelector(s);
     sh.classList.toggle('shQ', q(':scope > .list > .qitem')); sh.classList.toggle('shPick', q('.list.shop.picker'));
-    sh.classList.toggle('shProf', panel?.kind === 'profile' && !q('.fk')); sh.classList.toggle('shDream', q('.dreams')); sh.classList.toggle('shWide', q('.fcSell,.obHelpList,.dsShop')); sh.classList.toggle('shShop', q('.dsShop,.gcHead')); sh.classList.toggle('shSv', q('.svShop')); sh.classList.toggle('shNp', q('.npPage')); sh.classList.toggle('shFk', q('.fk')); sh.classList.toggle('shFkA', q('.fk.auto')); sh.classList.toggle('shBk', q('.fkBk')); sh.classList.toggle('shCh', q('.fkCh')); } }
+    sh.classList.toggle('shProf', panel?.kind === 'profile' && !q('.fk')); sh.classList.toggle('shDream', q('.dreams')); sh.classList.toggle('shWide', q('.fcSell,.obHelpList,.dsShop')); sh.classList.toggle('shShop', q('.dsShop,.gcHead,.gwBox')); sh.classList.toggle('shSv', q('.svShop')); sh.classList.toggle('shNp', q('.npPage')); sh.classList.toggle('shFk', q('.fk')); sh.classList.toggle('shFkA', q('.fk.auto')); sh.classList.toggle('shBk', q('.fkBk')); sh.classList.toggle('shCh', q('.fkCh')); } }
   bindStocks(root); bindWall(root); bindPay(root); svBind(root); npBind(root); pplBind(root); fmBind(root); mkBind(root); stBind(root);
   { const vr = root.querySelector('#volRange'); if (vr) vr.oninput = () => { const p = Math.max(0, Math.min(100, +vr.value || 0)); FX.setOpt('vol', p / 100); const l = root.querySelector('#volLbl'); if (l) l.textContent = p + '%'; vr.style.setProperty('--v', p + '%'); }; }
   // 📜 a long description under a place's title folds to 2 lines; tap to read it all (stays open while this menu is open)

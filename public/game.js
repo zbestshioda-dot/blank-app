@@ -491,6 +491,7 @@ const AV = 'v161';   // atlas version: bump after any atlas rebuild (the texture
 //#part sfxglue.js
 //#part fishart.js
 //#part gacha.js
+//#part gwheel.js
 //#part digfx.js
 //#part toolgrip.js
 //#part toolbtn.js

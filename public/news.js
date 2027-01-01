@@ -3,6 +3,7 @@
 // the pop-up shows the top 3 lines once per player (check: node tools/news.test.js). Updates of Last life are told in Last life, never here (user-set 30 Dec): ngiap/public/js/town/news.js. Loaded before game.js, which uses NEWS.
 // go: ['s:capsule', '', 'w:guests'] = the "ลองเลย" button of each line, in order ('' = none): 't:' stamp of the town book, 's:' station, 'w:' window, 'p:x,y' place in town. Every new entry about something to do gets one.
 const NEWS = [
+  { v: '2027-01-02wheel', d: '2 ม.ค.', go: ['w:gacha', ''], items: ['วงล้อธรรมดามาแล้ว หมุนฟรีวันละ 1 ครั้ง ต่อไปใช้ LC ลุ้นไข่สัตว์เลี้ยงกับตั๋วพรีเมียม', 'ของขวัญปีใหม่ ตั๋วกาชาพรีเมียมคนละ 1 ใบ รออยู่ในจดหมาย รับได้ถึง 15 ม.ค.'] },
   { v: '2027-01-02crowd', d: '2 ม.ค.', go: ['p:64,40'], items: ['เมืองคึกคักขึ้นอีก คนเดินไปมาเพิ่มเกือบ 3 เท่า เดินเล่นและนั่งพักอยู่แถวๆ ที่คุณอยู่', 'แก้กล่องคำขอวันนี้ทับปุ่มแชทกับป้ายเป้าหมายจนกดไม่ติด'] },
   { v: '2027-01-02rides', d: '2 ม.ค.', go: ['', 's:paintshop'], items: ['ยานพาหนะทั้ง 47 คันวาดใหม่ให้เข้าชุดกับเมือง เห็นหลังคาและฝากระโปรงจากด้านบน สีและรูปทรงยังเป็นคันเดิมของคุณ', 'ทำสีรถแล้วสีลงตัวถังพอดี กระจก ไฟ และล้อไม่เปื้อนสี สีที่เคยทำไว้ยังอยู่ครบ'] },
   { v: '2027-01-02petpic', d: '2 ม.ค.', go: ['w:pets', ''], items: ['รูปสัตว์เลี้ยงในร้าน ในหน้าสัตว์เลี้ยง และในสมุดชีวิต คมชัดทั้ง 134 ตัว', 'กระต่ายขาว แฮมสเตอร์เพชร หมาป่าสายฟ้า คาปิบาร่าทอง และน้องลายจุดสี เดินหันหน้าถูกทางแล้ว'] },
