@@ -1,5 +1,5 @@
 // 🖼️ icons on the canvas: the page's own pixel icons (assets/icons.webp, game.js PXI) in place of the phone's emoji, on name boards and place markers
-const PXC = lateImg(new Image(), 'assets/icons.webp?v=11');
+const PXC = lateImg(new Image(), 'assets/icons.webp?v=12');
 const PXA = { '📖': '📚', '💺': '🪑', '🏟': '🪑', '🏃': '👟', '🚴': '🏋', '🧘': '🙏', '⛲': '🪙', '🕵': '🔍' };   // place markers without a picture of their own: the nearest one
 const pxAt = ic => { if (!PXI.map || !PXC.naturalWidth) return; const e = ic.replace(/\uFE0F/g, ''); return PXI.map[e] ?? PXI.map[PXA[e]]; };
 const pxDraw = (g, i, x, y, s) => g.drawImage(PXC, i % PXI.cols * 64, Math.floor(i / PXI.cols) * 64, 64, 64, x - s / 2, y - s / 2, s, s);
@@ -53,12 +53,12 @@ let PET_AT = null, petImg = null;
 // It is cut into pieces of PET_RW rows once loaded; petDraw picks the piece (rows never cross a cut)
 let PET_RW = 48;
 function petDraw(g, sx, sy, sw, sh, dx, dy, dw, dh) { const H = PET_RW * PET_AT.cell, i = Math.floor(sy / H); g.drawImage(petImg[i], sx, sy - i * H, sw, sh, dx, dy, dw, dh); }
-fetch('assets/pets.json?v=10').then(r => r.json()).then(j => { PET_AT = j; }).catch(() => { });
+fetch('assets/pets.json?v=11').then(r => r.json()).then(j => { PET_AT = j; }).catch(() => { });
 // 🐾 pets.webp is big (≈21 MB once decoded): fetched the first time a pet is actually drawn, not for everyone at login.
 // Unpacked from the file itself (off the main thread): cut straight from an <img>, every piece decoded the whole sheet again and froze the game (2 s on a slow phone, right at the end of loading)
 const unpack = async url => createImageBitmap(await (await fetch(url)).blob());
 let petAsked = false; const petGet = () => {
-  if (petImg || petAsked) return petImg; petAsked = true; const url = 'assets/pets.webp?v=14', cut = s => { const H = PET_RW * (PET_AT?.cell || 64); return Promise.all([...Array(Math.ceil(s.height / H))].map((_, i) => createImageBitmap(s, 0, i * H, s.width, Math.min(H, s.height - i * H)))); };
+  if (petImg || petAsked) return petImg; petAsked = true; const url = 'assets/pets.webp?v=15', cut = s => { const H = PET_RW * (PET_AT?.cell || 64); return Promise.all([...Array(Math.ceil(s.height / H))].map((_, i) => createImageBitmap(s, 0, i * H, s.width, Math.min(H, s.height - i * H)))); };
   unpack(url).then(b => cut(b).then(c => { petImg = c; b.close(); })).catch(() => { const im = new Image(); im.onload = () => { PET_RW = 1e9; petImg = [im]; }; im.onerror = () => { petAsked = false; }; im.src = url; });
   return petImg;
 };

@@ -54,7 +54,7 @@ function reportPlayer(a, m, who) {   // who = somebody who need not be here now 
   const _repOld = !a.created || now() - a.created >= 864e5, _repDupDev = (o.reps || []).some(r => { const p = accounts.get(r.l); return p && ((p.devs || []).some(d => (a.devs || []).includes(d)) || (p.ips || []).slice(-3).some(i => (a.ips || []).slice(-3).includes(i))); });   // same phone or same network = one reporter
   const R = _repOld && !_repDupDev ? SF.report(o, a, now(), isAdmin(o)) : { ok: true, muted: false };
   const said = (recentChat.get(lk(o)) || []).map(c => `"${c}"`).join(' · ') || '-', area = D.areaAt(o.x, o.y);
-  town.bugs.push({ t: now(), by: a.name, login: a.login, rep: o.login, text: `🚩 รายงานผู้เล่น ${o.name} (ไอดี ${o.login}) · เหตุผล: ${why} · แชทล่าสุดของเขา: ${said}`, where: `${area?.name || area?.label || '?'} (${o.x.toFixed(1)}, ${o.y.toFixed(1)})`, build: BUILD });
+  town.bugs.push({ t: now(), by: a.name, login: a.login, rep: o.login, text: `🚩 รายงานผู้เล่น ${o.name} (ไอดี ${o.login}) · เหตุผล: ${why} · แชทล่าสุดของเขา: ${said}${o.bio ? ` · แนะนำตัว: "${o.bio}"` : ''}`, where: `${area?.name || area?.label || '?'} (${o.x.toFixed(1)}, ${o.y.toFixed(1)})`, build: BUILD });
   if (town.bugs.length > 300) { const i = town.bugs.findIndex(b => !b.rep); town.bugs.splice(i < 0 ? 0 : i, town.bugs.length - 300); }
   town.bugsDirty = true; town.dirty = true; markMe(o);
   console.log(`[report] ${a.name} -> ${o.name}: ${why}`);

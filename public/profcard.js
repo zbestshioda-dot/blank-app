@@ -9,6 +9,10 @@ const pcTier = lv => lv ? 1 + Math.floor((lv - 1) / 3) : 0;   // tool colour: +1
 const pcGo = set => ({ fn: 'pcGo', set });
 const pcBk = (m, t = 'กลับ') => `<button class="pcBk" title="${t}" aria-label="${t}" ${pcM(m)}></button>`;   // the round back button, the ✕ button's twin on the left
 const pcBack = m => '<i class="pcTop"></i>' + pcBk(m), pcFrom = p => p.from === 'profile' ? pcBk({ fn: 'open', kind: 'profile' }) : '';   // of a page of its own (title, picture, frame, scene) · of another window opened from the player page
+// ✍️ a few words about themselves (server: `bio` in cmd_looks.js): yours opens a small box to write in, somebody without one shows nothing
+const pcBio = o => !o.mine ? o.bio ? `<p class="pcBio" data-raw>${esc(o.bio)}</p>` : ''
+  : panel?.bioEd ? `<form class="pcBioF"><textarea id="bioIn" maxlength="100" rows="3" placeholder="เช่น ชอบตกปลา ทักมาคุยได้นะ">${esc(me.bio || '')}</textarea><div>${B('ยกเลิก', { fn: 'mtab', set: { bioEd: 0 } })}${B('บันทึก', { fn: 'bioSave' }, 'primary')}</div></form>`
+  : `<button class="pcBio mine${me.bio ? '' : ' no'}" ${pcM({ fn: 'bioEdit' })}>${me.bio ? `<span data-raw>${esc(me.bio)}</span>` : '<span>เขียนแนะนำตัวให้คนอื่นรู้จัก</span>'}${pfIc('i', 'rename')}</button>`;
 // one person: the scene on top, the picture on its edge, name + title, job + level (yours with the EXP bar), three numbers, up to three medals
 function pcHero(o) {
   const c = G.careers[o.c] || {}, jx = o.mine ? me.jx : null, pct = !jx ? 0 : jx.max ? 100 : Math.min(100, jx.cur / jx.need * 100), hasJob = o.c && o.c !== 'none';
@@ -16,7 +20,7 @@ function pcHero(o) {
   return `<div class="pcC"><div class="pcCov"${o.mine ? ` ${pcM(pcGo({ showEd: 1 }))} title="แตะเพื่อแต่งฉาก"` : ''}>${showCv(o.seal && !o.seal.left ? { ...o.sh, sl: 1 } : o.sh, 640, innerWidth > innerHeight && innerHeight < 520 ? 176 : 254)}${sealBtn(o.seal, o.name, o.mine)}</div>
     <div class="pcId"><span class="phWrap pcAv${(o.fr ?? -1) >= 0 ? ' fr' : ''}"><img class="ph phZoom" title="แตะเพื่อดูรูปใหญ่" src="${o.src}"${o.st} alt="">${frameHtml(o.fr ?? -1, 124)}</span>
       <div class="pcWho"><div class="pcNm"><b>${o.adm ? '👑 ' : ''}${esc(o.name)}</b>${o.mine ? `<button class="pcRen" title="เปลี่ยนชื่อ" aria-label="เปลี่ยนชื่อ" data-m='{"fn":"rename"}'>${pfIc('i', 'rename')}</button>` : ''}</div>${o.title ? `<div class="pcTi">${o.title}</div>` : ''}</div></div>
-    <div class="pcLv"><div>${hasJob ? `<b>${pfIc('c', o.c)} ${c.name || ''}</b><strong>Lv.${o.lv || 1}</strong>` : `<b>${pfIc('i', 'nojob')} ${'ยังไม่มีอาชีพ'}</b>`}${jx ? `<small>${jx.max ? 'เลเวลสูงสุดแล้ว' : o.c === 'office' ? `${Math.floor(jx.cur)}/${jx.need} กะ` : `EXP ${Math.floor(jx.cur * 10) / 10}/${jx.need}`}</small>` : o.tag || ''}</div>
+    ${pcBio(o)}<div class="pcLv"><div>${hasJob ? `<b>${pfIc('c', o.c)} ${c.name || ''}</b><strong>Lv.${o.lv || 1}</strong>` : `<b>${pfIc('i', 'nojob')} ${'ยังไม่มีอาชีพ'}</b>`}${jx ? `<small>${jx.max ? 'เลเวลสูงสุดแล้ว' : o.c === 'office' ? `${Math.floor(jx.cur)}/${jx.need} กะ` : `EXP ${Math.floor(jx.cur * 10) / 10}/${jx.need}`}</small>` : o.tag || ''}</div>
       ${jx ? `<span class="pcBar"><u style="width:${pct.toFixed(1)}%"></u></span>` : ''}${o.mine && !hasJob ? B(pfIc('i', 'findjob') + ' หางานทำ', pcGo({ ptab: 'jobs' }), 'good') : ''}</div>
     <div class="pcNs">${o.nums.join('')}</div>${o.more ? `<div class="pcMore">${o.more}</div>` : ''}${med ? `<${o.mine ? `button ${pcM(pcGo({ showEd: 1, shTab: 'ach' }))} title="แตะเพื่อเลือกเหรียญที่โชว์"` : 'div'} class="pcMed">${med}</${o.mine ? 'button' : 'div'}>` : o.mine && o.has ? `<button ${pcM(pcGo({ showEd: 1, shTab: 'ach' }))} class="pcMed no">เลือกเหรียญที่อยากโชว์</button>` : o.mine ? '<div class="pcMed no">🏅 ยังไม่มีเหรียญ ลองทำงาน ตกปลา หรือเข้าเกมทุกวัน</div>' : ''}${o.mine ? sealSoon(o.seal) : ''}</div>`;
 }
@@ -88,7 +92,7 @@ function pcJobs() {
     : '<p class="ckN">ยังไม่มีอาชีพ แตะอาชีพที่สนใจเพื่อดูว่าทำอะไร แล้วกดเดินไปสมัคร</p>'}${group('อาชีพที่เคยทำ', did, 'กลับไปทำต่อได้ เลเวลยังอยู่')}${group('อาชีพที่น่าลอง', fresh, `${fresh.length} อาชีพ`)}`;
 }
 // ---- other people
-const pcOther = (inf, o) => ({ name: inf?.name || o?.name || '', src: facePic(inf?.pic, inf?.name || o?.name, o?.g ?? inf?.sh?.g, inf?.avp, o || inf?.sh), st: avSt(inf?.pic, inf?.name || o?.name, inf?.avp), fr: inf?.fr ?? -1, sh: inf?.sh || { of: o?.of || '', bg: 0, g: o?.g, lk: o?.lk || {} }, med: (inf?.ach || []).slice(0, 3), seal: inf?.seal,
+const pcOther = (inf, o) => ({ name: inf?.name || o?.name || '', src: facePic(inf?.pic, inf?.name || o?.name, o?.g ?? inf?.sh?.g, inf?.avp, o || inf?.sh), st: avSt(inf?.pic, inf?.name || o?.name, inf?.avp), fr: inf?.fr ?? -1, sh: inf?.sh || { of: o?.of || '', bg: 0, g: o?.g, lk: o?.lk || {} }, med: (inf?.ach || []).slice(0, 3), seal: inf?.seal, bio: inf?.bio || '',
   more: inf ? [`🎣 ตกปลา Lv.${inf.fishLv}`, `📅 อยู่ในเมือง ${inf.days} วัน`, inf.home ? '🏠 มีบ้าน' : '', inf.degree ? '🎓 จบปริญญา' : '', inf.phone ? `📱 ${esc(inf.phone)}` : ''].filter(Boolean).map(x => `<span>${x}</span>`).join('') + (inf.gear || []).map(([t, lv]) => `<span class="t${pcTier(lv)}">${G.gear?.types[t]?.icon || ''} ${esc(G.gear?.types[t]?.name || t)} +${lv}</span>`).join('') : '' });
 const pcMail = n => pcT('<img src="assets/hud/mail.webp?v=d3" alt="">', 'จดหมาย', { fn: 'open', kind: 'mail', set: { to: n } });
 // 🏡 their home with its picture: one tap = at the gate (every home is open while its owner is online)
@@ -126,6 +130,8 @@ function fbProfPage(p) {   // 📘 a post writer's page from the lifebook feed (
     <div class="pcSide"><div class="pcTs n4">${pcT(inf.known ? '✅' : '➕', inf.known ? 'เพื่อนกันแล้ว' : 'เพิ่มเพื่อน', { t: 'fbadd', id: p.iid }, '', inf.known || !inf.on)}${pcMail(inf.name)}</div>${pcHome(inf, inf.on)}${inf.known || inf.on ? '' : '<div class="pcFar">เพิ่มเพื่อนได้ตอนเขาออนไลน์ (เขาต้องกดรับ) · ส่งจดหมายได้ตลอด</div>'}</div></div></div>`;
 }
 Object.assign(FN, {
-  pcGo(m) { Object.assign(panel, { titles: false, frames: false, showEd: false, avPick: '', pfPh: 0 }, m.set); refreshPanel(true); const s = $('#panelBody')?.parentElement; if (s) s.scrollTop = 0; },   // another page of this window: always from its top
+  pcGo(m) { Object.assign(panel, { titles: false, frames: false, showEd: false, avPick: '', pfPh: 0, bioEd: 0 }, m.set); refreshPanel(true); const s = $('#panelBody')?.parentElement; if (s) s.scrollTop = 0; },   // another page of this window: always from its top
+  bioEdit() { panel.bioEd = 1; refreshPanel(true); const i = $('#bioIn'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } },
+  bioSave() { const v = $('#bioIn')?.value.trim(); if (v == null) return; panel.bioEd = 0; if (v !== (me.bio || '')) { send({ t: 'bio', v }); me.bio = v; } refreshPanel(true); },
   pcLike: () => toast('แตะรูปคนอื่นแล้วกดหัวใจให้กันได้วันละครั้ง', '❤️'),
 });

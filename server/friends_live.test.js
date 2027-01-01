@@ -38,6 +38,8 @@ async function join(name, source = 'unknown') {
     const m = JSON.parse(raw);
     if (m.t === 'newchar') login(1);
     if (m.t === 'folks') client.folks = m.list;
+    if (m.t === 'roster') client.who = m.players;
+    if (m.t === 'info') client.info = m;
     if (m.t === 'egg' && m.id === 'zero_cash') client.bonus = m.cash;
     if (m.t === 'stalls') {
       client.stall = m.mine;
@@ -67,6 +69,13 @@ async function test() {
   assert(Math.hypot(elder.x - club.x, elder.y - club.y) < 4);
   assert(elder.plan.time && elder.plan.activity);
   console.log('ok   resident schedule and lakeside location received over WebSocket');
+  b.send({ t: 'bio', v: '  ชอบตกปลา <b>\n ทักมาได้  ' + 'ก'.repeat(200) });
+  await until('a few words about yourself', () => b.me.bio);
+  assert(b.me.bio.startsWith('ชอบตกปลา b ทักมาได้ กก') && b.me.bio.length === 100);
+  await until('somebody else in town', () => a.who?.find(p => p.name === 'moonbird'));
+  a.send({ t: 'info', id: a.who.find(p => p.name === 'moonbird').id });
+  await until('read on the player page', () => a.info?.bio === b.me.bio);
+  console.log('ok   a few words about yourself: cleaned, kept short, read by others');
   const friend = () => a.me.friends?.find(f => f.p === b.me.phone);
   a.send({ t: 'contact_add', phone: b.me.phone });
   await until('online contact', () => friend()?.on);

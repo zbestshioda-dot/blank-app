@@ -1,7 +1,7 @@
 /* 🗺️ the name of the place you walk into (public/placesign.js): small, at the top edge, 2 s, no box behind it (user-set 23 Dec: it must never get in the way) */
 .kBan.place{display:flex;align-items:center;gap:6px;top:9%;width:max-content;max-width:min(360px,80vw);text-align:left;animation:plIn 2.2s ease-out forwards;filter:drop-shadow(0 2px 3px rgba(30,14,8,.35))}
 .plE{flex:none;width:42px;height:42px;background:0 0/800% 100% no-repeat;transform-origin:50% 100%;animation:plPop .42s cubic-bezier(.2,1.5,.4,1) both}
-.plE.ic{width:32px;height:32px;background-image:url(assets/icons.webp?v=11);background-size:calc(var(--pxcols,16)*100%) calc(var(--pxrows,40)*100%)}
+.plE.ic{width:32px;height:32px;background-image:url(assets/icons.webp?v=12);background-size:calc(var(--pxcols,16)*100%) calc(var(--pxrows,40)*100%)}
 .kBan.place>span{display:block;min-width:0}
 .kBan.place small{display:flex;align-items:center;gap:5px;margin:0 0 -5px 2px;font:600 12px/1.3 var(--k-head);color:#fff4dc;text-shadow:none;-webkit-text-stroke:3px #3a2016;paint-order:stroke fill}
 .kBan.place small::after{content:"";flex:1;min-width:26px;height:7px;background:linear-gradient(90deg,#f3c75a,#ffe9a8);clip-path:polygon(0 50%,5px 0,10px 32%,100% 50%,10px 68%,5px 100%);transform-origin:0 50%;animation:plLine .5s .12s ease-out both}
@@ -108,3 +108,10 @@ html body #panel#panel#panel .shTile canvas[data-show]{width:100%;height:auto;as
   html body #panel#panel#panel #panelBody .pcN{min-height:44px!important;padding:2px 3px!important}
   html body #panel#panel#panel #panelBody .pcMed{flex-wrap:nowrap;min-height:40px!important;padding:5px 8px 6px!important}.pcMed .achC{min-width:0}
 }
+/* ✍️ a few words about themselves */
+.pcBio{margin:8px 12px 0;color:#4e3629;font-size:15px;line-height:1.5;overflow-wrap:anywhere;text-wrap:pretty}
+html body #panel#panel#panel#panel .pcC button.pcBio{display:flex;align-items:center;gap:8px;box-sizing:border-box;width:calc(100% - 24px);min-height:44px;margin:8px 12px 0!important;padding:7px 11px!important;border:0!important;border-image:none!important;border-radius:10px!important;background:#f5ead3!important;box-shadow:none!important;color:#4e3629!important;font-size:15px;font-weight:500;line-height:1.5;text-align:left;text-shadow:none}
+.pcBio.mine>span{flex:1;min-width:0}.pcBio.mine.no>span{color:#6b5040}
+.pcBioF{margin:8px 12px 0}html body #panel#panel#panel .pcBioF textarea{display:block;box-sizing:border-box;width:100%;min-height:84px;resize:none;font-size:16px;line-height:1.5}.pcBioF>div{display:flex;justify-content:flex-end;gap:8px;margin-top:7px}
+html body #panel#panel#panel#panel .pcC :is(.pcBioF,.pcLv) button{min-height:44px;padding:8px 20px!important;border:0!important;border-image:none!important;border-radius:12px!important;background:#f5ead3!important;box-shadow:0 0 0 1.5px #dcbf86!important;color:#4e3629!important;font-size:15px;font-weight:600;text-shadow:none}
+html body #panel#panel#panel#panel .pcC :is(.pcBioF,.pcLv) button:is(.primary,.good){background:#4f9a46!important;box-shadow:0 2px 0 #37702f!important;color:#fff!important}

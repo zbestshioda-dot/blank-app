@@ -2,9 +2,10 @@
 // 👕 how you look and your profile. What the page asks → who does it (how it works: server/cmd.js).
 const AURA = require('./aura'), AVPICK = require('./avpick'), D = require('./data'), FLY = require('./fly'), FXP = require('./fxplace'),
   PLIKE = require('./plike'), SEAL = require('./seal'), SF = require('./safety'), SHOW = require('./show');
+const BIO = 100;   // letters
 module.exports = town => {
   const {
-    accounts, cd, dayKey, delUpload, eggMayor, feed, godInf, impersonates, infoOf, isAdmin, isShut, joy, kingsOf, markMe, money, pay,
+    accounts, cd, clean, dayKey, delUpload, eggMayor, feed, godInf, impersonates, infoOf, isAdmin, isShut, joy, kingsOf, markMe, money, muted, pay,
     playerById, saveUpload, send, sendRoster, titleDef, toast, vipOn, wear,
   } = town;
   return {
@@ -81,6 +82,10 @@ module.exports = town => {
       if (a.pic && a.pic.startsWith('/u/')) delUpload(a.pic);
       a.pic = ''; a.avp = v; a.sd = true; markMe(a); sendRoster(); send(a, { t: 'mypic', pic: '', avp: v });   // save-ok: the player chose a picture instead of the photo
       return;
+    },
+    bio: (a, m) => {                           // ✍️ a few words about yourself on your player page; everybody who opens it reads them
+      if (!cd(a, 'bio', 1500) || m.v && muted(a)) return;
+      a.bio = clean(String(m.v ?? '').replace(/\s+/g, ' '), BIO); a.sd = true; town.dirty = true; markMe(a); return toast(a, a.bio ? 'บันทึกคำแนะนำตัวแล้ว' : 'ลบคำแนะนำตัวแล้ว', '✏️');
     },
     spic: (a, m) => {                          // 🖼️ the profile showcase backdrop: a picture from the phone's album (shrunk to a small JPEG by the client)
       const d = String(m.data || '');

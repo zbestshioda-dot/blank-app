@@ -27633,5 +27633,12 @@ Object.assign(window.LT_EN, {
 "เมื่อก่อนตาก็มีบ้าน มีงานทำ ชีวิตคนเรามันไม่แน่หรอกหลาน": "I had a home and a job once. Life is never certain, my dear.",
 "🙏 ให้ทาน {}": "🙏 Give {0}",
 "ให้ทาน{} {} แล้ว อิ่มบุญ": "You gave {0} {1}. A good deed done!",
-"ให้ทาน{} {} แล้ว วันนี้อิ่มบุญเต็มที่ ขอบคุณที่ยังให้นะ": "You gave {0} {1}. Your good deeds for today are full, thank you for still giving."
+"ให้ทาน{} {} แล้ว วันนี้อิ่มบุญเต็มที่ ขอบคุณที่ยังให้นะ": "You gave {0} {1}. Your good deeds for today are full, thank you for still giving.",
+"เช่น ชอบตกปลา ทักมาคุยได้นะ": "e.g. I love fishing, come say hi",
+"เขียนแนะนำตัวให้คนอื่นรู้จัก": "Write a few words about yourself",
+"บันทึกคำแนะนำตัวแล้ว": "Your intro is saved",
+"ลบคำแนะนำตัวแล้ว": "Your intro is removed",
+" · แนะนำตัว: \"{}\"": " · intro: \"{0}\"",
+"· แนะนำตัว: \"{}\"": "· intro: \"{0}\"",
+"🚩 รายงานผู้เล่น {} (ไอดี {}) · เหตุผล: {} · แชทล่าสุดของเขา: {}{}": "🚩 Reported player {0} (ID {1}) · reason: {2} · their latest chat: {3}{4}",
 });
