@@ -120,7 +120,7 @@ function nghDraw(t) {
 const nghState = s => { const h = new Date(Date.now() + clockOff + 7 * 36e5).getUTCHours(); return s?.ph === 'eat' ? 3 : s?.ph === 'drop' && h >= 18 ? 2 : 1; }, NGH_AT = [[-2.3, .1], [2.4, .15], [-1.9, 1.5], [2, 1.6], [-3.1, -.9], [3.2, -.8]];
 function nghEnts(ents, vis) {
   const s = STN('nbpot'); if (!s || !vis(s.x, s.y, 6)) return; const y = s.y - .1, k = 'nbpot_' + nghState(NGH.s);
-  ents.push([y, 41, { draw(X, Y) { const im = nghImg(k); if (!nghOk(im)) return; const w = TS * 2.75, h = w * im.naturalHeight / im.naturalWidth, b = Math.round(y * TS + Y); softShadow(s.x * TS + X, b - TS * .16, w * .46, TS * .2, .3); ctx.drawImage(im, Math.round(s.x * TS + X - w / 2), b - Math.round(h), Math.round(w), Math.round(h)); } }]);
+  ents.push([y, 41, { draw(X, Y) { const im = nghImg(k); if (!nghOk(im)) return; const w = TS * 2.75, h = w * im.naturalHeight / im.naturalWidth, b = Math.round(y * TS + Y); softShadow(s.x * TS + X, b - TS * .16, w * .46, TS * .2, .3); picDraw(im, Math.round(s.x * TS + X - w / 2), b - Math.round(h), Math.round(w), Math.round(h)); } }]);
   if (NGH.s?.ph !== 'eat') { NGH.fig = null; return; } const F = NGH.fig ||= {};
   (NGH.s.sit || []).forEach((q, i) => { const [dx, dy] = NGH_AT[i % 6], x = s.x + dx, gy = s.y + dy, p = F[q.k] ||= { id: 'ngh:' + q.k, npc: 1, dz: [], ox: 0, oy: 0, bubble: '', bt: 0 }; Object.assign(p, { name: q.n, g: q.f.g, lk: q.f.lk, of: q.f.of, rx: x, ry: gy, x, y: gy, f: dy > 1 ? 2 : dx < 0 ? 0 : 4 }); ents.push([gy + .3, 4, p]); });
 }

@@ -163,6 +163,26 @@ setInterval(() => {
   let d = 4, to = ''; for (const s of G.stations) if (s.type === 'door' && s.house === undefined) { const q = Math.hypot(s.x - m.x, s.y - m.y); if (q < d) { d = q; to = s.to; } }
   const n = to && G.areas.find(a => a.id === to); if (n) roomReady(n);
 }, 500);
+// 🔍 a thing in town at the size it has on the screen, kept (like chBig for the figures, pchar.js): copying 1:1 costs about a quarter of stretching it every picture (fountain, shabu pot, 2 Jan).
+// Made the second time in a row the same size is asked for, two a picture at most; not the whole houses (too big to keep), and only so many pixels in all.
+const picBigs = new Set(), PIC_ONE = 3e5, PIC_ALL = IOS ? 1.5e6 : 4e6; let picPx = 0, picN = 0, picAt = 0;
+const picDrop = im => { const c = im._big?.im; picBigs.delete(im); im._big = null; if (c) { picPx -= c.width * c.height; c.width = c.height = 0; } };
+function picDraw(im, dx, dy, dw, dh) {
+  const q = im.naturalWidth > dw * DPR * 1.7, w = Math.round(dw * DPR), h = Math.round(dh * DPR);
+  if (ctx === mainCtx && w * h <= PIC_ONE && w && h) {
+    let b = im._big; if (b && (b.w !== w || b.h !== h)) { picDrop(im); b = null; }
+    if (!b) im._big = { w, h, im: null };
+    else if (!b.im) {
+      const t = performance.now(); if (t - picAt > 30) { picAt = t; picN = 0; }
+      if (picN++ < 2) {
+        const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = w; c.height = h; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = q ? 'medium' : 'low'; g.drawImage(im, 0, 0, w, h);
+        b.im = c; picPx += w * h; picBigs.add(im); while (picPx > PIC_ALL) picDrop(picBigs.values().next().value);
+      }
+    }
+    if (b?.im) { picBigs.delete(im); picBigs.add(im); return void ctx.drawImage(b.im, dx, dy, dw, dh); }
+  }
+  if (q) ctx.imageSmoothingQuality = 'medium'; ctx.drawImage(im, dx, dy, dw, dh); if (q) ctx.imageSmoothingQuality = 'low';
+}
 // draw atlas sprite `name` (rect s) at dx,dy,dw,dh: the sharp single file on phones once it is in, else the atlas
 function aDraw(name, s, dx, dy, dw, dh, indoor = false) {
   const bi = indoor ? bldImg('indoor/' + name) : sharpImg(name, s); ctx.imageSmoothingEnabled = true;   // (some pixel-art drawers leave it off: cars came out blocky)
@@ -181,7 +201,7 @@ function aDraw(name, s, dx, dy, dw, dh, indoor = false) {
   }
   if (!bi && !indoor && GARDEN_NEW.has(name) && (name.startsWith('w_') || FURN_NEW.has(name) || !BLDI.get(name)?.bad)) return;
   if (!bi && indoor && !BLDI.get('indoor/' + name)?.bad) return;   // on its way: nothing, never last month's picture
-  if (bi) { const q = bi.naturalWidth > dw * DPR * 1.7; if (q) ctx.imageSmoothingQuality = 'medium'; ctx.drawImage(bi, dx, dy, dw, dh); if (q) ctx.imageSmoothingQuality = 'low'; } else ctx.drawImage(atlasImg, s[0], s[1], s[2], s[3], dx, dy, dw, dh);
+  if (bi) picDraw(bi, dx, dy, dw, dh); else ctx.drawImage(atlasImg, s[0], s[1], s[2], s[3], dx, dy, dw, dh);
 }
 let TEXA = null;   // the ground/floor textures come from a small full-size sheet (sharp on phones; on every screen since 20 Dec, so new ground art only touches atlas_tex.webp: tools/ground_tex.py)
 getJson(`assets/atlas_tex.json?v=${AV}`).then(j => { const im = new Image(); im.onload = () => { TEXA = { ...j, img: im }; seaGround(); clearGroundCache(); }; lateImg(im, 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + '_tex.webp?v=' + AV + 'g3'); /* g1: ground art 20 Dec, bump after tools/ground_tex.py (the big atlas keeps AV) */ }).catch(() => { });   // ❄️ the snowy atlas is baked ahead (tools/build_snow_atlas.js): building it on the phone ran iPhones out of memory

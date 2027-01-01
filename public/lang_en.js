@@ -27182,6 +27182,7 @@ Object.assign(window.LT_EN, {
   "🍲 หม้อข้ามปีเปิดแล้ว ในหม้อมีของ {} อย่าง กินได้ถึงเที่ยงคืนครึ่ง เที่ยงคืนดูพลุแล้วถ่ายรูปหมู่": "🍲 The New Year pot is open with {0} things in it, until 00:30. Fireworks at midnight, then a group photo",
   "📸 รูปหมู่ข้ามปี {} ได้แล้ว มีชาวเมืองในรูป {} คน": "📸 The New Year {0} photo is ready, with {1} townspeople in it",
   "📸 รูปหมู่ข้ามปี {}\n\nคุณอยู่ในรูปนี้ด้วย เปิดดู เก็บไว้ หรือส่งให้เพื่อนก็ได้ รูปอยู่ที่หน้าต่างวงชาบู": "📸 New Year {0} photo\n\nYou are in this one. Open it, keep it or send it to a friend. You find it in the shabu window",
+  "สวัสดีปีใหม่! ขอให้ปีนี้มีแต่เรื่องดีๆ · รับของขวัญปีใหม่ในจดหมาย": "Happy New Year! May this year bring only good things · Your New Year gift is in the mail",
   "สวัสดีปีใหม่! เที่ยงคืนวันที่ 31 มีพลุทั้งเมือง แล้วถ่ายรูปหมู่ที่ลานน้ำพุ · รับของขวัญปีใหม่ในจดหมาย": "Happy New Year! Fireworks all over town at midnight on the 31st, then a group photo by the fountain · Your New Year gift is in the mail",
   "เก็บได้นาน": "Keeps",
   "ไม่มีวันหมดอายุ": "Never goes bad",

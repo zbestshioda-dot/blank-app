@@ -394,7 +394,7 @@ function festCardSoon(ms = 2500) { if (!festCardSoon.t) festCardSoon.t = setTime
 function festCard() {   // 🎉 a festival's card with its banner, once a day (never over a newcomer's first steps or an open panel)
   const F = wd?.fest, art = F && FEST_ART[F.id]; if (!art || !me || nbQuiet() || $('.festCard')) return;
   if (F.id === 'newyear' && [23, 0].includes(new Date(Date.now() + clockOff + 252e5).getUTCHours())) return void festCardSoon(6e5);   // not over the countdown, the fireworks and the group picture (a new day = a new card, at midnight sharp)
-  if (panel || $('#daily')?.offsetParent || $('.hatchPop') || !$('#tut').classList.contains('hidden')) return void festCardSoon(3000);   // wait for the daily bonus, tutorial or another card
+  if (panel || obOn() || $('#reqs .req') || $('#daily')?.offsetParent || $('.hatchPop') || !$('#tut').classList.contains('hidden')) return void festCardSoon(3000);   // wait for the newcomer's first steps, a notice with buttons, the daily bonus, tutorial or another card
   const k = 'lt_fest_' + F.id + '_' + thaiDay(Date.now() + clockOff); try { if (localStorage.getItem(k)) return; localStorage.setItem(k, '1'); } catch { }
   const d = document.createElement('div'); d.className = 'hatchPop festCard';
   const ico = px => art[1] ? nbImg(art[1], px) : `<i style="font-style:normal;font-size:${px}px">${F.icon}</i>`;

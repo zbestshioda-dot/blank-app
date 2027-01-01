@@ -10,7 +10,8 @@ assert.equal(data.readUIntLE(27, 3) + 1, Math.ceil(names.length / 16) * 64);
 const townPreviewIndex = new Map(names.map((name, i) => [name, i]));
 assert.equal(townPreviewIndex.size, names.length);
 const src = fs.readFileSync(path.join(root, 'atlaspics.js'), 'utf8');
-const draw = src.slice(src.indexOf('function aDraw(')).split('\n}')[0] + '\n}';
+const keep = src.slice(src.indexOf('const picBigs'), src.indexOf('// draw atlas sprite'));   // (picDraw: here ctx is not the map's, so it draws the file itself)
+const draw = 'const IOS = false, mainCtx = null;' + keep + src.slice(src.indexOf('function aDraw(')).split('\n}')[0] + '\n}';
 const render = new Function('townPreviewIndex', 'townPreview', 'SEA', 'sharpImg', 'ctx', 'atlasImg', 'DPR', 'GARDEN_NEW', 'BLDI', 'FURN_NEW', draw + ';return aDraw;');
 const sheet = { naturalWidth: 1024, complete: true }, season = { k: 'w' };
 let hd = null, args; const BLDI = new Map();

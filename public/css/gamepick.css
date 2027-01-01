@@ -30,3 +30,5 @@ html body #lgTop #rotBtn.hidden{display:none!important}
 html body #lgTop button{white-space:nowrap}
 @media(max-width:400px){html body #lgTop#lgTop{gap:4px;right:6px}html body #lgTop#lgTop button{padding:6px 8px!important;font-size:11.5px!important}}
 #rotSay{position:fixed;top:calc(62px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:61;width:max-content;max-width:calc(100vw - 32px);padding:8px 14px;border-radius:10px;background:#fff3d6;color:#4a2a12;font:600 15px/1.5 Kodchasan,sans-serif;text-align:center;text-wrap:balance;box-shadow:0 0 0 2px #6b4020,0 4px 12px rgba(20,8,0,.4)}
+/* tapped while the game is still loading (gamepick.js) */
+html body #login #lgPick .lpG.wait{cursor:wait;transform:translateY(4px)}html body #login #lgPick .lpG.wait img{filter:brightness(.72)}

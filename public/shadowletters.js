@@ -56,7 +56,7 @@ function checkNews() {
   if (newsDone || me && (nbQuiet() || newDay())) return;   // a newcomer sees the news from tomorrow on
   let seen = ''; try { seen = localStorage.getItem('lt_news') || ''; } catch { }
   if (seen === NEWS[0].v || !me) return;
-  const dw = $('#dailyWrap'), busy = panel || $('#payBan') || (dw && dw.offsetParent) || $('#tut')?.offsetParent && !$('#tut').classList.contains('hidden') || !$('#mg')?.classList.contains('hidden');
+  const dw = $('#dailyWrap'), busy = panel || $('.hatchPop') || $('#reqs .req') || $('#payBan') || (dw && dw.offsetParent) || $('#tut')?.offsetParent && !$('#tut').classList.contains('hidden') || !$('#mg')?.classList.contains('hidden');
   if (busy || Date.now() - lastTapT < 8000) return void setTimeout(checkNews, 2500);   // wait until nothing else is on screen (daily reward, top-up banner, a panel...) and the player has stopped tapping
   if (!popOnce()) return;   // another pop-up had this visit: the news waits for the next one
   newsDone = true; try { localStorage.setItem('lt_news', NEWS[0].v); } catch { }

@@ -8,7 +8,7 @@ let CH_ATLAS = null, chImg = null; const chWait = [], chCache = new Map();
 const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
 const CH_MAX = IOS ? 350 : 600;   // (~30 MB of small canvases; 1400 was too much for iPhones, which also cap all canvases together)
 const chGet = k => { const c = chCache.get(k); if (c) { chCache.delete(k); chCache.set(k, c); } return c; };
-const chPut = (k, c) => { chCache.set(k, c); while (chCache.size > CH_MAX) { const k0 = chCache.keys().next().value, o = chCache.get(k0); chCache.delete(k0); if (o && o !== c) o.width = o.height = 0; } return c; };   // (shrinking frees the pixels now: iPhones cap all canvases together)
+const chPut = (k, c) => { chCache.set(k, c); while (chCache.size > CH_MAX) { const k0 = chCache.keys().next().value, o = chCache.get(k0); chCache.delete(k0); if (o && o !== c) { if (o._big) chBigDrop(o); o.width = o.height = 0; } } return c; };   // (shrinking frees the pixels now: iPhones cap all canvases together)
 const whenChars = fn => { if (chImg) fn(); else chWait.push(fn); };
 // one small image per outfit sheet (public/assets/pchar/, tools/split_pchar.py), loaded the first time someone wears it:
 // the old single atlas decoded to ~135 MB and iPhones reloaded the page
@@ -97,8 +97,8 @@ function charFrame(frame, lk) {
     g.drawImage(tmp, 0, 0);
   });
   if (lk.shut) ownShut(g, c, frame);
-  if (sk) { dropSpecks(g, w, h, 5); outline1(g, w, h); }   // (a hair strand cut off by a mask leaves a loose dot: gone before the outline)   // ✏️ new body: a full 1-px dark outline round the finished figure (hair style, hat and all; user 20 Dec)
-  { const o = document.createElement('canvas'); o.width = w; o.height = h; o.getContext('2d').drawImage(c, 0, 0); c = o; }   // the finished one: never read again, so it may stay with the graphics chip
+  let bb = null; if (sk) { dropSpecks(g, w, h, 5); bb = outline1(g, w, h); }   // (a hair strand cut off by a mask leaves a loose dot: gone before the outline)   // ✏️ new body: a full 1-px dark outline round the finished figure (hair style, hat and all; user 20 Dec)
+  { const o = document.createElement('canvas'); o.width = w; o.height = h; o.getContext('2d').drawImage(c, 0, 0); c = o; c._bb = bb; }   // the finished one: never read again, so it may stay with the graphics chip
   if (real && faceOk) chPut(key, c);   // (a stand-in while the outfit sheet loads is not kept; chSrc makes a new object each call, so compare by 'was it found')
   return c;
 }
@@ -162,6 +162,22 @@ function outline1(g, w, h) {   // every see-through pixel touching the figure (8
     if (n) { const i = j * 4; d[i] = 42; d[i + 1] = 28; d[i + 2] = 30; d[i + 3] = 255; }
   }
   g.putImageData(im, 0, 0);
+  let x0 = w, y0 = h, x1 = 0, y1 = 0; for (let j = 0; j < w * h; j++) if (d[j * 4 + 3]) { const x = j % w, y = (j / w) | 0; if (x < x0) x0 = x; if (x >= x1) x1 = x + 1; if (y < y0) y0 = y; y1 = y + 1; }
+  return x1 > x0 ? [x0, y0, x1, y1] : null;   // the box the figure fills (chBig leaves the empty rest out)
+}
+// 🔍 a figure at the size it has on the screen, kept with its frame (c._big): enlarging every walker smoothly every picture was the dearest part of a busy square (fountain, 2 Jan: 32 passers-by).
+// s = device pixels per cell pixel. Made the second time the same size is asked for (a size that changes all the time is never kept), three a picture at most. null = draw the frame itself.
+const chBigs = new Set(), CHB_MAX = IOS ? 60 : 140; let chBigN = 0;
+const chBigDrop = c => { const b = c._big; chBigs.delete(c); c._big = null; if (b?.im) b.im.width = b.im.height = 0; };
+function chBig(c, s) {
+  let b = c._big; if (b && b.s === s && b.im) { chBigs.delete(c); chBigs.add(c); return b; }
+  if (!b || b.s !== s) { if (b) chBigDrop(c); c._big = { s, im: null }; return null; }
+  if (chBigN++ >= 3 || !c.width) return null;
+  const { feet: [ax, ay], w, h } = CH_ATLAS, [x0, y0, x1, y1] = c._bb || [0, 0, w, h];
+  b.x = Math.floor((x0 - ax) * s) - 1; b.y = Math.floor((y0 - ay) * s) - 1;   // from the feet, in whole device pixels
+  const im = document.createElement('canvas'); im.width = Math.ceil((x1 - ax) * s) + 1 - b.x; im.height = Math.ceil((y1 - ay) * s) + 1 - b.y;
+  const g = im.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(c, -ax * s - b.x, -ay * s - b.y, w * s, h * s);
+  b.im = im; chBigs.add(c); if (chBigs.size > CHB_MAX) chBigDrop(chBigs.values().next().value); return b;
 }
 function drawFace(g, src, sy, fp, row, id, tone, hl, shut) {
   const im = faceImg(row % 8 >= 5 ? 'side' : 'front'); if (!im) return false;

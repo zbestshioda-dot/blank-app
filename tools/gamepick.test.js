@@ -18,7 +18,7 @@ function visit(path, saved = true, click) {
   }};
   const buttons = Object.fromEntries(banners.map(m => ['[data-game=' + m[1] + ']', {}]));
   const nodes = { login, lgPick: { querySelector: s => buttons[s] }, pickBtn: {} };
-  const ctx = vm.createContext({
+  const ctx = vm.createContext({ window: {},
     location: { search: path.slice(1).split('#')[0], hash: new URL(path, 'https://example.org').hash, href: '/' }, URLSearchParams,
     document: { getElementById: id => nodes[id] }, $: s => nodes[s.slice(1)],
     localStorage: { getItem() { if (saved === 'blocked') throw Error(); return saved; } },
@@ -28,6 +28,7 @@ function visit(path, saved = true, click) {
     setTimeout: fn => timers.push(fn), Event, dispatchEvent() {}, matchMedia: () => ({ matches: false })
   });
   for (const js of [init, read('gamepick.js'), read('promovideo.js')]) vm.runInContext(js, ctx);
+  ctx.window.lgReady();
   if (click) buttons['[data-game=' + click + ']'].onclick();
   timers.forEach(fn => fn());
   return [classes.has('pick'), events, ctx.location.href];
@@ -49,3 +50,10 @@ const home = title.match(/<a\b[^>]*id="home"[^>]*href="([^"]+)"/)[1];
 assert.equal(home, '/?pick=1');
 assert.deepEqual(visit(home, true), [true, [], '/']);
 console.log('Game picker passed');
+// The banners answer before the big game file is there, and a tap kept meanwhile is let go right after it.
+const at = f => html.indexOf(`<script src="${f}"></script>`);
+assert(at('gamepick.js') > 0 && at('gamepick.js') < at('fx.js') && at('fx.js') < at('game.js') && html.includes('<script src="game.js"></script>\n<script>window.lgReady?.()</script>'));
+const vmTap = (() => { const on = new Set(['pick']), T = { textContent: 'เข้าเล่น' }, cl = { add() { }, remove() { } }, town = { classList: cl, querySelector: () => T }, any = {};
+  const c = vm.createContext({ window: {}, Event, dispatchEvent() { }, matchMedia: () => ({ matches: false }), document: { documentElement: { lang: 'th' }, getElementById: id => id === 'login' ? { classList: { toggle: (k, v) => v ? on.add(k) : on.delete(k), contains: k => on.has(k) } } : id === 'lgPick' ? { querySelector: q => q.includes('town') ? town : any } : {} } });
+  vm.runInContext(read('gamepick.js'), c); const go = () => town.onclick({ currentTarget: town }); go(); go(); const mid = [on.has('pick'), T.textContent]; c.window.lgReady(); return [...mid, on.has('pick'), T.textContent]; })();
+assert.deepEqual(vmTap, [true, 'กำลังโหลด...', false, 'เข้าเล่น']);
