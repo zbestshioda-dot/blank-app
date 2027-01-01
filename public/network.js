@@ -205,7 +205,6 @@ function handle(m) {
     case 'ngbplop': nghPlop(m); break;
     case 'henopen': henOpened(m); break;
     case 'gst': gstNew(m); break;   // 🌼 guestview.js
-    case 'works': worksNew(m); break;   // 🏪 worksview.js
     case 'week': wkNew(m); break;   // 🎬 weekview.js
     case 'cab': cabNew(m); break;   // 🕹️ cabview.js
     case 'cabgo': closePanel(); cabPlay(m); break;   // 🕹️ cabgames.js

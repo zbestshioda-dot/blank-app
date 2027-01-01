@@ -310,9 +310,7 @@ let coop = null;
 let paperLogs = {}, paperWho = {}, paperAds = [];
 let nm = { d: '', left: {} };
 let week = { cur: null, done: [] };
-let works = require('./works').fresh();
 let neigh = { pin: null, pot: null };   // 🍱 the pintos on their way and tonight's pot (town_neigh.js), the postcards (town_card.js)
-// 🏪 building the town with goods, the pavilion → server/town_works.js
 // 🎬 the story of the week → server/town_week.js
 // 🕹️ the town's arcade machine → server/town_cab.js
 // 📮 the time capsule by the fountain → server/town_capsule.js
@@ -378,12 +376,12 @@ const SAVE_KEYS = ['shift', 'diary', 'apm', 'pl', 'mtee', 'mtor', 'farmKit', 'gd
   'balloons', 'balloon', 'auras', 'aura', 'stallTheme', 'stallThemes', 'hwD', 'hwN', 'hdD', 'hdL', 'eggs', 'mlN', 'blk', 'pwa', 'apology1204', 'fortune', 'god', 'rod', 'rods', 'rodEq', 'fairGD', 'hqgd', 'fairGN', 'yfreeEver', 'hideJob', 'hideSp', 'outfit', 'ofg', 'outfits', 'licExp', 'uniX', 'uniOk', 'phoneAsk', 'school', 'pic', 'spic', 'umbc', 'crook', 'redeem', 'rbin', 'loot', 'mail', 'fishdex', 'fcol', 'merit', 'lbn', 'lbnSeen', 'aq', 'seen', 'push', 'pushDay', 'nb', 'nbw', 'cz', 'tix', 'pyd', 'pydSet', 'card', 'pets', 'pet', 'show', 'frames', 'frame', 'egg', 'tome', 'tomeC', 'tomeMail', 'moments', 'riderBike', 'policeCar', 'gsub', 'pinLock', 'pinBad', 'gmail', 'stok', 'hown', 'bless', 'almsDay', 'adDay', 'adN',
   // 💞 marriage, 🗝️ the treasure cave, 🏡 home likes, 🎣 fish records, weekly titles, work caps, 🍸 how drunk (these were never saved: lost on every restart)
   'lw', 'hfree', 'bf', 'bids', 'vpaint', 'lbc',   // 🧰 LifeWork: posts, rooms, locked pay · 📢 buy orders hold real money · 🏠 free-home refund done (must survive restarts or the refund repeats) · 🍳 food buffs
-  'cook', 'ep', 's2', 's3', 'gwc', 'petBond', 'mlDay', 'hgd', 'hgw', 'hgBest', 'spouse', 'bond', 'divAt', 'ring', 'dg', 'dgc', 'dgBest', 'dgw', 'dgd', 'dgTorch', 'dgPot', 'dgCharm', 'dgKing', 'cpKing', 'homeKing', 'fcKing', 'richKing', 'hl', 'hlp', 'fishRec', 'wk', 'mgDay', 'mgPaid', 'jgNext', 'dk', 'virtue', 'jail', 'wantedT', 'arrPaid', 'vRel', 'wkS', 'wks', 'stl', 'almD'];   // wks = goods brought for the town today · stl = the open stall with its goods (town_stalls.js)
+  'cook', 'ep', 's2', 's3', 'gwc', 'petBond', 'mlDay', 'hgd', 'hgw', 'hgBest', 'spouse', 'bond', 'divAt', 'ring', 'dg', 'dgc', 'dgBest', 'dgw', 'dgd', 'dgTorch', 'dgPot', 'dgCharm', 'dgKing', 'cpKing', 'homeKing', 'fcKing', 'richKing', 'hl', 'hlp', 'fishRec', 'wk', 'mgDay', 'mgPaid', 'jgNext', 'dk', 'virtue', 'jail', 'wantedT', 'arrPaid', 'vRel', 'wkS', 'almD'];
 let shiftPaid = 0; const SHIFT_FIX = Date.parse('2026-12-24T09:59:00Z');   // ↩️ shift helpers bought twice: paid back once, saved in __meta
 let nextListing = 1, botCap = 6;   // AI townsfolk still in town (counts down to 0, saved)
 async function load() {
   const rows = await store.loadAll();
-  const meta = rows.find(r => r && r.login === '__meta'); if (meta) { if (meta.mayor !== undefined) mayor = meta.mayor; if (meta.reviews) reviews = meta.reviews; if (Array.isArray(meta.gameReviews)) gameReviews = meta.gameReviews; loadGrevDisk(); if (meta.mods) mods = meta.mods; if (meta.ghosts) ghosts = meta.ghosts; if (meta.richWk) richWk = meta.richWk; if (meta.lotto) lotto = meta.lotto; if (meta.econLog) econLog = meta.econLog; if (meta.auc) auc = meta.auc; if (meta.coop) coop = meta.coop; if (meta.paperLogs) paperLogs = meta.paperLogs; if (meta.paperWho) paperWho = meta.paperWho; if (Array.isArray(meta.paperAds)) paperAds = meta.paperAds; if (meta.spon) spon = meta.spon; if (meta.nm) nm = meta.nm; if (Array.isArray(meta.week?.done)) week = meta.week; if (Array.isArray(meta.works?.done)) works = { ...works, ...meta.works }; if (meta.neigh) neigh = meta.neigh; if (meta.proj) { proj = meta.proj; for (const d of proj.done) projPlace(d.id); } /* a restart must not re-open today's rift / werewolf night */ if (meta.payOrders) payOrders = meta.payOrders; if (Array.isArray(meta.paidSlips)) paidSlips = meta.paidSlips; if (meta.ideas) { ideas = meta.ideas; ideaSeq = Math.max(+meta.ideaSeq || 0, 1 + Math.max(0, ...ideas.map(x => x.id))); } if (meta.elect) elect = meta.elect; if (Array.isArray(meta.gangsGone)) gangsGone = meta.gangsGone; for (const g of meta.gangs || []) { gangs.set(g.id, g); gangSeq = Math.max(gangSeq, (+String(g.id).slice(1) || 0) + 1); } if (meta.dst?.pts) dst = meta.dst; hqRefit(); if (!dst.back) { dst.back = 1; for (const g of gangs.values()) if (GHQ.lost(g, GDC.WH)) { g.hqf = 1; hqBack.push(g); } } for (const g of gangs.values()) if (g.hq) { hqTiles(g.hq, true); if (g.hq.sl == null) g.hq.sl = hqSlot(); GDC.migrate(g); GDC.ensureWh(g); ghqFit(g); } bugs = meta.bugs || []; if (meta.botCap != null) botCap = meta.botCap; if (meta.ann != null) announceText = meta.ann; if (meta.fishRecs) fishRecs = meta.fishRecs; if (meta.fc && meta.fc.end > now()) fc = meta.fc; if (meta.fcDay) fcDay = meta.fcDay; if (meta.tomeFirst) tomeFirst = meta.tomeFirst; if (meta.eggCounts) eggCounts = meta.eggCounts; if (meta.tomeAnn != null) tomeAnn = meta.tomeAnn; }
+  const meta = rows.find(r => r && r.login === '__meta'); if (meta) { if (meta.mayor !== undefined) mayor = meta.mayor; if (meta.reviews) reviews = meta.reviews; if (Array.isArray(meta.gameReviews)) gameReviews = meta.gameReviews; loadGrevDisk(); if (meta.mods) mods = meta.mods; if (meta.ghosts) ghosts = meta.ghosts; if (meta.richWk) richWk = meta.richWk; if (meta.lotto) lotto = meta.lotto; if (meta.econLog) econLog = meta.econLog; if (meta.auc) auc = meta.auc; if (meta.coop) coop = meta.coop; if (meta.paperLogs) paperLogs = meta.paperLogs; if (meta.paperWho) paperWho = meta.paperWho; if (Array.isArray(meta.paperAds)) paperAds = meta.paperAds; if (meta.spon) spon = meta.spon; if (meta.nm) nm = meta.nm; if (Array.isArray(meta.week?.done)) week = meta.week; if (meta.neigh) neigh = meta.neigh; if (meta.proj) { proj = meta.proj; for (const d of proj.done) projPlace(d.id); } /* a restart must not re-open today's rift / werewolf night */ if (meta.payOrders) payOrders = meta.payOrders; if (Array.isArray(meta.paidSlips)) paidSlips = meta.paidSlips; if (meta.ideas) { ideas = meta.ideas; ideaSeq = Math.max(+meta.ideaSeq || 0, 1 + Math.max(0, ...ideas.map(x => x.id))); } if (meta.elect) elect = meta.elect; if (Array.isArray(meta.gangsGone)) gangsGone = meta.gangsGone; for (const g of meta.gangs || []) { gangs.set(g.id, g); gangSeq = Math.max(gangSeq, (+String(g.id).slice(1) || 0) + 1); } if (meta.dst?.pts) dst = meta.dst; hqRefit(); if (!dst.back) { dst.back = 1; for (const g of gangs.values()) if (GHQ.lost(g, GDC.WH)) { g.hqf = 1; hqBack.push(g); } } for (const g of gangs.values()) if (g.hq) { hqTiles(g.hq, true); if (g.hq.sl == null) g.hq.sl = hqSlot(); GDC.migrate(g); GDC.ensureWh(g); ghqFit(g); } bugs = meta.bugs || []; if (meta.botCap != null) botCap = meta.botCap; if (meta.ann != null) announceText = meta.ann; if (meta.fishRecs) fishRecs = meta.fishRecs; if (meta.fc && meta.fc.end > now()) fc = meta.fc; if (meta.fcDay) fcDay = meta.fcDay; if (meta.tomeFirst) tomeFirst = meta.tomeFirst; if (meta.eggCounts) eggCounts = meta.eggCounts; if (meta.tomeAnn != null) tomeAnn = meta.tomeAnn; }
   vapidKeys = PUSH.init(meta?.vapid); if (!meta?.vapid && vapidKeys) gdirty();   // 🔔 push keys live with the town data (they must survive deploys)
   if (Array.isArray(meta?.possBook)) possBook = meta.possBook;
   if (Array.isArray(meta?.onLog)) onLog = meta.onLog; if (meta?.useLog) useLog = meta.useLog; if (meta?.turned) turned = meta.turned; if (meta?.rsUndo) rsUndo = meta.rsUndo;
@@ -396,7 +394,6 @@ async function load() {
     if (a.cook) { const _r = D.RECIPES.find(x => x.id === a.cook.rid); for (const [_k, _q] of Object.entries(ANYF.back(a.cook, _r))) addItem(a, _k, _q); a.cook = null; a.sd = true; dirty = true; }   // save-ok: the ingredients go back into the bag first (as before)
     if (a.fishRec && a.login && a.login !== '__meta') { for (const [_fid, _kg] of Object.entries(a.fishRec)) if (_kg > 0 && (!fishRecs[_fid] || _kg > fishRecs[_fid].kg)) { fishRecs[_fid] = { n: a.name, l: lk(a), kg: _kg, t: now() }; bugsDirty = true; dirty = true; } }
     accounts.set(a.login.toLowerCase(), a); }   // (a job mission / detective case in progress survives a deploy, its clock paused while the server was down)
-  stallsBack();   // 🏮 stalls left at the pavilion open again, any other goes back into its bag
   for (const a of accounts.values()) {
     for (const L of [...(a.listings || []), ...(a.bids || [])]) nextListing = Math.max(nextListing, L.id + 1);
     if (a.house >= 0 && !a.hown) {                     // the old fixed houses become the owner's own home (it now stands wherever there is room)
@@ -509,7 +506,7 @@ function hydrate(r) {
 let saving = false;
 const recOf = a => Object.fromEntries(SAVE_KEYS.map(k => [k, a[k]]));
 function metaRec() {
-  return { login: '__meta', savedAt: now(), clockSw, gachaOn, shiftPaid, brdFirst, sealN, rsUndo, vapid: vapidKeys, onLog, useLog, turned, xmasPush, bugs, mods, botCap, ann: announceText, gangs: [...gangs.values()], gangsGone, dst, mayor, elect, ghosts, richWk, plazaStatues, ideas, ideaSeq, reviews, godGoals, gameReviews, lotto, payOrders, paidSlips, fishRecs, fc, fcDay, tomeFirst, tomeAnn, eggCounts, auc, proj, coop, paperLogs, paperWho, paperAds, spon, nm, week, works, neigh, econLog, possBook };
+  return { login: '__meta', savedAt: now(), clockSw, gachaOn, shiftPaid, brdFirst, sealN, rsUndo, vapid: vapidKeys, onLog, useLog, turned, xmasPush, bugs, mods, botCap, ann: announceText, gangs: [...gangs.values()], gangsGone, dst, mayor, elect, ghosts, richWk, plazaStatues, ideas, ideaSeq, reviews, godGoals, gameReviews, lotto, payOrders, paidSlips, fishRecs, fc, fcDay, tomeFirst, tomeAnn, eggCounts, auc, proj, coop, paperLogs, paperWho, paperAds, spon, nm, week, neigh, econLog, possBook };
 }
 let loaded = false;   // nothing is ever saved until the players were read in (a failed boot must never write an empty town)
 async function save(force) {
@@ -644,7 +641,7 @@ let npcRosterDirty = false;
 // 🔑 Google and PIN login, guests, login rewards → server/town_login.js
 // 🏮 Loy Krathong → server/town_lk.js
 function detach(a) {
-  hgPartyLeave(a); stallLeave(a);
+  hgPartyLeave(a); stallClose(a, true);
   a.lastOn = now(); a.sd = true;   // 👥 'last online' for the gang list
   if (a.guest) { online.delete(a.id); a.ws = null; sendRoster(); return; }
   if (!a.id) return;
@@ -1110,7 +1107,7 @@ async function shutdown() {
   if (closing) return; closing = true;
   setTimeout(() => process.exit(0), 25000).unref();   // fly waits kill_timeout (30 s, fly.toml) before it kills us: the last save must finish (5 s cut it mid-write = items picked up just before an update were lost)
   try { broadcast({ t: 'restart' }); } catch { }   // 🔧 tell players it's an update, not a crash: the game reconnects by itself
-  for (const a of accounts.values()) try { stallLeave(a); shiftEnd(a); } catch (e) { logErr('closing · ' + (a.login || a.name), e); }   // (a shift cut short by an update is still paid)
+  for (const a of accounts.values()) try { stallClose(a, true); shiftEnd(a); } catch (e) { logErr('closing · ' + (a.login || a.name), e); }   // (a shift cut short by an update is still paid)
   for (const a of accounts.values()) if (a.cook) try { const r = D.RECIPES.find(x => x.id === a.cook.rid); for (const [k, q] of Object.entries(ANYF.back(a.cook, r))) addItem(a, k, q); a.cook = null; a.sd = true; } catch (e) { logErr('closing · ' + (a.login || a.name), e); }   // save-ok: the ingredients go back into the bag first (as before)
   for (let i = 0; loaded && i < 8 && !await save(true); i++) await new Promise(r => setTimeout(r, 1500));   // the last save failed or another one was still running: try again, never leave with it undone
   await store.close(); process.exit(0);
@@ -1183,7 +1180,7 @@ const TOWN = {
   get mailSeq() { return mailSeq; }, set mailSeq(v) { mailSeq = v; }, get mayor() { return mayor; }, set mayor(v) { mayor = v; }, get mods() { return mods; },
   get nbArrivals() { return nbArrivals; }, set nbArrivals(v) { nbArrivals = v; }, get nextEventAt() { return nextEventAt; }, set nextEventAt(v) { nextEventAt = v; },
   get nextId() { return nextId; }, set nextId(v) { nextId = v; }, get nextListing() { return nextListing; }, set nextListing(v) { nextListing = v; },
-  get nm() { return nm; }, set nm(v) { nm = v; }, get week() { return week; }, set week(v) { week = v; }, get works() { return works; }, get neigh() { return neigh; }, set neigh(v) { neigh = v; }, get npcRosterDirty() { return npcRosterDirty; }, set npcRosterDirty(v) { npcRosterDirty = v; },
+  get nm() { return nm; }, set nm(v) { nm = v; }, get week() { return week; }, set week(v) { week = v; }, get neigh() { return neigh; }, set neigh(v) { neigh = v; }, get npcRosterDirty() { return npcRosterDirty; }, set npcRosterDirty(v) { npcRosterDirty = v; },
   get onLog() { return onLog; }, get paidSlips() { return paidSlips; }, set paidSlips(v) { paidSlips = v; }, get paperAds() { return paperAds; },
   get paperLogs() { return paperLogs; }, get paperWho() { return paperWho; }, get payOrders() { return payOrders; },
   get plazaStatues() { return plazaStatues; }, set plazaStatues(v) { plazaStatues = v; }, get possBook() { return possBook; }, get proj() { return proj; },
@@ -1197,7 +1194,7 @@ const TOWN = {
 // 🧱 the parts of the town, in this order: each takes what it needs from TOWN and adds what it gives. index.js itself uses the names on the left.
 const { join } = require('./cmd');
 const {
-  daySold, stallLeave, stallsBack,
+  daySold, stallClose,
 } = join(TOWN, require('./town_stalls'));
 const {
   admCol, stat,
@@ -1337,7 +1334,6 @@ const {
   dailyBackup,
 } = join(TOWN, require('./town_backup'));
 join(TOWN, require('./town_week'));
-join(TOWN, require('./town_works'));
 join(TOWN, require('./town_cab'));
 join(TOWN, require('./town_capsule'));
 join(TOWN, require('./town_guests'));

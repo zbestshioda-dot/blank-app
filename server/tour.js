@@ -49,7 +49,6 @@ const KEYS = ROWS.flatMap(r => r[1]);
 // ☀️ "วันนี้ลองอันนี้" also knows these, for who has most stamps already: no stamp of their own. go = where the button leads (goTo in public/tour.js) · pic = public/assets/ · can(a) = only for them
 const DROP = require('./outfitdrop');
 const MORE = {
-  works: { t: 'สร้างศาลาด้วยกัน', h: 'เอาไม้ ผ้า เปลือกหอย หรืออาหารไปส่งที่กล่องหน้าน้ำพุ ศาลาริมน้ำจะค่อยๆ สูงขึ้นให้เห็น', c: '', go: 's:proj_box', pic: 'bld/b_market', can: () => require('./works').open, done: a => num(a, 'works') },
   craft: { t: 'โรงช่างคราฟ', h: 'เอาแร่กับของในกระเป๋ามาทำเฟอร์นิเจอร์และเครื่องมือใช้เอง', c: '', go: 's:workshop', pic: 'bld/xed_craft', done: a => num(a, 'crafted') },
   goal: { t: 'เตะบอล', h: 'ลงสนามแล้ววิ่งชนลูกได้เลย ยิงให้เข้าสักลูก', c: '', go: 'p:67,107', pic: 'bld/i_ball', done: a => num(a, 'goals') },
   tome: { t: 'ตำราลับ 10 เล่ม', h: 'หนังสือซ่อนอยู่ทั่วเมือง ไปอ่านคำใบ้ที่หอสมุด เจอเล่มแรกได้เพชร', c: '', go: 's:library', pic: 'bld/i_books', done: a => (a.tome || []).length > 0 },
