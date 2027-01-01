@@ -17,10 +17,11 @@ function qbBoard(q, wk) {
     <div class="qbW">${q.list.map((x, i) => `<i class="${x.done ? 'ok' : i === n ? 'on' : ''}" aria-label="${i + 1}/3">${x.done ? qbPic(x) : i + 1}</i><s class="${x.done ? 'ok' : ''}"></s>`).join('')}<img class="${q.bonus ? 'open' : ''}" src="assets/bld/${q.bonus ? 'xd_chest' : 'x_chest'}.webp?v=${AV}${bldTag('x_chest')}" alt="โบนัส"></div>
     ${wk ? '' : `<div class="qbF"><span>${[0, 1, 2, 3, 4].map(i => `<i class="${i < st ? 'on' : ''}">🔥</i>`).join('')}</span><small>${q.streak ? `ทำครบติดกัน ${q.streak} วัน · โบนัส +${st * 10}%` : 'ทำครบทุกวัน โบนัสเพิ่มวันละ 10%'}</small></div>`}</div>`;
 }
+FN.qbChat = () => { closePanel(); foldChat(false); setTimeout(() => $('#cbIn')?.focus(), 60); };   // "say something in the chat": opens the chat, ready to type
 // a note on the board
 function qbNote(x, i, o = {}) {
   const g = qbWho(x), c = x.career ? G.careers[x.career] : null, wrong = c && me.career !== x.career, tgt = x.type === 'earn' ? workTarget(me.career) : x.type === 'dailyall' ? '' : questTgt(x.type), swap = !o.wk && !o.extra && !x.done && !me.quests.rerolled;
-  const go = o.go || (tgt ? { fn: 'guide', key: tgt } : null), [, t1, sub, t2] = o.text ? [0, o.text] : tr(x.text).match(/^([^(]*)\(([^)]*)\)\s*(.*)$/) || [0, tr(x.text)], text = esc(t2 ? `${t1.trim()} ${t2}` : t1);
+  const go = o.go || (tgt ? { fn: 'guide', key: tgt } : x.type === 'chat' && !x.done ? { fn: 'qbChat' } : null), [, t1, sub, t2] = o.text ? [0, o.text] : tr(x.text).match(/^([^(]*)\(([^)]*)\)\s*(.*)$/) || [0, tr(x.text)], text = esc(t2 ? `${t1.trim()} ${t2}` : t1);
   const all = x.type === 'dailyall' && !x.done ? me.quests : null, dn = all?.list.filter(y => y.done).length;   // days of all three daily quests: say what today still needs, or that it is counted and the next one is tomorrow
   return `<div class="qbN n${i % 3}${x.done ? ' done' : ''}"><button class="qbP" data-m="${svJ({ fn: 'qtalk', type: x.type })}" aria-label="${esc(qbNm(g))}">${qbPic(x)}</button>
     <div class="qbT"><small><b>${esc(qbNm(g))}</b>${o.extra ? '<em>งานเสริม</em>' : ''}</small><p>“${esc(x.done ? g.thx : g.ask)}”</p><strong>${text}</strong>${sub ? `<small class="sb">${esc(sub)}</small>` : ''}${all ? `<small class="sb">${all.bonus ? 'นับวันนี้ให้แล้ว พรุ่งนี้มาทำต่อ' : `วันนี้ทำแล้ว ${dn}/3 ข้อ ครบ 3 นับเป็น 1 วัน`}</small>` : ''}${wrong && !x.done ? `<small class="no">ต้องเป็น${c.name}</small>` : ''}</div>

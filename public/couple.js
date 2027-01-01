@@ -6,9 +6,8 @@ let AUC = null;
 function hcShow(m) {
   document.getElementById('hcBox')?.remove();
   const d = document.createElement('div'); d.id = 'hcBox';
-  d.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(20,10,30,.55);touch-action:none';
-  d.innerHTML = `<div style="position:absolute;left:50%;top:10%;transform:translateX(-50%);color:#fff;font-weight:bold;text-align:center;font-size:15px;text-shadow:0 2px 3px #000">🤖 ป้องกันโปรแกรมช่วยเล่น<br>แตะปุ่มด้านล่างเพื่อยืนยันว่าเป็นคนจริง${m.sec ? ` (${m.sec} วิ)` : ''}</div>
-    <button style="position:absolute;left:${(m.x * 100).toFixed(1)}%;top:${(m.y * 100).toFixed(1)}%;transform:translate(-50%,-50%);padding:14px 22px;border-radius:18px;border:3px solid #fff;background:#3ecf6a;color:#fff;font-size:18px;font-weight:bold;box-shadow:0 4px 12px rgba(0,0,0,.4)">🙋 ฉันเป็นคนจริง</button>`;
+  d.innerHTML = `<div class="hcC"><img src="assets/folk/napa_h.webp?v=${FK_V}" alt=""><div><b>ขอเช็กหน่อยนะ</b><p>แตะปุ่มเขียว ให้รู้ว่าคนเล่นอยู่ ไม่ใช่โปรแกรม${m.sec ? ` เหลือ ${m.sec} วินาที` : ''}</p></div></div>
+    <button style="left:clamp(100px,${(m.x * 100).toFixed(1)}%,calc(100% - 100px));top:${(m.y * 100).toFixed(1)}%">ฉันเล่นอยู่</button>`;
   d.querySelector('button').onclick = e => { if (!e.isTrusted) return; send({ t: 'hc', tok: m.tok }); d.remove(); };
   document.body.appendChild(d);
 }
@@ -79,7 +78,7 @@ setInterval(() => {
   if (!sb && $('#likeBtn')) {
     sb = document.createElement('div'); sb.id = 'homeSocBar'; sb.className = 'hidden';
     sb.style.cssText = 'position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:25;gap:5px 6px;pointer-events:auto';
-    sb.innerHTML = '<b id="hWho"></b><button type="button" id="hWaterBtn" style="padding:6px 11px;border-radius:999px;border:2px solid #3a8ad8;background:#e8f4ff;color:#154a80;font:700 12px Kodchasan,sans-serif;box-shadow:0 3px 8px rgba(0,0,0,.25);cursor:pointer">💧 รดน้ำสวนเพื่อน</button><button type="button" id="hDineBtn" style="padding:6px 11px;border-radius:999px;border:2px solid #d4892a;background:#fff4df;color:#6b3c08;font:700 12px Kodchasan,sans-serif;box-shadow:0 3px 8px rgba(0,0,0,.25);cursor:pointer">🍽️ กินข้าวบ้านเพื่อน</button>';
+    sb.innerHTML = '<b id="hWho"></b><button type="button" id="hWaterBtn">💧 รดน้ำสวนเพื่อน</button><button type="button" id="hDineBtn">🍽️ กินข้าวบ้านเพื่อน</button>';
     document.body.appendChild(sb);
     for (const [id, op] of [['#hWaterBtn', 'water'], ['#hDineBtn', 'dine']]) {
       $(id).onclick = () => {

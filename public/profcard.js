@@ -97,6 +97,9 @@ const pcOther = (inf, o) => ({ name: inf?.name || o?.name || '', src: facePic(in
 const pcMail = n => pcT('<img src="assets/hud/mail.webp?v=d3" alt="">', 'จดหมาย', { fn: 'open', kind: 'mail', set: { to: n } });
 // 🏡 their home with its picture: one tap = at the gate (every home is open while its owner is online)
 const pcHome = (inf, on) => inf?.home && !(inf.me || inf.id === myId) ? `<button class="pcHm" ${pcM({ fn: 'homeVisit', id: inf.id })}${on ? '' : ' disabled'}>${hmPic(inf.hlv)}<span><b>เยี่ยมชมบ้าน</b><small>${on ? esc(G.homeLv[inf.hlv - 1]?.name || 'บ้าน') : 'ไปได้ตอนเจ้าของบ้านออนไลน์'}</small></span></button>` : '';
+// what you can do with this player because of their work, their car or yours: a picture, one line, the button
+const pcDo = (bg, t, s, x) => `<div class="pcDo"><div class="pcDh">${bg[0] === '<' ? `<i class="car">${bg}</i>` : `<i style="--bg:url(${pcJbg(bg)})"></i>`}<span><b>${t}</b><small>${s}</small></span></div><div class="pcDb">${x}</div></div>`;
+const pcAmt = (id, l, v, lo, hi) => `<label>${l}<input id="${id}" type="number" inputmode="numeric" value="${v}" min="${lo}"${hi ? ` max="${hi}"` : ''}>LC</label>`;
 function playerPage(p) {
   const o = P.get(p.pid); if (!o) return '';
   const m = P.get(myId), d = m ? Math.hypot(o.x - m.x, o.y - m.y) : Infinity, far = d > 5.5;
@@ -105,22 +108,22 @@ function playerPage(p) {
     if (o.wk) return `<h2>${CAREER_ICON(o.c)} ${esc(o.name)} <span class="tag">NPC</span></h2><div class="sub">ทำงาน${G.careers[o.c]?.name || ''}แทน เพราะตอนนี้ไม่มีผู้เล่นทำงานนี้ออนไลน์${o.c === 'police' ? ' · สายตรวจจะวิ่งไล่จับคนที่ถูกแจ้งความ' : ''}</div>`;
     return `<h2>🏘️ ${esc(o.name)} <span class="tag">ชาวเมือง</span></h2><div class="sub">ชาวบ้านที่เดินไปมาในเมือง ทักทายกันได้ในแชท</div>`;
   }
-  const fee = `<input id="feeIn" type="number" value="200" min="0" max="1000" style="width:90px">`;
+  const v = G.shop.vehicles[o.veh], food = o.c === 'monk' ? Object.entries(me.inv).filter(([id, q]) => q > 0 && G.items[id]?.eat?.hunger > 0).slice(0, 6) : [];
   const known = (me.contacts || []).some(c => c.n === o.name), inf = infoCache.get(o.id), like = inf && inf.plk != null, liked = !!inf?.plkT;
   const hero = pcHero({ ...pcOther(inf, o), name: o.name, adm: o.adm, c: o.c, lv: o.lv, title: eerTitle(titleHtml(o.title, o.tr), o), tag: o.afk ? '<span class="tag">💤 ไม่อยู่</span>' : '',
     nums: [pcN(pfIc('i', 'money'), inf ? pcNum(inf.worth) : '…', 'ทรัพย์สิน (LC)'), pcN(pfIc('i', 'like'), like ? pcNum(inf.plk) : '…', 'ไลค์'), pcGang(o.gg && { icon: o.gg[0], name: o.gg[1], color: o.gg[2] })] });
   return `<h2>ข้อมูลผู้เล่น</h2><div class="fk pf po">${p.from === 'friends' ? fkTop('', { fn: 'open', kind: 'friends' }, 'ข้อมูลผู้เล่น') : fkName('ข้อมูลผู้เล่น')}<div class="pcG">${hero}<div class="pcSide">
     <div class="pcTs n4">${like ? pcT(pfIc('i', 'like'), liked ? 'ส่งแล้ววันนี้' : 'กดหัวใจ', { t: 'plike', id: o.id }, '', liked) : ''}${pcT(known ? '✅' : '➕', known ? 'เพื่อนกันแล้ว' : 'เพิ่มเพื่อน', { t: 'req', kind: 'phone', to: o.id }, '', far || known)}${pcT('🤝', 'แลกเปลี่ยน', { fn: 'tradeReq', to: o.id }, '', far)}${pcMail(o.name)}</div>
     ${me.admin && !o.adm ? `<div style="margin:6px 0">${B('👻 สิง (ดูสดๆ ผู้เล่นไม่รู้)', { fn: 'posGo', id: o.id }, 'primary')}</div>` : ''}
-    ${far ? '<div class="pcFar">📍 อยู่ไกลเกินไป เดินเข้าไปใกล้ๆ ก่อน</div>' : ''}${pcHome(inf, 1)}
-      ${o.c === 'photographer' ? `<div class="jobbox">📸 <b>จ้างถ่ายรูป</b> · ค่าจ้าง <input id="phFee" type="number" value="300" min="${G.photo?.fee[0] || 100}" max="${G.photo?.fee[1] || 5000}" style="width:90px"> ${B('📸 จ้าง', { fn: 'phHire', id: o.id }, 'good', far)}<br><small>ยืนใกล้กัน · เงินถูกหักเมื่อช่างภาพรับงาน · ภาพเบลอคืนเงิน · รูปไปอยู่ในโปรไฟล์คุณ</small></div>` : ''}
-      ${o.jl ? `<div class="jobbox">🔒 ${esc(o.name)} ติดคุกอยู่${B('💸 ประกันตัวให้', { t: 'bail', id: o.id }, 'good', !!me.jail)}</div>` : o.wd && !me.crook ? `<div class="jobbox">🚨 ติดหมายจับ ${'⭐'.repeat(o.wd)}${B('🚔 จับกุม', { t: 'arrest', id: o.id }, 'primary', far)}</div>` : ''}
-      ${me.mod && !o.adm ? `<div class="grid2" style="margin-bottom:6px">${B('🛡️🔇 ปิดเสียง', { fn: 'modMute', to: o.id, n: o.name }, 'warn')}${B('🛡️👢 เตะออก', { fn: 'modKick', to: o.id, n: o.name }, 'bad')}</div>` : ''}
-      ${o.veh && G.shop.vehicles[o.veh] && G.shop.vehicles[o.veh].kind !== 'heli' && !G.shop.vehicles[o.veh].mount && o.veh !== 'escoot' ? `<div class="jobbox">${G.shop.vehicles[o.veh].kind === 'moto' ? '🛵' : '🚗'} ${esc(o.name)} กำลังขี่${esc(G.shop.vehicles[o.veh].name)}${B(me.pass === o.id ? '🚶 ลงรถ' : G.shop.vehicles[o.veh].kind === 'moto' ? '🛵 ซ้อนท้าย' : '🚗 ขึ้นรถ', me.pass === o.id ? { t: 'hopoff' } : { t: 'req', kind: 'hop', to: o.id }, 'good', far && me.pass !== o.id)}</div>` : ''}
-      ${job('doctor') ? `<div class="rowf" style="margin-top:8px">ค่ารักษา ${fee} ${B('💉 เสนอปฐมพยาบาล', { fn: 'heal', to: o.id }, 'good', far)}</div>` : ''}
-      ${o.c === 'monk' ? `<div class="jobbox">🙏 ใส่บาตรพระ · เลือกอาหารในกระเป๋า ได้บุญ ความสุขเพิ่ม และได้รับพร 10 นาที<div class="rowf" style="margin-top:6px;flex-wrap:wrap;gap:4px">${Object.entries(me.inv).filter(([id, q]) => q > 0 && G.items[id]?.eat?.hunger > 0).slice(0, 6).map(([id]) => B(`${G.items[id].icon} ${G.items[id].name}`, { t: 'alms_give', to: o.id, item: id }, 'good', far)).join('') || '<small>ไม่มีอาหารในกระเป๋า · ซื้อข้าวต้มมัด/ขนมไทยที่ร้านค้าวัดได้</small>'}</div></div>` : ''}
-      ${o.c === 'beggar' ? `<div class="jobbox">🥣 ขอทาน · บริจาคแล้วอิ่มบุญ ความสุขเพิ่ม<div class="rowf" style="margin-top:6px"><input id="donIn" type="number" value="20" min="1" style="width:90px"> ${B('🙏 บริจาค', { fn: 'donate', to: o.id }, 'good', far)}</div></div>` : ''}
-    <div class="grid2 pcEnd">${B((me.blk || []).includes(o.name) ? '🔓 เลิกบล็อก' : '🔇 บล็อก', { fn: 'block', to: o.id, n: o.name })}${B('🚩 รายงาน', { fn: 'report', to: o.id, n: o.name })}</div></div></div></div>`;
+    ${far ? '<div class="pcFar">📍 อยู่ไกลไป เดินเข้าไปใกล้ๆ ก่อนถึงจะกดได้</div>' : ''}
+      ${o.c === 'photographer' ? pcDo('<span class="pcDe">📸</span>', 'จ้างถ่ายรูป', 'รูปไปอยู่ในโปรไฟล์คุณ ภาพเบลอคืนเงิน', pcAmt('phFee', 'ค่าจ้าง', 300, G.photo?.fee[0] || 100, G.photo?.fee[1] || 5000) + B('จ้างเลย', { fn: 'phHire', id: o.id }, 'primary', far)) : ''}
+      ${o.jl ? pcDo('police', `<span data-raw>${esc(o.name)}</span> ติดคุกอยู่`, 'ช่วยจ่ายค่าประกัน เขาจะออกมาได้ทันที', B('ประกันตัวให้', { t: 'bail', id: o.id }, 'primary', !!me.jail)) : o.wd && !me.crook ? pcDo('police', `ติดหมายจับ ${'⭐'.repeat(o.wd)}`, 'เข้าไปใกล้ๆ แล้วกดจับกุมได้', B('จับกุม', { t: 'arrest', id: o.id }, 'primary', far)) : ''}
+      ${me.mod && !o.adm ? `<div class="grid2">${B('ปิดเสียง', { fn: 'modMute', to: o.id, n: o.name }, 'warn')}${B('เตะออก', { fn: 'modKick', to: o.id, n: o.name }, 'bad')}</div>` : ''}
+      ${v && v.kind !== 'heli' && !v.mount && o.veh !== 'escoot' ? pcDo(crPic(o.veh, 72, 50), me.pass === o.id ? 'คุณนั่งไปด้วยอยู่' : `กำลังขี่${esc(v.name)}`, me.pass === o.id ? 'ลงได้ทุกเมื่อ' : 'ขอไปด้วยกันได้ เขาต้องกดรับก่อน', B(me.pass === o.id ? 'ลงรถ' : v.kind === 'moto' ? 'ขอซ้อนท้าย' : 'ขอขึ้นรถ', me.pass === o.id ? { t: 'hopoff' } : { t: 'req', kind: 'hop', to: o.id }, 'primary', far && me.pass !== o.id)) : ''}
+      ${job('doctor') ? pcDo('doctor', 'เสนอปฐมพยาบาล', 'ตั้งค่ารักษาเอง เขาต้องกดรับก่อน', pcAmt('feeIn', 'ค่ารักษา', 200, 0, 1000) + B('เสนอรักษา', { fn: 'heal', to: o.id }, 'primary', far)) : ''}
+      ${o.c === 'monk' ? pcDo('monk', 'ใส่บาตรพระ', 'ได้บุญ ความสุขเพิ่ม และพร 10 นาที', food.length ? `<div class="pcFd">${food.map(([id]) => `<button ${pcM({ t: 'alms_give', to: o.id, item: id })}${far ? ' disabled' : ''}>${itemIco(id, 40, 40)}<b>${esc(G.items[id].name)}</b></button>`).join('')}</div>` : B('ไปซื้อของใส่บาตร', { fn: 'guide', key: 'tshop' })) : ''}
+      ${o.c === 'beggar' ? pcDo('beggar', 'บริจาคให้ขอทาน', 'อิ่มบุญ ความสุขเพิ่ม', pcAmt('donIn', 'ให้เงิน', 20, 1) + B('บริจาค', { fn: 'donate', to: o.id }, 'primary', far)) : ''}
+    ${pcHome(inf, 1)}<div class="grid2 pcEnd">${B((me.blk || []).includes(o.name) ? '🔓 เลิกบล็อก' : '🔇 บล็อก', { fn: 'block', to: o.id, n: o.name })}${B('🚩 รายงาน', { fn: 'report', to: o.id, n: o.name })}</div></div></div></div>`;
 }
 function fbProfPage(p) {   // 📘 a post writer's page from the lifebook feed (works when they're offline too)
   const inf = fbInfo.get(p.iid), back = `<h2>ข้อมูลผู้เล่น</h2><div class="fk pf po">${fkTop('', { fn: 'social', k: 'ideas' }, 'ข้อมูลผู้เล่น')}`;
