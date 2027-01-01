@@ -3,6 +3,7 @@
 // the pop-up shows the top 3 lines once per player (check: node tools/news.test.js). Updates of Last life are told in Last life, never here (user-set 30 Dec): ngiap/public/js/town/news.js. Loaded before game.js, which uses NEWS.
 // go: ['s:capsule', '', 'w:guests'] = the "ลองเลย" button of each line, in order ('' = none): 't:' stamp of the town book, 's:' station, 'w:' window, 'p:x,y' place in town. Every new entry about something to do gets one.
 const NEWS = [
+  { v: '2027-01-02dreamfix', d: '2 ม.ค.', go: ['w:dreams'], items: ['หน้าความฝัน ไอคอนและตัวหนังสือกลับมาอยู่ในกรอบตรงกันแล้ว'] },
   { v: '2027-01-02furn2', d: '2 ม.ค.', go: ['s:furnshop', 'w:myhome', ''], items: ['ของห้องน้ำ ของเล่นและเครื่องเล่น ของแต่งบ้านกับต้นไม้ รวม 152 ชิ้น วาดใหม่ทั้งหมด คมชัดเข้าชุดกับเมือง', 'ทั้ง 152 ชิ้นหมุนได้ครบ 4 ทิศ รวมถึงของที่วางในสวนบ้าน กดจัดบ้าน แตะชิ้นที่อยากหัน แล้วกดปุ่มหมุน', 'ของที่ซื้อไว้และที่จัดไว้อยู่ครบที่เดิม ได้ภาพใหม่ให้เลย จักรยาน ลู่วิ่ง สกู๊ตเตอร์ และสไลเดอร์ตอนนี้หันหน้าตรง กดหมุนให้หันข้างได้'] },
   { v: '2027-01-02square', d: '2 ม.ค.', go: ['p:64,40', '', ''], items: ['เดินแถวลานน้ำพุลื่นขึ้น แม้คนเดินเต็มลาน', 'กดเข้าเล่นแล้วปุ่มตอบทันที โหลดเสร็จก็พาเข้าเอง', 'การ์ดปีใหม่เปลี่ยนคำอวยพรแล้ว และไม่เด้งทับหน้าต่างอื่น'] },
   { v: '2027-01-02steady', d: '2 ม.ค.', go: ['p:53,34'], items: ['ลดอาการภาพค้างแวบๆ ตอนเดินเร็วบนมือถือแอนดรอยด์'] },
