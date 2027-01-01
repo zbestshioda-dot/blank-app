@@ -37,20 +37,23 @@ SHEET: 1536 x 1152, [LAYOUT] Exactly the cells of the board.
 [PIECES]
 [MISSING]
 THREE VIEWS of every piece, the same piece turned on the floor, same size, same colours, same details:
-- front: its front faces the viewer.
+- front: its front faces the viewer, also when the board shows the piece turned to one side (a desk lamp then points its shade at the viewer). Front and side are never the same picture.
 - side: turned a quarter, its front points to the RIGHT edge of the picture (the back of a chair, the headboard of a bed and the back of a cupboard are on the LEFT), you see its side and its top. The side views already on the board show this. A deep piece (bed, sofa, bathtub, table) is as long here as it really is deep.
 - back: turned half round, you see its plain back (wood panel, back of the cushions, cables of a screen) and its top.
-Round pieces (plants, vases, stools, lamps) are turned too: other leaves, other folds and the handle stand on another side, never three identical pictures. Rugs and mats lie flat on the floor: the side view is the rug turned a quarter, the back view is the rug turned half round. Things that hang on a wall: front as usual; side = the thin edge seen from the side, hanging at the same height; back = its plain back. Walls and dividers: the side view is the same wall running away from the viewer, narrow and long; the back is its other face.
+Round pieces (plants, vases, stools, lamps) are turned too: other leaves, other folds and the handle stand on another side, never three identical pictures, but they stand and hang perfectly straight in every view, never tilted. Rugs and mats lie flat on the floor: the side view is the rug turned a quarter, the back view is the rug turned half round. Things that hang on a wall: front as usual; side = the thin edge seen from the side, hanging at the same height; back = its plain back. Walls and dividers: the side view is the same wall running away from the viewer, narrow and long; the back is its other face.
 CAMERA, the same in every cell: elevated 3/4 top-down RPG view, about 35 degrees above the ground, zero yaw. The top surfaces are visible. Never turned diagonally, never isometric, vertical edges stay vertical.
 Every piece stands on the same line near the bottom of its cell, like on the board, centered, at least 5 percent empty space on every side, nothing crosses into another cell. Chairs, sofas, beds, bathtubs and toilets are EMPTY: no people, no animals, the seat is clearly visible. Screens are switched off and dark unless the board shows a picture on them. Lamps are drawn without a light cone or a glow.
-One even dark brown outline, two or three clear tones a colour, light from the upper left in all three views. Clean crisp pixel art, hard edges, one pixel size in the whole sheet.
-Flat solid [KEY] background. Nothing of that colour in the pieces. No shadow on the floor, no floor, no room, no grid lines, no text, no letters, no numbers, no brand logos, no watermark.
+One even dark brown outline, two or three clear tones a colour, light from the upper left in all three views. Clean crisp pixel art, hard edges, one pixel size in the whole sheet: the three views of a piece have the same fineness and exactly the same colours.
+Flat solid [KEY] background. Nothing of that colour in the pieces. Where you look through a piece (the grille of a fan, a cage, the back of a chair, a shelf) every gap shows either the pure background colour or a plain dark grey, never a tint of the background. No shadow on the floor, no floor, no room, no grid lines, no text, no letters, no numbers, no brand logos, no watermark.
 ```
 
 ## ดูก่อนรับ
 - วางข้างแผ่นอ้างอิงแล้วบอกได้ทันทีว่าชิ้นเดียวกัน สีเดียวกัน ขนาดใกล้เดิม · อยู่ถูกช่อง ไม่มีชิ้นไหนหายหรือสลับ
 - 3 มุมเป็นของชิ้นเดียวกันจริง · **มุมข้างหันหน้าไปทางขวาทุกชิ้น พนักและหัวเตียงอยู่ซ้าย** · มุมหลังไม่มีหน้าจอ ลิ้นชัก หรือที่นั่งด้านหน้าโผล่มา
 - ไม่หมุนเฉียง เห็นด้านบนของทุกชิ้น ฐานอยู่เส้นเดียวกัน · ที่นั่งและเตียงว่าง เกมวางคนลงไปเอง · ไม่มีตัวหนังสือ เลข โลโก้ หรือเงาบนพื้น
+
+## ผลแผ่นทดลอง (ตรวจ 1 ม.ค.)
+มุมกล้อง ลายเส้น ขนาด ช่อง และทิศของมุมข้างถูกต้องทั้ง 3 แผ่น · แก้ 4 ช่องแล้วใช้ได้: `fu_001` เครื่องเล่นแผ่นเสียงมุมข้าง (พิกเซลหยาบและสีแดงกว่าอีก 2 มุม) · โคมห้อยมุมข้าง (เอียง ต้องห้อยตรง) · พัดลมมุมหน้ากับหลัง (สีเขียวของพื้นติดในซี่ตะแกรง) · `fu_027` โคมตั้งโต๊ะมุมหน้า (เหมือนมุมข้าง ต้องหันหาคนดู)
 
 ## ตอนใส่เกม (Claude)
 - ตัดตาม `tools/furn_sheets.json` เป็น `assets/bld/<sprite>.webp` 3 เท่า สเกลเดียวต่อชิ้น (ความกว้างหน้าเท่าเดิม) ขนาดใหม่เก็บใน atlas.json แบบเดียวกับ `veh` · รูปใหม่ของมุมข้างกับหลังชื่อ `<sprite>_s` `_b`
