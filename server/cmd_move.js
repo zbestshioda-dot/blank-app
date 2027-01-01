@@ -43,6 +43,8 @@ module.exports = town => {
       if (a.run && !on) a.runT = now();        // moves already in flight were sent at running speed
       a.run = on; return markMe(a);
     },
+    ping: a => send(a, { t: 'pong' }),   // 🐌 how long the line takes (public/lagmeter.js)
+    lag: (a, m) => town.lagAdd(a, m),
     afk: (a, m) => { const on = !!m.on; if (a.afk !== on) { a.afk = on; presenceChanged(a); } return; },
     emo: (a, m) => {                           // an emoji over your head for everyone nearby
       const e = EMOJIS.includes(m.e) ? m.e : null; if (!e || !cd(a, 'emo', 1500, true)) return;

@@ -31,7 +31,7 @@ function drawZombie(p, X, Y, t) {
   ctx.drawImage(zbImg, col * ZB.w, row * ZB.h, ZB.w, ZB.h, -ZB.feet[0] * k, -ZB.feet[1] * k, w, h);
   ctx.restore();
 }
-const inMyDim = p => !obHideOther(p);
+const inMyDim = p => !obHideOther(p) && !smCrowd(p);
 function znCard(html, cls, ms) {
   const d = document.createElement('div'); d.className = 'znCard ' + (cls || ''); d.innerHTML = html; document.body.appendChild(d);
   d.onclick = () => d.remove(); setTimeout(() => d.classList.add('out'), ms); setTimeout(() => d.remove(), ms + 600);

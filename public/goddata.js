@@ -85,7 +85,7 @@ FKPOP.gdGoal = q => { const g = GD_G[q.g], S = aStats; if (!g || !S) return ''; 
 FN.gdGadd = m => { const e = $('#gdGv'); if (e) e.value = m.v; };
 FN.gdGset = m => { const v = m.clr ? 0 : +String($('#gdGv')?.value || '').replace(/[^\d.]/g, ''); if (!m.clr && !(v > 0)) return toast('ใส่ตัวเลขเป้าหมาย', '🎯', false); if (panel) panel.pop = null; send({ t: 'god', op: 'goal', k: m.g, v }); };
 const GD_M = { active: ['คนเข้าเล่น', v => v + ' คน'], newN: ['คนใหม่', v => v + ' คน'], thb: ['รายได้', gdBaht], d1: ['กลับมาวันถัดไป', v => v + '%', 100], d7: ['กลับมาวันที่ 7', v => v + '%', 100] };
-const GD_T = [['', 'ภาพรวม'], ['new', 'คนใหม่'], ['use', 'การเล่น'], ['eco', 'เงินในเมือง'], ['gs', 'ของในเมือง'], ['br', 'บางระจัน'], ['ng', 'Last life']];
+const GD_T = [['', 'ภาพรวม'], ['new', 'คนใหม่'], ['use', 'การเล่น'], ['eco', 'เงินในเมือง'], ['gs', 'ของในเมือง'], ['lag', 'ความลื่น'], ['br', 'บางระจัน'], ['ng', 'Last life']];
 function aStatsHtml(p = {}) {
   const S = aStats, top = fkTop('กลับ', { fn: 'gdBack' }, 'วัดผล'); if (!S) return `<h2>วัดผล</h2><div class="fk gv gd">${top}<p class="fkNo">กำลังโหลด…</p></div>`;
   const N = S.newN.length, last = a => a[N - 1] || 0, st = (v, l) => `<span><b>${v}</b><small>${l}</small></span>`, t = GD_T.some(x => x[0] === p.gt) ? p.gt : '', k = GD_M[p.gm] ? p.gm : 'active', M = GD_M[k], H = S.hist || S, HN = H[k].length, z = [14, 30, HN].includes(p.gz) ? p.gz : 14;
@@ -100,6 +100,7 @@ function aStatsHtml(p = {}) {
     br: () => gdBang(S.br),
     ng: () => gdNgiap(S.ng),
     gs: () => gdGoods(S.goods),
+    lag: () => gdLag(S.lag, p),
     eco: () => gdFold(asEco(S.eco)) || '<p class="fkNo">ยังไม่มีข้อมูล</p>',
   }[t]();
   return `<h2>วัดผล</h2><div class="fk gv gd">${top}<div class="gvK gdK">${GD_T.map(([x, n]) => `<button class="${x === t ? 'on' : ''}" data-m="${svJ({ fn: 'qtab', set: { gt: x } })}">${n}</button>`).join('')}</div>${body}<div class="fkBt gvM">${B('โหลดใหม่', { fn: 'god', op: 'stats' })}</div></div>`;

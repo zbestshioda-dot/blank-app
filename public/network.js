@@ -176,6 +176,7 @@ function handle(m) {
     case 'share': shareOffer(m); break;
     case 'fc': fcMsg(m); break;
     case 'hc': hcShow(m); break;
+    case 'pong': lagPong(); break;
     case 'dg': dgIn(m); break;   // 🗝️ treasure cave (cave.js)
     case 'wedinfo': WEDI = m; m._t = Date.now(); if (['wed', 'couple'].includes(panel?.kind)) refreshPanel(true); break;
     case 'wedask': openPanel({ kind: 'wedask', ...m }); FX.play('coin'); break;

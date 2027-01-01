@@ -35,7 +35,7 @@ function onlineStats() {
 }
 // 🧭 what players really do each day: every action counted (uses + how many different players), last 14 days, saved with the town.
 // a.lastDid = the last thing someone did, so the stats can show what quitters were doing just before they stopped coming.
-const USE_SKIP = new Set(['pn', 'act', 'p', 'ping', 'look', 'info', 'sealsee', 'fbinfo', 'mailread', 'mailget', 'ledger', 'achsync', 'lbnseen', 'afk', 'hc', 'pushsub', 'storylog', 'stockhist', 'refcode', 'lkv', 'homes', 'show', 'frecs', 'god', 'nbev', 'run', 'cal', 'glink', 'login', 'xtra', 'ev7', 'nb.pwa', 'unstick', 'exit', 'enter', 'pic']);
+const USE_SKIP = new Set(['pn', 'act', 'p', 'ping', 'lag', 'look', 'info', 'sealsee', 'fbinfo', 'mailread', 'mailget', 'ledger', 'achsync', 'lbnseen', 'afk', 'hc', 'pushsub', 'storylog', 'stockhist', 'refcode', 'lkv', 'homes', 'show', 'frecs', 'god', 'nbev', 'run', 'cal', 'glink', 'login', 'xtra', 'ev7', 'nb.pwa', 'unstick', 'exit', 'enter', 'pic']);
 const stKey = st => { if (st.type === 'exit') return null; const sl = String(st.label || st.type).replace(/\s*#?\d+$/, ''); return st.type === 'door' ? '🚪 เข้า' + sl : `${st.icon || '📍'} ${sl}`; };
 const TD_K = ['work', 'folk', 'story', 'new', 'try', 'news', 'goal', 'auto', 'soon', 'meet', 'plot'];   // ☀️ the cards of the "วันนี้" page (public/today.js)
 function useMark(a, m) {
@@ -95,7 +95,7 @@ function adminStats() {
   { ecoSup(); const nC = {}, of = [0, 0, 0]; for (const x of players) if ((x.seen || []).some(d => d >= today - 6)) { nC[x.career || 'none'] = (nC[x.career || 'none'] || 0) + 1; if (x.career === 'office') { of[0]++; of[1] += lvl(x); of[2] += jobXp(x.xp?.office || 0).L; } }
     S.eco = ECO.view(town.econLog, nC, c => D.CAREERS[c]?.name || c, of[0] ? of.map((v, i) => i ? +(v / of[0]).toFixed(1) : v) : null); }
   S.goods = GOODS.view(players, x => (x.seen || []).some(d => d >= today - 6), x => town.stalls.get(lk(x)), town.econLog);   // 📦
-  S.on = onlineStats(); S.use = useStats(); S.total = total; S.online = [...online.values()].filter(o => !hidden(o) && !isAdmin(o)).length;
+  S.on = onlineStats(); S.use = useStats(); S.lag = town.lagView(); S.total = total; S.online = [...online.values()].filter(o => !hidden(o) && !isAdmin(o)).length;
   return S;
 }
 // every minute: count real play (moved in the last 2 minutes) and pay the inviter once the friend reaches REF.needMin

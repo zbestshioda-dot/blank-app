@@ -27696,3 +27696,12 @@ Object.assign(window.LT_EN, {
 "ครั้งได้ {}": "more spins: {0}",
 "🎆 สวัสดีปีใหม่ 2570!\n\nเมืองมีของขวัญให้คุณ ตั๋วกาชาพรีเมียม 1 ใบ หมุนลุ้นปีกนางฟ้าได้เลย ไม่ต้องใช้เพชร\n\nมีวงล้อธรรมดามาใหม่ด้วย หมุนฟรีได้ทุกวัน วันละ 1 ครั้ง\n\nขอให้ปีนี้โชคดีทั้งปี\n— เมือง Lifetown": "🎆 Happy New Year 2027!\n\nThe town has a present for you: 1 premium gacha ticket. Spin for the angel wings, no gems needed\n\nThere is also a new lucky wheel with 1 free spin every day\n\nWishing you luck all year\n— Lifetown",
 });
+// 🐌 2 Jan: how smooth the game runs (God)
+Object.assign(window.LT_EN, {
+"มือถือ Android":"Android phone","Android เครื่องเล็ก":"Small Android phone","คอมพิวเตอร์ เครื่องเล็ก":"Small computer","ยังไม่มีข้อมูล รอผู้เล่นเดินเล่นสัก 2 นาที":"No numbers yet. They come after players walk about for 2 minutes",
+"ส่วนใหญ่ลื่นดี":"Mostly smooth","ส่วนใหญ่แลคที่เครื่อง":"Mostly slow devices","ส่วนใหญ่แลคที่เน็ต":"Mostly slow connections","เครื่องวาดไม่ทัน":"Slow device","เน็ตช้า":"Slow connection","เซิร์ฟเวอร์สะดุด":"Server stops","เครื่องช้า":"Slow device",
+"เครื่องแบบไหน":"Which devices","ช้าที่ไหน":"Where it is slow","ที่ที่เครื่องวาดไม่ทันบ่อยสุด":"Where devices struggle most","หมู่บ้าน":"Housing","สวนสาธารณะ":"Park","สนามบอล":"Football field","เขตสารพิษ":"Toxic zone","สวนบ้าน":"Home garden","ห้องคอนโด":"Condo room",
+"ช้า {}%":"Slow {0}%","วัด {} ครั้งใน 7 วัน":"{0} checks in 7 days","· เน็ตตอบใน {} ms":"· answers in {0} ms","{} ภาพต่อวินาที{} · วัด {} ครั้ง":"{0} frames a second{1} · {2} checks","วัด {} ครั้ง":"{0} checks",
+"ลดภาพให้แล้วแต่ยังช้า {} จาก {} ครั้ง ·":"Still slow with lighter pictures {0} of {1} times ·","{}เซิร์ฟเวอร์ค้างนานสุด {} วินาที ใน {} ชม. · ไม่เก็บชื่อ ไม่นับแอดมิน":"{0}Longest server stop {1} seconds in {2} hours · no names kept, admins not counted","{} แถว {}":"{0} near {1}",
+"ลดภาพให้แล้ว คืนได้ที่ตั้งค่า แท็บจอ":"Pictures are lighter now. Undo it in Settings, Screen","คืนภาพเต็มแล้ว":"Full pictures are back","เครื่องเริ่มหน่วง เกมลดแสงเงาให้แล้ว":"Your computer was slowing down, so the game turned off some lights and shadows","เครื่องเริ่มหน่วง":"Running slow","ทำให้ลื่น":"Make it smooth","เน็ตหลุด กำลังต่อ":"Offline, reconnecting","สัญญาณช้า":"Slow signal","ทำให้ลื่นที่สุด":"Smoothest","ลดแสงเงา ความคม และคนเดินเมือง":"Fewer lights, less detail, fewer passers-by",
+});

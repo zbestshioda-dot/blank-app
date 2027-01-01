@@ -25,7 +25,7 @@ $('#cTime').addEventListener('click', hitClock99);
 function paintCardClock(h) {
   const dt = me?.date; if (dt) $('#cDate').textContent = dtTxt(dt);
   $('#cTime').textContent = clockGlitch99 ? '03:17' : eerClock(h);
-  if (wd) { const t = `${wd.on}<i> ออนไลน์</i>`; if ($('#cbOn').innerHTML !== t) $('#cbOn').innerHTML = t; }
+  if (wd) { const t = smTxt ? smTag() : `${wd.on}<i> ออนไลน์</i>`; if ($('#cbOn').innerHTML !== t) $('#cbOn').innerHTML = t; }
   { const w = $('#cWx'), k = wd?.ev?.id === 'rain' ? 'rain' : h >= 19 || h < 6 ? 'moon' : 'sun'; w.textContent = { rain: '🌧️', moon: '🌙' }[k] || (h < 8 || h >= 17 ? '⛅' : '☀️'); w.dataset.w = k; }
 }
 // today's quests listed in the card: tap one and you walk there by yourself

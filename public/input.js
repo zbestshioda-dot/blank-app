@@ -99,7 +99,7 @@ const TXT = new Map(), TXT_SEEN = new Map();
 })();
 let TS = 40, VW = 0, VH = 0, DPR = 1;
 // battery saver (on by default on phones): 30 frames a second, a lighter canvas, no cast shadows, a slower minimap. Phones ran hot at 60 fps.
-let ECO = TOUCH_UI; try { const v = localStorage.getItem('lt_eco'); if (v !== null) ECO = v === '1'; } catch { }
+let ECO = TOUCH_UI, ECO_SET = false; try { const v = localStorage.getItem('lt_eco'); if (v !== null) { ECO = v === '1'; ECO_SET = true; } else if (localStorage.getItem('lt_ecoauto')) ECO = true; } catch { }   // (ECO_SET: the player chose; lt_ecoauto: a slow computer, smooth.js)
 let FPS_CAP = 0; try { FPS_CAP = +localStorage.getItem('lt_fps') || 0; } catch { }   // 🎞️ frame-rate lock: 0 auto, 30, 60
 // the mouse wheel zooms the town in and out (computers); kept between visits
 let zoomMul = 1; try { zoomMul = clamp(+localStorage.getItem('lt_zoom') || 1, .7, 1.6); } catch { }
@@ -110,6 +110,7 @@ let DPR_LOW = false; try { DPR_LOW = localStorage.getItem('lt_dprlow2') === '1';
 // lamp flicker. Shadows, the day/night sky and the night lights stay: they are cheap pictures now. Remembered per phone.
 let FX_LOW = false; try { FX_LOW = localStorage.getItem('lt_fxlow') === '1'; } catch { }
 if (TOUCH_UI && ((navigator.deviceMemory || 8) <= 4 || (navigator.hardwareConcurrency || 8) <= 4)) FX_LOW = true;   // 📱 weak phone (≤4 GB / ≤4 cores): no mist, fog, fireflies, sparkles, petals from the start
+let SMX = false; try { SMX = localStorage.getItem('lt_smx') === '1'; } catch { }   // 🍃 the button "ทำให้ลื่นที่สุด" (smooth.js): the whole screen at 1.5x
 let dwN = 0, dwS = 0;
 // 🖼️ light pictures (computers too, 8 Dec): the phone's half-size atlas (~23 MB on the graphics card instead of ~90 MB);
 // buildings, props and cars still come sharp from their own files (assets/bld/). Laptops stuttered on the full one.
@@ -136,7 +137,7 @@ function dprWatch(dt) {
 }
 let cvNew = false;   // canvas just resized (cleared): draw it this frame even in battery saver, or Android flashes black/white
 function resize() {
-  DPR = Math.min(2,   // sharp on phones too; never lowered for speed: characters stay sharp, a slow phone bakes the ground softer instead (DPR_LOW, user ask 13 Dec)
+  DPR = Math.min(SMX ? 1.5 : 2,   // sharp on phones too; never lowered for speed: characters stay sharp, a slow phone bakes the ground softer instead (DPR_LOW, user ask 13 Dec)
   window.devicePixelRatio || 1);
   VW = innerWidth; VH = innerHeight;
   const w = Math.round(VW * DPR), h = Math.round(VH * DPR);
