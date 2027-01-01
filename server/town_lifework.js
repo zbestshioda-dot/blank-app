@@ -12,7 +12,7 @@ function* all() { for (const o of accounts.values()) for (const d of L.deals(o))
 const find = (a, id) => { for (const [o, d] of all()) if (d.id === id) return o === a ? [o, d, 'b', get(d.w)] : d.w === lk(a) ? [o, d, 'w', o] : null; return null; };   // → [who pays, deal, which side a is, the other one]
 const mine = a => { const l = lk(a), R = []; for (const [o, d] of all()) if (o === a || d.w === l) R.push([o, d, o === a ? 'b' : 'w', o === a ? get(d.w) : o]); return R; };
 const who = o => o ? { n: o.name, f: faceOf(o), on: o.ws ? 1 : 0, j: o.lw?.n || 0, h: o.lw?.h || 0, c: o.lw?.x || 0, r: o.lw?.s?.[1] ? Math.round(o.lw.s[0] / o.lw.s[1] * 10) / 10 : 0 } : { n: '-', f: null, on: 0, j: 0, h: 0, c: 0, r: 0 };
-const row = ([, d, w, o]) => ({ id: d.id, w, o: who(o), k: d.k, q: d.q, r: d.r, x: d.x, lc: d.lc, st: d.st, ok: [d.okb, d.okw], got: d.got, pd: d.pd || 0, sr: d.sr || 0, at: d.at, end: d.st === 'sent' ? d.ts + L.AUTO_PAY : d.st === 'work' ? d.t + L.WORK_LIFE : 0, un: L.unread(d, w) ? 1 : 0, l: d.m.at(-1)?.[1] || '' });
+const row = ([, d, w, o]) => ({ id: d.id, w, o: who(o), k: d.k, q: d.q, r: d.r, x: d.x, lc: d.lc, st: d.st, ok: [d.okb, d.okw], got: d.got, pd: d.pd || 0, sr: d.sr || 0, at: d.at, sv: d.sv ? 1 : 0, end: d.st === 'sent' ? L.sentEnd(d) : d.st === 'work' ? d.t + L.WORK_LIFE : 0, un: L.unread(d, w) ? 1 : 0, l: d.m.at(-1)?.[1] || '' });
 const room = r => ({ ...row(r), m: r[1].m });
 const count = a => mine(a).filter(([, d, w]) => L.unread(d, w)).length;
 function view(a) {
@@ -81,12 +81,12 @@ function lwOp(a, m) {
   if (op === 'go') { if (w !== 'w' || d.k !== 'water' || !L.busy(d)) return; return o.ws ? goHome(a, o) : no('ผู้จ้างไม่อยู่ในเมือง กดรดน้ำจากตรงนี้ได้เลย'); }
   if (op === 'do') {   // the worker works
     if (w !== 'w' || d.st !== 'work' || !cd(a, 'lwd', 700)) return;
-    if (d.k === 'any') { d.st = 'sent'; d.ts = t; L.say(d, 's', 'ผู้รับจ้างแจ้งว่าทำเสร็จแล้ว', t); return put(`${a.name} ทำงานเสร็จแล้ว เข้ามาตรวจได้เลย`); }
+    if (d.k === 'any') { d.st = 'sent'; d.ts = t; d.sv = o.ws ? t : 0; L.say(d, 's', 'ผู้รับจ้างแจ้งว่าทำเสร็จแล้ว', t); return put(`${a.name} ทำงานเสร็จแล้ว เข้ามาตรวจได้เลย`); }
     const n = (d.k === 'water' ? water : fish)(a, o, d); if (!(n > 0)) return; d.got += n; markMe(a); if (o.ws) markMe(o); save(a);
     L.say(d, 's', d.k === 'water' ? `รดน้ำแล้ว ${d.got}/${d.q} ช่อง` : `ส่งปลาแล้ว ${d.got}/${d.q} ตัว`, t); d.rw = t; return d.got >= d.q ? settle(o, d, true, w) : put();
   }
   if (op === 'pay') { if (w === 'b' && L.busy(d)) settle(o, d, true, w); return; }
-  if (op === 'redo') { if (w !== 'b' || d.st !== 'sent') return; d.st = 'work'; d.t = t; L.say(d, 's', 'ผู้จ้างบอกว่ายังไม่เสร็จ', t); return put(`${a.name} บอกว่างานยังไม่เสร็จ`); }
+  if (op === 'redo') { if (w !== 'b' || d.st !== 'sent') return; d.st = 'work'; d.t = t; d.sv = 0; L.say(d, 's', 'ผู้จ้างบอกว่ายังไม่เสร็จ', t); return put(`${a.name} บอกว่างานยังไม่เสร็จ`); }
   if (op === 'end') {
     if (d.st === 'talk') { L.shut(d, `${a.name} ปิดห้องนี้แล้ว`, t); d[w === 'b' ? 'rb' : 'rw'] = t; put(); return lwSend(a); }
     if (w === 'b' && d.st === 'sent') return no('เขาแจ้งว่าเสร็จแล้ว กดจ่ายเงินหรือยังไม่เสร็จก่อน');
@@ -95,7 +95,8 @@ function lwOp(a, m) {
   if (op === 'star') { if (w !== 'b' || !y || !L.star(d, y, m.n)) return; save(o, y); toast(a, 'ให้ดาวแล้ว', '⭐'); return tell(o, d, w); }
 }
 const tell1 = (a, o, d) => { const w = o === a ? 'b' : 'w', W = get(d.w); d[w === 'b' ? 'rb' : 'rw'] = now(); send(a, { t: 'lwd', d: room([o, d, w, w === 'b' ? W : o]), go: 1, by: 1 }); };
-function lwTick() { const t = now(); for (const o of accounts.values()) { if (!o.lw) continue; const { due, ch } = L.age(o, t); for (const [d, full] of due) settle(o, d, full, 's'); if (ch) { o.sd = true; town.dirty = true; } } }
+function lwTick() { const t = now(); for (const o of accounts.values()) { if (!o.lw) continue; if (o.ws) for (const d of L.see(o, t)) { toast(o, 'มีงาน LifeWork รอคุณตรวจ ไม่กดภายใน 24 ชม. จะจ่ายเอง', '🧰'); save(o); tell(o, d, 's'); }
+  const { due, ch } = L.age(o, t); for (const [d, full] of due) { if (d.st === 'sent' && !full) L.say(d, 's', 'ผู้จ้างไม่ได้เข้าเมือง 7 วัน', t); settle(o, d, full, 's'); } if (ch) { o.sd = true; town.dirty = true; } } }
 setInterval(() => { try { lwTick(); } catch (e) { console.error('lifework', e); } }, 60e3).unref?.();
 
 return {

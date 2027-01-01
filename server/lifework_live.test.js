@@ -27,8 +27,10 @@ const rows = () => JSON.parse(fs.readFileSync(file)), edit = fn => { const all =
   await until('paid', () => b.me.money === W0 + 450); A.equal(a.me.money, M0 - 450); await a.op('star', { id, n: 5 }); await a.op('star', { id, n: 1 }); A.equal(b.d.sr, 5); await b.op('list'); A(!b.v.p.some(x => x.id === p.id), 'the post is taken');
   // the worker offers to water; hired, then the payer goes to bed
   await b.op('post', { s: 'offer', k: 'water', q: 3, lc: 301 }); await a.op('list'); await a.op('ask', { id: a.v.p.find(x => x.o.n === 'workone').id }); const id2 = a.d.id; A.equal(a.d.w, 'b'); await a.op('ok', { id: id2, lc: 301, q: 3 }); await b.op('ok', { id: id2, lc: 301, q: 3 }); A.equal(a.d.st, 'work'); await halt();
+  edit(q => { const t = Date.now(), B = q('bossone'), d = B.lw.d[0]; B.lw.d.push({ ...d, id: 'away1', p: 'x', k: 'any', q: 1, lc: 50, x: 'งานพิมพ์เอง', st: 'work', got: 0, t, at: t }); });
   edit(q => { const t = Date.now() + 36e5; q('bossone').ycrops = { k1: ['carrot', t, 0], k2: ['carrot', t, 0], k3: ['carrot', t, 1], k4: ['carrot', 5, 0] }; });
   await boot(); b = await join('workone'); await b.op('room', { id: id2 }); A.equal(b.d.st, 'work', 'kept'); await b.op('go', { id: id2 }); await b.op('do', { id: id2 }); await sleep(300); A.equal(b.d.got, 2, 'only thirsty cells'); await b.op('do', { id: id2 }); A.equal(b.d.got, 2);
+  await sleep(400); await b.op('do', { id: 'away1' }); A.equal(b.d.st, 'sent'); A(!b.d.sv && b.d.end - Date.now() > 6 * 864e5, '"done" while the payer is away: no 24 h clock');
   await b.op('end', { id: id2 }); A.equal(b.d.st, 'end'); await until('the part done', () => b.me.money === W0 + 450 + 200); await halt();
   const q = n => rows().find(x => x.login === n); A.equal(q('bossone').money, M0 - 450 - 200, 'the rest came back'); A.deepEqual([q('workone').lw.n, q('bossone').lw.h, q('workone').lw.s], [1, 1, [5, 1]]); A.equal(q('bossone').ycrops.k1[2], 1);
   console.log('ok   LifeWork: haggled, paid once, a garden watered while its owner sleeps, no LC made or lost');

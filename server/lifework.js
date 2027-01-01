@@ -2,7 +2,7 @@
 // 🧰 LifeWork (30 Dec, user ask): players hire each other. Rules only (no sockets): town_lifework.js runs them, page = public/lifework.js, design docs/design/lifework.md
 // a.lw = { p: [posts], d: [deals where a is the one who PAYS], n: jobs done, h: jobs paid for, x: jobs called off by a as the payer, s: [sum of stars, how many] }
 // A deal lives with the payer only, the locked money (`held`) too: one record, so a crash can never keep one half of it.
-const POSTS = 3, ROOMS = 12, MSGS = 40, H = 36e5, POST_LIFE = 7 * 24 * H, TALK_LIFE = 3 * 24 * H, WORK_LIFE = 3 * 24 * H, AUTO_PAY = 24 * H, KEEP = 3 * 24 * H, MAX_LC = 5e6, MIN_LC = 10;
+const POSTS = 3, ROOMS = 12, MSGS = 40, H = 36e5, POST_LIFE = 7 * 24 * H, TALK_LIFE = 3 * 24 * H, WORK_LIFE = 3 * 24 * H, AUTO_PAY = 24 * H, AWAY_BACK = 7 * 24 * H, KEEP = 3 * 24 * H, MAX_LC = 5e6, MIN_LC = 10;
 // k = what the game counts by itself (water, fish), any = the payer says when it is done
 const KINDS = { water: { n: 'รดน้ำสวน', u: 'ช่อง', max: 100 }, fish: { n: 'ตกปลา', u: 'ตัว', max: 50 }, any: { n: 'งานอื่นๆ', u: '', max: 1 } };
 const own = (o, k) => Object.hasOwn(o, k), int = v => { const n = Math.floor(Number(v)); return Number.isSafeInteger(n) ? n : 0; };
@@ -57,16 +57,20 @@ function fishPick(inv, ITEMS, need, r) {
   return out;
 }
 function star(d, worker, n) { n = int(n); if (d.st !== 'done' || d.sr || n < 1 || n > 5) return false; d.sr = n; const L = box(worker), s = L.s || [0, 0]; L.s = [s[0] + n, s[1] + 1]; return true; }
+// "done" on a job the game cannot count: the 24 hours to look at it start when the one who pays is in town (d.sv), not when the worker taps (2 Jan: a tap without any work was paid while the payer was away).
+// Nobody came for 7 days: the money goes back. → the deals seen for the first time
+const sentEnd = d => d.sv ? d.sv + AUTO_PAY : d.ts + AWAY_BACK;
+const see = (a, t) => deals(a).filter(d => d.st === 'sent' && !d.sv && (d.sv = t));
 // what time does to a player's posts and deals → the deals that ended by the clock [[deal, full]]; the caller calls finish()
 function age(a, t) {
   const due = []; let ch = 0; if (!a.lw) return { due, ch };
   const P = posts(a).filter(p => t - p.t < POST_LIFE); if (P.length !== posts(a).length) { a.lw.p = P; ch = 1; }
   for (const d of deals(a)) {
-    if (d.st === 'sent' && t - d.ts >= AUTO_PAY) due.push([d, true]); else if (d.st === 'work' && t - d.t >= WORK_LIFE) due.push([d, false]);
+    if (d.st === 'sent') { if (t >= sentEnd(d)) due.push([d, !!d.sv]); } else if (d.st === 'work' && t - d.t >= WORK_LIFE) due.push([d, false]);
     else if (shutLate(d, t)) ch = 1;
   }
   const L = deals(a).filter(d => live(d) || t - d.at < KEEP); if (L.length !== deals(a).length) { a.lw.d = L; ch = 1; }
   return { due, ch };
 }
 const shutLate = (d, t) => d.st === 'talk' && t - d.at >= TALK_LIFE && shut(d, 'เงียบไป 3 วัน ปิดห้องแล้ว', t);
-module.exports = { POSTS, ROOMS, MSGS, POST_LIFE, TALK_LIFE, WORK_LIFE, AUTO_PAY, KEEP, MIN_LC, MAX_LC, KINDS, box, posts, deals, live, busy, held, post, unpost, say, unread, open, bid, agree, finish, shut, thirsty, fishPick, star, age, int };
+module.exports = { POSTS, ROOMS, MSGS, POST_LIFE, TALK_LIFE, WORK_LIFE, AUTO_PAY, AWAY_BACK, sentEnd, see, KEEP, MIN_LC, MAX_LC, KINDS, box, posts, deals, live, busy, held, post, unpost, say, unread, open, bid, agree, finish, shut, thirsty, fishPick, star, age, int };
