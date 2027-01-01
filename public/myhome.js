@@ -28,7 +28,7 @@ function mhPartyHtml(d) {
 }
 function homeGrew(d) {
   FX.play('levelup'); try { navigator.vibrate?.([60, 40, 90]); } catch {}
-  const m = P.get(myId); if (m) for (let i = 0; i < 5; i++) setTimeout(() => FX.burst(m.x + (Math.random() - .5) * 3, m.y - .8 - Math.random(), `hsl(${i * 72},95%,65%)`, 18), i * 160);
+  const m = P.get(myId); if (m) PFX.at('confetti', m.x, m.y);
   openPanel({ kind: 'mhparty', d });
 }
 Object.assign(FN, {

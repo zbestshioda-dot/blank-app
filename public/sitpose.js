@@ -36,12 +36,6 @@ function shutEyes(cell) {
   const c = cell.getContext('2d'), side = cell.width < 50, y = side ? 25 : 30; c.clearRect(0, side ? 18 : 23, cell.width, side ? 14 : 14); c.fillStyle = '#4a2130';
   for (const x of side ? [11] : [15, 37]) for (let i = -5; i <= 5; i++) c.fillRect(x + i, y + (Math.abs(i) > 4 ? -1 : Math.abs(i) > 2 ? 0 : 1), 1, Math.abs(i) > 4 ? 1 : 2);
 }
-// z z z going up from the head
-function drawZzz(x, y, t, id) {
-  ctx.save(); ctx.textAlign = 'center'; ctx.lineJoin = 'round';
-  for (let i = 0; i < 3; i++) { const a = (t / 2600 + i / 3 + id * .37) % 1; ctx.globalAlpha = Math.min(1, a * 5, (1 - a) * 2.6); ctx.font = `800 ${Math.round(TS * (.2 + a * .2))}px sans-serif`; const X = x + (a * .5 + Math.sin(a * 7) * .06) * TS, Y = y - a * TS * .75; ctx.strokeStyle = '#2b3f6b'; ctx.lineWidth = TS * .07; ctx.strokeText('z', X, Y); ctx.fillStyle = '#e4f0ff'; ctx.fillText('z', X, Y); }
-  ctx.restore();
-}
 // 🛏️ the bed under someone lying down: only the hospital's (their picture lies the way the sleeper does)
 const BEDAT = new Map();
 function bedUnder(p) {

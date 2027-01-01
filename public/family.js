@@ -184,11 +184,11 @@ function fmAsk(o, fd) {
 const openFolk = id => { dialogClose(); openPanel({ kind: 'folks', fo: id }); };
 // ------------------------------------------------------------------ what comes back from the server
 function fmMsg(m) {
-  const id = m.fid, nm = msNm(id), at = k => FM.act.find(a => a.id === k), pop = (a, k, c) => { FM.fx[a?.id] = { k, t: performance.now() }; if (a) FX.burst(a.x, a.y - .8, c, 14); };
+  const id = m.fid, nm = msNm(id), at = k => FM.act.find(a => a.id === k), pop = (a, k, c) => { FM.fx[a?.id] = { k, t: performance.now() }; if (a && c) FX.burst(a.x, a.y - .8, c, 14); };
   if (m.op === 'vow') { FX.play('affection'); msShow({ title: 'แหวนวงหนึ่ง', bg: 'fam_propose', lines: [{ x: 'เย็นวันนั้นที่สะพานปลา ลมทะเลพัดเบาๆ' }, { x: 'คุณหยิบแหวนที่เก็บไว้มานานออกมา' }, { s: id, x: 'นี่… จริงเหรอ' }, { s: id, x: 'ตกลง ฉันอยากกลับบ้านหลังเดียวกับ {n}' }, { x: 'เหลือจัดพิธีที่ซุ้มแต่งงานในวัด' }] }); }
   else if (m.op === 'wed') { closePanel(); FX.play('legend'); FM.saw = 0; msShow({ title: `งานแต่งของคุณกับ${nm}`, bg: fmWedPic(), lines: [{ x: 'ระฆังวัดดังขึ้น คนทั้งเมืองมายืนรอที่ซุ้มดอกไม้' }, { s: id, x: 'ต่อจากนี้ เรากลับบ้านด้วยกันทุกวันนะ' }, { x: `${nm}ย้ายมาอยู่บ้านของคุณแล้ว กลับไปหาได้ทุกเมื่อ` }] }); }
   else if (m.op === 'born') { closePanel(); FM.saw = 0; FX.play('levelup'); toast(`ยินดีต้อนรับ ${m.n} เข้าบ้าน ดูแลวันละนิด แล้วจะค่อยๆ โต`, '👶'); }
-  else if (m.op === 'hug') { FX.play('affection'); const a = at('fam0'), p = P.get(myId); pop(a, 'hug', '#ff8fb0'); if (p) FX.burst(p.x, p.y - .9, '#ff8fb0', 14); ftSay(a, ftWho(id)[6]); }
+  else if (m.op === 'hug') { FX.play('affection'); const a = at('fam0'), p = P.get(myId); pop(a, 'hug'); if (a || p) { const u = a || p, v = p || a; PFX.at('hearts', (u.x + v.x) / 2, (u.y + v.y) / 2 - 1.1); } ftSay(a, ftWho(id)[6]); }
   else if (m.op === 'care') { const a = at('famk' + m.i); FX.play({ milk: 'munch', play: 'pop', sleep: 'chime' }[m.k]); pop(a, m.k, m.k === 'sleep' ? '#bcd2ff' : '#ffb0c4'); ftSay(a, { milk: 'อร่อยจัง!', play: 'จับไม่ทันหรอก!', sleep: 'แล้วยังไงต่อ เล่าอีก' }[m.k]); }
 }
 function fmBind(root) { root.querySelectorAll('canvas[data-fmb]').forEach(function go(c, n) { const o = JSON.parse(c.dataset.fmb), g = c.getContext('2d'); if (!fmOk(fmPic('baby'))) return void ((c._n = (c._n || 0) + 1) < 60 && setTimeout(() => go(c), 120)); g.clearRect(0, 0, 112, 112); fmBaby(g, o.lk, o.s ? 0 : 2, 3, 56, 110, 112); }); }

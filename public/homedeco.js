@@ -74,6 +74,7 @@ function placeBar(k) {
   bar.classList.remove('pick'); bar.classList.add('hidden'); bar.innerHTML = '<button id="plOk"></button><button id="plStore"></button><button id="plX"></button>';
   $('#plOk').onclick = () => { if (placing.brush) return endPlace(); const bad = placeBad(); if (bad) { FX.play('fail'); return toast(bad, '🧱', false); }
     if (placing.g) send({ t: 'gang', op: 'gdput', k, x: placing.x, y: placing.y, flip: placing.flip }); else hdPut(k, [placing.fl, placing.x, placing.y, placing.flip]);
+    { const a = !placing.cell && holdSpot(); if (a) PFX.at('poof', a.x, a.y + .1); }   // it lands in a puff
     endPlace(); FX.play('click'); };
   $('#plStore').onclick = () => { if (placing.g) send({ t: 'gang', op: 'gdstore', k }); else hdPut(k, [0]); endPlace(); };
   $('#plX').onclick = () => endPlace();

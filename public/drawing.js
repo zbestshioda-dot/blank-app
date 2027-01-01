@@ -340,7 +340,7 @@ function draw(t) {
   }
   drawOtherCasts(X, Y, t); drawNbFish(X, Y, t); drawBobber(X, Y, t); drawMisGuide(X, Y, t);
   drawSirens(X, Y);
-  FX.draw(ctx, X, Y, TS); drawFishBar(X, Y);
+  FX.draw(ctx, X, Y, TS); PFX.draw(X, Y); drawFishBar(X, Y);
   drawGuide(X, Y, t); cropTags(X, Y); gzTag(X, Y);
   if (autoPath) {                          // tap-to-walk route: dotted line and a marker where you tapped
     const m = P.get(myId);

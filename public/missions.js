@@ -294,7 +294,7 @@ function petPlay(q, love) {
   q.hop = performance.now(); q.big = love ? 1.7 : 1; q.hopDur = love ? 520 : 420;
   // voices: always when tapped; now and then for your own pet and the shop's animals (never other players' pets, to keep it quiet)
   if (love || (q.shop || q.owner === myId) && Math.random() < .3) FX.play('pet', [PET_VOICE[q.id] || 'squeak', love ? 1 : .55]);
-  if (love) { FX.play('pop'); FX.float(q.x, q.y - .9, '❤', '#ff6b9a', .55); FX.burst(q.x, q.y - .5, '#ff9ec0', 8); if (navigator.vibrate) navigator.vibrate(12); }
+  if (love) { FX.play('pop'); PFX.at('hearts', q.x, q.y - .8 - (q.up || 0)); if (navigator.vibrate) navigator.vibrate(12); }
 }
 // 🚗 how far behind its owner a pet keeps (tiles): 1 on foot, clear of the whole ride when they drive (it stood on the car's door), clear of spread wings
 const petRide = p => p.veh && !p.pose && !roomOf(p.x, p.y) ? G.shop?.vehicles?.[p.veh] : null;

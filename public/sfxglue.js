@@ -12,18 +12,18 @@ function onMeDiff(a, b) {
   const dm = b.monInf && b.money > a.money ? 0 : b.money - a.money;
   if (a.energy >= 10 && b.energy < 10 && !b.down) toast('พลังงานใกล้หมดแล้ว! ไปเล่นเครื่องเล่นที่ 🎡 สวนสนุก หรือกลับไปนอนที่ 🛏️ เตียงในบ้าน (นั่งพักฟื้นได้ช้าๆ ถึงครึ่งหลอด)', '😴', false);   // the admin's unlimited wallet refilling is not income
   if (dm < 0) { const sp = document.createElement('span'); sp.className = 'mfloat'; sp.style.color = '#ff8a7a'; sp.textContent = '−' + money(-dm); $('#card').appendChild(sp); setTimeout(() => sp.remove(), 1600); }
-  if (dm > 0) { FX.play('coin', dm >= 1000); gain('lc', '🪙', tr('ได้เงิน'), dm, ' LC'); if (dm >= 300) FX.burst(x, y, '#ffd34d', Math.min(24, 6 + Math.floor(dm / 200))); FX.sparkle(x, y - .5, '#fff1a8', dm >= 1000 ? 14 : dm >= 200 ? 8 : 4); if (dm >= 3000) flashScreen('255,226,140', .22); }
+  if (dm > 0) { FX.play('coin', dm >= 1000); gain('lc', '🪙', tr('ได้เงิน'), dm, ' LC'); if (dm >= 1000) PFX.at('gold', x, y); else FX.sparkle(x, y - .5, '#fff1a8', dm >= 200 ? 8 : 4); if (dm >= 3000) flashScreen('255,226,140', .22); }
   else if (dm < 0) { FX.play('spend'); FX.float(x + .4, y, '−' + money(-dm), '#ff8a7a', .34); }
   if (a.career === b.career && b.lv === a.lv && (b.xp?.[b.career] || 0) > (a.xp?.[a.career] || 0)) FX.play('progress');
   const dg = b.gemInf ? 0 : (b.gems || 0) - (a.gems || 0), buy = dm < 0 || dg < 0; if (dg > 0) gain('gem', '💎', tr('ได้เพชร'), dg);   // 🎁 what you got goes to the lines on the left (gainfeed.js)
-  let got = 0;
+  let got = 0, rare = false;
   if (a.inv !== b.inv) {
-    const L = Object.entries(b.inv).map(([k, q]) => [k, q - (a.inv[k] || 0)]).filter(([k, d]) => d > 0 && G.items[k]); got = L.length;
+    const L = Object.entries(b.inv).map(([k, q]) => [k, q - (a.inv[k] || 0)]).filter(([k, d]) => d > 0 && G.items[k]); got = L.length; rare = !buy && L.some(([k]) => itemGrade(k) >= 4);
     if (!buy && got > 5) gain('i_many', '🎁', tr('ได้ของใหม่ในกระเป๋า'), got, 'x');   // a whole kit at once (a newcomer's starter tools: ~20 lines) = one line
     else if (!buy) for (const [k, d] of L) gain('i_' + k, itemIco(k, 22, 22), tr('ได้รับ') + ' ' + tr(G.items[k].name), d, 'x', itemGrade(k));
   }   // bought: the shop's own notice says it
-  if (got) { FX.play('pop'); FX.burst(x, y, '#ffffff', 6); FX.sparkle(x, y - .4, '#ffffff', 5); }
-  if (b.career === a.career && b.lv > a.lv) { FX.play('levelup'); FX.ring(x, y, '#ffd34d', 900, 1.6); FX.float(x, y - .6, `LEVEL UP! Lv.${b.lv}`, '#ffd34d', .55); kBanner('LEVEL UP!', `Lv.${b.lv}`, 'gold'); FX.burst(x, y, '#ffd34d', 20); FX.column(x, y); FX.sparkle(x, y - .6, '#ffffff', 18, 1.4); flashScreen('255,235,170', .3); }
+  if (got) { FX.play('pop'); if (rare) PFX.at('gold', x, y); else { FX.burst(x, y, '#ffffff', 6); FX.sparkle(x, y - .4, '#ffffff', 5); } }
+  if (b.career === a.career && b.lv > a.lv) { FX.play('levelup'); PFX.at('confetti', x, y); FX.float(x, y - .6, `LEVEL UP! Lv.${b.lv}`, '#ffd34d', .55); kBanner('LEVEL UP!', `Lv.${b.lv}`, 'gold'); flashScreen('255,235,170', .3); }
   if (a.energy < (b.eCap || 100) - .5 && b.energy >= (b.eCap || 100)) toast('พลังงานเต็มแล้ว!', '⚡');
   if (b.energy - a.energy >= 8) gain('en', '⚡', tr('พลังงาน'), Math.round(b.energy - a.energy));
   if (b.health - a.health >= 8) { gain('hp', '❤️', tr('สุขภาพ'), Math.round(b.health - a.health)); FX.ring(x, y, '#8fe3a6', 700, 1); }
