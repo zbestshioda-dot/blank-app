@@ -15,7 +15,8 @@ d.got = 3; const r = L.finish(d, false, t + 2); A.deepEqual(r, { pay: 210, back:
 // the payer ran out of money before the second yes
 const poor = { money: 5 }, e = L.open(poor, 'wk', { ...p, id: 'p2' }, 'w', 'd2', t); e.okb = 1; A(L.agree(e, 'w', poor, { q: 10, lc: 500 }, t).err); A.equal(poor.money, 5); A.equal(e.okb, 0); A.equal(e.st, 'talk');
 // a job only the payer can judge: nothing on calling off, everything 24 h after "done"
-const b2 = { money: 900 }, f = L.open(b2, 'wk', { id: 'p3', k: 'any', q: 1, lc: 400, x: 'พาเที่ยว' }, 'b', 'd3', t); f.okw = 1; L.agree(f, 'b', b2, { q: 1, lc: 400 }, t); f.st = 'sent'; f.ts = t;
+const b2 = { money: 900 }, f = L.open(b2, 'wk', { id: 'p3', k: 'any', q: 1, lc: 400, x: 'พาเที่ยว' }, 'b', 'd3', t); f.okw = 1; L.agree(f, 'b', b2, { q: 1, lc: 400 }, t); f.st = 'sent'; f.ts = t - 30 * H;
+A.deepEqual(L.age(b2, t).due, [], 'away: a tap on done alone is never paid'); A.deepEqual(L.age(b2, t - 30 * H + L.AWAY_BACK).due, [[f, false]], 'seven days away: the money goes back'); A.deepEqual(L.see(b2, t), [f]); A.deepEqual(L.see(b2, t + H), [], 'the clock starts once');
 A.deepEqual(L.age(b2, t + 23 * H).due, []); A.deepEqual(L.age(b2, t + 24 * H).due, [[f, true]]); A.deepEqual(L.finish(f, true, t + 24 * H), { pay: 400, back: 0 });
 A(L.star(f, wk, 5)); A(!L.star(f, wk, 1), 'one time'); A.deepEqual(wk.lw.s, [5, 1]);
 L.age(b2, t + 24 * H + L.KEEP); A.equal(b2.lw.d.length, 0); L.age(poor, t + L.TALK_LIFE); A.equal(e.st, 'end'); L.age(boss, t + L.POST_LIFE); A.equal(boss.lw.p.length, 0);

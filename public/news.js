@@ -3,6 +3,7 @@
 // the pop-up shows the top 3 lines once per player (check: node tools/news.test.js). Updates of Last life are told in Last life, never here (user-set 30 Dec): ngiap/public/js/town/news.js. Loaded before game.js, which uses NEWS.
 // go: ['s:capsule', '', 'w:guests'] = the "ลองเลย" button of each line, in order ('' = none): 't:' stamp of the town book, 's:' station, 'w:' window, 'p:x,y' place in town. Every new entry about something to do gets one.
 const NEWS = [
+  { v: '2027-01-02lwfair', d: '2 ม.ค.', go: ['w:lifework', ''], items: ['LifeWork ปลอดภัยขึ้น งานที่พิมพ์เอง ผู้จ้างมีเวลาตรวจ 24 ชม. นับตั้งแต่ตอนเข้าเมือง', 'ผู้จ้างไม่เข้าเมืองเลย 7 วัน เงินที่ล็อกไว้จะคืนให้ผู้จ้าง'] },
   { v: '2027-01-02square', d: '2 ม.ค.', go: ['p:64,40', '', ''], items: ['เดินแถวลานน้ำพุลื่นขึ้น แม้คนเดินเต็มลาน', 'กดเข้าเล่นแล้วปุ่มตอบทันที โหลดเสร็จก็พาเข้าเอง', 'การ์ดปีใหม่เปลี่ยนคำอวยพรแล้ว และไม่เด้งทับหน้าต่างอื่น'] },
   { v: '2027-01-02steady', d: '2 ม.ค.', go: ['p:53,34'], items: ['ลดอาการภาพค้างแวบๆ ตอนเดินเร็วบนมือถือแอนดรอยด์'] },
   { v: '2027-01-02fx', d: '2 ม.ค.', go: ['', '', 's:pier_l1'], items: ['เลื่อนขั้นหรืออัปเกรดบ้าน มีกระดาษสีโปรยฉลองให้แล้ว', 'เล่นกับสัตว์เลี้ยงหรือกอดครอบครัว มีหัวใจเต้นลอยขึ้นมา', 'ตกปลาได้ น้ำกระเซ็นตรงที่ปลาโผล่', 'ได้เงินก้อนใหญ่หรือของหายาก มีประกายทอง', 'วางเฟอร์นิเจอร์แล้วมีควันปุ๊ง นอนหลับมี Zzz เมาหนักมีดาวหมุนรอบหัว'] },
