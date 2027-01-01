@@ -40,7 +40,6 @@ const RANK = require('./rank');
 function rkOk(a, c, L) { if (a.rkOk?.[c] == null) a.rkOk = { ...a.rkOk, [c]: RANK.rankOf(L) }; return a.rkOk[c]; }
 const KEEPER = require('./keeper'), SHIFT = require('./shift');   // 🕒 work shifts
 const VP = require('./vpaint');   // 🎨 car paint
-const BOTS = require('./bots');
 const HU = require('./homeup');
 const STUDY = require('./study');   // 🎓 a class = one short game
 const UNI = require('./uni');   // 🎓 what classes and diplomas give

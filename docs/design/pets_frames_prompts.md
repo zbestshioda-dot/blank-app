@@ -11,7 +11,7 @@
 3. ใช้สกิล **Agent Sprite Forge** (`generate2dsprite`) วาดทีละแผ่นตามกล่องข้างล่าง แนบภาพอ้างอิงของแผ่นนั้นทุกครั้ง ห้ามวาดจากชื่ออย่างเดียว
 4. ลบพื้นด้วย `soft_matte` ใน `generate2dsprite/scripts/forge_matte.py` ตามสีของแผ่น: magenta `(255,0,255)` · cyan `(0,255,255)` · green `(0,255,0)` ดูผลบนพื้นครีมและพื้นเขียวหญ้า ต้องไม่มีขอบสีพื้น และตากับสีในตัวต้องไม่ทะลุ
 5. บันทึกพื้นใส: `tools/sheets/new/frames_1.png` ถึง `frames_5.png` · `tools/sheets/new/pets_01.png` ถึง `pets_34.png` · `tools/sheets/new/animals.png` · `tools/sheets/new/hens.png` (ชื่อเดียวกับภาพอ้างอิง) **ไม่แก้ไฟล์อื่นของเกม**
-6. ลำดับ: `frames_1` กับ `pets_01` ผ่านแล้ว ไม่ต้องทำซ้ำ · ต่อไปทำ `hens` กับ `pets_02` ก่อน **แล้วหยุดส่งให้เจ้าของดู** ผ่านแล้วค่อยทำแผ่นที่เหลือทั้งหมด เสร็จแผ่นไหน commit และ push แผ่นนั้นไปที่ branch `codex/pets` เท่านั้น ห้าม push `main` · Claude จะใส่เกมต่อ
+6. ลำดับ: `frames_1` `pets_01` `pets_02` `hens` ผ่านและใส่เกมแล้ว ไม่ต้องทำซ้ำ (`pets_02` คือแบบอย่างของท่าเดิน) · ทำแผ่นที่เหลือทั้งหมดได้เลย เสร็จแผ่นไหน commit และ push แผ่นนั้นไปที่ branch `codex/pets` เท่านั้น ห้าม push `main` · Claude จะใส่เกมต่อ
 
 ## 1. กรอบรูปโปรไฟล์ → `frames_1…5.png` (จัตุรัส อย่างน้อย 1254x1254)
 แนบ `ref_new/frames_N.png` · เปลี่ยนคำในวงเล็บเหลี่ยมตามตารางใต้กล่อง
@@ -114,5 +114,5 @@ Flat solid cyan #00FFFF background. Nothing of that colour in the hens. No shado
 - สัตว์: ลำดับ = `pets()` ใน `tools/ref_art.py` (อย่าแก้รายการ `ON` ก่อนใส่เสร็จ) ตัดเป็น 12 ช่อง 64x64 ทับแถวเดิมใน `public/assets/pets.webp` `n` เป็น `[4, 4, 4]` ชื่อ แถว และ `sz` ห้ามเปลี่ยน แผ่นที่ยังไม่มาใช้ภาพเดิม · อีโมจิสัตว์มาจากแผ่นเดียวกัน รัน `tools/emoji_pics.py` ต่อ
 - ไก่ในสวน: `assets/hens.webp` ช่อง 144x168 เท้าที่ y 164 แล้วขยับ `HN_V` ใน `henview.js`
 - ฟาร์ม: `bld/an_*.webp` + `_s` ขนาดเดิมทุกไฟล์
-- ตัดและใส่ทั้งกรอบและสัตว์ด้วย `python3 tools/cut_new_art.py` (แผ่น frames_1 กับ pets_01 ใส่แล้ว 1 ม.ค.)
+- ตัดและใส่ทั้งกรอบและสัตว์ด้วย `python3 tools/cut_new_art.py` (frames_1 pets_01 pets_02 hens ใส่แล้ว 1 ม.ค.)
 - ขยับ `?v=` ของ `pets.webp` `frames.webp` ทุกที่

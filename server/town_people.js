@@ -92,8 +92,6 @@ function infoOf(a, o) {   // someone's public profile card, as seen by a
 }
 function request(a, m, far = false) {   // far: a phone request from the lifebook feed (no need to stand close)
   if (a.down) return;
-  const bn = town.botById(+m.to);
-  if (bn) { if (dist(a, bn) > 6) return toast(a, 'เดินเข้าไปใกล้ผู้เล่นคนนั้นก่อน', '⚠️', false); town.botSay(bn, pick(['ขอโทษนะ ตอนนี้ไม่ว่าง 🙏', 'ไว้ทีหลังนะ กำลังทำงานอยู่', 'ยังไม่สะดวกอะ'])); return toast(a, `${bn.name} ปฏิเสธคำขอ (ไม่ว่าง)`, '🙅', false); }
   const o = far ? playerById(m.to) : nearPlayer(a, m.to, 6);
   if (!o) return toast(a, 'เดินเข้าไปใกล้ผู้เล่นคนนั้นก่อน', '⚠️', false);
   if (blocks(o, a)) return toast(a, `${o.name} ไม่รับคำขอจากคุณ`, '🚫', false);

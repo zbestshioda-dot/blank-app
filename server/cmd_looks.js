@@ -4,7 +4,7 @@ const AURA = require('./aura'), AVPICK = require('./avpick'), D = require('./dat
   PLIKE = require('./plike'), SEAL = require('./seal'), SF = require('./safety'), SHOW = require('./show');
 module.exports = town => {
   const {
-    accounts, botById, cd, dayKey, delUpload, eggMayor, feed, godInf, impersonates, infoOf, isAdmin, isShut, joy, kingsOf, markMe, money, pay,
+    accounts, cd, dayKey, delUpload, eggMayor, feed, godInf, impersonates, infoOf, isAdmin, isShut, joy, kingsOf, markMe, money, pay,
     playerById, saveUpload, send, sendRoster, titleDef, toast, vipOn, wear,
   } = town;
   return {
@@ -100,9 +100,6 @@ module.exports = town => {
       return send(a, infoOf(a, o));
     },
     info: (a, m) => {                          // someone's profile: tap a player
-      const bn = botById(+m.id);
-      if (bn) eggMayor(a, bn);
-      if (bn) { const b = bn.bot; return send(a, { t: 'info', id: bn.id, name: bn.name, pic: '', c: bn.c, lv: b.lv, title: b.title?.title || '', tr: b.title?.r || 0, adm: 0, ach: b.title ? [[b.title.title, b.title.r]] : [], worth: b.worth, days: b.days, fishLv: b.fishLv, home: 1, hslot: b.home.house >= 0 ? 1 : 0, degree: 0, phone: '' }); }
       const o = playerById(m.id); if (!o || o.npc || isShut(o, a)) return;
       return send(a, infoOf(a, o));
     },

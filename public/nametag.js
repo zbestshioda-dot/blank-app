@@ -37,7 +37,7 @@ let MYTAG = 0;   // screen y of the top of your own name/title stack
 function nameAndBubble0(p, px, top, mine, t = performance.now()) {
   if (p._pv) return;   // (_pv: the small picture of your own effects, fxplace.js)
   if (dlgQ) return;   // 💬 talk box open: name tags step aside so the portrait stands clear
-  if (p.crowd) return;   // passers-by in the park and the temple: no name tags
+  if (p.crowd) return p.emo ? chatOnly(p, px, top - TS * .1, t) : undefined;   // passers-by: no name tags, only what they have in mind (server/simwalk.js)
   if (p.nn) return chatOnly(p, px, top - TS * .22, t);   // an admin who hid their own name and title (God panel)
   if (NAME_MODE === 'none' && !p.red) return chatOnly(p, px, top - TS * .22, t);   // player setting: characters only (chat still shows)
   if (NAME_MODE === 'name' && (p.gg || p.title)) p = { ...p, gg: null, title: '' };

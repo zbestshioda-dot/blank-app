@@ -102,7 +102,7 @@ function talkTarget() {
   const m = P.get(myId); if (!m || me?.cast || me?.pass || driving() || swimming() || placing || picking) return null;
   const here = areaOf(m.x, m.y)?.id; let best = null, bd = 2.3;
   for (const p of P.values()) {
-    if (!p.npc || p.bot || p.zb || p.hg || p.id === myId || areaOf(p.x, p.y)?.id !== here) continue;
+    if (!p.npc || p.crowd || p.zb || p.hg || p.id === myId || areaOf(p.x, p.y)?.id !== here) continue;
     const d = Math.hypot(p.x - m.x, p.y - m.y); if (d < bd) { bd = d; best = p; }
   }
   if (!best || near && !(near.type === 'pier' && bd <= 1.3 || near.type === 'seat' && (bd <= 1.5 || bd < Math.hypot(near.x - m.x, near.y - m.y)))) return null;   // a counter, door, bed or job in reach always wins (it stole the button in shops and the hospital); by the water only someone right beside you

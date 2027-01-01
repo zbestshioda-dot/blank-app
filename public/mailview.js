@@ -28,7 +28,7 @@ function mailPanel(p) {
     ${L.length ? `<div class="mlL">${L.map(env).join('')}</div>` : `<div class="mlNo"><p>ยังไม่มีจดหมายถึงคุณ</p><div class="fkBt">${B('เขียนฉบับแรก', { fn: 'qtab', set: { mt: 'w' } }, 'primary')}</div></div>`}</div>`;
 }
 function mlWrite(p) {
-  const fr = (me.friends || []).map(f => ({ n: f.n, f: pplIn(f.n) || CTC_FACE?.get(f.p) || f.p })), names = new Set(fr.map(x => x.n)), near = [...P.values()].filter(x => !x.npc && x.id !== myId && !names.has(x.name)).map(x => ({ n: x.name, f: { g: x.g, lk: x.lk || {}, of: x.of || '' } })), all = [...fr, ...near].slice(0, 24);
+  const fr = (me.friends || []).map(f => ({ n: f.n, f: pplIn(f.n) || CTC_FACE?.get(f.p) || f.p })), names = new Set(fr.map(x => x.n)), near = [...P.values()].filter(x => !x.npc && x.id !== myId && !names.has(x.name)).map(x => ({ n: x.name, f: pplOf(x) })), all = [...fr, ...near].slice(0, 24);
   return `${p.sent ? `<div class="mlOk"><i>📨</i><span><b>ส่งถึง <span data-raw>${esc(p.sent)}</span> แล้ว</b><small>เขาจะเห็นทันที หรือตอนเข้าเกมครั้งหน้า</small></span></div>` : ''}
     <div class="mlP"><label for="mailTo">ถึง</label><input id="mailTo" maxlength="16" list="mailNames" placeholder="ชื่อตัวละคร" value="${esc(p.to || '')}" autocomplete="off"><datalist id="mailNames">${all.map(x => `<option value="${esc(x.n)}">`).join('')}</datalist>
       <textarea id="mailText" maxlength="500" placeholder="เขียนข้อความของคุณที่นี่"></textarea><div class="mlSg"><small>จาก <b data-raw>${esc(me.name)}</b></small></div></div>
