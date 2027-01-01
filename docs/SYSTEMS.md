@@ -146,6 +146,7 @@ Where a line names one of the big files that were cut again on 26 Dec, find the 
 
 ## Page (`public/`)
 - `news.js` (NEWS list, own script)
+- `css/popcards.css` (🃏 every floating card looks the same: cream paper, wood rim, green = yes, cream = not now, red only when something is lost; also the trade window of `trade.js`, whose two buttons must stay in sight, and the exam of `intro.js`. A page with nothing in it yet shows a picture and a way to go on, `rkNone` in `rankview.js`)
 - `shift.js` (🕒 a work shift: window before it, clock, stage, end card; its own box `#sftBox` inside `#mg`) + `shiftpolice.js`
 - `shiftchef.js`
 - `shiftmech.js`

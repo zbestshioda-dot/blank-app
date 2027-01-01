@@ -8,12 +8,12 @@ function renderTrade() {
   if (w.classList.contains('hidden')) paintTradeChat();
   w.classList.remove('hidden'); closePanel();
   const { mine, theirs } = trade;
-  const ico = id => itemIco(id, 40, 30), TT_OUT = 'แตะเพื่อเอาออก 1';
+  const ico = id => itemIco(id, 46, 46), TT_OUT = 'แตะเพื่อเอาออก 1';
   const col = (o, me0) => {   // the offer: small tiles; on my side a tap takes one back out
     const items = Object.entries(o.items).filter(([id]) => G.items[id]).map(([id, q]) => `<button class="tChip${me0 ? '' : ' them'}" ${me0 ? `data-ti="${id}" data-d="-1" title="${TT_OUT}"` : ''}>${ico(id)}<i>${q}</i><s>${esc(G.items[id].name)}</s></button>`).join('');
-    return `<div class="tOffer">${items || '<div class="sub tEmpty">— ยังไม่ใส่ของ —</div>'}</div><div class="tMon">💵 <b>${money(o.money)}</b></div>`;
+    return `<div class="tOffer">${items || `<p class="tEmpty">${me0 ? 'แตะของด้านล่างเพื่อใส่' : 'ยังไม่ใส่ของ'}</p>`}</div><div class="tMon">${fkCoin(o.money)}</div>`;
   };
-  const TC = [['all', '📦 ทั้งหมด'], ['star', '⭐ ติดดาว'], ['use', '🍱 กินได้'], ['fish', '🐟 ปลา'], ['crop', '🌾 ผัก'], ['goods', '🧺 ของ']], tcOf = id => { const it = G.items[id]; return it.eat || it.egg ? 'use' : it.kind === 'fish' ? 'fish' : it.kind === 'crop' ? 'crop' : 'goods'; };
+  const TC = [['all', 'ทั้งหมด'], ['star', 'ติดดาว'], ['use', 'กินได้'], ['fish', 'ปลา'], ['crop', 'ผัก'], ['goods', 'ของ']], tcOf = id => { const it = G.items[id]; return it.eat || it.egg ? 'use' : it.kind === 'fish' ? 'fish' : it.kind === 'crop' ? 'crop' : 'goods'; };
   const ents = Object.entries(me.inv).filter(([id, q]) => G.items[id] && q > 0), inC = (id, k) => k === 'all' || (k === 'star' ? STARS.has(id) : tcOf(id) === k);
   const tcat = TC.some(c => c[0] === tradeCat) ? tradeCat : 'all', q0 = tradeQ.trim().toLowerCase();
   const ttabs = `<div class="tTabs">${TC.map(([k, l]) => { const n = ents.filter(([id]) => inC(id, k)).length; return n || k === 'all' ? `<button data-tc="${k}" class="${tcat === k ? 'on' : ''}">${l}<i>${n}</i></button>` : ''; }).join('')}</div>`;
@@ -21,16 +21,16 @@ function renderTrade() {
     const cur = mine.items[id] || 0, left = q - cur;
     return `<button class="tTile r${itemGrade(id)}${cur ? ' on' : ''}${left ? '' : ' full'}" data-ti="${id}" data-d="1" title="${esc(G.items[id].name)}">${ico(id)}<i>${left}</i>${cur ? `<em>+${cur}</em>` : ''}<s>${esc(G.items[id].name)}</s>${cur && left > 0 ? `<u data-ti="${id}" data-d="all" title="ใส่ทั้งหมด">ทั้งหมด</u>` : ''}</button>`;
   }).join('');
-  const html = `<h2>🤝 แลกกับ ${esc(trade.with.name)}</h2><div class="sub">แตะของด้านล่างเพื่อใส่ · แตะของฝั่งคุณเพื่อเอาออก · ยืนยันทั้งสองฝ่ายจึงแลก</div>
-    <div class="trade"><div class="col ${mine.ok ? 'ok' : ''}"><b>คุณให้ ${mine.ok ? '✅' : ''}</b>${col(mine, 1)}</div><div class="col ${theirs.ok ? 'ok' : ''}"><b>${esc(trade.with.name)} ให้ ${theirs.ok ? '✅' : ''}</b>${col(theirs, 0)}</div></div>
-    <div class="rowf tMoneyRow"><span>💵 ใส่เงิน</span><input id="tMoney" type="number" min="0" value="${mine.money}" placeholder="0"><button id="tSet">ตั้ง</button></div>
-    <div class="tFind"><input id="tQ" type="search" placeholder="🔍 หาของในกระเป๋า..." value="${esc(tradeQ)}" autocomplete="off"></div>${ttabs}
-    <div class="tGrid">${inv || `<div class="sub">${q0 ? 'ไม่เจอของชื่อนี้' : 'ไม่มีของ'}</div>`}</div>
-    <div class="rowf tBtns"><button class="warn" id="tCancel" style="flex:1">ยกเลิก</button><button class="primary" id="tOk" style="flex:2">${mine.ok ? '⏳ รออีกฝ่ายยืนยัน' : '✅ ยืนยันการแลกเปลี่ยน'}</button></div>`;
+  const html = `<h2>แลกของกับ <span data-raw>${esc(trade.with.name)}</span></h2>
+    <div class="tTwo">${[[mine, pplMe(), 'คุณให้', 1], [theirs, pplIn(trade.with.name) || { g: trade.with.g, lk: trade.with.lk || {}, of: trade.with.of || '' }, `<span data-raw>${esc(trade.with.name)}</span>ให้`, 0]].map(([o, f, t, m]) => `<div class="tSide${o.ok ? ' ok' : ''}"><div class="tWho">${pplFace(f, m ? me.name : trade.with.name)}<div><b>${t}</b><small>${o.ok ? 'ยืนยันแล้ว' : 'กำลังเลือก'}</small></div></div>${col(o, m)}</div>`).join('')}</div>
+    <div class="tMoneyRow"><span>ใส่เงิน</span><input id="tMoney" type="number" inputmode="numeric" min="0" value="${mine.money}" placeholder="0"><button id="tSet">ใส่</button></div>
+    <div class="tFind"><b>กระเป๋าของคุณ</b><input id="tQ" type="search" placeholder="หาของ" value="${esc(tradeQ)}" autocomplete="off"></div>${ttabs}
+    <div class="tGrid">${inv || `<p class="tEmpty">${q0 ? 'ไม่เจอของชื่อนี้' : 'ไม่มีของ'}</p>`}</div>
+    <div class="tBtns"><button id="tCancel">ยกเลิก</button><button class="primary" id="tOk">${mine.ok ? 'รออีกฝ่ายยืนยัน' : 'ยืนยันแลก'}</button></div>`;
   const body = $('#tradeBody');
   if (html === tradeSig) return; tradeSig = html;
   const sc = body.querySelector('.tGrid')?.scrollTop || 0, fid = document.activeElement?.id, keep = fid === 'tMoney' || fid === 'tQ' ? document.activeElement.value : null;
-  body.innerHTML = html; bindSpr(body);
+  body.innerHTML = html; bindSpr(body); ctcBind(body);
   const g0 = body.querySelector('.tGrid'); if (g0) g0.scrollTop = sc;
   if (keep !== null) { const n = $('#' + fid); n.value = keep; n.focus(); try { n.setSelectionRange(keep.length, keep.length); } catch { } }
   $('#tQ').oninput = e => { tradeQ = e.target.value; tradeSig = ''; renderTrade(); };
