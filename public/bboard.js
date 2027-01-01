@@ -48,6 +48,11 @@ function bbTrack() {
   const html = show.map(c => `<div class="${c.have >= c.n ? 'ok' : ''}">${G.items[c.item]?.icon || '📦'} ${c.have}/${c.n}${c.have >= c.n ? ' ✅ ไปส่งที่กระดาน' : ''}</div>`).join('');
   if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = `<b>📋 คำขอวันนี้</b>${html}`; }
   el.classList.remove('hidden');
+  // under whatever stands on the left of the screen just now (it had a fixed height and lay over the goal line and the chat button: no tap reached them · 2 Jan)
+  const r = el.getBoundingClientRect(), box = q => { const b = q.getBoundingClientRect(); return b.width && b.height && b.left < r.right && b.right > r.left ? b : null; }; let y = 0;
+  for (const q of document.querySelectorAll('#card > *, #mailFab, #cbOpen, #chatBox')) { const b = box(q); if (b && b.bottom < innerHeight * .6) y = Math.max(y, b.bottom); }
+  if (y) el.style.top = Math.round(y + 7) + 'px';
+  const c = box($('#chatBox')), t = y ? y + 7 : r.top; if (c && c.top < t + r.height && c.bottom > t) el.classList.add('hidden');   // the open chat needs the place
 }
 setInterval(() => { try { if (G && me) bbTrack(); } catch (e) { } }, 500);
 // "+150 เหรียญ / +1 EXP" floating up from you after handing in

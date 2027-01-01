@@ -3,6 +3,7 @@
 // Each has needs and a trait (sims.js) and decides where to go: a bite, a bench, the park, the pier, the shops, work, or over to somebody for a chat. Walking itself = npcTick in town_view.js.
 const D = require('./data'), S = require('./sims');
 const EAT = ['restaurant', 'bakery', 'cstore', 'cstore3'], SHOP = ['fashion', 'furnshop', 'barber', 'pet1', 'pet2', 'flower', 'toolshop', 'dealer', 'arcade'], WORK = ['office', 'bank', 'hospital', 'school'], RIDE = ['carousel', 'ferris', 'coaster'], PIER = ['pier_l1', 'pier_l2', 'pier_s1', 'pier_s2'];
+const ROUND = 8;   // how many should be round each player in town (about half of them on a phone screen)
 const FITS = ['', '', '', 'office', 'chef', 'teacher'];   // mostly their own clothes: few picture sheets for phones to load
 module.exports = ({ npcs, ST, ROOM, PUBLIC_DOORS, SPEED, online, areaId, buildingOpen, dirty, dist, faceTo, hourNow, inArena, isAdmin, now, pick, randLook, rnd, say, standNear, walkableIn }) => {
   const TALK = ['💬', '😄', '🎵', '☕', '🍜'];
@@ -12,20 +13,30 @@ module.exports = ({ npcs, ST, ROOM, PUBLIC_DOORS, SPEED, online, areaId, buildin
   const inside = (L, d) => { const o = PUBLIC_DOORS.filter(s => L.includes(s.bld) && buildingOpen(s.bld)), r = o.length && ROOM[pick(lean(o)).to], w = r && walkableIn(r.id); if (!w?.length) return null; const [x, y] = pick(w); return { d, area: r.id, x: x + .5, y: y + .5 }; };
   const free = id => ![...online.values()].some(o => o.seat === id) && !bots().some(o => o.bot.seat === id);
   const riders = k => [...online.values(), ...bots()].filter(o => o.fun?.k === k);
-  const lean = (L, p = pick([...online.values()].filter(o => areaId(o) === 'town'))) => p && Math.random() < .65 && L.length > 3 ? [...L].sort((a, b) => dist(a, p) - dist(b, p)).slice(0, Math.ceil(L.length / 4)) : L;   // mostly round the people who are there to see them
+  const lean = (L, p = pick([...online.values()].filter(o => areaId(o) === 'town'))) => p && Math.random() < .75 && L.length > 3 ? [...L].sort((a, b) => dist(a, p) - dist(b, p)).slice(0, Math.ceil(L.length / 4)) : L;   // mostly round the people who are there to see them
+  // a stroll that ends a few steps from a player (within about a phone screen and a half), or anywhere in town
+  const by = (o, x, y) => Math.abs(x - o.x) < 8 && Math.abs(y - o.y) < 11;
+  function stroll(o) {
+    const T = walkableIn('town'); let g = pick(T);
+    if (o) for (let i = 0; i < 600; i++) { const q = pick(T); if (by(o, q[0], q[1]) && Math.abs(q[0] - o.x) + Math.abs(q[1] - o.y) > 3) { g = q; break; } }
+    return { d: 'walk', area: 'town', x: g[0] + .5, y: g[1] + .5 };
+  }
+  // a player in town with hardly anybody round them (those on their way there count too)
+  const quiet = n => [...online.values()].filter(o => areaId(o) === 'town' && bots().filter(b => b !== n && (b.area === 'town' && !b.bot.to && by(o, b.x, b.y) || b.bot.to?.area === 'town' && by(o, b.bot.to.x, b.bot.to.y))).length < ROUND).sort((a, b) => dist(a, n) - dist(b, n))[0];
   // where each wish can be met; null = not now
   const PLACE = {
     eat: () => inside(EAT, 'eat'), shop: () => inside(SHOP, 'shop'), work: () => hourNow() >= 8 && hourNow() < 18 ? inside(WORK, 'work') : null,
-    sit: n => { const L = D.STATIONS.filter(s => s.type === 'seat' && s.area === 'town' && free(s.id)).sort((a, b) => dist(a, n) - dist(b, n)).slice(0, 8); return L.length ? at(pick(L).id, 'sit', .6) : null; },
+    sit: n => { const L = D.STATIONS.filter(s => s.type === 'seat' && s.area === 'town' && free(s.id)).sort((a, b) => dist(a, n) - dist(b, n)).slice(0, 12); return L.length ? at(pick(L).id, 'sit', .6) : null; },
     ride: () => { const k = pick(RIDE), s = at('ride_' + k, 'ride', 1.2); return s && riders(k).length < D.RIDES[k].cap - 2 ? { ...s, k } : null; },   // (two places stay free for players)
     fish: () => at(pick(PIER), 'fish'),
     chat: n => { const L = npcs.filter(o => o !== n && (o.bot || o.folk) && !o.away && !o.inside && !o.pose && !o.goingIn && o.area === n.area && !(o.hold > now()) && !(o.bot?.doing) && o.fid !== 'choei' && dist(o, n) < 22); if (!L.length) return null;
       const o = L.sort((a, b) => dist(a, n) - dist(b, n))[Math.floor(Math.random() * Math.min(3, L.length))], p = standNear(o.area, o.x + (n.x < o.x ? -1 : 1), o.y); if (!p) return null;
       o.hold = now() + Math.min(20, dist(n, o) * 1.6 / n.speed + 1) * 1000; return { d: 'chat', area: o.area, x: p[0], y: p[1], who: o }; },   // the other one has seen them coming and waits
-    walk: () => { const { x, y } = pick(lean(Array.from({ length: 24 }, () => pick(walkableIn('town'))).map(([x, y]) => ({ x, y })))); return { d: 'walk', area: 'town', x: x + .5, y: y + .5 }; },
+    walk: n => stroll(quiet(n) || Math.random() < .5 && pick([...online.values()].filter(o => areaId(o) === 'town'))),
   };
   function plan(n) {
     const b = n.bot, can = Object.keys(S.DO);
+    if (Math.random() < .7) { const o = quiet(n); if (o) return stroll(o); }   // the street round a player comes first
     while (can.length) {
       const k = S.choose(b.s, can), p = PLACE[k](n); if (!p) { can.splice(can.indexOf(k), 1); continue; }
       b.s.last = k; if (S.DO[k][2] && k !== 'chat') say(n, S.DO[k][2]); return p;
@@ -73,7 +84,7 @@ module.exports = ({ npcs, ST, ROOM, PUBLIC_DOORS, SPEED, online, areaId, buildin
       if (b.seat && [...online.values()].some(o => o.seat === b.seat)) n.wait = 0;   // a player sits down here: up and on
     }
     if (t < nextAt) return;
-    const w = S.want([...online.values()].filter(o => !isAdmin(o)).length, hourNow()); nextAt = t + (all.length < w ? rnd(1.5, 4) : rnd(20, 50)) * 1000;
+    const w = S.want([...online.values()].filter(o => !isAdmin(o)).length, hourNow()); nextAt = t + (all.length < w - 6 ? rnd(.5, 1.5) : all.length < w ? rnd(1.5, 4) : rnd(20, 50)) * 1000;
     if (all.length < w) return add();
     const L = all.filter(n => !(n.hold > t) && !near(n.area, n, 18)); if (L.length && (all.length > w || Math.random() < .3)) { npcs.splice(npcs.indexOf(pick(L)), 1); dirty(); }   // home; never while somebody is looking
   }

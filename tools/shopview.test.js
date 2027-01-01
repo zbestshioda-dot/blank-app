@@ -17,6 +17,7 @@ vm.runInContext([rd('dropview.js'), pick('pchar.js', /const islandSheets = .*;/)
   rd('shopview.js'), rd('shoppics.js'), 'this.X={SV_SHOP,SV_MK,SV_LOOK,SV_BIG,svBtn,svCard,svPanel,svPopHtml,svGood,svKind,furnSpr}'].join('\n'), ctx);
 const dropAt = t => { ctx.clockOff = t - Date.now(); vm.runInContext('dropSync()', ctx); };
 const { SV_SHOP, SV_LOOK, SV_BIG, svBtn, svPanel, svPopHtml, svGood, furnSpr } = ctx.X, un = s => s.replace(/&quot;/g, '"').replace(/&amp;/g, '&'), msgs = h => [...h.matchAll(/data-m="([^"]*)"/g)].map(m => JSON.parse(un(m[1])));
+dropAt(DROP.LIST[0].at - 1e3);   // before the first Friday round, whatever day the test runs: its tab shows the same pieces as their own shelves
 const file = f => fs.existsSync(path.join(__dirname, '../public', f)); let all = 0; const line = [];
 const everything = kind => { const st = D.STATIONS.find(s => s.type === kind)?.id || kind, p = { kind, st }, S = SV_SHOP[kind](p); return { p, S, L: (S.cats?.[0][0] === 'all' ? S.cats.slice(0, 1) : S.cats || [['']]).flatMap(c => S.list(c[0])) }; };
 for (const rich of [0, 1]) for (const kind of Object.keys(SV_SHOP)) {
