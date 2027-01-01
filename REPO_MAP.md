@@ -160,7 +160,7 @@
 | ระบบ | ทำอะไร | เซิร์ฟเวอร์ | หน้าเกม |
 |---|---|---|---|
 | เควสต์และความสำเร็จ | เควสต์รายวัน พาสปอร์ตเมือง ฉายา | `quests.js` `back.js` `passport.js` `town_titles.js` `town_mood.js` | `today.js` (แท็บ วันนี้) `backview.js` (มีอะไรรออยู่) `questbook.js` `medals.js` |
-| หมู่บ้านกลางน้ำ (ปิดไว้) | ทั้งเมืองซ่อม 5 ขั้น · กิจวัตรชาวเล 4 คน · ภาพจาก `tools/sea_art.py` | `seavillage.js` (กฎซ่อม) `seafolk.js` (นิสัย) `town_sea.js` | `seafix.js` `seafolk.js` |
+| หมู่บ้านกลางน้ำ (ปิดไว้) | ทั้งเมืองซ่อม 5 ขั้น · กิจวัตรชาวเล 4 คน · ภาพจาก `tools/sea_art.py` · ตลาดเรือ แลกของเป็นเบี้ย | `seavillage.js` (กฎซ่อม) `seafolk.js` (นิสัย) `town_sea.js` `seamarket.js` (กฎตลาดเรือ) | `seafix.js` `seafolk.js` `seaboat.js` |
 | เรื่องของเมืองสัปดาห์นี้ | บทของฉัน ของที่เมืองช่วยกัน โหวต งานวันเสาร์ รถเข็นป้าแดง | `weekstories.js` (เนื้อเรื่อง) `townweek.js` (กฎ) `town_week.js` | `weekview.js` |
 | ตู้เกมของต้นกล้า | ตู้หน้าเกมเซ็นเตอร์ เกม 2 เกมสลับสัปดาห์ กระดานคะแนน PLAYER 0 | `cab.js` (กฎ) `town_cab.js` | `cabview.js` `cabgames.js` |
 | แคปซูลเวลา | จดหมายถึงตัวเองหรือเพื่อน ฝัง 31 ธ.ค. เปิด 31 ม.ค. | `capsule.js` (กฎ) `town_capsule.js` | `capsuleview.js` |
@@ -289,3 +289,4 @@
 | `missions.css` | talks with a mood (misplay.js), the mission plate |
 | `classroom.css` | the class desk, company cards (moneyview.js) |
 | `seafix.css` | repair window of the village on the water |
+| `seaboat.css` | boat market window of the village on the water |

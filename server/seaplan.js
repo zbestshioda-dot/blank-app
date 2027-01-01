@@ -40,6 +40,9 @@ function apply(ctx) {
   // 🔨 the board of what the village lacks, and the spot of each step (only the one of now is shown: svHides in seaview.js, stepNow in town_sea.js)
   STATIONS.push({ id: 'sea_board', type: 'seafix', label: 'ป้ายซ่อมหมู่บ้าน', icon: '🔨', x: X + 28, y: Y + 25.3, r: 1.8, area: 'sea' });
   FIX.forEach(([x, y], i) => STATIONS.push({ id: 'sea_fix' + i, type: 'seafix', fix: i, label: 'ซ่อมตรงนี้', icon: '🔨', x: X + x, y: Y + y, r: 1.7, area: 'sea' }));
+  // 🐚 the boats that trade (seamarket.js): น้าพาย's own one until the pier is there, then the four of the market (shown by step: svHides in seafix.js, boatOpen in town_sea.js)
+  [['phai', 'แลกปลาที่เรือน้าพาย', '🐟', 20.2, 26.3], ['veg', 'แลกของที่เรือผัก', '🥬', ...SPOTS.boats[0]], ['fish', 'แลกของที่เรือปลา', '🐟', ...SPOTS.boats[1]], ['ore', 'แลกของที่เรือแร่', '⛏️', ...SPOTS.boats[2]], ['meal', 'แลกของที่เรืออาหาร', '🍲', ...SPOTS.boats[3]]]
+    .forEach(([boat, label, icon, x, y], i) => STATIONS.push({ id: 'sea_boat_' + boat, type: 'seaboat', boat, label, icon, x: i ? x : X + x, y: i ? y : Y + y, r: 1.5, area: 'sea' }));
   // out at sea
   for (const [s, x, y] of [['s_rocks', 14.5, 6], ['s_rocks', 33.5, 32.5], ['s_buoy', 18.5, 36.4], ['s_buoy', 45.6, 31], ['d_rowboat', 30.6, 12.5]]) put(s, x, y, { w: 0 });
   K.rows(ctx.UND);

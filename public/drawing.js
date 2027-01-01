@@ -330,6 +330,7 @@ function draw(t) {
     if (s.type === 'craft' && !under) sign('🔨 โรงช่างคราฟ', px + TS * .5, py - TS * 2.7, { size: TS * .34, bg: 'rgba(170,95,25,.95)', border: '#ffd77a' });   // floating sign over the workshop
     if (s.type === 'capsule') { signWhat('📮 แคปซูลเวลา', cpWhat(), px, py - TS * (under ? .95 : 2.7), 'rgba(40,58,120,.95)'); continue; }   // the chest stands there itself (capsuleview.js); behind it = the sign comes to its front, never gone (31 Dec: nobody knew what it was)
     if (s.id === 'latecart' && !wkHides(s)) { signWhat('🏮 ครัวดึกของป้าแดง', wkWhat(s), px, py - TS * (under ? 1.6 : 3.6), 'rgba(150,50,30,.95)'); continue; }
+    if (s.type === 'seaboat') { if (isNear && !wkHides(s)) sign(s.label, px, py - TS * 2.6, { size: TS * .3, bg: 'rgba(24,92,104,.95)', border: '#ffd77a' }); continue; }   // 🐚 seaboat.js
     if (s.type === 'seafix') { if (!wkHides(s)) svSign(s, px, py); continue; }   // 🔨 seafix.js
     if (s.type === 'neigh') { if (!under) sign('🍲 หม้อชาบูสองทุ่มครึ่ง', px, py - TS * 3.75, { size: TS * .3, bg: 'rgba(150,50,30,.95)', border: '#ffd77a' }); continue; }   // the pot stands there itself (neighview.js)
     if (s.type === 'week' && (wkHides(s) || s.id === 'towncab')) { if (isNear) sign(s.label, px, py - TS * 3.2, { size: TS * .3, bg: 'rgba(29,37,80,.95)', border: '#ffd77a' }); continue; }   // the machine stands there itself (cabview.js)

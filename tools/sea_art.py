@@ -253,6 +253,27 @@ def shell():   # the lamp of whoever helped: a great shell on a piece of driftwo
         a = math.pi + (i + .5) * math.pi / n; b = math.pi / n * .34; d.polygon([(cx, cy), (cx + math.cos(a - b) * 46, cy + math.sin(a - b) * 74), (cx + math.cos(a + b) * 46, cy + math.sin(a + b) * 74)], fill=(255, 214, 172, 255) if i % 2 else (255, 196, 158, 255))
     d.ellipse((44, 62, 76, 94), fill=(255, 190, 96, 255)); d.ellipse((47, 65, 73, 91), fill=(255, 236, 168, 255)); d.ellipse((52, 69, 64, 80), fill=(255, 253, 236, 255)); return im
 
+def sides():   # the same piece seen from its end
+    R = {}; im = new(74, 130); d = ImageDraw.Draw(im)   # rack: one pair of legs, the two bars end on, a fish in front of the others
+    for x0, x1 in ((8, 37), (66, 37)): d.line((x0, 126, x1, 10), fill=OUT, width=12); d.line((x0, 124, x1, 12), fill=W2, width=6)
+    for y, n in ((16, 'mackerel'), (62, 'bream')):
+        for k in (-7, 5): f = fit(Image.open(f'{A}fish/s/{n}.webp').convert('RGBA'), 40).rotate(-90, expand=True, resample=Image.NEAREST); f = turn(f, 0, 1, .09, .75, .95 if k > 0 else .8, 0); f = f.resize((max(8, f.width * 2 // 3), f.height), Image.NEAREST); put(im, f, 37 + k - f.width / 2, y + 4)
+        rect(d, 28, y - 7, 18, 14, OUT); rect(d, 30, y - 5, 14, 10, W3); rect(d, 33, y - 3, 8, 6, W4)
+    R['rack'] = im
+    im = new(70, 150); d = ImageDraw.Draw(im); post(d, 35, 10, 136, 10)   # washing: the near post, the cloths one behind the other
+    for x, c, h in ((44, (222, 104, 100), 60), (36, (84, 176, 178), 66), (26, (240, 232, 210), 54)): rect(d, x - 11, 30, 16, h + 4, OUT); rect(d, x - 9, 32, 12, h, flag(c)); rect(d, x - 9, 32, 3, h, flag(tuple(min(255, int(q * 1.12)) for q in c))); rect(d, x - 9, 32 + h - 10, 12, 3, flag(tuple(int(q * .72) for q in c)))
+    rect(d, 31, 14, 9, 12, W4); R['wash'] = im
+    im = new(84, 200); d = ImageDraw.Draw(im); post(d, 42, 60, 134, 16); rect(d, 32, 66, 21, 88, OUT); rect(d, 35, 69, 15, 82, W2); rect(d, 35, 69, 4, 82, W4)
+    t = pic('d_haystack'); t = t.crop((0, int(t.height * .52), t.width, t.height)); t = fit(t, 84, 62).resize((84, 62), Image.NEAREST); put(im, t, 0, 12); rect(d, 34, 8, 17, 10, OUT); rect(d, 36, 10, 13, 6, W3); R['board'] = im
+    return R
+
+def cowrie():   # เบี้ย: what the sea folk count with
+    im = new(48, 48); d = ImageDraw.Draw(im); d.ellipse((6, 3, 41, 45), fill=OUT); d.ellipse((8, 5, 39, 43), fill=(232, 196, 150, 255)); d.ellipse((9, 5, 35, 40), fill=(250, 232, 200, 255)); d.ellipse((12, 8, 24, 24), fill=(255, 250, 236, 255))
+    for x, y in ((31, 14), (34, 22), (32, 31), (13, 31), (17, 37)): rect(d, x - 2, y - 2, 4, 4, (206, 150, 100, 255))
+    d.ellipse((19, 9, 29, 40), fill=(150, 96, 70, 255)); d.ellipse((21, 11, 27, 38), fill=(92, 54, 44, 255))
+    for y in range(13, 37, 4): rect(d, 19, y, 3, 2, (255, 244, 222, 255)); rect(d, 26, y, 3, 2, (255, 244, 222, 255))
+    return im
+
 def snow(im, deep=9):   # lies where the sky sees it: the upper edge of everything, never on the water's foam
     a = np.array(im); op = a[..., 3] > 200; h, w = op.shape; rnd = np.random.RandomState(3); wave = np.convolve(rnd.rand(w + 24), np.ones(12) / 12, 'same')[12:12 + w]
     gap = np.full(w, 99)
@@ -280,8 +301,12 @@ def main():
         sh.save(out, quality=88, method=6, exact=False, alpha_quality=100)
         if not sn and len(sys.argv) > 1: bg = Image.new('RGBA', (W, H), (40, 112, 140, 255)); bg.alpha_composite(sh); bg.save(sys.argv[1])
         if sn and len(sys.argv) > 2: bg = Image.new('RGBA', (W, H), (40, 112, 140, 255)); bg.alpha_composite(sh); bg.save(sys.argv[2])
-    # the lamp as a piece of furniture: its own picture, its size in atlas.json `furn` (like the pieces of the shop)
-    im = J['shell'] and [p for p in P if p[0] == 'shell'][0][1]; im.save(A + 'bld/sv_shell.webp', lossless=True); t = open(A + 'atlas.json').read(); D = json.loads(t); sz = [round(im.width * .42), round(im.height * .42)]
-    if D['furn'].get('sv_shell') != sz: D['furn']['sv_shell'] = sz; open(A + 'atlas.json', 'w').write(json.dumps(D, separators=(',', ':') if '": ' not in t[:200] else None, ensure_ascii=False))
+    # pieces for a player's home: own pictures, sizes in atlas.json `furn` (like the pieces of the shop). _s = seen from the side; those that look the same from all sides have one
+    t = open(A + 'atlas.json').read(); D = json.loads(t); G = {p[0]: p[1] for p in P}; G.update({k + '_s': im for k, im in sides().items()}); G['cowrie'] = cowrie()
+    for k, q in (('shell', .42), ('rack', .5), ('rack_s', .5), ('wash', .42), ('wash_s', .42), ('board', .46), ('board_s', .46), ('traps', .5), ('basket', .5), ('lamp', .5), ('pot', .46), ('rug', .36)):
+        im = G[k].crop(G[k].getbbox()); im.save(A + f'bld/sv_{k}.webp', lossless=True); D['furn']['sv_' + k] = [round(im.width * q), round(im.height * q)]
+    u = json.dumps(D, separators=(',', ':') if '": ' not in t[:200] else None, ensure_ascii=False)
+    if u != t: open(A + 'atlas.json', 'w').write(u)
+    G['cowrie'].save(A + 'bld/sv_cowrie.webp', lossless=True)
     json.dump({'k': 2, 's': J}, open(A + 'sea.json', 'w'), separators=(',', ':')); print(len(J), 'pictures', W, H)
 if __name__ == '__main__': main()

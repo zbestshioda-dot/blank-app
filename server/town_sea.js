@@ -2,7 +2,7 @@
 // 🛖 the village on the water: what runs in town (a part, joined by server/cmd.js `join`). The repair (rules: seavillage.js) lays its decks, the four who live there (rules: seafolk.js) walk their day.
 // town.sea = the repair (saved with the town; while the map is shut it is a trial of the admins and starts afresh the day it opens) · a.sea = { n, d, lamp, came } a player's own share.
 // Nobody there = they all stand still, and they are in nobody's list of people (a map that is not open stays unseen).
-const D = require('./data'), V = require('./seavillage'), F = require('./seafolk'), P = require('./seaplan'), ANYF = require('./anyfish')(D.ANY);
+const D = require('./data'), V = require('./seavillage'), F = require('./seafolk'), P = require('./seaplan'), M = require('./seamarket'), ANYF = require('./anyfish')(D.ANY);
 module.exports = town => {
 const {
   ST, accounts, addItem, areaId, broadcast, dayKey, dist, faceTo, feed, hourNow, isAdmin, lk, markMe, now, npcs, online, pick, rnd, routeTo, send, stat, teleport, toast, walkReset,
@@ -32,7 +32,7 @@ function giveOp(a, m) {
   if (!(n > 0)) return toast(a, 'ยังไม่มีของชนิดนี้ในกระเป๋า', '🔨', false);
   let left = n; for (const i of L) { const q = Math.min(left, a.inv[i]); if (q > 0) { addItem(a, i, -q); left -= q; } if (!left) break; }   // the cheapest first
   const r = V.give(s, me, k, n, day, lk(a), a.name, now()); a.sd = true; town.dirty = true; markMe(a); stat(a, 'seaFix', n); send(a, { t: 'weekgive', k, n });
-  if (r.lamp && !s.trial) { const f = 'seashell'; if (a.hown) { a.furniture = [...(a.furniture || []), f]; town.wdAt = 0; } else a.keep = [...(a.keep || []), f]; }
+  if (r.lamp && !s.trial) keep(a, 'seashell');
   if (r.lamp) toast(a, s.trial ? 'ส่งครบ 60 ชิ้นแล้ว (ช่วงทดลอง ยังไม่แจกโคมเปลือกหอย)' : 'ส่งครบ 60 ชิ้นแล้ว ได้โคมเปลือกหอย อยู่ในคลังบ้านของคุณ', '🐚'); if (r.lamp && s.trial) me.lamp = 0;
   if (r.fin) done(r.fin); else { const n1 = folk.filter(q => !q.away && dist(q, a) < 9).sort((p, q) => dist(p, a) - dist(q, a))[0]; if (n1) say(n1, pick(F.THANKS[n1.sf])); }
   showAll();
@@ -42,6 +42,28 @@ function done(s) {
   for (const n of folk) if (!n.away) say(n, F.DONE[n.sf]); if (!town.sea.trial) feed(`🔨 หมู่บ้านกลางน้ำ: ซ่อม${s.n}เสร็จแล้ว ${s.open}`);
 }
 function seaStep(v) { const s = st(); V.set(s, v); V.aim(s, came()); town.dirty = true; relay(); showAll(); return s.step; }   // 👑 the admins' trial: see any step
+// ---- 🐚 the boat market (rules: seamarket.js): goods become เบี้ย, เบี้ย become things of the village
+const boatAt = (a, b) => areaId(a) === 'sea' && D.STATIONS.find(s => s.type === 'seaboat' && s.boat === b && M.open(b, town.sea.step) && dist(a, s) < s.r + 1)?.boat;   // the boat whose window is open: two of them are within reach on the pier
+function market(a, boat, more) {
+  const me = a.sea || {}, day = dayKey(), wk = town.weekKey(), W = M.want(D.ITEMS, boat, day);
+  return { t: 'seamk', boat, want: W, left: M.left(me, day), cap: M.CAP, p: me.p || 0, shelf: M.shelf(wk).map(id => [id, M.DECO[id]]), mats: M.MATS.map(id => [id, M.price(id, D.ITEMS, wk)]), own: Object.keys(M.DECO).filter(f => has(a, f)), who: folk.find(n => n.sf === M.seller(boat) && !n.away)?.id || 0, ...more };
+}
+function marketOp(a, m) {
+  st(); const boat = boatAt(a, m.boat); if (!boat) return toast(a, 'ต้องมาที่เรือก่อน', '🐚', false); const me = a.sea ||= {}, day = dayKey();
+  if (m.op === 'swap') {
+    const L = (Array.isArray(m.L) ? m.L : []).slice(0, 60).filter(x => Array.isArray(x) && typeof x[0] === 'string' && Object.hasOwn(D.ITEMS, x[0])), r = M.swap(me, a.inv, D.ITEMS, boat, L, day);
+    if (!r.pts) return toast(a, M.left(me, day) ? 'เลือกของก่อนนะ' : 'วันนี้ได้เบี้ยครบแล้ว พรุ่งนี้มาใหม่', '🐚', false);
+    for (const [id, n] of Object.entries(r.take)) addItem(a, id, -n); M.earn(me, r.pts, day); a.sd = true; markMe(a); stat(a, 'seaSwap', r.pts);
+    const s1 = folk.find(n => n.sf === M.seller(boat) && !n.away && dist(n, a) < 12); if (s1) say(s1, pick(F.TRADE[s1.sf])); return send(a, market(a, boat, { got: r.pts }));
+  }
+  if (m.op === 'buy') {
+    const id = String(m.id || ''), c = M.price(id, D.ITEMS, town.weekKey()), deco = !!M.DECO[id]; if (deco && has(a, id)) return toast(a, 'มีชิ้นนี้แล้ว', '🐚', false); if (!c) return send(a, market(a, boat)); if ((me.p || 0) < c) return toast(a, `ยังขาดอีก ${c - (me.p || 0)} เบี้ย`, '🐚', false);
+    me.p -= c; if (deco) keep(a, id); else addItem(a, id, 1); a.sd = true; markMe(a); return send(a, market(a, boat, { bought: id }));
+  }
+  send(a, market(a, boat));
+}
+const has = (a, f) => (a.furniture || []).includes(f) || (a.keep || []).includes(f);   // one of each: a home remembers where a piece stands by its name
+function keep(a, f) { if (has(a, f)) return; if (a.hown) { a.furniture = [...(a.furniture || []), f]; town.wdAt = 0; } else a.keep = [...(a.keep || []), f]; }   // into the storage of the home, or what waits for the first one
 // ---- the four
 const folk = Object.entries(F.FOLK).map(([id, f], i) => ({ id: -(971 + i), sf: id, name: f.name, desc: f.who, area: 'sea', x: X + 24.5, y: Y + 20, f: 6, path: [], wait: 0, g: f.g, look: { ...f.look }, of: f.of, small: f.small, speed: f.speed, pose: null, act: '', away: true, until: 0, sim: F.fresh(), next: () => null, stay() { begin(this); return 0; } }));
 npcs.push(...folk);
@@ -84,7 +106,7 @@ function chat(n, o) {
   L.forEach(([who, text], i) => setTimeout(() => { if (!n.away && !o.away && dist(n, o) < 3) say(byId(who), text); }, i * 3200));
 }
 function seaOp(a, m) {
-  if (m.op === 'give') return giveOp(a, m);
+  if (m.op === 'give') return giveOp(a, m); if (m.op === 'boat' || m.op === 'swap' || m.op === 'buy') return marketOp(a, m);
   if (m.op === 'talk') {
     const n = folk.find(q => q.id === m.id); if (!n || n.away || areaId(a) !== 'sea' || dist(a, n) > 5) return;
     if (!n.path.length && n.pose !== 'seat') { faceTo(n, a); n.hf = 1; } n.hold = Math.max(n.hold || 0, now() + 9000); const s = V.now(st());
