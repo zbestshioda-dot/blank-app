@@ -136,7 +136,7 @@ function gate(t) {
   gateAt = t + rnd(25, 110) * 1000 / FAST / (1 + ais().length / 60); if (!ON) { for (const b of [...B.values()]) leave(b, t); return; }
   const tired = [...B.values()].filter(b => t > b.until && !b.a.mis && !b.a.fun || t > b.until + 20 * MIN_); for (const b of tired.slice(0, 1 + B.size / 20)) leave(b, t); if (tired.length) return;
   const S = ais(), M = town.mates; if (load > BUSY) return;
-  if (t > (M.newAt || 0)) { M.newAt = t + (S.length < 3 ? rnd(15, 60) * MIN_ : rnd(1, 5) * H) / FAST / FAST; gdirty(); return newcomer(); }
+  if (t > (M.newAt || 0)) { M.newAt = t + (S.length < 150 ? rnd(10, 40) * MIN_ : rnd(1, 5) * H) / FAST / FAST; gdirty(); return newcomer(); }
   const due = S.filter(a => !B.has(a) && !a.ws && !a.ban && t > (a.ai.back || 0)); if (!due.length) return; const a = pick(due); if (Math.random() > hourPull(t)) { a.ai.back = t + rnd(20, 90) * MIN_; a.sd = true; return; } return back(a);
 }
 function mateTick(t) {
