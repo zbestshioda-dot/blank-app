@@ -8,6 +8,9 @@ function lagFrame(t, idle) {
   const d = t - LG.last; LG.last = t; if (d === t || idle || document.hidden || t < 25e3 || !me || me.guest || LD.on) return;
   LG.n++; LG.sum += d; LG.wn++; LG.ws += d; if (d > 55) LG.late++; if (d > 300) LG.stop++;
 }
+// 🧱 pushing against something for half a second = one bump, kept by the tile that stops you (only counted again after you have moved)
+const LGB = { t: 0, map: new Map() };
+function lagBump(on, x, y, dt) { const was = LGB.t; LGB.t = on ? was + dt : 0; if (!on || was >= .5 || LGB.t < .5 || areaOf(x, y)?.kind !== 'map') return; const k = Math.floor(x) + ',' + Math.floor(y); if (LGB.map.size < 200 || LGB.map.has(k)) LGB.map.set(k, (LGB.map.get(k) || 0) + 1); }
 const lagMid = L => L.length ? [...L].sort((a, b) => a - b)[L.length >> 1] : 0;
 function lagPong() { if (!LG.ask) return; LG.ms.push(Math.round(performance.now() - LG.ask)); if (LG.ms.length > 20) LG.ms.shift(); LG.ask = 0; LG.rtt = lagMid(LG.ms.slice(-3)); }
 setInterval(() => {
@@ -15,8 +18,8 @@ setInterval(() => {
   const t = performance.now(); LG.t0 ||= t;
   if (!LG.ask) { LG.ask = t; send({ t: 'ping' }); }
   if (LG.sum < LG_MIN || t - (LG.sent || LG.t0) < (LG.sent ? LG_EVERY : LG_FIRST)) return;
-  send({ t: 'lag', f: Math.round(1000 * LG.n / LG.sum), s: Math.round(LG.late / LG.n * 100), z: LG.stop, r: lagMid(LG.ms), d: TOUCH_UI || IOS ? IOS ? 'ios' : 'and' : 'pc', w: (navigator.deviceMemory || 8) <= 4 || (navigator.hardwareConcurrency || 8) <= 4 ? 1 : 0, e: FX_LOW || DPR_LOW || AUTO30 ? 1 : 0 });
-  LG.sent = t; LG.n = LG.sum = LG.late = LG.stop = 0; LG.ms = [];
+  send({ t: 'lag', f: Math.round(1000 * LG.n / LG.sum), s: Math.round(LG.late / LG.n * 100), z: LG.stop, r: lagMid(LG.ms), d: TOUCH_UI || IOS ? IOS ? 'ios' : 'and' : 'pc', w: (navigator.deviceMemory || 8) <= 4 || (navigator.hardwareConcurrency || 8) <= 4 ? 1 : 0, e: FX_LOW || DPR_LOW || AUTO30 ? 1 : 0, b: [...LGB.map].sort((p, q) => q[1] - p[1]).slice(0, 8).map(([k, n]) => [...k.split(',').map(Number), n]) });
+  LG.sent = t; LG.n = LG.sum = LG.late = LG.stop = 0; LG.ms = []; LGB.map.clear();
 }, 15e3);
 // 📊 God → วัดผล → ความลื่น
 const LG_D = { and: 'มือถือ Android', 'and-w': 'Android เครื่องเล็ก', ios: 'iPhone, iPad', 'ios-w': 'iPhone, iPad', pc: 'คอมพิวเตอร์', 'pc-w': 'คอมพิวเตอร์ เครื่องเล็ก' };
@@ -30,5 +33,6 @@ function gdLag(V, p) {
     ${gdChart(V.day.map(d => d ? d[k] : null), { key: 'ls', sel: p.ls, max: 100, xl: i => asDay(today - N + 1 + i), fmt: v => v + '%' })}
     ${gvHd('เครื่องแบบไหน', '')}${box(V.dev.map(r => bar(LG_D[r.k] || r.k, r.dev, r.n, `${r.fps} ภาพต่อวินาที${r.ms ? ` · เน็ตตอบใน ${r.ms} ms` : ''} · วัด ${r.n} ครั้ง`)))}
     ${V.place.length ? gvHd('ช้าที่ไหน', 'ที่ที่เครื่องวาดไม่ทันบ่อยสุด') + box(V.place.map(r => bar(r.k, r.dev, r.n, `วัด ${r.n} ครั้ง`))) : ''}
+    ${V.bump?.length ? gvHd('ชนบ่อยที่ไหน', 'เดินติดเกินครึ่งวินาที') + `<div class="gvX gdBx">${V.bump.map(r => `<div class="gdGs"><div><b>${esc(r.k)}</b><b>${r.n} ครั้ง</b></div><p>ผู้เล่นรายงาน ${r.w} รอบ</p></div>`).join('')}</div>` : ''}
     <p class="fkTip">${A.full ? `ลดภาพให้แล้วแต่ยังช้า ${A.full} จาก ${A.dev} ครั้ง · ` : ''}เซิร์ฟเวอร์ค้างนานสุด ${(max / 1000).toFixed(1)} วินาที ใน ${Math.round(mins / 60)} ชม. · ไม่เก็บชื่อ ไม่นับแอดมิน</p>`;
 }

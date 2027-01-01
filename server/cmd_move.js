@@ -66,7 +66,7 @@ module.exports = town => {
     unstick: (a, m) => {                         // the client could not walk for a while: drop anything that pins the player, resync the position
       if (!cd(a, 'unstick', 3000, true)) return;
       if (a.cast) a.cast = null; if (a.pose && a.pose !== 'jail' && !a.down) standUp(a);
-      if (D.blocked(a.x, a.y)) { const n = standNear(areaId(a), a.x, a.y); if (n) { a.x = n[0]; a.y = n[1]; } }
+      if (D.blockedMe(a.x, a.y)) { const n = standNear(areaId(a), a.x, a.y); if (n) { a.x = n[0]; a.y = n[1]; } }
       console.log(`[unstick] ${a.name} at ${a.x.toFixed(1)},${a.y.toFixed(1)} ${cleanText(m.why || '', 160)}`);
       place(a, a.x, a.y); markMe(a); return;
     },

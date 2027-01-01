@@ -671,10 +671,10 @@ function move(a, m) {
   a.mvb = Math.min(moveCap(a), (a.mvb ?? moveCap(a)) + SPEED * speedOf(a) * Math.max(runMul(a), a.runT > t - 1500 ? D.RUN.mul : 1) * 1.35 * dt);
   const d = Math.hypot(x - a.x, y - a.y);
   const swim = a.pose === 'fun' && a.fun?.k === 'pool';
-  const air = !!(riding(a)?.fly || FLY.flying(a, isAdmin)), off = swim || air ? '' : STEPS.offSeat(D, a.x, a.y, x, y);   // 🪑 getting up from a seat on closed ground
+  const air = !!(riding(a)?.fly || FLY.flying(a, isAdmin)), off = swim || air ? '' : STEPS.offSeat(D.WALK, a.x, a.y, x, y);   // 🪑 getting up from a seat on closed ground
   if (d > a.mvb + 0.05) { if (d > a.mvb + 1.5) sus(a, 'speed'); return place(a, a.x, a.y); }   // (small overshoots are phone lag: only clear jumps are counted)
   if (off === 'beside') { const n = standNear(areaId(a), a.x, a.y); if (n) { standUp(a); return place(a, n[0], n[1]); } }
-  if ((swim ? !inPoolWater(x, y) : off !== 'out' && !(air ? STEPS.flyClear : STEPS.pathClear)(D, a.x, a.y, x, y) || !(FLY.flying(a, isAdmin)) && D.POOL.x0 && nearPool(x, y) && (!nearPool(a.x, a.y) || poolDeep(x, y) > poolDeep(a.x, a.y) + .05))) { if (!swim && d > (riding(a) ? 2.8 : 1.5)) sus(a, 'wall'); return place(a, a.x, a.y); }
+  if ((swim ? !inPoolWater(x, y) : off !== 'out' && !(air ? STEPS.flyClear : STEPS.pathClear)(D.WALK, a.x, a.y, x, y) || !(FLY.flying(a, isAdmin)) && D.POOL.x0 && nearPool(x, y) && (!nearPool(a.x, a.y) || poolDeep(x, y) > poolDeep(a.x, a.y) + .05))) { if (!swim && d > (riding(a) ? 2.8 : 1.5)) sus(a, 'wall'); return place(a, a.x, a.y); }
   a.mvb -= d;
   if (d > 0.04 && (a.pose || a.chair >= 0 || a.bed >= 0 || a.desk >= 0) && a.fun?.k !== 'bumper' && !swim) standUp(a);   // (bumper cars are driven, swimmers swim: moving keeps you on)
   if (d > 0.04 && a.afk) { a.afk = false; presenceChanged(a); }

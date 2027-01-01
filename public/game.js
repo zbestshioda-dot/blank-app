@@ -266,7 +266,8 @@ const zoneOf = (x, y) => G?.areas.find(r => r.in && x >= r.x && x < r.x + r.w &&
 const roomOf = (x, y) => { const a = areaOf(x, y); return a && a.kind === 'room' ? a : null; };
 const mapOf = id => { const a = AREA[id]; return a ? (a.kind === 'room' ? a.area : a.id) : 'town'; };
 const tileAt = (x, y) => (x < 0 || y < 0 || x >= G.map.w || y >= G.map.h) ? ' ' : G.map.tiles[y][x];
-const solid = (x, y) => G.solid.includes(tileAt(Math.floor(x), Math.floor(y)));
+//#part posts.js
+const solid = (x, y) => { x = Math.floor(x); y = Math.floor(y); return G.solid.includes(tileAt(x, y)) && !postOpen(x, y); };
 // the client checks with the full radius; the server allows a hair less, so rounding never causes a rejection
 // home yards: which zone a spot is in, and whether the owner has opened it up yet
 const yzNo = (c, r) => !r ? 21 + c : c < 2 ? 17 - 3 * c + r : c > 4 ? 3 * c + r - 7 : c + 3 * r - 5;   // column, row -> zone number (as in server/data_yards.js)
@@ -290,7 +291,7 @@ function hTile(rm, tx, ty) {
 }
 const houseLocked = (x, y) => { const rm = roomGrid[Math.floor(y) * G.map.w + Math.floor(x)]; const k = hTile(rm, Math.floor(x), Math.floor(y)); return k === 'void' || k === 'back' || k === 'side'; };
 const yardLocked = (x, y) => { if (y < 130) return false; const a = areaOf(x, y); return !!a?.yard && !yzOpen(a.house, yZone(x - yX(a), y - yY(a))); };
-const blockedAt = (x, y) => { const r = G.radius; return yardLocked(x, y) || houseLocked(x - r, y - r) || houseLocked(x + r, y - r) || houseLocked(x - r, y + r) || houseLocked(x + r, y + r) || solid(x - r, y - r) || solid(x + r, y - r) || solid(x - r, y + r) || solid(x + r, y + r) || roomWalls.some(b => x + r > b[0] && x - r < b[1] && y + r > b[2] && y - r < b[3]); };
+const blockedAt = (x, y) => { const r = G.radius; return yardLocked(x, y) || houseLocked(x - r, y - r) || houseLocked(x + r, y - r) || houseLocked(x - r, y + r) || houseLocked(x + r, y + r) || solid(x - r, y - r) || solid(x + r, y - r) || solid(x - r, y + r) || solid(x + r, y + r) || postHit(x, y, r) || roomWalls.some(b => x + r > b[0] && x - r < b[1] && y + r > b[2] && y - r < b[3]); };
 
 //#part input.js
 //#part tapwalk.js

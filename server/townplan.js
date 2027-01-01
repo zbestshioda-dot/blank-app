@@ -35,7 +35,7 @@ const CARS = { fire: 1, garage: 1, gas: 1, dealer: 1, warehouse: 1 };   // a dri
 const TW = 110, TH = 125;
 // returns the ground of the whole town, row by row, as it lies under everything that stands on it (server/plankit.js)
 function apply(ctx) {
-  const { get, set: put, SPR, BUILDINGS, STATIONS, PROPS, TREES, ROOMS, GATES, RANCH } = ctx, K = kit(ctx, [0, 0, TW - 1, TH - 1], x => x > 96 ? 's' : '.');
+  const { get, set: put, SPR, BUILDINGS, STATIONS, PROPS, TREES, ROOMS, GATES, RANCH, POSTBOOK } = ctx, K = kit(ctx, [0, 0, TW - 1, TH - 1], x => x > 96 ? 's' : '.');
   const { und: UND, set, st, go, lay, pool, P, row, col, fence } = K;
   const ZONES = [[1, 1, 96, 92], [83, 92, 96, 123]];   // what is re-laid: the town north of the park, and the strip by the sea
   const KEEP = [[RANCH.x0, RANCH.y0, RANCH.x1, RANCH.y1 + 1]];
@@ -182,8 +182,8 @@ function apply(ctx) {
   for (let i = TREES.length - 1; i >= 0; i--) { const [x, y] = TREES[i]; if (x === 43 && y > 102 && y < 110 || x === 52 && y === 104) { TREES.splice(i, 1); set(x, y, '.'); } else if (x === 43 && y === 95) TREES.splice(i, 1); }   // the two trees in the plaza's and the football walk's way, the one over the ticket booth
   pave(26, 93, 29, 102); pave(45, 93, 47, 102); pave(5, 103, 47, 107); pave(5, 108, 38, 108); pave(5, 109, 31, 116); pave(5, 117, 43, 118); pave(38, 108, 42, 116);
   pave(48, 101, 79, 102); pave(43, 115, 79, 116); pave(43, 117, 50, 118);
-  for (const q of PROPS) if (/^(o_lampball|o_tulips)$/.test(q.s) && q.y === 104.9 && q.x < 48) { const c = Math.floor(q.x); put(c, 104, 'k'); q.y = 103.9; q.x = { 10: 7.6, 18.5: 14.2, 24.5: 31.2, 42: 43.4 }[q.x] || q.x; put(Math.floor(q.x), 103, 'o'); }   // lamps and tulip pots along the plaza's top edge
-  for (const q of PROPS) if (q.s === 'o_lampball' && q.y === 117.3 && q.x < 48) { const c = Math.floor(q.x); put(c, 116, 'k'); q.y = 119.9; if (q.x === 42) q.x = 39.4; set(Math.floor(q.x), 119, 'g'); } else if (q.s === 'o_lampball' && q.y === 109.2 && q.x === 18.4) { put(18, 108, 'k'); q.x = 20.5; put(20, 108, 'o'); }
+  for (const q of PROPS) if (/^(o_lampball|o_tulips)$/.test(q.s) && q.y === 104.9 && q.x < 48) { const c = Math.floor(q.x); put(c, 104, 'k'); q.y = 103.9; q.x = { 10: 7.6, 18.5: 14.2, 24.5: 31.2, 42: 43.4 }[q.x] || q.x; put(Math.floor(q.x), 103, 'o'); POSTBOOK?.one(q); }   // lamps and tulip pots along the plaza's top edge
+  for (const q of PROPS) if (q.s === 'o_lampball' && q.y === 117.3 && q.x < 48) { const c = Math.floor(q.x); put(c, 116, 'k'); q.y = 119.9; if (q.x === 42) q.x = 39.4; set(Math.floor(q.x), 119, 'g'); POSTBOOK?.one(q); } else if (q.s === 'o_lampball' && q.y === 109.2 && q.x === 18.4) { put(18, 108, 'k'); q.x = 20.5; put(20, 108, 'o'); }
   // shops along the plaza, their fronts to it: a table under the bumper cars, the minimart by the claw machine
   P('x_cafeset', 23, 116.8); P('o_parasol', 23, 116.35, { w: 0 }); P('i_bin_yellow', 27.8, 116.9, { w: 0 }); P('i_bin_blue', 28.6, 116.9, { w: 0 });
   lay(30, 99, 32, 99, 'k'); P('kiosk', 31.4, 98.8); go('pshop', 31.4, 99.4);   // the snack kiosk beside the roller coaster, open to the gate walk (user-set 31 Dec; before: under the bumper cars)

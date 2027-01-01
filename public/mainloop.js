@@ -104,6 +104,7 @@ function frame(t) {
     // watchdog: trying to walk but not moving for a while (and not against a wall) -> clear whatever holds us and ask the server to resync
     { const tryMove = (dx || dy) && !me.down && !me.cast,   /* 🐞 bug report 21 Dec: a thumb resting on the stick while fishing (you can't walk with a cast out) sent 'unstick', which pulled the line in silently */ moved = Math.hypot(m.x - ox0, m.y - oy0) > .002, wall = tryMove && !blockedAt(m.x, m.y) && blockedAt(m.x + Math.sign(dx) * .35, m.y + Math.sign(dy) * .35);
       stuckT = tryMove && !moved && !wall ? stuckT + dt : 0;
+      lagBump(wall && !moved && !swimming(), m.x + Math.sign(dx) * .35, m.y + Math.sign(dy) * .35, dt);   // 🧱 where people get stopped
       if (stuckT > 1.2 && performance.now() > unstickAt) { unstickAt = performance.now() + 4000; stuckT = 0; holdAfterTp = false; reelHold = false; if (!me.cast) FG = null; send({ t: 'unstick', x: m.x, y: m.y, why: JSON.stringify({ cast: me.cast?.state || 0, FG: !!FG, joy: !!joy, pose: me.pose || 0, down: me.down?.kind || 0 }) }); } }
     // walking into a gate's yellow circle takes you through it, no button needed
     if ((dx || dy) && near?.type === 'gate' && /^(ygate|gate_housing$|gate_town_h$|gate_town_x$|gate_toxic$)/.test(near.id) && Math.hypot(near.x - m.x, near.y - m.y) < near.r * .75 && performance.now() > actCd) { actCd = performance.now() + 2000; autoPath = null; doAct(near.id, 'go'); }
