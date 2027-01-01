@@ -171,7 +171,7 @@
 | คืนข้ามปี รูปหมู่ | หม้อข้ามปี (กฎอยู่ใน townpot.js) ถ่ายรูปหมู่หลังพลุ หน้าต่างรูป แชร์รูป | `nyphoto.js` (กฎ) `town_nyphoto.js` | `nyphoto.js` |
 | พรุ่งนี้มีนัด | ชาวเมืองชวนไปทำอะไรด้วยกันวันพรุ่งนี้ ยืนรอที่จุดนัด | `meet.js` (กฎ คำพูด) `town_meet.js` | `meetview.js` |
 | แผนซ้อนแผน | เรื่องสั้น 7 ตอน วันละตอน 3 ฉากจบ | `plot.js` (กฎ) `plotstory.js` (คำพูด) `town_plot.js` | `plotview.js` |
-| ของประจำวัน | 3 วันแรก หนังสือพิมพ์เช้า ตลาดนัดกลางคืน รถเมล์ผี | `town_guide.js` | `daily.js` `townfolk.js` `eggpage.js` `folktalk.js` `casinoview.js` `barview.js` `merit.js` `showcase.js` `sharecard.js` `persona.js` `townscene.js` `baginfo.js` |
+| ของประจำวัน | 3 วันแรก หนังสือพิมพ์เช้า ตลาดนัดกลางคืน รถเมล์ผี | `town_guide.js` | `daily.js` `townfolk.js` `eggpage.js` `folktalk.js` `casinoview.js` `winscene.js` `barview.js` `merit.js` `showcase.js` `sharecard.js` `persona.js` `townscene.js` `baginfo.js` |
 | พี่เลี้ยงมือใหม่ | สมุดคู่ของคนที่มาด้วยโค้ดเพื่อน | `mentor.js` `town_mentor.js` | `mentorview.js` |
 | สมุดสะสม | สมุดชีวิต สมุดเที่ยวเมือง | `lbook.js` `tour.js` | `lbook.js` `fishbook.js` `fishcompview.js` `tour.js` `bookshelf.js` (ชั้นหนังสือ 4 เล่ม) |
 | เรื่องของฉัน (หน้าในสมุดชีวิต) | รูปวันสำคัญของผู้เล่น จดให้เอง แชร์หรือซ่อนได้ อยู่ในหน้าเรื่องราวของสมุดชีวิต | `diary.js` (กฎ) `town_diary.js` | `lifediary.js` |
@@ -259,6 +259,7 @@
 | `meetview.css` | นัดกับชาวเมือง และหน้าต่างแผนซ้อนแผน |
 | `fishcomp.css` | แข่งตกปลา และสถิติปลาของเมือง |
 | `plainwin.css` | หน้าต่างที่ไม่มีหน้าของตัวเอง: แถบไม้ รูปกลม การ์ดกระดาษ ปุ่ม (`owDress` ใน panels.js) |
+| `winscene.css` | ฉากสถานที่บนหัวหน้าต่าง และหน้าแบบการ์ด: คาสิโน บาร์ คาราโอเกะ ตู้เกม ออร่า ม้านั่ง รูปรอโหลด |
 | `medals.css` | medal cabinet, life goals |
 | `election.css` | election posters |
 | `friends.css` | friends |

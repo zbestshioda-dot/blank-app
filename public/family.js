@@ -145,7 +145,7 @@ function fmBasket() {
   const t = setInterval(() => { if (msQ) return; clearInterval(t); if (me.fam?.bk && !panel) openPanel({ kind: 'fambaby' }); }, 250);
 }
 function fmBabyPanel() {
-  if (!me.fam?.bk) return `<h2>รับลูก</h2><div class="fk">${fkName('รับลูก')}<p class="fkNo">ยังไม่มีตะกร้าจากนกกระสา</p></div>`; const g = me.fam.bk, ok = me.money >= 30000;
+  if (!me.fam?.bk) return `<h2>รับลูก</h2><div class="fk">${fkName('รับลูก')}${owStrip('c:5', '<i class="owI">👶</i>', 'sm')}<p class="fkNo">ยังไม่มีตะกร้าจากนกกระสา</p></div>`; const g = me.fam.bk, ok = me.money >= 30000;
   return `<h2>รับลูก</h2><div class="fk fm">${fkName('รับลูก')}<div class="fmB"><img src="${fmImg('basket')}" alt="" draggable="false"><b class="${g}">${g === 'f' ? 'ได้ลูกสาว!' : 'ได้ลูกชาย!'}</b><p>${FM_NOTE}</p></div>
     <div class="fkHd"><span><b>ชื่อลูก</b><small>ไม่เกิน 14 ตัวอักษร เปลี่ยนทีหลังไม่ได้</small></span></div><div class="fmN"><input id="fmNm" maxlength="14" placeholder="พิมพ์ชื่อลูก" autocomplete="off" enterkeyhint="done" value=""></div>
     <div class="fkBt">${B(`รับลูกเข้าบ้าน · ${money(30000)}`, { fn: 'fmBorn' }, 'primary big', !ok)}</div><p class="fkTip">${ok ? 'ค่าเตรียมห้อง เปล และของใช้เด็ก จ่ายครั้งเดียว' : 'เงินยังไม่พอ ตะกร้ารออยู่ที่บ้านได้ ไม่หายไปไหน'}</p></div>`;

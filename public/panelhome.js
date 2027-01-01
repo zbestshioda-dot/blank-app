@@ -69,7 +69,7 @@ function panEstate(p, k, st) {
     const cur = LV[lv - 1];
     return `<h2>🏡 สำนักงานอสังหาฯ</h2><div class="sub">${hoursTxt('estate')} · คุณจิ๋มดูแลบ้านทุกหลังในหมู่บ้าน</div>
           <div class="jobbox ok">🏠 <b>บ้านของคุณ: ${esc(cur?.name || 'บ้าน')}</b> · ขั้น ${lv}/${LV.length}<br><small>${mineSlot ? '📍 ตอนนี้ตั้งอยู่ในหมู่บ้านแล้ว' : '📍 กด "พาไปบ้านฉัน" เพื่อเรียกตั้งบ้านในหมู่บ้าน'}</small>
-          <div class="grid2" style="margin-top:6px">${B('🏠 พาไปบ้านฉัน', { t: 'act', st, a: 'home' }, 'primary')}${B('💰 ขายบ้านคืน', { fn: 'confirmSell', st }, 'warn')}</div></div>
+          <div class="grid2" style="margin-top:6px">${B('🏠 พาไปบ้านฉัน', { t: 'act', st, a: 'home' }, 'primary')}${B('ขายบ้านคืน', { fn: 'confirmSell', st })}</div></div>
           ${mhGrow(p)}
           <details class="prefGroup"><summary>🏗️ ขั้นบ้านทั้งหมด</summary>${ladder}</details>${visit}`;
   }

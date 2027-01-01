@@ -84,7 +84,7 @@ Where a line names one of the big files that were cut again on 26 Dec, find the 
 - `study.js` (🎓 a class = one short game, user-set 25 Dec: no more sitting and waiting; which class is which game, stars, studying with friends, the question at the end; `study_live.test.js` = two players at the desks)
 - `homeup.js` (🏡 house level, floors, yard: price + what changed)
 - `econ.js` (⛽ day's fuel price + boom/slow mood)
-- `casino.js` (🎰 slot/hi-lo/roulette/blackjack payouts)
+- `casino.js` (🎰 slot/hi-lo/roulette/blackjack payouts; the four tables are tabs of one window, `public/winscene.js`, so `act()` in index.js lets them be played from anywhere inside the casino room)
 - `coop.js` (🤝 town daily co-op goal)
 - `lotto.js` (🎫 lottery tickets, prizes, draw dates)
 - `arcade.js` (🕹️ claw, tickets, plush set)

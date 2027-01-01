@@ -18,7 +18,7 @@ function gangPanel(p) {
 // ------------------------------------------------------------------ no gang yet
 function ggFind(GL) {
   const L = GL.list;
-  return `<div class="ggH0"><b>ยังไม่ได้อยู่แก๊งไหน</b><small>เข้าแก๊งแล้วทำภารกิจด้วยกัน ยึดย่าน และมีบ้านแก๊งไว้พัก</small></div>${L.length ? `<div class="fkHd"><b>แก๊งในเมือง</b><small>แตะดูรายละเอียด</small></div>${ggList(L)}` : `<p class="fkNo">ยังไม่มีแก๊งในเมือง</p><div class="fkBt ggB">${B('ตั้งแก๊งแรกของเมือง', { fn: 'gangTab', tab: 'new' }, 'primary')}</div>`}`;
+  return `${owStrip('s:thug', `<img src="${tcSrc('suea', 'h')}" alt="" draggable="false"><p><b>เสี่ยเสือ</b>อยากมีพวกไหม หาแก๊งอยู่ หรือตั้งเองก็ได้</p>`)}<div class="ggH0"><b>ยังไม่ได้อยู่แก๊งไหน</b><small>เข้าแก๊งแล้วทำภารกิจด้วยกัน ยึดย่าน และมีบ้านแก๊งไว้พัก</small></div>${L.length ? `<div class="fkHd"><b>แก๊งในเมือง</b><small>แตะดูรายละเอียด</small></div>${ggList(L)}` : `<p class="fkNo">ยังไม่มีแก๊งในเมือง</p><div class="fkBt ggB">${B('ตั้งแก๊งแรกของเมือง', { fn: 'gangTab', tab: 'new' }, 'primary')}</div>`}`;
 }
 function ggNew(GL, p) {
   const ic = p.gic || GL.icons[0], co = p.gco || GL.colors[0], short = GL.create - me.money;

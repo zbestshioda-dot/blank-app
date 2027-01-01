@@ -159,7 +159,7 @@ setInterval(() => { try { if (G && me) utHud(); } catch (e) { } }, 500);
 FN.utTab = m => { UTN.tab = m.i; refreshPanel(); };
 FN.utNav = m => { closePanel(); guide = { x: m.x, y: m.y, area: m.area || 'temple', label: m.label, mis: 1 }; autoNav = false; paintNav(); toast(`นำทางไป ${m.label} — เดินตามลูกศร`, '📍', false); };
 function utPanel() {
-  const u = utMe(); if (!u) return `<h2>📖 สมุดบันทึกสุสาน</h2><div class="sub">สำหรับอาชีพสัปเหร่อ · สมัครได้ที่หน้าประตูวัด</div>`;
+  const u = utMe(); if (!u) return `<h2>📖 สมุดบันทึกสุสาน</h2><div class="sub">สำหรับอาชีพสัปเหร่อ · สมัครได้ที่หน้าประตูวัด</div>${B('พาไปหาลุงสัป', { fn: 'guide', key: 'staff_undertaker' }, 'primary')}`;
   const tabs = ['🕯️ ความสงบ', '👻 คำขอวิญญาณ', '🧿 เครื่องราง'].map((l, i) => B(l, { fn: 'utTab', i }, `mini${UTN.tab === i ? ' on' : ''}`)).join('');
   let body = '';
   if (UTN.tab === 0) {
