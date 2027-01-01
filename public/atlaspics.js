@@ -1,8 +1,8 @@
 // 🖼️ icons on the canvas: the page's own pixel icons (assets/icons.webp, game.js PXI) in place of the phone's emoji, on name boards and place markers
-const PXC = lateImg(new Image(), 'assets/icons.webp?v=12');
+const PXC = keepBm(lateImg(new Image(), 'assets/icons.webp?v=12'));
 const PXA = { '📖': '📚', '💺': '🪑', '🏟': '🪑', '🏃': '👟', '🚴': '🏋', '🧘': '🙏', '⛲': '🪙', '🕵': '🔍' };   // place markers without a picture of their own: the nearest one
 const pxAt = ic => { if (!PXI.map || !PXC.naturalWidth) return; const e = ic.replace(/\uFE0F/g, ''); return PXI.map[e] ?? PXI.map[PXA[e]]; };
-const pxDraw = (g, i, x, y, s) => g.drawImage(PXC, i % PXI.cols * 64, Math.floor(i / PXI.cols) * 64, 64, 64, x - s / 2, y - s / 2, s, s);
+const pxDraw = (g, i, x, y, s) => g.drawImage(PXC.bm || PXC, i % PXI.cols * 64, Math.floor(i / PXI.cols) * 64, 64, 64, x - s / 2, y - s / 2, s, s);
 function sign(text, x, y, o = {}) {
   text = tr(text);   // 🌐 the whole sign at once: icon and words are drawn apart below
   const fs = Math.max(10, Math.round(o.size || TS * .36)), h = o.h || fs * (o.hang ? 2.25 : 1.55), capW = o.hang ? h * .55 : 0;
@@ -57,6 +57,10 @@ fetch('assets/pets.json?v=12').then(r => r.json()).then(j => { PET_AT = j; }).ca
 // 🐾 pets.webp is big (≈21 MB once decoded): fetched the first time a pet is actually drawn, not for everyone at login.
 // Unpacked from the file itself (off the main thread): cut straight from an <img>, every piece decoded the whole sheet again and froze the game (2 s on a slow phone, right at the end of loading)
 const unpack = async url => createImageBitmap(await (await fetch(url)).blob());
+// 🧊 a big picture that is drawn all the time is kept unpacked: of an <img> the browser throws the unpacked copy away when room is short and unpacks it again in the middle of a picture
+// (a phone stood still 250-280 ms, owner's second video 1 Jan). the town sheet takes 260 ms to unpack even on a computer. Not on iPhones and phones with 2 GB or less: their room for pictures is small.
+const keepPix = (url, put) => { if (!IOS && (navigator.deviceMemory || 4) > 2 && window.createImageBitmap) unpack(url).then(put).catch(() => { }); };
+function keepBm(im) { im.addEventListener('load', () => keepPix(im.src, b => { im.bm?.close(); im.bm = b; })); return im; }   // im.bm = its unpacked copy: draw `im.bm || im`
 let petAsked = false; const petGet = () => {
   if (petImg || petAsked) return petImg; petAsked = true; const url = 'assets/pets.webp?v=16', cut = s => { const H = PET_RW * (PET_AT?.cell || 64); return Promise.all([...Array(Math.ceil(s.height / H))].map((_, i) => createImageBitmap(s, 0, i * H, s.width, Math.min(H, s.height - i * H)))); };
   unpack(url).then(b => cut(b).then(c => { petImg = c; b.close(); })).catch(() => { const im = new Image(); im.onload = () => { PET_RW = 1e9; petImg = [im]; }; im.onerror = () => { petAsked = false; }; im.src = url; });
@@ -90,7 +94,7 @@ getJson(`assets/atlas.json?v=${AV}h`).then(j => {
       });
     };
     const timer = setTimeout(rescue, 6500);
-    im.onload = () => { clearTimeout(timer); atlasImg = im; };
+    im.onload = () => { clearTimeout(timer); atlasImg = im; keepPix(url, b => { atlasImg = b; }); };
     im.onerror = () => { clearTimeout(timer); rescue(); };
     im.fetchPriority = 'high';
     im.src = url;
@@ -108,7 +112,7 @@ const townPreviewIndex = new Map();
 getJson('assets/props/town_previews.json?v=' + AV).then(names => {
   names.forEach((name, i) => townPreviewIndex.set(name, i));
 }).catch(() => {}); // the standard atlas remains available offline
-const townPreview = new Image();
+const townPreview = keepBm(new Image());
 townPreview.src = 'assets/props/town_previews.webp?v=' + AV;
 const BLDI = new Map(), BLDQ = []; let bldBusy = 0, bldT = 0;   // name -> { img, ok, used } · waiting names · loads in flight · seconds tick
 // 🌿 the plant shop's old pieces, redrawn (tools/cut_garden.py, 1 Jan): their files are new, the atlas still has the old small pictures, so nothing is shown until the file is in
@@ -165,7 +169,7 @@ function aDraw(name, s, dx, dy, dw, dh, indoor = false) {
   if (!bi && !indoor && townPreviewIndex.has(name) && !FURN_NEW.has(name)) {
     if (townPreview.naturalWidth) {
       const i = (SEA.k === 'w' ? townPreviewIndex.get('w/' + name) : undefined) ?? townPreviewIndex.get(name);
-      ctx.drawImage(townPreview, i % 16 * 64 + 1, Math.floor(i / 16) * 64 + 1, 62, 62, dx, dy, dw, dh);
+      ctx.drawImage(townPreview.bm || townPreview, i % 16 * 64 + 1, Math.floor(i / 16) * 64 + 1, 62, 62, dx, dy, dw, dh);
       return;
     }
     if (!townPreview.complete) return;

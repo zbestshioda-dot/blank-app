@@ -14,7 +14,7 @@ const whenChars = fn => { if (chImg) fn(); else chWait.push(fn); };
 // the old single atlas decoded to ~135 MB and iPhones reloaded the page
 function chSheet(g) {
   let e = chSheets[g]; if (e) return e.ok ? e.im : null;
-  e = chSheets[g] = { im: new Image(), ok: false }; e.im.onload = () => { e.ok = true; if (g === '_base' || g === 'f') chBoot(); }; e.im.onerror = () => setTimeout(() => { delete chSheets[g]; if (!chImg && (g === '_base' || g === 'f')) chSheet(g); }, chImg ? 5000 : 2000);   // (the first two are what the loading screen waits for: asked again at once)
+  e = chSheets[g] = { im: new Image(), ok: false }; e.im.onload = () => { e.ok = true; if (chImg && !CH_STILL && !g.startsWith('s/')) shPix(e); if (g === '_base' || g === 'f') chBoot(); }; e.im.onerror = () => setTimeout(() => { delete chSheets[g]; if (!chImg && (g === '_base' || g === 'f')) chSheet(g); }, chImg ? 5000 : 2000);   // (the first two are what the loading screen waits for: asked again at once)
  
   e.im.src = `assets/pchar/${g}.webp?v=${CH_V}`; return null;
 }
@@ -57,22 +57,23 @@ function ownShut(g, c, frame) {
 // Until its turn a walker keeps the step it already has of the same side. chNew.n is set back every picture (draw in drawing.js).
 const chNew = { n: 0, wait: new Map() }, chKey = (frame, lk) => `${frame}|${lk.shirt}|${lk.pants}|${lk.hair}|${lk.face || ''}|${lk.skin || ''}|${lk.hs || ''}|${lk.shut || ''}`;
 // An outfit's sheet is unpacked beside the game (shPix) before a figure is painted from it: unpacked in the middle of a picture it cost 20 ms here, 80 on a phone.
+// From the FILE, never from the <img>: a browser unpacks an <img> in the middle of the game's own work (1 Jan: 28 stops of 60 ms in one walk, the owner's second video).
 // The unpacked ones are big (8 MB): only the last few are kept, and not for long.
 const CHPX = new Set(), CHPX_MAX = IOS ? 3 : 5;
 const shDrop = e => { CHPX.delete(e); const b = e.bm; e.bm = null; b?.close(); };
 function shPix(e) {   // true = ready to paint from
   const t = performance.now(); if (!e || e.no || !window.createImageBitmap) return true;
   if (e.bm) { e.at = t; CHPX.delete(e); CHPX.add(e); return true; }
-  if (!e.ask) { e.ask = t; createImageBitmap(e.im).then(b => { e.bm = b; e.at = performance.now(); e.ask = 0; CHPX.add(e); if (CHPX.size > CHPX_MAX) shDrop(CHPX.values().next().value); }, () => { e.no = 1; }); }
-  return t - e.ask > 900;
+  if (!e.ask) { e.ask = t; (e.blob ? Promise.resolve(e.blob) : fetch(e.im.src).then(r => r.blob())).then(b => createImageBitmap(e.blob = b)).then(b => { e.bm = b; e.at = performance.now(); e.ask = 0; CHPX.add(e); if (CHPX.size > CHPX_MAX) shDrop(CHPX.values().next().value); }, () => { e.no = 1; }); }
+  return t - e.ask > 2500;
 }
 setInterval(() => { const t = performance.now(); for (const e of [...CHPX]) if (t - e.at > 12e3) shDrop(e); if (chNew.wait.size > 300) chNew.wait.clear(); }, 4000);
-// which step to draw now: the one asked for, one of the same side that is there already, or null (not in this picture: a newcomer waits a moment, a second at most)
+// which step to draw now: the one asked for, one of the same side that is there already, or null (not in this picture: a newcomer waits a moment, 2.5 seconds at most, mostly under 0.3)
 function chStep(pre, step, lk) {
   const key = chKey(pre + step, lk); if (chCache.has(key)) return step;
   const ready = shPix(chSheets[CH_ATLAS.at[pre + step]?.[0]]) & (!lk.hs || !HAIRS || shPix(HAIR_E)); if (ready && chNew.n++ < 1) return step;
   for (let i = 0; i < 3; i++) { const s = step.slice(0, -1) + i; if (chCache.has(chKey(pre + s, lk))) return s; }
-  const t = performance.now(), w = chNew.wait.get(key); if (!w) chNew.wait.set(key, t); return w && t - w > 1000 ? step : null;
+  const t = performance.now(), w = chNew.wait.get(key); if (!w) chNew.wait.set(key, t); return w && t - w > 2500 ? step : null;
 }
 // one tinted frame, cached per (frame, colours)
 function charFrame(frame, lk) {

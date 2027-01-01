@@ -3,6 +3,7 @@
 // the pop-up shows the top 3 lines once per player (check: node tools/news.test.js). Updates of Last life are told in Last life, never here (user-set 30 Dec): ngiap/public/js/town/news.js. Loaded before game.js, which uses NEWS.
 // go: ['s:capsule', '', 'w:guests'] = the "ลองเลย" button of each line, in order ('' = none): 't:' stamp of the town book, 's:' station, 'w:' window, 'p:x,y' place in town. Every new entry about something to do gets one.
 const NEWS = [
+  { v: '2027-01-02steady', d: '2 ม.ค.', go: ['p:53,34'], items: ['ลดอาการภาพค้างแวบๆ ตอนเดินเร็วบนมือถือแอนดรอยด์'] },
   { v: '2027-01-02plaza', d: '2 ม.ค.', go: ['p:53,34'], items: ['เดินเข้าลานน้ำพุตอนคนเยอะ มือถือสะดุดน้อยลงแล้ว'] },
   { v: '2027-01-02posts', d: '2 ม.ค.', go: ['s:capsule', ''], items: ['เดินในเมืองไม่ค่อยสะดุดแล้ว เสาไฟ ถังขยะ ต้นไม้ และกระถาง กั้นแค่ตรงโคนที่เห็น เดินเฉียดได้เลย', 'เอากำแพงที่มองไม่เห็นข้างแคปซูลเวลาและในสวนสนุกออกแล้ว'] },
   { v: '2027-01-02smooth', d: '2 ม.ค.', go: ['w:settings', '', ''], items: ['เล่นแล้วหน่วง เปิด “ทำให้ลื่นที่สุด” ในตั้งค่า แท็บจอ กดครั้งเดียวภาพเบาลงทันที ปิดแล้วได้ภาพเดิมคืน', 'คอมที่เริ่มหน่วง เกมลดแสงเงาให้เองแล้ว เหมือนบนมือถือ', 'ใต้นาฬิกาจะบอกเมื่อสัญญาณช้าหรือเน็ตหลุด จะได้รู้ว่าไม่ใช่เกมค้าง'] },

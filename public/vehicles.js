@@ -363,7 +363,7 @@ function drawCharTo(g, p, fx, fy, k, view, step, faceLeft, seated, asleep) {
   const slF = asleep && outfit && CH_ATLAS.rows[`${outfit}sleep`] !== undefined ? 'sleep' : '';   // outfits with a real sleeping frame (4th cell of pose_<id>.jpg)
   const WF0 = slF || sitF || WALK[view][step % 4], WF1 = !slF && !sitF && !seated && (p.hh && p.hd || p.armsUp) && CH_ATLAS.rows[`${outfit}r${WF0}`] !== undefined ? 'r' + WF0 : WF0, seat0 = seated; if (sitF) seated = false;   // 🙌 carrying on the head: arms raised
   const lk0 = p.of === 'monk' ? (nwMonk() ? { ...DEFAULT_LOOK, ...(p.lk || {}), hs: 'bald' } : MONK_LOOK) : { ...DEFAULT_LOOK, ...(p.lk || {}) }, [ax, ay] = CH_ATLAS.feet, lk = asleep || p.shut ? { ...lk0, shut: 1 } : lk0;   // 🙏 monks: saffron robe, shaved head
-  const WF = g === ctx && !CH_STILL && p.id !== myId && !slF && !sitF && chSrc(outfit + WF1) ? chStep(outfit, WF1, lk) : WF1; if (!WF) return;   // (one new figure a picture, pchar.js)
+  const WF = g === ctx && !CH_STILL && !slF && !sitF && chSrc(outfit + WF1) ? chStep(outfit, WF1, lk) || (p.id === myId ? WF1 : null) : WF1; if (!WF) return;   // (one new figure a picture, pchar.js)
   if (outfit && !chSrc(outfit + WF)) return drawCharTo(g, { ...p, of: '', dye: 0 }, fx, fy, k, view, step, faceLeft, seat0);   // outfit sheet still loading: plain clothes for a moment
   const fem = p.g === 'f' && sheet && outfit === sheet + ':' && sheet === sheet0 && FEM_HEAD[sheet] && CH_ATLAS.rows['f:down0'] !== undefined;
   const fr0 = fem && !slF ? femOutfitFrame(sheet, WF, lk) : charFrame(outfit + WF, lk);
