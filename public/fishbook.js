@@ -28,7 +28,7 @@ function fishBook() {
   return `<div class="fbk"><div class="fbTop"><b>เจอแล้ว ${got} จาก ${all.length} ชนิด</b>${fbBar(got, all.length)}</div>
     <button class="fbGoal${gift ? ' on' : ''}" data-m="${fbGo('goal')}"><i>${gift ? '🎁' : '🏆'}</i><span><b>เป้าสะสมปลา</b><small>${gift ? `มีรางวัลรอรับ ${gift} อย่าง` : 'เก็บครบได้เพชร'}</small></span></button>
     <div class="fbK">${KS.map(x => { const n = have(x.L), pic = x.L.find(([id]) => dex[id]) || x.L[0]; return `<button class="r${x.r}${n ? ' got' : ''}" data-m="${fbGo(x.k)}"><img src="${lbFishSrc(pic[0])}" alt=""><b>${esc(x.n)}</b><small>${n}/${x.L.length}</small>${fbBar(n, x.L.length)}</button>`; }).join('')}</div>
-    <div class="fbSw fbLk"><button data-m="${svJ({ fn: 'fishRecs' })}">สถิติเมือง</button><button data-m="${svJ({ fn: 'open', kind: 'fishcomp' })}">แข่งตกปลา</button><button data-m="${svJ({ fn: 'open', kind: 'phone', set: { tab: 'aq' } })}">ตู้ปลา</button></div></div>`;
+    <div class="fbSw fbLk">${BSF.on ? `<button data-m="${svJ({ fn: 'openShelf' })}">ชั้นหนังสือ</button>` : ''}<button data-m="${svJ({ fn: 'fishRecs' })}">สถิติเมือง</button><button data-m="${svJ({ fn: 'open', kind: 'fishcomp' })}">แข่งตกปลา</button><button data-m="${svJ({ fn: 'open', kind: 'phone', set: { tab: 'aq' } })}">ตู้ปลา</button></div></div>`;
 }
 const fbHead = (n, c = '') => `<div class="fbHd"><button data-m="${fbGo('')}" aria-label="กลับไปทุกหมวด">‹ ทุกหมวด</button><b>${esc(n)}</b><small>${c}</small></div>`;
 FKPOP.fish = q => { const it = G.items[q.id]; if (!it) return ''; const on = !!me.fishdex?.[q.id];

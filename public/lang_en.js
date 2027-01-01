@@ -27670,4 +27670,8 @@ Object.assign(window.LT_EN, {
 "ใช้ก้อนละ {} เศษแร่": "{0} ore chips a bar",
 "ตู้ยังว่าง {} ช่อง": "{0} free places in the tank",
 "ดูอีก {} ทาง": "Show {0} more",
+"สมุดเหรียญ": "Medals",
+"ชั้นหนังสือของฉัน": "My bookshelf",
+"มีรางวัลรอรับ": "Reward waiting",
+"สะสมต่อไหม": "Keep collecting?",
 });

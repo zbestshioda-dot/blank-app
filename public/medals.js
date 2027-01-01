@@ -35,7 +35,7 @@ function achvPanel() {
     if (g.k === 'job') { const C = [...new Set(L.map(a => a.c))].sort((x, y) => (y === me.career) - (x === me.career) || n(L.filter(a => a.c === y)) - n(L.filter(a => a.c === x))); body = C.map(c => `<div class="mdJ${c === me.career ? ' my' : ''}"><small>${G.careers[c].icon}<b>${G.careers[c].name}</b></small>${L.filter(a => a.c === c).map(a => mdBtn(a, 1)).join('')}</div>`).join(''); }
     else body = `<div class="mdG">${(g.k === 'folk' ? L.sort((x, y) => (mdSt(y) !== 'lock') - (mdSt(x) !== 'lock')) : L).map(a => mdBtn(a)).join('')}</div>`;
     return `<section class="mdT"><h3><i>${g.ic}</i><span>${g.t}</span><em>${n(g.L)}/${g.L.length}</em></h3>${body}</section>`; };
-  return `<h2>ความสำเร็จ</h2><div class="fk mdW">${mdTabs('achv')}
+  return `<h2>ความสำเร็จ</h2><div class="fk mdW">${bsBack('เหรียญของฉัน')}${mdTabs('achv')}
     <div class="mdH"><span class="mdR" style="--p:${Math.round(got / A.length * 100)}%"><img src="assets/nlt/act/trophy.webp?v=3" alt=""></span><div><b>${got}<small>/${A.length} เหรียญ</small></b><p>${on ? `ใช้ฉายา ${titleHtml(on.title, on.r)}` : 'แตะเหรียญที่ได้แล้ว เลือกเป็นฉายาบนหัวได้'}</p></div></div>
     ${todo.length ? `<div class="mdC"><span><b>มีรางวัลรอรับ ${todo.length} อย่าง</b>รวมเป็น ${fkGem(sum)}</span>${B('รับทั้งหมด', { t: 'achclaim', id: 'all' }, 'primary')}</div>` : ''}
     ${near.length ? `<div class="fkHd"><b>อีกนิดเดียว</b></div><div class="mdN">${near.map(a => `<button data-m="${svJ({ fn: 'fkPop', k: 'medal', id: a.id })}">${mdDisc(a)}<span><b>${esc(mdName(a))}</b><small>${esc(a.desc)}</small><span class="fkBar"><s style="width:${mdPct(a)}%"></s><b>${mdVal(a).toLocaleString()}/${a.n.toLocaleString()}</b></span></span>${fkGem(achRew(a))}</button>`).join('')}</div>` : ''}

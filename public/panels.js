@@ -61,7 +61,7 @@ function closePanel() {
     $('#panel').classList.remove('fromPhone');
   }
   if (panel) FX.play('close');
-  panel = null;
+  panel = null; BSF.on = 0;
   TRYON = TRYX = null;
   tryPrev();
   $('#panel').classList.add('hidden');

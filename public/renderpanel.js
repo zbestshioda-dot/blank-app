@@ -99,6 +99,7 @@ function renderPanel(p) {
     case 'nightmkt': return nmPanel();
     case 'bus99': return bus99Panel();
     case 'tour': return tourPanel();
+    case 'shelf': return shelfPanel(p);
     case 'breed': return breedPanel(p);
     case 'fambaby': return fmBabyPanel(p);
     case 'spon': return sponPanel();

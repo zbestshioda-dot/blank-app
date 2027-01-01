@@ -17,7 +17,7 @@ function tbNext() {
   return G.tour.rows.map(([, L]) => L.filter(k => !tbHas(k))).filter(L => L.length).sort((a, b) => a.length - b.length || can(b[0]) - can(a[0])).map(L => L.find(can)).find(Boolean) || tbKeys().find(k => !tbHas(k));
 }
 function tourPanel() {
-  const box = h => `<h2>สมุดเที่ยวเมือง</h2><div class="fk tb">${fkName('สมุดเที่ยวเมือง')}${h}</div>`, T = me.tour; if (!T || !G.tour) return box('<p class="fkNo">สมัครเล่นก่อน แล้วสมุดจะเป็นของคุณ</p>');
+  const box = h => `<h2>สมุดเที่ยวเมือง</h2><div class="fk tb">${bsBack('สมุดเที่ยวเมือง') || fkName('สมุดเที่ยวเมือง')}${h}</div>`, T = me.tour; if (!T || !G.tour) return box('<p class="fkNo">สมัครเล่นก่อน แล้วสมุดจะเป็นของคุณ</p>');
   if (!T.op) { T.op = 1; send({ t: 'tour', op: 'open' }); }
   const { rows, st, pay, all } = G.tour, n = tbKeys().filter(tbHas).length, nx = tbNext(), won = i => T.r.includes(i), prize = (i, g) => won(i) ? '<em class="tbOk">รับแล้ว</em>' : tbFull(i) ? `<button class="tbGet" data-m="${svJ({ t: 'tour', op: 'claim', i })}">รับ ${fkGem(g)}</button>` : `<em class="tbPr">ครบได้ ${fkGem(g)}</em>`;
   return box(`<div class="tbH"><div><b>${n === 24 ? 'ลองครบทุกอย่างในเมืองแล้ว' : `ลองแล้ว ${n} จาก 24 อย่าง`}</b><span class="fkBar"><s style="width:${n / 24 * 100}%"></s></span></div>${prize(6, all)}</div>

@@ -223,7 +223,7 @@ function handle(m) {
     case 'moment': msShow({ title: m.title, side: 1, lines: m.lines }); FX.play('chime'); break;   // ☔🌌 server/moments.js
     case 'folklove': loveScene(m); break;
     case 'fam': fmMsg(m); break;   // 💍 family.js
-    case 'ms': MSV = m; msHud(); if (panel?.kind === 'ms' || panel?.kind === 'quests' || panel?.kind === 'lbook') refreshPanel(true); break;
+    case 'ms': MSV = m; msHud(); if (panel?.kind === 'ms' || panel?.kind === 'quests' || panel?.kind === 'lbook' || panel?.kind === 'shelf') refreshPanel(true); break;
     case 'mscut': case 'msplay': msShow(m); break;   // 🎬 a story scene (public/storyscene.js, shapes: server/storyscene.js)
     case 'proj': PROJ = m; if (panel?.kind === 'proj') refreshPanel(true); break;
     case 'tiles': for (const [x, y, c] of m.set || []) { const r = G.map.tiles[y]; if (r) G.map.tiles[y] = r.slice(0, x) + c + r.slice(x + 1); } clearGroundCache(); GAT.clear(); PCACHE.clear(); buildMini(); break;   // 🏗️ the map changed (a town project was built)
@@ -245,7 +245,7 @@ function handle(m) {
     case 'mkbook': MKB = { ...m, sig: mkSig(m.id) }; fkPopDraw(); break;   // 🏪 market.js
     case 'wkrank': RKW = m; if (panel?.kind === 'rank') refreshPanel(true); break;   // 🗓️ rankview.js
     case 'diary': ldMsg(m); break;   // 📔 lifediary.js
-    case 'eggbook': EGGBOOK = m; if (panel?.kind === 'eggbook' || panel?.kind === 'lbook') refreshPanel(true); break;
+    case 'eggbook': EGGBOOK = m; if (panel?.kind === 'eggbook' || panel?.kind === 'lbook' || panel?.kind === 'shelf') refreshPanel(true); break;
     case 'memlock': mlkMsg(m); break;
     case 'hginv': popup(`👻 <b>${esc(m.from)}</b> ชวนคุณเข้าตี้บ้านผีสิง (ห้อง ${esc(m.code)} · ${m.n}/3)`, [['✅ เข้าตี้เลย', 'primary', () => send({ t: 'haunt', op: 'pjoin', code: m.code })], ['ปฏิเสธ', '', () => {}]], 25000, true); FX.play('giggle'); break;
     case 'hgdash': if (Date.now() > hgDashT) { hgDashT = Date.now() + 1500; hgSnd('sting', .7) || FX.play('groan'); } if (navigator.vibrate) navigator.vibrate(70); hgStaticT = Date.now() + 220; hgStaticA = .25; break;   // 💨 a ghost lunges at you

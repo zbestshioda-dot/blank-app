@@ -213,6 +213,7 @@ Where a line names one of the big files that were cut again on 26 Dec, find the 
 - `questbook.js` (📜)
 - `duang.js` (🔮 ผูกดวง in แม่หมอจันทรา's tent, free: opens the owner's fortune website `rerkdee/` over the game as `/rerkdee/?game=1` (its own code, never copied into the game); the birth date never leaves that page, only the weekday comes back and picks the day of the tarot; `tools/duang.test.js`)
 - `medals.js` (🏅 + dream)
+- `bookshelf.js` (📚 2 Jan: "สมุดชีวิต" on the phone = one shelf with Life Book, town book, fish book, medals + a note with the set nearest to full; reads only, no reward; `BSF.on` = this book came from the shelf, so its back button / ✕ goes there; a new collection = one line in `bsBooks` + `bsNear`; test tools/bookshelf.test.js)
 - `election.js` (🗳️)
 - `friends.js` (👥)
 - `chatroom.js` (💬)
