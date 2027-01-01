@@ -17,7 +17,7 @@ function current(FESTS, t, force) {
 function view(F, t) {
   if (!F) return null;
   const v = { id: F.f.id, icon: F.f.icon, name: F.f.name, text: F.f.text, end: F.end };
-  if (F.f.id === 'newyear') { const mid = F.ny || midnight(yearOf(t) + 1); if (t < mid && mid - t < DAY * 1.05) v.ny = mid; }
+  if (F.f.id === 'newyear') { const mid = F.ny || midnight(yearOf(t) + 1); if (t < mid && mid - t < DAY * 1.05) v.ny = mid; else if (F.f.after) v.text = F.f.after; }
   return v;
 }
 // 🎆 the midnight show, asked for every `step` ms: { mid, year, wait } when it is due before the next look (so it starts on the second), or

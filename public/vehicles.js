@@ -382,7 +382,11 @@ function drawCharTo(g, p, fx, fy, k, view, step, faceLeft, seated, asleep) {
     const hip = Math.round(ay - (ay - 4) * .34), legH = (CH_ATLAS.h - hip) * k * SEAT_LEGS, sh = CH_ATLAS.h - hip;
     g.drawImage(frx, 0, 0, CH_ATLAS.w, hip, -ax * k, -(ay - hip) * k * SEAT_LEGS - hip * k, CH_ATLAS.w * k, hip * k);
     g.drawImage(frx, 0, hip, CH_ATLAS.w, sh, -ax * k, -(ay - hip) * k * SEAT_LEGS, CH_ATLAS.w * k, legH);
-  } else g.drawImage(frx, -ax * k, -ay * k, CH_ATLAS.w * k, CH_ATLAS.h * k);
+  } else {
+    const q = nw ? k * NW_K : k, B = g === mainCtx && !asleep && chBig(frx, q * DPR);   // on the map: the picture already at screen size (pchar.js), copied 1:1
+    if (B) { const u = k / q / DPR; g.imageSmoothingQuality = 'low'; g.drawImage(B.im, B.x * u, B.y * u, B.im.width * u, B.im.height * u); }
+    else g.drawImage(frx, -ax * k, -ay * k, CH_ATLAS.w * k, CH_ATLAS.h * k);
+  }
   g.restore();
 }
 paintSw();

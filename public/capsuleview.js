@@ -48,6 +48,6 @@ function cpEnts(ents, vis) {
   const s = STN('capsule'); if (!s || !CPV || !vis(s.x, s.y, 4)) return; const y = s.y - .5;
   ents.push([y, 41, { draw(X, Y, t) {
     const k = cpShut() ? 'shut' : 'open', im = cpPic(k); if (!im.complete || !im.naturalWidth) return; const w = TS * (k === 'shut' ? 2.25 : 1.75), h = w * im.naturalHeight / im.naturalWidth, l = Math.round(s.x * TS + X - w / 2), b = Math.round(y * TS + Y);
-    softShadow(s.x * TS + X, b - TS * .06, w * .46, TS * .17, .3); ctx.drawImage(im, l, b - Math.round(h), Math.round(w), Math.round(h));
+    softShadow(s.x * TS + X, b - TS * .06, w * .46, TS * .17, .3); picDraw(im, l, b - Math.round(h), Math.round(w), Math.round(h));
   } }]);
 }
