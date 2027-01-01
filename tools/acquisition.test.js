@@ -12,7 +12,7 @@ const block = (file, start, end) => {
 const src = [
   block('game', 'const campaignChannels', 'const COLORS'),
   block('goddata', 'function campaignUrl(', 'const gdBaht'),
-  block('network', 'function sendLogin()', '\n'),
+  'const UNZ = 1;\n' + block('network', 'function sendLogin()', '\n'),
   'this.channels = campaignChannels; this.link = inviteLink;',
 ].join('\n');
 function browser(query, blocked = false, sessionStorage, hash) {

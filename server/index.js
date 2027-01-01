@@ -701,6 +701,7 @@ function onMessage0(ws, raw) {
   if (!m || typeof m !== 'object') return;
   for (const k in m) if (typeof m[k] === 'string' && m[k] in Object.prototype && k !== 'text') return;   // 'constructor', '__proto__'… as an id would pass lookups like D.ITEMS[m.item] (free items, NaN money)
   const a = ws.acct;
+  if ((m.t === 'login' || m.t === 'guest') && m.z === 1) ws.z = 1;   // 📦 this page can unpack (bigsend.js)
   if (m.t === 'login') { if (!a) login(ws, m); return; }
   if (m.t === 'guest') { if (!a) guestLogin(ws); return; }
   if (!a || a.ws !== ws) return;

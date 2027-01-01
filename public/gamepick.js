@@ -11,7 +11,7 @@
   const enter = () => { show(false); if (matchMedia('(pointer:fine)').matches && !login.classList.contains('fresh')) document.getElementById('inName').focus(); };
   box.querySelector('[data-game=town]').onclick = e => {
     if (ready) return enter(); if (kept) return;
-    kept = e.currentTarget; const t = kept.querySelector('.lpT'); word = t.textContent; t.textContent = en() ? 'Loading...' : 'กำลังโหลด...'; kept.classList.add('wait');
+    window.lgKept = 1; kept = e.currentTarget; const t = kept.querySelector('.lpT'); word = t.textContent; t.textContent = en() ? 'Loading...' : 'กำลังโหลด...'; kept.classList.add('wait');
   };
   box.querySelector('[data-game=lastlife]').onclick = () => { location.href = '/ngiap/town.html'; };
   box.querySelector('[data-game=rerkdee]').onclick = () => { location.href = '/rerkdee/'; };

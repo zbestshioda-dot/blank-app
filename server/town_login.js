@@ -9,7 +9,7 @@ const ACQ = require('./acquisition'), BF = require('./buffs'), COACH = require('
   SHIFT = require('./shift'), SK = require('./stocks'), STUDY = require('./study'), TGD = require('./tguide'), TR = require('./tour'), VITALS = require('./vitals'),
   VP = require('./vpaint'), YGIFT = require('./yeargift'), crypto = require('crypto');
 const NET = require('./netlimit'), BACK = require('./back');   // 🌅 a missed day, the welcome gift
-const CAB = require('./cab');
+const CAB = require('./cab'), bigSend = require('./bigsend');   // 📦 the first message, packed
 const SEAP = require('./seaplan');   // 🛖 which decks are still missing
 const WEEKS = require('./townweek').pub(require('./weekstories'));   // 🎬 the stories of the week
 module.exports = town => {
@@ -188,7 +188,7 @@ function login(ws, m, pre, gNew) {
   if (isNew) { town.nbArrivals.push({ id: a.id, name: a.name, t: now(), by: new Set() }); feed(`🎉 ${a.name} เพิ่งย้ายมาเมืองนี้ครั้งแรก! ทักทายในแชทโลกหน่อย 👋`); }
   setTimeout(() => a.ws === ws && billUp(a), 1500);
   setTimeout(() => { const p = a.ws === ws && RV.pending(town.reviews, lk(a)); if (p) send(a, { t: 'review', op: 'ask', p: RV.view(p, lk(a)) }); }, 9000);   // 📝 an open review you have not voted on
-  send(a, {
+  bigSend(a.ws, {
     t: 'init', id: a.id, dfee: DL.info(RESTO_OUT, D.RIDER), tour: TR.book(), breed: brdBook(), gacha: town.gachaOn, parkArch: D.PARK_ARCH, relog: (a.stok || (a.stok = crypto.randomBytes(16).toString('hex'), a.sd = true, town.dirty = true, a.stok)) ? { name: a.login, tok: a.stok } : null, gid: GOOGLE_ID,
     map: { w: D.W, h: D.H, tiles: D.TILES, posts: D.POSTS.view(), und: D.UND, buildings: D.BUILDINGS, dirt: D.DIRT }, projPlace: D.PROJ_PLACE, stations: D.STATIONS.filter(s => s.type !== 'fishspot').map(s => s.type === 'tome' ? { ...s, x: -99, y: -99, bx: 0, by: 0 } : s), /* 📕 tome spots come one at a time in me.tomeAt */ areas: D.AREAS, looks: D.LOOKS, shirts: D.SHIRTS, solid: D.SOLID,
     gard: FARM.GARD, picker: FARM.PICKER, homePets: require('./homeup').HOME_PETS, items: D.ITEMS, buffs: BF.BUFFS, cats: D.CATEGORIES, crops: D.CROPS, recipes: D.RECIPES, any: D.ANY, sea: { step: town.sea?.step || 0, decks: SEAP.STAGES.map(L => L.flatMap(k => SEAP.DECKS[k])) }, weeks: WEEKS, cab: CAB.PUB, guests: town.gvBook, henB: town.henBook, vpaint: { cost: VP.COST, hues: VP.HUES, cols: VP.COLS }, crafts: D.CRAFTS, shardGems: D.SHARD_GEMS, gear: { types: GR.TYPES, ores: GR.ORES, smeltN: GR.SMELT_N, swap: { n: GR.SWAP_N, max: GR.SWAP_MAX, fee: GR.SWAP_FEE }, cost: Array.from({ length: GR.MAX + 1 }, (_, i) => i >= 2 ? GR.money(i) : 0), hours: Array.from({ length: GR.MAX + 1 }, (_, i) => GR.hours(i)), bonus: Array.from({ length: GR.MAX + 1 }, (_, i) => GR.bonus(i)), extra: Array.from({ length: GR.MAX + 1 }, (_, i) => GR.extra(i)), mats: Object.fromEntries(Object.keys(GR.TYPES).map(t => [t, Array.from({ length: GR.MAX + 1 }, (_, i) => GR.mats(t, i))])) }, fireworks: D.FIREWORKS, cook: D.COOK, photo: PHOTO.pub(phAt), careers: D.CAREERS, ghost: D.GHOST, licenses: D.LICENSES,
@@ -217,7 +217,7 @@ function guestLogin(ws) {
   a.guest = 1; a.x = D.SPAWN.x; a.y = D.SPAWN.y; a.afk = false; a.fixId = 0; a.mvb = moveCap(a);
   a.ws = ws; ws.acct = a; a.id = town.nextId++; a.lastPosT = now(); a.moved = true; a.loginAt = now();
   online.set(a.id, a);
-  send(a, {
+  bigSend(a.ws, {
     t: 'init', id: a.id, dfee: DL.info(RESTO_OUT, D.RIDER), parkArch: D.PARK_ARCH, relog: null, gid: GOOGLE_ID,
     map: { w: D.W, h: D.H, tiles: D.TILES, posts: D.POSTS.view(), und: D.UND, buildings: D.BUILDINGS }, projPlace: D.PROJ_PLACE, stations: D.STATIONS.filter(s => s.type !== 'fishspot').map(s => s.type === 'tome' ? { ...s, x: -99, y: -99, bx: 0, by: 0 } : s), /* 📕 tome spots come one at a time in me.tomeAt */ areas: D.AREAS, looks: D.LOOKS, shirts: D.SHIRTS, solid: D.SOLID,
     gard: FARM.GARD, picker: FARM.PICKER, homePets: require('./homeup').HOME_PETS, items: D.ITEMS, buffs: BF.BUFFS, cats: D.CATEGORIES, crops: D.CROPS, recipes: D.RECIPES, any: D.ANY, sea: { step: town.sea?.step || 0, decks: SEAP.STAGES.map(L => L.flatMap(k => SEAP.DECKS[k])) }, weeks: WEEKS, cab: CAB.PUB, guests: town.gvBook, henB: town.henBook, vpaint: { cost: VP.COST, hues: VP.HUES, cols: VP.COLS }, crafts: D.CRAFTS, shardGems: D.SHARD_GEMS, gear: { types: GR.TYPES, ores: GR.ORES, smeltN: GR.SMELT_N, swap: { n: GR.SWAP_N, max: GR.SWAP_MAX, fee: GR.SWAP_FEE }, cost: Array.from({ length: GR.MAX + 1 }, (_, i) => i >= 2 ? GR.money(i) : 0), hours: Array.from({ length: GR.MAX + 1 }, (_, i) => GR.hours(i)), bonus: Array.from({ length: GR.MAX + 1 }, (_, i) => GR.bonus(i)), extra: Array.from({ length: GR.MAX + 1 }, (_, i) => GR.extra(i)), mats: Object.fromEntries(Object.keys(GR.TYPES).map(t => [t, Array.from({ length: GR.MAX + 1 }, (_, i) => GR.mats(t, i))])) }, fireworks: D.FIREWORKS, cook: D.COOK, photo: PHOTO.pub(phAt), careers: D.CAREERS, ghost: D.GHOST, licenses: D.LICENSES,
