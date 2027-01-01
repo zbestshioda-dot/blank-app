@@ -30,6 +30,7 @@ function npcTick(dt, ps) {
       if (n.worker.job && !n.path.length) n.worker.job(n);
     }
     if (n.hold > now()) { if (n.hf) { n.hf = 0; ps.push([n.id, +n.x.toFixed(2), +n.y.toFixed(2), n.f]); } continue; }   // 💬 stands still (facing you) while someone talks to them
+    if (n.sf && !n.path.length) { town.seaIdle(n, ps); continue; }   // 🐚 the four on the water (town_sea.js)
     if (n.wait > 0) { n.wait -= dt; if (n.say && Math.random() < dt / 20) n.say = null; continue; }
     if (!n.path.length) {
       if (n.pose) { n.pose = null; town.npcRosterDirty = true; }
@@ -60,7 +61,7 @@ function npcTick(dt, ps) {
 }
 const npcVisible = n => (!n.worker || n.on) && !n.away;
 const npcInfo = n => (n.look && !n.zb && !n.hg && NLOOK.vary(n.look, n.id + (n.name || ''), n.g, n.name), npcInfo0(n));   // 🧑 every NPC its own hair / face / skin (server/npclook.js)
-const npcInfo0 = n => n.bot ? botPub(n) : n.hg ? ({ id: n.id, npc: 1, hg: n.hg, name: n.name, c: 'none', lv: 1, dz: [], pose: null, x: n.x, y: n.y, f: n.f, title: '' }) : n.zb ? ({ id: n.id, npc: 1, zb: n.zb, name: n.name, c: 'none', lv: 1, dz: [], pose: null, x: n.x, y: n.y, f: n.f, title: '' }) : ({ id: n.id, npc: 1, ...(n.umb ? { um: 1, umb: UMB.price } : {}), ...(n.kl ? { kl: 1 } : {}), name: n.name, c: n.c || 'none', lv: 1, dz: [], pose: n.pose || null, g: n.g, lk: n.look, face: n.face, x: n.x, y: n.y, f: n.f, title: '',
+const npcInfo0 = n => n.bot ? botPub(n) : n.hg ? ({ id: n.id, npc: 1, hg: n.hg, name: n.name, c: 'none', lv: 1, dz: [], pose: null, x: n.x, y: n.y, f: n.f, title: '' }) : n.zb ? ({ id: n.id, npc: 1, zb: n.zb, name: n.name, c: 'none', lv: 1, dz: [], pose: null, x: n.x, y: n.y, f: n.f, title: '' }) : ({ id: n.id, npc: 1, ...(n.umb ? { um: 1, umb: UMB.price } : {}), ...(n.kl ? { kl: 1 } : {}), ...(n.sf ? { sf: n.sf, fc: n.fc || 0, ...(n.small ? { sm: n.small } : {}) } : {}), name: n.name, c: n.c || 'none', lv: 1, dz: [], pose: n.pose || null, g: n.g, lk: n.look, face: n.face, x: n.x, y: n.y, f: n.f, title: '',
   of: n.of || (n.c && D.CAREERS[n.c] ? n.c : ''), wk: n.worker ? 1 : 0, desc: n.worker?.desc || '', ...(n.fid ? { fid: n.fid } : {}) });
 // what you are wearing: a reward outfit you picked, else your job's clothes (unless hidden)
 function showOf(a) { return SHOW.view(a, outfitOf(a)); }   // what the profile shows off (nothing picked: what is in use now)

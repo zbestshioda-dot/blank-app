@@ -267,6 +267,7 @@ const FURNITURE = {
   cr_cabinet: { name: 'ตู้ไม้ลายวงกลม', icon: '🗄️', price: 0, comfort: 3, cat: 'fun', spr: 'xl_cabinet', craft: 1 },
   cr_redarm:  { name: 'โซฟาเบาะลายแดง', icon: '🛋️', price: 0, comfort: 4, cat: 'fun', spr: 'xl_redarm', craft: 1 },
   cr_arch:    { name: 'ซุ้มประตูเพชรเรืองแสง', icon: '✨', price: 0, comfort: 6, cat: 'garden', spr: 'xc_arch', craft: 1, glow: '#7ff5ff' },
+  seashell:   { name: 'โคมเปลือกหอย', icon: '🐚', price: 0, comfort: 3, cat: 'deco', spr: 'sv_shell', rot: ['sv_shell', 'sv_shell', 'sv_shell'], craft: 1, glow: '#ffc890' },   // 🛖 only for who brought 60 pieces to the village on the water (seavillage.js)
   latecart:   { name: 'รถเข็นครัวดึกจำลอง', icon: '🏮', price: 0, comfort: 4, cat: 'garden', spr: 'cartstall', craft: 1, glow: '#ffcf7a' },   // 🎬 only for those who played their part in ครัวดึกของป้าแดง (weekstories.js)
   hcoop1: { name: 'เล้าไม้ไผ่', icon: '🐔', price: 0, comfort: 1, cat: 'garden', spr: 'hc_1', craft: 1, solid: 1, sw: 1.8 },   // 🐔 hens at home (hens.js): never sold, the coop grows in its own window
   hcoop2: { name: 'เล้าหลังคากระเบื้อง', icon: '🐔', price: 0, comfort: 2, cat: 'garden', spr: 'hc_2', craft: 1, solid: 1, sw: 2.8 },

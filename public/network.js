@@ -100,7 +100,7 @@ function handle(m) {
         let s = P.get(p.id);
         if (!s) { s = { x: p.x, y: p.y, rx: p.x, ry: p.y, ox: 0, oy: 0, f: p.f, bubble: '', bt: 0 }; P.set(p.id, s); }
         if (p.fn && p.fn !== s.fn && String(p.fn).startsWith('pool:') && s.name) setTimeout(() => { const q = s.fn && funPos(s); if (!q) return; FX.burst(q.x, q.y - .5, '#d8f2ff', 22); FX.ring(q.x, q.y - .4, '#ffffff', 900, 1.4); FX.play('splash'); }, 60);   // jumping into the pool: a big splash
-        Object.assign(s, { dk: p.dk || 0, gk: p.gk || '', mc: p.mc || 0, vl: p.vl || 0, vg: p.vg || 0, um: p.um || 0, farmKit: p.farmKit, hd: p.hd || '', hh: p.hh || 0, og: p.og || '', umb: p.umb || 0, kl: p.kl || 0, id: p.id, name: p.name, av: p.av, c: p.c, utR: p.utR || 0, lv: p.lv, dz: p.dz || [], pose: p.pose, title: p.title, tr: p.tr, g: p.g, lk: p.lk, npc: p.npc, crowd: p.cw || 0, pic: p.pic || 0, avp: p.avp || '', zb: p.zb || '', hg: p.hg || '', ap: p.ap || 0, nn: p.nn || 0, np: p.np || 0, adm: p.adm, w: p.w, sad: p.sad, of: p.of || '', face: p.face || '', th: p.th, afk: p.afk, wk: p.wk, desc: p.desc, tf: p.tf, fn: p.fn || '', veh: p.veh || '', vc: p.vc || 0, ps: p.ps || 0, fl: p.fl || 0, wg: p.wg || 0, pt: p.pt || '', pn: p.pn || '', plv: p.plv || 0, pl: p.pl || 0, gg: p.gg || 0, bl: p.bl || '', au: p.au || '', wwm: p.wwm || 0, fid: p.fid || '', mayo: p.mayo || 0, fx: p.fx || '' });
+        Object.assign(s, { dk: p.dk || 0, gk: p.gk || '', mc: p.mc || 0, vl: p.vl || 0, vg: p.vg || 0, um: p.um || 0, farmKit: p.farmKit, hd: p.hd || '', hh: p.hh || 0, og: p.og || '', umb: p.umb || 0, kl: p.kl || 0, id: p.id, name: p.name, av: p.av, c: p.c, utR: p.utR || 0, lv: p.lv, dz: p.dz || [], pose: p.pose, title: p.title, tr: p.tr, g: p.g, lk: p.lk, npc: p.npc, crowd: p.cw || 0, pic: p.pic || 0, avp: p.avp || '', zb: p.zb || '', hg: p.hg || '', ap: p.ap || 0, nn: p.nn || 0, np: p.np || 0, adm: p.adm, w: p.w, sad: p.sad, of: p.of || '', face: p.face || '', th: p.th, afk: p.afk, wk: p.wk, desc: p.desc, tf: p.tf, fn: p.fn || '', veh: p.veh || '', vc: p.vc || 0, ps: p.ps || 0, fl: p.fl || 0, wg: p.wg || 0, pt: p.pt || '', pn: p.pn || '', plv: p.plv || 0, pl: p.pl || 0, gg: p.gg || 0, bl: p.bl || '', au: p.au || '', wwm: p.wwm || 0, fid: p.fid || '', sf: p.sf || '', small: p.sm || undefined, mayo: p.mayo || 0, fx: p.fx || '' });
         if (p.id !== myId) { if (p.fc && !s.fc) { s.fcB = findWater(p.x, p.y); s.fcT = performance.now(); } s.fc = p.fc || 0; if (!s.fc) s.fcB = null; }
         if (p.id === myId && !s.init) { s.init = true; s.x = s.rx = p.x; s.y = s.ry = p.y; }
       }
@@ -206,6 +206,8 @@ function handle(m) {
     case 'ngbplop': nghPlop(m); break;
     case 'henopen': henOpened(m); break;
     case 'gst': gstNew(m); break;   // 🌼 guestview.js
+    case 'sea': svNew(m); break;   // 🛖 seafix.js
+    case 'seado': case 'seasay': case 'seatalk': sfMsg(m); break;   // 🐚 seafolk.js
     case 'week': wkNew(m); break;   // 🎬 weekview.js
     case 'cab': cabNew(m); break;   // 🕹️ cabview.js
     case 'cabgo': closePanel(); cabPlay(m); break;   // 🕹️ cabgames.js
@@ -229,7 +231,7 @@ function handle(m) {
     case 'proj': PROJ = m; if (panel?.kind === 'proj') refreshPanel(true); break;
     case 'tiles': for (const [x, y, c] of m.set || []) { postLaid(x, y); const r = G.map.tiles[y]; if (r) G.map.tiles[y] = r.slice(0, x) + c + r.slice(x + 1); } clearGroundCache(); GAT.clear(); PCACHE.clear(); buildMini(); break;   // 🏗️ the map changed (a town project was built)
     case 'storylog': STORYLOG = m; if (panel?.kind === 'storylog') refreshPanel(true); break;
-    case 'folksay': { const o = m.id != null && P.get(m.id); if (o) { o.bubble = m.text; o.bt = performance.now(); } else toast(m.text, '💞'); FX.play(m.mood === 'ok' ? 'click' : 'chime'); if (m.mood !== 'ok' && o) FX.float(o.x, o.y - 1.6, m.mood === 'love' ? '💖' : '💗', '#ff8fc0', .6); break; }
+    case 'folksay': { const o = m.id != null && P.get(m.id); if (o) { o.bubble = m.text; o.bt = performance.now() + 4500; } else toast(m.text, '💞'); FX.play(m.mood === 'ok' ? 'click' : 'chime'); if (m.mood !== 'ok' && o) FX.float(o.x, o.y - 1.6, m.mood === 'love' ? '💖' : '💗', '#ff8fc0', .6); break; }
     case 'frecs': FRECS = m.list || []; if (panel?.kind === 'fishrecs') refreshPanel(true); break;
     case 'egg': eggFx(m); break;
     case 'amb': ambStart(m); break;

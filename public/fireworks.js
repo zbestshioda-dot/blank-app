@@ -26,7 +26,7 @@ function fwText(s) {   // digits in dots, a cell apart, the middle at 0,0 (dots 
 }
 const FW_MIX = [['peony', 'red', 'gold'], ['double', 'blue', 'white'], ['peony', 'violet', 'pink'], ['ring', 'green', 'gold'], ['double', 'gold', 'red'], ['palm', 'gold', 'white'], ['peony', 'green', 'white'], ['ring', 'pink', 'violet'], ['heart', 'pink', 'pink'], ['star', 'gold', 'gold'], ['double', 'pink', 'white'], ['willow', 'gold', 'gold']];
 function fwShow(m) {
-  const T = performance.now() + 250, low = FX_LOW || townMotion.matches, add = (ms, [kind, a, b], u, v, s = 1, txt) => FWQ.push({ at: T + ms, kind, c: [a, b], u, v, s, txt, all: m.k === 'ny' });
+  const T = performance.now() + 250, low = FX_LOW || townMotion.matches, add = (ms, [kind, a, b], u, v, s = 1, txt) => FWQ.push({ at: T + ms, kind, c: [a, b], u, v, s, txt, all: m.k === 'ny' || m.sea });
   if (m.k === 'ny') {   // 🎇 the turn of the year: about 40 seconds
     const G = ['willow', 'gold', 'gold'], y = m.y - (window.LT_LANG === 'en' ? 543 : 0), year = ms => { add(ms, ['text', 'gold', 'gold'], .5, .3, 1, y); for (const u of [.14, .86]) add(ms + 150, G, u, .3, .9); };
     toast(`🎆 สวัสดีปีใหม่ ${y}!`, '🎆'); year(0);
@@ -39,7 +39,7 @@ function fwShow(m) {
     year(35200);
   } else {
     const f = G.fireworks?.[m.k]; if (!f) return;
-    toast(`🎆 ${m.n} จุดพลุ${f.name}ที่ลานน้ำพุ!`, '🎆');
+    if (!m.sea) toast(`🎆 ${m.n} จุดพลุ${f.name}ที่ลานน้ำพุ!`, '🎆');   // (sea = over the village on the water, a repair is done)
     const love = /💞/.test(m.n), H = [['heart', 'pink', 'pink'], ['heart', 'red', 'red'], ['double', 'pink', 'white'], ['peony', 'red', 'pink']];   // a wedding: hearts
     for (let i = 0; i < f.n; i++) add(i / f.n * f.dur * 1000 + fwRnd(0, 200), love && i % 3 ? H[i % 4] : fwPick(FW_MIX), fwRnd(.12, .88), fwRnd(.14, .44), fwRnd(.75, 1.1));
   }
