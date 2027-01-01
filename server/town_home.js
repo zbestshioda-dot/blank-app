@@ -93,7 +93,6 @@ function plotTick() {
   // a plot is kept 5 minutes after its owner disconnects (a phone dropping off the network no longer loses the house)
   houses.forEach((o, i) => { if (o && !o.bh && (!o.hown || !o.ws && now() - (o.lastOff || 0) > 5 * 60e3) && !plotBusy(i, o)) { houses[i] = null; o.house = -1; town.wdAt = 0; } });
   for (const a of online.values()) if (a.ws && a.house >= 0 && PLOT_AREAS[a.house].has(areaId(a))) a.homeT = now();   // last time at home
-  for (const n of town.bots()) { const h = n.bot.home; if (h.house >= 0) continue; const free = houses.map((o, i) => i).filter(i => !houses[i] && !plotBusy(i)); if (free.length > 2) { const i = pick(free); houses[i] = h; h.house = i; town.wdAt = 0; } }   // 🤖 AI players live in the village too (2 plots kept free for people)
   for (const a of online.values()) if (a.ws && a.hown && a.house < 0 && plotGive(a, inVillage(a)) >= 0 && a.wakeHome) { a.wakeHome = 0; const y = D.YARDS[a.house]; if (y) teleport(a, y.spawn.x, y.spawn.y); }
 }
 // 🏢 Life Condo: rent a room by the week at the lobby counter (for players without a house, or anyone who wants a flat in town).

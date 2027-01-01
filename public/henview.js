@@ -3,7 +3,7 @@
    and the hens that walk about beside the coop in the yard, seen by every visitor. Rules = server/hens.js, town_hens.js. Pictures: the owner's sheets, tools/cut_hens.py → bump HN_V.
    Nothing here tells from afar that eggs or a jar are ready (as with the crops, user-set 17 Dec): one goes and looks. Only the list "กลับมาแล้วเจออะไร" names five in the morning.
    (part of game.js: the server puts this file back at its `//#part henview.js` line) Look = public/css/henview.css, design docs/design/hens_jars.md */
-const HN_V = 1, HNW = { w: 768, h: 576 }, HN_ROW = { w: 0, b: 1, s: 2 }, HNZ = { v: null, im: {}, cv: null, g: null, h: [], fx: [], raf: 0, eat: 0, last: 0, near: null, say: null, sent: {} };
+const HN_V = 2, HNW = { w: 768, h: 576 }, HN_ROW = { w: 0, b: 1, s: 2 }, HNZ = { v: null, im: {}, cv: null, g: null, h: [], fx: [], raf: 0, eat: 0, last: 0, near: null, say: null, sent: {} };
 const hnImg = k => HNZ.im[k] ||= Object.assign(new Image(), { src: `assets/${k}.webp?v=${HN_V}` }), hnOk = i => i.complete && i.naturalWidth, hnMine = () => { const m = P.get(myId), A = m && areaOf(m.x, m.y); return A?.yard && A.house === me?.house ? A : null; };
 function henNew(m) { const was = HNZ.v; HNZ.v = m; HNZ.sent = {}; if (!was?.fed && m.fed && panel?.kind === 'hens') HNZ.eat = performance.now() + 7000; if (['hens', 'myhome'].includes(panel?.kind)) refreshPanel(true); }
 function henOpened(m) { HNZ.fx.push({ k: 'glass', id: m.id, n: m.n, sec: m.sec, x: hnJarX(m.i), y: 196, t: performance.now() }); FX.play(m.sec ? 'legend' : 'prize'); if (panel?.kind === 'hens') { panel.won = m; panel.jar = null; } }

@@ -3,7 +3,7 @@
 const D = require('./data'), EG = require('./eggs'), MR = require('./marry'), TM = require('./tomes'), VIP = require('./vip');
 module.exports = town => {
   const {
-    FOLK_DEF, ST, WED, accounts, addVirtue, admCol, adminBackupCmd, adminGangRestore, answerReq, areaId, blockOp, blocks, botHear, bots, broadcast,
+    FOLK_DEF, ST, WED, accounts, addVirtue, admCol, adminBackupCmd, adminGangRestore, answerReq, areaId, blockOp, blocks, bots, broadcast,
     byPhone, cd, chatLog, clean, cleanText, dayKey, dist, eggOf, ev, feed, folkAdd, folkBday, friendOf, funEgg, gangOf, gangOp, gdirty, goHome, hidden,
     hourNow, inJail, infoOf, isAdmin, isShut, joy, lk, mailTrim, markMe, mtMate, mtMsg, muted, nbWelcomeChat, now, npcs, online, phoneAct, photoAct, pick, quest,
     recentChat, reportPlayer, request, ritualLog, rnd, sees, send, sendRoster, sig0337, standUp, stat, sysMail, teleport, toast, tradeClose,
@@ -91,7 +91,7 @@ module.exports = town => {
         if (!cd(a, 'wchat', 3000)) return;
         const wm = { t: 'chat', w: 1, id: a.id, name: a.name, c: a.career, text, ts: now(), vl: VIP.lvOf(a.paidThb) || 0, vg: VIP.glowOn(a, now()) ? 1 : 0, ...(isAdmin(a) ? { adm: 1, ac: admCol(a) } : {}) };
         chatLog.push(wm); if (chatLog.length > 40) chatLog.shift();
-        for (const o of online.values()) if (!blocks(o, a)) send(o, wm); botHear(a, text, true); nbWelcomeChat(a);
+        for (const o of online.values()) if (!blocks(o, a)) send(o, wm); nbWelcomeChat(a);
         if (sig0337.until > now() && raw.includes('ฉันอยู่ตรงนี้')) { sig0337.until = 0; funEgg(a, 'signal_0337', { name: a.name }, true); feed(`📡✨ ${a.name} ตอบรับสัญญาณแทรก 03:37 เป็นคนแรกของเมือง!`); }
         runChatEgg(a, raw);
         return quest(a, 'chat');            // the chat box has no 'near' tab now, so town chat counts for the chat quests
@@ -102,7 +102,7 @@ module.exports = town => {
       runChatEgg(a, raw);
       let heard = 0;
       for (const o of online.values()) if (areaId(o) === here && dist(o, a) <= 14 && !blocks(o, a)) { send(o, msg); if (o !== a) heard++; }
-      const nb = bots().filter(n => n.area === here && dist(n, a) <= 14).length; heard += nb; botHear(a, text, false);
+      const nb = bots().filter(n => n.area === here && dist(n, a) <= 14).length; heard += nb;
       if (!heard) toast(a, 'ไม่มีใครอยู่ใกล้พอจะได้ยิน (โทรหาเพื่อนได้ใน 📱)', '💬', false);
       else if (cd(a, 'chatjoy', 20000, true)) joy(a, 2);
       return quest(a, 'chat');
@@ -179,8 +179,6 @@ module.exports = town => {
       const text = clean(m.text, 500), to = cleanText(m.to, 16);
       if (!isAdmin(a) && muted(a)) return;
       if (!text || !to) return toast(a, 'ใส่ชื่อผู้รับและข้อความ', '✉️', false);
-      const bm = bots().find(x => x.name === to);
-      if (bm) { if (!cd(a, 'mail', 5000)) return; stat(a, 'mails'); if (Math.random() < .6) setTimeout(() => { if (!a.ws) return; a.mail = [{ id: now() + '' + (town.mailSeq = (town.mailSeq + 1) % 1000), from: bm.name, text: pick(['ได้รับจดหมายแล้วนะ ขอบคุณที่ทักมา 😊', 'สวัสดีครับ ไว้เจอกันในเมืองนะ', 'ขอบคุณจ้า ว่างๆ ไปตกปลาด้วยกัน']), t: now(), read: 0 }, ...(a.mail || [])].slice(0, 50); markMe(a); send(a, { t: 'mail', list: a.mail }); toast(a, `📬 จดหมายใหม่จาก ${bm.name}`, '📬'); }, rnd(20, 60) * 1000); send(a, { t: 'mailsent', to: bm.name }); return toast(a, `ส่งข้อความถึง ${bm.name} แล้ว`, '✅'); }
       const o = [...accounts.values()].find(x => x.name === to);
       if (!o) return toast(a, `ไม่พบผู้เล่นชื่อ "${to}"`, '✉️', false);
       if (o === a) return toast(a, 'ส่งจดหมายถึงตัวเองไม่ได้', '✉️', false);

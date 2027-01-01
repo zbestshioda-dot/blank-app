@@ -3,9 +3,11 @@
    (part of game.js: the server puts this file back at its `//#part people.js` line, inside game.js's wrapper) Look = public/css/phone_windows.css */
 // somebody's face: f = { g, lk, of } as the server sends it (CTC.face in server/contacts.js) · 'me' · a friend's phone number
 const pplFace = (f, n, dot = '') => ctcFace(f && typeof f === 'object' ? JSON.stringify(f) : f || '', n, dot);
-const pplMe = () => ({ g: me.gender, lk: me.look || {}, of: P.get(myId)?.of || '' });
+const pplMe = () => ({ g: me.gender, lk: me.look || {}, of: P.get(myId)?.of || '', pic: myPic || 0, avp: myAvp });
+// another player's face from the town list: with their profile picture (photo or picked character), which the small round faces show first (ctcPaint in contacts.js)
+const pplOf = o => ({ g: o.g, lk: o.lk || {}, of: o.of || '', pic: o.pic || 0, avp: o.avp || '' });
 // a player who is in town right now, by name (chat lines and ranks only carry the name)
-const pplIn = n => { for (const o of P.values()) if (!o.npc && o.name === n) return { g: o.g, lk: o.lk || {}, of: o.of || '' }; return null; };
+const pplIn = n => { for (const o of P.values()) if (!o.npc && o.name === n) return pplOf(o); return null; };
 // several characters side by side: o = { bg: a backdrop of scenes.js, L: [{ f: face, n: name, m: what a tap does }], h: how tall they stand (share of the picture), d: how far their feet are below it }
 const pplPic = o => { const n = o.L.length, x = i => o.L[i].x ?? (n === 1 ? 50 : 50 + (i - (n - 1) / 2) * Math.min(24, 84 / n));
   return `<div class="ppl ${o.c || ''}"><canvas data-ppl="${esc(JSON.stringify({ bg: o.bg, h: o.h, d: o.d, L: o.L.map((p, i) => ({ ...p.f, x: x(i), k: p.k })) }))}"></canvas>${o.L.map((p, i) => p.n ? `<${p.m ? `button data-m="${svJ(p.m)}"` : 'span'} class="pplN" style="left:${x(i)}%;--w:${Math.min(30, 92 / n)}%"><b data-raw>${esc(p.n)}</b></${p.m ? 'button' : 'span'}>` : '').join('')}</div>`; };

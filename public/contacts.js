@@ -40,7 +40,10 @@ function ctcCall() {
 function ctcAsk(key) { const t = performance.now(); if (key === CTC_KEY && t - CTC_ASK < 60e3) return; CTC_KEY = key; CTC_ASK = t; setTimeout(() => send({ t: 'ctc' }), 0); }
 function ctcFaces(m) { CTC_FACE = new Map(m.v.map(f => [f.p, f])); const b = $('#panelBody'); if (b) ctcBind(b); }
 function ctcPaint(c) {
-  if (!c.isConnected) return; const k = c.dataset.cf, f = k === 'me' ? { g: me.gender, lk: me.look || {}, of: P.get(myId)?.of || '' } : k[0] === '{' ? JSON.parse(k) : CTC_FACE?.get(k); if (!f) return;
+  if (!c.isConnected) return; const k = c.dataset.cf, f = k === 'me' ? pplMe() : k[0] === '{' ? JSON.parse(k) : CTC_FACE?.get(k); if (!f) return;
+  if (!c._no && (f.pic || avPk(f.avp))) {   // 🙂 their profile picture, if they have one, or the face of their character (1 Jan, user)
+    const i = new Image(), b = c.parentNode; i.alt = ''; i.onerror = () => { c._no = 1; b.style.background = ''; i.replaceWith(c); ctcPaint(c); }; i.src = facePic(f.pic, '', f.g, f.avp); if (!f.pic) b.style.background = avBg('', f.avp); c.replaceWith(i); b.classList.add('ok'); return;
+  }
   const key = JSON.stringify([f.g, f.lk, f.of]), S = c.width; let t = CTC_CV.get(k);
   if (t?.key !== key) {
     const sh = OUTFIT_SHEET[G.outfitDefs?.[f.of]?.base || f.of];

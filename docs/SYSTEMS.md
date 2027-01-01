@@ -49,7 +49,8 @@ Where a line names one of the big files that were cut again on 26 Dec, find the 
 - `gacha.js` (🎱 gacha machine: prizes, chances, the sure 60th, ⭐ for doubles; no admin outfits, nothing that flies; `gachaOn` = open for everyone, else admins only; that switch also starts the launch: letter with 1 free ticket once per account, tag + card in the 💎 shop, big prizes told to the town)
 - `fest.js` (🎉 festival calendar, New Year's midnight on the second)
 - `pool.js` (🏊 park pool: who may be where)
-- `bots.js` (AI players: names, lines, replies, energy/xp, what others see)
+- `sims.js` + `simwalk.js` (🚶 1 Jan, user ask, in place of the AI players `bots.js`: 12 passers-by without a name, 4 at night, who live like in The Sims. Needs food / rest / fun / soc + a trait → `choose` → a bite, a bench, a ride, the pier, a shop, work, a chat. Roster `npc: 1, cw: 1` → client `p.crowd`: no name tag, no tap, never counted or listed as a player; never appear or vanish within sight. Thoughts over the head = message `sim`, not in the chat log. The townsfolk use the same needs in their free hours: `folkWish` in `town_npcs.js`, their timetable in `folklife.js` comes first. Tests `sims.test.js`, `folktrip.test.js`)
+- Small round faces of players (`pplFace` / `ctcFace`, 1 Jan, user ask) show the profile picture first (`pic`, `avp` in the roster and in `contacts.js` `face`), else the character's face: give them `pplOf(player)`, never a hand-made `{ g, lk, of }`
 - `lk.js` (🏮 Loy Krathong: rewards, float together)
 - `wauc.js` (🔨 warehouse auction lots + winner)
 - `kitchen.js` (🍳 cooking battle stations + timers)

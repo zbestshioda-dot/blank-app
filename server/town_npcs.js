@@ -1,7 +1,7 @@
 'use strict';
 // 🚶 the townsfolk's day and walks, job workers, AI players, พี่คลื่น: what runs in town. Rules = the files required here. Moved out of index.js (how it is joined: server/cmd.js `join`);
 // a value index.js replaces is read and written as `town.name`, so is what a part further down the list in index.js gives.
-const BOTS = require('./bots'), D = require('./data'), FLIFE = require('./folklife'), KLUN = require('./klun'), QUIET = require('./quiet'), S3 = require('./season3'),
+const D = require('./data'), FLIFE = require('./folklife'), KLUN = require('./klun'), SIMS = require('./sims'), QUIET = require('./quiet'), S3 = require('./season3'),
   fs = require('fs'), path = require('path');
 module.exports = town => {
 const {
@@ -158,7 +158,19 @@ function folkHousingNext(n, hs) {
     const benches = D.STATIONS.filter(s => s.type === 'seat' && s.area === 'housing');
     if (benches.length) { const b = benches[Math.abs(n.id) % benches.length]; return [b.x, b.y + .4]; }
   }
-  return pick(hs).map(v => v + .5);
+  return folkWish(n) || pick(hs).map(v => v + .5);
+}
+// 🍜😴💬 their free hours follow what they need, like the passers-by (sims.js, 1 Jan): a bite, a rest by a bench, something fun, a word with somebody. null = just stroll
+const WISH = { eat: ['restaurant', 'bakery', 'cstore'], shop: ['arcade', 'fashion', 'flower', 'pet1', 'furnshop'] };
+function folkWish(n) {
+  const t = now(), s = n.sim ||= SIMS.fresh(); SIMS.tick(s, Math.min(600, (t - (n.simT || t)) / 1000)); n.simT = t;
+  const k = SIMS.choose(s, n.area === 'town' ? ['eat', 'shop', 'sit', 'chat', 'walk'] : ['sit', 'chat', 'walk']), need = SIMS.DO[k][0]; let g = null;
+  if (WISH[k]) { const d = pick(PUBLIC_DOORS.filter(d => WISH[k].includes(d.bld) && buildingOpen(d.bld))); if (d) { n.goingIn = d; g = [d.x, d.y]; } }
+  if (k === 'sit') { const L = D.STATIONS.filter(q => q.type === 'seat' && q.area === n.area).sort((a, b) => dist(a, n) - dist(b, n)).slice(0, 5); g = L.length ? standNear(n.area, pick(L).x, pick(L).y + .6) : null; }
+  if (k === 'chat') { const o = npcs.filter(o => o !== n && (o.folk || o.bot) && o.fid !== 'choei' && !o.away && !o.inside && !o.pose && !(o.hold > t) && o.area === n.area && dist(o, n) < 20).sort((a, b) => dist(a, n) - dist(b, n))[0];
+    if (o) { g = standNear(n.area, o.x + (n.x < o.x ? -1 : 1), o.y); if (g) { const w = dist(n, o) * 1.6 / n.speed; o.hold = t + Math.min(20, w + 8) * 1000; n.meets = o; } } }
+  if (!g) return null;
+  s[need] = Math.min(100, s[need] + 70); s.last = k; if (k !== 'chat') say(n, SIMS.DO[k][2]); return g;
 }
 function folkNext(n, spots) {
   const sl = folkSlot(n);
@@ -174,6 +186,7 @@ function folkNext(n, spots) {
     if (n.inside) { n.leaving = true; return [n.inside.room.exit.x, n.inside.room.exit.y]; }
     if (room) { n.goingIn = d; return [d.x, d.y]; }
   }
+  if (!n.inside) { const g = folkWish(n); if (g) return g; }
   if (sl?.[1] === 'hang' && !n.inside) {
     const near = spots.filter(([x, y]) => sl[2].some(id => { const st = ST[id]; return st && Math.hypot(st.x - x, st.y - y) < 9; }));
     if (near.length && Math.random() < .8) return pick(near);
@@ -190,6 +203,7 @@ function folkNext(n, spots) {
 }
 // called when a townsperson reaches the end of its walk: step through a door if that was the plan
 function folkArrive(n) {
+  if (n.meets) { const o = n.meets; n.meets = null; if (npcs.includes(o) && o.area === n.area && dist(o, n) < 2.6) { faceTo(n, o); faceTo(o, n); n.hold = o.hold = now() + 7000; say(n, '👋'); setTimeout(() => say(o, pick(['😄', '💬', '🎵'])), 2500); } }
   if (n.quick) { n.quick = 0; if (!n.goingIn && !n.leaving && !n.gateTo) { n.wait = .3; return true; } }
   if (n.gateTo) { const G = D.GATES[n.gateTo], to = n.gateTo; n.gateTo = null; if (!G) return false; n.area = to === 'housing_in' ? 'housing' : 'town'; n.x = G.x; n.y = G.y; n.wait = rnd(1, 3); town.npcRosterDirty = true; return true; }
   if (n.goingIn) {
@@ -207,175 +221,17 @@ function folkArrive(n) {
   return false;
 }
 // ------------------------------------------------------------------ AI players
-// 3–6 make-believe townspeople who behave like players: they come and go, walk to a job's staff to apply,
-// go to work, fish, shop, take a break, chat (and answer when you talk to them). They show up as ordinary
-// online players everywhere (roster, map, online count, profiles); they just never trade or take calls.
-const BOT_VEHS = BOTS.vehs(D.VEHICLES);
-const BOT_FITS = BOTS.fits(D.OUTFITS, k => fs.existsSync(path.join(__dirname, '../public/assets/pchar', k + '.webp')));
-const BOT_JOBS = Object.keys(D.CAREERS).filter(k => k !== 'none' && ST['staff_' + k] && (D.AREAS.find(r => r.id === ST['staff_' + k].area)?.kind === 'room' || ST['staff_' + k].area === 'town'));
-const { OFF: BOTS_OFF, TALK: BOTS_TALK, SAY: BOT_SAY } = BOTS;
-let botSeq = 0, botWant = 0, botEventAt = now() + (BOTS_OFF ? 0 : 20000), botWorldAt = now() + 90000;
-const bots = () => npcs.filter(n => n.bot);
-const botById = id => npcs.find(n => n.bot && n.id === id);
+// the passers-by with needs of their own: simwalk.js (rules: sims.js)
 // nearest free tile to a point inside an area (somewhere a bot can stand)
 function standNear(area, x, y) {
   let best = null, bd = 1e9;
   for (const [tx, ty] of walkableIn(area)) { const d = Math.hypot(tx + .5 - x, ty + .5 - y); if (d < bd && d > .6) { bd = d; best = [tx + .5, ty + .5]; } }
   return best;
 }
-const stepAt = (st, d, stay, say) => { const s = ST[st]; if (!s) return null; const p = standNear(s.area, s.x, s.y + .8); return p && { area: s.area, x: p[0], y: p[1], d, stay, say, st }; };
-// 🪑🎠 a break like a player's: sit on a free town bench, or (tired) ride the park to win energy back
-const BOT_FUN = ['carousel', 'ferris', 'coaster'];
-function botRest(n, fun) {
-  if (fun) {
-    const k = pick(BOT_FUN), R = D.RIDES[k], used = [...online.values(), ...bots()].filter(o => o.fun?.k === k);
-    const s = ST['ride_' + k]; if (s && used.length < R.cap) { const p = standNear(s.area, s.x, s.y + 1.2); if (p) return { area: s.area, x: p[0], y: p[1], d: 'ride', k, st: s.id, stay: R.mins * 60 * rnd(.6, 1) }; }
-  }
-  const taken = new Set([...online.values()].map(o => o.seat).concat(bots().map(o => o.bot.seat)));
-  const seats = D.STATIONS.filter(s => s.type === 'seat' && s.area === n.area && !taken.has(s.id)).sort((a, b) => dist(a, n) - dist(b, n)).slice(0, 6);
-  const s = pick(seats), p = s && standNear(s.area, s.x, s.y + .6);
-  return p && { area: s.area, x: p[0], y: p[1], d: 'sit', st: s.id, stay: rnd(20, 90) };
-}
-// what a bot does next: get a job first, then mostly work, with breaks for fishing, shopping and hanging around
-function botPlan(n) {
-  const b = n.bot, plan = [];
-  if (n.area === 'housing') { const s = stepAt('gate_town_h', 'gate', 0); if (s) { s.to = 'town_from_housing'; b.plan = [s]; return; } }
-  const hi = b.home?.house;
-  if (hi >= 0 && Math.random() < .18) {   // 🏡 goes home a while: through the village gate, in at the front door
-    const g = stepAt('gate_housing', 'gate', 0), d = stepAt('door_house' + hi, 'home', rnd(60, 240)), back = stepAt('gate_town_h', 'gate', 0);
-    if (g && d && back) { g.to = 'housing_in'; back.to = 'town_from_housing'; d.hi = hi; b.plan = [g, d, back]; return; }
-  }
-  const tired = b.en < 35;
-  if (tired || Math.random() < .14) { const s = botRest(n, tired ? Math.random() < .75 : Math.random() < .3); if (s) { b.plan = [s]; return; } }
-  if (n.c === 'none' || Math.random() < .04) {
-    const job = pick(BOT_JOBS.filter(j => j !== n.c));
-    const s = job && stepAt('staff_' + job, 'apply', rnd(3, 6)); if (s) { s.job = job; plan.push(s); }
-  }
-  const r = Math.random(), work = D.CAREERS[plan[0]?.job || n.c]?.where;
-  if (work && r < .55) { const s = stepAt(work, 'work', rnd(40, 110)); if (s) plan.push(s); }
-  else if (r < .72) { const s = stepAt(pick(['pier_l1', 'pier_l2', 'pier_s1', 'pier_s2']), 'fish', rnd(30, 70)); if (s) plan.push(s); }
-  else if (r < .9) {
-    const d = pick(PUBLIC_DOORS.filter(s => buildingOpen(s.bld)));
-    const rm = d && ROOM[d.to], w = rm && walkableIn(rm.id); if (w?.length) { const [x, y] = pick(w); plan.push({ area: rm.id, x: x + .5, y: y + .5, d: 'shop', stay: rnd(8, 20) }); }
-  }
-  if (!plan.length) { const [x, y] = pick(walkableIn('town')); plan.push({ area: 'town', x: x + .5, y: y + .5, d: 'idle', stay: rnd(2, 6) }); }
-  b.plan = plan;
-}
-function botNext(n) {
-  const b = n.bot; if (n.away) { n.away = false; town.npcRosterDirty = true; }   // back out of the house
-  if (!n.pose && inArena(n.x, n.y)) { const s = ST.ride_bumper; if (s) { n.x = s.x; n.y = s.y; town.npcRosterDirty = true; } }   // 🚗 let out of the closed arena
-  if (n.pose) { n.pose = null; n.fun = null; b.seat = null; if (b.back) { n.x = b.back[0]; n.y = b.back[1]; } town.npcRosterDirty = true; }   // get up off the bench / ride
-  if (!b.plan.length) botPlan(n);
-  const s = b.plan[0];
-  b.pace = rnd(.97, 1.03);   // about a player's pace
-  if (n.area === s.area) {
-    if (s.d !== 'stroll' && Math.hypot(s.x - n.x, s.y - n.y) > 18 && Math.random() < .5) {   // 🚶 not a beeline: wander via a spot off the straight line, sometimes stop and look around
-      const mx = (n.x + s.x) / 2 + rnd(-8, 8), my = (n.y + s.y) / 2 + rnd(-6, 6), w = walkableIn(n.area).filter(([x, y]) => Math.abs(x - mx) < 4 && Math.abs(y - my) < 4);
-      if (w.length) { const [x, y] = pick(w); b.plan.unshift({ area: n.area, x: x + .5, y: y + .5, d: 'stroll', stay: 0 }); return [x + .5, y + .5]; }
-    }
-    return [s.x, s.y];
-  }
-  if (n.inside) { n.leaving = true; return [n.inside.room.exit.x, n.inside.room.exit.y]; }
-  const door = PUBLIC_DOORS.find(d => d.to === s.area && buildingOpen(d.bld));
-  if (!door) { b.plan.shift(); return null; }
-  n.goingIn = door; return [door.x, door.y];
-}
-// reached the end of a walk: if it was the plan's spot, do the thing there and stay a while
-function botArrive(n) {
-  const b = n.bot, s = b.plan[0];
-  if (!s || n.area !== s.area || Math.hypot(n.x - s.x, n.y - s.y) > 1) return .4;
-  b.plan.shift();
-  if (s.d === 'apply') { n.c = s.job; b.xp = 0; b.lv = 1; botSay(n, pick([`สมัครเป็น${D.CAREERS[s.job].name}แล้ว!`, `ได้งาน${D.CAREERS[s.job].name}แล้ว เย้`, 'สมัครงานเรียบร้อย'])); town.npcRosterDirty = true; }
-  if (s.d === 'work' || s.d === 'fish') b.busy = { d: s.d, until: now() + s.stay * 1000 };
-  if (s.d === 'gate') { const G = D.GATES[s.to]; if (G) { n.area = s.to === 'housing_in' ? 'housing' : 'town'; n.x = G.x; n.y = G.y; town.npcRosterDirty = true; } return .5; }
-  if (s.d === 'home' && b.home.house === s.hi) { n.away = true; town.npcRosterDirty = true; }   // 🚪 went inside (hidden until they come out)
-  if (s.d === 'afk') { b.afk = now() + s.stay * 1000; town.npcRosterDirty = true; }
-  if (s.d === 'sit' || s.d === 'ride') {
-    const st = ST[s.st], R = s.k && D.RIDES[s.k], riders = R ? [...online.values(), ...bots()].filter(o => o.fun?.k === s.k) : [];
-    if (!st || (R ? riders.length >= R.cap : [...online.values()].some(o => o.seat === st.id) || bots().some(o => o !== n && o.bot.seat === st.id))) return rnd(1, 3);   // taken meanwhile: move on
-    b.back = [n.x, n.y]; n.x = st.x; n.y = st.y;
-    if (R) { const used = new Set(riders.map(o => o.fun.slot)); let slot = 0; while (used.has(slot)) slot++; n.pose = 'fun'; n.fun = { k: s.k, slot }; } else { n.pose = 'seat'; b.seat = st.id; }
-    town.npcRosterDirty = true;
-  }   // 💤 stands still, "away from screen"
-  return s.stay;
-}
-function botSay(n, text) {
-  if (!BOTS_TALK) return;
-  const msg = { t: 'chat', id: n.id, name: n.name, c: n.c, text, ts: now() };
-  for (const o of online.values()) if (areaId(o) === n.area && dist(o, n) <= 14) send(o, msg);
-}
-function botJoin(quiet) {
-  const name = BOTS.name(new Set(bots().map(n => n.name)));
-  if (!name) return;
-  const sp = standNear('town', D.SPAWN.x + rnd(-3, 3), D.SPAWN.y + rnd(-2, 2)) || [D.SPAWN.x, D.SPAWN.y];
-  const g = Math.random() < .5 ? 'f' : 'm', { days, lv, worth } = BOTS.profile(), sty = BOTS.style(worth, BOT_VEHS, BOT_FITS);
-  const n = { id: -(500 + botSeq++), bot: { plan: [], ...sty, sp: 0, pace: 1, en: rnd(40, 100), xp: rnd(0, 1), lv, days, worth, fishLv: rint(1, 3), title: Math.random() < .2 ? pick(D.ACHIEVEMENTS.filter(x => x.r <= 2 && !x.nt)) : null },
-    name, area: 'town', x: sp[0], y: sp[1], f: 6, path: [], wait: rnd(.5, 1.5), g, look: randLook(), speed: BOTS.walkSpeed(SPEED), pickedAt: 0,
-    c: Math.random() < .5 ? 'none' : pick(BOT_JOBS) };
-  if (n.c === 'none') n.bot.lv = 1;
-  n.bot.sp = n.speed;
-  const fk = Object.keys(D.FURNITURE).filter(k => k !== 'sbed' && !D.FURNITURE[k].py && (D.FURNITURE[k].price || 0) <= 8000);
-  n.bot.home = { bh: 1, id: n.id, name, house: -1, hown: { style: 0, tier: 0, lv: rint(1, 6) }, furniture: [...new Set(Array.from({ length: rint(4, 9) }, () => pick(fk)))], fpos: {}, hlv: 0, yz: [], ycrops: {}, hdeco: {} };
-  n.next = () => botNext(n); n.stay = () => botArrive(n);
-  npcs.push(n); town.npcRosterDirty = true;
-  if (!quiet) feed(`👋 ${name} เข้าเมือง`);
-}
-function botLeave(n, quiet) {
-  const i = npcs.indexOf(n); if (i < 0) return;
-  npcs.splice(i, 1); town.npcRosterDirty = true; const h = n.bot.home; if (h.house >= 0 && houses[h.house] === h) { houses[h.house] = null; town.wdAt = 0; } h.house = -1;
-  if (!quiet) feed(`🚪 ${n.name} ออกจากเมือง`);
-}
-// every so often someone logs off or a new one arrives, keeping 3–6 around; bots level up and chat
-let botLastT = now();
-function botTick(t) {
-  const dt = Math.min(2, (t - botLastT) / 1000); botLastT = t;
-  for (const n of bots()) {
-    const b = n.bot;
-    if (b.busy && t > b.busy.until) b.busy = null;
-    if (b.afk && t > b.afk) { b.afk = 0; town.npcRosterDirty = true; }
-    const rd = b.veh && n.area === 'town' && !n.inside ? b.veh : '';   // 🛵 rides outdoors only, like players
-    if (rd !== (b.rd || '')) { b.rd = rd; town.npcRosterDirty = true; }
-    n.speed = b.sp * (b.pace || 1) * (rd ? D.VEHICLES[rd].speed : 1);
-    b.en = BOTS.energy(b.en, dt, n.pose, b.busy?.d);   // ⚡ tires out like a player, rests to fill up
-    if (b.busy?.d === 'work' && n.c !== 'none' && Math.random() < dt / 60) {                 // about one bit of work a minute, levels slow down like a player's
-      b.xp += BOTS.xpStep(b.lv);
-      if (b.xp >= 1) { b.xp = 0; b.lv++; town.npcRosterDirty = true; if (Math.random() < .5) botSay(n, pick(['เลเวลอัปแล้ว! 🎉', `Lv.${b.lv} แล้ว เย้`, 'อัปเลเวลอีกแล้ว 😆'])); }
-    }
-    if (Math.random() < dt / 150) botSay(n, pick(Math.random() < .5 ? BOT_SAY.any : BOT_SAY[n.c] || BOT_SAY.any));
-  }
-  if (t > botWorldAt) {
-    botWorldAt = t + rnd(120, 300) * 1000;
-    const n = pick(bots());
-    if (BOTS_TALK && n && online.size) { const wm = { t: 'chat', w: 1, id: n.id, name: n.name, c: n.c, text: pick([...BOT_SAY.any, ...(BOT_SAY[n.c] || [])]), ts: now() }; chatLog.push(wm); if (chatLog.length > 40) chatLog.shift(); broadcast(wm); }
-  }
-  if (t > botEventAt) {
-    botEventAt = t + rnd(40, 120) * 1000;
-    // 🤖 a quiet town gets 3–6 AI players; they come and go one at a time (never vanishing right next to a player)
-    const real = [...online.values()].filter(o => !isAdmin(o)).length;
-    botWant = BOTS_OFF ? 0 : BOTS.want(real, botWant);
-    if (BOTS_OFF) { for (const n of bots()) botLeave(n, true); return; }   // 🚫 AI players removed (user-set 6 Dec): all leave quietly, none come back
-    const have = bots().length;
-    if (have < botWant) botJoin(true);
-    else if (have > botWant) {
-      const away = bots().filter(n => !n.inside && ![...online.values()].some(o => areaId(o) === n.area && dist(o, n) < 16));
-      if (away.length) botLeave(pick(away), true);
-    }
-  }
-}
-// a player said something near a bot (or named it in world chat): it answers after a moment, like a person typing
-function botHear(a, text, world) {
-  if (!BOTS_TALK) return;
-  const cand = world ? bots().filter(n => text.includes(n.name)) : bots().filter(n => n.area === areaId(a) && dist(n, a) <= 8);
-  const n = pick(cand); if (!n || n.bot.replyAt > now() || (!world && Math.random() < .35)) return;
-  n.bot.replyAt = now() + 6000;
-  const line = BOTS.reply(text);
-  setTimeout(() => {
-    if (!npcs.includes(n)) return;
-    if (world) { const wm = { t: 'chat', w: 1, id: n.id, name: n.name, c: n.c, text: `@${a.name} ${line}`, ts: now() }; chatLog.push(wm); if (chatLog.length > 40) chatLog.shift(); broadcast(wm); }
-    else botSay(n, line);
-  }, rnd(1500, 4000));
-}
-const botPub = n => BOTS.pub(n, D.CAREERS);
+// a thought or a word over somebody's head, for whoever is near
+const say = (n, text) => { const msg = { t: 'sim', id: n.id, text }; for (const o of online.values()) if (areaId(o) === n.area && dist(o, n) <= 14) send(o, msg); };
+const botSay = (n, text) => { for (const o of online.values()) if (areaId(o) === n.area && dist(o, n) <= 14) send(o, { t: 'chat', id: n.id, name: n.name, text, ts: now(), npc: 1 }); };   // ตาผล says thanks for alms
+const { bots, botTick, botPub } = require('./simwalk')({ npcs, ST, ROOM, PUBLIC_DOORS, SPEED, online, areaId, buildingOpen, dirty: () => { town.npcRosterDirty = true; }, dist, faceTo, hourNow, inArena, isAdmin, now, pick, randLook, rnd, say, standNear, walkableIn });
 
 // worker NPCs: where they walk and what they do there (only while no player has that job)
 const ST_XY = id => { const s = ST[id]; return s ? [s.x, s.y] : null; };
@@ -455,7 +311,7 @@ function klunRun(n, a) {   // someone spoke to him: a word, and he is gone (out 
 }
 
 return {
-  FOLK_DEF, UMB, areaPts, botById, botHear, botPub, botSay, botTick, bots, folkArrive, folkDoing, folkPlan, klunRun, npcs, randLook, routeTo, sees, standNear, umbNpc,
+  FOLK_DEF, UMB, areaPts, botPub, botSay, botTick, bots, folkArrive, folkDoing, folkPlan, klunRun, npcs, randLook, routeTo, sees, standNear, umbNpc,
   umbTick, walkableIn, workerOn,
 };
 };

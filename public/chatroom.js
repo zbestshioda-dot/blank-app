@@ -21,7 +21,7 @@ function chatPanel() {
   const tab = k => [k, '', CR_ROOM[k][0], { fn: 'chatTab', tab: k }];
   const face = r === 'sys' ? '' : [...P.values()].filter(x => !x.npc && x.id !== myId && (r === 'world' || r === 'near' && Math.hypot(x.x - me.x, x.y - me.y) < 14)).slice(0, 14);
   return `<h2>แชท</h2><div class="fk fkCh cr-${r}">${fkTabBar(['world', 'near', ...gang ? ['gang'] : [], 'sys'].map(tab), r)}
-    <div class="crT">${face?.length ? `<div>${face.map(x => `<button data-m="${svJ({ fn: 'modProf', pid: x.id })}" aria-label="${esc(x.name)}">${pplFace({ g: x.g, lk: x.lk || {}, of: x.of || '' }, x.name, x.afk ? 'on afk' : 'on')}</button>`).join('')}</div>` : ''}<small>${r === 'world' ? `${R[1]} · ออนไลน์ ${crOn()} คน` : r === 'near' && !face.length ? 'ตอนนี้ไม่มีใครอยู่ใกล้ๆ' : R[1]}</small></div>
+    <div class="crT">${face?.length ? `<div>${face.map(x => `<button data-m="${svJ({ fn: 'modProf', pid: x.id })}" aria-label="${esc(x.name)}">${pplFace(pplOf(x), x.name, x.afk ? 'on afk' : 'on')}</button>`).join('')}</div>` : ''}<small>${r === 'world' ? `${R[1]} · ออนไลน์ ${crOn()} คน` : r === 'near' && !face.length ? 'ตอนนี้ไม่มีใครอยู่ใกล้ๆ' : R[1]}</small></div>
     <div id="chatMsgs">${chatHtml()}</div>
     ${r === 'sys' ? '' : `<div class="crQ">${CR_SAY[r].map(t => `<button data-m="${svJ({ fn: 'crSay', v: t })}">${t}</button>`).join('')}${['😄', '👋', '❤️', '🙏', '😭'].map(t => `<button class="e" data-m="${svJ({ fn: 'crSay', v: t, add: 1 })}">${t}</button>`).join('')}</div>
     <form id="chatForm"><input id="chatIn" maxlength="120" placeholder="${R[2]}" autocomplete="off" enterkeyhint="send"><button type="submit" aria-label="ส่ง"></button></form>`}</div>`;
