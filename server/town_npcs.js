@@ -258,7 +258,7 @@ WORKERS.forEach((w, i) => {
     g: w.g || 'm', look: { ...randLook(), ...(w.look || {}) }, speed: w.speed || 1.3, pose: null,
     next: () => { const p = w.pts(); return p.length ? pick(p) : null; }, stay: w.stay });
 });
-const workerOn = n => !!n.worker && (n.worker.always || ![...online.values()].some(a => a.career === n.worker.career && !a.down));
+const workerOn = n => !!n.worker && (n.worker.always || ![...online.values()].some(a => a.career === n.worker.career && !a.ai && !a.down));
 // the NPC doctor: treats waiting patients when no player doctor is around
 function npcDoctor(n) {
   if (n.busyT > now() || [...online.values()].some(a => a.career === 'doctor' && !a.down)) return;   // player doctors get the patients

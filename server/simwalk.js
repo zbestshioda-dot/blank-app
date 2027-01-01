@@ -84,7 +84,7 @@ module.exports = ({ npcs, ST, ROOM, PUBLIC_DOORS, SPEED, online, areaId, buildin
       if (b.seat && [...online.values()].some(o => o.seat === b.seat)) n.wait = 0;   // a player sits down here: up and on
     }
     if (t < nextAt) return;
-    const w = S.want([...online.values()].filter(o => !isAdmin(o)).length, hourNow()); nextAt = t + (all.length < w - 6 ? rnd(.5, 1.5) : all.length < w ? rnd(1.5, 4) : rnd(20, 50)) * 1000;
+    const w = S.want([...online.values()].filter(o => !isAdmin(o) && !o.ai).length, hourNow()); nextAt = t + (all.length < w - 6 ? rnd(.5, 1.5) : all.length < w ? rnd(1.5, 4) : rnd(20, 50)) * 1000;
     if (all.length < w) return add();
     const L = all.filter(n => !(n.hold > t) && !near(n.area, n, 18)); if (L.length && (all.length > w || Math.random() < .3)) { npcs.splice(npcs.indexOf(pick(L)), 1); dirty(); }   // home; never while somebody is looking
   }

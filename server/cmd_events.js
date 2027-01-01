@@ -59,7 +59,7 @@ module.exports = town => {
     frecs: (a, m) => send(a, recView()),
     cal: (a, m) => {                            // 📅 phone app: every timed event in one place
       wkAucTick(); mayorRoll(); const th = thNow(), wk = weekKey(), today20 = Date.parse(th.day + 'T20:00:00+07:00');
-      const top = HM.board([...accounts.values()], wk, 1)[0], run = MY.posters(town.elect.c, voteCount(), l => faceOf(accounts.get(l)));
+      const top = HM.board(town.people(), wk, 1)[0], run = MY.posters(town.elect.c, voteCount(), l => faceOf(accounts.get(l)));
       return send(a, { t: 'cal', fc: town.fc ? { end: town.fc.end } : { at: now() < today20 ? today20 : today20 + 864e5 }, prize: FC.prizes[0], join: FC.join, min: FC.min, weekEnd: aucEnds(),
         auc: town.auc?.lot ? { name: D.FURNITURE[town.auc.lot].name, spr: D.FURNITURE[town.auc.lot].spr, bid: town.auc.bid, by: town.auc.name } : null, home: top || null, lotto: lottoNext()[1], lottoP: 15 * D.DAY_MS, xmas: CR.thMonth() === 12,
         fests: CALN.fests([...D.FESTS, { ...D.LK, icon: '🏮', name: 'ลอยกระทง' }], FEST.range, now()), nm: NM.wins, dist: DSC.hour, elect: { end: CALN.electEnd(wk, MAYOR.weeks), n: run.length, lead: run[0] ? { n: run[0].n, f: run[0].f } : null }, coup: coupleTop()[0] || null });

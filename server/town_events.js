@@ -14,7 +14,7 @@ let paperRich = { d: '', top: [] };
 const paperSeen = l => { if (l.startsWith('npc:')) { const f = town.FOLK_DEF[l.slice(4)]; return f ? { n: f.name.replace(/\s*\(.*$/, ''), g: f.g, lk: NLOOK.vary({ ...f.look }, f.id + f.name, f.g, f.name), of: town.npcs.find(x => x.fid === f.id)?.of || '' } : null; } const o = accounts.get(l); return o && !o.ban ? { n: o.name, g: o.gender, lk: o.look, of: town.outfitOf(o) } : null; };
 function paperView() {
   const d = town.dayKey();
-  if (paperRich.d !== d) paperRich = { d, top: [...accounts.values()].filter(o => !isAdmin(o) && !o.ban).map(o => [o.name, Math.round((o.money || 0) + (o.bank || 0)), lk(o)]).sort((p, q) => q[1] - p[1]).slice(0, 3) };
+  if (paperRich.d !== d) paperRich = { d, top: town.people().filter(o => !isAdmin(o) && !o.ban).map(o => [o.name, Math.round((o.money || 0) + (o.bank || 0)), lk(o)]).sort((p, q) => q[1] - p[1]).slice(0, 3) };
   return PAPER.view({ logs: town.paperLogs, who: town.paperWho, ads: town.paperAds, today: d, rich: paperRich.top, seen: paperSeen, bday: Object.values(town.FOLK_DEF).filter(town.folkBday).map(def => def.name.replace(/\s*\(.*$/, '')) });
 }
 // 🏮 night market at the square, 12:00–13:00 and 21:00–22:00 Thai time (stock refills each round): a few things in limited stock for the whole town + a lucky bag

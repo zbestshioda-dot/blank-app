@@ -47,7 +47,7 @@ function gachaOp(a, m) {
   for (const r of res) {
     const [k, id] = r.k.split(':'), f = GC_F[k]; if (r.d || k === 's') continue;   // ⭐ are already counted
     if (k === 'm') { a.money += r.n; ledAdd(a, r.n, '🎱 ตู้กาชา'); } else if (k === 'i') town.addItem(a, id, r.n);
-    else { if (!(a[f] || []).includes(id)) a[f] = [...(a[f] || []), id]; if (r.c === 3 && town.gachaOn && !isAdmin(a)) setTimeout(() => { broadcast({ t: 'gwin', id: a.id, n: a.name, k: r.k }); feed(k === 'w' ? `🏆 ${a.name} ได้รางวัลใหญ่สุดของตู้กาชา: ${GC_D[k][id].name}!` : `🎱 ${a.name} ได้${GC_D[k][id].name}จากตู้กาชา!`); }, res.length > 1 ? 8000 : 4000); }   // (the town hears it once the capsules are open: not before the winner)
+    else { if (!(a[f] || []).includes(id)) a[f] = [...(a[f] || []), id]; if (r.c === 3 && town.gachaOn && !isAdmin(a) && !a.ai) setTimeout(() => { broadcast({ t: 'gwin', id: a.id, n: a.name, k: r.k }); feed(k === 'w' ? `🏆 ${a.name} ได้รางวัลใหญ่สุดของตู้กาชา: ${GC_D[k][id].name}!` : `🎱 ${a.name} ได้${GC_D[k][id].name}จากตู้กาชา!`); }, res.length > 1 ? 8000 : 4000); }   // (the town hears it once the capsules are open: not before the winner)
   }
   markMe(a); gachaSend(a, { res });
 }

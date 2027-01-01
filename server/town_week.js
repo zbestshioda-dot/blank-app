@@ -101,7 +101,7 @@ function weekOp(a, m) {
 // 🧺 a townsperson brings what is missing (W.help): the town reads who came and because of which player
 const HK = { fish: ['ปลา', 'ตัว'], dish: ['อาหาร', 'จาน'], wood: ['ไม้', 'ท่อน'], part: ['ชิ้นส่วน', 'ชิ้น'], ball: ['ลูกชิ้น', 'ไม้'] };
 function folkHelp(s, c, t) {
-  const r = W.help(s, c, t); if (!r) return; const day = Math.floor((t + 7 * 36e5) / 864e5), A = [...accounts.values()].filter(x => x.login && x.login !== '__meta' && !isAdmin(x) && x.folk?.[r.f] && (x.seen || []).some(d => d >= day - 6));
+  const r = W.help(s, c, t); if (!r) return; const day = Math.floor((t + 7 * 36e5) / 864e5), A = town.people().filter(x => x.login && x.login !== '__meta' && !isAdmin(x) && x.folk?.[r.f] && (x.seen || []).some(d => d >= day - 6));
   const who = W.friend(c, A.map(x => [x.name, x.folk[r.f].p || 0])), a = who && A.find(x => x.name === who), things = Object.entries(r.n).map(([k, n]) => `${HK[k][0]} ${n} ${HK[k][1]}`).join(' ');
   W.helped(c, r.f, t, who, r.n); town.dirty = true;
   feed(who ? `🏮 ${nm(r.f)}เอา${things}มาช่วย "${s.name}" บอกว่ามาเพราะ ${who}` : `🏮 ${nm(r.f)}เอา${things}มาช่วย "${s.name}"`);
@@ -121,7 +121,7 @@ function weekTick(t = now()) {
   if (c && t >= W.ends(c)) { heroes(c, t); wk.done.push({ id: c.id, at: c.open || t, star: c.star, n: Object.keys(c.by).length, top: W.top(c) }); c = wk.cur = null; town.dirty = true; over = 1; }
   if (!c) { const s = LIST.find(x => !wk.done.some(d => d.id === x.id)); if (s) { c = wk.cur = W.fresh(s, W.startAt(t)); town.dirty = true; } if (s || over) showAll(); if (!s) return; }   // (told at once: from Thursday the next story waits for Monday, and nothing else would tell them)
   if (t < c.from) return; const s = story(c.id), T = W.times(c.from), say = (n, text) => { if (c.told >= n) return; c.told = n; town.dirty = true; if (text) feed(text); };
-  if (!c.goal) { const day = Math.floor((t + 7 * 36e5) / 864e5), n = [...accounts.values()].filter(x => x.login && x.login !== '__meta' && !isAdmin(x) && (x.seen || []).some(d => d >= day - 6)).length; c.goal = W.goal(s, n, c.from, t); town.paperAdd(`🎬 ${nm(s.who)}ขอแรงคนทั้งเมืองช่วยเปิด "${s.name}"`, ['npc:' + s.who]); say(1, `🎬 เรื่องของเมืองสัปดาห์นี้: ${s.name} เลือกบทของคุณได้ในหน้า "วันนี้"`); showAll(); }
+  if (!c.goal) { const day = Math.floor((t + 7 * 36e5) / 864e5), n = town.people().filter(x => x.login && x.login !== '__meta' && !isAdmin(x) && (x.seen || []).some(d => d >= day - 6)).length; c.goal = W.goal(s, n, c.from, t); town.paperAdd(`🎬 ${nm(s.who)}ขอแรงคนทั้งเมืองช่วยเปิด "${s.name}"`, ['npc:' + s.who]); say(1, `🎬 เรื่องของเมืองสัปดาห์นี้: ${s.name} เลือกบทของคุณได้ในหน้า "วันนี้"`); showAll(); }
   if (t >= T.vote && t < T.shut) say(2, `🗳️ โหวตได้แล้วถึงวันศุกร์: ${s.vote.t}`);
   if (t >= T.shut && c.told < 3) { c.star = W.winner(c); say(3, s.vote.cab ? `🗳️ ผลโหวตออกแล้ว เกมแรกของตู้คือ${voted(s, c.star)}` : `🗳️ ผลโหวตออกแล้ว จานเด่นของรถเข็นคือ${voted(s, c.star)}`); showAll(); }
   folkHelp(s, c, t);

@@ -29,9 +29,9 @@ function ledLabel(a, m) {
 // Trades between players show on both sides and cancel out in the net; the real change in money is `sup` (cash + bank) day to day.
 const ECO = require('./ecostat'), ecoDay = () => ECO.day(town.econLog, town.dayKey());   // rules: server/ecostat.js
 const GOODS = require('./goodscount'), stallOf = a => town.stalls.get(town.lk(a));   // 📦 the goods in hand, noted with the money
-const ecoSup = () => { let n = 0; const L = [...accounts.values()].filter(x => x.login && x.login !== '__meta' && !isAdmin(x)), E = ecoDay(); for (const x of L) n += (+x.money || 0) + (+x.bank || 0); E.sup = Math.round(n); E.st = GOODS.stock(L, stallOf); };   // the last one of a day stands for that day
+const ecoSup = () => { let n = 0; const L = town.people().filter(x => x.login && x.login !== '__meta' && !isAdmin(x)), E = ecoDay(); for (const x of L) n += (+x.money || 0) + (+x.bank || 0); E.sup = Math.round(n); E.st = GOODS.stock(L, stallOf); };   // the last one of a day stands for that day
 function ecoNote(a, d, what) {
-  if (!a?.login || a.login === '__meta' || isAdmin(a)) return;
+  if (!a?.login || a.login === '__meta' || a.ai || isAdmin(a)) return;
   ECO.note(ecoDay(), d, what);
 }
 function ledPush(a, d, what, bal) {
@@ -70,7 +70,7 @@ function earn(a, amount, nocap, notax) {   // notax: rewards (pass) are not inco
   if (amount > 0 && a.gang) { const g0 = town.gangOf(a), x = !nocap && !notax; if (g0) amount *= 1 + MONEY.gangBonus([town.GANG.lv[g0.lvl - 1].inc, x && town.dst.hold[town.distOf(a)] === g0.id ? town.DSC.pay : 0, x ? GDC.partyPay(g0, town.lk(a), now()) : 0, x ? BF.pay(a, now()) : 0]); }   // house level + our turf (district.js) + BBQ party + HQ buff, capped at +25%
   ledSweep(a);
   amount = Math.round(amount); const tx = amount > 0 && !notax ? taxOf(a, amount) : 0; amount -= tx; a.money += amount; a.earned += amount; markMe(a);
-  ledPush(a, amount + tx, a.ledCtx || 'รายได้', a.money + tx); if (amount + tx > 0 && !isAdmin(a)) ECO.pay(ecoDay(), a.career || 'none', lvl(a), amount + tx); ledPush(a, -tx, '🧾 ภาษีรายได้', a.money); a.ledBal = a.money;
+  ledPush(a, amount + tx, a.ledCtx || 'รายได้', a.money + tx); if (amount + tx > 0 && !a.ai && !isAdmin(a)) ECO.pay(ecoDay(), a.career || 'none', lvl(a), amount + tx); ledPush(a, -tx, '🧾 ภาษีรายได้', a.money); a.ledBal = a.money;
   let rp = 0;
   if (amount > 0) {
     town.quest(a, 'earn', amount); town.gangPts(a, amount); town.distPts(a, Math.max(1, Math.round(amount / town.DSC.perLC)));

@@ -88,7 +88,7 @@ module.exports = town => {
       let total = 0, qtyAll = 0;
       for (const [id, have] of fish) {
         const q = Math.min(have, 500);
-        for (let i = 0; i < q; i++) { total += npcBuyPrice(a, id, FISH_RATE); if (market[id]) market[id].mult = Math.max(0.4, market[id].mult * 0.985); }
+        for (let i = 0; i < q; i++) { total += npcBuyPrice(a, id, FISH_RATE); if (market[id] && !a.ai) market[id].mult = Math.max(0.4, market[id].mult * 0.985); }
         addItem(a, id, -q); qtyAll += q;
       }
       const got = earn(a, Math.round(total)); quest(a, 'sell', qtyAll); NBM.mark(a, 'fishSale', now()); stat(a, 'sold', qtyAll); a.sd = true; markMe(a); town.wdAt = 0;

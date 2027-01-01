@@ -62,9 +62,9 @@ function momentsTick() {
 }
 setInterval(() => { try { momentsTick(); } catch (e) { console.error('momentsTick', e); } }, 60e3).unref?.();
 // 🏅 a number for whoever has none, the seal on the third day (the page tells it once in one line, the stamping waits on the player page)
-const sealWho = a => a.login && a.login !== '__meta' && !isAdmin(a);
+const sealWho = a => a.login && a.login !== '__meta' && !isAdmin(a) && !a.ai;
 function sealTown() {   // at start: everyone who was here before the seal existed
-  const L = [...accounts.values()].filter(sealWho), was = new Map(L.map(a => [a, (a.seal?.no || 0) * 2 + (a.seal?.t ? 1 : 0)]));
+  const L = town.people().filter(sealWho), was = new Map(L.map(a => [a, (a.seal?.no || 0) * 2 + (a.seal?.t ? 1 : 0)]));
   town.sealN = SEAL.number(L, town.sealN); for (const a of L) { SEAL.give(a, now()); if ((a.seal?.no || 0) * 2 + (a.seal?.t ? 1 : 0) !== was.get(a)) { a.sd = true; gdirty(); } }
 }
 function sealLogin(a) {

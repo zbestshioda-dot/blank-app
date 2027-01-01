@@ -130,6 +130,7 @@ function login(ws, m, pre, gNew) {
     const sh = D.SHIRTS.includes(m.shirt) ? m.shirt : 'white';
     a = hydrate({ v: VERSION, created: now(), login: name, name: cname, salt, hash: PIN.hashPinSync(pin, salt), avatar: D.SHIRTS.indexOf(sh), gender: m.gender === 'f' ? 'f' : 'm',
       look: { hair: 'brown', shirt: sh, pants: 'gray', face: LOOKS.startFace(m.face), skin: D.LOOKS.skin[m.skin] ? String(m.skin) : 'warm', ...(LOOKS.startHs(m.hs) ? { hs: m.hs } : {}) }, wardrobe: { hair: ['brown'], shirt: [sh], pants: ['gray'] } });
+    if (ws.ai) a.ai = ws.ai;   // one of the town's own players (town_mates.js): only its made-up socket carries this
     if (m.qk) a.quick = 1;   // 🎮 play-now character: reminded to bind it
     if (gNew) { a.gsub = gNew.sub; a.gmail = gNew.email; a.stok = crypto.randomBytes(16).toString('hex'); }
     NET.count(regPerIp, ws.ip, dayKey()); ws.may = 0;
@@ -184,7 +185,7 @@ function login(ws, m, pre, gNew) {
   online.set(a.id, a); seenOn(a, ws);
   town.dirty = true;
   if (isNew && a.nb.source === 'pot') town.potGuest(a, String(m.code || '').toUpperCase()); if (!isNew) town.pcdHome(a);   // 🍲💌 town_card.js
-  if (isNew) { town.nbArrivals.push({ id: a.id, name: a.name, t: now(), by: new Set() }); feed(`🎉 ${a.name} เพิ่งย้ายมาเมืองนี้ครั้งแรก! ทักทายในแชทโลกหน่อย 👋`); }
+  if (isNew && !a.ai) { town.nbArrivals.push({ id: a.id, name: a.name, t: now(), by: new Set() }); feed(`🎉 ${a.name} เพิ่งย้ายมาเมืองนี้ครั้งแรก! ทักทายในแชทโลกหน่อย 👋`); }
   setTimeout(() => a.ws === ws && billUp(a), 1500);
   setTimeout(() => { const p = a.ws === ws && RV.pending(town.reviews, lk(a)); if (p) send(a, { t: 'review', op: 'ask', p: RV.view(p, lk(a)) }); }, 9000);   // 📝 an open review you have not voted on
   bigSend(a.ws, {

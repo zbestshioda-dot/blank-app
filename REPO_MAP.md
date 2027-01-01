@@ -154,6 +154,7 @@
 | นายกและเมือง | เลือกตั้ง สร้างเมือง เป้าหมายร่วม | `mayor.js` `mayorperk.js` `vote.js` `coop.js` `town_mayor.js` `town_square.js` `data_projects.js` | `election.js` `projview.js` |
 | กระดานและข่าว | คำขอประจำวัน หนังสือพิมพ์ | `board.js` `paper.js` `town_events.js` | `bboard.js` `paper.js` |
 | อันดับ | เศรษฐี ปลา อาชีพ คู่แข่งในอันดับ | `ranks.js` `rivals.js` `town_weekly.js` `weekranks.js` `town_ranks.js` (แท็บสัปดาห์นี้) | `rankview.js` |
+| ผู้เล่นที่เมืองเล่นเอง (บอท) | บัญชีจริง `a.ai` เริ่มจากศูนย์ เล่นเองผ่านคำสั่งเดียวกับมือถือ | `town_mates.js` (ใคร เข้าออก เดิน ตัดสินใจ) `mategoals.js` (ทำอะไรได้ ทำยังไง) `matelearn.js` (เรียนจากผู้เล่นจริง) | – |
 | คนเดินในเมือง | คนไม่มีชื่อที่ใช้ชีวิตตามความหิว ง่วง เหงา อยากสนุก (แบบเดอะซิม) | `sims.js` `simwalk.js` | – |
 
 ### กิจกรรมและของสะสม

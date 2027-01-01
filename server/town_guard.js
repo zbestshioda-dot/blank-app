@@ -43,6 +43,7 @@ function autoBan(a, kind) {
   for (const o of online.values()) if (isAdmin(o)) toast(o, `🚫 ระงับอัตโนมัติ 24 ชม.: ${a.name} (${a.login}) · ${why}`, '🛡️', false);
 }
 function sus(a, kind) {
+  if (a.ai) return;
   const t = now(), L = a.susL || (a.susL = []), last = L[L.length - 1];
   if (last && last[1] === kind && t - last[0] < 60000) last[2]++; else L.push([t, kind, 1]);   // one row a minute per kind
   while (L.length && t - L[0][0] > 7 * 86400e3) L.shift(); if (L.length > 400) L.shift(); a.sd = true;

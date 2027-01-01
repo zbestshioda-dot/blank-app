@@ -68,6 +68,7 @@ function fishKg(id) {
 }
 const kgTxt = kg => `${kg.toFixed(2)} กก.`;
 function townRec(a, id, kg) {
+  if (a.ai) return '';
   const r = town.fishRecs[id]; if (r && r.kg >= kg) return '';
   town.fishRecs[id] = { n: a.name, l: lk(a), kg, t: now() }; town.bugsDirty = true; town.dirty = true;
   if (r) feed(`📜 ${a.name} ทำลายสถิติเมือง! ${D.ITEMS[id]?.icon || ''}${D.ITEMS[id]?.name || ''} ${kgTxt(kg)} (เดิม ${r.n} ${kgTxt(r.kg)})`);
@@ -108,7 +109,7 @@ function fcEnd() {
   for (const o of online.values()) send(o, { ...fcView(o), last: { n: w.n, kg: w.kg, f: w.id } });
 }
 function fcCatch(a, id, kg) {
-  if (!town.fc || now() > town.fc.end) return '';
+  if (!town.fc || a.ai || now() > town.fc.end) return '';
   const l = lk(a), cur = town.fc.best[l];
   if (cur && cur.kg >= kg) return ' · 🏆 แข่งอยู่: ยังไม่หนักกว่าตัวเดิม';
   town.fc.best[l] = { n: a.name, kg, id, t: now() }; town.bugsDirty = true; town.dirty = true;

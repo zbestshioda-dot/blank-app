@@ -22,7 +22,7 @@ const DGC = D.DUNGEON;
 const dgLeft = a => DGC.perDay - (a.dgd?.d === town.dayKey() ? a.dgd.n : 0);
 let dgTopC = { t: 0, v: [] };   // the rankings scan every account: recount at most every 30 s
 function dgTop(wk = weekKey()) { if (now() - dgTopC.t < 30e3) return dgTopC.v; dgTopC = { t: now(), v: dgTopRaw(wk) }; return dgTopC.v; }
-function dgTopRaw(wk) { return [...accounts.values()].filter(a => a.dgw?.w === wk && a.dgw.f > 0).sort((x, y) => y.dgw.f - x.dgw.f).slice(0, 5).map(a => ({ n: a.name, f: a.dgw.f })); }
+function dgTopRaw(wk) { return town.people().filter(a => a.dgw?.w === wk && a.dgw.f > 0).sort((x, y) => y.dgw.f - x.dgw.f).slice(0, 5).map(a => ({ n: a.name, f: a.dgw.f })); }
 const dgView = a => ({ t: 'dg', g: a.dg ? DG.view(a.dg) : null, res: a.dgRes || null, left: dgLeft(a), torch: a.dgTorch || 0, coin: a.dgc || 0, pot: a.dgPot || 0, charm: a.dgCharm || 0,
   best: a.dgBest || 0, top: dgTop(), furn: Object.entries(D.FURNITURE).filter(([, f]) => f.dgc).map(([k, f]) => ({ k, n: f.name, spr: f.spr, c: f.dgc, has: furnOf(a).includes(k) })), ticket: DGC.ticket, perDay: DGC.perDay, shop: DGC.shop, relics: DG.RELICS, hint: DG.HINT, prize: DGC.prize });
 function dgFinish(a) {
@@ -35,7 +35,7 @@ function dgFinish(a) {
   if (fl >= 10) feed(`🗝️ ${a.name} ลงถ้ำสมบัติลึกถึงชั้น ${fl}!${g.over === 'out' ? ` ขนสมบัติออกมาได้ ${money(p.money)}` : ''}`);
 }
 function dgTick() {                            // 🗝️ a finished week: the 3 deepest divers get gems, #1 the title for 7 days
-  const wins = DG.weekly([...accounts.values()].filter(a => a.dgw), weekKey()); if (!wins.length) return; town.dirty = true;
+  const wins = DG.weekly(town.people().filter(a => a.dgw), weekKey()); if (!wins.length) return; town.dirty = true;
   for (const x of wins) {
     x.a.sd = true; sysMail(x.a, `🗝️ ยินดีด้วย! คุณลงถ้ำสมบัติลึกเป็นอันดับ ${x.rank} ของสัปดาห์ (ชั้น ${x.f})${x.rank === 1 ? '\nได้ฉายา 🗝️ นักล่าสมบัติ 7 วัน' : ''}`, { gems: DGC.prize[x.rank - 1] });
     if (x.rank === 1) { x.a.dgKing = now() + 7 * 864e5; if (x.a.ws) markMe(x.a); feed(`🗝️ นักล่าสมบัติประจำสัปดาห์: ${x.a.name} (ชั้น ${x.f})!`); town.sendRoster(); }
@@ -43,7 +43,7 @@ function dgTick() {                            // 🗝️ a finished week: the 3
 }
 setInterval(() => { try { dgTick(); } catch (e) { console.error('dgTick', e); } }, 60e3).unref?.();
 function cfTick() {                            // 👨‍🍳 a finished week: the 3 chefs with the most ⭐ get gems, #1 the title for 7 days
-  const wins = CHEF.weekly([...accounts.values()].filter(a => a.kst && !isAdmin(a)), weekKey()); if (!wins.length) return; town.dirty = true;
+  const wins = CHEF.weekly(town.people().filter(a => a.kst && !isAdmin(a)), weekKey()); if (!wins.length) return; town.dirty = true;
   for (const x of wins) {
     x.a.sd = true; sysMail(x.a, `👨‍🍳 ยินดีด้วย! คุณได้ดาวในครัวมากเป็นอันดับ ${x.rank} ของสัปดาห์ (${x.s} ⭐)${x.rank === 1 ? '\nได้ฉายา 👨‍🍳 เชฟประจำสัปดาห์ 7 วัน' : ''}`, { gems: CHEF.PRIZE[x.rank - 1] });
     if (x.rank === 1) { x.a.cfKing = now() + 7 * 864e5; if (x.a.ws) markMe(x.a); feed(`👨‍🍳 เชฟประจำสัปดาห์: ${x.a.name} (${x.s} ⭐)!`); town.sendRoster(); }
@@ -51,7 +51,7 @@ function cfTick() {                            // 👨‍🍳 a finished week: t
 }
 setInterval(() => { try { cfTick(); } catch (e) { console.error('cfTick', e); } }, 60e3).unref?.();
 function phTick() {                            // 📸 a finished week: the 3 photographers with the most ⭐ get gems, #1 the title for 7 days
-  const wins = PHOTO.weekly([...accounts.values()].filter(a => a.phst && !isAdmin(a)), weekKey()); if (!wins.length) return; town.dirty = true;
+  const wins = PHOTO.weekly(town.people().filter(a => a.phst && !isAdmin(a)), weekKey()); if (!wins.length) return; town.dirty = true;
   for (const x of wins) {
     x.a.sd = true; sysMail(x.a, `📸 ยินดีด้วย! คุณได้ดาวถ่ายรูปมากเป็นอันดับ ${x.rank} ของสัปดาห์ (${x.s} ⭐)${x.rank === 1 ? '\nได้ฉายา 📸 ช่างภาพประจำสัปดาห์ 7 วัน' : ''}`, { gems: PHOTO.PRIZE[x.rank - 1] });
     if (x.rank === 1) { x.a.phKing = now() + 7 * 864e5; if (x.a.ws) markMe(x.a); feed(`📸 ช่างภาพประจำสัปดาห์: ${x.a.name} (${x.s} ⭐)!`); town.sendRoster(); }
@@ -61,7 +61,7 @@ setInterval(() => { try { phTick(); } catch (e) { console.error('phTick', e); } 
 // 💰 the rich list pays out every week (Monday 00:00): the top 10 on the board get gems by mail, #1 also the title for 7 days.
 // The board is the one players see (AI rivals keep their places but get nothing). richWk = the week already paid (saved in __meta).
 const RICH = { gems: [100, 60, 40, 15, 15, 15, 15, 15, 15, 15] };
-const richBoard = () => [...accounts.values()].filter(a => !isAdmin(a)).map(a => ({ a, w: town.worth(a) })).sort((x, y) => y.w - x.w).slice(0, RICH.gems.length);
+const richBoard = () => town.people().filter(a => !isAdmin(a)).map(a => ({ a, w: town.worth(a) })).sort((x, y) => y.w - x.w).slice(0, RICH.gems.length);
 function richTick() {
   const wk = weekKey(); if (!town.richWk) { town.richWk = wk; gdirty(); return; } if (town.richWk === wk) return;
   town.richWk = wk; gdirty(); town.dirty = true;
@@ -81,7 +81,7 @@ function coupleTopRaw(wk) {          // this week's couples by love gained, each
   return out.sort((x, y) => y.n - x.n).slice(0, 5);
 }
 function coupleTick() {                       // 👑 a finished week: the top 3 couples get gems, #1 the title for 7 days
-  const wins = MR.coupleAwards([...accounts.values()].filter(a => a.spouse), weekKey(), l => accounts.get(l)); if (!wins.length) { return; }
+  const wins = MR.coupleAwards(town.people().filter(a => a.spouse), weekKey(), l => accounts.get(l)); if (!wins.length) { return; }
   const G = [30, 20, 10]; town.dirty = true;
   for (const x of wins) for (const o of [x.a, x.b]) {
     o.sd = true; sysMail(o, `💞 ยินดีด้วย! คุณกับ${o === x.a ? x.b.name : x.a.name}ได้อันดับ ${x.rank} คู่รักประจำสัปดาห์ (${x.n} 💗)${x.rank === 1 ? '\nได้ฉายา 👑 คู่รักแห่งเมือง 7 วัน' : ''}`, { gems: G[x.rank - 1] });
@@ -176,7 +176,7 @@ function lottoTick() {
 setInterval(() => { try { lottoTick(); } catch (e) { console.error('lottoTick', e); } }, 60e3).unref?.();
 // 🏡 house contest prizes: any finished week not paid yet (restart-safe: each week is marked paid on the accounts)
 function homeTick() {
-  const wk = weekKey(), due = [...accounts.values()].filter(a => [a.hl, a.hlp].some(e => e && e.w < wk && e.n > 0 && !e.paid)); if (!due.length) return;
+  const wk = weekKey(), due = town.people().filter(a => [a.hl, a.hlp].some(e => e && e.w < wk && e.n > 0 && !e.paid)); if (!due.length) return;
   const wins = HM.awards(due, wk); for (const a of due) a.sd = true; town.dirty = true;
   for (const x of wins) {
     sysMail(x.a, `🏡 ยินดีด้วย! บ้านของคุณได้อันดับ ${x.rank} ประกวดบ้านสวยประจำสัปดาห์ (${x.n} ❤️) รับ ${money(x.prize.money)} + 💎 ชิ้นส่วนเพชร x${x.prize.gshard}${x.rank === 1 ? ' + ฉายา 🏡 บ้านสวยที่สุดในเมือง 7 วัน' : ''}`, { money: x.prize.money, items: { gshard: x.prize.gshard } });

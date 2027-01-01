@@ -10,7 +10,7 @@ const players = Array.from({ length: 10 }, (_, i) => ({
   login: 'mock' + i, created: i ? 11 : 10, seen: i ? [11, 19] : [10, 11, 17]
 }));
 players.push({ login: 'pending', created: 19, seen: [19, 20] });
-const ctx = { NBM, DR: require('../server/dayrows'), payOrders: {}, town: { payOrders: {} }, dayNum: (d = 20) => d, accounts: players, isAdmin: () => false };
+const ctx = { NBM, DR: require('../server/dayrows'), payOrders: {}, town: { payOrders: {} }, dayNum: (d = 20) => d, accounts: players, people: () => [...players.values()], isAdmin: () => false };
 vm.runInNewContext(server.slice(server.indexOf('function adminStats()'), server.indexOf('  // 🌱 where newcomers stop: players who joined')) +
   'return S; } result = adminStats()', ctx);
 const S = ctx.result;

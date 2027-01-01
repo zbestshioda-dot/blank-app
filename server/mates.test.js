@@ -1,0 +1,36 @@
+'use strict';
+// 🧑‍🤝‍🧑 the town's own players (town_mates.js, mategoals.js, matelearn.js): the plain rules, then a real town on a spare port where they come in by themselves. (node server/mates.test.js)
+const A = require('assert'), fs = require('fs'), os = require('os'), path = require('path'), { spawn } = require('child_process'), WS = require('ws');
+const ML = require('./matelearn'), G = require('./mategoals'), T = require('./town_mates'), D = require('./data'), SF = require('./safety');
+{ // what they learn from real players: sums that fade, no names
+  const L = ML.fresh(), o = { k: 'fish', x: 30, y: 40 }; let was = null, t = 0; for (let i = 0; i < 30; i++) was = ML.see(L, i % 10 < 7 ? o : { k: 'shop', shop: 'r_cstore' }, was, t += 20e3);
+  A(L.act.fish > L.act.shop && L.shop.r_cstore > 0 && !/login|name/.test(JSON.stringify(L))); const n = { fish: 0, sit: 0 }; for (let i = 0; i < 4000; i++) n[ML.next(L, 'shop', ['fish', 'sit'])]++; A(n.fish > n.sit);
+  const m = { fish: 0, sit: 0 }; for (let i = 0; i < 4000; i++) m[ML.next(L, 'shop', ['fish', 'sit'], Math.random, k => k === 'fish' ? .2 : 2)]++; A(m.sit > n.sit, 'own experience counts too');
+  for (let i = 0; i < 900; i++) ML.fade(L); A.deepEqual(Object.keys(L.act), []);
+}
+{ // own names, own hours, own experience
+  const S = new Set(); for (let i = 0; i < 3000; i++) { const n = T.naming(i % 2 ? 'f' : 'm'); A(/^[\p{L}\p{M}\p{N}_. -]{2,16}$/u.test(n) && !SF.badName(n), n); S.add(n); } A(S.size > 250);
+  for (let i = 0; i < 3000; i++) { const p = T.playMs(), w = T.awayMs(); A(p >= 4 * 60e3 && p <= 5.1 * 3600e3 && w >= 4 * 60e3 && w <= 7.1 * 864e5); }
+  const ai = { q: {}, n: {} }; for (let i = 0; i < 5; i++) { T.felt(ai, 'work', 50, 2); T.felt(ai, 'walk', 0, 2); } A(T.worthOf(ai, 'work') > 1 && T.worthOf(ai, 'walk') < 1);
+}
+{ // wishes: only what is known, for sale for LC, in reach
+  const a = { money: 5000, ai: { taste: { car: 1, fit: 1, pet: 1, furn: 1 }, know: {} } }; A.equal(G.wish(a), null); a.ai.know.fit = 1;
+  for (let i = 0; i < 300; i++) { const w = G.wish(a); A(w.k === 'fit' && D.OUTFITS[w.id].price <= 20000 && !D.OUTFITS[w.id].gems && !D.OUTFITS[w.id].adm); } A(!G.JOBS.some(c => ['doctor', 'rider', 'police', 'monk', 'bartender'].includes(c)));
+}
+// never: talk, trade, market, bids, lottery, votes, gangs, building the town
+A(!/t: '(chat|say|dm|trade|trade_offer|list|bid|auc|lotto|vote|gang|coop|proj|stall)'/.test(fs.readFileSync(path.join(__dirname, 'mategoals.js'), 'utf8') + fs.readFileSync(path.join(__dirname, 'town_mates.js'), 'utf8')));
+(async () => {
+  const PORT = 3600 + process.pid % 300, DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'lt-mates-')), f = path.join(DIR, 'players.json'); fs.writeFileSync(f, '[]'); let log = '';
+  const srv = spawn(process.execPath, ['server/index.js'], { cwd: path.join(__dirname, '..'), env: { PATH: process.env.PATH, PORT, DATA_DIR: DIR, STORAGE: 'file', WATCHDOG: '0', ADMINS: 'boss', MATES_FAST: '20' }, stdio: ['ignore', 'pipe', 'pipe'] }); for (const s of [srv.stdout, srv.stderr]) s.on('data', d => { log += d; });
+  const end = setTimeout(() => { srv.kill('SIGKILL'); console.error('mates: no end', log.slice(-800)); process.exit(1); }, 60e3), sleep = ms => new Promise(r => setTimeout(r, ms));
+  try {
+    for (let i = 0; i < 80; i++) { await sleep(150); if (await fetch(`http://localhost:${PORT}/api/status`).then(r => r.ok, () => 0)) break; }
+    const w = new WS(`ws://localhost:${PORT}/ws`, { headers: { Origin: `http://localhost:${PORT}` } }); let roster = [], on = 0; w.on('message', d => { let m; try { m = JSON.parse(d); } catch { return; } if (m.t === 'roster') roster = m.list || m.p || m.players || []; if (m.t === 'wd' && m.on !== undefined) on = m.on; });
+    await new Promise(r => w.on('open', r)); w.send(JSON.stringify({ t: 'login', name: 'person1', pin: '1234', create: 1, cname: 'คนจริง', gender: 'm', shirt: 'white', dev: 'd1' })); await sleep(24e3);
+    A.equal((await (await fetch(`http://localhost:${PORT}/api/status`)).json()).online, 1, 'only people are counted'); A.equal(on, 1);
+    w.close(); await sleep(300); srv.kill('SIGINT'); await new Promise(r => srv.on('exit', r)); const all = JSON.parse(fs.readFileSync(f)), M = all.filter(a => a.ai), me = all.find(a => a.login === 'person1');
+    A(M.length >= 2, 'they come in one after another: ' + M.length); A(!me.ai); const c = M.map(a => a.created).sort(); A(c[1] - c[0] > 500, 'never two at once');
+    for (const a of M) A(a.career && a.xp && !a.pic && (a.listings || []).length === 0 && !a.gang && a.money < 1e5, a.name); A(M.some(a => a.x !== D.NB_SPAWN.x), 'they walk'); A(M.some(a => Object.keys(a.ai.n).length > 0), 'they do things');
+    A(!/\[mates\]|tick mates|\[msg\]/.test(log), log.slice(-1500)); clearTimeout(end); console.log('mates ok'); process.exit(0);
+  } catch (e) { srv.kill('SIGKILL'); console.error(e, log.slice(-600)); process.exit(1); }
+})();

@@ -17,7 +17,7 @@ function markSeen(a) {
 }
 // 📈 how many real players are online, sampled every 5 minutes, last 14 days (kept with the town data)
 function onSample() {
-  const n = [...online.values()].filter(o => o.login && !hidden(o) && !isAdmin(o)).length, t = now();
+  const n = [...online.values()].filter(o => o.login && !o.ai && !hidden(o) && !isAdmin(o)).length, t = now();
   town.onLog.push([Math.round(t / 1000), n]); const cut = t / 1000 - 14 * 86400; while (town.onLog.length && town.onLog[0][0] < cut) town.onLog.shift(); gdirty();
 }
 setInterval(() => { try { onSample(); } catch (e) { console.error('onSample', e); } }, 5 * 60e3).unref?.();
@@ -39,7 +39,7 @@ const USE_SKIP = new Set(['pn', 'act', 'p', 'ping', 'lag', 'look', 'info', 'seal
 const stKey = st => { if (st.type === 'exit') return null; const sl = String(st.label || st.type).replace(/\s*#?\d+$/, ''); return st.type === 'door' ? '🚪 เข้า' + sl : `${st.icon || '📍'} ${sl}`; };
 const TD_K = ['work', 'folk', 'story', 'new', 'try', 'news', 'goal', 'auto', 'soon', 'meet', 'plot'];   // ☀️ the cards of the "วันนี้" page (public/today.js)
 function useMark(a, m) {
-  if (!a.login || isAdmin(a) || typeof m.t !== 'string') return;
+  if (!a.login || a.ai || isAdmin(a) || typeof m.t !== 'string') return;
   const st = (m.t === 'act' || m.t === 'enter') && ST[m.st];
   const w = m.t === 'pn' && UG.winKey(String(m.k || '').slice(0, 24)), k = w ? w : st ? stKey(st) : m.t === 'act' || USE_SKIP.has(m.t) ? null : m.t === 'td' ? 'td_' + (TD_K.includes(m.k) ? m.k : 'open') : m.td ? null : m.t.slice(0, 20); if (!k || k === '__t' || k in Object.prototype) return;   // (m.td: the "วันนี้" page only loading its lists is nobody using them)
   const d = dayNum(), L = town.useLog[d] || (town.useLog[d] = {}), e = L[k] || (L[k] = [0, []]), l = lk(a);
@@ -56,11 +56,11 @@ function useStats(W) {
   for (const d of days) for (const [k, e] of Object.entries(town.useLog[d])) { if (k === '__t') continue; const t = tot[k] || (tot[k] = [0, new Set()]); t[0] += e[0]; for (const l of e[1]) t[1].add(l); }
   const use = Object.entries(tot).map(([k, [n, u]]) => [USE_NAME(k), u.size, n]).sort((x, y) => y[1] - x[1] || y[2] - x[2]);
   // quitters: played some time in the last 30 days, then nothing for 3+ days
-  const Q = [...accounts.values()].filter(x => x.login && x.login !== '__meta' && !isAdmin(x) && !x.ws && (x.seen || []).some(d => d >= today - 29) && Math.max(...(x.seen || [0])) <= today - 3), last = {};
+  const Q = town.people().filter(x => x.login && x.login !== '__meta' && !isAdmin(x) && !x.ws && (x.seen || []).some(d => d >= today - 29) && Math.max(...(x.seen || [0])) <= today - 3), last = {};
   for (const x of Q) { const k = USE_NAME(x.lastDid || '?'); last[k] = (last[k] || 0) + 1; }
   const bucket = (f, cuts) => cuts.map(([lo, hi, name]) => [name, Q.filter(x => { const v = f(x); return v >= lo && v <= hi; }).length]);
   const seenK = new Set(Object.keys(tot)), zero = USE_ALL().filter(k => !seenK.has(k)).map(USE_NAME).sort();
-  const wk = new Set([...accounts.values()].filter(x => x.login && x.login !== '__meta' && !isAdmin(x) && (x.seen || []).some(d => d >= today - 6)).map(lk)), byType = {};
+  const wk = new Set(town.people().filter(x => x.login && x.login !== '__meta' && !isAdmin(x) && (x.seen || []).some(d => d >= today - 6)).map(lk)), byType = {};
   for (const x of D.STATIONS) if (x.house === undefined) { const k = stKey(x); if (k) (byType[x.type] ||= new Set()).add(k); }
   return { sys: UG.view(town.useLog, today, wk, t => [...byType[t] || []]), days: days.length, use: use.filter(r => !String(r[0]).startsWith('w:')).slice(0, 60), zero, quitN: Q.length, quitLast: Object.entries(last).sort((x, y) => y[1] - x[1]).slice(0, 12),
     quitDays: bucket(x => (x.seen || []).length || 1, [[1, 1, 'เล่นวันเดียว'], [2, 3, '2–3 วัน'], [4, 7, '4–7 วัน'], [8, 1e9, '8 วันขึ้นไป']]),
@@ -68,14 +68,14 @@ function useStats(W) {
     quitLv: bucket(x => lvl(x), [[1, 2, 'Lv.1–2'], [3, 5, 'Lv.3–5'], [6, 10, 'Lv.6–10'], [11, 1e9, 'Lv.11+']]) };
 }
 function adminStats() {
-  const today = dayNum(), all = [...accounts.values()].filter(a => a.login && a.login !== '__meta' && !isAdmin(a)), total = all.length, orders = Object.values(town.payOrders);
+  const today = dayNum(), all = town.people().filter(a => a.login && a.login !== '__meta' && !isAdmin(a)), total = all.length, orders = Object.values(town.payOrders);
   const S = DR.rows(all, orders, dayNum, today, 30), d0 = S.d0; { const { retention, ...far } = DR.rows(all, orders, dayNum, today, DR.far(all, today)); S.hist = far; }   // hist: the same numbers as far back as they are known, for the chart one drags
   // 🌱 where newcomers stop: players who joined in the last 30 days, how many finished each starter step; and who never came back
-  { const C = [...accounts.values()].filter(x => x.login && x.login !== '__meta' && !isAdmin(x) && dayNum(x.created || 0) >= d0 && dayNum(x.created || 0) <= today - 1);
-    { const Z = [...accounts.values()].filter(town.sealWho); S.seal = { n: Z.filter(x => x.seal?.t).length, gold: Z.filter(x => x.seal?.t && x.seal.no <= SEAL.GOLD).length, near: Z.filter(x => SEAL.left(x, now())).length }; }
+  { const C = town.people().filter(x => x.login && x.login !== '__meta' && !isAdmin(x) && dayNum(x.created || 0) >= d0 && dayNum(x.created || 0) <= today - 1);
+    { const Z = town.people().filter(town.sealWho); S.seal = { n: Z.filter(x => x.seal?.t).length, gold: Z.filter(x => x.seal?.t && x.seal.no <= SEAL.GOLD).length, near: Z.filter(x => SEAL.left(x, now())).length }; }
     S.once = C.filter(x => (x.seen?.length || 1) <= 1).length; S.allN = C.length; const Cn = C.filter(x => x.nb); S.nbN = Cn.length; S.nbStep = NB.map((st, i) => Cn.filter(x => (x.nb.p?.[i] || 0) >= st.n).length); S.nbDone = Cn.filter(x => x.nb.done).length; S.nbName = NB.map(st => st.text); }   // only players who got the starter path (added 22/11)
   // 🧭 which systems players actually use: everyone who played in the last 7 days
-  { const W = [...accounts.values()].filter(x => x.login && x.login !== '__meta' && !isAdmin(x) && (x.seen || []).some(d => d >= today - 6));
+  { const W = town.people().filter(x => x.login && x.login !== '__meta' && !isAdmin(x) && (x.seen || []).some(d => d >= today - 6));
     const has = f => W.filter(x => { try { return !!f(x); } catch { return false; } }).length;
     S.wN = W.length;
     S.feat = [['มีงานทำ', x => x.career && x.career !== 'none'], ['มีบ้าน', x => x.hown], ['ตกปลาได้', x => Object.keys(x.fishdex || {}).length], ['ปลูกผักในสวน', x => Object.keys(x.ycrops || {}).length],
@@ -83,7 +83,7 @@ function adminStats() {
       ['ไปทำบุญวัด', x => x.prayDays], ['มีเพื่อนในโทรศัพท์', x => (x.contacts || []).length], ['เคยเติมเงิน', x => x.paidN]].map(([n, f]) => [n, has(f)]);
     const pm = W.map(x => x.playMin || 0).filter(Boolean).sort((p, q) => p - q); S.playMed = pm.length ? pm[pm.length >> 1] : 0; S.playN = pm.length;
     const dd = W.map(x => (x.seen || []).length).sort((p, q) => p - q); S.daysMed = dd.length ? dd[dd.length >> 1] : 0; }
-  const players = [...accounts.values()].filter(x => x.login && x.login !== '__meta' && !isAdmin(x));
+  const players = town.people().filter(x => x.login && x.login !== '__meta' && !isAdmin(x));
   S.acquisition = ACQ.report(players, town.payOrders, dayNum, today);
   S.clipStats = ACQ.report(players, town.payOrders, dayNum, today, true);
   S.firstTen = NBM.firstTen(players, now());
@@ -95,7 +95,7 @@ function adminStats() {
   { ecoSup(); const nC = {}, of = [0, 0, 0]; for (const x of players) if ((x.seen || []).some(d => d >= today - 6)) { nC[x.career || 'none'] = (nC[x.career || 'none'] || 0) + 1; if (x.career === 'office') { of[0]++; of[1] += lvl(x); of[2] += jobXp(x.xp?.office || 0).L; } }
     S.eco = ECO.view(town.econLog, nC, c => D.CAREERS[c]?.name || c, of[0] ? of.map((v, i) => i ? +(v / of[0]).toFixed(1) : v) : null); }
   S.goods = GOODS.view(players, x => (x.seen || []).some(d => d >= today - 6), x => town.stalls.get(lk(x)), town.econLog);   // 📦
-  S.on = onlineStats(); S.use = useStats(); S.lag = town.lagView(); S.total = total; S.online = [...online.values()].filter(o => !hidden(o) && !isAdmin(o)).length;
+  S.on = onlineStats(); S.use = useStats(); S.lag = town.lagView(); S.total = total; S.online = [...online.values()].filter(o => !hidden(o) && !isAdmin(o) && !o.ai).length;
   return S;
 }
 // every minute: count real play (moved in the last 2 minutes) and pay the inviter once the friend reaches REF.needMin

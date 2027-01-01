@@ -64,7 +64,7 @@ module.exports = town => {
       send(a, { t: 'kfx', kind: 'serve' });
       return toast(a, `🛎️ เสิร์ฟ ${it.icon}${it.name}${cn > 1 ? ` x${cn}` : ''} สำเร็จ!${st ? ` ${'⭐'.repeat(st)}` : ` เหลือเวลา ${Math.round(left * 100)}%`}${extra ? ' · ทำไว ได้เพิ่มอีก 1 จาน!' : ''}${tip ? ` · ทิป ${money(tip)}` : ''}${WPAY.bonus(row) ? ' · ' + WPAY.words(row) : ''}${ord ? ` · 📋 ตรงออเดอร์ลูกค้า +${money(ord)}` : ''}`, '🍳');
     },
-    'kitchen.board': (a, m, s) => send(a, { t: 'kboard', top: CHEF.board([...accounts.values()].filter(o => !isAdmin(o)), weekKey()), me: CHEF.weekStars(a, weekKey()), ord: a.career === 'chef' ? CHEF.orders(a, D.RECIPES, now()) : [] }),
+    'kitchen.board': (a, m, s) => send(a, { t: 'kboard', top: CHEF.board(town.people().filter(o => !isAdmin(o)), weekKey()), me: CHEF.weekStars(a, weekKey()), ord: a.career === 'chef' ? CHEF.orders(a, D.RECIPES, now()) : [] }),
     'kpantry.use kboard.use kpan.use kpot.use kgrill.use kplate.use': (a, m, s) => cookUse(a, s),
     'kitchen.buy': (a, m, s) => {                   // anyone can cook now (the chef career is closed)
       const id = m.item, it = D.ITEMS[id];

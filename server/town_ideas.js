@@ -94,7 +94,7 @@ function ghostLook() {   // keep the saved money, always show the current names/
 }
 const ghostTi = g => D.ACHIEVEMENTS.find(x => x.id === g.ti)?.title || '';
 function phantomTick() {
-  const R = [...accounts.values()].filter(a => !isAdmin(a)).map(a => town.worth(a)).sort((x, y) => y - x);
+  const R = town.people().filter(a => !isAdmin(a)).map(a => town.worth(a)).sort((x, y) => y - x);
   if (town.ghosts.length !== RIV.GHOST.length) town.ghosts = RIV.roster(town.ghosts, R);
   ghostLook(); const t = now();
   for (const g of town.ghosts) RIV.step(g, R, t);

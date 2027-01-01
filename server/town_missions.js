@@ -107,7 +107,7 @@ function misView(a) {
   const cur = c && { tw: c.k === 'twist' ? MISFUN.TWISTS.find(w => w[0] === c.tw)?.[3].map(x => x[0]) : undefined, area: c.area || 'town', k: c.k, x: c.x, y: c.y, label: c.label, icon: c.icon, who: c.who, items: c.items, sec: c.sec, prog: c.prog, hc: c.hc, animal: c.animal, to: c.to, phase: c.phase, fx: c.fx, fy: c.fy, cx: c.cx, cy: c.cy, co: c.co, fk: c.fk, ft: c.ft, cg: c.cg ? { k: c.cg.k, v: Math.round(c.cg.v), eyes: c.cg.eyes } : undefined };
   return { exam: m.exam || 0, arc: m.arc || 0, kind: m.kind || '', who: m.kind === 'icu' ? m.who : undefined, title: m.title, icon: m.icon, story: m.story, i: m.i, until: m.until, t0: m.t0, steps: m.steps.map((s, j) => ({ k: s.k, label: s.label, done: j < m.i })), cur };
 }
-const ecoMis = (a, m, ...r) => { if (!isAdmin(a)) ECO.mission(ecoDay(), m.car, ...r); };   // 📊 how missions end (server/ecostat.js)
+const ecoMis = (a, m, ...r) => { if (!a.ai && !isAdmin(a)) ECO.mission(ecoDay(), m.car, ...r); };   // 📊 how missions end (server/ecostat.js)
 function misNext(a) {
   const m = a.mis; m.i++;
   if (m.i < m.steps.length) { FX0(a, 'step'); markMe(a); return; }
@@ -217,7 +217,7 @@ function phGot(a, id, st) {   // a photo for the album (+ weekly stars); toasts 
 function photoAct(a, m) {
   const t = now(), day = dayKey(), wk = weekKey(), isPh = a.career === 'photographer' || allJobs(a);
   const here = () => isPh && areaId(a) === 'town' && !a.down ? PHOTO.shotsHere(a, phAt, hourNow(), ev('rain')) : [];
-  if (m.op === 'look') return send(a, { t: 'phlook', here: here().map(x => [x.id, PHOTO.shotToday(a, x.id, day) ? 1 : 0]), top: PHOTO.board([...accounts.values()].filter(o => !isAdmin(o)), wk, 5, faceOf), me: PHOTO.weekStars(a, wk) });
+  if (m.op === 'look') return send(a, { t: 'phlook', here: here().map(x => [x.id, PHOTO.shotToday(a, x.id, day) ? 1 : 0]), top: PHOTO.board(town.people().filter(o => !isAdmin(o)), wk, 5, faceOf), me: PHOTO.weekStars(a, wk) });
   if (m.op === 'shoot') {
     if (!isPh) return toast(a, 'ถ่ายรูปรับงานได้เฉพาะอาชีพช่างภาพ', '📸', false);
     const x = PHOTO.BY[m.id]; if (!x || !here().includes(x)) return toast(a, 'ต้องยืนอยู่ที่จุดถ่ายรูป (ดูจุดในอัลบั้ม 📔)', '📸', false);

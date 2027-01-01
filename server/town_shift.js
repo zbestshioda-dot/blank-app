@@ -17,7 +17,7 @@ function shiftAct(a, m) {
   if (m.op === 'lost' && s) return SHIFT.lost(s, +m.i);
   if (m.op === 'end') return shiftEnd(a);
   if (!car) return;
-  if (m.op === 'info') return send(a, { t: 'sh', op: 'info', k, top: SHIFT.top([...accounts.values()].filter(o => !isAdmin(o)), k, weekKey()) });
+  if (m.op === 'info') return send(a, { t: 'sh', op: 'info', k, top: SHIFT.top(town.people().filter(o => !isAdmin(o)), k, weekKey()) });
   if (a.career !== car && !allJobs(a)) return toast(a, `กะนี้สำหรับ${D.CAREERS[car].name}`, '🚫', false);
   if (m.op === 'up') {   // a helper: bought in order, once
     const c = SHIFT.upPrice(a.shift, k, m.n); if (!c || !pay(a, c)) return send(a, { t: 'sh', op: 'upno', k, n: a.shift?.up?.[k] || 0 });

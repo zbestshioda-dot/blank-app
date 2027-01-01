@@ -80,7 +80,7 @@ function plotGive(a, force) {
   let free = houses.map((h, i) => i).filter(i => !houses[i] && !plotBusy(i));
   if (!free.length && force) {
     let cand = houses.map((o, i) => [o, i]).filter(([o, i]) => o && o !== a && !plotBusy(i) && !(o.ws && inVillage(o)))
-      .sort(([p], [q]) => (q.bh ? 1 : 0) - (p.bh ? 1 : 0) || (p.ws ? 1 : 0) - (q.ws ? 1 : 0) || (p.homeT || 0) - (q.homeT || 0));   // 🤖 AI players' homes give way first
+      .sort(([p], [q]) => (q.bh || q.ai ? 1 : 0) - (p.bh || p.ai ? 1 : 0) || (p.ws ? 1 : 0) - (q.ws ? 1 : 0) || (p.homeT || 0) - (q.homeT || 0));   // 🤖 AI players' homes give way first
     if (!cand.length) cand = houses.map((o, i) => [o, i]).filter(([o, i]) => o && o !== a && !plotBusy(i))
       .sort(([p], [q]) => (p.homeT || 0) - (q.homeT || 0));
     if (cand.length) { const [o, i] = cand[0]; houses[i] = null; o.house = -1; if (o.ws) markMe(o); free = [i]; }

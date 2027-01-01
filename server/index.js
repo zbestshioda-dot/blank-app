@@ -325,9 +325,10 @@ let neigh = { pin: null, pot: null };   // 🍱 the pintos on their way and toni
 // 📅 appointments with the townsfolk → server/town_meet.js
 // 🃏 แผนซ้อนแผน, a part a day → server/town_plot.js
 // 🧰 LifeWork: players hire each other (post, haggle, chat, locked pay) → server/town_lifework.js
+// 🧑‍🤝‍🧑 players the town plays by itself (a.ai) → server/town_mates.js
 let spon = {};   // slot index -> { n, login, until }
 // 🏆 weddings of players, treasure cave, contests, rich list, lottery, home prizes → server/town_weekly.js
-let wed = null;
+let wed = null, mates = {};   // mates: what the town's own players have learnt (town_mates.js)
 let richWk = '', plazaStatues = null;
 // ☠️ the toxic forest and its zombies → server/town_toxic.js
 // 🐌 how smooth it runs for players, and the server's own stops → server/town_lag.js
@@ -370,7 +371,7 @@ let brdFirst = {};   // who found each secret mix first (login, saved with the t
 // 📈 energy, sleep, items, job EXP, licences, prices → server/town_levels.js
 // ------------------------------------------------------------------ persistence
 const PET_LEASH = 800;
-const SAVE_KEYS = ['shift', 'diary', 'apm', 'pl', 'mtee', 'mtor', 'farmKit', 'gdn', 'pk', 'hpet', 'ypet', 'hen', 'ng', 'stkP', 'yg', 'hireR', 'gymB', 'fam', 'rf', 'brd', 'tour', 'nx', 'fxp', 'gc', 'wgs', 'wgo', 'ut', 'freeD', 'monkAt', 'monkFull', 'tid', 'ob', 'gr', 'bk', 'cap', 'gv', 'hoe', 'fseed', 'ftk', 'bb', 'aucS', 'aucD', 'sbC', 'sbT', 'plk', 'plkd', 'kord', 'kst', 'cfKing', 'alb', 'albDone', 'phd', 'pph', 'phst', 'phKing', 'wkKing', 'avp', 'bio', 'cul', 'sh', 'tg', 'lastOn', 'paidM', 'freeRn', 'rnCard', 'alms', 'dogNext', 'thiefNext', 'icuNext', 'box', 'salD', 'rkOk', 'misFan', 'arcEp', 'gup', 'gfree', 'gall', 'down1129', 'admEggs', 'admRm', 'kpick', 'lastDid', 'ranch', 'gymPass', 'eB', 'eBd', 'gymT', 'n3', 'ghostGot', 'bus99', 'condo', 'nmBag', 'pushBack', 'npcLove', 'nanFix', 'nanGem', 'devs', 'ips', 'ban', 'susL', 'docLog', 'mis', 'case', 'misNext', 'detNext', 'cases', 'docjob', 'dogq', 'ev7', 'lk', 'paidG', 'vipT', 'tpass', 'tpassP', 'tpassN', 'stBuy', 'offT', 'offN', 'paidN', 'paidThb', 'vipGot', 'remind', 'ledger', 'ledBal', 'lastOff', 'hfl', 'hwl', 'hdeco', 'koDay', 'luxT', 'useDay', 'tax', 'fuelDay', 'fuelDue', 'lotto', 'lottoRes', 'jgDay', 'santa', 'rcode', 'refBy', 'refN', 'refPend', 'refPaid', 'actMin', 'pnames', 'leash', 'leashOn', 'gang', 'gpd', 'mpd', 'idd', 'v', 'login', 'name', 'salt', 'hash', 'avatar', 'money', 'energy', 'hunger', 'health', 'career', 'licenses', 'xp', 'inv', 'x', 'y', 'earned',
+const SAVE_KEYS = ['shift', 'ai', 'diary', 'apm', 'pl', 'mtee', 'mtor', 'farmKit', 'gdn', 'pk', 'hpet', 'ypet', 'hen', 'ng', 'stkP', 'yg', 'hireR', 'gymB', 'fam', 'rf', 'brd', 'tour', 'nx', 'fxp', 'gc', 'wgs', 'wgo', 'ut', 'freeD', 'monkAt', 'monkFull', 'tid', 'ob', 'gr', 'bk', 'cap', 'gv', 'hoe', 'fseed', 'ftk', 'bb', 'aucS', 'aucD', 'sbC', 'sbT', 'plk', 'plkd', 'kord', 'kst', 'cfKing', 'alb', 'albDone', 'phd', 'pph', 'phst', 'phKing', 'wkKing', 'avp', 'bio', 'cul', 'sh', 'tg', 'lastOn', 'paidM', 'freeRn', 'rnCard', 'alms', 'dogNext', 'thiefNext', 'icuNext', 'box', 'salD', 'rkOk', 'misFan', 'arcEp', 'gup', 'gfree', 'gall', 'down1129', 'admEggs', 'admRm', 'kpick', 'lastDid', 'ranch', 'gymPass', 'eB', 'eBd', 'gymT', 'n3', 'ghostGot', 'bus99', 'condo', 'nmBag', 'pushBack', 'npcLove', 'nanFix', 'nanGem', 'devs', 'ips', 'ban', 'susL', 'docLog', 'mis', 'case', 'misNext', 'detNext', 'cases', 'docjob', 'dogq', 'ev7', 'lk', 'paidG', 'vipT', 'tpass', 'tpassP', 'tpassN', 'stBuy', 'offT', 'offN', 'paidN', 'paidThb', 'vipGot', 'remind', 'ledger', 'ledBal', 'lastOff', 'hfl', 'hwl', 'hdeco', 'koDay', 'luxT', 'useDay', 'tax', 'fuelDay', 'fuelDue', 'lotto', 'lottoRes', 'jgDay', 'santa', 'rcode', 'refBy', 'refN', 'refPend', 'refPaid', 'actMin', 'pnames', 'leash', 'leashOn', 'gang', 'gpd', 'mpd', 'idd', 'v', 'login', 'name', 'salt', 'hash', 'avatar', 'money', 'energy', 'hunger', 'health', 'career', 'licenses', 'xp', 'inv', 'x', 'y', 'earned',
   'created', 'prayDay', 'prayDays', 'folk', 'ms', 'endings', 'playMin', 'projUse', 'gsw', 'festGot', 'quests', 'qStreak', 'lastLogin', 'loginStreak', 'loginDays', 'seal', 'wquests', 'keep', 'homeBook', 'passport', 'lifeGoal', 'achGot', 'tools', 'vehicles', 'ride', 'gems', 'house', 'furniture', 'hlv', 'fpos', 'yz', 'ycrops', 'yfree', 'wst', 'msat', 'stocks', 'bank', 'bankT', 'loan', 'dz', 'awake', 'listings',
   'phone', 'contacts', 'stats', 'ach', 'title', 'jobChanges', 'enrolled', 'classes', 'office', 'garden', 'rent', 'houseSale', 'houseRent', 'down', 'happy', 'bills', 'billMonth', 'usage', 'utilOff', 'wanted', 'crimes', 'craving', 'gender', 'look', 'wardrobe',
   'balloons', 'balloon', 'auras', 'aura', 'stallTheme', 'stallThemes', 'hwD', 'hwN', 'hdD', 'hdL', 'eggs', 'mlN', 'blk', 'pwa', 'apology1204', 'fortune', 'god', 'rod', 'rods', 'rodEq', 'fairGD', 'hqgd', 'fairGN', 'yfreeEver', 'hideJob', 'hideSp', 'outfit', 'ofg', 'outfits', 'licExp', 'uniX', 'uniOk', 'phoneAsk', 'school', 'pic', 'spic', 'umbc', 'crook', 'redeem', 'rbin', 'loot', 'mail', 'fishdex', 'fcol', 'merit', 'lbn', 'lbnSeen', 'aq', 'seen', 'push', 'pushDay', 'nb', 'nbw', 'cz', 'tix', 'pyd', 'pydSet', 'card', 'pets', 'pet', 'show', 'frames', 'frame', 'egg', 'tome', 'tomeC', 'tomeMail', 'moments', 'riderBike', 'policeCar', 'gsub', 'pinLock', 'pinBad', 'gmail', 'stok', 'hown', 'bless', 'almsDay', 'adDay', 'adN',
@@ -386,13 +387,13 @@ async function load() {
   if (Array.isArray(meta?.possBook)) possBook = meta.possBook;
   if (Array.isArray(meta?.onLog)) onLog = meta.onLog; if (meta?.useLog) useLog = meta.useLog; if (meta?.lagLog) lagLog = meta.lagLog; if (meta?.turned) turned = meta.turned; if (meta?.rsUndo) rsUndo = meta.rsUndo;
   if (Array.isArray(meta?.plazaStatues?.top)) plazaStatues = meta.plazaStatues;
-  if (meta?.xmasPush) xmasPush = meta.xmasPush; if (meta?.gachaOn) gachaOn = 1; if (meta?.godGoals) godGoals = meta.godGoals; if (meta?.shiftPaid) shiftPaid = 1; if (meta?.brdFirst) brdFirst = meta.brdFirst; sealN = +meta?.sealN || 0;
+  if (meta?.xmasPush) xmasPush = meta.xmasPush; if (meta?.mates) mates = meta.mates; if (meta?.gachaOn) gachaOn = 1; if (meta?.godGoals) godGoals = meta.godGoals; if (meta?.shiftPaid) shiftPaid = 1; if (meta?.brdFirst) brdFirst = meta.brdFirst; sealN = +meta?.sealN || 0;
   clockSw = meta?.clockSw || D.clockSwitchAt(now()); D.setClockSwitch(clockSw); if (!meta?.clockSw) gdirty();   // 🌙 the 42-minute day starts at this dawn (kept forever)
   const gap = meta?.savedAt ? Math.max(0, now() - meta.savedAt) : 0;   // how long the server was down (deploy): police cases get that time back
   for (const r of rows) if (r && r.name) { const a = hydrate(r); if (a.dogq?.until) a.dogq.until += gap;
     for (const k of ['mis', 'case']) if (a[k]?.until) { a[k].until += gap; if (a[k].t0) a[k].t0 += gap; } if (a.sh?.cur) a.sh.until += gap;
     if (a.cook) { const _r = D.RECIPES.find(x => x.id === a.cook.rid); for (const [_k, _q] of Object.entries(ANYF.back(a.cook, _r))) addItem(a, _k, _q); a.cook = null; a.sd = true; dirty = true; }   // save-ok: the ingredients go back into the bag first (as before)
-    if (a.fishRec && a.login && a.login !== '__meta') { for (const [_fid, _kg] of Object.entries(a.fishRec)) if (_kg > 0 && (!fishRecs[_fid] || _kg > fishRecs[_fid].kg)) { fishRecs[_fid] = { n: a.name, l: lk(a), kg: _kg, t: now() }; bugsDirty = true; dirty = true; } }
+    if (a.fishRec && !a.ai && a.login && a.login !== '__meta') { for (const [_fid, _kg] of Object.entries(a.fishRec)) if (_kg > 0 && (!fishRecs[_fid] || _kg > fishRecs[_fid].kg)) { fishRecs[_fid] = { n: a.name, l: lk(a), kg: _kg, t: now() }; bugsDirty = true; dirty = true; } }
     accounts.set(a.login.toLowerCase(), a); }   // (a job mission / detective case in progress survives a deploy, its clock paused while the server was down)
   for (const a of accounts.values()) {
     for (const L of [...(a.listings || []), ...(a.bids || [])]) nextListing = Math.max(nextListing, L.id + 1);
@@ -504,9 +505,10 @@ function hydrate(r) {
   return a;
 }
 let saving = false;
+const people = () => [...accounts.values()].filter(a => !a.ai);   // 👥 everybody who is a person: for numbers, ranks, prizes (the town's own players, a.ai, are never in them)
 const recOf = a => Object.fromEntries(SAVE_KEYS.map(k => [k, a[k]]));
 function metaRec() {
-  return { login: '__meta', savedAt: now(), clockSw, gachaOn, shiftPaid, brdFirst, sealN, rsUndo, vapid: vapidKeys, onLog, useLog, lagLog, turned, xmasPush, bugs, mods, botCap, ann: announceText, gangs: [...gangs.values()], gangsGone, dst, mayor, elect, ghosts, richWk, plazaStatues, ideas, ideaSeq, reviews, godGoals, gameReviews, lotto, payOrders, paidSlips, fishRecs, fc, fcDay, tomeFirst, tomeAnn, eggCounts, auc, proj, coop, paperLogs, paperWho, paperAds, spon, nm, week, neigh, econLog, possBook };
+  return { login: '__meta', savedAt: now(), clockSw, gachaOn, shiftPaid, brdFirst, sealN, rsUndo, vapid: vapidKeys, onLog, useLog, lagLog, turned, xmasPush, bugs, mods, botCap, ann: announceText, gangs: [...gangs.values()], gangsGone, dst, mayor, elect, ghosts, richWk, plazaStatues, ideas, ideaSeq, reviews, godGoals, gameReviews, lotto, payOrders, paidSlips, fishRecs, fc, fcDay, tomeFirst, tomeAnn, eggCounts, auc, proj, coop, paperLogs, paperWho, paperAds, spon, nm, week, neigh, econLog, possBook, mates };
 }
 let loaded = false;   // nothing is ever saved until the players were read in (a failed boot must never write an empty town)
 async function save(force) {
@@ -926,7 +928,7 @@ function tick() {
   // positions
   const ps = [];
   each('moves', a => { if (a.moved) { a.moved = false; ps.push([a.id, +a.x.toFixed(2), +a.y.toFixed(2), a.f]); } });
-    if (online.size) { part('bots', () => botTick(t)); part('townsfolk', () => npcTick(dt, ps)); }
+    part('mates', () => mateTick(t)); if (online.size) { part('bots', () => botTick(t)); part('townsfolk', () => npcTick(dt, ps)); }
   part('positions', () => {   // 📡 nearby moves every tick, far ones batched every 2 s (server/posnet.js)
     const hid = new Set([...online.values()].filter(hidden).map(a => a.id)), view = POSNET.frame(posSt, ps, t, hid), str = new Map();
     for (const o of online.values()) if (o.ws?.readyState === 1) { const p = view(isAdmin(o) ? { id: o.id, all: 1 } : o); if (!p.length) continue; let j = str.get(p); if (!j) str.set(p, j = JSON.stringify({ t: 'ps', p })); o.ws.send(j); }
@@ -1034,7 +1036,7 @@ const server = http.createServer((req, res) => {
     return;
   }
   if (url === '/api/gcfg') { res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); return res.end(JSON.stringify({ gid: GOOGLE_ID, tts: process.env.ELEVENLABS_API_KEY ? 1 : 0 })); }
-  if (url === '/api/status') { res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); return res.end(JSON.stringify({ online: [...online.values()].filter(o => !isAdmin(o)).length })); }   // login screen: how many real players are in town
+  if (url === '/api/status') { res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); return res.end(JSON.stringify({ online: [...online.values()].filter(o => !isAdmin(o) && !o.ai).length })); }   // login screen: how many real players are in town
   if (url === '/api/invite') { const r = invPeek(INVITE.ask(req.url)); res.writeHead(r ? 200 : 404, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); return res.end(JSON.stringify(r || {})); }   // 🔗 who sent this link
   if (BANGR.handle(req, res, url) || NGIAP.handle(req, res, url) || RERK.handle(req, res, url)) return;
   const g3 = BANGR.root(url) || NGIAP.root(url) || RERK.root(url), base = g3 ? g3.dir : PUBLIC, file = path.normalize(path.join(base, g3 ? g3.rel : url === '/' ? 'index.html' : url));
@@ -1160,7 +1162,7 @@ const TOWN = {
   ADMINS, ADMIN_NAME, ADMIN_TITLE, BANGR, BUILD, NGIAP, EMOJIS, INF_MONEY, JOB_MAX, PET_LEASH, SAVE_KEYS, SPEED, ST, VERSION, accounts, accrue, addVirtue, areaId, bailCost, blocks,
   boost, broadcast, byPhone, chatLog, clamp, clean, cleanText, coachSpd, delUpload, detach, dist, docFlag, errGroups, ev, feed, foodSound, furnOf, godInf, godLock,
   godNoCd, godSpeed, godTop, grevView, hcSend, hhmm, hidden, hourNow, hydrate, impersonates, inJail, inOwnHome, isAdmin, isMod, isShut, jailRoom, jobPay, jobXp,
-  logErr, lvXp, lvl, markMe, market, mayorMod, metaRec, money, moveCap, muted, nameKey, now, online, payOn, payPv, petBondLv, petBuff, pick, possSt, recOf,
+  logErr, lvXp, lvl, markMe, market, mayorMod, metaRec, money, moveCap, onMessage, muted, nameKey, now, online, payOn, payPv, people, petBondLv, petBuff, pick, possSt, recOf,
   recentChat, reqs, riding, rint, rkOk, rnd, save, saveGrevDisk, saveUpload, send, speedOf, stock, sysLog, tier, toast, turnOf, wantedOf, wellbeing, workRow, xpGain,
   zoneId,
   get announceText() { return announceText; }, set announceText(v) { announceText = v; }, get auc() { return auc; }, set auc(v) { auc = v; },
@@ -1187,7 +1189,7 @@ const TOWN = {
   get rsUndo() { return rsUndo; }, get saveAt() { return saveAt; }, set saveAt(v) { saveAt = v; }, get sealN() { return sealN; }, set sealN(v) { sealN = v; },
   get spon() { return spon; }, get stockI() { return stockI; }, set stockI(v) { stockI = v; }, get tomeAnn() { return tomeAnn; }, set tomeAnn(v) { tomeAnn = v; },
   get tomeFirst() { return tomeFirst; }, get useLog() { return useLog; }, get turned() { return turned; }, get noteAt() { return noteAt; }, set noteAt(v) { noteAt = v; }, get wdAt() { return wdAt; }, set wdAt(v) { wdAt = v; },
-  get wed() { return wed; }, set wed(v) { wed = v; },
+  get mates() { return mates; }, get wed() { return wed; }, set wed(v) { wed = v; },
   get xmasPush() { return xmasPush; },
 };
 // 🧱 the parts of the town, in this order: each takes what it needs from TOWN and adds what it gives. index.js itself uses the names on the left.
@@ -1348,6 +1350,7 @@ join(TOWN, require('./town_drop'));
 join(TOWN, require('./town_meet'));
 join(TOWN, require('./town_plot'));
 join(TOWN, require('./town_lifework'));
+const { mateTick } = join(TOWN, require('./town_mates'));
 const CMDS = require('./cmd')(TOWN), ACTS = require('./act')(TOWN);
 const MAINT_UNTIL = Date.parse('2026-11-29T18:00:00+07:00');   // 🚧 planned: closed while the players move onto the volume
 if (require.main === module && Date.now() < MAINT_UNTIL) maintenance({ message: 'planned maintenance' }, MAINT_UNTIL);

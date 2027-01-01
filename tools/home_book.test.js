@@ -17,7 +17,7 @@ const accounts = new Map([['host', owner], ['visitor', guest]]);
 const messages = [];
 const ctx = {
   HU: { lvOf: () => 1 }, D: { HOME_LV: [] }, faceOf: () => null,
-  HM, accounts, online: new Map(), houses: [owner], PLOT_AREAS: [new Set(['yard0'])],
+  HM, accounts, town: { people: () => [...accounts.values()] }, online: new Map(), houses: [owner], PLOT_AREAS: [new Set(['yard0'])],
   plotByArea: new Map([['yard0', 0]]), areaId: a => a.area, hidden: a => a.hidden,
   blocks: (a, b) => a.block === b.id, canVisit: () => true, lk: a => a.login,
   dirty: false, toast() {}, cd: () => true, now: () => 10 * 86400000,
@@ -28,7 +28,7 @@ const ctx = {
 vm.runInNewContext([
   block(src, 'const SAVE_KEYS =', 'let nextListing'),
   block(src, 'const recOf =', '\n'), 'this.save = recOf;',
-  'const town = {}; const C = {', block(cmds, 'homelike: (a, m)', 'homevisit: (a, m)'), '}; function handle(a, m) { return C[m.t](a, m); }',
+  'town = { ...town }; const C = {', block(cmds, 'homelike: (a, m)', 'homevisit: (a, m)'), '}; function handle(a, m) { return C[m.t](a, m); }',
   block(ui, 'function homeBookHtml(', '\n}\n') + '\n}'
 ].join('\n'), ctx);
 function view(a) {
