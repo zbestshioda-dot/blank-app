@@ -225,6 +225,7 @@ Where a line names one of the big files that were cut again on 26 Dec, find the 
 - `gangview.js` (🏴 gang: tabs, bank, party, members)
 - `petview.js` (🐾)
 - `wardrobe.js` (🎒 bag + 👕 wardrobe, `fkSw` = switch row)
+- `itemuse.js` (🧭 2 Jan: "เอาไปทำอะไรได้" under a thing of the bag = every place that wants it, read from recipes, crafts, townsfolk and the story of the week; 3 rows, the rest after a tap; a new system that eats things adds its line to `itUses`; test tools/itemuse.test.js)
 - `jobview.js` (💼 my job + job board)
 - `rankview.js` (🏆)
 - `moneyview.js` (🎫 lottery, 🏦 bank + company cards, 📒 money log, 🔨 weekly auction)

@@ -93,7 +93,7 @@
 | ระบบ | ทำอะไร | เซิร์ฟเวอร์ | หน้าเกม |
 |---|---|---|---|
 | ตัวละคร | วาดตัว ท่านั่ง ท่านอน ถือของ | `looks.js` `hold.js` | `pchar.js` `sitpose.js` `handheld.js` `toolgrip.js` |
-| ชุดและเอฟเฟกต์ | ตู้เสื้อผ้า ชุดตามฤดู ออร่า ปีก | `outfitsea.js` `outfitdrop.js` (รอบขายทุกศุกร์) `town_drop.js` `aura.js` `fxplace.js` `fly.js` `data_outfits.js` | `dropview.js` `wardrobe.js` `fxplace.js` `maskfx.js` `fairfx.js` (แสงชุดพาส ม.ค.) `wings.js` `auraview.js` `drawplayer.js` |
+| ชุดและเอฟเฟกต์ | ตู้เสื้อผ้า ชุดตามฤดู ออร่า ปีก | `outfitsea.js` `outfitdrop.js` (รอบขายทุกศุกร์) `town_drop.js` `aura.js` `fxplace.js` `fly.js` `data_outfits.js` | `dropview.js` `wardrobe.js` `itemuse.js` (ของในกระเป๋าเอาไปทำอะไรได้) `fxplace.js` `maskfx.js` `fairfx.js` (แสงชุดพาส ม.ค.) `wings.js` `auraview.js` `drawplayer.js` |
 | หน้าผู้เล่น | การ์ด ฉากโชว์ หัวใจ ตราผู้เล่นรุ่นแรก | `show.js` `plike.js` `avpick.js` `seal.js` | `profile.js` `profcard.js` `scenes.js` `founder.js` |
 | อุปกรณ์และคราฟต์ | อัปเกรดอุปกรณ์ (เงินออกจากเมืองทางหลัก) โรงช่าง | `gear.js` `craft.js` | `craftview.js` `partswap.js` (แลกชิ้นส่วน) |
 | พลังงานและสุขภาพ | บัฟอาหาร โรค ความหิว (ปิดไว้) | `buffs.js` `disease.js` `vitals.js` | – |

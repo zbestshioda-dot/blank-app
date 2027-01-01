@@ -187,7 +187,7 @@ function handle(m) {
       if (panel?.kind === 'homes') refreshPanel(true);
       break;
     case 'homes': HOMES = m; if (panel?.kind === 'homes') refreshPanel(true); break;
-    case 'folks': FOLKS = m.list || []; LOVEV = { id: m.mylove || '', dated: m.dated || 0 }; if (m.stories) STORIES = m.stories; if (panel?.kind === 'folks' || ['folkgift', 'journal', 'achv', 'quests'].includes(panel?.kind)) refreshPanel(true); break;
+    case 'folks': FOLKS = m.list || []; LOVEV = { id: m.mylove || '', dated: m.dated || 0 }; if (m.stories) STORIES = m.stories; if (panel?.kind === 'folks' || ['folkgift', 'journal', 'achv', 'quests', 'bag'].includes(panel?.kind)) refreshPanel(true); break;
     case 'storysay': storySay(m); break;
     case 'coop': coopHud(m); break;
     case 'meet': mtNew(m); break;   // 📅 meetview.js
