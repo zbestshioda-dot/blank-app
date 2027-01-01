@@ -4,7 +4,7 @@
 Every piece keeps its old file's size and stands on the same foot, about as big as before, so what players have placed does not move. 120 stored pixels
 a tile. The atlas keeps the old small pictures: `GARDEN_NEW` in atlaspics.js waits for these files instead of showing the old ones.
 """
-import os, sys
+import json, os, sys
 import numpy as np
 from PIL import Image
 from scipy import ndimage as nd
@@ -36,6 +36,12 @@ def tall(im, name):   # the lamp's straight pole grows until it is as tall as th
     W, H, _, y0, _, foot = BOX[name]; a = np.asarray(im); ys = np.nonzero(a[..., 3].any(1))[0]; t, h = ys[0], ys[-1] + 1 - ys[0]; p, q = t + round(h * .6), t + round(h * .74); up = t - y0
     mid = np.asarray(Image.fromarray(a[p:q]).resize((W, q - p + up), Image.NEAREST)); return Image.fromarray(np.concatenate([a[t:p], mid, a[q:]]))
 
+def iridium(im):   # 💜 the 5 x 5 sprinkler: the copper one in violet metal with a pale crystal in the middle (1 Jan, user: it still had the old picture)
+    a = np.asarray(im).astype(float); H, W = a.shape[:2]; l = a[..., :3] @ [.3, .59, .11]; ys, xs = np.nonzero(a[..., 3] > 110); cy, cx = (ys.min() + ys.max()) / 2, (xs.min() + xs.max()) / 2
+    metal = np.array([[30, 14, 44], [92, 52, 168], [150, 104, 232], [226, 204, 255]], float); gem = np.array([[30, 14, 44], [176, 84, 214], [240, 160, 250], [255, 240, 255]], float); at = [40, 110, 165, 225]
+    Y, X = np.mgrid[:H, :W]; mid = (np.hypot(X - cx, Y - cy) < H * .1)[..., None]; c = [np.dstack([np.interp(l, at, p[:, i]) for i in range(3)]) for p in (metal, gem)]; line = (l < 52)[..., None]
+    return Image.fromarray(np.dstack([np.where(line, a[..., :3], np.where(mid, c[1], c[0])), a[..., 3:]]).round().astype(np.uint8))
+
 def snow(im):   # ❄️ the letterbox in winter: a cap on whatever faces up in its top half
     a = np.asarray(im).copy(); H, W = a.shape[:2]; s = a[..., 3] > 110; cap = np.zeros(s.shape, bool)
     top = np.full(W, -1); mid = round(H * .34)
@@ -53,6 +59,7 @@ def main():
         for i, n in enumerate(names.split()): old[n] = Image.open(os.path.join(BLD, n + '.webp')).convert('RGBA'); new[n] = place(cell(px, i, 4 if k == 'e' else 3), n)
     for n in new:
         if n.startswith('xh_hlmp'): new[n] = tall(new[n], n)
+    new['y_sprk2'], old['y_sprk2'] = iridium(new['y_sprk1']), Image.open(os.path.join(BLD, 'y_sprk2.webp')).convert('RGBA')
     new['snow'], old['snow'] = snow(new['o_mailbox']), Image.open(SEA).convert('RGBA')
     if 'look' in sys.argv:
         s = Image.new('RGB', (1960, 2000), (122, 160, 88))
@@ -62,6 +69,7 @@ def main():
         return s.save(sys.argv[sys.argv.index('look') + 1])
     tot = 0
     for n, im in new.items(): f = SEA if n == 'snow' else os.path.join(BLD, n + '.webp'); im.save(f, 'WEBP', quality=90, method=6, alpha_quality=100); tot += os.path.getsize(f)
+    f = os.path.join(R, 'public/assets/atlas.json'); J = json.load(open(f)); J['hd'] = sorted(set(J['hd']) | {'y_sprk1', 'y_sprk2'}); json.dump(J, open(f, 'w'), separators=(',', ':'))   # drawn from their own files on computers too
     print(len(new), 'pictures', tot // 1024, 'KB')
 
 if __name__ == '__main__':
