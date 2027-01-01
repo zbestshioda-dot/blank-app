@@ -165,11 +165,17 @@
     node(leaf, 'h3', r.name); const ref = node(leaf, 'p', 'อ่านจาก ', 'ref'); node(ref, 'b', `ภพ${PHOP[r.h][0]}`); ref.append(` ราศี${RASI[r.sign]} เจ้าเรือนคือ `); node(ref, 'b', DAO[r.own]); ref.append(` อยู่ภพ${PHOP[r.oh][0]}`);
     node(leaf, 'p', r.main, 'big'); if (r.force) node(leaf, 'p', r.force);
     const part = (title, list) => { leaf = node(box, 'section', null, 'fold'); node(leaf, 'h4', title); const ul = node(leaf, 'ul'); for (const x of list) { const li = node(ul, 'li'); md(li, x.p); const d = node(li, 'div'); if (x.spans) x.spans.forEach(([a, b]) => node(d, 'b', b >= SPAN ? (a ? `ตั้งแต่ ${on(a)} เป็นต้นไป` : 'ตลอดสองปีข้างหน้า') : a ? `${on(a)} ถึง ${on(b - 1)}` : `ตอนนี้ถึง ${on(b - 1)}`)); node(d, 'p', x.text); const s = node(d, 'p', null, 'ref'); node(s, 'b', DAO[x.p]); s.append(` ${x.why}`); } };
-    part('จุดแข็ง', r.plus); part('ข้อควรระวัง', r.minus);
+    part('จุดแข็ง', r.plus); part('ข้อควรระวัง', r.minus); shop([...r.plus, ...r.minus].map(x => x.p));
     if (r.when.length) part('ช่วงเวลาข้างหน้า', r.when); else { leaf = node(box, 'section', null, 'fold'); node(leaf, 'h4', 'ช่วงเวลาข้างหน้า'); node(leaf, 'p', `สองปีนี้พฤหัส เสาร์ และราหูไม่ผ่านภพ${PHOP[r.h][0]}และไม่ทับเจ้าเรือน เรื่องนี้จึงเดินตามพื้นดวงเป็นหลัก`); }
     if (topic === 5) node(leaf, 'p', 'ดวงบอกโรคไม่ได้ ถ้ามีอาการผิดปกติให้พบแพทย์', 'note');
     const end = node(leaf, 'div', null, 'next'); if (!birth) { const a = node(end, 'a', 'ผูกดวงของคุณ', 'go gold'); a.href = '#form'; }
     const to = (topic + 1) % TOPIC.length, b = node(end, 'button', `อ่านต่อเรื่อง${TOPIC[to][0]}`, 'more'); b.type = 'button'; b.onclick = () => { pick(to); $('read').scrollIntoView(); $('six').children[to].focus({ preventScroll: true }); };
+  }
+  function shop(planets) {
+    const list = /[?&]game=1/.test(location.search) ? [] : shopFor(topic, planets); if (!list.length) return;
+    const leaf = node($('full'), 'section', null, 'fold shop'); node(leaf, 'h4', `ของเสริมดวง${TOPIC[topic][0]}`); const ul = node(leaf, 'ul');
+    for (const x of list) { const d = node(node(ul, 'li'), 'div'); node(d, 'b', x.name); if (x.text) node(d, 'p', x.text); if (planets.includes(x.p)) node(d, 'p', `เข้ากับดาว${DAO[x.p]}ในดวงนี้`, 'ref'); const a = node(d, 'a', 'ดูใน Shopee', 'more'); a.href = x.url; a.target = '_blank'; a.rel = 'sponsored noopener'; a.setAttribute('aria-label', `ดู${x.name}ใน Shopee เปิดหน้าใหม่`); }
+    node(leaf, 'p', 'เป็นลิงก์แนะนำสินค้า ถ้าซื้อผ่านลิงก์นี้ ฤกษ์ดีจะได้ค่าคอมมิชชันจาก Shopee ของเสริมดวงเป็นความเชื่อ ไม่ซื้อก็ไม่มีผลกับคำทำนาย', 'note');
   }
   const md = (p, i) => { const e = node(p, 'span', DNUM[i], 'md'); e.setAttribute('aria-hidden', 'true'); return e; };
   const POWER = { เกษตร: 'ยืนอยู่ในบ้านตัวเอง กำลังจึงเต็ม', อุจ: 'อยู่ในจุดที่เด่นที่สุด', ประ: 'อยู่ตรงข้ามบ้านตัวเอง แรงจึงลดลง', นิจ: 'อยู่ในจุดที่อ่อนกำลัง ต้องลงแรงเองมากกว่าปกติ' };

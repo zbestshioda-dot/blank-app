@@ -206,6 +206,7 @@ dd + dt { margin-top: 52px; }
 .full h4 { font: 700 1.75rem/1.45 var(--disp); color: var(--gold); }
 .full ul { list-style: none; padding: 0; }
 .full li { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 16px; margin-top: 20px; max-width: 40em; }
+.full .shop li { grid-template-columns: minmax(0, 1fr); } .full .shop .more { margin-top: 2px; }
 .full li .md { margin-top: 4px; }
 .full li b { font-weight: 600; } .full li > div > b { display: block; color: var(--gold-hi); }
 .full li .ref { margin-top: 2px; } .full li .ref b { font-weight: 500; }

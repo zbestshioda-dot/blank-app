@@ -8,7 +8,7 @@ const MAX = { me: num('DAY_ME', 10), net: num('DAY_NET', 60), all: num('DAY_ALL'
 
 // ---- the page: only these files exist for the outside
 const TYPE = { html: 'text/html; charset=utf-8', css: 'text/css; charset=utf-8', js: 'text/javascript; charset=utf-8', woff2: 'font/woff2', webp: 'image/webp', jpg: 'image/jpeg' };
-const FILES = new Map(['index.html', 'style.css', 'leaf.webp', 'share.jpg', 'astro.js', 'suriya.js', 'data.js', 'reading.js', 'app.js', ...(ASK ? ['chat.js'] : []), ...fs.readdirSync(path.join(__dirname, 'fonts')).filter(f => f.endsWith('.woff2')).map(f => 'fonts/' + f)].map(f => ['/' + f, { b: fs.readFileSync(path.join(__dirname, f)), t: TYPE[f.split('.').pop()] }]));
+const FILES = new Map(['index.html', 'style.css', 'leaf.webp', 'share.jpg', 'astro.js', 'suriya.js', 'data.js', 'reading.js', 'shop.js', 'app.js', ...(ASK ? ['chat.js'] : []), ...fs.readdirSync(path.join(__dirname, 'fonts')).filter(f => f.endsWith('.woff2')).map(f => 'fonts/' + f)].map(f => ['/' + f, { b: fs.readFileSync(path.join(__dirname, f)), t: TYPE[f.split('.').pop()] }]));
 if (ASK) { const f = FILES.get('/index.html'); f.b = Buffer.from(f.b.toString().replace('<!--ask-->', () => fs.readFileSync(path.join(__dirname, 'ask.html'), 'utf8'))); }
 FILES.set('/', FILES.get('/index.html'));
 
