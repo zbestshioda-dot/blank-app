@@ -94,6 +94,7 @@ function townTint(dark, hour) {
   return `rgba(${r},${g},${b},${(dark * .8).toFixed(3)})`;
 }
 function draw(t) {
+  chNew.n = 0;
   seaTick();
   if (PF.on) { PF.n++; if (PF.flush) mainCtx.getImageData(0, 0, 1, 1); PF.last = performance.now(); }
   // snap the camera to whole device pixels so the map does not shimmer against the player while walking
