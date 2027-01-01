@@ -83,6 +83,8 @@ function renderPanel(p) {
     case 'seaboat': return sbtPanel();   // 🐚 seaboat.js
     case 'seabond': return seabondPanel();   // 🐚 seabond.js
     case 'seahome': return seahomePanel();
+    case 'seacase': return seacasePanel();   // 🕯️ seacase.js
+    case 'seaphoto': return seaphotoPanel();
     case 'seafix': return seafixPanel();   // 🔨 seafix.js
     case 'week': return weekPanel();   // 🎬 weekview.js
     case 'cal': return calHtml(p);

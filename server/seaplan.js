@@ -28,7 +28,7 @@ function apply(ctx) {
   for (const L of Object.values(DECKS)) for (const [a, b, c, d] of L) lay(X + a, Y + b, X + c, Y + d, 'p');
   const put = (s, x, y, o) => P(s, X + x, Y + y, o);
   // the boat you came with · the way home
-  put('d_ferry0', 29.6, 35.4, { w: 0 }); GATES.sea_in = { x: X + 24.5, y: Y + 32.5 }; GATES.town_from_sea = { x: 104.5, y: 61.4 };
+  put('d_ferry0', 27.9, 35.4, { w: 0 }); GATES.sea_in = { x: X + 24.5, y: Y + 32.5 }; GATES.town_from_sea = { x: 104.5, y: 61.4 };
   STATIONS.push({ id: 'gate_town_s', type: 'gate', to: 'town_from_sea', label: 'กลับเข้าเมือง', icon: '🏙️', x: X + 24.5, y: Y + 35.2, r: 1.5, area: 'sea' });
   // the big deck: fire and seats west
   put('campfire', 19.9, 22.2, { w: 0 });
@@ -43,6 +43,8 @@ function apply(ctx) {
   // 🐚 the boats that trade (seamarket.js): น้าพาย's own one until the pier is there, then the four of the market (shown by step: svHides in seafix.js, boatOpen in town_sea.js)
   [['phai', 'แลกปลาที่เรือน้าพาย', '🐟', 20.2, 26.3], ['veg', 'แลกของที่เรือผัก', '🥬', ...SPOTS.boats[0]], ['fish', 'แลกของที่เรือปลา', '🐟', ...SPOTS.boats[1]], ['ore', 'แลกของที่เรือแร่', '⛏️', ...SPOTS.boats[2]], ['meal', 'แลกของที่เรืออาหาร', '🍲', ...SPOTS.boats[3]]]
     .forEach(([boat, label, icon, x, y], i) => STATIONS.push({ id: 'sea_boat_' + boat, type: 'seaboat', boat, label, icon, x: i ? x : X + x, y: i ? y : Y + y, r: 1.5, area: 'sea' }));
+  // 🕯️ the house nobody speaks of (seacase.js): the man on the boat, three things to find, the shut door (shown by step: scHides in public/seacase.js)
+  for (const [c, label, icon, x, y] of [['hood', 'คุยกับคนบนเรือ', '🏮', 25.5, 33.6], ['book', 'ดูใต้บันไดหอ', '🔍', 24.5, 8.9], ['oar', 'ดูไม้พายเก่า', '🔍', 20.2, 26.3], ['bowl', 'ดูหลังแผ่นไม้', '🔍', 41.3, 7.2], ['door', 'บ้านที่ปิดไว้', '🚪', 39.2, 7.2]]) STATIONS.push({ id: 'sea_case_' + c, type: 'seacase', c, label, icon, x: X + x, y: Y + y, r: 1.2, area: 'sea' });
   // out at sea
   for (const [s, x, y] of [['s_rocks', 14.5, 6], ['s_rocks', 33.5, 32.5], ['s_buoy', 18.5, 36.4], ['s_buoy', 45.6, 31], ['d_rowboat', 30.6, 12.5]]) put(s, x, y, { w: 0 });
   K.rows(ctx.UND);

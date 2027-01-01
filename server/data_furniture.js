@@ -273,6 +273,7 @@ const FURNITURE = {
   sea_dry: { name: 'แผงตากปลา', icon: '🐟', price: 0, comfort: 2, cat: 'garden', spr: 'sv_dry', rot: ['sv_dry', 'sv_dry', 'sv_dry'], craft: 1 },   // 3 plain fish → 3 dried ones the next day (seabond.js)
   sea_pen: { name: 'อ่างปลาน้าพาย', icon: '🐠', price: 0, comfort: 2, cat: 'garden', spr: 'sv_pen', rot: ['sv_pen', 'sv_pen', 'sv_pen'], craft: 1 },   // 2 sea fish a day (seabond.js)
   sea_tide: { name: 'ตะกร้าทะเลซัด', icon: '🧺', price: 0, comfort: 2, cat: 'garden', spr: 'sv_tide', rot: ['sv_tide', 'sv_tide', 'sv_tide'], craft: 1 },   // one thing from the sea a day (seabond.js)
+  sea_photo: { name: 'รูปถ่ายจากบ้านที่ปิดไว้', icon: '🖼️', price: 0, comfort: 2, cat: 'deco', spr: 'sv_photo', rot: ['sv_photo', 'sv_photo', 'sv_photo'], craft: 1 },   // the end of the story of the shut house (seacase.js)
   sea_basket: { name: 'ตะกร้าเปลือกหอย', icon: '🧺', price: 0, comfort: 2, cat: 'deco', spr: 'sv_basket', rot: ['sv_basket', 'sv_basket', 'sv_basket'], craft: 1 },
   sea_traps: { name: 'ลอบดักปู', icon: '🦀', price: 0, comfort: 2, cat: 'deco', spr: 'sv_traps', rot: ['sv_traps', 'sv_traps', 'sv_traps'], craft: 1 },
   sea_wash: { name: 'ราวผ้าชาวเล', icon: '👕', price: 0, comfort: 2, cat: 'garden', spr: 'sv_wash', rot: ['sv_wash', 'sv_wash_s', 'sv_wash'], craft: 1 },

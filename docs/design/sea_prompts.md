@@ -71,6 +71,8 @@ A sheet of 3 pieces of home furniture made by sea folk, 4 columns x 3 rows, equa
 2. ตะกร้าทะเลซัด `sv_tide`: woven beach basket with shells, driftwood, a bottle and one pale blue crystal · โคมเปลือกหอย `sv_shell`: big glowing pearl shell on driftwood · โคมเสา `sv_lamp`: driftwood lamp post with a shell lantern
 3. ราวตากปลา `sv_rack` · ราวตากผ้า `sv_wash` · หม้อแกง `sv_pot`
 4. ป้ายไม้หลังคาใบจาก `sv_board` · ลอบปู `sv_traps` · ตะกร้าหอย `sv_basket`
+5. กรอบรูปตั้งโต๊ะ `sv_photo` (แผ่นเดี่ยว 4 ทิศ): small standing picture frame of driftwood with a shell on each corner, a faded brown photo of five people inside, no faces readable
+- ห้องในบ้านที่ปิดไว้ `sv_room.png` (1536x864 ภาพฉาก มีพื้นหลัง): a small clean wooden room in warm lamp light, two made beds side by side, a table with a tagged shell and a photo lying face down, an open door with the sea outside. No people.
 - พรมปลาดาว `sv_rug` ใช้ภาพจากแผ่น 3 (พรมไม่ต้องหมุน)
 - ของเล็กในกระเป๋า `sv_small.png` (1024x512, 2x1): เบี้ย `cowrie` เปลือกหอยเบี้ยสีครีม · ปลาแห้ง `dryfish` ปลาแบนตากแห้งผูกเชือกที่หาง
 

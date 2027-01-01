@@ -106,11 +106,11 @@ function chat(n, o) {
   L.forEach(([who, text], i) => setTimeout(() => { if (!n.away && !o.away && dist(n, o) < 3) say(byId(who), text); }, i * 3200));
 }
 function seaOp(a, m) {
-  if (m.op === 'give') return giveOp(a, m); if (m.op === 'boat' || m.op === 'swap' || m.op === 'buy') return marketOp(a, m); if (['bond', 'present', 'tool', 'home', 'use'].includes(m.op)) return town.seaBond(a, m);
+  if (m.op === 'give') return giveOp(a, m); if (m.op === 'boat' || m.op === 'swap' || m.op === 'buy') return marketOp(a, m); if (['bond', 'present', 'tool', 'home', 'use'].includes(m.op)) return town.seaBond(a, m); if (['case', 'ask', 'look', 'guess', 'enter', 'hood'].includes(m.op)) return town.seaCase(a, m);
   if (m.op === 'talk') {
     const n = folk.find(q => q.id === m.id); if (!n || n.away || areaId(a) !== 'sea' || dist(a, n) > 5) return;
     if (!n.path.length && n.pose !== 'seat') { faceTo(n, a); n.hf = 1; } n.hold = Math.max(n.hold || 0, now() + 9000); const s = V.now(st()); town.seaTalked(a, n.sf);
-    return send(a, { t: 'seatalk', id: n.id, sf: n.sf, name: n.name, who: n.desc, say: n.act === 'nap' ? 'หือ... ใครนะ ตาไม่ได้หลับ' : pick(F.HI[n.sf]), now: F.ACTS[n.doing]?.n || '', fix: s ? s.why : '', day: F.plan(n.sf, town.sea.step), h: hourNow() });
+    return send(a, { t: 'seatalk', id: n.id, sf: n.sf, name: n.name, who: n.desc, say: n.act === 'nap' ? 'หือ... ใครนะ ตาไม่ได้หลับ' : Math.random() < .6 && town.seaAfter(a, n.sf) || pick(F.HI[n.sf]), ask: town.seaAsk(a, n.sf) ? 1 : 0, now: F.ACTS[n.doing]?.n || '', fix: s ? s.why : '', day: F.plan(n.sf, town.sea.step), h: hourNow() });
   }
   send(a, view(a));
 }
@@ -119,7 +119,7 @@ function tick() {
   const L = inSea(), ids = new Set(L.map(o => o.id));
   if (L.length && !on) { on = true; st(); const h = hourNow(); for (const n of folk) { n.until = 0; if (F.lives(n.sf, town.sea.step) && n.away) { const d = plan(n, h); if (d.k !== 'home' && !D.blocked(d.p[0], d.p[1])) { wake(n); [n.x, n.y] = d.p; n.at = d; n.doing = d.k; n.seat = d.seat; begin(n); } } } }
   if (!L.length && on) { on = false; for (const n of folk) { n.away = true; n.path = []; n.seat = undefined; } town.npcRosterDirty = true; }
-  for (const o of L) if (!seen.has(o.id)) { const first = !o.sea?.came; (o.sea ||= {}).came = 1; if (first) { o.sd = true; town.dirty = true; } send(o, view(o)); const k = byId('men'); if (!k.away) k.greet = o.id; }
+  for (const o of L) if (!seen.has(o.id)) { const first = !o.sea?.came; (o.sea ||= {}).came = 1; if (first) { o.sd = true; town.dirty = true; } send(o, view(o)); town.seaCase(o, { op: 'case' }); const k = byId('men'); if (!k.away) k.greet = o.id; }
   seen = ids;
 }
 st(); lay();   // (the save came in before this part is asked: seaLoad runs again after a load)

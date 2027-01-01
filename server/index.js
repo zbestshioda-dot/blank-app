@@ -1131,6 +1131,7 @@ function alertNote(args) {
 
 // 🛖 the village on the water: its repair and the four who live there → server/town_sea.js
 // 🐚 friends on the water, their things at home → server/town_seabond.js
+// 🕯️ the house nobody speaks of → server/town_seacase.js
 // 🗄️ daily backup, restoring one player → server/town_backup.js
 let rsUndo = {};
 async function main() {
@@ -1349,6 +1350,7 @@ const { invPeek } = join(TOWN, require('./town_card'));
 join(TOWN, require('./town_nyphoto'));
 const { seaLoad } = join(TOWN, require('./town_sea'));
 join(TOWN, require('./town_seabond'));
+join(TOWN, require('./town_seacase'));
 join(TOWN, require('./town_drop'));
 join(TOWN, require('./town_meet'));
 join(TOWN, require('./town_plot'));

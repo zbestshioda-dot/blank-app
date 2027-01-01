@@ -10,7 +10,7 @@ function sfMsg(m) {
   if (m.t === 'seasay') { const p = P.get(m.id); if (p) { p.bubble = tr(m.text); p.bt = performance.now() + 2600 + m.text.length * 45; } return; }
   const more = () => dialog({ name: m.name, npc: m.id, instant: true, lines: [m.fix || 'หมู่บ้านซ่อมเสร็จแล้ว ขอบใจทุกคนนะ'], choices: [...(m.fix ? [{ label: 'ดูของที่ต้องใช้ซ่อม', cls: 'primary', fn: () => { dialogClose(); openPanel({ kind: 'seafix' }); } }] : []), { label: 'กลับ', fn: top }] });
   const day = () => dialog({ name: m.name, npc: m.id, instant: true, lines: [m.day.map(([h, t], i) => `${String(h).padStart(2, '0')}:00 ${tr(t)}${sfNow(m.day, i, m.h) ? ' ‹' + tr('ตอนนี้') + '›' : ''}`).join('\n')], choices: [{ label: 'กลับ', fn: top }] });
-  const top = () => dialog({ name: m.name, npc: m.id, instant: true, lines: [m.say, ...(m.now ? [`(กำลัง${m.now})`] : [])], choices: [{ label: 'ให้ของ · ดูความสนิท', cls: 'primary', fn: () => { dialogClose(); openPanel({ kind: 'seabond', who: m.sf }); } }, { label: 'หมู่บ้านเป็นยังไงบ้าง', fn: more }, { label: 'ปกติทำอะไรบ้างทั้งวัน', fn: day }, { label: 'ลาก่อน', fn: dialogClose }] });
+  const top = () => dialog({ name: m.name, npc: m.id, instant: true, lines: [m.say, ...(m.now ? [`(กำลัง${m.now})`] : [])], choices: [{ label: 'ให้ของ · ดูความสนิท', cls: 'primary', fn: () => { dialogClose(); openPanel({ kind: 'seabond', who: m.sf }); } }, ...(m.ask ? [{ label: 'ถามเรื่องบ้านที่ปิดไว้', fn: () => { dialogClose(); scOp('ask', { id: m.sf }); } }] : []), { label: 'หมู่บ้านเป็นยังไงบ้าง', fn: more }, { label: 'ปกติทำอะไรบ้างทั้งวัน', fn: day }, { label: 'ลาก่อน', fn: dialogClose }] });
   top();
 }
 const sfNow = (D, i, h) => { const a = D[i][0], b = D[(i + 1) % D.length][0]; return a < b ? h >= a && h < b : h >= a || h < b; };

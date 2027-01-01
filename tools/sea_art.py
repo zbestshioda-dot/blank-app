@@ -328,6 +328,12 @@ def snow(im, deep=9):   # lies where the sky sees it: the upper edge of everythi
             gap[x] = 0
     return Image.fromarray(a)
 
+def photo():   # the picture from the shut house: brown with age, in a driftwood frame that stands by itself
+    im = new(120, 112); d = ImageDraw.Draw(im); d.polygon([(70, 30), (110, 106), (96, 106), (60, 40)], fill=OUT); d.polygon([(70, 36), (104, 103), (98, 103), (64, 42)], fill=W1)
+    rect(d, 6, 8, 100, 96, OUT); rect(d, 9, 11, 94, 90, W3); rect(d, 9, 11, 94, 4, W4); rect(d, 9, 96, 94, 5, W1); rect(d, 17, 19, 78, 74, OUT); rect(d, 19, 21, 74, 70, (244, 226, 184, 255)); rect(d, 23, 25, 66, 30, (226, 188, 136, 255)); rect(d, 23, 55, 66, 10, (150, 140, 112, 255)); rect(d, 23, 65, 66, 18, (152, 104, 70, 255))
+    for x, h, c in ((29, 26, (96, 66, 48)), (41, 24, (134, 92, 62)), (53, 27, (86, 60, 46)), (65, 25, (120, 84, 58)), (77, 18, (164, 122, 78))): rect(d, x - 1, 79 - h, 10, h, OUT); rect(d, x, 80 - h + 8, 8, h - 9, flag(c)); rect(d, x, 80 - h, 8, 8, (232, 188, 146, 255)); rect(d, x, 80 - h, 8, 3, (70, 46, 36, 255))
+    for x, y in ((12, 14), (98, 14), (12, 94), (98, 94)): d.ellipse((x - 6, y - 6, x + 6, y + 6), fill=OUT); d.ellipse((x - 4, y - 4, x + 4, y + 4), fill=(246, 196, 160, 255))
+    return im
 def main():
     S = build(); J, x, y, rowh, W = {}, 2, 2, 0, 1900; P = []
     for k, (im, f) in sorted(S.items(), key=lambda e: -e[1][0].height):
@@ -342,8 +348,8 @@ def main():
         if not sn and len(sys.argv) > 1: bg = Image.new('RGBA', (W, H), (40, 112, 140, 255)); bg.alpha_composite(sh); bg.save(sys.argv[1])
         if sn and len(sys.argv) > 2: bg = Image.new('RGBA', (W, H), (40, 112, 140, 255)); bg.alpha_composite(sh); bg.save(sys.argv[2])
     # pieces for a player's home: own pictures, sizes in atlas.json `furn` (like the pieces of the shop). _s = seen from the side; those that look the same from all sides have one
-    t = open(A + 'atlas.json').read(); D = json.loads(t); G = {p[0]: p[1] for p in P}; G.update({k + '_s': im for k, im in sides().items()}); G['cowrie'] = cowrie(); G.update(works())
-    for k, q in (('shell', .42), ('rack', .5), ('rack_s', .5), ('wash', .42), ('wash_s', .42), ('board', .46), ('board_s', .46), ('traps', .5), ('basket', .5), ('lamp', .5), ('pot', .46), ('rug', .36), ('meal', .46), ('dry', .46), ('pen', .5), ('tide', .46)):
+    t = open(A + 'atlas.json').read(); D = json.loads(t); G = {p[0]: p[1] for p in P}; G.update({k + '_s': im for k, im in sides().items()}); G['cowrie'] = cowrie(); G.update(works()); G['photo'] = photo()
+    for k, q in (('shell', .42), ('rack', .5), ('rack_s', .5), ('wash', .42), ('wash_s', .42), ('board', .46), ('board_s', .46), ('traps', .5), ('basket', .5), ('lamp', .5), ('pot', .46), ('rug', .36), ('meal', .46), ('dry', .46), ('pen', .5), ('tide', .46), ('photo', .46)):
         im = G[k].crop(G[k].getbbox()); im.save(A + f'bld/sv_{k}.webp', lossless=True); D['furn']['sv_' + k] = [round(im.width * q), round(im.height * q)]
     u = json.dumps(D, separators=(',', ':') if '": ' not in t[:200] else None, ensure_ascii=False)
     if u != t: open(A + 'atlas.json', 'w').write(u)

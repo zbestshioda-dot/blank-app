@@ -32,10 +32,10 @@ function sbNew(m) {
   SBN = m; if (m.got) { FX.play('quest'); toast(`${m.name}รับไปแล้ว สนิทขึ้น +${m.got}`, '🎁'); } if (m.bought) { FX.play('prize'); toast(`ได้${G.shop.furniture[m.tool].name}แล้ว เอาไปวางที่บ้านได้เลย`, '🐚'); } if (panel?.kind === 'seabond') refreshPanel(true);
 }
 // ---- their things where they stand at my home, in the garden or in a room
-const SB_AT = f => SB_USE[fbase(f)];
+const SB_AT = f => SB_USE[fbase(f)], SB_SEE = f => SB_AT(f) || fbase(f) === 'sea_photo';
 function sbSpots() {
   const m = P.get(myId), A = m && areaOf(m.x, m.y), h = A && (A.yard || A.rk === 'house') && A.house === me?.house && wd?.houses?.[A.house]; if (!h || placing) return [];
-  return (h[2] || []).filter(SB_AT).map(k => { const p = furnPos(h, k); return p && p[0] === (A.yard ? 9 : A.floor || 1) ? { x: (A.yard ? yX(A) : A.x) + p[1], y: (A.yard ? yY(A) : A.y) + p[2], k } : null; }).filter(Boolean);
+  return (h[2] || []).filter(SB_SEE).map(k => { const p = furnPos(h, k); return p && p[0] === (A.yard ? 9 : A.floor || 1) ? { x: (A.yard ? yX(A) : A.x) + p[1], y: (A.yard ? yY(A) : A.y) + p[2], k } : null; }).filter(Boolean);
 }
-function sbNear(m, bd) { let b = null, d0 = bd; for (const q of sbSpots()) { const d = Math.hypot(q.x - m.x, q.y + .3 - m.y); if (d < 1.7 && d < d0) { d0 = d; b = q; } } return b && { d: d0, b: { id: 'seahome', type: 'seahome', icon: '🐚', label: G.shop.furniture[fbase(b.k)].name, x: b.x, y: b.y, r: 1.7 } }; }
+function sbNear(m, bd) { let b = null, d0 = bd; for (const q of sbSpots()) { const d = Math.hypot(q.x - m.x, q.y + .3 - m.y); if (d < 1.7 && d < d0) { d0 = d; b = q; } } return b && { d: d0, b: { id: 'seahome', type: SB_AT(b.k) ? 'seahome' : 'seaphoto', icon: SB_AT(b.k) ? '🐚' : '🖼️', label: G.shop.furniture[fbase(b.k)].name, x: b.x, y: b.y, r: 1.7 } }; }
 const sbRow = () => (me.furniture || []).some(SB_AT) ? fkRow('🐚', 'ของชาวเล', 'เก็บได้วันละครั้ง', { fn: 'open', kind: 'seahome' }) : '';
