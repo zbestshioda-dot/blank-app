@@ -93,7 +93,7 @@ const RIDER = { baseFee: 18, perTile: 0.45, npcEvery: 55, tipMax: 30, mul: 2.9 }
 // running: faster, costs energy per tile; you stop running when energy gets low
 const RUN = { mul: 1.2, energyPerTile: 0.15, minEnergy: 5 };
 const POLICE = { patrolWage: 48, bounty: 300, jailSec: 75, fineBase: 300, wantedMin: 6, outfitMin: 3, npcSpeed: 4.3, begMax: 5000 };   // outfitMin: thief outfit stays on after a pickpocket; npcSpeed: the NPC patrol (players walk at 3)
-const HAPPY = { decay: 0.012, low: 20, crave: 22, donateMax: 25 };
+const HAPPY = { decay: 0.012, low: 20, crave: 22, donateMax: 25, npcAlms: 3 };
 
 const EVENTS = [
   { id: 'festival', text: '🎉 เทศกาลเมือง! ราคาอาหารและสินค้าในตลาดสูงขึ้น 20%' },

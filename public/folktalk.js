@@ -38,6 +38,11 @@ function talkToTown(o, resume = false) {
       : ['สวัสดีค่ะ! หนูชื่อมะปราง', 'วันนี้หนูได้แลกสติกเกอร์กับพี่ข้างบ้านด้วย... เขินจัง', 'รู้ไหมคะ ที่ทะเลมีคนตกโลมาได้ด้วยนะ! ว้าว!', 'ไว้เจอกันใหม่นะคะ บ๊ายบาย!'];
     return dialog({ name: o.name, face: 'mprang_happy', faces: ['mprang_happy', 'mprang_shy', 'mprang_wow', 'mprang_wave'], npc: o.id, lines, choices: [info, bye] });
   }
+  if (o.c === 'beggar') {   // 🥣 ตาผล: alms from the talk window (server/town_mood.js donate)
+    const say = ['ขอบใจที่หยุดคุยกับตานะ คนส่วนใหญ่เดินผ่านไปเฉยๆ', 'ให้เท่าไหร่ก็ได้ ไม่ให้ก็ไม่เป็นไร แค่ทักกันตาก็ดีใจแล้ว', 'เมื่อก่อนตาก็มีบ้าน มีงานทำ ชีวิตคนเรามันไม่แน่หรอกหลาน'];
+    return dialog({ name: o.name, face: null, npc: o.id, instant: true, lines: [say[Math.floor(Math.random() * say.length)]],
+      choices: [...[20, 100, 500].map(n => ({ label: `🙏 ให้ทาน ${money(n)}`, cls: 'primary', fn: () => { send({ t: 'donate', to: o.id, amt: n }); dialogClose(); } })), { label: '💬 คุยต่อ', fn: () => talkToTown(o) }, bye] });
+  }
   const pool = FOLK_TALK[o.face] || TALK.town, t = pool[Math.floor(Math.random() * pool.length)];
   dialog({ name: o.name, face: o.face || null, npc: o.id, lines: ['สวัสดีจ้า', ...t], choices: [info, { label: '💬 คุยต่อ', fn: () => talkToTown(o) }, bye] });
 }

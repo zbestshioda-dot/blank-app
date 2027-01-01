@@ -45,7 +45,7 @@ const HOT = {
   map: [() => openMap(), 'แผนที่', 'scroll'], ride: [() => $('#rideBtn')?.click(), 'ขี่รถ', 'taxi'], mail: [() => $('#mailFab')?.click(), 'จดหมาย', 'mail'], chat: [() => $('#cbOpen')?.click(), 'แชท', 'chat'], gem: [() => $('#fmGem')?.click(), 'เพชร', 'gem'],
 };
 // 📱 any phone app can sit on a hotbar slot too (user ask 12 Dec): same action as tapping it in the phone
-const phIc = l => PH_T[l] ? `assets/phapp2/${PH_T[l]}.webp?v=2` : PH_ICO[l] ? `assets/${PH_ICO[l].includes('/') ? '' : 'phapp/'}${PH_ICO[l]}.webp?v=d3` : '';   // the phone's own tiles
+const phIc = l => PH_T[l] ? `assets/phapp2/${PH_T[l]}.webp?v=3` : PH_ICO[l] ? `assets/${PH_ICO[l].includes('/') ? '' : 'phapp/'}${PH_ICO[l]}.webp?v=d3` : '';   // the phone's own tiles
 {
   const names = new Set(Object.values(HOT).map(h => h[1]));
   const add = (l, m, ok) => { if (PH_OUT.has(l) || names.has(l) || !phIc(l)) return; names.add(l);

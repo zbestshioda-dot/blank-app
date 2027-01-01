@@ -27,7 +27,7 @@ function recordStallSale(st, item, qty, gross, net) {
 let stallSeq = 1;
 function stallClose(a, silent) {
   const l = town.lk(a), st = stalls.get(l); if (!st) return;
-  stalls.delete(l); delete a.stl;
+  stalls.delete(l); delete a.stl;   // save-ok: its goods went back to the bag
   for (const x of st.items) town.addItem(a, x.item, x.qty);
   a.sd = true;
   if (!silent && a.ws) { markMe(a); toast(a, '🏮 ปิดแผงลอยและคืนของที่เหลือเข้ากระเป๋าแล้ว', '🏮'); }
@@ -43,7 +43,7 @@ function stallLeave(a) {   // the owner goes, or the town restarts
 function stallsBack() {   // the town starts
   const t = town.now();
   for (const a of accounts.values()) { const s = a.stl; if (!s) continue; const l = town.lk(a);
-    if (!Array.isArray(s.items)) { delete a.stl; continue; }
+    if (!Array.isArray(s.items)) { delete a.stl; continue; }   // save-ok: not a stall, holds nothing
     stalls.set(l, s); s.l = l; for (const x of s.items) stallSeq = Math.max(stallSeq, x.id + 1);
     if (STL.keeps(s, canStay(), t)) { s.id = town.nextId++; if (!s.until) { s.until = t + STL.STAY; a.sd = true; } } else stallOver(a, s); }
 }

@@ -310,8 +310,9 @@ let coop = null;
 let paperLogs = {}, paperWho = {}, paperAds = [];
 let nm = { d: '', left: {} };
 let week = { cur: null, done: [] };
-let works = require('./works').fresh();   // 🏪 building the town with goods (town_works.js)
+let works = require('./works').fresh();
 let neigh = { pin: null, pot: null };   // 🍱 the pintos on their way and tonight's pot (town_neigh.js), the postcards (town_card.js)
+// 🏪 building the town with goods, the pavilion → server/town_works.js
 // 🎬 the story of the week → server/town_week.js
 // 🕹️ the town's arcade machine → server/town_cab.js
 // 📮 the time capsule by the fountain → server/town_capsule.js
@@ -377,7 +378,7 @@ const SAVE_KEYS = ['shift', 'diary', 'apm', 'pl', 'mtee', 'mtor', 'farmKit', 'gd
   'balloons', 'balloon', 'auras', 'aura', 'stallTheme', 'stallThemes', 'hwD', 'hwN', 'hdD', 'hdL', 'eggs', 'mlN', 'blk', 'pwa', 'apology1204', 'fortune', 'god', 'rod', 'rods', 'rodEq', 'fairGD', 'hqgd', 'fairGN', 'yfreeEver', 'hideJob', 'hideSp', 'outfit', 'ofg', 'outfits', 'licExp', 'uniX', 'uniOk', 'phoneAsk', 'school', 'pic', 'spic', 'umbc', 'crook', 'redeem', 'rbin', 'loot', 'mail', 'fishdex', 'fcol', 'merit', 'lbn', 'lbnSeen', 'aq', 'seen', 'push', 'pushDay', 'nb', 'nbw', 'cz', 'tix', 'pyd', 'pydSet', 'card', 'pets', 'pet', 'show', 'frames', 'frame', 'egg', 'tome', 'tomeC', 'tomeMail', 'moments', 'riderBike', 'policeCar', 'gsub', 'pinLock', 'pinBad', 'gmail', 'stok', 'hown', 'bless', 'almsDay', 'adDay', 'adN',
   // 💞 marriage, 🗝️ the treasure cave, 🏡 home likes, 🎣 fish records, weekly titles, work caps, 🍸 how drunk (these were never saved: lost on every restart)
   'lw', 'hfree', 'bf', 'bids', 'vpaint', 'lbc',   // 🧰 LifeWork: posts, rooms, locked pay · 📢 buy orders hold real money · 🏠 free-home refund done (must survive restarts or the refund repeats) · 🍳 food buffs
-  'cook', 'ep', 's2', 's3', 'gwc', 'petBond', 'mlDay', 'hgd', 'hgw', 'hgBest', 'spouse', 'bond', 'divAt', 'ring', 'dg', 'dgc', 'dgBest', 'dgw', 'dgd', 'dgTorch', 'dgPot', 'dgCharm', 'dgKing', 'cpKing', 'homeKing', 'fcKing', 'richKing', 'hl', 'hlp', 'fishRec', 'wk', 'mgDay', 'mgPaid', 'jgNext', 'dk', 'virtue', 'jail', 'wantedT', 'arrPaid', 'vRel', 'wkS', 'wks', 'stl'];   // wks = goods brought for the town today · stl = the open stall with its goods (town_stalls.js)
+  'cook', 'ep', 's2', 's3', 'gwc', 'petBond', 'mlDay', 'hgd', 'hgw', 'hgBest', 'spouse', 'bond', 'divAt', 'ring', 'dg', 'dgc', 'dgBest', 'dgw', 'dgd', 'dgTorch', 'dgPot', 'dgCharm', 'dgKing', 'cpKing', 'homeKing', 'fcKing', 'richKing', 'hl', 'hlp', 'fishRec', 'wk', 'mgDay', 'mgPaid', 'jgNext', 'dk', 'virtue', 'jail', 'wantedT', 'arrPaid', 'vRel', 'wkS', 'wks', 'stl', 'almD'];   // wks = goods brought for the town today · stl = the open stall with its goods (town_stalls.js)
 let shiftPaid = 0; const SHIFT_FIX = Date.parse('2026-12-24T09:59:00Z');   // ↩️ shift helpers bought twice: paid back once, saved in __meta
 let nextListing = 1, botCap = 6;   // AI townsfolk still in town (counts down to 0, saved)
 async function load() {
@@ -1336,7 +1337,7 @@ const {
   dailyBackup,
 } = join(TOWN, require('./town_backup'));
 join(TOWN, require('./town_week'));
-join(TOWN, require('./town_works'));   // 🏪 building the town with goods
+join(TOWN, require('./town_works'));
 join(TOWN, require('./town_cab'));
 join(TOWN, require('./town_capsule'));
 join(TOWN, require('./town_guests'));

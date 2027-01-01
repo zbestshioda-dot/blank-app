@@ -88,6 +88,7 @@ Where a line names one of the big files that were cut again on 26 Dec, find the 
 - `arcade.js` (🕹️ claw, tickets, plush set)
 - `disease.js` (🤒 who catches what, cures + immunity, doctor symptom list)
 - `ranks.js` (🏆 rich / fish records / per-career lists)
+- `town_mood.js` `donate` (🥣 alms: a player beggar, or ตาผล from his talk window in `folktalk.js`; he is there only while no player beggar is online; gifts to him count 3 a day `HAPPY.npcAlms`, `a.almD`; test `alms.test.js`)
 - `vitals.js` (🍗😊 hunger + happiness switched off: kept full)
 - `rivals.js` (👻 leaderboard rivals: chase, lead, rest)
 - `paper.js` (📰 town paper: which of yesterday's news leads, who stands in its picture, no login leaves the server)

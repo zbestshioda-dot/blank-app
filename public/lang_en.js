@@ -27671,5 +27671,11 @@ Object.assign(window.LT_EN, {
 "🎁 ช่วยเมืองครบ {} แต้ม ได้{}ไปแต่งบ้าน": "🎁 {0} points for the town: you get a {1} for your home",
 "🏗️ {}สร้างไปแล้ว {}%! เอาของมาช่วยได้ที่กล่องหน้าน้ำพุ": "🏗️ The {0} is {1}% built! Bring goods to the box by the fountain",
 "🎉 {}สร้างเสร็จแล้ว! คนช่วยมากที่สุด: {}": "🎉 The {0} is finished! Top helpers: {1}",
-"🎉 {}สร้างเสร็จแล้ว! {}": "🎉 The {0} is finished! {1}"
+"🎉 {}สร้างเสร็จแล้ว! {}": "🎉 The {0} is finished! {1}",
+"ขอบใจที่หยุดคุยกับตานะ คนส่วนใหญ่เดินผ่านไปเฉยๆ": "Thank you for stopping to talk to me. Most people just walk by.",
+"ให้เท่าไหร่ก็ได้ ไม่ให้ก็ไม่เป็นไร แค่ทักกันตาก็ดีใจแล้ว": "Give what you like, or nothing at all. A hello already makes me happy.",
+"เมื่อก่อนตาก็มีบ้าน มีงานทำ ชีวิตคนเรามันไม่แน่หรอกหลาน": "I had a home and a job once. Life is never certain, my dear.",
+"🙏 ให้ทาน {}": "🙏 Give {0}",
+"ให้ทาน{} {} แล้ว อิ่มบุญ": "You gave {0} {1}. A good deed done!",
+"ให้ทาน{} {} แล้ว วันนี้อิ่มบุญเต็มที่ ขอบคุณที่ยังให้นะ": "You gave {0} {1}. Your good deeds for today are full, thank you for still giving."
 });

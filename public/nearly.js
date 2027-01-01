@@ -13,7 +13,7 @@ function nrList() {
   };
   quests(me.quests, 'quest', 'อีก 1 ข้อ ครบเควสต์วันนี้'); quests(me.wquests, 'week', 'อีก 1 ข้อ ครบเควสต์สัปดาห์นี้');
   const j = me.jx; if (j && !j.max && me.career !== 'none') add('lv', '', j.cur / j.need, `ใกล้ขึ้นเลเวล ${j.L + 1} แล้ว`, 'hud/work', () => tbWalk('job'));
-  for (const a of G.ach || []) { if (a.secret || a.n < 2 || a.c && a.c !== me.career || mdSt(a) !== 'lock') continue; const p = mdVal(a) / a.n; if (p < NR_MIN.medal) continue; const way = mdWay(a); if (way && FN[way.fn]) add('medal', a.id, p, `อีก ${(a.n - mdVal(a)).toLocaleString()} ได้เหรียญ${tr(mdName(a))}`, 'kit/i_trophy', () => FN[way.fn](way)); }
+  for (const a of G.ach || []) { if (a.secret || a.n < 2 || a.c && a.c !== me.career || mdSt(a) !== 'lock') continue; const p = mdVal(a) / a.n; if (p < NR_MIN.medal) continue; const way = mdWay(a); if (way && FN[way.fn]) add('medal', a.id, p, `อีก ${(a.n - mdVal(a)).toLocaleString()} ได้เหรียญ${tr(mdName(a))}`, 'nlt/act/trophy', () => FN[way.fn](way)); }
   const h = me.hown && G.homeLv?.[Math.max(1, me.hown.lv || 1)]; if (h) add('home', '', (me.money || 0) / h.price, `เก็บอีก ${money(Math.ceil(h.price - me.money))} ได้บ้านใหม่`, 'hud/home', () => FN.ldGo({ k: 'home2' }));
   const S = wkS(), w = S && WKV.ph === 'run' && WKV.me, s = w && wkStep(S); if (s) { const [n, of] = wkGot(s, w), N = S.roles[w.r].steps.length; add('town', '', (w.i + Math.min(1, n / of)) / N, 'อีก 1 ขั้น จบบทช่วยเมือง', 'hud/story', () => openPanel({ kind: 'week' })); }
   return L.sort((a, b) => b.p - a.p);

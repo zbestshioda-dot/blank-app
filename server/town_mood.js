@@ -149,8 +149,15 @@ function begSpot(a) {
 // ------------------------------------------------------------------ beggars, thieves and police
 function donate(a, m) {
   if (a.down || !cd(a, 'donate', 5000)) return;
-  const bn = town.botById(+m.to);
-  if (bn && bn.c === 'beggar' && dist(a, bn) <= 5) { const amt = clamp(Math.floor(+m.amt) || 0, 1, 100000); if (a.money < amt) return toast(a, 'เงินไม่พอ', '💸', false); a.money -= amt; if (a.money === 0) funEgg(a, 'zero_cash'); markMe(a); joy(a, 4); town.botSay(bn, pick(['ขอบคุณมากครับ 🙏', 'ขอให้รวยๆ นะ', 'บุญรักษานะครับ'])); return toast(a, `บริจาคให้ ${bn.name} ${money(amt)} อิ่มบุญ 😇`, '🥣'); }
+  const bn = town.npcs.find(n => n.id === +m.to && n.c === 'beggar' && (n.bot || n.worker && n.on));
+  if (bn) {   // 🥣 ตาผล is always there, so only the first gifts of a day count (happiness, title, good name); giving more is still fine
+    if (bn.area !== areaId(a) || dist(a, bn) > 5) return toast(a, 'เดินเข้าไปใกล้ก่อน', '⚠️', false);
+    const amt = clamp(Math.floor(+m.amt) || 0, 1, 100000), d = dayKey(), nm = bn.name.split(' (')[0]; if (!pay(a, amt)) return;
+    if (a.almD?.d !== d) a.almD = { d, n: 0 };
+    const ok = a.almD.n++ < D.HAPPY.npcAlms; if (ok) { stat(a, 'donated'); joy(a, Math.min(D.HAPPY.donateMax, 4 + Math.floor(amt / 15))); }
+    markMe(a); town.botSay(bn, pick(['ขอบคุณมากครับ 🙏', 'ขอให้รวยๆ นะ', 'บุญรักษานะครับ']));
+    return toast(a, ok ? `ให้ทาน${nm} ${money(amt)} แล้ว อิ่มบุญ` : `ให้ทาน${nm} ${money(amt)} แล้ว วันนี้อิ่มบุญเต็มที่ ขอบคุณที่ยังให้นะ`, '🙏');
+  }
   const o = nearPlayer(a, m.to, 5);
   if (!o) return toast(a, 'เดินเข้าไปใกล้ก่อน', '⚠️', false);
   if (o.career !== 'beggar') return toast(a, `${o.name} ไม่ได้เป็นขอทาน`, '⚠️', false);

@@ -3,7 +3,9 @@
 // town.works = { got, by, done } (saved with the town) · a.wks = what a player brought today · stat 'works' = their points, for good
 const D = require('./data'), W = require('./works'), ANYF = require('./anyfish')(D.ANY);
 module.exports = town => {
-const { ST, accounts, addItem, areaId, dayKey, dist, feed, isAdmin, lk, markMe, money, now, online, send, stat, toast } = town;
+const {
+  ST, accounts, addItem, areaId, dayKey, dist, feed, isAdmin, lk, markMe, money, now, online, send, stat, toast,
+} = town;
 const MEALS = Object.keys(D.ITEMS).filter(k => D.ITEMS[k].kind === 'meal' && !D.ITEMS[k].nosell), ids = k => k === 'meal' ? MEALS : [k], NAME = k => k === 'meal' ? 'อาหาร' : D.ITEMS[k].name;
 const worksBuilt = id => town.works.done.some(d => d.id === id);
 const near = (a, st) => { const p = ST[st]; return !!p && areaId(a) === p.area && dist(a, p) <= 3.5; };
@@ -46,5 +48,7 @@ function check() {   // everything is there (also after a goal was lowered): it 
 let sent = '';
 setInterval(() => { try { check(); const s = JSON.stringify(town.works.got); if (s !== sent) { sent = s; showAll(); } } catch (e) { console.error('works', e); } }, 4000).unref?.();
 const worksOp = (a, m) => m.op === 'give' ? give(a, m) : send(a, worksView(a));
-return { worksBuilt, worksOp, worksView };
+return {
+  worksBuilt, worksOp, worksView,
+};
 };

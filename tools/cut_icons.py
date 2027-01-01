@@ -17,13 +17,14 @@ SHEETS = {   # sheet: (cells a side, files under public/assets/ in the order of 
  'prof_b': (5, pre('prof/g_', 'pick ppe reel office merchant doctor police beggar monk cashier templeboy undertaker mechanic thug photographer detective courier chef bartender teacher rancher rider brahmin shaman workshop')),
  'prof_c': (4, pre('prof/c_', 'brahmin office police beggar monk cashier templeboy thug detective courier chef teacher rancher rider')),
  'book_a': (6, pre('lbi/', 'id fish pet outfit story stamp mix toy tome secret end') + ['emo/🔏'] + pre('lbi/', 'dz_belly dz_cold dz_tired dz_hungry dz_sleepless lantern') + pre('emo/', '👫 👪 🗳 ⚔ ⌨') + pre('gemshop/', 'p50 p100 p300 p1000 first starter') + pre('gacha/', 'ticket star') + ['ui/c_month'] + pre('emo/', '🍼 ⛓ 🍃 🌷')),   # emo/ = only an emoji
- 'app_rider': (1, ['phapp2/rider']), 'app_gacha': (1, ['phapp2/gacha'])}
+ 'app_rider2': (1, ['phapp2/rider']), 'app_tour': (1, ['phapp2/tour']), 'app_lifework': (1, ['phapp2/lifework']), 'app_gacha': (1, ['phapp2/gacha'])}
 EMO = {   # one emoji a cell: they go into the emoji sheet (tools/emoji_pics.py), not into files of their own
  'emo_a': '⭐ 👑 ⏰ ⏳ 📅 💤 🔊 🎵 ✅ ❌ ➕ ➖ ⬆ ♻ ℹ ❓ ⚠ 🚨 🗺 📞 🚫 📶 👤 👥 ❗ 🔥 🎉 💔 💧 ☁ ⛈ 🌈 📈 📉 🛡 🎯',
  'emo_b': '🪪 🧾 💳 💵 🏦 🏆 🥇 🥈 🥉 📋 🏠 🏡 🏪 🏥 🏢 🏙 🛕 💒 🚑 🚗 🚁 🚧 🚪 🩹 💊 🌳 🌊 🏝 🪜 🛗 ⛽ 🏗 🔨 💾 🎓 🧰',
  'emo_c': '🍗 🥕 🐟 🦈 🌱 🥬 🌾 🟫 🍜 🍛 🍱 🥡 🥤 🍳 🍽 🍞 🥐 🍰 🧁 🎂 🧺 🍺 🍾 🍸 🥛 🍋 🍊 🥚 🌿 💐 🪷 🍡 🍯 🧧 🌼 🎄',
  'emo_d': '🎣 📦 🛍 🏷 🪧 👕 🕶 🛋 🛏 🪔 🧸 🐾 🐶 🐱 🏋 🌹 🗡 🔴 🎰 🎡 🕹 🎲 🎤 🎈 🏮 🏎 🏀 🐔 🐷 🕯 💍 🪟 🪵 🖼 📮 🗄',
- 'emo_e': '😁 😓 🤒 🤢 🤤 😞 😐 🚰 💪 👊 ✋ 👶 👻 ☂ 🧽 🌐 🕰 🚔 🪞 🧪 🎆 🚿 🧊 🏺 🛞 🎩 🚩 🎭 ⚽ 🎱 🍨 🍖 🛁 🍵 🎸 🍷'}
+ 'emo_e': '😁 😓 🤒 🤢 🤤 😞 😐 🚰 💪 👊 ✋ 👶 👻 ☂ 🧽 🌐 🕰 🚔 🪞 🧪 🎆 🚿 🧊 🏺 🛞 🎩 🚩 🎭 ⚽ 🎱 🍨 🍖 🛁 🍵 🎸 🍷',
+ 'emo_f': '👵 👴 🧓 🧒 👧 👩 🧔 🧕 👱 🧑‍💼 👩‍⚕ 🦹 🔱 🧿 🔐 🌟 📡 🔋 🔌 🔗 🏳 📒 🧢 🧣 🧴 🧼 🧻 🎧 🚚 🛺 🚦 🛟 📺 🦴 🎢 🏊'}
 def emoji():   # emoji -> its new picture, of the sheets that have arrived
     out = {}
     for k, names in EMO.items():

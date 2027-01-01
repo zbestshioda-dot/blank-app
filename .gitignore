@@ -180,3 +180,6 @@ seed/
 # receipts of the design kit (.claude/uxkit)
 .ds-receipts/
 .claude/uxkit/design-systems/library/
+
+# boards for Codex, made by tools/ref_art.py
+tools/sheets/ref_new/

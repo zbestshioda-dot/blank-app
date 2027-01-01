@@ -36,7 +36,7 @@ function achvPanel() {
     else body = `<div class="mdG">${(g.k === 'folk' ? L.sort((x, y) => (mdSt(y) !== 'lock') - (mdSt(x) !== 'lock')) : L).map(a => mdBtn(a)).join('')}</div>`;
     return `<section class="mdT"><h3><i>${g.ic}</i><span>${g.t}</span><em>${n(g.L)}/${g.L.length}</em></h3>${body}</section>`; };
   return `<h2>ความสำเร็จ</h2><div class="fk mdW">${mdTabs('achv')}
-    <div class="mdH"><span class="mdR" style="--p:${Math.round(got / A.length * 100)}%"><img src="assets/kit/i_trophy.webp" alt=""></span><div><b>${got}<small>/${A.length} เหรียญ</small></b><p>${on ? `ใช้ฉายา ${titleHtml(on.title, on.r)}` : 'แตะเหรียญที่ได้แล้ว เลือกเป็นฉายาบนหัวได้'}</p></div></div>
+    <div class="mdH"><span class="mdR" style="--p:${Math.round(got / A.length * 100)}%"><img src="assets/nlt/act/trophy.webp?v=3" alt=""></span><div><b>${got}<small>/${A.length} เหรียญ</small></b><p>${on ? `ใช้ฉายา ${titleHtml(on.title, on.r)}` : 'แตะเหรียญที่ได้แล้ว เลือกเป็นฉายาบนหัวได้'}</p></div></div>
     ${todo.length ? `<div class="mdC"><span><b>มีรางวัลรอรับ ${todo.length} อย่าง</b>รวมเป็น ${fkGem(sum)}</span>${B('รับทั้งหมด', { t: 'achclaim', id: 'all' }, 'primary')}</div>` : ''}
     ${near.length ? `<div class="fkHd"><b>อีกนิดเดียว</b></div><div class="mdN">${near.map(a => `<button data-m="${svJ({ fn: 'fkPop', k: 'medal', id: a.id })}">${mdDisc(a)}<span><b>${esc(mdName(a))}</b><small>${esc(a.desc)}</small><span class="fkBar"><s style="width:${mdPct(a)}%"></s><b>${mdVal(a).toLocaleString()}/${a.n.toLocaleString()}</b></span></span>${fkGem(achRew(a))}</button>`).join('')}</div>` : ''}
     <div class="fkHd"><b>ตู้เหรียญ</b></div>${chips}${T.filter(g => !g0 || g.k === g0).map(tray).join('')}</div>`;
