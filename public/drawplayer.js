@@ -89,7 +89,7 @@ function drawPlayer(p, X, Y, t) {
   else if (bed) drawInBed(p, bed.x * TS + X, (bed.y + BED_DY) * TS + Y, k, now0);
   else if (lying) { ctx.translate(px, py - TS * .25); ctx.rotate(-Math.PI / 2); drawCharTo(ctx, p, H * .45, TS * .25, k, 'front', 0, false, false, true); }
   else if (fo?.swim) { ctx.beginPath(); ctx.rect(px - TS, py - H * 1.2, TS * 2, H * .78); ctx.clip(); drawCharTo(ctx, p, px, py + Math.sin(t / 380 + p.id) * TS * .05, k, 'front', 0); }   // swimming: only head and shoulders above the water
-  else if (sitting) { const br = 1 + Math.sin(now0 / 800 + ((+p.id || 0) % 97)) * .012; ctx.translate(px, py); ctx.scale(2 - br, br); ctx.translate(-px, -py); p.shut = pose === 'rest'; drawCharTo(ctx, p, px, py, k, view, 0, dir === 'left', fo ? true : floor ? 'floor' : 'bench'); p.shut = false; }   // seated: whole body, legs folded (facing the way the bench does)
+  else if (sitting) { const br = 1 + Math.sin(now0 / 800 + ((+p.id || 0) % 97)) * .012; ctx.translate(px, py); ctx.scale(2 - br, br); ctx.translate(-px, -py); p.shut = pose === 'rest' || p.ac === 'nap'; drawCharTo(ctx, p, px, py, k, view, 0, dir === 'left', fo ? true : floor ? 'floor' : 'bench'); p.shut = false; }   // seated: whole body, legs folded (facing the way the bench does)
   else { if (!RV && tgXf(p, px, py)); /* ⛏️ lean + squash from the feet, tool and body alike */ else if (!moving) { const br = 1 + Math.sin(now0 / 650 + ((+p.id || 0) % 97)) * .012; ctx.translate(px, py); ctx.scale(2 - br, br); ctx.translate(-px, -py); } const ppe = drawPPE(p, px, py, H, view, frame, dir === 'left', t) || hhChar(p, hold, px, py - bob, k, view, frame, dir === 'left') && 0;
     if (p.id === myId && ME_LIFT > 0 && !RV && !ppe) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = ME_LIFT; hhChar(p, hold, px, py - bob, k, view, frame, dir === 'left'); }   // 👤 a little brighter (restored below)
   }   // standing still: a soft breath
@@ -107,11 +107,12 @@ function drawPlayer(p, X, Y, t) {
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   if (pose === 'beg') { ctx.font = `${Math.round(TS * .45)}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.fillText('🥣', px, py0 - TS * .05); }
   // little emote sprites from the sheet: dizzy when sick or knocked out, a light bulb over your head when you crave something
-  const emote = pose === 'hosp' || pose === 'veg' || (p.dz || []).length ? '💫' : mine && me?.craving ? '💡' : pose === 'seat' ? '❤️' : null;
+  const emote = pose === 'hosp' || pose === 'veg' || (p.dz || []).length ? '💫' : mine && me?.craving ? '💡' : pose === 'seat' && !p.sf ? '❤️' : null;
   if (emote) { ctx.font = `${Math.round(TS * .38)}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.fillText(emote, px + TS * .42, top + TS * .05 + Math.sin(t / 300) * 3); }
-  const badge = pose === 'jail' ? '⛓️' : pose === 'study' ? '📖' : pose === 'gym' ? '💪' : p.sg > Date.now() + clockOff ? '🎤' : dkLv(p) === 2 ? '🥴' : p.sad ? '😞' : '';
+  const badge = pose === 'jail' ? '⛓️' : pose === 'study' ? '📖' : pose === 'gym' ? '💪' : p.sg > Date.now() + clockOff ? '🎤' : p.sad ? '😞' : '';
   if (badge) { ctx.font = `${Math.round(TS * .42)}px 'Apple Color Emoji','Noto Color Emoji',serif`; ctx.fillText(badge, px - TS * .42, top + Math.sin(t / 300) * 3); }
-  if (pose === 'rest') drawZzz(px + TS * .3, top + TS * .2, now0, (+p.id || 0) % 7); else if (bed) drawZzz(px - TS * .45, py0 - TS * .8, now0, (+p.id || 0) % 7);
+  if (pose === 'rest') PFX.loop('zzz', px + TS * .3, top + TS * .25, now0, (+p.id || 0) % 7); else if (bed) PFX.loop('zzz', px - TS * .45, py0 - TS * .8, now0, (+p.id || 0) % 7);
+  else if (dkLv(p) === 2) PFX.loop('dizzy', px, top + TS * .2, now0, (+p.id || 0) % 7);
   if (fxA) drawWalkAuraFront(p, px, py0, t, fxA);
   nameAndBubble(p, px, (umb ? top - TS * .42 : top) - ((p.hh && p.hd || p.fUp) && !lying && !sitting && !fo ? TS * 1.1 : 0), mine, t);   // (🙌 above what's carried on the head)
 }

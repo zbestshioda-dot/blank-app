@@ -10,7 +10,14 @@ function connect() {
   connT = Date.now();
   const s = ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
   ws.onopen = () => { if (s === ws && wantLogin) sendLogin(); };
-  ws.onmessage = e => { if (s !== ws) return; lastMsgT = Date.now(); LD.note = ''; try { handle(JSON.parse(e.data)); } catch (err) { console.error('ws handle', err); } };
+  // 📦 the town itself (the first message) comes packed (server/bigsend.js); what arrives while it is being unpacked waits in line behind it
+  let line = null; const read = d => { try { handle(JSON.parse(d)); } catch (err) { console.error('ws handle', err); } };
+  s.binaryType = 'arraybuffer';
+  ws.onmessage = e => {
+    if (s !== ws) return; lastMsgT = Date.now(); LD.note = ''; if (line) return line.push(e.data); if (typeof e.data === 'string') return read(e.data);
+    line = []; (async () => new Response(new Blob([e.data]).stream().pipeThrough(new DecompressionStream('gzip'))).text())()
+      .then(t => { const q = line; line = null; if (s !== ws) return; read(t); for (const d of q) read(d); }, () => { UNZ = 0; s.close(); });   // (can't unpack after all: dial again and ask for it plain)
+  };
   ws.onclose = e => {
     if (s !== ws) return;
     $('.nbFishPop')?.remove();
@@ -32,7 +39,8 @@ function restartBar(on) {
 setInterval(() => { if (restartAt && Date.now() - restartAt > 120000) { restartAt = 0; restartBar(false); } }, 5000);   // never stuck on screen
 // a random id for this phone/browser (kept in localStorage): lets admins see accounts played from the same device
 const DEVID = (() => { try { let d = localStorage.getItem('lt_dev'); if (!d) { d = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); localStorage.setItem('lt_dev', d); } return d; } catch { return ''; } })();
-function sendLogin() { if (creds?.guest) return send({ t: 'guest', dev: DEVID }); send({ t: 'login', ...creds, dev: DEVID, source: signupEntry.source, clip: signupEntry.clip, code: signupEntry.code }); }
+let UNZ = typeof DecompressionStream === 'function' ? 1 : 0;
+function sendLogin() { if (creds?.guest) return send({ t: 'guest', dev: DEVID, z: UNZ }); send({ t: 'login', ...creds, dev: DEVID, z: UNZ, source: signupEntry.source, clip: signupEntry.clip, code: signupEntry.code }); }
 // a socket that stopped talking while the game is on screen (the phone switched networks): the world froze for players. The server
 // sends the world every second, so 8 quiet seconds means the line is dead: drop it and reconnect.
 setInterval(() => {
@@ -100,7 +108,7 @@ function handle(m) {
         let s = P.get(p.id);
         if (!s) { s = { x: p.x, y: p.y, rx: p.x, ry: p.y, ox: 0, oy: 0, f: p.f, bubble: '', bt: 0 }; P.set(p.id, s); }
         if (p.fn && p.fn !== s.fn && String(p.fn).startsWith('pool:') && s.name) setTimeout(() => { const q = s.fn && funPos(s); if (!q) return; FX.burst(q.x, q.y - .5, '#d8f2ff', 22); FX.ring(q.x, q.y - .4, '#ffffff', 900, 1.4); FX.play('splash'); }, 60);   // jumping into the pool: a big splash
-        Object.assign(s, { dk: p.dk || 0, gk: p.gk || '', mc: p.mc || 0, vl: p.vl || 0, vg: p.vg || 0, um: p.um || 0, farmKit: p.farmKit, hd: p.hd || '', hh: p.hh || 0, og: p.og || '', umb: p.umb || 0, kl: p.kl || 0, id: p.id, name: p.name, av: p.av, c: p.c, utR: p.utR || 0, lv: p.lv, dz: p.dz || [], pose: p.pose, title: p.title, tr: p.tr, g: p.g, lk: p.lk, npc: p.npc, crowd: p.cw || 0, pic: p.pic || 0, avp: p.avp || '', zb: p.zb || '', hg: p.hg || '', ap: p.ap || 0, nn: p.nn || 0, np: p.np || 0, adm: p.adm, w: p.w, sad: p.sad, of: p.of || '', face: p.face || '', th: p.th, afk: p.afk, wk: p.wk, desc: p.desc, tf: p.tf, fn: p.fn || '', veh: p.veh || '', vc: p.vc || 0, ps: p.ps || 0, fl: p.fl || 0, wg: p.wg || 0, pt: p.pt || '', pn: p.pn || '', plv: p.plv || 0, pl: p.pl || 0, gg: p.gg || 0, bl: p.bl || '', au: p.au || '', wwm: p.wwm || 0, fid: p.fid || '', mayo: p.mayo || 0, fx: p.fx || '' });
+        Object.assign(s, { dk: p.dk || 0, gk: p.gk || '', mc: p.mc || 0, vl: p.vl || 0, vg: p.vg || 0, um: p.um || 0, farmKit: p.farmKit, hd: p.hd || '', hh: p.hh || 0, og: p.og || '', umb: p.umb || 0, kl: p.kl || 0, id: p.id, name: p.name, av: p.av, c: p.c, utR: p.utR || 0, lv: p.lv, dz: p.dz || [], pose: p.pose, title: p.title, tr: p.tr, g: p.g, lk: p.lk, npc: p.npc, crowd: p.cw || 0, pic: p.pic || 0, avp: p.avp || '', zb: p.zb || '', hg: p.hg || '', ap: p.ap || 0, nn: p.nn || 0, np: p.np || 0, adm: p.adm, w: p.w, sad: p.sad, of: p.of || '', face: p.face || '', th: p.th, afk: p.afk, wk: p.wk, desc: p.desc, tf: p.tf, fn: p.fn || '', veh: p.veh || '', vc: p.vc || 0, ps: p.ps || 0, fl: p.fl || 0, wg: p.wg || 0, pt: p.pt || '', pn: p.pn || '', plv: p.plv || 0, pl: p.pl || 0, gg: p.gg || 0, bl: p.bl || '', au: p.au || '', wwm: p.wwm || 0, fid: p.fid || '', sf: p.sf || '', small: p.sm || undefined, mayo: p.mayo || 0, fx: p.fx || '' });
         if (p.id !== myId) { if (p.fc && !s.fc) { s.fcB = findWater(p.x, p.y); s.fcT = performance.now(); } s.fc = p.fc || 0; if (!s.fc) s.fcB = null; }
         if (p.id === myId && !s.init) { s.init = true; s.x = s.rx = p.x; s.y = s.ry = p.y; }
       }
@@ -176,6 +184,7 @@ function handle(m) {
     case 'share': shareOffer(m); break;
     case 'fc': fcMsg(m); break;
     case 'hc': hcShow(m); break;
+    case 'pong': lagPong(); break;
     case 'dg': dgIn(m); break;   // 🗝️ treasure cave (cave.js)
     case 'wedinfo': WEDI = m; m._t = Date.now(); if (['wed', 'couple'].includes(panel?.kind)) refreshPanel(true); break;
     case 'wedask': openPanel({ kind: 'wedask', ...m }); FX.play('coin'); break;
@@ -205,6 +214,11 @@ function handle(m) {
     case 'ngbplop': nghPlop(m); break;
     case 'henopen': henOpened(m); break;
     case 'gst': gstNew(m); break;   // 🌼 guestview.js
+    case 'seabond': case 'seahome': sbNew(m); break;   // 🐚 seabond.js
+    case 'seacase': scNew(m); break;   // 🕯️ seacase.js
+    case 'seamk': sbtNew(m); break;   // 🐚 seaboat.js
+    case 'sea': svNew(m); break;   // 🛖 seafix.js
+    case 'seado': case 'seasay': case 'seatalk': sfMsg(m); break;   // 🐚 seafolk.js
     case 'week': wkNew(m); break;   // 🎬 weekview.js
     case 'cab': cabNew(m); break;   // 🕹️ cabview.js
     case 'cabgo': closePanel(); cabPlay(m); break;   // 🕹️ cabgames.js
@@ -226,9 +240,9 @@ function handle(m) {
     case 'ms': MSV = m; msHud(); if (panel?.kind === 'ms' || panel?.kind === 'quests' || panel?.kind === 'lbook' || panel?.kind === 'shelf') refreshPanel(true); break;
     case 'mscut': case 'msplay': msShow(m); break;   // 🎬 a story scene (public/storyscene.js, shapes: server/storyscene.js)
     case 'proj': PROJ = m; if (panel?.kind === 'proj') refreshPanel(true); break;
-    case 'tiles': for (const [x, y, c] of m.set || []) { const r = G.map.tiles[y]; if (r) G.map.tiles[y] = r.slice(0, x) + c + r.slice(x + 1); } clearGroundCache(); GAT.clear(); PCACHE.clear(); buildMini(); break;   // 🏗️ the map changed (a town project was built)
+    case 'tiles': for (const [x, y, c] of m.set || []) { postLaid(x, y); const r = G.map.tiles[y]; if (r) G.map.tiles[y] = r.slice(0, x) + c + r.slice(x + 1); } clearGroundCache(); GAT.clear(); PCACHE.clear(); buildMini(); break;   // 🏗️ the map changed (a town project was built)
     case 'storylog': STORYLOG = m; if (panel?.kind === 'storylog') refreshPanel(true); break;
-    case 'folksay': { const o = m.id != null && P.get(m.id); if (o) { o.bubble = m.text; o.bt = performance.now(); } else toast(m.text, '💞'); FX.play(m.mood === 'ok' ? 'click' : 'chime'); if (m.mood !== 'ok' && o) FX.float(o.x, o.y - 1.6, m.mood === 'love' ? '💖' : '💗', '#ff8fc0', .6); break; }
+    case 'folksay': { const o = m.id != null && P.get(m.id); if (o) { o.bubble = m.text; o.bt = performance.now() + 4500; } else toast(m.text, '💞'); FX.play(m.mood === 'ok' ? 'click' : 'chime'); if (m.mood !== 'ok' && o) FX.float(o.x, o.y - 1.6, m.mood === 'love' ? '💖' : '💗', '#ff8fc0', .6); break; }
     case 'frecs': FRECS = m.list || []; if (panel?.kind === 'fishrecs') refreshPanel(true); break;
     case 'egg': eggFx(m); break;
     case 'amb': ambStart(m); break;
@@ -268,7 +282,7 @@ function handle(m) {
     case 'ev7': EV7 = m; ev7Ui(); if (panel?.kind === 'ev7') refreshPanel(true); break;
     case 'picked': pgDone(m.outfit); break;
     case 'mail': mailList = m.list || []; if (panel?.kind === 'mail') refreshPanel(true); break;
-    case 'hatch': { if (m.egg && !m.anim && atlas?.sprites?.egg_h1) { eggCrack(m.brd ? 'brd' : m.egg, () => handle({ ...m, anim: 1 })); break; } const pt = G.pets[m.id], q = P.get(myId); FX.play(m.rar >= 5 ? 'legend' : 'prize', m.rar); if (q) { FX.burst(q.x, q.y - .6, '#fff3c4', 24); FX.sparkle(q.x, q.y - .8, '#ffe27a', 18); FX.column(q.x, q.y, m.rar >= 4 ? '#ffd34d' : '#bfe8ff'); } flashScreen(m.rar >= 4 ? '255,220,120' : '255,255,255', .3); if (pt) { const d = document.createElement('div'); d.className = 'hatchPop' + (m.brd ? ' brBorn' : ''); d.innerHTML = `<div><small>🐣 ไข่ฟักแล้ว!</small><canvas data-pet="${m.id}" width="${m.brd ? 300 : 120}" height="${m.brd ? 300 : 120}"></canvas><b>${pt.icon} ${esc(pt.name)}</b><span class="rtag r${pt.rar}">${G.fishRarity[pt.rar]}</span>${m.mix ? '<small>ลูกผสมลับ! หาซื้อที่ไหนไม่ได้</small>' : m.near ? '<small>ลุงทุ่งว่าคู่นี้ยังมีความลับอยู่ ลองอีกครั้งนะ</small>' : m.brd ? '<small>เกิดมาก็สนิทกับคุณเลเวล 3 แล้ว</small>' : ''}<small>ตั้งชื่อได้ในแอพ 🐾 สัตว์เลี้ยง · แตะเพื่อปิด</small></div>`; d.onclick = () => d.remove(); document.body.appendChild(d); try { drawPetIcon(d.querySelector('canvas'), m.id); } catch { } setTimeout(() => d.remove(), 7000); } break; }
+    case 'hatch': { if (m.egg && !m.anim && atlas?.sprites?.egg_h1) { eggCrack(m.brd ? 'brd' : m.egg, () => handle({ ...m, anim: 1 })); break; } const pt = G.pets[m.id], q = P.get(myId); FX.play(m.rar >= 5 ? 'legend' : 'prize', m.rar); if (q) { FX.burst(q.x, q.y - .6, '#fff3c4', 24); FX.sparkle(q.x, q.y - .8, '#ffe27a', 18); FX.column(q.x, q.y, m.rar >= 4 ? '#ffd34d' : '#bfe8ff'); } flashScreen(m.rar >= 4 ? '255,220,120' : '255,255,255', .3); if (pt) { const d = document.createElement('div'); d.className = 'hatchPop' + (m.brd ? ' brBorn' : ''); d.innerHTML = `<div><small class="pcT">ไข่ฟักแล้ว!</small><canvas data-pet="${m.id}" width="${m.brd ? 300 : 120}" height="${m.brd ? 300 : 120}"></canvas><b>${esc(pt.name)}</b><span class="rtag r${pt.rar}">${G.fishRarity[pt.rar]}</span>${m.mix ? '<small>ลูกผสมลับ! หาซื้อที่ไหนไม่ได้</small>' : m.near ? '<small>ลุงทุ่งว่าคู่นี้ยังมีความลับอยู่ ลองอีกครั้งนะ</small>' : m.brd ? '<small>เกิดมาก็สนิทกับคุณเลเวล 3 แล้ว</small>' : ''}<small>ตั้งชื่อได้ในแอพสัตว์เลี้ยง</small><button type="button" class="primary">เยี่ยมเลย</button></div>`; d.onclick = () => d.remove(); document.body.appendChild(d); try { drawPetIcon(d.querySelector('canvas'), m.id); } catch { } setTimeout(() => d.remove(), 7000); } break; }
     case 'mentor': mtoMsg(m); break;   // 🤝
     case 'gacha': gachaMsg(m); break;   // 🎱
     case 'restart': restartAt = Date.now(); restartBar(true); break;

@@ -6,9 +6,12 @@ const src=fs.readFileSync(root+'tapwalk.js','utf8'),A=D.AREAS.find(a=>a.id==='to
 const wf=src.slice(src.indexOf('function walkTo('),src.indexOf('// 👣 a townsperson')),as=src.slice(src.indexOf('function autoStep('),src.indexOf('// talk to the nearest'));
 const ml=fs.readFileSync(root+'mainloop.js','utf8'),i0=ml.indexOf('      const r2 = v =>'),i1=ml.indexOf('      m.f = Math.round(((Math.atan2',i0);const mv=ml.slice(i0,i1);
 const extra=src.includes('const rideWet')?src.slice(src.indexOf('const rideWet'),src.indexOf('// who = the',src.indexOf('const rideWet'))):'';
+// what stops a player, with the page's own code: closed tiles + the feet of small things (public/posts.js)
+const Gm={radius:D.RADIUS,map:{w:D.W,posts:D.POSTS.view()}},PO=new Function('G','wkHides',fs.readFileSync(root+'posts.js','utf8')+';return {postOpen,postHit}')(Gm,()=>false);
+const solid=(x,y)=>{x=Math.floor(x);y=Math.floor(y);const c=D.TILES[y]?.[x];return(c===undefined||D.SOLID.includes(c))&&!PO.postOpen(x,y)},R0=D.RADIUS,blockedAt=(x,y)=>solid(x-R0,y-R0)||solid(x+R0,y-R0)||solid(x-R0,y+R0)||solid(x+R0,y+R0)||PO.postHit(x,y,R0);
 const veh=D.VEHICLES;let T=0;
-function run(sx,sy,gx,gy,ride){const m={x:sx,y:sy,rx:sx,ry:sy};let gone=0;const later=[];
- const E={P:new Map([[1,m]]),myId:1,areaOf:()=>A,roomOf:()=>null,me:{ride,speed:1},G:{map:{w:576},speed:D.SPEED||3,run:{mul:1.5},shop:{vehicles:veh},props:D.PROPS,stations:D.STATIONS},running:false,blockedAt:(x,y)=>D.blocked(x,y),solid:(x,y)=>D.TILES[Math.floor(y)]?.[Math.floor(x)]===undefined||'wBT# og'.includes(D.TILES[Math.floor(y)][Math.floor(x)]),tileAt:(x,y)=>D.TILES[y]?.[x],gateShut:()=>false,STN:()=>null,FX:{ring(){}},autoPath:null,performance:{now:()=>T},toast:t=>{gone=t},setTimeout:(f,ms)=>later.push([T+ms,f]),swimming:()=>false,nearPoolW:()=>false,poolDeep:()=>0,inPoolW:()=>false,dt:.016,mdt:.016,whoStep:()=>false,Math};
+function run(sx,sy,gx,gy,ride,A0=A){const m={x:sx,y:sy,rx:sx,ry:sy};let gone=0;const later=[];
+ const E={P:new Map([[1,m]]),myId:1,areaOf:()=>A0,roomOf:()=>null,me:{ride,speed:1},G:{map:{w:576},speed:D.SPEED||3,run:{mul:1.5},shop:{vehicles:veh},props:D.PROPS,stations:D.STATIONS},running:false,blockedAt,solid,postHit:(x,y)=>PO.postHit(x,y,R0),tileAt:(x,y)=>D.TILES[y]?.[x],gateShut:()=>false,STN:()=>null,FX:{ring(){}},autoPath:null,performance:{now:()=>T},toast:t=>{gone=t},setTimeout:(f,ms)=>later.push([T+ms,f]),swimming:()=>false,nearPoolW:()=>false,poolDeep:()=>0,inPoolW:()=>false,dt:.016,mdt:.016,whoStep:()=>false,Math};
  const F=new Function('E','m',`with(E){${extra};${wf};${as};
  return {go:(x,y)=>walkTo(x,y),step:()=>{const x0=m.x,y0=m.y;let st=autoStep(m,.016);if(!st)return;let [dx,dy]=st;const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}const rv=me.ride?G.shop.vehicles[me.ride]:null,sp=G.speed*(rv?rv.speed:1)*.016;if(l>.01){${mv}}
  if(autoPath){const d=Math.hypot(m.x-x0,m.y-y0);autoPath.stuck=d<sp*.3?autoPath.stuck+.016:0}}}}`)(E,m);
@@ -22,6 +25,10 @@ for (const [ride, nm] of [['', 'on foot'], ['cub', 'motorbike'], [car, 'car']]) 
   ok(!R.length, `${nm} from ${x},${y}` + R.map(([id, r]) => ` | ${id}: stopped at ${r.x},${r.y}`).join(''));
 }
 { const r = run(47, 72, 37, 67.2, car); ok(!r.gone && Math.hypot(r.x - 37, r.y - 64.5) < 1.6, 'a car stops where the pier begins'); }
+// all over town and the village on foot: everybody gets there, round the posts, trees and bins
+for (const id of ['town', 'housing']) { const a = D.AREAS.find(x => x.id === id), L = D.STATIONS.filter(s => s.area === id && s.x > 0 && /^(door|gate|trash|seat|neigh|capsule|shop)$/.test(s.type) && !blockedAt(s.x, s.y + .6)); let n = 0, late = [];
+  for (let i = 0; i + 7 < L.length; i += 1) { const p = L[i], q = L[(i * 5 + 7) % L.length]; if (Math.hypot(p.x - q.x, p.y - q.y) < 4 || Math.hypot(p.x - q.x, p.y - q.y) > 38) continue; n++; const r = run(p.x, p.y + .6, q.x, q.y + .6, '', a); if (r.gone || r.d > 1.2) late.push(`${r.gone ? 'GONE ' : ''}${p.id}→${q.id} at ${r.x},${r.y}`); }
+  ok(n > 5 && !late.length, `${id}: ${n} walks ` + late.join(' | ')); }
 // one window's look must not fall on another's (26 Dec: the job poster's .sfP squeezed the ranking, the job board and the lifebook posts)
 const dir = path.join(__dirname, '../public/css'), cls = f => new Set((fs.readFileSync(path.join(dir, f), 'utf8').match(/\.sf[A-Z]\w*/g) || [])), mine = cls('staffview.css');
 const both = fs.readdirSync(dir).filter(f => /\.css$/.test(f) && f !== 'staffview.css').flatMap(f => [...cls(f)].filter(c => mine.has(c)).map(c => ` ${c} (${f})`));

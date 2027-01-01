@@ -4,7 +4,7 @@
 // server/data.js; pay rules: server/workpay.js).
 // (part of game.js: the server puts this file back at its `//#part workgames.js` line, inside game.js's wrapper)
 const WG_F = "'Kodchasan','Noto Sans Thai',sans-serif", WGI = {};
-const wgImg = src => { const i = WGI[src] || (WGI[src] = Object.assign(new Image(), { src: `assets/${src}.webp?v=${AV}` })); return i.complete && i.naturalWidth ? i : null; };   // a sprite's own sharp file, asked for when a game first needs it
+const wgImg = src => { const i = WGI[src] || (WGI[src] = Object.assign(new Image(), { src: `assets/${src}.webp?v=${AV}${src.startsWith('bld/') ? bldTag(src.slice(4)) : ''}` })); return i.complete && i.naturalWidth ? i : null; };   // a sprite's own sharp file, asked for when a game first needs it
 const wgPut = (x, src, cx, by, w) => { const i = wgImg(src); if (i) x.drawImage(i, cx - w / 2, by - w * i.naturalHeight / i.naturalWidth, w, w * i.naturalHeight / i.naturalWidth); };   // centred on cx, standing on by
 const wgBox = (x, a, b, w, h, r, fill, line, lw = 2) => { x.beginPath(); x.roundRect(a, b, w, h, r); if (fill) { x.fillStyle = fill; x.fill(); } if (line) { x.strokeStyle = line; x.lineWidth = lw; x.stroke(); } };
 const wgTxt = (x, s, a, b, size, col, edge = '#2a1a10') => { x.font = `700 ${size}px ${WG_F}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = Math.max(3, size / 5); x.lineJoin = 'round'; if (edge) { x.strokeStyle = edge; x.strokeText(s, a, b); } x.fillStyle = col; x.fillText(s, a, b); };

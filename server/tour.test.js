@@ -1,5 +1,6 @@
 'use strict';
 const assert = require('assert'), T = require('./tour'), D = require('./data');
+require('./outfitdrop').clock.now = () => Date.parse('2026-12-31T12:00:00+07:00');   // before the first Friday round, whatever day the test runs
 const old = () => ({ money: 9000, stats: { sold: 40, jobDone: 9, lotto: 2, rides: 1 }, fishdex: { nil: 3 }, vehicles: ['bicycle'], pets: ['chick'], fpos: { gfield: [9, 12, 16], sofa: [1, 2, 3] }, folk: { ann: { gift: '2026-12-01' } }, contacts: [{ p: '1' }], ms: { run: 1, ch: 0, st: 2 } });
 const fresh = () => ({ money: 300, stats: {}, fpos: { gfield: [9, 12, 16], 'gfield#2': [9, 19, 16] }, wardrobe: { hair: ['brown'], shirt: ['sky'], pants: ['gray'] }, ms: { run: 1, ch: 0, st: 0 }, contacts: [], pets: [], vehicles: [] });
 

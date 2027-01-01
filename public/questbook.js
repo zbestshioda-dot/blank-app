@@ -14,7 +14,7 @@ function qbTabs(on) {
 function qbBoard(q, wk) {
   const n = q.list.filter(x => x.done).length, st = Math.min(q.streak || 0, 5);
   return `<div class="qbB"><div class="qbH"><b>${q.bonus ? 'ครบแล้ว! ได้โบนัสเข้ากระเป๋าแล้ว' : `ช่วยครบ 3 คน รับเพิ่ม ${fkCoin(q.bonusAmount)}`}</b><small>${wk ? 'เริ่มใหม่วันจันทร์ ในอีก' : 'เควสต์ใหม่ในอีก'} <span class="qcd" data-t="${q.resetAt}"></span></small></div>
-    <div class="qbW">${q.list.map((x, i) => `<i class="${x.done ? 'ok' : i === n ? 'on' : ''}" aria-label="${i + 1}/3">${x.done ? qbPic(x) : i + 1}</i><s class="${x.done ? 'ok' : ''}"></s>`).join('')}<img class="${q.bonus ? 'open' : ''}" src="assets/bld/${q.bonus ? 'xd_chest' : 'x_chest'}.webp" alt="โบนัส"></div>
+    <div class="qbW">${q.list.map((x, i) => `<i class="${x.done ? 'ok' : i === n ? 'on' : ''}" aria-label="${i + 1}/3">${x.done ? qbPic(x) : i + 1}</i><s class="${x.done ? 'ok' : ''}"></s>`).join('')}<img class="${q.bonus ? 'open' : ''}" src="assets/bld/${q.bonus ? 'xd_chest' : 'x_chest'}.webp?v=${AV}${bldTag('x_chest')}" alt="โบนัส"></div>
     ${wk ? '' : `<div class="qbF"><span>${[0, 1, 2, 3, 4].map(i => `<i class="${i < st ? 'on' : ''}">🔥</i>`).join('')}</span><small>${q.streak ? `ทำครบติดกัน ${q.streak} วัน · โบนัส +${st * 10}%` : 'ทำครบทุกวัน โบนัสเพิ่มวันละ 10%'}</small></div>`}</div>`;
 }
 // a note on the board

@@ -9,4 +9,6 @@ assert.equal(v(t, force).ny, at(t) + 13e3); assert.equal(F.current(FESTS, at(t),
 // the show starts on the second: every look at the clock 15 s apart finds exactly one midnight
 let n = 0; for (let ms = at('2026-12-31T23:00:07'); ms < at('2027-01-01T01:00:00'); ms += 15e3) { const s = F.show(ms, 16e3); if (s && s.wait && n !== s.mid) { n = s.mid; assert.equal(ms + s.wait, at('2027-01-01T00:00:00')); assert.equal(s.year, 2027); } }
 assert.ok(n); assert.equal(F.show(at('2026-12-31T23:59:30'), 16e3), null); assert.deepEqual(F.show(at('2027-01-01T00:05:00'), 16e3), { mid: at('2027-01-01T00:00:00'), year: 2027, wait: 0 }); assert.equal(F.show(at('2027-01-01T00:10:01'), 16e3), null);
+// the card of the days after midnight no longer invites to the fireworks of the 31st
+assert.match(v('2026-12-31T20:00:00').text, /พลุ/); for (const d of ['2027-01-01T00:00:00', '2027-01-02T12:00:00']) assert.doesNotMatch(v(d).text, /พลุ|31/);
 console.log('ok festivals: calendar, preview, midnight on the second');

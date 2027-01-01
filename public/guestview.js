@@ -40,7 +40,7 @@ const gstRow = () => me.hown ? fkRow(gstFc(GSV?.L[0]?.f || 'nuan'), 'แขก�
 // ---- the guest book
 function guestsPanel() {
   if (!panel.gst) { panel.gst = 1; send({ t: 'gst' }); } const c = GSV?.c || {}, F = Object.entries(G.guests.f), n = F.filter(([f]) => c[f]).length;
-  return `<h2>สมุดแขก</h2><div class="fk gst">${gstTop()}<p class="gstN">ออกจากเกมไปสัก ${G.guests.away} ชั่วโมง กลับมาอาจมีคนแวะมาที่สวน วางของที่เขาชอบไว้ เขาจะมาบ่อยขึ้น และฝากของให้มากขึ้น</p>
+  return `<h2>สมุดแขก</h2><div class="fk gst">${fkName('สมุดแขก')}${gstTop()}<p class="gstN">ออกจากเกมไปสัก ${G.guests.away} ชั่วโมง กลับมาอาจมีคนแวะมาที่สวน วางของที่เขาชอบไว้ เขาจะมาบ่อยขึ้น และฝากของให้มากขึ้น</p>
     <div class="gstL">${F.map(([f, x]) => { const k = c[f] || 0, wait = GSV?.L.some(g => g.f === f); return `<div class="${k || wait ? '' : 'no'}">${gstFc(f, k || wait)}<span><b>${esc(x.n)}</b><small>ชอบ${x.l}</small><em>${wait ? 'รออยู่ในสวนตอนนี้' : k ? `มาแล้ว ${k} ครั้ง` : 'ยังไม่เคยมา'}</em><i class="gstP">${Array.from({ length: G.guests.keep }, (_, i) => `<s class="${i < k ? 'on' : ''}"></s>`).join('')}<img src="assets/nb/gift.webp?v=d1" class="${k >= G.guests.keep ? 'on' : ''}" alt=""></i></span></div>`; }).join('')}</div>
     <p class="gstN">มาครบ ${G.guests.keep} ครั้ง ฝากของแต่งสวนไว้ให้ 1 ชิ้น · ${GSV?.all ? 'แขกมาครบทุกคนแล้ว' : `ครบทุกคนรับ ${fkGem(G.guests.gems)} (${n}/${F.length})`}</p></div>`;
 }

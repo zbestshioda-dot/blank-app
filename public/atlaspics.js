@@ -1,8 +1,8 @@
 // 🖼️ icons on the canvas: the page's own pixel icons (assets/icons.webp, game.js PXI) in place of the phone's emoji, on name boards and place markers
-const PXC = lateImg(new Image(), 'assets/icons.webp?v=12');
+const PXC = keepBm(lateImg(new Image(), 'assets/icons.webp?v=12'));
 const PXA = { '📖': '📚', '💺': '🪑', '🏟': '🪑', '🏃': '👟', '🚴': '🏋', '🧘': '🙏', '⛲': '🪙', '🕵': '🔍' };   // place markers without a picture of their own: the nearest one
 const pxAt = ic => { if (!PXI.map || !PXC.naturalWidth) return; const e = ic.replace(/\uFE0F/g, ''); return PXI.map[e] ?? PXI.map[PXA[e]]; };
-const pxDraw = (g, i, x, y, s) => g.drawImage(PXC, i % PXI.cols * 64, Math.floor(i / PXI.cols) * 64, 64, 64, x - s / 2, y - s / 2, s, s);
+const pxDraw = (g, i, x, y, s) => g.drawImage(PXC.bm || PXC, i % PXI.cols * 64, Math.floor(i / PXI.cols) * 64, 64, 64, x - s / 2, y - s / 2, s, s);
 function sign(text, x, y, o = {}) {
   text = tr(text);   // 🌐 the whole sign at once: icon and words are drawn apart below
   const fs = Math.max(10, Math.round(o.size || TS * .36)), h = o.h || fs * (o.hang ? 2.25 : 1.55), capW = o.hang ? h * .55 : 0;
@@ -57,6 +57,10 @@ fetch('assets/pets.json?v=12').then(r => r.json()).then(j => { PET_AT = j; }).ca
 // 🐾 pets.webp is big (≈21 MB once decoded): fetched the first time a pet is actually drawn, not for everyone at login.
 // Unpacked from the file itself (off the main thread): cut straight from an <img>, every piece decoded the whole sheet again and froze the game (2 s on a slow phone, right at the end of loading)
 const unpack = async url => createImageBitmap(await (await fetch(url)).blob());
+// 🧊 a big picture that is drawn all the time is kept unpacked: of an <img> the browser throws the unpacked copy away when room is short and unpacks it again in the middle of a picture
+// (a phone stood still 250-280 ms, owner's second video 1 Jan). the town sheet takes 260 ms to unpack even on a computer. Not on iPhones and phones with 2 GB or less: their room for pictures is small.
+const keepPix = (url, put) => { if (!IOS && (navigator.deviceMemory || 4) > 2 && window.createImageBitmap) unpack(url).then(put).catch(() => { }); };
+function keepBm(im) { im.addEventListener('load', () => keepPix(im.src, b => { im.bm?.close(); im.bm = b; })); return im; }   // im.bm = its unpacked copy: draw `im.bm || im`
 let petAsked = false; const petGet = () => {
   if (petImg || petAsked) return petImg; petAsked = true; const url = 'assets/pets.webp?v=16', cut = s => { const H = PET_RW * (PET_AT?.cell || 64); return Promise.all([...Array(Math.ceil(s.height / H))].map((_, i) => createImageBitmap(s, 0, i * H, s.width, Math.min(H, s.height - i * H)))); };
   unpack(url).then(b => cut(b).then(c => { petImg = c; b.close(); })).catch(() => { const im = new Image(); im.onload = () => { PET_RW = 1e9; petImg = [im]; }; im.onerror = () => { petAsked = false; }; im.src = url; });
@@ -65,10 +69,11 @@ let petAsked = false; const petGet = () => {
 // 📱 phones get the half-size atlas (~25 MB decoded instead of ~100 MB: iPhones were reloading to a white screen, and it draws faster);
 // halving every sprite rectangle and the tile size keeps every draw call the same
 const HALF_ATLAS = TOUCH_UI || IOS || LITE;
-getJson(`assets/atlas.json?v=${AV}g`).then(j => {
+getJson(`assets/atlas.json?v=${AV}i`).then(j => {
   if (HALF_ATLAS) { j.tile /= 2; for (const k in j.sprites) j.sprites[k] = j.sprites[k].map(v => v / 2); }
   for (const k in j.veh) 'sfb'.split('').forEach((v, i) => { const n = `w_${k}_${v}`, s = j.sprites[n]; j.sprites[n] = [s[0], s[1], ...j.veh[k][i].map(x => HALF_ATLAS ? x / 2 : x)]; GARDEN_NEW.add(n); });   // 🚗 the rides redrawn (2 Jan): their own size, only from their own files
-  HDN = new Set([...(j.hd || []), ...'b_gym2_f busstop foodtruck icecream tx_gate hu_1 hu_2 hu_3 hu_4 hu_5 hu_6 hu_7 hu_8 hu_9 hu_10 b_market h_cottage1_f h_cottage2_f h_cottage3_f h_cottage4_f h_gable_blue_f h_gable_red_f yg_house yg_mill tx_arch v_gate v_booth rb_coop rb_sty rb_barn postbox kiosk w_lotus w_lotus2 w_reeds w_turtle s_buoy s_rocks s_island s_sail s_boat s_raft tx_puddle tx_big tx_arch tx_bones tx_skull v_clothes v_booth v_gate i_bin_yellow i_bin_blue tuft signpost i_gift1 i_gift2 i_ball w_sleigh_s w_krathong w_lantern manhole l_pebbles l_steps l_petals v_fence b_cs1_f v_side'.split(' ')]); atlas = j;
+  for (const n in j.furn) { const s = j.sprites[n] || [0, 0]; j.sprites[n] = [s[0], s[1], ...j.furn[n].map(x => HALF_ATLAS ? x / 2 : x)]; GARDEN_NEW.add(n); FURN_NEW.add(n); }   // 🪑 the furniture redrawn (2 Jan, tools/cut_furniture.py), the same way
+  HDN = new Set([...(j.hd || []), ...FURN_NEW, ...'b_gym2_f busstop foodtruck icecream tx_gate hu_1 hu_2 hu_3 hu_4 hu_5 hu_6 hu_7 hu_8 hu_9 hu_10 b_market h_cottage1_f h_cottage2_f h_cottage3_f h_cottage4_f h_gable_blue_f h_gable_red_f yg_house yg_mill tx_arch v_gate v_booth rb_coop rb_sty rb_barn postbox kiosk w_lotus w_lotus2 w_reeds w_turtle s_buoy s_rocks s_island s_sail s_boat s_raft tx_puddle tx_big tx_arch tx_bones tx_skull v_clothes v_booth v_gate i_bin_yellow i_bin_blue tuft signpost i_gift1 i_gift2 i_ball w_sleigh_s w_krathong w_lantern manhole l_pebbles l_steps l_petals v_fence b_cs1_f v_side'.split(' ')]); atlas = j;
   const base = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas');
   const url = base + (HALF_ATLAS ? '_half' : '') + '.webp?v=' + AV;
   const plain = () => {
@@ -88,8 +93,19 @@ getJson(`assets/atlas.json?v=${AV}g`).then(j => {
         atlasImg = c; KEPT.push(() => { if (atlasImg === c) bootImg(base + '_lite.webp?v=' + AV, 15000).then(put); });
       });
     };
+    // First visit: the small sheet (0.65 MB) opens the town, the sharper one (2.6 MB) comes quietly once the player is in it (2 Jan: everybody waited for it behind the loading bar).
+    // Whoever has it already takes it from the phone. Not on iPhones: both at once is too much memory for them.
+    const seen = put => { try { return put ? localStorage.setItem('lt_atl', url) : localStorage.getItem('lt_atl') === url; } catch { return true; } };
+    if (!IOS && !seen()) {
+      rescue(); const t0 = performance.now(), go = setInterval(() => {
+        if (!(atlasImg && me && !LD.on) && !(performance.now() - t0 > 6500 && !atlasImg)) return; clearInterval(go);
+        im.onload = () => { seen(1); const was = atlasImg; atlasImg = im; if (was?.getContext) was.width = was.height = 0; keepPix(url, b => { atlasImg = b; }); };
+        im.onerror = () => { }; im.fetchPriority = 'low'; im.src = url;
+      }, 1500);
+      return;
+    }
     const timer = setTimeout(rescue, 6500);
-    im.onload = () => { clearTimeout(timer); atlasImg = im; };
+    im.onload = () => { clearTimeout(timer); seen(1); atlasImg = im; keepPix(url, b => { atlasImg = b; }); };
     im.onerror = () => { clearTimeout(timer); rescue(); };
     im.fetchPriority = 'high';
     im.src = url;
@@ -107,12 +123,13 @@ const townPreviewIndex = new Map();
 getJson('assets/props/town_previews.json?v=' + AV).then(names => {
   names.forEach((name, i) => townPreviewIndex.set(name, i));
 }).catch(() => {}); // the standard atlas remains available offline
-const townPreview = new Image();
+const townPreview = keepBm(new Image());
 townPreview.src = 'assets/props/town_previews.webp?v=' + AV;
 const BLDI = new Map(), BLDQ = []; let bldBusy = 0, bldT = 0;   // name -> { img, ok, used } · waiting names · loads in flight · seconds tick
 // 🌿 the plant shop's old pieces, redrawn (tools/cut_garden.py, 1 Jan): their files are new, the atlas still has the old small pictures, so nothing is shown until the file is in
 const GARDEN_V = '-g2', GARDEN_NEW = new Set('o_hedgecube o_topiary o_hedgering o_grass stump hay o_planter o_lplanter o_roses o_potflower x_fern x_bonsai x_tree x_plant x_vases x_flowers o_potpalm o_pottree o_fountain2 o_fountain3 pond o_birdstatue o_catstatue o_tap o_bowlpot o_cactus o_slide o_gate fence_bamboo fence_iron o_bench o_woodtable o_rosearch o_pergola o_mailbox y_sprk1 y_sprk2 xj_lantern xh_hmal xh_hmal_s xh_hmal_b xh_hlmp xh_hlmp_s xh_hlmp_b xh_hbar xh_hbar_s xh_hbar_b xh_gpln xh_gpln_s xh_gpln_b'.split(' '));
-const bldTag = n => GARDEN_NEW.has(n) ? GARDEN_V : n.startsWith('pg_') ? '-s1' : '';   // pg_ -s1: the giant toys redrawn sharp 1 Jan (tools/plush_sharp.py)
+const FURN_V = '-f2', FURN_NEW = new Set();   // filled from atlas.json `furn`. Bump FURN_V after a new cut
+const bldTag = n => FURN_NEW.has(n) ? FURN_V : GARDEN_NEW.has(n) ? GARDEN_V : n.startsWith('pg_') ? '-s1' : '';   // pg_ -s1: the giant toys redrawn sharp 1 Jan (tools/plush_sharp.py)
 let gardenRects = null; const gardenPic = s => { if (!gardenRects) gardenRects = new Map([...GARDEN_NEW].map(n => [atlas.sprites[n], n])); const n = gardenRects.get(s); return n ? bldImg(n) : null; };   // the new picture for an atlas place (shadows)
 // 🚗 what players ride has 3x pictures of its own (tools/sharp_vehicles.py), the fish statues too (tools/cut_fish_statues.py): used on every screen, computers too. Bump VEH_V after a new cut
 const VEH_V = 's2', RIDEN = /^(w_[a-z0-9]+_[sfb]|st_[a-z]{4,})$/;
@@ -147,7 +164,9 @@ let bldShowT = 0;
 // they start loading when you stand by its door, the black moment of walking in waits for them (1.5 s at most), a piece that is later still stays away until it is here
 let roomRush = 0; const roomAsk = new Map();   // roomRush: until when twelve load at a time · room id -> names of its pictures
 const roomNames = r => { let L = roomAsk.get(r.id); if (!L) roomAsk.set(r.id, L = r.kind !== 'room' || /^(house|condounit|ghq)$/.test(r.rk) ? [] : [...new Set(['plaques', 'textiles', ...(r.furniture || []).map(f => f[0]).filter(k => !k.startsWith('w_') && !floorTextiles.test(k))])].map(k => 'indoor/' + k)); return L; };
-function roomReady(r) { let ok = true; for (const n of roomNames(r)) { if (!BLDI.has(n)) roomRush = performance.now() + 3000; bldImg(n); const e = BLDI.get(n); if (!e.ok && !e.bad) ok = false; } return ok; }
+// 🪑 a home: what stands in it now (its redrawn pieces have no old picture to stand in)
+const homeNames = r => r.rk === 'house' ? [...new Set(roomFurniture.filter(f => FURN_NEW.has(f[0]) && f[1] >= r.x && f[1] < r.x + r.w && f[2] >= r.y && f[2] <= r.y + r.h).map(f => f[0]))].slice(0, 60) : [];
+function roomReady(r) { let ok = true; for (const n of [...roomNames(r), ...homeNames(r)]) { if (!BLDI.has(n)) roomRush = performance.now() + 3000; bldImg(n); const e = BLDI.get(n); if (!e.ok && !e.bad) ok = false; else if (e.ok) e.shown = true;   /* all at once, not one after another */ } return ok; }
 setInterval(() => { for (const [k, e] of BLDI) if (!e.keep && bldT - e.used > 30 && (e.ok || e.bad)) { e.img.src = ''; BLDI.delete(k); } }, 10e3);   // not drawn for 30 s = far away: let it go
 setInterval(() => {
   const m = typeof P !== 'undefined' && P.get(myId); if (!m || !atlas) return; const r = roomOf(m.x, m.y); if (r) return void roomReady(r);   // (a piece out of sight is kept too)
@@ -155,13 +174,33 @@ setInterval(() => {
   let d = 4, to = ''; for (const s of G.stations) if (s.type === 'door' && s.house === undefined) { const q = Math.hypot(s.x - m.x, s.y - m.y); if (q < d) { d = q; to = s.to; } }
   const n = to && G.areas.find(a => a.id === to); if (n) roomReady(n);
 }, 500);
+// 🔍 a thing in town at the size it has on the screen, kept (like chBig for the figures, pchar.js): copying 1:1 costs about a quarter of stretching it every picture (fountain, shabu pot, 2 Jan).
+// Made the second time in a row the same size is asked for, two a picture at most; not the whole houses (too big to keep), and only so many pixels in all.
+const picBigs = new Set(), PIC_ONE = 3e5, PIC_ALL = IOS ? 1.5e6 : 4e6; let picPx = 0, picN = 0, picAt = 0;
+const picDrop = im => { const c = im._big?.im; picBigs.delete(im); im._big = null; if (c) { picPx -= c.width * c.height; c.width = c.height = 0; } };
+function picDraw(im, dx, dy, dw, dh) {
+  const q = im.naturalWidth > dw * DPR * 1.7, w = Math.round(dw * DPR), h = Math.round(dh * DPR);
+  if (ctx === mainCtx && w * h <= PIC_ONE && w && h) {
+    let b = im._big; if (b && (b.w !== w || b.h !== h)) { picDrop(im); b = null; }
+    if (!b) im._big = { w, h, im: null };
+    else if (!b.im) {
+      const t = performance.now(); if (t - picAt > 30) { picAt = t; picN = 0; }
+      if (picN++ < 2) {
+        const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = w; c.height = h; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = q ? 'medium' : 'low'; g.drawImage(im, 0, 0, w, h);
+        b.im = c; picPx += w * h; picBigs.add(im); while (picPx > PIC_ALL) picDrop(picBigs.values().next().value);
+      }
+    }
+    if (b?.im) { picBigs.delete(im); picBigs.add(im); return void ctx.drawImage(b.im, dx, dy, dw, dh); }
+  }
+  if (q) ctx.imageSmoothingQuality = 'medium'; ctx.drawImage(im, dx, dy, dw, dh); if (q) ctx.imageSmoothingQuality = 'low';
+}
 // draw atlas sprite `name` (rect s) at dx,dy,dw,dh: the sharp single file on phones once it is in, else the atlas
 function aDraw(name, s, dx, dy, dw, dh, indoor = false) {
   const bi = indoor ? bldImg('indoor/' + name) : sharpImg(name, s); ctx.imageSmoothingEnabled = true;   // (some pixel-art drawers leave it off: cars came out blocky)
-  if (!bi && !indoor && townPreviewIndex.has(name)) {
+  if (!bi && !indoor && townPreviewIndex.has(name) && !FURN_NEW.has(name)) {
     if (townPreview.naturalWidth) {
       const i = (SEA.k === 'w' ? townPreviewIndex.get('w/' + name) : undefined) ?? townPreviewIndex.get(name);
-      ctx.drawImage(townPreview, i % 16 * 64 + 1, Math.floor(i / 16) * 64 + 1, 62, 62, dx, dy, dw, dh);
+      ctx.drawImage(townPreview.bm || townPreview, i % 16 * 64 + 1, Math.floor(i / 16) * 64 + 1, 62, 62, dx, dy, dw, dh);
       return;
     }
     if (!townPreview.complete) return;
@@ -171,9 +210,9 @@ function aDraw(name, s, dx, dy, dw, dh, indoor = false) {
     const k = indoor === true ? 1 : indoor, w = Math.round(bi.naturalWidth * TS / 96 * k), h = Math.round(bi.naturalHeight * TS / 96 * k);   // (indoor = its size, 📏 data_sizes.js)
     dx += Math.round((dw - w) / 2); dy += dh - h; dw = w; dh = h;
   }
-  if (!bi && !indoor && GARDEN_NEW.has(name) && (name.startsWith('w_') || !BLDI.get(name)?.bad)) return;
+  if (!bi && !indoor && GARDEN_NEW.has(name) && (name.startsWith('w_') || FURN_NEW.has(name) || !BLDI.get(name)?.bad)) return;
   if (!bi && indoor && !BLDI.get('indoor/' + name)?.bad) return;   // on its way: nothing, never last month's picture
-  if (bi) { const q = bi.naturalWidth > dw * DPR * 1.7; if (q) ctx.imageSmoothingQuality = 'medium'; ctx.drawImage(bi, dx, dy, dw, dh); if (q) ctx.imageSmoothingQuality = 'low'; } else ctx.drawImage(atlasImg, s[0], s[1], s[2], s[3], dx, dy, dw, dh);
+  if (bi) picDraw(bi, dx, dy, dw, dh); else ctx.drawImage(atlasImg, s[0], s[1], s[2], s[3], dx, dy, dw, dh);
 }
 let TEXA = null;   // the ground/floor textures come from a small full-size sheet (sharp on phones; on every screen since 20 Dec, so new ground art only touches atlas_tex.webp: tools/ground_tex.py)
 getJson(`assets/atlas_tex.json?v=${AV}`).then(j => { const im = new Image(); im.onload = () => { TEXA = { ...j, img: im }; seaGround(); clearGroundCache(); }; lateImg(im, 'assets/' + (SNOW ? 'atlas_snow' : 'atlas') + '_tex.webp?v=' + AV + 'g3'); /* g1: ground art 20 Dec, bump after tools/ground_tex.py (the big atlas keeps AV) */ }).catch(() => { });   // ❄️ the snowy atlas is baked ahead (tools/build_snow_atlas.js): building it on the phone ran iPhones out of memory

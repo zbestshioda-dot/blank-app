@@ -5,7 +5,7 @@ let SHP = null;   // this letter's draft: { id, who, why, how, pins: { who: [], 
 const shDraft = k => { const id = k.code.join(''); if (SHP?.id !== id) SHP = { id, who: null, why: null, how: null, pins: { who: [], why: [], how: [] }, sel: null }; return SHP; };
 const shDist = s => { const m = P.get(myId); return s && m && areaOf(m.x, m.y)?.id === s.area ? Math.hypot(s.x - m.x, s.y - m.y) : 999; };   // how far the named place is
 function shadowPanel() {
-  const k = me.sh; if (!k) return `<h2>🔐 จดหมายจากเงา</h2><div class="sub">ยังไม่มีจดหมาย · รับได้ที่ผู้กองเดชในหอสมุดเมือง</div>`;
+  const k = me.sh; if (!k) return `<h2>🔐 จดหมายจากเงา</h2><div class="sub">ยังไม่มีจดหมาย · รับได้ที่ผู้กองเดชในหอสมุดเมือง</div>${B('พาไปหาผู้กองเดช', { fn: 'guide', key: 'staff_detective' }, 'primary')}`;
   const P = shDraft(k), L = k.letter || [], cell = e => `<span style="display:inline-flex;flex-direction:column;align-items:center;margin:2px;padding:4px 6px;border-radius:8px;background:#f5ead2;min-width:34px"><span style="font-size:22px">${e}</span><b style="min-height:20px">${k.decoded ? '' : esc(k.known[e] || '_')}</b></span>`;
   const paper = `<div style="background:url(assets/shadow_paper.webp?v=1) center/100% 100% no-repeat;padding:26px 30px 30%;font-family:serif;color:#3b2a1a;margin:6px 0"><img src="assets/shadow_face.webp?v=1" alt="" style="float:left;width:56px;height:56px;border-radius:50%;margin:0 8px 4px 0;box-shadow:0 0 0 2px #5a1a1a">${L.map(l => esc(l)).join('<br>').replace(/⟨[^⟩]*⟩/, '')}<div style="margin-top:6px;text-align:center">${k.code.map(cell).join('')}</div>${k.decoded ? `<div style="text-align:center"><b>= ${esc(k.place)}</b></div>` : ''}</div>`;
   const head = `<h2>🔐 จดหมายจากเงา</h2><div class="sub">เหลือเวลา <b class="miscd"></b>${k.wrongs ? ` · 🎭 เงาจำความผิดพลาดของคุณได้ ${k.wrongs} ครั้ง (ค่าจ้างคดีนี้สูงขึ้น)` : ''}</div>`;
@@ -56,7 +56,7 @@ function checkNews() {
   if (newsDone || me && (nbQuiet() || newDay())) return;   // a newcomer sees the news from tomorrow on
   let seen = ''; try { seen = localStorage.getItem('lt_news') || ''; } catch { }
   if (seen === NEWS[0].v || !me) return;
-  const dw = $('#dailyWrap'), busy = panel || $('#payBan') || (dw && dw.offsetParent) || $('#tut')?.offsetParent && !$('#tut').classList.contains('hidden') || !$('#mg')?.classList.contains('hidden');
+  const dw = $('#dailyWrap'), busy = panel || $('.hatchPop') || $('#reqs .req') || $('#payBan') || (dw && dw.offsetParent) || $('#tut')?.offsetParent && !$('#tut').classList.contains('hidden') || !$('#mg')?.classList.contains('hidden');
   if (busy || Date.now() - lastTapT < 8000) return void setTimeout(checkNews, 2500);   // wait until nothing else is on screen (daily reward, top-up banner, a panel...) and the player has stopped tapping
   if (!popOnce()) return;   // another pop-up had this visit: the news waits for the next one
   newsDone = true; try { localStorage.setItem('lt_news', NEWS[0].v); } catch { }

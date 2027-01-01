@@ -18,6 +18,7 @@ function gcPic(k, big) {   // drawn by bindPanel (wings, outfits on your own cha
 const gcPay = n => { const tk = me.inv?.gticket || 0; return tk >= n ? { tk } : { gem: n === 10 ? GC.tb.cost10 : GC.tb.cost }; };
 const gcGo = (n, again) => { const p = gcPay(n); return `<button class="gcGo n${n}" data-m='{"fn":"gcSpin","n":${n}}'><b>${again ? `หมุนอีก ${n} ครั้ง` : `หมุน ${n} ครั้ง`}</b><span>${p.tk ? gcImg('ticket') + `ใช้ตั๋ว ${n} ใบ (มี ${p.tk})` : `💎${p.gem}`}</span>${n === 10 && !p.tk ? '<i>ลด 10%</i>' : ''}</button>`; };
 function gachaPanel(p) {
+  if (p.gk === 'w') return wheelPanel(p);   // 🎡 gwheel.js
   const M = GC.m, T = GC.tb; if (!M || !T) return '<h2>ตู้กาชา</h2><div class="sub">กำลังโหลด…</div>';
   const g = M.g, own = new Set(M.own), pc = w => `${w / 10}%`, sum = c => pc(T.prizes.reduce((t, x) => t + (x.c === c ? x.w : 0), 0));
   const head = c => `<div class="gcH" style="--k:${GC_CAP[c][1]}"><i class="gcCap" style="--c:${c}"></i><b>${GC_CAP[c][0]}</b><em>${sum(c)}</em></div>`;
@@ -31,7 +32,7 @@ function gachaPanel(p) {
       ${head(2)}<div class="sub">ชุดละ ${pc(T.prizes.find(x => x.c === 2).w)} · ได้ซ้ำเปลี่ยนเป็นดาว ×${T.prizes.find(x => x.c === 2).dup}</div><div class="gcGold two">${T.prizes.filter(x => x.c === 2 && x.dup).map(x => card(x, () => '')).join('')}</div>${row(2, T.prizes.filter(x => x.c === 2 && !x.dup))}
       ${[1, 0].map(c => head(c) + row(c, T.prizes.filter(x => x.c === c))).join('')}
       <div class="sub gcRule">โอกาสเท่าเดิมทุกครั้ง · ไม่ได้รางวัลใหญ่ ${T.sure - 1} ครั้งติด ครั้งที่ ${T.sure} ได้แน่นอน (เฉลี่ยราว ${T.avg} ครั้งต่อชิ้น) · ของในตู้แลกเป็นเงินจริงไม่ได้</div>`;
-  return `<h2>ตู้กาชา</h2><div class="gcHead"><div class="gcTop"><div><i>รางวัลใหญ่สุด</i><b>ปีกนางฟ้า</b><small>โอกาส ${pc(top.w)}</small><div class="gcTopB">${(me.wgs || []).includes('angel') ? wingBtn() : swap(top)}${me.wgo ? '' : B('👀 ลองใส่', { fn: 'tryWings' })}</div></div><canvas data-wing="me" width="560" height="400"></canvas></div>
+  return `<h2>ตู้กาชา</h2>${gcTabs('m')}<div class="gcHead"><div class="gcTop"><div><i>รางวัลใหญ่สุด</i><b>ปีกนางฟ้า</b><small>โอกาส ${pc(top.w)}</small><div class="gcTopB">${(me.wgs || []).includes('angel') ? wingBtn() : swap(top)}${me.wgo ? '' : B('👀 ลองใส่', { fn: 'tryWings' })}</div></div><canvas data-wing="me" width="560" height="400"></canvas></div>
     <div class="gcHero">${gcMach('')}<div class="gcSide">
       <button class="gcGem" data-m='{"fn":"openTopup"}'>💎<b>${me.gemInf ? '∞' : (me.gems || 0).toLocaleString('en-US')}</b>${G.pay ? '<i>+</i>' : ''}</button>
       <div class="gcSure"><span>รางวัลใหญ่แน่นอนในอีก <b>${T.sure - g.p}</b> ครั้ง</span><s><u style="width:${g.p / T.sure * 100}%"></u></s></div>
@@ -60,14 +61,15 @@ function gcSpin(n) {
   GC.tap = t; FX.play('reel', .4); document.querySelectorAll('#panelBody .gcMach').forEach(e => { e.classList.remove('go'); void e.offsetWidth; e.classList.add('go'); }); send({ t: 'gacha', op: 'pull', n });
 }
 FN.gcSpin = m => gcSpin(m.n);
-FN.gacha = () => { send({ t: 'gacha', op: 'look' }); openPanel({ kind: 'gacha' }); };
+FN.gacha = m => { send({ t: 'gacha', op: 'look' }); GW.got = null; openPanel({ kind: 'gacha', gk: m?.gk || 'm' }); };   // gk: w the plain wheel, m the machine
 FN.mailGo = m => { if (!mailList.find(x => x.id === m.id)?.got) send({ t: 'mailclaim', id: m.id }); FN.gacha(); };   // the opening letter: takes its ticket and goes to the machine
 FN.gcSwap = m => popup(`ใช้ดาว ${GC.tb.prizes.find(x => x.k === m.k).st} ดวง แลก <b>${esc(tr(gcName(m.k)))}</b> ไหม?`, [['แลกเลย', 'primary', () => send({ t: 'gacha', op: 'swap', k: m.k })], ['ไว้ก่อน', '', () => { }]]);
 FN.gcOpen = () => { if (confirm(GC.m.on ? 'ปิดตู้กาชา ให้เห็นเฉพาะแอดมินไหม?' : 'เปิดตู้กาชาให้ผู้เล่นทุกคนเลยไหม? ทุกคนจะได้จดหมายพร้อมตั๋วหมุนฟรี 1 ใบ (แจกครั้งเดียวต่อคน)')) send({ t: 'gacha', op: 'on', v: GC.m.on ? 0 : 1 }); };
 function gachaMsg(m) {
-  G.gacha = m.on; if (m.tb) GC.tb = m.tb;
+  G.gacha = m.on; if (m.tb) GC.tb = m.tb; if (m.wt) GC.wt = m.wt;
   if (!m.g) { if (GC.m) GC.m.on = m.on; if (panel?.kind === 'gacha' && !gcOn()) return closePanel(); return refreshPanel(true); }   // only the switch was turned
   if (m.res) return gcShow(m);
+  if (m.spin) return gwTurn(m);
   GC.m = m; if (panel?.kind === 'gacha') refreshPanel(true);
 }
 // the capsules: the handle turns, they fall out, open one after another (gold last to breathe), then what you got and what next. A tap anywhere skips to the end.

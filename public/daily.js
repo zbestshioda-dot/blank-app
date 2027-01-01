@@ -29,12 +29,6 @@ function nmPanel() {
   return `<h2>🏮 ตลาดนัดกลางคืน</h2><div class="sub">ถึง ${v.to}:00 น. · ของมีจำกัดทั้งเมือง ใครมาก่อนได้ก่อน · ต้องยืนอยู่หน้าศาลาประชาคม ${B('📍 นำทาง', { fn: 'guide', key: 'square' })}</div>
     <div class="list">${rows}</div><div class="secT">🎁 ถุงสุ่มลุ้นโชค</div><div class="sub">ลุ้นได้ไข่สัตว์เลี้ยง ชิ้นส่วนเพชร คริสตัล หรือของเล็กๆ · คืนนี้ซื้อได้อีก ${v.bagLeft} ถุง</div>${B(`🎁 เปิดถุงสุ่ม ${money(v.bag)}`, { t: 'nm', op: 'bag' }, 'primary', !v.bagLeft)}`;
 }
-function sponPanel() {
-  const v = SPONV; if (!v) return '<h2>🪑 ป้ายชื่อบนม้านั่ง</h2>';
-  const rows = v.list.map(s => itemRowRaw('🪑', s.n ? `ม้านั่งของ <b>${esc(s.n)}</b>` : 'ม้านั่งว่าง', s.n ? `ถึง ${new Date(s.until).toLocaleDateString('th-TH')}` : `จองได้ ${v.days} วัน`,
-    s.n && s.i !== v.mine ? '' : B(s.i === v.mine ? `ต่ออายุ ${money(v.price)}` : `จอง ${money(v.price)}`, { t: 'spon', op: 'buy', i: s.i }, 'good', v.mine >= 0 && s.i !== v.mine))).join('');
-  return `<h2>🪑 ชื่อคุณบนเมือง</h2><div class="sub">ม้านั่งในเมืองมีแค่ ${v.list.length} ตัว จองแล้วชื่อคุณจะลอยอยู่บนม้านั่งให้ทุกคนเห็น ${v.days} วัน · คนละ 1 ตัว</div><div class="list">${rows}</div>`;
-}
 Object.assign(FN, {
   openSpon() { send({ t: 'spon' }); openPanel({ kind: 'spon' }); },
   n3Pin() { openPanel({ kind: 'settings', stt: 'acc' }); },

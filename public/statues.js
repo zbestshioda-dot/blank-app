@@ -5,7 +5,7 @@ const PLAZA_BASES = [
   { rank: 1, x: 52.75, y: 27.8, height: 1.75, stone: .5, metal: ['#283348','#52627a','#8498ad','#bdcfdf','#e1edf7','#ffffff'] },
   { rank: 2, x: 56.95, y: 27.8, height: 1.6, stone: .5, metal: ['#3a1a10','#6a2f18','#9a4a24','#c06a32','#e39a5a','#ffd9a8'] }
 ];
-let statueArt = new WeakMap();
+let statueArt = new Map(), statueAt = 0;   // by who stands there and what they wear: all three used to be cast again every 30 s in the same picture, a stop you could see on a phone (1 Jan)
 // 🏛️ pedestal art (tools/cut_podium.py): marble + gold/silver/bronze trim, crown/wreath, sparkle. Loaded on first sight.
 const PODI = new Image(); let PODM = null, podAsk = false;
 const POD = [   // per rank: sheet piece, width in tiles, where the top face and the plaque sit (fraction of height)
@@ -14,18 +14,20 @@ const POD = [   // per rank: sheet piece, width in tiles, where the top face and
   { ped: 'ped3', w: 1.15, top: .16, plq: .6, crown: 'wreath3' }];
 function castMetal(person, metal, t) {
   if (!chImg) return null;
-  const cached = statueArt.get(person);
-  if (cached && t < cached.until) return cached.canvas;
+  const key = JSON.stringify(person.ch) + metal[0], cached = statueArt.get(key);
+  if (cached && (t < cached.until || statueAt === t)) return cached.canvas;
+  if (statueAt === t) return null; statueAt = t;   // one a picture
+  if (!cached && statueArt.size > 8) statueArt.clear();
   const canvas = document.createElement('canvas');
   canvas.width = 160; canvas.height = 180;
-  const g = canvas.getContext('2d');
+  const g = canvas.getContext('2d', { willReadFrequently: true });
   drawCharTo(g, person.ch, 80, 167, 1.25, 'front', 0);
   const pixels = g.getImageData(0, 0, 160, 180), data = pixels.data, W = 160;
   const A = i => i < 0 || i >= data.length ? 0 : data[i + 3];
   let top = 180, bottom = 0;
   const rowL = new Int16Array(180).fill(W), rowR = new Int16Array(180).fill(-1);   // silhouette width per row: round shading
   for (let i = 3; i < data.length; i += 4) if (data[i]) { const x = ((i - 3) / 4) % W, y = Math.floor(i / (W * 4)); if (x < rowL[y]) rowL[y] = x; if (x > rowR[y]) rowR[y] = x; }
-  const out = new Uint8ClampedArray(data.length);
+  const out = new Uint8ClampedArray(data.length), tones = metal.map(c => parseInt(c.slice(1), 16));
   for (let i = 0; i < data.length; i += 4) {
     if (!data[i+3]) continue;
     const x = (i / 4) % W, y = Math.floor(i / (W * 4));
@@ -38,14 +40,13 @@ function castMetal(person, metal, t) {
     if (!A(i - 4) || !A(i - W * 4)) light += 70;
     if (!A(i + 4) || !A(i + W * 4)) light -= 60;
     const shine = Math.abs((x + y * .48) % 62 - 18) < 5 && light > 65;
-    const tone = metal[Math.max(0, Math.min(5, Math.floor(light / 49) + (shine ? 1 : 0)))];
-    const rgb = parseInt(tone.slice(1), 16);
+    const rgb = tones[Math.max(0, Math.min(5, Math.floor(light / 49) + (shine ? 1 : 0)))];
     out[i] = rgb >> 16; out[i+1] = (rgb >> 8) & 255; out[i+2] = rgb & 255; out[i+3] = 255;
   }
   if (bottom <= top) return null;
   // dark cast outline one pixel round the figure
   for (let i = 0; i < data.length; i += 4) if (!data[i+3] && (A(i+4) || A(i-4) || A(i+W*4) || A(i-W*4))) {
-    const rgb = parseInt(metal[0].slice(1), 16);
+    const rgb = tones[0];
     out[i] = (rgb >> 16) * .6; out[i+1] = ((rgb >> 8) & 255) * .6; out[i+2] = (rgb & 255) * .6; out[i+3] = 255;
   }
   data.set(out);
@@ -55,7 +56,7 @@ function castMetal(person, metal, t) {
   crop.width = 160; crop.height = bottom - top + 2;
   crop.getContext('2d').drawImage(canvas, 0, -top);
   // Repaint after lazy outfit and face sheets arrive.
-  statueArt.set(person, { canvas: crop, until: t + (cached ? 30000 : 1600) });
+  const n = (cached?.n || 0) + 1; statueArt.set(key, { canvas: crop, n, until: t + (n < 2 ? 1600 : n < 3 ? 8000 : 9e5) });
   return crop;
 }
 let gleamC = null;

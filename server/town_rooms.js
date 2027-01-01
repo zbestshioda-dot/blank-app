@@ -42,7 +42,8 @@ function place(a, x, y, tp) {
 function rideOff(a) { const k = a.fun?.k; standUp(a); if (k === 'bumper' || k === 'pool') { const s = D.STATIONS.find(x => x.id === 'ride_' + k); if (s) place(a, s.x, s.y, true); } }
 // the pool: swimmers stay inside the water; everyone else (on foot or in a vehicle) stays out of it
 const inPoolWater = (x, y) => POOL.inWater(D.POOL, x, y), nearPool = (x, y) => POOL.near(D.POOL, x, y), poolDeep = (x, y) => POOL.deep(D.POOL, x, y);
-function teleport(a, x, y) { a.cast = null; standUp(a); place(a, x, y, true); markMe(a); }
+const seaShut = (a, x, y) => { const A = D.areaAt(x, y); return A?.id === 'sea' && !A.open && !isAdmin(a); };   // 🛖 the village on the water is not open yet (server/seaplan.js): whoever jumps to a friend, a spouse… there stays where they are
+function teleport(a, x, y) { if (seaShut(a, x, y)) return; a.cast = null; standUp(a); place(a, x, y, true); markMe(a); }
 function buildingOpen(bid, h = hourNow()) { return D.isOpen(bid, h); }
 // 🕐 after closing only newcomers (first day) still get in; everybody can always get out. Mission steps are done in front of the doors, so a mission never needs a shop at night
 const deskShut = (a, car) => !D.isOpen(D.DESK_OF[car], hourNow()) && !nightPass(a) && !(isAdmin(a) && a.god?.doors) && !toast(a, `${D.CAREERS[car].name}เข้านอนแล้ว รับงานได้อีกที ${hhmm(D.HOURS[D.DESK_OF[car]][0])} น.`, '🌙', false);   // 💤 job givers sleep: no new mission, no new shift

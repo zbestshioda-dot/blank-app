@@ -12,23 +12,23 @@ function mhGrow(p) {
   return `<div class="mhCard"><b>🏠 ตัวบ้าน · ขั้น ${lv}/${LV.length}</b>${nx ? `<div class="mhBA"><figure>${mhPic(lv)}<figcaption>ตอนนี้<br>${esc(LV[lv - 1].name)}</figcaption></figure><i>➜</i><figure>${mhPic(lv + 1)}<figcaption>ขั้นต่อไป<br>${esc(nx.name)}</figcaption></figure></div>
       <small>${mhSize(lv) === mhSize(lv + 1) ? 'บ้านสวยขึ้น' : `ห้องทุกชั้นกว้างขึ้น ${mhSize(lv)} → <strong>${mhSize(lv + 1)}</strong> ช่อง`}</small>${mhBuy('⬆️ อัปเกรดบ้าน', nx.price, { t: 'homeup', op: 'lv' })}` : `<div class="mhBA"><figure>${mhPic(lv)}<figcaption>${esc(LV[lv - 1]?.name || '')}</figcaption></figure></div><small>👑 อัปเกรดสูงสุดแล้ว</small>`}</div>
     <div class="mhCard"><b>🏗️ จำนวนชั้น · ${fl}/${G.shop.floors}</b>${fl < G.shop.floors ? `<small>ได้ห้องว่างใหม่ขนาดเท่าชั้นล่าง ขึ้นไปทางบันไดในบ้าน</small>${mhBuy(`🏗️ สร้างชั้น ${fl + 1}`, G.shop.floorPrice[fl + 1], { t: 'homeup', op: 'floor' })}` : '<small>✅ ครบทุกชั้นแล้ว</small>'}</div>
-    <div class="mhCard"><b>🌳 สวนรอบบ้าน · ${3 + n}/${G.yard.n} ส่วน</b>${left.length ? `<small>แตะช่อง 🔒 ที่อยากเปิด (ช่องละ ${G.yard.zw}×${G.yard.zh} ไว้ปลูกผักและจัดสวน) · แปลงซ้ายสุด ขวาสุด และหลังบ้าน ขุดดินปลูกผักได้เพิ่มแปลงละ 5 ช่อง</small>${mhYard(undefined, pick)}${mhBuy('🔓 เปิดช่องนี้', zp, { t: 'homeup', op: 'zone', z: pick })}` : `${mhYard()}<small>✅ เปิดครบทุกส่วนแล้ว</small>`}</div>`;
+    <div class="mhCard"><b>🌳 สวนรอบบ้าน · ${3 + n}/${G.yard.n} ส่วน</b>${left.length ? `<small>แตะช่อง 🔒 ที่อยากเปิด (ช่องละ ${G.yard.zw}×${G.yard.zh} ไว้ปลูกผักและจัดสวน) · ขุดดินปลูกผักได้เพิ่มแปลงละ 10 ช่อง</small>${mhYard(undefined, pick)}${mhBuy('🔓 เปิดช่องนี้', zp, { t: 'homeup', op: 'zone', z: pick })}` : `${mhYard()}<small>✅ เปิดครบทุกส่วนแล้ว</small>`}</div>`;
 }
 function myHomeHtml(p) {
   if (!me.hown) return `<h2>🏡 บ้านของฉัน</h2><div class="sub">ยังไม่มีบ้าน รับบ้านกระท่อมฟรีได้ที่คุณจิ๋ม สำนักงานอสังหาฯ</div>${B('📍 พาไปหาคุณจิ๋ม', { fn: 'guide', key: 'estate' }, 'primary big')}`;
-  return inMyHome() ? `<h2>จัดบ้าน</h2><div class="fk hd">${hdTabs('grow')}<div class="hdW">${mhGrow(p)}</div></div>` : `<h2>🏡 บ้านของฉัน</h2><div class="fk">${hnRow()}${gstRow()}</div>${mhGrow(p)}`;
+  return inMyHome() ? `<h2>จัดบ้าน</h2><div class="fk hd">${hdTabs('grow')}<div class="hdW">${mhGrow(p)}</div></div>` : `<h2>🏡 บ้านของฉัน</h2><div class="fk">${hnRow()}${sbRow()}${gstRow()}</div>${mhGrow(p)}`;
 }
 // 🎉 it grew: before → after with confetti, and what is new
 function mhPartyHtml(d) {
   const bits = Array.from({ length: 26 }, (_, i) => `<i style="left:${(i * 37) % 100}%;background:hsl(${(i * 47) % 360},85%,60%);animation-delay:${(i % 9) * .11}s"></i>`).join('');
   const body = d.op === 'lv' ? `<div class="mhBA big"><figure class="was">${mhPic(d.from)}<figcaption>เดิม</figcaption></figure><i>➜</i><figure class="now">${mhPic(d.to)}<figcaption>ใหม่!</figcaption></figure></div>` : d.op === 'zone' ? mhYard(d.z) : `<div class="mhFloors">${Array.from({ length: d.to }, (_, i) => `<span class="${i === 0 ? 'new' : ''}">ชั้น ${d.to - i}</span>`).join('')}</div>`;
-  const gain = d.op === 'lv' ? (mhSize(d.from) === mhSize(d.to) ? '' : `ห้องทุกชั้นกว้างขึ้น ${mhSize(d.from)} → ${mhSize(d.to)} ช่อง`) : d.op === 'zone' ? 'ที่ว่างใหม่พร้อมปลูกผักและจัดสวนแล้ว' : 'ขึ้นบันไดในบ้านไปจัดห้องใหม่ได้เลย';
+  const gain = d.op === 'lv' ? (mhSize(d.from) === mhSize(d.to) ? '' : `ห้องทุกชั้นกว้างขึ้น ${mhSize(d.from)} → ${mhSize(d.to)} ช่อง`) : d.op === 'zone' ? 'ขุดดินปลูกผักได้เพิ่มอีก 10 ช่อง' : 'ขึ้นบันไดในบ้านไปจัดห้องใหม่ได้เลย';
   return `<div class="mhParty"><div class="mhBits">${bits}</div><h2>🎉 ${d.op === 'lv' ? 'บ้านหลังใหม่ของคุณ!' : d.op === 'zone' ? 'สวนกว้างขึ้นแล้ว!' : 'ต่อเติมเสร็จแล้ว!'}</h2><div class="mhName">${esc(d.name)}${d.op === 'lv' ? ` · ขั้น ${d.to}/${G.homeLv.length}` : ''}</div>${body}<div class="sub">${gain}</div>
     <div class="grid2">${B('🏡 ไปดูหน้าบ้าน', { fn: 'mhGo' }, 'primary')}${B('👌 เยี่ยม', { fn: 'mhOk' }, 'good')}</div></div>`;
 }
 function homeGrew(d) {
   FX.play('levelup'); try { navigator.vibrate?.([60, 40, 90]); } catch {}
-  const m = P.get(myId); if (m) for (let i = 0; i < 5; i++) setTimeout(() => FX.burst(m.x + (Math.random() - .5) * 3, m.y - .8 - Math.random(), `hsl(${i * 72},95%,65%)`, 18), i * 160);
+  const m = P.get(myId); if (m) PFX.at('confetti', m.x, m.y);
   openPanel({ kind: 'mhparty', d });
 }
 Object.assign(FN, {

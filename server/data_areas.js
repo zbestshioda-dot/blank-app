@@ -3,7 +3,7 @@
 module.exports = ({
   ATLAS, BUILDINGS, FIELD, GHQ_YARDS, H, HOUSING, LK, PARK, PROPS, ROOMS, STATIONS, TEMPLE, TOWN, TOXIC, TREES, W, YARDS, get, grid, set,
 }) => {
-const AREAS = [TOWN, HOUSING, PARK, TEMPLE, FIELD, TOXIC, ...ROOMS, ...YARDS, ...GHQ_YARDS];
+const AREAS = [TOWN, HOUSING, PARK, TEMPLE, FIELD, TOXIC, require('./seaplan').SEA, ...ROOMS, ...YARDS, ...GHQ_YARDS];
 const areaAt = (x, y) => AREAS.find(r => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h) || null;
 const roomAt = (x, y) => { const a = areaAt(x, y); return a && a.kind === 'room' ? a : null; };
 const ZONES = [PARK, FIELD];   // parts of a map with their own rules (rides, the ball); areaAt still says 'town' there

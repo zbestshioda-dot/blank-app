@@ -297,7 +297,7 @@ let gachaOn = 0, godGoals = {};   // godGoals = the weekly goals of God → ว�
 // 🤝 the pair book of a newcomer and the friend who invited them → server/town_mentor.js
 // 🏪 buy orders and unsold listings → server/town_market.js
 // 📈 who plays when and what they use (admin numbers) → server/town_stats.js
-let onLog = [];
+let onLog = [], lagLog = {};   // lagLog: 🐌 server/lagstat.js
 const NET = require('./netlimit'); let turned = {};   // 🚪 day → how many were turned away at the door (sums, no addresses)
 let useLog = {};   // dayNum -> { key: [uses, [logins]] }
 // 🏗️ building the town, weekly auction, co-op goal, named benches, bus 99 → server/town_square.js
@@ -309,6 +309,7 @@ let coop = null;
 let paperLogs = {}, paperWho = {}, paperAds = [];
 let nm = { d: '', left: {} };
 let week = { cur: null, done: [] };
+let sea = null;   // 🛖 how far the village on the water is mended (town_sea.js)
 let neigh = { pin: null, pot: null };   // 🍱 the pintos on their way and tonight's pot (town_neigh.js), the postcards (town_card.js)
 // 🎬 the story of the week → server/town_week.js
 // 🕹️ the town's arcade machine → server/town_cab.js
@@ -330,6 +331,7 @@ let spon = {};   // slot index -> { n, login, until }
 let wed = null;
 let richWk = '', plazaStatues = null;
 // ☠️ the toxic forest and its zombies → server/town_toxic.js
+// 🐌 how smooth it runs for players, and the server's own stops → server/town_lag.js
 // 🏚️ the haunted house: parties, the hunt, escape → server/town_haunt.js
 // 🔔 notifications and push, idea board, leaderboard rivals → server/town_ideas.js
 let xmasPush = {};   // 🎄 which Christmas notices went out (once each)
@@ -375,15 +377,15 @@ const SAVE_KEYS = ['shift', 'diary', 'apm', 'pl', 'mtee', 'mtor', 'farmKit', 'gd
   'balloons', 'balloon', 'auras', 'aura', 'stallTheme', 'stallThemes', 'hwD', 'hwN', 'hdD', 'hdL', 'eggs', 'mlN', 'blk', 'pwa', 'apology1204', 'fortune', 'god', 'rod', 'rods', 'rodEq', 'fairGD', 'hqgd', 'fairGN', 'yfreeEver', 'hideJob', 'hideSp', 'outfit', 'ofg', 'outfits', 'licExp', 'uniX', 'uniOk', 'phoneAsk', 'school', 'pic', 'spic', 'umbc', 'crook', 'redeem', 'rbin', 'loot', 'mail', 'fishdex', 'fcol', 'merit', 'lbn', 'lbnSeen', 'aq', 'seen', 'push', 'pushDay', 'nb', 'nbw', 'cz', 'tix', 'pyd', 'pydSet', 'card', 'pets', 'pet', 'show', 'frames', 'frame', 'egg', 'tome', 'tomeC', 'tomeMail', 'moments', 'riderBike', 'policeCar', 'gsub', 'pinLock', 'pinBad', 'gmail', 'stok', 'hown', 'bless', 'almsDay', 'adDay', 'adN',
   // 💞 marriage, 🗝️ the treasure cave, 🏡 home likes, 🎣 fish records, weekly titles, work caps, 🍸 how drunk (these were never saved: lost on every restart)
   'lw', 'hfree', 'bf', 'bids', 'vpaint', 'lbc',   // 🧰 LifeWork: posts, rooms, locked pay · 📢 buy orders hold real money · 🏠 free-home refund done (must survive restarts or the refund repeats) · 🍳 food buffs
-  'cook', 'ep', 's2', 's3', 'gwc', 'petBond', 'mlDay', 'hgd', 'hgw', 'hgBest', 'spouse', 'bond', 'divAt', 'ring', 'dg', 'dgc', 'dgBest', 'dgw', 'dgd', 'dgTorch', 'dgPot', 'dgCharm', 'dgKing', 'cpKing', 'homeKing', 'fcKing', 'richKing', 'hl', 'hlp', 'fishRec', 'wk', 'mgDay', 'mgPaid', 'jgNext', 'dk', 'virtue', 'jail', 'wantedT', 'arrPaid', 'vRel', 'wkS', 'almD'];
+  'cook', 'ep', 's2', 's3', 'gwc', 'petBond', 'mlDay', 'hgd', 'hgw', 'hgBest', 'spouse', 'bond', 'divAt', 'ring', 'dg', 'dgc', 'dgBest', 'dgw', 'dgd', 'dgTorch', 'dgPot', 'dgCharm', 'dgKing', 'cpKing', 'homeKing', 'fcKing', 'richKing', 'hl', 'hlp', 'fishRec', 'wk', 'mgDay', 'mgPaid', 'jgNext', 'dk', 'virtue', 'jail', 'wantedT', 'arrPaid', 'vRel', 'wkS', 'almD', 'sea'];
 let shiftPaid = 0; const SHIFT_FIX = Date.parse('2026-12-24T09:59:00Z');   // ↩️ shift helpers bought twice: paid back once, saved in __meta
 let nextListing = 1, botCap = 6;   // AI townsfolk still in town (counts down to 0, saved)
 async function load() {
   const rows = await store.loadAll();
-  const meta = rows.find(r => r && r.login === '__meta'); if (meta) { if (meta.mayor !== undefined) mayor = meta.mayor; if (meta.reviews) reviews = meta.reviews; if (Array.isArray(meta.gameReviews)) gameReviews = meta.gameReviews; loadGrevDisk(); if (meta.mods) mods = meta.mods; if (meta.ghosts) ghosts = meta.ghosts; if (meta.richWk) richWk = meta.richWk; if (meta.lotto) lotto = meta.lotto; if (meta.econLog) econLog = meta.econLog; if (meta.auc) auc = meta.auc; if (meta.coop) coop = meta.coop; if (meta.paperLogs) paperLogs = meta.paperLogs; if (meta.paperWho) paperWho = meta.paperWho; if (Array.isArray(meta.paperAds)) paperAds = meta.paperAds; if (meta.spon) spon = meta.spon; if (meta.nm) nm = meta.nm; if (Array.isArray(meta.week?.done)) week = meta.week; if (meta.neigh) neigh = meta.neigh; if (meta.proj) { proj = meta.proj; for (const d of proj.done) projPlace(d.id); } /* a restart must not re-open today's rift / werewolf night */ if (meta.payOrders) payOrders = meta.payOrders; if (Array.isArray(meta.paidSlips)) paidSlips = meta.paidSlips; if (meta.ideas) { ideas = meta.ideas; ideaSeq = Math.max(+meta.ideaSeq || 0, 1 + Math.max(0, ...ideas.map(x => x.id))); } if (meta.elect) elect = meta.elect; if (Array.isArray(meta.gangsGone)) gangsGone = meta.gangsGone; for (const g of meta.gangs || []) { gangs.set(g.id, g); gangSeq = Math.max(gangSeq, (+String(g.id).slice(1) || 0) + 1); } if (meta.dst?.pts) dst = meta.dst; hqRefit(); if (!dst.back) { dst.back = 1; for (const g of gangs.values()) if (GHQ.lost(g, GDC.WH)) { g.hqf = 1; hqBack.push(g); } } for (const g of gangs.values()) if (g.hq) { hqTiles(g.hq, true); if (g.hq.sl == null) g.hq.sl = hqSlot(); GDC.migrate(g); GDC.ensureWh(g); ghqFit(g); } bugs = meta.bugs || []; if (meta.botCap != null) botCap = meta.botCap; if (meta.ann != null) announceText = meta.ann; if (meta.fishRecs) fishRecs = meta.fishRecs; if (meta.fc && meta.fc.end > now()) fc = meta.fc; if (meta.fcDay) fcDay = meta.fcDay; if (meta.tomeFirst) tomeFirst = meta.tomeFirst; if (meta.eggCounts) eggCounts = meta.eggCounts; if (meta.tomeAnn != null) tomeAnn = meta.tomeAnn; }
+  const meta = rows.find(r => r && r.login === '__meta'); if (meta) { if (meta.mayor !== undefined) mayor = meta.mayor; if (meta.reviews) reviews = meta.reviews; if (Array.isArray(meta.gameReviews)) gameReviews = meta.gameReviews; loadGrevDisk(); if (meta.mods) mods = meta.mods; if (meta.ghosts) ghosts = meta.ghosts; if (meta.richWk) richWk = meta.richWk; if (meta.lotto) lotto = meta.lotto; if (meta.econLog) econLog = meta.econLog; if (meta.auc) auc = meta.auc; if (meta.coop) coop = meta.coop; if (meta.paperLogs) paperLogs = meta.paperLogs; if (meta.paperWho) paperWho = meta.paperWho; if (Array.isArray(meta.paperAds)) paperAds = meta.paperAds; if (meta.spon) spon = meta.spon; if (meta.nm) nm = meta.nm; if (Array.isArray(meta.week?.done)) week = meta.week; if (meta.neigh) neigh = meta.neigh; if (meta.sea) sea = meta.sea; if (meta.proj) { proj = meta.proj; for (const d of proj.done) projPlace(d.id); } /* a restart must not re-open today's rift / werewolf night */ if (meta.payOrders) payOrders = meta.payOrders; if (Array.isArray(meta.paidSlips)) paidSlips = meta.paidSlips; if (meta.ideas) { ideas = meta.ideas; ideaSeq = Math.max(+meta.ideaSeq || 0, 1 + Math.max(0, ...ideas.map(x => x.id))); } if (meta.elect) elect = meta.elect; if (Array.isArray(meta.gangsGone)) gangsGone = meta.gangsGone; for (const g of meta.gangs || []) { gangs.set(g.id, g); gangSeq = Math.max(gangSeq, (+String(g.id).slice(1) || 0) + 1); } if (meta.dst?.pts) dst = meta.dst; hqRefit(); if (!dst.back) { dst.back = 1; for (const g of gangs.values()) if (GHQ.lost(g, GDC.WH)) { g.hqf = 1; hqBack.push(g); } } for (const g of gangs.values()) if (g.hq) { hqTiles(g.hq, true); if (g.hq.sl == null) g.hq.sl = hqSlot(); GDC.migrate(g); GDC.ensureWh(g); ghqFit(g); } bugs = meta.bugs || []; if (meta.botCap != null) botCap = meta.botCap; if (meta.ann != null) announceText = meta.ann; if (meta.fishRecs) fishRecs = meta.fishRecs; if (meta.fc && meta.fc.end > now()) fc = meta.fc; if (meta.fcDay) fcDay = meta.fcDay; if (meta.tomeFirst) tomeFirst = meta.tomeFirst; if (meta.eggCounts) eggCounts = meta.eggCounts; if (meta.tomeAnn != null) tomeAnn = meta.tomeAnn; }
   vapidKeys = PUSH.init(meta?.vapid); if (!meta?.vapid && vapidKeys) gdirty();   // 🔔 push keys live with the town data (they must survive deploys)
   if (Array.isArray(meta?.possBook)) possBook = meta.possBook;
-  if (Array.isArray(meta?.onLog)) onLog = meta.onLog; if (meta?.useLog) useLog = meta.useLog; if (meta?.turned) turned = meta.turned; if (meta?.rsUndo) rsUndo = meta.rsUndo;
+  if (Array.isArray(meta?.onLog)) onLog = meta.onLog; if (meta?.useLog) useLog = meta.useLog; if (meta?.lagLog) lagLog = meta.lagLog; if (meta?.turned) turned = meta.turned; if (meta?.rsUndo) rsUndo = meta.rsUndo;
   if (Array.isArray(meta?.plazaStatues?.top)) plazaStatues = meta.plazaStatues;
   if (meta?.xmasPush) xmasPush = meta.xmasPush; if (meta?.gachaOn) gachaOn = 1; if (meta?.godGoals) godGoals = meta.godGoals; if (meta?.shiftPaid) shiftPaid = 1; if (meta?.brdFirst) brdFirst = meta.brdFirst; sealN = +meta?.sealN || 0;
   clockSw = meta?.clockSw || D.clockSwitchAt(now()); D.setClockSwitch(clockSw); if (!meta?.clockSw) gdirty();   // 🌙 the 42-minute day starts at this dawn (kept forever)
@@ -505,7 +507,7 @@ function hydrate(r) {
 let saving = false;
 const recOf = a => Object.fromEntries(SAVE_KEYS.map(k => [k, a[k]]));
 function metaRec() {
-  return { login: '__meta', savedAt: now(), clockSw, gachaOn, shiftPaid, brdFirst, sealN, rsUndo, vapid: vapidKeys, onLog, useLog, turned, xmasPush, bugs, mods, botCap, ann: announceText, gangs: [...gangs.values()], gangsGone, dst, mayor, elect, ghosts, richWk, plazaStatues, ideas, ideaSeq, reviews, godGoals, gameReviews, lotto, payOrders, paidSlips, fishRecs, fc, fcDay, tomeFirst, tomeAnn, eggCounts, auc, proj, coop, paperLogs, paperWho, paperAds, spon, nm, week, neigh, econLog, possBook };
+  return { login: '__meta', savedAt: now(), clockSw, gachaOn, shiftPaid, brdFirst, sealN, rsUndo, vapid: vapidKeys, onLog, useLog, lagLog, turned, xmasPush, bugs, mods, botCap, ann: announceText, gangs: [...gangs.values()], gangsGone, dst, mayor, elect, ghosts, richWk, plazaStatues, ideas, ideaSeq, reviews, godGoals, gameReviews, lotto, payOrders, paidSlips, fishRecs, fc, fcDay, tomeFirst, tomeAnn, eggCounts, auc, proj, coop, paperLogs, paperWho, paperAds, spon, nm, week, neigh, sea, econLog, possBook };
 }
 let loaded = false;   // nothing is ever saved until the players were read in (a failed boot must never write an empty town)
 async function save(force) {
@@ -570,7 +572,8 @@ function act(a, m) {
   const homeGate = s.type === 'gate' && s.area !== 'toxic' && /^town_from_/.test(s.to || '') && m.a === 'go';   // 🏙️ 'back to town' works from anywhere in that area (button under the phone)
   const phoneMkt = m.ph && s.type === 'market' && /^(list|bid|unbid|fill|unlist|buy|sell|pickup)$/.test(m.a || '') || m.ph && s.type === 'furnshop' && m.a === 'buy';   // 🛋️ furniture app too   // 📱 the market app works from anywhere
   const atHome = s.type === 'hbed' && D.areaAt(a.x, a.y)?.house === s.idx;   // 🛏️ anywhere in that house: the bed spot can lag behind a moved bed (was 'too far' while on the bed)
-  if (!phoneMkt && !atHome && (areaId(a) !== s.area || !homeGate && Math.hypot(a.x - s.x, a.y - s.y) > s.r + 0.9)) { sus(a, 'far'); return toast(a, 'อยู่ไกลเกินไป เดินเข้าไปใกล้ๆ ก่อน', '⚠️', false); }
+  const czIn = /^(slot|hilo|roul|bj)$/.test(s.type) && areaId(a) === s.area;   // 🎰 the tables are tabs of one window: any of them from anywhere in the casino (the cashier's buttons always ended in 'too far')
+  if (!phoneMkt && !atHome && !czIn && (areaId(a) !== s.area || !homeGate && Math.hypot(a.x - s.x, a.y - s.y) > s.r + 0.9)) { sus(a, 'far'); return toast(a, 'อยู่ไกลเกินไป เดินเข้าไปใกล้ๆ ก่อน', '⚠️', false); }
   if (s.type === 'wpray' && m.a === 'brahmin') {   // 🔱 secret career: virtue 1000 unlocks the brahmin at the temple
     if ((a.virtue || 0) < 1000) return toast(a, 'ต้องมีค่าความดีถึง 1000 ก่อน', '🔱', false);
     return apply(a, 'brahmin');
@@ -670,10 +673,10 @@ function move(a, m) {
   a.mvb = Math.min(moveCap(a), (a.mvb ?? moveCap(a)) + SPEED * speedOf(a) * Math.max(runMul(a), a.runT > t - 1500 ? D.RUN.mul : 1) * 1.35 * dt);
   const d = Math.hypot(x - a.x, y - a.y);
   const swim = a.pose === 'fun' && a.fun?.k === 'pool';
-  const air = !!(riding(a)?.fly || FLY.flying(a, isAdmin)), off = swim || air ? '' : STEPS.offSeat(D, a.x, a.y, x, y);   // 🪑 getting up from a seat on closed ground
+  const air = !!(riding(a)?.fly || FLY.flying(a, isAdmin)), off = swim || air ? '' : STEPS.offSeat(D.WALK, a.x, a.y, x, y);   // 🪑 getting up from a seat on closed ground
   if (d > a.mvb + 0.05) { if (d > a.mvb + 1.5) sus(a, 'speed'); return place(a, a.x, a.y); }   // (small overshoots are phone lag: only clear jumps are counted)
   if (off === 'beside') { const n = standNear(areaId(a), a.x, a.y); if (n) { standUp(a); return place(a, n[0], n[1]); } }
-  if ((swim ? !inPoolWater(x, y) : off !== 'out' && !(air ? STEPS.flyClear : STEPS.pathClear)(D, a.x, a.y, x, y) || !(FLY.flying(a, isAdmin)) && D.POOL.x0 && nearPool(x, y) && (!nearPool(a.x, a.y) || poolDeep(x, y) > poolDeep(a.x, a.y) + .05))) { if (!swim && d > (riding(a) ? 2.8 : 1.5)) sus(a, 'wall'); return place(a, a.x, a.y); }
+  if ((swim ? !inPoolWater(x, y) : off !== 'out' && !(air ? STEPS.flyClear : STEPS.pathClear)(D.WALK, a.x, a.y, x, y) || !(FLY.flying(a, isAdmin)) && D.POOL.x0 && nearPool(x, y) && (!nearPool(a.x, a.y) || poolDeep(x, y) > poolDeep(a.x, a.y) + .05))) { if (!swim && d > (riding(a) ? 2.8 : 1.5)) sus(a, 'wall'); return place(a, a.x, a.y); }
   a.mvb -= d;
   if (d > 0.04 && (a.pose || a.chair >= 0 || a.bed >= 0 || a.desk >= 0) && a.fun?.k !== 'bumper' && !swim) standUp(a);   // (bumper cars are driven, swimmers swim: moving keeps you on)
   if (d > 0.04 && a.afk) { a.afk = false; presenceChanged(a); }
@@ -699,6 +702,7 @@ function onMessage0(ws, raw) {
   if (!m || typeof m !== 'object') return;
   for (const k in m) if (typeof m[k] === 'string' && m[k] in Object.prototype && k !== 'text') return;   // 'constructor', '__proto__'… as an id would pass lookups like D.ITEMS[m.item] (free items, NaN money)
   const a = ws.acct;
+  if ((m.t === 'login' || m.t === 'guest') && m.z === 1) ws.z = 1;   // 📦 this page can unpack (bigsend.js)
   if (m.t === 'login') { if (!a) login(ws, m); return; }
   if (m.t === 'guest') { if (!a) guestLogin(ws); return; }
   if (!a || a.ws !== ws) return;
@@ -1126,11 +1130,14 @@ function alertNote(args) {
 }
 { const ce = console.error; console.error = (...x) => { ce(...x); alertNote(x); }; }
 
+// 🛖 the village on the water: its repair and the four who live there → server/town_sea.js
+// 🐚 friends on the water, their things at home → server/town_seabond.js
+// 🕯️ the house nobody speaks of → server/town_seacase.js
 // 🗄️ daily backup, restoring one player → server/town_backup.js
 let rsUndo = {};
 async function main() {
   await store.init();
-  await load();
+  await load(); seaLoad();
   // 🐕 watchdog: if the game loop freezes for 30 s (endless loop, deadlock) a side thread kills the process so fly restarts it
   if (process.env.WATCHDOG !== '0') { const { Worker } = require('worker_threads'), hb = new Int32Array(new SharedArrayBuffer(4));
     setInterval(() => Atomics.store(hb, 0, Math.floor(Date.now() / 1000) % 2e9), 1000).unref?.();
@@ -1138,8 +1145,6 @@ async function main() {
     new Worker(`const { workerData: hb } = require('worker_threads'); setInterval(() => { if (Math.floor(Date.now() / 1000) % 2e9 - Atomics.load(hb, 0) > 30) { require('fs').writeSync(2, '[watchdog] game loop frozen 30s, restarting\\n'); process.kill(process.pid, 'SIGKILL'); } }, 5000);`, { eval: true, workerData: hb }).unref(); }
   setTimeout(() => dailyBackup(true), 30e3); setTimeout(() => pinUpgradeAll(), +process.env.PIN_UPGRADE_MS || 90e3);   // 🔒 after the first backup
   setInterval(() => dailyBackup(false), 15 * 60e3).unref?.();   // 🗄️ (stood behind the // above since 13 Dec: no copy on days without a restart)
-  try { const h = require('perf_hooks').monitorEventLoopDelay({ resolution: 20 }); h.enable();
-    setInterval(() => { const p = h.percentile(99) / 1e6, mx = h.max / 1e6; if (mx > 250) console.warn(`event loop stall: p99 ${p.toFixed(0)}ms max ${mx.toFixed(0)}ms · online ${online.size}`); h.reset(); }, 60e3).unref?.(); } catch { }
   let slowLog = 0;   // ⏱️ lag hunting: say in the Fly logs when one tick takes too long (at most once a minute)
   setInterval(() => { const t0 = Date.now(); try { tick(); } catch (e) { logErr('tick', e); } const ms = Date.now() - t0; if (ms > 60 && t0 > slowLog) { slowLog = t0 + 60e3; console.warn(`slow tick ${ms}ms · online ${online.size}`); } }, TICK);
   setInterval(() => { const t = now(); part('save', () => { saveTick(t); saveSay(SW.beat(saveSt, dirty || saving, t)); }); }, 1000);
@@ -1179,8 +1184,8 @@ const TOWN = {
   get mailSeq() { return mailSeq; }, set mailSeq(v) { mailSeq = v; }, get mayor() { return mayor; }, set mayor(v) { mayor = v; }, get mods() { return mods; },
   get nbArrivals() { return nbArrivals; }, set nbArrivals(v) { nbArrivals = v; }, get nextEventAt() { return nextEventAt; }, set nextEventAt(v) { nextEventAt = v; },
   get nextId() { return nextId; }, set nextId(v) { nextId = v; }, get nextListing() { return nextListing; }, set nextListing(v) { nextListing = v; },
-  get nm() { return nm; }, set nm(v) { nm = v; }, get week() { return week; }, set week(v) { week = v; }, get neigh() { return neigh; }, set neigh(v) { neigh = v; }, get npcRosterDirty() { return npcRosterDirty; }, set npcRosterDirty(v) { npcRosterDirty = v; },
-  get onLog() { return onLog; }, get paidSlips() { return paidSlips; }, set paidSlips(v) { paidSlips = v; }, get paperAds() { return paperAds; },
+  get nm() { return nm; }, set nm(v) { nm = v; }, get week() { return week; }, set week(v) { week = v; }, get neigh() { return neigh; }, set neigh(v) { neigh = v; }, get sea() { return sea; }, set sea(v) { sea = v; }, get npcRosterDirty() { return npcRosterDirty; }, set npcRosterDirty(v) { npcRosterDirty = v; },
+  get onLog() { return onLog; }, get lagLog() { return lagLog; }, get paidSlips() { return paidSlips; }, set paidSlips(v) { paidSlips = v; }, get paperAds() { return paperAds; },
   get paperLogs() { return paperLogs; }, get paperWho() { return paperWho; }, get payOrders() { return payOrders; },
   get plazaStatues() { return plazaStatues; }, set plazaStatues(v) { plazaStatues = v; }, get possBook() { return possBook; }, get proj() { return proj; },
   get reviews() { return reviews; }, set reviews(v) { reviews = v; }, get richWk() { return richWk; }, set richWk(v) { richWk = v; },
@@ -1227,6 +1232,7 @@ const {
 const {
   projPlace,
 } = join(TOWN, require('./town_square'));
+join(TOWN, require('./town_lag'));
 join(TOWN, require('./town_events'));
 join(TOWN, require('./town_weekly'));
 join(TOWN, require('./town_toxic'));
@@ -1343,6 +1349,9 @@ join(TOWN, require('./town_ranks'));
 join(TOWN, require('./town_neigh'));
 const { invPeek } = join(TOWN, require('./town_card'));
 join(TOWN, require('./town_nyphoto'));
+const { seaLoad } = join(TOWN, require('./town_sea'));
+join(TOWN, require('./town_seabond'));
+join(TOWN, require('./town_seacase'));
 join(TOWN, require('./town_drop'));
 join(TOWN, require('./town_meet'));
 join(TOWN, require('./town_plot'));

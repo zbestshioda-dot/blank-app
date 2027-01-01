@@ -103,7 +103,7 @@ function panFishclub(p, st) {
     fDet = `<div class="jobbox fcDet"><div class="bdHead">${itemIco(fSel, 60, 48)}<div><b>${esc(it.name)}</b> ${rarTag(fSel)}<small>มี ${q.toLocaleString()} ตัว · รับซื้อ ~${money(unit)}/ตัว · รวม <b>~${money(unit * q)}</b>${lk ? ' · 🔒 ล็อกอยู่' : ''}</small></div></div>
           <div class="grid2" style="margin-top:6px">${B(lk ? '🔓 ปลดล็อกปลา' : '🔒 ล็อกปลาไว้', { fn: 'lock', item: fSel }, lk ? 'primary' : '')}${B(`💰 ขายชนิดนี้ (~${money(unit * q)})`, { fn: 'fishAsk', q: 'sell', n: q, sum: unit * q, item: fSel, m: { t: 'act', st, a: 'sell', item: fSel, qty: 'all' } }, 'good', lk)}</div></div>`;
   }
-  const sellAllBar = fish.length ? `<div class="fcAll">${B(`💰 ขายปลาทั้งหมดที่ไม่ได้ล็อก (${unlockCnt.toLocaleString()} ตัว · ~${money(unlockVal)})`, { fn: 'fishSellAll', st, cnt: unlockCnt, val: unlockVal }, 'warn', !unlockCnt)}</div>` : '';
+  const sellAllBar = fish.length ? `<div class="fcAll">${B(`💰 ขายทั้งหมด ${unlockCnt.toLocaleString()} ตัว ได้ราว ${money(unlockVal)}`, { fn: 'fishSellAll', st, cnt: unlockCnt, val: unlockVal }, 'good', !unlockCnt)}</div>` : '';
   // two pages: sell what you caught (first) / the order board; a badge counts the orders you can hand in now
   const tab = fo && (p.ftab === 'order' || (!p.ftab && !fish.length && !p.receipt)) ? 'order' : 'sell';
   const tabs = fo ? `<div class="tabs">${B('🐟 ขายปลา', { fn: 'qtab', set: { ftab: 'sell' } }, tab === 'sell' ? 'primary' : '')}${B('📋 ออเดอร์ปลา' + (foReady ? ` <i class="tcnt">${foReady}</i>` : ''), { fn: 'qtab', set: { ftab: 'order' } }, tab === 'order' ? 'primary' : '')}</div>` : '';

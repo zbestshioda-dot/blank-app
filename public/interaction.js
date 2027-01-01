@@ -65,6 +65,7 @@ function findNear() {
   } }
   { const q = GVA.act.length && gstNear(m, bd); if (q) { bd = q.d; best = q.b; } }   // 🌼 a guest in the garden
   { const q = WT.act.length && wtNear(m, bd); if (q) { bd = q.d; best = q.b; } }   // 📅🃏 somebody who waits for you
+  { const q = sbNear(m, bd); if (q) { bd = q.d; best = q.b; } }   // 🐚 the sea folk's things at home
   { const q = HNY.near.length && hnNear(m, bd); if (q) { bd = q.d; best = q.b; } }   // 🐔 my coop and jars
   { const q = GZ.a && gzNear(m, best, bd); if (q) { bd = q.d; best = q.b; } }   // 🧟 the hired gardener
   { const q = PKR.a && pkNear(m, best, bd); if (q) { bd = q.d; best = q.b; } }   // 🧺 the hired picker
@@ -187,6 +188,7 @@ function onAction() {
   if (near.type === 'dets') { if (t < actCd) return; actCd = t + 800; return send({ t: 'det', op: 'ask', i: near.i }); }
   if (near.type === 'ut') { if (t < actCd) return; actCd = t + 600; return utTap(near); }
   if (near.type === 'shlook') { if (t < actCd) return; actCd = t + 800; return send({ t: 'shadow', op: 'look' }); }
+  if (near.type === 'seacase') { if (t < actCd) return; actCd = t + 800; return scPress(near); }   // 🕯️ seacase.js
   if (near.type === 'detc') { if (t < actCd) return; actCd = t + 800; return send({ t: 'det', op: 'clue', i: near.i }); }
   if (near.type === 'note') return dialog({ name: near.label, face: null, lines: [near.text], choices: [{ label: '👌 โอเค', fn: dialogClose }] });   // a plain readable sign
   if (near.type === 'tome') { if (t < actCd) return; actCd = t + 1500; return doAct(near.id, 'take'); }   // 📕 a secret tome

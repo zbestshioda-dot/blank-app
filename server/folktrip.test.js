@@ -4,6 +4,7 @@ const A = require('assert'), vm = require('vm'), D = require('./data'), src = re
 const cut = (a, b) => { const i = src.indexOf(a), j = src.indexOf(b, i + 1); A(i >= 0 && j > i, a); return src.slice(i, j); };
 let T = 0, day = 0, hour = 0, seed = 7; const met = new Set(), noop = () => {};
 const M = Object.create(null, Object.getOwnPropertyDescriptors(Math)); M.random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+Math.random = M.random;   // the parts it loads (sims, klun, …) roll the same dice every run too
 const c = { D: new Proxy(D, { get: (o, k) => k === 'dayAt' ? () => day : o[k] }), Math: M, ST: Object.fromEntries(D.STATIONS.map(s => [s.id, s])), ROOM: Object.fromEntries(D.ROOMS.map(r => [r.id, r])), REL: {}, console,
   FLIFE: require('./folklife'), QUIET: require('./quiet'), SIMS: require('./sims'), isAdmin: noop, say: noop, KLUN: require('./klun'), online: new Map(), hourNow: () => hour, now: () => T, rnd: (a, b) => a + M.random() * (b - a), pick: l => l[Math.floor(M.random() * l.length)], hhmm: String,
   dist: (a, b) => Math.hypot(a.x - b.x, a.y - b.y), areaId: noop, send: noop, setTimeout: noop, wkGuest: noop, require, folkNm: d => d.name, buildingOpen: k => D.isOpen(k, hour), met };

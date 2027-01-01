@@ -5,7 +5,7 @@ let MTO = null;
 const MTO_S = {   // a thing: [picture, name, what to do for the newcomer, for the helper]
   hi: ['💌', 'ทักทายหากัน', 'ส่งคำทักทายคนละ 1 ครั้ง'], job: ['💼', 'งานชิ้นแรกของน้อง', 'ทำภารกิจอาชีพให้จบ 1 งาน', 'น้องทำภารกิจอาชีพจบ 1 งาน'], home: ['🪑', 'แต่งบ้านชิ้นแรก', 'วางของแต่งบ้าน 1 ชิ้นในบ้านคุณ', 'น้องวางของแต่งบ้าน 1 ชิ้น'], visit: ['🏡', 'พี่ไปเยี่ยมบ้านน้อง', 'รอพี่เลี้ยงแวะมาที่บ้านคุณ', 'ไปที่บ้านของน้องตอนน้องออนไลน์'],
   fish: ['🎣', 'ตกปลาข้างกัน', 'ตกให้ได้คนละ 2 ตัว'], ride: ['🎡', 'เที่ยวสวนสนุก', 'เล่นเครื่องเล่นไหนก็ได้ คนละ 1 รอบ'], pray: ['🙏', 'ไหว้พระด้วยกัน', 'ไหว้พระที่วัดคนละ 1 ครั้ง'] };
-const mtoAsk = m => send({ t: 'mentor', ...m }), mtoLamp = on => `<img class="${on ? 'on' : ''}" src="assets/bld/x_dlamp.webp" alt="" draggable="false">`;
+const mtoAsk = m => send({ t: 'mentor', ...m }), mtoLamp = on => `<img class="${on ? 'on' : ''}" src="assets/bld/x_dlamp.webp?v=${AV}${bldTag('x_dlamp')}" alt="" draggable="false">`;
 function mtoMsg(m) {
   const open = panel?.kind === 'mentor'; MTO = m;
   if (m.fin) { FX.play('levelup'); gainText('สมุดคู่สำเร็จ ได้โคมไฟคู่พี่น้องกับฉายา', '🤝'); }

@@ -145,7 +145,7 @@ function fmBasket() {
   const t = setInterval(() => { if (msQ) return; clearInterval(t); if (me.fam?.bk && !panel) openPanel({ kind: 'fambaby' }); }, 250);
 }
 function fmBabyPanel() {
-  if (!me.fam?.bk) return `<h2>รับลูก</h2><div class="fk">${fkName('รับลูก')}<p class="fkNo">ยังไม่มีตะกร้าจากนกกระสา</p></div>`; const g = me.fam.bk, ok = me.money >= 30000;
+  if (!me.fam?.bk) return `<h2>รับลูก</h2><div class="fk">${fkName('รับลูก')}${owStrip('c:5', '<i class="owI">👶</i>', 'sm')}<p class="fkNo">ยังไม่มีตะกร้าจากนกกระสา</p></div>`; const g = me.fam.bk, ok = me.money >= 30000;
   return `<h2>รับลูก</h2><div class="fk fm">${fkName('รับลูก')}<div class="fmB"><img src="${fmImg('basket')}" alt="" draggable="false"><b class="${g}">${g === 'f' ? 'ได้ลูกสาว!' : 'ได้ลูกชาย!'}</b><p>${FM_NOTE}</p></div>
     <div class="fkHd"><span><b>ชื่อลูก</b><small>ไม่เกิน 14 ตัวอักษร เปลี่ยนทีหลังไม่ได้</small></span></div><div class="fmN"><input id="fmNm" maxlength="14" placeholder="พิมพ์ชื่อลูก" autocomplete="off" enterkeyhint="done" value=""></div>
     <div class="fkBt">${B(`รับลูกเข้าบ้าน · ${money(30000)}`, { fn: 'fmBorn' }, 'primary big', !ok)}</div><p class="fkTip">${ok ? 'ค่าเตรียมห้อง เปล และของใช้เด็ก จ่ายครั้งเดียว' : 'เงินยังไม่พอ ตะกร้ารออยู่ที่บ้านได้ ไม่หายไปไหน'}</p></div>`;
@@ -184,11 +184,11 @@ function fmAsk(o, fd) {
 const openFolk = id => { dialogClose(); openPanel({ kind: 'folks', fo: id }); };
 // ------------------------------------------------------------------ what comes back from the server
 function fmMsg(m) {
-  const id = m.fid, nm = msNm(id), at = k => FM.act.find(a => a.id === k), pop = (a, k, c) => { FM.fx[a?.id] = { k, t: performance.now() }; if (a) FX.burst(a.x, a.y - .8, c, 14); };
+  const id = m.fid, nm = msNm(id), at = k => FM.act.find(a => a.id === k), pop = (a, k, c) => { FM.fx[a?.id] = { k, t: performance.now() }; if (a && c) FX.burst(a.x, a.y - .8, c, 14); };
   if (m.op === 'vow') { FX.play('affection'); msShow({ title: 'แหวนวงหนึ่ง', bg: 'fam_propose', lines: [{ x: 'เย็นวันนั้นที่สะพานปลา ลมทะเลพัดเบาๆ' }, { x: 'คุณหยิบแหวนที่เก็บไว้มานานออกมา' }, { s: id, x: 'นี่… จริงเหรอ' }, { s: id, x: 'ตกลง ฉันอยากกลับบ้านหลังเดียวกับ {n}' }, { x: 'เหลือจัดพิธีที่ซุ้มแต่งงานในวัด' }] }); }
   else if (m.op === 'wed') { closePanel(); FX.play('legend'); FM.saw = 0; msShow({ title: `งานแต่งของคุณกับ${nm}`, bg: fmWedPic(), lines: [{ x: 'ระฆังวัดดังขึ้น คนทั้งเมืองมายืนรอที่ซุ้มดอกไม้' }, { s: id, x: 'ต่อจากนี้ เรากลับบ้านด้วยกันทุกวันนะ' }, { x: `${nm}ย้ายมาอยู่บ้านของคุณแล้ว กลับไปหาได้ทุกเมื่อ` }] }); }
   else if (m.op === 'born') { closePanel(); FM.saw = 0; FX.play('levelup'); toast(`ยินดีต้อนรับ ${m.n} เข้าบ้าน ดูแลวันละนิด แล้วจะค่อยๆ โต`, '👶'); }
-  else if (m.op === 'hug') { FX.play('affection'); const a = at('fam0'), p = P.get(myId); pop(a, 'hug', '#ff8fb0'); if (p) FX.burst(p.x, p.y - .9, '#ff8fb0', 14); ftSay(a, ftWho(id)[6]); }
+  else if (m.op === 'hug') { FX.play('affection'); const a = at('fam0'), p = P.get(myId); pop(a, 'hug'); if (a || p) { const u = a || p, v = p || a; PFX.at('hearts', (u.x + v.x) / 2, (u.y + v.y) / 2 - 1.1); } ftSay(a, ftWho(id)[6]); }
   else if (m.op === 'care') { const a = at('famk' + m.i); FX.play({ milk: 'munch', play: 'pop', sleep: 'chime' }[m.k]); pop(a, m.k, m.k === 'sleep' ? '#bcd2ff' : '#ffb0c4'); ftSay(a, { milk: 'อร่อยจัง!', play: 'จับไม่ทันหรอก!', sleep: 'แล้วยังไงต่อ เล่าอีก' }[m.k]); }
 }
 function fmBind(root) { root.querySelectorAll('canvas[data-fmb]').forEach(function go(c, n) { const o = JSON.parse(c.dataset.fmb), g = c.getContext('2d'); if (!fmOk(fmPic('baby'))) return void ((c._n = (c._n || 0) + 1) < 60 && setTimeout(() => go(c), 120)); g.clearRect(0, 0, 112, 112); fmBaby(g, o.lk, o.s ? 0 : 2, 3, 56, 110, 112); }); }

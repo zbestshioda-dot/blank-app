@@ -267,6 +267,21 @@ const FURNITURE = {
   cr_cabinet: { name: 'ตู้ไม้ลายวงกลม', icon: '🗄️', price: 0, comfort: 3, cat: 'fun', spr: 'xl_cabinet', craft: 1 },
   cr_redarm:  { name: 'โซฟาเบาะลายแดง', icon: '🛋️', price: 0, comfort: 4, cat: 'fun', spr: 'xl_redarm', craft: 1 },
   cr_arch:    { name: 'ซุ้มประตูเพชรเรืองแสง', icon: '✨', price: 0, comfort: 6, cat: 'garden', spr: 'xc_arch', craft: 1, glow: '#7ff5ff' },
+  seashell:   { name: 'โคมเปลือกหอย', icon: '🐚', price: 0, comfort: 3, cat: 'deco', spr: 'sv_shell', rot: ['sv_shell', 'sv_shell', 'sv_shell'], craft: 1, glow: '#ffc890' },   // 🛖 only for who brought 60 pieces to the village on the water (seavillage.js)
+  // 🐚 from the boat market of the village on the water, paid with เบี้ย only (seamarket.js)
+  sea_meal: { name: 'สำรับชาวเล', icon: '🍲', price: 0, comfort: 2, cat: 'deco', spr: 'sv_meal', rot: ['sv_meal', 'sv_meal', 'sv_meal'], craft: 1 },   // a free meal a day (seabond.js)
+  sea_dry: { name: 'แผงตากปลา', icon: '🐟', price: 0, comfort: 2, cat: 'garden', spr: 'sv_dry', rot: ['sv_dry', 'sv_dry', 'sv_dry'], craft: 1 },   // 3 plain fish → 3 dried ones the next day (seabond.js)
+  sea_pen: { name: 'อ่างปลาน้าพาย', icon: '🐠', price: 0, comfort: 2, cat: 'garden', spr: 'sv_pen', rot: ['sv_pen', 'sv_pen', 'sv_pen'], craft: 1 },   // 2 sea fish a day (seabond.js)
+  sea_tide: { name: 'ตะกร้าทะเลซัด', icon: '🧺', price: 0, comfort: 2, cat: 'garden', spr: 'sv_tide', rot: ['sv_tide', 'sv_tide', 'sv_tide'], craft: 1 },   // one thing from the sea a day (seabond.js)
+  sea_photo: { name: 'รูปถ่ายจากบ้านที่ปิดไว้', icon: '🖼️', price: 0, comfort: 2, cat: 'deco', spr: 'sv_photo', rot: ['sv_photo', 'sv_photo', 'sv_photo'], craft: 1 },   // the end of the story of the shut house (seacase.js)
+  sea_basket: { name: 'ตะกร้าเปลือกหอย', icon: '🧺', price: 0, comfort: 2, cat: 'deco', spr: 'sv_basket', rot: ['sv_basket', 'sv_basket', 'sv_basket'], craft: 1 },
+  sea_traps: { name: 'ลอบดักปู', icon: '🦀', price: 0, comfort: 2, cat: 'deco', spr: 'sv_traps', rot: ['sv_traps', 'sv_traps', 'sv_traps'], craft: 1 },
+  sea_wash: { name: 'ราวผ้าชาวเล', icon: '👕', price: 0, comfort: 2, cat: 'garden', spr: 'sv_wash', rot: ['sv_wash', 'sv_wash_s', 'sv_wash'], craft: 1 },
+  sea_rack: { name: 'ราวตากปลา', icon: '🐟', price: 0, comfort: 2, cat: 'garden', spr: 'sv_rack', rot: ['sv_rack', 'sv_rack_s', 'sv_rack'], craft: 1 },
+  sea_board: { name: 'ป้ายหลังคาจาก', icon: '📋', price: 0, comfort: 2, cat: 'garden', spr: 'sv_board', rot: ['sv_board', 'sv_board_s', 'sv_board'], craft: 1 },
+  sea_lamp: { name: 'โคมไม้ลอยน้ำ', icon: '🏮', price: 0, comfort: 2, cat: 'deco', spr: 'sv_lamp', rot: ['sv_lamp', 'sv_lamp', 'sv_lamp'], craft: 1, glow: '#ffd27a' },
+  sea_pot: { name: 'หม้อแกงสามขา', icon: '🍲', price: 0, comfort: 2, cat: 'garden', spr: 'sv_pot', rot: ['sv_pot', 'sv_pot', 'sv_pot'], craft: 1 },
+  sea_rug: { name: 'พรมสานดาวทะเล', icon: '⭐', price: 0, comfort: 2, cat: 'deco', spr: 'sv_rug', rot: ['sv_rug', 'sv_rug', 'sv_rug'], craft: 1 },
   latecart:   { name: 'รถเข็นครัวดึกจำลอง', icon: '🏮', price: 0, comfort: 4, cat: 'garden', spr: 'cartstall', craft: 1, glow: '#ffcf7a' },   // 🎬 only for those who played their part in ครัวดึกของป้าแดง (weekstories.js)
   hcoop1: { name: 'เล้าไม้ไผ่', icon: '🐔', price: 0, comfort: 1, cat: 'garden', spr: 'hc_1', craft: 1, solid: 1, sw: 1.8 },   // 🐔 hens at home (hens.js): never sold, the coop grows in its own window
   hcoop2: { name: 'เล้าหลังคากระเบื้อง', icon: '🐔', price: 0, comfort: 2, cat: 'garden', spr: 'hc_2', craft: 1, solid: 1, sw: 2.8 },
@@ -605,6 +620,7 @@ const FURNITURE = {
   daysink: { name: 'อ่างซักผ้าพร้อมตู้ 🔄', icon: '🧼', price: 3500, comfort: 1, cat: 'bath', spr: 'xed_sink', rot: ['xed_sink', 'xed_sink_s', 'xed_sink_b'] },
   xtoolbox: { name: 'ตู้เครื่องมือช่าง', icon: '🧰', price: 6500, comfort: 0, cat: 'fun', spr: 'x_toolbox' },
 };
+require('./furnrot').addViews(FURNITURE);   // 🔄 2 Jan: 74 more pieces turn four ways
 // 💎 premium pieces: bought with gems only (one extra comfort each); no money back when the house is sold
 const FURN_GEM = { xmoto: 150, xpool: 120, xupiano: 100, jacuzzi: 100, xarcade: 80, xphonebooth: 50, xoarch: 40, xofount: 40 };
 for (const [k, g] of Object.entries(FURN_GEM)) if (FURNITURE[k]) { FURNITURE[k].gem = g; FURNITURE[k].comfort = (FURNITURE[k].comfort || 0) + 1; }

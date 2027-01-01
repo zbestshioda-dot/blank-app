@@ -36,7 +36,7 @@ function walkTo(wx, wy, who) {
   let best = sy * W + sx, bd = Math.hypot(sx - gx, sy - gy);
   for (let qi = 0; qi < q.length && qi < 6000; qi++) {
     const [x, y] = q[qi]; const dd = Math.hypot(x - gx, y - gy); if (dd < bd) { bd = dd; best = y * W + x; } if (!dd) break;
-    for (const [ex, ey] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + ex, ny = y + ey, k = ny * W + nx; if (!prev.has(k) && free(nx, ny) && (!dry(x, y) || dry(nx, ny) && over(x, y, nx, ny))) { prev.set(k, y * W + x); q.push([nx, ny]); } }
+    for (const [ex, ey] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + ex, ny = y + ey, k = ny * W + nx; if (!prev.has(k) && free(nx, ny) && !postHit(x + .5 + ex / 2, y + .5 + ey / 2) && (!dry(x, y) || dry(nx, ny) && over(x, y, nx, ny))) { prev.set(k, y * W + x); q.push([nx, ny]); } }
   }
   const path = []; for (let k = best; k !== -1; k = prev.get(k)) { const x = k % W, y = Math.floor(k / W); path.push([x + (at(x, y) ?? .5), y + .5]); }
   path.reverse(); path.shift();

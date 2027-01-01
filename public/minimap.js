@@ -89,7 +89,7 @@ function mapArt(id) {
   const sn = SEA.k && id !== 'toxic';   // 🍂 the same map in the season's colours (tools/cut_season.py maps)
   const key = sn ? `${id}_${SEA.k}` : id;
   if (!MAP_IMG[key]) {
-    const im = new Image(); im._alt = 0;
+    const im = id === 'town' ? keepBm(new Image()) : new Image(); im._alt = 0;
     im.onload = () => { try { drawMini(); if (curMapId === id && !$('#mapView')?.classList.contains('hidden')) openMap(id, true); } catch {} };
     im.onerror = () => {
       if (im._alt === 0) { im._alt = 1; im.src = `assets/maps/${id}.webp?v=103`; }
@@ -110,7 +110,7 @@ function drawMini() {
   { const q = outPos(m.rx, m.ry), fit = (c, size, view) => size <= view ? (size - view) / 2 : clamp(c - view / 2, 0, size - view);
     const ox = Math.round(fit((q.x - A.x) * 2, bw2, MW)), oy = Math.round(fit((q.y - A.y) * 2, bh2, MH)); g.setTransform(R, 0, 0, R, -ox * R, -oy * R); }
   const _art = mapArt(mapId);
-  g.imageSmoothingEnabled = true; g.drawImage(_art || base, 0, 0, bw2, bh2); g.imageSmoothingEnabled = false;
+  g.imageSmoothingEnabled = true; g.drawImage(_art?.bm || _art || base, 0, 0, bw2, bh2); g.imageSmoothingEnabled = false;
   const tNow = performance.now();
   for (const p of P.values()) {
     if (!inMyDim(p)) continue;

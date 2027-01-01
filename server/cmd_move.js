@@ -43,6 +43,8 @@ module.exports = town => {
       if (a.run && !on) a.runT = now();        // moves already in flight were sent at running speed
       a.run = on; return markMe(a);
     },
+    ping: a => send(a, { t: 'pong' }),   // 🐌 how long the line takes (public/lagmeter.js)
+    lag: (a, m) => town.lagAdd(a, m),
     afk: (a, m) => { const on = !!m.on; if (a.afk !== on) { a.afk = on; presenceChanged(a); } return; },
     emo: (a, m) => {                           // an emoji over your head for everyone nearby
       const e = EMOJIS.includes(m.e) ? m.e : null; if (!e || !cd(a, 'emo', 1500, true)) return;
@@ -64,7 +66,7 @@ module.exports = town => {
     unstick: (a, m) => {                         // the client could not walk for a while: drop anything that pins the player, resync the position
       if (!cd(a, 'unstick', 3000, true)) return;
       if (a.cast) a.cast = null; if (a.pose && a.pose !== 'jail' && !a.down) standUp(a);
-      if (D.blocked(a.x, a.y)) { const n = standNear(areaId(a), a.x, a.y); if (n) { a.x = n[0]; a.y = n[1]; } }
+      if (D.blockedMe(a.x, a.y)) { const n = standNear(areaId(a), a.x, a.y); if (n) { a.x = n[0]; a.y = n[1]; } }
       console.log(`[unstick] ${a.name} at ${a.x.toFixed(1)},${a.y.toFixed(1)} ${cleanText(m.why || '', 160)}`);
       place(a, a.x, a.y); markMe(a); return;
     },

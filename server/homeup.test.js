@@ -43,6 +43,6 @@ console.log('homeup page ok');
     }
   }
   const c = { hown: { lv: 1 }, yz: [2] }; assert.strictEqual(H.quote(c, 'zone', 9, D).price, Y.price[1]); assert.ok(H.quote(c, 'zone', 12, D).no && H.quote(c, 'zone', 15, D).no && H.quote(c, 'zone', 21, D).no); H.grow(c, 'zone', 9, D); assert.strictEqual(H.quote(c, 'zone', 12, D).price, Y.price[2]); assert.ok(H.quote(c, 'zone', 24, D).price, 'behind the house: any time');
-  assert.strictEqual(F.digMax({}), 60); assert.strictEqual(F.digMax({ yz: [0, 2, 3, 5, 6, 8] }), 60); assert.strictEqual(F.digMax({ yz: Array.from({ length: Y.n }, (_, z) => z).filter(z => !Y.start.includes(z)) }), 155);
+  assert.strictEqual(F.digMax({}), 60); assert.strictEqual(F.digMax({ yz: [0, 2, 3, 5, 6, 8] }), 120); assert.strictEqual(F.digMax({ yz: Array.from({ length: Y.n }, (_, z) => z).filter(z => !Y.start.includes(z)) }), 310);
   console.log('ok   yard: 28 zones, old ground keeps its number, every lock can be reached');
 }

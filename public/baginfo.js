@@ -59,11 +59,11 @@ const openRecs = () => { send({ t: 'frecs' }); openPanel({ kind: 'fishrecs' }); 
 let EGGBOOK = null;
 function eggBookPanel() {
   const book = EGGBOOK?.book || G.eggBook || [], found = new Set(EGGBOOK?.found || me.eggsFound || []), counts = EGGBOOK?.counts || {};
-  const rows = book.map(b => {
+  const rows = book.map((b, i) => {
     const ok = found.has(b.id), cnt = counts[b.id] || 0;
-    return `<div class="item ${ok ? 'done' : ''}"><div class="em">${ok ? b.icon : '❓'}</div><div class="nm"><b>${ok ? esc(b.title) : '??? ความลับที่ยังไม่ถูกค้นพบ'}</b><small>${ok ? `✅ ค้นพบแล้ว${cnt ? ` · มีผู้ค้นพบทั้งเมือง ${cnt} คน` : ''}` : `💡 คำใบ้: ${esc(b.hint)}`}</small></div></div>`;
+    return `<div class="item ${ok ? 'done' : ''}"><div class="em">${ok ? b.icon : '❓'}</div><div class="nm">${ok ? esc(b.title) : `ความลับที่ ${i + 1}`}<small>${ok ? `เจอแล้ว${cnt ? ` · ทั้งเมืองเจอ ${cnt} คน` : ''}` : `คำใบ้: ${esc(b.hint)}`}</small></div></div>`;
   }).join('');
-  return `<h2>🕵️ สมุดล่าความลับเมือง (${found.size}/${book.length})</h2><div class="sub">สำรวจเมือง ทดลองโทรเบอร์แปลก ๆ พิมพ์รหัสลับ หรือมาตามเวลาพิเศษเพื่อปลดล็อกให้ครบทั้ง 18 ความลับ!</div><div class="list">${rows}</div>`;
+  return `<h2>🕵️ สมุดล่าความลับเมือง</h2><div class="jobbox"><b>เจอแล้ว ${found.size} จาก ${book.length}</b><div class="wsPg"><i style="width:${Math.round(found.size / Math.max(1, book.length) * 100)}%"></i></div></div><div class="list">${rows}</div>`;
 }
 function fcMsg(m) {
   const was = FCS.on; FCS = m;

@@ -1,6 +1,6 @@
 'use strict';
 // 🧹 the town plans laid over the map, job staff, fortunes, last clean-up. A part of server/data.js: runs once, at its place in the list there (the order matters: maps are laid out on top of each other).
-module.exports = ({ BUILDINGS, CAREERS, GATES, HAUNT, ITEMS, LK, PROPS, RANCH, ROOMS, SPR, STATIONS, TREES, areaAt, blocked, get, set }) => {
+module.exports = ({ POSTBOOK, BUILDINGS, CAREERS, GATES, HAUNT, ITEMS, LK, PROPS, RANCH, ROOMS, SPR, STATIONS, TREES, areaAt, blocked, get, set }) => {
 // 🪑 benches, redone: every old bench in town (park and football ground too) is replaced by the new wooden / stone benches, drawn
 // from four sides (assets/benches.webp). Each seats two, and whoever sits faces the way the bench does: 'down' (front view),
 // 'up' (seen from behind: they sit looking away, the backrest in front of them), 'left' / 'right' (seen from the side).
@@ -49,10 +49,11 @@ module.exports = ({ BUILDINGS, CAREERS, GATES, HAUNT, ITEMS, LK, PROPS, RANCH, R
   for (const g of gone) if (!used.has(g)) bench(/stone/.test(g.s) ? 'stone' : 'wood', 'f', g.x, +(g.y + .2).toFixed(2), g.ids, g.ar);   // anywhere else: same spot, facing front
 }
 // 🗺️ the town plan (server/townplan.js): everything above builds the town the old way (rooms keep their order), this puts it where it stands now
-const PLAN = { get, set, SPR, BUILDINGS, STATIONS, PROPS, TREES, ROOMS, GATES, RANCH }, UND = require('./townplan').apply(PLAN);
+const PLAN = { get, set, SPR, BUILDINGS, STATIONS, PROPS, TREES, ROOMS, GATES, RANCH, POSTBOOK }, UND = require('./townplan').apply(PLAN);
 require('./villageplan').apply({ ...PLAN, UND });   // 🏘️ and the village its own
 require('./templeplan').apply({ ...PLAN, UND, HAUNT, LK });   // 🛕 the temple too
 require('./toxicplan').apply({ ...PLAN, UND });   // ☠️ and the poisoned forest
+require('./seaplan').apply({ ...PLAN, UND });   // 🛖 and the village on the water (closed: admins only)
 // trash bins beggars can dig through (one station in front of each bin in town)
 PROPS.filter(p => /bin/.test(p.s) && areaAt(p.x, p.y)?.id === 'town').forEach((p, i) => STATIONS.push({ id: 'trash' + i, type: 'trash', label: 'ถังขยะ', icon: '🗑️', x: p.x, y: p.y + .7, r: 1.1, area: 'town' }));
 // 📕 the 10 secret tomes (server/tomes.js) wait beside these doors; invisible until you stand on one

@@ -74,6 +74,7 @@ function placeBar(k) {
   bar.classList.remove('pick'); bar.classList.add('hidden'); bar.innerHTML = '<button id="plOk"></button><button id="plStore"></button><button id="plX"></button>';
   $('#plOk').onclick = () => { if (placing.brush) return endPlace(); const bad = placeBad(); if (bad) { FX.play('fail'); return toast(bad, '🧱', false); }
     if (placing.g) send({ t: 'gang', op: 'gdput', k, x: placing.x, y: placing.y, flip: placing.flip }); else hdPut(k, [placing.fl, placing.x, placing.y, placing.flip]);
+    { const a = !placing.cell && holdSpot(); if (a) PFX.at('poof', a.x, a.y + .1); }   // it lands in a puff
     endPlace(); FX.play('click'); };
   $('#plStore').onclick = () => { if (placing.g) send({ t: 'gang', op: 'gdstore', k }); else hdPut(k, [0]); endPlace(); };
   $('#plX').onclick = () => endPlace();
@@ -104,7 +105,7 @@ function decoBtns() {
 }
 function decoBtnsAt(px, py, bad) { const el = $('#decoBtns'); if (!el || !placing) return; const w = el.offsetWidth / 2 + 6; px = clamp(px, w, Math.max(w, innerWidth - w)); py = Math.max(py, el.offsetHeight + 8); const k = Math.round(px) + ',' + Math.round(py) + (bad ? 'b' : ''); if (el.dataset.at === k) return; el.dataset.at = k; el.style.transform = `translate(${Math.round(px)}px,${Math.round(py)}px) translate(-50%,-100%)`; el.classList.toggle('bad', !!bad); }
 const placeMode = on => { document.body.classList.toggle('placing', on); send({ t: 'decor', on }); };   // stats hold still while you decorate
-function rotHeld() { if (!placing || placing.brush) return; placing.flip = G.shop.furniture[fbase(placing.k)]?.rot ? (placing.flip + 1) % 4 : placing.flip ? 0 : 1; layoutFurniture(); }
+function rotHeld() { if (!placing || placing.brush) return; const F = G.shop.furniture[fbase(placing.k)], f = placing.flip; placing.flip = !F?.rot ? (f ? 0 : 1) : F.r5 ? [5, 5, 3, 0, 0, 2][f] ?? 0 : (f + 1) % 4; layoutFurniture(); }
 function nextSoil(skip) {                       // the next soil tile still in storage
   const h = wd?.houses?.[me.house]; if (!h) return null;
   return (me.furniture || []).find(o => o !== skip && G.shop.furniture[fbase(o)]?.tile && !furnPos(h, o)) || null;

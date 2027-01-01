@@ -11,7 +11,7 @@ const $ = s => document.querySelector(s);
 // 🐢 the town's big pictures and the music wait until somebody touches the login page (a visitor who only looks loads ~2 MB, not 8); a phone that played before starts at once
 const LATE = { on: false, q: [] }, late = f => { if (LATE.on) f(); else LATE.q.push(f); }, lateImg = (im, src) => { let n = 0; im.addEventListener?.('error', () => { if (n++ < 8) setTimeout(() => { im.src = src; }, 1500 * n); }); late(() => { im.src = src; }); return im; };
 const lateGo = () => { if (LATE.on) return; LATE.on = true; for (const f of LATE.q.splice(0)) f(); };
-try { if (localStorage.getItem('lt_creds') || /gcred=/.test(location.hash)) LATE.on = true; } catch { }
+try { if (window.lgKept || localStorage.getItem('lt_creds') || /gcred=/.test(location.hash)) LATE.on = true; } catch { }
 for (const e of ['pointerdown', 'touchstart', 'keydown', 'focusin']) addEventListener(e, lateGo, { capture: true, passive: true, once: true });
 // 📡 files the town can't open without: a dropped line must not leave the loading bar standing for good, so ask again (1.5 s, 3 s, … 10 s apart) until they come
 const again = (f, n = 1) => f(n).catch(() => new Promise(ok => setTimeout(ok, Math.min(10000, 1500 * n))).then(() => again(f, n + 1)));
@@ -266,7 +266,8 @@ const zoneOf = (x, y) => G?.areas.find(r => r.in && x >= r.x && x < r.x + r.w &&
 const roomOf = (x, y) => { const a = areaOf(x, y); return a && a.kind === 'room' ? a : null; };
 const mapOf = id => { const a = AREA[id]; return a ? (a.kind === 'room' ? a.area : a.id) : 'town'; };
 const tileAt = (x, y) => (x < 0 || y < 0 || x >= G.map.w || y >= G.map.h) ? ' ' : G.map.tiles[y][x];
-const solid = (x, y) => G.solid.includes(tileAt(Math.floor(x), Math.floor(y)));
+//#part posts.js
+const solid = (x, y) => { x = Math.floor(x); y = Math.floor(y); return G.solid.includes(tileAt(x, y)) && !postOpen(x, y); };
 // the client checks with the full radius; the server allows a hair less, so rounding never causes a rejection
 // home yards: which zone a spot is in, and whether the owner has opened it up yet
 const yzNo = (c, r) => !r ? 21 + c : c < 2 ? 17 - 3 * c + r : c > 4 ? 3 * c + r - 7 : c + 3 * r - 5;   // column, row -> zone number (as in server/data_yards.js)
@@ -290,7 +291,7 @@ function hTile(rm, tx, ty) {
 }
 const houseLocked = (x, y) => { const rm = roomGrid[Math.floor(y) * G.map.w + Math.floor(x)]; const k = hTile(rm, Math.floor(x), Math.floor(y)); return k === 'void' || k === 'back' || k === 'side'; };
 const yardLocked = (x, y) => { if (y < 130) return false; const a = areaOf(x, y); return !!a?.yard && !yzOpen(a.house, yZone(x - yX(a), y - yY(a))); };
-const blockedAt = (x, y) => { const r = G.radius; return yardLocked(x, y) || houseLocked(x - r, y - r) || houseLocked(x + r, y - r) || houseLocked(x - r, y + r) || houseLocked(x + r, y + r) || solid(x - r, y - r) || solid(x + r, y - r) || solid(x - r, y + r) || solid(x + r, y + r) || roomWalls.some(b => x + r > b[0] && x - r < b[1] && y + r > b[2] && y - r < b[3]); };
+const blockedAt = (x, y) => { const r = G.radius; return yardLocked(x, y) || houseLocked(x - r, y - r) || houseLocked(x + r, y - r) || houseLocked(x - r, y + r) || houseLocked(x + r, y + r) || solid(x - r, y - r) || solid(x + r, y - r) || solid(x - r, y + r) || solid(x + r, y + r) || postHit(x, y, r) || roomWalls.some(b => x + r > b[0] && x - r < b[1] && y + r > b[2] && y - r < b[3]); };
 
 //#part input.js
 //#part tapwalk.js
@@ -311,6 +312,7 @@ const blockedAt = (x, y) => { const r = G.radius; return yardLocked(x, y) || hou
 //#part drawplayer.js
 //#part wings.js
 //#part fairfx.js
+//#part pixfx.js
 //#part maskfx.js
 //#part amusement.js
 //#part temple.js
@@ -342,6 +344,7 @@ const blockedAt = (x, y) => { const r = G.radius; return yardLocked(x, y) || hou
 //#part eggpage.js
 //#part folktalk.js
 //#part casinoview.js
+//#part winscene.js
 //#part barview.js
 //#part merit.js
 //#part showcase.js
@@ -391,6 +394,9 @@ const blockedAt = (x, y) => { const r = G.radius; return yardLocked(x, y) || hou
 //#part decoview.js
 //#part plushview.js
 //#part goddata.js
+//#part lagmeter.js
+//#part smooth.js
+//#part rowdrag.js
 //#part transitview.js
 //#part folks.js
 //#part route99.js
@@ -491,6 +497,7 @@ const AV = 'v161';   // atlas version: bump after any atlas rebuild (the texture
 //#part sfxglue.js
 //#part fishart.js
 //#part gacha.js
+//#part gwheel.js
 //#part digfx.js
 //#part toolgrip.js
 //#part toolbtn.js
@@ -538,6 +545,12 @@ const AV = 'v161';   // atlas version: bump after any atlas rebuild (the texture
 //#part detnote.js
 //#part undertaker.js
 //#part possess.js
+//#part seaview.js
+//#part seafix.js
+//#part seafolk.js
+//#part seaboat.js
+//#part seabond.js
+//#part seacase.js
 window.__ltCu = { send: o => send(o), ftool: k => FTOOL.set(myId, [k, performance.now()]), fishUp: id => (fishUp = { t0: performance.now(), id }), cast: () => me?.cast?.state || "", me: () => me, pl: id => P.get(id), catchPop: (item, first, kg, pb, daily) => catchPop({ item, first, kg, pb, daily }), pos: () => [...P.values()].map(p => [p.id, p.x, p.y, inMyDim(p) ? 1 : 0]) };   // 🧪 tools: culprit playtest
 window.__lt = { hh: () => HHD.a, wkr: m => { RKW = m; refreshPanel(true); }, nr: () => ({ q: nrQuiet(), L: nrList().map(x => [x.id, x.p, x.t]), me, o: [obOn(), newDay(), !!tgRows(), me.nx, !!me.mis] }), gz: () => GZ.a, pk: () => ({ a: PKR.a, me, hp: HPT.act, cam: camera(), TS, L: P.get(myId) }), pko: p => openPanel(p), gzt: gzTalk, gzc: () => dialogClose(), gst: () => GVA.act.map(({ fig, ...g }) => g), walk: (x, y) => walkTo(x, y), mentor: m => mtoMsg(m), mini: g => miniOpen(g), mq: m => misAsk(m), gym: gymPlay, jgPlay: (k, seed) => jgOpen(k, seed), jgAt: () => JG.cur?.at?.(), icu: (kind, icon, c) => { me.mis = { kind: 'icu', cur: { icon } }; me.icu = { kind, who: 'ช่างปูนเดช', ...c }; icuG = null; icuClosedT = 0; icuOpen(); }, get icuNow() { return icuG; }, grip: (l, T) => tgSheet(l, T), sit: (l, k) => sitSheet(l, k), daily: d => showDaily(d, 1), get sea() { return SEA; }, openMap: id => openMap(id), talkFolk: o => talkToTown(o), bindPanel: r => bindPanel(r), mini: m => miniOpen(m), get run() { return RUN; }, runGo: (s, k) => k ? { l: () => runMove(-1), r: () => runMove(1), u: runJump, d: runSlide }[k]() : runStart(s), rite: m => utRite(m), get riteNow() { return UTR; }, rideGrid(keys, T = 56) {   // 🧪 tools/play.js: every ride × side-left / side-right / front / back on one canvas (to line riders up)
     const cw = T * 4, ch = T * 3.6, c = document.createElement('canvas'); c.width = cw * 4; c.height = ch * keys.length; const g = c.getContext('2d');
@@ -553,7 +566,7 @@ window.__lt = { hh: () => HHD.a, wkr: m => { RKW = m; refreshPanel(true); }, nr:
     list.forEach((p, r) => [['front', 0], ['front', 1], ['back', 0], ['back', 1], ['side', 0], ['side', 1]].forEach(([v, st], i) => drawCharTo(g, { lk: {}, ...p }, cw * i + cw / 2, ch * r + ch - 6, T * 1.55 / CH_REF, v, st, true)));
     Object.assign(c.style, { position: 'fixed', left: 0, top: 0, zIndex: 99999 }); document.body.appendChild(c); return c.width + 'x' + c.height;
   }, charFrameT: (f, lk) => charFrame(f, { ...DEFAULT_LOOK, ...lk }), hqTest(fn) {   // 🧪 one built frame (tools: speck check)
-   fn({ m: P.get(myId), me, set(h, d, p) { HQS = h; DIST = d; HQP = p; layoutFurniture(); } }); }, tryXToggle, s3Mg, msEnd: () => msClose(), get jg() { return JG.cur; }, get sft() { return SFT.cur; }, sftOpen: k => sftOpen(k), folkFace, dialog, dlgTap, get folks() { return FOLKS; }, get staff() { return STAFF; }, tradeTest(m) { trade = m; renderTrade(); }, nbFirstFish, nsPlay, nsLife, nsHow, NS_A, hoodTalk, HOOD, PF, FN, openPanel, btnTour, openMap, busRide, doAct, drawCharTo, get hg() { return { real: hgReal, v: HGV }; }, msShow, kBanner, placeSign, get place() { return { PB, TURF, art: turfArt, paint: turfPaint, at: distAt, me: () => P.get(myId) }; }, get eco() { return ECO; }, get fxLow() { return FX_LOW; }, get dpr() { return DPR; }, get TS() { return TS; }, get picking() { return picking; }, get placing() { return placing; }, send, mgStart, mgMenu, get traffic() { return traffic; }, get ambs() { return ambs; }, ambStart, P, camera, walkTo, get wd() { return wd; }, get me() { return me; }, get myId() { return myId; }, get running() { return running; }, get apath() { return autoPath ? 1 : 0; }, get TRYON() { return TRYON; }, tryOnToggle, get TS() { return TS; }, openPanel, drawCharTo, get G() { return G; }, talkTo, spicCrop, get STAFF() { return STAFF; }, get tox() { return TOX; }, gearHtml, nbGo, miniOpen, starPop };   // read-only hooks for automated UI tests
+   fn({ m: P.get(myId), me, set(h, d, p) { HQS = h; DIST = d; HQP = p; layoutFurniture(); } }); }, tryXToggle, PFX, s3Mg, msEnd: () => msClose(), get jg() { return JG.cur; }, get sft() { return SFT.cur; }, sftOpen: k => sftOpen(k), folkFace, dialog, dlgTap, get folks() { return FOLKS; }, get staff() { return STAFF; }, tradeTest(m) { trade = m; renderTrade(); }, nbFirstFish, nsPlay, nsLife, nsHow, NS_A, hoodTalk, HOOD, PF, FN, openPanel, btnTour, openMap, busRide, doAct, drawCharTo, get hg() { return { real: hgReal, v: HGV }; }, msShow, kBanner, placeSign, get place() { return { PB, TURF, art: turfArt, paint: turfPaint, at: distAt, me: () => P.get(myId) }; }, get eco() { return ECO; }, get fxLow() { return FX_LOW; }, get dpr() { return DPR; }, get TS() { return TS; }, get picking() { return picking; }, get placing() { return placing; }, send, mgStart, mgMenu, get traffic() { return traffic; }, get ambs() { return ambs; }, ambStart, P, camera, walkTo, get wd() { return wd; }, get me() { return me; }, get myId() { return myId; }, get running() { return running; }, get apath() { return autoPath ? 1 : 0; }, get TRYON() { return TRYON; }, tryOnToggle, get TS() { return TS; }, openPanel, drawCharTo, get G() { return G; }, talkTo, spicCrop, get STAFF() { return STAFF; }, get tox() { return TOX; }, gearHtml, nbGo, miniOpen, starPop };   // read-only hooks for automated UI tests
 $('#tchatForm').onsubmit = e => { e.preventDefault(); const i = $('#tchatIn'); if (i.value.trim() && !send({ t: 'trade_chat', text: i.value })) return; i.value = ''; };
 window.__lt && (window.__lt.closePanel = () => closePanel(), window.__lt.tgm = () => TGM, window.__lt.fg = () => FG && { mode: FG.mode, ten: FG.ten, dist: FG.dist, run: FG.run, surf: performance.now() >= FG.surf && performance.now() <= FG.surfEnd }, window.__lt.walk = (x, y) => walkTo(x, y), window.__lt.act = (st, op, ex) => doAct(st, op, ex), window.__lt.guide = k => setGuide(k, false, true), window.__lt.toast = toast, window.__lt.panel = () => panel, window.__lt.msEnd = () => msClose(), window.__lt.popReset = () => { stgEnd(); STG.q.length = 0; toast.q = []; toast.busyUntil = 0; recentToasts.clear(); $('#reqs').replaceChildren(); $('#reqTop').replaceChildren(); gainClear(); }, window.__lt.gain = gain, window.__lt.gains = () => GF.q.length + GF.on.length, window.__lt.stg = () => STG.q.length, window.__lt.pop = { questPop, shareOffer, showReq, showRing, handle, nbStepCard, ngBox, ngShow, paintDogChip, paintCallChip, setCall: v => { call = v; paintCallChip(); } }, window.__lt.meXY = () => { const c = camera(), m = P.get(myId); return m && [m.rx * TS - c.x, (m.ry - .35) * TS - c.y, TS]; }, window.__lt.popup = popup, window.__lt.dialogClose = dialogClose, window.__lt.dialog = dialog, window.__lt.gmap = () => G, window.__lt.gcBake = gcBake, window.__lt.gbench = (rad = 0, at = null) => { const A = drawArea, r = []; if (!A) return null; const mx = (at?.[0] ?? me?.x ?? 0) / GCH | 0, my = (at?.[1] ?? me?.y ?? 0) / GCH | 0; for (let cy = Math.floor(A.y / GCH); cy < Math.ceil((A.y + A.h) / GCH); cy++) for (let cx = Math.floor(A.x / GCH); cx < Math.ceil((A.x + A.w) / GCH); cx++) { if (rad && (Math.abs(cx - mx) > rad || Math.abs(cy - my) > rad)) continue; clearGroundCache(); PCACHE.clear(); gBuilt = 0; const t = performance.now(); groundChunk(A, cx, cy); r.push(performance.now() - t); } r.sort((a, b) => b - a); return { n: r.length, max: Math.round(r[0]), p90: Math.round(r[Math.floor(r.length * .1)]), avg: Math.round(r.reduce((a, b) => a + b, 0) / r.length) }; });   // 🧪 how long baking each ground chunk takes   // 🧪 tools/play.js
 })();

@@ -156,6 +156,7 @@ const OUTFITS = { fisher: { name: 'ชุดนักตกปลา', how: 'ต
 // for each year (the eve of Chinese New Year). days = how long it runs. Gifts: once per festival (gift) or once per day (daily).
 const FESTS = [
   { id: 'newyear', name: 'ปีใหม่', icon: '🎆', from: '12-31', days: 3, text: 'สวัสดีปีใหม่! เที่ยงคืนวันที่ 31 มีพลุทั้งเมือง แล้วถ่ายรูปหมู่ที่ลานน้ำพุ · รับของขวัญปีใหม่ในจดหมาย',
+    after: 'สวัสดีปีใหม่! ขอให้ปีนี้มีแต่เรื่องดีๆ · รับของขวัญปีใหม่ในจดหมาย',   // once midnight has gone by (fest.js view)
     gift: { money: 2027, gems: 10 }, mail: '🎆 สวัสดีปีใหม่จากเมือง Lifetown!\n\nขอให้ปีนี้รวย สุขภาพดี และสนุกกับการใช้ชีวิตในเมืองนะ ของขวัญปีใหม่อยู่ในจดหมายนี้แล้ว' },
   { id: 'cny', name: 'ตรุษจีน', icon: '🧧', lunar: { 2027: '02-05', 2028: '01-25', 2029: '02-12', 2030: '02-02', 2031: '01-22', 2032: '02-10', 2033: '01-30' }, days: 4,
     text: 'ซินเจียยู่อี่ ซินนี้ฮวดไช้! รับอั่งเปาทุกวันช่วงตรุษจีน (ดูในจดหมาย)', daily: 'angpao' },

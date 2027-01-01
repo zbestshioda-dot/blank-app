@@ -34,7 +34,8 @@ const W = YX0 + 4 * 34, H = 215 + 19 * 18;   // (215 -> 557: big house rooms, 3 
 // tile codes: . grass  = road  , sidewalk  c cobble path  k plaza bricks  w water  p pier/bridge
 //             s sand  m meadow  f soil  B building  T tree  o solid prop  g solid prop on grass (drawn as grass)  # wall  i floor  D door mat  ' ' void
 const grid = Array.from({ length: H }, () => Array.from({ length: W }, () => ' '));
-const set = (x, y, c) => { if (x >= 0 && y >= 0 && x < W && y < H) grid[y][x] = c; };
+const POSTBOOK = require('./posts').book(W);   // 🪧 small things whose foot, not whole tile, stops a player
+const set = (x, y, c) => { if (x >= 0 && y >= 0 && x < W && y < H) { grid[y][x] = c; POSTBOOK.gone(x, y); } };
 const rect = (x, y, w, h, c) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) set(i, j, c); };
 const get = (x, y) => (grid[y] || [])[x];
 const ellipse = (cx, cy, rx, ry, c) => { for (let y = Math.floor(cy - ry); y <= cy + ry; y++) for (let x = Math.floor(cx - rx); x <= cx + rx; x++) if (((x + .5 - cx) / rx) ** 2 + ((y + .5 - cy) / ry) ** 2 <= 1) set(x, y, c); };
@@ -48,7 +49,7 @@ const rand = rng(20261112), skip = n => { while (n--) rand(); };   // skip = the
 for (const a of [TOWN, HOUSING]) rect(a.x, a.y, a.w, a.h, '.');
 
 const BUILDINGS = [], STATIONS = [], PROPS = [];
-const prop = (s, x, y, solid = true) => { PROPS.push({ s, x, y }); if (solid) set(Math.floor(x), Math.floor(y - 0.5), solid === 'grass' ? 'g' : 'o'); };
+const prop = (s, x, y, solid = true) => { const q = { s, x, y }; PROPS.push(q); if (solid) { set(Math.floor(x), Math.floor(y - 0.5), solid === 'grass' ? 'g' : 'o'); POSTBOOK.one(q); } };
 // a straight run of fence pieces from x0 to x1 along row y (bottom edge); solid fences block the grass tiles they stand on
 function fenceRow(s, x0, x1, y, solid = true) {
   const w = SPR(s).w, n = Math.max(1, Math.round((x1 - x0) / w));
@@ -106,10 +107,13 @@ require('./data_plush')({ CRAFTS, FURNITURE, ITEMS });   // 🧸 claw-machine to
 const { DISEASES, FOLK, FOLK_LV, FOLK_LVN, FOLK_REWARD, NPC_NAMES, TREATMENTS } = require('./data_folk')();   // 💞 illnesses, the townsfolk
 const { ANGPAO, EV7, FESTS, LOOKS, NPC_LINES, OUTFITS, SHIRTS } = require('./data_outfits')();   // 👕 looks, outfits, dyes, festivals
 const { ACHIEVEMENTS, LUX_TITLES, PAY_TITLE, RARITY } = require('./data_titles')({ CAREERS });   // 🏅 titles and achievements
-const { EGG, FORTUNE, FORTUNES, PLANT_INDOOR, TAROT, UND } = require('./data_finish')({ BUILDINGS, CAREERS, GATES, HAUNT, ITEMS, LK, PROPS, RANCH, ROOMS, SPR, STATIONS, TREES, areaAt, blocked, get, set });   // 🧹 the town plans laid over the map, job staff, fortunes, last clean-up
+const { EGG, FORTUNE, FORTUNES, PLANT_INDOOR, TAROT, UND } = require('./data_finish')({ POSTBOOK, BUILDINGS, CAREERS, GATES, HAUNT, ITEMS, LK, PROPS, RANCH, ROOMS, SPR, STATIONS, TREES, areaAt, blocked, get, set });   // 🧹 the town plans laid over the map, job staff, fortunes, last clean-up
 const { ROOM_SIZE } = require('./data_sizes')({ PROPS, STATIONS });   // 📏 sizes next to a person
 TILES.splice(0, TILES.length, ...grid.map(r => r.join('')));   // tiles changed after the first snapshot (benches, clean-ups) reach the client too
-module.exports = { ROOM_SIZE, ADMINROOM, TOXIC, blocked, HAUNT, PASS, JAIL, GHOST, RANCH, GYM, GYM_PASS, GYM_GRACE, GYM_FADE, PROJECTS, PROJ_PLACE, setTile, FESTS, ANGPAO, DUNGEON, RINGS, AUC_LOTS, FIREWORKS, TREATS, CRAFTS, MAT_DROPS, SHARD_GEMS, FAIR, LK, EV7, FIELD, FOOTBALL, PARK_ARCH, ZONES, zoneAt, TAROT, FORTUNE, BALLOONS, QUIZ, PLANT_INDOOR, POOL, PSHOP, SWEETS, TSHOP, TEMPLEQ, EGG, FORTUNES, RIDES, ENERGY_MUL, JOB_PAY_MUL,
+const POSTS = POSTBOOK.done({ PROPS, areaAt, solid: (x, y) => SOLID.includes(get(x, y)) }), blockedMe = (x, y, r = RADIUS) => { const shut = (a, b) => { a = Math.floor(a); b = Math.floor(b); return (SOLID.includes(get(a, b) ?? ' ')) && !POSTS.at(a, b); }; return shut(x - r, y - r) || shut(x + r, y - r) || shut(x - r, y + r) || shut(x + r, y + r); };
+const layTile = (x, y, c) => { POSTS.shut(x, y); return setTile(x, y, c); };   // laid anew while the town runs: the whole tile counts again
+const WALK = { RADIUS, areaAt, blocked: blockedMe };   // what steps.js needs, for players
+module.exports = { POSTS, WALK, blockedMe, ROOM_SIZE, ADMINROOM, TOXIC, blocked, HAUNT, PASS, JAIL, GHOST, RANCH, GYM, GYM_PASS, GYM_GRACE, GYM_FADE, PROJECTS, PROJ_PLACE, setTile: layTile, FESTS, ANGPAO, DUNGEON, RINGS, AUC_LOTS, FIREWORKS, TREATS, CRAFTS, MAT_DROPS, SHARD_GEMS, FAIR, LK, EV7, FIELD, FOOTBALL, PARK_ARCH, ZONES, zoneAt, TAROT, FORTUNE, BALLOONS, QUIZ, PLANT_INDOOR, POOL, PSHOP, SWEETS, TSHOP, TEMPLEQ, EGG, FORTUNES, RIDES, ENERGY_MUL, JOB_PAY_MUL,
   RUN, CLOCK, gameRate, DOCTOR, ICU, FISHING, OUTFITS, LUX_TITLES, PAY_TITLE,
   LOOKS, SHIRTS, NPC_LINES, FOLK, MONTH_DAYS, MONTHS, monthIdx, dateAt, YEAR0, UTIL, POLICE_TEST, POLICE, HAPPY,
   W, H, TILES, UND, DIRT, AREAS, ROOMS, BUILDINGS, STATIONS, PROPS, TREES, GATES, CSTORE, STOCKS, STOCK, YARD, YARDS, yardZone, zoneNext, GHQ_ROOMS, GHQ_YARDS, GHQ_MAX, SPAWN, NB_SPAWN, LAKE_EDGE, RADIUS, SOLID,

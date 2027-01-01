@@ -33,8 +33,9 @@ function furnShort(k, cnt) {
   return parts.length ? parts.join(' · ') : '🎀 ของแต่งบ้าน';
 }
 
+// (r5 = views since 2 Jan: 1 is still the mirrored front it was before, its side is 5, see server/furnrot.js)
 // 🔄 turned furniture: [sprite, mirror]. Pieces with views (FURNITURE.rot = [front, side, back?]) turn 4 ways: front, side, back, other side
-const furnView = (k, f) => { const R = G?.shop?.furniture?.[fbase(k)]?.rot; f = +f || 0; if (!R) return [furnSpr(k), !!f]; return [R[f & 1 ? 1 : f === 2 && R[2] ? 2 : 0], f === 3 || f === 2 && !R[2]]; };
+const furnView = (k, f) => { const F = G?.shop?.furniture?.[fbase(k)], R = F?.rot; f = +f || 0; if (!R) return [furnSpr(k), !!f]; if (F.r5 && f === 1) return [R[0], true]; return [R[f & 1 ? 1 : f === 2 && R[2] ? 2 : 0], f === 3 || f === 2 && !R[2]]; };
 const dividerDepth = (f, sp) => f.span && sp === f.rot[1] ? f.span : 0;
 // 🛏️ where the owner sleeps: the home's own bed, or else any other bed placed indoors (bought beds, 13 Dec; same rule as server bedPos)
 const bedAt = h => { const f = h[7] || {}, ok = k => { const p = f[k]; return p?.[0] && p[0] !== 9 ? p : null; };

@@ -25,7 +25,7 @@ $('#cTime').addEventListener('click', hitClock99);
 function paintCardClock(h) {
   const dt = me?.date; if (dt) $('#cDate').textContent = dtTxt(dt);
   $('#cTime').textContent = clockGlitch99 ? '03:17' : eerClock(h);
-  if (wd) { const t = `${wd.on}<i> ออนไลน์</i>`; if ($('#cbOn').innerHTML !== t) $('#cbOn').innerHTML = t; }
+  if (wd) { const t = smTxt ? smTag() : `${wd.on}<i> ออนไลน์</i>`; if ($('#cbOn').innerHTML !== t) $('#cbOn').innerHTML = t; }
   { const w = $('#cWx'), k = wd?.ev?.id === 'rain' ? 'rain' : h >= 19 || h < 6 ? 'moon' : 'sun'; w.textContent = { rain: '🌧️', moon: '🌙' }[k] || (h < 8 || h >= 17 ? '⛅' : '☀️'); w.dataset.w = k; }
 }
 // today's quests listed in the card: tap one and you walk there by yourself
@@ -165,16 +165,16 @@ const isPwa = () => matchMedia('(display-mode: standalone), (display-mode: fulls
 function nbPwaCard() {
   if (isPwa()) return send({ t: 'nb.pwa', on: 1 });
   const d = document.createElement('div'); d.className = 'hatchPop nbCard nbPwa';
-  d.innerHTML = `<div><b style="font-size:64px;line-height:1.1">📲</b><b>เพิ่มเกมลงหน้าจอมือถือ</b><span>รับทันที <b>💎50 เพชร!</b></span><small>เปิดเกมจากไอคอนบนหน้าจอครั้งแรก รับเพชรอัตโนมัติ</small>
-    <button type="button" class="primary nbPwaGo">📲 เพิ่มลงหน้าจอโฮม</button><small style="display:block;margin-top:10px">🛴 พรุ่งนี้กลับมา รับ<b>สกู๊ตเตอร์ไฟฟ้าฟรี!</b></small><small>แตะพื้นหลังเพื่อปิด</small></div>`;
-  d.onclick = ev => { if (ev.target === d) d.remove(); };
+  d.innerHTML = `<div><img class="pcApp" src="assets/ui/icon192.png?v=6" alt="" width="84" height="84"><b>เพิ่มเกมลงหน้าจอมือถือ</b><ul><li><img src="assets/gemshop/gem.webp?v=1" alt="" width="34" height="34"><p>เปิดจากไอคอนครั้งแรก รับ <b>50 เพชร</b></p></li><li>${nbImg('gift', 34)}<p>พรุ่งนี้กลับมา รับ<b>สกู๊ตเตอร์ไฟฟ้าฟรี</b></p></li></ul>
+    <button type="button" class="primary nbPwaGo">เพิ่มลงหน้าจอ</button><button type="button" class="nbPwaX">ไว้ทีหลัง</button></div>`;
+  d.onclick = ev => { if (ev.target === d || ev.target.closest('.nbPwaX')) d.remove(); };
   d.querySelector('.nbPwaGo').onclick = () => { d.remove(); document.querySelector('.instBtn[data-inst="m"]')?.click(); };
   document.body.appendChild(d); FX.play('invite');
 }
 // ✨ a glowing fish shadow in the lake right in front of a newcomer's spawn, until the first fish is caught
 function drawNbFish(X, Y, t) {
   if (!me?.nb || me.nb.v !== 2 || me.nb.f1 || me.cast) return;
-  const s = Date.now() / 1000, x = (74.3 + Math.sin(s * .7) * .35) * TS + X, y = (52.7 + Math.cos(s * .5) * .2) * TS + Y, a = .55 + Math.sin(s * 3) * .25;
+  const s = Date.now() / 1000, x = (74.3 + Math.sin(s * .7) * .35) * TS + X, y = (52.7 + Math.cos(s * .5) * .2) * TS + Y; if (x < -TS || y < -TS || x > VW + TS || y > VH + TS) return; const a = .55 + Math.sin(s * 3) * .25;
   ctx.save(); const g = ctx.createRadialGradient(x, y, 0, x, y, TS * .9); g.addColorStop(0, `rgba(150,250,255,${a * .8})`); g.addColorStop(1, 'rgba(150,250,255,0)');
   ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, TS * .9, 0, 7); ctx.fill();
   ctx.globalAlpha = .85; ctx.shadowColor = '#bffcff'; ctx.shadowBlur = TS * .6; ctx.fillStyle = 'rgba(25,70,105,.85)';
@@ -191,7 +191,7 @@ function nbTomorrowCard() {
   try { localStorage.setItem('lt_nbcard', '1'); } catch { }
   const e = me.nb?.egg, tmr = me.login?.tomorrow || 0, d = document.createElement('div'); d.className = 'hatchPop nbCard';
   const egg = e && !e.h ? `ไข่ของคุณฟักใน ${e.at ? Math.max(1, Math.ceil((e.at - Date.now() - clockOff) / 60e3)) + ' นาที' : 'เร็วๆ นี้'}` : 'ตกปลา 1 ตัว + ขายปลา = ได้ไข่สัตว์เลี้ยง';
-  d.innerHTML = `<div>${nbImg('moon', 72)}<b>พรุ่งนี้รอคุณอยู่!</b><span>${nbImg('gift', 30)} พรุ่งนี้เข้าเกม รับ<b>สกู๊ตเตอร์ไฟฟ้าฟรี</b> + ${money(500)}</span><span>${nbImg('egg', 30)} ${egg}</span>${tmr ? `<span>${nbImg('coin', 30)} โบนัสเข้าเกม ${money(tmr)}</span>` : ''}<button class="primary">โอเค! พรุ่งนี้เจอกัน</button></div>`;
+  d.innerHTML = `<div>${nbImg('moon', 72)}<b>พรุ่งนี้รอคุณอยู่!</b><ul><li>${nbImg('gift', 34)}<p><b>สกู๊ตเตอร์ไฟฟ้าฟรี</b>และเงิน ${money(500)}</p></li><li>${nbImg('egg', 34)}<p>${egg}</p></li>${tmr ? `<li>${nbImg('coin', 34)}<p>โบนัสเข้าเกม ${money(tmr)}</p></li>` : ''}</ul><button class="primary">พรุ่งนี้เจอกัน</button></div>`;
   d.onclick = () => { d.remove(); };
   document.body.appendChild(d); FX.play('chime');
   if (nbTomorrowCard.sent !== 1) { nbTomorrowCard.sent = 1; send({ t: 'nbev', k: 'card' }); }
@@ -394,7 +394,7 @@ function festCardSoon(ms = 2500) { if (!festCardSoon.t) festCardSoon.t = setTime
 function festCard() {   // 🎉 a festival's card with its banner, once a day (never over a newcomer's first steps or an open panel)
   const F = wd?.fest, art = F && FEST_ART[F.id]; if (!art || !me || nbQuiet() || $('.festCard')) return;
   if (F.id === 'newyear' && [23, 0].includes(new Date(Date.now() + clockOff + 252e5).getUTCHours())) return void festCardSoon(6e5);   // not over the countdown, the fireworks and the group picture (a new day = a new card, at midnight sharp)
-  if (panel || $('#daily')?.offsetParent || $('.hatchPop') || !$('#tut').classList.contains('hidden')) return void festCardSoon(3000);   // wait for the daily bonus, tutorial or another card
+  if (panel || obOn() || $('#reqs .req') || $('#daily')?.offsetParent || $('.hatchPop') || !$('#tut').classList.contains('hidden')) return void festCardSoon(3000);   // wait for the newcomer's first steps, a notice with buttons, the daily bonus, tutorial or another card
   const k = 'lt_fest_' + F.id + '_' + thaiDay(Date.now() + clockOff); try { if (localStorage.getItem(k)) return; localStorage.setItem(k, '1'); } catch { }
   const d = document.createElement('div'); d.className = 'hatchPop festCard';
   const ico = px => art[1] ? nbImg(art[1], px) : `<i style="font-style:normal;font-size:${px}px">${F.icon}</i>`;

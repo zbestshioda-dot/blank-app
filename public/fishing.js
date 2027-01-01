@@ -21,7 +21,7 @@ function fightStart(f) {
 }
 function fightEnd(ok, why) {
   if (!FG) return; FG = null; reelHold = false;
-  if (ok) { doAct('water', 'land'); FX.play('landfish'); const s = P.get(myId); if (s) FX.burst(s.x, s.y - .2, '#dff4ff', 16); }
+  if (ok) { doAct('water', 'land'); FX.play('landfish'); const s = bobber || P.get(myId); if (s) PFX.at('splash', s.x, s.y); }
   else { doAct('water', 'lose', { why }); FX.play('fail'); if (navigator.vibrate) navigator.vibrate(30); }
 }
 function fightPress() { }   // (a press is just the start of a hold: the green box moves right while held)

@@ -24,7 +24,7 @@ function frame(t) {
   cvNew = false;
   dlgTick();
   if (G && me && t - homeBtnT > 400) { homeBtnT = t; decoGuard(); const m0 = P.get(myId), r0 = m0 && areaOf(m0.x, m0.y); { const vs = (me.vehicles || []).filter(k => G.shop.vehicles[k]), rb = $('#rideBtn'), v = G.shop.vehicles[me.ride]; rb.classList.toggle('hidden', !vs.length || !!(r0 && r0.kind === 'room')); rb.classList.toggle('on', !!v); const lbl = v ? `<span>🚶</span><small>ลงรถ</small>` : `<span>${G.shop.vehicles[vs[0]]?.icon || '🛵'}</span><small>ขี่รถ</small>`; if (rb.dataset.lbl !== lbl) { rb.dataset.lbl = lbl; rb.innerHTML = lbl; } } paintDocBack(); const atHome = !!ghqHere() || r0 && (r0.rk === 'house' || r0.yard) && r0.house === me.house; $('#homeBtn').classList.toggle('hidden', !atHome || !!placing); $('#camBtn')?.classList.toggle('hidden', !phSpotNear(m0, r0) || !!placing); $('#shabuBtn')?.classList.toggle('hidden', !(r0 && (r0.rk === 'house' || r0.yard) && r0.house >= 0) || !!placing || !!ghqHere()); const gh = $('#goHomeBtn'); if (gh) gh.classList.toggle('hidden', !me.hown || !!me.guest || atHome || !!me.jail || !!me.down || hgIn() || !!placing); if (placing && !atHome) endPlace(); }
-  const dt = Math.min(0.1, (t - last) / 1000); last = t; FDT = dt; if (DT.on) decoPan(dt); dprWatch(dt); paceWatch(dt, idle);   // up to 1/10 s: a phone at 10–20 fps no longer plays in slow motion
+  const dt = Math.min(0.1, (t - last) / 1000); last = t; FDT = dt; if (DT.on) decoPan(dt); dprWatch(dt); paceWatch(dt, idle); pcWatch(dt, idle); lagFrame(t, idle);   // up to 1/10 s: a phone at 10–20 fps no longer plays in slow motion
   // my own movement uses a smoothed frame time: a single slow frame (a hiccup on a phone) is spread out instead of jumping
   // the player (a fast car most of all) forward in one go; a phone that is slow all the time still moves at full speed
   mdtS += (dt - mdtS) * .2; const mdt = Math.min(dt, mdtS * 1.35 + .004);
@@ -104,6 +104,7 @@ function frame(t) {
     // watchdog: trying to walk but not moving for a while (and not against a wall) -> clear whatever holds us and ask the server to resync
     { const tryMove = (dx || dy) && !me.down && !me.cast,   /* 🐞 bug report 21 Dec: a thumb resting on the stick while fishing (you can't walk with a cast out) sent 'unstick', which pulled the line in silently */ moved = Math.hypot(m.x - ox0, m.y - oy0) > .002, wall = tryMove && !blockedAt(m.x, m.y) && blockedAt(m.x + Math.sign(dx) * .35, m.y + Math.sign(dy) * .35);
       stuckT = tryMove && !moved && !wall ? stuckT + dt : 0;
+      lagBump(wall && !moved && !swimming(), m.x + Math.sign(dx) * .35, m.y + Math.sign(dy) * .35, dt);   // 🧱 where people get stopped
       if (stuckT > 1.2 && performance.now() > unstickAt) { unstickAt = performance.now() + 4000; stuckT = 0; holdAfterTp = false; reelHold = false; if (!me.cast) FG = null; send({ t: 'unstick', x: m.x, y: m.y, why: JSON.stringify({ cast: me.cast?.state || 0, FG: !!FG, joy: !!joy, pose: me.pose || 0, down: me.down?.kind || 0 }) }); } }
     // walking into a gate's yellow circle takes you through it, no button needed
     if ((dx || dy) && near?.type === 'gate' && /^(ygate|gate_housing$|gate_town_h$|gate_town_x$|gate_toxic$)/.test(near.id) && Math.hypot(near.x - m.x, near.y - m.y) < near.r * .75 && performance.now() > actCd) { actCd = performance.now() + 2000; autoPath = null; doAct(near.id, 'go'); }
@@ -176,7 +177,7 @@ function frame(t) {
   for (const k of ['idle', 'closed']) if (abEl.classList.contains(k) !== !!abC[k]) abEl.classList.toggle(k, !!abC[k]);
   paintFishCue();
   if (phoneNotices.size && !me?.cast) drainPhoneNotices();
-  if (panel?.st && !panel.ph && (!near || near.id !== panel.st)) closePanel();
+  if (panel?.st && !panel.ph && (!near || near.id !== panel.st) && !czStay(panel.st)) closePanel();
   if (panel?.kind === 'player' && !P.get(panel.pid)) closePanel();
   draw(t); LD.drew++;   // (the loading screen waits for the first ones)
 }

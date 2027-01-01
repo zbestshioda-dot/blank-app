@@ -376,6 +376,7 @@ const ITEMS = {
   namlamyai: { name: 'น้ำลำไยเย็น', icon: '🍯', kind: 'goods', base: 15, eat: { energy: 6, hunger: 3, happy: 1 } },
   water:  { name: 'น้ำดื่ม', icon: '💧', kind: 'goods', base: 12, eat: { energy: 3, hunger: 2 } },
   bread:  { name: 'ขนมปังไส้หมูหยอง', icon: '🥐', kind: 'goods', base: 30, eat: { hunger: 18 } },
+  dryfish: { name: 'ปลาแห้งชาวเล', icon: '🐟', kind: 'goods', base: 60, nosell: 1, eat: { hunger: 20 }, desc: 'จากแผงตากปลาที่บ้าน · ขายไม่ได้' },
   coffee: { name: 'กาแฟกระป๋อง', icon: '☕', kind: 'goods', base: 35, eat: { energy: 12 } },
   // 🧰 crafting materials (dropped while fishing / harvesting / working; gshard only from the workshop for 💎 or contest prizes)
   wood:     { name: 'ไม้', icon: '🪵', kind: 'mat', base: 15 },
@@ -392,7 +393,7 @@ const ITEMS = {
   petegg: { name: 'ไข่สัตว์เลี้ยงปริศนา', icon: '🥚', spr: 'i_egg1', kind: 'goods', base: 0, egg: 1 },
   petegg2: { name: 'ไข่หายาก', icon: '💚', spr: 'i_egg2', kind: 'goods', base: 0, egg: 2, nosell: 1 }, petegg3: { name: 'ไข่เอพิก', icon: '💜', spr: 'i_egg3', kind: 'goods', base: 0, egg: 3, nosell: 1 },
   petegg4: { name: 'ไข่อวกาศ', icon: '🌌', spr: 'i_egg4', kind: 'goods', base: 0, egg: 4, nosell: 1 },   // 🔒 tiers 2-3 only from the gacha machine (server/gacha.js: never to be sold or traded), 4 nowhere yet (admins get one each to try)
-  gticket: { name: 'ตั๋วหมุนกาชา', icon: '🎫', img: 'gacha/ticket', kind: 'goods', base: 0, nosell: 1, desc: 'ใช้หมุนตู้กาชาแทนเพชรได้ 1 ครั้ง' },
+  gticket: { name: 'ตั๋วกาชาพรีเมียม', icon: '🎫', img: 'gacha/ticket', kind: 'goods', base: 0, nosell: 1, desc: 'ใช้หมุนตู้กาชาพรีเมียมแทนเพชรได้ 1 ครั้ง' },
   popcorn: { name: 'ป๊อปคอร์นคาราเมล', icon: '🍿', kind: 'goods', base: 45, eat: { hunger: 8, happy: 5 } },
   meatball: { name: 'ลูกชิ้นปิ้ง', icon: '🍢', kind: 'goods', base: 25, eat: { hunger: 10, happy: 3 } },
   sausage: { name: 'ไส้กรอกอีสาน', icon: '🌭', kind: 'goods', base: 30, eat: { hunger: 12, happy: 3 } },
