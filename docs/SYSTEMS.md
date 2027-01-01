@@ -7,7 +7,7 @@ Where a line names one of the big files that were cut again on 26 Dec, find the 
 ## Server (`server/`)
 - `shift.js` (🕒 work shifts of police / chef / mechanic / doctor / cashier / bartender / teacher / detective / rider / rancher / photographer / merchant / undertaker / courier / office / beggar / thug / templeboy / monk / brahmin / shaman (these two have no desk: `PLACE`): who comes and what is right, points, grade (`PAR` = an A), pay, three helpers, records; the page only sends answers; set `PAR` again with `tools/shift_bot.js` when a game's speed changes)
 - `safety.js` (word filter, block, report)
-- `furnrot.js` (turning furniture)
+- `furnrot.js` (turning furniture: saved turn 0–3; pieces that got views on 2 Jan (`TURN_NEW` → `r5`) keep 1 = mirrored front as players left it, their side is **5**; order 0→5→2→3, `rotHeld` in homedeco.js + `furnView` in interiors.js; the next sheets: keys printed by `tools/cut_furniture.py` are added to `TURN_NEW`, never taken out)
 - `review.js` (admin reviews, vote 1–4 + typed answers `x`: never in what players get)
 - `undertaker.js` + `photo.js` = rules of the games of 24 Dec (the page works out the same photo walk in `photogame.js`: change both)
 - `misplay.js` (🎭 what happens inside a mission: moods in talks, warm/cold finds, small events while escorting, cargo that breaks / cools / must not be seen, who you hired at the office; at most +24% / −10% a mission; page = `public/misplay.js`; `node tools/mission_bot.js --only police --sec 80` walks whole missions to the end)
@@ -326,6 +326,7 @@ Where a line names one of the big files that were cut again on 26 Dec, find the 
 - `gacha.js` (🎱 gacha window + capsule show; art in `assets/gacha/`, cut by `tools/cut_gacha.py`)
 - `gwheel.js` (🎡 the plain wheel's tab: `FN.gacha({ gk: 'w' })`; `me.gcf` = today's free spin waits: dot on the phone app, row on "วันนี้"; art = `tools/wheel_art.py`)
 - `atlaspics.js` `GARDEN_NEW` (🌿 49 plant shop pictures redrawn, `tools/cut_garden.py`): drawn only from `assets/bld/`, never from the atlas (its small pictures are the old ones); new files = bump `GARDEN_V`; any other place that shows them by address needs `bldTag(name)`
+- `FURN_NEW` in the same file (🪑 furniture redrawn, 3 views each, `tools/cut_furniture.py`): filled from atlas.json `furn` = their sizes too; new cut = bump `FURN_V`; a home you walk into stays dark until its pieces are in (`homeNames`, 1.5 s at most)
 - `projart.js` (🏗️ finished town projects: art by `tools/add_projects.py`; the memorial of bus 99 by `tools/cut_memorial.py`, sharp like the shops, its snow = `season/w/memorial.webp` through `SEA_SHEET`, name over the spire = `projSign`; a new picture = bump `projFile`, `SEA_SHEET.memorial` and `proj.json?v=`)
 - `townart.js` (🏘️ players' stalls, boats at the piers, the square's clock; art cut by `tools/cut_town4.py`, homes / temple / forest / sea pieces by `tools/cut_town5.py`, pool / arena / goal / water life / beach / place icons by `tools/cut_town6.py`)
 - `myhome.js` (🏡 บ้านของฉัน: every home upgrade on one page + before/after card)

@@ -11,10 +11,10 @@ const townPreviewIndex = new Map(names.map((name, i) => [name, i]));
 assert.equal(townPreviewIndex.size, names.length);
 const src = fs.readFileSync(path.join(root, 'atlaspics.js'), 'utf8');
 const draw = src.slice(src.indexOf('function aDraw(')).split('\n}')[0] + '\n}';
-const render = new Function('townPreviewIndex', 'townPreview', 'SEA', 'sharpImg', 'ctx', 'atlasImg', 'DPR', 'GARDEN_NEW', 'BLDI', draw + ';return aDraw;');
+const render = new Function('townPreviewIndex', 'townPreview', 'SEA', 'sharpImg', 'ctx', 'atlasImg', 'DPR', 'GARDEN_NEW', 'BLDI', 'FURN_NEW', draw + ';return aDraw;');
 const sheet = { naturalWidth: 1024, complete: true }, season = { k: 'w' };
 let hd = null, args; const BLDI = new Map();
-const paint = render(townPreviewIndex, sheet, season, () => hd, { drawImage: (...a) => { args = a; } }, 'legacy', 1, new Set(['o_topiary']), BLDI);
+const paint = render(townPreviewIndex, sheet, season, () => hd, { drawImage: (...a) => { args = a; } }, 'legacy', 1, new Set(['o_topiary', 'x_cafeset']), BLDI, new Set(['x_cafeset']));
 const show = n => paint(n, [0, 0, 32, 32], 10, 20, 30, 40);
 for (const key of ['w', 'h']) {
   season.k = key;
@@ -27,6 +27,7 @@ for (const key of ['w', 'h']) {
 }
 sheet.naturalWidth = 0;
 show('d_longtail'); assert.equal(args[0], 'legacy');
+args = null; sheet.naturalWidth = 1024; show('x_cafeset'); assert.equal(args, null); sheet.naturalWidth = 0;   // redrawn furniture: not even the small stand-in
 args = null; show('o_topiary'); assert.equal(args, null);   // a redrawn garden piece: nothing until its file is in, never the old picture
 BLDI.set('o_topiary', { bad: true }); show('o_topiary'); assert.equal(args[0], 'legacy');   // its file cannot be had: better the old one than nothing
 hd = { naturalWidth: 64 };

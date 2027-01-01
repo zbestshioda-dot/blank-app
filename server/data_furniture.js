@@ -605,6 +605,7 @@ const FURNITURE = {
   daysink: { name: 'อ่างซักผ้าพร้อมตู้ 🔄', icon: '🧼', price: 3500, comfort: 1, cat: 'bath', spr: 'xed_sink', rot: ['xed_sink', 'xed_sink_s', 'xed_sink_b'] },
   xtoolbox: { name: 'ตู้เครื่องมือช่าง', icon: '🧰', price: 6500, comfort: 0, cat: 'fun', spr: 'x_toolbox' },
 };
+require('./furnrot').addViews(FURNITURE);   // 🔄 2 Jan: 74 more pieces turn four ways
 // 💎 premium pieces: bought with gems only (one extra comfort each); no money back when the house is sold
 const FURN_GEM = { xmoto: 150, xpool: 120, xupiano: 100, jacuzzi: 100, xarcade: 80, xphonebooth: 50, xoarch: 40, xofount: 40 };
 for (const [k, g] of Object.entries(FURN_GEM)) if (FURNITURE[k]) { FURNITURE[k].gem = g; FURNITURE[k].comfort = (FURNITURE[k].comfort || 0) + 1; }

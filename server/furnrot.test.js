@@ -6,6 +6,16 @@ const T = (name, fn) => { try { fn(); console.log('ok  ', name); } catch (e) { c
 T('plain piece: mirror on/off', () => { assert.equal(turnOf({}, 3), 1); assert.equal(turnOf({}, 0), 0); assert.equal(turnOf(null, true), 1); });
 T('piece with views: 4 ways', () => { const f = { rot: ['a', 'b'] }; assert.equal(turnOf(f, 2), 2); assert.equal(turnOf(f, 3), 3); });
 T('junk is cleaned', () => { const f = { rot: ['a'] }; assert.equal(turnOf(f, 7), 3); assert.equal(turnOf(f, 'x'), 0); assert.equal(turnOf(f, -1), 3); });
+T('pieces that got views later: an old mirrored one stays as it was, the side is 5', () => {
+  const { TURN_NEW } = require('./furnrot'), { FURNITURE: F } = require('./data_furniture')(), J = require('../public/assets/atlas.json'), read = f => require('node:fs').readFileSync(require.resolve('../public/' + f), 'utf8');
+  const f = { rot: ['a', 'b', 'c'], r5: 1 }; assert.deepEqual([0, 1, 5, 2, 3, 4, 7, 'x'].map(v => turnOf(f, v)), [0, 1, 5, 2, 3, 0, 3, 0]); assert.equal(turnOf({ rot: ['a'] }, 5), 1);
+  const look = new Function('G', read('interiors.js').split('\n').filter(l => /^const (fbase|furnSpr|furnView|FURN_SPRITE) =|^  bookcase:/.test(l)).join('\n') + ';return furnView;')({ shop: { furniture: F } });
+  const P = {}, turn = new Function('G', 'placing', 'fbase', 'layoutFurniture', read('homedeco.js').match(/function rotHeld.*/)[0] + ';return rotHeld;')({ shop: { furniture: F } }, P, k => k.split('#')[0], () => { });
+  for (const k of TURN_NEW.split(' ')) { const s = F[k].spr; assert.deepEqual([0, 1, 5, 2, 3].map(v => look(k, v)), [[s, false], [s, true], [s + '_s', false], [s + '_b', false], [s + '_s', true]], k);
+    for (const from of [0, 1]) { P.k = k; P.flip = from; const seen = [0, 0, 0, 0].map(() => { turn(); assert.equal(turnOf(F[k], P.flip), P.flip); return P.flip; }); assert.deepEqual(seen, [5, 2, 3, 0]); } }
+  for (const [n, z] of Object.entries(J.furn)) { assert(z[0] > 0 && z[1] > 0 && z[0] < 200 && z[1] < 200, n + z); require('node:fs').accessSync(require.resolve('../public/assets/bld/' + n + '.webp')); }
+  for (const [k, q] of Object.entries(F)) if (J.furn[q.spr]) for (const n of q.rot) assert(J.furn[n], k + ' ' + n);
+});
 function checkCollection(prefix, count, total, min, max, low, high) {
   const { FURNITURE } = require('./data_furniture')();
   const atlas = require('../public/assets/atlas.json');
