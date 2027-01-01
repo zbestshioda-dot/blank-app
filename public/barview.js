@@ -28,35 +28,4 @@ setTimeout(function xmasDaily() {
   FX.play('chime'); openPanel({ kind: 'xmasshow' });
 }, 12000);
 // 🕹️ game centre panels: the arcade machines and the claw machine (the prize counter = shopview.js)
-function arcHtml(k, st) {
-  mgLoad();
-  const A = G.arcade, tix = me.tix || 0, got = me.pyd || [];
-  if (k === 'claw') {
-    const C = A.claw;
-    return `<h2>🧸 ตู้คีบตุ๊กตา</h2><div class="sub">ก้ามคีบจะเลื่อนไปมา กดปล่อยตอนอยู่เหนือตุ๊กตา · ถ้าก้ามจับแน่นก็ได้ตุ๊กตาไปเลย!<br>มีลุ้น 🏅 ตุ๊กตาหมีทองคำ (หายากมาก) · สะสมแล้ว ${got.length}/9</div>
-      <div class="czPays">${Object.keys(A.prizes).map(id => `<span>${itemIco(id, 34, 30)}</span>`).join('')}</div>${B(`🕹️ หยอดเหรียญ (${money(C.price)})`, { t: 'act', st, a: 'start' }, 'primary big', me.money < C.price)}`;
-  }
-  const g = A.games[STN(st)?.k]; if (!g) return '';
-  const how = { hoop: 'เข็มพลังจะวิ่งไปมา กดตอนอยู่ในช่องเขียวเพื่อชู้ตลงห่วง · 6 ลูก', mole: 'ตัวตุ่นโผล่จากรู แตะให้ทันก่อนมันมุดหนี · 15 วินาที',
-    dance: 'ลูกศรเลื่อนลงมา แตะช่องของลูกศรนั้นตอนถึงเส้นเรืองแสง · 20 วินาที', race: 'แตะซ้าย/ขวาเพื่อเปลี่ยนเลน หลบรถคันอื่น ยิ่งหลบได้มากยิ่งได้ตั๋วเยอะ · ชนแล้วจบ',
-    hockey: 'ลากไม้ตีรับลูกพัคไม่ให้ผ่านไปได้ · พลาด 3 ครั้งจบเกม' }[STN(st).k];
-  return `<h2>${g.icon} ${esc(g.name)}</h2><div class="sub">🕹️ เกมเซ็นเตอร์ · เล่นครั้งละ ${money(g.price)}<br>${how}<br>🎟️ ได้ตั๋วตามคะแนน เอาไปแลกตุ๊กตาที่เคาน์เตอร์ · ตอนนี้มี 🎟️ ${me.tix || 0}</div>
-    ${B(`🎮 เล่นเลย (${money(g.price)})`, { t: 'act', st, a: 'start' }, 'primary big', me.money < g.price)}`;
-}
 // 🍸 the night bar: the counter (drinks, the police button in a fight, the bartender's mini-game) and the karaoke stage
-function barHtml(k, st) {
-  const B0 = G.bar, v = me.bar || {}, n0 = Date.now() + clockOff, dk = me.dk || 0;
-  const meter = `<div class="sub">🥴 ความเมา <span class="dgbar" style="display:inline-block;width:110px;height:8px;border-radius:4px;background:#0002;vertical-align:middle;overflow:hidden"><span style="display:block;height:100%;width:${Math.min(100, dk)}%;background:${dk >= B0.drunk ? '#e05555' : dk >= B0.tipsy ? '#f0a030' : '#3bb36b'}"></span></span> ${dk >= B0.brawl ? 'เมาหนักมาก!' : dk >= B0.drunk ? 'เดินเซแล้ว' : dk >= B0.tipsy ? 'กรึ่มๆ' : 'ยังไม่เมา'}</div>`;
-  if (k === 'bstage') {
-    const sg = v.sg && v.sg.until > n0 ? v.sg : null, left = sg ? Math.ceil((sg.until - n0) / 1000) : 0;
-    if (sg) return `<h2>🎤 เวทีคาราโอเกะ</h2><div class="jobbox">🎶 <b>${esc(sg.n)}</b> กำลังร้องเพลง <b>"${esc(sg.song)}"</b><br><small>เหลืออีก ${left} วินาที · ได้ทิปแล้ว ${money(sg.tips)}</small></div>
-      ${sg.id === myId ? '<div class="sub">ร้องให้สุดเสียงเลย! คนในบาร์ให้ทิปคุณได้ 🎶</div>' : `<div class="sub">ชอบไหม? ให้ทิปนักร้องเลย</div><div class="grid2">${B0.tips.map(a => B(`💵 ทิป ${money(a)}`, { t: 'act', st, a: 'tip', amt: a }, 'good', me.money < a)).join('')}</div>`}`;
-    return `<h2>🎤 เวทีคาราโอเกะ</h2><div class="sub">ขึ้นร้องเพลงได้ครั้งละ ${B0.sing} วินาที ความสุขเพิ่ม (กรึ่มๆ ร้องมันกว่า!) · คนในบาร์ให้ทิปได้ · เลือกเพลง:</div>
-      <div class="list">${B0.songs.map((x, i) => itemRowRaw('🎵', esc(x), '', B('🎤 ร้อง', { t: 'act', st, a: 'sing', i }, 'primary'))).join('')}</div>`;
-  }
-  const br = v.br && v.br.until > n0 ? v.br : null;
-  const fight = br ? `<div class="jobbox">🚨 <b>${esc(br.n)}</b> เมาอาละวาดอยู่ในบาร์!${job('police') ? `<div style="margin-top:6px">${B('🚓 ระงับเหตุ', { t: 'act', st, a: 'calm' }, 'primary big')}</div>` : '<br><small>แจ้งตำรวจแล้ว รอเจ้าหน้าที่มาระงับเหตุ</small>'}</div>` : '';
-  const mix = job('bartender') ? jgBox('mix', 'ดูออเดอร์ แล้วหยิบส่วนผสมตามสูตรให้ถูกลำดับ') : '';
-  const rows = Object.entries(B0.drinks).map(([id, d]) => itemRowRaw(d.icon, esc(d.name), `${money(d.price)}${d.health ? ` · ❤️${d.health}` : ''}${d.drunk > 0 ? ` · 🥴+${d.drunk}` : ' · ช่วยสร่างเมา'}`, B('สั่ง', { t: 'act', st, a: 'drink', id }, 'good', me.money < d.price))).join('');
-  return `${fight}${mix}<h2>🍸 บาร์ชิลล์ราตรี</h2><div class="sub">${hoursTxt('bar')} · แอลกอฮอล์ลดสุขภาพนิดหน่อย · เมามากจะเดินเซ และอาจหาเรื่องคนอื่นจนตำรวจมา! · น้ำเปล่า/กาแฟดำช่วยสร่างเมา</div>${meter}<div class="list">${rows}</div>`;
-}

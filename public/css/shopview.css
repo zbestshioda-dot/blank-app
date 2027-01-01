@@ -134,7 +134,7 @@ html body #panel#panel#panel#panel .svQk{height:40px;min-height:0;min-width:50px
 /* 🛍️ end of shop view */
 
 /* 👗 the outfits of the week (public/dropview.js) */
-.drC{flex:none;width:42px;height:56px;image-rendering:pixelated}.drB{gap:4px}.drB>span:last-child{margin-left:6px}.svRow.drB span span{display:inline}.fkRow .drC{margin:-6px 0}
-.gcNews.drN .gcPic{display:grid;place-items:center}.gcNews.drN .drC{width:57px;height:76px}.gcNews.drN[data-fit] .drC{width:33px;height:44px}
+canvas.drC{flex:none;width:42px;height:56px;image-rendering:pixelated}.drB{gap:4px}.drB>span:last-child{margin-left:6px}.svRow.drB span span{display:inline}.fkRow canvas.drC{margin:-6px 0}
+.gcNews.drN .gcPic{display:grid;place-items:center}.gcNews.drN canvas.drC{width:57px;height:76px}.gcNews.drN[data-fit] canvas.drC{width:33px;height:44px}
 .fk .fkRow>canvas.drC{width:42px!important;height:56px!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
 .drD{white-space:nowrap}@media (max-width:359px){.drB .drC:nth-of-type(3){display:none}}

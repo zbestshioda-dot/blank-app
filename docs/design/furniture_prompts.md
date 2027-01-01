@@ -79,8 +79,13 @@ Flat solid [KEY] background. Nothing of that colour in the pieces. Where you loo
 **บทเรียนสำหรับแผ่นที่เหลือ:** ไม้ของ 3 มุมต้องสีเดียวกัน (ผิดบ่อยสุด) · นับชิ้นส่วนให้เท่ากันทุกมุม · มุมข้างกับหลังสูงเท่ามุมหน้า · ตู้ทึบมุมหลัง = สีเดิมของตู้
 **Claude ทำเองตอนใส่เกม ไม่ต้องวาดใหม่:** พรม 6 ผืนมุมข้าง = หมุนมุมหน้า 90 องศา (lrugrd lruggr lrugor f4urr f4urg f4uro) · xmirror มุมข้าง = พลิกซ้ายขวา · มุมหลังที่กว้างกว่ามุมหน้า (โซฟา f4s* lsofab lsofa, โต๊ะ g4dlap g4dwrk, g4qbth) = ย่อให้กว้างเท่ากัน
 
+## ผลแผ่น fu_057–fu_090 (ตรวจ 1 ม.ค. · ห้องน้ำ บันเทิง ของแต่ง 152 ชิ้น)
+**ใส่เกมแล้วครบ 152 ชิ้น ไม่ต้องวาดแก้** · Claude ซ่อมภาพเองตอนตัด (`MEND`) สิ่งที่แผ่นต่อไปควรระวัง:
+- **มุมหลังวาดเป็นมุมข้าง:** f4wdsk g4nflo · **มุมข้างเป็นภาพหน้าซ้ำ:** rtub g4bclw g4wirn · **มุมข้างหันซ้าย:** g4xcab daysink g4ssnk gbean f4dlam
+- **สีคนละสีกับมุมหน้า:** g4wdry g4xtwl g4xcrt f4dglo g4sarc h4warc xmushroom xpatio · **ขนาดไม่เท่ามุมหน้า:** f4wcau f4tsnes g4pcla · **พื้นชมพูค้างหลังกระจก:** g4bsho
+
 ## ตอนใส่เกม (Claude)
-- **ทำแบบนี้ (ใช้ได้แล้ว):** เอาแผ่นใหม่ลง `tools/sheets/new/` → `python3 tools/cut_furniture.py look x.png` ดูชิ้นที่ซ่อม → `python3 tools/cut_furniture.py` → เพิ่มคีย์ที่พิมพ์ออกมาใน `TURN_NEW` (server/furnrot.js) → บวก `FURN_V` → `node server/furnrot.test.js`
+- **ทำแบบนี้ (ใช้ได้แล้ว):** เอาแผ่นใหม่ลง `tools/sheets/new/` → `python3 tools/cut_furniture.py look x.png` ดูชิ้นที่ซ่อม → `python3 tools/cut_furniture.py 91 97` (เฉพาะแผ่นใหม่) → เพิ่มคีย์ที่พิมพ์ออกมาใน `TURN_NEW` (server/furnrot.js) → บวก `FURN_V` กับตัวท้าย `atlas.json?v=` ใน atlaspics.js → `node server/furnrot.test.js`
 - ตัดตาม `tools/furn_sheets.json` เป็น `assets/bld/<sprite>.webp` 3 เท่า สเกลเดียวต่อชิ้น (ความกว้างหน้าเท่าเดิม) ขนาดใหม่เก็บใน atlas.json แบบเดียวกับ `veh` · รูปใหม่ของมุมข้างกับหลังชื่อ `<sprite>_s` `_b`
 - `server/data_furniture.js`: ใส่ `rot: [หน้า, ข้าง, หลัง]` ให้ทุกชิ้น (`furnView` ใน interiors.js พลิกทิศที่ 4 เอง) · ค่าหมุนที่ผู้เล่นเก็บไว้ (`pos[3]`) เดิม 1 = พลิกซ้ายขวา ของเก่าที่เคยพลิกไว้ต้องไม่กลายเป็นหันข้างเอง ต้องคิดทางย้ายค่าก่อน และรัน `tools/savekeys.test.js`
 - ผนัง `pw_*`: หมุนแล้วใช้กติกากั้นทางของผนังแนวตั้ง (`vwall`) · ของแขวนผนังยังแขวนได้ที่เดิม

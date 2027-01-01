@@ -24,7 +24,7 @@ function sftLobby() {
     <div class="sftPay"><span><small>ค่าแรงต่อกะ</small><b>${pay === payS ? '' : `${pay.toLocaleString()} ถึง `}${money(payS)}</b></span><span><small>สถิติของคุณ</small><b>${best ? `${gr ? `เกรด ${gr} · ` : ''}${best.toLocaleString()} แต้ม` : 'ยังไม่เคยเข้ากะ'}</b></span></div>
     <div class="sftUp"><h4>ของช่วยงาน <small>ซื้อครั้งเดียว ใช้ได้ตลอด</small></h4>${K.up.map(([p, n, d], i) => `<div class="${i < up ? 'ok' : i > up ? 'lock' : ''}">${sftPic(p, 2.5)}<span><b>${n}</b><small>${d}</small></span>${i < up ? '<u>มีแล้ว</u>' : i > up ? `<u>${money(G.wsh.up[i])}</u>` : `<button data-up="${i}">${money(G.wsh.up[i])}</button>`}</div>`).join('')}</div>
     ${top.length ? `<div class="sftTop"><h4>แต้มสูงสุดสัปดาห์นี้</h4><ol>${top.map(([n, s, g]) => `<li><b data-raw>${esc(n)}</b><span>${g ? `เกรด ${g}` : ''}</span><u>${s.toLocaleString()}</u></li>`).join('')}</ol></div>` : ''}</div></div>
-    <div class="sftGo"><button class="sftBack">ปิด</button>${near ? `<button class="sftStart"><b>เริ่มเข้ากะ</b><small>ใช้พลังงาน ${e}</small></button>` : `<button class="sftWay"><b>พาไปที่ทำงาน</b><small>${K.at || 'เข้ากะได้ที่ที่ทำงานของคุณ'}</small></button>`}</div>`;
+    <div class="sftGo"><button class="sftBack">ปิด</button>${near ? `<button class="sftStart"><b>เริ่มเข้ากะ</b><small>ใช้พลังงาน ${e}</small></button>` : `<button class="sftWay"><b>พาไปที่ทำงาน</b><small>${typeof K.at === 'string' ? K.at : 'เข้ากะได้ที่ที่ทำงานของคุณ'}</small></button>`}</div>`;
   const q = s => $('#sftBox ' + s), L = q('.sftL'); L.scrollTop = sc[0]; q('.sftI').scrollTop = sc[1];
   q('.sftBack').onclick = () => { FX.play('click'); mgClose(); };
   if (q('.sftWay')) q('.sftWay').onclick = () => { mgClose(); FN.guide({ key: sftAt(k) }); };

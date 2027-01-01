@@ -12,7 +12,7 @@ function waterPool(x, y) {
   if (!best) return null;
   const a = AREAS.find(r => best[0] >= r.x && best[0] < r.x + r.w && best[1] >= r.y && best[1] < r.y + r.h);
   if (!a || a.kind !== 'map') return null;
-  return a.id === 'temple' ? 'temple' : a.id === 'town' && best[0] >= 100 ? 'sea' : 'lake';
+  return a.id === 'sea' ? 'sea' : a.id === 'temple' ? 'temple' : a.id === 'town' && best[0] >= 100 ? 'sea' : 'lake';
 }
 // 📖 fish collection goals in the fish book: species caught (count) and full sets; each pays gems once
 const FISH_COL = [

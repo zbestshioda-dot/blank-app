@@ -47,13 +47,13 @@ function showDaily(d, force) {
 }
 // driving test
 function showDriveTest(m) {
-  const qs = m.qs, box = $('#daily'), ans = []; box.className = 'tutCard';
-  box.innerHTML = `<div class="tutIcon">${m.lic === 'driving' ? '🪪' : '👮'}</div><h2>สอบ${esc(m.title)}</h2><p>ตอบให้ถูกทุกข้อ</p>${qs.map((q, i) => `<div class="dq"><b>${i + 1}. ${esc(q.q)}</b>${q.a.map((a, j) => `<button data-q="${i}" data-a="${j}">${esc(a)}</button>`).join('')}</div>`).join('')}<button class="primary big" id="dtOk" disabled>ส่งคำตอบ</button>`;
+  const qs = m.qs, box = $('#daily'), ans = [], dr = m.lic === 'driving', who = picOf(STAFF_AT[m.st]?.name || ''), say = () => { const n = qs.filter((_, k) => ans[k] !== undefined).length; return n < qs.length ? `ตอบแล้ว ${n}/${qs.length} ข้อ` : 'ส่งคำตอบ'; };
+  box.className = 'exC'; box.innerHTML = `<div class="exH">${owStrip(dr ? 's:mech' : 's:police', `${TACHIE.has(who) ? `<img src="${tcSrc(who, 'h')}" alt="" draggable="false">` : ''}<p>${dr ? 'ตอบถูกครบทุกข้อ รับใบขับขี่ได้เลย' : 'ตอบถูกครบทุกข้อก็ผ่านแล้ว'}</p>`)}</div><h2>สอบ${esc(m.title)}</h2>${qs.map((q, i) => `<div class="exQ"><b><i>${i + 1}</i>${esc(q.q)}</b>${q.a.map((a, j) => `<button data-q="${i}" data-a="${j}">${esc(a)}</button>`).join('')}</div>`).join('')}<div class="exF"><button class="primary" id="dtOk" disabled>${say()}</button></div>`;
   $('#dailyWrap').classList.remove('hidden');
   box.querySelectorAll('[data-q]').forEach(b => b.onclick = () => {
     const i = +b.dataset.q; ans[i] = +b.dataset.a;
-    box.querySelectorAll(`[data-q="${i}"]`).forEach(x => x.classList.toggle('good', x === b));
-    $('#dtOk').disabled = qs.some((_, k) => ans[k] === undefined);
+    box.querySelectorAll(`[data-q="${i}"]`).forEach(x => x.classList.toggle('on', x === b)); FX.play('click');
+    $('#dtOk').disabled = qs.some((_, k) => ans[k] === undefined); $('#dtOk').textContent = tr(say());
   });
   $('#dtOk').onclick = () => { $('#dailyWrap').classList.add('hidden'); doAct(m.st, 'answer', { ans }); };
 }

@@ -310,8 +310,9 @@ function klunRun(n, a) {   // someone spoke to him: a word, and he is gone (out 
   for (const o of online.values()) if (o !== a && areaId(o) === n.area && dist(o, n) <= 14) send(o, msg);   // (whoever spoke to him sees his face and his word in a window)
 }
 
+function walkReset(id) { delete walkCache[id]; }   // its tiles changed (town_sea.js lays a deck)
 return {
   FOLK_DEF, UMB, areaPts, botPub, botSay, botTick, bots, folkArrive, folkDoing, folkPlan, klunRun, npcs, randLook, routeTo, sees, standNear, umbNpc,
-  umbTick, walkableIn, workerOn,
+  umbTick, walkableIn, walkReset, workerOn, faceTo,
 };
 };

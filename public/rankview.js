@@ -8,9 +8,11 @@ function rankPanel(p) {
 }
 const rkGang = r => r.g ? `<span style="color:${esc(r.g.col || '')}">${esc(r.g.i || '🏴')}</span> <span data-raw>${esc(r.g.n)}</span>` : '';
 const rkJob = r => r.c && r.c !== 'none' && G.careers[r.c] ? esc(G.careers[r.c].name) : 'ว่างงาน';
+// nobody yet: you, grey, on the empty pedestal, and the way to get there
+const rkNone = (bg, t, s, go = '') => `<div class="rkS rkN">${pplPic({ bg, L: [] })}<div><div></div><div class="p1"><u></u><canvas data-ppl="${esc(JSON.stringify({ h: .94, L: [{ ...pplMe(), pic: 0, x: 50 }] }))}"></canvas><s></s><b>ที่ของคุณ?</b></div><div></div></div></div><div class="rkE"><b>${t}</b><small>${s}</small>${go ? `<div class="fkBt">${go}</div>` : ''}</div>`;
 function rkTop(rt) {
   const L = (rt === 'rich' ? wd?.lb : wd?.lbf) || [], val = r => rt === 'rich' ? money(r.w) : `${(r.fk || 0).toFixed(1)} กก.`, me1 = r => r.name === me.name ? ' me' : '';
-  if (!L.length) return '<p class="fkNo">ยังไม่มีใครติดอันดับ</p>';
+  if (!L.length) return rkNone(rt === 'rich' ? 11 : 2, 'แท่นที่ 1 ยังว่างอยู่', rt === 'fish' ? 'ตกปลาตัวใหญ่สุดของเมือง ชื่อคุณจะขึ้นตรงนี้' : 'คนแรกได้ขึ้นที่ 1 เลย', rt === 'fish' ? B('ไปตกปลา', { fn: 'guide', key: 'pier_l1' }, 'primary') : '');
   const pod = i => { const r = L[i]; return r ? `<div class="p${i + 1}${me1(r)}"><u></u>${r.ch ? `<canvas data-ppl="${esc(JSON.stringify({ h: .94, L: [{ g: r.ch.g, lk: r.ch.lk || {}, of: r.ch.of || '', x: 50 }] }))}"></canvas>` : '<canvas></canvas>'}<s></s><b data-raw>${esc(r.name)}</b><em>${val(r)}</em></div>` : '<div></div>'; };
   const n0 = Date.now() + clockOff, d0 = new Date(n0 + 7 * 3600e3), end = Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth(), d0.getUTCDate()) - 7 * 3600e3 + (7 - (d0.getUTCDay() + 6) % 7) * 864e5, R = G.rich || [];   // next Monday 00:00 (Thai time)
   return `<div class="rkS">${pplPic({ bg: rt === 'rich' ? 11 : 2, L: [] })}<div>${pod(1)}${pod(0)}${pod(2)}</div></div>
@@ -38,6 +40,6 @@ function rkWeek() {
     const [t, u, bg, win, go] = RK_W[k], in3 = mine && mine[0] <= 3; if (!top.length) return '';
     return `<section>${pplPic({ bg, L: top[0][2] ? [{ f: top[0][2], x: 50 }] : [], h: .9, d: .04 })}<div><b>${t}</b>${top.map(([n, v], i) => `<p class="${in3 && mine[0] === i + 1 ? 'me' : ''}"><i class="m${i + 1}">${i + 1}</i><span data-raw>${esc(n)}</span><em>${(+v).toLocaleString()} ${u}</em></p>`).join('')}${mine && !in3 ? `<p class="me"><i>${mine[0]}</i><span>คุณ</span><em>${(+mine[1]).toLocaleString()} ${u}</em></p>` : ''}</div><div class="rkWg"><small>${win}</small><div class="fkBt">${B('ไปเลย', go)}</div></div></section>`; };
   const no = L.filter(x => !x[1].length);
-  return `<p class="fkTip rkWt">เริ่มนับใหม่ทุกวันจันทร์ อีก <span class="qcd" data-t="${rkMon()}"></span></p><div class="rkJ rkW lzP">${L.map(card).join('')}</div>
-    ${no.length ? `<div class="fkHd"><b>ยังไม่มีใครเริ่ม</b><small>คนแรกได้ขึ้นที่ 1 เลย</small></div><div class="fkChips rkWn">${no.map(([k]) => B(RK_W[k][0], RK_W[k][4])).join('')}</div>` : ''}`;
+  return `<p class="fkTip rkWt">เริ่มนับใหม่ทุกวันจันทร์ อีก <span class="qcd" data-t="${rkMon()}"></span></p>${no.length === L.length ? rkNone(0, 'สัปดาห์นี้ยังไม่มีใครเริ่ม', 'เลือกแข่งได้เลย คนแรกได้ขึ้นที่ 1') : `<div class="rkJ rkW lzP">${L.map(card).join('')}</div>`}
+    ${no.length ? `${no.length === L.length ? '' : '<div class="fkHd"><b>ยังไม่มีใครเริ่ม</b><small>คนแรกได้ขึ้นที่ 1 เลย</small></div>'}<div class="fkChips rkWn">${no.map(([k]) => B(RK_W[k][0], RK_W[k][4])).join('')}</div>` : ''}`;
 }

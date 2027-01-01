@@ -181,6 +181,7 @@ function pierTile(tx, ty, px, py, tm) {
   const S = Math.ceil(TS) + 1; ctx.drawImage(c, (tx - R.x0 + 1) * PU, (ty - R.y0 + 1) * PU, PU, PU, px, py, S, S); return true;
 }
 function pierWater(tx, ty, px, py) {   // a water tile beside a pier: its shadow and piles
+  if (inSeaV(tx, ty)) return deckWater(tx, ty, px, py);
   if (!PIER_M || !PIER_IMG.ok) return;
   for (const R of pierRects()) {
     if (tx < R.x0 - 1 || ty < R.y0 - 1 || tx > R.x0 + R.w || ty > R.y0 + R.h) continue;
@@ -330,6 +331,7 @@ function drawTile(ch, tx, ty, px, py, tm) {
     case 'k': tex('g_terracotta', tx, ty, px, py); return plazaFinish(ch, tx, ty, px, py);
     case 'c': tex('g_cobble', tx, ty, px, py); return plazaFinish(ch, tx, ty, px, py);
     case 'p':
+      if (inSeaV(tx, ty)) return deckTile(tx, ty, px, py);
       if (!pierTile(tx, ty, px, py, tm)) {
         ctx.save();
         ctx.translate(Math.floor(px), Math.floor(py));

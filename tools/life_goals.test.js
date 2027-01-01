@@ -53,3 +53,5 @@ assert(ctx.dreamsPanel().includes('สำเร็จครบทุกขั้
 ctx.window.LT_LANG = 'en';
 assert(ctx.dreamsPanel().includes('All milestones reached!'));
 console.log('ok   life goals, saved selection, existing progress, single reward, completion');
+// 🧹 the shop's drop pictures share the class name drC: their size must stay on the canvas, it once squeezed the goal buttons to 42 px (bug report, 1 Jan)
+assert(!/(^|[\s,}>])\.drC\{[^}]*width/m.test(require('fs').readFileSync(require('path').join(__dirname, '../public/css/shopview.css'), 'utf8')), 'shopview.css: .drC without canvas');

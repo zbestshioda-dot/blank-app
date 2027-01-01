@@ -53,6 +53,7 @@ const PLAN = { get, set, SPR, BUILDINGS, STATIONS, PROPS, TREES, ROOMS, GATES, R
 require('./villageplan').apply({ ...PLAN, UND });   // 🏘️ and the village its own
 require('./templeplan').apply({ ...PLAN, UND, HAUNT, LK });   // 🛕 the temple too
 require('./toxicplan').apply({ ...PLAN, UND });   // ☠️ and the poisoned forest
+require('./seaplan').apply({ ...PLAN, UND });   // 🛖 and the village on the water (closed: admins only)
 // trash bins beggars can dig through (one station in front of each bin in town)
 PROPS.filter(p => /bin/.test(p.s) && areaAt(p.x, p.y)?.id === 'town').forEach((p, i) => STATIONS.push({ id: 'trash' + i, type: 'trash', label: 'ถังขยะ', icon: '🗑️', x: p.x, y: p.y + .7, r: 1.1, area: 'town' }));
 // 📕 the 10 secret tomes (server/tomes.js) wait beside these doors; invisible until you stand on one

@@ -82,7 +82,7 @@
 | ระบบ | ทำอะไร | เซิร์ฟเวอร์ | หน้าเกม |
 |---|---|---|---|
 | ข้อมูลแผนที่ | เมือง หมู่บ้าน ต้นไม้ ห้อง สวนสนุก วัด ถนน เรียงทับกันตามลำดับใน `data.js` | `data_town.js` `data_green.js` `data_rooms.js` `data_park.js` `data_temple.js` `data_streets.js` `data_south.js` `data_fair.js` `data_areas.js` `data_finish.js` `data_sizes.js` (ขนาดของเทียบกับคน) | – |
-| ผังแผนที่ | เมือง หมู่บ้าน วัด ป่าพิษ | `townplan.js` `villageplan.js` `templeplan.js` `toxicplan.js` `plankit.js` | `maptiles.js` `ground.js` `interiors.js` `watgate.js` `statues.js` `atlaspics.js` `groundbake.js` `drawtile.js` `nametag.js` `minimap.js` |
+| ผังแผนที่ | เมือง หมู่บ้าน วัด ป่าพิษ หมู่บ้านกลางน้ำ (ปิดไว้) | `townplan.js` `villageplan.js` `templeplan.js` `toxicplan.js` `seaplan.js` `plankit.js` | `maptiles.js` `ground.js` `interiors.js` `watgate.js` `statues.js` `atlaspics.js` `groundbake.js` `drawtile.js` `nametag.js` `minimap.js` `seaview.js` |
 | วาดโลก | ลำดับการวาด เงา แสง น้ำ ของเล็กในเมือง | – | `drawing.js` `shadows.js` `atmosphere.js` `waterlife.js` `townart.js` `bigsign.js` |
 | ฤดูและเทศกาล | ร้อน ฝน ใบไม้ร่วง หิมะ ปีใหม่ ลอยกระทง ปฏิทิน | `fest.js` `calendar.js` `lk.js` | `season.js` `newyear.js` `fireworks.js` `loykrathong.js` `calendar.js` |
 | นำทาง | แผนที่ใหญ่ ลูกศร ชื่อย่าน ค่ารถ | – | `navmaps.js` `bigmap.js` `placesign.js` `transitview.js` `rounds.js` |
@@ -161,6 +161,7 @@
 | ระบบ | ทำอะไร | เซิร์ฟเวอร์ | หน้าเกม |
 |---|---|---|---|
 | เควสต์และความสำเร็จ | เควสต์รายวัน พาสปอร์ตเมือง ฉายา | `quests.js` `back.js` `passport.js` `town_titles.js` `town_mood.js` | `today.js` (แท็บ วันนี้) `backview.js` (มีอะไรรออยู่) `questbook.js` `medals.js` |
+| หมู่บ้านกลางน้ำ (ปิดไว้) | ทั้งเมืองซ่อม 5 ขั้น · กิจวัตรชาวเล 4 คน · ภาพจาก `tools/sea_art.py` · ตลาดเรือ แลกของเป็นเบี้ย · ความสนิทกับของช่วยงานที่บ้าน · เรื่องชายฮู้ด | `seavillage.js` (กฎซ่อม) `seafolk.js` (นิสัย) `town_sea.js` `seamarket.js` (กฎตลาดเรือ) `seabond.js` (กฎความสนิท) `town_seabond.js` `seacase.js` (บทกับกติกาชายฮู้ด) `town_seacase.js` | `seafix.js` `seafolk.js` `seaboat.js` `seabond.js` `seacase.js` |
 | เรื่องของเมืองสัปดาห์นี้ | บทของฉัน ของที่เมืองช่วยกัน โหวต งานวันเสาร์ รถเข็นป้าแดง | `weekstories.js` (เนื้อเรื่อง) `townweek.js` (กฎ) `town_week.js` | `weekview.js` |
 | ตู้เกมของต้นกล้า | ตู้หน้าเกมเซ็นเตอร์ เกม 2 เกมสลับสัปดาห์ กระดานคะแนน PLAYER 0 | `cab.js` (กฎ) `town_cab.js` | `cabview.js` `cabgames.js` |
 | แคปซูลเวลา | จดหมายถึงตัวเองหรือเพื่อน ฝัง 31 ธ.ค. เปิด 31 ม.ค. | `capsule.js` (กฎ) `town_capsule.js` | `capsuleview.js` |
@@ -171,7 +172,7 @@
 | คืนข้ามปี รูปหมู่ | หม้อข้ามปี (กฎอยู่ใน townpot.js) ถ่ายรูปหมู่หลังพลุ หน้าต่างรูป แชร์รูป | `nyphoto.js` (กฎ) `town_nyphoto.js` | `nyphoto.js` |
 | พรุ่งนี้มีนัด | ชาวเมืองชวนไปทำอะไรด้วยกันวันพรุ่งนี้ ยืนรอที่จุดนัด | `meet.js` (กฎ คำพูด) `town_meet.js` | `meetview.js` |
 | แผนซ้อนแผน | เรื่องสั้น 7 ตอน วันละตอน 3 ฉากจบ | `plot.js` (กฎ) `plotstory.js` (คำพูด) `town_plot.js` | `plotview.js` |
-| ของประจำวัน | 3 วันแรก หนังสือพิมพ์เช้า ตลาดนัดกลางคืน รถเมล์ผี | `town_guide.js` | `daily.js` `townfolk.js` `eggpage.js` `folktalk.js` `casinoview.js` `barview.js` `merit.js` `showcase.js` `sharecard.js` `persona.js` `townscene.js` `baginfo.js` |
+| ของประจำวัน | 3 วันแรก หนังสือพิมพ์เช้า ตลาดนัดกลางคืน รถเมล์ผี | `town_guide.js` | `daily.js` `townfolk.js` `eggpage.js` `folktalk.js` `casinoview.js` `winscene.js` `barview.js` `merit.js` `showcase.js` `sharecard.js` `persona.js` `townscene.js` `baginfo.js` |
 | พี่เลี้ยงมือใหม่ | สมุดคู่ของคนที่มาด้วยโค้ดเพื่อน | `mentor.js` `town_mentor.js` | `mentorview.js` |
 | สมุดสะสม | สมุดชีวิต สมุดเที่ยวเมือง | `lbook.js` `tour.js` | `lbook.js` `fishbook.js` `fishcompview.js` `tour.js` `bookshelf.js` (ชั้นหนังสือ 4 เล่ม) |
 | เรื่องของฉัน (หน้าในสมุดชีวิต) | รูปวันสำคัญของผู้เล่น จดให้เอง แชร์หรือซ่อนได้ อยู่ในหน้าเรื่องราวของสมุดชีวิต | `diary.js` (กฎ) `town_diary.js` | `lifediary.js` |
@@ -259,6 +260,8 @@
 | `meetview.css` | นัดกับชาวเมือง และหน้าต่างแผนซ้อนแผน |
 | `fishcomp.css` | แข่งตกปลา และสถิติปลาของเมือง |
 | `plainwin.css` | หน้าต่างที่ไม่มีหน้าของตัวเอง: แถบไม้ รูปกลม การ์ดกระดาษ ปุ่ม (`owDress` ใน panels.js) |
+| `popcards.css` | กล่องเด้งทุกแบบหน้าตาเดียวกัน (คำขอ ไข่ฟัก พรุ่งนี้ แชร์) หน้าแลกของ และหน้าสอบใบขับขี่ |
+| `winscene.css` | ฉากสถานที่บนหัวหน้าต่าง และหน้าแบบการ์ด: คาสิโน บาร์ คาราโอเกะ ตู้เกม ออร่า ม้านั่ง รูปรอโหลด |
 | `medals.css` | medal cabinet, life goals |
 | `election.css` | election posters |
 | `friends.css` | friends |
@@ -288,3 +291,6 @@
 | `policeview.css` | police station (hospital, office, job desk borrow its hero and cards) |
 | `missions.css` | talks with a mood (misplay.js), the mission plate |
 | `classroom.css` | the class desk, company cards (moneyview.js) |
+| `seafix.css` | repair window of the village on the water |
+| `seaboat.css` | boat market window of the village on the water |
+| `seacase.css` | the hooded man's story window and the photo |

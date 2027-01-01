@@ -1,7 +1,7 @@
 // ---- 🕵️ detective notebook (3 tabs: case file · statements · name the culprit) + 🐾 pet sniff trail to the nearest clue
 const DETN = { tab: 0, s: -1, e: -1 }, SNIFF = { until: 0, next: 0, x: 0, y: 0 };
 function detPanel() {
-  const k = me.case; if (!k) return `<h2>🗂️ สมุดนักสืบ</h2><div class="sub">ยังไม่มีคดี · รับคดีได้ที่ผู้กองเดชในหอสมุดเมือง</div>`;
+  const k = me.case; if (!k) return `<h2>🗂️ สมุดนักสืบ</h2><div class="sub">ยังไม่มีคดี · รับคดีได้ที่ผู้กองเดชในหอสมุดเมือง</div>${B('พาไปหาผู้กองเดช', { fn: 'guide', key: 'staff_detective' }, 'primary')}`;
   const nav = (x, y, label) => `<button class="mini" data-detnav="${x},${y}" data-label="${esc(label)}">📍 นำทาง</button>`;
   const found = k.clues.filter(q => q.found).length, asked = k.sus.filter(q => q.said).length;
   const tabs = ['📁 แฟ้มคดี', `💬 คำให้การ ${asked}/${k.sus.length}`, '👉 ชี้ตัวคนร้าย'].map((l, i) => `<button class="mini${DETN.tab === i ? ' on' : ''}" data-dtab="${i}">${l}</button>`).join('');

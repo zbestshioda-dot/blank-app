@@ -344,6 +344,7 @@ const blockedAt = (x, y) => { const r = G.radius; return yardLocked(x, y) || hou
 //#part eggpage.js
 //#part folktalk.js
 //#part casinoview.js
+//#part winscene.js
 //#part barview.js
 //#part merit.js
 //#part showcase.js
@@ -544,6 +545,12 @@ const AV = 'v161';   // atlas version: bump after any atlas rebuild (the texture
 //#part detnote.js
 //#part undertaker.js
 //#part possess.js
+//#part seaview.js
+//#part seafix.js
+//#part seafolk.js
+//#part seaboat.js
+//#part seabond.js
+//#part seacase.js
 window.__ltCu = { send: o => send(o), ftool: k => FTOOL.set(myId, [k, performance.now()]), fishUp: id => (fishUp = { t0: performance.now(), id }), cast: () => me?.cast?.state || "", me: () => me, pl: id => P.get(id), catchPop: (item, first, kg, pb, daily) => catchPop({ item, first, kg, pb, daily }), pos: () => [...P.values()].map(p => [p.id, p.x, p.y, inMyDim(p) ? 1 : 0]) };   // 🧪 tools: culprit playtest
 window.__lt = { hh: () => HHD.a, wkr: m => { RKW = m; refreshPanel(true); }, nr: () => ({ q: nrQuiet(), L: nrList().map(x => [x.id, x.p, x.t]), me, o: [obOn(), newDay(), !!tgRows(), me.nx, !!me.mis] }), gz: () => GZ.a, pk: () => ({ a: PKR.a, me, hp: HPT.act, cam: camera(), TS, L: P.get(myId) }), pko: p => openPanel(p), gzt: gzTalk, gzc: () => dialogClose(), gst: () => GVA.act.map(({ fig, ...g }) => g), walk: (x, y) => walkTo(x, y), mentor: m => mtoMsg(m), mini: g => miniOpen(g), mq: m => misAsk(m), gym: gymPlay, jgPlay: (k, seed) => jgOpen(k, seed), jgAt: () => JG.cur?.at?.(), icu: (kind, icon, c) => { me.mis = { kind: 'icu', cur: { icon } }; me.icu = { kind, who: 'ช่างปูนเดช', ...c }; icuG = null; icuClosedT = 0; icuOpen(); }, get icuNow() { return icuG; }, grip: (l, T) => tgSheet(l, T), sit: (l, k) => sitSheet(l, k), daily: d => showDaily(d, 1), get sea() { return SEA; }, openMap: id => openMap(id), talkFolk: o => talkToTown(o), bindPanel: r => bindPanel(r), mini: m => miniOpen(m), get run() { return RUN; }, runGo: (s, k) => k ? { l: () => runMove(-1), r: () => runMove(1), u: runJump, d: runSlide }[k]() : runStart(s), rite: m => utRite(m), get riteNow() { return UTR; }, rideGrid(keys, T = 56) {   // 🧪 tools/play.js: every ride × side-left / side-right / front / back on one canvas (to line riders up)
     const cw = T * 4, ch = T * 3.6, c = document.createElement('canvas'); c.width = cw * 4; c.height = ch * keys.length; const g = c.getContext('2d');

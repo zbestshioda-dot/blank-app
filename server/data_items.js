@@ -376,6 +376,7 @@ const ITEMS = {
   namlamyai: { name: 'น้ำลำไยเย็น', icon: '🍯', kind: 'goods', base: 15, eat: { energy: 6, hunger: 3, happy: 1 } },
   water:  { name: 'น้ำดื่ม', icon: '💧', kind: 'goods', base: 12, eat: { energy: 3, hunger: 2 } },
   bread:  { name: 'ขนมปังไส้หมูหยอง', icon: '🥐', kind: 'goods', base: 30, eat: { hunger: 18 } },
+  dryfish: { name: 'ปลาแห้งชาวเล', icon: '🐟', kind: 'goods', base: 60, nosell: 1, eat: { hunger: 20 }, desc: 'จากแผงตากปลาที่บ้าน · ขายไม่ได้' },
   coffee: { name: 'กาแฟกระป๋อง', icon: '☕', kind: 'goods', base: 35, eat: { energy: 12 } },
   // 🧰 crafting materials (dropped while fishing / harvesting / working; gshard only from the workshop for 💎 or contest prizes)
   wood:     { name: 'ไม้', icon: '🪵', kind: 'mat', base: 15 },

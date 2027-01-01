@@ -49,6 +49,7 @@ function goTo(g) {
   if (k === 't') return FN.tbGo({ k: v });
   if (k === 'w' && v === 'tpass') return FN.openPass();   // (the pass asks the server first)
   if (k === 'w' && v === 'gacha') return FN.gacha({ gk: 'w' });   // (so does the machine; the plain wheel first)
+  if (k === 'w' && v === 'spon') return FN.openSpon(); if (k === 'w' && v === 'eggbook') return FN.openEggBook();   // (and these two)
   if (k === 'w') return openPanel({ kind: v, ...(w && { tab: w }) });
   const [x, y] = v.split(',').map(Number), t = k === 'p' ? { x, y, area: 'town', label: 'ตรงนี้' } : ngSpot(v); if (!t) return; setGuide(t, false, true); if (guide?.here) ngBlink();
 }

@@ -165,9 +165,9 @@ const isPwa = () => matchMedia('(display-mode: standalone), (display-mode: fulls
 function nbPwaCard() {
   if (isPwa()) return send({ t: 'nb.pwa', on: 1 });
   const d = document.createElement('div'); d.className = 'hatchPop nbCard nbPwa';
-  d.innerHTML = `<div><b style="font-size:64px;line-height:1.1">📲</b><b>เพิ่มเกมลงหน้าจอมือถือ</b><span>รับทันที <b>💎50 เพชร!</b></span><small>เปิดเกมจากไอคอนบนหน้าจอครั้งแรก รับเพชรอัตโนมัติ</small>
-    <button type="button" class="primary nbPwaGo">📲 เพิ่มลงหน้าจอโฮม</button><small style="display:block;margin-top:10px">🛴 พรุ่งนี้กลับมา รับ<b>สกู๊ตเตอร์ไฟฟ้าฟรี!</b></small><small>แตะพื้นหลังเพื่อปิด</small></div>`;
-  d.onclick = ev => { if (ev.target === d) d.remove(); };
+  d.innerHTML = `<div><img class="pcApp" src="assets/ui/icon192.png?v=6" alt="" width="84" height="84"><b>เพิ่มเกมลงหน้าจอมือถือ</b><ul><li><img src="assets/gemshop/gem.webp?v=1" alt="" width="34" height="34"><p>เปิดจากไอคอนครั้งแรก รับ <b>50 เพชร</b></p></li><li>${nbImg('gift', 34)}<p>พรุ่งนี้กลับมา รับ<b>สกู๊ตเตอร์ไฟฟ้าฟรี</b></p></li></ul>
+    <button type="button" class="primary nbPwaGo">เพิ่มลงหน้าจอ</button><button type="button" class="nbPwaX">ไว้ทีหลัง</button></div>`;
+  d.onclick = ev => { if (ev.target === d || ev.target.closest('.nbPwaX')) d.remove(); };
   d.querySelector('.nbPwaGo').onclick = () => { d.remove(); document.querySelector('.instBtn[data-inst="m"]')?.click(); };
   document.body.appendChild(d); FX.play('invite');
 }
@@ -191,7 +191,7 @@ function nbTomorrowCard() {
   try { localStorage.setItem('lt_nbcard', '1'); } catch { }
   const e = me.nb?.egg, tmr = me.login?.tomorrow || 0, d = document.createElement('div'); d.className = 'hatchPop nbCard';
   const egg = e && !e.h ? `ไข่ของคุณฟักใน ${e.at ? Math.max(1, Math.ceil((e.at - Date.now() - clockOff) / 60e3)) + ' นาที' : 'เร็วๆ นี้'}` : 'ตกปลา 1 ตัว + ขายปลา = ได้ไข่สัตว์เลี้ยง';
-  d.innerHTML = `<div>${nbImg('moon', 72)}<b>พรุ่งนี้รอคุณอยู่!</b><span>${nbImg('gift', 30)} พรุ่งนี้เข้าเกม รับ<b>สกู๊ตเตอร์ไฟฟ้าฟรี</b> + ${money(500)}</span><span>${nbImg('egg', 30)} ${egg}</span>${tmr ? `<span>${nbImg('coin', 30)} โบนัสเข้าเกม ${money(tmr)}</span>` : ''}<button class="primary">โอเค! พรุ่งนี้เจอกัน</button></div>`;
+  d.innerHTML = `<div>${nbImg('moon', 72)}<b>พรุ่งนี้รอคุณอยู่!</b><ul><li>${nbImg('gift', 34)}<p><b>สกู๊ตเตอร์ไฟฟ้าฟรี</b>และเงิน ${money(500)}</p></li><li>${nbImg('egg', 34)}<p>${egg}</p></li>${tmr ? `<li>${nbImg('coin', 34)}<p>โบนัสเข้าเกม ${money(tmr)}</p></li>` : ''}</ul><button class="primary">พรุ่งนี้เจอกัน</button></div>`;
   d.onclick = () => { d.remove(); };
   document.body.appendChild(d); FX.play('chime');
   if (nbTomorrowCard.sent !== 1) { nbTomorrowCard.sent = 1; send({ t: 'nbev', k: 'card' }); }

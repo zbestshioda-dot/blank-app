@@ -184,6 +184,7 @@ function draw(t) {
     } }]);
     for (const st of wd?.stalls || []) if (vis(st.x, st.y, 4)) ents.push([st.y + .3, 41, { draw(X, Y) { drawStall(st, X, Y); } }]);
   }
+  if (A?.id === 'sea') { svEnts(ents, vis); sfEnts(ents, vis); }   // 🛖 seaview.js, seafolk.js
   if (A?.id === 'town') { xtraEnts(ents, vis); wkEnts(ents, vis); cpEnts(ents, vis); nghEnts(ents, vis); nyEnts(ents, vis); }
   if (TOX && A?.id === 'toxic') for (const n of TOX) if ((n.hp > 0 || n.k === 'tree') && vis(n.x, n.y, 3)) ents.push([n.y + .3, 77, n]);
   if (Date.now() + clockOff < (G.xmasEnd || 0) && vis(XMAS_DEER.x, XMAS_DEER.y, 3)) ents.push([XMAS_DEER.y + .3, 6, XMAS_DEER]);   // 🎄 the showcase reindeer pulling the sleigh   // manholes, puddles, grass tufts lie flat
@@ -329,6 +330,8 @@ function draw(t) {
     if (s.type === 'craft' && !under) sign('🔨 โรงช่างคราฟ', px + TS * .5, py - TS * 2.7, { size: TS * .34, bg: 'rgba(170,95,25,.95)', border: '#ffd77a' });   // floating sign over the workshop
     if (s.type === 'capsule') { signWhat('📮 แคปซูลเวลา', cpWhat(), px, py - TS * (under ? .95 : 2.7), 'rgba(40,58,120,.95)'); continue; }   // the chest stands there itself (capsuleview.js); behind it = the sign comes to its front, never gone (31 Dec: nobody knew what it was)
     if (s.id === 'latecart' && !wkHides(s)) { signWhat('🏮 ครัวดึกของป้าแดง', wkWhat(s), px, py - TS * (under ? 1.6 : 3.6), 'rgba(150,50,30,.95)'); continue; }
+    if (s.type === 'seaboat') { if (isNear && !wkHides(s)) sign(s.label, px, py - TS * 2.6, { size: TS * .3, bg: 'rgba(24,92,104,.95)', border: '#ffd77a' }); continue; }   // 🐚 seaboat.js
+    if (s.type === 'seafix') { if (!wkHides(s)) svSign(s, px, py); continue; }   // 🔨 seafix.js
     if (s.type === 'neigh') { if (!under) sign('🍲 หม้อชาบูสองทุ่มครึ่ง', px, py - TS * 3.75, { size: TS * .3, bg: 'rgba(150,50,30,.95)', border: '#ffd77a' }); continue; }   // the pot stands there itself (neighview.js)
     if (s.type === 'week' && (wkHides(s) || s.id === 'towncab')) { if (isNear) sign(s.label, px, py - TS * 3.2, { size: TS * .3, bg: 'rgba(29,37,80,.95)', border: '#ffd77a' }); continue; }   // the machine stands there itself (cabview.js)
     if (s.type === 'square' || s.type === 'bboard') { drawBoardSign(s, px, py, t); continue; }   // the two boards: a wooden name (bboard.js)
@@ -396,7 +399,7 @@ function draw(t) {
   }
   if (dark > .01) meGlow(X, Y, dark);   // 👤 werewolf.js: your own warm glow in the dark
   if (!myRoom) { const violet = sky317(Date.now() + clockOff); if (violet) tint317(violet); }
-  if (!myRoom) wkGlow(X, Y, t);
+  if (!myRoom) { wkGlow(X, Y, t); svGlow(X, Y, t); }
   drawFw(X, Y, dark, myRoom);   // 🎆 fireworks.js
   pfm('lights');
   drawHeads(X, Y);

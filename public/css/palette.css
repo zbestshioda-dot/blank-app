@@ -116,7 +116,7 @@ body.pnOn :is(#notices .routine.queuedReward,.kBan.gold,.kBan.place){visibility:
 }
 #panelBody .newsCover{width:32px;height:32px;object-fit:contain;vertical-align:middle;margin-inline-end:6px}
 #panelBody .pDock[hidden],html body #panel#panel #panelBody .list.shopg > .item.pfHide{display:none!important}
-@media(max-width:350px){#panelBody .czGrid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+
 /* Keep the gem and phone row below the online count, including enlarged HUD text. */
 @media (orientation:portrait){
   html body:not(.farm) #hud #topBar{top:var(--trBot,calc(208px + env(safe-area-inset-top)))!important}

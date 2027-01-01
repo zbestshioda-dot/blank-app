@@ -96,7 +96,7 @@ function nameAndBubble0(p, px, top, mine, t = performance.now()) {
   }
   if (p.id === myId) khSign(px, yTop, t);
   if (p.bubble && performance.now() < p.bt) {
-    const txt = p.bubble.length > 30 ? p.bubble.slice(0, 29) + '…' : p.bubble;
+    const txt = p.bubble.length > (p.sf ? 60 : 30) ? p.bubble.slice(0, p.sf ? 59 : 29) + '…' : p.bubble;
     ctx.font = `${Math.round(TS * .3)}px 'Kodchasan','Noto Sans Thai',sans-serif`;
     const w = textW(txt) + 16, bh = TS * .5, by = yTop - GAP - 7 - bh / 2;
     ctx.fillStyle = 'rgba(255,255,255,.96)'; ctx.beginPath(); ctx.roundRect(px - w / 2, by - bh / 2, w, bh, 9); ctx.fill();
@@ -109,7 +109,7 @@ function chatOnly(p, px, yTop, t) {
   if (p.emo && performance.now() < p.emoT) { ctx.save(); drawEmo(p.emo, px, yTop - TS * .3 - (p.bubble && performance.now() < p.bt ? TS * .6 : 0) + Math.sin(t / 160) * 2, TS * .95); ctx.restore(); }
   if (p.id === myId) khSign(px, yTop, t);
   if (p.bubble && performance.now() < p.bt) {
-    const txt = p.bubble.length > 30 ? p.bubble.slice(0, 29) + '…' : p.bubble;
+    const txt = p.bubble.length > (p.sf ? 60 : 30) ? p.bubble.slice(0, p.sf ? 59 : 29) + '…' : p.bubble;
     ctx.font = `${Math.round(TS * .3)}px 'Kodchasan','Noto Sans Thai',sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     const w = textW(txt) + 16, bh = TS * .5, by = yTop - bh / 2;
     ctx.fillStyle = 'rgba(255,255,255,.96)'; ctx.beginPath(); ctx.roundRect(px - w / 2, by - bh / 2, w, bh, 9); ctx.fill();
@@ -187,7 +187,7 @@ function drawPlayerPixel(p, X, Y, t) {
   sign(`${CAREER_ICON(p.c)} ${p.name}${(p.dz || []).length ? ' ' + p.dz.join('') : ''}`, px, top - TS * .22, { size: TS * .27, bg: mine ? 'rgba(255,201,77,.95)' : 'rgba(18,22,28,.78)', color: mine ? '#222' : '#fff' });
   if (p.title) { ctx.font = `800 ${Math.round(TS * .22)}px 'Kodchasan','Noto Sans Thai',sans-serif`; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.75)'; ctx.strokeText(`«${p.title}»`, px, top - TS * .58); ctx.fillStyle = RAR_COL[p.tr] || '#ffd34d'; ctx.fillText(`«${p.title}»`, px, top - TS * .58); }
   if (p.bubble && performance.now() < p.bt) {
-    const txt = p.bubble.length > 30 ? p.bubble.slice(0, 29) + '…' : p.bubble;
+    const txt = p.bubble.length > (p.sf ? 60 : 30) ? p.bubble.slice(0, p.sf ? 59 : 29) + '…' : p.bubble;
     ctx.font = `${Math.round(TS * .3)}px 'Kodchasan','Noto Sans Thai',sans-serif`;
     const w = textW(txt) + 16, by = top - TS * (p.title ? 1.12 : .86), bh = TS * .5;
     ctx.fillStyle = 'rgba(255,255,255,.96)'; ctx.beginPath(); ctx.roundRect(px - w / 2, by - bh / 2, w, bh, 9); ctx.fill();
