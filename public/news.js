@@ -3,6 +3,7 @@
 // the pop-up shows the top 3 lines once per player (check: node tools/news.test.js). Updates of Last life are told in Last life, never here (user-set 30 Dec): ngiap/public/js/town/news.js. Loaded before game.js, which uses NEWS.
 // go: ['s:capsule', '', 'w:guests'] = the "ลองเลย" button of each line, in order ('' = none): 't:' stamp of the town book, 's:' station, 'w:' window, 'p:x,y' place in town. Every new entry about something to do gets one.
 const NEWS = [
+  { v: '2027-01-02wheelart', d: '2 ม.ค.', go: ['w:gacha', 'w:tpass'], items: ['วงล้อธรรมดามีภาพใหม่ วงไม้แกะสลักลายดอกบัว ตั้งอยู่กลางงานวัดยามเย็น', 'เล่นบนคอม ใช้เมาส์ลากหรือหมุนลูกกลิ้งเลื่อนดูรางวัลพาสเมืองได้แล้ว แถวอื่นที่ยาวเลยจอก็ลากได้เหมือนกัน'] },
   { v: '2027-01-02furn', d: '2 ม.ค.', go: ['s:furnshop', 'w:myhome', ''], items: ['เฟอร์นิเจอร์ห้องนั่งเล่น ห้องนอน และครัว 218 ชิ้น วาดใหม่ทั้งหมด คมชัดและเข้าชุดกับเมือง', 'ทั้ง 218 ชิ้นหมุนได้ครบ 4 ทิศแล้ว กดจัดบ้าน แตะชิ้นที่อยากหัน แล้วกดปุ่มหมุน', 'ของที่ซื้อไว้และที่จัดไว้ในบ้านอยู่ครบที่เดิม ได้ภาพใหม่ให้เองเลย'] },
   { v: '2027-01-02dig', d: '2 ม.ค.', go: ['w:myhome', ''], items: ['ขุดดินปลูกผักได้มากขึ้น ขยายสวน 1 แปลงได้เพิ่ม 10 ช่อง จากเดิม 5 แปลงแรกๆ ที่เคยไม่ได้เพิ่มก็ได้ด้วย', 'ใครขยายสวนไว้แล้วขุดเพิ่มได้ทันที เปิดครบทุกแปลงขุดได้ 310 ช่อง'] },
   { v: '2027-01-02wheel', d: '2 ม.ค.', go: ['w:gacha', ''], items: ['วงล้อธรรมดามาแล้ว หมุนฟรีวันละ 1 ครั้ง ต่อไปใช้ LC ลุ้นไข่สัตว์เลี้ยงกับตั๋วพรีเมียม', 'ของขวัญปีใหม่ ตั๋วกาชาพรีเมียมคนละ 1 ใบ รออยู่ในจดหมาย รับได้ถึง 15 ม.ค.'] },

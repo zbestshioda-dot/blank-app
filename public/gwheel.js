@@ -2,7 +2,7 @@
 /* 🎡 the plain wheel: first tab of the gacha window (1 Jan, owner: one free spin a day, then LC). Rules and chances = server/wheel.js; the server says where it stops, this only turns it.
    (part of game.js: the server puts this file back at its `//#part gwheel.js` line) Look = the end of public/css/gacha.css, pictures = tools/wheel_art.py, test tools/gwheel.test.js */
 const GW = { ang: 0, busy: 0, html: '', got: null, tap: 0, end: null };   // ang = how far it is turned now (degrees) · got = what the last spin gave
-const gwImg = (n, c) => `<img class="${c}" src="assets/gacha/${n}.webp?v=1" alt="" draggable="false">`;
+const gwImg = (n, c) => `<img class="${c}" src="assets/gacha/${n}.webp?v=2" alt="" draggable="false">`;
 const gwWay = (b, free) => free || !b?.f ? 0 : b.n < GC.wt.max ? GC.wt.cost : -1;   // what the next spin costs; -1 = no more today
 const gwChip = x => `<span class="gwC c${x.c}"><span class="gcPic">${gcPic(x.k)}</span><b>${gcText(x)}</b></span>`;
 const gcTabs = on => `<div class="gwTabs">${[['w', 'วงล้อธรรมดา', me.gcf], ['m', 'ตู้พรีเมียม', me.inv?.gticket]].map(([k, n, dot]) => `<button class="${k === on ? 'on' : ''}" data-m='{"fn":"qtab","set":{"gk":"${k}","gt":""}}'>${n}${dot ? '<em></em>' : ''}</button>`).join('')}</div>`;
@@ -45,4 +45,4 @@ function gwTurn(m) {
   setTimeout(() => GW.busy && (GW.end = end), 500); raf = requestAnimationFrame(step);
 }
 // "วันนี้": while today's free spin waits
-const gwRow = () => me.gcf && gcOn() && !nbQuiet() ? fkRow('<img src="assets/gacha/wheel.webp?v=1" alt="">', 'วงล้อวันนี้หมุนฟรี', 'วันละ 1 ครั้ง ลุ้นไข่สัตว์เลี้ยงกับตั๋วพรีเมียม', { fn: 'gacha', gk: 'w' }) : '';
+const gwRow = () => me.gcf && gcOn() && !nbQuiet() ? fkRow('<img src="assets/gacha/wheel.webp?v=2" alt="">', 'วงล้อวันนี้หมุนฟรี', 'วันละ 1 ครั้ง ลุ้นไข่สัตว์เลี้ยงกับตั๋วพรีเมียม', { fn: 'gacha', gk: 'w' }) : '';

@@ -52,4 +52,5 @@ Clean pixel art, one pixel size in the whole picture. No wheel, no people, no an
 - [ ] ฉากหลังตรงกลางเรียบ วางวงล้อทับแล้ววงล้อเด่นกว่าฉาก
 
 ## ตอนใส่เกม (Claude)
+**ใส่แล้ว 2 ม.ค. ผ่านทั้ง 4 ภาพ** ตัดด้วย `python3 tools/wheel_art.py` · ด้านล่างคือแผนเดิม
 ขนาดบนจอ: วงล้อ 300 · ปุ่ม 88 · ตัวชี้ 40x46 (css px) `tools/pixel_set.py fit` ชุดสี `tools/palette.png` → ทับ `public/assets/gacha/{wheel,hub,pointer}.webp` + `scene.webp` เป็นพื้นของ `.gwBox` · ขึ้นเลข `?v=` ใน `public/gwheel.js` · ช่องเบี้ยว = ใช้ขอบไม้ของ Codex แล้ววาดช่องด้วย `tools/wheel_art.py`
