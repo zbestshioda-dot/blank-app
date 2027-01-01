@@ -183,7 +183,7 @@ function draw(t) {
     } }]);
     for (const st of wd?.stalls || []) if (vis(st.x, st.y, 4)) ents.push([st.y + .3, 41, { draw(X, Y) { drawStall(st, X, Y); } }]);
   }
-  if (A?.id === 'town') { xtraEnts(ents, vis); wkEnts(ents, vis); cpEnts(ents, vis); nghEnts(ents, vis); nyEnts(ents, vis); }
+  if (A?.id === 'town') { xtraEnts(ents, vis); wkEnts(ents, vis); worksEnts(ents, vis); cpEnts(ents, vis); nghEnts(ents, vis); nyEnts(ents, vis); }
   if (TOX && A?.id === 'toxic') for (const n of TOX) if ((n.hp > 0 || n.k === 'tree') && vis(n.x, n.y, 3)) ents.push([n.y + .3, 77, n]);
   if (Date.now() + clockOff < (G.xmasEnd || 0) && vis(XMAS_DEER.x, XMAS_DEER.y, 3)) ents.push([XMAS_DEER.y + .3, 6, XMAS_DEER]);   // 🎄 the showcase reindeer pulling the sleigh   // manholes, puddles, grass tufts lie flat
   gstEnts(ents, vis);   // 🌼 guestview.js
@@ -324,8 +324,9 @@ function draw(t) {
     if (s.type === 'hdoor' && !hgDoor(s)) continue;
     if (s.type === 'yzone' && yzOpen(s.idx, s.z)) continue;
     const under = (s.type === 'proj' || s.type === 'craft' || s.type === 'capsule' || s.type === 'neigh' || s.id === 'latecart') && (() => { const o = P.get(myId); return o && Math.abs(o.rx - s.x) < 2.6 && o.ry < s.y - .4 && o.ry > s.y - 3.6; })();   // you stand behind it: the sign steps aside
-    if (s.type === 'proj' && !under) { const pc = PROJ?.cur ? Math.floor(PROJ.cur.got / PROJ.cur.goal * 100) : 0; sign(`🏗️ สร้างเมืองด้วยกัน${pc ? ` · ${pc}%` : ''}`, px, py - TS * 2.3, { size: TS * .3, bg: 'rgba(200,110,30,.95)', border: '#ffd77a' }); }   // the donation box's name
+    if (s.type === 'proj' && !under) { const pc = WORKV?.cur ? Math.floor(WORKV.cur.pct) : PROJ?.cur ? Math.floor(PROJ.cur.got / PROJ.cur.goal * 100) : 0; sign(`🏗️ สร้างเมืองด้วยกัน${pc ? ` · ${pc}%` : ''}`, px, py - TS * 2.3, { size: TS * .3, bg: 'rgba(200,110,30,.95)', border: '#ffd77a' }); }   // the donation box's name
     if (s.type === 'craft' && !under) sign('🔨 โรงช่างคราฟ', px + TS * .5, py - TS * 2.7, { size: TS * .34, bg: 'rgba(170,95,25,.95)', border: '#ffd77a' });   // floating sign over the workshop
+    if (s.type === 'works') { worksSign(s, px, py); continue; }
     if (s.type === 'capsule') { signWhat('📮 แคปซูลเวลา', cpWhat(), px, py - TS * (under ? .95 : 2.7), 'rgba(40,58,120,.95)'); continue; }   // the chest stands there itself (capsuleview.js); behind it = the sign comes to its front, never gone (31 Dec: nobody knew what it was)
     if (s.id === 'latecart' && !wkHides(s)) { signWhat('🏮 ครัวดึกของป้าแดง', wkWhat(s), px, py - TS * (under ? 1.6 : 3.6), 'rgba(150,50,30,.95)'); continue; }
     if (s.type === 'neigh') { if (!under) sign('🍲 หม้อชาบูสองทุ่มครึ่ง', px, py - TS * 3.75, { size: TS * .3, bg: 'rgba(150,50,30,.95)', border: '#ffd77a' }); continue; }   // the pot stands there itself (neighview.js)

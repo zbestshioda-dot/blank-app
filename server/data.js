@@ -93,7 +93,7 @@ const {
 } = require('./data_hours')({ BUILDINGS, ROOMS, dayAt });   // ⏰ stocks, small shops, opening hours, job games, crimes, bills
 const { CATEGORIES, CROPS, ITEMS } = require('./data_items')();   // 🎒 every item and crop
 const { ANY, CRAFTS, DUNGEON, MAT_DROPS, RECIPES, SHARD_GEMS } = require('./data_craft')();   // 🍳 recipes, workshop, treasure cave
-const { AUC_LOTS, COOK, FIREWORKS, PROJECTS, PROJ_PLACE, RINGS, TREATS } = require('./data_projects')({ ATLAS, BUILDINGS, PROPS, RANCH, STATIONS, TOWN, TREES, areaAt, get, set });   // 🏗️ rings, build-the-town projects, the look of bare lawns
+const { AUC_LOTS, COOK, FIREWORKS, PROJECTS, PROJ_PLACE, RINGS, TREATS, WORK_PLACE } = require('./data_projects')({ ATLAS, BUILDINGS, PROPS, RANCH, STATIONS, TOWN, TREES, areaAt, get, set });   // 🏗️ rings, build-the-town projects, the look of bare lawns
 const { FISH, RODS, ROD_ORDER } = require('./data_fish')({ ITEMS });   // 🎣 fish and rods
 const { FRAMES, PETS } = require('./data_pets')({ XMAS_END });   // 🐾 picture frames and pets
 const { ARCADE, BAR, BIG_FISH, CASINO, FISHING, FISH_COL, FISH_RARITY, RAREFISH, waterPool } = require('./data_play')({ AREAS, ITEMS, grid });   // 🎰 fish book, casino, bar, game centre
@@ -109,7 +109,7 @@ const { ACHIEVEMENTS, LUX_TITLES, PAY_TITLE, RARITY } = require('./data_titles')
 const { EGG, FORTUNE, FORTUNES, PLANT_INDOOR, TAROT, UND } = require('./data_finish')({ BUILDINGS, CAREERS, GATES, HAUNT, ITEMS, LK, PROPS, RANCH, ROOMS, SPR, STATIONS, TREES, areaAt, blocked, get, set });   // 🧹 the town plans laid over the map, job staff, fortunes, last clean-up
 const { ROOM_SIZE } = require('./data_sizes')({ PROPS, STATIONS });   // 📏 sizes next to a person
 TILES.splice(0, TILES.length, ...grid.map(r => r.join('')));   // tiles changed after the first snapshot (benches, clean-ups) reach the client too
-module.exports = { ROOM_SIZE, ADMINROOM, TOXIC, blocked, HAUNT, PASS, JAIL, GHOST, RANCH, GYM, GYM_PASS, GYM_GRACE, GYM_FADE, PROJECTS, PROJ_PLACE, setTile, FESTS, ANGPAO, DUNGEON, RINGS, AUC_LOTS, FIREWORKS, TREATS, CRAFTS, MAT_DROPS, SHARD_GEMS, FAIR, LK, EV7, FIELD, FOOTBALL, PARK_ARCH, ZONES, zoneAt, TAROT, FORTUNE, BALLOONS, QUIZ, PLANT_INDOOR, POOL, PSHOP, SWEETS, TSHOP, TEMPLEQ, EGG, FORTUNES, RIDES, ENERGY_MUL, JOB_PAY_MUL,
+module.exports = { ROOM_SIZE, ADMINROOM, TOXIC, blocked, HAUNT, PASS, JAIL, GHOST, RANCH, GYM, GYM_PASS, GYM_GRACE, GYM_FADE, PROJECTS, PROJ_PLACE, WORK_PLACE, setTile, FESTS, ANGPAO, DUNGEON, RINGS, AUC_LOTS, FIREWORKS, TREATS, CRAFTS, MAT_DROPS, SHARD_GEMS, FAIR, LK, EV7, FIELD, FOOTBALL, PARK_ARCH, ZONES, zoneAt, TAROT, FORTUNE, BALLOONS, QUIZ, PLANT_INDOOR, POOL, PSHOP, SWEETS, TSHOP, TEMPLEQ, EGG, FORTUNES, RIDES, ENERGY_MUL, JOB_PAY_MUL,
   RUN, CLOCK, gameRate, DOCTOR, ICU, FISHING, OUTFITS, LUX_TITLES, PAY_TITLE,
   LOOKS, SHIRTS, NPC_LINES, FOLK, MONTH_DAYS, MONTHS, monthIdx, dateAt, YEAR0, UTIL, POLICE_TEST, POLICE, HAPPY,
   W, H, TILES, UND, DIRT, AREAS, ROOMS, BUILDINGS, STATIONS, PROPS, TREES, GATES, CSTORE, STOCKS, STOCK, YARD, YARDS, yardZone, zoneNext, GHQ_ROOMS, GHQ_YARDS, GHQ_MAX, SPAWN, NB_SPAWN, LAKE_EDGE, RADIUS, SOLID,

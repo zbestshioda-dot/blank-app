@@ -102,6 +102,7 @@ const ACHIEVEMENTS = [
   { id: 'st_tonkla', r: 4, c: null, stat: 'story_tonkla', n: 1, title: 'ผู้เล่นคนที่ 2', desc: 'ช่วยต้นกล้าจนจบเรื่อง "ตู้เกมหมายเลขศูนย์"' },
   { id: 'st_mprang', r: 4, c: null, stat: 'story_mprang', n: 1, title: 'พี่เงาคนที่สอง', desc: 'ช่วยน้องมะปรางจนจบเรื่อง "พี่เงา"' },
   // 🏗️ building the town together (stat 'built' = baht donated in total)
+  { id: 'works1', r: 3, c: null, stat: 'works', n: 200, title: 'ช่างของเมือง', desc: 'ส่งของช่วยสร้างเมืองครบ 200 แต้มช่าง' },   // 🏪 server/works.js TITLE
   { id: 'build1', r: 3, c: null, stat: 'built', n: 100000, title: 'ผู้ร่วมสร้างเมือง', desc: 'ลงขันสร้างเมืองรวม 100,000 LC' },
   { id: 'build2', r: 5, c: null, stat: 'built', n: 1000000, title: 'เสาหลักของเมือง', desc: 'ลงขันสร้างเมืองรวม 1,000,000 LC' },
   { id: 'build3', r: 7, c: null, stat: 'built', n: 10000000, title: 'ผู้สร้างตำนานเมือง', desc: 'ลงขันสร้างเมืองรวม 10,000,000 LC' },

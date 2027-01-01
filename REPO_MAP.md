@@ -161,6 +161,7 @@
 |---|---|---|---|
 | เควสต์และความสำเร็จ | เควสต์รายวัน พาสปอร์ตเมือง ฉายา | `quests.js` `back.js` `passport.js` `town_titles.js` `town_mood.js` | `today.js` (แท็บ วันนี้) `backview.js` (มีอะไรรออยู่) `questbook.js` `medals.js` |
 | เรื่องของเมืองสัปดาห์นี้ | บทของฉัน ของที่เมืองช่วยกัน โหวต งานวันเสาร์ รถเข็นป้าแดง | `weekstories.js` (เนื้อเรื่อง) `townweek.js` (กฎ) `town_week.js` | `weekview.js` |
+| สร้างเมืองด้วยของ | ศาลาตลาดริมน้ำ ส่งไม้ ผ้า หอย อาหาร แต้มช่าง | `works.js` (กฎ) `town_works.js` | `worksview.js` |
 | ตู้เกมของต้นกล้า | ตู้หน้าเกมเซ็นเตอร์ เกม 2 เกมสลับสัปดาห์ กระดานคะแนน PLAYER 0 | `cab.js` (กฎ) `town_cab.js` | `cabview.js` `cabgames.js` |
 | แคปซูลเวลา | จดหมายถึงตัวเองหรือเพื่อน ฝัง 31 ธ.ค. เปิด 31 ม.ค. | `capsule.js` (กฎ) `town_capsule.js` | `capsuleview.js` |
 | แขกที่มาสวน | ชาวเมืองแวะมาตอนไม่อยู่ ทิ้งของไว้ สมุดแขก | `guests.js` (กฎ คำพูด) `town_guests.js` | `guestview.js` |

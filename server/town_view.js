@@ -185,7 +185,7 @@ function worldView() {
     houses: houses.map((h, i) => [h ? h.name : '', h ? comfort(h) : 0, h ? furnOf(h).filter(k => !h.fpos?.[k] || h.fpos[k][0]).slice(0, 600) : [], h ? h.houseSale || 0 : 0, h ? h.houseRent || 0 : 0, tenants[i] ? tenants[i].name : '', tenants[i] ? tenants[i].rent.until : 0, h ? h.fpos || {} : {}, h ? h.hlv || 0 : 0, h ? h.yz || [] : [], h ? h.ycrops || {} : {}, h?.hown ? HU.lvOf(h, D.HOME_LV) : -1, h?.hown ? h.hown.tier : 0, h ? h.id : 0, h ? h.hdeco || {} : {}, h ? aqShown(h) : [], h ? famShown(h) : 0, h?.gdn > now() ? h.gdn : 0, town.henOut(h), h?.pk?.t > now() ? h.pk.t : 0, h ? town.petsHome(h) : []]),
     chairs: chairs.map(c => c ? c.name : ''),
     condo: condoUnits.map(o => o ? [o.name, o.condo?.style || 'min', o.condo?.no || ''] : 0),
-    ev: town.event ? { id: town.event.id, text: town.event.text, until: town.event.until } : null, lb, lbf: lbfCache, lbc: lbcCache, sk: stockView(), fo: town.fishOrders, hot: hotItems(), stalls: [...stalls.values()].filter(s => s.items.length > 0).map(s => ({ l: String(s.id), n: s.name, sign: s.sign, th: s.theme || 'classic', x: +s.x.toFixed(1), y: +s.y.toFixed(1), c: s.items.length })),
+    ev: town.event ? { id: town.event.id, text: town.event.text, until: town.event.until } : null, lb, lbf: lbfCache, lbc: lbcCache, sk: stockView(), fo: town.fishOrders, hot: hotItems(), stalls: [...stalls.values()].filter(s => s.items.length > 0 && !s.until).map(s => ({ l: String(s.id), n: s.name, sign: s.sign, th: s.theme || 'classic', x: +s.x.toFixed(1), y: +s.y.toFixed(1), c: s.items.length })),
   };
 }
 function marketView() {

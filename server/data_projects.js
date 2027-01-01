@@ -20,6 +20,9 @@ const PROJ_PLACE = {
   wheel: { cx: 87.6, by: 122.6, w: 7, solid: [[85, 121, 90, 122]] },   // on the lawn by the sea
   clock: { cx: 44.6, by: 30.5, w: 3.6, solid: [[43, 29, 45, 29]], hide: [42.6, 28.5, 46.1, 30.6], fade: 1 },   // replaces the bench at the top of the fountain plaza (hide: props/seats in this box go away)
 };
+// 🏪 what the town builds with goods (server/works.js): cx / by / w like above, solid = its floor (closed from the first day, town_works.js). Drawn by public/worksview.js
+const WORK_PLACE = { market: { cx: 8.5, by: 66, w: 5, solid: [[6, 64, 10, 65]] } };   // on the lawn by the lake, before the mayor's residence
+STATIONS.push({ id: 'works_market', type: 'works', label: 'ศาลาตลาดริมน้ำ', icon: '🏪', x: 8.5, y: 66.4, r: 2.6, area: 'town' });
 STATIONS.push({ id: 'proj_box', type: 'proj', label: 'กล่องระดมทุนสร้างเมือง', icon: '🏗️', x: 52.5, y: 38.5, r: 1.6, area: 'town' });
 // ================================================================= real-town look, round 8: the bare lawns get groves of shade trees
 // (only deep inside a lawn, 2 tiles clear of every path, prop, station and project site, so no walk is blocked), and the big
@@ -73,5 +76,5 @@ const TREATS = {
 const FIREWORKS = { s: { name: 'ดอกเล็ก', price: 500, n: 4, dur: 3 }, m: { name: 'ชุดใหญ่', price: 5000, n: 12, dur: 7 }, l: { name: 'มหาพลุ', price: 50000, n: 40, dur: 15 } };
 const COOK = { chop: 2.5, fry: 3, boil: 5, grill: 4, window: { boil: 20, grill: 15 }, grillMax: 3 };   // made easier: quicker chop/fry, much longer before boil/grill burns
 
-return { AUC_LOTS, COOK, FIREWORKS, PROJECTS, PROJ_PLACE, RINGS, TREATS };
+return { AUC_LOTS, COOK, FIREWORKS, PROJECTS, PROJ_PLACE, RINGS, TREATS, WORK_PLACE };
 };

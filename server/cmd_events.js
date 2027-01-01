@@ -49,6 +49,7 @@ module.exports = town => {
     mayor: (a, m) => { if (a.down) return; if (!cd(a, 'mayor', 400, true)) return; return mayorOp(a, m); },
     coop: (a, m) => send(a, coopView(a)),
     ghost: (a, m) => ghostBoard(a),
+    works: (a, m) => town.worksOp(a, m),   // 🏪 building the town with goods
     proj: (a, m) => m.op === 'give' ? projGive(a, m) : m.op === 'use' ? projUse(a, m) : send(a, projView(a)),
     fcbait: (a, m) => {                        // 🪱 contest bait: only while the contest runs, 5 for 250 LC
       if (!town.fc || now() > town.fc.end) return toast(a, 'เหยื่อแข่งตกปลาขายเฉพาะช่วงแข่ง (ทุกวัน 20:00)', '🪱', false);
