@@ -75,6 +75,7 @@
 | ล็อกอิน | สมัคร รหัส ลืมรหัส หน้าโหลด | `auth.js` `loginhelp.js` `town_login.js` `bangrachan.js` (เกมที่ 3 ที่ `/bangrachan/` + วัดผล) `ngiap.js` (เกมที่ 4 Last life ที่ `/ngiap/` + วัดผล) `rerkdee.js` (เว็บดูดวง ฤกษ์ดี ที่ `/rerkdee/`) | `loginform.js` `loginscreen.js` `loginfolk.js` `logincat.js` `loadscr.js` `loadwalk.js` `promovideo.js` `gamepick.js` (เลือกเกมจากแบนเนอร์) |
 | โบนัสเข้าเกม | ล็อกอินรายวัน กิจกรรม 7 วัน จดหมายของขวัญสิ้นปี | `yeargift.js` | `intro.js` `loginevent.js` `pickgift.js` |
 | สอนผู้เล่นใหม่ | ฉากเปิด เป้าหมายแรก ป้าย 3 ทาง คำใบ้ | `newbie.js` `coach.js` `onboard.js` `nextgoal.js` `tguide.js` `freehome.js` | `newscene.js` `coach.js` `onboard.js` `nextgoal.js` `homeway.js` `knowhow.js` |
+| ป้ายอีกนิดเดียว | สิ่งที่ใกล้เสร็จที่สุด 1 อย่าง สำหรับคนเล่นเก่า | | `nearly.js` |
 | ที่มาของผู้เล่น | วัดว่ามาจากลิงก์ไหน | `acquisition.js` | – |
 
 ### โลกและภาพ
@@ -152,7 +153,7 @@
 | แก๊ง | ฐาน ย่าน ธนาคารแก๊ง ยุบแก๊ง | `district.js` `ghq.js` `gdecor.js` `gstyle.js` `gdisband.js` `town_gangs.js` | `gang.js` `gangview.js` |
 | นายกและเมือง | เลือกตั้ง สร้างเมือง เป้าหมายร่วม | `mayor.js` `mayorperk.js` `vote.js` `coop.js` `town_mayor.js` `town_square.js` `data_projects.js` | `election.js` `projview.js` |
 | กระดานและข่าว | คำขอประจำวัน หนังสือพิมพ์ | `board.js` `paper.js` `town_events.js` | `bboard.js` `paper.js` |
-| อันดับ | เศรษฐี ปลา อาชีพ คู่แข่งในอันดับ | `ranks.js` `rivals.js` `town_weekly.js` | `rankview.js` |
+| อันดับ | เศรษฐี ปลา อาชีพ คู่แข่งในอันดับ | `ranks.js` `rivals.js` `town_weekly.js` `weekranks.js` `town_ranks.js` (แท็บสัปดาห์นี้) | `rankview.js` |
 | ผู้เล่น AI | ตัวละครที่ทำให้เมืองไม่เงียบ | `bots.js` | – |
 
 ### กิจกรรมและของสะสม
@@ -163,7 +164,7 @@
 | ตู้เกมของต้นกล้า | ตู้หน้าเกมเซ็นเตอร์ เกม 2 เกมสลับสัปดาห์ กระดานคะแนน PLAYER 0 | `cab.js` (กฎ) `town_cab.js` | `cabview.js` `cabgames.js` |
 | แคปซูลเวลา | จดหมายถึงตัวเองหรือเพื่อน ฝัง 31 ธ.ค. เปิด 31 ม.ค. | `capsule.js` (กฎ) `town_capsule.js` | `capsuleview.js` |
 | แขกที่มาสวน | ชาวเมืองแวะมาตอนไม่อยู่ ทิ้งของไว้ สมุดแขก | `guests.js` (กฎ คำพูด) `town_guests.js` | `guestview.js` |
-| ไก่กับโอ่งดอง | เล้าไก่ในสวนบ้าน ไข่ตอนเช้า โอ่งดองกับสูตรลับ | `hens.js` (กฎ ราคา สูตร) `town_hens.js` | `henview.js` (หน้าต่างฉากไก่ + ไก่เดินในสวน) |
+| ไก่กับโอ่งดอง | เล้าไก่ในสวนบ้าน ไข่ตอนเช้า โอ่งดองกับสูตรลับ | `hens.js` (กฎ ราคา สูตร) `town_hens.js` | `henview.js` `henhand.js` (ลุงขัน คนเลี้ยงไก่) (หน้าต่างฉากไก่ + ไก่เดินในสวน) |
 | ลานเพื่อนบ้าน | ปิ่นโตส่งต่อ จริงสองหลอกหนึ่ง ให้อาหารไก่แทนเพื่อน วงชาบูสองทุ่มครึ่ง (หม้อข้างลานน้ำพุ) | `pinto.js` `tales.js` `townpot.js` (กฎ) `town_neigh.js` | `neighview.js` |
 | ลิงก์ชวนเพื่อนนอกเกม | ลิงก์นัดกินชาบู โปสการ์ดหาเพื่อนที่หายไป หน้าคำเชิญบนหน้าล็อกอิน รูปตัวอย่างในแชท | `invite.js` `postcard.js` (กฎ) `town_card.js` | `inviteview.js` |
 | คืนข้ามปี รูปหมู่ | หม้อข้ามปี (กฎอยู่ใน townpot.js) ถ่ายรูปหมู่หลังพลุ หน้าต่างรูป แชร์รูป | `nyphoto.js` (กฎ) `town_nyphoto.js` | `nyphoto.js` |
@@ -172,7 +173,7 @@
 | ของประจำวัน | 3 วันแรก หนังสือพิมพ์เช้า ตลาดนัดกลางคืน รถเมล์ผี | `town_guide.js` | `daily.js` `townfolk.js` `eggpage.js` `folktalk.js` `casinoview.js` `barview.js` `merit.js` `showcase.js` `sharecard.js` `persona.js` `townscene.js` `baginfo.js` |
 | พี่เลี้ยงมือใหม่ | สมุดคู่ของคนที่มาด้วยโค้ดเพื่อน | `mentor.js` `town_mentor.js` | `mentorview.js` |
 | สมุดสะสม | สมุดชีวิต สมุดเที่ยวเมือง | `lbook.js` `tour.js` | `lbook.js` `fishbook.js` `fishcompview.js` `tour.js` |
-| สมุดบันทึกชีวิต | รูปวันสำคัญของผู้เล่น จดให้เอง แชร์หรือซ่อนได้ อยู่ในหน้าเรื่องราวของสมุดชีวิต | `diary.js` (กฎ) `town_diary.js` | `lifediary.js` |
+| เรื่องของฉัน (หน้าในสมุดชีวิต) | รูปวันสำคัญของผู้เล่น จดให้เอง แชร์หรือซ่อนได้ อยู่ในหน้าเรื่องราวของสมุดชีวิต | `diary.js` (กฎ) `town_diary.js` | `lifediary.js` |
 | มหาวิทยาลัย | 13 คาบเรียนเป็นเกม | `uni.js` `study.js` | `schoolview.js` `classroom.js` `classgames.js` `classgames2.js` `classgames3.js` |
 | สวนสนุกและกีฬา | เครื่องเล่น งานวัด ฟุตบอล ยิม สระน้ำ | `keeper.js` `gymbeat.js` `pool.js` `town_football.js` `town_bar.js` | `amusement.js` `fair.js` `football.js` `gymgame.js` |
 | ผจญภัย | ถ้ำสมบัติ ป่าพิษ บ้านผีสิง | `dungeon.js` `toxic.js` `town_toxic.js` `haunt.js` `town_haunt.js` | `cave.js` `haunted.js` `zombie.js` (ซอมบี้ป่าพิษ การ์ดกลางจอ `znCard`) |
@@ -217,7 +218,7 @@
 - **ลำดับสำคัญ** ไฟล์หลังทับไฟล์ก่อน กฎใหม่ของหน้าต่างไหนใส่ในไฟล์ของหน้าต่างนั้น ห้ามใส่ใน `style.css`
 - ไฟล์ใหม่ = สร้างใน `public/css/` แล้วเพิ่มหนึ่งบรรทัด `/*#part css/ชื่อ.css*/` ท้าย `style.css` และใส่ชื่อที่นี่
 - ใน `url()` เขียนเส้นทางเหมือนอยู่ใน `public/` เช่น `url(assets/…)`
-- ชื่อเดียวกับไฟล์ `.js` ของมัน: `gacha.css` `auctionview.css` `mentorview.css` `fishbook.css` `newscene.css` `loginform.css` `nextgoal.css` `shopview.css` `paper.css` `lbook.css` `lifediary.css` `contacts.css` `phone.css` `gangbase.css` `tour.css` `breedview.css` `founder.css` `shift.css` `bboard.css` `possess.css` `godview.css` `cave.css` `memlock.css` `lifework.css` `passview.css` `libraryview.css` `projview.css` `craftview.css` `cookview.css` `soilview.css` `decoview.css` `goddata.css` `hospitalview.css` `policegames.css` `typegame.css` `officeview.css` `schoolview.css` `icu.css` `staffview.css` `gymgame.css` `albumview.css` `storegames.css` `pickgift.css` `gamepick.css`
+- ชื่อเดียวกับไฟล์ `.js` ของมัน: `gacha.css` `auctionview.css` `mentorview.css` `fishbook.css` `newscene.css` `loginform.css` `nextgoal.css` `nearly.css` `shopview.css` `paper.css` `lbook.css` `lifediary.css` `contacts.css` `phone.css` `gangbase.css` `tour.css` `breedview.css` `founder.css` `shift.css` `bboard.css` `possess.css` `godview.css` `cave.css` `memlock.css` `lifework.css` `passview.css` `libraryview.css` `projview.css` `craftview.css` `cookview.css` `soilview.css` `decoview.css` `goddata.css` `hospitalview.css` `policegames.css` `typegame.css` `officeview.css` `schoolview.css` `icu.css` `staffview.css` `gymgame.css` `albumview.css` `storegames.css` `pickgift.css` `gamepick.css`
 
 ไฟล์ตั้งแต่ `base.css` ถึง `popups.css` คือชั้นเก่าไล่ตามเวลา เรื่องเดียวกันอาจอยู่หลายชั้น ชั้นหลังชนะ
 

@@ -17,7 +17,7 @@ T('an old player: known dates kept, the others 0, no pile of messages', () => {
   const v = DI.view(a).p; assert.strictEqual(v[0].k, 'start'); assert.ok(v.every((e, i) => i < 2 || (v[i - 1].t || 0) <= (e.t || 0)), 'in the order of the life');
 });
 T('what is over stays written; the player can hide a page and bring it back', () => {
-  const a = { created: t - 3 * DAY, spouse: { login: 'x', name: 'มะลิ', since: t - DAY }, vehicles: ['escoot'] }; DI.check(a, t, X, face); a.spouse = null; a.vehicles = [];
+  const a = { created: t - 3 * DAY, spouse: { login: 'x', name: 'มะลิ', since: t - DAY }, vehicles: ['escoot'] }; DI.check(a, t, X, face); a.spouse = null; a.vehicles = [];   // save-ok (a made-up player)
   DI.check(a, t + 1, X, face); const w = 'wed:' + (t - DAY); assert.ok(keys(a).includes(w) && keys(a).includes('car'));
   assert.ok(DI.hide(a, w)); a.spouse = { login: 'x', name: 'มะลิ', since: t - DAY }; assert.deepStrictEqual(DI.check(a, t + 2, X, face), []); assert.strictEqual(DI.view(a).hid, 1); assert.ok(!DI.view(a).p.some(e => e.k === w));
   assert.ok(!DI.hide(a, 'start')); assert.ok(DI.hide(a, '')); assert.strictEqual(DI.view(a).hid, 0);

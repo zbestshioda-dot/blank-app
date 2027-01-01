@@ -74,7 +74,7 @@ function ldDraw(c) {
 }
 const ldBind = root => root.querySelectorAll('canvas[data-ld]').forEach(ldDraw);
 // ---------- the picture to share (sharecard.js draws the rest of the card)
-const ldShareText = o => { const w = ldOf(o.e); return { title: w.t, sub: o.e.t ? ldDay(o.e) : 'บันทึกชีวิตของฉัน', bg: ['#6b3f1d', '#d9a15a'] }; };
+const ldShareText = o => { const w = ldOf(o.e); return { title: w.t, sub: o.e.t ? ldDay(o.e) : 'เรื่องของฉัน', bg: ['#6b3f1d', '#d9a15a'] }; };
 async function ldShareDraw(g, o) {
   const t = lbCv(1240, 900), q = t.getContext('2d'); for (let i = 0; i < 25 && !ldPaint(q, o.e, 1240, 900, 1); i++) await new Promise(r => setTimeout(r, 120));
   g.save(); g.translate(540, 560); g.rotate(-.025); g.shadowColor = 'rgba(40,18,4,.5)'; g.shadowBlur = 26; g.shadowOffsetY = 12; g.fillStyle = '#fffdf7'; g.fillRect(-335, -250, 670, 500); g.shadowColor = 'transparent'; g.imageSmoothingQuality = 'high'; g.drawImage(t, -315, -230, 630, 457); g.restore(); t.width = 0;

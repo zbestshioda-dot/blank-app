@@ -75,8 +75,9 @@ const homeKing = a => (a.homeKing || 0) > now();
 const cfKing = a => (a.cfKing || 0) > now();
 const phKing = a => (a.phKing || 0) > now();   // 📸 last week's most photo stars   // 👨‍🍳 last week's most stars in the kitchen   // 🏡 last week's most-liked home wears the title for 7 days   // 🎣 yesterday's fishing contest winner wears the title for a day
 // 🏆 contest titles (weekly / daily winners): the player picks which one shows (a.kpick), 'none' = their own title instead
-const KINGS = [['fc', fcKing, '🎣 ราชาตกปลา'], ['home', homeKing, '🏡 บ้านสวยที่สุดในเมือง'], ['cp', cpKing, '👑 คู่รักแห่งเมือง'], ['dg', dgKing, '🗝️ นักล่าสมบัติ'], ['rich', richKing, '💰 เศรษฐีอันดับ 1 ของเมือง'], ['cf', cfKing, '👨‍🍳 เชฟประจำสัปดาห์'], ['ph', phKing, '📸 ช่างภาพประจำสัปดาห์']];
-const kingsOf = a => KINGS.filter(([, on]) => on(a)).map(([k, , t]) => [k, t]);
+// a.wkKing = [until, 1–3]: one of the three who brought the most for the story of last week (town_week.js)
+const KINGS = [['fc', fcKing, '🎣 ราชาตกปลา'], ['home', homeKing, '🏡 บ้านสวยที่สุดในเมือง'], ['cp', cpKing, '👑 คู่รักแห่งเมือง'], ['dg', dgKing, '🗝️ นักล่าสมบัติ'], ['rich', richKing, '💰 เศรษฐีอันดับ 1 ของเมือง'], ['cf', cfKing, '👨‍🍳 เชฟประจำสัปดาห์'], ['ph', phKing, '📸 ช่างภาพประจำสัปดาห์'], ['wk', a => (a.wkKing?.[0] || 0) > now(), a => `🏮 คนปั้นเมืองอันดับ ${a.wkKing[1]}`]];
+const kingsOf = a => KINGS.filter(([, on]) => on(a)).map(([k, , t]) => [k, typeof t === 'function' ? t(a) : t]);
 const kingTitle = a => { const ks = kingsOf(a); if (!ks.length || a.kpick === 'none') return ''; return (ks.find(([k]) => k === a.kpick) || ks[0])[1]; };
 const titleBase = a => adminTitle(a) ? ADMIN_TITLE : town.isMayor(a) ? '🏛️ นายกเมือง' : kingTitle(a) || myTitle(a)?.title || '';
 const titleOf = a => { const t = titleBase(a), s = !a.hideSp && a.spouse; return s ? (t ? t + '\n' : '') + `${D.RINGS[s.ring]?.icon || '💞'} ${MR.tier(s.lp || 0).name}ของ ${s.name}` : t; }   // 💞 married: the ring and the partner's name on a line of their own (\n: the page draws two short lines, not one long one)

@@ -274,6 +274,7 @@ function onTap(sx, sy) {
   if (hpTap(wx, wy)) return;   // 🏠 homepets.js
   if (GZ.a && gzTap(wx, wy)) return;   // 🧟 gardzombie.js
   if (PKR.a && pkTap(wx, wy)) return;   // 🧺 picker.js
+  if (HHD.a && hhTap(wx, wy)) return;   // 🐓 henhand.js
   if (HNY.near.length && hnTapY(wx, wy)) return;   // 🐔 henview.js
   if (FM.act.length && fmTap(wx, wy)) return;   // 💍 family.js
   let hit = null, hd = .8;

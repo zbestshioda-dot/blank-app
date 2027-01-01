@@ -2,8 +2,8 @@
 /* 🏆 the ranks window (24 Dec, user ask): the top three stand on marble pedestals as they look in town, everyone else in rows below.
    (part of game.js: the server puts this file back at its `//#part rankview.js` line, inside game.js's wrapper) Look = public/css/rankview.css */
 function rankPanel(p) {
-  const rt = p.rt || 'rich', T = (k, t) => [k, '', t, { fn: 'qtab', set: { rt: k } }];
-  return `<h2>อันดับ</h2><div class="fk rk">${fkTabBar([T('rich', 'เศรษฐี'), T('fish', 'นักตกปลา'), T('job', 'แต่ละอาชีพ')], rt)}${rt === 'job' ? rkJobs() : rkTop(rt)}
+  const rt = p.rt || (p.tab === 'week' ? 'week' : 'rich'), T = (k, t) => [k, '', t, { fn: 'qtab', set: { rt: k } }];
+  return `<h2>อันดับ</h2><div class="fk rk">${fkTabBar([T('rich', 'เศรษฐี'), T('week', 'สัปดาห์นี้'), T('fish', 'นักตกปลา'), T('job', 'แต่ละอาชีพ')], rt)}${rt === 'job' ? rkJobs() : rt === 'week' ? rkWeek() : rkTop(rt)}
     ${fkRow('🏴', 'อันดับแก๊ง', 'แก๊งไหนแกร่งสุดในเมือง', { fn: 'openGang', set: { gtab: 'rank' } })}</div>`;
 }
 const rkGang = r => r.g ? `<span style="color:${esc(r.g.col || '')}">${esc(r.g.i || '🏴')}</span> <span data-raw>${esc(r.g.n)}</span>` : '';
@@ -21,4 +21,23 @@ function rkTop(rt) {
 function rkJobs() {
   const C = wd?.lbc || {}, ks = Object.keys(G.careers).filter(c => C[c]?.length);
   return ks.length ? `<div class="rkJ lzP">${ks.map(c => `<section>${pplPic({ bg: JB_BG[c] ?? 0, L: [{ f: { ...(C[c][0].name === me.name ? pplMe() : pplIn(C[c][0].name) || C[c][0].ch || {}), of: c }, x: 50 }], h: .9, d: .04 })}<div><b>${esc(G.careers[c].name)}</b>${C[c].map((r, i) => `<p class="${r.name === me.name ? 'me' : ''}"><i class="m${i + 1}">${i + 1}</i><span data-raw>${esc(r.name)}</span><em>Lv.${r.lv}</em></p>`).join('')}</div></section>`).join('')}</div>` : '<p class="fkNo">ยังไม่มีใครติดอันดับ</p>';
+}
+// ---- 🗓️ this week: every contest that starts again on Monday on one page (server/weekranks.js)
+let RKW = null;
+const rkMon = () => { const d = new Date(Date.now() + clockOff + 7 * 3600e3); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - 7 * 3600e3 + (7 - (d.getUTCDay() + 6) % 7) * 864e5; };
+// name, what is counted, backdrop, what the winners wear, the way there
+const RK_W = {
+  town: ['ช่วยเรื่องของเมือง', 'แต้ม', 0, '3 อันดับแรกได้ฉายาคนปั้นเมือง 7 วัน', { fn: 'open', kind: 'week' }], home: ['บ้านสวย', 'หัวใจ', 1, 'ที่ 1 ได้ฉายาบ้านสวยที่สุดในเมือง', { fn: 'openHomes' }],
+  chef: ['เชฟ', 'ดาว', 4, 'ที่ 1 ได้ฉายาเชฟประจำสัปดาห์', { fn: 'guide', key: 'kitchen' }], photo: ['ช่างภาพ', 'ดาว', 7, 'ที่ 1 ได้ฉายาช่างภาพประจำสัปดาห์', { fn: 'guide', key: 'staff_photographer' }],
+  cave: ['ลงถ้ำสมบัติ', 'ชั้น', 9, 'ที่ 1 ได้ฉายานักล่าสมบัติ', { fn: 'guide', key: 'cave' }], love: ['คู่รัก', 'แต้มรัก', 10, 'ที่ 1 ได้ฉายาคู่รักแห่งเมือง', { fn: 'openCouple' }], cab: ['ตู้เกมของเมือง', 'คะแนน', 6, '3 อันดับแรกได้เพชร', { fn: 'guide', key: 'towncab' }],
+};
+function rkWeek() {
+  if (!panel.wq || performance.now() - panel.wq > 30e3) { panel.wq = performance.now(); send({ t: 'wkrank' }); }
+  if (!RKW) return '<p class="fkNo">กำลังเปิดอันดับ…</p>';
+  const L = RKW.L.filter(([k]) => RK_W[k]).sort((a, b) => !!b[1].length - !!a[1].length), card = ([k, top, mine]) => {
+    const [t, u, bg, win, go] = RK_W[k], in3 = mine && mine[0] <= 3; if (!top.length) return '';
+    return `<section>${pplPic({ bg, L: top[0][2] ? [{ f: top[0][2], x: 50 }] : [], h: .9, d: .04 })}<div><b>${t}</b>${top.map(([n, v], i) => `<p class="${in3 && mine[0] === i + 1 ? 'me' : ''}"><i class="m${i + 1}">${i + 1}</i><span data-raw>${esc(n)}</span><em>${(+v).toLocaleString()} ${u}</em></p>`).join('')}${mine && !in3 ? `<p class="me"><i>${mine[0]}</i><span>คุณ</span><em>${(+mine[1]).toLocaleString()} ${u}</em></p>` : ''}</div><div class="rkWg"><small>${win}</small><div class="fkBt">${B('ไปเลย', go)}</div></div></section>`; };
+  const no = L.filter(x => !x[1].length);
+  return `<p class="fkTip rkWt">เริ่มนับใหม่ทุกวันจันทร์ อีก <span class="qcd" data-t="${rkMon()}"></span></p><div class="rkJ rkW lzP">${L.map(card).join('')}</div>
+    ${no.length ? `<div class="fkHd"><b>ยังไม่มีใครเริ่ม</b><small>คนแรกได้ขึ้นที่ 1 เลย</small></div><div class="fkChips rkWn">${no.map(([k]) => B(RK_W[k][0], RK_W[k][4])).join('')}</div>` : ''}`;
 }

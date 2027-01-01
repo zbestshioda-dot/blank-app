@@ -106,6 +106,7 @@ module.exports = town => {
       return send(a, { t: 'homes', book: a.homeBook || {}, host: visiting ? { id: host.id, name: host.name } : null, open: [...online.values()].filter(o => o.ws && o.hown && o.house >= 0 && !hidden(o) && !blocks(o, a)).map(o => ({ id: o.id, n: o.name, h: o.hl?.w === wk ? o.hl.n : 0, c: comfort(o), lv: HU.lvOf(o, D.HOME_LV), me: o === a ? 1 : 0 })).sort((x, y) => y.h - x.h),
         board: HM.board([...accounts.values()], wk, 10, o => ({ lv: HU.lvOf(o, D.HOME_LV), f: faceOf(o) })), prizes: HM.PRIZES, mine: a.hl?.w === wk ? a.hl.n : 0 });
     },
+    wkrank: (a, m) => { if (cd(a, 'wkrank', 400, true)) town.wkRank(a); return; },   // 🗓️ the week's contests (town_ranks.js)
     hen: (a, m) => town.henOp(a, m),   // 🐔 hens and pickling jars at home
     gst: (a, m) => town.gvOp(a, m),   // 🌼 guests in the garden
     homevisit: (a, m) => { const o = online.get(+m.id); if (!o || !o.hown || hidden(o) || blocks(o, a)) return toast(a, 'ไม่พบบ้านของคนนี้ตอนนี้', '🏘️', false); return goHome(a, o); },

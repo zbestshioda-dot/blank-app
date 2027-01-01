@@ -14,7 +14,7 @@ function look(a) {
 }
 function diaryTick(a, t, step) {
   if ((t + a.id * 61) % EVERY >= step) return; const L = look(a); if (!L.length) return;
-  send(a, DI.view(a)); toast(a, 'ติดรูปใหม่ในสมุดบันทึกชีวิตแล้ว', '📖');
+  send(a, DI.view(a)); toast(a, 'ติดรูปใหม่ในหน้า "เรื่องของฉัน" แล้ว', '📖');
 }
 function diaryOp(a, m) {
   look(a); if (m.op === 'hide' && typeof m.k === 'string' || m.op === 'all') if (DI.hide(a, m.op === 'all' ? '' : m.k)) { a.sd = true; town.dirty = true; }

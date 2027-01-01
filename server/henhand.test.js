@@ -1,0 +1,11 @@
+'use strict';
+// 🐓 node server/henhand.test.js: ลุงขัน feeds the hens and brings the eggs, also while the owner is away, never a day longer than paid
+const A = require('assert'), D = require('./data'), H = require('./hens')(D.ITEMS, D.ANY), DAY = 864e5, at = s => Date.parse(s + '+07:00'); let t = at('2027-01-01T12:00');
+const sent = [], town = { addItem: (a, id, n) => { a.inv[id] = (a.inv[id] || 0) + n; }, cd: () => 1, feed() { }, isAdmin: () => 0, markMe() { }, now: () => t, pay: (a, n) => a.money >= n && (a.money -= n, true), send: (a, m) => sent.push(m), stat() { }, toast: (a, s) => sent.push(s), YARD_FL: 9 };
+Object.assign(town, require('./town_hens')(town)); const a = { inv: {}, money: 1000, hown: 1, house: -1, furniture: ['hcoop1', 'hjar'], fpos: {} }; H.start(a, t); a.hen.L[0][0] = 'b';
+town.henOp(a, { op: 'hire' }); A.equal(a.money, 1000 - H.HAND.price); A.equal(a.inv.r_egg, 2, 'the eggs that lay there are in the bag'); A.equal(a.hen.fed, H.hday(t), 'and they are fed'); A(town.henOut(a)[2] > t);
+town.henOp(a, { op: 'hire' }); town.henOp(a, { op: 'hire' }); A.equal(a.hen.hp.t, t + 3 * DAY); A.equal(a.money, 100); town.henOp(a, { op: 'hire' }); A.equal(a.money, 100, 'no money, no day more');
+A(!H.lonely(a.hen, t + 2 * DAY), 'no neighbour is asked while he is there'); t += 20 * DAY; town.henTick(a, t); A.equal(a.inv.r_egg, 2 + 3 * 3, 'three mornings of his'); A.equal(a.hen.eggs[0][0], 3, 'the fourth waits in the nest: he had fed them, then left'); A.equal(a.hen.fed, 0, 'nobody fed them after that'); A.equal(a.hen.hp.e, 0); A.equal(town.henOut(a).length, 2);
+const n = a.inv.r_egg; town.henTick(a, t + 9000); A.equal(a.inv.r_egg, n, 'never twice'); a.money = 1e5; for (let i = 0; i < 9; i++) town.henOp(a, { op: 'hire' }); A.equal(a.hen.hp.t, t + 7 * DAY); A.equal(a.money, 1e5 - 7 * H.HAND.price, 'seven days ahead at most');
+// it never earns: what six of the best layers give a day sells for less than his pay
+const day = k => (H.HENS[k].eggs + 1) * D.ITEMS.r_egg.base * .5 + H.HENS[k].gold * D.ITEMS.gold_egg.base * .3; for (const k in H.HENS) A(day(k) * 6 < H.HAND.price * 1.2, k + ' ' + day(k) * 6); console.log('ok   ลุงขัน: paid by the day, eggs in the bag, nothing after his time, never a gain of money');

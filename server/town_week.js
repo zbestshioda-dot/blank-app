@@ -108,11 +108,17 @@ function folkHelp(s, c, t) {
   if (a) sysMail(a, `${nm(r.f)}: เห็นเมืองกำลังทำ${s.thing} เลยเอา${things}ไปช่วย บอกทุกคนว่ามาเพราะคุณ งานเปิดคืนวันเสาร์ทุ่มนึง มาด้วยกันนะ`, null, nm(r.f), 'week');
   showAll();
 }
+// 🏮 the story makes way: the three who brought the most wear the title for 7 days
+function heroes(c, t) {
+  const L = W.heroes(c, l => { const o = accounts.get(l); return !!o && !isAdmin(o); }), s = story(c.id); if (!c.open || !L.length) return;
+  L.forEach((l, i) => { const o = accounts.get(l); o.wkKing = [t + 7 * 864e5, i + 1]; o.sd = true; sysMail(o, `ขอบคุณที่ช่วยเมืองสร้าง "${s.name}" คุณช่วยมากเป็นอันดับ ${i + 1} ของเมือง ได้ฉายา คนปั้นเมืองอันดับ ${i + 1} ใช้ได้ 7 วัน`); if (o.ws) markMe(o); });
+  feed(`🏮 คนปั้นเมืองของ "${s.name}": ${L.map(l => accounts.get(l).name).join(', ')}`); town.sendRoster();
+}
 const fireworks = () => { for (const o of online.values()) send(o, { t: 'fw', k: 'm', n: S()?.host || '' }); };
 let fwAt = 0, sayAt = 0;
 function weekTick(t = now()) {
   const wk = town.week; let c = wk.cur, over = 0;
-  if (c && t >= W.ends(c)) { wk.done.push({ id: c.id, at: c.open || t, star: c.star, n: Object.keys(c.by).length, top: W.top(c) }); c = wk.cur = null; town.dirty = true; over = 1; }
+  if (c && t >= W.ends(c)) { heroes(c, t); wk.done.push({ id: c.id, at: c.open || t, star: c.star, n: Object.keys(c.by).length, top: W.top(c) }); c = wk.cur = null; town.dirty = true; over = 1; }
   if (!c) { const s = LIST.find(x => !wk.done.some(d => d.id === x.id)); if (s) { c = wk.cur = W.fresh(s, W.startAt(t)); town.dirty = true; } if (s || over) showAll(); if (!s) return; }   // (told at once: from Thursday the next story waits for Monday, and nothing else would tell them)
   if (t < c.from) return; const s = story(c.id), T = W.times(c.from), say = (n, text) => { if (c.told >= n) return; c.told = n; town.dirty = true; if (text) feed(text); };
   if (!c.goal) { const day = Math.floor((t + 7 * 36e5) / 864e5), n = [...accounts.values()].filter(x => x.login && x.login !== '__meta' && !isAdmin(x) && (x.seen || []).some(d => d >= day - 6)).length; c.goal = W.goal(s, n, c.from, t); town.paperAdd(`🎬 ${nm(s.who)}ขอแรงคนทั้งเมืองช่วยเปิด "${s.name}"`, ['npc:' + s.who]); say(1, `🎬 เรื่องของเมืองสัปดาห์นี้: ${s.name} เลือกบทของคุณได้ในหน้า "วันนี้"`); showAll(); }

@@ -63,10 +63,11 @@ const helped = (c, f, t, who, n) => { for (const k in n) c.got[k] += n[k]; (c.hp
 // their best friend among the players (P = [[name, points]]): the one they come for. Somebody who was named already only when there is no other
 const friend = (c, P) => { const L = P.filter(x => x[1] >= 10).sort((a, b) => b[1] - a[1]); return (L.find(x => !(c.hp || []).some(h => h[2] === x[0])) || L[0] || [''])[0]; };
 const top = (c, n = 40) => Object.values(c.by).sort((a, b) => b[0] - a[0]).slice(0, n).map(x => x[1]);
+const heroes = (c, ok) => Object.entries(c.by).filter(([l, x]) => x[0] > 0 && ok(l)).sort((a, b) => b[1][0] - a[1][0]).slice(0, 3).map(x => x[0]);   // who brought the most, the first three
 const inHours = (S, h) => h >= S.shop.from || h < S.shop.to;
 // the scenes that may be seen by now, and the guess: whom do most name, who was right
 const acts = (S, c, t) => (S.acts || []).filter(x => x.d === 'open' ? c.open : t >= c.from + x.d * DAY);
 const guess = (S, c) => { const n = S.quiz.o.map(() => 0); for (const i of Object.values(c.who || {})) if (n[i] !== undefined) n[i]++; return n; };
 // what the page is told about the stories beforehand: no scene, no answer, no clue
 const pub = LIST => LIST.map(({ acts, tell: _t, quiz, say: _s, ...S }) => ({ ...S, ...(acts ? { ad: acts.map(x => x.d) } : {}), ...(quiz ? { quiz: { t: quiz.t, o: quiz.o, gems: quiz.gems } } : {}) }));
-module.exports = { CAP, dayN, EASY, PTS, kinds, ends, acts, guess, pub, times, dow, monday, startAt, goal, fresh, part, winner, opens, mine, step, pick, did, room, give, help, helped, friend, top, inHours };
+module.exports = { CAP, dayN, EASY, PTS, kinds, ends, acts, guess, pub, times, dow, monday, startAt, goal, fresh, part, winner, opens, mine, step, pick, did, room, give, help, helped, friend, top, heroes, inHours };

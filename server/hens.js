@@ -6,6 +6,7 @@ const hday = t => Math.floor((t + SHIFT) / DAY), dawn = t => (hday(t) + 1) * DAY
 const COOPS = [null, { n: 2, price: 2500, name: 'เล้าไม้ไผ่' }, { n: 4, price: 25000, name: 'เล้าหลังคากระเบื้อง' }, { n: 6, price: 90000, name: 'เรือนไก่ทรงไทย' }], JARS = [0, 6000, 20000], FEED = 25, SURE = 7;   // FEED = LC a hen when there is nothing in the bag · SURE = fed so many days: one egg more
 const HENS = { w: { name: 'ไก่ขาว', price: 600, eggs: 2, gold: .015 }, b: { name: 'ไก่แดง', price: 2500, eggs: 3, gold: .015 }, s: { name: 'ไก่ดำลายจุด', price: 8000, eggs: 1, gold: .1 } };
 const NAMES = ['ข้าวปุ้น', 'ทองหยอด', 'มะยม', 'สังขยา', 'ลอดช่อง', 'ตะโก้', 'บัวลอย', 'ขนมถ้วย', 'เม็ดขนุน', 'ถั่วแปบ', 'กล้วยทอด', 'ปุยฝ้าย', 'ฝอยทอง', 'ครองแครง'];
+const HAND = { price: 300, max: 7 };                                     // 🐓 ลุงขัน, hired by the day: feeds them (his own feed) and brings the eggs in, also while the owner is away. h.hp = { t: until, n: eggs in this hire, e, g: eggs / golden ones in his basket }. Dearer than what six hens lay sell for
 const PER = 2, IN = 3, GEM = 2, ALL = 10;                               // a jar gives 2 glasses of what 3 things became · gems for a new secret, for all of them
 // the secrets: what goes in, in any order (fish = any fish that people eat) · h = what the book says about it
 const SECRET = {
@@ -23,9 +24,16 @@ module.exports = (ITEMS, ANY) => {
   const buy = (a, c = 'w') => a.hen.L.push([c, (NAMES.findIndex((_, i) => !a.hen.L.some(h => h[1] === i)) + a.hen.L.length * 5) % NAMES.length, 0]);
   function start(a, t) { a.hen = { lv: 1, L: [], fed: 0, eggs: 0, j: [0], got: {} }; buy(a); a.hen.eggs = [[HENS.w.eggs, 0]]; return a.hen; }   // the first hen has laid already: the first morning is now
   // the night is over: who was fed lays. Kept until it is collected, however long that takes; nobody starves
-  function wake(a, t, rnd = Math.random) {
-    const h = a.hen; if (!h?.fed || hday(t) <= h.fed) return false;
-    h.fed = 0; h.eggs = h.L.map(x => { x[2] = Math.min(99, x[2] + 1); const k = HENS[x[0]]; return [k.eggs + (x[2] >= SURE ? 1 : 0), rnd() < k.gold ? 1 : 0]; }); return true;
+  const helpOn = (h, t) => (h?.hp?.t || 0) > t;
+  function lay(h, rnd) { h.fed = 0; h.eggs = h.L.map(x => { x[2] = Math.min(99, x[2] + 1); const k = HENS[x[0]]; return [k.eggs + (x[2] >= SURE ? 1 : 0), rnd() < k.gold ? 1 : 0]; }); }
+  function tend(h, t) { const p = h.hp; if (h.eggs) for (const r of h.eggs) { p.e = (p.e || 0) + r[0]; p.g = (p.g || 0) + r[1]; p.n = (p.n || 0) + r[0] + r[1]; } h.eggs = 0; h.fed = hday(t); }
+  function wake(a, t, rnd = Math.random) {   // one day a turn: nobody hired = one turn at most
+    const h = a.hen; let did = false; if (!h) return false;
+    for (let i = 0; i < 60; i++) {
+      let at = t; if (h.fed) { if (hday(t) <= h.fed) break; at = (h.fed + 1) * DAY - SHIFT; lay(h, rnd); did = true; }
+      if (!helpOn(h, at)) break; tend(h, at); did = true;
+    }
+    return did;
   }
   // nest i is emptied → [eggs, gold] or null; the last one empties the row
   function collect(a, i) { const e = a.hen?.eggs, r = e && e[i]; if (!r || !(r[0] || r[1])) return null; e[i] = [0, 0]; if (!e.some(x => x[0] || x[1])) a.hen.eggs = 0; return r; }
@@ -39,13 +47,13 @@ module.exports = (ITEMS, ANY) => {
     for (const k in SECRET) if (!match(SECRET[k].in, L)) return k; const f = L.filter(id => FISH.has(id)).length, e = L.filter(egg).length; return f > 1 ? 'dong_fish' : e > 1 ? 'dong_egg' : 'dong_veg';
   }
   // 🧺 a neighbour looks after the hens of somebody who is away: the eggs wait in a basket, the hens get their food. h.bk = { e: eggs, g: golden, d: days, x: [[name, words, when]] }, three days at most
-  const lonely = (h, t) => !!h && (!h.fed || hday(t) > h.fed) && (h.bk?.d || 0) < 3;
+  const lonely = (h, t) => !!h && !helpOn(h, t) && (!h.fed || hday(t) > h.fed) && (h.bk?.d || 0) < 3;
   function care(a, n, x, t) {
     wake(a, t); const h = a.hen; if (!lonely(h, t)) return false; const b = h.bk ||= { e: 0, g: 0, d: 0, x: [] };
     if (h.eggs) for (const r of h.eggs) { b.e += r[0]; b.g += r[1]; } h.eggs = 0; h.fed = hday(t); b.d++; b.x.push([n, x, t]); return true;
   }
   const near = (L, got) => Object.keys(SECRET).some(k => !got[k] && match(SECRET[k].in, L) === 1);   // one thing short of a secret not found yet
   const ready = (j, t) => !!j && hday(t) > j[1];
-  return { hday, dawn, COOPS, JARS, FEED, SURE, HENS, NAMES, PER, IN, GEM, ALL, SECRET, veg, fits, buy, start, wake, collect, feedOf, brew, near, ready, lonely, care };
+  return { HAND, helpOn, hday, dawn, COOPS, JARS, FEED, SURE, HENS, NAMES, PER, IN, GEM, ALL, SECRET, veg, fits, buy, start, wake, collect, feedOf, brew, near, ready, lonely, care };
 };
 Object.assign(module.exports, { hday, dawn });
