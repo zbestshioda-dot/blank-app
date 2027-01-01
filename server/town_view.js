@@ -93,10 +93,12 @@ function sendRosterNow() {
   rosterQ = null;
   const all = [...online.values()].flatMap(a => { try { return [{ ...pubInfo(a), x: a.x, y: a.y, f: a.f, _h: hidden(a) }]; } catch (e) { town.logErr('roster · ' + (a.login || a.name), e); return []; } }), npc = npcs.filter(npcVisible).map(npcInfo);
   const pub = JSON.stringify({ t: 'roster', players: all.filter(p => !p._h).concat(npc) });
+  const ais = new Set([...online.values()].filter(a => a.ai).map(a => a.id)), red = p => ais.has(p.id) ? { ...p, ai: 1 } : p; let adm = '';   // 🔴 which are the town's own players: told to admins only
   for (const o of online.values()) {
     if (o.ws?.readyState !== 1) continue;
     if (changedPhones.size && o.contacts?.some(c => changedPhones.has(c.p))) o.meDirty = true;
-    if (hidden(o)) o.ws.send(JSON.stringify({ t: 'roster', players: all.filter(p => !p._h || p.id === o.id).concat(npc) }));   // you still see yourself
+    if (hidden(o)) o.ws.send(JSON.stringify({ t: 'roster', players: all.filter(p => !p._h || p.id === o.id).map(isAdmin(o) ? red : p => p).concat(npc) }));   // you still see yourself
+    else if (ais.size && isAdmin(o)) o.ws.send(adm ||= JSON.stringify({ t: 'roster', players: all.filter(p => !p._h).map(red).concat(npc) }));
     else o.ws.send(pub);
   }
   changedPhones.clear();

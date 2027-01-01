@@ -2,10 +2,10 @@
 /* 👥 what the phone's windows share (23 Dec, user-set: pretty and fun to use): faces of other players, a picture of several characters standing together, and the closer look that slides up over a window.
    (part of game.js: the server puts this file back at its `//#part people.js` line, inside game.js's wrapper) Look = public/css/phone_windows.css */
 // somebody's face: f = { g, lk, of } as the server sends it (CTC.face in server/contacts.js) · 'me' · a friend's phone number
-const pplFace = (f, n, dot = '') => ctcFace(f && typeof f === 'object' ? JSON.stringify(f) : f || '', n, dot);
+const pplFace = (f, n, dot = '') => ctcFace(f && typeof f === 'object' ? JSON.stringify(f) : f || '', n, dot + (f?.ai ? ' aib' : ''));
 const pplMe = () => ({ g: me.gender, lk: me.look || {}, of: P.get(myId)?.of || '', pic: myPic || 0, avp: myAvp });
 // another player's face from the town list: with their profile picture (photo or picked character), which the small round faces show first (ctcPaint in contacts.js)
-const pplOf = o => ({ g: o.g, lk: o.lk || {}, of: o.of || '', pic: o.pic || 0, avp: o.avp || '' });
+const pplOf = o => ({ g: o.g, lk: o.lk || {}, of: o.of || '', pic: o.pic || 0, avp: o.avp || '', ...o.ai ? { ai: 1 } : {} });   // ai: only an admin's page ever gets it (red dot)
 // a player who is in town right now, by name (chat lines and ranks only carry the name)
 const pplIn = n => { for (const o of P.values()) if (!o.npc && o.name === n) return pplOf(o); return null; };
 // several characters side by side: o = { bg: a backdrop of scenes.js, L: [{ f: face, n: name, m: what a tap does }], h: how tall they stand (share of the picture), d: how far their feet are below it }

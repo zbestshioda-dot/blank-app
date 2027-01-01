@@ -4,11 +4,9 @@
 // Never in a number, a rank, a record, a prize or the "ออนไลน์" count: whoever lists people asks town.people() (no a.ai in it). They write nothing and trade nothing. An admin sees 🤖 on the profile. ON = false: all go home.
 const D = require('./data'), G = require('./mategoals'), ML = require('./matelearn'), STEPS = require('./steps'), crypto = require('crypto');
 // MATES=0 switches them off; MATES_FAST=8: thinks, waits and comes in 8 times faster (tests)
-const ON = process.env.MATES !== '0', FAST = +process.env.MATES_FAST || 1, CAST = 24, MAX = 6, MIN_ = 60e3, H = 3600e3, { ST, GOALS } = G, ROOM = Object.fromEntries(D.ROOMS.map(r => [r.id, r])), rnd = (a, b) => a + Math.random() * (b - a), pick = L => L[Math.floor(Math.random() * L.length)];
-// 🏷️ they think up their own name
-const NM = { f: ['มิ้น', 'พลอย', 'แพร', 'ฟ้า', 'ใบเตย', 'น้ำหวาน', 'ข้าวฟ่าง', 'ไอซ์', 'แนน', 'เฟิร์น', 'Praew', 'Mook', 'Baitoey', 'Fern', 'Nene'], m: ['ต้น', 'อาร์ม', 'เก่ง', 'โอ๊ต', 'บอส', 'กอล์ฟ', 'ภูมิ', 'ปอนด์', 'นัท', 'แบงค์', 'Boss', 'Arm', 'Kong', 'Nut', 'Tor'], x: ['ปลาทู', 'หมูกรอบ', 'ข้าวปั้น', 'ชานม', 'ไข่ตุ๋น', 'แมวส้ม', 'กะทิ', 'Mochi', 'Latte', 'Kitty'] };
-const TAIL = ['', '', 'จัง', 'คุง', 'ซี่', 'น้อย', 'จ้า', '99', '_TH', 'z', 'zz', '2k', '07', 'xx', ' ใจดี', 'มาแล้ว', 'สายชิล', '.ig'];
-const naming = (g, r = Math.random) => { const q = L => L[Math.floor(r() * L.length)], n = q(r() < .3 ? NM.x : NM[g]); return ((r() < .12 && /[ก-๙]/.test(n) ? 'น้อง' : '') + n + q(TAIL)).slice(0, 16); };
+const ON = process.env.MATES !== '0', FAST = +process.env.MATES_FAST || 1, BUSY = 12, MIN_ = 60e3, H = 3600e3, { ST, GOALS } = G, ROOM = Object.fromEntries(D.ROOMS.map(r => [r.id, r])), rnd = (a, b) => a + Math.random() * (b - a), pick = L => L[Math.floor(Math.random() * L.length)];
+// no ceiling on how many (owner, 2 Jan). Only when their thinking takes more than BUSY ms of a 100 ms tick does nobody more come in until it is quicker: real players never lag for them
+const { naming } = require('./matenames');   // they think up their own name
 // ⏳ how long they play and stay away: a few minutes, an evening, days; nobody keeps hours
 const playMs = (r = Math.random) => Math.exp(Math.log(4) + r() * Math.log(75)) * MIN_;   // 4 min … 5 h, half under 35 min
 const awayMs = (r = Math.random) => { const x = r(); return x < .3 ? (4 + r() * 50) * MIN_ : x < .6 ? (1 + r() * 6) * H : x < .92 ? (8 + r() * 24) * H : (2 + r() * 5) * 24 * H; };
@@ -21,7 +19,7 @@ const {
   SPEED, accounts, areaId, buildingOpen, dayKey, gdirty, isAdmin, login, now, online, onMessage, speedOf, walkableIn,
 } = town;
 const L = () => town.mates.L ||= ML.fresh(), B = new Map(), mem = new WeakMap(), ais = () => [...accounts.values()].filter(a => a.ai), walk = () => walkableIn('town');
-let shoreL = null, warmI = 0, lookAt = 0, gateAt = now() + 20e3 / FAST, fadeAt = now() + H, popAt = 0, pop = {}, last = now();
+let load = 0, shoreL = null, warmI = 0, lookAt = 0, gateAt = now() + 20e3 / FAST, fadeAt = now() + H, popAt = 0, pop = {}, last = now();
 
 // 🧠 what this real player is doing just now → sums
 function doing(o) {
@@ -117,7 +115,7 @@ function body(b, t) {
   for (let i = 0; i < 4; i++) { if (!b.step) { const q = b.run.next(); if (q.done) { b.run = null; b.warm = t - b.t0 + rnd(.8, 6) * 1000 / FAST; return; } b.step = q.value; } if (!stepDone(b, b.step, t)) return; b.step = null; }
 }
 
-// 🚪 in and out. A new face now and then, one at a time, until the cast is full
+// 🚪 in and out. A new face now and then, one at a time,
 function socket() {
   const WANT = /^\{"t":"(hc|fix|mt|mq|mini|mtw|dtest|req|loginfail|newchar)"/, ws = { readyState: 1, ip: '127.0.0.1', ev: {}, fx: 0, ping() { }, on() { }, close() { ws.readyState = 3; }, terminate() { ws.readyState = 3; }, send(s) { if (typeof s !== 'string' || !WANT.test(s)) return; const m = JSON.parse(s); if (m.t === 'fix') ws.fx = m.fx || 0; ws.ev[m.t] = m; } };
   return ws;
@@ -135,20 +133,21 @@ function leave(b, t) { const a = b.a; b.ws.readyState = 3; B.delete(a); if (a.ws
 // how lively this hour really is, 0…1 (1 = the fullest hour of the day, or nothing known yet)
 function hourPull(t) { const S = Array.from({ length: 24 }, () => [0, 0]), h = x => new Date(x + 7 * H).getUTCHours(); for (const [ts, n] of town.onLog) { const e = S[h(ts * 1000)]; e[0] += n; e[1]++; } const A = S.map(([s, c]) => c ? s / c : 0), top = Math.max(...A); return top && S[h(t)][1] ? Math.max(.25, A[h(t)] / top) : 1; }
 function gate(t) {
-  gateAt = t + rnd(25, 110) * 1000 / FAST; if (!ON) { for (const b of [...B.values()]) leave(b, t); return; }
-  const tired = [...B.values()].find(b => t > b.until && !b.a.mis && !b.a.fun || t > b.until + 20 * MIN_); if (tired) return leave(tired, t);
-  const S = ais(), M = town.mates; if (B.size >= MAX) return;
-  if (S.length < CAST && t > (M.newAt || 0)) { M.newAt = t + (S.length < 3 ? rnd(15, 60) * MIN_ : rnd(2, 11) * H) / FAST / FAST; gdirty(); return newcomer(); }
+  gateAt = t + rnd(25, 110) * 1000 / FAST / (1 + ais().length / 60); if (!ON) { for (const b of [...B.values()]) leave(b, t); return; }
+  const tired = [...B.values()].filter(b => t > b.until && !b.a.mis && !b.a.fun || t > b.until + 20 * MIN_); for (const b of tired.slice(0, 1 + B.size / 20)) leave(b, t); if (tired.length) return;
+  const S = ais(), M = town.mates; if (load > BUSY) return;
+  if (t > (M.newAt || 0)) { M.newAt = t + (S.length < 3 ? rnd(15, 60) * MIN_ : rnd(1, 5) * H) / FAST / FAST; gdirty(); return newcomer(); }
   const due = S.filter(a => !B.has(a) && !a.ws && !a.ban && t > (a.ai.back || 0)); if (!due.length) return; const a = pick(due); if (Math.random() > hourPull(t)) { a.ai.back = t + rnd(20, 90) * MIN_; a.sd = true; return; } return back(a);
 }
 function mateTick(t) {
+  const p0 = performance.now();
   const dt = Math.min(.5, (t - last) / 1000); last = t; if (warmI >= 0) { const w = walk(); for (let i = 0; i < 60 && warmI < w.length; i++) open4(...w[warmI++]); if (warmI >= w.length) warmI = -1; }   // the ground is looked over a little at a time, so the first long walk costs nobody a hitch
   if (t > lookAt) { lookAt = t + 20e3; learn(t); }
   for (const [a, b] of B) { if (a.ws !== b.ws || b.ws.readyState !== 1) { leave(b, t); continue; } b.dt = dt; try { body(b, t); } catch (e) { console.error('[mates]', b.doing, e); b.run = null; b.step = null; b.warm = t - b.t0 + 5000; } }
-  if (t > gateAt) gate(t);
+  load += (performance.now() - p0 - load) * .02; if (t > gateAt) gate(t);
 }
 const mateLog = () => [...B.values()].map(b => ({ n: b.a.name, c: b.a.career, lc: Math.round(b.a.money), area: b.area(), x: +b.a.x.toFixed(1), y: +b.a.y.toFixed(1), do: b.doing, want: b.a.ai.want?.id || '', know: Object.keys(b.a.ai.know).length, ride: b.a.ride || '' }));
-if (process.env.MATES_LOG) setInterval(() => console.log('[mates]', JSON.stringify(mateLog())), 5000).unref();
+if (process.env.MATES_LOG) setInterval(() => console.log('[mates] load', B.size, load.toFixed(2), '\n[mates]', JSON.stringify(mateLog())), 5000).unref();
 return {
   mateTick,
 };
