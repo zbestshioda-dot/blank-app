@@ -21,7 +21,7 @@ const CLN = { on: true };
     const c = $('#card'), jx = me.jx, xp = (!jx ? 0 : jx.max ? 100 : Math.min(100, jx.cur / jx.need * 100)).toFixed(1), w = CLN.was, lv = $('#meLv'), n = String(me.lv || 1);
     if (w?.xp !== xp) c.style.setProperty('--xp', xp + '%'); if (lv.dataset.n !== n) lv.dataset.n = n;
     c.classList.toggle('hap', (me.happy ?? 100) < 100);   // happiness stays full since server/vitals.js OFF: its bar comes back by itself when it moves again
-    for (const k of ['energy', 'hunger', 'health', 'happy']) c.querySelector(`[data-bar=${k}]`)?.classList.toggle('low', (me[k] ?? 100) < 20);
+    for (const k of ['energy', 'hunger', 'health', 'happy']) { const b = c.querySelector(`[data-bar=${k}]`), v = Math.round(me[k] ?? 100); if (!b) continue; b.classList.toggle('low', v < 30); const s = b.querySelector('s'); if (s.dataset.n !== String(v)) s.dataset.n = v; }   // the number shows by itself under 30 (css .low)
     dots.classList.toggle('hidden', !LIST.some(x => can(x[0])));
     if (w && me.money > w.money) nudge($('#meMoney')); CLN.was = { xp, money: me.money };
   };

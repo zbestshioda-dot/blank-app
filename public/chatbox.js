@@ -24,9 +24,10 @@ $('#cbOpen').onclick = () => { FX.play('click'); foldChat(false); };
 // 🍂 warm HUD: ride → rest → emoji stack above the action button with no gaps (user ask 13 Dec)
 if (document.body.classList.contains('warm')) setInterval(() => {
   const row = matchMedia('(orientation:landscape) and (max-height:620px)').matches;   // phones sideways: a row left of 🎒 (the column ran over the clock, 14 Dec)
+  const up = document.body.classList.contains('cln') ? 30 : 0, rb = up ? '98px' : '82px';   // the clean HUD's big button stands higher, its name is under it (1 Jan)
   let i = 0; for (const id of ['rideBtn', 'restBtn', 'emoBtn']) { const e = $('#' + id); if (!e || e.classList.contains('hidden') || e.classList.contains('nbHide')) continue;
-    if (!row && id === 'restBtn') { if (e.style.getPropertyValue('bottom') !== '82px') { e.style.setProperty('bottom', '82px', 'important'); e.style.setProperty('right', '76px', 'important'); e.style.removeProperty('left'); } continue; }   // 😌 sits 45° up-left of the action button (14 Dec)
-    const v = row ? 'calc(22px + env(safe-area-inset-bottom))' : 100 + 58 * i + 'px', left = row && document.documentElement.classList.contains('lefty'), r = left ? 'auto' : row ? `calc(${176 + 58 * i}px + env(safe-area-inset-right))` : '', l = left ? 176 + 58 * i + 'px' : ''; i++;   // ✋ left-handed: the row runs to the right of 🎒
+    if (!row && id === 'restBtn') { if (e.style.getPropertyValue('bottom') !== rb) { e.style.setProperty('bottom', rb, 'important'); e.style.setProperty('right', '76px', 'important'); e.style.removeProperty('left'); } continue; }   // 😌 sits 45° up-left of the action button (14 Dec)
+    const v = row ? 'calc(22px + env(safe-area-inset-bottom))' : 100 + up + 58 * i + 'px', left = row && document.documentElement.classList.contains('lefty'), r = left ? 'auto' : row ? `calc(${176 + 58 * i}px + env(safe-area-inset-right))` : '', l = left ? 176 + 58 * i + 'px' : ''; i++;   // ✋ left-handed: the row runs to the right of 🎒
     if (e.style.getPropertyValue('bottom') !== v) e.style.setProperty('bottom', v, 'important');
     for (const [k, x] of [['right', r], ['left', l]]) if (e.style.getPropertyValue(k) !== x) x ? e.style.setProperty(k, x, 'important') : e.style.removeProperty(k); }
 }, 500);
