@@ -236,7 +236,7 @@ Where a line names one of the big files that were cut again on 26 Dec, find the 
 - + `route99.js` (🚌 the main story: what to do now + the bus of line 99, a window per chapter, endings = tickets); both: look = public/css/folks.css, faces + small scenes `assets/folk/` `assets/ms/s/` `assets/end/s/` cut by `tools/cut_folks.py` (run it after adding a townsperson, a chapter or an ending), test `tools/folks.test.js`
 - `traffic.js`
 - `sitpose.js` (🪑 how a sitting / resting / sleeping person looks, made from the standing frame so every outfit has it; `SIT` = the rows of hip, knee, foot; `drawInBed` = the hospital bed)
-- `vehicles.js`
+- `vehicles.js` (2 Jan: every ride is a 3/4 view from above, its size = atlas.json `veh`; `SEAT_IN` = where the driver sits as parts of the picture, `roof` = how much of the top is drawn again over the hair; the light under the UFO is drawn by the game)
 - `bigsign.js`
 - `ads.js`
 - `storyscene.js` (🎬 every story scene: picture stage, camera, tickets, letters; `SS_PIC` = where people stand in each picture: add a line for every new picture; look = public/css/storyscene.css, test `tools/storyscene.test.js`) + `storygames.js` (its questions and small games)
@@ -263,7 +263,7 @@ Where a line names one of the big files that were cut again on 26 Dec, find the 
 - `founder.js` (🏅 that seal at the top right of the player page, the hand stamp once, the closer look; pictures cut by `tools/cut_seal.py` → `SEAL_V`; look = public/css/founder.css, test `tools/seal_ui.test.js`, design `docs/design/founder_seal.md`)
 - `memlock.js` (🔐 the fogged photograph over four dials; look = "🔐 Memory box" block; its symbols are SVG in the file)
 - `garage.js` (🚗 `carBody` = the bag's third tab, `paintPanel` = only at ช่างเปี๊ยก's workshop, the server checks; no long press on the ride button any more)
-- `carpaint.js` in public/ (🎨 30 Dec, user ask: more colours): `a.vpaint[car]` under 1000 = the old hue turn, from 1001 = `COLS` in server/vpaint.js (numbers never reused); `paintPx` finds the body (its strongest colour, else the light or dark greys) and keeps glass and tyres; a new dark car goes into `CP_MODE` as `car` (painted down to the sill, only a disc round each wheel stays), a dark bike as `dark`, one with a little colour as `hue`; test `tools/carpaint.test.js`
+- `carpaint.js` in public/ (🎨 30 Dec, user ask: more colours): `a.vpaint[car]` under 1000 = the old hue turn, from 1001 = `COLS` in server/vpaint.js (numbers never reused); `paintPx` finds the body (its strongest colour, else the light or dark greys) and keeps glass and tyres; a new dark car goes into `CP_MODE` as `car` (painted down to the sill, only a disc round each wheel stays), a dark bike as `dark`, one with a little colour as `hue`; test `tools/carpaint.test.js`. Since 2 Jan a ride with a mask file `bld/w_<car>_<view>_p.webp` is painted exactly by it (`vpMask`: null = still loading, draw nothing yet; undefined = none), the guess is only for rides without one. Paint the cut-out picture first, then place it (`hueRot(g, n, sprite)` lays the mask over the whole canvas)
 - `knowhow.js` (💡 three hidden shortcuts told once each by พี่ฟ้า, `KH_TIP`, and the sign over your head; a new one = one line there + one in `NH_X` of newscene.js)
 - `handheld.js` (☂️🎈 one arm up from half of the raised-arms frame; umbrella and balloon are drawn behind the fist)
 - `aquarium.js` (🐠 the tank at home + the phone page)

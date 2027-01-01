@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Codex's redrawn profile frames and pets (tools/sheets/new/{frames_N,pets_NN}.png, prompts docs/design/pets_frames_prompts.md) -> over their old places in public/assets/frames.webp + pets.webp.
-    python3 tools/cut_new_art.py [frames] [pets] [petbig] [hens] [animals]     only the sheets that are there; the rest keep their old picture. Then bump ?v= of both files
+    python3 tools/cut_new_art.py [frames] [pets] [petbig] [hens] [animals] [vehicles]     only the sheets that are there; the rest keep their old picture. Then bump ?v= of both files
 Each frame keeps the place and the size of the old ring (players bought it by its number), each pet keeps its row and its size."""
 import io, json, os, subprocess, sys
 from multiprocessing import Pool
@@ -83,4 +83,33 @@ def animals():   # the town farm: 2.5x files of their own (atlas.json `hd`), in 
             for s in ('', '_s'): o.save(f'{A}bld/an_{k}{s}.webp', 'WEBP', quality=92, method=6)
         print(kind, [round(v, 2) for v in z.values()])
     J['hd'] = sorted(set(J['hd']) | {'an_' + k for k in at}); json.dump(J, open(A + 'atlas.json', 'w'), separators=(',', ':'))
-if __name__ == '__main__': [globals()[k]() for k in ('frames', 'pets', 'petbig', 'hens', 'animals') if k in sys.argv[1:] or not sys.argv[1:]]
+def ride1(a):   # one ride -> assets/bld/w_<key>_{s,f,b}.webp, 3 x its size in town; side as wide as the ride always was, front and back in the same scale (magic mounts: as big as their old front)
+    k, P, B, old, key = a; z = old[0][0] / P[0].width; L = []
+    if key == 'magenta': P = [unpink(p) for p in P]
+    if B[0]:   # the roof in the same paint as the doors is painted with them; a second colour (the taxi's green, the tuk-tuk's roof) stays
+        q = [np.asarray(p).astype(float) for p in P]; m = [np.asarray(b) for b in B]; mid = lambda c: np.median(np.concatenate([x[(y[..., c] > 0) & (y[..., 3] > 0)][:, :3] for x, y in zip(q, m)] + [np.zeros((1, 3))]), 0)
+        if np.abs(mid(0) - mid(1)).max() < 42: B = [Image.fromarray(np.where((y[..., 3:] > 0), np.array([255, 0, 0, 255], np.uint8), y)) for y in m]
+    for v, p, b, (w, h) in zip('sfb', P, B, old):
+        zv = min(z, (w * h / (p.width * p.height)) ** .5) if v != 's' and k[0] == 'm' and k not in ('mini', 'mlimo', 'mclaren') else z
+        W, H = round(p.width * zv), round(p.height * zv); q = size(p, W * 3, H * 3); q.save(f'{A}bld/w_{k}_{v}.webp', 'WEBP', quality=90, alpha_quality=100, method=6); L.append([W, H])
+        if b is not None: b.resize((W * 3, H * 3), Image.BOX).save(f'{A}bld/w_{k}_{v}_p.webp', 'WEBP', lossless=True, method=6)
+    return k, L
+def unpink(p): a = np.asarray(p).astype(int).copy(); r, g, b = a[..., 0], a[..., 1], a[..., 2]; m = (np.minimum(r, b) - g > 14) & (abs(r - b) < 70); a[m, 0] = a[m, 2] = g[m] + 6; return Image.fromarray(a.clip(0, 255).astype(np.uint8), 'RGBA')   # the sheet's pink between the spokes
+def vehicles():   # 🚗 the 47 rides, sheets veh_NN.png + the parts maps veh_NN_parts.png (docs/design/vehicles_prompts.md). Sizes -> atlas.json `veh` (the atlas keeps the old small pictures, never shown). Then bump VEH_V
+    import ref_veh; J = json.load(open(A + 'atlas.json')); S = J['sprites']; T = []; F = [(f'{R}/tools/sheets/new/veh_{n:02}.png', ids, c) for n, (c, ids) in enumerate(ref_veh.SHEETS, 1)]; F = [x for x in F if os.path.exists(x[0])]
+    with Pool(4) as pool:
+        for (f, ids, c), G in zip(F, pool.starmap(places, [(f, 3, 3) for f, _, _ in F])):
+            m = f[:-4] + '_parts.png'; M = Image.open(m).convert('RGB') if os.path.exists(m) else None
+            for i, k in enumerate(ids): P = G[i * 3:i * 3 + 3]; old = [S[f'w_{k}_{v}'][2:] for v in 'sfb']; T.append((k, [p for p, _ in P], [M and parts(M.crop(b)) for _, b in P], old, c))
+        J['veh'] = dict(pool.map(ride1, T))
+    json.dump(J, open(A + 'atlas.json', 'w'), separators=(',', ':')); print(len(T), 'rides')
+def places(f, cols, rows):   # cells() + where each one was on the sheet
+    a = np.asarray(Image.open(f).convert('RGBA')); h, w = a.shape[0] // rows, a.shape[1] // cols; out = []
+    for p, i in zip(cells(f, cols, rows), range(cols * rows)):
+        if p is None: out.append((None, None)); continue
+        q = np.asarray(p); x0, y0 = None, None; c = Image.fromarray(a[i // cols * h:(i // cols + 1) * h, i % cols * w:(i % cols + 1) * w]); m = np.asarray(c)[..., 3] > 40; ys, xs = np.nonzero(m); b = Image.fromarray((m * 255).astype(np.uint8)).getbbox()
+        full = c.getbbox(); out.append((p if p.size == (full[2] - full[0], full[3] - full[1]) else c.crop(full), (full[0] + i % cols * w, full[1] + i // cols * h, full[2] + i % cols * w, full[3] + i // cols * h)))
+    return out
+def parts(im):   # the paint mask: red = body, green = the second colour
+    a = np.asarray(im).astype(int); r, g, b = a[..., 0], a[..., 1], a[..., 2]; red = (r > 150) & (g < 64) & (b < 64); org = (r > 180) & (g >= 64) & (g < 190) & (b < 64); o = np.zeros(a.shape[:2] + (4,), np.uint8); o[red] = (255, 0, 0, 255); o[org] = (0, 255, 0, 255); return Image.fromarray(o, 'RGBA')
+if __name__ == '__main__': [globals()[k]() for k in ('frames', 'pets', 'petbig', 'hens', 'animals', 'vehicles') if k in sys.argv[1:] or not sys.argv[1:]]

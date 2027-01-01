@@ -6,8 +6,8 @@ function drawShow(c) {
   if (!d.spic) { const w = Math.min(SC_W, SC_H * W / H), h = w * H / W; g.imageSmoothingEnabled = false; g.drawImage(sceneArt(d.bg), (SC_W - w) / 2, SC_H - h, w, h, 0, 0, W, H); }   // the scene (scenes.js); your own picture is the box's background
   if (d.no) return;   // only the scene (its button in ✏️ แก้ไขหน้าโชว์)
   if (!chImg || (cs && (!atlas || !atlasImg)) || (d.pet && !petPic(d.pet))) return setTimeout(() => drawShow(c), 300);
-  const sp = cs && atlas.sprites[cs];
-  if (sp) { const k = Math.min(W * .78 / sp[2], H * .62 / sp[3]); g.imageSmoothingEnabled = k < 1; g.drawImage(atlasImg, sp[0], sp[1], sp[2], sp[3], (W - sp[2] * k) / 2 - (d.pet ? 10 : 0) - (d.sl ? W * .04 : 0), H - 8 - sp[3] * k, sp[2] * k, sp[3] * k); }
+  const sp = cs && atlas.sprites[cs] && svSpr(cs); if (cs && atlas.sprites[cs] && (!sp || d.hue && vpMask(cs) === null)) return setTimeout(() => drawShow(c), 300);
+  if (sp) { const q = svCut(sp, Math.min(W * .78 / sp[5], H * .62 / sp[6])); if (d.hue) hueRot(q.getContext('2d'), d.hue, cs); g.drawImage(q, Math.round((W - q.width) / 2 - (d.pet ? 10 : 0) - (d.sl ? W * .04 : 0)), H - 8 - q.height); }
   const meta = d.pet && petPic(d.pet);
   if (meta) { meta.put(g, W * (d.sl ? .65 : .74), H - 6, Math.min(H * .34 / meta.h, W * .2 / meta.w)); }
   const x0 = sp || meta ? W * (d.sl ? .39 : .42) : W / 2;   // (sl: the first players' seal hangs at the top right: everyone a step to the left)
@@ -68,10 +68,11 @@ function decoGrid(wx, wy, X, Y, bad) {
 function bindSpr(root) {
   const R = Math.min(2, Math.round(devicePixelRatio || 1)), cvs = [...root.querySelectorAll('[data-spr]')], cw = cvs.map(c => { if (c._lw) return 0; const s = getComputedStyle(c); return [parseFloat(s.width), parseFloat(s.height)]; });   // 🔍 sharp on phones: draw at screen pixels (reads first, then writes: no layout thrash)
   cvs.forEach((c, i) => { if (!c._lw) { c._lw = c.width; c._lh = c.height; if (R > 1) { const [w, h] = cw[i] || [], z = w / c._lw; if (!w || (z > .5 && z < 1.05 && Math.abs(h / c._lh - z) < .03)) { /* 🐞 its own size (maybe shrunk by a zoomed menu): pin it, or the 2x canvas shows 2x big */ c.style.width = c._lw + 'px'; c.style.height = c._lh + 'px'; } c.width = c._lw * R; c.height = c._lh * R; } } });
-  cvs.forEach(c => { const draw = () => { const n = c.dataset.spr, sp = atlas?.sprites?.[n]; if (!sp || !atlasImg) return setTimeout(draw, 300);
+  cvs.forEach(c => { const draw = () => { const n = c.dataset.spr, sp = atlas?.sprites?.[n]; if (!sp || !atlasImg || +c.dataset.hue && vpMask(n) === null) return setTimeout(draw, 300);
     let src = atlasImg, r = sp; if ((HALF_ATLAS || isHD(n)) && SHARP_OK(n, sp)) { const b = bldImg(n); if (b) { src = b; r = [0, 0, b.naturalWidth, b.naturalHeight]; } else if (!BLDI.get(n)?.bad) return setTimeout(draw, 150); }   // 📱 phones: the sprite's own sharp file (some Androids drew garbage from the big half atlas: crop icons showed bits of furniture)
     let W = c._lw || c.width, H = c._lh || c.height, q = c.width / W, fish = c.classList.contains('fspr'), fit = c.classList.contains('vfit'), g = c.getContext('2d'), k = fish ? Math.min((W - 2) / sp[2], (H - 2) / sp[3]) : fit ? Math.min((W - 20) / sp[2], (H - 14) / sp[3]) : Math.min((W - 8) / sp[2], (H - 6) / sp[3], 1.6);
     if (fish && k * q >= 2) k = Math.floor(k * q) / q;   // 🐟 whole screen pixels per sprite pixel: even, crisp blocks (an uneven ×2.3 looked broken)
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.setTransform(q, 0, 0, q, 0, 0); g.imageSmoothingEnabled = !fish || k * q < 1; g.imageSmoothingQuality = 'high';
-    g.drawImage(src, r[0], r[1], r[2], r[3], (W - sp[2] * k) / 2, fish ? (H - sp[3] * k) / 2 : H - 3 - sp[3] * k, sp[2] * k, sp[3] * k); if (+c.dataset.hue) hueRot(g, +c.dataset.hue, c.dataset.spr); }; draw(); });
+    if (+c.dataset.hue) { const t = document.createElement('canvas'); t.width = Math.ceil(sp[2] * k * q); t.height = Math.ceil(sp[3] * k * q); const tg = t.getContext('2d'); tg.imageSmoothingQuality = 'high'; tg.drawImage(src, r[0], r[1], r[2], r[3], 0, 0, t.width, t.height); hueRot(tg, +c.dataset.hue, n); src = t; r = [0, 0, t.width, t.height]; }   // painted before it is put in its place: the paint mask lies on the picture
+    g.drawImage(src, r[0], r[1], r[2], r[3], (W - sp[2] * k) / 2, fish ? (H - sp[3] * k) / 2 : H - 3 - sp[3] * k, sp[2] * k, sp[3] * k); }; draw(); });
 }

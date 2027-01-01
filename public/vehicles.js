@@ -3,7 +3,7 @@
 // ---- vehicles: atlas sprites w_<key>_s (side, faces left) / _f (front) / _b (back)
 const vehSpr = (key, view) => atlas?.sprites?.[`w_${key}_${view === 'side' ? 's' : view === 'front' ? 'f' : 'b'}`];
 const VEH_SCALE = { tuktuk: 1.3, golf: 1.3, msaucer: 1.5, mini: 1.3, sedan: 1.35, taxi: 1.35, police: 1.4, pickup: 1.25, van: 1.3, suv: 1.35, kei: 1.3, etaen: 1.25, songthaew: 1.3, foodtruck: 1.2,
-  sports: 1.35, lambo: 1.35, mclaren: 1.3, phantom: 1.35, porsche: 1.35, jag: 1.35, limo: 1.4, mlimo: 1.4, spider: 1.35 };   // 📏 28 Dec: a car's roof only came up to a person's belt · 🛺 roofed rides drawn bigger so the driver's head fits under the roof
+  sports: 1.35, lambo: 1.35, mclaren: 1.3, phantom: 1.35, porsche: 1.35, jag: 1.35, limo: 1.4, mlimo: 1.4, spider: 1.35, escoot: .8 };   // 📏 28 Dec: a car's roof only came up to a person's belt · 🛺 roofed rides drawn bigger so the driver's head fits under the roof
 const vehH = (key, view) => { const s = vehSpr(key, view); return s ? s[3] / atlas.tile * TS * (VEH_SCALE[key] || 1) : TS; };
 const VEH_FACE_R = new Set([]);   // side sprites drawn facing right (the rest face left)
 // some top views only have one picture for both directions: flip it so the nose points the way you drive
@@ -17,16 +17,17 @@ function drawVeh(key, view, faceLeft, px, py, glow) {
   if (flipY) { ctx.translate(0, -h); ctx.scale(1, -1); }
   if (VEH_HUE) {   // 🎨 painted: recoloured once, cached (glow drawn after so it keeps its own colour)
     const vk = `w_${key}_${s === vehSpr(key, 'side') ? 's' : s === vehSpr(key, 'front') ? 'f' : 'b'}`, pad = glow ? Math.ceil(TS * .6) : 0;
-    const bi = sharpImg(vk, s), c = glowGet(`vpaint|${vk}|${VEH_HUE}|${glow || ''}|${bi ? 1 : 0}`, w, h, pad, g => {
+    const bi = sharpImg(vk, s); if (!bi || vpMask(vk) === null) { ctx.restore(); return; }
+    const c = glowGet(`vpaint|${vk}|${VEH_HUE}|${glow || ''}`, w, h, pad, g => {
       const t = document.createElement('canvas'); t.width = Math.ceil(w * DPR); t.height = Math.ceil(h * DPR); const tg = t.getContext('2d'); tg.imageSmoothingQuality = 'high';
-      bi ? tg.drawImage(bi, 0, 0, t.width, t.height) : tg.drawImage(atlasImg, s[0], s[1], s[2], s[3], 0, 0, t.width, t.height); hueRot(tg, VEH_HUE, vk);   // the sharp picture when it is in
+      tg.drawImage(bi, 0, 0, t.width, t.height); hueRot(tg, VEH_HUE, vk);   // the sharp picture when it is in
       if (glow) { g.shadowColor = glow; g.shadowBlur = TS * .4; g.drawImage(t, 0, 0, w, h); } g.drawImage(t, 0, 0, w, h);
     });
     ctx.drawImage(c, -w / 2 - pad, -h - pad, w + pad * 2, h + pad * 2);
   } else if (glow) {   // the sprite with its coloured glow, painted once (two blurred passes, like before) and reused
-    const vk = `w_${key}_${s === vehSpr(key, 'side') ? 's' : s === vehSpr(key, 'front') ? 'f' : 'b'}`, bi = sharpImg(vk, s);
-    const pad = Math.ceil(TS * .6), c = glowGet(`veh|${key}|${s[0]},${s[1]}|${glow}|${bi ? 1 : 0}`, w, h, pad, g => {   // redrawn once the sharp picture is in
-      g.shadowColor = glow; g.shadowBlur = TS * .4; for (let i = 0; i < 2; i++) bi ? g.drawImage(bi, 0, 0, w, h) : g.drawImage(atlasImg, s[0], s[1], s[2], s[3], 0, 0, w, h);
+    const vk = `w_${key}_${s === vehSpr(key, 'side') ? 's' : s === vehSpr(key, 'front') ? 'f' : 'b'}`, bi = sharpImg(vk, s); if (!bi) { ctx.restore(); return; }
+    const pad = Math.ceil(TS * .6), c = glowGet(`veh|${key}|${s[0]},${s[1]}|${glow}`, w, h, pad, g => {   // redrawn once the sharp picture is in
+      g.shadowColor = glow; g.shadowBlur = TS * .4; for (let i = 0; i < 2; i++) g.drawImage(bi, 0, 0, w, h);
     });
     ctx.drawImage(c, -w / 2 - pad, -h - pad, w + pad * 2, h + pad * 2);
   } else aDraw(`w_${key}_${s === vehSpr(key, 'side') ? 's' : s === vehSpr(key, 'front') ? 'f' : 'b'}`, s, Math.round(-w / 2), Math.round(-h), w, h);
@@ -42,25 +43,17 @@ function drawPetSeat(q, x, y, view, faceLeft) {   // a pet sitting on the bike's
 // 🛸 the pilot sits in the UFO's glass dome: the upper body shows through the glass (clipped to the dome), a soft glass sheen on top
 function ufoPilot(p, px, py, k, view, faceLeft) {
   const sp = vehSpr('ufo', view); if (!sp) return;
-  const w = sp[2] / atlas.tile * TS, h = sp[3] / atlas.tile * TS, top = py + TS * .06 - h, cy = top + h * .2, rx = w * .17, ry = h * .17;
-  ctx.save(); ctx.beginPath(); ctx.ellipse(px, cy, rx, ry, 0, 0, 7); ctx.clip();
-  if (view === 'back') {   // flying up: the pilot's seat back hides them, only the seat shows
-    const sw = rx * 1.3, sh = ry * 1.1, sx = px - sw / 2, sy = cy - ry * .2, rr = sw * .32;
-    const sg = ctx.createLinearGradient(sx, 0, sx + sw, 0); sg.addColorStop(0, '#3a2f5c'); sg.addColorStop(.5, '#6b5aa6'); sg.addColorStop(1, '#3a2f5c');
-    ctx.fillStyle = sg; ctx.beginPath(); ctx.roundRect(sx, sy, sw, sh, [rr, rr, 2, 2]); ctx.fill();
-    ctx.strokeStyle = 'rgba(20,14,40,.8)'; ctx.lineWidth = Math.max(1, TS * .025); ctx.stroke();
-    ctx.strokeStyle = 'rgba(200,190,255,.45)'; ctx.lineWidth = Math.max(1, TS * .015); ctx.beginPath(); ctx.moveTo(px, sy + sh * .18); ctx.lineTo(px, sy + sh); ctx.stroke();
-  } else drawCharTo(ctx, p, px, top + h * .42, k * .8, view === 'side' ? 'side' : view, 0, faceLeft);
-  ctx.restore();
-  ctx.save(); const g = ctx.createLinearGradient(px - rx, cy - ry, px + rx, cy + ry); g.addColorStop(0, 'rgba(225,240,255,.38)'); g.addColorStop(.5, 'rgba(190,215,255,.12)'); g.addColorStop(1, 'rgba(170,150,255,.22)');
-  ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(px, cy, rx, ry, 0, 0, 7); ctx.fill(); ctx.restore();
+  if (view === 'back') return;   // flying away: the seat's back hides the pilot
+  const w = sp[2] / atlas.tile * TS, h = sp[3] / atlas.tile * TS, top = py + TS * .06 - h;
+  ctx.save(); ctx.beginPath(); ctx.ellipse(px, top + h * .36, w * .22, h * .3, 0, Math.PI, 0); ctx.ellipse(px, top + h * .36, w * .22, h * .12, 0, 0, Math.PI); ctx.clip();
+  drawCharTo(ctx, p, px, top + h * .66, k * .86, view, 0, faceLeft); ctx.globalAlpha = .3; drawVeh('ufo', view, faceLeft, px, py); ctx.restore();   // the glass over the pilot
 }
 // 🛺 open vehicles (tools/add_veh_set4.py): the driver sits inside. Per view [x toward the nose (× width), seat height (× height), how much of the vehicle's bottom covers the legs (× height)]
 const SEAT_IN = {
-  tuktuk: { side: [.2, .1, .36], front: [0, .12, .4], back: [0, .14, .48] },
-  samlor: { side: [.12, .34, .3], front: [0, .3, .35], back: [0, .3, .5] },
-  golf:   { side: [.08, .1, .4], front: [0, .12, .4], back: [0, .16, .48] },
-  etaen:  { side: [.1, .26, .45], front: [0, .26, .45], back: [0, .3, .55] },
+  tuktuk: { side: [.14, .1, .36], front: [0, .15, .43], back: [0, .1, .48], roof: { side: .25, front: .3, back: .27 } },   // roof: that much of the picture's top lies over the driver's hair
+  samlor: { side: [.07, .3, .3], front: [0, .3, .35], back: [0, .3, 1.05] },
+  golf:   { side: [.08, .08, .4], front: [0, .1, .4], back: [0, .12, .57], roof: { side: .24, front: .25, back: .25 } },
+  etaen:  { side: [.13, .18, .45], front: [0, .23, .5], back: [0, .1, 1.05], roof: { side: .17, front: .25 } },
   // 🪄 fancy mounts (tools/add_mounts.py): stand on / sit in them; glass = the dome redrawn see-through over the rider (× its alpha)
   msword:  { side: [.1, .5, 0], front: [0, .45, 0], back: [0, .3, 0] },
   mstaff:  { side: [0, .55, 0], front: [0, .5, 0], back: [0, .5, 0] },
@@ -77,6 +70,7 @@ function drawSeated(p, so, px, py, k, view, faceLeft) {
   drawVeh(p.veh, view, faceLeft, px, py, G.shop?.vehicles?.[p.veh]?.aura);
   drawCharTo(ctx, p, px + (view === 'side' ? (faceLeft ? -1 : 1) * c[0] * w : 0), py - c[1] * h, k, view, 0, faceLeft);
   if (so.glass) { ctx.save(); ctx.globalAlpha = so.glass; ctx.beginPath(); ctx.rect(px - w, py - h * 1.2, w * 2, h * (1.2 - c[2])); ctx.clip(); drawVeh(p.veh, view, faceLeft, px, py); ctx.restore(); }   // 🛸 the glass dome over the pilot
+  const rf = so.roof?.[view]; if (rf) { ctx.save(); ctx.beginPath(); ctx.rect(px - w, py - h * 1.2, w * 2, h * (.2 + rf) + TS * .06); ctx.clip(); drawVeh(p.veh, view, faceLeft, px, py); ctx.restore(); }
   ctx.save(); ctx.beginPath();
   const cut = Array.isArray(so.cut) ? so.cut : so.cut?.[view], fl = view === 'side' && !faceLeft;   // the side picture is flipped when facing right
   if (cut) { const x0 = px - w / 2, y0 = py + TS * .06 - h; const X = u => x0 + (fl ? 1 - u : u) * w; cut.forEach(([u, v], i) => ctx[i ? 'lineTo' : 'moveTo'](X(u), y0 + v * h)); ctx.lineTo(X(cut[cut.length - 1][0]), py + TS * .4); ctx.lineTo(X(cut[0][0]), py + TS * .4); ctx.closePath(); }   // 🪷 follow the petals
@@ -86,6 +80,10 @@ function drawSeated(p, so, px, py, k, view, faceLeft) {
 function drawRide(p, v, px, py, k, view, dir) {
   const faceLeft = dir === 'left', t = performance.now();
   if (v.kind === 'heli') py -= TS * (1.2 + Math.sin(t / 420) * .12);           // hovering above its shadow
+  if (p.veh === 'ufo') {   // 🛸 its light falls to the ground (it was a part of the old picture)
+    const a = TS * .7, b = TS * 1.35, y = py - TS * 1.95, q = ctx.createLinearGradient(0, y, 0, py); q.addColorStop(0, 'rgba(125,255,176,.5)'); q.addColorStop(1, 'rgba(125,255,176,.06)');
+    ctx.fillStyle = q; ctx.beginPath(); ctx.moveTo(px - a, y); ctx.lineTo(px + a, y); ctx.lineTo(px + b, py); ctx.ellipse(px, py, b, TS * .3, 0, 0, Math.PI); ctx.closePath(); ctx.fill(); py -= TS * 1.75;
+  }
   if (v.mount) py -= TS * (.14 + Math.sin(t / 480) * .05);                       // 🪄 fancy mounts float a little
   if (v.aura) {                                                                  // 💎 specials glow around their outline + sparkles
     if (v.kind !== 'moto' || view !== 'side' && p.veh === 'sleigh') drawVeh(p.veh, view, faceLeft, px, py, v.aura);   // a bike glows later, tilted with the wheelie
@@ -105,7 +103,7 @@ function drawRide(p, v, px, py, k, view, dir) {
     ctx.save(); ctx.beginPath(); ctx.rect(px - w, py - h * .5, w * 2, h * .6); ctx.clip(); drawVeh('sleigh', view, faceLeft, px, py); ctx.restore();
     return;
   }
-  const lift = p.veh === 'escoot' ? TS * .12 : p.veh === 'sleigh' ? TS * .55 : TS * .32;   // 🛷 sit up in the sleigh                          // sit on the seat / stand on the deck
+  const lift = p.veh === 'escoot' ? TS * .16 : p.veh === 'sleigh' ? TS * .95 : TS * (view === 'side' ? .5 : .68);   // 🛷 sit up in the sleigh                          // sit on the seat / stand on the deck
   const pil = [...P.values()].find(o => o.ps === p.id), back = faceLeft ? 1 : -1; // someone riding pillion sits behind
   const wl = p.whlT && t < p.whlT ? Math.sin((1 - (p.whlT - t) / 1400) * Math.PI) : 0;   // a wheelie: the front wheel up for a moment
   ctx.save();

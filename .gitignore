@@ -184,3 +184,4 @@ seed/
 # boards for Codex, made by tools/ref_art.py
 tools/sheets/ref_new/
 tools/sheets/ref_veh/
+tools/sheets/ref_furn/

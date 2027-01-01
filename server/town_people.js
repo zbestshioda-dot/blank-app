@@ -88,7 +88,7 @@ function infoOf(a, o) {   // someone's public profile card, as seen by a
   const sh = town.showOf(o), ach = sh.ach.map(id => D.ACHIEVEMENTS.find(x => x.id === id)).filter(x => x && !x.nt).sort((x, y) => y.r - x.r).slice(0, 3);
   return { t: 'info', id: o.id, name: o.name, pic: o.pic || '', avp: o.avp || '', bio: SF.muteLeft(o, now()) ? '' : o.bio || '', fr: town.frameOf(o), c: o.career, lv: lvl(o), title: titleOf(o), tr: titleRar(o), adm: isAdmin(o) ? 1 : 0,
         ach: ach.map(x => [x.title, x.r]), worth: Math.round(worth(o)), days: Math.max(1, Math.ceil((now() - (o.created || now())) / 86400e3)), seal: SEAL.view(o, isAdmin(o)), fishLv: fishLv(o), gear: Object.keys(GR.TYPES).map(t => [t, GR.best(o, t)]).filter(([t, lv]) => lv && (!GR.TYPES[t].career || t === o.career)),
-        sh: { of: sh.of, pet: sh.pet, car: sh.car, bg: sh.bg, spic: o.spic || '', g: o.gender, lk: o.look || {} }, home: o.hown ? 1 : 0, hlv: o.hown ? HOMEUP.lvOf(o, D.HOME_LV) : 0, hslot: o.hown && o.house >= 0 ? 1 : 0, degree: (o.licenses || []).includes('degree') ? 1 : 0, phone: (a.contacts || []).some(c => c.n === o.name) ? o.phone : '', plk: o.plk || 0, plkT: PLIKE.likedToday(a, o, dayKey()) ? 1 : 0 };
+        sh: { of: sh.of, pet: sh.pet, car: sh.car, hue: o.vpaint?.[sh.car] || 0, bg: sh.bg, spic: o.spic || '', g: o.gender, lk: o.look || {} }, home: o.hown ? 1 : 0, hlv: o.hown ? HOMEUP.lvOf(o, D.HOME_LV) : 0, hslot: o.hown && o.house >= 0 ? 1 : 0, degree: (o.licenses || []).includes('degree') ? 1 : 0, phone: (a.contacts || []).some(c => c.n === o.name) ? o.phone : '', plk: o.plk || 0, plkT: PLIKE.likedToday(a, o, dayKey()) ? 1 : 0 };
 }
 function request(a, m, far = false) {   // far: a phone request from the lifebook feed (no need to stand close)
   if (a.down) return;

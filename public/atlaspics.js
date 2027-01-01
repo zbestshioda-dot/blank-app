@@ -65,8 +65,9 @@ let petAsked = false; const petGet = () => {
 // 📱 phones get the half-size atlas (~25 MB decoded instead of ~100 MB: iPhones were reloading to a white screen, and it draws faster);
 // halving every sprite rectangle and the tile size keeps every draw call the same
 const HALF_ATLAS = TOUCH_UI || IOS || LITE;
-getJson(`assets/atlas.json?v=${AV}f`).then(j => {
+getJson(`assets/atlas.json?v=${AV}g`).then(j => {
   if (HALF_ATLAS) { j.tile /= 2; for (const k in j.sprites) j.sprites[k] = j.sprites[k].map(v => v / 2); }
+  for (const k in j.veh) 'sfb'.split('').forEach((v, i) => { const n = `w_${k}_${v}`, s = j.sprites[n]; j.sprites[n] = [s[0], s[1], ...j.veh[k][i].map(x => HALF_ATLAS ? x / 2 : x)]; GARDEN_NEW.add(n); });   // 🚗 the rides redrawn (2 Jan): their own size, only from their own files
   HDN = new Set([...(j.hd || []), ...'b_gym2_f busstop foodtruck icecream tx_gate hu_1 hu_2 hu_3 hu_4 hu_5 hu_6 hu_7 hu_8 hu_9 hu_10 b_market h_cottage1_f h_cottage2_f h_cottage3_f h_cottage4_f h_gable_blue_f h_gable_red_f yg_house yg_mill tx_arch v_gate v_booth rb_coop rb_sty rb_barn postbox kiosk w_lotus w_lotus2 w_reeds w_turtle s_buoy s_rocks s_island s_sail s_boat s_raft tx_puddle tx_big tx_arch tx_bones tx_skull v_clothes v_booth v_gate i_bin_yellow i_bin_blue tuft signpost i_gift1 i_gift2 i_ball w_sleigh_s w_krathong w_lantern manhole l_pebbles l_steps l_petals v_fence b_cs1_f v_side'.split(' ')]); atlas = j;
   const base = 'assets/' + (SNOW ? 'atlas_snow' : 'atlas');
   const url = base + (HALF_ATLAS ? '_half' : '') + '.webp?v=' + AV;
@@ -114,7 +115,7 @@ const GARDEN_V = '-g2', GARDEN_NEW = new Set('o_hedgecube o_topiary o_hedgering 
 const bldTag = n => GARDEN_NEW.has(n) ? GARDEN_V : n.startsWith('pg_') ? '-s1' : '';   // pg_ -s1: the giant toys redrawn sharp 1 Jan (tools/plush_sharp.py)
 let gardenRects = null; const gardenPic = s => { if (!gardenRects) gardenRects = new Map([...GARDEN_NEW].map(n => [atlas.sprites[n], n])); const n = gardenRects.get(s); return n ? bldImg(n) : null; };   // the new picture for an atlas place (shadows)
 // 🚗 what players ride has 3x pictures of its own (tools/sharp_vehicles.py), the fish statues too (tools/cut_fish_statues.py): used on every screen, computers too. Bump VEH_V after a new cut
-const VEH_V = 's1', RIDEN = /^(w_[a-z0-9]+_[sfb]|st_[a-z]{4,})$/;
+const VEH_V = 's2', RIDEN = /^(w_[a-z0-9]+_[sfb]|st_[a-z]{4,})$/;
 const sharpImg = (name, s) => SEA_HAS[SEA.k]?.has(name) ? bldImg(name) : (HALF_ATLAS || isHD(name)) && SHARP_OK(name, s) ? bldImg(name) : null;
 setInterval(() => bldT++, 1000);
 const BLDBAD = {};
@@ -170,7 +171,7 @@ function aDraw(name, s, dx, dy, dw, dh, indoor = false) {
     const k = indoor === true ? 1 : indoor, w = Math.round(bi.naturalWidth * TS / 96 * k), h = Math.round(bi.naturalHeight * TS / 96 * k);   // (indoor = its size, 📏 data_sizes.js)
     dx += Math.round((dw - w) / 2); dy += dh - h; dw = w; dh = h;
   }
-  if (!bi && !indoor && GARDEN_NEW.has(name) && !BLDI.get(name)?.bad) return;
+  if (!bi && !indoor && GARDEN_NEW.has(name) && (name.startsWith('w_') || !BLDI.get(name)?.bad)) return;
   if (!bi && indoor && !BLDI.get('indoor/' + name)?.bad) return;   // on its way: nothing, never last month's picture
   if (bi) { const q = bi.naturalWidth > dw * DPR * 1.7; if (q) ctx.imageSmoothingQuality = 'medium'; ctx.drawImage(bi, dx, dy, dw, dh); if (q) ctx.imageSmoothingQuality = 'low'; } else ctx.drawImage(atlasImg, s[0], s[1], s[2], s[3], dx, dy, dw, dh);
 }

@@ -41,7 +41,7 @@ function profPage(p) {
       <div class="secT">📷 หรือใช้รูปอื่น</div><div class="grid2">${B('🙂 หน้าตัวละครของฉัน', { t: 'avpick', reset: 1 }, 'good')}${B('📷 รูปจากอัลบั้มในเครื่อง', { fn: 'photo' }, 'good')}${myPic ? B('🗑️ ลบรูปของฉัน', { fn: 'photoDel' }) : ''}</div>`;
   }
   if (p.frames) return `${pcBack({ fn: 'frames' })}<h2>🏵️ กรอบรูป</h2>${frameRows()}`;
-  const sh = { of: '', pet: '', car: '', ach: [], ...(me.show || {}) }, shCv = { of: sh.of, pet: sh.pet, car: sh.car, bg: sh.bg || 0, spic: mySPic, g: me.gender, lk: me.look || {}, wg: me.wgo ? 1 : 0 };
+  const sh = { of: '', pet: '', car: '', ach: [], ...(me.show || {}) }, shCv = { of: sh.of, pet: sh.pet, car: sh.car, hue: me.vpaint?.[sh.car] || 0, bg: sh.bg || 0, spic: mySPic, g: me.gender, lk: me.look || {}, wg: me.wgo ? 1 : 0 };
   const myAch = G.ach.filter(a => !a.nt && (me.ach || []).includes(a.id)).sort((x, y) => (y.r || 1) - (x.r || 1));
   if (p.showEd) {   // tabs (one category at a time), small tiles you tap directly, the preview stays on top while you pick
   const tab = p.shTab || 'of', tile = (on, inner, m) => `<div class="shTile ${on ? 'on' : ''}" data-m='${JSON.stringify({ t: 'show', ...m })}'>${inner}</div>`;
