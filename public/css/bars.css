@@ -11,3 +11,4 @@
 #jailBar[data-fit=t]{grid-template-columns:auto;gap:4px}#jailBar[data-fit=t] button{grid-area:auto;width:100%}
 #homeSocBar{display:grid;grid-template-columns:auto auto;justify-items:center}#homeSocBar[data-fit=t]{grid-template-columns:auto}#homeSocBar.gst button{display:none}
 #hWho{grid-column:1/-1;max-width:100%;overflow:hidden;text-overflow:ellipsis;padding:3px 12px;border:2px solid #0b2530;background:#173f4e;color:#ffe9a8;font:700 14px Kodchasan,sans-serif;box-shadow:0 3px 8px rgba(0,0,0,.25)}
+html[lang=en] #homeSocBar button{font-size:12px;padding:4px 8px;white-space:normal;line-height:1.2}

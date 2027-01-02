@@ -32,3 +32,4 @@ html body #panel#panel#panel#panel .fk button.lnC:active{transform:translateY(2p
 @media(min-width:640px){.lnB .one{max-width:584px;margin:0 auto}}
 @media(max-height:480px) and (min-width:640px){.lnB:not(.ln-tale,.ln-hen){display:flex;align-items:flex-start}.lnS{position:sticky;top:52px;flex:0 0 44%;width:44%;border-bottom:0;border-radius:0 0 14px 0}.lnB:not(.ln-tale,.ln-hen) .lnR{flex:1;min-width:0}}
 @media(prefers-reduced-motion:reduce){button.lnMid,.lnC .lnP{animation:none!important}}
+html[lang=en] .ln .fkTabs i{display:none}   /* four English names need the room */

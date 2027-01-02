@@ -35,8 +35,9 @@ function sftLobby() {
     if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = 'แตะอีกครั้งเพื่อซื้อ'; setTimeout(() => { if (b.isConnected && !b.disabled) { b.classList.remove('sure'); b.textContent = money(c); } }, 4000); return; }
     b.disabled = true; send({ t: 'sh', op: 'up', k, n });
   });
-  const c = q('canvas'), z = Math.min(3, devicePixelRatio || 1), w = c.width = c.clientWidth * z, h = c.height = c.clientHeight * z, x = c.getContext('2d'); if (w && h && chImg) drawCharTo(x, { ...pplMe(), of: G.wsh.car[k] }, w * .82, h * 1.02, Math.min(h * .82, 190 * z) / CH_REF, 'front', 0);
+  sftYou(q('canvas'), k);
 }
+function sftYou(c, k) { const z = Math.min(3, devicePixelRatio || 1), w = c.width = c.clientWidth * z, h = c.height = c.clientHeight * z; if (w && h && chImg) drawCharTo(c.getContext('2d'), { ...pplMe(), of: G.wsh.car[k] }, w * .82, h * 1.02, Math.min(h * .82, 190 * z) / CH_REF, 'front', 0); }   // you, in the clothes of the job
 
 // what the server says
 function sftMsg(m) {
@@ -155,11 +156,13 @@ function sftStop() { const g = SFT.cur; if (!g) return; SFT.cur = null; g.off();
 function sftEnd(m) {
   const g = SFT.cur, K = SFTK[m.k]; if (g) { SFT.cur = null; g.over = 1; g.off(); } else if ($('#mg').classList.contains('hidden')) { if (m.pay > 0) toast(`ค่าแรงจากกะ ${money(m.pay)}`, G.careers[G.wsh.car[m.k]].icon); return; }
   sftOn(); const par = G.wsh.par[m.k], nx = ['C', 'B', 'A', 'S'].find(x => m.score < par * G.wsh.cut[x]), med = { S: 'gold', A: 'silver', B: 'bronze' }[m.g] || 'wood'; FX.play(m.g === 'S' || m.best && m.g ? 'levelup' : m.g ? 'medal' : 'chime');
-  $('#sftBox').innerHTML = `<div class="sftE" data-g="${m.g}" style="--bg:url(${sftUrl(m.k + '_bg')})"><div class="sftM">${sftPic(med, 9)}<b>${m.g || '-'}</b></div><h3>${{ S: 'สุดยอด ไม่มีใครเทียบ', A: 'เก่งมาก', B: 'ทำได้ดี', C: 'ผ่านกะแล้ว' }[m.g] || 'กะนี้ยังไม่ผ่าน ลองอีกทีนะ'}</h3>
-    <p class="sftPt"><b>${m.score.toLocaleString()}</b> แต้ม${m.best && m.was ? `<em>สถิติใหม่ เดิม ${m.was.toLocaleString()}</em>` : ''}</p>
-    <dl><div><dt>${K.unit}</dt><dd>${m.n}</dd></div><div><dt>พลาด</dt><dd>${m.miss}</dd></div><div><dt>ต่อเนื่องสูงสุด</dt><dd>${m.row}</dd></div></dl>
-    <div class="sftGet"><small>ค่าแรง</small><b>+${money(m.pay)}</b>${m.xp > 0 ? `<em>+${m.xp} EXP อาชีพ</em>` : ''}</div>${nx ? `<p class="sftNx">อีก ${Math.ceil(par * G.wsh.cut[nx] - m.score).toLocaleString()} แต้มได้เกรด ${nx}</p>` : ''}
+  const to = nx && Math.ceil(par * G.wsh.cut[nx]);
+  $('#sftBox').innerHTML = `<div class="sftE" data-g="${m.g}"><div class="sftL"><div class="sftHero" style="background-image:url(${sftUrl(m.k + '_bg')})"><canvas></canvas><div><div class="sftM">${sftPic(med, 9)}<b>${m.g || '-'}</b></div><h3>${{ S: 'สุดยอด ไม่มีใครเทียบ', A: 'เก่งมาก', B: 'ทำได้ดี', C: 'ผ่านกะแล้ว' }[m.g] || 'กะนี้ยังไม่ผ่าน ลองอีกทีนะ'}</h3></div></div>
+    <div class="sftI"><p class="sftPt"><b>${m.score.toLocaleString()}</b> แต้ม${m.best && m.was ? `<em>สถิติใหม่ เดิม ${m.was.toLocaleString()}</em>` : ''}</p>${nx ? `<p class="sftNx"><i><u style="width:${Math.min(100, m.score / to * 100).toFixed(1)}%"></u></i>อีก ${(to - m.score).toLocaleString()} แต้มได้เกรด ${nx}</p>` : ''}
+    <div class="sftPay sftP3"><span><small>${K.unit}</small><b>${m.n}</b></span><span><small>พลาด</small><b>${m.miss}</b></span><span><small>ต่อเนื่องสูงสุด</small><b>${m.row}</b></span></div>
+    <div class="sftGet"><small>ค่าแรง</small><b>+${money(m.pay)}</b>${m.xp > 0 ? `<em>+${m.xp} EXP อาชีพ</em>` : ''}</div></div></div>
     <div class="sftGo"><button class="sftBack">ปิด</button><button class="sftStart"><b>เข้ากะอีก</b><small>ของช่วยงาน · สถิติ</small></button></div></div>`;
+  { const c = $('#sftBox .sftHero canvas'); sftYou(c, m.k); setTimeout(() => { if (c.isConnected) sftYou(c, m.k); }, 700); }   // (again: the clothes may still be loading)
   if (g) K.end?.(g, $('#sftBox .sftM'));
   $('#sftBox .sftBack').onclick = () => { FX.play('click'); mgClose(); }; $('#sftBox .sftStart').onclick = () => { FX.play('click'); sftOpen(m.k); };
 }

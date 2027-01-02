@@ -80,7 +80,7 @@ function slvTools() {
     const step = (src, i) => `<i class="${i <= lv && own ? 'ok' : ''}${i === lv && own ? ' on' : ''}"><img src="assets/${src}.webp" alt=""></i>`;
     const need = nx ? [[me.money >= nx.price, '<img src="assets/hud/coin.webp?v=d3" alt="">', nx.price.toLocaleString('en-US')], ...Object.entries(nx.need).map(([k, n]) => [(me.inv?.[k] || 0) >= n, itemIco(k, 20, 20), `${esc(G.items[k].name)} ${me.inv?.[k] || 0}/${n}`])] : [];
     return `<div class="ybU"><div class="ybL">${[`bld/ic_${id}`, ...L.map(s => 'farmtool/' + s.art)].map(step).join('<s></s>')}</div><b>${esc(own ? L[lv - 1]?.name || it.name : it.name)}</b>
-      <p>${!own ? 'ยังไม่มี ซื้อได้ที่ร้านต้นไม้' : what(eff(L[lv - 1]))}${own && nx ? ` <u>ขั้นต่อไป ${esc(nx.name)} ${what(eff(nx))}</u>` : ''}</p>
+      <p>${!own ? 'ยังไม่มี ซื้อได้ที่ร้านต้นไม้' : what(eff(L[lv - 1]))}${own && nx ? ` <u>ขั้นต่อไป ${esc(nx.name)} · ${what(eff(nx))}</u>` : ''}</p>
       ${own && nx ? q ? `<p>กำลังอัปเกรด <span class="cd" data-t="${q.done}"></span></p>` : `<div class="cvN">${need.map(([ok, ic, t]) => `<i class="${ok ? 'ok' : ''}">${ic}${t}</i>`).join('')}<i class="ok">รอ ${nx.hours} ชม.</i></div>${mkLack(Object.entries(nx.need))}` : own ? '<p>ขั้นสูงสุดแล้ว</p>' : ''}</div>`; };
   const own = me.inv?.hoe > 0 && me.inv?.wcan > 0;
   return `<div class="ybX">${one('hoe', 5, v => `ใช้แรง ${v} ต่อช่อง`)}${one('wcan', 0, v => v ? `ลดเวลาที่เหลือ ${v}%` : 'โตเร็วขึ้นเท่าตัว')}</div><div class="fkBt ybB">${own ? '' : B('ไปร้านต้นไม้', { fn: 'guide', key: 'plantshop' }, 'primary')}${me.inv?.hoe || me.inv?.wcan ? B('ไปร้านอุปกรณ์ ส่งอัปเกรด', { fn: 'guide', key: 'toolshop' }, own ? 'primary' : '') : ''}</div>`;

@@ -2,7 +2,7 @@
 // 🛖 The village on the water (docs/design/sea_village.md): decks over the open sea. South = where the boat lands, middle = the big deck with the
 // fire, east = the boat market, west = the homes and the fish pens, north = the lantern tower and, behind it, the house that stays shut.
 // CLOSED for now: only admins get in (sea() in town_rooms.js teleport; God mode → "หมู่บ้านกลางน้ำ"); no gate in town leads here yet.
-// Its pictures = public/assets/sea.webp (tools/sea_art.py, 2 Jan, user: dress it yourself), drawn by public/seaview.js SEAV_SCENE: what belongs to a step of the repair
+// Its pictures = public/assets/sea.webp (tools/sea_art.py, drawn by Codex), drawn by public/seaview.js SEAV_SCENE: what belongs to a step of the repair
 // stands there only once that step is done. Here: the decks, what stands there from the first day, the closed tiles (STOPS) and the stands. The repair itself = seavillage.js.
 const { kit } = require('./plankit');
 const SEA = { id: 'sea', kind: 'map', name: 'หมู่บ้านกลางน้ำ', x: 368, y: 0, w: 48, h: 38, open: 0 };
