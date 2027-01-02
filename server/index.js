@@ -378,7 +378,7 @@ const SAVE_KEYS = ['shift', 'ai', 'diary', 'apm', 'pl', 'mtee', 'mtor', 'farmKit
   'balloons', 'balloon', 'auras', 'aura', 'stallTheme', 'stallThemes', 'hwD', 'hwN', 'hdD', 'hdL', 'eggs', 'mlN', 'blk', 'pwa', 'apology1204', 'fortune', 'god', 'rod', 'rods', 'rodEq', 'fairGD', 'hqgd', 'fairGN', 'yfreeEver', 'hideJob', 'hideSp', 'outfit', 'ofg', 'outfits', 'licExp', 'uniX', 'uniOk', 'phoneAsk', 'school', 'pic', 'spic', 'umbc', 'crook', 'redeem', 'rbin', 'loot', 'mail', 'fishdex', 'fcol', 'merit', 'lbn', 'lbnSeen', 'aq', 'seen', 'push', 'pushDay', 'nb', 'nbw', 'cz', 'tix', 'pyd', 'pydSet', 'card', 'pets', 'pet', 'show', 'frames', 'frame', 'egg', 'tome', 'tomeC', 'tomeMail', 'moments', 'riderBike', 'policeCar', 'gsub', 'pinLock', 'pinBad', 'gmail', 'stok', 'hown', 'bless', 'almsDay', 'adDay', 'adN',
   // 💞 marriage, 🗝️ the treasure cave, 🏡 home likes, 🎣 fish records, weekly titles, work caps, 🍸 how drunk (these were never saved: lost on every restart)
   'lw', 'hfree', 'bf', 'bids', 'vpaint', 'lbc',   // 🧰 LifeWork: posts, rooms, locked pay · 📢 buy orders hold real money · 🏠 free-home refund done (must survive restarts or the refund repeats) · 🍳 food buffs
-  'cook', 'ep', 's2', 's3', 'gwc', 'petBond', 'mlDay', 'hgd', 'hgw', 'hgBest', 'spouse', 'bond', 'divAt', 'ring', 'dg', 'dgc', 'dgBest', 'dgw', 'dgd', 'dgTorch', 'dgPot', 'dgCharm', 'dgKing', 'cpKing', 'homeKing', 'fcKing', 'richKing', 'hl', 'hlp', 'fishRec', 'wk', 'mgDay', 'mgPaid', 'jgNext', 'dk', 'virtue', 'jail', 'wantedT', 'arrPaid', 'vRel', 'wkS', 'almD', 'sea'];
+  'cook', 'ep', 's2', 's3', 'gwc', 'petBond', 'mlDay', 'hgd', 'hgw', 'hgBest', 'spouse', 'bond', 'divAt', 'ring', 'dg', 'dgc', 'dgBest', 'dgw', 'dgd', 'dgTorch', 'dgPot', 'dgCharm', 'dgKing', 'cpKing', 'homeKing', 'fcKing', 'richKing', 'hl', 'hlp', 'fishRec', 'wk', 'mgDay', 'mgPaid', 'jgNext', 'dk', 'virtue', 'jail', 'wantedT', 'arrPaid', 'vRel', 'wkS', 'almD', 'sea', 'boat'];
 let shiftPaid = 0; const SHIFT_FIX = Date.parse('2026-12-24T09:59:00Z');   // ↩️ shift helpers bought twice: paid back once, saved in __meta
 let nextListing = 1, botCap = 6;   // AI townsfolk still in town (counts down to 0, saved)
 async function load() {
@@ -1135,6 +1135,7 @@ function alertNote(args) {
 // 🛖 the village on the water: its repair and the four who live there → server/town_sea.js
 // 🐚 friends on the water, their things at home → server/town_seabond.js
 // 🕯️ the house nobody speaks of → server/town_seacase.js
+// ⛵ the hooded man's boat, the way there → server/town_boat.js
 // 🗄️ daily backup, restoring one player → server/town_backup.js
 let rsUndo = {};
 async function main() {
@@ -1354,6 +1355,7 @@ join(TOWN, require('./town_nyphoto'));
 const { seaLoad } = join(TOWN, require('./town_sea'));
 join(TOWN, require('./town_seabond'));
 join(TOWN, require('./town_seacase'));
+join(TOWN, require('./town_boat'));
 join(TOWN, require('./town_drop'));
 join(TOWN, require('./town_meet'));
 join(TOWN, require('./town_plot'));

@@ -24,6 +24,7 @@ function drawBoat(e, X, Y, t) {
   const k0 = e.sc || 1, w = s[2] / atlas.tile * TS * k0 * hull, b = ECO || FX_LOW || townMotion.matches ? 0 : Math.sin(t / 900 + e.x);
   ctx.lineWidth = Math.max(1, TS / 28);
   for (const [k, a] of [[.47, .5], [.56, .22]]) { ctx.strokeStyle = `rgba(255,255,255,${a})`; ctx.beginPath(); ctx.ellipse(e.x * TS + X, (e.y - .22) * TS + Y, w * k + b, TS * (k - .13) * k0, 0, .15, Math.PI - .15); ctx.stroke(); }
+  if (e.s === 'd_ferry0' && hbDraw(e, X, Y, b * .03)) return;   // ⛵ mine, as far as it is mended (boatview.js)
   spr(e.s === 'd_ferry0' && b ? 'd_ferry' + [0, 1, 0, 2][Math.floor(t / 420) % 4] : e.s, e.x, e.y + b * .03, X, Y, k0);
 }
 // 🕰️ the street clock on the square shows the town's own time

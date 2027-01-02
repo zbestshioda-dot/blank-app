@@ -1,7 +1,7 @@
 'use strict';
 // 🚪 rooms and seats, opening hours, the garden cells: what runs in town. Rules = the files required here. Moved out of index.js (how it is joined: server/cmd.js `join`);
 // a value index.js replaces is read and written as `town.name`, so is what a part further down the list in index.js gives.
-const D = require('./data'), DIG = require('./dig'), FARM = require('./farm'), GDC = require('./gdecor'), GHQ = require('./ghq'), POOL = require('./pool'),
+const D = require('./data'), { done: boatDone } = require('./boat'), DIG = require('./dig'), FARM = require('./farm'), GDC = require('./gdecor'), GHQ = require('./ghq'), POOL = require('./pool'),
   SHABU = require('./shabu');
 module.exports = town => {
 const {
@@ -42,7 +42,7 @@ function place(a, x, y, tp) {
 function rideOff(a) { const k = a.fun?.k; standUp(a); if (k === 'bumper' || k === 'pool') { const s = D.STATIONS.find(x => x.id === 'ride_' + k); if (s) place(a, s.x, s.y, true); } }
 // the pool: swimmers stay inside the water; everyone else (on foot or in a vehicle) stays out of it
 const inPoolWater = (x, y) => POOL.inWater(D.POOL, x, y), nearPool = (x, y) => POOL.near(D.POOL, x, y), poolDeep = (x, y) => POOL.deep(D.POOL, x, y);
-const seaShut = (a, x, y) => { const A = D.areaAt(x, y); return A?.id === 'sea' && !A.open && !isAdmin(a); };   // 🛖 the village on the water is not open yet (server/seaplan.js): whoever jumps to a friend, a spouse… there stays where they are
+const seaShut = (a, x, y) => { const A = D.areaAt(x, y); return A?.id === 'sea' && !isAdmin(a) && !(A.open && boatDone(a.boat)); };   // 🛖 the village on the water: not open yet (server/seaplan.js), or your own boat is not whole yet (boat.js): whoever jumps to a friend, a spouse… there stays where they are
 function teleport(a, x, y) { if (seaShut(a, x, y)) return; a.cast = null; standUp(a); place(a, x, y, true); markMe(a); }
 function buildingOpen(bid, h = hourNow()) { return D.isOpen(bid, h); }
 // 🕐 after closing only newcomers (first day) still get in; everybody can always get out. Mission steps are done in front of the doors, so a mission never needs a shop at night

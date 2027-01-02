@@ -4,7 +4,7 @@
    (part of game.js: the server puts this file back at its `//#part weekview.js` line) Look = public/css/weekview.css, tests server/townweek.test.js + week_live.test.js, design docs/design/town_week.md */
 let WKV = null;
 const wkSt = id => G.weeks?.find(s => s.id === id), wkAll = () => WKV?.id ? [WKV, ...(WKV.old || []).filter(o => o.id !== WKV.id)] : [];   // everything the town has built or is building
-const wkVst = st => wkAll().find(v => wkSt(v.id)?.st === st), wkHides = s => s.type === 'seafix' || s.type === 'seaboat' ? svHides(s) : s.type === 'seacase' ? scHides(s) : s.type === 'week' && !(wkVst(s.id)?.ph.replace('wait', ''));   // a place whose story has not begun is not there yet
+const wkVst = st => wkAll().find(v => wkSt(v.id)?.st === st), wkHides = s => s.type === 'seafix' || s.type === 'seaboat' ? svHides(s) : s.type === 'seacase' ? scHides(s) : s.type === 'hoodboat' ? hbHides() : s.type === 'week' && !(wkVst(s.id)?.ph.replace('wait', ''));   // a place whose story has not begun is not there yet
 const wkS = () => WKV?.id && wkSt(WKV.id), wkNow = () => Date.now() + clockOff, WK_D = ['จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.', 'อา.'], WK_K = { fish: ['ปลาทั่วไป', 'ตัว'], dish: ['อาหารจากครัวใหญ่', 'จาน'], wood: ['ไม้', 'ท่อน'], part: ['ชิ้นส่วนเทา/เหลือง', 'ชิ้น'], ball: ['ลูกชิ้นปิ้ง', 'ไม้'] };
 const wkHours = S => { const h = hourNow(); return h >= S.shop.from || h < S.shop.to; }, wkLit = (S, V) => !!(S && V.open && (!S.shop || wkHours(S) || V.party > wkNow()));
 const wkWhat = s => { const V = wkVst(s.id), S = V && wkSt(V.id); return !S ? '' : !V.open ? `ช่วยกันสร้าง ${WKV.pct || 0}%` : wkLit(S, V) ? 'เปิดอยู่ แวะกินได้' : `ร้านเปิด ${S.shop?.from || 0}:00`; };   // under its name in town (drawing.js)

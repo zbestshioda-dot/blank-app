@@ -12,6 +12,7 @@ module.exports = town => {
   return {
     haunt: (a, m) => hgOp(a, m),
     sea: (a, m) => town.seaOp(a, m),   // 🛖 the village on the water (town_sea.js)
+    hboat: (a, m) => town.hboat(a, m),   // ⛵ the boat at the lighthouse pier (town_boat.js)
     week: (a, m) => weekOp(a, m),   // 🎬 the story of the week
     cab: (a, m) => town.cabOp(a, m),   // 🕹️ the town's arcade machine
     cap: (a, m) => town.capOp(a, m),   // 📮 the time capsule

@@ -188,6 +188,7 @@ function onAction() {
   if (near.type === 'dets') { if (t < actCd) return; actCd = t + 800; return send({ t: 'det', op: 'ask', i: near.i }); }
   if (near.type === 'ut') { if (t < actCd) return; actCd = t + 600; return utTap(near); }
   if (near.type === 'shlook') { if (t < actCd) return; actCd = t + 800; return send({ t: 'shadow', op: 'look' }); }
+  if (near.type === 'hoodboat') { if (t < actCd) return; actCd = t + 800; return hbPress(); }   // ⛵ boatview.js
   if (near.type === 'seacase') { if (t < actCd) return; actCd = t + 800; return scPress(near); }   // 🕯️ seacase.js
   if (near.type === 'detc') { if (t < actCd) return; actCd = t + 800; return send({ t: 'det', op: 'clue', i: near.i }); }
   if (near.type === 'note') return dialog({ name: near.label, face: null, lines: [near.text], choices: [{ label: '👌 โอเค', fn: dialogClose }] });   // a plain readable sign

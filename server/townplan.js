@@ -223,7 +223,8 @@ function apply(ctx) {
   for (const [k, x, y, sy] of [['tree', .4, 29.5], ['tree_oak', 1.8, 29.9], ['tree', .3, 30.7, 28.9], ['tree_oak', 1.6, 35.4], ['tree', .4, 35.5], ['bush', 1.6, 35.9],
     ['tree', .4, 46.5], ['tree_oak', 1.8, 46.9], ['tree', .3, 47.8, 46.9], ['bush', 2.65, 49.35], ['bush2', 2.1, 50.1], ['tree', .4, 51.6], ['tree_oak', 1.6, 52], ['bush', 2.3, 51.3], ['tree', .5, 54]]) P(k, x, y, sy ? { w: 0, sy } : { w: 0 });
   // the lighthouse pier: a ferry with its hooded boatman (user 25 Dec: the way to another island one day; he says nothing yet)
-  P('d_ferry0', 104.7, 64.8, { w: 0 });
+  P('d_ferry0', 104.7, 65.3, { w: 0 });
+  STATIONS.push({ id: 'hoodboat', type: 'hoodboat', label: 'เรือของชายฮู้ด', icon: '🔨', x: 104.7, y: 61.7, r: 1.2, area: 'town' });   // ⛵ mended piece by piece (boat.js); hidden while the village is shut: hbHides
   // 🎬 ครัวดึกของป้าแดง (28 Dec, docs/design/town_week.md): the cart the town builds together stands on the square's south edge, right of the chest (31 Dec: beside the fountain it was in everybody's way); drawn by public/weekview.js (being built → lit at night)
   STATIONS.push({ id: 'latecart', type: 'week', label: 'ครัวดึกของป้าแดง', icon: '🏮', x: 56, y: 36.9, r: 2, area: 'town' }); lay(55, 35, 56, 35, 'o');
   // 🎬 ตู้เกมของต้นกล้า (29 Dec): the machine the town mends, against the front of the game centre (its foot is inside the building's own closed row); drawn by public/weekview.js once its week has begun

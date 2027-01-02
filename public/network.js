@@ -215,6 +215,7 @@ function handle(m) {
     case 'henopen': henOpened(m); break;
     case 'gst': gstNew(m); break;   // 🌼 guestview.js
     case 'seabond': case 'seahome': sbNew(m); break;   // 🐚 seabond.js
+    case 'hboat': hbNew(m); break;   // ⛵ boatview.js
     case 'seacase': scNew(m); break;   // 🕯️ seacase.js
     case 'seamk': sbtNew(m); break;   // 🐚 seaboat.js
     case 'sea': svNew(m); break;   // 🛖 seafix.js

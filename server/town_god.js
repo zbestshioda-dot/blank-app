@@ -210,6 +210,7 @@ function godAct(a, m) {
     if (a.down) return; teleport(a, x, y); sendRoster(); return;
   }
   else if (m.op === 'sea') { if (!a.down) { const g = D.GATES.sea_in; teleport(a, g.x, g.y); sendRoster(); } return; }   // 🛖 the village on the water, before it opens
+  else if (m.op === 'boatstep') { const s = town.boatStep(a); toast(a, `เรือของชายฮู้ด: ซ่อมแล้ว ${s} จาก 4 ขั้น`, '⛵'); return; }   // ⛵ see the boat at any stage
   else if (m.op === 'seastep') { if (D.AREAS.find(x => x.id === 'sea').open) return toast(a, 'เปิดให้ผู้เล่นแล้ว เลื่อนขั้นเองไม่ได้', '🔨', false); const v = m.v === undefined ? (town.sea.step + 1) % 6 : +m.v, s = town.seaStep(v); toast(a, `หมู่บ้านกลางน้ำ: ซ่อมเสร็จ ${s} จาก 5 ขั้น`, '🔨'); return; }
   else if (m.op === 'fly') { FLY.toggle(a); markMe(a); sendRoster(); }
   else if (m.op === 'wings') toast(a, FLY.wear(a) ? 'สวมปีกแล้ว เดินบนพื้นก็มีปีก' : 'เก็บปีกแล้ว (ตอนบินยังมีปีก)', '🕊️');

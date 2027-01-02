@@ -14,10 +14,12 @@ const common = (id, it, k) => kindOf(id, it) === k && (k === 'fish' ? it.rar <= 
 function want(items, boat, day) { const k = sort(boat); return Object.keys(items).filter(id => common(id, items[id], k)).sort((a, b) => hash(day + a + k) - hash(day + b + k) || (a < b ? -1 : 1)).slice(0, 3); }
 const worth = (it, wanted) => Math.max(1, Math.floor(it.base * (wanted ? WANT : 1)));
 const left = (me, day) => me?.q?.[0] === day ? Math.max(0, CAP - me.q[1]) : CAP;
-// L = [[id, n]…] as the player picked it → what really goes: { take: { id: n }, pts }. Whole pieces only, never past the day's เบี้ย, so a piece worth more than a day is not taken at all
+// L = [[id, n]…] as the player picked it → what really goes: { take: { id: n }, pts }. Whole pieces only. The last piece of the day may go over the day's เบี้ย (2 Jan, playtest: 1,485 of 1,500 and nothing small enough
+// left to trade, 15 short of the cheapest piece on the shelf); a piece worth more than a whole day is not taken at all. Cheapest first, so what the window allowed always goes through
 function swap(me, inv, items, boat, L, day) {
   const W = want(items, boat, day), k = sort(boat), take = {}; let room = left(me, day), pts = 0;
-  for (const [id, n] of L) { if (take[id] || kindOf(id, items[id]) !== k) continue; const v = worth(items[id], W.includes(id)), q = Math.min(Math.floor(n) || 0, inv[id] || 0, Math.floor(room / v)); if (q > 0) { take[id] = q; pts += q * v; room -= q * v; } }
+  const v1 = id => worth(items[id], W.includes(id));
+  for (const [id, n] of L.filter(([id]) => kindOf(id, items[id]) === k).sort((a, b) => v1(a[0]) - v1(b[0]))) { if (take[id] || room <= 0) continue; const v = v1(id), q = v > CAP ? 0 : Math.min(Math.floor(n) || 0, inv[id] || 0, Math.ceil(room / v)); if (q > 0) { take[id] = q; pts += q * v; room -= q * v; } }
   return { take, pts };
 }
 function earn(me, pts, day) { me.q = [day, CAP - left(me, day) + pts]; me.p = (me.p || 0) + pts; }

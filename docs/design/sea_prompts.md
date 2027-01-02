@@ -90,6 +90,16 @@ A sheet of 3 pieces of home furniture made by sea folk, 4 columns x 3 rows, equa
 
 ตอนนี้ 4 คนใช้ตัวละครแบบผู้เล่นใส่ชุดเดิมของเกม ถ้าวาดใหม่ต้องมีท่านอน (หลับตา) กับท่านั่งด้วย แผ่นละ 2 ท่า `sv_pose_<ชื่อ>.png` · ของในมือ (ไม้กวาด ค้อน เบ็ด อวน) เกมวาดทับให้ ให้มือว่างไว้
 
+## 7. เรือชายฮู้ดตอนยังซ่อมไม่เสร็จ → `sv_hoodboat.png` (1536x1024, 3 ช่องเรียงกัน) แนบ `public/assets/bld/d_ferry0.webp` (เรือที่เสร็จแล้ว)
+```
+Three stages of the SAME small rowing boat as in the attached picture, one row of 3 equal cells: same camera (front facing, 3/4 top-down), same size, same wood colours, same hooded man sitting inside, same outline, same foot line. No lantern in any of them.
+Cell 1, wrecked: the boat lies low and slightly tilted in the water, two holes in the bow with splintered planks, one board sticking out, no roof, the man sits and waits.
+Cell 2, hull mended: the hull is whole, a few planks are newer and lighter, no roof, bare roof posts.
+Cell 3, roof on: whole hull and the same cream cloth roof as in the attached picture, an empty iron hook where the lantern will hang.
+Flat solid #FF00FF background, no water, no shadow, no text.
+```
+ตอนนี้เกมใช้ภาพชั่วคราวที่ดัดจากเรือเดิม (`tools/boat_art.py`) ได้แผ่นนี้แล้วรันสคริปต์เดิม ภาพเปลี่ยนให้เอง
+
 ## ดูก่อนรับ
 เส้นหนาเท่ากันทุกแผ่น · หน้าตรงไม่เอียง · ไม่มีตัวหนังสือ · ไม่มีขอบชมพู · บ้าน 3 หลังดูเป็นบ้านคนละคน · หลังที่ปิดไว้ดูเศร้า ไม่น่ากลัว
 

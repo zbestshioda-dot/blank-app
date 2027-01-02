@@ -8,7 +8,7 @@ const sbtWorth = id => Math.max(1, Math.floor(G.items[id].base * (SBT.want.inclu
 const sbtCare = id => ckKept(id) || G.items[id].kind === 'fish' && G.items[id].rar > 3;   // never picked by itself, and asked about before it goes
 const sbtSum = () => Object.entries(SBP).reduce((t, [id, n]) => t + n * sbtWorth(id), 0);
 const sbtMine = () => Object.keys(me.inv || {}).filter(id => me.inv[id] > 0 && sbtKind(id) === SBT_B[SBT.boat][2]).sort((a, b) => SBT.want.includes(b) - SBT.want.includes(a) || sbtCare(a) - sbtCare(b) || G.items[a].base - G.items[b].base);
-const sbtMax = id => Math.min(me.inv?.[id] || 0, (SBP[id] || 0) + Math.floor((SBT.left - sbtSum()) / sbtWorth(id)));
+const sbtMax = id => { const v = sbtWorth(id); return v > SBT.cap ? 0 : Math.min(me.inv?.[id] || 0, Math.max(0, Math.ceil((SBT.left - sbtSum() + (SBP[id] || 0) * v) / v))); };   // (the last piece of the day may go over, like the server)
 const sbtCo = n => `<span class="sbC"><img src="assets/bld/sv_cowrie.webp?v=2" alt="">${n.toLocaleString()}</span>`;
 function sbtPic(n, w, h) {   // a piece of the village's own sheet, as big as it fits
   svLoad(); const s = SVJ?.s[n]; if (!s || !SVI?.naturalWidth) return ''; const k = Math.min(w / s[2], h / s[3]); return `<i class="sbB" style="width:${s[2] * k}px;height:${s[3] * k}px;background:url(${SVI.src}) -${s[0] * k}px -${s[1] * k}px/${SVI.naturalWidth * k}px auto"></i>`;
@@ -20,7 +20,7 @@ function sbtPanel() {
   const st = G.stations.find(s => s.id === panel.st); if (!panel.sb) { panel.sb = 1; SBP = {}; SBT = null; send({ t: 'sea', op: 'boat', boat: st?.boat }); }
   const [nm, pic, , what] = SBT_B[st?.boat] || SBT_B.phai; if (!SBT) return `<h2>${nm}</h2><div class="fk sb"><p class="wkN">กำลังโหลด...</p></div>`;
   const who = SBT.who && P.get(SBT.who), face = sbtFace(who), L = sbtMine(), sum = sbtSum(), want = SBT.want.map(i => `<b>${esc(G.items[i].name)}</b>`).join(' ');
-  const say = who ? L.length ? 'มีอะไรมาแลกบ้าง เลือกดูได้เลย' : `ยังไม่มี${what}มาเลยนะ ได้มาแล้วค่อยแวะมาใหม่` : 'คนขายนอนอยู่ วางของไว้ในตะกร้าแล้วหยิบเบี้ยไปได้เลย';
+  const say = who ? SBT.got ? `ขอบใจนะ นี่ ${SBT.got.toLocaleString()} เบี้ย เอาไปเลือกของบนชั้นได้เลย` : SBT.bought ? 'เลือกเก่งนี่ ชิ้นนี้ทำเองกับมือ' : L.length ? 'มีอะไรมาแลกบ้าง เลือกดูได้เลย' : `ยังไม่มี${what}มาเลยนะ ได้มาแล้วค่อยแวะมาใหม่` : 'คนขายนอนอยู่ วางของไว้ในตะกร้าแล้วหยิบเบี้ยไปได้เลย';
   const tile = id => { const n = SBP[id] || 0, v = sbtWorth(id), mx = sbtMax(id), w = SBT.want.includes(id), no = !n && !mx; return `<div class="sbI${n ? ' on' : ''}${no ? ' no' : ''}${w ? ' w' : ''}"><button data-m="${svJ({ fn: 'sbtTap', id })}" ${no ? 'disabled' : ''}>${w ? '<u>+25%</u>' : ''}${itemIco(id, 46, 46)}<b>${esc(G.items[id].name)}</b><small>${ckKept(id) ? 'เก็บไว้ · ' : ''}มี ${me.inv[id]}</small>${sbtCo(v)}</button>${n ? `<p>${B('<s>−</s>', { fn: 'sbtN', id, d: -1 })}<em>${n}</em>${B('<s>+</s>', { fn: 'sbtN', id, d: 1 }, '', n >= mx)}</p>` : ''}</div>`; };
   const deco = ([id, c]) => { const f = G.shop.furniture[id], own = SBT.own.includes(id); return `<div class="sbD"><span><img src="assets/bld/${f.spr}.webp" alt=""></span><b>${esc(f.name)}</b>${own ? '<small>มีแล้ว</small>' : `<div class="fkBt">${B(sbtCo(c), { fn: 'sbtBuy', id, c }, 'primary', SBT.p < c)}</div>`}</div>`; };
   const mat = ([id, c]) => `<div class="sbD m"><span>${itemIco(id, 40, 40)}</span><b>${esc(G.items[id].name)}</b><div class="fkBt">${B(sbtCo(c), { fn: 'sbtBuy', id, c }, '', SBT.p < c)}</div></div>`;
@@ -42,7 +42,7 @@ Object.assign(FN, {
   },
   sbtBuy(m) {
     const f = G.shop.furniture[m.id], go = () => send({ t: 'sea', op: 'buy', boat: SBT.boat, id: m.id }); if (!f) return go();
-    popup(`<b>แลก ${esc(f.name)}</b><div class="sbPop"><img src="assets/bld/${f.spr}.webp" alt=""></div><small>ใช้ ${m.c} เบี้ย ของจะไปอยู่ในคลังของบ้าน</small>`, [['แลกเลย', 'primary', go], ['ยกเลิก', '', () => { }]], 20000);
+    popup(`<b>แลก ${esc(f.name)}</b><div class="sbPop"><img src="assets/bld/${f.spr}.webp" alt=""></div><small>ใช้ ${m.c.toLocaleString()} เบี้ย ของจะไปอยู่ในคลังของบ้าน</small>`, [['แลกเลย', 'primary', go], ['ยกเลิก', '', () => { }]], 20000);
   },
 });
 function sbtNew(m) {

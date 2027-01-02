@@ -35,7 +35,7 @@ function giveOp(a, m) {
   if (r.lamp && !s.trial) keep(a, 'seashell');
   if (r.lamp) toast(a, s.trial ? 'ส่งครบ 60 ชิ้นแล้ว (ช่วงทดลอง ยังไม่แจกโคมเปลือกหอย)' : 'ส่งครบ 60 ชิ้นแล้ว ได้โคมเปลือกหอย อยู่ในคลังบ้านของคุณ', '🐚'); if (r.lamp && s.trial) me.lamp = 0;
   if (r.fin) done(r.fin); else { const n1 = folk.filter(q => !q.away && dist(q, a) < 9).sort((p, q) => dist(p, a) - dist(q, a))[0]; if (n1) say(n1, pick(F.THANKS[n1.sf])); }
-  showAll();
+  showAll(); send(a, { ...view(a), gave: [k, n] });
 }
 function done(s) {
   relay(); for (const o of inSea()) { send(o, { t: 'fw', k: 'm', n: '', sea: 1 }); toast(o, `ซ่อม${s.n}เสร็จแล้ว ${s.open}`, '🔨'); town.joy(o, 10); }
@@ -54,7 +54,7 @@ function marketOp(a, m) {
     const L = (Array.isArray(m.L) ? m.L : []).slice(0, 60).filter(x => Array.isArray(x) && typeof x[0] === 'string' && Object.hasOwn(D.ITEMS, x[0])), r = M.swap(me, a.inv, D.ITEMS, boat, L, day);
     if (!r.pts) return toast(a, M.left(me, day) ? 'เลือกของก่อนนะ' : 'วันนี้ได้เบี้ยครบแล้ว พรุ่งนี้มาใหม่', '🐚', false);
     for (const [id, n] of Object.entries(r.take)) addItem(a, id, -n); M.earn(me, r.pts, day); a.sd = true; markMe(a); stat(a, 'seaSwap', r.pts); town.seaHelped(a, [M.seller(boat)]);
-    const s1 = folk.find(n => n.sf === M.seller(boat) && !n.away && dist(n, a) < 12); if (s1) say(s1, pick(F.TRADE[s1.sf])); return send(a, market(a, boat, { got: r.pts }));
+    const s1 = folk.find(n => n.sf === M.seller(boat) && !n.away && dist(n, a) < 12); if (s1) say(s1, pick(F.TRADE[boat])); return send(a, market(a, boat, { got: r.pts }));
   }
   if (m.op === 'buy') {
     const id = String(m.id || ''), c = M.price(id, D.ITEMS, town.weekKey()), deco = !!M.DECO[id]; if (deco && has(a, id)) return toast(a, 'มีชิ้นนี้แล้ว', '🐚', false); if (!c) return send(a, market(a, boat)); if ((me.p || 0) < c) return toast(a, `ยังขาดอีก ${c - (me.p || 0)} เบี้ย`, '🐚', false);
