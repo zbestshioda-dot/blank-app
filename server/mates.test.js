@@ -19,8 +19,9 @@ const ML = require('./matelearn'), G = require('./mategoals'), T = require('./to
 }
 { // 💊🛒 what helps when ill, what a counter sells them; where they cast from there is water (47 in 100 spots were a step too far: "บอทตกปลาวน")
   A(G.helps({ dz: ['poison'], health: 90 }, 'med_ors') && !G.helps({ dz: ['poison'], health: 90 }, 'med_fever') && G.helps({ dz: [], health: 20 }, 'medkit') && !G.helps({ dz: [], health: 90 }, 'medkit')); A.deepEqual(G.foodIn({ inv: { bread: 1, water: 2, carrot: 3 } }), ['bread']);
-  const a = { money: 200000, hown: {}, inv: {}, pets: [], outfits: [], furniture: [], vehicles: [], ai: { taste: {}, know: {} } }; for (const t of Object.keys(G.SELL)) for (let i = 0; i < 40; i++) { const w = G.SELL[t](a); A(w && w[2] && (D.ITEMS[w[2]] || D.OUTFITS[w[2]] || D.PETS[w[2]] || D.FURNITURE[w[2]] || D.LOOKS[w[1].cat]?.[w[2]]), t); }
-  for (const g of ['first', 'sign', 'chat', 'story', 'cure']) A(G.GOALS[g].run, g);
+  const a = { money: 200000, hown: {}, inv: {}, pets: [], outfits: [], furniture: [], vehicles: [], ai: { taste: {}, know: {} } }; for (const t of Object.keys(G.SELL)) for (let i = 0; i < 40; i++) { const w = G.SELL[t](a); A(w && w[2] && (D.ITEMS[w[2]] || D.OUTFITS[w[2]] || D.PETS[w[2]] || D.FURNITURE[w[2]] || D.LOOKS[w[1].cat]?.[w[2]] || D.HOME_WALLS[w[2]] || D.HOME_FLOORS[w[2]]), t); }
+  const MH = require('./matehome'), P = MH.place({ fpos: { sofa: [1, 2, 3] } }, 'xfan', { x0: 0, x1: 14, y0: 0, y1: 10 }); A(P[0] >= 1 && P[0] <= 13 && Math.hypot(P[0] - 2, P[1] - 3) > 1.5, 'not on top of the sofa'); A(D.CROPS[MH.wantSeed({ money: 1000 }, 3)]); A.deepEqual(MH.crops({ inv: { carrot: 3, bread: 2 } }), ['carrot']);
+  for (const g of ['first', 'sign', 'chat', 'story', 'cure', 'farm', 'crops', 'home']) A(G.GOALS[g].run, g);
 }
 { // wishes: only what is known, for sale for LC, in reach
   const a = { money: 5000, ai: { taste: { car: 1, fit: 1, pet: 1, furn: 1 }, know: {} } }; A.equal(G.wish(a), null); a.ai.know.fit = 1;
