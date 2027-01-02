@@ -20,7 +20,8 @@ module.exports = GOALS => {
     const t = soldAt(id), s = t && shops(t).filter(s => b.open(s.area)), q = s?.length && b.nearest(s); if (!q || b.a.money < D.ITEMS[id].base * 1.4 * n) return; yield { st: q.id }; yield { wait: rnd(3, 9) }; b.act(q.id, 'buy', { item: id, qty: n }); yield { wait: rnd(1, 3) };
   }
   const at = (id, a, m) => function* (b) { yield { st: id }; yield { wait: rnd(2, 8) }; b.act(id, a, typeof m === 'function' ? m() : m); yield { wait: rnd(3, 9) }; };
-  const own = k => function* (b) { const g = GOALS[k]; if (!g.ready || g.ready(b.a, b.day())) yield* g.run(b); };
+  const own = k => function* (b) { const g = GOALS[k]; if (g.ready && !g.ready(b.a, b.day())) return 'no'; yield* g.run(b); };   // 'no' = not now (tired, no fish): the sign is not to blame
+  const PROOF = { task: 'jobDone', 'q.fish': 'fish' };   // it really got done (a job that ran out of time or a fish that got away counts for nobody): only then is a sign that did not move a bug
   // 🪧 a sign → how it is done
   const DO = { fish2: own('fish'), fish3: own('fish'), sell: own('sell'), eat: own('eat'), chat: own('chat'), job: own('job'), work1: own('work'), work2: own('work'), story: own('story'), veg: b => GOALS.farm.run(b),
     *egg(b) { yield { wait: rnd(4, 15) }; b.say({ t: 'nb.eggname', name: pick(['โมจิ', 'ข้าวปั้น', 'ถุงทอง', 'มะลิ', 'ปุยฝ้าย', 'เต้าหู้', 'ไข่ตุ๋น', 'โกโก้', 'ส้มจี๊ด', 'บัวลอย', 'ทองดี', 'ชาไทย', 'มันม่วง', 'นมเย็น']) }); yield { wait: 1 }; },
@@ -35,9 +36,9 @@ module.exports = GOALS => {
       if (OB.on(a) && (a.ob.s || 0) === s) b.fail('first:' + st.id, `เควสผู้เล่นใหม่ "${st.text}" ทำแล้วไม่ผ่าน`); } },
     sign: { ready: a => !!a.nx && !a.nx.off && !(a.ai.sg > Date.now()) && (!!DO[a.nx.g] || a.nx.o.some(k => DO[k])), *run(b) {
       const a = b.a, x = a.nx; yield { wait: rnd(2, 8) }; if (x.bx) { b.say({ t: 'next', op: 'box', i: Math.floor(Math.random() * 3) }); yield { wait: 3 }; }
-      if (!DO[x.g]) { b.say({ t: 'next', op: 'pick', i: x.o.indexOf(pick(x.o.filter(k => DO[k]))) }); yield { wait: 1 }; } const g = x.g, k = x.k, p = x.p; if (!DO[g]) return;
-      if (g === 'job') a.ai.know.job = a.ai.know.work = 1; if (g === 'sell') a.ai.know.sell = 1; yield* DO[g](b); yield { wait: 1 };
-      if (x.g === g && x.k === k && x.p === p) { a.ai.sg = Date.now() + rnd(3, 15) * 60e3; b.fail('sign:' + g, `ป้ายเป้าหมาย "${NX.GOALS[g].t}" ทำแล้วไม่นับ`); if (Math.random() < .5) { const i = x.o.findIndex(k => k !== g && DO[k]); if (i >= 0) b.say({ t: 'next', op: 'pick', i }); } } } },
+      if (!DO[x.g]) { b.say({ t: 'next', op: 'pick', i: x.o.indexOf(pick(x.o.filter(k => DO[k]))) }); yield { wait: 1 }; } const g = x.g, k = x.k, p = x.p, did = PROOF[NX.GOALS[g]?.ev], was = did && (a.stats?.[did] || 0); if (!DO[g]) return;
+      if (g === 'job') a.ai.know.job = a.ai.know.work = 1; if (g === 'sell') a.ai.know.sell = 1; const no = yield* DO[g](b); yield { wait: 1 };
+      if (x.g === g && x.k === k && x.p === p) { a.ai.sg = Date.now() + rnd(3, 15) * 60e3; if (no !== 'no' && (!did || (a.stats?.[did] || 0) > was)) b.fail('sign:' + g, `ป้ายเป้าหมาย "${NX.GOALS[g].t}" ทำแล้วไม่นับ`); if (Math.random() < .5) { const i = x.o.findIndex(k => k !== g && DO[k]); if (i >= 0) b.say({ t: 'next', op: 'pick', i }); } } } },
     chat: { *run(b) { const L = b.folk(); for (const n of L.slice(0, Math.random() < .7 ? 1 : 2)) { if (!(yield* meet(b, n.fid))) continue; yield { wait: rnd(.5, 2) }; b.say({ t: 'npctalk', id: n.id }); yield { wait: rnd(5, 20) }; } } },
     // 📕 the main story, a step or a few at a time
     story: { ready: a => !a.ms?.end && !(a.ai.st > Date.now()), *run(b) {
