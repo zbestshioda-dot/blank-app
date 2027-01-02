@@ -26,7 +26,7 @@ function tourPanel() {
     <div class="tbS">${fkSw('คำใบ้วันละเรื่อง', 'บอกของที่เล่นต่อกันได้ วันละ 1 บรรทัด', !T.off, { fn: 'tbOff' })}</div>`);
 }
 FKPOP.tour = q => { const s = G.tour?.st[q.id]; if (!s) return ''; const on = tbHas(q.id), d = me.tour.s[q.id], poor = (me.money || 0) < s.min;
-  return `<div class="tbB${on ? ' on' : ''}">${tbPic(q.id)}${on ? tbMark(d) : ''}</div><h3 class="ggPh">${esc(s.t)}</h3><p class="mdX">${esc(s.h)}</p><p class="tbC">${s.c ? `<span>${esc(s.c)}</span>` : '<span>ไม่เสียเงิน</span>'}${on ? `<span class="ok">${d ? `ลองครั้งแรก ${tbDay(d)}` : 'ลองแล้ว'}</span>` : poor ? '<span class="no">เงินยังไม่พอ</span>' : ''}</p>
+  return `<div class="tbB${on ? ' on' : ''}">${tbPic(q.id)}${on ? tbMark(d) : ''}</div><h3 class="ggPh">${esc(s.t)}</h3><p class="mdX">${esc(s.h)}</p><p class="tbQ">${s.c ? `<span>${esc(s.c)}</span>` : '<span>ไม่เสียเงิน</span>'}${on ? `<span class="ok">${d ? `ลองครั้งแรก ${tbDay(d)}` : 'ลองแล้ว'}</span>` : poor ? '<span class="no">เงินยังไม่พอ</span>' : ''}</p>
     <div class="fkBt">${B('พาไป', { fn: 'tbGo', k: q.id }, 'primary')}</div>`; };
 // 🧭 take me there: walk to the place, or open what it needs
 function tbWalk(k) {

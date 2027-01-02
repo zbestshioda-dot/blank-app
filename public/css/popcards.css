@@ -1,37 +1,37 @@
 /* 💬 every floating card of the game wears one look: cream paper, a wood rim, one green button for "yes", red only for what cannot be taken back.
-   .req = a question (toasts.js popup) · .hatchPop = a card in the middle (egg, tomorrow, festival) · .howCard = how to · .shareBox = send a link / picture · .questPop = a favour done. The login page keeps its own (.howCard in #login) */
+   .req = a question (toasts.js popup) · .hatchPop:not(.gcPop) = a card in the middle (egg, tomorrow, festival) · .howCard = how to · .shareBox = send a link / picture · .questPop = a favour done. The login page keeps its own (.howCard in #login) */
 body{--pcB:3px solid #8a5228;--pcP:linear-gradient(#fffaf0,#fcefd7);--pcS:0 0 0 2px #4a2a14,inset 0 0 0 2px #f0d9ab,0 8px 22px #0007}
-html body #reqs#reqs#reqs>.req,html body #reqTop#reqTop#reqTop>.req,html body .hatchPop.hatchPop.hatchPop>div,html body>.howTo:not(.lgHow) .howCard.howCard,html body .shareBox.shareBox .in.in,html body .questPop.questPop.questPop{border:var(--pcB)!important;border-image:none!important;border-radius:16px!important;background:var(--pcP)!important;box-shadow:var(--pcS)!important;color:#3a2410!important;filter:none!important}
+html body #reqs#reqs#reqs>.req,html body #reqTop#reqTop#reqTop>.req,html body .hatchPop.hatchPop.hatchPop:not(.gcPop)>div,html body>.howTo:not(.lgHow) .howCard.howCard,html body .shareBox.shareBox .in.in,html body .questPop.questPop.questPop{border:var(--pcB)!important;border-image:none!important;border-radius:16px!important;background:var(--pcP)!important;box-shadow:var(--pcS)!important;color:#3a2410!important;filter:none!important}
 html body #reqs#reqs#reqs>.req,html body #reqTop#reqTop#reqTop>.req{padding:12px 14px!important}
 html body #reqs#reqs,html body #reqTop#reqTop{width:min(330px,86vw)!important}
 html body #reqs#reqs:not([data-fit])>.req>div:first-child,html body #reqTop#reqTop>.req>div:first-child{font-size:15.5px;line-height:1.5;text-wrap:pretty}
 html body .req small{font-size:13.5px;line-height:1.5;color:#6f4e2c}
 /* buttons */
-html body :is(#reqs#reqs#reqs>.req,#reqTop#reqTop#reqTop>.req) .btns button,html body .hatchPop.hatchPop.hatchPop>div button,html body>.howTo:not(.lgHow) .howCard.howCard button,html body .shareBox.shareBox.shareBox .row button{box-sizing:border-box!important;min-height:44px!important;margin:0!important;padding:4px 12px!important;border:0!important;border-image:none!important;border-radius:12px!important;clip-path:none!important;background:linear-gradient(#fffdf6,#f3e2bf)!important;box-shadow:inset 0 0 0 1.5px #b98f58,0 3px 0 #b98f58!important;color:#4a2c10!important;text-shadow:none!important;font:700 15px/1.25 var(--ui)!important;text-wrap:balance;touch-action:manipulation}
-html body :is(#reqs#reqs#reqs>.req,#reqTop#reqTop#reqTop>.req) .btns button:is(.primary,.good),html body .hatchPop.hatchPop.hatchPop>div button:is(.primary,.good),html body>.howTo:not(.lgHow) .howCard.howCard button.primary,html body .shareBox.shareBox.shareBox .row button.primary{background:linear-gradient(#58ac4e,#35843a)!important;box-shadow:inset 0 1.5px 0 #a4dc93,0 3px 0 #27642b!important;color:#fff!important;text-shadow:0 1px 1px #1d4d21!important}
+html body :is(#reqs#reqs#reqs>.req,#reqTop#reqTop#reqTop>.req) .btns button,html body .hatchPop.hatchPop.hatchPop:not(.gcPop)>div button,html body>.howTo:not(.lgHow) .howCard.howCard button,html body .shareBox.shareBox.shareBox .row button{box-sizing:border-box!important;min-height:44px!important;margin:0!important;padding:4px 12px!important;border:0!important;border-image:none!important;border-radius:12px!important;clip-path:none!important;background:linear-gradient(#fffdf6,#f3e2bf)!important;box-shadow:inset 0 0 0 1.5px #b98f58,0 3px 0 #b98f58!important;color:#4a2c10!important;text-shadow:none!important;font:700 15px/1.25 var(--ui)!important;text-wrap:balance;touch-action:manipulation}
+html body :is(#reqs#reqs#reqs>.req,#reqTop#reqTop#reqTop>.req) .btns button:is(.primary,.good),html body .hatchPop.hatchPop.hatchPop:not(.gcPop)>div button:is(.primary,.good),html body>.howTo:not(.lgHow) .howCard.howCard button.primary,html body .shareBox.shareBox.shareBox .row button.primary{background:linear-gradient(#58ac4e,#35843a)!important;box-shadow:inset 0 1.5px 0 #a4dc93,0 3px 0 #27642b!important;color:#fff!important;text-shadow:0 1px 1px #1d4d21!important}
 html body :is(#reqs#reqs#reqs>.req,#reqTop#reqTop#reqTop>.req) .btns button.warn{background:linear-gradient(#cf5446,#a8342b)!important;box-shadow:inset 0 1.5px 0 #f0a093,0 3px 0 #7c211b!important;color:#fff!important;text-shadow:0 1px 1px #5a1410!important}
-html body :is(.req .btns,.hatchPop>div,.howCard,.shareBox .row) button:active{transform:translateY(2px)}
+html body :is(.req .btns,.hatchPop:not(.gcPop)>div,.howCard,.shareBox .row) button:active{transform:translateY(2px)}
 html body .req .btns.btns{gap:9px;margin-top:10px}
 /* ✕ : a round wooden one, big enough for a thumb */
 html body :is(.req,.shareBox) .reqX.reqX{top:-13px;right:-13px;width:34px;height:34px;min-height:0!important;padding:0!important;border:2.5px solid #4a2a14!important;border-radius:50%!important;background:#fff4dc!important;box-shadow:0 2px 0 #4a2a14!important;color:#8a2b20!important;font:700 15px/1 var(--ui)!important}
 /* cards in the middle of the screen */
-html body .hatchPop.hatchPop{background:#1a0f08a6}
-html body .hatchPop.hatchPop.hatchPop>div{box-sizing:border-box;width:min(340px,88vw);padding:18px 18px 16px;gap:8px}
-html body .hatchPop.hatchPop>div>b{font-size:21px;line-height:1.35}html body .hatchPop.hatchPop>div>small{font-size:14px;line-height:1.5;color:#6f4e2c}
-html body .hatchPop.hatchPop>div>small.pcT{font-size:16px;font-weight:700;color:#8a4f16}
-html body .hatchPop.hatchPop>div>button{width:100%}html body .hatchPop.hatchPop>div>button:first-of-type{margin-top:6px!important}
-html body .hatchPop>div>canvas{width:150px;height:150px;border-radius:50%;background:radial-gradient(#fffdf0 30%,#ffe7a8 68%,#ffe7a800 72%)}
+html body .hatchPop.hatchPop:not(.gcPop){background:#1a0f08a6}
+html body .hatchPop.hatchPop.hatchPop:not(.gcPop)>div{box-sizing:border-box;width:min(340px,88vw);padding:18px 18px 16px;gap:8px}
+html body .hatchPop.hatchPop:not(.gcPop)>div>b{font-size:21px;line-height:1.35}html body .hatchPop.hatchPop:not(.gcPop)>div>small{font-size:14px;line-height:1.5;color:#6f4e2c}
+html body .hatchPop.hatchPop:not(.gcPop)>div>small.pcT{font-size:16px;font-weight:700;color:#8a4f16}
+html body .hatchPop.hatchPop:not(.gcPop)>div>button{width:100%}html body .hatchPop.hatchPop:not(.gcPop)>div>button:first-of-type{margin-top:6px!important}
+html body .hatchPop:not(.gcPop)>div>canvas{width:150px;height:150px;border-radius:50%;background:radial-gradient(#fffdf0 30%,#ffe7a8 68%,#ffe7a800 72%)}
 .pcApp{border-radius:20px;box-shadow:0 0 0 2px #4a2a14,0 4px 0 #4a2a1466}
-.hatchPop ul{list-style:none;width:100%;margin:2px 0 0;padding:0;display:grid;gap:7px}
-.hatchPop li{display:flex;align-items:center;gap:11px;padding:8px 12px;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1.5px #e3cb9b;text-align:left}
-.hatchPop li>:is(img,i,canvas){flex:none}.hatchPop li p{margin:0;font-size:15px;line-height:1.45}.hatchPop.hatchPop li b{font-size:15px}
+.hatchPop:not(.gcPop) ul{list-style:none;width:100%;margin:2px 0 0;padding:0;display:grid;gap:7px}
+.hatchPop:not(.gcPop) li{display:flex;align-items:center;gap:11px;padding:8px 12px;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1.5px #e3cb9b;text-align:left}
+.hatchPop:not(.gcPop) li>:is(img,i,canvas){flex:none}.hatchPop:not(.gcPop) li p{margin:0;font-size:15px;line-height:1.45}.hatchPop.hatchPop:not(.gcPop) li b{font-size:15px}
 /* how to, links, pictures */
 html body>.howTo:not(.lgHow) .howCard.howCard{box-sizing:border-box;width:min(360px,90vw);max-width:none;padding:18px;font-size:15px;line-height:1.55}html body>.howTo:not(.lgHow) .howCard button{margin-top:10px!important}
 html body .howTo:not(.lgHow) .howCard ol{padding:0;list-style:none;counter-reset:n;display:grid;gap:7px;margin:10px 0}html body .howTo:not(.lgHow) .howCard li{counter-increment:n;position:relative;padding:3px 0 3px 36px;min-height:20px}
 html body .howTo:not(.lgHow) .howCard li::before{content:counter(n);position:absolute;left:0;top:2px;width:25px;height:25px;border-radius:50%;background:#c9772b;color:#fff;font:700 14px/25px var(--ui);text-align:center}
 html body .shareBox.shareBox .in.in{padding:16px}
 html body .shareBox.shareBox .row{display:flex;flex-wrap:wrap;gap:9px}.shareBox.shareBox .row button{flex:1 1 0;min-width:96px}html body .shareBox.shareBox .row button.primary{flex:1 0 100%;font-size:16.5px!important}
-@media(max-height:560px) and (orientation:landscape){html body .hatchPop.hatchPop.hatchPop>div{width:min(430px,70vw);padding:12px 16px;gap:5px}html body .hatchPop li{padding:5px 10px}html body .hatchPop>div>canvas{width:96px!important;height:96px!important}
+@media(max-height:560px) and (orientation:landscape){html body .hatchPop.hatchPop.hatchPop:not(.gcPop)>div{width:min(430px,70vw);padding:12px 16px;gap:5px}html body .hatchPop:not(.gcPop) li{padding:5px 10px}html body .hatchPop:not(.gcPop)>div>canvas{width:96px!important;height:96px!important}
 html body #reqs#reqs,html body #reqTop#reqTop{width:min(330px,55vw)!important}html body #reqs#reqs>.req[class]{padding:8px 12px!important}}
 
 /* 🤝 trade.js: two people side by side, your bag below, the two buttons always in sight */

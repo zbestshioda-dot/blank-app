@@ -6,7 +6,7 @@ html body #panel#panel#panel#panel .sheet.shFk h2{display:none!important}   /* t
 .fk{--ink:#47290f;--ink2:#7a5836;--line:#e6d0a6;--paper:#fffaf0;position:relative;display:block;padding-bottom:26px;color:var(--ink);font-family:var(--ui);font-size:14px;line-height:1.45;text-align:left}
 .fk :is(i,u,s,em){font-style:normal;text-decoration:none}.fk .pxi{margin:0;vertical-align:-.18em}
 .fk img{-webkit-user-drag:none;user-select:none}
-html body #panel#panel#panel#panel .fk button{box-sizing:border-box;min-width:0!important;min-height:0!important;margin:0!important;border:0!important;border-image:none!important;outline:0;clip-path:none!important;filter:none!important;text-shadow:none!important;font-family:var(--ui)!important;letter-spacing:0!important;color:inherit!important;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+html body #panel#panel#panel#panel .fk button{box-sizing:border-box;min-width:0;min-height:0;margin:0!important;border:0!important;border-image:none!important;outline:0;clip-path:none!important;filter:none!important;text-shadow:none!important;font-family:var(--ui)!important;letter-spacing:0!important;color:inherit!important;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 html body #panel#panel#panel#panel .fk button:is(::before,::after){content:none}html body #panel#panel#panel#panel .fk button:focus-visible{outline:3px solid #2f6d8f!important;outline-offset:1px}
 html body #panel#panel#panel#panel .fk button:active:not(:disabled){transform:translateY(1px) scale(.96)}
 /* how close: one colour per level, the same on cards, faces and the person's page */

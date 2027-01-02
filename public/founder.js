@@ -15,7 +15,7 @@ const sealSoon = s => s?.left ? `<div class="pcSoon"><img src="assets/seal/red.w
 FKPOP.seal = ({ s, n }) => {
   const d = s.at ? new Date(s.at) : null, day = d ? Math.max(1, Math.ceil((Date.now() + clockOff - s.at) / 864e5)) : 0;
   return `<div class="slP"><div class="slBig">${sealArt(s)}</div><h3>${s.adm ? 'ผู้สร้างเมือง' : 'ผู้เล่นรุ่นแรก'}</h3><p><b data-raw>${esc(n)}</b>${s.adm ? '' : `<span>เข้าเมืองมาเป็นคนที่ ${pcNum(s.no)}</span>`}</p>
-    ${d ? `<div class="tbC"><span>📅 ${d.toLocaleDateString(window.LT_LANG === 'en' ? 'en-GB' : 'th-TH', { day: 'numeric', month: 'short', year: 'numeric' })}</span><span>🏡 อยู่มาแล้ว ${pcNum(day)} วัน</span></div>` : ''}
+    ${d ? `<div class="tbQ"><span>📅 ${d.toLocaleDateString(window.LT_LANG === 'en' ? 'en-GB' : 'th-TH', { day: 'numeric', month: 'short', year: 'numeric' })}</span><span>🏡 อยู่มาแล้ว ${pcNum(day)} วัน</span></div>` : ''}
     <small>${s.adm ? 'ตรานี้มีเฉพาะคนที่สร้างเมืองนี้ขึ้นมา' : (s.g ? '<b>ตราทองมีแค่ 100 คนแรกของเมือง</b>' : '') + 'ให้เฉพาะคนที่มาก่อนปีใหม่ 2570 และเข้าเกมครบ 3 วัน หลังจากนั้นไม่มีแจกอีก'}</small></div>`;
 };
 // the one line that tells you have it: once ever, when you stand still with nothing open
