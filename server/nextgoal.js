@@ -69,8 +69,9 @@ function wayNext(a, c) {   // the next one that can be done now; '' = it is over
 const free = (a, c) => { const x = a.nx; if (!x?.w) return false; delete x.w; delete x.wp; x.l = ''; offer(a, c); return true; };   // "something else": straight to the three signs
 const doable = (a, c, id) => { try { return !!GOALS[id].can(a, { ...c, done: k => !!a.nx.dn[k] }); } catch { return false; } };
 // three new signs, never more of what was just done. A goal offered or done before waits its turn, so the ones not picked come round again
+// Not one whose shops are all shut now (c.shut), nor a stamp of the town book that is there already (it is stamped once, so it would never count)
 function offer(a, c) {
-  const x = a.nx, can = id => GOALS[id].ev !== GOALS[x.l]?.ev && doable(a, c, id), was = id => (x.dn[id] || 0) * 3 + Math.floor((x.sh[id] || 0) / (GOALS[id].pin || 1));
+  const x = a.nx, can = id => GOALS[id].ev !== GOALS[x.l]?.ev && doable(a, c, id) && !c.shut?.(id) && !(GOALS[id].ev.startsWith('t.') && c.had?.(id)), was = id => (x.dn[id] || 0) * 3 + Math.floor((x.sh[id] || 0) / (GOALS[id].pin || 1));
   const best = (list, used, extra = () => 0) => list.filter(id => !used.includes(id) && can(id)).map((id, i) => [was(id) + extra(id), i, id]).sort((p, q) => p[0] - q[0] || p[1] - q[1])[0]?.[2] || '';
   const cash = best(CASH, []), nu = best(NEW, [cash], id => c.had?.(id) ? 60 : 0);
   const far = id => { const d = c.dist?.(id); return d == null ? 90 : d; };

@@ -26,6 +26,11 @@ T('pick → do it → paid once → three new signs, never the one just done', (
   assert.ok(!a.nx.o.includes('fish2')); assert.equal(a.nx.o[0], 'sell', 'two fish in the bag: sell them next door'); assert.equal(a.nx.o[1], 'job', 'still no job: the job sign stays'); assert.equal(a.nx.o[2], 'home');
   assert.equal(a.nx.g, ''); assert.equal(go(a, 'q.fish'), null, 'not paid twice');
 });
+T('no sign to a shop that is shut, nor to a stamp of the town book that is there already (2 Jan)', () => {
+  for (let i = 0; i < 40; i++) { const a = P({ career: 'cook' }), c = { shut: id => id === 'eat' || id === 'sell', had: id => id === 'tarot' || id === 'sing', fish: 3 }; NX.start(a, C(a, c)); a.nx.sh = Object.fromEntries(Object.keys(NX.GOALS).filter(k => !['eat', 'sell', 'tarot', 'sing'].includes(k)).map(k => [k, 99]));
+    a.nx.g = 'chat'; go(a, 'folktalk', 1, c); assert.ok(!a.nx.o.some(k => ['eat', 'sell', 'tarot', 'sing'].includes(k)), a.nx.o.join()); assert.ok(a.nx.o.some(Boolean)); }
+  const a = P(); NX.start(a, C(a)); a.nx.g = 'eat'; assert.equal(go(a, 'q.eat', 1, { shut: () => true }).done, 1, 'one already picked still counts');
+});
 T('no sign picked: doing one of the three counts as picking it', () => {
   const a = P(); NX.start(a, C(a)); assert.equal(go(a, 'eggname').id, 'egg'); assert.equal(a.nx.k, 1); assert.deepEqual(a.nx.ln, [0, 0, 0]);
 });

@@ -140,6 +140,7 @@ let nxQuiet = false, nxSeen = 0;   // too many ✕ across the town: the signs st
 const nxStop = () => { if (now() - nxSeen > 3600e3) { nxSeen = now(); nxQuiet = NX.tooMany(NX.stats(town.people().filter(x => !isAdmin(x)))); } return nxQuiet; };
 const nxAt = k => { const s = ST[k]; return s?.type === 'fishspot' ? { x: s.x, y: s.y, label: s.label, area: s.area } : k; };   // the phone's own list has no fishing spots
 const nxTown = (x, y) => { const r = D.areaAt(x, y); if (!r || r.id === 'town') return [x, y, 0]; const o = r.kind === 'room' && r.area === 'town' ? r.outside : r.id === 'temple' ? ST.gate_temple : r.id === 'housing' || r.yard || r.area === 'housing' ? ST.gate_housing : null; return o && [o.x, o.y, r.kind === 'room' && r.area === 'town' ? 4 : 18]; };   // where a spot is seen from the town streets (+ steps inside)
+const nxDoor = Object.fromEntries(D.STATIONS.filter(s => s.type === 'door' && s.area === 'town' && s.bld).map(s => [s.to, s.bld]));   // room → the building that opens and closes
 function nxCtx(a) {
   const me = nxTown(a.x, a.y), ar = areaId(a), far = (x, y) => { if (D.areaAt(x, y)?.id === ar) return Math.hypot(x - a.x, y - a.y); const p = nxTown(x, y); return me && p ? Math.hypot(p[0] - me[0], p[1] - me[1]) + me[2] + p[2] : null; };
   const near = L => { const d = L.filter(Boolean).map(s => far(s.x, s.y)).filter(v => v != null); return d.length ? Math.min(...d) : null; }, yard = D.YARDS[a.house], free = FARM.freeLeft(a), d = town.dayKey();
@@ -148,6 +149,7 @@ function nxCtx(a) {
     had: id => TR.has(a, NX.GOALS[id].st), cook: D.RECIPES.some(R => ANYF.can(R, a.inv || {}, D.ITEMS)),   // 📔 has its stamp already · 🍳 the bag holds what a dish needs
     favour: D.FOLK.town.some(f => a.folk?.[f.id]?.req !== d), story: !town.msOf(a).end, home: inOwnHome(a),
     veg: a.house >= 0 && Math.max(free.carrot || 0, free.strawberry || 0) >= FARM.FIELD_SEEDS && (a.furniture || []).some(k => town.fbase(k) === 'gfield' && a.fpos?.[k]?.[0] === town.YARD_FL && !a.ycrops?.[k]),
+    shut: id => { const L = (NX.GOALS[id].at || []).map(k => ST[k]).filter(Boolean); return L.length > 0 && L.every(s => { const d = nxDoor[s.area]; return !!d && !D.isOpen(d, town.hourNow()); }); },   // every shop of it is closed at this hour
     dist: id => near(id === 'chat' ? town.npcs.filter(n => town.FOLK_DEF[n.fid]) : id === 'veg' ? [yard] : (NX.GOALS[id].at || []).map(k => ST[k])),
   };
 }

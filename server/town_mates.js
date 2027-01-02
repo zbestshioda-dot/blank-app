@@ -17,6 +17,8 @@ function felt(ai, k, gain, min) { const q = ai.q[k] ||= [0, 0], v = Math.max(0, 
 const fun = (ai, k) => { const D_ = ai.did || [], n = D_.filter(x => x === k).length; return k === 'work' ? 1 : D_[D_.length - 1] === k ? 0 : .4 ** n; };
 const noted = (ai, k) => { ai.did = [...(ai.did || []), k].slice(-6); };
 const BORN = new Set(['first', 'sign', 'chat', 'story', 'cure', 'farm', 'crops']);   // needs no finding out
+// 🚪 where to stand at a gate, kept per gate: a trip from a yard to the temple goes through three (2 Jan: one spot was kept for the whole trip, so they walked to the village's edge and stood there)
+const gateSpot = (s, q, front) => { if (s.gate?.id !== q.id) s.gate = { id: q.id, at: front(q) || [q.x, q.y] }; return s.gate.at; };
 module.exports = town => {
 const PUBLIC_DOORS = D.STATIONS.filter(s => s.type === 'door' && s.area === 'town' && s.house === undefined && !s.renov && s.bld && ROOM[s.to]);
 const {
@@ -129,8 +131,8 @@ function stepDone(b, s, t) {
     F.splice(i, 1); s.go = [area, ...front(ST[s.st])]; return; }   // no way to that square (behind a fence): never again, another one
   const R = D.roomAt(a.x, a.y); if (R) { if (Math.hypot(a.x - R.exit.x, a.y - R.exit.y) < 1.2) { if (t > (b.doorAt || 0)) { b.doorAt = t + 1500; b.say({ t: 'exit' }); b.path = null; } return; } return void go(b, R.exit.x, R.exit.y, t); }
   if (here !== 'town') { const q = ST[/^yard/.test(here) ? 'ygate' + here.slice(4) : here === 'housing' ? 'gate_town_h' : here === 'temple' ? 'gate_town_t' : '']; if (!q) return true;   // out of a yard, the village, the temple grounds: through the gate
-    if (Math.hypot(a.x - q.x, a.y - q.y) < (q.r || 1.3) + .8) { if (t > (b.doorAt || 0)) { b.doorAt = t + 2500; b.say({ t: 'act', st: q.id, a: 'go' }); b.path = null; } return; } return void go(b, ...(s.gate ||= front(q) || [q.x, q.y]), t); }
-  const gt = ST[{ temple: 'gate_temple', housing: 'gate_housing' }[area]]; if (gt) { if (Math.hypot(a.x - gt.x, a.y - gt.y) < gt.r + .6) { if (t > (b.doorAt || 0)) { b.doorAt = t + 2500; b.say({ t: 'act', st: gt.id, a: 'go' }); b.path = null; } return; } return void go(b, ...(s.gate ||= front(gt) || [gt.x, gt.y]), t); }
+    if (Math.hypot(a.x - q.x, a.y - q.y) < (q.r || 1.3) + .8) { if (t > (b.doorAt || 0)) { b.doorAt = t + 2500; b.say({ t: 'act', st: q.id, a: 'go' }); b.path = null; } return; } return void go(b, ...gateSpot(s, q, front), t); }
+  const gt = ST[{ temple: 'gate_temple', housing: 'gate_housing' }[area]]; if (gt) { if (Math.hypot(a.x - gt.x, a.y - gt.y) < gt.r + .6) { if (t > (b.doorAt || 0)) { b.doorAt = t + 2500; b.say({ t: 'act', st: gt.id, a: 'go' }); b.path = null; } return; } return void go(b, ...gateSpot(s, gt, front), t); }
   const d = PUBLIC_DOORS.find(d => d.to === area && buildingOpen(d.bld)); if (!d) return true;
   if (Math.hypot(a.x - d.x, a.y - d.y) < 1.3) { if (t > (b.doorAt || 0)) { b.doorAt = t + 1500; b.say({ t: 'enter', st: d.id }); b.path = null; } return; } go(b, d.x, d.y, t);
 }
@@ -192,4 +194,4 @@ return {
   mateTick,
 };
 };
-Object.assign(module.exports, { naming, playMs, awayMs, worthOf, felt, fun, noted });
+Object.assign(module.exports, { gateSpot, naming, playMs, awayMs, worthOf, felt, fun, noted });
