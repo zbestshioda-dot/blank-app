@@ -48,37 +48,38 @@ function panFortune(k, st) {   // 🔮 tarot tent: pick a topic (3 face-down car
 function panGhostw(p) {
   const g = GHOSTS.find(x => x.id === p.gid); if (!g) return '<h2>👻</h2><div class="sub">ผีตนนี้ไปสู่สุคติแล้ว</div>';
   const it = G.items[g.item] || {}, has = (me.inv[g.item] || 0) > 0, pay = Math.round(G.ghost.pay * (me.career === 'shaman' ? G.ghost.shamanMul : 1));
-  return `<h2>👻 ${esc(g.name)}</h2><div class="sub">"${esc(g.ask)}"</div><div class="jobbox">ต้องการ: ${it.icon || '🎁'} <b>${esc(it.name || g.item)}</b> (มี ${me.inv[g.item] || 0}) · ได้ ${money(pay)}${me.career === 'brahmin' ? ' · ความดี +5' : ''}</div>
-        ${B(`🕯️ มอบให้ผี`, { t: 'ghostgive', id: g.id }, 'primary big', !has)}${has ? '' : `<div class="sub">ยังไม่มีของชิ้นนี้ · 🛒 หาที่: ${itemWhere(g.item)}</div>`}`;
+  return `<h2>👻 ${esc(g.name)}</h2><div class="rwSp"><img src="assets/cem/wisp.webp" alt="" draggable="false"><p>"${esc(g.ask)}"</p></div><div class="rwJ"><span>${itemIco(g.item)}</span><p><b>${esc(it.name || g.item)}</b>${has ? `มี ${me.inv[g.item]} ชิ้น` : `ยังไม่มี · หาที่: ${itemWhere(g.item)}`}</p><em>${fkCoin(pay)}${me.career === 'brahmin' ? '<small>ความดี +5</small>' : ''}</em></div>
+        ${B('มอบให้ผี', { t: 'ghostgive', id: g.id }, 'primary big', !has)}`;
 }
 function panWpray(st) {
-  const bl = (me.bless || 0) > Date.now() + clockOff ? `<div class="jobbox ok">✨ ได้รับพรอยู่ เหลืออีก ${Math.ceil((me.bless - Date.now() - clockOff) / 60000)} นาที · รายได้ทุกอย่าง +5%</div>` : '';
-  const h = hourNow(), A = me.alms;
+  const bl = (me.bless || 0) > Date.now() + clockOff ? `<div class="jobbox ok">✨ ได้พรอยู่ รายได้ทุกอย่าง +5% อีก ${Math.ceil((me.bless - Date.now() - clockOff) / 60000)} นาที</div>` : '';
+  const h = hourNow(), A = me.alms, card = (i, t, s, x = '', c = '') => `<div class="rwW ${c}"><i>${i}</i><p><b>${t}</b>${s}</p>${x}</div>`;
   let monk = '';
   if (job('monk')) {
-    if (A) { const n = A.got.filter(Boolean).length; monk = `<div class="jobbox">🙏 <b>กำลังบิณฑบาต</b> รับบาตรแล้ว ${n}/${A.pts.length} จุด${n === A.pts.length ? ' · <b>ครบแล้ว! ยืนหน้าพระประธานแล้วจะได้ปัจจัยจากวัด</b>' : ' · เดินตามลูกศรไปจุดใกล้สุด'}</div>${B(n === A.pts.length ? '📍 พาเดินกลับโบสถ์' : '📍 พาเดินไปจุดต่อไป', { fn: 'roundGo' }, 'good')}`; }
-    else if (me.almsDay === dayNow()) monk = '<div class="jobbox ok">🙏 วันนี้บิณฑบาตแล้ว · พรุ่งนี้เช้าตื่นมาออกใหม่นะ</div>';
-    else monk = `<div class="jobbox">🌅 ออกบิณฑบาตได้ทุกเช้า 05:00–10:00 (เวลาในเกม) · <b>${waitTxt([5, 10])}</b></div>${B('🙏 ออกบิณฑบาต (⚡6)', { t: 'act', st, a: 'alms' }, 'primary big', !(h >= 5 && h < 10))}`;
-    monk += `<div class="sub">🍚 ฉันอาหารได้ 05:00–12:00 · หลังเพลฉันได้เฉพาะน้ำปานะ${me.monkFull ? ' · ✅ วันนี้ฉันอิ่มก่อนเพลแล้ว (บ่าย–ค่ำหิวช้าลง 60%)' : ' · ฉันจนอิ่มก่อนเที่ยง = บ่าย–ค่ำหิวช้าลง 60%'}</div>
-          <div class="sub">🗓️ บวชมาแล้ว ${me.monkD || 0} วันในเกม · ${me.tid ? 'มีฉายา "ทิด" แล้ว' : (me.monkD || 0) >= 3 ? '<b>ครบ 3 วันแล้ว!</b> ลาสิกขา (ลาออก) ได้ฉายาถาวร "ทิด" + 🧘 จิตใจสงบ' : 'ครบ 3 วันแล้วลาสิกขา ได้ฉายาถาวร "ทิด" + 🧘 จิตใจสงบ'}</div>`;
+    if (A) { const n = A.got.filter(Boolean).length, all = n === A.pts.length; monk = card('🙏', all ? 'รับบาตรครบแล้ว' : 'กำลังบิณฑบาต', all ? 'ยืนหน้าพระประธาน แล้วรับปัจจัยจากวัด' : 'เดินตามลูกศรไปจุดใกล้สุด', `<span class="rwPg">${A.pts.map((_, i) => `<s${i < n ? ' class="on"' : ''}></s>`).join('')}</span>${B(all ? 'พาเดินกลับโบสถ์' : 'พาเดินไปจุดต่อไป', { fn: 'roundGo' }, 'primary big')}`); }
+    else if (me.almsDay === dayNow()) monk = card('🙏', 'วันนี้บิณฑบาตแล้ว', 'พรุ่งนี้เช้าตื่นมาออกใหม่นะ', '', 'ok');
+    else monk = card('🌅', 'บิณฑบาตตอนเช้า', `05:00–10:00 ในเกม · ${waitTxt([5, 10])}`, B('ออกบิณฑบาต (⚡6)', { t: 'act', st, a: 'alms' }, 'primary big', !(h >= 5 && h < 10)));
+    const D = Math.min(3, me.monkD || 0);
+    monk += card('🍚', me.monkFull ? 'ฉันอิ่มก่อนเพลแล้ว' : 'ฉันอาหาร 05:00–12:00', me.monkFull ? 'บ่ายถึงค่ำหิวช้าลง 60%' : 'อิ่มก่อนเที่ยง บ่ายถึงค่ำหิวช้าลง 60% หลังเพลได้แค่น้ำปานะ', '', me.monkFull ? 'ok' : '')
+      + card('🧘', me.tid ? 'มีฉายา "ทิด" แล้ว' : `บวชมาแล้ว ${me.monkD || 0} วัน`, me.tid ? 'บวชต่อได้เรื่อยๆ' : D >= 3 ? 'ลาสิกขา (ลาออก) ได้แล้ว ได้ฉายาถาวร "ทิด" + จิตใจสงบ' : 'ครบ 3 วันแล้วลาสิกขา ได้ฉายาถาวร "ทิด" + จิตใจสงบ', me.tid ? '' : `<span class="rwPg">${[0, 1, 2].map(i => `<s${i < D ? ' class="on"' : ''}></s>`).join('')}</span>`);
   }
-  if ((me.virtue || 0) >= 1000 || me.career === 'brahmin') monk += me.career === 'brahmin' ? '<div class="jobbox ok">🔱 คุณเป็น<b>พราหมณ์</b> (อาชีพลับ) · มองเห็นผีเร่ร่อน ช่วยผีได้เงิน · โชคปลาหายากดีขึ้น</div>' + sftBox('brahmin') : `<div class="jobbox">🔱 <b>อาชีพลับ: พราหมณ์</b> · ความดีของคุณถึง 1000 แล้ว เทวดาเปิดทางให้<div class="sub">${G.careers.brahmin.desc}</div>${B('🔱 รับเป็นพราหมณ์', { t: 'act', st, a: 'brahmin' }, 'primary big', me.jobWait > 0)}</div>`;
-  return `<h2>🛕 พระอุโบสถ</h2><div class="sub">กราบพระประธาน ขอพรให้ทำงานรุ่ง · ใช้ชุดธูปเทียนดอกไม้จากร้านค้าวัด หรือจ่ายค่าธูปเทียนหน้าโบสถ์</div>${bl}${monk}
-        ${B(`🙏 ไหว้พระขอพร ${(me.inv.offering || 0) > 0 ? '(ใช้ชุดธูปเทียน 1 ชุด)' : money(G.templeq?.pray || 20)}`, { t: 'act', st, a: 'pray' }, 'good big')}${fmPray(st)}${job('monk') ? '' : staffHint('monk')}`;
+  if (me.career === 'brahmin') monk += card('🔱', 'คุณเป็นพราหมณ์', 'มองเห็นผีเร่ร่อน ช่วยผีได้เงิน โชคปลาหายากดีขึ้น', '', 'ok') + sftBox('brahmin');
+  else if ((me.virtue || 0) >= 1000) monk += card('🔱', 'อาชีพลับ พราหมณ์', `ความดีถึง 1000 แล้ว เทวดาเปิดทางให้ · ${G.careers.brahmin.desc}`, B('รับเป็นพราหมณ์', { t: 'act', st, a: 'brahmin' }, 'primary big', me.jobWait > 0), 'gold');
+  const off = me.inv.offering || 0;
+  return `<h2>🛕 พระอุโบสถ</h2>${bl}${card('🙏', 'ไหว้พระขอพร', off ? `ใช้ชุดธูปเทียน 1 ชุด (มี ${off})` : 'ขอพรให้ทำงานรุ่ง ใช้ชุดธูปเทียนจากร้านค้าวัดก็ได้', B(off ? 'ไหว้พระ' : `ไหว้พระ ${money(G.templeq?.pray || 20)}`, { t: 'act', st, a: 'pray' }, 'primary big'))}${monk}${fmPray(st)}${job('monk') ? '' : staffHint('monk')}`;
 }
 function panPier(st) {
-  const s = STN(st) || waterNear; if (!s) return '<div class="sub">เดินไปริมน้ำก่อนนะ</div>';
+  const s = STN(st) || waterNear; if (!s) return '<h2>🎣 ตกปลา</h2><div class="sub">เดินไปริมน้ำก่อนนะ</div>';
   const c = me.cast, pool = G.fish[s.pool] || [];
   const here = pool.filter(([id]) => id && G.items[id].rar), got = here.filter(([id]) => me.fishdex?.[id]).length;
-  const fishes = `${here.length} ชนิด (ตกได้แล้ว ${got}) ` + [1, 2, 3, 4, 5].map(r => [r, here.filter(([id]) => G.items[id].rar === r).length]).filter(([, n]) => n).map(([r, n]) => `<span class="rtag r${r}">${G.fishRarity[r]} ${n}</span>`).join('');
-  const rod = G.rods[me.rodEq];
-  const head = `<h2>🎣 ${esc(s.label)}</h2><div class="sub">${rod ? `ในมือ: ${rodIco(me.rodEq, 22)} <b>${esc(rod.name)}</b> (เปลี่ยนได้ที่ร้านน้าเล็ก) · ` : ''}ปลาแถวนี้: ${fishes} · ตกปลา Lv.${me.fishLv}${me.fishLv >= G.fishing.maxLv ? ' (สูงสุด)' : ` (${me.fishXp % G.fishing.xpPerLv}/${G.fishing.xpPerLv})`}</div>`;
-  if (!me.rod) return `${head}<div class="jobbox">🎣 ต้องมี<b>เบ็ดตกปลา</b>ก่อน ซื้อได้กับน้าเล็กที่สมาคมประมง (${money(G.fishing.rod)}) · ใครก็ตกปลาได้ ไม่ต้องสมัครงาน${B('📍 ไปซื้อเบ็ด', { fn: 'guide', key: 'staff_fishing' }, 'good big')}</div>`;
-  let btn;
-  if (!c) btn = B('🎣 เหวี่ยงเบ็ด (⚡8)', { t: 'act', st, a: 'cast' }, 'primary big');
-  else if (c.state === 'wait') btn = `<div class="fishHelp" style="font-size:16px;margin:14px 0">⏳ รอปลากินเบ็ด... อย่าเพิ่งดึง!</div>${B('ดึงเบ็ด (เร็วไปปลาหนี)', { t: 'act', st, a: 'reel', pos: -1 }, 'big')}`;
-  else btn = `<div class="fishHelp"><b>‼️ ปลากินเบ็ด!</b> กดตอนขีดขาวอยู่ใน<b style="color:var(--ok)">แถบเขียว</b></div><div class="fbar" id="fBar"><div class="zone" id="fZone"></div><div class="mark" id="fMark"></div></div>${B('🎣 ดึง!', { fn: 'reel' }, 'primary big pulse')}`;
-  return `${head}${meritBox(s, st)}${btn}${c ? '' : fcHere(s.pool)}${c ? '' : B('📖 เปิดสมุดปลา', { fn: 'open', kind: 'lbook', set: { go: 'fish' } })}<div class="sub" style="margin-top:8px">ปุ่มใหญ่ใช้ดึงเบ็ดได้เหมือนกัน · ตกปลาจน Lv.${G.fishing.maxLv} ได้รางวัล 🎽 ชุดนักตกปลา</div>`;
+  const rod = G.rods[me.rodEq], max = me.fishLv >= G.fishing.maxLv, done = Math.round(got / Math.max(1, here.length) * 100);
+  const tags = [1, 2, 3, 4, 5].map(r => [r, here.filter(([id]) => G.items[id].rar === r).length]).filter(([, n]) => n).map(([r, n]) => `<span class="rtag r${r}">${G.fishRarity[r]} ${n}</span>`).join('');
+  const head = `<h2>🎣 ${esc(s.label)}</h2>${rod ? `<div class="rwJ"><span>${rodIco(me.rodEq, 44)}</span><p><b>${esc(rod.name)}</b>เปลี่ยนเบ็ดได้ที่ร้านน้าเล็ก</p><em>Lv.${me.fishLv}<small>${max ? 'สูงสุด' : `${me.fishXp % G.fishing.xpPerLv}/${G.fishing.xpPerLv}`}</small></em></div>` : ''}`;
+  const pond = `<div class="rwM"><span><b>ปลาแถวนี้ที่ตกได้แล้ว</b><em>${got}/${here.length}</em></span><i><s style="width:${done}%"></s></i><div class="rwTg">${tags}</div></div>`;
+  if (!me.rod) return `${head}<div class="rwL"><i>🎣</i><b>ต้องมีเบ็ดตกปลาก่อน</b><p>ซื้อได้กับน้าเล็กที่สมาคมประมง ${money(G.fishing.rod)} ใครก็ตกปลาได้ ไม่ต้องสมัครงาน</p></div>${B('พาไปซื้อเบ็ด', { fn: 'guide', key: 'staff_fishing' }, 'primary big')}${pond}`;
+  if (c?.state === 'wait') return `${head}<div class="rwL exam"><i>🎣</i><b>รอปลากินเบ็ด</b><p>อย่าเพิ่งดึง ดึงเร็วไปปลาหนี</p></div>${B('ดึงเบ็ด', { t: 'act', st, a: 'reel', pos: -1 }, 'big')}`;
+  if (c) return `${head}<div class="rwL"><b>ปลากินเบ็ดแล้ว!</b><p>กดตอนขีดขาวอยู่ในแถบเขียว</p></div><div class="fbar" id="fBar"><div class="zone" id="fZone"></div><div class="mark" id="fMark"></div></div>${B('🎣 ดึง!', { fn: 'reel' }, 'primary big pulse')}`;
+  return `${head}${B('🎣 เหวี่ยงเบ็ด (⚡8)', { t: 'act', st, a: 'cast' }, 'primary big')}${pond}${fcHere(s.pool)}${meritBox(s, st)}${B('เปิดสมุดปลา', { fn: 'open', kind: 'lbook', set: { go: 'fish' } })}${max ? '' : `<div class="sub">ตกปลาจน Lv.${G.fishing.maxLv} ได้ชุดนักตกปลา</div>`}`;
 }
 function panFishclub(p, st) {
   const fish = Object.entries(me.inv).filter(([id, q]) => q > 0 && G.items[id]?.kind === 'fish').sort((a, b) => (G.items[b[0]].base || 0) * b[1] - (G.items[a[0]].base || 0) * a[1]);
@@ -123,9 +124,8 @@ function panRide(st) {
 function panProjsign(p) {   // 📜 the plaque on a finished building
   const d = PROJ?.done?.find(x => x.id === p.id); if (!d) return '<h2>📜 ป้าย</h2>';
   const u = PROJ.use?.find(x => x.id === d.id), when = d.t ? new Date(d.t).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
-  return `<h2>${d.icon} ${esc(d.name)}</h2><div class="sub">ชาวเมืองช่วยกันสร้าง${when ? ` · เสร็จ ${when}` : ''}</div>
-        <h3 style="margin:10px 0 4px">🏅 ผู้สร้างหลัก (ชื่อสลักบนป้าย)</h3>${d.top.length ? d.top.map((n, i) => `<div class="sub" style="margin:3px 0;font-size:15px">${['🥇', '🥈', '🥉'][i] || `${i + 1}.`} <b>${esc(n)}</b></div>`).join('') : '<div class="sub">-</div>'}
-        <div class="rowf" style="margin-top:12px;gap:6px;flex-wrap:wrap">${u ? B(u.used ? `${u.label} ✅` : u.label, { t: 'proj', op: 'use', id: u.id }, u.used ? '' : 'good', !!u.used) : ''}${B('🏗️ ดูโปรเจกต์ทั้งหมด', { fn: 'open', kind: 'proj' })}</div>`;
+  return `<h2>${d.icon} ${esc(d.name)}</h2><div class="rwPl"><i>${d.icon}</i><b>${esc(d.name)}</b><small>ชาวเมืองช่วยกันสร้าง${when ? ` · เสร็จ ${when}` : ''}</small><ol>${d.top.map((n, i) => `<li><em>${i + 1}</em><span data-raw>${esc(n)}</span></li>`).join('') || '<li>ทุกคนในเมือง</li>'}</ol></div>
+        ${u ? B(u.used ? `${u.label} วันนี้แล้ว` : u.label, { t: 'proj', op: 'use', id: u.id }, 'primary big', !!u.used) : ''}${B('ดูโครงการทั้งหมด', { fn: 'open', kind: 'proj' })}`;
 }
 function panFbpost(p, k) {
   const n = Math.max(1, Math.min(NEWS.length, p.n || fbNewCount())), txt = fbText(n);

@@ -106,8 +106,8 @@ function mgEnd(key, score) {
   mgStop(); const best = mgBest(key), rec = score > best; mgSetBest(key, score);
   send({ t: 'minigame', game: key, score });
   FX.play('notice');
-  $('#mgBody').innerHTML = `<h2>${MG_GAMES[key].icon} ${MG_GAMES[key].name}</h2><div class="mgEnd"><div class="sub">คะแนนของคุณ</div><div class="big">${score}</div><div class="sub">${rec ? '🏆 สถิติใหม่!' : `สถิติ ${best}`}</div></div>
-    <div class="grid2">${B('🔁 เล่นอีกครั้ง', { fn: 'mgAgain', key }, 'primary')}${B('🎮 เลือกเกม', { fn: 'mgMenu' })}</div>`;
+  $('#mgBody').innerHTML = `<h2>${MG_GAMES[key].icon} ${MG_GAMES[key].name}</h2><div class="mgEnd mgR"><p>${rec ? 'สถิติใหม่!' : 'คะแนนของคุณ'}</p>${rec ? '<span class="mgCup">🏆</span>' : ''}<div class="big">${score}</div>${rec ? '' : `<p>สถิติของคุณ ${best}</p>`}</div>
+    <div class="mgRb">${B('🔁 เล่นอีกครั้ง', { fn: 'mgAgain', key }, 'primary')}${B('🎮 เลือกเกม', { fn: 'mgMenu' })}</div>`;
   bindPanel($('#mgBody'));
 }
 FN.mgAgain = m => mgStart(m.key);

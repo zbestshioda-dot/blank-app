@@ -1,44 +1,38 @@
 'use strict';
 // 🔐 Shadow Letters panel (part of game.js, split out 12 Dec: the server puts it back in place, see server/static.js)
 // ---- 🔐 Shadow Letters: the coded letter, then the mind palace (who / why / how, each pinned to evidence). Rules: server/shadow.js
-let SHP = null;   // this letter's draft: { id, who, why, how, pins: { who: [], why: [], how: [] }, sel }
-const shDraft = k => { const id = k.code.join(''); if (SHP?.id !== id) SHP = { id, who: null, why: null, how: null, pins: { who: [], why: [], how: [] }, sel: null }; return SHP; };
+let SHP = null;   // this letter's draft: { id, who, why, how, pins: { who: [], why: [], how: [] } }
+const shDraft = k => { const id = k.code.join(''); if (SHP?.id !== id) SHP = { id, who: null, why: null, how: null, pins: { who: [], why: [], how: [] } }; return SHP; };
 const shDist = s => { const m = P.get(myId); return s && m && areaOf(m.x, m.y)?.id === s.area ? Math.hypot(s.x - m.x, s.y - m.y) : 999; };   // how far the named place is
 function shadowPanel() {
   const k = me.sh; if (!k) return `<h2>🔐 จดหมายจากเงา</h2><div class="sub">ยังไม่มีจดหมาย · รับได้ที่ผู้กองเดชในหอสมุดเมือง</div>${B('พาไปหาผู้กองเดช', { fn: 'guide', key: 'staff_detective' }, 'primary')}`;
-  const P = shDraft(k), L = k.letter || [], cell = e => `<span style="display:inline-flex;flex-direction:column;align-items:center;margin:2px;padding:4px 6px;border-radius:8px;background:#f5ead2;min-width:34px"><span style="font-size:22px">${e}</span><b style="min-height:20px">${k.decoded ? '' : esc(k.known[e] || '_')}</b></span>`;
-  const paper = `<div style="background:url(assets/shadow_paper.webp?v=1) center/100% 100% no-repeat;padding:26px 30px 30%;font-family:serif;color:#3b2a1a;margin:6px 0"><img src="assets/shadow_face.webp?v=1" alt="" style="float:left;width:56px;height:56px;border-radius:50%;margin:0 8px 4px 0;box-shadow:0 0 0 2px #5a1a1a">${L.map(l => esc(l)).join('<br>').replace(/⟨[^⟩]*⟩/, '')}<div style="margin-top:6px;text-align:center">${k.code.map(cell).join('')}</div>${k.decoded ? `<div style="text-align:center"><b>= ${esc(k.place)}</b></div>` : ''}</div>`;
-  const head = `<h2>🔐 จดหมายจากเงา</h2><div class="sub">เหลือเวลา <b class="miscd"></b>${k.wrongs ? ` · 🎭 เงาจำความผิดพลาดของคุณได้ ${k.wrongs} ครั้ง (ค่าจ้างคดีนี้สูงขึ้น)` : ''}</div>`;
+  const P = shDraft(k), L = k.letter || [], quit = B('ทิ้งจดหมาย', { t: 'shadow', op: 'quit' }, 'rwQ');
+  const paper = `<div class="rwLt"><img src="assets/shadow_face.webp?v=1" alt="" draggable="false"><p>${L.map(l => esc(l)).join('<br>').replace(/⟨[^⟩]*⟩/, '')}</p><div>${k.code.map(e => `<span>${e}<b>${k.decoded ? '' : esc(k.known[e] || '?')}</b></span>`).join('')}</div>${k.decoded ? `<strong>${esc(k.place)}</strong>` : ''}</div>`;
+  const head = `<h2>🔐 จดหมายจากเงา</h2>${rwFacts([['เหลือเวลา', '<span class="miscd"></span>'], k.wrongs && ['เงาจำความผิดพลาด', `${k.wrongs} ครั้ง ค่าจ้างสูงขึ้น`]])}`;
   if (!k.decoded) {
     const lock = Math.max(0, k.lockUntil - Date.now() - clockOff);
-    return `${head}${paper}<div class="jobbox">🧩 อีโมจิ 1 ตัว = ตัวอักษรไทย 1 ตัว (สระ วรรณยุกต์ก็นับ) · ตัวเดียวกันใช้อีโมจิเดียวกัน · ดูรูปคำแล้วเลือกสถานที่${lock ? `<br>🧠 สมองตื้อ... รออีก ${Math.ceil(lock / 1000)} วินาที` : ''}</div>
-      <div class="grid2">${k.places.map(n => B(esc(n), { t: 'shadow', op: 'guess', name: n }, '', !!lock)).join('')}</div>${B('🏳️ ทิ้งจดหมาย', { t: 'shadow', op: 'quit' }, 'warn')}`;
+    return `${head}${paper}<div class="secT">ที่ไหนกันนะ</div><div class="rwO two">${k.places.map(n => B(esc(n), { t: 'shadow', op: 'guess', name: n }, '', !!lock)).join('')}</div><div class="sub">${lock ? `สมองตื้อ รออีก ${Math.ceil(lock / 1000)} วินาที` : 'รูป 1 รูปแทนตัวอักษร 1 ตัว สระกับวรรณยุกต์ก็นับ รูปเดียวกันคือตัวเดียวกัน'}</div>${quit}`;
   }
   if (!k.ev.length) {
-    const s = G.stations.find(q => q.id === k.st);
-    const d = shDist(s);
-    return `${head}${paper}<div class="jobbox">🏃 ไปที่ <b>${esc(k.place)}</b> ให้ทัน แล้วกดปุ่มใหญ่เพื่อตรวจที่เกิดเหตุ</div>${d <= 3.8 || !s ? B('🔎 ตรวจที่เกิดเหตุ', { t: 'shadow', op: 'look' }, 'primary big') : `<button class="primary big" data-detnav="${s.x},${s.y}" data-label="${esc(k.place)}">📍 นำทางไป${esc(k.place)}</button>`}${B('🏳️ ทิ้งจดหมาย', { t: 'shadow', op: 'quit' }, 'warn')}`;
+    const s = G.stations.find(q => q.id === k.st), d = shDist(s);
+    return `${head}${paper}${d <= 3.8 || !s ? B('🔎 ตรวจที่เกิดเหตุ', { t: 'shadow', op: 'look' }, 'primary big') : `<button class="primary big" data-detnav="${s.x},${s.y}" data-label="${esc(k.place)}">นำทางไป${esc(k.place)}</button><div class="sub">ไปให้ทันเวลา แล้วตรวจที่เกิดเหตุ</div>`}${quit}`;
   }
-  const evOf = id => k.ev.find(e => e.id === id), sel = P.sel;
-  const cards = k.ev.map(e => `<div class="item" style="display:block;${sel === e.id ? 'outline:3px solid #c0392b' : ''}">${esc(e.text)}<div style="text-align:right">${B(sel === e.id ? '📌 กำลังถือ · แตะช่องด้านล่าง' : '📌 หยิบไปปัก', { fn: 'shSel', id: e.id }, 'mini')}</div></div>`).join('');
-  const slot = (key, title, opts) => `<div class="jobbox"><b>${title}</b><div class="grid2" style="margin:4px 0">${opts.map((o, i) => B(esc(o), { fn: 'shPick', key, i }, P[key] === i ? 'primary' : '')).join('')}</div>
-    ${P.pins[key].map(id => `<div style="color:#c0392b">🧵 ${esc((evOf(id)?.text || '').slice(0, 60))}…</div>`).join('') || '<small>ยังไม่ได้ปักหลักฐาน</small>'}${sel ? `<div>${B(P.pins[key].includes(sel) ? '✂️ ดึงหลักฐานออก' : '🧵 ปักหลักฐานที่ถืออยู่ที่นี่', { fn: 'shPin', key }, 'mini good')}</div>` : ''}</div>`;
-  const ready = ['who', 'why', 'how'].every(q => P[q] != null && P.pins[q].length);
-  return `${head}<img src="assets/shadow_board.webp?v=1" alt="" style="display:block;width:100%;max-height:110px;object-fit:cover;border-radius:10px;margin:4px 0"><div class="jobbox">🧠 <b>วังความทรงจำ</b> · หยิบหลักฐานไปปักใต้ข้อสรุปแต่ละช่อง แล้วยื่นสรุป · เกมจะไม่บอกว่าถูกจนกว่าจะยื่น (สรุปผิดก็ปิดคดีได้... แต่เงาจะจำ)</div>
-    <h3>🗂️ หลักฐานจาก${esc(k.place)} · ${esc(k.loot)}หาย</h3><div class="list">${cards}</div>
-    ${slot('who', '👤 ใครทำ?', k.sus.map(q => `${q.name} · ถนัด${q.hand} · ${q.job}`))}${slot('why', '💭 ทำไม?', k.motives)}${slot('how', '🚪 อย่างไร?', k.methods)}
-    ${B('📜 ยื่นสรุปคดี', { fn: 'shSolve' }, 'primary big', !ready)}${B('🏳️ ทิ้งจดหมาย', { t: 'shadow', op: 'quit' }, 'warn')}`;
+  const slot = (key, title, opts) => `<div class="rwQs${P[key] != null && P.pins[key].length ? ' ok' : ''}"><b>${title}</b><div class="rwO">${opts.map((o, i) => B(o, { fn: 'shPick', key, i }, P[key] === i ? 'on' : '')).join('')}</div>
+    <div class="rwE"><small>หลักฐานข้อไหนบอก</small>${k.ev.map((e, i) => B(i + 1, { fn: 'shPin', key, id: e.id }, P.pins[key].includes(e.id) ? 'on' : '')).join('')}</div></div>`;
+  const miss = ['who', 'why', 'how'].filter(q => P[q] == null || !P.pins[q].length).length;
+  return `${head}<div class="secT">หลักฐานจาก${esc(k.place)} · ${esc(k.loot)}หาย</div><div class="rwB">${k.ev.map((e, i) => `<div class="rwN"><em>${i + 1}</em><p>${esc(e.text)}</p></div>`).join('')}</div>
+    ${slot('who', '👤 ใครทำ', k.sus.map(q => `${esc(q.name)}<small>ถนัด${esc(q.hand)} · ${esc(q.job)}</small>`))}${slot('why', '💭 ทำไปทำไม', k.motives.map(esc))}${slot('how', '🚪 เข้ามาอย่างไร', k.methods.map(esc))}
+    ${B(miss ? `ยังขาดอีก ${miss} ข้อ` : '📜 ยื่นสรุปคดี', { fn: 'shSolve' }, 'primary big', !!miss)}<div class="sub">ยื่นแล้วถึงจะรู้ว่าถูกไหม สรุปผิดก็ปิดคดีได้ แต่เงาจะจำ</div>${quit}`;
 }
 // 🔎 a case is closed (a letter or "who did it?"): every answer, what you said, and the evidence that showed it
 function caseEndHtml(d) {
-  return `<h2>${esc(d.icon)} ${d.ok ? 'ปิดคดีสำเร็จ!' : 'เฉลยคดี'}</h2><div class="sub">${esc(d.title)}</div><div class="caseEnd">${d.rows.map(r => `<div class="ceR ${r.ok ? 'ok' : 'no'}"><b>${r.q}</b><div><strong>${r.ok ? '✅' : '❌'} ${esc(r.ans)}</strong>${r.ok ? '' : `<small>คุณตอบ: ${esc(r.you)}</small>`}<small>${esc(r.why)}</small></div></div>`).join('')}</div>
-    ${d.pay ? `<div class="cePay">+${d.pay.toLocaleString()} LC</div>` : ''}${d.note ? `<div class="sub">${esc(d.note)}</div>` : ''}${B('👌 เข้าใจแล้ว', { fn: 'ceOk' }, 'primary big')}`;
+  return `<h2>${esc(d.icon)} ${esc(d.title)}</h2><div class="rwEd${d.ok ? '' : ' no'}"><b>${d.ok ? 'ปิดคดีสำเร็จ' : 'ยังไม่ใช่'}</b>${d.pay ? `<span>${fkCoin(d.pay)}</span>` : ''}</div>${d.rows.map(r => `<div class="rwA ${r.ok ? 'ok' : 'no'}"><small>${r.q}</small><b>${esc(r.ans)}</b>${r.ok ? '' : `<p>คุณตอบ ${esc(r.you)}</p>`}<p>${esc(r.why)}</p></div>`).join('')}
+    ${d.note ? `<div class="sub">${esc(d.note)}</div>` : ''}${B('เข้าใจแล้ว', { fn: 'ceOk' }, 'primary big')}`;
 }
 Object.assign(FN, {
   ceOk: () => closePanel(),
-  shSel: m => { SHP.sel = SHP.sel === m.id ? null : m.id; FX.play('click'); refreshPanel(); },
   shPick: m => { SHP[m.key] = m.i; FX.play('click'); refreshPanel(); },
-  shPin: m => { const a = SHP.pins[m.key], i = a.indexOf(SHP.sel); i < 0 ? a.push(SHP.sel) : a.splice(i, 1); SHP.sel = null; FX.play('click'); refreshPanel(); },
+  shPin: m => { const a = SHP.pins[m.key], i = a.indexOf(m.id); i < 0 ? a.push(m.id) : a.splice(i, 1); FX.play('click'); refreshPanel(); },
   shSolve: () => popup('📜 ยื่นสรุปคดีนี้?<br><small>ยื่นแล้วแก้ไม่ได้</small>', [['📜 ยื่นเลย', 'good', () => send({ t: 'shadow', op: 'solve', who: SHP.who, why: SHP.why, how: SHP.how, pins: SHP.pins })], ['ยังก่อน', '', () => { }]]),
 });
 // 📣 the latest updates as a plain-text Facebook post (Facebook no longer lets apps post to groups, so the admin pastes it)

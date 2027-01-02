@@ -126,11 +126,8 @@ setInterval(() => { const on = hgIn(); if (document.body.classList.contains('hgP
 function hgBar() {   // just the give-up button now (time and counts float over your head, the house map sits above it)
   let el = $('#hgBar');
   if (!HGV?.on) { el?.remove(); return; }
-  if (!el) { el = document.createElement('button'); el.id = 'hgBar'; el.title = 'ยอมแพ้'; el.textContent = '🏃';
+  if (!el) { el = document.createElement('button'); el.id = 'hgBar'; el.innerHTML = '<i>🏃</i>ยอมแพ้';
     el.onclick = () => { if (confirm('ยอมแพ้ หนีออกจากบ้านผีสิง?')) send({ t: 'haunt', op: 'quit' }); }; document.body.appendChild(el); }
-  const ph = hgPh();
-  el.style.cssText = 'position:fixed;z-index:4;background:#5a2030;color:#fff;border:1px solid #b06ad0;border-radius:999px;width:34px;height:34px;font:16px sans-serif;padding:0;'
-    + 'left:calc(env(safe-area-inset-left) + 12px);top:calc(env(safe-area-inset-top) + 12px)';   // a corner of its own, far from the map and the stick
 }
 const hgPh = () => innerWidth < 700 || innerHeight < 560;
 // 🗺️ the house map: rooms you have been in (and the ones you have seen a door to), laid out from the hall by door direction
@@ -246,7 +243,7 @@ setInterval(() => {
   let b = document.getElementById('hgWait'); if (!on) return b?.remove();
   if (!b) { b = document.createElement('div'); b.id = 'hgWait'; b.innerHTML = '<span></span><button type="button">❌<span class="bL"> ยกเลิก</span></button>'; b.querySelector('button').onclick = () => { FX.play('click'); send({ t: 'haunt', op: 'unq' }); }; document.body.appendChild(b); }
   const s = Math.max(0, Math.ceil(ms / 1000)), t = L.sl || L.left ? `<span class="bL">👻 เข้าบ้านผีสิงใน ${s} วิ</span><span class="bS">👻 เข้าใน ${s} วิ</span>` : `<span class="bL">👻 รอเพื่อนเข้าบ้านผีสิง (${L.q.length}/3)</span><span class="bS">👻 รอเพื่อน (${L.q.length}/3)</span>`;
-  if (b._t !== t) b.firstChild.innerHTML = b._t = t; if (!b._put) popMoved();
+  b.classList.toggle('go', !!(L.sl || L.left)); if (b._t !== t) b.firstChild.innerHTML = b._t = t; if (!b._put) popMoved();
 }, 250);
 setInterval(() => {
   const on = typeof hgIn === 'function' && hgIn();
@@ -264,19 +261,19 @@ setInterval(() => {
 function hgHtml(st) {
   const L = HGL; if (!L || Date.now() - L._t > 5000) send({ t: 'act', st, a: 'view' });
   if (!L) return '<h2>🏚️ บ้านผีสิง</h2><div class="sub">กำลังโหลด...</div>';
-  const mm = x => `${Math.floor(x / 60)}:${String(x % 60).padStart(2, '0')}`;
-      const pt = L.party, onFr = (me.friends || []).filter(f => f.on);
-      const ptBox = pt ? `<div class="jobbox ok" style="margin:8px 0"><b>👥 ตี้บ้านผีสิงของคุณ · ห้อง ${esc(pt.code)}</b> (${pt.mem.length}/3)<br><small>สมาชิก: ${pt.mem.map(esc).join(', ')}</small>
-        ${onFr.length && pt.mem.length < 3 ? `<div class="rowf" style="margin-top:6px"><select id="hgInvSel" style="flex:1">${onFr.map(f => `<option value="${esc(f.p)}">🟢 ${esc(f.n)}</option>`).join('')}</select>${B('📨 ชวนเพื่อน', { fn: 'hgInvFriend' }, 'good')}</div>` : ''}
-        <div class="grid2" style="margin-top:6px">${pt.lead ? B('🚪 เริ่มเข้าบ้านเลย!', { t: 'haunt', op: 'pstart' }, 'primary', pt.mem.length < 2) : '<small>รอหัวตี้กดเริ่ม...</small>'}${B('❌ ออกตี้', { t: 'haunt', op: 'pleave' }, 'warn')}</div></div>`
-        : `<div class="jobbox" style="margin:8px 0"><b>👥 ตั้งตี้บ้านผีสิงเอง (2–3 คน)</b><div class="rowf" style="margin-top:6px">${B('➕ สร้างห้องตี้', { t: 'haunt', op: 'pcreate' }, 'good')}<input id="hgCodeIn" inputmode="numeric" maxlength="4" placeholder="รหัส 4 หลัก" style="width:96px">${B('🔑 เข้าตี้', { fn: 'hgJoinCode' }, 'primary')}</div></div>`;
-  return `<h2>🏚️ บ้านผีสิง · เรือนไม้ร้าง</h2><img src="assets/haunt_banner.webp?v=1" alt="" style="width:100%;border-radius:10px;image-rendering:pixelated;margin:4px 0">
-    <div class="sub">🗝️ หากุญแจ 3 + ของทำพิธี 4 → 🕯️ ทุกคนยืนบนเทียนในห้องตั้งศพ → 🚪 หนีออกประตูหน้า · ${L.mins} นาที</div>
-    <div class="jobbox">😱 โดนจับ = ขวัญหนี ให้เพื่อนมาผูกข้อมือ · 📜 เจอผ้ายันต์กันจับได้ 1 ครั้ง · 🙏 ห้องตั้งศพผีเข้าไม่ได้<br>💰 ทีม ${money(L.win[0])}–${money(L.win[1])} (ค่าเข้า ${money(L.fee)}) · คนเดียว ${money(L.soloWin?.[0] || 0)}–${money(L.soloWin?.[1] || 0)} ฟรี<br>🏆 ได้เงินวันละ ${L.perDay} รอบแรก (${Math.min(L.n, L.perDay)}/${L.perDay}) · ครบแล้วเล่นต่อได้ฟรี ไม่จำกัด${L.best ? `<br>⏱️ สถิติทีมของคุณ ${mm(L.best)} นาที` : ''}</div>
-    ${ptBox}
-    <div class="sub">คิวสุ่ม: ${L.q.length ? L.q.map(esc).join(', ') : 'ยังไม่มีใคร'} (${L.q.length}/3) · ครบ 2 คนนับถอยหลัง 10 วิ · บ้านว่าง ${L.free}/3</div>
-    ${L.inQ || L.sl ? B('❌ ยกเลิก', { t: 'act', st, a: 'unq' }) : B('👥 เข้าคิว (เล่นกับเพื่อน)', { t: 'act', st, a: 'queue' }, 'primary big') + B('🕯️ เล่นคนเดียว', { t: 'act', st, a: 'solo' })}
-    ${B(hgNoScare() ? '😱 เปิดจั๊มสแกร์' : '🙈 ปิดจั๊มสแกร์', { fn: 'hgNoScare' })}${L.wins ? `<div class="sub">🏆 หนีรอดมาแล้ว ${L.wins} ครั้ง</div>` : ''}`;
+  const mm = x => `${Math.floor(x / 60)}:${String(x % 60).padStart(2, '0')}`, it = i => `<i class="hgI" style="--i:${i}"></i>`;
+  const pt = L.party, onFr = (me.friends || []).filter(f => f.on), seats = A => `<div class="hgS">${[0, 1, 2].map(i => `<span${A[i] ? ' class="in"' : ''}>${A[i] ? `<b data-raw>${esc(A[i])}</b>` : 'ว่าง'}</span>`).join('')}</div>`;
+  const pay = (k, a) => `<b>${k}</b><span>${fkCoin(a?.[0])}<small>ถึง ${Number(a?.[1] || 0).toLocaleString('en-US')}</small></span>`, wait = L.inQ || L.sl;
+  const go = wait ? `<div class="hgQ"><b>${L.sl || L.left ? 'กำลังจะเข้าบ้าน' : 'กำลังรอเพื่อน'}</b>${seats(L.q)}<small>ครบ 2 คน นับถอยหลัง 10 วิ แล้วพาเข้าบ้านเอง</small>${B('ยกเลิก', { t: 'act', st, a: 'unq' })}</div>`
+    : pt ? `<div class="hgQ"><b>ตี้ของคุณ · ห้อง ${esc(pt.code)}</b>${seats(pt.mem)}${onFr.length && pt.mem.length < 3 ? `<div class="hgR"><select id="hgInvSel" aria-label="เลือกเพื่อน">${onFr.map(f => `<option value="${esc(f.p)}">${esc(f.n)}</option>`).join('')}</select>${B('ชวน', { fn: 'hgInvFriend' })}</div>` : ''}
+        ${pt.lead ? B(pt.mem.length < 2 ? 'รอเพื่อนอีก 1 คน' : '🚪 เข้าบ้านเลย', { t: 'haunt', op: 'pstart' }, 'primary big', pt.mem.length < 2) : '<small>รอหัวตี้กดเริ่ม</small>'}${B('ออกจากตี้', { t: 'haunt', op: 'pleave' }, 'rwQ')}</div>`
+      : `<div class="hgM"><div>${pay('ไปกับเพื่อน', L.win)}<small>2–3 คน ค่าเข้า ${money(L.fee)}</small>${B('เข้าคิว', { t: 'act', st, a: 'queue' }, 'primary')}<small>${L.q.length ? `รออยู่ ${L.q.length} คน` : 'ยังไม่มีใครรอ'}</small></div><div>${pay('ไปคนเดียว', L.soloWin)}<small>ไม่เสียค่าเข้า</small>${B('เข้าเลย', { t: 'act', st, a: 'solo' })}<small>บ้านว่าง ${L.free}/3</small></div></div>
+        <div class="hgQ"><b>มีเพื่อนแล้ว ตั้งตี้เอง</b><div class="hgR">${B('สร้างห้อง', { t: 'haunt', op: 'pcreate' })}<input id="hgCodeIn" inputmode="numeric" maxlength="4" placeholder="รหัส 4 หลัก" aria-label="รหัส 4 หลัก">${B('เข้าห้อง', { fn: 'hgJoinCode' })}</div></div>`;
+  return `<h2>🏚️ บ้านผีสิง</h2><div class="hgB"><b>เรือนไม้ร้าง</b><small>หนีออกมาให้ได้ใน ${L.mins} นาที</small></div>
+    ${rwSteps([[it(0) + it(1) + it(2), 'หากุญแจ 3'], [it(3) + it(4) + it(5), 'หาของพิธี 4'], [it(7), 'ยืนบนเทียนพร้อมกัน'], ['🚪', 'หนีออกประตูหน้า']])}${go}
+    ${rwFacts([['รอบที่ได้เงินวันนี้', `${Math.min(L.n || 0, L.perDay || 0)}/${L.perDay || 0}`], L.wins && ['หนีรอดมาแล้ว', `${L.wins} ครั้ง`], L.best && ['เร็วที่สุด', `${mm(L.best)} นาที`]])}
+    <details><summary>เจอผีแล้วทำยังไง</summary><div class="rwD">${[[8, 'เก็บผ้ายันต์ไว้ กันโดนจับได้ 1 ครั้ง'], [4, 'โดนจับแล้วขวัญหนี ให้เพื่อนมาผูกข้อมือ'], [7, 'หลบในห้องตั้งศพ ผีเข้าไม่ได้']].map(([i, t]) => `<p>${it(i)}${t}</p>`).join('')}</div></details>
+    ${B(hgNoScare() ? 'เปิดภาพผีโผล่' : 'ขวัญอ่อน ปิดภาพผีโผล่', { fn: 'hgNoScare' })}`;
 }
 setInterval(function townBtn() {   // 🏙️ in the village / the temple grounds: a 'back to town' button right under the phone
   const m = myId != null && P.get(myId), A = m && areaOf(m.x, m.y), g = A && A.id !== 'toxic' && !roomOf(m.x, m.y) && G.stations.find(s => s.type === 'gate' && s.area === A.id && /^town_from_/.test(s.to || ''));   // ☠️ toxic forest: walk out yourself

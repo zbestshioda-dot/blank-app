@@ -24,10 +24,10 @@ function n3Panel() {
 }
 function nmPanel() {
   const v = NMV; if (!v) return '<h2>🏮 ตลาดนัดกลางคืน</h2>';
-  if (!v.open) return `<h2>🏮 ตลาดนัดกลางคืน</h2><div class="sub">เปิดทุกวัน ${v.hrs || `${v.from}:00–${v.to}:00`} น. หน้าศาลาประชาคม · ตอนนี้ปิดอยู่ (รอบต่อไป ${v.from}:00)</div>`;
-  const rows = v.items.map(x => { const it = G.items[x.id]; return itemRowRaw(it?.icon || '❔', `${esc(it?.name || x.id)} <small>เหลือ ${x.left}</small>`, `ราคา ${money(x.price)}`, B(x.left > 0 ? '🛒 ซื้อ' : 'หมด', { t: 'nm', op: 'buy', id: x.id }, 'good', !(x.left > 0))); }).join('');
-  return `<h2>🏮 ตลาดนัดกลางคืน</h2><div class="sub">ถึง ${v.to}:00 น. · ของมีจำกัดทั้งเมือง ใครมาก่อนได้ก่อน · ต้องยืนอยู่หน้าศาลาประชาคม ${B('📍 นำทาง', { fn: 'guide', key: 'square' })}</div>
-    <div class="list">${rows}</div><div class="secT">🎁 ถุงสุ่มลุ้นโชค</div><div class="sub">ลุ้นได้ไข่สัตว์เลี้ยง ชิ้นส่วนเพชร คริสตัล หรือของเล็กๆ · คืนนี้ซื้อได้อีก ${v.bagLeft} ถุง</div>${B(`🎁 เปิดถุงสุ่ม ${money(v.bag)}`, { t: 'nm', op: 'bag' }, 'primary', !v.bagLeft)}`;
+  if (!v.open) return `<h2>🏮 ตลาดนัดกลางคืน</h2><div class="rwL"><i>🌙</i><b>ตลาดยังไม่เปิด</b><p>เปิดทุกวัน ${v.hrs || `${v.from}:00–${v.to}:00`} น. หน้าศาลาประชาคม</p></div>`;
+  return `<h2>🏮 ตลาดนัดกลางคืน</h2>${rwFacts([['เปิดถึง', `${v.to}:00 น.`], ['ของมีจำกัดทั้งเมือง', 'มาก่อนได้ก่อน']])}
+    <div class="rwG nm">${v.items.map(x => `<div class="rwC${x.left > 0 ? '' : ' out'}"><span>${itemIco(x.id, 84, 60)}</span><b>${esc(G.items[x.id]?.name || x.id)}</b><small>${x.left > 0 ? `เหลือ ${x.left}` : 'หมดแล้ว'}</small>${B(x.left > 0 ? money(x.price) : 'หมด', { t: 'nm', op: 'buy', id: x.id }, 'good', !(x.left > 0))}</div>`).join('')}</div>
+    <div class="nmB"><i>🎁</i><p><b>ถุงสุ่มลุ้นโชค</b>ไข่สัตว์เลี้ยง ชิ้นส่วนเพชร คริสตัล หรือของเล็กๆ<small>คืนนี้ซื้อได้อีก ${v.bagLeft} ถุง</small></p>${B(`เปิดถุง ${money(v.bag)}`, { t: 'nm', op: 'bag' }, 'primary big', !v.bagLeft)}</div>${B('พาไปหน้าศาลาประชาคม', { fn: 'guide', key: 'square' }, 'rwQ')}`;
 }
 Object.assign(FN, {
   openSpon() { send({ t: 'spon' }); openPanel({ kind: 'spon' }); },

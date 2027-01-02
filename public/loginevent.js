@@ -267,6 +267,8 @@ const FN = {
   tradeReq(m) { send({ t: 'req', kind: 'trade', to: m.to }); closePanel(); },
   report(m) { const why = prompt(`🚩 รายงาน ${m.n} ให้แอดมิน\nเกิดอะไรขึ้น? (เช่น พูดหยาบ ก่อกวน โกง)`); if (why && why.trim()) send({ t: 'report', id: m.to, why: why.trim() }); },
   block(m) { if ((me.blk || []).includes(m.n) || confirm(`🔇 บล็อก ${m.n}?\nจะไม่เห็นแชท ไม่ได้รับจดหมาย สาย หรือคำขอจากเขา`)) send({ t: 'block', id: m.to }); },
+  tgStep(m) { closePanel(); tgTap(m.id); },
+  dfSet(m, root) { const i = root.querySelector('#dfIn'); if (i) { i.value = m.v; FX.play('click'); } },
   docfee(m, root) { send({ t: 'req', kind: 'docfee', to: m.to, fee: +root.querySelector('#dfIn').value || 0 }); },
   heal(m, root) { send({ t: 'req', kind: 'heal', to: m.to, fee: +root.querySelector('#feeIn').value || 0 }); closePanel(); },
   addContact(m, root) { const ph = String(m.phone || root.querySelector('#phIn').value).replace(/\D/g, ''); if (G.taxi && ph === G.taxi.phone) { panel.tab = 'taxi'; return refreshPanel(true); } send({ t: 'contact_add', phone: ph }); },

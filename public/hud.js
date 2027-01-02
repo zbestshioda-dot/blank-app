@@ -260,10 +260,11 @@ function tgTap(id) {
 function tguidePanel() {
   const C = G.tguide?.ch || [], T = me.tg;
   if (!T) return '<h2>📘 คู่มือเมือง</h2><div class="sub">ทำภารกิจมือใหม่ให้ครบก่อน แล้วคู่มือเมืองจะเปิดให้ทีละบท</div>';
-  const rows = C.map((ch, i) => { const ok = i < T.c, cur = i === T.c && !T.done, lock = cur && ch.lv && (me.lv || 1) < ch.lv;
-    return `<div class="item ${ok ? 'done' : ''}" style="${cur ? 'outline:2px solid #c9a45a' : ''}"><div class="em">${ok ? '✅' : ch.icon}</div><div class="nm">บทที่ ${i + 1}: ${esc(ch.name)}${ch.lv ? ` <small>(Lv.${ch.lv})</small>` : ''}<small>${ch.steps.map(st => (cur && T.s?.[st.id] ? '☑ ' : '• ') + esc(st.text)).join('<br>')}</small></div><div style="margin-left:auto;text-align:right;font-size:12px;font-weight:700;white-space:nowrap">${lock ? '🔒' : `+${money(ch.money)}${ch.gems ? `<br>💎${ch.gems}` : ''}`}</div></div>`; }).join('');
-  return `<h2>📘 คู่มือเมือง</h2><div class="sub">${T.done ? 'จบคู่มือเมืองแล้ว เก่งมาก!' : `ทำทีละบท ทุกบทได้รางวัลทันที · จบครบ ${C.length} บท: +${money(G.tguide.end.money)} + 💎${G.tguide.end.gems}`}</div>
-    <div class="list">${rows}</div>${T.done ? '' : `<div style="text-align:center;margin-top:10px">${B('🙈 ไม่ต้องแนะนำแล้ว', { fn: 'tgSkip' })}</div>`}`;
+  const rw = ch => `<span class="tgR">${fkCoin(ch.money)}${ch.gems ? fkGem(ch.gems) : ''}</span>`, cur = T.done ? null : C[T.c], lock = cur?.lv && (me.lv || 1) < cur.lv;
+  const now = cur ? `<div class="tgN"><header><i>${cur.icon}</i><p><small>บทที่ ${T.c + 1} จาก ${C.length}</small><b>${esc(cur.name)}</b></p>${rw(cur)}</header>${cur.steps.map(st => { const ok = T.s?.[st.id]; return `<div class="${ok ? 'ok' : ''}"><u></u><p>${esc(st.text)}</p>${ok || lock ? '' : B('ไป', { fn: 'tgStep', id: st.id })}</div>`; }).join('')}${lock ? `<small>🔒 ถึง Lv.${cur.lv} แล้วค่อยทำบทนี้</small>` : ''}</div>` : '';
+  const rest = C.map((ch, i) => i === T.c && !T.done ? '' : `<div class="tgL${i < T.c || T.done ? ' ok' : ''}"><i>${ch.icon}</i><p><small>บทที่ ${i + 1}</small><b>${esc(ch.name)}</b></p>${i < T.c || T.done ? '<em>ผ่านแล้ว</em>' : rw(ch)}</div>`);
+  return `<h2>📘 คู่มือเมือง</h2>${T.done ? '<div class="jobbox ok">จบคู่มือเมืองแล้ว เก่งมาก!</div>' : `${now}<div class="tgE"><span>จบครบ ${C.length} บท รับเพิ่ม</span>${rw(G.tguide.end)}</div>`}
+    ${rest.slice(T.done ? 0 : T.c + 1).some(Boolean) ? `<div class="secT">${T.done ? 'ทุกบท' : 'บทต่อไป'}</div><div class="tgG">${rest.slice(T.done ? 0 : T.c + 1).join('')}</div>` : ''}${!T.done && T.c ? `<details><summary>บทที่ผ่านแล้ว ${T.c} บท</summary><div class="tgG">${rest.slice(0, T.c).join('')}</div></details>` : ''}${T.done ? '' : B('ไม่ต้องแนะนำแล้ว', { fn: 'tgSkip' }, 'rwQ')}`;
 }
 function paintQuestBox() {
   const q = me.quests, box = $('#qList'); if (!box) return;

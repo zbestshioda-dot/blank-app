@@ -160,24 +160,24 @@ FN.utTab = m => { UTN.tab = m.i; refreshPanel(); };
 FN.utNav = m => { closePanel(); guide = { x: m.x, y: m.y, area: m.area || 'temple', label: m.label, mis: 1 }; autoNav = false; paintNav(); toast(`นำทางไป ${m.label} — เดินตามลูกศร`, '📍', false); };
 function utPanel() {
   const u = utMe(); if (!u) return `<h2>📖 สมุดบันทึกสุสาน</h2><div class="sub">สำหรับอาชีพสัปเหร่อ · สมัครได้ที่หน้าประตูวัด</div>${B('พาไปหาลุงสัป', { fn: 'guide', key: 'staff_undertaker' }, 'primary')}`;
-  const tabs = ['🕯️ ความสงบ', '👻 คำขอวิญญาณ', '🧿 เครื่องราง'].map((l, i) => B(l, { fn: 'utTab', i }, `mini${UTN.tab === i ? ' on' : ''}`)).join('');
+  const cem = f => `<img src="assets/cem/${f}.webp" alt="" draggable="false">`, PIC = { weed: 'weeds', fence: 'fence_broken', flower: 'marigold', leaf: 'leaves' };
   let body = '';
   if (UTN.tab === 0) {
-    const ch = u.night ? '<div class="sub">🌙 กลางคืน: จุดตะเกียงวิญญาณ (🏮 ขวาจอ) เพื่อเห็นของกลางคืนและดวงวิญญาณ</div>'
-      : u.ch.map(h => { const [x, y] = utAt(h); return itemRowRaw(h.done ? '✅' : UT_CH[h.k][0], UT_CH[h.k][1], h.done ? 'เสร็จแล้ว' : 'ความสงบ +6 · เงิน · EXP', h.done ? '' : B('📍 นำทาง', { fn: 'utNav', x, y, label: UT_CH[h.k][1] }, 'mini')); }).join('');
-    body = `<div class="utPeace"><b>🕊️ ความสงบของสุสาน ${u.peace}/100</b><div class="utBar"><i style="width:${u.peace}%"></i></div><small>ยิ่งสงบ ยิ่งเจอของกลางคืนเยอะ และเจอดวงวิญญาณหายาก ⭐ บ่อยขึ้น · ลดลงวันละนิดถ้าไม่ดูแล</small></div>
-      <h3>${u.night ? '🌙 คืนนี้' : '☀️ งานดูแลสุสานวันนี้'}</h3><div class="list">${ch}</div><div class="sub">👻 ส่งวิญญาณขึ้นฟ้าแล้ว ${u.n} ดวง</div>`;
+    const ch = u.night ? `<div class="rwL">${cem('lamp_on')}<b>คืนนี้วิญญาณออกมาแล้ว</b><p>จุดตะเกียงวิญญาณที่ขวาจอ จะเห็นของกลางคืนและดวงวิญญาณ</p></div>`
+      : `<div class="rwG">${u.ch.map(h => { const [x, y] = utAt(h); return `<div class="rwC${h.done ? ' ok' : ''}"><span>${cem(PIC[h.k] || 'weeds')}</span><b>${UT_CH[h.k][1]}</b>${h.done ? '<small>เสร็จแล้ว</small>' : B('นำทาง', { fn: 'utNav', x, y, label: UT_CH[h.k][1] })}</div>`; }).join('')}</div>`;
+    body = `<div class="rwM"><span><b>ความสงบของสุสาน</b><em>${u.peace}/100</em></span><i><s style="width:${u.peace}%"></s></i><small>ยิ่งสงบ ยิ่งเจอของกลางคืนและวิญญาณหายากบ่อย</small></div>
+      <div class="secT">${u.night ? 'คืนนี้' : 'งานวันนี้ ทำแล้วได้เงินและความสงบ'}</div>${ch}<div class="sub">ส่งวิญญาณขึ้นฟ้าแล้ว ${u.n} ดวง</div>`;
   } else if (UTN.tab === 1) {
     const q = u.q;
-    if (!q) body = `<div class="jobbox">ยังไม่มีคำขอ · ${u.night ? 'เดินไปคุยกับดวงวิญญาณในลานสุสาน (จุดตะเกียงก่อน)' : 'ดวงวิญญาณออกมาตอนกลางคืน 18:00–05:00'}</div>`;
-    else { const sp = u.s[q.si], spAt = sp && utAt(sp), st = q.st && STN(q.st);
-      const step = q.stage === 'ready' ? '🏮 พร้อมแล้ว! กลับไปคุยกับวิญญาณเพื่อจุดโคมส่งขึ้นฟ้า' : q.k === 'find' ? `${q.icon} จุดตะเกียงแล้วเดินหา${esc(q.thing)}ในลานสุสาน แถบยิ่งร้อนยิ่งใกล้` : q.k === 'bring' ? `🎁 หา${esc(G.items[q.item]?.name || q.item)} ${G.items[q.item]?.icon || ''} มาให้ (มี ${me.inv?.[q.item] || 0})` : `💌 ไปส่งข้อความที่${esc(st?.label || '')}`;
-      body = `<div class="jobbox">👻 <b>${esc(q.name)}</b><br>"${esc(q.ask)}"</div><div class="sub">${step}${q.monk ? ` · 🙏 ${esc(q.monk)} ร่วมพิธี (×1.5)` : ' · ชวนพระมายืนใกล้ๆ ตอนทำพิธี รางวัล ×1.5'}</div>
-        ${q.stage === 'go' && q.k === 'tell' && st ? B(`📍 นำทางไป${st.label}`, { fn: 'utNav', x: st.x, y: st.y, area: st.area, label: st.label }, 'primary') : spAt ? B(`📍 นำทางไปหา${q.name}`, { fn: 'utNav', x: spAt[0], y: spAt[1], label: q.name }, 'primary') : ''}`; }
+    if (!q) body = `<div class="rwL">${cem('wisp')}<b>ยังไม่มีคำขอ</b><p>${u.night ? 'จุดตะเกียง แล้วเดินไปคุยกับดวงวิญญาณในลานสุสาน' : 'ดวงวิญญาณออกมาตอนกลางคืน 18:00–05:00'}</p></div>`;
+    else { const sp = u.s[q.si], spAt = sp && utAt(sp), st = q.st && STN(q.st), rd = q.stage === 'ready', hv = me.inv?.[q.item] || 0;
+      const step = rd ? [cem('skylamp'), 'พร้อมแล้ว', 'กลับไปหาวิญญาณ จุดโคมส่งขึ้นฟ้า'] : q.k === 'find' ? [q.icon, `หา${esc(q.thing)}`, 'จุดตะเกียงแล้วเดินหาในลานสุสาน แถบยิ่งร้อนยิ่งใกล้'] : q.k === 'bring' ? [itemIco(q.item), `หา${esc(G.items[q.item]?.name || q.item)}มาให้`, hv ? `มีแล้ว ${hv} ชิ้น เอาไปให้ได้เลย` : 'ยังไม่มีในกระเป๋า'] : ['💌', `ไปส่งข้อความที่${esc(st?.label || '')}`, 'เดินไปถึงแล้วกดปุ่มใหญ่'];
+      body = `<div class="rwSp">${cem('wisp')}<p><b>${esc(q.name)}</b>"${esc(q.ask)}"</p></div><div class="rwJ"><span>${step[0]}</span><p><b>${step[1]}</b>${step[2]}</p></div>
+        ${q.stage === 'go' && q.k === 'tell' && st ? B(`นำทางไป${st.label}`, { fn: 'utNav', x: st.x, y: st.y, area: st.area, label: st.label }, 'primary big') : spAt ? B(`นำทางไปหา${q.name}`, { fn: 'utNav', x: spAt[0], y: spAt[1], label: q.name }, 'primary big') : ''}<div class="sub">${q.monk ? `${esc(q.monk)} ร่วมพิธี รางวัล ×1.5` : 'ชวนพระมายืนใกล้ๆ ตอนทำพิธี รางวัล ×1.5'}</div>`; }
   } else {
     const row = (id, need) => { const it = G.items[id], ok = Object.entries(need).every(([k, n]) => (me.inv?.[k] || 0) >= n);
-      return itemRowRaw(it?.icon || '🧿', it?.name || id, `${esc(it?.desc || '')}<br>ใช้: ${Object.entries(need).map(([k, n]) => `${G.items[k]?.icon || ''}${G.items[k]?.name || k} ${me.inv?.[k] || 0}/${n}`).join(' · ')}<br>มีอยู่ ${me.inv?.[id] || 0}`, B('ทำ', { t: 'ut', op: 'craft', id }, 'good', !ok)); };
-    body = `<div class="sub">ทำจากของที่เก็บได้ตอนกลางคืน · ใช้เองหรือขาย/แลกให้ผู้เล่นอาชีพอื่นได้</div><div class="list">${row('c_saisin', { n_jasmine: 2, n_firefly: 1 })}${row('c_lamp', { n_moonshroom: 2, n_moonstone: 1 })}</div>`;
+      return `<div class="rwC wide"><span>${cem(id)}</span><b>${esc(it?.name || id)}</b><small>${esc(it?.desc || '')}</small><div class="rwNd">${Object.entries(need).map(([k, n]) => { const h = me.inv?.[k] || 0; return `<span class="${h >= n ? 'ok' : ''}">${cem(k)}<small>${esc(G.items[k]?.name || k)}</small><b>${h}/${n}</b></span>`; }).join('')}</div>${B(ok ? 'ทำ' : 'ของยังไม่ครบ', { t: 'ut', op: 'craft', id }, 'good', !ok)}<small>มีอยู่ ${me.inv?.[id] || 0}</small></div>`; };
+    body = `<div class="rwG">${row('c_saisin', { n_jasmine: 2, n_firefly: 1 })}${row('c_lamp', { n_moonshroom: 2, n_moonstone: 1 })}</div><div class="sub">ของพวกนี้เก็บได้ตอนกลางคืน ใช้เองหรือขายให้ผู้เล่นคนอื่นก็ได้</div>`;
   }
-  return `<h2>📖 สมุดบันทึกสุสาน</h2><div class="detTabs utTabs">${tabs}</div>${body}`;
+  return `<h2>📖 สมุดบันทึกสุสาน</h2>${rwTabs([['ความสงบ', `${u.peace}/100`], ['วิญญาณ', u.q ? '1 เรื่อง' : ''], ['เครื่องราง', '']], UTN.tab, i => `data-m="${svJ({ fn: 'utTab', i })}"`)}${body}`;
 }

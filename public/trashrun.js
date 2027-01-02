@@ -73,7 +73,7 @@ function runHurt(o) {   // a knock: the umbrella takes it, else a heart goes and
 }
 function runCrash(quit) {
   const R = RUN; if (!R || R.crashed) return;
-  R.crashed = performance.now(); R.shake = 1; FX.play(quit ? 'click' : 'fail'); if (!quit && navigator.vibrate) navigator.vibrate([80, 40, 120]);
+  R.crashed = performance.now(); $('#runHelp').innerHTML = ''; R.shake = 1; FX.play(quit ? 'click' : 'fail'); if (!quit && navigator.vibrate) navigator.vibrate([80, 40, 120]);
   const g = R.got, d = Math.floor(R.dist), best = R.best, rec = d > best && d >= 50, bonus = rec ? Math.min(100, 20 + Math.floor(d / 10)) : 0;   // same numbers as server/trashrun.js
   const mul = 1 + (me.jx?.pay || 0) / 100, cap = Math.round(500 * mul), val = Math.round((runSum(g) + Math.floor(d / 100) * 10 + bonus) * mul);
   setTimeout(() => {

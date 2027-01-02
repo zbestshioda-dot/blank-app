@@ -26,12 +26,14 @@ const jgScore = g => {
   const wait = Math.max(0, (J.max - 1) / J.rate * 1000 - (performance.now() - g.t0) + 300);
   g.maxT = setTimeout(() => { if (JG.cur === g) { g.endWhy = '🎉 คะแนนเต็มแล้ว! เก่งมาก'; jgFinish(g); } }, wait);
 };
+// how well a round went: three stars (a third each)
+const mgStars = r => `<div class="mgSt">${[.34, .67, 1].map(k => `<i class="${r >= k - .005 ? 'on' : ''}"></i>`).join('')}</div>`;
 function jgFinish(g) {
   if (JG.cur !== g) return;
   jgStop(true); FX.play(g.score > 0 ? 'levelup' : 'fail');
   const J = G.jobGames[g.k];
-  $('#mgBody').innerHTML = `<h2>${J.icon} ${esc(J.name)}</h2><div class="mgEnd"><div class="sub">${esc(g.endWhy || 'หมดเวลา!')}</div><div class="sub">คะแนน</div><div class="big">${Math.min(g.score, J.max)}<small>/${J.max}</small></div><div id="jgPay" data-k="${g.k}" class="jgPay"><small>กำลังคิดค่าแรง…</small></div></div>
-    <div class="grid2"><span id="jgAgain" style="display:contents"></span>${B('ปิด', { fn: 'jgClose' })}</div>`;
+  $('#mgBody').innerHTML = `<h2>${J.icon} ${esc(J.name)}</h2><div class="mgEnd mgR"><p>${esc(g.endWhy || 'หมดเวลา!')}</p>${mgStars(g.score / J.max)}<div class="big">${Math.min(g.score, J.max)}<small>/${J.max} คะแนน</small></div><div id="jgPay" data-k="${g.k}" class="jgPay"><small>กำลังคิดค่าแรง…</small></div></div>
+    <div class="mgRb"><span id="jgAgain" style="display:contents"></span>${B('ปิด', { fn: 'jgClose' })}</div>`;
   bindPanel($('#mgBody')); g.wall?.($('#mgBody .mgEnd'));   // (what the game leaves behind: mugshots, papers)
   // the replay button counts down the rest before it can be pressed (it used to look ready, then nothing happened)
   const until = Date.now() + clockOff + (J.cd || 0) * 1000, cdLeft = () => Math.max(0, Math.ceil((Math.max(me.jgNext?.[g.k] || 0, until) - (Date.now() + clockOff)) / 1000));

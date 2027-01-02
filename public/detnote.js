@@ -1,32 +1,32 @@
 // ---- 🕵️ detective notebook (3 tabs: case file · statements · name the culprit) + 🐾 pet sniff trail to the nearest clue
 const DETN = { tab: 0, s: -1, e: -1 }, SNIFF = { until: 0, next: 0, x: 0, y: 0 };
+// what the pages of the working people share (looks = css/rolewin.css): tabs, a fact line, steps in a row, a polaroid of somebody
+const rwTabs = (L, on, at) => `<div class="rwT" role="tablist">${L.map(([t, n], i) => `<button role="tab" aria-selected="${on === i}" class="${on === i ? 'on' : ''}" ${at(i)}>${t}${n ? `<small>${n}</small>` : ''}</button>`).join('')}</div>`;
+const rwFacts = L => `<div class="rwF">${L.filter(Boolean).map(([s, b]) => `<span><small>${s}</small><b>${b}</b></span>`).join('')}</div>`;
+const rwSteps = L => `<ol class="rwS">${L.map(([p, t]) => `<li><span>${p}</span>${t}</li>`).join('')}</ol>`;
+const rwPola = q => `<span class="rwP">${pplPic({ bg: 0, h: 1.25, d: .5, L: [{ f: { g: q.g, lk: q.lk || {}, of: '' } }] })}</span>`;
 function detPanel() {
   const k = me.case; if (!k) return `<h2>🗂️ สมุดนักสืบ</h2><div class="sub">ยังไม่มีคดี · รับคดีได้ที่ผู้กองเดชในหอสมุดเมือง</div>${B('พาไปหาผู้กองเดช', { fn: 'guide', key: 'staff_detective' }, 'primary')}`;
-  const nav = (x, y, label) => `<button class="mini" data-detnav="${x},${y}" data-label="${esc(label)}">📍 นำทาง</button>`;
+  const nav = (x, y, label) => `<button class="go" data-detnav="${x},${y}" data-label="${esc(label)}">นำทาง</button>`, clTxt = q => esc(q.text.replace(/^[^\p{L}\p{N}]+/u, ''));
   const found = k.clues.filter(q => q.found).length, asked = k.sus.filter(q => q.said).length;
-  const tabs = ['📁 แฟ้มคดี', `💬 คำให้การ ${asked}/${k.sus.length}`, '👉 ชี้ตัวคนร้าย'].map((l, i) => `<button class="mini${DETN.tab === i ? ' on' : ''}" data-dtab="${i}">${l}</button>`).join('');
+  const note = (q, i) => `<div class="rwN${q.found ? '' : ' no'}"><i>${q.found ? q.icon : '❓'}</i><p>${q.found ? clTxt(q) : `เบาะแสที่ ${i + 1}<small>อยู่ที่จุดเรืองแสง</small>`}</p>${q.found ? '' : nav(q.x, q.y, 'เบาะแส')}</div>`;
   let body = '';
   if (DETN.tab === 0) {
-    const cl = k.clues.map((q, i) => itemRowRaw(q.found ? q.icon : '❓', q.found ? esc(q.text) : `เบาะแสจุดที่ ${i + 1} (ยังไม่เจอ)`, q.found ? 'เก็บแล้ว' : 'ไปตรวจที่จุดเรืองแสง', q.found ? '' : nav(q.x, q.y, 'เบาะแส'))).join('');
     const pet = me.pet && G.pets?.[me.pet], sn = Math.max(0, Math.ceil((SNIFF.next - Date.now()) / 1000));
-    body = `<div class="jobbox">📍 ที่เกิดเหตุ: <b>${esc(k.scene)}</b> · เหลือเวลา <b class="miscd"></b><br>💡 เก็บเบาะแส → สอบปากคำ (คนร้ายจะโกหกว่าอยู่ที่ไหน) → ชี้ตัวพร้อมหลักฐาน 1 ชิ้น${k.hr ? '<br>⚠️ คดียาก: มีเบาะแสหลอก 1 ชิ้น · ค่าจ้าง +25%' : ''}</div>
-      ${pet && found < k.clues.length ? B(sn ? `🐾 ${pet.icon} พักจมูก ${sn} วิ` : `🐾 ให้${esc(pet.name)}ดมกลิ่นหาเบาะแส`, { fn: '_sniff' }, 'good', !!sn) : ''}
-      <h3>🔎 เบาะแส ${found}/${k.clues.length}</h3><div class="list">${cl}</div>`;
+    body = `${rwFacts([['ที่เกิดเหตุ', esc(k.scene)], ['เหลือเวลา', '<span class="miscd"></span>'], k.hr && ['คดียาก', 'ค่าจ้าง +25%']])}
+      <div class="rwB">${k.clues.map(note).join('')}</div>
+      ${pet && found < k.clues.length ? B(sn ? `${pet.icon} พักจมูก ${sn} วิ` : `${pet.icon} ให้${esc(pet.name)}ดมกลิ่นหาเบาะแส`, { fn: '_sniff' }, 'good', !!sn) : ''}
+      ${rwSteps([['🔎', 'เก็บเบาะแส'], ['💬', 'สอบปากคำ'], ['🚨', 'ชี้ตัวคนร้าย']])}<div class="sub">คนร้ายจะโกหกว่าอยู่ที่ไหน${k.hr ? ' และมีเบาะแสหลอก 1 ชิ้น' : ''}</div>`;
   } else if (DETN.tab === 1) {
-    body = `<div class="list">${k.sus.map((q, i) => { const x = DETX.has(i);
-      return itemRowRaw(x ? '❌' : '🧑', `<span style="${x ? 'text-decoration:line-through;opacity:.55' : ''}">${esc(q.name)}</span>`,
-        `${esc(q.desc)}<br>${q.said ? `💬 "${esc(q.said)}"` : `<i>ยังไม่ได้สอบปากคำ · เดินไปคุยกับ${esc(q.name)}</i>`}${q.sign ? `<br>🔍 ${esc(q.sign)}` : ''}`,
-        `<div class="col2">${q.said ? '' : nav(q.x, q.y, q.name)}<button class="mini" data-detx="${i}">${x ? '↩️ คืน' : '✖️ ตัดออก'}</button></div>`); }).join('')}</div>
-      <div class="sub">🎩 คุยแล้วกด 🔍 สังเกต: ร่องรอยบนตัวบอกว่าไปไหนมาจริง · ชี้ถูกโดยไม่ใช้กล้อง 📹 ได้ +20%</div>`;
-  } else {
-    const ok = found > 0 && asked > 0;
-    const su = k.sus.map((q, i) => `<button class="mini${DETN.s === i ? ' on' : ''}${DETX.has(i) ? ' dim' : ''}" data-dsus="${i}">🧑 ${esc(q.name)}</button>`).join('');
-    const ev = k.clues.map((q, i) => q.found ? `<button class="mini${DETN.e === i ? ' on' : ''}" data-dev="${i}">${q.icon} ${esc(q.text.replace(/^\S+\s*/, '').slice(0, 34))}</button>` : '').join('');
-    body = ok ? `<h3>1. ใครคือคนร้าย?</h3><div class="detPick">${su}</div><h3>2. หลักฐานที่มัดตัว</h3><div class="detPick">${ev}</div>
-      ${B('⚖️ ยืนยันปิดคดี!', { fn: '_detacc' }, 'primary big', DETN.s < 0 || DETN.e < 0)}<div class="sub">ชี้ผิดก็ได้ค่าเหนื่อย 20% · ผู้กองเฉลยให้ทุกคดี</div>`
-      : `<div class="jobbox">🔒 ต้องเจอเบาะแสอย่างน้อย 1 ชิ้น (${found}) และสอบปากคำอย่างน้อย 1 คน (${asked}) ก่อน</div>`;
-  }
-  return `<h2>🗂️ ${k.icon} ${esc(k.title)}</h2><div class="detTabs">${tabs}</div>${body}${B('🏳️ ส่งคดีคืน', { t: 'det', op: 'quit' }, 'warn')}`;
+    body = `<div class="rwB one">${k.sus.map((q, i) => { const x = DETX.has(i);
+      return `<div class="rwU${x ? ' x' : ''}">${rwPola(q)}<div><b>${esc(q.name)}</b><small>${esc(q.desc)}</small>${q.said ? `<p>"${esc(q.said)}"</p>` : '<p class="no">ยังไม่ได้สอบปากคำ</p>'}${q.sign ? `<p class="sg">🔍 ${esc(q.sign)}</p>` : ''}
+        <span class="rwR">${q.said ? '' : nav(q.x, q.y, q.name)}<button data-detx="${i}">${x ? 'เอากลับมา' : 'ตัดออก'}</button></span></div></div>`; }).join('')}</div>
+      <div class="sub">คุยเสร็จแล้วกด 🔍 สังเกต ร่องรอยบนตัวบอกว่าไปไหนมาจริง · ชี้ถูกโดยไม่ใช้กล้อง 📹 ได้ +20%</div>`;
+  } else if (!found || !asked) body = `<div class="rwL"><i>🔒</i><b>ยังชี้ตัวไม่ได้</b><p>${found ? '✅' : '▫️'} เจอเบาะแสอย่างน้อย 1 ชิ้น</p><p>${asked ? '✅' : '▫️'} สอบปากคำอย่างน้อย 1 คน</p></div>`;
+  else body = `<div class="secT">1. ใครคือคนร้าย</div><div class="rwB pick">${k.sus.map((q, i) => `<button class="rwK${DETN.s === i ? ' on' : ''}${DETX.has(i) ? ' x' : ''}" data-dsus="${i}">${rwPola(q)}<b>${esc(q.name)}</b></button>`).join('')}</div>
+      <div class="secT">2. หลักฐานที่มัดตัว</div><div class="rwB">${k.clues.map((q, i) => q.found ? `<button class="rwN${DETN.e === i ? ' on' : ''}" data-dev="${i}"><i>${q.icon}</i><p>${clTxt(q)}</p></button>` : '').join('')}</div>
+      ${B('🚨 ปิดคดี', { fn: '_detacc' }, 'primary big', DETN.s < 0 || DETN.e < 0)}<div class="sub">ชี้ผิดก็ยังได้ค่าเหนื่อย 20% และผู้กองเฉลยให้ทุกคดี</div>`;
+  return `<h2>🗂️ ${k.icon} ${esc(k.title)}</h2>${rwTabs([['กระดานคดี', `${found}/${k.clues.length}`], ['ผู้ต้องสงสัย', `${asked}/${k.sus.length}`], ['ชี้ตัว', '']], DETN.tab, i => `data-dtab="${i}"`)}${body}${B('ส่งคดีคืน', { t: 'det', op: 'quit' }, 'rwQ')}`;
 }
 FN._sniff = () => {
   const k = me.case, t = Date.now(), p = P.get(myId); if (!k || !p || SNIFF.next > t) return;
@@ -35,7 +35,7 @@ FN._sniff = () => {
   closePanel(); FX.play('pop'); toast('🐾 ฟุดฟิด... ตามรอยเท้าเรืองแสงไปเลย!', '🐾', false);
 };
 FN._detacc = () => { const q = me.case?.sus[DETN.s], e = DETN.e; if (!q) return;
-  popup(`⚖️ ชี้ตัว <b>${esc(q.name)}</b> เป็นคนร้าย?<br><small>ผิด = คนร้ายหนี</small>`, [['⚖️ ปิดคดี', 'warn', () => { DETX.clear(); closePanel(); send({ t: 'det', op: 'accuse', i: DETN.s, e }); DETN.s = DETN.e = -1; DETN.tab = 0; }], ['ยังก่อน', 'good', () => { }]], 15000); };
+  popup(`🚨 ชี้ตัว <b>${esc(q.name)}</b> เป็นคนร้าย?<br><small>ผิด = คนร้ายหนี</small>`, [['ปิดคดี', 'warn', () => { DETX.clear(); closePanel(); send({ t: 'det', op: 'accuse', i: DETN.s, e }); DETN.s = DETN.e = -1; DETN.tab = 0; }], ['ยังก่อน', 'good', () => { }]], 15000); };
 // glowing pawprints from you toward the nearest unfound clue, for 4 seconds
 function drawDetSniff(X, Y) {
   const t = Date.now(), P0 = P.get(myId); if (SNIFF.until < t || !me?.case || !P0 || drawArea?.id !== 'town') return;

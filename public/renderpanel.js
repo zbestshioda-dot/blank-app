@@ -91,7 +91,7 @@ function renderPanel(p) {
     case 'dg': return dgHtml(st);
     case 'wed': return wedHtml(st, false);
     case 'couple': return wedHtml(null, true);
-    case 'wedask': return `<h2>💍 ขอแต่งงาน</h2><div class="sub" style="font-size:16px"><b>${esc(p.name)}</b> ขอคุณแต่งงานด้วย${G.rings?.[p.ring] ? ' ' + G.rings[p.ring].icon : ''} 💞<br>ถ้าตกลง ทั้งคู่ต้องไปที่ซุ้มแต่งงานในวัดภายใน 15 นาที</div><div class="grid2">${B('💞 ตกลง', { fn: 'wedAns', yes: 1 }, 'primary')}${B('ยังก่อน', { fn: 'wedAns', yes: 0 })}</div>`;
+    case 'wedask': return `<h2>💍 ขอแต่งงาน</h2><div class="wdA">${pplPic({ bg: 5, h: .8, d: .02, L: [...[pplIn(p.name)].filter(Boolean).map(f => ({ f, n: p.name, x: 34 })), { f: pplMe(), n: me.name, x: 66 }] })}<p><b data-raw>${esc(p.name)}</b> ขอคุณแต่งงาน${G.rings?.[p.ring] ? ` ด้วย${G.rings[p.ring].icon} ${esc(G.rings[p.ring].name || '')}` : ''}</p><small>ตกลงแล้วไปที่ซุ้มแต่งงานในวัดด้วยกันภายใน 15 นาที</small></div><div class="grid2">${B('💞 ตกลง', { fn: 'wedAns', yes: 1 }, 'primary')}${B('ยังก่อน', { fn: 'wedAns', yes: 0 })}</div>`;
     case 'auc': return aucWHtml();
     case 'homes': return homesPanel();
     case 'folks': return folksPanel(p);
@@ -115,7 +115,7 @@ function renderPanel(p) {
     case 'eggbook': return eggBookPanel();
     case 'lbook': return lbookPanel(p);
     case 'memlock': return memLockPanel();
-    case 'jailwork': return me.jail ? `<h2>👕 งานในคุก</h2><div class="sub">พับผ้าครั้งละ 20 วิ ลดโทษ · ความดี +5 · พ้นโทษใน ${jailLeft()}</div><div class="grid2">${B('👕 พับผ้า', { t: 'act', st, a: 'fold' }, 'primary')}${B(`💸 ประกันตัว ${money(me.jail.bail)}`, { t: 'bail' }, 'good')}</div>` : '<h2>👕 งานในคุก</h2><div class="sub">ไม่ได้ติดคุก</div>';
+    case 'jailwork': return me.jail ? `<h2>👕 งานในคุก</h2>${rwFacts([['พ้นโทษใน', jailLeft()], ['ความผิด', '⭐'.repeat(me.jail.s)]])}<div class="rwG two"><div class="rwC"><span>👕</span><b>พับผ้าลดโทษ</b><small>ครั้งละ 20 วิ ความดี +5</small>${B('พับผ้า', { t: 'act', st, a: 'fold' }, 'primary')}</div><div class="rwC"><span>💸</span><b>ประกันตัว</b><small>ออกได้ทันที</small>${B(money(me.jail.bail), { t: 'bail' })}</div></div>` : '<h2>👕 งานในคุก</h2><div class="sub">ไม่ได้ติดคุก</div>';
     case 'police': return policeHtml(st);   // 👮 policeview.js
     case 'square': return squarePanel();
     case 'ride': return panRide(st);

@@ -1,7 +1,7 @@
 // 📕 secret tomes (public/assets/tomes.webp: 10 covers 96x112, then 6 open pages 192x120)
 const tomeImg = (k, i, z = 1) => { const c = k === 'c', w = (c ? 96 : 192) * z, h = (c ? 112 : 120) * z;
   return `<span style="display:inline-block;vertical-align:middle;width:${w}px;height:${h}px;background:url(assets/tomes.webp?v=1) no-repeat ${-(c ? i * 96 : (i % 6) * 192) * z}px ${c ? 0 : -112 * z}px/${1152 * z}px ${232 * z}px;image-rendering:pixelated"></span>`; };
-const tomePage = T => `<div style="text-align:center;margin-top:4px">${tomeImg('p', T.n, Math.max(.8, Math.min(1.3, (innerWidth - 110) / 192)))}</div><div class="jobbox">📜 <i>"${esc(T.clue)}"</i><br><small>มุมกระดาษมีคำเขียนจางๆ: <b>${esc(T.code)}</b></small></div>`;
+const tomePage = T => `<div style="text-align:center;margin-top:4px">${tomeImg('p', T.n, Math.max(.8, Math.min(1.3, (innerWidth - 110) / 192)))}</div><div class="tmC"><p>"${esc(T.clue)}"</p><small>มุมกระดาษมีคำเขียนจางๆ</small><b>${esc(T.code)}</b></div>`;
 // easter eggs: coin in the fountain, a secret sign, the disguised mayor, the legendary fish
 function eggFx(m) {
   document.querySelectorAll('#reqs .req.egg').forEach(e => e.remove());

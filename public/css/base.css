@@ -745,4 +745,4 @@ body.hasEvent #topBar{top:146px!important}
 .icuBtns{display:flex;gap:8px}.icuBtns .big{flex:1;font-size:22px;padding:16px}
 
 /* buttons with words in a window: never lower than a thumb needs (28 Dec; `.fk button` sets 0!important, so this needs one class more) */
-html body #panel#panel#panel#panel #panelBody button:is(.primary,.good,.bad){min-height:36px!important}
+html body #panel#panel#panel#panel #panelBody button:is(.primary,.good,.bad){min-height:44px!important}

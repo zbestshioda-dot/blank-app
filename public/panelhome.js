@@ -6,19 +6,19 @@ function panBed(k, st) {
   if (job('doctor') && b && b[1] !== myId) {
     const [name, , sym, hp, n, npc, dn] = b;
     const deal = b[7];
-    if (!npc && !dn && !(deal && deal[0] === myId)) return `<h2>🛏️ ${esc(name)} · ❤️${hp}</h2><div class="sub">🤝 ตกลงค่ารักษากับคนไข้ก่อน คนไข้ต้องกดตกลง แล้วจึงเริ่มตรวจได้${deal ? ` · (ตกลงกับหมอคนอื่นไว้ ${money(deal[1])})` : ''}</div>
-          <div class="rowf" style="margin-top:8px">ค่ารักษา/ครั้ง <input id="dfIn" type="number" value="300" min="0" max="1000" style="width:90px"> ${B('🤝 เสนอค่ารักษา', { fn: 'docfee', to: b[1] }, 'good')}</div>`;
-    if (dn) return `<h2>🚨 ${esc(name)} หมดสติ!</h2><div class="sub">ต้องช่วยให้ฟื้นก่อน แล้วค่อยวินิจฉัยโรค</div>${B('💓 ปั๊มหัวใจ / ช่วยให้ฟื้น (⚡8)', { t: 'act', st, a: 'revive' }, 'primary big pulse')}`;
+    const top = `<h2>🛏️ ${esc(name)}</h2><div class="rwM hp${hp < 40 ? ' low' : ''}"><span><b>${npc ? 'ชาวเมือง' : 'ผู้เล่น'}</b><em>❤️ ${hp}/100</em></span><i><s style="width:${hp}%"></s></i></div>`;
+    if (!npc && !dn && !(deal && deal[0] === myId)) return `${top}<div class="rwQs"><b>ตกลงค่ารักษาก่อน</b><small>คนไข้กดตกลงแล้ว ถึงจะเริ่มตรวจได้${deal ? ` (ตกลงกับหมอคนอื่นไว้ ${money(deal[1])})` : ''}</small>
+          <div class="rwO four">${[100, 300, 500, 1000].map(v => B(v.toLocaleString('en-US'), { fn: 'dfSet', v })).join('')}</div><label class="rwIn">ค่ารักษาต่อครั้ง<input id="dfIn" type="number" inputmode="numeric" value="300" min="0" max="1000"></label></div>${B('🤝 เสนอค่ารักษา', { fn: 'docfee', to: b[1] }, 'primary big')}`;
+    if (dn) return `${top}<div class="rwL red"><i>🚨</i><b>หมดสติ</b><p>ช่วยให้ฟื้นก่อน แล้วค่อยวินิจฉัยโรค</p></div>${B('💓 ปั๊มหัวใจ (⚡8)', { t: 'act', st, a: 'revive' }, 'primary big pulse')}`;
     if (n) {   // 🩺 examine first (the server times it): the symptoms and the treatments show when the exam is done
       if (!EXAM || EXAM.bed !== s.idx || EXAM.pid !== b[1] || EXAM.n !== n) { if (!EXAM || EXAM.sent + 1500 < performance.now() || EXAM.bed !== s.idx || EXAM.pid !== b[1]) { EXAM = { bed: s.idx, pid: b[1], n, sent: performance.now(), ready: 0 }; send({ t: 'act', st, a: 'exam' }); } }
       const left = EXAM.ready ? Math.ceil((EXAM.ready - Date.now() - clockOff) / 1000) : 3;
       if (left > 0) { clearTimeout(EXAM.tm); EXAM.tm = setTimeout(() => refreshPanel(), 400);
-        return `<h2>🛏️ ${esc(name)}${npc ? ' <span class="tag">ชาวเมือง</span>' : ''} · ❤️${hp}</h2><div class="jobbox" style="text-align:center">🩺 <b>กำลังตรวจอาการ...</b> ${left} วิ<br><small>ฟังชีพจร วัดไข้ ดูอาการ (ยืนอยู่ข้างเตียงนะ)</small></div>`; }
+        return `${top}<div class="rwL exam"><i>🩺</i><b>กำลังตรวจอาการ</b><p>ฟังชีพจร วัดไข้ ยืนข้างเตียงไว้นะ</p><em>${left} วิ</em></div>`; }
     }
-    const opts = n ? Object.entries(G.treatments).map(([k, tr]) => B(`${tr.icon} ${tr.name}`, { t: 'act', st, a: 'treat', tx: k }, 'good')).join('') : B('🩺 ตรวจร่างกาย + ให้ยาบำรุง', { t: 'act', st, a: 'treat', tx: 'checkup' }, 'good');
-    return `<h2>🛏️ ${esc(name)}${npc ? ' <span class="tag">ชาวเมือง</span>' : ''} · ❤️${hp}</h2>
-          <div class="item" style="display:block;font-size:13px"><b>อาการ:</b> ${sym.length ? sym.map(x => esc(x)).join(' · ') : 'ไม่มีอาการป่วย แค่อ่อนแรง'}${n > 1 ? ` <i>(ป่วย ${n} โรค รักษาทีละโรค)</i>` : ''}</div>
-          ${n ? '<div class="sub" style="margin:4px 0 0">เลือกการรักษาที่ตรงกับอาการ (⚡8) ถูก = ได้ค่ารักษา · ผิด = คนไข้สุขภาพลด · ⚠️ คนไข้อาจบ่นอาการที่ไม่เกี่ยวกับโรคมา 1 อย่าง</div>' : ''}<div class="treat">${opts}</div>`;
+    if (!n) return `${top}<div class="rwL"><i>🩺</i><b>ไม่ได้ป่วย แค่อ่อนแรง</b><p>ตรวจร่างกายแล้วให้ยาบำรุงก็พอ</p></div>${B('ตรวจร่างกาย + ให้ยาบำรุง', { t: 'act', st, a: 'treat', tx: 'checkup' }, 'primary big')}`;
+    return `${top}<div class="rwSy"><b>คนไข้บอกว่า${n > 1 ? ` (มี ${n} โรค รักษาทีละโรค)` : ''}</b><div>${sym.map(x => `<span>${esc(x)}</span>`).join('')}</div><small>อาจมี 1 อาการที่ไม่เกี่ยวกับโรค</small></div>
+          <div class="secT">เลือกการรักษา (⚡8)</div><div class="rwO tx">${Object.entries(G.treatments).map(([k, tr]) => B(`<i>${tr.icon}</i>${tr.name}`, { t: 'act', st, a: 'treat', tx: k })).join('')}</div><div class="sub">ถูกโรคได้ค่ารักษา ผิดโรคคนไข้เลือดลด</div>`;
   }
   if (b && b[1] === myId) return `<h2>🛏️ คุณนอนรอหมออยู่</h2><div class="sub">หมอออนไลน์จะได้รับแจ้งเตือน · เดินออกเพื่อลุกจากเตียง</div>${(me.dz || []).map(d => itemRowRaw(G.diseases[d].icon, G.diseases[d].name, G.diseases[d].sym.join(' · '), '')).join('')}`;
   if (b) return `<h2>🛏️ เตียงนี้มีคนไข้แล้ว</h2><div class="sub">${esc(b[0])} นอนรอหมออยู่</div>`;
@@ -39,13 +39,12 @@ function panHbox() {   // 📦 the home storage box: take things back into the b
 }
 function panCondo(k, st) {   // 🏢 the lobby counter: rent a room by the week, pick its style
   const c = me.condo, ok = c && c.until > Date.now() + clockOff, d = ok ? Math.ceil((c.until - Date.now() - clockOff) / 864e5) : 0;
-  const STY = [['min', '🤍 มินิมอลไม้ขาว'], ['pink', '🎀 พาสเทลชมพู'], ['loft', '🖤 ลอฟต์อินดัสเทรียล'], ['thai', '🪷 ไทยโมเดิร์น']];
-  const rent = [1, 2, 4].map(w => B(`${ok ? 'ต่อ' : 'เช่า'} ${w} สัปดาห์ · ${money(2000 * w)}`, { t: 'act', st, a: 'rent', w }, w === 1 && !ok ? 'primary' : '', ok && d + w * 7 > 28)).join('');
-  return `<h2>🏢 คอนโด Life Condo</h2><div class="sub">ห้องสตูดิโอพร้อมอยู่ วิวเมือง มีครัว เตียง ระเบียง · นอนพักได้พลังงาน +50⚡ (ทุก 2 นาที) · ไม่ต้องซื้อบ้าน</div>
-        ${c ? `<div class="npItem">🔑 ห้อง <b>${esc(c.no)}</b> · ${ok ? `เหลือสัญญา <b>${d} วัน</b>` : '<b style="color:#e05555">สัญญาหมดแล้ว</b>'}</div>` : ''}
-        <div class="secT">📝 สัญญาเช่า (สัปดาห์ละ ${money(2000)} · ล่วงหน้าได้สูงสุด 28 วัน)</div><div class="grid2">${rent}</div>
-        ${c ? `<div class="secT">🛋️ สไตล์ห้อง (เปลี่ยนได้ฟรี)</div><div class="grid2">${STY.map(([k, n]) => B(n + (c.style === k ? ' ✓' : ''), { t: 'act', st, a: 'style', s: k }, c.style === k ? 'good' : '')).join('')}</div>` : ''}
-        <div class="sub" style="margin-top:8px">ขึ้นห้องได้ที่ 🛗 ลิฟต์ด้านขวา</div>`;
+  const STY = [['min', 'มินิมอลไม้ขาว'], ['pink', 'พาสเทลชมพู'], ['loft', 'ลอฟต์อินดัสเทรียล'], ['thai', 'ไทยโมเดิร์น']], pic = k => `<canvas class="vfit" data-spr="cs_bed_${k}" width="120" height="84"></canvas>`;
+  const rent = [1, 2, 4].map(w => B(`<b>${w} สัปดาห์</b>${fkCoin(2000 * w)}`, { t: 'act', st, a: 'rent', w }, w === 1 && !ok ? 'on' : '', ok && d + w * 7 > 28)).join('');
+  return `<h2>🏢 คอนโด Life Condo</h2>${c ? `<div class="rwM"><span><b>🔑 ห้อง ${esc(c.no)}</b><em>${ok ? `เหลือ ${d} วัน` : 'สัญญาหมดแล้ว'}</em></span><i><s style="width:${Math.min(100, d / 28 * 100)}%"></s></i></div>` : `<div class="cdR">${pic('min')}<p><b>ห้องสตูดิโอพร้อมอยู่</b>มีครัว เตียง ระเบียง วิวเมือง นอนพักได้ +50⚡ ไม่ต้องซื้อบ้าน</p></div>`}
+        <div class="secT">${ok ? 'ต่อสัญญา' : 'เช่าห้อง'} (ล่วงหน้าได้สูงสุด 28 วัน)</div><div class="rwO three rent">${rent}</div>
+        ${c ? `<div class="secT">แต่งห้อง เปลี่ยนได้ฟรี</div><div class="rwO two sty">${STY.map(([k, n]) => B(pic(k) + n, { t: 'act', st, a: 'style', s: k }, c.style === k ? 'on' : '')).join('')}</div>` : ''}
+        <div class="sub">ขึ้นห้องได้ที่ลิฟต์ทางขวา</div>`;
 }
 function panCelev(st) {
   const c = me.condo, ok = c && c.until > Date.now() + clockOff;
@@ -78,17 +77,18 @@ function panEstate(p, k, st) {
 }
 function panShabu(k) {   // 🍲 shabu pot at home: the owner sets it, everyone drops one ingredient, then eats together
   const V = window.SHB, pot = V?.pot, left = pot ? Math.max(0, Math.ceil((pot.until - Date.now() - clockOff) / 60e3)) : 0;
-  const head = `<h2>🍲 หม้อชาบูกินด้วยกัน</h2><div class="sub">ทุกคนในบ้านใส่วัตถุดิบคนละ 1 อย่าง แล้วกินพร้อมกัน · กินแล้วเพดานพลังงานเพิ่ม 30 นาที ยิ่งคนใส่เยอะยิ่งเพิ่มเยอะ (1 คน +10 · 2 คน +15 … 5 คน +30)</div>`;
+  const head = '<h2>🍲 หม้อชาบูกินด้วยกัน</h2>', gain = n => 10 + 5 * Math.min(Math.max(n, 1) - 1, 4);
+  const ladder = n => `<div class="shG"><small>ยิ่งคนใส่เยอะ เพดานพลังงานยิ่งเพิ่ม นาน 30 นาที</small><ol>${[1, 2, 3, 4, 5].map(i => `<li class="${i <= n ? 'on' : ''}"><b>+${gain(i)}</b>${i} คน</li>`).join('')}</ol></div>`;
   if (!V) return head + '<div class="sub">กำลังโหลด…</div>';
-  if (!pot) return head + (V.mine ? B('🍲 ตั้งหม้อ · ค่าน้ำซุป 300 LC', { t: 'shabu', op: 'start' }, 'primary big', me.money < 300) : '<div class="jobbox">รอเจ้าของบ้านตั้งหม้อก่อนนะ 🍲</div>');
-  const names = Object.keys(pot.add), n = names.length, gain = 10 + 5 * Math.min(Math.max(n, 1) - 1, 4);
-  const rows = names.map(nm => { const it = G.items[pot.add[nm]]; return `<div class="item"><div class="em">${it?.icon || '🥢'}</div><div class="nm">${esc(nm)}<small>ใส่${esc(it?.name || 'วัตถุดิบ')}${pot.ate.includes(nm) ? ' · กินแล้ว 😋' : ''}</small></div></div>`; }).join('');
+  if (!pot) return head + rwSteps([['🍲', 'เจ้าของบ้านตั้งหม้อ'], ['🥬', 'ทุกคนใส่ของคนละอย่าง'], ['😋', 'กินพร้อมกัน']]) + ladder(0) + (V.mine ? B('ตั้งหม้อ · ค่าน้ำซุป 300 LC', { t: 'shabu', op: 'start' }, 'primary big', me.money < 300) : '<div class="sub">รอเจ้าของบ้านตั้งหม้อก่อนนะ</div>');
+  const names = Object.keys(pot.add), n = names.length, seat = nm => nm ? `<span class="in">${itemIco(pot.add[nm], 52, 40)}<b data-raw>${esc(nm)}</b>${pot.ate.includes(nm) ? '<small>กินแล้ว</small>' : ''}</span>` : '<span></span>';
+  const bowl = `<div class="shP"><div>${Array.from({ length: Math.max(5, n) }, (_, i) => seat(names[i])).join('')}</div><small>หม้อของ ${esc(pot.by)} · เดือดอีก ${left} นาที</small></div>`;
   let act;
   if (!pot.add[me.name]) {
     const mine = Object.entries(me.inv || {}).filter(([k, q]) => q > 0 && /^(crop|fish|meal)$/.test(G.items[k]?.kind || '')).sort((x, y) => (G.items[x[0]].base || 0) - (G.items[y[0]].base || 0)).slice(0, 12);
-    act = `<div class="secT">🥢 เลือกวัตถุดิบใส่หม้อ (คนละ 1 อย่าง)</div>` + (mine.length ? `<div class="list">${mine.map(([k, q]) => itemRowRaw(G.items[k].icon, esc(G.items[k].name), `มี ${q}`, B('ใส่', { t: 'shabu', op: 'add', id: k }, 'good'))).join('')}</div>` : '<div class="sub">ไม่มีผัก ปลา หรืออาหารในกระเป๋า · ไปเก็บผักหรือตกปลามาก่อนนะ</div>');
-  } else act = pot.ate.includes(me.name) ? '<div class="jobbox">😋 อิ่มแล้ว! ชวนเพื่อนมากินด้วยกันรอบหน้านะ</div>' : B(`😋 กินเลย · เพดาน +${gain}⚡ 30 นาที`, { t: 'shabu', op: 'eat' }, 'primary big');
-  return head + `<div class="npItem">🔥 หม้อของ <b>${esc(pot.by)}</b> · เดือดอีก ${left} นาที · ใส่แล้ว ${n} คน</div>${act}<div class="secT">👥 คนที่ใส่แล้ว</div><div class="list">${rows || '<div class="sub">ยังไม่มีใครใส่</div>'}</div>`;
+    act = mine.length ? `<div class="secT">แตะของที่จะใส่ (คนละ 1 อย่าง)</div><div class="rwO three pick">${mine.map(([k, q]) => B(`${itemIco(k, 60, 44)}<b>${esc(G.items[k].name)}</b><small>มี ${q}</small>`, { t: 'shabu', op: 'add', id: k })).join('')}</div>` : '<div class="rwL"><i>🥬</i><b>ไม่มีของใส่หม้อ</b><p>ไปเก็บผักหรือตกปลามาก่อนนะ</p></div>';
+  } else act = pot.ate.includes(me.name) ? '<div class="rwL"><i>😋</i><b>อิ่มแล้ว</b><p>ชวนเพื่อนมากินด้วยกันรอบหน้านะ</p></div>' : B(`😋 กินเลย เพดาน +${gain(n)}⚡`, { t: 'shabu', op: 'eat' }, 'primary big');
+  return head + bowl + ladder(n) + act;
 }
 function billsBox() {
   const bills = me.bills || [], due = bills.reduce((s, b) => s + b.water + b.elec, 0);
@@ -98,7 +98,7 @@ function billsBox() {
   return `${me.utilOff ? phNote(0, 'ถูกตัดน้ำตัดไฟ', 'นอนที่บ้านไม่ได้จนกว่าจะจ่าย') : ''}<h4>ค่าน้ำค่าไฟ</h4><div class="list">${rows}</div>${rows ? B(`💳 จ่ายทั้งหมด ${money(due)}`, { t: 'paybills' }, 'primary big') : ''}${me.home >= 0 ? `<div class="sub">บิลรอบถัดไปในอีก ${next}</div>` : ''}`;
 }
 function houseDoor(s, st) {
-  const i = s.house, h = wd?.houses?.[i]; if (!h) return '';
+  const i = s.house, h = wd?.houses?.[i] || ['', 0, []];
   const [owner, cf, furn] = h, mine = me.house === i, friend = owner && !mine && (me.contacts || []).length >= 0;
   if (!owner) return `<h2>🌱 ที่ดินว่าง</h2><div class="sub">หมู่บ้านนี้เป็นบ้านของผู้เล่นที่ออนไลน์อยู่ · แปลงนี้ว่าง รอบ้านของผู้เล่นคนต่อไป</div><div class="jobbox">🏡 อยากมีบ้าน? ซื้อได้ที่ <b>คุณจิ๋ม สำนักงานอสังหาฯ</b> (ทางเข้าหมู่บ้าน) · ซื้อได้ทุกคน ไม่จำกัด${B('📍 พาไปหาคุณจิ๋ม', { fn: 'guide', key: 'estate' }, 'good')}</div>`;
   if (mine) {

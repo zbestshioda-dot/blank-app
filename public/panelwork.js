@@ -10,5 +10,5 @@ function panRider() {
   return `<h2>🛵 ศูนย์ไรเดอร์ส่งอาหาร</h2><div class="sub">${hoursTxt('rider')} · เข้าทำงานแล้วได้มอเตอร์ไซค์ขับฟรี · รับออเดอร์ผ่านแอพในมือถือ 📱</div>${staffHint('rider')}${job('rider') ? riderJobs() : ''}`;
 }
 function panShamanjoin() {
-  return `<h2>🧿 หมอผีสายดำ</h2><img src="${tcSrc('shaman', 'h')}" alt="" draggable="false" style="display:block;height:min(190px,28dvh);margin:0 auto -4px"><div class="sub">"ฮึ... ความดีเจ้าติดลบถึงก้นบึ้งแล้ว ข้าเห็นแววเจ้า มาเป็นศิษย์ข้าไหม?"</div><div class="jobbox"><b>อาชีพลับ: หมอผี</b><div class="sub">${G.careers.shaman.desc}</div>${B('🧿 ยอมเป็นศิษย์', { t: 'shamanjoin' }, 'primary big', me.jobWait > 0)}</div>${me.career !== 'none' ? `<div class="sub">สมัคร = ลาออกจากงาน${G.careers[me.career]?.name || ''}</div>` : ''}`;
+  return `<h2>🧿 หมอผีสายดำ</h2><div class="rwW gold"><i>🧿</i><p><b>อาชีพลับ หมอผี</b>${G.careers.shaman.desc}</p>${B('🧿 ยอมเป็นศิษย์', { t: 'shamanjoin' }, 'primary big', me.jobWait > 0)}</div>${me.career !== 'none' ? `<div class="sub">สมัคร = ลาออกจากงาน${G.careers[me.career]?.name || ''}</div>` : ''}`;
 }

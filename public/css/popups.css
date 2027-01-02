@@ -181,10 +181,6 @@ html body.dlgOn2 #notices#notices{top:calc(env(safe-area-inset-top) + 8px)!impor
 .starPop{box-sizing:border-box;width:max-content;max-width:min(300px,78vw);padding:0 6px 2px;border:0 solid transparent;border-width:16px 18px;border-image:url(assets/ui/k_dlgbox.webp?v=1) 58 62 fill / 16px 18px stretch;color:#2f2119;text-shadow:none;font-weight:600;filter:drop-shadow(0 6px 14px rgba(28,19,13,.45))}
 .starPop .spT{display:block;font-size:16px;line-height:1.3}.starPop .spS{line-height:1}.starPop .spS>span{font-size:38px;margin:2px 1px}.starPop .spS>span:not(.on){filter:grayscale(1)}
 .starPop .spLC{display:block;font-size:27px;line-height:1.15;color:#2f6b2a}.starPop small{display:block;font-size:13.5px;line-height:1.35;margin-top:2px}.starPop .spW{color:#8a4a1f}
-/* 🔎 answer card when a case closes */
-.caseEnd{display:grid;gap:6px;margin:6px 0}.ceR{display:grid;grid-template-columns:78px minmax(0,1fr);gap:8px;align-items:start;padding:7px 9px;border-radius:10px;border:2px solid #b89a68;background:#fbf1da;color:#2f2119;text-align:left}
-.ceR.ok{border-color:#6f8f3a}.ceR.no{border-color:#b0503a}.ceR>b{font-size:14px}.ceR strong{display:block;font-size:15px;line-height:1.35}.ceR small{display:block;font-size:13px;line-height:1.4;color:#5d4630}
-.cePay{text-align:center;font-size:26px;font-weight:700;color:#2f6b2a;line-height:1.2;margin:4px 0}
 /* 🛋️ a piece in hand: the words sit on the piece; the big rest button (a moon) means nothing here */
 #decoBtns{align-items:center;justify-content:center;pointer-events:none}#decoBtns button{pointer-events:auto;flex:none}#decoBtns .dbSay{display:none}#decoBtns.ask .dbSay{display:block;padding:8px 14px;border-radius:12px;border:2px solid #c9a45a;background:#fff6df;color:#4a2c14;font-size:16px;line-height:1.3;white-space:nowrap;box-shadow:0 3px 0 rgba(0,0,0,.35);animation:dbHop 1s ease-in-out infinite}
 #decoBtns.ask :is([data-a=ok],[data-a=rot]){display:none}
