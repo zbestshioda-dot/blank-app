@@ -22,10 +22,10 @@ const PLUS = {
 const plus = P => { for (const [car, L] of Object.entries(P)) for (const [title, i, icon, label] of L) { const m = M[car].find(q => q[0] === title); if (!m || !m[3][i]) throw new Error('PLUS: ' + car + ' ' + title); m[3].splice(i + 1, 0, ['work', 'here', 9, icon, label]); } };
 plus(PLUS);
 for (const L of Object.values(M)) for (const m of L) {
-  const st = m[3]; if (!st.every(s => s[0] === 'go' || s[0] === 'work')) continue;
+  const st = m[3]; let warm; if (!st.every(s => s[0] === 'go' || s[0] === 'work')) continue;
   const w = st.findIndex(s => s[0] === 'work');
   if (w < 0) { if (st.length > 1) st.splice(st.length - 1, 0, ['find', st[st.length - 2][1], m[1], `หา ${m[1]} ที่ต้องเอาไปด้วย (ตกอยู่แถวนี้)`]); continue; }   // walk-only: a quick search on the way
-  st.splice(w, 0, ['collect', st[w][1], 3, st[w][3] || m[1], st[w][3] === '📸' ? 'ถ่ายมุมสวยแถวนี้ให้ครบ 3 มุม' : `เก็บ ${st[w][3] || m[1]} ที่ต้องใช้แถวนี้ให้ครบ 3 ชิ้น`]);
+  st.splice(w, 0, warm = ['collect', st[w][1], 3, st[w][3] || m[1], st[w][3] === '📸' ? 'ถ่ายมุมสวยแถวนี้ให้ครบ 3 มุม' : `เก็บ ${st[w][3] || m[1]} ที่ต้องใช้แถวนี้ให้ครบ 3 ชิ้น`]); warm.warm = 1;
 }
 // 🎮 the same for all that were still only walking and talking (user-set 25 Dec); goes in last, so the step numbers are those of the finished list
 // one more mission each for the jobs with a game of their own (at the end of the list: the others keep their numbers)

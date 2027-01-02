@@ -17,6 +17,7 @@ function fightStart(f) {
   const r = (n => () => (n = (n * 16807) % 2147483647) / 2147483647)(f.seed || 7);
   FG = { ...f, bar: f.bar || .3, fill: f.fill || .22, drain: f.drain || .16, prog: f.start || .3, rnd: r, t0: performance.now(), by: 0, bv: 0, fy: .4, ft: .4, fs: .3, fn: 0, inBox: false,
     ten: .4, dist: .7, run: false, mode: 'fight', surf: 0, surfEnd: 0, land: 0, lastTick: 0, str0: f.pow || .1, sway: r() * 6 };
+  if (f.guide) FG.fy = FG.ft = .72;   // 🌱 the first fish waits on the right: holding the button brings the box to it
   FX.play('splash'); if (navigator.vibrate) navigator.vibrate(120); if (bobber) { FX.ring(bobber.x, bobber.y, '#fff', 700, 1.3); FX.burst(bobber.x, bobber.y, '#dff4ff', 14); }
 }
 function fightEnd(ok, why) {
@@ -40,9 +41,11 @@ function stepFight(dt) {
     FG.fn = now0 + (350 + r() * 1300) * (1.25 - p);
     if (FG.fs > .7) { FX.play('zing'); if (navigator.vibrate) navigator.vibrate(30); }
   }
+  if (FG.easy && el > 12000) { FG.ft = FG.by + FG.bar / 2; FG.fs = .5; }   // 🌱 a newcomer who never got the hang of it: the fish comes to the box
   const d = FG.ft - FG.fy; FG.fy += Math.sign(d) * Math.min(Math.abs(d), FG.fs * dt); FG.fy = Math.max(0, Math.min(1, FG.fy + Math.sin(now0 / 260 + FG.sway) * .04 * FG.pow * dt * 10));
   const was = FG.inBox; FG.inBox = FG.fy >= FG.by - .02 && FG.fy <= FG.by + FG.bar + .02;
   FG.prog += (FG.inBox ? FG.fill : -FG.drain) * dt;
+  if (FG.easy) { FG.prog = Math.max(FG.prog, .12); const off = FG.fy - FG.by - FG.bar / 2; if (Math.abs(off) > FG.bar * .2) FG.need = off > 0 ? 1 : 0; }   // 🌱 never runs empty · need: 1 hold, 0 let go
   if (was !== FG.inBox && navigator.vibrate) navigator.vibrate(FG.inBox ? 15 : 40);
   if (FG.inBox && now0 - FG.lastTick > 135) { FG.lastTick = now0; FX.play('reel', .4); }
   FG.ten = FG.inBox ? .45 : .7 + (FG.prog < .2 ? .15 : 0); FG.dist = 1 - FG.prog; FG.run = FG.fs > .6; FG.str0 = FG.pow;   // (the line + fish drawing read these)
@@ -190,12 +193,12 @@ function actRod() {
 function paintFishCue() {
   const el = $('#fishCue'); if (!el) return;
   const c = me?.cast; if (!c || !waterNear || (c.state === 'fight' && !FG)) { if (!el.classList.contains('hidden')) el.classList.add('hidden'); return; }
-  const [ic, txt] = fishCue(), cls = c.state === 'bite' ? 'bite' : !FG ? 'wait' : FG.inBox ? 'reel' : FG.prog < .2 ? 'warn' : 'hold';
+  const [ic, txt] = fishCue(), cls = c.state === 'bite' ? 'bite' : !FG ? 'wait' : FG.inBox ? 'reel' : FG.prog < .2 && !FG.easy ? 'warn' : 'hold';
   const sub = { wait: 'ทุ่นไหวเบาๆ = ปลาแค่แตะ อย่าเพิ่งกด', bite: 'ทุ่นจมแล้ว! กดปุ่มใหญ่ทันที', hold: 'กดค้าง = กรอบเขียวไปขวา · ปล่อย = ไปซ้าย', reel: 'ให้ปลาอยู่ในกรอบเขียว หลอดด้านล่างจะเต็ม', warn: 'รีบเอากรอบเขียวไปทับปลา!' }[cls];
-  const guide = FG?.guide;
+  const guide = FG?.easy;
   const en = window.LT_LANG === 'en';
   const html = guide
-    ? `<b>${en ? 'Keep the fish in the green box' : 'ให้ปลาอยู่ในกรอบเขียว'}</b><span class="reelGuide"><span class="${reelHold ? '' : 'active'}">← ${en ? 'Release' : 'ปล่อยไปซ้าย'}</span><span class="${reelHold ? 'active' : ''}">${en ? 'Hold' : 'กดค้างไปขวา'} →</span></span>`
+    ? `<b>${ic} ${txt}</b><small>${en ? 'Keep the fish in the green box' : 'ให้ปลาอยู่ในกรอบเขียว'}</small><span class="reelGuide"><span class="${FG.need ? '' : 'active'}">← ${en ? 'Release' : 'ปล่อยไปซ้าย'}</span><span class="${FG.need ? 'active' : ''}">${en ? 'Hold' : 'กดค้างไปขวา'} →</span></span>`
     : `<b>${ic} ${txt}</b><small>${sub}</small>`;
   if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; }
   const name = 'fc-' + cls + (guide || nbFishHelp() ? ' firstFish' : '') + (FG ? ' fighting' : '');
@@ -208,6 +211,7 @@ function fishCue() {
   if (c.state === 'bite') return ['‼️', nbFishHelp() ? 'แตะเลย!' : 'ตวัด!'];
   if (!FG) return ['🎣', 'กำลังสู้กับปลา'];
   if (FG.inBox) return ['🟩', FG.prog > .8 ? 'ใกล้ได้แล้ว!' : 'ดีมาก! ประคองไว้'];
+  if (FG.easy) return FG.need ? ['🎣', 'กดค้างไว้!'] : ['🎣', 'ปล่อยนิ้ว!'];
   return FG.prog < .2 ? ['⚠️', 'ปลาจะหลุด!'] : ['🐟', 'ตามปลาไป!'];
 }
 

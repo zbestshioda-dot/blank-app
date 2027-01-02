@@ -11,3 +11,10 @@ const c = F.miniSpec('thug', Math.random, { icon: '🥊' }); assert.equal(c.pub.
 for (const [car, icon, g] of [['thug', '💪', 'carry'], ['beggar', '🎶', 'song'], ['beggar', '🧽', 'wipe'], ['beggar', '📦', 'carry'], ['chef', '🧽', 'wipe'], ['beggar', '🙏', 'tap'], ['beggar', '🛌', 'mash'], ['rider', '🛵', 'ride'], ['merchant', '💰', 'haggle'], ['courier', '📮', 'sort'], ['police', '🔦', 'torch']]) assert.equal(F.miniSpec(car, Math.random, { icon }).pub.g, g);
 const ph = F.miniSpec('photographer').pub, PH = require('./photo'), sh = ph.C.slice(0, 3).map((c, i) => { const t = (c[0] + c[1]) / 2; return [t, PH.xAt(ph, t) - ph.want[i]]; }); assert.ok(PH.judge(ph, sh, 60000) > .99, 'the wish is met'); assert.ok(PH.judge(ph, sh.map((v, i) => [v[0], v[1] + ph.want[i] * 2]), 60000) < .95); const w = F.miniSpec('chef', Math.random, { icon: '🍲' }); assert.equal(w.pub.g, 'stew'); assert.equal(F.miniScore(w, { in: 7 }, 9800), 1); assert.equal(F.miniScore(w, { in: 1 }, 3000), null);
 console.log('ok   misoffer: three different missions for every job, the cooking score');
+{   // 🌱 the very first job of a newcomer: two steps at most, close by, no warm-up; everybody else's missions stay whole
+  const A = require('node:assert/strict'), O = require('./misoffer'), M = require('./missions').M, whole = JSON.stringify(M);
+  for (const [car, L] of Object.entries(M)) for (const [title, , , raw] of L) { const s = O.short(raw); A(s.length > 0 && s.length <= 2, car + ' ' + title); A(s.every(x => !x.warm && x[1] !== 'far'), car + ' ' + title); A(s[0][1] !== 'here', car + ' ' + title + ': starts somewhere'); }
+  const shop = M.police.find(m => m[0] === 'ตรวจร้านค้ายามดึก'); A.equal(shop[3].length, 4); A.equal(shop[3][0].warm, 1); A.deepEqual(O.short(shop[3]).map(x => x[0]), ['work', 'work']);
+  A.equal(JSON.stringify(M), whole); A.equal(O.first({ nx: { g: 'work1' } }), true); A.equal(O.first({ nx: { g: 'work2' } }), false); A.equal(O.first({}), false);
+  console.log('ok   the first job is short');
+}

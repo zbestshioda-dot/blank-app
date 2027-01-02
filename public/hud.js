@@ -99,7 +99,7 @@ function nbFirstFish(id) {
     <div class="nbCatchBody">
       <div class="nbCatchFish"><b>${fishBig(id) ? `<img src="${fishBig(id)}" alt="">` : it.icon}</b><b>${esc(it.name)}</b></div>
       <div class="nbCatchNotes">
-        ${sell ? `<strong>${en ? 'Sell one fish at the Fishing Club to get a pet egg.' : 'ขายปลา 1 ตัวที่สมาคมประมงเพื่อรับไข่สัตว์เลี้ยง'}</strong>` : ''}
+        ${sell ? `<strong>${en ? 'Sell it for your first money. After that, a free pet egg is waiting.' : 'ขายตัวนี้ได้เงินก้อนแรก แล้วไปรับไข่สัตว์เลี้ยงฟรีต่อได้เลย'}</strong>` : ''}
         <small>🍾 ${en ? 'A secret letter! Read Chapter 1 in phone chat.' : 'พบจดหมายลับในขวด อ่านบทที่ 1 ในแชทมือถือ'}</small>
       </div>
     </div>
@@ -138,7 +138,7 @@ function nbEggCard() {
   const left = () => e.at ? Math.max(1, Math.ceil((e.at - Date.now() - clockOff) / 60e3)) + ' นาที' : 'พรุ่งนี้';
   const nameUi = e.n
     ? `<div class="nbEggLocked" style="padding:6px 10px;border-radius:10px;background:#e6f9e6;color:#1b6b28;font-weight:700;margin:4px 0">ตั้งชื่อแล้ว: เจ้า${esc(e.n)}</div>`
-    : `<div class="nbEggForm"><input class="nbEggName" maxlength="12" placeholder="ตั้งชื่อไข่..."><button type="button" class="primary nbEggOk">ตั้งชื่อ</button></div>`;
+    : `<div class="nbEggForm"><input class="nbEggName" maxlength="12" placeholder="ตั้งชื่อไข่..."><button type="button" class="nbEggOk">ตั้งชื่อ</button></div>`;
   d.innerHTML = `<div>${nbImg('egg', 96, 'nbEggPic')}<b>${e.n ? 'เจ้า' + esc(e.n) : 'ไข่สัตว์เลี้ยงของคุณ!'}</b><span class="nbEggLeft">ฟักใน ${left()}</span>
     <div class="nbEggMsg" style="min-height:18px;font-size:12.5px;color:#8a4f16;font-weight:600;margin:2px 0"></div>
     ${nameUi}
@@ -394,9 +394,9 @@ setInterval(() => { if (panel?.kind === 'bag' && typeof nbEggWaiting === 'functi
 const FEST_ART = { newyear: ['ev_newyear', 'firework'], cny: ['ev_cny', 'angpao'], valentine: ['ev_valentine', 'heart'] };   // [banner, icon] (null = emoji only)
 function festCardSoon(ms = 2500) { if (!festCardSoon.t) festCardSoon.t = setTimeout(() => { festCardSoon.t = 0; festCard(); }, ms); }   // one pending check at a time (wd arrives every second)
 function festCard() {   // 🎉 a festival's card with its banner, once a day (never over a newcomer's first steps or an open panel)
-  const F = wd?.fest, art = F && FEST_ART[F.id]; if (!art || !me || nbQuiet() || $('.festCard')) return;
+  const F = wd?.fest, art = F && FEST_ART[F.id]; if (!art || !me || newDay() || $('.festCard')) return;   // (nothing on somebody's first day: they get it tomorrow)
   if (F.id === 'newyear' && [23, 0].includes(new Date(Date.now() + clockOff + 252e5).getUTCHours())) return void festCardSoon(6e5);   // not over the countdown, the fireworks and the group picture (a new day = a new card, at midnight sharp)
-  if (panel || obOn() || $('#reqs .req') || $('#daily')?.offsetParent || $('.hatchPop') || !$('#tut').classList.contains('hidden')) return void festCardSoon(3000);   // wait for the newcomer's first steps, a notice with buttons, the daily bonus, tutorial or another card
+  if (panel || dlgQ || msQ || placing || obOn() || $('#reqs .req') || $('#daily')?.offsetParent || $('.hatchPop') || !$('#tut').classList.contains('hidden')) return void festCardSoon(3000);   // wait for the newcomer's first steps, a notice with buttons, the daily bonus, tutorial or another card
   const k = 'lt_fest_' + F.id + '_' + thaiDay(Date.now() + clockOff); try { if (localStorage.getItem(k)) return; localStorage.setItem(k, '1'); } catch { }
   const d = document.createElement('div'); d.className = 'hatchPop festCard';
   const ico = px => art[1] ? nbImg(art[1], px) : `<i style="font-style:normal;font-size:${px}px">${F.icon}</i>`;

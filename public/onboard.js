@@ -59,7 +59,7 @@ function obTick() {
 function obSpot(sp) {
   OBX.spot = sp; const ring = $('#obRing'), tip = $('#obTip');
   if (!sp) { ring?.remove(); tip?.remove(); return; }
-  const el = $(sp.sel), r = el.getBoundingClientRect(), pad = 6, round = el.id !== 'obTrack';
+  const el = $(sp.sel), r = el.getBoundingClientRect(), pad = 6, round = r.width < r.height * 1.6;
   const g = obEl('obRing'); g.className = round ? 'rnd' : '';
   Object.assign(g.style, { left: r.left - pad + 'px', top: r.top - pad + 'px', width: r.width + pad * 2 + 'px', height: r.height + pad * 2 + 'px' });
   const p = obEl('obTip'); if (p.dataset.k !== sp.id) { p.dataset.k = sp.id; p.textContent = tr(sp.t); }
@@ -129,7 +129,7 @@ function wayGo(k) {
 function obMsg(m) {
   if (me?.ob) { me.ob.s = m.s; if (m.fin || m.skip) me.ob.done = 1; }
   obSpot(null);
-  if (m.fin) { FX.play('levelup'); try { kBanner('🎉 พร้อมใช้ชีวิตในเมืองแล้ว!', 'ปุ่มทั้งหมดเปิดแล้ว · แตะค้างที่ปุ่มไหนก็ได้ ดูว่าทำอะไร'); } catch { } }
+  if (m.fin) { FX.play('levelup'); try { kBanner('🎉 พร้อมใช้ชีวิตในเมืองแล้ว!', 'ปุ่มทั้งหมดเปิดแล้ว · แตะค้างที่ปุ่มไหนก็ได้ ดูว่าทำอะไร', '', 3200); } catch { } }
   else if (!m.skip) FX.play('chime');
   if (m.fin || m.skip) OBX.rewardAt = -1;
 }
