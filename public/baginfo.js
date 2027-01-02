@@ -97,9 +97,10 @@ function catchPop({ item: id, first, kg, clubPrice, pb, daily, achievements = []
   const badge = (ico, long, short = long) => modal ? line(ico + ' ' + long) : bits.push(`<span>${ico} ${long === short ? long : two(long, short)}</span>`);
   const weight = kg ? kg.toFixed(2) + (en ? ' kg' : ' กก.') : '', price = Number.isFinite(clubPrice) ? money(clubPrice) : '', club = en ? 'Club ~' : 'สมาคมรับซื้อ ~';
   if (weight || price) { line([weight, price && club + price].filter(Boolean).join(' · ')); if (!modal && price) d.lastChild.innerHTML = [weight, two(club, '~') + price].filter(Boolean).join(' · '); }
-  if (first) badge('📖', en ? 'Added to fish collection' : 'บันทึกปลาชนิดใหม่แล้ว', en ? 'New!' : 'ชนิดใหม่');
-  if (pb) badge('🏅', en ? 'Personal best!' : 'สถิติใหม่!');
-  if (daily) { const n = `${daily.p}/${daily.n}${daily.done ? ' ✅ +' + daily.reward + ' LC' : ''}`; badge('🎣', `${en ? 'Daily' : 'รายวัน'} ${n}`, n); }
+  const calm = modal && fsOn();   // 🗣️ the very first fish: what it is and what it is worth, the rest is in the book
+  if (first && !calm) badge('📖', en ? 'Added to fish collection' : 'บันทึกปลาชนิดใหม่แล้ว', en ? 'New!' : 'ชนิดใหม่');
+  if (pb && !calm) badge('🏅', en ? 'Personal best!' : 'สถิติใหม่!');
+  if (daily && (!calm || daily.done)) { const n = `${daily.p}/${daily.n}${daily.done ? ' ✅ +' + daily.reward + ' LC' : ''}`; badge('🎣', `${en ? 'Daily' : 'รายวัน'} ${n}`, n); }
   if (bits.length) d.insertAdjacentHTML('beforeend', `<small class="cBits">${bits.join(' ')}</small>`);
   if (note) line(tr(note.replace(/^ · /, '')));
   for (const q of quests) {
@@ -107,7 +108,7 @@ function catchPop({ item: id, first, kg, clubPrice, pb, daily, achievements = []
     const label = q.text || (q.kind === 'wall' ? (en ? 'Weekly bonus' : 'โบนัสรายสัปดาห์') : (en ? 'Daily bonus' : 'โบนัสรายวัน'));
     line(`✅ ${tr(label)} +${money(q.reward)}${q.gems ? ' +💎' + q.gems : ''}${q.streak ? ' 🔥 ' + q.streak : ''}`);
   }
-  for (const key of achievements) {
+  for (const key of calm ? [] : achievements) {
     const ac = G.ach?.find(x => x.id === key);
     if (ac) line(`🏅 ${tr(ac.title)} · ${ac.nt ? (en ? 'Claim in Achievements' : 'รับที่หน้าความสำเร็จ') + ' 💎' + ac.g : (en ? 'New title' : 'ฉายาใหม่')}`);
   }

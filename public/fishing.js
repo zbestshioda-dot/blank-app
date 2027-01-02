@@ -18,6 +18,7 @@ function fightStart(f) {
   FG = { ...f, bar: f.bar || .3, fill: f.fill || .22, drain: f.drain || .16, prog: f.start || .3, rnd: r, t0: performance.now(), by: 0, bv: 0, fy: .4, ft: .4, fs: .3, fn: 0, inBox: false,
     ten: .4, dist: .7, run: false, mode: 'fight', surf: 0, surfEnd: 0, land: 0, lastTick: 0, str0: f.pow || .1, sway: r() * 6 };
   if (f.guide) FG.fy = FG.ft = .72;   // 🌱 the first fish waits on the right: holding the button brings the box to it
+  juHit(.55); FG.hold = performance.now() + juStop(90);   // 💥 the line snaps tight (juice.js)
   FX.play('splash'); if (navigator.vibrate) navigator.vibrate(120); if (bobber) { FX.ring(bobber.x, bobber.y, '#fff', 700, 1.3); FX.burst(bobber.x, bobber.y, '#dff4ff', 14); }
 }
 function fightEnd(ok, why) {
@@ -29,6 +30,7 @@ function fightPress() { }   // (a press is just the start of a hold: the green b
 function stepFight(dt) {
   if (!FG) return;
   if (!me?.cast && performance.now() - FG.t0 > 1500) { FG = null; reelHold = false; return; }   // (the 'me' update can arrive a moment after 'hooked')
+  if (performance.now() < FG.hold) { FG.t0 += Math.min(dt, .05) * 1e3; return; }   // the held blink: nothing moves, and nothing is caught up after it
   dt = Math.min(dt, .05);
   const now0 = performance.now(), r = FG.rnd, el = now0 - FG.t0, top = 1 - FG.bar;
   FG.bv = Math.max(-FB.vmax, Math.min(FB.vmax, FG.bv + (reelHold ? FB.up : -FB.down) * dt)); FG.by += FG.bv * dt;   // 🟩 the green box

@@ -91,6 +91,7 @@ function adminStats() {
   S.next = NX.stats(players); S.next.ways = OB.picked(players);   // 🪧 🌱
   S.back = BACK.stats(players, now());   // 🌅
   S.ment = MT.stats(players, now());   // 🤝
+  S.lost = NBM.stuckView(players, now(), dayNum);   // 🧭 where the first steps lose people
   S.ftue = NBM.funnel(players, dayNum);   // 🧭 v2 newcomers step by step
   { ecoSup(); const nC = {}, of = [0, 0, 0]; for (const x of players) if ((x.seen || []).some(d => d >= today - 6)) { nC[x.career || 'none'] = (nC[x.career || 'none'] || 0) + 1; if (x.career === 'office') { of[0]++; of[1] += lvl(x); of[2] += jobXp(x.xp?.office || 0).L; } }
     S.eco = ECO.view(town.econLog, nC, c => D.CAREERS[c]?.name || c, of[0] ? of.map((v, i) => i ? +(v / of[0]).toFixed(1) : v) : null); }

@@ -98,6 +98,7 @@ const busNear = () => { const m = P.get(myId); return !!(BUS?.on && m && Date.no
 const projNear = () => { const m = P.get(myId); if (!m || !PROJ?.done?.length || areaOf(m.x, m.y)?.id !== 'town') return null;
   return PROJ.done.find(d => { const L = G.projPlace?.[d.id]; return L && d.id !== 'bridge13' && Math.abs(m.x - L.cx) < L.w / 2 + .8 && m.y > L.by - 3.2 && m.y < L.by + 1.6; }) || null; };
 function onAction() {
+  FS.tap = 1;   // 🧭 stuck.js counts the ones that did nothing
   if ($('.nbFishPop')) return;
   if (!nbGlowDone && near && (near.id === 'water' || STAFF_AT[near.id])) { nbGlowDone = true; $('#actBtn').classList.remove('nbGlow'); }
   if (dlgQ && !$('#dlg')?.classList.contains('hidden')) { dlgTap(1); return; }   // 🐞 bug report 18 Dec: E/Space in a talk restarted it (a townsperson nearby won before this check) → it 'bounced'
@@ -145,7 +146,7 @@ function onAction() {
   if (near.type === 'miscare') return mpCare(t);
   if (near.type === 'mistalk') { if (t < actCd || $('#miniG')) return; actCd = t + 800; FX.play('click'); return send({ t: 'mission', op: 'ask' }); }
   if (near.type === 'mistw') { const c = me.mis.cur; return twistDlg(c.icon || '🔀', String(c.label || '').replace(/^🔀 /, ''), c.tw); }
-  if (near.type === 'bigj') { FX.play('chop'); if (navigator.vibrate) navigator.vibrate(12); return send({ t: 'mission', op: 'big' }); }
+  if (near.type === 'bigj') { FX.play('chop'); juHit(.35); if (navigator.vibrate) navigator.vibrate(12); return send({ t: 'mission', op: 'big' }); }
   if (near.type === 'hpick' || near.type === 'hrev') { if (t < actCd) return; actCd = t + 350; FX.play('pop'); return send({ t: 'haunt', op: near.type === 'hpick' ? 'pick' : 'revive' }); }
   if (near.type === 'hdoor' || near.type === 'hexit') { if (t < actCd) return; actCd = t + 700; if (near.type === 'hdoor') hgSnd(Math.random() < .35 ? 'creak' : 'door', .6); return doAct(near.id, 'go'); }
   if (near.type === 'apin') { if (t < actCd) return; actCd = t + 250; FX.play('click'); if (navigator.vibrate) navigator.vibrate(15); return doAct(near.id, 'knock'); }

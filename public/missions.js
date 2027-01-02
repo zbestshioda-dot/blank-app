@@ -50,6 +50,7 @@ function miniAuto() {
 // ⭐ the stars at the end of a job
 const ICU_PT_DY = -.6;   // the ICU bed's pillow end, from the ICU station
 function starPop(m) {
+  juHit(m.n > 2 ? .55 : .4);
   const el = document.createElement('div'), n = x => (x || 0).toLocaleString(); el.className = 'starPop';
   const extra = [m.tip ? `💸 ทิป ${n(m.tip)}` : '', m.early ? '⚡ ทำเร็ว +25%' : '', m.fans ? `😍 ลูกค้าประจำ ${m.fans} คน` : ''].filter(Boolean);
   el.innerHTML = `<b class="spT">${m.icu ? '✅ ช่วยชีวิตสำเร็จ!' : `${m.icon || '✅'} ${esc(m.title || 'งานเสร็จแล้ว')}`}</b>${typeof m.icu === 'string' ? `<small>${esc(m.icu)} ปลอดภัยแล้ว</small>` : ''}

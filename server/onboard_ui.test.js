@@ -20,6 +20,7 @@ const ctx = {
   nbEggCard() { eggs++; nodes.set('hatchPop', element()); },
   setGuide: (...args) => paths.push(args), jobPick: () => jobs++, showDaily: () => daily++,
 };
+Object.assign(ctx, { juHit() {}, fsPaid: () => '', fsEnd() {}, STG: { q: [], cur: null } });
 vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(require.resolve('../public/onboard.js'), 'utf8'), ctx);
 for (const ev of ['talk:staff_beggar','eat','at:pier_l1','fish','sell']) {

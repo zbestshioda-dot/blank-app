@@ -24,7 +24,7 @@ function ngFar(g) {
   const from = a !== b ? G.stations.find(s => s.type === 'gate' && s.area === b && GATE_TO[s.to] === a) : A.kind === 'room' && A.id !== g.area && A.doorPt;
   return Math.hypot(to.x - (from || m).x, to.y - (from || m).y) + (a !== b ? 60 : 0);
 }
-const ngSpot = k => { const g = k && targetOf(k); return g ? { ...g } : null; };   // a copy: setGuide writes on it
+const ngSpot = k => { const g = k && targetOf(k); return g ? { ...g, id: k } : null; };   // a copy: setGuide writes on it · id: am I standing there? (handTick)
 // your own vegetable bed: an empty one, standing right under it
 function ngBed() {
   const h = wd?.houses?.[me.house], A = AREA['yard' + me.house]; if (!h || !A) return null;
@@ -165,11 +165,11 @@ function ngPick(i) {
 }
 function ngMsg(m) {
   const t = performance.now(); if (!me) return;
-  if (m.fin) kBanner('🎉 พร้อมใช้ชีวิตในเมืองแล้ว!', 'อยากลองอะไรต่อ แตะป้ายบนจอ พาไปให้', '', 3200);
+  if (m.fin) kBanner('🎉 พร้อมใช้ชีวิตในเมืองแล้ว!', fsPaid(m), '', 3200), fsEnd();
   if (m.fin && pendingDaily) OBX.rewardAt = -1;   // 🌱 the first life is under way: now the login gift, then the signs
   if (m.done) {
     if (me.nx) { me.nx.g = ''; me.nx.p = 0; }   // (the new signs come with the next state, a moment later)
-    NXT.won = { t: m.done, pay: m.pay, b: m.b, until: t + 3500 }; FX.play('chime'); const s = P.get(myId); if (s) { FX.burst(s.x, s.y - .8, '#ffd34d', 16); FX.ring(s.x, s.y, '#ffd34d', 700, 1.2); }
+    NXT.won = { t: m.done, pay: m.pay, b: m.b, until: t + 3500 }; FX.play('chime'); juHit(.35); const s = P.get(myId); if (s) { FX.burst(s.x, s.y - .8, '#ffd34d', 16); FX.ring(s.x, s.y, '#ffd34d', 700, 1.2); }
     ngPaint(); if (m.pop || m.box > 1) { NXT.want = t + (m.pop ? 600 : 1600); NXT.box = m.pop ? 0 : 1; } return;   // (the fifth lamp lights first)
   }
   if (m.pop) { NXT.won = null; NXT.want = t + 600; NXT.box = 0; return; }
@@ -196,7 +196,7 @@ function ngTick() {
   const t = performance.now();
   if (!on) { if (NXT.el) ngDrop(NXT.el); if (t > NXT.want + 4000) NXT.want = 0; return; }   // ("come up now" can arrive a moment before the signs themselves)
   const m = P.get(myId), xy = m ? m.x.toFixed(1) + ',' + m.y.toFixed(1) : ''; if (xy !== NXT.xy) { NXT.xy = xy; NXT.still = t; }
-  if (pendingDaily || OBX.rewardAt || OBX.egg) NXT.dly = t + 2200;   // (it opens 1.5 s after its turn has come)
+  if (pendingDaily || OBX.rewardAt || OBX.egg || FS.end) NXT.dly = t + 2200;   // (it opens 1.5 s after its turn has come)
   ngPaint();
   const c = ngCur(); if (NXT.go && NXT.go !== c?.id) NXT.go = '';
   if (guide && c?.id === 'job') NXT.walk = 1;   // (พี่ฟ้า sends you on)

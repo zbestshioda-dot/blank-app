@@ -16,6 +16,25 @@ function mark(a, key, t) {
   ev[key] = t; return true;
 }
 
+// 🧭 where a newcomer got lost during the first steps (public/stuck.js saw it): each goal + reason once, kept in nb.sk
+const SK_GOALS = ['pier', 'fish', 'sell', 'veg', 'job', 'work1', 'furn', 'egg', 'chat', 'story'], SK_WHY = ['tap', 'away', 'long'];
+function stuckAt(a, g, w) {
+  if (!isV2(a) || !SK_GOALS.includes(g) || !SK_WHY.includes(w)) return false;
+  const k = g + ':' + w, L = a.nb.sk || (a.nb.sk = []); if (L.includes(k)) return false;
+  L.push(k); return true;   // (30 at most: the two lists above)
+}
+// 📊 of the newcomers of the last 30 days: who was lost at which goal, and at which goal those stopped who have been away for a day with their first steps unfinished
+function stuckView(list, t, dayNumOf) {
+  const L = list.filter(a => isV2(a) && a.ob?.v === 2 && t - a.nb.t0 < 30 * 86400e3), rows = {}, row = g => rows[g] || (rows[g] = { lost: 0, tap: 0, away: 0, long: 0, left: 0 });
+  let left = 0;
+  for (const a of L) {
+    const gs = new Set(); for (const k of a.nb.sk || []) { const [g, w] = k.split(':'); if (!SK_GOALS.includes(g) || !SK_WHY.includes(w)) continue; row(g)[w]++; gs.add(g); }
+    for (const g of gs) row(g).lost++;
+    const on = !a.ob.done, g = on ? ['pier', 'fish', 'sell'][a.ob.s || 0] : a.nx?.w ? a.nx.g : ''; if (!a.ws && dayNumOf(t) - Math.max(dayNumOf(a.nb.t0), ...(a.seen || [])) > 1 && SK_GOALS.includes(g)) { row(g).left++; left++; }
+  }
+  return { n: L.length, left, rows: SK_GOALS.filter(g => rows[g]).map(g => [g, rows[g]]) };
+}
+
 const realMove = (a, t) => t - (a.loginAt || 0) >= 3000;   // the first moves after login are the spawn being placed, not the player
 
 // 🥚 the egg that hatches tomorrow: earned with the first three steps (rod, first fish, sell), in any order
@@ -86,4 +105,4 @@ function firstTen(list, t) {
   return { n, counts, early };
 }
 
-module.exports = { retention, firstTen, NBV, CLIENT_EV, SERVER_EV, start, isV2, mark, funnel, realMove, eggDue, eggCall, eggReady, eggAt, GIFT2, giftDue, view, firstFish, easyFish, pickFirst };
+module.exports = { retention, firstTen, NBV, CLIENT_EV, SERVER_EV, start, isV2, mark, stuckAt, stuckView, funnel, realMove, eggDue, eggCall, eggReady, eggAt, GIFT2, giftDue, view, firstFish, easyFish, pickFirst };

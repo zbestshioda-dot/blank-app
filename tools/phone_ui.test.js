@@ -107,7 +107,7 @@ const toastSrc = require('node:fs').readFileSync(require.resolve('../public/toas
 const notices = [], timers = [], gains = [];
 const context = {
   gainSay() {}, isGain: m => /ได้ \d+ LC/.test(m), gainText: m => gains.push(m), stgBlocked: () => !!(context.panel || context.phoneOrigin),   // 🎁 public/gainfeed.js
-  phoneOrigin: true, tr: s => s, esc: s => s, nbQuiet: () => false,
+  phoneOrigin: true, tr: s => s, esc: s => s, fsOn: () => false, fsMute: () => false,
   performance: { now: () => 10000 }, popMoved() {}, document: { createElement: () => ({
     style: {}, classList: { add() {} }, remove() {}
   }) },

@@ -18,7 +18,7 @@ module.exports = town => {
     lifeGoal: (a, m) => selectLifeGoal(a, m.id),
     achclaim: (a, m) => achClaim(a, String(m.id || 'all')),
     achsync: (a, m) => achSweep(a),
-    nbev: (a, m) => { if (NBM.CLIENT_EV.includes(m.k)) NBM.mark(a, m.k, now()); return; },
+    nbev: (a, m) => { if (m.k === 'stuck') { if (NBM.stuckAt(a, m.g, m.w)) a.sd = true; return; } if (NBM.CLIENT_EV.includes(m.k)) NBM.mark(a, m.k, now()); return; },
     'ob.talk': (a, m) => { const p = ST[String(m.st || '')]; if (p && areaId(a) === p.area && dist(a, p) <= 5) obEv(a, 'talk:' + m.st); return; },   // 🎓 goal 1: talked to the staff member, standing at their desk
     way: (a, m) => { if (cd(a, 'way', 300, true)) wayPick(a, String(m.k || '')); return; },   // 🌱 the life picked on the page after "how to play"
     'ob.skip': (a, m) => { if (OB.skip(a, now())) { markMe(a); send(a, { t: 'ob', s: a.ob.s, skip: 1 }); nxStart(a, 1); } return; },   // 🎓 the small ข้าม button

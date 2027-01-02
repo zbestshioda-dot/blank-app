@@ -180,7 +180,7 @@ function handle(m) {
       if (m.i === 1 && $('.nbFishPop')) break;
       if (m.i === 2 && !coachOn()) setTimeout(btnTourOnce, 6000); if (m.i === 1 && TOUCH_UI && !nbMoved) setTimeout(nbStickHint, 3000); if (nbDay1() && !coachOn()) { nbStepCard(m.i); if (m.i === 2) { const shown = +($('#meMoney').textContent || '0').replace(/[^\d]/g, '') || 0; nbMoneyUp(shown < me.money ? shown : nbMoneyPrev ?? shown); } } FX.play('levelup'); if (pendingDaily && !dailyWait()) { const d = pendingDaily; pendingDaily = null; setTimeout(() => showDaily(d), 2500); } setTimeout(() => { const S = G.nbSteps, p = me?.nb?.p || [], i = S ? S.findIndex((st, j) => (p[j] || 0) < st.n) : -1; if (i >= 0 && nbGo(i)) setGuide(nbGo(i), true); }, 900); break;
     case 'cz': czMsg(m); break;
-    case 'catch': fishUp = { t0: performance.now(), id: m.item }; catchPop(m); if ($('.nbFishPop')) break; if ((G.items[m.item]?.rar || 0) >= 4 || G.items[m.item]?.temple) shareOffer({ k: 'fish', item: m.item, kg: m.kg }); break;
+    case 'catch': juHit([.4, .4, .5, .6, .75][(G.items[m.item]?.rar || 1) - 1] || .75); fishUp = { t0: performance.now(), id: m.item }; catchPop(m); if ($('.nbFishPop')) break; if ((G.items[m.item]?.rar || 0) >= 4 || G.items[m.item]?.temple) shareOffer({ k: 'fish', item: m.item, kg: m.kg }); break;
     case 'share': shareOffer(m); break;
     case 'fc': fcMsg(m); break;
     case 'hc': hcShow(m); break;
@@ -348,7 +348,7 @@ function handle(m) {
     case 'utbye': utBye(m); break;
     case 'detlook': DETP['dets' + m.i] && (MISNPC = DETP['dets' + m.i]); dialog({ name: `🔍 สังเกต${m.name}`, npc: 'misnpc', lines: [m.sign, 'ร่องรอยนี้มาจากที่ไหน... ตรงกับคำให้การไหม?'], choices: [{ label: '🗂️ เปิดกระดานสืบสวน', fn: () => { dialogClose(); openPanel({ kind: 'detcase' }); } }, { label: '👋 ปิด', fn: dialogClose }] }); break;
     case 'detsay': DETP['dets' + m.i] && (MISNPC = DETP['dets' + m.i]); dialog({ name: `${m.name} (ผู้ต้องสงสัย)`, npc: 'misnpc', lines: [m.say], choices: [{ label: '🔍 สังเกตแบบเชอร์ล็อก (⚡1)', cls: 'good', fn: () => { dialogClose(); send({ t: 'det', op: 'look', i: m.i }); } }, { label: '🗂️ เปิดกระดานสืบสวน', fn: () => { dialogClose(); openPanel({ kind: 'detcase' }); } }, { label: '👋 ขอบคุณ', fn: dialogClose }] }); break;
-    case 'mfx': if (m.kind === 'play') { mpGot(m); break; } if (m.kind === 'promo') { FX.play('levelup'); break; } if (m.kind === 'star') { starGot(m); break; } if (m.kind === 'doc') { docStamp(); break; } if (m.kind === 'slip') { const c = misLive || me.mis?.cur; if (c) chaseSay(c.cx, c.cy, 'หลุดมือ! อีกครั้งเดียว', '#ffd873'); break; } if (m.kind === 'pick') { FX.play('pop'); } else if (m.kind === 'catch') { FX.play('pet', ['squeak', 1]); FX.play('chime'); } else FX.play('ding'); if (navigator.vibrate) navigator.vibrate(25); break;
+    case 'mfx': if (m.kind === 'play') { mpGot(m); break; } if (m.kind === 'promo') { FX.play('levelup'); break; } if (m.kind === 'star') { starGot(m); break; } if (m.kind === 'doc') { docStamp(); break; } if (m.kind === 'slip') { const c = misLive || me.mis?.cur; if (c) chaseSay(c.cx, c.cy, 'หลุดมือ! อีกครั้งเดียว', '#ffd873'); break; } if (m.kind === 'pick') { FX.play('pop'); juHit(.3); } else if (m.kind === 'catch') { FX.play('pet', ['squeak', 1]); FX.play('chime'); } else FX.play('ding'); if (navigator.vibrate) navigator.vibrate(25); break;
     case 'req': showReq(m); break;
     case 'ring': showRing(m); break;
     case 'call': {

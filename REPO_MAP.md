@@ -74,7 +74,7 @@
 |---|---|---|---|
 | ล็อกอิน | สมัคร รหัส ลืมรหัส หน้าโหลด | `auth.js` `loginhelp.js` `town_login.js` `bangrachan.js` (เกมที่ 3 ที่ `/bangrachan/` + วัดผล) `ngiap.js` (เกมที่ 4 Last life ที่ `/ngiap/` + วัดผล) `rerkdee.js` (เว็บดูดวง ฤกษ์ดี ที่ `/rerkdee/`) | `loginform.js` `loginscreen.js` `loginfolk.js` `logincat.js` `loadscr.js` `loadwalk.js` `promovideo.js` `gamepick.js` (เลือกเกมจากแบนเนอร์) |
 | โบนัสเข้าเกม | ล็อกอินรายวัน กิจกรรม 7 วัน จดหมายของขวัญสิ้นปี | `yeargift.js` | `intro.js` `loginevent.js` `pickgift.js` |
-| สอนผู้เล่นใหม่ | ฉากเปิด เป้าหมายแรก ป้าย 3 ทาง คำใบ้ | `newbie.js` `coach.js` `onboard.js` `nextgoal.js` `tguide.js` `freehome.js` | `newscene.js` `coach.js` `onboard.js` `nextgoal.js` `homeway.js` `knowhow.js` |
+| สอนผู้เล่นใหม่ | ฉากเปิด เป้าหมายแรก ป้าย 3 ทาง คำใบ้ | `newbie.js` `coach.js` `onboard.js` `nextgoal.js` `tguide.js` `freehome.js` | `newscene.js` `coach.js` `onboard.js` `nextgoal.js` `firststeps.js` (🗣️ คนสอน) `stuck.js` (🧭 จับคนติด) `homeway.js` `knowhow.js` |
 | ป้ายอีกนิดเดียว | สิ่งที่ใกล้เสร็จที่สุด 1 อย่าง สำหรับคนเล่นเก่า | | `nearly.js` |
 | ที่มาของผู้เล่น | วัดว่ามาจากลิงก์ไหน | `acquisition.js` | – |
 
@@ -141,7 +141,7 @@
 | ระบบ | ทำอะไร | เซิร์ฟเวอร์ | หน้าเกม |
 |---|---|---|---|
 | บ้าน | ขยายบ้าน จัดของ คลัง ประกวดบ้าน ชาบู | `homeup.js` `furnrot.js` `box.js` `homes.js` `shabu.js` `town_home.js` `data_homes.js` `data_yards.js` `data_furniture.js` | `myhome.js` `homedeco.js` `decoview.js` `homesview.js` `aquarium.js` |
-| สวน | ขุด หว่าน รดน้ำ เก็บทีละช่อง | `farm.js` `dig.js` `town_picker.js` | `garden.js` `digfx.js` `toolbtn.js` `soilview.js` (หน้าต่างแปลงดิน 3 แท็บ) `gardzombie.js` (🧟 พี่เปื่อย คนสวนที่จ้างมา) `picker.js` (🧺 ป้าสอย คนเก็บผัก) |
+| สวน | ขุด หว่าน รดน้ำ เก็บทีละช่อง | `farm.js` `dig.js` `town_picker.js` | `garden.js` `digfx.js` `juice.js` (💥 จอสั่น ใช้ทั้งเกม) `toolbtn.js` `soilview.js` (หน้าต่างแปลงดิน 3 แท็บ) `gardzombie.js` (🧟 พี่เปื่อย คนสวนที่จ้างมา) `picker.js` (🧺 ป้าสอย คนเก็บผัก) |
 | สัตว์เลี้ยง | ดูแล ผสมพันธุ์ที่ลุงทุ่ง | `breed.js` `town_breed.js` `data_pets.js` | `petview.js` `petpic.js` (รูปในหน้าต่าง) `homepets.js` (🏠 เดินเล่นในบ้าน) `breedview.js` |
 | ตกปลา | จังหวะตวัด สู้ปลา ปลาหายาก 54 ชนิด | `fishfight.js` `rarefish.js` `town_fishing.js` `data_fish.js` `data_play.js` | `fishing.js` `fishart.js` |
 

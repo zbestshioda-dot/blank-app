@@ -35,6 +35,7 @@ function deferPhoneNotice(key, show) {
   phoneNotices.set(key, show);
 }
 function toast(msg, icon = '✅', ok = true, urgent = false, since = 0) {   // since: when it began to wait for an empty place
+  if (ok && !urgent && fsMute(msg)) return;   // 🗣️ somebody is showing you your first steps (firststeps.js)
   const raw = String(msg), icon0 = icon; if (ok && icon === '🔩' && /^ได้/.test(raw)) return;   // a tool part dropped: its line on the left says it (gainfeed.js)
   msg = String(tr(msg)).replace(/\s*[·,]?\s*(?:มี)?(?:ความสุข|สุข|Joy|Happiness)\s*\+\s*\d+/g, '').replace(/\s*[·,]?\s*ความสุขเพิ่ม(?:ขึ้น)?/g, '');   // 😊 happiness is off: drop their bits from older messages
   toast.q = toast.q || []; toast.busyUntil = toast.busyUntil || 0;
@@ -45,7 +46,7 @@ function toast(msg, icon = '✅', ok = true, urgent = false, since = 0) {   // s
   { const e = /^\s*(\p{RI}\p{RI}|\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}|[\u{1F3FB}-\u{1F3FF}])*)\s*/u.exec(msg); if (e && msg.length > e[0].length) { icon = e[1]; msg = msg.slice(e[0].length); } }   // one icon per notice: the message's own (they stood side by side: 💬 💬)
   // notices float above your own character's head (the CBT ticker stays at the top of the screen)
   // notices pop up in the middle of the screen, as the same card as the fishing cue
-  if (nbQuiet() && ok && toast.busyUntil > performance.now()) {   // newcomer: one notice at a time, the rest wait their turn (warnings never wait)
+  if (fsOn() && ok && toast.busyUntil > performance.now()) {   // newcomer: one notice at a time, the rest wait their turn (warnings never wait)
     recentToasts.delete(key); if (toast.q.length < 4) toast.q.push([raw, icon0, ok, urgent, since]);
     if (!toast.drainT) toast.drainT = setTimeout(toastDrain, toast.busyUntil - performance.now() + 50);
     return;

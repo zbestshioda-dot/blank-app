@@ -131,8 +131,8 @@ function nbWelcomeChat(a) {
 function obEv(a, key) {
   const r = OB.ev(a, key, now()); if (!r) return;
   earn(a, r.money, true); if (r.gems) a.gems = (a.gems || 0) + r.gems;
-  toast(a, r.fin ? `🎉 จบช่วงเริ่มต้นแล้ว! ได้ ${money(r.money)} + 💎${r.gems} · ปุ่มทั้งหมดเปิดแล้ว` : `✅ ${r.step.text} · ได้ ${money(r.money)}`, r.fin ? '🎉' : '✅');
-  send(a, { t: 'ob', s: a.ob.s, fin: r.fin ? 1 : 0 }); markMe(a);
+  send(a, { t: 'ob', s: a.ob.s, fin: r.fin ? 1 : 0, money: r.money, gems: r.gems });   // (the phone says it: banner, money line)
+  markMe(a);
   if (r.fin) nxStart(a);
 }
 // 🪧 three signs after the starter goals (rules: server/nextgoal.js). Every nxEv call sits where the thing really worked, never on the tap alone
@@ -161,7 +161,7 @@ function wayPick(a, k) {
   const go = OB.WAYS[k] ? NX.way(a, nxCtx(a), OB.WAYS[k], OB.WAY_PAY) : ''; nxGift(a, go);
   markMe(a); send(a, { t: 'way', k, go }); if (OB.WAYS[k] && !go) send(a, { t: 'next', pop: 1 });
 }
-function wayEnd(a) { earn(a, OB.END.money, true); a.gems = (a.gems || 0) + OB.END.gems; toast(a, `🎉 เริ่มชีวิตใหม่ได้แล้ว! ได้อีก ${money(OB.END.money)} + 💎${OB.END.gems}`, '🎉'); }
+function wayEnd(a) { earn(a, OB.END.money, true); a.gems = (a.gems || 0) + OB.END.gems; }
 function nxEv(a, key, n = 1) {
   town.meetEv(a, key); town.mtEv(a, key);   // 📅 an appointment (town_meet.js) · 🤝 the pair book of a newcomer and a helper (town_mentor.js): the helper has no signs
   if (!a.nx) return;
@@ -169,7 +169,7 @@ function nxEv(a, key, n = 1) {
   markMe(a); if (!r.done) return;
   if (r.pay) { ledSweep(a); credit(a, r.pay); ledSweep(a, '🪧 ป้าย 3 ทาง'); }
   if (r.go) nxGift(a, r.go); if (r.fin) wayEnd(a);
-  const quiet = nxStop(); send(a, { t: 'next', w: r.go || '', fin: r.fin || 0, done: NX.GOALS[r.id].t, pay: r.pay, pop: !r.box && !r.go && NX.auto(a, quiet) ? 1 : 0, b: r.b, box: !r.box ? 0 : NX.boxAuto(a, quiet) ? 2 : 1 });   // box 2: opens by itself
+  const quiet = nxStop(); send(a, { t: 'next', w: r.go || '', fin: r.fin || 0, ...(r.fin && { money: OB.END.money, gems: OB.END.gems }), done: NX.GOALS[r.id].t, pay: r.pay, pop: !r.box && !r.go && NX.auto(a, quiet) ? 1 : 0, b: r.b, box: !r.box ? 0 : NX.boxAuto(a, quiet) ? 2 : 1 });   // box 2: opens by itself
 }
 function furnGive(a, id) {   // a piece as a present: into the home, or into storage for the next one
   const f = D.FURNITURE[id], home = a.hown ? 'furniture' : 'keep'; if (!f) return; let k = id; for (let n = 2; furnOf(a).includes(k); n++) k = id + '#' + n;

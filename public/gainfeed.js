@@ -12,11 +12,12 @@ const gainSay = txt => { const t = performance.now(); GF.said = GF.said.filter(s
 const gainNum = n => n < 1 ? n.toFixed(2) : n < 100 && n % 1 ? n.toFixed(1) : Math.round(n).toLocaleString('en-US');
 const gainHtml = g => `<i>${g.icon}</i><span>${g.msg !== undefined ? esc(g.msg) : `${esc(g.label)} <b>${g.unit === 'x' ? (g.n > 1 ? 'x' + gainNum(g.n) : '') : `+${gainNum(g.n)}${g.unit}`}</b>`}</span>`;
 function gain(key, icon, label, n, unit = '', r = 0) {
+  if (fsOn() && key.startsWith('i_')) return;   // 🗣️ first steps: the money line is enough (firststeps.js)
   const t = performance.now(), on = GF.on.find(g => g.key === key && !g.out), g = on || GF.q.find(x => x.key === key);
   if (g) { g.n += n; if (on) { g.el.innerHTML = gainHtml(g); bindSpr(g.el); g.until = Math.max(g.until, t + 1500); if (!FX_LOW) g.el.animate([{ transform: 'scale(1.06)' }, { transform: 'none' }], 180); } return; }
   GF.q.push({ key, icon, label, n, unit, r, at: t }); if (GF.q.length > 12) GF.q.shift(); gainTick();
 }
-function gainText(msg, icon) { const t = performance.now(); GF.q.push({ key: 'm' + icon + msg, msg, icon: esc(icon), n: 1, at: t - 200 }); if (GF.q.length > 12) GF.q.shift(); gainTick(); }
+function gainText(msg, icon) { if (fsMute(msg)) return; const t = performance.now(); GF.q.push({ key: 'm' + icon + msg, msg, icon: esc(icon), n: 1, at: t - 200 }); if (GF.q.length > 12) GF.q.shift(); gainTick(); }
 // where: left edge, just under the left column, off every button, card and your character. false: no empty place for them (late: then over your own bars)
 function gainPlace(late, need = GF.on.length ? $('#gainFeed').offsetHeight : 0) {
   const b = $('#gainFeed'), W = innerWidth, H = innerHeight, o = GF.box, same = o && GF.on.length && o.W === W && o.H === H && need <= GF.h, hs = (H < 480 ? [62, 30] : [96, 62, 30]).filter(h => h >= need); late ||= !!(same && o.late);
