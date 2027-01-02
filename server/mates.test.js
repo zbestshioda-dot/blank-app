@@ -19,7 +19,7 @@ const ML = require('./matelearn'), G = require('./mategoals'), T = require('./to
 }
 { // 💊🛒 what helps when ill, what a counter sells them; where they cast from there is water (47 in 100 spots were a step too far: "บอทตกปลาวน")
   A(G.helps({ dz: ['poison'], health: 90 }, 'med_ors') && !G.helps({ dz: ['poison'], health: 90 }, 'med_fever') && G.helps({ dz: [], health: 20 }, 'medkit') && !G.helps({ dz: [], health: 90 }, 'medkit')); A.deepEqual(G.foodIn({ inv: { bread: 1, water: 2, carrot: 3 } }), ['bread']);
-  const a = { money: 200000, hown: {}, inv: {}, pets: [], outfits: [], furniture: [], vehicles: [], ai: { taste: {}, know: {} } }; for (const t of Object.keys(G.SELL)) for (let i = 0; i < 40; i++) { const w = G.SELL[t](a); A(w && w[2] && (D.ITEMS[w[2]] || D.OUTFITS[w[2]] || D.PETS[w[2]] || D.FURNITURE[w[2]]), t); }
+  const a = { money: 200000, hown: {}, inv: {}, pets: [], outfits: [], furniture: [], vehicles: [], ai: { taste: {}, know: {} } }; for (const t of Object.keys(G.SELL)) for (let i = 0; i < 40; i++) { const w = G.SELL[t](a); A(w && w[2] && (D.ITEMS[w[2]] || D.OUTFITS[w[2]] || D.PETS[w[2]] || D.FURNITURE[w[2]] || D.LOOKS[w[1].cat]?.[w[2]]), t); }
   for (const g of ['first', 'sign', 'chat', 'story', 'cure']) A(G.GOALS[g].run, g);
 }
 { // wishes: only what is known, for sale for LC, in reach

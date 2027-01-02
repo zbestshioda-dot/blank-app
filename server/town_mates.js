@@ -94,7 +94,7 @@ function decide(b) {
   if (a.happy < 30 && can('ride')) return 'ride';
   if (can('first') && hm(.9)) return 'first'; if (can('sign') && hm(a.nx.w ? .9 : .45)) return 'sign';   // 🌱 what the game asks of a newcomer comes first
   const menu = Object.keys(GOALS).filter(k => GOALS[k].menu), m = menu.filter(k => can(k)); if (m.length && hm(.35)) return pick(m);
-  if (G.fishOf(a) >= 3 + ai.taste.slow * 4 && can('sell')) return 'sell'; if (can('job') && hm(.6)) return 'job'; if (can('home') && hm(.5)) return 'home';
+  if (G.fishOf(a) >= 3 + ai.taste.slow * 4 && can('sell')) return 'sell'; if (can('job') && hm(.6)) return 'job'; if (can('home') && hm(.5)) return 'home'; if (can('hair') && hm(.12)) return 'hair';
   if (!ai.want || hm(.03)) ai.want = G.wish(a, pop); const w = ai.want; if (w && a.money > G.price[w.k](w.id) * 1.15 + 300 && !G.has(a, w.k, w.id) && hm(.5)) return 'buy';
   if (can('story') && hm(.06 + .16 * ai.taste.nosy)) return 'story'; if (hm(.07)) return 'chat';
   const un = Object.keys(GOALS).filter(k => !K[k] && (GOALS[k].at || GOALS[k].menu)); if (un.length && hm(.2 + .3 * ai.taste.nosy + (a.career === 'none' ? .25 : 0))) return 'look';   // somebody new looks around a lot
