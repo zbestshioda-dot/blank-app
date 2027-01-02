@@ -164,7 +164,7 @@ function pickCell(a, k, ship) {
   delete a.ycrops[k];   // save-ok (harvested)
   if (ship) {
     let total = 0;
-    for (let j = 0; j < n; j++) { total += town.npcBuyPrice(a, id, FARM.CROP_RATE); const mk = town.market[id]; mk.mult = Math.max(.4, mk.mult * .985); }
+    for (let j = 0; j < n; j++) { total += town.npcBuyPrice(a, id, FARM.CROP_RATE); const mk = town.market[id]; if (!a.ai) mk.mult = Math.max(.4, mk.mult * .985); }
     paid = town.earn(a, Math.round(total * FARM.gradeRate[grade]));
   } else town.addItem(a, id, n);
   return { id, n, grade, paid, at: [yd.x + yd.fx + p[1], yd.y + yd.fy + p[2] - 1, id, n] };

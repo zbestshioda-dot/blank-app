@@ -2,14 +2,13 @@
 // 🌱 what a newcomer of the town itself (town_mates.js) does like any newcomer: the first steps, the three signs, greeting people, the main story, medicine when ill. Goals of the same kind as mategoals.js (which joins them in).
 // A step that does not work again and again is told to the admins (b.oops → town_mates.js 🐞).
 const D = require('./data'), OB = require('./onboard'), NX = require('./nextgoal'), MS = require('./mainstory');
-const rnd = (a, b) => a + Math.random() * (b - a), pick = L => L[Math.floor(Math.random() * L.length)], H = 3600e3, MED = Object.keys(D.ITEMS).filter(k => D.ITEMS[k].pharmacy), LIFE = ['fish', 'fish', 'job', 'job', 'home', 'pet', 'folk'];
+const rnd = (a, b) => a + Math.random() * (b - a), pick = L => L[Math.floor(Math.random() * L.length)], H = 3600e3, MED = Object.keys(D.ITEMS).filter(k => D.ITEMS[k].pharmacy), LIFE = ['fish', 'fish', 'job', 'job', 'home', 'pet', 'folk', 'veg'];
 const inHours = (h, w) => !w || (w[0] < w[1] ? h >= w[0] && h < w[1] : h >= w[0] || h < w[1] % 24), held = (a, k) => a.inv?.[k] || 0;
 // what in the bag (or on the pharmacy's shelf) helps: a cure for what they have, else something for a low health
 const helps = (a, id) => { const x = D.ITEMS[id]; return (a.dz || []).length ? (x?.cures || []).some(d => a.dz.includes(d)) : a.health < 45 && x?.eat?.health >= 15; };
 const foodIn = a => Object.keys(a.inv || {}).filter(k => a.inv[k] > 0 && D.ITEMS[k]?.eat?.hunger >= 8 && D.ITEMS[k].kind !== 'crop' && !D.ITEMS[k].dayMax);
 // where a dish or a drink can be bought to carry: [shop type, command]
 const soldAt = id => D.CSTORE.items.includes(id) ? 'cstore' : D.ITEMS[id]?.menu ? 'restaurant' : D.ITEMS[id]?.bake ? 'bakery' : '', shops = t => D.STATIONS.filter(s => s.type === t);
-const inHouse = b => b.a.house >= 0 && b.area() === 'r_house' + b.a.house;
 module.exports = GOALS => {
   // up to somebody of the town who walks about, or to the counter they stand behind. true = there
   function* meet(b, fid) {
@@ -23,7 +22,7 @@ module.exports = GOALS => {
   const at = (id, a, m) => function* (b) { yield { st: id }; yield { wait: rnd(2, 8) }; b.act(id, a, typeof m === 'function' ? m() : m); yield { wait: rnd(3, 9) }; };
   const own = k => function* (b) { const g = GOALS[k]; if (!g.ready || g.ready(b.a, b.day())) yield* g.run(b); };
   // 🪧 a sign → how it is done
-  const DO = { fish2: own('fish'), fish3: own('fish'), sell: own('sell'), eat: own('eat'), chat: own('chat'), job: own('job'), work1: own('work'), work2: own('work'), story: own('story'),
+  const DO = { fish2: own('fish'), fish3: own('fish'), sell: own('sell'), eat: own('eat'), chat: own('chat'), job: own('job'), work1: own('work'), work2: own('work'), story: own('story'), veg: b => GOALS.farm.run(b),
     *egg(b) { yield { wait: rnd(4, 15) }; b.say({ t: 'nb.eggname', name: pick(['โมจิ', 'ข้าวปั้น', 'ถุงทอง', 'มะลิ', 'ปุยฝ้าย', 'เต้าหู้', 'ไข่ตุ๋น', 'โกโก้', 'ส้มจี๊ด', 'บัวลอย', 'ทองดี', 'ชาไทย', 'มันม่วง', 'นมเย็น']) }); yield { wait: 1 }; },
     *furn(b) { const a = b.a, k = (a.furniture || []).find(k => NX.GIFTS.includes(k.split('#')[0]) && !(a.fpos?.[k]?.length > 1)); if (k && !(a.ai.put || []).includes(k)) a.ai.put = [...(a.ai.put || []), k]; if (a.ai.put?.length) yield* GOALS.home.run(b); },
     *home(b) { b.a.ai.put ||= []; yield* GOALS.home.run(b); },
@@ -60,4 +59,4 @@ module.exports = GOALS => {
       if (ill()) yield* GOALS.nap.run(b); } },
   } };
 };
-Object.assign(module.exports, { inHouse, inHours });
+Object.assign(module.exports, { inHours });

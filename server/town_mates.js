@@ -16,7 +16,7 @@ function felt(ai, k, gain, min) { const q = ai.q[k] ||= [0, 0], v = Math.max(0, 
 // 🥱 nobody does one thing over and over (owner, 2 Jan: "บอทตกปลาวน"): never the same thing twice running, and less each time it was among the last few. Work is a shift, it may go on. ai.did = the last six things
 const fun = (ai, k) => { const D_ = ai.did || [], n = D_.filter(x => x === k).length; return k === 'work' ? 1 : D_[D_.length - 1] === k ? 0 : .4 ** n; };
 const noted = (ai, k) => { ai.did = [...(ai.did || []), k].slice(-6); };
-const BORN = new Set(['first', 'sign', 'chat', 'story', 'cure']);   // needs no finding out
+const BORN = new Set(['first', 'sign', 'chat', 'story', 'cure', 'farm', 'crops']);   // needs no finding out
 module.exports = town => {
 const PUBLIC_DOORS = D.STATIONS.filter(s => s.type === 'door' && s.area === 'town' && s.house === undefined && !s.renov && s.bld && ROOM[s.to]);
 const {
@@ -73,7 +73,7 @@ function make(a, ws) {
     say(m) {   // (a real phone says so when nobody has touched it for two minutes, and takes it back at the next touch)
       if (a.afk && m.t !== 'afk') onMessage(ws, '{"t":"afk","on":false}'); b.sent = now(); b.looks = Math.random() < .3; ws.err = null; onMessage(ws, JSON.stringify(m));
       if (ws.err) { const e = ws.err; ws.err = null; oops(b, 'err:' + m.t + (m.a || m.op || ''), `กด ${[m.t, m.st, m.a || m.op].filter(Boolean).join(' ')} แล้วเกมขัดข้อง: ${e?.message || e}`, 1); } },
-    fail: (key, text, sure) => oops(b, key, text, sure), fish: () => G.fishOf(a), hour: () => town.hourNow(), ms: () => town.msOf(a), def: id => town.FOLK_DEF[id], npc: id => town.npcs.find(n => n.fid === id), st: id => ST[id],
+    fail: (key, text, sure) => oops(b, key, text, sure), fish: () => G.fishOf(a), hour: () => town.hourNow(), month: () => D.dateAt(now()).month, ms: () => town.msOf(a), def: id => town.FOLK_DEF[id], npc: id => town.npcs.find(n => n.fid === id), st: id => ST[id],
     folk: () => town.npcs.filter(n => n.fid && town.FOLK_DEF[n.fid] && !n.away && n.area === 'town').sort((p, q) => Math.hypot(p.x - a.x, p.y - a.y) - Math.hypot(q.x - a.x, q.y - a.y)).slice(0, 6).sort(() => Math.random() - .5),
     act: (st, x, m = {}) => b.say({ ...m, t: 'act', st, a: x }),
     open: area => area === 'town' || PUBLIC_DOORS.some(d => d.to === area && buildingOpen(d.bld)),
@@ -95,6 +95,7 @@ function decide(b) {
   if (can('first') && hm(.9)) return 'first'; if (can('sign') && hm(a.nx.w ? .9 : .45)) return 'sign';   // 🌱 what the game asks of a newcomer comes first
   const menu = Object.keys(GOALS).filter(k => GOALS[k].menu), m = menu.filter(k => can(k)); if (m.length && hm(.35)) return pick(m);
   if (G.fishOf(a) >= 3 + ai.taste.slow * 4 && can('sell')) return 'sell'; if (can('job') && hm(.6)) return 'job'; if (can('home') && hm(.5)) return 'home'; if (can('hair') && hm(.12)) return 'hair';
+  if (can('crops') && hm(.35)) return 'crops'; if (can('farm') && hm(Object.values(a.ycrops || {}).some(c => c[1] < now()) ? .35 : .1)) return 'farm';   // 🌱 vegetables at home
   if (!ai.want || hm(.03)) ai.want = G.wish(a, pop); const w = ai.want; if (w && a.money > G.price[w.k](w.id) * 1.15 + 300 && !G.has(a, w.k, w.id) && hm(.5)) return 'buy';
   if (can('story') && hm(.06 + .16 * ai.taste.nosy)) return 'story'; if (hm(.07)) return 'chat';
   const un = Object.keys(GOALS).filter(k => !K[k] && (GOALS[k].at || GOALS[k].menu)); if (un.length && hm(.2 + .3 * ai.taste.nosy + (a.career === 'none' ? .25 : 0))) return 'look';   // somebody new looks around a lot

@@ -2,7 +2,7 @@
 // 🎯 what a player of the town itself (town_mates.js) can want and how it is done, with the same commands a phone sends. Each goal is a walk-through:
 // yield { go: [area, x, y] } = walk there · { st } = walk to a station · { wait: s } · { till: () => bool, max: s }. b = { a: account, say: m => command, ev: last messages by type }.
 // Left out for good: chat, trading, market, auctions, lottery, votes, gangs, building the town: what touches other players' things.
-const D = require('./data'), GR = require('./gear'), GACHA = require('./gacha'), HU = require('./homeup'), { M } = require('./missions'), MP = require('./misplay');
+const D = require('./data'), GR = require('./gear'), GACHA = require('./gacha'), { M } = require('./missions'), MP = require('./misplay');
 const ST = Object.fromEntries(D.STATIONS.map(s => [s.id, s])), JOBS = ['office', 'merchant', 'cashier', 'mechanic', 'photographer', 'courier', 'chef', 'teacher', 'detective'].filter(c => M[c] && ST['staff_' + c]);   // (the ranch has a gate of its own; whoever serves, heals or arrests real players: never)
 const rnd = (a, b) => a + Math.random() * (b - a), pick = L => L[Math.floor(Math.random() * L.length)], near = ids => ids.map(id => ST[id]).filter(Boolean);
 const price = { car: k => D.VEHICLES[k].price, fit: k => D.OUTFITS[k].price, pet: k => D.PETS[k].price, furn: k => D.FURNITURE[k].price };
@@ -12,6 +12,7 @@ const SHOP = {
   fit: Object.keys(D.OUTFITS).filter(k => { const o = D.OUTFITS[k]; return o.price > 0 && !o.gems && !o.nosale && !o.adm; }),
   pet: Object.keys(D.PETS).filter(k => { const p = D.PETS[k]; return p.price > 0 && !p.gem && !p.adm && !p.bred && !p.until; }),
   furn: Object.keys(D.FURNITURE).filter(k => { const f = D.FURNITURE[k]; return f.price > 0 && f.price <= 60000 && !f.gift && !f.craft && !f.nosale && !f.multi && !f.gems && !f.gem && !['garden'].includes(f.cat); }),
+  yard: Object.keys(D.FURNITURE).filter(k => { const f = D.FURNITURE[k]; return f.cat === 'garden' && f.price > 0 && f.price <= 30000 && !f.gift && !f.craft && !f.nosale && !f.multi && !f.gems && !f.gem && !f.field && !f.tile && !f.sprk; }),
   plant: D.PLANT_INDOOR.filter(k => { const f = D.FURNITURE[k]; return f?.price > 0 && !f.gift && !f.craft && !f.nosale && !f.multi && !f.gems && !f.gem; }),
 };
 const OWN = { car: 'vehicles', fit: 'outfits', pet: 'pets', furn: 'furniture' }, WHERE = { car: ['dealer'], fit: ['fashion'], pet: ['petshop1', 'petshop2'], furn: ['furnshop'] };
@@ -53,12 +54,13 @@ const SELL = {
   bakery: dish(x => x.bake), restaurant: dish(x => x.menu),
   hospital: a => { const k = ['painkiller', 'medkit'].find(k => !a.inv?.[k] && D.ITEMS[k].base <= a.money * .2); return k && ['medbuy', { item: k }, k]; },   // one in the bag, just in case
   fashion: a => { const k = some('fit', a, .35); return k && ['outfit', { id: k }, k, 'fit']; }, petshop: a => { const k = !(a.pets || []).length && some('pet', a, .4); return k && ['buy', { pet: k }, k, 'pet']; },
-  furnshop: a => { const k = a.hown && some('furn', a, .25); return k && ['buy', { item: k }, k, 'furn']; },
-  plantshop: a => { const k = a.hown && pick(SHOP.plant.filter(k => D.FURNITURE[k].price <= a.money * .2 && !has(a, 'furn', k))); return k && ['buy', { item: k }, k, 'furn']; },
+  furnshop: a => { if (a.hown && Math.random() < .3) { const w = Math.random() < .5, S = w ? D.HOME_WALLS : D.HOME_FLOORS, key = w ? 'hwl' : 'hfl', id = pick(Object.keys(S).filter(k => S[k].price > 0 && S[k].price <= a.money * .25 && !(a[key] || []).includes(k))); if (id) return ['buy', { [w ? 'hwall' : 'hfloor']: id }, id, key]; }   // 🎨 a wallpaper or a floor
+    const k = a.hown && some('furn', a, .25); return k && ['buy', { item: k }, k, 'furn']; },
+  plantshop: a => { const k = a.hown && pick((Math.random() < .5 ? SHOP.yard : SHOP.plant).filter(k => D.FURNITURE[k].price <= a.money * .2 && !has(a, 'furn', k))); return k && ['buy', { item: k }, k, 'furn']; },
 };
 function* counter(b, s) {
-  const a = b.a, w = SELL[s.type]?.(a); if (!w) return; const [act, m, id, kind] = w, n = () => D.LOOKS[kind] ? +(a.look?.[kind] === id) : kind ? +has(a, kind, id) : a.inv?.[id] || 0, had = n(), lc = a.money; b.act(s.id, act, m); yield { wait: rnd(1.2, 4) };
-  if (n() > had) { if (kind === 'furn') a.ai.put = [...(a.ai.put || []), id].slice(-6); } else if (!had) b.fail('buy:' + s.type, `ซื้อ ${id} ที่${s.label || s.id}ไม่ได้${a.money < lc ? ' แต่เงินถูกหัก' : ''}`, a.money < lc - 20);
+  const a = b.a, w = SELL[s.type]?.(a); if (!w) return; const [act, m, id, kind] = w, n = () => /^h[wf]l$/.test(kind) ? +(a[kind] || []).includes(id) : D.LOOKS[kind] ? +(a.look?.[kind] === id) : kind ? +has(a, kind, id) : a.inv?.[id] || 0, had = n(), lc = a.money; b.act(s.id, act, m); yield { wait: rnd(1.2, 4) };
+  if (n() > had) { if (kind === 'hwl' || kind === 'hfl') a.ai.wp = { ...a.ai.wp, [kind === 'hwl' ? 'wall' : 'floor']: id }; if (kind === 'furn') a.ai.put = [...(a.ai.put || []), id].slice(-6); } else if (!had) b.fail('buy:' + s.type, `ซื้อ ${id} ที่${s.label || s.id}ไม่ได้${a.money < lc ? ' แต่เงินถูกหัก' : ''}`, a.money < lc - 20);
 }
 // name → { at: where it is found out, ready: can it be done now, run }
 const GOALS = {
@@ -101,13 +103,6 @@ const GOALS = {
       b.act(s.id, 'buy', { v: w.id });
     } else if (w.k === 'fit') b.act(s.id, 'outfit', { id: w.id }); else if (w.k === 'pet') b.act(s.id, 'buy', { pet: w.id }); else { b.act(s.id, 'buy', { item: w.id }); a.ai.put = [...(a.ai.put || []), w.id].slice(-6); }
     yield { wait: rnd(2, 6) }; if (!has(a, w.k, w.id)) b.fail('wish:' + w.k, `ซื้อ ${w.id} ไม่ได้ทั้งที่เงินพอ`, a.money < lc - price[w.k](w.id) * .9); } },
-  // 🛋️ the new piece finds its place at home
-  home: { ready: a => a.hown && a.ai.put?.length, *run(b) {
-    const a = b.a; if (!QS.inHouse(b)) {
-      const bus = b.nearest(D.STATIONS.filter(s => s.type === 'transit' && s.area === 'town')); yield { st: bus.id }; yield { wait: rnd(1, 4) }; b.say({ t: 'transit', from: bus.id, to: 'home' }); yield { wait: 2 };
-      if (!(a.house >= 0) || b.area() !== 'yard' + a.house) return; const d = 'ydoor' + a.house; yield { st: d }; b.say({ t: 'enter', st: d }); yield { wait: 2 }; if (!QS.inHouse(b)) return void b.fail('home', 'กลับถึงบ้านแล้วเข้าประตูบ้านไม่ได้'); }
-    const R = D.houseRect(HU.lvOf(a, D.HOME_LV)); for (const k of a.ai.put.splice(0)) for (let i = 0; i < 12 && !(a.fpos?.[k]?.length > 1); i++) { b.say({ t: 'hplace', k, fl: 1, x: rnd(R.x0 + .8, R.x1 - .8), y: rnd(R.y0 + 1.3, 9.4) }); yield { wait: rnd(.8, 2) }; }
-    yield { wait: rnd(10, 120) }; yield { go: ['town', ...b.spot()] }; } },
   // 💇 the barber: a new colour or cut every few days; 👗 another outfit of their own, now and then
   hair: { at: ['barber'], ready: a => !(a.ai.hr > Date.now()) && a.money > 1500, *run(b) { const s = ST.barber; yield standAt(s); if (b.area() !== s.area) return; yield { wait: rnd(5, 25) }; yield* counter(b, s); b.a.ai.hr = Date.now() + rnd(8, 120) * 3600e3; } },
   dress: { menu: 1, ready: a => (a.outfits || []).length > 1 && !(a.ai.dr > Date.now()), *run(b) { const a = b.a; yield { wait: rnd(4, 15) }; b.say({ t: 'look', outfit: pick(a.outfits.filter(k => k !== a.outfit)) }); a.ai.dr = Date.now() + rnd(3, 40) * 3600e3; yield { wait: 1 }; } },
@@ -124,5 +119,5 @@ const GOALS = {
   // things that are found out by going there
   car: { at: WHERE.car }, fit: { at: WHERE.fit }, pet: { at: WHERE.pet }, furn: { at: WHERE.furn },
 };
-const QS = require('./matequests'), Q = QS(GOALS); Object.assign(GOALS, Q.GOALS);
+const MH = require('./matehome')(); Object.assign(GOALS, MH.GOALS); const Q = require('./matequests')(GOALS); Object.assign(GOALS, Q.GOALS);
 module.exports = { GOALS, JOBS, SELL, helps: Q.helps, foodIn: Q.foodIn, SHOP, ST, fishOf, has, price, wish, mission };
