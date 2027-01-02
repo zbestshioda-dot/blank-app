@@ -10,15 +10,17 @@ def hard(im): a = np.array(im); a[..., 3] = np.where(a[..., 3] > 110, 255, 0); r
 def new(w, h): return Image.new('RGBA', (w, h), (0, 0, 0, 0))
 def put(im, p, x, y): im.alpha_composite(p, (int(x), int(y)))        # top left
 def box(im): return im.getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox()
+def clean(im):   # a cell without what is left of the pink ground, and without loose specks
+    a = np.array(im); R, G, B = (a[..., i].astype(int) for i in range(3)); pink = (R > 170) & (R - G > 70) & (B - G > 15); a[pink & (edge(a[..., 3] < 40, 7))] = 0; im = Image.fromarray(a)   # what is left of the pink ground round a lantern
+    from scipy.ndimage import label
+    L, n = label(np.array(im)[..., 3] > 40); a = np.array(im); a[np.isin(L, np.flatnonzero(np.bincount(L.ravel()) < 60))] = 0; im = Image.fromarray(a)   # and loose specks
+    return im
 PAL = None
 def drawn(sheet, c, r, cell, w=0, h=0, part=None, q=0):   # one cell (cw, ch) of a drawn sheet, w game px wide (or h high, or q times the sheet): 1 art pixel = 1 game pixel, the town's colours (skill pixel-art); the middle of the cell stays the middle. part = only these columns of it
     from pixel_set import learn, load_pal, reduce
     global PAL
     if PAL is None: PAL = np.unique(np.concatenate([load_pal('tools/palette.png'), learn([Image.open('tools/sheets/new/sv_homes0.png')], 14)]), axis=0)   # the town's colours have no old grey wood: that much more
-    cw, ch = cell; im = Image.open(f'tools/sheets/new/{sheet}.png').convert('RGBA').crop((c * cw, r * ch, c * cw + cw, r * ch + ch))
-    a = np.array(im); R, G, B = (a[..., i].astype(int) for i in range(3)); pink = (R > 170) & (R - G > 70) & (B - G > 15); a[pink & (edge(a[..., 3] < 40, 7))] = 0; im = Image.fromarray(a)   # what is left of the pink ground round a lantern
-    from scipy.ndimage import label
-    L, n = label(np.array(im)[..., 3] > 40); a = np.array(im); a[np.isin(L, np.flatnonzero(np.bincount(L.ravel()) < 60))] = 0; im = Image.fromarray(a)   # and loose specks
+    cw, ch = cell; im = Image.open(f'tools/sheets/new/{sheet}.png').convert('RGBA').crop((c * cw, r * ch, c * cw + cw, r * ch + ch)); im = clean(im)
     if part: im = im.crop((part[0], 0, part[1], ch)); im = im.crop(box(im)); cw = im.width; ch = im.height
     x0, y0, x1, y1 = box(im); q = q or (w / (x1 - x0) if w else h / (y1 - y0))
     m = max(cw // 2 - x0, x1 - cw // 2); return reduce(im.crop((cw // 2 - m, y0, cw // 2 + m, y1)), (round(m * 2 * q), round((y1 - y0) * q)), PAL, 2)
@@ -45,11 +47,14 @@ def build():
 # 🏠 pieces for a player's home: key → its sheet, its row, how wide it stands in a room from the front (game px). Columns: front, right, back, left
 HOME = {'meal': ('sv_gifts1', 0, 80), 'dry': ('sv_gifts1', 1, 90), 'pen': ('sv_gifts1', 2, 84), 'tide': ('sv_gifts2', 0, 58), 'shell': ('sv_gifts2', 1, 60), 'lamp': ('sv_gifts2', 2, 44), 'rack': ('sv_gifts3', 0, 78), 'wash': ('sv_gifts3', 1, 92),
     'pot': ('sv_gifts3', 2, 80), 'board': ('sv_gifts4', 0, 87), 'traps': ('sv_gifts4', 1, 64), 'basket': ('sv_gifts4', 2, 40), 'photo': ('sv_photo', 0, 48)}
-def homes():
+def homes():   # cut like the pieces of the shop (tools/cut_furniture.py), or they do not look like one set (owner, 2 Jan): 3 px of the file = 1 game px, soft, in their own colours, never on the town's grid and palette; only the orange of the wood a little calmer
     R = {}
     for k, (sh, r, w) in HOME.items():
-        L = Image.open(f'tools/sheets/new/{sh}.png').convert('RGBA').crop((0, r * 384, 384, r * 384 + 384)); b = box(L); q = w * 1.5 / (b[2] - b[0])   # 3 px of the file = 1 game px, like the pieces of the shop
-        for c, s in enumerate(('', '_s', '_b')): R[k + s] = drawn(sh, c, r, (384, 384), q=q)
+        src = Image.open(f'tools/sheets/new/{sh}.png').convert('RGBA')
+        for c, s in enumerate(('', '_s', '_b')):
+            im = clean(src.crop((c * 384, r * 384, c * 384 + 384, r * 384 + 384))); im = im.crop(box(im)); q = q if c else w * 3 / im.width
+            h, sa, v = Image.fromarray(np.array(im)[..., :3]).convert('HSV').split(); H = np.array(h) * 1.41; g = np.array(sa); g = np.where((H > 14) & (H < 44), g * .88, g).astype('uint8'); o = Image.merge('HSV', (h, Image.fromarray(g), v)).convert('RGB'); o.putalpha(im.getchannel('A'))
+            R[k + s] = o.resize((round(im.width * q), round(im.height * q)), Image.LANCZOS)
     return R
 def small(c, n=48):   # the cowrie and the dried fish: a square, the thing as big as it can be
     im = drawn('sv_small', c, 0, (512, 512), h=n - 6); im = im.crop(im.getbbox()).resize((im.getbbox()[2] - im.getbbox()[0] >> 1, im.getbbox()[3] - im.getbbox()[1] >> 1), Image.NEAREST)

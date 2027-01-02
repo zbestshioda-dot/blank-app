@@ -36,6 +36,7 @@ AI pictures only look like pixel art: soft edges, no grid, another pixel size in
 4. Saved 3 times bigger, lossless (smaller than the soft picture was). A 9-slice in css = 3 x the css border. Bump `?v=`.
 5. `python3 tools/pixel_set.py check <files>` must say `ok` for all; then one before / after picture beside its neighbours for the user.
 - **Text is never reduced:** draw it on the small grid (`words()` in `tools/logo/logo_thai.py`, cell 1), then paste.
+- **Furniture for a home is not reduced** (user, 2 Jan): cut it like the shop's (`tools/cut_furniture.py`, `homes()` in `tools/sea_art.py`): 3x its size in a room, LANCZOS, its own colours; compare with shop pieces side by side.
 - **Leave alone:** blurred or painted backgrounds, talking portraits, and characters / pets / town buildings: their own build scripts already set 1 art pixel = 1 game pixel.
 - It cannot mend a wrong drawing (odd hands, letters, mixed style): ask for a new picture instead. Too small to read after reducing = show it bigger or ask for a simpler one.
 
