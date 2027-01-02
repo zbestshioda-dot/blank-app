@@ -84,7 +84,7 @@ CGM.tale = (g, S) => {   // 📖 look at who listens, choose how the story goes 
     draw(x, T) {
       if (wait && T > wait) { wait = 0; got = -1; ord = cgMix(ord); mix(); if (++k > 4) S.fin(sum / max, sum >= max ? 'ตบมือกันทั้งวง!' : 'จบแล้ว คนยังยิ้มอยู่'); } const N = CG_TALE[Math.min(4, k)];
       wgBox(x, 30, 26, 340, 28, 10, '#fffdf4', '#3b2410', 2.5); cgText(x, N[0], 200, 40, 330, 15); W.forEach((w, i) => { const u = w.hop ? Math.max(0, 1 - (T - w.hop) / 500) : 0, Y = 150 - Math.abs(Math.sin(u * 9)) * 10 * u; cgMan(x, w.who, w.x, Y, 50, 'front', false, w.mood < 1 ? 1 : 0); if (w.mood > 0) sig(x, w.likes, w.x, 90 + Math.sin(T / 300 + i) * 2); else wgTxt(x, 'zZ', w.x, 92, 12, '#cfe0ff'); });
-      T3.forEach(i => { const [a, b, w, h] = at(i); cgCard(x, a, b, w, h, got === i); if (k < 5) { cgText(x, N[ord[i] + 1], a + w / 2, b + h / 2, w - 12, 12.5); sig(x, ord[i], a + 12, b + 2); } });
+      T3.forEach(i => { const [a, b, w, h] = at(i); cgCard(x, a, b, w, h, got === i); if (k < 5) { cgText(x, N[ord[i] + 1], a + w / 2, b + h / 2 + 5, w - 12, 12.5); sig(x, ord[i], a + w / 2, b - 1); } });
     } };
 };
 // ---- detective: four finds, each fits one of three people; two of them point at the same one
