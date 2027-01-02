@@ -182,7 +182,7 @@ function worldView() {
   }
   const lb = lbCache;
   return {
-    t: 'wd', statues: town.plazaStatues, now: t, toff: D.TIME_OFF, dayMs: D.DAY_MS, ann: town.announceText, fest: festView(), on: [...online.values()].filter(o => !hidden(o) && !isAdmin(o) && !o.ai).length, mk: marketView(),   // on: real people only (AI players and admins never count · user-set 12 Dec)
+    t: 'wd', statues: town.plazaStatues, now: t, toff: D.TIME_OFF, dayMs: D.DAY_MS, ann: town.announceText, fest: festView(), on: [...online.values()].filter(o => !hidden(o) && !isAdmin(o)).length, mk: marketView(),   // on: everybody in town, the town's own players too (owner, 2 Jan), never admins; the God page counts people only (town_stats.js)
     stock: Object.fromEntries(Object.entries(stock).map(([k, v]) => [k, Math.floor(v)])),
     beds: beds.map(p => p ? [p.name, p.id, p.dz.length ? bedSym(p) : [], Math.floor(p.health), p.dz.length, p.npc ? 1 : 0, p.down ? 1 : 0, p.docFee ? [p.docFee.by, p.docFee.fee] : 0] : 0),
     houses: houses.map((h, i) => [h ? h.name : '', h ? comfort(h) : 0, h ? furnOf(h).filter(k => !h.fpos?.[k] || h.fpos[k][0]).slice(0, 800) : [], h ? h.houseSale || 0 : 0, h ? h.houseRent || 0 : 0, tenants[i] ? tenants[i].name : '', tenants[i] ? tenants[i].rent.until : 0, h ? h.fpos || {} : {}, h ? h.hlv || 0 : 0, h ? h.yz || [] : [], h ? h.ycrops || {} : {}, h?.hown ? HU.lvOf(h, D.HOME_LV) : -1, h?.hown ? h.hown.tier : 0, h ? h.id : 0, h ? h.hdeco || {} : {}, h ? aqShown(h) : [], h ? famShown(h) : 0, h?.gdn > now() ? h.gdn : 0, town.henOut(h), h?.pk?.t > now() ? h.pk.t : 0, h ? town.petsHome(h) : []]),

@@ -1038,7 +1038,7 @@ const server = http.createServer((req, res) => {
     return;
   }
   if (url === '/api/gcfg') { res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); return res.end(JSON.stringify({ gid: GOOGLE_ID, tts: process.env.ELEVENLABS_API_KEY ? 1 : 0 })); }
-  if (url === '/api/status') { res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); return res.end(JSON.stringify({ online: [...online.values()].filter(o => !isAdmin(o) && !o.ai).length })); }   // login screen: how many real players are in town
+  if (url === '/api/status') { res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); return res.end(JSON.stringify({ online: [...online.values()].filter(o => !isAdmin(o)).length })); }   // login screen: how many real players are in town
   if (url === '/api/invite') { const r = invPeek(INVITE.ask(req.url)); res.writeHead(r ? 200 : 404, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); return res.end(JSON.stringify(r || {})); }   // 🔗 who sent this link
   if (BANGR.handle(req, res, url) || NGIAP.handle(req, res, url) || RERK.handle(req, res, url)) return;
   const g3 = BANGR.root(url) || NGIAP.root(url) || RERK.root(url), base = g3 ? g3.dir : PUBLIC, file = path.normalize(path.join(base, g3 ? g3.rel : url === '/' ? 'index.html' : url));

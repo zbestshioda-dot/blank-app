@@ -23,7 +23,7 @@ function hitClock99(e) {
 }
 $('#cTime').addEventListener('click', hitClock99);
 // how many of the town's own players are in: an admin's page only (nobody else is told who they are)
-const onBots = () => { let n = 0; if (me?.admin) for (const p of P.values()) if (p.ai) n++; return n ? `<i> · บอท ${n}</i>` : ''; };
+const onBots = () => { let n = 0; if (me?.admin) for (const p of P.values()) if (p.ai) n++; return n ? `<i> · มีบอท ${n}</i>` : ''; };
 function paintCardClock(h) {
   const dt = me?.date; if (dt) $('#cDate').textContent = dtTxt(dt);
   $('#cTime').textContent = clockGlitch99 ? '03:17' : eerClock(h);
