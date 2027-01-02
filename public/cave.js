@@ -68,7 +68,7 @@ Object.assign(FN, {
   dgLeave() { const b = DGV?.g?.bag; popup(`ออกจากถ้ำตอนนี้ ได้ของในกระเป๋าครบ<br><b>${money(b?.money || 0)}</b>`, [['ออกจากถ้ำ', 'primary', () => dgSend({ a: 'leave' })], ['ลุยต่อ', '', () => { }]]); },
 });
 // ------------------------------------------------------------------ the windows
-const dgImg = (n, c = '') => `<img class="${c}" src="assets/bld/${n}.webp" alt="">`, dgCoin = n => `<span class="dgC"><i></i>${n}</span>`, dgSec = (t, s) => `<div class="fkHd"><span><b>${t}</b>${s ? `<small>${s}</small>` : ''}</span></div>`;
+const dgImg = (n, c = '') => `<img class="${c}" src="assets/bld/${n}.webp" alt="">`, dgCoin = n => `<span class="dgOc"><i></i>${n}</span>`, dgSec = (t, s) => `<div class="fkHd"><span><b>${t}</b>${s ? `<small>${s}</small>` : ''}</span></div>`;
 const dgBag = b => `${fkCoin(b.money)}${b.coin ? dgCoin(b.coin) : ''}${b.crystal ? `<span class="fkCo">${dgImg('xd_crystal')}${b.crystal}</span>` : ''}${b.shard ? fkGem(b.shard) : ''}`;
 const dgStage = (f, h, body, c = '') => `<div class="dgS b${dgBand(f)} ${c}" style="--el:${-Math.round(performance.now() - DGAT)}ms"><canvas class="dgBg" data-dg="${f}|${h}"></canvas><i class="dgLt"></i>${body}</div>`;
 const dgYou = (v, c = '') => `<canvas class="dgMe ${c}" data-dgme="${v}" width="252" height="250"></canvas>`;

@@ -56,6 +56,10 @@ def sag(x0, y0, x1, y1, s, n=14): return [(x0 + (x1 - x0) * i / n, y0 + (y1 - y0
 def lantern(im, cx, y, c=((255, 214, 120), (240, 150, 60)), r=11):   # a paper lantern on a short string
     d = ImageDraw.Draw(im); d.line((cx, y - 8, cx, y), fill=OUT, width=3); d.ellipse((cx - r - 2, y - 1, cx + r + 2, y + r * 2 + 1), fill=OUT); d.ellipse((cx - r, y + 1, cx + r, y + r * 2 - 1), fill=c[1]); d.ellipse((cx - r + 4, y + 3, cx + r - 4, y + r * 2 - 4), fill=c[0]); rect(d, cx - 4, y - 2, 8, 4, W0); rect(d, cx - 4, y + r * 2 - 2, 8, 4, W0); d.line((cx, y + r * 2, cx, y + r * 2 + 8), fill=c[1], width=3)
 TEAL = ((190, 244, 226), (70, 168, 160)); CORAL = ((255, 206, 170), (226, 104, 84)); SUN = ((255, 236, 160), (240, 170, 60))
+def drawn(sheet, c, r, cell, w):   # one cell of a drawn sheet, w game px wide: 1 art pixel = 1 game pixel, the town's colours (skill pixel-art); the middle of the cell stays the middle
+    from pixel_set import load_pal, reduce
+    im = Image.open(f'tools/sheets/new/{sheet}.png').convert('RGBA').crop((c * cell, r * cell, c * cell + cell, r * cell + cell)); x0, y0, x1, y1 = im.getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox()
+    q = w / (x1 - x0); m = max(cell // 2 - x0, x1 - cell // 2); return reduce(im.crop((cell // 2 - m, y0, cell // 2 + m, y1)), (round(m * 2 * q), round((y1 - y0) * q)), load_pal('tools/palette.png'), 2)
 def worn(im):   # nobody lives there: grey wood, dark windows
     def f(h, s, v):
         k = np.clip((v - .84) / .12, 0, 1) * np.clip((s - .5) / .2, 0, 1) * ((h > .118) & (h < .18)); return h, s * (.5 - .25 * k), v * (.74 - .5 * k)
@@ -149,27 +153,10 @@ def flag(c): return c + (255,)
 def build():
     S = {}
     veg = [fit(c, 46) for c in garden()]; F = lambda *n: [fit(Image.open(f'{A}fish/s/{x}.webp').convert('RGBA'), 60) for x in n]; dish = lambda *n: [pic(x, 52) for x in n]
-    # 🏠 homes
-    def e1(im, d, px, py, fy, x0, fw):
-        foot(im, pic('hy_jar', 52), x0 + 30, fy + 6); foot(im, pic('o_potpalm', 84), x0 + fw - 26, fy + 8)
-        for dx, dy, c in ((20, 262, CORAL), (52, 268, SUN), (418, 268, TEAL), (450, 262, CORAL)): lantern(im, px + dx, py + dy, c)   # under the eaves
-    p = turn(pic('hu_2', 470), .95, .045, .49, .78, .98, .45, (0, 0, 1, .47)); S['home1'] = house(p, 6, extra=e1); base1 = p
-    def e2(im, d, px, py, fy, x0, fw):
-        foot(im, pic('ladder', 50), x0 + 42, fy + 4); foot(im, pic('firewood', 92), x0 + fw - 48, fy + 8)
-        for i in range(4): d.line((x0 + fw - 30 + i * 8, fy + 2, x0 + fw - 14 + i * 8, fy - 150 - i * 6), fill=OUT, width=11); d.line((x0 + fw - 30 + i * 8, fy, x0 + fw - 14 + i * 8, fy - 148 - i * 6), fill=(W3, W4, W2, W3)[i], width=6)
-        rope(d, [(x0 + fw - 34, fy - 62), (x0 + fw + 14, fy - 70)], w=4)
-    p = turn(pic('hu_1', 440), .97, .06, .57, .42, 1.02, .3, (0, 0, 1, .46)); S['home2'] = house(p, 5, extra=e2); base2 = p
-    def e3(im, d, px, py, fy, x0, fw):
-        foot(im, pic('d_shells', 74), x0 + 40, fy + 8); foot(im, pic('d_ringpost', 58), x0 + fw - 30, fy + 10)
-        for i, n in enumerate(('d_shells', 'd_coconut')): foot(im, pic(n, 50), x0 + 96 + i * (fw - 190), fy + 10)
-        P = sag(px + 30, py + 190, px + 330, py + 190, 20, 12)
-    p = turn(pic('h_cottage4_f', 380), .17, .33, .118, 1.02, 1.18, .25, (0, 0, 1, .48)); p = turn(p, .2, .45, .5, 1.5, 1.02, .06, (.12, .48, .88, .82)); S['home3'] = house(p, 5, extra=e3, stair=96); base3 = p
-    def no(im, d, px, py, fy, x0, fw): pass
-    for k, p, n in (('home1', base1, 6), ('home2', base2, 5), ('home3', base3, 5)):
-        im, f = house(p, n, stair=96 if k == 'home3' else 112); im = worn(im); cx = im.width // 2; fy = 60 + p.height - 26; board(im, cx - 52, fy - 96, cx + 52, fy - 124); board(im, cx - 54, fy - 50, cx + 50, fy - 30); S[k + '_0'] = (im, f)
-    p = pic('hh_house', 560); q = hsv(p, lambda h, s, v: (np.where((h > .7) & (h < .9), .58, h), np.where((h > .7) & (h < .9), s * .32, s * .62), np.where((h > .96) | (h < .02), v * .42, v * .8))); im = new(620, q.height + 40); put(im, q, 30, 10); d = ImageDraw.Draw(im)
-    for x in (88, 176, 444, 532): foam(d, x, q.height - 22)
-    cx = 310; board(im, cx - 54, 322, cx + 54, 288); board(im, cx - 52, 356, cx + 54, 372); S['shut'] = (im, 34)
+    # 🏠 homes: drawn by Codex (2 Jan, the owner's look B), the door in the middle of its cell. _0 = before the repair: the same one gone grey, until its own sheet sv_homes0 comes
+    for k, c, r, w in (('home1', 0, 0, 280), ('home2', 1, 0, 265), ('home3', 0, 1, 230), ('shut', 1, 1, 280)):
+        im = S[k] = (drawn('sv_homes', c, r, 768, w), 0); q = w / 280
+        if k != 'shut': im = worn(im[0]); cx, h = im.width // 2, im.height; board(im, cx - 62 * q, h - 150 * q, cx + 62 * q, h - 196 * q); board(im, cx - 62 * q, h - 196 * q, cx + 62 * q, h - 150 * q); S[k + '_0'] = (im, 0)
     # 🛶 the boats
     W = (250, 240, 214, 255)
     S['boat1'] = boat('veg', [(96, 170, 92, 255), W], [veg[:4], veg[4:9]], flag((74, 140, 84)))
@@ -337,13 +324,13 @@ def photo():   # the picture from the shut house: brown with age, in a driftwood
 def main():
     S = build(); J, x, y, rowh, W = {}, 2, 2, 0, 1900; P = []
     for k, (im, f) in sorted(S.items(), key=lambda e: -e[1][0].height):
-        b = im.getbbox(); f -= im.height - b[3]; im = im.crop(b)
+        b = im.getbbox(); b = (0, b[1], im.width, b[3]) if k[:4] in ('home', 'shut') else b; f -= im.height - b[3]; im = im.crop(b)
         if x + im.width > W: x = 2; y += rowh + 2; rowh = 0
         J[k] = [x, y, im.width, im.height, max(0, f)]; P.append((k, im, x, y)); x += im.width + 2; rowh = max(rowh, im.height)
     H = y + rowh + 2; flat = {'rug', 'lan0', 'lan1', 'lan2', 'phaiboat'}
     for out, sn in ((A + 'sea.webp', 0), (A + 'season/w/sea.webp', 1)):
         sh = new(W, H)
-        for k, im, px, py in P: put(sh, im if not sn or k in flat else snow(im), px, py)
+        for k, im, px, py in P: put(sh, im if not sn or k in flat else snow(im, 20 if k[:4] in ('home', 'shut') else 9), px, py)
         sh.save(out, quality=88, method=6, exact=False, alpha_quality=100)
         if not sn and len(sys.argv) > 1: bg = Image.new('RGBA', (W, H), (40, 112, 140, 255)); bg.alpha_composite(sh); bg.save(sys.argv[1])
         if sn and len(sys.argv) > 2: bg = Image.new('RGBA', (W, H), (40, 112, 140, 255)); bg.alpha_composite(sh); bg.save(sys.argv[2])

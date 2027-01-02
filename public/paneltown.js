@@ -2,9 +2,10 @@
 // 🎡 windows round the town: fair, lanterns, temple, pier, fish club, boats and rides (part of game.js: the server puts it back in place, see server/static.js;
 // renderPanel in renderpanel.js calls these by the window's kind)
 function panFairgame(st) { const g = G.fair.games[STN(st).k];
-  const how = { darts: 'เป้าเล็งจะส่ายไปมา กดเพื่อปาลูกดอก มี 6 ดอก ยิ่งลูกโป่งแตกมากยิ่งได้มาก', ring: 'เข็มพลังจะวิ่งไปมา กดตอนเข็มอยู่ในช่องสีเขียว ห่วงจะลงขวด มี 3 ห่วง ยิ่งเล่นยิ่งยาก', fish: 'ลากเบ็ดไปเหนือเป็ด แล้วกดเพื่อเกี่ยว มีเวลา 20 วินาที ตกให้ได้มากที่สุด' }[STN(st).k];
-  return `<h2>${STN(st).icon} ${esc(g.name)}</h2><div class="sub">🎪 เกมงานวัด · เล่นครั้งละ ${money(g.price)}<br>${how}<br>🏆 คะแนนเต็ม: เงินรางวัล ${money(g.pay[g.pay.length - 1])} + 💎1 + 🧸 ตุ๊กตารางวัลใหญ่</div>
-        <div class="sub">รางวัลตามคะแนน: ${g.pay.map((v, i) => `${i}=${v ? money(v) : '-'}`).join(' · ')}</div>${B(`🎮 เล่นเลย (${money(g.price)})`, { t: 'act', st, a: 'start' }, 'primary big', me.money < g.price)}`; }
+  const k = STN(st).k, how = { darts: ['ลูกดอก 6 ดอก', 'เป้าเล็งส่ายไปมา กดตอนเล็งตรงลูกโป่ง', 'ลูก'], ring: ['ห่วง 3 วง', 'กดตอนเข็มอยู่ในช่องสีเขียว ยิ่งเล่นยิ่งยาก', 'วง'], fish: ['เวลา 20 วินาที', 'ลากเบ็ดไปเหนือเป็ด แล้วกดเพื่อเกี่ยว', 'ตัว'] }[k], top = g.pay.length - 1;
+  return `<h2>${esc(g.name)}</h2><div class="fk fgW">${fkName(esc(g.name))}<div class="fgS">${pplPic({ bg: frBg(), L: [{ f: pplMe(), x: 24 }], h: .74, d: .04 })}<i class="fg-${k}"></i></div>
+    <div class="fgH"><b>${how[0]}</b><small>${how[1]}</small></div><div class="fkBt">${B(`เล่นเลย ${money(g.price)}`, { t: 'act', st, a: 'start' }, 'primary', me.money < g.price)}</div>
+    <div class="fkHd"><b>รางวัลตามคะแนน</b></div><div class="fgP">${g.pay.map((v, i) => v ? `<span${i === top ? ' class="top"' : ''}><small>${i} ${how[2]}</small><b>${money(v)}</b>${i === top ? '<em>💎 1 กับตุ๊กตาตัวใหญ่</em>' : ''}</span>` : '').join('')}</div></div>`; }
 function panLk(k, st) {
   const v = LKV || {}, K = G.lk.kinds;
   return `<h2>🪷 ท่าลอยกระทง</h2><div class="sub">เลือกกระทง เขียนคำอธิษฐาน แล้วลอยลงทะเลสาบ · ทุกคนในเมืองเห็นกระทงของคุณ · ลอยพร้อมเพื่อนข้างๆ = ลอยคู่ 💕<br>

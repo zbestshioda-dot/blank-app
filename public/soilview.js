@@ -90,6 +90,6 @@ function panYfield(st) {
   if (near?.house !== me.house || !h) return '<h2>🌱 แปลงผัก</h2><div class="sub">แปลงผักของเจ้าของบ้าน</div>';
   const tile = !!G.shop.furniture[fbase(k)]?.tile, pl = (h[10] || {})[k], tab = panel.soil || 'bed', bed = tile ? soilBedOf(h, k) : [k];
   const tabs = fkTabBar([['bed', '', `แปลง<em>${tile ? ` ${bed.length} ช่อง` : ''}</em>`, slvGo({ soil: 'bed' })], ['seed', '', 'เมล็ด', slvGo({ soil: 'seed' })], ['tool', '', 'เครื่องมือ', slvGo({ soil: 'tool' })]], tab);
-  const old = () => pl ? `<div class="ybC"><span class="ybV">${slvPlant(pl[0], slvGrow(pl)[0])}</span><div><b>${esc(G.items[pl[0]].name)}</b><small><span class="cd" data-t="${pl[1]}"></span></small></div>${slvGrow(pl)[0] === 4 ? `<div class="fkBt">${B('เก็บใส่กระเป๋า', { t: 'yfarm', op: 'harvest', k }, 'primary')}</div>` : '<p>ผักโตเต็มที่แล้ว แตะที่ผักในสวนเพื่อเก็บ</p>'}</div>` : slvCell(h, k);   // the old big field: one plant, three seeds
+  const old = () => pl ? `<div class="ybC"><span class="ybV">${slvPlant(pl[0], slvGrow(pl)[0])}</span><div><b>${esc(G.items[pl[0]].name)}</b><small><span class="cd" data-t="${pl[1]}"></span></small></div>${slvGrow(pl)[0] === 4 ? `<div class="fkBt">${B('เก็บใส่กระเป๋า', { t: 'yfarm', op: 'harvest', k }, 'primary')}</div>` : '<p>พอโตเต็มที่ แตะที่ผักในสวนเพื่อเก็บได้เลย</p>'}</div>` : slvCell(h, k);   // the old big field: one plant, three seeds
   return `<h2>แปลงดิน</h2><div class="fk slv">${tabs}${tab === 'seed' ? slvSeeds(tile ? 1 : 3) : tab === 'tool' ? slvTools() : tile ? slvBed(h, k, bed) : old()}</div>`;
 }

@@ -47,7 +47,7 @@ function deckGone(tx, ty, B) {
 }
 // ---- the pictures (tools/sea_art.py): name, its foot x, y inside the map, from which finished step, until which (not in), look (bob = it floats, sc = size)
 let SVJ = null, SVI = null, svAsked = false;
-function svLoad() { if (svAsked) return; svAsked = true; artSheet('assets/sea.json?v=1', seaFile('sea'), (im, j) => { SVJ = j; SVI = im; }); }
+function svLoad() { if (svAsked) return; svAsked = true; artSheet('assets/sea.json?v=2', seaFile('sea'), (im, j) => { SVJ = j; SVI = im; }); }
 const SEAV_SCENE = [
   ['home1_0', 5, 20.1, 0, 1], ['home1', 5, 20.1, 1], ['home2_0', 5, 30.1, 0, 3], ['home2', 5, 30.1, 3], ['home3_0', 12.8, 30.1, 0, 3], ['home3', 12.8, 30.1, 3], ['shut', 39.5, 6.1],
   ['tower_0', 24.5, 8.1, 0, 5], ['tower', 24.5, 8.1, 5], ['phaiboat', 20.1, 30.9, 0, 9, { bob: 1 }],
@@ -103,7 +103,7 @@ function svNets(X, Y, t) {
   });
 }
 // 🌙 after dark: lanterns, windows, the lamp on the tower (soft light only, no beam)
-const SV_LIT = [['home1', -1.25, -3, 1], ['home1', 1.25, -3, 1], ['home2', -1.1, -2.5, 1], ['home2', 1.1, -2.5, 1], ['home3', -1.15, -2.4, 1], ['home3', 1.15, -2.4, 1], ['tower', 0, -5.9, 3.6, .8], ['boat1', 0, -2, 2], ['boat2', 0, -2, 2], ['boat3', 0, -2, 2], ['boat4', 0, -2, 2], ['lamp', .28, -1.35, 2, .62], ['shut', -.8, -2.6, .7, .22], ['shut', .8, -2.6, .7, .22], ['pot', 0, -.3, 2.3, .7]];
+const SV_LIT = [['home1', -2.38, -3, 1.3], ['home1', 2.38, -3, 1.3], ['home1', 0, -2.3, 1.2], ['home2', -2.23, -3, 1.3], ['home2', 2.23, -3, 1.3], ['home2', 0, -2.3, 1.2], ['home3', -1.96, -2.6, 1.2], ['home3', 1.96, -2.6, 1.2], ['home3', 0, -2.1, 1], ['home3', 0, -3.9, .9], ['tower', 0, -5.9, 3.6, .8], ['boat1', 0, -2, 2], ['boat2', 0, -2, 2], ['boat3', 0, -2, 2], ['boat4', 0, -2, 2], ['lamp', .28, -1.35, 2, .62], ['shut', -1.4, -2.9, .7, .22], ['pot', 0, -.3, 2.3, .7]];
 function svGlow(X, Y, t) {
   const n = svNight(); if (!n || drawArea?.id !== 'sea' || !SEA_A) return; const S = svStep(), X0 = SEA_A.x, Y0 = SEA_A.y; ctx.save(); ctx.globalCompositeOperation = 'lighter';
   const g = (x, y, r, a) => { const px = (X0 + x) * TS + X, py = (Y0 + y) * TS + Y, R = r * TS; if (px > -R && py > -R && px < VW + R && py < VH + R) glowAt(glowImg('255,190,104', R, R, [[0, 1], [.25, .62], [.55, .2], [.8, .05], [1, 0]]), px, py, a * n * (.94 + Math.sin(t / 620 + x * 3) * .06)); };
