@@ -62,7 +62,7 @@ function renderPanel(p) {
     case 'garage': return paintPanel(p);   // 🎨 garage.js (the cars themselves: a tab of the bag)
     case 'bank': return bankPanel(p, st);   // 🏦 moneyview.js
     case 'pier': return panPier(st);
-    case 'merit': return `<h2>🙏 ปล่อยปลาทำบุญ · สระบัววัด</h2><div class="sub">ปล่อยปลาจากกระเป๋าคืนสระ ได้ "บุญหนุนนำ" โชคปลาหายาก x1.3 ขยะน้อยลง ทุกที่ที่ตกปลา · ปลายิ่งแพงยิ่งได้บุญนาน (2–60 นาที/ตัว สะสมสูงสุด 3 ชม.) · ไม่ต้องมีเบ็ด</div>${meritBox(STN(st), st, true)}`;
+    case 'merit': return `<h2>🙏 ปล่อยปลาทำบุญ</h2><div class="sub">ปล่อยปลาจากกระเป๋าคืนสระ ได้ "บุญหนุนนำ" โชคปลาหายาก x1.3 ขยะน้อยลง ทุกที่ที่ตกปลา · ปลายิ่งแพงยิ่งได้บุญนาน (2–60 นาที/ตัว สะสมสูงสุด 3 ชม.) · ไม่ต้องมีเบ็ด</div>${meritBox(STN(st), st, true)}`;
     case 'fishclub': return panFishclub(p, st);
     case 'staff': {
       const S = STN(st), key = S.career;
