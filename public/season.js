@@ -16,7 +16,7 @@ const SEA_HAS = {
 const SEA_TURN = new Map(['tree', 'tree_oak', 'tree_pink', 'tree_white', 'pine', 'palm', 'bush', 'bush2', 'rock', 'o_lamp', 'o_lampball', 'o_fountain'].flatMap(n => [[n + '_s', n], [n + '_b', n]]));
 // whole sheets with a season look of their own: everyday file · is it on screen yet · put the new one in
 const SEA_SHEET = {
-  sea: ['assets/sea.webp?v=3', () => SVI, im => { SVI = im; }],   // 🛖 the village on the water (tools/sea_art.py)
+  sea: ['assets/sea.webp?v=4', () => SVI, im => { SVI = im; }],   // 🛖 the village on the water (tools/sea_art.py)
   memorial: ['assets/proj/memorial_main.webp?v=2', () => typeof PART !== 'undefined' && PART.ok.memorial, im => { PART.img.memorial_main = im; }],
   bus_stop: ['assets/props/bus_stop.webp?v=5', () => globalThis._trImg?.bus, im => { globalThis._trImg.bus = im; }],
   win_moto: ['assets/props/win_moto.webp?v=5', () => globalThis._trImg?.win, im => { globalThis._trImg.win = im; }],

@@ -10,7 +10,7 @@ function scNew(m) {
   SCV = m; const then = () => { if (m.then === 'case') openPanel({ kind: 'seacase' }); else if (m.then === 'photo') { SCP.back = 0; openPanel({ kind: 'seaphoto' }); } else if (m.then === 'end') { FX.play('legend'); toast('ได้เบี้ย 1,000 กับรูปถ่ายจากบ้านที่ปิดไว้ เอาไปวางที่บ้านได้เลย', '🐚'); } };
   if (!m.L) { if (m.then) then(); else if (panel?.kind === 'seacase' || panel?.kind === 'seaphoto') refreshPanel(true); return; }
   FX.play(m.L.length > 7 ? 'chime' : 'page'); const pic = Object.fromEntries(Object.keys(m.F).map(id => [id, scFace(id)]));
-  msShow({ title: m.ti, side: 1, then, lines: m.L.map(([w, x]) => w === 'me' ? { me: 1, x } : w === 'hood' ? { s: 'hood', nm: 'คนบนเรือ', x } : w ? { s: w, nm: m.F[w].name, pf: pic[w] ? `<canvas class="scF" style="background-image:url(${pic[w]})"></canvas>` : '', x } : { x }) });
+  msShow({ title: m.ti, side: 1, then, bg: m.bg, lines: m.L.map(([w, x]) => w === 'me' ? { me: 1, x } : w === 'hood' ? { s: 'hood', nm: 'คนบนเรือ', x } : w ? { s: w, nm: m.F[w].name, pf: pic[w] ? `<canvas class="scF" style="background-image:url(${pic[w]})"></canvas>` : '', x } : { x }) });
 }
 function seacasePanel() {
   if (!panel.sb) { panel.sb = 1; if (!SCV) scOp('case'); } const V = SCV; if (!V) return '<h2>บ้านที่ไม่มีใครพูดถึง</h2><div class="fk sb"><p class="wkN">กำลังโหลด...</p></div>';

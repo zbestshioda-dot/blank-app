@@ -9,7 +9,7 @@ const sbtCare = id => ckKept(id) || G.items[id].kind === 'fish' && G.items[id].r
 const sbtSum = () => Object.entries(SBP).reduce((t, [id, n]) => t + n * sbtWorth(id), 0);
 const sbtMine = () => Object.keys(me.inv || {}).filter(id => me.inv[id] > 0 && sbtKind(id) === SBT_B[SBT.boat][2]).sort((a, b) => SBT.want.includes(b) - SBT.want.includes(a) || sbtCare(a) - sbtCare(b) || G.items[a].base - G.items[b].base);
 const sbtMax = id => Math.min(me.inv?.[id] || 0, (SBP[id] || 0) + Math.floor((SBT.left - sbtSum()) / sbtWorth(id)));
-const sbtCo = n => `<span class="sbC"><img src="assets/bld/sv_cowrie.webp" alt="">${n.toLocaleString()}</span>`;
+const sbtCo = n => `<span class="sbC"><img src="assets/bld/sv_cowrie.webp?v=2" alt="">${n.toLocaleString()}</span>`;
 function sbtPic(n, w, h) {   // a piece of the village's own sheet, as big as it fits
   svLoad(); const s = SVJ?.s[n]; if (!s || !SVI?.naturalWidth) return ''; const k = Math.min(w / s[2], h / s[3]); return `<i class="sbB" style="width:${s[2] * k}px;height:${s[3] * k}px;background:url(${SVI.src}) -${s[0] * k}px -${s[1] * k}px/${SVI.naturalWidth * k}px auto"></i>`;
 }

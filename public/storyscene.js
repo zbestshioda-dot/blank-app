@@ -28,6 +28,7 @@ const SS_PIC = {
   bus99_door: 'rain _46,42', bus99_inside: 'dust _50,36 pax50,42', bus99_gone: 'mag _50,58',   // daily.js busRide
   fam_propose: 'gold _48,45', fam_wedding: 'gold _50,60', fam_stork: 'dust _48,62',   // family.js
   'end/happy': 'dust _48,60', 'end/true': '_70,60', 'end/love': 'gold _58,60', 'end/friendship': 'leaf _48,50', 'end/tragic': 'fog _33,45', 'end/secret': 'star _48,55',
+  sv_room: 'dust _50,72 z1',
   'shift/bartender_bg': 'ember _50', 'shift/chef_bg': 'dust _50', 'shift/shaman_bg': 'fly _50', 'shift/undertaker_bg': 'fog _50', 'shift/thug_bg': 'ember _50', t_detective_15: 'dust _50 d_bank36 me77', t_joe_28: 'gold _45 joe36 me56', t_may_31: 'gold _45 may27 me62', t_tonkla_71: 'dust _55 tonkla48 me74', t_james_12: 'dust _50 james36 me72',   // plotview.js, meetview.js
   // the letters' pictures
   t_somjai_81: 'dust _55 somjai73 me36', t_fortune_5: 'ember _48 d_fortune27 me72', t_mprang_66: 'gold _52 me38 mprang51 choei64', t_joe_46: 'dust _60 joe74 somjai60 me47', t_tonkla_15: '_55 tonkla47 me68', t_mprang_4: 'gold _56 mprang52,56 me66',

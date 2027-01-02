@@ -69,7 +69,7 @@ let petAsked = false; const petGet = () => {
 // 📱 phones get the half-size atlas (~25 MB decoded instead of ~100 MB: iPhones were reloading to a white screen, and it draws faster);
 // halving every sprite rectangle and the tile size keeps every draw call the same
 const HALF_ATLAS = TOUCH_UI || IOS || LITE;
-getJson(`assets/atlas.json?v=${AV}k`).then(j => {
+getJson(`assets/atlas.json?v=${AV}l`).then(j => {
   if (HALF_ATLAS) { j.tile /= 2; for (const k in j.sprites) j.sprites[k] = j.sprites[k].map(v => v / 2); }
   for (const k in j.veh) 'sfb'.split('').forEach((v, i) => { const n = `w_${k}_${v}`, s = j.sprites[n]; j.sprites[n] = [s[0], s[1], ...j.veh[k][i].map(x => HALF_ATLAS ? x / 2 : x)]; GARDEN_NEW.add(n); });   // 🚗 the rides redrawn (2 Jan): their own size, only from their own files
   for (const n in j.furn) { const s = j.sprites[n] || [0, 0]; j.sprites[n] = [s[0], s[1], ...j.furn[n].map(x => HALF_ATLAS ? x / 2 : x)]; GARDEN_NEW.add(n); FURN_NEW.add(n); }   // 🪑 the furniture redrawn (2 Jan, tools/cut_furniture.py), the same way
@@ -129,7 +129,7 @@ const BLDI = new Map(), BLDQ = []; let bldBusy = 0, bldT = 0;   // name -> { img
 // 🌿 the plant shop's old pieces, redrawn (tools/cut_garden.py, 1 Jan): their files are new, the atlas still has the old small pictures, so nothing is shown until the file is in
 const GARDEN_V = '-g2', GARDEN_NEW = new Set('o_hedgecube o_topiary o_hedgering o_grass stump hay o_planter o_lplanter o_roses o_potflower x_fern x_bonsai x_tree x_plant x_vases x_flowers o_potpalm o_pottree o_fountain2 o_fountain3 pond o_birdstatue o_catstatue o_tap o_bowlpot o_cactus o_slide o_gate fence_bamboo fence_iron o_bench o_woodtable o_rosearch o_pergola o_mailbox y_sprk1 y_sprk2 xj_lantern xh_hmal xh_hmal_s xh_hmal_b xh_hlmp xh_hlmp_s xh_hlmp_b xh_hbar xh_hbar_s xh_hbar_b xh_gpln xh_gpln_s xh_gpln_b'.split(' '));
 const FURN_V = '-f3', FURN_NEW = new Set();   // filled from atlas.json `furn`. Bump FURN_V after a new cut
-const bldTag = n => FURN_NEW.has(n) ? FURN_V : GARDEN_NEW.has(n) ? GARDEN_V : n.startsWith('pg_') || n.startsWith('sv_') ? '-s1' : '';   // pg_ -s1: the giant toys redrawn sharp 1 Jan (tools/plush_sharp.py)
+const bldTag = n => FURN_NEW.has(n) ? FURN_V : GARDEN_NEW.has(n) ? GARDEN_V : n.startsWith('sv_') ? '-s2' : n.startsWith('pg_') ? '-s1' : '';   // pg_ -s1: the giant toys redrawn sharp 1 Jan (tools/plush_sharp.py)
 let gardenRects = null; const gardenPic = s => { if (!gardenRects) gardenRects = new Map([...GARDEN_NEW].map(n => [atlas.sprites[n], n])); const n = gardenRects.get(s); return n ? bldImg(n) : null; };   // the new picture for an atlas place (shadows)
 // 🚗 what players ride has 3x pictures of its own (tools/sharp_vehicles.py), the fish statues too (tools/cut_fish_statues.py): used on every screen, computers too. Bump VEH_V after a new cut
 const VEH_V = 's2', RIDEN = /^(w_[a-z0-9]+_[sfb]|st_[a-z]{4,})$/;

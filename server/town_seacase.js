@@ -15,7 +15,7 @@ function view(a, more) {
     can: C.can(s, step()) ? 1 : 0, wait: s.g === dayKey() ? 1 : 0, k: s.k || 0, p: s.p || 0, e: s.e || 0, ...(s.p ? { back: C.BACK, d: (a.created || town.now()) - 13 * 864e5 } : {}), ...more,
   };
 }
-const play = (a, title, L, then) => send(a, view(a, { ti: title, L: L.map(([w, x]) => [w, x.replaceAll('{n}', a.name)]), then: then || '' }));
+const play = (a, title, L, then, bg) => send(a, view(a, { ti: title, ...(bg ? { bg } : {}), L: L.map(([w, x]) => [w, x.replaceAll('{n}', a.name)]), then: then || '' }));
 const HOUSE = 'บ้านที่ไม่มีใครพูดถึง';
 function seaCase(a, m) {
   const s = own(a), id = String(m.id || ''), save = () => { a.sd = true; markMe(a); };
@@ -34,7 +34,7 @@ function seaCase(a, m) {
     return play(a, HOUSE, r === 'ok' ? C.TRUTH : r === 'weak' ? C.WEAK[m.c] : C.WRONG[id], 'case');
   }
   if (m.op === 'enter') {
-    if (!at(a, 'door') || step() < C.STEP) return; if (!s.k) return play(a, HOUSE, C.SHUT, 'case'); if (!s.p) { s.p = 1; save(); return play(a, HOUSE, C.ROOM, 'photo'); } return send(a, view(a, { then: 'photo' }));
+    if (!at(a, 'door') || step() < C.STEP) return; if (!s.k) return play(a, HOUSE, C.SHUT, 'case'); if (!s.p) { s.p = 1; save(); return play(a, HOUSE, C.ROOM, 'photo', 'sv_room'); } return send(a, view(a, { then: 'photo' }));
   }
   if (m.op === 'hood') {
     if (!at(a, 'hood')) return; const k = C.stage(s, step()); if (k === 'last') { s.e = 1; a.sea.p = (a.sea.p || 0) + C.PAY; seaKeep(a, 'sea_photo'); save(); stat(a, 'seaEnd', 1); return play(a, 'คนบนเรือ', C.HOOD.last, 'end'); }

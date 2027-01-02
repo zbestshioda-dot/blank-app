@@ -4,7 +4,7 @@
 **เปิดให้ผู้เล่นเข้าไม่ได้จนกว่าภาพใหม่ครบและเจ้าของผ่านแล้ว** · ระบบทำต่อได้ ไม่ต้องรอภาพ · สถานะ: รอเจ้าของสั่งเริ่ม (Codex วาด Claude ใส่เกม)
 แผน: [sea_village](sea_village.md) · ที่ยืนของแต่ละชิ้น `server/seaplan.js` กับ `SEAV_SCENE` ใน `public/seaview.js`
 
-**คืบหน้า 2 ม.ค.:** แบบที่ใช้ = **B** (หลังคาจั่วไทย `sea_mood_b.png` ใน branch `codex/sea`) · แผ่น 1 ถึง 3 เข้าเกมครบแล้ว: `sv_homes` `sv_homes0` `sv_boats` `sv_phaiboat` `sv_things` `sv_things2` (`drawn()` ใน `tools/sea_art.py`) · **ต่อไป** หัวข้อ 4 `sv_gifts1` ถึง `sv_gifts4` (ของแต่งบ้าน 4 ทิศ ให้หน้าตาเหมือนใน `sv_things`, `sv_things2`) + `sv_photo` `sv_room` `sv_small` แล้วหัวข้อ 5 ตัวเดิน และ 6 หน้าคุย
+**คืบหน้า 2 ม.ค.:** แบบที่ใช้ = **B** (หลังคาจั่วไทย `sea_mood_b.png` ใน branch `codex/sea`) · หัวข้อ 1 ถึง 4 เข้าเกมครบแล้ว (ฉาก + ของแต่งบ้าน 13 ชิ้น 4 ทิศ + ห้องในบ้านที่ปิดไว้ + เบี้ย + ปลาแห้ง, `tools/sea_art.py`) · **ต่อไป** หัวข้อ 5 ตัวเดิน `sv_walk_*` ท่านอนกับนั่ง `sv_pose_*` และ 6 หน้าคุย `sv_face_*`
 
 ## Codex ทำอะไร
 1. `git fetch origin claude/wonderful-tesla-sk62mh` แล้วแตก branch `codex/sea` จากตรงนั้น

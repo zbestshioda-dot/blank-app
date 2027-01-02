@@ -47,7 +47,7 @@ function deckGone(tx, ty, B) {
 }
 // ---- the pictures (tools/sea_art.py): name, its foot x, y inside the map, from which finished step, until which (not in), look (bob = it floats, sc = size)
 let SVJ = null, SVI = null, svAsked = false;
-function svLoad() { if (svAsked) return; svAsked = true; artSheet('assets/sea.json?v=3', seaFile('sea'), (im, j) => { SVJ = j; SVI = im; }); }
+function svLoad() { if (svAsked) return; svAsked = true; artSheet('assets/sea.json?v=4', seaFile('sea'), (im, j) => { SVJ = j; SVI = im; }); }
 const SEAV_SCENE = [
   ['home1_0', 5, 20.1, 0, 1], ['home1', 5, 20.1, 1], ['home2_0', 5, 30.1, 0, 3], ['home2', 5, 30.1, 3], ['home3_0', 12.8, 30.1, 0, 3], ['home3', 12.8, 30.1, 3], ['shut', 39.5, 6.1],
   ['tower_0', 24.5, 8.1, 0, 5], ['tower', 24.5, 8.1, 5], ['phaiboat', 20.1, 29.1, 0, 9, { bob: 1 }], ['broken', 4.5, 33.3, 3, 4], ['broken', 9.5, 33.3, 3, 4], ['broken', 14.5, 33.3, 3, 4],
