@@ -43,5 +43,5 @@ html body #panel#panel#panel#panel .ctc button.ctcDel{height:38px;padding:0 13px
 .ctcNone{margin-top:9px;padding:20px 16px;border-radius:15px;background:#fffdf7;box-shadow:inset 0 0 0 1.5px var(--line);text-align:center}.ctcNone b{font-size:16px;font-weight:600}.ctcNone p{margin:8px 0 0;font-size:13.5px;line-height:1.5;color:var(--ink2)}
 .ctc #callMsgs{margin:9px 0}.ctc #callMsgs:empty{display:none}.ctc #callForm{margin-top:9px}
 /* sideways / wide: my card left, friends right */
-@media (orientation:landscape) and (max-height:540px){.ctc:not(:has(#callMsgs)){display:grid;grid-template-columns:minmax(0,262px) minmax(0,1fr);gap:12px;align-items:start}.ctcTop{position:sticky;top:0}.ctcList .ctcH:first-child{margin-top:-4px}.ctcSeg{max-width:262px}}
+@media (orientation:landscape) and (max-height:540px){.ctc:not(:has(#callMsgs)){display:grid;grid-template-columns:minmax(0,262px) minmax(0,1fr);gap:12px;align-items:start}.ctcTop{position:sticky;top:0}.ctcList .ctcH:first-child{margin-top:-4px}.ctcSeg{max-width:262px}.ctc:not(:has(#callMsgs)):has(>.ctcNone:only-child){display:block}.ctcSeg:has(+.ctc>.ctcNone:only-child){max-width:none}}
 /* 📇 end of Contacts */

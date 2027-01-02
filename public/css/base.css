@@ -365,7 +365,7 @@ textarea{font:inherit;color:var(--ink);background:var(--paper3);border:2px solid
 .rar1{color:#8a8a8a}.rar2{color:#2e9e3a}.rar3{color:#1d7fd6}.rar4{color:#9a45d6}.rar5{color:#e07b00}
 .rar6{background:linear-gradient(90deg,#ffb52e,#ffe08a,#ffb52e);-webkit-background-clip:text;background-clip:text;color:transparent}
 .rtag{display:inline-block;font-size:10px;padding:1px 6px;border-radius:8px;color:#fff;margin-left:4px;vertical-align:middle}
-.rtag.r1{background:#8a8a8a}.rtag.r2{background:#2e9e3a}.rtag.r3{background:#1d7fd6}.rtag.r4{background:#9a45d6}.rtag.r5{background:#e07b00}.rtag.r6{background:linear-gradient(100deg,#a81d4a,#d8303c 55%,#c9620a)}
+.fkPc .rtag{padding:2px 9px;border-radius:10px;font-size:12.5px;line-height:1.4}.rtag.r1{background:#8a8a8a}.rtag.r2{background:#2e9e3a}.rtag.r3{background:#1d7fd6}.rtag.r4{background:#9a45d6}.rtag.r5{background:#e07b00}.rtag.r6{background:linear-gradient(100deg,#a81d4a,#d8303c 55%,#c9620a)}
 .tchips{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}.tchips span{font-size:12px;padding:2px 8px;border-radius:10px;background:#0000000d;border:1px solid #0001}
 #mailTo,#mailText{width:100%;box-sizing:border-box;margin:4px 0}
 #mailText{min-height:70px}

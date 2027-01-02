@@ -82,9 +82,9 @@ FKPOP.mkSell = q => {
   const sug = mkN(id) ? Math.max(1, m.best - 1) : mkRef(id), pr = q.pr || sug, k = clamp(q.n || n, 1, n), full = (me.listings || []).length >= MK_MAX;
   if (LOCKS.has(id)) return `${mkHead(id, `<span>มี ${n} ชิ้น</span>`)}<p class="mkLa">คุณล็อกของชิ้นนี้ไว้ ปลดล็อกในกระเป๋าก่อนถึงจะขายได้</p></div>`;
   return `${mkHead(id, `<span>มี ${n} ชิ้น</span>${mkN(id) ? `<span>คนอื่นขายถูกสุด ${money(m.best)}</span>` : '<span>ยังไม่มีใครขาย</span>'}`)}</div><div class="mkBox"><label>ขายกี่ชิ้น</label>${mkStep(id, k, n)}</div>
-    ${m.bp ? `<div class="mkWay buy"><span><b>มีคนหาอยู่ ให้ชิ้นละ ${money(m.bp)}</b><small>ได้ทันทีราว <em data-mk="fill"></em></small></span><button class="primary" data-m="${svJ({ fn: 'mkFill', st, item: id, max: n })}">ขายให้เลย</button></div>` : ''}
+    <div class="mkWs">${m.bp ? `<div class="mkWay buy"><span><b>มีคนหาอยู่ ให้ชิ้นละ ${money(m.bp)}</b><small>ได้ทันทีราว <em data-mk="fill"></em></small></span><button class="primary" data-m="${svJ({ fn: 'mkFill', st, item: id, max: n })}">ขายให้เลย</button></div>` : ''}
     <div class="mkWay best"><span><b>วางขายให้ผู้เล่น</b><small>ขายหมดได้ <em data-mk="list"></em></small></span><div class="mkPr"><small>ชิ้นละ</small><button data-m="${svJ({ fn: 'mkAdj', f: 'lp_' + id, k: .9 })}" aria-label="ลด 10%">−</button><input id="lp_${id}" type="number" inputmode="numeric" min="1" value="${pr}"><button data-m="${svJ({ fn: 'mkAdj', f: 'lp_' + id, k: 1.1 })}" aria-label="เพิ่ม 10%">+</button><button class="w" data-m="${svJ({ fn: 'mkAdj', f: 'lp_' + id, set: mkRef(id) })}">ราคาตลาด</button></div><button class="primary" data-m="${svJ({ fn: 'mkList', st, item: id, max: n })}" ${full ? 'disabled' : ''}>${full ? 'แผงเต็มแล้ว 8 ช่อง' : 'วางขาย'}</button></div>
-    <div class="mkWay"><span><b>ขายให้เจ๊ศรี ชิ้นละ ${money(mkNpcSum(id, 1))}</b><small>ได้ทันทีราว <em data-mk="npc"></em></small></span><button data-m="${svJ({ fn: 'npcSell', st, item: id, max: n })}">ขายเลย</button></div>`;
+    <div class="mkWay"><span><b>ขายให้เจ๊ศรี ชิ้นละ ${money(mkNpcSum(id, 1))}</b><small>ได้ทันทีราว <em data-mk="npc"></em></small></span><button data-m="${svJ({ fn: 'npcSell', st, item: id, max: n })}">ขายเลย</button></div></div>`;
 };
 FKPOP.mkBid = q => {
   const id = G.items[q.id] ? q.id : '', st = mkSt(), s = (q.q || '').trim();

@@ -105,6 +105,6 @@ html body #panel#panel#panel#panel#panel #panelBody :is(.nwGo,.npB.sm,.pcBio,.pc
 html body #panel#panel#panel#panel .phBar button::after{content:'';position:absolute;inset:-12px -8px}
 @media(max-height:520px){html body #panel#panel#panel#panel#panel #panelBody .ow .hgB{height:104px}}
 html body #panel#panel#panel#panel#panel:not(.soc) #panelBody :is(.mkAsk,.hiN) button{flex:none;padding:5px 15px!important;border:0!important;border-radius:13px!important;background:linear-gradient(#55ab4b,#3d8c3b)!important;box-shadow:inset 0 1.5px 0 #a4dc93,0 3px 0 #27642b!important;color:#fff!important;font-weight:700!important;text-shadow:0 1px 1px #1d4d2199!important}html body #panel#panel#panel#panel#panel:not(.soc) #panelBody :is(.mkAsk,.hiN) button:active{transform:translateY(2px)}
-html body #panel#panel#panel#panel#panel:not(.soc) #panelBody .fk.sf.auto>.mkAsk:first-child{margin-top:44px}
+html body #panel#panel#panel#panel#panel:not(.soc) #panelBody .fk.sf.auto>.mkAsk:first-child{margin-top:44px}html body #panel#panel#panel#panel#panel:not(.soc) #panelBody .fk.sf:not(.auto)>.mkAsk:first-child{margin-right:60px}
 #runHelp:empty{display:none}
 @media(orientation:landscape) and (max-height:520px){.wdA .ppl{height:118px}.ow-pier:has(.fbar)>:is(.owS,[class^=owS]),.ow-pier:has(.fbar) .rwJ{display:none}}

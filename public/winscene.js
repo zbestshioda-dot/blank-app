@@ -18,8 +18,8 @@ function owHero(kind, stf, ic) {
   if (pk && TACHIE.has(pk)) return owStrip(bg, `<img src="${tcSrc(pk, 'h')}" alt="" draggable="false"><p${t}><b>${esc(stf ? stf.name.replace(/\s*\(.*$/, '') : nm0)}</b>${esc((stf ? stf.line(me) : say0).trim())}</p>${stf && TTS_ON && FX.opts.voice ? `<button class="ttsBtn" data-tts="${esc(stf.line(me))}" data-who="${stf.id}" aria-label="ฟังเสียง">🔊</button>` : ''}`);
   return pic ? owStrip(bg, `<img class="th" src="assets/${pic}.webp" alt="" draggable="false">`, 'sm') : ic ? owStrip(bg, `<i class="owI">${ic}</i>`, 'sm') : '';
 }
-// one waiting picture (the words in OW_WAIT = 'กำลัง' + 'โหลด' or 'เปิดฟีด', written as codes so lang_missing does not take the rule for a text) for every window that first asks the server (they showed one grey line on an empty page)
-const OW_WAIT = /<(p|div) class="(?:fkNo|sub|gstN|psN|lwNo|wkN|tcN|ckN|psNo)">\u0e01\u0e33\u0e25\u0e31\u0e07(?:\u0e42\u0e2b\u0e25\u0e14|\u0e40\u0e1b\u0e34\u0e14\u0e1f\u0e35\u0e14)[^<]{0,12}<\/\1>/g, OW_LOAD = `<div class="owW"><img src="${tcSrc('fah', 'h')}" alt="" draggable="false"><i></i><i></i><i></i><small>รอแป๊บนะ กำลังหยิบมาให้</small></div>`;
+// one waiting picture (the words in OW_WAIT = 'กำลัง' + 'โหลด', 'เปิด', 'เดินไป' or 'จุดคบ', written as codes so lang_missing does not take the rule for a text) for every window that first asks the server (they showed one grey line on an empty page)
+const OW_WAIT = /<(p|div) class="(?:fkNo|sub|gstN|psN|lwNo|wkN|tcN|ckN|psNo)">\u0e01\u0e33\u0e25\u0e31\u0e07(?:\u0e42\u0e2b\u0e25\u0e14|\u0e40\u0e1b\u0e34\u0e14|\u0e40\u0e14\u0e34\u0e19\u0e44\u0e1b|\u0e08\u0e38\u0e14\u0e04\u0e1a)[^<]{0,16}<\/\1>/g, OW_LOAD = `<div class="owW"><img src="${tcSrc('fah', 'h')}" alt="" draggable="false"><i></i><i></i><i></i><small>รอแป๊บนะ กำลังหยิบมาให้</small></div>`;
 // a page with little on it is as high as what is on it (pages with tabs keep their height: the tabs must not move under the finger)
 function owFit(body) {
   const f = body.querySelector('.fk:not(.auto)'), sh = body.closest('.sheet'), l = f?.lastElementChild; if (!l || f.querySelector('.fkTabs,.owW') || f.matches('.ow')) return;

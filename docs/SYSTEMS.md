@@ -234,7 +234,7 @@ Where a line names one of the big files that were cut again on 26 Dec, find the 
 - `calendar.js` (📅)
 - `coupleview.js` (💞)
 - `social.js` (📘 lifebook: blue + white, user-set; a post without a picture = its writer on a small stage); look = public/css/phone_windows.css
-- **Buttons + pop-ups of the phone windows** (`.fk`, `#fkPop`): the base rule `.fk button{min-width:0;min-height:0}` (folks.css) is NOT `!important` any more, so a window's own button size works as written; the general tap rule in hud_nlt.css skips `.fk *`. Phone on its side: phone_windows.css shrinks the pictures and keeps the row with the green button in view (`position:sticky`). popcards.css dresses every `.hatchPop` except the gacha stage (`.gcPop`): a new full-screen stage needs the same `:not()`.
+- **Buttons + pop-ups of the phone windows** (`.fk`, `#fkPop`): the base rule `.fk button{min-width:0;min-height:0}` (folks.css) is NOT `!important` any more, so a window's own button size works as written; the general tap rule in hud_nlt.css skips `.fk *`. Phone on its side: phone_windows.css shrinks the pictures and keeps the row with the green button in view (`position:sticky`). popcards.css dresses every `.hatchPop` except the gacha stage (`.gcPop`): a new full-screen stage needs the same `:not()`. A page that waits for the server writes `<p class="fkNo">กำลังโหลด…</p>` (or กำลังเปิด / เดินไป / จุดคบ…): `OW_WAIT` (winscene.js) turns it into the waiting picture.
 - the sixteen windows of 24 Dec, same pieces: `mailview.js` (✉️)
 - `gangview.js` (🏴 gang: tabs, bank, party, members)
 - `petview.js` (🐾)
