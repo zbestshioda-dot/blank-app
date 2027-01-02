@@ -1,7 +1,7 @@
 'use strict';
 // 🧑‍🤝‍🧑 players the town plays by itself (2 Jan, owner): real accounts (a.ai) that start with nothing and grow by what they do. No shortcuts: every step and every press goes through onMessage like a phone's.
 // Here: who they are, when they come and go, how they walk, how they make up their mind. What they can do = mategoals.js, what they learn from real players = matelearn.js (sums, no names; saved in meta.mates.L).
-// Never in a number, a rank, a record, a prize or the "ออนไลน์" count: whoever lists people asks town.people() (no a.ai in it). They write nothing and trade nothing. An admin sees 🤖 on the profile. ON = false: all go home.
+// Never in a number, a rank, a record, a prize or the God page (the "ออนไลน์" number players see does count them: owner, 2 Jan): whoever lists people asks town.people() (no a.ai in it). They write nothing and trade nothing. An admin sees 🤖 on the profile. ON = false: all go home.
 const D = require('./data'), G = require('./mategoals'), ML = require('./matelearn'), STEPS = require('./steps'), crypto = require('crypto');
 // MATES=0 switches them off; MATES_FAST=8: thinks, waits and comes in 8 times faster (tests)
 const ON = process.env.MATES !== '0', FAST = +process.env.MATES_FAST || 1, BUSY = 12, MIN_ = 60e3, H = 3600e3, { ST, GOALS } = G, ROOM = Object.fromEntries(D.ROOMS.map(r => [r.id, r])), rnd = (a, b) => a + Math.random() * (b - a), pick = L => L[Math.floor(Math.random() * L.length)];
