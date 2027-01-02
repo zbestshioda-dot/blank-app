@@ -110,7 +110,7 @@ module.exports = town => {
       const rate = (s.type === 'market' ? FARM.npcRate(it, NPC_BUY) : s.type === 'fishclub' ? FISH_RATE : 0.5) * (bidTop ? .5 : 1);   // the fish club pays far better than the market's NPC
       let total = 0;
       const own = a.career === 'merchant' && it.kind === 'goods' || a.career === 'chef' && it.kind === 'meal' ? msat(a, id) : null;   // a merchant's restock sales only press their own price, not everyone's
-      for (let i = 0; i < q; i++) { if (own) { total += npcBuyPrice(a, id, rate) * own[0]; own[0] = Math.max(0.55, own[0] * 0.985); } else { total += npcBuyPrice(a, id, rate); market[id].mult = Math.max(0.4, market[id].mult * 0.985); } }
+      for (let i = 0; i < q; i++) { if (own) { total += npcBuyPrice(a, id, rate) * own[0]; own[0] = Math.max(0.55, own[0] * 0.985); } else { total += npcBuyPrice(a, id, rate); if (!a.ai) market[id].mult = Math.max(0.4, market[id].mult * 0.985); } }
       addItem(a, id, -q);
       if (a.career === 'chef' && it.kind === 'meal') total += CHEF.lvBonus(chefM(id), total, q, jobPay(a));   // 5 ธ.ค.: the level bonus counts the cook's fee only, not the ingredients
       else if ({ merchant: 'goods', farmer: 'crop' }[a.career] === it.kind && !it.ranch || a.career === 'rancher' && it.ranch) total *= jobPay(a) * (a.career === 'rancher' ? 1 + boost(a, 'rancher') : 1);   // your own trade's goods sell better the higher your job level
