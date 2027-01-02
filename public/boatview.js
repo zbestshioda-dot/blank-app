@@ -3,12 +3,12 @@
    (part of game.js: `//#part boatview.js`; looks = css/boatview.css, tiles and the big button from css/seaboat.css) */
 let HBV = null, HBP = {};   // what the server says: { i, st, w, need, n, all, marks, say } · what is picked: { kind: how many }
 const hbSt = () => HBV ? HBV.st : G.sea?.hb ? G.sea.hb.st : -1;   // -1 = not open for this player: the boat is whole and he says nothing, as ever
-const hbHides = () => hbSt() < 0, hbSrc = n => `assets/bld/${n > 2 ? 'd_ferry0' : 'd_boat' + n}.webp?v=1`, HB_I = [];
+const hbHides = () => hbSt() < 0, hbPic = n => n > 2 ? 'd_ferry0' : 'd_boat' + n, hbSrc = n => seaSrc(hbPic(n)) || `assets/bld/${hbPic(n)}.webp?v=2`, HB_I = new Map();   // (snow on it in winter)
 const HB_STEP = ['ตัวเรือ', 'หลังคา', 'ตะเกียง', 'ออกเรือ'];
 const HB_K = { wood: 'เก็บผัก หรือทำภารกิจอาชีพ', cloth: 'ทำภารกิจอาชีพ', shell: 'ตกปลา', crystal: 'ตกปลา เก็บผัก หรือลงถ้ำสมบัติ', in_cu: 'ขุดแร่ในป่าพิษ แล้วถลุงที่โรงช่าง' };
 // in town the boat is drawn as far as it is mended; false = draw it the ordinary way
 function hbDraw(e, X, Y, bob) {
-  const s = hbSt(); if (s < 0 || s > 2 || e.x > 300) return false; const im = HB_I[s] ||= Object.assign(new Image(), { src: hbSrc(s) }); if (!im.naturalWidth) return true;
+  const s = hbSt(); if (s < 0 || s > 2 || e.x > 300) return false; const u = hbSrc(s); let im = HB_I.get(u); if (!im) { HB_I.clear(); HB_I.set(u, im = Object.assign(new Image(), { src: u })); } if (!im.naturalWidth) return true;
   const w = im.naturalWidth / 120 * TS, h = im.naturalHeight / 120 * TS; ctx.drawImage(im, e.x * TS + X - w / 2, (e.y + bob) * TS + Y - h, w, h); return true;   // 624 px wide = 5.2 tiles, like d_ferry0
 }
 function hbSign(s, px, py) { const ok = hbSt() > 3; s.label = ok ? 'ออกเรือ' : 'ซ่อมเรือ'; s.icon = ok ? '🏮' : '🔨'; if (near?.id !== s.id) signWhat(s.label, !ok && HBV?.all ? `${HBV.n}/${HBV.all}` : '', px, py + TS * .9, 'rgba(24,92,104,.95)'); }   // (below the pier, over his boat)

@@ -1,42 +1,32 @@
 #!/usr/bin/env python3
-"""⛵ The hooded man's boat while it is being mended (public/boatview.js): d_boat0 (wrecked), d_boat1 (hull whole), d_boat2 (roof on, no lantern yet); the finished boat = d_ferry0.
-Made of d_ferry0 itself until Codex has drawn them (docs/design/sea_prompts.md, section 7): with tools/sheets/new/sv_hoodboat.png there (3 cells in a row) they are cut from it."""
-import os
+"""⛵ The hooded man's boat while it is being mended (public/boatview.js): d_boat0 (wrecked), d_boat1 (hull whole), d_boat2 (roof on, an empty hook); the finished boat = d_ferry0.
+Cut from Codex's sheet tools/sheets/new/sv_hoodboat.png (2 Jan, 3 cells, clear ground) to the size and mooring of d_ferry0, and once more with snow for winter. Also takes the purple left of an old pink ground off the d_ferry pictures."""
+import glob
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
-B, SH = 'public/assets/bld/', 'tools/sheets/new/sv_hoodboat.png'
-W, H, BX = 624, 410, (161, 0, 462, 410)   # the canvas of d_ferry0 and where the boat stands in it: the same mooring for all
-INK = (43, 22, 16, 255)
+from PIL import Image, ImageFilter
+from sea_art import snow
+B, SW, SH = 'public/assets/bld/', 'public/assets/season/w/', 'tools/sheets/new/sv_hoodboat.png'
+W, H, MID = 624, 410, 300   # the canvas of d_ferry0 and its stem post: every stage is moored in the same place
+CUT = [(60, 520, 278), (540, 1000, 768), (1010, 1500, 1246)]   # each boat's columns on the sheet, and its stem post
+KX, KY = .69, 409 / 618   # its hull as wide and as high as the finished one's
 
 
-def save(im, n):
-    c = Image.new('RGBA', (W, H)); c.alpha_composite(im, (BX[0], H - im.height)); c.save(f'{B}d_boat{n}.webp', quality=90, method=6)
+def stage(s, x0, x1, mid):
+    c = s.crop((x0, 0, x1, s.height)); b = c.getbbox(); c = c.crop(b); c = c.resize((round(c.width * KX), round(c.height * KY)), Image.LANCZOS)
+    a = np.array(c); a[..., 3] = np.where(a[..., 3] > 110, 255, 0); o = Image.new('RGBA', (W, H)); o.alpha_composite(Image.fromarray(a), (round(MID - (mid - x0 - b[0]) * KX), H - c.height)); return o
 
 
-def rim(im, r=2):   # the dark line round what was cut
-    a = im.getchannel('A').point(lambda v: 255 if v > 90 else 0); big = a.filter(ImageFilter.MaxFilter(r * 2 + 1)); o = Image.new('RGBA', im.size, INK); o.putalpha(big); o.alpha_composite(im); return o
-
-
-def made():
-    boat = Image.open(B + 'd_ferry0.webp').convert('RGBA').crop(BX); w, h = boat.size; mid = 137
-    roof = boat.copy(); left = boat.crop((0, 0, 2 * mid - 228, h)).transpose(Image.FLIP_LEFT_RIGHT)   # without the lantern: its side = the other side turned over
-    clear = Image.new('RGBA', (w - 228, h)); roof.paste(clear, (228, 0)); roof.alpha_composite(left, (228, 0)) if left.width + 228 <= w else roof.alpha_composite(left.crop((0, 0, w - 228, h)), (228, 0))
-    hull = roof.copy(); m = Image.new('L', (w, h), 255); ImageDraw.Draw(m).polygon([(0, 0), (w, 0), (w, 186), (262, 186), (246, 168), (218, 152), (180, 142), (137, 136), (94, 142), (56, 152), (28, 168), (12, 186), (0, 186)], fill=0)
-    a = np.minimum(np.array(hull)[..., 3], np.array(m)); hull.putalpha(Image.fromarray(a)); man = roof.crop((88, 126, 188, 200)); mk = Image.new('L', man.size, 0); ImageDraw.Draw(mk).polygon([(50, 6), (68, 14), (80, 38), (84, 74), (16, 74), (20, 38), (32, 14)], fill=255)
-    hull.paste(man, (88, 126), Image.fromarray(np.minimum(np.array(mk), np.array(man)[..., 3]))); hull = rim(hull)
-    bad = hull.copy(); d = ImageDraw.Draw(bad)
-    for P in ([(48, 262), (82, 284), (98, 318), (74, 330), (52, 306), (38, 282)], [(172, 300), (206, 286), (226, 262), (232, 280), (214, 312), (186, 334)], [(104, 352), (126, 346), (130, 384), (112, 378)]):
-        d.polygon(P, fill=(34, 20, 18, 255), outline=INK[:3]); d.line([P[0], P[2]], fill=(122, 72, 42, 255), width=6)
-    d.line([(34, 250), (92, 236)], fill=INK, width=13); d.line([(34, 250), (92, 236)], fill=(186, 128, 76, 255), width=8); bad = bad.rotate(-7, Image.BICUBIC, expand=True).crop((0, 0, 330, 380)).resize((301, 347), Image.LANCZOS)
-    a = np.array(bad); y = np.arange(a.shape[0])[:, None]; x = np.arange(a.shape[1])[None]; a[..., 3] = np.where(y > 318 + 4 * np.sin(x / 13), 0, a[..., 3]); bad = Image.fromarray(a)
-    return bad, hull, roof
+def winter(im):   # snow on top, with the same dark line round it as the rest
+    a = np.array(snow(im, 20)); inn = np.array(Image.fromarray(np.where(a[..., 3] > 128, 255, 0).astype('uint8')).filter(ImageFilter.MinFilter(5))) > 0; a[(a[..., 3] > 128) & ~inn & (a[..., 2] > 200), :3] = (43, 22, 16); return Image.fromarray(a)
 
 
 def main():
-    if os.path.exists(SH):
-        s = Image.open(SH).convert('RGBA'); cw = s.width // 3; L = [s.crop((i * cw, 0, i * cw + cw, s.height)) for i in range(3)]; L = [c.crop(c.getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox()) for c in L]; k = (BX[2] - BX[0]) / L[2].width; L = [c.resize((round(c.width * k), round(c.height * k)), Image.LANCZOS) for c in L]
-    else: L = made()
-    for i, im in enumerate(L): save(im, i)
+    s = Image.open(SH).convert('RGBA'); a = np.array(s); a[a[..., 3] < 60] = 0; s = Image.fromarray(a)
+    for i, c in enumerate(CUT):
+        im = stage(s, *c); im.save(f'{B}d_boat{i}.webp', quality=90, method=6); winter(im).save(f'{SW}d_boat{i}.webp', quality=90, method=6)
+    for p in glob.glob(B + 'd_ferry?.webp') + glob.glob(SW + 'd_ferry?.webp'):
+        a = np.array(Image.open(p).convert('RGBA')); r, g, b = (a[..., k].astype(int) for k in range(3)); bad = (a[..., 3] > 0) & (r - g > 22) & (b - g > 22)
+        if bad.sum() > 200: a[bad, :3] = (43, 22, 16); Image.fromarray(a).save(p, quality=92, method=6); print(p, bad.sum())
 
 
 if __name__ == '__main__': main()

@@ -98,7 +98,7 @@ Cell 2, hull mended: the hull is whole, a few planks are newer and lighter, no r
 Cell 3, roof on: whole hull and the same cream cloth roof as in the attached picture, an empty iron hook where the lantern will hang.
 Flat solid #FF00FF background, no water, no shadow, no text.
 ```
-ตอนนี้เกมใช้ภาพชั่วคราวที่ดัดจากเรือเดิม (`tools/boat_art.py`) ได้แผ่นนี้แล้วรันสคริปต์เดิม ภาพเปลี่ยนให้เอง
+**ใส่เกมแล้ว 2 ม.ค.** (`tools/boat_art.py` ตัดจากแผ่นนี้ พร้อมฉบับหิมะ)
 
 ## ดูก่อนรับ
 เส้นหนาเท่ากันทุกแผ่น · หน้าตรงไม่เอียง · ไม่มีตัวหนังสือ · ไม่มีขอบชมพู · บ้าน 3 หลังดูเป็นบ้านคนละคน · หลังที่ปิดไว้ดูเศร้า ไม่น่ากลัว

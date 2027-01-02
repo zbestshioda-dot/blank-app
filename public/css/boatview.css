@@ -1,8 +1,8 @@
 /* ⛵ the hooded man's boat being mended (public/boatview.js); the rest of its looks = seaboat.css */
-.hbH{height:226px}.hbB{position:absolute;left:50%;bottom:-14px;height:226px;width:auto;transform:translateX(-76%);animation:hbB 3.6s ease-in-out infinite}@keyframes hbB{50%{transform:translateX(-76%) translateY(5px) rotate(-.7deg)}}
+.hbH{height:226px}.hbB{position:absolute;left:50%;bottom:7px;height:212px;width:auto;transform:translateX(-76%);animation:hbB 3.6s ease-in-out infinite}@keyframes hbB{50%{transform:translateX(-76%) translateY(5px) rotate(-.7deg)}}
 .sbH.hbH p,.sbH.hbH:not(.z) p{left:58%;right:14px;top:66px;bottom:auto;width:auto;max-width:280px;border-radius:14px 14px 14px 4px}
 .hbL ol{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 0;padding:0}.hbL li{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13.5px;font-weight:600;color:#c5eee8}
 .hbL i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:2px dashed #7fc0bd;box-sizing:border-box;font-style:normal;font-weight:700;font-size:14px}.hbL .ok{color:#fff}.hbL .ok i{border:0;background:#4a9a45;color:#fff}.hbL .on{color:#ffe7a3}.hbL .on i{border:0;background:#e0a021;color:#fff}
 .hbG{grid-template-columns:repeat(auto-fill,minmax(148px,1fr))}.hbI .fkBar{display:block;width:calc(100% - 16px);margin:5px 0 3px}.hbI small{min-height:2.6em;line-height:1.3;padding:0 4px;text-wrap:balance}.hbI.ok{background:#eff7e0}.hbI.no{opacity:1}
 @media(max-width:380px){.hbG{grid-template-columns:repeat(2,1fr)}}@media (prefers-reduced-motion:reduce){.hbB{animation:none}}
-@media(min-aspect-ratio:1/1) and (max-height:520px){.hbH,.sbH.hbH:not(.z){height:150px}.hbB{height:150px}.sbH.hbH p,.sbH.hbH:not(.z) p{top:22px;right:66px}}
+@media(min-aspect-ratio:1/1) and (max-height:520px){.hbH,.sbH.hbH:not(.z){height:150px}.hbB{height:140px}.sbH.hbH p,.sbH.hbH:not(.z) p{top:22px;right:66px}}
