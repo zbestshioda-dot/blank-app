@@ -46,7 +46,9 @@ const standAt = s => ({ st: s.id });
 // 🛒 what a counter sells → [command, what, LC, 'kind of the lasting things'] that this player would pick there; small things only, the big wishes are `buy`
 const some = (kind, a, max) => { const L = SHOP[kind].filter(k => price[kind](k) <= a.money * max && !has(a, kind, k)); return L.length ? pick(L) : ''; };
 const dish = f => a => { const k = pick(Object.keys(D.ITEMS).filter(k => f(D.ITEMS[k]) && D.ITEMS[k].eat?.hunger && D.ITEMS[k].base <= a.money * .2)); return k && ['buy', { item: k, qty: 1 + Math.floor(Math.random() * 2) }, k]; };
+const hairdo = (a, cats = ['hair', 'hair', 'hs', 'hs', 'hs', 'face']) => { const c = pick(cats), k = pick(Object.keys(D.LOOKS[c]).filter(k => { const x = D.LOOKS[c][k]; return !x.gems && !x.adm && k !== a.look?.[c] && (x.price || 0) <= a.money * .35; })); return k && ['buy', { cat: c, id: k }, k, c]; };   // 💇 colour, cut or face: paid for, or one they have
 const SELL = {
+  barber: a => hairdo(a),
   cstore: a => { const k = pick(D.CSTORE.items.filter(k => D.ITEMS[k].base * 3 <= a.money * .2 && !(k === 'umbrella' && a.inv?.umbrella))); return k && ['buy', { item: k, qty: k === 'umbrella' ? 1 : 1 + Math.floor(Math.random() * 3) }, k]; },
   bakery: dish(x => x.bake), restaurant: dish(x => x.menu),
   hospital: a => { const k = ['painkiller', 'medkit'].find(k => !a.inv?.[k] && D.ITEMS[k].base <= a.money * .2); return k && ['medbuy', { item: k }, k]; },   // one in the bag, just in case
@@ -55,7 +57,7 @@ const SELL = {
   plantshop: a => { const k = a.hown && pick(SHOP.plant.filter(k => D.FURNITURE[k].price <= a.money * .2 && !has(a, 'furn', k))); return k && ['buy', { item: k }, k, 'furn']; },
 };
 function* counter(b, s) {
-  const a = b.a, w = SELL[s.type]?.(a); if (!w) return; const [act, m, id, kind] = w, n = () => kind ? +has(a, kind, id) : a.inv?.[id] || 0, had = n(), lc = a.money; b.act(s.id, act, m); yield { wait: rnd(1.2, 4) };
+  const a = b.a, w = SELL[s.type]?.(a); if (!w) return; const [act, m, id, kind] = w, n = () => D.LOOKS[kind] ? +(a.look?.[kind] === id) : kind ? +has(a, kind, id) : a.inv?.[id] || 0, had = n(), lc = a.money; b.act(s.id, act, m); yield { wait: rnd(1.2, 4) };
   if (n() > had) { if (kind === 'furn') a.ai.put = [...(a.ai.put || []), id].slice(-6); } else if (!had) b.fail('buy:' + s.type, `ซื้อ ${id} ที่${s.label || s.id}ไม่ได้${a.money < lc ? ' แต่เงินถูกหัก' : ''}`, a.money < lc - 20);
 }
 // name → { at: where it is found out, ready: can it be done now, run }
@@ -106,6 +108,9 @@ const GOALS = {
       if (!(a.house >= 0) || b.area() !== 'yard' + a.house) return; const d = 'ydoor' + a.house; yield { st: d }; b.say({ t: 'enter', st: d }); yield { wait: 2 }; if (!QS.inHouse(b)) return void b.fail('home', 'กลับถึงบ้านแล้วเข้าประตูบ้านไม่ได้'); }
     const R = D.houseRect(HU.lvOf(a, D.HOME_LV)); for (const k of a.ai.put.splice(0)) for (let i = 0; i < 12 && !(a.fpos?.[k]?.length > 1); i++) { b.say({ t: 'hplace', k, fl: 1, x: rnd(R.x0 + .8, R.x1 - .8), y: rnd(R.y0 + 1.3, 9.4) }); yield { wait: rnd(.8, 2) }; }
     yield { wait: rnd(10, 120) }; yield { go: ['town', ...b.spot()] }; } },
+  // 💇 the barber: a new colour or cut every few days; 👗 another outfit of their own, now and then
+  hair: { at: ['barber'], ready: a => !(a.ai.hr > Date.now()) && a.money > 1500, *run(b) { const s = ST.barber; yield standAt(s); if (b.area() !== s.area) return; yield { wait: rnd(5, 25) }; yield* counter(b, s); b.a.ai.hr = Date.now() + rnd(8, 120) * 3600e3; } },
+  dress: { menu: 1, ready: a => (a.outfits || []).length > 1 && !(a.ai.dr > Date.now()), *run(b) { const a = b.a; yield { wait: rnd(4, 15) }; b.say({ t: 'look', outfit: pick(a.outfits.filter(k => k !== a.outfit)) }); a.ai.dr = Date.now() + rnd(3, 40) * 3600e3; yield { wait: 1 }; } },
   // 📱 windows that open anywhere: found one after another by pressing around
   mail: { menu: 1, ready: a => (a.mail || []).some(x => !x.read || x.gift && !x.got), *run(b) { const a = b.a; yield { wait: rnd(2, 6) }; for (const x of [...(a.mail || [])]) if (x.gift && !x.got && !x.gift.pick) { b.say({ t: 'mailclaim', id: x.id }); yield { wait: rnd(1, 3) }; } b.say({ t: 'mailread' }); } },
   gems: { menu: 1, ready: a => (a.ach || []).some(x => !(a.achGot || []).includes(x)), *run(b) { yield { wait: rnd(2, 6) }; b.say({ t: 'achclaim', id: 'all' }); yield { wait: 1 }; } },
