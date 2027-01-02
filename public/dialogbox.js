@@ -53,6 +53,7 @@ const TALK = {
 let dlgQ = null;
 function dlgFace(face, npc, px) {   // px: draw at this size (small list icons) instead of the dialog size
   const z = px || (innerWidth <= 600 ? 96 : 120);
+  if (typeof face === 'string' && face.startsWith('sf:')) return `<img class="dlgPic dlgTc dlgSf" data-m="${face.slice(-1)}" src="${sfPort(face.slice(3, -2), face.slice(-1))}" alt="" draggable="false">`;   // 🐚 the four on the water
   if (typeof face === 'string' && face.startsWith('pic:')) { const b = px || (innerWidth <= 600 ? 160 : 200); return `<i class="dlgPic dlgImg" style="width:${b}px;height:${b}px;background-image:url(assets/pics.webp?v=${PICS_V});${picPos(face.slice(4), b)}"></i>`; }
   if (typeof face === 'string' && face.startsWith('tc:')) { const [, k, m] = face.split(':'); return px ? dlgFace('pic:' + k, npc, px) : `<img class="dlgPic dlgTc" data-m="${m}" style="${tcFit(k)}" src="${tcSrc(k, m)}" alt="" draggable="false">`; }
   if (typeof face === 'string' && face.startsWith('an:') && ANI) { const [, k, m] = face.split(':'), b = px || (innerWidth <= 600 ? 190 : 240); return `<i class="dlgPic dlgAni" style="width:${b}px;height:${b}px;${aniBg(k, m, b)}"></i>`; }

@@ -356,6 +356,7 @@ function drawGym(p, gk, px, py, k, H, t) {
   if (gk !== 'yoga') { ctx.globalAlpha = .8; ctx.fillStyle = '#8fd3ff'; const d = (ph * 1.3) % 1; ctx.beginPath(); ctx.ellipse(px + TS * .22, py - H * (gk === 'bench' ? .35 : .95) + d * TS * .5, 2, 3, 0, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }   // a sweat drop
 }
 function drawCharTo(g, p, fx, fy, k, view, step, faceLeft, seated, asleep) {
+  if (p.sf && sfChar(g, p, fx, fy, k, view, step, faceLeft, seated)) return;   // 🐚 drawn whole, each their own sheet (seafolk.js)
   // outfits (job clothes, reward outfits) are whole sheets; only the hair colour is applied on top
   const ofd = G?.outfitDefs?.[p.of], sheet0 = OUTFIT_SHEET[ofd?.base || p.of], sheet = sheet0 && (p.og || p.g) === 'f' && CH_ATLAS.rows[`f${sheet0}:down0`] !== undefined ? 'f' + sheet0 : sheet0,   // women's uniform when there is one
     outfit = sheet && CH_ATLAS.rows[`${sheet}:down0`] !== undefined ? sheet + ':' : p.g === 'f' && CH_ATLAS.rows['f:down0'] !== undefined ? 'f:' : '';   // women have their own base sprite

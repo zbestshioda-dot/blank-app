@@ -13,9 +13,7 @@ const sbtCo = n => `<span class="sbC"><img src="assets/bld/sv_cowrie.webp?v=2" a
 function sbtPic(n, w, h) {   // a piece of the village's own sheet, as big as it fits
   svLoad(); const s = SVJ?.s[n]; if (!s || !SVI?.naturalWidth) return ''; const k = Math.min(w / s[2], h / s[3]); return `<i class="sbB" style="width:${s[2] * k}px;height:${s[3] * k}px;background:url(${SVI.src}) -${s[0] * k}px -${s[1] * k}px/${SVI.naturalWidth * k}px auto"></i>`;
 }
-function sbtFace(p) {   // whoever keeps the boat, from the knees up
-  if (!p?.lk || !chImg) return ''; const c = document.createElement('canvas'); c.width = 130; c.height = 150; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; drawCharTo(g, { of: p.of, g: p.g, lk: p.lk, dye: p.dye }, 65, 172, 156 / CH_REF, 'front', 0); return c.toDataURL();
-}
+const sbtFace = p => p?.sf ? sfPort(p.sf, 'h') : '';   // whoever keeps the boat
 function sbtPanel() {
   const st = G.stations.find(s => s.id === panel.st); if (!panel.sb) { panel.sb = 1; SBP = {}; SBT = null; send({ t: 'sea', op: 'boat', boat: st?.boat }); }
   const [nm, pic, , what] = SBT_B[st?.boat] || SBT_B.phai; if (!SBT) return `<h2>${nm}</h2><div class="fk sb"><p class="wkN">กำลังโหลด...</p></div>`;

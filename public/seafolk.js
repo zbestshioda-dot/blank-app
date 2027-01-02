@@ -13,6 +13,23 @@ function sfMsg(m) {
   const top = () => dialog({ name: m.name, npc: m.id, instant: true, lines: [m.say, ...(m.now ? [`(กำลัง${m.now})`] : [])], choices: [{ label: 'ให้ของ · ดูความสนิท', cls: 'primary', fn: () => { dialogClose(); openPanel({ kind: 'seabond', who: m.sf }); } }, ...(m.ask ? [{ label: 'ถามเรื่องบ้านที่ปิดไว้', fn: () => { dialogClose(); scOp('ask', { id: m.sf }); } }] : []), { label: 'หมู่บ้านเป็นยังไงบ้าง', fn: more }, { label: 'ปกติทำอะไรบ้างทั้งวัน', fn: day }, { label: 'ลาก่อน', fn: dialogClose }] });
   top();
 }
+// drawn by Codex, each their own sheet (tools/sea_folk.py): steps, a sitting and a sleeping picture; drawCharTo and the faces in windows come here first. n = the picture's height standing
+const SF_ART = { samo: [101, {}], tun: [100, {}], phai: [101, {}], men: [87, {}] }, SF_V = 1, sfKey = n => ({ 'ป้าสมอ': 'samo', 'ตาทุ่น': 'tun', 'น้าพาย': 'phai', 'น้องเม่น': 'men' })[n];
+const sfPort = (id, m = 'n') => `assets/folk/sv_${id}_${m}.webp?v=${SF_V}`;
+const sfImg = id => SF_ART[id][1].im ||= Object.assign(new Image(), { src: `assets/folk/sv_${id}.webp?v=${SF_V}` });
+const sfReady = then => { const L = Object.keys(SF_ART).map(sfImg), n = L.filter(i => !i.complete); for (const i of n) i.addEventListener('load', then, { once: true }); return !n.length; };   // all four here? (if not: then() as each one comes)
+const sfNap = p => p.ac === 'nap' && !!p.sf && Math.hypot((p.x || 0) - (p.rx || 0), (p.y || 0) - (p.ry || 0)) < .05;   // lying on the planks
+function sfChar(g, p, fx, fy, k, view, step, left, seated) {
+  const A = SF_ART[p.sf]; if (!A) return false; const im = sfImg(p.sf); if (!im.naturalWidth) return true;
+  const z = k * CH_REF / A[0], snap = v => g === ctx ? Math.round(v * DPR) / DPR : v, nap = sfNap(p) && !seated, put = (sx, sy, w, h, y, hh = h) => g.drawImage(im, sx, sy, w, h, -w / 2 * z, y * z, w * z, hh * z);
+  g.save(); g.translate(snap(fx), snap(fy)); if (view === 'side' && !left && !nap) g.scale(-1, 1); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  const sx = (seated ? 1 : [1, 0, 1, 2][step % 4]) * 96, sy = { front: 0, side: 1, back: 2 }[view] * 112;
+  if (nap) put(0, 336, 128, 112, -108);
+  else if (seated && view === 'front') put(128, 336, 128, 112, -100);
+  else if (seated) { put(sx, sy, 96, 84, -95); put(sx, sy + 84, 96, 28, -11, 12); }   // on a bench seen from behind or from the side: the legs folded
+  else put(sx, sy, 96, 112, -108);
+  g.restore(); return true;
+}
 const sfNow = (D, i, h) => { const a = D[i][0], b = D[(i + 1) % D.length][0]; return a < b ? h >= a && h < b : h >= a || h < b; };
 function sfEnts(ents, vis) { for (const p of P.values()) if (p.sf && p.ac && !/nap|rod/.test(p.ac) && vis(p.rx, p.ry, 3)) ents.push([p.ry + .31, 41, { draw(X, Y) { sfTool(p, X, Y); } }]); }
 function sfTool(p, X, Y) {

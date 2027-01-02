@@ -4,7 +4,7 @@
 let SCV = null, SCP = {};   // what the server says · what is picked: { who, c }, and back: 1 = the picture lies on its face
 const scHides = s => s.c !== 'hood' && (svStep() < 5 || s.c !== 'door' && !!SCV?.c.find(x => x[0] === s.c)?.[1]), scOp = (op, o) => send({ t: 'sea', op, ...o });
 const scPress = s => scOp(s.c === 'hood' ? 'hood' : s.c === 'door' ? 'enter' : 'look', { id: s.c });
-const scFace = id => { const f = SCV?.F[id]; return f ? sbtFace(f) : ''; };
+const scFace = id => SCV?.F[id] ? sfPort(id) : '';
 const SC_INK = { samo: '#a8502c', tun: '#4f6b3a', phai: '#2c6a86', men: '#8a6410', hood: '#3f4664' };
 function scNew(m) {
   SCV = m; const then = () => { if (m.then === 'case') openPanel({ kind: 'seacase' }); else if (m.then === 'photo') { SCP.back = 0; openPanel({ kind: 'seaphoto' }); } else if (m.then === 'end') { FX.play('legend'); toast('ได้เบี้ย 1,000 กับรูปถ่ายจากบ้านที่ปิดไว้ เอาไปวางที่บ้านได้เลย', '🐚'); } };
@@ -34,9 +34,9 @@ function scShot() {
   for (let y = 0; y < 7; y++) { R(y % 2 ? '#b57648' : '#a96d43', 0, 148 + y * 15, W, 15); R('#d79a63', 0, 148 + y * 15, W, 1); R('#5f3b2c', 0, 162 + y * 15, W, 1); for (let x = (y * 67) % 110; x < W; x += 110) R('#5f3b2c', x, 148 + y * 15, 1, 15); }
   svLoad(); const s = SVJ?.s.tower; if (s && SVI?.naturalWidth) g.drawImage(SVI, s[0], s[1], s[2], s[3], 14, 10, 66, 140);
   const L = [['phai', 84, 196, 0], ['samo', 134, 206, 0], ['me', 184, 210, 0], ['tun', 236, 204, 0], ['men', 282, 214, 0]];
-  for (const [id, x, y] of L) { const f = id === 'me' ? { g: m.g, lk: m.lk } : SCV.F[id]; g.fillStyle = '#0000002e'; g.beginPath(); g.ellipse(x, y, 20, 5, 0, 0, 7); g.fill(); drawCharTo(g, { of: f.of, g: f.g, lk: f.lk }, x, y, 92 * (f.small || 1) / CH_REF, 'front', 0); }
+  for (const [id, x, y] of L) { const f = id === 'me' ? { g: m.g, lk: m.lk } : SCV.F[id]; g.fillStyle = '#0000002e'; g.beginPath(); g.ellipse(x, y, 20, 5, 0, 0, 7); g.fill(); drawCharTo(g, { of: f.of, g: f.g, lk: f.lk, sf: id === 'me' ? '' : id }, x, y, 92 * (f.small || 1) / CH_REF, 'front', 0); }
   g.fillStyle = '#1d120c70'; g.beginPath(); g.moveTo(150, H); g.lineTo(158, 236); g.quadraticCurveTo(164, 226, 174, 225); g.quadraticCurveTo(176, 214, 185, 213); g.quadraticCurveTo(194, 214, 196, 225); g.quadraticCurveTo(206, 226, 212, 236); g.lineTo(220, H); g.fill(); g.fillRect(222, 232, 3, 8); g.fillRect(217, 239, 13, 11);   // his shadow, a lantern in the hand
-  const src = c.toDataURL(); if (s && SVI?.naturalWidth) SC_PH = { key, src }; return src;
+  const src = c.toDataURL(); if (sfReady(() => panel?.kind === 'seaphoto' && refreshPanel(true)) && s && SVI?.naturalWidth) SC_PH = { key, src }; return src;
 }
 function seaphotoPanel() {
   const V = SCV; if (!V?.p) { if (!panel.sb) { panel.sb = 1; scOp('case'); } return '<h2>รูปถ่าย</h2><div class="fk sb"><p class="wkN">กำลังโหลด...</p></div>'; }

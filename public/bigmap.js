@@ -57,10 +57,10 @@ function mapPic(A, cx, cy, w) {
   return `background-image:url(assets/maps/${A.id}${k ? '_' + k : ''}.webp?v=103${k ? 's' + SEA_V : ''});background-size:${A.w / w * 100}% ${A.h / w * 100}%;background-position:${x / (A.w - w) * 100}% ${y / (A.h - w) * 100}%`;
 }
 const mapLk = p => ({ g: p.g, lk: p.look || p.lk || {}, of: p.of || '' });
-const mapFaceHtml = p => { const f = picOf(p.name); return f ? `<img src="assets/folk/${f}_h.webp?v=${FK_V}" alt="" draggable="false">` : pplFace(mapLk(p), p.name); };
+const mapFaceHtml = p => { const f = p.sf ? 'sv_' + p.sf : picOf(p.name); return f ? `<img src="assets/folk/${f}_h.webp?v=${FK_V}" alt="" draggable="false">` : pplFace(mapLk(p), p.name); };
 const MAP_FC = new Map();
 function mapFace(g, p, x, y, R) {   // the same face drawn into a round pin (a picture that is still on its way: drawn when it has come)
-  const f = picOf(p.name), put = (im, sx, sy, sw) => { g.save(); g.beginPath(); g.arc(x, y, R, 0, 7); g.clip(); g.drawImage(im, sx, sy, sw, sw, x - R, y - R, R * 2, R * 2); g.restore(); };
+  const f = p.sf ? 'sv_' + p.sf : picOf(p.name), put = (im, sx, sy, sw) => { g.save(); g.beginPath(); g.arc(x, y, R, 0, 7); g.clip(); g.drawImage(im, sx, sy, sw, sw, x - R, y - R, R * 2, R * 2); g.restore(); };
   if (f) {
     let im = MAP_FC.get(f); if (!im) { im = new Image(); im.src = `assets/folk/${f}_h.webp?v=${FK_V}`; MAP_FC.set(f, im); }
     const go = () => im.naturalWidth && put(im, im.naturalWidth * .14, im.naturalHeight * .02, im.naturalWidth * .72); im.complete ? go() : im.addEventListener('load', go, { once: true }); return;

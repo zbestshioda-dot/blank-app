@@ -9,7 +9,7 @@ function dialog(opts) {
     const line = String(opts.lines?.[0] || '');
     FX.play('greet', /😢|เศร้า|เสียใจ/.test(line) ? 'sad' : /[?？]/.test(line) ? 'ask' : /[!😊🎉]/.test(line) ? 'happy' : '');
   }
-  const pk = picOf(opts.name);
+  const pk = picOf(opts.name), sfk = !pk && sfKey(opts.name); if (sfk) { const fs = (opts.lines || ['']).map(l => `sf:${sfk}:${tcMood(l) === 'h' ? 'h' : 'n'}`); opts = { ...opts, face: fs[0], faces: fs }; }   // 🐚 two moods each (seafolk.js)
   if (pk && TACHIE.has(pk)) { const fs = (opts.lines || ['']).map(l => 'tc:' + pk + ':' + tcMood(l)); opts = { ...opts, face: fs[0], faces: fs, ani: null, lines: opts.lines && opts.lines.map(unmood) }; new Set(fs).forEach(f => { new Image().src = tcSrc(pk, f.slice(-1)); }); }   // half-body picture, mood per line (preloaded)
   else if (pk) opts = { ...opts, face: 'pic:' + pk, faces: null, ani: null, lines: opts.lines && opts.lines.map(unmood) };   // a painted picture replaces the anime / pixel face
   if (opts.lines && !pk) {   // lines may start with a mood: [n] normal [h] happy [s] surprised [a] angry — the anime portrait follows it

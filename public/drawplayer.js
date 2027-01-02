@@ -114,5 +114,5 @@ function drawPlayer(p, X, Y, t) {
   if (pose === 'rest') PFX.loop('zzz', px + TS * .3, top + TS * .25, now0, (+p.id || 0) % 7); else if (bed) PFX.loop('zzz', px - TS * .45, py0 - TS * .8, now0, (+p.id || 0) % 7);
   else if (dkLv(p) === 2) PFX.loop('dizzy', px, top + TS * .2, now0, (+p.id || 0) % 7);
   if (fxA) drawWalkAuraFront(p, px, py0, t, fxA);
-  nameAndBubble(p, px, (umb ? top - TS * .42 : top) - ((p.hh && p.hd || p.fUp) && !lying && !sitting && !fo ? TS * 1.1 : 0), mine, t);   // (🙌 above what's carried on the head)
+  nameAndBubble(p, px, (umb ? top - TS * .42 : top) + (p.sf && sfNap(p) ? H * .5 : 0) - ((p.hh && p.hd || p.fUp) && !lying && !sitting && !fo ? TS * 1.1 : 0), mine, t);   // (🙌 above what's carried on the head)
 }
