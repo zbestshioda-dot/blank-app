@@ -12,12 +12,13 @@ const SHOP = {
   fit: Object.keys(D.OUTFITS).filter(k => { const o = D.OUTFITS[k]; return o.price > 0 && !o.gems && !o.nosale && !o.adm; }),
   pet: Object.keys(D.PETS).filter(k => { const p = D.PETS[k]; return p.price > 0 && !p.gem && !p.adm && !p.bred && !p.until; }),
   furn: Object.keys(D.FURNITURE).filter(k => { const f = D.FURNITURE[k]; return f.price > 0 && f.price <= 60000 && !f.gift && !f.craft && !f.nosale && !f.multi && !f.gems && !f.gem && !['garden'].includes(f.cat); }),
+  plant: D.PLANT_INDOOR.filter(k => { const f = D.FURNITURE[k]; return f?.price > 0 && !f.gift && !f.craft && !f.nosale && !f.multi && !f.gems && !f.gem; }),
 };
 const OWN = { car: 'vehicles', fit: 'outfits', pet: 'pets', furn: 'furniture' }, WHERE = { car: ['dealer'], fit: ['fashion'], pet: ['petshop1', 'petshop2'], furn: ['furnshop'] };
 const has = (a, k, id) => (a[OWN[k]] || []).includes(id), fishOf = a => Object.entries(a.inv || {}).filter(([k, n]) => n > 0 && D.ITEMS[k]?.kind === 'fish' && !D.ITEMS[k].nosell).reduce((s, [, n]) => s + n, 0);
 // something to save for: what other people have, their own taste, and not out of reach. pop = { id: how many real players own it }
 function wish(a, pop = {}, r = Math.random) {
-  const T = a.ai.taste, kinds = Object.keys(SHOP).filter(k => a.ai.know[k] && (k !== 'furn' || a.hown)), L = [];
+  const T = a.ai.taste, kinds = Object.keys(OWN).filter(k => a.ai.know[k] && (k !== 'furn' || a.hown)), L = [];
   for (const k of kinds) for (const id of SHOP[k]) { const p = price[k](id); if (has(a, k, id) || p > Math.max(2500, (a.money || 0) * 4) || k === 'car' && (a.vehicles || []).some(v => (D.VEHICLES[v]?.price || 0) * 1.3 > p)) continue;
     L.push([{ k, id }, T[k] / (SHOP[k].length ** .6) * (1 + Math.sqrt(pop[k + ':' + id] || 0)) * Math.min(1, p / Math.max(300, (a.money || 0) * .15))]); }
   const sum = L.reduce((s, x) => s + x[1], 0); let q = r() * sum; for (const [w, n] of L) if ((q -= n) < 0) return w; return null;
@@ -39,22 +40,38 @@ function* mission(b) {
     if (here && d < .8) { yield { wait: .4 }; continue; }
     yield { go: [c.area || 'town', g.x, g.y], close: .5, max: /escort|chase/.test(c.k) ? .6 : 60 };
   }
-  if (a.mis) b.say({ t: 'mission', op: 'quit' });
+  if (a.mis) { const c = a.mis.steps[a.mis.i]; b.fail(`mis:${a.career}:${c?.k}`, `งาน${D.CAREERS[a.career]?.name || a.career} ติดอยู่ที่ขั้น ${c?.k} ${c?.label || c?.t || ''} เกิน 12 นาที`); b.say({ t: 'mission', op: 'quit' }); }
 }
 const standAt = s => ({ st: s.id });
+// 🛒 what a counter sells → [command, what, LC, 'kind of the lasting things'] that this player would pick there; small things only, the big wishes are `buy`
+const some = (kind, a, max) => { const L = SHOP[kind].filter(k => price[kind](k) <= a.money * max && !has(a, kind, k)); return L.length ? pick(L) : ''; };
+const dish = f => a => { const k = pick(Object.keys(D.ITEMS).filter(k => f(D.ITEMS[k]) && D.ITEMS[k].eat?.hunger && D.ITEMS[k].base <= a.money * .2)); return k && ['buy', { item: k, qty: 1 + Math.floor(Math.random() * 2) }, k]; };
+const SELL = {
+  cstore: a => { const k = pick(D.CSTORE.items.filter(k => D.ITEMS[k].base * 3 <= a.money * .2 && !(k === 'umbrella' && a.inv?.umbrella))); return k && ['buy', { item: k, qty: k === 'umbrella' ? 1 : 1 + Math.floor(Math.random() * 3) }, k]; },
+  bakery: dish(x => x.bake), restaurant: dish(x => x.menu),
+  hospital: a => { const k = ['painkiller', 'medkit'].find(k => !a.inv?.[k] && D.ITEMS[k].base <= a.money * .2); return k && ['medbuy', { item: k }, k]; },   // one in the bag, just in case
+  fashion: a => { const k = some('fit', a, .35); return k && ['outfit', { id: k }, k, 'fit']; }, petshop: a => { const k = !(a.pets || []).length && some('pet', a, .4); return k && ['buy', { pet: k }, k, 'pet']; },
+  furnshop: a => { const k = a.hown && some('furn', a, .25); return k && ['buy', { item: k }, k, 'furn']; },
+  plantshop: a => { const k = a.hown && pick(SHOP.plant.filter(k => D.FURNITURE[k].price <= a.money * .2 && !has(a, 'furn', k))); return k && ['buy', { item: k }, k, 'furn']; },
+};
+function* counter(b, s) {
+  const a = b.a, w = SELL[s.type]?.(a); if (!w) return; const [act, m, id, kind] = w, n = () => kind ? +has(a, kind, id) : a.inv?.[id] || 0, had = n(), lc = a.money; b.act(s.id, act, m); yield { wait: rnd(1.2, 4) };
+  if (n() > had) { if (kind === 'furn') a.ai.put = [...(a.ai.put || []), id].slice(-6); } else if (!had) b.fail('buy:' + s.type, `ซื้อ ${id} ที่${s.label || s.id}ไม่ได้${a.money < lc ? ' แต่เงินถูกหัก' : ''}`, a.money < lc - 20);
+}
 // name → { at: where it is found out, ready: can it be done now, run }
 const GOALS = {
   walk: { *run(b) { const p = b.spot(); yield { go: ['town', ...p] }; yield { wait: rnd(3, 25) }; } },
   sit: { *run(b) { const s = b.bench(); if (!s) return; yield { st: s.id }; b.act(s.id, 'sit'); yield { wait: b.long('sit') }; } },
-  fish: { ready: a => (a.rods || []).length && a.energy > 20, *run(b) {
-    const a = b.a, p = b.shore(); if (!p) return; yield { go: ['town', ...p] }; const end = Date.now() + b.long('fish') * 1000, skill = Math.min(.95, .7 + (a.ai.n?.fish || 0) * .01);
-    while (Date.now() < end && a.energy > 10) {
-      b.act('water', 'cast'); yield { wait: .3 }; if (!a.cast) { yield { wait: 3 }; return; }
+  fish: { ready: a => (a.rods || []).length && a.energy > 20, *run(b, few) {
+    const a = b.a, p = b.shore(); if (!p) return; yield { go: ['town', ...p] }; const end = Date.now() + b.long('fish') * 1000, skill = Math.min(.96, .8 + (a.ai.n?.fish || 0) * .01); let casts = few ? 2 : 2 + Math.floor(Math.random() ** 1.5 * 7);   // a few casts, then something else
+    while (casts-- > 0 && Date.now() < end && a.energy > 10) {
+      b.act('water', 'cast'); yield { wait: .3 }; if (!a.cast) { b.fail('cast', 'ยืนริมน้ำแล้วเหวี่ยงเบ็ดไม่ได้'); yield { wait: 3 }; return; }
       yield { till: () => !a.cast || a.cast.state === 'bite', max: 25 }; if (!a.cast) continue; yield { wait: rnd(.25, .8) }; b.act('water', 'reel'); yield { wait: .2 };
       if (a.cast?.state === 'fight') { const end = a.cast.t0 + (a.cast.min || 3000) + rnd(600, 3000); yield { till: () => Date.now() > end, max: 90 }; b.act('water', Math.random() < skill ? 'land' : 'lose'); } else if (a.cast) b.act('water', 'lose', { why: 'cancel' }); yield { wait: rnd(1.5, 6) };
     } } },
   sell: { at: ['fishclub', 'fishclub2'], ready: a => fishOf(a) > 0, *run(b) { const s = b.nearest(near(this.at)); yield standAt(s); yield { wait: rnd(2, 7) }; b.act(s.id, 'sellall'); yield { wait: rnd(1, 4) }; } },
-  eat: { at: ['restaurant', 'bakery'], ready: a => a.hunger < 75 && a.money >= 60, *run(b) {
+  eat: { at: ['restaurant', 'bakery'], ready: a => a.hunger < 75 && (a.money >= 60 || Q.foodIn(a).length > 0), *run(b) {
+    const bag = Q.foodIn(b.a); if (bag.length) { yield { wait: rnd(1, 5) }; for (const k of bag.slice(0, 2)) { b.say({ t: 'use', item: k }); yield { wait: rnd(2, 5) }; } if (b.a.hunger > 60 || b.a.money < 60) return; }   // what is in the bag first
     const s = b.nearest(near(this.at).filter(s => b.open(s.area))); if (!s) return; yield standAt(s);
     for (let i = 0; i < 4 && b.a.hunger < 85; i++) { const L = Object.entries(D.ITEMS).filter(([, x]) => (s.type === 'bakery' ? x.bake : x.menu) && x.eat?.hunger && x.base <= b.a.money * .3).map(([k]) => k); if (!L.length) return; yield { wait: rnd(4.5, 9) }; b.act(s.id, 'eat', { item: pick(L) }); } yield { wait: 1 }; } },
   job: { at: ['toolshop'], ready: a => a.career === 'none' && a.money >= 400, *run(b) {
@@ -68,20 +85,25 @@ const GOALS = {
       if (a.mis) yield* mission(b); else return; yield { st: id }; yield { wait: rnd(30, 180) };
     } } },
   ride: { at: ['ride_carousel', 'ride_ferris', 'ride_coaster'], *run(b) { const s = pick(near(this.at)); yield standAt(s); yield { wait: rnd(1, 4) }; b.act(s.id, 'play'); yield { wait: 1 }; yield { till: () => !b.a.fun || b.a.energy >= 95 && b.a.happy >= 95, max: 240 }; if (b.a.fun) b.say({ t: 'rideoff' }); } },
-  shop: { *run(b) { const r = b.room(); if (!r) return; yield { go: r }; yield { wait: b.long('shop') }; } },
+  // 🛒 into a shop, a look around, then to the counter and something that is really bought (owner, 2 Jan)
+  shop: { *run(b) {
+    const r = b.room(); if (!r) return; yield { go: r }; if (b.area() !== r[0]) return; const end = Date.now() + b.long('shop') * 1000, s = D.STATIONS.find(s => s.area === r[0] && SELL[s.type]);
+    yield { wait: rnd(4, 20) }; if (s && Math.random() < .85) { yield standAt(s); for (let i = 0; i < (Math.random() < .7 ? 1 : 2); i++) { yield { wait: rnd(3, 14) }; yield* counter(b, s); } }
+    yield { till: () => Date.now() > end, max: 400 }; } },
   nap: { *run(b) { b.say({ t: 'rest' }); yield { wait: rnd(60, 240) }; b.say({ t: 'rest', on: false }); } },
   // 🛍️ the thing they saved for
   buy: { *run(b) {
-    const a = b.a, w = a.ai.want; if (!w) return; a.ai.want = null; const s = b.nearest(near(WHERE[w.k]).filter(s => b.open(s.area))); if (!s) return; yield standAt(s); yield { wait: rnd(6, 35) };
+    const a = b.a, w = a.ai.want, lc = a.money; if (!w) return; a.ai.want = null; const s = b.nearest(near(WHERE[w.k]).filter(s => b.open(s.area))); if (!s) return; yield standAt(s); yield { wait: rnd(6, 35) };
     if (w.k === 'car') {
       if (D.VEHICLES[w.id].license && !a.licenses.includes('driving')) { b.act(s.id, 'dtest'); yield { wait: rnd(12, 30) }; if (a.dtest) b.act(s.id, 'answer', { ans: answerCar(b) }); yield { wait: 2 }; if (!a.licenses.includes('driving')) { a.ai.want = w; yield { wait: 20 }; return; } }
       b.act(s.id, 'buy', { v: w.id });
     } else if (w.k === 'fit') b.act(s.id, 'outfit', { id: w.id }); else if (w.k === 'pet') b.act(s.id, 'buy', { pet: w.id }); else { b.act(s.id, 'buy', { item: w.id }); a.ai.put = [...(a.ai.put || []), w.id].slice(-6); }
-    yield { wait: rnd(2, 6) }; } },
+    yield { wait: rnd(2, 6) }; if (!has(a, w.k, w.id)) b.fail('wish:' + w.k, `ซื้อ ${w.id} ไม่ได้ทั้งที่เงินพอ`, a.money < lc - price[w.k](w.id) * .9); } },
   // 🛋️ the new piece finds its place at home
   home: { ready: a => a.hown && a.ai.put?.length, *run(b) {
-    const a = b.a, bus = b.nearest(D.STATIONS.filter(s => s.type === 'transit' && s.area === 'town')); yield { st: bus.id }; yield { wait: rnd(1, 4) }; b.say({ t: 'transit', from: bus.id, to: 'home' }); yield { wait: 2 };
-    if (!(a.house >= 0) || b.area() !== 'yard' + a.house) return; const d = 'ydoor' + a.house; yield { st: d }; b.say({ t: 'enter', st: d }); yield { wait: 2 };
+    const a = b.a; if (!QS.inHouse(b)) {
+      const bus = b.nearest(D.STATIONS.filter(s => s.type === 'transit' && s.area === 'town')); yield { st: bus.id }; yield { wait: rnd(1, 4) }; b.say({ t: 'transit', from: bus.id, to: 'home' }); yield { wait: 2 };
+      if (!(a.house >= 0) || b.area() !== 'yard' + a.house) return; const d = 'ydoor' + a.house; yield { st: d }; b.say({ t: 'enter', st: d }); yield { wait: 2 }; if (!QS.inHouse(b)) return void b.fail('home', 'กลับถึงบ้านแล้วเข้าประตูบ้านไม่ได้'); }
     const R = D.houseRect(HU.lvOf(a, D.HOME_LV)); for (const k of a.ai.put.splice(0)) for (let i = 0; i < 12 && !(a.fpos?.[k]?.length > 1); i++) { b.say({ t: 'hplace', k, fl: 1, x: rnd(R.x0 + .8, R.x1 - .8), y: rnd(R.y0 + 1.3, 9.4) }); yield { wait: rnd(.8, 2) }; }
     yield { wait: rnd(10, 120) }; yield { go: ['town', ...b.spot()] }; } },
   // 📱 windows that open anywhere: found one after another by pressing around
@@ -97,4 +119,5 @@ const GOALS = {
   // things that are found out by going there
   car: { at: WHERE.car }, fit: { at: WHERE.fit }, pet: { at: WHERE.pet }, furn: { at: WHERE.furn },
 };
-module.exports = { GOALS, JOBS, SHOP, ST, fishOf, has, price, wish, mission };
+const QS = require('./matequests'), Q = QS(GOALS); Object.assign(GOALS, Q.GOALS);
+module.exports = { GOALS, JOBS, SELL, helps: Q.helps, foodIn: Q.foodIn, SHOP, ST, fishOf, has, price, wish, mission };
