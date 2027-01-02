@@ -61,7 +61,7 @@ function jgSpot(g) {
   const iv = setInterval(draw, 70); g.off = () => clearInterval(iv);
   g.at = () => S && [S.R[S.at].x, feet(S.R[S.at]) - 40];   // 🧪 for tools
   g.wall = el => { if (!caught.length) return; const d = document.createElement('div'); d.className = 'spoW big'; d.innerHTML = caught.map(() => '<canvas width="60" height="66" class="on"></canvas>').join(''); el.prepend(d); d.querySelectorAll('canvas').forEach((c, i) => mug(c, caught[i])); };
-  jgClock(g, 48); sftLoad('police').then(() => { if (JG.cur === g) draw(); }); next(); draw();
+  jgClock(g, 48); sftLoad('police').then(() => { if (JG.cur !== g) return; hb.querySelector('.sftP').outerHTML = sftPic('lens', 1.7); draw(); }); next(); draw();
 }
 
 // where a cardboard figure can pop up on the street picture (400 x 300): x range, feet, height, what stands in front of it [x, y, w, h of the picture drawn again]

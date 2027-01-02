@@ -176,3 +176,6 @@ html body.nlt #hud#hud #chatBox #cbMsgs .vipC.vg{box-shadow:0 0 7px 2px #fff6b0,
 html body.nlt #hud#hud #chatBox .cbHead button[data-ct=world]:not(.on){color:#9fd4ff!important}
 html body.nlt #hud#hud #chatBox .cbHead button[data-ct=near]:not(.on){color:#fff4dc!important}
 html body.nlt #hud#hud #chatBox .cbHead button[data-ct=sys]:not(.on){color:#a6e8a0!important}
+/* a visitor's bar never lies over an answer or a window's button */
+body:has(#dlg:not(.hidden),#panel:not(.hidden)) #guestBar{display:none!important}
+@media(max-width:599px){html body.nlt:not(.farm) #dlg .dlgCh button:last-child:nth-child(odd){grid-column:1/-1}}

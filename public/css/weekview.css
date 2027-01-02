@@ -35,3 +35,4 @@ html body #panel#panel#panel#panel .fk .wkQ+.fkBt{width:auto;margin:14px 12px 0;
 @media(min-width:640px){.wkHp{grid-template-columns:1fr 1fr}}
 /* 🧺 the list of what "send" takes (public/weekview.js wkAsk) */
 .wkPk{max-height:38vh;overflow-y:auto;margin:6px 0;text-align:left}.wkPk span{display:flex;align-items:center;gap:8px;padding:2px 0}.wkPk img{flex:none;width:28px;height:28px;object-fit:contain;image-rendering:pixelated}.wkPk b{flex:1;font-weight:500}.wkPk i{font-style:normal}
+.fk.wk>.wkN{padding-right:44px}.fk.wk>:not(.wkN)~.wkN{padding-right:0}   /* a line at the very top stays clear of the close button */

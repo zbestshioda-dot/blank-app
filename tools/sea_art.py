@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""🛖 Pictures of the village on the water (2 Jan, user: no need to wait for drawn ones, dress the scene yourself).
-Put together from the game's own sharp pictures (assets/bld) + stilts, hulls, nets and lanterns drawn here, 2 px = 1 game px.
+"""🛖 Pictures of the village on the water: drawn by Codex (docs/design/sea_prompts.md, sheets in tools/sheets/new/sv_*.png), made small here in the town's pixel size, 2 px = 1 game px.
+Still put together by this file until their sheets come: the pieces for a home that turn (olds, sides, works, shell, photo) and the two small things (cowrie, dryfish).
 -> public/assets/sea.webp + sea.json ({k: 2, s: {name: [x, y, w, h, foot]}}), public/assets/season/w/sea.webp = the same with snow.
    python3 tools/sea_art.py [preview.png]      foot = how many px of the picture lie below the spot it stands on"""
 import colorsys, json, math, random, sys
@@ -44,44 +44,25 @@ def rect(d, x, y, w, h, c): d.rectangle((x, y, x + w - 1, y + h - 1), fill=c)
 def post(d, x, y, h, w=14):   # a pole with light on its left side; standing in the water
     rect(d, x - w // 2 - 2, y, w + 4, h, OUT); rect(d, x - w // 2, y, w, h, W1); rect(d, x - w // 2 + 2, y, 3, h, W3); rect(d, x + w // 2 - 4, y, 4, h, W0)
     for i in range(y + 14, y + h - 12, 26): rect(d, x - w // 2, i, w, 2, W0)
-def foam(d, x, y, r=18): rect(d, x - r, y, r * 2, 4, FO); rect(d, x - r - 8, y + 4, 16, 3, FO2); rect(d, x + r - 8, y + 4, 16, 3, FO2); rect(d, x - r + 6, y - 4, r, 3, FO2)
-def beam(d, x, y, w, h=16):   # the edge of a floor
-    rect(d, x - 2, y - 2, w + 4, h + 4, OUT); rect(d, x, y, w, h, W2); rect(d, x, y, w, 4, W4); rect(d, x, y + h - 4, w, 4, W1)
-    for i in range(x + 30, x + w - 10, 44): rect(d, i, y + 4, 2, h - 6, W0)
-def stairs(d, cx, y, w, n, step=14):
-    for i in range(n): beam(d, cx - w // 2 - i * 3, y + i * step, w + i * 6, step - 2)
 def rope(d, pts, c=(214, 184, 130, 255), dk=(96, 66, 44, 255), w=3):
     for (x0, y0), (x1, y1) in zip(pts, pts[1:]): d.line((x0, y0 + 2, x1, y1 + 2), fill=dk, width=w + 1); d.line((x0, y0, x1, y1), fill=c, width=w)
 def sag(x0, y0, x1, y1, s, n=14): return [(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n + s * 4 * (i / n) * (1 - i / n)) for i in range(n + 1)]
-def lantern(im, cx, y, c=((255, 214, 120), (240, 150, 60)), r=11):   # a paper lantern on a short string
-    d = ImageDraw.Draw(im); d.line((cx, y - 8, cx, y), fill=OUT, width=3); d.ellipse((cx - r - 2, y - 1, cx + r + 2, y + r * 2 + 1), fill=OUT); d.ellipse((cx - r, y + 1, cx + r, y + r * 2 - 1), fill=c[1]); d.ellipse((cx - r + 4, y + 3, cx + r - 4, y + r * 2 - 4), fill=c[0]); rect(d, cx - 4, y - 2, 8, 4, W0); rect(d, cx - 4, y + r * 2 - 2, 8, 4, W0); d.line((cx, y + r * 2, cx, y + r * 2 + 8), fill=c[1], width=3)
-TEAL = ((190, 244, 226), (70, 168, 160)); CORAL = ((255, 206, 170), (226, 104, 84)); SUN = ((255, 236, 160), (240, 170, 60))
-def drawn(sheet, c, r, cell, w):   # one cell of a drawn sheet, w game px wide: 1 art pixel = 1 game pixel, the town's colours (skill pixel-art); the middle of the cell stays the middle
-    from pixel_set import load_pal, reduce
-    im = Image.open(f'tools/sheets/new/{sheet}.png').convert('RGBA').crop((c * cell, r * cell, c * cell + cell, r * cell + cell)); x0, y0, x1, y1 = im.getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox()
-    q = w / (x1 - x0); m = max(cell // 2 - x0, x1 - cell // 2); return reduce(im.crop((cell // 2 - m, y0, cell // 2 + m, y1)), (round(m * 2 * q), round((y1 - y0) * q)), load_pal('tools/palette.png'), 2)
-def worn(im):   # nobody lives there: grey wood, dark windows
-    def f(h, s, v):
-        k = np.clip((v - .84) / .12, 0, 1) * np.clip((s - .5) / .2, 0, 1) * ((h > .118) & (h < .18)); return h, s * (.5 - .25 * k), v * (.74 - .5 * k)
-    return hsv(im, f)
-def board(im, x0, y0, x1, y1, w=16):   # a plank nailed on
-    d = ImageDraw.Draw(im); d.line((x0, y0, x1, y1), fill=OUT, width=w + 5); d.line((x0, y0, x1, y1), fill=(146, 120, 98, 255), width=w); d.line((x0, y0 - 4, x1, y1 - 4), fill=(188, 162, 134, 255), width=3)
-    for x, y in ((x0 + (x1 - x0) * .12, y0 + (y1 - y0) * .12), (x0 + (x1 - x0) * .88, y0 + (y1 - y0) * .88)): d.ellipse((x - 3, y - 3, x + 3, y + 3), fill=(60, 52, 50, 255))
-
-def house(p, legs=5, up=56, extra=None, stair=112, pad=70):
-    """p on a floor that stands on stilts; its stairs come down to the deck in front. foot = the lower edge of the stairs."""
-    w, h = p.width + pad * 2, p.height + 60 + up + 44; im = new(w, h); d = ImageDraw.Draw(im); fy = 60 + p.height - 26; x0, fw = pad - 34, p.width + 68
-    for i in range(legs):
-        x = x0 + 20 + round(i * (fw - 40) / (legs - 1)); post(d, x, fy + 10, up + 18); foam(d, x, fy + up + 22)
-    d.line((x0 + 24, fy + 20, x0 + 100, fy + up + 10), fill=W0, width=7); d.line((x0 + fw - 24, fy + 20, x0 + fw - 100, fy + up + 10), fill=W0, width=7)
-    beam(d, x0, fy, fw, 20); put(im, p, pad, 60)
-    for s in (0, 1):   # a rail at both ends of the floor
-        xs = [x0 + 6, x0 + 44] if not s else [x0 + fw - 44, x0 + fw - 6]
-        for x in xs: rect(d, x - 5, fy - 42, 10, 44, OUT); rect(d, x - 3, fy - 40, 6, 42, W2); rect(d, x - 3, fy - 40, 2, 42, W4)
-        rect(d, xs[0], fy - 36, xs[1] - xs[0], 7, OUT); rect(d, xs[0], fy - 35, xs[1] - xs[0], 4, W3)
-    stairs(d, w // 2, fy + 8, stair, max(3, (up + 30) // 14)); 
-    if extra: extra(im, d, pad, 60, fy, x0, fw)
-    return im, 26
+def box(im): return im.getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox()
+PAL = None
+def drawn(sheet, c, r, cell, w=0, h=0, part=None):   # one cell (cw, ch) of a drawn sheet, w game px wide (or h high): 1 art pixel = 1 game pixel, the town's colours (skill pixel-art); the middle of the cell stays the middle. part = only these columns of it
+    from pixel_set import learn, load_pal, reduce
+    global PAL
+    if PAL is None: PAL = np.unique(np.concatenate([load_pal('tools/palette.png'), learn([Image.open('tools/sheets/new/sv_homes0.png')], 14)]), axis=0)   # the town's colours have no old grey wood: that much more
+    cw, ch = cell; im = Image.open(f'tools/sheets/new/{sheet}.png').convert('RGBA').crop((c * cw, r * ch, c * cw + cw, r * ch + ch))
+    a = np.array(im); R, G, B = (a[..., i].astype(int) for i in range(3)); pink = (R > 170) & (R - G > 70) & (B - G > 15); a[pink & (edge(a[..., 3] < 40, 7))] = 0; im = Image.fromarray(a)   # what is left of the pink ground round a lantern
+    from scipy.ndimage import label
+    L, n = label(np.array(im)[..., 3] > 40); a = np.array(im); a[np.isin(L, np.flatnonzero(np.bincount(L.ravel()) < 60))] = 0; im = Image.fromarray(a)   # and loose specks
+    if part: im = im.crop((part[0], 0, part[1], ch)); im = im.crop(box(im)); cw = im.width; ch = im.height
+    x0, y0, x1, y1 = box(im); q = w / (x1 - x0) if w else h / (y1 - y0)
+    m = max(cw // 2 - x0, x1 - cw // 2); return reduce(im.crop((cw // 2 - m, y0, cw // 2 + m, y1)), (round(m * 2 * q), round((y1 - y0) * q)), PAL, 2)
+def edge(m, n):   # a mask, n px wider
+    for _ in range(n): m = m | np.roll(m, 1, 0) | np.roll(m, -1, 0) | np.roll(m, 1, 1) | np.roll(m, -1, 1)
+    return m
 def dry(n=4, w=150, h=130, fish=('mackerel', 'bream', 'anchovy', 'cod')):   # a rack with fish hung up to dry
     im = new(w, h); d = ImageDraw.Draw(im)
     for x in (14, w - 14): d.line((x - 10, h - 4, x, 10), fill=OUT, width=12); d.line((x + 10, h - 4, x, 10), fill=OUT, width=12); d.line((x - 10, h - 6, x, 12), fill=W2, width=6); d.line((x + 10, h - 6, x, 12), fill=W1, width=6)
@@ -90,136 +71,36 @@ def dry(n=4, w=150, h=130, fish=('mackerel', 'bream', 'anchovy', 'cod')):   # a 
         for i in range(n):
             f = fit(Image.open(f'{A}fish/s/{fish[(i + r) % len(fish)]}.webp').convert('RGBA'), 40).rotate(-90, expand=True, resample=Image.NEAREST); f = turn(f, 0, 1, .09, .75, .95, 0); put(im, f, 26 + i * (w - 52) / n + (w - 52) / n / 2 - f.width / 2, y)
     return im
-def boat(kind, cloth, goods, flag):
-    """a market boat seen from its long side: hull, goods on show, a striped cloth roof on four bamboo poles"""
-    w, h = 470, 330; im = new(w, h); d = ImageDraw.Draw(im); cx = w / 2; L = 216
-    top = lambda u: 222 - 40 * abs(u) ** 3.2 - (16 * max(0, abs(u) - .82) / .18); bot = lambda u: 300 - 74 * abs(u) ** 3.6
-    for x in (cx - 118, cx + 118): post(d, int(x), 80, 150, 9)   # the back poles
-    a = np.zeros((h, w, 4), 'uint8'); bands = [W4, W3, W2, W2, W1, W1]
-    for x in range(int(cx - L), int(cx + L)):
-        u = (x - cx) / L; t, b = top(u), bot(u)
-        for y in range(int(t), int(b) + 1):
-            k = (y - t) / max(1, b - t); c = bands[min(5, int(k * 6))]; f = (k * 6) % 1
-            if k < .17: c = flag if k > .05 else tuple(min(255, int(q * 1.25)) for q in flag[:3]) + (255,)
-            elif f < .12 * 6 * 6 / max(8, b - t): c = W0
-            if abs(u) > .9: c = tuple(int(q * .86) for q in c[:3]) + (255,)
-            a[y, x] = c
-        for o in range(4): a[max(0, int(t) - 1 - o), x] = OUT; a[min(h - 1, int(b) + 1 + o), x] = OUT
-    im = Image.alpha_composite(im, Image.fromarray(a)); d = ImageDraw.Draw(im)
-    for s in (-1, 1):   # ribbons on the bow and the stern
-        x = cx + s * (L - 6); d.ellipse((x - 11, 148, x + 11, 176), fill=OUT); d.ellipse((x - 8, 151, x + 8, 173), fill=W3)
-        for i, c in enumerate(((232, 96, 110, 255), (250, 208, 96, 255), (96, 196, 170, 255))): d.line((x, 170, x - s * (4 + i * 8), 206 - i * 3), fill=OUT, width=10); d.line((x, 170, x - s * (4 + i * 8), 204 - i * 3), fill=c, width=6)
-    # the goods: two rows of crates, the back one higher
-    for row, (y, n, g) in enumerate(((166, 4, goods[0]), (206, 5, goods[1]))):
-        cw = 62 if row == 0 else 64
-        for i in range(n):
-            x = cx - n * cw / 2 + i * cw; rect(d, x, y - 20, cw - 2, 32, OUT); rect(d, x + 3, y - 17, cw - 8, 26, (56, 34, 26, 255))
-            p = g[i % len(g)]; p = fit(p, 44) if p.width >= p.height else fit(p, None, 42)
-            for q in ((.28, 2), (.72, 2), (.5, 8)): put(im, p, x + cw * q[0] - p.width / 2, y - 2 - p.height * .62 + q[1] - 6)
-            d = ImageDraw.Draw(im); rect(d, x, y, cw - 2, 20, OUT); rect(d, x + 3, y + 2, cw - 8, 15, W2); rect(d, x + 3, y + 2, cw - 8, 3, W4); rect(d, x + 3, y + 10, cw - 8, 2, W0)
-    hull = Image.fromarray(a); m = np.array(hull); yy = np.arange(h)[:, None]; tt = np.array([top((x - cx) / L) if abs(x - cx) < L else 999 for x in range(w)])[None, :]; m[(yy < tt - 5)] = 0; im = Image.alpha_composite(im, Image.fromarray(m)); d = ImageDraw.Draw(im)
-    for x in (cx - 150, cx + 150): post(d, int(x), 74, 138, 10)
-    # the cloth roof: arched top, scalloped edge
-    n = 10; rw = 348; x0 = cx - rw / 2; cw = rw / n
-    for i in range(n):
-        c = cloth[i % 2]; dk = tuple(int(q * .82) for q in c[:3]) + (255,); xa, xb = x0 + i * cw, x0 + (i + 1) * cw; lift = lambda x: 34 * (1 - ((x - cx) / (rw / 2)) ** 2)
-        ta, tb = 52 - lift(xa), 52 - lift(xb); ins = lambda x: (cx - x) * .1
-        d.polygon([(xa + ins(xa), ta), (xb + ins(xb), tb), (xb, 92), (xa, 92)], fill=c, outline=None); d.polygon([(xa, 80), (xb, 80), (xb, 92), (xa, 92)], fill=dk)
-        d.pieslice((xa, 76, xb, 112), 0, 180, fill=OUT); d.pieslice((xa + 3, 76, xb - 3, 108), 0, 180, fill=c)
-    pts = [(x0 + k * 4 + (cx - (x0 + k * 4)) * .1, 50 - 34 * (1 - ((x0 + k * 4 - cx) / (rw / 2)) ** 2)) for k in range(int(rw / 4) + 1)]; d.line(pts, fill=OUT, width=5); d.line((x0, 92, pts[0][0], pts[0][1]), fill=OUT, width=5); d.line((x0 + rw, 92, pts[-1][0], pts[-1][1]), fill=OUT, width=5)
-    for x, c in ((cx - 128, SUN), (cx + 128, SUN)): lantern(im, int(x), 116, c, 10)
-    for i in range(9): foam(d, int(cx - 168 + i * 42), int(bot((-168 + i * 42) / L)) + 2, 20)
-    return im, 40
-def tower(broken=False):
-    legs = pic('d_windpump'); legs = legs.crop((0, int(legs.height * .5), legs.width, legs.height)); legs = legs.crop(legs.getbbox()); legs = fit(legs, 250, 350)
-    lamp = pic('d_lighthouse'); lamp = lamp.crop((0, 0, lamp.width, int(lamp.height * .405))); lamp = fit(lamp.crop(lamp.getbbox()), 236)
-    im = new(330, 700); d = ImageDraw.Draw(im); cx = 165
-    foot(im, legs, cx, 690); d = ImageDraw.Draw(im)
-    lamp = turn(lamp, .94, .05, .49, .8, .95)   # the red cap turns sea green
-    if broken: lamp = worn(lamp).rotate(7, expand=True, resample=Image.NEAREST)
-    beam(d, 42, 338, 246, 20)
-    for x in (58, 272): d.line((x, 356, cx + (x - cx) * .55, 400), fill=OUT, width=15); d.line((x, 356, cx + (x - cx) * .55, 400), fill=W2, width=9)
-    foot(im, lamp, cx + (12 if broken else 0), 362 if broken else 346); d = ImageDraw.Draw(im); beam(d, 42, 338, 246, 20)
-    if not broken:
-        for s in (-1, 1):
-            P = sag(cx + s * 118, 352, cx + s * 150, 640, 18); rope(d, P)
-            for i, c in ((3, SUN), (7, TEAL), (11, CORAL)): lantern(im, int(P[i][0]), int(P[i][1]) + 8, c, 10)
-        foot(im, pic('d_shells', 64), cx - 70, 690)
-    else:
-        im = worn(im); board(im, 96, 470, 236, 430); board(im, 90, 600, 190, 636)
-    return im, 10
 def flag(c): return c + (255,)
 
 def build():
     S = {}
-    veg = [fit(c, 46) for c in garden()]; F = lambda *n: [fit(Image.open(f'{A}fish/s/{x}.webp').convert('RGBA'), 60) for x in n]; dish = lambda *n: [pic(x, 52) for x in n]
-    # 🏠 homes: drawn by Codex (2 Jan, the owner's look B), the door in the middle of its cell. _0 = before the repair: the same one gone grey, until its own sheet sv_homes0 comes
+    # 🏠 homes (the owner's look B), the door in the middle of its cell. _0 = before the repair, the same size and place
     for k, c, r, w in (('home1', 0, 0, 280), ('home2', 1, 0, 265), ('home3', 0, 1, 230), ('shut', 1, 1, 280)):
-        im = S[k] = (drawn('sv_homes', c, r, 768, w), 0); q = w / 280
-        if k != 'shut': im = worn(im[0]); cx, h = im.width // 2, im.height; board(im, cx - 62 * q, h - 150 * q, cx + 62 * q, h - 196 * q); board(im, cx - 62 * q, h - 196 * q, cx + 62 * q, h - 150 * q); S[k + '_0'] = (im, 0)
-    # 🛶 the boats
-    W = (250, 240, 214, 255)
-    S['boat1'] = boat('veg', [(96, 170, 92, 255), W], [veg[:4], veg[4:9]], flag((74, 140, 84)))
-    S['boat2'] = boat('fish', [(64, 160, 178, 255), W], [F('mackerel', 'bream', 'bonito', 'cod'), F('crab', 'carp', 'snapper' if has('snapper') else 'bluegill', 'bluecrab', 'flounder')], flag((52, 128, 150)))
-    S['boat3'] = boat('ore', [(232, 142, 62, 255), W], [[pic('in_cu', 52), pic('in_ag', 52), pic('in_au', 52), pic('or_cu', 52)], [pic('or_ag', 52), pic('or_cu', 52), pic('in_cu', 52), pic('or_au', 52), pic('in_ag', 52)]], flag((196, 104, 44)))
-    S['boat4'] = boat('dish', [(206, 84, 84, 255), W], [dish('dish/fish_congee', 'it/tomyum', 'dish/fish_congee', 'it/noodle'), dish('it/somtam', 'it/grilled_fish', 'it/khaotom', 'it/fried_rice', 'it/tomyum')], flag((168, 62, 62)))
-    b = pic('s_boat', 250); im = new(300, b.height + 20); put(im, b, 25, 0); d = ImageDraw.Draw(im)
-    for x in (90, 150, 210): foam(d, x, b.height - (2 if x == 150 else 18), 26)
-    S['phaiboat'] = (im, 20)
-    S['tower'] = tower(); S['tower_0'] = tower(True)
-    # 🐟 small things of the village
-    S['rack'] = (dry(), 4)
+        S[k] = (drawn('sv_homes', c, r, (768, 768), w), 0)
+        if k != 'shut': S[k + '_0'] = (drawn('sv_homes0', c, r, (768, 768), w), 0)
+    # 🛶 the boats: they lie a little under the spot they belong to
+    for i in range(4): S[f'boat{i + 1}'] = (drawn('sv_boats', i % 2, i // 2, (768, 512), 206), 16)
+    S['phaiboat'] = (drawn('sv_phaiboat', 0, 0, (1536, 1024), 158), 12)
+    # 🏮 the village's own things, four in a row
+    for sh, L in (('sv_things', (('tower', 0, 330), ('tower_0', 0, 330), ('board', 104, 0), ('lamp', 0, 92), ('broken', 62, 0), ('pen', 178, 0), ('pot', 92, 0), ('traps', 74, 0))),
+                  ('sv_things2', (('rug', 200, 0), ('rack', 88, 0), ('wash', 132, 0), ('bench', 92, 0), ('pole', 0, 104), None, ('basket', 46, 0), ('jars', 84, 0)))):
+        for i, e in enumerate(L):
+            if e: S[e[0]] = (drawn(sh, i % 4, i // 4, (384, 512), e[1], e[2]), 2)
+    for i, (a, b) in enumerate(((0, 139), (139, 246), (246, 384))): S[f'lan{i}'] = (drawn('sv_things2', 1, 1, (384, 512), 0, 30, part=(a, b)), 0)   # the lanterns on the strings (drawn swinging: seaview.js)
+    a = np.array(S['pen'][0]); h, w = a.shape[:2]; a[int(h * .27):int(h * .72), int(w * .24):int(w * .77)] = 0; S['pen'] = (Image.fromarray(a), 0)   # its fish swim by themselves (svNets)
+    S['shell'] = (shell(), 2)
+    return S
+def olds():   # the pieces for a home that turn: still these, until their sheets with four sides come (sv_gifts)
+    S = {'rack': dry()}
     im = new(330, 150); d = ImageDraw.Draw(im)   # washing on a line
     for x in (14, 316): post(d, x, 10, 136, 10)
     P = sag(14, 24, 316, 24, 10); rope(d, P)
     for i, (x, c, w, h) in enumerate(((40, (240, 232, 210), 46, 54), (98, (84, 176, 178), 40, 66), (150, (238, 168, 92), 54, 50), (216, (222, 104, 100), 38, 60), (264, (250, 222, 132), 36, 46))):
         rect(d, x - 2, 30, w + 4, h + 4, OUT); rect(d, x, 32, w, h, flag(c)); rect(d, x, 32, 5, h, flag(tuple(min(255, int(q * 1.12)) for q in c))); rect(d, x + w - 7, 32, 7, h, flag(tuple(int(q * .8) for q in c))); rect(d, x, 32 + h - 10, w, 3, flag(tuple(int(q * .72) for q in c)))
         for z in (x + 5, x + w - 10): rect(d, z, 24, 5, 14, W4)
-    S['wash'] = (im, 4)
-    im = new(96, 96); d = ImageDraw.Draw(im)   # crab traps, one on the other
-    for x, y, w in ((4, 50, 88), (16, 12, 64)):
-        rect(d, x, y, w, 42, OUT); rect(d, x + 4, y + 4, w - 8, 34, (74, 52, 40, 255))
-        for i in range(x + 8, x + w - 6, 10): rect(d, i, y + 4, 3, 34, (196, 152, 98, 255))
-        for i in (y + 12, y + 24): rect(d, x + 4, i, w - 8, 3, (168, 122, 76, 255))
-        rect(d, x + 2, y + 2, w - 4, 4, W4)
-    put(im, fit(Image.open(A + 'fish/s/crab.webp').convert('RGBA'), 40), 26, 54); S['traps'] = (im, 4)
-    im = new(80, 190); d = ImageDraw.Draw(im); d.line((34, 184, 30, 120, 38, 60, 30, 20), fill=OUT, width=18); d.line((34, 184, 30, 120, 38, 60, 30, 20), fill=(196, 172, 140, 255), width=11); d.line((31, 184, 27, 120, 35, 60, 27, 20), fill=(232, 212, 180, 255), width=4); d.line((30, 28, 62, 22), fill=OUT, width=13); d.line((30, 28, 62, 22), fill=(214, 190, 156, 255), width=7)
-    lantern(im, 60, 40, SUN, 16); rope(d, [(20, 120), (42, 124)], w=5); rope(d, [(20, 130), (42, 134)], w=5); S['lamp'] = (im, 4)   # driftwood lamp
-    im = new(64, 210); d = ImageDraw.Draw(im); post(d, 32, 14, 190, 13); d.ellipse((18, 2, 46, 24), fill=OUT); d.ellipse((21, 5, 43, 20), fill=W4); rope(d, [(20, 60), (44, 64)], w=5); S['pole'] = (im, 4)   # what the strings of lanterns hang on
-    im = new(430, 300); d = ImageDraw.Draw(im); S['rug'] = (rug(), 0)
-    im = new(70, 74); d = ImageDraw.Draw(im); d.polygon([(4, 30), (66, 30), (56, 72), (14, 72)], fill=OUT); d.polygon([(8, 34), (62, 34), (53, 69), (17, 69)], fill=(206, 160, 100, 255))
-    for i in range(12, 60, 8): d.line((i, 34, i - 2 if i < 35 else i - 4, 69), fill=(150, 104, 62, 255), width=2)
-    for y in (44, 56): rect(d, 12, y, 46, 2, (150, 104, 62, 255))
-    put(im, pic('d_shells', 56), 7, 2); S['basket'] = (im, 2)
-    im = new(188, 150); foot(im, pic('gr_bench', 180), 94, 148); S['bench'] = (im, 2)
-    S['board'] = (sign(), 4)
-    im = new(200, 210); d = ImageDraw.Draw(im)   # the big pot, hung over the fire from three poles
-    for x in (16, 184): d.line((x, 202, 100, 16), fill=OUT, width=15); d.line((x, 200, 100, 18), fill=W2, width=9); d.line((x - 2, 200, 98, 18), fill=W4, width=3)
-    d.line((100, 20, 100, 74), fill=OUT, width=6); d.line((100, 20, 100, 74), fill=(150, 140, 132, 255), width=2); rope(d, [(84, 30), (116, 30)], w=5); rope(d, [(82, 38), (118, 38)], w=5)
-    d.arc((52, 62, 148, 140), 180, 360, fill=OUT, width=5); d.ellipse((38, 78, 162, 154), fill=OUT); d.ellipse((42, 82, 158, 150), fill=(74, 62, 60, 255)); d.ellipse((50, 92, 76, 134), fill=(104, 90, 84, 255)); d.ellipse((46, 84, 154, 116), fill=(44, 34, 34, 255)); d.ellipse((52, 88, 148, 112), fill=(226, 132, 62, 255)); d.ellipse((66, 92, 104, 104), fill=(246, 190, 96, 255)); put(im, fit(Image.open(A + 'fish/s/crab.webp').convert('RGBA'), 36), 92, 80)
-    S['pot'] = (im, 2)
-    for k, c in (('lan0', SUN), ('lan1', CORAL), ('lan2', TEAL)): im = new(40, 50); lantern(im, 20, 10, c, 12); S[k] = (im, 0)   # the lanterns on the strings (drawn swinging: seaview.js)
-    S['shell'] = (shell(), 2)
-    return S
-def has(n):
-    import os; return os.path.exists(f'{A}fish/s/{n}.webp')
-def garden():   # nine grown vegetables from the garden's own sheet, without their soil
-    im = Image.open(A + 'garden-crops.webp').convert('RGBA'); c = 96; L = []
-    for cx, cy in ((1, 6), (2, 6), (3, 6), (4, 6), (1, 7), (2, 7), (0, 9), (2, 10), (3, 10)):
-        p = im.crop((cx * c, cy * c, cx * c + c, cy * c + c)); p = p.crop((0, 0, c, int(c * .84))); L.append(hard(p.crop(p.getbbox())))
-    return L
-def rug():   # a round woven mat with a star of the sea: lies flat in the middle of the deck
-    w, h = 400, 300; a = np.zeros((h, w, 4), 'uint8'); cream, teal, coral, straw, dk = (240, 222, 178), (74, 158, 156), (224, 116, 92), (212, 168, 104), (116, 76, 50)
-    for y in range(h):
-        for x in range(w):
-            u, v = (x - w / 2) / (w / 2 - 6), (y - h / 2) / (h / 2 - 6); r = math.hypot(u, v); t = math.atan2(v, u)
-            if r > 1.0: 
-                if r < 1.05 and int(t * 40) % 2: a[y, x] = dk + (255,)
-                continue
-            star = .30 + .16 * math.cos(5 * (t + math.pi / 2)) + .05 * math.cos(10 * (t + math.pi / 2)); c = coral if r < star else dk if r < star + .022 else cream if r < .58 else teal if r < .66 else straw if r < .82 else teal if r < .86 else cream if r < .95 else dk
-            if .66 <= r < .82 and int((t + math.pi) * 24 / math.pi) % 2 and .70 < r < .78: c = coral
-            k = 1 - .07 * (int(r * 46) % 2) - (.05 if (x // 2 + y // 2) % 2 else 0); a[y, x] = tuple(int(q * k) for q in c) + (255,)
-    return Image.fromarray(a)
+    S['wash'] = im
+    S['board'] = sign(); return S
 def sign():   # the board of what the village lacks: thatch roof, blank papers
     im = new(190, 200); d = ImageDraw.Draw(im)
     for x in (30, 160): post(d, x, 60, 134, 14)
@@ -327,7 +208,7 @@ def main():
         b = im.getbbox(); b = (0, b[1], im.width, b[3]) if k[:4] in ('home', 'shut') else b; f -= im.height - b[3]; im = im.crop(b)
         if x + im.width > W: x = 2; y += rowh + 2; rowh = 0
         J[k] = [x, y, im.width, im.height, max(0, f)]; P.append((k, im, x, y)); x += im.width + 2; rowh = max(rowh, im.height)
-    H = y + rowh + 2; flat = {'rug', 'lan0', 'lan1', 'lan2', 'phaiboat'}
+    H = y + rowh + 2; flat = {'rug', 'lan0', 'lan1', 'lan2'}
     for out, sn in ((A + 'sea.webp', 0), (A + 'season/w/sea.webp', 1)):
         sh = new(W, H)
         for k, im, px, py in P: put(sh, im if not sn or k in flat else snow(im, 20 if k[:4] in ('home', 'shut') else 9), px, py)
@@ -335,9 +216,9 @@ def main():
         if not sn and len(sys.argv) > 1: bg = Image.new('RGBA', (W, H), (40, 112, 140, 255)); bg.alpha_composite(sh); bg.save(sys.argv[1])
         if sn and len(sys.argv) > 2: bg = Image.new('RGBA', (W, H), (40, 112, 140, 255)); bg.alpha_composite(sh); bg.save(sys.argv[2])
     # pieces for a player's home: own pictures, sizes in atlas.json `furn` (like the pieces of the shop). _s = seen from the side; those that look the same from all sides have one
-    t = open(A + 'atlas.json').read(); D = json.loads(t); G = {p[0]: p[1] for p in P}; G.update({k + '_s': im for k, im in sides().items()}); G['cowrie'] = cowrie(); G.update(works()); G['photo'] = photo()
-    for k, q in (('shell', .42), ('rack', .5), ('rack_s', .5), ('wash', .42), ('wash_s', .42), ('board', .46), ('board_s', .46), ('traps', .5), ('basket', .5), ('lamp', .5), ('pot', .46), ('rug', .36), ('meal', .46), ('dry', .46), ('pen', .5), ('tide', .46), ('photo', .46)):
-        im = G[k].crop(G[k].getbbox()); im.save(A + f'bld/sv_{k}.webp', lossless=True); D['furn']['sv_' + k] = [round(im.width * q), round(im.height * q)]
+    t = open(A + 'atlas.json').read(); D = json.loads(t); G = {p[0]: p[1] for p in P}; G.update(olds()); G.update({k + '_s': im for k, im in sides().items()}); G['cowrie'] = cowrie(); G.update(works()); G['photo'] = photo()
+    for k, q in (('shell', .42), ('rack', .5), ('rack_s', .5), ('wash', .42), ('wash_s', .42), ('board', .46), ('board_s', .46), ('traps', 48), ('basket', 36), ('lamp', 44), ('pot', 80), ('rug', 144), ('meal', .46), ('dry', .46), ('pen', .5), ('tide', .46), ('photo', .46)):   # how big: a part of the picture, or so many px wide
+        im = G[k].crop(G[k].getbbox()); q = q if q < 1 else q / im.width; im.save(A + f'bld/sv_{k}.webp', lossless=True); D['furn']['sv_' + k] = [round(im.width * q), round(im.height * q)]
     u = json.dumps(D, separators=(',', ':') if '": ' not in t[:200] else None, ensure_ascii=False)
     if u != t: open(A + 'atlas.json', 'w').write(u)
     G['cowrie'].save(A + 'bld/sv_cowrie.webp', lossless=True); dryfish(96).save(A + 'items2/dryfish.webp', lossless=True)

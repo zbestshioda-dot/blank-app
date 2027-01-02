@@ -15,7 +15,7 @@ function cgMini(el, g, head, done) {
   if (K.key) { const key = el._key; el._key = (k, u) => K.key(k, u) ? 1 : key(k, u); } el._bot = () => live() && performance.now() > S.T0 ? K.bot?.() : null; el._over = () => S.over ? res : -1; if (K._v) el._v = K._v;
   jmLoop(el, (T, dt) => {
     const t = (T - S.T0) / 1000; x.setTransform(2, 0, 0, 2, 0, 0); x.globalAlpha = 1; x.textAlign = 'center'; if (!K.bare) jmDraw(x, g.car, K.y); K.draw(x, T, dt, t); x.globalAlpha = 1;
-    jmBar(x, 110, 8, 180, 1 - Math.max(0, S.over ? (S.over - S.T0) / 1000 : t) / K.secs, t > K.secs * .7 ? '#ffb03f' : '#8cc25a'); jmPop(x, S.fx, T); if (S.fx.length > 12) S.fx.shift(); if (t < 0) mgSay(x, tr(K.say), 200, K.sayY || 112, 20, '#ffe28a'); if (S.over) mgSay(x, msg, 200, 112, 30, res > .4 ? '#b8f09a' : '#ffb09a'); else if (t > K.secs) S.fin(K.score());
+    jmBar(x, 110, 8, 180, 1 - Math.max(0, S.over ? (S.over - S.T0) / 1000 : t) / K.secs, t > K.secs * .7 ? '#ffb03f' : '#8cc25a'); jmPop(x, S.fx, T); if (S.fx.length > 12) S.fx.shift(); if (t < 0) mgHow(x, tr(K.say)); if (S.over) mgSay(x, msg, 200, 112, 30, res > .4 ? '#b8f09a' : '#ffb09a'); else if (t > K.secs) S.fin(K.score());
   });
 }
 // ---- mechanic

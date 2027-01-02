@@ -23,6 +23,10 @@ const ML = require('./matelearn'), G = require('./mategoals'), T = require('./to
   const MH = require('./matehome'), P = MH.place({ fpos: { sofa: [1, 2, 3] } }, 'xfan', { x0: 0, x1: 14, y0: 0, y1: 10 }); A(P[0] >= 1 && P[0] <= 13 && Math.hypot(P[0] - 2, P[1] - 3) > 1.5, 'not on top of the sofa'); A(D.CROPS[MH.wantSeed({ money: 1000 }, 3)]); A.deepEqual(MH.crops({ inv: { carrot: 3, bread: 2 } }), ['carrot']);
   for (const g of ['first', 'sign', 'chat', 'story', 'cure', 'farm', 'crops', 'home']) A(G.GOALS[g].run, g);
 }
+{ // 🪧 a sign that did not move is a bug only when the thing really got done (2 Jan: a job out of time was reported as "ทำแล้วไม่นับ")
+  const run = (work, ready) => { const told = [], a = { energy: 90, stats: { jobDone: 4 }, ai: { know: {} }, nx: { g: 'work1', k: 0, p: 0, o: ['work1', '', ''] } }, S = require('./matequests')({ work: { ready, *run(b) { work(b.a); yield { wait: 1 }; } } }).GOALS.sign; for (const _ of S.run({ a, day: () => 'd', say() { }, fail: k => told.push(k) })); return [told.length, a.ai.sg > Date.now()]; };
+  A.deepEqual(run(() => { }), [0, true], 'nothing done'); A.deepEqual(run(() => { }, () => false), [0, true], 'too tired'); A.deepEqual(run(a => a.stats.jobDone++), [1, true], 'done, not counted'); A.deepEqual(run(a => { a.stats.jobDone++; a.nx.g = ''; a.nx.k++; }), [0, false], 'done and counted');
+}
 { // wishes: only what is known, for sale for LC, in reach
   const a = { money: 5000, ai: { taste: { car: 1, fit: 1, pet: 1, furn: 1 }, know: {} } }; A.equal(G.wish(a), null); a.ai.know.fit = 1;
   for (let i = 0; i < 300; i++) { const w = G.wish(a); A(w.k === 'fit' && D.OUTFITS[w.id].price <= 20000 && !D.OUTFITS[w.id].gems && !D.OUTFITS[w.id].adm); } A(!G.JOBS.some(c => ['doctor', 'rider', 'police', 'monk', 'bartender'].includes(c)));

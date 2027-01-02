@@ -7,7 +7,7 @@ const CLN = { on: true };
     untight(); placeLog.full = 0; placeLog(); try { paintHud(); } catch { } };
   CLN.set = on => { CLN.on = !!on; try { on ? localStorage.removeItem('lt_hudlook') : localStorage.setItem('lt_hudlook', 'old'); } catch { } CLN.was = null; put(); };
   // ⋯ what is used now and then: each line presses the real button, which is only out of sight (css), so every rule of that button stays its own
-  const LIST = [['restBtn', 'พัก', 'ui/pi_sleep'], ['emoBtn', 'อิโมจิ', 'ui/pi_smile'], ['rideBtn', 'ขี่รถ', 'ui/pi_ride'], ['camBtn', 'ถ่ายรูป', 'ui/pi_camera'], ['eyeBtn', 'ซ่อนปุ่ม', 'ui/pi_eye']];
+  const LIST = [['restBtn', 'พัก', 'ui/pi_sleep'], ['emoBtn', 'อิโมจิ', 'ui/pi_smile'], ['camBtn', 'ถ่ายรูป', 'ui/pi_camera'], ['eyeBtn', 'ซ่อนปุ่ม', 'ui/pi_eye']];
   const can = id => { const b = $('#' + id); return b && !b.disabled && !b.classList.contains('hidden') && !b.classList.contains('nbHide') && !b.classList.contains('on'); };
   const dots = document.createElement('button'), box = document.createElement('div'); dots.id = 'clDots'; dots.type = 'button'; dots.className = 'round sm hidden'; dots.title = 'เพิ่มเติม'; dots.setAttribute('aria-label', 'เพิ่มเติม'); dots.setAttribute('aria-expanded', 'false'); box.id = 'clMore'; box.className = 'hidden'; $('#thumbs').append(dots, box);
   const shut = () => { box.classList.add('hidden'); dots.setAttribute('aria-expanded', 'false'); };

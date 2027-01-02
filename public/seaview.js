@@ -47,17 +47,17 @@ function deckGone(tx, ty, B) {
 }
 // ---- the pictures (tools/sea_art.py): name, its foot x, y inside the map, from which finished step, until which (not in), look (bob = it floats, sc = size)
 let SVJ = null, SVI = null, svAsked = false;
-function svLoad() { if (svAsked) return; svAsked = true; artSheet('assets/sea.json?v=2', seaFile('sea'), (im, j) => { SVJ = j; SVI = im; }); }
+function svLoad() { if (svAsked) return; svAsked = true; artSheet('assets/sea.json?v=3', seaFile('sea'), (im, j) => { SVJ = j; SVI = im; }); }
 const SEAV_SCENE = [
   ['home1_0', 5, 20.1, 0, 1], ['home1', 5, 20.1, 1], ['home2_0', 5, 30.1, 0, 3], ['home2', 5, 30.1, 3], ['home3_0', 12.8, 30.1, 0, 3], ['home3', 12.8, 30.1, 3], ['shut', 39.5, 6.1],
-  ['tower_0', 24.5, 8.1, 0, 5], ['tower', 24.5, 8.1, 5], ['phaiboat', 20.1, 30.9, 0, 9, { bob: 1 }],
-  ['boat1', 35.1, 20.05, 2, 9, { bob: 1 }], ['boat2', 39.6, 20, 2, 9, { bob: 1 }], ['boat3', 35.1, 26.3, 2, 9, { bob: 1 }], ['boat4', 39.6, 26.35, 2, 9, { bob: 1 }],
+  ['tower_0', 24.5, 8.1, 0, 5], ['tower', 24.5, 8.1, 5], ['phaiboat', 20.1, 29.1, 0, 9, { bob: 1 }], ['broken', 4.5, 33.3, 3, 4], ['broken', 9.5, 33.3, 3, 4], ['broken', 14.5, 33.3, 3, 4],
+  ['boat1', 35.1, 20.05, 2, 9, { bob: 1 }], ['boat2', 39.6, 20, 2, 9, { bob: 1 }], ['boat3', 35.1, 25.6, 2, 9, { bob: 1 }], ['boat4', 39.6, 25.65, 2, 9, { bob: 1 }],
   ['board', 28.5, 24.9], ['pot', 19.9, 22.25], ['rack', 31.9, 17.95], ['lamp', 22.4, 16.95], ['lamp', 26.7, 16.95], ['lamp', 22.4, 26.8], ['lamp', 26.9, 26.8], ['pole', 16.4, 16.7], ['pole', 32.6, 16.7], ['pole', 16.4, 26.9], ['pole', 32.6, 26.9],
   ['pole', 23.05, 28.7], ['pole', 25.95, 28.7], ['lamp', 22.9, 35.3], ['lamp', 20.5, 9.7], ['lamp', 28.6, 9.7], ['lamp', 11.3, 20.3, 1], ['lamp', 2.5, 22.8, 1], ['wash', 5.4, 22.9, 1], ['lamp', 10, 29.8, 3], ['lamp', 2.4, 31.8, 3], ['bench', 3.1, 31.85, 3],
-  ['lamp', 33.3, 22.9, 2], ['lamp', 42.4, 24.8, 2], ['lamp', 45.6, 18.9, 2], ['rack', 43.9, 18.95, 2], ['traps', 45.3, 20.8, 2], ['lamp', 30.2, 7.3, 5], ['lamp', 42.7, 8.7, 5], ['lamp', 4.5, 35.8, 4], ['lamp', 14.5, 35.8, 4], ['basket', 31.1, 26, 0], ['traps', 31.9, 25.85],
+  ['lamp', 33.3, 22.9, 2], ['lamp', 42.4, 24.8, 2], ['lamp', 45.6, 18.9, 2], ['rack', 43.9, 18.95, 2], ['traps', 45.3, 20.8, 2], ['lamp', 30.2, 7.3, 5], ['lamp', 42.7, 8.7, 5], ['lamp', 4.5, 35.8, 4], ['lamp', 14.5, 35.8, 4], ['basket', 31.1, 26, 0], ['traps', 31.9, 25.85], ['jars', 17, 17.85],
 ];
 // pieces of the town's own atlas that dress it: [name, x, y, from step, size]
-const SV_TOWN = [['hy_jar2', 16.6, 17.8], ['hy_jar', 17.6, 17.7], ['d_nets', 31.6, 26.9], ['o_potpalm', 29.8, 17.3, 0, .8], ['gg03', 29.3, 21.9, 0, .8], ['barrel', 20.4, 7], ['crate', 28.5, 7.1], ['d_coconut', 30.6, 25.9], ['firewood', 18, 20.9, 0, .8], ['s_island', 9.5, 9.5, 0, .9], ['d_ringpost', 25.8, 31.4], ['d_shells', 23.3, 30.9], ['d_shells', 15.4, 31.7, 3], ['barrel', 42.5, 18.9, 2]];
+const SV_TOWN = [['d_nets', 31.6, 26.9], ['o_potpalm', 29.8, 17.3, 0, .8], ['gg03', 29.3, 21.9, 0, .8], ['barrel', 20.4, 7], ['crate', 28.5, 7.1], ['d_coconut', 30.6, 25.9], ['firewood', 18, 20.9, 0, .8], ['s_island', 9.5, 9.5, 0, .9], ['d_ringpost', 25.8, 31.4], ['d_shells', 23.3, 30.9], ['d_shells', 15.4, 31.7, 3], ['barrel', 42.5, 18.9, 2]];
 // strings of lanterns: [x, y] of one post and the next, how high (tiles)
 const SV_LINES = [[16.4, 16.7, 22.4, 16.9], [26.7, 16.9, 32.6, 16.7], [16.4, 26.9, 22.4, 26.8], [26.9, 26.8, 32.6, 26.9], [22.4, 16.9, 26.7, 16.9], [23.05, 28.7, 25.95, 28.7]];
 function svPic(n, x, y, X, Y, o) {
@@ -73,7 +73,7 @@ function svEnts(ents, vis) {
   for (const [n, x, y, from = 0, sc = 1] of SV_TOWN) if (S >= from && vis(X0 + x, Y0 + y, 5)) ents.push([Y0 + y, 41, { draw(X, Y) { spr(n, X0 + x, Y0 + y, X, Y, sc); } }]);
   for (const L of SV_LINES) if (vis(X0 + L[0], Y0 + L[1], 9) || vis(X0 + L[2], Y0 + L[3], 9)) ents.push([Y0 + Math.max(L[1], L[3]) + .01, 41, { draw(X, Y) {
     const P = svLine(L, now); ctx.lineWidth = Math.max(1.5, TS * .035); ctx.strokeStyle = '#4a2c1e'; ctx.beginPath(); P.forEach(([x, y], i) => ctx[i ? 'lineTo' : 'moveTo']((X0 + x) * TS + X, (Y0 + y) * TS + Y)); ctx.stroke();
-    P.forEach(([x, y, l, w], i) => l && svPic('lan' + ((i >> 1) % 3), X0 + x + w, Y0 + y + .5, X, Y));
+    P.forEach(([x, y, l, w], i) => l && svPic('lan' + ((i >> 1) % 3), X0 + x + w, Y0 + y + .61, X, Y));
   } }]);
   if (!FX_LOW && vis(X0 + 19.9, Y0 + 21, 3)) ents.push([Y0 + 22.3, 41, { draw(X, Y) { for (let i = 0; i < 4; i++) { const u = (now / 2600 + i / 4) % 1; ctx.fillStyle = `rgba(255,250,240,${(.34 * (1 - u) * Math.min(1, u * 6)).toFixed(3)})`; ctx.beginPath(); ctx.arc((X0 + 19.9 + Math.sin(now / 700 + i * 2) * .1 + (i % 2 ? .12 : -.12)) * TS + X, (Y0 + 20.85 - u * 1.2) * TS + Y, TS * (.07 + u * .13), 0, 7); ctx.fill(); } } }]);
   const q = G.stations.find(s => s.type === 'seafix' && s.fix === S); if (q && vis(q.x, q.y, 5)) svSite(q, ents);
@@ -90,20 +90,19 @@ function svFrame(X, Y) {
   const A = SEA_A, T = L.flatMap(([a, b, c, d]) => { const o = []; for (let y = b; y <= d; y++) for (let x = a; x <= c; x++) o.push([A.x + x, A.y + y]); return o; }).sort((a, b) => Math.hypot(a[0] + .5 - q.x, a[1] + .5 - q.y) - Math.hypot(b[0] + .5 - q.x, b[1] + .5 - q.y));
   for (const [x, y] of T.slice(0, Math.ceil(T.length * k))) { const px = x * TS + X, py = y * TS + Y; if (px < -TS || py < -TS || px > VW || py > VH) continue; const B = dkPen(px, py); B(DK.postDk, 0, 2, 48, 7); B(DK.w[1], 0, 3, 48, 5); B(DK.hi, 0, 3, 48, 1); B(DK.postDk, 2, 0, 7, 48); B(DK.w[0], 3, 0, 5, 48); B(DK.hi, 3, 0, 1, 48); if ((x + y) % 3 === 0) { B(DK.postDk, 9, 20, 39, 11); B(DK.w[2], 9, 21, 39, 9); B(DK.hi, 9, 21, 39, 1); } }
 }
-// 🐟 the pens (step 4): a net on floats, and what swims in it
+// 🐟 the pens (step 4): a frame with a net (picture), and what swims in it
 const SV_PENS = [[5, 32, 4, 3], [10, 32, 4, 3]];
 function svNets(X, Y, t) {
   if (svStep() < 4) return; const u = TS / 48;
   SV_PENS.forEach(([x, y, w, h], i) => { const px = (SEA_A.x + x) * TS + X, py = (SEA_A.y + y) * TS + Y, pw = w * TS, ph = h * TS; if (px > VW || py > VH || px + pw < 0 || py + ph < 0) return;
-    ctx.fillStyle = 'rgba(8,38,60,.34)'; ctx.fillRect(px, py, pw, ph);
-    for (let k = 0; k < 7; k++) { const a = t / (2600 + k * 420) * (k % 2 ? 1 : -1) + k * 1.9, cx = px + pw * (.5 + .34 * Math.cos(a) * (1 - k * .06)), cy = py + ph * (.5 + .3 * Math.sin(a) * (1 - k * .05)), d = Math.atan2(Math.cos(a) * ph * .3, -Math.sin(a) * pw * .34) + (k % 2 ? 0 : Math.PI), c = ['#f3a25d', '#9fd6d0', '#f0c86a', '#7fb4c9'][(k + i) % 4];
+    ctx.fillStyle = 'rgba(8,38,60,.34)'; ctx.fillRect(px + pw * .12, py + ph * .06, pw * .76, ph * .84);
+    for (let k = 0; k < 7; k++) { const a = t / (2600 + k * 420) * (k % 2 ? 1 : -1) + k * 1.9, cx = px + pw * (.5 + .23 * Math.cos(a) * (1 - k * .06)), cy = py + ph * (.47 + .2 * Math.sin(a) * (1 - k * .05)), d = Math.atan2(Math.cos(a) * ph * .3, -Math.sin(a) * pw * .34) + (k % 2 ? 0 : Math.PI), c = ['#f3a25d', '#9fd6d0', '#f0c86a', '#7fb4c9'][(k + i) % 4];
       ctx.save(); ctx.globalAlpha = .85; ctx.translate(cx, cy); ctx.rotate(d); ctx.fillStyle = 'rgba(6,28,44,.5)'; ctx.beginPath(); ctx.ellipse(0, 5 * u, 10 * u, 3 * u, 0, 0, 7); ctx.fill(); ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(0, 0, 10 * u, 4 * u, 0, 0, 7); ctx.fill(); const s = Math.sin(t / 90 + k) * 2 * u; ctx.beginPath(); ctx.moveTo(-8 * u, 0); ctx.lineTo(-15 * u, -4 * u + s); ctx.lineTo(-15 * u, 4 * u + s); ctx.fill(); ctx.restore(); }
-    ctx.strokeStyle = 'rgba(226,240,232,.3)'; ctx.lineWidth = Math.max(1, u); ctx.beginPath(); for (let a = -ph; a < pw; a += 16 * u) { const x0 = Math.max(0, a), x1 = Math.min(pw, a + ph); ctx.moveTo(px + x0, py + x0 - a); ctx.lineTo(px + x1, py + x1 - a); ctx.moveTo(px + x0, py + ph - (x0 - a)); ctx.lineTo(px + x1, py + ph - (x1 - a)); } ctx.stroke();
-    for (let k = 0; k <= w * 2; k++) for (const e of [0, 1]) { const fx = px + pw * k / (w * 2), fy = py + (e ? ph - 5 * u : 5 * u) + Math.sin(t / 600 + k) * u; ctx.fillStyle = k % 2 ? '#e8604c' : '#f6efd9'; ctx.beginPath(); ctx.arc(fx, fy, 4.5 * u, 0, 7); ctx.fill(); ctx.strokeStyle = '#3b2416'; ctx.lineWidth = Math.max(1, u); ctx.stroke(); }
+    svPic('pen', SEA_A.x + x + w / 2, SEA_A.y + y + h + .12, X, Y);
   });
 }
 // 🌙 after dark: lanterns, windows, the lamp on the tower (soft light only, no beam)
-const SV_LIT = [['home1', -2.38, -3, 1.3], ['home1', 2.38, -3, 1.3], ['home1', 0, -2.3, 1.2], ['home2', -2.23, -3, 1.3], ['home2', 2.23, -3, 1.3], ['home2', 0, -2.3, 1.2], ['home3', -1.96, -2.6, 1.2], ['home3', 1.96, -2.6, 1.2], ['home3', 0, -2.1, 1], ['home3', 0, -3.9, .9], ['tower', 0, -5.9, 3.6, .8], ['boat1', 0, -2, 2], ['boat2', 0, -2, 2], ['boat3', 0, -2, 2], ['boat4', 0, -2, 2], ['lamp', .28, -1.35, 2, .62], ['shut', -1.4, -2.9, .7, .22], ['pot', 0, -.3, 2.3, .7]];
+const SV_LIT = [['home1', -2.38, -3, 1.3], ['home1', 2.38, -3, 1.3], ['home1', 0, -2.3, 1.2], ['home2', -2.23, -3, 1.3], ['home2', 2.23, -3, 1.3], ['home2', 0, -2.3, 1.2], ['home3', -1.96, -2.6, 1.2], ['home3', 1.96, -2.6, 1.2], ['home3', 0, -2.1, 1], ['home3', 0, -3.9, .9], ['tower', 0, -4.1, 3.6, .8], ['phaiboat', -1, -1, 1, .4], ['phaiboat', .95, -1, 1, .4], ...[1, 2, 3, 4].flatMap(i => [-1.31, 1.37].map(x => ['boat' + i, x, -1.1, 1.4])), ['lamp', .28, -1.25, 2, .62], ['shut', -1.4, -2.9, .7, .22], ['pot', 0, -.3, 2.3, .7]];
 function svGlow(X, Y, t) {
   const n = svNight(); if (!n || drawArea?.id !== 'sea' || !SEA_A) return; const S = svStep(), X0 = SEA_A.x, Y0 = SEA_A.y; ctx.save(); ctx.globalCompositeOperation = 'lighter';
   const g = (x, y, r, a) => { const px = (X0 + x) * TS + X, py = (Y0 + y) * TS + Y, R = r * TS; if (px > -R && py > -R && px < VW + R && py < VH + R) glowAt(glowImg('255,190,104', R, R, [[0, 1], [.25, .62], [.55, .2], [.8, .05], [1, 0]]), px, py, a * n * (.94 + Math.sin(t / 620 + x * 3) * .06)); };

@@ -142,8 +142,9 @@
     [/^เลิกบล็อก (.+) แล้ว$/, 'Unblocked $1'], [/^ยังมี (.+) ไม่ครบ \((\d+\/\d+)\)$/, (_, n, k) => 'Not enough ' + tr(n) + ' (' + k + ')'],
     [/^ยังไม่ถึง(.+) · กด 📍 นำทางได้$/, (_, n) => 'Not at ' + tr(n) + ' yet · tap 📍 for directions'], [/^ต้องมาช่วง (.+) \(เวลาในเกม\)$/, 'Come between $1 (game time)'],
     [/^(.+) ปิดแล้ว \(เปิด (.+)\)$/, (_, n, h) => tr(n) + ' is closed (open ' + h + ')'], [/^ได้ ?(\S*?)([฀-๿].*?)(!)?$/, (_, i, n, x) => { const t = tr(n); return t === n ? _ : 'Got ' + i + t + (x || ''); }],
-    [/^(\D*?)(\d+) (ม\.ค\.|ก\.พ\.|มี\.ค\.|เม\.ย\.|พ\.ค\.|มิ\.ย\.|ก\.ค\.|ส\.ค\.|ก\.ย\.|ต\.ค\.|พ\.ย\.|ธ\.ค\.)$/, (_, p, d, m) => p + d + ' ' + 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')['ม.ค. ก.พ. มี.ค. เม.ย. พ.ค. มิ.ย. ก.ค. ส.ค. ก.ย. ต.ค. พ.ย. ธ.ค.'.split(' ').indexOf(m)]],
-    [/^(\D*?)(\d+) (มกราคม|กุมภาพันธ์|มีนาคม|เมษายน|พฤษภาคม|มิถุนายน|กรกฎาคม|สิงหาคม|กันยายน|ตุลาคม|พฤศจิกายน|ธันวาคม)$/, (_, p, d, m) => p + d + ' ' + 'January February March April May June July August September October November December'.split(' ')['มกราคม กุมภาพันธ์ มีนาคม เมษายน พฤษภาคม มิถุนายน กรกฎาคม สิงหาคม กันยายน ตุลาคม พฤศจิกายน ธันวาคม'.split(' ').indexOf(m)]],
+    [/^1 ลูก$/, '1 hit'], [/^(\d+) ลูก$/, '$1 hits'], [/^1 วง$/, '1 ring'], [/^1 วัน (\d+) ชม\.$/, '1 day $1 h'], [/^ถึง ([\d.,]+)$/, 'up to $1'], [/^([\d.,]+) ถึง ([\d.,]+) LC$/, '$1 to $2 LC'], [/^([\d.,]+) ล้าน( LC)?$/, '$1 million$2'], [/^จาก ([\d.,]+) ล้าน LC$/, 'From $1 million LC'], [/^([\d.,]+) ?ม\.$/, '$1 m'], [/^(.*\d+ (?:ม\.ค|ก\.พ|มี\.ค|เม\.ย|พ\.ค|มิ\.ย|ก\.ค|ส\.ค|ก\.ย|ต\.ค|พ\.ย|ธ\.ค)\.) (25\d\d)$/, (_, d, y) => tr(d) + ' ' + (y - 543)],
+    [/^(\D*?)(\d+) (ม\.ค\.|ก\.พ\.|มี\.ค\.|เม\.ย\.|พ\.ค\.|มิ\.ย\.|ก\.ค\.|ส\.ค\.|ก\.ย\.|ต\.ค\.|พ\.ย\.|ธ\.ค\.)$/, (_, p, d, m) => p.replace(/[฀-๿](.*[฀-๿])?/, s => tr(s)) + d + ' ' + 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')['ม.ค. ก.พ. มี.ค. เม.ย. พ.ค. มิ.ย. ก.ค. ส.ค. ก.ย. ต.ค. พ.ย. ธ.ค.'.split(' ').indexOf(m)]],
+    [/^(\D*?)(\d+) (มกราคม|กุมภาพันธ์|มีนาคม|เมษายน|พฤษภาคม|มิถุนายน|กรกฎาคม|สิงหาคม|กันยายน|ตุลาคม|พฤศจิกายน|ธันวาคม)$/, (_, p, d, m) => p.replace(/[฀-๿](.*[฀-๿])?/, s => tr(s)) + d + ' ' + 'January February March April May June July August September October November December'.split(' ')['มกราคม กุมภาพันธ์ มีนาคม เมษายน พฤษภาคม มิถุนายน กรกฎาคม สิงหาคม กันยายน ตุลาคม พฤศจิกายน ธันวาคม'.split(' ').indexOf(m)]],
     [/^(\d+\/\d+) ▾ ดูทั้งหมด$/, '$1 ▾ See all'], [/^«(.+)»$/, (_, n) => '«' + tr(n) + '»'], [/^บท (\d+)$/, 'Ch. $1'],
     // gear bonuses ("ค่าแรง +10%"), gear parts, office ladder pay
     [/^ผลผลิต \+(\d+), โตเร็วขึ้น (\d+)%$/, 'Yield +$1, grows $2% faster'], [/^ผู้ประเมินแม่นขึ้น \(±(\d+)%\)$/, 'Appraiser closer to the real price (±$1%)'], [/^([^\d+]+?) \+?(\d+)%$/, (_, a, n) => { const t = tr(a); return t === a ? _ : t + ' +' + n + '%'; }],
@@ -153,7 +154,7 @@
     [/^ซื้อ ?(\S*?)([฀-๿].*?) ?แล้ว(.*)$/, (_, i, n, r) => { const t = tr(n); return t === n ? _ : 'Bought ' + i + t + tr(r); }],
     [/^"([^"]+)"$/, (_, a) => '"' + tr(a) + '"'],   // a name in quotes: "เพิ่มไปยังหน้าจอโฮม"
     // last: a text with a trailing ·, a quest name + its count (only when the name has English)
-    [/^(.+?) ·$/, (_, a) => tr(a) + ' ·'], [/^(\D+?) (\d[\d,]*)( .*)?$/, (_, a, n, r) => { const t = tr(a); return t === a ? _ : t + ' ' + n + (r ? ' ' + tr(r.trim()) : ''); }],
+    [/^(.+?) ·$/, (_, a) => tr(a) + ' ·'], [/^(\D+?) (\d[\d,]*(?:\/\d+)?)( .*)?$/, (_, a, n, r) => { const t = tr(a); return t === a || a.includes(' · ') ? _ : t + ' ' + n + (r ? ' ' + tr(r.trim()) : ''); }],
   ];
   const TH = /[฀-๿]/, LEAD = /^([^฀-๿A-Za-z0-9(←‹]*)(.*?)$/su;
   const cache = new Map();
@@ -162,15 +163,19 @@
   const tplOf = (core, min = 0) => {
     if (!TPL) { TPL = []; for (const k0 in EN) if (/\{n?\}/.test(k0)) { const k = k0.replace(/\{n\}/g, '{}'), p = k.split('{}'); TPL.push([p.reduce((a, b) => b.trim().length > a.length ? b.trim() : a, ''), new RegExp('^' + p.map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('(.*?)') + '$', 's'), EN[k0].replace(/\{n\}/g, '{0}'), k.length, k.replace(/\{\}|\s/g, '').length]); }   // {n} = the quest texts of server/quests.js
       TPL.sort((a, b) => b[3] - a[3]); }
-    for (const [key, re, to, , fix] of TPL) { if (fix < min || key && !core.includes(key)) continue; const m = core.match(re); if (m) return to.replace(/\{(\d+)\}/g, (_, i) => tr(m[+i + 1] ?? '')); }
+    for (const [key, re, to, , fix] of TPL) { if (fix < min || key && !core.includes(key)) continue; const m = core.match(re); if (m && fix < 5 && m.slice(1).some(v => v.includes(' · ') || v.replace(/[^฀-๿]/g, '').length > 2 && tr(v) === v)) continue; if (m) return to.replace(/\{(\d+)\}/g, (_, i) => tr(m[+i + 1] ?? '')); }
   };
-  window.LT_RESET = () => { TPL = null; cache.clear(); };   // lang_en.js calls this after adding its list
+  // a window's title is shown without the picture its text has in front: "🏮 ตลาดนัดกลางคืน" also answers for "ตลาดนัดกลางคืน"
+  let BARE = null;
+  const bareOf = core => { if (!BARE) { BARE = {}; for (const k in EN) { const m = k.match(LEAD); if (m && m[1] && m[2] && !k.includes('{') && !(m[2] in EN)) BARE[m[2]] = EN[k].replace(/^[^A-Za-z0-9"'(«]+/, ''); } } return Object.hasOwn(BARE, core) && BARE[core] || undefined; };
+  window.LT_RESET = () => { TPL = null; BARE = null; cache.clear(); };   // lang_en.js calls this after adding its list
   const tr = s => {
     if (L !== 'en' || !s || !TH.test(s)) return s;
     let r = cache.get(s); if (r !== undefined) return r;
     const m = s.match(/^(\s*)(.*?)(\s*)$/s), core = m[2];
     let t = EN[core];
     if (t === undefined) { const k = core.match(LEAD); if (k && EN[k[2]] !== undefined) t = k[1] + EN[k[2]]; }
+    if (t === undefined) t = bareOf(core);
     if (t === undefined && (t = tplOf(core, 6)) === core) t = undefined;   // a template written for this very text (6 or more fixed letters) beats the general patterns below
     if (t === undefined) for (const [re, to] of PAT) if (re.test(core)) { t = core.replace(re, to); break; }
     if (t === undefined || t === core) { t = tplOf(core); if (t === core) t = undefined; }   // (a pattern that changed nothing counts as "not found": the parts between · get their turn below)
@@ -195,7 +200,7 @@
   // page text: translate text and tips whenever the game changes the page
   const ATTR = ['placeholder', 'title', 'aria-label'];
   const doAttr = e => { for (const a of ATTR) { const v = e.getAttribute(a); if (v) { const t = a === 'title' && v === 'ปิด' ? 'Close' : tr(v); if (t !== v) e.setAttribute(a, t); } } };
-  const doText = n => { const v = n.nodeValue, t = v === 'ปิด' && n.parentElement?.closest('.howTo,.ppv,#lhBox') ? 'Close' : tr(v); if (t !== v) n.nodeValue = t; };
+  const doText = n => { const v = n.nodeValue, t = v === 'ปิด' && n.parentElement?.closest('.howTo,.ppv,#lhBox,.sftGo') ? 'Close' : tr(v); if (t !== v) n.nodeValue = t; };
   const skip = e => e.closest('script,style,textarea,.nsText,[data-raw],[contenteditable="true"]');
   const doNode = n => {
     if (n.nodeType === 3) { if (!n.parentElement || !skip(n.parentElement)) doText(n); return; }
@@ -210,4 +215,5 @@
       .observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTR });
   };
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+  document.addEventListener('DOMContentLoaded', () => { window.LT_RESET(); doNode(document.body); document.title = tr(document.title); });   // start() can run before lang_en.js is in: the fixed texts of index.html (login page, map search, update bar) get their English here
 })();

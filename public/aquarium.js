@@ -9,7 +9,7 @@ function aqBox() {
   const n = me.aqSlots || 0, aq = me.aq || [], F = G.shop.furniture;
   if (!n) { const demo = AQ_DEMO.filter(id => G.items[id]?.spr);
     return `${aqTank(demo, 1)}<div class="aqNo"><b>ที่บ้านยังไม่มีตู้ปลา</b><small>${me.hown ? 'ซื้อตู้ไปวางในบ้าน แล้วเอาปลาที่ตกได้มาเลี้ยง' : 'มีบ้านก่อน แล้วซื้อตู้ไปวางในบ้านได้เลย'}</small></div>
-      <div class="aqBuy">${[['aqua', 4], ['xaquarium', 6]].filter(([k]) => F[k]).map(([k, c]) => `<span><canvas data-spr="${furnSpr(k)}" width="120" height="96"></canvas><b>${c} ตัว</b><small>${money(F[k].price)}</small></span>`).join('')}</div>${B('ไปร้านเฟอร์นิเจอร์', { fn: 'guide', key: 'furnshop' }, 'good')}`; }
+      <div class="aqBuy">${[['aqua', 4], ['xaquarium', 6]].filter(([k]) => F[k]).map(([k, c]) => `<span><canvas data-spr="${furnSpr(k)}" width="120" height="96"></canvas><b>ใส่ได้ ${c} ตัว</b><small>${money(F[k].price)}</small></span>`).join('')}</div>${B('ไปร้านเฟอร์นิเจอร์', { fn: 'guide', key: 'furnshop' }, 'good')}`; }
   const inn = aq.slice(0, n), sum = Math.min(10, inn.reduce((t, id) => t + aqAdd(id), 0)), s = AQT.sel < aq.length ? aq[AQT.sel] : null, full = aq.length >= n;
   const bag = Object.entries(me.inv).filter(([id, q]) => q > 0 && G.items[id]?.kind === 'fish').sort((a, b) => aqAdd(b[0]) - aqAdd(a[0]) || G.items[b[0]].base - G.items[a[0]].base);
   return `${aqTank(inn)}${s ? `<div class="aqSel">${aqSrc(s)}<span><b>${esc(G.items[s].name)}</b><small>${G.fishRarity?.[G.items[s].rar || 1] || ''}${aqAdd(s) ? ` · สบาย +${aqAdd(s)}` : ''}</small></span>${B('เอาออก', { fn: 'aqTake', i: AQT.sel })}</div>` : `<p class="aqTip">${aq.length ? 'แตะน้ำเพื่อให้อาหาร แตะปลาเพื่อดูชื่อ' : 'แตะปลาข้างล่างเพื่อปล่อยลงตู้'}</p>`}
