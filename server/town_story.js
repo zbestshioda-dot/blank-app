@@ -147,7 +147,7 @@ function msAct(a, m) {
     if (isNew) {
       a.endings[endK] = { at: now(), run: ms.run }; const g = endK === 'secret' ? 100 : 30; a.gems = (a.gems || 0) + g;
       stat(a, 'end_' + endK); stat(a, 'msEnds', Object.keys(a.endings).length, true);
-      feed(`📕 ${a.name} ได้ฉากจบ "${E.icon} ${E.name}" ของเรื่องหลัก`);
+      if (!a.ai) feed(`📕 ${a.name} ได้ฉากจบ "${E.icon} ${E.name}" ของเรื่องหลัก`);
     }
     end = { k: endK, icon: E.icon, tag: E.tag, name: E.name, isNew, n: Object.keys(a.endings).length, total: MS.END_ORDER.length, lines: L(E.lines, 'end/' + endK), pay: fin.pay, gems: isNew ? endK === 'secret' ? 100 : 30 : 0 };
   }

@@ -13,6 +13,15 @@ const ML = require('./matelearn'), G = require('./mategoals'), T = require('./to
   for (let i = 0; i < 3000; i++) { const p = T.playMs(), w = T.awayMs(); A(p >= 4 * 60e3 && p <= 5.1 * 3600e3 && w >= 4 * 60e3 && w <= 7.1 * 864e5); }
   const ai = { q: {}, n: {} }; for (let i = 0; i < 5; i++) { T.felt(ai, 'work', 50, 2); T.felt(ai, 'walk', 0, 2); } A(T.worthOf(ai, 'work') > 1 && T.worthOf(ai, 'walk') < 1);
 }
+{ // 🥱 no loops: what pays well is not done over and over
+  const ai = { q: { fish: [90, 9], walk: [1, 9], sit: [1, 9], shop: [1, 9] }, n: {} }, L = ML.fresh(), acts = ['walk', 'fish', 'shop', 'sit'], S = []; for (let i = 0; i < 3000; i++) { const k = ML.next(L, S[S.length - 1] || 'walk', acts, Math.random, k => T.worthOf(ai, k) * T.fun(ai, k)); S.push(k); T.noted(ai, k); }
+  A(S.every((k, i) => !i || k !== S[i - 1]), 'never twice running'); A(S.filter(k => k === 'fish').length < 1100, 'fishing: under 37 in 100, not ' + S.filter(k => k === 'fish').length / 30); A(ai.did.length === 6 && T.fun(ai, 'work') === 1);
+}
+{ // 💊🛒 what helps when ill, what a counter sells them; where they cast from there is water (47 in 100 spots were a step too far: "บอทตกปลาวน")
+  A(G.helps({ dz: ['poison'], health: 90 }, 'med_ors') && !G.helps({ dz: ['poison'], health: 90 }, 'med_fever') && G.helps({ dz: [], health: 20 }, 'medkit') && !G.helps({ dz: [], health: 90 }, 'medkit')); A.deepEqual(G.foodIn({ inv: { bread: 1, water: 2, carrot: 3 } }), ['bread']);
+  const a = { money: 200000, hown: {}, inv: {}, pets: [], outfits: [], furniture: [], vehicles: [], ai: { taste: {}, know: {} } }; for (const t of Object.keys(G.SELL)) for (let i = 0; i < 40; i++) { const w = G.SELL[t](a); A(w && w[2] && (D.ITEMS[w[2]] || D.OUTFITS[w[2]] || D.PETS[w[2]] || D.FURNITURE[w[2]]), t); }
+  for (const g of ['first', 'sign', 'chat', 'story', 'cure']) A(G.GOALS[g].run, g);
+}
 { // wishes: only what is known, for sale for LC, in reach
   const a = { money: 5000, ai: { taste: { car: 1, fit: 1, pet: 1, furn: 1 }, know: {} } }; A.equal(G.wish(a), null); a.ai.know.fit = 1;
   for (let i = 0; i < 300; i++) { const w = G.wish(a); A(w.k === 'fit' && D.OUTFITS[w.id].price <= 20000 && !D.OUTFITS[w.id].gems && !D.OUTFITS[w.id].adm); } A(!G.JOBS.some(c => ['doctor', 'rider', 'police', 'monk', 'bartender'].includes(c)));
