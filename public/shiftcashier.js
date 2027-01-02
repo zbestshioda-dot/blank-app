@@ -8,7 +8,7 @@ SFTK.cashier = {
   up: [['receipt', 'บัตรคิวกับแอร์เย็น', 'ลูกค้าใจเย็นขึ้น 25%'], ['scanner', 'เครื่องสแกนรุ่นใหม่', 'ผลไม้ไม่ต้องชั่ง แตะครั้งเดียว'], ['drawer', 'ลิ้นชักบอกเงินทอน', 'ขึ้นยอดที่ต้องทอนให้ทันที']],
   from: () => 440, cur: g => g.q.find(c => c.st === 'wait'),
   desk(g) {
-    g.give = []; g.dk.innerHTML = `<div class="kaR"><span><small>รวม</small><b></b></span><span><small>รับมา</small><b></b></span><span><small>ต้องทอน</small><b></b></span></div>
+    g.give = []; g.dk.innerHTML = `<div class="kaR"><span><small>ยอดรวม</small><b></b></span><span><small>รับมา</small><b></b></span><span><small>ต้องทอน</small><b></b></span></div>
       <div class="kaI"></div><div class="kaT"><span></span><b></b><button data-clr="1">ล้าง</button></div>
       <div class="kaM">${Object.keys(KA_CASH).map(Number).sort((a, b) => b - a).map((v, i) => `<button data-v="${v}" data-key="${i + 1}">${kaCash(v, v > 10 ? 6 : 2.7)}</button>`).join('')}<button class="kaGo" data-go="1" data-key="6">ทอนเงิน</button></div>`;
     g.dk.onpointerdown = e => { const a = e.target.closest('button'); if (!a) return; e.preventDefault(); const d = a.dataset; if (d.i) this.scan(g, +d.i); else if (d.v) this.coin(g, +d.v); else if (d.n) { g.give.splice(+d.n, 1); FX.play('click'); this.show(g); } else if (d.clr) { g.give = []; FX.play('click'); this.show(g); } else this.pay(g); }; this.show(g);

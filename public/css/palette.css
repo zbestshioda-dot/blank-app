@@ -230,3 +230,4 @@ html body.nlt #hud#hud#hud#hud #cbOpen#cbOpen#cbOpen{background:url(assets/ui/k_
 #cTime.glitch99{display:inline-block;text-shadow:-2px 0 #ea3875,2px 0 #30d6e4;animation:clock99 .11s steps(2) 6}
 @keyframes clock99{50%{transform:translate(2px,-1px) skew(-9deg)}}
 @media(prefers-reduced-motion:reduce){#cTime.glitch99{animation:none}}
+#miniG .mgX~.mgHint{padding:0 36px;text-wrap:balance}#miniG.mgCook:has(.mgSkip) .mgX~.mgHint{padding:0 36px 0 0}

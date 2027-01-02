@@ -162,4 +162,9 @@ html body #panel#panel#panel#panel .fk .sftIn.sftIn{width:calc(100% - 24px);marg
 @media(min-width:900px) and (min-height:560px){#sftBox .sftI{zoom:1.15}#mg.sftW>#sftBox{width:min(1120px,94vw);height:min(700px,90dvh);border-radius:20px;box-shadow:0 0 0 4px #8a5a2b,0 18px 50px #0009}}
 @media(prefers-reduced-motion:reduce){.sftE .sftHero canvas,.sftE .sftHero::before{animation:none!important}.sftB[data-h="1"] .sftH,.sftB[data-t=red] .sdT,.cook .scT .sftP{animation:none}}
 /* end of the work shift block */
-
+.scIn .long b{white-space:normal;text-align:center;text-wrap:balance;line-height:1.15}
+html[lang=en] .sdM b{font-size:.76em}html[lang=en] .sdM small{font-size:.72em;white-space:nowrap}
+/* a line that waits (haunted house, jail, a visit) never lies on the work */
+body:has(#mg.sftW:not(.hidden)) :is(#hgWait:not(.go),#hgCallB,#hgQcBar,#jailBar,#homeSocBar,#updBar){display:none!important}
+/* English words are longer than the Thai ones these buttons were cut for */
+html[lang=en]{& .utB b{font-size:1em;white-space:normal;line-height:1.15;text-align:left}& .twD .twC b{font-size:.92em;white-space:normal;line-height:1.2}& .twD button b{font-size:1em}& .smxP b{font-size:.74em}& .thB b{font-size:1.05em;line-height:1.2;text-align:center;padding:0 .3em}}

@@ -23,7 +23,7 @@ function renderTrade() {
   }).join('');
   const html = `<h2>แลกของกับ <span data-raw>${esc(trade.with.name)}</span></h2>
     <div class="tTwo">${[[mine, pplMe(), 'คุณให้', 1], [theirs, pplIn(trade.with.name) || { g: trade.with.g, lk: trade.with.lk || {}, of: trade.with.of || '' }, `<span data-raw>${esc(trade.with.name)}</span>ให้`, 0]].map(([o, f, t, m]) => `<div class="tSide${o.ok ? ' ok' : ''}"><div class="tWho">${pplFace(f, m ? me.name : trade.with.name)}<div><b>${t}</b><small>${o.ok ? 'ยืนยันแล้ว' : 'กำลังเลือก'}</small></div></div>${col(o, m)}</div>`).join('')}</div>
-    <div class="tMoneyRow"><span>ใส่เงิน</span><input id="tMoney" type="number" inputmode="numeric" min="0" value="${mine.money}" placeholder="0"><button id="tSet">ใส่</button></div>
+    <div class="tMoneyRow"><span>ใส่เงิน</span><input id="tMoney" type="number" inputmode="numeric" min="0" value="${mine.money}" placeholder="0"><button id="tSet">ตกลง</button></div>
     <div class="tFind"><b>กระเป๋าของคุณ</b><input id="tQ" type="search" placeholder="หาของ" value="${esc(tradeQ)}" autocomplete="off"></div>${ttabs}
     <div class="tGrid">${inv || `<p class="tEmpty">${q0 ? 'ไม่เจอของชื่อนี้' : 'ไม่มีของ'}</p>`}</div>
     <div class="tBtns"><button id="tCancel">ยกเลิก</button><button class="primary" id="tOk">${mine.ok ? 'รออีกฝ่ายยืนยัน' : 'ยืนยันแลก'}</button></div>`;

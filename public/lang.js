@@ -142,7 +142,7 @@
     [/^เลิกบล็อก (.+) แล้ว$/, 'Unblocked $1'], [/^ยังมี (.+) ไม่ครบ \((\d+\/\d+)\)$/, (_, n, k) => 'Not enough ' + tr(n) + ' (' + k + ')'],
     [/^ยังไม่ถึง(.+) · กด 📍 นำทางได้$/, (_, n) => 'Not at ' + tr(n) + ' yet · tap 📍 for directions'], [/^ต้องมาช่วง (.+) \(เวลาในเกม\)$/, 'Come between $1 (game time)'],
     [/^(.+) ปิดแล้ว \(เปิด (.+)\)$/, (_, n, h) => tr(n) + ' is closed (open ' + h + ')'], [/^ได้ ?(\S*?)([฀-๿].*?)(!)?$/, (_, i, n, x) => { const t = tr(n); return t === n ? _ : 'Got ' + i + t + (x || ''); }],
-    [/^([\d.,]+) ถึง ([\d.,]+) LC$/, '$1 to $2 LC'], [/^([\d.,]+) ล้าน( LC)?$/, '$1 million$2'], [/^จาก ([\d.,]+) ล้าน LC$/, 'From $1 million LC'], [/^([\d.,]+) ?ม\.$/, '$1 m'], [/^(.*\d+ (?:ม\.ค|ก\.พ|มี\.ค|เม\.ย|พ\.ค|มิ\.ย|ก\.ค|ส\.ค|ก\.ย|ต\.ค|พ\.ย|ธ\.ค)\.) (25\d\d)$/, (_, d, y) => tr(d) + ' ' + (y - 543)],
+    [/^1 ลูก$/, '1 hit'], [/^(\d+) ลูก$/, '$1 hits'], [/^1 วง$/, '1 ring'], [/^1 วัน (\d+) ชม\.$/, '1 day $1 h'], [/^ถึง ([\d.,]+)$/, 'up to $1'], [/^([\d.,]+) ถึง ([\d.,]+) LC$/, '$1 to $2 LC'], [/^([\d.,]+) ล้าน( LC)?$/, '$1 million$2'], [/^จาก ([\d.,]+) ล้าน LC$/, 'From $1 million LC'], [/^([\d.,]+) ?ม\.$/, '$1 m'], [/^(.*\d+ (?:ม\.ค|ก\.พ|มี\.ค|เม\.ย|พ\.ค|มิ\.ย|ก\.ค|ส\.ค|ก\.ย|ต\.ค|พ\.ย|ธ\.ค)\.) (25\d\d)$/, (_, d, y) => tr(d) + ' ' + (y - 543)],
     [/^(\D*?)(\d+) (ม\.ค\.|ก\.พ\.|มี\.ค\.|เม\.ย\.|พ\.ค\.|มิ\.ย\.|ก\.ค\.|ส\.ค\.|ก\.ย\.|ต\.ค\.|พ\.ย\.|ธ\.ค\.)$/, (_, p, d, m) => p.replace(/[฀-๿](.*[฀-๿])?/, s => tr(s)) + d + ' ' + 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')['ม.ค. ก.พ. มี.ค. เม.ย. พ.ค. มิ.ย. ก.ค. ส.ค. ก.ย. ต.ค. พ.ย. ธ.ค.'.split(' ').indexOf(m)]],
     [/^(\D*?)(\d+) (มกราคม|กุมภาพันธ์|มีนาคม|เมษายน|พฤษภาคม|มิถุนายน|กรกฎาคม|สิงหาคม|กันยายน|ตุลาคม|พฤศจิกายน|ธันวาคม)$/, (_, p, d, m) => p.replace(/[฀-๿](.*[฀-๿])?/, s => tr(s)) + d + ' ' + 'January February March April May June July August September October November December'.split(' ')['มกราคม กุมภาพันธ์ มีนาคม เมษายน พฤษภาคม มิถุนายน กรกฎาคม สิงหาคม กันยายน ตุลาคม พฤศจิกายน ธันวาคม'.split(' ').indexOf(m)]],
     [/^(\d+\/\d+) ▾ ดูทั้งหมด$/, '$1 ▾ See all'], [/^«(.+)»$/, (_, n) => '«' + tr(n) + '»'], [/^บท (\d+)$/, 'Ch. $1'],
@@ -200,7 +200,7 @@
   // page text: translate text and tips whenever the game changes the page
   const ATTR = ['placeholder', 'title', 'aria-label'];
   const doAttr = e => { for (const a of ATTR) { const v = e.getAttribute(a); if (v) { const t = a === 'title' && v === 'ปิด' ? 'Close' : tr(v); if (t !== v) e.setAttribute(a, t); } } };
-  const doText = n => { const v = n.nodeValue, t = v === 'ปิด' && n.parentElement?.closest('.howTo,.ppv,#lhBox') ? 'Close' : tr(v); if (t !== v) n.nodeValue = t; };
+  const doText = n => { const v = n.nodeValue, t = v === 'ปิด' && n.parentElement?.closest('.howTo,.ppv,#lhBox,.sftGo') ? 'Close' : tr(v); if (t !== v) n.nodeValue = t; };
   const skip = e => e.closest('script,style,textarea,.nsText,[data-raw],[contenteditable="true"]');
   const doNode = n => {
     if (n.nodeType === 3) { if (!n.parentElement || !skip(n.parentElement)) doText(n); return; }

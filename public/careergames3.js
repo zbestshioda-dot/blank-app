@@ -2,7 +2,15 @@
 /* 🎮 six games where you think about people (the stage = careergames.js; which step gets which = CG in server/misfun.js): police (catch the lie), tough guy (collect a debt without a scene), cashier (yesterday's camera), office (who fits which chair), beggar (tell a story the crowd likes), detective (red thread on the case board). (part of game.js) */
 const cgWords = s => window.Intl?.Segmenter ? [...new Intl.Segmenter('th', { granularity: 'word' }).segment(s)].map(q => q.segment) : s.split(/(?= )/), cgWr = {};
 // text on several lines, w wide, its middle at Y
-const cgText = (x, s, X, Y, w, z, col = '#3b2410', edge = null) => { s = tr(s); const k = s + w + z; let L = cgWr[k]; if (!L) { x.font = `700 ${z}px ${WG_F}`; L = ['']; for (const q of cgWords(s)) { if (L[L.length - 1] && x.measureText(L[L.length - 1] + q).width > w) L.push(''); L[L.length - 1] += q; } cgWr[k] = L = L.map(q => q.trim()).filter(Boolean); } L.forEach((q, i) => wgTxt(x, q, X, Y + (i - (L.length - 1) / 2) * z * 1.3, z, col, edge)); };
+// words in a box: lines of at most w; with a height h the letters get smaller until all lines are inside (down to 9)
+const cgText = (x, s, X, Y, w, z, col = '#3b2410', edge = null, h = 0) => {
+  s = tr(s); const k = s + w + z + '|' + h; let L = cgWr[k];
+  if (!L) for (let f = z; ; f -= .5) {
+    x.font = `700 ${f}px ${WG_F}`; L = ['']; for (const q of cgWords(s)) { if (L[L.length - 1] && x.measureText(L[L.length - 1] + q).width > w) L.push(''); L[L.length - 1] += q; }
+    L = L.map(q => q.trim()).filter(Boolean); L.z = f; if (f <= 9 || L.every(q => x.measureText(q).width <= w) && (!h || L.length * f * 1.25 <= h)) { cgWr[k] = L; break; }
+  }
+  L.forEach((q, i) => wgTxt(x, q, X, Y + (i - (L.length - 1) / 2) * L.z * 1.3, L.z, col, edge)); return L;
+};
 const cgIn = (X, Y, a, b, w, h) => X > a && X < a + w && Y > b && Y < b + h;
 const cgGuy = (id, g, hair, shirt, pants = 'gray') => ({ id, of: '', g, lk: { hair, shirt, pants } });
 const cgCard = (x, a, b, w, h, on, col = '#fff6df') => { wgBox(x, a + 1, b + 3, w, h, 9, '#0004'); wgBox(x, a, b, w, h, 9, col, on ? '#ffb020' : '#5a3a1a', on ? 4 : 2.5); };
@@ -19,8 +27,8 @@ CGM.lie = (g, S) => {   // 💬 which card breaks the story? or is it true
     down: (X, Y, T) => { if (wait || k > 3) return; const i = [0, 1, 2, -1].find(j => cgIn(X, Y, ...at(j))); if (i === undefined) return; pick = i; if (i === L[k][1]) { n++; S.ok(i < 0 ? 'เรื่องนี้พูดจริง' : 'จับโกหกได้!', 200, 84, i < 0 ? 'ding' : 'stamp'); hot = i < 0 ? 0 : T + 1100; wait = T + 1100; } else { miss++; S.bad(L[k][1] < 0 ? 'เรื่องนี้เขาพูดจริง' : 'ยังไม่ขัดกัน', 200, 84); } },
     draw(x, T) {
       if (wait && T > wait) { wait = 0; pick = -1; if (++k > 3) S.fin((n - miss * .25) / 4, miss ? 'ปิดปากคำแล้ว' : 'ไม่มีอะไรรอดสายตา!'); }
-      const sh = T < hot ? Math.sin(T / 25) * 3 : 0; cgMan(x, who, 52 + sh, 94, 62); if (T < hot) stFit(x, 'sweat', 78, 52, 18, 18); wgBox(x, 96, 30, 292, 54, 12, '#fffdf4', '#3b2410', 2.5); x.fillStyle = '#fffdf4'; x.beginPath(); x.moveTo(98, 50); x.lineTo(84, 60); x.lineTo(98, 64); x.fill(); if (k < 4) cgText(x, L[k][0], 242, 57, 272, 15);
-      [0, 1, 2].forEach(i => { const [a, b, w, h] = at(i); cgCard(x, a, b, w, h, pick === i); cgText(x, Q[0][i], a + w / 2, b + h / 2, w - 10, 12); }); const [a, b, w, h] = at(-1); cgCard(x, a, b, w, h, pick < 0 && wait, '#cfe6b4'); cgText(x, 'เขาพูดจริง', a + w / 2, b + h / 2, w, 14); for (let i = 0; i < 4; i++) cgDot(x, 170 + i * 20, 206, 5, i < k ? '#7fd04a' : '#fff6df', '#3a2412', 2);
+      const sh = T < hot ? Math.sin(T / 25) * 3 : 0; cgMan(x, who, 52 + sh, 94, 62); if (T < hot) stFit(x, 'sweat', 78, 52, 18, 18); wgBox(x, 96, 30, 292, 54, 12, '#fffdf4', '#3b2410', 2.5); x.fillStyle = '#fffdf4'; x.beginPath(); x.moveTo(98, 50); x.lineTo(84, 60); x.lineTo(98, 64); x.fill(); if (k < 4) cgText(x, L[k][0], 242, 57, 272, 15, undefined, null, 46);
+      [0, 1, 2].forEach(i => { const [a, b, w, h] = at(i); cgCard(x, a, b, w, h, pick === i); cgText(x, Q[0][i], a + w / 2, b + h / 2, w - 8, 13, undefined, null, h - 6); }); const [a, b, w, h] = at(-1); cgCard(x, a, b, w, h, pick < 0 && wait, '#cfe6b4'); cgText(x, 'เขาพูดจริง', a + w / 2, b + h / 2, w - 8, 14, undefined, null, h - 6); for (let i = 0; i < 4; i++) cgDot(x, 170 + i * 20, 206, 5, i < k ? '#7fd04a' : '#fff6df', '#3a2412', 2);
     } };
 };
 // ---- tough guy
@@ -38,7 +46,7 @@ CGM.dare = (g, S) => {   // 💸 keep the needle in the green: too hard and they
       cgMan(x, pplMe(), 60, 150, 70, 'side'); cgMan(x, who, 330 + (v > z + half ? Math.sin(T / 22) * 2.5 : 0), 150, 70, 'side', true); if (cop && t < cop) cgMan(x, cgGuy('cop', 'm', 'black', 'blue', 'blue'), 200 + (cop - t - 2.5) * 80, 112, 46, 'side', true, Math.floor(T / 140) % 4);
       if (t > 0) { wgBox(x, 168, 88, 128, 28, 10, '#fffdf4', '#3b2410', 2); cgText(x, v < z - half ? 'ฮ่าๆ ไม่จ่ายหรอก' : v > z + half ? 'อย่าทำผมนะ!' : CG_OWE[line], 232, 102, 124, 12); }
       wgBox(x, 60, 28, 280, 18, 9, '#3a2412', '#241b14', 3); wgBox(x, 62 + (z - half) * 276, 30, half * 2 * 276, 14, 6, '#7fc04a'); const X = 62 + v * 276; x.fillStyle = '#fff6df'; x.strokeStyle = '#241b14'; x.lineWidth = 2.5; x.beginPath(); x.moveTo(X, 34); x.lineTo(X - 8, 53); x.lineTo(X + 8, 53); x.closePath(); x.fill(); x.stroke();
-      B.forEach(([s, , col], i) => { const [a, b, w, h] = at(i); cgCard(x, a, b, w, h, pr === i && T - last < 160, col); wgTxt(x, tr(s), a + w / 2, b + h / 2, 15, '#3b2410', null); }); wgTxt(x, `${Math.round(money)} / ${MAX} LC`, 200, 74, 15, '#ffd23f');
+      B.forEach(([s, , col], i) => { const [a, b, w, h] = at(i); cgCard(x, a, b, w, h, pr === i && T - last < 160, col); cgText(x, s, a + w / 2, b + h / 2, w - 8, 15, undefined, null, 36); }); wgTxt(x, `${Math.round(money)} / ${MAX} LC`, 200, 74, 15, '#ffd23f');
     } };
 };
 // ---- cashier: everyone's evening in 20 seconds of film: in at `t`, at the shelf, some take a loaf, some pay, out
@@ -70,8 +78,8 @@ CGM.hire = (g, S) => {   // 👔 read them, give them the right chair (some shou
     down: (X, Y, T) => { if (out || k > 5) return; const i = [0, 1, 2, 3].find(j => cgIn(X, Y, ...at(j))); if (i === undefined) return; dir = i; out = T + 520; if (i === Q[k][1]) { n++; S.ok(['ใช่เลย!', 'เหมาะมาก!', 'ตรงคน!', 'รอดแล้ว!'][i], at(i)[0] + 46, 150, 'stamp'); } else S.bad('ไม่ตรงงานนะ', at(i)[0] + 46, 150); },
     draw(x, T, dt, t) {
       if (out && T > out) { out = 0; if (++k > 5) S.fin(n / 6, n > 5 ? 'ทีมในฝัน!' : 'ได้ทีมแล้ว'); } const u = out ? 1 - (out - T) / 520 : 0;
-      if (k < 6) { x.save(); x.translate((at(dir)[0] + 46 - 200) * u, 130 * u); x.globalAlpha = 1 - u; cgCard(x, 62, 28, 276, 122, 0); x.save(); x.beginPath(); x.roundRect(72, 38, 74, 102, 7); x.fillStyle = '#cfe0ea'; x.fill(); x.clip(); cgMan(x, W[k], 109, 176, 138); x.restore(); wgTxt(x, tr(`ผู้สมัครคนที่ ${k + 1}`), 242, 48, 13, '#8a5a34', null); cgText(x, Q[k][0], 242, 96, 178, 16); x.restore(); }
-      CG_JOB.forEach((s, i) => { const [a, b, w, h] = at(i); cgCard(x, a, b, w, h, out && dir === i, i > 2 ? '#ffc9b4' : ['#cfe0ff', '#ffe0ec', '#dff0c4'][i]); wgTxt(x, tr(s), a + w / 2, b + h / 2, 15, '#3b2410', null); });
+      if (k < 6) { x.save(); x.translate((at(dir)[0] + 46 - 200) * u, 130 * u); x.globalAlpha = 1 - u; cgCard(x, 62, 28, 276, 122, 0); x.save(); x.beginPath(); x.roundRect(72, 38, 74, 102, 7); x.fillStyle = '#cfe0ea'; x.fill(); x.clip(); cgMan(x, W[k], 109, 176, 138); x.restore(); wgTxt(x, tr(`ผู้สมัครคนที่ ${k + 1}`), 242, 48, 13, '#8a5a34', null); cgText(x, Q[k][0], 242, 96, 178, 16, undefined, null, 76); x.restore(); }
+      CG_JOB.forEach((s, i) => { const [a, b, w, h] = at(i); cgCard(x, a, b, w, h, out && dir === i, i > 2 ? '#ffc9b4' : ['#cfe0ff', '#ffe0ec', '#dff0c4'][i]); cgText(x, s, a + w / 2, b + h / 2, w - 8, 15, undefined, null, 36); });
     } };
 };
 // ---- beggar: every line comes funny, scary or warm
@@ -84,7 +92,7 @@ CGM.tale = (g, S) => {   // 📖 look at who listens, choose how the story goes 
     draw(x, T) {
       if (wait && T > wait) { wait = 0; got = -1; ord = cgMix(ord); mix(); if (++k > 4) S.fin(sum / max, sum >= max ? 'ตบมือกันทั้งวง!' : 'จบแล้ว คนยังยิ้มอยู่'); } const N = CG_TALE[Math.min(4, k)];
       wgBox(x, 30, 26, 340, 28, 10, '#fffdf4', '#3b2410', 2.5); cgText(x, N[0], 200, 40, 330, 15); W.forEach((w, i) => { const u = w.hop ? Math.max(0, 1 - (T - w.hop) / 500) : 0, Y = 150 - Math.abs(Math.sin(u * 9)) * 10 * u; cgMan(x, w.who, w.x, Y, 50, 'front', false, w.mood < 1 ? 1 : 0); if (w.mood > 0) sig(x, w.likes, w.x, 90 + Math.sin(T / 300 + i) * 2); else wgTxt(x, 'zZ', w.x, 92, 12, '#cfe0ff'); });
-      T3.forEach(i => { const [a, b, w, h] = at(i); cgCard(x, a, b, w, h, got === i); if (k < 5) { cgText(x, N[ord[i] + 1], a + w / 2, b + h / 2 + 5, w - 12, 12.5); sig(x, ord[i], a + w / 2, b - 1); } });
+      T3.forEach(i => { const [a, b, w, h] = at(i); cgCard(x, a, b, w, h, got === i); if (k < 5) { cgText(x, N[ord[i] + 1], a + w / 2, b + h / 2 + 5, w - 10, 13, undefined, null, h - 15); sig(x, ord[i], a + w / 2, b - 1); } });
     } };
 };
 // ---- detective: four finds, each fits one of three people; two of them point at the same one
@@ -102,7 +110,7 @@ CGM.board = (g, S) => {   // 📌 pull a red thread from each find to the person
     up: (X, Y) => { if (hold < 0) return; const i = hold, j = [0, 1, 2].find(k => Math.abs(X - px(k)) < 60 && Y < 134); hold = -1; if (j === undefined) return; if (Q.C[i].own !== j) { miss++; return S.bad('ไม่ตรงกับคนนี้', px(j), 60); } tied[i] = j; S.ok('ตรงเป๊ะ', px(j), 60, 'zing'); if (all()) S.pop('ใครมีด้ายมากสุด? แตะเลย', 200, 142); },
     draw(x, T) {
       x.fillStyle = '#b98550'; x.fillRect(0, 0, 400, 220); for (let i = 0; i < 90; i++) { x.fillStyle = i % 2 ? '#a87442' : '#c79560'; x.fillRect(i * 71 % 400, i * 37 % 220, 3, 2); } wgBox(x, 3, 3, 394, 214, 8, null, '#5a3618', 7);
-      Q.P.forEach((p, i) => { const X = px(i), on = all() && !over; x.save(); x.translate(X, 72); x.rotate([-.03, .02, -.015][i]); wgBox(x, -52, -44, 104, 94, 4, '#0003'); wgBox(x, -54, -48, 108, 94, 4, '#fffaf0', on ? '#ffd23f' : '#5a3a1a', on ? 3 + Math.sin(T / 140) : 2); x.save(); x.beginPath(); x.rect(-47, -41, 46, 80); x.fillStyle = '#b9cbd6'; x.fill(); x.clip(); cgMan(x, W[i], -24, 62, 104); x.restore(); wgTxt(x, tr(`เบอร์ ${p.z}`), 26, -18, 13, '#3b2410', null); wgTxt(x, tr(p.l ? 'ถนัดซ้าย' : 'ถนัดขวา'), 26, 8, 12, p.l ? '#b0402a' : '#3b2410', null); x.restore(); });
-      Q.C.forEach((c, i) => { const X = cx(i); cgCard(x, X - 45, 160, 90, 46, hold === i, tied[i] >= 0 ? '#dff0c4' : '#fff3c4'); cgText(x, c.s, X, 184, 84, 12.5); }); const th = (a, b, X, Y) => { x.strokeStyle = '#d02f2f'; x.lineWidth = 3; x.beginPath(); x.moveTo(a, b); x.quadraticCurveTo((a + X) / 2, Math.max(b, Y) - 4, X, Y); x.stroke(); }; tied.forEach((j, i) => { if (j >= 0) th(cx(i), 160, px(j) + (i - 1.5) * 12, 116); }); if (hold >= 0 && S.on) th(cx(hold), 160, S.p[0], S.p[1]); Q.C.forEach((c, i) => cgDot(x, cx(i), 160, 5, '#e0402f', '#6a1410', 2)); [0, 1, 2].forEach(i => cgDot(x, px(i), 26, 5, '#3f7fc0', '#1a3a5a', 2));
+      Q.P.forEach((p, i) => { const X = px(i), on = all() && !over; x.save(); x.translate(X, 72); x.rotate([-.03, .02, -.015][i]); wgBox(x, -52, -44, 104, 94, 4, '#0003'); wgBox(x, -54, -48, 108, 94, 4, '#fffaf0', on ? '#ffd23f' : '#5a3a1a', on ? 3 + Math.sin(T / 140) : 2); x.save(); x.beginPath(); x.rect(-47, -41, 46, 80); x.fillStyle = '#b9cbd6'; x.fill(); x.clip(); cgMan(x, W[i], -24, 62, 104); x.restore(); cgText(x, `เบอร์ ${p.z}`, 26, -20, 50, 13, undefined, null, 30); cgText(x, p.l ? 'ถนัดซ้าย' : 'ถนัดขวา', 26, 12, 50, 13, p.l ? '#b0402a' : '#3b2410', null, 30); x.restore(); });
+      Q.C.forEach((c, i) => { const X = cx(i); cgCard(x, X - 45, 160, 90, 46, hold === i, tied[i] >= 0 ? '#dff0c4' : '#fff3c4'); cgText(x, c.s, X, 184, 82, 13, undefined, null, 38); }); const th = (a, b, X, Y) => { x.strokeStyle = '#d02f2f'; x.lineWidth = 3; x.beginPath(); x.moveTo(a, b); x.quadraticCurveTo((a + X) / 2, Math.max(b, Y) - 4, X, Y); x.stroke(); }; tied.forEach((j, i) => { if (j >= 0) th(cx(i), 160, px(j) + (i - 1.5) * 12, 116); }); if (hold >= 0 && S.on) th(cx(hold), 160, S.p[0], S.p[1]); Q.C.forEach((c, i) => cgDot(x, cx(i), 160, 5, '#e0402f', '#6a1410', 2)); [0, 1, 2].forEach(i => cgDot(x, px(i), 26, 5, '#3f7fc0', '#1a3a5a', 2));
     } };
 };

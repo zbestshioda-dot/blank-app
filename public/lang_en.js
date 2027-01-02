@@ -268,7 +268,7 @@ Object.assign(window.LT_EN, {
 "ทานตะวัน":"Sunflower",
 "ฟักทอง":"Pumpkin",
 "แตงโม":"Watermelon",
-"ไข่ไก่สด":"Fresh Chicken Eggs",
+"ไข่ไก่สด":"Fresh Eggs",
 "นมวัวสด":"Fresh Cow Milk",
 "เนื้อหมู":"Pork",
 "เนื้อวัว":"Beef",
@@ -6377,7 +6377,7 @@ Object.assign(window.LT_EN, {
 "📍 สถานที่":"📍 Places",
 "🧑 จุด NPC":"🧑 NPC spots",
 "🗺️ ทั้งหมด":"🗺️ All",
-"ที่วงสีส้ม":"At the orange circle",
+"ที่วงสีส้ม":"at the orange circle",
 "🗺️ สถานที่ & NPC":"🗺️ Places & NPCs",
 "ไม่มีจุดในแผนที่นี้":"No spots on this map",
 
@@ -12104,7 +12104,7 @@ Object.assign(window.LT_EN, {
 "· รักษาโรคให้หายด้วย{}":"· Cure the illness with {0}",
 "🎆 นับถอยหลังปีใหม่ {}:{}:{} · เที่ยงคืนมีพลุทั้งเมืองที่ลานน้ำพุ":"🎆 New Year countdown {0}:{1}:{2} · Fireworks over the whole town at the fountain plaza at midnight",
 "{} เย้!":"{0} Yay!",
-"{} วัน {} ชม.":"{0} days {1} h",
+"{} วัน {} ชม.":"{0}d {1}h",
 "{} ชม. {} นาที":"{0} h {1} min",
 "อีก {}{} วิ":"{0}{1} sec left",
 "✖ ยกเลิกนำทาง{}":"✖ Cancel navigation{0}",
@@ -19194,7 +19194,7 @@ Object.assign(window.LT_EN, {
 "โหวตแล้ว":"Voted",
 "เสียง":"votes",
 "นำอยู่":"Leading",
-"ที่ว่างนี้ของคุณ":"This spot is yours",
+"ที่ว่างนี้ของคุณ":"Your spot",
 "อยากเป็นนายกไหม":"Want to be mayor?",
 "ลงสมัคร":"Run for mayor",
 "เลือกตั้งนายกคนต่อไป":"Vote for the next mayor",
@@ -28620,4 +28620,11 @@ Object.assign(window.LT_EN, {
   "ป้าย": "Sign", "โยนห่วง": "Ring toss", "ปาลูกโป่ง": "Balloon darts", "ชู้ตบาส": "Basketball", "ไล่ตาม": "Chase", "ขั้น {}": "Stage {0}",
   "ของขวัญ 3 วันแรก": "First 3 days gift", "เสร็จ {}": "done {0}",
   "เสร็จ": "done", "ครบรับ": "full set gives", "ใช้ไหว้พระ": "For temple prayers", "พรนานขึ้น 2 เท่า": "Blessing lasts 2x",
+});
+// 2027-01-02: work shifts and mini games in English mode
+Object.assign(window.LT_EN, {
+  "รอยร้าว −{}": "Crack −{0}", "สนิม −{}": "Rust −{0}", "เทปแปะ −{}": "Tape −{0}", "ยอดรวม": "Total",
+  "ด้ายจากเสื้อสีแดง": "Thread from a red shirt", "ด้ายจากเสื้อสีฟ้า": "Thread from a blue shirt", "ด้ายจากเสื้อสีเขียว": "Thread from a green shirt",
+  "เส้นผมสีดำ": "Black hair", "เส้นผมสีทอง": "Blond hair", "เส้นผมสีส้ม": "Ginger hair",
+  "{} ลูก": "{0} hits", "{} วง": "{0} rings", "ใส่ได้ {} ตัว": "Holds {0} fish", "{} หลัง": "{0} open",
 });
