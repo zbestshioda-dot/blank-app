@@ -49,7 +49,7 @@ let first = true;
 const actions = { before: card => cards.push(card) };
 const ctx = {
   G: { items: { bass: { name: 'Bass', base: 50, rar: 2 } }, ach: [{ id: 'fish', title: 'Angler', nt: true, g: 2 }] },
-  window: { LT_LANG: 'en' }, $: sel => sel === '.nbFishPop .nbCatchNotes' && first ? actions : null,
+  window: { LT_LANG: 'en' }, fsOn: () => false, $: sel => sel === '.nbFishPop .nbCatchNotes' && first ? actions : null,
   document: {
     createElement: () => ({ lines: [], classList: { toggle() {} }, set innerHTML(_) { this.lines.length = 0; }, setAttribute() {}, insertAdjacentHTML(_, h) { this.html = h; this.lines.push(h.replace(/<[^>]+>/g, ' ')); }, appendChild(el) { this.lines.push(el.textContent); this.lastChild = el; } }),
     body: { appendChild(card) { cards.push(card); } }

@@ -15,9 +15,9 @@ function meetView(a, x) {
   return { t: 'meet', k: s.k || 0, of: M.EVERY, gems: M.GEMS, ...(x || {}), cur: s.f ? { ...card(s.f), st: s.st, on: s.d * 864e5 - 7 * 36e5 } : null, nx: nx ? card(nx) : null, no: s.no === day() ? 1 : 0 };   // (nx after x: x.nx is only the id of who asks, the window needs the whole card, bug 31 Dec)
 }
 const meetSend = (a, x) => { if (a.ws && !a.guest) send(a, meetView(a, x)); };
-// somebody asks: right after today's first talk with them, and at the end of a newcomer's first steps. Once a day, only with nothing arranged yet
-function meetAsk(a, f, end) {
-  const s = own(a); if (a.guest || s.f || s.ad === day() || !M.MEETS[f] || !can(a)(f) || !end && (OB.on(a) || a.nb?.v === 2 && BACK.dayN(a.nb.t0) === day())) return;
+// somebody asks: right after today's first talk with them, from a newcomer's second day on (2 Jan: it covered the end of the first steps). Once a day, only with nothing arranged yet
+function meetAsk(a, f) {
+  const s = own(a); if (a.guest || s.f || s.ad === day() || !M.MEETS[f] || !can(a)(f) || (OB.on(a) || a.nb?.v === 2 && BACK.dayN(a.nb.t0) === day())) return;
   a.apm = { n: {}, k: 0, ...s, ad: day() }; save(a); meetSend(a, { nx: f, pop: 1 });
 }
 function meetOp(a, m) {

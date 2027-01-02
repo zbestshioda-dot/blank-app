@@ -19,7 +19,7 @@ try { JSON.parse(localStorage.getItem('lt_obspot') || '[]').forEach(k => OBX.see
 const obSeen = id => { OBX.seen.add(id); try { localStorage.setItem('lt_obspot', JSON.stringify([...OBX.seen])); } catch { } };
 function obNear(st, r) { const s = STN(st), m = P.get(myId); return !!s && !!m && Math.hypot(m.x - s.x, m.y - s.y) <= (s.r || 1.3) + r; }
 const obVis = el => { if (!el) return false; const r = el.getBoundingClientRect(); return r.width > 4 && r.height > 4 && r.bottom > 0 && r.top < innerHeight && getComputedStyle(el).visibility !== 'hidden'; };
-const obBusy = cards => !!(me?.cast || msQ || $('.nbFishPop, .catchPop, #hqHud, #cabG, #fairG, #dailyWrap:not(.hidden), #mg:not(.hidden)') || panel || dlgQ || (!cards && $('#reqs .req, #reqTop .req')) || $('.hatchPop') || !$('#mapView')?.classList.contains('hidden') || !$('#tut')?.classList.contains('hidden'));
+const obBusy = cards => !!(me?.cast || msQ || $('.nbFishPop, .catchPop, #hqHud, #cabG, #fairG, #dailyWrap:not(.hidden), #mg:not(.hidden), #miniG') || panel || dlgQ || (!cards && $('#reqs .req, #reqTop .req')) || $('.hatchPop') || !$('#mapView')?.classList.contains('hidden') || !$('#tut')?.classList.contains('hidden'));
 const obWalking = () => !!(guide && autoNav);
 const obPopupBlocked = () => obOn() || OBX.egg || OBX.rewardAt || pendingDaily || obBusy() || obWalking();
 function obEl(id, tag = 'div') { let e = document.getElementById(id); if (!e) { e = document.createElement(tag); e.id = id; document.body.appendChild(e); } return e; }
@@ -53,13 +53,14 @@ function obTick() {
   // the spotlight
   const pOnly = panel && !msQ && !dlgQ && !$('#reqs .req, #reqTop .req');   // 💰 a spot inside the open panel (fish club sell-all)
   const sp = OB_SPOTS.find(x => (x.inP ? pOnly : !busy) && !OBX.seen.has(x.id + ':' + me.ob.s) && x.when() && obVis($(x.sel)));
-  obSpot(sp || null);
+  if (!sp || STG.cur || STG.q.length) OBX.calm = 0; else OBX.calm ||= performance.now();   // after the words, and a moment of calm
+  obSpot(sp && OBX.calm && performance.now() - OBX.calm > 1200 ? sp : null);
   obArrowDraw();
 }
 function obSpot(sp) {
   OBX.spot = sp; const ring = $('#obRing'), tip = $('#obTip');
   if (!sp) { ring?.remove(); tip?.remove(); return; }
-  const el = $(sp.sel), r = el.getBoundingClientRect(), pad = 6, round = el.id !== 'obTrack';
+  const el = $(sp.sel), r = el.getBoundingClientRect(), pad = 6, round = r.width < r.height * 1.6;
   const g = obEl('obRing'); g.className = round ? 'rnd' : '';
   Object.assign(g.style, { left: r.left - pad + 'px', top: r.top - pad + 'px', width: r.width + pad * 2 + 'px', height: r.height + pad * 2 + 'px' });
   const p = obEl('obTip'); if (p.dataset.k !== sp.id) { p.dataset.k = sp.id; p.textContent = tr(sp.t); }
@@ -106,7 +107,7 @@ const HND = { xy: '', at: 0 };
 function handTick() {
   const m = me && G && P.get(myId), t = performance.now(), ng = m && ngOn() && (me.nx.w || me.nx.k < 5 && !me.nx.q), e = document.getElementById('nbHand'), ok = ng && placing && !placing.brush && $('#decoBtns:not(.ask) [data-a=ok]');   // ok: the first piece of the home is in hand, ✓ puts it down
   const xy = m ? m.x.toFixed(1) + ',' + m.y.toFixed(1) : ''; if (xy !== HND.xy || !(obOn() || ng) || obBusy() || guide || STG.cur || NXT.want || NXT.won && t < NXT.won.until || OBX.spot || HW.on || placing && !ok) { HND.xy = xy; HND.at = t; return e?.remove(); }
-  const c = ng && ngCur(), g = c && ngTgt(c), here = ng ? c && near && (g?.id === near.id || c.id === 'veg' && near.type === 'yfield' || /^fish/.test(c.id) && near.id === 'water' || c.id === 'job' && ngHire()) : near && (near.id === obGo() || me.ob.id === 'fish' && near.id === 'water');
+  const c = ng && ngCur(), g = c && ngTgt(c), here = ng ? c && near && (g?.id === near.id || me.mis && /^mis/.test(near.type) || c.id === 'veg' && near.type === 'yfield' || /^fish/.test(c.id) && near.id === 'water' || c.id === 'job' && ngHire()) : near && (near.id === obGo() || me.ob.id === 'fish' && near.id === 'water');
   if (t - HND.at < (ok || here ? 2500 : 7000)) return e?.remove();
   const el = ok || (here ? $('#actBtn') : ng ? $('#ngLine') : me.ob.id === 'eat' ? $('#bagBtn') : $('#obTrack')); if (!obVis(el)) return e?.remove();
   const r = el.getBoundingClientRect(), up = r.top > innerHeight / 2, d = obEl('nbHand'), k = ok ? 'วางตรงนี้เลย' : here ? 'กดปุ่มนี้' : !ng && me.ob.id === 'eat' ? 'แตะเปิดกระเป๋า' : ng && !c ? 'แตะดูว่าทำอะไรได้' : 'แตะตรงนี้ พาไปเลย';
@@ -129,8 +130,9 @@ function wayGo(k) {
 function obMsg(m) {
   if (me?.ob) { me.ob.s = m.s; if (m.fin || m.skip) me.ob.done = 1; }
   obSpot(null);
-  if (m.fin) { FX.play('levelup'); try { kBanner('🎉 พร้อมใช้ชีวิตในเมืองแล้ว!', 'ปุ่มทั้งหมดเปิดแล้ว · แตะค้างที่ปุ่มไหนก็ได้ ดูว่าทำอะไร'); } catch { } }
-  else if (!m.skip) FX.play('chime');
+  if (m.fin) { FX.play('levelup'); try { kBanner('🎉 พร้อมใช้ชีวิตในเมืองแล้ว!', fsPaid(m), '', 3200); } catch { } }
+  else if (!m.skip) { FX.play('chime'); juHit(.35); const s = P.get(myId); if (s) { FX.burst(s.x, s.y - .8, '#ffd34d', 16); FX.ring(s.x, s.y, '#ffd34d', 700, 1.2); } }
+  if (m.fin) fsEnd();
   if (m.fin || m.skip) OBX.rewardAt = -1;
 }
 // 💡 long-press (0.4 s) any HUD button or status bar = what it does (the press is not used)

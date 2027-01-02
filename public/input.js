@@ -255,7 +255,7 @@ function camera() {
     x = fit(x, a.x, a.w, VW); y = fit(y, a.y - (a.kind === 'room' ? .6 : 0), a.h + (a.kind === 'room' ? 1.2 : 0), VH - camLift * 2);
     if (DT.cam) { DT.cam.x = x; DT.cam.y = y; }
   }
-  const sk = digShake(); return { x: x * TS - VW / 2 + sk.x, y: y * TS - VH / 2 + camLift + sk.y };   // ⛏️ a tiny shake on my own dig
+  const sk = digShake(), ju = juShake(); sk.x += ju.x; sk.y += ju.y; return { x: x * TS - VW / 2 + sk.x, y: y * TS - VH / 2 + camLift + sk.y };   // ⛏️ a tiny shake on my own dig
 }
 // tap the screen: a person under your finger opens their profile (walking somewhere is done from the 🗺️ map)
 function onTap(sx, sy) {

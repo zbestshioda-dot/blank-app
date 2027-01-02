@@ -23,7 +23,7 @@ function onMeDiff(a, b) {
     else if (!buy) for (const [k, d] of L) gain('i_' + k, itemIco(k, 22, 22), tr('ได้รับ') + ' ' + tr(G.items[k].name), d, 'x', itemGrade(k));
   }   // bought: the shop's own notice says it
   if (got) { FX.play('pop'); if (rare) PFX.at('gold', x, y); else { FX.burst(x, y, '#ffffff', 6); FX.sparkle(x, y - .4, '#ffffff', 5); } }
-  if (b.career === a.career && b.lv > a.lv) { FX.play('levelup'); PFX.at('confetti', x, y); FX.float(x, y - .6, `LEVEL UP! Lv.${b.lv}`, '#ffd34d', .55); kBanner('LEVEL UP!', `Lv.${b.lv}`, 'gold'); flashScreen('255,235,170', .3); }
+  if (b.career === a.career && b.lv > a.lv) { FX.play('levelup'); juHit(.65); PFX.at('confetti', x, y); FX.float(x, y - .6, `LEVEL UP! Lv.${b.lv}`, '#ffd34d', .55); kBanner('LEVEL UP!', `Lv.${b.lv}`, 'gold'); flashScreen('255,235,170', .3); }
   if (a.energy < (b.eCap || 100) - .5 && b.energy >= (b.eCap || 100)) toast('พลังงานเต็มแล้ว!', '⚡');
   if (b.energy - a.energy >= 8) gain('en', '⚡', tr('พลังงาน'), Math.round(b.energy - a.energy));
   if (b.health - a.health >= 8) { gain('hp', '❤️', tr('สุขภาพ'), Math.round(b.health - a.health)); FX.ring(x, y, '#8fe3a6', 700, 1); }

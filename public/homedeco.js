@@ -82,6 +82,7 @@ function placeBar(k) {
 }
 // put a piece down (or away: [0]): the room shows it at once, so the next one of its kind can follow straight away; the server has the last word (no new town data in 2.5 s = it said no)
 function hdPut(k, [fl, x, y, flip]) {
+  if (fl) { juHit(.38); FX.play('door'); }   // it stands: a soft thud
   send(fl ? { t: 'hplace', k, fl, x, y, flip } : { t: 'hplace', k, store: 1 });
   const H = wd?.houses, h = H?.[me.house]; if (!h) return; const was = [h[2], h[7]];
   h[7] = { ...h[7], [k]: fl ? [fl, x, y, flip || 0] : [0] }; h[2] = [...h[2].filter(o => o !== k), ...(fl ? [k] : [])];

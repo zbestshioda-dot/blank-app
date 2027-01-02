@@ -7,7 +7,7 @@
 //   a question, a warning > a card about what you just did > a bar that stays on (a queue) > a notice > "you got" lines > the share chip > town news. How well it fits comes back from popPlace: { q, wait }
 const POP_HUD = '#card,#topRight,#cSea,#topupBtn,#passBtn,#cbOpen,#chatBox,#mailFab,#fmGem,#phoneBtn,#eyeBtn,#navX,#docBack,#stick,#thumbs button,#rideBtn,#moreBtn,#fmBar,#fmRow,#obTrack,#obSkip,#townBtn,#godBtn,#flyBtn,#keyHint,#farmHud .fBed';
 const POP_BAR = '#updBar,#jailBar,#hgWait,#hgCallB,#hqHud,#homeSocBar';   // bars that stay on for a while: barSync
-const POP_MAIN = '#reqs>.req:first-child,.kBan,.starPop,.questPop,.nbStepCard,.catchPop,.gcNews,#fishCue,#ngPost', POP_CARDS = POP_MAIN + ',.shareChip,.gf,#callChip,#dogChip,#misChip,#fcChip,' + POP_BAR;
+const POP_MAIN = '#reqs>.req:first-child,.kBan,.starPop,.questPop,.nbStepCard,.catchPop,.gcNews,#fishCue,#ngPost,#fsTalk', POP_CARDS = POP_MAIN + ',.shareChip,.gf,#callChip,#dogChip,#misChip,#fcChip,' + POP_BAR;
 const STG = { q: [], cur: null, until: 0, tick: 0 };
 // centre of the w×h box nearest to (px,py) that touches none of the boxes; sideways costs a bit more than up / down so cards stay centred (side: how much). null = no room
 function freeSpot(w, h, px, py, obs, W, H, m = 6, side = 1.5) {
@@ -75,10 +75,11 @@ const stgBlocked = () => !!(panel || dlgQ || msQ || mapOpen() || $('.hatchPop') 
 // high: the name of a place: as near the top edge as there is room, away from you
 // low: town news: down where the asks are, well clear of you, instead of above your head. It waits while somebody asks you something or a fish is on, and steps aside when that starts
 // mine: you asked for it yourself (the three signs): only somebody's question goes before it. first: not news, it may stand anywhere
+// ok: still worth showing? Asked while it waits and while it stands (a goal done meanwhile takes its card away)
 // shapes: smaller versions of the card for a small phone. fit(): called right before it is placed. What nobody asked for waits for an empty place; a place name or town news that never gets one is left out
 const lowWait = c => !!($('#reqs').firstChild || !c.mine && fishingBusy());
-function stage(el, ms, { now = false, brief = false, top = false, low = false, high = false, mine = false, first = false, shapes, fit, show } = {}) {
-  const it = { el, ms, brief, top, low, high, mine, first, shapes, fit, show, key: el.className + el.textContent };
+function stage(el, ms, { now = false, brief = false, top = false, low = false, high = false, mine = false, first = false, shapes, fit, show, ok } = {}) {
+  const it = { el, ms, brief, top, low, high, mine, first, shapes, fit, show, ok, key: el.className + el.textContent };
   if (STG.cur?.key === it.key || STG.q.some(q => q.key === it.key)) return;
   gainSay(el.textContent); if (now && STG.cur) stgPause(); else if (STG.cur?.brief) stgEnd();   // a place name gives way to anything
   if (brief && (STG.cur || STG.q.length || stgBlocked())) return;
@@ -98,7 +99,7 @@ function popMoved() { if (STG.mv) return; STG.mv = 1; try { barSync(); chipSync(
 function stgTick() {
   const t = performance.now(), stop = stgBlocked() || STG.bl;   // (bl: a window was open a moment ago: let the buttons come back and the view slide to you first)
   if (STG.cur && (stop || STG.cur.low && lowWait(STG.cur))) stgPause();
-  if (STG.cur && t >= STG.until) stgEnd();
+  if (STG.cur && (t >= STG.until || STG.cur.ok && !STG.cur.ok())) stgEnd(); if (STG.q.some(c => c.ok && !c.ok())) STG.q = STG.q.filter(c => !c.ok || c.ok());
   if (STG.cur) {   // you walked under it (at the edge of a map the view stands still and you move), or a button moved there (a quest line came or went)
     const c = STG.cur, b = c.el._box; if (popHit(popSelf(c.high), b) || c.q === 3 && popRects(POP_HUD, c.el).some(r => popHit(r, b))) { c.q = stgPut(c).q; if (c.high && c.q < 3) stgEnd(); popMoved(); } return;
   }

@@ -51,7 +51,7 @@ module.exports = town => {
       const id = NBM.firstFish(a) ? NBM.pickFirst(D.FISH[c.pool] || D.FISH.lake, D.ITEMS) : legendRoll(a, c) || rareRoll(a, c) || rollFish(a, c.pool) || (NBM.easyFish(a) ? (D.FISH[c.pool] || D.FISH.lake).filter(([i]) => i).sort((x, y) => y[1] - x[1])[0]?.[0] : null), it = id ? D.ITEMS[id] : null, rar = it ? it.rar || 1 : 0, r = rodOf(a) || D.RODS.bamboo;
       if (NBM.firstFish(a)) NBM.mark(a, 'hook', now());
       c.state = 'fight'; c.fish = id; c.t0 = now(); c.fight = FISHF.fight(r, fishLv(a), rar, it?.base || 0, !!NBM.easyFish(a), rint(1, 1e9), GR.bonus(GR.level(a, 'reel'))); c.min = c.fight.min;
-      markMe(a); return send(a, { t: 'hooked', fight: { ...c.fight, guide: !!NBM.firstFish(a) } });
+      markMe(a); return send(a, { t: 'hooked', fight: { ...c.fight, guide: !!NBM.firstFish(a), easy: !!NBM.easyFish(a) } });
     },
     'pier.land': (a, m, s) => {                     // the fish was played out and lifted at the right moment
       const c = a.cast; if (!c || c.state !== 'fight') return;

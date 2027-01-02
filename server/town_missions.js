@@ -84,13 +84,13 @@ function misBuild(a, car, force, def) {
     if (force != null && list[force]) idx = force;                    // picked at the desk (admins: any)
     a.misRecent = [...a.misRecent, idx].slice(-6);
   }
-  const [title, icon, story, raw] = def || list[idx];
+  const easy = !def && car === a.career && MISOFF.first(a), [title, icon, story, raw0] = def || list[idx], raw = easy ? MISOFF.short(raw0) : raw0;
   const out = D.roomAt(a.x, a.y)?.outside; let prev = out ? { x: out.x, y: out.y } : { x: a.x, y: a.y };
   if (D.areaAt(prev.x, prev.y)?.id === 'temple' && ST.gate_temple) prev = { x: ST.gate_temple.x, y: ST.gate_temple.y };   // plan the town steps from the temple gate
-  const { steps, est } = misSteps(raw, prev), tw = now() - (a.twAt || 0) > 20 * 60e3 && MISFUN.twistRoll();   // 🔀 at most one surprise in 20 min
+  const { steps, est } = misSteps(raw, prev), tw = !easy && now() - (a.twAt || 0) > 20 * 60e3 && MISFUN.twistRoll();   // 🔀 at most one surprise in 20 min
   if (tw) a.twAt = now();
   if (tw && steps.length) { const j = rint(1, steps.length), p = steps[j - 1]; steps.splice(j, 0, { k: 'twist', x: p.to?.x ?? p.x, y: p.to?.y ?? p.y, tw: tw[0], icon: tw[1], label: `🔀 ${tw[2]}` }); }   // 🔀 a surprise mid-way
-  const limit = Math.round(clamp(est + 40, 120, 720) * 1000), t = now();
+  const limit = Math.round(clamp(est + 40, easy ? 240 : 120, 720) * 1000), t = now();
   return { car, idx, title, icon, story, steps, i: 0, t0: t, limit, until: t + limit, trail: [], mtAt: 0, acc: [], wrong: 0, pen: 0, bonus: 0 };
 }
 function icuCase(a, def, pay) {   // bed steps: the doctor stands beside the ICU bed, the patient lies on it

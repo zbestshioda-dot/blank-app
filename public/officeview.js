@@ -5,7 +5,7 @@ const OFV_K = { near: ['ใกล้ๆ', 'เดินแป๊บเดีย�
 const ofLeft = t => { const s = Math.ceil((t - Date.now() - clockOff) / 1000); return s > 0 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : tr('เลยเวลา'); };
 setInterval(() => document.querySelectorAll('.docT').forEach(e => { const v = ofLeft(+e.dataset.t); if (e.textContent !== v) e.textContent = v; e.classList.toggle('late', +e.dataset.t < Date.now() + clockOff + 10000); }), 500);
 function docStamp() {   // an envelope handed over: the stamp comes down on it
-  const m = P.get(myId); if (m) { FX.burst(m.rx, m.ry - .6, '#ffd34d', 18); } FX.play('stamp');
+  const m = P.get(myId); if (m) { FX.burst(m.rx, m.ry - .6, '#ffd34d', 18); } FX.play('stamp'); juHit(.45);
   const d = document.createElement('div'); d.className = 'ofStamp'; d.innerHTML = `${sftPic('folder', 5)}<b>ส่งแล้ว</b>`; document.body.appendChild(d); setTimeout(() => d.remove(), 1500);
 }
 function officeHtml(p) {

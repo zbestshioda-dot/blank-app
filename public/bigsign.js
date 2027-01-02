@@ -1,9 +1,9 @@
 'use strict';
 // 🪧 big game-sign text (part of game.js, split out 12 Dec: the server puts it back in place, see server/static.js)
 // ---- big game-sign text (Kodchasan, white, thick navy rim): level up, quest done, achievements (the names of places: placesign.js)
-function kBanner(text, sub, cls = '') {
+function kBanner(text, sub, cls = '', ms = 2300) {
   const d = document.createElement('div'); d.className = 'kBan ' + cls; d.innerHTML = `<b>${esc(text)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}`;
-  stage(d, 2300, { top: true, shapes: ['', 'low'] });
+  stage(d, ms, { top: true, shapes: ['', 'low'] });
 }
 // 🏠 gang HQs on the map (server/ghq.js): 6 buildings in one sheet (tools/cut_town3.py hq), flags and awning painted in the gang's colour
 let HQS = [], HQP = null;   // HQP: placing mode { s: style }
