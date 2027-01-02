@@ -52,11 +52,21 @@ Hard edges, no blur, no text, no labels. Keep the flat solid background exactly 
 | B หน้าและผม | 6 | `face` g · `faces0` c · `faces1` c · `faces2` c · `hair` g · `hair2` g |
 | C อาชีพ | 19 | `scrubs` · `chef` c · `mchef` c · `office` g · `farmer` c · `fisher` c · `merchant` c · `rider` g · `beggar` c · `detective` c · `thief` c · `bus99` g · `barista` c · `fireman` c · `captain` c · `pilot` c · `flightatt` c · `photog` c · `admin` c |
 | D ลำลอง | 27 | `coat` g · `denim` g · `hiphop` c · `hoodie` c · `kstreet` c · `skater` c · `tanktop` g · `tracksuit` c · `student` g · `student_f` g · `swim` g · `surf` g · `raincoat` c · `winter` c · `pajama` g · `racer` g · `rockstar` c · `harajuku` g · `explorer` c · `scout` c · `bball` g · `idol` g · `fidol` g · `gala` c · `tuxedo` c · `wedding` g · `bride` g |
-| E ไทยและเทศกาล | 27 | `thai` c · `fthai` g · `thairoyal` c · `fchakri` c · `fphasin` c · `lanna` g · `loykrathong` c · `lukthung` g · `muaythai` g · `songkran` g · `chinese` c · `qipao` c · `hanbok` g · `fhanbok` g · `autumnkim` c · `santa` g · `passdec` c · `passjan` c · `fpassjan` c · `kidstripe` g · `kinder` g · `mintkid` · `sailor` g · `ssummer` c · `sautumn` c · `swinter` c · `redcoat` c |
+| E ไทยและเทศกาล | 27 | `thai` c · `fthai` g · `thairoyal` c · `fchakri` c · `fphasin` c · `lanna` g · `loykrathong` c · `lukthung` g · `muaythai` g · `songkran` g · `chinese` c · `qipao` c · `hanbok` g · `fhanbok` c · `autumnkim` c · `santa` g · `passdec` c · `passjan` c · `fpassjan` c · `kidstripe` g · `kinder` g · `mintkid` · `sailor` g · `ssummer` c · `sautumn` c · `swinter` c · `redcoat` c |
 | F สัตว์และฮู้ด | 18 | `bearkid` g · `capyhood` c · `cathood` g · `catsuit` c · `chicken` c · `dino` c · `duckhood` c · `fbunny` c · `foxhood` c · `froghood` c · `frograin` c · `panda` c · `penghood` g · `pigpj` c · `tigerpj` c · `sharkhood` g · `sharkhood_f` g · `unihood` g |
-| G แฟนตาซี | 28 | `alien` · `alien2` g · `angel` c · `astronaut` c · `cowboy` g · `cyber317` g · `darkknight` c · `devil` c · `dragonemp` c · `elf` c · `fortune` g · `kitsune` g · `knight` g · `magician` c · `maid` c · `martial` c · `pharaoh` g · `pirate` c · `reaper` g · `royalking` c · `sakurasam` c · `smilemask` g · `starmage` c · `vampire` c · `fvampire` c · `viking` g · `windgod` g · `witch` c |
+| G แฟนตาซี | 28 | `alien` · `alien2` g · `angel` c · `astronaut` c · `cowboy` c · `cyber317` g · `darkknight` c · `devil` c · `dragonemp` c · `elf` c · `fortune` g · `kitsune` g · `knight` g · `magician` c · `maid` c · `martial` c · `pharaoh` g · `pirate` c · `reaper` g · `royalking` c · `sakurasam` c · `smilemask` g · `starmage` c · `vampire` c · `fvampire` c · `viking` g · `windgod` g · `witch` c |
 | H คนในเรื่อง | 8 | `mnew` c · `ajdang` g · `jhong` g · `monk` c · `brahmin` g · `lotto` g · `hooded` c · `shamanb` c |
 | I ชุดเกาะ (รอเจ้าของสั่ง) | 120 | `island001` ถึง `island120` สีพื้นดูจากที่ `ref_char.py` พิมพ์ |
+
+**ตรวจรอบ D และ E แล้ว (2 ม.ค.):** 54 แผ่น ผ่าน 47 · แก้ 7 แผ่นก่อนเริ่มรอบ F
+- **สร้างภาพต้นแบบใหม่ก่อนทุกครั้ง** (`python3 tools/ref_char.py`): ของเก่าเจาะชุดสีแดงเป็นรู (`santa` `gala` `skater` `winter` `rockstar` `fhanbok` และรอบ F ถึง H: `devil` `kitsune` `royalking` `chicken` `martial` `reaper`) ตอนนี้ภาพต้นแบบครบแล้ว
+- `bride`: แถว 3 และ 6 ช่องกลาง (ยืนข้าง) ตัวสูงไปราว 25 จุด หัวชนเท้าแถวบน วาดใหม่ให้สูงและอยู่ที่เดิม
+- `gala`: กระโปรงเป็นรู แถว 1 ช่อง 3, แถว 5 ช่อง 1 และ 2
+- `santa`: หมวกและเสื้อแดงเป็นด่างชมพู ให้แดงเรียบเหมือนต้นแบบ ขอบเข้มเท่าแผ่นอื่น รองเท้าดำ
+- `rockstar`: มุมข้าง เสื้อแดงข้างในหาย (แถว 3 และ 6)
+- `redcoat` `fpassjan`: ท้ายทอยด่าง (แถว 2 และ 5) ให้เป็นเงาเรียบแบบแผ่นอื่น
+- `lukthung`: เลื่อมที่เสื้อหายหมดเหลือขาวเรียบ ใส่จุดเลื่อมเทาอ่อนและขลิบทองข้างขากลับมา
+- รอบ G `reaper`: ระหว่างเคียวกับตัวต้องโปร่งใส · รอบ H `hooded`: โคมไฟไม่มีวงแสงแดงรอบ
 
 **รอบ H ระวัง:** `mnew` `ajdang` `jhong` เป็นคนที่มีหน้าของตัวเองและแจกผู้เล่นไปแล้ว หน้า หนวด ทรงผม ต้องเหมือนเดิม
 

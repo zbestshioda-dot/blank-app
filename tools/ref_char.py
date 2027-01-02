@@ -23,7 +23,8 @@ IDS = [i for _, t in G for i in t.split()]
 def art(i):   # -> rgb, what is drawn (labels at the side taken off)
     if i.startswith('island'): a = np.array(Image.open(f'{ISL}{i[6:]}.png').convert('RGBA')); return a[..., :3], a[..., 3] > 128
     a = np.array(Image.open(f'{ART}{i}.jpg').convert('RGB')); d = np.sqrt(((a.astype(int) - BG) ** 2).sum(-1)); fg = d > 70
-    if sheet(i): fg = nd.binary_fill_holes(fg); fg[:, :330] = False; fg[:, 1462:] = False
+    if sheet(i): c = nd.binary_opening(d < 36, iterations=2); fg = ~(nd.binary_dilation(c, iterations=5) & ~fg | c)   # red clothes are close to the red ground: only plain ground and its edge go (also between arm and body), never the clothes
+    if sheet(i): fg[:, :290 if i == 'reaper' else 330] = False; fg[:, 1462:] = False
     lb, n = nd.label(fg); return a, np.isin(lb, 1 + np.where(nd.sum(fg, lb, range(1, n + 1)) >= 60)[0])
 sheet = lambda i: i not in G[1][1].split()   # (faces and hair have a layout of their own)
 def key(a, fg):   # the key colour farthest from what is drawn
@@ -51,6 +52,10 @@ def check(i):
     if max(d * .5, q) > 14: bad.append(f'colours drifted (average off by {q:.0f}, at most 14)')
     if not sheet(i): iou = (f & f0).sum() / (f | f0).sum(); return i, bad + ([f'stands elsewhere than today (overlap {iou:.0%}, at least 80%)'] if iou < .8 else [])
     t = 4 if i.startswith('island') else 8
+    gone = nd.binary_opening(nd.binary_erosion(f0, iterations=6) & ~f, iterations=3); lb, k = nd.label(gone); hole = [s for s, m in zip(nd.find_objects(lb), nd.sum(gone, lb, range(1, k + 1))) if m > 400]
+    if hole: bad.append('a hole where clothes should be: ' + ', '.join(f'x {s[1].start} y {s[0].start}' for s in hole[:6]))
+    lb, k = nd.label(f); tall = max((s[0].stop - s[0].start for s in nd.find_objects(lb)), default=0); lb, k = nd.label(f0); tall0 = max((s[0].stop - s[0].start for s in nd.find_objects(lb)), default=0)
+    if tall > tall0 + t * 2: bad.append(f'a figure {tall} px tall, today at most {tall0}: too tall, or it touches the one above')
     for n, (p, o) in enumerate(zip(cells(f, i[:6] == 'island'), cells(f0, i[:6] == 'island'))):
         w = f'row {n // 3 + 1} step {n % 3 + 1}'
         if not p: bad.append(w + ': empty'); continue

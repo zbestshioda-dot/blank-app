@@ -168,12 +168,17 @@ def main():
     J['h'] = HH; J['feet'] = [J['feet'][0], J['feet'][1] + DY]
   todo = ARGS or list(SHEETS)
   for s in todo: build(s); print(s, flush=True)
+  if J['h'] == HH and ARGS:   # several builds at once (xargs -P): write the index one after the other, on top of what the others wrote
+    import fcntl; lock = open(__file__); fcntl.flock(lock, fcntl.LOCK_EX); K = json.load(open(f'{OUT}/index.json'))
+    if K['h'] == HH: J = K
   J['at'] = {k: v for k, v in J['at'].items() if v[0] not in todo}
   for s in todo:
     for r, (n, _, _) in enumerate(ROWS): J['at'][KEY.get(s, s + ':') + n] = [s, r]
   J['fp'] = {**J.get('fp', {}), **FP}   # per sheet: face [x, y, w, h] in each of the 8 frames (0 = none)
   J['nw'] = sorted(set(J.get('nw', [])) | set(todo))
   J['hs'] = {**J.get('hs', {}), **{s: STYLE[SHEETS[s][1]] for s in todo}}   # each sheet's own hair style (col 3)   # sheets of the new body (pale skin, own faces)
-  json.dump(J, open(f'{OUT}/index.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+  tmp = f'{OUT}/index.json.{os.getpid()}'
+  with open(tmp, 'w') as f: json.dump(J, f, ensure_ascii=False, separators=(',', ':'))
+  os.replace(tmp, f'{OUT}/index.json')   # never half written for another build
 
 if __name__ == '__main__': main()
