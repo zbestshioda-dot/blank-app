@@ -22,12 +22,12 @@ function hitClock99(e) {
   }, 950);
 }
 $('#cTime').addEventListener('click', hitClock99);
-// how many of the town's own players are in: an admin's page only (nobody else is told who they are)
-const onBots = () => { let n = 0; if (me?.admin) for (const p of P.values()) if (p.ai) n++; return n ? `<i> · มีบอท ${n}</i>` : ''; };
+// how many of the town's own players are in: an admin's page only (nobody else is told who they are); in place of the word "ออนไลน์", both ran out of the clock's card
+const onBots = () => { let n = 0; if (me?.admin) for (const p of P.values()) if (p.ai) n++; return n ? `<i> · บอท ${n}</i>` : ''; };
 function paintCardClock(h) {
   const dt = me?.date; if (dt) $('#cDate').textContent = dtTxt(dt);
   $('#cTime').textContent = clockGlitch99 ? '03:17' : eerClock(h);
-  if (wd) { const t = smTxt ? smTag() : `${wd.on}<i> ออนไลน์</i>${onBots()}`; if ($('#cbOn').innerHTML !== t) $('#cbOn').innerHTML = t; }
+  if (wd) { const t = smTxt ? smTag() : `${wd.on}${onBots() || '<i> ออนไลน์</i>'}`; if ($('#cbOn').innerHTML !== t) $('#cbOn').innerHTML = t; }
   { const w = $('#cWx'), k = wd?.ev?.id === 'rain' ? 'rain' : h >= 19 || h < 6 ? 'moon' : 'sun'; w.textContent = { rain: '🌧️', moon: '🌙' }[k] || (h < 8 || h >= 17 ? '⛅' : '☀️'); w.dataset.w = k; }
 }
 // today's quests listed in the card: tap one and you walk there by yourself
