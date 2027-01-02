@@ -76,6 +76,13 @@ html body .gcPop.top .gcRow{display:none}html body .gcPop.flash .gcStage{animati
 html body .gcPop .gcBtn button:not(.gcGo){min-width:104px;min-height:54px;padding:6px 14px;border:2px solid #C8954A;border-radius:14px;background:#4A2F6B;box-shadow:0 3px 0 #22123A;color:#fff;font-size:15px;font-weight:600;text-shadow:none;touch-action:manipulation}
 html body .gcPop .gcBtn button.use{background:linear-gradient(#7CC45E,#4B8E3C)!important;color:#fff!important}
 html body .gcPop .gcBtn button:active{transform:translateY(3px);box-shadow:none}.gcBtn .gcGo{min-width:150px}
+/* what you got stands on the cream card of every pop-up (popcards.css, 1 Jan): dark words on light, never white on cream or dark on purple (a player's report, 2 Jan) */
+html body .gcPop .gcWin small{color:#8A4F16}html body .gcPop .gcWin b{color:#3A2410}html body .gcPop .gcWin.one b{background:#FFF1C9}
+html body .gcPop .gcEnd p span{padding:4px 11px;background:#FFF1C9;color:#3A2410;font-size:14px;font-weight:600;line-height:1.35}
+/* how rare it is, seen at once (owner, 2 Jan): purple and gold deep enough for the cream card, and the tier's name on a tag of its colour */
+.gcPop .c2{--k:#9A4CD2!important}.gcPop .c3{--k:#EFA21F!important}.gcPop .gcWin.big::before{opacity:.62}.gcPop .gcCell.c2.open::before{opacity:.5}.gcPop .gcWin.jack::before{background:repeating-conic-gradient(rgba(239,162,31,.55) 0 7deg,transparent 7deg 20deg)}
+html body .gcPop .gcWin.got:is(.c2,.c3)>small:not(:has(.rtag)){display:table;margin:2px auto 5px;padding:3px 16px 4px;border-radius:14px;background:#7E36B5;color:#fff;font-size:15px;font-weight:700;line-height:1.35}html body .gcPop .gcWin.got.c3>small:not(:has(.rtag)){background:linear-gradient(#FFDD7A,#F2A930);box-shadow:0 0 0 1.5px #B9770F;color:#4A2C10}
+html body .gcPop .gcWin small .rtag{display:inline-block;margin:2px 0 5px;padding:3px 16px 4px;border-radius:14px;font-size:15px;line-height:1.35}
 .gcSkip{position:absolute;left:0;right:0;bottom:calc(20px + env(safe-area-inset-bottom));text-align:center;color:#CDBBE6;font-size:13px;pointer-events:none}.gcPop.end .gcSkip{display:none}
 @media (orientation:landscape) and (max-height:520px){.gcRow.n10{width:min(94vw,86vh)}.gcRow.n1{grid-template-columns:38vh}.gcEnd{min-height:90px}html body .gcPop>.gcStage{gap:6px;min-height:0;width:min(94vw,620px)}html body #panel .gcHero{grid-template-columns:30% 1fr;gap:8px;padding:8px 10px}.gcWin.jack b{font-size:24px}.gcWins:is(.n3,.n4) .gcWin.big{width:min(21vw,30vh)}.gcWins:is(.n3,.n4) .gcWin.jack canvas{width:min(24vw,46vh)!important}}
 @media (prefers-reduced-motion:reduce){.gcCell,.gcCell *,.gcMach,.gcMach *,.gcTop::before,.gcWin.jack::before,.gcWin.big::before,html body .gcPop.flash .gcStage{animation:none!important}}

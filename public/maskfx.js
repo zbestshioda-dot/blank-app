@@ -71,12 +71,12 @@ function drawWorn(g, q, x, y, h, t, step = 0) {
   finally { ctx = oc; TS = ot; }
 }
 function wearShow(c) {
-  const g = c.getContext('2d'), W = c.width, H = c.height, q = { id: 3, g: c.dataset.og || me.gender, lk: me.look || {}, of: c.dataset.wear }, sh = OUTFIT_SHEET[G.outfitDefs[q.of]?.base || q.of], live = q.of === MASK_OF || auraOf(q) !== undefined, h = Math.min(H * .82, W * (q.of === MASK_OF ? .62 : .82)); let at = 0, vis = true;   // (the little masks need room at the sides)
+  const g = c.getContext('2d'), W = c.width, H = c.height, q = { id: 3, g: c.dataset.og || me.gender, lk: me.look || {}, of: c.dataset.wear }, sh = OUTFIT_SHEET[G.outfitDefs[q.of]?.base || q.of], live = q.of === MASK_OF || auraOf(q) !== undefined, h = Math.min(H * .75, W * (q.of === MASK_OF ? .62 : .82)); let at = 0, vis = true;   // (the little masks need room at the sides)
   if (live) new IntersectionObserver(e => vis = e[0].isIntersecting).observe(c);   // scrolled away: nothing is drawn
   const loop = t => {
     if (!c.isConnected) return; if (!chImg || !chSrc(`${q.g === 'f' && CH_ATLAS.rows[`f${sh}:down0`] !== undefined ? 'f' : ''}${sh}:down0`) || q.of === MASK_OF && !chSrc(MASK_OF + ':down0')) return void setTimeout(() => requestAnimationFrame(loop), 200);
     if (live) { requestAnimationFrame(loop); if (t - at < 32 || !vis) return; at = t; }
-    g.clearRect(0, 0, W, H); drawWorn(g, q, W / 2, Math.min(H * .95, H / 2 + h * .53), h, t);
+    g.clearRect(0, 0, W, H); drawWorn(g, q, W / 2, Math.min(H * .95, H / 2 + h * .59), h, t);
   };
   requestAnimationFrame(loop);
 }
