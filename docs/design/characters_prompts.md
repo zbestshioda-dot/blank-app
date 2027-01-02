@@ -25,13 +25,14 @@
 - เท้า กลางตัว และความสูงของทุกท่าต้องอยู่ที่เดิม (คลาดได้ 8 จุด) เพราะเกมวางหน้า ผม หมวก และของในมือตามตำแหน่งนี้
 - หัวที่โล้นและหน้าที่ว่างในภาพอ้างอิง = **ปล่อยโล้นและว่างไว้** เกมใส่หน้าและผมของผู้เล่นเอง
 - สีผิวต้องเป็นสีเดิม เกมย้อมสีผิวตามผู้เล่นจากสีนี้
+- **เส้นขอบและสีผิวต้องเท่ากันทุกแผ่น** (รอบ A ยังไม่เท่ากัน: `plain` เส้นน้ำตาลแดง แต่ `doctor` `police` เกือบดำ) ใช้ `doctor` ของรอบ A เป็นมาตรฐาน: เส้นขอบ `#1A0A14` ผิว `#FECFB1` เปลี่ยนชุดแล้วหัวต้องไม่เปลี่ยนสี · ตัวที่ปิดทั้งตัวเช่น `bear` ใช้เส้นน้ำตาลเข้มได้
 - ของอยู่ข้างไหน (ป้ายชื่อ กระเป๋า ดาบ กล้อง) ต้องอยู่ข้างนั้นทุกก้าว
 
 ## กล่อง 1: ชุดและคน (แนบ `ref_char/<id>.png` เป็นภาพที่จะแก้)
 ```
 Redraw this exact sprite sheet with cleaner pixel art. Same character, same outfit, same colours, same style, same 18 poses in the same places: 3 steps x 6 rows (walk down, walk up, walk left, then the same three with both arms raised). Do not redesign, recolour, add or remove anything.
 Improve only the craft: one even pixel size over the whole sheet, a crisp 1-pixel dark outline without gaps, flat shading with one highlight and one shadow tone, light from the upper left, clean folds and seams. Every detail (buttons, badges, bags, patterns, tails) is identical in all steps of a row and stays on the same side of the body.
-Keep the proportions: big head, small body, feet on the same line, same height and width. Where the head is bald or the face is blank, keep it bald and blank. Keep the peach skin exactly this colour.
+Keep the proportions: big head, small body, feet on the same line, same height and width. Where the head is bald or the face is blank, keep it bald and blank. Skin is #FECFB1 and the outline is #1A0A14, the same on every sheet, exactly like the attached doctor sheet.
 Hard edges, no blur, no glow, no shadow on the ground, no text, no labels, no grid lines. Keep the flat solid background exactly this colour, and never use it inside the character.
 ```
 
