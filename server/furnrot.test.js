@@ -10,11 +10,18 @@ T('pieces that got views later: an old mirrored one stays as it was, the side is
   const { TURN_NEW } = require('./furnrot'), { FURNITURE: F } = require('./data_furniture')(), J = require('../public/assets/atlas.json'), read = f => require('node:fs').readFileSync(require.resolve('../public/' + f), 'utf8');
   const f = { rot: ['a', 'b', 'c'], r5: 1 }; assert.deepEqual([0, 1, 5, 2, 3, 4, 7, 'x'].map(v => turnOf(f, v)), [0, 1, 5, 2, 3, 0, 3, 0]); assert.equal(turnOf({ rot: ['a'] }, 5), 1);
   const look = new Function('G', read('interiors.js').split('\n').filter(l => /^const (fbase|furnSpr|furnView|FURN_SPRITE) =|^  bookcase:/.test(l)).join('\n') + ';return furnView;')({ shop: { furniture: F } });
-  const P = {}, turn = new Function('G', 'placing', 'fbase', 'layoutFurniture', read('homedeco.js').match(/function rotHeld.*/)[0] + ';return rotHeld;')({ shop: { furniture: F } }, P, k => k.split('#')[0], () => { });
+  const P = {}, turn = new Function('G', 'placing', 'fbase', 'layoutFurniture', 'wallIn', read('homedeco.js').match(/function rotHeld.*/)[0] + ';return rotHeld;')({ shop: { furniture: F } }, P, k => k.split('#')[0], () => { }, () => { });
   for (const k of TURN_NEW.split(' ')) { const s = F[k].spr; assert.deepEqual([0, 1, 5, 2, 3].map(v => look(k, v)), [[s, false], [s, true], [s + '_s', false], [s + '_b', false], [s + '_s', true]], k);
     for (const from of [0, 1]) { P.k = k; P.flip = from; const seen = [0, 0, 0, 0].map(() => { turn(); assert.equal(turnOf(F[k], P.flip), P.flip); return P.flip; }); assert.deepEqual(seen, [5, 2, 3, 0]); } }
-  for (const [n, z] of Object.entries(J.furn)) { assert(z[0] > 0 && z[1] > 0 && z[0] < 200 && z[1] < 200, n + z); require('node:fs').accessSync(require.resolve('../public/assets/bld/' + n + '.webp')); }
+  for (const [n, z] of Object.entries(J.furn)) { assert(z[0] > 0 && z[1] > 0 && z[0] < 260 && z[1] < 260, n + z); require('node:fs').accessSync(require.resolve('../public/assets/bld/' + n + '.webp')); }
   for (const [k, q] of Object.entries(F)) if (J.furn[q.spr]) for (const n of q.rot) assert(J.furn[n], k + ' ' + n);
+});
+T('walls and fences: turned, they block along their whole length; facing you, as before', () => {
+  const src = require('node:fs').readFileSync(require.resolve('../public/garden.js'), 'utf8').match(/function addWall[\s\S]*?\n}/)[0], { FURNITURE: F } = require('./data_furniture')(), A = require('../public/assets/atlas.json');
+  const wall = (k, sp) => new Function('f', 'sp', 'atlas', 'let roomWalls = []; const dividerDepth = (f, sp) => f.span && sp === f.rot[1] ? f.span : 0;' + src + 'addWall(f, sp, 10, 10); return roomWalls[0];')(F[k], sp, A);
+  for (const k of 'wpink wwin wsliding whalf gfwhite gfiron ghedge'.split(' ')) { const [f, s] = [0, 1].map(i => wall(k, F[k].rot[i])); assert(f[1] - f[0] > 1.3 && f[3] - f[2] < .5, k); assert(s[1] - s[0] < .5 && Math.abs(s[3] - s[2] - (f[1] - f[0])) < .01, k); }
+  const [v, h] = [0, 1].map(i => wall('vwpink', F.vwpink.rot[i])); assert(v[3] - v[2] > 3 && h[3] - h[2] < .5 && h[1] - h[0] > 2.5);
+  assert.equal(wall('wdoor', F.wdoor.rot[1]), undefined);
 });
 function checkCollection(prefix, count, total, min, max, low, high) {
   const { FURNITURE } = require('./data_furniture')();

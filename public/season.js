@@ -12,6 +12,8 @@ const SEA_HAS = {
   r: new Set([...SEA_TREES, 'puddle', 'puddle2', 'shroom', 'fern']),
   a: new Set([...SEA_TREES, 'd_bamboo', 'heap', 'leaves', 'drygrass', 'log']),
   w: new Set([...SEA_TREES, 'd_bamboo', 'memorial', 'sea', 'snowman', 'drift', 'drift2', 'rock', ...SEA_SNOW, 'bus_stop', 'win_moto', 'stalls_map', 'o_signboard', 'rp_sign', 'x_toolbox', 'x_workbench', 'rf_h', 'gate_wood_l', 'gate_wood_r', 'rf_open_l', 'rf_open_r', 'signpost', 'd_slide', 'd_seesaw', 'd_springer', 'd_swing', 'd_volley', 'd_longtail', 's_sail', 's_boat', 's_raft', 'd_swan', 'tx_cart', 'wheelbarrow', 'd_clock', 'postbox', 'd_dome', 'tx_arch', 'd_guard', 'd_lighthouse', 'd_windpump', 'hy_tent', 'kiosk', 'o_phonebooth', 'o_wedarch', 'rf_gate', 'o_cave', 'nightmarket_stall', 'h_cottage1_f', 'h_cottage2_f', 'h_cottage3_f', 'h_cottage4_f', 'h_gable_blue_f', 'h_gable_red_f', 'rb_coop', 'rb_sty', 'rb_barn', 'yg_house', 'yg_mill', 'b_market', 'hh_house', 'tx_way', 'o_tunnel', 'd_ferry0', 'd_ferry1', 'd_ferry2', 'b_sweet_f', 'gang_hq', 'watgate', 'temple', 'benches', 'traffic_light']) };
+// trees and round things turned in a garden (2 Jan): from the side and the back they wear the same season picture
+const SEA_TURN = new Map(['tree', 'tree_oak', 'tree_pink', 'tree_white', 'pine', 'palm', 'bush', 'bush2', 'rock', 'o_lamp', 'o_lampball', 'o_fountain'].flatMap(n => [[n + '_s', n], [n + '_b', n]]));
 // whole sheets with a season look of their own: everyday file · is it on screen yet · put the new one in
 const SEA_SHEET = {
   sea: ['assets/sea.webp?v=1', () => SVI, im => { SVI = im; }],   // 🛖 the village on the water (tools/sea_art.py)
@@ -30,7 +32,8 @@ const SEA_NAME = { h: 'หน้าร้อน', r: 'หน้าฝน', a: '�
 const seaOf = m => m >= 1 && m <= 4 ? 'h' : m >= 5 && m <= 8 ? 'r' : m === 9 ? 'a' : 'w';   // month 0–11
 const SEA_TO = { h: 5, r: 9, a: 10, w: 13 };   // the month (counted on from the look's own year) that ends it
 const SEA = { k: '', m: -1, try: '', fest: '', ft: 0, img: new Map(), st: [], fl: null };
-const seaSrc = n => SEA_HAS[SEA.k]?.has(n) ? `assets/season/${SEA.k}/${n}.webp?v=${SEA_V}${n === 'o_mailbox' ? 'b' : ''}` : '';
+const seaHas = (k, n) => SEA_HAS[k]?.has(SEA_TURN.get(n) || n);
+const seaSrc = n => seaHas(SEA.k, n) ? `assets/season/${SEA.k}/${SEA_TURN.get(n) || n}.webp?v=${SEA_V}${n === 'o_mailbox' ? 'b' : ''}` : '';
 const seaLeft = () => { const d = me?.date; if (!d) return 0; const k = seaOf(d.month); return ((SEA_TO[k] - (k === 'w' && d.month === 0 ? 12 : d.month)) * 30 - d.day + 1) * .4; };   // real hours (a game day = 24 real minutes)
 // 🎄 real days when it snows whatever the town's calendar says (Bangkok time): only the look, the fish and the outfits on sale keep to the calendar
 const SEA_FEST = { x: ['คริสต์มาส', 'หิมะตกรับคริสต์มาส'], n: ['ปีใหม่', 'หิมะตกรับปีใหม่'] };
@@ -39,7 +42,7 @@ function seaTick() {
   const now = Date.now(); if (now > SEA.ft) { SEA.ft = now + 3e3; SEA.fest = seaFest(now + clockOff); }
   let m = SEA.try || me?.date?.month; if (m === undefined) return; if (!SEA.try && SEA.fest) m = SEA.fest; if (m === SEA.m) return; SEA.m = m;
   const k = SEA.try || (SEA.fest ? 'w' : seaOf(m)), old = SEA.k; if (k === old) return;
-  for (const n of new Set([...(SEA_HAS[old] || []), ...SEA_HAS[k]])) { const e = BLDI.get(n); if (e) { if (e.ok || e.bad) e.img.src = ''; BLDI.delete(n); } }
+  for (const n of new Set([...(SEA_HAS[old] || []), ...SEA_HAS[k], ...SEA_TURN.keys()])) { const e = BLDI.get(n); if (e) { if (e.ok || e.bad) e.img.src = ''; BLDI.delete(n); } }
   SEA.k = k; SEA.fl = null; fallOf = null; seaGround(); seaSheets(old); seaStand(); clearGroundCache(); seaClock();
   if (old || lsGet('lt_sea') && lsGet('lt_sea') !== k) setTimeout(() => placeSign(SEA_FEST[m]?.[1] || SEA_SAY[k], { sea: k }), old ? 400 : 6000);   // one line at the top, once per turn (also for who was away when it turned)
   if (!SEA.try) lsSet('lt_sea', k);

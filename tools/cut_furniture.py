@@ -67,12 +67,67 @@ MEND = {
     'kcounter': lambda v: [v[0], scale(wood(v[1], v[0], (0, .39, 1, 1), (0, .44, 1, 1), False), 1.1), v[2]],
     'f4jtab': jtab, 'luxvanity': vanity, 'lconsole': lambda v: [v[0], cols(v[2], (0, 75), (v[2].width - 75, v[2].width)), v[2]], 'lsofa': lambda v: [v[0], scale(v[1], v[0].height / v[1].height), v[2]],
     'g4kcrt': lambda v: [v[0], cols(v[0], (24, 132), (188, v[0].width)), v[2]], 'g4qtab': lambda v: [v[0], v[1], flip(v[0])], 'xmirror': lambda v: [v[0], flip(v[1]), v[2]],
+    'rugb': lambda v: [v[0], rect(v[0]).rotate(-90, expand=True), flip(v[0])], 'jacuzzi': lambda v: [v[0], v[1], flip(v[0])], 'jpond': lambda v: [v[0]] + [scale(p, v[0].width / p.width) for p in v[1:]], 'wpillar': lambda v: [pink(p) for p in v],
+    'wglass': lambda v: [tint(p, lambda r, g, b: (b > 200) & (g > 180) & (r < 142), (1.32, .95, .93)) for p in v],
+    'wcream': lambda v: [v[0], tint(v[1], lambda r, g, b: g > b + 30, (1.03, .99, 1.1)), v[2]],
     **{k: turned for k in 'lrugrd lruggr lrugor f4urr f4urg f4uro'.split()}}
 WIDE = set('lsofab lsofa lsofao f4sgre f4sbro f4scre f4sbur g4dlap g4dwrk g4qbth g4ffil g4sgrn g4ssnk g4svan f4rchs'.split())   # seen from the back they came out wider than from the front
 SIDE = set('xebike xtreadmill xmoto xoslide xobird f4wtel'.split())   # they used to be shown from the side: as tall as that was
 
+KEEP = set('gbush gbush2 gfgate gfbox ghay gtap gmailbox gstump grock ghedge ghedgef gfwhite gfbamboo gfbed gfbed2 glplanter gfount2 gsbench ghring gparasol ymill yglass gtree gtreeoak gsakura gtreew gpine gpalm gfiron ggrass gfount gpond gwell glamp glampb gpergola gfcart'.split())   # these stand all over the town (and have pictures for the seasons): the front stays, side and back take its colours
+LEN = {**{f'divider{i}': (20, 158) for i in range(1, 31)}, 'whooks': (14, 54), 'bhammock': (32, 104)}   # the side picture is this big: as long on the floor as the front is wide
+WALLS = set('wpink wcream wblue wgrey wwood wcornerl wcornerr wwin wpic wshelf wdoor wdoorg wdoorway wdoorl wrail wglass wlowg wlowc wsliding wcurtain wshoji wshelfdiv whalf'.split())   # front exactly as big as it was (rooms are full of them, side by side); turned = as long on the floor as it was wide
+RUNS = dict(gfwhite=(9, .078, 1), gfbamboo=(8, .09, 1), gfiron=(15, .056, 1), ghedge=(5, 0, 1), ghedgef=(5, 0, 1))   # fences: posts seen one behind the other. how many, how wide one is in the front picture (0 = the side picture), made this narrow
+
+def fit(p, w, h):   # as tall as h, then the plain wall beside the door or window gets longer
+    p = p.resize((round(p.width * h / p.height), h), Image.LANCZOS); c = round(p.width * .1); g = w - p.width; a = g // 2; o = Image.new('RGBA', (w, h))
+    o.paste(p.crop((0, 0, c, h)), (0, 0)); o.paste(p.crop((c, 0, c + 1, h)).resize((a, h)), (c, 0)); o.paste(p.crop((c, 0, p.width - c, h)), (c + a, 0)); x = p.width - c + a
+    o.paste(p.crop((p.width - c - 1, 0, p.width - c, h)).resize((g - a, h)), (x, 0)); o.paste(p.crop((p.width - c, 0, p.width, h)), (x + g - a, 0)); return o
+PINK = (245, 161, 214)
+def pink(p):   # every pink wall in the pink of the plain one
+    a = np.asarray(p).copy(); q = a[..., :3].astype(float); m = (q[..., 0] > 200) & (q[..., 2] > q[..., 1] + 14) & (q[..., 0] > q[..., 1] + 40) & (a[..., 3] > 0); c = np.median(q[m], 0); a[m, :3] = (q[m] * (np.array(PINK) / c)).clip(0, 255); return Image.fromarray(a)
+def rect(p):   # a rug drawn narrower at the far end -> straight
+    a = np.asarray(p); o = np.zeros_like(a)
+    for y in range(p.height):
+        x = np.nonzero(a[y, :, 3] > 128)[0]
+        if len(x): o[y] = a[y, np.linspace(x[0], x[-1], p.width).round().astype(int)]
+    return Image.fromarray(o)
+def wall(k, v, w0, h0):   # all three, UP x as big
+    W, H = round(w0) * UP, round(h0) * UP; f, s, b = [pink(p) for p in v] if k == 'wwin' else v
+    if k in ('wwin', 'wpic', 'wshelf', 'wdoor', 'wdoorg'): f, b = fit(f, W, H), fit(b, W, H)
+    else: f, b = f.resize((W, H), Image.LANCZOS), b.resize((W, H), Image.LANCZOS)
+    if k in ('wcornerl', 'wcornerr'):   # the four corners of a room
+        if k == 'wcornerr': f = flip(views('wcornerl')[0].resize((W, H), Image.LANCZOS))
+        f = pink(f); return [f, f.transpose(Image.FLIP_TOP_BOTTOM), flip(f)]
+    L = W + round(.78 * H)
+    if k in ('wdoor', 'wdoorg'):   # the door itself is a third of the piece: its edge in the middle of the sill
+        d = s.crop((0, 0, round(s.width * (.43 if k == 'wdoorg' else 1)), s.height)); h = round(H * 1.45); d = d.resize((min(20 * UP, round(d.width * h / d.height)), h), Image.LANCZOS); foot = W // 2 + 22 * UP; up = max(0, h - foot); o = Image.new('RGBA', (d.width, W + up)); t = 5 * UP
+        r = f.crop((2, H - 15, 3, H)).resize((t, 15)).rotate(90, expand=True).resize((t, W)); o.paste(r, ((d.width - t) // 2, up)); o.alpha_composite(d, (0, up + foot - h)); return [f, o, b]
+    return [f, s.resize((min((15 if k == 'wglass' else 26) * UP, round(s.width * L / s.height)), L), Image.LANCZOS), b]
+def half(f, x0, x1, c):   # one post: the top of it is its middle, the left half mirrored
+    a = np.asarray(f)[:, round(x0 * f.width):round(x1 * f.width), 3] > 128; top = np.where(a.any(0), a.argmax(0), 9999); m = round(x0 * f.width + np.mean(np.nonzero(top == top.min())[0])); h = round(f.width * c / 2); l = f.crop((m - h, 0, m, f.height)); o = Image.new('RGBA', (2 * h, f.height)); o.paste(l); o.paste(flip(l), (h, 0)); return o
+def run(k, v, z, y):
+    n, c, x = RUNS[k]; a = {'gfwhite': (.13, .2), 'gfbamboo': (.05, .11)}.get(k, (.0, .06)); f = scale(v[0], z * UP, y * UP); p = scale(v[1], z * UP, y * UP) if not c else half(f, *a, c); p = scale(p, x, 1); st = round((f.width - (p.width if not c else 0)) / n); o = Image.new('RGBA', (p.width, p.height + st * (n - 1)))
+    for i in range(n): o.alpha_composite(p, (0, st * i))
+    return o
+def gate(f, z, y): f = scale(f, z * UP, y * UP); p = half(f, .02, .2, .16); b = f.crop((round(f.width * .3), 0, round(f.width * .42), f.height)); d = f.width - p.width; o = Image.new('RGBA', (p.width, p.height + d)); o.alpha_composite(p); [o.alpha_composite(b, ((p.width - b.width) // 2, d * i // 6)) for i in range(1, 6)]; o.alpha_composite(p, (0, d)); return o
+def tone(p, f, ref):   # p in the colours f has in the picture ref
+    a = np.asarray(p).copy(); A, B = [(lambda q: q[q[..., 3] > 200][:, :3].astype(float))(np.asarray(x)) for x in (f, ref)]; m = a[..., 3] > 0; a[m, :3] = ((a[m][:, :3] - A.mean(0)) * (B.std(0) / A.std(0)).clip(.8, 1.2) + B.mean(0)).clip(0, 255); return Image.fromarray(a)
+def save(p, n): q = np.asarray(p).copy(); q[..., 3] = np.where(q[..., 3] > 118, 255, 0); q[q[..., 3] == 0] = 0; Image.fromarray(q).save(A + f'bld/{n}.webp', 'WEBP', quality=90, method=6, alpha_quality=100); return [round(p.width / UP), round(p.height / UP)]
+
 def piece(a):
     k, names, (w0, h0) = a; v = views(k); v = MEND[k](v) if k in MEND else v; v = [crop(p) for p in v]
+    if k in WALLS:
+        T = wall(k, v, w0, h0); out = {n: save(p, n) for p, n in zip(T, names)}; q = {'pw_railing': 'rail', 'pw_glass': 'glass'}.get(names[0], names[0][3:])
+        if q in ('pink', 'cream', 'blue', 'grey', 'wood', 'rail', 'glass'): out['pv_' + q] = save(T[1].resize((18 * UP, 190 * UP), Image.LANCZOS), 'pv_' + q)   # the long wall that is sold as a piece of its own
+        return out
+    if k in KEEP:
+        raw = Image.open(A + f'bld/{names[0]}.webp').convert('RGBA'); bx = raw.getchannel('A').point(lambda a: 255 * (a > 60)).getbbox(); old = raw.crop(bx); z = w0 / v[0].width; y = h0 / v[0].height; v = [v[0]] + [tone(p, v[0], old) for p in v[1:]]; T = [scale(p, z * UP, y * UP) for p in v]
+        if k in RUNS: T[1] = run(k, [old.resize((v[0].width, v[0].height), Image.LANCZOS) if RUNS[k][1] else v[0], v[1]], z, y)
+        if k == 'gfgate': T[1] = gate(old.resize((v[0].width, v[0].height), Image.LANCZOS), z, y)
+        u = w0 * UP / old.width; t, b, l, r = [round(q * u) for q in (bx[1], raw.height - bx[3], bx[0], raw.width - bx[2])]   # the same clear edge as the front has (its season pictures fill the frame)
+        def frame(p, l=0, r=0): o = Image.new('RGBA', (p.width + l + r, p.height + t + b)); o.paste(p, (l, t)); return o
+        return {names[1]: save(frame(T[1]), names[1]), names[2]: save(frame(T[2], l, r), names[2])}
     if k in WIDE and v[2].width > v[0].width: v[2] = scale(v[2], v[0].width / v[2].width, 1)
     f = v[0]; z = (w0 * h0 / (f.width * f.height)) ** .5
     if not .75 < (f.width / f.height) / (w0 / h0) < 1.33: z = h0 / f.height   # it used to show another side: as tall as it was
@@ -81,6 +136,7 @@ def piece(a):
     for p, n in zip(v, names):
         w, h = max(1, round(p.width * z)), max(1, round(p.height * z)); q = np.asarray(p.convert('RGBa').resize((w * UP, h * UP), Image.LANCZOS).convert('RGBA')).copy(); q[..., 3] = np.where(q[..., 3] > 118, 255, 0); q[q[..., 3] == 0] = 0
         Image.fromarray(q).save(A + f'bld/{n}.webp', 'WEBP', quality=90, method=6, alpha_quality=100); size[n] = [w, h]
+    if k in LEN: n = names[1]; size[n] = save(v[1].resize((LEN[k][0] * UP, LEN[k][1] * UP), Image.LANCZOS), n)
     return size
 
 def main(lo=0, hi=999):

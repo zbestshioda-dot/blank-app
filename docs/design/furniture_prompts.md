@@ -84,6 +84,10 @@ Flat solid [KEY] background. Nothing of that colour in the pieces. Where you loo
 - **มุมหลังวาดเป็นมุมข้าง:** f4wdsk g4nflo · **มุมข้างเป็นภาพหน้าซ้ำ:** rtub g4bclw g4wirn · **มุมข้างหันซ้าย:** g4xcab daysink g4ssnk gbean f4dlam
 - **สีคนละสีกับมุมหน้า:** g4wdry g4xtwl g4xcrt f4dglo g4sarc h4warc xmushroom xpatio · **ขนาดไม่เท่ามุมหน้า:** f4wcau f4tsnes g4pcla · **พื้นชมพูค้างหลังกระจก:** g4bsho
 
+## ผลแผ่น fu_091–fu_146 (ตรวจ 2 ม.ค. · พื้นฐาน ผนัง ฉากกั้น ของสวน 136 ชิ้น)
+**ใส่เกมแล้วครบ 136 ชิ้น = ครบทั้ง 146 แผ่น ไม่ต้องวาดแก้** · Claude ทำเองตอนตัด: ผนัง ฉากกั้น รั้วมุมข้างยืดให้ยาวเท่าของจริงบนพื้น (รั้วทำจากซี่เดียวเรียงต่อกัน) · มุมผนัง 2 ชิ้นหมุนเป็นมุมห้องได้ครบ 4 มุม · สีชมพูของผนังทุกชิ้นให้ตรงกัน · พรม rugb หมุน 90 องศา
+ของสวนที่ตั้งอยู่ในเมืองด้วย (ต้นไม้ เสาไฟ น้ำพุ รั้ว) ใช้มุมหน้าเดิม เพิ่มมุมข้างกับหลังให้สีตรงกัน เพราะมีภาพตามฤดูอยู่แล้ว
+
 ## ตอนใส่เกม (Claude)
 - **ทำแบบนี้ (ใช้ได้แล้ว):** เอาแผ่นใหม่ลง `tools/sheets/new/` → `python3 tools/cut_furniture.py look x.png` ดูชิ้นที่ซ่อม → `python3 tools/cut_furniture.py 91 97` (เฉพาะแผ่นใหม่) → เพิ่มคีย์ที่พิมพ์ออกมาใน `TURN_NEW` (server/furnrot.js) → บวก `FURN_V` กับตัวท้าย `atlas.json?v=` ใน atlaspics.js → `node server/furnrot.test.js`
 - ตัดตาม `tools/furn_sheets.json` เป็น `assets/bld/<sprite>.webp` 3 เท่า สเกลเดียวต่อชิ้น (ความกว้างหน้าเท่าเดิม) ขนาดใหม่เก็บใน atlas.json แบบเดียวกับ `veh` · รูปใหม่ของมุมข้างกับหลังชื่อ `<sprite>_s` `_b`

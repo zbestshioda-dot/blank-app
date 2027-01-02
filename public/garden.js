@@ -168,8 +168,8 @@ function addWall(f, sp, x, y) {               // solid pieces block a strip alon
     roomWalls.push([x - half, x + half, y - (depth || .45), y]);
     return;
   }
-  if (!f?.solid) return; const a = atlas?.sprites?.[sp], hw = f.sw ? f.sw / 2 : (a ? a[2] / atlas.tile / 2 : 1.4) - .1;
-  roomWalls.push([x - hw, x + hw, y - (f.vwall ? f.vwall + .1 : .45), y]);   // a vertical partition blocks along its whole length
+  if (!f?.solid) return; const a = atlas?.sprites?.[sp], wide = f.vwall && sp !== f.spr, hw = f.sw && !wide ? f.sw / 2 : (a ? a[2] / atlas.tile / 2 : 1.4) - .1;
+  roomWalls.push([x - hw, x + hw, y - (f.vwall && !wide ? f.vwall + .1 : .45), y]);   // a vertical partition blocks along its whole length
 }
 const indoorProps = new WeakSet(); // Static public interiors only. Homes share the original sprite names.
 function layoutFurniture() {
